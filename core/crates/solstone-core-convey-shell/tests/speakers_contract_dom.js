@@ -2,7 +2,7 @@
 // Copyright (c) 2026 sol pbc
 
 // Speakers on the view contract, under plain Node: the real fragment, mounted
-// through the real view contract, read store and router, in a stand-in page
+// through the real client, view contract, read store and router, in a stand-in page
 // with events, focus, styles, a history and a clock the cases move by hand.
 // speakers_workspace_dom.js runs these after its own cases.
 
@@ -144,6 +144,7 @@ class Element extends Target {
   get style() { if (!this._style) this._style = makeStyle(this); return this._style; }
   get children() { return this.childNodes.filter((n) => n.nodeType === 1); }
   get firstElementChild() { return this.children[0] || null; }
+  get nextElementSibling() { const kids = this.parentNode?.children || []; return kids[kids.indexOf(this) + 1] || null; }
   get options() { return this.querySelectorAll('option'); }
   add(option) { this.append(option); }
   get id() { return this.getAttribute('id') || ''; }
@@ -451,17 +452,6 @@ function abortError() {
   return error;
 }
 
-function apiError(status, body) {
-  const error = new Error(body?.detail || body?.error || `HTTP ${status}`);
-  error.status = status;
-  error.payload = body;
-  error.reasonCode = body?.reason_code;
-  return error;
-}
-
-// ---- the journal the page reads
-
-
 // ---- the journal the cases read
 
 const TODAY = '20261112';
@@ -539,6 +529,9 @@ function makePage(env, address = `/app/speakers/${DAY}`, { answers } = {}) {
   doc.loads = loads;
   const clock = makeClock();
   const calls = [];
+  const links = new Set();
+  let lost = false;
+  const notices = [];
   const marks = [];
   const errors = [];
   const window = new Target();
@@ -598,7 +591,7 @@ function makePage(env, address = `/app/speakers/${DAY}`, { answers } = {}) {
   window.formatDateShort = (v) => String(v);
   window.RelativeTime = { format: () => 'just now' };
   window.GateDrawer = { render: () => '' };
-  window.AppServices = { notifications: { show: () => 0, dismiss() {} }, escapeHtml: (s) => String(s ?? '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;') };
+  window.AppServices = { visibleInterval: (fn, ms) => visibleInterval(window, fn, ms), notifications: { show: (notice) => notices.push(notice) && notice, dismiss: (notice) => { if (notices.includes(notice)) notices.splice(notices.indexOf(notice), 1); } }, escapeHtml: (s) => String(s ?? '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;') };
   window.logError = (error, context) => { errors.push({ error, context }); };
   window.DateNav = { days: [], setDay(day) { this.days.push(day); } };
   window.DayGrid = { mounts: [], mount(host, config) { this.mounts.push(config.data); }, gate: () => ({ ok: false }), legend() {} };
@@ -611,25 +604,43 @@ function makePage(env, address = `/app/speakers/${DAY}`, { answers } = {}) {
       doc.inertDialog = open ? open.querySelector('.spk-who-dialog') : null;
     },
   };
-  window.appEvents = { buildChanged: () => page.buildChanged, onConnectionState: () => () => {} };
+  window.appEvents = {
+    buildChanged: () => page.buildChanged,
+    onConnectionState: () => () => {},
+    linkLost: () => lost,
+    onLink: (fn) => { links.add(fn); return () => links.delete(fn); },
+    verify: () => Promise.resolve(true),
+  };
+  // The question the page would put to the owner before an uncertain change
+  // goes again. Each case says how it is answered.
+  window.SolQuestion = { ask: (question) => { page.asked.push(question); return Promise.resolve(page.yes ? true : null); } };
+  const stored = new Map();
+  window.sessionStorage = {
+    getItem: (key) => (stored.has(key) ? stored.get(key) : null),
+    setItem: (key, value) => { stored.set(key, String(value)); },
+    removeItem: (key) => { stored.delete(key); },
+  };
   window.__SOL_ENTRY_TABLE__ = { views: { speakers: { contract: true, fragment: '/app/speakers/workspace', scripts: [], styles: [] } } };
   window.solShellData = { apps: [{ name: 'speakers', label: 'speakers', workspace_url: '/app/speakers/workspace' }] };
 
   const serve = answers || journal(env.copy);
-  const ask = (url, opts, kind) => new Promise((resolve, reject) => {
+  const ask = (url, opts = {}) => new Promise((resolve, reject) => {
     const at = new URL(url, current.href);
     const call = {
       url: at.pathname + at.search,
       method: String(opts?.method || 'GET').toUpperCase(),
       body: opts?.body ? JSON.parse(opts.body) : null,
-      kind, aborted: false, settled: false,
+      aborted: false, settled: false,
       answer(body, status = 200) {
         if (call.settled) return;
         call.settled = true;
-        if (kind === 'fetch') {
-          resolve({ ok: status < 400, status, redirected: false, json: async () => body, text: async () => JSON.stringify(body) });
-        } else if (status >= 400) reject(apiError(status, body));
-        else resolve(body);
+        resolve(new Response(JSON.stringify(body), { status }));
+      },
+      // The status and headers arrive, and the body is cut off.
+      cut() {
+        if (call.settled) return;
+        call.settled = true;
+        resolve(new Response(new ReadableStream({ start(c) { c.error(new TypeError('network error')); } }), { status: 200 }));
       },
       fail(error) { if (!call.settled) { call.settled = true; reject(error); } },
     };
@@ -640,17 +651,18 @@ function makePage(env, address = `/app/speakers/${DAY}`, { answers } = {}) {
     }
     calls.push(call);
     const value = page.hold(call) ? undefined : serve(url, opts);
-    if (value !== undefined) Promise.resolve().then(() => call.answer(value));
+    if (value instanceof Error) Promise.resolve().then(() => call.fail(value));
+    else if (value instanceof Response) Promise.resolve().then(() => { call.settled = true; resolve(value); });
+    else if (value !== undefined) Promise.resolve().then(() => call.answer(value));
   });
-  window.apiJson = (url, opts = {}) => ask(url, opts, 'api');
-  window.fetch = (url, opts = {}) => ask(url, opts, 'fetch');
+  window.fetch = ask;
 
   parseInto(doc, doc.body, '<nav id="app-rail"><a href="/app/home/" data-app-name="home">home</a><a href="/app/speakers/" data-app-name="speakers">speakers</a></nav><main id="main-content" tabindex="-1"></main><div id="view-announcer"></div>');
   const main = doc.getElementById('main-content');
 
   const context = journalContext({
     window, document: doc, location, history: window.history,
-    URL, URLSearchParams, AbortController, AbortSignal, DOMException, WeakMap, WeakRef, Map, Set, Promise,
+    fetch: ask, URL, URLSearchParams, AbortController, AbortSignal, DOMException, Headers, Response, ReadableStream, TextDecoder, TextEncoder, WeakMap, WeakRef, Map, Set, Promise,
     console, Math, Number, String, Object, Array, Boolean, Date, Intl, JSON, Error, TypeError, RegExp, Uint8Array, Symbol,
     setTimeout: clock.setTimeout, clearTimeout: clock.clearTimeout,
     setInterval: clock.setInterval, clearInterval: clock.clearInterval,
@@ -666,17 +678,33 @@ function makePage(env, address = `/app/speakers/${DAY}`, { answers } = {}) {
   const named = window.JournalFormat;
   vm.runInContext(fs.readFileSync(path.join(shell, 'date_format.js'), 'utf8'), context);
   window.JournalFormat = { ...window.JournalFormat, ...named };
-  vm.runInContext('window.solContinuity = { onReturn: () => () => {}, resting: () => false };', context);
-  vm.runInContext(fs.readFileSync(path.join(shell, 'store.js'), 'utf8'), context);
+  const load = (file) => vm.runInContext(fs.readFileSync(path.join(shell, file), 'utf8'), context, { filename: file });
+  ['api.js', 'store.js', 'continuity.js'].forEach(load);
   loadMoves(context);
-  vm.runInContext(fs.readFileSync(path.join(shell, 'views.js'), 'utf8'), context);
-  vm.runInContext(fs.readFileSync(path.join(shell, 'router.js'), 'utf8'), context);
+  ['views.js', 'writes.js', 'router.js'].forEach(load);
   ['SolStore', 'SolViews', 'solRouter'].forEach((name) => { window[name] = context.window[name] || context[name]; });
 
   const page = {
     env, window, doc, main, clock, calls, marks, errors, entries, location, loads, context,
     buildChanged: false,
+    asked: [], yes: false, notices, stored,
     holds: [],
+    // The link goes, or the journal answers again.
+    link(up) {
+      lost = !up;
+      [...links].forEach((fn) => fn(lost));
+    },
+    // Covers the page, or uncovers it, as dashboard-lock.js and moves.js do.
+    lock() {
+      window.solDashboardLock = { covered: true };
+      window.fire({ type: 'sol-dashboard-lock-engaged' });
+      window.fire({ type: 'sol-dashboard-pin-needed' });
+      window.SolWrites.lock();
+    },
+    unlock() {
+      window.solDashboardLock.covered = false;
+      window.fire({ type: 'sol-dashboard-unlocked' });
+    },
     hold(call) { return page.holds.some((test) => test(call)); },
     index: () => index,
     windowKeys: () => Object.keys(window).sort(),
@@ -712,6 +740,16 @@ function makePage(env, address = `/app/speakers/${DAY}`, { answers } = {}) {
   return page;
 }
 
+// The shell's: it rests with the page, and runs once on each return.
+function visibleInterval(window, fn, ms) {
+  let timer = null;
+  const start = () => { timer ??= window.setInterval(fn, ms); };
+  const pause = () => { window.clearInterval(timer); timer = null; };
+  const stopReturn = window.solContinuity.onReturn(() => { start(); return fn(); }, { onRest: pause });
+  if (!window.solContinuity.resting()) start();
+  return () => { pause(); stopReturn(); };
+}
+
 function flush() {
   return new Promise((resolve) => setImmediate(resolve));
 }
@@ -739,8 +777,8 @@ function segmentItems(p) {
   return p.byId('spkSegmentList').querySelectorAll('.spk-segment');
 }
 
-// Run from speakers_workspace_dom.js: answers with the number of cases.
-module.exports = async function speakersContractCases(manifestDir) {
+// The fragment as the journal serves it, and the copy it reads.
+function pageEnv(manifestDir) {
   const workspace = fs.readFileSync(path.join(manifestDir, 'assets/speakers/workspace.html'), 'utf8');
   const scriptStart = workspace.lastIndexOf('<script>');
   const script = workspace.slice(scriptStart + '<script>'.length, workspace.lastIndexOf('</script>'));
@@ -750,7 +788,12 @@ module.exports = async function speakersContractCases(manifestDir) {
     .replace(/<link[^>]*>/g, '');
   const whoIsThis = fs.readFileSync(path.join(manifestDir, 'assets/speakers/who_is_this.js'), 'utf8');
   const copy = readCopyTable(path.join(manifestDir, 'assets/speakers/copy.json'));
-  const env = { manifestDir, script, markup, whoIsThis, copy };
+  return { manifestDir, script, markup, whoIsThis, copy };
+}
+
+// Run from speakers_workspace_dom.js: answers with the number of cases.
+module.exports = async function speakersContractCases(manifestDir) {
+  const env = pageEnv(manifestDir);
 
   await test('the calendar has a loading state until the grid arrives or is unavailable', async () => {
     for (const status of [200, 500]) {
@@ -798,6 +841,25 @@ module.exports = async function speakersContractCases(manifestDir) {
     await settle();
     const heading = p.q('.spk-detail-title').textContent;
     assert.ok(heading.includes(segmentTimeOfDay('235800')) && heading.includes(segmentTimeOfDay('000300')), heading);
+  });
+
+  await test('what the view says it needs is what opening it asks for', async () => {
+    for (const [address, count] of [
+      ['/app/speakers/', 1], ['/app/speakers/?speaker=ada', 1], [`/app/speakers/${DAY}`, 2],
+      [`/app/speakers/${DAY}?speaker=${encodeURIComponent('ada & bo')}`, 2],
+    ]) {
+      const answers = journal(env.copy);
+      const p = await boot(env, address, { answers });
+      const opened = p.calls.filter((call) => call.method === 'GET').map((call) => call.url);
+      const elsewhere = makePage(env, '/app/home/');
+      let view;
+      elsewhere.window.SolViews.register = (_name, definition) => { view = definition; };
+      elsewhere.loadScripts();
+      const named = [];
+      await view.needs(elsewhere.window.SolViews.routeOf(new URL(address, ORIGIN)), async (url) => { named.push(url); return answers(url); });
+      assert.deepStrictEqual(named.filter((url) => !opened.includes(url)), [], address);
+      assert.strictEqual(new Set(named).size, count, address);
+    }
   });
 
   // ---- AC 1: a contract view, in both modes
@@ -1343,3 +1405,5 @@ module.exports = async function speakersContractCases(manifestDir) {
   });
   return cases;
 };
+
+Object.assign(module.exports, { makePage, pageEnv, settle, journal, review, DAY, TODAY, ORIGIN });

@@ -578,39 +578,286 @@
       }
     }
 
-    cancelBtn.addEventListener('click', () => {
+    // Once the owner has confirmed, there is nothing left to call off until the
+    // request has ended.
+    let sending = false;
+    function hold(button, on) {
+      if (on) button.setAttribute('disabled', 'disabled');
+      else button.removeAttribute('disabled');
+      button.disabled = on;
+    }
+    function dismiss() {
+      if (sending) return;
       close(true);
       if (typeof opts.onCancel === 'function') opts.onCancel();
-    });
+    }
+
+    cancelBtn.addEventListener('click', dismiss);
     confirmBtn.addEventListener('click', () => {
-      confirmBtn.setAttribute('disabled', 'disabled');
-      confirmBtn.disabled = true;
+      if (sending) return;
+      hold(confirmBtn, true);
       if (typeof opts.onConfirm === 'function') {
-        Promise.resolve(opts.onConfirm(close)).catch(() => {
-          confirmBtn.removeAttribute('disabled');
-          confirmBtn.disabled = false;
+        sending = true;
+        hold(cancelBtn, true);
+        Promise.resolve(opts.onConfirm(close)).catch(() => {}).then(() => {
+          sending = false;
+          hold(cancelBtn, false);
+          hold(confirmBtn, false);
         });
       } else {
         close(false);
       }
     });
     wrap.addEventListener('click', (event) => {
-      if (event.target === wrap) {
-        close(true);
-        if (typeof opts.onCancel === 'function') opts.onCancel();
-      }
+      if (event.target === wrap) dismiss();
     });
     if (ctx && typeof ctx.on === 'function') {
       offKey = ctx.on(doc, 'keydown', (event) => {
-        if (event.key === 'Escape') {
-          close(true);
-          if (typeof opts.onCancel === 'function') opts.onCancel();
-        }
+        if (event.key === 'Escape') dismiss();
       });
     }
     mountTarget.appendChild(wrap);
     if (typeof cancelBtn.focus === 'function') cancelBtn.focus();
     return { close, wrap, bodyContainer, confirmBtn, cancelBtn };
+  }
+
+  // Runs `read` again and again while the page is in use, and never a second
+  // time while the first is still out: on a slow link they would pile up, and
+  // each answer would arrive with a newer one already asked for.
+  function pollWith(ctx, read, ms) {
+    let out = false;
+    return ctx.visibleInterval(async () => {
+      if (out) return;
+      out = true;
+      try {
+        await read();
+      } finally {
+        out = false;
+      }
+    }, ms);
+  }
+
+  // The changes a source's page makes. The journal can make one and then lose
+  // the reply, or answer with an error, so none is called failed before the
+  // saved state has been read. `readSaved` reads what the page draws from.
+  // `words` has the owner's words for an answer that brings none of its own.
+  function sourceChanges(ctx, { readSaved, words: pageWords }) {
+    // Those nothing has confirmed yet, by subject. A later read can.
+    const open = new Map();
+    // Changes on their way. The page leaves its read on return to them, so the
+    // last to end makes it.
+    const out = new Set();
+    let owed = false;
+    let reads = 0;
+    // The newest change. The page's words are about that one.
+    let newest = null;
+    ctx.onReturn(() => { owed = out.size > 0; });
+
+    function confirmBy(read, change, subject) {
+      if (!change.shown(read)) return undefined;
+      open.delete(subject);
+      global.SolWrites.settled(ctx, subject);
+      return change.saved(read);
+    }
+
+    // `shown` tells whether what `check` read shows this change; it has to be
+    // false for what was there before. `take` keeps the state a reply brings.
+    // `ends` lets go of the page's controls. `saved` draws it as done, from the
+    // reply or from that read, and `failed` that it isn't. `already` are refusals
+    // that say it was so before, and `sure` those that can't follow a change that
+    // was made: they are told without another read.
+    //
+    // `saved` is also told how things stand by then:
+    //   newest  no other change has gone from this page since: the words on it
+    //           are about this one
+    //   read    what `check` has read since the reply, when that came too late to
+    //           be drawn: `take` isn't called with it, and only what it says of
+    //           the change itself still holds
+    //   stands  false when that read shows that it isn't so any more
+    //
+    // `first` is for what is done anew each time, such as a check. It reads what
+    // is there right before the change goes, for `shown` to compare with, and is
+    // answered also when the view has gone. Without that nothing goes. With
+    // `again` a press goes also when the one before it was made after all.
+    // `intent` stands for a body that mustn't be kept.
+    async function send({
+      subject, kind, repeatable, url, method = 'POST', body, intent = JSON.stringify([method, url, body]),
+      refused, already = () => false, sure = () => false, first = null, again = false,
+      check = readSaved, shown, take, saved, failed, words = pageWords,
+      limitMs, ends = () => {},
+    }) {
+      // Once, before anything is drawn: a late answer must not end the turn of
+      // the change the owner has made since.
+      let over = false;
+      function end() {
+        if (over) return;
+        over = true;
+        out.delete(end);
+        ends();
+      }
+
+      const prior = newest;
+      newest = end;
+      const tell = (answer, more) => saved(answer, { newest: newest === end, stands: true, ...more });
+
+      let before = null;
+      let unsent = false;
+      const holds = shown && ((now) => (!first || before !== null) && shown(now, before));
+      let read = null;
+      const look = async () => {
+        read = await check();
+        return read;
+      };
+      async function draw({ state, value, error, earlier }) {
+        if (ctx.disposed || state === 'dropped') return;
+        if (unsent) state = 'not_sent';
+        // Nothing of this press went, so what is open is still the one before it.
+        const older = state === 'unconfirmed' && first && before === null;
+        if (!older) open.delete(subject);
+        else if (newest === end) newest = prior;
+        if (state === 'saved') {
+          end();
+          if (earlier && value) {
+            await anew(value);
+            return;
+          }
+          if (value && take) take(value);
+          await tell(value || read);
+          return;
+        }
+        if (state === 'refused') {
+          // What the owner asked for may be so already, from another window.
+          const there = already(error) || (Boolean(shown) && !sure(error) && await look().then(holds, () => false));
+          if (ctx.disposed) return;
+          if (there) {
+            end();
+            global.SolWrites.settled(ctx, subject);
+            await tell(read);
+            return;
+          }
+        }
+        end();
+        if (state === 'unconfirmed' && shown && !older) open.set(subject, { check, shown: holds, saved: tell });
+        failed(global.SolWrites.unsettledText(state) || error.serverMessage, error, state);
+      }
+
+      // For a reply that nobody was waiting for any more. This page or another
+      // window can have changed more since, so the state is read once more, now or
+      // with the page's next read.
+      async function anew(value) {
+        const change = {
+          check,
+          shown: () => true,
+          saved: (now) => tell(value, { read: now, stands: !shown || holds(now) }),
+        };
+        open.set(subject, change);
+        if (global.solContinuity.resting()) return;
+        const now = await check().catch(() => null);
+        if (now && !ctx.disposed && open.get(subject) === change) await confirmBy(now, change, subject);
+      }
+
+      async function late(answer) {
+        if (ctx.disposed || answer.state === 'dropped') return;
+        if (answer.state === 'saved' && answer.value) await anew(answer.value);
+        else if (newest === end) await draw(answer);
+        else open.delete(subject);
+      }
+
+      const request = { method, noAuthRedirect: true };
+      if (body !== undefined) {
+        request.headers = { 'Content-Type': 'application/json' };
+        request.body = JSON.stringify(body);
+      }
+      const settle = () => global.SolWrites.settle(ctx, {
+        subject,
+        intent,
+        kind,
+        repeatable,
+        refused: (error) => unsent || global.writeOutcome(error, { refused }) === 'refused',
+        limitMs,
+        ...(shown ? { check: look, shown: holds } : {}),
+        send: async () => {
+          if (first) {
+            unsent = true;
+            const found = await first().catch(() => null);
+            if (!found || over || ctx.disposed || global.solDashboardLock?.covered) {
+              throw new global.ApiError({
+                status: 0, url, reasonCode: 'not_sent', serverMessage: global.SolWrites.unsettledText('not_sent'),
+              });
+            }
+            before = found;
+            unsent = false;
+          }
+          return ctx.read(url, request).catch((error) => {
+            const text = error && error.payload ? words(error) : '';
+            if (text) error.serverMessage = text;
+            throw error;
+          });
+        },
+        late,
+      });
+      out.add(end);
+      let result = await settle();
+      if (again && result.earlier && !ctx.disposed) result = await settle();
+      await draw(result);
+      out.delete(end);
+      // A change in doubt is remembered, but not what was sent for it.
+      delete request.body;
+      if (!owed || out.size || ctx.disposed) return;
+      owed = false;
+      if (global.solContinuity.resting()) return;
+      lookAgain().then((unread) => (unread ? readSaved() : undefined)).catch(() => {});
+    }
+
+    // For those the page's own read can't show. Answers whether that is still
+    // to be made: drawing one of them as done can have made it.
+    async function lookAgain() {
+      const before = reads;
+      await Promise.all(Array.from(open, ([subject, change]) => (change.check === readSaved
+        ? undefined
+        : change.check().then((read) => (!ctx.disposed && open.get(subject) === change
+          ? confirmBy(read, change, subject)
+          : undefined), () => {}))));
+      return reads === before;
+    }
+
+    return {
+      send,
+      lookAgain,
+      // Told what the page's own read shows.
+      seen(read) {
+        owed = false;
+        reads += 1;
+        open.forEach((change, subject) => {
+          if (change.check === readSaved) confirmBy(read, change, subject);
+        });
+      },
+    };
+  }
+
+  // Redrawing replaces the control the owner is on. Called before it, this
+  // answers with a function that puts focus and caret back on the same control
+  // afterwards, if it is still there.
+  function holdFocus(doc, root) {
+    const active = doc.activeElement;
+    if (!active || typeof active.getAttribute !== 'function') return () => {};
+    const marks = (node) => ['id', 'name', 'type', 'data-action', 'data-email-action']
+      .map((name) => node.getAttribute(name))
+      .concat(node.getAttribute('type') === 'radio' || node.getAttribute('type') === 'checkbox' ? node.getAttribute('value') : '')
+      .join('\n');
+    const mark = marks(active);
+    const alike = () => Array.from(root.querySelectorAll(active.tagName.toLowerCase())).filter((node) => marks(node) === mark);
+    const at = alike().indexOf(active);
+    if (at < 0) return () => {};
+    const { selectionStart, selectionEnd } = active;
+    return () => {
+      const again = alike()[at];
+      if (!again || again === doc.activeElement) return;
+      again.focus({ preventScroll: true });
+      if (typeof selectionStart === 'number' && typeof again.setSelectionRange === 'function') {
+        try { again.setSelectionRange(selectionStart, selectionEnd); } catch (_) {}
+      }
+    };
   }
 
   function formatDayKey(raw, timeZone) {
@@ -715,6 +962,9 @@
     renderEstimateBand,
     renderFactsList,
     openConfirmModal,
+    holdFocus,
+    pollWith,
+    sourceChanges,
   };
 
   if (typeof module !== 'undefined' && module.exports) module.exports = frameApi;

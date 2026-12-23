@@ -88,6 +88,20 @@
   const FOLDERS = '/app/sources/api/folders';
   const IMPORTS_WAITING = '/app/import/api/list?needs_review=1&per_page=100';
   const CATALOG = '/app/sources/api/catalog';
+  // What the list asks for. Only the first is one it can't open without.
+  const READS = {
+    clients: CLIENTS, plaud: PLAUD, granola: GRANOLA, garmin: GARMIN, bluesky: BLUESKY, email: EMAIL,
+    photos: PHOTOS, folders: FOLDERS, imports: IMPORTS_WAITING, catalog: CATALOG,
+  };
+  // What each source's own page can't open without. Their scripts are only here
+  // once the page is, so a case compares these with what each page asks for.
+  const DETAIL_READS = {
+    plaud: PLAUD, granola: GRANOLA, garmin: GARMIN, bluesky: BLUESKY, email: EMAIL, photos: PHOTOS,
+    oura: '/app/settings/api/oura',
+    'home-assistant': '/app/settings/api/home-assistant',
+    lunchmoney: '/app/settings/api/lunchmoney',
+  };
+  const KEYRING_MS = 15000;
 
   const DEFAULT_SYNC = { status: 200, body: { connected: false, syncing: false } };
   const DEFAULT_GARMIN_SYNC = { status: 200, body: { available: false, connected: false, syncing: false } };
@@ -3077,8 +3091,64 @@
     }
   }
 
+  const endedOf = (opts) => () => typeof opts.ended === 'function' && opts.ended();
+
+  // Once, and again when "try again" brings what the first time didn't.
+  function report(opts, clientsEntry) {
+    const state = readiness(clientsEntry);
+    if (typeof opts.ready !== 'function' || (opts.reported && (opts.reported !== 'error' || state === 'error'))) return;
+    opts.reported = state;
+    opts.ready(state);
+  }
+
+  // Draws a whole answer, and while email waits for the keyring, reads only
+  // that source again. The open list stays as it is until there is a change.
+  function show(doc, root, payload, opts) {
+    opts.last = payload;
+    render(doc, root, payload, opts);
+    const locked = (entry) => Boolean(entry.body) && entry.body.attention_reason === 'keyring_locked';
+    if (!locked(payload.email)) {
+      if (opts.stopKeyring) opts.stopKeyring();
+      opts.stopKeyring = null;
+    } else if (opts.every && !opts.stopKeyring) {
+      const ended = endedOf(opts);
+      opts.stopKeyring = opts.every(async () => {
+        const entry = await fetchEndpoint(opts.fetch, EMAIL, ended);
+        if (!entry || ended() || !opts.stopKeyring || emailFailed(entry) || locked(entry)) return;
+        show(doc, root, Object.assign({}, opts.last, { email: entry }), opts);
+      }, KEYRING_MS);
+    }
+  }
+
+  // Asks for everything on the list again. What is drawn stays until there is an
+  // answer, and a row whose read gets none stays as it was.
+  async function reread(doc, root, opts) {
+    const ended = endedOf(opts);
+    if (opts.rereading || ended()) return;
+    // The first load is still out, and the time away may have cut it short.
+    opts.returned = !opts.last;
+    if (opts.returned) return;
+    opts.rereading = true;
+    // The email row has a read of its own on the way.
+    const keys = Object.keys(READS).filter((key) => key !== 'email' || !opts.stopKeyring);
+    const entries = await Promise.all(keys.map((key) => fetchEndpoint(opts.fetch, READS[key], ended)));
+    opts.rereading = false;
+    if (ended()) return;
+    const next = Object.assign({}, opts.last);
+    keys.forEach((key, i) => {
+      if ([0, 502, 503, 504].indexOf(entries[i].status) === -1) next[key] = entries[i];
+    });
+    next.status = next.clients.status;
+    next.body = next.clients.body;
+    // How long ago things were is drawn too.
+    const now = Date.now();
+    if (now - opts.now < 60000 && JSON.stringify(next) === JSON.stringify(opts.last)) return;
+    opts.now = now;
+    show(doc, root, next, opts);
+  }
+
   async function load(doc, root, opts, isRetry) {
-    const ended = () => typeof opts.ended === 'function' && opts.ended();
+    const ended = endedOf(opts);
     const prev = isRetry ? opts.last : null;
     const needClients = !prev || !prev.clients || failed(prev.clients.status, prev.clients.body);
     const needPlaud = !prev || !prev.plaud || syncFailed(prev.plaud);
@@ -3120,31 +3190,28 @@
       });
     };
 
-    const fetchSlot = (key, needed, url, fallback) => {
-      if (!needed) return Promise.resolve(fallback);
-      return fetchEndpoint(opts.fetch, url, ended).then((res) => {
+    const fetchSlot = (key, needed) => {
+      if (!needed) return Promise.resolve(prev[key]);
+      return fetchEndpoint(opts.fetch, READS[key], ended).then((res) => {
         if (!res || ended()) return res;
         live[key] = res;
-        if (key === 'clients' && typeof opts.ready === 'function' && !opts.reported) {
-          opts.reported = true;
-          opts.ready(readiness(res));
-        }
+        if (key === 'clients') report(opts, res);
         scheduleProgressRender();
         return res;
       });
     };
 
     const results = await Promise.all([
-      fetchSlot('clients', needClients, CLIENTS, prev && prev.clients),
-      fetchSlot('plaud', needPlaud, PLAUD, prev && prev.plaud),
-      fetchSlot('granola', needGranola, GRANOLA, prev && prev.granola),
-      fetchSlot('garmin', needGarmin, GARMIN, prev && prev.garmin),
-      fetchSlot('bluesky', needBluesky, BLUESKY, prev && prev.bluesky),
-      fetchSlot('email', needEmail, EMAIL, prev && prev.email),
-      fetchSlot('photos', needPhotos, PHOTOS, prev && prev.photos),
-      fetchSlot('folders', needFolders, FOLDERS, prev && prev.folders),
-      fetchSlot('imports', needImports, IMPORTS_WAITING, prev && prev.imports),
-      fetchSlot('catalog', needCatalog, CATALOG, prev && prev.catalog),
+      fetchSlot('clients', needClients),
+      fetchSlot('plaud', needPlaud),
+      fetchSlot('granola', needGranola),
+      fetchSlot('garmin', needGarmin),
+      fetchSlot('bluesky', needBluesky),
+      fetchSlot('email', needEmail),
+      fetchSlot('photos', needPhotos),
+      fetchSlot('folders', needFolders),
+      fetchSlot('imports', needImports),
+      fetchSlot('catalog', needCatalog),
     ]);
     settledAll = true;
     if (ended() || results.some((r) => !r)) return null;
@@ -3162,30 +3229,9 @@
       imports: results[8],
       catalog: results[9],
     };
-    opts.last = payload;
-    render(doc, root, payload, opts);
-    if (opts.later && payload.email.body && payload.email.body.attention_reason === 'keyring_locked') {
-      // Only re-read the affected source. Keep the open list stable until
-      // there is a change, then update both the row and the waiting entry.
-      const refresh = async () => {
-        if (ended() || opts.last !== payload) return;
-        if (doc.visibilityState !== 'hidden') {
-          const entry = await fetchEndpoint(opts.fetch, EMAIL, ended);
-          if (!entry || opts.last !== payload || ended()) return;
-          if (!emailFailed(entry) && entry.body.attention_reason !== 'keyring_locked') {
-            payload.email = entry;
-            render(doc, root, payload, opts);
-            return;
-          }
-        }
-        opts.later(refresh);
-      };
-      opts.later(refresh);
-    }
-    if (typeof opts.ready === 'function' && !opts.reported) {
-      opts.reported = true;
-      opts.ready(readiness(results[0]));
-    }
+    show(doc, root, payload, opts);
+    report(opts, payload.clients);
+    if (opts.returned) reread(doc, root, opts);
     const loc = opts.location || global.location;
     if (!opts.deepLinkApplied && loc && (parseAddSlug(loc.search) || String(loc.hash || '') === '#add')) {
       opts.deepLinkApplied = true;
@@ -3236,6 +3282,20 @@
     return slug ? { slug: slug } : null;
   }
 
+  // The one read the address can't be drawn without. A source's page has its own
+  // words for being turned off, and a folder's for one that several devices have.
+  async function needs(route, read) {
+    const matched = detailRouteFor(route.pathname);
+    if (matched && matched.folderId) {
+      const cid = (new URLSearchParams(route.search || '').get('device_cid') || '').trim();
+      const base = '/app/sources/api/folders/' + encodeURIComponent(matched.folderId) + '/photos/status';
+      await read(cid ? base + '?device_cid=' + encodeURIComponent(cid) : base, { usable: [400, 404] });
+      return;
+    }
+    const slug = matched && Object.prototype.hasOwnProperty.call(DETAIL_READS, matched.slug) ? matched.slug : '';
+    await read(slug ? DETAIL_READS[slug] : CLIENTS, { usable: slug === 'photos' ? [404] : [] });
+  }
+
   function mount(ctx) {
     const doc = global.document;
     const root = doc.getElementById('sources-root');
@@ -3250,7 +3310,7 @@
       }
     }
     const state = stateFor(ctx.fetch);
-    if (typeof ctx.setTimeout === 'function') state.later = (fn) => ctx.setTimeout(fn, 15000);
+    state.every = ctx.visibleInterval;
     state.ended = () => ctx.disposed;
     state.ready = ctx.ready;
     state.location = global.location;
@@ -3269,6 +3329,7 @@
         }
       });
     }
+    ctx.onReturn(() => reread(doc, root, state));
     load(doc, root, state, false).catch((error) => {
       if (!ctx.disposed) global.logError?.(error, { context: 'sources' });
     });
@@ -3287,6 +3348,6 @@
 
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
   if (global.SolViews && typeof global.SolViews.register === 'function') {
-    global.SolViews.register('sources', { mount: mount });
+    global.SolViews.register('sources', { needs: needs, mount: mount });
   }
 })(typeof window !== 'undefined' ? window : globalThis);

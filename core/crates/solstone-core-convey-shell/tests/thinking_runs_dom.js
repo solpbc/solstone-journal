@@ -239,7 +239,7 @@ async function main() {
   let source = fs.readFileSync(path.join(manifestDir, 'assets/thinking/thinking.js'), 'utf8');
   // The view registers a mount, and the mount starts with init(). Here the
   // mount hands its internals out instead, and the cases drive them by hand.
-  const seam = '  init();\n} });';
+  const seam = '  init();\n  }\n})());';
   assert(source.endsWith(`${seam}\n`), 'the mount still ends with init()');
   source = source.replace(
     seam,
@@ -331,7 +331,8 @@ async function main() {
     clearLocalEndpoint,
     switchLane,
   };
-} });`,
+  }
+})());`,
   );
 
   const nodes = new Map();
@@ -623,8 +624,12 @@ async function main() {
   const openedWindows = [];
   const window = { createViewReady: () => () => {},
     AppServices: {renderMarkdown: (text) => text},
+    appEvents: {linkLost: () => false, onLink: () => () => {}, verify: async () => true},
+    SolQuestion: {ask: async () => null},
+    crypto: require('crypto').webcrypto,
     location: {
       hash: '',
+      pathname: '/app/thinking/',
       href: 'http://127.0.0.1:7658/app/thinking/',
       origin: 'http://127.0.0.1:7658',
       hostname: '127.0.0.1',
@@ -686,9 +691,12 @@ async function main() {
       if (url.startsWith('/app/thinking/api/run/')) return runResponses.shift() || Promise.resolve({id: 'use-id', name: 'talent', day: '20260815', events: []});
       if (url.startsWith('/app/thinking/api/preview/')) return promptResponses.shift() || Promise.resolve({full_prompt: ''});
       if (url.startsWith('/app/thinking/api/output/')) return outputResponses.shift() || Promise.resolve({content: ''});
+      if (url === '/api/shell') return Promise.resolve({});
       throw new Error(`unexpected URL: ${url}`);
     },
     logError() {},
+    setTimeout: (fn, ms) => { const id = context.setTimeout(fn, ms); id?.unref?.(); return id; },
+    clearTimeout: (id) => context.clearTimeout(id),
   };
   window.top = window;
   window.window = window;
@@ -723,6 +731,29 @@ async function main() {
       return { setDay(day) { runsDay = day; }, unmount() {} };
     },
   };
+  // `window.apiJson` is where the cases keep the journal's answers. The view
+  // gets them through the shell's own reader, so what it learns from a failure
+  // is what a page would. That reader keeps its own clock.
+  const journal = window.apiJson;
+  const answer = (status, payload) => new Response(JSON.stringify(payload), {status});
+  const shellFiles = {
+    window, document, sessionStorage, URL, Headers, Response, AbortController, JSON, Promise,
+    setTimeout: (fn, ms) => setTimeout(fn, ms).unref(),
+    clearTimeout,
+    fetch: async (url, options) => {
+      try {
+        return answer(200, await window.apiJson(url, options));
+      } catch (error) {
+        if (!(error?.status >= 400)) throw error;
+        return answer(error.status, error.payload ?? {error: error.message, reason_code: error.reasonCode});
+      }
+    },
+  };
+  for (const file of ['api.js', 'store.js', 'continuity.js', 'writes.js']) {
+    runWithJournalCatalog(fs.readFileSync(path.join(manifestDir, 'assets/static', file), 'utf8'), shellFiles, {filename: file});
+  }
+  const read = window.apiJson;
+  window.apiJson = journal;
   // The view contract, as far as these cases need it: the registered mount,
   // and a ctx over this harness's own stand-ins. The contract itself is
   // thinking_contract_dom.js's, through the real shell.
@@ -732,8 +763,9 @@ async function main() {
   const ctx = {
     route: { pathname: '/app/thinking/', search: '', hash: '' },
     disposed: false,
-    signal: null,
-    read: (url, options) => window.apiJson(url, options),
+    signal: new AbortController().signal,
+    view: 'thinking',
+    read: (url, options) => read(url, options),
     fetch: (...args) => context.fetch(...args),
     setTimeout: (fn, ms, ...args) => context.setTimeout(fn, ms, ...args),
     clearTimeout: (id) => context.clearTimeout(id),
@@ -744,6 +776,7 @@ async function main() {
     },
     ready() {},
     onDispose() {},
+    onReturn: (fn) => window.solContinuity.onReturn(fn),
   };
   runWithJournalCatalog(source, context, {filename: 'thinking.js'});
   assert(registered, 'thinking registers a view');
@@ -1756,6 +1789,7 @@ async function main() {
   thinking.state.localAvailability = {available: false, reason_code: 'binary_missing', reason: 'local runtime is not installed'};
   thinking.state.install = {install_state: 'idle'};
   const refusal = new Error("those settings couldn't be saved.");
+  refusal.status = 400;
   refusal.payload = {error: "those settings couldn't be saved.", detail: 'installer admission timed out'};
   localResponses.push(() => Promise.reject(refusal));
   nodes.get('localBootstrap').emit('click');
@@ -1783,6 +1817,7 @@ async function main() {
   // A refused cancel is told in owner words too.
   thinking.state.install = {install_state: 'downloading', attempt_id: 'attempt-1'};
   const cancelRefusal = new Error("those settings couldn't be saved.");
+  cancelRefusal.status = 400;
   cancelRefusal.payload = {error: "those settings couldn't be saved.", detail: 'installer process identity invalid'};
   localResponses.push(() => Promise.reject(cancelRefusal));
   nodes.get('localCancel').emit('click');
@@ -1819,12 +1854,13 @@ async function main() {
   thinking.state.localModels = [{name: 'local/qwen3.5-4b'}];
   thinking.state.install = downloading;
   const cancelGeneration = thinking.state.installPollGeneration;
-  localResponses.push(() => Promise.reject(new Error('still stopping')));
+  localResponses.push(() => Promise.reject(Object.assign(new Error('still stopping'), {status: 400})));
   localResponses.push(() => Promise.resolve({...downloading, install_state: 'verifying', revision: 11}));
   localResponses.push(() => Promise.resolve(stopped));
   const savedSetTimeout = context.setTimeout;
   const cancelSleeps = [];
-  context.setTimeout = (callback) => { cancelSleeps.push(callback); return 0; };
+  // The poll's sleeps, not the cancel's own wait for its reply.
+  context.setTimeout = (callback, ms) => { if (ms === 1500) cancelSleeps.push(callback); return 0; };
   try {
     await thinking.cancelLocalBootstrap().catch((error) => thinking.showLocalSetupFailure(error));
     assert.strictEqual(thinking.state.install.install_state, 'verifying', 'cancel failure reconciles actual phase');
@@ -1834,7 +1870,7 @@ async function main() {
     cancelSleeps.shift()();
     await settle();
     await settle();
-    assert.strictEqual(thinking.state.install, stopped, 'polling observes actual retirement after the response failed');
+    assert.deepStrictEqual(thinking.state.install, stopped, 'polling observes actual retirement after the response failed');
     assert.strictEqual(thinking.state.localSetupError, '', 'actual retirement clears the obsolete cancel refusal');
   } finally {
     context.setTimeout = savedSetTimeout;
@@ -1844,7 +1880,7 @@ async function main() {
   localResponses.push(() => Promise.reject(new Error('response unavailable')));
   localResponses.push(() => Promise.resolve(stopped));
   await thinking.cancelLocalBootstrap();
-  assert.strictEqual(thinking.state.install, stopped, 'the public cancel action accepts confirmed retirement');
+  assert.deepStrictEqual(thinking.state.install, stopped, 'the public cancel action accepts confirmed retirement');
   assert.strictEqual(thinking.state.localSetupError, '', 'confirmed retirement clears a stale cancel error');
   thinking.state.localModels = savedCancelModels;
   // A state the page couldn't read, whatever broke, is told the same way.
@@ -1918,14 +1954,18 @@ async function main() {
   // Trying again clears the earlier refusal as soon as the new request starts.
   let releaseStart;
   localResponses.push(() => new Promise((_resolve, reject) => { releaseStart = reject; }));
+  // The one before it met a busy journal, so the owner is asked first.
+  const { ask } = window.SolQuestion;
+  window.SolQuestion.ask = async () => true;
   nodes.get('localBootstrap').emit('click');
-  await settle();
+  for (let i = 0; i < 6; i += 1) await settle();
+  window.SolQuestion.ask = ask;
   assert.strictEqual(localMessage.textContent, thinking.localCopy().message, 'trying again clears the earlier refusal and the card speaks again');
   assert.strictEqual(localMessage.textContent, '', 'the card leaves the readiness summary to its verdict and notice');
   assert.strictEqual(localMessage.dataset.tone, undefined, 'and the cleared line carries no error tone');
   assert.strictEqual(thinking.state.localSetupError, '', 'the kept refusal is gone from state too');
   // The press still out keeps its button; answer it so the cases after start clear.
-  releaseStart(new Error('released'));
+  releaseStart(Object.assign(new Error('released'), {status: 400}));
   for (let i = 0; i < 6; i += 1) await settle();
   thinking.state.localSetupError = '';
   thinking.state.localSetupTone = '';
@@ -2854,20 +2894,36 @@ async function main() {
 
   // 15. Start over forget failure: sign-out rejection closes opened window, stays on card, sign_out_failed
   openedWindows.length = 0;
+  // What is there to forget is read right before.
+  chatgptResponses.push((url) => {
+    assert.strictEqual(url, '/app/thinking/api/chatgpt/status');
+    return Promise.resolve({ signed_in: true });
+  });
   chatgptResponses.push((url, options) => {
     assert.strictEqual(url, '/app/thinking/api/chatgpt/sign-out');
     assert.strictEqual(options.method, 'POST');
     const body = JSON.parse(options.body);
     assert.strictEqual(body.forget, true);
-    return Promise.reject(Object.assign(new Error('Sign out failed'), { status: 500, reasonCode: 'sign_out_failed' }));
+    return Promise.reject(Object.assign(new Error('Sign out failed'), { status: 409, reasonCode: 'busy' }));
+  });
+  // A busy journal may be busy with this very change, so the status is asked.
+  chatgptResponses.push((url) => {
+    assert.strictEqual(url, '/app/thinking/api/chatgpt/status');
+    return Promise.resolve({ signed_in: true });
   });
   await thinking.startChatGptSignIn({ startOver: true });
   assert.strictEqual(openedWindows.length, 1, 'window opened for start over');
   assert.strictEqual(openedWindows[0].closed, true, 'window closed when forget sign-out failed');
   assert.strictEqual(thinking.state.chatgpt.screen, 'card', 'screen is card after forget failure');
-  assert.strictEqual(nodes.get('chatgptCardStatus').textContent, 'SENTINEL_SIGN_OUT_FAILED', 'sign_out_failed sentinel shown');
+  assert.strictEqual(nodes.get('chatgptCardStatus').textContent, window.SolWrites.unsettledText('unconfirmed'), 'nobody knows whether it was forgotten');
+  window.SolWrites.settled(ctx, 'chatgpt-forget');
 
   // 16. Start over with revoked: false: pending notice is SENTINEL_REVOKE_UNCONFIRMED
+  // What is there to forget is read right before.
+  chatgptResponses.push((url) => {
+    assert.strictEqual(url, '/app/thinking/api/chatgpt/status');
+    return Promise.resolve({ signed_in: true });
+  });
   chatgptResponses.push((url, options) => {
     assert.strictEqual(url, '/app/thinking/api/chatgpt/sign-out');
     assert.strictEqual(options.method, 'POST');
@@ -3138,6 +3194,8 @@ async function main() {
   assert.strictEqual(nodes.get('byoProviderGrid').hidden, true);
   const postSignInCalls1 = apiCalls.slice(callsBeforeOpenLane1).filter((c) => c.url === '/app/thinking/api/chatgpt/sign-in' && c.method === 'POST');
   assert.strictEqual(postSignInCalls1.length, 0, 'zero POST sign-in calls on openLane configured true');
+  // Its models load by themselves; what they ask for ends with this case.
+  for (let i = 0; i < 6; i += 1) await settle();
 
   // b) configured: false (and with Anthropic key saved) -> SENTINEL_LANE_SIGNED_OUT, card screen, grid not hidden, Continue shown, zero POST sign-in
   thinking.state.providers.provider_status.chatgpt.configured = false;
@@ -3200,6 +3258,7 @@ async function main() {
   thinking.pollChatGptAttempt('attempt_vis_flow', thinking.state.chatgpt.pollToken);
   // Hide while in flight
   document.visibilityState = 'hidden';
+  document.hidden = true;
   document.emit('visibilitychange');
   // Resolving in-flight poll still applies
   visFlowDeferred.resolve({ state: 'pending' });
@@ -3215,7 +3274,10 @@ async function main() {
   const nextVisPoll = deferred();
   chatgptResponses.push(() => nextVisPoll.promise);
   document.visibilityState = 'visible';
+  document.hidden = false;
   document.emit('visibilitychange');
+  // The return reads once what ended with it has had its turn.
+  for (let turns = 0; turns < 4 && chatgptResponses.length > 0; turns += 1) await advance(1);
   assert.strictEqual(chatgptResponses.length, 0, 'poll ran on visibility visible');
   thinking.stopChatGptPoll();
   nextVisPoll.resolve({ state: 'pending' });
@@ -3271,7 +3333,7 @@ async function main() {
   nodes.get('chatgptRedirectUrl').value = 'localhost:4040/callback?invalid=1';
   thinking.state.chatgpt.screen = 'pending';
   thinking.state.chatgpt.attempt = { id: 'attempt_finish_invalid', authorizeUrl: 'https://auth.openai.com/fin' };
-  chatgptResponses.push(() => Promise.reject(Object.assign(new Error('Invalid callback'), { status: 400, reasonCode: 'callback_invalid' })));
+  chatgptResponses.push(() => Promise.resolve({ reason: 'callback_invalid' }));
   await thinking.finishChatGptSignIn();
   assert.strictEqual(thinking.state.chatgpt.screen, 'pending');
   assert.strictEqual(nodes.get('chatgptPendingStatus').textContent, 'SENTINEL_FINISH_REFUSED');
@@ -3338,8 +3400,10 @@ async function main() {
   assert.strictEqual(nodes.get('chatgptStrip').textContent, 'SENTINEL_STRIP_NO_EMAIL');
 
   // 38. Models: server order, nothing selected, use model disabled; listed active selected; remembered unlisted selects nothing
+  thinking.state.chatgpt.screen = 'panel';
   thinking.state.chatgpt.selectedModel = '';
   thinking.state.providers.active = { provider: 'anthropic', model: 'claude-3' };
+  thinking.state.providers.active_lane = { lane: 'byo', provider: 'anthropic', model: 'claude-3' };
   thinking.state.providers.byo_models = { chatgpt: 'unlisted-remembered' };
   chatgptResponses.push(() => Promise.resolve({
     models: [
@@ -3393,6 +3457,7 @@ async function main() {
 
   // c) start-over forget unlogged continues into sign-in
   openedWindows.length = 0;
+  chatgptResponses.push(() => Promise.resolve({ signed_in: true }));
   chatgptResponses.push(() => Promise.reject(Object.assign(new Error('Unlogged'), { status: 500, reasonCode: 'settings_saved_unlogged' })));
   chatgptResponses.push(() => Promise.resolve({ attempt_id: 'attempt_unlogged_forget', authorize_url: 'https://auth.openai.com/oauth/authorize?unlogged=1' }));
   const unloggedPollDeferred = deferred();
@@ -3754,21 +3819,26 @@ async function main() {
     assert.strictEqual(thinking.state.providers.active_lane.speech_backend, 'confidential');
     assert.strictEqual(nodes.get('confidentialAudioToggle').checked, true);
     assert.strictEqual(nodes.get('confidentialTrustEgress').textContent, 'AUDIO_EGRESS_ON');
+    const unreadable = () => Promise.reject(Object.assign(new Error('read unavailable'), {status: 500}));
     for (const writeFailed of [true, false]) {
       thinking.state.providers = audioProviders('parakeet', false);
       settingsResponses.push(() => writeFailed
         ? Promise.reject(new Error('interrupted answer')) : Promise.resolve({success: true}));
-      providerResponses.push(() => Promise.reject(new Error('read unavailable')));
+      // A lost answer is looked up first, and then what is saved is read again.
+      if (writeFailed) providerResponses.push(unreadable);
+      providerResponses.push(unreadable);
       await thinking.setConfidentialAudio(true);
-      assert.strictEqual(nodes.get('confidentialAudioRow').hidden, true, 'an unreadable stored choice is hidden');
-      assert.strictEqual(nodes.get('confidentialAudioToggle').disabled, true);
-      assert.strictEqual(nodes.get('confidentialTrustEgress').textContent, '', 'unknown audio cannot make an egress claim');
+      // A choice whose own answer came is known without another read.
+      assert.strictEqual(nodes.get('confidentialAudioRow').hidden, writeFailed, 'only an unreadable stored choice is hidden');
+      assert.strictEqual(nodes.get('confidentialAudioToggle').disabled, writeFailed);
+      assert.strictEqual(nodes.get('confidentialTrustEgress').textContent, writeFailed ? '' : 'AUDIO_EGRESS_ON', 'unknown audio cannot make an egress claim');
       providerResponses.push(() => Promise.resolve(audioProviders('confidential', true)));
       await thinking.refreshProviders();
       assert.strictEqual(nodes.get('confidentialAudioRow').hidden, false);
       assert.strictEqual(nodes.get('confidentialAudioToggle').disabled, false);
       assert.strictEqual(nodes.get('confidentialAudioToggle').checked, true);
       assert.strictEqual(nodes.get('confidentialTrustEgress').textContent, 'AUDIO_EGRESS_ON');
+      window.SolWrites.settled(ctx, 'confidential-audio');
     }
     thinking.state.providers = audioProviders('parakeet-cpp', false);
     const pendingAudioWrite = deferred();
@@ -3799,7 +3869,7 @@ async function main() {
     providerResponses.push(() => beforeAudioRead.promise);
     const readingBeforeAudio = thinking.refreshProviders();
     settingsResponses.push(() => Promise.reject(new Error('interrupted answer')));
-    providerResponses.push(() => Promise.reject(new Error('read unavailable')));
+    providerResponses.push(unreadable, unreadable);
     await thinking.setConfidentialAudio(true);
     beforeAudioRead.resolve(audioProviders('parakeet', false));
     assert.strictEqual(await readingBeforeAudio, false);
@@ -3807,6 +3877,7 @@ async function main() {
     assert.strictEqual(nodes.get('confidentialTrustEgress').textContent, '');
     providerResponses.push(() => Promise.resolve(audioProviders('parakeet', false)));
     await thinking.refreshProviders();
+    window.SolWrites.settled(ctx, 'confidential-audio');
 
     // An unrelated read begun during the write cannot overwrite confirmation.
     const delayedAudioWrite = deferred();
@@ -4346,6 +4417,7 @@ async function main() {
   resetForm();
   saveHandler = () => {
     const err = new Error('bad config');
+    err.status = 400;
     err.reasonCode = 'invalid_config_value';
     return Promise.reject(err);
   };
@@ -4554,9 +4626,10 @@ async function main() {
 
     // A refused or unreachable submission retains the failure and permits
     // recovery without synthesizing checking or readiness.
-    for (const refuse of [
-      () => Promise.reject(new Error('check unavailable')),
-      () => Promise.resolve({ok: false, error: 'check_not_started'}),
+    for (const [refuse, followed] of [
+      // It may still run, so its result is looked for.
+      [() => Promise.reject(new Error('check unavailable')), 1],
+      [() => Promise.resolve({ok: false, error: 'check_not_started'}), 0],
     ]) {
       thinking.state.providers = withBrain('unhealthy', 'timeout-old', {
         reason_code: 'brain_refresh_timeout', action: due,
@@ -4569,8 +4642,9 @@ async function main() {
       assert.strictEqual(nodes.get('brainCheckAction').hidden, false);
       assert(nodes.get('thinkingActiveDetail').textContent, 'the existing request failure is visible');
       assert.strictEqual(nodes.get('thinkingActiveDetail').dataset.tone, 'error');
+      if (followed) providerResponses.push(() => Promise.resolve(withBrain('ready', 'timeout-recovered')));
       await tick(30000);
-      assert.strictEqual(reads() - start, 0, 'a refused check does not start a follow or another inference');
+      assert.strictEqual(reads() - start, followed, 'a refused check does not start a follow or another inference');
     }
 
     // A check the owner asks for waits for new evidence, even from a ready card.
@@ -4655,16 +4729,19 @@ async function main() {
 
     // A superseded poll does not borrow the newer page's configured state.
     let releaseRead;
+    let turnedOn = false;
     let checks = 0;
     thinking.state.providers = response(null, false, false);
     window.apiJson = (url) => {
-      if (url === '/app/thinking/api/confidential/enable') return Promise.resolve({operation: {phase: 'waiting'}});
+      if (url === '/app/thinking/api/confidential/enable') { turnedOn = true; return Promise.resolve({operation: {phase: 'waiting'}}); }
+      // What was there is read right before it goes.
+      if (url.startsWith('/app/thinking/api/providers') && !turnedOn) return Promise.resolve(response(null, false, false));
       if (url.startsWith('/app/thinking/api/providers')) return new Promise((resolve) => { releaseRead = resolve; });
       if (url === '/app/thinking/api/brain/check') { checks += 1; return Promise.resolve({ok: true}); }
       throw Error(`unexpected cancelled consent request: ${url}`);
     };
     const enabling = thinking.enableConfidential();
-    await settle();
+    for (let i = 0; i < 6; i += 1) await settle();
     assert.strictEqual(typeof releaseRead, 'function');
     thinking.stopConfidentialPoll();
     thinking.state.providers = response(null);
@@ -4847,6 +4924,10 @@ async function main() {
   const contractCases = await require('./thinking_contract_dom.js')(manifestDir);
   passedCases += contractCases;
   executedCases += contractCases;
+
+  const atmosphereCases = await require('./atmosphere_dom.js')(manifestDir);
+  passedCases += atmosphereCases;
+  executedCases += atmosphereCases;
 
   console.log(`DOM CASES: ${passedCases}/${executedCases} passed`);
 }

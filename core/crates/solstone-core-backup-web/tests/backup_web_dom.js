@@ -228,6 +228,7 @@ class Element {
 
 class Document {
   constructor() {
+    this.hidden = false;
     this.downloads = [];
     this.readyState = 'complete';
     this.documentElement = new Element('html', this);
@@ -283,6 +284,9 @@ function response(body, statusCode = 200) {
   return {
     ok: statusCode >= 200 && statusCode < 300,
     status: statusCode,
+    statusText: '',
+    headers: new Headers({ 'Content-Type': 'application/json' }),
+    text() { return Promise.resolve(JSON.stringify(body)); },
     json() { return Promise.resolve(body); },
   };
 }
@@ -344,6 +348,7 @@ function fixture(document) {
   add(history, 'p', { 'data-backup-history-note': '', hidden: '', 'data-copy': 'management.status_labels.backup_history_note' });
   const backupNow = add(management, 'button', { 'data-action': 'backup-now' });
   const viewKey = add(management, 'button', { 'data-action': 'view-key' });
+  add(management, 'p', { 'data-key-waiting': '', hidden: '' });
   const rotateKey = add(management, 'button', { 'data-action': 'rotate-key', disabled: '' });
   rotateKey.disabled = true;
   const rotateGate = add(management, 'div', { 'data-rotate-gate': '', hidden: '' });
@@ -456,8 +461,13 @@ function createHarness(options = {}) {
   let nextTimer = 1;
   let now = 0;
   const statusQueue = (options.statusQueue || []).slice();
+  const eraseReads = [];
   const fetch = (url, request = {}) => {
     const call = { url: String(url), request };
+    if (call.url === '/app/settings/api/trash/backups') {
+      eraseReads.push(call);
+      return Promise.resolve(response({ state: 'idle', pending: 0 }));
+    }
     calls.push(call);
     let result;
     if (options.respond) {
@@ -472,11 +482,15 @@ function createHarness(options = {}) {
   };
   const location = {
     origin: 'http://127.0.0.1:8080',
+    pathname: '/app/backup/',
     assigned: null,
+    get href() { return this.origin + this.pathname; },
     set href(val) { this.assigned = val; },
     assign(val) { this.assigned = val; },
   };
   const navigator = { userAgent: options.userAgent || 'Mozilla/5.0 (X11; Linux x86_64)', ...options.navigator };
+  const windowListeners = new Set();
+  const fire = (name) => { for (const entry of [...windowListeners]) if (entry[0] === name) entry[1]({ type: name }); };
   const window = { createViewReady: () => () => {},
     crypto: require('crypto').webcrypto,
     document,
@@ -503,11 +517,40 @@ function createHarness(options = {}) {
       const timer = timers.find((candidate) => candidate.id === id);
       if (timer) timer.cleared = true;
     },
+    setInterval(callback, delay) {
+      const timer = { id: nextTimer++, delay, due: now + delay, cleared: false, ended: false };
+      timer.callback = () => {
+        timer.cleared = timer.ended;
+        timer.due = now + delay;
+        return callback();
+      };
+      timers.push(timer);
+      return timer.id;
+    },
+    clearInterval(id) {
+      const timer = timers.find((candidate) => candidate.id === id);
+      if (timer) timer.cleared = timer.ended = true;
+    },
+    addEventListener(name, listener) { windowListeners.add([name, listener]); },
+    removeEventListener(name, listener) {
+      for (const entry of [...windowListeners]) if (entry[0] === name && entry[1] === listener) windowListeners.delete(entry);
+    },
+    sessionStorage: { getItem: () => null, setItem() {}, removeItem() {} },
+    URLSearchParams, AbortController, DOMException, Headers, Response,
+    SolQuestion: { asked: 0, yes: null, async ask() { this.asked += 1; return this.yes; } },
+    logError() {},
   };
   const eventListeners = new Set();
   const connectionListeners = new Set();
+  const link = { lost: false, listeners: new Set() };
+  window.appEvents = {
+    linkLost: () => link.lost,
+    onLink(listener) { link.listeners.add(listener); return () => link.listeners.delete(listener); },
+    verify: async () => !link.lost,
+    listen: () => () => {},
+  };
   if (options.realtime) {
-    window.appEvents = {
+    Object.assign(window.appEvents, {
       listen(tract, listener) {
         assert.strictEqual(tract, 'supervisor');
         eventListeners.add(listener);
@@ -518,11 +561,22 @@ function createHarness(options = {}) {
         listener({ connected: options.initialConnected !== false });
         return () => connectionListeners.delete(listener);
       },
-    };
+    });
   }
+  const harnessLink = (lost) => {
+    if (link.lost === lost) return;
+    link.lost = lost;
+    for (const listener of [...link.listeners]) listener(lost);
+  };
   window.window = window;
   window.top = window;
-  const context = vm.createContext({ window, document, console, fetch, URL, File, navigator, location, setTimeout: window.setTimeout, clearTimeout: window.clearTimeout });
+  const context = vm.createContext({ window, document, console, fetch, URL, File, navigator, location, AbortController, DOMException, Headers, Response, TextDecoder,
+    setTimeout: window.setTimeout, clearTimeout: window.clearTimeout,
+    // The shell's own short waits pass at once; its limits never come.
+    soon: (callback, delay) => (delay <= 5000 ? setImmediate(callback) : null), unsoon: (id) => clearImmediate(id) });
+  // `advance` moves the page's clock too.
+  context.elapsed = () => now;
+  vm.runInContext('((real) => { Date.now = () => real() + elapsed(); })(Date.now)', context);
   loadWindowCatalog(context);
   const shellAssets = path.resolve(crateDir, '..', 'solstone-core-convey-shell', 'assets', 'static');
   const hostJs = fs.readFileSync(path.join(shellAssets, 'journal-web-host.js'), 'utf8');
@@ -532,6 +586,23 @@ function createHarness(options = {}) {
     window[window.solstoneJournalWebHost.javascriptCapability] = 1;
   }
   vm.runInContext(navJs, context, { filename: 'external-navigation.js' });
+  for (const name of ['api.js', 'store.js', 'continuity.js', 'views.js', 'writes.js']) {
+    const source = fs.readFileSync(path.join(shellAssets, name), 'utf8');
+    vm.runInContext(`((setTimeout, clearTimeout) => {${source}\n})(soon, unsoon);`, context, { filename: name });
+  }
+  // As in app.js.
+  const notices = [];
+  window.AppServices = {
+    notifications: { show(notice) { notices.push(notice.title); return notices.length; } },
+    visibleInterval(fn, ms) {
+      let timer = null;
+      const pause = () => { window.clearInterval(timer); timer = null; };
+      const start = () => { timer ??= window.setInterval(fn, ms); };
+      const stop = window.solContinuity.onReturn(() => { start(); return fn(); }, { onRest: pause });
+      if (!window.solContinuity.resting()) start();
+      return () => { pause(); stop(); };
+    },
+  };
   vm.runInContext(fs.readFileSync(path.join(shellAssets, 'focus.js'), 'utf8'), context, { filename: 'focus.js' });
   const source = fs.readFileSync(path.join(crateDir, 'assets', 'backup.js'), 'utf8');
   vm.runInContext(fs.readFileSync(path.join(crateDir, 'assets', 'backup-status.js'), 'utf8'), context, { filename: 'backup-status.js' });
@@ -544,7 +615,30 @@ function createHarness(options = {}) {
     window,
     location,
     emit(message) { for (const listener of [...eventListeners]) listener(message); },
-    connection(connected) { for (const listener of [...connectionListeners]) listener({ connected }); },
+    connection(connected) {
+      for (const listener of [...connectionListeners]) listener({ connected });
+      harnessLink(!connected);
+    },
+    link: harnessLink,
+    // As the shell does it: "lock now", the time limit or an expired PIN.
+    async lock() {
+      window.solDashboardLock = { covered: true };
+      fire('sol-dashboard-pin-needed');
+      fire('sol-dashboard-lock-engaged');
+      window.SolWrites.lock();
+      await settle();
+    },
+    async unlock() {
+      window.solDashboardLock.covered = false;
+      fire('sol-dashboard-unlocked');
+      await settle(40);
+    },
+    hide(hidden) {
+      document.hidden = hidden;
+      document.dispatchEvent(event('visibilitychange'));
+    },
+    eraseReads,
+    notices,
     subscriptions() { return eventListeners.size + connectionListeners.size; },
     detach() {
       elements.root.parentElement = null;
@@ -575,7 +669,7 @@ function createHarness(options = {}) {
 }
 
 async function settle(rounds = 16) {
-  for (let index = 0; index < rounds; index += 1) await Promise.resolve();
+  for (let index = 0; index < rounds; index += 1) await new Promise((resolve) => setImmediate(resolve));
 }
 
 async function ready(harness) {
@@ -1339,7 +1433,7 @@ asyncCase('refresh advances attempt history without presenting retained evidence
     schedule: { enabled: false, every: null },
   };
   const harness = createHarness({ statusQueue: [initial, changed], respond(call, calls, queue) {
-    if (call.url === '/app/backup/status' && !queue.length) return response({}, 503);
+    if (call.url === '/app/backup/status' && !queue.length) return response({}, 500);
   } });
   await settle();
   const history = harness.root.querySelector('[data-last-successful-backup]');
@@ -1383,13 +1477,14 @@ asyncCase('a single-part verification says it covered everything', async () => {
   assert.strictEqual(subset.textContent, 'checked all of your backup this week.');
 });
 
-asyncCase('general backup summary replaces a reassuring result after failed polling and recovers on reload', async () => {
+asyncCase('a poll with no answer keeps the summary, and one the journal answers with a failure replaces it until a reload', async () => {
   let reads = 0;
   const success = { status: 'ok', time: 1770000000, snapshot_id: 'copy-a' };
   const harness = createHarness({ respond(call) {
     if (call.url !== '/app/backup/status') return undefined;
     reads += 1;
     if (reads === 2) throw new Error('temporary failed read');
+    if (reads === 3) return response({ error: 'unavailable' }, 500);
     return response({ ...status(reads < 3 ? restoreOperation('restoring') : restoreOperation('done')),
       enabled: true, last_backup: success });
   } });
@@ -1397,7 +1492,11 @@ asyncCase('general backup summary replaces a reassuring result after failed poll
   const summary = harness.root.querySelector('[data-backup-summary]');
   assert.strictEqual(summary.dataset.tone, 'neutral');
   await harness.runTimer(800);
+  assert.strictEqual(summary.dataset.tone, 'neutral');
+  assert.strictEqual(harness.root.getAttribute('data-state'), 'restoring', 'what runs in the journal still runs');
+  await harness.runTimer(800);
   assert.strictEqual(summary.dataset.tone, 'unavailable');
+  assert.strictEqual(harness.root.getAttribute('data-state'), 'restoring');
   const reloaded = createHarness({ statusQueue: [{ ...status(), enabled: true, last_backup: success }] });
   await ready(reloaded);
   assert.strictEqual(reloaded.root.querySelector('[data-backup-summary]').dataset.tone, 'neutral');
@@ -1957,7 +2056,7 @@ asyncCase('completion during a pending initial read follows it once and recovers
   harness.emit({ event: 'stopped', service: 'backup', routine: 'backup:run' });
   harness.emit({ event: 'stopped', service: 'backup', routine: 'backup:verify' });
   assert.strictEqual(reads, 1, 'pending initial read is shared');
-  release(response({ error: 'unavailable' }, 503));
+  release(response({ error: 'unavailable' }, 500));
   await settle(32);
   assert.strictEqual(reads, 2, 'one trailing read observes the terminal result');
   assert.strictEqual(harness.root.querySelector('[data-backup-loading]').hidden, true);
@@ -2628,7 +2727,7 @@ asyncCase('first connect recovers when cold initial status load failed while dis
       if (call.url === '/app/backup/status') {
         statusAttempt += 1;
         if (statusAttempt === 1) {
-          return response({ error: 'offline' }, 503);
+          return response({ error: 'offline' }, 500);
         }
         return response({ ...status(), enabled: false, mode: 'none', destination: { credentials_set: false }, recovery_key_confirmed: false });
       }
@@ -2644,6 +2743,1396 @@ asyncCase('first connect recovers when cold initial status load failed while dis
   assert.strictEqual(statusAttempt, 2, 'first connect recovers failed cold load');
   assert.strictEqual(harness.root.querySelector('[data-backup-panel="intro"]').hidden, false, 'recovered status reveals backup view');
 });
+
+// What becomes of a change whose reply is lost.
+
+const on = (more = {}) => ({ ...status(), enabled: true, recovery_key_set: true, recovery_key_confirmed: true, paused_at: null,
+  destination: { repository: 's3:host/bucket/old', backend: 's3', credentials_set: true },
+  last_backup: { status: 'ok', time: 1770000000, snapshot_id: 'copy-a' }, retention: { daily: 7 },
+  offload: { enabled: true, budget_bytes: 50e9, floor_bytes: 10e9 }, ...more });
+const running = (kind, phase) => ({ kind, phase, reason_code: null, recording_failure: null, portal_url: null });
+const messageOf = (harness, id) => harness.window.JournalI18n.render(id);
+const UNCONFIRMED = 'journal.window.shared.write.unconfirmed';
+const NOT_SENT = 'journal.window.shared.write.not.sent';
+
+// A journal with a status, which `make` changes. It can lose a reply after it
+// has made the change (`made-…`) or before (`lost`), and be out of reach.
+function backupJournal(saved, make = () => {}) {
+  const journal = { saved, mode: 'ok', refusal: null, away: false, posts: [], reads: 0 };
+  const lost = () => Promise.reject(new TypeError('Failed to fetch'));
+  journal.media = () => ({ success: true, offload: journal.saved.offload, days: [], enable_supported: true });
+  journal.respond = ({ url, request }) => {
+    if (request.method !== 'POST') {
+      if (url === '/app/backup/status') journal.reads += 1;
+      if (journal.away) return lost();
+      if (url === '/app/backup/status' && journal.slow) return new Promise((resolve) => { journal.answerRead = () => resolve(response(journal.saved)); });
+      if (url === '/app/backup/status') return response(journal.saved);
+      if (url === '/app/backup/offload/status') return response(journal.media());
+      return response({});
+    }
+    const body = request.body ? JSON.parse(request.body) : null;
+    journal.posts.push(body ? [url, body] : [url]);
+    if (url.endsWith('/reveal')) return response({ success: true, recovery_key_display: 'aaaa bbbb' });
+    if (journal.refusal) return response(journal.refusal[1], journal.refusal[0]);
+    if (journal.mode === 'lost') return lost();
+    const reply = make(url, body, journal) || journal.saved;
+    if (journal.mode === 'made-500') return response({ error: 'x', reason_code: 'internal_error' }, 500);
+    if (journal.mode === 'made-cut') return { ...response(reply), text: () => Promise.reject(new TypeError('terminated')), json: () => Promise.reject(new TypeError('terminated')) };
+    if (journal.mode === 'made-lost') return lost();
+    if (journal.mode === 'held') {
+      return new Promise((resolve, reject) => {
+        journal.answer = () => resolve(response(reply));
+        journal.lose = () => reject(new TypeError('Failed to fetch'));
+      });
+    }
+    return response(reply);
+  };
+  journal.sent = (path) => journal.posts.filter(([url]) => url === `/app/backup/${path}`).length;
+  return journal;
+}
+
+async function openBackup(journal, options = {}) {
+  const harness = createHarness({ realtime: true, respond: journal.respond, ...options });
+  await ready(harness);
+  harness.offloadForm = harness.root.querySelector('[data-offload-enable-form]');
+  harness.note = () => harness.root.querySelector('[data-action-error]')?.textContent || '';
+  harness.button = (action) => harness.root.querySelector(`[data-action="${action}"]`);
+  harness.panelShown = () => harness.root.querySelectorAll('[data-backup-panel]').find((item) => !item.hidden)?.getAttribute('data-backup-panel');
+  harness.keyShown = () => harness.panelShown() === 'display' && harness.root.querySelectorAll('[data-recovery-block]').length === 2;
+  harness.press = async (action) => { click(harness.button(action)); await settle(); };
+  return harness;
+}
+
+const rotates = (url, body, journal) => {
+  if (url.endsWith('/rotate')) journal.saved = on({ operation: running('rotate', 'rotating') });
+};
+const rotated = () => on({ operation: running('rotate', 'done'), recovery_key_confirmed: false });
+
+for (const mode of ['ok', 'made-500', 'made-cut', 'made-lost']) {
+  asyncCase(`a key change is sent once and its new key opens when it ends: ${mode}`, async () => {
+    const journal = backupJournal(on(), rotates);
+    const harness = await openBackup(journal);
+    journal.mode = mode;
+    await harness.press('rotate-key-confirm');
+    assert.strictEqual(harness.root.getAttribute('data-state'), 'rotating');
+    assert.strictEqual(harness.note(), '');
+    journal.saved = rotated();
+    await harness.runTimer(800);
+    await settle();
+    assert.ok(harness.keyShown());
+    assert.strictEqual(journal.sent('recovery-key/rotate'), 1);
+  });
+}
+
+asyncCase('an earlier key change is no proof of this one, which is not sent again unasked', async () => {
+  const journal = backupJournal(rotated(), rotates);
+  const harness = await openBackup(journal);
+  journal.mode = 'lost';
+  await harness.press('rotate-key-confirm');
+  assert.strictEqual(harness.note(), messageOf(harness, UNCONFIRMED));
+  assert.ok(!harness.keyShown() && !harness.rotateConfirm.disabled);
+  await harness.press('rotate-key-confirm');
+  assert.strictEqual(journal.sent('recovery-key/rotate'), 1);
+  assert.strictEqual(harness.window.SolQuestion.asked, 1);
+  harness.window.SolQuestion.yes = true;
+  journal.mode = 'ok';
+  await harness.press('rotate-key-confirm');
+  assert.strictEqual(journal.sent('recovery-key/rotate'), 2);
+});
+
+asyncCase('an earlier key change that this page had not seen is no proof either', async () => {
+  const journal = backupJournal(on(), rotates);
+  const harness = await openBackup(journal);
+  journal.saved = rotated();
+  journal.mode = 'lost';
+  await harness.press('rotate-key-confirm');
+  assert.strictEqual(harness.note(), messageOf(harness, UNCONFIRMED));
+  assert.ok(!harness.keyShown());
+});
+
+asyncCase('a key change that ended before its lost reply was looked for still opens the key', async () => {
+  const journal = backupJournal(rotated(), (url, body, it) => { it.saved = rotated(); });
+  journal.saved = { ...rotated(), recovery_key_confirmed: true };
+  const harness = await openBackup(journal);
+  journal.mode = 'made-lost';
+  await harness.press('rotate-key-confirm');
+  assert.ok(harness.keyShown());
+  assert.strictEqual(journal.sent('recovery-key/rotate'), 1);
+});
+
+asyncCase('a key change is not sent while the journal cannot be asked, and says so', async () => {
+  const journal = backupJournal(on(), rotates);
+  const harness = await openBackup(journal);
+  journal.away = true;
+  await harness.press('rotate-key-confirm');
+  assert.strictEqual(harness.note(), messageOf(harness, NOT_SENT));
+  assert.deepStrictEqual(journal.posts, []);
+});
+
+asyncCase('a refused key change gives the reason where it was asked for, and a double press sends one', async () => {
+  const journal = backupJournal(on(), rotates);
+  const harness = await openBackup(journal);
+  journal.refusal = [400, { error: 'x', reason_code: 'backup_busy' }];
+  await harness.press('rotate-key-confirm');
+  assert.ok(harness.banner.hidden);
+  assert.strictEqual(harness.note(), messageOf(harness, 'journal.window.backup.copy.operation.reason.labels.backup.busy'));
+  journal.refusal = null;
+  journal.mode = 'held';
+  const { reads } = journal;
+  click(harness.rotateConfirm);
+  click(harness.rotateConfirm);
+  await settle();
+  assert.strictEqual(harness.rotateConfirm.getAttribute('aria-busy'), 'true');
+  click(harness.rotateConfirm);
+  await settle();
+  assert.strictEqual(journal.reads - reads, 1, 'a press while one is out does nothing at all');
+  journal.answer();
+  await settle();
+  assert.strictEqual(journal.sent('recovery-key/rotate'), 2, 'the refused one, and one more');
+  assert.ok(!harness.rotateConfirm.hasAttribute('aria-busy'));
+  assert.strictEqual(harness.note(), '');
+});
+
+for (const [name, seen] of [
+  ['another page asked for it', async (harness) => { await harness.runTimer(800); }],
+  ['the page is hidden', async (harness, journal) => {
+    journal.saved = on();
+    await harness.press('rotate-key-confirm');
+    journal.saved = rotated();
+    journal.slow = true;
+    harness.runTimer(800);
+    await settle();
+    harness.hide(true);
+    journal.answerRead();
+  }],
+  ['the owner is elsewhere on the page', async (harness, journal) => {
+    journal.saved = on();
+    await harness.press('rotate-key-confirm');
+    click(harness.destinationEdit);
+    journal.saved = rotated();
+    await harness.runTimer(800);
+  }],
+]) {
+  asyncCase(`a new key does not open by itself when ${name}`, async () => {
+    const journal = backupJournal(on({ operation: running('rotate', 'rotating') }), rotates);
+    const harness = await openBackup(journal);
+    if (name === 'another page asked for it') journal.saved = rotated();
+    await seen(harness, journal);
+    await settle();
+    assert.ok(!harness.keyShown());
+    assert.strictEqual(journal.sent('recovery-key/reveal'), 0);
+  });
+}
+
+asyncCase('missed polls neither end what runs nor blank what is drawn, and rest while the page does', async () => {
+  const journal = backupJournal(on({ operation: running('teardown', 'tearing_down') }));
+  const harness = await openBackup(journal);
+  const drawn = harness.lastBackup.textContent;
+  const media = harness.root.querySelector('[data-offload-section]');
+  journal.away = true;
+  await harness.runTimer(800);
+  harness.emit({ event: 'stopped', service: 'backup', routine: 'backup:offload' });
+  await settle();
+  assert.strictEqual(harness.root.getAttribute('data-state'), 'tearing_down');
+  assert.strictEqual(harness.lastBackup.textContent, drawn);
+  assert.strictEqual(media.getAttribute('data-offload-state'), 'ready');
+  harness.hide(true);
+  await settle();
+  assert.ok(!harness.pendingTimers().includes(800));
+  const before = journal.reads;
+  journal.away = false;
+  journal.saved = { ...on({ operation: running('teardown', 'done') }), enabled: false, recovery_key_confirmed: false, recovery_key_set: false };
+  harness.hide(false);
+  await settle(32);
+  assert.strictEqual(journal.reads - before, 1);
+  assert.strictEqual(harness.panelShown(), 'intro');
+  assert.ok(!harness.pendingTimers().includes(800));
+});
+
+asyncCase('a hidden page reads nothing, and once back reads what it missed', async () => {
+  const journal = backupJournal(on());
+  const harness = await openBackup(journal);
+  harness.hide(true);
+  harness.emit({ event: 'stopped', service: 'backup', routine: 'backup:offload' });
+  await settle(32);
+  assert.strictEqual(harness.calls.length, 0);
+  harness.hide(false);
+  await settle(32);
+  assert.deepStrictEqual(harness.calls.map(({ url }) => url).sort(), ['/app/backup/offload/status', '/app/backup/status']);
+});
+
+asyncCase('the end of an operation is handled whichever read finds it', async () => {
+  const journal = backupJournal(on({ operation: running('teardown', 'tearing_down') }));
+  const harness = await openBackup(journal);
+  journal.saved = { ...on({ operation: running('teardown', 'done') }), enabled: false, recovery_key_confirmed: false, recovery_key_set: false };
+  harness.emit({ event: 'stopped', service: 'backup', routine: 'backup:run' });
+  await settle(32);
+  assert.strictEqual(harness.panelShown(), 'intro');
+});
+
+asyncCase('the erase notice is read when an operation ends, not at each poll', async () => {
+  const journal = backupJournal(on({ operation: running('rotate', 'rotating') }));
+  const harness = await openBackup(journal);
+  const first = harness.eraseReads.length;
+  for (let i = 0; i < 3; i += 1) await harness.runTimer(800);
+  assert.strictEqual(harness.eraseReads.length, first);
+  journal.saved = on({ operation: running('rotate', 'done') });
+  await harness.runTimer(800);
+  await settle();
+  assert.strictEqual(harness.eraseReads.length, first + 1);
+});
+
+asyncCase('back up now with no answer claims nothing, and goes again only with a yes', async () => {
+  const journal = backupJournal(on());
+  const harness = await openBackup(journal);
+  for (const mode of ['made-500', 'made-lost', 'lost']) {
+    const fresh = backupJournal(on());
+    const other = await openBackup(fresh);
+    fresh.mode = mode;
+    await other.press('backup-now');
+    assert.strictEqual(other.note(), messageOf(other, UNCONFIRMED), mode);
+    assert.strictEqual(fresh.sent('backup-now'), 1);
+    await other.press('backup-now');
+    assert.strictEqual(fresh.sent('backup-now'), 1);
+    assert.strictEqual(other.window.SolQuestion.asked, 1);
+  }
+  journal.refusal = [409, { error: 'paused, in the journal\'s words', reason_code: 'backup_paused' }];
+  await harness.press('backup-now');
+  assert.ok(harness.note() && harness.note() !== messageOf(harness, UNCONFIRMED));
+  journal.refusal = null;
+  await harness.press('backup-now');
+  assert.strictEqual(harness.note(), '');
+  assert.strictEqual(harness.window.SolQuestion.asked, 0, 'a refusal leaves nothing open');
+});
+
+asyncCase('a run asked for whose answer comes late is no longer called unconfirmed', async () => {
+  const journal = backupJournal(on());
+  const harness = await openBackup(journal);
+  journal.mode = 'held';
+  await harness.press('backup-now');
+  harness.advance(61000);
+  await settle();
+  assert.strictEqual(harness.note(), messageOf(harness, UNCONFIRMED));
+  journal.answer();
+  await settle();
+  assert.strictEqual(harness.note(), '');
+});
+
+const pauses = (url, body, journal) => { journal.saved = on({ paused_at: url.endsWith('/pause') ? 1770000900 : null }); };
+
+asyncCase('a pause is shown however its reply went, or said to be unconfirmed, and goes again freely', async () => {
+  for (const mode of ['ok', 'made-500', 'made-cut', 'made-lost']) {
+    const journal = backupJournal(on(), pauses);
+    const harness = await openBackup(journal);
+    journal.mode = mode;
+    await harness.press('pause');
+    assert.ok(!harness.pausedSection.hidden, mode);
+    assert.strictEqual(harness.note(), '');
+    assert.strictEqual(journal.sent('pause'), 1);
+  }
+  const journal = backupJournal(on(), pauses);
+  const harness = await openBackup(journal);
+  journal.mode = 'lost';
+  await harness.press('pause');
+  assert.strictEqual(harness.note(), messageOf(harness, UNCONFIRMED));
+  assert.ok(!harness.pauseSection.hidden && !harness.pause.disabled);
+  journal.mode = 'ok';
+  await harness.press('pause');
+  assert.ok(!harness.pausedSection.hidden);
+  assert.strictEqual(harness.window.SolQuestion.asked, 0);
+});
+
+asyncCase('a change refused because access ended is not called unconfirmed', async () => {
+  const journal = backupJournal(on());
+  const harness = await openBackup(journal);
+  journal.refusal = [403, { error: 'this device was removed', reason_code: 'pl_revoked' }];
+  await harness.press('pause');
+  assert.strictEqual(harness.note(), 'this device was removed');
+  assert.ok(harness.calls.some(({ url }) => url === '/api/shell'), 'the shell looks at the access itself');
+});
+
+const movesTo = (url, body, journal) => {
+  journal.saved = { ...journal.saved, destination: { repository: body.repository, backend: body.backend, credentials_set: true } };
+  return { ...journal.saved, destination_status: { saved: true, reason_code: 'repo_exists', change: 'repository' } };
+};
+const submit = async (form) => { form.dispatchEvent(event('submit', { cancelable: true })); await settle(); };
+
+asyncCase('a first destination whose reply was lost is in use, or its fields stay as typed', async () => {
+  const off = () => ({ ...on(), enabled: false, destination: { repository: null, backend: null, credentials_set: false } });
+  for (const mode of ['made-500', 'made-lost']) {
+    const journal = backupJournal(off(), movesTo);
+    const harness = await openBackup(journal);
+    typeDestination(harness, 's3:host/bucket/new');
+    journal.mode = mode;
+    await submit(harness.destinationForm);
+    assert.strictEqual(harness.destinationStatus.textContent, '', mode);
+    assert.strictEqual(harness.root.querySelector('[data-destination-in-use-repository]').textContent, 's3:host/bucket/new');
+    assert.ok(!harness.enableBackup.disabled);
+    assert.strictEqual(journal.sent('destination'), 1);
+  }
+  const journal = backupJournal(off(), movesTo);
+  const harness = await openBackup(journal);
+  typeDestination(harness, 's3:host/bucket/new');
+  journal.mode = 'lost';
+  await submit(harness.destinationForm);
+  assert.strictEqual(harness.destinationStatus.textContent, messageOf(harness, UNCONFIRMED));
+  assert.strictEqual(harness.destinationForm.elements.repository.value, 's3:host/bucket/new');
+  assert.strictEqual(harness.destinationForm.elements.secret_access_key.value, 'made-up-secret');
+  assert.ok(!harness.saveDestination.disabled);
+});
+
+asyncCase('new credentials for the same storage cannot be seen in the journal, so a lost reply claims nothing', async () => {
+  const journal = backupJournal(on(), movesTo);
+  const harness = await openBackup(journal);
+  click(harness.destinationEdit);
+  typeDestination(harness, 's3:host/bucket/old');
+  journal.mode = 'made-lost';
+  await submit(harness.destinationForm);
+  assert.strictEqual(harness.destinationStatus.textContent, messageOf(harness, UNCONFIRMED));
+  assert.strictEqual(harness.destinationForm.elements.secret_access_key.value, 'made-up-secret');
+  assert.strictEqual(harness.panelShown(), 'destination');
+});
+
+asyncCase('a moved destination is saved when the journal has it; its own 502 is a refusal and a gateway\'s is not', async () => {
+  const edit = async (prepare) => {
+    const journal = backupJournal(on(), movesTo);
+    const harness = await openBackup(journal);
+    click(harness.destinationEdit);
+    typeDestination(harness, 's3:host/bucket/new');
+    await submit(harness.destinationForm);
+    prepare(journal);
+    click(harness.switchConfirm);
+    await settle();
+    assert.strictEqual(journal.sent('destination'), 1);
+    return harness;
+  };
+  const moved = await edit((journal) => { journal.mode = 'made-lost'; });
+  assert.strictEqual(moved.panelShown(), 'management');
+  assert.strictEqual(moved.root.querySelector('[data-byo-location-repository]').textContent, 's3:host/bucket/new');
+  const refused = await edit((journal) => { journal.refusal = [502, { error: 'x', reason_code: 'locked' }]; });
+  assert.ok(refused.destinationStatus.textContent && refused.destinationStatus.textContent !== messageOf(refused, UNCONFIRMED));
+  const gateway = await edit((journal) => { journal.refusal = [502, null]; });
+  assert.strictEqual(gateway.destinationStatus.textContent, messageOf(gateway, UNCONFIRMED));
+  assert.strictEqual(gateway.destinationForm.elements.repository.value, 's3:host/bucket/new');
+});
+
+asyncCase('media settings the journal saved are saved, though it answered that it did not finish', async () => {
+  const journal = backupJournal(on({ offload: { enabled: false, budget_bytes: 50e9, floor_bytes: 10e9 } }), (url, body, it) => {
+    if (url.endsWith('/enable')) it.saved = on();
+  });
+  const harness = await openBackup(journal);
+  const says = () => harness.root.querySelector('[data-offload-config-status]')?.textContent;
+  add(harness.offloadForm, 'p', { 'data-offload-config-status': '' });
+  journal.mode = 'made-500';
+  await harness.press('offload-enable');
+  await settle();
+  assert.strictEqual(says(), messageOf(harness, 'journal.window.backup.copy.offload.messages.saved'));
+  assert.ok(harness.button('offload-enable').hidden);
+  assert.strictEqual(journal.sent('offload/enable'), 1);
+});
+
+asyncCase('typed limits and numbers outlive every redraw until they are saved', async () => {
+  const journal = backupJournal(on({ operation: running('offload_restore', 'restoring') }), (url, body, it) => {
+    if (url.endsWith('/config')) it.saved = { ...it.saved, offload: { ...it.saved.offload, ...body } };
+    if (url.endsWith('/config')) return it.media();
+    if (url.endsWith('/retention')) it.saved = { ...it.saved, retention: { daily: Number(body.daily) } };
+  });
+  const harness = createHarness({ realtime: true, respond: journal.respond });
+  const daily = add(harness.retention, 'input', { 'data-retention-field': 'daily' });
+  await ready(harness);
+  const budget = harness.root.querySelector('[data-offload-budget-input]');
+  assert.strictEqual(`${budget.value} ${daily.value}`, '50 7');
+  budget.value = '64.0';
+  daily.value = '14';
+  await harness.runTimer(800);
+  harness.emit({ event: 'stopped', service: 'backup', routine: 'backup:offload' });
+  await settle(32);
+  assert.strictEqual(`${budget.value} ${daily.value}`, '64.0 14');
+  journal.mode = 'lost';
+  await submit(harness.retention);
+  assert.strictEqual(daily.value, '14');
+  journal.mode = 'ok';
+  click(harness.saveOffload);
+  await submit(harness.retention);
+  await settle();
+  assert.strictEqual(`${budget.value} ${daily.value}`, '64 14');
+  journal.saved = { ...journal.saved, retention: { daily: 30 } };
+  await harness.runTimer(800);
+  assert.strictEqual(daily.value, '30', 'nothing typed, so the saved value');
+});
+
+asyncCase('the rows of days that did not change stay where they are', async () => {
+  const journal = backupJournal(on({ operation: running('rotate', 'rotating') }));
+  const media = journal.media;
+  let bytes = 5e9;
+  journal.media = () => ({ ...media(), days: [{ day: '20260101', backup_only_bytes: bytes, backup_only_segments: 2 }] });
+  const harness = await openBackup(journal);
+  const row = harness.button('offload-restore-day');
+  await harness.runTimer(800);
+  assert.ok(harness.button('offload-restore-day') === row);
+  bytes = 0;
+  harness.emit({ event: 'stopped', service: 'backup', routine: 'backup:offload' });
+  await settle(32);
+  assert.ok(harness.button('offload-restore-day') !== row);
+});
+
+asyncCase('a key that comes after the owner moved on stays closed', async () => {
+  const journal = backupJournal(on());
+  let show;
+  const harness = await openBackup(journal, { respond(call) {
+    if (call.url.endsWith('/reveal')) return new Promise((resolve) => { show = () => resolve(response({ recovery_key_display: 'aaaa bbbb' })); });
+    return journal.respond(call);
+  } });
+  await harness.press('view-key');
+  click(harness.destinationEdit);
+  show();
+  await settle();
+  assert.strictEqual(harness.panelShown(), 'destination');
+  assert.strictEqual(harness.root.querySelectorAll('[data-recovery-block]').length, 0);
+});
+
+asyncCase('a first key whose reply was lost opens all the same', async () => {
+  const none = { ...on(), enabled: false, recovery_key_set: false, recovery_key_confirmed: false };
+  const journal = backupJournal(none, (url, body, it) => { it.saved = { ...none, recovery_key_set: true }; });
+  const harness = await openBackup(journal);
+  journal.mode = 'made-lost';
+  await harness.press('understand');
+  assert.ok(harness.keyShown());
+  assert.strictEqual(journal.sent('keys/generate'), 1);
+});
+
+asyncCase('a confirmed key goes on after a lost reply, unless it was confirmed already', async () => {
+  const waiting = { ...on(), mode: 'operated', recovery_key_confirmed: false };
+  const journal = backupJournal(waiting, (url, body, it) => { it.saved = { ...it.saved, recovery_key_confirmed: true }; });
+  const harness = await openBackup(journal);
+  const says = () => harness.root.querySelector('[data-confirm-error]').textContent;
+  await harness.press('view-key');
+  add(harness.root.querySelector('[data-backup-panel="display"]'), 'button', { 'data-action': 'continue-confirm' });
+  await harness.press('continue-confirm');
+  journal.mode = 'made-lost';
+  await submit(harness.confirmForm);
+  assert.strictEqual(harness.panelShown(), 'management');
+  assert.strictEqual(says(), '');
+  await harness.press('view-key');
+  await harness.press('continue-confirm');
+  harness.root.querySelector('[data-confirm-input]').value = 'another';
+  journal.mode = 'lost';
+  await submit(harness.confirmForm);
+  assert.strictEqual(harness.panelShown(), 'confirm');
+  assert.strictEqual(says(), messageOf(harness, UNCONFIRMED));
+});
+
+asyncCase('turning off and deleting is followed after a lost reply', async () => {
+  const journal = backupJournal(on(), (url, body, it) => { it.saved = on({ operation: running('teardown', 'tearing_down') }); });
+  const harness = await openBackup(journal);
+  await harness.press('teardown-open');
+  harness.teardownInput.value = 'delete';
+  harness.teardownInput.dispatchEvent(event('input'));
+  journal.mode = 'made-lost';
+  await harness.press('teardown-confirm');
+  assert.strictEqual(harness.teardownStatus.textContent, '');
+  assert.strictEqual(harness.root.getAttribute('data-state'), 'tearing_down');
+  assert.strictEqual(journal.sent('teardown'), 1);
+  assert.ok(harness.pendingTimers().includes(800));
+});
+
+// The reply is lost with the link, for longer than anyone waits for it.
+async function loseLink(harness, journal, press) {
+  journal.mode = 'made-lost';
+  await press();
+  harness.advance(61000);
+  await settle(40);
+  journal.mode = 'ok';
+}
+// The page rests, and is back in use.
+async function comeBack(harness, journal) {
+  harness.hide(true);
+  await settle();
+  journal.away = false;
+  harness.hide(false);
+  await settle(40);
+}
+const away = (make) => (url, body, journal) => { const reply = make(url, body, journal); journal.away = true; return reply; };
+const waits = (harness) => {
+  const line = harness.root.querySelector('[data-key-waiting]');
+  return !line.hidden && line.textContent !== '';
+};
+const confirmed = () => ({ ...rotated(), recovery_key_confirmed: true });
+
+for (const [name, back] of [['over', () => rotated()], ['still running', () => null]]) {
+  asyncCase(`a key change nobody confirmed is followed once the link is back, ${name} by then`, async () => {
+    const journal = backupJournal(on(), away(rotates));
+    const harness = await openBackup(journal);
+    await loseLink(harness, journal, () => harness.press('rotate-key-confirm'));
+    assert.strictEqual(harness.note(), messageOf(harness, UNCONFIRMED));
+    journal.saved = back() || journal.saved;
+    await comeBack(harness, journal);
+    assert.strictEqual(harness.note(), '');
+    if (!back()) {
+      journal.saved = rotated();
+      await harness.runTimer(800);
+      await settle(40);
+    }
+    assert.ok(harness.keyShown());
+    assert.strictEqual(journal.sent('recovery-key/rotate'), 1);
+  });
+}
+
+asyncCase('a key change that starts after nobody could confirm it is found without a return', async () => {
+  const journal = backupJournal(on(), rotates);
+  const harness = await openBackup(journal);
+  journal.mode = 'lost';
+  await harness.press('rotate-key-confirm');
+  assert.strictEqual(harness.note(), messageOf(harness, UNCONFIRMED));
+  journal.saved = on({ operation: running('rotate', 'rotating') });
+  await harness.runTimer(15000);
+  await settle();
+  assert.strictEqual(harness.note(), '');
+  assert.strictEqual(harness.root.getAttribute('data-state'), 'rotating');
+  assert.ok(!harness.pendingTimers().includes(15000), 'and is followed like any other');
+  journal.saved = rotated();
+  await harness.runTimer(800);
+  await settle();
+  assert.ok(harness.keyShown());
+});
+
+asyncCase('a key change answered late is followed, and one refused late says why', async () => {
+  for (const refused of [false, true]) {
+    const journal = backupJournal(on(), (url, body, it) => (refused ? undefined : rotates(url, body, it)));
+    const harness = await openBackup(journal, { respond(call) {
+      if (refused && call.url.endsWith('/rotate')) {
+        journal.posts.push([call.url]);
+        return new Promise((resolve) => { journal.answer = () => resolve(response({ error: 'x', reason_code: 'backup_busy' }, 400)); });
+      }
+      return journal.respond(call);
+    } });
+    journal.mode = 'held';
+    journal.away = false;
+    const reads = journal.saved;
+    await harness.press('rotate-key-confirm');
+    const started = journal.saved;
+    // Nothing of it shows until the answer comes.
+    journal.saved = reads;
+    harness.advance(61000);
+    await settle(40);
+    assert.strictEqual(harness.note(), messageOf(harness, UNCONFIRMED));
+    journal.saved = started;
+    journal.mode = 'ok';
+    journal.answer();
+    await settle(40);
+    if (refused) {
+      assert.strictEqual(harness.note(), messageOf(harness, 'journal.window.backup.copy.operation.reason.labels.backup.busy'));
+      // Another page's change, then: its key opens there, not here.
+      journal.saved = on({ operation: running('rotate', 'rotating') });
+      await comeBack(harness, journal);
+    } else {
+      assert.strictEqual(harness.note(), '');
+    }
+    journal.saved = rotated();
+    await harness.runTimer(800);
+    await settle();
+    assert.strictEqual(harness.keyShown(), !refused);
+    assert.strictEqual(waits(harness), true);
+  }
+});
+
+asyncCase('turning off and deleting that ended while the link was gone is shown as ended', async () => {
+  const journal = backupJournal(on(), away((url, body, it) => { it.saved = on({ operation: running('teardown', 'tearing_down') }); }));
+  const harness = await openBackup(journal);
+  await harness.press('teardown-open');
+  harness.teardownInput.value = 'delete';
+  harness.teardownInput.dispatchEvent(event('input'));
+  await loseLink(harness, journal, () => harness.press('teardown-confirm'));
+  journal.saved = { ...on({ operation: running('teardown', 'done') }), enabled: false, recovery_key_set: false, recovery_key_confirmed: false };
+  await comeBack(harness, journal);
+  assert.strictEqual(harness.panelShown(), 'intro');
+  assert.strictEqual(harness.teardownStatus.textContent, '');
+});
+
+asyncCase('a new key nobody saved yet is said beside the button that shows it, until it is confirmed', async () => {
+  const journal = backupJournal(on({ operation: running('rotate', 'rotating') }), (url, body, it) => {
+    if (url.endsWith('/confirm')) it.saved = confirmed();
+  });
+  // Loaded while the key was being replaced.
+  const harness = await openBackup(journal);
+  assert.ok(!waits(harness));
+  journal.saved = rotated();
+  await harness.runTimer(800);
+  await settle();
+  assert.strictEqual(harness.panelShown(), 'management');
+  assert.ok(waits(harness));
+  await harness.press('view-key');
+  assert.ok(harness.keyShown());
+  add(harness.root.querySelector('[data-backup-panel="display"]'), 'button', { 'data-action': 'continue-confirm' });
+  await harness.press('continue-confirm');
+  await submit(harness.confirmForm);
+  assert.strictEqual(harness.panelShown(), 'management');
+  assert.ok(!waits(harness));
+  // One the page knows nothing of but from the read on the way back.
+  journal.saved = rotated();
+  await comeBack(harness, journal);
+  assert.ok(waits(harness));
+  await harness.press('view-key');
+  assert.ok(harness.keyShown());
+  journal.saved = on({ recovery_key_set: false, recovery_key_confirmed: false, enabled: false, mode: 'operated' });
+  await comeBack(harness, journal);
+  assert.ok(!waits(harness), 'there is no key yet');
+});
+
+for (const seen of [true, false]) {
+  asyncCase(`a key replaced again, long after one nobody confirmed, is replaced: ${seen ? 'seen' : 'not seen'} here meanwhile`, async () => {
+    const journal = backupJournal(on(), rotates);
+    const harness = await openBackup(journal);
+    journal.mode = 'lost';
+    await harness.press('rotate-key-confirm');
+    // It came through after all, and its key was confirmed.
+    journal.saved = confirmed();
+    if (seen) await comeBack(harness, journal);
+    journal.mode = 'ok';
+    await harness.press('rotate-key-confirm');
+    assert.strictEqual(journal.sent('recovery-key/rotate'), 2);
+    assert.strictEqual(harness.window.SolQuestion.asked, 0);
+    assert.strictEqual(harness.root.getAttribute('data-state'), 'rotating');
+  });
+}
+
+asyncCase('a second press after a key change nobody confirmed shows the key that one made', async () => {
+  const journal = backupJournal(on(), rotates);
+  const harness = await openBackup(journal);
+  journal.mode = 'lost';
+  await harness.press('rotate-key-confirm');
+  journal.saved = rotated();
+  journal.mode = 'ok';
+  await harness.press('rotate-key-confirm');
+  assert.ok(harness.keyShown());
+  assert.strictEqual(journal.sent('recovery-key/rotate'), 1);
+});
+
+asyncCase('the same day is restored again when it is asked for again', async () => {
+  const journal = backupJournal(on(), (url, body, it) => { it.saved = on({ operation: running('offload_restore', 'restoring') }); });
+  const media = journal.media;
+  journal.media = () => ({ ...media(), days: [{ day: '20260101', backup_only_bytes: 5e9, backup_only_segments: 2 }] });
+  const harness = await openBackup(journal);
+  journal.mode = 'lost';
+  await harness.press('offload-restore-day');
+  journal.saved = on({ operation: { ...running('offload_restore', 'error'), reason_code: 'locked' } });
+  journal.mode = 'ok';
+  await harness.press('offload-restore-day');
+  assert.strictEqual(journal.sent('offload/restore'), 2);
+  assert.strictEqual(harness.root.getAttribute('data-state'), 'restoring');
+});
+
+asyncCase('a destination that is there already is no proof that new credentials for it were saved', async () => {
+  const journal = backupJournal(on(), movesTo);
+  const harness = await openBackup(journal);
+  click(harness.destinationEdit);
+  typeDestination(harness, 's3:host/bucket/new');
+  await submit(harness.destinationForm);
+  // Moved there with other credentials, unseen here.
+  journal.saved = on({ destination: { repository: 's3:host/bucket/new', backend: 's3', credentials_set: true } });
+  journal.mode = 'lost';
+  click(harness.switchConfirm);
+  await settle();
+  assert.strictEqual(harness.panelShown(), 'destination');
+  assert.strictEqual(harness.destinationStatus.textContent, messageOf(harness, UNCONFIRMED));
+});
+
+asyncCase('a key confirmed elsewhere is no proof that the one typed here matched', async () => {
+  const journal = backupJournal(on({ recovery_key_confirmed: false }));
+  const harness = await openBackup(journal);
+  await harness.press('view-key');
+  add(harness.root.querySelector('[data-backup-panel="display"]'), 'button', { 'data-action': 'continue-confirm' });
+  await harness.press('continue-confirm');
+  journal.saved = on();
+  journal.mode = 'lost';
+  await submit(harness.confirmForm);
+  assert.strictEqual(harness.panelShown(), 'confirm');
+  assert.strictEqual(harness.root.querySelector('[data-confirm-error]').textContent, messageOf(harness, UNCONFIRMED));
+});
+
+asyncCase('a destination answered late closes its form, unless something else was typed since', async () => {
+  for (const typed of [false, true]) {
+    const journal = backupJournal(on(), movesTo);
+    const harness = await openBackup(journal);
+    click(harness.destinationEdit);
+    typeDestination(harness, 's3:host/bucket/old');
+    journal.mode = 'held';
+    await submit(harness.destinationForm);
+    harness.advance(301000);
+    await settle(40);
+    assert.strictEqual(harness.destinationStatus.textContent, messageOf(harness, UNCONFIRMED));
+    if (typed) harness.destinationForm.elements.secret_access_key.value = 'another-made-up';
+    journal.answer();
+    await settle();
+    assert.strictEqual(harness.destinationStatus.textContent, '');
+    assert.strictEqual(harness.panelShown(), typed ? 'destination' : 'management');
+  }
+});
+
+for (const [gate, action] of [['turning off', 'teardown-open'], ['moving', 'destination']]) {
+  asyncCase(`asking about ${gate} with the link gone keeps the media that is drawn, and doesn't count on it`, async () => {
+    const journal = backupJournal(on());
+    const media = journal.media;
+    journal.media = () => ({ ...media(), backup_only: { total_days: 3, total_bytes: 5e9, total_segments: 9, degraded: false, complete: true } });
+    const harness = await openBackup(journal);
+    const section = harness.root.querySelector('[data-offload-section]');
+    const drawn = section.getAttribute('data-offload-state');
+    journal.away = true;
+    if (action === 'destination') {
+      click(harness.destinationEdit);
+      typeDestination(harness, 's3:host/bucket/new');
+      await submit(harness.destinationForm);
+      assert.strictEqual(harness.switchDays.textContent, messageOf(harness, 'journal.window.backup.copy.destination.edit.confirm.days.unavailable'));
+    } else {
+      await harness.press(action);
+      assert.ok(!harness.teardownConfirmField.hidden);
+      assert.strictEqual(harness.teardownStakes.textContent, messageOf(harness, 'journal.window.backup.copy.management.teardown.gate.unavailable.lead'));
+    }
+    assert.strictEqual(section.getAttribute('data-offload-state'), drawn);
+    await comeBack(harness, journal);
+    if (action !== 'destination') assert.ok(harness.teardownConfirmField.hidden, 'three days are only there');
+  });
+}
+
+asyncCase('leaving while the status is read before a key change: not sent, and said so', async () => {
+  const journal = backupJournal(on(), rotates);
+  const harness = await openBackup(journal);
+  journal.slow = true;
+  await harness.press('rotate-key-confirm');
+  harness.detach();
+  harness.window.beginViewGeneration();
+  journal.answerRead();
+  await settle();
+  assert.deepStrictEqual(journal.posts, []);
+  assert.deepStrictEqual(harness.notices, [messageOf(harness, NOT_SENT)]);
+});
+
+asyncCase('what became of a change after the owner left is said where they are', async () => {
+  for (const [mode, refusal, says] of [['lost', null, UNCONFIRMED], ['ok', [409, { error: 'in the journal\'s words' }], null], ['ok', null, false]]) {
+    const journal = backupJournal(on(), pauses);
+    const harness = await openBackup(journal);
+    Object.assign(journal, { mode, refusal });
+    click(harness.pause);
+    harness.detach();
+    harness.window.beginViewGeneration();
+    await settle(40);
+    assert.deepStrictEqual(harness.notices, says === false ? [] : [says ? messageOf(harness, says) : 'in the journal\'s words']);
+  }
+});
+
+asyncCase('a backup whose turning on is answered late shows as one that is on', async () => {
+  const off = on({ enabled: false });
+  const journal = backupJournal(off, (url, body, it) => { it.saved = on({ operation: running('enable', 'setting_up') }); });
+  const harness = await openBackup(journal);
+  assert.strictEqual(harness.panelShown(), 'destination');
+  journal.mode = 'held';
+  await harness.press('enable-backup');
+  const started = journal.saved;
+  journal.saved = off;
+  harness.advance(61000);
+  await settle(40);
+  assert.strictEqual(harness.destinationStatus.textContent, messageOf(harness, UNCONFIRMED));
+  journal.saved = started;
+  journal.answer();
+  await settle();
+  assert.strictEqual(harness.panelShown(), 'management');
+  assert.strictEqual(harness.destinationStatus.textContent, '');
+});
+
+// The lock, over every change with a way of its own. `make` is what the journal
+// does, `press` asks for it, `says` is where its answer is told, and `done`
+// whether the page shows it.
+const noKey = () => ({ ...on(), enabled: false, recovery_key_set: false, recovery_key_confirmed: false });
+const noPlace = () => ({ ...on(), enabled: false, destination: { repository: null, backend: null, credentials_set: false } });
+const runs = (kind, phase, more) => (url, body, it) => { it.saved = { ...it.saved, ...more, operation: running(kind, phase) }; };
+const shows = (state) => (harness) => harness.root.getAttribute('data-state') === state;
+const line = (selector) => (harness) => harness.root.querySelector(selector)?.textContent || '';
+const days = (journal) => {
+  const media = journal.media;
+  journal.media = () => ({ ...media(), days: [{ day: '20260101', backup_only_bytes: 5e9, backup_only_segments: 2 }] });
+};
+const toConfirm = async (harness) => {
+  await harness.press('view-key');
+  add(harness.root.querySelector('[data-backup-panel="display"]'), 'button', { 'data-action': 'continue-confirm' });
+  await harness.press('continue-confirm');
+};
+const toTeardown = async (harness) => {
+  await harness.press('teardown-open');
+  harness.teardownInput.value = 'delete';
+  harness.teardownInput.dispatchEvent(event('input'));
+};
+const LOCKED = {
+  'a first key': { from: noKey, path: 'keys/generate', make: (url, body, it) => { it.saved = { ...it.saved, recovery_key_set: true }; },
+    press: (h) => h.press('understand'), done: () => true },
+  'a key confirmed': { from: () => on({ mode: 'operated', recovery_key_confirmed: false }), path: 'confirm', prepare: toConfirm,
+    make: (url, body, it) => { it.saved = { ...it.saved, recovery_key_confirmed: true }; },
+    press: (h) => submit(h.confirmForm), says: line('[data-confirm-error]'), done: (h) => h.panelShown() === 'management' && !waits(h) },
+  'a first destination': { from: noPlace, path: 'destination', make: movesTo,
+    prepare: (h) => typeDestination(h, 's3:host/bucket/new'), press: (h) => submit(h.destinationForm),
+    says: (h) => h.destinationStatus.textContent, done: (h) => line('[data-destination-in-use-repository]')(h) === 's3:host/bucket/new' && !h.enableBackup.disabled },
+  'a destination moved': { path: 'destination', make: movesTo,
+    async prepare(h) { click(h.destinationEdit); typeDestination(h, 's3:host/bucket/new'); await submit(h.destinationForm); },
+    press: async (h) => { click(h.switchConfirm); await settle(); }, says: (h) => h.destinationStatus.textContent,
+    done: (h) => h.panelShown() === 'management' && line('[data-byo-location-repository]')(h) === 's3:host/bucket/new' },
+  'turning on': { from: () => on({ enabled: false }), path: 'enable', make: runs('enable', 'setting_up', { enabled: true }),
+    press: (h) => h.press('enable-backup'), says: (h) => h.destinationStatus.textContent, done: (h) => h.panelShown() === 'management' && shows('setting_up')(h) },
+  'signing in again': { from: () => on({ mode: 'operated' }), path: 'enable-hosted', make: runs('enable_hosted', 'waiting'),
+    press: (h) => h.press('reconnect-hosted'), done: shows('waiting') },
+  'a key replaced': { path: 'recovery-key/rotate', make: runs('rotate', 'rotating'),
+    press: (h) => h.press('rotate-key-confirm'), done: shows('rotating') },
+  'turning off': { path: 'teardown', make: runs('teardown', 'tearing_down'), prepare: toTeardown,
+    press: (h) => h.press('teardown-confirm'), says: (h) => h.teardownStatus.textContent, done: shows('tearing_down') },
+  'a day brought back': { path: 'offload/restore', make: runs('offload_restore', 'restoring'), setup: days,
+    press: (h) => h.press('offload-restore-day'), says: line('[data-offload-restore-status]'), done: shows('restoring') },
+  'a pause': { path: 'pause', make: pauses, press: (h) => h.press('pause'), done: (h) => !h.pausedSection.hidden && h.pauseSection.hidden },
+  'how long copies stay': { path: 'retention', make: (url, body, it) => { it.saved = { ...it.saved, retention: { daily: Number(body.daily) } }; },
+    prepare(h) {
+      h.daily = add(h.retention, 'input', { 'data-retention-field': 'daily' });
+      add(h.retention, 'p', { 'data-retention-status': '' });
+      h.daily.value = '14';
+    }, press: (h) => submit(h.retention), says: line('[data-retention-status]'), done: (h) => h.daily.value === '14' },
+  'media limits': { path: 'offload/config', make(url, body, it) { it.saved = { ...it.saved, offload: { ...it.saved.offload, ...body } }; return it.media(); },
+    prepare(h) { h.root.querySelector('[data-offload-budget-input]').value = '64'; },
+    press: (h) => h.press('offload-save'), says: line('[data-offload-config-status]'), told: 'journal.window.backup.copy.offload.messages.saved',
+    done: (h) => h.root.querySelector('[data-offload-budget-input]').value === '64' },
+  'media turned on': { from: () => on({ offload: { enabled: false, budget_bytes: 0, floor_bytes: 0 } }), path: 'offload/enable',
+    make(url, body, it) { it.saved = on(); return it.media(); },
+    press: (h) => h.press('offload-enable'), says: line('[data-offload-config-status]'), told: 'journal.window.backup.copy.offload.messages.saved',
+    done: (h) => h.button('offload-enable').hidden },
+  'media turned off': { path: 'offload/disable', make(url, body, it) { it.saved = on({ offload: { enabled: false, budget_bytes: 0, floor_bytes: 0 } }); return it.media(); },
+    prepare: (h) => { add(h.offloadForm, 'button', { 'data-action': 'offload-disable' }); },
+    press: (h) => h.press('offload-disable'), says: line('[data-offload-config-status]'), told: 'journal.window.backup.copy.offload.messages.saved',
+    done: (h) => !h.button('offload-enable').hidden },
+};
+
+async function openLocked({ from = () => on(), make, setup, prepare, says, told, ...change }, answers = null) {
+  const journal = backupJournal(from(), make);
+  setup?.(journal);
+  const h = await openBackup(journal, answers ? { respond: (call) => answers(call, journal.respond(call)) } : {});
+  if (says && change.path.startsWith('offload/') && !says(h)) add(h.offloadForm, 'p', { 'data-offload-config-status': '' });
+  if (change.path === 'offload/restore') add(h.offloadForm, 'p', { 'data-offload-restore-status': '' });
+  await prepare?.(h);
+  return { journal, h, ...change, says: () => (says || h.note)(h), quiet: () => (says || h.note)(h) === (told ? messageOf(h, told) : '') };
+}
+const busy = (h) => h.root.querySelectorAll('[aria-busy]').length > 0 || h.saveDestination.disabled;
+
+for (const [name, change] of Object.entries(LOCKED)) {
+  for (const answered of [false, true]) {
+    asyncCase(`${name}, made and ${answered ? 'answered behind' : 'its answer lost to'} the lock: one read shows it, sent once`, async () => {
+      const { journal, h, press, done, says, quiet, path } = await openLocked(change);
+      journal.mode = 'held';
+      await press(h);
+      assert.strictEqual(journal.sent(path), 1);
+      await h.lock();
+      const [reads, told] = [journal.reads, h.root.textContent];
+      journal[answered ? 'answer' : 'lose']();
+      await settle(40);
+      assert.ok(journal.reads === reads && h.root.textContent === told, 'nothing is read or drawn behind the lock');
+      journal.mode = 'ok';
+      await h.unlock();
+      assert.strictEqual(journal.reads, reads + 1, 'one read');
+      assert.ok(quiet() && done(h), says());
+      assert.ok(!busy(h));
+      assert.strictEqual(journal.sent(path), 1);
+    });
+  }
+
+  asyncCase(`${name}, made only after the unlock: not confirmed at first, and shown by the next return`, async () => {
+    const { journal, h, press, done, says, quiet, path } = await openLocked(change);
+    const before = journal.saved;
+    journal.mode = 'held';
+    await press(h);
+    const made = journal.saved;
+    journal.saved = before;
+    await h.lock();
+    const reads = journal.reads;
+    await h.unlock();
+    assert.strictEqual(says(), messageOf(h, UNCONFIRMED));
+    assert.strictEqual(journal.reads, reads + 1);
+    assert.ok(!busy(h));
+    journal.saved = made;
+    journal.answer();
+    await settle(40);
+    assert.ok(says() === messageOf(h, UNCONFIRMED) && journal.reads === reads + 1, 'the late answer tells nothing');
+    await comeBack(h, journal);
+    assert.strictEqual(journal.reads, reads + 2);
+    assert.ok(quiet() && done(h), says());
+    assert.strictEqual(journal.sent(path), 1);
+  });
+
+  for (const end of ['answer', 'lose']) asyncCase(`${name}, still out when the page is used again: one read once it has ended, ${end === 'lose' ? 'its answer lost' : 'answered'}`, async () => {
+    const { journal, h, press, done, says, path } = await openLocked(change);
+    journal.mode = 'held';
+    const before = journal.saved;
+    await press(h);
+    const made = journal.saved;
+    journal.saved = before;
+    const reads = journal.reads;
+    await comeBack(h, journal);
+    assert.strictEqual(journal.reads, reads);
+    journal.saved = made;
+    journal[end]();
+    await settle(40);
+    // A key is read again after its answer, so that it is the current one.
+    const key = path === 'keys/generate';
+    assert.strictEqual(journal.reads, reads + (key ? 2 : 1));
+    assert.ok(key ? h.keyShown() : done(h), says());
+  });
+}
+
+asyncCase('a run asked for under a lock stays unconfirmed, and goes again only with a yes', async () => {
+  for (const answered of [false, true]) {
+    const journal = backupJournal(on());
+    const harness = await openBackup(journal);
+    journal.mode = 'held';
+    await harness.press('backup-now');
+    await harness.lock();
+    journal[answered ? 'answer' : 'lose']();
+    journal.mode = 'ok';
+    const reads = journal.reads;
+    await harness.unlock();
+    assert.strictEqual(harness.note(), messageOf(harness, UNCONFIRMED));
+    assert.strictEqual(journal.reads, reads + 1);
+    assert.ok(!busy(harness));
+    await harness.press('backup-now');
+    assert.strictEqual(journal.sent('backup-now'), 1);
+    assert.strictEqual(harness.window.SolQuestion.asked, 1);
+    harness.window.SolQuestion.yes = true;
+    await harness.press('backup-now');
+    assert.strictEqual(journal.sent('backup-now'), 2);
+    assert.strictEqual(harness.note(), '');
+  }
+});
+
+for (const [name, from, watched] of [['nothing running', on, []], ['something running', () => on({ operation: running('rotate', 'rotating') }), [800]]]) {
+  asyncCase(`a lock with no change out and ${name}: one read, and the next press works`, async () => {
+    const journal = backupJournal(from(), pauses);
+    const harness = await openBackup(journal);
+    const reads = journal.reads;
+    await harness.lock();
+    harness.advance(60000);
+    await settle();
+    assert.strictEqual(journal.reads, reads, 'nothing is read behind the lock');
+    await harness.unlock();
+    assert.strictEqual(journal.reads, reads + 1);
+    for (const ms of watched) assert.ok(harness.pendingTimers().includes(ms), 'followed on');
+    await harness.press('pause');
+    assert.ok(!harness.pausedSection.hidden);
+    assert.strictEqual(harness.window.SolQuestion.asked, 0);
+  });
+}
+
+asyncCase('what a read from before a lock says is asked again after it', async () => {
+  const journal = backupJournal(on());
+  const harness = await openBackup(journal);
+  journal.slow = true;
+  harness.emit({ event: 'stopped', service: 'backup', routine: 'backup:run' });
+  await settle();
+  const before = journal.answerRead;
+  await harness.lock();
+  journal.saved = on({ paused_at: 1770000900 });
+  journal.slow = false;
+  await harness.unlock();
+  before();
+  await settle(40);
+  assert.ok(!harness.pausedSection.hidden);
+});
+
+asyncCase('a lock while the status is read before a change: it is not sent, then or later', async () => {
+  for (const back of ['behind', 'after']) {
+    const journal = backupJournal(on(), rotates);
+    const harness = await openBackup(journal);
+    journal.slow = true;
+    await harness.press('rotate-key-confirm');
+    const answer = journal.answerRead;
+    journal.slow = false;
+    await harness.lock();
+    if (back === 'behind') answer();
+    await settle();
+    await harness.unlock();
+    answer();
+    await settle(40);
+    assert.strictEqual(harness.note(), messageOf(harness, NOT_SENT), back);
+    assert.deepStrictEqual(journal.posts, []);
+    harness.window.SolQuestion.yes = true;
+    await harness.press('rotate-key-confirm');
+    assert.strictEqual(journal.sent('recovery-key/rotate'), 1);
+  }
+});
+
+asyncCase('what was typed and what was asked is still there after a lock, and can be closed', async () => {
+  const journal = backupJournal(on());
+  const harness = await openBackup(journal);
+  const daily = add(harness.retention, 'input', { 'data-retention-field': 'daily' });
+  const budget = harness.root.querySelector('[data-offload-budget-input]');
+  await comeBack(harness, journal);
+  daily.value = '14';
+  budget.value = '64';
+  await toTeardown(harness);
+  harness.rotateKey.disabled = false;
+  click(harness.rotateKey);
+  await harness.lock();
+  await harness.unlock();
+  assert.strictEqual(`${daily.value} ${budget.value} ${harness.teardownInput.value}`, '14 64 delete');
+  assert.ok(!harness.teardownGate.hidden && !harness.teardownConfirm.disabled && !harness.rotateGate.hidden);
+  await harness.press('teardown-cancel');
+  await harness.press('rotate-key-cancel');
+  assert.ok(harness.teardownGate.hidden && harness.rotateGate.hidden);
+  click(harness.destinationEdit);
+  typeDestination(harness, 's3:host/bucket/new');
+  await submit(harness.destinationForm);
+  await harness.lock();
+  await harness.unlock();
+  assert.strictEqual(harness.panelShown(), 'destination');
+  assert.ok(!harness.switchGate.hidden);
+  assert.strictEqual(harness.destinationForm.elements.secret_access_key.value, 'made-up-secret');
+  await harness.press('destination-edit-cancel');
+  assert.strictEqual(harness.panelShown(), 'management');
+  assert.deepStrictEqual(journal.posts, []);
+});
+
+// A journal that makes another key for each copy of a press that it runs.
+function keyJournal(more) {
+  const words = ['', 'one', 'two', 'three', 'four'];
+  const keys = { made: 1, reveals: 0 };
+  const journal = backupJournal(on(more), (url, body, it) => {
+    if (url.endsWith('/rotate')) it.saved = { ...it.saved, operation: running('rotate', 'rotating') };
+  });
+  const copies = (url) => url.endsWith('/rotate') && journal.saved.operation?.phase === 'rotating';
+  const respond = (call) => {
+    if (call.url.endsWith('/reveal')) {
+      keys.reveals += 1;
+      if (keys.lost) return Promise.reject(new TypeError('Failed to fetch'));
+      const answer = response({ success: true, recovery_key_display: `${words[keys.made]} ${words[keys.made]}` });
+      return keys.hold ? new Promise((resolve) => { keys.answer = () => resolve(answer); }) : answer;
+    }
+    if (call.url.endsWith('/confirm')) {
+      journal.posts.push([call.url]);
+      const typed = JSON.parse(call.request.body).recovery_key;
+      if (typed !== words[keys.made]) return response({ error: 'x', reason_code: 'recovery_key_mismatch' }, 400);
+      journal.saved = { ...journal.saved, recovery_key_confirmed: true };
+      return response(journal.saved);
+    }
+    if (call.request.method === 'POST' && copies(call.url)) {
+      journal.posts.push([call.url]);
+      return response({ error: 'x', reason_code: 'backup_busy' }, 400);
+    }
+    if (call.url.endsWith('/rotate') && keys.twice) {
+      // The browser sent it twice, and the page hears the second one's answer.
+      journal.respond(call);
+      return respond(call);
+    }
+    return journal.respond(call);
+  };
+  journal.word = () => words[keys.made];
+  // The browser's second copy of a press, which gets there on its own.
+  journal.copy = () => respond({ url: '/app/backup/recovery-key/rotate', request: { method: 'POST' } });
+  journal.ends = () => {
+    keys.made += 1;
+    journal.saved = { ...journal.saved, operation: running('rotate', 'done'), recovery_key_confirmed: false };
+  };
+  return { journal, keys, respond };
+}
+async function openKeys(more) {
+  const { journal, keys, respond } = keyJournal(more);
+  const h = await openBackup(journal, { respond });
+  const grid = () => h.root.querySelectorAll('[data-recovery-block]').map((block) => block.textContent);
+  return {
+    journal, keys, h,
+    blank: () => grid().length === 0,
+    current: () => h.keyShown() && grid().every((word) => word === journal.word()),
+    async polls(ms) { await h.runTimer(ms); await settle(40); },
+  };
+}
+
+asyncCase('a second copy of a key change, refused while the first runs, is that change', async () => {
+  const { journal, keys, h, current, polls } = await openKeys();
+  keys.twice = true;
+  await h.press('rotate-key-confirm');
+  assert.strictEqual(journal.sent('recovery-key/rotate'), 2, 'two copies came');
+  assert.strictEqual(h.note(), '');
+  assert.ok(shows('rotating')(h));
+  journal.ends();
+  await polls(800);
+  assert.ok(current());
+});
+
+asyncCase('a key replaced by a second copy while it is on the page is taken off it, with the way to the new one', async () => {
+  const { journal, h, blank, current, polls } = await openKeys();
+  await h.press('rotate-key-confirm');
+  journal.ends();
+  await polls(800);
+  assert.ok(current());
+  journal.copy();
+  h.emit({ event: 'stopped', service: 'backup', routine: 'backup:run' });
+  await settle(40);
+  assert.ok(blank() && h.panelShown() === 'management' && shows('rotating')(h));
+  journal.ends();
+  await polls(800);
+  assert.ok(blank() && waits(h), 'nobody asked for it here, so it waits behind its button');
+  await h.press('view-key');
+  assert.ok(current());
+});
+
+asyncCase('a key is taken off the page when the status shows the next one, whatever ran when it was drawn', async () => {
+  const { journal, h, blank, current } = await openKeys({ operation: running('offload_restore', 'restoring') });
+  await h.press('view-key');
+  assert.ok(current());
+  for (const saved of [on(), on({ operation: running('rotate', 'rotating') })]) {
+    assert.ok(!blank());
+    journal.saved = saved;
+    h.emit({ event: 'stopped', service: 'backup', routine: 'backup:run' });
+    await settle(40);
+  }
+  assert.ok(blank() && h.panelShown() === 'management');
+});
+
+asyncCase('a key change whose second copy is refused late is followed all the same', async () => {
+  const journal = backupJournal(on(), rotates);
+  let answer;
+  const harness = await openBackup(journal, { respond(call) {
+    if (!call.url.endsWith('/rotate')) return journal.respond(call);
+    journal.posts.push([call.url]);
+    return new Promise((resolve) => { answer = () => resolve(response({ error: 'x', reason_code: 'backup_busy' }, 400)); });
+  } });
+  await harness.press('rotate-key-confirm');
+  harness.advance(61000);
+  await settle(40);
+  assert.strictEqual(harness.note(), messageOf(harness, UNCONFIRMED));
+  journal.saved = on({ operation: running('rotate', 'rotating') });
+  answer();
+  await settle(40);
+  assert.strictEqual(harness.note(), '');
+  assert.ok(shows('rotating')(harness));
+  journal.saved = rotated();
+  await harness.runTimer(800);
+  await settle(40);
+  assert.ok(harness.keyShown());
+});
+
+asyncCase('a key replaced between two reads that look the same is taken off the page', async () => {
+  const { journal, h, blank, current, polls } = await openKeys();
+  await h.press('rotate-key-confirm');
+  journal.ends();
+  await polls(800);
+  await comeBack(h, journal);
+  assert.ok(current(), 'the same key stays');
+  journal.copy();
+  journal.ends();
+  await comeBack(h, journal);
+  assert.ok(blank() && h.panelShown() === 'management' && waits(h));
+  await h.press('view-key');
+  assert.ok(current());
+});
+
+asyncCase('a key read while the next one is being made is not drawn; the next one is', async () => {
+  const { journal, keys, h, blank, current, polls } = await openKeys();
+  keys.hold = true;
+  await h.press('view-key');
+  journal.copy();
+  keys.hold = false;
+  keys.answer();
+  await settle(40);
+  assert.ok(blank() && shows('rotating')(h));
+  journal.ends();
+  await polls(800);
+  assert.ok(current());
+});
+
+asyncCase('a key whose reveal was lost after it was made is said to be unconfirmed, and another can be made', async () => {
+  const { journal, keys, h, blank, current, polls } = await openKeys();
+  await h.press('rotate-key-confirm');
+  journal.ends();
+  keys.lost = true;
+  await polls(800);
+  assert.strictEqual(h.note(), messageOf(h, UNCONFIRMED));
+  assert.ok(blank() && waits(h) && h.panelShown() === 'management');
+  keys.lost = false;
+  h.rotateKey.disabled = false;
+  click(h.rotateKey);
+  assert.ok(!h.rotateGate.hidden && !h.rotateConfirm.disabled);
+  await h.press('rotate-key-confirm');
+  assert.strictEqual(journal.sent('recovery-key/rotate'), 2);
+  assert.strictEqual(h.note(), '');
+  journal.ends();
+  await polls(800);
+  assert.ok(current());
+});
+
+asyncCase('a first key whose reveal was lost is said to be unconfirmed, and the next press shows it', async () => {
+  const { journal, keys, respond } = keyJournal();
+  journal.saved = noKey();
+  const h = await openBackup(journal, { respond(call) {
+    if (!call.url.endsWith('/generate')) return respond(call);
+    journal.posts.push([call.url]);
+    journal.saved = { ...journal.saved, recovery_key_set: true };
+    return Promise.reject(new TypeError('Failed to fetch'));
+  } });
+  keys.lost = true;
+  await h.press('understand');
+  assert.strictEqual(h.note(), messageOf(h, UNCONFIRMED));
+  assert.ok(!h.keyShown());
+  keys.lost = false;
+  await h.press('understand');
+  assert.ok(h.keyShown());
+  assert.strictEqual(journal.sent('keys/generate'), 1);
+});
+
+for (const [name, cuts] of [['the link', (h) => { h.link(true); h.link(false); }], ['another tab', (h) => { h.hide(true); h.hide(false); }]]) {
+  asyncCase(`busy, for a key change that was out during ${name}, is no refusal; the next is made on purpose`, async () => {
+    const { journal, h, current, polls } = await openKeys({ operation: running('rotate', 'done'), recovery_key_confirmed: false });
+    journal.mode = 'held';
+    let answer;
+    const fetches = journal.respond;
+    journal.respond = (call) => {
+      if (!call.url.endsWith('/rotate')) return fetches(call);
+      journal.posts.push([call.url]);
+      return new Promise((resolve) => { answer = () => resolve(response({ error: 'x', reason_code: 'backup_busy' }, 400)); });
+    };
+    await h.press('rotate-key-confirm');
+    cuts(h);
+    await settle(40);
+    answer();
+    await settle(40);
+    assert.strictEqual(h.note(), messageOf(h, UNCONFIRMED));
+    assert.ok(!h.keyShown() && !h.rotateConfirm.disabled);
+    journal.respond = fetches;
+    journal.mode = 'ok';
+    h.window.SolQuestion.yes = true;
+    await h.press('rotate-key-confirm');
+    journal.ends();
+    await polls(800);
+    assert.strictEqual(journal.sent('recovery-key/rotate'), 2);
+    assert.ok(current());
+  });
+}
+
+asyncCase('busy with something else is a refusal, and says so', async () => {
+  const { journal, h } = await openKeys();
+  journal.saved = on({ operation: running('offload_restore', 'restoring') });
+  journal.refusal = [400, { error: 'x', reason_code: 'backup_busy' }];
+  await h.press('rotate-key-confirm');
+  assert.strictEqual(h.note(), messageOf(h, 'journal.window.backup.copy.operation.reason.labels.backup.busy'));
+});
+
+asyncCase('a key that was replaced since it was written down does not match, and one press shows the current one', async () => {
+  const { journal, h, current, polls } = await openKeys();
+  await h.press('rotate-key-confirm');
+  journal.ends();
+  await polls(800);
+  assert.ok(current());
+  add(h.root.querySelector('[data-backup-panel="display"]'), 'button', { 'data-action': 'continue-confirm' });
+  await h.press('continue-confirm');
+  h.root.querySelector('[data-confirm-input]').value = journal.word();
+  journal.copy();
+  journal.ends();
+  await submit(h.confirmForm);
+  assert.strictEqual(h.panelShown(), 'confirm');
+  assert.ok(line('[data-confirm-error]')(h) !== '' && line('[data-confirm-error]')(h) !== messageOf(h, UNCONFIRMED));
+  assert.strictEqual(line('[data-confirm-error]')(h), messageOf(h, 'journal.window.backup.copy.operation.reason.labels.recovery.key.mismatch'));
+  add(h.confirmForm, 'button', { 'data-action': 'see-key-again' });
+  await h.press('see-key-again');
+  assert.ok(current(), 'and one press shows the current one');
+  await h.press('continue-confirm');
+  h.root.querySelector('[data-confirm-input]').value = journal.word();
+  await submit(h.confirmForm);
+  assert.strictEqual(h.panelShown(), 'management');
+  assert.ok(!waits(h));
+});
+
+asyncCase('a key leaves the page behind a lock, and is drawn again only as the journal gives it', async () => {
+  for (const [name, meanwhile] of [['the same', () => {}], ['another', (journal) => journal.ends()], ['no answer', (journal, keys) => { keys.lost = true; }]]) {
+    const { journal, keys, h, blank, current } = await openKeys({ operation: running('rotate', 'done'), recovery_key_confirmed: false });
+    await h.press('view-key');
+    assert.ok(current());
+    await h.lock();
+    assert.ok(blank());
+    meanwhile(journal, keys);
+    const [reads, reveals] = [journal.reads, keys.reveals];
+    await h.unlock();
+    assert.ok(journal.reads === reads + 1 && keys.reveals === reveals + 1, name);
+    if (name === 'the same') assert.ok(current());
+    else assert.ok(blank() && waits(h), name);
+    keys.lost = false;
+    if (blank()) await h.press('view-key');
+    assert.ok(current(), name);
+  }
+});
+
+asyncCase('a key asked for just before a lock is not drawn behind it', async () => {
+  const { keys, h, blank, current } = await openKeys();
+  keys.hold = true;
+  await h.press('view-key');
+  await h.lock();
+  keys.hold = false;
+  keys.answer();
+  await settle(40);
+  assert.ok(blank());
+  await h.unlock();
+  await h.press('view-key');
+  assert.ok(current());
+});
+
+asyncCase('a key that was made and ended behind a lock is one press away', async () => {
+  const { journal, h, blank, current } = await openKeys();
+  journal.mode = 'held';
+  await h.press('rotate-key-confirm');
+  await h.lock();
+  journal.mode = 'ok';
+  journal.ends();
+  journal.lose();
+  await h.unlock();
+  assert.strictEqual(h.note(), '');
+  if (blank()) await h.press('view-key');
+  assert.ok(current());
+  assert.strictEqual(journal.sent('recovery-key/rotate'), 1);
+});
+
+asyncCase('a key change nobody can confirm after a lock asks before another one is made', async () => {
+  const { journal, h, current, polls } = await openKeys();
+  const before = journal.saved;
+  journal.mode = 'held';
+  await h.press('rotate-key-confirm');
+  journal.saved = before;
+  await h.lock();
+  journal.lose();
+  await h.unlock();
+  assert.strictEqual(h.note(), messageOf(h, UNCONFIRMED));
+  journal.mode = 'ok';
+  await h.press('rotate-key-confirm');
+  assert.strictEqual(journal.sent('recovery-key/rotate'), 1);
+  h.window.SolQuestion.yes = true;
+  await h.press('rotate-key-confirm');
+  assert.strictEqual(journal.sent('recovery-key/rotate'), 2);
+  journal.ends();
+  await polls(800);
+  assert.ok(current());
+});
+
+asyncCase('a refusal that names no reason is said as one, and is not called unconfirmed', async () => {
+  for (const code of [401, 403]) {
+    const journal = backupJournal(on());
+    const harness = await openBackup(journal);
+    journal.refusal = [code, { error: 'not from here' }];
+    for (const action of ['pause', 'rotate-key-confirm', 'backup-now']) {
+      await harness.press(action);
+      assert.strictEqual(harness.note(), 'not from here');
+    }
+  }
+});
+
+for (const [name, change] of Object.entries(LOCKED)) {
+  asyncCase(`${name}, made by the first of two copies, is done though the second was refused`, async () => {
+    const one = await openLocked(change);
+    await one.press(one.h);
+    const { journal, h, press, done, says, path } = await openLocked(change, (call, answer) => (
+      call.url === `/app/backup/${change.path}` ? response({ error: 'x', reason_code: 'already_there' }, 409) : answer));
+    await press(h);
+    assert.ok(path === 'keys/generate' ? h.keyShown() : done(h), says());
+    assert.ok(['', one.says()].includes(says()), says());
+    assert.strictEqual(journal.sent(path), 1);
+  });
+}
 
 async function runAsyncCases() {
   for (const runCase of asyncCases) await runCase();

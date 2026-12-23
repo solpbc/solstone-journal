@@ -2,7 +2,7 @@
 // Copyright (c) 2026 sol pbc
 
 // Entities on the view contract, under plain Node: the real fragment, mounted
-// through the real view contract, read store and router, in a stand-in page
+// through the real client, view contract, read store and router, in a stand-in page
 // with events, focus, styles, a history and a clock the cases move by hand.
 // entities_workspace_dom.js runs these after its own cases.
 
@@ -426,14 +426,6 @@ function abortError() {
   return error;
 }
 
-function apiError(status, body) {
-  const error = new Error(body?.detail || body?.error || `HTTP ${status}`);
-  error.status = status;
-  error.payload = body;
-  error.reasonCode = body?.reason_code;
-  return error;
-}
-
 // ---- the journal the page reads
 
 function summary({ offset = 0, total = 120, folder = '' } = {}) {
@@ -513,6 +505,8 @@ function makePage(env, address = '/app/entities/', { answers, storage } = {}) {
   doc.loads = loads;
   const clock = makeClock();
   const calls = [];
+  const links = new Set();
+  let lost = false;
   const marks = [];
   const notices = [];
   const errors = [];
@@ -574,8 +568,8 @@ function makePage(env, address = '/app/entities/', { answers, storage } = {}) {
     replaceLoading(id, html) { const node = doc.getElementById(id); if (node) node.innerHTML = html; },
     serverMessageFrom: (err) => err?.serverMessage || '',
   };
-  window.JournalFormat = { day: (key) => `day ${key}`, eraseArgs: (key) => [['when', 'date'], ['erase_day', `day ${key}`]], timestamp: (ts) => String(ts) };
-  window.AppServices = { notifications: { show: (notice) => { notices.push(notice); return notices.length; }, dismiss() {} }, escapeHtml: (s) => String(s) };
+  window.JournalFormat = { day: (key) => `day ${key}`, dayFull: (key) => `day ${key}`, stream: (raw) => raw, segmentTimeOfDay: (key) => key, eraseArgs: (key) => [['when', 'date'], ['erase_day', `day ${key}`]], timestamp: (ts) => String(ts) };
+  window.AppServices = { notifications: { show: (notice) => notices.push(notice) && notice, dismiss: (notice) => { if (notices.includes(notice)) notices.splice(notices.indexOf(notice), 1); } }, escapeHtml: (s) => String(s) };
   window.logError = (error, context) => { errors.push({ error, context }); };
   // The modal layer reconciles a frame after a dialog opens or closes; the
   // cases call `reconcile` where that frame would come.
@@ -587,24 +581,27 @@ function makePage(env, address = '/app/entities/', { answers, storage } = {}) {
       doc.inertDialog = open || null;
     },
   };
-  window.appEvents = { buildChanged: () => page.buildChanged, onConnectionState: () => () => {} };
+  window.appEvents = {
+    buildChanged: () => page.buildChanged,
+    onConnectionState: () => () => {},
+    linkLost: () => lost,
+    onLink: (fn) => { links.add(fn); return () => links.delete(fn); },
+    verify: () => Promise.resolve(true),
+  };
   window.__SOL_ENTRY_TABLE__ = { views: { entities: { contract: true, fragment: '/app/entities/workspace', scripts: [], styles: [] } } };
   window.solShellData = { apps: [{ name: 'entities', label: 'entities', workspace_url: '/app/entities/workspace' }] };
 
   const serve = answers || journal(env.copy);
-  const ask = (url, opts, kind) => new Promise((resolve, reject) => {
+  const ask = (url, opts = {}) => new Promise((resolve, reject) => {
     const call = {
       url: new URL(url, current.href).pathname + new URL(url, current.href).search,
       method: String(opts?.method || 'GET').toUpperCase(),
       body: opts?.body ? JSON.parse(opts.body) : null,
-      kind, aborted: false, settled: false,
+      aborted: false, settled: false,
       answer(body, status = 200) {
         if (call.settled) return;
         call.settled = true;
-        if (kind === 'fetch') {
-          resolve({ ok: status < 400, status, redirected: false, json: async () => body, text: async () => JSON.stringify(body) });
-        } else if (status >= 400) reject(apiError(status, body));
-        else resolve(body);
+        resolve(new Response(JSON.stringify(body), { status }));
       },
       fail(error) { if (!call.settled) { call.settled = true; reject(error); } },
     };
@@ -615,10 +612,11 @@ function makePage(env, address = '/app/entities/', { answers, storage } = {}) {
     }
     calls.push(call);
     const value = page.hold(call) ? undefined : serve(url, opts);
-    if (value !== undefined) Promise.resolve().then(() => call.answer(value));
+    if (value instanceof Error) Promise.resolve().then(() => call.fail(value));
+    else if (value instanceof Response) Promise.resolve().then(() => { call.settled = true; resolve(value); });
+    else if (value !== undefined) Promise.resolve().then(() => call.answer(value));
   });
-  window.apiJson = (url, opts = {}) => ask(url, opts, 'api');
-  window.fetch = (url, opts = {}) => ask(url, opts, 'fetch');
+  window.fetch = ask;
 
   // The shell around the view: a rail with home and entities, and <main>.
   parseInto(doc, doc.body, '<nav id="app-rail"><a href="/app/home/" data-app-name="home">home</a><a href="/app/entities/" data-app-name="entities">entities</a></nav><main id="main-content" tabindex="-1"></main><div id="view-announcer"></div>');
@@ -626,7 +624,7 @@ function makePage(env, address = '/app/entities/', { answers, storage } = {}) {
 
   const context = journalContext({
     window, document: doc, location, history: window.history,
-    URL, URLSearchParams, AbortController, AbortSignal, DOMException, WeakMap, Map, Set, Promise,
+    fetch: ask, URL, URLSearchParams, AbortController, AbortSignal, DOMException, Headers, Response, ReadableStream, TextDecoder, TextEncoder, WeakMap, WeakRef, Map, Set, Promise,
     console, Math, Number, String, Object, Array, Boolean, Date, Intl, JSON, Error, TypeError, RegExp, Uint8Array, Symbol,
     setTimeout: clock.setTimeout, clearTimeout: clock.clearTimeout,
     setInterval: clock.setInterval, clearInterval: clock.clearInterval,
@@ -637,13 +635,11 @@ function makePage(env, address = '/app/entities/', { answers, storage } = {}) {
   // The window's own names, and the view's code sees the page's names.
   Object.keys(window).forEach(() => {});
   const shell = path.join(env.manifestDir, 'assets/static');
-  vm.runInContext('window.solContinuity = { onReturn: () => () => {}, resting: () => false };', context);
-  vm.runInContext(fs.readFileSync(path.join(shell, 'store.js'), 'utf8'), context);
+  const load = (file) => vm.runInContext(fs.readFileSync(path.join(shell, file), 'utf8'), context, { filename: file });
+  ['api.js', 'store.js', 'continuity.js'].forEach(load);
   context.window.JournalClock ??= { today: () => '20260101' };
   loadMoves(context);
-  vm.runInContext(fs.readFileSync(path.join(shell, 'views.js'), 'utf8'), context);
-  vm.runInContext(fs.readFileSync(path.join(shell, 'router.js'), 'utf8'), context);
-  vm.runInContext(fs.readFileSync(path.join(shell, 'question.js'), 'utf8'), context);
+  ['views.js', 'writes.js', 'router.js', 'question.js'].forEach(load);
   // The window is the context's global object in a browser; here the
   // contract's own names are copied across.
   ['SolStore', 'SolViews', 'solRouter'].forEach((name) => { window[name] = context.window[name] || context[name]; });
@@ -652,6 +648,22 @@ function makePage(env, address = '/app/entities/', { answers, storage } = {}) {
     env, window, doc, main, clock, calls, marks, notices, errors, entries, location, loads, store, context,
     buildChanged: false,
     holds: [],
+    // The link goes, or the journal answers again.
+    link(up) {
+      lost = !up;
+      [...links].forEach((fn) => fn(lost));
+    },
+    // Covers the page, or uncovers it, as dashboard-lock.js and moves.js do.
+    lock() {
+      window.solDashboardLock = { covered: true };
+      window.fire({ type: 'sol-dashboard-lock-engaged' });
+      window.fire({ type: 'sol-dashboard-pin-needed' });
+      window.SolWrites.lock();
+    },
+    unlock() {
+      window.solDashboardLock.covered = false;
+      window.fire({ type: 'sol-dashboard-unlocked' });
+    },
     hold(call) { return page.holds.some((test) => test(call)); },
     index: () => index,
     windowKeys: () => Object.keys(window).sort(),
@@ -722,8 +734,8 @@ function focusIsSomewhere(p, label) {
   assert.ok(active && active !== p.doc.body, `${label}: focus is never on the body`);
 }
 
-// Run from entities_workspace_dom.js: answers with the number of cases.
-module.exports = async function entitiesContractCases(manifestDir) {
+// The fragment as the journal serves it, and the copy it reads.
+function pageEnv(manifestDir) {
   const workspace = fs.readFileSync(path.join(manifestDir, 'assets/entities/workspace.html'), 'utf8');
   const scriptStart = workspace.indexOf('<script>\n// Entities on the view contract');
   const script = workspace.slice(scriptStart + '<script>'.length, workspace.lastIndexOf('</script>'));
@@ -732,9 +744,72 @@ module.exports = async function entitiesContractCases(manifestDir) {
     .replace(/<script[^>]*><\/script>/g, '')
     .replace(/<link[^>]*>/g, '');
   const copy = readCopyTable(path.join(manifestDir, '../solstone-core-entities/src/data/entities_copy.json'));
-  const env = { manifestDir, script, markup, copy };
+  return { manifestDir, script, markup, copy };
+}
+
+// The page's `settleChange` for cases that run one of its functions alone,
+// with the answer as all there is to go by.
+function settleChangeAlone(apiJson) {
+  return async ({ url, method = 'POST', payload, refused = [], already = [] }) => {
+    try {
+      return { state: 'saved', value: await apiJson(url, { method, body: payload === undefined ? undefined : JSON.stringify(payload) }) };
+    } catch (error) {
+      return { state: [...refused, ...already].includes(error.reasonCode) ? 'refused' : 'unconfirmed', error };
+    }
+  };
+}
+
+// The same for the page's `followChange`: the owner is still where they pressed.
+async function followChangeAlone(start, { fallback, done, failed, told }) {
+  const result = await start(() => {});
+  if (result.state !== 'saved') {
+    failed(fallback, result);
+    return;
+  }
+  await done(result);
+  told?.(result);
+}
+
+// Run from entities_workspace_dom.js: answers with the number of cases.
+module.exports = async function entitiesContractCases(manifestDir) {
+  const env = pageEnv(manifestDir);
+  const { copy } = env;
 
   // ---- AC 1: a contract view
+
+  await test('what the view says it needs is what opening it asks for', async () => {
+    const base = journal(env.copy);
+    const answers = (url, opts) => (new URL(url, ORIGIN).searchParams.get('type') === 'nonsense'
+      ? new Response(JSON.stringify({ error: 'no', reason_code: 'invalid_entity_type' }), { status: 400 })
+      : base(url, opts));
+    for (const [address, count] of [
+      ['/app/entities/', 3], ['/app/entities/?q=bo%20b&folder=hidden&sort=name&page=2', 3], ['/app/entities/?type=person', 3],
+      ['/app/entities/?folder=duplicates&q=bo', 4], ['/app/entities/?folder=nonsense&page=3', 4],
+      ['/app/entities/#p1', 3], ['/app/entities/?facet=work', 4], ['/app/entities/?facet=work#w1', 5],
+      ['/app/entities/?facet=gone', 3], ['/app/entities/?facet=gone#p1', 4],
+    ]) {
+      const p = await boot(env, address, { answers });
+      const opened = p.calls.filter((call) => call.method === 'GET').map((call) => call.url);
+      const elsewhere = makePage(env, '/app/home/');
+      let view;
+      elsewhere.window.SolViews.register = (_name, definition) => { view = definition; };
+      elsewhere.loadScript();
+      const named = [];
+      const usable = {};
+      await view.needs(elsewhere.window.SolViews.routeOf(new URL(address, ORIGIN)), async (url, options) => {
+        named.push(url);
+        usable[url] = [...(options?.usable || [])];
+        const value = answers(url);
+        return value instanceof Response ? value.json() : value;
+      });
+      assert.deepStrictEqual(named.filter((url) => !opened.includes(url)), [], address);
+      assert.strictEqual(new Set(named).size, count, address);
+      named.forEach((url) => {
+        const drawn = /\/entity\//.test(url) ? [404] : url.includes('type=') ? [400] : [];
+        assert.deepStrictEqual(usable[url], drawn, url);
+      });
+    }
+  });
 
   await test('the script only registers: nothing reads, draws or listens at load', async () => {
     const p = makePage(env);
@@ -777,6 +852,7 @@ module.exports = async function entitiesContractCases(manifestDir) {
     const tidy = p.calls.find((c) => c.url.startsWith('/app/entities/api/journal/tidy-up'));
     const view = p.view;
     p.leave();
+    await settle();
     assert.strictEqual(tidy.aborted, true, 'a read in flight is aborted');
     assert.deepStrictEqual(JSON.parse(JSON.stringify(view.ctx.held())), { listeners: 0, timeouts: 0, intervals: 0, observers: 0, undo: 0, bodyClasses: 0, reads: 0 });
     assert.deepStrictEqual([p.window.listenerCount(), p.doc.listenerCount()], counts, 'every window and document listener is gone');
@@ -1213,16 +1289,19 @@ module.exports = async function entitiesContractCases(manifestDir) {
     assert.strictEqual(p.loads.length, 0);
   });
 
-  await test('an own move on a page that learned of a new build loads the address instead', async () => {
+  await test('a new build loads nothing by itself: moves inside the view and Back stay in the page', async () => {
     const p = await boot(env);
     p.buildChanged = true;
     const i = p.index();
     p.byId('journal-folders').querySelectorAll('button').find((b) => b.getAttribute('data-folder') === 'hidden').click();
     await settle();
-    assert.strictEqual(p.index(), i, 'no entry is written');
-    assert.deepStrictEqual(p.loads, [`${ORIGIN}/app/entities/?folder=hidden`]);
+    assert.strictEqual(p.index(), i + 1, 'one entry');
+    assert.strictEqual(p.location.search, '?folder=hidden');
     p.window.history.back();
     await settle();
+    assert.strictEqual(p.location.search, '');
+    assert.ok(p.visible('journal-entities-view'));
+    assert.deepStrictEqual(p.loads, []);
   });
 
   await test('an entity read still out when the owner leaves draws nothing, and later pops are not entities\'', async () => {
@@ -1826,7 +1905,7 @@ module.exports = async function entitiesContractCases(manifestDir) {
           const items = Array.from({ length: Math.min(50, allCount - offset) }, (_, i) => {
             const row = makeRow('work', offset + i + 1);
             if (offset === 0 && i === 0 && homeCount > 0) {
-              row.copies = [row, { ...makeRow('home', 1), source_day: '20261010' }];
+              row.copies = [{ ...row }, { ...makeRow('home', 1), source_day: '20261010' }];
             }
             return row;
           });
@@ -2136,7 +2215,7 @@ module.exports = async function entitiesContractCases(manifestDir) {
     items()[0].querySelector('.btn-primary').click();
     await settle();
     const failedPatch = p.calls.find((c) => !c.settled && c.method === 'PATCH' && c.url.endsWith('/observations/2'));
-    failedPatch.answer({ error: 'busy' }, 409);
+    failedPatch.answer({ error: 'no', reason_code: 'missing_required_field' }, 400);
     await settle();
     assert.ok(p.reads('/app/entities/api/journal/entity/p3').length > readsBeforePartialEdit, 'partial edit failure reloads entity');
     assert.strictEqual(p.notices.length, noticesBeforePartialEdit + 1, 'partial edit failure emits persistent error toast');
@@ -2151,7 +2230,7 @@ module.exports = async function entitiesContractCases(manifestDir) {
     items()[1].querySelector('[data-note-action="keep"]').click();
     items()[1].querySelector('.note-move-panel .btn-primary').click();
     await settle();
-    p.calls.find((c) => !c.settled && c.url.endsWith('/observations/5/hide')).answer({ error: 'busy' }, 409);
+    p.calls.find((c) => !c.settled && c.url.endsWith('/observations/5/hide')).answer({ error: 'no', reason_code: 'missing_required_field' }, 400);
     await settle();
     assert.ok(p.reads('/app/entities/api/journal/entity/p3').length > readsBeforePartialKeep, 'partial keep failure reloads entity');
     assert.strictEqual(p.notices.length, noticesBeforePartialKeep + 1, 'partial keep failure emits error toast');
@@ -2164,7 +2243,7 @@ module.exports = async function entitiesContractCases(manifestDir) {
     items()[0].querySelector('.note-menu-btn').click();
     items()[0].querySelector('[data-note-action="hide"]').click();
     await settle();
-    p.calls.find((c) => !c.settled && c.url.endsWith('/observations/2/hide')).answer({ error: 'busy' }, 409);
+    p.calls.find((c) => !c.settled && c.url.endsWith('/observations/2/hide')).answer({ error: 'no', reason_code: 'missing_required_field' }, 400);
     await settle();
     assert.ok(p.reads('/app/entities/api/journal/entity/p3').length > readsBeforePartialHide, 'partial hide failure reloads entity');
     assert.strictEqual(p.notices.length, noticesBeforePartialHide + 1, 'partial hide failure emits error toast');
@@ -2176,7 +2255,7 @@ module.exports = async function entitiesContractCases(manifestDir) {
     const noticesBeforePartialUndo = p.notices.length;
     const undoPromise = hideToast.buttons[0].onClick();
     await settle();
-    p.calls.find((c) => !c.settled && c.url.endsWith('/observations/2/unhide')).answer({ error: 'busy' }, 409);
+    p.calls.find((c) => !c.settled && c.url.endsWith('/observations/2/unhide')).answer({ error: 'no', reason_code: 'missing_required_field' }, 400);
     await undoPromise;
     await settle();
     assert.ok(p.reads('/app/entities/api/journal/entity/p3').length > readsBeforePartialUndo, 'partial undo failure reloads entity');
@@ -2373,7 +2452,7 @@ module.exports = async function entitiesContractCases(manifestDir) {
         return body;
       }
       if (u.pathname === '/app/entities/api/journal/entity/p3/unblock' && opts?.method === 'POST') {
-        if (failUnhide) return { error: 'network_error', detail: 'failed' };
+        if (failUnhide) return new Response(JSON.stringify({ error: 'refused', reason_code: 'entity_operation_failed', detail: 'failed' }), { status: 500 });
         return { unblocked: true };
       }
       if (u.pathname === '/app/entities/api/journal/entity/p3/block' && opts?.method === 'POST') {
@@ -2431,3 +2510,5 @@ module.exports = async function entitiesContractCases(manifestDir) {
 
   return cases;
 };
+
+Object.assign(module.exports, { makePage, pageEnv, settle, journal, detail, boot, settleChangeAlone, followChangeAlone, ORIGIN });

@@ -380,6 +380,7 @@ class Element extends Target {
     this.ownerDocument.activeElement = this;
   }
   blur() { if (this.ownerDocument.activeElement === this) this.ownerDocument.activeElement = this.ownerDocument.body; }
+  select() {}
   // A click with the browser's default: a link nobody prevented loads.
   click(init = {}) {
     const event = this.ownerDocument.dispatch(this, Object.assign({ type: 'click', button: 0 }, init));
@@ -623,10 +624,12 @@ function makePage(env, address = '/app/settings/', { answers, origin = ORIGIN, j
   const doc = makeDocument(location);
   doc.loads = loads;
   doc.visibilityState = 'visible';
+  Object.defineProperty(doc, 'hidden', { get: () => doc.visibilityState === 'hidden' });
   const clock = makeClock();
   const calls = [];
   const errors = [];
   const notices = [];
+  const shown = [];
   const storage = new Map();
   const window = new Target();
   doc.window = window;
@@ -656,10 +659,12 @@ function makePage(env, address = '/app/settings/', { answers, origin = ORIGIN, j
     },
     back() { traverse(index - 1); },
     forward() { traverse(index + 1); },
+    go(steps) { traverse(index + steps); },
   };
   window.scrollY = 0;
   window.scrollTo = (_x, y) => { window.scrollY = y; };
   window.location = location;
+  window.crypto = require('crypto').webcrypto;
   window.document = doc;
   window.setTimeout = clock.setTimeout;
   window.clearTimeout = clock.clearTimeout;
@@ -675,7 +680,19 @@ function makePage(env, address = '/app/settings/', { answers, origin = ORIGIN, j
   const escapeHtml = (value) => String(value ?? '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;').replace(/'/g, '&#39;');
   window.AppServices = {
     escapeHtml,
-    notifications: { show: (notice) => { notices.push(notice); return notices.length; } },
+    notifications: {
+      show(notice) { notices.push(notice); shown.push(notice); return shown.length; },
+      dismiss(id) { const at = notices.indexOf(shown[id - 1]); if (at >= 0) notices.splice(at, 1); },
+    },
+    // As app.js has it: rests with the page, and asks once on its return.
+    visibleInterval(fn, ms) {
+      let timer = null;
+      const start = () => { timer ??= window.setInterval(fn, ms); };
+      const pause = () => { window.clearInterval(timer); timer = null; };
+      const stop = window.solContinuity.onReturn(() => { start(); return fn(); }, { onRest: pause });
+      if (!window.solContinuity.resting()) start();
+      return () => { pause(); stop(); };
+    },
   };
   window.JournalFormat = { day: (key) => `day ${key}`, eraseArgs: (key) => [['when', 'date'], ['erase_day', `day ${key}`]], time: (ms) => `at ${ms}`, stream: (s) => `stream ${s}`, duration: (s) => `${s} s` };
   window.JournalClock = { today: () => '20261116', dayKey: () => '20261201', placeNote() {} };
@@ -701,7 +718,20 @@ function makePage(env, address = '/app/settings/', { answers, origin = ORIGIN, j
   window.convey = { copyToClipboard: async () => {} };
   window.logError = (error, context) => { errors.push({ error, context }); };
   window.ConveyModalLayer = { reconciles: 0, reconcile() { this.reconciles += 1; } };
-  window.appEvents = { buildChanged: () => false };
+  // The link, which a case loses and finds again.
+  const linkHeard = new Set();
+  window.appEvents = {
+    buildChanged: () => false,
+    lost: false,
+    linkLost: () => window.appEvents.lost,
+    onLink(fn) { linkHeard.add(fn); return () => linkHeard.delete(fn); },
+    verify: async () => !window.appEvents.lost,
+    checkLink: async () => !window.appEvents.lost,
+    heartbeatLate: () => false,
+    want: () => () => {},
+    setLost(lost) { window.appEvents.lost = lost; linkHeard.forEach((fn) => fn(lost)); },
+  };
+  window.SolQuestion = { asked: 0, yes: false, async ask() { this.asked += 1; return this.yes || null; } };
   window.__SOL_ENTRY_TABLE__ = { views: {
     settings: { contract: true, fragment: '/app/settings/workspace', scripts: [], styles: [] },
     home: { contract: true, fragment: '/app/home/workspace', scripts: [], styles: [] },
@@ -712,27 +742,24 @@ function makePage(env, address = '/app/settings/', { answers, origin = ORIGIN, j
   ] };
 
   const serve = answers || journal();
-  const ask = (url, opts, kind) => new Promise((resolve, reject) => {
+  const ask = (url, opts) => new Promise((resolve, reject) => {
     const u = new URL(url, current.href);
     const call = {
       url: u.pathname + u.search,
       method: String(opts?.method || 'GET').toUpperCase(),
       body: opts?.body,
       keepalive: !!opts?.keepalive,
-      kind, aborted: false, settled: false,
+      aborted: false, settled: false,
       answer(body, status = 200) {
         if (call.settled) return;
         call.settled = true;
-        if (kind === 'fetch') {
-          resolve({ ok: status < 400, status, redirected: false, json: async () => body, text: async () => String(body) });
-          return;
-        }
-        if (status >= 400) {
-          const error = new Error(`HTTP ${status}`);
-          error.status = status;
-          error.serverMessage = body?.error;
-          reject(error);
-        } else resolve(body);
+        const text = JSON.stringify(body);
+        resolve({
+          ok: status < 400, status, statusText: '', redirected: false, url: u.href,
+          headers: new Headers({ 'content-type': 'application/json' }),
+          json: async () => JSON.parse(text),
+          text: async () => { if (call.cut) throw new TypeError('network error'); return text; },
+        });
       },
       fail(error) { if (!call.settled) { call.settled = true; reject(error); } },
     };
@@ -746,19 +773,7 @@ function makePage(env, address = '/app/settings/', { answers, origin = ORIGIN, j
     const value = serve(url, opts);
     Promise.resolve().then(() => (value === undefined ? call.answer({ error: 'not found' }, 404) : call.answer(value, page.status(call))));
   });
-  window.apiJson = (url, opts = {}) => ask(url, opts, 'api');
-  window.fetch = (url, opts = {}) => ask(url, opts, 'fetch');
-  // The shell's save helper, as api.js has it: the write, then its hooks.
-  window.saveControl = async ({ el, fetchArgs, onSuccess, onError }) => {
-    try {
-      const result = await fetchArgs();
-      if (typeof onSuccess === 'function') onSuccess(result);
-      return result;
-    } catch (error) {
-      if (typeof onError === 'function') onError(error);
-      throw error;
-    }
-  };
+  window.fetch = (url, opts = {}) => ask(url, opts);
 
   parseInto(doc, doc.body, '<nav id="app-rail"><a id="rail-home" href="/app/home/">home</a><a id="rail-settings" href="/app/settings/">settings</a></nav><main id="main-content" tabindex="-1"></main><div id="view-announcer"></div>');
   const main = doc.getElementById('main-content');
@@ -817,17 +832,23 @@ function makePage(env, address = '/app/settings/', { answers, origin = ORIGIN, j
     },
   };
 
+  const placeView = async (name) => {
+    window.SolViews.dispose();
+    page.place(name);
+    window.solRouter.placed(main);
+    page.ready = [];
+    page.view = await window.SolViews.mount(name, { reportReady: (s) => page.ready.push(s) });
+  };
   window.mountWorkspaceFragment = async (_url, options = {}) => {
     if (options.signal?.aborted) return;
-    const place = async () => {
-      window.SolViews.dispose();
-      page.place(options.appName);
-      window.solRouter.placed(main);
-      page.ready = [];
-      page.view = await window.SolViews.mount(options.appName, { reportReady: (s) => page.ready.push(s) });
-    };
-    await place();
+    const place = () => placeView(options.appName);
+    if (typeof options.swap === 'function') await options.swap(place);
+    else await place();
   };
+  // Where a move has the next view ready before this one goes.
+  window.readFragment = async () => '';
+  window.prepareView = async (app) => ({ place: () => placeView(app.name) });
+  window.__solEarlyRoute = () => ({ reads: {}, stats: {} });
 
   window.top = window;
   window.navigator = window.navigator || { userAgent: 'Mozilla/5.0' };
@@ -836,12 +857,18 @@ function makePage(env, address = '/app/settings/', { answers, origin = ORIGIN, j
     openedUrls.push(popup);
     return popup;
   };
+  // The time of day moves with the clock.
+  const started = Date.now();
+  class PageDate extends Date {
+    constructor(...args) { super(...(args.length ? args : [started + clock.now()])); }
+    static now() { return started + clock.now(); }
+  }
   const context = vm.createContext({
     window, document: doc, location, history: window.history, sessionStorage: window.sessionStorage,
     URL, URLSearchParams, AbortController, AbortSignal, DOMException, WeakMap, WeakRef, Map, Set, Promise,
     crypto: { randomUUID: () => require('crypto').randomUUID() },
     navigator: window.navigator,
-    console, Math, Number, String, Object, Array, Boolean, Date, Intl, JSON, Error, TypeError, ReferenceError, RegExp, Symbol, Infinity, CustomEvent: class {},
+    console, Math, Number, String, Object, Array, Boolean, Date: PageDate, Intl, JSON, Error, TypeError, ReferenceError, RegExp, Symbol, Infinity, Headers, Request, Response, CustomEvent: class {},
     setTimeout: clock.setTimeout, clearTimeout: clock.clearTimeout,
     setInterval: clock.setInterval, clearInterval: clock.clearInterval,
     addEventListener: window.addEventListener.bind(window),
@@ -853,9 +880,9 @@ function makePage(env, address = '/app/settings/', { answers, origin = ORIGIN, j
   });
   context.self = window;
   loadWindowCatalog(context);
-  vm.runInContext('window.solContinuity = { onReturn: () => () => {}, resting: () => false };', context);
-  loadMoves(context);
-  for (const name of ['store.js', 'views.js', 'router.js', 'focus.js', 'journal-web-host.js']) {
+  for (const name of ['api.js', 'store.js', 'continuity.js', 'moves.js', 'views.js', 'writes.js', 'router.js', 'focus.js', 'journal-web-host.js']) {
+    // The router needs it where the shell has it.
+    if (name === 'moves.js' && !fs.existsSync(path.join(env.shellDir, name))) continue;
     vm.runInContext(fs.readFileSync(path.join(env.shellDir, name), 'utf8'), context);
   }
   if (nativeV1Capability) {
@@ -898,6 +925,12 @@ function focusOn(p) {
   return label ? `${active.tagName}:${label}` : active.tagName;
 }
 
+// The shell can start to listen at the first change it sends, and goes on.
+async function firstChange(p) {
+  await p.window.apiJson('/app/settings/api/none', { method: 'POST', body: '{}' }).catch(() => {});
+  p.calls.length = 0;
+}
+
 function listenerCounts(p) {
   return [p.window.listenerCount(), p.doc.listenerCount(), p.main.listenerCount()];
 }
@@ -909,6 +942,240 @@ function activeSection(p) {
 
 const GONE = ['mountSettings', 'switchSection', 'initSettingsWorkspace', 'loadConfig', 'loadTrash', 'saveField',
   'reportSettingsReady', 'configData', 'VALID_SECTIONS', 'settingsAbout', 'loadGranola', 'facetDialog', 'FACET_DELETE_COPY'];
+
+// What the journal of the lost-reply cases holds besides its config.
+// What the stand-in journal keeps besides its settings: speech and text packs,
+// faces and what was removed.
+const activityIn = (id, extra = {}) => ({ id, name: id, description: `about ${id}`, instructions: '', priority: 'normal', always_on: false, ...extra });
+const clueIn = (name) => ({ entity_id: name.toLowerCase(), name, entity_type: 'Person', notes: 1, latest_observed_at: 1, total_notes: 1, other_facets: [] });
+const PACKS_BINDING = '7f3a1c2d4e5f60718293a4b5c6d7e8f9011223344556677889900aabbccddeef';
+const KEPT_MORE = () => ({
+  transcribe: {
+    backends: [{ name: 'parakeet', label: 'parakeet' }, { name: 'whisper', label: 'whisper' }],
+    parakeet_embedded: false,
+    speech_language: {
+      schema_version: 1, configured_mode: 'follow', configured_tag: null, journal_language_raw: 'en-US',
+      effective_tag: 'en-US', effective_autonym: 'English', active_lane: 'local', target_eligible: true,
+      offer_state: 'baseline', route_tier: 'baseline', route_eligibility: { local: 'baseline', confidential: 'not_offered' },
+      readiness: { state: 'ready', usable_now: true, update_status: 'none', waiting_count: 0 },
+      options: [{ tag: 'en-US', autonym: 'English', tier: 'baseline', offer_state: 'baseline' }, { tag: 'te', autonym: 'te', tier: 'local_pilot', offer_state: 'pilot_enrolled', model_bytes: 1000000, total_bytes_complete: true }],
+    },
+    speech_packs: {
+      schema_version: 1, journal_binding_id: PACKS_BINDING, auto_download: true, suppressed_languages: [], metered_connection: 'unmetered',
+      metered_detection_supported: true, total_disk_used_bytes: 0,
+      packs: [{
+        tag: 'te', autonym: 'te', tier: 'local_pilot', offer_state: 'pilot_enrolled', shared_with_offered_tags: [], shared_with_other_journals: false,
+        state: 'not_installed_manual', usable_now: false, predecessor_usable: false, update_status: 'none', suppressed: false, waiting_count: 0,
+        model_bytes: 1000000, incremental_bytes: 1000000, bytes_received: 0, bytes_total: 1000000, total_bytes_complete: true, resumable_bytes: 0,
+        disk_used_bytes: 0, reclaimable_bytes: 0, peak_install_bytes: 2000000, rollback_available: false, notices_available: true, operation_id: null,
+      }],
+    },
+  },
+  ocr: {
+    applicable: true, read_only: false, pack_id: 'te', language_tag: 'te', total_bytes: 1000000, downloaded_bytes: 0, resumable_bytes: 0,
+    disk_used_bytes: 0, reclaimable_bytes: 0, auto_download: false, shared_with_other_journals: false, notice_available: true,
+    journal_binding_id: PACKS_BINDING, metered_connection: 'unmetered', state: 'not_installed', operation_id: null,
+  },
+  removals: { entries: [], total: 0 },
+  trash: { erase_after_days: 7, items: [trashItem('t1'), trashItem('t2'), trashItem('t3')], backups: { set_up: true, available: true, setting: false, state: 'idle', pending: 0 } },
+  logs: 4,
+  facets: [
+    { id: 'f1', name: SLUG, title: 'Work', color: '#cc0000', emoji: '', icon: '', muted: false, description: '', clues: ['Alice', 'Bob'] },
+    { id: 'f2', name: 'home', title: 'Home', color: '#00cc00', emoji: '', icon: '', muted: false, description: '', clues: ['Cleo'] },
+  ],
+  activities: [activityIn('meeting'), activityIn('coding')],
+  alerts: { items: [{ label: 'phone', this_device: true, registered_at: '2026-04-05T12:00:00Z', handle: 'a'.repeat(32), paused: false }] },
+});
+const readMore = (kept, path) => {
+  if (path === '/app/settings/api/transcribe') {
+    const { language, speech_packs: packs } = kept.config.transcribe;
+    kept.transcribe.speech_packs.auto_download = packs?.auto_download !== false;
+    if (language) Object.assign(kept.transcribe.speech_language, { configured_mode: 'explicit', configured_tag: language });
+    return kept.transcribe;
+  }
+  if (path === '/app/settings/api/ocr-packs') return kept.ocr;
+  if (path === '/app/settings/api/storage/removals') return kept.removals;
+  if (path === '/app/settings/api/trash') return { ...kept.trash, erase_after_days: kept.config.trash?.erase_after_days ?? 7, backups: { ...kept.trash.backups, setting: kept.config.trash?.erase_from_backups === true } };
+  if (path === '/api/push/paired-alerts') return kept.alerts;
+  if (path === '/app/settings/api/facets') return { facets: kept.facets };
+  if (path === '/app/settings/api/facets/clues') {
+    return { cap: 20, active_facet_count: kept.facets.length, muted_facets: [], facets: kept.facets.map((facet) => ({ ...facet, icon_svg: null, attached_count: facet.clues.length, has_principal: false, listed: facet.clues.map(clueIn), waiting: [], shared: [] })) };
+  }
+  if (path === '/app/entities/api/types') return { types: ['Person', 'Tool'] };
+  const facet = kept.facets.find(({ name }) => path === `/app/settings/api/facet/${name}`);
+  if (facet) return { facet: facet.name, config: facet };
+  if (path === `/app/settings/api/facet/${SLUG}/activities`) return { activities: kept.activities, defaults: [activityIn('meeting'), activityIn('coding'), activityIn('email')] };
+  if (path === '/app/settings/api/transcribe/owner-voice') return { available: true, today: { left_out_s: 0, recordings: 0 }, pending_deletions: 0 };
+  return undefined;
+};
+const packAnswer = (pack, action, ready, off) => {
+  if (action === 'install' || action === 'retry') Object.assign(pack, { state: 'downloading', operation_id: 'op:new' });
+  if (action === 'cancel') Object.assign(pack, { state: off, operation_id: null });
+  if (action === 'remove') { Object.assign(pack, { state: off, operation_id: null }, ready); return { removed: true, reclaimed_bytes: 5000000 }; }
+  return { ...pack, status: pack.state };
+};
+const pruned = (dry, files) => ({ enabled: true, dry_run: dry, files_deleted: files, dirs_deleted: 0, retention_log: { lines_removed: 0 } });
+// The history names a thing that left the trash by its item.
+const leftTrash = (kept, event, id, kind = 'segment') => {
+  kept.trash.items = kept.trash.items.filter((item) => item.id !== id);
+  kept.removals.entries.unshift({ id: `op-${event}-${id}-u1`, operation: 'op', event, at: '2026-07-10T12:00:00Z', action: event === 'recovered' ? 'recover' : 'erase', surface: 'web', unit: { kind } });
+};
+const commitMore = (kept, call, sent) => {
+  const act = call.url.match(/^\/app\/settings\/api\/trash\/([a-z]+)$/)?.[1];
+  if (act) {
+    const done = act === 'empty' ? kept.trash.items.map((item) => item.id) : sent.ids;
+    done.forEach((id) => leftTrash(kept, act === 'recover' ? 'recovered' : 'erased', id));
+    return { done, failed: [] };
+  }
+  if (call.url === '/app/settings/api/storage/prune-logs') {
+    const files = kept.logs;
+    kept.logs = 0;
+    return pruned(false, files);
+  }
+  if (call.url === '/app/settings/api/storage/list') return { marked: [{}, {}], standing_total: 2 };
+  if (call.url === '/api/notifications/test') return { v: 1, requested: true, id: 'b'.repeat(32) };
+  if (call.url === '/app/settings/api/facet') {
+    kept.facets.push({ id: 'f9', name: 'lab-new', emoji: '', icon: '', muted: false, description: '', clues: [], ...sent });
+    return { success: true, facet: 'lab-new' };
+  }
+  const [, slug, part, id] = call.url.match(/^\/app\/settings\/api\/facet\/([^/]+)(\/activities)?(?:\/([^/]+))?$/) || [];
+  if (part) {
+    const at = kept.activities.findIndex((activity) => activity.id === id);
+    if (call.method === 'DELETE') kept.activities.splice(at, 1);
+    else if (id) Object.assign(kept.activities[at], sent);
+    else kept.activities.push(activityIn(sent.id || 'own', sent));
+    return { success: true, activity: id ? kept.activities[at] : kept.activities.at(-1) };
+  }
+  if (slug) {
+    const facet = kept.facets.find(({ name }) => name === slug);
+    if (call.method === 'PUT') return { success: true, config: Object.assign(facet, sent) };
+    kept.facets = kept.facets.filter((other) => other !== facet);
+    kept.trash.items = [{ ...trashItem('gone-facet'), kind: 'facet', name: slug, label: facet.title, trashed_at: '2026-07-10T12:00:00Z' }, ...kept.trash.items];
+    if (sent.erase) leftTrash(kept, 'erased', 'gone-facet', 'facet');
+    return { success: true, erased: sent.erase === true, trash: { id: 'gone-facet', erase_at: '2099-11-15T00:00:00.000Z' } };
+  }
+  const facetOf = (name) => kept.facets.find((facet) => facet.name === name);
+  if (call.url === '/app/entities/api/move') {
+    facetOf(sent.from_facet).clues = facetOf(sent.from_facet).clues.filter((name) => name !== sent.entity);
+    facetOf(sent.to_facet).clues.push(sent.entity);
+    return { success: true };
+  }
+  const [, into, , out] = call.url.match(/^\/app\/entities\/api\/([^/]+)(\/entity\/([^/]+))?$/) || [];
+  if (out) facetOf(into).clues = facetOf(into).clues.filter((name) => name.toLowerCase() !== out);
+  else if (into) facetOf(into).clues.push(sent.name);
+  if (call.url === '/api/push/paired-alerts') {
+    kept.alerts.items[0].paused = sent.paused;
+    return kept.alerts;
+  }
+  const [, kind, action] = call.url.match(/\/api\/(speech|ocr)-packs\/([a-z]+)$/) || [];
+  if (kind === 'speech') return packAnswer(kept.transcribe.speech_packs.packs[0], action, { usable_now: false, suppressed: true }, action === 'remove' ? 'suppressed' : 'not_installed_manual');
+  if (kind === 'ocr') return packAnswer(kept.ocr, action, {}, action === 'remove' ? 'removed' : 'not_installed');
+  if (call.url === '/app/entities/api/journal/faces/clear') {
+    kept.removals.entries.unshift({ id: `gone-${kept.removals.entries.length + 1}`, operation: 'op', event: 'removed', at: '2026-07-10T12:00:00Z', action: 'faces_wipe', surface: 'web', unit: { kind: 'faces' } });
+    return { removed: 3 };
+  }
+  return { success: true };
+};
+const CHANGES_MORE = ({ tick, picked, typed, lineOf }) => {
+  const speechPack = (kept) => kept.transcribe.speech_packs.packs[0];
+  const pack = (p, action) => p.q(`.speech-pack-row[data-pack-tag="te"] [data-pack-action="${action}"]`);
+  const packLine = (p) => p.q('.speech-pack-row[data-pack-tag="te"] [data-role="pack-status"]')?.textContent || '';
+  const ocr = (p, action) => p.byId('ocrPackStatus').querySelector(`[data-ocr-action="${action}"]`);
+  const ocrState = (p) => p.byId('ocrPackStatus').getAttribute('data-ocr-pack-state');
+  const speechWords = (p) => p.window.JournalI18n.render('journal.window.settings.speech.packs.error.unavailable');
+  const ocrWords = (p) => p.window.JournalI18n.render('journal.window.settings.ocr.packs.error.unavailable');
+  const installed = { state: 'ready', usable_now: true, disk_used_bytes: 1000000, reclaimable_bytes: 1000000, operation_id: 'op:1' };
+  const own = (reason) => (p, mode) => (mode === 'revoked' ? 'access ended' : reason(p));
+  const WORK = `facets/${SLUG}`;
+  const where = (p) => new URL(p.entry().url).pathname;
+  const receiptWords = (p, id) => p.window.JournalI18n.render(`journal.window.settings.consent.facet.delete.copy.${id}`);
+  const activityIds = (p) => p.qa('#attachedActivitiesList .activity-item').map((row) => row.dataset.id).join(' ');
+  const clueNames = (p) => p.qa('#facetCluesListed .clues-row-name').map((el) => el.textContent).join(' ');
+  const clueAct = async (p, act) => {
+    // One that didn't go stays ticked, and goes again from the bar.
+    p.press(p.byId(act === 'move' ? 'facetCluesPickMove' : 'facetCluesPickKeepOut') || p.qa('#facetCluesListed .clues-row-actions button')[act === 'move' ? 0 : 1]);
+    p.clock.advance(20);
+    await settle();
+  };
+  const deleteFacet = async (p) => {
+    p.press(p.byId('facetDeleteBtn'));
+    p.clock.advance(20);
+    await settle();
+    p.press(p.byId('facetDeleteModalConfirm'));
+  };
+  const trashed = (p) => p.qa('#trashList input[type="checkbox"]').map((box) => box.dataset.trashId).join(' ');
+  const trashWords = (p, id) => p.window.JournalI18n.render(`journal.window.settings.consent.trash.copy.${id}`);
+  const fromTrash = async (p, id) => {
+    const box = p.qa('#trashList input[type="checkbox"]').find((el) => el.dataset.trashId === 't2');
+    if (id !== 'trashEmptyBtn' && !box.checked) tick(p, box);
+    p.press(p.byId(id));
+    p.clock.advance(20);
+    await settle();
+    if (id !== 'trashRecoverBtn') p.press(p.byId('trashConfirmErase'));
+  };
+  const cleanup = async (p, dialog, opener) => {
+    if (p.byId(dialog).style.display === 'block') return;
+    p.press(p.byId(opener));
+    p.clock.advance(20);
+    await settle();
+  };
+  return {
+    'where speech is processed': { at: '#transcription', same: true, given: (kept) => { kept.transcribe.parakeet_embedded = true; }, press: (p) => picked(p, p.byId('field-transcribe-processing'), 'confidential'), shows: (p) => p.byId('field-transcribe-processing').value === 'confidential' && !p.byId('field-transcribe-processing').disabled, keeps: (p) => p.byId('field-transcribe-processing').value === 'default' && !p.byId('field-transcribe-processing').disabled },
+    'the transcriber': { at: '#transcription', same: true, press: (p) => picked(p, p.byId('field-transcribe-backend'), 'whisper'), shows: (p) => p.q('.status-saved') && p.byId('field-transcribe-backend').value === 'whisper', keeps: (p) => p.byId('field-transcribe-backend').value === 'parakeet' },
+    'its device': { at: '#transcription', same: true, press: (p) => picked(p, p.byId('field-parakeet-device'), 'cpu'), shows: (p) => p.q('.status-saved') && p.byId('field-parakeet-device').value === 'cpu', keeps: (p) => p.byId('field-parakeet-device').value === 'auto' },
+    'the spoken language': { at: '#transcription', same: true, press: (p) => picked(p, p.byId('field-transcribe-language'), 'te'), shows: (p) => lineOf(p, 'transcribeLanguageReceipt') === p.window.JournalI18n.render('journal.window.settings.spoken.language.saved'), keeps: (p) => p.byId('field-transcribe-language').value === 'follow' },
+    'leaving out other voices': { at: '#transcription', same: true, press: async (p) => { tick(p, p.byId('ownerVoiceOnly')); await settle(); p.press(p.byId('ownerVoiceConsentConfirm')); }, shows: (p) => p.byId('ownerVoiceOnly').checked && p.q('.status-saved'), keeps: (p) => !p.byId('ownerVoiceOnly').checked && !p.byId('ownerVoiceOnly').disabled },
+    'faces': { at: '#transcription', same: true, press: (p) => tick(p, p.byId('facesEnabled')), shows: (p) => !p.byId('facesEnabled').checked && p.q('.status-saved'), keeps: (p) => p.byId('facesEnabled').checked && !p.byId('facesEnabled').disabled },
+    'erasing faces': { at: '#transcription', given: (kept) => { kept.config.faces = { enabled: false }; }, press: async (p) => { p.press(p.byId('facesClearBtn')); await settle(); p.press(p.byId('facesClearConfirm')); }, shows: (p) => p.byId('facesClearResult').textContent, refusal: [{ error: 'faces are on', reason_code: 'faces_enabled' }, 409], reason: own((p) => p.window.JournalI18n.render('journal.window.settings.settings.copy.text.profile.pic.suggestions.are.on.so')) },
+    'automatic speech downloads': { at: '#transcription', same: true, press: (p) => tick(p, p.byId('speechPacksAutoDownload')), shows: (p) => !p.byId('speechPacksAutoDownload').checked && lineOf(p, 'speechPacksPolicyReceipt'), keeps: (p) => p.byId('speechPacksAutoDownload').checked },
+    'a speech download': { at: '#transcription', press: (p) => p.press(pack(p, 'install')), shows: (p) => p.q('.speech-pack-row').dataset.packState === 'downloading' && packLine(p), reason: own(speechWords) },
+    'a speech download stopped': { at: '#transcription', given: (kept) => Object.assign(speechPack(kept), { state: 'downloading', operation_id: 'op:1' }), press: (p) => p.press(pack(p, 'cancel')), shows: (p) => p.q('.speech-pack-row').dataset.packState === 'not_installed_manual' && packLine(p), reason: own(speechWords) },
+    'a speech pack taken off': { at: '#transcription', given: (kept) => Object.assign(speechPack(kept), installed), press: async (p) => { if (!pack(p, 'confirm-remove')) p.press(pack(p, 'open-remove')); await settle(); p.press(pack(p, 'confirm-remove')); }, shows: (p) => p.q('.speech-pack-row').dataset.packState === 'suppressed', reason: own(speechWords) },
+    'a text download': { at: '#profile', press: (p) => p.press(ocr(p, 'download')), shows: (p) => ocrState(p) === 'downloading', reason: own(ocrWords) },
+    'a text download stopped': { at: '#profile', given: (kept) => Object.assign(kept.ocr, { state: 'downloading', operation_id: 'op:1' }), press: (p) => p.press(ocr(p, 'cancel')), shows: (p) => ocrState(p) === 'not_installed', reason: own(ocrWords) },
+    'days in the trash': { at: '#trash', same: true, press: (p) => typed(p, 'trashEraseAfterDays', '9'), shows: (p) => p.q('.status-saved'), keeps: (p) => p.byId('trashEraseAfterDays').value === '9' },
+    'taking erased things out of backups': { at: '#trash', same: true, press: (p) => tick(p, p.byId('trashBackupsSetting')), shows: (p) => p.byId('trashBackupsSetting').checked && lineOf(p, 'trashBackupsNote') === trashWords(p, 'settingnoteon.erase.now.starts.ticked.and.what'), keeps: (p) => !p.byId('trashBackupsSetting').checked && lineOf(p, 'trashBackupsNote') === trashWords(p, 'settingnoteoff.erase.now.shows.the.choice.unticked') },
+    'an erase': { at: '#trash', press: (p) => fromTrash(p, 'trashEraseBtn'), shows: (p) => trashed(p) === 't1 t3' && lineOf(p, 'trashResult'), keeps: (p) => trashed(p) === 't1 t2 t3', reason: own((p) => trashWords(p, 'erasefailedone.couldn.t.erase.that.so.it')) },
+    'a recover': { at: '#trash', press: (p) => fromTrash(p, 'trashRecoverBtn'), shows: (p) => trashed(p) === 't1 t3' && lineOf(p, 'trashResult'), keeps: (p) => trashed(p) === 't1 t2 t3', reason: own((p) => trashWords(p, 'recoverfailedone.couldn.t.recover.that.so.it')) },
+    'an empty trash': { at: '#trash', press: (p) => fromTrash(p, 'trashEmptyBtn'), shows: (p) => trashed(p) === '' && lineOf(p, 'trashResult'), keeps: (p) => trashed(p) === 't1 t2 t3', reason: own((p) => trashWords(p, 'emptyfailed.couldn.t.empty.the.trash.what')) },
+    'logs deleted now': { at: '#storage', press: async (p) => { await cleanup(p, 'cleanupLogsModal', 'cleanupLogsBtn'); if (p.byId('cleanupLogsConfirmBtn').disabled) p.press(p.byId('cleanupLogsPreviewBtn')); await settle(); p.press(p.byId('cleanupLogsConfirmBtn')); }, shows: (p) => p.byId('cleanupLogsModal').style.display === 'none', keeps: (p) => p.byId('cleanupLogsModal').style.display !== 'none' && !p.byId('cleanupLogsConfirmBtn').disabled },
+    'a notice paused': { at: '#notices', same: true, press: (p) => p.press(p.q('[data-notice-pause]')), shows: (p) => p.q('[data-notice-pause]').getAttribute('data-notice-paused') === 'true', keeps: (p) => p.q('[data-notice-pause]').getAttribute('data-notice-paused') === 'false', refusal: [{ error: 'the journal says why', reason_code: 'not_current' }, 409] },
+    'a facet added': { at: '#facets', press: async (p) => {
+      if (p.byId('facetCreateModal').style.display !== 'block') p.press(p.qa('.facets-list-action')[0]);
+      await settle();
+      p.byId('facetCreateName').value = 'lab new';
+      p.doc.dispatch(p.byId('facetCreateForm'), { type: 'submit' });
+    }, shows: (p) => where(p) === '/app/settings/facets/lab-new', keeps: (p) => p.byId('facetCreateModal').style.display === 'block' && p.byId('facetCreateName').value === 'lab new' },
+    "a facet's name": { at: WORK, same: true, press: (p) => {
+      const input = p.byId('facetTitleInput');
+      input.select = () => {};
+      if (input.style.display !== 'block') p.press(p.byId('facetTitleDisplay'));
+      input.value = 'work now';
+      p.doc.dispatch(input, { type: 'blur', bubbles: false });
+    }, shows: (p) => p.byId('facetTitleDisplay').textContent === 'work now' && p.byId('facetTitleInput').style.display !== 'block', keeps: (p) => p.byId('facetTitleInput').value === 'work now' && p.byId('facetTitleInput').style.display === 'block' },
+    "a facet's mute": { at: WORK, same: true, press: (p) => p.press(p.byId('facetMuteAction')), shows: (p) => p.byId('facetMuteToastUnmute'), keeps: (p) => !p.byId('facetMuteToastUnmute') },
+    'an activity added': { at: `${WORK}#activities`, press: (p) => p.press(p.qa('#defaultActivitiesList .activity-chip').find((chip) => chip.dataset.id === 'email')), shows: (p) => activityIds(p) === 'meeting coding email', keeps: (p) => activityIds(p) === 'meeting coding' },
+    "an activity's priority": { at: `${WORK}#activities`, same: true, press: (p) => picked(p, p.qa('.activity-priority')[0], 'high'), shows: (p) => p.qa('.activity-priority')[0].value === 'high', keeps: (p) => p.qa('.activity-priority')[0].dataset.saved === 'normal' && p.qa('.activity-priority')[0].value !== 'high' },
+    "an activity's description": { at: `${WORK}#activities`, same: true, press: async (p) => {
+      const made = p.doc.createElement;
+      p.doc.createElement = (tag) => Object.assign(made.call(p.doc, tag), { select() {} });
+      if (!p.q('.activity-desc-input')) p.press(p.qa('.activity-desc-editable')[0]);
+      p.q('.activity-desc-input').value = 'mine';
+      p.doc.dispatch(p.q('.activity-desc-input'), { type: 'blur', bubbles: false });
+    }, shows: (p) => p.qa('.activity-desc-editable')[0].textContent === 'mine' && !p.q('.activity-desc-input'), keeps: (p) => p.q('.activity-desc-input').value === 'mine' },
+    'an activity taken out': { at: `${WORK}#activities`, press: (p) => p.press(p.qa('.activity-remove')[0]), shows: (p) => activityIds(p) === 'coding', keeps: (p) => activityIds(p) === 'meeting coding' },
+    'an activity of their own': { at: `${WORK}#activities`, press: async (p) => {
+      if (p.byId('customActivityModal').style.display !== 'block') p.press(p.byId('addCustomActivityBtn'));
+      await settle();
+      p.byId('customActivityName').value = 'gardening';
+      p.press(p.byId('saveCustomActivityBtn'));
+    }, shows: (p) => activityIds(p) === 'meeting coding own', keeps: (p) => p.byId('customActivityName').value === 'gardening' && p.byId('customActivityModal').style.display === 'block' },
+    'a clue moved': { at: `${WORK}#clues`, press: async (p) => { await clueAct(p, 'move'); p.press(p.byId('facetCluesMoveConfirm')); }, shows: (p) => clueNames(p) === 'Bob', keeps: (p) => clueNames(p) === 'Alice Bob' },
+    'a clue kept out': { at: `${WORK}#clues`, press: async (p) => { await clueAct(p, 'keep_out'); p.press(p.byId('facetCluesKeepOutConfirm')); }, shows: (p) => clueNames(p) === 'Bob', keeps: (p) => clueNames(p) === 'Alice Bob', refusal: null },
+    'a facet put in the trash': { at: WORK, press: (p) => deleteFacet(p), shows: (p) => where(p) === '/app/settings/' && p.notices.at(-1).buttons.length === 2, unsure: (p) => receiptWords(p, 'message.it.may.already.be.in.the'), reason: (p) => receiptWords(p, 'message.it.s.still.in.your.journal') },
+    'a text pack taken off': { at: '#profile', given: (kept) => Object.assign(kept.ocr, installed), press: async (p) => { if (!ocr(p, 'confirm-remove')) p.press(ocr(p, 'open-remove')); await settle(); p.press(ocr(p, 'confirm-remove')); }, shows: (p) => ocrState(p) === 'removed', reason: own(ocrWords) },
+  };
+};
 
 // Run from facets_dom.js: answers with the number of cases.
 module.exports = async function settingsContractCases(crateDir) {
@@ -1102,6 +1369,85 @@ module.exports = async function settingsContractCases(crateDir) {
     assert.deepStrictEqual(live.loads, [ORIGIN + '/app/sources/'], 'hashchange to #sync redirects to /app/sources/');
   });
 
+  await test('what settings says it needs is what opening it asks for, at every address', async () => {
+    const state = '/app/settings/api/state';
+    const facet = `/app/settings/api/facet/${SLUG}`;
+    const addresses = {
+      '/app/settings/': [state],
+      '/app/settings/#guide': [state],
+      '/app/settings/?x=1#nowhere': [state],
+      '/app/settings/#notices': [state],
+      '/app/settings/#profile': [state, '/app/settings/api/config'],
+      '/app/settings/#transcription': [state, '/app/settings/api/transcribe', '/app/settings/api/config'],
+      '/app/settings/#vision': [state, '/app/settings/api/vision'],
+      '/app/settings/#storage': [state, '/app/settings/api/storage/config'],
+      '/app/settings/#trash': [state, '/app/settings/api/trash'],
+      '/app/settings/#facets': [state, '/app/settings/api/facets?all=true'],
+      '/app/settings/#lock': [state, '/api/dashboard-lock'],
+      '/app/settings/#localaccess': [state, '/app/settings/api/local-access'],
+      [`/app/settings/facets/${SLUG}`]: [state, facet],
+      [`/app/settings/facets/${SLUG}#activities`]: [state, facet, `${facet}/activities`],
+      [`/app/settings/facets/${SLUG}#clues`]: [state, facet, '/app/settings/api/facets/clues'],
+      [`/app/settings/facets/${SLUG}#activity`]: [state, facet, `${facet}/logs`],
+      '/app/settings/#sync': [],
+      '/app/settings/#observer': [],
+    };
+    for (const [address, reads] of Object.entries(addresses)) {
+      const p = makePage(env, address);
+      const views = p.window.SolViews;
+      let entry = null;
+      const register = views.register;
+      views.register = (name, made) => { entry = made; return register(name, made); };
+      p.loadScripts();
+      const named = [];
+      const { pathname, search, hash } = new URL(address, ORIGIN);
+      // The address being opened, while the page is still on another one.
+      p.window.location.set(`${ORIGIN}/app/home/`);
+      await entry.needs({ pathname, search, hash, day: null }, async (url, options) => { named.push(url); return options; });
+      p.window.location.set(ORIGIN + address);
+      assert.deepStrictEqual([...named].sort(), [...reads].sort(), address);
+      p.place();
+      await p.mount();
+      const asked = p.calls.filter((call) => call.method === 'GET').map((call) => call.url);
+      assert.ok(named.every((url) => asked.includes(url)), `${address} asks for ${named.filter((url) => !asked.includes(url)).join(' ')}`);
+      if (!reads.length) assert.strictEqual(p.reads('/app/settings/api/').length, 0);
+      p.leave();
+    }
+  });
+
+  await test('a journal without local access opens its page all the same', async () => {
+    const p = makePage(env, '/app/settings/#localaccess');
+    let entry = null;
+    const { register } = p.window.SolViews;
+    p.window.SolViews.register = (name, made) => { entry = made; return register(name, made); };
+    p.loadScripts();
+    const usable = {};
+    await entry.needs({ pathname: '/app/settings/', search: '', hash: '#localaccess' }, async (url, options) => { usable[url] = options?.usable; });
+    assert.strictEqual(JSON.stringify(usable), JSON.stringify({ '/app/settings/api/state': undefined, '/app/settings/api/local-access': [404] }));
+  });
+
+  await test("a section that moved is left through the router, and Back doesn't meet it again", async () => {
+    for (const [hash, url] of [['#sync', '/app/sources/'], ['#devices', '/app/network/#devices'], ['#support', '/app/support/']]) {
+      for (const open of [false, true]) {
+        const p = makePage(env, `/app/settings/${open ? '#profile' : hash}`);
+        const moves = [];
+        const router = p.window.solRouter;
+        p.window.solRouter = { ...router, navigate: (to) => { moves.push([to, p.window.location.hash]); return true; } };
+        p.loadScripts();
+        p.place();
+        await p.mount();
+        if (open) {
+          p.window.location.set(`${ORIGIN}/app/settings/${hash}`);
+          p.window.fire({ type: 'hashchange' });
+          await settle();
+        }
+        assert.deepStrictEqual(moves, [[url, open ? '#profile' : '#guide']], hash);
+        assert.deepStrictEqual(p.loads, []);
+        p.leave();
+      }
+    }
+  });
+
   await test('ready says error once, across "try again"', async () => {
     const p = makePage(env, '/app/settings/');
     p.statuses.push([(call) => call.url === '/app/settings/api/state', 500]);
@@ -1237,7 +1583,7 @@ module.exports = async function settingsContractCases(crateDir) {
     failed.loadScripts();
     failed.place();
     await failed.mount();
-    await settle();
+    await readsOver(failed);
     assert.strictEqual(failed.byId('pinState').textContent, render('loaderror'));
     assert.strictEqual(failed.byId('pinControls').hidden, true);
     failed.window.solDashboardLock = { deviceSupported: true, deviceEnabled: true };
@@ -1247,10 +1593,10 @@ module.exports = async function settingsContractCases(crateDir) {
   });
 
   await test('a dashboard PIN stays a digit string of the chosen length and saves only on submit', async () => {
-    const off = { enabled: false, revision: 'off', timeout_seconds: 300 };
+    const policy = { enabled: false, revision: 'off', timeout_seconds: 300 };
     const on = { enabled: true, revision: 'rev1', timeout_seconds: 300 };
     const page = await boot(env, '/app/settings/#lock', { answers: journal({
-      '/api/dashboard-lock': off,
+      '/api/dashboard-lock': policy,
       '/api/dashboard-lock/set#POST': on,
       '/api/dashboard-lock/change#POST': { ...on, revision: 'rev2' },
     }) });
@@ -1267,6 +1613,7 @@ module.exports = async function settingsContractCases(crateDir) {
     page.doc.dispatch(page.byId('pinEdit'), { type: 'submit' });
     await settle();
     assert.deepStrictEqual(JSON.parse(page.writes()[0].body), { revision: 'off', pin: '0' });
+    Object.assign(policy, on);
     page.press(page.byId('pinChange'));
     const longPin = '000123456789'.repeat(8);
     page.byId('pinCurrent').value = '0';
@@ -1436,7 +1783,7 @@ module.exports = async function settingsContractCases(crateDir) {
     assert.strictEqual(p.writes().length, 0, 'no write from a gone control');
   });
 
-  await test("a write's failure that answers after settings has gone says nothing", async () => {
+  await test("a write's failure that answers after settings has gone is told in a notice, and draws nothing", async () => {
     const p = await boot(env, '/app/settings/#facets');
     p.holds.push((call) => call.method === 'POST' && call.url === '/app/settings/api/facet');
     p.press(p.qa('.facets-list-action')[0]);
@@ -1449,7 +1796,7 @@ module.exports = async function settingsContractCases(crateDir) {
     p.leave();
     create.answer({ error: 'facet already exists' }, 400);
     await settle();
-    assert.strictEqual(p.notices.length, 0, 'no failure notice once settings has gone');
+    assert.deepStrictEqual(p.notices.map((notice) => notice.title), ['facet already exists']);
     assert.deepStrictEqual(p.loads, []);
   });
 
@@ -1460,7 +1807,7 @@ module.exports = async function settingsContractCases(crateDir) {
     p.place();
     await p.mount();
     const read = p.calls.find((call) => call.url === '/app/settings/api/facets?all=true');
-    assert.ok(read && read.kind === 'fetch' && !read.settled, 'the facets read is out');
+    assert.ok(read && !read.settled, 'the facets read is out');
     p.leave();
     assert.ok(read.aborted, 'aborted with the view');
   });
@@ -1517,10 +1864,14 @@ module.exports = async function settingsContractCases(crateDir) {
   // A box pressed by Space: it ticks, then its change fires.
   const tick = (p, el) => { el.checked = !el.checked; p.doc.dispatch(el, { type: 'change' }); };
   // A write that fails: answered 503 without reaching the journal.
-  function failing(p, test) {
+  // A read that got no answer is asked again after a moment.
+  async function readsOver(p) {
+    for (let i = 0; i < 4; i += 1) { p.clock.advance(5000); await settle(); }
+  }
+  function failing(p, test, status = 503) {
     p.holds.push((call) => {
       if (!test(call)) return false;
-      Promise.resolve().then(() => call.answer({ error: 'down' }, 503));
+      Promise.resolve().then(() => call.answer({ error: 'down' }, status));
       return true;
     });
   }
@@ -1594,14 +1945,19 @@ module.exports = async function settingsContractCases(crateDir) {
     assert.ok(erase.getAttribute('aria-busy') === null && recover.getAttribute('aria-disabled') === null, 'the answer clears both');
   });
 
-  await test('a failed erase lands on the line that says so', async () => {
-    const p = await livePage('/app/settings/#trash');
-    failing(p, (call) => call.url === '/app/settings/api/trash/erase');
-    await eraseVia(p, ['t2']);
-    p.press(p.byId('trashConfirmErase'));
-    await settle();
-    assert.strictEqual(at(p), 'DIV#trashResult', 'the result line');
-    assert.ok(!p.byId('trashResult').hidden, 'which is shown');
+  await test("a refused erase lands on the line that says so; one nothing can vouch for keeps its picks and its button", async () => {
+    for (const status of [400, 503]) {
+      const p = await livePage('/app/settings/#trash');
+      failing(p, (call) => call.url === '/app/settings/api/trash/erase', status);
+      await eraseVia(p, ['t2']);
+      p.press(p.byId('trashConfirmErase'));
+      await settle();
+      const unsure = status === 503;
+      assert.strictEqual(at(p), unsure ? 'BUTTON#trashEraseBtn' : 'DIV#trashResult', `${status}`);
+      assert.ok(!p.byId('trashResult').hidden, 'the line is shown');
+      assert.strictEqual(p.byId('trashResult').textContent === p.window.SolWrites.unsettledText('unconfirmed'), unsure);
+      assert.strictEqual(p.qa('#trashList input[type="checkbox"]').filter((box) => box.checked).length, unsure ? 1 : 0, 'the picks');
+    }
   });
 
   await test('an empty lands on the trash heading; a failed one stays on its button', async () => {
@@ -1611,7 +1967,7 @@ module.exports = async function settingsContractCases(crateDir) {
     p.press(empty);
     p.clock.advance(20);
     await settle();
-    failing(p, (call) => call.url === '/app/settings/api/trash/empty');
+    failing(p, (call) => call.url === '/app/settings/api/trash/empty', 400);
     p.press(p.byId('trashConfirmErase'));
     await settle();
     assert.ok(p.doc.activeElement === empty, `a failed empty: ${at(p)}`);
@@ -1651,7 +2007,7 @@ module.exports = async function settingsContractCases(crateDir) {
     assert.ok(p.doc.activeElement === box(p, 't3'), `the next row: ${at(p)}`);
   });
 
-  await test("a held audio-with-no-speech save keeps the toggle focused and busy, a second press sends nothing, and a failure lands on the line that says why", async () => {
+  await test("a held audio-with-no-speech save keeps the toggle focused and busy, a second press sends nothing, and a failure keeps it there with the choice the journal holds", async () => {
     const p = await livePage('/app/settings/#storage');
     p.holds.push((call) => call.url === '/app/settings/api/storage' && call.method === 'PUT');
     const toggle = p.byId('emptyAudioKeep');
@@ -1666,8 +2022,9 @@ module.exports = async function settingsContractCases(crateDir) {
     assert.ok(puts() === 1, `one save: ${puts()}`);
     p.held().forEach((call) => call.answer({ error: 'down' }, 503));
     await settle();
-    assert.ok(toggle.disabled, 'a failure turns it off: the choice is unknown');
-    assert.strictEqual(at(p), 'DIV#emptyAudioStatus', 'the line that says so');
+    assert.ok(!toggle.disabled && !toggle.checked && toggle.getAttribute('aria-busy') === null, 'the choice the journal holds, free to change');
+    assert.ok(p.byId('emptyAudioField').textContent.includes(p.window.SolWrites.unsettledText('unconfirmed')), 'and the field says so');
+    assert.ok(p.doc.activeElement === toggle, `focus stays: ${at(p)}`);
   });
 
   await test('an answered audio-with-no-speech save keeps the toggle', async () => {
@@ -1730,6 +2087,7 @@ module.exports = async function settingsContractCases(crateDir) {
       const p = await livePage('/app/settings/#localaccess', { local: { ...LOCAL, account_check: false } });
       if (fails) failing(p, (call) => call.url === '/app/health/api/local-programs');
       await confirmLocal(p);
+      await readsOver(p);
       const said = p.byId('localAccessConfirmDetail').textContent;
       assert.strictEqual(said.includes("couldn't check which programs"), fails, said);
       assert.strictEqual(said.includes('has reached your journal without a browser'), !fails, said);
@@ -1840,7 +2198,11 @@ module.exports = async function settingsContractCases(crateDir) {
       p.key(field, 'Enter');
       p.clock.advance(600);
       await settle();
-      assert.ok(configPuts(p).length === 2, `${id}: a new value is its own save: ${configPuts(p).length}`);
+      assert.ok(configPuts(p).length === 1, `${id}: a new value waits for the one before: ${configPuts(p).length}`);
+      p.held().filter((call) => call.method === 'PUT').forEach((call) => call.answer({ success: true, config: {} }));
+      await settle();
+      assert.ok(configPuts(p).length === 2, `${id}: and is then its own save: ${configPuts(p).length}`);
+      assert.ok(configPuts(p)[1].body.includes(`${text.split(',')[0]}`) && configPuts(p)[1].body.includes('two'), 'with the newest value');
     }
   });
 
@@ -1912,6 +2274,7 @@ module.exports = async function settingsContractCases(crateDir) {
 
   await test('an in-page leave still sends a pending save without keepalive, and adds no listener that outlives settings', async () => {
     const p = await boot(env, '/app/settings/#profile');
+    await firstChange(p);
     const before = listenerCounts(p);
     await pendingPreferred(p);
     p.leave();
@@ -1937,7 +2300,7 @@ module.exports = async function settingsContractCases(crateDir) {
 
   // ---- speech processing, leave out other voices, photos of people
 
-  await test('speech processing stays focused and busy while its save is out; unreadable after, it lands on the line that says so', async () => {
+  await test('speech processing stays focused and busy while its save is out; unreadable after, it keeps focus and the choice from before, and says so', async () => {
     const extra = { '/app/settings/api/transcribe': { backends: [], parakeet_embedded: true } };
     const base = journal(extra);
     const read = { fails: false };
@@ -1960,8 +2323,10 @@ module.exports = async function settingsContractCases(crateDir) {
     read.fails = true;
     held.release({ success: false }, 503);
     await settle();
-    assert.ok(select.disabled, 'unreadable: off');
-    assert.strictEqual(at(p), 'SMALL#transcribeProcessingHelp', 'the line that says so');
+    await readsOver(p);
+    assert.ok(!select.disabled && select.getAttribute('aria-busy') === null && select.value === 'default', 'the choice from before, free to change');
+    assert.ok(p.doc.activeElement === select, `focus stays: ${at(p)}`);
+    assert.ok(p.byId('transcribeProcessingHelp').textContent.includes(p.window.SolWrites.unsettledText('unconfirmed')), 'and it says so');
   });
 
   await test('leave out other voices stays focused and busy while turning off, and a second press sends nothing; its confirm focuses the switch at once', async () => {
@@ -2187,6 +2552,7 @@ module.exports = async function settingsContractCases(crateDir) {
       answers: journal({
         '/app/settings/api/icons?q=': { icons: [{ name: 'briefcase', svg: '<svg viewBox="0 0 24 24"></svg>' }] },
         '/app/settings/api/emojis?q=': { emojis: [{ emoji: '🧪', label: 'test tube' }] },
+        [`/app/settings/api/facet/${SLUG}`]: { facet: SLUG, config: { title: 'Work', color: '#cc0000', emoji: '', icon: '', muted: false } },
         [`/app/settings/api/facet/${SLUG}#PUT`]: { success: true, config: { title: 'Work', color: '#cc0000', emoji: '🧪', icon: '', muted: false } },
       }),
     });
@@ -2351,13 +2717,15 @@ module.exports = async function settingsContractCases(crateDir) {
     return { field, next, gets, puts: writesTo(p, 'PUT', url) };
   };
   for (const [kind, key] of [['desc', 'description'], ['instructions', 'instructions']]) {
-    await test(`a default's ${key} edit, then Enter: refused, one PUT, the list drawn again and focus on the page; saved, one PUT, nothing drawn again, the text kept`, async () => {
+    await test(`a default's ${key} edit, then Enter: refused, one PUT, the list drawn again with the text still being edited, and focus on the page; saved, one PUT, nothing drawn again, the text kept`, async () => {
       {
         const p = await activitiesPage({ attached: DEFAULTS_SHOWN, defaults: DEFAULTS_SHOWN });
         const { field, gets, puts } = await editedTo(p, kind, 'coding', 'mine', NOT_FOUND);
         assert.ok(puts.length === 1 && JSON.stringify(JSON.parse(puts[0].body)) === JSON.stringify({ [key]: 'mine' }), `one PUT of the ${key}: ${puts.length}`);
         assert.ok(failed(p) === 1, `a failure notice: ${failed(p)}`);
         assert.ok(listGets(p) === gets + 1 && !field.isConnected, `drawn again: ${listGets(p) - gets}`);
+        const still = p.qa('#attachedActivitiesList .activity-desc-input');
+        assert.ok(still.length === 1 && still[0].value === 'mine' && still[0].dataset.id === 'coding', 'what was typed is still there to send');
         assert.ok(p.doc.activeElement === p.doc.body, `focus on the page: ${at(p)}`);
       }
       {
@@ -2397,10 +2765,11 @@ module.exports = async function settingsContractCases(crateDir) {
       remove.focus();
       p.press(remove);
       await settle();
-      held.release(...NOT_FOUND);
+      held.release({ error: 'that one stays', reason_code: 'activity_protected' }, 400);
       await settle();
       assert.ok(writesTo(p, 'DELETE', url).length === 1 && failed(p) === 1, `one DELETE, a failure notice: ${failed(p)}`);
-      assert.ok(listGets(p) === gets && removeOf(p, 'coding') === remove, `not drawn again: ${listGets(p) - gets}`);
+      // Read once, in case the refusal was of a second copy the browser sent.
+      assert.ok(listGets(p) === gets + 1 && removeOf(p, 'coding') === remove, `not drawn again: ${listGets(p) - gets}`);
       assert.ok(p.doc.activeElement === remove && remove.getAttribute('aria-busy') === null, `kept on the remove: ${at(p)}`);
     }
     {
@@ -2771,7 +3140,7 @@ module.exports = async function settingsContractCases(crateDir) {
     p.doc.dispatch(field, { type: 'keydown', key: 'Enter' });
     await settle();
     assert.ok(field.readOnly);
-    held.release({ error: 'refused' }, 503);
+    held.release({ error: 'refused' }, 400);
     await settle();
     assert.strictEqual(field.value, '04:35');
     assert.ok(!field.readOnly);
@@ -2877,7 +3246,8 @@ module.exports = async function settingsContractCases(crateDir) {
       await settle();
       assert.ok(p.doc.activeElement === picked, `${name}: kept: ${at(p)}`);
       const after = p.view.ctx.held();
-      assert.ok(after.listeners === before.listeners && after.timeouts === before.timeouts, `${name}: nothing left: ${after.listeners}/${before.listeners} ${after.timeouts}/${before.timeouts}`);
+      // A save still out has two timers of its own.
+      assert.ok(after.listeners === before.listeners && after.timeouts <= before.timeouts + 2, `${name}: nothing left: ${after.listeners}/${before.listeners} ${after.timeouts}/${before.timeouts}`);
     }
   });
 
@@ -3008,7 +3378,7 @@ module.exports = async function settingsContractCases(crateDir) {
   };
   const REFUSED_SHAPES = {
     'a 404': REFUSALS["an activity's priority"],
-    'a 503 with its error': [{ error: 'refused, never sent' }, 503],
+    'a 400 with its reason': [{ error: 'refused', reason_code: 'invalid_config_value' }, 400],
   };
 
   for (const [shape, refusal] of Object.entries(REFUSED_SHAPES)) {
@@ -3033,14 +3403,18 @@ module.exports = async function settingsContractCases(crateDir) {
   await test("a priority refused when the save can't reach the journal (the fetch fails): the choice back at once, and drawn again once settled", async () => {
     const { p, spec } = await pickPage("an activity's priority");
     const reads = listReads(p);
-    const realFetch = p.window.fetch;
-    p.window.fetch = (url, opts) => (String(opts?.method || 'GET').toUpperCase() === 'PUT' ? Promise.reject(new TypeError('Load failed')) : realFetch(url, opts));
+    p.holds.push((call) => {
+      if (call.method !== 'PUT') return false;
+      Promise.resolve().then(() => call.fail(new TypeError('Load failed')));
+      return true;
+    });
     const picked = pickFrom(p, priorityOf(p, spec.activity), spec.value);
     await settle();
-    assert.ok(picked.value === 'normal' && p.doc.activeElement === picked && listReads(p) === reads, `back at once, not drawn: ${picked.value}`);
+    // One read, to see whether the journal has it after all.
+    assert.ok(picked.value === 'normal' && p.doc.activeElement === picked && listReads(p) === reads + 1, `back at once, not drawn: ${picked.value}`);
     p.clock.advance(2000);
     await settle();
-    assert.ok(listReads(p) === reads + 1 && p.doc.activeElement === priorityOf(p, spec.activity) && priorityOf(p, spec.activity) !== picked, `drawn again at the window: ${at(p)}`);
+    assert.ok(listReads(p) === reads + 2 && p.doc.activeElement === priorityOf(p, spec.activity) && priorityOf(p, spec.activity) !== picked, `drawn again at the window: ${at(p)}`);
   });
 
   await test("a priority refused with no late blur (a desktop, Android): drawn again at the window, not before, landing on the new copy", async () => {
@@ -3136,7 +3510,7 @@ module.exports = async function settingsContractCases(crateDir) {
     assert.ok(picked.value === 'normal', `the choice was put back before it went: ${picked.value}`);
   });
 
-  await test("speech processing refused after a phone's late blur, its choice unreadable after, lands on the line that says so", async () => {
+  await test("speech processing not confirmed after a phone's late blur, its choice unreadable after, keeps focus on the select", async () => {
     const extra = PICKS['speech processing'].extra;
     const base = journal(extra);
     const read = { fails: false };
@@ -3154,7 +3528,8 @@ module.exports = async function settingsContractCases(crateDir) {
     read.fails = true;
     held.release({ success: false }, 503);
     await settle();
-    assert.ok(select.disabled && p.doc.activeElement === p.byId('transcribeProcessingHelp'), `the line that says so: ${at(p)}`);
+    await readsOver(p);
+    assert.ok(!select.disabled && p.doc.activeElement === select, `still on the select: ${at(p)}`);
   });
 
   await test("the backend's pick redraws its fieldsets, and the landing finds the same select", async () => {
@@ -3505,14 +3880,14 @@ module.exports = async function settingsContractCases(crateDir) {
         }
         if (u.pathname === '/app/settings/api/config' && method === 'PUT') {
           const body = opts?.body ? JSON.parse(opts.body) : {};
-          if (configStatus !== 200) return { success: false, error: 'down' };
+          if (configStatus !== 200) return { reason_code: 'invalid_config_value', error: 'the journal says why' };
           const nextAuto = Boolean(body?.data?.speech_packs?.auto_download);
           if (!nextAuto && !keepDownloadingOnAutoOff) {
             current = makePayload({ state: 'not_installed_manual', usable_now: false, update_status: 'none', resumable_bytes: 148000000, operation_id: null }, { auto_download: false });
           } else {
             current = makePayload(current.speech_packs.packs[0], { auto_download: nextAuto });
           }
-          return { success: true };
+          return { success: true, config: { transcribe: { speech_packs: { auto_download: nextAuto } } } };
         }
         if (u.pathname.startsWith('/app/settings/api/speech-packs/') && method === 'POST') {
           const body = opts?.body ? JSON.parse(opts.body) : {};
@@ -3593,14 +3968,14 @@ module.exports = async function settingsContractCases(crateDir) {
       t('journal.window.settings.speech.packs.policy.auto.paused.active', [['saved', '148 MB']]),
     );
 
-    // 5. PUT /config 503 reverts checkbox & shows error.save.failed
-    configStatus = 503;
+    // 5. PUT /config refused reverts checkbox & shows error.save.failed
+    configStatus = 400;
     const toggle4 = p.byId('speechPacksAutoDownload');
     toggle4.checked = true;
     p.doc.dispatch(toggle4, { type: 'change' });
     await settle();
-    assert.strictEqual(p.byId('speechPacksAutoDownload').checked, false, 'checkbox reverts on 503');
-    assert.strictEqual(p.byId('speechPacksPolicyReceipt').textContent, t('journal.window.settings.speech.packs.error.save.failed'));
+    assert.strictEqual(p.byId('speechPacksAutoDownload').checked, false, 'checkbox reverts when refused');
+    assert.strictEqual(p.byId('speechPacksPolicyReceipt').textContent, 'the journal says why');
     configStatus = 200;
 
     // 6. Zero-extra not_installed_manual + 409 low_disk + 409 metered_hold -> download anyway + 0-network ready install + single-flight guard
@@ -4452,6 +4827,7 @@ module.exports = async function settingsContractCases(crateDir) {
 
     // 1. History CTA uses .btn-secondary, permission default -> granted -> sends test -> presents test; paired alerts pause/busy/focus/unconfirmed + clean dispose.
     const p = makeNoticePage('/app/settings/#notices');
+    await firstChange(p);
     const baseListeners = listenerCounts(p);
     p.loadScripts();
     const keysBefore = p.windowKeys();
@@ -4473,6 +4849,7 @@ module.exports = async function settingsContractCases(crateDir) {
     await settle();
     assert.deepStrictEqual(presentedTests, [{ id: H1 }]);
     assert.strictEqual(p.byId('notice-test-result').hidden, false);
+    assert.strictEqual(p.byId('notice-test').disabled, false, 'another can be asked for');
 
     // Paired list renders this-device, paused, and ambiguous rows.
     assert.ok(p.q('[data-notice-this-device="true"]'));
@@ -4497,10 +4874,10 @@ module.exports = async function settingsContractCases(crateDir) {
     assert.strictEqual(p.doc.activeElement, updatedBtn, 'focus restored to matching handle button after reload');
 
     // Unconfirmed 503 POST reads back and appends role="status" feedback.
-    p.statuses.push([(call) => call.url === '/api/push/paired-alerts' && call.method === 'POST', 503]);
+    failing(p, (call) => call.url === '/api/push/paired-alerts' && call.method === 'POST');
     p.press(updatedBtn);
     await settle();
-    assert.ok(p.q('#notice-devices p[role="status"]'), 'unconfirmed pause write appends status note');
+    assert.ok(p.q('#notice-devices p[role="status"]').textContent === p.window.SolWrites.unsettledText('unconfirmed'), 'unconfirmed pause write appends status note');
 
     p.leave();
     assert.deepStrictEqual(listenerCounts(p), baseListeners, 'notices section leaks zero listeners on dispose');
@@ -4678,6 +5055,7 @@ module.exports = async function settingsContractCases(crateDir) {
     };
     p.statuses.push([(call) => call.url === '/app/settings/api/ocr-packs', 503]);
     await pick('my');
+    await readsOver(p);
     assert.strictEqual(strip.getAttribute('data-ocr-pack-tag'), 'my');
     assert.strictEqual(strip.getAttribute('data-ocr-pack-state'), 'unknown');
     assert.strictEqual(receipt.textContent, t('journal.window.settings.journal.language.burmese.saved'));
@@ -4968,13 +5346,17 @@ module.exports = async function settingsContractCases(crateDir) {
     await settle();
     assert.strictEqual(kindSends(p).length, 0);
 
-    p.statuses.push([(c) => c.method === 'PUT' && c.url === '/app/settings/api/vision', 500]);
+    p.holds.push((c) => {
+      if (c.method !== 'PUT' || c.url !== '/app/settings/api/vision') return false;
+      Promise.resolve().then(() => c.answer({ error: 'not that' }, 400));
+      return true;
+    });
     text.focus();
     text.value = 'read replies to me';
     p.key(text, 'Enter');
     await settle();
     assert.strictEqual(text.value, 'read replies to me', 'words that were not saved stay in the box');
-    p.statuses.length = 0;
+    p.holds.length = 0;
     p.key(text, 'Enter');
     p.doc.dispatch(text, { type: 'blur', bubbles: false });
     await settle();
@@ -5025,6 +5407,1684 @@ module.exports = async function settingsContractCases(crateDir) {
     await settle();
     assert.deepStrictEqual(saved.redact, []);
     assert.strictEqual(focusOn(p), 'INPUT#redactAddInput');
+    p.leave();
+  });
+
+  // ---- changes whose reply is lost
+
+  // A journal that keeps what it's sent, and counts it. `mode` is what becomes
+  // of the reply to each change until it's set back to null.
+  async function keptPage(address, change = () => {}) {
+    const clone = (value) => JSON.parse(JSON.stringify(value));
+    const base = journal();
+    const kept = {
+      config: base('/app/settings/api/config'),
+      storage: { ...base('/app/settings/api/storage/config'), streams: [{ name: 'field' }, { name: 'desk' }] },
+      vision: visionJournal().answers('/app/settings/api/vision'),
+      local: { ...LOCAL },
+      pin: { enabled: true, revision: 'rev1', timeout_seconds: 300 },
+      ...KEPT_MORE(),
+    };
+    change(kept);
+    const journalAt = { mode: null, commits: [], sent: [], late: [], kept, commit: (call) => commit(call) };
+    const read = (path) => {
+      if (path === '/app/settings/api/config') return kept.config;
+      if (path === '/app/settings/api/storage/config') return kept.storage;
+      if (path === '/app/settings/api/vision') return kept.vision;
+      if (path === '/app/settings/api/local-access') return kept.local;
+      if (path === '/api/dashboard-lock') return kept.pin;
+      if (path === '/app/settings/api/journal-language') return { options: [{ tag: 'en-US', name: 'English' }, { tag: 'my', name: 'my' }], selected: kept.config.identity.language || 'en-US' };
+      return readMore(kept, path);
+    };
+    const commit = (call) => {
+      const path = call.url;
+      const sent = call.body ? JSON.parse(call.body) : {};
+      journalAt.commits.push(`${call.method} ${path}`);
+      if (path === '/app/settings/api/config') {
+        const section = (kept.config[sent.section] ??= {});
+        for (const [key, value] of Object.entries(sent.data)) {
+          const nested = value && typeof value === 'object' && !Array.isArray(value) && key !== 'pronouns';
+          section[key] = nested ? { ...section[key], ...value } : value;
+        }
+        return { success: true, config: kept.config, key_validation: {} };
+      }
+      if (path === '/app/settings/api/storage') {
+        Object.assign(kept.storage.retention, sent);
+        if (sent.empty_audio) kept.storage.retention.keep_empty_audio = sent.empty_audio === 'keep';
+        return { success: true, retention: kept.storage.retention };
+      }
+      if (path === '/app/settings/api/storage/maintenance-time') {
+        kept.storage.maintenance_time = sent.maintenance_time;
+        return { maintenance_time: sent.maintenance_time };
+      }
+      if (path === '/app/settings/api/vision') {
+        if (sent.redact) kept.vision.redact = sent.redact;
+        if (sent.max_extractions) kept.vision.max_extractions = sent.max_extractions;
+        for (const [name, choice] of Object.entries(sent.categories || {})) {
+          if (choice === null) delete kept.vision.categories[name];
+          else kept.vision.categories[name] = choice;
+        }
+        return kept.vision;
+      }
+      if (path === '/app/settings/api/local-access') {
+        kept.local.open = sent.open;
+        return kept.local;
+      }
+      if (path.startsWith('/api/dashboard-lock/')) {
+        kept.pin = { ...kept.pin, revision: `rev${journalAt.commits.length + 1}`, enabled: !path.endsWith('/disable'), timeout_seconds: sent.timeout_seconds || kept.pin.timeout_seconds };
+        return kept.pin;
+      }
+      return commitMore(kept, call, sent);
+    };
+    const answers = (url, opts) => {
+      const u = new URL(url, ORIGIN);
+      const found = read(u.pathname);
+      return found === undefined ? base(url, opts) : clone(found);
+    };
+    const p = await boot(env, address, { answers });
+    p.window.solDashboardLock = {
+      changes: [],
+      changed(policy) { this.changes.push(policy.revision); },
+      beforeNavigation: async () => 'open',
+      beginSettingsWrite: () => ({ signal: new AbortController().signal, finish() {} }),
+    };
+    p.holds.push((call) => {
+      if (call.method === 'GET') {
+        const [, name] = call.url.match(/^\/app\/settings\/api\/facet\/([^/]+)$/) || [];
+        if (!name || kept.facets.some((facet) => facet.name === name)) return false;
+        Promise.resolve().then(() => call.answer({ error: 'gone', reason_code: 'facet_not_found' }, 404));
+        return true;
+      }
+      // What a delete would remove, asked for: it changes nothing.
+      if (call.body && JSON.parse(call.body).dry_run) {
+        Promise.resolve().then(() => call.answer(pruned(true, kept.logs)));
+        return true;
+      }
+      const { mode } = journalAt;
+      journalAt.sent.push(call);
+      const reply = mode === null || mode === 'held' || mode === 'twice' || mode.startsWith('commit') ? clone(commit(call)) : null;
+      if (mode === 'late') journalAt.late.push(() => call.answer(clone(commit(call))));
+      if (mode === 'held') journalAt.late.push(() => call.answer(reply));
+      if (mode === 'late' || mode === 'held') return true;
+      Promise.resolve().then(() => {
+        if (mode === null) call.answer(reply);
+        else if (mode === 'commit-500') call.answer({ error: 'boom' }, 500);
+        else if (mode === 'commit-cut') { call.cut = true; call.answer(reply); }
+        else if (mode === 'twice') call.answer({ error: 'the second copy finds it made', reason_code: 'second_copy' }, 409);
+        else if (mode === 'busy') call.answer({ error: 'the first copy is still in it', reason: 'busy', reason_code: 'journal_busy' }, 409);
+        else if (mode === 'refuse') call.answer(...(journalAt.refusal || [{ error: 'the journal says why', reason_code: 'invalid_config_value' }, 400]));
+        else if (mode === 'revoked') call.answer({ error: 'access ended', reason_code: 'pl_revoked' }, 403);
+        else call.fail(new TypeError('Failed to fetch'));
+      });
+      return true;
+    });
+    p.journal = journalAt;
+    p.unsettled = (state) => p.window.SolWrites.unsettledText(state);
+    p.said = () => `${p.main.textContent} ${JSON.stringify(p.notices)}`;
+    return p;
+  }
+  const typed = (p, id, text) => {
+    const field = p.byId(id);
+    field.focus();
+    field.value = text;
+    p.doc.dispatch(field, { type: 'input' });
+    p.doc.dispatch(field, { type: 'change' });
+  };
+  const picked = (p, el, value) => { el.value = value; p.doc.dispatch(el, { type: 'change' }); };
+  const waited = async (p) => { p.clock.advance(600); await settle(); };
+  const ruleAt = (p, i) => ({ text: p.qa('.redact-text')[i], input: p.qa('.redact-input')[i], remove: p.qa('.redact-remove')[i] });
+  const lineOf = (p, id) => p.byId(id).textContent;
+
+  // Each change: where it's made, how, and what the page shows of it once the
+  // journal has it. `same` is a value set, which may be sent again unasked.
+  const CHANGES = {
+    'a typed field': { at: '#profile', same: true, press: (p) => typed(p, 'field-name', 'a new name'), shows: (p) => p.q('.status-saved'), keeps: (p) => p.byId('field-name').value === 'a new name' },
+    'the time zone': { at: '#profile', same: true, press: (p) => { typed(p, 'field-timezone', 'Europe/Paris'); p.press(p.byId('saveTimezoneBtn')); }, shows: (p) => lineOf(p, 'timezoneSavedReceipt').includes('Europe/Paris'), keeps: (p) => p.byId('field-timezone').value === 'Europe/Paris' },
+    'the language': { at: '#profile', same: true, press: (p) => picked(p, p.byId('field-journal-language'), 'my'), shows: (p) => p.byId('journalLanguageSavedReceipt').textContent && p.byId('field-journal-language').value === 'my' },
+    'pronouns': { at: '#profile', same: true, press: (p) => picked(p, p.byId('field-pronouns'), 'they/them/their/themselves'), shows: (p) => p.q('.status-saved') },
+    'days to keep originals': { at: '#storage', same: true, press: (p) => typed(p, 'retentionDaysInput', '45'), shows: (p) => lineOf(p, 'retentionStatus').includes('45'), keeps: (p) => String(p.byId('retentionDaysInput').value) === '45' && !lineOf(p, 'retentionStatus').includes('45') },
+    'originals after processing': { at: '#storage', same: true, press: (p) => tick(p, p.byId('retentionDontRetain')), shows: (p) => p.byId('retentionDontRetain').checked, keeps: (p) => !p.byId('retentionDontRetain').checked },
+    'days to keep logs': { at: '#storage', same: true, press: (p) => typed(p, 'logRetentionDaysInput', '12'), shows: (p) => lineOf(p, 'logRetentionStatus').includes('12'), keeps: (p) => String(p.byId('logRetentionDaysInput').value) === '12' && !lineOf(p, 'logRetentionStatus').includes('12') },
+    'one stream': { at: '#storage', same: true, press: (p) => picked(p, p.qa('.stream-override-select')[0], 'processed'), shows: (p) => p.qa('.stream-override-select')[0].value === 'processed', keeps: (p) => p.qa('.stream-override-select')[0].value === '' },
+    'audio with no speech': { at: '#storage', same: true, press: (p) => tick(p, p.byId('emptyAudioKeep')), shows: (p) => p.byId('emptyAudioKeep').checked, keeps: (p) => !p.byId('emptyAudioKeep').checked },
+    'the daily time': { at: '#storage', same: true, press: (p) => { p.byId('maintenanceTime').value = '04:35'; p.press(p.byId('applyMaintenanceTime')); }, shows: (p) => p.q('.status-saved'), keeps: (p) => p.byId('maintenanceTime').value === '04:35' },
+    'local access': { at: '#localaccess', same: true, press: async (p) => { if (p.byId('localAccessConfirm').hidden) tick(p, p.byId('field-local-access-open')); await settle(); p.press(p.byId('localAccessConfirmYes')); }, shows: (p) => !p.byId('field-local-access-open').checked && lineOf(p, 'localAccessResult'), keeps: (p) => p.byId('field-local-access-open').checked },
+    'the PIN': { at: '#lock', same: true, press: (p) => {
+      if (p.byId('pinEdit').hidden) p.press(p.byId('pinChange'));
+      for (const [id, value] of [['pinCurrent', '1'], ['pinNew', '22'], ['pinConfirm', '22']]) p.byId(id).value = value;
+      p.doc.dispatch(p.byId('pinEdit'), { type: 'submit' });
+    }, shows: (p) => p.byId('pinEdit').hidden && p.window.solDashboardLock.changes.length === 1, keeps: (p) => !p.byId('pinEdit').hidden && p.byId('pinNew').value === '22' },
+    'when the PIN is asked for': { at: '#lock', same: true, press: (p) => picked(p, p.byId('pinDelay'), '60'), shows: (p) => p.window.solDashboardLock.changes.length === 1, keeps: (p) => p.byId('pinDelay').value === '300' },
+    'a kind of screen': { at: '#vision', same: true, press: (p) => picked(p, kindRow(p, 'social').querySelector('.vision-kind-level'), 'low'), shows: (p) => kindRow(p, 'social').dataset.importance === 'low', keeps: (p) => kindRow(p, 'social').querySelector('.vision-kind-level').value === 'normal' },
+    'the most to read': { at: '#vision', same: true, press: (p) => typed(p, 'field-max-extractions', '33'), shows: (p) => p.q('.status-saved'), keeps: (p) => p.byId('field-max-extractions').value === '33' },
+    'a rule added': { at: '#vision', same: true, press: (p) => { p.byId('redactAddInput').value = 'third rule'; p.press(p.byId('redactAddBtn')); }, shows: (p) => p.qa('.redact-text').length === 3 && p.byId('redactAddInput').value === '', keeps: (p) => p.byId('redactAddInput').value === 'third rule' },
+    'a rule changed': { at: '#vision', same: true, press: (p) => {
+      const { text, input } = ruleAt(p, 0);
+      if (input.style.display !== 'block') p.press(text);
+      input.value = 'another rule';
+      p.key(input, 'Enter');
+      p.doc.dispatch(input, { type: 'blur', bubbles: false });
+    }, shows: (p) => ruleAt(p, 0).text.textContent === 'another rule', keeps: (p) => ruleAt(p, 0).input.style.display === 'block' && ruleAt(p, 0).input.value === 'another rule' },
+    'a rule taken out': { at: '#vision', same: true, press: (p) => p.press(ruleAt(p, 0).remove), shows: (p) => p.qa('.redact-text').length === 1, keeps: (p) => p.qa('.redact-text').length === 2 },
+    ...CHANGES_MORE({ tick, picked, typed, lineOf }),
+  };
+
+  for (const [name, change] of Object.entries(CHANGES)) {
+    const make = async (p) => { await change.press(p); await settle(); await waited(p); };
+    for (const mode of ['commit-500', 'commit-cut', 'commit-no-answer']) {
+      await test(`${name}, ${mode}: shown as done, sent once`, async () => {
+        const p = await keptPage(`/app/settings/${change.at}`, change.given);
+        p.journal.mode = mode;
+        await make(p);
+        assert.strictEqual(p.journal.commits.length, 1);
+        assert.strictEqual(p.journal.sent.length, 1);
+        assert.ok(change.shows(p), 'the change shows');
+        assert.ok(!p.said().includes(p.unsettled('unconfirmed')) && !p.said().includes('boom'), 'and nothing says otherwise');
+        p.leave();
+      });
+    }
+
+    await test(`${name}, no answer and nothing kept: said to be unconfirmed, sent once, nothing left busy`, async () => {
+      const p = await keptPage(`/app/settings/${change.at}`, change.given);
+      const off = () => p.main.querySelectorAll('button, input, select').filter((el) => el.disabled && el.id).map((el) => el.id);
+      const offBefore = off();
+      p.journal.mode = 'none';
+      await make(p);
+      assert.strictEqual(p.journal.sent.length, 1);
+      assert.deepStrictEqual(off().filter((id) => !offBefore.includes(id)), [], 'nothing is left off');
+      assert.ok(p.said().includes(change.unsure ? change.unsure(p) : p.unsettled('unconfirmed')), 'it says so');
+      assert.ok(!change.keeps || change.keeps(p), 'what was typed, or what the journal has, stands');
+      assert.strictEqual(p.main.querySelectorAll('[aria-busy="true"]').length, 0, 'nothing is left busy');
+      // Pressed again, a value goes again; anything else only on a yes.
+      p.journal.mode = null;
+      await make(p);
+      assert.strictEqual(p.window.SolQuestion.asked, change.same ? 0 : 1);
+      assert.strictEqual(p.journal.sent.length, change.same ? 2 : 1);
+      if (change.same) assert.ok(change.shows(p), 'and shows');
+      p.leave();
+    });
+
+    await test(`${name}, refused, or refused with access ended: the reason is shown`, async () => {
+      for (const [mode, reason] of [['refuse', 'the journal says why'], ['revoked', 'access ended']]) {
+        // It is only ever refused as busy, or as out already.
+        if (mode === 'refuse' && change.refusal === null) continue;
+        const p = await keptPage(`/app/settings/${change.at}`, change.given);
+        p.journal.mode = mode;
+        p.journal.refusal = change.refusal;
+        await make(p);
+        assert.ok(p.said().includes(change.reason ? change.reason(p, mode) : reason), `${mode}: said`);
+        assert.ok(!p.said().includes(p.unsettled('unconfirmed')));
+        assert.strictEqual(p.main.querySelectorAll('[aria-busy="true"]').length, 0, 'nothing is left busy');
+        assert.strictEqual(p.reads('/api/shell').length, mode === 'revoked' ? 1 : 0, 'ended access is asked about');
+        p.leave();
+      }
+    });
+  }
+
+  // ---- text that saves itself, and what comes after it
+
+  const sentNames = (p) => p.journal.sent.map((call) => JSON.parse(call.body).data?.name);
+  const nameOut = async (p) => {
+    p.journal.mode = 'late';
+    typed(p, 'field-name', 'first');
+    await waited(p);
+    assert.deepStrictEqual(sentNames(p), ['first']);
+    typed(p, 'field-name', 'first and more');
+  };
+
+  await test('text typed while a save is out goes once that one is answered, also after leaving, and the journal ends with it', async () => {
+    for (const leave of ['stays', 'typing', 'waiting']) {
+      const p = await keptPage('/app/settings/#profile');
+      await nameOut(p);
+      if (leave !== 'typing') await waited(p);
+      if (leave !== 'stays') p.leave();
+      await settle();
+      assert.deepStrictEqual(sentNames(p), ['first'], `${leave}: it waits its turn`);
+      p.journal.mode = null;
+      p.journal.late.forEach((answer) => answer());
+      await settle();
+      assert.deepStrictEqual(sentNames(p), ['first', 'first and more'], leave);
+      assert.strictEqual(p.journal.kept.config.identity.name, 'first and more');
+      assert.strictEqual(p.notices.length, 0);
+      if (leave === 'stays') assert.strictEqual(p.byId('field-name').value, 'first and more');
+    }
+  });
+
+  await test('the page going, or hidden, while a save is out sends the newest text at once with keepalive, and again in its turn if the page stays', async () => {
+    for (const going of ['pagehide', 'hidden']) {
+      for (const typing of [true, false]) {
+        const p = await keptPage('/app/settings/#profile');
+        await nameOut(p);
+        if (!typing) await waited(p);
+        if (going === 'hidden') { p.doc.visibilityState = 'hidden'; p.doc.fire({ type: 'visibilitychange' }); } else p.window.fire({ type: 'pagehide', persisted: true });
+        assert.deepStrictEqual(sentNames(p), ['first', 'first and more']);
+        assert.strictEqual(p.journal.sent[1].keepalive, true);
+        p.window.fire({ type: 'pagehide', persisted: true });
+        assert.strictEqual(p.journal.sent.length, 2, 'once');
+        p.journal.mode = null;
+        // The first one lands last.
+        p.journal.late.reverse().forEach((answer) => answer());
+        await settle();
+        assert.strictEqual(p.journal.kept.config.identity.name, 'first and more');
+        p.leave();
+      }
+    }
+  });
+
+  await test('a save that ends badly after leaving is told in a notice, with the way back', async () => {
+    const p = await keptPage('/app/settings/#profile');
+    p.journal.mode = 'none';
+    typed(p, 'field-name', 'a new name');
+    p.leave();
+    await settle();
+    await waited(p);
+    assert.strictEqual(p.notices.length, 1);
+    assert.deepStrictEqual([p.notices[0].title, p.notices[0].action], [p.unsettled('unconfirmed'), '/app/settings/#profile']);
+  });
+
+  await test("a name nothing vouches for stays typed, and the next blur sends it; what was there before can be put back too", async () => {
+    for (const next of ['a new name', 'owner']) {
+      const p = await keptPage('/app/settings/#profile');
+      p.window.SolQuestion.yes = true;
+      p.journal.mode = 'none';
+      typed(p, 'field-name', 'a new name');
+      await waited(p);
+      p.journal.mode = null;
+      p.byId('field-name').value = next;
+      leaveField(p, p.byId('field-name'));
+      await waited(p);
+      assert.deepStrictEqual(sentNames(p), ['a new name', next]);
+      assert.strictEqual(p.byId('field-name').value, next);
+      p.leave();
+    }
+  });
+
+  await test('a value put back while its change is out is a change of its own', async () => {
+    const p = await keptPage('/app/settings/#profile');
+    p.journal.mode = 'late';
+    typed(p, 'field-name', 'first');
+    await waited(p);
+    typed(p, 'field-name', 'owner');
+    await waited(p);
+    p.journal.mode = null;
+    p.journal.late.forEach((answer) => answer());
+    await settle();
+    assert.strictEqual(p.journal.kept.config.identity.name, 'owner');
+    p.leave();
+  });
+
+  await test('an answer that comes after all is drawn as saved', async () => {
+    const p = await keptPage('/app/settings/#profile');
+    p.journal.mode = 'late';
+    typed(p, 'field-name', 'first');
+    await waited(p);
+    for (let i = 0; i < 4; i += 1) { p.clock.advance(31000); await settle(); }
+    assert.ok(p.said().includes(p.unsettled('unconfirmed')));
+    p.journal.late.forEach((answer) => answer());
+    await settle();
+    assert.ok(p.q('.status-saved') && !p.said().includes(p.unsettled('unconfirmed')));
+    p.leave();
+  });
+
+  await test('a language picked just before leaving, over one still out, is saved and used', async () => {
+    const p = await keptPage('/app/settings/#profile');
+    const used = [];
+    p.window.solstoneOutside = { setPortalLanguage: (tag) => used.push(tag) };
+    p.journal.mode = 'late';
+    picked(p, p.byId('field-journal-language'), 'my');
+    await waited(p);
+    picked(p, p.byId('field-journal-language'), 'en-US');
+    p.leave();
+    p.journal.mode = null;
+    p.journal.late.forEach((answer) => answer());
+    await settle();
+    assert.strictEqual(p.journal.kept.config.identity.language, 'en-US');
+    assert.strictEqual(used.at(-1), 'en-US');
+  });
+
+  await test('days typed go as one save, the newest, and the line says what the journal does until then', async () => {
+    for (const [id, line, of] of [['retentionDaysInput', 'retentionStatus', (r) => r.raw_media_days], ['logRetentionDaysInput', 'logRetentionStatus', (r) => r.journal_logs.days]]) {
+      const p = await keptPage('/app/settings/#storage');
+      const before = lineOf(p, line);
+      for (const text of ['1', '12', '123']) { p.byId(id).value = text; p.doc.dispatch(p.byId(id), { type: 'input' }); }
+      await settle();
+      assert.deepStrictEqual([p.journal.sent.length, lineOf(p, line)], [0, before]);
+      await waited(p);
+      assert.deepStrictEqual([p.journal.sent.length, of(p.journal.kept.storage.retention)], [1, 123]);
+      assert.ok(lineOf(p, line).includes('123'));
+      // Typed and left before it was sent.
+      p.byId(id).value = '45';
+      p.doc.dispatch(p.byId(id), { type: 'input' });
+      p.leave();
+      await settle();
+      assert.strictEqual(of(p.journal.kept.storage.retention), 45);
+    }
+  });
+
+  await test('taking out the last override of a stream is told by the whole list, not by what is left of it', async () => {
+    const p = await keptPage('/app/settings/#storage', (kept) => { kept.storage.retention.per_stream = { field: { raw_media: 'processed', raw_media_days: null } }; });
+    p.journal.mode = 'none';
+    picked(p, p.qa('.stream-override-select')[0], '');
+    await settle();
+    assert.ok(p.said().includes(p.unsettled('unconfirmed')));
+    assert.strictEqual(p.qa('.stream-override-select')[0].value, 'processed');
+    p.leave();
+  });
+
+  await test('rules are saved one at a time from the list the last one left, and an open edit is not drawn over', async () => {
+    const p = await keptPage('/app/settings/#vision');
+    p.journal.mode = 'late';
+    CHANGES['a rule added'].press(p);
+    p.press(p.byId('redactAddBtn'));
+    p.press(ruleAt(p, 0).remove);
+    p.press(ruleAt(p, 1).text);
+    ruleAt(p, 1).input.value = 'being typed';
+    await settle();
+    assert.strictEqual(p.journal.sent.length, 1, 'one add, and the next waits');
+    p.journal.mode = null;
+    p.journal.late.forEach((answer) => answer());
+    await settle();
+    assert.deepStrictEqual(p.journal.kept.vision.redact, ['second rule', 'third rule']);
+    assert.strictEqual(ruleAt(p, 1).input.value, 'being typed');
+    p.key(ruleAt(p, 1).input, 'Enter');
+    p.doc.dispatch(ruleAt(p, 1).input, { type: 'blur', bubbles: false });
+    await settle();
+    assert.deepStrictEqual(p.journal.kept.vision.redact, ['being typed', 'third rule']);
+    assert.deepStrictEqual(p.qa('.redact-text').map((el) => el.textContent), ['being typed', 'third rule']);
+    p.leave();
+  });
+
+  await test('two presses on a control whose save is out send one', async () => {
+    for (const name of ['audio with no speech', 'local access', 'the PIN', 'a rule added', 'the daily time', 'a facet added', "a facet's mute", 'an activity added', 'an activity taken out', 'an activity of their own', 'logs deleted now', 'a notice paused']) {
+      const p = await keptPage(`/app/settings/${CHANGES[name].at}`);
+      p.journal.mode = 'late';
+      await CHANGES[name].press(p);
+      if (name === 'local access') p.press(p.byId('localAccessConfirmYes'));
+      else await CHANGES[name].press(p);
+      await settle();
+      assert.strictEqual(p.journal.sent.length, 1, name);
+      p.leave();
+    }
+  });
+
+  // ---- reads that get no answer, and drawing again
+
+  // Every read of `url` gets no answer until the hold is taken off.
+  const unanswered = (p, url) => {
+    const hold = (call) => {
+      if (call.method !== 'GET' || call.url !== url) return false;
+      Promise.resolve().then(() => call.fail(new TypeError('Failed to fetch')));
+      return true;
+    };
+    p.holds.unshift(hold);
+    return () => p.holds.splice(p.holds.indexOf(hold), 1);
+  };
+  const openSection = async (p, name) => {
+    p.press(p.q(`.settings-nav-item[data-section="${name}"]`));
+    await settle();
+  };
+
+  await test('a list read again with no answer stays as drawn, with what is picked in it', async () => {
+    const drawn = {
+      trash: ['/app/settings/api/trash', (p) => p.qa('#trashList input[type="checkbox"]').map((box) => `${box.dataset.trashId}${box.checked}`).join(' ')],
+      facets: ['/app/settings/api/facets?all=true', (p) => p.byId('facetsList').textContent],
+      notices: ['/api/push/paired-alerts', (p) => p.byId('notice-devices').textContent],
+    };
+    for (const [section, [url, shown]] of Object.entries(drawn)) {
+      const p = await keptPage(`/app/settings/#${section}`);
+      if (section === 'trash') tick(p, p.qa('#trashList input[type="checkbox"]')[1]);
+      const before = shown(p);
+      const reads = p.reads(url).length;
+      unanswered(p, url);
+      await openSection(p, 'profile');
+      await openSection(p, section);
+      await readsOver(p);
+      assert.ok(p.reads(url).length > reads, `${section} was read again`);
+      assert.ok(before && shown(p) === before, `${section} stays`);
+      p.leave();
+    }
+  });
+
+  await test('what the trash says it did is gone from the list when the list itself cannot be read', async () => {
+    const p = await keptPage('/app/settings/#trash');
+    unanswered(p, '/app/settings/api/trash');
+    await CHANGES['an erase'].press(p);
+    await readsOver(p);
+    assert.ok(CHANGES['an erase'].shows(p));
+    p.leave();
+  });
+
+  await test('a section whose first read got no answer is read again when a section is opened, and when the page is used again', async () => {
+    const sections = {
+      storage: ['/app/settings/api/storage/config', (p) => !p.byId('storageSettingsForm').hidden && !p.byId('retentionDaysInput').disabled],
+      vision: ['/app/settings/api/vision', (p) => p.qa('.redact-text').length === 2],
+      profile: ['/app/settings/api/config', (p) => p.byId('field-name').value === 'owner'],
+    };
+    for (const [section, [url, shown]] of Object.entries(sections)) {
+      for (const how of ['opened', 'used again']) {
+        const p = makePage(env, `/app/settings/#${section}`, { answers: visionJournal().answers });
+        const answer = unanswered(p, url);
+        p.loadScripts();
+        p.place();
+        await p.mount();
+        await readsOver(p);
+        assert.ok(!shown(p), `${section} didn't come`);
+        answer();
+        if (how === 'opened') { await openSection(p, 'guide'); await openSection(p, section); } else {
+          p.doc.visibilityState = 'hidden'; p.doc.fire({ type: 'visibilitychange' });
+          p.clock.advance(60000);
+          p.doc.visibilityState = 'visible'; p.doc.fire({ type: 'visibilitychange' });
+        }
+        await readsOver(p);
+        assert.ok(shown(p), `${section}, ${how}`);
+        p.leave();
+      }
+    }
+  });
+
+  await test("the whole journal's size: a missed look doesn't end the count, and nothing asks while the page is hidden", async () => {
+    const url = '/app/export/api/estimate?max_age_secs=86400';
+    let estimate = { status: 'measuring' };
+    const base = journal();
+    const p = await boot(env, '/app/settings/#storage', { answers: (to, opts) => (to.endsWith(url) ? estimate : base(to, opts)) });
+    const line = p.byId('storageSummaryWhole');
+    const counting = p.window.JournalI18n.render('journal.window.settings.storage.whole.counting');
+    assert.strictEqual(line.textContent, counting);
+    const answer = unanswered(p, url);
+    p.clock.advance(10000);
+    await readsOver(p);
+    assert.ok(!line.hidden && line.textContent === counting, 'still counting');
+    answer();
+    await readsOver(p);
+    p.doc.visibilityState = 'hidden'; p.doc.fire({ type: 'visibilitychange' });
+    await settle();
+    const reads = p.reads(url).length;
+    p.clock.advance(60000);
+    await settle();
+    assert.strictEqual(p.reads(url).length, reads, 'none while hidden');
+    estimate = { status: 'ready', breakdown: { full_bytes: 5000 } };
+    p.doc.visibilityState = 'visible'; p.doc.fire({ type: 'visibilitychange' });
+    await settle();
+    p.clock.advance(10000);
+    await settle();
+    assert.ok(!line.hidden && line.textContent !== counting, 'and the size once it is back');
+    const after = p.reads(url).length;
+    p.clock.advance(60000);
+    await settle();
+    assert.strictEqual(p.reads(url).length, after, 'a finished count is not asked for again');
+    p.leave();
+  });
+
+  await test('a download goes on being followed after a look that got no answer, and rests while the page is hidden', async () => {
+    const packs = {
+      'a speech download stopped': ['/app/settings/api/transcribe', (kept) => kept.transcribe.speech_packs.packs[0], (p) => p.q('.speech-pack-row').dataset.packState],
+      'a text download stopped': ['/app/settings/api/ocr-packs', (kept) => kept.ocr, (p) => p.byId('ocrPackStatus').getAttribute('data-ocr-pack-state')],
+    };
+    for (const [name, [url, pack, state]] of Object.entries(packs)) {
+      const p = await keptPage(`/app/settings/${CHANGES[name].at}`, CHANGES[name].given);
+      const answer = unanswered(p, url);
+      p.clock.advance(3000);
+      await readsOver(p);
+      assert.strictEqual(state(p), 'downloading', name);
+      answer();
+      await readsOver(p);
+      p.doc.visibilityState = 'hidden'; p.doc.fire({ type: 'visibilitychange' });
+      const reads = p.reads(url).length;
+      p.clock.advance(30000);
+      await settle();
+      assert.strictEqual(p.reads(url).length, reads, `${name}: none while hidden`);
+      Object.assign(pack(p.journal.kept), { state: 'ready', operation_id: null });
+      p.doc.visibilityState = 'visible'; p.doc.fire({ type: 'visibilitychange' });
+      await settle();
+      p.clock.advance(3000);
+      await settle();
+      assert.strictEqual(state(p), 'ready', name);
+      p.leave();
+    }
+  });
+
+  await test('an answer that comes long after is drawn as done', async () => {
+    for (const name of ['an erase', 'logs deleted now', 'a facet added', "a facet's mute", 'an activity added', 'an activity of their own', 'a clue moved', 'a facet put in the trash', 'faces', 'a rule added', 'a kind of screen', 'the most to read', 'an activity taken out', 'a notice paused', 'the transcriber', 'days to keep originals', 'pronouns', 'the spoken language', 'where speech is processed', 'taking erased things out of backups']) {
+      const p = await keptPage(`/app/settings/${CHANGES[name].at}`, CHANGES[name].given);
+      p.journal.mode = 'late';
+      await CHANGES[name].press(p);
+      await settle();
+      for (let i = 0; i < 12; i += 1) { p.clock.advance(31000); await settle(); }
+      assert.ok(p.said().includes(CHANGES[name].unsure ? CHANGES[name].unsure(p) : p.unsettled('unconfirmed')), `${name}: said`);
+      assert.strictEqual(p.main.querySelectorAll('[aria-busy="true"]').length, 0, `${name}: nothing is left busy`);
+      p.journal.late.forEach((answer) => answer());
+      await settle();
+      const done = name === 'logs deleted now' ? p.journal.kept.logs === 0 : name === 'a facet added' ? p.byId('facetsList').textContent.includes('lab new') || CHANGES[name].shows(p) : CHANGES[name].shows(p);
+      assert.ok(done, name);
+      p.leave();
+    }
+  });
+
+  await test("a facet's recover from its receipt whose reply is lost is looked up, and sent once", async () => {
+    for (const mode of ['commit-500', 'commit-no-answer', 'none']) {
+      const p = await keptPage(`/app/settings/${CHANGES['a facet put in the trash'].at}`);
+      const [gone] = p.journal.kept.facets;
+      await CHANGES['a facet put in the trash'].press(p);
+      await settle();
+      const recover = p.notices.at(-1).buttons[0];
+      p.leave();
+      p.journal.mode = mode;
+      p.journal.sent.length = 0;
+      if (mode !== 'none') p.journal.kept.facets.push(gone);
+      recover.onClick();
+      await settle();
+      assert.strictEqual(p.journal.sent.length, 1);
+      const told = p.notices.at(-1).title;
+      const words = (id) => p.window.JournalI18n.render(`journal.window.settings.consent.facet.delete.copy.title.${id}`);
+      assert.strictEqual(told === words('your.journal.didn.t.answer'), mode === 'none', `${mode}: ${told}`);
+    }
+  });
+
+  await test('a clean-up leaves the days being typed alone', async () => {
+    const p = await keptPage('/app/settings/#storage');
+    p.byId('retentionDaysInput').value = '45';
+    await CHANGES['logs deleted now'].press(p);
+    await settle();
+    assert.strictEqual(p.byId('cleanupLogsModal').style.display, 'none');
+    assert.strictEqual(p.byId('retentionDaysInput').value, '45');
+    p.leave();
+  });
+
+  await test('a preview for another number of days is not drawn over the one asked for since', async () => {
+    const p = await keptPage('/app/settings/#storage');
+    p.press(p.byId('cleanupLogsBtn'));
+    p.clock.advance(20);
+    await settle();
+    const out = [];
+    p.holds.unshift((call) => (call.body && JSON.parse(call.body).dry_run ? out.push(call) > 0 : false));
+    p.press(p.byId('cleanupLogsPreviewBtn'));
+    p.byId('cleanupLogsDaysInput').value = '3';
+    p.doc.dispatch(p.byId('cleanupLogsDaysInput'), { type: 'input' });
+    out[0].answer({ enabled: true, files_deleted: 9, dirs_deleted: 0, retention_log: { lines_removed: 0 } });
+    await settle();
+    assert.ok(p.byId('cleanupLogsConfirmBtn').disabled, 'nothing to confirm yet');
+    p.leave();
+  });
+
+  await test("a refused activity log says so, never that nothing was logged; a failed 'load older' keeps the rows", async () => {
+    const logs = `/app/settings/api/facet/${SLUG}/logs`;
+    const base = journal({ [logs]: { day: '20261101', entries: [{ timestamp: '2026-11-01T10:00:00Z', action: 'facet_update', params: {} }], next_cursor: 'c1' } });
+    for (const failsFirst of [true, false]) {
+      const p = makePage(env, `${FP}#activity`, { answers: base });
+      p.statuses.push([(call) => call.url === (failsFirst ? logs : `${logs}?cursor=c1`), 500]);
+      p.loadScripts();
+      p.place();
+      await p.mount();
+      const failed = p.window.JournalI18n.render('journal.window.settings.visible.text.error.loading.logs');
+      if (failsFirst) assert.strictEqual(p.byId('logEntries').textContent, failed);
+      else {
+        const rows = p.byId('logEntries').textContent;
+        p.press(p.byId('logMore').querySelector('button') || p.byId('logMore'));
+        await settle();
+        assert.strictEqual(p.byId('logEntries').textContent, rows);
+        assert.ok(p.notices.some((notice) => notice.title === failed), 'and it says so');
+      }
+      p.leave();
+    }
+  });
+
+  await test("a facet's name being typed stays through another choice's answer, and an answer for the facet before never draws on this one", async () => {
+    const p = await keptPage(`/app/settings/${CHANGES["a facet's name"].at}`);
+    p.journal.mode = 'late';
+    p.press(p.byId('facetMuteAction'));
+    const input = p.byId('facetTitleInput');
+    input.select = () => {};
+    p.press(p.byId('facetTitleDisplay'));
+    input.value = 'being typed';
+    p.journal.late.splice(0).forEach((answer) => answer());
+    await settle();
+    assert.deepStrictEqual([input.value, input.style.display], ['being typed', 'block']);
+    p.doc.dispatch(input, { type: 'blur', bubbles: false });
+    await settle();
+    p.window.solRouter.navigate('/app/settings/facets/home');
+    await settle();
+    assert.strictEqual(p.byId('facetTitleDisplay').textContent, 'Home');
+    p.journal.late.splice(0).forEach((answer) => answer());
+    await settle();
+    assert.strictEqual(p.byId('facetTitleDisplay').textContent, 'Home');
+    assert.strictEqual(p.journal.kept.facets[0].title, 'being typed');
+    p.leave();
+  });
+
+  await test("an activity being edited, and a clue being added, stay through a redraw", async () => {
+    let p = await keptPage(`/app/settings/${CHANGES['an activity added'].at}`);
+    const made = p.doc.createElement;
+    p.doc.createElement = (tag) => Object.assign(made.call(p.doc, tag), { select() {} });
+    p.press(p.qa('.activity-desc-editable')[0]);
+    p.q('.activity-desc-input').value = 'being typed';
+    await CHANGES['an activity added'].press(p);
+    await settle();
+    assert.ok(CHANGES['an activity added'].shows(p));
+    assert.strictEqual(p.q('.activity-desc-input').value, 'being typed');
+    p.leave();
+    p = await keptPage(`/app/settings/${CHANGES['a clue kept out'].at}`);
+    p.press(p.byId('facetCluesAddOpen') || p.byId('facetCluesAddBtn'));
+    await settle();
+    p.byId('facetCluesAddInput').value = 'Dana';
+    p.doc.dispatch(p.byId('facetCluesAddInput'), { type: 'input' });
+    await CHANGES['a clue kept out'].press(p);
+    await settle();
+    assert.ok(CHANGES['a clue kept out'].shows(p));
+    assert.strictEqual(p.byId('facetCluesAddInput').value, 'Dana');
+    p.leave();
+  });
+
+  const heldReads = (p, url) => {
+    const out = [];
+    p.holds.unshift((call) => call.method === 'GET' && call.url === url && out.push(call) > 0);
+    return out;
+  };
+
+  await test('text typed before the profile could be read stays when it can', async () => {
+    const p = makePage(env, '/app/settings/#profile', { answers: visionJournal().answers });
+    const answer = unanswered(p, '/app/settings/api/config');
+    p.loadScripts();
+    p.place();
+    await p.mount();
+    await readsOver(p);
+    p.byId('field-preferred').value = 'typed early';
+    answer();
+    await openSection(p, 'guide');
+    await openSection(p, 'profile');
+    await readsOver(p);
+    assert.deepStrictEqual([p.byId('field-name').value, p.byId('field-preferred').value], ['owner', 'typed early']);
+    p.leave();
+  });
+
+  await test("a storage choice made while the one before it is out stays as picked, and an answer's figures that can't be read stay", async () => {
+    const p = await keptPage('/app/settings/#storage');
+    const figures = () => ['storageSummaryRaw', 'storageSummaryDerived', 'storageSummarySegments'].map((id) => p.byId(id).textContent).join();
+    const before = figures();
+    unanswered(p, '/app/settings/api/storage');
+    p.journal.mode = 'late';
+    const box = p.byId('retentionDontRetain');
+    tick(p, box);
+    tick(p, box);
+    await settle();
+    assert.strictEqual(p.journal.sent.length, 1);
+    p.journal.late.splice(0).forEach((answer) => answer());
+    await settle();
+    assert.deepStrictEqual([box.checked, p.journal.sent.length], [false, 2], 'the first answer is not the last word');
+    p.journal.late.splice(0).forEach((answer) => answer());
+    p.journal.mode = null;
+    await CHANGES['audio with no speech'].press(p);
+    await readsOver(p);
+    assert.strictEqual(p.journal.kept.storage.retention.raw_media !== 'processed', true);
+    assert.ok(!before.includes('—') && figures() === before, figures());
+    p.leave();
+  });
+
+  await test('what a dialog was asked for is not drawn in its next showing', async () => {
+    let p = await keptPage('/app/settings/#storage');
+    p.journal.mode = 'late';
+    const opened = async () => { p.press(p.byId('cleanupNowBtn')); p.clock.advance(20); await settle(); };
+    await opened();
+    p.press(p.byId('cleanupPreviewBtn'));
+    await settle();
+    assert.strictEqual(p.journal.sent.length, 1);
+    p.press(p.byId('cleanupModalClose'));
+    p.clock.advance(20);
+    await opened();
+    const fresh = p.byId('cleanupPreviewText').textContent;
+    p.journal.late.splice(0).forEach((answer) => answer());
+    await settle();
+    assert.strictEqual(p.byId('cleanupPreviewText').textContent, fresh);
+    p.leave();
+
+    p = await keptPage('/app/settings/#facets');
+    p.journal.mode = 'late';
+    await CHANGES['a facet added'].press(p);
+    await settle();
+    p.byId('facetCreateModal')._closeAccessible();
+    p.press(p.qa('.facets-list-action')[0]);
+    await settle();
+    p.byId('facetCreateName').value = 'another';
+    p.journal.mode = null;
+    p.journal.late.splice(0).forEach((answer) => answer());
+    await settle();
+    assert.deepStrictEqual([p.byId('facetCreateModal').style.display, p.byId('facetCreateName').value], ['block', 'another']);
+    assert.ok(p.byId('facetsList').textContent.includes('lab new'), 'the list has it');
+    p.leave();
+  });
+
+  await test('a facet of that title that was there before does not stand for the one just asked for', async () => {
+    const p = await keptPage('/app/settings/#facets', (kept) => { kept.facets[1].title = 'lab new'; });
+    p.journal.mode = 'none';
+    await CHANGES['a facet added'].press(p);
+    await settle();
+    assert.ok(p.said().includes(p.unsettled('unconfirmed')));
+    p.leave();
+  });
+
+  await test('of two reads of a list, the older one landing last is not drawn', async () => {
+    let p = await keptPage('/app/settings/#facets');
+    let out = heldReads(p, '/app/settings/api/facets?all=true');
+    const again = async () => { await openSection(p, 'profile'); await openSection(p, 'facets'); };
+    await again();
+    await again();
+    assert.strictEqual(out.length, 2);
+    const facets = (title) => ({ facets: p.journal.kept.facets.map((facet) => ({ ...facet, title })) });
+    out[1].answer(facets('newer'));
+    await settle();
+    out[0].answer(facets('older'));
+    await settle();
+    assert.ok(p.byId('facetsList').textContent.includes('newer') && !p.byId('facetsList').textContent.includes('older'));
+    p.leave();
+
+    p = await keptPage(`/app/settings/${CHANGES['a clue kept out'].at}`);
+    const url = '/app/settings/api/facets/clues';
+    out = heldReads(p, url);
+    const roster = (clues) => ({
+      cap: 20, active_facet_count: 2, muted_facets: [],
+      facets: p.journal.kept.facets.map((facet) => ({ ...facet, attached_count: 1, has_principal: false, listed: clues.map(clueIn), waiting: [], shared: [] })),
+    });
+    await CHANGES['a clue kept out'].press(p);
+    await settle();
+    p.window.solRouter.navigate('/app/settings/facets/home#clues');
+    await settle();
+    assert.strictEqual(out.length, 2);
+    out[1].answer(roster(['Newer']));
+    await settle();
+    out[0].answer(roster(['Older']));
+    await settle();
+    const names = () => p.qa('#facetCluesListed .clues-row-name').map((el) => el.textContent).join(' ');
+    assert.strictEqual(names(), 'Newer');
+    p.leave();
+  });
+
+  await test("a recover that says it didn't is not told as recovered, unless the facet is back", async () => {
+    for (const back of [false, true]) {
+      const p = await keptPage(`/app/settings/${CHANGES['a facet put in the trash'].at}`);
+      const [gone] = p.journal.kept.facets;
+      await CHANGES['a facet put in the trash'].press(p);
+      await settle();
+      const recover = p.notices.at(-1).buttons[0];
+      p.leave();
+      p.holds.unshift((call) => {
+        if (call.url !== '/app/settings/api/trash/recover') return false;
+        if (back) { p.journal.kept.facets.push(gone); leftTrash(p.journal.kept, 'recovered', 'gone-facet', 'facet'); }
+        Promise.resolve().then(() => call.answer({ done: [], failed: [{ id: 'gone-facet', reason: 'gone' }] }));
+        return true;
+      });
+      recover.onClick();
+      await settle();
+      const words = p.window.JournalI18n.render('journal.window.settings.facet.receipt.recovered');
+      assert.strictEqual(p.notices.at(-1).title === words, back, p.notices.at(-1).title);
+    }
+  });
+
+  await test('after a saved change whose list cannot be read again, what was drawn stays', async () => {
+    const lists = {
+      'an activity added': [`/app/settings/api/facet/${SLUG}/activities`, (p) => p.qa('#attachedActivitiesList .activity-item').length],
+      'a clue kept out': ['/app/settings/api/facets/clues', (p) => p.qa('#facetCluesListed .clues-row-name').length],
+      'an erase': ['/app/settings/api/storage/removals', (p) => p.byId('removalHistoryList').children.length],
+    };
+    for (const [name, [url, rows]] of Object.entries(lists)) {
+      const p = await keptPage(`/app/settings/${CHANGES[name].at}`, (kept) => {
+        kept.removals.entries.push({ id: 'gone-1', operation: 'op', event: 'removed', at: '2026-07-10T12:00:00Z', action: 'faces_wipe', surface: 'web', unit: { kind: 'faces' } });
+      });
+      const before = rows(p);
+      const reads = p.reads(url).length;
+      unanswered(p, url);
+      await CHANGES[name].press(p);
+      await readsOver(p);
+      assert.strictEqual(p.journal.commits.length, 1);
+      assert.ok(p.reads(url).length > reads, `${name}: read again`);
+      assert.ok(before > 0 && rows(p) === before, `${name}: ${before}, then ${rows(p)}`);
+      p.leave();
+    }
+  });
+
+  await test("an activity already gone is as removed as one the journal takes out, and an answer for the facet before draws nothing on this one", async () => {
+    let p = await keptPage(`/app/settings/${CHANGES['an activity taken out'].at}`);
+    p.journal.kept.activities.shift();
+    p.journal.mode = 'refuse';
+    p.journal.refusal = [{ error: 'the journal says why', reason_code: 'activity_not_found' }, 404];
+    await CHANGES['an activity taken out'].press(p);
+    await settle();
+    assert.ok(CHANGES['an activity taken out'].shows(p) && !p.said().includes('the journal says why'));
+    p.leave();
+
+    p = await keptPage(`/app/settings/${CHANGES['an activity added'].at}`);
+    p.journal.mode = 'late';
+    await CHANGES['an activity added'].press(p);
+    p.window.solRouter.navigate('/app/settings/facets/home#activities');
+    await settle();
+    const url = `/app/settings/api/facet/${SLUG}/activities`;
+    const reads = p.reads(url).length;
+    p.journal.late.splice(0).forEach((answer) => answer());
+    await settle();
+    assert.strictEqual(p.reads(url).length, reads);
+    p.leave();
+  });
+
+  await test("a wrong PIN is said to be wrong, keeps the new one typed, and isn't taken for access that ended", async () => {
+    const p = await keptPage('/app/settings/#lock');
+    p.journal.mode = 'refuse';
+    p.journal.refusal = [{ error: 'not that one', reason_code: 'wrong_pin' }, 401];
+    await CHANGES['the PIN'].press(p);
+    await settle();
+    assert.deepStrictEqual([p.byId('pinResult').textContent, p.byId('pinCurrent').value, p.byId('pinNew').value], ['not that one', '', '22']);
+    assert.strictEqual(p.reads('/api/shell').length, 0);
+    p.leave();
+  });
+
+  // ---- what a lost reply is compared with
+
+  // Once a change has been sent, reads of `url` fail for good, until the hold
+  // is taken off: nothing can vouch for the change.
+  const blindAfter = (p, url) => {
+    const hold = (call) => {
+      if (call.method !== 'GET' || call.url !== url || !p.journal.sent.length) return false;
+      Promise.resolve().then(() => call.answer({ error: 'unreadable' }, 500));
+      return true;
+    };
+    p.holds.unshift(hold);
+    return () => p.holds.splice(p.holds.indexOf(hold), 1);
+  };
+  const HISTORY = '/app/settings/api/storage/removals';
+  const FACETS = '/app/settings/api/facets?all=true';
+  const done = async (p, name) => { await CHANGES[name].press(p); await settle(); await waited(p); };
+  const pageOf = (name, given = CHANGES[name].given) => keptPage(`/app/settings/${CHANGES[name].at}`, given);
+  const unsure = (p, name) => p.said().includes(CHANGES[name]?.unsure ? CHANGES[name].unsure(p) : p.unsettled('unconfirmed'));
+
+  await test('what changed elsewhere since the page last read it does not stand for the change just made', async () => {
+    const cases = {
+      'a facet added': (kept) => kept.facets.push({ ...kept.facets[1], id: 'f8', name: 'lab-other', title: 'lab new' }),
+      'erasing faces': (kept) => kept.removals.entries.unshift({ id: 'gone-other', event: 'removed', action: 'faces_wipe', surface: 'cli', at: '2026-07-10T12:00:00Z', unit: { kind: 'faces' } }),
+      'a facet put in the trash': (kept) => { kept.trash.items.unshift({ ...trashItem('older'), kind: 'facet', name: SLUG, trashed_at: '2026-07-01T12:00:00Z' }); },
+    };
+    for (const [name, elsewhere] of Object.entries(cases)) {
+      const p = await pageOf(name);
+      elsewhere(p.journal.kept);
+      p.journal.mode = 'none';
+      if (name === 'a facet put in the trash') p.holds.unshift((call) => { if (call.method === 'DELETE') p.journal.kept.facets.shift(); return false; });
+      await done(p, name);
+      assert.strictEqual(p.journal.sent.length, 1, name);
+      assert.ok(unsure(p, name), name);
+      p.leave();
+    }
+  });
+
+  await test('faces erased while the owner is being asked are not taken for the erase that follows', async () => {
+    const name = 'erasing faces';
+    const p = await pageOf(name);
+    p.journal.mode = 'none';
+    await done(p, name);
+    p.window.SolQuestion.ask = async () => { p.journal.kept.removals.entries.unshift({ id: 'gone-other', event: 'removed', unit: { kind: 'faces' } }); return true; };
+    await done(p, name);
+    assert.strictEqual(p.journal.sent.length, 2);
+    assert.strictEqual(p.byId('facesClearResult').firstChild.textContent, p.unsettled('unconfirmed'));
+    p.leave();
+  });
+
+  await test('a PIN changed elsewhere since it was read is not changed again, and the page says so', async () => {
+    for (const mode of [null, 'none']) {
+      const p = await pageOf('the PIN');
+      p.journal.kept.pin = { ...p.journal.kept.pin, revision: 'rev-other' };
+      p.journal.mode = mode;
+      await done(p, 'the PIN');
+      assert.strictEqual(p.journal.sent.length, 0);
+      assert.deepStrictEqual([p.window.solDashboardLock.changes.length, p.byId('pinResult').textContent], [0, p.window.JournalI18n.render('journal.window.settings.pin.conflict')]);
+      p.leave();
+    }
+  });
+
+  await test('gone from the trash is not enough: an erase and a recover are each told only by their own', async () => {
+    for (const [name, other] of [['an erase', 'recovered'], ['a recover', 'erased'], ['an empty trash', 'recovered']]) {
+      const p = await pageOf(name);
+      p.journal.mode = 'none';
+      p.holds.unshift((call) => {
+        if (call.method === 'POST') p.journal.kept.trash.items.slice().forEach((item) => { if (name === 'an empty trash' || item.id === 't2') leftTrash(p.journal.kept, other, item.id); });
+        return false;
+      });
+      await done(p, name);
+      assert.ok(unsure(p, name), name);
+      p.leave();
+    }
+    // The receipt's recover, for a facet that was erased and made again.
+    const p = await pageOf('a facet put in the trash');
+    const [gone] = p.journal.kept.facets;
+    await done(p, 'a facet put in the trash');
+    const recover = p.notices.at(-1).buttons[0];
+    p.leave();
+    p.journal.mode = 'none';
+    leftTrash(p.journal.kept, 'erased', 'gone-facet', 'facet');
+    p.journal.kept.facets.push(gone);
+    recover.onClick();
+    await settle();
+    assert.strictEqual(p.notices.at(-1).title, p.window.JournalI18n.render('journal.window.settings.consent.facet.delete.copy.title.your.journal.didn.t.answer'));
+  });
+
+  await test('a stretch of time in the trash is told as erased once every part of it is', async () => {
+    for (const whole of [true, false]) {
+      const p = await pageOf('an erase', (kept) => { kept.trash.items[1] = { ...trashItem('t2'), kind: 'stretch', ids: ['20261101T070000000Z-aa', '20261101T070000000Z-bb'], imports: [], kinds: [], from: '2026-11-01T07:00:00', to: '2026-11-01T08:00:00' }; });
+      p.journal.mode = 'none';
+      p.holds.unshift((call) => {
+        if (call.method === 'POST') {
+          leftTrash(p.journal.kept, 'erased', '20261101T070000000Z-aa');
+          leftTrash(p.journal.kept, whole ? 'erased' : 'recovered', '20261101T070000000Z-bb');
+          p.journal.kept.trash.items = p.journal.kept.trash.items.filter((item) => item.id !== 't2');
+        }
+        return false;
+      });
+      await done(p, 'an erase');
+      assert.strictEqual(unsure(p, 'an erase'), !whole);
+      p.leave();
+    }
+  });
+
+  await test('a facet that left the journal without this press erasing it is not told as erased', async () => {
+    for (const erased of [true, false]) {
+      const p = await pageOf('a facet put in the trash');
+      p.journal.mode = 'none';
+      p.holds.unshift((call) => {
+        if (call.method !== 'DELETE') return false;
+        p.journal.kept.facets.shift();
+        if (erased) leftTrash(p.journal.kept, 'erased', 'gone-facet', 'facet');
+        return false;
+      });
+      p.press(p.byId('facetDeleteBtn'));
+      p.press(p.byId('facetDeleteModalErase'));
+      p.press(p.byId('facetDeleteModalEraseConfirm'));
+      await settle();
+      assert.strictEqual(p.journal.sent.length, 1);
+      const words = p.window.JournalI18n.render('journal.window.settings.consent.facet.delete.copy.title.your.journal.didn.t.answer');
+      assert.strictEqual(p.notices.at(-1).title === words, !erased, p.notices.at(-1).title);
+      p.leave();
+    }
+  });
+
+  await test('a download that finished, or stopped by itself, is not told as cancelled', async () => {
+    const speech = (kept) => kept.transcribe.speech_packs.packs[0];
+    const ended = { state: 'ready', usable_now: true, update_status: 'none', operation_id: 'op:2' };
+    const cases = [
+      ['a speech download stopped', speech, ended],
+      ['a speech download stopped', speech, { state: 'failed_integrity', operation_id: null }],
+      ['a text download stopped', (kept) => kept.ocr, { state: 'ready', operation_id: null }],
+      ['a text download stopped', (kept) => kept.ocr, { state: 'failed', operation_id: null }],
+    ];
+    for (const [name, pack, now] of cases) {
+      const p = await pageOf(name);
+      p.journal.mode = 'none';
+      p.holds.unshift((call) => { if (call.method === 'POST') Object.assign(pack(p.journal.kept), now); return false; });
+      await done(p, name);
+      assert.ok(unsure(p, name), `${name}: ${now.state}`);
+      p.leave();
+    }
+    // An update that finished reads the same as one that was stopped.
+    const p = await pageOf(cases[0][0], (kept) => Object.assign(speech(kept), ended, { update_status: 'downloading' }));
+    p.journal.mode = 'commit-no-answer';
+    p.holds.unshift((call) => { if (call.method === 'POST') Object.assign(speech(p.journal.kept), ended); return false; });
+    await done(p, cases[0][0]);
+    assert.ok(unsure(p, cases[0][0]));
+    p.leave();
+  });
+
+  await test('a pack already as asked for, after a reply that got lost, is told as such', async () => {
+    for (const [name, pack] of [['a speech download', (kept) => kept.transcribe.speech_packs.packs[0]], ['a text download', (kept) => kept.ocr]]) {
+      const p = await pageOf(name);
+      p.journal.mode = 'commit-no-answer';
+      p.holds.unshift((call) => { if (call.method === 'POST') Object.assign(pack(p.journal.kept), { state: 'downloading', operation_id: null }); return false; });
+      await done(p, name);
+      assert.ok(!unsure(p, name) && CHANGES[name].shows(p), name);
+      p.leave();
+    }
+  });
+
+  await test('an activity or an entity already there under that name: an activity is told only when it is as typed', async () => {
+    let p = await pageOf('an activity of their own', (kept) => kept.activities.push(activityIn('gardening', { description: 'as it was' })));
+    p.journal.mode = 'none';
+    await done(p, 'an activity of their own');
+    assert.ok(unsure(p, 'an activity of their own'));
+    p.leave();
+    p = await pageOf('an activity of their own', (kept) => kept.activities.push(activityIn('gardening', { description: '' })));
+    p.journal.mode = 'none';
+    await done(p, 'an activity of their own');
+    assert.ok(!unsure(p, 'an activity of their own'));
+    p.leave();
+  });
+
+  // ---- a press on what an earlier one had already done
+
+  await test('emptying the trash again, after an empty nobody could vouch for, empties what came since', async () => {
+    const name = 'an empty trash';
+    const p = await pageOf(name);
+    p.journal.mode = 'commit-no-answer';
+    const seen = blindAfter(p, HISTORY);
+    await done(p, name);
+    assert.ok(unsure(p, name));
+    seen();
+    p.journal.mode = null;
+    p.journal.kept.trash.items.push(trashItem('t9'));
+    await openSection(p, 'storage');
+    await openSection(p, 'trash');
+    assert.strictEqual(p.qa('#trashList input[type="checkbox"]').length, 1);
+    await done(p, name);
+    assert.deepStrictEqual([p.journal.sent.length, p.journal.kept.trash.items.length], [2, 0]);
+    assert.ok(CHANGES[name].shows(p));
+    p.leave();
+  });
+
+  await test('erasing faces again, after an erase nobody could vouch for, erases again and never says that nothing was there', async () => {
+    const name = 'erasing faces';
+    const p = await pageOf(name);
+    p.journal.mode = 'commit-no-answer';
+    const seen = blindAfter(p, HISTORY);
+    await done(p, name);
+    assert.ok(unsure(p, name));
+    seen();
+    p.journal.mode = null;
+    p.holds.unshift((call) => {
+      if (call.method !== 'POST') return false;
+      p.journal.sent.push(call);
+      Promise.resolve().then(() => call.answer({ removed: 0 }));
+      return true;
+    });
+    await done(p, name);
+    assert.strictEqual(p.journal.sent.length, 2);
+    assert.strictEqual(p.byId('facesClearResult').textContent, p.window.JournalI18n.render('journal.window.settings.settings.description.face.data.erased'));
+    p.leave();
+  });
+
+  await test('a test notice or a list of originals asked for again, after one answered once the page had gone, is made again', async () => {
+    const presses = {
+      notices: (p) => p.press(p.byId('notice-test')),
+      storage: async (p) => {
+        p.press(p.byId('cleanupNowBtn'));
+        p.clock.advance(20);
+        await settle();
+        p.press(p.byId('cleanupPreviewBtn'));
+      },
+    };
+    for (const [section, press] of Object.entries(presses)) {
+      const p = await keptPage('/app/settings/#profile');
+      p.context.Notification = { permission: 'granted' };
+      const asked = async () => {
+        await p.arrive(`/app/settings/#${section}`);
+        await settle();
+        await press(p);
+        await settle();
+      };
+      p.leave();
+      p.journal.mode = 'late';
+      await asked();
+      for (let i = 0; i < 12; i += 1) { p.clock.advance(31000); await settle(); }
+      assert.ok(p.said().includes(p.unsettled('unconfirmed')), section);
+      p.leave();
+      p.journal.late.splice(0).forEach((answer) => answer());
+      await settle();
+      p.journal.mode = null;
+      await asked();
+      assert.strictEqual(p.journal.sent.length, 2, section);
+      assert.ok(!p.said().includes(p.unsettled('unconfirmed')), section);
+      p.leave();
+    }
+  });
+
+  // ---- an ending that comes after it was said that nothing can vouch for it
+
+  await test('a refusal that comes late still says why', async () => {
+    for (const name of ['a rule added', 'a kind of screen', 'a clue moved', 'a recover', 'logs deleted now']) {
+      const p = await pageOf(name);
+      p.holds.unshift((call) => {
+        if (call.method === 'GET' || (call.body && JSON.parse(call.body).dry_run)) return false;
+        p.journal.sent.push(call);
+        p.journal.late.push(() => call.answer({ error: 'the journal says why', reason_code: 'invalid_request' }, 400));
+        return true;
+      });
+      await done(p, name);
+      for (let i = 0; i < 12; i += 1) { p.clock.advance(31000); await settle(); }
+      assert.ok(unsure(p, name), name);
+      const words = CHANGES[name].reason ? CHANGES[name].reason(p, 'refuse') : 'the journal says why';
+      assert.ok(!p.said().includes(words), name);
+      p.journal.late.forEach((answer) => answer());
+      await settle();
+      assert.ok(p.said().includes(words), name);
+      p.leave();
+    }
+  });
+
+  await test("logs or a clue done after all: the dialog closes and the doubt goes, but not over a dialog opened since", async () => {
+    let p = await pageOf('a clue kept out');
+    p.journal.mode = 'late';
+    await done(p, 'a clue kept out');
+    for (let i = 0; i < 4; i += 1) { p.clock.advance(31000); await settle(); }
+    assert.ok(p.main.textContent.includes(p.unsettled('unconfirmed')));
+    p.journal.late.forEach((answer) => answer());
+    await settle();
+    assert.ok(CHANGES['a clue kept out'].shows(p) && !p.main.textContent.includes(p.unsettled('unconfirmed')));
+    p.leave();
+
+    for (const again of [false, true]) {
+      p = await pageOf('logs deleted now');
+      p.journal.mode = 'late';
+      await done(p, 'logs deleted now');
+      for (let i = 0; i < 12; i += 1) { p.clock.advance(31000); await settle(); }
+      if (again) {
+        p.press(p.byId('cleanupLogsModalClose'));
+        p.clock.advance(20);
+        p.press(p.byId('cleanupLogsBtn'));
+      }
+      p.journal.late.forEach((answer) => answer());
+      await settle();
+      assert.strictEqual(p.byId('cleanupLogsModal').style.display !== 'none', again);
+      p.leave();
+    }
+  });
+
+  await test("a recover refused late, while an erase is out, is told on its own and leaves the erase's line", async () => {
+    const p = await pageOf('a recover');
+    p.journal.mode = 'late';
+    await done(p, 'a recover');
+    for (let i = 0; i < 12; i += 1) { p.clock.advance(31000); await settle(); }
+    assert.ok(unsure(p, 'a recover'));
+    tick(p, p.qa('#trashList input[type="checkbox"]').find((el) => el.dataset.trashId === 't2'));
+    tick(p, p.qa('#trashList input[type="checkbox"]')[0]);
+    p.press(p.byId('trashEraseBtn'));
+    await settle();
+    p.press(p.byId('trashConfirmErase'));
+    await settle();
+    const [first] = p.journal.sent;
+    first.answer({ error: 'the journal says why', reason_code: 'invalid_request_value' }, 400);
+    await settle();
+    assert.ok(p.notices.some((notice) => JSON.stringify(notice).includes('the journal says why')));
+    assert.strictEqual(p.byId('trashEraseBtn').getAttribute('aria-busy'), 'true');
+    p.leave();
+  });
+
+  // ---- reads that miss
+
+  await test('what a read that got no answer leaves drawn is asked for again on the return', async () => {
+    const TABLE = {
+      notices: ['#notices', '/api/push/paired-alerts', 'a notice paused'],
+      facets: ['#facets', FACETS, null],
+      activities: [`facets/${SLUG}#activities`, `/app/settings/api/facet/${SLUG}/activities`, 'an activity added'],
+      clues: [`facets/${SLUG}#clues`, '/app/settings/api/facets/clues', null],
+      trash: ['#trash', '/app/settings/api/trash', null],
+      history: ['#trash', HISTORY, null],
+      voice: ['#profile', '/app/settings/api/transcribe/owner-voice', null, 'transcription'],
+      packs: ['#transcription', '/app/settings/api/transcribe', 'automatic speech downloads'],
+      text: ['#profile', '/app/settings/api/ocr-packs', 'the language'],
+      figures: ['#storage', '/app/settings/api/storage', 'audio with no speech'],
+    };
+    for (const [name, [address, url, change, tab = address.split('#')[1]]] of Object.entries(TABLE)) {
+      const p = await keptPage(`/app/settings/${address}`);
+      const answer = unanswered(p, url);
+      const reads = p.reads(url).length;
+      if (change) await done(p, change);
+      else {
+        // Reading it anew, as opening its section or its tab does.
+        if (address.startsWith('facets/')) await CHANGES['a clue kept out'].press(p);
+        else { await openSection(p, 'guide'); await openSection(p, tab); }
+      }
+      await readsOver(p);
+      assert.ok(p.reads(url).length > reads, `${name}: read`);
+      const missed = p.reads(url).length;
+      answer();
+      p.window.appEvents.setLost(true);
+      await settle();
+      p.window.appEvents.setLost(false);
+      await settle();
+      assert.ok(p.reads(url).length > missed, `${name}: read again`);
+      p.leave();
+    }
+  });
+
+  await test('settings read again on a return, with no answer, stay as drawn', async () => {
+    const p = makePage(env, '/app/settings/#profile', { answers: visionJournal().answers });
+    p.holds.unshift((call) => {
+      if (call.url !== '/app/settings/api/transcribe') return false;
+      Promise.resolve().then(() => call.answer({ error: 'unreadable' }, 500));
+      return true;
+    });
+    p.loadScripts();
+    p.place();
+    await p.mount();
+    await readsOver(p);
+    p.holds.shift();
+    ['/app/settings/api/transcribe', '/app/settings/api/config'].forEach((url) => unanswered(p, url));
+    const before = p.notices.length;
+    const reads = p.reads('/app/settings/api/config').length;
+    p.window.appEvents.setLost(true);
+    p.window.appEvents.setLost(false);
+    // One is read after the other.
+    await readsOver(p);
+    await readsOver(p);
+    assert.ok(p.reads('/app/settings/api/config').length > reads);
+    assert.deepStrictEqual([p.notices.length, p.byId('field-name').value], [before, 'owner']);
+    p.leave();
+  });
+
+  await test('a change left behind while the page reads what it needs is not sent, and a notice says so', async () => {
+    for (const [name, url] of [['erasing faces', HISTORY], ['a facet added', FACETS], ['the PIN', '/api/dashboard-lock']]) {
+      const p = await pageOf(name);
+      const out = heldReads(p, url);
+      await CHANGES[name].press(p);
+      await settle();
+      assert.strictEqual(out.length, 1, name);
+      p.leave();
+      out.forEach((call) => call.answer(name === 'the PIN' ? p.journal.kept.pin : { entries: [], facets: [] }));
+      await settle();
+      assert.strictEqual(p.journal.sent.length, 0, name);
+      assert.deepStrictEqual(p.notices.map((notice) => [notice.title, notice.action]), [[p.unsettled('not_sent'), `/app/settings/${CHANGES[name].at}`]], name);
+    }
+  });
+
+  await test('a change whose first read gets no answer is not sent, and one whose first read fails is, with nothing to vouch for it', async () => {
+    for (const [name, url] of [['erasing faces', HISTORY], ['a facet added', FACETS]]) {
+      let p = await pageOf(name);
+      unanswered(p, url);
+      await done(p, name);
+      await readsOver(p);
+      assert.strictEqual(p.journal.sent.length, 0, name);
+      assert.ok(p.said().includes(p.unsettled('not_sent')), name);
+      p.leave();
+      p = await pageOf(name);
+      p.holds.unshift((call) => {
+        if (call.method !== 'GET' || call.url !== url || p.journal.sent.length) return false;
+        Promise.resolve().then(() => call.answer({ error: 'unreadable' }, 500));
+        return true;
+      });
+      p.journal.mode = 'commit-no-answer';
+      await done(p, name);
+      assert.strictEqual(p.journal.sent.length, 1, name);
+      assert.ok(unsure(p, name), name);
+      p.leave();
+    }
+  });
+
+  // ---- a change that never left, and one a lock covered
+
+  await test('after a change that never left, no control is busy or off, and each shows what the journal has', async () => {
+    for (const [name, change] of Object.entries(CHANGES)) {
+      const p = await pageOf(name);
+      const off = () => p.main.querySelectorAll('button, input, select').filter((el) => el.disabled && el.id).map((el) => el.id);
+      const offBefore = off();
+      p.window.SolWrites.settle = async () => ({ state: 'not_sent' });
+      await done(p, name);
+      assert.strictEqual(p.main.querySelectorAll('[aria-busy="true"]').length, 0, `${name}: busy`);
+      assert.deepStrictEqual(off().filter((id) => !offBefore.includes(id)), [], `${name}: off`);
+      assert.ok(p.said().includes(p.unsettled('not_sent')), `${name}: said`);
+      assert.ok(!change.keeps || change.keeps(p), `${name}: kept`);
+      p.leave();
+    }
+  });
+
+  await test("a dashboard lock over a PIN being saved leaves the form usable, and what came of it is read once it ends", async () => {
+    for (const mode of ['done', 'wrong']) {
+      const p = await pageOf('the PIN');
+      p.journal.mode = 'late';
+      await done(p, 'the PIN');
+      p.window.fire({ type: 'sol-dashboard-locked' });
+      p.window.fire({ type: 'sol-dashboard-unlocked' });
+      await settle();
+      p.press(p.byId('pinChange'));
+      assert.deepStrictEqual(['pinSubmit', 'pinCancel', 'pinDelay'].map((id) => p.byId(id).disabled), [false, false, false]);
+      p.press(p.byId('pinCancel'));
+      const reads = p.reads('/api/dashboard-lock').length;
+      if (mode === 'done') p.journal.late.forEach((answer) => answer());
+      else p.journal.sent[0].answer({ error: 'not that one', reason_code: 'wrong_pin' }, 401);
+      await settle();
+      assert.strictEqual(p.reads('/api/dashboard-lock').length, reads + 1);
+      assert.strictEqual(p.window.solDashboardLock.changes.length, 0, 'this tab is not let in by a change made before the lock');
+      assert.strictEqual(p.byId('pinResult').textContent, mode === 'done' ? '' : 'not that one');
+      p.leave();
+    }
+  });
+
+  // ---- the dashboard's lock, and the one read each return makes
+
+  // As dashboard-lock.js and moves.js do it.
+  const lock = async (p) => {
+    p.window.solDashboardLock.covered = true;
+    ['sol-dashboard-locked', 'sol-dashboard-lock-engaged', 'sol-dashboard-pin-needed'].forEach((type) => p.window.fire({ type }));
+    p.window.SolWrites.lock();
+    await settle();
+  };
+  // Answers with what was asked for from the unlock on, and which of it twice.
+  const unlock = async (p) => {
+    const from = p.calls.length;
+    p.window.solDashboardLock.covered = false;
+    p.window.fire({ type: 'sol-dashboard-unlocked' });
+    return since(p, from);
+  };
+  const since = async (p, from) => {
+    await settle();
+    await settle();
+    const asked = p.calls.slice(from).filter((call) => call.method === 'GET').map((call) => call.url);
+    return { asked, twice: asked.filter((url, i) => asked.indexOf(url) !== i) };
+  };
+  const hidden = async (p, state) => {
+    p.doc.visibilityState = state ? 'hidden' : 'visible';
+    p.doc.hidden = state;
+    p.doc.fire({ type: 'visibilitychange' });
+    await settle();
+  };
+  // How these show it when a read says so, and not the reply.
+  const LOCKED = {
+    "an activity's priority": { shows: (p) => p.qa('.activity-priority')[0].dataset.saved === 'high' },
+    'the PIN': { shows: (p) => p.byId('pinEdit').hidden && !p.byId('pinControls').hidden && lineOf(p, 'pinResult') === '' },
+    'when the PIN is asked for': { shows: (p) => p.byId('pinDelay').value === '60' && lineOf(p, 'pinResult') === '' },
+  };
+  const tellsUnsure = (p, name) => p.said().includes(CHANGES[name].unsure ? CHANGES[name].unsure(p) : p.unsettled('unconfirmed'));
+
+  for (const name of Object.keys(CHANGES)) {
+    const change = { ...CHANGES[name], ...LOCKED[name] };
+    for (const reply of ['never comes', 'comes behind the lock']) {
+      await test(`${name}, a lock after the journal has it, and the reply ${reply}: nothing is told behind the lock, then one read shows it`, async () => {
+        const p = await pageOf(name);
+        p.journal.mode = 'held';
+        await done(p, name);
+        assert.strictEqual(p.journal.sent.length, 1);
+        await lock(p);
+        const before = p.said();
+        if (reply !== 'never comes') p.journal.late.splice(0).forEach((answer) => answer());
+        await settle();
+        assert.strictEqual(p.said(), before, 'nothing is told behind the lock');
+        const at = p.entry().url;
+        const { twice } = await unlock(p);
+        // A page it goes on to has reads of its own.
+        if (p.entry().url === at) assert.deepStrictEqual(twice, [], 'nothing is read twice');
+        assert.ok(change.shows(p), 'it shows');
+        assert.ok(!tellsUnsure(p, name), 'and nothing says otherwise');
+        assert.strictEqual(p.main.querySelectorAll('[aria-busy="true"]').length, 0, 'nothing is left busy');
+        assert.strictEqual(p.journal.sent.length, 1);
+        p.leave();
+      });
+    }
+
+    await test(`${name}, a lock before the journal has it: said to be unconfirmed, its late answer tells nothing, and the next return shows it`, async () => {
+      const p = await pageOf(name);
+      p.journal.mode = 'late';
+      await done(p, name);
+      await lock(p);
+      await unlock(p);
+      assert.ok(tellsUnsure(p, name), 'said to be unconfirmed');
+      assert.strictEqual(p.main.querySelectorAll('[aria-busy="true"]').length, 0, 'nothing is left busy');
+      const before = p.said();
+      p.journal.late.splice(0).forEach((answer) => answer());
+      await settle();
+      assert.strictEqual(p.said(), before, 'its late answer tells nothing');
+      await lock(p);
+      await unlock(p);
+      assert.ok(change.shows(p), 'the next return shows it');
+      assert.ok(!tellsUnsure(p, name), 'and takes that away');
+      assert.strictEqual(p.journal.sent.length, 1);
+      p.leave();
+    });
+  }
+
+  // Where the page can be, what it reads there, what someone else changed
+  // behind the lock, what shows it, and a change to make after it.
+  const PLACES = {
+    '#notices': ['/api/push/paired-alerts', (kept) => { kept.alerts.items[0].label = 'other phone'; }, (p) => p.byId('notice-devices').textContent.includes('other phone'), 'a notice paused'],
+    '#profile': ['/app/settings/api/config', (kept) => { kept.config.identity.name = 'from elsewhere'; }, (p) => p.byId('field-name').value === 'from elsewhere', 'a typed field'],
+    '#transcription': ['/app/settings/api/transcribe', (kept) => { kept.config.transcribe.backend = 'whisper'; }, (p) => p.byId('field-transcribe-backend').value === 'whisper', 'faces'],
+    '#vision': ['/app/settings/api/vision', (kept) => { kept.vision.redact[0] = 'from elsewhere'; }, (p) => p.qa('.redact-text')[0].textContent === 'from elsewhere', 'a rule added'],
+    '#storage': ['/app/settings/api/storage/config', (kept) => { kept.storage.maintenance_time = '05:10'; }, (p) => p.byId('maintenanceTime').value === '05:10', 'days to keep logs'],
+    '#trash': ['/app/settings/api/trash', (kept) => { kept.trash.items.pop(); }, (p) => p.qa('#trashList input[type="checkbox"]').length === 2, 'an erase'],
+    '#lock': ['/api/dashboard-lock', (kept) => { kept.pin.timeout_seconds = 60; }, (p) => p.byId('pinDelay').value === '60', 'the PIN'],
+    '#localaccess': ['/app/settings/api/local-access', (kept) => { kept.local.open = true; }, (p) => p.byId('field-local-access-open').checked, null],
+    '#facets': ['/app/settings/api/facets?all=true', (kept) => { kept.facets[1].title = 'elsewhere'; }, (p) => p.byId('facetsList').textContent.includes('elsewhere'), 'a facet added'],
+    [`facets/${SLUG}`]: [`/app/settings/api/facet/${SLUG}`, (kept) => { kept.facets[0].title = 'elsewhere'; }, (p) => p.byId('facetTitleDisplay').textContent === 'elsewhere', "a facet's name"],
+    [`facets/${SLUG}#activities`]: [`/app/settings/api/facet/${SLUG}/activities`, (kept) => { kept.activities[0].description = 'elsewhere'; }, (p) => p.qa('.activity-desc-editable')[0].textContent === 'elsewhere', 'an activity added'],
+    [`facets/${SLUG}#clues`]: ['/app/settings/api/facets/clues', (kept) => { kept.facets[0].clues = ['Bob', 'Dana']; }, (p) => p.byId('facetCluesListed').textContent.includes('Dana'), null],
+  };
+  for (const [at, [url, change, current, next]] of Object.entries(PLACES)) {
+    await test(`${at}, a lock with nothing out: it is read once and is current, and the next change is made`, async () => {
+      const p = await keptPage(`/app/settings/${at}`);
+      await lock(p);
+      const from = p.calls.length;
+      change(p.journal.kept);
+      await settle();
+      assert.strictEqual(p.calls.length, from, 'nothing is asked behind the lock');
+      const { asked, twice } = await unlock(p);
+      assert.deepStrictEqual([asked.filter((read) => read === url).length, twice], [1, []]);
+      assert.ok(current(p), 'current');
+      if (next) {
+        await done(p, next);
+        assert.strictEqual(p.journal.sent.length, 1);
+        assert.ok(next === 'an erase' ? lineOf(p, 'trashResult') : CHANGES[next].shows(p), 'the next change is made');
+      }
+      p.leave();
+    });
+  }
+
+  for (const name of Object.keys(CHANGES)) {
+    const change = { ...CHANGES[name], ...LOCKED[name] };
+    // Values set go the same way: one of them for each place will do here.
+    const one = !change.same || name === 'the PIN' || Object.keys(CHANGES).find((other) => CHANGES[other].same && CHANGES[other].at === change.at) === name;
+
+    if (one) await test(`${name}, a lock while it is out, never made: the next press asks first, as that one may still land, and then goes`, async () => {
+      const p = await pageOf(name);
+      p.journal.mode = 'late';
+      await done(p, name);
+      await lock(p);
+      await unlock(p);
+      p.journal.mode = null;
+      p.window.SolQuestion.yes = true;
+      await done(p, name);
+      assert.deepStrictEqual([p.window.SolQuestion.asked, p.journal.sent.length, p.journal.commits.length], [1, 2, 1]);
+      assert.ok(CHANGES[name].shows(p), 'it shows');
+      p.leave();
+    });
+
+    if (one) await test(`${name}, back in sight while it is out: nothing is read until it has been answered, then once`, async () => {
+      const p = await pageOf(name);
+      p.journal.mode = 'late';
+      await done(p, name);
+      const from = p.calls.length;
+      await hidden(p, true);
+      await hidden(p, false);
+      assert.deepStrictEqual(p.calls.slice(from).filter((call) => call.method === 'GET').map((call) => call.url), [], 'not while it is out');
+      p.journal.sent[0].answer(...(change.refusal || [{ error: 'the journal says why', reason_code: 'invalid_config_value' }, 400]));
+      await settle();
+      // Its form is open again, and the policy is read once that is left.
+      if (name === 'the PIN') p.press(p.byId('pinCancel'));
+      const { asked, twice } = await since(p, from);
+      assert.ok(asked.length > 0, 'read once it was answered');
+      // The PIN's own look at the policy can come before the one its form owes.
+      if (name !== 'the PIN') assert.deepStrictEqual(twice, [], 'nothing is read twice');
+      p.leave();
+    });
+
+    await test(`${name}, sent twice by the browser: the second copy finds it busy, and nothing says it was refused`, async () => {
+      const p = await pageOf(name);
+      p.journal.mode = 'busy';
+      await done(p, name);
+      assert.ok(tellsUnsure(p, name) && !p.said().includes('the first copy is still in it'));
+      assert.strictEqual(p.journal.sent.length, 1);
+      p.leave();
+    });
+
+    if (change.same && name !== 'the PIN') continue;
+    await test(`${name}, sent twice by the browser: the second copy finds it made, and it is told as done`, async () => {
+      const p = await pageOf(name);
+      p.journal.mode = 'twice';
+      await done(p, name);
+      assert.ok(CHANGES[name].shows(p), 'it shows');
+      assert.ok(!p.said().includes('the second copy finds it made') && !unsure(p, name), 'and nothing says it failed');
+      assert.strictEqual(p.journal.sent.length, 1);
+      p.leave();
+    });
+
+    if (change.same) continue;
+    await test(`${name}, back in sight with its question open: nothing is read until that is answered`, async () => {
+      const p = await pageOf(name);
+      p.journal.mode = 'none';
+      await done(p, name);
+      let answer;
+      p.window.SolQuestion.ask = () => new Promise((resolve) => { answer = resolve; });
+      await done(p, name);
+      assert.ok(answer, 'it asks');
+      const from = p.calls.length;
+      await hidden(p, true);
+      await hidden(p, false);
+      assert.deepStrictEqual(p.calls.slice(from).filter((call) => call.method === 'GET').map((call) => call.url), [], 'not while it is open');
+      answer(null);
+      const { asked, twice } = await since(p, from);
+      assert.ok(asked.length > 0, 'read once it was answered');
+      assert.deepStrictEqual(twice, [], 'nothing is read twice');
+      assert.strictEqual(p.journal.sent.length, 1);
+      p.leave();
+    });
+  }
+
+  await test('a return that waited into a lock makes no read of its own beside the one after it', async () => {
+    for (const name of ['the language', 'a kind of screen', 'days to keep logs', 'a clue moved', 'an erase', 'a facet added']) {
+      const p = await pageOf(name);
+      p.journal.mode = 'held';
+      await done(p, name);
+      await hidden(p, true);
+      await hidden(p, false);
+      await lock(p);
+      const at = p.entry().url;
+      const { asked, twice } = await unlock(p);
+      assert.ok(asked.length > 0, name);
+      if (p.entry().url === at) assert.deepStrictEqual(twice, [], name);
+      assert.ok(CHANGES[name].shows(p), name);
+      p.leave();
+    }
+  });
+
+  await test('a return that shows a change leaves nothing open behind it', async () => {
+    for (const name of ['a kind of screen', 'a clue moved', 'an erase', 'an activity added']) {
+      const p = await pageOf(name);
+      // The mark a reload would find.
+      const open = () => p.window.sessionStorage.getItem('solstone.openWrites');
+      p.journal.mode = 'none';
+      p.holds.unshift((call) => { if (call.method !== 'GET') p.journal.late.push(call); return false; });
+      await done(p, name);
+      assert.ok(unsure(p, name) && open(), name);
+      p.journal.commit(p.journal.late[0]);
+      await hidden(p, true);
+      await hidden(p, false);
+      await settle();
+      await settle();
+      assert.ok(CHANGES[name].shows(p) && !unsure(p, name), name);
+      assert.strictEqual(open(), null, name);
+      p.leave();
+    }
+  });
+
+  // What is typed or open and not sent yet, by place: how, and what stays.
+  const DRAFTS = {
+    'a name being typed': ['#profile', (p) => { p.byId('field-name').focus(); p.byId('field-name').value = 'half a na'; p.doc.dispatch(p.byId('field-name'), { type: 'input' }); }, (p) => p.byId('field-name').value],
+    'a rule being typed': ['#vision', (p) => { p.byId('redactAddInput').value = 'half a ru'; p.doc.dispatch(p.byId('redactAddInput'), { type: 'input' }); }, (p) => p.byId('redactAddInput').value],
+    'a rule open to be changed': ['#vision', (p) => { p.press(ruleAt(p, 0).text); ruleAt(p, 0).input.value = 'half a ru'; }, (p) => `${ruleAt(p, 0).input.value} ${ruleAt(p, 0).input.style.display}`],
+    'the question before local access': ['#localaccess', (p) => tick(p, p.byId('field-local-access-open')), (p) => !p.byId('localAccessConfirm').hidden],
+    'things picked in the trash': ['#trash', (p) => tick(p, p.qa('#trashList input[type="checkbox"]')[1]), (p) => p.qa('#trashList input[type="checkbox"]').map((box) => box.checked).join()],
+    'the question before an erase': ['#trash', (p) => { tick(p, p.qa('#trashList input[type="checkbox"]')[1]); p.press(p.byId('trashEraseBtn')); }, (p) => Boolean(p.byId('trashConfirmErase')) && p.byId('trashConfirmErase').isConnected],
+    'the dialog of a new facet': ['#facets', async (p) => { p.press(p.qa('.facets-list-action')[0]); await settle(); p.byId('facetCreateName').value = 'half a na'; }, (p) => `${p.byId('facetCreateModal').style.display} ${p.byId('facetCreateName').value}`],
+    'the question before a facet goes': [`facets/${SLUG}`, (p) => p.press(p.byId('facetDeleteBtn')), (p) => p.byId('facetDeleteModal').style.display],
+    'a facet\'s name being typed': [`facets/${SLUG}`, (p) => { p.byId('facetTitleInput').select = () => {}; p.press(p.byId('facetTitleDisplay')); p.byId('facetTitleInput').value = 'half a na'; }, (p) => `${p.byId('facetTitleInput').value} ${p.byId('facetTitleInput').style.display}`],
+    'an activity\'s description being typed': [`facets/${SLUG}#activities`, (p) => {
+      const made = p.doc.createElement;
+      p.doc.createElement = (tag) => Object.assign(made.call(p.doc, tag), { select() {} });
+      p.press(p.qa('.activity-desc-editable')[0]);
+      p.q('.activity-desc-input').value = 'half a de';
+    }, (p) => p.q('.activity-desc-input')?.value],
+    'the dialog of their own activity': [`facets/${SLUG}#activities`, async (p) => { p.press(p.byId('addCustomActivityBtn')); await settle(); p.byId('customActivityName').value = 'half a na'; }, (p) => `${p.byId('customActivityModal').style.display} ${p.byId('customActivityName').value}`],
+  };
+  for (const [name, [at, open, state]] of Object.entries(DRAFTS)) {
+    await test(`${name} is still there after a lock`, async () => {
+      const p = await keptPage(`/app/settings/${at}`);
+      await open(p);
+      p.clock.advance(20);
+      await settle();
+      const before = state(p);
+      assert.ok(before, 'it is there');
+      await lock(p);
+      const { twice } = await unlock(p);
+      assert.strictEqual(state(p), before);
+      assert.deepStrictEqual(twice, []);
+      assert.strictEqual(p.journal.sent.length, 0);
+      p.leave();
+    });
+  }
+
+  await test('a PIN typed is cleared by a lock, and one that had not gone yet never goes', async () => {
+    let p = await keptPage('/app/settings/#lock');
+    p.press(p.byId('pinChange'));
+    p.byId('pinNew').value = '4321';
+    await lock(p);
+    await unlock(p);
+    assert.strictEqual(p.byId('pinNew').value, '');
+    p.leave();
+    p = await keptPage('/app/settings/#lock');
+    const policy = heldReads(p, '/api/dashboard-lock');
+    await done(p, 'the PIN');
+    assert.strictEqual(policy.length, 1, 'the policy is read first');
+    await lock(p);
+    policy[0].answer(p.journal.kept.pin);
+    await settle();
+    p.holds.shift();
+    await unlock(p);
+    assert.strictEqual(p.journal.sent.length, 0);
+    assert.ok(p.said().includes(p.unsettled('not_sent')), 'it says so');
+    assert.ok(!p.byId('pinNew').value);
+    p.leave();
+  });
+
+  await test("an answer to an older choice, a no included, doesn't speak while a newer one is out", async () => {
+    const p = await pageOf('days to keep originals');
+    p.journal.mode = 'late';
+    typed(p, 'retentionDaysInput', '45');
+    await waited(p);
+    typed(p, 'retentionDaysInput', '46');
+    await waited(p);
+    p.journal.sent[0].answer({ error: 'the journal says why', reason_code: 'invalid_config_value' }, 400);
+    await settle();
+    assert.strictEqual(p.journal.sent.length, 2);
+    assert.ok(!p.said().includes('the journal says why'));
+    p.journal.late.at(-1)();
+    await settle();
+    assert.ok(lineOf(p, 'retentionStatus').includes('46'));
+    p.leave();
+  });
+
+  await test('clues read twice at once are drawn from the newer read, whichever comes last', async () => {
+    const p = await pageOf('a clue kept out');
+    const out = heldReads(p, '/app/settings/api/facets/clues');
+    const roster = (clues) => ({
+      cap: 20, active_facet_count: 2, muted_facets: [],
+      facets: p.journal.kept.facets.map((facet) => ({ ...facet, attached_count: 1, has_principal: false, listed: clues.map(clueIn), waiting: [], shared: [] })),
+    });
+    for (let i = 0; i < 2; i += 1) {
+      await CHANGES['a clue kept out'].press(p);
+      await settle();
+    }
+    assert.strictEqual(out.length, 2);
+    out[1].answer(roster(['Newer']));
+    await settle();
+    out[0].answer(roster(['Older']));
+    await settle();
+    assert.deepStrictEqual(p.qa('#facetCluesListed .clues-row-name').map((el) => el.textContent), ['Newer']);
+    p.leave();
+  });
+
+  await test('muting the last facet that is on, and a test notice the journal refuses, are told as refused', async () => {
+    let p = await pageOf("a facet's mute");
+    p.journal.mode = 'refuse';
+    p.journal.refusal = [{ error: 'the journal says why', reason_code: 'last_enabled_facet' }, 409];
+    await done(p, "a facet's mute");
+    assert.ok(p.said().includes('the journal says why') && !p.said().includes(p.unsettled('unconfirmed')));
+    p.leave();
+    p = await keptPage('/app/settings/#profile');
+    p.context.Notification = { permission: 'granted' };
+    p.leave();
+    await p.arrive('/app/settings/#notices');
+    await settle();
+    p.journal.mode = 'refuse';
+    p.press(p.byId('notice-test'));
+    await settle();
+    assert.strictEqual(p.byId('notice-test-result').textContent, p.window.JournalI18n.render('journal.window.notifications.settings.browser.test.failed'));
     p.leave();
   });
 

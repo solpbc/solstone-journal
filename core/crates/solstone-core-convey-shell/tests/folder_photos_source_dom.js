@@ -11,6 +11,7 @@ const fs = require('fs');
 const path = require('path');
 const vm = require('vm');
 const { journalContext } = require('./journal_catalog_dom.js');
+const sourceShell = require('./source_shell.js');
 
 const NOW = Date.parse('2026-12-08T12:00:00Z');
 const ZONE = 'America/Denver';
@@ -236,8 +237,6 @@ function makeHarness(manifestDir, routes, locOpts) {
   doc.body.appendChild(root);
 
   const requests = [];
-  const timers = new Map();
-  let nextTimer = 1;
   const readyStates = [];
   const i18nCalls = [];
   let badgeRefreshes = 0;
@@ -249,36 +248,12 @@ function makeHarness(manifestDir, routes, locOpts) {
 
   const winTarget = new Target();
 
-  const ctx = {
-    disposed: false,
-    timeZone: (locOpts && locOpts.timeZone) || ZONE,
-    now: () => NOW,
-    route: { pathname: location.pathname },
-    ready: (s) => readyStates.push(s),
-    setTimeout(fn, ms) {
-      const id = nextTimer++;
-      timers.set(id, { fn, ms });
-      return id;
-    },
-    clearTimeout(id) { timers.delete(id); },
-    on(target, type, fn) {
-      if (target && typeof target.addEventListener === 'function') {
-        target.addEventListener(type, fn);
-        return () => target.removeEventListener(type, fn);
-      }
-      return () => {};
-    },
-    async fetch(url, init) {
-      const method = (init && init.method) || 'GET';
-      const body = init && init.body ? JSON.parse(init.body) : null;
-      requests.push({ method, url, body });
-      const handler = routes[`${method} ${url}`] || routes[`${method} ${url.split('?')[0]}`];
-      if (!handler) return { ok: false, status: 404, json: async () => ({ code: 'not_found' }) };
-      const out = typeof handler === 'function' ? await handler(body, url) : handler;
-      const status = out.status || 200;
-      return { ok: status >= 200 && status < 300, status, json: async () => out.body };
-    },
-  };
+  async function answer({ url, method, body }) {
+    requests.push({ method, url, body });
+    const handler = routes[`${method} ${url}`] || routes[`${method} ${url.split('?')[0]}`];
+    if (!handler) return { status: 404, body: { code: 'not_found' } };
+    return typeof handler === 'function' ? handler(body, url) : handler;
+  }
 
   const sandbox = journalContext({
     document: doc,
@@ -327,8 +302,11 @@ function makeHarness(manifestDir, routes, locOpts) {
   vm.runInContext(frameCode, sandbox, { filename: 'selective_sync_frame.js' });
   vm.runInContext(detailCode, sandbox, { filename: 'folder_photos_source.js' });
 
-  const detail = sandbox.SolSelectiveSync.getDetail('folder-photos');
-  const disposeFn = detail.mount(ctx, root, sandbox.SolSelectiveSync, { slug: 'folder-photos', folderId: location.pathname.split('/').pop() });
+  const shell = sourceShell(manifestDir, {
+    context: sandbox, window: sandbox, document: doc, answer,
+    extras: { now: () => NOW, timeZone: (locOpts && locOpts.timeZone) || ZONE },
+  });
+  const { ctx } = shell.mount('folder-photos', root, (one) => readyStates.push(one), { slug: 'folder-photos', folderId: location.pathname.split('/').pop() });
 
   return {
     doc,
@@ -336,22 +314,16 @@ function makeHarness(manifestDir, routes, locOpts) {
     ctx,
     location,
     requests,
-    timers,
+    shell,
+    timers: shell.timers,
     readyStates,
     i18nCalls,
     i18n: { render: realRender },
     frame: sandbox.SolSelectiveSync,
     badgeRefreshes: () => badgeRefreshes,
     firePopstate: () => winTarget.fire({ type: 'popstate' }),
-    dispose() {
-      ctx.disposed = true;
-      if (typeof disposeFn === 'function') disposeFn();
-    },
-    runTimers() {
-      const list = [...timers.entries()];
-      timers.clear();
-      list.forEach(([, item]) => item.fn());
-    },
+    dispose: shell.dispose,
+    runTimers: () => shell.tick(),
   };
 }
 
@@ -423,11 +395,11 @@ module.exports = async function folderPhotosSourceCases(manifestDir) {
       },
     });
     await settle();
-    assert.strictEqual(hScan.root.querySelector('[role="progressbar"]'), null, 'no fake 0% bar when total === 0');
+    assert.ok(hScan.root.querySelector('[role="progressbar"]') === null, 'no fake 0% bar when total === 0');
     assert.strictEqual(hScan.timers.size, 1);
     hScan.runTimers();
     await settle();
-    assert.notStrictEqual(hScan.root.querySelector('[role="progressbar"]'), null, 'bar appears once total > 0');
+    assert.ok(hScan.root.querySelector('[role="progressbar"]') !== null, 'bar appears once total > 0');
   });
 
   await test('choose state handles fresh vs upgraded defaults, request-generation guard on live interpretation, extra_kept CTA, and atomic submit', async () => {
@@ -492,10 +464,10 @@ module.exports = async function folderPhotosSourceCases(manifestDir) {
 
     // Orthogonal Google Takeout notice + upgraded banner + preselected 'none' range + segments subline + thinking-not-ready note.
     assert.strictEqual(h.root.querySelector('[data-recognized-export]').getAttribute('data-recognized-export'), 'google_takeout');
-    assert.strictEqual(h.root.querySelector('a[href="/app/import/"]'), null, 'no dead-end import link on recognized export notice');
-    assert.notStrictEqual(h.root.querySelector('[data-upgraded-banner]'), null);
+    assert.ok(h.root.querySelector('a[href="/app/import/"]') === null, 'no dead-end import link on recognized export notice');
+    assert.ok(h.root.querySelector('[data-upgraded-banner]') !== null);
     assert.strictEqual(h.root.querySelector('input[name="folder-photos-range"]:checked').value, 'none');
-    assert.notStrictEqual(h.root.querySelector('[data-estimate-segments]'), null);
+    assert.ok(h.root.querySelector('[data-estimate-segments]') !== null);
     assert.ok(h.i18nCalls.some((c) => c.key === 'journal.window.sources.folders.photos.estimate.no.thinking'));
 
     // With 'none' + extra_kept_by_range.none === 1 -> CTA uses choose.confirm (quantity 1), NOT start.from.today!
@@ -585,7 +557,7 @@ module.exports = async function folderPhotosSourceCases(manifestDir) {
     await settle();
 
     // &action=history opens widen panel immediately WITHOUT auto-committing any POST!
-    assert.notStrictEqual(h.root.querySelector('[data-widen-panel]'), null);
+    assert.ok(h.root.querySelector('[data-widen-panel]') !== null);
     assert.strictEqual(h.requests.filter((r) => r.method === 'POST').length, 0);
 
     // Confirm widen -> sends widen_range.
@@ -594,23 +566,23 @@ module.exports = async function folderPhotosSourceCases(manifestDir) {
     assert.strictEqual(h.requests.filter((r) => r.method === 'POST')[0].body.widen_range, '30d');
 
     // Facts list carries originals, duplicates, unavailable breakdown, trashed, and journal link points to /app/items/?kind=photos.
-    assert.notStrictEqual(h.root.querySelector('[data-fact="originals"]'), null);
-    assert.notStrictEqual(h.root.querySelector('[data-fact="duplicates"]'), null);
-    assert.notStrictEqual(h.root.querySelector('[data-fact="unavailable"]'), null);
-    assert.notStrictEqual(h.root.querySelector('[data-fact="trashed"]'), null);
+    assert.ok(h.root.querySelector('[data-fact="originals"]') !== null);
+    assert.ok(h.root.querySelector('[data-fact="duplicates"]') !== null);
+    assert.ok(h.root.querySelector('[data-fact="unavailable"]') !== null);
+    assert.ok(h.root.querySelector('[data-fact="trashed"]') !== null);
     assert.strictEqual(h.root.querySelector('.fp-view-journal').getAttribute('href'), '/app/items/?kind=photos');
 
     // Routine-only review card starts collapsed inside <details> and does not fetch /review until opened.
     assert.strictEqual(h.requests.filter((r) => r.url.includes('/photos/review')).length, 0);
     const fold = h.root.querySelector('[data-folder-review-card] details');
-    assert.notStrictEqual(fold, null);
+    assert.ok(fold !== null);
 
     // Tier 1 keep_originals saves immediately and displays .ss-toggle-saved.
     const steadyOrig = h.root.querySelector('[data-keep-originals="steady"]');
     steadyOrig.checked = true;
     steadyOrig.fire({ type: 'change', target: steadyOrig });
     await settle();
-    assert.notStrictEqual(h.root.querySelector('.ss-toggle-saved'), null);
+    assert.ok(h.root.querySelector('.ss-toggle-saved') !== null);
 
     // Tier 2 steady interpretation change requires modal confirmation before POST.
     const postsBeforeModal = h.requests.filter((r) => r.method === 'POST').length;
@@ -618,7 +590,7 @@ module.exports = async function folderPhotosSourceCases(manifestDir) {
     steadyPersonal.checked = true;
     steadyPersonal.fire({ type: 'change', target: steadyPersonal });
     await flush();
-    assert.notStrictEqual(h.root.querySelector('[data-modal="change-folder-kind"]'), null);
+    assert.ok(h.root.querySelector('[data-modal="change-folder-kind"]') !== null);
     assert.strictEqual(h.requests.filter((r) => r.method === 'POST').length, postsBeforeModal);
     h.root.querySelector('[data-modal-confirm]').click();
     await settle();
@@ -628,12 +600,12 @@ module.exports = async function folderPhotosSourceCases(manifestDir) {
     h.root.querySelector('[data-action="turn-off"]').click();
     await flush();
     const modal = h.root.querySelector('[data-modal="turn-off-folder-photos"]');
-    assert.notStrictEqual(modal, null);
+    assert.ok(modal !== null);
     assert.strictEqual(modal.querySelectorAll('.ss-modal-body p').length, 4, 'includes conditional mixed-folder paragraph');
     modal.querySelector('[data-modal-confirm]').click();
     await settle();
     assert.strictEqual(h.root.querySelector('.ss-pill').getAttribute('data-state'), 'off');
-    assert.strictEqual(h.root.querySelector('[data-action="turn-off"]'), null);
+    assert.ok(h.root.querySelector('[data-action="turn-off"]') === null);
   });
 
   await test('405 read-only, 409 restore, paused/resume, bringing_in offline + band4_paused, and needs_attention', async () => {
@@ -649,7 +621,7 @@ module.exports = async function folderPhotosSourceCases(manifestDir) {
 
     const h409 = makeHarness(manifestDir, {
       'GET /app/sources/api/folders/f-trips/photos/status': { status: 200, body: pausedSnap },
-      'POST /app/sources/api/folders/f-trips/photos/configure': { status: 409, body: { code: 'journal_write_failed' } },
+      'POST /app/sources/api/folders/f-trips/photos/configure': { status: 409, body: { reason_code: 'journal_write_failed' } },
     });
     await settle();
     h409.root.querySelector('[data-action="resume"]').click();
@@ -671,7 +643,7 @@ module.exports = async function folderPhotosSourceCases(manifestDir) {
     await settle();
     assert.ok(hBring.i18nCalls.some((c) => c.key === 'journal.window.sources.folders.photos.bringing.offline'));
     assert.ok(hBring.i18nCalls.some((c) => c.key === 'journal.window.sources.folders.photos.bringing.status.paused'));
-    assert.notStrictEqual(hBring.root.querySelector('[data-fact="in_journal"]'), null, 'facts stay visible while bringing in');
+    assert.ok(hBring.root.querySelector('[data-fact="in_journal"]') !== null, 'facts stay visible while bringing in');
 
     const hAttn = makeHarness(manifestDir, {
       'GET /app/sources/api/folders/f-trips/photos/status': {
@@ -693,8 +665,8 @@ module.exports = async function folderPhotosSourceCases(manifestDir) {
     await settle();
     assert.ok(hAttn.i18nCalls.some((c) => c.key === 'journal.window.sources.folders.photos.attn.grant.lost'));
     assert.ok(!hAttn.root.textContent.includes('internal_os_err_123'), 'never render raw attention.detail');
-    assert.strictEqual(hAttn.root.querySelector('[data-action="retry-load"]'), null, 'zero fake retry button in needs_attention');
-    assert.strictEqual(hAttn.root.querySelector('[data-action="review-include"]'), null, 'review include buttons hidden in needs_attention');
+    assert.ok(hAttn.root.querySelector('[data-action="retry-load"]') === null, 'zero fake retry button in needs_attention');
+    assert.ok(hAttn.root.querySelector('[data-action="review-include"]') === null, 'review include buttons hidden in needs_attention');
   });
 
   await test('reviewable photos card: tablist keyboard nav, 25-row pagination, include POST, zero raw detail/reason, and popstate device_cid reload', async () => {
@@ -930,10 +902,10 @@ module.exports = async function folderPhotosSourceCases(manifestDir) {
     h1.firePopstate();
     await settle();
     assert.strictEqual(h1.root.querySelector('.sources-detail-card').getAttribute('data-device-cid'), 'sha256:dev2');
-    assert.notStrictEqual(h1.root.querySelector('[data-review-candidate="b-cand-1"]'), null, 'B review row loaded');
+    assert.ok(h1.root.querySelector('[data-review-candidate="b-cand-1"]') !== null, 'B review row loaded');
     h1.root.querySelector('[data-action="turn-off"]').click();
     await flush();
-    assert.notStrictEqual(h1.root.querySelector('[data-modal="turn-off-folder-photos"]'), null, 'B confirm modal open');
+    assert.ok(h1.root.querySelector('[data-modal="turn-off-folder-photos"]') !== null, 'B confirm modal open');
 
     // Now settle A's delayed review (200) and A's delayed turn-off confirm (405 error).
     aReviewDef.resolve({
@@ -945,15 +917,15 @@ module.exports = async function folderPhotosSourceCases(manifestDir) {
 
     // B's modal, review rows, device, and absence of error banner are completely untouched.
     assert.strictEqual(h1.root.querySelector('.sources-detail-card').getAttribute('data-device-cid'), 'sha256:dev2');
-    assert.notStrictEqual(h1.root.querySelector('[data-modal="turn-off-folder-photos"]'), null, 'late A confirm error must not close or repaint over B modal');
-    assert.notStrictEqual(h1.root.querySelector('[data-review-candidate="b-cand-1"]'), null, 'B review row preserved');
-    assert.strictEqual(h1.root.querySelector('[data-review-candidate="a-stale-cand"]'), null, 'A stale review row never rendered on B');
-    assert.strictEqual(h1.root.querySelector('.ss-notice.warn'), null, 'A 405 error never shown on B');
+    assert.ok(h1.root.querySelector('[data-modal="turn-off-folder-photos"]') !== null, 'late A confirm error must not close or repaint over B modal');
+    assert.ok(h1.root.querySelector('[data-review-candidate="b-cand-1"]') !== null, 'B review row preserved');
+    assert.ok(h1.root.querySelector('[data-review-candidate="a-stale-cand"]') === null, 'A stale review row never rendered on B');
+    assert.ok(h1.root.querySelector('.ss-notice.warn') === null, 'A 405 error never shown on B');
 
     // B's modal still closes via Escape keyboard control.
     h1.doc.fire({ type: 'keydown', key: 'Escape' });
     await flush();
-    assert.strictEqual(h1.root.querySelector('[data-modal="turn-off-folder-photos"]'), null, 'Escape closes B modal');
+    assert.ok(h1.root.querySelector('[data-modal="turn-off-folder-photos"]') === null, 'Escape closes B modal');
     h1.dispose();
 
     // Sub-case 2: A has delayed review-include POST (failing 500) + delayed GET /status (404 disabled / 400 ambiguous);
@@ -996,7 +968,7 @@ module.exports = async function folderPhotosSourceCases(manifestDir) {
     aIncDef.resolve({ status: 500, body: { code: 'folders_write_failed' } });
     await settle();
     assert.strictEqual(h2.root.querySelector('[data-action="review-include"][data-candidate-id="b-cand-1"]').disabled, true, 'late A error must not clear B reviewBusyId');
-    assert.strictEqual(h2.root.querySelector('.ss-notice.err'), null, 'late A 500 error never shown on B');
+    assert.ok(h2.root.querySelector('.ss-notice.err') === null, 'late A 500 error never shown on B');
 
     // Now resolve B's own review-include -> completes cleanly.
     bIncDef.resolve({ status: 200, body: bSnap });
@@ -1136,7 +1108,7 @@ module.exports = async function folderPhotosSourceCases(manifestDir) {
     }, { search: '?device_cid=sha256%3Adev1&action=history' });
     await settle();
 
-    assert.notStrictEqual(h.root.querySelector('[data-widen-panel]'), null, 'initial dev1 &action=history opens widen');
+    assert.ok(h.root.querySelector('[data-widen-panel]') !== null, 'initial dev1 &action=history opens widen');
     assert.strictEqual(h.requests.filter((r) => r.method === 'POST').length, 0);
 
     // Switch to dev2 WITHOUT action=history -> widen resets closed, zero POSTs.
@@ -1144,7 +1116,7 @@ module.exports = async function folderPhotosSourceCases(manifestDir) {
     h.firePopstate();
     await settle();
     assert.strictEqual(h.root.querySelector('.sources-detail-card').getAttribute('data-device-cid'), 'sha256:dev2');
-    assert.strictEqual(h.root.querySelector('[data-widen-panel]'), null, 'leaving &action=history closes widen');
+    assert.ok(h.root.querySelector('[data-widen-panel]') === null, 'leaving &action=history closes widen');
     assert.strictEqual(h.requests.filter((r) => r.method === 'POST').length, 0);
 
     // Switch to dev2 WITH action=history -> widen opens for dev2, zero POSTs.
@@ -1152,7 +1124,7 @@ module.exports = async function folderPhotosSourceCases(manifestDir) {
     h.firePopstate();
     await settle();
     assert.strictEqual(h.root.querySelector('.sources-detail-card').getAttribute('data-device-cid'), 'sha256:dev2');
-    assert.notStrictEqual(h.root.querySelector('[data-widen-panel]'), null, 'popstate to dev2&action=history opens widen');
+    assert.ok(h.root.querySelector('[data-widen-panel]') !== null, 'popstate to dev2&action=history opens widen');
     assert.strictEqual(h.requests.filter((r) => r.method === 'POST').length, 0);
 
     // Switch to dev3 (choose) WITH action=history -> focuses range input, zero POSTs.
@@ -1216,9 +1188,9 @@ module.exports = async function folderPhotosSourceCases(manifestDir) {
     // Open confirm modal and verify returned dispose() closes it cleanly.
     hDenver.root.querySelector('[data-action="turn-off"]').click();
     await flush();
-    assert.notStrictEqual(hDenver.root.querySelector('[data-modal="turn-off-folder-photos"]'), null);
+    assert.ok(hDenver.root.querySelector('[data-modal="turn-off-folder-photos"]') !== null);
     hDenver.dispose();
-    assert.strictEqual(hDenver.root.querySelector('[data-modal="turn-off-folder-photos"]'), null, 'dispose closes open confirm modal');
+    assert.ok(hDenver.root.querySelector('[data-modal="turn-off-folder-photos"]') === null, 'dispose closes open confirm modal');
 
     const hUtc = makeHarness(manifestDir, {
       'GET /app/sources/api/folders/f-trips/photos/status': { status: 200, body: mkSnap('2024-03-01T00:00:00Z', '2024-03-01T00:00:00Z') },
@@ -1252,10 +1224,10 @@ module.exports = async function folderPhotosSourceCases(manifestDir) {
     });
     await settle();
     assert.strictEqual(h.root.querySelector('.ss-pill').getAttribute('data-state'), 'on');
-    assert.strictEqual(h.root.querySelector('.ss-notice.err'), null, 'volume_offline must not render red error notice');
-    assert.notStrictEqual(h.root.querySelector('.ss-notice'), null, 'volume_offline renders calm neutral notice');
+    assert.ok(h.root.querySelector('.ss-notice.err') === null, 'volume_offline must not render red error notice');
+    assert.ok(h.root.querySelector('.ss-notice') !== null, 'volume_offline renders calm neutral notice');
     assert.ok(h.i18nCalls.some((c) => c.key === 'journal.window.sources.folders.photos.attn.volume.offline'));
-    assert.notStrictEqual(h.root.querySelector('[data-action="pause"]'), null, 'controls remain usable while drive is offline');
+    assert.ok(h.root.querySelector('[data-action="pause"]') !== null, 'controls remain usable while drive is offline');
     h.dispose();
   });
 
@@ -1335,7 +1307,7 @@ module.exports = async function folderPhotosSourceCases(manifestDir) {
 
     // Open collapsed review fold; firing synthetic toggle on the recreated `<details open>` must NOT re-trigger fetchReview.
     const revFold = hBring.root.querySelector('[data-fold-id="review-collapsed"]');
-    assert.notStrictEqual(revFold, null, 'bringing_in with only left_out renders collapsed reviewable photos fold');
+    assert.ok(revFold !== null, 'bringing_in with only left_out renders collapsed reviewable photos fold');
     revFold.open = true;
     revFold.fire({ type: 'toggle', target: revFold });
     await settle();
@@ -1348,7 +1320,7 @@ module.exports = async function folderPhotosSourceCases(manifestDir) {
 
     // Open left-out fold and verify unchanged poll skips rebuild; open Turn-Off modal and verify changed poll defers repaint until Cancel.
     const loFold = hBring.root.querySelector('[data-fold-id="left-out"]');
-    assert.notStrictEqual(loFold, null);
+    assert.ok(loFold !== null);
     loFold.open = true;
     loFold.fire({ type: 'toggle', target: loFold });
 
@@ -1357,20 +1329,20 @@ module.exports = async function folderPhotosSourceCases(manifestDir) {
     hBring.timers.delete(tid1);
     t1.fn();
     await settle();
-    assert.strictEqual(hBring.root.querySelector('.sources-detail-card'), cardBefore, 'unchanged poll skips DOM rebuild');
+    assert.ok(hBring.root.querySelector('.sources-detail-card') === cardBefore, 'unchanged poll skips DOM rebuild');
 
     hBring.root.querySelector('[data-action="turn-off"]').click();
     await flush();
-    assert.notStrictEqual(hBring.root.querySelector('[data-modal="turn-off-folder-photos"]'), null);
+    assert.ok(hBring.root.querySelector('[data-modal="turn-off-folder-photos"]') !== null);
     const [tid2, t2] = [...hBring.timers.entries()][0];
     hBring.timers.delete(tid2);
     t2.fn();
     await settle();
-    assert.notStrictEqual(hBring.root.querySelector('[data-modal="turn-off-folder-photos"]'), null, 'changed 2s poll does not destroy open modal');
+    assert.ok(hBring.root.querySelector('[data-modal="turn-off-folder-photos"]') !== null, 'changed 2s poll does not destroy open modal');
     assert.strictEqual(bringingReviewCalls, 1, 'review reload deferred while modal is open');
     hBring.root.querySelector('[data-modal="turn-off-folder-photos"] [data-modal-cancel]').click();
     await settle();
-    assert.strictEqual(hBring.root.querySelector('[data-modal="turn-off-folder-photos"]'), null);
+    assert.ok(hBring.root.querySelector('[data-modal="turn-off-folder-photos"]') === null);
     assert.strictEqual(bringingReviewCalls, 2, 'deferred selection_revision review reload flushes on modal cancel');
     assert.strictEqual(hBring.root.querySelector('[data-fold-id="left-out"]').hasAttribute('open'), true, 'left-out fold survives deferred repaint');
 
@@ -1378,10 +1350,589 @@ module.exports = async function folderPhotosSourceCases(manifestDir) {
     hBring.doc.visibilityState = 'hidden';
     hBring.doc.fire({ type: 'visibilitychange' });
     assert.strictEqual(hBring.timers.size, 0, 'hidden tab pauses folder photos polling');
-    hBring.doc.visibilityState = 'visible';
-    hBring.doc.fire({ type: 'visibilitychange' });
+    await hBring.shell.show(true);
     assert.strictEqual(hBring.timers.size, 1, 'visible tab re-arms folder photos polling');
     hBring.dispose();
+  });
+
+  const { LOST } = sourceShell;
+  const REFUSED = { status: 403, body: { error: 'access has ended here', reason_code: 'pl_revoked' } };
+  const UNSURE = 'journal.window.shared.write.unconfirmed';
+  const ERROR = 'journal.window.sources.folders.photos.error.';
+  const PHOTO = (id) => ({ candidate_id: id, item_id: id, relative_path: `${id}.jpg`, bucket: 'undated', captured_at: null });
+  const CHOOSE = { state: 'setting_up', substate: 'choose' };
+  const STEADY = { state: 'on', substate: 'steady', dashboard: { chosen_range: '30d' } };
+  const LEFT = { counts: { left_out: 2, left_out_reasons: { undated: 2 } }, dashboard: { chosen_range: '30d', reviewable_counts: { undated: 2, uncertain: 0, left_out: 2 } } };
+
+  // A journal in memory, with one folder of each of two devices. `fate` is what becomes of the next
+  // change: carried out and answered (null), carried out with its reply lost
+  // ('500', 'cut', 'silent'), not carried out and not answered ('gone'),
+  // carried out only when `land()` is called ('late'), or an answer of its own.
+  async function open(patch, readFails = null) {
+    const j = {
+      snap: baseSnap(patch),
+      other: baseSnap({ ...STEADY, display_name: 'Scans', collection: { kind: 'folder', device_cid: 'sha256:dev2', folder_id: 'f-trips' } }),
+      left: [PHOTO('p1'), PHOTO('p2')], fate: null, made: 0, sent: [], land: null, readFails, reviewFails: null,
+    };
+    function make(body) {
+      j.made += 1;
+      const snap = { ...j.snap, dashboard: { ...j.snap.dashboard } };
+      if (body.interpretation) snap.interpretation = body.interpretation;
+      if (body.keep_originals !== undefined) snap.keep_originals = body.keep_originals;
+      if (body.range || body.widen_range) {
+        snap.dashboard.chosen_range = body.range || body.widen_range;
+        Object.assign(snap, { state: 'on', substate: 'steady' });
+      }
+      if (body.paused !== undefined) Object.assign(snap, body.paused ? { state: 'paused', substate: 'paused' } : { state: 'on', substate: 'steady' });
+      if (body.turn_off) Object.assign(snap, { state: 'off', substate: 'off' });
+      if (body.keep_candidate_ids) {
+        j.left = j.left.filter((one) => !body.keep_candidate_ids.includes(one.candidate_id));
+        const { none = 0 } = snap.dashboard.extra_kept_by_range || {};
+        snap.dashboard.extra_kept_by_range = { none: none + 1 };
+      }
+      j.snap = snap;
+      return snap;
+    }
+    const base = '/app/sources/api/folders/f-trips/photos/';
+    const routes = {
+      [`GET ${base}status`]: (_body, url) => j.readFails || { status: 200, body: url.includes('dev2') ? j.other : j.snap },
+      [`GET ${base}review`]: () => j.reviewFails || { status: 200, body: { candidates: j.left } },
+      [`POST ${base}configure`]: (body) => {
+        const { fate } = j;
+        j.sent.push(body);
+        if (fate === 'gone') return LOST;
+        if (fate === 'late') {
+          j.land = () => make(body);
+          return LOST;
+        }
+        if (fate && typeof fate === 'object') return fate;
+        if (fate === 'slow') return new Promise((resolve) => { j.answer = () => resolve({ status: 200, body: make(body) }); });
+        const out = make(body);
+        if (fate === 'held') return new Promise((resolve) => { j.answer = () => resolve({ status: 200, body: out }); });
+        if (fate === '500') return { status: 500, body: { error: 'x', reason_code: 'folders_write_failed' } };
+        if (fate === 'cut') return { cut: true };
+        if (fate === 'silent') return LOST;
+        return { status: 200, body: out };
+      },
+    };
+    const h = makeHarness(manifestDir, routes);
+    await settle();
+    return { h, j };
+  }
+  const press = async (h, selector) => {
+    const button = h.root.querySelector(selector);
+    assert.ok(button, selector);
+    button.click();
+    await settle();
+  };
+  const tick = async (h, selector, on = true) => {
+    const box = h.root.querySelector(selector);
+    assert.ok(box, selector);
+    box.checked = on;
+    box.fire({ type: 'change', target: box });
+    await settle();
+  };
+  const text = (h) => h.root.textContent;
+  const says = (h, key) => text(h).includes(h.i18n.render(key));
+  const pill = (h) => h.root.querySelector('.ss-pill').getAttribute('data-state');
+  const go = async (h, device) => {
+    h.location.search = `?device_cid=sha256%3A${device}`;
+    h.firePopstate();
+    await settle();
+  };
+  const comeBack = async (h) => {
+    await h.shell.show(false);
+    await h.shell.show(true);
+    await settle();
+  };
+
+  const CHANGES = {
+    choose: {
+      snap: CHOOSE,
+      async fill(h) {
+        await tick(h, 'input[name="folder-photos-range"][value="6m"]');
+        await tick(h, '[data-keep-originals="choose"]');
+      },
+      async press(h) {
+        await this.fill(h);
+        const form = h.root.querySelector('[data-folder-choose-form]');
+        form.fire({ type: 'submit', target: form, preventDefault() {} });
+        await settle();
+      },
+      made: (h, j) => pill(h) === 'on' && j.snap.dashboard.chosen_range === '6m',
+      kept: (h) => h.root.querySelector('input[name="folder-photos-range"]:checked').value === '6m' && h.root.querySelector('[data-keep-originals="choose"]').checked,
+    },
+    interpretation: {
+      snap: CHOOSE,
+      press: (h) => tick(h, 'input[name="folder-photos-kind"][value="personal_photo_collection"]'),
+      made: (h) => h.root.querySelector('input[name="folder-photos-kind"]:checked').value === 'personal_photo_collection',
+      again: true,
+    },
+    widen: {
+      snap: STEADY,
+      async fill(h) {
+        if (h.root.querySelector('[data-widen-panel]')) return;
+        await press(h, '[data-action="widen-open"]');
+        await tick(h, 'input[name="folder-photos-widen-range"][value="1y"]');
+      },
+      async press(h) {
+        await this.fill(h);
+        await press(h, '[data-action="widen-confirm"]');
+      },
+      made: (h, j) => !h.root.querySelector('[data-widen-panel]') && j.snap.dashboard.chosen_range === '1y',
+      kept: (h) => h.root.querySelector('input[name="folder-photos-widen-range"]:checked').value === '1y',
+    },
+    pause: { snap: STEADY, press: (h) => press(h, '[data-action="pause"]'), made: (h) => pill(h) === 'paused', again: true },
+    resume: { snap: { ...STEADY, state: 'paused', substate: 'paused' }, press: (h) => press(h, '[data-action="resume"]'), made: (h) => pill(h) === 'on', again: true },
+    originals: {
+      snap: STEADY,
+      press: (h) => tick(h, '[data-keep-originals="steady"]'),
+      made: (h) => h.root.querySelector('[data-keep-originals="steady"]').checked && says(h, 'journal.window.sources.folders.photos.originals.saved'),
+      again: true,
+    },
+    kind: {
+      snap: STEADY,
+      press: async (h) => {
+        await tick(h, 'input[name="folder-photos-kind-steady"][value="personal_photo_collection"]');
+        await press(h, '[data-modal-confirm]');
+      },
+      made: (h) => h.root.querySelector('input[name="folder-photos-kind-steady"]:checked').value === 'personal_photo_collection',
+      again: true,
+    },
+    turnOff: {
+      snap: STEADY,
+      ask: (h) => press(h, '[data-action="turn-off"]'),
+      async press(h) {
+        await this.ask(h);
+        await press(h, '[data-modal-confirm]');
+      },
+      made: (h) => pill(h) === 'off',
+    },
+    include: {
+      snap: { ...STEADY, ...LEFT },
+      press: (h) => press(h, '[data-candidate-id="p1"]'),
+      made: (h) => !h.root.querySelector('[data-review-candidate="p1"]') && says(h, 'journal.window.sources.folders.photos.review.included.active'),
+    },
+  };
+
+  for (const [name, change] of Object.entries(CHANGES)) {
+    for (const fate of ['500', 'cut', 'silent']) {
+      await test(`${name}: made, and its reply lost (${fate}), it is shown as made`, async () => {
+        const { h, j } = await open(change.snap);
+        j.fate = fate;
+        await change.press(h);
+        assert.ok(change.made(h, j), text(h).slice(0, 300));
+        assert.ok(!says(h, UNSURE) && !says(h, `${ERROR}action`));
+        assert.deepStrictEqual([j.sent.length, j.made], [1, 1]);
+        h.dispose();
+      });
+    }
+
+    await test(`${name}: with no answer and nothing made, it says so, keeps what was picked, and asks before it goes again`, async () => {
+      const { h, j } = await open(change.snap);
+      j.fate = 'gone';
+      await change.press(h);
+      assert.ok(says(h, UNSURE));
+      assert.ok(!change.made(h, j));
+      if (change.kept) assert.ok(change.kept(h));
+      assert.strictEqual(h.root.querySelectorAll('button').filter((button) => button.disabled).length, 0);
+      j.fate = null;
+      await change.press(h);
+      if (!change.again) {
+        assert.strictEqual(h.shell.questions.length, 1);
+        assert.strictEqual(j.sent.length, 1, 'nothing goes without a yes');
+        h.shell.say(true);
+        await change.press(h);
+      }
+      assert.deepStrictEqual([j.sent.length, j.made], [2, 1]);
+      assert.ok(change.made(h, j));
+      assert.ok(!says(h, UNSURE));
+      h.dispose();
+    });
+
+    await test(`${name}: one that lands later is shown on return`, async () => {
+      const { h, j } = await open(change.snap);
+      j.fate = 'late';
+      await change.press(h);
+      assert.ok(says(h, UNSURE));
+      j.land();
+      await comeBack(h);
+      assert.ok(change.made(h, j));
+      assert.ok(!says(h, UNSURE));
+      h.dispose();
+    });
+
+    await test(`${name}: refused, it says why`, async () => {
+      for (const [status, reason, line] of [
+        [403, 'pl_revoked', ''], [400, 'invalid_request', 'action'], [405, 'read_only', 'readonly'], [409, 'journal_write_failed', 'restore'],
+      ]) {
+        const { h, j } = await open(change.snap);
+        j.fate = { status, body: { error: 'access has ended here', reason_code: reason } };
+        await change.press(h);
+        assert.ok(line ? says(h, ERROR + line) : text(h).includes('access has ended here'), reason);
+        assert.ok(!says(h, UNSURE) && !change.made(h, j), reason);
+        assert.deepStrictEqual(h.shell.endings, [reason === 'pl_revoked' ? 'denied' : 'refused']);
+        assert.deepStrictEqual([j.sent.length, j.made], [1, 0]);
+        h.dispose();
+      }
+    });
+  }
+
+  await sourceShell.lockCases(test, CHANGES, {
+    open: (change) => open(change.snap),
+    unsure: (h) => says(h, UNSURE),
+    status: '/app/sources/api/folders/f-trips/photos/status',
+    idle: Object.fromEntries([['steady', 'steady'], ['while it polls', 'bringing_in']].map(([name, substate]) => [name, {
+      change: { ...CHANGES.pause, snap: { ...STEADY, substate } },
+      move(j) { j.snap = { ...j.snap, display_name: 'Trips since' }; },
+      shows: (h) => text(h).includes('Trips since'),
+    }])),
+  });
+
+  await test('a photo that is gone from the list for another reason, or another one that was added, doesn’t show it as added', async () => {
+    for (const [left, none] of [[['p2'], 0], [['p1'], 1]]) {
+      const { h, j } = await open(CHANGES.include.snap);
+      let answer = null;
+      j.fate = new Promise((resolve) => { answer = resolve; });
+      await CHANGES.include.press(h);
+      j.left = left.map(PHOTO);
+      j.snap.dashboard.extra_kept_by_range = { none };
+      answer(LOST);
+      await settle();
+      assert.ok(says(h, UNSURE));
+      assert.ok(!says(h, 'journal.window.sources.folders.photos.review.included.active'));
+      h.dispose();
+    }
+  });
+
+  await test('an owner who leaves before a photo could be added is told that it wasn’t', async () => {
+    const { h, j } = await open(CHANGES.include.snap);
+    let release = null;
+    j.reviewFails = new Promise((resolve) => { release = () => resolve({ status: 200, body: { candidates: j.left } }); });
+    await CHANGES.include.press(h);
+    h.dispose();
+    release();
+    await settle();
+    assert.deepStrictEqual(j.sent, []);
+    assert.deepStrictEqual(h.shell.notices.map((notice) => notice.title), [h.i18n.render('journal.window.shared.write.not.sent')]);
+  });
+
+  await test('a return while a change is out is read for once that change has ended', async () => {
+    const { h, j } = await open(STEADY);
+    let answer = null;
+    j.fate = new Promise((resolve) => { answer = resolve; });
+    await press(h, '[data-action="pause"]');
+    await h.shell.show(false);
+    j.snap = { ...j.snap, display_name: 'Trips since' };
+    await h.shell.show(true);
+    assert.ok(!text(h).includes('Trips since'));
+    answer(REFUSED);
+    await settle();
+    assert.ok(text(h).includes('Trips since'));
+    h.dispose();
+  });
+
+  await test('a choice is confirmed only by the very one that was sent', async () => {
+    for (const other of [
+      { substate: 'choose', state: 'setting_up' }, { interpretation: 'personal_photo_collection' }, { keep_originals: false }, { dashboard: { chosen_range: '1y' } },
+    ]) {
+      const { h, j } = await open(CHOOSE);
+      j.fate = 'gone';
+      j.snap = baseSnap({ state: 'on', substate: 'steady', keep_originals: true, dashboard: { chosen_range: '6m' }, ...other });
+      await CHANGES.choose.press(h);
+      assert.ok(says(h, UNSURE), JSON.stringify(other));
+      h.dispose();
+    }
+  });
+
+  await test('a change of a folder the owner has left stays off the one on the page, and is told by name only when it didn’t go well', async () => {
+    const trips = '?device_cid=sha256%3Adev1';
+    for (const [fate, told] of [['gone', true], [{ status: 400, body: { error: 'x', reason_code: 'invalid_request' } }, true], ['silent', false], [null, false]]) {
+      const { h, j } = await open(STEADY);
+      j.fate = new Promise((resolve) => { j.answer = resolve; });
+      await press(h, '[data-action="pause"]');
+      const paused = { ...j.snap, state: 'paused', substate: 'paused' };
+      if (!told) j.snap = paused;
+      await go(h, 'dev2');
+      j.answer(fate === null ? { status: 200, body: paused } : typeof fate === 'object' ? fate : LOST);
+      await settle();
+      assert.strictEqual(h.root.querySelector('.sources-detail-card').getAttribute('data-device-cid'), 'sha256:dev2');
+      assert.strictEqual(pill(h), 'on');
+      assert.strictEqual(h.root.querySelectorAll('.ss-notice.err').length, 0);
+      assert.strictEqual(h.shell.notices.length, told ? 1 : 0);
+      if (told) {
+        const [notice] = h.shell.notices;
+        assert.strictEqual(notice.message, 'Trips');
+        assert.strictEqual(notice.action, '/app/sources/folders/f-trips' + trips);
+        assert.strictEqual(notice.title, h.i18n.render(fate === 'gone' ? UNSURE : `${ERROR}action`));
+      }
+      h.dispose();
+    }
+  });
+
+  await test('an owner who left a folder and came back sees there what became of the change', async () => {
+    for (const fate of ['silent', 'gone']) {
+      const { h, j } = await open(STEADY);
+      j.fate = new Promise((resolve) => { j.answer = resolve; });
+      await press(h, '[data-action="pause"]');
+      await go(h, 'dev2');
+      await go(h, 'dev1');
+      assert.strictEqual(pill(h), 'on');
+      if (fate === 'silent') j.snap = { ...j.snap, state: 'paused', substate: 'paused' };
+      j.answer(LOST);
+      await settle();
+      assert.strictEqual(pill(h), fate === 'silent' ? 'paused' : 'on');
+      assert.strictEqual(says(h, UNSURE), fate === 'gone');
+      assert.strictEqual(h.shell.notices.length, 0);
+      h.dispose();
+    }
+  });
+
+  await test('two changes of one folder that overlap both end up on the page, whichever is answered first', async () => {
+    const { h, j } = await open({ ...CHOOSE, ...LEFT, dashboard: { reviewable_counts: { undated: 2, uncertain: 0, left_out: 2 } } });
+    const answers = [];
+    const hold = () => { j.fate = new Promise((resolve) => { answers.push(resolve); }); };
+    hold();
+    await tick(h, 'input[name="folder-photos-kind"][value="personal_photo_collection"]');
+    const before = j.snap;
+    hold();
+    await press(h, '[data-candidate-id="p1"]');
+    // The later one is answered from before the first was made.
+    j.left = [PHOTO('p2')];
+    answers[1]({ status: 200, body: before });
+    await settle();
+    j.snap = { ...before, interpretation: 'personal_photo_collection' };
+    answers[0]({ status: 200, body: j.snap });
+    await settle();
+    assert.strictEqual(h.root.querySelector('input[name="folder-photos-kind"]:checked').value, 'personal_photo_collection');
+    assert.ok(!h.root.querySelector('[data-review-candidate="p1"]'));
+    assert.ok(!h.root.querySelector('[data-action="choose-submit"]').disabled);
+    h.dispose();
+  });
+
+  await test('a late reply from before a newer one doesn’t undo it', async () => {
+    const { h, j } = await open({ ...CHOOSE, ...LEFT, dashboard: { reviewable_counts: { undated: 2, uncertain: 0, left_out: 2 } } });
+    let answer = null;
+    j.fate = new Promise((resolve) => { answer = resolve; });
+    await tick(h, 'input[name="folder-photos-kind"][value="personal_photo_collection"]');
+    const older = { ...j.snap, interpretation: 'personal_photo_collection' };
+    j.snap = { ...older, display_name: 'Trips since' };
+    j.fate = null;
+    await press(h, '[data-candidate-id="p1"]');
+    answer({ status: 200, body: older });
+    await settle();
+    assert.ok(text(h).includes('Trips since'));
+    h.dispose();
+  });
+
+  await test('a write that failed part-way isn’t taken for a refusal', async () => {
+    const { h, j } = await open(STEADY);
+    j.fate = { status: 500, body: { error: 'x', reason_code: 'folders_write_failed' } };
+    await CHANGES.turnOff.press(h);
+    assert.ok(says(h, UNSURE));
+    h.dispose();
+  });
+
+  await test('a change of one folder is not taken for one of another', async () => {
+    const { h, j } = await open(STEADY);
+    j.fate = 'gone';
+    await CHANGES.turnOff.press(h);
+    await go(h, 'dev2');
+    j.fate = null;
+    await CHANGES.turnOff.press(h);
+    assert.strictEqual(h.shell.questions.length, 0);
+    assert.strictEqual(j.sent.length, 2);
+    h.dispose();
+  });
+
+  await test('two presses are one request', async () => {
+    const { h, j } = await open(CHOOSE);
+    let answer = null;
+    j.fate = new Promise((resolve) => { answer = resolve; });
+    const form = h.root.querySelector('[data-folder-choose-form]');
+    form.fire({ type: 'submit', target: form, preventDefault() {} });
+    form.fire({ type: 'submit', target: form, preventDefault() {} });
+    await settle();
+    assert.strictEqual(j.sent.length, 1);
+    answer({ status: 500, body: {} });
+    await settle();
+    h.dispose();
+  });
+
+  await test('photos that couldn’t be read aren’t called none, those on the page stay, and the owner can ask again', async () => {
+    const { h, j } = await open({ ...STEADY, ...LEFT });
+    assert.ok(h.root.querySelector('[data-review-candidate="p1"]'));
+    j.reviewFails = { status: 500, body: {} };
+    j.snap = { ...j.snap, selection_revision: 'srev-2' };
+    await comeBack(h);
+    assert.ok(h.root.querySelector('[data-review-candidate="p1"]'));
+    assert.ok(!says(h, 'journal.window.sources.folders.photos.review.empty'));
+    j.reviewFails = null;
+    j.left = [PHOTO('p2')];
+    await comeBack(h);
+    assert.ok(!h.root.querySelector('[data-review-candidate="p1"]'), 'it is asked for again on return');
+    h.dispose();
+
+    const first = await open(CHOOSE);
+    first.j.reviewFails = { status: 500, body: {} };
+    first.j.snap = baseSnap({ ...STEADY, ...LEFT });
+    await comeBack(first.h);
+    assert.ok(!says(first.h, 'journal.window.sources.folders.photos.review.empty'));
+    assert.ok(says(first.h, `${ERROR}load`));
+    first.j.reviewFails = null;
+    await press(first.h, '[data-action="review-retry"]');
+    assert.ok(first.h.root.querySelector('[data-review-candidate="p1"]'));
+    assert.ok(!says(first.h, `${ERROR}load`));
+    first.h.dispose();
+  });
+
+  await test('on a link slower than the poll there is one read at a time, and its answer is drawn', async () => {
+    const { h, j } = await open({ state: 'on', substate: 'bringing_in', dashboard: { chosen_range: '30d' } });
+    let release = null;
+    let asked = 0;
+    Object.defineProperty(j, 'readFails', {
+      get() {
+        asked += 1;
+        return new Promise((resolve) => { release = resolve; });
+      },
+    });
+    for (let i = 0; i < 5; i += 1) await h.shell.tick();
+    assert.strictEqual(asked, 1);
+    release({ status: 200, body: baseSnap({ ...STEADY, state: 'on', substate: 'bringing_in', counts: { ...baseSnap(STEADY).counts, received: 7654, in_journal: 7654 } }) });
+    await settle();
+    assert.ok(/7,?654/.test(h.root.textContent), 'the late answer is drawn');
+    await h.shell.tick();
+    assert.strictEqual(asked, 2, 'and the next one follows');
+    h.dispose();
+  });
+
+  await test('missed and refused reads leave the page and its poll alone, and content after a failed first load is reported', async () => {
+    const { h, j } = await open({ state: 'on', substate: 'bringing_in', dashboard: { chosen_range: '30d' } });
+    j.readFails = LOST;
+    for (let i = 0; i < 3; i += 1) await h.shell.tick();
+    assert.strictEqual(pill(h), 'on');
+    j.readFails = null;
+    // A change that isn't made leaves the poll going too.
+    j.fate = 'gone';
+    await press(h, '[data-action="pause"]');
+    assert.strictEqual(h.timers.size, 1);
+    j.snap = baseSnap({ ...STEADY, state: 'paused', substate: 'paused' });
+    await h.shell.tick();
+    await settle();
+    assert.strictEqual(pill(h), 'paused');
+    assert.strictEqual(h.timers.size, 0);
+    j.readFails = LOST;
+    await comeBack(h);
+    assert.strictEqual(pill(h), 'paused');
+    j.readFails = REFUSED;
+    await comeBack(h);
+    assert.strictEqual(h.location.href, '/', 'the shell takes a page whose access has ended away');
+    assert.ok(pill(h) === 'paused' && !says(h, `${ERROR}load`));
+    j.readFails = null;
+    j.snap = baseSnap({ state: 'on', substate: 'bringing_in', dashboard: { chosen_range: '30d' } });
+    await comeBack(h);
+    j.readFails = REFUSED;
+    await h.shell.tick();
+    j.readFails = null;
+    j.snap = baseSnap({ ...STEADY, state: 'paused', substate: 'paused' });
+    await h.shell.tick();
+    assert.strictEqual(pill(h), 'paused', 'the poll goes on');
+    // A second folder that couldn't be read is asked for again on return.
+    j.readFails = LOST;
+    await go(h, 'dev2');
+    assert.ok(says(h, `${ERROR}load`));
+    j.readFails = null;
+    await comeBack(h);
+    assert.ok(text(h).includes('Scans') && !says(h, `${ERROR}load`));
+    h.dispose();
+
+    const first = await open(STEADY, { status: 500, body: {} });
+    assert.ok(says(first.h, `${ERROR}load`));
+    first.j.readFails = null;
+    await press(first.h, '[data-action="retry-load"]');
+    assert.deepStrictEqual(first.h.readyStates, ['error', 'content']);
+    first.h.dispose();
+  });
+
+  await test('a redraw keeps focus, and an answer leaves an open question open', async () => {
+    const { h, j } = await open({ ...STEADY, ...LEFT });
+    const button = h.root.querySelector('[data-action="pause"]');
+    button.focus();
+    j.snap = { ...j.snap, display_name: 'Trips 2' };
+    await comeBack(h);
+    const again = h.root.querySelector('[data-action="pause"]');
+    assert.ok(again !== button && h.doc.activeElement === again);
+    h.dispose();
+
+    const late = await open(CHOOSE);
+    let answer = null;
+    late.j.fate = new Promise((resolve) => { answer = resolve; });
+    await tick(late.h, 'input[name="folder-photos-kind"][value="personal_photo_collection"]');
+    await press(late.h, '[data-action="turn-off"]');
+    const question = late.h.root.querySelector('[data-modal-confirm]');
+    answer({ status: 200, body: { ...late.j.snap, interpretation: 'personal_photo_collection' } });
+    await settle();
+    assert.ok(question && late.h.root.querySelector('[data-modal-confirm]') === question);
+    late.h.dispose();
+  });
+
+  await test('a late reply ends the doubt with one new read, and leaves what is newer as it is', async () => {
+    const readsOf = (h) => h.requests.filter((one) => one.method === 'GET' && one.url.includes('/photos/status')).length;
+    const inDoubt = async (name) => {
+      const box = await open(CHANGES[name].snap);
+      let answer = null;
+      box.j.fate = new Promise((resolve) => { answer = resolve; });
+      await CHANGES[name].press(box.h);
+      await box.h.shell.wait(61000);
+      assert.ok(says(box.h, UNSURE), name);
+      box.j.fate = null;
+      return { ...box, async reply(body) { answer({ status: 200, body }); await settle(); } };
+    };
+
+    const { h, j, reply } = await inDoubt('widen');
+    const before = readsOf(h);
+    j.snap = { ...j.snap, state: 'paused', substate: 'paused' };
+    await reply({ ...j.snap, ...STEADY, dashboard: { chosen_range: '1y' } });
+    assert.strictEqual(pill(h), 'paused');
+    assert.ok(!says(h, UNSURE));
+    assert.strictEqual(readsOf(h) - before, 1, 'one new read');
+    h.dispose();
+
+    const two = await inDoubt('pause');
+    two.j.fate = 'gone';
+    await tick(two.h, '[data-keep-originals="steady"]');
+    await two.reply(two.j.snap);
+    assert.ok(says(two.h, UNSURE), 'the newer one is still in doubt');
+    two.h.dispose();
+
+    // It was turned back since, in another window.
+    const kept = await inDoubt('originals');
+    await kept.reply({ ...kept.j.snap, keep_originals: true });
+    assert.ok(!says(kept.h, 'journal.window.sources.folders.photos.originals.saved') && !says(kept.h, UNSURE));
+    kept.h.dispose();
+
+    // Chosen, and widened in another window since. The owner has the editor open.
+    const first = await inDoubt('choose');
+    first.j.snap = baseSnap({ ...STEADY, dashboard: { chosen_range: '1y' } });
+    await comeBack(first.h);
+    await press(first.h, '[data-action="widen-open"]');
+    first.j.snap = baseSnap({ ...STEADY, dashboard: { chosen_range: '6m' }, interpretation: first.j.snap.interpretation, keep_originals: true });
+    await first.reply(first.j.snap);
+    assert.ok(first.h.root.querySelector('[data-widen-panel]'), 'it stays open');
+    first.h.dispose();
+  });
+
+  await test('turning a folder off isn’t asked about while another change is on its way', async () => {
+    const { h, j } = await open(STEADY);
+    j.fate = 'slow';
+    await CHANGES.pause.press(h);
+    await press(h, '[data-action="turn-off"]');
+    assert.ok(!h.root.querySelector('[data-modal-confirm]'));
+    j.answer();
+    await settle();
+    await press(h, '[data-action="turn-off"]');
+    assert.ok(h.root.querySelector('[data-modal-confirm]'));
+    h.dispose();
   });
 
   return cases;

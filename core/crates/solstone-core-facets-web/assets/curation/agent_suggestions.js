@@ -104,9 +104,11 @@
   const API = '/app/agents/api/suggestions';
   const PENDING_LIMIT = 100;
   const EARLIER_LIMIT = 20;
-  const LOAD_TIMEOUT_MS = 60000;
+  const LIST_MAX = 100;
+  const LOAD = {bounds: {firstByteMs: 60000, stallMs: 20000}, fresh: true};
 
   const escapeHtml = global.AppServices.escapeHtml;
+  const page = global.SolWrites.page();
 
   function suggestionCount(value) {
     return [['quantity', window.JournalI18n.cardinalQuantity(value)], ['count', String(value)]];
@@ -468,7 +470,7 @@
     const undo = phase === 'accepted' && card.can_undo
       ? `<button class="curation-button" type="button" data-action="agent-undo">${escapeHtml(S.undo)}</button>`
       : '';
-    return `<div class="sg-receipt${warn ? ' sg-stale' : ''}" ${attrs(card)} role="status">
+    return `<div class="sg-receipt${warn ? ' sg-stale' : ''}" ${attrs(card)} data-phase="${phase}" role="status">
       <p>${escapeHtml(note || receiptText(card, phase))}</p>
       ${undo}
       ${phase === 'dismissed' ? '' : openHtml(card).replace('class="sg-open"', 'class="sg-open sg-open-inline"')}
@@ -506,12 +508,6 @@
   const state = {pending: [], earlier: [], agents: [], failed: false, loaded: false, pendingNext: null, earlierNext: null, pendingTotal: null};
   const byId = new Map();
 
-  function requestOptions() {
-    return typeof AbortSignal !== 'undefined' && AbortSignal.timeout
-      ? {signal: AbortSignal.timeout(LOAD_TIMEOUT_MS)}
-      : undefined;
-  }
-
   const PENDING_STATUS = 'pending';
   const EARLIER_STATUS = 'accepted,dismissed,undone,stale';
 
@@ -523,12 +519,20 @@
     return `${API}?${params}`;
   }
 
+  let loads = 0;
+  let loadedSeq = 0;
+
   async function load() {
+    const seq = ++loads;
+    // As many of the earlier ones as "show more" has brought.
+    const earlierLimit = Math.min(Math.max(EARLIER_LIMIT, state.earlier.length), LIST_MAX);
     try {
       const [pending, earlier] = await Promise.all([
-        global.apiJson(query(PENDING_STATUS, PENDING_LIMIT), requestOptions()),
-        global.apiJson(query(EARLIER_STATUS, EARLIER_LIMIT), requestOptions())
+        page.read(query(PENDING_STATUS, PENDING_LIMIT), LOAD),
+        page.read(query(EARLIER_STATUS, earlierLimit), LOAD)
       ]);
+      if (seq < loadedSeq) return;
+      loadedSeq = seq;
       state.pending = Array.isArray(pending?.items) ? pending.items : [];
       state.earlier = Array.isArray(earlier?.items) ? earlier.items : [];
       state.agents = Array.isArray(pending?.agents) ? pending.agents : [];
@@ -538,6 +542,7 @@
       state.failed = false;
     } catch (err) {
       global.logError?.(err, {context: 'curation-agent-suggestions'});
+      if (seq < loadedSeq || (loadedSeq && global.readOutcome(err) === 'transient')) return;
       state.pending = [];
       state.earlier = [];
       state.failed = true;
@@ -573,29 +578,38 @@
     const before = list === 'earlier' ? state.earlierNext : state.pendingNext;
     if (!before) return;
     button.disabled = true;
-    let page;
+    if (button.nextElementSibling?.hasAttribute('data-more-error')) button.nextElementSibling.remove();
+    let more;
     try {
-      page = await global.apiJson(
+      more = await page.read(
         query(list === 'earlier' ? EARLIER_STATUS : PENDING_STATUS, list === 'earlier' ? EARLIER_LIMIT : PENDING_LIMIT, before),
-        requestOptions()
+        LOAD
       );
     } catch (err) {
       global.logError?.(err, {context: 'curation-agent-more'});
       button.disabled = false;
+      const note = document.createElement('p');
+      note.className = 'curation-item-error';
+      note.setAttribute('data-more-error', '');
+      note.setAttribute('role', 'alert');
+      note.textContent = S.loadFailed;
+      button.insertAdjacentElement('afterend', note);
       return;
     }
-    const items = (Array.isArray(page?.items) ? page.items : []).filter((card) => !byId.has(String(card.id)));
+    // The page was drawn again meanwhile, with its own button.
+    if (!button.isConnected) return;
+    const items = (Array.isArray(more?.items) ? more.items : []).filter((card) => !byId.has(String(card.id)));
     items.forEach((card) => byId.set(String(card.id), card));
     if (list === 'earlier') {
       state.earlier = state.earlier.concat(items);
-      state.earlierNext = page?.next_cursor || null;
+      state.earlierNext = more?.next_cursor || null;
       button.closest('.sg-earlier')?.querySelector('ul')?.insertAdjacentHTML('beforeend', items.map(earlierRowHtml).join(''));
       const summary = button.closest('.sg-earlier')?.querySelector('summary');
       if (summary) summary.textContent = `${S.earlier} (${state.earlier.length})`;
       if (!state.earlierNext) button.remove(); else button.disabled = false;
     } else {
       state.pending = state.pending.concat(items);
-      state.pendingNext = page?.next_cursor || null;
+      state.pendingNext = more?.next_cursor || null;
       button.insertAdjacentHTML('beforebegin', items.map((card) => (card.status === 'stale' ? staleCardHtml(card) : pendingCardHtml(card))).join(''));
       if (!state.pendingNext) button.remove(); else button.disabled = false;
     }
@@ -634,14 +648,6 @@
   }
 
   // --- actions ---------------------------------------------------------------
-  function postJson(path, body) {
-    return global.apiJson(path, {
-      method: 'POST',
-      headers: {'Content-Type': 'application/json'},
-      body: JSON.stringify(body || {})
-    });
-  }
-
   function cardFor(node) {
     return node?.closest('[data-agent-suggestion]') || null;
   }
@@ -669,6 +675,7 @@
   }
 
   function setBusy(node, busy) {
+    node.dataset.busy = String(busy);
     node.querySelectorAll('button, input, textarea').forEach((control) => { control.disabled = busy; });
   }
 
@@ -684,72 +691,129 @@
     return replace(node, `<div class="sg-receipt" ${node.getAttributeNames().filter((n) => n.startsWith('data-')).map((n) => `${n}="${escapeHtml(node.getAttribute(n))}"`).join(' ')} role="status"><p class="sg-updating">${escapeHtml(S.updating)}</p></div>`);
   }
 
-  // No answer (a dropped connection, a timeout, an unreadable reply or a
-  // server fault) is not a refusal: the change may already have been made.
-  // A retry is safe, because the journal never applies one twice.
-  function unanswered(err) {
-    return !err?.status || err.cause === 'parse' || err.status >= 500;
+  // Makes one choice on a card. The journal finishes one it had only begun
+  // when it lists the suggestions, so the list is what shows it was made; `card`
+  // is then the card as the journal has it.
+  async function choose(card, verb, {tools, status, kind, refused, body = {}, draw}) {
+    let found = null;
+    const settled = (result) => ({...result, card: result.value?.suggestion || found || card});
+    draw(settled(await tools.choose({
+      subject: `agent-suggestion:${card.id}`,
+      kind,
+      path: `${API}/${encodeURIComponent(card.id)}/${verb}`,
+      body,
+      refused,
+      limitMs: 300000,
+      check: async () => {
+        let before = '';
+        do {
+          const params = new URLSearchParams({status, limit: String(LIST_MAX)});
+          if (before) params.set('before', before);
+          const read = await page.read(`${API}?${params}`, LOAD);
+          found = read.items.find((item) => String(item.id) === String(card.id)) || null;
+          before = read.next_cursor;
+        } while (!found && before);
+        return found;
+      },
+      shown: (read) => read !== null,
+      late: (result) => draw(settled(result))
+    })));
   }
 
-  async function accept(node, value, onChange) {
+  // The journal answered it some other way already, and its list says how.
+  function answeredElsewhere(result) {
+    return ['not_pending', 'not_accepted'].includes(result.error?.reasonCode);
+  }
+
+  async function accept(node, value, tools) {
     const card = current(node);
     if (!card) return;
-    const restore = node.outerHTML;
-    const pending = updating(node);
-    try {
-      const result = await postJson(`${API}/${encodeURIComponent(card.id)}/accept`, value === undefined ? {} : {value});
-      const accepted = remember(result?.suggestion || card);
-      replace(pending, receiptHtml(accepted, 'accepted'));
-    } catch (err) {
-      const stale = err?.payload?.code === 'already_changed' && err.payload.suggestion;
-      if (stale) {
-        remember(err.payload.suggestion);
-        replace(pending, staleCardHtml(err.payload.suggestion));
-      } else {
-        const back = replace(pending, restore);
-        showError(back, unanswered(err) ? S.acceptUnconfirmed : S.acceptFailed);
+    const held = node.contains(document.activeElement) ? document.activeElement : null;
+    // The card itself waits aside, with what was typed and picked in it.
+    const waiting = updating(node);
+    const place = (html) => replace(waiting.isConnected ? waiting : node, html);
+    await choose(card, 'accept', {
+      tools,
+      status: 'accepted',
+      kind: 'accept-suggestion',
+      refused: ['invalid_body'],
+      body: value === undefined ? {} : {value},
+      draw(result) {
+        const stale = result.error?.reasonCode === 'already_changed' && result.error.payload?.suggestion;
+        if (result.state === 'saved') {
+          place(receiptHtml(remember(result.card), 'accepted'));
+        } else if (stale) {
+          remember(stale);
+          place(staleCardHtml(stale));
+        } else {
+          if (waiting.isConnected) waiting.replaceWith(node);
+          if (held) held.focus({preventScroll: true});
+          if (result.state === 'unconfirmed') showError(node, S.acceptUnconfirmed);
+          else if (result.state !== 'dropped') showError(node, global.SolWrites.unsettledText(result.state) || S.acceptFailed);
+          if (answeredElsewhere(result)) tools.reload();
+        }
+        tools.onChange();
       }
-    }
-    onChange();
+    });
   }
 
-  async function act(node, verb, phase, onChange) {
+  async function act(node, verb, phase, tools) {
     const card = current(node);
     if (!card) return;
     setBusy(node, true);
-    try {
-      const result = await postJson(`${API}/${encodeURIComponent(card.id)}/${verb}`);
-      const next = remember(result?.suggestion || card);
-      replace(node, receiptHtml(next, phase));
-    } catch (err) {
-      setBusy(node, false);
-      const code = err?.payload?.code || err?.payload?.reason_code;
-      if (verb === 'undo' && code === 'undo_refused') {
-        // The change stays accepted; the owner's later work is never overwritten.
-        const kept = remember(err.payload.suggestion || {...card, can_undo: false});
-        replace(node, receiptHtml(kept, 'undone', S.undoRefused));
-      } else {
-        const message = unanswered(err)
-          ? S.actionUnconfirmed
-          : (global.SurfaceState?.serverMessageFrom?.(err) || S.actionFailed);
-        let error = node.querySelector('.curation-item-error');
-        if (!error) {
-          error = document.createElement('p');
-          error.className = 'curation-item-error';
-          error.setAttribute('role', 'alert');
-          node.appendChild(error);
+    await choose(card, verb, {
+      tools,
+      status: phase,
+      kind: `${verb}-suggestion`,
+      refused: [],
+      draw(result) {
+        setBusy(node, false);
+        if (result.state === 'saved') {
+          replace(node, receiptHtml(remember(result.card), phase));
+        } else if (result.error?.reasonCode === 'undo_refused') {
+          // The change stays accepted; the owner's later work is never overwritten.
+          const kept = remember(result.error.payload?.suggestion || {...card, can_undo: false});
+          replace(node, receiptHtml(kept, 'undone', S.undoRefused));
+        } else if (result.state !== 'dropped') {
+          let error = node.querySelector('.curation-item-error');
+          if (!error) {
+            error = document.createElement('p');
+            error.className = 'curation-item-error';
+            error.setAttribute('role', 'alert');
+            node.appendChild(error);
+          }
+          showError(node, result.state === 'unconfirmed' ? S.actionUnconfirmed
+            : global.SolWrites.unsettledText(result.state) || S.actionFailed);
+          if (answeredElsewhere(result)) tools.reload();
         }
-        error.textContent = message;
-        error.hidden = false;
-        error.scrollIntoView({block: 'nearest'});
+        tools.onChange();
       }
-    }
-    onChange();
+    });
+  }
+
+  // After the group is drawn again: a card being edited, one with an answer on
+  // its way and one that says what went wrong stay as they were.
+  function keep(was, now) {
+    if (!was) return;
+    const earlier = now.querySelector('.sg-earlier');
+    if (earlier && was.querySelector('.sg-earlier')?.open) earlier.open = true;
+    const cards = Array.from(now.querySelectorAll('[data-agent-suggestion]'));
+    was.querySelectorAll('[data-agent-suggestion]').forEach((node) => {
+      const next = cards.find((other) => other.dataset.suggestionId === node.dataset.suggestionId);
+      if (!next) return;
+      const error = node.querySelector('.curation-item-error');
+      if (node.dataset.busy === 'true' || node.querySelector('[data-agent-edit-form], .sg-updating')
+        || (error && !error.hidden && !next.classList.contains('sg-stale'))) next.replaceWith(node);
+    });
+    // What was said of one stays, with its undo, for as long as it's so.
+    now.querySelector('.curation-group-items').prepend(...Array.from(was.querySelectorAll('.sg-receipt'))
+      .filter((node) => node.dataset.phase && byId.get(node.dataset.suggestionId)?.status === node.dataset.phase));
   }
 
   // Handles clicks and submits inside the agents group; returns true when the
   // event was one of ours.
-  function handle(event, onChange, reload) {
+  function handle(event, tools) {
+    const {onChange, reload} = tools;
     const form = event.target.closest?.('[data-agent-edit-form]');
     if (event.type === 'submit' && form) {
       event.preventDefault();
@@ -761,7 +825,7 @@
       const value = card.kind === 'name'
         ? {text, mode: card.change_parts?.mode || 'replace'}
         : {text};
-      accept(node, value, onChange);
+      accept(node, value, tools);
       return true;
     }
     const keep = event.target.closest?.('[data-agent-keep]');
@@ -793,7 +857,7 @@
         loadMore(button, onChange);
         return true;
       case 'agent-accept':
-        accept(node, card?.kind === 'same_person' && keptId(card) ? {keep_id: keptId(card)} : undefined, onChange);
+        accept(node, card?.kind === 'same_person' && keptId(card) ? {keep_id: keptId(card)} : undefined, tools);
         return true;
       case 'agent-edit':
         if (card) replace(node, editHtml(card)).querySelector('[data-agent-edit-value]')?.focus();
@@ -802,10 +866,10 @@
         if (card) replace(node, pendingCardHtml(card));
         return true;
       case 'agent-dismiss':
-        act(node, 'dismiss', 'dismissed', onChange);
+        act(node, 'dismiss', 'dismissed', tools);
         return true;
       case 'agent-undo':
-        act(node, 'undo', 'undone', onChange);
+        act(node, 'undo', 'undone', tools);
         return true;
       case 'agent-stale-ok':
         if (node) node.remove();
@@ -817,5 +881,5 @@
     }
   }
 
-  global.CurationAgentSuggestions = {load, groupHtml, handle, pendingCount, setFacetTitles};
+  global.CurationAgentSuggestions = {load, groupHtml, keep, handle, pendingCount, setFacetTitles};
 })(window);

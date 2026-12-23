@@ -76,6 +76,7 @@ async function boot(state, {apps = [], enable = null, pairingResponse, pairingPo
   const popups = [];
   const notifications = [];
   const timers = new Map();
+  const trashed = new Set();
   let timerId = 0;
   const watched = journal || {now: '2026-09-24T12:00:00Z', today: '20260924', pairing: null, connections: []};
   // Stand-ins for the fields the page reads and writes by id; the page also listens on its agent filter.
@@ -181,17 +182,23 @@ async function boot(state, {apps = [], enable = null, pairingResponse, pairingPo
         const source = url.slice('/app/agents/api/memories/'.length).split('?')[0];
         const pages = memories?.pages?.[source] || [{memories: [], next: null, complete: true}];
         const before = new URL(url, 'http://journal').searchParams.get('before_segment');
-        const page = before ? pages.find(item => item.after === before) : pages[0];
-        return JSON.parse(JSON.stringify(page));
+        const page = !before ? pages[0] : pages.find(item => item.after === before)
+          // Any other place answers from there on, which is how one memory is looked up.
+          || {memories: pages.flatMap(item => item.memories).filter(memory => memory.segment < before), next: null, complete: true};
+        return JSON.parse(JSON.stringify({...page, memories: page.memories.filter(memory => !trashed.has(memory.segment))}));
       }
       // A delete moves the memory to the trash unless a test answers otherwise; a function may throw
       // a refusal (an error with a status) or no answer (a TypeError).
       if (url.startsWith('/app/transcripts/api/segment/') && method === 'DELETE') {
-        return deleteAnswer ? deleteAnswer(url) : {success: true, deleted: url.split('/').pop(), trash: {id: 'trash-1', erase_at: '2026-11-10T12:00:00Z'}};
+        const answered = deleteAnswer ? deleteAnswer(url) : {success: true, deleted: url.split('/').pop(), trash: {id: 'trash-1', erase_at: '2026-11-10T12:00:00Z'}};
+        trashed.add(url.split('/').pop());
+        return answered;
       }
       if (url === '/app/settings/api/trash/recover' && method === 'POST') {
         const ids = JSON.parse(options.body).ids;
-        return recoverAnswer ? recoverAnswer(ids) : {done: ids, failed: []};
+        const answered = recoverAnswer ? recoverAnswer(ids) : {done: ids, failed: []};
+        if (answered.done.length) trashed.clear();
+        return answered;
       }
       if (url.startsWith('/app/agents/api/activity')) return activity ? JSON.parse(JSON.stringify(activity)) : {entries: [], counts: {}, examination_complete: true};
       if (url === '/app/agents/api/enable') return {operation: method === 'POST' ? (enable || {phase: 'waiting', portal_url: 'https://services.example/consent'}) : (enable || null)};
@@ -216,14 +223,34 @@ async function boot(state, {apps = [], enable = null, pairingResponse, pairingPo
   };
   window.window = window;
   window.top = window;
+  // What the journal answers above goes out as replies, to the shell's own requests: an error with a
+  // status as a refusal in the journal's words, one that can't be read as such, any other as a lost reply.
+  const answer = window.apiJson;
+  window.fetch = async (url, options = {}) => {
+    try {
+      return new Response(JSON.stringify(await answer(url, options)));
+    } catch (error) {
+      if (error.cause === 'parse') return new Response('<not json>', {status: error.status});
+      if (!error.status) throw error;
+      return new Response(JSON.stringify({error: error.serverMessage || error.message, detail: error.rawDetail, reason_code: error.reasonCode}), {status: error.status});
+    }
+  };
+  window.solRouter = {navigate: url => { location.assigned = url; return true; }};
+  window.addEventListener = window.removeEventListener = () => {};
+  window.appEvents = {buildChanged: () => false, linkLost: () => false, onLink: () => () => {}, onConnectionState: () => () => {}, verify: async () => true, listen: () => () => {}};
   const document = {
+    hidden: false,
     createElement: markupNode,
     createTextNode(text) { const node = markupNode(); node.textContent = text; return node; },
     getElementById: id => (id === 'agents-view' ? view : fields[id] || null),
     querySelectorAll: () => [],
     addEventListener(name, listener) { (view.listeners[name] ||= []).push(listener); },
   };
-  const context = journalContext({window, document, navigator, location, URL, setTimeout: callback => { timerId += 1; timers.set(timerId, callback); return timerId; }, clearTimeout(id) { timers.delete(id); }, confirm: () => { throw new Error('browser confirm is forbidden'); }, prompt: () => { throw new Error('browser prompt is forbidden'); }, URLSearchParams, console});
+  const context = journalContext({window, document, navigator, location, URL, setTimeout: callback => { timerId += 1; timers.set(timerId, callback); return timerId; }, clearTimeout(id) { timers.delete(id); }, confirm: () => { throw new Error('browser confirm is forbidden'); }, prompt: () => { throw new Error('browser prompt is forbidden'); }, URLSearchParams, console, fetch: window.fetch, Response, Headers, AbortController, AbortSignal, DOMException, ReadableStream, TextDecoder});
+  for (const name of ['setTimeout', 'clearTimeout']) window[name] = context[name];
+  for (const name of ['api.js', 'store.js', 'continuity.js', 'writes.js']) {
+    vm.runInContext(fs.readFileSync(path.join(root, 'assets/static', name), 'utf8'), context, {filename: name});
+  }
   const hostJs = fs.readFileSync(path.join(root, 'assets/static/journal-web-host.js'), 'utf8');
   const navJs = fs.readFileSync(path.join(root, 'assets/static/external-navigation.js'), 'utf8');
   vm.runInContext(hostJs, context, {filename: 'journal-web-host.js'});
@@ -259,6 +286,7 @@ async function boot(state, {apps = [], enable = null, pairingResponse, pairingPo
     clearInterval() {},
     visibleInterval: () => () => {},
     on() { return () => {}; },
+    onReturn: () => () => {},
     ready() {},
     onDispose(fn) { disposers.push(fn); },
     history: {push() {}, replace(url) { location.hash = ''; location.replaced = url; }},
@@ -1102,7 +1130,7 @@ async function test(name, body) {
     const lockedLocal = {generation: 1, expires_at: '2026-09-24T12:10:00Z', locked: true, door: 'local'};
     const {view: v3, click: c3, notifications: n3} = await boot(
       baseState({...door({listening: true}), pairing: lockedLocal}),
-      {journal: {now: '2026-09-24T12:00:00Z', today: '20260924', pairing: lockedLocal, connections: []}, pairingPostError: Object.assign(new Error('mint failed'), {serverMessage: 'mint failed'})},
+      {journal: {now: '2026-09-24T12:00:00Z', today: '20260924', pairing: lockedLocal, connections: []}, pairingPostError: Object.assign(new Error('mint failed'), {status: 400, reasonCode: 'pairing_create_failed'})},
     );
     await c3({action: 'connect'});
     await c3({agent: 'claude-code'});
@@ -1346,7 +1374,8 @@ async function test(name, body) {
       ['locked', journal => { journal.pairing = {...journal.pairing, locked: true}; }],
     ]) {
       const journal = watching('local');
-      const {view, click, calls, tick} = await boot(baseState(door({listening: true})), {journal});
+      const made = {code: 'K7Q2M9XA', expires_at: '2026-09-24T12:10:00Z', now: '2026-09-24T12:00:00Z', generation: 1, door: 'local'};
+      const {view, click, calls, tick} = await boot(baseState(door({listening: true})), {journal, pairingResponse: made});
       await click({action: 'connect'});
       await click({agent: 'claude-code'});
       await click({action: 'new-code'});
@@ -1370,6 +1399,7 @@ async function test(name, body) {
         await click({agent: 'claude-code'});
       } else {
         assert(!watchedAfter, `${phase}: a code that opens nothing more is not watched`);
+        made.generation = journal.pairing.generation + 1;
         await click({action: 'new-code'});
       }
       has(view, 'class="copy-code"', `${phase}: a new code starts over`);
@@ -1670,7 +1700,9 @@ async function test(name, body) {
     const agents = [{source, count: 1, latest_at: '2026-11-03T16:42:00Z', label: 'Claude'}];
     const page = {memories: [{day: '20261103', stream, segment: '094200_1', created_at: '2026-11-03T16:42:00Z', content: 'kept or not'}], next: null, complete: true};
     const place = `20261103/${stream}/094200_1`;
-    const refused = () => { throw Object.assign(new Error('refused'), {status: 409}); };
+    // Refused before anything moved, in the journal's words.
+    const refused = () => { throw Object.assign(new Error('held, and nothing was deleted'), {status: 409, reasonCode: 'segment_delete_held'}); };
+    const broken = () => { throw Object.assign(new Error('later work failed'), {status: 500}); };
     const silent = () => { throw new TypeError('Failed to fetch'); };
     const unreadable = () => { throw Object.assign(new Error('Malformed server response'), {status: 200, cause: 'parse'}); };
     const run = async ({deleteAnswer, recoverAnswer, erase = false, journalClock}) => {
@@ -1681,11 +1713,11 @@ async function test(name, body) {
       else await booted.click({memoryConfirm: '1'});
       return booted;
     };
-    const check = (notice, kind, {settled = false, buttons = [], date = ''} = {}) => {
+    const check = (notice, kind, {settled = false, buttons = [], date = '', message} = {}) => {
       const copy = TRASH_COPY.receipt[kind];
       assert.strictEqual(notice.app, 'agents', kind);
       assert.strictEqual(notice.title, copy.title, kind);
-      assert.strictEqual(notice.message, kind === 'moved' && date ? `erases ${date} unless you recover it.` : copy.message, kind);
+      assert.strictEqual(notice.message, kind === 'moved' && date ? `erases ${date} unless you recover it.` : message ?? copy.message, kind);
       assert.strictEqual(notice.autoDismiss, settled ? 10000 : undefined, `${kind}: only a settled receipt dismisses itself`);
       assert.deepStrictEqual([...notice.buttons].map(button => button.label), buttons, kind);
     };
@@ -1705,29 +1737,33 @@ async function test(name, body) {
     check(moved.notifications.at(-1), 'recovered', {settled: true});
 
     // Recover that didn't work, or got no answer.
-    for (const [recoverAnswer, kind, buttons] of [
-      [ids => ({done: [], failed: [{id: ids[0], reason: 'synthetic reason'}]}), 'recoverFailed', [TRASH_COPY.buttons.openTrash]],
-      [refused, 'recoverFailed', [TRASH_COPY.buttons.openTrash]],
-      [silent, 'noAnswerRecover', []],
+    const openTrash = [TRASH_COPY.buttons.openTrash];
+    const unsettled = journalContext({}).JournalI18n.renderEnglish('journal.window.shared.write.unconfirmed');
+    for (const [recoverAnswer, kind, message] of [
+      [ids => ({done: [], failed: [{id: ids[0], reason: 'synthetic reason'}]}), 'recoverFailed', 'synthetic reason'],
+      [ids => ({done: [], failed: [{id: ids[0], reason: 'a_code', detail: {code: 'a_code'}}]}), 'recoverFailed'],
+      [broken, 'noAnswerRecover', unsettled],
+      [silent, 'noAnswerRecover', unsettled],
     ]) {
       const booted = await run({recoverAnswer});
       await booted.notifications.at(-1).buttons[0].onClick();
       await settle();
-      check(booted.notifications.at(-1), kind, {buttons});
+      check(booted.notifications.at(-1), kind, {buttons: openTrash, message});
       lacks(booted.view, 'kept or not');
     }
 
     // Each answer to the delete itself; the row leaves only when the journal changed.
-    for (const [deleteAnswer, erase, kind, gone, buttons, settled] of [
+    for (const [deleteAnswer, erase, kind, gone, buttons, message] of [
       [() => ({success: true, deleted: '094200_1', erased: false, erase_failed: true, trash: {id: 'trash-1', erase_at: '2026-11-10T12:00:00Z'}}), true, 'eraseFailed', true, [TRASH_COPY.buttons.openTrash]],
-      [refused, false, 'moveRefused', false, []],
-      [refused, true, 'eraseRefused', false, []],
-      [silent, false, 'noAnswerMove', false, []],
-      [silent, true, 'noAnswerErase', false, []],
-      [unreadable, false, 'noAnswerMove', false, []],
+      [refused, false, 'moveRefused', false, [], 'held, and nothing was deleted'],
+      [refused, true, 'eraseRefused', false, [], 'held, and nothing was deleted'],
+      [silent, false, 'noAnswerMove', false, openTrash, unsettled],
+      [silent, true, 'noAnswerErase', false, openTrash, unsettled],
+      [unreadable, false, 'noAnswerMove', false, openTrash, unsettled],
+      [broken, false, 'noAnswerMove', false, openTrash, unsettled],
     ]) {
       const booted = await run({deleteAnswer, erase});
-      check(booted.notifications.at(-1), kind, {buttons, settled});
+      check(booted.notifications.at(-1), kind, {buttons, message});
       (gone ? lacks : has)(booted.view, 'kept or not', `${kind}: the row leaves only when the journal changed`);
     }
   });

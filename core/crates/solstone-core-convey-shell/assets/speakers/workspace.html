@@ -2088,11 +2088,25 @@ function speakersContext(route) {
   };
 }
 
+// The address whose state the view on the page has.
+let stateHeld = '';
+
 function stateUrl(context) {
   const params = new URLSearchParams();
   if (context.speakerFilter) params.set('speaker', context.speakerFilter);
   const suffix = params.toString() ? `?${params}` : '';
   return `/app/speakers/api/state${suffix}`;
+}
+
+const SEGMENT_PAGE = 20;
+
+function segmentsUrl(context, limit, offset) {
+  const params = new URLSearchParams({
+    limit: String(limit),
+    offset: String(offset)
+  });
+  if (context.speakerFilter) params.set('speaker', context.speakerFilter);
+  return `/app/speakers/api/segments/${context.day}?${params.toString()}`;
 }
 
 function isRead(opts) {
@@ -2133,6 +2147,138 @@ function rememberOwnScroll(y) {
   while (ownScrolls.size > OWN_SCROLLS) ownScrolls.delete(ownScrolls.keys().next().value);
 }
 
+// What a change that isn't saved says: the journal's own reason, or that
+// nobody can tell yet. `fallback` is for an answer that gives none.
+function notSavedText(result, fallback = window.JournalI18n.render('journal.window.shared.api.request.failed')) {
+  return window.SolWrites.unsettledText(result.state)
+    || (typeof result.error?.serverMessage === 'string' && result.error.serverMessage.trim())
+    || fallback;
+}
+
+// For an ending with no place left on the page. `item` is what it was about,
+// in the view's words, and `where` the address it was made at. Returns the
+// notice's id, to take it away once the change is known.
+function notifyNotSaved(text, item, where = window.location.pathname) {
+  return window.AppServices.notifications.show({ icon: 'triangle-alert', title: text, message: item, action: where });
+}
+
+function postJson(payload) {
+  return {
+    method: 'POST',
+    noAuthRedirect: true,
+    ...(payload === undefined ? {} : { headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(payload) }),
+  };
+}
+
+// What is there right before a change goes out, for one that is told by
+// comparing with it. Without that nothing is sent. The owner may leave
+// meanwhile, and the change they pressed still goes.
+async function readFirst(url) {
+  try {
+    return await window.apiJson(url, { scope: 'shell' });
+  } catch (cause) {
+    throw Object.assign(new window.ApiError({
+      status: 0, statusText: '', serverMessage: window.SolWrites.unsettledText('not_sent'), url, cause, timestamp: Date.now(),
+    }), { unsent: true });
+  }
+}
+
+// Changes nobody could speak for yet, by subject. `from` names the read of the
+// view's own that can show one, and `seen` finds it there; on a return any other
+// is asked by its `check`. Once one shows, it ends as a late yes does, and the
+// same press is a new change.
+const openDoubts = new Map();
+
+function doubtShown(subject, doubt) {
+  if (openDoubts.get(subject) !== doubt) return;
+  openDoubts.delete(subject);
+  window.SolWrites.settled({ view: 'speakers' }, subject);
+  doubt.late?.({ state: 'saved', since: doubt.since });
+}
+
+// Asks about those the page's own reads don't show. No answer leaves them open.
+function askDoubts(showing) {
+  return Promise.allSettled(Array.from(openDoubts, async ([subject, doubt]) => {
+    if (!doubt.check || showing(doubt.from)) return;
+    if (doubt.shown(await doubt.check()) === true) doubtShown(subject, doubt);
+  }));
+}
+
+// Finds the control that takes a control's place once its part is drawn again.
+const PLACE_MARKS = ['data-cluster-id', 'data-spk-entity-id', 'data-id', 'data-segment-identity'];
+function samePlace(node) {
+  if (!node || node === document.body) return () => null;
+  if (node.id) return () => document.getElementById(node.id);
+  const mark = PLACE_MARKS.find((name) => node.closest(`[${name}]`));
+  const value = mark && node.closest(`[${mark}]`).getAttribute(mark);
+  const alike = () => {
+    const root = mark ? Array.from(document.querySelectorAll(`[${mark}]`)).find((one) => one.getAttribute(mark) === value) : document;
+    return Array.from(root?.querySelectorAll(node.tagName) || []).filter((one) => one.className === node.className);
+  };
+  const index = alike().indexOf(node);
+  return () => alike()[index] || null;
+}
+
+// The changes to the owner's saved voice, and what the voice's status says
+// once each is made. `before` is the status right before it was sent.
+const OWNER_STATUS_URL = '/app/speakers/api/owner/status';
+const OWNER_VOICE_CHANGES = {
+  confirm: { url: '/app/speakers/api/owner/confirm', shown: (now) => now.status === 'confirmed' },
+  reject: { url: '/app/speakers/api/owner/reject', shown: (now) => now.status === 'none' && now.reason === 'cooldown' },
+  'set-aside': { url: '/app/speakers/api/owner/set-aside', shown: (now) => now.status === 'no_cluster' },
+  undo: { url: '/app/speakers/api/owner/undo', shown: (now) => now.status !== 'confirmed', already: 'speaker_owner_voice_missing' },
+  build: { url: '/app/speakers/api/owner/build-from-tags', shown: (now) => now.status === 'confirmed', limitMs: 300000 },
+  rebuild: {
+    url: '/app/speakers/api/owner/rebuild',
+    shown: (now, before) => now.status === 'confirmed'
+      && now.centroid_metadata?.last_refreshed_at !== before.centroid_metadata?.last_refreshed_at,
+    limitMs: 300000,
+  },
+};
+// A failed command and a busy voice can both come after the voice was written.
+// The browser can also send one press twice by itself, and the answer is then
+// the second one's: the candidate it was about is no longer there.
+const OWNER_VOICE_REFUSALS = [
+  'missing_request_body', 'invalid_json_request', 'missing_required_field', 'invalid_request_value',
+  'speaker_owner_identity_invalid', 'speaker_candidate_stale_version', 'speaker_candidate_unverified',
+];
+
+// What a line refuses before it changes anything. `owner_line_unsaved` isn't
+// one: it can come after a change that couldn't be put back. Busy and not found
+// aren't either: they can answer a second copy of the same press.
+const LINE_REFUSALS = [
+  'missing_request_body', 'invalid_json_request', 'missing_required_field', 'invalid_request_value',
+  'speaker_not_person', 'entity_blocked', 'speaker_owner_identity_invalid', 'owner_line_answers_unreadable',
+  'owner_line_empty', 'owner_line_id_mismatch', 'owner_line_invalid', 'owner_line_merge_recovery_pending',
+  'owner_line_owner_not_admitted', 'owner_line_owner_only', 'owner_line_people_unreadable',
+  'owner_line_person_unavailable', 'owner_line_segment_unavailable', 'owner_line_source_unsupported',
+  'owner_line_speaker_invalid', 'owner_line_wrong_source',
+];
+
+function changeOwnerVoice(run, action, { payload, draw }) {
+  const { url, shown, limitMs, already } = OWNER_VOICE_CHANGES[action];
+  let before = null;
+  // A voice that was so before the change went out says nothing about it.
+  const seen = (now) => before !== null && !shown(before, before) && shown(now, before);
+  return run.settle({
+    subject: 'owner-voice',
+    intent: JSON.stringify([action, payload ?? null]),
+    kind: action,
+    send: async () => {
+      before = await readFirst(OWNER_STATUS_URL);
+      return run.read(url, postJson(payload));
+    },
+    refused: ({ unsent, reasonCode }) => unsent === true || reasonCode === already || OWNER_VOICE_REFUSALS.includes(reasonCode),
+    check: () => run.read(OWNER_STATUS_URL, { fresh: true }),
+    shown: seen,
+    from: OWNER_STATUS_URL,
+    seen,
+    limitMs,
+    // Removed before, it is as asked.
+    draw: (result) => draw(already && result.error?.reasonCode === already ? { state: 'saved', earlier: true } : result),
+  }, window.JournalI18n.render('journal.window.speakers.copy.overview.your.voice.header'));
+}
+
 // One run of a mode: its listeners, timers, reads and writes go through the
 // mount's ctx and end with the run. A read is the store's. A write is never
 // cut short, and its answer, like a read's, draws nothing once the run has
@@ -2144,6 +2290,14 @@ function openRun(ctx, arrival) {
   const timers = new Set();
   const undo = [];
   const afterReady = [];
+  // What the page shows, by name, and which of it a rest has left behind.
+  let shown = {};
+  let showing = () => false;
+  let stale = new Set();
+  const begun = new Map();
+  let turn = 0;
+  let holds = 0;
+  let asking = false;
   let ended = false;
   let readied = false;
   const over = () => ended || ctx.disposed;
@@ -2165,6 +2319,21 @@ function openRun(ctx, arrival) {
     return response;
   });
   const joined = (signal) => window.SolStore.eitherSignal(signal || null, abort.signal);
+  async function readAgain() {
+    const waits = () => holds > 0 || over() || window.solContinuity.resting() || !Array.from(stale).some((name) => shown[name]);
+    if (asking || waits()) return;
+    asking = true;
+    await askDoubts(showing);
+    asking = false;
+    if (waits()) return;
+    const place = samePlace(document.activeElement);
+    await Promise.allSettled(Array.from(stale, (name) => {
+      if (!stale.has(name) || !shown[name]) return undefined;
+      stale.delete(name);
+      return shown[name]({ again: true });
+    }));
+    if (!over() && (!document.activeElement || document.activeElement === document.body)) focusQuietly(place());
+  }
   const run = {
     get disposed() { return over(); },
     get route() { return ctx.route; },
@@ -2192,6 +2361,37 @@ function openRun(ctx, arrival) {
       timers.delete(id);
       ctx.clearTimeout(id);
     },
+    // Runs while the page is in view, one at a time.
+    visibleInterval(fn, ms) {
+      if (over()) return () => {};
+      let running = false;
+      const stop = ctx.visibleInterval(async () => {
+        if (running) return;
+        running = true;
+        try { await fn(); } finally { running = false; }
+      }, ms);
+      offs.add(stop);
+      return () => { offs.delete(stop); stop(); };
+    },
+    // What the page shows, by name, each with its read. Whenever the page is
+    // back each is read again, once, under what is open and typed on it. That
+    // waits for a change still out and for an open question, and a read made
+    // since counts. One without a read of its own is read by another of them.
+    // `from` tells whether one of them reads what it names.
+    shows(reads, from) {
+      shown = reads;
+      showing = from;
+      if (window.solContinuity.resting()) stale = new Set(Object.keys(reads));
+    },
+    began(name) {
+      turn += 1;
+      begun.set(name, turn);
+      if (!window.solContinuity.resting()) stale.delete(name);
+    },
+    due: (name) => stale.has(name),
+    // Whether that was read again since the change ended as `result` was left
+    // open. Then nothing reads it once more for it.
+    readSince: ({ since }, name) => since !== undefined && (begun.get(name) || 0) > since,
     apiJson(url, opts) {
       if (over()) return never();
       if (!isRead(opts)) return guard(window.apiJson(url, opts));
@@ -2203,6 +2403,55 @@ function openRun(ctx, arrival) {
       return guardResponse(ctx.fetch(input, Object.assign({}, init, { signal: joined(init && init.signal) })));
     },
     settled: guard,
+    read: (url, options) => ctx.read(url, options),
+    // What a read of the view's own shows settles the changes it shows.
+    showed(from, read) {
+      openDoubts.forEach((doubt, subject) => { if (doubt.from === from && doubt.seen(read) === true) doubtShown(subject, doubt); });
+    },
+    // A change, through the shared write helper on the mount's ctx, which can
+    // outlast this run: a day step ends one and starts the next. `draw` says
+    // what became of it, and again when that is known only later. It answers
+    // false when the page has no place left for it. Then, and once the run has
+    // ended, an ending that isn't saved goes to a notice that names `item`,
+    // until it is known. `from` names the view's own read that can show the
+    // change, and `seen` finds it there.
+    async settle({ from, seen, draw, fallback, where = window.location.pathname, ...change }, item) {
+      if (over()) return;
+      const { subject } = change;
+      const before = openDoubts.get(subject);
+      openDoubts.delete(subject);
+      let sent = false;
+      let unsaid = null;
+      const tell = async (ending) => {
+        if (unsaid) window.AppServices.notifications.dismiss(unsaid);
+        unsaid = null;
+        if (ending.state === 'dropped') return;
+        const result = ending.error?.unsent ? { ...ending, state: 'not_sent' } : ending;
+        const drawn = over() ? false : await draw(result);
+        if (drawn === false && result.state !== 'saved' && !ctx.disposed) unsaid = notifyNotSaved(notSavedText(result, fallback), item, where);
+      };
+      holds += 1;
+      try {
+        const result = await window.SolWrites.settle(ctx, {
+          ...change,
+          send: () => { sent = true; return change.send(); },
+          late: (ending) => { openDoubts.delete(subject); tell(ending); },
+        });
+        if (sent && result.state === 'unconfirmed') {
+          const open = { from, seen, check: change.check, shown: change.shown, late: tell, since: turn };
+          openDoubts.set(subject, open);
+          // A view that has gone reads and draws nothing any more.
+          ctx.onDispose(() => { open.check = open.late = null; });
+        } else if (!sent && before && result.state !== 'saved') {
+          // Unsent, it leaves the one before it as open as it was.
+          openDoubts.set(subject, before);
+        }
+        await tell(result);
+      } finally {
+        holds -= 1;
+        readAgain();
+      }
+    },
     reportReady(state) {
       ctx.ready(state);
       if (readied) return;
@@ -2216,16 +2465,10 @@ function openRun(ctx, arrival) {
       if (arrival && !readied) afterReady.push(fn);
       else fn();
     },
-    // One of the view's own entries. A page that has learned the journal is
-    // another build loads the address as a new page instead.
+    // One of the view's own entries.
     pushOwn(url) {
-      if (window.appEvents?.buildChanged?.()) {
-        window.location.assign(url);
-        return false;
-      }
       rememberOwnScroll(window.scrollY || 0);
       ctx.history.push(url);
-      return true;
     },
     restoreOwnScroll() {
       const id = entryIdNow();
@@ -2255,6 +2498,8 @@ function openRun(ctx, arrival) {
       afterReady.length = 0;
     },
   };
+  offs.add(ctx.onReturn(readAgain));
+  offs.add(window.solContinuity.onReturn(() => {}, { onRest: () => { stale = new Set(Object.keys(shown)); } }));
   return run;
 }
 
@@ -2358,6 +2603,7 @@ function runDay(ctx, page) {
   let detailExpanded = false;
   let ownerDetectionInFlight = false;
   let ownerStatusData = null;
+  let ownerDrawn = '';
   let ownerTeachState = null;
   let ownerTeachPrincipalId = null;
   // Teach-start intent drives sessions; handoff generation preserves explicit #owner-teach visibility.
@@ -2376,6 +2622,7 @@ function runDay(ctx, page) {
   let segmentsRequestSeq = 0;
   let segmentSpeakersRequestSeq = 0;
   let reviewRequestSeq = 0;
+  let reviewDrawn = '';
   let ownerRevealPendingSource = null;
   let ownerRevealShown = false;
   let whoIsThisSheet = null;
@@ -2498,7 +2745,8 @@ function runDay(ctx, page) {
   function pushOwnHash(hash) {
     if (!ctx.here()) return;
     const url = `${window.location.pathname}${window.location.search}#${hash}`;
-    if (ctx.pushOwn(url)) actedOn = window.location.href;
+    ctx.pushOwn(url);
+    actedOn = window.location.href;
   }
 
   // Focus a move or a redraw left nowhere goes to the open segment, else to
@@ -2652,6 +2900,11 @@ function runDay(ctx, page) {
       copy: SPK_COPY,
       context: page.context,
       apiJson,
+      read: ctx.read,
+      settle: ctx.settle,
+      began: ctx.began,
+      notSavedText,
+      notify: notifyNotSaved,
       logError: window.logError,
       formatDateShort: window.formatDateShort,
       onThisIsMe: () => {
@@ -2668,6 +2921,7 @@ function runDay(ctx, page) {
       onDismissed: ({ clusterId }) => {
         removeDiscoveryCluster(clusterId);
       },
+      onDoubt: () => { if (!ctx.due('discovery')) checkDiscovery(); },
       onFullyRestoredUndo: async () => {
         await refreshWhoIsThisDayContext();
       },
@@ -2683,14 +2937,26 @@ function runDay(ctx, page) {
     });
   }
 
-  async function checkOwnerStatus() {
+  async function checkOwnerStatus({ again = false } = {}) {
+    ctx.began('owner');
     const requestSeq = ++ownerStatusRequestSeq;
     const requestGeneration = ownerTeachHandoffGeneration;
     const stale = () => requestSeq !== ownerStatusRequestSeq || requestGeneration !== ownerTeachHandoffGeneration;
     try {
       const data = await apiJson('/app/speakers/api/owner/status');
       if (stale()) return;
+      const read = JSON.stringify(data);
+      const same = again && read === ownerDrawn;
       ownerStatusData = data;
+      ownerDrawn = read;
+      ctx.showed(OWNER_STATUS_URL, data);
+      if (!isUndoRelabelClearing(data)) stopDayOwnerPoll();
+      // The card stays as it is, with what is open or playing on it.
+      if (same && !ownerRevealPendingSource) {
+        if (data.status === 'needs_detection' && !ownerDetectionInFlight) detectOwnerVoice();
+        if (ctx.due('discovery') && discoveryBanner.style.display !== 'none') checkDiscovery({ again });
+        return data;
+      }
       if (data.status === 'confirmed') {
         ownerDetectionInFlight = false;
         const revealSource = ownerRevealPendingSource;
@@ -2735,19 +3001,7 @@ function runDay(ctx, page) {
         } else {
           renderOwnerNotReady(data);
         }
-        if (data.status === 'needs_detection' && !ownerDetectionInFlight) {
-          ownerDetectionInFlight = true;
-          apiJson('/app/speakers/api/owner/detect', { method: 'POST' })
-            .then(() => {
-              ownerDetectionInFlight = false;
-              checkOwnerStatus();
-            })
-            .catch((err) => {
-              ownerDetectionInFlight = false;
-              renderOwnerBanner(window.JournalI18n.render('journal.window.speakers.voice.analysis.error', [['detail', (typeof err?.serverMessage === 'string' && err.serverMessage.trim()) || window.JournalI18n.render('journal.window.shared.api.request.failed')]]));
-              window.logError(err, { context: 'speakers: owner detect failed' });
-            });
-        }
+        if (data.status === 'needs_detection' && !ownerDetectionInFlight) detectOwnerVoice();
         return data;
       }
 
@@ -2799,11 +3053,90 @@ function runDay(ctx, page) {
       return data;
     } catch (err) {
       if (stale()) return;
+      // What an earlier read drew stays, and it is read again on return.
+      if (ownerStatusData && window.readOutcome(err) === 'transient') return;
+      ownerDrawn = '';
       ownerDetectionInFlight = false;
       hideDiscovery();
       renderOwnerBanner(window.JournalI18n.render('journal.window.speakers.owner.status.error', [['detail', (typeof err?.serverMessage === 'string' && err.serverMessage.trim()) || window.JournalI18n.render('journal.window.shared.api.request.failed')]]));
       window.logError(err, { context: 'speakers: checkOwnerStatus failed' });
     }
+  }
+
+  // Why something about the owner's voice isn't done, as a line in the card
+  // it was pressed in.
+  function showOwnerNote(text) {
+    const panel = ownerBanner.querySelector('.spk-owner-panel');
+    if (!panel) {
+      renderOwnerBanner(text);
+      return;
+    }
+    let note = panel.querySelector('[data-owner-note]');
+    if (!note) {
+      note = document.createElement('div');
+      note.className = 'spk-owner-notice';
+      note.dataset.ownerNote = '';
+      note.setAttribute('role', 'alert');
+      panel.appendChild(note);
+    }
+    note.textContent = text;
+  }
+
+  // Changes the owner's voice from the day's card. Until it is answered the
+  // card's buttons wait, and an ending that isn't saved is a line on it.
+  async function changeVoice(action, payload, done) {
+    const buttons = Array.from(ownerBanner.querySelectorAll('button')).filter((btn) => !btn.disabled);
+    buttons.forEach((btn) => { btn.disabled = true; });
+    await changeOwnerVoice(ctx, action, { payload, draw: async (result) => {
+      if (result.state === 'saved') {
+        await done(result);
+        // The card before is still there if its next read was lost.
+        buttons.forEach((btn) => { btn.disabled = false; });
+        return;
+      }
+      window.logError(result.error || new Error(result.state), { context: `speakers: owner ${action} failed` });
+      // A card the journal no longer agrees with is read again first.
+      if (result.state === 'refused') await checkOwnerStatus();
+      buttons.forEach((btn) => { btn.disabled = false; });
+      showOwnerNote(notSavedText(result));
+    } });
+  }
+
+  // Reads the voice's status after a change, unless a read just showed it.
+  function ownerStatusAfter(result) {
+    return ctx.readSince(result, 'owner') ? undefined : checkOwnerStatus();
+  }
+
+  // The journal looks for the owner's voice when a read says it hasn't yet.
+  async function detectOwnerVoice() {
+    ownerDetectionInFlight = true;
+    const draw = (result) => {
+      // Without an answer it may still be looking, and isn't asked to again here.
+      ownerDetectionInFlight = result.state === 'unconfirmed';
+      if (result.state === 'saved') {
+        ownerStatusAfter(result);
+        return;
+      }
+      const text = notSavedText(result);
+      showOwnerNote(window.SolWrites.unsettledText(result.state)
+        ? text
+        : window.JournalI18n.render('journal.window.speakers.voice.analysis.error', [['detail', text]]));
+      window.logError(result.error || new Error(result.state), { context: 'speakers: owner detect failed' });
+    };
+    await ctx.settle({
+      subject: 'owner-detect',
+      intent: 'detect',
+      kind: 'detect',
+      repeatable: true,
+      send: () => ctx.read('/app/speakers/api/owner/detect', postJson()),
+      refused: ['speaker_owner_identity_invalid'],
+      check: () => ctx.read(OWNER_STATUS_URL, { fresh: true }),
+      shown: (now) => now.status !== 'needs_detection',
+      from: OWNER_STATUS_URL,
+      seen: (now) => now.status !== 'needs_detection',
+      limitMs: 300000,
+      draw,
+    }, SPK_COPY.SPK_OVERVIEW_YOUR_VOICE_HEADER || '');
   }
 
   function renderOwnerBanner(message) {
@@ -2931,7 +3264,7 @@ function runDay(ctx, page) {
       const firstIdx = Array.from(playableIndices)[0];
       const sample = samples[firstIdx];
       if (!sample) return;
-      submitOwnerCandidateAction('/app/speakers/api/owner/confirm', {
+      submitOwnerCandidateAction('confirm', {
         version: version,
         day: sample.day,
         stream_layout: sample.stream_layout,
@@ -2944,11 +3277,11 @@ function runDay(ctx, page) {
     });
 
     document.getElementById('spkOwnerReject')?.addEventListener('click', () => {
-      submitOwnerCandidateAction('/app/speakers/api/owner/reject', { version });
+      submitOwnerCandidateAction('reject', { version });
     });
 
     document.getElementById('spkOwnerSetAside')?.addEventListener('click', () => {
-      submitOwnerCandidateAction('/app/speakers/api/owner/set-aside', { version });
+      submitOwnerCandidateAction('set-aside', { version });
     });
 
     document.getElementById('spkOwnerTeachInstead')?.addEventListener('click', navigateToOwnerHelp);
@@ -3154,20 +3487,24 @@ function runDay(ctx, page) {
     return { show, nextLatchShown: latchShown === true || show };
   }
 
-  function classifyOwnerTeachResult(reasonCode, ownerBootstrapOutcome) {
+  function classifyOwnerTeachResult(ownerBootstrapOutcome, status) {
     if (ownerBootstrapOutcome === 'built') {
       return { kind: 'built', copyKey: '', advancesMomentum: false };
     }
     if (ownerBootstrapOutcome === 'already_built') {
       return { kind: 'already_built', copyKey: '', advancesMomentum: false };
     }
+    // Already the owner's from an earlier press: there was nothing to teach.
+    if (status === 'already_assigned') {
+      return { kind: 'assigned', copyKey: '', advancesMomentum: true };
+    }
     if (ownerBootstrapOutcome === 'refused') {
       return { kind: 'refused', copyKey: '', advancesMomentum: false };
     }
-    if (ownerBootstrapOutcome === 'busy' || reasonCode === 'speaker_voiceprint_busy') {
+    if (ownerBootstrapOutcome === 'busy') {
       return { kind: 'busy', copyKey: 'SPK_OWNER_TEACH_BUSY', advancesMomentum: false };
     }
-    if (ownerBootstrapOutcome === 'failed' || ownerBootstrapOutcome === 'not_attempted' || reasonCode) {
+    if (ownerBootstrapOutcome === 'failed' || ownerBootstrapOutcome === 'not_attempted') {
       return { kind: 'failed', copyKey: 'SPK_OWNER_TEACH_FAILED', advancesMomentum: false };
     }
     return { kind: 'assigned', copyKey: '', advancesMomentum: true };
@@ -3208,7 +3545,7 @@ function runDay(ctx, page) {
     return rendered || renderOwnerColdStartDiagnostics(data);
   }
 
-  let dayRelabelPollTimer = null;
+  let stopOwnerPoll = null;
 
   function isUndoRelabelClearing(data) {
     return Boolean(
@@ -3218,10 +3555,12 @@ function runDay(ctx, page) {
   }
 
   function scheduleDayOwnerPoll(data) {
-    clearTimeout(dayRelabelPollTimer);
-    if (isUndoRelabelClearing(data)) {
-      dayRelabelPollTimer = setTimeout(() => { checkOwnerStatus(); }, 5000);
-    }
+    if (isUndoRelabelClearing(data)) stopOwnerPoll ||= ctx.visibleInterval(checkOwnerStatus, 5000);
+  }
+
+  function stopDayOwnerPoll() {
+    stopOwnerPoll?.();
+    stopOwnerPoll = null;
   }
 
   function ownerTeachProgressNote(redo) {
@@ -3300,19 +3639,7 @@ function runDay(ctx, page) {
     if (!undoClearing) {
       document.getElementById('spkOwnerHelp')?.addEventListener('click', navigateToOwnerHelp);
     }
-    document.getElementById('spkOwnerBuildFromTags')?.addEventListener('click', event => {
-      const btn = event.currentTarget;
-      btn.disabled = true;
-      apiJson('/app/speakers/api/owner/build-from-tags', { method: 'POST' })
-        .then(() => {
-          checkOwnerStatus();
-        })
-        .catch((err) => {
-          btn.disabled = false;
-          renderOwnerBanner(SPK_COPY.SPK_OWNER_BUILD_FAILED || '');
-          window.logError(err, { context: 'speakers: owner build from tags failed' });
-        });
-    });
+    document.getElementById('spkOwnerBuildFromTags')?.addEventListener('click', () => changeVoice('build', undefined, ownerStatusAfter));
   }
 
   function renderOwnerTeachProgress(data) {
@@ -3408,6 +3735,9 @@ function runDay(ctx, page) {
       : (SPK_COPY.SPK_OWNER_TEACH_TITLE || '');
     const teachNote = ownerTeachProgressNote(Boolean(ownerTeachState.redo));
     const showingRefusal = Boolean(ownerTeachState.redoRefusal);
+    // The same statement drawn again goes on playing where it was.
+    const audioBefore = document.getElementById('spkOwnerTeachAudio');
+    const keyBefore = audioBefore?.closest('.spk-owner-teach-card')?.dataset.ownerTeachKey;
     ownerBanner.innerHTML = `
       <div class="spk-owner-panel">
         <div class="spk-owner-title">${escapeHtml(teachHeading)}</div>
@@ -3445,6 +3775,7 @@ function runDay(ctx, page) {
         </div>` : ''}
       </div>
     `;
+    if (keyBefore && keyBefore === current?.owner_teach_key) document.getElementById('spkOwnerTeachAudio')?.replaceWith(audioBefore);
     attachOwnerTeachHandlers();
   }
 
@@ -3467,9 +3798,7 @@ function runDay(ctx, page) {
     });
     document.getElementById('spkOwnerTeachSetAside')?.addEventListener('click', () => {
       const ver = ownerTeachState?.statusData?.version || ownerStatusData?.version;
-      ownerTeachState = null;
-      ownerTeachStartRequested = false;
-      submitOwnerCandidateAction('/app/speakers/api/owner/set-aside', { version: ver });
+      submitOwnerCandidateAction('set-aside', { version: ver });
     });
     document.getElementById('spkOwnerTeachPause')?.addEventListener('click', pauseOwnerTeachSession);
     document.getElementById('spkOwnerRedoSave')?.addEventListener('click', submitOwnerRedo);
@@ -3636,94 +3965,90 @@ function runDay(ctx, page) {
     const principalId = ownerTeachPrincipalId || principalEntityId();
     if (!ownerTeachState || !current || !principalId) return;
     ownerBanner.querySelectorAll('button').forEach(btn => { btn.disabled = true; });
-    try {
-      const result = await apiJson('/app/speakers/api/assign-attribution', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({
-          day: current.day,
-          stream_layout: decodeSegmentLayout(current.stream_layout, true),
-          stream: current.stream,
-          segment_key: current.segment_key,
-          source: current.source,
-          sentence_id: current.id,
-          speaker: principalId,
-          teach_voice: true,
-        }),
-      });
-      let classification = classifyOwnerTeachResult(null, result.owner_bootstrap_outcome);
+    ownerTeachState.notice = '';
+    ownerTeachState.noticeKind = '';
+    const session = ownerTeachRequestId;
+    // Still the session and the statement the owner pressed on.
+    const here = () => Boolean(ownerTeachState) && ownerTeachRequestId === session
+      && ownerTeachCurrentItem()?.owner_teach_key === current.owner_teach_key;
+    const line = { day: current.day, seg: { stream_layout: current.stream_layout, stream: current.stream, key: current.segment_key }, source: current.source, id: current.id };
+    const draw = async (result) => {
+      if (result.state !== 'saved') {
+        window.logError(result.error || new Error(result.state), { context: 'speakers: owner teach assign failed' });
+        if (!here()) return false;
+        ownerTeachState.notice = notSavedText(result, SPK_COPY.SPK_OWNER_TEACH_FAILED);
+        ownerTeachState.noticeKind = 'failed';
+        renderOwnerTeachSession();
+        return undefined;
+      }
+      if (here()) Object.assign(ownerTeachState, { notice: '', noticeKind: '' });
+      const answer = result.value || { status: 'already_assigned' };
+      let classification = classifyOwnerTeachResult(answer.owner_bootstrap_outcome, answer.status);
       // A saved voice is already there while redoing it; the statement still counts.
       if (classification.kind === 'already_built' && ownerTeachState?.redo) {
         classification = { kind: 'assigned', copyKey: '', advancesMomentum: true };
       }
-      if (classification.kind === 'built') {
-        ownerRevealPendingSource = 'manual_tags';
+      // Without the answer the voice's own status says whether this line built it.
+      const mayHaveBuilt = !result.value && here() && !ownerTeachState.redo;
+      if (classification.kind === 'built' || mayHaveBuilt) ownerRevealPendingSource = 'manual_tags';
+      if (here() && ['built', 'already_built'].includes(classification.kind)) {
+        const left = ownerTeachState;
         ownerTeachState = null;
+        if (await checkOwnerStatus() || ownerTeachState) return undefined;
+        // That read was lost, so the next one shows the voice.
+        ownerTeachState = left;
+        classification = { kind: 'assigned', copyKey: '', advancesMomentum: true };
+      } else if (classification.advancesMomentum || !here()) {
         await checkOwnerStatus();
-        return;
+        if (mayHaveBuilt && ownerStatusData?.status !== 'confirmed') ownerRevealPendingSource = null;
       }
-      if (classification.kind === 'already_built') {
-        ownerTeachState = null;
-        await checkOwnerStatus();
-        return;
-      }
-      if (classification.advancesMomentum) {
-        await checkOwnerStatus();
-      }
-      if (!ownerTeachState) return;
-      ownerTeachState = ownerTeachApplyResult(ownerTeachState, classification, result, SPK_COPY);
+      if (!here()) return undefined;
+      ownerTeachState = ownerTeachApplyResult(ownerTeachState, classification, answer, SPK_COPY);
       renderOwnerTeachSession();
-    } catch (err) {
-      const classification = classifyOwnerTeachResult(err.reasonCode, null);
-      if (ownerTeachState) {
-        ownerTeachState.notice = SPK_COPY[classification.copyKey] || err.serverMessage || '';
-        ownerTeachState.noticeKind = classification.kind;
-      }
-      renderOwnerTeachSession();
-      window.logError(err, { context: 'speakers: owner teach assign failed' });
-    }
+      return undefined;
+    };
+    await settleLine(line, '/app/speakers/api/assign-attribution', {
+      payload: { ...linePayload(line), speaker: principalId, teach_voice: true },
+      kind: 'teach',
+      refused: LINE_REFUSALS,
+      already: 'speaker_attribution_state_invalid',
+      shown: (now) => now?.speaker_entity_id === principalId && !now.candidate,
+      limitMs: 300000,
+      fallback: SPK_COPY.SPK_OWNER_TEACH_FAILED,
+      draw,
+    }, current.text);
   }
 
   // Rebuild a saved voice from what the owner taught, under the same guards as
   // rebuild-owner: a voice that would get worse is refused, never overridden.
   async function submitOwnerRedo() {
     if (!ownerTeachState) return;
-    ownerBanner.querySelectorAll('button').forEach(btn => { btn.disabled = true; });
-    try {
-      const result = await apiJson('/app/speakers/api/owner/rebuild', { method: 'POST' });
-      if (result.status === 'rebuilt') {
+    const session = ownerTeachRequestId;
+    const here = () => Boolean(ownerTeachState) && ownerTeachRequestId === session;
+    await changeVoice('rebuild', undefined, async (result) => {
+      // Found saved without its answer, it was rebuilt.
+      const answer = result.value || { status: 'rebuilt' };
+      if (answer.status === 'rebuilt') {
         ownerRevealShown = false;
         ownerRevealPendingSource = 'redo';
-        ownerTeachState = null;
-        ownerTeachStartRequested = false;
-        await checkOwnerStatus();
+        await ownerStatusAfter(result);
         return;
       }
-      if (result.status === 'rejected_regression') {
-        if (!ownerTeachState) return;
-        const kind = result.reason === 'centroid_agreement_too_low' ? 'mismatch' : 'quality';
-        ownerTeachState.redoRefusal = { kind, reason: result.reason || '' };
+      if (!here()) return;
+      if (answer.status === 'rejected_regression') {
+        const kind = answer.reason === 'centroid_agreement_too_low' ? 'mismatch' : 'quality';
+        ownerTeachState.redoRefusal = { kind, reason: answer.reason || '' };
         ownerTeachState.notice = '';
-        ownerTeachState.noticeKind = 'redo';
-        renderOwnerTeachSession();
-        return;
+      } else {
+        const copyKey = answer.status === 'unchanged'
+          ? 'SPK_OWNER_REDO_UNCHANGED'
+          : 'SPK_OWNER_REDO_NOT_ENOUGH';
+        ownerTeachState.redoRefusal = null;
+        ownerTeachState.notice = SPK_COPY[copyKey] || '';
       }
-      const copyKey = result.status === 'unchanged'
-        ? 'SPK_OWNER_REDO_UNCHANGED'
-        : 'SPK_OWNER_REDO_NOT_ENOUGH';
-      if (!ownerTeachState) return;
-      ownerTeachState.redoRefusal = null;
-      ownerTeachState.notice = SPK_COPY[copyKey] || '';
       ownerTeachState.noticeKind = 'redo';
       renderOwnerTeachSession();
-    } catch (err) {
-      if (ownerTeachState) {
-        ownerTeachState.notice = SPK_COPY.SPK_OWNER_TEACH_FAILED || err.serverMessage || '';
-        ownerTeachState.noticeKind = 'failed';
-      }
-      renderOwnerTeachSession();
-      window.logError(err, { context: 'speakers: owner redo failed' });
-    }
+    });
   }
 
   function renderOwnerReveal(data, source) {
@@ -3765,22 +4090,13 @@ function runDay(ctx, page) {
       });
   }
 
-  function submitOwnerCandidateAction(path, payload, revealSource = null) {
-    ownerBanner.querySelectorAll('button').forEach(btn => { btn.disabled = true; });
-    apiJson(path, {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify(payload),
-    })
-      .then(() => {
-        if (revealSource) ownerRevealPendingSource = revealSource;
-        checkOwnerStatus();
-      })
-      .catch((err) => {
-        ownerBanner.querySelectorAll('button').forEach(btn => { btn.disabled = false; });
-        renderOwnerBanner((typeof err?.serverMessage === 'string' && err.serverMessage.trim()) || window.JournalI18n.render('journal.window.shared.api.request.failed'));
-        window.logError(err, { context: 'speakers: submitOwnerCandidateAction failed' });
-      });
+  function submitOwnerCandidateAction(action, payload, revealSource = null) {
+    return changeVoice(action, payload, (result) => {
+      if (revealSource) ownerRevealPendingSource = revealSource;
+      ownerTeachState = null;
+      ownerTeachStartRequested = false;
+      return ownerStatusAfter(result);
+    });
   }
 
   // X-11 sibling (S-9): opening a day used to chain a discovery scan POST off
@@ -3789,18 +4105,28 @@ function runDay(ctx, page) {
   // day view reads the cached result and points at that action.
   function checkDiscovery(options) {
     const throwOnError = Boolean(options?.throwOnError);
+    ctx.began('discovery');
     const requestSeq = dayDiscoveryRequestSeq + 1;
     dayDiscoveryRequestSeq = requestSeq;
     discoveryBanner.style.display = 'block';
-    discoveryBanner.innerHTML = `<div class="spk-discovery-panel"><div class="spk-discovery-title"><span class="spk-spinner"></span> ${window.JournalI18n.renderHtml('journal.window.speakers.visible.text.loading.new.voices')}</div></div>`;
+    // Voices read before stay while they are read again.
+    if (!dayDiscoveryRead) {
+      discoveryBanner.innerHTML = `<div class="spk-discovery-panel"><div class="spk-discovery-title"><span class="spk-spinner"></span> ${window.JournalI18n.renderHtml('journal.window.speakers.visible.text.loading.new.voices')}</div></div>`;
+    }
     return apiJson('/app/speakers/api/discovery/cache', { cache: 'no-store' })
       .then(data => {
         if (requestSeq !== dayDiscoveryRequestSeq) return false;
+        if (options?.again && dayDiscoveryRead && !dayDiscoveryNotice && data?.status === dayDiscoveryStatus
+          && JSON.stringify(discoveryClusters(data)) === JSON.stringify(dayDiscoveryClusters)) return true;
         renderDiscoveryPayload(data);
         return true;
       })
       .catch((err) => {
         if (requestSeq !== dayDiscoveryRequestSeq) return false;
+        if (dayDiscoveryRead && window.readOutcome(err) === 'transient') {
+          if (throwOnError) throw err;
+          return false;
+        }
         dayDiscoveryRead = false;
         dayDiscoveryNotice = dayDiscoveryLoadErrorNotice();
         renderDayDiscoveryBanner();
@@ -3815,6 +4141,7 @@ function runDay(ctx, page) {
     // empty one: no look has run against this journal yet.
     dayDiscoveryStatus = typeof data?.status === 'string' ? data.status : '';
     dayDiscoveryRead = true;
+    dayDiscoveryNotice = null;
     renderDayDiscoveryBanner();
   }
 
@@ -4006,14 +4333,7 @@ function runDay(ctx, page) {
   }
 
   function segmentsApiUrl(limit, offset) {
-    const params = new URLSearchParams({
-      limit: String(limit),
-      offset: String(offset)
-    });
-    if (speakerFilter) {
-      params.set('speaker', speakerFilter);
-    }
-    return `/app/speakers/api/segments/${day}?${params.toString()}`;
+    return segmentsUrl({ day, speakerFilter }, limit, offset);
   }
 
   function clearSpeakerFilter() {
@@ -4049,10 +4369,11 @@ function runDay(ctx, page) {
   const reportSpeakersReady = ctx.reportReady;
   function loadSegments(options) {
     const throwOnError = Boolean(options?.throwOnError);
+    ctx.began('segments');
     const requestSeq = segmentsRequestSeq + 1;
     segmentsRequestSeq = requestSeq;
     updateSpeakerFilterIndicator();
-    const fetchLimit = Math.max(segments.length, 20);
+    const fetchLimit = Math.max(segments.length, SEGMENT_PAGE);
     return apiJson(segmentsApiUrl(fetchLimit, 0))
       .then(data => {
         if (requestSeq !== segmentsRequestSeq) return false;
@@ -4128,7 +4449,7 @@ function runDay(ctx, page) {
     segmentsRequestSeq = requestSeq;
     const btn = document.getElementById('spkLoadMoreBtn');
     if (btn) btn.disabled = true;
-    return apiJson(segmentsApiUrl(20, segments.length))
+    return apiJson(segmentsApiUrl(SEGMENT_PAGE, segments.length))
       .then(data => {
         if (requestSeq !== segmentsRequestSeq) return false;
         setSegmentsStatus();
@@ -4153,7 +4474,7 @@ function runDay(ctx, page) {
   function loadUntilFound(key, requestSeq) {
     const activeSeq = requestSeq || segmentsRequestSeq + 1;
     segmentsRequestSeq = activeSeq;
-    return apiJson(segmentsApiUrl(20, segments.length))
+    return apiJson(segmentsApiUrl(SEGMENT_PAGE, segments.length))
       .then(data => {
         if (activeSeq !== segmentsRequestSeq) return false;
         setSegmentsStatus();
@@ -4297,7 +4618,8 @@ function runDay(ctx, page) {
   function selectSegmentByHash(hash) {
     const seg = segmentForHash(hash);
     if (seg) {
-      selectSegment(seg);
+      // The open one stays as it is, with the names picked on its lines.
+      if (!sameSegment(selectedSegment, seg)) selectSegment(seg);
       const row = segmentList.querySelector('.spk-segment[aria-selected="true"]');
       if (row && row.getBoundingClientRect) {
         // Move only the list so the player stays in view.
@@ -4403,6 +4725,8 @@ function runDay(ctx, page) {
 
     detailPanel.querySelectorAll('.spk-source-tab').forEach(tab => {
       tab.addEventListener('click', () => {
+        // A change must not reach a line of this source from a row of the other.
+        if (selectedSource !== tab.dataset.source) document.getElementById('spkSentences').replaceChildren();
         selectedSource = tab.dataset.source;
         detailPanel.querySelectorAll('.spk-source-tab').forEach(t => t.classList.remove('active'));
         tab.classList.add('active');
@@ -4439,6 +4763,10 @@ function runDay(ctx, page) {
       })
       .catch((err) => {
         if (requestSeq !== segmentSpeakersRequestSeq) return false;
+        if (container.querySelector('.spk-speaker-card') && window.readOutcome(err) === 'transient') {
+          if (throwOnError) throw err;
+          return false;
+        }
         container.innerHTML = `<div class="spk-empty">${window.JournalI18n.renderHtml('journal.window.speakers.visible.text.failed.to.load.speakers')}</div>`;
         if (throwOnError) throw err;
         return false;
@@ -4493,13 +4821,13 @@ function runDay(ctx, page) {
 
   function loadReview(seg, source, options) {
     const throwOnError = Boolean(options?.throwOnError);
+    ctx.began('review');
     const requestSeq = reviewRequestSeq + 1;
     reviewRequestSeq = requestSeq;
     const container = document.getElementById('spkSentences');
     const isFirstPaint = Boolean(
       container
       && container.querySelector('.spk-sentence') === null
-      && container.textContent.trim() === 'loading…'
     );
     if (container && isFirstPaint) {
       container.innerHTML = `<div class="spk-empty">${window.JournalI18n.renderHtml('journal.window.speakers.visible.text.loading')}</div>`;
@@ -4524,6 +4852,11 @@ function runDay(ctx, page) {
           throw err;
         }
 
+        ctx.showed(segmentRequestUrl('/app/speakers/api/review', seg, source), data);
+        const read = JSON.stringify(data);
+        const same = options?.again && read === reviewDrawn && !isFirstPaint;
+        reviewDrawn = read;
+        if (same) return true;
         currentSentences = data.sentences || [];
         reviewEntities = data.all_entities || [];
         hasLabels = Boolean(data.has_labels);
@@ -4552,9 +4885,26 @@ function runDay(ctx, page) {
       });
   }
 
+  // What a day shows, for when the page is back. The recordings bring the open
+  // one's speakers, and the voice's status the voices without a name.
+  ctx.shows({
+    segments: loadSegments,
+    owner: (options) => (stopOwnerPoll ? undefined : checkOwnerStatus(options)),
+    discovery: null,
+    review: (options) => (selectedSegment && selectedSource ? loadReview(selectedSegment, selectedSource, options) : undefined),
+    sheet: () => whoIsThisSheet?.again(),
+  }, (from) => from === OWNER_STATUS_URL
+    || Boolean(selectedSegment && selectedSource) && from === segmentRequestUrl('/app/speakers/api/review', selectedSegment, selectedSource));
+
   function renderReview(data) {
     const { audio_file, audio_mimetype } = data;
     const audioContainer = document.getElementById('spkAudioContainer');
+    // The same recording read again plays on, at its place and speed.
+    if (audio_file && audioPlayer?.dataset.file === audio_file && audioContainer.contains(audioPlayer)) {
+      renderReviewList();
+      if (!audioPlayer.paused) updateActiveSentence(audioPlayer.currentTime);
+      return;
+    }
     if (audio_file) {
       audioContainer.innerHTML = `
         <div class="spk-player-controls">
@@ -4566,6 +4916,7 @@ function runDay(ctx, page) {
         </div>
       `;
       audioPlayer = document.getElementById('spkAudio');
+      audioPlayer.dataset.file = audio_file;
       setupAudioListeners();
     } else {
       audioContainer.innerHTML = `<div class="spk-empty">${window.JournalI18n.renderHtml('journal.window.speakers.visible.text.no.audio.file.available')}</div>`;
@@ -4573,6 +4924,26 @@ function runDay(ctx, page) {
     }
 
     renderReviewList();
+  }
+
+  // What the owner picked on a line and hasn't applied, and why its last
+  // change isn't saved, stay when the same recording's lines are drawn again.
+  function keepLines(container) {
+    const recording = `${segmentIdentity(selectedSegment)}:${selectedSource}`;
+    const kept = new Map();
+    container.querySelectorAll('.spk-sentence').forEach((row) => {
+      kept.set(row.dataset.id, { pick: row.querySelector('select')?.value, error: row.querySelector('.spk-status-error') });
+    });
+    return () => container.querySelectorAll('.spk-sentence').forEach((row) => {
+      const { pick, error } = kept.get(row.dataset.id) || {};
+      const select = row.querySelector('select');
+      if (pick && select) {
+        select.value = pick;
+        if (select.value === pick) showApply(select);
+      }
+      if (error) row.querySelector('.spk-status-container').replaceChildren(error);
+      if (linesOut.has(`${recording}:${row.dataset.id}`)) holdLine(row, true);
+    });
   }
 
   function renderReviewList() {
@@ -4592,6 +4963,7 @@ function runDay(ctx, page) {
       return;
     }
 
+    const putBack = keepLines(container);
     container.innerHTML = `
       <h2 class="spk-sentences-title">
         <span id="spkSentenceCount">${escapeHtml(countLabel)}</span>
@@ -4620,7 +4992,19 @@ function runDay(ctx, page) {
       });
     });
 
+    putBack();
     setupSentenceHandlers();
+  }
+
+  // A pick on a line shows its apply button.
+  function showApply(select) {
+    const applyBtn = select.nextElementSibling;
+    if (select.value) {
+      applyBtn.dataset.value = select.value;
+      applyBtn.style.display = '';
+    } else {
+      applyBtn.style.display = 'none';
+    }
   }
 
   function filteredSentences() {
@@ -4766,28 +5150,9 @@ function runDay(ctx, page) {
       });
     });
 
-    detailPanel.querySelectorAll('.spk-correct-select').forEach(select => {
+    detailPanel.querySelectorAll('.spk-correct-select, .spk-assign-select').forEach(select => {
       select.addEventListener('change', () => {
-        const applyBtn = select.nextElementSibling;
-        if (select.value) {
-          applyBtn.dataset.value = select.value;
-          applyBtn.style.display = '';
-        } else {
-          applyBtn.style.display = 'none';
-        }
-        window.SolFocus.keepAfterPick(select, ctx);
-      });
-    });
-
-    detailPanel.querySelectorAll('.spk-assign-select').forEach(select => {
-      select.addEventListener('change', () => {
-        const applyBtn = select.nextElementSibling;
-        if (select.value) {
-          applyBtn.dataset.value = select.value;
-          applyBtn.style.display = '';
-        } else {
-          applyBtn.style.display = 'none';
-        }
+        showApply(select);
         window.SolFocus.keepAfterPick(select, ctx);
       });
     });
@@ -4805,110 +5170,153 @@ function runDay(ctx, page) {
     });
   }
 
+  function linePayload(line) {
+    return {
+      day: line.day,
+      stream_layout: segmentLayout(line.seg),
+      stream: line.seg.stream,
+      segment_key: line.seg.key,
+      source: line.source,
+      sentence_id: line.id,
+    };
+  }
+
+  // A change to one line, read back from its recording's review. `already` is
+  // the refusal that can also mean the line says so from before.
+  function settleLine(line, url, { payload, headers, already, shown, draw, ...change }, item) {
+    const review = segmentRequestUrl('/app/speakers/api/review', line.seg, line.source, line.day);
+    const read = (get) => get(review, { fresh: true }).then((data) => (data.sentences || []).find((s) => s.id === line.id));
+    const request = postJson(payload);
+    return ctx.settle({
+      subject: `line:${segmentIdentity(line.seg, line.day)}:${line.source}:${line.id}`,
+      intent: JSON.stringify([url, payload]),
+      send: () => ctx.read(url, { ...request, headers: { ...request.headers, ...headers } }),
+      check: () => read(ctx.read),
+      shown,
+      ...change,
+      refused: [...change.refused, already],
+      draw: async (result) => {
+        if (result.state === 'refused' && result.error.reasonCode === already) {
+          try {
+            if (shown(await read(apiJson))) return draw({ state: 'saved', earlier: true });
+          } catch (_) { /* The refusal stands. */ }
+        }
+        return draw(result);
+      },
+    }, item);
+  }
+
+  // Changes a line of the open recording. It is held from the press: once the
+  // owner has opened another, that one stays as it is, and an ending that
+  // isn't saved goes to a notice that says which line.
+  const linesOut = new Set();
+  async function changeLine(sentence, url, { payload, headers, kind, shown, done }) {
+    const line = { day, seg: selectedSegment, source: selectedSource, id: sentence.id };
+    const key = `${segmentIdentity(line.seg)}:${line.source}:${line.id}`;
+    const where = `${window.location.pathname}${window.location.search}#${segmentIdentity(line.seg)}`;
+    const fallback = window.JournalI18n.render('journal.window.speakers.window.explanation.something.went.wrong.try.again');
+    const here = () => sameSegment(selectedSegment, line.seg) && selectedSource === line.source;
+    const draw = async (result) => {
+      linesOut.delete(key);
+      const row = here() && detailPanel.querySelector(`.spk-sentence[data-id="${line.id}"]`);
+      if (row) holdLine(row, false);
+      if (result.state !== 'saved') {
+        if (!here()) return false;
+        showStatusBySentence(line.id, notSavedText(result, fallback), 'error');
+        return undefined;
+      }
+      if (here()) {
+        dropPick(row);
+        row?.querySelector('.spk-status-error')?.remove();
+        await (ctx.readSince(result, 'review') ? undefined : loadReview(line.seg, line.source));
+        if (here()) done?.();
+      }
+      if (!ctx.readSince(result, 'segments')) loadSegments();
+      return undefined;
+    };
+    linesOut.add(key);
+    const row = detailPanel.querySelector(`.spk-sentence[data-id="${line.id}"]`);
+    if (row) holdLine(row, true);
+    const status = document.getElementById(`status-${line.id}`);
+    if (status) status.innerHTML = '';
+    const review = segmentRequestUrl('/app/speakers/api/review', line.seg, line.source);
+    await settleLine(line, url, {
+      payload: payload(line), headers, kind, shown, refused: LINE_REFUSALS, already: 'owner_line_review_changed', draw, fallback, where,
+      from: review, seen: (data) => shown((data.sentences || []).find((s) => s.id === line.id)),
+    }, sentence.text);
+  }
+
+  // A line whose change is out can still be played, and nothing else.
+  function holdLine(row, held) {
+    row.querySelectorAll('.spk-sentence-actions button, .spk-sentence-actions select').forEach((control) => {
+      if (!control.classList.contains('spk-play-btn')) control.disabled = held;
+    });
+  }
+
+  function dropPick(row) {
+    const select = row?.querySelector('select');
+    if (!select) return;
+    select.value = '';
+    select.nextElementSibling.style.display = 'none';
+  }
+
   async function answerCandidateUnknown(sentenceId) {
     const sentence = currentSentences.find(s => s.id === sentenceId);
     if (!sentence?.candidate) return;
-    try {
-      const path = [day, selectedSegment.stream, selectedSegment.key].map(encodeURIComponent).join('/');
-      await apiJson('/app/transcripts/api/line-label/' + path, {
-        method: 'POST', headers: {'Content-Type':'application/json','x-solstone-actor':'owner'},
-        body: JSON.stringify({source:selectedSource, sentence_id:sentenceId, stream_layout:segmentLayout(selectedSegment),
-          speaker:{kind:'unknown'}, expected_candidate:sentence.candidate.entity_id, expected_revision:sentence.review_revision}),
-      });
-      await loadReview(selectedSegment, selectedSource);
-      loadSegments();
-    } catch (err) {
-      showStatusBySentence(sentenceId, err.serverMessage || window.JournalI18n.render('journal.window.speakers.window.explanation.something.went.wrong.try.again'), 'error');
-    }
+    const path = [day, selectedSegment.stream, selectedSegment.key].map(encodeURIComponent).join('/');
+    await changeLine(sentence, '/app/transcripts/api/line-label/' + path, {
+      payload: ({ seg, source }) => ({
+        source, sentence_id: sentenceId, stream_layout: segmentLayout(seg),
+        speaker: { kind: 'unknown' }, expected_candidate: sentence.candidate.entity_id, expected_revision: sentence.review_revision,
+      }),
+      headers: { 'x-solstone-actor': 'owner' },
+      kind: 'unknown',
+      shown: (now) => Boolean(now) && !now.candidate && !now.speaker_entity_id,
+    });
   }
 
   async function confirmAttribution(sentenceId) {
-    try {
-      const sentence = currentSentences.find(s => s.id === sentenceId);
-      if (!sentence?.candidate) return;
-      await apiJson('/app/speakers/api/confirm-attribution', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({
-          day,
-          stream_layout: segmentLayout(selectedSegment),
-          stream: selectedSegment.stream,
-          segment_key: selectedSegment.key,
-          source: selectedSource,
-          sentence_id: sentenceId,
-          expected_candidate: sentence.candidate.entity_id,
-          expected_revision: sentence.review_revision,
-        }),
-      });
-      await loadReview(selectedSegment, selectedSource);
-      showStatusBySentence(sentenceId, window.JournalI18n.render('journal.window.speakers.window.state.text.attribution.confirmed'), 'success');
-      loadSegments();
-
-    } catch (err) {
-      showStatusBySentence(
-        sentenceId,
-        err.serverMessage || window.JournalI18n.render('journal.window.speakers.window.explanation.something.went.wrong.try.again'),
-        'error'
-      );
-    }
+    const sentence = currentSentences.find(s => s.id === sentenceId);
+    if (!sentence?.candidate) return;
+    const candidate = sentence.candidate.entity_id;
+    await changeLine(sentence, '/app/speakers/api/confirm-attribution', {
+      payload: (line) => ({ ...linePayload(line), expected_candidate: candidate, expected_revision: sentence.review_revision }),
+      kind: 'confirm',
+      shown: (now) => now?.speaker_entity_id === candidate && !now.candidate,
+      done: () => showStatusBySentence(sentenceId, window.JournalI18n.render('journal.window.speakers.window.state.text.attribution.confirmed'), 'success'),
+    });
   }
 
   async function correctAttribution(sentenceId, newSpeaker) {
-    try {
-      const priorSentence = currentSentences.find(s => s.id === sentenceId);
-      await apiJson('/app/speakers/api/correct-attribution', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({
-          day,
-          stream_layout: segmentLayout(selectedSegment),
-          stream: selectedSegment.stream,
-          segment_key: selectedSegment.key,
-          source: selectedSource,
-          sentence_id: sentenceId,
-          new_speaker: newSpeaker,
-          expected_candidate: priorSentence?.candidate?.entity_id,
-          expected_revision: priorSentence?.review_revision,
-        }),
-      });
-      await loadReview(selectedSegment, selectedSource);
-      loadSegments();
-      showStatusBySentence(sentenceId, SPK_COPY.SPK_CORRECT_SCOPE, 'success');
-      triggerOwnerStatusIfPrincipal(newSpeaker);
-    } catch (err) {
-      showStatusBySentence(
-        sentenceId,
-        err.serverMessage || window.JournalI18n.render('journal.window.speakers.window.explanation.something.went.wrong.try.again'),
-        'error'
-      );
-    }
+    const sentence = currentSentences.find(s => s.id === sentenceId);
+    if (!sentence) return;
+    await changeLine(sentence, '/app/speakers/api/correct-attribution', {
+      payload: (line) => ({
+        ...linePayload(line),
+        new_speaker: newSpeaker,
+        expected_candidate: sentence.candidate?.entity_id,
+        expected_revision: sentence.review_revision,
+      }),
+      kind: 'correct',
+      // Picking who it already says confirms it, which the line doesn't show.
+      shown: (now) => (Boolean(sentence.candidate) || sentence.speaker_entity_id !== newSpeaker)
+        && now?.speaker_entity_id === newSpeaker && !now.candidate,
+      done: () => {
+        showStatusBySentence(sentenceId, SPK_COPY.SPK_CORRECT_SCOPE, 'success');
+        triggerOwnerStatusIfPrincipal(newSpeaker);
+      },
+    });
   }
 
   async function assignAttribution(sentenceId, speaker) {
-    try {
-      await apiJson('/app/speakers/api/assign-attribution', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({
-          day,
-          stream_layout: segmentLayout(selectedSegment),
-          stream: selectedSegment.stream,
-          segment_key: selectedSegment.key,
-          source: selectedSource,
-          sentence_id: sentenceId,
-          speaker,
-        }),
-      });
-      loadReview(selectedSegment, selectedSource);
-      loadSegments();
-      triggerOwnerStatusIfPrincipal(speaker);
-    } catch (err) {
-      showStatusBySentence(
-        sentenceId,
-        err.serverMessage || window.JournalI18n.render('journal.window.speakers.window.explanation.something.went.wrong.try.again'),
-        'error'
-      );
-    }
+    const sentence = currentSentences.find(s => s.id === sentenceId);
+    if (!sentence) return;
+    await changeLine(sentence, '/app/speakers/api/assign-attribution', {
+      payload: (line) => ({ ...linePayload(line), speaker }),
+      kind: 'assign',
+      shown: (now) => now?.speaker_entity_id === speaker && !now.candidate,
+      done: () => triggerOwnerStatusIfPrincipal(speaker),
+    });
   }
 
   function triggerOwnerStatusIfPrincipal(speakerId) {
@@ -5130,6 +5538,7 @@ function runOverview(ctx, page) {
   let lastKnownData = null;
   let discoveryScanRunning = false;
   let qualityRequestSeq = 0;
+  let qualityDrawn = '';
   let knownRequestSeq = 0;
   let overviewDiscoveryRequestSeq = 0;
   let overviewDiscoveryNotice = null;
@@ -5218,7 +5627,13 @@ function runOverview(ctx, page) {
     return [[name + '_quantity', window.JournalI18n.cardinalQuantity(count)], [name, display]];
   }
 
+  // The update of past lines, drawn in its own element so that reading its
+  // progress again touches nothing else on the card.
   function relabelHtml(relabel) {
+    return `<div data-spk-relabel>${relabelLines(relabel)}</div>`;
+  }
+
+  function relabelLines(relabel) {
     if (!relabel || !relabel.state) return '';
     const undo = relabel.kind === 'undo';
     const completed = Number(relabel.completed || 0);
@@ -5245,16 +5660,57 @@ function runOverview(ctx, page) {
   }
 
   // Progress is read again while the update runs, and stops once it is done.
-  let relabelPollTimer = null;
+  let stopRelabelPoll = null;
   function pollRelabel(data) {
-    clearTimeout(relabelPollTimer);
     if (data?.relabel && (data.relabel.state === 'running' || data.relabel.state === 'waiting')) {
-      relabelPollTimer = setTimeout(loadOwner, 5000);
-    } else if (relabelPollTimer !== null) {
+      stopRelabelPoll ||= ctx.visibleInterval(loadOwner, 5000);
+    } else if (stopRelabelPoll) {
       // A relabel can change which saved guest samples have support.
-      relabelPollTimer = null;
+      stopRelabelPoll();
+      stopRelabelPoll = null;
       loadKnown();
     }
+  }
+
+  // Changes the voice from its card. Until it is answered the card's buttons
+  // wait, and an ending that isn't saved is a line on the card.
+  async function changeVoice(action, { payload, line, done } = {}) {
+    const buttons = Array.from(ownerPanel.querySelectorAll('button')).filter((button) => !button.disabled);
+    buttons.forEach((button) => { button.disabled = true; });
+    if (line) line.hidden = true;
+    await changeOwnerVoice(ctx, action, { payload, draw: async (result) => {
+      if (result.state === 'saved') {
+        ownerCardDrawn = '';
+        if (!ctx.readSince(result, 'known')) loadKnown();
+        done?.(result);
+        if (!ctx.readSince(result, 'owner')) await loadOwner();
+        // The card before is still there if that read was lost.
+        buttons.forEach((button) => { button.disabled = false; });
+        return;
+      }
+      const text = notSavedText(result);
+      window.logError?.(result.error || new Error(result.state), { context: `speakers: owner ${action} failed` });
+      // A card the journal no longer agrees with is read again first.
+      if (result.state === 'refused') {
+        ownerCardDrawn = '';
+        await loadOwner();
+      }
+      buttons.forEach((button) => { button.disabled = false; });
+      showVoiceNotSaved(text, line);
+    } });
+  }
+
+  function showVoiceNotSaved(text, line) {
+    let node = line?.isConnected ? line : ownerPanel.querySelector('[data-spk-voice-error]');
+    if (!node) {
+      node = document.createElement('p');
+      node.className = 'spk-card-line';
+      node.dataset.spkVoiceError = '';
+      node.setAttribute('role', 'alert');
+      ownerPanel.appendChild(node);
+    }
+    node.textContent = text;
+    node.hidden = false;
   }
 
   // The day a declined voice's cooldown ends, on the journal's clock, in the
@@ -5277,12 +5733,15 @@ function runOverview(ctx, page) {
     return COPY.SPK_OWNER_NOT_READY_NEEDS_MORE || '';
   }
 
-  function ownerNotReady(data) {
-    const undoClearing = Boolean(
+  function ownerUndoClearing(data) {
+    return Boolean(
       data?.relabel?.kind === 'undo'
       && (data.relabel.state === 'running' || data.relabel.state === 'waiting')
     );
-    if (undoClearing) {
+  }
+
+  function ownerNotReady(data) {
+    if (ownerUndoClearing(data)) {
       ownerPanel.innerHTML = `
         <strong>${escapeHtml(COPY.SPK_OWNER_UNDO_RUNNING_HEADING || COPY.SPK_OVERVIEW_YOUR_VOICE_LEARNING || '')}</strong>
         ${relabelHtml(data.relabel)}
@@ -5313,9 +5772,7 @@ function runOverview(ctx, page) {
         ${data.can_build_from_tags === true ? `<button id="spkBuildOwner" class="spk-overview-btn">${escapeHtml(COPY.SPK_OVERVIEW_OWNER_BUILD_FROM_TAGS_LABEL)}</button>` : ''}
       </div>
     `;
-    document.getElementById('spkBuildOwner')?.addEventListener('click', () => {
-      fetch('/app/speakers/api/owner/build-from-tags', {method: 'POST'}).then(refreshOwnerAndKnown);
-    });
+    document.getElementById('spkBuildOwner')?.addEventListener('click', () => changeVoice('build'));
   }
 
   // Nobody in the journal is its owner yet, so there is no voice to teach
@@ -5331,6 +5788,7 @@ function runOverview(ctx, page) {
   }
 
   function ownerStatusError(err) {
+    ownerCardDrawn = '';
     ownerPanel.innerHTML = window.SurfaceState.error({
       heading: COPY.SPK_OVERVIEW_OWNER_STATUS_ERROR,
       desc: window.CONVEY_COPY.RELOAD_HINT,
@@ -5440,40 +5898,21 @@ function runOverview(ctx, page) {
       const firstIdx = Array.from(playableIndices)[0];
       const sample = samples[firstIdx];
       if (!sample) return;
-      ownerPanel.querySelectorAll('button').forEach(btn => { btn.disabled = true; });
-      fetch('/app/speakers/api/owner/confirm', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({
-          version: version,
-          day: sample.day,
-          stream_layout: sample.stream_layout,
-          stream: sample.stream,
-          segment_key: sample.segment_key,
-          source: sample.source,
-          sentence_id: sample.sentence_id,
-          audio_sha256: sample.audio_sha256,
-        }),
-      }).then(refreshOwnerAndKnown);
+      changeVoice('confirm', { payload: {
+        version: version,
+        day: sample.day,
+        stream_layout: sample.stream_layout,
+        stream: sample.stream,
+        segment_key: sample.segment_key,
+        source: sample.source,
+        sentence_id: sample.sentence_id,
+        audio_sha256: sample.audio_sha256,
+      } });
     });
 
-    document.getElementById('spkOwnerReject')?.addEventListener('click', () => {
-      ownerPanel.querySelectorAll('button').forEach(btn => { btn.disabled = true; });
-      fetch('/app/speakers/api/owner/reject', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ version }),
-      }).then(refreshOwnerAndKnown);
-    });
+    document.getElementById('spkOwnerReject')?.addEventListener('click', () => changeVoice('reject', { payload: { version } }));
 
-    document.getElementById('spkOwnerSetAside')?.addEventListener('click', () => {
-      ownerPanel.querySelectorAll('button').forEach(btn => { btn.disabled = true; });
-      fetch('/app/speakers/api/owner/set-aside', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ version }),
-      }).then(refreshOwnerAndKnown);
-    });
+    document.getElementById('spkOwnerSetAside')?.addEventListener('click', () => changeVoice('set-aside', { payload: { version } }));
   }
 
   function ownerSamplesText(meta) {
@@ -5594,29 +6033,17 @@ function runOverview(ctx, page) {
       </div>
     `;
     const group = actions.querySelector('.spk-owner-undo-confirm');
+    const keepVoice = () => {
+      ownerCardDrawn = '';
+      drawOwner(overviewOwnerState);
+    };
     group?.addEventListener('keydown', (event) => {
-      if (event.key === 'Escape') loadOwner();
+      if (event.key === 'Escape' && !document.getElementById('spkOwnerUndoCancel')?.disabled) keepVoice();
     });
-    document.getElementById('spkOwnerUndoCancel')?.addEventListener('click', loadOwner);
+    document.getElementById('spkOwnerUndoCancel')?.addEventListener('click', keepVoice);
     document.getElementById('spkOwnerUndoCancel')?.focus?.();
-    document.getElementById('spkOwnerUndoConfirm')?.addEventListener('click', (event) => {
-      const button = event.currentTarget;
-      button.disabled = true;
-      fetch('/app/speakers/api/owner/undo', { method: 'POST' })
-        .then((response) => {
-          if (!response.ok) throw new Error(`undo answered ${response.status}`);
-          refreshOwnerAndKnown();
-          loadQuality();
-        })
-        .catch((err) => {
-          window.logError?.(err, { context: 'speakers: owner undo failed' });
-          button.disabled = false;
-          const error = document.getElementById('spkOwnerUndoError');
-          if (error) {
-            error.textContent = COPY.SPK_OWNER_UNDO_FAILED || '';
-            error.hidden = false;
-          }
-        });
+    document.getElementById('spkOwnerUndoConfirm')?.addEventListener('click', () => {
+      changeVoice('undo', { line: document.getElementById('spkOwnerUndoError'), done: (result) => { if (!ctx.readSince(result, 'quality')) loadQuality(); } });
     });
   }
 
@@ -5729,17 +6156,25 @@ function runOverview(ctx, page) {
 
   function loadQuality(options) {
     const throwOnError = Boolean(options?.throwOnError);
+    ctx.began('quality');
     const requestSeq = qualityRequestSeq + 1;
     qualityRequestSeq = requestSeq;
     return apiJson('/app/speakers/api/quality')
       .then((data) => {
         if (requestSeq !== qualityRequestSeq) return false;
-        renderQuality(data);
+        const read = JSON.stringify(data);
+        if (!options?.again || read !== qualityDrawn) renderQuality(data);
+        qualityDrawn = read;
         return true;
       })
       .catch((err) => {
         if (requestSeq !== qualityRequestSeq) return false;
         window.logError?.(err, { context: 'speakers-quality' });
+        if (qualityDrawn && window.readOutcome(err) === 'transient') {
+          if (throwOnError) throw err;
+          return false;
+        }
+        qualityDrawn = '';
         qualityPanel.innerHTML = window.SurfaceState.error({
           heading: COPY.SPK_OVERVIEW_QUALITY_ERROR_HEADING,
           desc: window.CONVEY_COPY.RELOAD_HINT,
@@ -5798,21 +6233,44 @@ function runOverview(ctx, page) {
     loadKnown();
   }
 
+  // The status the card shows, without the progress of its update, or ''
+  // when the card has to be drawn again whatever the status says.
+  let ownerCardDrawn = '';
+  function drawOwner(data) {
+    const { relabel, ...rest } = data;
+    const card = JSON.stringify([rest, ownerUndoClearing(data)]);
+    const asking = data.status === OWNER_STATUS_ROUTING.confirmed && ownerPanel.querySelector('.spk-owner-undo-confirm');
+    if (ownerCardDrawn && (asking || card === ownerCardDrawn)) {
+      const progress = ownerPanel.querySelector('[data-spk-relabel]');
+      if (progress) progress.innerHTML = relabelLines(relabel);
+      return;
+    }
+    ownerCardDrawn = card;
+    if (data.status === OWNER_STATUS_ROUTING.candidate) ownerCandidate(data);
+    else if (data.status === OWNER_STATUS_ROUTING.confirmed) ownerConfirmed(data);
+    else if (data.status === OWNER_STATUS_ROUTING.identity_needed) ownerIdentityNeeded();
+    else ownerNotReady(data);
+  }
+
+  let ownerRequestSeq = 0;
   function loadOwner() {
+    ctx.began('owner');
+    const requestSeq = ownerRequestSeq + 1;
+    ownerRequestSeq = requestSeq;
     return apiJson('/app/speakers/api/owner/status')
       .then((data) => {
+        if (requestSeq !== ownerRequestSeq) return;
         overviewOwnerState = data;
         overviewOwnerSettled = true;
-        if (data.status === OWNER_STATUS_ROUTING.candidate) ownerCandidate(data);
-        else if (data.status === OWNER_STATUS_ROUTING.confirmed) ownerConfirmed(data);
-        else if (data.status === OWNER_STATUS_ROUTING.identity_needed) ownerIdentityNeeded();
-        else ownerNotReady(data);
+        ctx.showed(OWNER_STATUS_URL, data);
+        drawOwner(data);
         pollRelabel(data);
         syncOverviewSpeakersPinOffer();
       })
       .catch((err) => {
+        if (requestSeq !== ownerRequestSeq) return;
         overviewOwnerSettled = true;
-        ownerStatusError(err);
+        if (!overviewOwnerState || window.readOutcome(err) !== 'transient') ownerStatusError(err);
         syncOverviewSpeakersPinOffer();
       });
   }
@@ -5830,6 +6288,31 @@ function runOverview(ctx, page) {
     playback: null,   // { key, audio, playBtn, progressEl, barFill }
     requestSeq: 0,
   };
+
+  // A list drawn again under a sample that plays: its new button and bar go on
+  // from there, and a sample no longer shown stops.
+  function resumeKnownPlayback() {
+    const cur = knownListenState.playback;
+    if (!cur) return;
+    const entry = knownListenState.cache.get(knownListenState.expandedId);
+    const card = knownContainer.querySelector('.spk-known-card--expanded');
+    const playBtn = card?.querySelector('[data-spk-play]');
+    if (!playBtn || entry?.items?.[entry.index]?.key !== cur.key) {
+      stopKnownSamplePlayback();
+      return;
+    }
+    cur.barFill = card.querySelector('[data-spk-bar-fill]');
+    showKnownPlaying(cur, playBtn, card.querySelector('[data-spk-progress]'));
+  }
+
+  function showKnownPlaying(state, playBtn, progressEl) {
+    state.playBtn = playBtn;
+    state.progressEl = progressEl;
+    playBtn.classList?.add?.('is-playing');
+    playBtn.setAttribute?.('aria-label', window.JournalI18n.render('journal.window.entities.voice.stop'));
+    playBtn.innerHTML = '<svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><rect x="6" y="6" width="12" height="12" rx="2"/></svg>';
+    if (progressEl) progressEl.hidden = false;
+  }
 
   function stopKnownSamplePlayback() {
     const cur = knownListenState.playback;
@@ -5869,10 +6352,7 @@ function runOverview(ctx, page) {
     const span = endS !== null ? Math.max(0.5, endS - startS) : null;
     const state = { key: sample.key, audio, playBtn, progressEl, barFill };
     knownListenState.playback = state;
-    playBtn.classList?.add?.('is-playing');
-    playBtn.setAttribute?.('aria-label', window.JournalI18n.render('journal.window.entities.voice.stop'));
-    playBtn.innerHTML = '<svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><rect x="6" y="6" width="12" height="12" rx="2"/></svg>';
-    if (progressEl) progressEl.hidden = false;
+    showKnownPlaying(state, playBtn, progressEl);
     if (errNote) { errNote.hidden = true; errNote.textContent = ''; }
 
     let seeked = startS <= 0;
@@ -5898,10 +6378,10 @@ function runOverview(ctx, page) {
     audio.ontimeupdate = () => {
       if (knownListenState.playback !== state) return;
       const pos = Math.max(0, (audio.currentTime || 0) - startS);
-      if (span && barFill) {
-        barFill.style.width = `${Math.min(100, Math.round((pos / span) * 100))}%`;
-      } else if (Number.isFinite(audio.duration) && audio.duration > 0 && barFill) {
-        barFill.style.width = `${Math.min(100, Math.round((audio.currentTime / audio.duration) * 100))}%`;
+      if (span && state.barFill) {
+        state.barFill.style.width = `${Math.min(100, Math.round((pos / span) * 100))}%`;
+      } else if (Number.isFinite(audio.duration) && audio.duration > 0 && state.barFill) {
+        state.barFill.style.width = `${Math.min(100, Math.round((audio.currentTime / audio.duration) * 100))}%`;
       }
       if (endS !== null && audio.currentTime >= endS) stopKnownSamplePlayback();
     };
@@ -5941,13 +6421,18 @@ function runOverview(ctx, page) {
     return `/app/speakers/${encodeURIComponent(day)}#${encodeURIComponent(JSON.stringify([day, layout, stream, segment]))}`;
   }
 
+  function knownSamplesUrl(entityId) {
+    return `/app/entities/api/journal/entity/${encodeURIComponent(entityId)}/voice-samples?hydrate=1&limit=10`;
+  }
+
   async function loadKnownSamplesFor(entityId) {
+    ctx.began('samples');
     const seq = ++knownListenState.requestSeq;
     const entry = { loading: true, error: null, items: [], total: 0, index: 0, confirmKey: null, removing: false, status: null };
     knownListenState.cache.set(entityId, entry);
     if (lastKnownData) renderKnown(lastKnownData);
     try {
-      const data = await apiJson(`/app/entities/api/journal/entity/${encodeURIComponent(entityId)}/voice-samples?hydrate=1&limit=10`);
+      const data = await apiJson(knownSamplesUrl(entityId));
       if (ctx.disposed || seq !== knownListenState.requestSeq) {
         if (knownListenState.cache.get(entityId) === entry) knownListenState.cache.delete(entityId);
         return;
@@ -5968,20 +6453,56 @@ function runOverview(ctx, page) {
     }
   }
 
+  // The open voice's samples, when the page is back. The one shown stays, with
+  // the question open on it, while the journal has it. The rest are read when
+  // they are opened next.
+  async function readKnownSamplesAgain() {
+    const id = knownListenState.expandedId;
+    knownListenState.cache.forEach((_entry, key) => { if (key !== id) knownListenState.cache.delete(key); });
+    const entry = knownListenState.cache.get(id);
+    if (!entry) return;
+    if (entry.loading || !entry.items.length) {
+      await loadKnownSamplesFor(id);
+      return;
+    }
+    const data = await apiJson(knownSamplesUrl(id)).catch(() => null);
+    if (!data || knownListenState.cache.get(id) !== entry) return;
+    const items = Array.isArray(data.items) ? data.items : [];
+    const total = Number(data.total || items.length);
+    if (total === entry.total && JSON.stringify(items) === JSON.stringify(entry.items)) return;
+    const at = items.findIndex((item) => item.key === entry.items[entry.index]?.key);
+    Object.assign(entry, { items, total, index: Math.max(0, at) });
+    if (lastKnownData) renderKnown(lastKnownData);
+  }
+
+  // Whether the journal still has a voice sample of a person's, over all pages.
+  async function hasKnownSample(url, key) {
+    for (let cursor = 0; cursor !== null;) {
+      const page = await ctx.read(cursor ? `${url}?cursor=${cursor}` : url, { fresh: true });
+      if (page.items.some((item) => item.key === key)) return true;
+      cursor = page.items.length ? page.cursor : null;
+    }
+    return false;
+  }
+
   async function removeKnownSample(speaker, sample) {
     const entry = knownListenState.cache.get(speaker.entity_id);
     if (!entry || entry.removing) return;
     entry.removing = true;
     entry.error = null;
     if (lastKnownData) renderKnown(lastKnownData);
-    try {
-      const result = await apiJson(`/app/entities/api/journal/entity/${encodeURIComponent(speaker.entity_id)}/voice-samples/remove`, {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ key: sample.key }),
-      });
-      if (ctx.disposed) return;
-      if (!result?.removed) throw new Error(window.JournalI18n.render('journal.window.entities.copy.voice.changed'));
+    const url = `/app/entities/api/journal/entity/${encodeURIComponent(speaker.entity_id)}/voice-samples`;
+    const draw = async (result) => {
+      // The browser can send it twice, and the second finds it removed.
+      const changed = result.value && !result.value.removed && await hasKnownSample(url, sample.key).catch(() => true);
+      if (result.state !== 'saved' || changed) {
+        entry.removing = false;
+        entry.error = result.state === 'saved'
+          ? window.JournalI18n.render('journal.window.entities.copy.voice.changed')
+          : notSavedText(result, window.JournalI18n.render('journal.window.entities.copy.voice.error'));
+        if (lastKnownData) renderKnown(lastKnownData);
+        return;
+      }
       stopKnownSamplePlayback();
       entry.removing = false;
       entry.confirmKey = null;
@@ -6001,12 +6522,17 @@ function runOverview(ctx, page) {
         return;
       }
       if (lastKnownData) renderKnown(lastKnownData);
-    } catch (err) {
-      if (ctx.disposed) return;
-      entry.removing = false;
-      entry.error = window.SurfaceState?.serverMessageFrom?.(err) || window.JournalI18n.render('journal.window.entities.copy.voice.error');
-      if (lastKnownData) renderKnown(lastKnownData);
-    }
+    };
+    await ctx.settle({
+      subject: `voice-sample:${speaker.entity_id}:${sample.key}`,
+      intent: 'remove',
+      kind: 'remove',
+      send: () => ctx.read(`${url}/remove`, postJson({ key: sample.key })),
+      refused: ['invalid_request'],
+      check: () => hasKnownSample(url, sample.key),
+      shown: (has) => !has,
+      draw,
+    }, speaker.name || window.JournalI18n.render('journal.window.speakers.status.text.no.name.yet'));
   }
 
   function renderKnownInlineDrawer(speaker) {
@@ -6182,6 +6708,7 @@ function runOverview(ctx, page) {
       ? `<button type="button" id="spkKnownShowAll" class="spk-known-more">${window.JournalI18n.renderHtml('journal.window.speakers.known.show.all.count', [...speakerCountArgs('count', named.length)])}</button>`
       : '';
     knownContainer.innerHTML = `${emptyNotice}<div class="spk-known-grid"${capped ? ' data-capped' : ''}>${named.map(renderCard).join('')}${unnamedBlock}</div>${showAll}`;
+    resumeKnownPlayback();
     document.getElementById('spkKnownShowAll')?.addEventListener('click', (event) => {
       knownContainer.querySelector('.spk-known-grid')?.removeAttribute('data-capped');
       event.currentTarget.remove();
@@ -6273,13 +6800,14 @@ function runOverview(ctx, page) {
   const reportSpeakersReady = ctx.reportReady;
   function loadKnown(options) {
     const throwOnError = Boolean(options?.throwOnError);
+    ctx.began('known');
     const requestSeq = knownRequestSeq + 1;
     knownRequestSeq = requestSeq;
     const sort = sortSelect.value || knownSorts[0];
     return apiJson(`/app/speakers/api/speakers/known?sort=${encodeURIComponent(sort)}`)
       .then((data) => {
         if (requestSeq !== knownRequestSeq) return false;
-        renderKnown(data);
+        if (!options?.again || JSON.stringify(data) !== JSON.stringify(lastKnownData)) renderKnown(data);
         syncOverviewSpeakersPinOffer();
         reportSpeakersReady((data.speakers || []).length ? 'content' : 'empty');
         return true;
@@ -6290,8 +6818,12 @@ function runOverview(ctx, page) {
         // "no one else's voice has been learned yet" state — the app told the
         // owner their known voices were gone. A failed read says so, and the
         // bare fetch above swallowed an HTTP error into that same lie.
-        lastKnownData = null;
         window.logError?.(err, { context: 'speakers-known' });
+        if (lastKnownData && window.readOutcome(err) === 'transient') {
+          if (throwOnError) throw err;
+          return false;
+        }
+        lastKnownData = null;
         knownContainer.innerHTML = window.SurfaceState.error({
           heading: KNOWN_LOAD_ERROR,
           desc: window.CONVEY_COPY.RELOAD_HINT,
@@ -6340,6 +6872,7 @@ function runOverview(ctx, page) {
   function removeOverviewDiscoveryCluster(clusterId) {
     const card = discoveryContainer.querySelector(`[data-cluster-id="${clusterId}"]`);
     if (card) card.remove();
+    discoveryDrawn = '';
     if (!discoveryContainer.querySelector('.spk-discovery-card')) {
       discoveryContainer.innerHTML = `<p class="spk-overview-muted">${escapeHtml(DISCOVERY_EMPTY)}</p>`;
     }
@@ -6363,6 +6896,11 @@ function runOverview(ctx, page) {
       copy: COPY,
       context: page.context,
       apiJson,
+      read: ctx.read,
+      settle: ctx.settle,
+      began: ctx.began,
+      notSavedText,
+      notify: notifyNotSaved,
       logError: window.logError,
       formatDateShort: window.formatDateShort,
       onThisIsMe: () => {
@@ -6377,6 +6915,7 @@ function runOverview(ctx, page) {
       onDismissed: ({ clusterId }) => {
         removeOverviewDiscoveryCluster(clusterId);
       },
+      onDoubt: () => { if (!ctx.due('discovery')) loadDiscovery(); },
       onClosed: () => {
         clearOverviewHandoff();
       },
@@ -6507,7 +7046,9 @@ function runOverview(ctx, page) {
     });
   }
 
+  let discoveryDrawn = '';
   function renderDiscovery(data) {
+    discoveryDrawn = JSON.stringify(data);
     const clusters = discoveryClusters(data);
     hideStatementHandoffNotice();
     renderOverviewDiscoveryNotice();
@@ -6546,6 +7087,7 @@ function runOverview(ctx, page) {
 
   function loadDiscovery(options) {
     const throwOnError = Boolean(options?.throwOnError);
+    ctx.began('discovery');
     const requestSeq = overviewDiscoveryRequestSeq + 1;
     overviewDiscoveryRequestSeq = requestSeq;
     return apiJson('/app/speakers/api/discovery/cache', { cache: 'no-store' })
@@ -6553,7 +7095,9 @@ function runOverview(ctx, page) {
         if (requestSeq !== overviewDiscoveryRequestSeq) return false;
         overviewDiscoveryState = data;
         overviewDiscoverySettled = true;
-        renderDiscovery(data);
+        if (overviewDiscoveryNotice?.retryAction === 'load') overviewDiscoveryNotice = null;
+        if (!options?.again || JSON.stringify(data) !== discoveryDrawn) renderDiscovery(data);
+        else renderOverviewDiscoveryNotice();
         syncOverviewSpeakersPinOffer();
         return true;
       })
@@ -6591,43 +7135,63 @@ function runOverview(ctx, page) {
     renderOverviewDiscoveryNotice();
     discoveryScanBtn.disabled = true;
     discoveryScanBtn.textContent = DISCOVERY_SCAN_RUNNING;
-    return refreshDiscoveryScan({ throwOnError: false }).finally(() => {
+    return refreshDiscoveryScan().finally(() => {
       discoveryScanRunning = false;
       discoveryScanBtn.disabled = false;
       discoveryScanBtn.textContent = DISCOVERY_SCAN_LABEL;
     });
   }
 
-  function refreshDiscoveryScan(options) {
+  function refreshDiscoveryScan() {
     if (overviewHandoffSheetOpen || hasOverviewHandoff()) {
       return Promise.resolve(false);
     }
-    const throwOnError = Boolean(options?.throwOnError);
-    const requestSeq = options?.requestSeq || overviewDiscoveryRequestSeq + 1;
+    const requestSeq = overviewDiscoveryRequestSeq + 1;
     overviewDiscoveryRequestSeq = requestSeq;
-    return apiJson('/app/speakers/api/discovery/scan', { method: 'POST' })
-      .then((data) => {
-        if (requestSeq !== overviewDiscoveryRequestSeq) return false;
-        if (overviewHandoffSheetOpen) return false;
-        overviewDiscoveryNotice = discoveryNoticeFromScan(data);
+    let told = false;
+    const notDone = async (result) => {
+      window.logError?.(result.error || new Error(result.state), { context: 'speakers: voice scan failed' });
+      const unsettled = window.SolWrites.unsettledText(result.state);
+      if (unsettled) await loadDiscovery();
+      if (overviewHandoffSheetOpen) return;
+      overviewDiscoveryNotice = overviewDiscoveryErrorNotice();
+      if (unsettled) overviewDiscoveryNotice.messages = [unsettled];
+      renderOverviewDiscoveryNotice();
+      discoverySection.hidden = false;
+    };
+    // Only the reply can say that it looked: the saved list has no time on it,
+    // and another look can have changed it.
+    return ctx.settle({
+      subject: 'voice-scan',
+      intent: 'scan',
+      kind: 'scan',
+      send: () => ctx.read('/app/speakers/api/discovery/scan', postJson()),
+      refused: ['speaker_owner_identity_invalid'],
+      limitMs: 300000,
+      draw: async (result) => {
+        const late = told;
+        told = true;
+        if (overviewHandoffSheetOpen) return;
+        if (result.state !== 'saved') {
+          await notDone(result);
+          return;
+        }
+        // Read again meanwhile, the list may be from before it was done.
+        if (late || requestSeq !== overviewDiscoveryRequestSeq) {
+          overviewDiscoveryNotice = null;
+          await loadDiscovery();
+          return;
+        }
+        overviewDiscoveryNotice = discoveryNoticeFromScan(result.value);
         renderDiscovery({
-          ...data,
+          ...result.value,
           clusters: discoveryRefreshClusters(
-            data,
+            result.value,
             Array.from(discoveryClustersById.values()),
           ),
         });
-        return true;
-      })
-      .catch((err) => {
-        if (requestSeq !== overviewDiscoveryRequestSeq) return false;
-        if (overviewHandoffSheetOpen) return false;
-        overviewDiscoveryNotice = overviewDiscoveryErrorNotice();
-        renderOverviewDiscoveryNotice();
-        discoverySection.hidden = false;
-        if (throwOnError) throw err;
-        return false;
-      });
+      },
+    }, DISCOVERY_SCAN_LABEL);
   }
 
   function statementHandoffComplete(handoff) {
@@ -6795,16 +7359,28 @@ function runOverview(ctx, page) {
   }
 
   async function loadDayGrid() {
+    ctx.began('grid');
     try {
       const response = await fetch('/app/speakers/api/grid', {cache: 'no-store'});
       if (!response.ok) throw new Error('speaker grid failed');
       renderDayGrid(await response.json());
     } catch (_error) {
-      hideDayGrid();
+      // Days drawn before stay.
+      if (mountedDayGridKey === null) hideDayGrid();
     }
   }
 
   function init() {
+    // What the overview shows, for when the page is back.
+    ctx.shows({
+      owner: () => (stopRelabelPoll ? undefined : loadOwner()),
+      known: loadKnown,
+      samples: readKnownSamplesAgain,
+      quality: loadQuality,
+      discovery: loadDiscovery,
+      grid: loadDayGrid,
+      sheet: () => whoIsThisSheet?.again(),
+    }, (from) => from === OWNER_STATUS_URL);
     setupSort();
     loadDayGrid();
     // Home's "your voice" prompt lands here.
@@ -6881,14 +7457,14 @@ function mountSpeakers(ctx) {
   const page = {
     context: speakersContext(ctx.route),
     state: null,
-    stateFor: '',
     // The state read, once per arrival. A day step keeps it, unless the
     // address it moves to filters by another speaker.
     loadState() {
-      page.stateFor = stateUrl(page.context);
-      page.state = ctx.read(page.stateFor, { fresh: true });
-      page.state.catch(() => {});
-      return page.state;
+      const url = stateUrl(page.context);
+      const state = page.state = ctx.read(url, { fresh: true });
+      stateHeld = '';
+      state.then(() => { if (page.state === state && !ctx.disposed) stateHeld = url; }, () => {});
+      return state;
     },
   };
   const isDay = page.context.isDay;
@@ -6908,6 +7484,7 @@ function mountSpeakers(ctx) {
     else runOverview(run, page);
   }
   ctx.onDispose(end);
+  ctx.onDispose(() => { stateHeld = ''; });
   // Each entry keeps the scroll it was left at, whichever way it was left.
   ctx.on(window, 'scroll', () => {
     if (SPEAKERS_PATH.test(window.location.pathname)) rememberOwnScroll(window.scrollY || 0);
@@ -6923,7 +7500,7 @@ function mountSpeakers(ctx) {
       page.refocus = root.contains(document.activeElement);
       end();
       page.context = speakersContext(ctx.route);
-      if (stateUrl(page.context) !== page.stateFor) page.loadState();
+      if (stateUrl(page.context) !== stateHeld) page.loadState();
       root.innerHTML = shipped;
       root.hidden = true;
       window.DateNav?.setDay?.(params.day);
@@ -6932,6 +7509,17 @@ function mountSpeakers(ctx) {
   };
 }
 
-window.SolViews.register('speakers', { mount: mountSpeakers });
+// The overview's cards each say how their own read goes, so they wait for none
+// of them. A day is its list of recordings. A step to another day keeps the state
+// the view on the page has.
+async function speakersNeeds(route, read) {
+  const context = speakersContext(route);
+  await Promise.all([
+    stateUrl(context) !== stateHeld && read(stateUrl(context)),
+    context.isDay && read(segmentsUrl(context, SEGMENT_PAGE, 0)),
+  ]);
+}
+
+window.SolViews.register('speakers', { needs: speakersNeeds, mount: mountSpeakers });
 })();
 </script>

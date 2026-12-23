@@ -6,6 +6,8 @@ const fs = require('fs');
 const path = require('path');
 const vm = require('vm');
 const { journalContext, runWithJournalCatalog, readCopyTable } = require('./journal_catalog_dom.js');
+const { settleChangeAlone, followChangeAlone } = require('./entities_contract_dom.js');
+const { webcrypto } = require('crypto');
 
 let cases = 0;
 function check(condition, message) {
@@ -296,7 +298,7 @@ function pickHarness() {
   const context = {
     document: doc, console, Promise, Map, Set, Number, String, Array, Object, JSON, Date, URLSearchParams,
     fetch: fetchStub,
-    window: {
+    window: { crypto: webcrypto,
       AppServices: { notifications: { show: (notice) => { log.receipts.push(notice); return log.receipts.length; } } },
       JournalClock: { dayKey: (instant) => instant.toISOString().slice(0, 10).replace(/-/g, '') },
       JournalFormat: { day: (key) => `day:${key}`, eraseArgs: (key) => [['when', 'date'], ['erase_day', `day:${key}`]] },
@@ -313,22 +315,71 @@ function pickHarness() {
     tidyState: { data: null },
     JOURNAL_ENTITY_PAGE_SIZE: 50,
     // The mount's context and focus helper, as the slices call them.
-    ctx: { on: (target, type, fn, options) => { target.addEventListener?.(type, fn, options); return () => {}; } },
+    ctx: { onDispose() {}, on: (target, type, fn, options) => { target.addEventListener?.(type, fn, options); return () => {}; } },
     holdFocus: (_own, done) => Promise.resolve(done),
+    holdReturn: (work) => work(),
+    askAfterRest() {},
     reportEntitiesReady: () => {},
   };
+  changesOver(context, async (url, options) => {
+    const response = await fetchStub(url, options);
+    const body = await response.json();
+    if (!response.ok) throw refusalError(response.status, body);
+    return body;
+  });
   journalContext(context);
   return { context, doc, log, answers };
 }
 
-// The notices' module-level part, and the view looked up as showing: what a
-// notice's button reaches while entities is the view on the page.
+// The view's changes over a harness's own answers. What `settle` makes of a
+// lost reply has its own cases (entities_writes_dom.js); here one says UNSETTLED.
+const UNSETTLED = 'nobody can tell yet';
+function changesOver(context, read) {
+  Object.assign(context.ctx, { disposed: false, read, onReturn: () => {} });
+  Object.assign(context.window.location, { pathname: '/app/entities/', search: '', hash: '' });
+  context.window.SurfaceState.serverMessageFrom ||= (error) => error?.serverMessage || '';
+  context.window.SolWrites = {
+    settle: async (_ctx, { send, refused, check: look, shown }) => {
+      try {
+        return { state: 'saved', value: await send() };
+      } catch (error) {
+        const given = typeof refused === 'function' ? refused(error) : refused.includes(error.status) || refused.includes(error.reasonCode);
+        const made = !given && look ? await look().then(shown).catch(() => false) : false;
+        return made === true ? { state: 'saved' } : { state: given ? 'refused' : 'unconfirmed', error };
+      }
+    },
+    unsettledText: (state) => (state === 'unconfirmed' ? UNSETTLED : ''),
+    page: () => ({ read }),
+  };
+}
+function refusalError(status, payload) {
+  return Object.assign(new Error('refused'), { status, payload, reasonCode: payload?.reason_code, rawDetail: payload?.detail });
+}
+function followChangeSource(workspace) {
+  const start = workspace.indexOf('  async function followChange(');
+  return `
+    const settleChange = (change) => settleEntitiesChange(ctx, change);
+    const detailObservationState = { token: 1 };
+    let readDraws = false;
+    var holdReturn = (work) => work();
+    ${workspace.slice(start, workspace.indexOf('  // The page is back, so what it shows', start))}`;
+}
+
+// The addresses of the view's first reads, which its mount asks for too.
+function firstReadsSource(workspace) {
+  return workspace.slice(workspace.indexOf('// The first reads of an address.'), workspace.indexOf('  async function entitiesNeeds('));
+}
+
+// The changes' and the notices' module-level part, and the view looked up as
+// showing: what a notice's button reaches while entities is the view on the page.
 function noticesSource(workspace) {
-  const start = workspace.indexOf('// ENTITIES NOTICES (module level)');
+  const start = workspace.indexOf('// Reads what is there right before a change goes');
+  const record = workspace.indexOf('  function journalEntityUrl(');
   const end = workspace.indexOf('// END ENTITIES NOTICES', start);
   if (start === -1 || end < start) throw new Error('the notices are marked');
   return `
     const ENTITIES_PATH = '/app/entities/';
+    ${workspace.slice(record, workspace.indexOf('\n  }\n', record) + 4)}
     function entitiesHere() { return true; }
     ${workspace.slice(start, end)}
   `;
@@ -342,6 +393,7 @@ const SHOWING_HOOKS = `
     facet: () => currentFacet,
     unhide: (name) => unhideDetectedName(name, null),
     retryHide: (name) => retryHide({ name }),
+    changed: () => refreshEntitiesAfterMutation({ behind: true }),
   };
 `;
 
@@ -357,7 +409,7 @@ async function facetDetachSetCases(workspace) {
   const cardsStart = workspace.indexOf('function renderEntityCards(');
   const cardsEnd = workspace.indexOf('function renderDetectedPagination(');
   const modalStart = workspace.indexOf('let pendingDetachEntity = null;');
-  const modalEnd = workspace.indexOf('function detachEntity(');
+  const modalEnd = workspace.indexOf('function detachEntity(entity) {');
   check(cardsStart !== -1 && cardsEnd > cardsStart && modalStart !== -1 && modalEnd > modalStart, 'the facet cards and the detach dialog are reachable');
   const flush = async () => { for (let i = 0; i < 12; i += 1) await new Promise((resolve) => setImmediate(resolve)); };
   const setup = () => {
@@ -391,6 +443,7 @@ async function facetDetachSetCases(workspace) {
         renderEntityCards('');
       }
       ${noticesSource(workspace)}
+      ${followChangeSource(workspace)}
       ${workspace.slice(deleteStart, deleteEnd)}
       ${workspace.slice(start, end)}
       ${workspace.slice(modalStart, modalEnd)}
@@ -449,13 +502,14 @@ async function facetDetachSetCases(workspace) {
     check(byId('facet-select-btn').hidden === true, 'no select when only you are attached');
   }
 
-  // A set: one confirm, one detach per entity, the refused stay picked with a note.
+  // A set: one confirm, one detach per entity, stopping at the first that is
+  // refused. It stays picked with a note, and the ones after it stay picked.
   {
     const h = setup();
     const api = h.context.api;
     const byId = (id) => h.doc.getElementById(id);
     const cards = () => byId('entity-cards-content').all('entity-card');
-    api.setAttached([ent('a'), ent('b'), ent('c'), ent('d')]);
+    api.setAttached([ent('a'), ent('c'), ent('b'), ent('d')]);
     api.renderEntityCards();
     byId('facet-select-btn').onclick();
     byId('facet-pick-all').onchange();
@@ -465,17 +519,17 @@ async function facetDetachSetCases(workspace) {
     h.answers[route('a')] = { body: { success: true } };
     h.answers[route('b')] = { status: 409, body: { reason_code: 'entity_busy' } };
     h.answers[route('c')] = { status: 404, body: { reason_code: 'entity_not_found' } };
-    h.answers[route('d')] = new Error('no answer');
+    h.answers['GET /app/entities/api/journal/entity/c'] = { body: { entity: { id: 'c', facets: [] } } };
     api.setNext([ent('b'), ent('d')]);
     api.confirmDetach();
     await flush();
     const deletes = h.log.fetches.filter((f) => f.method === 'DELETE').map((f) => f.url);
-    check(JSON.stringify(deletes) === JSON.stringify(['a', 'b', 'c', 'd'].map((id) => `/app/entities/api/work/entity/${id}`)),
-      'each picked entity goes through the entity page detach, in order');
+    check(JSON.stringify(deletes) === JSON.stringify(['a', 'c', 'b'].map((id) => `/app/entities/api/work/entity/${id}`)),
+      'each picked entity goes through the entity page detach, in order, up to the refused one');
     check(byId('detachConfirmModal').style.display === 'none', 'the confirm closes');
     check(api.facetPick.on === true && JSON.stringify([...api.facetPick.items.keys()]) === JSON.stringify(['b', 'd']),
-      'the refused and the unanswered stay picked; one already off the facet counts as detached');
-    check(cards().every((card) => card.querySelector('.entity-card-note') !== null), 'each one still picked carries its note');
+      'the refused one and the rest stay picked; one already off the facet counts as detached');
+    check(JSON.stringify(cards().map((card) => card.querySelector('.entity-card-note') !== null)) === '[true,false]', 'the refused one carries its note');
     const receipt = h.log.receipts.at(-1);
     check(receipt.autoDismiss === undefined && receipt.message, 'a partly done set says so and stays');
   }
@@ -667,21 +721,23 @@ async function entityDeleteCases(workspace) {
       if (erase) h.doc.getElementById('entityDeleteModalErase').fire('click');
       h.doc.getElementById(erase ? 'entityDeleteModalEraseConfirm' : 'entityDeleteModalConfirm').fire('click');
       await flush();
-      check(h.log.toList === 0, `a refusal (${reason}) stays on the pane`);
+      check(h.log.toList === 0, `${reason} stays on the pane`);
       return h.log.receipts.at(-1);
     };
-    for (const reason of ['busy', 'record_damaged', 'gone', 'principal', 'last_facet']) {
+    for (const reason of ['record_damaged', 'principal']) {
       const receipt = await refusedWith(reason, false);
       check(receipt.title === C.receipt.moveRefused.title && receipt.message === C.refused[reason], `a refused move keyed ${reason}`);
       check(!JSON.stringify(receipt).includes('SERVER WORDS'), 'no server reason reaches the owner');
     }
-    const odd = await refusedWith('something-new', false);
-    check(odd.message === C.receipt.moveRefused.message, 'an unknown code is other');
+    // These can answer a copy the browser sent by itself, or nobody knows what they mean.
+    for (const reason of ['busy', 'gone', 'something-new']) {
+      check((await refusedWith(reason, false)).title === C.receipt.noAnswerMove.title, `${reason} doesn't say that nothing was done`);
+    }
     const damagedErase = await refusedWith('record_damaged', true);
     check(damagedErase.title === C.receipt.eraseRefused.title && damagedErase.message === C.eraseRefused.record_damaged,
       'a refused erase has its own title and its own record line');
-    const busyErase = await refusedWith('busy', true);
-    check(busyErase.message === C.refused.busy, 'a refused erase shares the other messages');
+    const ownErase = await refusedWith('principal', true);
+    check(ownErase.message === C.refused.principal, 'a refused erase shares the other messages');
   }
 
   // No answer at all: it may have happened.
@@ -865,6 +921,7 @@ async function detectedHideCases(workspace, copy) {
     };
     h.context.window.JournalFormat = { day: (key) => `DAY:${key}` };
     h.context.apiJson = (...args) => h.context.window.apiJson(...args);
+    changesOver(h.context, h.context.apiJson);
     vm.runInContext(`
       let ENT_COPY = ${JSON.stringify(copy)};
       let entitiesData = ${JSON.stringify(data)};
@@ -882,7 +939,9 @@ async function detectedHideCases(workspace, copy) {
       function hideInlineError() {}
       function selectEntityScope(facet) { __log.scope = facet; }
       function navigateToEntity(id) { __log.navigated.push(id); }
+      function refreshEntitiesAfterMutation() {}
       ${noticesSource(workspace)}
+      ${followChangeSource(workspace)}
       ${workspace.slice(start, end)}
       function recoverEntities() {}
       function reloadEntityList() {}
@@ -970,14 +1029,19 @@ async function detectedHideCases(workspace, copy) {
     check(h.log.receipts.at(-1).message === copy.ENT_DETECTED_HIDE_DONE_DETAIL, 'once queued, the first receipt');
   }
 
-  // A refusal or no answer: the failure line, the row stays.
+  // A refusal or no answer: the failure line, the row stays. Only a refusal
+  // says that nothing changed.
   {
     const h = setup({ attached: [], detected: [row('Ada')], hidden: [] });
     h.context.api.renderDetectedTable('');
-    h.answers['POST /app/entities/api/work/detected/hide'] = new Error('refused');
+    h.answers['POST /app/entities/api/work/detected/hide'] = refusalError(400, { reason_code: 'missing_required_field' });
     hideButtons(h)[0].fire('click');
     await flush();
-    check(h.log.errors.at(-1) === fill('ENT_DETECTED_HIDE_FAILED', { name: 'Ada' }), 'a failed hide says nothing changed');
+    check(h.log.errors.at(-1) === fill('ENT_DETECTED_HIDE_FAILED', { name: 'Ada' }), 'a refused hide says nothing changed');
+    h.answers['POST /app/entities/api/work/detected/hide'] = new Error('no answer');
+    hideButtons(h)[0].fire('click');
+    await flush();
+    check(h.log.errors.at(-1) === UNSETTLED, 'a hide without an answer says nobody can tell');
     check(el(h, 'all-entities-tbody').children.length === 1 && h.log.receipts.length === 0, 'the row stays and no receipt shows');
   }
 
@@ -1060,10 +1124,14 @@ async function detectedHideCases(workspace, copy) {
     const h = setup({ attached: [], detected: [], hidden: [{ name: 'Bob', type: 'Person', count: 1, last_seen: '20261101' }] });
     h.context.api.renderDetectedTable('');
     el(h, 'detected-hidden-toggle').onclick();
-    h.answers['POST /app/entities/api/work/detected/unhide'] = new Error('refused');
+    h.answers['POST /app/entities/api/work/detected/unhide'] = refusalError(400, { reason_code: 'missing_required_field' });
     unhideButtons(h)[0].fire('click');
     await flush();
-    check(h.log.errors.at(-1) === fill('ENT_DETECTED_UNHIDE_FAILED', { name: 'Bob' }) && unhideButtons(h).length === 1, 'a failed unhide says nothing changed');
+    check(h.log.errors.at(-1) === fill('ENT_DETECTED_UNHIDE_FAILED', { name: 'Bob' }) && unhideButtons(h).length === 1, 'a refused unhide says nothing changed');
+    h.answers['POST /app/entities/api/work/detected/unhide'] = new Error('no answer');
+    unhideButtons(h)[0].fire('click');
+    await flush();
+    check(h.log.errors.at(-1) === UNSETTLED && unhideButtons(h).length === 1, 'an unhide without an answer says nobody can tell');
   }
 
   // The hidden names can't be read: its own line, no foot line, no rows.
@@ -1221,7 +1289,7 @@ async function main() {
   const errorEnd = workspace.indexOf('function entityTrustIdentitySummary', errorStart);
   check(errorStart !== -1 && errorEnd !== -1, 'workspace exposes the entities error-message helper');
   const errorContext = {
-    window: { createViewReady: () => () => {},SurfaceState: {serverMessageFrom: (err) => err?.serverMessage || ''}},
+    window: { crypto: webcrypto, createViewReady: () => () => {},SurfaceState: {serverMessageFrom: (err) => err?.serverMessage || ''}},
     ENT_COPY: {},
   };
   runWithJournalCatalog(
@@ -1253,23 +1321,23 @@ async function main() {
       safe_remediation: 'Contact an operator to repair this merge.',
     },
   };
-  const mergeStart = workspace.indexOf('async function commitJournalEntityMerge(');
+  const mergeStart = workspace.indexOf('function mergeProof(');
   const mergeEnd = workspace.indexOf('function showJournalMergeDone(', mergeStart);
   let calls = 0;
   let shownError;
   const mergeContext = {
     ...errorContext,
     currentDetailEntity: {id: 'source', name: 'source'},
-    ctx: {disposed: false},
+    ctx: {disposed: false, onDispose() {}},
     ENT_COPY: {ENT_TRUST_ACTION_FAILED: 'failure fallback'},
-    window: { createViewReady: () => () => {},
+    window: { crypto: webcrypto, createViewReady: () => () => {},
       ...errorContext.window,
       SolQuestion: {ask: async () => true},
       confirm: () => { throw new Error('browser confirm is forbidden'); },
       apiJson: async () => { calls += 1; throw mergeFailure; },
     },
-    // The view's reads and writes go through its mount's `apiJson`.
-    apiJson: (...args) => mergeContext.window.apiJson(...args),
+    settleChange: async (change) => settleChangeAlone(mergeContext.window.apiJson)(change),
+    followChange: followChangeAlone,
     showInlineError: (_id, message) => { shownError = message; },
   };
   runWithJournalCatalog(workspace.slice(errorStart, errorEnd) + workspace.slice(mergeStart, mergeEnd), mergeContext);
@@ -1284,14 +1352,14 @@ async function main() {
   const curationStart = curation.indexOf('  function repairRequired(');
   const curationEnd = curation.indexOf('  function postJson(', curationStart);
   const curationContext = {
-    window: { createViewReady: () => () => {},SurfaceState: {serverMessageFrom: (err) => err.serverMessage}},
+    window: { crypto: webcrypto, createViewReady: () => () => {},SurfaceState: {serverMessageFrom: (err) => err.serverMessage}},
     CUR_COPY: {CUR_REPAIR_REQUIRED: '{detail} {remediation}'},
     copyFormat: (text, values) => text.replace(/\{(\w+)\}/g, (_, key) => values[key]),
     setBusy: (control, busy) => { control.disabled = busy; },
     showError: (_item, message) => { shownError = message; },
   };
   runWithJournalCatalog(curation.slice(curationStart, curationEnd), curationContext);
-  const curationButton = {disabled: true};
+  const curationButton = {disabled: false};
   const siblingControl = {disabled: false};
   const item = {querySelectorAll: () => [curationButton, siblingControl]};
   // Curation returns an ordinary per-item error for EntityMergeError::Failed.
@@ -1299,7 +1367,7 @@ async function main() {
     serverMessage: mergeFailure.rawDetail,
     payload: {status: 'error', kind: 'entity_merge', error: mergeFailure.rawDetail},
   }, 'fallback');
-  check(!curationButton.disabled && !siblingControl.disabled, 'curation also permits a repeat entity merge');
+  check(!curationButton.disabled && !siblingControl.disabled, 'curation leaves its choices open after an ordinary merge error');
   curationContext.showMutationError(item, curationButton, {
     payload: {operation_state: 'repair_required', safe_remediation: 'speaker remedy'},
   }, 'fallback');
@@ -1350,7 +1418,7 @@ async function main() {
   );
 
   const windowListeners = {};
-  const window = { createViewReady: () => () => {},
+  const window = { crypto: webcrypto, createViewReady: () => () => {},
     location: {pathname: '/app/entities/', search: '', hash: ''},
     history: {
       pushed: [],
@@ -1391,6 +1459,7 @@ async function main() {
         target.addEventListener(type, fn, options);
         return () => target.removeEventListener(type, fn, options);
       },
+      onReturn: () => {},
     },
     entitiesHere: () => /^\/app\/entities(\/|$)/.test(window.location.pathname),
     entitiesEntryId: () => null,
@@ -1401,6 +1470,8 @@ async function main() {
       return true;
     },
     holdFocus: (_own, done) => Promise.resolve(done),
+    holdReturn: (work) => work(),
+    askAfterRest() {},
     restoredFocusTarget: () => null,
     closeEntityDeleteDialog: () => {},
   };
@@ -1557,6 +1628,7 @@ ${workspace.slice(start, scopeEnd)}\nfunction loadEntities() { window.__scopeLoa
     },
     renderConnectionsEmpty() {},
     renderConnectionsAmbiguous() {},
+    drawnFrom: () => false,
     ENT_COPY: {
       ENT_CONN_CALENDAR_ONLY: 'ENT_CONN_CALENDAR_ONLY',
       ENT_CONN_EVENTS_ONLY: 'ENT_CONN_EVENTS_ONLY',
@@ -1772,7 +1844,13 @@ ${workspace.slice(start, scopeEnd)}\nfunction loadEntities() { window.__scopeLoa
       loadJournalEntities: async () => {},
       // The mount's own apiJson, as the view calls it.
       apiJson: (...args) => context.window.apiJson(...args),
+      settleChange: (change) => settleChangeAlone(context.window.apiJson)(change),
+      mergeProof: () => ({ check: async () => null, shown: () => false }),
+      holdReturn: (work) => work(),
+      askAfterRest() {},
+      pageReadBegins() {},
       window: { createViewReady: () => () => {},
+        SolWrites: { unsettledText: (state) => (state === 'unconfirmed' ? UNSETTLED : '') },
         logError: () => {},
         crypto: {getRandomValues: (bytes) => bytes.fill(7)},
         sessionStorage: {
@@ -1789,7 +1867,7 @@ ${workspace.slice(start, scopeEnd)}\nfunction loadEntities() { window.__scopeLoa
       },
     };
     runWithJournalCatalog(`${workspace.slice(workspace.indexOf('function entityCountArgs('), workspace.indexOf('function fillLastMentionedDate('))}
-${workspace.slice(tidyStart, tidyEnd)}\nthis.tidyClock = tidyClock; this.tidyState = tidyState;`, context, {filename: 'entities-tidy.js'});
+${firstReadsSource(workspace)}${workspace.slice(tidyStart, tidyEnd)}\nthis.tidyClock = tidyClock; this.tidyState = tidyState;`, context, {filename: 'entities-tidy.js'});
     context.tidyClock.sleep = async (ms) => { log.sleeps.push(ms); };
     context.renderTidyToast = () => {};
     context.renderIdsPanel = () => {};
@@ -1920,7 +1998,7 @@ ${workspace.slice(tidyStart, tidyEnd)}\nthis.tidyClock = tidyClock; this.tidySta
     await context.runDuplicateMerge({kept: members, leaving: []});
     const accepts = log.requests.filter(r => r.url.endsWith('accept-batch'));
     check(JSON.stringify(accepts.map(r => r.body.items.length)) === '[1,1]', 'merge sends one item per request and stops after a request with no response');
-    check(context.tidyState.dupStatus === 'merged 1 of 60 pairs. 59 couldn\'t be merged.', 'pairs with no answer are decided by the re-read');
+    check(context.tidyState.dupStatus === `merged 1 of 60 pairs. 59 couldn't be merged. ${UNSETTLED}`, 'a pair with no answer and no proof is not counted as merged, and the report says so');
   }
 
   {
@@ -1979,14 +2057,14 @@ ${workspace.slice(tidyStart, tidyEnd)}\nthis.tidyClock = tidyClock; this.tidySta
     // The state read and the scope reads start together; the scope is drawn
     // with the state's copy, so it waits for that read.
     const initStart = workspace.indexOf('async function loadEntitiesState()');
-    const initEnd = workspace.indexOf('async function loadEntities()', initStart);
+    const initEnd = workspace.indexOf('async function loadEntities(', initStart);
     check(initStart !== -1 && initEnd !== -1, 'workspace exposes the entities start-up');
     const asked = [];
     const answers = new Map();
     const restoredWith = [];
     const noop = () => {};
     const initContext = {
-      window: {
+      window: { crypto: webcrypto,
         apiJson(url) {
           asked.push(url);
           let resolve;
@@ -1999,7 +2077,7 @@ ${workspace.slice(tidyStart, tidyEnd)}\nthis.tidyClock = tidyClock; this.tidySta
         CONVEY_COPY: {RELOAD_HINT: ''},
       },
       document: {getElementById: () => null, querySelector: () => null, addEventListener: noop},
-      ctx: {on: noop},
+      ctx: {on: noop, onDispose() {}},
       apiJson: (...args) => initContext.window.apiJson(...args),
       URLSearchParams,
       location: {search: '', hash: ''},
@@ -2013,7 +2091,7 @@ ${workspace.slice(tidyStart, tidyEnd)}\nthis.tidyClock = tidyClock; this.tidySta
       var ENT_COPY = {}, ATTENDANCE_KINDS = new Set(), journalSummary = null, journalSummaryKey = '',
         facetEntityCounts = {}, facetRoster = [], scopeMetadataDirty = true, entitiesInitialized = false,
         journalEntityPage = 0, journalEntityType = '', journalEntitySearch = '', journalEntitySort = '', journalFolder = '';
-      const JOURNAL_ENTITY_PAGE_SIZE = 50;
+      ${firstReadsSource(workspace)}
       function restoreEntityScopeFromLocation() { window.__restoredWith.push(ENT_COPY.mark || null); }
     `, initContext);
     initContext.window.__restoredWith = restoredWith;
@@ -2057,7 +2135,7 @@ ${workspace.slice(tidyStart, tidyEnd)}\nthis.tidyClock = tidyClock; this.tidySta
       Set,
       Uint8Array,
       document: doc,
-      ctx: { disposed: false },
+      ctx: { disposed: false, onDispose() {} },
       FACES_MERGE_BASIS: 'meeting-face',
       ENT_COPY: { ENT_TRUST_ACTION_FAILED: 'failed' },
       journalFolder: 'duplicates',
@@ -2098,7 +2176,7 @@ ${workspace.slice(tidyStart, tidyEnd)}\nthis.tidyClock = tidyClock; this.tidySta
     };
     runWithJournalCatalog(
       `${workspace.slice(workspace.indexOf('function entityCountArgs('), workspace.indexOf('function fillLastMentionedDate('))}
-${workspace.slice(tidyStart, tidyEnd)}\nthis.tidyState = tidyState; this.renderDupsPanel = renderDupsPanel; this.renderMergeConfirm = renderMergeConfirm;`,
+${firstReadsSource(workspace)}${workspace.slice(tidyStart, tidyEnd)}\nthis.tidyState = tidyState; this.renderDupsPanel = renderDupsPanel; this.renderMergeConfirm = renderMergeConfirm;`,
       context,
       { filename: 'entities-dups.js' },
     );
@@ -2160,6 +2238,8 @@ ${workspace.slice(tidyStart, tidyEnd)}\nthis.tidyState = tidyState; this.renderD
   cases += await require('./entities_faces_dom.js')(manifestDir);
   cases += await require('./entities_voice_dom.js')(manifestDir);
   cases += await require('./entities_linkedin_dom.js')(manifestDir);
+  // What a change says and keeps when its reply is lost.
+  cases += await require('./entities_writes_dom.js')(manifestDir);
 
   console.log(`DOM CASES: ${cases} passed`);
 }

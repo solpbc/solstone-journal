@@ -649,7 +649,11 @@ function makePage(env, address = '/app/stats/', { answers, language = '' } = {})
   window.relativeTime = (ms) => `${Math.round(ms / 60000)} min`;
   window.logError = (error, context) => { errors.push({ error, context }); };
   window.ConveyModalLayer = { reconcile() {} };
-  window.appEvents = { buildChanged: () => false, onConnectionState: () => () => {}, listen: () => () => {} };
+  window.appEvents = {
+    buildChanged: () => false, onConnectionState: () => () => {}, listen: () => () => {},
+    linkLost: () => false, onLink: () => () => {}, verify: () => Promise.resolve(true),
+  };
+  window.writeOutcome = (error, { refused = [] } = {}) => (refused.includes(error.reasonCode) ? 'refused' : 'unknown');
   window.__SOL_ENTRY_TABLE__ = { views: { stats: { contract: true, fragment: '/app/stats/workspace', scripts: [], styles: [] } } };
   window.solShellData = { apps: [{ name: 'stats', label: 'stats', workspace_url: '/app/stats/workspace' }] };
 
@@ -672,6 +676,7 @@ function makePage(env, address = '/app/stats/', { answers, language = '' } = {})
           const error = new Error(`HTTP ${status}`);
           error.status = status;
           error.serverMessage = body?.error;
+          error.reasonCode = body?.reason_code;
           reject(error);
         } else resolve(body);
       },
@@ -759,10 +764,19 @@ function makePage(env, address = '/app/stats/', { answers, language = '' } = {})
   window.confirm = () => { throw new Error("browser confirm is forbidden"); };
   loadWindowCatalog(context);
   const shell = env.shellDir;
-  vm.runInContext('window.solContinuity = { onReturn: () => () => {}, resting: () => false };', context);
+  const returns = new Set();
+  window.solContinuity = { onReturn: (fn) => { returns.add(fn); return () => returns.delete(fn); }, resting: () => false };
+  page.back = () => returns.forEach((fn) => fn());
+  // As dashboard-lock.js and moves.js do it. The return comes after the unlock.
+  page.lock = () => window.SolWrites.lock();
+  page.unlock = () => {
+    window.fire({ type: 'sol-dashboard-unlocked' });
+    page.back();
+  };
   vm.runInContext(fs.readFileSync(path.join(shell, 'store.js'), 'utf8'), context);
   loadMoves(context);
   vm.runInContext(fs.readFileSync(path.join(shell, 'views.js'), 'utf8'), context);
+  vm.runInContext(fs.readFileSync(path.join(shell, 'writes.js'), 'utf8'), context);
   vm.runInContext(fs.readFileSync(path.join(shell, 'router.js'), 'utf8'), context);
   vm.runInContext(fs.readFileSync(path.join(shell, 'focus.js'), 'utf8'), context);
   vm.runInContext(fs.readFileSync(path.join(shell, 'question.js'), 'utf8'), context);
@@ -1114,7 +1128,7 @@ module.exports = async function statsContractCases(crateDir) {
     for (const [answer, status, after] of [
       [{ status: 'queued' }, 200, 'queued'],
       [{ status: 'already_complete', message: 'already done' }, 200, 'again'],
-      [{ error: 'no' }, 503, 'again'],
+      [{ error: 'no', reason_code: 'reprocess_past_only' }, 400, 'again'],
     ]) {
       const p = await boot(env);
       p.holds.push(isWrite);
@@ -1145,6 +1159,122 @@ module.exports = async function statsContractCases(crateDir) {
         assert.ok(status_ === (status === 200 ? 'already done' : 'no'), `the line says what happened (${status_})`);
       }
     }
+  });
+
+  await test('a request nobody confirmed says so, and a second one asks the owner first', async () => {
+    for (const lose of [(call) => call.answer({ error: 'no' }, 500), (call) => call.fail(new TypeError('no answer')), (call) => call.answer({ odd: true })]) {
+      const p = await boot(env);
+      p.holds.push(isWrite);
+      const button = p.q('[data-backlog-day="20261110"][data-backlog-flavor="process-now"]');
+      p.press(button);
+      await settle();
+      lose(p.writes()[0]);
+      await settle();
+      assert.ok(button.getAttribute('aria-disabled') === null, 'it can be pressed again');
+      assert.ok(p.q('[data-backlog-status="20261110"]').textContent === p.window.SolWrites.unsettledText('unconfirmed'));
+    }
+    const p = await boot(env);
+    p.holds.push(isWrite);
+    const button = p.q('[data-backlog-day="20261110"][data-backlog-flavor="process-now"]');
+    p.press(button);
+    await settle();
+    p.writes()[0].fail(new TypeError('no answer'));
+    await settle();
+    p.press(button);
+    await settle();
+    assert.ok(p.writes().length === 1, 'nothing is sent before the answer');
+    answerQuestion(p);
+    await settle();
+    assert.ok(p.writes().length === 2);
+    answerHeld(p, isWrite, { status: 'queued' });
+    await settle();
+    assert.ok(button.getAttribute('aria-disabled') === 'true' && button.getAttribute('aria-busy') === null, 'queued');
+  });
+
+  await test('a lock while a request is out: told as unconfirmed at the unlock, the page read once, and a second one asks first', async () => {
+    const p = await boot(env);
+    p.holds.push(isWrite);
+    const pick = () => p.q('[data-backlog-day="20261110"][data-backlog-flavor="process-now"]');
+    const said = () => p.q('[data-backlog-status="20261110"]').textContent;
+    p.press(pick());
+    await settle();
+    const before = p.reads('/app/stats/api/stats?view=dashboard').length;
+    p.lock();
+    await settle();
+    assert.ok(said() !== p.window.SolWrites.unsettledText('unconfirmed'), 'nothing is told behind the lock');
+    assert.ok(p.reads('/app/stats/api/stats?view=dashboard').length === before, 'nothing is read behind it');
+    p.unlock();
+    await settle();
+    assert.ok(pick().getAttribute('aria-busy') === null && pick().getAttribute('aria-disabled') === null, 'it can be pressed after the unlock');
+    assert.ok(said() === p.window.SolWrites.unsettledText('unconfirmed'));
+    assert.ok(p.reads('/app/stats/api/stats?view=dashboard').length === before + 1, 'the page is read again, once');
+    p.press(pick());
+    await settle();
+    assert.ok(p.writes().length === 1, 'nothing is sent before the owner answers');
+    p.writes()[0].answer({ status: 'queued' });
+    await settle();
+    assert.ok(p.writes().length === 1 && pick().getAttribute('aria-disabled') === 'true', 'its late answer changes nothing');
+    answerQuestion(p);
+    await settle();
+    assert.ok(p.writes().length === 2, 'the next press works');
+  });
+
+  await test('a day the journal took is said to be worked on only until the owner is back and a read was made; a second request still asks first', async () => {
+    const p = await boot(env);
+    const text = (id) => p.window.JournalI18n.render(id);
+    const pick = (flavor = 'process-now') => p.q(`[data-backlog-day="20261110"][data-backlog-flavor="${flavor}"]`);
+    const said = () => p.q('[data-backlog-status="20261110"]').textContent;
+    const off = () => ['process-now', 'from-scratch'].map((flavor) => pick(flavor).getAttribute('aria-disabled'));
+    // A read from before the request answers after it.
+    p.holds.push(isStats, isWrite);
+    p.back();
+    await settle();
+    p.press(pick());
+    await settle();
+    answerHeld(p, isWrite, { status: 'queued' });
+    await settle();
+    p.back();
+    answerHeld(p, isStats, statsAnswer());
+    await settle();
+    assert.ok(said() === text('journal.window.stats.backlog.queued') && off().every((is) => is === 'true'), 'a read from before says nothing about it');
+    p.back();
+    await settle();
+    answerHeld(p, isStats, {}, 500);
+    await settle();
+    assert.ok(off().every((is) => is === 'true'), 'nor does one that failed');
+    p.back();
+    await settle();
+    answerHeld(p, isStats, statsAnswer());
+    await settle();
+    assert.ok(said() === '' && off().every((is) => is === null), 'the day is still unfinished, and nothing says it is being worked on');
+    // The first one may still be running.
+    p.press(pick());
+    await settle();
+    assert.ok(p.writes().length === 1, 'nothing is sent before the owner answers');
+    answerQuestion(p, null);
+    await settle();
+    assert.ok(p.writes().length === 1 && said() === '' && off().every((is) => is === null), 'declined: nothing');
+    p.press(pick());
+    await settle();
+    answerQuestion(p);
+    await settle();
+    assert.ok(p.writes().length === 2);
+    answerHeld(p, isWrite, { status: 'queued' });
+    await settle();
+    assert.ok(said() === text('journal.window.stats.backlog.queued') && off().every((is) => is === 'true'), 'taken again');
+  });
+
+  await test('coming back reads the statistics again and keeps the page when that read is missed', async () => {
+    const p = await boot(env);
+    const card = p.q('.stat-card');
+    p.holds.push(isStats);
+    p.back();
+    await settle();
+    assert.ok(p.reads('/app/stats/api/stats?view=dashboard').length === 2);
+    p.held().forEach((call) => call.fail(new TypeError('no answer')));
+    await settle();
+    assert.ok(p.q('.stat-card') === card, 'what was drawn stays');
+    assert.ok(p.byId('stats-read-error'));
   });
 
   await test('"redo from scratch" keeps focus; a declined confirm leaves it as it was', async () => {

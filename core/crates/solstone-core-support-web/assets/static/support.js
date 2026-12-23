@@ -28,5 +28,5 @@
     ctx.ready('content');
   }
 
-  window.SolViews.register('support', { mount: mountSupport });
+  window.SolViews.register('support', { needs: async () => {}, mount: mountSupport });
 })();

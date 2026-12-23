@@ -6,6 +6,7 @@ const fs = require('fs');
 const path = require('path');
 const vm = require('vm');
 const {Node} = require('./entities_faces_dom.js');
+const {settleChangeAlone, followChangeAlone} = require('./entities_contract_dom.js');
 
 module.exports = async function(manifestDir) {
   let cases = 0;
@@ -29,7 +30,9 @@ module.exports = async function(manifestDir) {
         samples=[]; return {removed:1};
       }
       return {total:samples.length,items:samples,cursor:null};
-    }};
+    },
+    followChange:followChangeAlone, entitiesShowed:()=>{}, drawnFrom:()=>false, partsDrawn:new Map(), rested:false};
+  context.settleChange = settleChangeAlone(context.apiJson);
   // Stand-ins that echo what they were given: the row must ask the
   // dashboard's own formatters, and their answers must reach it.
   context.JournalFormat = {

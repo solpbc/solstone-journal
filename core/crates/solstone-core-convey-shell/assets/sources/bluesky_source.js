@@ -15,8 +15,8 @@
   const MOBILE_REDIRECT = 'app.solstone:/callback';
   const POLL_SYNC_MS = 2500;
   const POLL_SIGNIN_MS = 1500;
+  const POLL_PREVIEW_MS = 2500;
   const PREVIEW_MAX_POLLS = 8;
-  const SIGNIN_TTL_MS = 600000;
 
   const KIND_ORDER = Object.freeze(['post', 'article', 'repost', 'like']);
   const WRITING_KINDS = Object.freeze(['post', 'article']);
@@ -42,9 +42,11 @@
     return [['quantity', global.JournalI18n.cardinalQuantity(Number(value))], ['count', new Intl.NumberFormat(global.JournalI18n.formatLocale, { numberingSystem: 'latn' }).format(Number(value))]];
   }
 
-  function parseJsonSafe(res) {
-    if (!res || typeof res.json !== 'function') return Promise.resolve(null);
-    return res.json().catch(() => null);
+  // This source says why in a field of its own. A refusal from in front of it
+  // has a reason code, and its own sentence.
+  function codeOf(error) {
+    const body = error && !error.reasonCode ? error.payload : null;
+    return (body && (body.error_code || body.error)) || '';
   }
 
   function accountLabel(acct) {
@@ -255,20 +257,19 @@
     const state = {
       accounts: null,
       loadFailed: false,
-      reported: false,
+      reported: '',
       busy: false,
       step: 'list', // 'list' | 'waiting' | 'confirm'
       showAddForm: false,
       handleDraft: '',
       connectError: '',
       actionNotice: null, // { tone, text }
-      pendingAttempt: null, // { id, handle, authorizeUrl, expectedState, redirectUri, startedAt }
+      pendingAttempt: null, // { id, handle, authorizeUrl, expectedState, redirectUri, callbackUrl, handed }
       brokerAbort: null,
       pasteDraft: '',
       pasteError: '',
       verified: null,
       previewPolls: 0,
-      previewSettled: false,
       chosenKinds: new Set(KIND_ORDER),
       chosenRange: 'all',
       kindsError: false,
@@ -276,31 +277,32 @@
       editKinds: new Set(KIND_ORDER),
       editRange: 'all',
       editError: false,
-      syncPollTimer: 0,
-      signinPollTimer: 0,
-      previewPollTimer: 0,
+      stopSyncPoll: null,
+      stopSigninPoll: null,
+      stopPreviewPoll: null,
       activeModal: null,
       openFolds: new Set(),
       accountsSnapshot: '',
+      pendingId: '', // the setup the last read showed
     };
+    let accountsSeq = 0;
 
     function reportReady(kind) {
-      if (state.reported || typeof ctx.ready !== 'function') return;
-      state.reported = true;
+      // Content after a first load that failed: the view hasn't failed any more.
+      if ((state.reported && state.reported !== 'error') || state.reported === kind || typeof ctx.ready !== 'function') return;
+      state.reported = kind;
       ctx.ready(kind);
     }
 
-    function clearTimer(field) {
-      if (state[field]) {
-        ctx.clearTimeout(state[field]);
-        state[field] = 0;
-      }
+    function stopPoll(field) {
+      if (state[field]) state[field]();
+      state[field] = null;
     }
 
-    function clearAllTimers() {
-      clearTimer('syncPollTimer');
-      clearTimer('signinPollTimer');
-      clearTimer('previewPollTimer');
+    function stopAllPolls() {
+      stopPoll('stopSyncPoll');
+      stopPoll('stopSigninPoll');
+      stopPoll('stopPreviewPoll');
     }
 
     function closeModal() {
@@ -310,102 +312,145 @@
       }
     }
 
-    async function apiRequest(path, method, bodyObj) {
-      const init = { method: method || 'GET', credentials: 'same-origin' };
-      if (!method || method === 'GET') init.cache = 'no-store';
-      if (bodyObj !== undefined) {
-        init.headers = { 'Content-Type': 'application/json' };
-        init.body = JSON.stringify(bodyObj);
-      }
-      try {
-        const res = await ctx.fetch(API_BASE + path, init);
-        if (ended()) return null;
-        const body = await parseJsonSafe(res);
-        if (ended()) return null;
-        return { ok: !!(res && res.ok), status: res ? res.status : 0, body };
-      } catch (_) {
-        if (ended()) return null;
-        return { ok: false, status: 0, body: null };
-      }
-    }
-
     function scheduleSyncPollIfNeeded() {
-      clearTimer('syncPollTimer');
       if (ended() || !Array.isArray(state.accounts)) return;
       const anySyncing = state.accounts.some((a) => a && a.connected && (a.phase === 'syncing' || (a.progress && a.progress.active)));
-      if (anySyncing && doc.visibilityState !== 'hidden') {
-        state.syncPollTimer = ctx.setTimeout(() => {
-          state.syncPollTimer = 0;
-          fetchAccounts(true);
-        }, POLL_SYNC_MS);
-      }
+      if (!anySyncing) stopPoll('stopSyncPoll');
+      else state.stopSyncPoll ||= frame.pollWith(ctx, () => fetchAccounts(true), POLL_SYNC_MS);
     }
 
     function schedulePreviewPollIfNeeded() {
-      clearTimer('previewPollTimer');
+      stopPoll('stopPreviewPoll');
       if (ended() || state.step !== 'confirm' || !state.verified || !state.pendingAttempt) return;
-      if (previewSettledFor(state.verified) || state.previewPolls >= PREVIEW_MAX_POLLS) {
-        state.previewSettled = true;
-        return;
-      }
-      if (doc.visibilityState === 'hidden') return;
-      const attemptId = state.pendingAttempt.id;
-      const delay = POLL_SIGNIN_MS + Math.min(state.previewPolls * 300, 1500);
-      state.previewPollTimer = ctx.setTimeout(async () => {
-        state.previewPollTimer = 0;
-        if (ended() || state.step !== 'confirm' || !state.pendingAttempt || state.pendingAttempt.id !== attemptId) return;
+      if (previewSettledFor(state.verified) || state.previewPolls >= PREVIEW_MAX_POLLS) return;
+      const attempt = state.pendingAttempt;
+      state.stopPreviewPoll = frame.pollWith(ctx, async () => {
+        // One that got no answer counts for nothing: the next asks again.
+        const body = await readAttempt(attempt.id).catch(() => null);
+        if (!body || ended() || state.step !== 'confirm' || state.pendingAttempt !== attempt || state.busy) return;
         state.previewPolls += 1;
-        const res = await apiRequest('/signin/' + encodeURIComponent(attemptId), 'GET');
-        if (!res || ended() || state.step !== 'confirm' || !state.pendingAttempt || state.pendingAttempt.id !== attemptId) return;
-        if (res.ok && res.body && res.body.state === 'signed_in') {
-          const changed = previewSnapshotKey(state.verified) !== previewSnapshotKey(res.body);
-          state.verified = res.body;
-          if (previewSettledFor(res.body) || state.previewPolls >= PREVIEW_MAX_POLLS) {
-            state.previewSettled = true;
-          }
+        if (body.state === 'signed_in') {
+          const changed = previewSnapshotKey(state.verified) !== previewSnapshotKey(body);
+          state.verified = body;
           if (changed) render();
-          schedulePreviewPollIfNeeded();
-        } else if (res.body && res.body.state === 'expired') {
-          state.previewSettled = true;
-          clearConfirmDraft(attemptId);
-          state.openFolds.delete('confirm-unsupported');
-          state.step = 'list';
-          state.verified = null;
-          state.pendingAttempt = null;
-          state.connectError = t('journal.window.sources.bluesky.err.expired');
-          render();
-        } else {
-          schedulePreviewPollIfNeeded();
+        } else if (body.state === 'expired') {
+          await endGone(attempt, t('journal.window.sources.bluesky.err.expired'));
+          return;
         }
-      }, delay);
+        if (previewSettledFor(state.verified) || state.previewPolls >= PREVIEW_MAX_POLLS) stopPoll('stopPreviewPoll');
+      }, POLL_PREVIEW_MS);
     }
 
+    // The journal says when a sign-in has expired. This page can have been away
+    // while it finished.
     function scheduleSigninPoll() {
-      clearTimer('signinPollTimer');
-      if (ended() || state.step !== 'waiting' || !state.pendingAttempt || doc.visibilityState === 'hidden') return;
+      stopPoll('stopSigninPoll');
+      if (ended() || state.step !== 'waiting' || !state.pendingAttempt) return;
       const attempt = state.pendingAttempt;
-      if (nowFn() - attempt.startedAt > SIGNIN_TTL_MS) {
-        state.step = 'list';
-        state.pendingAttempt = null;
-        state.connectError = t('journal.window.sources.bluesky.err.expired');
-        render();
-        return;
-      }
-      state.signinPollTimer = ctx.setTimeout(async () => {
-        state.signinPollTimer = 0;
-        if (ended() || state.step !== 'waiting' || !state.pendingAttempt || state.pendingAttempt.id !== attempt.id) return;
-        const res = await apiRequest('/signin/' + encodeURIComponent(attempt.id), 'GET');
-        if (!res || ended() || state.step !== 'waiting' || !state.pendingAttempt || state.pendingAttempt.id !== attempt.id) return;
-        if (res.ok && res.body) {
-          handleAttemptProgress(res.body, attempt);
-        } else {
-          scheduleSigninPoll();
+      state.stopSigninPoll = frame.pollWith(ctx, async () => {
+        const body = await readAttempt(attempt.id).catch(() => null);
+        if (body && !ended() && state.step === 'waiting' && state.pendingAttempt === attempt && !attempt.leaving) {
+          await handleAttemptProgress(body, attempt);
         }
       }, POLL_SIGNIN_MS);
     }
 
+    // The address a sign-in comes back to works once. While the journal may not
+    // have it, it is held here and nowhere else.
+    function forgetCallback() {
+      if (state.pendingAttempt) state.pendingAttempt.callbackUrl = '';
+      state.pasteDraft = '';
+    }
+
+    function dropCallback() {
+      forgetCallback();
+      if (state.step === 'waiting') render();
+    }
+
+    // Back to the list, with why.
+    function endAttempt(text) {
+      stopPoll('stopSigninPoll');
+      stopPoll('stopPreviewPoll');
+      forgetCallback();
+      if (state.pendingAttempt) global.SolWrites.settled(ctx, callbackOf(state.pendingAttempt));
+      state.step = 'list';
+      state.pendingAttempt = null;
+      state.connectError = text;
+      // The words are on the form, and a sign-in found on arrival never opened it.
+      if (text) state.showAddForm = true;
+      render();
+    }
+
+    // The journal has no such attempt any more. While a change of it is in doubt,
+    // that one can be why, so the page looks at what came of it.
+    async function endGone(attempt, text) {
+      attempt.gone = true;
+      if (attempt.inDoubt) {
+        const read = !(await changes.lookAgain()) || await readAccounts().catch(() => null);
+        // It asks again.
+        if (!read || ended() || state.pendingAttempt !== attempt) return;
+      }
+      clearConfirmDraft(attempt.id);
+      state.openFolds.delete('confirm-unsupported');
+      state.verified = null;
+      if (attempt.inDoubt) endInDoubt();
+      else endAttempt(text);
+    }
+
+    function endInDoubt() {
+      state.actionNotice = { tone: 'err', text: global.SolWrites.unsettledText('unconfirmed') };
+      endAttempt('');
+    }
+
+    const readAttempt = (id) => ctx.read(API_BASE + '/signin/' + encodeURIComponent(id), { fresh: true, noAuthRedirect: true })
+      .catch((error) => {
+        if (global.readOutcome(error) === 'denied') dropCallback();
+        throw error;
+      });
+
+    // What a read or a reply says about the accounts, kept.
+    function takeAccounts(body) {
+      accountsSeq += 1;
+      state.accounts = body.accounts;
+      state.accountsSnapshot = JSON.stringify(body.accounts);
+      state.loadFailed = false;
+    }
+
+    // Reads the accounts into the page, unless a newer answer is there already.
+    // Rejects as `ctx.read` does.
+    async function readAccounts() {
+      accountsSeq += 1;
+      const asked = accountsSeq;
+      const before = state.accountsSnapshot;
+      const body = await ctx.read(API_BASE, { fresh: true });
+      if (!body || !Array.isArray(body.accounts)) throw new Error('bluesky accounts');
+      if (asked !== accountsSeq) return body;
+      takeAccounts(body);
+      scheduleSyncPollIfNeeded();
+      state.pendingId = (body.pending_setup && body.pending_setup.attempt_id) || '';
+      if (state.step === 'list' && state.accountsSnapshot !== before) render();
+      changes.seen(body);
+      return body;
+    }
+
+    const changes = frame.sourceChanges(ctx, { readSaved: () => readAccounts() });
+    // The accounts right before a change goes. It is answered also when the
+    // owner has left, so that the press ends in words.
+    const readNow = () => global.SolWrites.page().read(API_BASE, { fresh: true, scope: 'shell' });
+    // Sends one change. `who` is the account its reasons are about.
+    function change({ path, who, ...rest }) {
+      return changes.send({
+        url: API_BASE + path,
+        words: (error) => codeOf(error) && errorMessageFor(codeOf(error), who),
+        take: (answer) => { if (Array.isArray(answer.accounts)) takeAccounts(answer); },
+        ...rest,
+      });
+    }
+    const idle = () => { state.busy = false; };
+
     function enterVerifiedStep(body) {
-      clearTimer('signinPollTimer');
+      stopPoll('stopSigninPoll');
+      forgetCallback();
       state.verified = body;
       state.step = 'confirm';
       state.connectError = '';
@@ -416,135 +461,216 @@
       state.chosenRange = draft && draft.range ? draft.range : 'all';
       state.kindsError = state.chosenKinds.size === 0;
       state.previewPolls = 0;
-      state.previewSettled = previewSettledFor(body);
       render();
       schedulePreviewPollIfNeeded();
     }
 
     function handleAttemptProgress(body, attempt) {
-      if (!body) {
-        scheduleSigninPoll();
-        return;
+      if (body && ['signed_in', 'failed', 'expired'].includes(body.state)) {
+        if (body.state === 'signed_in') {
+          global.SolWrites.settled(ctx, callbackOf(attempt));
+          enterVerifiedStep(body);
+        } else if (body.state === 'failed') endAttempt(errorMessageFor(body.error_code || body.error, attempt.handle));
+        else return endGone(attempt, errorMessageFor('expired', attempt.handle));
+        return undefined;
       }
-      if (body.state === 'signed_in') {
-        enterVerifiedStep(body);
-        return;
-      }
-      if (body.state === 'failed') {
-        clearTimer('signinPollTimer');
-        state.step = 'list';
-        state.pendingAttempt = null;
-        state.connectError = errorMessageFor(body.error_code || body.error, attempt.handle);
-        render();
-        return;
-      }
-      if (body.state === 'expired') {
-        clearTimer('signinPollTimer');
-        state.step = 'list';
-        state.pendingAttempt = null;
-        state.connectError = t('journal.window.sources.bluesky.err.expired');
-        render();
-        return;
-      }
-      scheduleSigninPoll();
+      if (!state.stopSigninPoll) scheduleSigninPoll();
+      return undefined;
+    }
+
+    const attemptFrom = (body, handle) => ({
+      id: body.attempt_id,
+      handle,
+      authorizeUrl: body.authorize_url || '',
+      expectedState: body.expected_state || '',
+      redirectUri: body.redirect_uri || '',
+    });
+
+    function waitFor(attempt) {
+      state.pendingAttempt = attempt;
+      state.step = 'waiting';
+      state.connectError = '';
+      render();
     }
 
     async function fetchAccounts(isPoll) {
-      const res = await apiRequest('', 'GET');
-      if (!res || ended()) return;
-      if (res.ok && res.body && Array.isArray(res.body.accounts)) {
-        const nextSnapshot = JSON.stringify(res.body.accounts);
-        const accountsChanged = nextSnapshot !== state.accountsSnapshot;
-        state.accountsSnapshot = nextSnapshot;
-        state.accounts = res.body.accounts;
-        state.loadFailed = false;
-        const pending = res.body.pending_setup && typeof res.body.pending_setup === 'object'
-          ? res.body.pending_setup
-          : null;
-        reportReady(state.accounts.length > 0 || Boolean(pending) ? 'content' : 'empty');
-        if (!isPoll && state.step === 'list' && pending && pending.attempt_id) {
-          if (pending.state === 'signed_in') {
-            state.pendingAttempt = {
-              id: pending.attempt_id,
-              handle: pending.handle || pending.did || '',
-              startedAt: nowFn(),
-            };
-            enterVerifiedStep(pending);
-            scheduleSyncPollIfNeeded();
-            return;
-          }
-          if (pending.state === 'pending') {
-            state.pendingAttempt = {
-              id: pending.attempt_id,
-              handle: pending.handle || '',
-              authorizeUrl: pending.authorize_url || '',
-              expectedState: pending.expected_state || '',
-              redirectUri: pending.redirect_uri || '',
-              startedAt: nowFn(),
-            };
-            state.step = 'waiting';
-            render();
-            scheduleSigninPoll();
-            scheduleSyncPollIfNeeded();
-            return;
-          }
+      let body;
+      try {
+        body = await readAccounts();
+      } catch (error) {
+        if (ended()) return;
+        if (global.readOutcome(error) === 'denied') dropCallback();
+        // It says nothing about the accounts already on the page.
+        if (state.accounts !== null) {
+          scheduleSyncPollIfNeeded();
+          return;
         }
-        if (!isPoll || (state.step === 'list' && accountsChanged)) render();
-        scheduleSyncPollIfNeeded();
-      } else {
-        if (!isPoll) {
-          state.loadFailed = true;
-          reportReady('error');
-          render();
+        state.loadFailed = true;
+        reportReady('error');
+        render();
+        return;
+      }
+      if (ended()) return;
+      const pending = body.pending_setup && typeof body.pending_setup === 'object'
+        ? body.pending_setup
+        : null;
+      reportReady(state.accounts.length > 0 || Boolean(pending) ? 'content' : 'empty');
+      if (!isPoll && state.step === 'list' && pending && pending.attempt_id) {
+        if (pending.state === 'signed_in') {
+          state.pendingAttempt = attemptFrom(pending, pending.handle || pending.did || '');
+          enterVerifiedStep(pending);
+          return;
+        }
+        if (pending.state === 'pending') {
+          waitFor(attemptFrom(pending, pending.handle || ''));
+          scheduleSigninPoll();
+          return;
         }
       }
+      if (!isPoll) render();
     }
 
     async function cancelPendingSignIn(silent) {
       const attempt = state.pendingAttempt;
-      const wasConfirm = state.step === 'confirm' && Boolean(attempt && attempt.id);
-      clearTimer('signinPollTimer');
-      clearTimer('previewPollTimer');
+      if (!attempt || attempt.leaving) return;
+      attempt.leaving = true;
+      stopPoll('stopSigninPoll');
+      stopPoll('stopPreviewPoll');
       if (state.brokerAbort) {
         const ab = state.brokerAbort;
         state.brokerAbort = null;
         try { ab.abort(); } catch (_) {}
       }
-      if (wasConfirm) {
-        state.busy = true;
-        state.actionNotice = null;
-        render();
-        const res = await apiRequest('/signin/' + encodeURIComponent(attempt.id), 'DELETE');
-        if (ended()) return;
-        state.busy = false;
-        if (!res || (!res.ok && res.status !== 410)) {
-          const code = (res && res.body && (res.body.error_code || res.body.error)) || 'network';
-          state.actionNotice = { tone: 'err', text: errorMessageFor(code, attempt.handle) };
-          render();
-          schedulePreviewPollIfNeeded();
-          return;
-        }
-      }
-      if (attempt && attempt.id) clearConfirmDraft(attempt.id);
-      state.openFolds.delete('confirm-unsupported');
-      state.openFolds.delete('waiting-fallback');
-      state.pendingAttempt = null;
-      state.verified = null;
-      state.step = 'list';
-      state.pasteDraft = '';
-      state.pasteError = '';
-      if (!wasConfirm && attempt && attempt.id) {
-        await apiRequest('/signin/' + encodeURIComponent(attempt.id), 'DELETE').catch(() => {});
-      }
-      if (ended()) return;
-      if (!silent) {
-        state.connectError = t('journal.window.sources.bluesky.err.canceled');
-      }
-      frame.notifyBadgesRefresh();
+      state.busy = true;
+      state.actionNotice = null;
       render();
+      // One that is over can have been finished in another window.
+      let canceled = false;
+      await change({
+        subject: 'bluesky sign-in ' + attempt.id,
+        repeatable: true,
+        path: '/signin/' + encodeURIComponent(attempt.id),
+        method: 'DELETE',
+        who: attempt.handle,
+        refused: [410],
+        already: () => true,
+        check: () => readAttempt(attempt.id),
+        shown: (read) => read.state === 'expired',
+        take() { canceled = true; },
+        saved() {
+          clearConfirmDraft(attempt.id);
+          if (state.pendingAttempt !== attempt) return;
+          state.busy = false;
+          state.openFolds.delete('confirm-unsupported');
+          state.openFolds.delete('waiting-fallback');
+          state.verified = null;
+          state.pasteError = '';
+          state.actionNotice = null;
+          frame.notifyBadgesRefresh();
+          endAttempt(canceled && !silent ? t('journal.window.sources.bluesky.err.canceled') : '');
+          return canceled ? undefined : fetchAccounts(true);
+        },
+        failed(text, error, how) {
+          attempt.leaving = false;
+          attempt.inDoubt = how === 'unconfirmed';
+          state.busy = false;
+          state.actionNotice = { tone: 'err', text };
+          render();
+          scheduleSigninPoll();
+          schedulePreviewPollIfNeeded();
+        },
+      });
+    }
+
+    // Asks the journal to start a sign-in. Answers with the attempt, or throws
+    // with the owner's words for why there is none.
+    async function beginSignIn(handle, redirectUri) {
+      const before = state.pendingId;
+      let attempt = null;
+      let reason = null;
+      await change({
+        subject: 'bluesky sign-in',
+        kind: 'start',
+        path: '/signin',
+        body: redirectUri ? { handle, redirect_uri: redirectUri } : { handle },
+        who: handle,
+        refused: [400, 409],
+        // One that comes back to an address of the app's own isn't in the status.
+        shown: redirectUri ? null : ({ pending_setup: setup }) => Boolean(setup)
+          && setup.state === 'pending' && setup.handle === handle && setup.attempt_id !== before,
+        saved(answer, { newest, read }) {
+          const started = answer.attempt_id ? answer : answer.pending_setup;
+          if (!started || !started.attempt_id) {
+            reason = errorMessageFor('network', handle);
+            return;
+          }
+          attempt = attemptFrom(started, handle);
+          // Found after the owner was told that it couldn't be confirmed.
+          if (reason === null || redirectUri || !newest || state.step !== 'list' || state.busy) return;
+          // It is over by now.
+          if (read && !(read.pending_setup && read.pending_setup.attempt_id === attempt.id)) {
+            endAttempt('');
+            return;
+          }
+          waitFor(attempt);
+          scheduleSigninPoll();
+        },
+        failed(text) { reason = text; },
+      });
+      if (attempt) return attempt;
+      throw Object.assign(new Error('sign-in not started'), { text: reason });
+    }
+
+    const callbackOf = (attempt) => 'bluesky callback ' + attempt.id;
+
+    // Hands the journal the address the sign-in came back to. Without an answer
+    // the sign-in goes on being watched, since the journal may have it.
+    async function sendCallback(attempt, callbackUrl, failed) {
+      const waiting = () => state.pendingAttempt === attempt && state.step === 'waiting';
+      if (callbackUrl !== attempt.callbackUrl) {
+        attempt.callbackUrl = callbackUrl;
+        attempt.handed = (attempt.handed || 0) + 1;
+      }
+      let answer = null;
+      await change({
+        subject: callbackOf(attempt),
+        kind: 'finish',
+        path: '/callback',
+        body: { attempt_id: attempt.id, callback_url: callbackUrl },
+        intent: 'address ' + attempt.handed,
+        who: attempt.handle,
+        refused: [400, 410],
+        check: () => readAttempt(attempt.id),
+        shown: (read) => ['signed_in', 'failed'].includes(read.state),
+        saved(reply, { read }) {
+          const body = read || reply;
+          answer = body;
+          attempt.callbackUrl = '';
+          if (!waiting()) return;
+          state.busy = false;
+          if (body.state === 'failed') failed(errorMessageFor(body.error_code || body.error, attempt.handle));
+          else handleAttemptProgress(body, attempt);
+        },
+        failed(text, error, how) {
+          const code = codeOf(error);
+          if (how === 'refused') attempt.callbackUrl = '';
+          if (!waiting()) return;
+          if (how === 'denied') forgetCallback();
+          state.busy = false;
+          if (code === 'expired') endAttempt(text);
+          else if (code) failed(text);
+          else {
+            state.pasteError = text;
+            render();
+            scheduleSigninPoll();
+          }
+        },
+      });
+      return answer;
     }
 
     async function startSignIn(rawInput) {
+      if (state.busy) return;
       const handle = normalizeHandleInput(rawInput);
       if (!handle) {
         state.connectError = t('journal.window.sources.bluesky.err.notfound', [['handle', '']]);
@@ -561,7 +687,6 @@
       if (broker && typeof broker.run === 'function') {
         const controller = new AbortController();
         state.brokerAbort = controller;
-        let currentAttemptId = null;
         try {
           const preferences = [{ mode: 'loopback', host: '127.0.0.1', path: '/callback' }];
           if (typeof broker.supportsNativeBroker === 'function' && broker.supportsNativeBroker()) {
@@ -572,165 +697,96 @@
             allowJournalLoopback: true,
             signal: controller.signal,
             start: async ({ redirectUri }) => {
-              const payload = redirectUri ? { handle, redirect_uri: redirectUri } : { handle };
-              const res = await apiRequest('/signin', 'POST', payload);
-              if (!res || !res.ok || !res.body || !res.body.attempt_id) {
-                const code = (res && res.body && (res.body.error_code || res.body.error)) || 'network';
-                const err = new Error(code);
-                err.code = code;
-                throw err;
-              }
-              currentAttemptId = res.body.attempt_id;
+              const attempt = await beginSignIn(handle, redirectUri);
               state.busy = false;
-              state.step = 'waiting';
-              state.pendingAttempt = {
-                id: res.body.attempt_id,
-                handle,
-                authorizeUrl: res.body.authorize_url,
-                expectedState: res.body.expected_state,
-                redirectUri: res.body.redirect_uri,
-                startedAt: nowFn(),
-              };
-              render();
+              waitFor(attempt);
               return {
-                attemptId: res.body.attempt_id,
-                authorizeUrl: res.body.authorize_url,
-                expectedState: res.body.expected_state,
-                redirectUri: res.body.redirect_uri,
+                attemptId: attempt.id,
+                authorizeUrl: attempt.authorizeUrl,
+                expectedState: attempt.expectedState,
+                redirectUri: attempt.redirectUri,
               };
             },
-            finish: async ({ attemptId, callbackUrl }) => {
-              const res = await apiRequest('/callback', 'POST', {
-                attempt_id: attemptId,
-                callback_url: callbackUrl,
-              });
-              if (!res || !res.ok || !res.body) {
-                const code = (res && res.body && (res.body.error_code || res.body.error)) || 'callback';
-                const err = new Error(code);
-                err.code = code;
-                throw err;
-              }
-              if (res.body.state === 'signed_in') {
-                enterVerifiedStep(res.body);
-                return res.body;
-              }
-              if (res.body.state === 'failed') {
-                const code = res.body.error_code || res.body.error || 'callback';
-                const err = new Error(code);
-                err.code = code;
-                throw err;
-              }
-              return res.body;
-            },
-            onPasteFallback: ({ submitCallbackUrl, openUrl, authorizeUrl }) => new Promise((resolve) => {
+            finish: ({ callbackUrl }) => sendCallback(state.pendingAttempt, callbackUrl, endAttempt),
+            onPasteFallback: ({ openUrl, authorizeUrl }) => new Promise((resolve) => {
               if (controller.signal.aborted) { resolve({ cancelled: true }); return; }
               controller.signal.addEventListener('abort', () => resolve({ cancelled: true }), { once: true });
               if (state.pendingAttempt) {
                 state.pendingAttempt.openUrl = openUrl;
                 state.pendingAttempt.authorizeUrl = authorizeUrl || state.pendingAttempt.authorizeUrl;
-                state.pendingAttempt.submitCallbackUrl = async (url) => {
-                  const res = await submitCallbackUrl(url);
-                  resolve(res || {});
-                };
               }
               scheduleSigninPoll();
               render();
             }),
           });
-          if (ended()) return;
+          // Called off, and drawn by whoever did.
+          if (ended() || controller.signal.aborted) return;
           state.brokerAbort = null;
           state.busy = false;
-          if (state.step === 'confirm') return;
-          if (currentAttemptId && state.step === 'waiting') {
-            const check = await apiRequest('/signin/' + encodeURIComponent(currentAttemptId), 'GET');
-            if (ended() || !state.pendingAttempt || state.pendingAttempt.id !== currentAttemptId) return;
-            if (check && check.ok && check.body && check.body.state === 'signed_in') {
-              enterVerifiedStep(check.body);
-              return;
-            }
-            if (result && result.ok) {
-              handleAttemptProgress(check && check.ok ? check.body : null, state.pendingAttempt);
-              return;
-            }
+          const attempt = state.pendingAttempt;
+          if (!attempt || state.step !== 'waiting') return;
+          if (result && !result.ok && result.outcome !== 'cancelled') {
+            // The journal may have finished it even so.
+            const body = await readAttempt(attempt.id).catch(() => null);
+            if (ended() || state.pendingAttempt !== attempt || state.step !== 'waiting' || attempt.leaving) return;
+            if (body && body.state === 'signed_in') enterVerifiedStep(body);
+            else endAttempt(errorMessageFor(result.reason || result.outcome, handle));
+            return;
           }
-          if (result && !result.ok && !controller.signal.aborted && result.outcome !== 'cancelled') {
-            state.step = 'list';
-            state.pendingAttempt = null;
-            state.connectError = errorMessageFor(result.reason || result.outcome, handle);
-            render();
-          }
+          scheduleSigninPoll();
         } catch (err) {
-          if (ended()) return;
+          if (ended() || controller.signal.aborted) return;
           state.brokerAbort = null;
           state.busy = false;
-          if (!controller.signal.aborted && state.step !== 'confirm') {
-            state.step = 'list';
-            state.pendingAttempt = null;
-            state.connectError = errorMessageFor((err && (err.code || err.message)) || 'network', handle);
-            render();
-          }
+          if (state.step !== 'confirm') endAttempt((err && err.text) || errorMessageFor('network', handle));
         }
         return;
       }
 
       // Direct fallback when solstoneOAuthBroker is absent: backend binds loopback listener.
-      const res = await apiRequest('/signin', 'POST', { handle });
-      if (ended()) return;
-      state.busy = false;
-      if (!res || !res.ok || !res.body || !res.body.attempt_id) {
-        const code = (res && res.body && (res.body.error_code || res.body.error)) || 'network';
-        state.connectError = errorMessageFor(code, handle);
+      try {
+        const attempt = await beginSignIn(handle);
+        if (ended()) return;
+        state.busy = false;
+        if (attempt.authorizeUrl && typeof global.open === 'function') {
+          try { global.open(attempt.authorizeUrl, '_blank', 'noopener,noreferrer'); } catch (_) {}
+        }
+        waitFor(attempt);
+        scheduleSigninPoll();
+      } catch (err) {
+        if (ended()) return;
+        state.busy = false;
+        state.connectError = err.text || errorMessageFor('network', handle);
         render();
-        return;
       }
-      state.step = 'waiting';
-      state.pendingAttempt = {
-        id: res.body.attempt_id,
-        handle,
-        authorizeUrl: res.body.authorize_url,
-        expectedState: res.body.expected_state,
-        redirectUri: res.body.redirect_uri,
-        startedAt: nowFn(),
-      };
-      if (typeof global.open === 'function' && res.body.authorize_url) {
-        try { global.open(res.body.authorize_url, '_blank', 'noopener,noreferrer'); } catch (_) {}
-      }
-      render();
-      scheduleSigninPoll();
     }
 
     async function submitManualCallback(urlText) {
       const attempt = state.pendingAttempt;
       if (!attempt || !attempt.id) return;
-      const trimmed = String(urlText || '').trim();
+      const trimmed = String(urlText || '').trim() || attempt.callbackUrl;
       if (!trimmed) {
         state.pasteError = t('journal.window.sources.bluesky.err.callback');
         render();
         return;
       }
+      if (state.busy) return;
       state.pasteError = '';
       state.busy = true;
       render();
-      const res = await apiRequest('/callback', 'POST', {
-        attempt_id: attempt.id,
-        callback_url: trimmed,
+      await sendCallback(attempt, trimmed, (text) => {
+        state.pasteError = text;
+        render();
       });
-      if (ended()) return;
-      state.busy = false;
-      if (!res || !res.ok || !res.body) {
-        const code = (res && res.body && (res.body.error_code || res.body.error)) || 'callback';
-        state.pasteError = errorMessageFor(code, attempt.handle);
-        render();
-        return;
-      }
-      if (res.body.state === 'signed_in') {
-        enterVerifiedStep(res.body);
-      } else if (res.body.state === 'failed') {
-        state.pasteError = errorMessageFor(res.body.error_code || res.body.error, attempt.handle);
-        render();
-      } else {
-        handleAttemptProgress(res.body, attempt);
-      }
+    }
+
+    // Whether the account is connected, with this choice of what to bring in.
+    function holds(accounts, did, { kinds, since, future_only: futureOnly }) {
+      const acct = (accounts || []).find((a) => a.did === did);
+      const now = acct && acct.connected && acct.selection;
+      return Boolean(now) && Boolean(now.future_only) === futureOnly
+        && KIND_ORDER.every((k) => now.kinds.includes(k) === kinds.includes(k))
+        && (futureOnly || (now.since || null) === since);
     }
 
     async function confirmVerifiedAccount() {
@@ -743,46 +799,72 @@
       }
       state.kindsError = false;
       state.busy = true;
+      state.actionNotice = null;
       render();
+      const attempt = state.pendingAttempt;
+      const { did } = state.verified;
       const futureOnly = state.chosenRange === 'future';
       const since = futureOnly ? null : sinceForRange(state.chosenRange, nowFn());
-      const res = await apiRequest('/confirm', 'POST', {
-        attempt_id: state.pendingAttempt.id,
-        selection: { kinds, since, future_only: futureOnly },
+      const selection = { kinds, since, future_only: futureOnly };
+      const well = (accounts) => holds(accounts, did, selection) && accountIn({ accounts }, did).state !== 'needs_attention';
+      const had = well(state.accounts);
+      let judged = false;
+      const leave = () => {
+        clearConfirmDraft(attempt.id);
+        state.openFolds.delete('confirm-unsupported');
+        state.openFolds.delete('waiting-fallback');
+        state.verified = null;
+      };
+      await change({
+        subject: 'bluesky confirm ' + attempt.id,
+        kind: 'connect',
+        path: '/confirm',
+        body: { attempt_id: attempt.id, selection },
+        who: state.handleDraft,
+        refused(error) {
+          if (error.status === 410) attempt.gone = true;
+          return [400, 409, 410].includes(error.status);
+        },
+        // The setup goes in the same step that connects the account, and also
+        // when it is called off. An account that was connected this way before
+        // doesn't tell which. Once the setup is known to be gone, it is as the
+        // owner asked either way.
+        shown(read) {
+          judged = true;
+          return (!read.pending_setup || read.pending_setup.attempt_id !== attempt.id)
+            && well(read.accounts) && (Boolean(attempt.gone) || !had);
+        },
+        saved(answer, { newest }) {
+          frame.notifyBadgesRefresh();
+          scheduleSyncPollIfNeeded();
+          if (state.pendingAttempt === attempt) {
+            state.busy = false;
+            leave();
+            state.showAddForm = false;
+            state.handleDraft = '';
+            state.actionNotice = null;
+            endAttempt('');
+          } else {
+            if (newest) state.actionNotice = null;
+            render();
+          }
+        },
+        failed(text, error, how) {
+          const code = codeOf(error);
+          if (state.pendingAttempt !== attempt) return;
+          state.busy = false;
+          attempt.inDoubt = how === 'unconfirmed';
+          if (code === 'expired' || code === 'proof_required') {
+            leave();
+            // The accounts couldn't be read to see what came of it.
+            if (attempt.gone && !judged) endInDoubt();
+            else endAttempt(text);
+          } else {
+            state.actionNotice = { tone: 'err', text };
+            render();
+          }
+        },
       });
-      if (ended()) return;
-      state.busy = false;
-      clearTimer('previewPollTimer');
-      if (!res || !res.ok || !res.body) {
-        const code = (res && res.body && (res.body.error_code || res.body.error)) || 'network';
-        if (code === 'expired' || code === 'proof_required') {
-          clearConfirmDraft(state.pendingAttempt && state.pendingAttempt.id);
-          state.openFolds.delete('confirm-unsupported');
-          state.step = 'list';
-          state.pendingAttempt = null;
-          state.verified = null;
-          state.connectError = errorMessageFor(code, state.handleDraft);
-        } else {
-          state.actionNotice = { tone: 'err', text: errorMessageFor(code, state.handleDraft) };
-        }
-        render();
-        return;
-      }
-      clearConfirmDraft(state.pendingAttempt && state.pendingAttempt.id);
-      state.openFolds.delete('confirm-unsupported');
-      state.openFolds.delete('waiting-fallback');
-      state.pendingAttempt = null;
-      state.verified = null;
-      state.step = 'list';
-      state.showAddForm = false;
-      state.handleDraft = '';
-      if (Array.isArray(res.body.accounts)) {
-        state.accounts = res.body.accounts;
-        state.accountsSnapshot = JSON.stringify(res.body.accounts);
-      }
-      frame.notifyBadgesRefresh();
-      render();
-      scheduleSyncPollIfNeeded();
     }
 
     async function saveAccountSelection(acct) {
@@ -794,72 +876,111 @@
       }
       state.editError = false;
       state.busy = true;
+      state.actionNotice = null;
       render();
+      const picks = () => KIND_ORDER.filter((k) => state.editKinds.has(k)).join() + ' ' + state.editRange;
+      const pressed = picks();
       const futureOnly = state.editRange === 'future';
       const since = futureOnly ? null : sinceForRange(state.editRange, nowFn());
-      const res = await apiRequest('/selection', 'POST', {
-        did: acct.did,
-        selection: { kinds, since, future_only: futureOnly },
+      const selection = { kinds, since, future_only: futureOnly };
+      await change({
+        subject: 'bluesky selection ' + acct.did,
+        kind: 'choose',
+        path: '/selection',
+        body: { did: acct.did, selection },
+        who: accountLabel(acct),
+        refused: [400, 409],
+        // A choice that was there before shows nothing about this press.
+        shown: holds(state.accounts, acct.did, selection) ? null : (read) => holds(read.accounts, acct.did, selection),
+        saved(answer, { newest }) {
+          if (newest) state.actionNotice = null;
+          // Another account's choice, or a newer one, stays open.
+          if (state.editingDid === acct.did && picks() === pressed) state.editingDid = null;
+          frame.notifyBadgesRefresh();
+          render();
+          scheduleSyncPollIfNeeded();
+        },
+        ends: idle,
+        failed: failedNotice,
       });
-      if (ended()) return;
-      state.busy = false;
-      if (res && res.ok && res.body && Array.isArray(res.body.accounts)) {
-        state.accounts = res.body.accounts;
-        state.accountsSnapshot = JSON.stringify(res.body.accounts);
-        state.editingDid = null;
-        frame.notifyBadgesRefresh();
-        render();
-        scheduleSyncPollIfNeeded();
-      } else {
-        const code = (res && res.body && (res.body.error_code || res.body.error)) || 'network';
-        state.actionNotice = { tone: 'err', text: errorMessageFor(code, accountLabel(acct)) };
-        render();
-      }
     }
+
+    function failedNotice(text) {
+      state.actionNotice = { tone: 'err', text };
+      render();
+    }
+
+    const accountIn = (read, did) => (read.accounts || []).find((a) => a.did === did);
 
     async function checkAccountNow(acct) {
       state.busy = true;
       state.actionNotice = null;
       render();
-      const res = await apiRequest('/sync', 'POST', { did: acct.did });
-      if (ended()) return;
-      state.busy = false;
-      if (!res || !res.ok) {
-        const code = (res && res.body && (res.body.error_code || res.body.error)) || 'network';
-        state.actionNotice = { tone: 'err', text: errorMessageFor(code, accountLabel(acct)) };
-        render();
-        return;
-      }
-      if (res.body && res.body.accepted === false && res.body.phase === 'paused') {
-        state.actionNotice = { tone: '', text: t('journal.window.sources.bluesky.state.paused') };
-        render();
-        return;
-      }
-      await fetchAccounts(false);
+      await change({
+        subject: 'bluesky check ' + acct.did,
+        kind: 'start',
+        path: '/sync',
+        body: { did: acct.did },
+        who: accountLabel(acct),
+        // Each of these comes before the check starts, or because it couldn't.
+        refused: (error) => error.status === 404 || codeOf(error) === 'storage',
+        first: readNow,
+        again: true,
+        // One that ran already ends without saying whose it was.
+        shown(read, before) {
+          const now = accountIn(read, acct.did);
+          const was = accountIn(before, acct.did);
+          return Boolean(now && was) && was.phase !== 'syncing'
+            && (now.phase === 'syncing' || now.last_checked !== was.last_checked);
+        },
+        async saved(answer, { newest, read }) {
+          const paused = !read && answer.accepted === false && answer.phase === 'paused';
+          if (newest) state.actionNotice = paused ? { tone: '', text: t('journal.window.sources.bluesky.state.paused') } : null;
+          render();
+          scheduleSyncPollIfNeeded();
+          if (!paused && !read && !answer.accounts) await fetchAccounts(false);
+        },
+        ends: idle,
+        failed: failedNotice,
+      });
     }
 
     async function togglePauseAccount(acct, paused) {
       state.busy = true;
       state.actionNotice = null;
       render();
-      const res = await apiRequest('/pause', 'POST', { did: acct.did, paused });
-      if (ended()) return;
-      state.busy = false;
-      if (res && res.ok && res.body && Array.isArray(res.body.accounts)) {
-        state.accounts = res.body.accounts;
-        state.accountsSnapshot = JSON.stringify(res.body.accounts);
-        frame.notifyBadgesRefresh();
-        render();
-        scheduleSyncPollIfNeeded();
-      } else {
-        state.actionNotice = { tone: 'err', text: t('journal.window.sources.bluesky.err.network') };
-        render();
-      }
+      await change({
+        subject: 'bluesky pause ' + acct.did,
+        // Resuming starts a check as well.
+        ...(paused ? { repeatable: true } : { kind: 'start' }),
+        path: '/pause',
+        body: { did: acct.did, paused },
+        who: accountLabel(acct),
+        refused: [409],
+        shown(read) {
+          const now = accountIn(read, acct.did);
+          return Boolean(now) && now.connected && Boolean(now.paused) === paused;
+        },
+        saved(answer, { newest }) {
+          if (newest) state.actionNotice = null;
+          frame.notifyBadgesRefresh();
+          render();
+          scheduleSyncPollIfNeeded();
+        },
+        ends: idle,
+        failed: failedNotice,
+      });
     }
 
     function openDisconnectModal(acct) {
+      if (state.busy) return;
       closeModal();
       const label = accountLabel(acct);
+      const done = (close) => {
+        close(false);
+        // The owner may have opened another since.
+        if (state.activeModal && state.activeModal.close === close) state.activeModal = null;
+      };
       const connectedCount = (state.accounts || []).filter((a) => a && a.connected).length;
       const safeKey = connectedCount > 1
         ? 'journal.window.sources.bluesky.disc.safe.many'
@@ -877,25 +998,38 @@
         cancelLabel: t('journal.window.sources.bluesky.disc.cancel'),
         danger: true,
         onConfirm: async (close) => {
-          const res = await apiRequest('/disconnect', 'POST', { did: acct.did });
-          if (ended()) return;
-          close(false);
-          state.activeModal = null;
-          if (res && res.ok && res.body && Array.isArray(res.body.accounts)) {
-            state.accounts = res.body.accounts;
-            state.accountsSnapshot = JSON.stringify(res.body.accounts);
-            if (state.editingDid === acct.did) state.editingDid = null;
-            state.actionNotice = {
-              tone: 'ok',
-              text: t('journal.window.sources.bluesky.disc.receipt', [['account', label]]),
-            };
-            frame.notifyBadgesRefresh();
-            render();
-            scheduleSyncPollIfNeeded();
-          } else {
-            state.actionNotice = { tone: 'err', text: t('journal.window.sources.bluesky.err.network') };
-            render();
-          }
+          state.busy = true;
+          await change({
+            ends() {
+              idle();
+              done(close);
+            },
+            subject: 'bluesky disconnect ' + acct.did,
+            kind: 'disconnect',
+            path: '/disconnect',
+            body: { did: acct.did },
+            who: label,
+            refused: [],
+            shown(read) {
+              const now = accountIn(read, acct.did);
+              return !now || !now.connected;
+            },
+            saved(answer, { newest, stands }) {
+              if (stands && state.editingDid === acct.did) state.editingDid = null;
+              if (newest) {
+                state.actionNotice = stands
+                  ? { tone: 'ok', text: t('journal.window.sources.bluesky.disc.receipt', [['account', label]]) }
+                  : null;
+              }
+              frame.notifyBadgesRefresh();
+              render();
+              scheduleSyncPollIfNeeded();
+            },
+            failed(text) {
+              state.actionNotice = { tone: 'err', text };
+              render();
+            },
+          });
         },
         onCancel: () => { state.activeModal = null; },
       });
@@ -1046,11 +1180,7 @@
         finishBtn.setAttribute('disabled', 'disabled');
       }
       finishBtn.addEventListener('click', () => {
-        if (attempt && typeof attempt.submitCallbackUrl === 'function') {
-          attempt.submitCallbackUrl(pasteInput.value);
-        } else {
-          submitManualCallback(pasteInput.value);
-        }
+        submitManualCallback(pasteInput.value);
       });
       pasteAct.appendChild(finishBtn);
       foldBody.appendChild(pasteAct);
@@ -1555,8 +1685,12 @@
     }
 
     function setRoot(node) {
+      const focusAgain = frame.holdFocus(doc, root);
       root.textContent = '';
       root.appendChild(node);
+      // A question the owner has open stays open.
+      if (state.activeModal) root.appendChild(state.activeModal.wrap);
+      focusAgain();
     }
 
     function render() {
@@ -1631,30 +1765,25 @@
       setRoot(shell.card);
     }
 
-    let offVis = null;
-    if (ctx && typeof ctx.on === 'function') {
-      offVis = ctx.on(doc, 'visibilitychange', () => {
-        if (doc.visibilityState === 'hidden') {
-          clearAllTimers();
-        } else {
-          scheduleSyncPollIfNeeded();
-          scheduleSigninPoll();
-          schedulePreviewPollIfNeeded();
-        }
-      });
-    }
+    ctx.on(global, 'sol-dashboard-pin-needed', dropCallback);
+
+    // One read, which starts the poll again: a poll reads on return by itself.
+    ctx.onReturn(async () => {
+      if (state.busy) return;
+      stopPoll('stopSyncPoll');
+      if (await changes.lookAgain()) await fetchAccounts(true);
+    });
 
     fetchAccounts(false);
 
     return {
       dispose() {
-        clearAllTimers();
+        stopAllPolls();
         closeModal();
         if (state.brokerAbort) {
           try { state.brokerAbort.abort(); } catch (_) {}
           state.brokerAbort = null;
         }
-        if (offVis) offVis();
       },
     };
   }

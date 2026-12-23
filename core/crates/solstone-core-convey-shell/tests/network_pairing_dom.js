@@ -44,7 +44,9 @@ function response(body, status = 200) {
   return {
     ok: status === 200,
     status,
+    headers: new Headers(),
     json: async () => body,
+    text: async () => JSON.stringify(body),
   };
 }
 
@@ -58,8 +60,13 @@ function deferred() {
   return { promise, resolve, reject };
 }
 
-function settle() {
-  return new Promise((resolve) => setImmediate(resolve));
+async function settle() {
+  for (let i = 0; i < 6; i += 1) await new Promise((resolve) => setImmediate(resolve));
+}
+
+// The refusals the journal gives by name, as `response` would carry them.
+function refusal(reason, status) {
+  return response({ reason_code: reason, error: `journal says ${reason}` }, status);
 }
 
 // The page's write-on-a-difference helpers, which the functions sliced out of it call.
@@ -472,7 +479,11 @@ function createEnvironment(manifestDir, options = {}) {
       PAIR_RELAY_LINE: 'relay {time}',
       SUCCESS_HEADING: 'heading {label}',
     },
+    addEventListener() {},
     appEvents: {
+      linkLost: () => false,
+      onLink: () => () => {},
+      verify: async () => true,
       listen(tract, callback) {
         assert.strictEqual(tract, 'link');
         linkListeners.add(callback);
@@ -522,9 +533,25 @@ function createEnvironment(manifestDir, options = {}) {
     console,
     encodeURIComponent,
     setImmediate,
+    fetch: window.fetch,
+    AbortController, DOMException, URL, Headers,
   });
   const modalSource = fs.readFileSync(path.join(manifestDir, 'assets/static/modal_layer.js'), 'utf8');
   const networkSource = fs.readFileSync(path.join(manifestDir, 'assets/network/network.js'), 'utf8');
+  // Reads and changes are the shell's own; the view's end is `controller.dispose`.
+  for (const name of ['api.js', 'store.js', 'continuity.js', 'writes.js']) {
+    vm.runInContext(fs.readFileSync(path.join(manifestDir, 'assets/static', name), 'utf8'), context, { filename: name });
+  }
+  let gone = false;
+  const ending = [];
+  const reads = [];
+  const page = {
+    ...window.SolWrites.page(),
+    view: 'network',
+    get disposed() { return gone; },
+    onDispose: (fn) => { ending.push(fn); },
+    read: (url, opts) => { reads.push(url); return window.apiJson(url, opts); },
+  };
   vm.runInContext(modalSource, context, { filename: 'modal_layer.js' });
   vm.runInContext(fs.readFileSync(path.join(manifestDir, 'assets/static/focus.js'), 'utf8'), context, { filename: 'focus.js' });
   vm.runInContext(networkSource, context, { filename: 'network.js' });
@@ -532,6 +559,8 @@ function createEnvironment(manifestDir, options = {}) {
   const disables = [];
   const localNetworkOpens = [];
   const removedDevices = [];
+  const removals = [];
+  const kept = [];
   const controller = window.NetworkRender.initPairingCeremony({
     clipboardWriteText: options.clipboardWriteText || (async (value) => {
       clipboardWrites.push(value);
@@ -551,8 +580,19 @@ function createEnvironment(manifestDir, options = {}) {
     deviceType: options.deviceType,
     now: () => clock,
     renderInvitationMark: spec => Boolean(spec),
+    page,
+    removeDevice: async (cid) => { removals.push(cid); return env.removal; },
+    onDeviceKept: (device, result) => kept.push([device.cid, result.state]),
     ...(options.ceremony || {}),
   });
+  const endCeremony = controller?.dispose;
+  if (controller) {
+    controller.dispose = () => {
+      gone = true;
+      ending.forEach((fn) => fn());
+      endCeremony();
+    };
+  }
 
   function click(target) {
     root.emit('click', { target });
@@ -562,7 +602,9 @@ function createEnvironment(manifestDir, options = {}) {
     linkListeners.forEach((listener) => listener({ event: 'pair_complete' }));
   }
 
-  return {
+  const env = {
+    // How the workspace's own removal of a just-paired device ends.
+    removal: { state: 'saved', value: {} },
     controller,
     dialog,
     document,
@@ -582,6 +624,9 @@ function createEnvironment(manifestDir, options = {}) {
     timers: timerQueue,
     intervals,
     removedDevices,
+    removals,
+    kept,
+    reads,
     linkListenerCount: () => linkListeners.size,
     advance(ms) {
       clock += ms;
@@ -589,6 +634,7 @@ function createEnvironment(manifestDir, options = {}) {
     },
     window,
   };
+  return env;
 }
 
 function material(overrides = {}) {
@@ -784,13 +830,13 @@ async function main() {
       await settle();
       assert.strictEqual(env.nodes.get('link-pairing-complete').hidden, false);
       assert.strictEqual(env.nodes.get('link-pairing-success-verify').hidden, true);
-      env.fetchQueue.push(response({}, 503));
+      env.removal = { state: 'unconfirmed' };
       env.click(env.nodes.get('link-pairing-remove'));
       await settle();
       assert.strictEqual(env.nodes.get('link-pairing-success-verify').hidden, true);
       env.controller.close();
       assert.strictEqual(env.dialog.hidden, true);
-      assert.strictEqual(env.requests.length, 5);
+      assert.strictEqual(env.requests.length, 4);
     }
   });
 
@@ -802,6 +848,8 @@ async function main() {
     env.fetchQueue.push(response({ present: false, used: false }));
     [...env.intervals.values()][0].callback();
     await settle();
+    assert.strictEqual(env.nodes.get('link-pairing-link-value').textContent, '', 'its link no longer works, and is gone');
+    assert.strictEqual(env.nodes.get('link-pairing-window-closed').hidden, false, 'and the dialog says so');
     env.controller.close();
     assert.strictEqual(env.dialog.hidden, true);
     assert.strictEqual(env.requests.length, 3);
@@ -828,32 +876,61 @@ async function main() {
   await testCase('an unacknowledged close cannot mint an older link and retry uses the same window', async () => {
     const env = await openCompatibleLink();
     const id = 'c'.repeat(32);
-    env.fetchQueue.push(response(material({ nonce: undefined, window: id, mark: {} })), response({}, 503));
+    // The close fails, and what the journal says of the link is that it still works.
+    env.fetchQueue.push(response(material({ nonce: undefined, window: id, mark: {} })), response({}, 503), response({ present: true, used: false }));
     env.click(env.nodes.get('link-pairing-updated'));
     await settle();
     env.click(env.nodes.get('link-pairing-older'));
     await settle();
-    assert.strictEqual(env.requests.length, 3);
+    assert.deepStrictEqual(env.requests.slice(2).map(({ request }) => JSON.parse(request.body)),
+      [{ invitation: 'close', window: id }, { invitation: 'check', window: id }]);
     assert.strictEqual(env.nodes.get('link-pairing-close-failed').hidden, false);
-    env.fetchQueue.push(response({ present: false }));
+    env.fetchQueue.push(response({ present: true, used: false }), response({ present: false }));
     env.controller.close();
     await settle();
-    assert.deepStrictEqual(JSON.parse(env.requests[3].request.body), { invitation: 'close', window: id });
+    assert.deepStrictEqual(env.requests.slice(4).map(({ request }) => JSON.parse(request.body)),
+      [{ invitation: 'check', window: id }, { invitation: 'close', window: id }]);
     assert.strictEqual(env.dialog.hidden, true);
   });
 
   await testCase('retrying a failed close dismisses the dialog without opening another link', async () => {
     const env = await openCompatibleLink();
-    env.fetchQueue.push(response(material({ nonce: undefined, window: 'f'.repeat(32), mark: {} })), response({}, 503));
+    env.fetchQueue.push(response(material({ nonce: undefined, window: 'f'.repeat(32), mark: {} })), response({}, 503), response({ present: true, used: false }));
     env.click(env.nodes.get('link-pairing-updated'));
     await settle();
     env.controller.close();
     await settle();
+    // It has ended since: that's all the next press needs to know.
     env.fetchQueue.push(response({ present: false }));
     env.click(env.nodes.get('link-pairing-retry'));
     await settle();
-    assert.strictEqual(env.requests.length, 4);
+    assert.deepStrictEqual(JSON.parse(env.requests[4].request.body), { invitation: 'check', window: 'f'.repeat(32) });
+    assert.strictEqual(env.requests.length, 5);
     assert.strictEqual(env.dialog.hidden, true);
+  });
+
+  await testCase('an invitation nobody waits for any more is closed when it comes, and a close that fails is told', async () => {
+    for (const [leave, closes] of [['close', true], ['close', false], ['dispose', true], ['dispose', false]]) {
+      const env = await openCompatibleLink();
+      const id = '1'.repeat(32);
+      const notices = [];
+      env.window.AppServices = { notifications: { show: (notice) => notices.push(notice.title) } };
+      const out = deferred();
+      env.fetchQueue.push(out);
+      env.click(env.nodes.get('link-pairing-updated'));
+      env.controller[leave]();
+      await settle();
+      assert.strictEqual(env.requests.length, 2, 'nothing to close yet');
+      if (closes) env.fetchQueue.push(response({ present: false }));
+      else env.fetchQueue.push(response({}, 503), response({ present: true, used: false }));
+      out.resolve(response(material({ nonce: undefined, window: id, mark: {} })));
+      await settle();
+      assert.deepStrictEqual(JSON.parse(env.requests[2].request.body), { invitation: 'close', window: id });
+      assert.strictEqual(env.nodes.get('link-pairing-link-value').textContent, '', 'its link is never drawn');
+      const told = globalThis.JournalI18n.render('journal.window.network.pair.closewarning');
+      assert.deepStrictEqual([...env.toasts, ...notices], closes ? [] : [told], `${leave}: ${closes ? 'nothing to tell' : 'told once'}`);
+      assert.strictEqual(notices.length, !closes && leave === 'dispose' ? 1 : 0, 'by a notice once the view has gone');
+    }
   });
 
   await testCase('an invitation without a displayable bound mark is not shown', async () => {
@@ -921,7 +998,6 @@ async function main() {
     const added = [];
     const timers = [];
     const listens = [];
-    const fetches = [];
     let env;
     env = createEnvironment(manifestDir, {
       ceremony: {
@@ -931,22 +1007,21 @@ async function main() {
         setInterval: (fn, ms) => { timers.push(['interval', ms]); return env.window.setInterval(fn, ms); },
         clearInterval: (id) => env.window.clearInterval(id),
         listen: (tract, fn) => { listens.push(tract); return env.window.appEvents.listen(tract, fn); },
-        fetch: (url, init) => { fetches.push(url); return env.window.fetch(url, init); },
         copy: () => env.window.LinkCopy,
       },
     });
-    assert.ok(added.length === 1 && added[0][1] === 'keydown', 'the keydown listener comes through on');
+    assert.ok(added.map(([, type]) => type).join() === 'keydown,sol-dashboard-pin-needed', 'its listeners come through on');
     env.fetchQueue.push(response(material()));
     env.click(env.opener);
     await settle();
-    assert.ok(fetches.length === 1 && fetches[0] === '/app/network/pair-start', 'pair-start comes through fetch');
+    assert.ok(env.reads.length === 1 && env.reads[0] === '/app/network/pair-start', 'pair-start goes through the page');
     assert.ok(timers.some(([kind, ms]) => kind === 'interval' && ms === 1000), 'the tick comes through setInterval');
     assert.ok(timers.some(([kind]) => kind === 'timeout'), 'the expiry comes through setTimeout');
     assert.ok(listens.length === 1 && listens[0] === 'link', 'the stream comes through listen');
     env.fetchQueue.push(response({ present: true, used: false }));
     env.emitLink();
     await settle();
-    assert.ok(fetches.length === 2 && fetches[1].startsWith('/app/network/api/pair/nonce-status'), 'the nonce read comes through fetch');
+    assert.ok(env.reads.length === 2 && env.reads[1].startsWith('/app/network/api/pair/nonce-status'), 'the nonce read goes through the page');
   });
 
   await testCase('a direct link lists the addresses it encodes under the dialog line', async () => {
@@ -1139,28 +1214,39 @@ async function main() {
     env.fetchQueue.push(response({ present: true, used: true, device: { cid: 'sha256:aa/b', display_label: 'phone' } }));
     env.emitLink();
     await settle();
-    env.fetchQueue.push(response({}));
     env.click(env.nodes.get('link-pairing-remove'));
     await settle();
-    assert.strictEqual(env.requests[2].url, '/app/network/api/clients/sha256%3Aaa%2Fb');
-    assert.strictEqual(env.requests[2].request.method, 'DELETE');
+    assert.deepStrictEqual(env.removals, ['sha256:aa/b']);
     assert.strictEqual(env.nodes.get('link-pairing-remove').hidden, true);
     assert.strictEqual(env.nodes.get('link-pairing-remove-result').textContent, 'copy-SUCCESS_REMOVED');
     assert.strictEqual(env.removedDevices.length, 1);
 
-    const failed = createEnvironment(manifestDir);
-    failed.fetchQueue.push(response(material()));
-    failed.click(failed.opener);
-    await settle();
-    failed.fetchQueue.push(response({ present: true, used: true, device: { cid: 'sha256:aa', display_label: 'phone' } }));
-    failed.emitLink();
-    await settle();
-    failed.fetchQueue.push(response({}, 500));
-    failed.click(failed.nodes.get('link-pairing-remove'));
-    await settle();
-    assert.strictEqual(failed.nodes.get('link-pairing-remove').hidden, false);
-    assert.strictEqual(failed.nodes.get('link-pairing-remove-result').textContent, 'copy-SUCCESS_REMOVE_FAIL');
-    assert.strictEqual(failed.removedDevices.length, 0);
+    // Not removed as far as anyone can tell: it says which, and never that it was.
+    const told = (env, state) => ({
+      refused: 'journal says no',
+      denied: 'copy-SUCCESS_REMOVE_FAIL',
+    })[state] || env.window.SolWrites.unsettledText(state);
+    for (const [state, error] of [
+      ['refused', { explained: true, serverMessage: 'journal says no' }],
+      ['denied', { serverMessage: 'HTTP 403' }],
+      ['not_sent', undefined],
+      ['unconfirmed', { serverMessage: 'HTTP 500' }],
+    ]) {
+      const failed = createEnvironment(manifestDir);
+      failed.fetchQueue.push(response(material()));
+      failed.click(failed.opener);
+      await settle();
+      failed.fetchQueue.push(response({ present: true, used: true, device: { cid: 'sha256:aa', display_label: 'phone' } }));
+      failed.emitLink();
+      await settle();
+      failed.removal = { state, error };
+      failed.click(failed.nodes.get('link-pairing-remove'));
+      await settle();
+      assert.strictEqual(failed.nodes.get('link-pairing-remove').hidden, false);
+      assert.strictEqual(failed.nodes.get('link-pairing-remove-result').textContent, told(failed, state), state);
+      assert.strictEqual(failed.removedDevices.length, 0);
+      assert.strictEqual(failed.kept.length, 0, 'the dialog says it itself');
+    }
   });
 
   await testCase('expires_in 125 formats as 2:05 and arms a 125-second timer', async () => {
@@ -1170,6 +1256,24 @@ async function main() {
     await settle();
     assert.strictEqual(env.nodes.get('link-pairing-network-line').textContent, 'this device needs to be on your network (or your VPN) to pair. expires in 2:05.');
     assert.deepStrictEqual([...env.timers.values()].map(({ delay }) => delay), [125 * 1000]);
+  });
+
+  await testCase('a code past its time ends by the clock, and the journal is asked whether it was used', async () => {
+    for (const used of [false, true]) {
+      const env = createEnvironment(manifestDir);
+      env.fetchQueue.push(response(material()));
+      env.click(env.opener);
+      await settle();
+      env.fetchQueue.push(response({ present: used, used, device: { cid: 'sha256:aa', display_label: 'phone' } }));
+      // The computer slept: the clock moved on, and the timeout didn't.
+      env.advance(126000);
+      assert.strictEqual(env.nodes.get('link-pairing-material').hidden, true);
+      assert.strictEqual(env.nodes.get('link-pairing-link-value').textContent, '');
+      await settle();
+      assert.strictEqual(env.requests.length, 2);
+      assert.strictEqual(env.nodes.get('link-pairing-expired').hidden, used);
+      assert.strictEqual(env.nodes.get('link-pairing-complete').hidden, !used);
+    }
   });
 
   await testCase('relay refusal has no material or expiry', async () => {
@@ -1230,17 +1334,24 @@ async function main() {
       env.fetchQueue.push(response(material()));
       env.click(env.opener);
       await settle();
-      const failedRequest = status instanceof Error ? deferred() : null;
-      env.fetchQueue.push(failedRequest || status);
+      const lost = status === null ? deferred() : null;
+      env.fetchQueue.push(lost || status);
       env.click(env.nodes.get('link-pairing-check'));
-      if (failedRequest) failedRequest.reject(status);
+      lost?.reject(new TypeError('offline'));
       await settle();
       assert.strictEqual(env.nodes.get(expectedId).hidden, false);
+      return env;
     };
     await check(response({ present: true, used: true }), 'link-pairing-complete');
     await check(response({ present: true, used: false }), 'link-pairing-material');
     await check(response({ present: false, used: false }), 'link-pairing-window-closed');
-    await check(new Error('offline'), 'link-pairing-unavailable');
+    // No answer says nothing about the code, and the page has the only copy of it.
+    for (const lost of [null, response({}, 500), response({ present: 'yes' })]) {
+      const env = await check(lost, 'link-pairing-material');
+      assert.strictEqual(env.nodes.get('link-pairing-link-value').textContent, material().pair_link);
+      assert.strictEqual(env.toasts.length, 1, 'the owner who pressed is told');
+      assert.strictEqual(env.nodes.get('link-pairing-check').getAttribute('aria-disabled'), null);
+    }
   });
 
   await testCase('malformed material is recoverable without a status request', async () => {
@@ -1288,17 +1399,17 @@ async function main() {
     assert.strictEqual(closed.nodes.get('link-pairing-material').hidden, true);
 
     const renewed = createEnvironment(manifestDir);
-    const stale = deferred();
-    renewed.fetchQueue.push(stale);
+    const out = deferred();
+    renewed.fetchQueue.push(out);
     renewed.click(renewed.opener);
-    const current = deferred();
-    renewed.fetchQueue.push(current);
+    renewed.controller.close();
+    renewed.click(renewed.opener);
     renewed.click(renewed.nodes.get('link-pairing-retry'));
-    stale.resolve(response(material({ pair_link: 'https://old.example/p#OLD' })));
-    current.resolve(response(material({ pair_link: 'https://new.example/p#NEW' })));
+    assert.strictEqual(renewed.requests.length, 1, 'a code already asked for is not asked for twice');
+    out.resolve(response(material({ pair_link: 'https://one.example/p#ONE' })));
     await settle();
-    await settle();
-    assert.strictEqual(renewed.nodes.get('link-pairing-link-value').textContent, 'https://new.example/p#NEW');
+    assert.strictEqual(renewed.nodes.get('link-pairing-link-value').textContent, 'https://one.example/p#ONE');
+    assert.strictEqual(renewed.intervals.size, 1, 'and it is drawn once');
     const nonceClosed = createEnvironment(manifestDir);
     nonceClosed.fetchQueue.push(response(material()));
     nonceClosed.click(nonceClosed.opener);
@@ -1411,6 +1522,7 @@ async function main() {
       detailBody: null,
       activeDeviceSlug: () => null,
       ctx: { disposed: false },
+      during: (asking) => asking,
       window: { SolQuestion: { ask: async ({message}) => { asked.push(message); return null; } } },
       confirm: () => { throw new Error('browser confirm is forbidden'); },
       fetch: async (url) => { fetched.push(url); return response({}); },
@@ -1459,7 +1571,7 @@ async function main() {
     const { createClientLabels } = require(activeAsset);
     const requests = [];
     const pending = deferred();
-    const labels = createClientLabels({ request: (cid, label) => { requests.push({ cid, label }); return pending.promise; }, changed() {} });
+    const labels = createClientLabels({ request: async (cid, label) => { requests.push({ cid, label }); return { state: 'saved', value: await pending.promise }; }, changed() {} });
     const row = { cid: 'device-a', owner_label: null, display_label: 'reported', description_revision: 1 };
     labels.receive([row]);
     assert.strictEqual(labels.editor(row.cid).draft, '');
@@ -1481,7 +1593,7 @@ async function main() {
     const { createClientLabels } = require(activeAsset);
     for (const removed of [false, true]) {
       const pending = deferred();
-      const labels = createClientLabels({ request: () => pending.promise, changed() {} });
+      const labels = createClientLabels({ request: async () => ({ state: 'saved', value: await pending.promise }), changed() {} });
       const row = { cid: 'a', owner_label: null, display_label: 'reported', description_revision: 1 };
       labels.receive([row]); labels.input('a', 'old save');
       const saving = labels.save('a');
@@ -1495,51 +1607,82 @@ async function main() {
 
   await testCase('clear writes null; errors preserve drafts; authority and validation prevent writes', async () => {
     const { createClientLabels } = require(activeAsset);
-    let status = 503;
+    globalThis.SolWrites = { unsettledText: (state) => `unsettled ${state}` };
+    let outcome = { state: 'unconfirmed' };
     const requests = [];
+    const settled = [];
     const labels = createClientLabels({ request: async (cid, label) => {
       requests.push(label);
-      if (status) throw { status };
-      return { protocol_version: 1, revision: 2, owner_label: label, display_label: label || 'reported' };
-    }, changed() {} });
+      if (outcome.state !== 'saved' || outcome.read) return outcome;
+      return { state: 'saved', value: { protocol_version: 1, revision: 2, owner_label: label, display_label: label || 'reported' } };
+    }, changed() {}, confirmed: (cid) => settled.push(cid) });
     const row = { cid: 'a', owner_label: 'custom', display_label: 'custom', description_revision: 1 };
     labels.receive([row]);
     labels.input('a', '🪨'.repeat(21));
     await labels.save('a');
     assert.deepStrictEqual(requests, []);
 
-    labels.input('a', 'draft');
-    await labels.save('a');
-    assert.strictEqual(labels.editor('a').draft, 'draft');
-    assert.strictEqual(labels.editor('a').row.display_label, 'custom');
-    assert.ok(labels.editor('a').message.includes("couldn't confirm"));
-    labels.receive([row]);
-    assert.strictEqual(labels.editor('a').draft, 'draft');
+    for (const state of ['unconfirmed', 'not_sent']) {
+      outcome = { state };
+      labels.input('a', 'draft');
+      await labels.save('a');
+      assert.strictEqual(labels.editor('a').draft, 'draft');
+      assert.strictEqual(labels.editor('a').row.display_label, 'custom');
+      assert.strictEqual(labels.editor('a').message, `unsettled ${state}`);
+      labels.receive([row]);
+      assert.strictEqual(labels.editor('a').draft, 'draft');
+      assert.strictEqual(labels.editor('a').pending, false);
+    }
 
-    status = 0;
+    outcome = { state: 'saved' };
     await labels.save('a', true);
-    assert.deepStrictEqual(requests, ['draft', null]);
+    assert.deepStrictEqual(requests, ['draft', 'draft', null]);
     assert.strictEqual(labels.editor('a').row.display_label, 'reported');
 
-    labels.input('a', 'forbidden');
-    status = 403;
-    await labels.save('a');
-    assert.strictEqual(labels.editor('a').draft, 'forbidden');
-    assert.strictEqual(labels.editor('a').message, "couldn't confirm the save. check the current name before trying again.");
+    for (const [state, status] of [['refused', 403], ['denied', 403], ['refused', 400]]) {
+      outcome = { state, error: { status, serverMessage: 'journal says no' } };
+      labels.input('a', 'forbidden');
+      await labels.save('a');
+      assert.strictEqual(labels.editor('a').draft, 'forbidden');
+      if (status === 403) assert.strictEqual(labels.editor('a').message, 'journal says no');
+      else assert.strictEqual(labels.editor('a').message, globalThis.JournalI18n.render('journal.window.network.window.explanation.use.a.shorter.name.without.control'));
+    }
 
-    status = 0;
+    outcome = { state: 'saved' };
     labels.input('a', 'allowed');
     await labels.save('a');
-    assert.deepStrictEqual(requests, ['draft', null, 'forbidden', 'allowed']);
+    assert.strictEqual(requests.at(-1), 'allowed');
     assert.strictEqual(labels.editor('a').row.display_label, 'allowed');
-    assert.strictEqual(labels.editor('a').message, 'saved.');
+    const done = globalThis.JournalI18n.render('journal.window.network.device.label.saved');
+    assert.strictEqual(labels.editor('a').message, done);
+
+    // Unconfirmed, and the list shows it later: then it is saved after all.
+    outcome = { state: 'unconfirmed' };
+    labels.input('a', 'late');
+    await labels.save('a');
+    labels.receive([{ ...labels.editor('a').row }]);
+    assert.strictEqual(settled.length, 0);
+    assert.notStrictEqual(labels.editor('a').message, done);
+    labels.input('a', 'typed since');
+    labels.receive([{ ...row, owner_label: 'late', display_label: 'late', description_revision: 3 }]);
+    assert.deepStrictEqual(settled, ['a']);
+    assert.strictEqual(labels.editor('a').draft, 'typed since');
+    labels.input('a', 'late');
+    assert.strictEqual(labels.editor('a').dirty, false);
+
+    // A device the journal no longer has.
+    outcome = { state: 'refused', error: { status: 404 } };
+    labels.input('a', 'gone');
+    await labels.save('a');
+    assert.ok(labels.editor('a') === undefined);
+    delete globalThis.SolWrites;
   });
 
   await testCase('table-driven refusal matrix verifies all refusal outcomes', async () => {
     const table = [
       {
         name: '403 paired device',
-        response: response({ error: 'forbidden' }, 403),
+        response: refusal('pairing_request_invalid', 403),
         expectedBodyKey: 'PAIR_START_PAIRED_DEVICE_BODY',
         regenVisible: false,
         repairVisible: false,
@@ -1547,7 +1690,7 @@ async function main() {
       },
       {
         name: '400 no usable local address',
-        response: response({ detail: 'no usable local address is available for pairing' }, 400),
+        response: response({ reason_code: 'pairing_request_invalid', detail: 'no usable local address is available for pairing' }, 400),
         expectedBodyKey: 'PAIR_ERROR_BODY',
         regenVisible: true,
         regenKey: 'CHECK_AGAIN_LABEL',
@@ -1607,7 +1750,7 @@ async function main() {
       },
       {
         name: '504 timeout',
-        response: response({ error: 'timeout' }, 504),
+        response: refusal('relay_pairing_registration_timed_out', 504),
         expectedBodyKey: 'PRIVATE_LINK_TIMEOUT_BODY',
         regenVisible: true,
         regenKey: 'PRIVATE_LINK_RETRY_CTA',
@@ -1615,9 +1758,18 @@ async function main() {
         disableVisible: false,
       },
       {
+        name: '504 from something in between',
+        response: response({ error: 'timeout' }, 504),
+        unsettled: true,
+        regenVisible: true,
+        regenKey: 'PRIVATE_LINK_RETRY_CTA',
+        repairVisible: false,
+        disableVisible: false,
+      },
+      {
         name: '500 internal error',
-        response: response({ error: 'internal' }, 500),
-        expectedBodyKey: 'PAIR_START_FAIL_BODY',
+        response: refusal('internal_error', 500),
+        unsettled: true,
         regenVisible: true,
         regenKey: 'PRIVATE_LINK_RETRY_CTA',
         repairVisible: false,
@@ -1634,13 +1786,13 @@ async function main() {
       },
       {
         name: '410 window closed',
-        response: response({ error: 'gone' }, 410),
+        response: refusal('operation_no_longer_available', 410),
         panel: 'link-pairing-window-closed',
       },
       {
         name: 'network error catch-all',
-        error: new Error('network failure'),
-        expectedBodyKey: 'PAIR_START_FAIL_BODY',
+        error: new TypeError('network failure'),
+        unsettled: true,
         regenVisible: true,
         regenKey: 'PRIVATE_LINK_RETRY_CTA',
         repairVisible: false,
@@ -1679,8 +1831,12 @@ async function main() {
         const unavailable = env.nodes.get('link-pairing-unavailable');
         assert.strictEqual(unavailable.hidden, false, `${row.name} unavailable visible`);
         const p = unavailable.querySelector('p');
-        assert.strictEqual(p.getAttribute('data-copy'), row.expectedBodyKey, `${row.name} body key`);
-        assert.strictEqual(p.textContent, env.window.LinkCopy[row.expectedBodyKey], `${row.name} body text`);
+        // Without a refusal the journal may have made a code, so it isn't said that it didn't.
+        assert.strictEqual(p.getAttribute('data-copy'), row.unsettled ? null : row.expectedBodyKey, `${row.name} body key`);
+        assert.strictEqual(p.textContent, row.unsettled
+          ? env.window.SolWrites.unsettledText('unconfirmed')
+          : env.window.LinkCopy[row.expectedBodyKey], `${row.name} body text`);
+        assert.strictEqual(env.requests.length, 1, `${row.name} asks once`);
 
         const regen = unavailable.querySelector('[data-pairing-action="regenerate"]');
         assert.strictEqual(regen.hidden, !row.regenVisible, `${row.name} regen visibility`);
@@ -1985,7 +2141,7 @@ async function main() {
 
   await testCase('403 response keeps dialog open with paired device copy and no retry', async () => {
     const env = createEnvironment(manifestDir);
-    env.fetchQueue.push(response({ error: 'forbidden' }, 403));
+    env.fetchQueue.push(refusal('pairing_request_invalid', 403));
     env.click(env.opener);
     await settle();
     assert.strictEqual(env.dialog.hidden, false);
@@ -2140,12 +2296,12 @@ async function main() {
     assert.strictEqual(elements.hostAddressError.textContent, '');
   });
 
-  await testCase('private link external navigation: markup anchor and capable startPrivateLinkSetup', async () => {
+  await testCase('private link external navigation: markup anchor and the consent page', async () => {
     assert.ok(workspace.includes('id="link-private-link-operation-link"'));
     assert.ok(workspace.includes('data-solstone-outside'));
 
-    const start = workspace.indexOf('async function startPrivateLinkSetup() {');
-    const end = workspace.indexOf('async function disablePrivateLink() {', start);
+    const start = workspace.indexOf('async function followPrivateLinkSetup(');
+    const end = workspace.indexOf('function disablePrivateLink() {', start);
     assert.notStrictEqual(start, -1);
     assert.notStrictEqual(end, -1);
 
@@ -2164,15 +2320,6 @@ async function main() {
       location,
       top: null,
       LinkCopy: {},
-      apiJson: async (url) => {
-        if (url === '/app/network/private-link/enable') {
-          return { operation: { phase: 'waiting', portal_url: 'https://services.example/consent' } };
-        }
-        if (url === '/app/network/api/private-link') {
-          return { operation: { phase: 'enabled' } };
-        }
-        return {};
-      },
       open(url) { opened.push(url); },
     };
     window.window = window;
@@ -2190,16 +2337,13 @@ async function main() {
       location,
       URL,
       setTimeout: (fn) => fn(),
-      setPrivateLinkButtonsBusy: () => {},
+      latestPrivateLink: { operation: null },
       keepPrivateLinkFocus: () => () => {},
       pressed: () => null,
       setPrivateLinkOperation: () => {},
       renderPrivateLinkStatus: () => {},
       pollPrivateLinkUntilTerminal: async () => {},
       refreshStatus: async () => {},
-      PRIVATE_LINK_POLL_TIMEOUT_MS: 1000,
-      PRIVATE_LINK_TERMINAL_PHASES: new Set(['enabled']),
-      freePrivateNetwork: false,
     });
 
     vm.runInContext(hostJs, context, { filename: 'journal-web-host.js' });
@@ -2207,7 +2351,10 @@ async function main() {
     vm.runInContext(navJs, context, { filename: 'external-navigation.js' });
     vm.runInContext(quietHelpers(workspace) + workspace.slice(start, end), context, { filename: 'workspace-privatelink.js' });
 
-    await context.startPrivateLinkSetup();
+    // A setup only seen by a read has no portal of its own to open.
+    await context.followPrivateLinkSetup(undefined, () => {});
+    assert.strictEqual(location.assigned, null);
+    await context.followPrivateLinkSetup({ operation: { phase: 'waiting', portal_url: 'https://services.example/consent' } }, () => {});
     assert.strictEqual(opened.length, 0, 'capable host does not call window.open');
     assert.strictEqual(location.assigned, 'https://services.example/consent', 'assigned consent portal URL');
   });

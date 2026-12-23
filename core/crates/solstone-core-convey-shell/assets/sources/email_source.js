@@ -599,6 +599,25 @@
       .join(' \u00b7 ');
   }
 
+  function codeOf(body) {
+    const code = body && typeof body === 'object' ? body.reason_code || body.code : '';
+    return typeof code === 'string' ? code : '';
+  }
+  const refusedFor = (codes) => (error) => codes.includes(codeOf(error.payload));
+
+  // The journal asks the mail provider before it answers a sign-in.
+  const SIGN_IN_LIMIT_MS = 180000;
+  // Whether a sign-in step was answered with the journal's own reason. Ended
+  // access isn't one, and `storage` can follow a save.
+  const SIGN_IN_FORBIDDEN = [
+    'owner_required', 'attempt_owner_mismatch', 'gmail_sign_in_unavailable', 'microsoft_sign_in_unavailable',
+  ];
+  const reasonGiven = (error) => {
+    const code = codeOf(error.payload);
+    if ([401, 403].includes(error.status)) return SIGN_IN_FORBIDDEN.includes(code);
+    return code !== '' && code !== 'storage';
+  };
+
   function providerLabel(provider) {
     if (!provider || String(provider).toLowerCase() === 'gmail') {
       return t('journal.window.sources.email.provider.gmail');
@@ -642,7 +661,7 @@
       paintDeferred: false,
       gmailSwitchReceiptAccount: '',
       loadFailed: false,
-      reported: false,
+      reported: '',
       busy: '',
       errorMsg: '',
       errorFocusPw: false,
@@ -710,21 +729,21 @@
       runReceipt: null, // { messages, trashIds, recovered, recoverError }
       openFolds: new Set(),
       // Polling handle
-      pollTimer: 0,
+      stopPoll: null,
+      pollMs: 0,
       activeModal: null,
     };
 
     function reportReady(kind) {
-      if (state.reported || typeof ctx.ready !== 'function') return;
-      state.reported = true;
+      // Content after a first load that failed: the view hasn't failed any more.
+      if ((state.reported && state.reported !== 'error') || state.reported === kind || typeof ctx.ready !== 'function') return;
+      state.reported = kind;
       ctx.ready(kind);
     }
 
     function clearPoll() {
-      if (state.pollTimer) {
-        ctx.clearTimeout(state.pollTimer);
-        state.pollTimer = 0;
-      }
+      if (state.stopPoll) state.stopPoll();
+      state.stopPoll = null;
     }
 
     function clearOAuthPoll() {
@@ -742,6 +761,8 @@
     }
 
     function resetOAuthUi(keepError, keepExpiredCode) {
+      if (state.oauthAttemptId) forgetSteps(state.oauthAttemptId);
+      if (!keepError) signIn.aside = false;
       clearOAuthPoll();
       clearDeviceCodeCopiedTimer();
       state.oauthBusy = false;
@@ -867,20 +888,20 @@
     }
 
     function schedulePollIfNeeded() {
-      clearPoll();
-      if (ended() || !state.status) return;
-      if (doc && doc.visibilityState === 'hidden') return;
-      const phase = state.status.phase;
-      const recovering = state.status.attention_reason === 'keyring_locked'
-        || Boolean(state.status.sign_in_custody && (state.status.sign_in_custody.unavailable
-          || state.status.sign_in_custody.keyring_locked || state.status.sign_in_custody.temporary_active));
-      const working = phase === 'scanning' || phase === 'fetching' || isSyncing(state.status);
-      if (working || recovering) {
-        state.pollTimer = ctx.setTimeout(() => {
-          state.pollTimer = 0;
-          fetchStatus(true);
-        }, working ? POLL_MS : 15000);
+      const snap = state.status;
+      const working = snap && (snap.phase === 'scanning' || snap.phase === 'fetching' || isSyncing(snap));
+      const recovering = snap && (snap.attention_reason === 'keyring_locked'
+        || Boolean(snap.sign_in_custody && (snap.sign_in_custody.unavailable
+          || snap.sign_in_custody.keyring_locked || snap.sign_in_custody.temporary_active)));
+      if (ended() || state.busy || (!working && !recovering)) {
+        clearPoll();
+        return;
       }
+      const ms = working ? POLL_MS : 15000;
+      if (state.stopPoll && state.pollMs === ms) return;
+      clearPoll();
+      state.pollMs = ms;
+      state.stopPoll = frame.pollWith(ctx, () => (state.oauthWaiting ? undefined : fetchStatus(true)), ms);
     }
 
     async function apiRequest(url, method, bodyObj) {
@@ -979,7 +1000,8 @@
         fetchPreview();
       } else if (snap && (snap.phase === 'steady' || snap.phase === 'scanning') && prevPhase !== snap.phase) {
         clearChooseDraft(snap);
-        state.widenMode = false;
+        // Picks newer than the choice that is being brought in are still there.
+        if (prevPhase !== 'fetching') state.widenMode = false;
         state.reconnectMode = false;
         if (!fromPoll) state.switchMode = false;
       } else if (snap && snap.phase !== 'awaiting_choice' && prevPhase === 'awaiting_choice') {
@@ -1004,39 +1026,376 @@
           frame.notifyBadgesRefresh();
         }
       }
-      const modalOrFlowOpen = Boolean(state.activeModal || state.switchMode || state.oauthWaiting);
+      const modalOrFlowOpen = Boolean(state.switchMode || state.oauthWaiting);
       const inlineFormOpen = Boolean(state.widenMode || state.replacePwOpen);
       const sameScreenState = Boolean(snap && snap.phase === prevPhase && snap.state === prevState);
-      const deferPaint = fromPoll && (modalOrFlowOpen || (inlineFormOpen && sameScreenState));
-      if (!fromPoll || (changed && !deferPaint)) {
-        paint();
-      } else if (fromPoll && changed && deferPaint) {
-        state.paintDeferred = true;
+      const deferPaint = Boolean(state.activeModal)
+        || (fromPoll && (modalOrFlowOpen || (inlineFormOpen && sameScreenState)));
+      if (!fromPoll || changed) {
+        if (deferPaint) state.paintDeferred = true;
+        else paint();
       }
       if (fromPoll && !changed && !state.paintDeferred) acknowledgeVisibleLock();
       schedulePollIfNeeded();
     }
 
-    async function fetchStatus(fromPoll) {
-      const seq = ++state.statusSeq;
-      const res = await apiRequest(EMAIL_API, 'GET');
-      if (ended() || !res) return;
-      if (seq !== state.statusSeq) return;
-      if (!res.ok || !res.body || typeof res.body !== 'object' || typeof res.body.phase !== 'string') {
-        if (!fromPoll) {
-          state.loadFailed = true;
-          paint();
-          reportReady('error');
-        } else {
-          schedulePollIfNeeded();
-        }
-        return;
-      }
-      applyStatus(res.body, fromPoll);
+    // Reads the mailbox into the page, unless a newer answer is there already.
+    // Rejects as `ctx.read` does.
+    async function readStatus(fromPoll) {
+      state.statusSeq += 1;
+      const seq = state.statusSeq;
+      const snap = await ctx.read(EMAIL_API, { fresh: true });
+      if (!snap || typeof snap.phase !== 'string') throw new Error('email status');
+      if (ended() || seq !== state.statusSeq) return snap;
+      applyStatus(snap, fromPoll);
       reportReady('content');
+      changes.seen(snap);
+      return snap;
+    }
+
+    async function fetchStatus(fromPoll) {
+      const seq = state.statusSeq + 1;
+      try {
+        await readStatus(fromPoll);
+      } catch (error) {
+        if (ended() || seq !== state.statusSeq) return;
+        // It says nothing about what is already on the page.
+        if (state.status) {
+          repaint();
+          schedulePollIfNeeded();
+          return;
+        }
+        clearPoll();
+        state.loadFailed = true;
+        paint();
+        reportReady('error');
+      }
     }
 
     // ---- Actions ----
+
+    const changes = frame.sourceChanges(ctx, { readSaved: () => readStatus(true) });
+    // The mailbox right before a change goes. It is answered also when the owner
+    // has left, so that the press ends in words.
+    const readNow = () => global.SolWrites.page().read(EMAIL_API, { fresh: true, scope: 'shell' });
+
+    function repaint() {
+      if (state.activeModal) state.paintDeferred = true;
+      else paint();
+    }
+
+    // Whose mailbox a change is about.
+    const mailboxOf = (snap) => [snap && snap.provider, snap && snap.account].join(' ');
+
+    // Takes the page's one turn. Answers what ends it.
+    function begin(busy, close) {
+      state.statusSeq += 1;
+      clearPoll();
+      state.busy = busy;
+      state.errorMsg = '';
+      if (!close) paint();
+      return () => {
+        state.busy = '';
+        if (!close) return;
+        close(false);
+        if (state.activeModal && state.activeModal.close === close) state.activeModal = null;
+      };
+    }
+
+    // Sends one change to the mailbox. `done` is what else to draw once it is
+    // made.
+    async function change({ busy, close = null, shown, done = () => {}, ...rest }) {
+      const mode = isMicrosoftMailbox(state.status) ? 'microsoft' : isImapProvider(state.status && state.status.provider);
+      function fail(text) {
+        state.errorMsg = text;
+        repaint();
+        schedulePollIfNeeded();
+      }
+      await changes.send({
+        ends: begin(busy, close),
+        words: (error) => (error.payload.code ? mapErrorCode(error.payload.code, mode) : ''),
+        shown,
+        async saved(answer, { newest, stands, read }) {
+          let snap = answer.phase ? answer : answer.status;
+          if (!snap) {
+            // It was stopped part-way, and answers with that.
+            snap = read || await readStatus(true).catch(() => null);
+            if (ended()) return;
+            if (!snap || !shown(snap)) {
+              if (newest) fail(mapErrorCode(answer.code, mode));
+              return;
+            }
+          }
+          if (newest) state.errorMsg = '';
+          if (stands) done();
+          if (read) {
+            repaint();
+            return;
+          }
+          state.statusSeq += 1;
+          applyStatus(snap, false);
+        },
+        failed: fail,
+        ...rest,
+      });
+    }
+
+    // ---- A sign-in or a password whose reply can be lost ----
+
+    const signIn = {
+      out: 0, // steps on their way
+      before: null, // the mailbox as it was when it began
+      handed: '', // the attempt that was last handed an address
+      aside: false, // whether the screen has no place of its own for it
+    };
+    const unsureText = () => global.SolWrites.unsettledText('unconfirmed');
+
+    // A change that carries a secret is told from the next by the secret's turn,
+    // so that the secret isn't kept with it.
+    const last = { secret: '', turn: 0 };
+    function turnOf(secret) {
+      if (secret !== last.secret) Object.assign(last, { secret, turn: last.turn + 1 });
+      return last.turn;
+    }
+
+    // A page that is only hidden is covered too, and its sign-in goes on. A lock
+    // is what asks for the PIN.
+    let unlocked = Promise.resolve();
+    let letGo = null;
+    ctx.on(global, 'sol-dashboard-pin-needed', () => {
+      if (!letGo) unlocked = new Promise((resolve) => { letGo = resolve; });
+      dropOneTime();
+    });
+    ctx.on(global, 'sol-dashboard-unlocked', () => {
+      if (letGo) letGo();
+      letGo = null;
+    });
+
+    // What works only once isn't drawn again after a lock. The attempt goes on.
+    function dropOneTime() {
+      last.secret = '';
+      const code = state.oauthDeviceCode;
+      if (!state.oauthPasteInput && !(code && code.userCode)) return;
+      state.oauthPasteInput = '';
+      if (code) {
+        clearDeviceCodeCopiedTimer();
+        Object.assign(code, { userCode: '', verificationUriComplete: null, copied: false });
+      }
+      // An open dialog stays, and holds the redraw back.
+      root.querySelectorAll('[data-microsoft-device-code], [data-oauth-waiting]').forEach((box) => box.parentNode.removeChild(box));
+      repaint();
+    }
+
+    // Nothing is asked for or told behind a lock. It is asked again afterwards.
+    async function askUnlocked(url) {
+      let res;
+      do {
+        await unlocked;
+        res = await apiRequest(url, 'GET');
+      } while (letGo && !ended());
+      return res;
+    }
+
+    // Sends one step, and answers as `apiRequest` does. When it got no reason
+    // from the journal, the body is `unanswered`, the words for the owner, and
+    // `unsure` if it may have been taken all the same. `later` is told when it is
+    // found to be made after that.
+    async function sendStep({ later = () => {}, ...step }) {
+      let res = null;
+      signIn.out += 1;
+      await changes.send({
+        sure: (error) => codeOf(error.payload) !== 'busy',
+        // For an owner who has left. The page has words of its own.
+        words: (error) => (reasonGiven(error) ? t('journal.window.sources.email.error.action') : ''),
+        saved(answer, how) {
+          last.secret = '';
+          if (res) later(how);
+          else res = { ok: true, status: 200, body: answer };
+        },
+        failed(text, error, how) {
+          const given = how === 'refused' && codeOf(error.payload) !== '';
+          res = {
+            ok: false,
+            status: (error && error.status) || 0,
+            body: given ? error.payload : { unanswered: text, unsure: how === 'unconfirmed' },
+          };
+        },
+        ...step,
+      });
+      signIn.out -= 1;
+      return ended() ? null : res;
+    }
+
+    // The journal keeps one attempt with each provider, and a new one takes its
+    // place, so a second start makes nothing twice.
+    async function startStep(url, body) {
+      const subject = 'email sign-in ' + state.oauthKind;
+      const res = await sendStep({
+        subject,
+        kind: 'email-sign-in',
+        repeatable: true,
+        url,
+        body,
+        refused: reasonGiven,
+        limitMs: SIGN_IN_LIMIT_MS,
+      });
+      global.SolWrites.settled(ctx, subject);
+      signIn.before = state.status;
+      return res;
+    }
+
+    const readAttempt = (attemptId) => ctx.read(
+      signInEndpoints().status + encodeURIComponent(attemptId),
+      { fresh: true, noAuthRedirect: true }
+    );
+    const finishOf = (attemptId) => 'email sign-in finish ' + attemptId;
+    const cancelOf = (attemptId) => 'email sign-in cancel ' + attemptId;
+    function forgetSteps(attemptId) {
+      [finishOf, cancelOf].forEach((step) => global.SolWrites.settled(ctx, step(attemptId)));
+    }
+
+    // The mailbox as the journal has it now, if it is from this sign-in: it can
+    // be saved before the last step fails. `known` is for a sign-in the journal
+    // calls done.
+    async function signedInMailbox(known) {
+      await unlocked;
+      const snap = await readNow().catch(() => null);
+      const ofKind = { gmail: isGmailApiStatus, microsoft: isMicrosoftMailbox, oauth: isOAuthStatus }[state.oauthKind];
+      const signedIn = (one) => (one && one.connected && one.state !== 'needs_attention' && ofKind(one) ? one.account : '');
+      return signedIn(snap) && (known || signedIn(snap) !== signedIn(signIn.before)) ? snap : null;
+    }
+
+    // Hands the provider's answer to the journal. Without a reply the attempt
+    // itself tells whether it was taken.
+    async function finishStep(attemptId, callbackUrl) {
+      signIn.handed = attemptId;
+      const res = await sendStep({
+        subject: finishOf(attemptId),
+        kind: 'email-sign-in-finish',
+        url: signInEndpoints().finish + encodeURIComponent(attemptId),
+        body: { callback_url: callbackUrl },
+        intent: 'address ' + turnOf(callbackUrl),
+        // These two also answer for an address the journal has already.
+        refused: (error) => reasonGiven(error) && !['signed_in', 'busy'].includes(codeOf(error.payload)),
+        check: () => readAttempt(attemptId),
+        shown: (attempt) => ['signed_in', 'completed'].includes(attempt.state),
+        limitMs: SIGN_IN_LIMIT_MS,
+      });
+      if (!res || !res.body || res.body.unanswered || (res.ok && (res.body.snapshot || res.body.status))) return res;
+      if (!res.ok && codeOf(res.body) === 'callback_invalid') return res;
+      const snap = await signedInMailbox(res.ok);
+      if (snap) return { ok: true, status: 200, body: { status: snap } };
+      return res.ok ? { ok: false, status: 0, body: { unanswered: unsureText(), unsure: true } } : res;
+    }
+
+    // The app can hand the answer over while the page is locked. If that may
+    // still go through, or can be sent again from the page, the attempt goes on
+    // being watched.
+    async function finishForApp(seq, attemptId, callbackUrl) {
+      await unlocked;
+      const res = await finishStep(attemptId, callbackUrl);
+      if (!res || !res.body || !res.body.unanswered || seq !== state.oauthSeq) return res;
+      state.oauthError = res.body.unanswered;
+      if (!res.body.unsure && !state.oauthPasteMode) return res;
+      state.oauthAttemptId = attemptId;
+      state.oauthWaiting = true;
+      state.oauthBusy = false;
+      repaint();
+      return pollEmailOAuthStatus(attemptId);
+    }
+
+    async function cancelStep(attemptId, url, body) {
+      const over = (error) => error.status === 404 || error.status === 410;
+      const res = await sendStep({
+        subject: cancelOf(attemptId),
+        kind: 'email-sign-in-cancel',
+        repeatable: true,
+        url,
+        body,
+        refused: (error) => over(error) || refusedFor(['busy', 'owner_required', 'attempt_owner_mismatch'])(error),
+        already: over,
+        check: () => readAttempt(attemptId),
+        shown: (attempt) => ['cancelled', 'expired'].includes(attempt.state),
+      });
+      // It was gone already, and can have been signed in before that.
+      if (res && res.ok && !res.body) signIn.handed = attemptId;
+      return res;
+    }
+
+    // A change made meanwhile can put the page on a screen that doesn't have the
+    // sign-in. It goes on there, and ends in words.
+    function renderSignInAside(parent) {
+      if (state.oauthWaiting) {
+        signIn.aside = !parent.querySelector('[data-oauth-waiting], [data-microsoft-device-code]');
+      }
+      if (!signIn.aside) return;
+      if (state.oauthError) parent.appendChild(frame.renderNotice(doc, { tone: 'err', text: state.oauthError }));
+      renderOAuthWaitingPanel(parent, state.oauthKind, state.oauthKind === 'microsoft' ? state.microsoftPurpose : state.gmailPurpose);
+    }
+
+    async function passwordStep({ later, ...step }) {
+      const res = await sendStep({
+        // These, too, come before a password is saved.
+        refused: (error) => notBegun(error)
+          || refusedFor(['unreachable', 'protocol', 'sign_in_store_unavailable'])(error),
+        limitMs: SIGN_IN_LIMIT_MS,
+        later({ newest, stands }) {
+          if (newest) state.errorMsg = '';
+          if (stands) later();
+          repaint();
+        },
+        ...step,
+      });
+      if (res && res.ok && res.body && res.body.phase) res.body = { status: res.body };
+      return res;
+    }
+
+    // It goes also when what was there before can't be read.
+    const readBefore = () => readNow().catch(() => state.status);
+
+    function connectStep(payload, imapMode) {
+      const secret = imapMode ? 'password' : 'app_password';
+      const wanted = payload.email.toLowerCase();
+      const connected = (snap) => snap.connected === true && snap.state !== 'needs_attention' && isPasswordAuth(snap)
+        && isImapProvider(snap.provider) === imapMode && String(snap.account || '').toLowerCase() === wanted;
+      return passwordStep({
+        subject: 'email mailbox',
+        kind: 'email-connect',
+        url: CONNECT_API,
+        body: payload,
+        intent: JSON.stringify({ ...payload, [secret]: turnOf(payload[secret]) }),
+        first: readBefore,
+        shown: (snap, before) => connected(snap) && !connected(before),
+        later() {
+          state.passwordInput = '';
+          state.showPassword = false;
+        },
+      });
+    }
+
+    function newPasswordStep(payload, pw) {
+      // The status shows that a password is in use, never which one, so a new one
+      // for the same sign-in stays in doubt.
+      const replacing = isPasswordAuth(state.status);
+      const typed = state.newPasswordInput;
+      return passwordStep({
+        subject: 'email password ' + mailboxOf(state.status),
+        kind: 'email-password',
+        url: PASSWORD_API,
+        method: 'PUT',
+        body: payload,
+        intent: 'password ' + turnOf(pw),
+        first: replacing ? null : readBefore,
+        shown: (snap, before) => !replacing && isPasswordAuth(snap) && !isPasswordAuth(before),
+        later() {
+          // A newer one stays open.
+          if (state.newPasswordInput !== typed) return;
+          state.newPasswordInput = '';
+          state.showNewPassword = false;
+          state.replacePwOpen = false;
+        },
+      });
+    }
 
     function applyImapSuggestion(imap) {
       if (!imap || typeof imap !== 'object') return;
@@ -1129,6 +1488,10 @@
     }
 
     function signInFailed(code, detail, isDeviceCode) {
+      if (detail && detail.unanswered) {
+        state.oauthError = detail.unanswered;
+        return;
+      }
       if (state.oauthKind === 'microsoft') {
         if (code === 'no_mailbox' || code === 'account_mismatch') {
           state.microsoftPromptSelectAccount = true;
@@ -1161,8 +1524,8 @@
         state.oauthBusy = true;
         state.oauthError = '';
         paint();
-        const res = await apiRequest(cancelUrl, 'POST', cancelPayload);
-        if (ended()) return;
+        const res = await cancelStep(attemptId, cancelUrl, cancelPayload);
+        if (!res || state.oauthAttemptId !== attemptId) return;
         if (!res || (!res.ok && res.status !== 404 && res.status !== 410)) {
           state.oauthBusy = false;
           const code = (res && res.body && (res.body.reason_code || res.body.code)) || 'unavailable';
@@ -1193,6 +1556,7 @@
       if (!silent) {
         paint();
         schedulePollIfNeeded();
+        if (attemptId && signIn.handed === attemptId) fetchStatus(true);
       }
     }
 
@@ -1221,14 +1585,15 @@
             resolve({ ok: false, reason: 'cancelled' });
             return;
           }
-          const res = await apiRequest(statusApi + encodeURIComponent(attemptId), 'GET');
+          const res = await askUnlocked(statusApi + encodeURIComponent(attemptId));
           if (ended() || !state.oauthWaiting || state.oauthAttemptId !== attemptId) {
             resolve({ ok: false, reason: 'cancelled' });
             return;
           }
           if (res && res.ok && res.body) {
             if (res.body.state === 'signed_in' || res.body.state === 'completed') {
-              resolve({ ok: true, status: res.body.snapshot || res.body.status || null });
+              const done = res.body.snapshot || res.body.status || await signedInMailbox(true);
+              resolve({ ok: true, status: done, detail: { unanswered: unsureText() } });
               return;
             }
             if (res.body.state === 'cancelled') {
@@ -1236,6 +1601,11 @@
               return;
             }
             if (res.body.state === 'failed' || res.body.state === 'expired') {
+              const made = await signedInMailbox(false);
+              if (made) {
+                resolve({ ok: true, status: made });
+                return;
+              }
               resolve({
                 ok: false,
                 reason: (state.oauthKind === 'gmail' && res.body.error_code)
@@ -1321,9 +1691,7 @@
       state.oauthBusy = true;
       state.oauthError = '';
       paint();
-      const res = await apiRequest(signInEndpoints().finish + encodeURIComponent(attemptId), 'POST', {
-        callback_url: rawUrl,
-      });
+      const res = await finishStep(attemptId, rawUrl);
       if (ended() || !res || seq !== state.oauthSeq) return;
       const finishedSnap = res.body && (res.body.snapshot || res.body.status);
       if (res.ok && finishedSnap) {
@@ -1468,7 +1836,7 @@
         if (ended() || seq !== state.oauthSeq || switchPrompted || terminalStartError) {
           return { available: false, reason: 'cancelled' };
         }
-        const res = await apiRequest(endpoints.start, 'POST', opts.buildPayload(brokerRedirectUri));
+        const res = await startStep(endpoints.start, opts.buildPayload(brokerRedirectUri));
         if (ended() || seq !== state.oauthSeq || !res) return { available: false, reason: 'cancelled' };
         if (opts.kind === 'microsoft' && !res.ok) {
           const code = (res.body && (res.body.reason_code || res.body.code)) || fallbackCode;
@@ -1505,7 +1873,7 @@
         }
         state.oauthCodeStarting = true;
         paint();
-        const res = await apiRequest(endpoints.start, 'POST', opts.buildDeviceCodePayload());
+        const res = await startStep(endpoints.start, opts.buildDeviceCodePayload());
         if (ended() || seq !== state.oauthSeq || !res) return { available: false, reason: 'cancelled' };
         state.oauthCodeStarting = false;
         if (opts.kind === 'microsoft' && !res.ok) {
@@ -1556,11 +1924,7 @@
             start: async ({ redirectUri }) => startAttempt(redirectUri || null),
             finish: async ({ attemptId, callbackUrl }) => {
               finishReached = true;
-              return apiRequest(
-                endpoints.finish + encodeURIComponent(attemptId),
-                'POST',
-                { callback_url: callbackUrl }
-              );
+              return finishForApp(seq, attemptId, callbackUrl);
             },
             waitForCompletion: async ({ attemptId, strategy }) => {
               if (ended() || seq !== state.oauthSeq) return { ok: false, reason: 'cancelled' };
@@ -1737,9 +2101,8 @@
       state.oauthProviderName = MICROSOFT_PROVIDER_NAME;
       paint();
 
-      const res = await apiRequest(
+      const res = await startStep(
         MICROSOFT_ENDPOINTS.start,
-        'POST',
         buildMicrosoftStartPayload(purpose, 'device_code', null, opts)
       );
       if (ended() || !res || seq !== state.oauthSeq) return;
@@ -1990,7 +2353,7 @@
       state.errorFocusPw = false;
       if (!pinnedFingerprint) state.pendingCertFingerprint = '';
       paint();
-      const res = await apiRequest(CONNECT_API, 'POST', payload);
+      const res = await connectStep(payload, imapMode);
       if (ended() || !res) return;
       state.busy = '';
       if (res.ok && res.body && res.body.status) {
@@ -2014,7 +2377,7 @@
         return;
       }
       state.pendingCertFingerprint = '';
-      state.errorMsg = mapErrorCode(code, imapMode);
+      state.errorMsg = (res.body && res.body.unanswered) || mapErrorCode(code, imapMode);
       state.errorFocusPw = code === 'auth_failed'
         || code === 'password_rejected'
         || code === 'auth_app_password_required'
@@ -2031,98 +2394,85 @@
     }
 
     async function cancelScan() {
-      const providerMode = isMicrosoftMailbox(state.status)
-        ? 'microsoft'
-        : isImapProvider(state.status && state.status.provider);
-      state.statusSeq += 1;
-      clearPoll();
-      state.busy = 'scan';
-      state.errorMsg = '';
-      paint();
-      const res = await apiRequest(SCAN_CANCEL_API, 'POST', {});
-      if (ended() || !res) return;
-      state.busy = '';
-      if (res.ok && res.body && res.body.status) {
-        applyStatus(res.body.status, false);
-      } else {
-        state.errorMsg = mapErrorCode(res.body && res.body.code, providerMode);
-        paint();
-        schedulePollIfNeeded();
-      }
+      if (state.busy) return;
+      await change({
+        busy: 'scan',
+        subject: 'email scan ' + mailboxOf(state.status),
+        kind: 'email-scan',
+        repeatable: true,
+        url: SCAN_CANCEL_API,
+        body: {},
+        refused: [],
+        shown: (snap) => snap.phase !== 'scanning',
+      });
     }
 
+    // Nothing has begun when one of these is answered with a reason of its own.
+    const notBegun = (error) => error.status < 500 && ![401, 403].includes(error.status) && codeOf(error.payload) !== '';
+
     async function resumeScan() {
-      const providerMode = isMicrosoftMailbox(state.status)
-        ? 'microsoft'
-        : isImapProvider(state.status && state.status.provider);
-      state.statusSeq += 1;
-      clearPoll();
-      state.busy = 'scan';
-      state.errorMsg = '';
-      paint();
-      const res = await apiRequest(SCAN_RESUME_API, 'POST', {});
-      if (ended() || !res) return;
-      state.busy = '';
-      if (res.ok && res.body && res.body.status) {
-        applyStatus(res.body.status, false);
-      } else {
-        state.errorMsg = mapErrorCode(res.body && res.body.code, providerMode);
-        paint();
-        schedulePollIfNeeded();
-      }
+      if (state.busy) return;
+      await change({
+        busy: 'scan',
+        subject: 'email scan ' + mailboxOf(state.status),
+        kind: 'start',
+        url: SCAN_RESUME_API,
+        body: {},
+        refused: notBegun,
+        shown: (snap) => snap.connected !== false && snap.phase !== 'scan_paused',
+      });
     }
 
     async function submitChoice() {
-      if (state.selectedTypes.length === 0) return;
-      const providerMode = isMicrosoftMailbox(state.status)
-        ? 'microsoft'
-        : isImapProvider(state.status && state.status.provider);
-      state.statusSeq += 1;
-      clearPoll();
-      state.busy = 'choice';
-      state.errorMsg = '';
-      paint();
-      const res = await apiRequest(CHOICE_API, 'POST', {
+      if (state.busy || state.selectedTypes.length === 0) return;
+      const choice = {
         range: state.selectedRange,
-        types: state.selectedTypes,
+        types: state.selectedTypes.slice(),
         attachments: state.selectedFiles,
         keep_originals: state.keepOriginals,
+      };
+      const before = state.status && state.status.choice && state.status.choice.updated_at;
+      const listed = (types) => (Array.isArray(types) ? types.slice().sort().join() : '');
+      const picks = () => [state.selectedRange, listed(state.selectedTypes), state.selectedFiles, state.keepOriginals].join(' ');
+      const pressed = picks();
+      await change({
+        busy: 'choice',
+        subject: 'email choice ' + mailboxOf(state.status),
+        kind: 'choose',
+        url: CHOICE_API,
+        body: choice,
+        refused: refusedFor(['invalid_input', 'not_connected', 'busy']),
+        shown: ({ choice: saved }) => Boolean(saved)
+          && saved.updated_at !== before
+          && saved.range === choice.range
+          && listed(saved.types) === listed(choice.types)
+          && normalizeFiles(saved.attachments) === normalizeFiles(choice.attachments)
+          && Boolean(saved.keep_originals) === choice.keep_originals,
+        done() {
+          // Newer picks stay open.
+          if (picks() === pressed) state.widenMode = false;
+          state.noticeTone = '';
+          state.noticeText = '';
+        },
       });
-      if (ended() || !res) return;
-      state.busy = '';
-      if (res.ok && res.body && res.body.status) {
-        state.widenMode = false;
-        state.noticeTone = '';
-        state.noticeText = '';
-        applyStatus(res.body.status, false);
-      } else {
-        state.errorMsg = mapErrorCode(res.body && res.body.code, providerMode);
-        paint();
-        schedulePollIfNeeded();
-      }
     }
 
     async function triggerSync() {
       if (state.busy || isSyncing(state.status)) return;
-      const snap = state.status || {};
-      const imapMode = isImapProvider(snap.provider);
-      const msMode = isMicrosoftMailbox(snap);
-      state.statusSeq += 1;
-      clearPoll();
-      state.busy = 'check';
-      state.errorMsg = '';
+      const checkedAt = (snap) => snap.sync && snap.sync.last_checked_at;
       state.noticeText = '';
-      paint();
-      const res = await apiRequest(SYNC_API, 'POST', {});
-      if (ended() || !res) return;
-      state.busy = '';
-      if (res.ok && res.body && res.body.status) {
-        applyStatus(res.body.status, false);
-      } else {
-        state.errorMsg = mapErrorCode(res.body && res.body.code, msMode ? 'microsoft' : imapMode);
-        paint();
-        schedulePollIfNeeded();
-      }
+      await change({
+        busy: 'check',
+        subject: 'email check ' + mailboxOf(state.status),
+        kind: 'start',
+        url: SYNC_API,
+        body: {},
+        refused: notBegun,
+        first: readNow,
+        again: true,
+        // One that ran already ends without saying whose it was.
+        shown: (snap, before) => !isSyncing(before) && (isSyncing(snap) || checkedAt(snap) !== checkedAt(before)),
+      });
     }
 
     // opts.gmailRecovery: saving an app password to resume a mailbox whose
@@ -2144,7 +2494,7 @@
       state.errorMsg = '';
       paint();
       const payload = imapMode ? { password: pw } : { app_password: pw };
-      const res = await apiRequest(PASSWORD_API, 'PUT', payload);
+      const res = await newPasswordStep(payload, pw);
       if (ended() || !res) return;
       state.busy = '';
       if (res.ok && res.body && res.body.status) {
@@ -2162,7 +2512,7 @@
         applyStatus(res.body.status, false);
       } else {
         const code = res.body && typeof res.body.code === 'string' ? res.body.code : '';
-        state.errorMsg = mapErrorCode(code, imapMode);
+        state.errorMsg = (res.body && res.body.unanswered) || mapErrorCode(code, imapMode);
         paint();
         schedulePollIfNeeded();
         const input = root.querySelector('#email-new-password');
@@ -2175,6 +2525,7 @@
     }
 
     function askDisconnect() {
+      if (state.busy) return;
       closeModal();
       const snap = state.status || {};
       const imapMode = isImapProvider(snap.provider);
@@ -2210,32 +2561,28 @@
         onCancel: () => { state.activeModal = null; flushDeferredPaint(); },
         onConfirm: async (close) => {
           if (state.busy) return;
-          state.statusSeq += 1;
-          clearPoll();
-          state.busy = 'disconnect';
-          const res = await apiRequest(EMAIL_API, 'DELETE');
-          if (ended() || !res) {
-            state.busy = '';
-            return;
-          }
-          state.busy = '';
-          close(false);
-          state.activeModal = null;
-          if (res.ok && res.body && res.body.status) {
-            cancelEmailOAuth(true);
-            state.widenMode = false;
-            state.replacePwOpen = false;
-            state.reconnectMode = false;
-            state.switchMode = false;
-            state.microsoftReplaceExisting = false;
-            state.errorMsg = '';
-            state.noticeText = '';
-            applyStatus(res.body.status, false);
-          } else {
-            state.errorMsg = mapErrorCode(res.body && res.body.code, msMode ? 'microsoft' : imapMode);
-            paint();
-            schedulePollIfNeeded();
-          }
+          const signIns = state.oauthSeq;
+          await change({
+            busy: 'disconnect',
+            close,
+            subject: 'email mailbox',
+            kind: 'disconnect',
+            url: EMAIL_API,
+            method: 'DELETE',
+            refused: [],
+            shown: (status) => status.connected === false,
+            done() {
+              // One that was begun since goes on, with what it was begun from.
+              if (state.oauthSeq !== signIns) return;
+              cancelEmailOAuth(true);
+              state.widenMode = false;
+              state.replacePwOpen = false;
+              state.reconnectMode = false;
+              state.switchMode = false;
+              state.microsoftReplaceExisting = false;
+              state.noticeText = '';
+            },
+          });
         },
       };
       if (msMode) {
@@ -2261,9 +2608,10 @@
       const snap = state.status || {};
       const imapMode = isImapProvider(snap.provider);
       const msMode = isMicrosoftMailbox(snap);
+      if (state.busy) return;
       state.errorMsg = '';
       const previewRes = await apiRequest(EMAIL_API + '/runs/' + encodeURIComponent(run.id) + '/delete', 'GET');
-      if (ended() || !previewRes) return;
+      if (ended() || !previewRes || state.busy) return;
       if (!previewRes.ok || !previewRes.body) {
         state.errorMsg = t('journal.window.sources.email.error.action');
         paint();
@@ -2296,57 +2644,90 @@
         onCancel: () => { state.activeModal = null; flushDeferredPaint(); },
         onConfirm: async (close) => {
           if (state.busy) return;
-          state.statusSeq += 1;
-          clearPoll();
-          state.busy = 'trash';
-          const delRes = await apiRequest(
-            EMAIL_API + '/runs/' + encodeURIComponent(run.id),
-            'DELETE',
-            { erase: false, backups: false }
-          );
-          if (ended() || !delRes) {
-            state.busy = '';
-            return;
-          }
-          state.busy = '';
-          close(false);
-          state.activeModal = null;
-          if (delRes.ok && delRes.body) {
-            const moved = Number(delRes.body.moved_messages || msgCount);
-            state.runReceipt = {
-              messages: moved,
-              trashIds: Array.isArray(delRes.body.trash_ids) ? delRes.body.trash_ids : [],
-              recovered: false,
-              recoverError: false,
-            };
-            await fetchStatus(false);
-          } else {
-            state.errorMsg = t('journal.window.sources.email.error.action');
-            paint();
-            schedulePollIfNeeded();
-          }
+          await changes.send({
+            ends: begin('trash', close),
+            subject: 'email run ' + run.id,
+            kind: 'trash',
+            url: EMAIL_API + '/runs/' + encodeURIComponent(run.id),
+            method: 'DELETE',
+            body: { erase: false, backups: false },
+            refused: refusedFor(['invalid_input', 'not_found']),
+            words: (error) => (error.payload.code ? t('journal.window.sources.email.error.action') : ''),
+            shown: (status) => !listedRun(status, run.id) && !listIsFull(status),
+            async saved(answer, { newest, read }) {
+              if (newest) state.errorMsg = Number(answer.failed_segments || 0) > 0 ? t('journal.window.sources.email.error.action') : '';
+              if (answer.moved_segments !== 0 && (newest || !state.runReceipt)) {
+                const moved = Number(answer.moved_messages || msgCount);
+                state.runReceipt = {
+                  messages: moved,
+                  trashIds: Array.isArray(answer.trash_ids) ? answer.trash_ids : [],
+                  runId: run.id,
+                  recovered: false,
+                  recoverError: false,
+                };
+              }
+              // A read showed it, and is drawn.
+              if (answer.phase || read) repaint();
+              else await fetchStatus(false);
+            },
+            failed(text) {
+              state.errorMsg = text;
+              repaint();
+              schedulePollIfNeeded();
+            },
+          });
         },
       });
     }
 
+    const listedRun = (snap, id) => (snap.runs || []).find((one) => one.id === id);
+    // The journal lists the newest 50, so in a full list one can be missing only for its age.
+    const listIsFull = (snap) => (snap.runs || []).length >= 50;
+
     async function recoverRunReceipt() {
-      if (!state.runReceipt || !state.runReceipt.trashIds.length) return;
-      state.statusSeq += 1;
-      clearPoll();
-      state.busy = 'recover';
-      paint();
-      const res = await apiRequest(TRASH_RECOVER_API, 'POST', { ids: state.runReceipt.trashIds });
-      if (ended() || !res) return;
-      state.busy = '';
-      const failedCount = res.body && Array.isArray(res.body.failed) ? res.body.failed.length : 0;
-      if (res.ok && failedCount === 0) {
-        state.runReceipt = Object.assign({}, state.runReceipt, { recovered: true, recoverError: false });
-        await fetchStatus(false);
-      } else {
-        state.runReceipt = Object.assign({}, state.runReceipt, { recoverError: true });
-        paint();
-        schedulePollIfNeeded();
-      }
+      const receipt = state.runReceipt;
+      if (state.busy || !receipt || !receipt.trashIds.length) return;
+      // Another run may have gone to trash since.
+      const draw = (patch) => {
+        if (state.runReceipt && state.runReceipt.runId === receipt.runId) {
+          state.runReceipt = Object.assign({}, state.runReceipt, patch);
+        }
+      };
+      let before = null;
+      // A run stays listed while any of it is there.
+      const isBack = (status) => {
+        const now = listedRun(status, receipt.runId);
+        const was = listedRun(before, receipt.runId);
+        if (!now || (!was && listIsFull(before))) return false;
+        return now.live_segments >= (was ? was.live_segments : 0) + receipt.trashIds.length;
+      };
+      await changes.send({
+        ends: begin('recover'),
+        subject: 'email run ' + receipt.runId,
+        kind: 'recover',
+        url: TRASH_RECOVER_API,
+        body: { ids: receipt.trashIds },
+        refused: [],
+        words: () => '',
+        async first() {
+          before = await readNow();
+          return before;
+        },
+        shown: isBack,
+        async saved(answer, { newest, read }) {
+          if (newest) state.errorMsg = '';
+          if (!answer.phase && !read) await fetchStatus(false);
+          // Those it couldn't find in trash can be back already.
+          const missed = Array.isArray(answer.failed) && answer.failed.length > 0 && !isBack(state.status);
+          draw(missed ? { recoverError: true } : { recovered: true, recoverError: false });
+          repaint();
+        },
+        failed(text) {
+          state.errorMsg = text;
+          repaint();
+          schedulePollIfNeeded();
+        },
+      });
     }
 
     // ---- Shared sub-renderers ----
@@ -2733,10 +3114,10 @@
       const dc = state.oauthDeviceCode;
       if (!dc) return;
       const box = frame.el(doc, 'div', 'ss-oauth-wait', { 'data-microsoft-device-code': 'true' });
-      if (dc.expired) {
+      if (dc.expired || !dc.userCode) {
         box.appendChild(frame.renderNotice(doc, {
-          tone: 'err',
-          text: t('journal.window.sources.email.microsoft.code.expired'),
+          tone: dc.expired ? 'err' : '',
+          text: t(dc.expired ? 'journal.window.sources.email.microsoft.code.expired' : 'journal.window.sources.email.microsoft.code.waiting'),
         }));
         const act = frame.el(doc, 'div', 'ss-act-row');
         const newBtn = frame.text(doc, 'button', 'ss-btn pri', t('journal.window.sources.email.microsoft.code.new'), {
@@ -3195,6 +3576,7 @@
         }
       }
 
+      if (state.errorMsg) body.appendChild(frame.renderNotice(doc, { tone: 'err', text: state.errorMsg }));
       const actions = frame.el(doc, 'div', 'ss-act-row');
       if (offered) {
         const switchBtn = frame.text(doc, 'button', 'ss-btn quiet', t('journal.window.sources.email.steady.action.switch'), {
@@ -4896,6 +5278,12 @@
       if (ended()) return;
       state.paintDeferred = false;
       closeModal();
+      const focusAgain = frame.holdFocus(doc, root);
+      draw();
+      focusAgain();
+    }
+
+    function draw() {
       root.textContent = '';
 
       if (state.loadFailed) {
@@ -4956,25 +5344,19 @@
       } else {
         renderSteadyScreen(shell.body);
       }
+      renderSignInAside(shell.body);
 
       root.appendChild(shell.card);
       acknowledgeVisibleLock();
     }
 
-    let unsubVisibility = null;
-    if (ctx && typeof ctx.on === 'function' && doc) {
-      unsubVisibility = ctx.on(doc, 'visibilitychange', () => {
-        if (ended()) return;
-        if (doc.visibilityState === 'visible') {
-          if (!state.busy && !state.oauthWaiting && state.status) {
-            clearPoll();
-            fetchStatus(true);
-          }
-        } else {
-          clearPoll();
-        }
-      });
-    }
+    // One read, which starts the poll again: a poll reads on return by itself.
+    ctx.onReturn(async () => {
+      if (state.busy || signIn.out || state.oauthWaiting) return;
+      acknowledgeVisibleLock();
+      clearPoll();
+      await fetchStatus(true);
+    });
 
     fetchStatus(false).catch((error) => {
       if (!ended()) global.logError?.(error, { context: 'sources-email' });
@@ -4983,10 +5365,6 @@
     return {
       dispose() {
         disposed = true;
-        if (typeof unsubVisibility === 'function') {
-          unsubVisibility();
-          unsubVisibility = null;
-        }
         clearPoll();
         cancelEmailOAuth(true);
         closeModal();

@@ -130,6 +130,7 @@
     discard_body: window.JournalI18n.render('journal.window.import.ox.detail.discard.body'),
     discard_confirm: window.JournalI18n.render('journal.window.import.ox.detail.discard.confirm'),
     discard_cancel: window.JournalI18n.render('journal.window.import.ox.detail.discard.cancel'),
+    settings_failed: window.JournalI18n.render('journal.window.import.window.explanation.failed.to.save.import.settings'),
     discard_failed: window.JournalI18n.render('journal.window.import.response.error.your.journal.couldn.t.finish.that'),
     expired_badge: window.JournalI18n.render('journal.window.import.ox.detail.expired.badge'),
     expired_body: window.JournalI18n.render('journal.window.import.ox.detail.expired.body'),
@@ -1186,18 +1187,6 @@
     };
   }
 
-  function isDefiniteStartRefusal(err) {
-    if (!err || typeof err !== 'object') return false;
-    const status = err.status;
-    const code = err.reasonCode || err.payload?.reason_code || '';
-    const kind = err.payload?.kind || '';
-    if (status === 400) return true;
-    if (status === 409 && (code === 'body_space' || code === 'import_preview_required' || kind === 'source_changed')) {
-      return true;
-    }
-    return false;
-  }
-
   function errorTextFrom(err, fallback) {
     return (err && (err.serverMessage || err.payload?.error || (err.status ? err.message : ''))) || fallback;
   }
@@ -1207,6 +1196,7 @@
     const id = data.timestamp;
     const originals = options && typeof options.render === 'function' ? options : (options?.originals || null);
     const bodyFacetApi = options?.bodyFacet || null;
+    const saves = options?.saves || null;
     const onDiscard = typeof options?.onDiscard === 'function' ? options.onDiscard : null;
     const autoPreview = options?.autoPreview !== false;
 
@@ -1401,11 +1391,12 @@
           btn.onclick = () => answerFacet(btn.getAttribute('data-review-facet-answer'));
         });
         const original = box.querySelector?.('[data-bulk-original]');
-        if (original) original.onchange = () => updateMetaAndRepreview({ bulk_keep_original: original.checked });
+        if (original) original.onchange = () => updateMetaAndRepreview({ bulk_keep_original: original.checked }, () => { original.checked = !original.checked; });
         box.querySelectorAll?.('[data-bulk-choice]')?.forEach(select => {
           select.onchange = () => {
             const selection = { ...(flow.draftSelection ?? flow.data.import_json.bulk_selection), [select.dataset.bulkChoice]: select.value };
-            return updateMetaAndRepreview({ bulk_selection: selection });
+            const saved = (flow.choices || []).find(choice => choice.key === select.dataset.bulkChoice)?.selected;
+            return updateMetaAndRepreview({ bulk_selection: selection }, select.tagName === 'SELECT' ? () => { select.value = saved ?? ''; } : null);
           };
         });
         if (focusKey) {
@@ -1413,9 +1404,10 @@
         } else if (focusOriginal) original?.focus();
         const sel = box.querySelector?.('[data-review-facet-select]');
         if (sel) {
+          const saved = sel.value;
           sel.onchange = () => updateMetaAndRepreview({
             body_facet: sel.value ? { choice: 'facet', facet: sel.value } : { choice: 'none' },
-          });
+          }, () => { sel.value = saved; });
         }
         const nb = box.querySelector?.('[data-review-notebook]');
         if (nb) {
@@ -1452,15 +1444,28 @@
       }
     }
 
+    // The journal's own reason, or that the change can't be told either way.
+    function unsavedText(result, fallback) {
+      return result.state === 'refused' ? errorTextFrom(result.error, fallback)
+        : window.SolWrites.unsettledText(result.state) || fallback;
+    }
+
+    // What names this import, also once a start has moved it to another date.
+    const importRef = { timestamp: id, client_item_id: data?.import_json?.client_item_id };
+
     async function answerFacet(answer) {
       if (!bodyFacetApi || !flow.facetState?.offer || flow.facetPending) return;
       flow.facetPending = true;
       flow.error = '';
       draw();
-      try {
-        const res = await bodyFacetApi.answer(answer, flow.facetState.offer, hint);
-        if (!current()) return;
-        if (res?.offer) {
+      const told = async result => {
+        if (!current() || result.state === 'dropped') return;
+        const res = result.value;
+        if (result.state !== 'saved') {
+          flow.error = unsavedText(result, window.JournalI18n.render('journal.window.import.response.error.your.journal.couldn.t.finish.that'));
+          const fresh = await bodyFacetApi.load(hint).catch(() => null);
+          if (current() && fresh?.offer) flow.facetState = fresh;
+        } else if (res?.offer) {
           flow.facetState = res;
           if (!String(res.offer.state).startsWith('ask_')) {
             const chosen = res.offer.state === 'chosen'
@@ -1469,22 +1474,23 @@
             await updateMetaAndRepreview({ body_facet: chosen });
           }
         }
-      } catch (err) {
-        if (!current()) return;
-        flow.error = errorTextFrom(err, strings.preview_failed);
-        try {
-          const fresh = await bodyFacetApi.load(hint);
-          if (current() && fresh?.offer) flow.facetState = fresh;
-        } catch (_) { /* ignore */ }
+      };
+      try {
+        await told(await bodyFacetApi.answer(answer, flow.facetState.offer, hint, async result => {
+          await told(result);
+          draw();
+        }));
       } finally {
         flow.facetPending = false;
         draw();
       }
     }
 
-    async function updateMetaAndRepreview(patch) {
+    // `undo` puts the control back to the saved choice when this one isn't saved.
+    async function updateMetaAndRepreview(patch, undo = null) {
       if (!savedEligible(flow.data) || !current()) return;
       const metadata = flow.data.import_json;
+      const drafted = flow.draftSelection;
       if (patch.bulk_selection) flow.draftSelection = patch.bulk_selection;
       const metaRev = ++flow.metaRevision;
       flow.activePreview = null;
@@ -1503,15 +1509,20 @@
         path: metadata.file_path,
         ...patch,
       };
-      try {
-        const write = () => window.apiJson('/app/import/api/meta', {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify(metaBody),
-        });
-        flow.pendingMeta = (flow.pendingMeta || Promise.resolve()).catch(() => {}).then(write);
-        await flow.pendingMeta;
+      const told = async result => {
         if (!current()) return;
+        if (result.state !== 'saved') {
+          if (metaRev !== flow.metaRevision) return;
+          // Typed text stays, and goes again with the next press.
+          if (undo) {
+            flow.draftSelection = drafted;
+            undo();
+          }
+          flow.error = unsavedText(result, strings.settings_failed);
+          flow.phase = 'failed';
+          draw();
+          return;
+        }
         if ('bulk_keep_original' in patch) metadata.bulk_keep_original = patch.bulk_keep_original;
         if ('bulk_selection' in patch) metadata.bulk_selection = patch.bulk_selection;
         if ('setting' in patch) metadata.setting = patch.setting;
@@ -1521,6 +1532,11 @@
         flow.binding = savedBinding(flow.data);
         flow.phase = 'idle';
         await runPreview();
+      };
+      try {
+        const write = () => saves.meta(importRef, metaBody, told);
+        flow.pendingMeta = (flow.pendingMeta || Promise.resolve()).catch(() => {}).then(write);
+        await told(await flow.pendingMeta);
       } catch (err) {
         if (!current() || metaRev !== flow.metaRevision) return;
         flow.error = errorTextFrom(err, strings.preview_failed);
@@ -1585,36 +1601,37 @@
       flow.controller?.abort?.();
       flow.controller = null;
       renderDiscardBox();
+      const told = async result => {
+        const status = result.state === 'refused' ? result.error.status : null;
+        // A page that was read again since shows it gone, and is left all the same.
+        if (result.state === 'dropped' || (!current() && !(result.state === 'saved' && onDiscard))) return;
+        try {
+          if (result.state === 'saved' || status === 404) {
+            flow.discardOpen = false;
+            flow.revoked = true;
+            savedFlows.delete(id);
+            if (onDiscard) onDiscard(id);
+            else await flow.refresh();
+            return;
+          }
+          if (status === 409) {
+            flow.discardOpen = false;
+            flow.discardError = '';
+            flow.revoked = true;
+            if (!result.drawn) await flow.refresh();
+            return;
+          }
+          flow[flow.discardOpen ? 'discardError' : 'error'] = unsavedText(result, strings.discard_failed);
+        } catch (_) {
+          // Only the read after it can fail here.
+          if (current()) flow.error = strings.status_failed;
+        }
+      };
       try {
-        await window.apiJson(`/app/import/api/${encodeURIComponent(id)}/discard`, {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
-          body: '{}',
-        });
-        if (!current()) return;
-        flow.discardOpen = false;
-        flow.revoked = true;
-        savedFlows.delete(id);
-        if (onDiscard) onDiscard(id);
-        else await flow.refresh();
-      } catch (err) {
-        if (!current()) return;
-        if (err?.status === 404) {
-          flow.discardOpen = false;
-          flow.revoked = true;
-          savedFlows.delete(id);
-          if (onDiscard) onDiscard(id);
-          else await flow.refresh();
-          return;
-        }
-        if (err?.status === 409) {
-          flow.discardOpen = false;
-          flow.discardError = '';
-          flow.revoked = true;
-          await flow.refresh();
-          return;
-        }
-        flow.discardError = errorTextFrom(err, strings.discard_failed);
+        await told(await saves.discard(id, async result => {
+          await told(result);
+          draw();
+        }));
       } finally {
         flow.discardInFlight = false;
         if (current() && flow.discardOpen) renderDiscardBox();
@@ -1770,9 +1787,12 @@
         flow.phase = 'checking';
         draw();
         flow.error = '';
+        let read = true;
         try { await flow.refresh(); }
-        catch (_) { flow.error = strings.status_failed; }
-        finally { flow.phase = 'unknown'; draw(); }
+        catch (_) { read = false; flow.error = strings.status_failed; }
+        // One that hasn't started can be started again: the owner is asked first,
+        // and the journal takes a first start only once.
+        finally { flow.phase = read && savedEligible(flow.data) ? 'idle' : 'unknown'; draw(); }
         return;
       }
       if (!savedEligible(flow.data)) return;
@@ -1780,26 +1800,26 @@
       if (facetBlocking() || (flow.phase === 'ready' && flow.preview && !flow.preview.ready)) return;
       const starting = flow.phase === 'ready' && Boolean(flow.token) && Boolean(flow.preview?.ready) && flow.preview?.spaceFits !== false;
       if (!starting) {
-        await runPreview();
+        const typed = flow.phase === 'failed' ? flow.draftSelection : null;
+        if (typed && typed !== flow.data.import_json.bulk_selection) await updateMetaAndRepreview({ bulk_selection: typed });
+        else await runPreview();
         return;
       }
       const metadata = flow.data.import_json;
       // If Evernote notebook changed, persist it via /meta right before /start.
       if (isEvernote && flow.notebookDraft !== String(metadata.notebook || '')) {
-        try {
-          await window.apiJson('/app/import/api/meta', {
-            method: 'POST',
-            headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify({ import_id: id, path: metadata.file_path, notebook: flow.notebookDraft }),
-          });
-          metadata.notebook = flow.notebookDraft;
-          flow.binding = savedBinding(flow.data);
-        } catch (err) {
-          if (!current()) return;
-          flow.error = errorTextFrom(err, strings.start_unconfirmed);
+        const notebook = flow.notebookDraft;
+        const result = await saves.meta(importRef, { import_id: id, path: metadata.file_path, notebook });
+        if (!current() || result.state === 'dropped') return;
+        if (result.state !== 'saved') {
+          flow.error = unsavedText(result, strings.settings_failed);
           draw();
           return;
         }
+        metadata.notebook = notebook;
+        flow.binding = savedBinding(flow.data);
+        // Pressed before the owner was away: the start takes another press.
+        if (result.drawn && !result.value) { draw(); return; }
       }
       // If context note changed without blur/change firing yet, save & re-preview first so /start never hits 409 SourceChanged.
       if (!isBodySource && !isEvernote && flow.settingDraft.trim() !== String(metadata.setting || '')) {
@@ -1822,27 +1842,30 @@
       flow.phase = 'starting';
       flow.error = '';
       draw();
-      try {
-        const reply = await window.apiJson('/app/import/api/start', {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify(payload),
-        });
-        if (revision !== flow.revision || !current()) return;
-        flow.token = null;
-        flow.phase = 'unknown';
-        if (reply.import_id !== id) flow.error = strings.start_unconfirmed;
-        await flow.refresh();
-      } catch (err) {
-        if (revision !== flow.revision || !current()) return;
-        flow.token = null;
-        if (isDefiniteStartRefusal(err)) {
-          flow.phase = 'failed';
-          flow.error = errorTextFrom(err, strings.start_unconfirmed);
-        } else {
-          flow.phase = 'unknown';
-          flow.error = strings.start_unconfirmed;
+      const told = async result => {
+        if (revision !== flow.revision || !current() || result.state === 'dropped') return;
+        if (result.state === 'not_sent') {
+          flow.phase = 'ready';
+          flow.error = unsavedText(result, '');
+          return;
         }
+        flow.token = null;
+        if (result.state === 'refused' || result.state === 'denied') {
+          flow.phase = 'failed';
+          flow.error = errorTextFrom(result.error, strings.start_unconfirmed);
+          return;
+        }
+        flow.phase = 'unknown';
+        if (result.state !== 'saved' || result.value.import_id !== id) flow.error = strings.start_unconfirmed;
+        if (result.state !== 'saved' || result.drawn) return;
+        try { await flow.refresh(); }
+        catch (_) { flow.error = strings.status_failed; }
+      };
+      try {
+        await told(await saves.start(importRef, payload, async result => {
+          await told(result);
+          draw();
+        }));
       } finally {
         flow.inFlight = false;
         if (flow.phase === 'starting') flow.phase = 'unknown';

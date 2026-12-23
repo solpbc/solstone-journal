@@ -5,16 +5,16 @@
 // with the real `SolExternalNavigation` and `SolOAuthBroker`.
 
 const assert = require('assert');
-const fs = require('fs');
-const path = require('path');
-const vm = require('vm');
-const { journalContext } = require('./journal_catalog_dom.js');
+const harness = require('./source_detail_harness.js');
 
 const PLAUD = '/app/settings/api/plaud';
 const PLAUD_SYNC = '/app/settings/api/plaud/sync';
 const PLAUD_SIGNIN = '/app/settings/api/plaud/sign-in';
 const SYNC_PREFS = '/app/settings/api/sync';
 const KEEP_ORIGINALS = '/app/import/api/keep-originals';
+
+// A check the journal made by itself since.
+const LATER = '2026-12-01T11:55:00Z';
 
 let cases = 0;
 async function test(name, fn) {
@@ -27,240 +27,72 @@ async function test(name, fn) {
   }
 }
 
-class Target {
-  constructor() { this.listeners = new Map(); }
-  addEventListener(type, fn) {
-    const list = this.listeners.get(type) || [];
-    if (!list.includes(fn)) list.push(fn);
-    this.listeners.set(type, list);
-  }
-  removeEventListener(type, fn) {
-    const list = this.listeners.get(type) || [];
-    this.listeners.set(type, list.filter((f) => f !== fn));
-  }
-  dispatchEvent(event) { this.fire(event); return true; }
-  fire(event) {
-    for (const fn of [...(this.listeners.get(event.type) || [])]) fn.call(this, event);
-  }
-}
+const AUTH = {
+  version: 2, capability: 'solstoneJournalHost',
+  prepare: 'auth.prepare', prepared: 'auth.prepared', authorize: 'auth.authorize',
+  result: 'auth.result', cancel: 'auth.cancel', unsupported: 'auth.unsupported',
+};
+const makeHarness = (dir, handler, { origin = 'http://127.0.0.1:5015', journalHost } = {}) => harness(dir, handler, 'plaud', 'plaud_source.js', {
+  origin,
+  scripts: ['external-navigation.js', 'oauth-broker.js'],
+  window: { solstoneAuthContract: AUTH, ...(journalHost ? { solstoneJournalHost: journalHost } : {}) },
+});
 
-class TextNode {
-  constructor(text) { this.nodeType = 3; this.data = String(text); this.parentNode = null; }
-  get textContent() { return this.data; }
-}
+const REMOTE = { origin: 'https://remote.journal.example' };
+const CALLBACK = 'http://127.0.0.1:43210/auth/callback?code=pasted&state=st-1';
+const NOTHING = { connected: false, account_label: null, enabled: false, syncing: false, recordings: 0, last_sync: null, last_added: null, attention: null, attention_code: null };
+const CONNECTED = { ...NOTHING, connected: true, account_label: 'Alex Rivera', enabled: true, recordings: 4, last_sync: '2026-11-25T21:00:00Z' };
 
-function simpleMatch(el, part) {
-  const re = /([a-zA-Z][a-zA-Z0-9-]*)|#([\w-]+)|\.([\w-]+)|\[([\w-]+)(?:=["']?([^\]"']*)["']?)?\]/g;
-  let m;
-  let any = false;
-  while ((m = re.exec(part))) {
-    any = true;
-    if (m[1] && el.tagName !== m[1].toUpperCase()) return false;
-    if (m[2] && el.getAttribute('id') !== m[2]) return false;
-    if (m[3] && !(el.getAttribute('class') || '').split(/\s+/).includes(m[3])) return false;
-    if (m[4]) {
-      if (!el.hasAttribute(m[4])) return false;
-      if (m[5] !== undefined && el.getAttribute(m[4]) !== m[5]) return false;
+// A journal that keeps the connection, both settings and one sign-in attempt.
+async function plaudPage(dir, status, opts) {
+  const h = makeHarness(dir, (url, method, body) => {
+    const attempt = h.attempt;
+    if (url === SYNC_PREFS) {
+      if (method === 'PUT') h.status = { ...h.status, enabled: body.plaud.enabled };
+      return { body: { plaud: { available: h.status.connected, enabled: h.status.enabled } } };
     }
-  }
-  return any;
-}
-
-class Element extends Target {
-  constructor(doc, tagName) {
-    super();
-    this.ownerDocument = doc;
-    this.nodeType = 1;
-    this.tagName = tagName.toUpperCase();
-    this.attrs = new Map();
-    this.childNodes = [];
-    this.parentNode = null;
-    this.style = {};
-    this.value = '';
-    this.checked = false;
-    this.disabled = false;
-    this.hidden = false;
-    this.open = false;
-  }
-  get children() { return this.childNodes.filter((n) => n.nodeType === 1); }
-  get className() { return this.getAttribute('class') || ''; }
-  set className(v) { this.setAttribute('class', v); }
-  get id() { return this.getAttribute('id') || ''; }
-  setAttribute(k, v) { this.attrs.set(k, String(v)); if (k === 'disabled') this.disabled = true; }
-  getAttribute(k) { return this.attrs.has(k) ? this.attrs.get(k) : null; }
-  hasAttribute(k) { return this.attrs.has(k); }
-  removeAttribute(k) { this.attrs.delete(k); if (k === 'disabled') this.disabled = false; }
-  get textContent() { return this.childNodes.map((n) => n.textContent).join(''); }
-  set textContent(v) {
-    [...this.childNodes].forEach((n) => this.removeChild(n));
-    if (String(v ?? '')) this.appendChild(new TextNode(v));
-  }
-  appendChild(node) {
-    if (node.parentNode) node.parentNode.removeChild(node);
-    node.parentNode = this;
-    this.childNodes.push(node);
-    return node;
-  }
-  removeChild(node) {
-    const i = this.childNodes.indexOf(node);
-    if (i >= 0) this.childNodes.splice(i, 1);
-    node.parentNode = null;
-    if (this.ownerDocument.activeElement === node) this.ownerDocument.activeElement = this.ownerDocument.body;
-    return node;
-  }
-  remove() { if (this.parentNode) this.parentNode.removeChild(this); }
-  contains(node) {
-    for (let at = node; at; at = at.parentNode) if (at === this) return true;
-    return false;
-  }
-  replaceChildren(...nodes) {
-    [...this.childNodes].forEach((n) => this.removeChild(n));
-    nodes.forEach((n) => this.appendChild(n));
-  }
-  querySelectorAll(selector) {
-    const parts = selector.split(',').map((one) => one.trim());
-    const out = [];
-    const pending = [this];
-    while (pending.length) {
-      const el = pending.pop();
-      if (el !== this) {
-        for (const part of parts) {
-          if (simpleMatch(el, part)) { out.push(el); break; }
-        }
-      }
-      const kids = el.children;
-      for (let i = kids.length - 1; i >= 0; i -= 1) pending.push(kids[i]);
+    if (url === KEEP_ORIGINALS) {
+      if (method === 'PUT') h.keep = body.keep;
+      return { body: { keep_originals: { plaud: h.keep } } };
     }
-    return out;
-  }
-  querySelector(selector) { return this.querySelectorAll(selector)[0] || null; }
-  focus() { this.ownerDocument.activeElement = this; }
-  click() {
-    if (this.disabled) return;
-    this.fire({ type: 'click', target: this, currentTarget: this, preventDefault() {} });
-  }
+    if (url === PLAUD_SYNC) h.status = { ...h.status, syncing: true };
+    else if (url === PLAUD_SIGNIN && method === 'POST') {
+      h.attempt = {
+        id: `att-${h.sent.length}`, state: 'pending', mode: body.redirect_uri ? 'paste' : (opts === REMOTE ? 'paste' : 'loopback'),
+        redirect_uri: body.redirect_uri || 'http://127.0.0.1:43210/auth/callback',
+      };
+      return { body: { attempt_id: h.attempt.id, authorize_url: `https://auth.plaud.test/go?state=st-1`, expected_state: 'st-1', redirect_uri: h.attempt.redirect_uri } };
+    } else if (url === PLAUD_SIGNIN) attempt.state = 'cancelled';
+    else if (url.endsWith('/finish')) {
+      if (!body.callback_url.includes('state=st-1')) return { status: 400, body: { error: 'not this sign-in', code: 'callback_invalid' } };
+      attempt.state = 'signed_in';
+      h.status = { ...h.status, connected: true, enabled: true, account_label: 'Alex Rivera', attention: null, attention_code: null };
+      return { body: { success: true, account_label: 'Alex Rivera' } };
+    } else if (url.startsWith(PLAUD_SIGNIN)) return { body: { state: attempt.state, account_label: null, error: attempt.error || null } };
+    else if (method === 'DELETE') h.status = { ...h.status, connected: false, enabled: false, syncing: false, account_label: null };
+    else {
+      const pending = attempt && attempt.state === 'pending'
+        ? { pending_setup: { attempt_id: attempt.id, authorize_url: 'https://auth.plaud.test/go?state=st-1', redirect_uri: attempt.redirect_uri, mode: attempt.mode } } : {};
+      return { body: { ...h.status, ...pending } };
+    }
+    return { body: { success: true } };
+  }, opts);
+  h.status = status;
+  h.keep = false;
+  h.attempt = opts && opts.attempt;
+  await h.settle();
+  return h;
 }
 
-function makeHarness(manifestDir, handler, opts = {}) {
-  const doc = new Target();
-  doc.createElement = (tag) => new Element(doc, tag);
-  doc.createTextNode = (t) => new TextNode(t);
-  doc.documentElement = new Element(doc, 'html');
-  doc.body = new Element(doc, 'body');
-  doc.documentElement.appendChild(doc.body);
-  doc.activeElement = doc.body;
-  doc.getElementById = (id) => doc.documentElement.querySelector('#' + id);
-  doc.querySelector = (s) => doc.documentElement.querySelector(s);
-
-  const root = doc.createElement('main');
-  root.setAttribute('id', 'sources-root');
-  doc.body.appendChild(root);
-
-  const win = new Target();
-  const calls = [];
-  const opened = [];
-  const timers = new Map();
-  let nextTimer = 1;
-  let badgeRefreshes = 0;
-  win.addEventListener('sol:refresh-shell-badges', () => { badgeRefreshes += 1; });
-  win.document = doc;
-  win.top = win;
-  win.logError = (err, meta) => { console.error('PLAUD_DOM_ERR', meta, err); };
-  win.solstoneAuthContract = {
-    version: 2,
-    capability: 'solstoneJournalHost',
-    prepare: 'auth.prepare',
-    prepared: 'auth.prepared',
-    authorize: 'auth.authorize',
-    result: 'auth.result',
-    cancel: 'auth.cancel',
-    unsupported: 'auth.unsupported',
-  };
-  const origin = opts.origin || 'http://127.0.0.1:5015';
-  const parsed = new URL(origin + '/app/sources/plaud');
-  win.location = {
-    href: parsed.href,
-    pathname: parsed.pathname,
-    hostname: parsed.hostname,
-    host: parsed.host,
-    origin: parsed.origin,
-    protocol: parsed.protocol,
-  };
-  win.open = (url) => {
-    if (url && url !== 'about:blank') opened.push(url);
-    let locHref = url || 'about:blank';
-    return {
-      closed: false,
-      close() { this.closed = true; },
-      location: {
-        get href() { return locHref; },
-        set href(next) { locHref = String(next); opened.push(locHref); },
-        replace(next) { locHref = String(next); opened.push(locHref); },
-      },
-    };
-  };
-  win.CustomEvent = function CustomEvent(type, init) { return { type, detail: init && init.detail }; };
-  if (opts.journalHost) win.solstoneJournalHost = opts.journalHost;
-
-  const ready = [];
-  let disposed = false;
-  const ctx = {
-    get disposed() { return disposed; },
-    ready: (s) => ready.push(s),
-    on(target, type, fn) {
-      target.addEventListener(type, fn);
-      return () => target.removeEventListener(type, fn);
-    },
-    setTimeout(fn, ms) {
-      const id = nextTimer++;
-      timers.set(id, { fn, ms });
-      return id;
-    },
-    clearTimeout(id) { timers.delete(id); },
-    fetch(url, init = {}) {
-      const method = String(init.method || 'GET').toUpperCase();
-      const body = init.body ? JSON.parse(init.body) : null;
-      calls.push({ url, method, body });
-      return Promise.resolve(handler(url, method, body)).then((res) => {
-        const status = res.status || 200;
-        const jsonBody = res.body === undefined ? {} : res.body;
-        return { ok: status >= 200 && status < 300, status, json: async () => jsonBody };
-      });
-    },
-  };
-
-  const context = journalContext({
-    window: win,
-    document: doc,
-    location: win.location,
-    CustomEvent: win.CustomEvent,
-    AbortController, AbortSignal, DOMException,
-    URL, Promise, Map, Set, Math, Number, String, Object, Array, Boolean, Date, Intl, JSON, Error, TypeError, RegExp, console,
-    setTimeout: (fn, ms) => ctx.setTimeout(fn, ms),
-    clearTimeout: (id) => ctx.clearTimeout(id),
-  });
-  context.globalThis = win;
-  const staticDir = path.join(manifestDir, 'assets/static');
-  vm.runInContext(fs.readFileSync(path.join(staticDir, 'external-navigation.js'), 'utf8'), context);
-  vm.runInContext(fs.readFileSync(path.join(staticDir, 'oauth-broker.js'), 'utf8'), context);
-  vm.runInContext(fs.readFileSync(path.join(manifestDir, 'assets/sources/selective_sync_frame.js'), 'utf8'), context);
-  vm.runInContext(fs.readFileSync(path.join(manifestDir, 'assets/sources/plaud_source.js'), 'utf8'), context);
-
-  const detail = win.SolSelectiveSync.getDetail('plaud');
-  const mounted = detail.mount(ctx, root, win.SolSelectiveSync);
-
-  return {
-    win, doc, root, calls, opened, ready, timers,
-    badgeRefreshes: () => badgeRefreshes,
-    async settle() { for (let i = 0; i < 12; i += 1) await new Promise((r) => setImmediate(r)); },
-    async fireTimers() {
-      const due = [...timers.entries()];
-      timers.clear();
-      for (const [, entry] of due) entry.fn();
-      for (let i = 0; i < 12; i += 1) await new Promise((r) => setImmediate(r));
-    },
-    dispose() { disposed = true; mounted.dispose(); },
-  };
+const act = (h, name) => h.root.querySelector(`[data-plaud-action="${name}"]`);
+const shownState = (h) => h.root.querySelector('.ss-pill').getAttribute('data-state');
+const waiting = (h) => Boolean(h.root.querySelector('[data-plaud-pending]'));
+const attemptReads = (h) => h.reads().filter((call) => call.url.startsWith(PLAUD_SIGNIN + '/')).length;
+function flip(h, id, to) {
+  const input = h.root.querySelector(id);
+  if (input.disabled) return;
+  input.checked = to;
+  input.fire({ type: 'change' });
 }
 
 module.exports = async function plaudSourceCases(manifestDir) {
@@ -324,7 +156,7 @@ module.exports = async function plaudSourceCases(manifestDir) {
     h.root.querySelector('[data-plaud-action="sign-in"]').click();
     await h.settle();
     assert.deepStrictEqual(h.opened, ['https://auth.plaud.test/loop']);
-    assert.notStrictEqual(h.root.querySelector('[data-plaud-pending]'), null);
+    assert.ok(h.root.querySelector('[data-plaud-pending]'));
 
     // Explicit Cancel sends DELETE /app/settings/api/plaud/sign-in.
     h.root.querySelector('[data-plaud-action="cancel-sign-in"]').click();
@@ -354,7 +186,7 @@ module.exports = async function plaudSourceCases(manifestDir) {
     await h2.settle();
     status = { connected: true, enabled: true, syncing: false, recordings: 0, account_label: 'Loopback User' };
     attempt = { state: 'signed_in', account_label: 'Loopback User' };
-    await h2.fireTimers();
+    await h2.advance(1500);
     assert.strictEqual(h2.root.querySelector('.ss-pill').getAttribute('data-state'), 'on');
     assert.ok(h2.root.textContent.includes('Loopback User'));
     h2.dispose();
@@ -380,7 +212,7 @@ module.exports = async function plaudSourceCases(manifestDir) {
     h.root.querySelector('[data-plaud-action="sign-in"]').click();
     await h.settle();
     const input = h.root.querySelector('#plaudPasteUrlInput');
-    assert.notStrictEqual(input, null, 'paste URL field shown for remote browser');
+    assert.ok(input, 'paste URL field shown for remote browser');
     input.value = 'http://127.0.0.1:43210/auth/callback?code=pasted&state=st-1';
     input.fire({ type: 'input' });
     h.root.querySelector('[data-plaud-action="paste-submit"]').click();
@@ -416,14 +248,14 @@ module.exports = async function plaudSourceCases(manifestDir) {
       }
       return { status: 200, body: {} };
     });
-    await h.settle();
+    await h.advance(10000);
 
     // Partial load failure: keep-originals toggle MUST be disabled (never interactive unchecked false).
     const keepToggleDisabled = h.root.querySelector('#plaudKeepOriginalsInput');
     const syncToggleHealthy = h.root.querySelector('#plaudSyncEnabledInput');
     assert.strictEqual(keepToggleDisabled.disabled, true, 'failed keep-originals load locks toggle disabled');
     assert.strictEqual(syncToggleHealthy.disabled, false, 'healthy hourly-sync toggle stays interactive');
-    assert.notStrictEqual(h.root.querySelector('[data-plaud-action="retry-prefs"]'), null, 'inline retry offered');
+    assert.ok(h.root.querySelector('[data-plaud-action="retry-prefs"]'), 'inline retry offered');
 
     // Retry prefs recovers keep-originals and unlocks it.
     failKeepLoad = false;
@@ -458,7 +290,7 @@ module.exports = async function plaudSourceCases(manifestDir) {
         return { status: 200, body: { ok: true } };
       }
       if (url === PLAUD_SYNC && method === 'POST') {
-        return { status: 409, body: { error: 'already checking plaud' } };
+        return { status: 400, body: { error: 'already checking plaud', code: 'busy' } };
       }
       if (url === PLAUD) return { status: 200, body: status };
       if (url === SYNC_PREFS) return { status: 200, body: { plaud: { available: true, enabled: true } } };
@@ -475,7 +307,7 @@ module.exports = async function plaudSourceCases(manifestDir) {
     h.root.querySelector('[data-plaud-action="disconnect"]').click();
     await h.settle();
     const modal = h.root.querySelector('[data-modal="disconnect-plaud"]');
-    assert.notStrictEqual(modal, null);
+    assert.ok(modal);
     modal.querySelector('[data-modal-confirm]').click();
     await h.settle();
     assert.strictEqual(h.root.querySelector('.ss-pill').getAttribute('data-state'), 'off');
@@ -510,7 +342,7 @@ module.exports = async function plaudSourceCases(manifestDir) {
     h3.dispose();
   });
 
-  await test('open disconnect modal survives changed sync poll, and loopback attempt poll pauses when hidden and bounds transport errors', async () => {
+  await test('open disconnect modal survives changed sync poll', async () => {
     let status = { connected: true, enabled: true, syncing: true, recordings: 4, account_label: 'Owner', attention: null, attention_code: null };
     const h = makeHarness(manifestDir, (url) => {
       if (url === PLAUD) return { status: 200, body: status };
@@ -521,54 +353,17 @@ module.exports = async function plaudSourceCases(manifestDir) {
     await h.settle();
     h.root.querySelector('[data-plaud-action="disconnect"]').click();
     await h.settle();
-    assert.notStrictEqual(h.root.querySelector('[data-modal="disconnect-plaud"]'), null);
+    assert.ok(h.root.querySelector('[data-modal="disconnect-plaud"]'));
 
     status = { ...status, syncing: false, recordings: 11 };
-    await h.fireTimers();
-    assert.notStrictEqual(h.root.querySelector('[data-modal="disconnect-plaud"]'), null, 'changed sync poll does not clobber open plaud modal');
+    await h.advance(2000);
+    assert.ok(h.root.querySelector('[data-modal="disconnect-plaud"]'), 'changed sync poll does not clobber open plaud modal');
 
     h.root.querySelector('[data-modal="disconnect-plaud"]').querySelector('[data-modal-cancel]').click();
     await h.settle();
-    assert.strictEqual(h.root.querySelector('[data-modal="disconnect-plaud"]'), null);
+    assert.ok(!h.root.querySelector('[data-modal="disconnect-plaud"]'));
     assert.ok(h.root.textContent.includes('11'), 'deferred repaint flushed on modal cancel');
     h.dispose();
-
-    // Loopback poll pauses on hidden, resumes on visible, and stops after 12 consecutive errors.
-    let statusChecks = 0;
-    const hLoop = makeHarness(manifestDir, (url, method) => {
-      if (url === PLAUD) return { status: 200, body: { connected: false, syncing: false, recordings: 0 } };
-      if (url === SYNC_PREFS) return { status: 200, body: { plaud: { available: true, enabled: true } } };
-      if (url === KEEP_ORIGINALS) return { status: 200, body: { keep_originals: { plaud: false } } };
-      if (url === PLAUD_SIGNIN && method === 'POST') {
-        return { status: 200, body: { attempt_id: 'att-err', authorize_url: 'https://auth.plaud.test/err', expected_state: 'st-e', redirect_uri: 'http://127.0.0.1:5015/cb' } };
-      }
-      if (url === `${PLAUD_SIGNIN}/att-err` && method === 'GET') {
-        statusChecks += 1;
-        return { status: 503, body: { error: 'unavailable' } };
-      }
-      return { status: 200, body: {} };
-    }, { origin: 'http://127.0.0.1:5015' });
-    await hLoop.settle();
-    hLoop.root.querySelector('[data-plaud-action="sign-in"]').click();
-    await hLoop.settle();
-    assert.strictEqual(hLoop.timers.size, 1);
-
-    hLoop.doc.visibilityState = 'hidden';
-    hLoop.doc.fire({ type: 'visibilitychange' });
-    assert.strictEqual(hLoop.timers.size, 0, 'hidden tab pauses loopback sign-in poll');
-
-    hLoop.doc.visibilityState = 'visible';
-    hLoop.doc.fire({ type: 'visibilitychange' });
-    await hLoop.settle();
-    assert.strictEqual(statusChecks, 1, 'visible tab resumes loopback sign-in poll immediately');
-
-    for (let i = 0; i < 15 && hLoop.timers.size > 0; i += 1) {
-      await hLoop.fireTimers();
-    }
-    assert.strictEqual(statusChecks, 12, 'bounded consecutive transport errors stop polling at 12');
-    assert.strictEqual(hLoop.timers.size, 0, 'no poll timer remains after bounded failure');
-    assert.notStrictEqual(hLoop.root.querySelector('.ss-notice.err'), null, 'bounded failure surfaces error notice');
-    hLoop.dispose();
   });
 
   await test('resumes pending_setup on loadInitial (including reconnect while connected) and explicit cancel works without startSignIn controller', async () => {
@@ -609,21 +404,465 @@ module.exports = async function plaudSourceCases(manifestDir) {
     });
     await h.settle();
     assert.strictEqual(h.root.querySelector('.ss-pill').getAttribute('data-state'), 'setting_up', 'resumed reconnect shows setting_up');
-    assert.notStrictEqual(h.root.querySelector('[data-plaud-pending]'), null, 'resumed pending panel rendered');
-    assert.strictEqual(h.timers.size, 1, 'resumed loopback schedules status poll');
+    assert.ok(h.root.querySelector('[data-plaud-pending]'), 'resumed pending panel rendered');
+    await h.advance(3000);
+    assert.strictEqual(attemptReads(h), 2, 'resumed loopback follows its attempt');
 
     // Failed explicit cancel keeps pending panel open and renders error.
     h.root.querySelector('[data-plaud-action="cancel-sign-in"]').click();
     await h.settle();
-    assert.notStrictEqual(h.root.querySelector('[data-plaud-pending]'), null, 'failed cancel keeps pending panel');
-    assert.ok(h.root.textContent.includes('cancel unavailable'), 'failed cancel renders server error');
+    assert.ok(h.root.querySelector('[data-plaud-pending]'), 'failed cancel keeps pending panel');
+    assert.ok(h.root.textContent.includes(h.unsettled('unconfirmed')), 'a cancel nothing confirms says so');
 
+    h.answers.push(true);
     // Successful explicit cancel clears pending panel and returns to reconnect view.
     failDelete = false;
     h.root.querySelector('[data-plaud-action="cancel-sign-in"]').click();
     await h.settle();
-    assert.strictEqual(h.root.querySelector('[data-plaud-pending]'), null, 'successful cancel clears resumed pending panel');
+    assert.ok(!h.root.querySelector('[data-plaud-pending]'), 'successful cancel clears resumed pending panel');
     assert.strictEqual(h.root.querySelector('.ss-pill').getAttribute('data-state'), 'needs_attention');
+    h.dispose();
+  });
+
+  const page = (status, opts) => () => plaudPage(manifestDir, status, opts);
+  const PENDING = { state: 'pending', id: 'att-0', mode: 'loopback', redirect_uri: 'http://127.0.0.1:41234/auth/callback' };
+  async function pasting() {
+    const h = await plaudPage(manifestDir, NOTHING, REMOTE);
+    act(h, 'sign-in').click();
+    await h.settle();
+    h.sent.length = 0;
+    h.made.length = 0;
+    return h;
+  }
+  const paste = (h, value = CALLBACK) => {
+    if (!h.root.querySelector('#plaudPasteUrlInput')) return;
+    h.type('#plaudPasteUrlInput', value);
+    act(h, 'paste-submit').click();
+  };
+  const signedIn = (h) => Boolean(act(h, 'disconnect')) && !waiting(h) && h.root.textContent.includes('Alex Rivera');
+  const CHANGES = {
+    'start a sign-in': {
+      open: page(NOTHING),
+      press: (h) => act(h, 'sign-in') && act(h, 'sign-in').click(),
+      done: (h) => waiting(h) && shownState(h) === 'setting_up',
+      elsewhere: (h) => { h.attempt = { ...PENDING, id: 'att-other' }; },
+      refusal: { status: 409, body: { error: 'because of that', code: 'busy' }, says: () => 'because of that' },
+    },
+    'finish a sign-in': {
+      open: pasting,
+      press: (h) => paste(h),
+      done: signedIn,
+      kept: (h) => assert.strictEqual(h.root.querySelector('#plaudPasteUrlInput').value, CALLBACK),
+      denied: (h) => assert.strictEqual(h.root.querySelector('#plaudPasteUrlInput').value, ''),
+      // How it answers for an attempt that is already signed in.
+      after: [{ status: 400, body: { error: 'sign-in failed', code: 'signed_in' } }],
+      refusal: { status: 400, body: { error: 'because of that', code: 'callback_invalid' }, says: () => 'because of that' },
+    },
+    'cancel a sign-in': {
+      open: () => plaudPage(manifestDir, NOTHING, { attempt: { ...PENDING } }),
+      press: (h) => act(h, 'cancel-sign-in') && act(h, 'cancel-sign-in').click(),
+      done: (h) => !waiting(h) && shownState(h) === 'ready_to_set_up',
+      refusal: { status: 409, body: { error: 'because of that', code: 'attempt_owner_mismatch' }, says: () => 'because of that' },
+    },
+    'cancel a sign-in that waits for an address': {
+      open: () => plaudPage(manifestDir, NOTHING, { attempt: { ...PENDING, mode: 'paste' } }),
+      press: (h) => act(h, 'cancel-sign-in') && act(h, 'cancel-sign-in').click(),
+      done: (h) => !waiting(h) && shownState(h) === 'ready_to_set_up',
+    },
+    'check now': {
+      open: page(CONNECTED),
+      press: (h) => act(h, 'check').click(),
+      done: (h) => act(h, 'check').getAttribute('aria-busy') === 'true' && h.root.textContent.includes(h.t('journal.window.settings.plaud.check.started')),
+      elsewhere: (h) => { h.status = { ...h.status, last_sync: LATER }; },
+      anew: true,
+      joins: true,
+      refusal: { status: 503, body: { error: 'because of that', code: 'unavailable' }, says: () => 'because of that' },
+    },
+    disconnect: {
+      open: page(CONNECTED),
+      press(h) {
+        if (!act(h, 'disconnect')) return;
+        act(h, 'disconnect').click();
+        const ok = h.root.querySelector('[data-modal-confirm]');
+        if (ok) ok.click();
+      },
+      done: (h) => shownState(h) === 'off',
+      undone: (h) => { h.status = { ...CONNECTED }; },
+      // The sign-in is gone by then.
+      after: [{ status: 500, body: { error: 'storage', code: 'storage' } }],
+    },
+    'hourly sync': {
+      open: page(CONNECTED),
+      press: (h) => flip(h, '#plaudSyncEnabledInput', false),
+      done: (h) => !h.root.querySelector('#plaudSyncEnabledInput').checked && shownState(h) === 'paused',
+      repeatable: true,
+    },
+    'keep originals': {
+      open: page(CONNECTED),
+      press: (h) => flip(h, '#plaudKeepOriginalsInput', true),
+      done: (h) => h.root.querySelector('#plaudKeepOriginalsInput').checked,
+      repeatable: true,
+    },
+  };
+  await harness.lostReplies(test, CHANGES);
+  const nine = { elsewhere: (h) => { h.status = { ...h.status, recordings: 9 }; }, current: (h) => h.root.textContent.includes('9') };
+  await harness.throughLock(test, {
+    'a connected account': { open: page(CONNECTED), ...nine },
+    'nothing connected yet': { open: page(NOTHING), elsewhere: (h) => { h.status = { ...CONNECTED }; }, current: (h) => Boolean(act(h, 'disconnect')) },
+    'an address half typed': {
+      open: pasting,
+      leave: (h) => h.type('#plaudPasteUrlInput', CALLBACK),
+      there: (h) => h.root.querySelector('#plaudPasteUrlInput')?.value === CALLBACK,
+    },
+    'a sign-in that ends meanwhile': {
+      open: pasting,
+      elsewhere: (h) => { h.attempt.state = 'cancelled'; },
+      current: (h) => !waiting(h) && Boolean(act(h, 'sign-in')),
+    },
+    'the question before a disconnect': {
+      open: page(CONNECTED),
+      leave: (h) => act(h, 'disconnect').click(),
+      there: (h) => Boolean(h.root.querySelector('[data-modal-confirm]')),
+      close: (h) => h.root.querySelector('[data-modal-cancel]').click(),
+      ...nine,
+    },
+  });
+
+  for (const [name, id] of [['hourly sync', '#plaudSyncEnabledInput'], ['keep originals', '#plaudKeepOriginalsInput']]) {
+    await test(`${name}, refused: the journal's reason, and the switch where it was`, async () => {
+      const h = await plaudPage(manifestDir, CONNECTED);
+      const was = h.root.querySelector(id).checked;
+      h.mode = { refuse: true, status: 400, body: { error: 'not that' } };
+      CHANGES[name].press(h);
+      await h.settle();
+      assert.strictEqual(h.alerts(), 'not that');
+      assert.strictEqual(h.root.querySelector(id).checked, was);
+      assert.strictEqual(h.root.querySelector(id).disabled, false);
+      h.dispose();
+    });
+  }
+
+  await test('a status read answered with the old setting while it is being saved doesn\'t turn the switch back', async () => {
+    const h = await plaudPage(manifestDir, { ...CONNECTED, syncing: true });
+    h.mode = 'hold';
+    CHANGES['hourly sync'].press(h);
+    await h.settle();
+    h.status = { ...h.status, enabled: true };
+    await h.advance(2000);
+    assert.strictEqual(h.root.querySelector('#plaudSyncEnabledInput').checked, false);
+    h.status = { ...h.status, enabled: false };
+    h.held.shift()();
+    await h.settle();
+    assert.ok(CHANGES['hourly sync'].done(h));
+    h.dispose();
+  });
+
+  await test('settings on screen stay as they were when a later read of them gets no answer', async () => {
+    const h = await plaudPage(manifestDir, CONNECTED);
+    h.readFails = true;
+    h.setHidden(true);
+    h.setHidden(false);
+    await h.advance(120000);
+    const input = h.root.querySelector('#plaudSyncEnabledInput');
+    assert.ok(input && input.checked && !input.disabled);
+    assert.ok(!act(h, 'retry-prefs'));
+    assert.strictEqual(h.alerts(), '');
+    h.dispose();
+  });
+
+  for (const code of ['not_connected', 'unavailable']) {
+    await test(`a check refused with ${code} never started: the journal's reason, and nothing is asked next time`, async () => {
+      const h = await plaudPage(manifestDir, CONNECTED);
+      h.mode = { refuse: true, status: code === 'unavailable' ? 503 : 400, body: { error: `because ${code}`, code } };
+      CHANGES['check now'].press(h);
+      await h.settle();
+      assert.ok(h.root.textContent.includes(`because ${code}`));
+      h.mode = 'ok';
+      CHANGES['check now'].press(h);
+      await h.settle();
+      assert.strictEqual(h.questions.length, 0);
+      assert.ok(CHANGES['check now'].done(h));
+      h.dispose();
+    });
+  }
+
+  await test('a check refused because one is running shows that one, not an error', async () => {
+    const h = await plaudPage(manifestDir, CONNECTED);
+    h.status = { ...CONNECTED, syncing: true };
+    h.mode = { refuse: true, status: 400, body: { error: 'one is running', code: 'busy' } };
+    CHANGES['check now'].press(h);
+    await h.settle();
+    assert.ok(!h.root.textContent.includes('one is running'));
+    assert.ok(CHANGES['check now'].done(h));
+    h.dispose();
+  });
+
+  await test('a pasted address of another sign-in gives the journal\'s reason, and the attempt goes on', async () => {
+    const h = await pasting();
+    paste(h, 'http://127.0.0.1:43210/auth/callback?code=x&state=other');
+    await h.settle();
+    assert.strictEqual(h.alerts(), 'not this sign-in');
+    assert.ok(waiting(h));
+    paste(h);
+    await h.settle();
+    assert.strictEqual(h.questions.length, 0);
+    assert.ok(signedIn(h));
+    h.dispose();
+  });
+
+  await test('an attempt that ends some other way leaves no open question for later', async () => {
+    const h = await pasting();
+    h.mode = 'never';
+    paste(h);
+    await h.advance(3000);
+    assert.notStrictEqual(h.win.sessionStorage.getItem('solstone.openWrites'), null);
+    h.attempt.state = 'signed_in';
+    h.status = { ...CONNECTED };
+    await h.advance(5000);
+    assert.ok(!waiting(h));
+    assert.strictEqual(h.win.sessionStorage.getItem('solstone.openWrites'), null);
+    h.dispose();
+  });
+
+  await test('an attempt the pasted address ended is told with its own reason', async () => {
+    const h = await pasting();
+    h.mode = { refuse: true, status: 400, body: { error: 'address reason', code: 'denied' } };
+    h.attempt.state = 'failed';
+    h.attempt.error = 'Plaud said no';
+    paste(h);
+    await h.settle();
+    assert.ok(!waiting(h));
+    assert.ok(h.root.textContent.includes('Plaud said no'));
+    assert.strictEqual(act(h, 'sign-in').getAttribute('aria-disabled'), null);
+    h.dispose();
+  });
+
+  const nativeHost = {
+    version: 2,
+    types: ['auth.prepare', 'auth.authorize', 'auth.cancel'],
+    async send(msg) {
+      if (msg.type === 'auth.prepare') return { type: 'auth.prepared', id: msg.id, outcome: 'ready', session_id: 's', mode: 'loopback', redirect_uri: 'http://127.0.0.1:49999/auth/callback' };
+      if (msg.type === 'auth.authorize') return { type: 'auth.result', id: msg.id, outcome: 'callback', callback_url: `http://127.0.0.1:49999/auth/callback?code=c&state=${msg.expected_state}` };
+      return { type: 'auth.cancelled', id: msg.id };
+    },
+  };
+  for (const mode of ['commit-500', 'commit-lost-body', 'commit-no-answer']) {
+    await test(`a sign-in in the app, both replies ${mode}: signed in, and each sent once`, async () => {
+      const h = await plaudPage(manifestDir, NOTHING, { journalHost: nativeHost });
+      h.mode = mode;
+      act(h, 'sign-in').click();
+      await h.advance(8000);
+      assert.strictEqual(h.sent.length, 2);
+      assert.ok(signedIn(h), h.root.textContent);
+      assert.ok(!h.root.textContent.includes(h.t('journal.window.settings.plaud.signin.failed')));
+      h.dispose();
+    });
+  }
+
+  await test('a sign-in in the app that nothing confirmed: said so, and the next read that shows it takes it back', async () => {
+    let h = null;
+    h = await plaudPage(manifestDir, NOTHING, {
+      journalHost: {
+        ...nativeHost,
+        send(msg) {
+          if (msg.type === 'auth.authorize') h.mode = 'late';
+          return nativeHost.send(msg);
+        },
+      },
+    });
+    act(h, 'sign-in').click();
+    await h.advance(8000);
+    assert.ok(h.root.textContent.includes(h.unsettled('unconfirmed')));
+    // Its attempt is still open.
+    assert.ok(waiting(h));
+    await h.late.shift()();
+    h.setHidden(true);
+    h.setHidden(false);
+    await h.settle();
+    assert.ok(signedIn(h));
+    assert.ok(!h.root.textContent.includes(h.unsettled('unconfirmed')));
+    h.dispose();
+  });
+
+  await test('the address a sign-in in the app came back to stays with it while it is open, and can be sent from there', async () => {
+    for (const [state, mode] of [['unconfirmed', 'never'], ['not_sent', 'unsent']]) {
+      let h = null;
+      h = await plaudPage(manifestDir, NOTHING, {
+        journalHost: {
+          ...nativeHost,
+          send(msg) {
+            if (msg.type === 'auth.authorize') h.mode = mode;
+            return nativeHost.send(msg);
+          },
+        },
+      });
+      const kept = [];
+      const { setItem } = h.win.sessionStorage;
+      h.win.sessionStorage.setItem = (key, value) => { kept.push(value); setItem(key, value); };
+      act(h, 'sign-in').click();
+      await h.advance(8000);
+      assert.ok(waiting(h));
+      assert.ok(h.root.textContent.includes(h.unsettled(state)), h.root.textContent);
+      assert.ok(h.root.querySelector('#plaudPasteUrlInput').value.includes('code=c'));
+      assert.ok(!JSON.stringify([kept, h.notices, h.win.location.href]).includes('code=c'));
+      h.mode = 'ok';
+      h.answers.push(true);
+      act(h, 'paste-submit').click();
+      await h.settle();
+      assert.ok(signedIn(h), h.root.textContent);
+      assert.strictEqual(h.sent.length, 3);
+      assert.strictEqual(h.questions.length, state === 'not_sent' ? 0 : 1);
+      h.dispose();
+    }
+  });
+
+  await test('an address in the app that belongs to another device\'s sign-in is kept nowhere', async () => {
+    let h = null;
+    h = await plaudPage(manifestDir, NOTHING, {
+      journalHost: {
+        ...nativeHost,
+        send(msg) {
+          if (msg.type === 'auth.authorize') h.mode = { refuse: true, status: 403, body: { error: 'because of that', code: 'attempt_owner_mismatch' } };
+          return nativeHost.send(msg);
+        },
+      },
+    });
+    act(h, 'sign-in').click();
+    await h.settle();
+    assert.ok(h.root.textContent.includes('because of that'));
+    assert.strictEqual(h.root.querySelector('#plaudPasteUrlInput'), null);
+    h.dispose();
+  });
+
+  await test('a cancel that was made after all is seen without a return, also where an address is waited for', async () => {
+    const h = await CHANGES['cancel a sign-in that waits for an address'].open();
+    h.mode = 'late';
+    act(h, 'cancel-sign-in').click();
+    await h.advance(8000);
+    assert.ok(h.root.textContent.includes(h.unsettled('unconfirmed')));
+    await h.late.shift()();
+    await h.advance(10000);
+    assert.ok(!waiting(h));
+    assert.ok(!h.root.textContent.includes(h.unsettled('unconfirmed')));
+    h.dispose();
+  });
+
+  await test('an open sign-in is waited for, also when a lock came over the page\'s first read', async () => {
+    const h = await plaudPage(manifestDir, NOTHING, { attempt: { ...PENDING } });
+    h.dispose();
+    h.readTakes = 3000;
+    h.mount();
+    await h.settle();
+    h.lock();
+    h.unlock();
+    await h.advance(10000);
+    assert.ok(waiting(h), h.root.textContent);
+    assert.deepStrictEqual(h.errors, []);
+    h.dispose();
+  });
+
+  await test('that address is gone with its sign-in', async () => {
+    const h = await pasting();
+    h.mode = 'never';
+    paste(h);
+    await h.advance(8000);
+    h.mode = 'ok';
+    act(h, 'cancel-sign-in').click();
+    await h.settle();
+    act(h, 'sign-in').click();
+    await h.settle();
+    assert.strictEqual(h.root.querySelector('#plaudPasteUrlInput').value, '');
+    h.dispose();
+  });
+
+  await test('a sign-in that waits for an address is read once on return', async () => {
+    const h = await pasting();
+    h.type('#plaudPasteUrlInput', 'http://127');
+    const before = attemptReads(h);
+    h.setHidden(true);
+    h.setHidden(false);
+    await h.settle();
+    assert.strictEqual(attemptReads(h), before + 1);
+    assert.strictEqual(h.root.querySelector('#plaudPasteUrlInput').value, 'http://127');
+    h.attempt.state = 'signed_in';
+    h.status = { ...CONNECTED };
+    h.setHidden(true);
+    h.setHidden(false);
+    await h.settle();
+    assert.ok(signedIn(h));
+    h.dispose();
+  });
+
+  await test('a sign-in goes on through reads that miss, rests while hidden, reads once on return, and ends when the journal says so', async () => {
+    const h = await plaudPage(manifestDir, NOTHING);
+    act(h, 'sign-in').click();
+    await h.settle();
+    h.readFails = 503;
+    await h.advance(120000);
+    assert.ok(waiting(h));
+    assert.strictEqual(h.root.querySelectorAll('.err').length, 0);
+    h.readFails = false;
+    await h.advance(10000);
+    h.setHidden(true);
+    const before = h.reads().length;
+    await h.advance(20000);
+    assert.strictEqual(h.reads().length, before);
+    h.setHidden(false);
+    await h.settle();
+    assert.strictEqual(h.reads().length, before + 1);
+    h.attempt.state = 'expired';
+    h.attempt.error = 'it ran out';
+    await h.advance(1500);
+    assert.ok(!waiting(h));
+    assert.ok(h.root.textContent.includes('it ran out'));
+    h.dispose();
+  });
+
+  await test('a read without an answer leaves the page, and the poll goes on after it', async () => {
+    const h = await plaudPage(manifestDir, { ...CONNECTED, syncing: true });
+    h.readFails = true;
+    await h.advance(60000);
+    assert.strictEqual(shownState(h), 'on');
+    h.readFails = false;
+    await h.advance(30000);
+    const statusReads = () => h.reads().filter((call) => call.url === PLAUD).length;
+    const before = statusReads();
+    await h.advance(4000);
+    assert.strictEqual(statusReads(), before + 2);
+    h.setLink(false);
+    await h.advance(20000);
+    assert.strictEqual(statusReads(), before + 2, 'nothing is read without a link');
+    h.setLink(true);
+    await h.settle();
+    assert.strictEqual(statusReads(), before + 3, 'one read on return');
+    h.dispose();
+  });
+
+  await test('reads slower than the poll are drawn, and never pile up', async () => {
+    for (const attempt of [null, { ...PENDING }]) {
+      const h = await plaudPage(manifestDir, attempt ? NOTHING : { ...CONNECTED, syncing: true }, { attempt });
+      h.readTakes = 5000;
+      await h.advance(8000);
+      if (attempt) attempt.state = 'signed_in';
+      h.status = { ...CONNECTED, syncing: false };
+      await h.advance(24000);
+      assert.strictEqual(shownState(h), 'on');
+      assert.ok(!waiting(h));
+      // The status and a setting are read side by side after a sign-in.
+      assert.ok(h.atOnce <= (attempt ? 3 : 1), String(h.atOnce));
+      h.dispose();
+    }
+  });
+
+  await test('a first load that failed and was tried again counts as loaded', async () => {
+    const h = makeHarness(manifestDir, () => ({ body: CONNECTED }));
+    h.readFails = 500;
+    await h.settle();
+    assert.strictEqual(h.win.SolViews.current().state, 'error');
+    h.readFails = false;
+    act(h, 'retry-load').click();
+    await h.settle();
+    assert.strictEqual(h.win.SolViews.current().state, 'content');
     h.dispose();
   });
 

@@ -306,7 +306,7 @@ fn workspace_uses_full_collision_safe_segment_identity_and_fallible_loading() {
         "legacyKey = decodeURIComponent(rawHash)",
         "const nextSegments = validatedSegments(data.segments)",
         "apiJson(segmentsApiUrl",
-        "stream_layout: segmentLayout(selectedSegment)",
+        "stream_layout: segmentLayout(line.seg)",
         "throw new Error('invalid segment layout')",
     ] {
         assert!(

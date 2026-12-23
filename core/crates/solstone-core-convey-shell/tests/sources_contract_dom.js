@@ -15,6 +15,7 @@ const path = require('path');
 const vm = require('vm');
 const { journalContext } = require('./journal_catalog_dom.js');
 const { loadMoves } = require('./moves_dom.js');
+const harness = require('./source_detail_harness.js');
 
 const ORIGIN = 'http://journal.test';
 const CLIENTS = '/app/network/api/clients';
@@ -218,7 +219,7 @@ function device(label, minutesAgo) {
   };
 }
 
-function makePage(env, { wide = true, withApi = false, withRouter = false } = {}) {
+function makePage(env, { wide = true, withApi = false, withShell = false, withRouter = false } = {}) {
   const doc = makeDocument();
   const window = new Target();
   const calls = [];
@@ -251,12 +252,12 @@ function makePage(env, { wide = true, withApi = false, withRouter = false } = {}
         const body = new Promise((done) => { bodyDone = done; });
         call.body = (value) => bodyDone(value);
         call.settled = true;
-        resolve({ ok: status === 200, status, redirected: false, headers: jsonHeaders, json: () => body });
+        resolve({ ok: status === 200, status, redirected: false, headers: jsonHeaders, json: () => body, text: async () => JSON.stringify(await body) });
       },
       answer(status, value) {
         if (call.settled) return;
         call.settled = true;
-        resolve({ ok: status === 200, status, redirected: false, headers: jsonHeaders, json: async () => value });
+        resolve({ ok: status === 200, status, redirected: false, headers: jsonHeaders, json: async () => value, text: async () => JSON.stringify(value) });
       },
     };
     if (init.signal) {
@@ -302,6 +303,7 @@ function makePage(env, { wide = true, withApi = false, withRouter = false } = {}
         }
       },
     };
+    window.__solEarly = null; // the shell's first script sets it
     window.__SOL_ENTRY_TABLE__ = {
       views: {
         sources: { contract: true, fragment: '/app/sources/workspace.html', scripts: [], styles: [] },
@@ -314,7 +316,7 @@ function makePage(env, { wide = true, withApi = false, withRouter = false } = {}
 
   const context = journalContext({
     window, document: doc, location: window.location,
-    URL, AbortController, AbortSignal, DOMException, Map, Set, Promise, WeakMap,
+    URL, URLSearchParams, AbortController, AbortSignal, DOMException, Headers, Response, Map, Set, Promise, WeakMap,
     console, Math, Number, String, Object, Array, Boolean, Date, Intl, JSON, Error, TypeError, RegExp, Symbol,
     setTimeout: window.setTimeout, clearTimeout: window.clearTimeout,
     fetch: window.fetch,
@@ -323,12 +325,19 @@ function makePage(env, { wide = true, withApi = false, withRouter = false } = {}
   context.globalThis = window;
   const shell = path.join(env.manifestDir, 'assets/static');
   // The real read bounds and early-read adoption, where a case asks for them.
-  if (withApi) vm.runInContext(fs.readFileSync(path.join(shell, 'api.js'), 'utf8'), context);
-  vm.runInContext('window.solContinuity = { onReturn: () => () => {}, resting: () => false };', context);
+  if (withApi || withShell) vm.runInContext(fs.readFileSync(path.join(shell, 'api.js'), 'utf8'), context);
   vm.runInContext(fs.readFileSync(path.join(shell, 'store.js'), 'utf8'), context);
+  if (withShell) {
+    window.appEvents = { linkLost: () => false, onLink: () => () => {}, verify: async () => true };
+    vm.runInContext(fs.readFileSync(path.join(shell, 'continuity.js'), 'utf8'), context);
+    const app = fs.readFileSync(path.join(shell, 'app.js'), 'utf8');
+    const interval = /\n {2}visibleInterval\(fn, ms,[\s\S]*?\n {2}\},\n/.exec(app)[0];
+    vm.runInContext(`window.AppServices = {${interval}};`, context);
+  }
   context.window.JournalClock ??= { today: () => '20260101' };
   loadMoves(context);
   vm.runInContext(fs.readFileSync(path.join(shell, 'views.js'), 'utf8'), context);
+  if (withShell) vm.runInContext(fs.readFileSync(path.join(shell, 'writes.js'), 'utf8'), context);
   if (withRouter) vm.runInContext(fs.readFileSync(path.join(shell, 'router.js'), 'utf8'), context);
   vm.runInContext(env.frameScript, context, { filename: 'selective_sync_frame.js' });
 
@@ -708,7 +717,7 @@ module.exports = async function sourcesContractCases(manifestDir) {
     await settle();
     focusIsSomewhere(p, 'after a retry that draws');
     assert.ok(p.doc.activeElement === p.root(), `focus on the view's root (it is on ${tagOf(p.doc.activeElement)})`);
-    assert.deepStrictEqual(p.ready, ['error'], 'readiness is the first load\'s');
+    assert.deepStrictEqual(p.ready, ['error', 'content'], 'once it is drawn the view counts as loaded');
   });
 
   await test('waiting strip retry refetches failed pending imports and collapses once calm', async () => {
@@ -729,7 +738,7 @@ module.exports = async function sourcesContractCases(manifestDir) {
   });
 
   await test('/app/sources/email mounts through the shared selective-sync frame and disposes cleanly', async () => {
-    const p = makePage(env);
+    const p = makePage(env, { withShell: true });
     p.window.location.href = ORIGIN + '/app/sources/email';
     p.window.location.pathname = '/app/sources/email';
     p.place();
@@ -765,7 +774,7 @@ module.exports = async function sourcesContractCases(manifestDir) {
   });
 
   await test('/app/sources/folders/{folder_id}?device_cid=... mounts folder_photos_source.js and disposes cleanly', async () => {
-    const p = makePage(env);
+    const p = makePage(env, { withShell: true });
     p.window.location.href = ORIGIN + '/app/sources/folders/f-1?device_cid=sha256%3Aaaa';
     p.window.location.pathname = '/app/sources/folders/f-1';
     p.window.location.search = '?device_cid=sha256%3Aaaa';
@@ -825,7 +834,7 @@ module.exports = async function sourcesContractCases(manifestDir) {
   });
 
   await test('/app/sources/photos mounts through the shared selective-sync frame and disposes cleanly', async () => {
-    const p = makePage(env);
+    const p = makePage(env, { withShell: true });
     p.window.location.href = ORIGIN + '/app/sources/photos';
     p.window.location.pathname = '/app/sources/photos';
     p.place();
@@ -862,7 +871,7 @@ module.exports = async function sourcesContractCases(manifestDir) {
   });
 
   await test('/app/sources/granola mounts through the shared selective-sync frame and disposes cleanly', async () => {
-    const p = makePage(env);
+    const p = makePage(env, { withShell: true });
     p.window.location.href = ORIGIN + '/app/sources/granola';
     p.window.location.pathname = '/app/sources/granola';
     p.place();
@@ -894,7 +903,7 @@ module.exports = async function sourcesContractCases(manifestDir) {
   });
 
   await test('/app/sources/plaud mounts through the shared selective-sync frame with all three first reads and disposes cleanly', async () => {
-    const p = makePage(env);
+    const p = makePage(env, { withShell: true });
     p.window.location.href = ORIGIN + '/app/sources/plaud';
     p.window.location.pathname = '/app/sources/plaud';
     p.place();
@@ -932,7 +941,7 @@ module.exports = async function sourcesContractCases(manifestDir) {
   });
 
   await test('/app/sources/garmin mounts through the shared selective-sync frame and disposes cleanly', async () => {
-    const p = makePage(env);
+    const p = makePage(env, { withShell: true });
     p.window.location.href = ORIGIN + '/app/sources/garmin';
     p.window.location.pathname = '/app/sources/garmin';
     p.place();
@@ -959,6 +968,8 @@ module.exports = async function sourcesContractCases(manifestDir) {
       runs: [],
     });
     await settle();
+    p.readsOf(GARMIN + '/body-facet')[0].answer(200, { offer: null });
+    await settle();
     assert.deepStrictEqual(p.ready, ['content'], 'garmin detail reports content');
     assert.strictEqual(p.timers.size, 1, 'polling timer scheduled while syncing');
     const view = p.view;
@@ -970,7 +981,7 @@ module.exports = async function sourcesContractCases(manifestDir) {
   });
 
   await test('production router.js lifecycle preserves same-path popstate isolation, cross-path handoff, and zero-leak dispose', async () => {
-    const p = makePage(env, { withRouter: true });
+    const p = makePage(env, { withRouter: true, withShell: true });
     const mkChooseSnap = (fid, cid, label) => ({
       contract_version: 1,
       collection: { kind: 'folder', device_cid: cid, folder_id: fid },
@@ -1044,11 +1055,16 @@ module.exports = async function sourcesContractCases(manifestDir) {
     await p.mount();
     p.window.solRouter.start('sources', '<!-- view-contract -->');
 
-    // Capture post-router.start() baseline (excluding the mounted view's own popstate and visibilitychange listeners).
+    // Capture post-router.start() baseline (excluding the mounted view's own popstate listener).
     const firstView = p.view;
+    // The page's first change sets up what counts cut-off changes, once for the
+    // life of the page: that is no view's to take down.
+    const first = p.window.apiJson('/api/none', { method: 'POST' });
+    p.calls.at(-1).answer(200, {});
+    await first;
     const baseWindowKeys = p.windowKeys();
     const baseWinListeners = p.window.listenerCount() - 1;
-    const baseDocListeners = p.doc.listenerCount() - 1;
+    const baseDocListeners = p.doc.listenerCount();
 
     const statusA = '/app/sources/api/folders/f-1/photos/status?device_cid=sha256%3Adev1';
     assert.strictEqual(p.readsOf(statusA).length, 1);
@@ -1095,12 +1111,17 @@ module.exports = async function sourcesContractCases(manifestDir) {
     assert.notStrictEqual(p.root().querySelector('[data-widen-panel]'), null, 'same-path &action=history opens widen');
     assert.strictEqual(cfgCalls().length, 2, 'opening &action=history sends zero POSTs');
 
-    // Cross-path popstate to /app/sources/folders/f-2: leaving f-1 mount must NOT issue a duplicate fetch for f-2.
+    // Cross-path popstate to /app/sources/folders/f-2: f-1 stays until f-2 has
+    // what it opens with, and f-2 takes that answer instead of asking again.
     setLoc('/app/sources/folders/f-2', '?device_cid=sha256%3Adev9');
     p.window.fire({ type: 'popstate' });
     await settle();
     const statusF2 = '/app/sources/api/folders/f-2/photos/status?device_cid=sha256%3Adev9';
-    assert.strictEqual(p.readsOf(statusF2).length, 1, 'cross-path popstate fetches f-2 exactly once from the newly mounted view');
+    assert.strictEqual(p.readsOf(statusF2).length, 1);
+    assert.ok(p.window.SolViews.current() === firstView, 'f-1 stays until f-2 can be drawn');
+    p.readsOf(statusF2)[0].answer(200, mkSteadySnap('f-2', 'sha256:dev9', 'Mac C'));
+    await settle();
+    assert.strictEqual(p.readsOf(statusF2).length, 1, 'f-2 is read exactly once');
     assert.deepStrictEqual(
       JSON.parse(JSON.stringify(firstView.ctx.held())),
       { listeners: 0, timeouts: 0, intervals: 0, observers: 0, undo: 0, bodyClasses: 0, reads: 0 },
@@ -1108,12 +1129,14 @@ module.exports = async function sourcesContractCases(manifestDir) {
     );
     const secondView = p.view;
     assert.ok(secondView !== firstView, 'router.js mounted a fresh view for f-2');
-    p.readsOf(statusF2)[0].answer(200, mkSteadySnap('f-2', 'sha256:dev9', 'Mac C'));
-    await settle();
+    assert.strictEqual(p.root().querySelector('.sources-detail-card').getAttribute('data-device-cid'), 'sha256:dev9');
 
     // Cross-path popstate to /app/sources/ disposes f-2 cleanly and leaves zero view leaks after final leave().
     setLoc('/app/sources/', '');
     p.window.fire({ type: 'popstate' });
+    await settle();
+    assert.ok(p.window.SolViews.current() === secondView, 'f-2 stays until the list can be drawn');
+    p.reads().at(-1).answer(200, { clients: [device('studio', 5)] });
     await settle();
     assert.deepStrictEqual(
       JSON.parse(JSON.stringify(secondView.ctx.held())),
@@ -1152,7 +1175,7 @@ module.exports = async function sourcesContractCases(manifestDir) {
 
     // Simulate router.js settleAfterMove focusing the view root in a microtask after ready().
     p.root().focus();
-    assert.strictEqual(p.doc.activeElement, p.root(), 'router settleAfterMove focuses view root first');
+    assert.ok(p.doc.activeElement === p.root(), 'router settleAfterMove focuses view root first');
     assert.strictEqual(p.timers.size, 1, 'deep-link macrotask scheduled via ctx.setTimeout');
 
     // Macrotask fires after settleAfterMove: highlights & focuses non-popular importer card.
@@ -1160,7 +1183,7 @@ module.exports = async function sourcesContractCases(manifestDir) {
     const target = p.root().querySelector('[data-discovery-slug="evernote"]');
     assert.notStrictEqual(target, null, 'non-popular evernote auto-expanded for ?add=evernote');
     assert.strictEqual(target.getAttribute('data-highlighted'), 'true');
-    assert.strictEqual(p.doc.activeElement, target, '?add=<slug> focus wins after settleAfterMove');
+    assert.ok(p.doc.activeElement === target, '?add=<slug> focus wins after settleAfterMove');
     assert.ok(target.scrolledIntoView >= 1, '?add=<slug> scrolled into view');
 
     // Same-path hashchange to #add scrolls & focuses search without remounting.
@@ -1170,7 +1193,7 @@ module.exports = async function sourcesContractCases(manifestDir) {
     assert.strictEqual(p.timers.size, 1, 'hashchange schedules macrotask');
     p.runTimers();
     const search = p.root().querySelector('.sources-discovery-search');
-    assert.strictEqual(p.doc.activeElement, search, 'same-path #add hashchange focuses discovery search');
+    assert.ok(p.doc.activeElement === search, 'same-path #add hashchange focuses discovery search');
 
     // Dispose cleans up hashchange listener and any pending timer cleanly.
     const view = p.view;
@@ -1182,6 +1205,168 @@ module.exports = async function sourcesContractCases(manifestDir) {
     assert.strictEqual(p.timers.size, 0, 'pending deep-link timer cleared on dispose');
     assert.strictEqual(p.window.listenerCount(), listeners, 'hashchange listener removed on dispose');
     assert.deepStrictEqual(p.windowKeys(), keys, 'no global left after dispose');
+  });
+
+  // ---- the list in the shell's own scripts
+
+  const ANSWERS = {
+    [CLIENTS]: { clients: [device('studio', 5)] },
+    [PLAUD]: { connected: false, syncing: false },
+    [GRANOLA]: { connected: false, syncing: false },
+    [GARMIN]: { available: true, connected: false, syncing: false },
+    [BLUESKY]: { accounts: [] },
+    [EMAIL]: { source: 'email', state: 'ready_to_set_up', phase: 'not_connected', connected: false, syncing: false },
+    [PHOTOS]: { source: 'photos', state: 'ready_to_set_up', substate: 'never_set_up', devices: [], scan: {}, choice: {}, ranges: {}, left_out: { total: 0, reasons: {} }, progress: {} },
+    [FOLDERS]: { folders: [] },
+    [IMPORTS]: { imports: [], active_uploads: [] },
+    [CATALOG]: {
+      version: 1, waiting: { repairs_count: 0, staged_reviews: [], active_uploads_count: 0 }, syncs: [],
+      categories: [{ slug: 'popular', label: 'popular' }], devices: [], devices_unavailable: false, device_sources: [],
+      importers: [{ slug: 'day_one', name: 'Day One', description: 'journal', icon: 'book-open', scope_label: 'one-time import', categories: ['popular'], synonyms: [], family: [], popular: true, heavy_desktop: false, href: '/app/import/#guide/day_one' }],
+    },
+  };
+  const LOCKED = {
+    source: 'email', state: 'needs_attention', phase: 'needs_attention', provider: 'microsoft', auth_mode: 'microsoft_graph',
+    account: 'maya@example.com', connected: true, sign_in_custody: { system: 'ubuntu 24.04' }, attention_reason: 'keyring_locked',
+  };
+  async function listPage(answers = {}) {
+    const h = harness(manifestDir, (url) => ({ body: h.answers[url] }), '', '', { list: true });
+    h.answers = { ...ANSWERS, ...answers };
+    h.asked = (from) => h.calls.slice(from).map((call) => call.url);
+    await h.settle();
+    return h;
+  }
+  const row = (h, id) => h.root.querySelector(`[data-sync="${id}"]`);
+  const unavailable = (h) => Object.keys({ photos: 1, email: 1, granola: 1, plaud: 1, garmin: 1, bluesky: 1 })
+    .filter((id) => row(h, id)?.querySelector('.ss-pill')?.getAttribute('data-state') === 'unavailable').join(' ');
+
+  await test('what the view says it needs is what opening each page asks for', async () => {
+    const list = await listPage();
+    const folder = '/app/sources/api/folders/f-1/photos/status';
+    for (const [at, script, usable = []] of [
+      ['', ''], ['nothing-here', ''], ['constructor', ''],
+      ['email', 'email_source.js'], ['photos', 'photos_source.js', [404]], ['granola', 'granola_source.js'],
+      ['plaud', 'plaud_source.js'], ['garmin', 'garmin_source.js'], ['bluesky', 'bluesky_source.js'], ['oura', 'oura_source.js'],
+      ['home-assistant', 'home_assistant.js'], ['lunchmoney', 'lunchmoney.js'], ['lunchmoney/', 'lunchmoney.js'],
+      ['folders/f-1', 'folder_photos_source.js', [400, 404]],
+      ['folders/f-1?action=history&device_cid=sha256%3Aaaa+b', 'folder_photos_source.js', [400, 404]],
+    ]) {
+      const h = harness(manifestDir, () => ({ status: 500, body: {} }), '', script, { list: true, path: at });
+      await h.settle();
+      const route = new URL('/app/sources/' + at, ORIGIN);
+      const named = [];
+      // Asked from the list, so an address taken from the page would show.
+      await list.view.needs({ pathname: route.pathname, search: route.search }, async (url, options) => { named.push([url, Array.from(options.usable)]); });
+      assert.deepStrictEqual(named.map((one) => one[1]), [usable], at);
+      assert.ok(h.calls.some((call) => call.url === named[0][0]), at + ' asks for ' + named[0][0]);
+      if (at.startsWith('folders')) assert.ok(named[0][0].startsWith(folder));
+      h.dispose();
+    }
+    await assert.rejects(list.view.needs({ pathname: '/app/sources/' }, () => Promise.reject(new Error('no answer'))));
+    list.dispose();
+  });
+
+  await test('on return the list is read again: a row that failed comes back, a change is drawn, and what was typed stays', async () => {
+    const h = await listPage({ [GRANOLA]: null });
+    h.readFails = (call) => call.url === PLAUD;
+    h.dispose();
+    h.mount();
+    await h.settle();
+    assert.strictEqual(unavailable(h), 'granola plaud');
+    const search = h.root.querySelector('.sources-discovery-search');
+    search.focus();
+    h.type('.sources-discovery-search', 'day');
+    search.setSelectionRange(1, 2);
+    h.readFails = false;
+    h.answers[GRANOLA] = { connected: true, syncing: false };
+    const before = h.calls.length;
+    h.setHidden(true);
+    h.setHidden(false);
+    await h.settle();
+    assert.deepStrictEqual(h.asked(before).sort(), [...FIRST_READS].sort());
+    assert.strictEqual(unavailable(h), '');
+    assert.strictEqual(row(h, 'granola').querySelector('.ss-pill').getAttribute('data-state'), 'setting_up');
+    const again = h.root.querySelector('.sources-discovery-search');
+    assert.strictEqual(again.value, 'day');
+    assert.ok(h.doc.activeElement === again);
+    assert.deepStrictEqual([again.selectionStart, again.selectionEnd], [1, 2]);
+    h.dispose();
+  });
+
+  await test('a return with no answer leaves the list, one with nothing new draws nothing, and a refusal shows', async () => {
+    const h = await listPage({ [GRANOLA]: { connected: true, syncing: false } });
+    const drawn = row(h, 'granola');
+    const back = async (ms = 0) => {
+      h.setHidden(true);
+      h.setHidden(false);
+      await h.advance(ms);
+    };
+    await back();
+    for (const fails of [true, 502, 503, 504]) {
+      h.readFails = fails;
+      await back();
+    }
+    assert.ok(row(h, 'granola') === drawn, 'the same row');
+    assert.strictEqual(unavailable(h), '');
+    h.readFails = false;
+    await h.advance(60000);
+    await back();
+    assert.ok(row(h, 'granola') !== drawn, 'how long ago is drawn again');
+    h.readFails = 500;
+    await back();
+    assert.ok(unavailable(h).includes('granola'));
+    h.dispose();
+  });
+
+  await test('a first load that the time away cut short is read again', async () => {
+    const h = harness(manifestDir, (url) => ({ body: ANSWERS[url] }), '', '', { list: true });
+    h.readFails = (call) => call.url === GRANOLA;
+    h.readTakes = 3000;
+    await h.settle();
+    h.setHidden(true);
+    h.setHidden(false);
+    h.readFails = false;
+    await h.advance(10000);
+    assert.strictEqual(unavailable(h), '');
+    h.dispose();
+  });
+
+  await test('a list that failed and was tried again counts as loaded: the next return reads and keeps what was typed', async () => {
+    const h = harness(manifestDir, (url) => ({ body: ANSWERS[url] }), '', '', { list: true });
+    h.readFails = 500;
+    await h.settle();
+    assert.strictEqual(h.win.SolViews.current().state, 'error');
+    h.readFails = false;
+    h.root.querySelector('.sources-retry').click();
+    await h.settle();
+    assert.strictEqual(h.win.SolViews.current().state, 'content');
+    assert.deepStrictEqual(h.ready, ['error', 'content']);
+    h.dispose();
+  });
+
+  await test('while email waits for the keyring its row alone is read, not while hidden, and once on return', async () => {
+    const h = await listPage({ [EMAIL]: LOCKED });
+    const label = h.t('journal.window.sources.email.keyring.row', [['system', 'ubuntu 24.04']]);
+    assert.ok(h.root.textContent.includes(label));
+    let before = h.calls.length;
+    h.readFails = true;
+    await h.advance(30000);
+    h.readFails = false;
+    assert.deepStrictEqual(h.asked(before), [EMAIL, EMAIL]);
+    before = h.calls.length;
+    h.setHidden(true);
+    await h.advance(60000);
+    assert.strictEqual(h.calls.length, before);
+    h.setHidden(false);
+    await h.settle();
+    assert.deepStrictEqual(h.asked(before).sort(), [...FIRST_READS].sort());
+    h.answers[EMAIL] = { ...LOCKED, state: 'on', phase: 'steady', attention_reason: null };
+    await h.advance(15000);
+    assert.ok(!h.root.textContent.includes(label));
+    before = h.calls.length;
+    await h.advance(60000);
+    assert.strictEqual(h.calls.length, before);
+    h.dispose();
   });
 
   return cases;

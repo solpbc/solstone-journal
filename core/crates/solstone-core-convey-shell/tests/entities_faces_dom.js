@@ -11,6 +11,7 @@ const assert = require('assert');
 const fs = require('fs');
 const path = require('path');
 const vm = require('vm');
+const { settleChangeAlone } = require('./entities_contract_dom.js');
 
 class Node {
   constructor(doc, tag) {
@@ -145,6 +146,13 @@ module.exports = async function facesCases(manifestDir) {
       },
     };
     journalContext(context);
+    context.window.location = { pathname: '/app/entities', search: '', hash: '#ada' };
+    context.window.readOutcome = (error) => (error.reasonCode ? 'failed' : 'transient');
+    context.settleChange = settleChangeAlone(context.apiJson);
+    context.entitiesNotSaved = (result, fallback) => fallback;
+    context.notifyNotSaved = () => { throw new Error('the panel shows its own ending'); };
+    context.entitiesShowed = () => {};
+    context.holdReturn = (work) => work();
     const copyHelpers = workspace.slice(workspace.indexOf('function entityWindowArgs('), workspace.indexOf('// Every entities refusal'));
     vm.runInContext(copyHelpers, context);
     const linkHelpers = workspace.slice(workspace.indexOf("// A recording's key"), workspace.indexOf('function activeObservationGridDays('));
@@ -243,13 +251,15 @@ module.exports = async function facesCases(manifestDir) {
     check(d.calls.filter((call) => call.method === 'POST').pop().body.token === 'tok-d', 'show these again undoes the latest action');
   }
 
-  // Refusals are next steps: busy and failure retry the same act, a stale page
-  // refreshes, faces off points to settings.
+  // Refusals are next steps: a stale page and a failure read again, faces off
+  // points to settings. A failure can come after the change was made, and "busy"
+  // or "not found" can answer a copy the browser sent, so none is sent again
+  // from here.
   for (const [code, key, next] of [
-    ['faces_busy', 'ENT_FACES_BUSY', 'retry'],
-    ['faces_read_failed', 'ENT_FACES_FAILED', 'retry'],
+    ['faces_busy', 'ENT_FACES_FAILED', 'refresh'],
+    ['faces_read_failed', 'ENT_FACES_FAILED', 'refresh'],
     ['face_action_changed', 'ENT_FACES_STALE', 'refresh'],
-    ['face_not_found', 'ENT_FACES_GONE', 'refresh'],
+    ['face_not_found', 'ENT_FACES_FAILED', 'refresh'],
     ['faces_disabled', 'ENT_FACES_DISABLED', 'settings'],
   ]) {
     let posts = 0;
@@ -272,7 +282,7 @@ module.exports = async function facesCases(manifestDir) {
       check(Boolean(button), `${code} offers ${next}`);
       await button.click();
       await settle();
-      if (next === 'retry') check(posts === 2, `${code} retries the same action`);
+      check(posts === 1, `${code} sends nothing again`);
     }
   }
 

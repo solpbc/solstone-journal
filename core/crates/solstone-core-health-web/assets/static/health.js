@@ -37,8 +37,9 @@
     HEALTH_GLANCE_DEVICES_UNKNOWN: 'journal.window.health.glance.glance.devices.delivery.from.some.of.your.devices',
     HEALTH_GLANCE_WORK_HELD: 'journal.window.health.glance.glance.work.some.queued.work.is.on.hold',
     HEALTH_GLANCE_WORK_RETRY: 'journal.window.health.glance.work.retry',
+    HEALTH_GLANCE_BRAIN_UNAVAILABLE: 'journal.window.health.visible.text.processing.status.unavailable',
     HEALTH_GLANCE_WORK_UNAVAILABLE: 'journal.window.health.glance.glance.work.queued.work.status.is.unavailable.right',
-    HEALTH_GLANCE_OK: 'journal.window.health.glance.glance.ok.the.journal.s.live.services.and',
+    HEALTH_GLANCE_OK: 'journal.window.home.health.ready',
     HEALTH_GLANCE_CHECKIN_STALE: 'journal.window.health.glance.checkin.stale',
     HEALTH_GLANCE_CHECKINS_STALE: 'journal.window.health.glance.checkins.stale',
     HEALTH_GLANCE_SERVICE_ATTENTION: 'journal.window.health.glance.service.attention',
@@ -54,29 +55,7 @@
   // failure to derive device delivery renders unavailable, never green.
   const GLANCE_DEVICES_ACTION = { href: '#registeredClientsCard', label: window.JournalI18n.render('journal.window.health.label.view.devices') };
 
-  let brainSnapshot = null;
   let backlogCopy = {};
-
-  const healthInfoReady = fetch('/app/health/api/info')
-    .then(r => {
-      if (!r.ok) throw new Error('info request failed');
-      return r.json();
-    })
-    .then(info => {
-      state.localHost = info.hostname;
-      state.localProgramsAvailable = info.local_tcp_programs === true;
-      state.hostCapabilities = info.host_capabilities || null;
-      brainSnapshot = info.brain || brainSnapshot;
-      updateObserve();
-      renderBrainHealth();
-      updateStatusSummary();
-    })
-    .catch(() => {
-      if (!state.connected) {
-        connectError = true;
-        updateStatusSummary();
-      }
-    });
 
   fetch('/app/stats/api/usage?day=' + todayKey())
     .then(r => {
@@ -102,10 +81,10 @@
     loadedAt: Date.now(),
     queuedWorkAuthoritySeen: false,
     backupConfigured: false,
-    backupView: { tone: 'unavailable', text: window.JournalI18n.render('journal.window.health.text.checking.backup.status') },
+    backupView: { tone: 'neutral', text: window.JournalI18n.render('journal.window.health.text.checking.backup.status') },
     integrity: null,
     journalDisk: null,
-    integrityBusy: false,
+    integrityBusy: false,        // An integrity action is out, or its question is open
     heldWorkSnapshot: null,
     heldWorkCurrent: false,
     thinkingRetryAt: null,
@@ -114,7 +93,6 @@
     cortexStatusAt: null,
     cortexSeen: false,
     registeredClients: null,
-    registeredClientsFailed: false,
     registeredClientsObservedAt: null,
     services: new Map(),        // Running services
     connected: false,
@@ -153,6 +131,8 @@
     deepLinkMode: false,
     lastLogFilter: null,        // Last rendered filter state for incremental append
     lastEventTs: null,           // Timestamp of last event from WebSocket
+    unheard: new Set(),          // Parts of the journal not heard since live updates were lost
+    unheardSince: null,          // When the stream carried on without them
   };
 
   const escapeHtml = (value) => window.AppServices.escapeHtml(value);
@@ -161,6 +141,7 @@
   const elements = {
     healthGlance: document.getElementById('healthGlance'),
     healthGlanceSentence: document.getElementById('healthGlanceSentence'),
+    healthGlanceNote: document.getElementById('healthGlanceNote'),
     glanceErrorsValue: document.getElementById('glanceErrorsValue'),
     glanceErrorsLabel: document.getElementById('glanceErrorsLabel'),
     serviceDots: document.getElementById('serviceDots'),
@@ -229,6 +210,200 @@
     ]);
   }
 
+  // What each read of the page last answered. `reading` alone says whether that
+  // still holds, and whatever shows it asks there as it is drawn: the card, its
+  // labels, the headline. An answer holds for three minutes, the time the work
+  // list goes by, and then for as long as nothing has put it in doubt: a lost
+  // link, or a later read without an answer. An error the journal answers with
+  // ends it at once. What isn't known is null, and undefined until a first read
+  // has ended.
+  const readings = new Map();
+  const HOLDS_MS = 180000;
+  let turns = 0;
+  function readingOf(name) {
+    if (!readings.has(name)) readings.set(name, { turn: 0, draw() {} });
+    return readings.get(name);
+  }
+  function reading(name) {
+    const { value, at, doubted } = readingOf(name);
+    return value && doubted && Date.now() - at >= HOLDS_MS ? null : value;
+  }
+
+  // `draw` shows what a read answered or, given null, that it isn't known.
+  function drawnBy(name, draw) {
+    readingOf(name).draw = draw;
+  }
+  function drawReadings() {
+    readings.forEach((last, name) => {
+      const value = reading(name);
+      if (value === last.drawn) return;
+      last.drawn = value;
+      try {
+        last.draw(value, last.error);
+      } catch (error) {
+        // What can't be drawn isn't known, and stops no other part.
+        logHealthError(error, `${name} could not be drawn`);
+        if (value) missed(name, error);
+      }
+    });
+  }
+
+  function answered(name, value, turn = turns) {
+    Object.assign(readingOf(name), { value, turn, at: Date.now(), doubted: false, error: null });
+    drawReadings();
+  }
+  // `error` is what the read ended with. Without one, nothing came.
+  function missed(name, error = null) {
+    const last = readingOf(name);
+    const refused = error && window.readOutcome(error) !== 'transient';
+    Object.assign(last, { value: refused ? null : last.value ?? null, doubted: true, error });
+    drawReadings();
+  }
+
+  // Reads one part of the page. Whoever asks for it while it is out shares the
+  // answer, and one asked for earlier never replaces a later one. One that is out
+  // for ten seconds puts the last answer in doubt, too. Out for thirty, it counts
+  // as missed until its answer comes.
+  function readPart(name, path, take = (payload) => payload, options) {
+    const last = readingOf(name);
+    if (last.out) return last.out;
+    const turn = turns += 1;
+    const timer = setTimeout(() => {
+      if (turn < last.turn) return;
+      last.doubted = true;
+      drawReadings();
+    }, 10000);
+    setTimeout(() => { if (last.out === out) missed(name); }, 30000);
+    if (!window.solContinuity.resting()) last.asked = true;
+    const out = (async () => {
+      let payload = null;
+      try {
+        payload = await window.apiJson(path, options);
+        if (turn > last.turn) answered(name, take(payload), turn);
+      } catch (error) {
+        last.asked = false;
+        // One asked for since tells more than this one's end.
+        if (turn >= last.turn && (!last.out || last.out === out)) missed(name, error);
+        // An answer without this part still tells a change what it asked.
+        if (!payload) throw error;
+      } finally {
+        clearTimeout(timer);
+        if (last.out === out) last.out = null;
+      }
+      settleOpen(payload);
+      return payload;
+    })();
+    last.out = out;
+    return out;
+  }
+  // From here on a read has to be asked for anew.
+  function unshare() {
+    readings.forEach((last) => { last.out = null; });
+  }
+
+  function readState() {
+    return readPart('state', '/app/health/api/state');
+  }
+
+  // Settings lists the facets there are, and what is in the trash. Only they
+  // say what became of a finding's file: the finding is also gone when something
+  // else listed, moved, repaired or took back the file.
+  const PROOFS = { facets: ['/app/settings/api/facets?all=true', 'facets'], trash: ['/app/settings/api/trash', 'items'] };
+  async function withProof(state, proof) {
+    const [saved, ...lists] = await Promise.all([state, ...proof.map(name => window.apiJson(PROOFS[name][0]).then(list => list[PROOFS[name][1]]))]);
+    if (!lists.every(Array.isArray)) throw new Error('invalid settings list');
+    return { ...saved, ...Object.fromEntries(proof.map((name, i) => [name, lists[i]])) };
+  }
+
+  // One change to the journal, sent once by this page. A browser can send it a
+  // second time by itself, and the answer is then the second one's. So `refused`
+  // leaves out what the journal says of a thing already gone, or in use: like a
+  // lost reply, that takes a read. When the reply is lost, writes.js
+  // looks for the change in what the journal holds. With `compare` that is read
+  // as the change is sent, too, and `shown` is told of both reads: what was
+  // there before the press doesn't speak for it. `proof` names the lists that
+  // `shown` needs besides the state. `late` tells what became of the change
+  // once the page has said that nobody knows.
+  async function changeHealth(url, body, { method = 'POST', compare = false, proof = [], late, ...change }) {
+    const sent = JSON.stringify(body);
+    const { subject, check, shown } = change;
+    let went = false;
+    let before = null;
+    let was = null;
+    const look = async () => (await Promise.all([check(), before]))[0];
+    const shows = (read) => (!compare || was !== null) && shown(read, was) === true;
+    const outcome = await window.SolWrites.settle(window.SolWrites.page(), {
+      intent: `${url} ${sent}`,
+      ...change,
+      ...(check && { shown: shows, check: look }),
+      late: late && ((told) => {
+        openChanges.delete(subject);
+        late(told);
+      }),
+      send: () => {
+        went = true;
+        openChanges.delete(subject);
+        unshare();
+        if (compare) before = check().then((read) => { was = read; }, () => {});
+        return window.SolWrites.page().read(url, {
+          method, headers: { 'Content-Type': 'application/json' }, body: sent, noAuthRedirect: true,
+        }).finally(unshare);
+      },
+    });
+    if (outcome.state === 'unconfirmed' && check && went) {
+      openChanges.set(subject, { shown: shows, proof, done: () => late({ state: 'saved' }) });
+    }
+    return outcome;
+  }
+
+  // The changes nobody could confirm. Every read of the page's own comes by
+  // here. When it shows one, the page says so where it said that nobody knows,
+  // and the next press starts afresh. The others keep their line.
+  const openChanges = new Map();
+  function settleOpen(read) {
+    openChanges.forEach(async (change, subject) => {
+      // The lists go with the state, not with every read.
+      if (change.proof.length && !read?.integrity) return;
+      try {
+        if (!change.shown(change.proof.length ? await withProof(read, change.proof) : read)) return;
+      } catch (error) {
+        return; // The next read asks again.
+      }
+      if (openChanges.get(subject) !== change) return;
+      openChanges.delete(subject);
+      window.SolWrites.settled(window.SolWrites.page(), subject);
+      change.done();
+    });
+  }
+
+  // What to say of a change that wasn't saved, or that nothing can vouch for.
+  function unsavedText({ state, error }, fallback) {
+    return window.SolWrites.unsettledText(state) || (error?.explained && error.serverMessage) || fallback;
+  }
+
+  // A timer's own work waits while the page is hidden, locked or cut off.
+  function unlessResting(fn) {
+    return () => { if (!window.solContinuity.resting()) fn(); };
+  }
+
+  // Opens another page. The router keeps this one until the journal answers.
+  // For an address it doesn't take, this one stays while the link is lost,
+  // because the other couldn't load.
+  function openPage(href) {
+    if (window.solRouter?.navigate?.(href) || window.appEvents.linkLost()) return;
+    window.location.href = href;
+  }
+
+  // Parts of the journal whose live reports, still drawn, may be out of date.
+  function unheard(part, live = state) {
+    return Boolean(live.unheard?.has(part));
+  }
+
+  // An import is heard by its own events, whichever other one is reported.
+  function importUnheard(imp, live = state) {
+    return unheard('importer', live) || Boolean(live.unheardSince && (imp.lastSeen || 0) < live.unheardSince);
+  }
+
   function logHealthError(error, context) {
     if (window.logError) {
       window.logError(error, { context });
@@ -266,26 +441,33 @@
     backupReadPending = true;
     const controller = new AbortController();
     const timeout = setTimeout(() => controller.abort(), 10000);
-    let snapshot = null;
     try {
       const payload = await getJson('/app/backup/status', { signal: controller.signal });
-      if (payload?.success === true) snapshot = payload;
+      if (payload?.success !== true) throw new Error('invalid backup status');
+      // A read started on a removed workspace cannot repaint its replacement.
+      if (section.isConnected) answered('backup', payload);
     } catch (error) {
       logHealthError(error, 'backup status fetch failed');
+      if (section.isConnected) missed('backup', controller.signal.aborted ? null : error);
     } finally {
       clearTimeout(timeout);
       backupReadPending = false;
     }
-    // A read started on a removed workspace cannot repaint its replacement.
-    if (!section.isConnected) return;
-    state.backupConfigured = Boolean(snapshot && snapshot.enabled === true);
-    state.backupView = window.BackupStatus.renderSummary(section.querySelector('[data-backup-summary]'), snapshot);
-    window.BackupStatus.renderFacts(section.querySelector('[data-backup-facts]'), snapshot);
-    if (typeof renderIntegrityCard === 'function' && state.integrity !== null) {
-      renderIntegrityCard(state.integrity, state.journalDisk);
+  }
+
+  drawnBy('backup', (snapshot) => {
+    state.backupView = window.BackupStatus.renderSummary(backupSection.querySelector('[data-backup-summary]'), snapshot);
+    // The facts are dated records, so the last ones stay under a summary that
+    // says the status is unavailable.
+    if (snapshot || !readingOf('backup').at) {
+      window.BackupStatus.renderFacts(backupSection.querySelector('[data-backup-facts]'), snapshot);
+    }
+    if (snapshot) {
+      state.backupConfigured = snapshot.enabled === true;
+      if (typeof drawIntegrity === 'function' && state.integrity) drawIntegrity();
     }
     updateStatusSummary();
-  }
+  });
 
   function focusBackupDetails() {
     if (window.location.hash === '#backup' && backupSection?.isConnected) {
@@ -531,6 +713,35 @@
   let speechApplicableLatched = document.getElementById('speechSetup')?.dataset.applicable === 'true';
   let speechAttempt = 0;
 
+  function speechSetupUnknown() {
+    clearSpeechBytes();
+    if (!speechApplicableLatched) {
+      hideSpeechSetup();
+      return;
+    }
+    renderSpeechSetup({
+      applicable: true,
+      visible: true,
+      state: 'unavailable',
+      tone: 'unavailable',
+      bytes_received: null,
+      bytes_total: null,
+      cause: null,
+      recovery_representable: false,
+      command: null,
+    });
+  }
+
+  drawnBy('speech-setup', (payload) => {
+    if (!payload) {
+      speechSetupUnknown();
+      return;
+    }
+    speechApplicableLatched = payload.applicable;
+    if (!payload.applicable || payload.visible === false) hideSpeechSetup();
+    else renderSpeechSetup(payload);
+  });
+
   async function loadSpeechSetup() {
     if (state.hostCapabilities?.terminal_speech_setup === false) {
       speechApplicableLatched = false;
@@ -547,22 +758,8 @@
       if (settled || attempt !== speechAttempt) return;
       settled = true;
       controller.abort();
-      clearSpeechBytes();
       speechReadPending = false;
-      if (!card.isConnected) return;
-      if (speechApplicableLatched) {
-        renderSpeechSetup({
-          applicable: true,
-          visible: true,
-          state: 'unavailable',
-          tone: 'unavailable',
-          bytes_received: null,
-          bytes_total: null,
-          cause: null,
-          recovery_representable: false,
-          command: null,
-        });
-      }
+      if (card.isConnected) missed('speech-setup');
     }, 10000);
 
     try {
@@ -577,44 +774,15 @@
       settled = true;
       clearTimeout(timeout);
       speechReadPending = false;
-
-      if (payload.applicable === false) {
-        speechApplicableLatched = false;
-        hideSpeechSetup();
-        return;
-      }
-
-      speechApplicableLatched = true;
-
-      if (payload.visible === false) {
-        hideSpeechSetup();
-        return;
-      }
-
-      renderSpeechSetup(payload);
+      answered('speech-setup', payload);
     } catch (error) {
       if (settled || attempt !== speechAttempt) return;
       settled = true;
       clearTimeout(timeout);
-      clearSpeechBytes();
       speechReadPending = false;
       if (!card.isConnected) return;
       logHealthError(error, 'speech setup fetch failed');
-      if (speechApplicableLatched) {
-        renderSpeechSetup({
-          applicable: true,
-          visible: true,
-          state: 'unavailable',
-          tone: 'unavailable',
-          bytes_received: null,
-          bytes_total: null,
-          cause: null,
-          recovery_representable: false,
-          command: null,
-        });
-      } else {
-        hideSpeechSetup();
-      }
+      missed('speech-setup', error);
     } finally {
       clearTimeout(timeout);
       if (attempt === speechAttempt && !settled) {
@@ -628,9 +796,13 @@
     if (!section) return;
     await healthInfoReady;
     if (!state.localProgramsAvailable) { section.hidden = true; return; }
-    try {
-      const data = await window.apiJson('/app/health/api/local-programs');
-      const host = section.querySelector('[data-local-programs]');
+    await readPart('local-programs', '/app/health/api/local-programs').catch(() => {});
+  }
+
+  drawnBy('local-programs', (data) => {
+    const section = document.getElementById('localPrograms');
+    const host = section.querySelector('[data-local-programs]');
+    if (data) {
       host.replaceChildren();
       for (const item of data.items) {
         const row = document.createElement('p');
@@ -639,12 +811,15 @@
         host.appendChild(row);
       }
       if (!data.items.length) host.textContent = window.JournalI18n.render('journal.window.health.visible.text.none.since.this.journal.started');
-      section.hidden = false;
-    } catch (_) {
-      section.querySelector('[data-local-programs]').textContent = window.JournalI18n.render('journal.window.health.visible.text.this.list.could.not.be.read');
-      section.hidden = false;
+    } else {
+      // The last list stays, with the word that it may be out of date.
+      if (!readingOf('local-programs').at) host.replaceChildren();
+      const note = document.createElement('p');
+      note.textContent = window.JournalI18n.render('journal.window.health.visible.text.this.list.could.not.be.read');
+      host.appendChild(note);
     }
-  }
+    section.hidden = false;
+  });
 
   function formatSpeechPacksBytes(bytes) {
     const n = Number(bytes);
@@ -678,6 +853,8 @@
   }
 
   function syncSpeechPacksPoller(items) {
+    // A read that failed doesn't say that a download has ended.
+    if (Array.isArray(items) && items.length > 0 && items.every(item => item?.state === 'unknown')) return;
     const active = Array.isArray(items) && items.some(item =>
       item
       && (item.state === 'downloading'
@@ -688,7 +865,7 @@
     const card = document.getElementById('brain');
     if (active && card?.isConnected && !document.hidden) {
       if (!speechPacksPollTimer) {
-        speechPacksPollTimer = setInterval(() => loadSpeechPacks(), 3000);
+        speechPacksPollTimer = setInterval(unlessResting(loadSpeechPacks), 3000);
       }
     } else {
       stopSpeechPacksPoller();
@@ -1017,6 +1194,29 @@
     syncSpeechPacksPoller(items);
   }
 
+  function speechPacksUnknown() {
+    if (!speechPacksApplicableLatched) {
+      hideSpeechPacks();
+      return;
+    }
+    renderSpeechPacks({
+      applicable: true,
+      visible: true,
+      overall_tone: 'unavailable',
+      items: [{ tag: '', autonym: '', state: 'unknown', update_status: 'none', tone: 'unavailable', waiting_count: 0 }],
+    });
+  }
+
+  drawnBy('speech-packs', (payload) => {
+    if (!payload) {
+      speechPacksUnknown();
+      return;
+    }
+    speechPacksApplicableLatched = payload.applicable;
+    if (!payload.applicable || payload.visible === false || !payload.items?.length) hideSpeechPacks();
+    else renderSpeechPacks(payload);
+  });
+
   async function loadSpeechPacks() {
     const card = document.getElementById('brain');
     if (!card?.isConnected || document.hidden || speechPacksReadPending) return;
@@ -1029,15 +1229,7 @@
       settled = true;
       controller.abort();
       speechPacksReadPending = false;
-      if (!card.isConnected) return;
-      if (speechPacksApplicableLatched) {
-        renderSpeechPacks({
-          applicable: true,
-          visible: true,
-          overall_tone: 'unavailable',
-          items: [{ tag: '', autonym: '', state: 'unknown', update_status: 'none', tone: 'unavailable', waiting_count: 0 }],
-        });
-      }
+      if (card.isConnected) missed('speech-packs');
     }, 10000);
 
     try {
@@ -1050,20 +1242,7 @@
       settled = true;
       clearTimeout(timeout);
       speechPacksReadPending = false;
-
-      if (payload.applicable === false) {
-        speechPacksApplicableLatched = false;
-        hideSpeechPacks();
-        return;
-      }
-
-      speechPacksApplicableLatched = true;
-      if (payload.visible === false || !Array.isArray(payload.items) || payload.items.length === 0) {
-        hideSpeechPacks();
-        return;
-      }
-
-      renderSpeechPacks(payload);
+      answered('speech-packs', payload);
     } catch (error) {
       if (settled || attempt !== speechPacksAttempt) return;
       settled = true;
@@ -1076,16 +1255,7 @@
         return;
       }
       logHealthError(error, 'speech packs fetch failed');
-      if (speechPacksApplicableLatched) {
-        renderSpeechPacks({
-          applicable: true,
-          visible: true,
-          overall_tone: 'unavailable',
-          items: [{ tag: '', autonym: '', state: 'unknown', update_status: 'none', tone: 'unavailable', waiting_count: 0 }],
-        });
-      } else {
-        hideSpeechPacks();
-      }
+      missed('speech-packs', error);
     } finally {
       clearTimeout(timeout);
       if (attempt === speechPacksAttempt && !settled) {
@@ -1146,11 +1316,13 @@
   }
 
   function syncOcrPackPoller(state) {
+    // A read that failed doesn't say that a download has ended.
+    if (state === 'unknown') return;
     const active = state === 'downloading' || state === 'verifying';
     const card = document.getElementById('brain');
     if (active && card?.isConnected && !document.hidden) {
       if (!ocrPackPollTimer) {
-        ocrPackPollTimer = setInterval(() => loadOcrPackHealth(), 3000);
+        ocrPackPollTimer = setInterval(unlessResting(loadOcrPackHealth), 3000);
       }
     } else {
       stopOcrPackPoller();
@@ -1349,6 +1521,31 @@
     syncOcrPackPoller(state);
   }
 
+  function ocrPackUnknown() {
+    if (!ocrPackApplicableLatched) {
+      hideOcrPackHealth();
+      return;
+    }
+    renderOcrPackHealth({
+      applicable: true,
+      visible: true,
+      language_tag: ocrPackLatchedLangTag || 'hi',
+      state: 'unknown',
+    });
+  }
+
+  drawnBy('ocr-packs', (payload) => {
+    if (!payload) {
+      ocrPackUnknown();
+      return;
+    }
+    ocrPackApplicableLatched = payload.applicable;
+    if (!payload.applicable) ocrPackLatchedLangTag = '';
+    else if (payload.language_tag) ocrPackLatchedLangTag = String(payload.language_tag);
+    if (!payload.applicable || payload.visible === false) hideOcrPackHealth();
+    else renderOcrPackHealth(payload);
+  });
+
   async function loadOcrPackHealth() {
     const card = document.getElementById('brain');
     if (!card?.isConnected || document.hidden || ocrPackReadPending) return;
@@ -1361,15 +1558,7 @@
       settled = true;
       controller.abort();
       ocrPackReadPending = false;
-      if (!card.isConnected) return;
-      if (ocrPackApplicableLatched) {
-        renderOcrPackHealth({
-          applicable: true,
-          visible: true,
-          language_tag: ocrPackLatchedLangTag || 'hi',
-          state: 'unknown',
-        });
-      }
+      if (card.isConnected) missed('ocr-packs');
     }, 10000);
 
     try {
@@ -1382,22 +1571,7 @@
       settled = true;
       clearTimeout(timeout);
       ocrPackReadPending = false;
-
-      if (payload.applicable === false) {
-        ocrPackApplicableLatched = false;
-        ocrPackLatchedLangTag = '';
-        hideOcrPackHealth();
-        return;
-      }
-
-      ocrPackApplicableLatched = true;
-      if (payload.language_tag) ocrPackLatchedLangTag = String(payload.language_tag);
-      if (payload.visible === false) {
-        hideOcrPackHealth();
-        return;
-      }
-
-      renderOcrPackHealth(payload);
+      answered('ocr-packs', payload);
     } catch (error) {
       if (settled || attempt !== ocrPackAttempt) return;
       settled = true;
@@ -1410,16 +1584,7 @@
         return;
       }
       logHealthError(error, 'ocr packs fetch failed');
-      if (ocrPackApplicableLatched) {
-        renderOcrPackHealth({
-          applicable: true,
-          visible: true,
-          language_tag: ocrPackLatchedLangTag || 'hi',
-          state: 'unknown',
-        });
-      } else {
-        hideOcrPackHealth();
-      }
+      missed('ocr-packs', error);
     } finally {
       clearTimeout(timeout);
       if (attempt === ocrPackAttempt && !settled) {
@@ -1435,6 +1600,9 @@
     loadSpeechSetup();
     loadSpeechPacks();
     loadOcrPackHealth();
+    // These two are read once, and again only while the last answer is in doubt.
+    if (readingOf('brain').doubted) loadHealthInfo();
+    if (readingOf('state').doubted) loadHealthState();
   }
 
   function clearHealthStateError() {
@@ -1445,11 +1613,9 @@
   }
 
   function renderHealthStateError(error) {
+    if (error) logHealthError(error, 'health state fetch failed');
     const errorHost = document.querySelector('[data-health-state-error]');
-    if (!errorHost) {
-      logHealthError(error, 'health state fetch failed');
-      return;
-    }
+    if (!errorHost) return;
     errorHost.hidden = false;
     if (window.SurfaceState) {
       errorHost.innerHTML = window.SurfaceState.error({
@@ -1464,9 +1630,11 @@
       errorHost.innerHTML = `<button type="button" class="surface-state-retry">${window.JournalI18n.renderHtml('journal.window.health.button.label.try.again')}</button>`;
     }
     errorHost.querySelector('.surface-state-retry')?.addEventListener('click', () => {
+      clearHealthStateError();
+      // Said again if this one fails as well.
+      readingOf('state').drawn = undefined;
       loadHealthState();
     });
-    logHealthError(error, 'health state fetch failed');
   }
 
   // "1 day is still catching up" named no day and went nowhere. When the day is
@@ -1682,21 +1850,11 @@
     }
   }
 
-  async function loadMediaBacklog() {
-    try {
-      let payload;
-      if (window.apiJson) {
-        payload = await window.apiJson('/app/health/api/media-backlog', { noAuthRedirect: true });
-      } else {
-        const response = await fetch('/app/health/api/media-backlog', { headers: { Accept: 'application/json' } });
-        if (!response.ok) throw new Error('summary fetch failed');
-        payload = await response.json();
-      }
-      renderMediaBacklog(payload?.segment_backlog?.not_sensed, false);
-    } catch {
-      renderMediaBacklog(0, true);
-    }
+  function loadMediaBacklog() {
+    return readPart('media-backlog', '/app/health/api/media-backlog', undefined, { noAuthRedirect: true }).catch(() => {});
   }
+
+  drawnBy('media-backlog', (payload) => renderMediaBacklog(payload?.segment_backlog?.not_sensed, !payload));
 
   function renderWorkProgress(work) {
     const section = document.getElementById('workProgress');
@@ -1836,21 +1994,34 @@
         : window.JournalI18n.render('journal.window.health.work.allow.confirm.body.generic');
     }
     const submitAllowOlder = async () => {
+      const pressed = confirmBtn || button;
+      if (window.SolFocus.isBusy(pressed)) return;
       const result = section.querySelector('[data-work-action-result]');
-      result.hidden = false;
-      result.textContent = window.JournalI18n.render('journal.window.health.visible.text.saving.your.choice');
-      try {
-        const response = await fetch('/app/settings/api/config', {
-          method: 'PUT', headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({ section: 'processing', data: { history_confirmed: true } }),
-        });
-        if (!response.ok) throw new Error('save failed');
+      const tell = async (outcome) => {
+        if (outcome.state === 'dropped') return;
+        if (outcome.state !== 'saved') {
+          result.textContent = unsavedText(outcome, window.JournalI18n.render('journal.window.health.visible.text.your.choice.could.not.be.saved'));
+          return;
+        }
         if (confirmBox) confirmBox.hidden = true;
         result.textContent = window.JournalI18n.render('journal.window.health.visible.text.older.work.is.allowed.to.use');
-        await loadHealthState();
-      } catch {
-        result.textContent = window.JournalI18n.render('journal.window.health.visible.text.your.choice.could.not.be.saved');
-      }
+        if ('value' in outcome) await loadHealthState();
+      };
+      window.SolFocus.setBusy(pressed, true);
+      result.hidden = false;
+      result.textContent = window.JournalI18n.render('journal.window.health.visible.text.saving.your.choice');
+      const outcome = await changeHealth('/app/settings/api/config', { section: 'processing', data: { history_confirmed: true } }, {
+        method: 'PUT',
+        subject: 'allow-older',
+        kind: 'allow-older',
+        repeatable: true,
+        refused: ['missing_request_body', 'invalid_config_value', 'missing_required_field'],
+        check: readState,
+        shown: (saved) => saved?.work?.history_confirmed === true,
+        late: tell,
+      });
+      window.SolFocus.setBusy(pressed, false);
+      await tell(outcome);
     };
     if (confirmBox && confirmBtn && cancelBtn) {
       button.onclick = () => openAllowConfirm({ scroll: false });
@@ -1932,25 +2103,30 @@
     const toggle = block.querySelector('[data-work-backfill-toggle]');
     toggle.textContent = window.JournalI18n.render(paused
       ? 'journal.window.health.work.backfill.resume' : 'journal.window.health.work.backfill.pause');
-    toggle.disabled = false;
     toggle.onclick = async () => {
+      if (window.SolFocus.isBusy(toggle)) return;
       const result = block.querySelector('[data-work-backfill-result]');
-      toggle.disabled = true;
+      const tell = async (outcome) => {
+        if (outcome.state === 'dropped') return;
+        result.hidden = outcome.state === 'saved';
+        result.textContent = outcome.state === 'saved' ? ''
+          : unsavedText(outcome, window.JournalI18n.render('journal.window.health.visible.text.your.choice.could.not.be.saved'));
+        if ('value' in outcome) await loadHealthState();
+      };
+      window.SolFocus.setBusy(toggle, true);
       result.hidden = true;
       result.textContent = '';
-      try {
-        const response = await fetch('/app/health/api/work/pause-backfill', {
-          method: 'POST', headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({ paused: !paused }),
-        });
-        if (!response.ok) throw new Error('save failed');
-        await loadHealthState();
-      } catch {
-        result.hidden = false;
-        result.textContent = window.JournalI18n.render('journal.window.health.visible.text.your.choice.could.not.be.saved');
-      } finally {
-        toggle.disabled = false;
-      }
+      const outcome = await changeHealth('/app/health/api/work/pause-backfill', { paused: !paused }, {
+        subject: 'pause-older',
+        kind: 'pause-older',
+        repeatable: true,
+        refused: ['missing_required_field'],
+        check: readState,
+        shown: (saved) => saved?.work?.backfill?.paused === !paused,
+        late: tell,
+      });
+      await tell(outcome);
+      window.SolFocus.setBusy(toggle, false);
     };
     return true;
   }
@@ -1986,38 +2162,36 @@
       : window.JournalI18n.render('journal.window.health.work.unchecked.days', [['days', named]]);
   }
 
-  let healthStateRequest = null;
   function loadHealthState() {
-    if (!healthStateRequest) {
-      healthStateRequest = readHealthState().finally(() => { healthStateRequest = null; });
-    }
-    return healthStateRequest;
+    // This independent detail must not compete with the initial index read.
+    return readState().catch(() => {}).then(() => { loadMediaBacklog(); });
   }
 
-  async function readHealthState() {
-    clearHealthStateError();
-    try {
-      const payload = await getJson('/app/health/api/state');
-      renderStoragePrivacy(payload.storage_privacy);
-      renderWorkProgress(payload.work);
-      state.searchIndex = payload.search_index || null;
-      state.integrity = payload.integrity ?? null;
-      state.journalDisk = payload.journal_disk ?? null;
-      renderIntegrityCard(payload.integrity, payload.journal_disk);
-      renderBacklogState(payload.backlog, payload.search_index);
-      renderAgentErrorsState(payload.agent_errors);
-      reportHealthReady('content');
-    } catch (error) {
-      if (!state.integrity) {
-        renderIntegrityCard(null, null);
-      }
+  drawnBy('state', (saved, error) => {
+    if (!saved) {
       renderHealthStateError(error);
+      const line = document.querySelector('#backlogVerdict .backlog-verdict-line');
+      if (line) line.textContent = window.JournalI18n.render('journal.window.health.glance.glance.work.queued.work.status.is.unavailable.right');
+      ['.backlog-search-line', '.backlog-search-note'].forEach((part) => {
+        const search = document.querySelector(`#backlogVerdict ${part}`);
+        if (search) search.hidden = true;
+      });
+      drawIntegrity();
+      if (state.work) renderWorkProgress(state.work);
+      updateStatusSummary();
       reportHealthReady('error');
-    } finally {
-      // This independent detail must not compete with the initial index read.
-      loadMediaBacklog();
+      return;
     }
-  }
+    renderStoragePrivacy(saved.storage_privacy);
+    renderWorkProgress(saved.work);
+    state.searchIndex = saved.search_index || null;
+    state.journalDisk = saved.journal_disk ?? null;
+    keepReceipt(saved.integrity);
+    drawIntegrity();
+    renderBacklogState(saved.backlog, saved.search_index);
+    renderAgentErrorsState(saved.agent_errors);
+    reportHealthReady('content');
+  });
 
   function renderStoragePrivacy(privacy) {
     state.storagePrivacy = privacy || null;
@@ -2030,20 +2204,33 @@
     button.hidden = privacy.consented || privacy.unavailable;
     section.style.background = privacy.consented ? '' : 'var(--warn-wash)';
     button.onclick = async () => {
+      if (window.SolFocus.isBusy(button)) return;
       const result = section.querySelector('[data-storage-privacy-result]');
-      button.disabled = true;
+      const tell = async (outcome) => {
+        if (outcome.state === 'dropped') return;
+        result.hidden = outcome.state === 'saved';
+        if (outcome.state !== 'saved') {
+          result.textContent = unsavedText(outcome, window.JournalI18n.render('journal.window.health.visible.text.your.choice.could.not.be.saved.variant2'));
+        } else if (outcome.value?.message) {
+          renderStoragePrivacy(outcome.value);
+          updateStatusSummary();
+        } else if ('value' in outcome) {
+          await loadHealthState();
+        }
+      };
+      window.SolFocus.setBusy(button, true);
       result.hidden = true;
-      try {
-        const saved = await getJson('/app/health/api/storage-privacy/consent', {
-          method: 'POST', headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({ filesystem_type: privacy.filesystem_type }),
-        });
-        renderStoragePrivacy(saved);
-        updateStatusSummary();
-      } catch (error) {
-        result.textContent = error.error || window.JournalI18n.render('journal.window.health.visible.text.your.choice.could.not.be.saved.variant2');
-        result.hidden = false;
-      } finally { button.disabled = false; }
+      const outcome = await changeHealth('/app/health/api/storage-privacy/consent', { filesystem_type: privacy.filesystem_type }, {
+        subject: 'storage-privacy',
+        kind: 'storage-privacy',
+        repeatable: true,
+        refused: [409],
+        check: readState,
+        shown: (saved) => saved?.storage_privacy?.consented === true,
+        late: tell,
+      });
+      window.SolFocus.setBusy(button, false);
+      await tell(outcome);
     };
   }
 
@@ -2250,88 +2437,136 @@
     return Boolean(approved);
   }
 
-  async function postIntegrityJson(url, body, triggerBtn, busyLabel, doneMessage, errorKey, onDone) {
-    if (state.integrityBusy) return;
-    state.integrityBusy = true;
-    const host = triggerBtn?.closest?.('[data-integrity-host]') || null;
-    const idleLabel = triggerBtn ? triggerBtn.textContent : '';
-    if (triggerBtn) {
-      triggerBtn.disabled = true;
-      triggerBtn.setAttribute('aria-busy', 'true');
-      if (busyLabel) triggerBtn.textContent = busyLabel;
-    }
+  // How long a scan or a check of the originals may run before its answer is
+  // given up on: the journal's own limit for the longer one.
+  const INTEGRITY_LIMIT_MS = 300000;
+
+  // A read that began before an action can answer after it, with a receipt from
+  // before it. One that names no time has no age to go by.
+  function receiptTime(receipt) {
+    return Math.max(Number(receipt?.checked_at_ms) || 0, Number(receipt?.checksums?.verified_at_ms) || 0);
+  }
+  function keepReceipt(receipt) {
+    if (receiptTime(receipt) && receiptTime(receipt) < receiptTime(state.integrity)) return;
+    state.integrity = receipt ?? null;
+  }
+
+  // The card waits while an action is out or its question is open: the button
+  // that was pressed is on it. Only one runs at a time, and the other buttons
+  // are marked unavailable until it ends.
+  function drawIntegrity() {
+    if (!state.integrityBusy) renderIntegrityCard(state.integrity, state.journalDisk);
+  }
+  function holdIntegrity(held) {
+    state.integrityBusy = held;
+    document.querySelectorAll('[data-integrity-action]').forEach(btn => window.SolFocus.setBusy(btn, held));
+    if (!held) drawIntegrity();
+  }
+
+  // The trash row this finding's file would get, with all the finding knows of
+  // it. A row names a segment and audio or screen, or an upload, and no path.
+  function trashRow(finding) {
+    const { kind, day, stream, segment, file } = finding;
+    if (kind === 'undeclared_facet') return { kind: 'facet', name: finding.facet };
+    if (kind === 'quarantined_ingest') return { kind, day, segment, file, bytes: finding.size_bytes };
+    return { kind: 'originals', day, stream, segment, modalities: /\.(flac|opus|ogg|m4a|mp3|wav)$/i.test(file) ? 'audio' : 'screen',
+      bytes: kind === 'zero_byte_original' ? 0 : undefined };
+  }
+
+  // Proof that this finding's file went to the trash: its row is there and
+  // wasn't when the change was sent. When the finding doesn't know the size,
+  // another one would get the same row, or a later scan still lists it, the row
+  // could be another file's.
+  function movedToTrash(finding) {
+    const wanted = Object.entries(trashRow(finding));
+    const same = (row) => wanted.every(([key, value]) => value !== undefined && String(row[key]) === String(value));
+    const others = (state.integrity?.findings || []).filter(item => item.path !== finding.path);
+    const listed = ({ findings = [] }) => findings.some(item => item.kind === finding.kind && item.path === finding.path);
+    return ({ integrity, trash }, was) => !others.some(item => same(trashRow(item)))
+      && !(receiptTime(integrity) > receiptTime(was.integrity) && listed(integrity))
+      && trash.some(row => same(row) && !was.trash.some(old => old.id === row.id));
+  }
+
+  // `change` is how writes.js settles this action. `shown` is asked about the
+  // state and the lists named in `proof`; without it only the reply confirms
+  // the action. `already` is the refusal that means it was done before.
+  let integrityPresses = 0;
+  async function postIntegrityJson(url, body, triggerBtn, busyLabel, doneMessage, change, onDone) {
+    const press = integrityPresses += 1;
+    const {
+      failed = 'journal.window.health.integrity.action.failed', shown = () => false, already, ...settling
+    } = change;
+    const host = triggerBtn.closest('[data-integrity-host]');
+    const idleLabel = triggerBtn.textContent;
+    if (busyLabel) triggerBtn.textContent = busyLabel;
     setIntegrityStatus('');
     if (host) integrityHostStatus(host);
-    try {
-      const response = await fetch(url, {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
-        body: JSON.stringify(body || {}),
-      });
-      const payload = await response.json().catch(() => null);
-      if (!response.ok) {
-        throw new Error(payload?.error?.message || payload?.message || `HTTP ${response.status}`);
+
+    const tell = (outcome) => {
+      if (outcome.state === 'dropped') return;
+      const told = outcome.value?.integrity;
+      const done = outcome.state === 'saved' && (!('value' in outcome) || Boolean(told && typeof told === 'object'));
+      const held = document.activeElement === triggerBtn;
+      if (told && typeof told === 'object') {
+        keepReceipt(told);
+        state.journalDisk = told.journal_disk || state.journalDisk;
       }
-      onDone?.record(doneMessage, payload?.integrity);
-      if (payload && payload.integrity && typeof payload.integrity === 'object') {
-        state.integrity = payload.integrity;
-        if (payload.integrity.journal_disk) {
-          state.journalDisk = payload.integrity.journal_disk;
-        }
-        renderIntegrityCard(state.integrity, state.journalDisk);
-        if (typeof updateStatusSummary === 'function') updateStatusSummary();
+      if (done) onDone?.record(doneMessage, state.integrity);
+      drawIntegrity();
+      updateStatusSummary();
+      const section = document.getElementById('integrity');
+      window.SolFocus.refocus(document, held, [
+        section?.querySelector(`#integrityActions [data-integrity-action="${triggerBtn.dataset.integrityAction}"]`), section,
+      ]);
+      if (done) {
+        if (onDone) onDone.show(held);
+        // The line at the top is the last press's.
+        else if (doneMessage || press === integrityPresses) showIntegrityResult(host, doneMessage);
+        return;
       }
-      if (onDone) onDone.show();
-      else if (doneMessage) showIntegrityResult(host, doneMessage);
-    } catch (error) {
-      if (typeof logHealthError === 'function') logHealthError(error, `integrity action ${url}`);
-      showIntegrityResult(host, window.JournalI18n.render(errorKey || 'journal.window.health.integrity.action.failed'), true);
-      if (triggerBtn && triggerBtn.isConnected) {
-        triggerBtn.disabled = false;
-        triggerBtn.removeAttribute('aria-busy');
-        triggerBtn.textContent = idleLabel;
-      }
-    } finally {
-      state.integrityBusy = false;
+      if (outcome.error) logHealthError(outcome.error, `integrity action ${url}`);
+      const said = window.SolWrites.unsettledText(outcome.state === 'saved' ? 'unconfirmed' : outcome.state)
+        || (outcome.state === 'denied' && outcome.error.explained && outcome.error.serverMessage);
+      showIntegrityResult(host, said || window.JournalI18n.render(failed), true);
+    };
+
+    const { proof = [] } = settling;
+    let outcome = await changeHealth(url, body, {
+      limitMs: INTEGRITY_LIMIT_MS,
+      check: () => withProof(readState(), proof),
+      shown,
+      late: tell,
+      ...settling,
+    });
+    if (already && outcome.state === 'refused' && outcome.error.reasonCode === already) {
+      outcome = { state: 'saved' };
+      await readState().catch(() => {});
     }
+    triggerBtn.textContent = idleLabel;
+    holdIntegrity(false);
+    tell(outcome);
   }
 
   async function postIntegritySearchAction(url, triggerBtn) {
-    if (state.integrityBusy) return;
-    state.integrityBusy = true;
-    const host = triggerBtn?.closest?.('[data-integrity-host]') || null;
-    const idleLabel = triggerBtn ? triggerBtn.textContent : '';
-    if (triggerBtn) {
-      triggerBtn.disabled = true;
-      triggerBtn.setAttribute('aria-busy', 'true');
-      triggerBtn.textContent = window.JournalI18n.render('journal.window.health.integrity.action.working');
-    }
+    const host = triggerBtn.closest('[data-integrity-host]');
+    const idleLabel = triggerBtn.textContent;
+    triggerBtn.textContent = window.JournalI18n.render('journal.window.health.integrity.action.working');
     setIntegrityStatus('');
-    try {
-      const response = await fetch(url, {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
-        body: '{}',
-      });
-      if (response.status === 409) {
-        showIntegrityResult(host, window.JournalI18n.render('journal.window.health.integrity.finding.search.running'));
+    const tell = (outcome) => {
+      if (outcome.state === 'dropped') return;
+      if (outcome.state === 'saved' && outcome.value?.status === 'queued') {
+        showIntegrityResult(host, window.JournalI18n.render('journal.window.health.integrity.finding.search.queued'));
         return;
       }
-      if (!response.ok) {
-        throw new Error(`HTTP ${response.status}`);
-      }
-      showIntegrityResult(host, window.JournalI18n.render('journal.window.health.integrity.finding.search.queued'));
-    } catch (error) {
-      if (typeof logHealthError === 'function') logHealthError(error, `integrity search action ${url}`);
-      showIntegrityResult(host, window.JournalI18n.render('journal.window.health.integrity.action.failed'), true);
-    } finally {
-      state.integrityBusy = false;
-      if (triggerBtn && triggerBtn.isConnected) {
-        triggerBtn.disabled = false;
-        triggerBtn.removeAttribute('aria-busy');
-        triggerBtn.textContent = idleLabel;
-      }
-    }
+      if (outcome.error) logHealthError(outcome.error, `integrity search action ${url}`);
+      showIntegrityResult(host, unsavedText({ ...outcome, state: outcome.state === 'saved' ? 'unconfirmed' : outcome.state },
+        window.JournalI18n.render('journal.window.health.integrity.action.failed')), true);
+    };
+    // Nothing the page can read says whether an update was asked for.
+    const outcome = await changeHealth(url, {}, { subject: url, kind: 'search-update', late: tell });
+    triggerBtn.textContent = idleLabel;
+    holdIntegrity(false);
+    tell(outcome);
   }
 
   function makeIntegrityLink(href, label) {
@@ -2348,7 +2583,15 @@
     btn.className = variant ? `integrity-btn integrity-btn--${variant}` : 'integrity-btn';
     if (actionName) btn.dataset.integrityAction = actionName;
     btn.textContent = label;
-    btn.addEventListener('click', () => onClick(btn));
+    btn.addEventListener('click', async () => {
+      if (state.integrityBusy) return;
+      holdIntegrity(true);
+      try {
+        await onClick(btn);
+      } finally {
+        if (state.integrityBusy) holdIntegrity(false);
+      }
+    });
     return btn;
   }
 
@@ -2454,6 +2697,7 @@
                 window.JournalI18n.render('journal.window.health.integrity.finding.damaged.transcript.done', [
                   ['quantity', window.JournalI18n.cardinalQuantity(damaged)],
                 ]),
+                { subject: `finding:${finding.path}`, kind: 'set-aside', refused: ['invalid_request', 'invalid_path'] },
               );
             },
           ));
@@ -2514,6 +2758,7 @@
                 btn,
                 window.JournalI18n.render('journal.window.health.integrity.action.working'),
                 window.JournalI18n.render('journal.window.health.integrity.finding.missing.original.done'),
+                { subject: `finding:${finding.path}`, kind: 'record-missing', refused: ['invalid_request', 'invalid_path'] },
               );
             },
           ));
@@ -2583,6 +2828,14 @@
                 btn,
                 window.JournalI18n.render('journal.window.health.integrity.action.working'),
                 window.JournalI18n.render('journal.window.health.integrity.finding.trash.original.done'),
+                {
+                  subject: `finding:${finding.path}`,
+                  kind: 'trash-original',
+                  refused: ['invalid_request', 'invalid_path', 'original_not_damaged'],
+                  proof: ['trash'],
+                  compare: true,
+                  shown: movedToTrash(finding),
+                },
               );
             },
           ));
@@ -2627,6 +2880,14 @@
                 btn,
                 window.JournalI18n.render('journal.window.health.integrity.action.working'),
                 window.JournalI18n.render('journal.window.health.integrity.finding.quarantined.ingest.done'),
+                {
+                  subject: `finding:${finding.path}`,
+                  kind: 'trash-quarantined',
+                  refused: ['invalid_request', 'invalid_path'],
+                  proof: ['trash'],
+                  compare: true,
+                  shown: movedToTrash(finding),
+                },
               );
             },
           ));
@@ -2820,20 +3081,22 @@
     }
     const actions = document.createElement('div');
     actions.className = 'integrity-finding-actions';
-    const act = (url, key, btn) => postIntegrityJson(
+    const act = (url, key, btn, change) => postIntegrityJson(
       url,
       { facet },
       btn,
       window.JournalI18n.render('journal.window.health.integrity.action.working'),
       window.JournalI18n.render(key, [['facet', facet]]),
-      null,
+      // Both read both lists, so either can be asked about the other's read.
+      { subject: `facet:${facet}`, proof: ['facets', 'trash'], compare: true, ...change },
       {
         record: (message, receipt) => {
           state.integrityFacetResults ??= new Map();
           state.integrityFacetResults.set(facet, { message, finding, checked: Number(receipt?.checked_at_ms) || 0 });
         },
         // The button is gone, so the row takes focus and its result is read out.
-        show: () => {
+        show: (held) => {
+          if (!held) return;
           const row = Array.from(document.querySelectorAll('.integrity-facet-row')).find(item => item.dataset.facet === facet);
           row?.focus?.({ preventScroll: true });
         },
@@ -2843,7 +3106,13 @@
       window.JournalI18n.render('journal.window.health.integrity.finding.undeclared.facet.action.add'),
       '',
       'facet-add',
-      (btn) => act('/app/health/api/integrity/facets/add', 'journal.window.health.integrity.finding.undeclared.facet.added', btn),
+      (btn) => act('/app/health/api/integrity/facets/add', 'journal.window.health.integrity.finding.undeclared.facet.added', btn,
+        {
+          kind: 'facet-add',
+          refused: ['invalid_request', 'invalid_facet', 'not_found', 'already_declared', 'record_damaged'],
+          already: 'already_declared',
+          shown: ({ facets }, was) => facets.some(item => item.name === facet) && !was.facets.some(item => item.name === facet),
+        }),
     ));
     actions.appendChild(makeIntegrityButton(
       window.JournalI18n.render('journal.window.health.integrity.finding.undeclared.facet.action.trash'),
@@ -2857,7 +3126,12 @@
           opener: btn,
         });
         if (!ok) return;
-        await act('/app/health/api/integrity/facets/discard', 'journal.window.health.integrity.finding.undeclared.facet.trashed', btn);
+        await act('/app/health/api/integrity/facets/discard', 'journal.window.health.integrity.finding.undeclared.facet.trashed', btn,
+          {
+            kind: 'facet-discard',
+            refused: ['invalid_request', 'invalid_facet'],
+            shown: movedToTrash(finding),
+          });
       },
     ));
     row.appendChild(actions);
@@ -2908,6 +3182,8 @@
           btn,
           window.JournalI18n.render('journal.window.health.integrity.action.working'),
           window.JournalI18n.render('journal.window.health.integrity.older.missing.bulk.done'),
+          // One it can't record is refused after others have been.
+          { subject: 'older-missing', kind: 'record-missing', refused: ['invalid_request'] },
         );
       },
     ));
@@ -2959,6 +3235,7 @@
             btn,
             window.JournalI18n.render('journal.window.health.integrity.action.working'),
             window.JournalI18n.render('journal.window.health.integrity.finding.missing.original.done'),
+            { subject: `finding:${entry.path}`, kind: 'record-missing', refused: ['invalid_request', 'invalid_path'] },
           );
         },
       ));
@@ -2970,11 +3247,22 @@
     host.hidden = false;
   }
 
+  let integrityDrawn = '';
   function renderIntegrityCard(rawReceipt, rawJournalDisk) {
     const section = document.getElementById('integrity');
     if (!section) return;
     const norm = normalizeIntegrityState(rawReceipt, rawJournalDisk);
-    section.dataset.verdict = norm.effectiveState;
+    // Drawing the same buttons and findings again would close what is open,
+    // and drop focus and a result shown on a row.
+    const drawing = JSON.stringify([norm.effectiveState, norm.checkedAtMs, norm.checksums, norm.incomplete, norm.findings,
+      norm.olderMissing, state.backupConfigured, [...(state.integrityFacetResults?.keys() || [])]]);
+    const same = drawing === integrityDrawn;
+    integrityDrawn = drawing;
+    // Without a read that holds, the last receipt keeps its date and what it
+    // found, and no longer says that the records are fine.
+    const verdict = reading('state') !== null || ['needs_attention', 'maintenance'].includes(norm.effectiveState)
+      ? norm.effectiveState : 'unavailable';
+    section.dataset.verdict = verdict;
 
     const badge = document.getElementById('integrityBadge');
     const actions = document.getElementById('integrityActions');
@@ -2995,7 +3283,7 @@
         needs_attention: { tone: 'danger', key: 'journal.window.health.integrity.badge.needs.attention' },
         maintenance: { tone: 'warn', key: 'journal.window.health.integrity.badge.maintenance' },
       };
-      const spec = badgeMap[norm.effectiveState] || badgeMap.unavailable;
+      const spec = badgeMap[verdict] || badgeMap.unavailable;
       badge.dataset.tone = spec.tone;
       if (spec.ring) {
         const ring = document.createElement('span');
@@ -3007,7 +3295,7 @@
       badge.hidden = false;
     }
 
-    if (actions) {
+    if (actions && !same) {
       actions.replaceChildren();
       const runCheck = (mode, btn) => postIntegrityJson(
         '/app/health/api/integrity/check',
@@ -3015,7 +3303,15 @@
         btn,
         window.JournalI18n.render('journal.window.health.integrity.action.checking'),
         '',
-        'journal.window.health.integrity.check.failed',
+        {
+          kind: 'integrity-check',
+          subject: 'integrity-check',
+          refused: ['invalid_mode'],
+          compare: true,
+          shown: ({ integrity }, was) => integrity?.scope_kind === mode
+            && Number(integrity.checked_at_ms) > (Number(was.integrity?.checked_at_ms) || 0),
+          failed: 'journal.window.health.integrity.check.failed',
+        },
       );
       const runVerify = (btn) => postIntegrityJson(
         '/app/health/api/integrity/verify-originals',
@@ -3023,7 +3319,13 @@
         btn,
         window.JournalI18n.render('journal.window.health.integrity.action.verifying.originals'),
         '',
-        'journal.window.health.integrity.verify.failed',
+        {
+          kind: 'verify-originals',
+          subject: 'verify-originals',
+          compare: true,
+          shown: ({ integrity }, was) => Number(integrity?.checksums?.verified_at_ms) > (Number(was.integrity?.checksums?.verified_at_ms) || 0),
+          failed: 'journal.window.health.integrity.verify.failed',
+        },
       );
 
       if (norm.effectiveState === 'incomplete') {
@@ -3099,7 +3401,7 @@
     const csPartial = Boolean(cs && (csOlder > 0 || cs.incomplete === true || csMismatches > 0 || csVerified < csTotalKept));
 
     if (headline) {
-      if (norm.effectiveState === 'ok') {
+      if (verdict === 'ok') {
         headline.textContent = window.JournalI18n.render(
           (!cs || csTotalKept === 0 || csVerified === 0)
             ? 'journal.window.health.integrity.headline.ok.routine'
@@ -3107,13 +3409,13 @@
               ? 'journal.window.health.integrity.headline.ok.checksums.partial'
               : 'journal.window.health.integrity.headline.ok.checksums.full',
         );
-      } else if (norm.effectiveState === 'incomplete') {
+      } else if (verdict === 'incomplete') {
         headline.textContent = window.JournalI18n.render('journal.window.health.integrity.headline.incomplete');
-      } else if (norm.effectiveState === 'not_checked_yet') {
+      } else if (verdict === 'not_checked_yet') {
         headline.textContent = window.JournalI18n.render('journal.window.health.integrity.headline.not.checked');
-      } else if (norm.effectiveState === 'unavailable') {
+      } else if (verdict === 'unavailable') {
         headline.textContent = window.JournalI18n.render('journal.window.health.integrity.headline.unavailable');
-      } else if (norm.effectiveState === 'maintenance') {
+      } else if (verdict === 'maintenance') {
         headline.textContent = renderCount('journal.window.health.integrity.headline.maintenance', norm.maintenanceCount);
       } else if (norm.incomplete && norm.daysTotal > 0 && norm.daysChecked < norm.daysTotal) {
         headline.textContent = window.JournalI18n.render('journal.window.health.integrity.headline.needs.attention.incomplete', [
@@ -3244,7 +3546,7 @@
       scopeNote.hidden = !noteText;
     }
 
-    if (findingsHost) {
+    if (findingsHost && !same) {
       const prevMoreOpen = Boolean(findingsHost.querySelector('.integrity-maintenance-more')?.open);
       findingsHost.replaceChildren();
       const urgentFindings = [];
@@ -3299,7 +3601,7 @@
       findingsHost.hidden = findingsHost.children.length === 0;
     }
 
-    renderIntegrityOlderMissing(norm.olderMissing);
+    if (!same) renderIntegrityOlderMissing(norm.olderMissing);
 
     if (coverage) {
       coverage.hidden = norm.effectiveState === 'unavailable';
@@ -3400,7 +3702,8 @@
   // heard "unavailable" permanently because the static aria-label was never
   // rewritten; it is written from this path now, alongside the value.
   function pendingVitalLabel() {
-    return timeoutFired ? window.JournalI18n.render('journal.window.health.status.unavailable') : window.JournalI18n.render('journal.window.health.status.loading');
+    return timeoutFired || (state.health && !state.supervisorSeen)
+      ? window.JournalI18n.render('journal.window.health.status.unavailable') : window.JournalI18n.render('journal.window.health.status.loading');
   }
 
   function sweepUnresolvedSkeletons() {
@@ -3640,17 +3943,10 @@
 
   function selectDeviceVerdict() {
     const clients = state.registeredClients;
-    if (state.registeredClientsFailed) {
+    if (reading('devices') === null) {
       return { key: 'HEALTH_GLANCE_DEVICES_UNAVAILABLE', vars: {}, action: GLANCE_DEVICES_ACTION };
     }
-    if (!Array.isArray(clients)) {
-      // No derived status is its own honest state — it is never an upgrade to green.
-      return {
-        key: 'HEALTH_GLANCE_CHECKING',
-        vars: {},
-        action: null,
-      };
-    }
+    if (!Array.isArray(clients)) return null;
     const nameCounts = registeredClientNameCounts(clients);
     const failing = clients.filter(registeredClientNeedsAttention).sort(byQuietestFirst);
     if (failing.length === 1) {
@@ -3839,13 +4135,68 @@
       : window.JournalI18n.render('journal.window.health.work.hold.reason', [['item', hold.label], ['reason', reason]]);
   }
 
-  async function postRetryWork(body, endpoint = '/app/health/api/retry-work') {
-    const response = await fetch(endpoint, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) });
-    const result = await response.json();
-    return {
-      saved: result.status === 'saved',
-      message: result.message || (response.ok ? window.JournalI18n.render('journal.window.health.visible.text.your.request.is.saved') : window.JournalI18n.render('journal.window.health.visible.text.this.work.could.not.be.retried')),
+  // The reprocess codes come before anything is asked for. `held` doesn't have
+  // to: the journal also says it of a request it has saved, when that couldn't
+  // be read back or didn't free the work. So a next press asks the owner first.
+  const REPROCESS_REFUSED = ['missing_required_field', 'invalid_request_value', 'invalid_day', 'reprocess_past_only', 'reprocess_no_thinking_engine'];
+
+  // Work stays listed until it has run, and each request for it may cost the
+  // owner, so this page keeps the answers to its own that were saved, or are
+  // still `open`.
+  const retries = new Map();
+
+  // What a press on several still has to ask for: not those saved. With all of
+  // them saved, the press asks for the work `anew`.
+  function retriesLeft(units) {
+    const left = units.filter(unit => !retries.get(unit)?.saved);
+    return left.length ? { units: left, anew: false } : { units, anew: true };
+  }
+
+  // Asks for one piece of work again. No read shows a request that was saved,
+  // so a lost reply stays unconfirmed. `settled`: the journal has answered for
+  // this one, whatever it said. `late` hears an answer that came after all.
+  async function postRetryWork(body, endpoint = '/app/health/api/retry-work', late = null) {
+    const read = ({ state: outcome, value, error }) => {
+      const reply = outcome === 'saved' ? value : error?.payload;
+      const held = reply?.status === 'held';
+      const settled = held || outcome === 'refused' || (outcome === 'saved' && Boolean(value?.status));
+      const saved = settled && reply?.status === 'saved';
+      const open = outcome === 'unconfirmed' || (outcome === 'saved' && !settled);
+      const answer = {
+        settled,
+        saved,
+        open,
+        message: (settled && reply?.message) || (saved
+          ? window.JournalI18n.render('journal.window.health.visible.text.your.request.is.saved')
+          : unsavedText({ state: outcome === 'saved' ? 'unconfirmed' : outcome, error }, window.JournalI18n.render('journal.window.health.visible.text.this.work.could.not.be.retried'))),
+      };
+      if (body.unit && (saved || open)) retries.set(body.unit, answer);
+      else if (settled) retries.delete(body.unit);
+      return answer;
     };
+    return read(await changeHealth(endpoint, body, {
+      subject: `retry:${body.unit || body.day || 'safety'}`,
+      kind: 'retry',
+      refused: REPROCESS_REFUSED,
+      late: late && ((outcome) => late(read(outcome))),
+    }));
+  }
+
+  // What to say of the requests for several pieces of work: how many were saved,
+  // and what became of one that wasn't. `told` holds the answers a press got,
+  // because work that has run leaves `retries`.
+  function retriedText(units, told, others = answer => !answer.saved) {
+    const answers = units.map(unit => told.get(unit) || retries.get(unit)).filter(Boolean);
+    const saved = answers.filter(answer => answer.saved).length;
+    const other = answers.find(answer => !answer.settled) || answers.find(others);
+    return [window.JournalI18n.render('journal.window.health.work.hold.retry.all.result', [
+      ['saved', String(saved)], ['total', String(units.length)],
+      ['saved_quantity', window.JournalI18n.cardinalQuantity(saved)], ['total_quantity', window.JournalI18n.cardinalQuantity(units.length)]]),
+    other?.message].filter(Boolean).join(' ');
+  }
+  function tellRetried(row, units, told) {
+    row.querySelector('[data-retry-feedback]').textContent = units.length > 1
+      ? retriedText(units, told) : told.get(units[0]).message;
   }
 
   // Leaving for an item keeps the open list and its row on this history entry,
@@ -3917,10 +4268,14 @@
       return grace ? null : { key: 'HEALTH_GLANCE_WORK_UNAVAILABLE', vars: {}, action };
     }
     if (queuedWorkHolds(state.heldWorkSnapshot).length) return { key: 'HEALTH_GLANCE_WORK_HELD', vars: {}, action };
-    const retryable = setAsideHolds().filter(failedHold).length;
+    // An old count says nothing about now.
+    const retryable = reading('state') ? setAsideHolds().filter(failedHold).length : 0;
     return retryable ? {
       key: 'HEALTH_GLANCE_WORK_RETRY',
       vars: { count: retryable },
+      // A note under the line, as today leaves it out of its own. Today does
+      // warn about a day that keeps failing, so with one of those this leads.
+      calm: !state.legacyHolds?.length,
       action: { href: '#processingHolds', label: window.JournalI18n.render('journal.window.health.label.view.set.aside') },
     } : null;
   }
@@ -3936,6 +4291,11 @@
     const queuedHolds = queuedWorkHolds(state.heldWorkSnapshot);
     const holds = [...queuedHolds, ...heldRows(setAside)];
     const inventory = state.work?.inventory;
+    // Work that left the list and is held again is a new failure.
+    if (inventory) {
+      const held = new Set((inventory.holds || []).map(hold => hold.retry_unit));
+      retries.forEach((_, unit) => { if (!held.has(unit)) retries.delete(unit); });
+    }
     const workStale = inventory && !(Date.now() >= inventory.as_of_ms
         && Date.now() - Math.max(inventory.as_of_ms, inventory.next_pass_ms ?? inventory.as_of_ms) < 180000);
     const current = state.heldWorkCurrent && !workStale && !state.work?.error;
@@ -4094,33 +4454,31 @@
           guidance.hidden = links.length === 0;
         }
         retry.onclick = async () => {
+          if (window.SolFocus.isBusy(retry)) return;
           const feedback = row.querySelector('[data-retry-feedback]');
-          retry.disabled = true;
+          window.SolFocus.setBusy(retry, true);
           feedback.textContent = window.JournalI18n.render('journal.window.health.visible.text.checking.this.work');
           try {
             const endpoint = hold.unit || !hold.day ? '/app/health/api/retry-work' : '/app/health/api/reprocess';
-            const bodies = hold.items ? hold.items.map(item => ({ unit: item.unit }))
-              : [hold.unit ? { unit: hold.unit } : hold.day ? { day: hold.day, flavor: 'process-now' } : { safety: true }];
-            const answers = [];
-            for (const body of bodies) {
-              try {
-                answers.push(await postRetryWork(body, endpoint));
-              } catch (error) {
-                if (bodies.length === 1) throw error;
-                answers.push({ saved: false, message: window.JournalI18n.render('journal.window.health.visible.text.this.work.could.not.be.retried') });
-              }
+            const units = hold.items ? hold.items.map(item => item.unit) : [hold.unit];
+            const left = retriesLeft(units);
+            const told = new Map(units.filter(unit => !left.units.includes(unit)).map(unit => [unit, retries.get(unit)]));
+            if (left.anew) units.forEach(unit => retries.delete(unit));
+            for (const unit of left.units) {
+              const wasOpen = retries.get(unit)?.open;
+              const body = unit ? { unit } : hold.day ? { day: hold.day, flavor: 'process-now' } : { safety: true };
+              const answer = await postRetryWork(body, endpoint, (late) => {
+                told.set(unit, late);
+                if (!window.SolFocus.isBusy(retry)) tellRetried(row, units, told);
+              });
+              told.set(unit, answer);
+              // Nothing vouches for this one, so the rest wait for the owner.
+              // One already open is passed over: the owner has been asked.
+              if (!answer.settled && !wasOpen) break;
             }
-            const saved = answers.filter(answer => answer.saved).length;
-            const refused = answers.find(answer => !answer.saved);
-            feedback.textContent = answers.length === 1 ? answers[0].message
-              : [window.JournalI18n.render('journal.window.health.work.hold.retry.all.result', [
-                ['saved', String(saved)], ['total', String(answers.length)],
-                ['saved_quantity', window.JournalI18n.cardinalQuantity(saved)], ['total_quantity', window.JournalI18n.cardinalQuantity(answers.length)]]),
-              refused?.message].filter(Boolean).join(' ');
+            tellRetried(row, units, told);
             await loadHealthState();
-          } catch {
-            feedback.textContent = window.JournalI18n.render('journal.window.health.visible.text.the.retry.could.not.be.saved');
-          } finally { retry.disabled = false; }
+          } finally { window.SolFocus.setBusy(retry, false); }
         };
       }
     }
@@ -4136,6 +4494,7 @@
   // it is captured when the confirm opens, and renders leave it alone until
   // the loop has finished.
   let retryAll = null;
+  let retriedAll = null; // The answers the last one got
 
   function retryAllUnits(holds) {
     return holds.filter(hold => hold.unit && !unretryableHold(hold)).map(hold => hold.unit);
@@ -4160,11 +4519,14 @@
     confirm.hidden = true;
     if (block.hidden) return;
     open.textContent = retryAllCount('journal.window.health.work.hold.retry.all.open', units.length);
-    open.disabled = false;
+    window.SolFocus.setBusy(open, false);
     open.onclick = () => {
-      const chosen = retryAllUnits(setAsideHolds());
-      if (chosen.length < 2) return;
-      retryAll = { units: chosen, running: false };
+      if (retryAll?.running) return;
+      const listed = retryAllUnits(setAsideHolds());
+      if (listed.length < 2) return;
+      const left = retriesLeft(listed);
+      const chosen = left.units;
+      retryAll = { ...left, running: false };
       result.hidden = true;
       result.textContent = '';
       const body = block.querySelector('[data-held-retry-all-body]');
@@ -4172,8 +4534,6 @@
         state.work?.confirmation_available === true ? window.JournalI18n.render('journal.window.health.work.hold.retry.all.charge') : '']
         .filter(Boolean).join(' ');
       confirmButton.textContent = retryAllCount('journal.window.health.work.hold.retry.all.confirm', chosen.length);
-      confirmButton.disabled = false;
-      cancel.disabled = false;
       confirm.hidden = false;
       cancel.focus?.();
     };
@@ -4188,38 +4548,39 @@
       if (!retryAll || retryAll.running) return;
       const units = retryAll.units;
       retryAll.running = true;
-      open.disabled = true;
-      confirmButton.disabled = true;
-      cancel.disabled = true;
+      if (retryAll.anew) units.forEach(unit => retries.delete(unit));
+      const controls = [open, confirmButton, cancel];
+      controls.forEach(control => window.SolFocus.setBusy(control, true));
       result.hidden = false;
-      let saved = 0;
+      const told = retriedAll = new Map();
+      const tellAll = () => { result.textContent = retriedText(units, told, () => false); };
       for (const [index, unit] of units.entries()) {
         result.textContent = window.JournalI18n.render('journal.window.health.work.hold.retry.all.progress', [
           ['done', String(index + 1)], ['total', String(units.length)], ['quantity', window.JournalI18n.cardinalQuantity(units.length)]]);
-        let message = null;
-        try {
-          const response = await fetch('/app/health/api/retry-work', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ unit }) });
-          const answer = await response.json();
-          if (answer?.status === 'saved') saved += 1;
-          else message = typeof answer?.message === 'string' && answer.message
-            ? answer.message : window.JournalI18n.render('journal.window.health.visible.text.this.work.could.not.be.retried');
-        } catch {
-          message = window.JournalI18n.render('journal.window.health.visible.text.the.retry.could.not.be.saved');
-        }
-        if (message !== null) {
-          // A unit not saved says why on its own row, when that row is shown.
+        // Saved meanwhile, by its own row.
+        if (retries.get(unit)?.saved) continue;
+        // One not saved says why on its own row, when that row is shown.
+        const tellRow = (answer) => {
+          told.set(unit, answer);
           const row = Array.from(section.querySelector('[data-held-work-rows]')?.children || []).find(r => r.heldUnits?.includes(unit));
-          const feedback = row?.querySelector('[data-retry-feedback]');
-          if (feedback) feedback.textContent = message;
-        }
+          if (row && !(answer.saved && row.heldUnits.length < 2)) tellRetried(row, row.heldUnits, told);
+        };
+        const wasOpen = retries.get(unit)?.open;
+        const answer = await postRetryWork({ unit }, undefined, (late) => {
+          tellRow(late);
+          if (!retryAll && retriedAll === told) tellAll();
+        });
+        tellRow(answer);
+        // Nothing vouches for this one, so the rest wait for the owner. One
+        // already open is passed over: the owner has been asked.
+        if (!answer.settled && !wasOpen) break;
       }
-      result.textContent = window.JournalI18n.render('journal.window.health.work.hold.retry.all.result', [
-        ['saved', String(saved)], ['total', String(units.length)],
-        ['saved_quantity', window.JournalI18n.cardinalQuantity(saved)], ['total_quantity', window.JournalI18n.cardinalQuantity(units.length)]]);
       retryAll = null;
+      controls.forEach(control => window.SolFocus.setBusy(control, false));
       confirm.hidden = true;
+      tellAll();
       result.focus?.();
-      try { await loadHealthState(); } catch { /* the next status event reloads */ }
+      await loadHealthState();
     };
   }
 
@@ -4262,8 +4623,8 @@
   }
 
 	  function selectGlanceSentence(state, now) {
-    const activeAgents = Array.from(state.agents.values()).filter(agent => agent.event !== 'finish' && agent.event !== 'error').length;
-    const activeImports = Array.from(state.imports.values()).filter(imp => imp.event !== 'completed' && imp.event !== 'error').length;
+    const activeAgents = unheard('cortex', state) ? 0 : Array.from(state.agents.values()).filter(agent => agent.event !== 'finish' && agent.event !== 'error').length;
+    const activeImports = Array.from(state.imports.values()).filter(imp => imp.event !== 'completed' && imp.event !== 'error' && !importUnheard(imp, state)).length;
     const staleHeartbeats = state.health?.stale_heartbeats || [];
 
     if (state.connected === false && connectError === true) {
@@ -4275,7 +4636,9 @@
         action: { href: '#storagePrivacy', label: window.JournalI18n.render('journal.window.health.label.review.folder.privacy') } };
     }
 
-    if (state.crashed.size > 0) {
+    // An old status says nothing about the services now.
+    const statusLost = state.supervisorSeen === false;
+    if (state.crashed.size > 0 && !statusLost) {
       const names = Array.from(state.crashed.keys()).sort();
       return {
         key: names.length === 1 ? 'HEALTH_GLANCE_SERVICE_ATTENTION' : 'HEALTH_GLANCE_SERVICES_ATTENTION',
@@ -4289,40 +4652,40 @@
     // an earlier run here or one on another computer, never a service of this
     // run. It keeps the page off green, with its own sentence and its names as
     // written.
-    if (staleHeartbeats.length > 0) {
+    if (staleHeartbeats.length > 0 && !statusLost) {
       const names = Array.from(new Set(staleHeartbeats.map(String))).sort();
       return names.length === 1
         ? { key: 'HEALTH_GLANCE_CHECKIN_STALE', vars: { run: names[0] } }
         : { key: 'HEALTH_GLANCE_CHECKINS_STALE', vars: { count: names.length, runs: window.JournalI18n.list(names) } };
     }
 
-    if (brainSnapshot && ['blocked', 'unhealthy', 'unknown'].includes(brainSnapshot.state)) {
+    const brain = reading('brain');
+    if (brain && ['blocked', 'unhealthy', 'unknown'].includes(brain.state)) {
       return {
         key: 'HEALTH_GLANCE_BRAIN_ATTENTION',
-        vars: { headline: brainSnapshot.headline || '' },
+        vars: { headline: brain.headline || '' },
       };
     }
 
     // Device delivery is part of the verdict, not only of the rows below it.
     const deviceVerdict = selectDeviceVerdict();
-    const deviceUnassessed = deviceVerdict && ['HEALTH_GLANCE_DEVICES_UNAVAILABLE', 'HEALTH_GLANCE_DEVICES_UNKNOWN', 'HEALTH_GLANCE_CHECKING'].includes(deviceVerdict.key);
+    const deviceUnassessed = deviceVerdict && ['HEALTH_GLANCE_DEVICES_UNAVAILABLE', 'HEALTH_GLANCE_DEVICES_UNKNOWN'].includes(deviceVerdict.key);
     if (deviceVerdict && !deviceUnassessed) return deviceVerdict;
 
     const workVerdict = heldWorkVerdict();
-    if (workVerdict?.key === 'HEALTH_GLANCE_WORK_HELD'
-        && state.searchIndex?.state !== 'failing') return workVerdict;
+    const searchFailing = reading('state') && state.searchIndex?.state === 'failing';
+    if (workVerdict?.key === 'HEALTH_GLANCE_WORK_HELD' && !searchFailing) return workVerdict;
 
     const clients = Array.from(state.clients.values());
-    if (!deviceUnassessed && clients.length > 0 && clients.every(client => (now - client.lastSeen) >= STALE_MS)) {
-      const ageMs = Math.min(...clients.map(client => now - client.lastSeen));
+    // A device isn't silent while it's the page that hears nothing.
+    if (!deviceUnassessed && !unheard('observe', state) && clients.length > 0 && clients.every(client => (now - client.lastSeen) >= STALE_MS)) {
       return {
         key: 'HEALTH_GLANCE_CLIENT_SILENT',
-        vars: { age: relativeTime(ageMs) },
         action: GLANCE_DEVICES_ACTION,
       };
     }
 
-    if (state.searchIndex && state.searchIndex.state === 'failing' && state.searchIndex.text) {
+    if (searchFailing && state.searchIndex.text) {
       return {
         key: 'HEALTH_GLANCE_BRAIN_ATTENTION',
         vars: { headline: state.searchIndex.text },
@@ -4338,14 +4701,23 @@
     if (state.backupView.tone === 'attention') return backupVerdict;
 
     if (deviceVerdict) return deviceVerdict;
-    if (workVerdict) return workVerdict;
+    if (workVerdict && !workVerdict.calm) return workVerdict;
     if (integrityVerdict) return integrityVerdict;
     if (backupVerdict) {
       return { key: 'HEALTH_GLANCE_BACKUP', vars: { headline: state.backupView.text },
         action: { href: '#backup', label: window.JournalI18n.render('journal.window.health.label.view.backup.details') } };
     }
 
-	    if (activeAgents > 0 || activeImports > 0) {
+    // Nor does the page say that all is well while something isn't known.
+    if (reading('brain') === null) return { key: 'HEALTH_GLANCE_BRAIN_UNAVAILABLE', vars: {} };
+    if (reading('state') === null) return { key: 'HEALTH_GLANCE_WORK_UNAVAILABLE', vars: {} };
+
+    // A part that hasn't answered yet is no answer, good or bad.
+    if (!state.heldWorkCurrent || ['brain', 'state', 'devices', 'backup'].some(name => reading(name) === undefined)) {
+      return { key: 'HEALTH_GLANCE_CHECKING', vars: {} };
+    }
+
+    if (activeAgents > 0 || activeImports > 0) {
       const catchingUp = activeAgents + activeImports;
       return {
         key: 'HEALTH_GLANCE_CATCHING_UP',
@@ -4396,6 +4768,7 @@
     'HEALTH_GLANCE_DEVICES_UNAVAILABLE',
     'HEALTH_GLANCE_WORK_HELD',
     'HEALTH_GLANCE_WORK_RETRY',
+    'HEALTH_GLANCE_BRAIN_UNAVAILABLE',
     'HEALTH_GLANCE_WORK_UNAVAILABLE',
     'HEALTH_GLANCE_INTEGRITY_ATTENTION',
     'HEALTH_GLANCE_INTEGRITY_INCOMPLETE',
@@ -4421,11 +4794,20 @@
     );
   }
 
+  function renderGlanceNote(workVerdict) {
+    const note = elements.healthGlanceNote;
+    if (!note) return;
+    note.hidden = !workVerdict?.calm;
+    if (!note.hidden) note.querySelector('span').textContent = formatGlanceSentence(workVerdict);
+  }
+
   function updateStatusSummary() {
+    drawReadings();
     renderHeldWork();
     const now = Date.now();
     const selection = selectGlanceSentence(state, now);
     renderGlanceVerdict(selection);
+    renderGlanceNote(heldWorkVerdict());
 
     const today = todayKey();
     if (!state.agentErrorsOk || !state.agentErrorsLoaded) {
@@ -4440,12 +4822,35 @@
     }
   }
 
+  let healthInfoRead = false;
+  function readInfo() {
+    return readPart('brain', '/app/health/api/info', (info) => {
+      healthInfoRead = true;
+      state.localHost = info.hostname;
+      state.localProgramsAvailable = info.local_tcp_programs === true;
+      state.hostCapabilities = info.host_capabilities || null;
+      return info.brain || null;
+    });
+  }
+  function loadHealthInfo() {
+    return readInfo().catch(() => {});
+  }
+
+  drawnBy('brain', (brain) => {
+    if (!brain && !state.connected && !healthInfoRead) connectError = true;
+    updateObserve();
+    renderBrainHealth();
+    updateStatusSummary();
+  });
+
   function renderBrainHealth() {
     const box = elements.brainHealthStatus;
     if (!box) return;
     // G3-304: on a cold load every neighbouring card narrates and this one
     // painted an empty white box, which reads as broken rather than as loading.
-    if (!brainSnapshot) {
+    const brain = reading('brain');
+    if (!brain) {
+      const unknown = brain === null || timeoutFired;
       box.replaceChildren();
       const pending = document.createElement('p');
       pending.className = 'brain-health-pending';
@@ -4453,21 +4858,20 @@
       // a read that never lands is not still loading: once the page's own
       // timeout fires the card says so and the retry comes back, instead of
       // waiting forever with the only way out hidden (F-16).
-      pending.textContent = timeoutFired ? window.JournalI18n.render('journal.window.health.visible.text.processing.status.unavailable') : window.JournalI18n.render('journal.window.health.visible.text.checking.processing');
-      if (timeoutFired) pending.classList.add('unavailable');
+      pending.textContent = unknown ? window.JournalI18n.render('journal.window.health.visible.text.processing.status.unavailable') : window.JournalI18n.render('journal.window.health.visible.text.checking.processing');
+      if (unknown) pending.classList.add('unavailable');
       box.appendChild(pending);
+      appendBrainCheckNote(box);
       const button = elements.brainCheckBtn;
       if (button) {
-        button.hidden = !timeoutFired;
-        if (timeoutFired) {
+        button.hidden = !unknown;
+        if (unknown) {
           button.textContent = window.JournalI18n.render('journal.window.health.visible.text.check.again');
-          button.disabled = false;
           button.onclick = () => requestBrainCheck();
         }
       }
       return;
     }
-    const brain = brainSnapshot;
     const identity = brain.identity || {};
     const evidence = brain.evidence || {};
     const lines = [];
@@ -4523,6 +4927,7 @@
       box.appendChild(details);
       if (identityFocused) summary.focus({preventScroll: true});
     }
+    appendBrainCheckNote(box);
     const action = brain.action || null;
     const button = elements.brainCheckBtn;
     if (!button) return;
@@ -4534,9 +4939,7 @@
     button.textContent = action.label;
     button.hidden = false;
     if (action.href) {
-      button.onclick = () => {
-        window.location.href = action.href;
-      };
+      button.onclick = () => openPage(action.href);
     } else if (action.refresh) {
       button.onclick = () => requestBrainCheck();
     } else {
@@ -4544,26 +4947,42 @@
     }
   }
 
-  function requestBrainCheck() {
+  async function requestBrainCheck() {
     const button = elements.brainCheckBtn;
-    if (button) button.disabled = true;
-    return fetch('/app/health/api/brain/check', {method: 'POST'})
-      .then(r => {
-        if (!r.ok) throw new Error('brain check failed');
-        return r.json();
-      })
-      .then(payload => {
-        if (payload?.ok === false) throw new Error('brain check refused');
-        brainSnapshot = payload.brain || brainSnapshot;
-        renderBrainHealth();
-        updateStatusSummary();
-      })
-      .catch(() => {
-        renderBrainHealth();
-      })
-      .finally(() => {
-        if (button) button.disabled = false;
-      });
+    window.SolFocus.setBusy(button, true);
+    brainCheckNote = '';
+    renderBrainHealth();
+    const tell = (outcome) => {
+      if (outcome.state === 'dropped') return;
+      const started = outcome.state === 'saved' && (outcome.value ? outcome.value.ok === true : true);
+      if (outcome.value?.brain) answered('brain', outcome.value.brain);
+      // The journal says so itself when it couldn't ask for the check.
+      brainCheckNote = started ? '' : outcome.value?.ok === false ? window.SolWrites.unsettledText('not_sent')
+        : unsavedText({ ...outcome, state: outcome.state === 'saved' ? 'unconfirmed' : outcome.state }, '');
+      renderBrainHealth();
+      updateStatusSummary();
+    };
+    const outcome = await changeHealth('/app/health/api/brain/check', {}, {
+      subject: 'brain-check',
+      kind: 'brain-check',
+      check: readInfo,
+      compare: true,
+      shown: ({ brain }, { brain: was }) => Boolean(was && brain) && ((brain.progressing === true && was.progressing !== true)
+        || Boolean(brain.evidence?.observed_at && brain.evidence.observed_at !== was.evidence?.observed_at)),
+      late: tell,
+    });
+    window.SolFocus.setBusy(button, false);
+    tell(outcome);
+  }
+
+  // What a check that didn't start, or that nothing vouches for, left to say.
+  let brainCheckNote = '';
+  function appendBrainCheckNote(box) {
+    if (!brainCheckNote) return;
+    const note = document.createElement('p');
+    note.dataset.brainCheckNote = '';
+    note.textContent = brainCheckNote;
+    box.appendChild(note);
   }
 
   function updateAllQuiet() {
@@ -4752,6 +5171,8 @@
     });
     return Array.from(groups.values()).sort((a, b) => a.lastTs - b.lastTs);
   }
+
+  const dismissedErrors = new Set();
 
   function appendRecentError(entry) {
     if (entry?.id) {
@@ -4997,7 +5418,8 @@
     if (action === 'dismiss') {
       const idx = parseInt(btn.dataset.errorIndex, 10);
       if (!isNaN(idx) && idx >= 0 && idx < state.recentErrors.length) {
-        state.recentErrors.splice(idx, 1);
+        const [dismissed] = state.recentErrors.splice(idx, 1);
+        if (dismissed.id) dismissedErrors.add(dismissed.id);
         updateErrorSummary();
         updateStatusSummary();
       }
@@ -5024,6 +5446,8 @@
   // Client-side elapsed time updater
   let elapsedTimer = null;
   function updateElapsed() {
+    // Nothing says these runs are still going.
+    if (unheard('cortex')) return;
     // Update agent elapsed times based on start timestamp
     let needsUpdate = false;
     const now = Date.now();
@@ -5074,7 +5498,9 @@
 
     const staleCount = state.health?.stale_heartbeats?.length || 0;
     let healthLabel = timeoutFired ? window.JournalI18n.render('journal.window.health.status.unavailable') : window.JournalI18n.render('journal.window.health.status.loading');
-    if (crashedCount > 0) {
+    if (state.health && !state.supervisorSeen) {
+      healthLabel = window.JournalI18n.render('journal.window.health.status.unavailable');
+    } else if (crashedCount > 0) {
       healthLabel = window.JournalI18n.render('journal.window.health.window.explanation.error.services.need.attention');
     } else if (staleCount > 0) {
       healthLabel = renderCount('journal.window.health.vitals.heartbeat.warning', staleCount);
@@ -5086,17 +5512,21 @@
     sections[3]?.setAttribute('aria-label', window.JournalI18n.render('journal.window.health.vitals.status.accessible', [['status', healthLabel]]));
 
     const queueEntries = Object.entries(state.queues).filter(([, count]) => count > 0);
-    const queues = queueEntries.map(([cmd, size]) => cmd + ' ' + size).join(', ')
-      || (state.supervisorSeen ? window.JournalI18n.render('journal.window.health.accessible.label.none') : pendingVitalLabel());
+    const queues = state.supervisorSeen ? queueEntries.map(([cmd, size]) => cmd + ' ' + size).join(', ')
+      || window.JournalI18n.render('journal.window.health.accessible.label.none') : pendingVitalLabel();
     sections[4]?.setAttribute('aria-label', window.JournalI18n.render('journal.window.health.vitals.queues.accessible', [['status', queues]]));
 
-    const schedules = state.schedules.length ? renderCount('journal.window.health.vitals.schedules.count', state.schedules.length)
-      : state.supervisorSeen ? window.JournalI18n.render('journal.window.health.accessible.label.none') : pendingVitalLabel();
+    const schedules = !state.supervisorSeen ? pendingVitalLabel()
+      : state.schedules.length ? renderCount('journal.window.health.vitals.schedules.count', state.schedules.length)
+        : window.JournalI18n.render('journal.window.health.accessible.label.none');
     sections[5]?.setAttribute('aria-label', window.JournalI18n.render('journal.window.health.vitals.schedules.accessible', [['status', schedules]]));
   }
 
   // Update vitals bar
   function updateVitals() {
+    // Once the last status is out of date, only the names in it stay: nothing
+    // drawn from it may say what the journal does now.
+    const outOfDate = Boolean(state.health) && !state.supervisorSeen;
     // Combine running and crashed services
     const allServices = [];
 
@@ -5144,6 +5574,12 @@
         const statusClass = retrying ? 'restarting' : (crashed ? 'crashed' : 'active');
         const state = retrying ? 'retrying' : crashed ? 'crashed' : 'active';
         const service = serviceName(name);
+        if (outOfDate) {
+          dot.className = 'service-dot';
+          dot.children[0].className = 'status-indicator';
+          dot.children[0].removeAttribute('aria-label');
+          continue;
+        }
         dot.className = retrying ? 'service-dot restarting' : (crashed ? 'service-dot crashed' : 'service-dot');
         dot.children[0].className = 'status-indicator ' + statusClass;
         dot.children[0].setAttribute('aria-label', window.JournalI18n.render(`journal.window.health.vitals.service.${state}`, [['service', service]]));
@@ -5152,7 +5588,10 @@
       }
     }
 
-    if (!state.supervisorSeen && timeoutFired) {
+    if (outOfDate) {
+      elements.healthValue.textContent = window.JournalI18n.render('journal.window.health.visible.text.unavailable');
+      updateVitalsStatus('unavailable');
+    } else if (!state.supervisorSeen && timeoutFired) {
       elements.serviceDots.textContent = window.JournalI18n.render('journal.window.health.visible.text.unavailable');
       elements.healthValue.textContent = window.JournalI18n.render('journal.window.health.visible.text.unavailable');
       updateVitalsStatus('unavailable');
@@ -5193,7 +5632,7 @@
     writeVital(elements.tasksValue, state.supervisorSeen, renderCount('journal.window.health.vitals.tasks.active', taskCount));
 
     // Health with stale heartbeat names
-    if (state.health) {
+    if (state.health && !outOfDate) {
       const staleHeartbeats = state.health.stale_heartbeats || [];
       const staleCount = staleHeartbeats.length;
       const hasCrashed = Array.from(state.crashed.values()).some(info => info.phase !== 'backoff');
@@ -5247,7 +5686,7 @@
 
     // Queues (always visible)
     const queueEntries = Object.entries(state.queues).filter(([, count]) => count > 0);
-    if (queueEntries.length > 0) {
+    if (queueEntries.length > 0 && !outOfDate) {
       let wrapper = elements.queuesValue.querySelector('.vitals-chips');
       if (!wrapper) {
         elements.queuesValue.textContent = '';
@@ -5278,7 +5717,11 @@
     }
 
     // Keep the inventory available without turning the glance into a long list.
-    if (state.schedules.length > 0) {
+    const listed = elements.schedulesValue.querySelector('details');
+    if (outOfDate && listed) {
+      // The list stays open if it was; its summary says it is out of date.
+      listed.querySelector('summary').textContent = window.JournalI18n.render('journal.window.health.status.unavailable');
+    } else if (state.schedules.length > 0) {
       let details = elements.schedulesValue.querySelector('details');
       if (!details) {
         details = document.createElement('details');
@@ -5373,7 +5816,7 @@
   // The registered-device list is a separate population from the observe
   // stream, so "unavailable" is only true when that list is unreadable too.
   function observeQuietState() {
-    if (state.registeredClientsFailed) {
+    if (reading('devices') === null) {
       return { badge: window.JournalI18n.render('journal.window.health.status.unavailable'), unavailable: true, heading: window.JournalI18n.render('journal.window.health.heading.device.activity.is.unavailable.right.now') };
     }
     if (!Array.isArray(state.registeredClients)) {
@@ -5435,6 +5878,15 @@
     const now = Date.now();
     const freshClients = new Map(Array.from(state.clients.entries())
       .filter(([, client]) => now - client.lastSeen < STALE_MS));
+    if (unheard('observe')) {
+      // What the devices last reported stays, and says it isn't current.
+      document.querySelector('.observe-card').dataset.unavailable = 'true';
+      elements.observeModeBadge.className = 'health-badge idle';
+      elements.observeModeLabel.textContent = window.JournalI18n.render('journal.window.health.status.unavailable');
+      elements.observeEmpty.querySelector('.surface-state-heading').textContent = window.JournalI18n.render('journal.window.health.heading.device.activity.is.unavailable.right.now');
+      updateStatusSummary();
+      return;
+    }
     const quiet = freshClients.size === 0 ? observeQuietState() : null;
     document.querySelector('.observe-card').dataset.unavailable = String(Boolean(quiet && quiet.unavailable));
     if (quiet) {
@@ -5628,13 +6080,14 @@
     }
 
     const now = Date.now();
+    const lost = unheard('observe');
 
     elements.clientsGrid.innerHTML = '';
     for (const [host, streams] of byHost) {
       const card = document.createElement('div');
       card.className = 'client-host-card';
 
-      const anyActive = streams.some(({ data }) => (now - data.lastSeen) < STALE_MS);
+      const anyActive = !lost && streams.some(({ data }) => (now - data.lastSeen) < STALE_MS);
       if (anyActive) card.classList.add('active');
       if (!anyActive) card.classList.add('stale');
 
@@ -5673,7 +6126,7 @@
         const row = document.createElement('div');
         row.className = 'client-stream-row';
 
-        const stale = (now - data.lastSeen) >= STALE_MS;
+        const stale = lost || (now - data.lastSeen) >= STALE_MS;
         if (stale) row.classList.add('stale');
 
         const qualEl = document.createElement('div');
@@ -5692,7 +6145,8 @@
         if (stale) {
           const badgeEl = document.createElement('span');
           badgeEl.className = 'stale-badge';
-          badgeEl.setAttribute('aria-label', window.JournalI18n.render('journal.window.health.accessible.label.stale.not.responding'));
+          badgeEl.setAttribute('aria-label', lost ? window.JournalI18n.render('journal.window.health.accessible.label.stale')
+            : window.JournalI18n.render('journal.window.health.accessible.label.stale.not.responding'));
           badgeEl.textContent = window.JournalI18n.render('journal.window.health.visible.text.stale');
           row.appendChild(badgeEl);
         }
@@ -5732,54 +6186,6 @@
 	      return window.JournalI18n.render('journal.window.health.device.activity.paired', [['age', String(ageAgo(pairedDelta))]]);
 	    }
 	    return window.JournalI18n.render('journal.window.health.status.never.reported');
-	  }
-
-	  async function requestBacklogReprocess(button) {
-	    let row = button.closest('.backlog-row');
-	    if (!row) return;
-	    const day = button.dataset.day;
-	    const flavor = button.dataset.flavor;
-	    const findButton = () => Array.from(document.querySelectorAll('.backlog-action')).find(el => el.dataset.day === day && el.dataset.flavor === flavor);
-	    if (flavor === 'from-scratch' && !(await window.SolQuestion.ask({ message: button.dataset.confirm, action: button.textContent, opener: findButton }))) {
-	      return;
-	    }
-	    row = findButton()?.closest('.backlog-row');
-	    if (!row) return;
-	    const buttons = Array.from(row.querySelectorAll('.backlog-action'));
-	    const statusEl = row.querySelector('.backlog-action-status');
-	    buttons.forEach((rowButton) => { rowButton.disabled = true; });
-	    if (statusEl) statusEl.textContent = '';
-	    window.apiJson('/app/health/api/reprocess', {
-	      method: 'POST',
-	      headers: { 'Content-Type': 'application/json' },
-	      body: JSON.stringify({ day, flavor })
-	    })
-	      .then((result) => {
-	        if (!statusEl) return;
-	        if (result && (result.status === 'already_complete' || result.status === 'current_degraded' || result.status === 'held_by_backoff')) {
-	          statusEl.textContent = result.message || '';
-	          buttons.forEach((rowButton) => { rowButton.disabled = false; });
-	          return;
-	        }
-	        statusEl.textContent = backlogCopy.queued_feedback || '';
-	      })
-	      .catch((err) => {
-	        buttons.forEach((rowButton) => { rowButton.disabled = false; });
-	        window.logError(err, { context: 'health: reprocess failed' });
-	        if (statusEl) {
-	          statusEl.textContent = err && err.serverMessage ? err.serverMessage : window.JournalI18n.render('journal.window.health.visible.text.try.again');
-	        }
-	      });
-	  }
-
-	  function wireBacklogReprocessActions() {
-	    const host = document.getElementById('backlogNeedsHand');
-	    if (!host) return;
-	    host.querySelectorAll('.backlog-action').forEach((button) => {
-	      if (button.dataset.reprocessBound === 'true') return;
-	      button.dataset.reprocessBound = 'true';
-	      button.addEventListener('click', () => requestBacklogReprocess(button));
-	    });
 	  }
 
   // The devices card ships hidden and only appears once there are devices to
@@ -5873,7 +6279,7 @@
         return aElapsed - bElapsed;
       });
 
-    if (state.registeredClientsFailed) {
+    if (reading('devices') === null) {
       const notice = document.createElement('p');
       notice.className = 'registered-client-recovery';
       notice.dataset.readState = 'unavailable';
@@ -5922,7 +6328,7 @@
       nameCounts.set(key, (nameCounts.get(key) || 0) + 1);
     }
 
-    let quietHeaded = state.registeredClientsFailed;
+    let quietHeaded = reading('devices') === null;
     for (const client of attentionClients) {
       if (!quietHeaded && isOnlyQuiet(client)) {
         quietHeaded = true;
@@ -5959,7 +6365,7 @@
       } else if (client.capture_state === 'unknown') {
         labelText = window.JournalI18n.render('journal.window.health.status.delivery.unknown');
       }
-      if (state.registeredClientsFailed) {
+      if (reading('devices') === null) {
         stateClass = 'disconnected';
         labelText = window.JournalI18n.render('journal.window.health.device.delivery.last.known', [['status', labelText]]);
       }
@@ -6081,26 +6487,24 @@
     }
   }
 
-  async function loadRegisteredClients() {
-    try {
-      const response = await fetch('/app/network/api/clients');
-      if (!response.ok) throw new Error(`HTTP ${response.status}`);
-      const payload = await response.json();
+  function loadRegisteredClients() {
+    return readPart('devices', '/app/network/api/clients', (payload) => {
       if (!Array.isArray(payload.clients)) throw new Error('Invalid device list');
-      state.registeredClientsFailed = false;
-      state.registeredClients = payload.clients;
-      state.registeredClientsObservedAt = Date.now();
-      renderRegisteredClients(state.registeredClients);
-      updateObserve();
-      updateClients();
-      document.dispatchEvent(new CustomEvent('health:devices-loaded'));
-    } catch (err) {
-      state.registeredClientsFailed = true;
-      renderRegisteredClients(state.registeredClients);
-      updateObserve();
-      console.warn('Failed to load registered clients:', err);
-    }
+      return payload.clients;
+    }).catch((err) => { console.warn('Failed to load registered clients:', err); });
   }
+
+  drawnBy('devices', (clients) => {
+    if (clients) {
+      state.registeredClients = clients;
+      state.registeredClientsObservedAt = Date.now();
+    }
+    renderRegisteredClients(state.registeredClients);
+    updateObserve();
+    if (!clients) return;
+    updateClients();
+    document.dispatchEvent(new CustomEvent('health:devices-loaded'));
+  });
 
   // Update cortex grid
   function updateCortexGrid() {
@@ -6160,7 +6564,7 @@
         card.appendChild(providerEl);
         container.appendChild(card);
       }
-      const stateLabel = agent.event === 'thinking' ? window.JournalI18n.render('journal.window.health.status.working') :
+      const stateLabel = unheard('cortex') ? window.JournalI18n.render('journal.window.health.status.unavailable') : agent.event === 'thinking' ? window.JournalI18n.render('journal.window.health.status.working') :
                         (agent.event === 'tool_start' || agent.event === 'tool_end') ? window.JournalI18n.render('journal.window.health.status.working') : window.JournalI18n.render('journal.window.health.status.running.variant2');
       const elapsed = runningFor(Number(agent.elapsed_seconds) * 1000);
       card.children[0].querySelector('.activity-card-id-value').textContent = '…' + getAgentId(agent.use_id);
@@ -6265,7 +6669,8 @@
 
       card.children[0].textContent = '…' + getAgentId(imp.import_id);
       card.children[1].textContent = truncate(imp.input_file || window.JournalI18n.render('journal.window.health.status.import'), 20);
-      card.children[2].textContent = (isError ? '! ' : '') + humanStage;
+      card.children[2].textContent = (isError ? '! ' : '')
+        + (importUnheard(imp) ? window.JournalI18n.render('journal.window.health.status.unavailable') : humanStage);
       card.children[2].setAttribute('data-internal-stage', imp.stage || 'processing');
       card.children[5].children[0].style.width = progress + '%';
       card.children[6].textContent = elapsed;
@@ -6348,7 +6753,9 @@
     });
 
     // Current agents
-    if (d.current_agents && d.current_agents.length > 0) {
+    if (unheard('think')) {
+      elements.thinkAgents.textContent = window.JournalI18n.render('journal.window.health.status.unavailable');
+    } else if (d.current_agents && d.current_agents.length > 0) {
       elements.thinkAgents.textContent = window.JournalI18n.render('journal.window.health.thinking.check.running', [['agents', window.JournalI18n.list(d.current_agents)]]);
     } else {
       elements.thinkAgents.textContent = '';
@@ -6851,6 +7258,8 @@
     const eventTs = Date.now();
     state.lastEventTs = eventTs;
     const tract = msg.tract;
+    // One run's event says nothing of the others; only a status names them all.
+    if (tract !== 'cortex' || msg.event === 'status') state.unheard.delete(tract);
     if (tract === 'supervisor') handleSupervisorEvent(msg);
     else if (tract === 'cortex') handleCortexEvent(msg);
     else if (tract === 'observe') handleObserveEvent(msg);
@@ -7010,7 +7419,7 @@
 
     document.addEventListener('click', function(e) {
       if (e.target && e.target.id === 'logBackBtn') {
-        window.location.href = '/app/health';
+        openPage('/app/health');
       }
     });
 
@@ -7031,17 +7440,25 @@
 	    runRecentErrorsFocus(day, talent);
 	  }
 		  function seedAgentErrors(seed) {
-		    const entries = Array.isArray(seed) ? seed : [];
+		    const entries = (Array.isArray(seed) ? seed : []).filter(entry => !dismissedErrors.has(entry?.id));
 		    entries.forEach(entry => appendRecentError(entry));
 		    if (entries.length === 0) updateErrorSummary();
 		    updateStatusSummary();
 		  }
 
 			  // Listen to all Callosum events
+  const healthInfoReady = loadHealthInfo();
   const registeredClientsReady = loadRegisteredClients();
 	  let healthInitialized = false;
 
-  function invalidateRealtime() {
+  // Live updates were lost. What they drew stays, because a link that drops for
+  // a moment brings it back, and each part says it is out of date until it is
+  // heard again. `streamUp`: only the status stopped coming.
+  function invalidateRealtime({ streamUp = true } = {}) {
+    if (state.agents.size || state.imports.size || state.clients.size || state.think) {
+      state.unheard = new Set(['cortex', 'importer', 'observe', 'think']);
+      state.unheardSince = streamUp ? Date.now() : null;
+    }
     state.heldWorkCurrent = false;
     state.thinkingRetryAt = null;
     state.connected = false;
@@ -7050,27 +7467,36 @@
     state.supervisorStatusAt = null;
     state.cortexStatusAt = null;
     state.lastEventTs = null;
-    state.services.clear();
-    state.crashed.clear();
-    state.tasks = [];
-    state.health = null;
-    state.queues = {};
-    state.schedules = [];
-    state.agents.clear();
-    state.imports.clear();
-    state.clients.clear();
-    state.think = null;
-    state.thinkActive = false;
+    updateLive();
+    updateConnectionHealth();
+  }
+
+  function updateLive() {
     updateVitals();
     updateCortexGrid();
     updateImporterGrid();
     updateThinkCard();
     updateObserve();
-    updateConnectionHealth();
+    updateClients();
+  }
+
+  // What isn't reported again soon after the stream is back is over.
+  function dropUnheard() {
+    const since = state.unheardSince;
+    state.unheardSince = null;
+    if (unheard('cortex')) state.agents.clear();
+    if (unheard('think')) {
+      state.think = null;
+      state.thinkActive = false;
+    }
+    state.imports.forEach((imp, id) => {
+      if ((imp.lastSeen || 0) < since) state.imports.delete(id);
+    });
+    state.unheard = new Set();
+    updateLive();
   }
 
 	  function initHealthRealtime() {
-	    wireBacklogReprocessActions();
 	    if (window.appEvents) {
 	      window.appEvents.listen('*', handleEvent);
           const cachedSupervisor = window.appEvents.latestStatus?.('supervisor');
@@ -7082,10 +7508,11 @@
           window.appEvents.onConnectionState?.(({ connected, state: streamState }) => {
             if (connected) {
               streamAttempted = true;
+              if (state.unheard?.size) state.unheardSince = Date.now();
               armSkeletonTimeout();
               return;
             }
-            invalidateRealtime();
+            invalidateRealtime({ streamUp: false });
             if (streamState === 'connecting') {
               streamAttempted = true;
             } else if (streamAttempted) {
@@ -7138,6 +7565,8 @@
 	  }
 
   function sweepStale() {
+    // What wasn't heard while live updates were lost gets its own wait first.
+    if (state.unheard.size) return;
     const cutoff = Date.now() - 5 * 60 * 1000;
     let changed = false;
     state.agents.forEach((agent, id) => {
@@ -7161,6 +7590,7 @@
   function updateConnectionHealth() {
     // A busy event bus cannot keep an old supervisor or cortex snapshot fresh.
     const now = Date.now();
+    if (state.unheardSince && now - state.unheardSince >= STALE_MS) dropUnheard();
     if (state.supervisorStatusAt && now - state.supervisorStatusAt >= 30000) {
       invalidateRealtime();
       return;
@@ -7201,12 +7631,40 @@
   }
 
   // Sweep stale agents and imports every 60s
-  let staleSweepTimer = setInterval(sweepStale, 60000);
+  let staleSweepTimer = setInterval(unlessResting(sweepStale), 60000);
 
-  let registeredClientsTimer = setInterval(refreshStatusReads, 60000);
+  let registeredClientsTimer = setInterval(unlessResting(refreshStatusReads), 60000);
 
   // Connection health indicator — updated every 5s
-  let connectionHealthTimer = setInterval(updateConnectionHealth, 5000);
+  // What is on the page gets old while it rests, too.
+  const keepTime = () => {
+    drawReadings();
+    if (!window.solContinuity.resting()) updateConnectionHealth();
+  };
+  let connectionHealthTimer = setInterval(keepTime, 5000);
+
+  // What the page missed is read once when it returns. A tab that was only
+  // hidden has just read its statuses, unless the link was lost since. What a
+  // change has read since the page rested counts, too.
+  let readOnShow = false;
+  window.appEvents.onLink((lost) => {
+    if (!lost) return;
+    readOnShow = false;
+    readings.forEach((last) => { last.doubted = true; });
+  });
+  window.solContinuity.onReturn(() => {
+    sweepStale();
+    updateConnectionHealth();
+    if (!readOnShow) refreshStatusReads();
+    readOnShow = false;
+    if (!readingOf('brain').asked) loadHealthInfo();
+    return readingOf('state').asked ? readingOf('state').out?.catch(() => {}) : loadHealthState();
+  }, {
+    onRest: () => {
+      unshare();
+      readings.forEach((last) => { last.asked = false; });
+    },
+  });
 
   // Pause intervals when tab is hidden
   document.addEventListener('visibilitychange', () => {
@@ -7224,16 +7682,20 @@
         elapsedTimer = null;
       }
     } else {
+      drawReadings();
       sweepStale();
       updateConnectionHealth();
       if (state.agents.size > 0) {
         updateElapsed();
         startElapsedTimer();
       }
-      staleSweepTimer = setInterval(sweepStale, 60000);
-      refreshStatusReads();
-      registeredClientsTimer = setInterval(refreshStatusReads, 60000);
-      connectionHealthTimer = setInterval(updateConnectionHealth, 5000);
+      staleSweepTimer = setInterval(unlessResting(sweepStale), 60000);
+      if (!window.solContinuity.resting()) {
+        refreshStatusReads();
+        readOnShow = true;
+      }
+      registeredClientsTimer = setInterval(unlessResting(refreshStatusReads), 60000);
+      connectionHealthTimer = setInterval(keepTime, 5000);
     }
   });
 })();

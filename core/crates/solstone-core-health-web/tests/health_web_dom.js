@@ -5,12 +5,14 @@ const assert = require('assert');
 const fs = require('fs');
 const path = require('path');
 const vm = require('vm');
+const { webcrypto } = require('crypto');
 const { loadWindowCatalog } = require('../../solstone-core-convey-shell/tests/journal_catalog_dom.js');
 
 const crateDir = process.argv[2];
 assert.ok(crateDir, 'crate directory argument is required');
 const dateFormatSource = fs.readFileSync(path.resolve(crateDir, '../solstone-core-convey-shell/assets/static/date_format.js'), 'utf8');
-const focusSource = fs.readFileSync(path.resolve(crateDir, '../solstone-core-convey-shell/assets/static/focus.js'), 'utf8');
+const shellScripts = ['api.js', 'store.js', 'continuity.js', 'views.js', 'writes.js', 'focus.js'].map(name => new vm.Script(
+  fs.readFileSync(path.resolve(crateDir, '../solstone-core-convey-shell/assets/static', name), 'utf8'), { filename: name }));
 
 class ClassList {
   constructor(element) {
@@ -352,8 +354,84 @@ function test(name, fn) {
   });
 }
 
+// A reply as a stub gives it (`ok`, `status`, `json()`), with what the shell
+// reads besides. A real Response is left as it is.
+function shellReply(reply, url) {
+  if (reply instanceof Response) return reply;
+  return Object.assign(Object.create(reply), {
+    status: reply.status ?? (reply.ok ? 200 : 500), statusText: '', redirected: false, url, headers: new Headers(), body: null,
+    text: async () => (reply.json ? JSON.stringify(await reply.json()) : ''),
+  });
+}
+
+// The shell's own reads, changes, returns and focus under the page's code. What
+// a case puts in place of `fetch` stands for the journal.
+const shells = new WeakMap();
+function loadShell(context) {
+  const { window } = context;
+  if (!context.document || window.SolWrites) return;
+  const links = new Set();
+  const shell = {
+    lost: false,
+    answers: true,
+    async link(up) {
+      shell.lost = !up;
+      shell.answers = up;
+      links.forEach(fn => fn(!up));
+      for (let i = 0; i < 6; i += 1) await new Promise(resolve => setImmediate(resolve));
+    },
+    // The error of a read nobody answered, and of one answered with an error.
+    missed: () => window.apiJson('/missed', { retry: false }).then(() => assert.fail('it answered'), error => error),
+    failed: () => window.apiJson('/failed', { retry: false }).then(() => assert.fail('it answered'), error => error),
+  };
+  shells.set(context, shell);
+  let journal = context.fetch;
+  const ask = async (url, options) => {
+    if (url === '/missed') throw new Error('no answer');
+    if (url === '/failed') return shellReply({ ok: false, json: async () => ({ error: 'unreadable' }) }, url);
+    return shellReply(await journal(url, options), url);
+  };
+  Object.defineProperty(context, 'fetch', { configurable: true, enumerable: true, get: () => ask, set: (fn) => { journal = fn; } });
+  for (const [name, value] of Object.entries({ AbortController, AbortSignal, DOMException, Headers, URL, URLSearchParams, setTimeout, clearTimeout })) {
+    if (!(name in context)) context[name] = value;
+  }
+  window.setTimeout ??= setTimeout;
+  window.clearTimeout ??= clearTimeout;
+  window.addEventListener ??= () => {};
+  window.location ??= {};
+  window.crypto ??= webcrypto;
+  window.SolQuestion ??= { ask: async () => null };
+  window.appEvents = {
+    linkLost: () => shell.lost,
+    onLink: (fn) => { links.add(fn); return () => links.delete(fn); },
+    verify: async () => shell.answers,
+    ...window.appEvents,
+  };
+  shellScripts.forEach(script => script.runInContext(context));
+}
+
+// The readings the headline rests on besides its own, with nothing wrong in them.
+function readWell(context, brain = { state: 'ready' }, others = ['state', 'devices', 'backup']) {
+  context.brainRead = brain;
+  context.otherReads = others;
+  vm.runInContext("answered('brain', brainRead); otherReads.forEach(name => answered(name, {}))", context);
+}
+
+// The page's own read of the state, over a part of the page. What that part
+// doesn't have draws nothing.
+function loadStateRead(context) {
+  for (const name of ['renderStoragePrivacy', 'renderWorkProgress', 'renderIntegrityCard', 'keepReceipt', 'drawIntegrity', 'renderBacklogState',
+    'renderAgentErrorsState', 'seedAgentErrors', 'renderHealthStateError', 'updateStatusSummary', 'loadMediaBacklog', 'reportHealthReady']) {
+    if (typeof context[name] !== 'function') context[name] = () => {};
+  }
+  context.elements ??= {};
+  context.logHealthError ??= () => {};
+  vm.runInContext(sourceBlock(loadHealthSource(), 'function loadHealthState(', 'function renderStoragePrivacy('), context);
+}
+
 function loadHealthCatalog(context) {
   loadWindowCatalog(context);
+  loadShell(context);
   vm.runInContext(sourceBlock(loadHealthSource(), 'function renderCount(', 'function logHealthError('), context);
 }
 
@@ -491,7 +569,7 @@ function glanceFor(crashed, staleHeartbeats, searchIndex = null, attention = {})
   context.crashedEntries = crashed;
   context.staleHeartbeats = staleHeartbeats;
   context.searchIndex = searchIndex;
-  context.brainSnapshot = attention.brain || null;
+  readWell(context, attention.brain);
   context.deviceVerdict = attention.device || null;
   context.clients = attention.clients || [];
   vm.runInContext(`
@@ -563,12 +641,12 @@ test('folder privacy needs an explicit choice and quiets only after it is saved'
   const privacy = { private: false, consented: false, filesystem_type: 'fat', message: 'unprotected' };
   context.privacy = privacy;
   let posts = 0;
-  context.getJson = async (url, options) => {
+  context.fetch = async (url, options) => {
     posts += 1;
     assert.strictEqual(url, '/app/health/api/storage-privacy/consent');
     assert.strictEqual(options.method, 'POST');
     assert.deepStrictEqual(JSON.parse(options.body), { filesystem_type: 'fat' });
-    return { ...privacy, consented: true, message: 'chosen' };
+    return { ok: true, json: async () => ({ ...privacy, consented: true, message: 'chosen' }) };
   };
   vm.runInContext('renderStoragePrivacy(privacy)', context);
   assert.strictEqual(section.hidden, false);
@@ -579,9 +657,10 @@ test('folder privacy needs an explicit choice and quiets only after it is saved'
   assert.strictEqual(button.hidden, true);
   assert.strictEqual(context.state.storagePrivacy.consented, true);
   vm.runInContext('renderStoragePrivacy(privacy)', context);
-  context.getJson = async () => { throw { error: 'save failed' }; };
+  context.fetch = async () => ({ ok: false, status: 409, json: async () => ({ error: 'save failed' }) });
   await button.onclick();
   assert.strictEqual(result.hidden, false);
+  assert.strictEqual(result.textContent, 'save failed', 'the journal says why');
   assert.strictEqual(button.hidden, false);
   assert.strictEqual(context.state.storagePrivacy.consented, false);
 });
@@ -589,7 +668,7 @@ test('folder privacy needs an explicit choice and quiets only after it is saved'
 test('loaded search status reaches the headline and survives a later state-read error', async () => {
   const { context } = createEnvironment();
   const source = loadHealthSource();
-  const loaderStart = source.indexOf('let healthStateRequest = null;');
+  const loaderStart = source.indexOf('function loadHealthState(');
   const loaderEnd = source.indexOf('let timeoutFired', loaderStart);
   const errorsStart = source.indexOf('function renderAgentErrorsState(');
   const errorsEnd = source.indexOf('function renderMediaBacklog(', errorsStart);
@@ -602,7 +681,8 @@ test('loaded search status reaches the headline and survives a later state-read 
   context.updateStatusSummary = () => { context.selection = glanceFor([], [], context.state.searchIndex); };
   context.renderHealthStateError = (error) => { context.readError = error; };
   const search = { state: 'failing', text: 'search needs attention' };
-  context.getJson = async (route) => {
+  Object.assign(context, { renderStoragePrivacy() {}, keepReceipt() {}, drawIntegrity() {} });
+  context.window.apiJson = async (route) => {
     assert.strictEqual(route, '/app/health/api/state');
     return { backlog: {}, search_index: search, agent_errors: {} };
   };
@@ -612,7 +692,7 @@ test('loaded search status reaches the headline and survives a later state-read 
   assert.notStrictEqual(context.selection.key, 'HEALTH_GLANCE_OK');
   assert.strictEqual(context.selection.vars.headline, search.text);
   const readError = new Error('state unavailable');
-  context.getJson = async () => { throw readError; };
+  context.window.apiJson = async () => { throw readError; };
   await vm.runInContext('loadHealthState()', context);
   assert.strictEqual(context.readError, readError);
   assert.strictEqual(context.state.searchIndex, search);
@@ -631,6 +711,7 @@ function vitalsSweepEnvironment() {
   const handlers = [];
   const context = vm.createContext({
     sweeps: 0,
+    state: { crashed: new Map() },
     window: {
       appEvents: {
         listen() {},
@@ -646,7 +727,6 @@ function vitalsSweepEnvironment() {
     let timeoutFired = false;
     function sweepUnresolvedSkeletons() { if (timeoutFired) return; timeoutFired = true; sweeps += 1; }
     function invalidateRealtime() {}
-    function wireBacklogReprocessActions() {}
     function handleEvent() {}
     ${sourceBlock(source, '// The supervisor reports status every 5 s', '// Utility functions')}
     ${sourceBlock(source, 'function initHealthRealtime() {', 'function initHealth() {')}
@@ -701,7 +781,7 @@ function createDeviceEnvironment() {
   const clock = { now: 120000 };
   class ControlledDate extends Date { static now() { return clock.now; } }
   const state = {
-    registeredClients: null, registeredClientsFailed: false, registeredClientsObservedAt: null,
+    registeredClients: null, registeredClientsObservedAt: null,
     clients: new Map(), localHost: 'local', hostCapabilities: {desktop_capture: true}, agents: new Map(), imports: new Map(),
     services: new Map([['observe', {}]]), crashed: new Map(), health: {}, connected: true,
     heldWorkCurrent: true, heldWorkSnapshot: null,
@@ -712,19 +792,22 @@ function createDeviceEnvironment() {
     document: doc, elements, state, Date: ControlledDate, clock, console: { warn() {} },
     window: { createViewReady: () => () => {}, location: { hash: '' } },
     requestAnimationFrame: fn => fn(), CustomEvent: class { constructor(type) { this.type = type; } },
-    STALE_MS: 30000, brainSnapshot: null, connectError: false, updateClients() {},
+    STALE_MS: 30000, connectError: false, updateClients() {},
     serviceName: value => value, relativeTime: value => String(value), ageAgo: value => String(value),
     fetch: async () => ({ ok: true, json: async () => ({ clients: [] }) }),
+    // A read's own second tries come at once; its limits don't.
+    setTimeout: (fn, ms) => setTimeout(fn, ms < 10000 ? 0 : ms), clearTimeout,
   });
   loadHealthCatalog(context);
+  readWell(context, undefined, ['state', 'backup']);
   vm.runInContext(dateFormatSource, context);
   context.updateStatusSummary = () => {
     context.selection = vm.runInContext('selectGlanceSentence(state, Date.now())', context);
   };
   vm.runInContext([
-    sourceBlock(source, 'const HEALTH_GLANCE_COPY =', 'let brainSnapshot ='),
+    sourceBlock(source, 'const HEALTH_GLANCE_COPY =', 'let backlogCopy ='),
     sourceBlock(source, 'function registeredClientName(', 'function formatGlanceSentence('),
-    sourceBlock(source, 'const sinceDay =', 'async function requestBacklogReprocess('),
+    sourceBlock(source, 'const sinceDay =', 'let devicesDeepLinkScrolled ='),
     observeCode,
     sourceBlock(source, 'let devicesDeepLinkScrolled =', '// Update cortex grid'),
   ].join('\n'), context);
@@ -743,6 +826,12 @@ function createDeviceEnvironment() {
 
 function device(cid, sourceDelivery = null) {
   return { cid, display_label: cid, capture_state: 'active', failing: false, source_delivery: sourceDelivery };
+}
+
+// The journal answers the device list with an error.
+async function failedDevices(env) {
+  env.context.readError = await shells.get(env.context).failed();
+  vm.runInContext("missed('devices', readError)", env.context);
 }
 
 function rejection(reason = 'synthetic-rejection') {
@@ -809,9 +898,10 @@ test('failed refresh retains evidence and observation time until a new successfu
   env.doc.querySelector('.registered-client-tech').open = true;
   env.doc.querySelector('.registered-client-tech summary').focus();
   env.clock.now += 60000;
+  env.clock.now += 180000;
   env.context.fetch = async () => ({ ok: false, status: 503 });
   await vm.runInContext('loadRegisteredClients()', env.context);
-  assert.strictEqual(env.state.registeredClients, clients);
+  assert.strictEqual(env.state.registeredClients.map(client => client.cid).join(), 'phone');
   assert.strictEqual(env.state.registeredClientsObservedAt, observedAt);
   assert.strictEqual(env.verdict().key, 'HEALTH_GLANCE_DEVICES_UNAVAILABLE');
   assert.deepStrictEqual(env.doc.querySelectorAll('.registered-client-detail').map(el => el.textContent), before);
@@ -826,7 +916,7 @@ test('failed refresh retains evidence and observation time until a new successfu
   assert.strictEqual(env.doc.querySelector('[data-read-state="unavailable"]'), null);
   assert.strictEqual(env.doc.querySelector('.registered-client-detail'), null);
   const healthyReadAt = env.state.registeredClientsObservedAt;
-  env.clock.now += 60000;
+  env.clock.now += 180000;
   env.context.fetch = async () => { throw new Error('request failed after healthy read'); };
   await vm.runInContext('loadRegisteredClients()', env.context);
   assert.strictEqual(env.state.registeredClientsObservedAt, healthyReadAt);
@@ -851,6 +941,7 @@ test('initial empty and malformed failed reads have a reachable unavailable dest
     assert.strictEqual(env.doc.querySelectorAll('.registered-client-row').length, 0);
     assert.strictEqual(env.elements.registeredClientsCard.scrolledIntoView, true);
     await env.load([]);
+    env.clock.now += 180000;
     env.context.fetch = failure;
     await vm.runInContext('loadRegisteredClients()', env.context);
     assert.ok(env.doc.querySelector('[data-read-state="unavailable"]'));
@@ -891,13 +982,13 @@ test('unknown device knowledge cannot mute a diagnosed fault or fabricate a fail
   assert.strictEqual(env.verdict().key, 'HEALTH_GLANCE_DEVICE_FAILING');
   for (const unavailable of ['failed-read', 'unknown-device']) {
     env.state.registeredClients = [{ ...device('phone'), capture_state: 'unknown' }];
-    env.state.registeredClientsFailed = unavailable === 'failed-read';
+    if (unavailable === 'failed-read') await failedDevices(env);
     env.state.crashed.set('observe', {});
     assert.strictEqual(env.verdict().key, 'HEALTH_GLANCE_SERVICE_ATTENTION');
     env.state.crashed.clear();
-    env.context.brainSnapshot = { state: 'blocked', headline: 'brain diagnosis' };
+    readWell(env.context, { state: 'blocked', headline: 'brain diagnosis' }, []);
     assert.strictEqual(env.verdict().vars.headline, 'brain diagnosis');
-    env.context.brainSnapshot = null;
+    readWell(env.context, undefined, []);
     env.state.searchIndex = { state: 'failing', text: 'index diagnosis' };
     assert.strictEqual(env.verdict().vars.headline, 'index diagnosis');
     env.state.clients.set('local', { lastSeen: env.clock.now - 30000 });
@@ -927,7 +1018,7 @@ test('phone host does not expect a local desktop source while showing another de
 test('observe uses fresh selected evidence rather than a stale populated map', async () => {
   const env = createDeviceEnvironment();
   await env.load([device('phone')]);
-  env.state.registeredClientsFailed = true;
+  await failedDevices(env);
   for (const clients of [new Map(), new Map([['local', { lastSeen: env.clock.now - 30000, mode: 'screencast', audio: { threshold_hits: 999 } }]])]) {
     env.state.clients = clients;
     env.observe();
@@ -980,7 +1071,7 @@ test('rejection details preserve disclosure and keyboard focus without taking ou
 function createHeldWorkEnvironment() {
   const env = createDeviceEnvironment();
   const { doc, context, state } = env;
-  state.registeredClients = [];
+  vm.runInContext("answered('devices', [])", context);
   state.heldWorkCurrent = false;
   const section = doc.createElement('section');
   section.id = 'processingHolds';
@@ -1138,7 +1229,7 @@ test('holds require queued work at their scope even while unrelated work is acti
 test('failed or expired status retains dated hold evidence and only a snapshot clears it', async () => {
   const env = createHeldWorkEnvironment();
   env.state.loadedAt = env.clock.now;
-  assert.strictEqual(env.verdict().key, 'HEALTH_GLANCE_OK');
+  assert.strictEqual(env.verdict().key, 'HEALTH_GLANCE_CHECKING');
   env.context.window.location.hash = '#processingHolds';
   env.receive({ held: [{ partition: 'daily', reasons: ['root_live'] }], queues: { daily: 1 } });
   assert.strictEqual(env.section.scrolledIntoView, true);
@@ -1172,7 +1263,7 @@ test('held work grace window suppresses unavailable verdict before first authori
   assert.strictEqual(env.verdict().key, 'HEALTH_GLANCE_WORK_UNAVAILABLE');
 
   env.state.loadedAt = env.clock.now;
-  assert.strictEqual(env.verdict().key, 'HEALTH_GLANCE_OK');
+  assert.strictEqual(env.verdict().key, 'HEALTH_GLANCE_CHECKING');
 
   env.state.work = { error: 'unreadable' };
   assert.strictEqual(env.verdict().key, 'HEALTH_GLANCE_WORK_UNAVAILABLE');
@@ -1206,7 +1297,7 @@ test('set-aside units share one list, retain focus, and render retry errors as t
   let posted;
   env.context.fetch = async (url, options) => {
     posted = [url, JSON.parse(options.body)];
-    return { ok: false, json: async () => ({ message: '<script>held</script>' }) };
+    return { ok: false, status: 409, json: async () => ({ status: 'held', message: '<script>held</script>' }) };
   };
   env.context.loadHealthState = async () => vm.runInContext('renderHeldWork()', env.context);
   await button.onclick();
@@ -1243,7 +1334,7 @@ test('held entities:detection is retryable and backfill consolidation failure su
     },
   };
   env.receive({ held: [], queues: {} });
-  assert.strictEqual(env.verdict().key, 'HEALTH_GLANCE_WORK_RETRY');
+  assert.strictEqual(env.verdict().key, 'HEALTH_GLANCE_OK');
   const rows = env.doc.querySelectorAll('.held-work-row');
   assert.strictEqual(rows.length, 2);
 
@@ -1289,9 +1380,9 @@ test('known service device brain and index faults retain priority over held work
   env.state.crashed.set('convey', {});
   assert.strictEqual(env.verdict().key, 'HEALTH_GLANCE_SERVICE_ATTENTION');
   env.state.crashed.clear();
-  env.context.brainSnapshot = { state: 'blocked', headline: 'known brain fault' };
+  readWell(env.context, { state: 'blocked', headline: 'known brain fault' }, []);
   assert.strictEqual(env.verdict().vars.headline, 'known brain fault');
-  env.context.brainSnapshot = null;
+  readWell(env.context, undefined, []);
   env.state.registeredClients = [device('phone', { audio: rejection() })];
   assert.strictEqual(env.verdict().key, 'HEALTH_GLANCE_DEVICE_FAILING');
   env.state.registeredClients = [];
@@ -1316,7 +1407,7 @@ test('work progress keeps unknown and stale reach honest and only confirms after
   context.setAsideHolds = () => [];
   let refreshed = 0;
   context.loadHealthState = async () => { refreshed += 1; };
-  vm.runInContext(sourceBlock(loadHealthSource(), 'function renderWorkProgress(', 'let healthStateRequest = null;'), context);
+  vm.runInContext(sourceBlock(loadHealthSource(), 'function renderWorkProgress(', 'function loadHealthState('), context);
   context.work = { inventory: null, history_confirmed: false, confirmation_available: true };
   vm.runInContext('renderWorkProgress(work)', context);
   assert.strictEqual(section.querySelector('[data-work-bands]').children.length, 0);
@@ -1331,9 +1422,10 @@ test('work progress keeps unknown and stale reach honest and only confirms after
   const confirmBtn = section.querySelector('[data-work-allow-confirm-btn]');
   let submitted = null;
   context.fetch = async (route, options) => {
+    if (!options.body) return { ok: true, json: async () => ({}) };
     assert.strictEqual(route, '/app/settings/api/config');
     submitted = JSON.parse(options.body);
-    return { ok: false };
+    return { ok: false, status: 503, json: async () => ({ reason_code: 'config_busy', error: 'try later' }) };
   };
   await button.onclick();
   assert.strictEqual(submitted, null, 'clicking allow older work opens inline confirm without submitting');
@@ -1343,7 +1435,7 @@ test('work progress keeps unknown and stale reach honest and only confirms after
   assert.strictEqual(refreshed, 0);
   assert.strictEqual(context.work.history_confirmed, false);
   assert.strictEqual(section.querySelector('[data-work-confirm]').hidden, false);
-  context.fetch = async () => ({ ok: true });
+  context.fetch = async () => ({ ok: true, json: async () => ({}) });
   await confirmBtn.onclick();
   assert.strictEqual(refreshed, 1);
   assert.strictEqual(confirmBox.hidden, true, 'inline confirm hides on success');
@@ -1490,7 +1582,7 @@ test('the import band gets its own calm row with a pause that only covers older 
   context.Date = class extends Date { static now() { return now; } };
   let refreshed = 0;
   context.loadHealthState = async () => { refreshed += 1; };
-  vm.runInContext(sourceBlock(loadHealthSource(), 'function renderWorkProgress(', 'let healthStateRequest = null;'), context);
+  vm.runInContext(sourceBlock(loadHealthSource(), 'function renderWorkProgress(', 'function loadHealthState('), context);
   const bands = Array.from({ length: 6 }, () => ({ segments_complete: 1, segments_owed: 2, daily_units_complete: 3, daily_units_owed: 4 }));
   const inventory = { as_of_ms: now, complete: true, oldest_day: '20210101', newest_day: '20261124', days_inspected: 2, days_total: 2, unreadable: [], bands };
   const backfill = { paused: false, landed_segments: 1420, interpreted_segments: 612, owed_segments: 808, activities_owed: 4, daily_units_owed: 0, permission_held: 0 };
@@ -1546,17 +1638,18 @@ test('the import band gets its own calm row with a pause that only covers older 
   // Pausing posts the flip and refreshes; a refused save says so and keeps the button.
   let posted;
   context.fetch = async (route, options) => {
+    if (!options.body) return { ok: true, json: async () => ({}) };
     assert.strictEqual(route, '/app/health/api/work/pause-backfill');
     assert.strictEqual(options.method, 'POST');
     posted = JSON.parse(options.body);
-    return { ok: false };
+    return { ok: false, status: 400, json: async () => ({ reason_code: 'missing_required_field', error: 'paused is missing' }) };
   };
   await toggle.onclick();
   assert.deepStrictEqual(posted, { paused: true });
   assert.strictEqual(refreshed, 0);
   assert.strictEqual(block.querySelector('[data-work-backfill-result]').hidden, false);
-  assert.strictEqual(toggle.disabled, false);
-  context.fetch = async (route, options) => { posted = JSON.parse(options.body); return { ok: true }; };
+  assert.strictEqual(context.window.SolFocus.isBusy(toggle), false);
+  context.fetch = async (route, options) => { posted = JSON.parse(options.body); return { ok: true, json: async () => ({ paused: true }) }; };
   await toggle.onclick();
   assert.strictEqual(refreshed, 1);
   assert.strictEqual(block.querySelector('[data-work-backfill-result]').hidden, true);
@@ -1605,7 +1698,7 @@ test('the import band gets its own calm row with a pause that only covers older 
 function createBackupEnvironment() {
   const env = createDeviceEnvironment();
   const { doc, context, state } = env;
-  state.registeredClients = [];
+  vm.runInContext("answered('devices', [])", context);
   const section = doc.createElement('section');
   section.id = 'backup';
   const summary = doc.createElement('p');
@@ -1615,7 +1708,6 @@ function createBackupEnvironment() {
   section.append(summary, facts);
   doc.body.appendChild(section);
   Object.assign(context, { AbortController, setTimeout, clearTimeout, logHealthError() {} });
-  loadHealthCatalog(context);
   vm.runInContext(fs.readFileSync(path.resolve(crateDir, '..', 'solstone-core-backup-web', 'assets', 'backup-status.js'), 'utf8'), context);
   vm.runInContext(sourceBlock(loadHealthSource(), 'const backupSection =', 'function clearHealthStateError('), context);
   const read = async payload => {
@@ -1653,8 +1745,8 @@ test('backup producer facts survive failed refresh and recover without a mislead
   assert.strictEqual(env.doc.activeElement, env.facts.querySelector('summary'));
   await env.read(new Error('failed read'));
   assert.strictEqual(env.state.backupView.tone, 'unavailable');
-  assert.strictEqual(env.facts.children.length, 0);
-  assert.strictEqual(env.doc.activeElement, env.summary);
+  assert.strictEqual(env.facts.querySelectorAll('dd').length, rows.length, 'the dated facts stay under it');
+  assert.ok(env.doc.activeElement === env.facts.querySelector('summary'), 'and focus with them');
   assert.strictEqual(env.verdict().key, 'HEALTH_GLANCE_BACKUP');
   await env.read(backupSnapshot(successfulBackup));
   assert.strictEqual(env.state.backupView.tone, 'neutral');
@@ -1953,6 +2045,8 @@ function createSpeechEnvironment(applicable = true) {
     CustomEvent: class { constructor(type, detail) { this.type = type; this.detail = detail; } },
     setTimeout: customSetTimeout,
     clearTimeout: customClearTimeout,
+    setInterval: () => 1,
+    clearInterval() {},
     logHealthError: (err, msg) => { loggedErrors.push({ err, msg }); },
     loadRegisteredClients: () => {},
     loadBackupStatus: () => {},
@@ -2108,20 +2202,6 @@ test('after applicable visible success, rejected getJson shows unavailable and r
 
 test('never settling getJson times out at 10000ms callback, releases guard, and ignores late resolve', async () => {
   const env = createSpeechEnvironment();
-  env.context.getJson = async () => ({
-    applicable: true,
-    visible: true,
-    state: 'downloading',
-    tone: 'neutral',
-    bytes_received: 1000,
-    bytes_total: 5000,
-    cause: null,
-    recovery_representable: true,
-    command: null,
-  });
-  await vm.runInContext('loadSpeechSetup()', env.context);
-  assert.strictEqual(env.speechSetup.getAttribute('data-state'), 'downloading');
-
   let resolvePromise;
   env.context.getJson = () => new Promise(resolve => { resolvePromise = resolve; });
 
@@ -2257,29 +2337,27 @@ test('primary Health settles before its independent media read, which renders po
   const calls = [];
   let finishPrimary;
   let finishMedia;
-  env.context.getJson = url => {
-    calls.push(url);
-    return new Promise(resolve => { finishPrimary = resolve; });
-  };
   env.context.window.apiJson = url => {
     calls.push(url);
-    return new Promise(resolve => { finishMedia = resolve; });
+    return new Promise(resolve => {
+      if (url === '/app/health/api/state') finishPrimary = resolve;
+      else finishMedia = resolve;
+    });
   };
   Object.assign(env.context, {
     clearHealthStateError() {}, renderWorkProgress() {}, renderBacklogState() {},
-    renderAgentErrorsState() {}, renderHealthStateError() {},
+    renderAgentErrorsState() {}, renderHealthStateError() {}, keepReceipt() {}, drawIntegrity() {}, updateStatusSummary() {},
   });
   vm.runInContext(sourceBlock(env.source, 'function renderMediaBacklog(', 'function renderWorkProgress('), env.context);
-  vm.runInContext(sourceBlock(env.source, 'async function readHealthState()', 'let timeoutFired ='), env.context);
-  const primary = vm.runInContext('readHealthState()', env.context);
+  vm.runInContext(sourceBlock(env.source, 'function loadHealthState(', 'let timeoutFired ='), env.context);
+  const primary = vm.runInContext('loadHealthState()', env.context);
   assert.deepStrictEqual(calls, ['/app/health/api/state']);
   finishPrimary({ work: {}, search_index: {}, backlog: {}, agent_errors: {} });
   await primary;
   assert.deepStrictEqual(calls, ['/app/health/api/state', '/app/health/api/media-backlog']);
   assert.strictEqual(env.doc.getElementById('mediaBacklogLine'), null);
   finishMedia({ segment_backlog: { not_sensed: 7 } });
-  await Promise.resolve();
-  await Promise.resolve();
+  await settled();
   assert.ok(env.doc.getElementById('mediaBacklogLine').textContent.includes('7'));
   env.context.window.apiJson = async url => {
     calls.push(url);
@@ -2289,9 +2367,13 @@ test('primary Health settles before its independent media read, which renders po
   assert.strictEqual(env.doc.getElementById('mediaBacklogLine'), null);
   let reportedError = false;
   const mediaCallsBeforeFailure = calls.filter(url => url === '/app/health/api/media-backlog').length;
-  env.context.getJson = async () => { throw new Error('primary failed'); };
+  env.context.window.apiJson = async url => {
+    calls.push(url);
+    throw new Error('primary failed');
+  };
   env.context.renderHealthStateError = () => { reportedError = true; };
-  await vm.runInContext('readHealthState()', env.context);
+  await vm.runInContext('loadHealthState()', env.context);
+  await settled();
   assert.ok(reportedError);
   assert.strictEqual(calls.filter(url => url === '/app/health/api/media-backlog').length, mediaCallsBeforeFailure + 1);
   assert.ok(!calls.includes('/api/health/summary'));
@@ -2496,6 +2578,7 @@ function manualClock() {
     },
     clearTimeout: (id) => { timers.delete(id); },
     pending: () => timers.size,
+    now: () => now,
     advance(ms) {
       const until = now + ms;
       for (;;) {
@@ -2567,7 +2650,6 @@ function logFilterEnvironment() {
     fetch: ask, getJson: ask, updateLogsBadge() {},
   });
   loadHealthCatalog(context);
-  vm.runInContext(focusSource, context, { filename: 'focus.js' });
   vm.runInContext(sourceBlock(source, 'const HEALTH_LOGS_COPY =', 'const HEALTH_GLANCE_COPY ='), context);
   vm.runInContext(sourceBlock(source, 'const SERVICE_NAMES =', '// Readable names for talent ids'), context);
   vm.runInContext('let programmaticScroll = false;', context);
@@ -2906,8 +2988,8 @@ test('selectGlanceSentence folds urgent, incomplete, and unavailable integrity s
   const source = loadHealthSource();
   const context = vm.createContext({
     window: { JournalI18n: null },
-    brainSnapshot: null,
     connectError: false,
+    document: new Document(),
     STALE_MS: 30000,
     GLANCE_DEVICES_ACTION: { href: '#registeredClientsCard', label: 'view devices' },
     selectDeviceVerdict: () => null,
@@ -2922,6 +3004,7 @@ test('selectGlanceSentence folds urgent, incomplete, and unavailable integrity s
     String,
   });
   loadHealthCatalog(context);
+  readWell(context);
   vm.runInContext(sourceBlock(source, 'function selectIntegrityGlance(', 'function formatGlanceSentence('), context);
 
   const base = () => ({
@@ -2931,6 +3014,7 @@ test('selectGlanceSentence folds urgent, incomplete, and unavailable integrity s
     clients: new Map(),
     services: new Map([['convey', {}]]),
     connected: true,
+    heldWorkCurrent: true,
     health: {},
     backupView: { tone: 'neutral', text: '' },
     searchIndex: null,
@@ -2957,7 +3041,7 @@ test('an unlisted facet says what it holds, and add or trash answers on its own 
   const facet = (name, extra = {}) => ({ tier: 2, kind: 'undeclared_facet', facet: name, path: `facets/${name}`, ...extra });
   const snapshot = (...findings) => ({ state: findings.length ? 'maintenance' : 'ok', checked_at_ms: 1778760000000, days_checked: 1, days_total: 1, days_unreadable: 0, incomplete: false, findings, older_missing_originals: [] });
   const garden = facet('garden', { file_count: 12, newest_day: '20261120' });
-  env.context.r = snapshot(garden, facet('attic'));
+  env.context.r = env.context.state.integrity = snapshot(garden, facet('attic'));
   vm.runInContext('renderIntegrityCard(r, null);', env.context);
   const row = (name) => env.findings.querySelector(`[data-facet="${name}"]`);
   const result = (name) => row(name).querySelector('[data-integrity-result]');
@@ -2977,7 +3061,7 @@ test('an unlisted facet says what it holds, and add or trash answers on its own 
   assert.ok(!top.textContent, 'the far-away status line stays empty');
   assert.strictEqual(row('garden').querySelector('[data-integrity-action="facet-discard"]').disabled, false);
 
-  env.setNextResponse({ status: 200, ok: true, body: { status: 'ok', integrity: snapshot(facet('attic')) } });
+  env.setNextResponse({ status: 200, ok: true, body: { status: 'ok', integrity: snapshot(facet('attic')), facets: [], items: [] } });
   await press('garden', 'facet-add');
   assert.strictEqual(result('garden').dataset.tone, 'info', 'the row stays to say what happened');
   assert.strictEqual(row('garden').querySelector('button'), null);
@@ -3308,14 +3392,18 @@ test('steps that failed on one day share a row, and one press retries each of th
   assert.deepStrictEqual(env.reloads, [2], 'one reload, after both');
   const feedback = rows[0].querySelector('[data-retry-feedback]').textContent;
   assert.ok(feedback.includes('1') && feedback.includes('2') && feedback.endsWith('still held'), feedback);
-  // A dropped request is that unit's answer; the others are still sent.
+  // A request nobody answered may have been taken: it isn't called refused,
+  // and the others wait for the owner.
   env.fetches.length = 0;
   env.setRespond(async (route, body) => {
-    if (body.unit === 'u1') throw new Error('offline');
+    if (body.unit === 'u2') throw new Error('offline');
     return { ok: true, json: async () => ({ status: 'saved' }) };
   });
-  await rows[0].querySelector('button').onclick();
-  assert.deepStrictEqual(env.fetches.map(call => call.body.unit), ['u1', 'u2']);
+  env.context.state.work.inventory.holds.push({ retry_unit: 'u4', day: '20261120', reason: 'analysis_failed' });
+  env.render();
+  await env.doc.querySelectorAll('.held-work-row')[0].querySelector('button').onclick();
+  assert.deepStrictEqual(env.fetches.map(call => call.body.unit), ['u2']);
+  assert.ok(env.doc.querySelectorAll('.held-work-row')[0].querySelector('[data-retry-feedback]').textContent.endsWith(env.text('journal.window.shared.write.unconfirmed')));
   assert.strictEqual(env.reloads.length, 2, 'the list still reloads');
 });
 
@@ -3355,7 +3443,7 @@ test('an unreadable day opens at its first recording, and back returns to its ro
   assert.notStrictEqual(later.list.open, true);
 });
 
-test('the headline counts only set-aside work a retry can help', () => {
+test('the note counts only set-aside work a retry can help', () => {
   const env = createHeldWorkEnvironment();
   const unreadable = { day: '20260101', reason: 'corrupt_input', count: 1500 };
   env.state.work = { inventory: { as_of_ms: env.clock.now, holds: [unreadable] } };
@@ -3371,8 +3459,8 @@ test('the headline counts only set-aside work a retry can help', () => {
     { retry_unit: 'u1', day: '20260102', reason: 'analysis_failed' },
     { retry_unit: 'u2', day: '20260103', reason: 'analysis_failed' }];
   env.receive({ held: [], queues: {} });
-  assert.strictEqual(env.verdict().key, 'HEALTH_GLANCE_WORK_RETRY');
-  assert.strictEqual(env.verdict().vars.count, 2);
+  assert.strictEqual(env.verdict().key, 'HEALTH_GLANCE_OK');
+  assert.strictEqual(vm.runInContext('heldWorkVerdict()', env.context).vars.count, 2);
   const summary = env.doc.querySelector('[data-held-work-summary]').textContent;
   assert.ok(/\b2 can be tried again/.test(summary), `the list counts the same work as the headline: ${summary}`);
 
@@ -3460,7 +3548,7 @@ test('try all sends one unit at a time, counts only saved, and reloads once', as
     if (n === 1) { await first; return { ok: true, json: async () => ({ status: 'saved' }) }; }
     if (n === 2) return { ok: true, json: async () => ({ status: 'changed', message: 'that work has changed' }) };
     if (n === 3) return { ok: false, status: 409, json: async () => ({ status: 'held', message: 'still held' }) };
-    throw new Error('offline');
+    return { ok: true, json: async () => ({ status: 'held', message: 'held too' }) };
   });
   env.render();
   env.retry.open.onclick();
@@ -3474,8 +3562,9 @@ test('try all sends one unit at a time, counts only saved, and reloads once', as
   // A status render mid-loop leaves the confirm and its buttons alone.
   env.render();
   assert.strictEqual(env.retry.confirm.hidden, false);
-  assert.strictEqual(env.retry.go.disabled, true);
-  assert.strictEqual(env.retry.cancel.disabled, true);
+  const busy = control => env.context.window.SolFocus.isBusy(control);
+  assert.strictEqual(busy(env.retry.go), true);
+  assert.strictEqual(busy(env.retry.cancel), true);
   release();
   for (let i = 0; i < 10; i += 1) await flush();
   assert.deepStrictEqual(env.fetches.map(f => f.body.unit), ['u1', 'u2', 'u3', 'u4'], 'the confirmed set, each once');
@@ -4123,7 +4212,6 @@ test('SPA initHealthRealtime refuses to replay cached cortex when supervisor rep
         crashed: new Map(),
         agents: new Map(),
       },
-      wireBacklogReprocessActions() {},
       armSkeletonTimeout() {},
       invalidateRealtime() {},
       sweepUnresolvedSkeletons() {},
@@ -4375,4 +4463,2365 @@ test('security advisory device (including no_capture) drives real glance attenti
   assert.strictEqual(multi.key, 'HEALTH_GLANCE_DEVICES_SECURITY');
   assert.strictEqual(multi.vars.count, 2);
   assert.strictEqual(multi.action.href, '#registeredClientsCard');
+});
+
+// ========== What became of a change ==========
+
+// A journal that can make a change and then lose its answer. `mode` is what the
+// next change meets. `reads` answers a read, told whether a change was made;
+// `instead` may answer one its own way, with a status and a body.
+function journalOf(context, { success = {}, reads = {} } = {}) {
+  const json = (status, body) => new Response(JSON.stringify(body), { status });
+  const journal = { success, mode: 'ok', refusal: null, instead: () => null, writes: [], commits: 0, reads: [], waiting: [] };
+  context.fetch = async (url, options = {}) => {
+    if ((options.method || 'GET') === 'GET') {
+      journal.reads.push(url);
+      const answer = json(...(journal.instead(url) || [200, reads[url] ? reads[url](journal.commits > 0) : {}]));
+      if (journal.holdRead) {
+        journal.holdRead = false;
+        await new Promise(resolve => journal.waiting.push(resolve));
+      }
+      return answer;
+    }
+    let { mode } = journal;
+    journal.writes.push({ url, body: options.body ? JSON.parse(options.body) : null, noRedirect: options.noAuthRedirect });
+    if (mode === 'hold') {
+      await new Promise(resolve => journal.waiting.push(resolve));
+      mode = journal.mode;
+    }
+    if (mode === 'denied') return json(403, { status: 'error', error: 'this device was removed', reason_code: 'pl_revoked' });
+    // The browser sent it twice, and this answers the second.
+    if (mode === 'copied') journal.commits += 1;
+    if (mode === 'refused' || mode === 'copied') return json(journal.refusal[0], journal.refusal[1]);
+    if (mode !== 'gone') journal.commits += 1;
+    if (mode === 'gone' || mode === 'commit-gone') throw new Error('no answer');
+    if (mode === 'commit-500') return json(500, { status: 'error', error: 'it broke', reason_code: 'internal_error' });
+    if (mode === 'commit-cut') return new Response(new ReadableStream({ pull(body) { body.error(new Error('cut off')); } }), { status: 200 });
+    return json(200, journal.success);
+  };
+  return journal;
+}
+
+async function settled() {
+  for (let i = 0; i < 40; i += 1) await flush();
+}
+
+function parts(doc, parent, tag, prefix, keys) {
+  return Object.fromEntries(keys.map((key) => {
+    const child = doc.createElement(tag);
+    child.setAttribute(prefix + key, '');
+    parent.appendChild(child);
+    return [key, child];
+  }));
+}
+
+function workChangeEnvironment(work) {
+  const { doc, context } = createEnvironment();
+  const section = doc.createElement('section');
+  section.id = 'workProgress';
+  const own = parts(doc, section, 'button', 'data-work-', ['reach', 'history', 'bands', 'confirm', 'cost', 'details',
+    'allow', 'allow-confirm', 'allow-confirm-body', 'allow-confirm-btn', 'allow-cancel-btn', 'action-result', 'backfill']);
+  own.details.appendChild(doc.createElement('pre'));
+  own['allow-confirm'].hidden = true;
+  const older = parts(doc, own.backfill, 'button', 'data-work-backfill-', ['bar', 'line', 'toggle', 'result']);
+  older.bar.appendChild(doc.createElement('i')).setAttribute('data-work-backfill-fill', '');
+  doc.body.appendChild(section);
+  const env = { doc, context, own, older };
+  context.setAsideHolds = () => [];
+  vm.runInContext(sourceBlock(loadHealthSource(), 'function renderWorkProgress(', 'function loadHealthState('), context);
+  loadStateRead(context);
+  context.work = { inventory: null, history_confirmed: false, confirmation_available: true, ...work };
+  vm.runInContext('renderWorkProgress(work)', context);
+  return env;
+}
+
+const STATE_READ = '/app/health/api/state';
+const FACETS_READ = '/app/settings/api/facets?all=true';
+const TRASH_READ = '/app/settings/api/trash';
+const messageOf = (context, id, args) => context.window.JournalI18n.render(id, args);
+
+function allowOlderChange() {
+  const env = workChangeEnvironment();
+  const result = env.own['action-result'];
+  return {
+    ...env,
+    journal: journalOf(env.context, { reads: { [STATE_READ]: made => ({ work: { history_confirmed: made } }) } }),
+    control: () => env.own['allow-confirm-btn'],
+    said: () => (result.hidden ? '' : result.textContent),
+    done: () => env.context.state.work.history_confirmed
+      && result.textContent === messageOf(env.context, 'journal.window.health.visible.text.older.work.is.allowed.to.use'),
+    refusals: [[400, { reason_code: 'invalid_config_value', error: 'not a choice' }, 'not a choice']],
+  };
+}
+
+function pauseOlderChange() {
+  const env = workChangeEnvironment({
+    inventory: { as_of_ms: Date.now(), complete: true, unreadable: [], bands: [] },
+    backfill: { paused: false, landed_segments: 4, interpreted_segments: 1, owed_segments: 3 },
+  });
+  return {
+    ...env,
+    journal: journalOf(env.context, {
+      success: { paused: true }, reads: { [STATE_READ]: made => ({ work: { backfill: { paused: made } } }) } }),
+    control: () => env.older.toggle,
+    said: () => (env.older.result.hidden ? '' : env.older.result.textContent),
+    done: () => env.context.state.work.backfill.paused && env.older.result.hidden,
+    refusals: [[400, { reason_code: 'missing_required_field', error: 'paused is missing' }, 'paused is missing']],
+  };
+}
+
+function folderPrivacyChange() {
+  const { doc, context } = createEnvironment();
+  const section = doc.createElement('section');
+  section.id = 'storagePrivacy';
+  const own = parts(doc, section, 'button', 'data-storage-privacy-', ['message', 'consent', 'result']);
+  doc.body.appendChild(section);
+  context.updateStatusSummary = () => {};
+  vm.runInContext(sourceBlock(loadHealthSource(), 'function renderStoragePrivacy(', 'let timeoutFired'), context);
+  loadStateRead(context);
+  const privacy = consented => ({ private: false, consented, filesystem_type: 'fat', message: consented ? 'chosen' : 'unprotected' });
+  context.privacy = privacy(false);
+  vm.runInContext('renderStoragePrivacy(privacy)', context);
+  return {
+    doc, context,
+    journal: journalOf(context, { success: privacy(true), reads: { [STATE_READ]: made => ({ storage_privacy: privacy(made) }) } }),
+    control: () => own.consent,
+    said: () => (own.result.hidden ? '' : own.result.textContent),
+    done: () => own.result.hidden && own.consent.hidden,
+    refusals: [[409, { error: 'the folder has changed' }, 'the folder has changed']],
+  };
+}
+
+// One action of the integrity card, over the receipt before it and after it.
+// `listed`: what the settings lists hold once it is done, and what the trash
+// held `before`.
+function integrityChange({ before, after, action, message, refusal, listed = {}, failed = 'journal.window.health.integrity.action.failed' }) {
+  const env = createIntegrityEnvironment();
+  const receipt = (extra) => ({ state: 'needs_attention', checked_at_ms: 1000, scope_kind: 'routine', full_coverage_complete: true,
+    days_checked: 3, days_total: 3, days_unreadable: 0, incomplete: false, findings: [], older_missing_originals: [], ...extra });
+  env.context.r = receipt(before);
+  env.context.state.integrity = env.context.r;
+  loadStateRead(env.context);
+  vm.runInContext('renderIntegrityCard(r, null)', env.context);
+  const button = env.section.querySelector(`[data-integrity-action="${action}"]`);
+  const journal = journalOf(env.context, {
+    success: { status: 'ok', integrity: receipt({ checked_at_ms: 2000, ...after }) },
+    reads: {
+      [STATE_READ]: made => ({ integrity: made ? receipt({ checked_at_ms: 2000, ...after }) : receipt(before) }),
+      [FACETS_READ]: made => ({ facets: (made && listed.facets) || [] }),
+      [TRASH_READ]: made => ({ items: [...(listed.before || []), ...((made && listed.trash) || [])], stopped: [] }),
+    },
+  });
+  const said = () => [...env.section.querySelectorAll('[data-integrity-result]'), env.actionStatus]
+    .filter(el => !el.hidden).map(el => el.textContent).join('');
+  return {
+    doc: env.doc, context: env.context, journal, said,
+    control: () => button,
+    done: () => env.context.state.integrity.checked_at_ms === 2000 && said() === (message ? message(env.context) : ''),
+    refusals: refusal ? [[refusal[0], { status: 'error', reason_code: refusal[1], error: 'english only' }, messageOf(env.context, failed)]] : [],
+  };
+}
+
+const damagedFinding = (extra) => ({ tier: 1, day: '20261120', stream: 'desktop', segment: '090000_60', ...extra });
+const missingFinding = (extra) => damagedFinding({ kind: 'missing_original', path: 'chronicle/20261120/desktop/090000_60/audio.flac', file: 'audio.flac', ...extra });
+const oldFacet = { tier: 2, kind: 'undeclared_facet', facet: 'garden', path: 'facets/garden' };
+const failedUpload = { tier: 2, kind: 'quarantined_ingest', day: '20261120', segment: '090000_60', stamp: 'one', file: 'one.bin', size_bytes: 40, path: 'observer/failed/one.bin' };
+const emptyOriginal = (extra) => damagedFinding({ kind: 'zero_byte_original', path: 'chronicle/20261120/desktop/090000_60/audio.flac', file: 'audio.flac', ...extra });
+// What the trash says of each.
+const trashRow = (kind, extra) => ({ id: 'new', kind, bytes: 40, ...extra });
+const audioInTrash = (extra) => trashRow('originals', { day: '20261120', stream: 'desktop', segment: '090000_60', modalities: ['audio'], bytes: 0, ...extra });
+const doneWith = (id, args) => context => messageOf(context, id, args);
+
+const INTEGRITY_CHANGES = {
+  'a check': () => integrityChange({
+    before: { state: 'ok' }, after: { state: 'ok' }, action: 'check-now', refusal: [400, 'invalid_mode'],
+    failed: 'journal.window.health.integrity.check.failed',
+  }),
+  'a check of the originals': () => integrityChange({
+    before: { state: 'ok', checksums: { verified_at_ms: 500, incomplete: false } },
+    after: { state: 'ok', checksums: { verified_at_ms: 1500, incomplete: false } }, action: 'verify-originals', refusal: null,
+  }),
+  'setting damaged lines aside': () => integrityChange({
+    before: { findings: [damagedFinding({ kind: 'damaged_transcript_jsonl', path: 'chronicle/20261120/desktop/090000_60/mic_audio.jsonl', valid_lines: 3, damaged_lines: 1 })] },
+    after: {}, action: 'set-aside-lines', refusal: [400, 'invalid_path'],
+    message: context => messageOf(context, 'journal.window.health.integrity.finding.damaged.transcript.done', [['quantity', context.window.JournalI18n.cardinalQuantity(1)]]),
+  }),
+  'recording a missing original': () => integrityChange({
+    before: { findings: [missingFinding()] }, after: {}, action: 'record-missing', refusal: [400, 'invalid_path'],
+    message: doneWith('journal.window.health.integrity.finding.missing.original.done'),
+  }),
+  'moving a damaged original to trash': () => integrityChange({
+    before: { findings: [emptyOriginal()] }, listed: { trash: [audioInTrash()] },
+    after: {}, action: 'trash-original', refusal: [409, 'original_not_damaged'],
+    message: doneWith('journal.window.health.integrity.finding.trash.original.done'),
+  }),
+  'moving a failed upload to trash': () => integrityChange({
+    before: { findings: [failedUpload] }, listed: { trash: [trashRow('quarantined_ingest', { day: '20261120', segment: '090000_60', file: 'one.bin' })] },
+    after: { state: 'ok' }, action: 'trash-quarantined-ingest', refusal: [400, 'invalid_path'],
+    message: doneWith('journal.window.health.integrity.finding.quarantined.ingest.done'),
+  }),
+  'listing a facet': () => integrityChange({
+    before: { findings: [oldFacet] }, listed: { facets: [{ name: 'garden' }] },
+    after: { state: 'ok', full_coverage_complete: false }, action: 'facet-add', refusal: [409, 'record_damaged'],
+    message: doneWith('journal.window.health.integrity.finding.undeclared.facet.added', [['facet', 'garden']]),
+  }),
+  'moving a facet folder to trash': () => integrityChange({
+    before: { findings: [oldFacet] }, listed: { trash: [trashRow('facet', { name: 'garden' })] },
+    after: { state: 'ok', full_coverage_complete: false }, action: 'facet-discard', refusal: [400, 'invalid_facet'],
+    message: doneWith('journal.window.health.integrity.finding.undeclared.facet.trashed', [['facet', 'garden']]),
+  }),
+  'recording every older missing original': () => integrityChange({
+    before: { older_missing_originals: [missingFinding({ kind: undefined }), missingFinding({ kind: undefined, segment: '100000_60', path: 'chronicle/20261120/desktop/100000_60/audio.flac' })] },
+    after: { state: 'ok' }, action: 'record-all-older-missing', refusal: [400, 'invalid_request'],
+    message: doneWith('journal.window.health.integrity.older.missing.bulk.done'),
+  }),
+};
+INTEGRITY_CHANGES['recording one older missing original'] = () => integrityChange({
+  before: { older_missing_originals: [missingFinding({ kind: undefined }), missingFinding({ kind: undefined, segment: '100000_60', path: 'chronicle/20261120/desktop/100000_60/audio.flac' })] },
+  after: { older_missing_originals: [missingFinding({ kind: undefined, segment: '100000_60', path: 'chronicle/20261120/desktop/100000_60/audio.flac' })] },
+  action: 'record-older-missing-one', refusal: [400, 'invalid_path'],
+  message: doneWith('journal.window.health.integrity.finding.missing.original.done'),
+});
+
+function brainCheckEnvironment() {
+  const { doc, context } = createEnvironment();
+  const box = doc.createElement('div');
+  const button = doc.createElement('button');
+  doc.body.append(box, button);
+  const brain = (observed) => ({ state: 'blocked', headline: 'thinking is waiting', evidence: { observed_at: observed },
+    action: { label: 'check again', refresh: true }, progressing: false });
+  Object.assign(context, { elements: { brainHealthStatus: box, brainCheckBtn: button }, updateStatusSummary() {}, updateObserve() {}, ageAgo: String,
+    connectError: false, timeoutFired: false });
+  vm.runInContext(sourceBlock(loadHealthSource(), 'let healthInfoRead = false;', 'function updateAllQuiet('), context);
+  context.brainRead = brain('first');
+  vm.runInContext("answered('brain', brainRead)", context);
+  const note = () => box.querySelector('[data-brain-check-note]');
+  return { doc, context, box, button, brain, note, known: () => vm.runInContext("reading('brain')", context) };
+}
+
+function brainCheckChange() {
+  const env = brainCheckEnvironment();
+  return {
+    doc: env.doc, context: env.context,
+    journal: journalOf(env.context, {
+      success: { ok: true, brain: env.brain('second') },
+      reads: { '/app/health/api/info': made => ({ brain: env.brain(made ? 'second' : 'first') }) },
+    }),
+    control: () => env.button,
+    said: () => env.note()?.textContent || '',
+    known: env.known,
+    done: () => env.note() === null && env.known().evidence.observed_at === 'second',
+    refusals: [],
+  };
+}
+
+// Nothing the page can read says who did these: the finding is gone either way.
+const REPLY_ONLY = ['setting damaged lines aside', 'recording a missing original', 'recording every older missing original', 'recording one older missing original'];
+const integrityChanges = (replyOnly) => Object.fromEntries(Object.entries(INTEGRITY_CHANGES).filter(([name]) => REPLY_ONLY.includes(name) === replyOnly));
+
+// Changes that a read of the journal can show.
+const SHOWN_CHANGES = {
+  'allowing older work': allowOlderChange,
+  'pausing older work': pauseOlderChange,
+  'the folder privacy choice': folderPrivacyChange,
+  ...integrityChanges(false),
+  'a check of thinking': brainCheckChange,
+};
+
+function searchChange(action, reason) {
+  return () => {
+    const change = integrityChange({
+      before: { findings: [{ tier: 1, kind: 'search_index_issue', search_reason: reason }] }, after: {}, action, refusal: null });
+    change.journal.success = { status: 'queued' };
+    return { ...change, done: () => change.said() === messageOf(change.context, 'journal.window.health.integrity.finding.search.queued') };
+  };
+}
+
+function retryChange(hold, refusal, saved = { status: 'saved', message: 'it will be tried' }) {
+  return () => {
+    const env = createSetAsideEnvironment();
+    env.context.state.work.inventory.holds = [hold];
+    env.render();
+    const row = env.doc.querySelector('.held-work-row');
+    return {
+      doc: env.doc, context: env.context,
+      journal: journalOf(env.context, { success: saved }),
+      control: () => row.querySelector('button'),
+      said: () => row.querySelector('[data-retry-feedback]').textContent,
+      done: () => row.querySelector('[data-retry-feedback]').textContent === saved.message,
+      refusals: [refusal],
+    };
+  };
+}
+
+// Changes that nothing the page can read shows.
+const UNSHOWN_CHANGES = {
+  ...integrityChanges(true),
+  'a search update': searchChange('search-update', 'edges_failed'),
+  'clearing removed days from search': searchChange('search-clear-removed', 'retained_prune_guarded'),
+  'a search rebuild': searchChange('search-rebuild', 'damaged'),
+  'one step tried again': retryChange({ retry_unit: 'u1', day: '20261120', reason: 'analysis_failed' },
+    [409, { status: 'held', message: 'still on hold' }, 'still on hold']),
+  'one day processed again': retryChange({ day: '20261120', reason: 'thinking_unavailable', count: 2 },
+    [400, { status: 'error', reason_code: 'reprocess_past_only', error: 'only past days' }, 'only past days']),
+};
+
+const unconfirmedText = context => messageOf(context, 'journal.window.shared.write.unconfirmed');
+// The page's own question before a change is always answered yes here. Whether
+// one that may be done already goes again is answered no.
+function answerQuestions(change) {
+  const again = messageOf(change.context, 'journal.window.shared.write.again.question');
+  change.asked = [];
+  change.context.window.SolQuestion.ask = async ({ message }) => {
+    change.asked.push(message);
+    return message === again ? null : true;
+  };
+  change.press = () => {
+    const button = change.control();
+    if (button.onclick) button.onclick();
+    else button.dispatchEvent(domEvent('click', true));
+    return settled();
+  };
+  // Focus stays on it and it takes presses again.
+  change.usable = () => {
+    const button = change.control();
+    return !button.disabled && button.getAttribute('aria-disabled') !== 'true' && button.getAttribute('aria-busy') !== 'true';
+  };
+  return change;
+}
+
+for (const [name, make] of Object.entries({ ...SHOWN_CHANGES, ...UNSHOWN_CHANGES })) {
+  const shown = name in SHOWN_CHANGES;
+  test(`${name}: a normal answer is one request and says it is done`, async () => {
+    const change = answerQuestions(make());
+    await change.press();
+    assert.strictEqual(change.journal.writes.length, 1);
+    assert.ok(change.done(), change.said());
+  });
+
+  for (const mode of ['commit-500', 'commit-cut', 'commit-gone']) {
+    test(`${name}: ${mode} ${shown ? 'is seen to be done' : 'is left open, not called failed'}, with one request`, async () => {
+      const change = answerQuestions(make());
+      change.journal.mode = mode;
+      await change.press();
+      assert.deepStrictEqual([change.journal.writes.length, change.journal.commits], [1, 1]);
+      if (shown) assert.ok(change.done(), change.said());
+      else assert.strictEqual(change.said(), unconfirmedText(change.context));
+      assert.ok(change.usable());
+    });
+  }
+
+  test(`${name}: with no answer and no change the page says it can't tell, and asks before another`, async () => {
+    const change = answerQuestions(make());
+    change.journal.mode = 'gone';
+    await change.press();
+    assert.strictEqual(change.said(), unconfirmedText(change.context));
+    assert.strictEqual(change.journal.writes.length, 1);
+    assert.ok(change.usable());
+    change.journal.mode = 'ok';
+    await change.press();
+    // Setting the same value again is harmless, so only that goes unasked.
+    const repeatable = [allowOlderChange, pauseOlderChange, folderPrivacyChange].includes(make);
+    assert.strictEqual(change.journal.writes.length, repeatable ? 2 : 1);
+    if (!repeatable) {
+      assert.strictEqual(change.asked[change.asked.length - 1], messageOf(change.context, 'journal.window.shared.write.again.question'));
+      assert.ok(change.usable());
+    }
+  });
+
+  test(`${name}: two presses send one request, and the button keeps focus while it is out`, async () => {
+    const change = answerQuestions(make());
+    change.journal.mode = 'hold';
+    const button = change.control();
+    button.focus();
+    await change.press();
+    await change.press();
+    assert.strictEqual(change.journal.writes.length, 1);
+    assert.strictEqual(button.disabled, false);
+    assert.strictEqual(button.getAttribute('aria-busy'), 'true');
+    assert.ok(change.doc.activeElement === button);
+    change.journal.waiting.shift()();
+    await settled();
+    assert.strictEqual(change.journal.writes.length, 1);
+    assert.ok(change.done(), change.said());
+  });
+
+  test(`${name}: a removed device is told so, not that the change is unknown`, async () => {
+    const change = answerQuestions(make());
+    change.journal.mode = 'denied';
+    const label = change.control().textContent;
+    await change.press();
+    assert.strictEqual(change.said(), 'this device was removed');
+    assert.ok(change.journal.writes[0]);
+    assert.notStrictEqual(change.context.window.location.href, '/');
+    assert.ok(change.usable());
+    assert.strictEqual(change.control().textContent, label);
+  });
+
+  const refusals = make().refusals;
+  if (refusals.length) {
+    test(`${name}: a refusal says so at once, without the wording for a lost answer`, async () => {
+      for (const [index, [status, body, said]] of refusals.entries()) {
+        const change = answerQuestions(make());
+        change.journal.mode = 'refused';
+        change.journal.refusal = [status, body];
+        await change.press();
+        assert.strictEqual(change.said(), said, String(index));
+        assert.strictEqual(change.journal.writes.length, 1);
+        assert.ok(change.usable());
+      }
+    });
+  }
+}
+
+test('a refusal because it was done already elsewhere is shown as done', async () => {
+  const change = answerQuestions(INTEGRITY_CHANGES['listing a facet']());
+  change.journal.commits = 1;
+  change.journal.mode = 'refused';
+  change.journal.refusal = [409, { status: 'error', reason_code: 'already_declared', error: 'english only' }];
+  await change.press();
+  assert.ok(change.done(), change.said());
+  assert.strictEqual(change.journal.writes.length, 1);
+});
+
+test('a conflict after a damaged original may have moved is not called failed', async () => {
+  const change = answerQuestions(INTEGRITY_CHANGES['moving a damaged original to trash']());
+  change.journal.mode = 'refused';
+  change.journal.refusal = [409, { status: 'error', reason_code: 'conflict', error: 'english only' }];
+  await change.press();
+  assert.strictEqual(change.said(), unconfirmedText(change.context));
+});
+
+test('a 200 that says nothing of the change is not success', async () => {
+  for (const make of [INTEGRITY_CHANGES['a check'], ...Object.values(UNSHOWN_CHANGES), brainCheckChange]) {
+    const change = answerQuestions(make());
+    change.journal.success = {};
+    await change.press();
+    assert.strictEqual(change.said(), unconfirmedText(change.context));
+    assert.ok(change.usable());
+  }
+});
+
+test('a check of thinking that did not start says so, and shows what the journal knows', async () => {
+  const change = answerQuestions(brainCheckChange());
+  change.journal.success = { ok: false, error: 'check_not_started', brain: { state: 'blocked', headline: 'still waiting', evidence: { observed_at: 'first' }, action: { label: 'check again', refresh: true } } };
+  await change.press();
+  assert.strictEqual(change.said(), messageOf(change.context, 'journal.window.shared.write.not.sent'));
+  assert.strictEqual(change.known().headline, 'still waiting');
+  assert.ok(change.usable());
+});
+
+test('a long check keeps its progress for as long as it may run, and its late answer is still drawn', async () => {
+  const change = answerQuestions(INTEGRITY_CHANGES['a check of the originals']());
+  const { context } = change;
+  const clock = manualClock();
+  context.Date = class extends Date { static now() { return 1800000000000 + clock.now(); } };
+  Object.assign(context.window, { setTimeout: clock.setTimeout, clearTimeout: clock.clearTimeout });
+  const after = async (ms) => {
+    for (let left = ms; left > 0; left -= 5000) {
+      clock.advance(5000);
+      await settled();
+    }
+  };
+  change.journal.mode = 'hold';
+  change.press();
+  await after(290000);
+  assert.strictEqual(change.control().getAttribute('aria-busy'), 'true');
+  assert.strictEqual(change.said(), '');
+  await after(20000);
+  assert.strictEqual(change.said(), unconfirmedText(context));
+  assert.ok(change.usable());
+  change.journal.waiting.shift()();
+  await settled();
+  assert.strictEqual(context.state.integrity.checksums.verified_at_ms, 1500);
+  assert.strictEqual(change.journal.writes.length, 1);
+});
+
+test('try all stops at the first request nobody answered, and says what was saved and what is not known', async () => {
+  const env = createSetAsideEnvironment(retryAllWork(['u1', 'u2', 'u3']));
+  env.setRespond(async (route, body) => {
+    if (body.unit === 'u2') throw new Error('no answer');
+    return { ok: true, json: async () => ({ status: 'saved' }) };
+  });
+  env.render();
+  env.retry.open.onclick();
+  await env.retry.go.onclick();
+  assert.deepStrictEqual(env.fetches.map(call => call.body.unit), ['u1', 'u2']);
+  const result = env.retry.result.textContent;
+  assert.ok(result.includes('1') && result.includes('3') && result.endsWith(unconfirmedText(env.context)), result);
+  const row = env.doc.querySelectorAll('.held-work-row').find(item => item.dataset.key === 'unit:u2');
+  assert.strictEqual(row.querySelector('[data-retry-feedback]').textContent, unconfirmedText(env.context));
+  assert.strictEqual(env.reloads.length, 1);
+  assert.strictEqual(env.retry.confirm.hidden, true);
+  assert.strictEqual(env.context.window.SolFocus.isBusy(env.retry.open), false);
+});
+
+test('a second press on a day with several steps sends none of them again', async () => {
+  const env = createSetAsideEnvironment();
+  env.context.state.work.inventory.holds = ['u1', 'u2'].map(unit => ({ retry_unit: unit, day: '20261120', reason: 'analysis_failed' }));
+  env.render();
+  let release;
+  env.setRespond(async (route, body) => {
+    if (body.unit === 'u2') await new Promise(resolve => { release = resolve; });
+    return { ok: true, json: async () => ({ status: 'saved' }) };
+  });
+  const button = env.doc.querySelector('.held-work-row button');
+  button.onclick();
+  await settled();
+  button.onclick();
+  await settled();
+  release();
+  await settled();
+  assert.deepStrictEqual(env.fetches.map(call => call.body.unit), ['u1', 'u2']);
+  assert.strictEqual(env.reloads.length, 1);
+});
+
+test('the same receipt read again leaves the integrity card as the owner has it', () => {
+  const env = createIntegrityEnvironment();
+  const draw = (extra = {}) => {
+    env.context.r = { state: 'needs_attention', checked_at_ms: 1000, findings: [missingFinding()],
+      older_missing_originals: [missingFinding({ kind: undefined, path: 'chronicle/older.flac' })], ...extra };
+    vm.runInContext('renderIntegrityCard(r, null)', env.context);
+  };
+  draw();
+  const older = env.older.querySelector('details');
+  older.open = true;
+  const button = env.findings.querySelector('[data-integrity-action="record-missing"]');
+  button.focus();
+  draw();
+  assert.ok(env.older.querySelector('details') === older && older.open);
+  assert.ok(env.doc.activeElement === button && button.isConnected);
+  draw({ checked_at_ms: 2000, findings: [] });
+  assert.ok(env.findings.querySelector('[data-integrity-action="record-missing"]') === null);
+});
+
+// ========== Reads that got no answer ==========
+
+test('a missed backup read keeps the last status; after three minutes the page says it does not know', async () => {
+  const env = createBackupEnvironment();
+  await env.read(backupSnapshot(successfulBackup));
+  const text = env.summary.textContent;
+  const rows = env.facts.querySelectorAll('dd').length;
+  env.state.backupConfigured = true;
+  await env.read(await shells.get(env.context).missed());
+  assert.strictEqual(env.summary.textContent, text);
+  assert.strictEqual(env.state.backupView.tone, 'neutral');
+  env.clock.now += 180000;
+  await env.read(await shells.get(env.context).missed());
+  assert.strictEqual(env.state.backupView.tone, 'unavailable');
+  assert.strictEqual(env.facts.querySelectorAll('dd').length, rows, 'dated facts stay');
+  assert.strictEqual(env.state.backupConfigured, true, 'a failed read does not turn backup off');
+});
+
+const PACK_DOWNLOADING = { applicable: true, visible: true, schema_version: 1, overall_tone: 'neutral', items: [{ tag: 'te', autonym: 'te',
+  state: 'downloading', usable_now: false, update_status: 'none', tone: 'neutral', waiting_count: 0, bytes_received: 1, bytes_total: 2,
+  total_bytes_complete: true, next_action: 'open_status' }] };
+const OCR_DOWNLOADING = { applicable: true, visible: true, pack_id: 'hi', language_tag: 'hi', state: 'downloading', tone: 'neutral',
+  bytes_received: 1, bytes_total: 2 };
+
+test('a missed read of speech setup, speech packs or the reading pack keeps what is drawn', async () => {
+  const env = createSpeechEnvironment();
+  const kinds = [
+    ['loadSpeechSetup()', { state: 'downloading', tone: 'neutral', bytes_received: 1000, bytes_total: 5000, cause: null, recovery_representable: true, command: null },
+      () => env.speechSetup.getAttribute('data-state'), 'downloading', 'unavailable'],
+    ['loadSpeechPacks()', PACK_DOWNLOADING,
+      () => env.doc.getElementById('speechPacksStatus').querySelectorAll('progress').length, 1, 0],
+    ['loadOcrPackHealth()', OCR_DOWNLOADING,
+      () => env.doc.getElementById('ocrPackHealthStatus').querySelectorAll('progress').length, 1, 0],
+  ];
+  const start = 1800000000000;
+  let now = start;
+  env.context.Date = class extends Date { static now() { return now; } };
+  for (const [load, payload, shown, kept, given] of kinds) {
+    now = start;
+    env.context.getJson = async () => ({ applicable: true, visible: true, ...payload });
+    await vm.runInContext(load, env.context);
+    assert.strictEqual(shown(), kept);
+    const missed = await shells.get(env.context).missed();
+    env.context.getJson = async () => { throw missed; };
+    await vm.runInContext(load, env.context);
+    assert.strictEqual(shown(), kept, load);
+    // The page's own ten seconds are a missed read too.
+    env.context.getJson = () => new Promise(() => {});
+    vm.runInContext(load, env.context);
+    env.timers.filter(timer => timer.active && timer.delay === 10000).pop().fn();
+    assert.strictEqual(shown(), kept, load);
+    now = start + 180000;
+    env.context.getJson = async () => { throw missed; };
+    await vm.runInContext(load, env.context);
+    assert.strictEqual(shown(), given, load);
+  }
+});
+
+test('a failed read never ends the poll that follows a download', async () => {
+  for (const [load, payload] of [['loadSpeechPacks()', PACK_DOWNLOADING], ['loadOcrPackHealth()', OCR_DOWNLOADING]]) {
+    const env = createSpeechEnvironment();
+    const shell = shells.get(env.context);
+    const armed = new Map();
+    let id = 0;
+    Object.assign(env.context, { setInterval: (fn) => { armed.set(id += 1, fn); return id; }, clearInterval: (timer) => armed.delete(timer) });
+    env.context.getJson = async () => payload;
+    await vm.runInContext(load, env.context);
+    assert.strictEqual(armed.size, 1);
+    for (const error of [await shell.missed(), await shell.failed()]) {
+      env.context.getJson = async () => { throw error; };
+      await vm.runInContext(load, env.context);
+      assert.strictEqual(armed.size, 1, load);
+    }
+    // It asks nothing while the link is known to be lost.
+    let reads = 0;
+    env.context.getJson = async () => { reads += 1; return { applicable: false, visible: false }; };
+    await shell.link(false);
+    Array.from(armed.values()).forEach(fn => fn());
+    assert.strictEqual(reads, 0);
+    await shell.link(true);
+    Array.from(armed.values()).forEach(fn => fn());
+    await settled();
+    assert.strictEqual(reads, 1);
+    assert.strictEqual(armed.size, 0, 'an answer without a download ends it');
+  }
+});
+
+test('a missed read keeps the local programs and the media line; an error is said beside the list', async () => {
+  const { doc, context } = createEnvironment();
+  const section = doc.createElement('section'); section.id = 'localPrograms';
+  const rows = doc.createElement('div'); rows.setAttribute('data-local-programs', '');
+  const brain = doc.createElement('section'); brain.id = 'brain';
+  section.appendChild(rows); doc.body.append(section, brain);
+  context.healthInfoReady = Promise.resolve(); context.state.localProgramsAvailable = true;
+  const source = loadHealthSource();
+  vm.runInContext(sourceBlock(source, 'async function loadLocalPrograms()', 'function refreshStatusReads()')
+    + sourceBlock(source, 'function renderMediaBacklog(', 'function renderWorkProgress('), context);
+  const shell = shells.get(context);
+  const load = async (answer) => {
+    context.window.apiJson = answer;
+    await vm.runInContext('Promise.all([loadLocalPrograms(), loadMediaBacklog()])', context);
+  };
+  const missed = await shell.missed();
+  const failed = await shell.failed();
+  await load(async (url) => (url.endsWith('local-programs')
+    ? { items: [{ program: 'editor', count: 2, last_seen: 1770000000 }] } : { segment_backlog: { not_sensed: 3 } }));
+  const list = rows.textContent;
+  const line = () => doc.getElementById('mediaBacklogLine');
+  const media = line().textContent;
+  await load(async () => { throw missed; });
+  assert.strictEqual(rows.textContent, list);
+  assert.strictEqual(line().textContent, media);
+  await load(async () => { throw failed; });
+  await load(async () => { throw failed; });
+  assert.strictEqual(rows.textContent, list + messageOf(context, 'journal.window.health.visible.text.this.list.could.not.be.read'), 'said once, after the list');
+  assert.strictEqual(line().dataset.state, 'error');
+});
+
+test('a change is not looked for in a read that was out before it', async () => {
+  for (const [make, url] of [[allowOlderChange, STATE_READ], [INTEGRITY_CHANGES['listing a facet'], STATE_READ],
+    [brainCheckChange, '/app/health/api/info']]) {
+    const change = answerQuestions(make());
+    change.journal.holdRead = true;
+    vm.runInContext(url === STATE_READ ? 'loadHealthState()' : 'loadHealthInfo()', change.context);
+    await settled();
+    change.journal.mode = 'commit-500';
+    await Promise.race([change.press(), new Promise(resolve => setTimeout(resolve, 1000))]);
+    assert.ok(change.done(), change.said());
+    change.journal.waiting.shift()();
+  }
+});
+
+// ========== The whole page ==========
+
+const pageMarkup = fs.readFileSync(path.join(crateDir, 'assets/workspace.html'), 'utf8')
+  // The journal puts this card in where its folder can be private.
+  .replace('{{STORAGE_PRIVACY}}', `<section id="storagePrivacy" hidden><p data-storage-privacy-message></p>
+    <button type="button" data-storage-privacy-consent></button><p data-storage-privacy-result hidden></p></section>`)
+  .replace(/<!--[\s\S]*?-->|<style[\s\S]*?<\/style>|<script[\s\S]*?<\/script>|<link[^>]*>/g, '');
+const VOID_TAGS = new Set(['br', 'hr', 'img', 'input', 'path', 'circle', 'line', 'rect', 'polyline']);
+
+// The view's own markup, as elements of this suite's DOM.
+function addMarkup(doc, parent, html) {
+  let at = parent;
+  for (const [, close, tag, attributes, slash, text] of html.matchAll(/<(\/?)([\w-]+)((?:\s+[\w:-]+(?:="[^"]*")?)*)\s*(\/?)>|([^<]+)/g)) {
+    if (text !== undefined) {
+      if (text.trim()) at.appendChild(doc.createTextNode(text.trim()));
+    } else if (close) at = at.parentElement;
+    else {
+      const el = doc.createElement(tag);
+      for (const [, name, value = ''] of attributes.matchAll(/([\w:-]+)(?:="([^"]*)")?/g)) el.setAttribute(name, value);
+      at.appendChild(el);
+      if (!slash && !VOID_TAGS.has(tag)) at = el;
+    }
+  }
+}
+
+const pageScripts = [
+  '../solstone-core-convey-shell/assets/static/relative-time.js',
+  '../solstone-core-convey-shell/assets/static/date_format.js',
+  '../solstone-core-backup-web/assets/backup-status.js',
+].map(file => new vm.Script(fs.readFileSync(path.resolve(crateDir, file), 'utf8'), { filename: path.basename(file) }));
+// With the page's own state and reads, which only its script can reach.
+const pageScript = new vm.Script(loadHealthSource().replace(/\}\)\(\);\s*$/, 'window.pageState = state; window.pageReading = reading; window.pageGlance = () => { const chosen = selectGlanceSentence(state, Date.now()); return [chosen?.key, chosen?.action ? ` ${chosen.action.label} →` : formatGlanceSentence(chosen)]; };\n})();'), { filename: 'health.js' });
+
+const PAGE_READS = {
+  '/app/health/api/info': { hostname: 'local', local_tcp_programs: true, host_capabilities: { desktop_capture: true },
+    brain: { state: 'ready', headline: 'thinking is ready' } },
+  '/app/health/api/state': {
+    storage_privacy: { private: true, consented: false, filesystem_type: 'ext4', message: 'private' },
+    work: { inventory: null, history_confirmed: true, confirmation_available: false },
+    search_index: { state: 'ok', text: '' }, journal_disk: null, backlog: { verdict: 'caught up' },
+    integrity: { state: 'ok', checked_at_ms: 1000, scope_kind: 'routine', full_coverage_complete: true, days_checked: 1, days_total: 1,
+      days_unreadable: 0, incomplete: false, findings: [], older_missing_originals: [] },
+    agent_errors: { errors: [], ok: true },
+  },
+  '/app/health/api/local-programs': { items: [] },
+  '/app/health/api/media-backlog': { segment_backlog: { not_sensed: 3 } },
+  '/app/health/api/speech-setup': { applicable: false, visible: false },
+  '/app/health/api/speech-packs': { applicable: false, visible: false },
+  '/app/health/api/ocr-packs': { applicable: false, visible: false },
+  '/app/network/api/clients': { clients: [] },
+};
+
+async function openHealth(reads = {}) {
+  const doc = new Document();
+  doc.hidden = false;
+  const markup = doc.createElement('main');
+  doc.body.appendChild(markup);
+  addMarkup(doc, markup, pageMarkup);
+  const clock = manualClock();
+  class PageDate extends Date {
+    constructor(...args) { super(...(args.length ? args : [PageDate.now()])); }
+    static now() { return 1800000000000 + clock.now(); }
+  }
+  const repeat = (fn, ms) => {
+    const entry = { id: null };
+    const next = () => { entry.id = clock.setTimeout(() => { next(); fn(); }, ms); };
+    next();
+    return entry;
+  };
+  const answers = { ...PAGE_READS, ...reads };
+  const asked = [];
+  let up = true;
+  const live = { event: null, connection: null };
+  const heard = new Map();
+  const timers = {
+    setTimeout: clock.setTimeout, clearTimeout: clock.clearTimeout,
+    setInterval: repeat, clearInterval: (entry) => { if (entry) clock.clearTimeout(entry.id); },
+  };
+  const window = {
+    ...timers,
+    location: { href: 'http://journal.test/app/health/', origin: 'http://journal.test', pathname: '/app/health/', hash: '', search: '' },
+    createViewReady: () => () => {},
+    addEventListener: (type, fn) => heard.set(type, [...(heard.get(type) || []), fn]),
+    AppServices: { escapeHtml: String },
+    SurfaceState: { error: () => '' },
+    appEvents: {
+      listen(tract, fn) { live.event = fn; },
+      onConnectionState(fn) { live.connection = fn; fn({ connected: false, state: 'connecting' }); },
+    },
+  };
+  const context = vm.createContext({
+    ...timers, window, document: doc, Date: PageDate, console: { log() {}, warn() {}, error() {} },
+    CustomEvent: class { constructor(type, init) { this.type = type; this.detail = init?.detail; } },
+    CSS: { escape: String }, requestAnimationFrame: (fn) => fn(),
+    async fetch(url, { signal, ...options } = {}) {
+      const route = String(url).split('?')[0];
+      asked.push(route);
+      if (!up) throw new Error('no answer');
+      const given = answers[route];
+      const answer = await Promise.race([typeof given === 'function' ? given(options) : given,
+        new Promise((_, stop) => signal?.addEventListener('abort', () => stop(signal.reason)))]);
+      if (typeof answer === 'number') return new Response(JSON.stringify({ status: 'error', error: 'unreadable' }), { status: answer });
+      return new Response(JSON.stringify(answer ?? {}), { status: 200 });
+    },
+  });
+  loadWindowCatalog(context);
+  loadShell(context);
+  pageScripts.forEach(script => script.runInContext(context));
+  pageScript.runInContext(context);
+  await settled();
+  const shell = shells.get(context);
+  const page = {
+    doc, context, clock, answers, asked, shell, state: window.pageState,
+    // The headline's key, once the page has drawn it. Of a sentence with a link,
+    // this suite's DOM keeps the link.
+    glance() {
+      const [key, text] = window.pageGlance();
+      const drawn = page.el('#healthGlanceSentence').textContent;
+      return drawn === text ? key : `${key}, and the page still says: ${drawn}`;
+    },
+    reading: window.pageReading,
+    el: (selector) => doc.querySelector(selector),
+    count: (route) => asked.filter(item => item === route).length,
+    say: (tract, message) => live.event({ tract, ...message }),
+    async advance(ms) {
+      for (let left = ms; left > 0; left -= 1000) {
+        clock.advance(Math.min(left, 1000));
+        await settled();
+      }
+    },
+    async link(value, stream = value ? 'connected' : 'disconnected') {
+      up = value;
+      // The journal answers a question before its stream is open again.
+      if (value) await shell.link(true);
+      live.connection({ connected: value, state: stream });
+      if (!value) await shell.link(false);
+      await settled();
+    },
+    async show(visible) {
+      doc.hidden = !visible;
+      doc.dispatchEvent({ type: 'visibilitychange' });
+      await settled();
+    },
+    // The cover comes down over the page, and goes up for the same owner.
+    async lock(covered) {
+      window.solDashboardLock = { covered };
+      const types = covered ? ['sol-dashboard-lock-engaged', 'sol-dashboard-pin-needed'] : ['sol-dashboard-unlocked'];
+      types.forEach(type => (heard.get(type) || []).forEach(fn => fn({ type })));
+      if (covered) window.SolWrites.lock();
+      await settled();
+    },
+    // The journal stops answering before the page knows.
+    silence(value) { up = !value; shell.answers = !value; },
+  };
+  live.connection({ connected: true, state: 'connected' });
+  await settled();
+  return page;
+}
+
+const BACKUP_READ = '/app/backup/status';
+const okBackup = () => ({ ...backupSnapshot(successfulBackup) });
+// Everything the live stream can draw, as the journal reports it.
+function sayRunning(page) {
+  page.say('supervisor', { event: 'status', services: [{ name: 'cortex' }, { name: 'observe' }], crashed: [],
+    tasks: [{ name: 'one' }, { name: 'two' }], queues: { daily: 3 }, schedules: [], stale_heartbeats: [] });
+  page.say('cortex', { event: 'start', use_id: 'use-1', name: 'flow', provider: 'local', ts: 1800000000000 + page.clock.now() });
+  page.say('cortex', { event: 'status', running_uses: 1, uses: [{ use_id: 'use-1', name: 'flow', provider: 'local', elapsed_seconds: 5 }] });
+  page.say('importer', { event: 'started', import_id: 'import-1', stage: 'transcribing' });
+  page.say('observe', { event: 'status', stream: 'desk', mode: 'screencast', audio: { threshold_hits: 7 } });
+  page.say('think', { event: 'status', mode: 'daily', day: '20261120', current_agents: ['flow'] });
+}
+
+const liveCards = (page) => ({
+  runs: page.el('#cortexSection').classList.contains('hidden') ? 0 : page.el('#cortexGrid').children.length,
+  imports: page.el('#importerSection').classList.contains('hidden') ? 0 : page.el('#importerGrid').children.length,
+  thinking: !page.el('#thinkCard').classList.contains('hidden'),
+  devices: page.el('#clientsGrid').children.length,
+  services: page.el('#serviceDots').children.length,
+});
+const allCards = { runs: 1, imports: 1, thinking: true, devices: 1, services: 2 };
+
+test('a link lost for a moment keeps what live updates drew, and none of it reads as current', async () => {
+  const page = await openHealth({ [BACKUP_READ]: okBackup() });
+  sayRunning(page);
+  await settled();
+  assert.deepStrictEqual(liveCards(page), allCards);
+  assert.strictEqual(page.doc.querySelectorAll('#serviceDots .active').length, 2);
+  const tasks = page.el('#tasksValue').textContent;
+  assert.ok(tasks.includes('2'), tasks);
+
+  await page.link(false);
+  const unavailable = messageOf(page.context, 'journal.window.health.status.unavailable');
+  assert.deepStrictEqual(liveCards(page), allCards, 'nothing is taken away');
+  assert.strictEqual(page.el('#tasksValue').textContent, unavailable);
+  assert.strictEqual(page.el('#queuesValue').textContent, unavailable);
+  assert.strictEqual(page.el('#schedulesValue').textContent, unavailable, 'an empty list too');
+  assert.strictEqual(page.doc.querySelectorAll('#serviceDots .active').length, 0, 'no service is shown running');
+  assert.strictEqual(page.el('#healthValue').textContent, messageOf(page.context, 'journal.window.health.visible.text.unavailable'));
+  assert.ok(page.el('#cortexGrid').textContent.includes(unavailable));
+  assert.ok(page.el('#importerGrid').textContent.includes(unavailable));
+  assert.strictEqual(page.el('#thinkAgents').textContent, unavailable);
+  assert.strictEqual(page.el('#observeModeLabel').textContent, unavailable);
+  assert.strictEqual(page.doc.querySelectorAll('#clientsGrid .client-host-card.active').length, 0);
+  assert.strictEqual(page.el('#clientsGrid .stale-badge').getAttribute('aria-label'),
+    messageOf(page.context, 'journal.window.health.accessible.label.stale'), 'a device is not blamed for the lost link');
+  assert.strictEqual(page.glance(), 'HEALTH_GLANCE_WORK_UNAVAILABLE');
+  const elapsed = page.el('#cortexGrid').textContent;
+  await page.advance(150000);
+  assert.strictEqual(page.el('#cortexGrid').textContent, elapsed, 'an unheard run gets no older');
+  assert.strictEqual(page.glance(), 'HEALTH_GLANCE_WORK_UNAVAILABLE', 'nor is a device called silent');
+
+  await page.link(true);
+  page.say('supervisor', { event: 'status', services: [{ name: 'cortex' }, { name: 'observe' }], queues: {} });
+  assert.strictEqual(page.glance(), 'HEALTH_GLANCE_OK', 'old runs and imports are not counted as work now');
+  sayRunning(page);
+  await settled();
+  assert.deepStrictEqual(liveCards(page), allCards);
+  assert.strictEqual(page.doc.querySelectorAll('#serviceDots .active').length, 2);
+  assert.ok(!page.el('#cortexGrid').textContent.includes(unavailable));
+  assert.ok(!page.el('#importerGrid').textContent.includes(unavailable));
+  assert.notStrictEqual(page.el('#observeModeLabel').textContent, unavailable);
+  assert.strictEqual(page.doc.querySelectorAll('#clientsGrid .client-host-card.active').length, 1);
+  assert.strictEqual(page.glance(), 'HEALTH_GLANCE_CATCHING_UP');
+});
+
+test('what is not heard again soon after the link is back goes away', async () => {
+  const page = await openHealth({ [BACKUP_READ]: okBackup() });
+  sayRunning(page);
+  await page.link(false);
+  await page.advance(400000);
+  assert.deepStrictEqual(liveCards(page), allCards, 'a long outage alone takes nothing away');
+  await page.link(true);
+  const status = () => page.say('supervisor', { event: 'status', services: [{ name: 'cortex' }, { name: 'observe' }], queues: {} });
+  status();
+  page.say('importer', { event: 'started', import_id: 'import-2', stage: 'transcribing' });
+  await page.advance(10000);
+  assert.strictEqual(liveCards(page).runs, 1, 'a run gets time to be reported again');
+  for (let i = 0; i < 5; i += 1) {
+    await page.advance(5000);
+    status();
+  }
+  assert.deepStrictEqual(liveCards(page), { ...allCards, runs: 0, imports: 1, thinking: false });
+  assert.strictEqual(page.state.imports.has('import-2'), true, 'the one that was heard stays');
+  assert.strictEqual(page.glance(), 'HEALTH_GLANCE_CLIENT_SILENT', 'by now it is the device that says nothing');
+});
+
+test('an old crash or an old check-in is not reported as one now', async () => {
+  const page = await openHealth({ [BACKUP_READ]: okBackup() });
+  page.say('supervisor', { event: 'status', services: [{ name: 'cortex' }], crashed: [{ name: 'observe', phase: 'crashed' }], queues: {}, stale_heartbeats: ['laptop'] });
+  await settled();
+  assert.strictEqual(page.glance(), 'HEALTH_GLANCE_SERVICE_ATTENTION');
+  await page.link(false);
+  assert.strictEqual(page.glance(), 'HEALTH_GLANCE_WORK_UNAVAILABLE');
+});
+
+test('a lost link never leaves the page saying all is well', async () => {
+  const page = await openHealth({ [BACKUP_READ]: okBackup() });
+  page.say('supervisor', { event: 'status', services: [{ name: 'cortex' }], queues: {} });
+  await settled();
+  assert.strictEqual(page.glance(), 'HEALTH_GLANCE_OK');
+  await page.link(false);
+  assert.strictEqual(page.glance(), 'HEALTH_GLANCE_WORK_UNAVAILABLE');
+});
+
+test('timed reads rest while the link is lost, and the return reads everything once', async () => {
+  const page = await openHealth({ [BACKUP_READ]: okBackup() });
+  await page.advance(60000);
+  assert.ok(page.count(BACKUP_READ) > 1, 'the minute read runs while the link is there');
+  await page.link(false);
+  page.asked.length = 0;
+  await page.advance(200000);
+  assert.deepStrictEqual(page.asked, []);
+  await page.link(true);
+  const once = ['/app/health/api/state', '/app/health/api/info', BACKUP_READ, '/app/network/api/clients', '/app/health/api/local-programs'];
+  assert.deepStrictEqual(once.map(route => page.count(route)), once.map(() => 1));
+});
+
+test('a tab shown again reads its statuses once, not again when the return is told', async () => {
+  const page = await openHealth({ [BACKUP_READ]: okBackup() });
+  await page.show(false);
+  page.asked.length = 0;
+  await page.advance(200000);
+  assert.deepStrictEqual(page.asked, []);
+  await page.show(true);
+  assert.deepStrictEqual([BACKUP_READ, '/app/health/api/state', '/app/network/api/clients'].map(route => page.count(route)), [1, 1, 1]);
+});
+
+test('a tab shown again over a dead link reads what it missed when the link is back', async () => {
+  const page = await openHealth({ [BACKUP_READ]: okBackup() });
+  await page.show(false);
+  await page.link(false);
+  await page.show(true);
+  page.asked.length = 0;
+  await page.link(true);
+  assert.strictEqual(page.count(BACKUP_READ), 1);
+  assert.strictEqual(page.count('/app/health/api/state'), 1);
+});
+
+test('a tab shown again just as the link goes reads its statuses when the link is back', async () => {
+  const page = await openHealth({ [BACKUP_READ]: okBackup() });
+  await page.show(false);
+  page.silence(true);
+  await page.show(true);
+  await page.link(false);
+  page.asked.length = 0;
+  await page.link(true);
+  assert.strictEqual(page.count(BACKUP_READ), 1);
+});
+
+test('a missed state read leaves the page as it is; a refused one says so beside it', async () => {
+  const page = await openHealth({ [BACKUP_READ]: okBackup() });
+  const reread = async () => {
+    await page.show(false);
+    await page.show(true);
+  };
+  const errorBlocks = () => page.doc.querySelectorAll('[data-health-state-error]').filter(el => !el.hidden).length;
+  const verdict = page.el('#integrity').dataset.verdict;
+  assert.strictEqual(verdict, 'ok');
+  const drawn = page.el('#integrityActions').children[0];
+  page.answers['/app/health/api/state'] = 503;
+  await reread();
+  await page.advance(10000);
+  assert.strictEqual(page.el('#integrity').dataset.verdict, 'ok');
+  assert.ok(page.el('#integrityActions').children[0] === drawn, 'the buttons are the same ones');
+  assert.strictEqual(errorBlocks(), 0);
+  page.answers['/app/health/api/state'] = 500;
+  await reread();
+  await page.advance(10000);
+  assert.strictEqual(page.el('#integrity').dataset.verdict, 'unavailable', 'an answer that is an error ends it at once');
+  assert.ok(page.el('#integrityActions').children[0] === drawn);
+  assert.strictEqual(errorBlocks(), 1);
+  page.answers['/app/health/api/state'] = PAGE_READS['/app/health/api/state'];
+  await reread();
+  assert.strictEqual(errorBlocks(), 0);
+});
+
+test('an error the owner dismissed stays away when the state is read again', async () => {
+  const errors = [{ id: 'e1', type: 'agent', name: 'flow', error: 'it broke', ts: 1800000000000 }];
+  const page = await openHealth({ [BACKUP_READ]: okBackup(),
+    '/app/health/api/state': { ...PAGE_READS['/app/health/api/state'], agent_errors: { ok: true, errors, items: errors } } });
+  assert.strictEqual(page.state.recentErrors.length, 1);
+  const dismiss = page.doc.createElement('button');
+  dismiss.setAttribute('data-action', 'dismiss');
+  dismiss.setAttribute('data-error-index', '0');
+  page.el('#errorSummaryContent').appendChild(dismiss);
+  dismiss.dispatchEvent(domEvent('click', true));
+  assert.strictEqual(page.state.recentErrors.length, 0);
+  await page.show(false);
+  await page.show(true);
+  assert.strictEqual(page.state.recentErrors.length, 0);
+});
+
+test('a page link is not opened by the page while the link to the journal is lost', async () => {
+  const page = await openHealth({ [BACKUP_READ]: okBackup(), '/app/health/api/info': { hostname: 'local',
+    brain: { state: 'blocked', headline: 'choose a model', action: { label: 'open thinking', href: '/app/thinking/' } } } });
+  const here = page.context.window.location.href;
+  await page.link(false);
+  page.el('#brainCheckBtn').onclick();
+  assert.strictEqual(page.context.window.location.href, here);
+  await page.link(true);
+  page.el('#brainCheckBtn').onclick();
+  assert.strictEqual(page.context.window.location.href, '/app/thinking/');
+});
+
+test('a page link goes to the router first, which holds it while the link is lost', async () => {
+  const page = await openHealth({ [BACKUP_READ]: okBackup(), '/app/health/api/info': { hostname: 'local',
+    brain: { state: 'blocked', headline: 'choose a model', action: { label: 'open thinking', href: '/app/thinking/' } } } });
+  const here = page.context.window.location.href;
+  const opened = [];
+  page.context.window.solRouter = { navigate: (href) => { opened.push(href); return true; } };
+  page.el('#brainCheckBtn').onclick();
+  await page.link(false);
+  page.el('#brainCheckBtn').onclick();
+  assert.deepStrictEqual(opened, ['/app/thinking/', '/app/thinking/']);
+  assert.strictEqual(page.context.window.location.href, here);
+});
+
+// ========== Whose doing it was, and since when ==========
+
+// One finding's action, where something else decides what the lists hold.
+function findingChange(finding, action, { after = {}, listed, ...rest } = {}) {
+  return answerQuestions(integrityChange({ before: { findings: [finding] }, after, action, listed, refusal: null, ...rest }));
+}
+const refusedAs = (change, status, reason) => {
+  change.journal.commits = 1;
+  change.journal.mode = 'refused';
+  change.journal.refusal = [status, { status: 'error', reason_code: reason, error: 'english only' }];
+};
+const integrityFailed = context => messageOf(context, 'journal.window.health.integrity.action.failed');
+
+test('a finding something else removed is never called done by this action', async () => {
+  const cases = [
+    // Listed in another window, then moved to the trash here, and the other way round.
+    [oldFacet, 'facet-discard', { listed: { facets: [{ name: 'garden' }] } }, [409, 'conflict'], unconfirmedText],
+    [oldFacet, 'facet-add', { listed: { trash: [trashRow('facet', { name: 'garden' })] } }, [404, 'not_found'], integrityFailed],
+    [emptyOriginal(), 'trash-original', {}, [409, 'original_not_damaged'], integrityFailed],
+    [failedUpload, 'trash-quarantined-ingest', {}, [404, 'not_found'], unconfirmedText],
+    [missingFinding(), 'record-missing', {}, [404, 'not_found'], unconfirmedText],
+  ];
+  const wrong = [];
+  for (const [finding, action, options, [status, reason], said] of cases) {
+    const change = findingChange(finding, action, options);
+    refusedAs(change, status, reason);
+    await change.press();
+    if (change.said() !== said(change.context)) wrong.push([action, change.said()]);
+    assert.strictEqual(change.context.state.integrity.findings.length, 0, 'the card is drawn from what is there now');
+    assert.strictEqual(change.journal.writes.length, 1);
+  }
+  assert.deepStrictEqual(wrong, []);
+});
+
+test('a facet that was listed is not said to be in the trash when a lost add is followed by a trash', async () => {
+  const change = findingChange(oldFacet, 'facet-add', { listed: { facets: [{ name: 'garden' }] } });
+  const { context, journal } = change;
+  const discard = change.doc.querySelector('[data-integrity-action="facet-discard"]');
+  // The reply and the read after it are lost, and then the journal is back.
+  journal.instead = () => (journal.commits ? [500, {}] : null);
+  journal.mode = 'commit-gone';
+  await change.press();
+  assert.strictEqual(change.said(), unconfirmedText(context));
+  journal.instead = () => null;
+  refusedAs(change, 409, 'conflict');
+  discard.dispatchEvent(domEvent('click', true));
+  await settled();
+  assert.deepStrictEqual(journal.writes.map(call => call.url.split('/').pop()), ['add', 'discard']);
+  assert.strictEqual(change.said(), unconfirmedText(context));
+});
+
+test('a facet listed before is said to be so even when the state could not be read', async () => {
+  const change = findingChange(oldFacet, 'facet-add');
+  refusedAs(change, 409, 'already_declared');
+  change.journal.instead = () => [500, {}];
+  await change.press();
+  assert.strictEqual(change.said(), messageOf(change.context, 'journal.window.health.integrity.finding.undeclared.facet.added', [['facet', 'garden']]));
+});
+
+test('a check whose own first read is slow waits for it before it says anything', async () => {
+  for (const make of [INTEGRITY_CHANGES['a check'], brainCheckChange]) {
+    const change = answerQuestions(make());
+    change.journal.holdRead = true;
+    change.journal.mode = 'commit-500';
+    await change.press();
+    assert.strictEqual(change.said(), '');
+    change.journal.waiting.shift()();
+    await settled();
+    assert.ok(change.done(), change.said());
+  }
+});
+
+test('an earlier check that turns up does not close the one that is out', async () => {
+  const change = answerQuestions(INTEGRITY_CHANGES['a check']());
+  const { context, journal } = change;
+  journal.mode = 'gone';
+  await change.press();
+  let asked = 0;
+  context.window.SolQuestion.ask = async () => { asked += 1; return true; };
+  journal.mode = 'hold';
+  await change.press();
+  assert.deepStrictEqual([asked, journal.writes.length], [1, 2]);
+  context.read = { integrity: { ...context.state.integrity, checked_at_ms: 1700 } };
+  vm.runInContext('settleOpen(read)', context);
+  await settled();
+  journal.mode = 'gone';
+  journal.waiting.shift()();
+  await settled();
+  await change.press();
+  assert.strictEqual(asked, 2, 'the second one is still open');
+});
+
+test('a scan that was already done when the button was pressed is not taken for this one', async () => {
+  const scans = {
+    'a check': { checked_at_ms: 2000 },
+    'a check of the originals': { checksums: { verified_at_ms: 1500, incomplete: false } },
+  };
+  for (const [name, newer] of Object.entries(scans)) {
+    const change = answerQuestions(INTEGRITY_CHANGES[name]());
+    // It ran after this page was drawn and before the press.
+    change.journal.instead = () => [200, { integrity: { ...change.context.state.integrity, ...newer } }];
+    change.journal.mode = 'gone';
+    await change.press();
+    assert.strictEqual(change.said(), unconfirmedText(change.context), name);
+    assert.strictEqual(change.journal.writes.length, 1);
+  }
+});
+
+test('a check whose journal was not read just before it is left open', async () => {
+  for (const make of [INTEGRITY_CHANGES['a check'], INTEGRITY_CHANGES['a check of the originals'], brainCheckChange]) {
+    const change = answerQuestions(make());
+    change.journal.instead = () => (change.journal.writes.length ? null : [500, {}]);
+    change.journal.mode = 'commit-500';
+    await change.press();
+    assert.strictEqual(change.said(), unconfirmedText(change.context));
+    assert.ok(change.usable());
+  }
+});
+
+test('thinking that was checked before the press is not taken for this check', async () => {
+  // It is under way, and wasn't when it was asked for.
+  const begun = answerQuestions(brainCheckChange());
+  begun.journal.instead = () => [200, { brain: { ...begun.known(), progressing: begun.journal.commits > 0 } }];
+  begun.journal.mode = 'commit-500';
+  await begun.press();
+  assert.strictEqual(begun.said(), '');
+  for (const now of [{ evidence: { observed_at: 'second' } }, { progressing: true }]) {
+    const change = answerQuestions(brainCheckChange());
+    change.journal.instead = () => [200, { brain: { ...change.known(), ...now } }];
+    change.journal.mode = 'gone';
+    await change.press();
+    assert.strictEqual(change.said(), unconfirmedText(change.context));
+  }
+});
+
+// ========== Several requests, one of them unanswered ==========
+
+const sentUnits = env => env.fetches.map(call => call.body.unit);
+function groupedRetries(units) {
+  const env = createSetAsideEnvironment();
+  env.context.state.work.inventory.holds = units.map(unit => ({ retry_unit: unit, day: '20261120', reason: 'analysis_failed' }));
+  env.lost = new Set();
+  env.setRespond(async (route, body) => {
+    if (env.lost.has(body.unit)) throw new Error('no answer');
+    return { ok: true, json: async () => ({ status: 'saved' }) };
+  });
+  env.render();
+  env.asked = 0;
+  env.answer = null;
+  env.context.window.SolQuestion.ask = async () => { env.asked += 1; return env.answer; };
+  env.press = async () => {
+    env.doc.querySelector('.held-work-row button').onclick();
+    await settled();
+  };
+  env.said = () => env.doc.querySelector('.held-work-row [data-retry-feedback]').textContent;
+  env.pressAll = async () => {
+    env.retry.open.onclick();
+    env.offered = env.retry.body.textContent;
+    await env.retry.go.onclick();
+    await settled();
+  };
+  return env;
+}
+const counted = (env, saved, total) => messageOf(env.context, 'journal.window.health.work.hold.retry.all.result', [
+  ['saved', String(saved)], ['total', String(total)],
+  ['saved_quantity', env.context.window.JournalI18n.cardinalQuantity(saved)], ['total_quantity', env.context.window.JournalI18n.cardinalQuantity(total)]]);
+
+test('a day with several steps never asks twice for one that was saved, and gets to the rest', async () => {
+  const env = groupedRetries(['u1', 'u2', 'u3']);
+  env.lost.add('u2');
+  await env.press();
+  assert.deepStrictEqual(sentUnits(env), ['u1', 'u2']);
+  assert.ok(env.said().startsWith(counted(env, 1, 3)), env.said());
+  // The open one waits for the owner's word, who doesn't give it.
+  await env.press();
+  assert.deepStrictEqual(sentUnits(env), ['u1', 'u2', 'u3']);
+  assert.strictEqual(env.asked, 1);
+  assert.ok(env.said().startsWith(counted(env, 2, 3)) && env.said().endsWith(unconfirmedText(env.context)), env.said());
+  env.lost.clear();
+  env.answer = true;
+  await env.press();
+  assert.deepStrictEqual(sentUnits(env), ['u1', 'u2', 'u3', 'u2']);
+  assert.ok(env.said().startsWith(counted(env, 3, 3)), env.said());
+  // With nothing left to ask for, a press asks for the work anew.
+  env.fetches.length = 0;
+  await env.press();
+  assert.deepStrictEqual(sentUnits(env), ['u1', 'u2', 'u3']);
+  env.lost.add('u1');
+  await env.press();
+  assert.ok(env.said().startsWith(counted(env, 0, 3)), env.said());
+});
+
+test('trying all of them anew asks for each once', async () => {
+  const env = groupedRetries(['u1', 'u2']);
+  Object.assign(env.context.state.work, retryAllWork(['u1', 'u2']));
+  env.render();
+  await env.pressAll();
+  await env.pressAll();
+  assert.deepStrictEqual(sentUnits(env), ['u1', 'u2', 'u1', 'u2']);
+  assert.ok(env.retry.result.textContent.startsWith(counted(env, 2, 2)));
+});
+
+test('a unit saved from its row while all are being tried is not asked for twice', async () => {
+  const env = groupedRetries(['u1', 'u2']);
+  Object.assign(env.context.state.work, retryAllWork(['u1', 'u2']));
+  env.render();
+  env.retry.open.onclick();
+  const rows = env.doc.querySelectorAll('.held-work-row');
+  await rows[0].querySelector('button').onclick();
+  await settled();
+  assert.strictEqual(env.fetches.length, 1);
+  await env.retry.go.onclick();
+  assert.deepStrictEqual(sentUnits(env).sort(), ['u1', 'u2']);
+  assert.ok(env.retry.result.textContent.startsWith(counted(env, 2, 2)), env.retry.result.textContent);
+});
+
+test('one open request the owner leaves open does not keep a later open one from its question', async () => {
+  const env = groupedRetries(['u1', 'u2', 'u3']);
+  env.lost.add('u1').add('u2');
+  await env.press();
+  await env.press();
+  assert.deepStrictEqual([sentUnits(env).join(), env.asked], ['u1,u2', 1], 'a newly lost reply ends the round');
+  await env.press();
+  assert.deepStrictEqual(sentUnits(env), ['u1', 'u2', 'u3']);
+  assert.strictEqual(env.asked, 3, 'both open ones are asked about');
+});
+
+test('try all leaves out what was saved, counts only what it sends, and passes over the open one', async () => {
+  const env = groupedRetries(['u1', 'u2', 'u3']);
+  Object.assign(env.context.state.work, retryAllWork(['u1', 'u2', 'u3']));
+  env.render();
+  env.lost.add('u2');
+  await env.pressAll();
+  assert.deepStrictEqual(sentUnits(env), ['u1', 'u2']);
+  const three = env.offered;
+  await env.pressAll();
+  assert.deepStrictEqual(sentUnits(env), ['u1', 'u2', 'u3']);
+  assert.notStrictEqual(env.offered, three, 'the question names two, not three');
+  assert.ok(env.retry.result.textContent.startsWith(counted(env, 1, 2)), env.retry.result.textContent);
+  assert.ok(env.retry.result.textContent.endsWith(unconfirmedText(env.context)));
+});
+
+test('a request that was refused, or whose work left the list, can be made again', async () => {
+  const env = groupedRetries(['u1', 'u2']);
+  env.setRespond(async (route, body) => {
+    if (body.unit === 'u1') return { ok: true, json: async () => ({ status: 'held', message: 'still on hold' }) };
+    return { ok: true, json: async () => ({ status: 'saved' }) };
+  });
+  await env.press();
+  await env.press();
+  assert.deepStrictEqual(sentUnits(env), ['u1', 'u2', 'u1'], 'the refused one is asked for again, the saved one is not');
+  // The saved one ran, and a later failure put it back on the list.
+  const holds = env.context.state.work.inventory.holds;
+  env.context.state.work.inventory.holds = holds.slice(0, 1);
+  env.render();
+  env.context.state.work.inventory.holds = holds;
+  env.render();
+  env.fetches.length = 0;
+  await env.press();
+  assert.deepStrictEqual(sentUnits(env), ['u1', 'u2']);
+});
+
+test('a request the journal turned away is not an open one, so losing it later ends the round', async () => {
+  const env = groupedRetries(['u1', 'u2']);
+  env.setRespond(async () => ({ ok: false, status: 403, json: async () => ({ error: 'this device was removed', reason_code: 'pl_revoked' }) }));
+  await env.press();
+  env.fetches.length = 0;
+  env.setRespond(async () => { throw new Error('no answer'); });
+  await env.press();
+  assert.deepStrictEqual([sentUnits(env), env.asked], [['u1'], 0]);
+});
+
+// ========== What is out of date says so by the clock ==========
+
+const word = (page, id) => messageOf(page.context, id);
+const unavailableWords = page => [word(page, 'journal.window.health.status.unavailable'), word(page, 'journal.window.health.visible.text.unavailable')];
+const VITALS = { services: 0, thinking: 1, tasks: 2, status: 3, queues: 4, schedules: 5 };
+const vitalLabel = (page, name) => page.doc.querySelectorAll('.vitals-content > .vitals-section')[VITALS[name]].getAttribute('aria-label');
+const vitalLabelWith = (page, name, status) => messageOf(page.context, `journal.window.health.vitals.${name}.accessible`, [['status', status]]);
+const summaryOf = (page) => page.el('#schedulesValue').querySelector('summary').textContent;
+const oneSchedule = [{ name: 'daily', next_run: 1800000900000, due: false }];
+
+test('thinking, tasks, queues and schedules say they are unavailable as soon as their status is out of date, and so do their labels', async () => {
+  const page = await openHealth({ [BACKUP_READ]: okBackup() });
+  // Only the schedule list is written as markup.
+  const create = page.doc.createElement.bind(page.doc);
+  page.doc.createElement = (tag) => {
+    const el = create(tag);
+    if (tag === 'ul') Object.defineProperty(el, 'innerHTML', { set(value) { el.textContent = value; } });
+    return el;
+  };
+  const status = () => page.say('supervisor', { event: 'status', services: [{ name: 'cortex' }], crashed: [],
+    tasks: [{ name: 'one' }, { name: 'two' }], queues: { daily: 3 }, schedules: oneSchedule, stale_heartbeats: [] });
+  const running = () => page.say('cortex', { event: 'status', running_uses: 1, uses: [{ use_id: 'use-1', name: 'flow', provider: 'local', elapsed_seconds: 5 }] });
+  const outOfDate = (names) => {
+    const words = unavailableWords(page);
+    for (const name of names) {
+      const text = name === 'schedules' ? summaryOf(page) : page.el({ thinking: '#agentsValue', tasks: '#tasksValue', queues: '#queuesValue' }[name]).textContent;
+      assert.ok(words.includes(text), `${name}: ${text}`);
+      assert.ok(words.some(value => vitalLabel(page, name) === vitalLabelWith(page, name, value)), vitalLabel(page, name));
+    }
+  };
+  status();
+  running();
+  page.el('#schedulesValue').querySelector('details').open = true;
+  // The stream breaks off and tries again before the page gave up on anything.
+  await page.link(false, 'connecting');
+  outOfDate(['thinking', 'tasks', 'queues', 'schedules']);
+  await page.link(true);
+  status();
+  running();
+  await page.advance(10000);
+  assert.ok(page.el('#agentsValue').textContent.includes('1'));
+  await page.link(false);
+  outOfDate(['thinking', 'tasks', 'queues', 'schedules']);
+  assert.strictEqual(page.el('#schedulesValue').querySelector('details').open, true, 'the list stays as the owner has it');
+  await page.link(true);
+  status();
+  running();
+  assert.ok(!unavailableWords(page).includes(summaryOf(page)));
+  assert.ok(page.el('#tasksValue').textContent.includes('2') && page.el('#queuesValue').textContent.includes('3'));
+  // Only the supervisor goes silent: what thinking reports itself still stands.
+  for (let i = 0; i < 8; i += 1) {
+    await page.advance(5000);
+    running();
+  }
+  outOfDate(['tasks', 'queues', 'schedules']);
+  assert.ok(page.el('#agentsValue').textContent.includes('1'));
+});
+
+test('while the link stays lost, what was read last stops standing after three minutes', async () => {
+  const active = { cid: 'phone', display_label: 'phone', capture_state: 'active', failing: false, source_delivery: null };
+  const inventory = { as_of_ms: 1800000000000, holds: [], bands: [], unreadable: [], complete: true };
+  const page = await openHealth({ [BACKUP_READ]: okBackup(), '/app/network/api/clients': { clients: [active] },
+    '/app/health/api/state': { ...PAGE_READS['/app/health/api/state'], work: { inventory, history_confirmed: true, confirmation_available: false } },
+    '/app/health/api/local-programs': { items: [{ program: 'editor', count: 1, last_seen: 1800000000 }] } });
+  const shown = () => ({
+    devices: page.reading('devices') === null,
+    brain: page.el('#brainHealthStatus').textContent !== word(page, 'journal.window.health.visible.text.processing.status.unavailable'),
+    backup: page.state.backupView.tone,
+    state: page.el('[data-health-state-error]').hidden,
+    programs: !page.el('[data-local-programs]').textContent.includes(word(page, 'journal.window.health.visible.text.this.list.could.not.be.read')),
+    work: page.el('[data-work-reach]').textContent === reach,
+  });
+  const reach = page.el('[data-work-reach]').textContent;
+  const standing = { devices: false, brain: true, backup: 'neutral', state: true, programs: true, work: true };
+  assert.deepStrictEqual(shown(), standing);
+  const strip = page.el('#registeredClientsStrip').textContent;
+  let drawn = 0;
+  page.context.window.SurfaceState.error = () => { drawn += 1; return ''; };
+  await page.link(false);
+  await page.advance(170000);
+  assert.deepStrictEqual(shown(), standing, 'three minutes are not up');
+  await page.advance(15000);
+  assert.deepStrictEqual(shown(), { devices: true, brain: false, backup: 'unavailable', state: false, programs: false, work: false });
+  assert.notStrictEqual(page.el('#registeredClientsStrip').textContent, strip, 'no device is said to be adding now');
+  await page.advance(60000);
+  assert.strictEqual(drawn, 1, 'it says so once, so its button stays under the owner');
+  inventory.as_of_ms += page.clock.now();
+  await page.link(true);
+  await page.advance(1000);
+  assert.deepStrictEqual(shown(), standing);
+});
+
+test('a tab shown again after three minutes over a dead link does not draw what it last read as current', async () => {
+  const page = await openHealth({ [BACKUP_READ]: okBackup() });
+  await page.link(false);
+  await page.show(false);
+  await page.advance(200000);
+  const unknown = word(page, 'journal.window.health.visible.text.processing.status.unavailable');
+  assert.notStrictEqual(page.el('#brainHealthStatus').textContent, unknown, 'nobody looks, nothing is drawn');
+  await page.show(true);
+  assert.strictEqual(page.el('#brainHealthStatus').textContent, unknown);
+  assert.strictEqual(page.el('[data-health-state-error]').hidden, false);
+});
+
+test('downloads and counts stop standing by the clock too', async () => {
+  const page = await openHealth({ [BACKUP_READ]: okBackup(),
+    '/app/health/api/speech-setup': { applicable: true, visible: true, state: 'downloading', tone: 'neutral', bytes_received: 1000, bytes_total: 5000, cause: null, recovery_representable: true, command: null },
+    '/app/health/api/speech-packs': PACK_DOWNLOADING, '/app/health/api/ocr-packs': OCR_DOWNLOADING });
+  const shown = () => [page.el('#speechSetup').getAttribute('data-state'),
+    ...['#speechPacksStatus', '#ocrPackHealthStatus'].map(id => page.el(id).querySelectorAll('progress').length), page.el('#mediaBacklogLine').dataset.state === 'error'];
+  await page.advance(60000);
+  assert.deepStrictEqual(shown(), ['downloading', 1, 1, false]);
+  await page.link(false);
+  await page.advance(110000);
+  assert.deepStrictEqual(shown(), ['downloading', 1, 1, false]);
+  await page.advance(80000);
+  assert.deepStrictEqual(shown(), ['unavailable', 0, 0, true]);
+  await page.link(true);
+  await page.advance(1000);
+  assert.deepStrictEqual(shown(), ['downloading', 1, 1, false]);
+});
+
+test('a value is not called unknown for its age alone while the journal can be read', async () => {
+  const page = await openHealth({ [BACKUP_READ]: okBackup() });
+  await page.advance(600000);
+  assert.ok(page.el('[data-health-state-error]').hidden);
+  assert.notStrictEqual(page.el('#brainHealthStatus').textContent, word(page, 'journal.window.health.visible.text.processing.status.unavailable'));
+});
+
+test('one missed read of the devices keeps the device line and the verdict', async () => {
+  const active = { cid: 'phone', display_label: 'phone', capture_state: 'active', failing: false, source_delivery: null };
+  const page = await openHealth({ [BACKUP_READ]: okBackup(), '/app/network/api/clients': { clients: [active] } });
+  page.say('supervisor', { event: 'status', services: [{ name: 'cortex' }], queues: {} });
+  const strip = page.el('#registeredClientsStrip').textContent;
+  assert.strictEqual(page.glance(), 'HEALTH_GLANCE_OK');
+  const keepAlive = async (ms) => {
+    for (let left = ms; left > 0; left -= 5000) {
+      await page.advance(5000);
+      page.say('supervisor', { event: 'status', services: [{ name: 'cortex' }], queues: {} });
+    }
+  };
+  page.answers['/app/network/api/clients'] = 503;
+  await keepAlive(70000);
+  assert.ok(page.reading('devices') !== null);
+  assert.strictEqual(page.el('#registeredClientsStrip').textContent, strip);
+  assert.strictEqual(page.glance(), 'HEALTH_GLANCE_OK');
+  await keepAlive(180000);
+  assert.strictEqual(page.glance(), 'HEALTH_GLANCE_DEVICES_UNAVAILABLE');
+  page.answers['/app/network/api/clients'] = { clients: [active] };
+  await keepAlive(60000);
+  assert.strictEqual(page.glance(), 'HEALTH_GLANCE_OK');
+  // An answer that isn't the list says so at once.
+  page.answers['/app/network/api/clients'] = 500;
+  await keepAlive(60000);
+  assert.strictEqual(page.glance(), 'HEALTH_GLANCE_DEVICES_UNAVAILABLE');
+});
+
+test('one run or import heard again says nothing of the others', async () => {
+  const page = await openHealth({ [BACKUP_READ]: okBackup() });
+  sayRunning(page);
+  const unavailable = word(page, 'journal.window.health.status.unavailable');
+  const card = (grid, id) => page.el(grid).children.find(item => item.textContent.includes(id)).textContent;
+  await page.link(false);
+  await page.advance(1000);
+  await page.link(true);
+  page.say('supervisor', { event: 'status', services: [{ name: 'cortex' }, { name: 'observe' }], queues: {} });
+  page.say('cortex', { event: 'start', use_id: 'use-2', name: 'other', provider: 'local', ts: 1800000000000 + page.clock.now() });
+  page.say('importer', { event: 'started', import_id: 'import-2', stage: 'transcribing' });
+  await settled();
+  assert.ok(card('#cortexGrid', 'se-1').includes(unavailable), 'the old run is not called running');
+  assert.ok(card('#importerGrid', 'rt-1').includes(unavailable), 'nor the old import');
+  assert.ok(!card('#importerGrid', 'rt-2').includes(unavailable));
+  page.say('importer', { event: 'completed', import_id: 'import-2' });
+  assert.strictEqual(page.glance(), 'HEALTH_GLANCE_OK', 'nor is it counted as work now');
+  page.say('cortex', { event: 'status', running_uses: 1, uses: [{ use_id: 'use-2', name: 'other', provider: 'local', elapsed_seconds: 1 }] });
+  assert.strictEqual(liveCards(page).runs, 1);
+  assert.ok(!page.el('#cortexGrid').textContent.includes(unavailable));
+});
+
+test('a change that was not sent leaves its button to be pressed again', async () => {
+  const change = findingChange(oldFacet, 'facet-add');
+  const discard = change.doc.querySelector('[data-integrity-action="facet-discard"]');
+  change.journal.mode = 'gone';
+  await change.press();
+  discard.dispatchEvent(domEvent('click', true));
+  await settled();
+  assert.strictEqual(change.said(), messageOf(change.context, 'journal.window.shared.write.not.sent'));
+  assert.strictEqual(change.journal.writes.length, 1);
+  assert.strictEqual(change.context.window.SolFocus.isBusy(discard), false);
+  assert.ok(change.usable());
+});
+
+
+// ========== Whether a reading still holds ==========
+
+const INFO_READ = '/app/health/api/info';
+const NO_ANSWER = new Promise(() => {});
+const blockedBrain = (extra) => ({ ...PAGE_READS[INFO_READ], brain: { state: 'blocked', headline: 'choose a model', ...extra } });
+const stateWith = (extra) => ({ ...PAGE_READS[STATE_READ], ...extra });
+const integrityWith = (extra) => stateWith({ integrity: { ...PAGE_READS[STATE_READ].integrity, ...extra } });
+const thinkingUnknown = (page) => page.el('#brainHealthStatus').textContent === word(page, 'journal.window.health.visible.text.processing.status.unavailable');
+// The page over a journal whose services all report.
+async function openWell(reads = {}) {
+  const page = await openHealth({ [BACKUP_READ]: okBackup(), ...reads });
+  page.report = () => {
+    page.say('supervisor', { event: 'status', services: [{ name: 'cortex' }], crashed: [], queues: {} });
+    page.say('cortex', { event: 'status', running_uses: 0, uses: [] });
+  };
+  page.stay = async (ms) => {
+    for (let left = ms; left > 0; left -= 10000) {
+      page.report();
+      page.clock.advance(Math.min(left, 10000));
+      await settled();
+    }
+    page.report();
+  };
+  page.back = async () => {
+    await page.show(false);
+    await page.show(true);
+    await settled();
+    page.report();
+  };
+  page.report();
+  await settled();
+  return page;
+}
+
+test('a thinking problem is said by headline and card until its reading ends, and then neither says all is well', async () => {
+  const ways = {
+    'the link is lost for four minutes and the read after it gets no answer': async (page) => {
+      await page.link(false);
+      page.clock.advance(240000);
+      page.answers[INFO_READ] = NO_ANSWER;
+      await page.link(true);
+      await page.stay(5000);
+    },
+    'one read is missed, and three minutes go by': async (page) => {
+      page.answers[INFO_READ] = 503;
+      await page.back();
+      await page.stay(170000);
+      assert.deepStrictEqual([page.glance(), thinkingUnknown(page)], ['HEALTH_GLANCE_BRAIN_ATTENTION', false], 'not before');
+      await page.stay(15000);
+    },
+    'the journal answers with an error': async (page) => {
+      page.answers[INFO_READ] = 500;
+      await page.back();
+    },
+    'no answer comes at all, and three minutes go by': async (page) => {
+      page.answers[INFO_READ] = NO_ANSWER;
+      await page.back();
+      await page.stay(185000);
+    },
+  };
+  for (const [way, lose] of Object.entries(ways)) {
+    const page = await openWell({ [INFO_READ]: blockedBrain() });
+    assert.deepStrictEqual([page.glance(), thinkingUnknown(page)], ['HEALTH_GLANCE_BRAIN_ATTENTION', false], way);
+    await lose(page);
+    assert.deepStrictEqual([page.glance(), thinkingUnknown(page)], ['HEALTH_GLANCE_BRAIN_UNAVAILABLE', true], way);
+    await page.stay(60000);
+    assert.deepStrictEqual([page.glance(), thinkingUnknown(page)], ['HEALTH_GLANCE_BRAIN_UNAVAILABLE', true], `${way}, a minute later`);
+  }
+});
+
+test('a read missed on a page open for longer than three minutes ends what it showed, in card and headline', async () => {
+  for (const missing of [503, 500, NO_ANSWER]) {
+    const thinking = await openWell();
+    await thinking.stay(185000);
+    assert.deepStrictEqual([thinking.glance(), thinkingUnknown(thinking)], ['HEALTH_GLANCE_OK', false]);
+    thinking.answers[INFO_READ] = missing;
+    await thinking.back();
+    await thinking.stay(10000);
+    assert.deepStrictEqual([thinking.glance(), thinkingUnknown(thinking)], ['HEALTH_GLANCE_BRAIN_UNAVAILABLE', true]);
+    const page = await openWell();
+    await page.stay(185000);
+    page.answers[STATE_READ] = missing;
+    await page.back();
+    await page.stay(10000);
+    assert.deepStrictEqual([page.glance(), thinkingUnknown(page)], ['HEALTH_GLANCE_WORK_UNAVAILABLE', false]);
+    assert.strictEqual(page.el('#integrity').dataset.verdict, 'unavailable');
+    assert.strictEqual(page.el('[data-health-state-error]').hidden, false);
+    assert.strictEqual(page.el('#backlogVerdict .backlog-verdict-line').textContent,
+      word(page, 'journal.window.health.glance.glance.work.queued.work.status.is.unavailable.right'));
+  }
+});
+
+test('while thinking or the state is unknown the page asks again each minute, and says so once', async () => {
+  const page = await openWell();
+  let drawn = 0;
+  page.context.window.SurfaceState.error = () => { drawn += 1; return ''; };
+  page.answers[INFO_READ] = page.answers[STATE_READ] = 500;
+  await page.back();
+  await page.stay(130000);
+  assert.strictEqual(drawn, 1);
+  page.answers[INFO_READ] = PAGE_READS[INFO_READ];
+  page.answers[STATE_READ] = PAGE_READS[STATE_READ];
+  await page.stay(65000);
+  assert.deepStrictEqual([page.glance(), thinkingUnknown(page), page.el('[data-health-state-error]').hidden], ['HEALTH_GLANCE_OK', false, true]);
+  const reads = [INFO_READ, STATE_READ].map(page.count);
+  await page.stay(130000);
+  assert.deepStrictEqual([INFO_READ, STATE_READ].map(page.count), reads, 'an answer ends that');
+});
+
+test('what the last receipt found stays listed when the state is unknown, with its actions', async () => {
+  const page = await openWell({ [STATE_READ]: integrityWith({ state: 'needs_attention', findings: [emptyOriginal()] }) });
+  const button = page.el('[data-integrity-action="trash-original"]');
+  page.answers[STATE_READ] = 500;
+  await page.back();
+  assert.deepStrictEqual([page.el('#integrity').dataset.verdict, page.glance()], ['needs_attention', 'HEALTH_GLANCE_INTEGRITY_ATTENTION']);
+  assert.ok(page.el('[data-integrity-action="trash-original"]') === button);
+});
+
+test('a part that can not be drawn is said to be unknown, and the others are drawn', async () => {
+  const page = await openWell();
+  page.answers[STATE_READ] = stateWith({ work: { inventory: { as_of_ms: 1800000000000 } } });
+  page.answers[INFO_READ] = blockedBrain();
+  await page.back();
+  assert.strictEqual(page.el('[data-health-state-error]').hidden, false);
+  assert.strictEqual(page.glance(), 'HEALTH_GLANCE_BRAIN_ATTENTION');
+});
+
+test('an answer to an earlier read never replaces a later one', async () => {
+  const work = (paused) => stateWith({ work: { ...PAGE_READS[STATE_READ].work, backfill: { paused, landed_segments: 4, interpreted_segments: 1, owed_segments: 3 } } });
+  const page = await openWell({ [STATE_READ]: work(false) });
+  const label = () => page.el('[data-work-backfill-toggle]').textContent;
+  const running = label();
+  let answer;
+  page.answers[STATE_READ] = new Promise(resolve => { answer = resolve; });
+  await page.back();
+  // The pause is made, its reply is lost, and the read after it shows it.
+  page.answers['/app/health/api/work/pause-backfill'] = () => { page.answers[STATE_READ] = work(true); return 500; };
+  page.el('[data-work-backfill-toggle]').onclick();
+  await settled();
+  const paused = label();
+  assert.notStrictEqual(paused, running);
+  answer(work(false));
+  await settled();
+  assert.strictEqual(label(), paused);
+});
+
+// ========== What proves a change ==========
+
+test('only a new trash row with all that the finding knows is proof that its file was moved', async () => {
+  const upload = (extra) => trashRow('quarantined_ingest', { day: '20261120', segment: '090000_60', file: 'one.bin', ...extra });
+  const garden = (extra) => trashRow('facet', { name: 'garden', ...extra });
+  const twin = emptyOriginal({ path: 'chronicle/20261120/desktop/090000_60/mic.flac', file: 'mic.flac' });
+  const screen = emptyOriginal({ path: 'chronicle/20261120/desktop/090000_60/screen.webm', file: 'screen.webm' });
+  const missing = missingFinding({ file: 'one.bin', path: 'chronicle/20261120/desktop/090000_60/one.bin' });
+  const cases = [
+    // action, findings, new trash rows, what is listed afterwards, proven
+    ['trash-original', [emptyOriginal()], [audioInTrash()], {}, true],
+    ['trash-original', [emptyOriginal()], [], { before: [audioInTrash()] }, false],
+    ['trash-original', [emptyOriginal()], [audioInTrash()], { before: [audioInTrash({ id: 'old' })] }, true],
+    ['trash-original', [emptyOriginal()], [audioInTrash({ bytes: 812345 })], {}, false],
+    ['trash-original', [emptyOriginal()], [audioInTrash({ modalities: ['screen'] })], {}, false],
+    ['trash-original', [emptyOriginal()], [audioInTrash({ stream: 'phone' })], {}, false],
+    ['trash-original', [emptyOriginal()], [audioInTrash({ kind: 'segment' })], {}, false],
+    ['trash-original', [emptyOriginal(), twin], [audioInTrash()], { findings: [twin] }, false],
+    ['trash-original', [emptyOriginal(), screen], [audioInTrash()], { findings: [screen] }, true],
+    ['trash-original', [emptyOriginal()], [audioInTrash()], { findings: [emptyOriginal()] }, false],
+    ['trash-original', [emptyOriginal()], [audioInTrash()], { findings: [emptyOriginal()], checked_at_ms: 1000 }, true],
+    ['trash-original', [emptyOriginal({ kind: 'checksum_mismatch' })], [audioInTrash({ bytes: 812345 })], {}, false],
+    ['trash-quarantined-ingest', [failedUpload], [upload()], {}, true],
+    ['trash-quarantined-ingest', [failedUpload], [upload({ file: 'two.bin' })], {}, false],
+    ['trash-quarantined-ingest', [failedUpload], [upload({ bytes: 41 })], {}, false],
+    ['trash-quarantined-ingest', [{ ...failedUpload, size_bytes: undefined }], [upload()], {}, false],
+    ['trash-quarantined-ingest', [failedUpload, { ...failedUpload, stamp: 'two', path: 'observer/failed/two/one.bin' }], [upload()], {}, false],
+    ['trash-quarantined-ingest', [failedUpload, missing], [upload()], { findings: [missing] }, true],
+    ['facet-discard', [oldFacet], [garden()], {}, true],
+    ['facet-discard', [oldFacet], [garden({ name: 'kitchen' })], {}, false],
+    ['facet-discard', [oldFacet], [], { before: [garden()] }, false],
+  ];
+  const wrong = [];
+  for (const [index, [action, findings, trash, { before, ...after }, proven]] of cases.entries()) {
+    const change = answerQuestions(integrityChange({ before: { findings }, after, action, listed: { trash, before }, refusal: null }));
+    change.journal.mode = 'commit-500';
+    await change.press();
+    if ((change.said() !== unconfirmedText(change.context)) !== proven) wrong.push([index, action, change.said()]);
+  }
+  assert.deepStrictEqual(wrong, []);
+});
+
+test('a facet listed before the press, or another one listed since, is no proof that this one was', async () => {
+  for (const listed of [{ facets: [{ name: 'kitchen' }] }, { facets: [{ name: 'garden' }], always: true }]) {
+    const change = answerQuestions(integrityChange({ before: { findings: [oldFacet] }, after: {}, action: 'facet-add', listed, refusal: null }));
+    if (listed.always) change.journal.instead = (url) => (url === FACETS_READ ? [200, { facets: listed.facets }] : null);
+    change.journal.mode = 'commit-500';
+    await change.press();
+    assert.strictEqual(change.said(), unconfirmedText(change.context));
+  }
+});
+
+test('an answer for a second copy of the change leads to a read: done when it shows that, or else unconfirmed', async () => {
+  const gone = [404, { status: 'error', reason_code: 'not_found', error: 'english only' }];
+  const cases = [
+    ['moving a damaged original to trash', gone], ['moving a failed upload to trash', gone], ['moving a facet folder to trash', gone],
+    ['setting damaged lines aside', gone], ['recording a missing original', gone], ['recording one older missing original', gone],
+    ['listing a facet', [409, { status: 'error', reason_code: 'already_declared', error: 'english only' }]],
+    ['allowing older work', [503, { status: 'error', reason_code: 'config_busy', error: 'settings are busy' }]],
+    ['pausing older work', [500, {}]], ['the folder privacy choice', [500, {}]], ['a check', [500, {}]], ['a check of thinking', [500, {}]],
+  ];
+  for (const [name, answer] of cases) {
+    const change = answerQuestions({ ...SHOWN_CHANGES, ...UNSHOWN_CHANGES }[name]());
+    change.journal.mode = 'copied';
+    change.journal.refusal = answer;
+    await change.press();
+    if (name in SHOWN_CHANGES) assert.ok(change.done(), `${name}: ${change.said()}`);
+    else assert.strictEqual(change.said(), unconfirmedText(change.context), name);
+    assert.strictEqual(change.journal.writes.length, 1, name);
+  }
+});
+
+// ========== What a read settles ==========
+
+test('a receipt older than the one held is not drawn, whichever read brings it', async () => {
+  const old = integrityWith({ state: 'needs_attention', findings: [emptyOriginal()] });
+  const page = await openWell({ [STATE_READ]: old });
+  page.context.window.SolQuestion.ask = async () => true;
+  let answer;
+  page.answers[STATE_READ] = new Promise(resolve => { answer = resolve; });
+  await page.back();
+  page.answers['/app/health/api/integrity/trash-original'] = { status: 'ok', integrity: { ...old.integrity, state: 'ok', checked_at_ms: 5000, findings: [] } };
+  page.el('[data-integrity-action="trash-original"]').dispatchEvent(domEvent('click', true));
+  await settled();
+  answer(old);
+  await settled();
+  page.answers[STATE_READ] = old;
+  await page.back();
+  assert.deepStrictEqual([page.state.integrity.checked_at_ms, page.el('#integrity').dataset.verdict, page.el('[data-integrity-action="trash-original"]') === null],
+    [5000, 'ok', true]);
+});
+
+const press = async (page, selector) => {
+  const button = page.el(selector);
+  assert.ok(button, selector);
+  if (button.onclick) button.onclick();
+  else button.dispatchEvent(domEvent('click', true));
+  await settled();
+};
+const pressAction = (action) => (page) => press(page, `[data-integrity-action="${action}"]`);
+const shownText = (page, selector) => page.doc.querySelectorAll(selector).filter(el => !el.hidden).map(el => el.textContent).join('');
+const integritySaid = (page) => shownText(page, '[data-integrity-result]') + shownText(page, '#integrityActionStatus');
+const olderWork = (extra) => stateWith({ work: { inventory: { as_of_ms: 1800000000000, holds: [], bands: [], unreadable: [], complete: true },
+  backfill: { paused: false, landed_segments: 4, interpreted_segments: 1, owed_segments: 3 }, history_confirmed: false, confirmation_available: true, ...extra } });
+const privacyState = (consented) => ({ private: false, consented, filesystem_type: 'fat', message: consented ? 'chosen' : 'unprotected' });
+const checkedBrain = (observed) => blockedBrain({ evidence: { observed_at: observed }, action: { label: 'check again', refresh: true } });
+const heldWork = (...holds) => olderWork({ thinking_available: true, inventory: { as_of_ms: 1800000000000, holds, bands: [], unreadable: [], complete: true } });
+const unitHold = (unit, day = '20261120') => ({ retry_unit: unit, day, reason: 'analysis_failed' });
+
+// A change of the integrity card on the page. `after` is the next receipt, and
+// `lists` what the settings lists hold once the change is made.
+const cardChange = (route, action, before, after, { lists = {}, done, gone } = {}) => {
+  const receipt = (extra) => integrityWith({ state: extra.findings?.length ? 'needs_attention' : 'ok', ...extra });
+  return {
+    route: `/app/health/api/${route}`, press: pressAction(action), said: integritySaid, done, gone,
+    before: { [STATE_READ]: receipt(before), '/app/settings/api/facets': { facets: [] }, '/app/settings/api/trash': { items: [], stopped: [] } },
+    after: { [STATE_READ]: receipt({ checked_at_ms: 2000, ...after }), ...lists },
+    reply: { status: 'ok', integrity: receipt({ checked_at_ms: 2000, ...after }).integrity },
+  };
+};
+const inTrash = (row) => ({ lists: { '/app/settings/api/trash': { items: [row], stopped: [] } } });
+const damagedLines = damagedFinding({ kind: 'damaged_transcript_jsonl', path: 'chronicle/20261120/desktop/090000_60/mic_audio.jsonl', valid_lines: 3, damaged_lines: 1 });
+const olderMissing = (...segments) => ({ older_missing_originals: segments.map(segment => missingFinding({ kind: undefined, segment, path: `chronicle/20261120/desktop/${segment}/audio.flac` })) });
+
+// The changes a read of the page can show, on the whole page. `done` is what
+// the page says of one that was made.
+const READABLE = {
+  'allowing older work': {
+    route: '/app/settings/api/config', reply: { success: true },
+    before: { [STATE_READ]: olderWork() }, after: { [STATE_READ]: olderWork({ history_confirmed: true }) },
+    press: async (page) => {
+      await press(page, '[data-work-allow]');
+      await press(page, '[data-work-allow-confirm-btn]');
+    },
+    said: page => shownText(page, '[data-work-action-result]'),
+    done: page => word(page, 'journal.window.health.visible.text.older.work.is.allowed.to.use'),
+  },
+  'pausing older work': {
+    route: '/app/health/api/work/pause-backfill', reply: { paused: true },
+    before: { [STATE_READ]: olderWork() },
+    after: { [STATE_READ]: olderWork({ backfill: { paused: true, landed_segments: 4, interpreted_segments: 1, owed_segments: 3 } }) },
+    press: page => press(page, '[data-work-backfill-toggle]'),
+    said: page => shownText(page, '[data-work-backfill-result]'),
+    drawn: page => page.state.work.backfill.paused,
+  },
+  'the folder privacy choice': {
+    route: '/app/health/api/storage-privacy/consent', reply: privacyState(true),
+    before: { [STATE_READ]: stateWith({ storage_privacy: privacyState(false) }) }, after: { [STATE_READ]: stateWith({ storage_privacy: privacyState(true) }) },
+    press: page => press(page, '[data-storage-privacy-consent]'),
+    said: page => shownText(page, '[data-storage-privacy-result]'),
+    drawn: page => page.el('[data-storage-privacy-consent]').hidden,
+  },
+  'a check of thinking': {
+    route: '/app/health/api/brain/check', reply: { ok: true, brain: checkedBrain('second').brain },
+    before: { [INFO_READ]: checkedBrain('first') }, after: { [INFO_READ]: checkedBrain('second') },
+    press: page => press(page, '#brainCheckBtn'),
+    said: page => shownText(page, '[data-brain-check-note]'),
+    drawn: page => page.reading('brain').evidence.observed_at === 'second',
+  },
+  'a check': cardChange('integrity/check', 'check-now', {}, {}),
+  'a check of the originals': cardChange('integrity/verify-originals', 'verify-originals', { checksums: { verified_at_ms: 500 } },
+    { checked_at_ms: 1000, checksums: { verified_at_ms: 1500 } }),
+  'moving a damaged original to trash': cardChange('integrity/trash-original', 'trash-original', { findings: [emptyOriginal()] }, {},
+    { ...inTrash(audioInTrash()), done: page => word(page, 'journal.window.health.integrity.finding.trash.original.done') }),
+  'moving a failed upload to trash': cardChange('integrity/observer-failed/trash', 'trash-quarantined-ingest', { findings: [failedUpload] }, {},
+    { ...inTrash(trashRow('quarantined_ingest', { day: '20261120', segment: '090000_60', file: 'one.bin' })),
+      done: page => word(page, 'journal.window.health.integrity.finding.quarantined.ingest.done') }),
+  'listing a facet': cardChange('integrity/facets/add', 'facet-add', { findings: [oldFacet] }, {},
+    { lists: { '/app/settings/api/facets': { facets: [{ name: 'garden' }] } },
+      done: page => messageOf(page.context, 'journal.window.health.integrity.finding.undeclared.facet.added', [['facet', 'garden']]) }),
+  'moving a facet folder to trash': cardChange('integrity/facets/discard', 'facet-discard', { findings: [oldFacet] }, {},
+    { ...inTrash(trashRow('facet', { name: 'garden' })),
+      done: page => messageOf(page.context, 'journal.window.health.integrity.finding.undeclared.facet.trashed', [['facet', 'garden']]) }),
+};
+
+// `change` on a page of its own. Its questions are answered yes, but for the
+// one about a change that may be done already.
+async function openChange(change) {
+  const page = await openWell(change.before);
+  const again = word(page, 'journal.window.shared.write.again.question');
+  page.again = 0;
+  page.context.window.SolQuestion.ask = async ({ message }) => {
+    if (message !== again) return true;
+    page.again += 1;
+    return null;
+  };
+  page.land = () => Object.assign(page.answers, change.after);
+  page.unconfirmed = () => change.said(page) === word(page, 'journal.window.shared.write.unconfirmed');
+  page.told = () => change.said(page) === (change.done ? change.done(page) : '') && (!change.drawn || change.drawn(page));
+  page.free = () => page.doc.querySelectorAll('button').every(button => button.getAttribute('aria-busy') !== 'true' && button.getAttribute('aria-disabled') !== 'true');
+  return page;
+}
+
+test('a read that shows an unconfirmed change takes "couldn\'t confirm" away and says what was done', async () => {
+  for (const [name, change] of Object.entries(READABLE)) {
+    const page = await openChange(change);
+    page.answers[change.route] = 500;
+    await change.press(page);
+    assert.ok(page.unconfirmed(), `${name}: ${change.said(page)}`);
+    await page.back();
+    assert.ok(page.unconfirmed(), `${name}: a read that does not show it leaves the line`);
+    page.land();
+    await page.back();
+    assert.ok(page.told(), `${name}: ${change.said(page)}`);
+    assert.strictEqual(page.count(change.route), 1, name);
+  }
+});
+
+test('a check that a later read showed is closed, so the next press starts another without a question', async () => {
+  for (const name of ['a check', 'a check of the originals', 'a check of thinking']) {
+    const change = READABLE[name];
+    const page = await openChange(change);
+    page.answers[change.route] = 500;
+    await change.press(page);
+    await change.press(page);
+    assert.deepStrictEqual([page.count(change.route), page.again], [1, 1], `${name}: no read has shown it, so the owner is asked`);
+    page.land();
+    await page.back();
+    await change.press(page);
+    assert.deepStrictEqual([page.count(change.route), page.again], [2, 1], name);
+  }
+});
+
+test('the settings lists are read with the page only while a change that needs them is open', async () => {
+  const change = READABLE['moving a damaged original to trash'];
+  const page = await openChange(change);
+  const lists = () => page.count('/app/settings/api/trash');
+  await page.back();
+  assert.strictEqual(lists(), 0);
+  page.answers[change.route] = 500;
+  await change.press(page);
+  const read = lists();
+  page.land();
+  await page.back();
+  assert.strictEqual(lists(), read + 1);
+  await page.back();
+  assert.strictEqual(lists(), read + 1);
+});
+
+test('while an action of the integrity card is out, a new receipt waits for it and the card is drawn when it ends', async () => {
+  const issue = { state: 'needs_attention', findings: [{ tier: 1, kind: 'search_index_issue', search_reason: 'edges_failed' }] };
+  const kinds = [
+    ['/app/health/api/integrity/check', 'check-now', {}, { ...issue, checked_at_ms: 2000 }],
+    ['/app/health/api/search/update', 'search-update', issue, { state: 'ok', findings: [], checked_at_ms: 3000 }],
+  ];
+  for (const [route, action, before, after] of kinds) {
+    const page = await openWell({ [STATE_READ]: integrityWith(before) });
+    let answer;
+    page.answers[route] = new Promise(resolve => { answer = resolve; });
+    await pressAction(action)(page);
+    const button = page.el(`[data-integrity-action="${action}"]`);
+    const verdict = page.el('#integrity').dataset.verdict;
+    page.answers[STATE_READ] = integrityWith(after);
+    await page.back();
+    assert.ok(page.el(`[data-integrity-action="${action}"]`) === button && page.el('#integrity').dataset.verdict === verdict);
+    answer(403);
+    await settled();
+    assert.strictEqual(page.el('#integrity').dataset.verdict, after.state);
+  }
+});
+
+test('while one integrity action is out the others are marked busy, and pressing one asks and sends nothing', async () => {
+  const page = await openWell({ [STATE_READ]: integrityWith({ state: 'needs_attention', findings: [emptyOriginal(), oldFacet] }) });
+  let asked = 0;
+  page.context.window.SolQuestion.ask = async () => { asked += 1; return true; };
+  let answer;
+  page.answers['/app/health/api/integrity/check'] = new Promise(resolve => { answer = resolve; });
+  await pressAction('check-now')(page);
+  const buttons = () => page.doc.querySelectorAll('[data-integrity-action]').map(button => button.getAttribute('aria-disabled') === 'true');
+  assert.ok(buttons().length > 3 && buttons().every(Boolean));
+  await pressAction('trash-original')(page);
+  assert.deepStrictEqual([asked, page.count('/app/health/api/integrity/trash-original')], [0, 0]);
+  answer(500);
+  await settled();
+  assert.ok(!buttons().some(Boolean));
+  // An open question keeps the others from being pressed, too.
+  let say;
+  page.context.window.SolQuestion.ask = () => new Promise(resolve => { say = resolve; });
+  await pressAction('trash-original')(page);
+  assert.ok(buttons().every(Boolean));
+  say(null);
+  await settled();
+  assert.ok(!buttons().some(Boolean));
+  assert.strictEqual(page.count('/app/health/api/integrity/trash-original'), 0);
+});
+
+// ========== A grouped row counts its own press ==========
+
+// Three steps on one row, of which the second gets no answer in time.
+async function lateSecond(reply) {
+  const env = groupedRetries(['u1', 'u2', 'u3']);
+  const clock = manualClock();
+  env.context.Date = class extends Date { static now() { return 1800000000000 + clock.now(); } };
+  env.context.state.work.inventory.as_of_ms = 1800000000000;
+  Object.assign(env.context.window, { setTimeout: clock.setTimeout, clearTimeout: clock.clearTimeout });
+  let answer;
+  env.setRespond(async (route, body) => {
+    if (body.unit === 'u2') {
+      await new Promise(resolve => { answer = resolve; });
+      return reply;
+    }
+    return { ok: true, json: async () => ({ status: 'saved', message: 'your request is saved' }) };
+  });
+  env.press();
+  await settled();
+  for (let i = 0; i < 14; i += 1) {
+    clock.advance(5000);
+    await settled();
+  }
+  return { env, answer };
+}
+
+test('a late answer for one step counts the whole row again', async () => {
+  const cases = [
+    [{ ok: true, json: async () => ({ status: 'saved', message: 'your request is saved' }) }, 2],
+    [{ ok: false, status: 400, json: async () => ({ status: 'error', reason_code: 'reprocess_past_only', error: 'only past days' }) }, 1],
+  ];
+  for (const [reply, saved] of cases) {
+    const { env, answer } = await lateSecond(reply);
+    assert.strictEqual(env.said(), `${counted(env, 1, 3)} ${unconfirmedText(env.context)}`);
+    answer();
+    await settled();
+    assert.ok(env.said().startsWith(counted(env, saved, 3)), env.said());
+    assert.deepStrictEqual(sentUnits(env), ['u1', 'u2']);
+  }
+});
+
+test('work that ran and left the list while its row was being sent still counts as saved', async () => {
+  const env = groupedRetries(['u1', 'u2', 'u3']);
+  let answer;
+  env.setRespond(async (route, body) => {
+    if (body.unit === 'u3') await new Promise(resolve => { answer = resolve; });
+    return { ok: true, json: async () => ({ status: 'saved' }) };
+  });
+  env.press();
+  await settled();
+  const { inventory } = env.context.state.work;
+  inventory.holds = inventory.holds.slice(1);
+  env.render();
+  answer();
+  await settled();
+  assert.strictEqual(env.said(), counted(env, 3, 3));
+});
+
+test('work the journal still holds is told in its words, and asking again is the owner\'s to say', async () => {
+  const env = groupedRetries(['u1']);
+  env.setRespond(async () => ({ ok: false, status: 409, json: async () => ({ status: 'held', message: 'this work is still held' }) }));
+  await env.press();
+  assert.strictEqual(env.said(), 'this work is still held');
+  await env.press();
+  assert.deepStrictEqual([env.asked, sentUnits(env)], [1, ['u1']]);
+  env.answer = true;
+  await env.press();
+  assert.deepStrictEqual([env.asked, sentUnits(env)], [2, ['u1', 'u1']]);
+});
+
+// ========== The headline while the page is being read ==========
+
+const DEVICES_READ = '/app/network/api/clients';
+const GLANCE_READS = { [INFO_READ]: PAGE_READS[INFO_READ], [STATE_READ]: PAGE_READS[STATE_READ],
+  [DEVICES_READ]: PAGE_READS[DEVICES_READ], [BACKUP_READ]: okBackup() };
+const NOT_KNOWN = { [INFO_READ]: 'HEALTH_GLANCE_BRAIN_UNAVAILABLE', [STATE_READ]: 'HEALTH_GLANCE_WORK_UNAVAILABLE',
+  [DEVICES_READ]: 'HEALTH_GLANCE_DEVICES_UNAVAILABLE', [BACKUP_READ]: 'HEALTH_GLANCE_BACKUP' };
+const warns = (page) => page.el('#healthGlance').classList.contains('glance-attention');
+const headline = (page) => [page.glance(), warns(page)];
+// A page whose reads wait until the case answers them. Every read of a part gets
+// the same answer, whenever it was asked.
+async function openWaiting(routes = Object.keys(GLANCE_READS)) {
+  const answer = {};
+  const page = await openHealth({ ...GLANCE_READS,
+    ...Object.fromEntries(routes.map(route => [route, new Promise(resolve => { answer[route] = resolve; })])) });
+  page.answer = async (route, value = GLANCE_READS[route]) => {
+    answer[route](value);
+    await settled();
+  };
+  page.report = async () => {
+    page.say('supervisor', { event: 'status', services: [{ name: 'cortex' }], crashed: [], queues: {} });
+    await settled();
+  };
+  return page;
+}
+
+test('the headline says it is checking until every part has answered, whichever is last', async () => {
+  const LIVE = 'the live status';
+  const parts = [LIVE, ...Object.keys(GLANCE_READS)];
+  for (const last of parts) {
+    const page = await openWaiting();
+    assert.deepStrictEqual(headline(page), ['HEALTH_GLANCE_CHECKING', false]);
+    for (const part of [...parts.filter(item => item !== last), last]) {
+      if (part === LIVE) await page.report(); else await page.answer(part);
+      assert.deepStrictEqual(headline(page), [part === last ? 'HEALTH_GLANCE_OK' : 'HEALTH_GLANCE_CHECKING', false], `${part} in, ${last} last`);
+    }
+    assert.strictEqual(page.el('#healthGlanceSentence').textContent, word(page, 'journal.window.home.health.ready'));
+  }
+});
+
+test('a problem that is known is said while other parts are still out', async () => {
+  const page = await openWaiting();
+  const text = 'search needs attention';
+  await page.answer(STATE_READ, stateWith({ search_index: { state: 'failing', text } }));
+  assert.deepStrictEqual([...headline(page), page.el('#healthGlanceSentence').textContent], ['HEALTH_GLANCE_BRAIN_ATTENTION', true, text]);
+  // So is a part that isn't known.
+  for (const [route, key] of Object.entries(NOT_KNOWN)) {
+    const failed = await openWaiting(Object.keys(GLANCE_READS).filter(item => item !== route));
+    failed.answers[route] = 500;
+    await failed.show(false);
+    await failed.show(true);
+    assert.deepStrictEqual(headline(failed), [key, true], route);
+  }
+});
+
+test('a part that fails is unavailable in the headline until an answer comes', async () => {
+  for (const [route, key] of Object.entries(NOT_KNOWN)) {
+    const page = await openWell({ [route]: 500 });
+    assert.deepStrictEqual(headline(page), [key, true], route);
+    page.answers[route] = GLANCE_READS[route];
+    await page.stay(65000);
+    assert.deepStrictEqual(headline(page), ['HEALTH_GLANCE_OK', false], `${route} answered`);
+  }
+});
+
+test('a part still out after thirty seconds is unavailable until its answer comes', async () => {
+  // The state may take a minute, so its read is still out here.
+  const page = await openWaiting([STATE_READ]);
+  await page.report();
+  page.stay = async (ms) => {
+    for (let left = ms; left > 0; left -= 5000) {
+      page.clock.advance(5000);
+      await page.report();
+    }
+  };
+  await page.stay(25000);
+  assert.deepStrictEqual(headline(page), ['HEALTH_GLANCE_CHECKING', false]);
+  await page.stay(10000);
+  assert.deepStrictEqual([...headline(page), page.el('[data-health-state-error]').hidden, page.count(STATE_READ)],
+    ['HEALTH_GLANCE_WORK_UNAVAILABLE', true, false, 1]);
+  await page.answer(STATE_READ);
+  assert.deepStrictEqual([...headline(page), page.el('[data-health-state-error]').hidden, page.count(STATE_READ)],
+    ['HEALTH_GLANCE_OK', false, true, 1]);
+});
+
+test('the thirty seconds count from the read of this visit, and an earlier read that ends says nothing', async () => {
+  for (const route of [INFO_READ, STATE_READ]) {
+    const page = await openWell({ [route]: NO_ANSWER });
+    await page.stay(20000);
+    await page.lock(true);
+    await page.lock(false);
+    assert.strictEqual(page.count(route), 2);
+    await page.stay(20000);
+    assert.deepStrictEqual(headline(page), ['HEALTH_GLANCE_CHECKING', false], route);
+    await page.stay(15000);
+    assert.deepStrictEqual(headline(page), [NOT_KNOWN[route], true], route);
+  }
+});
+
+test('a good headline stays through a return until its reads end, and never says it is checking again', async () => {
+  const page = await openWell();
+  for (const route of [INFO_READ, STATE_READ]) page.answers[route] = NO_ANSWER;
+  await page.lock(true);
+  await page.lock(false);
+  for (let at = 0; at < 160000; at += 20000) {
+    assert.deepStrictEqual(headline(page), ['HEALTH_GLANCE_OK', false], `${at / 1000} s`);
+    await page.stay(20000);
+  }
+  await page.stay(30000);
+  assert.deepStrictEqual(headline(page), ['HEALTH_GLANCE_BRAIN_UNAVAILABLE', true]);
+});
+
+test('a search problem leads the headline only while the state it came with holds', async () => {
+  const text = 'search needs attention';
+  const failing = stateWith({ search_index: { state: 'failing', text } });
+  const hold = (page) => page.say('supervisor', { event: 'status', services: [{ name: 'cortex' }], held: [{ partition: 'daily', reasons: ['root_live'] }], queues: { daily: 1 } });
+  const page = await openWell({ [STATE_READ]: failing });
+  const line = page.el('#backlogVerdict .backlog-search-line');
+  hold(page);
+  assert.deepStrictEqual([...headline(page), line.textContent, line.hidden], ['HEALTH_GLANCE_BRAIN_ATTENTION', true, text, false]);
+  page.answers[STATE_READ] = 500;
+  await page.back();
+  assert.deepStrictEqual([...headline(page), line.hidden], ['HEALTH_GLANCE_WORK_UNAVAILABLE', true, true]);
+  hold(page);
+  assert.deepStrictEqual(headline(page), ['HEALTH_GLANCE_WORK_HELD', true]);
+  page.answers[STATE_READ] = failing;
+  await page.back();
+  assert.deepStrictEqual([...headline(page), line.hidden], ['HEALTH_GLANCE_BRAIN_ATTENTION', true, false]);
+});
+
+// Two pieces of work a retry could finish, in a list that is good for an hour.
+function asideState(page, extra) {
+  const now = vm.runInContext('Date.now()', page.context);
+  return stateWith({ work: { ...PAGE_READS[STATE_READ].work, inventory: { days_inspected: 1, days_total: 1, complete: true, bands: [], unreadable: [],
+    as_of_ms: now, next_pass_ms: now + 3600000, holds: ['u1', 'u2'].map((unit, i) => ({ retry_unit: unit, day: `2026010${i + 2}`, reason: 'analysis_failed' })) } }, ...extra });
+}
+const noteOf = (page) => {
+  const note = page.el('#healthGlanceNote');
+  return note.hidden ? null : note.querySelector('span').textContent;
+};
+const twoAside = (page) => page.context.window.JournalI18n.render('journal.window.health.glance.work.retry',
+  [['count', '2'], ['quantity', page.context.window.JournalI18n.cardinalQuantity(2)]]);
+async function openAside(extra) {
+  const page = await openWell();
+  page.answers[STATE_READ] = asideState(page, extra);
+  await page.back();
+  return page;
+}
+
+test('work that can be tried again is a note under the good line, and a warning only for a day that keeps failing', async () => {
+  const page = await openAside();
+  assert.deepStrictEqual([...headline(page), noteOf(page)], ['HEALTH_GLANCE_OK', false, twoAside(page)]);
+  assert.strictEqual(page.el('#healthGlanceNote a').getAttribute('href'), '#processingHolds');
+
+  // What is wrong still leads.
+  page.say('supervisor', { event: 'status', services: [{ name: 'cortex' }], held: [{ partition: 'daily', reasons: ['root_live'] }], queues: { daily: 1 } });
+  assert.deepStrictEqual([...headline(page), noteOf(page)], ['HEALTH_GLANCE_WORK_HELD', true, null]);
+  page.report();
+  page.answers[STATE_READ] = asideState(page, { search_index: { state: 'failing', text: 'search needs attention' } });
+  await page.back();
+  assert.deepStrictEqual(headline(page), ['HEALTH_GLANCE_BRAIN_ATTENTION', true]);
+
+  const days = await openAside({ backlog: { stuck_rows: [{ day: '20260104', reason: 'a processing step keeps failing' }] } });
+  assert.deepStrictEqual([...headline(days), noteOf(days)], ['HEALTH_GLANCE_WORK_RETRY', true, null], 'one place says it');
+});
+
+test('an old count of work to try again is neither a note nor the headline', async () => {
+  const ways = {
+    'the journal answers with an error': async (page) => { page.answers[STATE_READ] = 500; await page.back(); },
+    'one read is missed, and three minutes go by': async (page) => {
+      page.answers[STATE_READ] = 503;
+      await page.back();
+      await page.stay(170000);
+      assert.deepStrictEqual([...headline(page), noteOf(page)], ['HEALTH_GLANCE_OK', false, twoAside(page)], 'not before');
+      await page.stay(15000);
+    },
+    'the live status is lost': async (page) => { page.say('supervisor', { event: 'status-error' }); },
+  };
+  for (const [way, lose] of Object.entries(ways)) {
+    for (const extra of [{}, { backlog: { stuck_rows: [{ day: '20260104', reason: 'a processing step keeps failing' }] } }]) {
+      if (extra.backlog && way.startsWith('one read')) continue;
+      const page = await openAside(extra);
+      await lose(page);
+      assert.deepStrictEqual([...headline(page), noteOf(page)], ['HEALTH_GLANCE_WORK_UNAVAILABLE', true, null], way);
+    }
+  }
+});
+
+// ========== The page is locked, and unlocked by the same owner ==========
+
+const searchChangeOnPage = (route, action, reason) => {
+  const issue = { state: 'needs_attention', findings: [{ tier: 1, kind: 'search_index_issue', search_reason: reason }] };
+  return { ...cardChange(route, action, issue, { ...issue, checked_at_ms: 1000 }), reply: { status: 'queued' } };
+};
+const heldSaid = page => shownText(page, '[data-retry-feedback]');
+const retried = { route: '/app/health/api/retry-work', reply: { status: 'saved', message: 'it will be tried' }, after: {}, said: heldSaid,
+  press: page => press(page, '.held-work-row button') };
+
+// The changes that no read can show, on the whole page. The finding is `gone`, or
+// nothing changes, whoever did it.
+const UNREADABLE = {
+  'setting damaged lines aside': cardChange('integrity/set-aside-lines', 'set-aside-lines', { findings: [damagedLines] }, {}, { gone: true }),
+  'recording a missing original': cardChange('integrity/record-missing', 'record-missing', { findings: [missingFinding()] }, {}, { gone: true }),
+  'recording one older missing original': cardChange('integrity/record-missing', 'record-older-missing-one', olderMissing('090000_60', '100000_60'), olderMissing('100000_60'), { gone: true }),
+  'recording every older missing original': cardChange('integrity/record-missing', 'record-all-older-missing', olderMissing('090000_60', '100000_60'), {}, { gone: true }),
+  'a search update': searchChangeOnPage('search/update', 'search-update', 'edges_failed'),
+  'clearing removed days from search': searchChangeOnPage('search/clear-removed', 'search-clear-removed', 'retained_prune_guarded'),
+  'a search rebuild': searchChangeOnPage('search/rebuild', 'search-rebuild', 'damaged'),
+  'one step tried again': { ...retried, before: { [STATE_READ]: heldWork(unitHold('u1')) } },
+  'several steps of one day tried again': { ...retried, before: { [STATE_READ]: heldWork(unitHold('u1'), unitHold('u2')) } },
+  'everything set aside tried again': {
+    ...retried, before: { [STATE_READ]: heldWork(unitHold('u1'), unitHold('u2', '20261121')) },
+    press: async (page) => {
+      await press(page, '[data-held-retry-all-open]');
+      await press(page, '[data-held-retry-all-confirm-button]');
+    },
+    // It counts while it runs.
+    said: page => (page.el('[data-held-retry-all-confirm]').hidden ? shownText(page, '[data-held-retry-all-result]') : ''),
+  },
+  'one day processed again': { ...retried, route: '/app/health/api/reprocess',
+    before: { [STATE_READ]: heldWork({ day: '20261120', reason: 'thinking_unavailable', count: 2 }) } },
+};
+
+const readsOf = page => [STATE_READ, INFO_READ].map(page.count);
+
+// Sends a change and covers the page before its answer comes. The journal makes
+// the change at once, or when `late.land` says so.
+async function lockedWith(name, change, lands) {
+  const page = await openChange(change);
+  const late = { answers: [], land: page.land };
+  page.answers[change.route] = () => {
+    if (lands !== 'after the unlock') page.land();
+    return new Promise(resolve => late.answers.push(() => resolve(change.reply)));
+  };
+  await change.press(page);
+  assert.strictEqual(page.count(change.route), 1, name);
+  late.answer = async () => {
+    late.answers.forEach(fn => fn());
+    await settled();
+  };
+  await page.lock(true);
+  const covered = page.doc.body.textContent;
+  const read = readsOf(page);
+  if (lands === 'behind the lock') await late.answer();
+  page.clock.advance(60000);
+  await settled();
+  assert.ok(page.doc.body.textContent === covered, `${name}: nothing is told behind the lock`);
+  assert.deepStrictEqual(readsOf(page), read, `${name}: nor read`);
+  await page.lock(false);
+  assert.deepStrictEqual(readsOf(page), read.map(count => count + 1), `${name}: the page is read once`);
+  assert.ok(page.free(), `${name}: its controls can be used`);
+  return { page, late };
+}
+const saysUnconfirmed = (page, change) => change.said(page).endsWith(word(page, 'journal.window.shared.write.unconfirmed'));
+
+test('a page locked and unlocked with nothing out is read once, is current, and takes the next press', async () => {
+  const change = READABLE['a check'];
+  const page = await openChange(change);
+  const read = readsOf(page);
+  await page.lock(true);
+  page.answers[INFO_READ] = blockedBrain();
+  page.answers[STATE_READ] = olderWork({ backfill: { paused: true, landed_segments: 4, interpreted_segments: 1, owed_segments: 3 } });
+  await page.advance(120000);
+  assert.deepStrictEqual(readsOf(page), read);
+  await page.lock(false);
+  assert.deepStrictEqual(readsOf(page), read.map(count => count + 1));
+  page.report();
+  assert.deepStrictEqual([page.glance(), page.state.work.backfill.paused], ['HEALTH_GLANCE_BRAIN_ATTENTION', true]);
+  page.answers[change.route] = change.reply;
+  await change.press(page);
+  assert.deepStrictEqual([page.count(change.route), page.state.integrity.checked_at_ms, page.again], [1, 2000, 0]);
+});
+
+test('a change made before a lock is shown as made by the one read after it, and its late answer tells nothing', async () => {
+  for (const [name, change] of Object.entries(READABLE)) {
+    const { page, late } = await lockedWith(name, change, 'before the lock');
+    assert.ok(page.told(), `${name}: ${change.said(page)}`);
+    const text = page.doc.body.textContent;
+    await late.answer();
+    assert.ok(page.doc.body.textContent === text, name);
+    assert.strictEqual(page.count(change.route), 1, name);
+  }
+});
+
+test('a change whose answer comes behind a lock is shown as made by the one read after it', async () => {
+  for (const [name, change] of Object.entries(READABLE)) {
+    const { page } = await lockedWith(name, change, 'behind the lock');
+    assert.ok(page.told(), `${name}: ${change.said(page)}`);
+    assert.strictEqual(page.count(change.route), 1, name);
+  }
+});
+
+test('a change made only after the unlock is unconfirmed until the next return reads it', async () => {
+  for (const [name, change] of Object.entries(READABLE)) {
+    const { page, late } = await lockedWith(name, change, 'after the unlock');
+    assert.ok(saysUnconfirmed(page, change), `${name}: ${change.said(page)}`);
+    const text = page.doc.body.textContent;
+    late.land();
+    await late.answer();
+    assert.ok(page.doc.body.textContent === text, `${name}: the late answer tells nothing`);
+    const read = readsOf(page);
+    await page.back();
+    assert.deepStrictEqual(readsOf(page), read.map(count => count + 1), name);
+    assert.ok(page.told(), `${name}: ${change.said(page)}`);
+    assert.strictEqual(page.count(change.route), 1, name);
+  }
+});
+
+test('a change that no read shows is never called done after a lock, and is not sent again without a question', async () => {
+  for (const [name, change] of Object.entries(UNREADABLE)) {
+    for (const lands of ['before the lock', 'behind the lock', 'after the unlock']) {
+      const { page, late } = await lockedWith(name, change, lands);
+      const gone = change.gone && lands !== 'after the unlock';
+      // A finding that went with the read took along what was said on it.
+      assert.ok(saysUnconfirmed(page, change) || (gone && change.said(page) === ''), `${name}: ${change.said(page)}`);
+      const text = page.doc.body.textContent;
+      await late.answer();
+      assert.ok(page.doc.body.textContent === text, `${name}: the late answer tells nothing`);
+      if (!gone) {
+        await change.press(page);
+        assert.ok(page.again > 0, name);
+      }
+      assert.strictEqual(page.count(change.route), 1, name);
+    }
+  }
+});
+
+test('what was open before a lock is still open after it, over a new read', async () => {
+  // Older work, and all that is set aside: each asks on the page itself.
+  const page = await openWell({ [STATE_READ]: heldWork(unitHold('u1'), unitHold('u2', '20261121')) });
+  await press(page, '[data-work-allow]');
+  await press(page, '[data-held-retry-all-open]');
+  await page.lock(true);
+  await page.lock(false);
+  assert.deepStrictEqual(['[data-work-allow-confirm]', '[data-held-retry-all-confirm]'].map(id => page.el(id).hidden), [false, false]);
+  page.answers['/app/health/api/retry-work'] = { status: 'saved' };
+  await press(page, '[data-held-retry-all-confirm-button]');
+  assert.strictEqual(page.count('/app/health/api/retry-work'), 2);
+  // A question about a finding, while the read brings a newer receipt.
+  const card = await openWell({ [STATE_READ]: integrityWith({ state: 'needs_attention', findings: [emptyOriginal()] }) });
+  let say;
+  card.context.window.SolQuestion.ask = () => new Promise(resolve => { say = resolve; });
+  await pressAction('trash-original')(card);
+  const button = card.el('[data-integrity-action="trash-original"]');
+  await card.lock(true);
+  card.answers[STATE_READ] = integrityWith({ state: 'maintenance', checked_at_ms: 2000, findings: [emptyOriginal(), oldFacet] });
+  await card.lock(false);
+  assert.ok(card.el('[data-integrity-action="trash-original"]') === button, 'the card waits for the answer');
+  assert.ok(card.el('[data-integrity-action="facet-add"]') === null);
+  say(null);
+  await settled();
+  assert.ok(card.el('[data-integrity-action="facet-add"]'), 'and is drawn after it');
+  assert.strictEqual(card.count('/app/health/api/integrity/trash-original'), 0);
 });

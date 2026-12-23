@@ -10,6 +10,7 @@
 // element.
 
 const assert = require('assert');
+const { webcrypto } = require('crypto');
 const fs = require('fs');
 const path = require('path');
 const vm = require('vm');
@@ -680,9 +681,10 @@ function journal(answers, overrides = {}) {
   };
 }
 
-// ---- one page with thinking in it
+// ---- one page with thinking in it, or with the view `env` names
 
 function makePage(env, address = '/app/thinking/', { phase = 'bundled_local', overrides = {}, storage = {} } = {}) {
+  const { name = 'thinking' } = env;
   let current = new URL(address, ORIGIN);
   const loads = [];
   const location = {
@@ -707,6 +709,7 @@ function makePage(env, address = '/app/thinking/', { phase = 'bundled_local', ov
   const reserved = [];
   const reconciles = [];
   const window = new Target();
+  window.crypto ||= webcrypto;
   doc.window = window;
   const entries = [{ url: current.href, state: { solRoute: { id: 'e0', owner: 'router' } } }];
   let index = 0;
@@ -766,7 +769,8 @@ function makePage(env, address = '/app/thinking/', { phase = 'bundled_local', ov
     empty: ({ heading }) => `<p class="empty">${heading}</p>`,
   };
   window.CONVEY_COPY = { RELOAD_HINT: 'try again', CONSOLE_SUMMARY_REQUEST_FAILED: "couldn't finish that request." };
-  window.AppServices = { renderMarkdown: (text) => String(text || '') };
+  const notices = [];
+  window.AppServices = { renderMarkdown: (text) => String(text || ''), notifications: { show: (notice) => { notices.push(notice); } } };
   window.solstoneOutside = {
     openDelayed: (url) => { opened.push(url); },
     allowedUrl: (url) => typeof url === 'string' && url.startsWith('https://'),
@@ -779,15 +783,27 @@ function makePage(env, address = '/app/thinking/', { phase = 'bundled_local', ov
   };
   window.ConveyModalLayer = { reconcile: (options) => { reconciles.push(options || null); } };
   window.logError = (error, context) => { errors.push({ error, context }); };
-  window.appEvents = { buildChanged: () => false, onConnectionState: () => () => {}, listen: () => () => {} };
+  // The live connection: `page.lose()` and `page.link()` end it and bring it back.
+  const linkListeners = new Set();
+  let lost = false;
+  const setLink = (now) => { lost = now; linkListeners.forEach((fn) => fn(lost)); };
+  window.appEvents = {
+    buildChanged: () => false,
+    onConnectionState: () => () => {},
+    listen: () => () => {},
+    linkLost: () => lost,
+    onLink(fn) { linkListeners.add(fn); return () => linkListeners.delete(fn); },
+    verify: async () => !lost,
+  };
+  window.SolQuestion = { ask: async () => null };
   window.__SOL_ENTRY_TABLE__ = {
     views: {
-      thinking: { contract: true, fragment: '/app/thinking/workspace', scripts: [], styles: [] },
+      [name]: { contract: true, fragment: `/app/${name}/workspace`, scripts: [], styles: [] },
       network: { contract: true, fragment: '/app/network/workspace', scripts: [], styles: [] },
     },
   };
   window.solShellData = { apps: [
-    { name: 'thinking', label: 'thinking', workspace_url: '/app/thinking/workspace' },
+    { name, label: name, workspace_url: `/app/${name}/workspace` },
     { name: 'network', label: 'network', workspace_url: '/app/network/workspace' },
   ] };
 
@@ -803,17 +819,18 @@ function makePage(env, address = '/app/thinking/', { phase = 'bundled_local', ov
       answer(body, status = 200) {
         if (call.settled) return;
         call.settled = true;
-        if (status >= 400) {
-          const error = new Error(`HTTP ${status}`);
-          error.status = status;
-          error.payload = body;
-          reject(error);
-        } else resolve(body);
+        resolve(new Response(JSON.stringify(body), { status, headers: { 'Content-Type': 'application/json' } }));
+      },
+      // The status arrives and the body behind it doesn't.
+      cut(status = 200) {
+        if (call.settled) return;
+        call.settled = true;
+        resolve(new Response(new ReadableStream({ start(c) { c.error(new TypeError('network error')); } }), { status }));
       },
       fail(error) { if (!call.settled) { call.settled = true; reject(error); } },
     };
     if (opts?.signal) {
-      const onAbort = () => { call.aborted = true; call.fail(abortError()); };
+      const onAbort = () => { call.aborted = true; call.fail(opts.signal.reason || abortError()); };
       if (opts.signal.aborted) onAbort();
       else opts.signal.addEventListener('abort', onAbort, { once: true });
     }
@@ -821,7 +838,6 @@ function makePage(env, address = '/app/thinking/', { phase = 'bundled_local', ov
     const value = page.hold(call) ? undefined : serve(url, opts);
     if (value !== undefined) Promise.resolve().then(() => call.answer(value, page.status(call)));
   });
-  window.apiJson = (url, opts = {}) => ask(url, opts, 'api');
   window.fetch = (url, opts = {}) => ask(url, opts, 'fetch');
   // The router's move, as far as these cases need it: the leaving view goes,
   // the next one's markup goes in, and it mounts. The fragment and its code
@@ -829,7 +845,7 @@ function makePage(env, address = '/app/thinking/', { phase = 'bundled_local', ov
   window.mountWorkspaceFragment = async (_url, options) => {
     const place = () => {
       window.SolViews.dispose();
-      if (options.appName === 'thinking') page.place();
+      if (options.appName === name) page.place();
       else { main.replaceChildren(); parseInto(doc, main, OTHER_VIEW); }
       window.solRouter.placed(main);
       page.ready = [];
@@ -842,7 +858,7 @@ function makePage(env, address = '/app/thinking/', { phase = 'bundled_local', ov
   const main = doc.getElementById('main-content');
 
   const page = {
-    env, window, doc, main, clock, calls, errors, loads, opened, reserved, reconciles, storageMap,
+    env, window, doc, main, clock, calls, errors, notices, loads, opened, reserved, reconciles, storageMap,
     holds: [],
     statuses: [],
     hold(call) { return page.holds.some((test) => test(call)); },
@@ -854,6 +870,24 @@ function makePage(env, address = '/app/thinking/', { phase = 'bundled_local', ov
     reads: (prefix) => calls.filter((c) => c.method === 'GET' && c.url.startsWith(prefix)),
     writes: () => calls.filter((c) => c.method !== 'GET'),
     held: () => calls.filter((c) => !c.settled),
+    lose: () => setLink(true),
+    link: () => setLink(false),
+    // As dashboard-lock.js and moves.js do it. The view stays behind the cover.
+    lock() {
+      window.solDashboardLock = { covered: true };
+      window.fire({ type: 'sol-dashboard-lock-engaged' });
+      window.fire({ type: 'sol-dashboard-pin-needed' });
+      window.SolWrites.lock();
+    },
+    unlock() {
+      window.solDashboardLock.covered = false;
+      window.fire({ type: 'sol-dashboard-unlocked' });
+    },
+    hide(hidden) {
+      doc.hidden = hidden;
+      doc.visibilityState = hidden ? 'hidden' : 'visible';
+      doc.dispatch(doc, { type: 'visibilitychange', bubbles: false });
+    },
     entries,
     entry: () => entries[index],
     mutations: () => mutations,
@@ -862,11 +896,11 @@ function makePage(env, address = '/app/thinking/', { phase = 'bundled_local', ov
       parseInto(doc, main, env.markup);
     },
     loadScripts() {
-      vm.runInContext(env.script, context, { filename: 'thinking.js' });
+      vm.runInContext(env.script, context, { filename: `${name}.js` });
     },
     async mount() {
       page.ready = [];
-      page.view = await window.SolViews.mount('thinking', { reportReady: (s) => page.ready.push(s) });
+      page.view = await window.SolViews.mount(name, { reportReady: (s) => page.ready.push(s) });
       await settle();
       return page.view;
     },
@@ -895,21 +929,24 @@ function makePage(env, address = '/app/thinking/', { phase = 'bundled_local', ov
     requestAnimationFrame: window.requestAnimationFrame,
     addEventListener: window.addEventListener.bind(window),
     performance: { mark() {}, clearMarks() {} },
-    fetch: window.fetch,
+    // What the shell's own reader goes out on.
+    fetch: (url, opts = {}) => ask(url, opts, 'api'),
+    Headers, Response, ReadableStream, TextDecoder,
     encodeURIComponent, decodeURIComponent,
   });
   context.self = window;
+  window.__solEarly = null; // The shell's first script sets it.
   const shell = env.shellDir;
-  vm.runInContext('window.solContinuity = { onReturn: () => () => {}, resting: () => false };', context);
-  vm.runInContext(fs.readFileSync(path.join(shell, 'store.js'), 'utf8'), context);
+  const load = (file) => vm.runInContext(fs.readFileSync(path.join(shell, file), 'utf8'), context, { filename: file });
+  ['api.js', 'store.js', 'continuity.js'].forEach(load);
   loadMoves(context);
-  vm.runInContext(fs.readFileSync(path.join(shell, 'views.js'), 'utf8'), context);
+  ['views.js', 'writes.js'].forEach(load);
   vm.runInContext(fs.readFileSync(path.join(shell, 'router.js'), 'utf8'), context);
   vm.runInContext(fs.readFileSync(path.join(shell, 'focus.js'), 'utf8'), context);
   vm.runInContext(fs.readFileSync(path.join(shell, 'date-nav.js'), 'utf8'), context);
   // The page's router is on, as it is once a contract view has mounted.
   window.SolViews.register('network', { mount(ctx) { ctx.ready('content'); return () => {}; } });
-  window.solRouter.start('thinking');
+  window.solRouter.start(name);
   page.context = context;
   return page;
 }
@@ -940,6 +977,7 @@ async function run(p, ms, step = 500) {
 
 async function boot(env, address, options) {
   const p = makePage(env, address, options);
+  env.prepare?.(p);
   p.loadScripts();
   p.place();
   await p.mount();
@@ -1069,12 +1107,14 @@ module.exports = async function thinkingContractCases(crateDir) {
       if (round === 0) await p.mount();
       else { p.window.history.back(); await settle(); }
       assert.ok(p.byId('thinkingApp').hidden === false, `round ${round}: drawn`);
-      assert.ok(listenerCounts(p)[0] > listeners[0] && listenerCounts(p)[1] > listeners[1], `round ${round}: the view listens on the window and the document`);
+      assert.ok(listenerCounts(p)[0] > listeners[0], `round ${round}: the view listens on the window`);
       p.leave();
       await settle();
       const asked = p.calls.length;
+      p.hide(true);
+      p.hide(false);
       await drain(p);
-      assert.ok(p.calls.length === asked, `round ${round}: nothing more is asked`);
+      assert.ok(p.calls.length === asked, `round ${round}: nothing more is asked, not by a return either`);
       assert.deepStrictEqual(listenerCounts(p), listeners, `round ${round}: every window and document listener is gone`);
       assert.deepStrictEqual(p.windowKeys(), keys, `round ${round}: no global is left`);
       assert.ok(p.held().every((call) => call.aborted), `round ${round}: every read still out was cut`);
@@ -1344,7 +1384,7 @@ module.exports = async function thinkingContractCases(crateDir) {
     const p = makePage(env);
     p.loadScripts();
     p.place();
-    p.statuses.push([isState, 503]);
+    p.statuses.push([isState, 500]);
     await p.mount();
     assert.deepStrictEqual(p.ready, ['error']);
     p.statuses.length = 0;
@@ -1835,7 +1875,7 @@ module.exports = async function thinkingContractCases(crateDir) {
     for (const [id, address, options, write, opener] of held) {
       const p = await boot(env, address, options);
       if (opener) await pressFrom(p, opener, 200);
-      p.holds.push((call) => call.url.startsWith(write));
+      p.holds.push((call) => call.method !== 'GET' && call.url.startsWith(write));
       const el = await pressFrom(p, id, 1000);
       assert.ok(p.doc.activeElement === el, `${id}: focus stays while its write is out (${focusOn(p)})`);
       assert.ok(el.getAttribute('aria-busy') === 'true' && el.getAttribute('aria-disabled') === 'true' && el.disabled === false, `${id}: busy, not turned off`);
@@ -1934,8 +1974,8 @@ module.exports = async function thinkingContractCases(crateDir) {
     // Something else writes into it, leaving as many nodes as it had.
     choices.replaceChildren(p.doc.createElement('span'));
     // Coming back to the tab re-reads and draws the page again.
-    p.doc.visibilityState = 'visible';
-    p.doc.dispatch(p.doc.body, { type: 'visibilitychange' });
+    p.hide(true);
+    p.hide(false);
     await run(p, 1500);
     assert.ok(choices.querySelectorAll('input').length === 1, 'drawn again after something else emptied it');
   });
@@ -3145,8 +3185,8 @@ module.exports = async function thinkingContractCases(crateDir) {
     isoProviders.brain.state = 'ready';
     isoProviders.brain.reason_code = null;
     isoProviders.brain.evidence.observed_at = T3;
-    pIso.doc.visibilityState = 'visible';
-    pIso.doc.dispatch(pIso.doc.body, { type: 'visibilitychange' });
+    pIso.hide(true);
+    pIso.hide(false);
     await run(pIso, 1500);
     assert.notStrictEqual(pIso.byId('byoKeyCheckstripText').textContent, isoQuota, 'ready brain at T3 > T1 supersedes stale key_validation probe_reason_code');
 
@@ -3156,8 +3196,8 @@ module.exports = async function thinkingContractCases(crateDir) {
     isoProviders.key_validation = {
       google: { valid: true, probe_reason_code: 'provider_quota_exceeded', timestamp: T3 },
     };
-    pIso.doc.visibilityState = 'visible';
-    pIso.doc.dispatch(pIso.doc.body, { type: 'visibilitychange' });
+    pIso.hide(true);
+    pIso.hide(false);
     await run(pIso, 1500);
     assert.strictEqual(pIso.byId('byoKeyCheckstripText').textContent, isoQuota, 'visibilitychange syncs newer key_validation probe_reason_code from api/providers');
   });
@@ -3204,16 +3244,16 @@ module.exports = async function thinkingContractCases(crateDir) {
     assert.strictEqual(p2.byId('byoKeyStatus').getAttribute('data-tone'), 'error');
 
     // Poll with same server timestamp T_SERVER must NOT overwrite back to ok/verified.
-    p2.doc.visibilityState = 'visible';
-    p2.doc.dispatch(p2.doc.body, { type: 'visibilitychange' });
+    p2.hide(true);
+    p2.hide(false);
     await run(p2, 1500);
     assert.strictEqual(p2.byId('byoKeyStatus').textContent, rejectedText, 'same server timestamp poll keeps rejected error');
     assert.strictEqual(p2.byId('byoKeyStatus').getAttribute('data-tone'), 'error');
 
     // Poll with a newer server timestamp T_NEWER supersedes the local override.
     prov2.key_validation = { google: { valid: true, probe_reason_code: 'model_not_found', timestamp: T_NEWER } };
-    p2.doc.visibilityState = 'visible';
-    p2.doc.dispatch(p2.doc.body, { type: 'visibilitychange' });
+    p2.hide(true);
+    p2.hide(false);
     await run(p2, 1500);
     assert.strictEqual(p2.byId('byoKeyStatus').getAttribute('data-tone'), 'ok', 'newer server timestamp clears local rejection override');
 
@@ -3234,8 +3274,8 @@ module.exports = async function thinkingContractCases(crateDir) {
     assert.strictEqual(p3.byId('byoPastePanel').hidden, false);
     assert.strictEqual(p3.byId('byoKeyStatus').textContent, missingText);
     assert.strictEqual(p3.byId('byoKeyStatus').getAttribute('data-tone'), 'error');
-    p3.doc.visibilityState = 'visible';
-    p3.doc.dispatch(p3.doc.body, { type: 'visibilitychange' });
+    p3.hide(true);
+    p3.hide(false);
     await run(p3, 1500);
     assert.strictEqual(p3.byId('byoKeyStatus').textContent, missingText, 'key_missing survives poll');
 
@@ -3243,8 +3283,8 @@ module.exports = async function thinkingContractCases(crateDir) {
     await pressFrom(p3, 'byoSaveKey', 500);
     const rejected3 = t3('journal.window.thinking.keys.failed.by.reason.v2', [['provider_name', 'Gemini'], ['reason', 'rejected']]);
     assert.strictEqual(p3.byId('byoKeyStatus').textContent, rejected3);
-    p3.doc.visibilityState = 'visible';
-    p3.doc.dispatch(p3.doc.body, { type: 'visibilitychange' });
+    p3.hide(true);
+    p3.hide(false);
     await run(p3, 1500);
     assert.strictEqual(p3.byId('byoKeyStatus').textContent, rejected3, 'subsequent poll keeps rejected draft error instead of stale key_missing');
 
@@ -3352,8 +3392,8 @@ module.exports = async function thinkingContractCases(crateDir) {
     assert.ok(held, 'validate-model is in flight');
 
     // Poll while validate-model is in flight must preserve checking copy.
-    p.doc.visibilityState = 'visible';
-    p.doc.dispatch(p.doc.body, { type: 'visibilitychange' });
+    p.hide(true);
+    p.hide(false);
     await run(p, 1500);
     const t = (id, args) => p.context.window.JournalI18n.render(id, args);
     assert.strictEqual(
@@ -3366,8 +3406,8 @@ module.exports = async function thinkingContractCases(crateDir) {
     await run(p, 500);
     assert.strictEqual(p.byId('byoKeyCheckstripText').textContent, t('journal.window.thinking.keys.reason.quota', [['provider_name', 'Gemini']]));
     assert.strictEqual(p.writes().filter((c) => c.url === '/app/thinking/api/brain/check').length, 1, 'saveByoModel quota refusal triggers brain refresh on active model');
-    p.doc.visibilityState = 'visible';
-    p.doc.dispatch(p.doc.body, { type: 'visibilitychange' });
+    p.hide(true);
+    p.hide(false);
     await run(p, 1500);
     assert.strictEqual(
       p.byId('byoModelStatus').textContent,
@@ -3397,13 +3437,16 @@ module.exports = async function thinkingContractCases(crateDir) {
       'PUT /app/thinking/api/providers': { error: 'settings write refused' },
     });
     pPutFail.statuses.push([(call) => call.method === 'PUT' && call.url === '/app/thinking/api/providers', 500]);
+    pPutFail.byId('byoModelInput').value = 'gemini-2.5-pro';
+    pPutFail.doc.dispatch(pPutFail.byId('byoModelInput'), { type: 'input' });
     await pressFrom(pPutFail, 'byoModelSave', 500);
-    assert.strictEqual(pPutFail.byId('byoModelStatus').textContent, 'settings write refused', 'PUT api/providers failure surfaces visibly');
+    const unsure = pPutFail.window.SolWrites.unsettledText('unconfirmed');
+    assert.strictEqual(pPutFail.byId('byoModelStatus').textContent, unsure, 'PUT api/providers failure surfaces visibly');
     assert.strictEqual(pPutFail.byId('byoModelStatus').getAttribute('data-tone'), 'error');
-    pPutFail.doc.visibilityState = 'visible';
-    pPutFail.doc.dispatch(pPutFail.doc.body, { type: 'visibilitychange' });
+    pPutFail.hide(true);
+    pPutFail.hide(false);
     await run(pPutFail, 1500);
-    assert.strictEqual(pPutFail.byId('byoModelStatus').textContent, 'settings write refused', 'PUT api/providers failure does not revert to checking on poll');
+    assert.strictEqual(pPutFail.byId('byoModelStatus').textContent, unsure, 'PUT api/providers failure does not revert to checking on poll');
     assert.strictEqual(pPutFail.byId('byoModelStatus').getAttribute('data-tone'), 'error');
 
     // Confidential-active restore clears quota banner and preserves restored receipt across a poll.
@@ -3456,8 +3499,8 @@ module.exports = async function thinkingContractCases(crateDir) {
     );
     assert.strictEqual(pConf.byId('byoModelStatus').textContent, restoredText);
     assert.strictEqual(pConf.byId('byoModelStatus').getAttribute('data-tone'), 'ok');
-    pConf.doc.visibilityState = 'visible';
-    pConf.doc.dispatch(pConf.doc.body, { type: 'visibilitychange' });
+    pConf.hide(true);
+    pConf.hide(false);
     await run(pConf, 1500);
     assert.strictEqual(pConf.byId('byoModelStatus').textContent, restoredText, 'restored receipt survives poll');
   });
@@ -3570,5 +3613,1350 @@ module.exports = async function thinkingContractCases(crateDir) {
     assert.strictEqual(p5.byId('byoModelStatus').textContent, 'key check unavailable');
   });
 
+  // ---- changes whose reply is lost
+
+  const at = (path) => `/app/thinking/api/${path}`;
+  const changeEvent = (p, id, checked) => {
+    const el = p.byId(id);
+    if (checked !== undefined) el.checked = checked;
+    p.doc.dispatch(el, { type: 'change' });
+  };
+  const typeInto = (p, id, value) => {
+    p.byId(id).value = value;
+    p.doc.dispatch(p.byId(id), { type: 'input' });
+  };
+  const shows = (p, id) => { const el = p.byId(id); return Boolean(el) && !el.hidden && !el.closest('[hidden]'); };
+  // What the owner reads there.
+  const lineOf = (id) => (p) => (shows(p, id) ? p.byId(id).textContent : '');
+  const settingRefused = { status: 400, body: { error: 'that setting stays as it was.', reason_code: 'invalid_config_value' } };
+  const readyLocal = clone(localProviders);
+  readyLocal.active_lane = Object.assign({}, readyLocal.active_lane, { lane: 'none' });
+  readyLocal.provider_status = Object.assign({}, readyLocal.provider_status, { local: { generate_ready: true, issues: [], selected: false } });
+  const failedRuntime = Object.assign(clone(local.get(at('local/runtime')) || {}), {
+    status: 'failed', phase: 'failed', reason_code: 'start-failed', health_revision: 4, retry_revision: 1, retry_pending: false, can_retry: true, poll: false, desired_fingerprint_sha256: 'print',
+  });
+  const savedSchedule = {
+    mode: 'deferred',
+    gate: { time_window: { enabled: true, start: '02:00', end: '06:00' }, display_powersave: { enabled: false } },
+    unload_when_idle: true,
+    pause_on_battery: false,
+    host: { os: 'windows', has_battery: false }, status: {}, awake_note: '',
+  };
+  const setupStatus = (state, extra = {}) => Object.assign(clone(local.get(at('local/bootstrap/status')) || {}), { install_state: state, attempt_id: null, revision: 3 }, extra);
+
+  // Every change thinking can make. `journal` is what is saved before it, `gets`
+  // answers the reads from that, `commit` saves the change, and `done` is what
+  // the owner sees once it is saved, or `seen` when that comes long after the
+  // press. `line` is where a failure is told, `kept` what they had typed, `asks`
+  // a change that isn't sent again without a yes, and `again` one whose saved
+  // state could be somebody else's, so that a new press always sends it.
+  const changes = {
+    'save a key': {
+      address: '#byo-setup', phase: 'none', write: `PUT ${at('keys')}`,
+      journal: () => ({ keys: clone(noKeys) }),
+      gets: { [`GET ${at('keys')}`]: (j) => j.keys, [`POST ${at('keys/check')}`]: () => ({ valid: true }) },
+      commit: (j) => { j.keys = clone(validOpenai); },
+      reply: (j) => j.keys,
+      before: async (p) => { await pressFrom(p, p.q('[data-byo-provider="openai"]'), 500); p.byId('byoKeyInput').value = 'sk-lab'; },
+      control: 'byoSaveKey',
+      done: (p) => shows(p, 'byoModelPanel') && p.byId('byoKeyInput').value === '',
+      line: lineOf('byoKeyStatus'),
+      kept: (p) => p.byId('byoKeyInput').value === 'sk-lab' && shows(p, 'byoPastePanel'),
+      refusal: settingRefused,
+      again: true,
+    },
+    'clear a key': {
+      address: '#byo-setup', phase: 'byo_cloud', write: `PUT ${at('keys')}`,
+      journal: () => ({ keys: clone(byoKeys), providers: clone(byoProviders) }),
+      gets: { [`GET ${at('keys')}`]: (j) => j.keys, [`GET ${at('providers')}`]: (j) => j.providers },
+      commit: (j) => { j.keys = clone(noKeys); j.providers.key_validation = {}; },
+      reply: (j) => j.keys,
+      before: async (p) => { await pressFrom(p, p.q('[data-byo-provider="openai"]'), 500); await pressFrom(p, 'byoDifferentKey', 500); await pressFrom(p, 'byoClearKey', 200); },
+      control: 'byoClearKeyConfirmBtn',
+      done: (p) => !shows(p, 'byoClearKeyConfirm') && p.byId('byoClearKey').disabled && shows(p, 'byoPastePanel'),
+      line: lineOf('byoKeyStatus'),
+      refusal: settingRefused,
+    },
+    'use a model': {
+      address: '#byo-setup', phase: 'byo_cloud', write: `PUT ${at('providers')}`,
+      journal: () => ({ providers: clone(byoProviders) }),
+      gets: { [`GET ${at('providers')}`]: (j) => j.providers, [`POST ${at('validate-model')}`]: () => ({ valid: true }) },
+      commit: (j, body) => {
+        j.providers.active = { provider: body.provider, model: body.model };
+        j.providers.byo_models = Object.assign({}, j.providers.byo_models, { [body.provider]: body.model });
+      },
+      reply: (j) => j.providers,
+      before: async (p) => { await pressFrom(p, p.q('[data-byo-provider="openai"]'), 500); typeInto(p, 'byoModelInput', 'gpt-lab'); },
+      control: 'byoModelSave',
+      done: (p) => shownSections(p).includes('main'),
+      line: lineOf('byoModelStatus'),
+      kept: (p) => p.byId('byoModelInput').value === 'gpt-lab',
+      refusal: settingRefused,
+    },
+    'let a model think': {
+      address: '#byo-setup', phase: 'byo_cloud', write: 'PUT /app/settings/api/config',
+      journal: () => ({ providers: Object.assign(clone(byoProviders), { byo_thinking_budget: 0 }) }),
+      gets: { [`GET ${at('providers')}`]: (j) => j.providers },
+      commit: (j, body) => { j.providers.byo_thinking_budget = body.data.byo_thinking_budget; },
+      reply: () => ({ ok: true }),
+      before: async (p) => { await pressFrom(p, p.q('[data-byo-provider="openai"]'), 500); },
+      control: 'byoThinkingToggle',
+      press: (p) => changeEvent(p, 'byoThinkingToggle', true),
+      done: (p) => p.byId('byoThinkingToggle').checked && p.byId('byoTuningStatus').getAttribute('data-tone') === 'ok',
+      unsaved: (p) => !p.byId('byoThinkingToggle').checked,
+      line: lineOf('byoTuningStatus'),
+      refusal: settingRefused,
+    },
+    'save the schedule': {
+      address: '#local-setup', phase: 'bundled_local', write: 'PUT /app/settings/api/config',
+      journal: () => ({ schedule: clone(savedSchedule) }),
+      gets: { [`GET ${at('schedule')}`]: (j) => j.schedule, [`GET ${at('local/availability')}`]: () => ({ available: true, reason_code: 'ready' }), [`GET ${at('local/bootstrap/status')}`]: () => setupStatus('installed') },
+      commit: (j, body) => { j.schedule = Object.assign({}, j.schedule, body.data); },
+      reply: () => ({ ok: true }),
+      before: (p) => { typeInto(p, 'localScheduleWindowEnd', '05:30'); },
+      control: 'localScheduleSave',
+      done: (p) => p.byId('localScheduleStatus').getAttribute('data-tone') === 'ok' && p.byId('localScheduleWindowEnd').value === '05:30',
+      line: lineOf('localScheduleStatus'),
+      kept: (p) => p.byId('localScheduleWindowEnd').value === '05:30',
+      refusal: settingRefused,
+    },
+    'turn on local': {
+      address: '#local-setup', phase: 'bundled_local', write: `PUT ${at('providers')}`,
+      journal: () => ({ providers: clone(readyLocal) }),
+      gets: { [`GET ${at('providers')}`]: (j) => j.providers, [`GET ${at('local/runtime')}`]: () => Object.assign(clone(failedRuntime), { status: 'ok', phase: 'ready', can_retry: false }), [`GET ${at('local/availability')}`]: () => ({ available: true, reason_code: 'ready' }), [`GET ${at('local/bootstrap/status')}`]: () => setupStatus('installed') },
+      commit: (j) => { j.providers.active_lane.lane = 'local'; j.providers.provider_status.local.selected = true; Object.assign(j.providers.local_runtime, { status: 'starting', phase: 'starting', poll: true }); },
+      reply: (j) => j.providers,
+      control: 'localActivate',
+      done: (p) => !shows(p, 'localActivate') && p.byId('localSetupMessage').getAttribute('data-tone') !== 'error',
+      line: lineOf('localSetupMessage'),
+      refusal: { status: 400, body: { error: 'clear your own endpoint first.', reason_code: 'invalid_operation_for_state' } },
+    },
+    'turn on confidential processing': {
+      address: '#confidential-setup', phase: 'confidential_inactive', write: `POST ${at('confidential/enable')}`,
+      journal: () => ({ providers: clone(confOff) }),
+      gets: { [`GET ${at('providers')}`]: (j) => j.providers },
+      commit: (j) => { j.providers = clone(confStarting); },
+      reply: () => ({ operation: { phase: 'waiting', portal_url: 'https://services.example/consent' } }),
+      control: 'confidentialEnable',
+      done: (p) => shows(p, 'confidentialLaneOperationLink') && !shows(p, 'confidentialEnable') && p.opened.length === 1,
+      seen: (p) => shows(p, 'confidentialLaneOperationLink') && !shows(p, 'confidentialEnable') && p.opened.length === 0,
+      line: lineOf('confidentialLaneOperation'),
+      asks: true,
+      refusal: { status: 400, body: { error: 'this computer can\'t check the hardware.', reason_code: 'invalid_operation_for_state' } },
+    },
+    'turn off confidential processing': {
+      address: '#confidential-setup', phase: 'confidential', write: `POST ${at('confidential/disable')}`,
+      journal: () => ({ providers: clone(confProviders) }),
+      gets: { [`GET ${at('providers')}`]: (j) => j.providers },
+      commit: (j) => { j.providers = clone(confOff); j.providers.active_lane.confidential_enabled = false; },
+      reply: () => ({ success: true }),
+      before: async (p) => { await pressFrom(p, 'confidentialDisable', 200); },
+      control: 'confidentialDisableConfirmBtn',
+      done: (p) => shownSections(p).includes('main') && !shows(p, 'confidentialDisableConfirm') && shows(p, 'confidentialOffReceipt'),
+      line: lineOf('confidentialLaneOperation'),
+    },
+    'keep audio at home': {
+      address: '#confidential-setup', phase: 'confidential', write: 'PUT /app/settings/api/config',
+      journal: () => ({ providers: Object.assign(clone(confProviders), { active_lane: Object.assign({}, confProviders.active_lane, { confidential_audio: true, speech_backend: 'confidential' }) }) }),
+      gets: { [`GET ${at('providers')}`]: (j) => j.providers },
+      commit: (j, body) => { Object.assign(j.providers.active_lane, { confidential_audio: body.data.confidential_audio, speech_backend: body.data.backend }); },
+      reply: () => ({ ok: true }),
+      control: 'confidentialAudioToggle',
+      press: (p) => changeEvent(p, 'confidentialAudioToggle', false),
+      done: (p) => !p.byId('confidentialAudioToggle').checked && p.byId('confidentialLaneOperation').getAttribute('data-tone') !== 'error',
+      unsaved: (p) => p.byId('confidentialAudioToggle').checked,
+      line: lineOf('confidentialLaneOperation'),
+      refusal: settingRefused,
+    },
+    'save an endpoint': {
+      address: '#byo-setup', phase: 'byo_endpoint', write: `POST ${at('local/endpoint')}`,
+      journal: () => ({ providers: clone(env.answers('byo_endpoint').get(at('providers'))) }),
+      gets: { [`GET ${at('providers')}`]: (j) => j.providers, [`PUT ${at('providers')}`]: (j) => j.providers, [`POST ${at('local/endpoint/check')}`]: () => ({ image_check: { status: 'read' } }) },
+      commit: (j) => { j.providers.local_override = { enabled: true, endpoint_url: 'http://127.0.0.1:9', served_model_id: 'lab', credential_configured: true }; },
+      reply: (j) => ({ success: true, local_endpoint: j.providers.local_override }),
+      before: async (p) => {
+        await pressFrom(p, 'byoModeEndpoint', 500);
+        p.byId('localEndpointUrl').value = ' HTTP://127.0.0.1:9/v1/ ';
+        p.byId('localEndpointModel').value = 'lab ';
+        p.byId('localEndpointCredential').value = 'secret';
+      },
+      control: 'localEndpointSave',
+      done: (p) => shownSections(p).includes('main') && p.byId('localEndpointCredential').value === '',
+      line: lineOf('localEndpointStatus'),
+      kept: (p) => p.byId('localEndpointUrl').value === ' HTTP://127.0.0.1:9/v1/ ' && p.byId('localEndpointModel').value === 'lab ' && p.byId('localEndpointCredential').value === 'secret',
+      refusal: settingRefused,
+      again: true,
+    },
+    'clear an endpoint': {
+      address: '#byo-setup', phase: 'byo_endpoint', write: `DELETE ${at('local/endpoint')}`,
+      journal: () => ({ providers: clone(env.answers('byo_endpoint').get(at('providers'))) }),
+      gets: { [`GET ${at('providers')}`]: (j) => j.providers },
+      commit: (j) => { j.providers.local_override = { enabled: false, endpoint_url: '', served_model_id: '', credential_configured: false }; },
+      reply: (j) => ({ success: true, local_endpoint: j.providers.local_override }),
+      before: async (p) => { await pressFrom(p, 'byoModeEndpoint', 500); await pressFrom(p, 'localEndpointClear', 200); },
+      control: 'localEndpointClearConfirmBtn',
+      done: (p) => !shows(p, 'localEndpointClearConfirm') && p.byId('localEndpointStatus').getAttribute('data-tone') === 'ok',
+      line: lineOf('localEndpointStatus'),
+      refusal: { status: 400, body: { error: 'turn off confidential processing first.', reason_code: 'invalid_operation_for_state' } },
+    },
+    'start local setup': {
+      address: '#local-setup', phase: 'none', write: `POST ${at('local/bootstrap')}`,
+      journal: () => ({ setup: setupStatus('idle') }),
+      gets: { ...notInstalled, [`GET ${at('local/bootstrap/status')}`]: (j) => j.setup },
+      commit: (j) => { j.setup = setupStatus('downloading', { attempt_id: 'attempt-9', revision: 4 }); },
+      reply: (j) => j.setup,
+      control: 'localBootstrap',
+      done: (p) => shows(p, 'localCancel') && !shows(p, 'localBootstrap') && p.byId('localSetupMessage').getAttribute('data-tone') !== 'error',
+      line: lineOf('localSetupMessage'),
+      asks: true,
+      refusal: { status: 400, body: { error: 'this computer can\'t run it.', reason_code: 'host_ineligible' } },
+    },
+    'cancel local setup': {
+      address: '#local-setup', phase: 'none', write: `POST ${at('local/bootstrap/cancel')}`,
+      journal: () => ({ setup: setupStatus('downloading', { attempt_id: 'attempt-9' }) }),
+      gets: { ...notInstalled, [`GET ${at('local/bootstrap/status')}`]: (j) => j.setup },
+      commit: (j) => { j.setup = setupStatus('idle', { revision: 5 }); },
+      reply: (j) => j.setup,
+      control: 'localCancel',
+      done: (p) => shows(p, 'localBootstrap') && !shows(p, 'localCancel') && p.byId('localSetupMessage').getAttribute('data-tone') !== 'error',
+      line: lineOf('localSetupMessage'),
+    },
+    'retry the local model': {
+      address: '#local-setup', phase: 'bundled_local', write: `POST ${at('local/runtime/retry')}`,
+      journal: () => ({ runtime: clone(failedRuntime) }),
+      gets: {
+        [`GET ${at('local/runtime')}`]: (j) => j.runtime,
+        [`GET ${at('providers')}`]: (j) => Object.assign(clone(localProviders), { active_lane: Object.assign({}, localProviders.active_lane, { lane: 'local' }), local_runtime: j.runtime }),
+        [`GET ${at('local/availability')}`]: () => ({ available: true, reason_code: 'ready' }), [`GET ${at('local/bootstrap/status')}`]: () => setupStatus('installed'),
+      },
+      commit: (j) => { j.runtime = Object.assign(clone(failedRuntime), { status: 'starting', phase: 'starting', retry_revision: 2, retry_pending: true, can_retry: false, poll: true }); },
+      reply: (j) => j.runtime,
+      control: 'localRuntimeRetry',
+      done: (p) => !shows(p, 'localRuntimeRetry') && p.byId('localSetupMessage').getAttribute('data-tone') !== 'error',
+      line: lineOf('localSetupMessage'),
+    },
+    'finish signing in': {
+      address: '#byo-setup', phase: 'none', storage: { 'solstone.thinking.chatgptAttempt': ATTEMPT }, write: `POST ${at('chatgpt/sign-in/attempt-1/finish')}`,
+      journal: () => ({ attempt: { state: 'pending' }, status: { signed_in: false } }),
+      gets: { [`GET ${at('chatgpt/sign-in/attempt-1')}`]: (j) => j.attempt, [`GET ${at('chatgpt/status')}`]: (j) => j.status, [`GET ${at('chatgpt/models')}`]: () => models },
+      commit: (j) => { j.attempt = { state: 'signed_in' }; j.status = signedIn; },
+      reply: () => ({ reason: 'signed_in' }),
+      before: (p) => { p.byId('chatgptRedirectUrl').value = 'http://localhost:1455/auth/callback?code=lab'; },
+      control: 'chatgptFinish',
+      done: (p) => shows(p, 'chatgptPanel') && p.byId('chatgptRedirectUrl').value === '',
+      line: lineOf('chatgptPendingNotice'),
+      kept: (p) => shows(p, 'chatgptPending') && p.byId('chatgptRedirectUrl').value === 'http://localhost:1455/auth/callback?code=lab',
+      asks: true,
+    },
+    'sign out': {
+      address: '#byo-setup', phase: 'none', write: `POST ${at('chatgpt/sign-out')}`,
+      journal: () => ({ status: signedIn }),
+      gets: { [`GET ${at('chatgpt/status')}`]: (j) => j.status, [`GET ${at('chatgpt/models')}`]: () => models },
+      commit: (j) => { j.status = { signed_in: false }; },
+      reply: () => ({ revoked: true }),
+      before: async (p) => { await pressFrom(p, 'chatgptCardManage', 1000); },
+      control: 'chatgptSignOut',
+      done: (p) => shows(p, 'chatgptCardContinue') && !shows(p, 'chatgptPanel') && p.byId('chatgptCardStatus').textContent !== spoken.sign_out_failed,
+      line: lineOf('chatgptModelStatus'),
+      kept: (p) => p.qa('#chatgptModelChoices input').length === 1,
+      refusal: { status: 500, body: { reason_code: 'storage_error' }, says: 'sign_out_failed' },
+    },
+    'use a ChatGPT model': {
+      address: '#byo-setup', phase: 'none', write: `PUT ${at('providers')}`,
+      journal: () => ({ providers: clone(env.answers('none').get(at('providers'))) }),
+      gets: { [`GET ${at('providers')}`]: (j) => j.providers, [`GET ${at('chatgpt/status')}`]: () => signedIn, [`GET ${at('chatgpt/models')}`]: () => models },
+      commit: (j) => { j.providers.active = { provider: 'chatgpt', model: 'gpt-lab' }; j.providers.active_lane = Object.assign({}, j.providers.active_lane, { lane: 'byo' }); },
+      reply: (j) => j.providers,
+      before: async (p) => { await pressFrom(p, 'chatgptCardManage', 1000); const pick = p.q('#chatgptModelChoices input'); pick.checked = true; p.doc.dispatch(pick, { type: 'change' }); },
+      control: 'chatgptUseModel',
+      done: (p) => shows(p, 'chatgptPlanRow') && p.byId('chatgptModelStatus').textContent === '',
+      line: lineOf('chatgptModelStatus'),
+      kept: (p) => p.q('#chatgptModelChoices input').checked,
+      refusal: { status: 400, body: { error: 'x', reason_code: 'model_not_found' }, says: 'model_not_found' },
+    },
+    'start over with ChatGPT': {
+      address: '#byo-setup', phase: 'none', write: `POST ${at('chatgpt/sign-out')}`,
+      journal: () => ({ status: { signed_in: false, plan_usage_declined: true } }),
+      gets: { [`GET ${at('chatgpt/status')}`]: (j) => j.status, [`POST ${at('chatgpt/sign-in')}`]: () => ({ attempt_id: 'attempt-1', authorize_url: 'https://auth.example/authorize' }), [`GET ${at('chatgpt/sign-in/attempt-1')}`]: () => ({ state: 'pending' }) },
+      commit: (j) => { j.status = { signed_in: false }; },
+      reply: () => ({ revoked: true }),
+      press: async (p) => { await pressFrom(p, 'chatgptCardStartOver', 200); p.press(p.byId('chatgptCardUnlinkConfirmBtn')); },
+      control: 'chatgptCardUnlinkConfirmBtn',
+      done: (p) => shows(p, 'chatgptPending') && p.reserved.filter((w) => w.href !== 'about:blank').length === 1,
+      seen: (p) => shows(p, 'chatgptCardContinue') && p.reserved.every((w) => w.href === 'about:blank'),
+      line: lineOf('chatgptCardStatus'),
+    },
+  };
+
+  // The sentences a ChatGPT notice picks from, each saying which it is.
+  const spoken = Object.fromEntries(['sign_out_failed', 'sign_in_failed', 'model_not_found', 'save_refused', 'finish_refused', 'poll_failed', 'pending_status', 'revoke_unconfirmed', 'plan_usage_not_granted', 'unfinished']
+    .map((key) => [key, `says ${key}`]));
+
+  // Thinking on a journal that saves what it is told. `mode` is what becomes of
+  // the reply to the next change.
+  async function lossy(change) {
+    const j = change.journal();
+    const [method, url] = change.write.split(' ');
+    const overrides = {};
+    for (const [key, value] of Object.entries(change.gets)) {
+      overrides[key] = () => { const answer = typeof value === 'function' ? value(j) : value; return answer === undefined ? undefined : clone(answer); };
+    }
+    // The first read, and the read after it, hold the same saved state.
+    overrides[`GET ${at('state')}`] = () => {
+      const first = clone(env.answers(change.phase).get(at('state')));
+      if (j.providers) first.providers = clone(j.providers);
+      if (j.keys) first.keys = clone(j.keys);
+      first.copy = Object.assign({}, first.copy, { byo_setup: Object.assign({}, first.copy?.byo_setup, { chatgpt: spoken }) });
+      return first;
+    };
+    const t = { mode: 'ok', sent: 0, commits: 0, asked: 0, yes: null };
+    const p = await boot(env, `/app/thinking/${change.address}`, { phase: change.phase, storage: change.storage, overrides });
+    p.window.SolQuestion = { ask: async () => { t.asked += 1; return t.yes; } };
+    t.settled = [];
+    const { settled } = p.window.SolWrites;
+    p.window.SolWrites.settled = (view, subject) => { t.settled.push(subject); settled(view, subject); };
+    // The limit of a change is told by the time of day, which has to pass with the clock.
+    const began = Date.now() - p.clock.now();
+    t.timed = () => { vm.runInContext('Date', p.context).now = () => began + p.clock.now(); };
+    const commit = (body) => { t.commits += 1; change.commit(j, body); };
+    p.holds.push((call) => {
+      if (call.method !== method || call.url.split('?')[0] !== url) return false;
+      t.sent += 1;
+      const body = call.body ? JSON.parse(call.body) : {};
+      Promise.resolve().then(() => {
+        if (t.mode === 'ok' || t.mode.startsWith('commit')) commit(body);
+        if (t.mode === 'ok') call.answer(change.reply(j));
+        else if (t.mode === 'commit, then a 500') call.answer({ error: 'boom', reason_code: 'settings_operation_failed' }, 500);
+        else if (t.mode === 'commit, then half a reply') call.cut();
+        else if (t.mode === 'refused') call.answer(change.refusal.body, change.refusal.status);
+        else if (t.mode === 'revoked') call.answer({ error: 'this device was removed.', reason_code: 'pl_revoked' }, 403);
+        else if (t.mode === 'twice' || t.mode === 'busy') { if (t.mode === 'twice') commit(body); call.answer({ error: 'busy', reason_code: t.code }, /busy$/.test(t.code) ? 409 : 400); }
+        else if (t.mode === 'held') Object.assign(t, { made: () => commit(body), reply: () => call.answer(change.reply(j)), answer: () => { commit(body); call.answer(change.reply(j)); }, refuse: () => call.answer(change.refusal.body, change.refusal.status) });
+        else call.fail(new TypeError('Failed to fetch'));
+      });
+      if (t.mode === 'late') t.land = () => commit(body);
+      return true;
+    });
+    if (change.before) await change.before(p);
+    t.press = async (ms = 3000) => {
+      if (change.press) await change.press(p);
+      else {
+        p.byId(change.control).focus();
+        p.press(p.byId(change.control));
+      }
+      await run(p, ms);
+    };
+    t.free = () => !shows(p, change.control) || p.byId(change.control).getAttribute('aria-busy') === null && !p.byId(change.control).disabled
+      && p.byId(change.control).getAttribute('aria-disabled') !== 'true';
+    return { p, t, j };
+  }
+
+  for (const [name, change] of Object.entries(changes)) {
+    for (const mode of ['ok', 'commit, then a 500', 'commit, then half a reply', 'commit, then no answer']) {
+      await test(`${name}: ${mode} ends as done, sent once`, async () => {
+        const { p, t } = await lossy(change);
+        t.mode = mode;
+        await t.press();
+        assert.ok(t.sent === 1 && t.commits === 1, `sent once (${t.sent}), saved once (${t.commits})`);
+        assert.ok(change.done(p), `it shows as done (${change.line(p)})`);
+        assert.ok(t.asked === 0, 'nothing is asked');
+      });
+    }
+
+    await test(`${name}: no answer and nothing saved is said to be unconfirmed, keeps what was typed, and is free to press again`, async () => {
+      const { p, t } = await lossy(change);
+      t.mode = 'never';
+      await t.press();
+      const unsure = p.window.SolWrites.unsettledText('unconfirmed');
+      assert.strictEqual(t.sent, 1);
+      assert.ok(change.line(p).includes(unsure), `the shared sentence, not "${change.line(p)}"`);
+      assert.ok(!change.done(p), 'nothing shows as done');
+      if (change.kept) assert.ok(change.kept(p), 'what was typed or picked stays');
+      if (change.unsaved) assert.ok(change.unsaved(p), 'the control shows what is saved');
+      assert.ok(t.free(), 'the control can be used');
+      if (change.asks) {
+        await t.press();
+        assert.ok(t.asked === 1 && t.sent === 1, `nothing goes again without a yes (asked ${t.asked}, sent ${t.sent})`);
+        t.yes = true;
+      }
+      t.mode = 'ok';
+      await t.press();
+      assert.ok(t.asked === (change.asks ? 2 : 0) && t.sent === 2, `it goes again (asked ${t.asked}, sent ${t.sent})`);
+      assert.ok(change.done(p), `and is done (${change.line(p)})`);
+    });
+
+    await test(`${name}: one that lands after it was called unconfirmed is found by the next press, which sends nothing`, async () => {
+      const { p, t } = await lossy(change);
+      t.mode = 'late';
+      await t.press();
+      assert.ok(!change.done(p), 'not done yet');
+      t.land();
+      t.mode = 'ok';
+      await t.press();
+      assert.ok(t.sent === (change.again ? 2 : 1) && t.commits === t.sent && t.asked === 0, `sent once (${t.sent}, asked ${t.asked})`);
+      assert.ok(change.done(p), `it shows as done (${change.line(p)})`);
+    });
+
+    await test(`${name}: one that lands after it was called unconfirmed is shown without a press, and leaves nothing open`, async () => {
+      const { p, t } = await lossy(change);
+      t.mode = 'late';
+      await t.press();
+      assert.ok(p.storageMap.has('solstone.openWrites'), 'it is open');
+      p.doc.activeElement.blur?.();
+      t.land();
+      await run(p, 36000);
+      assert.ok((change.seen || change.done)(p), `it shows (${change.line(p)})`);
+      assert.ok(!change.line(p).includes(p.window.SolWrites.unsettledText('unconfirmed')), 'nobody is unsure any more');
+      assert.ok(t.sent === 1 && !p.storageMap.has('solstone.openWrites'), 'and nothing is open');
+    });
+
+    for (const how of ['answer', 'refuse'].filter((one) => one === 'answer' || change.refusal)) {
+      await test(`${name}: a reply that comes long after it was given up on is drawn like any other (${how})`, async () => {
+        const { p, t } = await lossy(change);
+        t.mode = 'held';
+        t.timed();
+        await t.press(125000);
+        assert.ok(change.line(p).includes(p.window.SolWrites.unsettledText('unconfirmed')), `unconfirmed first (${change.line(p)})`);
+        t[how]();
+        await run(p, 3000);
+        assert.ok(!change.line(p).includes(p.window.SolWrites.unsettledText('unconfirmed')), 'nobody is unsure any more');
+        if (how === 'answer') assert.ok((change.seen || change.done)(p), `it shows (${change.line(p)})`);
+        else {
+          const says = change.refusal.says ? spoken[change.refusal.says] : change.refusal.body.error;
+          assert.ok(change.line(p).includes(says), `"${says}", not "${change.line(p)}"`);
+        }
+        assert.ok(t.sent === 1 && t.free(), 'sent once, and free');
+      });
+    }
+
+    if (change.refusal) {
+      await test(`${name}: a refusal is told in the journal's words, and not as unconfirmed`, async () => {
+        const { p, t } = await lossy(change);
+        t.mode = 'refused';
+        await t.press();
+        const says = change.refusal.says ? spoken[change.refusal.says] : change.refusal.body.error;
+        assert.ok(change.line(p).includes(says), `"${says}", not "${change.line(p)}"`);
+        assert.ok(t.sent === 1 && t.free(), 'sent once, and free');
+        if (change.kept) assert.ok(change.kept(p), 'what was typed or picked stays');
+      });
+    }
+
+    await test(`${name}: one that never left says so, keeps what was typed, and is free to press again`, async () => {
+      const { p, t } = await lossy(change);
+      const { settle: settled } = p.window.SolWrites;
+      p.window.SolWrites.settle = async () => ({ state: 'not_sent' });
+      await t.press();
+      assert.ok(t.sent === 0 && change.line(p).includes(p.window.SolWrites.unsettledText('not_sent')), `the shared sentence, not "${change.line(p)}"`);
+      assert.ok(t.free() && !change.done(p), 'nothing shows as done, and the control can be used');
+      if (change.kept) assert.ok(change.kept(p), 'what was typed or picked stays');
+      p.window.SolWrites.settle = settled;
+      await t.press();
+      assert.ok(t.sent === 1 && change.done(p), `the next press goes (${change.line(p)})`);
+    });
+
+    await test(`${name}: a reply that access was taken away asks the journal whether it was, and claims nothing`, async () => {
+      const { p, t } = await lossy(change);
+      t.mode = 'revoked';
+      await t.press();
+      assert.ok(p.reads('/api/shell').length === 1, 'access is checked once');
+      assert.ok(t.sent === 1 && !change.done(p), 'nothing shows as done');
+      assert.ok(!change.line(p).includes(p.window.SolWrites.unsettledText('unconfirmed')), 'it isn\'t called unconfirmed');
+    });
+  }
+
+  for (const mode of ['ok', 'never', 'refused']) {
+    await test(`a turn-on that was being followed still is after a choice about audio (${mode})`, async () => {
+      const audio = changes['keep audio at home'];
+      const { p, t } = await lossy(Object.assign({}, audio, { journal: () => {
+        const j = audio.journal();
+        j.providers.active_lane.confidential_operation = { phase: 'waiting', portal_url: 'https://services.example/consent' };
+        return j;
+      } }));
+      t.mode = mode;
+      await t.press(9000);
+      const asked = p.reads(at('providers')).length;
+      await run(p, 9000);
+      assert.ok(t.sent === 1 && p.reads(at('providers')).length > asked + 1, `it is asked for (${p.reads(at('providers')).length - asked})`);
+    });
+  }
+
+  // ---- what a read shows was there before, or was somebody else's
+
+  const unconfirmed = (p) => p.window.SolWrites.unsettledText('unconfirmed');
+  const unsent = (p) => p.window.SolWrites.unsettledText('not_sent');
+  const endedTurnOn = () => { const next = clone(confOff); next.active_lane.confidential_operation = { phase: 'repair_needed' }; return next; };
+  const already = {
+    'turn on confidential processing': ['a turn-on that ended elsewhere since the page was drawn', (j) => { j.providers = endedTurnOn(); }],
+    'start local setup': ['a setup that failed elsewhere since the page was drawn', (j) => { j.setup = setupStatus('failed', { revision: 9 }); }],
+    'save an endpoint': ['the same endpoint, saved elsewhere with a credential since the page was drawn,', (j) => { changes['save an endpoint'].commit(j); }],
+    'start over with ChatGPT': ['an account that was forgotten elsewhere since the page was drawn', (j) => { j.status = { signed_in: false }; }],
+  };
+  for (const [name, [what, elsewhere]] of Object.entries(already)) {
+    await test(`${what} isn't told as this press's`, async () => {
+      const { p, t, j } = await lossy(changes[name]);
+      elsewhere(j);
+      t.mode = 'never';
+      await t.press();
+      assert.ok(t.sent === 1 && changes[name].line(p).includes(unconfirmed(p)), `unconfirmed (${changes[name].line(p)})`);
+      assert.ok(p.opened.length === 0 && p.reserved.every((w) => w.href === 'about:blank'), 'and no window opens for it');
+    });
+  }
+
+  const replaced = Object.assign({}, changes['save a key'], {
+    journal: () => ({ keys: clone(validOpenai) }),
+    before: async (p) => {
+      await pressFrom(p, p.q('[data-byo-provider="openai"]'), 500);
+      if (!shows(p, 'byoPastePanel')) await pressFrom(p, 'byoDifferentKey', 500);
+      p.byId('byoKeyInput').value = 'sk-new';
+    },
+  });
+  await test('a key put in another\'s place isn\'t told as saved because the one that is there was checked again', async () => {
+    const { p, t, j } = await lossy(replaced);
+    t.mode = 'never';
+    p.holds.unshift((call) => {
+      if (call.method === 'PUT' && call.url === at('keys')) j.keys.key_validation.openai.timestamp = '2026-11-14T13:00:00Z';
+      return false;
+    });
+    await t.press();
+    assert.ok(t.sent === 1 && replaced.line(p).includes(unconfirmed(p)), `unconfirmed (${replaced.line(p)})`);
+    assert.strictEqual(p.byId('byoKeyInput').value, 'sk-new');
+    t.mode = 'ok';
+    await t.press();
+    assert.ok(t.sent === 2 && t.asked === 0 && shows(p, 'byoModelPanel'), 'and goes again when pressed');
+  });
+
+  // ---- a press that sent nothing, because the one before it was done
+
+  const swallowed = {
+    // Its own line says that it isn't on, and to turn it on again.
+    'turn on confidential processing': [(j) => { j.providers = endedTurnOn(); }, (p) => p.context.window.JournalI18n.render('journal.window.thinking.copy.turning.it.on.didn.t.finish')],
+    'start local setup': [(j) => { j.setup = setupStatus('failed', { revision: 5, attempt_id: 'attempt-9' }); }, unsent],
+  };
+  for (const [name, [ended, says]] of Object.entries(swallowed)) {
+    await test(`${name}: when the one before it was done and is over, the press says that it sent nothing, and the next one goes`, async () => {
+      const { p, t, j } = await lossy(changes[name]);
+      t.mode = 'late';
+      await t.press();
+      ended(j);
+      t.mode = 'ok';
+      await t.press();
+      assert.ok(t.sent === 1 && t.asked === 0 && p.opened.length === 0, `nothing went (${t.sent}, asked ${t.asked})`);
+      assert.ok(changes[name].line(p).includes(says(p)), `and it says so (${changes[name].line(p)})`);
+      await t.press();
+      assert.ok(t.sent === 2 && t.asked === 0 && changes[name].done(p), `the next goes (${t.sent}, ${changes[name].line(p)})`);
+    });
+  }
+
+  // ---- an owner who has gone on when the reply comes
+
+  await test('a refusal that comes after the owner has gone to another page is told as a notice', async () => {
+    const { p, t } = await lossy(changes['save the schedule']);
+    t.mode = 'held';
+    t.timed();
+    await t.press(70000);
+    p.byId('localScheduleStatus').textContent = '';
+    t.refuse();
+    await run(p, 2000);
+    assert.deepStrictEqual(p.notices.map((notice) => notice.title), [settingRefused.body.error]);
+  });
+
+  await test('a key that turns out saved leaves an owner who is typing another where they are', async () => {
+    const { p, t } = await lossy(changes['save a key']);
+    t.mode = 'held';
+    t.timed();
+    await t.press(125000);
+    p.byId('byoKeyInput').focus();
+    p.byId('byoKeyInput').value = 'sk-next';
+    t.answer();
+    await run(p, 3000);
+    assert.ok(shows(p, 'byoPastePanel') && p.byId('byoKeyInput').value === 'sk-next', 'what is typed stays');
+    assert.strictEqual(p.byId('byoKeyStatus').textContent, '');
+  });
+
+  // ---- a press that never went
+
+  for (const name of ['turn on confidential processing', 'start local setup', 'save an endpoint']) {
+    const change = changes[name];
+    const isRead = (call) => call.method === 'GET' && (call.url.startsWith(at('providers')) || call.url.startsWith(at('local/bootstrap/status')));
+    await test(`${name}: when what is there can't be read first, nothing is sent and the line says so`, async () => {
+      const { p, t } = await lossy(change);
+      const quiet = deaf(p, isRead);
+      await t.press(12000);
+      assert.ok(t.sent === 0 && change.line(p).includes(unsent(p)) && t.free(), `sent ${t.sent}, ${change.line(p)}`);
+      quiet.back();
+      await t.press();
+      assert.ok(t.sent === 1 && t.asked === 0 && change.done(p), `and the next press goes (${change.line(p)})`);
+    });
+
+    await test(`${name}: an owner who leaves before it goes is told that it didn't`, async () => {
+      const { p, t } = await lossy(change);
+      p.holds.unshift(isRead);
+      await t.press(500);
+      p.leave();
+      await settle();
+      p.holds.splice(p.holds.indexOf(isRead), 1);
+      answerHeld(p, isRead, {});
+      await settle();
+      assert.strictEqual(t.sent, 0);
+      assert.deepStrictEqual(p.notices.map((notice) => notice.title), [unsent(p)]);
+    });
+  }
+
+  for (const [name, checked] of [['save a key', at('keys/check')], ['use a model', at('validate-model')]]) {
+    await test(`${name}: an owner who leaves while it is being checked is told that it wasn't sent`, async () => {
+      const { p, t } = await lossy(changes[name]);
+      const check = (call) => call.url === checked;
+      p.holds.unshift(check);
+      await t.press(500);
+      p.leave();
+      await settle();
+      answerHeld(p, check, { valid: true });
+      await settle();
+      assert.strictEqual(t.sent, 0);
+      assert.deepStrictEqual(p.notices.map((notice) => notice.title), [unsent(p)]);
+    });
+  }
+
+  // ---- a lock
+
+  const addressesRead = (p, since) => p.calls.slice(since).filter((call) => call.method === 'GET').map((call) => call.url.split('?')[0]).sort();
+  const sentSince = (p, since) => p.calls.slice(since).filter((call) => call.method !== 'GET' && !call.url.endsWith('/check')).map((call) => `${call.method} ${call.url}`);
+  const once = (list) => list.filter((url, i) => list.indexOf(url) === i);
+  const settings = ['keys', 'schedule', 'chatgpt/status', 'providers', 'local/bootstrap/status', 'local/runtime', 'local/availability'].map(at);
+
+  for (const [address, prefix] of [['', ''], ['#byo-setup', ''], ['#local-setup', ''], ['#confidential-setup', ''], ['#per-hour', 'pace'], [`#runs/${RUN_DAY}`, `talents/${RUN_DAY}`]]) {
+    await test(`a lock with nothing out reads what the page shows once, and leaves it as it was (${address || 'the lanes'})`, async () => {
+      const p = await boot(env, `/app/thinking/${address}`, { overrides: { [`GET ${at('schedule')}`]: savedSchedule, [`GET ${at(`talents/${RUN_DAY}`)}`]: runsDay() } });
+      await run(p, 1000);
+      const drawn = shownSections(p).join();
+      const since = p.calls.length;
+      p.lock();
+      await run(p, 60000);
+      assert.deepStrictEqual(addressesRead(p, since), [], 'nothing is asked behind it');
+      p.unlock();
+      await run(p, 200, 20);
+      const read = addressesRead(p, since);
+      assert.deepStrictEqual(read, once(read), 'nothing is asked twice');
+      const wanted = [...settings, ...(prefix ? [at(prefix)] : [])];
+      assert.deepStrictEqual(wanted.filter((url) => !read.includes(url)), [], 'and all of it is asked');
+      assert.strictEqual(shownSections(p).join(), drawn);
+    });
+  }
+
+  await test('after a lock the page shows what was changed elsewhere, and its next change works', async () => {
+    const { p, t, j } = await lossy(changes['turn on local']);
+    changes['turn on local'].commit(j, { lane: 'local' });
+    p.lock();
+    p.unlock();
+    await run(p, 200, 20);
+    assert.ok(changes['turn on local'].done(p), 'what is on by now shows');
+    const other = await lossy(changes['save the schedule']);
+    other.p.lock();
+    other.p.unlock();
+    await run(other.p, 200, 20);
+    await other.t.press();
+    assert.ok(other.t.sent === 1 && other.t.asked === 0 && changes['save the schedule'].done(other.p), changes['save the schedule'].line(other.p));
+    assert.strictEqual(t.sent, 0);
+  });
+
+  // Where the saved state of a change is read.
+  const shownAt = (p, name) => {
+    const change = changes[name];
+    if (/key/.test(name)) return at('keys');
+    if (/schedule/.test(name)) return at('schedule');
+    if (/local setup/.test(name)) return at('local/bootstrap/status');
+    if (/retry/.test(name)) return at('local/runtime');
+    if (/finish signing/.test(name)) return at('chatgpt/sign-in/attempt-1');
+    if (/sign out|start over/.test(name)) return at('chatgpt/status');
+    return change.gets[`GET ${at('providers')}`] ? at('providers') : '';
+  };
+  // What can only be told by its reply is not in the journal to be read.
+  const replyOnly = ['start signing in', 'save a key again'];
+
+  for (const [name, change] of Object.entries(changes).filter(([one]) => !replyOnly.includes(one))) {
+    const seen = change.seen || change.done;
+    for (const behind of [false, true]) {
+      await test(`${name}: made before a lock, ${behind ? 'and answered behind it' : 'with no answer yet'}, is shown after it from one read`, async () => {
+        const { p, t } = await lossy(change);
+        t.mode = 'held';
+        await t.press(1500);
+        assert.strictEqual(t.sent, 1);
+        const line = change.line(p);
+        t.made();
+        p.lock();
+        if (behind) t.reply();
+        await run(p, 60000);
+        assert.ok(change.line(p) === line && p.notices.length === 0, `nothing is told behind it (${change.line(p)})`);
+        const since = p.calls.length;
+        p.unlock();
+        await run(p, 900, 50);
+        const read = addressesRead(p, since);
+        // These two look once themselves when they can't be confirmed. What that
+        // shows is then drawn from a new read, since the first may be older.
+        const looks = ['sign out', 'use a ChatGPT model'].includes(name) ? 2 : 1;
+        assert.ok(read.every((url) => read.filter((one) => one === url).length <= looks), `nothing is asked twice (${read.join()})`);
+        assert.deepStrictEqual(sentSince(p, since), [], 'and nothing but reads goes by itself');
+        assert.ok(read.filter((url) => url === shownAt(p, name)).length === 1, `${shownAt(p, name)} once, not ${read.join()}`);
+        assert.ok(seen(p), `it shows as done (${change.line(p)})`);
+        assert.ok(!change.line(p).includes(unconfirmed(p)) && t.settled.length === 1, `the question is closed (${t.settled.join()})`);
+        assert.ok(t.sent === 1 && t.free() && p.notices.length === 0, `sent once, and free (${t.sent})`);
+      });
+    }
+
+    await test(`${name}: made only after the unlock, is unconfirmed until the next return`, async () => {
+      const { p, t } = await lossy(change);
+      t.mode = 'held';
+      await t.press(1500);
+      p.lock();
+      p.unlock();
+      await run(p, 900, 50);
+      assert.ok(change.line(p).includes(unconfirmed(p)) && t.free(), `unconfirmed, and free (${change.line(p)})`);
+      if (change.kept) assert.ok(change.kept(p), 'what was typed or picked stays');
+      t.made();
+      t.reply();
+      await settle();
+      assert.ok(change.line(p).includes(unconfirmed(p)) && p.notices.length === 0, 'its late answer tells nothing');
+      p.doc.activeElement.blur?.();
+      const since = p.calls.length;
+      p.lock();
+      p.unlock();
+      await run(p, 900, 50);
+      const read = addressesRead(p, since);
+      assert.deepStrictEqual(read, once(read), 'nothing is asked twice');
+      assert.deepStrictEqual(sentSince(p, since), [], 'and nothing but reads goes by itself');
+      assert.ok(seen(p) && !change.line(p).includes(unconfirmed(p)), `then it shows (${change.line(p)})`);
+      assert.ok(t.sent === 1 && t.settled.length === 1, 'sent once, and the question is closed');
+    });
+  }
+
+  await test('a sign-in that was being started when the page was locked opens nothing afterwards, and can be started again', async () => {
+    const starting = Object.assign({}, changes['start over with ChatGPT'], {
+      journal: () => ({ status: { signed_in: false } }), before: null, write: `POST ${at('chatgpt/sign-in')}`, commit: () => {}, reply: () => ({ attempt_id: 'attempt-1', authorize_url: 'https://auth.example/authorize' }),
+      control: 'chatgptCardContinue', press: (p) => pressFrom(p, 'chatgptCardContinue', 0),
+    });
+    const { p, t } = await lossy(starting);
+    const popup = { closed: false, close() { this.closed = true; } };
+    const { reserveBlank } = p.window.solstoneOutside;
+    p.window.solstoneOutside.reserveBlank = () => Object.assign(reserveBlank(), { kind: 'popup', popup });
+    t.mode = 'held';
+    await t.press(1500);
+    t.made();
+    p.lock();
+    t.reply();
+    await run(p, 5000);
+    p.unlock();
+    await run(p, 900, 50);
+    assert.ok(popup.closed && p.reserved.every((w) => w.href === 'about:blank') && !shows(p, 'chatgptPending'), 'the address isn\'t used');
+    assert.ok(t.free(), 'the button can be used');
+    popup.closed = false;
+    t.mode = 'ok';
+    await t.press();
+    assert.ok(starting.done(p) && !popup.closed, 'and starts a new one');
+  });
+
+  for (const name of ['turn on confidential processing', 'start local setup', 'save an endpoint', 'save a key', 'start over with ChatGPT']) {
+    for (const when of ['behind the lock', 'after the unlock']) {
+      await test(`${name}: what is read before it goes comes ${when}, and then it doesn't go`, async () => {
+        const change = changes[name];
+        const { p, t } = await lossy(change);
+        const isRead = (call) => call.method === 'GET' && call.url.split('?')[0] === shownAt(p, name);
+        p.holds.unshift(isRead);
+        await t.press(500);
+        assert.ok(p.calls.some((call) => isRead(call) && !call.settled), 'it is asked for');
+        const answer = () => { p.holds.splice(p.holds.indexOf(isRead), 1); answerHeld(p, isRead, clone(change.gets[`GET ${shownAt(p, name)}`]?.(change.journal()) || {})); };
+        p.lock();
+        if (when === 'behind the lock') answer();
+        await run(p, 1000);
+        p.unlock();
+        await run(p, 50);
+        if (when === 'after the unlock') answer();
+        await run(p, 3000);
+        assert.ok(t.sent === 0 && t.free(), `nothing goes (${t.sent})`);
+        assert.ok(change.line(p).includes(unsent(p)), `and it says so (${change.line(p)})`);
+      });
+    }
+  }
+
+  await test('a run that was still going at a lock is read once after it, and one that had ended isn\'t', async () => {
+    const url = at('run/run-lab-1');
+    let run1 = { reason_code: 'talent_run_pending' };
+    const p = await boot(env, `/app/thinking/#runs/${RUN_DAY}/entities/run-lab-1`, { overrides: { [`GET ${at(`talents/${RUN_DAY}`)}`]: runsDay(), [`GET ${url}`]: () => clone(run1) } });
+    await run(p, 1000);
+    const asked = p.reads(url).length;
+    assert.ok(asked > 0, 'its page is open');
+    run1 = { id: 'run-lab-1', name: 'entities', day: RUN_DAY, events: [] };
+    for (const more of [1, 1]) {
+      p.lock();
+      p.unlock();
+      await run(p, 900, 50);
+      assert.strictEqual(p.reads(url).length - asked, more);
+    }
+  });
+
+  await test('a lock while a press is under way: the rest of the page is read once that has ended', async () => {
+    const { p, t } = await lossy(changes['save an endpoint']);
+    const check = (call) => call.url === at('local/endpoint/check');
+    p.holds.unshift(check);
+    await t.press(3000);
+    assert.ok(p.calls.some((call) => check(call) && !call.settled), 'its model is being checked');
+    const since = p.calls.length;
+    p.lose();
+    p.link();
+    await run(p, 3000);
+    assert.ok(!addressesRead(p, since).includes(at('keys')), 'not yet');
+    answerHeld(p, check, { image_check: { status: 'read' } });
+    await run(p, 1000, 50);
+    const read = addressesRead(p, since);
+    assert.ok(read.filter((url) => url === at('keys')).length === 1, `once (${read.join()})`);
+  });
+
+  await test('an endpoint saved over a lock, with something else in use, isn\'t put to use by itself, and says so', async () => {
+    const save = changes['save an endpoint'];
+    const { p, t } = await lossy(Object.assign({}, save, { journal: () => {
+      const j = save.journal();
+      j.providers.active_lane = { ...j.providers.active_lane, lane: 'local' };
+      return j;
+    } }));
+    t.mode = 'held';
+    await t.press(1500);
+    t.made();
+    p.lock();
+    const since = p.calls.length;
+    p.unlock();
+    await run(p, 900, 50);
+    assert.deepStrictEqual(sentSince(p, since), [], 'nothing but reads goes');
+    const line = save.line(p);
+    assert.ok(line.includes(unsent(p)) && line !== unsent(p) && !line.includes(unconfirmed(p)), `it is saved, and wasn't put to use (${line})`);
+    assert.ok(t.sent === 1 && t.free(), 'and the button can be used');
+  });
+
+  await test('a lock leaves what is typed, and a question the page was asking', async () => {
+    const { p } = await lossy(replaced);
+    p.byId('byoKeyInput').value = 'sk-draft';
+    p.lock();
+    p.unlock();
+    await run(p, 900, 50);
+    assert.ok(shows(p, 'byoPastePanel') && p.byId('byoKeyInput').value === 'sk-draft', 'the key');
+    const schedule = await lossy(changes['save the schedule']);
+    typeInto(schedule.p, 'localScheduleWindowEnd', '07:45');
+    schedule.p.lock();
+    schedule.p.unlock();
+    await run(schedule.p, 900, 50);
+    assert.strictEqual(schedule.p.byId('localScheduleWindowEnd').value, '07:45');
+    const off = await boot(env, '/app/thinking/#confidential-setup', { phase: 'confidential' });
+    await pressFrom(off, 'confidentialDisable', 300);
+    off.lock();
+    off.unlock();
+    await run(off, 900, 50);
+    assert.ok(shows(off, 'confidentialDisableConfirm'), 'the question');
+    off.press(off.byId('confidentialDisableCancelBtn'));
+    assert.ok(!shows(off, 'confidentialDisableConfirm'), 'which can be closed');
+  });
+
+  // ---- a request the browser sent twice
+
+  const busyWith = { 'start local setup': 'install_busy', 'turn on confidential processing': 'service_busy', 'sign out': 'busy', 'start over with ChatGPT': 'busy' };
+  const twice = Object.entries(changes).filter(([one, { refusal }]) => refusal && !replyOnly.includes(one) && shownAt(null, one)).map(([one]) => [one, busyWith[one] || 'config_busy']);
+  for (const [name, code] of [...twice, ['start over with ChatGPT', 'busy'], ['turn on confidential processing', 'invalid_operation_for_state']]) {
+    await test(`${name}: a journal that says ${code} and has made it all the same shows it as done`, async () => {
+      const change = changes[name];
+      const { p, t } = await lossy(change);
+      t.mode = 'twice';
+      t.code = code;
+      await t.press();
+      assert.ok(change.done(p), `it shows as done (${change.line(p)})`);
+      assert.ok(t.sent === 1 && t.free(), 'sent once, and free');
+    });
+    if (!/busy$/.test(code)) continue;
+    await test(`${name}: a journal that says ${code} and hasn't made it may still do, and that is what is told`, async () => {
+      const change = changes[name];
+      const { p, t } = await lossy(change);
+      t.mode = 'busy';
+      t.code = code;
+      await t.press();
+      // Setup has words of its own for it.
+      const says = code === 'install_busy' ? p.window.JournalI18n.render('journal.window.thinking.window.explanation.local.setup.is.already.running.check') : unconfirmed(p);
+      assert.ok(change.line(p).includes(says) && t.sent === 1 && t.free(), `nobody knows (${change.line(p)})`);
+    });
+  }
+
+  // Every read from here on gets no answer, until `back`.
+  function deaf(p, test = (call) => call.method === 'GET') {
+    const cut = (call) => {
+      if (!test(call)) return false;
+      Promise.resolve().then(() => call.fail(new TypeError('Failed to fetch')));
+      return true;
+    };
+    p.holds.push(cut);
+    return { back: () => { p.holds.splice(p.holds.indexOf(cut), 1); } };
+  }
+
+  // What says a change is saved without the reads after it.
+  const known = {
+    'clear a key': changes['clear a key'].done,
+    'let a model think': changes['let a model think'].done,
+    'save the schedule': changes['save the schedule'].done,
+    // Whether it runs can't be read, and the line may say that.
+    'turn on local': (p) => !shows(p, 'localActivate') && !changes['turn on local'].line(p).includes(p.window.SolWrites.unsettledText('unconfirmed')),
+    'turn off confidential processing': changes['turn off confidential processing'].done,
+    'keep audio at home': changes['keep audio at home'].done,
+    'save an endpoint': changes['save an endpoint'].done,
+    'clear an endpoint': changes['clear an endpoint'].done,
+  };
+  for (const [name, done] of Object.entries(known)) {
+    await test(`${name}: saved, and then no read is answered, isn't told as a failure`, async () => {
+      const { p, t } = await lossy(changes[name]);
+      const write = p.holds[p.holds.length - 1];
+      const link = { on: true };
+      p.holds.splice(0, 0, (call) => {
+        if (link.on || call.method !== 'GET') return false;
+        Promise.resolve().then(() => call.fail(new TypeError('Failed to fetch')));
+        return true;
+      });
+      p.holds[p.holds.indexOf(write)] = (call) => { const mine = write(call); if (mine) link.on = false; return mine; };
+      await t.press(12000);
+      assert.ok(t.sent === 1 && t.commits === 1, 'saved');
+      assert.ok(done(p), `it shows as done (${changes[name].line(p)})`);
+      assert.ok(t.free(), 'the control can be used');
+    });
+  }
+
+  // The follows of something running in the journal. `moved` changes what the
+  // journal says, and `sees` is the page showing it.
+  const running = () => {
+    const step = { on: false };
+    const either = (before, after) => () => clone(step.on ? after : before);
+    const turning = confidentialTurningOn(local);
+    const early = clone(turning);
+    early.active_lane.confidential_operation = { phase: 'early_access' };
+    const waiting = awaitingConfirmation(local);
+    const confirmed = clone(waiting);
+    confirmed.provider_status.local.generate_ready = true;
+    const starting = Object.assign(clone(local.get(at('local/runtime')) || {}), { status: 'starting', phase: 'starting', health_revision: 1, retry_revision: 1, poll: true, can_retry: false });
+    const failed = Object.assign(clone(starting), { status: 'failed', phase: 'failed', health_revision: 2, poll: false, can_retry: true });
+    const localOn = (runtime) => Object.assign(clone(localProviders), { active_lane: Object.assign({}, localProviders.active_lane, { lane: 'local' }), local_runtime: runtime });
+    return {
+      step,
+      'the local setup': { address: '#local-setup', overrides: { ...notInstalled, [`GET ${at('local/bootstrap/status')}`]: either(setupStatus('downloading', { attempt_id: 'attempt-9' }), setupStatus('idle', { revision: 9 })) }, phase: 'none', prefix: at('local/bootstrap/status'), sees: (p) => shows(p, 'localBootstrap') && !shows(p, 'localCancel') },
+      'the local model': { address: '#local-setup', overrides: { [`GET ${at('local/runtime')}`]: either(starting, failed), [`GET ${at('providers')}`]: either(localOn(starting), localOn(failed)), [`GET ${at('local/availability')}`]: { available: true, reason_code: 'ready' }, [`GET ${at('local/bootstrap/status')}`]: setupStatus('installed') }, prefix: at('local/runtime'), sees: (p) => shows(p, 'localRuntimeRetry') },
+      'the confidential turn-on': { address: '#confidential-setup', overrides: { [`GET ${at('providers')}`]: either(turning, early) }, prefix: at('providers'), sees: (p) => !shows(p, 'confidentialLaneOperationLink') },
+      'the local model\'s confirmation': { address: '#main', overrides: { [`GET ${at('providers')}`]: either(waiting, confirmed), [`GET ${at('local/availability')}`]: { available: true, reason_code: 'ready' } }, prefix: at('providers') },
+    };
+  };
+  for (const name of Object.keys(running()).filter((key) => key !== 'step')) {
+    await test(`${name} is still followed after a read got no answer`, async () => {
+      const all = running();
+      const one = all[name];
+      const p = await boot(env, `/app/thinking/${one.address}`, { phase: one.phase || 'bundled_local', overrides: one.overrides });
+      await run(p, 4000);
+      if (one.sees) assert.ok(!one.sees(p), 'it is still running');
+      const quiet = deaf(p, (call) => call.method === 'GET' && call.url.startsWith(one.prefix));
+      await run(p, 14000);
+      quiet.back();
+      const asked = p.reads(one.prefix).length;
+      all.step.on = true;
+      await run(p, 9000);
+      assert.ok(p.reads(one.prefix).length > asked, 'the follow goes on');
+      if (one.sees) assert.ok(one.sees(p), 'and shows how it ended');
+      const couldnt = p.context.window.JournalI18n.render('journal.window.thinking.window.explanation.couldn.t.check.local.setup.check');
+      assert.ok(p.byId('localSetupMessage').textContent !== couldnt, 'no line says it couldn\'t check any more');
+    });
+
+    for (const [how, away, back] of [['hidden', (p) => p.hide(true), (p) => p.hide(false)], ['without its link', (p) => p.lose(), (p) => p.link()]]) {
+      await test(`${name} isn't asked about while the page is ${how}, and is again afterwards`, async () => {
+        const one = running()[name];
+        const p = await boot(env, `/app/thinking/${one.address}`, { phase: one.phase || 'bundled_local', overrides: one.overrides });
+        await run(p, 4000);
+        away(p);
+        await run(p, 4000);
+        const asked = p.reads(one.prefix).length;
+        await run(p, 30000);
+        assert.ok(p.reads(one.prefix).length === asked, `nothing is asked meanwhile (${p.reads(one.prefix).length - asked})`);
+        back(p);
+        await run(p, 9000);
+        assert.ok(p.reads(one.prefix).length > asked + 1, `the follow goes on (${p.reads(one.prefix).length - asked})`);
+      });
+    }
+  }
+
+  await test('a ChatGPT sign-in isn\'t asked about without a link, and its poll goes on when it is back', async () => {
+    const { p } = await lossy(changes['finish signing in']);
+    const prefix = at('chatgpt/sign-in/attempt-1');
+    await run(p, 3000);
+    p.lose();
+    await run(p, 5000);
+    const asked = p.reads(prefix).length;
+    await run(p, 20000);
+    assert.ok(p.reads(prefix).length === asked, 'nothing is asked meanwhile');
+    p.link();
+    await run(p, 5000);
+    assert.ok(p.reads(prefix).length >= asked + 2, 'it is asked about again, and again');
+  });
+
+  await test('a sign-in finish with no answer isn\'t told as a wrong address', async () => {
+    const { p, t } = await lossy(changes['finish signing in']);
+    t.mode = 'never';
+    await t.press();
+    assert.ok(p.byId('chatgptPendingStatus').textContent !== spoken.finish_refused, 'nobody turned the address down');
+  });
+
+  await test('a sign-in the page can\'t ask about at load is kept as open, and followed to its end', async () => {
+    let attempt = { state: 'pending' };
+    const p = makePage(env, '/app/thinking/#byo-setup', { phase: 'none', storage: { 'solstone.thinking.chatgptAttempt': ATTEMPT }, overrides: {
+      [`GET ${at('chatgpt/sign-in/attempt-1')}`]: () => attempt, [`GET ${at('chatgpt/status')}`]: () => ({ signed_in: attempt.state === 'signed_in' }), [`GET ${at('chatgpt/models')}`]: models,
+    } });
+    const quiet = deaf(p, (call) => call.url === at('chatgpt/sign-in/attempt-1'));
+    p.loadScripts();
+    p.place();
+    await p.mount();
+    await run(p, 9000);
+    assert.ok(shows(p, 'chatgptPending') && !shows(p, 'chatgptCardContinue'), 'the open sign-in shows, not a new one');
+    assert.ok(p.storageMap.has('solstone.thinking.chatgptAttempt'), 'and is kept');
+    quiet.back();
+    attempt = { state: 'signed_in' };
+    await run(p, 6000);
+    assert.ok(shows(p, 'chatgptPanel'), 'its end shows');
+  });
+
+  await test('a sign-in whose start got no answer says it didn\'t start, and the next press asks nothing', async () => {
+    const start = Object.assign({}, changes['finish signing in'], {
+      storage: undefined, before: null, write: `POST ${at('chatgpt/sign-in')}`, commit: () => {},
+      reply: () => ({ attempt_id: 'attempt-1', authorize_url: 'https://auth.example/authorize' }), control: 'chatgptCardContinue',
+    });
+    const { p, t } = await lossy(start);
+    t.mode = 'never';
+    await t.press();
+    assert.strictEqual(p.byId('chatgptCardStatus').textContent, spoken.sign_in_failed);
+    t.mode = 'ok';
+    await t.press();
+    assert.ok(t.asked === 0 && t.sent === 2 && shows(p, 'chatgptPending'), `started (asked ${t.asked}, sent ${t.sent})`);
+  });
+
+  await test('a sign-out only the status shows says that ChatGPT may not know of it', async () => {
+    const { p, t } = await lossy(changes['sign out']);
+    t.mode = 'commit, then no answer';
+    await t.press();
+    assert.strictEqual(p.byId('chatgptCardStatus').textContent, spoken.revoke_unconfirmed);
+  });
+
+  await test('a typed key goes when the provider turns it down, and stays when the provider couldn\'t be asked', async () => {
+    for (const [reason, left] of [['provider_key_invalid', ''], ['validation_unavailable', 'sk-lab'], ['network_unreachable', 'sk-lab']]) {
+      const { p, t } = await lossy(Object.assign({}, changes['save a key'], {
+        gets: Object.assign({}, changes['save a key'].gets, { [`POST ${at('keys/check')}`]: () => ({ valid: false, reason_code: reason }) }),
+      }));
+      await t.press();
+      assert.ok(t.sent === 0 && p.byId('byoKeyStatus').getAttribute('data-tone') === 'error', `${reason}: said, and not saved`);
+      assert.strictEqual(p.byId('byoKeyInput').value, left, reason);
+    }
+  });
+
+  await test('a key that ends after the owner went to another provider leaves that one alone, and a failure names its own', async () => {
+    for (const mode of ['ok', 'never']) {
+      const { p, t } = await lossy(changes['save a key']);
+      const check = (call) => call.url === at('keys/check');
+      p.holds.unshift(check);
+      t.mode = mode;
+      await t.press(500);
+      await pressFrom(p, 'byoBackLink', 200);
+      await pressFrom(p, p.q('[data-byo-provider="anthropic"]'), 200);
+      p.byId('byoKeyInput').value = 'sk-other';
+      answerHeld(p, check, { valid: true });
+      await run(p, 3000);
+      assert.ok(t.sent === 1, 'the key was sent');
+      assert.ok(p.byId('byoKeyInput').value === 'sk-other' && shows(p, 'byoPastePanel') && p.byId('byoKeyStatus').textContent === '', `${mode}: the other provider's page is as it was`);
+      if (mode === 'ok') assert.ok(p.notices.length === 0, 'nothing to tell');
+      else assert.ok(p.notices.length === 1 && p.notices[0].title === 'GPT' && p.notices[0].message === p.window.SolWrites.unsettledText('unconfirmed'), `one notice, naming the key's provider (${JSON.stringify(p.notices)})`);
+    }
+  });
+
+  await test('an owner who has gone to another page is left there when a change is done', async () => {
+    for (const name of ['use a model', 'turn off confidential processing', 'turn on local']) {
+      const { p, t } = await lossy(changes[name]);
+      const [method, url] = changes[name].write.split(' ');
+      const write = (call) => call.method === method && call.url === url;
+      p.holds.unshift(write);
+      await t.press(500);
+      p.window.history.pushState(null, '', `#runs/${RUN_DAY}`);
+      p.window.fire({ type: 'hashchange' });
+      await settle();
+      assert.ok(shownSections(p).includes('runs'), `${name}: runs is open (${shownSections(p)})`);
+      const saved = changes[name].journal();
+      changes[name].commit(saved, { provider: 'openai', model: 'gpt-lab' });
+      p.calls.filter((call) => write(call) && !call.settled).forEach((call) => call.answer(changes[name].reply(saved)));
+      await run(p, 3000);
+      assert.strictEqual(p.window.location.hash, `#runs/${RUN_DAY}`, name);
+    }
+  });
+
+  await test('an endpoint that was saved but isn\'t in use says both', async () => {
+    const { p, t } = await lossy(changes['save an endpoint']);
+    p.holds.unshift((call) => {
+      if (call.method !== 'PUT') return false;
+      Promise.resolve().then(() => call.answer({ error: 'that one can\'t be used.', reason_code: 'invalid_config_value' }, 400));
+      return true;
+    });
+    await t.press();
+    const said = p.byId('localEndpointStatus').textContent;
+    assert.ok(said.includes(p.context.window.JournalI18n.render('journal.window.thinking.window.state.text.endpoint.saved')) && said.includes('that one can\'t be used.'), said);
+    assert.ok(!shownSections(p).includes('main'), 'the form stays');
+  });
+
+  await test('a saved endpoint is put to use itself, whichever provider is open by then', async () => {
+    const { p, t } = await lossy(changes['save an endpoint']);
+    const write = (call) => call.method === 'POST' && call.url === at('local/endpoint');
+    p.holds.unshift(write);
+    await t.press(300);
+    await pressFrom(p, 'byoModeKey', 200);
+    await pressFrom(p, p.q('[data-byo-provider="anthropic"]'), 200);
+    answerHeld(p, write, { local_endpoint: { enabled: true, endpoint_url: 'http://127.0.0.1:9', served_model_id: 'lab' } });
+    await run(p, 2000);
+    const put = p.writes().find((call) => call.method === 'PUT' && call.url === at('providers'));
+    assert.ok(put && JSON.parse(put.body).provider === 'local', `the endpoint is chosen (${put?.body})`);
+    assert.ok(p.byId('prov-anthropic').classList.contains('active'), 'the provider the owner opened stays open');
+  });
+
+  await test('a new credential for the same endpoint can\'t be told from the old one, so a lost reply is unconfirmed', async () => {
+    const { p, t } = await lossy(Object.assign({}, changes['save an endpoint'], {
+      journal: () => { const j = changes['save an endpoint'].journal(); changes['save an endpoint'].commit(j); return j; },
+    }));
+    t.mode = 'commit, then a 500';
+    await t.press();
+    assert.ok(p.byId('localEndpointStatus').textContent.includes(p.window.SolWrites.unsettledText('unconfirmed')), p.byId('localEndpointStatus').textContent);
+    assert.strictEqual(p.byId('localEndpointCredential').value, 'secret');
+  });
+
+  await test('what the owner changes in the schedule while it is being saved stays', async () => {
+    const { p, t } = await lossy(changes['save the schedule']);
+    const write = (call) => call.method === 'PUT' && call.url === '/app/settings/api/config';
+    p.holds.unshift(write);
+    await t.press(300);
+    typeInto(p, 'localScheduleWindowEnd', '07:45');
+    answerHeld(p, write, { ok: true });
+    await run(p, 2000);
+    assert.strictEqual(p.byId('localScheduleWindowEnd').value, '07:45');
+  });
+
+  await test('a model list that can\'t be read again keeps the list and the owner\'s pick', async () => {
+    // The first load didn't finish, so it is made again once the page is back.
+    const p = makePage(env, '/app/thinking/#byo-setup', { phase: 'none', overrides: { [`GET ${at('chatgpt/status')}`]: signedIn, [`GET ${at('chatgpt/models')}`]: models } });
+    const unfinished = deaf(p, (call) => call.method === 'GET' && call.url.startsWith(at('local/models')));
+    p.loadScripts();
+    p.place();
+    await p.mount();
+    await run(p, 8000);
+    await pressFrom(p, 'chatgptCardManage', 1000);
+    const pick = p.q('#chatgptModelChoices input');
+    pick.checked = true;
+    p.doc.dispatch(pick, { type: 'change' });
+    unfinished.back();
+    const asked = p.reads(at('chatgpt/models')).length;
+    const quiet = deaf(p, (call) => call.url === at('chatgpt/models'));
+    p.lose();
+    p.link();
+    await run(p, 9000);
+    quiet.back();
+    assert.ok(p.reads(at('chatgpt/models')).length > asked, 'the list was asked for again');
+    assert.ok(p.qa('#chatgptModelChoices input').length === 1 && p.q('#chatgptModelChoices input').checked, 'both are still there');
+  });
+
+  await test('the reads after the first paint that got no answer are made when the page is back', async () => {
+    const p = makePage(env, '/app/thinking/', { overrides: { [`GET ${at('schedule')}`]: savedSchedule } });
+    const quiet = deaf(p, (call) => call.method === 'GET' && call.url.startsWith(at('local/models')));
+    p.loadScripts();
+    p.place();
+    await p.mount();
+    await run(p, 8000);
+    assert.ok(p.reads(at('local/availability')).length === 0, 'what follows the model list wasn\'t asked');
+    quiet.back();
+    p.lose();
+    p.link();
+    await run(p, 3000);
+    assert.ok(p.reads(at('local/availability')).length === 1, 'it is now');
+    const asked = p.reads(at('local/models')).length;
+    p.hide(true);
+    p.hide(false);
+    await run(p, 3000);
+    assert.ok(p.reads(at('local/models')).length === asked, 'and only once');
+  });
+
+  await test('a read after a save that got no answer is made when the page is back', async () => {
+    const { p, t } = await lossy(changes['save the schedule']);
+    const quiet = deaf(p, (call) => call.method === 'GET' && call.url === at('schedule'));
+    await t.press(12000);
+    quiet.back();
+    const asked = p.reads(at('schedule')).length;
+    p.lose();
+    p.link();
+    await run(p, 3000);
+    assert.ok(p.reads(at('schedule')).length === asked + 1, `once (${p.reads(at('schedule')).length - asked})`);
+  });
+
+  await test('a day that couldn\'t be read is read when the page is back', async () => {
+    const day = runsDay();
+    const isDay = (call) => call.method === 'GET' && call.url.startsWith(at('talents/'));
+    const p = makePage(env, `/app/thinking/#runs/${RUN_DAY}`, { overrides: { [`GET ${at(`talents/${RUN_DAY}`)}`]: () => clone(day) } });
+    const quiet = deaf(p, isDay);
+    p.loadScripts();
+    p.place();
+    await p.mount();
+    await run(p, 9000);
+    const couldnt = p.context.window.JournalI18n.render('journal.window.thinking.visible.text.couldn.t.load.runs');
+    assert.ok(p.byId('thinkingRunsContent').textContent.includes(couldnt), 'it says so');
+    quiet.back();
+    p.lose();
+    p.link();
+    await run(p, 2000);
+    assert.ok(!p.byId('thinkingRunsContent').textContent.includes(couldnt), 'then the day shows');
+  });
+
+  await test('the line that offers to add a device stays when a read of it gets no answer', async () => {
+    const withInvite = clone(env.answers('none').get('/app/thinking/api/state'));
+    withInvite.copy = Object.assign({}, withInvite.copy, { devices_invite: { text: 'no device yet', link: 'add one' } });
+    const p = await boot(env, '/app/thinking/', { overrides: {
+      'GET /app/network/api/clients': { clients: [] },
+      'GET /app/thinking/api/state': withInvite,
+    } });
+    await run(p, 1000);
+    assert.ok(!p.byId('thinkingDevicesInvite').hidden, 'it shows');
+    const quiet = deaf(p, (call) => call.url === '/app/network/api/clients');
+    p.lose();
+    p.link();
+    await run(p, 9000);
+    quiet.back();
+    assert.ok(!p.byId('thinkingDevicesInvite').hidden, 'and still does');
+  });
+
+  await test('a day read again keeps its list until the answer is in, and when there is none', async () => {
+    const day = runsDay();
+    Object.assign(day.uses[0], { status: 'running', runtime_seconds: null });
+    const p = await boot(env, `/app/thinking/#runs/${RUN_DAY}`, { overrides: { [`GET ${at(`talents/${RUN_DAY}`)}`]: () => clone(day) } });
+    await run(p, 1000);
+    const drawn = p.byId('thinkingRunsContent').textContent;
+    const isDay = (call) => call.method === 'GET' && call.url.startsWith(at('talents/'));
+    const asked = p.calls.filter(isDay).length;
+    const quiet = deaf(p, isDay);
+    p.press(p.byId('thinkingSetupTab'));
+    await settle();
+    p.press(p.byId('thinkingRunsTab'));
+    await run(p, 500);
+    assert.ok(p.calls.filter(isDay).length > asked, 'the day is read again');
+    assert.strictEqual(p.byId('thinkingRunsContent').textContent, drawn, 'the list stays meanwhile');
+    await run(p, 8000);
+    assert.strictEqual(p.byId('thinkingRunsContent').textContent, drawn, 'and after no answer');
+    const couldnt = p.context.window.JournalI18n.render('journal.window.thinking.visible.text.couldn.t.load.runs');
+    assert.strictEqual(p.byId('thinkingRunsStatus').textContent, couldnt, 'which is said');
+    quiet.back();
+    p.press(p.byId('thinkingSetupTab'));
+    await settle();
+    p.press(p.byId('thinkingRunsTab'));
+    await run(p, 1000);
+    assert.ok(p.byId('thinkingRunsStatus').textContent !== couldnt, 'until the next answer');
+  });
+
+  await test('an availability that answers for a model no longer picked isn\'t shown for the new one', async () => {
+    const p = await boot(env, '/app/thinking/#local-setup', { phase: 'none', overrides: notInstalled });
+    const select = p.byId('localModelSelect');
+    const isAvailability = (call) => call.url.startsWith(at('local/availability'));
+    p.holds.push(isAvailability);
+    select.value = 'model-a';
+    p.doc.dispatch(select, { type: 'change' });
+    await settle();
+    select.value = 'model-b';
+    p.doc.dispatch(select, { type: 'change' });
+    await settle();
+    const before = p.byId('localNotice').textContent;
+    answerHeld(p, (call) => isAvailability(call) && call.url.includes('model-a'), { available: false, reason_code: 'host_ineligible', reason: 'not for this one' });
+    await settle();
+    assert.strictEqual(p.byId('localNotice').textContent, before);
+  });
+
+  await test('a turn-on that answers long after it was called unconfirmed is shown and followed', async () => {
+    const change = changes['turn on confidential processing'];
+    const { p, t, j } = await lossy(change);
+    const write = (call) => call.method === 'POST' && call.url === at('confidential/enable');
+    p.holds.unshift(write);
+    // The limit is told by the time of day, which has to pass with the clock.
+    const began = Date.now() - p.clock.now();
+    vm.runInContext('Date', p.context).now = () => began + p.clock.now();
+    await t.press(62000);
+    assert.ok(change.line(p).includes(p.window.SolWrites.unsettledText('unconfirmed')), 'unconfirmed first');
+    change.commit(j);
+    answerHeld(p, write, change.reply(j), 202);
+    await run(p, 2000);
+    assert.ok(shows(p, 'confidentialLaneOperationLink') && !change.line(p).includes(p.window.SolWrites.unsettledText('unconfirmed')), 'its link shows, and the old sentence is gone');
+  });
+
+  await test('a turn-on refused because one is open already shows the open one, and follows it', async () => {
+    const change = changes['turn on confidential processing'];
+    const { p, t, j } = await lossy(change);
+    p.holds.unshift((call) => {
+      if (call.method !== 'POST' || call.url !== at('confidential/enable')) return false;
+      Promise.resolve().then(() => { change.commit(j); call.answer({ error: 'busy', reason_code: 'service_busy' }, 503); });
+      return true;
+    });
+    await t.press(1000);
+    assert.ok(shows(p, 'confidentialLaneOperationLink') && !shows(p, 'confidentialEnable'), `its link shows (${change.line(p)})`);
+    const asked = p.reads(at('providers')).length;
+    await run(p, 9000);
+    assert.ok(p.reads(at('providers')).length > asked, 'and it is followed');
+  });
+
+  await test('a sign-in start whose reply was lost leaves nothing open, here or for a reload', async () => {
+    const p = await boot(env, '/app/thinking/#byo-setup', { phase: 'none', overrides: { [`GET ${at('chatgpt/status')}`]: { signed_in: false } } });
+    p.holds.push((call) => {
+      if (call.method !== 'POST' || call.url !== at('chatgpt/sign-in')) return false;
+      Promise.resolve().then(() => call.fail(new TypeError('Failed to fetch')));
+      return true;
+    });
+    await pressFrom(p, 'chatgptCardContinue', 3000);
+    assert.ok(p.writes().length === 1, 'it was sent');
+    assert.ok(!p.storageMap.has('solstone.openWrites'), 'and nothing is kept of it');
+  });
+
+  await test('a check whose reply was lost still shows its result', async () => {
+    const providers = clone(local.get(at('providers')));
+    providers.brain = Object.assign({}, providers.brain, { state: 'unknown', headline: 'thinking status unknown', action: { label: 'check again', refresh: true } });
+    const p = await boot(env, '/app/thinking/', { overrides: { [`GET ${at('providers')}`]: () => clone(providers) } });
+    p.holds.push((call) => {
+      if (call.url !== at('brain/check')) return false;
+      Promise.resolve().then(() => call.fail(new TypeError('Failed to fetch')));
+      return true;
+    });
+    const asked = p.reads(at('providers')).length;
+    p.press(p.byId('brainCheckAction'));
+    await run(p, 7000);
+    assert.ok(p.reads(at('providers')).length > asked, 'the result is looked for');
+    assert.ok(p.writes().filter((call) => call.url === at('brain/check')).length === 1, 'and the check isn\'t sent again');
+  });
+
+  // ---- what the view says it needs before it opens
+
+  await test('what an address needs is what opening it asks for, told without the page\'s own address', async () => {
+    const DAY = at(`talents/${RUN_DAY}`);
+    const RUN = `${at('run/use%201')}?presentation=owner`;
+    for (const [hash, more] of [
+      ['', null], ['#main', null], ['#byo-setup', null], ['#something', null],
+      ['#per-hour', at('pace')],
+      ['#runs', at(`talents/${TODAY}`)], ['#runs/nothing', at(`talents/${TODAY}`)],
+      [`#runs/${RUN_DAY}`, DAY], [`#runs/${RUN_DAY}?facet=at%20work`, `${DAY}?facet=at%20work`], [`#runs/${RUN_DAY}/pulse`, DAY],
+      [`#runs/${RUN_DAY}/pulse/use%201`, RUN], ['#runs/run/use%201', RUN],
+    ]) {
+      const p = await boot(env, `/app/thinking/${hash}`);
+      let definition = null;
+      const { register } = p.window.SolViews;
+      p.window.SolViews.register = (_name, given) => { definition = given; };
+      p.loadScripts();
+      p.window.SolViews.register = register;
+      p.window.history.pushState(null, '', '/app/thinking/#per-hour');
+      const named = [];
+      await definition.needs({ pathname: '/app/thinking/', search: '', hash }, async (url) => { named.push(url); });
+      assert.deepStrictEqual(named, [at('state'), more].filter(Boolean), hash);
+      for (const url of named) assert.ok(p.calls.some((call) => call.method === 'GET' && call.url === url), `${hash || 'the page'} asks for ${url}`);
+    }
+  });
+
   return cases;
 };
+
+// What atmosphere_dom.js stands its own view on.
+module.exports.stage = { Element, boot, run, settle };

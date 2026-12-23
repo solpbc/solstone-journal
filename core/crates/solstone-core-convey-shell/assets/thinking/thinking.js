@@ -9,7 +9,96 @@
 // read or sleep. The next mount starts from what the journal says, as a full
 // load does, so an install, a turn-on or a sign-in still running picks up
 // there.
-window.SolViews.register('thinking', { mount: (ctx) => {
+window.SolViews.register('thinking', (() => {
+  // What an address asks for, told from the address alone: `needs` runs while
+  // the page still shows another view and that view's address.
+  const STATE_URL = '/app/thinking/api/state';
+  const PACE_URL = '/app/thinking/api/pace';
+  const PACE_HASH = '#per-hour';
+
+  function encodeThinkingSegment(value) {
+    return encodeURIComponent(value);
+  }
+
+  function decodeThinkingSegment(value) {
+    try {
+      return decodeURIComponent(value);
+    } catch (_) {
+      return null;
+    }
+  }
+
+  function todayThinkingDay() {
+    if (window.JournalClock) return window.JournalClock.today();
+    const now = new Date();
+    return `${now.getFullYear()}${String(now.getMonth() + 1).padStart(2, '0')}${String(now.getDate()).padStart(2, '0')}`;
+  }
+
+  function thinkingRunsRoute({kind = 'runs', day = '', talent = '', useId = '', facet = '', facetExplicit = false}) {
+    const resolvedFacet = facetExplicit && facet ? facet : '';
+    const resolvedFacetExplicit = Boolean(resolvedFacet);
+    const key = kind === 'run-id'
+      ? `run:${useId}`
+      : `runs:${day}:${talent}:${useId}`;
+    return {kind, day, talent, useId, facet: resolvedFacet, facetExplicit: resolvedFacetExplicit, key};
+  }
+
+  function parseThinkingHash(address = window.location.hash) {
+    const rawHash = address.replace(/^#/, '');
+    const [hash, query = ''] = rawHash.split('?', 2);
+    if (!hash.startsWith('runs')) return null;
+    const params = new URLSearchParams(query);
+    const facet = params.get('facet') || '';
+    const facetExplicit = Boolean(facet);
+    const parts = hash.split('/');
+    if (parts[0] !== 'runs') return null;
+    if (parts.length === 1) return {kind: 'runs-root', key: 'runs-root'};
+    if (parts[1] === 'run') {
+      if (parts.length !== 3 || !parts[2]) return {kind: 'runs-invalid', key: 'runs-invalid'};
+      const useId = decodeThinkingSegment(parts[2]);
+      return useId
+        ? thinkingRunsRoute({kind: 'run-id', useId, facet, facetExplicit})
+        : {kind: 'runs-invalid', key: 'runs-invalid'};
+    }
+    if (parts.length < 2 || parts.length > 4 || !/^\d{8}$/.test(parts[1])) {
+      return {kind: 'runs-invalid', key: 'runs-invalid'};
+    }
+    const decoded = parts.slice(2).map(decodeThinkingSegment);
+    if (decoded.some((part) => !part)) return {kind: 'runs-invalid', key: 'runs-invalid'};
+    const [talent = '', useId = ''] = decoded;
+    if (useId && !talent) return {kind: 'runs-invalid', key: 'runs-invalid'};
+    return thinkingRunsRoute({
+      kind: 'runs',
+      day: parts[1],
+      talent,
+      useId,
+      facet,
+      facetExplicit,
+    });
+  }
+
+  function thinkingDayUrl(day, facet) {
+    const path = `/app/thinking/api/talents/${day}`;
+    return facet ? `${path}?facet=${encodeURIComponent(facet)}` : path;
+  }
+
+  function thinkingRunUrl(useId) {
+    return `/app/thinking/api/run/${encodeThinkingSegment(useId)}?presentation=owner`;
+  }
+
+  async function needs(route, read) {
+    const reads = [read(STATE_URL)];
+    if (route.hash === PACE_HASH) reads.push(read(PACE_URL));
+    const runs = parseThinkingHash(route.hash);
+    // A run that is gone is told in its place, beside the way to the others.
+    if (runs?.useId) reads.push(read(thinkingRunUrl(runs.useId), { usable: [404] }));
+    else if (runs) reads.push(read(thinkingDayUrl(runs.day || todayThinkingDay(), runs.facet)));
+    await Promise.all(reads);
+  }
+
+  return { needs, mount };
+
+  function mount(ctx) {
   // The view's only address. Its API lives under it.
   const THINKING_PATH = '/app/thinking/';
   // The view's own markup. Once it has gone, a write that answers late draws
@@ -57,7 +146,6 @@ window.SolViews.register('thinking', { mount: (ctx) => {
   }
 
   // Thoughts per hour: its own section (attachPace, below).
-  const PACE_HASH = '#per-hour';
   let pace = null;
 
   const state = {
@@ -75,6 +163,7 @@ window.SolViews.register('thinking', { mount: (ctx) => {
     dismissedPressure: new Set(),
     localModels: [],
     localAvailability: null,
+    localAvailabilityModel: null,
     install: null,
     installPollGeneration: 0,
     runtimePollGeneration: 0,
@@ -92,6 +181,7 @@ window.SolViews.register('thinking', { mount: (ctx) => {
     // The last refusal a local-setup action met. The card re-renders on every
     // poll tick, so the refusal lives here rather than only in the DOM.
     localSetupError: '',
+    confidentialError: '',
     localSetupTone: '',
     runsNavigationGeneration: 0,
     runsRouteKey: '',
@@ -119,6 +209,8 @@ window.SolViews.register('thinking', { mount: (ctx) => {
     runsSelectedUseId: '',
     runsReturnUseId: '',
     runsDetail: null,
+    // The day list on the page: the key it was read for, and its payload.
+    runsDrawn: null,
     runsModalFocus: null,
     chatgpt: {
       screen: 'card',
@@ -436,7 +528,7 @@ window.SolViews.register('thinking', { mount: (ctx) => {
     if (busy) SolFocus.setBusy(control, true);
     let succeeded = false;
     try {
-      const result = await work();
+      const result = await whileUnderway(work);
       succeeded = true;
       return result;
     } finally {
@@ -477,6 +569,12 @@ window.SolViews.register('thinking', { mount: (ctx) => {
     setMessage('localSetupMessage', state.localSetupError, state.localSetupTone);
   }
 
+  // Kept until the next press or page, so a poll's draw doesn't take it away.
+  function showConfidentialError(message) {
+    state.confidentialError = message || '';
+    setMessage('confidentialLaneOperation', state.confidentialError, state.confidentialError ? 'error' : '');
+  }
+
   function clearLocalSetupError() {
     state.localSetupError = '';
     state.localSetupTone = '';
@@ -510,7 +608,9 @@ window.SolViews.register('thinking', { mount: (ctx) => {
       && err?.reasonCode === 'invalid_operation_for_state' && err?.message)
       || (err?.reasonCode === 'host_ineligible' && err?.message)
       // The change landed; saying it didn't would be false.
-      || (err?.reasonCode === 'settings_saved_unlogged' && err?.message);
+      || (err?.reasonCode === 'settings_saved_unlogged' && err?.message)
+      // Whether it landed isn't known, so nothing says that it didn't.
+      || (err?.unsettled && kind !== 'busy' && err?.message);
     const refusal = new Error(says || localSetupRefusals[kind]);
     // Setup already running is not a failure, so it doesn't read as one.
     refusal.localSetupTone = kind === 'busy' ? '' : 'error';
@@ -530,6 +630,16 @@ window.SolViews.register('thinking', { mount: (ctx) => {
       window.logError?.(typeof err?.cause === 'object' && err.cause ? err.cause : err, { context: 'thinking-local-setup' });
     }
     showLocalSetupError(localSetupRefusals.check);
+  }
+
+  // A poll that got no answer goes on, and the line says it couldn't check
+  // unless it is saying something else. The next answer takes that back.
+  function localPollMissed(err) {
+    if (!state.localSetupError) showLocalSetupFailure(err);
+  }
+
+  function localPollAnswered() {
+    if (state.localSetupError === localSetupRefusals.check) clearLocalSetupError();
   }
 
   function localCapabilityBlocked() {
@@ -606,6 +716,14 @@ window.SolViews.register('thinking', { mount: (ctx) => {
       ['received', (Number(received) / gb).toFixed(1)],
       ['total', (Number(total) / gb).toFixed(1)],
     ]);
+  }
+
+  // Whether the journal took a start: setup is running, or its revision has
+  // moved on since. With nothing known from before, only running shows it.
+  function localSetupTaken(latest, previous) {
+    if (installIsInFlight(latest)) return true;
+    return Boolean(previous) && Number.isInteger(latest?.revision)
+      && latest.revision > (Number.isInteger(previous.revision) ? previous.revision : 0);
   }
 
   function installCopyForStatus(status, text) {
@@ -794,6 +912,18 @@ window.SolViews.register('thinking', { mount: (ctx) => {
     return view('checking');
   }
 
+  // A poll's read. One that got no answer says nothing about what is running,
+  // so the poll goes on: it answers undefined, which no journal answer is.
+  async function pollRead(fetchStatus, onMissed) {
+    try {
+      return await fetchStatus();
+    } catch (err) {
+      if (!err?.missed) throw err;
+      onMissed(err);
+      return undefined;
+    }
+  }
+
   async function pollLocalInstallUntilTerminal({
     fetchStatus,
     sleepFn,
@@ -801,6 +931,7 @@ window.SolViews.register('thinking', { mount: (ctx) => {
     isCurrent,
     intervalMs,
     initialStatus = null,
+    onMissed = () => {},
   }) {
     if (installTerminalStates.has(initialStatus?.install_state || '')) return initialStatus;
     if (installInFlightStates.has(initialStatus?.install_state || '')) {
@@ -808,9 +939,11 @@ window.SolViews.register('thinking', { mount: (ctx) => {
       await sleepFn(intervalMs);
     }
     while (isCurrent()) {
-      const status = await fetchStatus();
-      applyStatus(status);
-      if (installTerminalStates.has(status?.install_state || '')) return status;
+      const status = await pollRead(fetchStatus, onMissed);
+      if (status !== undefined) {
+        applyStatus(status);
+        if (installTerminalStates.has(status?.install_state || '')) return status;
+      }
       await sleepFn(intervalMs);
     }
     return null;
@@ -823,12 +956,15 @@ window.SolViews.register('thinking', { mount: (ctx) => {
     isCurrent,
     intervalMs,
     initialStatus = null,
+    onMissed = () => {},
   }) {
     let status = initialStatus;
     while (isCurrent() && status?.poll === true) {
       await sleepFn(intervalMs);
       if (!isCurrent()) return null;
-      status = await fetchStatus();
+      const next = await pollRead(fetchStatus, onMissed);
+      if (next === undefined) continue;
+      status = next;
       applyStatus(status);
     }
     return status;
@@ -1056,24 +1192,25 @@ window.SolViews.register('thinking', { mount: (ctx) => {
     maxElapsedMs,
     initialStatus = null,
     nowFn = Date.now,
+    onMissed = () => {},
   }) {
     const started = nowFn();
     if (initialStatus) {
       applyStatus(initialStatus);
       if (confidentialOperationIsTerminal(initialStatus.active_lane?.confidential_operation)) return initialStatus;
     }
-    while (isCurrent() && nowFn() - started < maxElapsedMs) {
-      const status = await fetchStatus();
-      applyStatus(status);
-      if (confidentialOperationIsTerminal(status?.active_lane?.confidential_operation)) return status;
+    while (isCurrent()) {
+      // Out of time: leave whatever the journal last said on screen rather than
+      // clearing it, so the owner still sees how the turn-on ended.
+      const last = nowFn() - started >= maxElapsedMs;
+      const status = await pollRead(fetchStatus, onMissed);
+      if (status !== undefined) {
+        applyStatus(status);
+        if (last || confidentialOperationIsTerminal(status?.active_lane?.confidential_operation)) return status;
+      }
       await sleepFn(intervalMs);
     }
-    if (!isCurrent()) return null;
-    // Out of time: leave whatever the journal last said on screen rather than
-    // clearing it, so the owner still sees how the turn-on ended.
-    const status = await fetchStatus();
-    applyStatus(status);
-    return status;
+    return null;
   }
 
   function handleConfidentialPollError({
@@ -1145,6 +1282,8 @@ window.SolViews.register('thinking', { mount: (ctx) => {
 
   async function runByoKeyCheckFlow({
     apiFn,
+    saveFn,
+    stillHere,
     applyKeys,
     provider,
     providerName,
@@ -1168,39 +1307,46 @@ window.SolViews.register('thinking', { mount: (ctx) => {
       body: JSON.stringify({env_var: envVar, value}),
     });
     if (check?.valid !== true) {
+      const failure = byoFailureCopy(check?.reason_code, providerName);
+      if (!stillHere()) return {status: 'moved', failure};
       resetDraft();
       setMode('paste');
       renderFn();
-      showStatus(byoFailureCopy(check?.reason_code, providerName), 'error');
-      return {status: 'invalid', validation: check};
+      showStatus(failure, 'error');
+      // The provider can also have been out of reach, which says nothing about
+      // the key: then it stays, to be tried again.
+      return {status: 'invalid', validation: check, done: check?.reason_code === 'provider_key_invalid'};
     }
-    const result = await apiFn('api/keys', {
-      method: 'PUT',
-      body: JSON.stringify({env_var: envVar, value}),
-    });
+    const result = await saveFn();
+    if (!result) return {status: 'empty'};
     await applyKeys(result);
     const validation = result?.key_validation?.[provider] || result?.validation || {};
+    if (!stillHere()) {
+      renderFn();
+      return {status: 'moved', failure: validation.valid === true ? '' : byoFailureCopy(validation.reason_code, providerName)};
+    }
     if (validation.valid !== true) {
       resetDraft();
       setMode('paste');
       renderFn();
       showStatus(byoFailureCopy(validation.reason_code, providerName), 'error');
-      return {status: 'invalid', validation};
+      return {status: 'invalid', validation, done: true};
     }
     resetDraft();
     if (byoModelStepAllowed(provider, validation)) {
       selectModel(preselectByoModel(provider, providersPayload));
       setMode('model');
       renderFn();
-      return {status: 'model', validation};
+      return {status: 'model', validation, done: true};
     }
     setMode('paste');
     renderFn();
-    return {status: 'checked', validation};
+    return {status: 'checked', validation, done: true};
   }
 
   async function runByoModelSaveFlow({
     apiFn,
+    saveFn,
     applyProviders,
     onChecking,
     onProbeFailed,
@@ -1227,10 +1373,8 @@ window.SolViews.register('thinking', { mount: (ctx) => {
       if (Array.isArray(googleModelResolutionTargets) && googleModelResolutionTargets.length > 0) {
         body[googleModelResolutionTargetsField] = googleModelResolutionTargets;
       }
-      const providers = await apiFn('api/providers', {
-        method: 'PUT',
-        body: JSON.stringify(body),
-      });
+      const providers = await saveFn(body);
+      if (!providers) return {status: 'dropped'};
       applyProviders(providers);
       if (providers?.active_lane?.lane === 'confidential') {
         const restoredMessage = window.JournalI18n.render('journal.window.thinking.keys.model.restored', [['model_name', String(model)]]);
@@ -1305,7 +1449,7 @@ window.SolViews.register('thinking', { mount: (ctx) => {
     accessUnknownRereadScheduled = true;
     ctx.setTimeout(async () => {
       try {
-        const payload = await ctx.read('/app/thinking/api/state');
+        const payload = await ctx.read(STATE_URL);
         state.keys = payload.keys || {};
         applyProvidersState(payload.providers || {});
         state.access = payload.access || null;
@@ -1323,7 +1467,7 @@ window.SolViews.register('thinking', { mount: (ctx) => {
   async function loadInitialState() {
     renderInitialLoading();
     try {
-      const payload = await ctx.read('/app/thinking/api/state');
+      const payload = await ctx.read(STATE_URL);
       state.keys = payload.keys || {};
       applyProvidersState(payload.providers || {});
       state.access = payload.access || null;
@@ -1343,10 +1487,22 @@ window.SolViews.register('thinking', { mount: (ctx) => {
     }
   }
 
+  // Every address is absolute, so a read still answers for this view's API
+  // whatever the page's address is by then.
+  function addressOf(path) {
+    return String(path).startsWith('/') ? path : `${THINKING_PATH}${path}`;
+  }
+
+  // Reads, and the checks that ask a provider something and save nothing the
+  // owner set. What changes something goes through `change`.
   async function api(path, options = {}) {
-    // Every address is absolute, so a read still answers for this view's API
-    // whatever the page's address is by then.
-    const url = String(path).startsWith('/') ? path : `${THINKING_PATH}${path}`;
+    if (options.method || !known) return ask(path, options);
+    if (!known.has(path)) known.set(path, ask(path, options));
+    return known.get(path);
+  }
+
+  async function ask(path, options) {
+    const url = addressOf(path);
     // A write already out when the view goes still finishes. One its code
     // would send next, after that one answers (a key's save after its check),
     // is never sent, as it never was once the page had gone.
@@ -1354,7 +1510,7 @@ window.SolViews.register('thinking', { mount: (ctx) => {
     if (ctx.disposed && method !== 'GET') return window.SolStore.never();
     let payload;
     try {
-      payload = await ctx.read(url, {
+      const answer = ctx.read(url, {
         ...options,
         noAuthRedirect: true,
         headers: {
@@ -1362,16 +1518,21 @@ window.SolViews.register('thinking', { mount: (ctx) => {
           ...(options.headers || {}),
         },
       });
+      if (method === 'GET' && !window.solContinuity.resting()) asked.set(addressOnly(path), answer);
+      payload = await answer;
     } catch (err) {
       const refused = requestError(err, err?.payload);
       // The change landed even though the answer is an error. Re-read and render
       // what is now set before the caller writes the sentence, so a re-render
       // doesn't wipe it.
-      if (refused.reasonCode === 'settings_saved_unlogged') {
-        await Promise.all([refreshProviders(), refreshKeys()].map((read) => read.catch(() => {})));
+      if (refused.reasonCode === 'settings_saved_unlogged') await rereadSettings();
+      if (refused.missed && method === 'GET') {
+        readMissed = true;
+        asked.delete(addressOnly(path));
       }
       throw refused;
     }
+    if (method === 'GET') noted(path, payload);
     // A 200 can still say the action didn't happen (the brain check's
     // `check_not_started`); that `error` is a code, not words for the owner.
     if (payload?.error) {
@@ -1398,11 +1559,284 @@ window.SolViews.register('thinking', { mount: (ctx) => {
     wrapped.detail = payload?.detail ?? null;
     // No status means no server answered: keep the original for the console.
     if (typeof err?.message === 'string' && err.status === undefined) wrapped.cause = err;
+    // A read that got no answer, which says nothing about the journal's state.
+    wrapped.missed = window.readOutcome(err) === 'transient';
     return wrapped;
   }
 
+  function readNow(path) {
+    const answer = ctx.read(addressOf(path), {fresh: true, noAuthRedirect: true});
+    asked.set(addressOnly(path), answer);
+    return answer;
+  }
+
+  // Something the page shows got no answer; it is read when the page is back.
+  let readMissed = false;
+
+  // What has been asked for since the page was last out of use, by address. A
+  // return reads the rest of what it shows, once the presses that are out have
+  // ended.
+  const asked = new Map();
+  const addressOnly = (path) => path.split('?')[0];
+  const stopRest = window.solContinuity.onReturn(() => {}, {onRest: () => { asked.clear(); known = null; }});
+  ctx.signal.addEventListener('abort', stopRest, {once: true});
+  let returned = ''; // what a return still has to read: 'doubts', then 'rest'
+  let underway = 0;
+  const foundMeanwhile = [];
+
+  async function whileUnderway(work) {
+    underway += 1;
+    try {
+      return await work();
+    } finally {
+      underway -= 1;
+      if (!underway) foundMeanwhile.splice(0).forEach((draw) => draw());
+      if (returned) readOn();
+    }
+  }
+
+  function readAfterReturn() {
+    returned = 'doubts';
+    readOn();
+  }
+
+  // A poll that waited for the return, and a change that ended with it, ask
+  // first. So does what couldn't be confirmed, and what is drawn if it was done.
+  function readOn() {
+    ctx.setTimeout(async () => {
+      if (!returned || underway) return;
+      if (returned === 'doubts') {
+        returned = '';
+        await readDoubts((read) => asked.get(addressOnly(read)));
+        returned ||= 'rest';
+        readOn();
+        return;
+      }
+      returned = '';
+      readAgain();
+    }, 0);
+  }
+
+  // The read that showed a change, and what drawing it asks for in the second
+  // after. None of that is asked twice. What was read before may be older than
+  // the change, so it doesn't count.
+  let known = null;
+  function handOn(path, payload) {
+    const mine = new Map([[path, payload]]);
+    known = mine;
+    ctx.setTimeout(() => { if (known === mine) known = null; }, 1000);
+  }
+
+  // Changes the owner was told couldn't be confirmed, by subject. Any read of
+  // the page's own that shows one settles it, and until then each is looked for.
+  const doubts = new Map();
+  function noted(path, payload) {
+    doubts.forEach((doubt, subject) => {
+      if ((doubt.read !== path && doubt.read !== addressOnly(path)) || !doubt.shown(payload)) return;
+      doubts.delete(subject);
+      window.SolWrites.settled(ctx, subject);
+      doubt.found(path, payload);
+    });
+  }
+
+  let lookingForDoubts = false;
+  async function lookForDoubts() {
+    if (lookingForDoubts) return;
+    lookingForDoubts = true;
+    while (doubts.size) {
+      await sleep(30000);
+      await readDoubts();
+    }
+    lookingForDoubts = false;
+  }
+
+  function readDoubts(underWay = () => null) {
+    const reads = new Set(Array.from(doubts.values(), ({read}) => read));
+    return Promise.all(Array.from(reads, (read) => (underWay(read) || api(pathOf(read))).catch(() => {})));
+  }
+
+  // The providers answer names the picked local model.
+  const pathOf = (read) => (read === 'api/providers' ? providersPath() : read);
+
+  // Whether the owner can still read there that nobody knows.
+  function unsure(id) {
+    const el = $(id);
+    return Boolean(el) && !el.closest('[hidden]') && el.textContent.includes(window.SolWrites.unsettledText('unconfirmed'));
+  }
+
+  function ownerIsWriting() {
+    const held = document.activeElement;
+    return ['INPUT', 'TEXTAREA'].includes(held?.tagName) && !['checkbox', 'radio'].includes(held.getAttribute('type'));
+  }
+
+  // One press's change, sent once. Its reply can be lost after the journal has
+  // saved it, so the saved state tells how it ended: `read` is the address that
+  // shows it and `shown` says whether an answer from there does. What was there
+  // already is no proof: `first` reads that right before the change goes, and
+  // `shown` gets it too. Resolves with what the journal replied, or with what a
+  // reply would have carried, which `made` takes from that read, told whether
+  // this press sent nothing because the one before it was done after all. With
+  // `again` it goes then. Null means there is nothing left to draw, and whatever
+  // the owner has to read is thrown.
+  //
+  // `finish` draws how it ended when that is only known after this has thrown,
+  // and gets a promise of the same. It is asked while `line` still says that
+  // nobody knows; an owner who has gone on or is writing is left alone, and
+  // `show` puts the line right. `reread` reads what the change is about, and
+  // follows it if it runs. `within` is for a change whose reply is still wanted
+  // once the view has gone.
+  async function change(path, {
+    method = 'POST', body = '', subject, read = '', shown = null, first = null, again = false, made = (now) => now,
+    line = '', show = (text) => setMessage(line, text, text ? 'error' : ''), finish = null, reread = rereadSettings,
+    refused = [], within = ctx, ...act
+  }) {
+    const url = addressOf(path);
+    const unsentText = window.SolWrites.unsettledText('not_sent');
+    if (within.disposed) {
+      window.AppServices?.notifications?.show({icon: 'triangle-alert', title: unsentText, action: THINKING_PATH});
+      return null;
+    }
+    let now = null;
+    let was = null;
+    let began = false;
+    let went = false;
+    let over = false;
+    // It goes only for a page that is there and in view, and never once the
+    // owner has been told how it ended.
+    const tooLate = () => over || within.disposed || window.solDashboardLock?.covered === true;
+    const holds = (found) => (!first || was !== null) && shown(found, was) === true;
+    const settle = () => window.SolWrites.settle(within, {
+      ...act,
+      subject,
+      ...(shown ? {
+        shown: holds,
+        check: async () => {
+          now = await readNow(pathOf(read));
+          return now;
+        },
+      } : {}),
+      refused: [...refused, 'not_sent'],
+      late,
+      intent: `${method} ${url} ${body}`,
+      send: async () => {
+        began = true;
+        if (first) {
+          // Answered also when the owner has left, who is then told.
+          was = await window.SolWrites.page().read(addressOf(read), {fresh: true, scope: 'shell', noAuthRedirect: true}).catch(() => null);
+          if (!was || tooLate()) throw new window.ApiError({status: 0, url, reasonCode: 'not_sent', serverMessage: unsentText});
+          first(was);
+        }
+        went = true;
+        known = null;
+        doubts.delete(subject);
+        return ctx.read(url, {
+          method,
+          ...(body ? {body, headers: {'Content-Type': 'application/json'}} : {}),
+          noAuthRedirect: true,
+        }).catch((err) => {
+          // The change landed even though the answer is an error.
+          if (err?.reasonCode === 'settings_saved_unlogged') return {unlogged: err};
+          throw err;
+        });
+      },
+    });
+    async function ending({state: ended, value, error, earlier}) {
+      if (ended === 'dropped') return null;
+      const unsent = began && !went;
+      // The browser can send a request twice, and the second copy finds that it
+      // is done already. One that finds the journal busy with the first is why
+      // no change lists that as refused.
+      if (ended === 'refused' && went && shown && error?.reasonCode === 'invalid_operation_for_state') {
+        const found = await api(pathOf(read)).catch(() => null);
+        if (found && holds(found)) return made(found, false);
+      }
+      if (!unsent && (ended === 'refused' || ended === 'denied')) throw requestError(error, error?.payload);
+      if (ended !== 'saved') {
+        const unsettled = unsent ? 'not_sent' : ended;
+        throw Object.assign(new Error(window.SolWrites.unsettledText(unsettled)), {unsettled, answered: error?.reasonCode});
+      }
+      if (value?.unlogged) {
+        await rereadSettings();
+        throw requestError(value.unlogged, value.unlogged.payload);
+      }
+      if (value !== undefined) return value;
+      // A change that ended while the page was locked, or was found by another
+      // press of the same, comes without the read that shows it.
+      if (!now || !holds(now)) {
+        try {
+          now = await api(pathOf(read));
+        } catch (_err) {
+          doubt();
+          throw Object.assign(new Error(window.SolWrites.unsettledText('unconfirmed')), {unsettled: 'unconfirmed'});
+        }
+        handOn(pathOf(read), now);
+      }
+      return made(now, Boolean(earlier));
+    }
+    function doubt() {
+      const draw = (path, seen) => {
+        handOn(path, seen);
+        whileUnderway(() => told(Promise.resolve(made(seen, false)))).catch(() => {});
+      };
+      doubts.set(subject, {
+        read,
+        shown: holds,
+        found: (path, seen) => {
+          if (underway) foundMeanwhile.push(() => draw(path, seen));
+          else draw(path, seen);
+        },
+      });
+      lookForDoubts();
+    }
+    async function late(result) {
+      doubts.delete(subject);
+      await told(ending(result));
+    }
+    async function told(end) {
+      if (finish && unsure(line) && !ownerIsWriting()) {
+        await finish(end);
+        return;
+      }
+      const here = unsure(line);
+      const failure = await end.then(() => null, (err) => err);
+      if (failure && !here) {
+        window.AppServices?.notifications?.show({icon: 'triangle-alert', title: failure.message, action: THINKING_PATH});
+      }
+      await reread();
+      if (here) show(failure ? failure.message : '');
+    }
+    let result = await settle();
+    if (again && result.earlier && !within.disposed) result = await settle();
+    over = true;
+    if (result.state === 'unconfirmed' && went && shown) doubt();
+    return ending(result);
+  }
+
+  async function rereadSettings() {
+    await Promise.all([refreshProviders(), refreshKeys()].map((read) => read.catch(() => {})));
+  }
+
+  // The owner has gone to another provider or page since the press, so its own
+  // line isn't there to say how it ended.
+  function tellElsewhere(what, text) {
+    window.AppServices?.notifications?.show({
+      icon: 'triangle-alert', title: what, message: text, action: `${THINKING_PATH}#byo-setup`,
+    });
+  }
+
+  // Between a poll's reads. A page nobody sees, or one that has lost its link,
+  // waits for its return before the next one.
   function sleep(ms) {
-    return new Promise((resolve) => ctx.setTimeout(resolve, ms));
+    return new Promise((resolve) => ctx.setTimeout(() => {
+      if (!window.solContinuity.resting()) {
+        resolve();
+        return;
+      }
+      const stop = ctx.onReturn(() => {
+        stop();
+        resolve();
+      });
+    }, ms));
   }
 
   function showView(name, options = {}) {
@@ -1434,6 +1868,7 @@ window.SolViews.register('thinking', { mount: (ctx) => {
       });
       refreshSchedule().catch(() => {});
     }
+    if (target !== 'confidential-setup') state.confidentialError = '';
     if (target !== 'byo-setup') {
       setHidden('byoClearKeyConfirm', true);
       stopChatGptPoll();
@@ -1473,33 +1908,6 @@ window.SolViews.register('thinking', { mount: (ctx) => {
     return views.has(hash) ? hash : 'main';
   }
 
-  function encodeThinkingSegment(value) {
-    return encodeURIComponent(value);
-  }
-
-  function decodeThinkingSegment(value) {
-    try {
-      return decodeURIComponent(value);
-    } catch (_) {
-      return null;
-    }
-  }
-
-  function todayThinkingDay() {
-    if (window.JournalClock) return window.JournalClock.today();
-    const now = new Date();
-    return `${now.getFullYear()}${String(now.getMonth() + 1).padStart(2, '0')}${String(now.getDate()).padStart(2, '0')}`;
-  }
-
-  function thinkingRunsRoute({kind = 'runs', day = '', talent = '', useId = '', facet = '', facetExplicit = false}) {
-    const resolvedFacet = facetExplicit && facet ? facet : '';
-    const resolvedFacetExplicit = Boolean(resolvedFacet);
-    const key = kind === 'run-id'
-      ? `run:${useId}`
-      : `runs:${day}:${talent}:${useId}`;
-    return {kind, day, talent, useId, facet: resolvedFacet, facetExplicit: resolvedFacetExplicit, key};
-  }
-
   function currentThinkingRunsRoute(route) {
     return thinkingRunsRoute({
       ...route,
@@ -1519,40 +1927,6 @@ window.SolViews.register('thinking', { mount: (ctx) => {
     if (route.talent) parts.push(encodeThinkingSegment(route.talent));
     if (route.useId) parts.push(encodeThinkingSegment(route.useId));
     return `${parts.join('/')}${suffix}`;
-  }
-
-  function parseThinkingHash() {
-    const rawHash = window.location.hash.replace(/^#/, '');
-    const [hash, query = ''] = rawHash.split('?', 2);
-    if (!hash.startsWith('runs')) return null;
-    const params = new URLSearchParams(query);
-    const facet = params.get('facet') || '';
-    const facetExplicit = Boolean(facet);
-    const parts = hash.split('/');
-    if (parts[0] !== 'runs') return null;
-    if (parts.length === 1) return {kind: 'runs-root', key: 'runs-root'};
-    if (parts[1] === 'run') {
-      if (parts.length !== 3 || !parts[2]) return {kind: 'runs-invalid', key: 'runs-invalid'};
-      const useId = decodeThinkingSegment(parts[2]);
-      return useId
-        ? thinkingRunsRoute({kind: 'run-id', useId, facet, facetExplicit})
-        : {kind: 'runs-invalid', key: 'runs-invalid'};
-    }
-    if (parts.length < 2 || parts.length > 4 || !/^\d{8}$/.test(parts[1])) {
-      return {kind: 'runs-invalid', key: 'runs-invalid'};
-    }
-    const decoded = parts.slice(2).map(decodeThinkingSegment);
-    if (decoded.some((part) => !part)) return {kind: 'runs-invalid', key: 'runs-invalid'};
-    const [talent = '', useId = ''] = decoded;
-    if (useId && !talent) return {kind: 'runs-invalid', key: 'runs-invalid'};
-    return thinkingRunsRoute({
-      kind: 'runs',
-      day: parts[1],
-      talent,
-      useId,
-      facet,
-      facetExplicit,
-    });
   }
 
   function replaceThinkingHash(hash) {
@@ -1652,7 +2026,14 @@ window.SolViews.register('thinking', { mount: (ctx) => {
       if (!writeThinkingCache(kind, key, value, token) || !isCurrentThinkingRequest(token)) return;
       renderReady(value);
     } catch (err) {
-      if (isCurrentThinkingRequest(token)) renderFailed(err);
+      if (!isCurrentThinkingRequest(token)) return;
+      renderFailed(err);
+      if (window.readOutcome(err) !== 'transient') return;
+      const stop = ctx.onReturn(() => {
+        stop();
+        if (isCurrentThinkingRequest(token)) return loadThinkingRequest(kind, key, load, renderReady, renderFailed, shouldCache);
+        return undefined;
+      });
     } finally {
       if (isCurrentThinkingRequest(token)) state.runsInFlight[kind] = null;
     }
@@ -2332,6 +2713,7 @@ window.SolViews.register('thinking', { mount: (ctx) => {
   function renderThinkingRunsLoading() {
     const host = $('thinkingRunsContent');
     if (!host) return;
+    state.runsDrawn = null;
     host.replaceChildren();
     const message = document.createElement('p');
     message.textContent = window.JournalI18n.render('journal.window.thinking.visible.text.loading.runs');
@@ -2341,6 +2723,7 @@ window.SolViews.register('thinking', { mount: (ctx) => {
   function renderThinkingRunsFailure() {
     const host = $('thinkingRunsContent');
     if (!host) return;
+    state.runsDrawn = null;
     host.replaceChildren();
     const message = document.createElement('p');
     message.textContent = window.JournalI18n.render('journal.window.thinking.visible.text.couldn.t.load.runs');
@@ -2424,11 +2807,6 @@ window.SolViews.register('thinking', { mount: (ctx) => {
     });
   }
 
-  function thinkingDayUrl(route) {
-    const path = `/app/thinking/api/talents/${route.day}`;
-    return state.runsFacetExplicit ? `${path}?facet=${encodeURIComponent(state.runsFacet)}` : path;
-  }
-
   // The shared day control stops at today: tomorrow hasn't happened, and an
   // empty future day reads as missing processing.
   function updateThinkingRunsDayControls(route) {
@@ -2462,19 +2840,31 @@ window.SolViews.register('thinking', { mount: (ctx) => {
     }
     if (cached && !force) {
       renderThinkingRunsDay(cached, route);
+      state.runsDrawn = {key, payload: cached};
       loadThinkingUpdatedDays();
       return;
     }
-    renderThinkingRunsLoading();
+    // The same day read again keeps its list until the answer is in.
+    const drawn = state.runsDrawn?.key === key ? state.runsDrawn.payload : null;
+    if (drawn) renderThinkingRunsDay(drawn, route);
+    else renderThinkingRunsLoading();
     loadThinkingRequest(
       'day',
       key,
-      () => ctx.read(thinkingDayUrl(route)),
+      () => ctx.read(thinkingDayUrl(route.day, state.runsFacetExplicit ? state.runsFacet : '')),
       (payload) => {
+        if (drawn) setThinkingStatus('thinkingRunsStatus', '');
         renderThinkingRunsDay(payload, route);
+        state.runsDrawn = {key, payload};
         loadThinkingUpdatedDays();
       },
-      renderThinkingRunsFailure,
+      (err) => {
+        if (!drawn || window.readOutcome(err) !== 'transient') {
+          renderThinkingRunsFailure();
+          return;
+        }
+        setThinkingStatus('thinkingRunsStatus', window.JournalI18n.render('journal.window.thinking.visible.text.couldn.t.load.runs'));
+      },
       (payload) => !thinkingDayHasRunningRun(payload),
     );
   }
@@ -2682,7 +3072,7 @@ window.SolViews.register('thinking', { mount: (ctx) => {
     loadThinkingRequest(
       'run',
       key,
-      () => ctx.read(`/app/thinking/api/run/${encodeThinkingSegment(route.useId)}?presentation=owner`),
+      () => ctx.read(thinkingRunUrl(route.useId)),
       (run) => {
         if (run?.reason_code === 'talent_run_pending') {
           renderThinkingRunPending(route);
@@ -3127,6 +3517,12 @@ window.SolViews.register('thinking', { mount: (ctx) => {
     state.chatgpt.notice = buildNotice(key, { tone, owner, holdCard });
   }
 
+  // A failed change's notice, in the shared words when nobody knows how it ended.
+  function setChatGptFailure(err, key, options) {
+    setChatGptNotice(key, options);
+    if (err?.unsettled) state.chatgpt.notice.text = err.message;
+  }
+
   function clearChatGptNotice(force = false) {
     if (!force && state.chatgpt.notice?.owner) return;
     state.chatgpt.notice = null;
@@ -3376,7 +3772,17 @@ window.SolViews.register('thinking', { mount: (ctx) => {
   }
 
   async function requestBrainCheck() {
-    const response = await api('api/brain/check', {method: 'POST', body: '{}'});
+    let response;
+    try {
+      // This only asks for a new check and saves nothing, so it may be sent
+      // again. The page asks for one by itself too, where no question belongs.
+      response = await api('api/brain/check', {method: 'POST', body: '{}'});
+    } catch (err) {
+      // Only the journal gives a reason. Without one the reply was lost and the
+      // check may still run, so its result is looked for.
+      if (!err?.reasonCode && !(err?.status < 500)) followBrainCheck({newEvidence: true});
+      throw err;
+    }
     if (response.brain) state.providers.brain = response.brain;
     renderGlance();
     followBrainCheck({newEvidence: true});
@@ -3554,8 +3960,8 @@ window.SolViews.register('thinking', { mount: (ctx) => {
 
     setMessage(
       'confidentialLaneOperation',
-      lines.operation,
-      lines.operationTone,
+      state.confidentialError || lines.operation,
+      state.confidentialError ? 'error' : lines.operationTone,
     );
     setText('confidentialNotice', lines.notice.text);
     setHidden('confidentialNotice', lines.notice.hidden);
@@ -3864,6 +4270,7 @@ window.SolViews.register('thinking', { mount: (ctx) => {
   }
 
   function changeByoProvider(provider) {
+    state.byoKeyFailure = null;
     clearByoModelResolutionTargets();
     setSelectedByoProvider(provider);
     resetByoDraft();
@@ -4039,6 +4446,7 @@ window.SolViews.register('thinking', { mount: (ctx) => {
       'registration_refused',
       'storage',
       'plan_usage_not_granted',
+      'sign_out_failed',
     ];
     const showStartOver = !signedIn && startOverKeys.includes(state.chatgpt.notice?.key);
     setHidden('chatgptCardStartOver', !showStartOver);
@@ -4051,8 +4459,9 @@ window.SolViews.register('thinking', { mount: (ctx) => {
     setText('chatgptPendingHeading', chatgptText.pending_heading || '');
     setText('chatgptPendingSub', chatgptText.pending_sub || '');
     setHidden('chatgptPendingSub', !automaticReturn);
-    setText('chatgptPendingNotice', state.chatgpt.pendingNotice || '');
-    setHidden('chatgptPendingNotice', !state.chatgpt.pendingNotice);
+    const pendingNotice = [state.chatgpt.pendingNotice, state.chatgpt.attempt?.unsettled].filter(Boolean).join('\n');
+    setText('chatgptPendingNotice', pendingNotice);
+    setHidden('chatgptPendingNotice', !pendingNotice);
     const liveStatusKey = state.chatgpt.liveStatus || 'pending_status';
     setText('chatgptPendingStatus', chatgptText[liveStatusKey] || '');
     setButtonText('chatgptReopen', chatgptText.reopen || '');
@@ -4269,7 +4678,9 @@ window.SolViews.register('thinking', { mount: (ctx) => {
 
     writeDisabled($('byoSaveKey'), false);
     writeDisabled($('byoClearKey'), !configured);
-    if (pasteMode && validation && validation.valid === false) {
+    if (pasteMode && state.byoKeyFailure?.provider === provider) {
+      setMessage('byoKeyStatus', state.byoKeyFailure.text, 'error');
+    } else if (pasteMode && validation && validation.valid === false) {
       setMessage(
         'byoKeyStatus',
         byoFailureCopy(validation.reason_code, providerLabel(provider)),
@@ -4360,27 +4771,35 @@ window.SolViews.register('thinking', { mount: (ctx) => {
   async function setByoThinkingBudget(budget) {
     const tuning = copy.byo_setup?.tuning || {};
     setMessage('byoTuningStatus', '');
-    try {
-      await api('/app/settings/api/config', {
-        method: 'PUT',
-        body: JSON.stringify({
-          section: 'providers',
-          data: {byo_thinking_budget: budget},
-        }),
-      });
-    } catch (err) {
-      // The write never landed, so the saved setting is unchanged.
-      setMessage('byoTuningStatus', err.message, 'error');
+    const finish = async (end) => {
+      try {
+        if (!await end) return;
+      } catch (err) {
+        setMessage('byoTuningStatus', err.message, 'error');
+        renderByo();
+        return;
+      }
+      // Known now, also when the read behind it gets no answer.
+      state.providers.byo_thinking_budget = budget;
       renderByo();
-      return;
-    }
-    try {
-      await refreshProviders();
-    } catch (err) {
-      setMessage('byoTuningStatus', err.message, 'error');
-      return;
-    }
-    setMessage('byoTuningStatus', tuning.saved || '', 'ok');
+      await refreshProviders().catch(() => {});
+      setMessage('byoTuningStatus', tuning.saved || '', 'ok');
+    };
+    await finish(change('/app/settings/api/config', {
+      method: 'PUT',
+      body: JSON.stringify({
+        section: 'providers',
+        data: {byo_thinking_budget: budget},
+      }),
+      subject: 'thinking-budget',
+      kind: 'budget',
+      repeatable: true,
+      refused: [400],
+      read: 'api/providers',
+      shown: (now) => (Number(now.byo_thinking_budget) || 0) === budget,
+      line: 'byoTuningStatus',
+      finish,
+    }));
   }
 
   function openGoogleModelResolutionGuidance(guidance) {
@@ -4835,48 +5254,62 @@ window.SolViews.register('thinking', { mount: (ctx) => {
   async function saveLocalSchedule() {
     if (!state.scheduleDraft) return;
     const draft = state.scheduleDraft;
+    const sent = JSON.stringify(draft);
     const deferred = draft.mode === 'deferred';
     if (deferred && draft.windowEnabled && draft.start === draft.end) {
       renderLocalSchedule();
       return;
     }
     setMessage('localScheduleStatus', '');
-    try {
-      await api('/app/settings/api/config', {
-        method: 'PUT',
-        body: JSON.stringify({
-          section: 'processing',
-          data: {
-            mode: deferred ? 'deferred' : 'realtime',
-            gate: {
-              time_window: {
-                enabled: draft.windowEnabled,
-                start: draft.start,
-                end: draft.end,
-              },
-              display_powersave: {
-                enabled: draft.displayEnabled,
-              },
+    const finish = async (end) => {
+      try {
+        if (!await end) return;
+      } catch (err) {
+        setMessage(
+          'localScheduleStatus',
+          err?.message || window.JournalI18n.render('journal.window.thinking.schedule.save.error'),
+          'error',
+        );
+        return;
+      }
+      // What the owner changed while it was being saved is still to be saved.
+      if (JSON.stringify(state.scheduleDraft) === sent) state.scheduleDirty = false;
+      await Promise.all([
+        refreshSchedule().catch(() => {}),
+        refreshLocalRuntime({autoResume: true}).catch(() => {}),
+      ]);
+      setMessage('localScheduleStatus', window.JournalI18n.render('journal.window.thinking.schedule.saved'), 'ok');
+    };
+    await finish(change('/app/settings/api/config', {
+      method: 'PUT',
+      body: JSON.stringify({
+        section: 'processing',
+        data: {
+          mode: deferred ? 'deferred' : 'realtime',
+          gate: {
+            time_window: {
+              enabled: draft.windowEnabled,
+              start: draft.start,
+              end: draft.end,
             },
-            unload_when_idle: draft.unloadWhenIdle,
-            pause_on_battery: draft.pauseOnBattery,
+            display_powersave: {
+              enabled: draft.displayEnabled,
+            },
           },
-        }),
-      });
-    } catch (err) {
-      setMessage(
-        'localScheduleStatus',
-        err?.message || window.JournalI18n.render('journal.window.thinking.schedule.save.error'),
-        'error',
-      );
-      return;
-    }
-    state.scheduleDirty = false;
-    await Promise.all([
-      refreshSchedule().catch(() => {}),
-      refreshLocalRuntime({autoResume: true}).catch(() => {}),
-    ]);
-    setMessage('localScheduleStatus', window.JournalI18n.render('journal.window.thinking.schedule.saved'), 'ok');
+          unload_when_idle: draft.unloadWhenIdle,
+          pause_on_battery: draft.pauseOnBattery,
+        },
+      }),
+      subject: 'processing-schedule',
+      kind: 'schedule',
+      repeatable: true,
+      refused: [400],
+      read: 'api/schedule',
+      shown: (now) => JSON.stringify(scheduleDraftFromPayload(now)) === sent,
+      line: 'localScheduleStatus',
+      finish,
+      reread: () => refreshSchedule().catch(() => {}),
+    }));
   }
 
   // A field shows the journal's saved value when that value changes. Until
@@ -5004,10 +5437,14 @@ window.SolViews.register('thinking', { mount: (ctx) => {
     renderLaneSwitch();
   }
 
-  async function refreshProvidersPayload() {
+  function providersPath() {
     const model = $('localModelSelect')?.value;
     const suffix = model ? `?local_model=${encodeURIComponent(model)}` : '';
-    return api(`api/providers${suffix}`);
+    return `api/providers${suffix}`;
+  }
+
+  async function refreshProvidersPayload() {
+    return api(providersPath());
   }
 
   async function refreshProviders({confirmAudio = false} = {}) {
@@ -5035,7 +5472,7 @@ window.SolViews.register('thinking', { mount: (ctx) => {
     for (let attempt = 0; attempt < 100 && localAwaitingConfirmation(); attempt += 1) {
       await sleep(pollIntervalMs * 2);
       if (generation !== state.localConfirmGeneration) return;
-      await refreshProviders();
+      await pollRead(refreshProviders, () => {});
     }
   }
 
@@ -5094,10 +5531,18 @@ window.SolViews.register('thinking', { mount: (ctx) => {
   async function refreshLocalAvailability() {
     const model = $('localModelSelect')?.value || '';
     const suffix = model ? `?model=${encodeURIComponent(model)}` : '';
+    // Another model can be picked before this one's answer is in.
+    const stillAsked = () => model === ($('localModelSelect')?.value || '');
     try {
-      state.localAvailability = await api(`api/local/availability${suffix}`);
+      const availability = await api(`api/local/availability${suffix}`);
+      if (stillAsked()) {
+        state.localAvailability = availability;
+        state.localAvailabilityModel = model;
+      }
     } catch (error) {
-      state.localAvailability = {available: false, reason_code: 'availability_unavailable'};
+      if (stillAsked() && !(error?.missed && state.localAvailabilityModel === model)) {
+        state.localAvailability = {available: false, reason_code: 'availability_unavailable'};
+      }
       throw error;
     } finally {
       renderAll();
@@ -5138,6 +5583,10 @@ window.SolViews.register('thinking', { mount: (ctx) => {
       intervalMs: pollIntervalMs,
       maxElapsedMs: confidentialPollMaxMs,
       initialStatus,
+      onMissed: (err) => {
+        if (generation !== state.confidentialPollGeneration) return;
+        setMessage('confidentialLaneOperation', copy.byo_setup?.chatgpt?.poll_failed || err.message);
+      },
     })
       .then((payload) => {
         if (generation !== state.confidentialPollGeneration) return;
@@ -5160,7 +5609,7 @@ window.SolViews.register('thinking', { mount: (ctx) => {
             }
           },
           stopPoll: stopConfidentialPoll,
-          showError: (message) => setMessage('confidentialLaneOperation', message, 'error'),
+          showError: showConfidentialError,
           error: err,
         });
       });
@@ -5206,10 +5655,16 @@ window.SolViews.register('thinking', { mount: (ctx) => {
     return pollLocalRuntimeUntilStable({
       fetchStatus: fetchLocalRuntime,
       sleepFn: sleep,
-      applyStatus: (status) => applyLocalRuntime(status, generation),
+      applyStatus: (status) => {
+        if (generation === state.runtimePollGeneration) localPollAnswered();
+        applyLocalRuntime(status, generation);
+      },
       isCurrent: () => generation === state.runtimePollGeneration,
       intervalMs: pollIntervalMs,
       initialStatus,
+      onMissed: (err) => {
+        if (generation === state.runtimePollGeneration) localPollMissed(err);
+      },
     })
       .then(() => {
         if (generation === state.runtimePollGeneration) stopRuntimePoll();
@@ -5243,7 +5698,9 @@ window.SolViews.register('thinking', { mount: (ctx) => {
     try {
       status = await fetchLocalRuntime();
     } catch (err) {
-      markLocalRuntimeStale();
+      // What was read before stays when this read got no answer.
+      if (!err?.missed || !state.providers.local_runtime) markLocalRuntimeStale();
+      else if (autoResume) startRuntimePoll();
       throw err;
     }
     applyLocalRuntime(status);
@@ -5270,10 +5727,16 @@ window.SolViews.register('thinking', { mount: (ctx) => {
     return pollLocalInstallUntilTerminal({
       fetchStatus: () => fetchInstallStatus(model),
       sleepFn: sleep,
-      applyStatus: (status) => applyLocalInstallStatus(status, generation),
+      applyStatus: (status) => {
+        if (generation === state.installPollGeneration) localPollAnswered();
+        applyLocalInstallStatus(status, generation);
+      },
       isCurrent: () => generation === state.installPollGeneration,
       intervalMs: pollIntervalMs,
       initialStatus,
+      onMissed: (err) => {
+        if (generation === state.installPollGeneration) localPollMissed(err);
+      },
     })
       .then((status) => {
         if (generation !== state.installPollGeneration) return;
@@ -5308,7 +5771,15 @@ window.SolViews.register('thinking', { mount: (ctx) => {
 
   async function refreshInstallStatus({autoResume = false} = {}) {
     const generation = state.installPollGeneration;
-    const status = await fetchInstallStatus();
+    let status;
+    try {
+      status = await fetchInstallStatus();
+    } catch (err) {
+      if (err?.missed && autoResume && generation === state.installPollGeneration && installIsInFlight(state.install)) {
+        startInstallPoll(state.install);
+      }
+      throw err;
+    }
     if (!applyLocalInstallStatus(status, generation)) return status;
     if (installIsInFlight(status) && autoResume) {
       startInstallPoll(status);
@@ -5318,21 +5789,51 @@ window.SolViews.register('thinking', { mount: (ctx) => {
     return status;
   }
 
-  async function switchLane(lane) {
-    const payload = {lane};
-    if (lane === 'byo') {
-      payload.provider = laneProvider('byo');
-    }
-    const nextProviders = await api('api/providers', {
+  // What the journal answers before it touches the saved choice.
+  const providerRefusals = [400, 'chatgpt_sign_in_required', 'chatgpt_not_eligible', 'model_not_found', 'model_missing'];
+
+  // Every choice of what thinks sets the same one thing.
+  // `late` is what `change` needs to draw an ending that comes afterwards.
+  function chooseProvider(payload, shown, late) {
+    return change('api/providers', {
       method: 'PUT',
       body: JSON.stringify(payload),
+      subject: 'chosen-provider',
+      kind: 'provider',
+      repeatable: true,
+      refused: providerRefusals,
+      read: 'api/providers',
+      shown,
+      ...late,
     });
-    applyProvidersState(nextProviders);
-    renderAll();
-    followBrainCheck();
   }
 
-  async function activateLane(target) {
+  // Answers whether the lane is on by now. It isn't when something else was
+  // chosen meanwhile.
+  async function switchLane(lane, provider = laneProvider(lane), {finish, ...late} = {}) {
+    const payload = {lane};
+    if (lane === 'byo') payload.provider = provider;
+    const applied = async (end) => {
+      const nextProviders = await end;
+      if (!nextProviders) return false;
+      applyProvidersState(nextProviders);
+      renderAll();
+      followBrainCheck();
+      return true;
+    };
+    return applied(chooseProvider(payload, (now) => now.active_lane?.lane === lane
+      && (lane !== 'byo' || now.active?.provider === provider), {...late, finish: (end) => finish(applied(end))}));
+  }
+
+  // The page a press was made on, asked again once its reply is in: an owner
+  // who has gone somewhere else since is left there.
+  function pageOfPress() {
+    const hash = window.location.hash;
+    return () => window.location.hash === hash;
+  }
+
+  // Tells a failure itself: `fail` puts it on `line`.
+  async function activateLane(target, line, fail) {
     const brain = activeBrain();
     if (brain.kind !== 'none' && brain.kind !== target && laneIsUsable(target)) {
       state.pendingSwitchTarget = target;
@@ -5340,54 +5841,99 @@ window.SolViews.register('thinking', { mount: (ctx) => {
       showView('lane-switch');
       return;
     }
-    try {
-      await switchLane(target);
-    } catch (err) {
-      throw target === 'local' ? localSetupRefusal(err, 'activate') : err;
-    }
-    if (target === 'local') {
-      await refreshLocalRuntime({autoResume: true});
-      showView('local-setup');
-      return;
-    }
-    showView('main');
+    const stillHere = pageOfPress();
+    if (target === 'local') clearLocalSetupError();
+    const finish = async (end) => {
+      try {
+        if (!await end) return;
+      } catch (err) {
+        fail(target === 'local' ? localSetupRefusal(err, 'activate') : err);
+        return;
+      }
+      if (target === 'local') {
+        clearLocalSetupError();
+        // It is on by now; the setup page reads this again and says if it can't.
+        await refreshLocalRuntime({autoResume: true}).catch(() => {});
+        if (stillHere()) showView('local-setup');
+        return;
+      }
+      if (stillHere()) showView('main');
+    };
+    await finish(switchLane(target, undefined, {line, finish}));
   }
 
-  async function enableConfidential() {
-    // The press is the turn-on's write and its first draw; the poll that
-    // follows it is not, so focus moves when the turn-on has started.
-    const started = await pressing($('confidentialEnable'), () => [$('confidentialLaneOperationLink')], async () => {
-      setMessage('confidentialLaneOperation', '');
-      let start;
-      try {
-        start = await api('api/confidential/enable', {method: 'POST'});
-      } catch (err) {
-        setMessage('confidentialLaneOperation', err.message, 'error');
-        // Busy means a turn-on this page didn't know about is open: re-read it so
-        // its "continue in browser" link shows beside the line.
-        if (err.reasonCode === 'service_busy') refreshProviders().catch(() => {});
-        return false;
-      }
-      if (state.providers.active_lane) {
-        state.providers.active_lane.confidential_operation = start?.operation || null;
-        renderAll();
-      }
-      openConsentTab(start?.operation);
-      return true;
-    });
-    if (!started) return;
+  function turnOnIsOpen() {
+    return !confidentialOperationIsTerminal(state.providers.active_lane?.confidential_operation);
+  }
+
+  // Reads again what the journal says of a turn-on, and follows one that is open.
+  async function followOpenTurnOn() {
+    await refreshProviders();
+    if (!turnOnIsOpen()) return;
+    showConfidentialError('');
+    renderAll();
+    await followTurnOn();
+  }
+
+  async function followTurnOn() {
     const completed = await startConfidentialPoll();
     if (completed && confidentialEnableNeedsRecheck(completed.active_lane)) {
       try {
         await refreshConfidentialReadiness();
       } catch (err) {
-        setMessage('confidentialLaneOperation', err.message, 'error');
+        showConfidentialError(err.message);
       }
     }
   }
 
+  async function enableConfidential() {
+    // Whether there is a turn-on to follow.
+    const begun = async (end, opens) => {
+      let start;
+      try {
+        start = await end;
+      } catch (err) {
+        // A turn-on this page didn't know about may be open. Then its own line,
+        // its "continue in browser" link and how it ends show instead.
+        await refreshProviders().catch(() => {});
+        if (turnOnIsOpen()) return true;
+        showConfidentialError(err.message);
+        return false;
+      }
+      if (!start) return false;
+      showConfidentialError('');
+      if (state.providers.active_lane) {
+        state.providers.active_lane.confidential_operation = start?.operation || null;
+        renderAll();
+      }
+      if (opens) openConsentTab(start?.operation);
+      return true;
+    };
+    // The press is the turn-on's write and its first draw; the poll that
+    // follows it is not, so focus moves when the turn-on has started.
+    const started = await pressing($('confidentialEnable'), () => [$('confidentialLaneOperationLink')], async () => {
+      showConfidentialError('');
+      return begun(change('api/confidential/enable', {
+        subject: 'confidential',
+        kind: 'turn-on',
+        refused: [400],
+        read: 'api/providers',
+        first: () => {},
+        shown: (now, was) => Boolean(now.active_lane?.confidential_operation)
+          && JSON.stringify(now.active_lane.confidential_operation) !== JSON.stringify(was.active_lane?.confidential_operation),
+        made: (now) => ({operation: now.active_lane.confidential_operation}),
+        line: 'confidentialLaneOperation',
+        show: showConfidentialError,
+        // No window opens by itself so long after the press; its link shows.
+        finish: async (end) => { if (await begun(end, false)) followTurnOn(); },
+        reread: () => followOpenTurnOn().catch(() => {}),
+      }), true);
+    });
+    if (started) await followTurnOn();
+  }
+
   async function recheckConfidential() {
-    setMessage('confidentialLaneOperation', '');
+    showConfidentialError('');
     await refreshConfidentialReadiness();
   }
 
@@ -5575,14 +6121,34 @@ window.SolViews.register('thinking', { mount: (ctx) => {
   }
 
   async function disableConfidential(receiptText) {
-    await api('api/confidential/disable', {method: 'POST'});
-    await Promise.all([refreshProviders(), refreshKeys(), refreshLocalAvailability()]);
-    showView('main');
-    const receipt = receiptText || confidentialFallbackInfo().receipt;
-    if ($('confidentialOffReceipt') && receipt) {
-      setText('confidentialOffReceiptText', receipt);
-      setHidden('confidentialOffReceipt', false);
-    }
+    const stillHere = pageOfPress();
+    showConfidentialError('');
+    const finish = async (end) => {
+      if (!await end) return;
+      showConfidentialError('');
+      // It is off, whatever these reads answer.
+      await Promise.all([refreshProviders(), refreshKeys(), refreshLocalAvailability()].map((read) => read.catch(() => {})));
+      if (stillHere()) showView('main');
+      const receipt = receiptText || confidentialFallbackInfo().receipt;
+      if ($('confidentialOffReceipt') && receipt) {
+        setText('confidentialOffReceiptText', receipt);
+        setHidden('confidentialOffReceipt', false);
+      }
+    };
+    // Nothing is listed as refused: a turn-on still running is stopped before
+    // anything else, so an error can follow that.
+    await finish(change('api/confidential/disable', {
+      subject: 'confidential',
+      kind: 'turn-off',
+      repeatable: true,
+      read: 'api/providers',
+      shown: (now) => Boolean(now.active_lane) && !now.active_lane.confidential_enabled
+        && !now.active_lane.confidential_provenance_configured,
+      line: 'confidentialLaneOperation',
+      show: showConfidentialError,
+      finish: (end) => finish(end).then(() => setHidden('confidentialDisableConfirm', true), (err) => showConfidentialError(err.message)),
+      reread: () => followOpenTurnOn().catch(() => {}),
+    }));
   }
 
   async function setConfidentialAudio(enabled) {
@@ -5590,13 +6156,38 @@ window.SolViews.register('thinking', { mount: (ctx) => {
       renderConfidentialTrust();
       return;
     }
-    setMessage('confidentialLaneOperation', '');
+    showConfidentialError('');
     const active = activeLanePayload();
     const data = {confidential_audio: enabled};
     if (Object.prototype.hasOwnProperty.call(active, 'speech_backend')) {
       data.backend = enabled ? 'confidential'
         : (['parakeet', 'parakeet-cpp'].includes(active.speech_backend) ? active.speech_backend : 'parakeet');
     }
+    const finish = async (end) => {
+      try {
+        if (!await end) return;
+      } catch (err) {
+        // Show what is saved beside the reason.
+        showConfidentialError(err.message);
+        try {
+          await refreshProviders({confirmAudio: true});
+        } catch (readError) {
+          confidentialAudio.known = false;
+        }
+        return;
+      }
+      showConfidentialError('');
+      try {
+        await refreshProviders({confirmAudio: true});
+      } catch (_err) {
+        // It was saved, so the choice is known without this read.
+        if (state.providers.active_lane) {
+          state.providers.active_lane.confidential_audio = !!enabled;
+          if (data.backend) state.providers.active_lane.speech_backend = data.backend;
+          confidentialAudio.known = true;
+        }
+      }
+    };
     confidentialAudio.busy = true;
     confidentialAudio.choice = !!enabled;
     confidentialAudio.known = false;
@@ -5604,34 +6195,31 @@ window.SolViews.register('thinking', { mount: (ctx) => {
     stopConfidentialPoll();
     renderConfidentialTrust();
     try {
-      try {
-        await api('/app/settings/api/config', {
-          method: 'PUT',
-          body: JSON.stringify({
-            section: 'transcribe',
-            data,
-          }),
-        });
-      } catch (err) {
-        // An interrupted answer can follow a successful write. Re-read the choice.
-        try {
-          await refreshProviders({confirmAudio: true});
-        } catch (readError) {
-          confidentialAudio.known = false;
-        }
-        setMessage('confidentialLaneOperation', err.message, 'error');
-        return;
-      }
-      try {
-        await refreshProviders({confirmAudio: true});
-      } catch (err) {
-        confidentialAudio.known = false;
-        setMessage('confidentialLaneOperation', err.message, 'error');
-      }
+      await finish(change('/app/settings/api/config', {
+        method: 'PUT',
+        body: JSON.stringify({
+          section: 'transcribe',
+          data,
+        }),
+        subject: 'confidential-audio',
+        kind: 'audio',
+        repeatable: true,
+        refused: [400],
+        read: 'api/providers',
+        shown: (now) => now.active_lane?.confidential_audio === !!enabled
+          && (!data.backend || now.active_lane.speech_backend === data.backend),
+        line: 'confidentialLaneOperation',
+        show: showConfidentialError,
+        finish: (end) => finish(end).then(renderConfidentialTrust),
+        // The toggle can be used once a read has said where audio goes.
+        reread: () => followOpenTurnOn().catch(() => {}),
+      }));
     } finally {
       confidentialAudio.busy = false;
       renderConfidentialTrust();
     }
+    // A turn-on that was being followed when this was pressed still is.
+    if (turnOnIsOpen()) followTurnOn();
   }
 
   function refreshActiveBrainFromByo(provider, model) {
@@ -5679,75 +6267,145 @@ window.SolViews.register('thinking', { mount: (ctx) => {
     return 'model_failed';
   }
 
-  async function saveByoKey() {
+  // Kept until the next press or provider, so a read's draw doesn't take it away.
+  function showKeyFailure(text) {
+    state.byoKeyFailure = text ? {provider: selectedByoProvider(), text} : null;
+    setMessage('byoKeyStatus', text, text ? 'error' : '');
+  }
+
+  function saveByoKey() {
     const provider = laneProvider('byo');
     const value = $('byoKeyInput')?.value || '';
-    const result = await runByoKeyCheckFlow({
-      apiFn: api,
-      applyKeys: async (keys) => {
-        state.keys = keys;
-        delete state.byoModelStatus[provider];
-        delete state.byoModelVerified[provider];
-        delete state.byoKeyOverride[provider];
-        if (state.providers?.active?.provider === provider) {
-          try {
-            const providers = await refreshProvidersPayload();
-            applyProvidersState(providers);
-          } catch (err) {
-            state.byoModelStatus[provider] = {
-              model: preselectByoModel(provider, state.providers),
-              kind: 'error',
-              message: err?.message || '',
-            };
+    return saveKeyOf(provider, value, api, () => change('api/keys', {
+      method: 'PUT',
+      body: JSON.stringify({env_var: providerEnv[provider], value}),
+      subject: `key:${provider}`,
+      repeatable: true,
+      refused: [400],
+      // The journal asks the provider about the key once more before it saves.
+      limitMs: 120000,
+      read: 'api/keys',
+      first: () => {},
+      // A key put in another's place can't be told from it: when a key was
+      // checked moves with every check of the one that is there.
+      shown: (now, was) => was.api_keys?.[provider] !== true && now.api_keys?.[provider] === true,
+      // An earlier press that shows as a key may have been another's.
+      again: true,
+      line: 'byoKeyStatus',
+      show: showKeyFailure,
+      // The key was checked before it went.
+      finish: (end) => saveKeyOf(provider, value, async () => ({valid: true}), () => end).catch((err) => showKeyFailure(err.message)),
+    }));
+  }
+
+  async function saveKeyOf(provider, value, checkFn, saveFn) {
+    const envVar = providerEnv[provider];
+    const stillHere = () => selectedByoProvider() === provider && state.byoMode === 'paste';
+    state.byoKeyFailure = null;
+    let result;
+    try {
+      result = await runByoKeyCheckFlow({
+        apiFn: checkFn,
+        saveFn,
+        stillHere,
+        applyKeys: async (keys) => {
+          state.keys = keys;
+          delete state.byoModelStatus[provider];
+          delete state.byoModelVerified[provider];
+          delete state.byoKeyOverride[provider];
+          if (state.providers?.active?.provider === provider) {
+            try {
+              const providers = await refreshProvidersPayload();
+              applyProvidersState(providers);
+            } catch (err) {
+              state.byoModelStatus[provider] = {
+                model: preselectByoModel(provider, state.providers),
+                kind: 'error',
+                message: err?.message || '',
+              };
+            }
           }
-        }
-      },
-      provider,
-      providerName: providerLabel(provider),
-      envVar: providerEnv[provider],
-      value,
-      text: copy.byo_setup || {},
-      providersPayload: state.providers,
-      setMode: (mode) => {
-        state.byoMode = mode;
-      },
-      selectModel: (model) => {
-        state.byoSelectedModel = model;
-      },
-      resetDraft: resetByoDraft,
-      renderFn: renderByo,
-      showStatus: (message, tone) => setMessage('byoKeyStatus', message, tone),
-    });
+        },
+        provider,
+        providerName: providerLabel(provider),
+        envVar,
+        value,
+        text: copy.byo_setup || {},
+        providersPayload: state.providers,
+        setMode: (mode) => {
+          state.byoMode = mode;
+        },
+        selectModel: (model) => {
+          state.byoSelectedModel = model;
+        },
+        resetDraft: resetByoDraft,
+        renderFn: renderByo,
+        showStatus: (message, tone) => setMessage('byoKeyStatus', message, tone),
+      });
+    } catch (err) {
+      if (stillHere()) throw err;
+      tellElsewhere(providerLabel(provider), err.message);
+      return;
+    }
+    if (result.status === 'moved') {
+      if (result.failure) tellElsewhere(providerLabel(provider), result.failure);
+      return;
+    }
     if (result.status === 'invalid' && state.byoKeyOverride?.[provider]) {
       state.byoKeyOverride[provider].reasonCode = result.validation?.reason_code || state.byoKeyOverride[provider].reasonCode;
     }
-    if (result.status !== 'empty' && $('byoKeyInput')) $('byoKeyInput').value = '';
+    // Saved or turned down, the key is done with; anything typed since isn't.
+    if (result.done && $('byoKeyInput')?.value === value) $('byoKeyInput').value = '';
   }
 
   async function clearByoKey() {
     const provider = laneProvider('byo');
-    const result = await api('api/keys', {
+    const stillHere = () => selectedByoProvider() === provider;
+    state.byoKeyFailure = null;
+    const finish = async (end) => {
+      let result;
+      try {
+        result = await end;
+      } catch (err) {
+        if (stillHere()) throw err;
+        tellElsewhere(providerLabel(provider), err.message);
+        return;
+      }
+      if (!result) return;
+      state.byoKeyFailure = null;
+      state.keys = result;
+      delete state.byoModelStatus[provider];
+      delete state.byoModelVerified[provider];
+      delete state.byoKeyOverride[provider];
+      if (state.providers.byo_models) delete state.providers.byo_models[provider];
+      if (state.providers.confidential_fallback?.prior_provider === provider) {
+        state.providers.confidential_fallback.prior_provider = null;
+        setHidden('confidentialDisableConfirm', true);
+      }
+      if (provider === 'google') {
+        clearByoModelResolutionTargets();
+        state.providers.configuration_guidance = null;
+      }
+      if (stillHere()) {
+        resetByoDraft();
+        state.byoMode = 'paste';
+        if ($('byoKeyInput')) $('byoKeyInput').value = '';
+      }
+      renderAll();
+      await refreshProviders().catch(() => {});
+    };
+    await finish(change('api/keys', {
       method: 'PUT',
       body: JSON.stringify({env_var: providerEnv[provider], value: ''}),
-    });
-    state.keys = result;
-    delete state.byoModelStatus[provider];
-    delete state.byoModelVerified[provider];
-    delete state.byoKeyOverride[provider];
-    if (state.providers.byo_models) delete state.providers.byo_models[provider];
-    if (state.providers.confidential_fallback?.prior_provider === provider) {
-      state.providers.confidential_fallback.prior_provider = null;
-      setHidden('confidentialDisableConfirm', true);
-    }
-    if (provider === 'google') {
-      clearByoModelResolutionTargets();
-      state.providers.configuration_guidance = null;
-    }
-    resetByoDraft();
-    state.byoMode = 'paste';
-    if ($('byoKeyInput')) $('byoKeyInput').value = '';
-    renderAll();
-    await refreshProviders();
+      subject: `key:${provider}`,
+      repeatable: true,
+      refused: [400],
+      read: 'api/keys',
+      shown: (now) => now.api_keys?.[provider] === false,
+      line: 'byoKeyStatus',
+      show: showKeyFailure,
+      finish: (end) => finish(end).then(() => setHidden('byoClearKeyConfirm', true), (err) => showKeyFailure(err.message)),
+    }));
   }
 
   async function recheckByoKey() {
@@ -5828,12 +6486,32 @@ window.SolViews.register('thinking', { mount: (ctx) => {
     const provider = laneProvider('byo');
     const model = String(state.byoSelectedModel || '').trim();
     if (!model) return;
-    const googleModelResolutionTargets = state.byoModelResolutionTargets.slice();
+    const targets = state.byoModelResolutionTargets.slice();
+    // With confidential processing on, the model is only kept for afterwards.
+    const kept = targets.includes('confidential_prior');
+    await saveModelOf(provider, model, targets, api, (body) => chooseProvider(body, (now) => now.byo_models?.[provider] === model
+      && (kept
+        ? !(now.configuration_guidance?.[googleModelResolutionTargetsField] || []).includes('confidential_prior')
+        : now.active?.provider === provider && now.active?.model === model), {
+      line: 'byoModelStatus',
+      show: (text) => {
+        if (text) state.byoModelStatus[provider] = {model, kind: 'error', message: text};
+        else delete state.byoModelStatus[provider];
+        renderByo();
+      },
+      // The model was tried before it went.
+      finish: (end) => saveModelOf(provider, model, targets, async () => ({valid: true}), () => end),
+    }));
+  }
+
+  async function saveModelOf(provider, model, googleModelResolutionTargets, probeFn, saveFn) {
     const stillViewingModel = () => selectedByoProvider() === provider && state.byoMode === 'model';
+    const stillHere = pageOfPress();
     let result;
     try {
       result = await runByoModelSaveFlow({
-        apiFn: api,
+        apiFn: probeFn,
+        saveFn,
         applyProviders: (providers) => {
           delete state.byoModelStatus[provider];
           delete state.byoKeyOverride[provider];
@@ -5869,12 +6547,19 @@ window.SolViews.register('thinking', { mount: (ctx) => {
     }
     if (result.status === 'saved') {
       clearByoModelResolutionTargets();
-      showView('main');
+      if (stillHere() && stillViewingModel()) showView('main');
       renderAll();
       followBrainCheck();
     } else if (result.status === 'restored') {
       clearByoModelResolutionTargets();
     }
+  }
+
+  // The address as the journal keeps it: trimmed, its scheme in lower case, and
+  // without the ending every such service shares.
+  function keptEndpointUrl(url) {
+    return String(url).trim().replace(/^https?:/i, (scheme) => scheme.toLowerCase())
+      .replace(/\/+$/, '').replace(/\/v1$/, '').replace(/\/+$/, '');
   }
 
   async function saveLocalEndpoint() {
@@ -5884,27 +6569,76 @@ window.SolViews.register('thinking', { mount: (ctx) => {
     };
     const credential = $('localEndpointCredential')?.value;
     if (credential) payload.credential = credential;
-    let result;
-    let unlogged = '';
-    try {
-      result = await api('api/local/endpoint', {
-        method: 'POST',
-        body: JSON.stringify(payload),
-      });
-    } catch (err) {
-      if (err?.reasonCode !== 'settings_saved_unlogged') throw err;
-      // The endpoint was saved (api() has re-read it); finish what saving does
-      // and stay here so the owner reads what happened.
-      unlogged = err.message;
-      result = {local_endpoint: state.providers.local_override};
-    }
-    state.providers.local_override = result.local_endpoint || {};
-    if ($('localEndpointCredential')) $('localEndpointCredential').value = '';
-    setSelectedByoProvider('local');
-    state.byoMode = 'endpoint';
-    const model = (result.local_endpoint || {}).served_model_id || '';
-    await switchLane('byo');
-    await Promise.all([refreshProviders(), refreshLocalAvailability()]);
+    const picked = {provider: selectedByoProvider(), mode: state.byoMode};
+    const url = keptEndpointUrl(payload.endpoint_url);
+    const servedModel = payload.served_model_id.trim();
+    // Only the address and the model can be read back, and whether there is a
+    // credential. A new credential for the same two can't be told from the old.
+    const holds = ({local_override: kept}) => kept?.endpoint_url === url && kept.served_model_id === servedModel
+      && (!credential || kept.credential_configured === true);
+    const endpointSaved = window.JournalI18n.render('journal.window.thinking.window.state.text.endpoint.saved');
+    const useIt = async (end, {late = false} = {}) => {
+      let result;
+      let unlogged = '';
+      try {
+        result = await end;
+        if (!result) return;
+      } catch (err) {
+        if (err?.reasonCode !== 'settings_saved_unlogged') throw err;
+        // The endpoint was saved (and has been read again); finish what saving does
+        // and stay here so the owner reads what happened.
+        unlogged = err.message;
+        result = {local_endpoint: state.providers.local_override};
+      }
+      state.providers.local_override = result.local_endpoint || {};
+      if ($('localEndpointCredential') && $('localEndpointCredential').value === (credential || '')) $('localEndpointCredential').value = '';
+      if (selectedByoProvider() === picked.provider && state.byoMode === picked.mode) {
+        setSelectedByoProvider('local');
+        state.byoMode = 'endpoint';
+      }
+      // The endpoint is saved, whatever became of thinking with it.
+      const both = (err) => new Error([unlogged || endpointSaved, err.message].join('\n'));
+      let used;
+      try {
+        // Only a press sends something.
+        if (late && !(activeLanePayload().lane === 'byo' && state.providers.active?.provider === 'local')) {
+          throw new Error(window.SolWrites.unsettledText('not_sent'));
+        }
+        used = late || await switchLane('byo', 'local', {
+          line: 'localEndpointStatus',
+          finish: async (using) => {
+            try {
+              if (await using) setMessage('localEndpointStatus', unlogged || endpointSaved, unlogged ? 'error' : 'ok');
+            } catch (err) {
+              setMessage('localEndpointStatus', both(err).message, 'error');
+            }
+          },
+        });
+      } catch (err) {
+        throw both(err);
+      }
+      if (used) await checkLocalEndpoint((result.local_endpoint || {}).served_model_id || '', unlogged);
+    };
+    await useIt(change('api/local/endpoint', {
+      body: JSON.stringify(payload),
+      subject: 'own-endpoint',
+      kind: 'endpoint',
+      repeatable: true,
+      refused: [400],
+      read: 'api/providers',
+      first: () => {},
+      shown: (now, was) => holds(now) && (!credential || !holds(was)),
+      made: (now) => ({local_endpoint: now.local_override}),
+      // An earlier press that shows may have been another's credential.
+      again: Boolean(credential),
+      line: 'localEndpointStatus',
+      finish: (end) => useIt(end, {late: true}).catch((err) => setMessage('localEndpointStatus', err.message, 'error')),
+    }));
+  }
+
+  // The endpoint is saved and in use: what its model can do.
+  async function checkLocalEndpoint(model, unlogged) {
+    await Promise.all([refreshProviders(), refreshLocalAvailability()].map((read) => read.catch(() => {})));
 
     // The save is busy as the press; the two clears can't be used while its
     // check is out, and stay where they are (`disabled` would drop focus).
@@ -5969,24 +6703,41 @@ window.SolViews.register('thinking', { mount: (ctx) => {
     }
   }
 
-  async function clearLocalEndpoint() {
-    let result;
-    try {
-      result = await api('api/local/endpoint', {method: 'DELETE'});
-    } catch (err) {
-      throw localSetupRefusal(err, 'clear');
-    }
-    state.providers.local_override = result.local_endpoint || {};
-    if (selectedByoProvider() === 'local') {
-      setSelectedByoProvider(defaultByoProvider());
-      state.byoMode = 'pick';
-    }
-    setMessage('localEndpointStatus', window.JournalI18n.render('journal.window.thinking.window.state.text.endpoint.cleared'), 'ok');
-    await Promise.all([refreshProviders(), refreshLocalAvailability()]);
+  // A failure that comes afterwards goes to `line` by `fail`; `box` asked first.
+  async function clearLocalEndpoint(line, fail, box) {
+    const finish = async (end) => {
+      let result;
+      try {
+        result = await end;
+      } catch (err) {
+        throw localSetupRefusal(err, 'clear');
+      }
+      if (!result) return;
+      if (line === 'localSetupMessage') showLocalSetupError('');
+      state.providers.local_override = result.local_endpoint || {};
+      if (selectedByoProvider() === 'local') {
+        setSelectedByoProvider(defaultByoProvider());
+        state.byoMode = 'pick';
+      }
+      setMessage('localEndpointStatus', window.JournalI18n.render('journal.window.thinking.window.state.text.endpoint.cleared'), 'ok');
+      await Promise.all([refreshProviders(), refreshLocalAvailability()].map((read) => read.catch(() => {})));
+    };
+    await finish(change('api/local/endpoint', {
+      method: 'DELETE',
+      subject: 'own-endpoint',
+      kind: 'endpoint',
+      repeatable: true,
+      refused: [400],
+      read: 'api/providers',
+      shown: (now) => now.local_override?.enabled === false,
+      made: (now) => ({local_endpoint: now.local_override}),
+      line,
+      finish: (end) => finish(end).then(() => setHidden(box, true), fail),
+    }));
   }
 
   function localStartRefusalKind(err) {
-    return err?.status === 409 || err?.reasonCode === 'install_busy' ? 'busy' : 'start';
+    return err?.answered === 'install_busy' ? 'busy' : 'start';
   }
 
   async function localInstallAfterStart({startFn, fetchStatus, previousStatus}) {
@@ -5994,10 +6745,10 @@ window.SolViews.register('thinking', { mount: (ctx) => {
       return await startFn();
     } catch (err) {
       // A refusal before installer admission is already durable. Read that
-      // attempt so its known cause reaches the same page as an admitted failure.
+      // attempt so its known cause reaches the same page as an admitted failure,
+      // and setup that is running is followed, whoever started it.
       const latest = await fetchStatus().catch(() => null);
-      if (latest?.install_state === 'failed' && Number.isInteger(latest.revision)
-        && latest.revision > (Number.isInteger(previousStatus?.revision) ? previousStatus.revision : 0)) return latest;
+      if (localSetupTaken(latest, previousStatus)) return latest;
       throw localSetupRefusal(err, localStartRefusalKind(err));
     }
   }
@@ -6013,13 +6764,18 @@ window.SolViews.register('thinking', { mount: (ctx) => {
     clearLocalSetupError();
     stopInstallPoll();
     renderLocal();
-    try {
-      const model = $('localModelSelect')?.value || '';
+    const model = selectedLocalModelId();
+    // The setup there was right before this one went.
+    let before = null;
+    let skipped = false;
+    const finish = async (end) => {
+      await end.catch(() => {});
       const status = await localInstallAfterStart({
-        startFn: () => api(`api/local/bootstrap?model=${encodeURIComponent(model)}`, {method: 'POST'}),
+        startFn: () => end,
         fetchStatus: () => fetchInstallStatus(model),
-        previousStatus: state.install,
+        previousStatus: before,
       });
+      if (!status) return;
       if (status?.refused === true) {
         state.localCapability = {
           overall: 'blocked',
@@ -6028,6 +6784,7 @@ window.SolViews.register('thinking', { mount: (ctx) => {
         };
         return;
       }
+      showLocalSetupError('');
       state.install = status || null;
       renderAll();
       if (installIsInFlight(status)) {
@@ -6040,6 +6797,33 @@ window.SolViews.register('thinking', { mount: (ctx) => {
         refreshLocalAvailability(),
         refreshLocalRuntime({autoResume: true}),
       ]);
+      // The one before it had started after all, and ended as the page shows.
+      // This press started none.
+      if (skipped && !installIsInFlight(status) && status.install_state !== 'installed') {
+        showLocalSetupError(window.SolWrites.unsettledText('not_sent'));
+      }
+    };
+    try {
+      await finish(change(`api/local/bootstrap?model=${encodeURIComponent(model)}`, {
+        subject: 'local-setup',
+        kind: 'local-setup',
+        refused: [400],
+        // The installer may take a minute to say that it has started.
+        limitMs: 120000,
+        ...(model ? {
+          read: `api/local/bootstrap/status?model=${encodeURIComponent(model)}`,
+          first: (was) => { before = was; },
+          shown: (now) => localSetupTaken(now, before),
+          made: (now, earlier) => {
+            skipped = earlier;
+            return now;
+          },
+        } : {}),
+        line: 'localSetupMessage',
+        show: showLocalSetupError,
+        finish: (end) => finish(end).catch(showLocalSetupFailure),
+        reread: () => refreshInstallStatus({autoResume: true}).catch(() => {}),
+      }));
     } finally {
       bootstrapPending = false;
       renderLocal();
@@ -6073,19 +6857,35 @@ window.SolViews.register('thinking', { mount: (ctx) => {
     clearLocalSetupError();
     stopInstallPoll();
     renderLocal();
-    try {
-      const url = `api/local/bootstrap/cancel?attempt_id=${encodeURIComponent(attemptId)}`;
+    const finish = async (end) => {
       const {status, error} = await localInstallAfterCancel({
-        cancelFn: () => api(url, {method: 'POST'}),
+        cancelFn: () => end,
         fetchStatus: () => fetchInstallStatus(model),
         previousStatus: state.install,
       });
+      showLocalSetupError('');
       state.install = status || null;
       renderAll();
       if (installIsInFlight(status)) {
         startInstallPoll(status, {afterCancel: true});
       }
       if (error) throw error;
+    };
+    try {
+      await finish(change(`api/local/bootstrap/cancel?attempt_id=${encodeURIComponent(attemptId)}`, {
+        // It names the attempt, so it can stop no other one.
+        subject: `local-setup-cancel:${attemptId}`,
+        kind: 'local-setup-cancel',
+        repeatable: true,
+        refused: [400],
+        read: `api/local/bootstrap/status?model=${encodeURIComponent(model)}`,
+        // Stopped or ended by itself, the page shows which.
+        shown: (now) => Boolean(now) && (now.attempt_id !== attemptId || installIsTerminal(now)),
+        line: 'localSetupMessage',
+        show: showLocalSetupError,
+        finish: (end) => finish(end).catch(showLocalSetupFailure),
+        reread: () => refreshInstallStatus({autoResume: true}).catch(() => {}),
+      }));
     } finally {
       cancelPending = false;
       renderLocal();
@@ -6096,36 +6896,48 @@ window.SolViews.register('thinking', { mount: (ctx) => {
     const runtime = state.providers.local_runtime;
     if (!runtime?.can_retry) return;
     clearLocalSetupError();
-    try {
-      const status = await api('api/local/runtime/retry', {
-        method: 'POST',
-        body: JSON.stringify({
-          health_revision: runtime.health_revision,
-          retry_revision: runtime.retry_revision,
-          desired_fingerprint_sha256: runtime.desired_fingerprint_sha256,
-        }),
-      });
-      applyLocalRuntime(status);
-      startRuntimePoll(status);
-    } catch (_err) {
-      await refreshLocalRuntime({autoResume: true});
-    }
+    const finish = async (end) => {
+      try {
+        const status = await end;
+        if (!status) return;
+        showLocalSetupError('');
+        applyLocalRuntime(status);
+        startRuntimePoll(status);
+      } catch (err) {
+        await refreshLocalRuntime({autoResume: true});
+        if (err?.unsettled) showLocalSetupError(err.message);
+      }
+    };
+    await finish(change('api/local/runtime/retry', {
+      body: JSON.stringify({
+        health_revision: runtime.health_revision,
+        retry_revision: runtime.retry_revision,
+        desired_fingerprint_sha256: runtime.desired_fingerprint_sha256,
+      }),
+      // It names the revisions it is for, so the journal takes it only once.
+      subject: 'local-runtime',
+      kind: 'local-retry',
+      repeatable: true,
+      refused: [400],
+      read: 'api/local/runtime',
+      shown: (now) => now?.retry_pending === true || now?.retry_revision > runtime.retry_revision,
+      line: 'localSetupMessage',
+      show: showLocalSetupError,
+      finish: (end) => finish(end).catch(showLocalSetupFailure),
+      reread: () => refreshLocalRuntime({autoResume: true}).catch(() => {}),
+    }));
   }
 
-  async function refreshChatGpt() {
+  async function refreshChatGpt({providers = refreshProviders} = {}) {
     state.chatgpt.refreshGeneration += 1;
     const generation = state.chatgpt.refreshGeneration;
 
-    const [statusResult, providersResult] = await Promise.allSettled([
+    const [statusResult] = await Promise.allSettled([
       api('api/chatgpt/status'),
-      api('api/providers'),
+      providers(),
     ]);
 
     if (generation !== state.chatgpt.refreshGeneration) return;
-
-    if (providersResult.status === 'fulfilled') {
-      applyProvidersState(providersResult.value);
-    }
 
     if (statusResult.status === 'rejected') {
       const err = statusResult.reason;
@@ -6185,6 +6997,21 @@ window.SolViews.register('thinking', { mount: (ctx) => {
     renderAll();
   }
 
+  function pollChatGptAgain(attemptId, token) {
+    if (
+      state.chatgpt.screen === 'pending' &&
+      viewFromHash() === 'byo-setup' &&
+      document.visibilityState !== 'hidden' &&
+      token === state.chatgpt.pollToken &&
+      state.chatgpt.attempt?.id === attemptId
+    ) {
+      state.chatgpt.pollTimer = ctx.setTimeout(() => {
+        state.chatgpt.pollTimer = null;
+        pollChatGptAttempt(attemptId, token).catch(() => {});
+      }, 2000);
+    }
+  }
+
   async function pollChatGptAttempt(attemptId, token) {
     if (
       token !== state.chatgpt.pollToken ||
@@ -6193,6 +7020,7 @@ window.SolViews.register('thinking', { mount: (ctx) => {
       state.chatgpt.screen !== 'pending' ||
       viewFromHash() !== 'byo-setup' ||
       document.visibilityState === 'hidden' ||
+      window.solContinuity.resting() ||
       state.chatgpt.pollInFlight != null
     ) {
       return;
@@ -6205,17 +7033,7 @@ window.SolViews.register('thinking', { mount: (ctx) => {
       if (token !== state.chatgpt.pollToken || state.chatgpt.attempt?.id !== attemptId) return;
       state.chatgpt.liveStatus = 'poll_failed';
       renderAll();
-      if (
-        state.chatgpt.screen === 'pending' &&
-        viewFromHash() === 'byo-setup' &&
-        document.visibilityState !== 'hidden' &&
-        token === state.chatgpt.pollToken &&
-        state.chatgpt.attempt?.id === attemptId
-      ) {
-        state.chatgpt.pollTimer = ctx.setTimeout(() => {
-          pollChatGptAttempt(attemptId, token).catch(() => {});
-        }, 2000);
-      }
+      pollChatGptAgain(attemptId, token);
       return;
     } finally {
       if (state.chatgpt.pollInFlight === token) {
@@ -6227,20 +7045,15 @@ window.SolViews.register('thinking', { mount: (ctx) => {
     if (resp?.state === 'pending') {
       state.chatgpt.liveStatus = 'pending_status';
       renderAll();
-      if (
-        state.chatgpt.screen === 'pending' &&
-        viewFromHash() === 'byo-setup' &&
-        document.visibilityState !== 'hidden' &&
-        token === state.chatgpt.pollToken &&
-        state.chatgpt.attempt?.id === attemptId
-      ) {
-        state.chatgpt.pollTimer = ctx.setTimeout(() => {
-          pollChatGptAttempt(attemptId, token).catch(() => {});
-        }, 2000);
-      }
+      pollChatGptAgain(attemptId, token);
       return;
     }
+    await endChatGptAttempt(resp);
+  }
 
+  // What the journal says an attempt came to, told by the poll or by a finish
+  // whose own reply was lost.
+  async function endChatGptAttempt(resp) {
     stopChatGptPoll();
     window.sessionStorage.removeItem(CHATGPT_ATTEMPT_STORAGE_KEY);
     state.chatgpt.attempt = null;
@@ -6248,6 +7061,7 @@ window.SolViews.register('thinking', { mount: (ctx) => {
     state.chatgpt.screen = 'card';
 
     if (resp?.state === 'signed_in') {
+      if ($('chatgptRedirectUrl')) $('chatgptRedirectUrl').value = '';
       clearChatGptNotice(true);
       await refreshChatGpt();
       if (state.chatgpt.status?.signed_in) {
@@ -6328,10 +7142,7 @@ window.SolViews.register('thinking', { mount: (ctx) => {
           }
           let response;
           try {
-            response = await api('api/chatgpt/sign-in', {
-              method: 'POST',
-              body: JSON.stringify({ redirect_uri: redirectUri }),
-            });
+            response = await beginChatGptAttempt({ redirect_uri: redirectUri });
           } catch (err) {
             if (err?.reasonCode === 'redirect_invalid') return { available: false };
             throw err;
@@ -6370,6 +7181,52 @@ window.SolViews.register('thinking', { mount: (ctx) => {
     });
   }
 
+  // The address that a sign-in opens comes only in its reply. One whose reply
+  // was lost is of no use to anybody and the next one replaces it, so it didn't
+  // start, and it leaves no question for the next press. For the same reason a
+  // new start doesn't wait for one the owner has cancelled.
+  let chatGptStarts = 0;
+  async function beginChatGptAttempt(body) {
+    chatGptStarts += 1;
+    const subject = `chatgpt-sign-in:${chatGptStarts}`;
+    // The window waiting for that address stays open when the owner leaves.
+    const within = window.SolWrites.page();
+    try {
+      return await change('api/chatgpt/sign-in', {
+        body: JSON.stringify(body),
+        within,
+        subject,
+        kind: 'sign-in',
+        repeatable: true,
+        refused: ['storage_error', 'redirect_invalid'],
+        reread: () => refreshChatGpt().catch(() => {}),
+      });
+    } catch (err) {
+      if (err?.unsettled) window.SolWrites.settled(within, subject);
+      throw err;
+    }
+  }
+
+  // The status shows that the account is gone from this journal. It doesn't
+  // show whether ChatGPT was told, so that is said as it is when it wasn't.
+  function signOutOfChatGpt(options, rest) {
+    return change('api/chatgpt/sign-out', {
+      body: JSON.stringify(options),
+      repeatable: true,
+      made: () => ({revoked: false}),
+      show: (text) => {
+        clearChatGptNotice(true);
+        if (text) setChatGptFailure(Object.assign(new Error(text), {unsettled: true}), 'sign_out_failed', { tone: 'error', owner: true });
+        renderAll();
+      },
+      reread: () => refreshChatGpt().catch(() => {}),
+      ...rest,
+    });
+  }
+
+  const chatGptForgotten = (status) => Boolean(status) && !status.signed_in && !status.email
+    && !status.plan_usage_declined && !status.client_refused;
+
   async function startChatGptSignIn({ startOver = false } = {}) {
     if (chatGptStartGateOwner) return;
     if (state.chatgpt.activeLaunch) {
@@ -6407,9 +7264,25 @@ window.SolViews.register('thinking', { mount: (ctx) => {
     try {
       if (startOver) {
         try {
-          const resp = await api('api/chatgpt/sign-out', {
-            method: 'POST',
-            body: JSON.stringify({ forget: true }),
+          const resp = await signOutOfChatGpt({ forget: true }, {
+            subject: 'chatgpt-forget',
+            kind: 'forget',
+            read: 'api/chatgpt/status',
+            first: () => {},
+            // With nothing left to forget, the status can't show that it was.
+            shown: (now, was) => !chatGptForgotten(was) && chatGptForgotten(now),
+            line: 'chatgptCardStatus',
+            // The window for the sign-in has gone by then, so that takes a press.
+            finish: async (end) => {
+              try {
+                if (!await end) return;
+                clearChatGptNotice(true);
+              } catch (err) {
+                setChatGptFailure(err, 'sign_out_failed', { tone: 'error', owner: true });
+              }
+              renderAll();
+              await refreshChatGpt();
+            },
           });
           if (!launchCurrent(launch)) { closeChatGptPopup(launch); return; }
           if (resp && resp.revoked === false) {
@@ -6422,7 +7295,7 @@ window.SolViews.register('thinking', { mount: (ctx) => {
           }
           if (err?.reasonCode !== 'settings_saved_unlogged') {
             closeChatGptPopup(launch);
-            setChatGptNotice('sign_out_failed', { tone: 'error' });
+            setChatGptFailure(err, 'sign_out_failed', { tone: 'error', owner: true });
             renderAll();
             return;
           }
@@ -6435,7 +7308,7 @@ window.SolViews.register('thinking', { mount: (ctx) => {
       }
       if (!launchCurrent(launch)) { closeChatGptPopup(launch); return; }
 
-      const response = await api('api/chatgpt/sign-in', { method: 'POST', body: '{}' });
+      const response = await beginChatGptAttempt({});
       if (!launchCurrent(launch)) { closeChatGptPopup(launch); return; }
 
       const rawUrl = response?.authorize_url;
@@ -6481,7 +7354,7 @@ window.SolViews.register('thinking', { mount: (ctx) => {
       state.chatgpt.screen = 'card';
       window.sessionStorage.removeItem(CHATGPT_ATTEMPT_STORAGE_KEY);
       state.chatgpt.attempt = null;
-      if (err?.reasonCode === 'busy') {
+      if (err?.answered === 'busy') {
         setChatGptNotice('busy', { tone: 'error', holdCard: true });
       } else if (err?.reasonCode === 'storage_error') {
         setChatGptNotice('storage', { tone: 'error', holdCard: true });
@@ -6554,84 +7427,131 @@ window.SolViews.register('thinking', { mount: (ctx) => {
     const url = attemptId
       ? `api/chatgpt/sign-in/${encodeURIComponent(attemptId)}/finish`
       : 'api/chatgpt/sign-in/finish';
-    try {
-      const response = await api(url, {
-        method: 'POST',
-        body: JSON.stringify({ redirect_url: redirectUrl }),
-      });
-      if (response?.reason === 'signed_in') {
-        await refreshChatGpt();
-        if (state.chatgpt.status?.signed_in) {
+    const attempt = state.chatgpt.attempt;
+    if (attempt) attempt.unsettled = '';
+    // The poll, a cancel or a new sign-in can end this one before its answer.
+    const stillThis = () => state.chatgpt.attempt?.id === attemptId;
+    const finish = async (end) => {
+      try {
+        const response = await end;
+        if (!response || !stillThis()) return;
+        if (response.ended) {
+          if (input && response.ended.state === 'signed_in') input.value = '';
           cancelChatGptBroker();
+          await endChatGptAttempt(response.ended);
+          return;
+        }
+        if (response?.reason === 'signed_in') {
+          await refreshChatGpt();
+          if (state.chatgpt.status?.signed_in) {
+            cancelChatGptBroker();
+            stopChatGptPoll();
+            window.sessionStorage.removeItem(CHATGPT_ATTEMPT_STORAGE_KEY);
+            state.chatgpt.attempt = null;
+            state.chatgpt.pendingNotice = null;
+            if (input) input.value = '';
+            state.chatgpt.screen = 'panel';
+            clearChatGptNotice(true);
+            loadChatGptModels().catch(() => {});
+            renderAll();
+          }
+          return;
+        }
+        const leavingReasons = [
+          'denied',
+          'plan_usage_not_granted',
+          'account_mismatch',
+          'registration_refused',
+          'exchange_failed',
+          'superseded',
+          'storage',
+        ];
+        if (response && leavingReasons.includes(response.reason)) {
           stopChatGptPoll();
           window.sessionStorage.removeItem(CHATGPT_ATTEMPT_STORAGE_KEY);
           state.chatgpt.attempt = null;
           state.chatgpt.pendingNotice = null;
-          if (input) input.value = '';
-          state.chatgpt.screen = 'panel';
-          clearChatGptNotice(true);
-          loadChatGptModels().catch(() => {});
-          renderAll();
+          state.chatgpt.screen = 'card';
+          const key = response.reason === 'exchange_failed' ? 'unfinished' : response.reason;
+          const holdCard = key !== 'superseded';
+          setChatGptNotice(key, { tone: 'error', holdCard });
+          await refreshChatGpt();
+          return;
         }
-        return;
+        state.chatgpt.liveStatus = 'finish_refused';
+        renderAll();
+      } catch (err) {
+        if (!attempt || !stillThis()) return;
+        // Nobody has turned the address down. It stays, and the poll goes on.
+        attempt.unsettled = err.message;
+        renderAll();
       }
-      const leavingReasons = [
-        'denied',
-        'plan_usage_not_granted',
-        'account_mismatch',
-        'registration_refused',
-        'exchange_failed',
-        'superseded',
-        'storage',
-      ];
-      if (response && leavingReasons.includes(response.reason)) {
-        stopChatGptPoll();
-        window.sessionStorage.removeItem(CHATGPT_ATTEMPT_STORAGE_KEY);
-        state.chatgpt.attempt = null;
-        state.chatgpt.pendingNotice = null;
-        state.chatgpt.screen = 'card';
-        const key = response.reason === 'exchange_failed' ? 'unfinished' : response.reason;
-        const holdCard = key !== 'superseded';
-        setChatGptNotice(key, { tone: 'error', holdCard });
-        await refreshChatGpt();
-        return;
-      }
-      state.chatgpt.liveStatus = 'finish_refused';
-      renderAll();
-    } catch (_err) {
-      state.chatgpt.liveStatus = 'finish_refused';
-      renderAll();
-    }
+    };
+    await finish(change(url, {
+      body: JSON.stringify({ redirect_url: redirectUrl }),
+      subject: `chatgpt-finish:${attemptId || ''}`,
+      kind: 'finish',
+      ...(attemptId ? {
+        read: `api/chatgpt/sign-in/${encodeURIComponent(attemptId)}`,
+        shown: (now) => ['signed_in', 'expired', 'failed'].includes(now?.state),
+        made: (now) => ({ ended: now }),
+      } : {}),
+      line: 'chatgptPendingNotice',
+      show: (text) => {
+        if (attempt) attempt.unsettled = text;
+        renderAll();
+      },
+      finish: (end) => {
+        if (attempt) attempt.unsettled = '';
+        return finish(end);
+      },
+      reread: () => refreshChatGpt().catch(() => {}),
+    }));
   }
 
-  async function signOutChatGpt({ forget = false } = {}) {
+  async function signOutChatGpt() {
     clearChatGptNotice(true);
     stopChatGptPoll();
     window.sessionStorage.removeItem(CHATGPT_ATTEMPT_STORAGE_KEY);
     state.chatgpt.attempt = null;
     state.chatgpt.pendingNotice = null;
-    state.chatgpt.models = [];
-    state.chatgpt.selectedModel = '';
-    state.chatgpt.screen = 'card';
 
-    let revokedUnconfirmed = false;
-    try {
-      const resp = await api('api/chatgpt/sign-out', {
-        method: 'POST',
-        body: JSON.stringify({}),
-      });
-      if (resp && resp.revoked === false) {
-        revokedUnconfirmed = true;
+    const finish = async (end) => {
+      let revokedUnconfirmed = false;
+      try {
+        const resp = await end;
+        if (!resp) return;
+        revokedUnconfirmed = resp.revoked === false;
+      } catch (err) {
+        if (err?.reasonCode !== 'settings_saved_unlogged') {
+          // Still signed in, as far as anybody knows: the panel stays as it is.
+          setChatGptFailure(err, 'sign_out_failed', { tone: 'error', owner: true });
+          await refreshChatGpt();
+          if (state.chatgpt.status?.signed_in === false) {
+            clearChatGptNotice(true);
+            renderAll();
+          }
+          return;
+        }
       }
-    } catch (err) {
-      if (err?.reasonCode !== 'settings_saved_unlogged') {
-        setChatGptNotice('sign_out_failed', { tone: 'error' });
+      clearChatGptNotice(true);
+      state.chatgpt.models = [];
+      state.chatgpt.selectedModel = '';
+      state.chatgpt.screen = 'card';
+      if (revokedUnconfirmed) {
+        setChatGptNotice('revoke_unconfirmed', { tone: 'error', owner: true, holdCard: true });
       }
-    }
-    if (revokedUnconfirmed) {
-      setChatGptNotice('revoke_unconfirmed', { tone: 'error', owner: true, holdCard: true });
-    }
-    await refreshChatGpt();
+      await refreshChatGpt();
+    };
+    await finish(signOutOfChatGpt({}, {
+      subject: 'chatgpt-sign-out',
+      kind: 'sign-out',
+      refused: ['storage_error'],
+      read: 'api/chatgpt/status',
+      shown: (now) => now?.signed_in === false,
+      line: 'chatgptModelStatus',
+      finish,
+    }));
   }
 
   async function loadChatGptModels() {
@@ -6659,8 +7579,11 @@ window.SolViews.register('thinking', { mount: (ctx) => {
         state.chatgpt.selectedModel = '';
       }
     } catch (err) {
-      state.chatgpt.models = [];
-      state.chatgpt.selectedModel = '';
+      // A list the owner may be picking from stays when a read of it got no answer.
+      if (!err?.missed) {
+        state.chatgpt.models = [];
+        state.chatgpt.selectedModel = '';
+      }
       await refreshChatGpt();
       const code = err?.reasonCode;
       if (code === 'sign_in_required' || code === 'chatgpt_sign_in_required') {
@@ -6690,35 +7613,49 @@ window.SolViews.register('thinking', { mount: (ctx) => {
     }
     clearChatGptNotice(true);
     state.chatgpt.isSavingModel = true;
-    try {
-      const providers = await api('api/providers', {
-        method: 'PUT',
-        body: JSON.stringify({ lane: 'byo', provider: 'chatgpt', model }),
-      });
-      applyProvidersState(providers);
-      await refreshChatGpt();
-      renderAll();
-      followBrainCheck();
-    } catch (err) {
-      if (err?.reasonCode === 'settings_saved_unlogged') {
+    const finish = async (end) => {
+      try {
+        const providers = await end;
+        if (!providers) return;
+        clearChatGptNotice(true);
+        applyProvidersState(providers);
         await refreshChatGpt();
         renderAll();
-        return;
+        followBrainCheck();
+      } catch (err) {
+        if (err?.reasonCode === 'settings_saved_unlogged') {
+          await refreshChatGpt();
+          renderAll();
+          return;
+        }
+        if (err?.reasonCode === 'chatgpt_sign_in_required') {
+          state.chatgpt.screen = 'card';
+          setChatGptNotice('signed_out', { tone: 'error' });
+        } else if (err?.reasonCode === 'chatgpt_not_eligible') {
+          setChatGptNotice('not_eligible', { tone: 'error', owner: true });
+        } else if (err?.reasonCode === 'model_not_found') {
+          setChatGptNotice('model_not_found', { tone: 'error', owner: true });
+        } else if (err?.reasonCode === 'model_missing') {
+          setChatGptNotice('model_missing', { tone: 'error', owner: true });
+        } else {
+          setChatGptFailure(err, 'save_refused', { tone: 'error', owner: true });
+        }
+        renderAll();
+        await refreshChatGpt();
       }
-      if (err?.reasonCode === 'chatgpt_sign_in_required') {
-        state.chatgpt.screen = 'card';
-        setChatGptNotice('signed_out', { tone: 'error' });
-      } else if (err?.reasonCode === 'chatgpt_not_eligible') {
-        setChatGptNotice('not_eligible', { tone: 'error', owner: true });
-      } else if (err?.reasonCode === 'model_not_found') {
-        setChatGptNotice('model_not_found', { tone: 'error', owner: true });
-      } else if (err?.reasonCode === 'model_missing') {
-        setChatGptNotice('model_missing', { tone: 'error', owner: true });
-      } else {
-        setChatGptNotice('save_refused', { tone: 'error', owner: true });
-      }
-      renderAll();
-      await refreshChatGpt();
+    };
+    try {
+      await finish(chooseProvider({ lane: 'byo', provider: 'chatgpt', model },
+        (now) => now.active_lane?.lane === 'byo' && now.active?.provider === 'chatgpt' && now.active.model === model, {
+          line: 'chatgptModelStatus',
+          show: (text) => {
+            clearChatGptNotice(true);
+            if (text) setChatGptFailure(Object.assign(new Error(text), {unsettled: true}), 'save_refused', { tone: 'error', owner: true });
+            renderAll();
+          },
+          finish,
+          reread: () => refreshChatGpt().catch(() => {}),
+        }));
     } finally {
       state.chatgpt.isSavingModel = false;
     }
@@ -6747,23 +7684,27 @@ window.SolViews.register('thinking', { mount: (ctx) => {
       return false;
     }
 
+    // A failed read doesn't say that the sign-in is over. A new one would end
+    // it, so it is shown as still open and its poll finds out.
+    let resp = { state: 'pending' };
+    let liveStatus = 'pending_status';
     try {
-      const resp = await api(`api/chatgpt/sign-in/${encodeURIComponent(attempt.id)}`);
-      if (state.chatgpt.pollToken !== pollToken
-        || window.sessionStorage?.getItem(CHATGPT_ATTEMPT_STORAGE_KEY) !== raw) return false;
-      if (resp?.state === 'pending') {
-        state.chatgpt.attempt = attempt;
-        state.chatgpt.screen = 'pending';
-        state.chatgpt.liveStatus = 'pending_status';
-        state.byoMode = 'chatgpt';
-        setSelectedByoProvider('chatgpt');
-        if (state.chatgpt.pollInFlight == null && !state.chatgpt.pollTimer) {
-          pollChatGptAttempt(attempt.id, state.chatgpt.pollToken).catch(() => {});
-        }
-        return true;
-      }
-    } catch (_) {}
-    return false;
+      resp = await api(`api/chatgpt/sign-in/${encodeURIComponent(attempt.id)}`);
+    } catch (_) {
+      liveStatus = 'poll_failed';
+    }
+    if (state.chatgpt.pollToken !== pollToken
+      || window.sessionStorage?.getItem(CHATGPT_ATTEMPT_STORAGE_KEY) !== raw) return false;
+    if (resp?.state !== 'pending') return false;
+    state.chatgpt.attempt = attempt;
+    state.chatgpt.screen = 'pending';
+    state.chatgpt.liveStatus = liveStatus;
+    state.byoMode = 'chatgpt';
+    setSelectedByoProvider('chatgpt');
+    if (state.chatgpt.pollInFlight == null && !state.chatgpt.pollTimer) {
+      pollChatGptAttempt(attempt.id, state.chatgpt.pollToken).catch(() => {});
+    }
+    return true;
   }
 
   async function openLane(lane) {
@@ -6775,7 +7716,7 @@ window.SolViews.register('thinking', { mount: (ctx) => {
       return;
     }
     if (lane === 'local' && laneIsUsable(lane) && activeBrain().kind !== lane) {
-      activateLane(lane).catch((err) => setMessage(`${lane}LaneStatus`, err.message, 'error'));
+      activateLane(lane, `${lane}LaneStatus`, (err) => setMessage(`${lane}LaneStatus`, err.message, 'error'));
       return;
     }
     if (lane === 'byo') {
@@ -6875,8 +7816,15 @@ window.SolViews.register('thinking', { mount: (ctx) => {
       button.addEventListener('click', () => {
         const lane = button.dataset.switchLane;
         if (!lane) return;
-        pressing(button, () => [laneControl(lane)], () => switchLane(lane).then(() => showView('main')))
-          .catch((err) => setMessage('switchStatus', err.message, 'error'));
+        const stillHere = pageOfPress();
+        const finish = async (end) => {
+          try {
+            if (await end && stillHere()) showView('main');
+          } catch (err) {
+            setMessage('switchStatus', err.message, 'error');
+          }
+        };
+        pressing(button, () => [laneControl(lane)], () => finish(switchLane(lane, undefined, {line: 'switchStatus', finish})));
       });
     });
     $('byoProvider')?.addEventListener('change', () => {
@@ -6894,7 +7842,7 @@ window.SolViews.register('thinking', { mount: (ctx) => {
     // Each write's press, with where focus goes if its control has gone (the
     // nearest control, then the part's heading, if it doesn't say).
     const pressed = (id, landing, work, opts) => pressing($(id), landing, work, opts);
-    $('byoSaveKey')?.addEventListener('click', () => pressed('byoSaveKey', () => [$('byoModelHeading')], saveByoKey).catch((err) => setMessage('byoKeyStatus', err.message, 'error')));
+    $('byoSaveKey')?.addEventListener('click', () => pressed('byoSaveKey', () => [$('byoModelHeading')], saveByoKey).catch((err) => showKeyFailure(err.message)));
     const isDisabledControl = (id) => $(id)?.getAttribute?.('aria-disabled') === 'true';
     $('byoClearKey')?.addEventListener('click', () => {
       if (isDisabledControl('byoClearKey')) return;
@@ -6909,14 +7857,14 @@ window.SolViews.register('thinking', { mount: (ctx) => {
         $('byoClearKeyCancelBtn')?.focus?.();
         return;
       }
-      pressed('byoClearKey', () => [$('byoKeyInput')], clearByoKey).catch((err) => setMessage('byoKeyStatus', err.message, 'error'));
+      pressed('byoClearKey', () => [$('byoKeyInput')], clearByoKey).catch((err) => showKeyFailure(err.message));
     });
     $('byoClearKeyCancelBtn')?.addEventListener('click', () => {
       setHidden('byoClearKeyConfirm', true);
       $('byoClearKey')?.focus?.();
     });
     $('byoClearKeyConfirmBtn')?.addEventListener('click', () => {
-      pressed('byoClearKeyConfirmBtn', () => [$('byoKeyInput')], clearByoKey, {hideOnSuccess: 'byoClearKeyConfirm'}).catch((err) => setMessage('byoKeyStatus', err.message, 'error'));
+      pressed('byoClearKeyConfirmBtn', () => [$('byoKeyInput')], clearByoKey, {hideOnSuccess: 'byoClearKeyConfirm'}).catch((err) => showKeyFailure(err.message));
     });
     $('byoCheckAgain')?.addEventListener('click', () => pressed('byoCheckAgain', () => [$('byoKeyInput')], recheckByoKey));
     $('byoModelInput')?.addEventListener('input', (event) => {
@@ -7044,14 +7992,14 @@ window.SolViews.register('thinking', { mount: (ctx) => {
         $('chatgptSignOutCancelBtn')?.focus?.();
         return;
       }
-      pressed('chatgptSignOut', () => [$('chatgptCardContinue')], () => signOutChatGpt({ forget: false }));
+      pressed('chatgptSignOut', () => [$('chatgptCardContinue')], () => signOutChatGpt());
     });
     $('chatgptSignOutCancelBtn')?.addEventListener('click', () => {
       setHidden('chatgptSignOutConfirm', true);
       $('chatgptSignOut')?.focus?.();
     });
     $('chatgptSignOutConfirmBtn')?.addEventListener('click', () => {
-      pressed('chatgptSignOutConfirmBtn', () => [$('chatgptCardContinue')], () => signOutChatGpt({ forget: false }), {hideOnSuccess: 'chatgptSignOutConfirm'});
+      pressed('chatgptSignOutConfirmBtn', () => [$('chatgptCardContinue')], () => signOutChatGpt(), {hideOnSuccess: 'chatgptSignOutConfirm'});
     });
     $('chatgptPanelStartOver')?.addEventListener('click', () => {
       if (isDisabledControl('chatgptPanelStartOver')) return;
@@ -7088,32 +8036,12 @@ window.SolViews.register('thinking', { mount: (ctx) => {
       state.byoMode = 'pick';
       renderByo();
     });
-    ctx.on(document, 'visibilitychange', () => {
-      if (document.visibilityState === 'hidden') {
-        if (state.chatgpt.pollTimer) {
-          ctx.clearTimeout(state.chatgpt.pollTimer);
-          state.chatgpt.pollTimer = null;
-        }
-      } else if (document.visibilityState === 'visible') {
-        if (!$('thinkingDevicesInvite')?.hidden) refreshDevicesInvite();
-        if (
-          state.chatgpt.screen === 'pending' &&
-          state.chatgpt.attempt?.id &&
-          viewFromHash() === 'byo-setup' &&
-          state.chatgpt.pollInFlight == null &&
-          !state.chatgpt.pollTimer
-        ) {
-          pollChatGptAttempt(state.chatgpt.attempt.id, state.chatgpt.pollToken).catch(() => {});
-        } else {
-          refreshChatGpt().catch(() => {});
-        }
-      }
-    });
+    ctx.onReturn(readAfterReturn);
     $('confidentialEnable')?.addEventListener('click', () => {
       setHidden('confidentialOffReceipt', true);
-      enableConfidential().catch((err) => setMessage('confidentialLaneOperation', err.message, 'error'));
+      enableConfidential().catch((err) => showConfidentialError(err.message));
     });
-    $('confidentialRecheck')?.addEventListener('click', () => pressed('confidentialRecheck', null, recheckConfidential).catch((err) => setMessage('confidentialLaneOperation', err.message, 'error')));
+    $('confidentialRecheck')?.addEventListener('click', () => pressed('confidentialRecheck', null, recheckConfidential).catch((err) => showConfidentialError(err.message)));
     $('confidentialDisable')?.addEventListener('click', () => {
       if (isDisabledControl('confidentialDisable')) return;
       const box = $('confidentialDisableConfirm');
@@ -7127,7 +8055,7 @@ window.SolViews.register('thinking', { mount: (ctx) => {
         $('confidentialDisableCancelBtn')?.focus?.();
         return;
       }
-      pressed('confidentialDisable', () => [laneControl('confidential')], () => disableConfidential('')).catch((err) => setMessage('confidentialLaneOperation', err.message, 'error'));
+      pressed('confidentialDisable', () => [laneControl('confidential')], () => disableConfidential('')).catch((err) => showConfidentialError(err.message));
     });
     $('confidentialDisableCancelBtn')?.addEventListener('click', () => {
       setHidden('confidentialDisableConfirm', true);
@@ -7135,9 +8063,9 @@ window.SolViews.register('thinking', { mount: (ctx) => {
     });
     $('confidentialDisableConfirmBtn')?.addEventListener('click', () => {
       const receipt = confidentialFallbackInfo().receipt;
-      pressed('confidentialDisableConfirmBtn', () => [laneControl('confidential')], () => disableConfidential(receipt), {hideOnSuccess: 'confidentialDisableConfirm'}).catch((err) => setMessage('confidentialLaneOperation', err.message, 'error'));
+      pressed('confidentialDisableConfirmBtn', () => [laneControl('confidential')], () => disableConfidential(receipt), {hideOnSuccess: 'confidentialDisableConfirm'}).catch((err) => showConfidentialError(err.message));
     });
-    $('confidentialAudioToggle')?.addEventListener('change', (event) => setConfidentialAudio(event.target.checked));
+    $('confidentialAudioToggle')?.addEventListener('change', (event) => whileUnderway(() => setConfidentialAudio(event.target.checked)));
     $('localRefresh')?.addEventListener('click', () => {
       clearLocalSetupError();
       stopInstallPoll();
@@ -7155,7 +8083,7 @@ window.SolViews.register('thinking', { mount: (ctx) => {
     $('localBootstrap')?.addEventListener('click', () => startLocalBootstrap().catch((err) => showLocalSetupFailure(err)));
     $('localCancel')?.addEventListener('click', () => cancelLocalBootstrap().catch((err) => showLocalSetupFailure(err)));
     $('localRuntimeRetry')?.addEventListener('click', () => pressed('localRuntimeRetry', null, retryLocalRuntime).catch((err) => showLocalSetupFailure(err)));
-    $('localActivate')?.addEventListener('click', () => pressed('localActivate', null, () => activateLane('local')).catch((err) => showLocalSetupFailure(err)));
+    $('localActivate')?.addEventListener('click', () => pressed('localActivate', null, () => activateLane('local', 'localSetupMessage', showLocalSetupFailure)));
     $('localModelSelect')?.addEventListener('change', () => {
       clearLocalSetupError();
       stopInstallPoll();
@@ -7172,6 +8100,7 @@ window.SolViews.register('thinking', { mount: (ctx) => {
       ]).catch((err) => showLocalSetupFailure(err));
     });
     $('localEndpointSave')?.addEventListener('click', () => pressed('localEndpointSave', () => [laneControl('byo')], saveLocalEndpoint).catch((err) => setMessage('localEndpointStatus', err.message, 'error')));
+    const endpointFails = (err) => setMessage('localEndpointStatus', err.message, 'error');
     // The chooser's endpoint button is where the owner was once the form goes.
     const endpointIsActive = () => userEndpointConfigured()
       && (activeBrain().kind === 'byo' && activeBrain().provider === 'local' || activeBrain().kind === 'local');
@@ -7182,14 +8111,14 @@ window.SolViews.register('thinking', { mount: (ctx) => {
         $('localEndpointClearCancelBtn')?.focus?.();
         return;
       }
-      pressed('localEndpointClear', () => [$('byoModeEndpoint')], clearLocalEndpoint).catch((err) => setMessage('localEndpointStatus', err.message, 'error'));
+      pressed('localEndpointClear', () => [$('byoModeEndpoint')], () => clearLocalEndpoint('localEndpointStatus', endpointFails, 'localEndpointClearConfirm')).catch(endpointFails);
     });
     $('localEndpointClearCancelBtn')?.addEventListener('click', () => {
       setHidden('localEndpointClearConfirm', true);
       $('localEndpointClear')?.focus?.();
     });
     $('localEndpointClearConfirmBtn')?.addEventListener('click', () => {
-      pressed('localEndpointClearConfirmBtn', () => [$('byoModeEndpoint')], clearLocalEndpoint, {hideOnSuccess: 'localEndpointClearConfirm'}).catch((err) => setMessage('localEndpointStatus', err.message, 'error'));
+      pressed('localEndpointClearConfirmBtn', () => [$('byoModeEndpoint')], () => clearLocalEndpoint('localEndpointStatus', endpointFails, 'localEndpointClearConfirm'), {hideOnSuccess: 'localEndpointClearConfirm'}).catch(endpointFails);
     });
     $('localEndpointClearFromLocal')?.addEventListener('click', () => {
       if (isDisabledControl('localEndpointClearFromLocal')) return;
@@ -7198,21 +8127,21 @@ window.SolViews.register('thinking', { mount: (ctx) => {
         $('localEndpointClearLocalCancelBtn')?.focus?.();
         return;
       }
-      pressed('localEndpointClearFromLocal', null, clearLocalEndpoint).catch((err) => showLocalSetupFailure(err));
+      pressed('localEndpointClearFromLocal', null, () => clearLocalEndpoint('localSetupMessage', showLocalSetupFailure, 'localEndpointClearLocalConfirm')).catch(showLocalSetupFailure);
     });
     $('localEndpointClearLocalCancelBtn')?.addEventListener('click', () => {
       setHidden('localEndpointClearLocalConfirm', true);
       $('localEndpointClearFromLocal')?.focus?.();
     });
     $('localEndpointClearLocalConfirmBtn')?.addEventListener('click', () => {
-      pressed('localEndpointClearLocalConfirmBtn', null, clearLocalEndpoint, {hideOnSuccess: 'localEndpointClearLocalConfirm'}).catch((err) => showLocalSetupFailure(err));
+      pressed('localEndpointClearLocalConfirmBtn', null, () => clearLocalEndpoint('localSetupMessage', showLocalSetupFailure, 'localEndpointClearLocalConfirm'), {hideOnSuccess: 'localEndpointClearLocalConfirm'}).catch(showLocalSetupFailure);
     });
     ctx.on(window, 'hashchange', () => routeThinkingHash('history'));
   }
 
   // A journal with no paired device has nothing to think about. Point at the
   // network page's devices section, where a device is added. A failed read
-  // leaves the line hidden: it is an invitation, not a status.
+  // leaves the line as it is: it is an invitation, not a status.
   async function refreshDevicesInvite() {
     const invite = $('thinkingDevicesInvite');
     if (!invite) return;
@@ -7220,8 +8149,9 @@ window.SolViews.register('thinking', { mount: (ctx) => {
     try {
       const payload = await ctx.read('/app/network/api/clients', {noAuthRedirect: true});
       none = Array.isArray(payload?.clients) && payload.clients.length === 0;
-    } catch (_err) {
-      none = false;
+    } catch (err) {
+      if (window.readOutcome(err) === 'transient') readMissed = true;
+      return;
     }
     const text = copy.devices_invite?.text;
     const link = copy.devices_invite?.link;
@@ -7305,7 +8235,7 @@ window.SolViews.register('thinking', { mount: (ctx) => {
           render();
         }
         try {
-          const data = await ctx.read('/app/thinking/api/pace');
+          const data = await ctx.read(PACE_URL);
           // Anything but the journal's answer is a failed read, never a drawing.
           if (!Array.isArray(data?.views) || data.views.length !== RANGES.length) throw new Error('pace answer');
           paceState.data = data;
@@ -7568,9 +8498,7 @@ window.SolViews.register('thinking', { mount: (ctx) => {
       ctx.on(window, 'resize', () => {
         if (!$('thinkingPacePanel')?.hidden && view()) drawChart(view());
       });
-      ctx.on(document, 'visibilitychange', () => {
-        if (document.visibilityState === 'visible') load();
-      });
+      ctx.onReturn(() => { load(); });
     }
 
     bind();
@@ -7604,22 +8532,68 @@ window.SolViews.register('thinking', { mount: (ctx) => {
     reportThinkingReady('content');
     refreshDevicesInvite();
     if (window.location.hash !== PACE_HASH) pace?.glance().catch(() => {});
+    await loadTheRest();
+  }
+
+  async function followFirstLoad() {
+    if (state.chatgpt.status?.signed_in) {
+      loadChatGptModels().catch(() => {});
+    }
+    // A turn-on started before this page loaded is still followed here, so
+    // the lane shows how it ends without another reload.
+    const confidentialOperation = state.providers.active_lane?.confidential_operation;
+    if (confidentialOperation && !confidentialOperationIsTerminal(confidentialOperation)) {
+      startConfidentialPoll();
+    }
+    if (viewFromHash() === 'main') await followLocalConfirmation();
+  }
+
+  // Reads what the page shows once more, each address once: what has been asked
+  // for since the page came back is left out. Whatever gets no answer stays as
+  // it is drawn, until the next return.
+  async function readAgain() {
+    const unfinished = readMissed;
+    readMissed = false;
+    const due = (address, read) => (asked.has(address) ? null : read());
+    if (unfinished && !bundledLocalUnavailable()) await refreshLocalModels().catch(() => {});
+    const providers = () => due('api/providers', refreshProviders);
+    const {screen, attempt, pollInFlight, pollTimer, pollToken} = state.chatgpt;
+    const signingIn = screen === 'pending' && attempt?.id && viewFromHash() === 'byo-setup';
+    const reads = [
+      due('api/keys', refreshKeys),
+      due('api/schedule', () => refreshSchedule().catch(() => {})),
+      signingIn && pollInFlight == null && !pollTimer
+        ? Promise.all([
+          asked.has(`api/chatgpt/sign-in/${encodeURIComponent(attempt.id)}`)
+            ? pollChatGptAgain(attempt.id, pollToken) : pollChatGptAttempt(attempt.id, pollToken),
+          providers(),
+        ])
+        : asked.has('api/chatgpt/status') ? providers() : refreshChatGpt({providers}),
+      ...(bundledLocalUnavailable() ? [] : [
+        due('api/local/bootstrap/status', () => refreshInstallStatus({autoResume: true})),
+        due('api/local/runtime', () => refreshLocalRuntime({autoResume: viewFromHash() === 'local-setup'})),
+        due('api/local/availability', refreshLocalAvailability),
+      ]),
+    ];
+    if (unfinished || !$('thinkingDevicesInvite')?.hidden) reads.push(refreshDevicesInvite());
+    const route = parseThinkingHash();
+    if (route && !state.runsInFlight.day) loadThinkingRuns(currentThinkingRunsRoute(route), true);
+    // A run that has ended doesn't change.
+    if (route?.useId && !state.runsInFlight.run && !readThinkingCache('run', thinkingCacheKey('run', {useId: route.useId}))) loadThinkingRun(route);
+    const failed = (await Promise.allSettled(reads)).find(({reason}) => reason && !reason.missed);
+    if (unfinished) await followFirstLoad();
+    if (failed) setMessage('thinkingActiveDetail', failed.reason.message, 'error');
+  }
+
+  async function loadTheRest() {
     try {
       await loadAfterFirstPaint();
-      if (state.chatgpt.status?.signed_in) {
-        loadChatGptModels().catch(() => {});
-      }
-      // A turn-on started before this page loaded is still followed here, so
-      // the lane shows how it ends without another reload.
-      const confidentialOperation = state.providers.active_lane?.confidential_operation;
-      if (confidentialOperation && !confidentialOperationIsTerminal(confidentialOperation)) {
-        startConfidentialPoll();
-      }
-      if (viewFromHash() === 'main') await followLocalConfirmation();
+      await followFirstLoad();
     } catch (err) {
       setMessage('thinkingActiveDetail', err.message, 'error');
     }
   }
 
   init();
-} });
+  }
+})());

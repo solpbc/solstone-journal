@@ -534,8 +534,8 @@ fn matches(path: &str, pattern: &str) -> bool {
 #[test]
 fn dashboard_js_includes_already_complete_and_current_degraded_status_tokens() {
     let script = include_str!("../assets/static/dashboard.js");
-    assert!(script.contains("result.status === 'already_complete'"));
-    assert!(script.contains("result.status === 'current_degraded'"));
+    assert!(script.contains("'already_complete'"));
+    assert!(script.contains("'current_degraded'"));
 }
 
 #[test]

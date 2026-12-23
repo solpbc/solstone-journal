@@ -46,7 +46,7 @@ tokio-util = { version = "0.7.16", features = ["io"] }
 filetime = "0.2.29"
 solstone-core-callosum = { workspace = true, features = ["test-fixtures"] }
 solstone-core-convey-shell.workspace = true
-tokio = { workspace = true, features = ["fs", "io-util", "macros", "net", "rt"] }
+tokio = { workspace = true, features = ["fs", "io-util", "macros", "net", "rt", "rt-multi-thread"] }
 tower.workspace = true
 zip = { version = "=9.9.0", default-features = false, features = ["deflate"] }
 

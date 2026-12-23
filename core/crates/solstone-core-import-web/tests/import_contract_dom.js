@@ -14,6 +14,7 @@ const assert = require('assert');
 const fs = require('fs');
 const path = require('path');
 const vm = require('vm');
+const { webcrypto } = require('node:crypto');
 const { loadWindowCatalog, journalContext } = require('../../solstone-core-convey-shell/tests/journal_catalog_dom.js');
 const { loadMoves } = require('../../solstone-core-convey-shell/tests/moves_dom.js');
 
@@ -628,6 +629,11 @@ function contentAnswer(page = 1) {
   };
 }
 
+// A request that gets no answer, and one whose answer is cut off.
+const LOST = Symbol('no answer');
+const CUT = Symbol('cut off');
+class Answered { constructor(status, body) { this.status = status; this.body = body; } }
+
 // Answers by address and method. `undefined` leaves the request out.
 function journal(overrides = {}) {
   return (url, opts) => {
@@ -683,6 +689,7 @@ function makePage(env, address = '/app/import/', { answers, folders = false, loc
   const streams = [];
   const storage = new Map();
   const window = new Target();
+  window.crypto = { randomUUID: webcrypto.randomUUID.bind(webcrypto), getRandomValues: webcrypto.getRandomValues.bind(webcrypto) };
   doc.window = window;
   const entries = [{ url: current.href, state: { solRoute: { id: 'e0', owner: 'router' } } }];
   let index = 0;
@@ -753,14 +760,19 @@ function makePage(env, address = '/app/import/', { answers, folders = false, loc
     replaceLoading(id, html) { const node = doc.getElementById(id); if (node) node.innerHTML = html; },
     serverMessageFrom: (error) => error?.serverMessage || '',
   };
-  window.ApiError = class ApiError extends Error {};
   // As the shell's: a disclosure, open when the import's state asks for it.
   window.Drawer = { render: (options) => `<details class="drawer"${options.open ? ' open' : ''}><summary><p class="drawer-line">${options.line}</p></summary>${options.bodyHtml}</details>` };
   window.logError = (error, context) => { errors.push({ error, context }); };
   window.showError = (message) => { errors.push({ error: new Error(String(message)), context: 'showError' }); };
   window.ConveyModalLayer = { reconciles: 0, reconcile() { this.reconciles += 1; } };
+  // The owner's answer to a question the page asks.
+  window.SolQuestion = { asked: 0, yes: null, async ask() { this.asked += 1; return this.yes; } };
+  const link = { lost: false, listeners: new Set() };
   window.appEvents = {
     buildChanged: () => false,
+    linkLost: () => link.lost,
+    onLink: (fn) => { link.listeners.add(fn); return () => link.listeners.delete(fn); },
+    verify: () => Promise.resolve(true),
     onConnectionState: (fn) => { const s = { kind: 'connection', fn, stopped: false }; streams.push(s); return () => { s.stopped = true; }; },
     listen: (tract, options, fn) => {
       const s = { kind: 'listen', tract, options, fn, stopped: false };
@@ -791,22 +803,27 @@ function makePage(env, address = '/app/import/', { answers, folders = false, loc
       method: String(opts?.method || 'GET').toUpperCase(),
       headers: opts?.headers || {},
       body: opts?.body,
+      resumes: opts?.resumes === true,
       kind, aborted: false, settled: false,
       answer(body, status = 200, extra = {}) {
         if (call.settled) return;
         call.settled = true;
-        if (kind === 'fetch') {
-          resolve({ ok: status < 400, status, redirected: !!extra.redirected, json: async () => body, text: async () => String(body) });
-          return;
-        }
-        if (status >= 400) {
-          const error = new Error(`HTTP ${status}`);
-          error.status = status;
-          error.serverMessage = body?.error;
-          reject(error);
-        } else resolve(body);
+        const response = new Response(JSON.stringify(body), { status, headers: { 'Content-Type': 'application/json' } });
+        if (extra.redirected) Object.defineProperty(response, 'redirected', { value: true });
+        resolve(response);
       },
-      fail(error) { if (!call.settled) { call.settled = true; reject(error); } },
+      plain(text, status) {
+        if (call.settled) return;
+        call.settled = true;
+        resolve(new Response(text, { status, headers: { 'Content-Type': 'text/plain' } }));
+      },
+      // The status arrives and the body behind it doesn't.
+      cut(status = 200) {
+        if (call.settled) return;
+        call.settled = true;
+        resolve(new Response(new ReadableStream({ start(c) { c.error(new TypeError('network error')); } }), { status }));
+      },
+      fail(error = new TypeError('Failed to fetch')) { if (!call.settled) { call.settled = true; reject(error); } },
     };
     if (opts?.signal) {
       const onAbort = () => { call.aborted = true; call.fail(abortError()); };
@@ -814,20 +831,47 @@ function makePage(env, address = '/app/import/', { answers, folders = false, loc
       else opts.signal.addEventListener('abort', onAbort, { once: true });
     }
     calls.push(call);
+    const refusal = page.refusals.find(([t]) => t(call));
+    if (refusal) {
+      Promise.resolve().then(() => call.answer(refusal[2], refusal[1]));
+      return;
+    }
     const value = page.hold(call) ? undefined : serve(url, opts);
-    if (value !== undefined) Promise.resolve().then(() => call.answer(value, page.status(call)));
+    if (value === LOST) Promise.resolve().then(() => call.fail());
+    else if (value instanceof Answered) Promise.resolve().then(() => call.answer(value.body, value.status));
+    else if (value === CUT) Promise.resolve().then(() => call.cut());
+    else if (value !== undefined) Promise.resolve().then(() => call.answer(value, page.status(call)));
   });
-  window.apiJson = (url, opts = {}) => ask(url, opts, 'api');
-  window.fetch = (url, opts = {}) => ask(url, opts, 'fetch');
+  window.fetch = (url, opts = {}) => ask(url, opts, opts.viaApi ? 'api' : 'fetch');
 
   parseInto(doc, doc.body, '<nav id="app-rail"><a id="rail-home" href="/app/home/">home</a><a id="rail-import" href="/app/import/">import</a></nav><main id="main-content" tabindex="-1"></main><div id="view-announcer"></div>');
   const main = doc.getElementById('main-content');
 
   const page = {
     env, window, doc, main, clock, calls, errors, loads, notices, streams, storage,
+    link(lost) { link.lost = lost; [...link.listeners].forEach((fn) => fn(lost)); },
+    hide(hidden) { doc.hidden = hidden; doc.fire({ type: 'visibilitychange' }); },
+    // Another tab, and back.
+    async away() { page.hide(true); await settle(); page.hide(false); await settle(); },
+    // As the shell does it: "lock now", the time limit or an expired PIN.
+    async lock() {
+      window.solDashboardLock = { covered: true, beforeNavigation: async () => 'open' };
+      window.fire({ type: 'sol-dashboard-pin-needed' });
+      window.fire({ type: 'sol-dashboard-lock-engaged' });
+      window.SolWrites.lock();
+      await settle();
+    },
+    async unlock() {
+      window.solDashboardLock.covered = false;
+      window.fire({ type: 'sol-dashboard-unlocked' });
+      await settle();
+    },
     holds: [],
     statuses: [],
     ready: [],
+    // An answer that says no, and why.
+    refuse(t, status, body) { page.refusals.unshift([t, status, { error: 'the journal said no', ...body }]); },
+    refusals: [],
     hold(call) { return page.holds.some((t) => t(call)); },
     status(call) { const hit = page.statuses.find(([t]) => t(call)); return hit ? hit[1] : 200; },
     windowKeys: () => Object.keys(window).sort(),
@@ -909,22 +953,46 @@ function makePage(env, address = '/app/import/', { answers, folders = false, loc
     addEventListener: window.addEventListener.bind(window),
     performance: { mark() {}, clearMarks() {} },
     fetch: window.fetch,
-    crypto: { randomUUID: require('node:crypto').randomUUID },
+    crypto: window.crypto,
+    Headers, Response, ReadableStream, TextDecoder, TextEncoder,
     showError: window.showError,
     confirm: () => { throw new Error('browser confirm is forbidden'); },
   });
   context.self = window;
   const shell = env.shellDir;
   loadWindowCatalog(context);
-  vm.runInContext('window.solContinuity = { onReturn: () => () => {}, resting: () => false };', context);
-  loadMoves(context);
-  for (const name of ['store.js', 'views.js', 'router.js', 'focus.js']) {
+  for (const name of ['api.js', 'store.js', 'continuity.js', 'moves.js', 'views.js', 'writes.js', 'router.js', 'focus.js']) {
+    if (name === 'moves.js') {
+      loadMoves(context);
+      continue;
+    }
     vm.runInContext(fs.readFileSync(path.join(shell, name), 'utf8'), context);
+    if (name === 'api.js') {
+      const { apiJson } = window;
+      window.apiJson = (url, opts) => apiJson(url, { ...opts, viaApi: true });
+    }
   }
+  window.AppServices.visibleInterval = (fn, ms) => {
+    let timer = null;
+    const pause = () => { window.clearInterval(timer); timer = null; };
+    const start = () => { timer ??= window.setInterval(fn, ms); };
+    const stop = window.solContinuity.onReturn(() => { start(); return fn(); }, { onRest: pause });
+    if (!window.solContinuity.resting()) start();
+    return () => { pause(); stop(); };
+  };
+  const { register } = window.SolViews;
+  window.SolViews.register = (name, definition) => { page.registered = definition; return register(name, definition); };
   // A view the page moves to and from; it draws its markup and nothing more.
   window.SolViews.register('home', { mount: (ctx) => { ctx.ready('content'); return () => {}; } });
   // The page's router is on, as it is once a contract view has mounted: it owns the history's ids.
   window.solRouter.start('import');
+  // A move takes any page of the journal; one that isn't a view here is a load.
+  const { navigate } = window.solRouter;
+  page.moves = [];
+  window.solRouter.navigate = (url) => {
+    page.moves.push(url);
+    return navigate(url) || Boolean(loads.push(new URL(url, current.href).href));
+  };
   page.context = context;
   return page;
 }
@@ -1000,12 +1068,13 @@ module.exports = async function importContractCases(crateDir) {
   const workspace = fs.readFileSync(path.join(crateDir, 'assets/workspace.html'), 'utf8');
   const inline = [...workspace.matchAll(/<script>([\s\S]*?)<\/script>/g)].map((m) => m[1]);
   const detailJs = fs.readFileSync(path.join(crateDir, 'assets/import_detail.js'), 'utf8');
+  const reviewJs = fs.readFileSync(path.join(crateDir, 'assets/takeout_photos_review.js'), 'utf8');
   const template = workspace.replace(/<style>[\s\S]*?<\/style>/g, '').replace(/<script[\s\S]*?<\/script>/g, '').replace(/<link[^>]*>/g, '');
   const { JournalI18n } = journalContext({});
   const markup = JournalI18n.renderWorkspace(template);
   const shellDir = path.join(crateDir, '../solstone-core-convey-shell/assets/static');
   // In the fragment's order: the view's script, then its file.
-  const env = { markup, shellDir, scripts: [['workspace.html', inline[0]], ['import_detail.js', detailJs]] };
+  const env = { markup, shellDir, scripts: [['workspace.html', inline[0]], ['import_detail.js', detailJs], ['takeout_photos_review.js', reviewJs]] };
   const mountSource = inline[0].slice(inline[0].indexOf('function mountImport(ctx) {'));
 
   await test('the fragment is a contract view with its first reads, one script, and no handler naming a global', async () => {
@@ -1041,7 +1110,7 @@ module.exports = async function importContractCases(crateDir) {
     const streams = p.liveStreams();
     p.loadScripts();
     assert.ok(p.calls.length === 0, 'no read at load');
-    assert.deepStrictEqual(p.windowKeys().filter((k) => !keys.includes(k)), ['ImportDetail'], 'only the detail file\'s code is defined');
+    assert.deepStrictEqual(p.windowKeys().filter((k) => !keys.includes(k)), ['ImportDetail', 'TakeoutPhotosReview'], 'only its two files\' code is defined');
     assert.deepStrictEqual(listenerCounts(p), listeners, 'no listener at load');
     assert.ok(p.window.SolViews.registered('import') === true);
     assert.ok(p.clock.live() === 0, 'no timer at load');
@@ -1942,7 +2011,7 @@ module.exports = async function importContractCases(crateDir) {
       await settle();
       const t = (c) => c.method === 'DELETE' || c.url === '/app/import/api/imports/delete';
       if (mode === 'held') p.holds.push(t);
-      if (mode === 'failed') p.statuses.push([t, 409]);
+      if (mode === 'failed') p.refuse(t, 409, { reason_code: 'import_delete_held', key: 'busy' });
       // The row before the deleted one stays, so the landing has to pick the one after.
       p.state.list = mode === 'set' ? listAnswer([importRow(RUNNING, 'running')]) : listAnswer([importRow('20261031_080000', 'success'), importRow(RUNNING, 'running')]);
       p.press(p.byId('importDeleteModalConfirm'));
@@ -2230,7 +2299,7 @@ module.exports = async function importContractCases(crateDir) {
     const sourceFilter = p.byId('importSourceFilter');
     sourceFilter.focus();
     fireHandoff({ item: 'it-1', state: 'attention', review_required: true, import_id: reviewId, name: 'export.zip' });
-    assert.strictEqual(p.doc.activeElement, sourceFilter, 'ready to review card never steals focus');
+    assert.ok(p.doc.activeElement === sourceFilter, 'ready to review card never steals focus');
     const revCard = tray.querySelector('.import-handoff-row.is-review');
     assert.ok(revCard && revCard.textContent.includes('waiting for your review'));
     const cta = revCard.querySelector('a.import-primary-btn');
@@ -2437,7 +2506,7 @@ module.exports = async function importContractCases(crateDir) {
         'PUT /app/import/api/uploads/browser-up-1': (_url, opts) => {
           const u = new URL(_url, 'http://localhost');
           const off = Number(u.searchParams.get('offset'));
-          putOffsetsRun1.push({ offset: off, sha: opts?.headers?.['X-Chunk-Sha256'], len: opts?.body?.byteLength });
+          putOffsetsRun1.push({ offset: off, sha: new Headers(opts?.headers).get('X-Chunk-Sha256'), len: opts?.body?.byteLength });
           if (retryOriginal) return { next_offset: off + opts.body.byteLength, total_bytes: rawBytes.length };
           if (off === 0) {
             serverOffset = chunkSize;
@@ -2793,7 +2862,7 @@ module.exports = async function importContractCases(crateDir) {
         'POST /app/import/api/save': (u, opts) => saveResponder(u, opts),
         'POST /app/import/api/meta': (_u, opts) => {
           const body = JSON.parse(opts.body);
-          if (metaFail) return { error: 'override rejected' };
+          if (metaFail) return { error: 'override rejected', reason_code: 'invalid_operation_for_state' };
           return {
             status: 'ok',
             path: body.path,
@@ -2852,7 +2921,7 @@ module.exports = async function importContractCases(crateDir) {
       source_hint: 'chatgpt',
       override_source: true,
     });
-    assert.strictEqual(p.q('[data-drop-sync-prompt="ics"]'), null, 'override hides .ics prompt');
+    assert.ok(p.q('[data-drop-sync-prompt="ics"]') === null, 'override hides .ics prompt');
 
     // 5. Continuing from drop banner into #guide/chatgpt preserves staged filename after loadGuidedFlow.
     p.press(p.q('[data-drop-continue="0"]'));
@@ -2864,7 +2933,7 @@ module.exports = async function importContractCases(crateDir) {
     p.press(p.q('.import-back-link'));
     await settle();
     p.statuses.push([c => c.method === 'POST' && c.url === '/app/import/api/save', 400]);
-    saveResponder = () => ({ kind: 'already_imported', error: 'already imported', duplicate: { import_id: DONE } });
+    saveResponder = () => ({ kind: 'already_imported', reason_code: 'invalid_operation_for_state', error: 'already imported', duplicate: { import_id: DONE } });
     input.files = [{ name: 'dup.zip', size: 64, type: 'application/zip' }];
     p.doc.dispatch(input, { type: 'change' });
     await settle();
@@ -2916,10 +2985,1187 @@ module.exports = async function importContractCases(crateDir) {
     const pDrop = await boot(env, '/app/import/?action=drop');
     pDrop.clock.advance(0);
     await settle();
-    assert.strictEqual(pDrop.doc.activeElement, pDrop.byId('importDropChooseBtn'));
+    assert.ok(pDrop.doc.activeElement === pDrop.byId('importDropChooseBtn'));
     pDrop.leave();
     await settle();
     assert.strictEqual(pDrop.clock.live(), 0, 'action=drop timer cleaned cleanly on dispose');
+  });
+
+  // ---- changes whose reply is lost
+
+  // A journal that keeps what it is told and counts what it commits. `mode` is
+  // what becomes of the reply to a change `only` names.
+  function keeping(only = () => true) {
+    const j = {
+      mode: 'ok', commits: [], sent: [], trash: [], active: [], keep: { chatgpt: false }, answers: {},
+      rows: new Map([[DONE, { status: 'success' }], ['20261031_080000', { status: 'success' }]]),
+    };
+    const stage = (body) => {
+      j.rows.set(SAVED, { status: 'pending', saved_start: { state: 'eligible', active: false }, import_json: {
+        client_item_id: body.get('client_item_id'), file_path: '/journal/imports/x', source_timestamp: SAVED, source_hint: body.get('source_hint') || null, original_filename: 'notes.txt',
+      } });
+      return { path: '/journal/imports/x', timestamp: SAVED, source_timestamp: SAVED, client_item_id: body.get('client_item_id') };
+    };
+    const move = (id) => {
+      j.rows.delete(id);
+      j.trash.push({ id: `trash-${id}`, kind: 'import', import_id: id, erase_at: '2026-12-01T00:00:00Z' });
+      return { success: true, trash: { id: `trash-${id}`, erase_at: '2026-12-01T00:00:00Z' } };
+    };
+    function commit(key, path, opts) {
+      const body = typeof opts.body === 'string' ? JSON.parse(opts.body) : opts.body;
+      const id = path.split('/').find((part) => /^\d{8}_\d{6}$/.test(part));
+      if (key === 'POST /app/import/api/save') return stage(body);
+      if (key === 'POST /app/import/api/meta') {
+        const { path: _path, import_id, override_source, ...settings } = body;
+        Object.assign(j.rows.get(import_id || SAVED).import_json, settings);
+        return { source_hint: settings.source_hint };
+      }
+      if (key === 'POST /app/import/api/start') {
+        Object.assign(j.rows.get(body.import_id), { status: 'running', saved_start: { state: 'consumed', active: true } });
+        return { import_id: body.import_id };
+      }
+      if (path.endsWith('/discard')) { j.rows.delete(id); return { discarded: true, import_id: id }; }
+      if (key === 'POST /app/import/api/imports/delete') {
+        return { done: body.ids.map((one) => ({ id: one, result: body.erase ? { erased: j.rows.delete(one) } : move(one) })), failed: [] };
+      }
+      if (path.startsWith('/app/import/api/imports/')) {
+        if (!body?.erase) return move(id);
+        j.rows.delete(id);
+        return { success: true, erased: true };
+      }
+      if (key === 'POST /app/settings/api/trash/recover') {
+        j.trash.filter((item) => body.ids.includes(item.id)).forEach((item) => j.rows.set(item.import_id, { status: 'success' }));
+        j.trash = j.trash.filter((item) => !body.ids.includes(item.id));
+        return { done: body.ids, failed: [] };
+      }
+      if (key === 'PUT /app/import/api/keep-originals') { j.keep[body.source] = body.keep; return { keep_originals: j.keep }; }
+      if (path.startsWith('/app/import/api/uploads/')) { j.active = []; return { deleted: true }; }
+      return {};
+    }
+    const fallback = journal();
+    j.answer = (url, opts) => {
+      const u = new URL(url, ORIGIN);
+      const method = String(opts?.method || 'GET').toUpperCase();
+      const key = `${method} ${u.pathname}`;
+      if (key in j.answers) return typeof j.answers[key] === 'function' ? j.answers[key](u, opts) : j.answers[key];
+      if (method === 'GET') {
+        const detail = /^\/app\/import\/api\/(\d{8}_\d{6})$/.exec(u.pathname);
+        if (detail) {
+          const row = j.rows.get(detail[1]);
+          return row ? detailAnswer(detail[1], row) : new Answered(404, { error: 'gone', reason_code: 'import_not_found' });
+        }
+        if (u.pathname === '/app/import/api/list') {
+          const item = u.searchParams.get('client_item_id');
+          const rows = [...j.rows].filter(([, row]) => !item || row.import_json?.client_item_id === item)
+            .map(([id, row]) => importRow(id, row.status, { client_item_id: row.import_json?.client_item_id }));
+          return { ...listAnswer(rows), active_uploads: j.active };
+        }
+        if (u.pathname === '/app/settings/api/trash') return { items: j.trash, unfinished: 0, stopped: [] };
+        if (u.pathname === '/app/import/api/keep-originals') return { keep_originals: j.keep };
+        return fallback(url, opts);
+      }
+      if (u.pathname === '/app/import/api/preview') return fallback(url, opts);
+      const mode = only(key) ? j.mode : 'ok';
+      if (only(key)) j.sent.push(key);
+      if (mode === 'never') return LOST;
+      if (mode === 'held') {
+        j.land = () => { j.commits.push(key); return commit(key, u.pathname, opts); };
+        return undefined;
+      }
+      if (mode === 'denied') return new Answered(403, { error: 'no', reason_code: 'pl_revoked' });
+      if (mode.startsWith('refuse')) return new Answered(Number(mode.split('-')[1]), { error: 'the journal said no', reason_code: 'the_reason' });
+      const reply = commit(key, u.pathname, opts);
+      if (only(key)) j.commits.push(key);
+      if (mode === 'commit-lost') return LOST;
+      if (mode === 'commit-cut') return CUT;
+      if (mode.startsWith('commit-')) return new Answered(Number(mode.slice(7)), { error: 'boom', reason_code: 'the_reason' });
+      return reply;
+    };
+    return j;
+  }
+  const said = (p) => p.errors.filter((e) => e.context === 'showError').map((e) => e.error.message);
+  const unsettled = (p, state = 'unconfirmed') => p.window.SolWrites.unsettledText(state);
+  async function confirmDelete(p, id) {
+    p.press(p.byId('importSelectBtn'));
+    for (const one of [id].flat()) {
+      const box = p.q(`tr[data-import-id="${one}"] input[data-import-pick]`);
+      box.checked = true;
+      p.press(box);
+    }
+    p.press(p.byId('importPickDelete'));
+    await settle();
+    p.press(p.byId('importDeleteModalConfirm'));
+    await settle();
+  }
+  // Chooses a file for the chatgpt guide, then previews and starts it.
+  async function guidedTwice(p) {
+    await startGuided(p);
+    p.press(p.byId('guidedStartBtn'));
+    await settle();
+  }
+  const LOST_REPLIES = ['commit-500', 'commit-503', 'commit-cut', 'commit-lost'];
+
+  for (const mode of LOST_REPLIES) {
+    await test(`a save, ${mode}: goes on with what the journal holds, sent once`, async () => {
+      const j = keeping((key) => key.endsWith('/save'));
+      j.mode = mode;
+      const p = await boot(env, '/app/import/', { answers: j.answer });
+      await validateQuick(p, true);
+      assert.deepStrictEqual([j.sent.length, j.commits.length], [1, 1]);
+      assert.ok(p.byId('detectModal').style.display === 'block', 'the next step opens');
+      assert.ok(p.byId('savedPath').value === '/journal/imports/x', 'with the file the journal has');
+      assert.deepStrictEqual(said(p), []);
+    });
+
+    await test(`a start, ${mode}: shown running, sent once`, async () => {
+      const j = keeping((key) => key.endsWith('/start'));
+      j.mode = mode;
+      const p = await boot(env, '/app/import/', { answers: j.answer });
+      await guidedTwice(p);
+      assert.deepStrictEqual([j.sent.length, j.commits.length], [1, 1]);
+      assert.ok(p.window.location.hash === `#progress/${SAVED}`, p.window.location.hash);
+      assert.deepStrictEqual(said(p), []);
+    });
+
+    await test(`a delete from the list, ${mode}: the usual receipt with its recover, sent once`, async () => {
+      const j = keeping((key) => key.startsWith('DELETE'));
+      j.mode = mode;
+      const p = await boot(env, '/app/import/', { answers: j.answer });
+      await confirmDelete(p, DONE);
+      assert.deepStrictEqual([j.sent.length, j.commits.length], [1, 1]);
+      const receipt = p.notices.at(-1);
+      assert.ok(receipt.autoDismiss && receipt.buttons.length === 2, 'settled, with recover and open trash');
+      assert.ok(!p.q(`tr[data-import-id="${DONE}"]`), 'its row is gone');
+      // And that recover knows which item to bring back.
+      j.mode = 'ok';
+      receipt.buttons[0].onClick();
+      await settle();
+      assert.ok(p.q(`tr[data-import-id="${DONE}"]`), 'recovered from the receipt');
+    });
+
+    await test(`a delete of a set, ${mode}: the usual receipt, sent once`, async () => {
+      const j = keeping((key) => key.endsWith('/imports/delete'));
+      j.mode = mode;
+      const p = await boot(env, '/app/import/', { answers: j.answer });
+      await confirmDelete(p, [DONE, '20261031_080000']);
+      assert.deepStrictEqual([j.sent.length, j.commits.length], [1, 1]);
+      assert.ok(p.notices.at(-1).autoDismiss && p.notices.at(-1).buttons.length === 2);
+    });
+
+    await test(`a recover, ${mode}: told as done, sent once`, async () => {
+      const j = keeping((key) => key.endsWith('/recover'));
+      const p = await boot(env, '/app/import/', { answers: j.answer });
+      await confirmDelete(p, DONE);
+      j.mode = mode;
+      p.notices.at(-1).buttons[0].onClick();
+      await settle();
+      assert.deepStrictEqual([j.sent.length, j.commits.length], [1, 1]);
+      assert.ok(p.notices.at(-1).icon === 'undo-2' && p.notices.at(-1).autoDismiss, 'the recovered receipt');
+      assert.ok(p.q(`tr[data-import-id="${DONE}"]`), 'its row is back');
+    });
+
+    await test(`a delete from an import's own page, ${mode}: leaves for the list, sent once`, async () => {
+      const j = keeping((key) => key.startsWith('DELETE'));
+      j.mode = mode;
+      const p = await boot(env, `/app/import/${DONE}`, { answers: j.answer });
+      p.press(p.q('[data-import-delete]'));
+      await settle();
+      p.press(p.byId('importDeleteModalConfirm'));
+      await settle();
+      assert.deepStrictEqual([j.sent.length, j.commits.length], [1, 1]);
+      assert.ok(p.window.location.pathname === '/app/import/' || p.loads.some((url) => url.endsWith('/app/import/')), 'back at the list');
+    });
+  }
+
+  await test('a start answered with 400, 404 or 409 after it was made is shown running', async () => {
+    for (const status of [400, 404, 409]) {
+      const j = keeping((key) => key.endsWith('/start'));
+      j.mode = `commit-${status}`;
+      const p = await boot(env, '/app/import/', { answers: j.answer });
+      await guidedTwice(p);
+      assert.ok(p.window.location.hash === `#progress/${SAVED}`, `${status}: ${p.window.location.hash}`);
+      assert.deepStrictEqual([j.sent.length, said(p).length], [1, 0]);
+    }
+  });
+
+  await test("a start answered with a refusal that left it unstarted gives the journal's reason", async () => {
+    const j = keeping((key) => key.endsWith('/start'));
+    j.mode = 'refuse-409';
+    const p = await boot(env, '/app/import/', { answers: j.answer });
+    await guidedTwice(p);
+    assert.deepStrictEqual(said(p), ['the journal said no']);
+    assert.ok(p.window.location.hash === '#guide/chatgpt', 'still at the guide');
+    // Nothing of it can land any more, so the next press goes without a question.
+    j.mode = 'ok';
+    p.press(p.byId('guidedStartBtn'));
+    await settle();
+    p.press(p.byId('guidedStartBtn'));
+    await settle();
+    assert.deepStrictEqual([p.window.SolQuestion.asked, j.commits.length], [0, 1]);
+  });
+
+  await test('a start with no answer and nothing to show for it: said so, one request, and not sent again without a yes', async () => {
+    const j = keeping((key) => key.endsWith('/start'));
+    j.mode = 'never';
+    const p = await boot(env, '/app/import/', { answers: j.answer });
+    await guidedTwice(p);
+    assert.ok(j.sent.length === 1 && said(p).join() === unsettled(p));
+    const button = p.byId('guidedStartBtn');
+    assert.ok(!button.disabled && button.getAttribute('aria-busy') === null, 'the start works at once');
+    p.press(button);
+    await settle();
+    assert.deepStrictEqual([p.window.SolQuestion.asked, j.sent.length], [1, 1]);
+    p.window.SolQuestion.yes = true;
+    j.mode = 'ok';
+    p.press(button);
+    await settle();
+    assert.deepStrictEqual([p.window.SolQuestion.asked, j.sent.length, j.commits.length], [2, 2, 1]);
+  });
+
+  await test('an import that is running after all is shown when its start is pressed again', async () => {
+    const j = keeping((key) => key.endsWith('/start'));
+    j.mode = 'never';
+    const p = await boot(env, '/app/import/', { answers: j.answer });
+    await guidedTwice(p);
+    j.rows.get(SAVED).status = 'running';
+    j.answers['POST /app/import/api/meta'] = new Answered(400, { error: 'started', reason_code: 'invalid_operation_for_state' });
+    p.press(p.byId('guidedStartBtn'));
+    await settle();
+    assert.ok(p.window.location.hash === `#progress/${SAVED}`);
+    assert.ok(j.sent.length === 1, 'nothing more was sent');
+  });
+
+  await test('a save with no answer keeps what was typed, says so, and goes again as the same item', async () => {
+    const j = keeping((key) => key.endsWith('/save'));
+    j.mode = 'never';
+    const p = await boot(env, '/app/import/', { answers: j.answer });
+    await validateQuick(p, false);
+    assert.ok(said(p).join() === unsettled(p));
+    assert.ok(p.byId('pasteText').value === 'a note');
+    assert.ok(p.byId('validateBtn').getAttribute('aria-busy') === null && !p.byId('validateBtn').disabled);
+    j.mode = 'ok';
+    p.doc.dispatch(p.byId('importForm'), { type: 'submit' });
+    await settle();
+    const ids = p.calls.filter((c) => c.url === '/app/import/api/save').map((c) => c.body.get('client_item_id'));
+    assert.ok(ids.length === 2 && ids[0] && ids[0] === ids[1]);
+  });
+
+  await test("a receipt's trash button is a move the router makes", async () => {
+    const p = await boot(env, '/app/import/', { answers: keeping().answer });
+    await confirmDelete(p, DONE);
+    p.notices.at(-1).buttons[1].onClick();
+    assert.strictEqual(p.moves.join(), '/app/settings#trash');
+  });
+
+  await test('a delete with no answer and nothing to show for it: may already be done, its row stays, and it asks before it goes again', async () => {
+    const j = keeping((key) => key.startsWith('DELETE'));
+    j.mode = 'never';
+    const p = await boot(env, '/app/import/', { answers: j.answer });
+    await confirmDelete(p, DONE);
+    assert.ok(j.sent.length === 1 && !p.notices.at(-1).autoDismiss && p.notices.at(-1).buttons.length === 0);
+    assert.ok(p.q(`tr[data-import-id="${DONE}"]`), 'still listed');
+    p.press(p.byId('importPickDelete'));
+    await settle();
+    p.press(p.byId('importDeleteModalConfirm'));
+    await settle();
+    assert.deepStrictEqual([p.window.SolQuestion.asked, j.sent.length], [1, 1]);
+  });
+
+  await test('an erase whose reply is lost is told as erased only when the import is in neither the journal nor the trash', async () => {
+    for (const [left, settled] of [[false, true], [true, false]]) {
+      const j = keeping((key) => key.startsWith('DELETE'));
+      j.mode = 'commit-lost';
+      const p = await boot(env, `/app/import/${DONE}`, { answers: j.answer });
+      p.press(p.q('[data-import-delete]'));
+      await settle();
+      p.press(p.byId('importDeleteModalErase'));
+      if (left) j.trash.push({ id: 't', kind: 'import', import_id: DONE });
+      p.press(p.byId('importDeleteModalEraseConfirm'));
+      await settle();
+      const gone = p.window.location.pathname === '/app/import/' || p.loads.some((url) => url.endsWith('/app/import/'));
+      assert.ok(gone === settled, `in the trash: ${left}`);
+    }
+  });
+
+  await test('access that has ended is no answer about where an import is: the delete is told as not made', async () => {
+    const j = keeping((key) => key.startsWith('DELETE'));
+    j.mode = 'denied';
+    const p = await boot(env, '/app/import/', { answers: j.answer });
+    await confirmDelete(p, DONE);
+    assert.ok(p.byId('importPickBar').hidden === false && p.q('.import-row-note'), 'still chosen, and marked');
+    assert.ok(p.calls.some((c) => c.url === '/api/shell'), 'and access is looked at');
+  });
+
+  await test('a double press on a start sends one', async () => {
+    const j = keeping((key) => key.endsWith('/start'));
+    const p = await boot(env, '/app/import/', { answers: j.answer });
+    await startGuided(p);
+    p.press(p.byId('guidedStartBtn'));
+    p.press(p.byId('guidedStartBtn'));
+    await settle();
+    assert.ok(j.sent.length === 1);
+  });
+
+  await test('keep originals: a lost reply shows what the journal holds, and a value may go again without a question', async () => {
+    const j = keeping((key) => key.startsWith('PUT'));
+    j.answers['POST /app/import/api/preview'] = () => ({ preview_token: 't', size: { recordings: 1, days: 1 } });
+    const p = await boot(env, '/app/import/', { answers: j.answer });
+    p.press(p.q('[data-import-source="chatgpt"]'));
+    await settle();
+    const box = p.q('#guidedOriginals input');
+    const toggle = async (on) => { box.checked = on; p.doc.dispatch(box, { type: 'change' }); await settle(); };
+    j.mode = 'commit-500';
+    await toggle(true);
+    assert.ok(box.checked && !box.disabled && p.q('#guidedOriginals [role="status"]').textContent === '');
+    j.mode = 'never';
+    await toggle(false);
+    assert.ok(box.checked && !box.disabled, 'back at the saved choice');
+    assert.ok(p.q('#guidedOriginals [role="status"]').textContent === unsettled(p));
+    j.mode = 'ok';
+    await toggle(false);
+    assert.deepStrictEqual([box.checked, j.keep.chatgpt, p.window.SolQuestion.asked], [false, false, 0]);
+  });
+
+  await test("an originals choice that can't be read doesn't hold back the start", async () => {
+    const j = keeping();
+    j.answers['GET /app/import/api/keep-originals'] = new Answered(500, { error: 'no' });
+    const p = await boot(env, '/app/import/', { answers: j.answer });
+    await startGuided(p);
+    assert.ok(p.calls.some((c) => c.url === '/app/import/api/save'), 'the press does its work');
+  });
+
+  await test("an import that can't be cancelled keeps its row, and says so", async () => {
+    const j = keeping((key) => key.startsWith('DELETE'));
+    j.active = [{ client_item_id: 'item-1', upload_id: 'up-1', original_filename: 'big.zip', next_offset: 1, total_bytes: 10, imported_via: 'browser' }];
+    const p = await boot(env, '/app/import/', { answers: j.answer });
+    j.mode = 'never';
+    p.press(p.q('[data-transfer-cancel]'));
+    p.press(p.q('[data-transfer-confirm-discard]'));
+    await settle();
+    assert.ok(p.q('[data-transfer-item="item-1"]'), 'its row stays');
+    assert.deepStrictEqual(said(p), [unsettled(p)]);
+    p.window.SolQuestion.yes = true;
+    j.mode = 'commit-lost';
+    p.press(p.q('[data-transfer-confirm-discard]'));
+    await settle();
+    assert.ok(!p.q('[data-transfer-item="item-1"]') && j.sent.length === 2, 'gone once the journal no longer has it');
+  });
+
+  const running = () => {
+    const j = keeping();
+    j.rows.set(RUNNING, { status: 'running' });
+    return j;
+  };
+  const badge = (p) => p.byId('importMeta').textContent;
+
+  await test('a missed read never ends the poll of a running import, nor blanks its page', async () => {
+    const j = running();
+    const p = await boot(env, `/app/import/${RUNNING}`, { answers: j.answer });
+    const before = [p.byId('importMeta').innerHTML, p.byId('overviewContent').innerHTML];
+    const reads = () => p.calls.filter(isDetail(RUNNING)).length;
+    for (const missed of [CUT, new Answered(504, { error: 'gateway' })]) {
+      j.answers[`GET /app/import/api/${RUNNING}`] = missed;
+      p.clock.advance(2000);
+      await settle();
+      for (const ms of [2000, 5000]) { p.clock.advance(ms); await settle(); }
+      assert.deepStrictEqual([p.byId('importMeta').innerHTML, p.byId('overviewContent').innerHTML], before, 'the page stays as it was');
+    }
+    delete j.answers[`GET /app/import/api/${RUNNING}`];
+    j.rows.get(RUNNING).status = 'success';
+    const from = reads();
+    p.clock.advance(4000);
+    await settle();
+    assert.ok(reads() > from, 'read again');
+    assert.ok(badge(p) !== '' && p.byId('importMeta').innerHTML !== before[0], 'and its end is drawn');
+    const ended = reads();
+    p.clock.advance(60000);
+    await settle();
+    assert.ok(reads() === ended, 'an import that has ended is not polled');
+  });
+
+  await test("a running import isn't read while the page is away, and is read once on the way back", async () => {
+    for (const away of ['hide', 'link']) {
+      const p = await boot(env, `/app/import/${RUNNING}`, { answers: running().answer });
+      const reads = () => p.calls.filter(isDetail(RUNNING)).length;
+      const from = reads();
+      p[away](true);
+      p.clock.advance(20000);
+      await settle();
+      assert.ok(reads() === from, `${away}: no read while away`);
+      p[away](false);
+      await settle();
+      assert.ok(reads() === from + 1, `${away}: one on the way back (${reads() - from})`);
+    }
+  });
+
+  await test("an import that isn't running is read again on the way back", async () => {
+    const j = keeping();
+    const p = await boot(env, `/app/import/${DONE}`, { answers: j.answer });
+    const from = p.calls.filter(isDetail(DONE)).length;
+    p.link(true);
+    p.link(false);
+    await settle();
+    assert.ok(p.calls.filter(isDetail(DONE)).length === from + 1);
+  });
+
+  await test("a guided import's settings that didn't land go again without a question, before its start", async () => {
+    const j = keeping((key) => key.endsWith('/meta'));
+    const p = await boot(env, '/app/import/', { answers: j.answer });
+    await startGuided(p);
+    p.byId('guidedSettingInput').value = 'weekly planning';
+    j.sent.length = 0;
+    j.mode = 'never';
+    p.press(p.byId('guidedStartBtn'));
+    await settle();
+    assert.ok(j.sent.length === 1 && said(p).join() === unsettled(p), `${j.sent.length} ${said(p)}`);
+    assert.ok(!p.calls.some((call) => call.url.endsWith('/api/start')), 'nothing starts on settings that are not known to be saved');
+    j.mode = 'ok';
+    p.press(p.byId('guidedStartBtn'));
+    await settle();
+    assert.ok(j.sent.length === 2, 'sent again');
+    // Changed settings are previewed before the start.
+    p.press(p.byId('guidedStartBtn'));
+    await settle();
+    assert.deepStrictEqual([p.window.SolQuestion.asked, p.window.location.hash], [0, `#progress/${SAVED}`]);
+  });
+
+  await test('a read slower than the poll is left to answer', async () => {
+    const j = running();
+    const p = await boot(env, `/app/import/${RUNNING}`, { answers: j.answer });
+    p.holds.push(isDetail(RUNNING));
+    p.clock.advance(2000);
+    await settle();
+    p.clock.advance(6000);
+    await settle();
+    assert.ok(p.held().filter(isDetail(RUNNING)).length === 1, 'one read out');
+    answerHeld(p, isDetail(RUNNING), detailAnswer(RUNNING));
+    await settle();
+    assert.ok(p.clock.live() === 0, 'its answer ended the poll');
+  });
+
+  await test("an import that hasn't started: a lost start is checked, and one that never landed can be started again", async () => {
+    const j = keeping((key) => key.endsWith('/start'));
+    j.rows.set(SAVED, { status: 'pending', saved_start: { state: 'eligible', active: false }, import_json: {
+      import_id: SAVED, file_path: `/journal/imports/${SAVED}/note.txt`, source_hash: 'digest', file_size: 6, is_local_path: false, source_timestamp: SAVED, source: 'text',
+    } });
+    j.mode = 'never';
+    const p = await boot(env, `/app/import/${SAVED}`, { answers: j.answer });
+    const action = () => p.q('[data-saved-start-action]');
+    p.press(action());
+    await settle();
+    assert.ok(j.sent.length === 1 && p.q('[data-saved-start-error]').textContent !== '', 'said, and sent once');
+    const asksStatus = action().textContent;
+    p.press(action());
+    await settle();
+    assert.ok(action().textContent !== asksStatus && j.sent.length === 1, 'checked: it can be previewed again');
+    p.press(action());
+    await settle();
+    p.press(action());
+    await settle();
+    assert.deepStrictEqual([p.window.SolQuestion.asked, j.sent.length], [1, 1], 'a second start asks first');
+  });
+
+  await test("an import that hasn't started: a discard whose reply is lost goes back to the list", async () => {
+    const j = keeping((key) => key.endsWith('/discard'));
+    j.rows.set(SAVED, { status: 'pending', saved_start: { state: 'eligible', active: false }, import_json: {
+      import_id: SAVED, file_path: `/journal/imports/${SAVED}/note.txt`, source_hash: 'digest', file_size: 6, is_local_path: false, source_timestamp: SAVED, source: 'text',
+    } });
+    j.mode = 'commit-lost';
+    const p = await boot(env, `/app/import/${SAVED}`, { answers: j.answer });
+    p.press(p.q('[data-saved-start-discard-trigger]'));
+    p.press(p.q('[data-discard-confirm]'));
+    await settle();
+    assert.ok(j.sent.length === 1 && p.window.location.pathname === '/app/import/');
+    assert.ok(p.loads.length === 0, 'without a page load');
+  });
+
+  await test('a guide opens without its instructions, and an older one that answers late draws nothing', async () => {
+    const guided = sourcesAnswer();
+    guided.items.forEach((item) => { item.has_guide = item.name !== 'quick'; });
+    const p = await boot(env, '/app/import/', { answers: journal({
+      'GET /app/import/api/sources': guided,
+      'GET /app/import/api/guide/chatgpt': undefined,
+      'GET /app/import/api/guide/day_one': LOST,
+    }) });
+    p.press(p.q('[data-import-source="chatgpt"]'));
+    await settle();
+    p.window.location.set('#guide/day_one');
+    p.window.fire({ type: 'hashchange' });
+    await settle();
+    assert.ok(p.byId('guidedFileInput'), "the file can be chosen though the instructions didn't come");
+    const shown = p.byId('guideSteps').innerHTML;
+    answerHeld(p, (c) => c.url.endsWith('/guide/chatgpt'), 'steps');
+    await settle();
+    assert.ok(p.byId('guideSteps').innerHTML === shown);
+  });
+
+  // A file sent in chunks. The journal takes a chunk only at its own offset.
+  async function sendInChunks({ chunkReply, status = () => null, commitReply = null }) {
+    const chunk = 96 * 1024;
+    const bytes = require('crypto').randomBytes(chunk + 4096);
+    const j = keeping();
+    const up = { offset: 0, puts: 0, reads: 0, commits: 0, staged: 0 };
+    let item;
+    const at = () => ({ upload_id: 'up-1', next_offset: up.offset, total_bytes: bytes.length, chunk_bytes: chunk });
+    Object.assign(j.answers, {
+      'GET /app/import/api/sources': { ...sourcesAnswer(), resumable: { threshold_bytes: 64 * 1024, chunk_bytes: chunk, max_file_bytes: 1024 ** 3 } },
+      'POST /app/import/api/uploads': (_u, opts) => { item = JSON.parse(opts.body).client_item_id; return at(); },
+      'GET /app/import/api/uploads/up-1': () => { up.reads += 1; return status(up.reads) || at(); },
+      'PUT /app/import/api/uploads/up-1': (u, opts) => {
+        up.puts += 1;
+        if (Number(u.searchParams.get('offset')) !== up.offset) return new Answered(409, { error: 'offset', reason_code: 'offset_mismatch', next_offset: up.offset });
+        up.offset += opts.body.byteLength;
+        return chunkReply(up.puts) || at();
+      },
+      'POST /app/import/api/uploads/up-1/commit': () => {
+        up.commits += 1;
+        if (!up.staged) {
+          up.staged = 1;
+          j.rows.set(SAVED, { status: 'pending', import_json: { client_item_id: item, file_path: '/journal/imports/x', source_timestamp: SAVED, original_filename: 'big-notes.md' } });
+        }
+        return commitReply || { status: 'staged', path: '/journal/imports/x', timestamp: SAVED, source_timestamp: SAVED, detected: { timestamp: SAVED } };
+      },
+    });
+    const p = await boot(env, '/app/import/#guide/quick', { answers: j.answer });
+    p.byId('fileInput').onchange({ target: { files: [{
+      name: 'big-notes.md', size: bytes.length, type: 'text/markdown', lastModified: 1767225600000,
+      slice: (from = 0, to = bytes.length) => ({ size: to - from, arrayBuffer: async () => new Uint8Array(bytes.subarray(from, to)).buffer }),
+    }] } });
+    p.byId('importForm').onsubmit({ preventDefault() {} });
+    for (let i = 0; i < 24; i += 1) { await settle(); p.clock.advance(10000); }
+    await settle();
+    return { p, up };
+  }
+
+  await test('an upload whose chunk went through and whose next read was dropped too goes on from where the journal is', async () => {
+    const { p, up } = await sendInChunks({ chunkReply: (n) => (n === 1 ? LOST : null), status: (n) => (n <= 4 ? LOST : null) });
+    assert.deepStrictEqual([said(p), up.staged], [[], 1]);
+    assert.ok(p.byId('detectModal').style.display === 'block', 'the next step opens');
+  });
+
+  await test('an upload finished in the journal, its reply lost every time, goes on with what the journal holds', async () => {
+    for (const commitReply of [LOST, CUT, new Answered(500, { error: 'boom' })]) {
+      const { p, up } = await sendInChunks({ chunkReply: () => null, commitReply });
+      assert.deepStrictEqual([said(p), up.staged], [[], 1]);
+      assert.ok(p.byId('savedPath').value === '/journal/imports/x');
+    }
+  });
+
+  await test('rows brought by "load more", and what is selected among them, outlive the next read of the list', async () => {
+    const pages = { 1: [importRow(DONE, 'success'), importRow(RUNNING, 'running')], 2: [importRow('20261031_080000', 'success')] };
+    const p = await boot(env, '/app/import/', { answers: journal({
+      'GET /app/import/api/list': (u) => ({ ...listAnswer(pages[u.searchParams.get('page')]), total: 3, page: Number(u.searchParams.get('page')), pages: 2 }),
+    }) });
+    p.press(p.q('[data-import-load-more]'));
+    await settle();
+    p.press(p.byId('importSelectBtn'));
+    const box = p.q('tr[data-import-id="20261031_080000"] input[data-import-pick]');
+    box.checked = true;
+    p.press(box);
+    p.streams.find((s) => s.kind === 'listen' && !s.stopped).fn({ event: 'completed', import_id: RUNNING, generation: 2 });
+    p.clock.advance(1000);
+    await settle();
+    assert.ok(p.qa('tr[data-import-id]').length === 3, `${p.qa('tr[data-import-id]').length} rows`);
+    assert.ok(p.q('tr[data-import-id="20261031_080000"] input[data-import-pick]').checked, 'still selected');
+    assert.ok(!p.q('[data-import-load-more]'), 'and there is no third page to load');
+    const filter = p.byId('importSourceFilter');
+    const from = p.calls.length;
+    filter.value = 'document';
+    filter.onchange({ target: filter });
+    await settle();
+    const asked = p.calls.slice(from).filter((call) => call.url.startsWith('/app/import/api/list')).map((call) => new URL(call.url, ORIGIN).searchParams.get('page'));
+    assert.deepStrictEqual(asked, ['1'], 'another source starts at its first page');
+  });
+
+  await test('what the view says it needs is what mounting asks for', async () => {
+    const REVIEW = 'a'.repeat(64);
+    const expected = {
+      '/app/import/': ['/app/import/api/sources', '/app/import/api/list?page=1&per_page=100&source='],
+      '/app/import/?source=chatgpt': 2,
+      '/app/import/#guide/chatgpt': 2,
+      '/app/import/#takeout-photos': 2,
+      [`/app/import/#progress/${DONE}`]: 3,
+      [`/app/import/#takeout-photos/${REVIEW}`]: 3,
+      [`/app/import/${DONE}`]: [`/app/import/api/${DONE}`],
+      [`/app/import/${DONE}#content`]: [`/app/import/api/${DONE}`],
+      '/app/import/a%20b': ['/app/import/api/a%20b'],
+    };
+    for (const [address, wanted] of Object.entries(expected)) {
+      const p = await boot(env, address, { answers: journal({ 'GET /app/import/api/takeout-photos/review': { kind: 'idle' } }) });
+      const { pathname, search, hash } = new URL(address, ORIGIN);
+      const asked = [];
+      await p.registered.needs({ pathname, search, hash, day: null }, async (url, options) => { asked.push([url, options?.usable]); });
+      const urls = asked.map(([url]) => url);
+      if (Array.isArray(wanted)) assert.deepStrictEqual(urls, wanted, address);
+      else assert.strictEqual(urls.length, wanted, address);
+      const read = new Set(p.calls.filter((call) => call.method === 'GET').map((call) => call.url));
+      urls.forEach((url) => assert.ok(read.has(url), `${address}: mounting reads ${url}`));
+      if (address === `/app/import/${DONE}`) assert.strictEqual(String(asked[0][1]), '404', 'an expired import has its own page');
+      if (address.includes(REVIEW)) assert.strictEqual(String(asked[2][1]), '404,410,501');
+    }
+  });
+
+  await test("a chunk may go out on a link known to be lost, and nothing else of an upload may", async () => {
+    const { p } = await sendInChunks({ chunkReply: () => null });
+    const may = p.calls.filter((call) => call.resumes).map((call) => call.method);
+    assert.deepStrictEqual([...new Set(may)], ['PUT']);
+    assert.ok(p.calls.filter((call) => call.method === 'PUT').every((call) => call.resumes));
+  });
+
+  await test('content: only the page asked for last is drawn', async () => {
+    const p = await boot(env, `/app/import/${DONE}#content`);
+    p.holds.push((c) => /content\?/.test(c.url));
+    p.press(p.q('[data-content-page="2"]'));
+    p.press(p.q('[data-content-page="1"]'));
+    await settle();
+    const [older, newer] = p.held().filter((c) => /content\?/.test(c.url));
+    newer.answer({ ...contentAnswer(1), items: [{ id: 'n', type: 'note', title: 'the newer', date: '20261101' }] });
+    await settle();
+    older.answer({ ...contentAnswer(2), items: [{ id: 'o', type: 'note', title: 'the older', date: '20261101' }] });
+    await settle();
+    const text = p.byId('contentContainer').textContent;
+    assert.ok(text.includes('the newer') && !text.includes('the older'));
+  });
+
+  // ---- answers that come after the owner was told that nobody knows
+
+  async function giveUp(p, j, press) {
+    // Its limit goes by the time of day.
+    const from = Date.now() - p.clock.now();
+    p.context.Date = class extends Date { static now() { return from + p.clock.now(); } };
+    j.mode = 'held';
+    await press();
+    for (let i = 0; i < 11; i += 1) { p.clock.advance(30000); await settle(); }
+    j.mode = 'ok';
+  }
+  async function answerLate(p, j, refusal = 0) {
+    const call = p.held().find((c) => c.method !== 'GET');
+    if (refusal) call.answer({ error: 'the journal said no', reason_code: 'insufficient_journal_space' }, refusal);
+    else call.answer(j.land());
+    await settle();
+  }
+  const stagedText = () => ({ status: 'pending', saved_start: { state: 'eligible', active: false }, import_json: {
+    import_id: SAVED, file_path: `/journal/imports/${SAVED}/note.txt`, source_hash: 'digest', file_size: 6, is_local_path: false, source_timestamp: SAVED, source: 'text',
+  } });
+  const importsShown = (p) => p.calls.filter(isList).length;
+
+  await test("a start refused late gives the journal's reason, and one made late is listed", async () => {
+    for (const refusal of [409, 0]) {
+      const j = keeping((key) => key.endsWith('/start'));
+      const p = await boot(env, '/app/import/', { answers: j.answer });
+      await giveUp(p, j, () => guidedTwice(p));
+      assert.deepStrictEqual(said(p), [unsettled(p)]);
+      const reads = importsShown(p);
+      await answerLate(p, j, refusal);
+      assert.deepStrictEqual(said(p).slice(1), refusal ? ['the journal said no'] : []);
+      assert.ok(importsShown(p) > reads);
+      if (refusal) {
+        p.press(p.byId('guidedStartBtn'));
+        await settle();
+        assert.deepStrictEqual([p.window.SolQuestion.asked, j.sent.length], [0, 2], 'it can go again without a question');
+      }
+    }
+  });
+
+  await test("a start refused after the owner has left import is told with the journal's reason", async () => {
+    const j = keeping((key) => key.endsWith('/start'));
+    const p = await boot(env, '/app/import/', { answers: j.answer });
+    j.mode = 'held';
+    await guidedTwice(p);
+    p.leave();
+    await answerLate(p, j, 409);
+    assert.deepStrictEqual(p.notices.map((notice) => notice.title), ['the journal said no']);
+  });
+
+  await test("an import's own page: a start refused late says why, and one made late shows it running", async () => {
+    for (const refusal of [409, 0]) {
+      const j = keeping((key) => key.endsWith('/start'));
+      j.rows.set(SAVED, stagedText());
+      const p = await boot(env, `/app/import/${SAVED}`, { answers: j.answer });
+      const error = () => p.q('[data-saved-start-error]')?.textContent || '';
+      await giveUp(p, j, async () => { p.press(p.q('[data-saved-start-action]')); await settle(); });
+      const doubt = error();
+      assert.ok(doubt !== '');
+      await answerLate(p, j, refusal);
+      assert.ok(refusal ? error() === 'the journal said no' : error() === '' && !p.q('[data-saved-start-action]'), error());
+    }
+  });
+
+  await test("an import's own page: a discard answered late leaves for the list, or says why not", async () => {
+    for (const refusal of [404, 400, 0]) {
+      const j = keeping((key) => key.endsWith('/discard'));
+      j.rows.set(SAVED, stagedText());
+      const p = await boot(env, `/app/import/${SAVED}`, { answers: j.answer });
+      await giveUp(p, j, async () => {
+        p.press(p.q('[data-saved-start-discard-trigger]'));
+        p.press(p.q('[data-discard-confirm]'));
+        await settle();
+      });
+      assert.ok(p.q('.import-discard-error').textContent === unsettled(p));
+      if (refusal === 400) {
+        // The question has been closed since.
+        p.press(p.q('[data-discard-cancel]'));
+        const call = p.held().find((c) => c.method === 'POST');
+        call.answer({ error: 'x', reason_code: 'pl_revoked' }, 403);
+        await settle();
+        assert.ok(p.q('[data-saved-start-error]').textContent !== '');
+      } else {
+        await answerLate(p, j, refusal);
+        assert.ok(p.window.location.pathname === '/app/import/', `${refusal}`);
+      }
+    }
+  });
+
+  await test("an import's own page: a setting answered late is previewed with, or says why not", async () => {
+    for (const refusal of [400, 0]) {
+      const j = keeping((key) => key.endsWith('/meta'));
+      j.rows.set(SAVED, stagedText());
+      const p = await boot(env, `/app/import/${SAVED}`, { answers: j.answer });
+      const error = () => p.q('[data-saved-start-error]').textContent;
+      const previews = () => p.calls.filter((c) => c.url.endsWith('/api/preview')).length;
+      await giveUp(p, j, async () => {
+        const field = p.q('[data-review-context]');
+        field.value = 'planning';
+        p.doc.dispatch(field, { type: 'input' });
+        p.doc.dispatch(field, { type: 'change' });
+        await settle();
+      });
+      assert.ok(error() === unsettled(p), error());
+      const from = previews();
+      await answerLate(p, j, refusal);
+      assert.deepStrictEqual([error(), previews() - from], refusal ? ['the journal said no', 0] : ['', 1]);
+    }
+  });
+
+  await test('a facet answer that comes late is drawn, in the guide and on the import\'s own page', async () => {
+    const strava = { name: 'strava', display_name: 'Strava', description: 'workouts', has_guide: false, input_type: 'file', accept: '.zip' };
+    const facet = { offer: { state: 'ask_existing', facet: 'fitness' }, facets: [{ name: 'fitness', title: 'fitness' }],
+      copy: { heading: 'which', ask_existing: 'file under {facet}?', no_means: 'no', yes: 'yes', no: 'no', this_import: 'this import', none_option: 'none', none_hint: 'none', files_earlier: 'earlier {facet}' } };
+    const chosen = { ...facet, offer: { state: 'chosen', facet: 'fitness' } };
+    for (const [address, button, select] of [['/app/import/#guide/strava', '[data-body-facet-answer="yes"]', '#guidedFacetSelect'],
+      [`/app/import/${SAVED}`, '[data-review-facet-answer="yes"]', '[data-review-facet-select]']]) {
+      const j = keeping((key) => key.endsWith('/body-facet'));
+      j.rows.set(SAVED, { ...stagedText(), import_json: { ...stagedText().import_json, source_hint: 'strava' } });
+      j.answers['GET /app/import/api/sources'] = { items: [...sourcesAnswer().items, strava] };
+      j.answers['GET /app/import/api/body-facet'] = facet;
+      const p = await boot(env, address, { answers: j.answer });
+      await giveUp(p, j, async () => { p.press(p.q(button)); await settle(); });
+      assert.ok(p.q(button) && !p.q(select), 'still asked');
+      p.held().find((c) => c.method === 'POST').answer(chosen);
+      await settle();
+      assert.ok(!p.q(button) && p.q(select), address);
+    }
+  });
+
+  await test('another source for a dropped file, answered late, is drawn, and a late refusal gives its reason', async () => {
+    for (const refusal of [400, 0]) {
+      const j = keeping((key) => key.endsWith('/meta'));
+      j.answers['POST /app/import/api/save'] = () => {
+        j.rows.set(SAVED, stagedText());
+        return { path: '/journal/imports/x', timestamp: SAVED, source_timestamp: SAVED, source: 'text', detected_source: 'ics',
+          compatible_importers: ['ics', 'chatgpt'], requires_review: false, metadata: { original_filename: 'calendar.ics', source_hint: 'ics' } };
+      };
+      const p = await boot(env, '/app/import/', { answers: j.answer });
+      const input = p.byId('universalFileInput');
+      input.files = [{ name: 'calendar.ics', size: 64, type: 'text/calendar' }];
+      p.doc.dispatch(input, { type: 'change' });
+      await settle();
+      await giveUp(p, j, async () => {
+        const select = p.byId('dropOverrideSelect');
+        select.value = 'chatgpt';
+        select.onchange();
+        await settle();
+      });
+      assert.ok(p.byId('dropOverrideError').textContent.includes(unsettled(p)));
+      await answerLate(p, j, refusal);
+      assert.ok(p.byId('dropOverrideSelect').value === (refusal ? 'ics' : 'chatgpt'));
+      assert.ok(refusal ? p.byId('dropOverrideError').textContent.includes('the journal said no') : !p.byId('dropOverrideError'));
+    }
+  });
+
+  await test('keep originals: a late answer shows the choice the journal holds', async () => {
+    const j = keeping((key) => key.startsWith('PUT'));
+    const p = await boot(env, '/app/import/', { answers: j.answer });
+    p.press(p.q('[data-import-source="chatgpt"]'));
+    await settle();
+    const box = p.q('#guidedOriginals input');
+    await giveUp(p, j, async () => { box.checked = true; p.doc.dispatch(box, { type: 'change' }); await settle(); });
+    assert.ok(!box.checked && p.q('#guidedOriginals [role="status"]').textContent === unsettled(p));
+    await answerLate(p, j);
+    assert.ok(box.checked && p.q('#guidedOriginals [role="status"]').textContent === '');
+  });
+
+  await test('a delete answered late: its receipt with the recover, and its row gone', async () => {
+    for (const ids of [[DONE], [DONE, '20261031_080000']]) {
+      const j = keeping((key) => key.startsWith('DELETE') || key.endsWith('/imports/delete'));
+      const p = await boot(env, '/app/import/', { answers: j.answer });
+      await giveUp(p, j, () => confirmDelete(p, ids));
+      assert.ok(p.notices.length === 1 && !p.notices[0].autoDismiss);
+      await answerLate(p, j);
+      assert.ok(p.notices.length === 2 && p.notices[1].autoDismiss && p.notices[1].buttons.length === 2, `${ids}`);
+      assert.ok(ids.every((id) => !p.q(`tr[data-import-id="${id}"]`)));
+    }
+  });
+
+  await test("a delete from an import's own page answered late leaves for the list", async () => {
+    const j = keeping((key) => key.startsWith('DELETE'));
+    const p = await boot(env, `/app/import/${DONE}`, { answers: j.answer });
+    await giveUp(p, j, async () => {
+      p.press(p.q('[data-import-delete]'));
+      await settle();
+      p.press(p.byId('importDeleteModalConfirm'));
+      await settle();
+    });
+    assert.ok(p.window.location.pathname === `/app/import/${DONE}`);
+    await answerLate(p, j);
+    assert.ok(p.window.location.pathname === '/app/import/');
+  });
+
+  await test('an import that is gone is no proof that it leaves the backups too', async () => {
+    for (const [mode, chosen] of [['commit-lost', true], ['commit-lost', false], ['commit-404', true]]) {
+      for (const ids of [[DONE], [DONE, '20261031_080000']]) {
+        if (mode === 'commit-404' && ids.length > 1) continue;
+        const j = keeping((key) => key.startsWith('DELETE') || key.endsWith('/imports/delete'));
+        const p = await boot(env, '/app/import/', { answers: j.answer });
+        p.window.BackupErase = { attach() {}, detach() {}, chosenIn: () => chosen, receiptIn: () => (chosen ? 'and the backups' : '') };
+        j.mode = mode;
+        p.press(p.byId('importSelectBtn'));
+        for (const id of ids) {
+          const box = p.q(`tr[data-import-id="${id}"] input[data-import-pick]`);
+          box.checked = true;
+          p.press(box);
+        }
+        p.press(p.byId('importPickDelete'));
+        await settle();
+        p.press(p.byId('importDeleteModalErase'));
+        p.press(p.byId('importDeleteModalEraseConfirm'));
+        await settle();
+        const receipt = p.notices.at(-1);
+        assert.ok(receipt.message !== 'and the backups' && Boolean(receipt.autoDismiss) === !chosen, `${mode} ${chosen} ${ids.length}`);
+        assert.ok(!p.q(`tr[data-import-id="${DONE}"]`), 'the list shows it gone');
+      }
+    }
+  });
+
+  await test('a recover is told also after import has gone, and only when each import is back', async () => {
+    for (const erased of [false, true]) {
+      const j = keeping((key) => key.endsWith('/recover'));
+      const p = await boot(env, '/app/import/', { answers: j.answer });
+      await confirmDelete(p, [DONE, '20261031_080000']);
+      const isTrash = (call) => call.url === '/app/settings/api/trash';
+      p.holds.push(isTrash);
+      j.mode = 'commit-lost';
+      p.notices.at(-1).buttons[0].onClick();
+      if (erased) j.rows.delete('20261031_080000');
+      await settle();
+      p.leave();
+      p.window.beginViewGeneration();
+      answerHeld(p, isTrash, { items: [], unfinished: 0, stopped: [] });
+      await settle();
+      assert.ok(p.notices.length === 2 && (p.notices[1].icon === 'undo-2') === !erased, `${erased} ${p.notices.length}`);
+    }
+  });
+
+  await test('a recover answered late is told as done', async () => {
+    const j = keeping((key) => key.endsWith('/recover'));
+    const p = await boot(env, '/app/import/', { answers: j.answer });
+    await confirmDelete(p, DONE);
+    await giveUp(p, j, async () => { p.notices.at(-1).buttons[0].onClick(); await settle(); });
+    assert.ok(!p.notices.at(-1).autoDismiss);
+    await answerLate(p, j);
+    assert.ok(p.notices.at(-1).icon === 'undo-2' && p.q(`tr[data-import-id="${DONE}"]`));
+  });
+
+  await test('an upload that had become an import is never told as cancelled', async () => {
+    for (const reply of ['commit-lost', 'commit-404']) {
+      const j = keeping((key) => key.startsWith('DELETE'));
+      j.active = [{ client_item_id: 'item-1', upload_id: 'up-1', original_filename: 'big.zip', next_offset: 1, total_bytes: 10, imported_via: 'browser' }];
+      const p = await boot(env, '/app/import/', { answers: j.answer });
+      j.rows.set(SAVED, { ...stagedText(), import_json: { ...stagedText().import_json, client_item_id: 'item-1' } });
+      j.mode = reply;
+      if (reply === 'commit-404') p.refuse((c) => c.method === 'DELETE', 404, { error: 'gone', reason_code: 'upload_not_found' });
+      p.press(p.q('[data-transfer-cancel]'));
+      p.press(p.q('[data-transfer-confirm-discard]'));
+      if (reply === 'commit-404') j.active = [];
+      await settle();
+      assert.deepStrictEqual(said(p), reply === 'commit-lost' ? [unsettled(p)] : []);
+      assert.ok(p.q(`tr[data-import-id="${SAVED}"]`), `${reply}: the list shows what it became`);
+    }
+  });
+
+  // ---- a lock
+
+  const SECOND = '20261031_080000';
+  const facetAsk = { offer: { state: 'ask_existing', facet: 'fitness' }, facets: [{ name: 'fitness', title: 'fitness' }],
+    copy: { heading: 'which', ask_existing: 'file under {facet}?', no_means: 'no', yes: 'yes', no: 'no', this_import: 'this import', none_option: 'none', none_hint: 'none', files_earlier: 'earlier {facet}' } };
+  const withFacet = (j) => {
+    let kept = facetAsk;
+    j.rows.set(SAVED, { ...stagedText(), import_json: { ...stagedText().import_json, source_hint: 'strava' } });
+    j.answers['GET /app/import/api/sources'] = { items: [...sourcesAnswer().items, strava] };
+    j.answers['GET /app/import/api/body-facet'] = () => kept;
+    const { answer } = j;
+    j.answer = (url, opts) => {
+      const reply = answer(url, opts);
+      const land = j.land;
+      if (reply === undefined && url.endsWith('/body-facet') && !land.facet) {
+        j.land = () => { land(); kept = { ...facetAsk, offer: { state: 'chosen', facet: 'fitness' } }; return kept; };
+        j.land.facet = true;
+      }
+      return reply;
+    };
+  };
+  const staged = (j) => j.rows.set(SAVED, stagedText());
+  const pressOn = (selector) => async (p) => { p.press(p.q(selector)); await settle(); };
+  const gone = (...ids) => (p) => ids.every((id) => !p.q(`tr[data-import-id="${id}"]`)) && p.notices.at(-1).autoDismiss && p.notices.at(-1).buttons.length === 2;
+  const chooseDrop = (j) => {
+    j.answers['POST /app/import/api/save'] = () => {
+      staged(j);
+      return { path: '/journal/imports/x', timestamp: SAVED, source_timestamp: SAVED, source: 'text', detected_source: 'ics',
+        compatible_importers: ['ics', 'chatgpt'], requires_review: false, metadata: { original_filename: 'calendar.ics', source_hint: 'ics' } };
+    };
+  };
+  const guidedNote = async (p) => {
+    await pressOn('[data-import-source="chatgpt"]')(p);
+    p.byId('guidedFileInput').files = [{ name: 'chats.zip', size: 10 }];
+    p.doc.dispatch(p.byId('guidedFileInput'), { type: 'change' });
+    p.byId('guidedSettingInput').value = 'planning';
+    await pressOn('#guidedStartBtn')(p);
+  };
+  const quick = async (p) => {
+    await validateQuick(p, true);
+    p.byId('settingInput').value = 'planning';
+    p.press(p.byId('startBtn'));
+    await settle();
+  };
+  const ownError = (p) => p.q('[data-saved-start-error]')?.textContent || '';
+  const lastSaid = (p) => said(p).at(-1) || '';
+  // Every change import makes: where, how it is pressed, how it looks when it is
+  // done, and where "couldn't confirm" stands. `later`: how it looks when only a
+  // later return finds it, where that is something else.
+  const CHANGES = {
+    'a save from the guide': { only: '/save', press: startGuided, done: (p) => !p.window.SolFocus.isBusy(p.byId('guidedStartBtn')) && said(p).length === 0,
+      doubt: lastSaid, later: (p) => Boolean(p.q(`tr[data-import-id="${SAVED}"]`)) },
+    'a save of one file': { only: '/save', press: (p) => validateQuick(p, true), done: (p) => p.byId('detectModal').style.display === 'block' && said(p).length === 0,
+      doubt: lastSaid, later: (p) => Boolean(p.q(`tr[data-import-id="${SAVED}"]`)) },
+    'a start from the guide': { only: '/start', press: guidedTwice, done: (p) => p.window.location.hash === `#progress/${SAVED}`,
+      doubt: lastSaid, later: (p) => p.q(`tr[data-import-id="${SAVED}"]`) && !p.window.SolFocus.isBusy(p.byId('guidedStartBtn')) },
+    'settings from the guide': { only: '/meta', press: guidedNote, done: (p) => !p.window.SolFocus.isBusy(p.byId('guidedStartBtn')) && said(p).length === 0,
+      doubt: lastSaid, later: (p) => !p.window.SolFocus.isBusy(p.byId('guidedStartBtn')) },
+    'a start of one file': { only: '/start', press: async (p) => { await quick(p); p.press(p.byId('startBtn')); await settle(); },
+      done: (p) => p.window.location.hash === `#progress/${SAVED}`, doubt: lastSaid, later: (p) => p.q(`tr[data-import-id="${SAVED}"]`) },
+    'settings of one file': { only: '/meta', press: quick, done: (p) => !p.window.SolFocus.isBusy(p.byId('startBtn')) && said(p).length === 0,
+      doubt: lastSaid, later: (p) => p.byId('detectModal').style.display === 'block' && !p.window.SolFocus.isBusy(p.byId('startBtn')) },
+    'a delete': { only: 'DELETE', press: (p) => confirmDelete(p, DONE), done: gone(DONE), doubt: null },
+    'a delete of a set': { only: '/imports/delete', press: (p) => confirmDelete(p, [DONE, SECOND]), done: gone(DONE, SECOND), doubt: null },
+    'a recover': { only: '/recover', press: async (p) => { await confirmDelete(p, DONE); p.notices.at(-1).buttons[0].onClick(); await settle(); },
+      done: (p) => p.notices.at(-1).icon === 'undo-2' && Boolean(p.q(`tr[data-import-id="${DONE}"]`)), doubt: null },
+    'a cancelled upload': { only: 'DELETE', set: (j) => {
+      j.active = [{ client_item_id: 'item-1', upload_id: 'up-1', original_filename: 'big.zip', next_offset: 1, total_bytes: 10, imported_via: 'browser' }];
+    }, press: async (p) => { await pressOn('[data-transfer-cancel]')(p); await pressOn('[data-transfer-confirm-discard]')(p); },
+    done: (p) => !p.q('[data-transfer-cancel]'), doubt: lastSaid },
+    'another source for a dropped file': { only: '/meta', set: chooseDrop, press: async (p) => {
+      const input = p.byId('universalFileInput');
+      input.files = [{ name: 'calendar.ics', size: 64, type: 'text/calendar' }];
+      p.doc.dispatch(input, { type: 'change' });
+      await settle();
+      const select = p.byId('dropOverrideSelect');
+      select.value = 'chatgpt';
+      select.onchange();
+      await settle();
+    }, done: (p) => p.byId('dropOverrideSelect').value === 'chatgpt' && !p.byId('dropOverrideError') && !p.byId('dropOverrideSelect').disabled,
+    doubt: (p) => p.byId('dropOverrideError').textContent },
+    'keep originals': { only: 'PUT', press: async (p) => {
+      await pressOn('[data-import-source="chatgpt"]')(p);
+      const box = p.q('#guidedOriginals input');
+      box.checked = true;
+      p.doc.dispatch(box, { type: 'change' });
+      await settle();
+    }, done: (p) => p.q('#guidedOriginals input').checked && !p.q('#guidedOriginals input').disabled && p.q('#guidedOriginals [role="status"]').textContent === '',
+    doubt: (p) => p.q('#guidedOriginals [role="status"]').textContent },
+    'a facet answer': { only: '/body-facet', at: '/app/import/#guide/strava', set: withFacet, press: pressOn('[data-body-facet-answer="yes"]'),
+      done: (p) => !p.q('[data-body-facet-answer]') && Boolean(p.q('#guidedFacetSelect')), doubt: lastSaid },
+    'its own page: a start': { only: '/start', at: `/app/import/${SAVED}`, set: staged, press: pressOn('[data-saved-start-action]'),
+      done: (p) => !p.q('[data-saved-start-action]') && ownError(p) === '', doubt: null },
+    'its own page: a setting': { only: '/meta', at: `/app/import/${SAVED}`, set: staged, press: async (p) => {
+      const field = p.q('[data-review-context]');
+      field.value = 'planning';
+      p.doc.dispatch(field, { type: 'input' });
+      p.doc.dispatch(field, { type: 'change' });
+      await settle();
+    }, done: (p) => ownError(p) === '' && p.q('[data-review-context]').value === 'planning', doubt: ownError },
+    'its own page: a discard': { only: '/discard', at: `/app/import/${SAVED}`, set: staged, press: async (p) => {
+      await pressOn('[data-saved-start-discard-trigger]')(p);
+      await pressOn('[data-discard-confirm]')(p);
+    }, done: (p) => p.window.location.pathname === '/app/import/', doubt: (p) => p.q('.import-discard-error').textContent },
+    'its own page: a facet answer': { only: '/body-facet', at: `/app/import/${SAVED}`, set: withFacet, press: pressOn('[data-review-facet-answer="yes"]'),
+      done: (p) => !p.q('[data-review-facet-answer]') && Boolean(p.q('[data-review-facet-select]')), doubt: null },
+    'its own page: a delete': { only: 'DELETE', at: `/app/import/${DONE}`, press: async (p) => {
+      await pressOn('[data-import-delete]')(p);
+      p.press(p.byId('importDeleteModalConfirm'));
+      await settle();
+    }, done: (p) => p.window.location.pathname === '/app/import/', doubt: null },
+  };
+  const openChange = async (change) => {
+    const own = change.at?.match(/\d{8}_\d{6}$/)?.[0];
+    const isPage = own ? isDetail(own) : (call) => isList(call) && !call.url.includes('per_page=1&');
+    const j = keeping((key) => key.startsWith(change.only) || key.endsWith(change.only));
+    change.set?.(j);
+    const p = await boot(env, change.at || '/app/import/', { answers: (...args) => j.answer(...args) });
+    j.mode = 'held';
+    await change.press(p);
+    const call = p.held().find((one) => one.method !== 'GET');
+    assert.ok(call, 'the change is out');
+    j.mode = 'ok';
+    return { j, p, call, shown: () => p.calls.filter(isPage).length };
+  };
+  for (const [name, change] of Object.entries(CHANGES)) {
+    const quiet = (p) => [p.notices.length, p.errors.length, p.window.location.href].join();
+
+    for (const answered of [false, true]) {
+      await test(`a lock: ${name}, made behind it, ${answered ? 'answered there' : 'its answer lost'}`, async () => {
+        const { j, p, call, shown } = await openChange(change);
+        await p.lock();
+        const before = [shown(), quiet(p)];
+        const reply = j.land();
+        if (answered) call.answer(reply);
+        else call.fail();
+        await settle();
+        assert.deepStrictEqual([shown(), quiet(p)], before, 'nothing is read or told behind the lock');
+        await p.unlock();
+        assert.ok(change.done(p), 'shown as done');
+        assert.strictEqual(shown() - before[0], 1, 'one read');
+        assert.strictEqual(j.sent.length, 1, 'sent once');
+        assert.ok(!said(p).includes(unsettled(p)));
+      });
+    }
+
+    await test(`a lock: ${name}, made only after it`, async () => {
+      const { j, p, call, shown } = await openChange(change);
+      await p.lock();
+      const before = shown();
+      await p.unlock();
+      assert.strictEqual(shown() - before, 1, 'one read');
+      if (change.doubt) assert.ok(change.doubt(p).includes(unsettled(p)), change.doubt(p));
+      else assert.ok(!change.done(p));
+      const told = quiet(p);
+      call.answer(j.land());
+      await settle();
+      assert.strictEqual(quiet(p), told, 'the late answer tells nothing');
+      const from = shown();
+      await p.away();
+      assert.ok((change.later || change.done)(p), 'the next return shows it');
+      assert.ok(shown() - from <= 1, `${shown() - from} reads`);
+      assert.strictEqual(j.sent.length, 1, 'sent once');
+    });
+  }
+
+  for (const [name, change] of Object.entries(CHANGES)) {
+    await test(`another tab while ${name} is out: the page is read once, when it has ended`, async () => {
+      const { j, p, call, shown } = await openChange(change);
+      const before = shown();
+      await p.away();
+      assert.strictEqual(shown(), before, 'not under the change');
+      call.answer(j.land());
+      await settle();
+      assert.ok(change.done(p), 'done');
+      assert.strictEqual(shown() - before, 1, 'one read');
+    });
+  }
+
+  await test('a lock over the list: one read, what was selected stays, and the next delete works', async () => {
+    const j = keeping();
+    const p = await boot(env, '/app/import/', { answers: j.answer });
+    p.press(p.byId('importSelectBtn'));
+    const box = p.q(`tr[data-import-id="${DONE}"] input[data-import-pick]`);
+    box.checked = true;
+    p.press(box);
+    p.press(p.byId('importPickDelete'));
+    await settle();
+    await p.lock();
+    j.rows.set(SAVED, { status: 'success' });
+    const before = p.calls.length;
+    await settle();
+    assert.strictEqual(p.calls.length, before, 'nothing is asked behind the lock');
+    await p.unlock();
+    assert.strictEqual(p.calls.slice(before).filter(isList).length, 1);
+    assert.ok(p.q(`tr[data-import-id="${SAVED}"]`), 'the list is current');
+    assert.ok(p.q(`tr[data-import-id="${DONE}"] input[data-import-pick]`).checked);
+    assert.ok(p.byId('importDeleteModal').style.display !== 'none', 'the question is still open');
+    p.press(p.byId('importDeleteModalConfirm'));
+    await settle();
+    assert.ok(gone(DONE)(p));
+  });
+
+  await test('a lock over a guide: the file, the note and the next step stay', async () => {
+    const j = keeping();
+    const p = await boot(env, '/app/import/', { answers: j.answer });
+    await pressOn('[data-import-source="chatgpt"]')(p);
+    p.byId('guidedFileInput').files = [{ name: 'chats.zip', size: 10 }];
+    p.doc.dispatch(p.byId('guidedFileInput'), { type: 'change' });
+    p.byId('guidedSettingInput').value = 'planning';
+    await p.lock();
+    const before = p.calls.length;
+    await p.unlock();
+    assert.strictEqual(p.calls.slice(before).filter(isList).length, 1);
+    assert.strictEqual(p.byId('guidedSettingInput').value, 'planning');
+    await pressOn('#guidedStartBtn')(p);
+    await pressOn('#guidedStartBtn')(p);
+    assert.strictEqual(p.window.location.hash, `#progress/${SAVED}`);
+    assert.strictEqual(j.rows.get(SAVED).import_json.setting, 'planning');
+  });
+
+  await test("a lock over an import's own page: one read, and the note and the question stay", async () => {
+    const j = keeping();
+    j.rows.set(SAVED, stagedText());
+    const p = await boot(env, `/app/import/${SAVED}`, { answers: j.answer });
+    const field = p.q('[data-review-context]');
+    field.value = 'planning';
+    p.doc.dispatch(field, { type: 'input' });
+    await pressOn('[data-saved-start-discard-trigger]')(p);
+    await p.lock();
+    const before = p.calls.length;
+    await p.unlock();
+    assert.strictEqual(p.calls.slice(before).filter(isDetail(SAVED)).length, 1);
+    assert.strictEqual(p.q('[data-review-context]').value, 'planning');
+    await pressOn('[data-discard-cancel]')(p);
+    await pressOn('[data-saved-start-discard-trigger]')(p);
+    await pressOn('[data-discard-confirm]')(p);
+    assert.strictEqual(p.window.location.pathname, '/app/import/');
+  });
+
+  await test('after a lock, a press on a save or a start that went through sends nothing again', async () => {
+    for (const [name, again] of [['a save from the guide', '#guidedStartBtn'], ['a save of one file', '#importForm'], ['a start from the guide', '#guidedStartBtn']]) {
+      const { j, p, call } = await openChange(CHANGES[name]);
+      await p.lock();
+      await p.unlock();
+      call.answer(j.land());
+      await settle();
+      if (again === '#importForm') p.doc.dispatch(p.byId('importForm'), { type: 'submit' });
+      else p.press(p.q(again));
+      await settle();
+      assert.strictEqual(j.sent.length, 1, `${name}: sent once`);
+      assert.ok(name.includes('start') ? p.window.location.hash === `#progress/${SAVED}` : j.rows.has(SAVED), `${name}: goes on from what is there`);
+    }
+  });
+
+  await test('a plain 403 to a save or a start is a refusal, not a maybe', async () => {
+    for (const [at, only, press, set] of [
+      ['/app/import/', '/save', startGuided], ['/app/import/', '/save', (p) => validateQuick(p, true)], ['/app/import/', '/start', guidedTwice],
+      [`/app/import/${SAVED}`, '/start', pressOn('[data-saved-start-action]'), staged],
+    ]) {
+      for (const body of ['forbidden', '']) {
+        const j = keeping((key) => key.endsWith(only));
+        set?.(j);
+        const p = await boot(env, at, { answers: j.answer });
+        j.mode = 'held';
+        await press(p);
+        p.held().find((call) => call.method !== 'GET').plain(body, 403);
+        await settle();
+        const told = set ? ownError(p) : lastSaid(p);
+        assert.ok(told !== '' && !told.includes(unsettled(p)) && !told.includes('confirm'), `${only}: ${told}`);
+        assert.ok(!p.q('.is-busy'));
+      }
+    }
   });
 
   return cases;

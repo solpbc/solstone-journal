@@ -8,12 +8,33 @@
   const mobileRedirect = 'solstone://oauth/callback';
   const t = (key) => global.JournalI18n.render(key, []);
   const copy = (key) => t('journal.window.sources.oura.' + key);
+  // An attempt lives five minutes from when the journal began it.
+  const FOLLOW_MS = 30000;
+  // How long the look right before a change may hold it up.
+  const BEFORE_BOUNDS = { firstByteMs: 10000, stallMs: 10000 };
+  // The reply of a change that wasn't sent after all.
+  const UNSENT = {};
+  const codeOf = (error) => (error && error.payload && error.payload.error) || '';
 
   function mount(ctx, root, frame) {
     const doc = global.document;
     let disposed = false;
     const ended = () => disposed || ctx.disposed;
-    let attempt, status, active, timer, pasteActive = false, reported = false;
+    let status = null, active, reported = '';
+    let statusReads = 0, loads = 0, screens = 0, editing = false, asking = false;
+    let stopFollowing = null;
+    // Changes on their way, and whether a return came meanwhile. It is read for
+    // when they have ended, unless the page has read again by itself since.
+    let changing = 0, owed = false;
+    let look = null; // what the wait for a sign-in reads
+    // What is typed, for a form that is drawn again. The address of a sign-in
+    // works once: it is kept nowhere but here, and only while its attempt is open.
+    let draft = {}, returned = {};
+    // Changes nothing has confirmed yet, by subject. A later status can.
+    const unconfirmed = new Map();
+    // Where the owner was told so, by subject.
+    const told = new Map();
+    const drawn = (subject) => told.has(subject) && root.contains(told.get(subject));
     const copyTimers = new Map();
     const clearCopyTimers = () => {
       copyTimers.forEach((id) => unschedule(id));
@@ -39,16 +60,199 @@
       if (global.visualViewport) ctx.on(global.visualViewport, 'resize', keepReturnVisible);
     }
 
-    async function request(path, method = 'GET', value) {
-      const init = { method, cache: 'no-store', credentials: 'same-origin' };
+    async function readStatus(fresh = true, from = ctx, options = {}) {
+      owed = false;
+      const asked = ++statusReads;
+      const read = await from.read(api, { fresh, ...options });
+      if (asked !== statusReads || ended()) return read;
+      status = read;
+      unconfirmed.forEach((shown, subject) => {
+        if (!shown(read)) return;
+        unconfirmed.delete(subject);
+        global.SolWrites.settled(ctx, subject);
+      });
+      return read;
+    }
+    // What a change is known to have made, in case the next read gets no answer.
+    function patch(values) {
+      statusReads += 1;
+      status = { ...status, ...values };
+    }
+    // What is so right before a change goes, which can be newer than what is
+    // drawn. It answers also when the page has gone, so the change can end.
+    const readBefore = () => readStatus(true, global.SolWrites.page(),
+      { scope: 'shell', bounds: BEFORE_BOUNDS, retry: false }).catch(() => null);
+    function notify(title, action = global.location.pathname) {
+      global.AppServices?.notifications?.show({ icon: 'triangle-alert', title, action });
+    }
+    const reason = (result) => (result.state === 'denied' && codeOf(result.error)) || copy(errorKey(codeOf(result.error)));
+    // Sends one change and answers with its reply, if it came. Throws what to
+    // tell the owner when nothing shows that it was made. `shown` gets what was
+    // so before the change if it is `compared` with that, or null when no read
+    // said so, and `made` takes over what the change is known to have made.
+    // `over` is asked whether a reason given by the journal is how it ended.
+    async function make(path, method, value, {
+      subject, kind, repeatable, shown, compared = false, refused, made = () => {}, over = () => false,
+    }) {
+      const request = { method, noAuthRedirect: true };
       if (value !== undefined) {
-        init.headers = { 'Content-Type': 'application/json' };
-        init.body = JSON.stringify(value);
+        request.headers = { 'Content-Type': 'application/json' };
+        request.body = JSON.stringify(value);
       }
-      const res = await ctx.fetch(api + path, init);
-      const body = await res.json();
-      if (!res.ok) throw new Error(body.error || 'failed');
-      return body;
+      const where = global.location.pathname;
+      let before = null;
+      const proves = (read) => shown(read, before);
+      let result = await global.SolWrites.settle(ctx, {
+        subject, kind, repeatable,
+        intent: JSON.stringify([method, value]),
+        refused: (error) => refused.includes(codeOf(error)) || refused.includes(error.status),
+        send: async () => {
+          // A doubt about an earlier one must not settle this one.
+          unconfirmed.delete(subject);
+          if (compared) before = await readBefore();
+          if (compared && ended()) {
+            notify(global.SolWrites.unsettledText('not_sent'), where);
+            return UNSENT;
+          }
+          return ctx.read(api + path, request);
+        },
+        check: () => readStatus(),
+        shown: proves,
+        late: (answer) => takeLate(subject, answer, made),
+      });
+      if (result.value === UNSENT) result = { state: 'not_sent' };
+      const code = codeOf(result.error);
+      let saved = result.state === 'saved';
+      // An attempt that is gone may have been used by the same change before.
+      if (code === 'attempt_gone' && result.state === 'refused') saved = await readStatus().then(proves, () => false);
+      if (saved) {
+        unconfirmed.delete(subject);
+        made(result.value || {});
+        return result.value || {};
+      }
+      const error = new Error(result.state);
+      const isOver = result.state === 'unconfirmed' && code && over();
+      if (isOver) global.SolWrites.settled(ctx, subject);
+      else if (result.state === 'unconfirmed') unconfirmed.set(subject, proves);
+      error.stays = code === 'invalid_callback';
+      error.words = (!isOver && global.SolWrites.unsettledText(result.state)) || reason(result);
+      error.subject = subject;
+      throw error;
+    }
+    async function change(...what) {
+      changing += 1;
+      try { return await make(...what); } finally {
+        // What follows is drawn first, and often reads by itself.
+        ctx.setTimeout(() => {
+          changing -= 1;
+          if (owed) readAgain();
+        }, 0);
+      }
+    }
+    // The answer to a change the owner was told couldn't be confirmed.
+    async function takeLate(subject, result, made) {
+      unconfirmed.delete(subject);
+      if (result.state === 'saved') {
+        const before = JSON.stringify(status);
+        made(result.value || {});
+        await readStatus().catch(() => {});
+        if (ended()) return;
+        if (drawn(subject)) draw();
+        else drawChanged(before);
+        return;
+      }
+      if (result.state === 'denied') forgetReturn();
+      const text = reason(result);
+      if (!drawn(subject)) {
+        notify(text);
+        return;
+      }
+      told.get(subject).textContent = text;
+      // It can have used the attempt up.
+      const id = status.pending_setup?.attemptId;
+      if (!id) return;
+      await readStatus().catch(() => {});
+      if (!ended() && drawn(subject) && status.pending_setup?.attemptId !== id) draw(text);
+    }
+    async function start(value) {
+      await change('/sign-in', 'POST', value, {
+        subject: 'oura sign-in',
+        kind: 'oura-sign-in',
+        // Each comes before the attempt there was is replaced.
+        refused: ['owner_required', 400, 409],
+        compared: true,
+        shown: (read, before) => Boolean(before && read.pending_setup)
+          && read.pending_setup.attemptId !== before.pending_setup?.attemptId
+          && read.pending_setup.redirectUri === value.redirect_uri,
+        made: (started) => patch({ pending_setup: started.attemptId ? started : status.pending_setup }),
+      });
+      return status.pending_setup;
+    }
+    function forgetReturn() {
+      returned = {};
+      const address = root.querySelector('#oura-return');
+      if (address) address.value = '';
+    }
+    async function finishAttempt(id, callbackUrl) {
+      returned = { id, value: callbackUrl };
+      try {
+        await change('/sign-in/' + encodeURIComponent(id), 'POST', { callback_url: callbackUrl }, {
+          subject: 'oura attempt ' + id,
+          kind: 'oura-finish',
+          // The last two use the attempt up without connecting anything.
+          refused: ['owner_required', 'attempt_gone', 'invalid_callback', 'authorization_declined', 'authorization_callback'],
+          compared: true,
+          // Already connected, only the fault it takes away can tell.
+          shown: (read, before) => Boolean(before) && read.connected && !read.pending_setup
+            && (!before.connected || Boolean(before.attention_code && !read.attention_code)),
+          over: () => Boolean(status) && !status.connected && !status.pending_setup,
+          made() {
+            patch({ has_app: true, connected: true, attention_code: null, pending_setup: null });
+            frame.notifyBadgesRefresh?.();
+          },
+        });
+      } catch (err) {
+        if (err.message === 'denied') forgetReturn();
+        throw err;
+      }
+    }
+    async function cancelAttempt(id) {
+      await change('/sign-in/' + encodeURIComponent(id), 'DELETE', undefined, {
+        subject: 'oura cancel ' + id,
+        repeatable: true,
+        refused: ['owner_required', 'attempt_gone', 'storage'],
+        shown: (read) => read.pending_setup?.attemptId !== id,
+        made() {
+          patch({ pending_setup: null });
+          frame.notifyBadgesRefresh?.();
+        },
+      });
+    }
+    // Frees an attempt of the app's own sign-in once this page is gone.
+    function free(id) {
+      ctx.fetch(api + '/sign-in/' + encodeURIComponent(id), { method: 'DELETE', credentials: 'same-origin' }).catch(() => {});
+    }
+    // Asks the journal, now and then, whether it still has the attempt, and
+    // when it hasn't, answers with what to tell the owner.
+    function follow(id, gone) {
+      const at = screens;
+      const wasConnected = status.connected;
+      look = async () => {
+        const doubts = unconfirmed.size;
+        try { await readStatus(); } catch (_) { return; }
+        if (ended() || at !== screens || status.pending_setup?.attemptId === id) return;
+        if (unconfirmed.has('oura attempt ' + id)) gone(global.SolWrites.unsettledText('unconfirmed'));
+        else gone(unconfirmed.size < doubts || (status.connected && !wasConnected) ? null : copy('expired'));
+      };
+      stopFollowing = ctx.visibleInterval(() => readAgain(), FOLLOW_MS);
+    }
+    function readAgain() {
+      if (changing) {
+        owed = true;
+        return undefined;
+      }
+      if (ended()) return undefined;
+      return stopFollowing ? look() : refresh();
     }
     function field(parent, label, type, id) {
       const group = frame.el(doc, 'div', 'ss-field');
@@ -65,25 +269,24 @@
       return btn;
     }
     function screen(state) {
+      screens += 1;
+      asking = false;
+      stopFollowing?.();
+      stopFollowing = look = null;
       clearCopyTimers();
       const shell = frame.renderDetailShell(doc, { title: copy('name'), state, lede: copy('description') });
       root.replaceChildren(shell.card);
       return shell.body;
     }
-    function message(body, key) {
-      body.appendChild(frame.renderNotice(doc, { tone: 'err', text: copy(key) }));
+    // `notice` is a text, or what `change` threw.
+    function message(body, notice) {
+      const line = frame.text(doc, 'span', null, notice.words || notice);
+      body.appendChild(frame.renderNotice(doc, { tone: 'err', children: [line] }));
+      if (notice.subject) told.set(notice.subject, line);
     }
     function errorKey(code) {
       return ({ invalid_callback: 'invalid', attempt_gone: 'expired', authorization_declined: 'declined',
         port_unavailable: 'port', busy: 'busy', storage: 'load' })[code] || 'failed';
-    }
-    async function release(id, strict = false) {
-      if (!id) return;
-      try {
-        await request('/sign-in/' + encodeURIComponent(id), 'DELETE');
-      } catch (err) {
-        if (strict && err && err.message !== 'attempt_gone') throw err;
-      }
     }
     function openAuthorizeUrl(url) {
       if (global.solstoneOutside && typeof global.solstoneOutside.openDelayed === 'function') {
@@ -94,8 +297,7 @@
       }
     }
     function resumePending(pending, notice) {
-      attempt = pending.attemptId;
-      pasteActive = true;
+      const id = pending.attemptId;
       const panel = screen('setting_up');
       if (notice) message(panel, notice);
       panel.appendChild(frame.text(doc, 'p', 'ss-note', copy('waiting')));
@@ -106,13 +308,12 @@
         if (cancelBtn.disabled) return;
         cancelBtn.disabled = true;
         try {
-          await release(pending.attemptId, true);
-          pasteActive = false;
-          attempt = null;
-          if (frame && typeof frame.notifyBadgesRefresh === 'function') frame.notifyBadgesRefresh();
+          await cancelAttempt(id);
           if (!ended()) await load();
         } catch (err) {
-          feedback.textContent = copy(errorKey(err && err.message));
+          if (ended()) return;
+          feedback.textContent = err.words;
+          told.set(err.subject, feedback);
           cancelBtn.disabled = false;
         }
       });
@@ -123,35 +324,36 @@
       const returnRow = frame.el(doc, 'div', 'oura-return-row');
       address.parentNode.appendChild(returnRow);
       returnRow.appendChild(address);
+      address.value = returned.value || '';
+      address.addEventListener('input', () => { returned = { id, value: address.value }; });
       address.addEventListener('focus', keepReturnVisible);
+      let finishing = false;
       const finish = button(returnRow, t('journal.window.settings.plaud.action.finish'), async () => {
         if (finish.disabled) return;
         finish.disabled = true;
+        finishing = true;
         try {
-          await request('/sign-in/' + encodeURIComponent(pending.attemptId), 'POST', {
-            callback_url: address.value.trim(),
-          });
-          address.value = '';
-          pasteActive = false;
-          attempt = null;
-          if (frame && typeof frame.notifyBadgesRefresh === 'function') frame.notifyBadgesRefresh();
+          await finishAttempt(id, address.value.trim());
           if (!ended()) await load();
         } catch (err) {
-          if (err && err.message === 'invalid_callback') {
-            feedback.textContent = copy('invalid');
-            address.focus();
-            keepReturnVisible();
-            finish.disabled = false;
+          if (ended()) return;
+          finishing = false;
+          if (!err.stays) {
+            await load(err);
             return;
           }
-          pasteActive = false;
-          attempt = null;
-          if (!ended()) await load(errorKey(err && err.message));
+          feedback.textContent = err.words;
+          address.focus();
+          keepReturnVisible();
+          finish.disabled = false;
         }
       });
       panel.appendChild(feedback);
       address.addEventListener('keydown', (e) => {
         if (e.key === 'Enter') { e.preventDefault(); finish.click(); }
+      });
+      follow(id, (text) => {
+        if (!finishing) draw(text);
       });
     }
     function signInButtons(body, label, start, primary = false) {
@@ -169,9 +371,39 @@
       if (code === 'storage') return 'load';
       return '';
     }
-    async function load(notice, editApp = false) {
-      try { status = await request(''); } catch (_) { status = null; }
-      if (ended()) return;
+    // The last one that was asked for draws.
+    async function load(notice, editApp = false, fresh = Boolean(status)) {
+      const at = screens;
+      const asked = ++loads;
+      // Without an answer, what was read before still stands. An unconfirmed
+      // change has just been looked for.
+      try {
+        if (notice?.message !== 'unconfirmed') await readStatus(fresh);
+      } catch (_) { /* Drawn below. */ }
+      if (ended() || at !== screens || asked !== loads) return;
+      draw(notice, editApp);
+    }
+    // Reads once, and draws only what that changes.
+    async function refresh() {
+      if (!status) {
+        await load(null, false, true);
+        return;
+      }
+      const at = screens;
+      const before = JSON.stringify(status);
+      const doubts = Array.from(unconfirmed.keys()).filter(drawn);
+      try { await readStatus(); } catch (_) { return; }
+      if (ended() || at !== screens) return;
+      if (doubts.some((subject) => !unconfirmed.has(subject))) draw();
+      else drawChanged(before);
+    }
+    function drawChanged(before) {
+      // An app being typed stays, and so does a question.
+      if (!active && !asking && !draft.client && !draft.secret && JSON.stringify(status) !== before) draw(null, editing);
+    }
+    function draw(notice, editApp = false) {
+      editing = editApp;
+      if (status?.pending_setup?.attemptId !== returned.id) returned = {};
       const attentionCode = status && status.connected && typeof status.attention_code === 'string'
         ? status.attention_code.trim()
         : '';
@@ -183,10 +415,11 @@
             ? 'needs_attention'
             : 'on';
       const body = screen(screenState);
-      if (!reported && ctx.ready) { reported = true; ctx.ready(status ? 'content' : 'error'); }
+      const kind = status ? 'content' : 'error';
+      if (reported !== 'content' && reported !== kind && ctx.ready) { reported = kind; ctx.ready(kind); }
       if (notice) message(body, notice);
       if (!status) {
-        if (notice !== 'load') message(body, 'load');
+        message(body, copy('load'));
         button(body, t('journal.window.sources.selective.action.try.again'), () => load());
         return;
       }
@@ -196,7 +429,7 @@
       }
       if (attentionCode && !editApp) {
         const key = attentionCopyKey(attentionCode);
-        if (key) message(body, key);
+        if (key) message(body, copy(key));
       }
       if (status.connected && !editApp) {
         const actions = frame.el(doc, 'div', 'ss-act-row');
@@ -211,18 +444,29 @@
           attentionCode === 'auth',
         );
         button(actions, t('journal.window.sources.selective.action.disconnect'), () => {
+          asking = true;
           body.replaceChildren(frame.text(doc, 'p', 'ss-note', copy('disconnect')));
           const confirmActions = frame.el(doc, 'div', 'ss-act-row');
           body.appendChild(confirmActions);
           button(confirmActions, t('journal.window.sources.selective.action.cancel'), () => load());
           const confirm = button(confirmActions, t('journal.window.sources.selective.action.disconnect'), async () => {
+            if (confirm.disabled) return;
             confirm.disabled = true;
+            let problem = null;
             try {
-              await request('', 'DELETE');
-              if (frame && typeof frame.notifyBadgesRefresh === 'function') frame.notifyBadgesRefresh();
-              await load();
-            }
-            catch (_) { await load('load'); }
+              await change('', 'DELETE', undefined, {
+                subject: 'oura',
+                kind: 'oura-disconnect',
+                // Its storage error can follow part of it.
+                refused: ['owner_required'],
+                shown: (read) => !read.connected,
+                made() {
+                  patch({ connected: false, attention_code: null, pending_setup: null });
+                  frame.notifyBadgesRefresh?.();
+                },
+              });
+            } catch (err) { problem = err; }
+            if (!ended()) await load(problem);
           });
         });
         return;
@@ -234,7 +478,12 @@
       }
       const panel = frame.el(doc, 'div', 'ss-form-panel');
       body.appendChild(panel);
-      if (editApp) button(panel, t('journal.window.sources.selective.action.cancel'), () => load());
+      if (editApp) {
+        button(panel, t('journal.window.sources.selective.action.cancel'), () => {
+          draft = {};
+          load();
+        });
+      }
       let client, secret;
       if (editApp || !status.has_app) {
         panel.appendChild(frame.text(doc, 'p', 'ss-note', copy('register')));
@@ -286,34 +535,37 @@
         registration.appendChild(portal);
         client = field(panel, copy('client'), 'text', 'oura-client');
         secret = field(panel, copy('secret'), 'password', 'oura-secret');
+        client.value = draft.client || '';
+        secret.value = draft.secret || '';
+        client.addEventListener('input', () => { draft.client = client.value; });
+        secret.addEventListener('input', () => { draft.secret = secret.value; });
       }
       signInButtons(panel, copy('connect'), (manual) => {
         if (client && !client.value.trim()) { client.focus(); return; }
         if (secret && !secret.value.trim()) { secret.focus(); return; }
         const app = client ? { client_id: client.value.trim(), client_secret: secret.value.trim() } : null;
-        if (secret) secret.value = '';
-        void signIn(app, manual);
+        void signIn(app, manual, editApp);
       }, true);
     }
-    async function signIn(app, manual) {
+    async function signIn(app, manual, editApp = false) {
       if (active) return;
       const broker = global.solstoneOAuthBroker;
-      if (!broker) { await load('failed'); return; }
+      if (!broker) { await load(copy('failed'), editApp); return; }
       const controller = new AbortController();
       active = controller;
       const panel = screen('setting_up');
       panel.appendChild(frame.text(doc, 'p', 'ss-note', copy('waiting')));
       const actions = frame.el(doc, 'div', 'ss-act-row');
       panel.appendChild(actions);
-      let expired = false;
+      // The attempt, while it is this page's to free.
+      let attempt = null;
       let explicitCancel = false;
-      pasteActive = false;
+      // Whether another screen of this page has taken the attempt over.
+      let handed = false;
       button(actions, t('journal.window.sources.selective.action.cancel'), () => {
         explicitCancel = true;
-        pasteActive = false;
         controller.abort();
       });
-      timer = schedule(() => { expired = true; pasteActive = false; controller.abort(); }, 300000);
       let notice;
       try {
         const preferences = [{ mode: 'loopback', host: 'localhost', path: '/callback', port: 8765 }];
@@ -323,73 +575,63 @@
           stopOnPortConflict: true, allowJournalLoopback: false, signal: controller.signal,
           start: async ({ redirectUri }) => {
             if (redirectUri && redirectUri !== redirect && redirectUri !== mobileRedirect) throw new Error('invalid_redirect');
-            const value = await request('/sign-in', 'POST', { redirect_uri: redirectUri || redirect, app });
+            const value = await start({ redirect_uri: redirectUri || redirect, app });
             app = null;
+            draft = {};
             attempt = value.attemptId;
             if (controller.signal.aborted) throw new Error('cancelled');
+            follow(attempt, (text) => {
+              if (!attempt) return;
+              attempt = null;
+              notice = text;
+              controller.abort();
+            });
             return value;
           },
-          finish: ({ attemptId, callbackUrl }) =>
-            request('/sign-in/' + encodeURIComponent(attemptId), 'POST', { callback_url: callbackUrl }),
-          onPasteFallback: ({ submitCallbackUrl, openUrl, authorizeUrl }) => new Promise((resolve, reject) => {
-            if (controller.signal.aborted) { resolve({ cancelled: true }); return; }
-            pasteActive = true;
-            controller.signal.addEventListener('abort', () => resolve({ cancelled: true }), { once: true });
-            button(actions, copy('open'), () => openUrl(authorizeUrl));
-            const address = field(panel, copy('paste'), 'url', 'oura-return');
-            const feedback = frame.el(doc, 'p', 'ss-field-err', { role: 'alert' });
-            const returnRow = frame.el(doc, 'div', 'oura-return-row');
-            address.parentNode.appendChild(returnRow);
-            returnRow.appendChild(address);
-            address.addEventListener('focus', keepReturnVisible);
-            const finish = button(returnRow, t('journal.window.settings.plaud.action.finish'), async () => {
-              if (finish.disabled) return;
-              finish.disabled = true;
-              try { await submitCallbackUrl(address.value.trim()); address.value = ''; pasteActive = false; resolve({}); }
-              catch (err) {
-                if (err.message !== 'invalid_callback') { pasteActive = false; reject(err); return; }
-                feedback.textContent = copy('invalid');
-                address.focus();
-                keepReturnVisible();
-                finish.disabled = false;
-              }
-            });
-            panel.appendChild(feedback);
-            address.addEventListener('keydown', (e) => {
-              if (e.key === 'Enter') { e.preventDefault(); finish.click(); }
-            });
-          }),
+          finish: async ({ attemptId, callbackUrl }) => {
+            // From here on the journal decides what becomes of it.
+            attempt = null;
+            try { await finishAttempt(attemptId, callbackUrl); } catch (err) {
+              if (err.stays) attempt = attemptId;
+              throw err;
+            }
+            return {};
+          },
+          onPasteFallback: async () => {
+            attempt = null;
+            handed = true;
+            if (!ended()) resumePending(status.pending_setup);
+            return {};
+          },
         });
-        if (result.ok && frame && typeof frame.notifyBadgesRefresh === 'function') {
-          frame.notifyBadgesRefresh();
-        }
-        if (!result.ok && !controller.signal.aborted && result.outcome !== 'cancelled') {
-          notice = errorKey(result.reason || result.outcome);
+        if (!handed && !result.ok && !controller.signal.aborted && result.outcome !== 'cancelled') {
+          notice = copy(errorKey(result.reason || result.outcome));
         }
       } catch (err) {
-        if (!controller.signal.aborted) notice = errorKey(err.message);
-      } finally {
-        unschedule(timer);
-        timer = 0;
-        if (!(ended() && pasteActive)) {
-          try {
-            await release(attempt, explicitCancel);
-          } catch (err) {
-            if (!ended() && explicitCancel) notice = errorKey(err && err.message);
-          }
-          pasteActive = false;
-        }
-        attempt = null;
-        active = null;
+        if (!controller.signal.aborted) notice = err.words ? err : copy(errorKey(err.message));
       }
-      if (!ended()) await load(expired ? 'expired' : notice);
+      active = null;
+      if (ended()) {
+        if (attempt) free(attempt);
+        return;
+      }
+      if (handed) return;
+      if (attempt) {
+        try { await cancelAttempt(attempt); } catch (err) { if (explicitCancel) notice = err; }
+      }
+      if (!ended()) await load(notice, editApp && Boolean(draft.client));
     }
+    // A sign-in that is followed reads by itself, unless it is only followed
+    // since the page came back.
+    ctx.onReturn(() => {
+      owed = true;
+      ctx.setTimeout(() => { if (owed) readAgain(); }, 0);
+    });
     void load();
     return {
       dispose() {
         disposed = true;
-        unschedule(timer);
-        timer = 0;
+        returned = {};
         clearCopyTimers();
         if (active) active.abort();
       },

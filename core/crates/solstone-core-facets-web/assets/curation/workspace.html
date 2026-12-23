@@ -378,6 +378,7 @@ window.CUR_COPY = CUR_COPY;
   const root = document.querySelector('[data-curation-root]');
   if (!root) return;
   const escapeHtml = window.AppServices.escapeHtml;
+  const page = window.SolWrites.page();
 
   // G2-35: server-resolved slug -> declared-title map (the same source
   // thinking's runs facet filter reads), refreshed on every state load.
@@ -582,10 +583,13 @@ window.CUR_COPY = CUR_COPY;
   // never silent: the prompt's one name slot takes the first spelling and the
   // rest follow in their own sentence, because the copy asks about one facet
   // and a two-name slot read as two. S-8.
+  const facetItems = new Map();
+
   function groupFacetItems(items) {
     const groups = [];
     const bySlug = new Map();
     items.forEach((item) => {
+      facetItems.set(item.key, item);
       const display = humanizeFacetName(item.name);
       const slug = facetSlug(item.name) || display;
       let group = bySlug.get(slug);
@@ -625,13 +629,17 @@ window.CUR_COPY = CUR_COPY;
     ]);
   }
 
+  function facetQuestionHtml(group) {
+    const additionalNames = facetAlsoSeenAsHtml(group.names);
+    return `${window.JournalI18n.renderHtml('journal.window.facets.curation.facet.create.question', [['facet_name', String(group.display ?? '')]])}${additionalNames ? ` ${additionalNames}` : ''}`;
+  }
+
   function facetItemHtml(group) {
     const evidenceProps = window.CurationEvidence.buildEvidenceDrawerProps(group);
     const evidenceHtml = evidenceProps ? window.Drawer.render(evidenceProps) : '';
-    const additionalNames = facetAlsoSeenAsHtml(group.names);
     return `
       <article class="curation-item" data-curation-item data-kind="facet_candidate" data-name-key="${escapeHtml(group.key)}" data-facet-name="${escapeHtml(group.display || '')}" data-name-keys="${escapeHtml(JSON.stringify(group.keys))}">
-        <p class="curation-body">${window.JournalI18n.renderHtml('journal.window.facets.curation.facet.create.question', [['facet_name', String(group.display ?? '')]])}${additionalNames ? ` ${additionalNames}` : ''}</p>
+        <p class="curation-body">${facetQuestionHtml(group)}</p>
         <div class="curation-actions">
           <button class="curation-button curation-button-primary" type="button" data-action="facet-accept" data-name-key="${escapeHtml(group.key)}">${escapeHtml(CUR_COPY.CUR_FACET_CREATE_ACTION)}</button>
           <button class="curation-button" type="button" data-action="facet-dismiss" data-name-key="${escapeHtml(group.key)}">${escapeHtml(CUR_COPY.CUR_FACET_DISMISS_ACTION)}</button>
@@ -711,7 +719,7 @@ window.CUR_COPY = CUR_COPY;
       : '';
 
     return `
-      <article class="curation-item" data-curation-item data-kind="ambiguity_group" data-revision="${escapeHtml(group.revision)}">
+      <article class="curation-item" data-curation-item data-kind="ambiguity_group" data-group-key="${escapeHtml((group.candidate_ids || []).join(' '))}" data-revision="${escapeHtml(group.revision)}">
         ${batchHint}
         <div class="curation-group-families">
           ${familiesHtml}
@@ -775,7 +783,7 @@ window.CUR_COPY = CUR_COPY;
 
   function speakerItemHtml(item) {
     return `
-      <article class="curation-item" data-curation-item data-kind="speaker_name_variant" data-key="${escapeHtml(item.key)}" data-source-id="${escapeHtml(item.source_slug)}" data-target-id="${escapeHtml(item.target_slug)}">
+      <article class="curation-item" data-curation-item data-kind="speaker_name_variant" data-key="${escapeHtml(item.key)}" data-source-id="${escapeHtml(item.source_slug)}" data-target-id="${escapeHtml(item.target_slug)}" data-target-name="${escapeHtml(item.target || '')}">
         <p class="curation-body">${window.JournalI18n.renderHtml('journal.window.facets.curation.speaker.merge.question', [['source_name', String(item.source ?? '')], ['target_name', String(item.target ?? '')]])}</p>
         <div class="curation-actions">
           <button class="curation-button curation-button-primary" type="button" data-action="speaker-preview">${escapeHtml(CUR_COPY.CUR_SPEAKER_MERGE_ACTION)}</button>
@@ -816,15 +824,11 @@ window.CUR_COPY = CUR_COPY;
   // loads on request from `?group=&offset=`, where the offset is what this page
   // still shows, so suggestions already reviewed here are not skipped.
   const CURATION_PAGE_SIZE = 20;
-  const CURATION_STATE_PATH = `/app/curation/api/state?limit=${CURATION_PAGE_SIZE}&owner_view=true`;
+  const CURATION_PAGE_MAX = 200;
+  const statePath = (limit) => `/app/curation/api/state?limit=${limit}&owner_view=true`;
   // A request that never answers (a dropped relay mid-body) would otherwise
   // leave the spinner up for good; past this it falls through to "try again".
-  const CURATION_LOAD_TIMEOUT_MS = 60000;
-  function curationRequestOptions() {
-    return typeof AbortSignal !== 'undefined' && AbortSignal.timeout
-      ? {signal: AbortSignal.timeout(CURATION_LOAD_TIMEOUT_MS)}
-      : undefined;
-  }
+  const CURATION_LOAD = {bounds: {firstByteMs: 60000, stallMs: 20000}};
   const PAGED_GROUP_FOR_REVIEW_GROUP = {ambiguity: 'ambiguity', set_aside: 'set_aside', pair: 'pair'};
   let curationTotals = {};
 
@@ -845,11 +849,47 @@ window.CUR_COPY = CUR_COPY;
       : '';
   }
 
-  function reviewGroup(key, label, items, renderItem, {subtitle = '', lead = ''} = {}) {
-    if (!items.length) return '';
+  // What each suggestion on the page was drawn from.
+  const drawnFrom = new WeakMap();
+  let markup = {};
+
+  function itemsIn(scope) {
+    return Array.from(scope.querySelectorAll('[data-curation-item], [data-review-history]'));
+  }
+
+  function idOf(item) {
+    const {kind, nameKey, key, groupKey, restoreId} = item.dataset;
+    return [kind, nameKey ?? key ?? groupKey ?? restoreId].join(' ');
+  }
+
+  // An answer is out or half done, a confirm or a preview is open, or a
+  // recording is on.
+  function inUse(item) {
+    return Boolean(item.dataset.dismissedKeys || item.querySelector('[data-busy="true"], audio'))
+      || Array.from(item.querySelectorAll('.curation-preview')).some((box) => !box.hidden);
+  }
+
+  // A suggestion that is as it was, or in use, stays the one on the page.
+  function keepItem(was, now) {
+    if (!was) return;
+    if (!was.dataset.answered && (inUse(was) || drawnFrom.get(was) === drawnFrom.get(now))) {
+      now.replaceWith(was);
+      return;
+    }
+    was.querySelectorAll('input[data-action="ambiguity-family-select"]:checked').forEach((box) => {
+      const same = Array.from(now.querySelectorAll('input[data-action="ambiguity-family-select"]'))
+        .find((other) => other.dataset.memberIds === box.dataset.memberIds);
+      if (same) same.checked = true;
+    });
+    syncAmbiguityGroupButtons(now);
+  }
+
+  function reviewGroup(key, label, items, renderItem, {subtitle = '', lead = '', keep = false} = {}) {
+    markup[key] = items.map(renderItem);
+    if (!items.length && !keep) return '';
     const unloaded = unloadedCount(key, items.length);
     const noteHtml = subtitle ? `<span class="curation-set-aside-note">${escapeHtml(subtitle)}</span>` : '';
-    return `<details class="curation-group" data-review-group="${key}" data-group-unloaded="${unloaded}" ${openReviewGroups.has(key) ? 'open' : ''}><summary><span class="curation-group-summary-text">${escapeHtml(label)} <span data-group-count>(${formatGroupCount(items.length + unloaded)})</span>${noteHtml}</span></summary><div class="curation-group-items">${lead ? `<p class="curation-group-lead">${escapeHtml(lead)}</p>` : ''}${items.map(renderItem).join('')}${loadMoreHtml(key, items.length)}</div></details>`;
+    return `<details class="curation-group" data-review-group="${key}" data-group-unloaded="${unloaded}" ${openReviewGroups.has(key) ? 'open' : ''}><summary><span class="curation-group-summary-text">${escapeHtml(label)} <span data-group-count>(${formatGroupCount(items.length + unloaded)})</span>${noteHtml}</span></summary><div class="curation-group-items">${lead ? `<p class="curation-group-lead">${escapeHtml(lead)}</p>` : ''}${markup[key].join('')}${loadMoreHtml(key, items.length)}</div></details>`;
   }
 
   function refreshGroupCounts() {
@@ -878,13 +918,21 @@ window.CUR_COPY = CUR_COPY;
     curationFacetTitles = payload.facet_titles || {};
     window.CurationAgentSuggestions?.setFacetTitles(curationFacetTitles);
     curationTotals = payload.totals || {};
-    const facetItems = groupFacetItems(payload.facet_items || []);
+    const facetRows = groupFacetItems(payload.facet_items || []);
     const ambiguityGroups = payload.ambiguity_groups || [];
     const setAsideItems = payload.set_aside_items || [];
     const speakerItems = payload.speaker_items || [];
     const speakerCandidatePairItems = payload.speaker_candidate_pair_items || [];
+    // A redraw takes nothing of the owner's off the page.
+    const before = new Map(itemsIn(root).map((item) => [idOf(item), item]));
+    const agentsBefore = root.querySelector('[data-review-group="agents"]');
+    const open = new Set((payload.facet_items || []).map((item) => item.key));
+    const receipts = Array.from(root.querySelectorAll('[data-facet-receipt]'))
+      .filter((receipt) => !receipt.dataset.answered && !facetKeys(receipt).some((key) => open.has(key)));
+    const held = root.contains(document.activeElement) ? document.activeElement : null;
+    markup = {};
     const agentGroup = window.CurationAgentSuggestions ? window.CurationAgentSuggestions.groupHtml(openReviewGroups.has('agents')) : '';
-    const empty = !agentGroup && !facetItems.length && !ambiguityGroups.length && !speakerItems.length && !speakerCandidatePairItems.length && !setAsideItems.length;
+    const empty = !agentGroup && !facetRows.length && !ambiguityGroups.length && !speakerItems.length && !speakerCandidatePairItems.length && !setAsideItems.length && !receipts.length;
     window.Drawer.preserveOpen(root, () => {
       root.innerHTML = `
         <h1 class="curation-header">${escapeHtml(CUR_COPY.CUR_HEADING)}</h1>
@@ -893,7 +941,7 @@ window.CUR_COPY = CUR_COPY;
         <div class="curation-outcomes" data-curation-outcomes></div>
         <div class="curation-list" data-curation-list>
           ${agentGroup}
-          ${reviewGroup('facet', window.JournalI18n.render('journal.window.facets.curation.suggestion.display.text.facet.suggestions'), facetItems, facetItemHtml, {lead: window.JournalI18n.render('journal.window.facets.curation.facet.create.scope')})}
+          ${reviewGroup('facet', window.JournalI18n.render('journal.window.facets.curation.suggestion.display.text.facet.suggestions'), facetRows, facetItemHtml, {lead: window.JournalI18n.render('journal.window.facets.curation.facet.create.scope'), keep: receipts.length > 0})}
           ${reviewGroup('ambiguity', window.JournalI18n.render('journal.window.facets.curation.suggestion.display.text.names.to.clarify'), ambiguityGroups, ambiguityGroupHtml)}
           ${reviewGroup('speaker', window.JournalI18n.render('journal.window.facets.curation.window.explanation.possible.duplicate.speaker.names'), speakerItems, speakerItemHtml)}
           ${reviewGroup('pair', window.JournalI18n.render('journal.window.facets.curation.suggestion.display.text.possible.duplicate.voices'), speakerCandidatePairItems, speakerCandidatePairItemHtml)}
@@ -903,6 +951,12 @@ window.CUR_COPY = CUR_COPY;
       const outcomes = root.querySelector('[data-curation-outcomes]');
       savedOutcomes.forEach((outcome) => outcomes?.appendChild(outcome));
       root.querySelectorAll('[data-review-group]').forEach(group => {
+        itemsIn(group).forEach((item, index) => {
+          drawnFrom.set(item, markup[group.dataset.reviewGroup]?.[index]);
+          keepItem(before.get(idOf(item)), item);
+        });
+        if (group.dataset.reviewGroup === 'facet') group.querySelector('.curation-group-items').prepend(...receipts);
+        if (group.dataset.reviewGroup === 'agents') window.CurationAgentSuggestions.keep(agentsBefore, group);
         if (group.open && group.dataset.reviewGroup === 'pair') hydratePairAudio(group);
         group.addEventListener('toggle', () => {
           if (group.open) {
@@ -919,6 +973,11 @@ window.CUR_COPY = CUR_COPY;
       }
       refreshGroupCounts();
     });
+    if (held && root.contains(held) && focusWasLost()) {
+      const {selectionStart: start, selectionEnd: end} = held;
+      held.focus({preventScroll: true});
+      if (typeof start === 'number') held.setSelectionRange(start, end);
+    }
     reportCurationReady(empty ? 'empty' : 'content');
   }
 
@@ -928,60 +987,136 @@ window.CUR_COPY = CUR_COPY;
     return window.CurationAgentSuggestions ? window.CurationAgentSuggestions.load() : Promise.resolve();
   }
 
+  // The newest read drawn, and how many choices have been saved. A read made
+  // before a choice was saved still shows it waiting.
+  let readSeq = 0;
+  let drawnSeq = 0;
+  let saved = 0;
+  // The page is behind the journal: a read of it failed.
+  let behind = false;
+
+  async function readCurationState(limit) {
+    const seq = ++readSeq;
+    let payload;
+    let from;
+    try {
+      do {
+        from = saved;
+        [payload] = await Promise.all([page.read(statePath(limit), {...CURATION_LOAD, fresh: true}), loadAgentSuggestions()]);
+      } while (from !== saved);
+    } catch (err) {
+      behind = true;
+      throw err;
+    }
+    if (seq < drawnSeq) return null;
+    drawnSeq = seq;
+    behind = false;
+    return payload;
+  }
+
+  // As many as "show more" has brought.
+  function readShown() {
+    const most = Math.max(CURATION_PAGE_SIZE, ...Object.keys(PAGED_GROUP_FOR_REVIEW_GROUP)
+      .map((key) => root.querySelector(`[data-review-group="${key}"]`))
+      .map((group) => (group ? itemsIn(group).length : 0)));
+    return readCurationState(Math.min(most, CURATION_PAGE_MAX));
+  }
+
   async function refreshCurationState() {
-    const [payload] = await Promise.all([
-      window.apiJson(CURATION_STATE_PATH, curationRequestOptions()),
-      loadAgentSuggestions()
-    ]);
-    renderState(payload, true);
+    // The return that is on draws it, once.
+    if (returned) return returned.drawn;
+    const payload = await readShown();
+    if (payload) renderState(payload, true);
   }
 
   async function loadInitialState() {
     renderLoading();
     try {
-      const [payload] = await Promise.all([
-        window.apiJson(CURATION_STATE_PATH, curationRequestOptions()),
-        loadAgentSuggestions()
-      ]);
-      renderState(payload);
+      const payload = await readCurationState(CURATION_PAGE_SIZE);
+      if (payload) renderState(payload);
     } catch (err) {
+      if (drawnSeq) return;
       renderError(err, loadInitialState);
       reportCurationReady('error');
     }
   }
 
+  // The choices that are out, and the ones nothing could vouch for, each with
+  // a look whether the journal has it by now.
+  let out = 0;
+  let waitingForNone = [];
+  const unsure = new Map();
+  // What a return has read so far, each address once, and its drawing.
+  let returned = null;
+  let unlocks = 0;
+  window.addEventListener('sol-dashboard-unlocked', () => { unlocks += 1; });
+
+  async function drawReturn(mine) {
+    for (const look of [...unsure.values()]) await look().catch(() => {});
+    const payload = await (mine.state ||= readShown());
+    if (returned === mine) returned = null;
+    if (payload) renderState(payload, true);
+  }
+
   loadInitialState();
+  // Each return reads the page once more. It waits for a choice that is out or
+  // whose question is open, and shows those that were made after all.
+  page.onReturn(async () => {
+    const before = unlocks;
+    while (out) await new Promise((go) => waitingForNone.push(go));
+    // An unlock ended them, and has a return of its own.
+    if (before !== unlocks) return;
+    if (!drawnSeq) {
+      if (behind) await loadInitialState();
+      return;
+    }
+    const mine = returned = {reads: new Map(), state: null};
+    mine.drawn = drawReturn(mine);
+    try {
+      await mine.drawn;
+    } catch (err) {
+      window.logError?.(err, {context: 'curation-return'});
+    } finally {
+      if (returned === mine) returned = null;
+    }
+  });
 
   async function loadMoreInto(button) {
     const group = button.closest('[data-review-group]');
     const reviewGroupKey = group?.dataset.reviewGroup;
     const paged = PAGED_GROUP_FOR_REVIEW_GROUP[reviewGroupKey];
     if (!group || !paged) return;
-    const shown = group.querySelectorAll('[data-curation-item], [data-review-history]').length;
+    // One that may be answered already is off the journal's list, so it doesn't
+    // count, and one that comes twice is left out.
+    const shown = itemsIn(group).filter((item) => !item.querySelector('[data-busy="true"], .curation-item-error')).length;
     setBusy(button, true);
     clearLoadMoreError(button);
-    let page;
+    let more;
     try {
-      page = await window.apiJson(`/app/curation/api/state?group=${paged}&offset=${shown}&limit=${CURATION_PAGE_SIZE}&owner_view=true`, curationRequestOptions());
+      more = await page.read(`/app/curation/api/state?group=${paged}&offset=${shown}&limit=${CURATION_PAGE_SIZE}&owner_view=true`, {...CURATION_LOAD, fresh: true});
     } catch (err) {
       window.logError?.(err, {context: 'curation-load-more'});
       setBusy(button, false);
       showLoadMoreError(button);
       return;
     }
-    const items = Array.isArray(page?.items) ? page.items : [];
+    if (!group.isConnected) return;
+    const items = Array.isArray(more?.items) ? more.items : [];
     const render = {ambiguity: ambiguityGroupHtml, set_aside: setAsideItemHtml, pair: speakerCandidatePairItemHtml}[reviewGroupKey];
-    button.insertAdjacentHTML('beforebegin', items.map(render).join(''));
+    const here = new Set(itemsIn(group).map(idOf));
+    const box = document.createElement('div');
+    const added = items.map(render);
+    box.innerHTML = added.join('');
+    itemsIn(box).forEach((item, index) => {
+      drawnFrom.set(item, added[index]);
+      if (!here.has(idOf(item))) button.insertAdjacentElement('beforebegin', item);
+    });
     if (reviewGroupKey === 'pair' && group.open) hydratePairAudio(group);
-    const loaded = items.length;
-    const unloaded = Math.max(0, Number(page?.total || 0) - shown - loaded);
+    const total = Number(more?.total || 0);
+    const unloaded = items.length && shown + items.length < total ? Math.max(0, total - itemsIn(group).length) : 0;
     group.dataset.groupUnloaded = String(unloaded);
-    if (unloaded && loaded) {
-      setBusy(button, false);
-    } else {
-      group.dataset.groupUnloaded = '0';
-      button.remove();
-    }
+    if (unloaded) setBusy(button, false);
+    else button.remove();
     refreshGroupCounts();
   }
 
@@ -1039,9 +1174,21 @@ window.CUR_COPY = CUR_COPY;
     return !active || active === document.body || active.disabled === true;
   }
 
+  function choicesOf(button) {
+    const scope = itemFor(button) || button.closest('[data-facet-receipt]');
+    return Array.from(scope.querySelectorAll('[data-action]'))
+      .filter((control) => control.dataset.action !== 'pair-sample-listen');
+  }
+
+  // One choice at a time on a suggestion.
   function startAction(button) {
     clearError(button);
-    setBusy(button, true);
+    choicesOf(button).filter((control) => !control.disabled).forEach((control) => setBusy(control, true));
+  }
+
+  function endAction(button) {
+    choicesOf(button).filter((control) => control.dataset.busy === 'true').forEach((control) => setBusy(control, false));
+    syncAmbiguityGroupButtons(itemFor(button));
   }
 
   function ambiguityErrorMessage(err) {
@@ -1074,20 +1221,149 @@ window.CUR_COPY = CUR_COPY;
   }
 
   function showMutationError(item, button, err, fallback) {
-    if (repairRequired(err)) {
-      item?.querySelectorAll('button, input').forEach((control) => setBusy(control, true));
-    } else {
-      setBusy(button, false);
-    }
+    if (repairRequired(err)) item?.querySelectorAll('button, input').forEach((control) => setBusy(control, true));
     showError(button, mutationErrorMessage(err, fallback));
   }
 
-  function postJson(path, payload) {
-    return window.apiJson(path, {
+  function postJson(path, payload, options = {}) {
+    return page.read(path, {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify(payload)
+      body: JSON.stringify(payload),
+      ...options
     });
+  }
+
+  // An answer the journal wrote itself. It says the request is over, though not
+  // always that nothing was changed first. The browser can send a choice twice by
+  // itself, and busy can then be with the first of the two.
+  function answered(err) {
+    return [400, 404, 409].includes(err?.status) && !/(^|_)busy$/.test(err.reasonCode || '');
+  }
+
+  // Makes one choice, and says what became of it. With the journal's own no and
+  // a read since that doesn't show the choice, it wasn't made. Where no read can
+  // tell, `left` is whether the suggestion is off the list.
+  async function choose({subject, kind, path, body, refused, check, shown, left, limitMs, late}) {
+    let no = null;
+    let looked = false;
+    // What a return has read is from before this one.
+    returned = null;
+    unsure.delete(subject);
+    out += 1;
+    const result = await window.SolWrites.settle(page, {
+      subject, kind, refused, limitMs,
+      intent: JSON.stringify([path, body]),
+      send: () => postJson(path, body, {noAuthRedirect: true}).catch((err) => {
+        if (answered(err)) no = err;
+        throw err;
+      }),
+      check: async () => {
+        const after = no !== null;
+        const read = await check();
+        looked = looked || after;
+        return read;
+      },
+      shown,
+      late: (answer) => {
+        if (answer.state === 'saved') saved += 1;
+        unsure.delete(subject);
+        late(answer);
+      }
+    });
+    if (result.state === 'saved') saved += 1;
+    out -= 1;
+    if (!out) waitingForNone.splice(0).forEach((go) => go());
+    if (result.state !== 'unconfirmed') return result;
+    if (looked && (!left || no.status === 400)) {
+      window.SolWrites.settled(page, subject);
+      return {state: 'refused', error: no};
+    }
+    const look = async () => {
+      const read = await check();
+      const made = shown(read) === true;
+      if (!(made || left?.(read)) || unsure.get(subject) !== look) return;
+      window.SolWrites.settled(page, subject);
+      unsure.delete(subject);
+      if (made) late({state: 'saved'});
+    };
+    unsure.set(subject, look);
+    return result;
+  }
+
+  function fresh(path) {
+    const before = returned?.reads.get(path);
+    if (before) return before;
+    const read = page.read(path, {...CURATION_LOAD, fresh: true});
+    returned?.reads.set(path, read);
+    return read;
+  }
+  const readState = () => (returned ? (returned.state ||= readShown()) : fresh('/app/curation/api/state?limit=1&owner_view=true'));
+  const FACET_CANDIDATES = '/app/curation/api/facet/candidates';
+  const AMBIGUITIES = '/app/entities/api/ambiguities';
+
+  const facetAnswer = (path, kind, status) => (key) => ({
+    path, kind,
+    subject: `facet-suggestion:${key}`,
+    body: {name_key: key},
+    refused: [400],
+    check: () => fresh(FACET_CANDIDATES),
+    shown: (read) => read.items.some((row) => row.name_key === key && row.status === status)
+  });
+  const dismissFacet = facetAnswer('/app/curation/api/facet/dismiss', 'dismiss-facet', 'dismissed');
+  const restoreFacet = facetAnswer('/app/curation/api/facet/restore', 'restore-facet', 'open');
+  // The facet is made first and its suggestion marked after, so any answer can
+  // come with the facet already there.
+  const createFacet = (key) => ({
+    subject: `facet-suggestion:${key}`,
+    kind: 'create-facet',
+    path: '/app/curation/api/facet/accept',
+    body: {name_key: key},
+    refused: ['missing_required_field'],
+    check: readState,
+    shown: (read) => Object.prototype.hasOwnProperty.call(read.facet_titles || {}, facetSlug(facetItems.get(key)?.name))
+  });
+  const clarified = (ids, answer) => (read) => ids.every((id) => read.items
+    .some((row) => row.ambiguity_id === id && answer(row)));
+
+  // A suggestion about two names leaves the list when they're merged and when
+  // they're kept apart; the history of the one that stays says which.
+  async function readNames({key, source_id: source, target_id: target}) {
+    const [history, state] = await Promise.all([
+      fresh(`/app/entities/api/journal/entity/${encodeURIComponent(target)}/history`), readState()
+    ]);
+    return {
+      merge: history.items.find((event) => event.kind === 'merge' && event.operation?.source_id === source)?.merge_state,
+      open: state.speaker_items.some((other) => other.key === key)
+    };
+  }
+
+  function plainReason(err) {
+    return window.SurfaceState?.serverMessageFrom(err) || CUR_COPY.CUR_ACTION_FAILED;
+  }
+
+  // The choice behind a press. It can stand for several stored suggestions,
+  // each its own change, sent in turn; the first one not saved stops the rest.
+  // `made` is told of each that was.
+  async function answer(button, keys, choiceFor, made, {
+    refuse = (err) => showError(button, plainReason(err))
+  } = {}) {
+    startAction(button);
+    for (const key of keys) {
+      const draw = (result) => {
+        if (result.state === 'saved') {
+          clearError(button);
+          made(key, result.value);
+          return true;
+        }
+        endAction(button);
+        const unsettled = window.SolWrites.unsettledText(result.state);
+        if (unsettled) showError(button, unsettled);
+        else if (result.state !== 'dropped') refuse(result.error);
+        return false;
+      };
+      if (!draw(await choose({...choiceFor(key), late: draw}))) return;
+    }
   }
 
   function removeItem(item) {
@@ -1104,12 +1380,63 @@ window.CUR_COPY = CUR_COPY;
 
   // Answering here draws the page again, so the group the owner was in takes
   // the keyboard back.
-  async function refreshAfterAnswer(reviewGroupKey) {
-    await refreshCurationState();
+  async function refreshAfterAnswer(button, reviewGroupKey) {
+    const scope = itemFor(button) || button.closest('[data-facet-receipt]');
+    scope.dataset.answered = 'true';
+    try {
+      await refreshCurationState();
+    } catch (err) {
+      window.logError?.(err, {context: 'curation-refresh-after-answer'});
+      // It is answered; only the page couldn't be drawn from it.
+      delete scope.dataset.answered;
+      endAction(button);
+      showError(button, window.JournalI18n.render('journal.window.facets.curation.visible.text.could.not.load.suggestions'));
+      return;
+    }
     if (focusWasLost()) {
       (root.querySelector(`[data-review-group="${reviewGroupKey}"] > summary`) || root.querySelector('summary'))
         ?.focus({preventScroll: true});
     }
+  }
+
+  // The stored suggestions a facet row, or its receipt, still stands for.
+  function facetKeys(row) {
+    try {
+      return JSON.parse(row.dataset.nameKeys || '[]');
+    } catch (err) {
+      return [];
+    }
+  }
+
+  function showFacetReceipt(item) {
+    const receipt = document.createElement('div');
+    receipt.className = 'sg-receipt';
+    receipt.setAttribute('data-facet-receipt', '');
+    receipt.setAttribute('data-name-keys', item.dataset.dismissedKeys);
+    receipt.setAttribute('role', 'status');
+    receipt.innerHTML = `<p>${window.JournalI18n.renderHtml('journal.window.facets.curation.facet.dismissed.receipt', [['facet_name', String(item.dataset.facetName)]])}</p><button class="curation-button" type="button" data-action="facet-restore">${window.JournalI18n.renderHtml('journal.window.facets.curation.suggestions.undo')}</button>`;
+    item.replaceWith(receipt);
+    refreshGroupCounts();
+    if (focusWasLost()) receipt.querySelector('button').focus({preventScroll: true});
+  }
+
+  // One row can stand for more than one stored suggestion. The facet is
+  // created once; the rest are dismissed so a twin can't come back asking the
+  // same question. A row that isn't finished asks about what is left.
+  function answerFacet(button, item, create) {
+    const keys = facetKeys(item);
+    const creating = create && !item.dataset.created ? keys[0] : null;
+    answer(button, keys, (key) => (key === creating ? createFacet : dismissFacet)(key), (key) => {
+      const left = facetKeys(item).filter((other) => other !== key);
+      if (key === creating) item.dataset.created = 'true';
+      else item.dataset.dismissedKeys = JSON.stringify([...JSON.parse(item.dataset.dismissedKeys || '[]'), key]);
+      item.dataset.nameKeys = JSON.stringify(left);
+      if (left.length) {
+        item.dataset.nameKey = left[0];
+        item.querySelector('.curation-body').innerHTML = facetQuestionHtml(groupFacetItems(left.map((other) => facetItems.get(other)))[0]);
+      } else if (item.dataset.created) removeItem(item);
+      else showFacetReceipt(item);
+    });
   }
 
   function syncAmbiguityGroupButtons(card) {
@@ -1146,6 +1473,8 @@ window.CUR_COPY = CUR_COPY;
     row.appendChild(text);
     outcomes.appendChild(row);
   }
+
+  const agentTools = {onChange: refreshGroupCounts, reload: reloadAgentSuggestions, choose};
 
   function speakerPayload(button) {
     const item = itemFor(button);
@@ -1249,7 +1578,7 @@ window.CUR_COPY = CUR_COPY;
   }
 
   root.addEventListener('submit', (event) => {
-    window.CurationAgentSuggestions?.handle(event, refreshGroupCounts, reloadAgentSuggestions);
+    window.CurationAgentSuggestions?.handle(event, agentTools);
   });
 
   root.addEventListener('change', (event) => {
@@ -1258,11 +1587,11 @@ window.CUR_COPY = CUR_COPY;
       syncAmbiguityGroupButtons(itemFor(box));
       return;
     }
-    window.CurationAgentSuggestions?.handle(event, refreshGroupCounts, reloadAgentSuggestions);
+    window.CurationAgentSuggestions?.handle(event, agentTools);
   });
 
   root.addEventListener('click', (event) => {
-    if (window.CurationAgentSuggestions?.handle(event, refreshGroupCounts, reloadAgentSuggestions)) return;
+    if (window.CurationAgentSuggestions?.handle(event, agentTools)) return;
     const button = event.target.closest('[data-action]');
     if (!button) return;
     const item = itemFor(button);
@@ -1274,16 +1603,16 @@ window.CUR_COPY = CUR_COPY;
     }
 
     if (action === 'ambiguity-resolve') {
-      startAction(button);
-      postJson(
-        `/app/entities/api/ambiguities/${encodeURIComponent(button.dataset.ambiguityId)}/resolve`,
-        {entity_id: button.dataset.entityId}
-      )
-        .then(() => removeItem(item))
-        .catch((err) => {
-          setBusy(button, false);
-          showError(button, ambiguityErrorMessage(err));
-        });
+      const entity = button.dataset.entityId;
+      answer(button, [button.dataset.ambiguityId], (id) => ({
+        subject: `ambiguity:${id}`,
+        kind: 'choose-name',
+        path: `/app/entities/api/ambiguities/${encodeURIComponent(id)}/resolve`,
+        body: {entity_id: entity},
+        refused: [400],
+        check: () => fresh(AMBIGUITIES),
+        shown: clarified([id], (row) => row.status === 'resolved' && row.resolved_entity_id === entity)
+      }), () => removeItem(item), {refuse: (err) => showError(button, ambiguityErrorMessage(err))});
       return;
     }
 
@@ -1330,14 +1659,20 @@ window.CUR_COPY = CUR_COPY;
       const resolvedQuestions = checkedBoxes.length || 1;
       const remainingQuestions = Math.max(0, totalBoxes - checkedBoxes.length);
       const candidateName = button.dataset.candidateName || '';
-      startAction(button);
-      postJson('/app/entities/api/ambiguities/group-resolve', {
-        entity_id: entityId,
-        member_ids: memberIds,
-        revision: revision
-      })
-        .then(async () => {
-          const msg = remainingQuestions > 0
+      // A 400 can be the journal finding this very choice already made.
+      answer(button, [memberIds], () => ({
+        subject: `ambiguities:${memberIds.join(' ')}`,
+        kind: 'choose-name',
+        path: '/app/entities/api/ambiguities/group-resolve',
+        body: {entity_id: entityId, member_ids: memberIds, revision},
+        refused: ['missing_required_field'],
+        check: () => fresh(AMBIGUITIES),
+        shown: clarified(memberIds, (row) => row.status === 'resolved' && row.resolved_entity_id === entityId)
+      }), () => {
+        // Said once, also when the page has to be read again by a second press.
+        if (card.dataset.told !== memberIds.join(' ')) {
+          card.dataset.told = memberIds.join(' ');
+          appendStatusOutcome(remainingQuestions > 0
             ? window.JournalI18n.render('journal.window.facets.curation.ambiguity.resolved.partial', [
                 ...curationCount(resolvedQuestions, undefined, 'resolved'),
                 ...curationCount(remainingQuestions, undefined, 'remaining'),
@@ -1346,37 +1681,26 @@ window.CUR_COPY = CUR_COPY;
             : window.JournalI18n.render('journal.window.facets.curation.ambiguity.resolved.receipt', [
                 ...curationCount(resolvedQuestions, undefined, 'resolved'),
                 ['candidate_name', candidateName],
-              ]);
-          appendStatusOutcome(msg);
-          try {
-            await refreshAfterAnswer('ambiguity');
-          } catch (refreshErr) {
-            setBusy(button, false);
-            syncAmbiguityGroupButtons(card);
-            showError(
-              button,
-              window.SurfaceState?.serverMessageFrom(refreshErr)
-                || window.JournalI18n.render('journal.window.facets.curation.visible.text.could.not.load.suggestions')
-            );
-            if (window.logError) window.logError(refreshErr, { context: 'curation refresh after resolve failed' });
-          }
-        })
-        .catch((err) => {
-          setBusy(button, false);
-          syncAmbiguityGroupButtons(card);
-          showError(button, ambiguityErrorMessage(err));
-        });
+              ]));
+        }
+        refreshAfterAnswer(button, 'ambiguity');
+      }, {refuse: (err) => showError(button, ambiguityErrorMessage(err))});
       return;
     }
 
     if (action === 'review-restore') {
-      startAction(button);
-      postJson('/app/entities/api/review/restore', JSON.parse(button.dataset.restore))
-        .then(() => refreshAfterAnswer('set_aside'))
-        .catch((err) => {
-          setBusy(button, false);
-          showError(button, window.SurfaceState?.serverMessageFrom(err) || CUR_COPY.CUR_ACTION_FAILED);
-        });
+      const target = JSON.parse(button.dataset.restore);
+      answer(button, [item.dataset.restoreId], (id) => ({
+        subject: `review:${id}`,
+        kind: 'restore-review',
+        path: '/app/entities/api/review/restore',
+        body: target,
+        refused: [400],
+        check: () => fresh('/app/entities/api/review'),
+        shown: (read) => (target.target === 'ambiguity'
+          ? read.ambiguity_cards.some((card) => card.members.some((row) => row.ambiguity_id === target.ambiguity_id))
+          : !read.set_aside_merge_candidates.some((row) => ['facet', 'source_slug', 'target_slug'].every((field) => row[field] === target[field])))
+      }), () => refreshAfterAnswer(button, 'set_aside'));
       return;
     }
 
@@ -1384,16 +1708,15 @@ window.CUR_COPY = CUR_COPY;
     // the served list filters to status == "open"; a re-observation of the
     // same name updates the dismissed row in place and does not reopen it.
     if (action === 'ambiguity-dismiss') {
-      startAction(button);
-      postJson(
-        `/app/entities/api/ambiguities/${encodeURIComponent(button.dataset.ambiguityId)}/dismiss`,
-        {}
-      )
-        .then(() => refreshAfterAnswer('ambiguity'))
-        .catch((err) => {
-          setBusy(button, false);
-          showError(button, ambiguityErrorMessage(err));
-        });
+      answer(button, [button.dataset.ambiguityId], (id) => ({
+        subject: `ambiguity:${id}`,
+        kind: 'none-of-these',
+        path: `/app/entities/api/ambiguities/${encodeURIComponent(id)}/dismiss`,
+        body: {},
+        refused: [400],
+        check: () => fresh(AMBIGUITIES),
+        shown: clarified([id], (row) => row.status === 'dismissed')
+      }), () => refreshAfterAnswer(button, 'ambiguity'), {refuse: (err) => showError(button, ambiguityErrorMessage(err))});
       return;
     }
 
@@ -1409,62 +1732,17 @@ window.CUR_COPY = CUR_COPY;
 
     if (action === 'facet-restore') {
       const receipt = button.closest('[data-facet-receipt]');
-      let keys = [];
-      try {
-        keys = JSON.parse(receipt?.dataset?.nameKeys || '[]');
-      } catch (err) {
-        keys = [];
-      }
-      if (!keys.length) return;
-      startAction(button);
-      Promise.all(keys.map((key) => postJson('/app/curation/api/facet/restore', { name_key: key })))
-        .then(() => refreshAfterAnswer('facet'))
-        .catch((err) => {
-          setBusy(button, false);
-          showError(button, window.SurfaceState?.serverMessageFrom(err) || CUR_COPY.CUR_ACTION_FAILED);
-        });
+      answer(button, facetKeys(receipt), restoreFacet, (key) => {
+        const left = facetKeys(receipt).filter((other) => other !== key);
+        // The last one stays named, for a press after a read that failed.
+        if (left.length) receipt.dataset.nameKeys = JSON.stringify(left);
+        else refreshAfterAnswer(button, 'facet');
+      });
       return;
     }
 
     if (action === 'facet-accept' || action === 'facet-dismiss') {
-      const nameKey = button.dataset.nameKey;
-      // One row can stand for more than one stored candidate key (G2-B08).
-      // Creating the facet happens once, from the row's own key; the rest
-      // are retired so a twin can't come back asking the same question.
-      let keys = [];
-      try {
-        keys = JSON.parse(item?.dataset?.nameKeys || '[]');
-      } catch (err) {
-        keys = [];
-      }
-      const allKeys = Array.isArray(keys) && keys.length ? keys : [nameKey];
-      const rest = allKeys.filter((key) => key && key !== nameKey);
-      const facetName = item?.dataset?.facetName || nameKey;
-      const path = action === 'facet-accept'
-        ? '/app/curation/api/facet/accept'
-        : '/app/curation/api/facet/dismiss';
-      startAction(button);
-      postJson(path, { name_key: nameKey })
-        .then(() => Promise.all(rest.map((key) => postJson('/app/curation/api/facet/dismiss', { name_key: key }))))
-        .then(() => {
-          if (action === 'facet-dismiss' && item) {
-            const receipt = document.createElement('div');
-            receipt.className = 'sg-receipt';
-            receipt.setAttribute('data-facet-receipt', '');
-            receipt.setAttribute('data-name-keys', JSON.stringify(allKeys));
-            receipt.setAttribute('role', 'status');
-            receipt.innerHTML = `<p>${window.JournalI18n.renderHtml('journal.window.facets.curation.facet.dismissed.receipt', [['facet_name', String(facetName)]])}</p><button class="curation-button" type="button" data-action="facet-restore">${window.JournalI18n.renderHtml('journal.window.facets.curation.suggestions.undo')}</button>`;
-            item.replaceWith(receipt);
-            refreshGroupCounts();
-            if (focusWasLost()) receipt.querySelector('button').focus({preventScroll: true});
-          } else {
-            removeItem(item);
-          }
-        })
-        .catch((err) => {
-          setBusy(button, false);
-          showError(button, window.SurfaceState?.serverMessageFrom(err) || CUR_COPY.CUR_ACTION_FAILED);
-        });
+      answerFacet(button, item, action === 'facet-accept');
       return;
     }
 
@@ -1473,35 +1751,47 @@ window.CUR_COPY = CUR_COPY;
       startAction(button);
       postJson('/app/curation/api/speaker/preview', payload)
         .then((result) => {
-          setBusy(button, false);
+          endAction(button);
           renderPreview(item, payload, result, 'speaker-accept', 'speaker-cancel');
         })
         .catch((err) => {
-          setBusy(button, false);
-          showError(button, window.SurfaceState?.serverMessageFrom(err) || CUR_COPY.CUR_ACTION_FAILED);
+          endAction(button);
+          showError(button, plainReason(err));
         });
       return;
     }
 
-    if (action === 'speaker-accept' || action === 'speaker-dismiss') {
+    if (action === 'speaker-accept') {
       const payload = speakerPayload(button);
-      const path = action === 'speaker-accept'
-        ? '/app/curation/api/speaker/accept'
-        : '/app/curation/api/speaker/dismiss';
-      startAction(button);
-      postJson(path, payload)
-        .then((data) => {
-          if (action === 'speaker-accept') appendMergeOutcome(data.merge_id, data.candidate?.target_label || data.key);
-          removeItem(item);
-        })
-        .catch((err) => {
-          if (action === 'speaker-accept') {
-            showMutationError(item, button, err, CUR_COPY.CUR_ACTION_FAILED);
-          } else {
-            setBusy(button, false);
-            showError(button, window.SurfaceState?.serverMessageFrom(err) || CUR_COPY.CUR_ACTION_FAILED);
-          }
-        });
+      answer(button, [payload.key], (key) => ({
+        subject: `speaker-names:${key}`,
+        kind: 'merge-names',
+        path: '/app/curation/api/speaker/accept',
+        body: payload,
+        refused: ['missing_required_field', 'invalid_request_value'],
+        limitMs: 300000,
+        check: () => readNames(payload),
+        // The two can have been merged elsewhere without the name this one
+        // keeps. The suggestion then stays open.
+        shown: (read) => read.merge === 'open' && !read.open
+      }), (key, data) => {
+        appendMergeOutcome(data?.merge_id, data?.candidate?.target_label || item.dataset.targetName || key);
+        removeItem(item);
+      }, {refuse: (err) => showMutationError(item, button, err, CUR_COPY.CUR_ACTION_FAILED)});
+      return;
+    }
+
+    if (action === 'speaker-dismiss') {
+      const payload = speakerPayload(button);
+      answer(button, [payload.key], (key) => ({
+        subject: `speaker-names:${key}`,
+        kind: 'separate-names',
+        path: '/app/curation/api/speaker/dismiss',
+        body: payload,
+        refused: [400],
+        check: () => readNames(payload),
+        shown: (read) => !read.merge && !read.open
+      }), () => removeItem(item));
       return;
     }
 
@@ -1523,25 +1813,22 @@ window.CUR_COPY = CUR_COPY;
 
     if (action === 'speaker-pair-confirm' || action === 'speaker-pair-dismiss') {
       const payload = speakerCandidatePairPayload(button);
-      const path = action === 'speaker-pair-confirm'
-        ? '/app/curation/api/speaker-candidate-pair/accept'
-        : '/app/curation/api/speaker-candidate-pair/dismiss';
-      startAction(button);
-      postJson(path, payload)
-        .then(() => {
-          if (action === 'speaker-pair-confirm') {
-            appendMergeOutcome(null, window.JournalI18n.render('journal.window.facets.curation.pair.combined.receipt'));
-          }
-          removeItem(item);
-        })
-        .catch((err) => {
-          if (action === 'speaker-pair-confirm') {
-            showMutationError(item, button, err, CUR_COPY.CUR_ACTION_FAILED);
-          } else {
-            setBusy(button, false);
-            showError(button, window.SurfaceState?.serverMessageFrom(err) || CUR_COPY.CUR_ACTION_FAILED);
-          }
-        });
+      const combine = action === 'speaker-pair-confirm';
+      answer(button, [payload.key], (key) => ({
+        subject: `speaker-pair:${key}`,
+        kind: combine ? 'combine-voices' : 'separate-voices',
+        path: `/app/curation/api/speaker-candidate-pair/${combine ? 'accept' : 'dismiss'}`,
+        body: payload,
+        refused: combine ? ['missing_required_field', 'invalid_request_value'] : [400],
+        limitMs: 300000,
+        check: readState,
+        // Combined or kept apart, a pair leaves the list, and no read says which.
+        shown: () => false,
+        left: (state) => !state.speaker_candidate_pair_items.some((pair) => pair.key === key)
+      }), () => {
+        if (combine) appendMergeOutcome(null, window.JournalI18n.render('journal.window.facets.curation.pair.combined.receipt'));
+        removeItem(item);
+      }, {refuse: (err) => (combine ? showMutationError(item, button, err, CUR_COPY.CUR_ACTION_FAILED) : showError(button, plainReason(err)))});
     }
   });
 })();

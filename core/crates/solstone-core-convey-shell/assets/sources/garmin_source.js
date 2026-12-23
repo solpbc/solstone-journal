@@ -19,6 +19,13 @@
   const GARMIN_TOKEN_URL = 'https://connect.garmin.com/app/settings/personalApiToken';
   const POLL_SYNCING_MS = 2000;
   const POLL_SETUP_MS = 30000;
+  // How long the look right before a change may hold it up.
+  const BEFORE_BOUNDS = { firstByteMs: 10000, stallMs: 10000 };
+  // The reply of a change that wasn't sent after all.
+  const UNSENT = {};
+  // What a key is refused with before anything is changed.
+  const KEY_REFUSALS = ['unavailable_on_mobile', 'invalid_key', 'invalid_expiry', 'key', 'access', 'busy'];
+  const JSON_TYPE = { 'Content-Type': 'application/json' };
 
   function t(key, args) {
     return global.JournalI18n.render(key, args || []);
@@ -28,11 +35,6 @@
     return typeof global.JournalI18n.cardinalQuantity === 'function'
       ? global.JournalI18n.cardinalQuantity(n)
       : Number(n);
-  }
-
-  function parseJsonSafe(res) {
-    if (!res || typeof res.json !== 'function') return Promise.resolve(null);
-    return res.json().catch(() => null);
   }
 
   function modeFor(data) {
@@ -88,7 +90,7 @@
       data: null,
       lastKey: '',
       loadFailed: false,
-      reported: false,
+      reported: '',
       replacing: false,
       guideOpen: null,
       runsOpen: false,
@@ -101,22 +103,31 @@
       facetOffer: null,
       facetLoadedForConnect: false,
       facetError: '',
-      receipt: null, // { message, trashId, showTrashLink }
-      pollTimer: 0,
+      receipt: null, // { message, trashId, run, showTrashLink }
+      pollMs: 0,
+      stopPoll: null,
+      statusSeq: 0,
+      facetSeq: 0,
       activeModal: null,
     };
+    // Changes nothing has confirmed yet, by subject. A later read can.
+    const unconfirmed = new Map();
+    // Changes on their way, and whether a return came meanwhile. It is read for
+    // when they have ended, unless the page has read again by itself since.
+    let changing = 0;
+    let owed = false;
 
     function reportReady(kind) {
-      if (state.reported || typeof ctx.ready !== 'function') return;
-      state.reported = true;
+      // Content after a first load that failed: the view hasn't failed any more.
+      if (state.reported === 'content' || state.reported === kind || typeof ctx.ready !== 'function') return;
+      state.reported = kind;
       ctx.ready(kind);
     }
 
     function clearPoll() {
-      if (state.pollTimer) {
-        ctx.clearTimeout(state.pollTimer);
-        state.pollTimer = 0;
-      }
+      if (state.stopPoll) state.stopPoll();
+      state.stopPoll = null;
+      state.pollMs = 0;
     }
 
     function closeModal() {
@@ -197,36 +208,135 @@
     }
 
     function schedulePollIfNeeded() {
-      clearPoll();
-      if (ended() || !state.data || state.data.available === false) return;
-      const mode = modeFor(state.data);
-      const following = Boolean(state.data.syncing) || mode === 'setting_up';
-      if (following && doc.visibilityState !== 'hidden') {
-        const delay = state.data.syncing ? POLL_SYNCING_MS : POLL_SETUP_MS;
-        state.pollTimer = ctx.setTimeout(() => {
-          state.pollTimer = 0;
-          fetchStatus(true);
-        }, delay);
+      if (ended() || !state.data) return;
+      let ms = 0;
+      if (state.data.available !== false) {
+        if (state.data.syncing) ms = POLL_SYNCING_MS;
+        else if (modeFor(state.data) === 'setting_up') ms = POLL_SETUP_MS;
       }
+      if (ms === state.pollMs) return;
+      clearPoll();
+      state.pollMs = ms;
+      if (ms) state.stopPoll = ctx.visibleInterval(() => readAgain(), ms);
     }
 
-    async function apiRequest(url, method, bodyObj) {
-      const init = { method: method || 'GET', credentials: 'same-origin' };
-      if (!method || method === 'GET') init.cache = 'no-store';
-      if (bodyObj !== undefined) {
-        init.headers = { 'Content-Type': 'application/json' };
-        init.body = JSON.stringify(bodyObj);
+    // Reads the status and keeps it, unless a newer read has been asked for.
+    async function readStatus(fresh, from = ctx, options = {}) {
+      owed = false;
+      state.statusSeq += 1;
+      const asked = state.statusSeq;
+      const read = await from.read(GARMIN_API, { fresh, ...options });
+      if (!read || typeof read.connected !== 'boolean') throw new TypeError('unreadable status');
+      if (asked !== state.statusSeq || ended()) return read;
+      const wasSyncing = Boolean(state.data && state.data.syncing);
+      state.data = read;
+      state.loadFailed = false;
+      if (!read.connected || read.available === false) {
+        state.facetLoadedForConnect = false;
+        state.facetOffer = null;
       }
-      try {
-        const res = await ctx.fetch(url, init);
-        if (ended()) return null;
-        const body = await parseJsonSafe(res);
-        if (ended()) return null;
-        return { ok: !!(res && res.ok), status: res ? res.status : 0, body };
-      } catch (_) {
-        if (ended()) return null;
-        return { ok: false, status: 0, body: null };
+      if (wasSyncing && !read.syncing) frame.notifyBadgesRefresh();
+      confirmFrom(readStatus, read);
+      return read;
+    }
+
+    async function readFacet() {
+      state.facetSeq += 1;
+      const asked = state.facetSeq;
+      const read = await ctx.read(BODY_FACET_API, { fresh: true });
+      if (asked !== state.facetSeq) return read;
+      state.facetOffer = read && read.offer ? read : null;
+      confirmFrom(readFacet, read);
+      return read;
+    }
+
+    function confirmFrom(source, read) {
+      unconfirmed.forEach((change, subject) => {
+        if (change.read !== source || !change.shown || !change.shown(read)) return;
+        unconfirmed.delete(subject);
+        global.SolWrites.settled(ctx, subject);
+        change.saved();
+      });
+    }
+
+    // What is so right before a change goes, which can be newer than what is
+    // drawn. It answers also when the page has gone, so the change can end.
+    const readBefore = () => readStatus(true, global.SolWrites.page(),
+      { scope: 'shell', bounds: BEFORE_BOUNDS, retry: false }).catch(() => null);
+
+    // Sends one change. The journal can make it and then lose the reply or
+    // answer with an error, so where a read can tell, it does. `shown` gets
+    // what was so before the change if it is `compared` with that, or null when
+    // no read said so, and with `anew` each press is a change of its own.
+    async function make(change) {
+      const { subject, read } = change;
+      let shown = null;
+      async function take(result, focusIds) {
+        if (ended() || result.state === 'dropped') return;
+        let saved = result.state === 'saved';
+        // An answer that it is already so, or that only part was done.
+        const doubt = saved ? change.partly && result.value && change.partly(result.value)
+          : result.state === 'refused' && change.already && change.already(result.error);
+        if (doubt) saved = await read(true).then(shown, () => false);
+        if (result.state === 'unconfirmed') unconfirmed.set(subject, { ...change, shown });
+        else if (result.state !== 'not_sent') unconfirmed.delete(subject);
+        if (saved) {
+          change.saved(result.value);
+          if (read === readStatus && (!shown || !shown(state.data))) {
+            state.statusSeq += 1;
+            state.data = { ...state.data, ...change.becomes };
+            // It is made, whatever becomes of this read.
+            await readStatus(true).catch(() => {});
+          }
+        } else {
+          const reason = result.error && result.error.payload && result.error.payload.error;
+          change.say(global.SolWrites.unsettledText(result.state) || reason || change.failure);
+        }
+        repaint(focusIds && focusIds[saved ? 'saved' : 'failed']);
+        // It has just been looked for.
+        if (result.state === 'unconfirmed') schedulePollIfNeeded();
+        else followUp();
       }
+      const where = global.location.pathname;
+      const settle = () => {
+        let before = null;
+        shown = change.shown && ((data) => change.shown(data, before));
+        return global.SolWrites.settle(ctx, {
+          subject,
+          intent: change.intent,
+          kind: change.kind,
+          refused: change.refused,
+          send: async () => {
+            // A doubt about an earlier one must not settle this one.
+            unconfirmed.delete(subject);
+            if (change.compared) before = await readBefore();
+            if (change.compared && ended()) {
+              global.AppServices?.notifications?.show({
+                icon: 'triangle-alert', title: global.SolWrites.unsettledText('not_sent'), action: where,
+              });
+              return UNSENT;
+            }
+            return ctx.read(change.url, { ...change.request, noAuthRedirect: true });
+          },
+          ...(shown ? { check: () => read(true), shown } : {}),
+          late: (answer) => take(answer),
+        });
+      };
+      let result = await settle();
+      // The one before was made after all, and this press asks for one of its own.
+      if (change.anew && result.earlier && !ended() && !state.data.syncing) result = await settle();
+      if (result.value === UNSENT) result = { state: 'not_sent' };
+      if (ended()) return;
+      state.busy = false;
+      state.trashingRun = null;
+      closeModal();
+      await take(result, change.focus || {});
+    }
+
+    async function send(change) {
+      changing += 1;
+      try { await make(change); } finally { changing -= 1; }
+      if (owed && !changing) await readAgain();
     }
 
     function captureFocus() {
@@ -266,91 +376,87 @@
       return null;
     }
 
-    async function loadFacetOffer(forcePaint) {
-      const res = await apiRequest(BODY_FACET_API, 'GET');
-      if (ended() || !res) return;
+    async function loadFacetOffer() {
       const prevSig = JSON.stringify(renderedFacetOffer(state.facetOffer));
-      state.facetOffer = (res.ok && res.body && res.body.offer) ? res.body : null;
+      try {
+        await readFacet();
+      } catch (error) {
+        // Without an answer the next status read asks again.
+        if (global.readOutcome(error) === 'transient') state.facetLoadedForConnect = false;
+        return;
+      }
       const nextSig = JSON.stringify(renderedFacetOffer(state.facetOffer));
       state.lastKey = snapshotKey(state.data, state.facetOffer);
-      if (!forcePaint && prevSig === nextSig) return;
-      if (state.activeModal) {
-        state.paintDeferred = true;
-      } else {
-        paint();
-      }
+      if (prevSig !== nextSig) repaint();
     }
 
     async function answerFacet(answer) {
       if (state.busy || !(state.facetOffer && state.facetOffer.offer)) return;
+      const { offer, copy } = state.facetOffer;
+      const answered = answer === 'yes' ? 'chosen' : 'declined';
       state.busy = answer === 'yes' ? 'facet-yes' : 'facet-no';
       state.facetError = '';
       paint();
-      const res = await apiRequest(BODY_FACET_API, 'POST', {
-        answer,
-        offer: state.facetOffer.offer,
+      await send({
+        subject: 'garmin facet',
+        intent: JSON.stringify({ answer, offer }),
+        kind: 'garmin-facet',
+        url: BODY_FACET_API,
+        request: { method: 'POST', headers: JSON_TYPE, body: JSON.stringify({ answer, offer }) },
+        // Its other 409 can follow a change that was already made.
+        refused: [400, 'body_facet_offer_changed'],
+        already: (error) => error.reasonCode === 'body_facet_offer_changed',
+        read: readFacet,
+        shown: (read) => Boolean(read && read.offer && read.offer.state === answered)
+          && (answer !== 'yes' || read.offer.facet === offer.facet),
+        saved(value) {
+          if (value) {
+            state.facetSeq += 1;
+            state.facetOffer = value.offer ? value : null;
+          }
+          state.facetError = '';
+          state.actionError = '';
+        },
+        failure: (copy && copy.answer_failed) || t('journal.window.import.body.facet.shared.answer.failed'),
+        say(text) {
+          // Answered somewhere else, the question isn't there to say it at.
+          if (renderedFacetOffer(state.facetOffer)) state.facetError = text;
+          else state.actionError = text;
+        },
+        focus: { saved: ['garmin-check', 'garmin-replace'] },
       });
-      if (ended() || !res) return;
-      state.busy = false;
-      if (res.ok && res.body && res.body.offer) {
-        state.facetOffer = res.body;
-        state.facetError = '';
-        state.lastKey = snapshotKey(state.data, state.facetOffer);
-        paint(['garmin-check', 'garmin-replace']);
-      } else {
-        const reasonCode = res.body && res.body.reason_code;
-        state.facetError = (res.body && res.body.error)
-          || (state.facetOffer && state.facetOffer.copy && state.facetOffer.copy.answer_failed)
-          || t('journal.window.import.body.facet.shared.answer.failed');
-        if (res.status === 409 && reasonCode === 'body_facet_offer_changed') {
-          await loadFacetOffer(true);
-          return;
-        }
-        paint();
-      }
     }
 
-    async function fetchStatus(fromPoll) {
-      const prevSyncing = Boolean(state.data && state.data.syncing);
-      const res = await apiRequest(GARMIN_API, 'GET');
-      if (ended() || !res) return;
-      if (!res.ok || !res.body || typeof res.body !== 'object' || typeof res.body.connected !== 'boolean') {
-        if (!fromPoll) {
-          state.loadFailed = true;
-          paint();
-          reportReady('error');
-        } else {
-          schedulePollIfNeeded();
-        }
+    async function readAgain(fresh = false) {
+      if (changing) owed = true;
+      else if (!ended()) await fetchStatus(true, fresh || owed);
+    }
+
+    async function fetchStatus(fromPoll, fresh = !fromPoll) {
+      try {
+        await readStatus(fresh);
+      } catch (_) {
+        if ((fromPoll && state.data) || ended()) return;
+        state.loadFailed = true;
+        paint();
+        reportReady('error');
         return;
       }
-      const nextData = res.body;
-      const shouldLoadFacet = nextData.available !== false && nextData.connected && !state.facetLoadedForConnect;
-      if (!nextData.connected || nextData.available === false) {
-        state.facetLoadedForConnect = false;
-        state.facetOffer = null;
-      }
-      const nextKey = snapshotKey(nextData, state.facetOffer);
-      const changed = nextKey !== state.lastKey || state.loadFailed;
-      state.data = nextData;
-      state.lastKey = nextKey;
-      state.loadFailed = false;
-      if (prevSyncing && !nextData.syncing) {
-        frame.notifyBadgesRefresh();
-      }
-      if (!fromPoll || changed) {
-        if (fromPoll && state.activeModal) {
-          state.paintDeferred = true;
-        } else {
-          paint();
-        }
-      }
-      if (shouldLoadFacet) {
+      // A newer read is still out.
+      if (!state.data) return;
+      if (snapshotKey(state.data, state.facetOffer) !== state.lastKey) repaint();
+      followUp();
+      reportReady('content');
+    }
+
+    // What a status calls for next.
+    function followUp() {
+      if (state.data.available !== false && state.data.connected
+          && (!state.facetLoadedForConnect || unconfirmed.has('garmin facet'))) {
         state.facetLoadedForConnect = true;
         loadFacetOffer();
       }
       schedulePollIfNeeded();
-      reportReady('content');
     }
 
     async function connectKey() {
@@ -368,23 +474,46 @@
       state.keyError = '';
       state.actionError = '';
       paint();
-      const res = await apiRequest(GARMIN_API, 'POST', payload);
-      if (ended() || !res) return;
-      state.busy = false;
-      if (res.ok) {
-        state.keyDraft = '';
-        state.expiresDraft = '';
-        state.replacing = false;
-        state.facetLoadedForConnect = false;
-        state.keyError = '';
-        frame.notifyBadgesRefresh();
-        await fetchStatus(false);
-        restoreFocus(null, wasReplacing ? ['garmin-replace', 'garmin-check'] : ['garmin-check', 'garmin-replace']);
-      } else {
-        state.keyError = (res.body && res.body.error)
-          || t('journal.window.settings.garmin.key.save.failed');
-        paint(['garmin-key']);
-      }
+      await send({
+        subject: 'garmin',
+        intent: `connect ${JSON.stringify(payload)}`,
+        kind: 'garmin-connect',
+        url: GARMIN_API,
+        request: { method: 'POST', headers: JSON_TYPE, body: JSON.stringify(payload) },
+        refused: (error) => KEY_REFUSALS.includes(error.payload && error.payload.code),
+        // With the check that begins once a first copy of this one was saved.
+        already: (error) => error.payload.code === 'busy',
+        read: readStatus,
+        // The status never says which key it holds: only that there is one now,
+        // or the date that was given with it.
+        compared: true,
+        shown: (read, before) => Boolean(before) && read.connected
+          && (!before.connected || Boolean(expiresOn && expiresOn !== before.key_expires_on && read.key_expires_on === expiresOn)),
+        becomes: {
+          connected: true, key_expires_on: expiresOn || null, key_expiring_soon: false, attention: null, attention_code: null,
+        },
+        saved() {
+          // Another key typed meanwhile stays.
+          state.replacing = state.keyDraft.trim() !== value;
+          if (!state.replacing) {
+            state.keyDraft = '';
+            state.expiresDraft = '';
+          }
+          state.facetLoadedForConnect = false;
+          state.keyError = '';
+          frame.notifyBadgesRefresh();
+        },
+        failure: t('journal.window.settings.garmin.key.save.failed'),
+        say(text) {
+          state.keyError = text;
+          // One from somewhere else doesn't close the form this one is typed in.
+          state.replacing = state.replacing || state.data.connected;
+        },
+        focus: {
+          saved: wasReplacing ? ['garmin-replace', 'garmin-check'] : ['garmin-check', 'garmin-replace'],
+          failed: ['garmin-key'],
+        },
+      });
     }
 
     async function checkNow() {
@@ -392,16 +521,30 @@
       state.busy = 'check';
       state.actionError = '';
       paint();
-      const res = await apiRequest(SYNC_API, 'POST');
-      if (ended()) return;
-      state.busy = false;
-      if (!res || !res.ok) {
-        state.actionError = (res && res.body && res.body.error)
-          || t('journal.window.settings.garmin.response.unavailable');
-        paint();
-        return;
-      }
-      await fetchStatus(false);
+      await send({
+        subject: 'garmin check',
+        intent: 'check',
+        kind: 'garmin-check',
+        url: SYNC_API,
+        request: { method: 'POST' },
+        // Every error it answers with comes before the check starts.
+        refused: (error) => Boolean(error.payload && error.payload.code),
+        already: (error) => error.payload.code === 'busy',
+        read: readStatus,
+        compared: true,
+        anew: true,
+        shown: (read, before) => Boolean(read.syncing) || Boolean(before && read.last_sync !== before.last_sync),
+        becomes: { syncing: true },
+        saved() { state.actionError = ''; },
+        failure: t('journal.window.settings.garmin.response.unavailable'),
+        say(text) { state.actionError = text; },
+      });
+    }
+
+    // A dialog on the page isn't drawn over; closing it draws what it held back.
+    function repaint(focusIds) {
+      if (state.activeModal) state.paintDeferred = true;
+      else paint(focusIds);
     }
 
     function askDisconnect() {
@@ -421,25 +564,30 @@
             paint();
           }
         },
-        onConfirm: async (close) => {
+        onConfirm: () => {
           state.busy = 'disconnect';
           state.actionError = '';
-          const res = await apiRequest(GARMIN_API, 'DELETE');
-          if (ended() || !res) return;
-          close(false);
-          state.activeModal = null;
-          state.busy = false;
-          if (res.ok) {
-            state.replacing = false;
-            state.facetOffer = null;
-            state.facetLoadedForConnect = false;
-            frame.notifyBadgesRefresh();
-            await fetchStatus(false);
-          } else {
-            state.actionError = (res.body && res.body.error)
-              || t('journal.window.settings.garmin.disconnect.failed');
-            paint();
-          }
+          return send({
+            subject: 'garmin',
+            intent: 'disconnect',
+            kind: 'garmin-disconnect',
+            url: GARMIN_API,
+            request: { method: 'DELETE' },
+            // The key goes first, so an error can still follow it.
+            refused: [],
+            read: readStatus,
+            shown: (read) => !read.connected,
+            becomes: { connected: false, syncing: false, attention: null, attention_code: null },
+            saved() {
+              state.replacing = false;
+              state.facetOffer = null;
+              state.facetLoadedForConnect = false;
+              state.actionError = '';
+              frame.notifyBadgesRefresh();
+            },
+            failure: t('journal.window.settings.garmin.disconnect.failed'),
+            say(text) { state.actionError = text; },
+          });
         },
       });
     }
@@ -474,14 +622,19 @@
       state.trashingRun = run.id;
       state.actionError = '';
       paint();
-      const previewRes = await apiRequest(RUNS_API + '/' + encodeURIComponent(run.id) + '/delete', 'GET');
-      if (ended() || !previewRes) return;
+      let preview = null;
+      let reason = '';
+      try {
+        preview = await ctx.read(RUNS_API + '/' + encodeURIComponent(run.id) + '/delete', { fresh: true });
+      } catch (error) {
+        reason = error.payload && error.payload.error;
+      }
+      if (ended()) return;
       state.busy = false;
       state.trashingRun = null;
-      if (!previewRes.ok || !previewRes.body) {
+      if (!preview) {
         state.receipt = {
-          message: (previewRes.body && previewRes.body.error)
-            || t('journal.window.sources.garmin.runs.preview.failed'),
+          message: reason || t('journal.window.sources.garmin.runs.preview.failed'),
           trashId: null,
           showTrashLink: false,
         };
@@ -493,7 +646,7 @@
       state.activeModal = frame.openConfirmModal(doc, ctx, root, {
         id: 'trash-garmin-run',
         title: t('journal.window.settings.garmin.runs.modal.title'),
-        bodyNodes: buildRunTrashBodyNodes(run, previewRes.body),
+        bodyNodes: buildRunTrashBodyNodes(run, preview),
         cancelLabel: t('journal.window.settings.button.label.cancel'),
         confirmLabel: t('journal.window.settings.garmin.runs.move.to.trash'),
         danger: true,
@@ -504,59 +657,67 @@
             paint();
           }
         },
-        onConfirm: async (close) => {
+        onConfirm: () => {
           state.busy = 'trash-run';
           state.trashingRun = run.id;
-          const delRes = await apiRequest(RUNS_API + '/' + encodeURIComponent(run.id), 'DELETE', {
-            erase: false,
-            backups: false,
+          return send({
+            subject: `garmin run ${run.id}`,
+            intent: 'trash',
+            kind: 'garmin-trash',
+            url: RUNS_API + '/' + encodeURIComponent(run.id),
+            request: { method: 'DELETE', headers: JSON_TYPE, body: JSON.stringify({ erase: false, backups: false }) },
+            // Its other 409s can follow part of the move.
+            refused: (error) => [400, 404].includes(error.status) || Boolean(error.payload && error.payload.code === 'importing'),
+            already: (error) => error.status !== 400,
+            read: readStatus,
+            shown: (read) => Array.isArray(read.runs) && !read.runs.some((one) => one.id === run.id),
+            becomes: { runs: (state.data.runs || []).filter((one) => one.id !== run.id) },
+            saved(value) {
+              const trash = (value && value.trash) || {};
+              const eraseAt = new Date(trash.erase_at || NaN);
+              state.receipt = {
+                message: !Number.isNaN(eraseAt.getTime()) && global.JournalClock
+                  ? t('journal.window.settings.garmin.runs.receipt.moved.erases.when', global.JournalFormat.eraseArgs(global.JournalClock.dayKey(eraseAt)))
+                  : t('journal.window.settings.garmin.runs.receipt.moved'),
+                trashId: trash.id || null,
+                run,
+                showTrashLink: true,
+              };
+            },
+            failure: t('journal.window.settings.garmin.runs.receipt.failed'),
+            say(message) { state.receipt = { message, trashId: null, showTrashLink: false }; },
           });
-          if (ended() || !delRes) return;
-          close(false);
-          state.activeModal = null;
-          state.busy = false;
-          state.trashingRun = null;
-          if (delRes.ok && delRes.body) {
-            const trashId = (delRes.body.trash && delRes.body.trash.id) || null;
-            const eraseAt = new Date((delRes.body.trash && delRes.body.trash.erase_at) || NaN);
-            const msg = !Number.isNaN(eraseAt.getTime()) && global.JournalClock
-              ? t('journal.window.settings.garmin.runs.receipt.moved.erases.when', global.JournalFormat.eraseArgs(global.JournalClock.dayKey(eraseAt)))
-              : t('journal.window.settings.garmin.runs.receipt.moved');
-            state.receipt = { message: msg, trashId, showTrashLink: true };
-          } else {
-            state.receipt = {
-              message: (delRes.body && delRes.body.error)
-                || t('journal.window.settings.garmin.runs.receipt.failed'),
-              trashId: null,
-              showTrashLink: false,
-            };
-          }
-          await fetchStatus(false);
         },
       });
     }
 
     async function recoverRun(trashId) {
       if (state.busy || !trashId) return;
+      const { run } = state.receipt;
       state.busy = 'recover-run';
       paint();
-      const res = await apiRequest(TRASH_RECOVER_API, 'POST', { ids: [trashId] });
-      if (ended() || !res) return;
-      state.busy = false;
-      if (res.ok && res.body && Array.isArray(res.body.done) && res.body.done.includes(trashId)) {
-        state.receipt = {
-          message: t('journal.window.settings.garmin.runs.receipt.recovered'),
-          trashId: null,
-          showTrashLink: false,
-        };
-      } else {
-        state.receipt = {
-          message: t('journal.window.settings.garmin.runs.receipt.recover.failed'),
-          trashId: null,
-          showTrashLink: true,
-        };
-      }
-      await fetchStatus(false);
+      await send({
+        subject: `garmin run ${run.id}`,
+        intent: `recover ${trashId}`,
+        kind: 'garmin-recover',
+        url: TRASH_RECOVER_API,
+        request: { method: 'POST', headers: JSON_TYPE, body: JSON.stringify({ ids: [trashId] }) },
+        refused: [400],
+        // It answers with what came back and what didn't.
+        partly: (value) => !(Array.isArray(value.done) && value.done.includes(trashId)),
+        read: readStatus,
+        shown: (read) => Array.isArray(read.runs) && read.runs.some((one) => one.id === run.id),
+        becomes: { runs: [run, ...(state.data.runs || [])] },
+        saved() {
+          state.receipt = {
+            message: t('journal.window.settings.garmin.runs.receipt.recovered'),
+            trashId: null,
+            showTrashLink: false,
+          };
+        },
+        failure: t('journal.window.settings.garmin.runs.receipt.recover.failed'),
+        say(message) { state.receipt = { message, trashId, run, showTrashLink: true }; },
+      });
     }
 
     function paint(explicitFocusIds) {
@@ -564,6 +725,7 @@
       const held = explicitFocusIds ? null : captureFocus();
       closeModal();
       state.paintDeferred = false;
+      state.lastKey = snapshotKey(state.data, state.facetOffer);
       root.textContent = '';
 
       const title = t('journal.window.sources.syncs.provider.garmin');
@@ -583,7 +745,6 @@
           'data-focus-id': 'garmin-retry',
         });
         retryBtn.addEventListener('click', () => {
-          state.loadFailed = false;
           fetchStatus(false);
         });
         actions.appendChild(retryBtn);
@@ -1077,15 +1238,11 @@
       restoreFocus(held, explicitFocusIds);
     }
 
-    if (ctx && typeof ctx.on === 'function') {
-      ctx.on(doc, 'visibilitychange', () => {
-        if (doc.visibilityState === 'visible') {
-          fetchStatus(true);
-        } else {
-          clearPoll();
-        }
-      });
-    }
+    // While it polls, the poll reads on return.
+    ctx.onReturn(() => {
+      if (!state.facetOffer) state.facetLoadedForConnect = false;
+      return state.pollMs ? undefined : readAgain(true);
+    });
 
     fetchStatus(false).catch((error) => {
       if (!ended()) global.logError?.(error, { context: 'sources-garmin' });

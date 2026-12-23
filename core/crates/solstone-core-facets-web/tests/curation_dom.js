@@ -27,6 +27,12 @@ const curationEvidenceSource = fs.readFileSync(
   'utf8'
 );
 
+const agentSuggestionsSource = fs.readFileSync(path.join(manifestDir, 'assets/curation/agent_suggestions.js'), 'utf8');
+const shellSources = ['api.js', 'store.js', 'continuity.js', 'writes.js'].map((name) => new vm.Script(
+  fs.readFileSync(path.resolve(manifestDir, '../solstone-core-convey-shell/assets/static', name), 'utf8'),
+  { filename: name }
+));
+
 const workspaceHtml = fs.readFileSync(path.join(manifestDir, 'assets/curation/workspace.html'), 'utf8');
 const workspaceScript = workspaceHtml.slice(
   workspaceHtml.lastIndexOf('<script>') + '<script>'.length,
@@ -102,14 +108,14 @@ function selectorMatches(element, selector) {
     if (selector.includes(':not([disabled])') && element.disabled) return false;
     return selectorMatches(element, selector.replace(':checked', '').replace(':not([disabled])', ''));
   }
-  const attributes = [...selector.matchAll(/\[([^\]=]+)(?:=["']?([^\]"']+)["']?)?\]/g)];
+  const attributes = [...selector.matchAll(/\[([^\]=^]+)(\^?)(?:=["']?([^\]"']+)["']?)?\]/g)];
   const simple = selector.replace(/\[[^\]]+\]/g, '');
   const tag = simple.match(/^[a-zA-Z][\w-]*/);
   const classes = [...simple.matchAll(/\.([\w-]+)/g)];
   if (tag && element.tagName !== tag[0].toUpperCase()) return false;
   if (classes.some((match) => !element.className.split(/\s+/).includes(match[1]))) return false;
   return attributes.every((match) => element.hasAttribute(match[1])
-    && (match[2] === undefined || element.getAttribute(match[1]) === match[2]));
+    && (match[3] === undefined || (match[2] ? element.getAttribute(match[1]).startsWith(match[3]) : element.getAttribute(match[1]) === match[3])));
 }
 
 function queryAll(root, selector) {
@@ -133,6 +139,10 @@ function queryAll(root, selector) {
   return candidates;
 }
 
+// The element the keyboard is on. As in a browser, one that leaves the page
+// loses it, also when it is only moved.
+const keyboard = { on: null };
+
 class Element {
   constructor(tagName) {
     this.tagName = tagName.toUpperCase();
@@ -141,15 +151,51 @@ class Element {
     this.parentElement = null;
     this.dataset = {};
     this.ownText = '';
-    this.disabled = false;
   }
+  get disabled() { return this.hasAttribute('disabled'); }
+  set disabled(value) { if (value) this.setAttribute('disabled', ''); else this.removeAttribute('disabled'); }
+  get open() { return this.hasAttribute('open'); }
+  set open(value) { if (value) this.setAttribute('open', ''); else this.removeAttribute('open'); }
+  // Typed text and picks are the element's own, and no markup of it has them.
+  get value() { return this.typed ?? (this.tagName === 'TEXTAREA' ? this.ownText : this.getAttribute('value') || ''); }
+  set value(value) { this.typed = String(value); }
+  get checked() { return this.picked ?? this.hasAttribute('checked'); }
+  set checked(value) { this.picked = Boolean(value); }
+  setSelectionRange(start, end) { this.selectionStart = start; this.selectionEnd = end; }
+  get isConnected() { return this.closest('body') !== null; }
+  contains(node) {
+    let current = node;
+    while (current && current !== this) current = current.parentElement;
+    return current === this;
+  }
+  get classList() { return { contains: (name) => this.className.split(/\s+/).includes(name) }; }
+  get firstElementChild() { return this.children[0] || null; }
+  getAttributeNames() { return Object.keys(this.attributes); }
+  get outerHTML() {
+    const attributes = this.getAttributeNames().map((name) => ` ${name}="${escapeForTest(this.getAttribute(name))}"`).join('');
+    const tag = this.tagName.toLowerCase();
+    return `<${tag}${attributes}>${escapeForTest(this.ownText)}${this.children.map((child) => child.outerHTML).join('')}</${tag}>`;
+  }
+  set outerHTML(html) {
+    const holder = new Element('div');
+    holder.innerHTML = html;
+    if (holder.children.length) this.replaceWith(holder.children[0]);
+    else this.remove();
+  }
+  insertAdjacentHTML(place, html) {
+    const holder = new Element('div');
+    holder.innerHTML = html;
+    if (place === 'beforeend') holder.children.slice().forEach((child) => this.appendChild(child));
+    else holder.children.slice().forEach((child) => this.insertAdjacentElement(place, child));
+  }
+  clear() { this.children.forEach((child) => { child.parentElement = null; }); this.children = []; }
   get className() { return this.getAttribute('class') || ''; }
   set className(value) { this.setAttribute('class', value); }
   get hidden() { return this.hasAttribute('hidden'); }
   set hidden(value) { if (value) this.setAttribute('hidden', ''); else this.removeAttribute('hidden'); }
   get textContent() { return [this.ownText, ...this.children.map((child) => child.textContent)].filter(Boolean).join(' '); }
-  set textContent(value) { this.children = []; this.ownText = String(value); }
-  set innerHTML(html) { this.children = []; this.ownText = ''; parseHtml(String(html), this); }
+  set textContent(value) { this.clear(); this.ownText = String(value); }
+  set innerHTML(html) { this.clear(); this.ownText = ''; parseHtml(String(html), this); }
   setAttribute(name, value) {
     this.attributes[name] = String(value);
     if (name.startsWith('data-')) this.dataset[dataKey(name)] = String(value);
@@ -163,8 +209,9 @@ class Element {
     delete this.attributes[name];
     if (name.startsWith('data-')) delete this.dataset[dataKey(name)];
   }
-  appendChild(child) { child.parentElement = this; this.children.push(child); return child; }
+  appendChild(child) { child.remove(); child.parentElement = this; this.children.push(child); return child; }
   remove() {
+    if (this.contains(keyboard.on)) keyboard.on = null;
     if (!this.parentElement) return;
     this.parentElement.children = this.parentElement.children.filter((child) => child !== this);
     this.parentElement = null;
@@ -184,7 +231,7 @@ class Element {
     return element;
   }
   replaceWith(element) { this.insertAdjacentElement('afterend', element); this.remove(); }
-  prepend(child) { child.parentElement = this; this.children.unshift(child); }
+  prepend(...added) { added.forEach((child) => { child.remove(); child.parentElement = this; }); this.children.unshift(...added); }
   scrollIntoView() { this.scrolledTo = true; }
   matches(selector) { return selector.split(',').some((part) => selectorMatches(this, part.trim())); }
   closest(selector) {
@@ -203,47 +250,253 @@ class Element {
 function flush() {
   return new Promise((resolve) => setImmediate(resolve));
 }
+async function settle(rounds = 60) {
+  for (let i = 0; i < rounds; i += 1) await flush();
+}
 
-async function renderWorkspace(payload, post = async () => ({})) {
+const clone = (value) => JSON.parse(JSON.stringify(value));
+const jsonReply = (status, body) => new Response(JSON.stringify(body), { status, headers: { 'Content-Type': 'application/json' } });
+// The status arrives and the body behind it doesn't.
+const cutReply = () => new Response(new ReadableStream({ start(c) { c.error(new TypeError('network error')); } }), { status: 200 });
+const noAnswer = () => { throw new TypeError('Failed to fetch'); };
+
+// A journal over one state payload: it keeps what is asked of it and serves
+// the lists the page reads. `mode` is what becomes of the next changes.
+function journalOf(payload, cards) {
+  const kept = {
+    state: clone(payload),
+    facets: (payload.facet_items || []).map((item) => ({ name_key: item.key, name: item.name, status: 'open', item })),
+    ambiguities: (payload.ambiguity_groups || []).flatMap((group) => group.members)
+      .map((member) => ({ ambiguity_id: member.ambiguity_id, status: 'open', resolved_entity_id: null })),
+    history: {},
+    restored: [],
+    cards: clone(cards || []),
+  };
+  const state = kept.state;
+  const drop = (list, total, matches) => {
+    const left = (state[list] || []).filter((item) => !matches(item));
+    if (state.totals?.[total] !== undefined) state.totals[total] -= state[list].length - left.length;
+    state[list] = left;
+  };
+  const facet = (key, status) => { kept.facets.find((row) => row.name_key === key).status = status; };
+  const clarify = (ids, change) => {
+    kept.ambiguities.filter((row) => ids.includes(row.ambiguity_id)).forEach((row) => Object.assign(row, change));
+    state.ambiguity_groups.forEach((group) => {
+      const before = group.members.length;
+      group.members = group.members.filter((member) => !ids.includes(member.ambiguity_id));
+      if (group.members.length !== before) group.revision += '+';
+    });
+    drop('ambiguity_groups', 'ambiguity', (group) => !group.members.length);
+  };
+  const card = (id, status) => Object.assign(kept.cards.find((one) => one.id === id), { status, can_undo: status === 'accepted' });
+  const commits = [
+    [/facet\/accept$/, ({ name_key: key }) => {
+      facet(key, 'accepted');
+      state.facet_titles[key.replace(/_/g, '-')] = key;
+    }],
+    [/facet\/dismiss$/, ({ name_key: key }) => facet(key, 'dismissed')],
+    [/facet\/restore$/, ({ name_key: key }) => facet(key, 'open')],
+    [/group-resolve$/, ({ member_ids: ids, entity_id: entity }) => clarify(ids, { status: 'resolved', resolved_entity_id: entity })],
+    [/ambiguities\/([^/]+)\/dismiss$/, (body, id) => clarify([id], { status: 'dismissed' })],
+    [/review\/restore$/, (body) => {
+      drop('set_aside_items', 'set_aside', (item) => JSON.stringify(item.restore) === JSON.stringify(body));
+      if (body.target === 'ambiguity') kept.restored.push({ ambiguity_id: body.ambiguity_id });
+    }],
+    [/speaker\/preview$/, () => ({ preview: { emails_added_count: 1 } })],
+    [/speaker\/accept$/, ({ key, source_id: source, target_id: target }) => {
+      (kept.history[target] ||= []).unshift({ kind: 'merge', merge_state: 'open', operation: { source_id: source } });
+      drop('speaker_items', 'speaker', (item) => item.key === key);
+      return { merge_id: 'm1', candidate: { target_label: 'Jordan Vance' } };
+    }],
+    [/speaker\/dismiss$/, ({ key }) => drop('speaker_items', 'speaker', (item) => item.key === key)],
+    [/speaker-candidate-pair\/(accept|dismiss)$/, ({ key }) => drop('speaker_candidate_pair_items', 'pair', (item) => item.key === key)],
+    [/suggestions\/([^/]+)\/accept$/, (body, id) => ({ suggestion: card(id, 'accepted') })],
+    [/suggestions\/([^/]+)\/dismiss$/, (body, id) => ({ suggestion: card(id, 'dismissed') })],
+    [/suggestions\/([^/]+)\/undo$/, (body, id) => ({ suggestion: card(id, 'undone') })],
+  ];
+  const LISTS = { ambiguity: 'ambiguity_groups', set_aside: 'set_aside_items', pair: 'speaker_candidate_pair_items' };
+  const journal = {
+    kept, sent: [], reads: [], commits: 0, mode: null, late: [], lost: [],
+    refusal: [400, { error: 'the journal says why', reason_code: 'invalid_request_value' }],
+    holds: null,
+    read(url) {
+      const { pathname, searchParams: query } = new URL(url, 'http://journal.test');
+      if (pathname.endsWith('/facet/candidates')) return { items: clone(kept.facets) };
+      if (pathname.endsWith('/api/ambiguities')) return { items: clone(kept.ambiguities) };
+      if (pathname.endsWith('/history')) return { items: clone(kept.history[pathname.split('/').at(-2)] || []) };
+      if (pathname.endsWith('/api/review')) {
+        const targets = state.set_aside_items.map((item) => item.restore);
+        return {
+          ambiguity_cards: kept.restored.map((member) => ({ members: [member] })),
+          set_aside_ambiguities: targets.filter((target) => target.target === 'ambiguity'),
+          set_aside_merge_candidates: targets.filter((target) => target.target === 'merge_candidate'),
+        };
+      }
+      if (pathname === '/app/agents/api/suggestions') {
+        const wanted = query.get('status').split(',');
+        const items = kept.cards.filter((one) => wanted.includes(one.status));
+        return { items: clone(items), agents: [], next_cursor: null };
+      }
+      assert.strictEqual(pathname, '/app/curation/api/state');
+      const limit = Number(query.get('limit'));
+      const offset = Number(query.get('offset') || 0);
+      const list = LISTS[query.get('group')];
+      if (list) return clone({ items: state[list].slice(offset, offset + limit), total: state[list].length });
+      const titles = Object.keys(state.facet_titles || {});
+      return clone({
+        ...state,
+        // As the journal does, one whose facet stands is left out.
+        facet_items: kept.facets.filter((row) => row.status === 'open' && !titles.includes(row.name_key.replace(/_/g, '-'))).map((row) => row.item),
+        ...Object.fromEntries(Object.values(LISTS).map((name) => [name, (state[name] || []).slice(0, limit)])),
+      });
+    },
+    commit(url, body) {
+      const [pattern, change] = commits.find(([one]) => one.test(url)) || [];
+      assert.ok(pattern, url);
+      if (!url.endsWith('/preview')) journal.commits += 1;
+      return change(body, decodeURIComponent(pattern.exec(url)[1] || '')) || { status: 'done' };
+    },
+    async fetch(input, init) {
+      const url = String(input);
+      if ((init?.method || 'GET') === 'GET') {
+        journal.reads.push(url);
+        const held = journal.holds?.(url);
+        if (held) return held;
+        return jsonReply(200, journal.read(url));
+      }
+      const body = JSON.parse(init.body);
+      if (url.endsWith('/preview') && journal.mode !== 'refuse') return jsonReply(200, journal.commit(url, body));
+      journal.sent.push({ url, body });
+      const mode = Array.isArray(journal.mode) ? journal.mode.shift() : journal.mode;
+      if (mode === 'refuse') return jsonReply(...journal.refusal);
+      if (mode === 'revoked') return jsonReply(403, { error: 'access ended', reason_code: 'pl_revoked' });
+      if (mode === 'none') return noAnswer();
+      if (mode === 'late') return new Promise((resolve) => { journal.late.push(() => resolve(jsonReply(200, journal.commit(url, body)))); });
+      if (mode === 'late-refuse') return new Promise((resolve) => { journal.late.push(() => resolve(jsonReply(...journal.refusal))); });
+      if (mode === 'busy') return jsonReply(409, { error: 'the first copy is still in it', reason_code: 'entity_busy' });
+      const reply = journal.commit(url, body);
+      if (mode === 'held') return new Promise((resolve) => { journal.late.push(() => resolve(jsonReply(200, reply))); });
+      if (mode === 'twice') return jsonReply(404, { error: 'the second copy finds it gone', reason_code: 'not_found' });
+      if (mode === 'commit-500') return jsonReply(500, { error: 'it failed after' });
+      if (mode === 'commit-400') return jsonReply(400, { status: 'error', error: 'candidate is not open' });
+      if (mode === 'commit-cut') return cutReply();
+      if (mode === 'commit-no-answer') return noAnswer();
+      return jsonReply(200, reply);
+    },
+  };
+  return journal;
+}
+
+async function renderWorkspace(payload, { cards = null, holds = null, search = '' } = {}) {
+  const journal = journalOf(payload, cards);
+  journal.holds = holds;
   const root = new Element('section');
   root.setAttribute('data-curation-root', '');
   const body = new Element('body');
   body.appendChild(root);
-  let focused = body;
-  Element.prototype.focus = function focus() { focused = this; };
-  const windowObj = { createViewReady: () => () => {},
-    AppServices: { escapeHtml: escapeForTest },
-    apiJson: async (url, options) => (options?.method === 'POST'
-      ? post(url)
-      : JSON.parse(JSON.stringify(payload))),
+  keyboard.on = null;
+  Element.prototype.focus = function focus() { keyboard.on = this; };
+  const question = { asked: 0, yes: null };
+  const returns = [];
+  const kept = new Map();
+  const events = {};
+  const fire = (type) => { (events[type] || []).slice().forEach((fn) => fn({ type })); };
+  // The shell's own short waits pass at once; its long ones when a case says.
+  const timers = new Map();
+  let timer = 0;
+  const wait = (fn, ms) => {
+    timer += 1;
+    timers.set(timer, { fn, ms, id: ms <= 5000 ? setImmediate(fn) : null });
+    return timer;
+  };
+  const document = {
+    body,
+    hidden: false,
+    addEventListener() {},
+    get activeElement() { return keyboard.on || body; },
+    createElement: (tag) => new Element(tag),
+    querySelector: (selector) => (selector === '[data-curation-root]' ? root : null),
   };
   const context = vm.createContext({
-    window: windowObj,
-    document: {
-      body,
-      // What the page loses focus with, a removed element, gives it back.
-      get activeElement() { return focused.closest('body') || body === focused ? focused : body; },
-      createElement: (tag) => new Element(tag),
-      querySelector: (selector) => (selector === '[data-curation-root]' ? root : null),
-    },
+    document,
     console,
+    fetch: (url, init) => journal.fetch(url, init),
+    location: { pathname: '/app/curation/', search, hash: '', href: `http://journal.test/app/curation/${search}`, origin: 'http://journal.test' },
+    navigator: { userAgent: 'test', onLine: true },
+    crypto: require('crypto').webcrypto,
+    sessionStorage: { getItem: (key) => kept.get(key) ?? null, setItem: (key, value) => kept.set(key, value), removeItem: (key) => kept.delete(key) },
+    setTimeout: wait,
+    clearTimeout(id) { clearImmediate(timers.get(id)?.id); timers.delete(id); },
+    URL, URLSearchParams, AbortController, AbortSignal, DOMException, Headers, Response, ReadableStream, TextDecoder, performance,
+    addEventListener(type, fn) { (events[type] ||= []).push(fn); },
+    removeEventListener(type, fn) { events[type] = (events[type] || []).filter((one) => one !== fn); },
+    createViewReady: () => () => {},
+    AppServices: { escapeHtml: escapeForTest, notifications: { show() {} } },
+    SurfaceState: {
+      loading: () => '<p>loading</p>',
+      error: () => '<p class="surface-error"></p><button class="surface-state-retry"></button>',
+      serverMessageFrom: (err) => err?.serverMessage || '',
+    },
+    SolQuestion: { async ask() { question.asked += 1; return question.yes; } },
+    appEvents: { linkLost: () => false, onLink: () => () => {}, onConnectionState: () => () => {}, verify: async () => true, listen: () => () => {} },
+    logError() {},
   });
+  context.window = context;
+  context.top = context;
   loadWindowCatalog(context);
   vm.runInContext(dateFormatSource, context);
   vm.runInContext(drawerSource, context);
+  let passed = 0;
+  context.elapsed = () => passed;
+  vm.runInContext('((real) => { Date.now = () => real() + elapsed(); })(Date.now)', context);
+  shellSources.forEach((script) => script.runInContext(context));
+  const { onReturn } = context.solContinuity;
+  context.solContinuity = { ...context.solContinuity, onReturn: (fn, options) => { returns.push(fn); return onReturn(fn, options); } };
   vm.runInContext(curationEvidenceSource, context);
+  if (cards) vm.runInContext(agentSuggestionsSource, context);
   vm.runInContext(workspaceScript, context);
-  for (let i = 0; i < 5; i += 1) await flush();
+  await settle();
   root.page = context;
+  root.journal = journal;
+  root.question = question;
+  root.comeBack = async () => { returns.forEach((fn) => fn()); await settle(); };
+  // As dashboard-lock.js and moves.js do it.
+  root.lock = async () => {
+    context.solDashboardLock = { covered: true };
+    ['sol-dashboard-locked', 'sol-dashboard-lock-engaged', 'sol-dashboard-pin-needed'].forEach(fire);
+    context.SolWrites.lock();
+    await settle();
+  };
+  // Answers with what was asked for since.
+  root.unlock = async () => {
+    const from = journal.reads.length;
+    context.solDashboardLock.covered = false;
+    fire('sol-dashboard-unlocked');
+    await settle();
+    await settle();
+    return journal.reads.slice(from);
+  };
+  root.limitsPass = async () => {
+    for (let i = 0; i < 6; i += 1) {
+      passed += 100000;
+      const due = Array.from(timers).filter(([, one]) => one.ms > 5000);
+      due.forEach(([id, one]) => { timers.delete(id); one.fn(); });
+      await settle();
+    }
+  };
+  root.unsettled = (state) => context.SolWrites.unsettledText(state);
   return root;
 }
 
 async function press(root, button) {
   assert.ok(button, 'the button to press is on the page');
+  if (button.disabled) return;
   button.focus();
   root.listeners.click.forEach((listener) => listener({ type: 'click', target: button }));
-  for (let i = 0; i < 5; i += 1) await flush();
+  await settle();
 }
+const act = (scope, name) => scope.querySelector(`[data-action="${name}"]`);
+const change = (root, target) => root.listeners.change.forEach((listener) => listener({ type: 'change', target }));
 
 // The served state still carries entity merge suggestions; the page sets them
 // aside for the entities app. The rest of the state is what a populated journal
@@ -317,6 +570,7 @@ function asyncTest(name, fn) {
 
 function createCurationEnvironment() {
   const windowObj = { createViewReady: () => () => {},
+    crypto: require('crypto').webcrypto,
     AppServices: { escapeHtml: (s) => String(s ?? '') },
     location: { search: '' },
     addEventListener() {},
@@ -436,43 +690,774 @@ asyncTest('a pair shows what each voice said beside its choices, and folds the r
   assert.strictEqual(audio.currentTime, 70, 'listening starts at the words on the card');
 });
 
-// A failed choice once wrote its message under the evidence, off the screen.
-asyncTest('a choice that did not go through says so right under its own buttons, in every kind of suggestion', async () => {
-  const state = stateWithEveryGroup();
-  state.copy = { ...state.copy, CUR_ACTION_FAILED: 'that did not happen' };
-  let fail = true;
-  const root = await renderWorkspace(state, async () => {
-    if (fail) throw new Error('no answer');
-    return {};
-  });
-  const failsHere = async (button, scope) => {
-    // Twice: a second try doesn't leave the first message behind.
-    for (let i = 0; i < 2; i += 1) await press(root, button);
-    const errors = scope.querySelectorAll('.curation-item-error');
-    const about = `${scope.dataset.kind || 'receipt'} ${button.dataset.action}`;
-    assert.strictEqual(errors.length, 1, about);
-    assert.strictEqual((button.closest('.curation-actions') || button).nextElementSibling, errors[0], about);
-    assert.strictEqual(errors[0].getAttribute('role'), 'alert', about);
-    assert.ok(errors[0].textContent && errors[0].scrolledTo, about);
-    assert.strictEqual(button.disabled, false, about);
-  };
-  const choices = {
-    facet_candidate: ['facet-accept', 'facet-dismiss'],
-    ambiguity_group: ['ambiguity-group-resolve', 'ambiguity-dismiss'],
-    speaker_name_variant: ['speaker-preview', 'speaker-dismiss'],
-    speaker_candidate_pair: ['speaker-pair-dismiss', 'speaker-pair-confirm'],
-    entity_ambiguity_set_aside: ['review-restore'],
-  };
-  for (const [kind, actions] of Object.entries(choices)) {
-    const scope = root.querySelector(`[data-kind="${kind}"]`);
-    for (const action of actions) await failsHere(scope.querySelector(`[data-action="${action}"]`), scope);
-  }
+// ---- what becomes of a choice
 
-  fail = false;
-  await press(root, root.querySelector('[data-action="facet-dismiss"]'));
-  fail = true;
-  const receipt = root.querySelector('[data-facet-receipt]');
-  await failsHere(receipt.querySelector('[data-action="facet-restore"]'), receipt);
+const itemOf = (root, kind) => root.querySelector(`[data-kind="${kind}"]`);
+const errorIn = (scope) => scope.querySelectorAll('.curation-item-error').filter((note) => !note.hidden);
+
+// Every choice on the page: the button that makes it, what has to be pressed
+// before, whether the page shows it made, and its own words for the refusal.
+// One that's `untold` is known only from its reply.
+const CHOICES = {
+  'a facet created': {
+    button: (root) => act(itemOf(root, 'facet_candidate'), 'facet-accept'),
+    made: (root) => root.querySelector('[data-name-key="atlas"]') === null,
+  },
+  'a facet dismissed': {
+    button: (root) => act(itemOf(root, 'facet_candidate'), 'facet-dismiss'),
+    made: (root) => root.querySelector('[data-facet-receipt]') !== null && root.querySelector('[data-name-key="atlas"]') === null,
+  },
+  'a dismissal undone': {
+    first: (root) => press(root, act(itemOf(root, 'facet_candidate'), 'facet-dismiss')),
+    button: (root) => act(root, 'facet-restore'),
+    made: (root) => root.querySelector('[data-facet-receipt]') === null && root.querySelector('[data-name-key="atlas"]') !== null,
+  },
+  'a name chosen': {
+    button: (root) => act(itemOf(root, 'ambiguity_group'), 'ambiguity-group-resolve'),
+    made: (root) => itemOf(root, 'ambiguity_group') === null && root.querySelectorAll('.curation-outcome').length === 1,
+    reason: "journal.window.facets.curation.suggestion.display.text.couldn.t.apply.that.choice.refresh",
+  },
+  'none of these': {
+    button: (root) => act(itemOf(root, 'ambiguity_group'), 'ambiguity-dismiss'),
+    made: (root) => itemOf(root, 'ambiguity_group') === null,
+    reason: "journal.window.facets.curation.suggestion.display.text.couldn.t.apply.that.choice.refresh",
+  },
+  'a name put back to review': {
+    button: (root) => act(itemOf(root, 'entity_ambiguity_set_aside'), 'review-restore'),
+    made: (root) => itemOf(root, 'entity_ambiguity_set_aside') === null,
+  },
+  'a merge put back to review': {
+    button: (root) => act(itemOf(root, 'entity_merge_set_aside'), 'review-restore'),
+    made: (root) => itemOf(root, 'entity_merge_set_aside') === null,
+  },
+  'speaker names merged': {
+    first: (root) => press(root, act(itemOf(root, 'speaker_name_variant'), 'speaker-preview')),
+    button: (root) => act(itemOf(root, 'speaker_name_variant'), 'speaker-accept'),
+    made: (root) => itemOf(root, 'speaker_name_variant') === null && root.querySelector('.curation-outcome').textContent === 'Jordan Vance',
+  },
+  'speaker names kept separate': {
+    button: (root) => act(itemOf(root, 'speaker_name_variant'), 'speaker-dismiss'),
+    made: (root) => itemOf(root, 'speaker_name_variant') === null,
+  },
+  'voices combined': {
+    untold: true,
+    first: (root) => press(root, act(itemOf(root, 'speaker_candidate_pair'), 'speaker-pair-accept')),
+    button: (root) => act(itemOf(root, 'speaker_candidate_pair'), 'speaker-pair-confirm'),
+    made: (root) => itemOf(root, 'speaker_candidate_pair') === null && root.querySelectorAll('.curation-outcome').length === 1,
+  },
+  'voices kept separate': {
+    untold: true,
+    button: (root) => act(itemOf(root, 'speaker_candidate_pair'), 'speaker-pair-dismiss'),
+    made: (root) => itemOf(root, 'speaker_candidate_pair') === null,
+  },
+};
+
+async function readyFor(choice) {
+  const root = await renderWorkspace(stateWithEveryGroup());
+  await choice.first?.(root);
+  Object.assign(root.journal, { sent: [], commits: 0 });
+  return root;
+}
+const live = (scope) => scope.querySelectorAll('[data-action]').every((control) => !control.disabled);
+
+for (const [name, choice] of Object.entries(CHOICES).filter(([, { untold }]) => !untold)) {
+  asyncTest(`${name}: made with its reply lost, the page shows it made, from one request`, async () => {
+    for (const mode of [null, 'commit-500', 'commit-cut', 'commit-no-answer']) {
+      const root = await readyFor(choice);
+      root.journal.mode = [mode];
+      await press(root, choice.button(root));
+      assert.ok(choice.made(root), String(mode));
+      assert.deepStrictEqual([root.journal.sent.length, root.journal.commits, root.question.asked], [1, 1, 0], String(mode));
+      assert.strictEqual(errorIn(root).length, 0, String(mode));
+    }
+  });
+}
+
+asyncTest('a choice that did not go through says so right under its own buttons, in every kind of suggestion', async () => {
+  for (const [name, choice] of Object.entries(CHOICES)) {
+    for (const mode of ['none', 'refuse', 'revoked']) {
+      const about = `${name}, ${mode}`;
+      const root = await readyFor(choice);
+      root.journal.mode = mode;
+      const button = choice.button(root);
+      const scope = button.closest('[data-curation-item], [data-review-history], [data-facet-receipt]');
+      await press(root, button);
+      const said = {
+        none: root.unsettled('unconfirmed'),
+        refuse: choice.reason ? root.page.JournalI18n.render(choice.reason) : 'the journal says why',
+        revoked: 'access ended',
+      }[mode];
+      const says = () => {
+        const errors = errorIn(scope);
+        assert.deepStrictEqual(errors.map((note) => [note.textContent, note.getAttribute('role'), note.scrolledTo]), [[said, 'alert', true]], about);
+        assert.ok((button.closest('.curation-actions') || button).nextElementSibling === errors[0], about);
+        assert.ok(live(scope), `${about}: nothing is left off`);
+        assert.ok(!choice.made(root), about);
+      };
+      says();
+      assert.deepStrictEqual([root.journal.sent.length, root.journal.commits], [1, 0], about);
+      // Pressed again: one nobody can speak for is asked about first.
+      await press(root, button);
+      says();
+      assert.deepStrictEqual([root.question.asked, root.journal.sent.length], mode === 'none' ? [1, 1] : [0, 2], about);
+      root.question.yes = true;
+      root.journal.mode = null;
+      await press(root, button);
+      assert.ok(choice.made(root), `${about}, then made`);
+      assert.strictEqual(root.journal.commits, 1, about);
+    }
+  }
+});
+
+asyncTest('two presses on a choice whose answer is out send one, and so does the other choice beside it', async () => {
+  for (const [name, choice] of Object.entries(CHOICES)) {
+    const root = await readyFor(choice);
+    root.journal.mode = 'late';
+    const button = choice.button(root);
+    const scope = button.closest('[data-curation-item], [data-review-history], [data-facet-receipt]');
+    await press(root, button);
+    for (const other of scope.querySelectorAll('[data-action]')) await press(root, other);
+    assert.strictEqual(root.journal.sent.length, 1, name);
+    // Its answer comes long after the page said it couldn't tell.
+    await root.limitsPass();
+    assert.deepStrictEqual(errorIn(scope).map((note) => note.textContent), [root.unsettled('unconfirmed')], name);
+    root.journal.mode = null;
+    root.journal.late.forEach((answer) => answer());
+    await settle();
+    assert.ok(choice.made(root), name);
+    assert.strictEqual(errorIn(root).length, 0, name);
+  }
+});
+
+asyncTest("a choice that is made isn't said to have failed when only the page can't be read again", async () => {
+  for (const name of ['a dismissal undone', 'a name chosen', 'none of these', 'a name put back to review']) {
+    const choice = CHOICES[name];
+    const root = await readyFor(choice);
+    let down = true;
+    root.journal.holds = (url) => (down && url.startsWith('/app/curation/api/state') ? jsonReply(500, { error: 'it failed' }) : null);
+    const button = choice.button(root);
+    const scope = button.closest('[data-curation-item], [data-review-history], [data-facet-receipt]');
+    await press(root, button);
+    const unread = root.page.JournalI18n.render('journal.window.facets.curation.visible.text.could.not.load.suggestions');
+    assert.deepStrictEqual(errorIn(scope).map((note) => note.textContent), [unread], name);
+    // The page is drawn once it can be read, by the return or by the same press.
+    down = false;
+    if (name === 'none of these') await root.comeBack();
+    else await press(root, button);
+    assert.ok(choice.made(root), name);
+    assert.strictEqual(root.question.asked, 0, name);
+  }
+});
+
+asyncTest("the journal's no is shown when the read after it doesn't show the choice, and nothing is asked then", async () => {
+  // Answered some other way since the page was drawn: neither is made here.
+  for (const name of ['voices combined', 'speaker names merged']) {
+    const choice = CHOICES[name];
+    const root = await readyFor(choice);
+    const { state } = root.journal.kept;
+    if (name === 'voices combined') state.speaker_candidate_pair_items = [];
+    // Merged elsewhere, without the name this one keeps.
+    else root.journal.kept.history.spk_jordan_vance = [{ kind: 'merge', merge_state: 'open', operation: { source_id: 'spk_jordan_v' } }];
+    root.journal.mode = 'refuse';
+    root.journal.refusal = [400, { status: 'error', error: 'the journal says why' }];
+    const button = choice.button(root);
+    await press(root, button);
+    assert.deepStrictEqual(errorIn(button.closest('[data-curation-item]')).map((note) => note.textContent), ['the journal says why'], name);
+    assert.strictEqual(root.querySelectorAll('.curation-outcome').length, 0, name);
+  }
+  // Said no because it was made: by this press's own change, or before it.
+  for (const name of ['a facet created', 'a name chosen', 'speaker names merged']) {
+    const root = await readyFor(CHOICES[name]);
+    root.journal.mode = ['commit-400'];
+    await press(root, CHOICES[name].button(root));
+    assert.ok(CHOICES[name].made(root), name);
+  }
+});
+
+asyncTest('voices that left the list are not said to be combined or kept apart, and a second try tells', async () => {
+  for (const name of ['voices combined', 'voices kept separate']) {
+    for (const mode of ['commit-500', 'commit-cut', 'commit-no-answer']) {
+      const root = await readyFor(CHOICES[name]);
+      root.journal.mode = [mode];
+      const button = CHOICES[name].button(root);
+      await press(root, button);
+      assert.deepStrictEqual(errorIn(root).map((note) => note.textContent), [root.unsettled('unconfirmed')], `${name}, ${mode}`);
+      assert.ok(live(button.closest('[data-curation-item]')));
+      root.question.yes = true;
+      await press(root, button);
+      assert.ok(CHOICES[name].made(root), `${name}, ${mode}`);
+      assert.strictEqual(root.journal.sent.length, 2);
+    }
+  }
+});
+
+asyncTest('a suggestion that left the list some other way is not taken for the choice just made', async () => {
+  const merge = (state) => ({ kind: 'merge', merge_state: state, operation: { source_id: 'spk_jordan_v' } });
+  const cases = [
+    // Merged elsewhere, while the owner keeps the two apart.
+    ['speaker names kept separate', (kept) => { kept.history.spk_jordan_vance = [merge('open')]; kept.state.speaker_items = []; }],
+    // A merge that was undone, and one that stands without the name.
+    ['speaker names merged', (kept) => { kept.history.spk_jordan_vance = [merge('undone')]; kept.state.speaker_items = []; }],
+    ['speaker names merged', (kept) => { kept.history.spk_jordan_vance = [merge('open')]; }],
+    // Settled elsewhere, not put back.
+    ['a name put back to review', (kept) => { kept.state.set_aside_items = kept.state.set_aside_items.filter((item) => item.restore.target !== 'ambiguity'); }],
+  ];
+  for (const [index, [name, elsewhere]] of cases.entries()) {
+    const root = await readyFor(CHOICES[name]);
+    elsewhere(root.journal.kept);
+    root.journal.mode = ['none'];
+    await press(root, CHOICES[name].button(root));
+    assert.deepStrictEqual(errorIn(root).map((note) => note.textContent), [root.unsettled('unconfirmed')], `${name} ${index}`);
+  }
+});
+
+asyncTest('a choice that never left says so and leaves everything on, also on an agent suggestion', async () => {
+  const cards = [ACCOUNT, { ...ACCOUNT, id: 's3', status: 'accepted', can_undo: true }];
+  const tries = {
+    ...CHOICES,
+    'a suggestion accepted': { button: (root) => act(cardOf(root, 's1'), 'agent-accept') },
+    'a suggestion dismissed': { button: (root) => act(cardOf(root, 's1'), 'agent-dismiss') },
+    'a suggestion undone': { button: (root) => act(cardOf(root, 's3'), 'agent-undo') },
+  };
+  for (const [name, choice] of Object.entries(tries)) {
+    const root = await renderWorkspace(stateWithEveryGroup(), { cards });
+    await choice.first?.(root);
+    root.page.SolWrites.settle = async () => ({ state: 'not_sent' });
+    await press(root, choice.button(root));
+    assert.deepStrictEqual(errorIn(root).map((note) => note.textContent), [root.unsettled('not_sent')], name);
+    assert.ok(live(root), name);
+    assert.ok(root.querySelector('.sg-updating') === null, name);
+  }
+});
+
+// Two stored suggestions behind one row.
+const TWINS = {
+  ...populatedState,
+  facet_items: ['low_light', 'Low light'].map((name) => ({ ...populatedState.facet_items[0], key: name.replace(' ', '_') + (name === 'low_light' ? '' : '_2'), name }))
+    .concat({ ...populatedState.facet_items[0], key: 'low-light', name: 'LOW light' }),
+};
+
+asyncTest('a row that stands for several suggestions answers each in turn, stops at the first not saved, and asks about what is left', async () => {
+  for (const [action, paths] of [['facet-dismiss', ['dismiss', 'dismiss', 'dismiss']], ['facet-accept', ['accept', 'dismiss', 'dismiss']]]) {
+    const root = await renderWorkspace(TWINS);
+    const item = itemOf(root, 'facet_candidate');
+    const asked = item.querySelector('.curation-body').textContent;
+    root.journal.mode = [null, 'none'];
+    await press(root, act(item, action));
+    assert.deepStrictEqual(root.journal.sent.map(({ url, body }) => [url.split('/').pop(), body.name_key]),
+      [[paths[0], 'low_light'], ['dismiss', 'Low_light_2']], action);
+    assert.deepStrictEqual(errorIn(item).map((note) => note.textContent), [root.unsettled('unconfirmed')]);
+    assert.notStrictEqual(item.querySelector('.curation-body').textContent, asked, 'it asks about what is left');
+    root.question.yes = true;
+    root.journal.mode = null;
+    root.journal.sent = [];
+    await press(root, act(item, action));
+    assert.deepStrictEqual(root.journal.sent.map(({ url, body }) => [url.split('/').pop(), body.name_key]),
+      [['dismiss', 'Low_light_2'], ['dismiss', 'low-light']], `${action}: only what was left`);
+    const receipt = root.querySelector('[data-facet-receipt]');
+    assert.strictEqual(receipt !== null, action === 'facet-dismiss');
+    if (!receipt) continue;
+    // The undo is for all of them, and is as careful.
+    root.journal.mode = [null, 'refuse'];
+    root.journal.sent = [];
+    await press(root, act(receipt, 'facet-restore'));
+    assert.strictEqual(root.journal.sent.length, 2);
+    assert.deepStrictEqual(errorIn(receipt).map((note) => note.textContent), ['the journal says why']);
+    root.journal.mode = null;
+    root.journal.sent = [];
+    await press(root, act(receipt, 'facet-restore'));
+    assert.deepStrictEqual(root.journal.sent.map(({ body }) => body.name_key), ['Low_light_2', 'low-light']);
+    assert.ok(root.querySelector('[data-facet-receipt]') === null);
+  }
+});
+
+// ---- drawing again
+
+const ACCOUNT = {
+  id: 's1', kind: 'what_happened', status: 'pending', agent: { source: 'abcd1234', label: 'helper' }, basis: 'owner_said',
+  reason: 'it said so', created_at: '2026-05-10T10:00:00Z', editable: true, now: 'as it was', impact: {},
+  change_parts: { text: "the agent's words" }, place: { kind: 'activity', title: 'Lunch', day: '20260510' },
+};
+const SAME_PERSON = {
+  ...ACCOUNT, id: 's2', kind: 'same_person', editable: false, value: { keep_id: 'p1' },
+  change_parts: { keep_id: 'p1', people: [{ id: 'p1', name: 'Ana' }, { id: 'p2', name: 'Anna' }] }, place: {},
+};
+const TWO_FAMILIES = {
+  candidate_ids: ['alex-smith'], revision: 'r2', candidates: [{ id: 'alex-smith', name: 'Alex Smith' }],
+  members: ['alex', 'al', 'lex'].map((query) => ({
+    ambiguity_id: `amb-${query}`, normalized_query: query, query, occurrence_count: 1, scope: { kind: 'journal' }, origins: [],
+  })),
+};
+const cardOf = (root, id) => root.querySelector(`[data-suggestion-id="${id}"]`);
+
+asyncTest("a redraw keeps what is typed, picked, open and playing, the keyboard, and an undo", async () => {
+  const state = stateWithEveryGroup();
+  state.ambiguity_groups.push(TWO_FAMILIES);
+  const [pair] = state.speaker_candidate_pair_items;
+  state.speaker_candidate_pair_items = [{ ...pair, evidence: { ...pair.evidence, source_samples: PAIR_SAMPLES } }];
+  const root = await renderWorkspace(state, { cards: [ACCOUNT, SAME_PERSON] });
+  await press(root, act(itemOf(root, 'facet_candidate'), 'facet-dismiss'));
+  await press(root, act(itemOf(root, 'speaker_name_variant'), 'speaker-preview'));
+  await press(root, act(itemOf(root, 'speaker_candidate_pair'), 'speaker-pair-accept'));
+  await press(root, act(itemOf(root, 'speaker_candidate_pair'), 'pair-sample-listen'));
+  const playing = root.querySelector('audio');
+  const group = root.querySelectorAll('[data-kind="ambiguity_group"]')[1];
+  const box = group.querySelectorAll('input')[1];
+  box.checked = true;
+  change(root, box);
+  const pick = cardOf(root, 's2').querySelectorAll('input')[1];
+  pick.checked = true;
+  change(root, pick);
+  await press(root, act(cardOf(root, 's1'), 'agent-edit'));
+  const typed = root.querySelector('[data-agent-edit-value]');
+  typed.value = "the owner's words";
+  typed.setSelectionRange(4, 9);
+  // Another answer has the page read again, and the owner types on meanwhile.
+  root.journal.mode = 'late';
+  await press(root, act(itemOf(root, 'entity_ambiguity_set_aside'), 'review-restore'));
+  typed.focus();
+  root.journal.late.forEach((answer) => answer());
+  await settle();
+  assert.ok(itemOf(root, 'entity_ambiguity_set_aside') === null, 'it was drawn again');
+  assert.ok(typed.isConnected && root.page.document.activeElement === typed);
+  assert.deepStrictEqual([typed.value, typed.selectionStart, typed.selectionEnd], ["the owner's words", 4, 9]);
+  assert.ok(playing.isConnected, 'the recording is the same one');
+  assert.ok(!root.querySelector('[data-pair-confirm]').hidden);
+  assert.ok(!itemOf(root, 'speaker_name_variant').querySelector('.curation-preview').hidden);
+  const ticks = root.querySelectorAll('[data-kind="ambiguity_group"]')[1].querySelectorAll('input').map((one) => one.checked);
+  assert.deepStrictEqual(ticks, [false, true, false]);
+  assert.deepStrictEqual(cardOf(root, 's2').querySelectorAll('input').map((one) => [one.value, one.checked]).filter(([, on]) => on), [['p2', true]]);
+  assert.ok(act(root.querySelector('[data-facet-receipt]'), 'facet-restore'));
+});
+
+asyncTest('ticks come along when their group is drawn anew', async () => {
+  const state = { ...populatedState, set_aside_items: stateWithEveryGroup().set_aside_items, ambiguity_groups: [clone(TWO_FAMILIES)] };
+  const root = await renderWorkspace(state);
+  const group = itemOf(root, 'ambiguity_group');
+  group.querySelectorAll('input')[2].checked = true;
+  change(root, group.querySelectorAll('input')[2]);
+  // "None of these" on another of its questions changes the group.
+  await press(root, group.querySelectorAll('[data-action="ambiguity-dismiss"]')[0]);
+  const now = itemOf(root, 'ambiguity_group');
+  assert.ok(!group.isConnected && now !== null);
+  assert.deepStrictEqual(now.querySelectorAll('input').map((one) => one.checked), [false, true]);
+  assert.strictEqual(act(now, 'ambiguity-group-resolve').disabled, false);
+});
+
+asyncTest('of two reads that overlap, an older one never draws over a newer, and none brings back an answered suggestion', async () => {
+  const root = await renderWorkspace(stateWithEveryGroup());
+  const held = [];
+  root.journal.holds = (url) => {
+    if (!url.startsWith('/app/curation/api/state') || held.length > 1) return null;
+    const body = root.journal.read(url);
+    return new Promise((resolve) => { held.push(() => resolve(jsonReply(200, body))); });
+  };
+  await press(root, act(itemOf(root, 'entity_ambiguity_set_aside'), 'review-restore'));
+  await press(root, act(itemOf(root, 'entity_merge_set_aside'), 'review-restore'));
+  assert.strictEqual(held.length, 2);
+  // Answered while both are out, so neither read knows.
+  await press(root, act(itemOf(root, 'speaker_name_variant'), 'speaker-dismiss'));
+  held[1]();
+  await settle();
+  held[0]();
+  await settle();
+  for (const kind of ['entity_ambiguity_set_aside', 'entity_merge_set_aside', 'speaker_name_variant']) assert.ok(itemOf(root, kind) === null, kind);
+
+  // Two reads of a page that couldn't be loaded: the first to be sent lands last.
+  const waiting = [];
+  let down = true;
+  const late = await renderWorkspace(stateWithEveryGroup(), {
+    holds(url) {
+      if (!url.startsWith('/app/curation/api/state')) return null;
+      if (down) return jsonReply(500, { error: 'no' });
+      const body = late.journal.read(url);
+      return new Promise((resolve) => { waiting.push(() => resolve(jsonReply(200, body))); });
+    },
+  });
+  down = false;
+  await late.comeBack();
+  late.journal.kept.state.speaker_items = [];
+  await late.comeBack();
+  assert.strictEqual(waiting.length, 2);
+  for (const answer of waiting.reverse()) {
+    answer();
+    await settle();
+    assert.ok(itemOf(late, 'speaker_name_variant') === null && itemOf(late, 'facet_candidate') !== null);
+  }
+});
+
+asyncTest('"show more" passes over nothing after an answer nobody can vouch for, repeats nothing, and stays through a redraw', async () => {
+  const [pair] = populatedState.speaker_candidate_pair_items;
+  const many = Array.from({ length: 45 }, (_, index) => ({ ...pair, key: `pair-${index}` }));
+  const root = await renderWorkspace({
+    ...populatedState, set_aside_items: stateWithEveryGroup().set_aside_items, speaker_candidate_pair_items: many, totals: { pair: 45, set_aside: 2 },
+  });
+  const keys = () => root.querySelectorAll('[data-kind="speaker_candidate_pair"]').map((item) => item.dataset.key);
+  assert.strictEqual(keys().length, 20);
+  // Saved, though no read can say so either.
+  root.journal.mode = ['commit-no-answer'];
+  root.journal.holds = (url) => (url.includes('group=pair') ? Promise.reject(new TypeError('Failed to fetch')) : null);
+  await press(root, act(itemOf(root, 'speaker_candidate_pair'), 'speaker-pair-dismiss'));
+  await root.limitsPass();
+  assert.strictEqual(errorIn(root).length, 1);
+  root.journal.holds = null;
+  await press(root, act(root, 'curation-load-more'));
+  assert.deepStrictEqual(keys(), many.slice(0, 40).map((one) => one.key));
+  await press(root, act(itemOf(root, 'entity_ambiguity_set_aside'), 'review-restore'));
+  assert.deepStrictEqual(keys(), many.slice(1, 41).map((one) => one.key), 'as many as were brought');
+  // One suggested meanwhile comes first, and moves the rest along.
+  root.journal.kept.state.speaker_candidate_pair_items.unshift({ ...pair, key: 'pair-new' });
+  await press(root, act(root, 'curation-load-more'));
+  assert.deepStrictEqual(keys(), many.slice(1).map((one) => one.key));
+  assert.ok(act(root, 'curation-load-more') === null);
+});
+
+asyncTest('a first load that got no answer is made again when the page is used again', async () => {
+  let down = true;
+  const root = await renderWorkspace(populatedState, { holds: () => (down ? jsonReply(500, { error: 'no' }) : null) });
+  assert.ok(root.querySelector('.surface-error') !== null);
+  down = false;
+  await root.comeBack();
+  assert.strictEqual(root.querySelectorAll('[data-kind="facet_candidate"]').length, 2);
+  // And then once on each return, as it may have changed elsewhere.
+  const reads = root.journal.reads.length;
+  root.journal.kept.state.speaker_items = [];
+  await root.comeBack();
+  assert.strictEqual(root.journal.reads.length, reads + 1);
+  assert.ok(itemOf(root, 'speaker_name_variant') === null);
+});
+
+// ---- what agents suggested
+
+const AGENT_CHOICES = {
+  accept: { button: (root) => act(cardOf(root, 's1'), 'agent-accept'), status: 'accepted', unsure: 'journal.window.facets.curation.window.explanation.your.journal.didn.t.answer.so.variant2', failed: 'journal.window.facets.curation.window.explanation.couldn.t.accept.that.so.nothing' },
+  dismiss: { button: (root) => act(cardOf(root, 's1'), 'agent-dismiss'), status: 'dismissed', unsure: 'journal.window.facets.curation.window.explanation.your.journal.didn.t.answer.so', failed: 'journal.window.facets.curation.window.explanation.that.didn.t.go.through.try' },
+  undo: {
+    first: (root) => press(root, act(cardOf(root, 's1'), 'agent-accept')),
+    button: (root) => act(cardOf(root, 's1'), 'agent-undo'), status: 'undone', unsure: 'journal.window.facets.curation.window.explanation.your.journal.didn.t.answer.so', failed: 'journal.window.facets.curation.window.explanation.that.didn.t.go.through.try',
+  },
+};
+
+asyncTest("a choice on an agent's suggestion: made with its reply lost, it is shown made; not made, the card is back and says so", async () => {
+  for (const [name, choice] of Object.entries(AGENT_CHOICES)) {
+    const opened = async () => {
+      const root = await renderWorkspace(populatedState, { cards: [ACCOUNT] });
+      await choice.first?.(root);
+      Object.assign(root.journal, { sent: [], commits: 0 });
+      return root;
+    };
+    let receipt = null;
+    for (const mode of [null, 'commit-500', 'commit-cut', 'commit-no-answer']) {
+      const root = await opened();
+      root.journal.mode = [mode];
+      await press(root, choice.button(root));
+      assert.strictEqual(root.journal.kept.cards[0].status, choice.status);
+      const text = root.querySelector('.sg-receipt p').textContent;
+      receipt ??= text;
+      assert.strictEqual(text, receipt, `${name}, ${mode}`);
+      assert.deepStrictEqual([root.journal.sent.length, root.journal.commits, errorIn(root).length], [1, 1, 0], `${name}, ${mode}`);
+    }
+    for (const [mode, said, sent] of [['none', choice.unsure, 1], ['refuse', choice.failed, 2]]) {
+      const root = await opened();
+      root.journal.mode = mode;
+      root.journal.refusal = [404, { error: 'suggestion_not_found', reason_code: 'suggestion_not_found' }];
+      for (let i = 0; i < 2; i += 1) {
+        await press(root, choice.button(root));
+        assert.deepStrictEqual(errorIn(cardOf(root, 's1')).map((note) => note.textContent), [root.page.JournalI18n.render(said)], `${name}, ${mode}`);
+        assert.strictEqual(choice.button(root).disabled, false);
+      }
+      assert.strictEqual(root.journal.sent.length, sent, `${name}, ${mode}`);
+    }
+  }
+});
+
+asyncTest("a refused or unanswered accept brings back the owner's words and pick, not the agent's", async () => {
+  for (const mode of ['none', 'refuse']) {
+    const root = await renderWorkspace(populatedState, { cards: [ACCOUNT, SAME_PERSON] });
+    root.journal.refusal = [409, { error: 'entity_busy', reason_code: 'entity_busy' }];
+    await press(root, act(cardOf(root, 's1'), 'agent-edit'));
+    const form = root.querySelector('[data-agent-edit-form]');
+    form.querySelector('[data-agent-edit-value]').value = "the owner's words";
+    const submit = async () => {
+      root.listeners.submit.forEach((listener) => listener({ type: 'submit', target: root.querySelector('[data-agent-edit-form]'), preventDefault() {} }));
+      await settle();
+    };
+    root.journal.mode = mode;
+    await submit();
+    assert.strictEqual(root.querySelector('[data-agent-edit-value]').value, "the owner's words", mode);
+    const pick = cardOf(root, 's2').querySelectorAll('input')[1];
+    pick.checked = true;
+    change(root, pick);
+    await press(root, act(cardOf(root, 's2'), 'agent-accept'));
+    assert.deepStrictEqual(cardOf(root, 's2').querySelectorAll('input').filter((one) => one.checked && one.value === 'p2').length, 1, mode);
+    root.question.yes = true;
+    root.journal.mode = null;
+    root.journal.sent = [];
+    await submit();
+    await press(root, act(cardOf(root, 's2'), 'agent-accept'));
+    assert.deepStrictEqual(root.journal.sent.map(({ body }) => body.value), [{ text: "the owner's words" }, { keep_id: 'p2' }], mode);
+  }
+});
+
+asyncTest("an agent's suggestion answered elsewhere is drawn as the journal has it", async () => {
+  const root = await renderWorkspace(populatedState, { cards: [ACCOUNT] });
+  root.journal.kept.cards[0].status = 'dismissed';
+  root.journal.mode = 'refuse';
+  root.journal.refusal = [409, { error: 'not_pending', reason_code: 'not_pending' }];
+  await press(root, act(cardOf(root, 's1'), 'agent-accept'));
+  assert.ok(root.querySelector('.sg-card') === null);
+  assert.strictEqual(root.querySelectorAll('.sg-earlier li').length, 1);
+});
+
+asyncTest("a read of the agents' suggestions that got no answer keeps the ones on the page; the first says so and is made again", async () => {
+  const agents = (url) => url.startsWith('/app/agents/api/suggestions');
+  const root = await renderWorkspace(stateWithEveryGroup(), { cards: [ACCOUNT] });
+  root.journal.holds = (url) => (agents(url) ? Promise.reject(new TypeError('Failed to fetch')) : null);
+  await press(root, act(itemOf(root, 'entity_ambiguity_set_aside'), 'review-restore'));
+  assert.ok(cardOf(root, 's1') !== null);
+  let down = true;
+  const first = await renderWorkspace(stateWithEveryGroup(), { cards: [ACCOUNT], holds: (url) => (down && agents(url) ? Promise.reject(new TypeError('Failed to fetch')) : null) });
+  assert.ok(act(first, 'agent-reload') !== null && cardOf(first, 's1') === null);
+  down = false;
+  await first.comeBack();
+  assert.ok(cardOf(first, 's1') !== null);
+});
+
+// ---- the dashboard's lock, and the one read each return makes
+
+const EVERY_CHOICE = {
+  ...CHOICES,
+  ...Object.fromEntries(Object.entries(AGENT_CHOICES).map(([verb, choice]) => [`an agent's suggestion, ${verb}`, {
+    ...choice,
+    made: (root) => root.querySelector('.sg-receipt')?.dataset.phase === choice.status,
+  }])),
+};
+async function openFor(choice) {
+  const root = await renderWorkspace(stateWithEveryGroup(), { cards: [ACCOUNT] });
+  await choice.first?.(root);
+  Object.assign(root.journal, { sent: [], commits: 0 });
+  return root;
+}
+const notes = (root) => errorIn(root).map((note) => note.textContent);
+const unsureWords = (root, choice) => [choice.unsure ? root.page.JournalI18n.render(choice.unsure) : root.unsettled('unconfirmed')];
+const pageReads = (reads) => reads.filter((url) => url.includes('/curation/api/state')).length;
+const twice = (reads) => reads.filter((url, i) => reads.indexOf(url) !== i);
+// Voices leave the list both ways, and only the reply says which.
+const shownMade = (root, choice, name) => (choice.untold
+  ? itemOf(root, 'speaker_candidate_pair') === null && root.querySelectorAll('.curation-outcome').length === 0
+  : choice.made(root));
+
+asyncTest('a lock with nothing out: the page is read once and is current, and the next choice is made', async () => {
+  for (const [name, choice] of Object.entries(EVERY_CHOICE)) {
+    const root = await openFor(choice);
+    await root.lock();
+    const from = root.journal.reads.length;
+    root.journal.kept.state.copy.CUR_HEADING = 'changed elsewhere';
+    await settle();
+    assert.strictEqual(root.journal.reads.length, from, `${name}: nothing is asked behind the lock`);
+    const reads = await root.unlock();
+    assert.deepStrictEqual([pageReads(reads), twice(reads)], [1, []], name);
+    assert.ok(root.textContent.includes('changed elsewhere'), `${name}: current`);
+    await press(root, choice.button(root));
+    assert.ok(choice.made(root), name);
+    assert.deepStrictEqual([root.journal.sent.length, root.question.asked], [1, 0], name);
+  }
+});
+
+for (const [name, choice] of Object.entries(EVERY_CHOICE)) {
+  asyncTest(`${name}, a lock after the journal has it: nothing is told behind it, then one read shows it`, async () => {
+    for (const reply of ['never comes', 'comes behind the lock']) {
+      const root = await openFor(choice);
+      root.journal.mode = 'held';
+      await press(root, choice.button(root));
+      await root.lock();
+      const before = root.textContent;
+      if (reply !== 'never comes') root.journal.late.splice(0).forEach((answer) => answer());
+      await settle();
+      assert.strictEqual(root.textContent, before, `${reply}: nothing is told behind the lock`);
+      const reads = await root.unlock();
+      assert.deepStrictEqual([pageReads(reads), twice(reads)], [1, []], reply);
+      assert.ok(shownMade(root, choice), `${reply}: shown`);
+      assert.deepStrictEqual(notes(root), [], `${reply}: nothing says otherwise`);
+      assert.ok(live(root), `${reply}: nothing is left off`);
+      assert.strictEqual(root.journal.sent.length, 1);
+    }
+  });
+
+  asyncTest(`${name}, a lock before the journal has it: said to be unconfirmed, its late answer tells nothing, and the next return shows it`, async () => {
+    const root = await openFor(choice);
+    root.journal.mode = 'late';
+    await press(root, choice.button(root));
+    await root.lock();
+    await root.unlock();
+    assert.deepStrictEqual(notes(root), unsureWords(root, choice));
+    assert.ok(live(root), 'nothing is left off');
+    const before = root.textContent;
+    root.journal.late.splice(0).forEach((answer) => answer());
+    await settle();
+    assert.strictEqual(root.textContent, before, 'its late answer tells nothing');
+    await root.lock();
+    const reads = await root.unlock();
+    assert.deepStrictEqual([pageReads(reads), twice(reads)], [1, []]);
+    assert.ok(shownMade(root, choice), 'the next return shows it');
+    assert.deepStrictEqual(notes(root), []);
+    assert.strictEqual(root.journal.sent.length, 1);
+  });
+
+  asyncTest(`${name}, a lock while it is out, never made: the next press asks first, and then goes`, async () => {
+    const root = await openFor(choice);
+    root.journal.mode = 'late';
+    await press(root, choice.button(root));
+    await root.lock();
+    await root.unlock();
+    root.journal.mode = null;
+    root.question.yes = true;
+    await press(root, choice.button(root));
+    assert.ok(choice.made(root));
+    assert.deepStrictEqual([root.question.asked, root.journal.sent.length, root.journal.commits], [1, 2, 1]);
+  });
+
+  asyncTest(`${name}, back in sight while it is out or its question is open: the page is read once that is over`, async () => {
+    const root = await openFor(choice);
+    root.journal.mode = 'late-refuse';
+    await press(root, choice.button(root));
+    let from = root.journal.reads.length;
+    await root.comeBack();
+    assert.strictEqual(root.journal.reads.length, from, 'not while it is out');
+    root.journal.late.splice(0).forEach((answer) => answer());
+    await settle();
+    await settle();
+    assert.strictEqual(pageReads(root.journal.reads.slice(from).filter((url) => !url.includes('limit=1&'))), 1);
+    // Nobody can speak for the next one, so the one after that is asked about.
+    root.journal.mode = 'none';
+    await press(root, choice.button(root));
+    let answer;
+    root.page.SolQuestion.ask = () => new Promise((resolve) => { answer = resolve; });
+    await press(root, choice.button(root));
+    assert.ok(answer, 'it asks');
+    from = root.journal.reads.length;
+    await root.comeBack();
+    assert.strictEqual(root.journal.reads.length, from, 'not while its question is open');
+    answer(null);
+    await settle();
+    await settle();
+    assert.strictEqual(pageReads(root.journal.reads.slice(from).filter((url) => !url.includes('limit=1&'))), 1);
+  });
+
+  asyncTest(`${name}, sent twice by the browser: the second copy finds it gone or busy, and nothing says it was refused`, async () => {
+    let root = await openFor(choice);
+    root.journal.mode = 'twice';
+    await press(root, choice.button(root));
+    if (choice.untold) assert.deepStrictEqual(notes(root), unsureWords(root, choice));
+    else assert.ok(choice.made(root) && notes(root).length === 0, 'shown as made');
+    root = await openFor(choice);
+    root.journal.mode = 'busy';
+    await press(root, choice.button(root));
+    assert.deepStrictEqual(notes(root), unsureWords(root, choice));
+    assert.strictEqual(root.journal.sent.length, 1);
+  });
+}
+
+asyncTest('a return that shows a choice leaves nothing open behind it, and several need one read', async () => {
+  let root = await openFor(CHOICES['a facet dismissed']);
+  root.journal.mode = 'held';
+  for (const item of root.querySelectorAll('[data-kind="facet_candidate"]')) await press(root, act(item, 'facet-dismiss'));
+  assert.strictEqual(root.journal.sent.length, 2);
+  await root.lock();
+  const reads = await root.unlock();
+  assert.deepStrictEqual([pageReads(reads), twice(reads), notes(root)], [1, [], []]);
+  assert.strictEqual(root.querySelectorAll('[data-facet-receipt]').length, 2);
+  // The mark a reload would find.
+  const open = () => root.page.sessionStorage.getItem('solstone.openWrites');
+  for (const name of ['a facet dismissed', 'voices kept separate']) {
+    root = await openFor(CHOICES[name]);
+    let down = true;
+    root.journal.holds = () => (down ? jsonReply(500, { error: 'no' }) : null);
+    root.journal.mode = 'commit-no-answer';
+    await press(root, CHOICES[name].button(root));
+    assert.deepStrictEqual(notes(root), [root.unsettled('unconfirmed')], name);
+    assert.ok(open(), name);
+    down = false;
+    await root.comeBack();
+    assert.ok(CHOICES[name].made(root), name);
+    assert.deepStrictEqual([notes(root), open()], [[], null], name);
+  }
+});
+
+asyncTest('a return that waited into a lock makes no read of its own beside the one after it', async () => {
+  const root = await openFor(CHOICES['a facet dismissed']);
+  root.journal.mode = 'held';
+  await press(root, CHOICES['a facet dismissed'].button(root));
+  await root.comeBack();
+  await root.lock();
+  const reads = await root.unlock();
+  assert.deepStrictEqual([pageReads(reads), twice(reads)], [1, []]);
+});
+
+asyncTest("what was said of an agent's suggestion stays with its undo through a return, until it was undone elsewhere", async () => {
+  const root = await openFor(AGENT_CHOICES.accept);
+  await press(root, AGENT_CHOICES.accept.button(root));
+  await root.comeBack();
+  assert.ok(act(root.querySelector('.sg-receipt'), 'agent-undo'));
+  root.journal.kept.cards[0].status = 'undone';
+  await root.comeBack();
+  assert.ok(root.querySelector('.sg-receipt') === null);
+});
+
+asyncTest('what is typed, picked and open is still there after a lock', async () => {
+  const state = stateWithEveryGroup();
+  state.ambiguity_groups.push(TWO_FAMILIES);
+  const root = await renderWorkspace(state, { cards: [ACCOUNT, SAME_PERSON] });
+  await press(root, act(itemOf(root, 'facet_candidate'), 'facet-dismiss'));
+  await press(root, act(itemOf(root, 'speaker_name_variant'), 'speaker-preview'));
+  await press(root, act(itemOf(root, 'speaker_candidate_pair'), 'speaker-pair-accept'));
+  const box = root.querySelectorAll('[data-kind="ambiguity_group"]')[1].querySelectorAll('input')[1];
+  box.checked = true;
+  change(root, box);
+  await press(root, act(cardOf(root, 's1'), 'agent-edit'));
+  const typed = root.querySelector('[data-agent-edit-value]');
+  typed.value = "the owner's words";
+  await root.lock();
+  await root.unlock();
+  assert.ok(typed.isConnected);
+  assert.strictEqual(typed.value, "the owner's words");
+  assert.ok(!root.querySelector('[data-pair-confirm]').hidden);
+  assert.ok(!itemOf(root, 'speaker_name_variant').querySelector('.curation-preview').hidden);
+  assert.ok(root.querySelectorAll('[data-kind="ambiguity_group"]')[1].querySelectorAll('input')[1].checked);
+  assert.ok(act(root.querySelector('[data-facet-receipt]'), 'facet-restore'), 'the undo too');
+});
+
+asyncTest('a choice pressed while a return reads the page is not undone by that read, nor judged by it', async () => {
+  for (const mode of [null, 'commit-no-answer']) {
+    const root = await openFor(CHOICES['a facet created']);
+    let answer;
+    root.journal.holds = (url) => {
+      if (!url.includes('/curation/api/state') || answer) return null;
+      const body = root.journal.read(url);
+      return new Promise((resolve) => { answer = () => resolve(jsonReply(200, body)); });
+    };
+    await root.comeBack();
+    assert.ok(answer, 'the page is being read');
+    root.journal.mode = [mode];
+    await press(root, act(itemOf(root, 'speaker_name_variant'), 'speaker-dismiss'));
+    assert.ok(itemOf(root, 'speaker_name_variant') === null, String(mode));
+    answer();
+    await settle();
+    await settle();
+    assert.ok(itemOf(root, 'speaker_name_variant') === null && itemOf(root, 'facet_candidate') !== null, String(mode));
+  }
+});
+
+asyncTest("\"show more\" of the agents' suggestions says when it couldn't", async () => {
+  const pending = { items: [ACCOUNT], agents: [], next_cursor: 'c1' };
+  const root = await renderWorkspace(populatedState, {
+    cards: [ACCOUNT],
+    holds: (url) => (url.includes('before=') ? jsonReply(500, { error: 'no' }) : url.includes('status=pending') ? jsonReply(200, pending) : null),
+  });
+  const more = act(root, 'agent-more');
+  for (let i = 0; i < 2; i += 1) await press(root, more);
+  assert.deepStrictEqual(errorIn(more.parentElement).map((note) => note.textContent), [root.page.JournalI18n.render('journal.window.facets.curation.window.explanation.couldn.t.load.what.your.agents')]);
+  assert.strictEqual(more.disabled, false);
 });
 
 asyncTest('answering a suggestion hands the keyboard to the next one', async () => {
@@ -492,7 +1477,7 @@ asyncTest('entity merge suggestions do not render; every other group does', asyn
   const state = stateWithEveryGroup();
   assert.ok(state.entity_items.length > 0, 'fixture carries entity merge suggestions');
   const root = await renderWorkspace(state);
-  assert.strictEqual(root.querySelector('[data-review-group="merge"]'), null, 'no merge group');
+  assert.ok(root.querySelector('[data-review-group="merge"]') === null, 'no merge group');
   assert.deepStrictEqual(root.querySelectorAll('[data-kind="entity_merge"]'), [], 'no entity merge item');
   assert.deepStrictEqual(root.querySelectorAll('[data-curation-batch]'), [], 'no merge batch toolbar');
   const groups = root.querySelectorAll('[data-review-group]').map((group) => group.dataset.reviewGroup);
@@ -507,7 +1492,7 @@ asyncTest('entity merge suggestions do not render; every other group does', asyn
     ['entity_merge_set_aside', 'entity_ambiguity_set_aside'],
     'set-aside merge suggestions still offer restore'
   );
-  assert.strictEqual(root.querySelector('.curation-empty'), null);
+  assert.ok(root.querySelector('.curation-empty') === null);
   assert.strictEqual(
     root.querySelector('[data-review-total]').textContent,
     '5 suggestions to review. choose a group to begin.',

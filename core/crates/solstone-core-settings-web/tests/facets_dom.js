@@ -223,6 +223,7 @@ class Element {
     return !event.defaultPrevented;
   }
   focus() { this.ownerDocument.activeElement = this; }
+  contains(node) { for (let at = node; at; at = at.parentNode) if (at === this) return true; return false; }
   select() {}
   insertAdjacentHTML(position, text) {
     const temp = new Element('template', this.ownerDocument);
@@ -368,9 +369,10 @@ function createHarness() {
   let historyIndex = 0;
   let registered = null;
   const window = {
-    appEvents: { linkLost: () => false, onLink: () => () => {} },
+    crypto: require('crypto').webcrypto,
     SolViews: { register(name, definition) { registered = { name, definition }; } },
-    SolStore: { never: () => new Promise(() => {}) },
+    appEvents: { linkLost: () => false, onLink: () => () => {}, verify: async () => true },
+    SolQuestion: { ask: async () => null },
     // The shell's focus helpers, as the page has them.
     SolFocus: require(path.join(crateDir, '..', 'solstone-core-convey-shell', 'assets', 'static', 'focus.js')),
     document,
@@ -522,6 +524,8 @@ function createHarness() {
     HTMLAnchorElement,
     HTMLTextAreaElement,
     Headers,
+    AbortController,
+    AbortSignal,
     console,
     URLSearchParams,
     URL,
@@ -531,11 +535,25 @@ function createHarness() {
     history: window.history,
     requestAnimationFrame: window.requestAnimationFrame,
   });
-  // The mount sends its own fetches through `window.fetch`; a case that
-  // swaps the page's fetch swaps it for those too.
+  // The mount sends its own fetches through `window.fetch`, and its changes
+  // through `apiJson`; a case that swaps the page's fetch swaps it for both.
   Object.defineProperty(window, 'fetch', { get: () => context.fetch, set: (value) => { context.fetch = value; }, configurable: true });
+  let fromApi = false;
+  context.fetch = (...args) => {
+    const swapped = fromApi;
+    fromApi = false;
+    return swapped ? context.fetch(...args) : fetchMock(...args);
+  };
   loadWindowCatalog(context);
-  vm.runInContext(fs.readFileSync(path.join(crateDir, '..', 'solstone-core-convey-shell', 'assets', 'static', 'api.js'), 'utf8'), context, { filename: 'api.js' });
+  const shellScript = (name) => vm.runInContext(fs.readFileSync(path.join(crateDir, '..', 'solstone-core-convey-shell', 'assets', 'static', name), 'utf8'), context, { filename: name });
+  shellScript('api.js');
+  const shellFetch = context.fetch;
+  const apiJson = window.apiJson;
+  window.apiJson = (...args) => {
+    fromApi = context.fetch !== shellFetch;
+    return apiJson(...args);
+  };
+  ['store.js', 'continuity.js', 'writes.js'].forEach(shellScript);
   vm.runInContext(fs.readFileSync(path.join(crateDir, 'assets', 'settings.js'), 'utf8'), context, { filename: 'settings.js' });
   vm.runInContext(fs.readFileSync(path.join(crateDir, '..', 'solstone-core-convey-shell', 'assets', 'static', 'date_format.js'), 'utf8'), context, { filename: 'date_format.js' });
   // Settings registers its view; the harness mounts it with a small ctx at
@@ -547,6 +565,7 @@ function createHarness() {
   vm.runInContext(scriptMatch[1].replace(mountAnchor, '\nctx.__eval = (code) => eval(code);\nreturn disposeSettings;'), context, { filename: 'workspace.html' });
   assert.ok(registered && registered.name === 'settings', 'settings registers its view');
   const ctx = {
+    view: 'settings',
     get route() { return { view: 'settings', pathname: window.location.pathname, search: '', hash: window.location.hash }; },
     disposed: false,
     on(target, type, fn, options) { target.addEventListener(type, fn, options); return () => {}; },
@@ -560,6 +579,8 @@ function createHarness() {
     },
     ready() {},
     onDispose() {},
+    onReturn: () => () => {},
+    visibleInterval: () => () => {},
   };
   registered.definition.mount(ctx);
   return { context, ctx, document, facets, requests, window, windowListeners };
@@ -725,28 +746,30 @@ async function testCase(name, fn) {
     assert.strictEqual(select.value, 'confidential');
   });
 
-  await testCase('interrupted speech save re-reads a write that landed without claiming confirmation', async () => {
+  await testCase('an interrupted speech save that landed is told from what the journal holds', async () => {
     const h = createHarness();
     h.context.fetch = async () => { throw new Error('connection interrupted'); };
-    h.window.apiJson = async () => ({ transcribe: { backend: 'parakeet', confidential_audio: false } });
+    h.window.apiJson = async (url, opts) => {
+      if (opts?.method === 'PUT') throw new Error('connection interrupted');
+      return { transcribe: { backend: 'parakeet', confidential_audio: false } };
+    };
     await run(h, `parakeetEmbedded = true; populateFields({identity: {timezone: 'UTC'}, transcribe: {}}); saveTranscribeProcessing('local')`);
     const select = h.document.getElementById('field-transcribe-processing');
     assert.strictEqual(select.value, 'local');
     assert.strictEqual(select.disabled, false);
-    assert.strictEqual(h.document.getElementById('transcribeProcessingHelp').classList.contains('status-error'), true);
+    assert.strictEqual(h.document.getElementById('transcribeProcessingHelp').classList.contains('status-saved'), true);
     assert.strictEqual(await run(h, 'transcribeProcessing.known'), true);
   });
 
-  await testCase('unreadable speech save leaves no assumed choice or enabled mutation', async () => {
+  await testCase('a speech save nothing vouches for keeps the choice from before, says so, and can be made again', async () => {
     const h = createHarness();
     h.context.fetch = async () => response({ success: true, config: { transcribe: { confidential_audio: false } } }, 500);
     h.window.apiJson = async () => { throw new Error('read unavailable'); };
     await run(h, `parakeetEmbedded = true; populateFields({identity: {timezone: 'UTC'}, transcribe: {}}); saveTranscribeProcessing('local')`);
     const select = h.document.getElementById('field-transcribe-processing');
-    assert.strictEqual(select.value, '');
-    assert.strictEqual(select.disabled, true);
-    assert.strictEqual(await run(h, 'transcribeProcessing.known'), false);
-    assert.strictEqual(h.document.getElementById('transcribeProcessingHelp').classList.contains('status-error'), true);
+    assert.strictEqual(select.value, 'default');
+    assert.strictEqual(select.disabled, false);
+    assert.ok(h.document.getElementById('transcribeProcessingHelp').textContent.includes(h.window.SolWrites.unsettledText('unconfirmed')));
   });
 
   await testCase('speech save refuses a successful envelope that did not store the requested choice', async () => {
@@ -755,7 +778,7 @@ async function testCase(name, fn) {
     h.window.apiJson = async () => ({ transcribe: {} });
     await run(h, `parakeetEmbedded = true; populateFields({identity: {timezone: 'UTC'}, transcribe: {}}); saveTranscribeProcessing('local')`);
     assert.strictEqual(h.document.getElementById('field-transcribe-processing').value, 'default');
-    assert.strictEqual(h.document.getElementById('transcribeProcessingHelp').classList.contains('status-error'), true);
+    assert.ok(h.document.getElementById('transcribeProcessingHelp').querySelector('[data-control-save-error]'));
   });
 
   await testCase('speech choice honors explicit local precedence and strict audio flag semantics', async () => {
@@ -846,6 +869,7 @@ async function testCase(name, fn) {
     await run(harness, 'initFromHash()');
     assert.strictEqual(harness.window.location.replaced, '/app/support/', 'opening an old fragment replaces it, so Back can leave');
     harness.window.location.replaced = undefined;
+    harness.window.location.hash = '#support';
     for (const listener of harness.windowListeners.hashchange || []) listener(event('hashchange'));
     assert.strictEqual(harness.window.location.replaced, '/app/support/', 'history navigation handles the old fragment too');
   });
@@ -1043,7 +1067,7 @@ async function testCase(name, fn) {
     const desc = part => h.document.getElementById('facetDesc' + part);
     const original = desc('Display').textContent;
     const fetch = h.window.fetch;
-    h.window.fetch = async () => response({ error: 'busy' }, 503);
+    h.window.fetch = async () => response({ error: 'not that', reason_code: 'invalid_request_value' }, 400);
     await click(desc('Display'));
     desc('Input').value = 'new wording';
     desc('Input').dispatchEvent(event('input'));
@@ -1361,17 +1385,23 @@ async function testCase(name, fn) {
     assert.strictEqual(shown.at(-1).title, C.receipt.eraseRefused.title.replace('{noun}', C.noun));
     assert.strictEqual(shown.at(-1).message, C.refused.last_facet);
     assert.ok(!JSON.stringify(shown.at(-1)).includes('SERVER WORDS'), 'no server reason reaches the owner');
-    answer = { status: 409, body: { success: false, reason: 'busy' } };
+    answer = { status: 409, body: { success: false, reason: 'gone' } };
     await click(byId('facetDeleteBtn'));
     await click(byId('facetDeleteModalConfirm'));
     await settle();
     assert.strictEqual(shown.at(-1).title, C.receipt.moveRefused.title);
-    assert.strictEqual(shown.at(-1).message, C.refused.busy);
-    answer = { status: 500, body: { success: false, reason: 'new-code' } };
+    assert.strictEqual(shown.at(-1).message, C.refused.gone);
+    answer = { status: 400, body: { reason_code: 'invalid_request_value', error: 'SERVER WORDS' } };
     await click(byId('facetDeleteBtn'));
     await click(byId('facetDeleteModalConfirm'));
     await settle();
-    assert.strictEqual(shown.at(-1).message, C.receipt.moveRefused.message, 'an unknown code is other');
+    assert.strictEqual(shown.at(-1).message, C.receipt.moveRefused.message, 'a refusal with no reason of its own is other');
+    // An error after the start may have moved it all the same.
+    answer = { status: 500, body: { reason_code: 'settings_operation_failed', error: 'SERVER WORDS' } };
+    await click(byId('facetDeleteBtn'));
+    await click(byId('facetDeleteModalConfirm'));
+    await settle();
+    assert.strictEqual(shown.at(-1).title, C.receipt.noAnswerMove.title, 'an error is no refusal');
     harness.context.fetch = async (url, options = {}) => (options.method === 'DELETE' ? Promise.reject(new TypeError('Failed to fetch')) : original(url, options));
     await click(byId('facetDeleteBtn'));
     await click(byId('facetDeleteModalConfirm'));
@@ -1740,10 +1770,10 @@ async function testCase(name, fn) {
     assert.strictEqual(h.document.getElementById('ownerVoiceDescription').textContent.startsWith('keeps your words'), true);
   });
 
-  await testCase('leave out other voices goes unknown when the save and the re-read both fail', async () => {
+  await testCase('leave out other voices keeps the choice from before, and says so, when neither the save nor a read is answered', async () => {
     const { h, puts } = ownerVoiceHarness(async (call) => {
       if (call.method === 'PUT') return response({ error: 'failed' }, 500);
-      throw new Error('offline');
+      return response({ error: 'unreadable' }, 500);
     });
     await ownerVoiceReady(h, { known: true, stored: false, statusLoaded: true, statusFailed: false, available: true, today: { left_out_s: 0, recordings: 0 }, pending: 0 });
     browserToggle(h, true);
@@ -1752,13 +1782,10 @@ async function testCase(name, fn) {
     await settle();
     await settle();
     const toggle = h.document.getElementById('ownerVoiceOnly');
-    assert.strictEqual(toggle.disabled, true);
-    assert.strictEqual(h.document.getElementById('ownerVoiceUnknown').style.display, '');
-    assert.strictEqual(h.document.getElementById('ownerVoiceStorageNote').style.display, '');
-    browserToggle(h, false);
-    await settle();
+    assert.strictEqual(toggle.disabled, false);
+    assert.strictEqual(toggle.checked, false);
     assert.strictEqual(puts().length, 1);
-    assert.notStrictEqual(h.document.getElementById('ownerVoiceConsentModal').style.display, 'block');
+    assert.ok(toggle.closest('.settings-field').textContent.includes(h.window.SolWrites.unsettledText('unconfirmed')));
   });
 
   await testCase('leave out other voices cannot turn on before its status answers or without a voice', async () => {
@@ -1810,8 +1837,8 @@ async function testCase(name, fn) {
     toggle.dispatchEvent(event('change', { bubbles: true }));
     await new Promise(r => setTimeout(r, 0));
     assert.strictEqual(toggle.checked, false);
-    assert.strictEqual(toggle.disabled, true);
-    assert.strictEqual(h.document.getElementById('emptyAudioStatus').textContent, "couldn't confirm which choice is saved. reload the page to check.");
+    assert.strictEqual(toggle.disabled, false, 'the choice the journal holds, free to change');
+    assert.ok(h.document.getElementById('emptyAudioField').textContent.includes(h.window.SolWrites.unsettledText('unconfirmed')));
     assert.strictEqual(h.document.getElementById('retentionStatus').textContent, 'currently: list originals for removal after 7 days, and audio with no speech after processing.');
   });
 
@@ -2165,5 +2192,6 @@ async function testCase(name, fn) {
   process.stdout.write('DOM CASES: ' + cases + ' passed\n', () => process.exit(0));
 })().catch((error) => {
   console.error(error.stack || error);
-  process.exitCode = 1;
+  // What a failed case left running would keep the suite from ending.
+  process.exit(1);
 });

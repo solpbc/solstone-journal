@@ -621,34 +621,6 @@ async function main() {
     }
   });
 
-  await test('health redo asks in-page and acts only on accept, using the current row after a refresh', async () => {
-    const source = fs.readFileSync(path.join(crateDir, '../solstone-core-health-web/assets/static/health.js'), 'utf8');
-    const start = source.indexOf('async function requestBacklogReprocess(');
-    const end = source.indexOf('function wireBacklogReprocessActions(', start);
-    assert.ok(start >= 0 && end > start, 'the real health action is present');
-    for (const accepted of [false, true]) {
-      const p = makePage();
-      const writes = [];
-      p.win.apiJson = async (url, opts) => { writes.push({url, body: JSON.parse(opts.body)}); return {status: 'already_complete'}; };
-      const markup = '<div class="backlog-row"><button class="backlog-action" data-day="20261114" data-flavor="from-scratch" data-confirm="question">redo</button><span class="backlog-action-status"></span></div>';
-      const main = p.el('main-content');
-      parseInto(p.doc, main, markup);
-      const opener = main.querySelector('.backlog-action');
-      const request = p.run(source.slice(start, end) + '\nrequestBacklogReprocess;');
-      const asking = request(opener);
-      assert.ok(p.doc.querySelector('.convey-question') && writes.length === 0, 'question precedes write');
-      opener.closest('.backlog-row').remove();
-      parseInto(p.doc, main, markup);
-      const replacement = main.querySelector('.backlog-action');
-      p.doc.querySelector(accepted ? '[data-question-accept]' : '[data-question-cancel]').click();
-      await asking;
-      await settle();
-      assert.strictEqual(writes.length, accepted ? 1 : 0);
-      assert.ok(p.doc.activeElement === replacement, 'focus returns to the redrawn control');
-      if (accepted) assert.deepStrictEqual(writes[0].body, {day: '20261114', flavor: 'from-scratch'});
-    }
-  });
-
   await test('an error over a question takes one Escape, leaving the question pending and focused', async () => {
     const p = makePage();
     const answer = p.win.SolQuestion.ask({message: 'remove?', action: 'remove'});

@@ -15,6 +15,7 @@
   const IMPORT_ID_RE = /^\d{8}_\d{6}$/;
   const CONFIRMED_POLL_MS = 2000;
   const CONFIRMED_POLL_MAX = 60;
+  const JSON_HEADERS = { 'Content-Type': 'application/json', Accept: 'application/json' };
 
   const LEFT_OUT_BUCKETS = Object.freeze([
     { key: 'outside_range', labelKey: 'journal.window.import.takeoutphotos.leftout.outsiderange', noteKey: null },
@@ -44,6 +45,10 @@
 
   function isValidImportId(value) {
     return typeof value === 'string' && IMPORT_ID_RE.test(value);
+  }
+
+  function reviewUrl(id) {
+    return `${REVIEW_API}?review_id=${encodeURIComponent(id)}`;
   }
 
   function parseReviewHash(rawHash) {
@@ -231,21 +236,19 @@
 
     const opts = options || {};
     const doc = opts.document || root.ownerDocument || global.document;
-    const ctx = opts.ctx || null;
-    const fetchFn = opts.fetch
-      || (ctx && typeof ctx.fetch === 'function' ? (u, init) => ctx.fetch(u, init) : (u, init) => global.fetch(u, init));
-    const setTimer = opts.setTimeout
-      || (ctx && typeof ctx.setTimeout === 'function' ? (fn, ms) => ctx.setTimeout(fn, ms) : (fn, ms) => global.setTimeout(fn, ms));
-    const clearTimer = opts.clearTimeout
-      || (ctx && typeof ctx.clearTimeout === 'function' ? (id) => ctx.clearTimeout(id) : (id) => global.clearTimeout(id));
+    const ctx = opts.ctx;
     const onBack = typeof opts.onBack === 'function' ? opts.onBack : null;
     const onOpenImport = typeof opts.onOpenImport === 'function' ? opts.onOpenImport : null;
     const parsed = parseReviewHash(opts.hash);
 
     let disposed = false;
     let requestSeq = 0;
-    let pollTimer = null;
-    let pollAttempts = 0;
+    let endPoll = null;
+    let pollAnswers = 0;
+    let endLook = null;
+    let lookedFor = null;
+    let quietRead = null;
+    let readOwed = false;
 
     const state = {
       view: 'loading', // loading | idle | stale_link | unavailable | load_error | selection_ready | confirmed | cancelled
@@ -253,50 +256,84 @@
       data: null,
       busy: false,
       staleNotice: false,
-      actionError: false,
+      actionError: '',
     };
+    const subject = `takeout-photos:${state.reviewId}`;
 
     function isDead() {
-      return disposed || Boolean(ctx && ctx.disposed);
+      return disposed || ctx.disposed;
     }
 
     function stopPoll() {
-      if (pollTimer !== null) {
-        clearTimer(pollTimer);
-        pollTimer = null;
-      }
+      endPoll?.();
+      endPoll = null;
     }
 
-    function scheduleConfirmedPoll() {
-      stopPoll();
-      if (isDead() || !state.reviewId) return;
-      if (state.view !== 'confirmed') return;
-      if (state.data && isValidImportId(state.data.import_id)) return;
-      if (pollAttempts >= CONFIRMED_POLL_MAX) return;
-      pollAttempts += 1;
-      pollTimer = setTimer(() => {
-        pollTimer = null;
-        if (isDead() || state.view !== 'confirmed') return;
-        fetchReview({ isPoll: true });
+    // Only answers count toward the limit: a read that got none says nothing.
+    function pollConfirmed() {
+      if (isDead() || !state.reviewId || endPoll) return;
+      pollAnswers = 0;
+      let reading = false;
+      endPoll = ctx.visibleInterval(async () => {
+        if (reading) return;
+        reading = true;
+        await (quietRead || fetchReview({ isPoll: true }));
+        reading = false;
+        if (!endPoll || pollAnswers < CONFIRMED_POLL_MAX) return;
+        stopPoll();
+        paint();
       }, CONFIRMED_POLL_MS);
+    }
+
+    // The review as it is now, under what is drawn. A press that is out reads
+    // it itself, or leaves that owed.
+    function readAgain() {
+      if (isDead() || !state.reviewId) return null;
+      if (state.busy) {
+        readOwed = true;
+        return null;
+      }
+      readOwed = false;
+      const read = fetchReview({ isPoll: state.view !== 'loading' }).finally(() => { if (quietRead === read) quietRead = null; });
+      quietRead = read;
+      return read;
+    }
+    // Before the polls, so what they read on a return is this same read.
+    const endReturn = ctx.onReturn(readAgain);
+
+    // A press that nobody could confirm may still land, so its review is read
+    // now and then until it shows it.
+    function lookFor(shown) {
+      endLook?.();
+      lookedFor = shown || null;
+      endLook = lookedFor && ctx.visibleInterval(() => quietRead || readAgain(), 15000);
     }
 
     function applyServerPayload(payload, flags) {
       const f = flags || {};
+      if (f.isPoll && lookedFor) {
+        if (!lookedFor(payload)) return;
+        global.SolWrites.settled(ctx, subject);
+      } else if (f.isPoll && JSON.stringify(payload) === JSON.stringify(state.data)) {
+        return;
+      }
+      lookFor(null);
+      readOwed = false;
       const kind = payload && typeof payload === 'object' ? payload.kind : null;
       state.busy = false;
-      state.actionError = false;
+      state.actionError = '';
       if (kind === 'selection_ready' && nonEmptyString(payload.run_id)) {
         state.view = 'selection_ready';
         state.data = payload;
-        state.staleNotice = Boolean(f.fromStale409);
+        // The review this press itself made isn't one that changed under it.
+        state.staleNotice = Boolean(f.fromStale409) && !f.shown(payload);
         stopPoll();
       } else if (kind === 'confirmed') {
         state.view = 'confirmed';
         state.data = payload;
         state.staleNotice = false;
         if (!isValidImportId(payload.import_id)) {
-          scheduleConfirmedPoll();
+          pollConfirmed();
         } else {
           stopPoll();
         }
@@ -332,14 +369,17 @@
       if (!f.isPoll && !f.fromStale409) {
         state.view = 'loading';
         state.busy = false;
-        state.actionError = false;
+        state.actionError = '';
         paint();
       }
       try {
-        const url = `${REVIEW_API}?review_id=${encodeURIComponent(state.reviewId)}`;
-        const res = await fetchFn(url, { method: 'GET', headers: { Accept: 'application/json' } });
+        const body = await readReview();
         if (isDead() || seq !== requestSeq) return;
-        if (res.status === 410) {
+        if (f.isPoll) pollAnswers += 1;
+        applyServerPayload(body, f);
+      } catch (error) {
+        if (isDead() || seq !== requestSeq) return;
+        if (error.status === 410) {
           stopPoll();
           if (f.isPoll && state.view === 'confirmed') {
             paint();
@@ -351,7 +391,7 @@
           paint();
           return;
         }
-        if (res.status === 404 || res.status === 501) {
+        if (error.status === 404 || error.status === 501) {
           state.view = 'unavailable';
           state.data = null;
           state.busy = false;
@@ -359,31 +399,24 @@
           paint();
           return;
         }
-        if (!res.ok) {
-          if (f.isPoll) {
-            scheduleConfirmedPoll();
-            return;
-          }
-          state.view = 'load_error';
-          state.busy = false;
-          stopPoll();
-          paint();
-          return;
-        }
-        const body = await res.json();
-        if (isDead() || seq !== requestSeq) return;
-        applyServerPayload(body, { fromStale409: f.fromStale409, isPoll: f.isPoll });
-      } catch (_) {
-        if (isDead() || seq !== requestSeq) return;
-        if (f.isPoll) {
-          scheduleConfirmedPoll();
-          return;
-        }
-        state.view = 'load_error';
+        if (f.isPoll) return;
         state.busy = false;
-        stopPoll();
+        // What is drawn stays when its next read fails.
+        if (f.fromStale409) state.actionError = t('journal.window.import.takeoutphotos.updateerror');
+        else state.view = 'load_error';
         paint();
       }
+    }
+
+    function readReview(options) {
+      return ctx.read(reviewUrl(state.reviewId), options);
+    }
+
+    // Whether a review as read shows this press's change.
+    function shows(review, action, runId, range) {
+      if (action === 'confirm_import') return review?.kind === 'confirmed';
+      if (action === 'cancel_run') return review?.kind === 'cancelled';
+      return review?.kind === 'selection_ready' && review.run_id !== runId && review.selected_range === range;
     }
 
     async function postAction(action, extra) {
@@ -392,55 +425,54 @@
       if (!runId) return;
       const seq = ++requestSeq;
       state.busy = true;
-      state.actionError = false;
+      state.actionError = '';
       state.staleNotice = false;
       paint();
 
-      const bodyObj = Object.assign({ action, run_id: runId }, extra || {});
-      try {
-        const res = await fetchFn(REVIEW_API, {
-          method: 'POST',
-          headers: {
-            'Content-Type': 'application/json',
-            Accept: 'application/json',
-          },
-          body: JSON.stringify(bodyObj),
-        });
-        if (isDead() || seq !== requestSeq) return;
-        if (res.status === 409) {
-          await fetchReview({ fromStale409: true });
+      const body = JSON.stringify(Object.assign({ action, run_id: runId }, extra || {}));
+      const shown = (review) => shows(review, action, runId, extra?.range);
+      const where = global.location.pathname + global.location.hash;
+      let read = null;
+      const told = async (result) => {
+        if (ctx.disposed || result.state === 'dropped') return;
+        const reason = global.SolWrites.unsettledText(result.state) || t('journal.window.import.takeoutphotos.updateerror');
+        if (disposed) {
+          // Its review has gone from the page, and import is still up.
+          if (result.state !== 'saved') global.AppServices.notifications.show({ icon: 'triangle-alert', title: reason, action: where });
           return;
         }
-        if (res.status === 410) {
-          state.view = 'stale_link';
-          state.data = null;
-          state.busy = false;
-          stopPoll();
-          paint();
+        if (seq !== requestSeq) return;
+        if (result.state === 'saved') {
+          applyServerPayload(result.value || read, { fromStale409: false });
           return;
         }
-        if (res.status === 404 || res.status === 501) {
-          state.view = 'unavailable';
-          state.data = null;
-          state.busy = false;
-          paint();
+        if (result.error?.status === 409) {
+          await fetchReview({ fromStale409: true, shown });
           return;
         }
-        if (!res.ok) {
-          state.busy = false;
-          state.actionError = true;
-          paint();
-          return;
-        }
-        const payload = await res.json();
-        if (isDead() || seq !== requestSeq) return;
-        applyServerPayload(payload, { fromStale409: false });
-      } catch (_) {
-        if (isDead() || seq !== requestSeq) return;
         state.busy = false;
-        state.actionError = true;
+        const owed = readOwed && result.state !== 'unconfirmed';
+        readOwed = false;
+        if (result.state !== 'not_sent') lookFor(result.state === 'unconfirmed' && shown);
+        if (result.state === 'refused' && [404, 410].includes(result.error.status)) {
+          state.view = result.error.status === 410 ? 'stale_link' : 'unavailable';
+          state.data = null;
+        } else {
+          state.actionError = reason;
+        }
         paint();
-      }
+        if (owed) await readAgain();
+      };
+      await told(await global.SolWrites.settle(ctx, {
+        subject,
+        intent: body,
+        kind: action,
+        send: () => ctx.read(REVIEW_API, { method: 'POST', headers: JSON_HEADERS, body, noAuthRedirect: true }),
+        refused: [400, 404, 409, 410],
+        check: async () => (read = await readReview({ fresh: true })),
+        shown,
+        late: told,
+      }));
     }
 
     function appendBackLink(container) {
@@ -465,8 +497,8 @@
       btn.addEventListener('click', () => {
         if (onBack) {
           onBack();
-        } else if (global.location) {
-          global.location.href = '/app/import/';
+        } else {
+          global.solRouter.navigate('/app/import/');
         }
       });
       row.appendChild(btn);
@@ -529,7 +561,7 @@
           doc,
           'div',
           'tp-review-notice tp-review-notice--error',
-          t('journal.window.import.takeoutphotos.updateerror'),
+          state.actionError,
           { role: 'alert', 'data-tp-notice': 'error' },
         ));
       }
@@ -868,7 +900,7 @@
         container.appendChild(textEl(doc, 'p', 'tp-review-meta', line, { 'data-tp-recap': 'true' }));
       });
 
-      if (!importId && pollTimer !== null) {
+      if (!importId && endPoll) {
         container.appendChild(textEl(
           doc,
           'p',
@@ -1024,8 +1056,10 @@
     const controller = {
       dispose() {
         disposed = true;
+        endReturn();
         requestSeq += 1;
         stopPoll();
+        lookFor(null);
       },
       refresh() {
         return fetchReview({});
@@ -1036,14 +1070,12 @@
           reviewId: state.reviewId,
           busy: state.busy,
           staleNotice: state.staleNotice,
-          actionError: state.actionError,
+          actionError: Boolean(state.actionError),
         };
       },
     };
 
-    if (ctx && typeof ctx.onDispose === 'function') {
-      ctx.onDispose(() => controller.dispose());
-    }
+    ctx.onDispose(() => controller.dispose());
 
     activeMount = controller;
     fetchReview({});
@@ -1052,6 +1084,7 @@
 
   global.TakeoutPhotosReview = Object.freeze({
     parseReviewHash,
+    reviewUrl,
     isValidReviewId,
     isValidImportId,
     collectLeftOutRows,

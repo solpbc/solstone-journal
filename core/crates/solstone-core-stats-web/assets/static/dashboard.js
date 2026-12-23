@@ -1194,6 +1194,12 @@
     return null;
   }
 
+  // Answered before a day is queued or anything of it is written.
+  const REPROCESS_REFUSED = [
+    'missing_required_field', 'invalid_request_value', 'invalid_day',
+    'reprocess_past_only', 'reprocess_no_thinking_engine'
+  ];
+
   function mountStats(ctx) {
     const root = document.querySelector('.dashboard[data-stats-url]');
     if (!root) throw new Error('stats markup is missing');
@@ -1218,8 +1224,9 @@
         checkedTimer = null;
       });
     }
-    // Reprocess writes by day: 'busy' while out, 'queued' once taken; and
-    // the line that says what happened. A redraw draws them again.
+    // Reprocess writes by day: 'busy' while out, 'queued' once taken, and
+    // 'earlier' when it was taken before the owner came back; and the line
+    // that says what happened. A redraw draws them again.
     const writes = new Map();
 
     // The store ends the card's reads with the view.
@@ -1271,6 +1278,7 @@
       const day = button.dataset.backlogDay;
       const flavor = button.dataset.backlogFlavor;
       if (window.SolFocus.isBusy(button)) return;
+      const opener = () => Array.from(root.querySelectorAll('[data-backlog-flavor]')).find(el => el.dataset.backlogDay === day && el.dataset.backlogFlavor === flavor);
       if (flavor === 'from-scratch') {
         const dayLabel = (day && window.JournalFormat?.day) ? window.JournalFormat.day(day) : '';
         const confirmMessage = dayLabel
@@ -1286,39 +1294,56 @@
           action: C.ACTION_REDO_SCRATCH,
           cancelLabel: C.CANCEL_REDO_SCRATCH,
           signal: ctx.signal,
-          opener: () => Array.from(root.querySelectorAll('[data-backlog-flavor]')).find(el => el.dataset.backlogDay === day && el.dataset.backlogFlavor === flavor),
+          opener,
         }))) return;
       }
+      // The journal took this day before, and may still be working on it.
+      if (writes.get(day)?.state === 'earlier' && !(await window.SolQuestion.ask({
+        message: window.JournalI18n.render('journal.window.shared.write.again.question'),
+        action: window.JournalI18n.render('journal.window.shared.write.again.action'),
+        signal: ctx.signal,
+        opener,
+      }))) return;
       if (ctx.disposed) return;
       writes.set(day, {state: 'busy', text: ''});
       applyWrite(day);
-      ctx.read('/app/health/api/reprocess', {
-        method: 'POST',
-        headers: {'Content-Type': 'application/json'},
-        body: JSON.stringify({day, flavor})
-      })
-        .then(result => {
-          if (ctx.disposed) return;
-          if (result && (result.status === 'already_complete' || result.status === 'current_degraded' || result.status === 'held_by_backoff' || result.status === 'saved')) {
-            const fallbackText = result.status === 'saved'
-              ? window.JournalI18n.render('journal.window.stats.reprocess.saved')
-              : '';
-            writes.set(day, {state: null, text: (typeof result.message === 'string' && result.message.trim()) || fallbackText});
-          } else if (result && result.ok !== false && result.status === 'queued') {
-            writes.set(day, {state: 'queued', text: C.QUEUED_FEEDBACK});
-          } else {
-            writes.set(day, {state: null, text: window.JournalI18n.render('journal.window.stats.reprocess.unconfirmed')});
-          }
-          applyWrite(day);
-        })
-        .catch(err => {
-          if (ctx.disposed) return;
-          if (window.logError) {
-            window.logError(err, {context: 'stats: reprocess failed'});
-          }
-          writes.set(day, {state: null, text: err && err.serverMessage ? err.serverMessage : window.JournalI18n.render('journal.window.stats.try.again')});
-          applyWrite(day);
-        });
+      const tell = result => {
+        if (ctx.disposed || result.state === 'dropped') return;
+        writes.set(day, reprocessed(result));
+        applyWrite(day);
+      };
+      tell(await window.SolWrites.settle(ctx, {
+        subject: `reprocess:${day}`,
+        kind: 'reprocess',
+        intent: flavor,
+        refused: REPROCESS_REFUSED,
+        send: () => ctx.read('/app/health/api/reprocess', {
+          method: 'POST',
+          headers: {'Content-Type': 'application/json'},
+          body: JSON.stringify({day, flavor}),
+          noAuthRedirect: true
+        }),
+        late: tell
+      }));
+    }
+
+    // What the day's row says and does after a press.
+    function reprocessed({state, value, error}) {
+      if (error && window.logError) {
+        window.logError(error, {context: 'stats: reprocess failed'});
+      }
+      if (state === 'refused' || state === 'denied') {
+        return {state: null, text: error?.serverMessage || window.JournalI18n.render('journal.window.stats.try.again')};
+      }
+      if (state !== 'saved') return {state: null, text: window.SolWrites.unsettledText(state)};
+      if (value?.ok !== false && value?.status === 'queued') return {state: 'queued', text: C.QUEUED_FEEDBACK};
+      if (['already_complete', 'current_degraded', 'held_by_backoff', 'saved'].includes(value?.status)) {
+        const fallbackText = value.status === 'saved'
+          ? window.JournalI18n.render('journal.window.stats.reprocess.saved')
+          : '';
+        return {state: null, text: (typeof value.message === 'string' && value.message.trim()) || fallbackText};
+      }
+      return {state: null, text: window.SolWrites.unsettledText('unconfirmed')};
     }
 
     // Draws an answer. One that draws what is already drawn leaves the page
@@ -1360,6 +1385,7 @@
         refreshStatus.textContent = '';
       }
       if (pressed) window.SolFocus.setBusy(pressed, true);
+      const earlier = Array.from(writes).filter(([, entry]) => entry.returned);
       const done = () => {
         loading = null;
         if (pressed) window.SolFocus.setBusy(pressed, false);
@@ -1387,6 +1413,11 @@
           const error = document.getElementById('stats-read-error');
           const fromError = error && error.contains(document.activeElement);
           if (error) error.remove();
+          earlier.forEach(([day, entry]) => {
+            if (writes.get(day) !== entry) return;
+            writes.set(day, {state: 'earlier', text: ''});
+            applyWrite(day);
+          });
           draw(data);
           if (manualRefresh && prevGeneratedAt && nextGeneratedAt === prevGeneratedAt) {
             refreshStatus.textContent = window.JournalI18n.render('journal.window.stats.refresh.checked');
@@ -1426,8 +1457,18 @@
       }
     });
 
+    ctx.onReturn(() => {
+      // Nothing in the statistics says whether a day is queued or being worked
+      // on. So "queued" holds until the owner has come back and a read has been
+      // made since, and then only the question before a second request is left.
+      writes.forEach(entry => { if (entry.state === 'queued') entry.returned = true; });
+      load(null);
+    });
     load(null);
   }
 
-  window.SolViews.register('stats', { mount: mountStats });
+  window.SolViews.register('stats', {
+    needs: async (_route, read) => { await read(STATS_URL); },
+    mount: mountStats,
+  });
 })();

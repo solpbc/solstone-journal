@@ -46,6 +46,22 @@
     return null;
   }
 
+  // Answered before a pairing code is saved, so no device can use one.
+  const PAIR_REFUSALS = ['pairing_request_invalid', 'same_computer_pairing_unavailable', 'local_network_closed',
+    'pairing_key_invalid', 'committed_identity_unavailable', 'operation_no_longer_available',
+    'relay_pairing_unavailable', 'relay_pairing_registration_refused', 'relay_pairing_registration_timed_out',
+    'relay_pairing_tunnel_instance_mismatch'];
+
+  // What to say of a device that isn't known to be out of the journal.
+  function removalText(result, fallback) {
+    const error = result.error;
+    const told = error?.explained ? error.serverMessage : '';
+    if (result.state === 'refused' || result.state === 'denied') return told || fallback;
+    // The journal's own words for a removal it couldn't confirm either.
+    if (result.state === 'unconfirmed' && error?.reasonCode === 'migration_state_unavailable' && told) return told;
+    return global.SolWrites.unsettledText(result.state);
+  }
+
   function initPairingCeremony(options = {}) {
     const documentRef = options.document || global.document;
     const root = findById(documentRef, 'link-workspace-root');
@@ -53,7 +69,7 @@
     // A view on the view contract passes its own hooks, so everything the
     // ceremony adds outside its markup goes when the view goes. Bare calls use
     // the page's own.
-    const fetchFn = typeof options.fetch === 'function' ? options.fetch : global.fetch;
+    const page = options.page || global.SolWrites.page();
     const listenFor = typeof options.on === 'function'
       ? options.on
       : (target, type, fn) => target.addEventListener(type, fn);
@@ -69,7 +85,7 @@
         ? (tract, fn) => global.appEvents.listen(tract, fn)
         : null));
     let disposed = false;
-    if (!root || !dialog || typeof fetchFn !== 'function') return null;
+    if (!root || !dialog) return null;
 
     const elements = {
       starting: findById(documentRef, 'link-pairing-starting'),
@@ -118,6 +134,12 @@
       // Default to an invitation older apps can open during store rollout.
       linkChoice: 'default',
       checking: null,
+      // The request whose code the dialog is waiting for.
+      wanted: null,
+      // A lock took the code off the page.
+      covered: false,
+      // The dialog says local network access couldn't be opened.
+      openInDoubt: false,
     };
 
     function copy(key) {
@@ -148,11 +170,12 @@
       ceremony.unsubscribe = null;
     }
 
-    function invitation(action, id) {
-      return fetchFn(`${prefix()}/pair-start`, {
+    function pairStart(body, { from = page, ...opts } = {}) {
+      return from.read(`${prefix()}/pair-start`, {
         method: 'POST',
         headers: { 'content-type': 'application/json', accept: 'application/json' },
-        body: JSON.stringify({ invitation: action, window: id }),
+        body: JSON.stringify(body),
+        ...opts,
       });
     }
 
@@ -162,15 +185,33 @@
       if (ceremony.material) ceremony.material.pair_link = '';
     }
 
-    async function endInvitation(id) {
-      try {
-        const response = await invitation('close', id);
-        const body = await responseBody(response);
-        if (response.ok && body?.present === false) return true;
-      } catch (_error) {
-        // The link might still be usable. Do not start another ceremony.
-      }
-      return false;
+    // Whether the link is known to have stopped working. When it isn't, it might
+    // still be usable, and no other ceremony may start.
+    async function endInvitation(id, from = page) {
+      const result = await global.SolWrites.settle(from, {
+        subject: `invitation ${id}`,
+        intent: 'close',
+        kind: 'close-invitation',
+        repeatable: true,
+        send: () => pairStart({ invitation: 'close', window: id }, { from, noAuthRedirect: true }),
+        check: () => pairStart({ invitation: 'check', window: id }, { from }),
+        shown: (read) => read?.present === false,
+        // The dialog waits for this one.
+        limitMs: 10000,
+      });
+      return result.state === 'saved' && (result.value ? result.value.present === false : true);
+    }
+
+    // Those that came behind a lock, when nothing is sent.
+    const unseen = [];
+
+    // An invitation the owner will not see. It is closed from outside the view,
+    // which may have gone.
+    async function endUnseen(id) {
+      if (await endInvitation(id, global.SolWrites.page())) return;
+      const title = global.JournalI18n.render('journal.window.network.pair.closewarning');
+      if (disposed) global.AppServices?.notifications?.show({ icon: 'triangle-alert', title, action: `${prefix()}/` });
+      else options.showToast?.(title);
     }
 
     async function finishWindow(next) {
@@ -189,7 +230,7 @@
         next();
       } else {
         ceremony.retryClose = next;
-        renderUnavailable(null, null);
+        renderUnavailable({});
         displayState('unavailable');
         showPart('close-failed', true);
         const failure = elements.unavailable.querySelector("p");
@@ -215,7 +256,10 @@
       clearSubscription();
       discardMaterial();
       ceremony.pairedDevice = null;
+      ceremony.wanted = null;
+      ceremony.covered = false;
       ceremony.localNetworkClosedRecovery = false;
+      ceremony.openInDoubt = false;
       return ceremony.generation;
     }
 
@@ -378,32 +422,37 @@
     }
 
     async function removePairedDevice() {
-      const cid = ceremony.pairedDevice?.cid;
-      if (!cid || isBusy(elements.remove)) return;
+      const device = ceremony.pairedDevice;
+      if (!device?.cid || isBusy(elements.remove)) return;
       const generation = ceremony.generation;
       const held = documentRef.activeElement === elements.remove;
       setBusy(elements.remove, true);
-      let removed = false;
-      try {
-        const response = await fetchFn(`${prefix()}/api/clients/${encodeURIComponent(cid)}`, { method: 'DELETE' });
-        removed = response.ok;
-      } catch (_error) {
-        removed = false;
+      function draw(result) {
+        if (result.state === 'dropped') return;
+        const removed = result.state === 'saved';
+        if (removed) options.onDeviceRemoved?.(result);
+        if (generation !== ceremony.generation || ceremony.state !== 'complete') {
+          if (!removed) options.onDeviceKept?.(device, result);
+          return;
+        }
+        elements.remove.hidden = removed;
+        setBusy(elements.remove, false);
+        // Unpaired: the heading and the note describe a device that can no longer reach it.
+        elements.successHeading.hidden = removed;
+        elements.successVerify.hidden = removed || ceremony.keyedCompletion;
+        elements.removeResult.textContent = removed
+          ? copy('SUCCESS_REMOVED')
+          : removalText(result, copy('SUCCESS_REMOVE_FAIL'));
+        elements.removeResult.hidden = false;
+        // Unpaired, the button goes: the line saying so takes focus.
+        refocus(documentRef, held, [elements.remove, elements.removeResult, findById(documentRef, 'link-pairing-dialog-title')]);
       }
-      if (generation !== ceremony.generation || ceremony.state !== 'complete') return;
-      elements.remove.hidden = removed;
-      setBusy(elements.remove, false);
-      // Unpaired: the heading and the note describe a device that can no longer reach it.
-      elements.successHeading.hidden = removed;
-      elements.successVerify.hidden = removed || ceremony.keyedCompletion;
-      elements.removeResult.textContent = copy(removed ? 'SUCCESS_REMOVED' : 'SUCCESS_REMOVE_FAIL');
-      elements.removeResult.hidden = false;
-      // Unpaired, the button goes: the line saying so takes focus.
-      refocus(documentRef, held, [elements.remove, elements.removeResult, findById(documentRef, 'link-pairing-dialog-title')]);
-      if (removed) options.onDeviceRemoved?.();
+      draw(await options.removeDevice(device.cid, draw));
     }
 
-    function renderUnavailable(response, body) {
+    // Draws why there is no code: the journal's answer, or `text` where the
+    // journal's own words or an unconfirmed request say more than a code can.
+    function renderUnavailable({ status, body, text = '' }) {
       const p = elements.unavailable.querySelector('p');
       if (p) p.hidden = false;
       const regenBtn = elements.unavailable.querySelector('[data-pairing-action="regenerate"]');
@@ -412,7 +461,6 @@
       const localNetworkBtn = elements.unavailable.querySelector('[data-pairing-action="local-network-open"]');
       const thisComputerBtn = elements.unavailable.querySelector('[data-pairing-action="this-computer"]');
 
-      const status = response?.status;
       const detail = body?.detail;
       const reasonCode = body?.reason_code;
       const isLocalNetworkClosed = status === 409 && reasonCode === 'local_network_closed';
@@ -427,6 +475,8 @@
       let repairCopyKey = 'SPL_NOT_ENROLLED_REPAIR_CTA';
 
       if (status === 403) {
+        // Only this answer is about who may pair; any other is about access.
+        if (reasonCode === 'pairing_request_invalid') text = '';
         bodyCopyKey = 'PAIR_START_PAIRED_DEVICE_BODY';
         showRegen = false;
       } else if (
@@ -471,7 +521,10 @@
       }
 
       const freeMode = options.freePrivateNetwork?.() === true;
-      if (p) {
+      if (p && text) {
+        p.removeAttribute('data-copy');
+        p.textContent = text;
+      } else if (p) {
         p.setAttribute('data-copy', bodyCopyKey);
         // Say what opening involves before the owner chooses it: on Windows
         // the system may ask too, and an administrator may have to allow it.
@@ -511,17 +564,24 @@
 
     function refreshLocalNetworkRecovery() {
       if (disposed || dialog.hidden || ceremony.state !== 'unavailable' || !ceremony.localNetworkClosedRecovery) return;
-      renderUnavailable({ status: 409 }, { reason_code: 'local_network_closed' });
+      renderUnavailable({ status: 409, body: { reason_code: 'local_network_closed' } });
     }
 
-    function openRecovery(kind, response = null, body = null) {
+    // It is open after all: what's left to try again is the pairing.
+    function localNetworkOpened() {
+      if (disposed || dialog.hidden || ceremony.state !== 'unavailable' || !ceremony.openInDoubt) return;
+      ceremony.openInDoubt = false;
+      renderUnavailable({});
+    }
+
+    function openRecovery(kind, why = {}) {
       clearTimer();
       clearSubscription();
       if (ceremony.material?.window) clearCode();
       else discardMaterial();
       let shouldRefreshLocalNetwork = false;
       if (kind === 'unavailable') {
-        shouldRefreshLocalNetwork = renderUnavailable(response, body);
+        shouldRefreshLocalNetwork = renderUnavailable(why);
       }
       displayState('unavailable', kind);
       if (shouldRefreshLocalNetwork) {
@@ -529,32 +589,30 @@
       }
     }
 
-    async function responseBody(response) {
-      try {
-        return await response.json();
-      } catch (_error) {
-        return null;
-      }
-    }
-
     function armExpiry(generation, seconds) {
       ceremony.deadline = now() + seconds * 1000;
-      // The line counts down while the dialog is open; the timeout below is
-      // what actually ends the code.
+      // The line counts down while the dialog is open. A timer stands still while
+      // the computer sleeps, so the clock is what ends the code.
       if (timers.setInterval) {
         ceremony.tick = timers.setInterval(() => {
-          if (generation !== ceremony.generation || ceremony.state !== 'material') return;
-          if (ceremony.material?.window) checkCurrentNonce(generation);
+          if (expire(generation) || ceremony.state !== 'material' || generation !== ceremony.generation) return;
+          if (ceremony.material?.window && !global.solContinuity.resting()) checkCurrentNonce(generation);
           renderNetworkLine(Math.max(0, (ceremony.deadline - now()) / 1000));
         }, 1000);
       }
-      ceremony.timer = timers.setTimeout(() => {
-        if (generation !== ceremony.generation || ceremony.state !== 'material') return;
-        clearTimer();
-        clearSubscription();
-        discardMaterial();
-        displayState('expired');
-      }, seconds * 1000);
+      ceremony.timer = timers.setTimeout(() => expire(generation, true), seconds * 1000);
+    }
+
+    function expire(generation, due = now() >= ceremony.deadline) {
+      if (!due || generation !== ceremony.generation || ceremony.state !== 'material') return false;
+      clearTimer();
+      clearSubscription();
+      if (ceremony.material?.window) discardMaterial();
+      else clearCode();
+      displayState('expired');
+      // A device may have paired in time, while the page couldn't hear it.
+      checkCurrentNonce(generation);
+      return true;
     }
 
     function listenForCompletion(generation) {
@@ -567,32 +625,40 @@
     }
 
     async function checkCurrentNonce(generation = ceremony.generation, reportBusy = false) {
-      const nonce = ceremony.material?.nonce;
-      const id = ceremony.material?.window;
-      if ((!nonce && !id) || generation !== ceremony.generation || ceremony.state !== 'material') return;
+      const material = ceremony.material;
+      const id = material?.window;
+      const waiting = () => generation === ceremony.generation && ['material', 'expired'].includes(ceremony.state);
+      if ((!material?.nonce && !id) || !waiting()) return;
       if (id && ceremony.checking === generation) return;
       if (id) ceremony.checking = generation;
       if (reportBusy) setCheckBusy(true);
-      let response;
-      let body;
+      let body = null;
+      let error = null;
       try {
-        response = id ? await invitation('check', id) : await fetchFn(`${prefix()}/api/pair/nonce-status?nonce=${encodeURIComponent(nonce)}`, {
-          headers: { accept: 'application/json' },
-        });
-        body = await responseBody(response);
-      } catch (_error) {
-        if (generation !== ceremony.generation || ceremony.state !== 'material') return;
-        openRecovery('unavailable');
-        return;
+        body = id
+          ? await pairStart({ invitation: 'check', window: id })
+          : await page.read(`${prefix()}/api/pair/nonce-status?nonce=${encodeURIComponent(material.nonce)}`, {
+            headers: { accept: 'application/json' },
+            fresh: true,
+          });
+      } catch (failure) {
+        error = failure;
       } finally {
         if (ceremony.checking === generation) ceremony.checking = null;
         if (reportBusy && generation === ceremony.generation && ceremony.state === 'material') {
           setCheckBusy(false);
         }
       }
-      if (generation !== ceremony.generation || ceremony.state !== 'material') return;
-      if (!response.ok || !body || typeof body.present !== 'boolean' || typeof body.used !== 'boolean') {
-        openRecovery('unavailable', response, body);
+      if (!waiting()) return;
+      if (error && (id ? global.writeOutcome(error) : global.readOutcome(error)) === 'denied') {
+        openRecovery('unavailable', { status: 403, body: error.payload, text: error.serverMessage });
+        return;
+      }
+      if (typeof body?.present !== 'boolean' || typeof body.used !== 'boolean') {
+        // No answer says nothing about the code, and the page has the only copy.
+        if (reportBusy) options.showToast?.(global.CONVEY_COPY?.CONSOLE_SUMMARY_REQUEST_FAILED
+          || global.JournalI18n.render('journal.window.network.window.explanation.couldn.t.finish.that.request'));
+        endCovered();
         return;
       }
       if (body.used) {
@@ -604,6 +670,8 @@
         clearCode();
         renderCompletion();
         displayState('complete');
+      } else if (ceremony.state === 'expired') {
+        // Nothing paired with it.
       } else if (!body.present) {
         clearTimer();
         clearSubscription();
@@ -611,42 +679,65 @@
         openRecovery('window-closed');
       } else if (id && body.pending) {
         clearCode();
+        ceremony.covered = false;
         showPart('code', false);
         showPart('compare', true);
+      } else {
+        endCovered();
       }
+    }
+
+    // A code a lock took off the page isn't shown again. Unused, its dialog
+    // closes: the next press makes another.
+    function endCovered() {
+      if (ceremony.covered && !global.solContinuity.resting()) close();
     }
 
     async function requestMaterial(generation) {
       displayState('starting');
       const choice = options.keyedPairing && !ceremony.sameMachine;
       const keyed = choice && ceremony.linkChoice === 'updated';
-      let response;
-      let body;
-      try {
-        response = keyed ? await invitation('open') : await fetchFn(`${prefix()}/pair-start`, {
-          method: 'POST',
-          headers: { 'content-type': 'application/json', accept: 'application/json' },
-          body: JSON.stringify(ceremony.sameMachine ? { same_machine: true } : {}),
-        });
-        body = await responseBody(response);
-      } catch (_error) {
-        if (generation !== ceremony.generation) return;
-        openRecovery('unavailable');
-        return;
-      }
-      if (generation !== ceremony.generation) {
-        if (keyed && body?.window && !await endInvitation(body.window)) {
-          options.showToast?.(global.JournalI18n.render('journal.window.network.pair.closewarning'));
-        }
-        return;
-      }
-      if (response.status === 410) {
-        openRecovery('window-closed');
+      const request = keyed ? { invitation: 'open' } : (ceremony.sameMachine ? { same_machine: true } : {});
+      const intent = JSON.stringify(request);
+      ceremony.wanted = intent;
+      const draw = (result) => drawMaterial(generation, choice, keyed, result);
+      draw(await global.SolWrites.settle(page, {
+        subject: 'pair',
+        intent,
+        kind: 'pair',
+        // No read answers with a code whose reply was lost, so there is no check.
+        send: async () => {
+          const body = await pairStart(request, { noAuthRedirect: true });
+          if (body?.window && (disposed || ceremony.wanted !== intent)) {
+            if (!disposed && global.solDashboardLock?.covered === true) unseen.push(body.window);
+            else endUnseen(body.window);
+          }
+          // The next press can be answered with this one, much later.
+          return { ...body, made: now() };
+        },
+        refused: PAIR_REFUSALS,
+        late: draw,
+      }));
+    }
+
+    function drawMaterial(generation, choice, keyed, { state, value: body, error }) {
+      if (generation !== ceremony.generation || state === 'dropped') return;
+      if (state !== 'saved') {
+        if (state === 'refused' && error.status === 410) openRecovery('window-closed');
+        else if (state === 'refused') openRecovery('unavailable', { status: error.status, body: error.payload });
+        else if (state === 'denied') openRecovery('unavailable', { status: 403, text: error.serverMessage });
+        else openRecovery('unavailable', { text: global.SolWrites.unsettledText(state) });
         return;
       }
       if (keyed && body?.window) ceremony.material = body;
-      if (!response.ok || !validMaterial(body, keyed) || (keyed && !options.renderInvitationMark(body.mark))) {
-        openRecovery('unavailable', response, body);
+      if (!validMaterial(body, keyed) || (keyed && !options.renderInvitationMark(body.mark))) {
+        openRecovery('unavailable', { body });
+        return;
+      }
+      const left = body.expires_in - (now() - body.made) / 1000;
+      if (left <= 0) {
+        discardMaterial();
+        displayState('expired');
         return;
       }
       ceremony.material = body;
@@ -658,9 +749,9 @@
       showPart('older-note', choice && ceremony.linkChoice === 'older');
       const help = findById(documentRef, 'link-pairing-older');
       if (help) help.open = false;
-      renderMaterial(body);
+      renderMaterial({ ...body, expires_in: left });
       displayState('material');
-      armExpiry(generation, body.expires_in);
+      armExpiry(generation, left);
       if (!keyed) listenForCompletion(generation);
     }
 
@@ -779,12 +870,16 @@
       } else if (action === 'local-network-open') {
         if (options.canChangeLocalNetwork?.() !== true || typeof options.onLocalNetworkOpen !== 'function') return;
         Promise.resolve(options.onLocalNetworkOpen()).then((opened) => {
-          if (opened) {
+          if (opened === true) {
             regenerate();
           } else {
             ceremony.localNetworkClosedRecovery = false;
+            ceremony.openInDoubt = true;
             const p = elements.unavailable.querySelector('p');
-            if (p) {
+            if (p && opened) {
+              p.removeAttribute('data-copy');
+              p.textContent = opened;
+            } else if (p) {
               p.setAttribute('data-copy', 'LOCAL_NETWORK_FAILED');
               p.textContent = copy('LOCAL_NETWORK_FAILED');
             }
@@ -804,11 +899,26 @@
       }
     });
 
+    // The page couldn't hear a device pair while it rested.
+    page.onReturn(() => {
+      unseen.splice(0).forEach((id) => endUnseen(id));
+      return expire(ceremony.generation) ? undefined : checkCurrentNonce();
+    });
+
+    // From here the page is behind the PIN. A code still on its way is for nobody.
+    listenFor(global, 'sol-dashboard-pin-needed', () => {
+      ceremony.wanted = null;
+      if (!ceremony.material?.pair_link) return;
+      clearCode();
+      ceremony.covered = true;
+    });
+
     // The view is going: nothing still out draws, and the code, its clock and
     // its stream subscription end with it. Focus is the next view's.
     function dispose() {
       disposed = true;
-      if (ceremony.material?.window) endInvitation(ceremony.material.window);
+      if (ceremony.material?.window) unseen.push(ceremony.material.window);
+      unseen.splice(0).forEach((id) => endUnseen(id));
       startGeneration();
       ceremony.state = 'idle';
       dialog.hidden = true;
@@ -816,7 +926,7 @@
     }
 
     selectType(ceremony.deviceType);
-    return { close, open, dispose, refreshLocalNetworkRecovery };
+    return { close, open, dispose, refreshLocalNetworkRecovery, localNetworkOpened };
   }
 
   // ── delivery vs connection ────────────────────────────────────────────────
@@ -1004,7 +1114,9 @@
     }));
   }
 
-  function createClientLabels({ request, changed }) {
+  // `request` answers as `SolWrites.settle` does. `confirmed` hears of a name
+  // whose save couldn't be confirmed once the journal lists it.
+  function createClientLabels({ request, changed, confirmed = () => {} }) {
     const editors = new Map();
     function editor(cid) { return editors.get(cid); }
     function receive(clients) {
@@ -1023,10 +1135,21 @@
               description_updated_at: state.row.description_updated_at };
           }
           state.row = row;
+          if (state.unsure && !state.pending && (row.owner_label || null) === state.unsure.label) {
+            saved(state, state.unsure);
+            confirmed(row.cid);
+          }
           if (!state.dirty && !state.pending) state.draft = row.owner_label || '';
         }
         return row;
       });
+    }
+    // What was typed after the save stays.
+    function saved(state, sent) {
+      state.unsure = null;
+      if (state.draft === sent.draft) state.draft = state.row.owner_label || '';
+      state.dirty = state.draft !== (state.row.owner_label || '');
+      state.message = state.dirty ? '' : global.JournalI18n.render('journal.window.network.device.label.saved');
     }
     function input(cid, value) {
       const state = editor(cid);
@@ -1048,36 +1171,45 @@
       if (label !== null && (new TextEncoder().encode(label).length > 80 || /[\p{Cc}]/u.test(label))) {
         state.message = global.JournalI18n.render('journal.window.network.window.explanation.use.a.shorter.name.without.control'); changed(cid); return;
       }
+      const sent = { label, draft: state.draft };
       state.pending = true;
+      state.unsure = null;
       state.message = global.JournalI18n.render('journal.window.network.device.label.saving');
       changed(cid);
-      try {
-        const resource = await request(cid, label);
-        if (editors.get(cid) !== state) return;
-        if (resource?.protocol_version !== 1 || !Number.isSafeInteger(resource.revision)
-            || resource.revision < 0 || typeof resource.display_label !== 'string'
-            || !(resource.owner_label === null || typeof resource.owner_label === 'string')) {
-          throw new Error('invalid response');
-        }
-        if (resource.revision >= (state.row.description_revision || 0)) {
-          state.row = { ...state.row, owner_label: resource.owner_label, display_label: resource.display_label,
-            disambiguated_label: null,
-            reported: resource.reported, description_revision: resource.revision,
-            description_updated_at: resource.updated_at };
-        }
-        state.draft = state.row.owner_label || ''; state.dirty = false;
-        state.message = global.JournalI18n.render('journal.window.network.device.label.saved');
-      } catch (error) {
-        if (editors.get(cid) !== state) return;
-        if (error?.status === 404) {
+      function draw({ state: outcome, value: resource, error }) {
+        if (editors.get(cid) !== state || outcome === 'dropped') return;
+        state.pending = false;
+        if (outcome === 'refused' && error.status === 404) {
           editors.delete(cid); changed(cid); return;
         }
-        state.message = error?.status === 400 ? global.JournalI18n.render('journal.window.network.window.explanation.use.a.shorter.name.without.control')
-          : global.JournalI18n.render('journal.window.network.window.explanation.couldn.t.confirm.the.save.check');
-        state.dirty = true;
-      } finally {
-        if (editors.get(cid) === state) { state.pending = false; changed(cid); }
+        const read = outcome === 'saved' && !resource;
+        if (read) {
+          // The list said so: it may be drawn only after this.
+          if ((state.row.owner_label || null) !== label) state.row = { ...state.row, owner_label: label };
+        } else if (outcome === 'saved' && resource.protocol_version === 1 && Number.isSafeInteger(resource.revision)
+            && resource.revision >= 0 && typeof resource.display_label === 'string'
+            && (resource.owner_label === null || typeof resource.owner_label === 'string')) {
+          if (resource.revision >= (state.row.description_revision || 0)) {
+            state.row = { ...state.row, owner_label: resource.owner_label, display_label: resource.display_label,
+              disambiguated_label: null,
+              reported: resource.reported, description_revision: resource.revision,
+              description_updated_at: resource.updated_at };
+          }
+        } else {
+          if (outcome === 'refused' && error.status === 400) state.message = global.JournalI18n.render('journal.window.network.window.explanation.use.a.shorter.name.without.control');
+          else if (outcome === 'refused' || outcome === 'denied') state.message = error.serverMessage;
+          else {
+            state.message = global.SolWrites.unsettledText(outcome === 'not_sent' ? outcome : 'unconfirmed');
+            if (outcome !== 'not_sent') state.unsure = sent;
+          }
+          state.dirty = true;
+          changed(cid);
+          return;
+        }
+        saved(state, sent);
+        changed(cid);
       }
+      draw(await request(cid, label, draw));
     }
     return { receive, editor, input, cancel, save };
   }
@@ -1087,6 +1219,7 @@
     applyCopy,
     resolve,
     initPairingCeremony,
+    removalText,
     DELIVERY_GROUP_ORDER,
     DELIVERY_GROUP_LABELS,
     deliveryGroupFor,

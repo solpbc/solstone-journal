@@ -7,6 +7,12 @@
   const developersUrl = 'https://my.lunchmoney.app/developers';
   const ESTIMATE_POLL_MS = 400;
   const SYNC_POLL_MS = 1500;
+  // A new token is tried with Lunch Money before the journal answers.
+  const SLOW_MS = 180000;
+  // How long the look right before a change may hold it up.
+  const BEFORE_BOUNDS = { firstByteMs: 10000, stallMs: 10000 };
+  // The reply of a change that wasn't sent after all.
+  const UNSENT = {};
   const KNOWN_ERRORS = ['token', 'selection', 'changed', 'limited', 'timeout', 'expired'];
   // Message names are written whole: the build reads them to know what this
   // view needs.
@@ -14,6 +20,13 @@
   const t = (key, args) => render('journal.window.sources.lunchmoney.' + key, args);
   const action = key => render('journal.window.sources.selective.action.' + key);
   const state = key => render('journal.window.sources.catalog.sync.status.' + key);
+  const post = (command, params) => ({
+    method: 'POST', headers: { 'Content-Type': 'application/json' }, noAuthRedirect: true,
+    body: JSON.stringify({ action: command, ...params }),
+  });
+  const words = code => t('error.' + (KNOWN_ERRORS.includes(code) ? code : 'failed'));
+  const find = (status, id) => (status?.budgets || []).find(b => b.id === id);
+  const same = (keys, others) => keys.length === others.length && keys.every(key => others.includes(key));
 
   function normalizeAccountItems(preview) {
     if (Array.isArray(preview.account_items)) return preview.account_items;
@@ -29,66 +42,161 @@
     const doc = global.document;
     const make = (tag, cls, content, attrs) => frame.text(doc, tag, cls, content, attrs);
     let disposed = false;
-    let ready = false;
+    let reported = '';
     let busySeq = 0;
     let view = 'list'; // 'list' | 'setup' | 'choose' | 'estimating' | 'review' | 'disconnect'
     let navSeq = 0;
-    let pollSeq = 0;
-    let session = null; // { attempt, id, name, accountItems, selected: Set<string>, expectedBudget }
-    let estimatingActive = false;
-    let activeEstimateJobId = null;
-    let estimatePollTimer = 0;
-    let syncPollTimer = 0;
+    let session = null; // { attempt, id, name, accountItems, selected: Set<string>, expectedBudget, job }
+    let status = null; // the last one that was read
+    let statusReads = 0;
+    let stopPoll = null;
     let lastBadgeSig = null;
     let lastListKey = '';
-    let listSyncing = false;
+    let listWords = '';
+    let home = false; // the list, or the form there is while it is empty
+    // Changes nothing has confirmed yet, by subject, with the view that told
+    // so. A later status can.
+    const unconfirmed = new Map();
+    let doubted = null; // the last of them the owner was told about
+    // Changes on their way, and whether a return came meanwhile. It is read for
+    // when they have ended, unless the page has read again by itself since.
+    let changing = 0, owed = false;
 
     const ended = () => disposed || ctx.disposed;
-    const schedule = (fn, ms) => (typeof ctx.setTimeout === 'function' ? ctx.setTimeout(fn, ms) : global.setTimeout(fn, ms));
-    const unschedule = id => {
-      if (!id) return;
-      if (typeof ctx.clearTimeout === 'function') ctx.clearTimeout(id);
-      else global.clearTimeout(id);
-    };
 
-    function clearEstimateTimer() {
-      unschedule(estimatePollTimer);
-      estimatePollTimer = 0;
+    function go(next) {
+      view = next;
+      home = next === 'list';
+      navSeq += 1;
+      stopPoll?.();
+      stopPoll = null;
     }
 
-    function clearSyncTimer() {
-      unschedule(syncPollTimer);
-      syncPollTimer = 0;
-      pollSeq += 1;
+    function poll(fn, ms) {
+      let out = false;
+      stopPoll = ctx.visibleInterval(async () => {
+        if (out) return;
+        out = true;
+        try { await fn(); } finally { out = false; }
+      }, ms);
     }
 
-    function cancelInflightEstimate() {
-      clearEstimateTimer();
-      if (estimatingActive && session && session.attempt) {
-        const attempt = session.attempt;
-        const jobId = activeEstimateJobId;
-        estimatingActive = false;
-        activeEstimateJobId = null;
-        if (jobId != null) {
-          ctx.fetch(endpoint, {
-            method: 'POST',
-            credentials: 'same-origin',
-            headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify({ action: 'estimate_cancel', attempt, job_id: jobId }),
-          }).catch(() => {});
-        }
+    function take(read) {
+      statusReads += 1;
+      status = read;
+      unconfirmed.forEach(({ shown }, subject) => {
+        if (shown(read)) forget(subject);
+      });
+    }
+    function forget(subject) {
+      unconfirmed.delete(subject);
+      global.SolWrites.settled(ctx, subject);
+    }
+    async function readStatus(fresh = true, from = ctx, options = {}) {
+      owed = false;
+      statusReads += 1;
+      const asked = statusReads;
+      const read = await from.read(endpoint, { fresh, ...options });
+      if (asked === statusReads && !ended()) take(read);
+      return read;
+    }
+    // What is so right before a change goes, which can be newer than what is
+    // drawn. It answers also when the page has gone, so the change can end.
+    const readBefore = () => readStatus(true, global.SolWrites.page(),
+      { scope: 'shell', bounds: BEFORE_BOUNDS, retry: false }).catch(() => null);
+
+    // Sends one change and answers with its reply, if it came. Throws what to
+    // tell the owner when nothing shows that it was made. `already` lists the
+    // refusals that can also mean it was made before, and `at` is the view
+    // that will tell a doubt. `shown` gets what was so before the change if it
+    // is `compared` with that, or null when no read said so, and `made` takes
+    // over what a reply without the budgets says. With `anew` each press is a
+    // change of its own, unless it answers that the one before still runs.
+    async function change(command, params, {
+      subject, kind, repeatable, limitMs, shown, compared = false, anew = null, refused = [], already = [], made = () => {}, at = view,
+    }) {
+      const where = global.location.pathname;
+      const keep = reply => {
+        unconfirmed.delete(subject);
+        if (reply.budgets) take(reply);
+        else made(reply);
+      };
+      let proves = null;
+      const settle = () => {
+        let before = null;
+        proves = read => shown(read, before);
+        return global.SolWrites.settle(ctx, {
+          subject, kind, repeatable, limitMs, shown: proves,
+          intent: JSON.stringify([command, params]),
+          refused: [...refused, ...already],
+          send: async () => {
+            // A doubt about an earlier one must not settle this one.
+            unconfirmed.delete(subject);
+            if (compared) before = await readBefore();
+            if (compared && ended()) {
+              notify(global.SolWrites.unsettledText('not_sent'), where);
+              return UNSENT;
+            }
+            const reply = await ctx.read(endpoint, post(command, params));
+            if (!reply?.budgets && !reply?.attempt && !reply?.state) throw new Error('unreadable reply');
+            return reply;
+          },
+          check: () => readStatus(),
+          late: result => takeLate(subject, at, result, keep),
+        });
+      };
+      let result = await settle();
+      // The one before was made after all, and this press asks for one of its own.
+      if (anew && result.earlier && !ended() && !anew()) result = await settle();
+      if (result.value === UNSENT) result = { state: 'not_sent' };
+      const code = result.error?.reasonCode;
+      let saved = result.state === 'saved';
+      if (result.state === 'refused' && already.includes(code)) saved = await readStatus().then(proves, () => false);
+      if (saved) {
+        keep(result.value || {});
+        return result.value || {};
       }
+      if (result.state === 'unconfirmed') {
+        unconfirmed.set(subject, { shown: proves, at });
+        doubted = subject;
+      }
+      const error = new Error(result.state);
+      error.code = code;
+      error.words = result.state === 'dropped' ? '' : global.SolWrites.unsettledText(result.state) || reason(result);
+      throw error;
+    }
+    const reason = result => (result.state === 'denied' && result.error?.payload?.error) || words(result.error?.reasonCode);
+
+    // The answer to a change the owner was told couldn't be confirmed.
+    async function takeLate(subject, at, result, keep) {
+      // A view has one place for it, which another message can have taken.
+      const doubt = () => (doubted === subject && at === view
+        ? Array.from(root.querySelectorAll('[data-lm-error]')).find(el => el.textContent === global.SolWrites.unsettledText('unconfirmed')) : null);
+      unconfirmed.delete(subject);
+      if (result.state === 'saved') {
+        keep(result.value || {});
+        if (!result.value?.budgets) await readStatus().catch(() => {});
+        if (ended()) return;
+        if (doubt()) draw();
+        else drawChangedList();
+        return;
+      }
+      const text = reason(result);
+      const notice = doubt();
+      if (!notice) {
+        tell(text);
+        return;
+      }
+      if (at === 'list') listWords = text;
+      notice.replaceChildren(make('span', null, text));
     }
 
-    async function request(command, params = {}) {
-      const response = await ctx.fetch(endpoint, command ? {
-        method: 'POST', credentials: 'same-origin', headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ action: command, ...params }),
-      } : { credentials: 'same-origin', cache: 'no-store' });
-      let data = {};
-      try { data = await response.json(); } catch (_) {}
-      if (!response.ok) throw new Error((data && data.reason_code) || 'failed');
-      return data;
+    function notify(title, action = global.location.pathname) {
+      global.AppServices?.notifications?.show({ icon: 'triangle-alert', title, action });
+    }
+    // For a change that ended badly after the owner went to another screen.
+    function tell(text) {
+      if (text && !ended()) notify(text);
     }
 
     function panel(status) {
@@ -106,12 +214,21 @@
       parent.querySelectorAll('[data-lm-error]').forEach(el => el.remove());
     }
 
-    function fail(parent, code) {
+    function fail(parent, text) {
       clearErrors(parent);
-      const key = KNOWN_ERRORS.includes(code) ? code : 'failed';
-      const notice = frame.renderNotice(doc, { text: t('error.' + key), tone: 'err' });
+      if (!text) return;
+      const notice = frame.renderNotice(doc, { text, tone: 'err' });
       notice.setAttribute('data-lm-error', 'true');
       parent.appendChild(notice);
+    }
+
+    // Keeps a return's read until what a press began has ended.
+    async function during(work) {
+      changing += 1;
+      try { await work(); } finally {
+        changing -= 1;
+        if (owed) refresh();
+      }
     }
 
     function runWithBusy(errorParent, btn, run) {
@@ -119,16 +236,19 @@
         if (busySeq === navSeq || ended()) return;
         const mySeq = navSeq;
         clearErrors(errorParent);
+        listWords = '';
         busySeq = mySeq;
         btn.disabled = true;
         const working = errorParent.appendChild(make('span', 'ss-helper-note', render('journal.window.health.status.working'), { role: 'status' }));
-        try { await run(); }
-        catch (error) { if (!ended() && mySeq === navSeq) fail(errorParent, error.message); }
-        finally {
-          if (busySeq === mySeq) busySeq = 0;
-          btn.disabled = false;
-          working.remove();
-        }
+        await during(async () => {
+          try { await run(); }
+          catch (error) { if (!ended() && mySeq === navSeq) fail(errorParent, error.words ?? words()); }
+          finally {
+            if (busySeq === mySeq) busySeq = 0;
+            btn.disabled = false;
+            working.remove();
+          }
+        });
       };
     }
 
@@ -151,46 +271,47 @@
     const actions = parent => parent.appendChild(make('div', 'ss-act-row'));
     const cancelToList = (row, errorHost) => {
       const host = errorHost || row.parentNode || row;
-      let cancelling = false;
-      const btn = plainButton(row, action('cancel'), async () => {
-        if (cancelling || ended()) return;
-        cancelling = true;
+      const btn = plainButton(row, action('cancel'), () => during(async () => {
+        if (btn.disabled || ended()) return;
         btn.disabled = true;
-        clearEstimateTimer();
-        estimatingActive = false;
-        activeEstimateJobId = null;
-        if (session && session.attempt) {
-          const attempt = session.attempt;
-          const mySeq = navSeq;
-          clearErrors(host);
-          try {
-            await request('setup_cancel', { attempt });
-          } catch (err) {
-            cancelling = false;
-            btn.disabled = false;
-            if (err && err.message !== 'expired') {
-              if (!ended() && mySeq === navSeq) fail(host, err.message);
-              return;
-            }
-          }
+        if (!session) {
+          await load();
+          return;
         }
-        session = null;
-        cancelling = false;
-        btn.disabled = false;
-        if (!ended()) await load();
-      });
+        const { attempt } = session;
+        const seq = navSeq;
+        // What this is known to have made, in case the next read gets no answer.
+        const over = () => {
+          if (status.pending_setup?.attempt === attempt) take({ ...status, pending_setup: null });
+        };
+        clearErrors(host);
+        try {
+          await change('setup_cancel', { attempt }, {
+            subject: 'lunchmoney setup ' + attempt,
+            repeatable: true,
+            refused: ['expired', 'storage'],
+            shown: read => read.pending_setup?.attempt !== attempt,
+            made: over,
+          });
+        } catch (error) {
+          btn.disabled = false;
+          if (error.code !== 'expired') {
+            if (!ended() && seq === navSeq) fail(host, error.words);
+            return;
+          }
+          over();
+        }
+        await readStatus().catch(() => {});
+        if (!ended() && (seq === navSeq || session?.attempt === attempt)) draw();
+      }));
       return btn;
     };
 
-    function setup(body, back, expectedBudget, initialError) {
-      clearSyncTimer();
-      listSyncing = false;
-      cancelInflightEstimate();
+    function setup(body, back, expectedBudget, initialWords) {
       session = null;
-      view = 'setup';
-      navSeq += 1;
+      go('setup');
       const seq = navSeq;
-      if (initialError) fail(body, initialError);
+      if (initialWords) fail(body, initialWords);
       note(body, t('trust'));
       const devNote = body.appendChild(make('p', 'ss-helper-note', null));
       const devLink = frame.link(doc, 'ss-inline-link', t('developers.link'), developersUrl);
@@ -221,17 +342,23 @@
       const { invoke } = button(row, t('choose'), async () => {
         const token = input.value.trim();
         const params = expectedBudget ? { token, expected_id: expectedBudget } : { token };
-        const preview = await request('preview', params);
+        await change('preview', params, {
+          subject: 'lunchmoney setup',
+          kind: 'lunchmoney-setup',
+          limitMs: SLOW_MS,
+          // Each comes before the setup there was is replaced.
+          refused: ['token', 'changed', 'busy', 'limited', 'timeout', 'unavailable', 'response', 'storage'],
+          compared: true,
+          shown: (read, before) => Boolean(before && read.pending_setup)
+            && read.pending_setup.attempt !== before.pending_setup?.attempt
+            && (read.pending_setup.expected_id || null) === (expectedBudget || null),
+          made: preview => {
+            if (preview.attempt) take({ ...status, pending_setup: { ...preview, expected_id: expectedBudget } });
+          },
+        });
         input.value = '';
-        if (ended() || seq !== navSeq || view !== 'setup') return;
-        session = {
-          attempt: preview.attempt,
-          id: preview.id,
-          name: preview.name,
-          accountItems: normalizeAccountItems(preview),
-          selected: new Set(),
-          expectedBudget: expectedBudget || null,
-        };
+        if (ended() || seq !== navSeq) return;
+        openSession(status.pending_setup);
         choose();
       }, true, 'submit', null, body);
       form.addEventListener('submit', (e) => {
@@ -244,7 +371,20 @@
     function openExpiredSetup(expectedBudget) {
       session = null;
       const body = panel('ready_to_set_up');
-      setup(body, true, expectedBudget, 'expired');
+      setup(body, true, expectedBudget, words('expired'));
+    }
+
+    function openSession(pending) {
+      session = {
+        attempt: pending.attempt,
+        id: pending.id,
+        name: pending.name || '',
+        accountItems: normalizeAccountItems(pending),
+        selected: new Set(Array.isArray(pending.selected) ? pending.selected : []),
+        expectedBudget: pending.expected_id || null,
+        // The last estimate that was started. Cancelling one takes a number too.
+        job: (pending.job_id || 0) - (pending.state === 'cancelled' ? 1 : 0),
+      };
     }
 
     function accountLabel(key) {
@@ -253,18 +393,13 @@
       return found ? found.name : key;
     }
 
-    function choose(initialError) {
+    function choose(initialWords) {
       if (!session) { load(); return; }
-      clearSyncTimer();
-      listSyncing = false;
-      clearEstimateTimer();
-      estimatingActive = false;
-      view = 'choose';
-      navSeq += 1;
+      go('choose');
       const body = panel('setting_up');
       body.appendChild(make('h2', null, session.name));
       note(body, t('history'));
-      if (initialError) fail(body, initialError);
+      if (initialWords) fail(body, initialWords);
       const list = body.appendChild(make('div', 'ss-choice-list'));
       const checks = session.accountItems.map(item => {
         const label = list.appendChild(make('label', 'ss-choice-row'));
@@ -291,7 +426,7 @@
         const chosen = checks.filter(c => c.input.checked).map(c => c.key);
         session.selected = new Set(chosen);
         if (!chosen.length) {
-          fail(body, 'selection');
+          fail(body, words('selection'));
           return;
         }
         startEstimate();
@@ -311,19 +446,26 @@
       return t('estimating');
     }
 
+    // Nobody waits for this: another estimate, or the end of the setup, stops
+    // it too.
+    function stopEstimate(attempt, job) {
+      const subject = 'lunchmoney estimate ' + attempt + ' ' + job;
+      change('estimate_cancel', { attempt, job_id: job }, {
+        subject,
+        repeatable: true,
+        refused: ['expired', 'storage'],
+        shown: read => read.pending_setup?.attempt !== attempt || read.pending_setup.job_id !== job,
+      }).catch(() => forget(subject));
+    }
+
     function mountEstimatingView(initialProgress, resumedJobId) {
       if (!session) { load(); return; }
-      clearSyncTimer();
-      listSyncing = false;
-      clearEstimateTimer();
-      view = 'estimating';
-      navSeq += 1;
+      go('estimating');
       const seq = navSeq;
-      estimatingActive = true;
-      activeEstimateJobId = resumedJobId != null ? resumedJobId : null;
-      const attempt = session.attempt;
-      const expectedBudget = session.expectedBudget;
+      let job = resumedJobId;
+      const { attempt, expectedBudget, job: before } = session;
       const selected = Array.from(session.selected);
+      const live = () => !ended() && seq === navSeq;
 
       const body = panel('setting_up');
       body.appendChild(make('h2', null, session.name));
@@ -334,78 +476,66 @@
       }));
       const row = actions(body);
       plainButton(row, action('cancel'), () => {
-        if (!estimatingActive) return;
-        cancelInflightEstimate();
-        if (!ended() && session) choose();
+        if (!live()) return;
+        choose();
+        if (job != null) stopEstimate(attempt, job);
       }, false, { 'data-lm-cancel-estimate': 'true' });
 
-      const poll = async () => {
-        if (ended() || seq !== navSeq || view !== 'estimating' || !estimatingActive || !session || session.attempt !== attempt) return;
-        try {
-          const st = await request('estimate_status', { attempt });
-          if (ended() || seq !== navSeq || view !== 'estimating' || !estimatingActive || !session || session.attempt !== attempt) return;
-          if (st.state === 'running' || st.state === 'idle') {
-            statusEl.textContent = formatEstimateProgress(st.progress);
-            estimatePollTimer = schedule(poll, ESTIMATE_POLL_MS);
-          } else if (st.state === 'ready') {
-            clearEstimateTimer();
-            estimatingActive = false;
-            activeEstimateJobId = null;
-            showReview(st.estimate);
-          } else if (st.state === 'failed') {
-            clearEstimateTimer();
-            estimatingActive = false;
-            activeEstimateJobId = null;
-            choose(st.reason_code || 'failed');
-          } else if (st.state === 'expired') {
-            clearEstimateTimer();
-            estimatingActive = false;
-            activeEstimateJobId = null;
-            openExpiredSetup(expectedBudget);
-          } else if (st.state === 'cancelled') {
-            clearEstimateTimer();
-            estimatingActive = false;
-            activeEstimateJobId = null;
-            choose();
-          }
-        } catch (err) {
-          if (ended() || seq !== navSeq || view !== 'estimating' || !estimatingActive) return;
-          clearEstimateTimer();
-          estimatingActive = false;
-          activeEstimateJobId = null;
-          if (err.message === 'expired') openExpiredSetup(expectedBudget);
-          else choose(err.message);
-        }
+      const leave = (code, text) => {
+        if (code === 'expired') openExpiredSetup(expectedBudget);
+        else choose(text);
       };
-
-      if (resumedJobId != null) {
-        estimatePollTimer = schedule(poll, ESTIMATE_POLL_MS);
+      const ask = async () => {
+        let st;
+        try {
+          // It reads, so one that hangs is a miss like any other.
+          st = await ctx.read(endpoint, { ...post('estimate_status', { attempt }), bounds: global.READ_BOUNDS.read });
+        } catch (error) {
+          // Without a reason from the journal this read only missed: the
+          // estimate goes on.
+          if (live() && error.reasonCode) leave(error.reasonCode, error.payload?.error || words(error.reasonCode));
+          return;
+        }
+        if (!live()) return;
+        if (st.state === 'running' || st.state === 'idle') statusEl.textContent = formatEstimateProgress(st.progress);
+        else if (st.state === 'ready') showReview(st.estimate);
+        else if (st.state === 'failed') choose(words(st.reason_code));
+        else if (st.state === 'expired') leave('expired');
+        else if (st.state === 'cancelled') choose();
+      };
+      if (job != null) {
+        poll(ask, ESTIMATE_POLL_MS);
         return;
       }
 
-      request('estimate_start', { attempt, selected }).then(started => {
-        const startedJobId = started && started.job_id != null ? started.job_id : null;
-        if (ended() || seq !== navSeq || view !== 'estimating' || !estimatingActive || !session || session.attempt !== attempt) {
-          if (startedJobId != null) {
-            ctx.fetch(endpoint, {
-              method: 'POST',
-              credentials: 'same-origin',
-              headers: { 'Content-Type': 'application/json' },
-              body: JSON.stringify({ action: 'estimate_cancel', attempt, job_id: startedJobId }),
-            }).catch(() => {});
-          }
-          return;
-        }
-        activeEstimateJobId = startedJobId;
-        estimatePollTimer = schedule(poll, ESTIMATE_POLL_MS);
-      }).catch(err => {
-        if (ended() || seq !== navSeq || view !== 'estimating' || !estimatingActive) return;
-        clearEstimateTimer();
-        estimatingActive = false;
-        activeEstimateJobId = null;
-        if (err.message === 'expired') openExpiredSetup(expectedBudget);
-        else choose(err.message);
-      });
+      const subject = 'lunchmoney estimate ' + attempt;
+      // The same estimate asked for again before this one was answered.
+      const joined = () => view === 'estimating' && session?.attempt === attempt;
+      during(() => change('estimate_start', { attempt, selected }, {
+        subject,
+        kind: 'lunchmoney-estimate',
+        at: 'choose',
+        refused: ['selection', 'expired', 'storage'],
+        shown: read => {
+          const pending = read.pending_setup;
+          return pending?.attempt === attempt && pending.job_id > before
+            && ['running', 'ready', 'failed'].includes(pending.state) && same(pending.selected || [], selected);
+        },
+        made: started => {
+          if (status.pending_setup?.attempt !== attempt || started.job_id == null) return;
+          take({ ...status, pending_setup: { ...status.pending_setup, state: 'running', job_id: started.job_id, selected } });
+        },
+      }).then(started => {
+        const startedJob = started.job_id ?? status.pending_setup?.job_id;
+        if (session?.attempt === attempt) session.job = startedJob;
+        if (live()) {
+          job = startedJob;
+          poll(ask, ESTIMATE_POLL_MS);
+        } else if (!ended() && !joined()) stopEstimate(attempt, startedJob);
+      }, error => {
+        if (live()) leave(error.code, error.words);
+        else if (!ended() && !joined()) forget(subject);
+      }));
     }
 
     function startEstimate() {
@@ -425,10 +555,7 @@
 
     function showReview(summary) {
       if (!session) { load(); return; }
-      clearEstimateTimer();
-      estimatingActive = false;
-      view = 'review';
-      navSeq += 1;
+      go('review');
       const seq = navSeq;
       const selected = Array.from(session.selected);
       const review = panel('setting_up');
@@ -480,36 +607,81 @@
 
       const controls = actions(review);
       button(controls, t('start'), async () => {
-        if (!session) return;
-        const attempt = session.attempt;
-        const expectedBudget = session.expectedBudget;
+        const { attempt, id, expectedBudget } = session;
         try {
-          const statusData = await request('connect', { attempt, selected });
-          if (ended() || seq !== navSeq || view !== 'review') return;
-          session = null;
-          renderList(statusData);
-        } catch (err) {
-          if (ended() || seq !== navSeq || view !== 'review') return;
-          if (err.message === 'expired') {
-            openExpiredSetup(expectedBudget);
-            return;
-          }
-          throw err;
+          await change('connect', { attempt, selected }, {
+            subject: 'lunchmoney budget ' + id,
+            kind: 'lunchmoney-connect',
+            limitMs: SLOW_MS,
+            // All but the last come from trying the token, which is before
+            // anything is saved.
+            refused: ['token', 'changed', 'limited', 'timeout', 'unavailable', 'response', 'selection'],
+            // The setup is over once it has connected.
+            already: ['expired'],
+            // Connected before with the same accounts, only the first check
+            // and the fault a new token takes away can tell.
+            compared: true,
+            shown: (read, was) => {
+              const now = find(read, id);
+              const before = find(was, id);
+              return Boolean(was && now?.connected) && same(Object.keys(now.accounts), selected)
+                && (!before?.connected || !same(Object.keys(before.accounts), selected)
+                  || Boolean(before.checked && !now.checked) || (before.error === 'token' && !now.error));
+            },
+          });
+        } catch (error) {
+          if (seq !== navSeq) tell(error.words);
+          else if (error.code === 'expired') openExpiredSetup(expectedBudget);
+          else throw error;
+          return;
         }
+        if (!ended() && (seq === navSeq || view === 'list' || session?.attempt === attempt)) renderList(status);
       }, true, 'button', null, review);
       plainButton(controls, t('back'), () => choose(), false, { 'data-lm-back': 'true' });
       cancelToList(controls, review);
     }
 
-    async function manage(command, params) {
-      clearSyncTimer();
+    const MANAGE = {
+      sync: ({ id }) => ({
+        subject: 'lunchmoney check ' + id,
+        kind: 'lunchmoney-check',
+        already: ['selection', 'busy'],
+        compared: true,
+        // Unless the one before is still running.
+        anew: () => Boolean(find(status, id)?.syncing),
+        shown: (now, before) => Boolean(now?.connected)
+          && (now.syncing || Boolean(before && (now.checked !== before.checked || now.error !== before.error))),
+      }),
+      pause: before => ({
+        subject: 'lunchmoney pause ' + before.id, repeatable: true, already: ['selection'],
+        shown: now => Boolean(now?.connected) && now.paused,
+      }),
+      resume: before => ({
+        subject: 'lunchmoney pause ' + before.id, repeatable: true, already: ['selection'],
+        shown: now => Boolean(now?.connected) && !now.paused,
+      }),
+      disconnect: before => ({
+        subject: 'lunchmoney budget ' + before.id,
+        kind: 'lunchmoney-disconnect',
+        already: ['selection'],
+        shown: now => !now?.connected,
+      }),
+    };
+
+    async function manage(command, before) {
+      stopPoll?.();
+      stopPoll = null;
       const seq = navSeq;
+      const { shown, ...rules } = MANAGE[command](before);
+      let problem = '';
       try {
-        const data = await request(command, params);
-        if (!ended() && seq === navSeq) renderList(data);
+        await change(command, { id: before.id }, { ...rules, at: 'list', shown: (read, was) => shown(find(read, before.id), find(was, before.id)) });
       } catch (error) {
-        if (!ended() && seq === navSeq) await load(error.message);
+        problem = error.words;
       }
+      if (ended()) return;
+      if (seq === navSeq || view === 'list') renderList(status, problem);
+      else tell(problem);
     }
 
     function formatSyncStatus(b) {
@@ -543,7 +715,7 @@
           'data-lm-syncing': 'true',
         }));
       } else if (b.error) {
-        fail(body, b.error);
+        fail(body, words(b.error));
       } else if (b.backfill_incomplete) {
         const notice = frame.renderNotice(doc, { text: t('backfill.incomplete') });
         notice.setAttribute('data-lm-incomplete', 'true');
@@ -551,65 +723,37 @@
       }
 
       const row = actions(body);
-      const params = { id: b.id };
       if (!b.paused) {
-        const { btn } = button(row, render('journal.window.sources.email.steady.action.check'), () => manage('sync', params), true, 'button', { 'data-lm-check': String(b.id) }, body);
+        const { btn } = button(row, render('journal.window.sources.email.steady.action.check'), () => manage('sync', b), true, 'button', { 'data-lm-check': String(b.id) }, body);
         if (b.syncing) {
           btn.disabled = true;
           btn.setAttribute('disabled', 'disabled');
         }
       }
       const toggle = b.paused ? 'resume' : 'pause';
-      button(row, render('journal.window.sources.photos.action.' + toggle), () => manage(toggle, params), false, 'button', null, body);
+      button(row, render('journal.window.sources.photos.action.' + toggle), () => manage(toggle, b), false, 'button', null, body);
       plainButton(row, render('journal.window.sources.syncs.action.reconnect'), () => {
-        clearSyncTimer();
         setup(panel('ready_to_set_up'), true, b.id);
       }, false, { 'data-lm-reconnect': String(b.id) });
       plainButton(row, action('disconnect'), () => {
-        clearSyncTimer();
-        view = 'disconnect';
-        navSeq += 1;
+        go('disconnect');
         const confirmation = panel('on');
         confirmation.appendChild(make('h2', null, b.name));
         note(confirmation, t('remove'));
         const controls = actions(confirmation);
-        button(controls, action('disconnect'), () => manage('disconnect', params), true, 'button', null, confirmation);
+        button(controls, action('disconnect'), () => manage('disconnect', b), true, 'button', null, confirmation);
         cancelToList(controls, confirmation);
       }, false, { 'data-lm-disconnect': String(b.id) });
     }
 
-    function scheduleSyncPoll() {
-      clearSyncTimer();
-      if (ended() || view !== 'list' || !listSyncing || doc.visibilityState === 'hidden') return;
-      const seq = navSeq;
-      const pSeq = pollSeq;
-      syncPollTimer = schedule(async () => {
-        syncPollTimer = 0;
-        if (ended() || view !== 'list' || !listSyncing || seq !== navSeq || pSeq !== pollSeq || doc.visibilityState === 'hidden') return;
-        try {
-          const data = await request();
-          if (ended() || view !== 'list' || !listSyncing || seq !== navSeq || pSeq !== pollSeq) return;
-          const nextKey = JSON.stringify(data);
-          if (nextKey !== lastListKey) {
-            renderList(data);
-          } else {
-            scheduleSyncPoll();
-          }
-        } catch (_) {
-          if (!ended() && view === 'list' && listSyncing && seq === navSeq && pSeq === pollSeq) scheduleSyncPoll();
-        }
-      }, SYNC_POLL_MS);
-    }
-
-    function renderList(data, error) {
-      clearSyncTimer();
-      view = 'list';
-      navSeq += 1;
-      lastListKey = error ? '' : JSON.stringify(data);
+    function renderList(data, problem = '') {
+      go('list');
+      session = null;
+      lastListKey = JSON.stringify(data);
+      listWords = problem;
       const budgets = Array.isArray(data && data.budgets) ? data.budgets : [];
       const active = budgets.filter(b => b.connected);
       const anySyncing = active.some(b => !b.paused && b.syncing);
-      listSyncing = anySyncing;
       const anyIncomplete = active.some(b => !b.paused && !b.error && b.backfill_incomplete);
       const pageState = !active.length ? 'ready_to_set_up'
         : active.every(b => b.paused) ? 'paused'
@@ -617,88 +761,96 @@
         : (anySyncing || anyIncomplete) ? 'setting_up'
         : 'on';
       const body = panel(pageState);
-      if (error && !active.some(b => b.error === error)) fail(body, error);
+      if (!active.some(b => b.error && words(b.error) === problem)) fail(body, problem);
       budgets.forEach(b => budget(body, b));
       if (!active.length) {
         setup(body, false);
+        home = true;
       } else {
-        plainButton(body, t('add'), () => {
-          clearSyncTimer();
-          setup(panel('ready_to_set_up'), true);
-        }, false, { 'data-lm-add': 'true' });
+        plainButton(body, t('add'), () => setup(panel('ready_to_set_up'), true), false, { 'data-lm-add': 'true' });
       }
       const badgeSig = pageState + ':' + active.length + ':' + active.filter(b => b.error && !b.paused).length;
       if (badgeSig !== lastBadgeSig) {
         lastBadgeSig = badgeSig;
         frame.notifyBadgesRefresh?.();
       }
-      if (anySyncing && view === 'list') {
-        scheduleSyncPoll();
-      }
+      if (anySyncing) poll(refresh, SYNC_POLL_MS);
     }
 
-    async function load(error) {
-      clearSyncTimer();
-      listSyncing = false;
-      clearEstimateTimer();
-      estimatingActive = false;
-      activeEstimateJobId = null;
-      session = null;
-      navSeq += 1;
-      const seq = navSeq;
-      let data;
-      try { data = await request(); }
-      catch (problem) {
-        if (ended() || seq !== navSeq) return;
-        view = 'list';
-        const body = panel('unavailable');
-        fail(body, problem.message);
-        plainButton(body, action('try.again'), () => load());
-      }
-      if (ended() || seq !== navSeq) return;
-      if (!ready && ctx.ready) { ctx.ready(data ? 'content' : 'error'); ready = true; }
-      if (!data) return;
-      if (data.pending_setup && typeof data.pending_setup === 'object' && data.pending_setup.attempt) {
-        const ps = data.pending_setup;
-        session = {
-          attempt: ps.attempt,
-          id: ps.id,
-          name: ps.name || '',
-          accountItems: normalizeAccountItems(ps),
-          selected: new Set(Array.isArray(ps.selected) ? ps.selected : []),
-          expectedBudget: ps.expected_id || null,
-        };
-        if (ps.state === 'ready' && ps.estimate) {
-          showReview(ps.estimate);
-        } else if (ps.state === 'running') {
-          mountEstimatingView(ps.progress || null, ps.job_id != null ? ps.job_id : 0);
-        } else {
-          choose(ps.state === 'failed' ? (ps.reason_code || 'failed') : (error || null));
-        }
-        frame.notifyBadgesRefresh?.();
+    // Where the last status says this source is.
+    function draw(problem) {
+      const pending = status.pending_setup;
+      if (!pending?.attempt) {
+        renderList(status, problem);
         return;
       }
-      renderList(data, error);
+      openSession(pending);
+      if (pending.state === 'ready' && pending.estimate) {
+        showReview(pending.estimate);
+      } else if (pending.state === 'running') {
+        mountEstimatingView(pending.progress || null, pending.job_id != null ? pending.job_id : 0);
+      } else {
+        choose(pending.state === 'failed' ? words(pending.reason_code) : problem);
+      }
+      frame.notifyBadgesRefresh?.();
     }
 
-    if (ctx && typeof ctx.on === 'function') {
-      ctx.on(doc, 'visibilitychange', () => {
-        if (ended()) return;
-        if (doc.visibilityState === 'hidden') {
-          clearSyncTimer();
-        } else if (view === 'list' && listSyncing) {
-          scheduleSyncPoll();
-        }
-      });
+    function drawChangedList() {
+      if (!home || busySeq === navSeq || root.querySelector('#lunchmoney-token')?.value) return;
+      if (JSON.stringify(status) !== lastListKey) renderList(status, listWords);
     }
+    // Reads again what is on screen. A list is drawn again when it changed, and
+    // any screen when a doubt it told is gone.
+    async function refresh() {
+      if (ended()) return;
+      if (!status) {
+        await load(true);
+        return;
+      }
+      if (changing) {
+        owed = true;
+        return;
+      }
+      const seq = navSeq;
+      const doubts = Array.from(unconfirmed).filter(([, doubt]) => doubt.at === view).map(([subject]) => subject);
+      try { await readStatus(); } catch (_) { return; }
+      if (ended() || seq !== navSeq || busySeq === navSeq) return;
+      if (doubts.some(subject => !unconfirmed.has(subject))) draw();
+      else drawChangedList();
+    }
+
+    async function load(fresh = Boolean(status)) {
+      go(view);
+      const seq = navSeq;
+      let problem = '';
+      try {
+        await readStatus(fresh);
+      } catch (error) {
+        if (ended() || seq !== navSeq) return;
+        problem = error.payload?.error || words(error.reasonCode);
+        if (!status) {
+          view = 'list';
+          const body = panel('unavailable');
+          fail(body, problem);
+          plainButton(body, action('try.again'), () => load());
+        } else if (global.readOutcome(error) === 'transient') problem = '';
+      }
+      if (ended() || seq !== navSeq) return;
+      const now = status ? 'content' : 'error';
+      if (reported !== now && reported !== 'content') {
+        reported = now;
+        ctx.ready?.(now);
+      }
+      if (status) draw(problem);
+    }
+
+    // A list that is syncing, and an estimate, ask by themselves.
+    ctx.onReturn(() => (stopPoll ? undefined : refresh()));
 
     load();
     return {
       dispose() {
         disposed = true;
-        clearSyncTimer();
-        clearEstimateTimer();
-        estimatingActive = false;
       },
     };
   }
