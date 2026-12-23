@@ -3799,11 +3799,6 @@ journal.window.transcripts.location.only.readings = { $readings_quantity ->
        *[other] ఈ సెగ్మెంట్ లొకేషన్ మాత్రమే ఉంచుతుంది: { $readings } కొలతలు.
     }
 
-journal.window.transcripts.location.row.readings = { $readings_quantity ->
-        [one] { $start_time } · 1 కొలత
-       *[other] { $start_time } · { $readings } కొలతలు
-    }
-
 journal.window.transcripts.location.show.count = { $segments_quantity ->
         [one] 1 లొకేషన్ సెగ్మెంట్ చూపండి
        *[other] { $segments } లొకేషన్ సెగ్మెంట్‌లు చూపండి

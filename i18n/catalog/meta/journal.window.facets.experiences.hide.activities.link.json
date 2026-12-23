@@ -1,0 +1,26 @@
+{
+  "description": "Link in the message shown after hiding an experience. Leads to the activities in it that still show, where each can be hidden too. quantity is how many there are.",
+  "context": "Journal window. Link in the message shown after hiding an experience. Leads to the activities in it that still show, where each can be hidden too. quantity is how many there are.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [
+    {
+      "name": "quantity",
+      "type": "cardinal",
+      "numeric_style": "ungrouped"
+    }
+  ],
+  "format_intent": "cardinal",
+  "source_revision": "83b50273079cc4ba5f0177986f3dee5c6e3837b095a7cf976e8840db9344d391",
+  "max_length": 1000,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ],
+  "selector": {
+    "name": "quantity",
+    "type": "cardinal"
+  }
+}

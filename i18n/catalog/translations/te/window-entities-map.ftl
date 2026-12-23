@@ -3408,8 +3408,6 @@ journal.window.facets.experiences.heading = అనుభవాలు
 
 journal.window.facets.experiences.heading.moments = క్షణాలు
 
-journal.window.facets.experiences.hidden.banner = మీరు ఈ అనుభవాన్ని దాచారు. మీరు మళ్ళీ చూపే వరకు ఇది వెతుకులాటలో, కనెక్ట్ అయిన ఏజెంట్‌లకు కనిపించదు.
-
 journal.window.facets.experiences.hidden.footer.count =
     { $quantity ->
         [one] 1 దాచబడింది
@@ -3423,8 +3421,6 @@ journal.window.facets.experiences.hidden.showing.count =
     }
 
 journal.window.facets.experiences.hide.error = ఈ అనుభవాన్ని దాచలేకపోయింది. ఏదీ మారలేదు.
-
-journal.window.facets.experiences.hide.receipt = మీ వ్యూస్, వెతుకులాట, కనెక్ట్ అయిన ఏజెంట్‌ల నుండి దాచబడింది. ఆధారమైన కార్యకలాపాలు అలాగే ఉంటాయి. ఈ అనుభవాన్ని ఎప్పుడైనా మళ్ళీ చూపవచ్చు.
 
 journal.window.facets.experiences.hold.kept = మీరు రాసినట్టే ఉంచబడింది
 

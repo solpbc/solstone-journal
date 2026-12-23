@@ -3725,8 +3725,6 @@ journal.window.facets.experiences.heading = expériences
 
 journal.window.facets.experiences.heading.moments = moments
 
-journal.window.facets.experiences.hidden.banner = tu as masqué cette expérience. elle reste exclue de la recherche et inaccessible aux agents connectés jusqu’à ce que tu l’affiches à nouveau.
-
 journal.window.facets.experiences.hidden.footer.count = { $quantity ->
         [one] { $count } expérience masquée
         [many] { $count } d’expériences masquées
@@ -3740,8 +3738,6 @@ journal.window.facets.experiences.hidden.showing.count = { $quantity ->
     }
 
 journal.window.facets.experiences.hide.error = impossible de masquer cette expérience. rien n’a changé.
-
-journal.window.facets.experiences.hide.receipt = expérience masquée dans tes vues et la recherche, et inaccessible aux agents connectés. les activités qui la composent restent telles quelles. tu peux l’afficher à nouveau à tout moment.
 
 journal.window.facets.experiences.hold.kept = conservé tel que tu l’as écrit
 

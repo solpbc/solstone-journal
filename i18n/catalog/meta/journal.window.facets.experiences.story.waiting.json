@@ -1,0 +1,16 @@
+{
+  "description": "Line in an experience that has no story yet, while writing it is waiting to run. The list of its activities is open below.",
+  "context": "Journal window. Line in an experience that has no story yet, while writing it is waiting to run. The list of its activities is open below.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "8b9d85fcd723a297250216e37785afb1a0c182b8331e31c20ab8515cb9678b72",
+  "max_length": 1000,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

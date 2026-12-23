@@ -3133,8 +3133,6 @@ journal.window.facets.experiences.heading = 经历
 
 journal.window.facets.experiences.heading.moments = 时刻
 
-journal.window.facets.experiences.hidden.banner = 你已隐藏这条经历。在你取消隐藏之前，搜索结果不会显示它，已连接的智能体也无法访问它。
-
 journal.window.facets.experiences.hidden.footer.count = { $quantity ->
     *[other] { $count } 个已隐藏
 }
@@ -3144,8 +3142,6 @@ journal.window.facets.experiences.hidden.showing.count = { $quantity ->
 }
 
 journal.window.facets.experiences.hide.error = 无法隐藏这条经历。没有任何更改。
-
-journal.window.facets.experiences.hide.receipt = 这条经历已隐藏。你的视图和搜索结果不会显示它，已连接的智能体也无法访问它。构成这条经历的活动保持原样，你可以随时取消隐藏。
 
 journal.window.facets.experiences.hold.kept = 按你写的留着
 

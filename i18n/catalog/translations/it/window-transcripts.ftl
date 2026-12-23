@@ -3373,12 +3373,6 @@ journal.window.transcripts.location.only.readings = { $readings_quantity ->
 *[other] questo segmento tiene solo la posizione: { $readings } letture.
 }
 
-journal.window.transcripts.location.row.readings = { $readings_quantity ->
-[one] { $start_time } · 1 lettura
-[many] { $start_time } · { $readings } di letture
-*[other] { $start_time } · { $readings } letture
-}
-
 journal.window.transcripts.location.show.count = { $segments_quantity ->
 [one] mostra 1 segmento di posizione
 [many] mostra { $segments } di segmenti di posizione

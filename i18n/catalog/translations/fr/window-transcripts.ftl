@@ -4172,12 +4172,6 @@ journal.window.transcripts.location.only.readings = { $readings_quantity ->
    *[other] ce segment contient uniquement des données de localisation : { $readings } relevés.
     }
 
-journal.window.transcripts.location.row.readings = { $readings_quantity ->
-    [one] { $start_time } · { $readings } relevé
-    [many] { $start_time } · { $readings } de relevés
-   *[other] { $start_time } · { $readings } relevés
-    }
-
 journal.window.transcripts.location.show.count = { $segments_quantity ->
     [one] afficher { $segments } segment de localisation
     [many] afficher { $segments } de segments de localisation
