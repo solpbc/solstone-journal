@@ -635,6 +635,7 @@ fn chat_pictures_land_with_their_messages_once_and_go_with_the_import() {
     let size = review(journal, &again, SECOND, &both);
     assert_eq!(size["entries"], 0, "{size}");
     assert_eq!(size["ready"], false, "{size}");
+    assert_eq!(size["nothing_new"], true, "{size}");
 
     use solstone_core_import::import_trash::Imports;
     use solstone_core_removals::{Action, Page, Surface};
@@ -843,6 +844,7 @@ fn an_answer_that_adds_nothing_is_saved_and_names_the_chat() {
     export(&file, 9);
     let asked = review(journal, &file, SECOND, ALL);
     assert_eq!(asked["ready"], false);
+    assert_eq!(asked["nothing_new"], false, "a question is waiting");
     let choice = asked["bulk_choices"].as_array().unwrap().last().unwrap();
     let offer = &choice["options"][1];
     // The day depends on the zone of the machine running the test.

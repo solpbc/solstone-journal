@@ -716,6 +716,14 @@
   cursor: progress;
 }
 
+/* Nothing can start yet, and nothing is under way. */
+#importDetailView .import-primary-btn[data-held="true"] {
+  background: var(--hairline-2);
+  color: var(--ink-soft);
+  opacity: 1;
+  cursor: not-allowed;
+}
+
 .import-secondary-btn {
   display: inline-flex;
   align-items: center;

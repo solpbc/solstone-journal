@@ -130,6 +130,7 @@ fn review_counts_and_stale_selection_match_durable_publication() {
     assert_eq!(again["days"], 0);
     assert_eq!(again["estimated_thoughts"], 0);
     assert_eq!(again["ready"], false);
+    assert_eq!(again["nothing_new"], true);
 }
 #[test]
 fn selected_attachment_retention_after_processing_costs_no_thoughts() {

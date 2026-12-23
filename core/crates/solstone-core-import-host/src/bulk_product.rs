@@ -329,8 +329,13 @@ fn review(
         ));
         value["review_lines"] = json!(lines);
     }
-    value["ready"] =
-        json!(available && fits && (any || retention_only) && plans.iter().all(|p| p.ready));
+    let answered = available && fits && plans.iter().all(|p| p.ready);
+    value["ready"] = json!(answered && (any || retention_only));
+    // An unanswered question can still bring something in, whatever else is ready.
+    let waiting = choices
+        .iter()
+        .any(|choice| choice["options"].is_array() && choice["selected"] == "");
+    value["nothing_new"] = json!(answered && !waiting && !any && !retention_only);
     let thinking = solstone_core_import::size::thinking_settings(journal)?;
     value["plan_digest"] = json!(format!(
         "{:x}",

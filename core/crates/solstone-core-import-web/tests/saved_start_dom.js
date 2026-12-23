@@ -412,6 +412,33 @@ module.exports = async function savedStartCases(crateDir) {
     cases += 1;
   }
 
+  // With nothing left to bring in, the review says so, and still offers the choices that could change that.
+  {
+    const file = saved();
+    Object.assign(file.import_json, { source_hint: 'facebook', confirmation_required: true });
+    const size = {
+      schema: 'solstone.import.size.v1', ready: false, nothing_new: true, entries: 0, days: 0, recordings: 0,
+      estimated_thoughts: 0, plan_digest: 'none', review_lines: ['already brought in before: 203'],
+      bulk_choices: [{ key: 'small', label: 'Small', selected: 'no',
+        options: [{ value: 'no', label: 'no' }, { value: 'yes', label: 'yes' }] }],
+    };
+    const { nothing_new, ...more } = size;
+    file.import_json.preview = { token: 'background', size };
+    const h = richHarness(async url => url.endsWith('/preview')
+      ? { preview_token: 'more', size: { ...more, plan_digest: 'more', ready: true, entries: 332, days: 192, recordings: 218 } }
+      : { import_id: file.timestamp });
+    h.render(file);
+    const action = () => h.q('data-saved-start-action');
+    assert.match(h.q('data-saved-start-preview').innerHTML, /nothing new to bring in from this file/);
+    assert.strictEqual(action().getAttribute('data-held'), 'true');
+    const choice = h.q('data-bulk-choice');
+    choice.value = 'yes';
+    await choice.onchange();
+    assert.doesNotMatch(h.q('data-saved-start-preview').innerHTML, /nothing new/);
+    assert.strictEqual(action().getAttribute('data-held'), 'false');
+    cases += 1;
+  }
+
   // Case: Daylio two-page review: page-1 choice preserved on page 2, token dropped, confirm uses new token + full selection.
   {
     const file = saved();

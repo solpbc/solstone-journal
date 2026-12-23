@@ -1083,7 +1083,7 @@
         throw new Error('incomplete review');
       }
       const count = (key, n) => window.JournalI18n.render(key, quantityArgs(n, 'count', 'quantity', n.toLocaleString()));
-      const summary = [
+      const summary = size.nothing_new === true ? strings.nothing_new : [
         count('journal.window.body.count.entry', size.entries),
         count('journal.window.sources.selective.estimate.days', size.days),
         ...(size.estimated_thoughts == null ? [] : [size.estimated_thoughts === 0 ? window.JournalI18n.render('journal.window.import.bulk.thoughts.zero', []) : count('journal.window.sources.selective.estimate.thoughts', size.estimated_thoughts)]),
@@ -1677,6 +1677,7 @@
       }
       writeText(button, label);
       writeAttr(button, 'aria-disabled', String(busy || blocked));
+      writeAttr(button, 'data-held', String(Boolean(blocked && !busy)));
       button.onclick = () => act(button);
 
       const discardBtn = querySlot('[data-saved-start-discard-trigger]');

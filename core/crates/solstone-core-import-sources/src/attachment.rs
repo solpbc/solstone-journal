@@ -55,7 +55,8 @@ pub enum SenseAttachmentFailure {
     /// Vision returned an empty completion string (deterministic in Sense; maps to
     /// `PrepareFailure::DescriptionUnavailable` for legacy `prepare()` callers).
     EmptyVision,
-    /// Host/engine/config blocking hold (`blocking: true` refusals excl. schema validation,
+    /// Host/engine/config blocking hold (`blocking: true` refusals excl. schema validation, a
+    /// local model that is still starting,
     /// `unknown_member`, and `ClientError::Resolve`/`Decode`). Raw file stays intact.
     Blocked { thinking_off: bool },
     /// Required local tool (`solstone-core-pdf` or local OCR runtime) is not installed on
@@ -64,7 +65,8 @@ pub enum SenseAttachmentFailure {
     /// Non-blocking per-image vision refusal (`SchemaValidationFailed`, content/safety block,
     /// HTTP 400, incomplete/budgeted output). Subject to bounded exponential backoff.
     VisionRefused,
-    /// Transient local worker/OCR crash or timeout, network error, or queue/transport timeout.
+    /// Transient local worker/OCR crash or timeout, a local model that is still starting,
+    /// network error, or queue/transport timeout.
     /// Raw file stays intact; never settles permanently.
     Unavailable,
 }
@@ -93,6 +95,10 @@ pub fn classify_vision_refusal(refusal: &RefusedResponse) -> SenseAttachmentFail
     let code = refusal.reason_code.as_ref().map(ReasonCodeValue::as_wire);
     let thinking_off = refusal.reason == RefusalReason::NoEngineConfigured
         || code == Some("thinking_engine_not_chosen");
+    // Loading takes seconds, so it is worth asking again soon.
+    if code.is_some_and(solstone_core_depict::local_model_starting) {
+        return SenseAttachmentFailure::Unavailable;
+    }
     if refusal.blocking || thinking_off {
         return SenseAttachmentFailure::Blocked { thinking_off };
     }
@@ -1264,7 +1270,13 @@ mod tests {
             let resp =
                 solstone_core_generate::decode_one_shot_response(&payload.to_string()).unwrap();
             let got = classify_vision_response(Ok(resp)).unwrap_err();
-            if blocking || code == "thinking_engine_not_chosen" {
+            if solstone_core_depict::local_model_starting(code) {
+                assert_eq!(
+                    got,
+                    SenseAttachmentFailure::Unavailable,
+                    "starting code {code}"
+                );
+            } else if blocking || code == "thinking_engine_not_chosen" {
                 assert_eq!(
                     got,
                     SenseAttachmentFailure::Blocked {
