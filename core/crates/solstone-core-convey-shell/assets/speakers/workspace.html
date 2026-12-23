@@ -2088,6 +2088,9 @@ function speakersContext(route) {
   };
 }
 
+// The address whose state the view on the page has.
+let stateHeld = '';
+
 function stateUrl(context) {
   const params = new URLSearchParams();
   if (context.speakerFilter) params.set('speaker', context.speakerFilter);
@@ -7453,14 +7456,14 @@ function mountSpeakers(ctx) {
   const page = {
     context: speakersContext(ctx.route),
     state: null,
-    stateFor: '',
     // The state read, once per arrival. A day step keeps it, unless the
     // address it moves to filters by another speaker.
     loadState() {
-      page.stateFor = stateUrl(page.context);
-      page.state = ctx.read(page.stateFor, { fresh: true });
-      page.state.catch(() => {});
-      return page.state;
+      const url = stateUrl(page.context);
+      const state = page.state = ctx.read(url, { fresh: true });
+      stateHeld = '';
+      state.then(() => { if (page.state === state && !ctx.disposed) stateHeld = url; }, () => {});
+      return state;
     },
   };
   const isDay = page.context.isDay;
@@ -7480,6 +7483,7 @@ function mountSpeakers(ctx) {
     else runOverview(run, page);
   }
   ctx.onDispose(end);
+  ctx.onDispose(() => { stateHeld = ''; });
   // Each entry keeps the scroll it was left at, whichever way it was left.
   ctx.on(window, 'scroll', () => {
     if (SPEAKERS_PATH.test(window.location.pathname)) rememberOwnScroll(window.scrollY || 0);
@@ -7495,7 +7499,7 @@ function mountSpeakers(ctx) {
       page.refocus = root.contains(document.activeElement);
       end();
       page.context = speakersContext(ctx.route);
-      if (stateUrl(page.context) !== page.stateFor) page.loadState();
+      if (stateUrl(page.context) !== stateHeld) page.loadState();
       root.innerHTML = shipped;
       root.hidden = true;
       window.DateNav?.setDay?.(params.day);
@@ -7505,11 +7509,12 @@ function mountSpeakers(ctx) {
 }
 
 // The overview's cards each say how their own read goes, so they wait for none
-// of them. A day is its list of recordings.
+// of them. A day is its list of recordings. A step to another day keeps the state
+// the view on the page has.
 async function speakersNeeds(route, read) {
   const context = speakersContext(route);
   await Promise.all([
-    read(stateUrl(context)),
+    stateUrl(context) !== stateHeld && read(stateUrl(context)),
     context.isDay && read(segmentsUrl(context, SEGMENT_PAGE, 0)),
   ]);
 }
