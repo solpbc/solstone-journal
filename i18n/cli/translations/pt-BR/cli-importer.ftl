@@ -338,7 +338,7 @@ journal.cli.doctor.backup.history.unknown = última cópia bem-sucedida desconhe
 
 journal.cli.doctor.backup.invalid.history = backup ativado; estado registrado indisponível; { $history }
 
-journal.cli.doctor.backup.paused.history = backup em pausa por você desde { $date }; { $history }
+journal.cli.doctor.backup.paused.history = backup pausado por você desde { $date }; { $history }
 
 journal.cli.doctor.backup.snapshot.unknown = desconhecido
 
@@ -934,7 +934,7 @@ journal.cli.doctor.service.restart.attempts = { $quantity ->
 
 journal.cli.doctor.service.running.logs = execute { $logs_command }
 
-journal.cli.doctor.service.running.pid.invalid = o PID do filho da sonda não cabe em um ID de grupo de processos
+journal.cli.doctor.service.running.pid.invalid = o PID do filho da sondagem não cabe em um ID de grupo de processos
 
 journal.cli.doctor.service.running.registration.no.reader = não há um leitor para o registro do serviço
 
@@ -1216,7 +1216,7 @@ journal.cli.doctor.vad.missing = o binário do auxiliar { $vad } está faltando:
 
 journal.cli.doctor.vad.parent = o executável atual não tem diretório pai para a consulta do auxiliar { $vad }
 
-journal.cli.doctor.vad.probe.log = falha na sonda do auxiliar { $vad }: { $error }
+journal.cli.doctor.vad.probe.log = falha na sondagem do auxiliar { $vad }: { $error }
 
 journal.cli.doctor.vad.ready = o auxiliar { $vad } pode ser iniciado (contrato de uso com stdin fechado)
 
@@ -1284,7 +1284,7 @@ journal.cli.importer.arg.unrecognized = argumentos não reconhecidos: { $argumen
 
 journal.cli.importer.arg.usage = usage: solstone journal importer [-h] [options] media [timestamp]
 
-journal.cli.importer.audio.archive.admitted.line1 = arquivo { $run_id }: { $members }, { $source_bytes }, { $days }, { $tiles }
+journal.cli.importer.audio.archive.admitted.line1 = acervo de áudio { $run_id }: { $members }, { $source_bytes }, { $days }, { $tiles }
 
 journal.cli.importer.audio.archive.changed = o acervo de áudio mudou depois da prévia; veja a prévia novamente
 
@@ -1324,13 +1324,13 @@ journal.cli.importer.audio.archive.zone.changed = o fuso horário mudou depois d
 
 journal.cli.importer.audio.complete = Importação genérica de áudio concluída: { $outcome }
 
-journal.cli.importer.audio.dropped.notice = não foi possível importar parte desta gravação: o trecho { $ranges } da gravação. as outras partes estão no seu diário, e importar o arquivo novamente as adicionaria uma segunda vez.
+journal.cli.importer.audio.dropped.notice = não foi possível importar parte desta gravação: { $ranges } após o início. as outras partes estão no seu diário, e importar o arquivo novamente as adicionaria uma segunda vez.
 
 journal.cli.importer.audio.dropped.range = { $start } a { $end }
 
 journal.cli.importer.audio.failed = falha na importação de áudio: { $error }
 
-journal.cli.importer.audio.manifest.failed = a importação de áudio foi salva no seu diário, mas não foi possível marcar este arquivo como importado, então importá-lo novamente a adicionaria uma segunda vez: { $error }
+journal.cli.importer.audio.manifest.failed = a importação de áudio foi salva no seu diário, mas não foi possível marcar este arquivo como importado, então importá-lo novamente o adicionaria uma segunda vez: { $error }
 
 journal.cli.importer.audio.processing.failed = falha no processamento da importação de áudio: { $segments }
 
@@ -1880,7 +1880,7 @@ journal.cli.importer.help.opt.deterministic.line2 = { $indent }em vez de falhar
 
 journal.cli.importer.help.opt.dry.run = { $indent }--dry-run             Mostrar o que seria importado sem gravar no diário
 
-journal.cli.importer.help.opt.facet.line1 = { $indent }--facet FACET         Arquivar este acervo de áudio ou de texto, ou esta importação de dados do corpo, em FACET,
+journal.cli.importer.help.opt.facet.line1 = { $indent }--facet FACET         Arquivar este arquivo de áudio ou de texto, ou esta importação de dados do corpo, em FACET,
 
 journal.cli.importer.help.opt.facet.line2 = { $indent }uma das suas facetas que não estão em pausa, em vez de deixar seu diário escolher
 
@@ -3304,7 +3304,7 @@ journal.cli.setup.path.manual = path: não foi possível adicionar ~/.local/bin 
 
 journal.cli.setup.path.windows = Os pacotes do Windows expõem o solstone diretamente; nenhum script de encapsulamento POSIX de PATH foi instalado.
 
-journal.cli.setup.plan.brain = definiria a faixa do provedor local, se este computador puder rodar o modelo local, e faria a inicialização dela se nada impedir
+journal.cli.setup.plan.brain = definiria a faixa do provedor local, se este computador pudesse rodar o modelo local, e faria a inicialização dela se nada impedisse
 
 journal.cli.setup.plan.doctor = executaria: { $binary } journal doctor --readiness
 
@@ -3739,7 +3739,7 @@ journal.cli.think.plan.cadence.fire.record = roda  { $name } — janela: { $segm
 
 journal.cli.think.plan.cadence.idle = nada  { $name } — nenhum trabalho novo desde a última execução do ciclo
 
-journal.cli.think.plan.cadence.skip = pula  { $name } — o intervalo ainda não passou ({ $seconds }s < { $minutes }min)
+journal.cli.think.plan.cadence.skip = pula  { $name } — o intervalo ainda não passou ({ $seconds } s < { $minutes } min)
 
 journal.cli.think.plan.day = Dia { $day }
 
@@ -3902,13 +3902,13 @@ journal.cli.think.retry.raw.parent.missing = a saída nativa não tem pai
 
 journal.cli.think.retry.raw.permission.unused = o processo de escrita nativo não consumiu a permissão de nova tentativa
 
-journal.cli.think.retry.raw.receipt.changed = o comprovante final nativo mudou
+journal.cli.think.retry.raw.receipt.changed = os indícios finais nativos mudaram
 
-journal.cli.think.retry.raw.receipt.missing = o comprovante final nativo está faltando
+journal.cli.think.retry.raw.receipt.missing = os indícios finais nativos estão faltando
 
-journal.cli.think.retry.raw.receipt.unpublished = o processo de escrita nativo não publicou o comprovante final desta nova tentativa
+journal.cli.think.retry.raw.receipt.unpublished = o processo de escrita nativo não publicou os indícios finais desta nova tentativa
 
-journal.cli.think.retry.raw.receipt.unreadable = o comprovante final nativo está ilegível
+journal.cli.think.retry.raw.receipt.unreadable = os indícios finais nativos estão ilegíveis
 
 journal.cli.think.retry.raw.record.malformed = o registro de processamento nativo está malformado
 
@@ -3946,7 +3946,7 @@ journal.cli.think.sense.config.concurrency = sense: { $handler }.{ $setting } in
 
 journal.cli.think.sense.config.read = sense: configuração do diário indisponível: { $error }
 
-journal.cli.think.sense.config.runtime = sense: { $handler }.{ $setting } inválido; usando o padrão de { $seconds }s
+journal.cli.think.sense.config.runtime = sense: { $handler }.{ $setting } inválido; usando o padrão de { $seconds } s
 
 journal.cli.think.sense.conflict = { $sense_batch_flag } é incompatível com { $options }
 
@@ -4092,7 +4092,7 @@ journal.cli.think.sense.worker.survivors = sense: process-tree-not-reaped handle
 
 journal.cli.think.sense.worker.termination = sense: falha no encerramento gerenciado handler={ $handler }: { $error }
 
-journal.cli.think.sense.worker.timeout = { $handler } watchdog_timeout depois de { $seconds }s
+journal.cli.think.sense.worker.timeout = { $handler } watchdog_timeout depois de { $seconds } s
 
 journal.cli.think.sense.worker.watchdog = falha no watchdog ou na espera pelo processo
 

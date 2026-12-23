@@ -161,7 +161,7 @@ journal.window.export.disambig.backup = backup: cópias criptografadas contínua
 
 journal.window.export.disambig.export = exportar: um ZIP portátil e avulso deste diário, incluindo suas configurações e credenciais.
 
-journal.window.export.disambig.merge = mesclar: junte dias, entidades, facetas e importações de outro diário neste aqui, sem alterar as configurações e conexões deste diário. comece pela tela de importações.
+journal.window.export.disambig.merge = mesclar: junte dias, entidades, facetas e importações de outro diário neste aqui, sem alterar as configurações e conexões deste diário. comece pela página de importações.
 
 journal.window.export.disambig.summary = exportar, fazer backup ou mesclar?
 
@@ -361,7 +361,7 @@ journal.window.export.space.both.title = não há espaço livre suficiente no { 
 
 journal.window.export.space.choose.another = escolher outro local
 
-journal.window.export.space.cli.macos = no menu journal do app do diário, no mac onde seu diário é executado, escolha abrir terminal de administrador e execute (isso grava direto no disco externo, sem preparar uma segunda cópia no computador do seu diário):
+journal.window.export.space.cli.macos = no menu journal do app do diário, no mac onde seu diário é executado, escolha abrir o terminal de administrador e execute (isso grava direto no disco externo, sem preparar uma segunda cópia no computador do seu diário):
 
 journal.window.export.space.cli.other = em um terminal no computador onde seu diário é executado, execute (isso grava direto no disco externo, sem preparar uma segunda cópia no computador do seu diário):
 
@@ -986,7 +986,7 @@ journal.window.health.integrity.badge.unavailable = indisponível
 
 journal.window.health.integrity.check.failed = não foi possível executar a verificação de integridade agora. tente novamente.
 
-journal.window.health.integrity.coverage.body = verifica as configurações, os registros de entidades e facetas desativadas, as definições de facetas, os arquivos de transcrição e de registro salvos, linha por linha, o estado do índice de busca, os arquivos de entrada separados, o espaço em disco e se os arquivos originais esperados estão presentes e não estão vazios. execute "verificar arquivos originais" para conferir os checksums salvos no disco.
+journal.window.health.integrity.coverage.body = verifica as configurações, os registros aposentados de entidades e facetas, as definições de facetas, os arquivos de transcrição e de registro salvos, linha por linha, o estado do índice de busca, os arquivos de entrada separados, o espaço em disco e se os arquivos originais esperados estão presentes e não estão vazios. execute "verificar arquivos originais" para conferir os checksums salvos no disco.
 
 journal.window.health.integrity.coverage.trigger = o que esta verificação abrange
 
@@ -2875,9 +2875,9 @@ journal.window.home.briefing.expected.time = o texto gerado de ontem costuma fic
 
 journal.window.home.briefing.late.hour.count =
     { $quantity ->
-        [one] já são { $hours } h de atraso.
-        [many] já são { $hours } h de atraso.
-       *[other] já são { $hours } h de atraso.
+        [one] está com { $hours } h de atraso.
+        [many] está com { $hours } h de atraso.
+       *[other] está com { $hours } h de atraso.
     }
 
 journal.window.home.briefing.written.timestamp = gerado às { $written_at }
@@ -4385,7 +4385,7 @@ journal.window.home.window.explanation.finish.setting.up.local.thinking = conclu
 
 journal.window.home.window.explanation.finish.setting.up.your.own.model = conclua a configuração do seu próprio modelo
 
-journal.window.home.window.explanation.no.narrative.yet.one.will.appear = ainda não há relato. um vai aparecer depois que algum áudio entrar no seu diário.
+journal.window.home.window.explanation.no.narrative.yet.one.will.appear = ainda não há relato. um relato vai aparecer depois que algum áudio entrar no seu diário.
 
 journal.window.home.window.explanation.queued.work.status.is.unavailable.right = o estado do trabalho na fila está indisponível agora.
 
@@ -4571,7 +4571,7 @@ journal.window.view.map.description = onde você esteve, dia a dia, e os lugares
 
 journal.window.view.map.label = mapa
 
-journal.window.view.map.source = do app solstone no seu celular, depois que a localização estiver ligada nele
+journal.window.view.map.source = do app solstone no seu celular, depois que a localização estiver ativada nele
 
 journal.window.view.memories.description = fotos, conversas e lugares de um dia no seu diário
 

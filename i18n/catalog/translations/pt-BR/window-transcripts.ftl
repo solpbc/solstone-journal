@@ -8,7 +8,7 @@ journal.setup.folder.title = pasta do diário
 
 journal.setup.help.text = travou em alguma coisa ou tem uma pergunta?
 
-journal.setup.identity.ca.invalid = AC local inválida: { $detail }
+journal.setup.identity.ca.invalid = CA local inválida: { $detail }
 
 journal.setup.identity.ca.randomness.unavailable = CSPRNG do sistema indisponível
 
@@ -28,15 +28,15 @@ journal.setup.identity.mark.jid.invalid = ID do diário inválido: { $detail }
 
 journal.setup.identity.no.candidate = não existe nenhuma identidade de link candidata preparada
 
-journal.setup.identity.program.folder = Reinstalar ou desinstalar remove esta pasta do programa. Escolha um local para o diário fora dela. Se o seu diário já estiver ali, encerre o app do diário. Se a configuração inicial terminou, execute `solstone journal service stop`, depois `solstone journal service uninstall` e aguarde a conclusão. Mova a pasta inteira do diário para fora da pasta do programa antes de reinstalar ou desinstalar e, em seguida, selecione o novo local com `solstone journal setup --accept-existing-journal --journal "D:\journal"`, substituindo D:\journal pelo novo local.
+journal.setup.identity.program.folder = Reinstalar ou desinstalar remove esta pasta do programa. Escolha um local para o diário fora dela. Se o seu diário já estiver ali, encerre o app do diário. Se a configuração inicial terminou, execute `solstone journal service stop`, depois `solstone journal service uninstall` e aguarde até concluir com sucesso. Mova a pasta inteira do diário para fora da pasta do programa antes de reinstalar ou desinstalar e, em seguida, selecione o novo local com `solstone journal setup --accept-existing-journal --journal "D:\journal"`, substituindo D:\journal pelo novo local.
 
 journal.setup.identity.recover = não foi possível verificar esta instalação.{ $paragraph }detalhes: { $error }{ $paragraph }para recuperar, pare o serviço, remova os artefatos de configuração desta instalação e execute `{ $setup }` novamente:{ $stop_service }{ $steps }{ $paragraph }o seu diário em si não foi alterado. nenhum deles guarda as suas lembranças.
 
 journal.setup.identity.spki.invalid = SPKI do diário inválido: { $detail }
 
-journal.setup.identity.state.ca.bundle.is.not.a.directory = estado inválido do link local: o pacote de AC não é um diretório
+journal.setup.identity.state.ca.bundle.is.not.a.directory = estado inválido do link local: o pacote de CA não é um diretório
 
-journal.setup.identity.state.candidate.ca.is.not.a.directory = estado inválido do link local: a AC candidata não é um diretório
+journal.setup.identity.state.candidate.ca.is.not.a.directory = estado inválido do link local: a CA candidata não é um diretório
 
 journal.setup.identity.state.candidate.cert.pem = estado inválido do link local: { $candidate_cert }: { $error }
 
@@ -50,7 +50,7 @@ journal.setup.identity.state.identity.directory = estado inválido do link local
 
 journal.setup.identity.state.private.pem = estado inválido do link local: { $key_file }: { $error }
 
-journal.setup.identity.state.state.instance.id.does.not.match.the.ca.public.key = estado inválido do link local: o { $identity_key } do estado não corresponde à chave pública da AC
+journal.setup.identity.state.state.instance.id.does.not.match.the.ca.public.key = estado inválido do link local: o { $identity_key } do estado não corresponde à chave pública da CA
 
 journal.setup.identity.state.state.json = estado inválido do link local: { $state_file }: { $error }
 
@@ -1019,7 +1019,7 @@ journal.window.map.visible.text.a.hidden.place.is.off.the = um lugar oculto fica
 
 journal.window.map.visible.text.a.night.counts.in.an.area = uma noite conta em uma área quando uma visita ali cobre pelo menos duas horas entre 22:00 e 06:00.
 
-journal.window.map.visible.text.a.place.is.a.spot.your = um lugar é um ponto em que o seu celular informou uma visita, ou em que houve uma estadia, em duas datas diferentes, próximas o bastante para ser um mesmo ponto. uma localização aproximada nunca cria um lugar.
+journal.window.map.visible.text.a.place.is.a.spot.your = um lugar é um ponto em que o seu celular informou uma visita, ou em que houve uma estadia, em duas datas diferentes, perto o bastante para ser um mesmo ponto. uma localização aproximada nunca cria um lugar.
 
 journal.window.map.visible.text.a.place.lasts.as.long.as = um lugar dura enquanto durar um segmento de onde ele veio. exclua esses segmentos nas transcrições e o lugar, e o nome dele, também somem.
 
@@ -1515,19 +1515,19 @@ journal.window.search.count.results.across.days = { $match_quantity ->
 
 journal.window.search.count.results.shown.for.day = { $match_quantity ->
     [one] { $shown_quantity ->
-        [one] mostrando { $shown_count } de { $match_count } correspondência deste dia.
-        [many] mostrando { $shown_count } de { $match_count } correspondência deste dia.
-       *[other] mostrando { $shown_count } de { $match_count } correspondência deste dia.
+        [one] mostrando { $shown_count } mais relevante de { $match_count } correspondência deste dia.
+        [many] mostrando as { $shown_count } mais relevantes de { $match_count } correspondência deste dia.
+       *[other] mostrando as { $shown_count } mais relevantes de { $match_count } correspondência deste dia.
     }
     [many] { $shown_quantity ->
-        [one] mostrando { $shown_count } de { $match_count } de correspondências deste dia.
-        [many] mostrando { $shown_count } de { $match_count } de correspondências deste dia.
-       *[other] mostrando { $shown_count } de { $match_count } de correspondências deste dia.
+        [one] mostrando { $shown_count } mais relevante de { $match_count } de correspondências deste dia.
+        [many] mostrando as { $shown_count } mais relevantes de { $match_count } de correspondências deste dia.
+       *[other] mostrando as { $shown_count } mais relevantes de { $match_count } de correspondências deste dia.
     }
    *[other] { $shown_quantity ->
-        [one] mostrando { $shown_count } de { $match_count } correspondências deste dia.
-        [many] mostrando { $shown_count } de { $match_count } correspondências deste dia.
-       *[other] mostrando { $shown_count } de { $match_count } correspondências deste dia.
+        [one] mostrando { $shown_count } mais relevante de { $match_count } correspondências deste dia.
+        [many] mostrando as { $shown_count } mais relevantes de { $match_count } correspondências deste dia.
+       *[other] mostrando as { $shown_count } mais relevantes de { $match_count } correspondências deste dia.
     }
 }
 
@@ -2455,7 +2455,7 @@ journal.window.transcripts.folder.summary.one.details = 1 arquivo · apenas deta
 
 journal.window.transcripts.folder.verb.added = adicionado
 
-journal.window.transcripts.folder.verb.edited = editada
+journal.window.transcripts.folder.verb.edited = editado
 
 journal.window.transcripts.folder.verb.removed = removido
 
@@ -2733,9 +2733,9 @@ journal.window.transcripts.moment.stack.screenshots = { $count_quantity ->
    *[other] { $count } capturas de tela
 }
 
-journal.window.transcripts.notice.age.days = { $count }d
+journal.window.transcripts.notice.age.days = { $count } d
 
-journal.window.transcripts.notice.age.hours = { $count }h
+journal.window.transcripts.notice.age.hours = { $count } h
 
 journal.window.transcripts.notice.age.minutes = { $count } min
 

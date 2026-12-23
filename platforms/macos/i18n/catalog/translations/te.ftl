@@ -202,7 +202,7 @@ journal.mac.health.check.microphone = మైక్రోఫోన్
 
 journal.mac.health.check.screen.recording = స్క్రీన్ రికార్డింగ్
 
-journal.mac.health.check.unknown.checking.permissions = తెలియదు, అనుమతులు సరిచూస్తోంది
+journal.mac.health.check.unknown.checking.permissions = తెలియదు, అనుమతులను తనిఖీ చేస్తోంది
 
 journal.mac.health.microphone.permission.help = System Settings › Privacy & Security తెరిచి, { $product } కోసం Microphone అనుమతించండి
 
@@ -328,9 +328,9 @@ journal.mac.settings.stop = ఆపండి
 
 journal.mac.settings.the.journal.app.is.available = జర్నల్ యాప్ { $version } అందుబాటులో ఉంది.
 
-journal.mac.settings.the.journal.update.check.failed = జర్నల్ అప్‌డేట్‌లు ఉన్నాయో లేదో సరిచూడడం సాధ్యం కాలేదు.
+journal.mac.settings.the.journal.update.check.failed = జర్నల్ అప్‌డేట్‌ల తనిఖీ విఫలమైంది.
 
-journal.mac.settings.update.failed.with.version = అప్‌డేట్‌లు ఉన్నాయో లేదో సరిచూడడం సాధ్యం కాలేదు. జర్నల్ యాప్ { $version } ఇంతకుముందు కనిపించింది.
+journal.mac.settings.update.failed.with.version = అప్‌డేట్‌ల తనిఖీ విఫలమైంది. జర్నల్ యాప్ { $version } ఇంతకుముందు కనిపించింది.
 
 journal.mac.settings.update.needs.attention = అప్‌డేట్‌కు శ్రద్ధ కావాలి
 
@@ -486,7 +486,7 @@ journal.mac.location.show.in.finder = Finder లో చూపండి
 journal.mac.setup.handoff.choice = జర్నల్‌లను మార్చడానికి, { $product } యాప్‌లో సెటప్ పూర్తి చేయండి లేదా ఆ దశను దాటవేయండి. మీరు యాప్‌ను తర్వాత పరికరాలు విభాగంలో పెయిరింగ్ చేయవచ్చు.
 journal.mac.setup.handoff.claimed = { $product } యాప్‌లో సెటప్ ఇప్పటికే స్టార్ట్ అయింది. పూర్తి చేయడానికి దాన్ని తెరవండి.
 journal.mac.setup.handoff.dismiss = యాప్ సెటప్ దాటవేయండి
-journal.mac.setup.handoff.dismiss.failed = యాప్ సెటప్ దాటవేయడం సాధ్యం కాలేదు. సెటప్ సరిచూడటానికి జర్నల్ యాప్‌ను క్విట్ చేసి మళ్ళీ తెరవండి.
+journal.mac.setup.handoff.dismiss.failed = యాప్ సెటప్ దాటవేయడం సాధ్యం కాలేదు. సెటప్‌ను తనిఖీ చేయడానికి జర్నల్ యాప్‌ను క్విట్ చేసి మళ్ళీ తెరవండి.
 journal.mac.setup.handoff.later = మీరు { $product } యాప్‌ను తర్వాత పరికరాలు విభాగంలో పెయిరింగ్ చేయవచ్చు.
 journal.mac.setup.handoff.locked = జర్నల్‌లను మార్చే ముందు { $product } యాప్‌లో సెటప్ పూర్తి చేయండి.
 

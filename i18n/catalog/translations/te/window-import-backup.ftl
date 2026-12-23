@@ -174,13 +174,13 @@ journal.window.backup.copy.action.labels.cancel = రద్దు చేయం�
 
 journal.window.backup.copy.action.labels.change.destination = గమ్యం మార్చండి
 
-journal.window.backup.copy.action.labels.check.cleanup = మళ్ళీ సరిచూడండి
+journal.window.backup.copy.action.labels.check.cleanup = మళ్ళీ తనిఖీ చేయండి
 
 journal.window.backup.copy.action.labels.cleanup.blocked = జర్నల్ పని ఆగిందో లేదో నిర్ధారించలేకపోయాం. బ్యాకప్ చర్యలు కొనసాగాలంటే ఆ పని ఆగాలి.
 
-journal.window.backup.copy.action.labels.cleanup.checking = బ్యాకప్ అందుబాటులో ఉందో లేదో సరిచూస్తోంది…
+journal.window.backup.copy.action.labels.cleanup.checking = బ్యాకప్ అందుబాటులో ఉందో లేదో తనిఖీ చేస్తోంది…
 
-journal.window.backup.copy.action.labels.cleanup.contended = ఒక క్షణంలో మళ్ళీ సరిచూడండి.
+journal.window.backup.copy.action.labels.cleanup.contended = ఒక క్షణంలో మళ్ళీ తనిఖీ చేయండి.
 
 journal.window.backup.copy.action.labels.cleanup.waiting = బ్యాకప్ చర్యలు వేచి ఉన్నాయి
 
@@ -224,11 +224,11 @@ journal.window.backup.copy.confirm.escape = కీని మళ్ళీ చూ�
 
 journal.window.backup.copy.confirm.prompt = ఇప్పుడే నమోదు చేసిన రికవరీ కీని ఇవ్వండి.
 
-journal.window.backup.copy.destination.edit.checking = గమ్యం సరిచూస్తోంది…
+journal.window.backup.copy.destination.edit.checking = గమ్యాన్ని తనిఖీ చేస్తోంది…
 
 journal.window.backup.copy.destination.edit.confirm.action = కొత్త గమ్యం ఉపయోగించండి
 
-journal.window.backup.copy.destination.edit.confirm.days.unavailable = మీ జర్నల్‌లోని ఎన్ని రోజులు ఆ బ్యాకప్‌లో మాత్రమే ఉన్నాయో ఇప్పుడు సరిచూడలేం.
+journal.window.backup.copy.destination.edit.confirm.days.unavailable = మీ జర్నల్‌లోని ఎన్ని రోజులు ఆ బ్యాకప్‌లో మాత్రమే ఉన్నాయో ఇప్పుడు తనిఖీ చేయలేం.
 
 journal.window.backup.copy.destination.edit.confirm.lead = మీ ప్రస్తుత బ్యాకప్ అక్కడే ఉంటుంది. దానిలో ఏమీ మారదు. గమ్యం మార్చాక మీ జర్నల్ అక్కడ బ్యాకప్ చేయదు, అక్కడి నుంచి రీస్టోర్ చేయదు.
 
@@ -356,7 +356,7 @@ journal.window.backup.copy.management.destructive.action = బ్యాకప్
 
 journal.window.backup.copy.management.destructive.caption = ఇది మీ ఎన్‌క్రిప్ట్ చేసిన బ్యాకప్‌ను తొలగిస్తుంది. ఇక కొత్త బ్యాకప్‌లు తయారు కావు. మీ జర్నల్‌లో ఏమీ మారదు.
 
-journal.window.backup.copy.management.pause.caption = మీరు కొనసాగించే వరకు బ్యాకప్‌లు, నమూనా సరిచూపులు, క్లీనప్, మీడియా బయటికి తరలింపు ఆగుతాయి. మీ బ్యాకప్, కీలు, చరిత్ర అలాగే ఉంటాయి.
+journal.window.backup.copy.management.pause.caption = మీరు కొనసాగించే వరకు బ్యాకప్‌లు, నమూనా తనిఖీలు, క్లీనప్, మీడియా బయటికి తరలింపు ఆగుతాయి. మీ బ్యాకప్, కీలు, చరిత్ర అలాగే ఉంటాయి.
 
 journal.window.backup.copy.management.pause.title = బ్యాకప్ పాజ్ చేయండి
 
@@ -422,11 +422,11 @@ journal.window.backup.copy.management.teardown.confirm.action = బ్యాక�
 
 journal.window.backup.copy.management.teardown.confirm.prompt = నిర్ధారించడానికి delete అని టైప్ చేయండి
 
-journal.window.backup.copy.management.teardown.gate.hosted.unavailable.lead = పాత అసలు ప్రతులు ఈ బ్యాకప్‌లో మాత్రమే ఉన్నాయేమో మీ జర్నల్ సరిచూడలేకపోయింది. ఏదైనా తొలగించే ముందు మీ జర్నల్ మళ్ళీ సరిచూస్తుంది. అక్కడ మాత్రమే ఉన్నవి ఏవైనా ఉంటే, లేదా అప్పటికీ సరిచూడలేకపోతే, అది ఆగుతుంది. లేకపోతే, ఇది మీ ఎన్‌క్రిప్ట్ చేసిన బ్యాకప్‌ను శాశ్వతంగా తొలగిస్తుంది, కొత్త బ్యాకప్‌లు ఆగుతాయి. మీ జర్నల్ అలాగే ఉంటుంది. ఈ బ్యాకప్‌ను ఇక్కడ తొలగిస్తే సేవల పోర్టల్‌లో ఏదీ మారదు.
+journal.window.backup.copy.management.teardown.gate.hosted.unavailable.lead = పాత అసలు ప్రతులు ఈ బ్యాకప్‌లో మాత్రమే ఉన్నాయేమో మీ జర్నల్ తనిఖీ చేయలేకపోయింది. ఏదైనా తొలగించే ముందు మీ జర్నల్ మళ్ళీ తనిఖీ చేస్తుంది. అక్కడ మాత్రమే ఉన్నవి ఏవైనా ఉంటే, లేదా అప్పటికీ తనిఖీ చేయలేకపోతే, అది ఆగుతుంది. లేకపోతే, ఇది మీ ఎన్‌క్రిప్ట్ చేసిన బ్యాకప్‌ను శాశ్వతంగా తొలగిస్తుంది, కొత్త బ్యాకప్‌లు ఆగుతాయి. మీ జర్నల్ అలాగే ఉంటుంది. ఈ బ్యాకప్‌ను ఇక్కడ తొలగిస్తే సేవల పోర్టల్‌లో ఏదీ మారదు.
 
 journal.window.backup.copy.management.teardown.gate.hosted.zero.lead = ఇది మీ ఎన్‌క్రిప్ట్ చేసిన బ్యాకప్‌ను శాశ్వతంగా తొలగిస్తుంది. కొత్త బ్యాకప్‌లు ఆగుతాయి. మీ జర్నల్ అలాగే ఉంటుంది. ఈ బ్యాకప్‌ను ఇక్కడ తొలగిస్తే సేవల పోర్టల్‌లో ఏదీ మారదు.
 
-journal.window.backup.copy.management.teardown.gate.unavailable.lead = పాత అసలు ప్రతులు ఈ బ్యాకప్‌లో మాత్రమే ఉన్నాయో లేదో మీ జర్నల్ సరిచూడలేకపోయింది. ఏదైనా తొలగించే ముందు మీ జర్నల్ మళ్ళీ సరిచూస్తుంది. అక్కడ మాత్రమే ఉన్నవి ఏవైనా ఉంటే, లేదా అప్పటికీ సరిచూడలేకపోతే, అది ఆగుతుంది. లేకపోతే, ఇది మీ ఎన్‌క్రిప్ట్ చేసిన బ్యాకప్‌ను తొలగిస్తుంది, ఇక కొత్త బ్యాకప్‌లు తయారు కావు. అయితే పాత వెర్షన్‌లు లేదా లాక్ చేసిన కాపీలు మీరు అక్కడ తొలగించే వరకు మీ నిల్వ ప్రొవైడర్ వద్ద ఉండవచ్చు. మీ జర్నల్‌లో ఏమీ మారదు.
+journal.window.backup.copy.management.teardown.gate.unavailable.lead = పాత అసలు ప్రతులు ఈ బ్యాకప్‌లో మాత్రమే ఉన్నాయో లేదో మీ జర్నల్ తనిఖీ చేయలేకపోయింది. ఏదైనా తొలగించే ముందు మీ జర్నల్ మళ్ళీ తనిఖీ చేస్తుంది. అక్కడ మాత్రమే ఉన్నవి ఏవైనా ఉంటే, లేదా అప్పటికీ తనిఖీ చేయలేకపోతే, అది ఆగుతుంది. లేకపోతే, ఇది మీ ఎన్‌క్రిప్ట్ చేసిన బ్యాకప్‌ను తొలగిస్తుంది, ఇక కొత్త బ్యాకప్‌లు తయారు కావు. అయితే పాత వెర్షన్‌లు లేదా లాక్ చేసిన కాపీలు మీరు అక్కడ తొలగించే వరకు మీ నిల్వ ప్రొవైడర్ వద్ద ఉండవచ్చు. మీ జర్నల్‌లో ఏమీ మారదు.
 
 journal.window.backup.copy.management.teardown.gate.zero.lead = ఇది మీ ఎన్‌క్రిప్ట్ చేసిన బ్యాకప్‌ను తొలగిస్తుంది. ఇక కొత్త బ్యాకప్‌లు తయారు కావు. పాత వెర్షన్‌లు లేదా లాక్ చేసిన కాపీలు మీరు అక్కడ తొలగించే వరకు మీ స్టోరేజ్ ప్రొవైడర్ వద్ద ఉండవచ్చు. మీ జర్నల్‌లో ఏమీ మారదు.
 
@@ -436,7 +436,7 @@ journal.window.backup.copy.management.teardown.restore.first.action = ముం�
 
 journal.window.backup.copy.offload.action.error = మీడియా బయటికి తరలింపు పూర్తి కాలేదు. బ్యాకప్ సెటప్ సరిచూసి మళ్ళీ ప్రయత్నించండి.
 
-journal.window.backup.copy.offload.actions.check.preparation = సిద్ధతను సరిచూడండి
+journal.window.backup.copy.offload.actions.check.preparation = సిద్ధతను తనిఖీ చేయండి
 
 journal.window.backup.copy.offload.actions.disable = మీడియా బయటికి తరలించడం ఆఫ్ చేయండి
 
@@ -512,15 +512,15 @@ journal.window.backup.copy.offload.paused.enable.note = మీడియా బ�
 
 journal.window.backup.copy.offload.paused.note = మీడియా బయటికి తరలింపు బ్యాకప్‌తో పాటు పాజ్ అయి ఉంది. మీరు కొనసాగించే వరకు మీ జర్నల్ కంప్యూటర్ నుండి మీడియా వెళ్ళదు.
 
-journal.window.backup.copy.offload.preparation.checking = సిద్ధతను సరిచూస్తోంది…
+journal.window.backup.copy.offload.preparation.checking = సిద్ధతను తనిఖీ చేస్తోంది…
 
 journal.window.backup.copy.offload.preparation.failed = సిద్ధతకు శ్రద్ధ కావాలి. ఇటీవలి బయటికి తరలింపు ఫలితం చూడండి.
 
 journal.window.backup.copy.offload.preparation.finished = ఇటీవలి బయటికి తరలింపు ఫలితం, ప్రతిపాదించిన అసలు ప్రతులను చూడండి.
 
-journal.window.backup.copy.offload.preparation.pending = తుది ఫలితం అందుబాటులో లేదు. మళ్ళీ సరిచూడండి.
+journal.window.backup.copy.offload.preparation.pending = తుది ఫలితం అందుబాటులో లేదు. మళ్ళీ తనిఖీ చేయండి.
 
-journal.window.backup.copy.offload.preparation.unavailable = సిద్ధం చేయడం ఇప్పుడు నిర్ధారించలేం. మరొకటి స్టార్ట్ చేసే ముందు మళ్ళీ సరిచూడండి.
+journal.window.backup.copy.offload.preparation.unavailable = సిద్ధం చేయడం ఇప్పుడు నిర్ధారించలేం. మరొకటి స్టార్ట్ చేసే ముందు మళ్ళీ తనిఖీ చేయండి.
 
 journal.window.backup.copy.offload.prepare.hint = సమీక్ష కోసం ఎన్‌క్రిప్ట్ చేసిన కాపీలు సిద్ధం చేయండి. అసలు ప్రతుల పేజీలో ఏ అసలు ప్రతులు తీసివేయాలో ఎంచుకోండి.
 
@@ -540,7 +540,7 @@ journal.window.backup.copy.offload.restore.reason.labels.ledger.degraded = మ�
 
 journal.window.backup.copy.offload.restore.reason.labels.legacy.read.failed = మీ జర్నల్ ముందటి వెర్షన్ బయటికి తరలించిన మీడియా బ్యాకప్ కాపీని చదవలేకపోయింది, కాబట్టి అది రీస్టోర్ కాలేదు.
 
-journal.window.backup.copy.offload.restore.reason.labels.legacy.review.held = మీ జర్నల్ ముందటి వెర్షన్ బయటికి తరలించిన మీడియాను మీ బ్యాకప్‌తో సరిచూడలేకపోయింది, కాబట్టి అది రీస్టోర్ కాలేదు.
+journal.window.backup.copy.offload.restore.reason.labels.legacy.review.held = మీ జర్నల్ ముందటి వెర్షన్ బయటికి తరలించిన మీడియాను మీ బ్యాకప్‌తో పోల్చి తనిఖీ చేయలేకపోయింది, కాబట్టి అది రీస్టోర్ కాలేదు.
 
 journal.window.backup.copy.offload.restore.reason.labels.legacy.verification.failed = మీ జర్నల్ ముందటి వెర్షన్ బయటికి తరలించిన మీడియా బ్యాకప్ కాపీ దాని నమోదుతో సరిపోలలేదు, కాబట్టి అది రీస్టోర్ కాలేదు.
 
@@ -658,9 +658,9 @@ journal.window.backup.copy.operation.reason.labels.hosted.entitlement.inactive =
 
 journal.window.backup.copy.operation.reason.labels.incomplete = బ్యాకప్ చర్య పూర్తి కాలేదు. మళ్ళీ ప్రయత్నించవచ్చు.
 
-journal.window.backup.copy.operation.reason.labels.integrity.failed = మీ జర్నల్ ఈ కంప్యూటర్‌కు రీస్టోర్ అయింది, కానీ బ్యాకప్ కాపీ సమగ్రత సరిచూపులో విఫలమైంది, పాడై ఉండవచ్చు.
+journal.window.backup.copy.operation.reason.labels.integrity.failed = మీ జర్నల్ ఈ కంప్యూటర్‌కు రీస్టోర్ అయింది, కానీ బ్యాకప్ కాపీ సమగ్రత తనిఖీలో విఫలమైంది, పాడై ఉండవచ్చు.
 
-journal.window.backup.copy.operation.reason.labels.integrity.unverified = మీ జర్నల్ ఈ కంప్యూటర్‌కు రీస్టోర్ అయింది, కానీ సమగ్రత సరిచూపు నడవలేదు (బ్యాకప్ బిజీగా ఉంది, లేదా టైమ్‌అవుట్ అయింది), కాబట్టి బ్యాకప్ కాపీ ధృవీకరణ కాలేదు.
+journal.window.backup.copy.operation.reason.labels.integrity.unverified = మీ జర్నల్ ఈ కంప్యూటర్‌కు రీస్టోర్ అయింది, కానీ సమగ్రత తనిఖీ నడవలేదు (బ్యాకప్ బిజీగా ఉంది, లేదా టైమ్‌అవుట్ అయింది), కాబట్టి బ్యాకప్ కాపీ ధృవీకరణ కాలేదు.
 
 journal.window.backup.copy.operation.reason.labels.invalid.config.value = సున్నా లేదా అంతకంటే పెద్ద పూర్ణాంకాలు వాడి, మళ్ళీ సేవ్ చేయండి.
 
@@ -934,7 +934,7 @@ journal.window.backup.response.storage.retention.result.your.b2.bucket.only.hide
 
 journal.window.backup.response.storage.retention.result.your.bucket.can.lock.files.against = మీ బకెట్ ఫైల్‌లను తొలగించకుండా లాక్ చేయగలదు, కాబట్టి లాక్ అయిపోయి, మీరు ఆ వెర్షన్‌లు తొలగించే వరకు, లేదా మీ ప్రొవైడర్ నియమాలు వాటిని తీసివేసే వరకు ఈ బ్యాకప్ కాపీలు అక్కడే ఉంటాయి.
 
-journal.window.backup.response.storage.retention.result.your.journal.couldn.t.check.whether = మీ నిల్వ తొలగించిన ఫైల్‌లను ఉంచుకుంటుందో లేదో మీ జర్నల్ సరిచూడలేకపోయింది, కాబట్టి ఈ బ్యాకప్ పోయిందని నిర్ధారించుకోవడానికి బకెట్ వెర్షనింగ్, లైఫ్‌సైకిల్, లాక్ సెట్టింగ్‌లు సరిచూడండి.
+journal.window.backup.response.storage.retention.result.your.journal.couldn.t.check.whether = మీ నిల్వ తొలగించిన ఫైల్‌లను ఉంచుకుంటుందో లేదో మీ జర్నల్ తనిఖీ చేయలేకపోయింది, కాబట్టి ఈ బ్యాకప్ పోయిందని నిర్ధారించుకోవడానికి బకెట్ వెర్షనింగ్, లైఫ్‌సైకిల్, లాక్ సెట్టింగ్‌లు సరిచూడండి.
 
 journal.window.backup.response.storage.retention.result.your.storage.keeps.earlier.versions.of = మీ నిల్వ తొలగించిన ఫైల్‌ల ముందటి వెర్షన్‌లను ఉంచుకుంటుంది, కాబట్టి మీరు ఆ వెర్షన్‌లు తొలగించే వరకు, లేదా మీ ప్రొవైడర్ నియమాలు వాటిని తీసివేసే వరకు ఈ బ్యాకప్ కాపీలు మీ బకెట్‌లో ఉంటాయి.
 
@@ -952,7 +952,7 @@ journal.window.backup.response.tool.screen.ocr.unavailable = ఈ ప్లాట
 
 journal.window.backup.response.tool.unsafe.path = మీ జర్నల్ ఇన్‌స్టాల్‌లో ఒక భాగం ఉండాల్సినట్టు లేదు; మీ జర్నల్ మళ్ళీ ఇన్‌స్టాల్ చేయండి.
 
-journal.window.backup.response.tool.unsupported.location = ఈ జర్నల్ కాపీ ఇన్‌స్టాల్ అయిన ప్యాకేజీ నుండి నడవడం లేదు, కాబట్టి దాని ఫైల్‌లను సరిచూడటం సాధ్యం కాదు.
+journal.window.backup.response.tool.unsupported.location = ఈ జర్నల్ కాపీ ఇన్‌స్టాల్ అయిన ప్యాకేజీ నుండి నడవడం లేదు, కాబట్టి దాని ఫైల్‌లను తనిఖీ చేయడం సాధ్యం కాదు.
 
 journal.window.backup.response.tool.wrong.product = ఇక్కడ ఇన్‌స్టాల్ అయినది జర్నల్ కాదు; మీ జర్నల్ మళ్ళీ ఇన్‌స్టాల్ చేయండి.
 
@@ -1260,13 +1260,13 @@ journal.window.backup.storage.user.backend = మీ స్వంత నిల్
 
 journal.window.backup.verification.parts.checked =
     { $parts_quantity ->
-        [one] మీ బ్యాకప్‌లో { $parts } భాగంలో 1 సరిచూడబడింది.
-       *[other] మీ బ్యాకప్‌లో { $parts } భాగాలలో 1 సరిచూడబడింది.
+        [one] మీ బ్యాకప్‌లో { $parts } భాగానికి గాను 1 భాగాన్ని తనిఖీ చేసింది.
+       *[other] మీ బ్యాకప్‌లో { $parts } భాగాలకు గాను 1 భాగాన్ని తనిఖీ చేసింది.
     }
 
-journal.window.backup.verification.parts.checked.all = ఈ వారం మీ బ్యాకప్ అంతా సరిచూడబడింది.
+journal.window.backup.verification.parts.checked.all = ఈ వారం మీ బ్యాకప్ అంతా తనిఖీ చేయబడింది.
 
-journal.window.backup.visible.text.checking.backup.status = బ్యాకప్ స్థితిని సరిచూస్తోంది…
+journal.window.backup.visible.text.checking.backup.status = బ్యాకప్ స్థితిని తనిఖీ చేస్తోంది…
 
 journal.window.backup.visible.text.couldn.t.load.backup.settings.reload = బ్యాకప్ సెట్టింగ్‌లు లోడ్ కాలేదు. మళ్ళీ ప్రయత్నించడానికి ఈ పేజీని మళ్ళీ లోడ్ చేయండి.
 
@@ -1294,7 +1294,7 @@ journal.window.export.breakdown.counting = లెక్కిస్తోంద�
 
 journal.window.export.breakdown.external.note = మీరు అసలు ప్రతులను ఉంచకూడదని ఎంచుకున్న మూలాల్లో మీ జర్నల్ వెలికితీసినవి, వాటి సూచనలు ఉంటాయి.
 
-journal.window.export.breakdown.intro = ఈ వివరాలు మీడియాను బయటికి తరలించేటప్పుడు చేసే ప్రాసెసింగ్ సరిచూపునే వాడతాయి. ఇంకా ప్రాసెస్ అవుతున్నవి, విఫలమైనవి, నిర్ధారించిన ప్రాసెసింగ్ ఫలితం (ట్రాన్స్క్రిప్ట్, వివరణ లేదా ఖాళీ అని నిర్ధారించిన రికార్డింగ్) లేనివి మినహాయించబడవు.
+journal.window.export.breakdown.intro = ఈ వివరాలు మీడియాను బయటికి తరలించేటప్పుడు చేసే ప్రాసెసింగ్ తనిఖీలనే వాడతాయి. ఇంకా ప్రాసెస్ అవుతున్నవి, విఫలమైనవి, నిర్ధారించిన ప్రాసెసింగ్ ఫలితం (ట్రాన్స్క్రిప్ట్, వివరణ లేదా ఖాళీ అని నిర్ధారించిన రికార్డింగ్) లేనివి మినహాయించబడవు.
 
 journal.window.export.breakdown.offloaded.amount = { $size } · { $days }
 
@@ -1324,7 +1324,7 @@ journal.window.export.breakdown.summary = ఏవి చేరతాయి, ఏ�
 
 journal.window.export.breakdown.unknown = తెలియదు
 
-journal.window.export.breakdown.unprocessed.note = { $files } · ఇంకా ప్రాసెస్ అవుతున్నవి, విఫలమైనవి, లేదా మీ జర్నల్ సరిచూపు తర్వాత ఉంచినవి
+journal.window.export.breakdown.unprocessed.note = { $files } · ఇంకా ప్రాసెస్ అవుతున్నవి, విఫలమైనవి, లేదా మీ జర్నల్ తనిఖీల ఆధారంగా ఉంచినవి
 
 journal.window.export.breakdown.unprocessed.title = ప్రాసెస్ కాని, విఫలమైన లేదా నిలిచి ఉన్న మీడియా
 
@@ -1342,7 +1342,7 @@ journal.window.export.cancelled.body = పాక్షిక కాపీ తీ
 
 journal.window.export.cancelled.title = సిద్ధం చేయడం రద్దయింది
 
-journal.window.export.check.again = మళ్ళీ సరిచూడండి
+journal.window.export.check.again = మళ్ళీ తనిఖీ చేయండి
 
 journal.window.export.days.count =
     { $count ->
@@ -1377,9 +1377,9 @@ journal.window.export.err.checksum.body = డౌన్‌లోడ్ అయి�
 
 journal.window.export.err.checksum.title = సేవ్ చేసిన ఫైల్ మీ జర్నల్‌తో సరిపోలలేదు
 
-journal.window.export.err.copy.unconfirmed.action = ప్రస్తుత కాపీని సరిచూడండి
+journal.window.export.err.copy.unconfirmed.action = ప్రస్తుత కాపీని తనిఖీ చేయండి
 
-journal.window.export.err.copy.unconfirmed.body = సిద్ధం చేసిన కాపీ ఇప్పటికీ అదేనా నిర్ధారించలేకపోయింది. అందువల్ల పూర్తి కాని సేవ్ తీసివేయబడింది. ఆ స్థానంలో ముందే ఉన్న ఫైల్ అలాగే ఉంచబడింది. మళ్ళీ సేవ్ చేసే ముందు ప్రస్తుత కాపీని సరిచూడండి.
+journal.window.export.err.copy.unconfirmed.body = సిద్ధం చేసిన కాపీ ఇప్పటికీ అదేనా నిర్ధారించలేకపోయింది. అందువల్ల పూర్తి కాని సేవ్ తీసివేయబడింది. ఆ స్థానంలో ముందే ఉన్న ఫైల్ అలాగే ఉంచబడింది. మళ్ళీ సేవ్ చేసే ముందు ప్రస్తుత కాపీని తనిఖీ చేయండి.
 
 journal.window.export.err.copy.unconfirmed.title = సిద్ధం చేసిన ఈ కాపీని నిర్ధారించలేకపోయింది
 
@@ -1434,7 +1434,7 @@ journal.window.export.files.formatted = { $quantity ->
        *[other] { $count } ఫైళ్లు
     }
 
-journal.window.export.measure.failed = మీ జర్నల్ పరిమాణాన్ని పూర్తిగా కొలవలేకపోయింది. కాపీ సిద్ధం చేసే ముందు మళ్ళీ సరిచూడండి.
+journal.window.export.measure.failed = మీ జర్నల్ పరిమాణాన్ని పూర్తిగా కొలవలేకపోయింది. కాపీ సిద్ధం చేసే ముందు మళ్ళీ తనిఖీ చేయండి.
 
 journal.window.export.measuring.initial = మీ జర్నల్ పరిమాణాన్ని కొలుస్తోంది…
 
@@ -1504,9 +1504,9 @@ journal.window.export.preparing.light = ప్రాసెస్ అయిన �
 
 journal.window.export.preparing.progress = మొత్తం { $total }లో { $done } ప్యాక్ అయింది · మొత్తం { $files_total }లో { $files_done }
 
-journal.window.export.preparing.scanning = ప్యాక్ చేసే ముందు మీ జర్నల్‌ను సరిచూస్తోంది…
+journal.window.export.preparing.scanning = ప్యాక్ చేసే ముందు మీ జర్నల్‌ను తనిఖీ చేస్తోంది…
 
-journal.window.export.preparing.verifying = సిద్ధం చేసిన కాపీని సరిచూస్తోంది…
+journal.window.export.preparing.verifying = సిద్ధం చేసిన కాపీని తనిఖీ చేస్తోంది…
 
 journal.window.export.ready.changed.body = ఇప్పటికీ ఈ కాపీని డౌన్‌లోడ్ చేయవచ్చు. లేదా దీన్ని వదిలి కొత్త కాపీని సిద్ధం చేయవచ్చు.
 
@@ -1648,7 +1648,7 @@ journal.window.export.transfer.saving.device = ఈ పరికరంలో స�
 
 journal.window.export.transfer.saving.mac = ఈ macలో సేవ్ చేస్తోంది
 
-journal.window.export.transfer.verifying = సేవ్ చేసిన ఫైల్‌ను సరిచూస్తోంది…
+journal.window.export.transfer.verifying = సేవ్ చేసిన ఫైల్‌ను తనిఖీ చేస్తోంది…
 
 journal.window.export.try.again = మళ్ళీ ప్రయత్నించండి
 
@@ -1796,7 +1796,7 @@ journal.window.import.body.label.stopped = ఆగింది
 
 journal.window.import.body.phase.words.place.sorting.what.it.read = చదివినదాన్ని క్రమబద్ధం చేస్తోంది
 
-journal.window.import.body.phase.words.repair.checking.what.an.earlier.import.left = మునుపటి దిగుమతి వదిలినదాన్ని సరిచూస్తోంది
+journal.window.import.body.phase.words.repair.checking.what.an.earlier.import.left = మునుపటి దిగుమతి వదిలినదాన్ని తనిఖీ చేస్తోంది
 
 journal.window.import.body.phase.words.retry.trying.again.what.didn.t.save = సేవ్ కానిదాన్ని మళ్ళీ ప్రయత్నిస్తోంది
 
@@ -1850,7 +1850,7 @@ journal.window.import.bulk.paused = పాత రోజుల ప్రాసె
 
 journal.window.import.bulk.thoughts.zero = 0 ఆలోచనలు
 
-journal.window.import.button.label.check.status = స్థితిని సరిచూడండి
+journal.window.import.button.label.check.status = స్థితిని తనిఖీ చేయండి
 
 journal.window.import.button.label.choose.folder = ఫోల్డర్ ఎంచుకోండి
 
@@ -1860,7 +1860,7 @@ journal.window.import.button.label.prev = మునుపటి
 
 journal.window.import.button.label.preview.import = దిగుమతి ప్రివ్యూ
 
-journal.window.import.button.label.validate = సరిచూడండి
+journal.window.import.button.label.validate = తనిఖీ చేయండి
 
 journal.window.import.catalog.empty = "{ $query }" తో దిగుమతి సాధనాలేవీ సరిపోలలేదు.
 
@@ -2322,7 +2322,7 @@ journal.window.import.detail.provenance.processed = { $finished_at } ప్ర�
 
 journal.window.import.drop.already.imported = ఇది ఇప్పటికే మీ జర్నల్‌లో ఉంది.
 
-journal.window.import.drop.analyzing = { $filename } ఫైల్‌ను సరిచూస్తోంది…
+journal.window.import.drop.analyzing = { $filename } ఫైల్‌ను తనిఖీ చేస్తోంది…
 
 journal.window.import.drop.aria = జర్నల్‌లోకి దిగుమతి చేయడానికి ఫైళ్లను డ్రాప్ చేయండి
 
@@ -2460,7 +2460,7 @@ journal.window.import.guide.day.one.copy = అసలు ఫైల్ ఉంచ�
 
 journal.window.import.guide.day.one.export = { $slot1 } లో మీ జర్నల్‌ను { $slot2 } గా ఎగుమతి చేసి, తేవాలనుకున్న మీడియాను చేర్చండి. ఎగుమతి జిప్‌గానే ఉంచండి.
 
-journal.window.import.guide.day.one.review = మీ జర్నల్ { $slot1 } ను సరిచూశాక, దిగుమతి ఎన్ని రోజులు మారుస్తుందో చూడటానికి తేదీ పరిధిని ఎంచుకోండి.
+journal.window.import.guide.day.one.review = మీ జర్నల్ { $slot1 } ను తనిఖీ చేశాక, దిగుమతి ఎన్ని రోజులు మారుస్తుందో చూడటానికి తేదీ పరిధిని ఎంచుకోండి.
 
 journal.window.import.guide.daylio.export = { $slot1 } లో { $slot2 }, తర్వాత { $slot3 } తెరిచి, { $slot4 } ఎంచుకోండి.
 
@@ -2835,7 +2835,7 @@ journal.window.import.import.view.recordings.saved = దిగుమతి స�
 
 journal.window.import.import.view.recordings.saved.processing.continues = రికార్డింగ్‌లు సేవ్ అయ్యాయి; ప్రాసెసింగ్ కొనసాగుతోంది
 
-journal.window.import.import.view.validation.failed = సరిచూడటం సాధ్యం కాలేదు
+journal.window.import.import.view.validation.failed = తనిఖీ విఫలమైంది
 
 journal.window.import.journal.archive.confirm.action = జర్నల్‌లో జత చేయండి
 
@@ -2909,7 +2909,7 @@ journal.window.import.owner.title.upload.interrupted = అప్‌లోడ్�
 
 journal.window.import.ox.detail.back.to.imports = దిగుమతులకు తిరిగి వెళ్ళండి
 
-journal.window.import.ox.detail.checking = { $name } లోపల ఏముందో సరిచూస్తోంది…
+journal.window.import.ox.detail.checking = { $name } లోపల ఏముందో తనిఖీ చేస్తోంది…
 
 journal.window.import.ox.detail.context.hint = తర్వాత సులభంగా వెతికేలా, ఇది ఏమిటో చెప్పే ఒక చిన్న గమనిక
 
@@ -3214,8 +3214,8 @@ journal.window.import.progress.thinking.ready =
 
 journal.window.import.progress.thinking.unreadable =
     { $quantity ->
-    [one] { $count } సెగ్మెంట్‌ను సరిచూడడం సాధ్యం కాలేదు
-   *[other] { $count } సెగ్మెంట్‌లను సరిచూడడం సాధ్యం కాలేదు
+    [one] { $count } సెగ్మెంట్‌ను తనిఖీ చేయడం సాధ్యం కాలేదు
+   *[other] { $count } సెగ్మెంట్‌లను తనిఖీ చేయడం సాధ్యం కాలేదు
 }
 
 journal.window.import.progress.thinking.waiting =
@@ -3810,7 +3810,7 @@ journal.window.import.status.stage.interrupted = అంతరాయం కలి
 
 journal.window.import.status.stage.publication = మీ జర్నల్‌లో సేవ్ చేయడం
 
-journal.window.import.status.stage.storage = సేవ్ చేసిన స్థితిని సరిచూడడం
+journal.window.import.status.stage.storage = సేవ్ చేసిన స్థితిని తనిఖీ చేయడం
 
 journal.window.import.status.stage.timeout = సమయం ముగిసింది
 
@@ -3832,7 +3832,7 @@ journal.window.import.status.text.the.date.is.required.before.starting = ది�
 
 journal.window.import.status.text.unknown.error = తెలియని లోపం
 
-journal.window.import.status.text.validation.failed = సరిచూపు విఫలమైంది
+journal.window.import.status.text.validation.failed = తనిఖీ విఫలమైంది
 
 journal.window.import.status.unconfirmed = నిర్ధారించబడలేదు
 
@@ -3848,9 +3848,9 @@ journal.window.import.strings.body.partly.saved.partly.saved = పాక్ష�
 
 journal.window.import.strings.body.stopped.stopped = ఆగింది
 
-journal.window.import.strings.check.status.check.status = స్థితిని సరిచూడండి
+journal.window.import.strings.check.status.check.status = స్థితిని తనిఖీ చేయండి
 
-journal.window.import.strings.checking.status.checking.status = స్థితిని సరిచూస్తోంది…
+journal.window.import.strings.checking.status.checking.status = స్థితిని తనిఖీ చేస్తోంది…
 
 journal.window.import.strings.collision.title.owner.identity.differs.between.journals = జర్నల్‌ల మధ్య మీ గుర్తింపు వేరు
 
@@ -3972,7 +3972,7 @@ journal.window.import.strings.start.unknown.start.status.unknown = స్టా�
 
 journal.window.import.strings.starting.starting = స్టార్ట్ అవుతోంది…
 
-journal.window.import.strings.status.failed.couldn.t.load.the.import.s = దిగుమతి స్థితి లోడ్ కాలేదు. మళ్ళీ సరిచూడండి.
+journal.window.import.strings.status.failed.couldn.t.load.the.import.s = దిగుమతి స్థితి లోడ్ కాలేదు. మళ్ళీ తనిఖీ చేయండి.
 
 journal.window.import.strings.status.status = స్థితి
 
@@ -4006,7 +4006,7 @@ journal.window.import.transfer.action.cancel = రద్దు చేయండ�
 
 journal.window.import.transfer.browser.note = పూర్తయ్యే వరకు ఈ పేజీని తెరిచి ఉంచండి. ఆగితే ఈ బ్రౌజర్‌లో అదే ఫైల్‌ను మళ్ళీ ఎంచుకుంటే ఆగిన చోటు నుండే కొనసాగుతుంది.
 
-journal.window.import.transfer.checking = { $filename } · పూర్తి ఫైల్‌ను సరిచూస్తోంది
+journal.window.import.transfer.checking = { $filename } · పూర్తి ఫైల్‌ను తనిఖీ చేస్తోంది
 
 journal.window.import.transfer.detail.progress = { $filename } · మొత్తం { $total }లో { $sent } ({ $percent }%)
 
@@ -4188,9 +4188,9 @@ journal.window.import.visible.text.upload.your.file = మీ ఫైల్‌న�
 
 journal.window.import.visible.text.uploading.your.file.keep.this.page = మీ ఫైల్ అప్‌లోడ్ అవుతోంది… అది పూర్తి అయ్యే వరకు ఈ పేజీ తెరిచి ఉంచండి.
 
-journal.window.import.visible.text.validate = సరిచూడండి
+journal.window.import.visible.text.validate = తనిఖీ చేయండి
 
-journal.window.import.visible.text.validating = సరిచూస్తోంది
+journal.window.import.visible.text.validating = తనిఖీ చేస్తోంది
 
 journal.window.import.waiting.heading = మీ సమీక్ష కోసం వేచి ఉన్నాయి
 
@@ -4236,7 +4236,7 @@ journal.window.link.invalid = మీ జర్నల్ ఈ లింక్‌�
 
 journal.window.link.open.journal = మీ జర్నల్‌ను తెరవండి
 
-journal.window.link.read.error = మీ జర్నల్ ఈ మూలం సరిచూడలేకపోయింది.
+journal.window.link.read.error = మీ జర్నల్ ఈ మూలాన్ని తనిఖీ చేయలేకపోయింది.
 
 journal.window.link.try.again = మళ్ళీ ప్రయత్నించండి
 
@@ -4907,8 +4907,8 @@ journal.window.import.takeoutphotos.cancelled.heading = దిగుమతి �
 journal.window.import.takeoutphotos.cancelled.nomore = ఇక ఏ ఫోటోలూ రావు. మీ ఎగుమతి ఉన్న చోటే ఉంటుంది.
 journal.window.import.takeoutphotos.cancelled.none = మీ జర్నల్‌లో ఏమీ చేర్చలేదు. మీ ఎగుమతి ఉన్న చోటే ఉంటుంది.
 journal.window.import.takeoutphotos.checked = { $quantity ->
-    [one] 1 ఫోటోను ఉన్న చోటే సరిచూసింది.
-   *[other] { $display } ఫోటోలను ఉన్న చోటే సరిచూసింది.
+    [one] 1 ఫోటోను ఉన్న చోటే తనిఖీ చేసింది.
+   *[other] { $display } ఫోటోలను ఉన్న చోటే తనిఖీ చేసింది.
 }
 journal.window.import.takeoutphotos.confirmed.body = నిర్ధారణ అయింది. మీ కంప్యూటర్‌లోని solstone యాప్ ఎంపికైన మీ ఫోటోలను ఇప్పుడు తీసుకురాగలదు. ప్రోగ్రెస్ చూడటానికి solstone యాప్‌కు తిరిగి వెళ్ళండి. మీ ఎగుమతి ఉన్న చోటే మీ ప్రధాన కాపీగా ఉంటుంది.
 journal.window.import.takeoutphotos.confirmed.bodydevice = నిర్ధారణ అయింది. { $device } పరికరంలోని solstone యాప్ ఎంపికైన మీ ఫోటోలను ఇప్పుడు తీసుకురాగలదు. ప్రోగ్రెస్ చూడటానికి solstone యాప్‌కు తిరిగి వెళ్ళండి. మీ ఎగుమతి ఉన్న చోటే మీ ప్రధాన కాపీగా ఉంటుంది.
@@ -5020,7 +5020,7 @@ journal.window.import.takeoutphotos.unsupportedskipped = { $quantity ->
    *[other] స్కాన్‌లో మద్దతు లేని ఫార్మాట్‌లలోని { $display } ఫోటోలను దాటవేసింది.
 }
 journal.window.import.takeoutphotos.updateerror = ఈ సమీక్షను అప్‌డేట్ చేయడానికి మీ జర్నల్‌తో కనెక్ట్ కాలేదు. మళ్ళీ ప్రయత్నించండి.
-journal.window.import.status.stage.detect = ఫైల్‌ను సరిచూడడం
+journal.window.import.status.stage.detect = ఫైల్‌ను తనిఖీ చేయడం
 journal.window.import.status.stage.unknown = ప్రాసెస్ చేయడం
 journal.window.import.strings.stage.stage = దశ
 journal.window.import.status.failed.line.execution = ఫైల్‌ను ప్రాసెస్ చేస్తున్నప్పుడు దిగుమతి విఫలమైంది
@@ -5030,8 +5030,8 @@ journal.window.import.status.unconfirmed.line.finalization = పూర్తయ�
 journal.window.import.status.failed.line.timeout = పూర్తయ్యేలోపే సమయం ముగిసింది
 journal.window.import.status.unconfirmed.line.timeout = నిర్ధారణ లేకుండానే సమయం ముగిసింది
 journal.window.import.status.unconfirmed.line.interrupted = పూర్తయ్యేలోపే అంతరాయం కలిగింది
-journal.window.import.status.unavailable.line.storage = సేవ్ చేసిన స్థితిని సరిచూడలేకపోయింది
-journal.window.import.status.failed.line.detect = ఫైల్‌ను సరిచూస్తున్నప్పుడు దిగుమతి విఫలమైంది
+journal.window.import.status.unavailable.line.storage = సేవ్ చేసిన స్థితిని తనిఖీ చేయలేకపోయింది
+journal.window.import.status.failed.line.detect = ఫైల్‌ను తనిఖీ చేస్తున్నప్పుడు దిగుమతి విఫలమైంది
 journal.window.import.detail.failed.lead.execution = ఫైల్‌ను ప్రాసెస్ చేస్తున్నప్పుడు ఈ దిగుమతి విఫలమైంది.
 journal.window.import.detail.failed.lead.publication = మీ జర్నల్‌లో సేవ్ చేస్తున్నప్పుడు ఈ దిగుమతి విఫలమైంది.
 journal.window.import.detail.unconfirmed.lead.publication = ఈ దిగుమతి సేవ్ చేయడం పూర్తయిందో లేదో మీ జర్నల్ నిర్ధారించలేకపోయింది.
@@ -5039,8 +5039,8 @@ journal.window.import.detail.unconfirmed.lead.finalization = ఈ దిగుమ
 journal.window.import.detail.failed.lead.timeout = పూర్తయ్యేలోపే ఈ దిగుమతి సమయం ముగిసింది.
 journal.window.import.detail.unconfirmed.lead.timeout = ఈ దిగుమతి పూర్తయిందో లేదో మీ జర్నల్ నిర్ధారించేలోపే సమయం ముగిసింది.
 journal.window.import.detail.unconfirmed.lead.interrupted = పూర్తయ్యేలోపే ఈ దిగుమతికి అంతరాయం కలిగింది.
-journal.window.import.detail.unavailable.lead.storage = ఈ దిగుమతి సేవ్ చేసిన స్థితిని మీ జర్నల్ సరిచూడలేకపోయింది.
-journal.window.import.detail.failed.lead.detect = ఫైల్‌ను సరిచూస్తున్నప్పుడు ఈ దిగుమతి విఫలమైంది.
+journal.window.import.detail.unavailable.lead.storage = ఈ దిగుమతి సేవ్ చేసిన స్థితిని మీ జర్నల్ తనిఖీ చేయలేకపోయింది.
+journal.window.import.detail.failed.lead.detect = ఫైల్‌ను తనిఖీ చేస్తున్నప్పుడు ఈ దిగుమతి విఫలమైంది.
 journal.window.import.detail.failed.lead.generic = ప్రాసెస్ చేస్తున్నప్పుడు ఈ దిగుమతి విఫలమైంది.
 journal.window.import.detail.outcome.next.execution = ఫైల్ మామూలుగా తెరుచుకుంటోందో లేదో, మద్దతు ఉన్న ఫార్మాట్‌లో ఉందో లేదో సరిచూడండి, అలాగే దాన్ని మళ్ళీ దిగుమతి చేసే ముందు మీ జర్నల్‌ను సరిచూడండి.
 journal.window.import.detail.outcome.next.detect = ఫైల్ మామూలుగా తెరుచుకుంటోందో లేదో, మద్దతు ఉన్న ఫార్మాట్‌లో ఉందో లేదో సరిచూసి, ఆపై దాన్ని మళ్ళీ దిగుమతి చేయడానికి ప్రయత్నించండి.
@@ -5052,6 +5052,6 @@ journal.window.import.detail.outcome.next.reload.or.check = ఈ పేజీన�
 journal.window.import.detail.outcome.next.failed.generic = ఫైల్‌ను, మీ జర్నల్‌ను సరిచూసి, ఆపై దాన్ని మళ్ళీ దిగుమతి చేయడానికి ప్రయత్నించండి.
 journal.window.import.link.label.view.import.details = దిగుమతి వివరాలు చూడండి
 journal.window.backup.history.details = ఈ బ్యాకప్ గురించి
-journal.window.backup.verification.passed = సరిచూసిన డేటాలో సమస్యలు ఏవీ కనిపించలేదు
+journal.window.backup.verification.passed = తనిఖీ చేసిన డేటాలో సమస్యలు ఏవీ కనిపించలేదు
 
 journal.window.import.history.label.added = చేర్చినది

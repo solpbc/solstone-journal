@@ -276,44 +276,44 @@ journal.window.body.document.tally.count.value.recorder.range =
 
 journal.window.body.document.tally.logged.owner.at =
     { $quantity ->
-        [one] { $name }: { $count } entrada, { $start } (inserida por você)
-        [many] { $name }: { $count } de entradas, { $start } (inseridas por você)
-       *[other] { $name }: { $count } entradas, { $start } (inseridas por você)
+        [one] { $name }: { $count } entrada, { $start } (inserida pelo titular)
+        [many] { $name }: { $count } de entradas, { $start } (inseridas pelo titular)
+       *[other] { $name }: { $count } entradas, { $start } (inseridas pelo titular)
     }
 
 journal.window.body.document.tally.logged.owner.count =
     { $quantity ->
-        [one] { $name }: { $count } entrada (inserida por você)
-        [many] { $name }: { $count } de entradas (inseridas por você)
-       *[other] { $name }: { $count } entradas (inseridas por você)
+        [one] { $name }: { $count } entrada (inserida pelo titular)
+        [many] { $name }: { $count } de entradas (inseridas pelo titular)
+       *[other] { $name }: { $count } entradas (inseridas pelo titular)
     }
 
 journal.window.body.document.tally.logged.owner.range =
     { $quantity ->
-        [one] { $name }: { $count } entrada, de { $start } a { $end } (inserida por você)
-        [many] { $name }: { $count } de entradas, de { $start } a { $end } (inseridas por você)
-       *[other] { $name }: { $count } entradas, de { $start } a { $end } (inseridas por você)
+        [one] { $name }: { $count } entrada, de { $start } a { $end } (inserida pelo titular)
+        [many] { $name }: { $count } de entradas, de { $start } a { $end } (inseridas pelo titular)
+       *[other] { $name }: { $count } entradas, de { $start } a { $end } (inseridas pelo titular)
     }
 
 journal.window.body.document.tally.logged.owner.recorder.at =
     { $quantity ->
-        [one] { $name }: { $count } entrada, { $start } (inserida por você em { $recorder })
-        [many] { $name }: { $count } de entradas, { $start } (inseridas por você em { $recorder })
-       *[other] { $name }: { $count } entradas, { $start } (inseridas por você em { $recorder })
+        [one] { $name }: { $count } entrada, { $start } (inserida pelo titular em { $recorder })
+        [many] { $name }: { $count } de entradas, { $start } (inseridas pelo titular em { $recorder })
+       *[other] { $name }: { $count } entradas, { $start } (inseridas pelo titular em { $recorder })
     }
 
 journal.window.body.document.tally.logged.owner.recorder.count =
     { $quantity ->
-        [one] { $name }: { $count } entrada (inserida por você em { $recorder })
-        [many] { $name }: { $count } de entradas (inseridas por você em { $recorder })
-       *[other] { $name }: { $count } entradas (inseridas por você em { $recorder })
+        [one] { $name }: { $count } entrada (inserida pelo titular em { $recorder })
+        [many] { $name }: { $count } de entradas (inseridas pelo titular em { $recorder })
+       *[other] { $name }: { $count } entradas (inseridas pelo titular em { $recorder })
     }
 
 journal.window.body.document.tally.logged.owner.recorder.range =
     { $quantity ->
-        [one] { $name }: { $count } entrada, de { $start } a { $end } (inserida por você em { $recorder })
-        [many] { $name }: { $count } de entradas, de { $start } a { $end } (inseridas por você em { $recorder })
-       *[other] { $name }: { $count } entradas, de { $start } a { $end } (inseridas por você em { $recorder })
+        [one] { $name }: { $count } entrada, de { $start } a { $end } (inserida pelo titular em { $recorder })
+        [many] { $name }: { $count } de entradas, de { $start } a { $end } (inseridas pelo titular em { $recorder })
+       *[other] { $name }: { $count } entradas, de { $start } a { $end } (inseridas pelo titular em { $recorder })
     }
 
 journal.window.body.document.tally.logged.plain.at =
@@ -526,7 +526,7 @@ journal.window.body.document.tally.stage.value.recorder.range =
        *[other] fase do sono { $name }: { $value }, { $count } intervalos, de { $start } a { $end } ({ $recorder })
     }
 
-journal.window.body.document.words.owner = nas suas palavras: { $words }
+journal.window.body.document.words.owner = nas palavras do titular: { $words }
 
 journal.window.body.document.words.source = nas palavras da fonte: { $words }
 
@@ -1020,7 +1020,7 @@ journal.window.import.body.status.stop.disk = { $reason }{ $slot1 }libere espaç
 
 journal.window.import.body.status.stop.resume = { $reason }{ $slot1 }importe a exportação de novo para concluir.
 
-journal.window.import.body.status.upload.limit.mac = esta exportação é maior que 4,3 { $slot1 }, o máximo que esta página envia. em vez disso, no menu journal do app do diário, escolha abrir terminal de administrador e execute: { $slot2 }
+journal.window.import.body.status.upload.limit.mac = esta exportação é maior que 4,3 { $slot1 }, o máximo que esta página envia. em vez disso, no menu journal do app do diário, escolha abrir o terminal de administrador e execute: { $slot2 }
 
 journal.window.import.body.status.upload.limit.other = esta exportação é maior que 4,3 { $slot1 }, o máximo que esta página envia. em vez disso, execute num terminal do computador onde seu diário é executado: { $slot2 }
 
@@ -1477,7 +1477,7 @@ journal.window.import.detail.merge.copied =
 journal.window.import.detail.merge.created =
     { $quantity ->
         [one] { $count } criada
-        [many] { $count } de criadas
+        [many] { $count } criadas
        *[other] { $count } criadas
     }
 
@@ -1498,7 +1498,7 @@ journal.window.import.detail.merge.links.left.out =
 journal.window.import.detail.merge.merged =
     { $quantity ->
         [one] { $count } mesclada
-        [many] { $count } de mescladas
+        [many] { $count } mescladas
        *[other] { $count } mescladas
     }
 
@@ -1509,21 +1509,21 @@ journal.window.import.detail.merge.owner.collision.staged = este diário é de {
 journal.window.import.detail.merge.skipped =
     { $quantity ->
         [one] { $count } ignorado
-        [many] { $count } de ignorados
+        [many] { $count } ignorados
        *[other] { $count } ignorados
     }
 
 journal.window.import.detail.merge.staged =
     { $quantity ->
         [one] { $count } selecionada para mesclar
-        [many] { $count } de selecionadas para mesclar
+        [many] { $count } selecionadas para mesclar
        *[other] { $count } selecionadas para mesclar
     }
 
 journal.window.import.detail.merge.staged.omitted =
     { $quantity ->
         [one] mais { $count } selecionada para mesclar
-        [many] mais { $count } de selecionadas para mesclar
+        [many] mais { $count } selecionadas para mesclar
        *[other] mais { $count } selecionadas para mesclar
     }
 
@@ -1945,7 +1945,7 @@ journal.window.import.history.archive.saved =
 journal.window.import.history.archive.unavailable =
     { $quantity ->
         [one] { $count } indisponível
-        [many] { $count } de indisponíveis
+        [many] { $count } indisponíveis
        *[other] { $count } indisponíveis
     }
 
@@ -2167,7 +2167,7 @@ journal.window.import.link.label.open.export = abrir a exportação
 
 journal.window.import.link.label.see.it.in.the.body.app = ver na visualização do corpo →
 
-journal.window.import.link.label.see.when.your.devices.last.added.something = veja quando seus dispositivos adicionaram algo pela última vez →
+journal.window.import.link.label.see.when.your.devices.last.added.something = ver quando seus dispositivos adicionaram algo pela última vez →
 
 journal.window.import.link.label.view.import.details = ver detalhes da importação
 
@@ -2209,7 +2209,7 @@ journal.window.import.ox.detail.discard.confirm = descartar
 
 journal.window.import.ox.detail.discard.title = descartar esta cópia que aguarda?
 
-journal.window.import.ox.detail.expired.badge = expirado
+journal.window.import.ox.detail.expired.badge = expirada
 
 journal.window.import.ox.detail.expired.body = esta cópia que aguardava foi removida depois de uma hora sem ser iniciada.
 
@@ -2385,7 +2385,7 @@ journal.window.import.preview.archive.days =
 journal.window.import.preview.archive.left.out =
     { $quantity ->
         [one] { $count } deixado de fora
-        [many] { $count } de deixados de fora
+        [many] { $count } deixados de fora
        *[other] { $count } deixados de fora
     }
 
@@ -2415,7 +2415,7 @@ journal.window.import.preview.date.range = { $first_date } a { $last_date }
 journal.window.import.preview.skipped =
     { $quantity ->
         [one] { $count } ignorado
-        [many] { $count } de ignorados
+        [many] { $count } ignorados
        *[other] { $count } ignorados
     }
 
@@ -2431,14 +2431,14 @@ journal.window.import.preview.workouts.move.listed =
 journal.window.import.progress.archive.left.out =
     { $quantity ->
         [one] { $count } deixado de fora
-        [many] { $count } de deixados de fora
+        [many] { $count } deixados de fora
        *[other] { $count } deixados de fora
     }
 
 journal.window.import.progress.archive.processed =
     { $quantity ->
         [one] { $count } processado
-        [many] { $count } de processados
+        [many] { $count } processados
        *[other] { $count } processados
     }
 
@@ -2517,14 +2517,14 @@ journal.window.import.progress.stage.saving = Salvando…
 journal.window.import.progress.thinking.held =
     { $quantity ->
         [one] { $count } retida · { $health_link_start }revisar na página de estado{ $health_link_end }
-        [many] { $count } de retidas · { $health_link_start }revisar na página de estado{ $health_link_end }
+        [many] { $count } retidas · { $health_link_start }revisar na página de estado{ $health_link_end }
        *[other] { $count } retidas · { $health_link_start }revisar na página de estado{ $health_link_end }
     }
 
 journal.window.import.progress.thinking.held.status =
     { $quantity ->
         [one] { $count } retida · { $health_link_start }revisar na página de estado{ $health_link_end }
-        [many] { $count } de retidas · { $health_link_start }revisar na página de estado{ $health_link_end }
+        [many] { $count } retidas · { $health_link_start }revisar na página de estado{ $health_link_end }
        *[other] { $count } retidas · { $health_link_start }revisar na página de estado{ $health_link_end }
     }
 
@@ -2538,7 +2538,7 @@ journal.window.import.progress.thinking.ready =
 journal.window.import.progress.thinking.unreadable =
     { $quantity ->
         [one] { $count } não pôde ser verificado
-        [many] { $count } de não puderam ser verificados
+        [many] { $count } não puderam ser verificados
        *[other] { $count } não puderam ser verificados
     }
 
@@ -3004,7 +3004,7 @@ journal.window.import.selection.additional =
 journal.window.import.selection.count =
     { $quantity ->
         [one] { $selected_count } selecionada
-        [many] { $selected_count } de selecionadas
+        [many] { $selected_count } selecionadas
        *[other] { $selected_count } selecionadas
     }
 
@@ -3548,9 +3548,9 @@ journal.window.import.takeoutphotos.recap.leftout =
 
 journal.window.import.takeoutphotos.recap.matched =
     { $quantity ->
-        [one] { $display } foto escolhida correspondeu a uma foto que já está no seu diário e continua ligada a ela.
-        [many] { $display } de fotos escolhidas corresponderam a fotos que já estão no seu diário e continuam ligadas a elas.
-       *[other] { $display } fotos escolhidas corresponderam a fotos que já estão no seu diário e continuam ligadas a elas.
+        [one] { $display } foto escolhida correspondeu a uma foto que já está no seu diário e continua associada a ela.
+        [many] { $display } de fotos escolhidas corresponderam a fotos que já estão no seu diário e continuam associadas a elas.
+       *[other] { $display } fotos escolhidas corresponderam a fotos que já estão no seu diário e continuam associadas a elas.
     }
 
 journal.window.import.takeoutphotos.recap.received =
@@ -3613,7 +3613,7 @@ journal.window.import.takeoutphotos.units.days =
        *[other] { $display } dias
     }
 
-journal.window.import.takeoutphotos.units.gloss = cada foto nova é descrita uma vez para você poder buscá-la. quando seu diário encontra uma cópia exata que já está lá, ele a liga na chegada sem adicionar outra cópia. os dias mais antigos são processados do mais novo para o mais antigo, atrás dos dias recentes. sua exportação continua onde está, como sua cópia principal.
+journal.window.import.takeoutphotos.units.gloss = cada foto nova é descrita uma vez para você poder buscá-la. quando seu diário encontra uma cópia exata que já está lá, ele a associa na chegada sem adicionar outra cópia. os dias mais antigos são processados do mais novo para o mais antigo, atrás dos dias recentes. sua exportação continua onde está, como sua cópia principal.
 
 journal.window.import.takeoutphotos.units.heading = o que esta importação vai processar
 
@@ -3828,7 +3828,7 @@ journal.window.import.visible.text.this.import.couldn.t.be.confirmed = não foi 
 
 journal.window.import.visible.text.this.pdf.uses.its.own.dates = este { $slot1 } usa as próprias datas. você pode escolher uma data para este arquivo.
 
-journal.window.import.visible.text.to.take.a.copy.out.of.this.journal = para tirar uma cópia deste diário, prepare-a na página de exportar.
+journal.window.import.visible.text.to.take.a.copy.out.of.this.journal = para tirar uma cópia deste diário, prepare-a na página de exportação.
 
 journal.window.import.visible.text.turn.this.on.if.you.want = vale para esta importação e para futuras importações deste tipo. quando desativado, as cópias enviadas são removidas do seu diário depois da leitura; as importações anteriores continuam como estão.
 

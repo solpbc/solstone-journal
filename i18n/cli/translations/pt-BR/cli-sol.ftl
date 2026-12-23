@@ -834,11 +834,11 @@ journal.cli.brain.writer.protected.fingerprint.key.is.unavailable = a chave prot
 
 journal.cli.brain.writer.reason.is.not.recordable.evidence = o motivo não é um indício registrável
 
-journal.cli.brain.writer.rejected.refresh.receipt.does.not.match.its.probe = o comprovante da atualização recusada não corresponde à sonda dela
+journal.cli.brain.writer.rejected.refresh.receipt.does.not.match.its.probe = o comprovante da atualização recusada não corresponde à sondagem dela
 
 journal.cli.brain.writer.rejection.receipt.root.provider.changed = a raiz/o provedor do comprovante de recusa mudou
 
-journal.cli.brain.writer.settled.credential.observation.changed.during.work = a observação da credencial já liquidada mudou durante o trabalho
+journal.cli.brain.writer.settled.credential.observation.changed.during.work = a observação da credencial já confirmada mudou durante o trabalho
 
 journal.cli.brain.writer.validation.result.does.not.match.its.credential = o resultado da validação não corresponde à credencial dele
 
@@ -1476,9 +1476,9 @@ journal.cli.sol.entities.ambiguities.scope.tier = { $ambiguity_id }{ $spacing_2 
 
 journal.cli.sol.entities.ambiguities.score = { $spacing_2 }- { $candidate } score={ $score }
 
-journal.cli.sol.entities.attach.entity.already.attached = A entidade '{ $entity }' já estava anexada.
+journal.cli.sol.entities.attach.entity.already.attached = A entidade '{ $entity }' já estava associada.
 
-journal.cli.sol.entities.attach.entity.attached = Entidade '{ $entity }' anexada.
+journal.cli.sol.entities.attach.entity.attached = Entidade '{ $entity }' associada.
 
 journal.cli.sol.entities.busy = não foi possível atualizar essa entidade agora porque ela estava ocupada. tente novamente em instantes.
 
@@ -1547,9 +1547,9 @@ journal.cli.sol.entities.history.range.evidence.rows.for.showing = { $quantity -
     }
 
 journal.cli.sol.entities.list.attached.attached.entities = { $quantity ->
-    [one] { $count } entidade anexada:
-    [many] { $count } de entidades anexadas:
-   *[other] { $count } entidades anexadas:
+    [one] { $count } entidade associada:
+    [many] { $count } de entidades associadas:
+   *[other] { $count } entidades associadas:
     }
 
 journal.cli.sol.entities.list.detected.detected.for.entities = { $quantity ->
@@ -2042,7 +2042,7 @@ journal.cli.sol.health.backlog.thinking.media.days.incomplete = { $thinking_quan
 
 journal.cli.sol.health.backlog.unavailable = { $space_2 }Estado da análise de segmentos indisponível
 
-journal.cli.sol.health.consumer = Sinais de consumo
+journal.cli.sol.health.consumer = Sinais de quem usa os dados
 
 journal.cli.sol.health.coverage.ratio = { $space_2 }{ $coverage_ratio }: { $value }
 
@@ -2110,11 +2110,11 @@ journal.cli.sol.help.command.body.window = Mostrar o contexto corporal importado
 
 journal.cli.sol.help.command.entities.accept.merge.candidate = Ver a prévia ou aceitar um candidato a mesclagem de entidades registrado.
 
-journal.cli.sol.help.command.entities.aka = Adicionar um alias a uma entidade anexada.
+journal.cli.sol.help.command.entities.aka = Adicionar um alias a uma entidade associada.
 
 journal.cli.sol.help.command.entities.ambiguities = Listar as ambiguidades de resolução de entidades que podem ser revisadas.
 
-journal.cli.sol.help.command.entities.attach = Anexar uma entidade permanentemente a uma faceta.
+journal.cli.sol.help.command.entities.attach = Associar uma entidade permanentemente a uma faceta.
 
 journal.cli.sol.help.command.entities.delete = Mover uma entidade e os vínculos dela com facetas para a lixeira; { $erase_flag } a apaga imediatamente. Com { $erase_flag }, { $from_backups_flag } também a remove dos seus backups e { $not_from_backups_flag } a mantém lá. Sem nenhuma dessas duas, quem decide é a configuração da lixeira.
 
@@ -2136,9 +2136,9 @@ journal.cli.sol.help.command.entities.move = Mover uma entidade de uma faceta pa
 
 journal.cli.sol.help.command.entities.network = Mostrar os vínculos registrados a um passo de uma entidade.
 
-journal.cli.sol.help.command.entities.observations = Listar as observações de uma entidade anexada.
+journal.cli.sol.help.command.entities.observations = Listar as observações de uma entidade associada.
 
-journal.cli.sol.help.command.entities.observe = Adicionar uma observação a uma entidade anexada.
+journal.cli.sol.help.command.entities.observe = Adicionar uma observação a uma entidade associada.
 
 journal.cli.sol.help.command.entities.overview = Mostrar uma visão geral de todos os vínculos registrados.
 
@@ -2396,7 +2396,7 @@ journal.cli.sol.help.command.usage = Uso: { $syntax }
 
 journal.cli.sol.help.computer = Este computador
 
-journal.cli.sol.help.desc.about = mostrar a versão e as informações de compilação do diário
+journal.cli.sol.help.desc.about = mostrar a versão e as informações do build do diário
 
 journal.cli.sol.help.desc.call = chamar uma { $api_term } de um app do diário (para scripts e uso administrativo)
 
@@ -2412,7 +2412,7 @@ journal.cli.sol.help.desc.skills = gerenciar os arquivos locais de skill dos age
 
 journal.cli.sol.help.desc.status = mostrar o estado da rede e do pareamento do diário
 
-journal.cli.sol.help.desc.update = procurar e instalar atualizações do { $solstone_name }
+journal.cli.sol.help.desc.update = buscar e instalar atualizações do { $solstone_name }
 
 journal.cli.sol.help.journal = Seu diário
 
@@ -2499,7 +2499,7 @@ journal.cli.sol.import.duplicate.imported = { $solstone_import }: já importado 
 
 journal.cli.sol.import.duplicate.imported.unknown = { $solstone_import }: já importado em data desconhecida; pulando{ $line_break }
 
-journal.cli.sol.import.duplicate.skipping = { $solstone_import }: importação em duplicata; pulando{ $line_break }
+journal.cli.sol.import.duplicate.skipping = { $solstone_import }: importação duplicada; pulando{ $line_break }
 
 journal.cli.sol.import.duplicate.staged = { $solstone_import }: já preparado como { $import_id }; pulando{ $line_break }
 
@@ -2595,7 +2595,7 @@ journal.cli.sol.link.bundle.endpoints.objects = as entradas de { $local_endpoint
 
 journal.cli.sol.link.bundle.exists = O caminho das credenciais já existe: { $path }. Se for parear de novo, remova-o e execute novamente.
 
-journal.cli.sol.link.bundle.exists.spent = O caminho das credenciais já existe: { $path }. O código de pareamento já foi gasto; gere um novo, remova o caminho e execute novamente.
+journal.cli.sol.link.bundle.exists.spent = O caminho das credenciais já existe: { $path }. O código de pareamento já foi usado; gere um novo, remova o caminho e execute novamente.
 
 journal.cli.sol.link.bundle.files.incomplete = o conjunto de arquivos do pacote de credenciais está incompleto
 
@@ -2617,7 +2617,7 @@ journal.cli.sol.link.confirm.done = a marca do seu diário já está confirmada.
 
 journal.cli.sol.link.confirm.error = { $solstone_link_confirm }: erro: { $error }{ $line_break }
 
-journal.cli.sol.link.confirm.help = usage: { $solstone_link_confirm_h_label_ }{ $line_break }{ $line_break }Confirmar a marca do diário de um pareamento que está esperando por isso.{ $line_break }{ $line_break }opções:{ $line_break }{ $h_help }{ $space_5 }exibir esta mensagem de ajuda e sair{ $line_break }{ $label_label }{ $space_2 }Rótulo do pacote de link (padrão: o único link pareado){ $line_break }{ $mark_mark }{ $space_4 }as duas palavras da marca que a visão de rede do seu diário mostra.{ $line_break }{ $space_17 }necessário quando não há um terminal para perguntar a você.{ $line_break }
+journal.cli.sol.link.confirm.help = usage: { $solstone_link_confirm_h_label_ }{ $line_break }{ $line_break }Confirmar a marca do diário de um pareamento que está esperando por isso.{ $line_break }{ $line_break }opções:{ $line_break }{ $h_help }{ $space_5 }exibir esta mensagem de ajuda e sair{ $line_break }{ $label_label }{ $space_2 }Rótulo do pacote de link (padrão: o único link pareado){ $line_break }{ $mark_mark }{ $space_4 }as duas palavras da marca que a página de rede do seu diário mostra.{ $line_break }{ $space_17 }necessário quando não há um terminal para perguntar a você.{ $line_break }
 
 journal.cli.sol.link.confirm.success = pareado.{ $line_break }
 
@@ -2633,7 +2633,7 @@ journal.cli.sol.link.join.code.malformed = Link de pareamento malformado. Use o 
 
 journal.cli.sol.link.join.code.nonlocal = O link de pareamento aponta para um endereço fora da rede local que este cliente acessa.
 
-journal.cli.sol.link.join.help = usage: { $solstone_link_join_h_home_home }{ $line_break }{ $label_label_mark_mark }{ $line_break }{ $line_break }opções:{ $line_break }{ $h_help }{ $space_5 }exibir esta mensagem de ajuda e sair{ $line_break }{ $home_home }{ $space_4 }{ $url } base do receptor{ $line_break }{ $code_code }{ $space_4 }{ $url } do link de pareamento{ $line_break }{ $as_as_role }{ $space_3 }Etiqueta opcional com que entrar{ $line_break }{ $label_label }{ $space_2 }Rótulo das credenciais locais (padrão: o nome de host desta máquina){ $line_break }{ $mark_mark }{ $space_4 }as duas palavras da marca que a visão de rede do seu diário mostra.{ $line_break }{ $space_17 }necessário quando não há um terminal para perguntar a você.{ $line_break }
+journal.cli.sol.link.join.help = usage: { $solstone_link_join_h_home_home }{ $line_break }{ $label_label_mark_mark }{ $line_break }{ $line_break }opções:{ $line_break }{ $h_help }{ $space_5 }exibir esta mensagem de ajuda e sair{ $line_break }{ $home_home }{ $space_4 }{ $url } base do receptor{ $line_break }{ $code_code }{ $space_4 }{ $url } do link de pareamento{ $line_break }{ $as_as_role }{ $space_3 }Etiqueta opcional para entrar como{ $line_break }{ $label_label }{ $space_2 }Rótulo das credenciais locais (padrão: o nome de host desta máquina){ $line_break }{ $mark_mark }{ $space_4 }as duas palavras da marca que a página de rede do seu diário mostra.{ $line_break }{ $space_17 }necessário quando não há um terminal para perguntar a você.{ $line_break }
 
 journal.cli.sol.link.join.invalid.role = papel inválido; era esperado um destes: { $phone }, { $observer }{ $line_break }
 
@@ -2689,7 +2689,7 @@ journal.cli.sol.link.mark.join.unverifiable = não foi possível verificar.{ $li
 
 journal.cli.sol.link.mark.join.wrong = não pareado.{ $line_break }as palavras da marca que você informou não correspondem à marca do diário, então este computador não está pareado, e nada do que ele guardou foi para esse diário por este link. confira as palavras, obtenha um novo link de pareamento no seu diário e execute { $solstone_link_join } de novo.{ $line_break }
 
-journal.cli.sol.link.mark.prompt.identified = mais um passo: confira a marca do seu diário.{ $line_break }{ $line_break }{ $space_2 }marca do seu diário: { $spoken }{ $line_break }{ $line_break }o seu diário mostra essa mesma marca na visão de rede. ela deve ser exatamente igual.{ $line_break }isto corresponde ao seu diário? digite { $yes } ou { $no }:{ $line_break }
+journal.cli.sol.link.mark.prompt.identified = mais um passo: confira a marca do seu diário.{ $line_break }{ $line_break }{ $space_2 }marca do seu diário: { $spoken }{ $line_break }{ $line_break }o seu diário mostra essa mesma marca na página de rede. ela deve ser exatamente igual.{ $line_break }isto corresponde ao seu diário? digite { $yes } ou { $no }:{ $line_break }
 
 journal.cli.sol.link.mark.prompt.unavailable = mais um passo: confira a marca do seu diário.{ $line_break }{ $line_break }{ $space_2 }marca do seu diário: indisponível no momento{ $line_break }{ $line_break }não foi possível verificar.{ $line_break }este computador não conseguiu calcular a marca do seu diário, então não há o que comparar. digite { $continue } apenas se você tiver certeza de que o link veio do seu diário.{ $line_break }digite { $continue } para parear mesmo assim, ou { $cancel } para parar:{ $line_break }
 
@@ -2847,7 +2847,7 @@ journal.cli.sol.link.status.version.unknown = Versão do diário: desconhecida{ 
 
 journal.cli.sol.link.transport.credential = o material das credenciais do link é inválido. execute { $solstone_link_join } de novo neste dispositivo.
 
-journal.cli.sol.link.transport.enroll.rejected = A inscrição no retransmissor foi recusada com { $http } { $status }. Execute { $solstone_link_join } de novo se o atestado do pacote estiver desatualizado.
+journal.cli.sol.link.transport.enroll.rejected = A inscrição no retransmissor foi recusada com { $http } { $status }. Execute { $solstone_link_join } de novo se a atestação do pacote estiver desatualizada.
 
 journal.cli.sol.link.transport.enrollment = Falha na credencial do link ou na inscrição no retransmissor. Execute { $solstone_link_join } de novo se tentar novamente não resolver.
 
@@ -2883,7 +2883,7 @@ journal.cli.sol.profile.cadence = Frequência de contato:
 
 journal.cli.sol.profile.description = descrição: { $value }
 
-journal.cli.sol.profile.detached = facetas desvinculadas: { $detached_label }
+journal.cli.sol.profile.detached = facetas desassociadas: { $detached_label }
 
 journal.cli.sol.profile.entity.id = entity_id: { $value }
 
@@ -2919,7 +2919,7 @@ journal.cli.sol.resident.startup = falha na gravação inicial das pendências d
 
 journal.cli.sol.root.inspect = falha ao resolver a raiz do projeto nativo do { $solstone_name }: não foi possível examinar o executável atual: { $error }
 
-journal.cli.sol.root.package = falha ao resolver a raiz do projeto nativo do { $solstone_name }: não foi possível localizar um checkout do código-fonte nem o pacote do { $solstone_name } instalado a partir de { $path }
+journal.cli.sol.root.package = falha ao resolver a raiz do projeto nativo do { $solstone_name }: não foi possível localizar uma árvore de trabalho do código-fonte nem o pacote do { $solstone_name } instalado a partir de { $path }
 
 journal.cli.sol.skills.agent.invalid = { $skill_command }: erro: { $agent_flag } { $agent } não é aceito
 
@@ -3019,7 +3019,7 @@ journal.cli.sol.skills.payload.failed = { $solstone }: a raiz do conteúdo das s
 
 journal.cli.sol.skills.payload.project = erro: era esperada uma skill de projeto em { $path }
 
-journal.cli.sol.skills.payload.umbrella = erro: era esperada a skill principal incluída em { $skill_file } ({ $path })
+journal.cli.sol.skills.payload.umbrella = erro: era esperada a skill de entrada incluída em { $skill_file } ({ $path })
 
 journal.cli.sol.skills.project.agent = erro: { $agent_flag } { $agent } não é aceito com { $project_flag }; use { $all_option } ou { $claude_option }
 
@@ -3698,7 +3698,7 @@ journal.cli.sol.update.automatic.status.unasked.result.checked = { $result ->
 
 journal.cli.sol.update.catalogue.download = não foi possível obter o catálogo de versões.
 
-journal.cli.sol.update.catalogue.key = não é possível ler a chave de lançamento desta compilação.
+journal.cli.sol.update.catalogue.key = não é possível ler a chave de lançamento deste build.
 
 journal.cli.sol.update.catalogue.lane = faixa de lançamento desconhecida: { $lane }
 
@@ -3786,7 +3786,7 @@ journal.cli.sol.update.report.available.package.configured = há uma atualizaç�
 
 journal.cli.sol.update.report.catalogue.invalid = os metadados da versão selecionada são inválidos.
 
-journal.cli.sol.update.report.checkout = esta cópia é um checkout do código-fonte. instale o diário publicado para atualizá-la.
+journal.cli.sol.update.report.checkout = esta cópia é uma árvore de trabalho do código-fonte. instale o diário publicado para atualizá-la.
 
 journal.cli.sol.update.report.current = o seu diário está atualizado.
 
@@ -3826,19 +3826,19 @@ journal.cli.sol.update.report.mode = este modo não é uma atualização.
 
 journal.cli.sol.update.report.owner.unknown = não foi possível identificar como esta cópia do { $brand } foi instalada. para atualizá-la, use o instalador que a instalou.
 
-journal.cli.sol.update.report.platform.older = não foi possível associar esta compilação mais antiga a uma versão de plataforma. escolha uma versão de plataforma com { $version_flag }.
+journal.cli.sol.update.report.platform.older = não foi possível associar este build mais antigo a uma versão de plataforma. escolha uma versão de plataforma com { $version_flag }.
 
 journal.cli.sol.update.report.rollback.package = esta rota de pacote não permite instalar um diário mais antigo. nada foi alterado.
 
 journal.cli.sol.update.report.unknown = o estado da atualização é desconhecido.
 
-journal.cli.sol.update.rollback.epoch = instale a versão atual ou outra versão desta época de atualização
+journal.cli.sol.update.rollback.epoch = instale a versão atual ou outra versão desta geração de atualização
 
 journal.cli.sol.update.rollback.link = o link da versão atual está ausente ou não pode ser lido
 
 journal.cli.sol.update.rollback.metadata = não é possível ler os metadados da versão instalada
 
-journal.cli.sol.update.rollback.no.older = nenhuma compilação mais antiga que possa ser usada foi mantida. escolha uma versão de plataforma com { $version_flag } ou reinstale a versão atual.
+journal.cli.sol.update.rollback.no.older = nenhum build mais antigo que possa ser usado foi mantido. escolha uma versão de plataforma com { $version_flag } ou reinstale a versão atual.
 
 journal.cli.sol.update.rollback.policy = a versão atual não tem uma política de retenção aceita
 
@@ -3846,7 +3846,7 @@ journal.cli.sol.update.rollback.range.absent = a versão instalada não declara 
 
 journal.cli.sol.update.rollback.range.outside = a versão selecionada está fora do intervalo de leitura declarado. nada foi alterado.
 
-journal.cli.sol.update.rollback.retained = essa compilação não foi mantida; reinstale a versão atual
+journal.cli.sol.update.rollback.retained = esse build não foi mantido; reinstale a versão atual
 
 journal.cli.sol.update.rollback.state = o instalador não consegue determinar o estado do seu diário. nada foi alterado.
 
@@ -3926,9 +3926,9 @@ journal.cli.top.malformed.events = eventos malformados: { $count } ({ $reason })
 
 journal.cli.top.observe.describe = descrição
 
-journal.cli.top.observe.idle = [OCIOSO]
+journal.cli.top.observe.idle = [INATIVO]
 
-journal.cli.top.observe.idle.locked = [OCIOSO] bloqueado
+journal.cli.top.observe.idle.locked = [INATIVO] bloqueado
 
 journal.cli.top.observe.live.badge = [AO VIVO]
 

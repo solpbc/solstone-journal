@@ -122,7 +122,7 @@ journal.window.agents.activity.reason.receipt.unconfirmed = జ్ఞాపక�
 
 journal.window.agents.activity.reason.record.read = జ్ఞాపకం నమోదు చదవలేకపోయింది
 
-journal.window.agents.activity.reason.record.validation = జ్ఞాపకం నమోదు సరిచూపు విఫలమైంది
+journal.window.agents.activity.reason.record.validation = జ్ఞాపకం నమోదు తనిఖీ విఫలమైంది
 
 journal.window.agents.activity.reason.reference.missing = ఈ కనెక్షన్ చదవగల సమాచారమేదీ ఈ రిఫరెన్స్‌కు దొరకలేదు
 
@@ -181,9 +181,9 @@ journal.window.agents.button.label.bring.my.address.back = నా చిరు�
 
 journal.window.agents.button.label.change.what.it.may.see = అది ఏమి చూడవచ్చో మార్చండి
 
-journal.window.agents.button.label.check = సరిచూడండి
+journal.window.agents.button.label.check = తనిఖీ చేయండి
 
-journal.window.agents.button.label.check.again = మళ్ళీ సరిచూడండి
+journal.window.agents.button.label.check.again = మళ్ళీ తనిఖీ చేయండి
 
 journal.window.agents.button.label.close = మూసివేయండి
 
@@ -255,13 +255,13 @@ journal.window.agents.byo.dns.copy.caa.missing.caa.record.not.found.yet.dns = CA
 
 journal.window.agents.byo.dns.copy.cname.this.name.is.a.cname.replace = ఈ పేరు CNAME. దాన్ని మీ సర్వర్ కోసం ఒక A రికార్డ్‌తో భర్తీ చేయండి.
 
-journal.window.agents.byo.dns.copy.lookup.error.your.journal.couldn.t.check.dns = మీ జర్నల్ ఇప్పుడే DNS సరిచూడలేకపోయింది. అది మళ్ళీ ప్రయత్నిస్తుంది.
+journal.window.agents.byo.dns.copy.lookup.error.your.journal.couldn.t.check.dns = మీ జర్నల్ ఇప్పుడే DNS తనిఖీ చేయలేకపోయింది. అది మళ్ళీ ప్రయత్నిస్తుంది.
 
-journal.window.agents.byo.dns.copy.lookup.timeout.the.dns.check.took.too.long = DNS సరిచూపు ఎక్కువ సేపు పట్టింది. అది మళ్ళీ ప్రయత్నిస్తుంది.
+journal.window.agents.byo.dns.copy.lookup.timeout.the.dns.check.took.too.long = DNS తనిఖీ ఎక్కువ సేపు పట్టింది. అది మళ్ళీ ప్రయత్నిస్తుంది.
 
 journal.window.agents.byo.dns.copy.no.address.no.a.record.found.yet.dns = A రికార్డ్ ఇంకా దొరకలేదు. DNS మార్పులు కొన్ని నిమిషాలు పట్టవచ్చు.
 
-journal.window.agents.byo.dns.copy.unchecked.not.checked.yet = ఇంకా సరిచూడలేదు
+journal.window.agents.byo.dns.copy.unchecked.not.checked.yet = ఇంకా తనిఖీ చేయలేదు
 
 journal.window.agents.byo.host.agent.address = ఎక్కడున్న ఏజెంట్‌లైనా { $agent_endpoint } వద్ద మీ జర్నల్‌కు చేరగలవు.
 
@@ -279,7 +279,7 @@ journal.window.agents.byo.off.scope.note = ఆఫ్ చేస్తే, మీ�
 
 journal.window.agents.byo.outside.copy.outside.not.ready.your.journal.doesn.t.have.its = మీ జర్నల్‌కు ఇంకా సర్టిఫికేట్ లేదు.
 
-journal.window.agents.byo.outside.copy.outside.ok.your.address.reaches.your.journal.through = మీ చిరునామా మీ సర్వర్ ద్వారా మీ జర్నల్‌కు చేరుతుంది. ఈ సరిచూపు ఈ పరికరం నుండి నడుస్తుంది, కాబట్టి ఏజెంట్ ఇంకా కనెక్ట్ కాలేకపోతే మీ సర్వర్ ఫైర్‌వాల్ సరిచూడండి.
+journal.window.agents.byo.outside.copy.outside.ok.your.address.reaches.your.journal.through = మీ చిరునామా మీ సర్వర్ ద్వారా మీ జర్నల్‌కు చేరుతుంది. ఈ తనిఖీ ఈ పరికరం నుండి నడుస్తుంది, కాబట్టి ఏజెంట్ ఇంకా కనెక్ట్ కాలేకపోతే మీ సర్వర్ ఫైర్‌వాల్ సరిచూడండి.
 
 journal.window.agents.byo.outside.copy.outside.unreachable.your.address.doesn.t.reach.your = మీ చిరునామా ఇంకా మీ జర్నల్‌కు చేరడం లేదు. మీ సర్వర్‌లోను, మీ ప్రొవైడర్ ఫైర్‌వాల్‌లోను పోర్ట్ 443 తెరిచి ఉందో సరిచూడండి.
 
@@ -575,11 +575,11 @@ journal.window.agents.memories.empty.key = ఈ కీ నుండి మీ జ
 
 journal.window.agents.memories.empty.pairing = ఈ పెయిరింగ్ నుండి మీ జర్నల్‌లో జ్ఞాపకాలు లేవు.
 
-journal.window.agents.memory.agent.disconnected.lead = { $agent_name } ఇక కనెక్ట్ లేదు. మీరు వాటిని తొలగించే వరకు దాని జ్ఞాపకాలు మీ జర్నల్‌లో ఉంటాయి. మీ జర్నల్ వాటిని సరిచూడదు.
+journal.window.agents.memory.agent.disconnected.lead = { $agent_name } ఇక కనెక్ట్ లేదు. మీరు వాటిని తొలగించే వరకు దాని జ్ఞాపకాలు మీ జర్నల్‌లో ఉంటాయి. మీ జర్నల్ వాటిని తనిఖీ చేయదు.
 
-journal.window.agents.memory.agent.disconnected.lead.marked = { $agent_name }{ $agent_key } ఇక కనెక్ట్ లేదు. మీరు వాటిని తొలగించే వరకు దాని జ్ఞాపకాలు మీ జర్నల్‌లో ఉంటాయి. మీ జర్నల్ వాటిని సరిచూడదు.
+journal.window.agents.memory.agent.disconnected.lead.marked = { $agent_name }{ $agent_key } ఇక కనెక్ట్ లేదు. మీరు వాటిని తొలగించే వరకు దాని జ్ఞాపకాలు మీ జర్నల్‌లో ఉంటాయి. మీ జర్నల్ వాటిని తనిఖీ చేయదు.
 
-journal.window.agents.memory.agent.saved.lead = { $agent_name } సేవ్ చేసింది, దాని సొంత మాటల్లో. మీ జర్నల్ వీటిని రాసినట్టే ఉంచుకుంటుంది, వాటిని సరిచూడదు.
+journal.window.agents.memory.agent.saved.lead = { $agent_name } సేవ్ చేసింది, దాని సొంత మాటల్లో. మీ జర్నల్ వీటిని రాసినట్టే ఉంచుకుంటుంది, వాటిని తనిఖీ చేయదు.
 
 journal.window.agents.memory.disconnected.count = { $quantity ->
         [one] ఇక కనెక్ట్ లేదు · { $count } జ్ఞాపకం
@@ -888,7 +888,7 @@ journal.window.agents.status.needs.attention = శ్రద్ధ కావా�
 
 journal.window.agents.status.needs.setup = సెటప్ కావాలి
 
-journal.window.agents.status.next.check.at = తర్వాతి సరిచూపు: { $check_time }.
+journal.window.agents.status.next.check.at = తర్వాతి తనిఖీ: { $check_time }.
 
 journal.window.agents.status.not.available = అందుబాటులో లేదు
 
@@ -922,7 +922,7 @@ journal.window.agents.status.text.agents.could.not.open = ఏజెంట్‌�
 
 journal.window.agents.status.text.an.earlier.agent = మునుపటి ఏజెంట్
 
-journal.window.agents.status.text.checking = సరిచూస్తోంది…
+journal.window.agents.status.text.checking = తనిఖీ చేస్తోంది…
 
 journal.window.agents.status.text.couldn.t.finish.turning.on.solstone = solstone.me ఆన్ చేయడం పూర్తి చేయలేకపోయింది. మళ్ళీ ప్రయత్నించండి.
 
@@ -1301,7 +1301,7 @@ journal.window.agents.window.explanation.anywhere.at.your.own.domain = ఎక్
 
 journal.window.agents.window.explanation.by.default.agents.on.this.device = డిఫాల్ట్‌గా, మీ జర్నల్ కంప్యూటర్‌లోని ఏజెంట్‌లు మీ జర్నల్‌కు నేరుగా చేరుతాయి. మీ వై-ఫై లేదా VPN‌లోని ఏజెంట్‌లు కూడా చేరగలవు, దాన్ని మీరు ఆన్ చేసిన తర్వాత.
 
-journal.window.agents.window.explanation.checking.your.address.from.the.outside = మీ చిరునామాను బయటి నుండి సరిచూస్తోంది
+journal.window.agents.window.explanation.checking.your.address.from.the.outside = మీ చిరునామాను బయటి నుండి తనిఖీ చేస్తోంది
 
 journal.window.agents.window.explanation.choose.what.the.agent.may.see = ఏజెంట్ ఏమి చూడవచ్చో ఎంచుకోండి, ఆ పేజీలో కోడ్ ఎంటర్ చేయండి, కనెక్ట్ చేయండి.
 
@@ -1405,7 +1405,7 @@ journal.window.agents.window.state.text.listening.here = ఇక్కడ కన�
 
 journal.window.agents.window.state.text.no.address.yet = ఇంకా చిరునామా లేదు
 
-journal.window.agents.window.state.text.not.checked.yet = ఇంకా సరిచూడలేదు
+journal.window.agents.window.state.text.not.checked.yet = ఇంకా తనిఖీ చేయలేదు
 
 journal.window.agents.window.state.text.not.ready.yet = ఇంకా సిద్ధంగా లేదు
 
@@ -1789,7 +1789,7 @@ journal.window.stats.read.failure.retry = గణాంకాలను లోడ�
 
 journal.window.stats.refresh = రిఫ్రెష్ చేయండి
 
-journal.window.stats.refresh.checked = ఇప్పుడే సరిచూశారు
+journal.window.stats.refresh.checked = ఇప్పుడే తనిఖీ చేసింది
 
 journal.window.stats.repair.detail = ఇది ఆడియో బ్యాక్‌లాగ్‌తో పాటు ప్రాసెసింగ్‌లోని ప్రతి దశనూ లెక్కిస్తుంది.
 
@@ -2005,11 +2005,11 @@ journal.window.thinking.budget.key.current = ఆలోచన బడ్జెట�
 
 journal.window.thinking.button.label.cancel = రద్దు చేయండి
 
-journal.window.thinking.button.label.check.again = మళ్ళీ సరిచూడండి
+journal.window.thinking.button.label.check.again = మళ్ళీ తనిఖీ చేయండి
 
 journal.window.thinking.button.label.check.setup = సెటప్ సరిచూడండి →
 
-journal.window.thinking.button.label.check.this.key = ఈ కీని సరిచూడండి →
+journal.window.thinking.button.label.check.this.key = ఈ కీని తనిఖీ చేయండి →
 
 journal.window.thinking.button.label.choose.claude = Claude ఎంచుకోండి
 
@@ -2187,23 +2187,23 @@ journal.window.thinking.copy.chatgpt.no.longer.accepts.this.journal = ChatGPT �
 
 journal.window.thinking.copy.chatgpt.opened.in.a.new.tab = ChatGPT కొత్త ట్యాబ్‌లో తెరుచుకుంది. అక్కడ సైన్ ఇన్ చేయండి, ఈ పేజీ దానంతట అదే కొనసాగుతుంది.
 
-journal.window.thinking.copy.check = సరిచూడండి
+journal.window.thinking.copy.check = తనిఖీ చేయండి
 
-journal.window.thinking.copy.check.again = మళ్ళీ సరిచూడండి
+journal.window.thinking.copy.check.again = మళ్ళీ తనిఖీ చేయండి
 
-journal.window.thinking.copy.check.again.before.changing.local.setup = లోకల్ సెటప్ మార్చే ముందు మళ్ళీ సరిచూడండి.
+journal.window.thinking.copy.check.again.before.changing.local.setup = లోకల్ సెటప్ మార్చే ముందు మళ్ళీ తనిఖీ చేయండి.
 
-journal.window.thinking.copy.check.this.key = ఈ కీని సరిచూడండి →
+journal.window.thinking.copy.check.this.key = ఈ కీని తనిఖీ చేయండి →
 
-journal.window.thinking.copy.checking = సరిచూస్తోంది
+journal.window.thinking.copy.checking = తనిఖీ చేస్తోంది
 
-journal.window.thinking.copy.checking.local.setup = లోకల్ సెటప్ సరిచూస్తోంది
+journal.window.thinking.copy.checking.local.setup = లోకల్ సెటప్‌ను తనిఖీ చేస్తోంది
 
-journal.window.thinking.copy.checking.the.hardware = హార్డ్‌వేర్ సరిచూస్తోంది…
+journal.window.thinking.copy.checking.the.hardware = హార్డ్‌వేర్‌ను తనిఖీ చేస్తోంది…
 
-journal.window.thinking.copy.checking.the.model.before.using.it = వాడే ముందు మోడల్‌ను సరిచూస్తోంది.
+journal.window.thinking.copy.checking.the.model.before.using.it = వాడే ముందు మోడల్‌ను తనిఖీ చేస్తోంది.
 
-journal.window.thinking.copy.checking.the.selected.model.and.your = ఎంచుకున్న మోడల్‌ను, మీ జర్నల్ కంప్యూటర్‌ను సరిచూస్తోంది.
+journal.window.thinking.copy.checking.the.selected.model.and.your = ఎంచుకున్న మోడల్‌ను, మీ జర్నల్ కంప్యూటర్‌ను తనిఖీ చేస్తోంది.
 
 journal.window.thinking.copy.claude.key = Claude కీ
 
@@ -2219,19 +2219,19 @@ journal.window.thinking.copy.confidential.processing.isn.t.on.yet = కాన్
 
 journal.window.thinking.copy.continue.with.chatgpt = ChatGPT‌తో కొనసాగించండి
 
-journal.window.thinking.copy.correct.the.local.file.access.problem = లోకల్ ఫైల్-యాక్సెస్ సమస్యను దిద్దండి, తర్వాత మళ్ళీ సరిచూడండి.
+journal.window.thinking.copy.correct.the.local.file.access.problem = లోకల్ ఫైల్-యాక్సెస్ సమస్యను దిద్దండి, తర్వాత మళ్ళీ తనిఖీ చేయండి.
 
-journal.window.thinking.copy.couldn.t.check = సరిచూడలేకపోయింది
+journal.window.thinking.copy.couldn.t.check = తనిఖీ చేయలేకపోయింది
 
-journal.window.thinking.copy.couldn.t.check.gpu.memory = GPU మెమరీ సరిచూడలేకపోయింది
+journal.window.thinking.copy.couldn.t.check.gpu.memory = GPU మెమరీని తనిఖీ చేయలేకపోయింది
 
-journal.window.thinking.copy.couldn.t.check.gpu.memory.on = మీ జర్నల్ కంప్యూటర్‌లో GPU మెమరీ సరిచూడలేకపోయింది.
+journal.window.thinking.copy.couldn.t.check.gpu.memory.on = మీ జర్నల్ కంప్యూటర్‌లో GPU మెమరీని తనిఖీ చేయలేకపోయింది.
 
-journal.window.thinking.copy.couldn.t.check.local.setup = లోకల్ సెటప్ సరిచూడలేకపోయింది
+journal.window.thinking.copy.couldn.t.check.local.setup = లోకల్ సెటప్‌ను తనిఖీ చేయలేకపోయింది
 
-journal.window.thinking.copy.couldn.t.check.your.chatgpt.sign = మీ ChatGPT సైన్-ఇన్ సరిచూడలేకపోయింది. మళ్ళీ సరిచూడటానికి ఈ పేజీని మళ్ళీ లోడ్ చేయండి.
+journal.window.thinking.copy.couldn.t.check.your.chatgpt.sign = మీ ChatGPT సైన్-ఇన్‌ను తనిఖీ చేయలేకపోయింది. మళ్ళీ తనిఖీ చేయడానికి ఈ పేజీని మళ్ళీ లోడ్ చేయండి.
 
-journal.window.thinking.copy.couldn.t.confirm.that.local.processing = లోకల్ ప్రాసెసింగ్ ఆగిందని నిర్ధారించలేకపోయింది. అది సురక్షితంగా సరిచూస్తూనే ఉంటుంది.
+journal.window.thinking.copy.couldn.t.confirm.that.local.processing = లోకల్ ప్రాసెసింగ్ ఆగిందని నిర్ధారించలేకపోయింది. అది సురక్షితంగా తనిఖీ చేస్తూనే ఉంటుంది.
 
 journal.window.thinking.copy.couldn.t.find.a.supported.gpu = లోకల్ ఆలోచనకు మద్దతు ఉన్న GPU కనుగొనలేకపోయింది.
 
@@ -2243,11 +2243,11 @@ journal.window.thinking.copy.couldn.t.load.your.chatgpt.models = మీ ChatGPT 
 
 journal.window.thinking.copy.couldn.t.reach.the.endpoint = endpoint‌తో కనెక్ట్ కాలేదు
 
-journal.window.thinking.copy.couldn.t.reach.your.journal.just = ఇప్పుడే మీ జర్నల్‌తో కనెక్ట్ కాలేదు. ఇంకా సరిచూస్తోంది…
+journal.window.thinking.copy.couldn.t.reach.your.journal.just = ఇప్పుడే మీ జర్నల్‌తో కనెక్ట్ కాలేదు. ఇంకా తనిఖీ చేస్తోంది…
 
-journal.window.thinking.copy.couldn.t.read.gpu.memory.on = మీ జర్నల్ కంప్యూటర్‌లో GPU మెమరీ చదవలేకపోయింది. కాసేపటి తర్వాత మళ్ళీ సరిచూడండి.
+journal.window.thinking.copy.couldn.t.read.gpu.memory.on = మీ జర్నల్ కంప్యూటర్‌లో GPU మెమరీ చదవలేకపోయింది. కాసేపటి తర్వాత మళ్ళీ తనిఖీ చేయండి.
 
-journal.window.thinking.copy.couldn.t.refresh.the.local.status = లోకల్ స్థితి సరిచూపును రిఫ్రెష్ చేయలేకపోయింది. సరిచూపు తిరిగి వచ్చే వరకు అది భర్తీని స్టార్ట్ చేయదు.
+journal.window.thinking.copy.couldn.t.refresh.the.local.status = లోకల్ స్థితి తనిఖీని రిఫ్రెష్ చేయలేకపోయింది. తనిఖీ ఫలితం వచ్చే వరకు అది భర్తీని స్టార్ట్ చేయదు.
 
 journal.window.thinking.copy.couldn.t.save.that.choice.try = ఆ ఎంపికను సేవ్ చేయలేకపోయింది. కాసేపటి తర్వాత మళ్ళీ ప్రయత్నించండి.
 
@@ -2365,7 +2365,7 @@ journal.window.thinking.copy.now = ఇప్పుడు
 
 journal.window.thinking.copy.on = ఆన్
 
-journal.window.thinking.copy.on.needs.a.check = ఆన్‌లో ఉంది, సరిచూడాలి
+journal.window.thinking.copy.on.needs.a.check = ఆన్‌లో ఉంది, తనిఖీ అవసరం
 
 journal.window.thinking.copy.open.the.chatgpt.tab.again = ChatGPT ట్యాబ్‌ను మళ్ళీ తెరవండి
 
@@ -2387,7 +2387,7 @@ journal.window.thinking.copy.pick.your.provider = మీ ప్రొవైడ�
 
 journal.window.thinking.copy.point.processing.at.your.own.endpoint = ప్రాసెసింగ్ కోసం మీ సొంత endpointను వాడండి
 
-journal.window.thinking.copy.processing.checks.the.endpoint.works.before = endpointను వాడే ముందు అది పనిచేస్తుందో లేదో ప్రాసెసింగ్ సరిచూస్తుంది. అది అందుబాటులో లేకపోతే మీకు తెలుస్తుంది. మీకు తెలియకుండా వేరే ప్రొవైడర్‌ను వాడదు.
+journal.window.thinking.copy.processing.checks.the.endpoint.works.before = endpointను వాడే ముందు అది పనిచేస్తుందో లేదో ప్రాసెసింగ్ తనిఖీ చేస్తుంది. అది అందుబాటులో లేకపోతే మీకు తెలుస్తుంది. మీకు తెలియకుండా వేరే ప్రొవైడర్‌ను వాడదు.
 
 journal.window.thinking.copy.processing.runs.at.the.endpoint.you = మీరు పెట్టిన endpoint వద్ద ప్రాసెసింగ్ నడుస్తుంది. మీ సర్వర్, మీ నియమాలు
 
@@ -2503,9 +2503,9 @@ journal.window.thinking.copy.this.local.model.isn.t.supported = ఈ లోకల
 
 journal.window.thinking.copy.transcribe.audio.on.the.service = సేవ ద్వారా ఆడియోను ట్రాన్స్క్రిప్ట్ చేయండి
 
-journal.window.thinking.copy.transcription.is.waiting.nothing.is.sent = ట్రాన్స్క్రిప్ట్ వేచి ఉంది. మీ జర్నల్ సేవను ధృవీకరించే వరకు ఏదీ పంపదు. అప్పటివరకు మీ ఆడియో మీ పరికరంలోనే ఉంటుంది. సరిచూపు పూర్తయ్యాకే ట్రాన్స్క్రిప్ట్ అవుతుంది.
+journal.window.thinking.copy.transcription.is.waiting.nothing.is.sent = ట్రాన్స్క్రిప్ట్ వేచి ఉంది. మీ జర్నల్ సేవను ధృవీకరించే వరకు ఏదీ పంపదు. అప్పటివరకు మీ ఆడియో మీ పరికరంలోనే ఉంటుంది. తనిఖీ విజయవంతమైన తర్వాతే మీ ఆడియో ట్రాన్స్క్రిప్ట్ అవుతుంది.
 
-journal.window.thinking.copy.try.checking.again.in.a.moment = ఒక క్షణంలో మళ్ళీ సరిచూడండి.
+journal.window.thinking.copy.try.checking.again.in.a.moment = ఒక క్షణంలో మళ్ళీ తనిఖీ చేయండి.
 
 journal.window.thinking.copy.try.setup.again = సెటప్ మళ్ళీ ప్రయత్నించండి
 
@@ -2539,7 +2539,7 @@ journal.window.thinking.copy.using.chatgpt.manage = ChatGPT వాడుతో�
 
 journal.window.thinking.copy.using.chatgpt.plan = ChatGPT ప్లాన్ వాడుతోంది
 
-journal.window.thinking.copy.validating = సరిచూస్తోంది...
+journal.window.thinking.copy.validating = తనిఖీ చేస్తోంది...
 
 journal.window.thinking.copy.verifying = ధృవీకరిస్తోంది
 
@@ -2579,7 +2579,7 @@ journal.window.thinking.copy.your.journal.is.here.choose.how = మీ జర్�
 
 journal.window.thinking.copy.your.journal.must.verify.the.service = ఏదైనా పంపే ముందు మీ జర్నల్ సేవను ధృవీకరించాలి. ధృవీకరించలేకపోతే ఏదీ పంపదు.
 
-journal.window.thinking.copy.your.journal.needs.to.re.check = పంపడానికి ముందు మీ జర్నల్ సేవను మళ్ళీ సరిచూడాలి.
+journal.window.thinking.copy.your.journal.needs.to.re.check = పంపడానికి ముందు మీ జర్నల్ సేవను మళ్ళీ తనిఖీ చేయాలి.
 
 journal.window.thinking.copy.your.journal.s.computer.can.t = మీ జర్నల్ ఉన్న కంప్యూటర్‌లో ఈ లోకల్ మోడల్ పనిచేయదు
 
@@ -2613,21 +2613,21 @@ journal.window.thinking.endpoint.clear.confirm.cancel = endpointను ఉంచ
 
 journal.window.thinking.endpoint.clear.confirm.title = మీ కస్టమ్ endpointను క్లియర్ చేయాలా?
 
-journal.window.thinking.endpoint.model.image.checking = { $model_name } చిత్రాలు చదువుతుందో లేదో సరిచూస్తోంది…
+journal.window.thinking.endpoint.model.image.checking = { $model_name } చిత్రాలు చదువుతుందో లేదో తనిఖీ చేస్తోంది…
 
 journal.window.thinking.endpoint.model.image.not.read = endpoint సేవ్ అయింది, కానీ పరీక్ష చిత్రంలో రంగు ఏదో { $model_name } చెప్పలేదు. స్క్రీన్, ఫోటో వివరణలు రాకపోవచ్చు లేదా తప్పుగా రావచ్చు. మోడల్ చిత్రాలు చదవాల్సి ఉంటే, వేరే మోడల్‌ను ప్రయత్నించి మళ్ళీ సేవ్ చేయండి.
 
 journal.window.thinking.endpoint.model.image.unchecked = { $reason ->
-        [unreachable] endpoint సేవ్ అయింది. { $model_name } చిత్రాలు చదువుతుందో లేదో సరిచూడలేకపోయింది: endpointకు కనెక్ట్ కావడం సాధ్యం కాలేదు.
-        [timeout] endpoint సేవ్ అయింది. { $model_name } చిత్రాలు చదువుతుందో లేదో సరిచూడలేకపోయింది: గడువులోగా సమాధానం రాలేదు.
-        [busy] endpoint సేవ్ అయింది. { $model_name } చిత్రాలు చదువుతుందో లేదో సరిచూడలేకపోయింది: మీ జర్నల్ వేరే పనితో బిజీగా ఉంది.
-        [key] endpoint సేవ్ అయింది. { $model_name } చిత్రాలు చదువుతుందో లేదో సరిచూడలేకపోయింది: అది కీని అంగీకరించలేదు.
-        [rejected] endpoint సేవ్ అయింది. { $model_name } చిత్రాలు చదువుతుందో లేదో సరిచూడలేకపోయింది: అది అభ్యర్థనను నిరాకరించింది.
-        [unusable] endpoint సేవ్ అయింది. { $model_name } చిత్రాలు చదువుతుందో లేదో సరిచూడలేకపోయింది: అది వాడగలిగేది ఏదీ తిరిగి పంపలేదు.
-       *[other] endpoint సేవ్ అయింది. { $model_name } చిత్రాలు చదువుతుందో లేదో సరిచూడలేకపోయింది: ఏదో తప్పు జరిగింది.
+        [unreachable] endpoint సేవ్ అయింది. { $model_name } చిత్రాలు చదువుతుందో లేదో తనిఖీ చేయలేకపోయింది: endpointకు కనెక్ట్ కావడం సాధ్యం కాలేదు.
+        [timeout] endpoint సేవ్ అయింది. { $model_name } చిత్రాలు చదువుతుందో లేదో తనిఖీ చేయలేకపోయింది: గడువులోగా సమాధానం రాలేదు.
+        [busy] endpoint సేవ్ అయింది. { $model_name } చిత్రాలు చదువుతుందో లేదో తనిఖీ చేయలేకపోయింది: మీ జర్నల్ వేరే పనితో బిజీగా ఉంది.
+        [key] endpoint సేవ్ అయింది. { $model_name } చిత్రాలు చదువుతుందో లేదో తనిఖీ చేయలేకపోయింది: అది కీని అంగీకరించలేదు.
+        [rejected] endpoint సేవ్ అయింది. { $model_name } చిత్రాలు చదువుతుందో లేదో తనిఖీ చేయలేకపోయింది: అది అభ్యర్థనను నిరాకరించింది.
+        [unusable] endpoint సేవ్ అయింది. { $model_name } చిత్రాలు చదువుతుందో లేదో తనిఖీ చేయలేకపోయింది: అది వాడగలిగేది ఏదీ తిరిగి పంపలేదు.
+       *[other] endpoint సేవ్ అయింది. { $model_name } చిత్రాలు చదువుతుందో లేదో తనిఖీ చేయలేకపోయింది: ఏదో తప్పు జరిగింది.
     }
 
-journal.window.thinking.endpoint.model.image.unchecked.legacy = endpoint సేవ్ అయింది. { $model_name } చిత్రాలు చదువుతుందో లేదో సరిచూడలేకపోయింది: { $failure_reason }.
+journal.window.thinking.endpoint.model.image.unchecked.legacy = endpoint సేవ్ అయింది. { $model_name } చిత్రాలు చదువుతుందో లేదో తనిఖీ చేయలేకపోయింది: { $failure_reason }.
 
 journal.window.thinking.endpoint.model.schema.not.followed = endpoint సేవ్ అయింది. ప్రాసెసింగ్‌కు అవసరమైన ఫార్మాట్‌లో { $model_name } సమాధానం ఇవ్వలేదు. అందువల్ల చాలా వరకు ప్రాసెసింగ్ విఫలమవుతుంది. కొన్ని సర్వర్‌లు అన్ని మోడళ్లతో ఈ ఫార్మాట్‌ను అందించలేవు. వేరే మోడల్ లేదా సర్వర్‌ని ప్రయత్నించి మళ్ళీ సేవ్ చేయండి.
 
@@ -2665,22 +2665,22 @@ journal.window.thinking.glance.byo.model = { $model_name }ను వాడుత
 
 journal.window.thinking.glance.byo.provider = మీ సొంత కీ · { $provider_name }
 
-journal.window.thinking.glance.lane.confirmed.elapsed = { $lane_label } · సిద్ధత సరిచూసి { $elapsed } అయింది
+journal.window.thinking.glance.lane.confirmed.elapsed = { $lane_label } · సిద్ధతను తనిఖీ చేసి { $elapsed } అయింది
 
 journal.window.thinking.glance.lane.details = { $lane_label }: { $failure_detail }
 
 journal.window.thinking.heading.couldn.t.load.thinking.settings = ఆలోచన సెట్టింగ్‌లను లోడ్ చేయలేకపోయింది
 
-journal.window.thinking.keys.checking.provider = { $provider_name } తో మీ కీని సరిచూస్తోంది…
+journal.window.thinking.keys.checking.provider = { $provider_name } తో మీ కీని తనిఖీ చేస్తోంది…
 
 journal.window.thinking.keys.failed.by.reason.v2 = { $reason ->
-        [rejected] ఈ కీ పని చేయలేదు: { $provider_name } దాన్ని అంగీకరించలేదు. వేరే కీని పేస్ట్ చేయండి, లేదా { $provider_name } తో బాగుచేసి మళ్ళీ సరిచూడండి.
-        [quota] ఈ కీ పని చేయలేదు: { $provider_name } ఇప్పుడు కోటా అయిపోయిందని చెబుతోంది. వేరే కీని పేస్ట్ చేయండి, లేదా { $provider_name } తో బాగుచేసి మళ్ళీ సరిచూడండి.
-        [network] ఈ కీ పని చేయలేదు: { $provider_name } తో కనెక్ట్ కాలేదు. మీ కనెక్షన్‌ను సరిచూడండి. వేరే కీని పేస్ట్ చేయండి, లేదా { $provider_name } తో బాగుచేసి మళ్ళీ సరిచూడండి.
-       *[other] ఈ కీ పని చేయలేదు: { $provider_name } తో సరిచూడడం సాధ్యం కాలేదు. వేరే కీని పేస్ట్ చేయండి, లేదా { $provider_name } తో బాగుచేసి మళ్ళీ సరిచూడండి.
+        [rejected] ఈ కీ పని చేయలేదు: { $provider_name } దాన్ని అంగీకరించలేదు. వేరే కీని పేస్ట్ చేయండి, లేదా { $provider_name } తో బాగుచేసి మళ్ళీ తనిఖీ చేయండి.
+        [quota] ఈ కీ పని చేయలేదు: { $provider_name } ఇప్పుడు కోటా అయిపోయిందని చెబుతోంది. వేరే కీని పేస్ట్ చేయండి, లేదా { $provider_name } తో బాగుచేసి మళ్ళీ తనిఖీ చేయండి.
+        [network] ఈ కీ పని చేయలేదు: { $provider_name } తో కనెక్ట్ కాలేదు. మీ కనెక్షన్‌ను సరిచూడండి. వేరే కీని పేస్ట్ చేయండి, లేదా { $provider_name } తో బాగుచేసి మళ్ళీ తనిఖీ చేయండి.
+       *[other] ఈ కీ పని చేయలేదు: { $provider_name } తో తనిఖీ చేయడం సాధ్యం కాలేదు. వేరే కీని పేస్ట్ చేయండి, లేదా { $provider_name } తో బాగుచేసి మళ్ళీ తనిఖీ చేయండి.
     }
 
-journal.window.thinking.keys.failed.legacy = ఈ కీ పని చేయలేదు: { $failure_reason }. వేరే కీని పేస్ట్ చేయండి, లేదా { $provider_name } తో బాగుచేసి మళ్ళీ సరిచూడండి.
+journal.window.thinking.keys.failed.legacy = ఈ కీ పని చేయలేదు: { $failure_reason }. వేరే కీని పేస్ట్ చేయండి, లేదా { $provider_name } తో బాగుచేసి మళ్ళీ తనిఖీ చేయండి.
 
 journal.window.thinking.keys.in.use.manage = { $provider_name } కీ వాడుతోంది · నిర్వహించండి →
 
@@ -2690,16 +2690,16 @@ journal.window.thinking.keys.manage.provider = { $provider_name } కీని �
 
 journal.window.thinking.keys.model.absent = ఈ కీతో "{ $model_name }"ను వాడేందుకు { $provider_name } అనుమతించదు. మోడల్ ఐడి సరిగ్గా ఉందో చూడండి లేదా మరో ఐడిని ప్రయత్నించండి.
 
-journal.window.thinking.keys.model.checking = { $model_name } ను మీ కీతో సరిచూస్తోంది…
+journal.window.thinking.keys.model.checking = { $model_name } ను మీ కీతో తనిఖీ చేస్తోంది…
 
 journal.window.thinking.keys.model.failed.by.reason.v2 = { $reason ->
         [rejected] మీ కీ పని చేస్తోంది, కానీ { $model_name } సమాధానం ఇవ్వలేదు: { $provider_name } దాన్ని అంగీకరించలేదు.
         [quota] మీ కీ పని చేస్తోంది, కానీ { $model_name } సమాధానం ఇవ్వలేదు: { $provider_name } ఇప్పుడు కోటా అయిపోయిందని చెబుతోంది.
         [network] మీ కీ పని చేస్తోంది, కానీ { $model_name } సమాధానం ఇవ్వలేదు: { $provider_name }ను సంప్రదించడం సాధ్యం కాలేదు. మీ కనెక్షన్‌ను సరిచూడండి.
-       *[other] మీ కీ పని చేస్తోంది, కానీ { $model_name } సమాధానం ఇవ్వలేదు: { $provider_name } ను సరిచూడలేకపోయింది.
+       *[other] మీ కీ పని చేస్తోంది, కానీ { $model_name } సమాధానం ఇవ్వలేదు: { $provider_name } ను తనిఖీ చేయలేకపోయింది.
     }
 
-journal.window.thinking.keys.model.provider.instructions = మోడల్ ఐడిని { $provider_name } జాబితా చేసినట్లే టైప్ చేయండి. సేవ్ చేయడానికి ముందు మీ జర్నల్ దాన్ని { $provider_name } తో సరిచూస్తుంది, మరియు మీరు దాన్ని ఎప్పుడైనా మార్చవచ్చు.
+journal.window.thinking.keys.model.provider.instructions = మోడల్ ఐడిని { $provider_name } జాబితా చేసినట్లే టైప్ చేయండి. సేవ్ చేయడానికి ముందు మీ జర్నల్ దాన్ని { $provider_name } తో తనిఖీ చేస్తుంది, మరియు మీరు దాన్ని ఎప్పుడైనా మార్చవచ్చు.
 
 journal.window.thinking.keys.model.restored = { $model_name } గుర్తుంచుకోబడింది. కాన్ఫిడెన్షియల్ ప్రాసెసింగ్ ఆన్‌లోనే ఉంటుంది.
 
@@ -2719,9 +2719,9 @@ journal.window.thinking.keys.reason.quota = { $provider_name } ఇప్పు�
 
 journal.window.thinking.keys.reason.rejected = { $provider_name } దాన్ని అంగీకరించలేదు
 
-journal.window.thinking.keys.reason.unknown = { $provider_name } ను సరిచూడలేకపోయింది
+journal.window.thinking.keys.reason.unknown = { $provider_name } ను తనిఖీ చేయలేకపోయింది
 
-journal.window.thinking.keys.verified.provider = మీ { $provider_name } కీ పని చేస్తోంది, సరిచూసినది { $checked_at }
+journal.window.thinking.keys.verified.provider = మీ { $provider_name } కీ పని చేస్తోంది, తనిఖీ చేసిన సమయం: { $checked_at }
 
 journal.window.thinking.label.thinking.events = ఆలోచన ఈవెంట్‌లు
 
@@ -2729,7 +2729,7 @@ journal.window.thinking.label.tool.calls = టూల్ కాల్‌లు
 
 journal.window.thinking.lane.attestation.your.journal.must.verify.the.service = ఏదైనా పంపే ముందు మీ జర్నల్ సేవను ధృవీకరించాలి. ధృవీకరించలేకపోతే ఏదీ పంపదు.
 
-journal.window.thinking.lane.check.failed.keep.active = లోకల్ సెటప్‌ను సరిచూడలేకపోయింది. మీరు ఇంకా { $active_lane } వాడవచ్చు.
+journal.window.thinking.lane.check.failed.keep.active = లోకల్ సెటప్‌ను తనిఖీ చేయలేకపోయింది. మీరు ఇంకా { $active_lane } వాడవచ్చు.
 
 journal.window.thinking.lane.claims.no.content.is.retained.no.human = కంటెంట్ నిల్వ ఉండదు · మనుషులెవరూ సమీక్షించరు · శిక్షణకు ఏదీ వాడరు
 
@@ -2843,7 +2843,7 @@ journal.window.thinking.local.standby.paused.verdict = పని లేని �
 
 journal.window.thinking.local.status.endpoint = endpoint
 
-journal.window.thinking.notice.check.again.after.the.local.service = లోకల్ సేవ స్థిరపడిన తర్వాత మళ్ళీ సరిచూడండి.
+journal.window.thinking.notice.check.again.after.the.local.service = లోకల్ సేవ స్థిరపడిన తర్వాత మళ్ళీ తనిఖీ చేయండి.
 
 journal.window.thinking.notice.choose.another.thinking.option = వేరే ఆలోచన ఆప్షన్ ఎంచుకోండి.
 
@@ -2851,7 +2851,7 @@ journal.window.thinking.notice.finish.local.setup.before.turning.on = లోక�
 
 journal.window.thinking.notice.local.thinking.will.stay.in.your = మోడల్ సిద్ధమైన తర్వాత లోకల్ ఆలోచన మీ జర్నల్‌లోనే ఉంటుంది.
 
-journal.window.thinking.notice.try.checking.again.in.a.moment = ఒక క్షణంలో మళ్ళీ సరిచూడండి.
+journal.window.thinking.notice.try.checking.again.in.a.moment = ఒక క్షణంలో మళ్ళీ తనిఖీ చేయండి.
 
 journal.window.thinking.notice.you.re.pointed.at.your.own = మీరు మీ సొంత endpointను వాడుతున్నారు. దాన్ని తొలగిస్తే, అందించిన మోడల్‌ను నడపవచ్చు
 
@@ -2960,7 +2960,7 @@ journal.window.thinking.response.error.confidential.off.status = కాన్ఫ
 
 journal.window.thinking.response.error.confidential.on.status = కాన్ఫిడెన్షియల్ ప్రాసెసింగ్‌ను ఆన్ చేయలేకపోయింది. మళ్ళీ ప్రయత్నించండి. ఇది మళ్ళీ మళ్ళీ జరుగుతుంటే జర్నల్ స్థితిని సరిచూడండి.
 
-journal.window.thinking.response.error.key.check.status = మీ కీని సరిచూడలేకపోయింది. మళ్ళీ ప్రయత్నించండి. ఇది మళ్ళీ మళ్ళీ జరుగుతుంటే జర్నల్ స్థితిని సరిచూడండి.
+journal.window.thinking.response.error.key.check.status = మీ కీని తనిఖీ చేయలేకపోయింది. మళ్ళీ ప్రయత్నించండి. ఇది మళ్ళీ మళ్ళీ జరుగుతుంటే జర్నల్ స్థితిని సరిచూడండి.
 
 journal.window.thinking.response.error.log.unconfirmed.status = మీ మార్పు సేవ్ అయింది. కానీ మీ జర్నల్ దాని లాగ్ ఎంట్రీని నిర్ధారించలేకపోయింది. జర్నల్ స్థితిని సరిచూడండి.
 
@@ -3236,9 +3236,9 @@ journal.window.thinking.status.text.your.journal.hasn.t.finished.any = గత 30
 
 journal.window.thinking.sub.bundled.local.thinking.isn.t.available = మీ జర్నల్ ఉన్న చోట బండిల్ లోకల్ ఆలోచన అందుబాటులో లేదు.
 
-journal.window.thinking.sub.checking.local.readiness = లోకల్ ఆలోచన సిద్ధంగా ఉందో లేదో సరిచూస్తోంది.
+journal.window.thinking.sub.checking.local.readiness = లోకల్ ఆలోచన సిద్ధంగా ఉందో లేదో తనిఖీ చేస్తోంది.
 
-journal.window.thinking.sub.couldn.t.check.local.setup = లోకల్ సెటప్ సరిచూడలేకపోయింది
+journal.window.thinking.sub.couldn.t.check.local.setup = లోకల్ సెటప్‌ను తనిఖీ చేయలేకపోయింది
 
 journal.window.thinking.sub.couldn.t.get.local.thinking.ready = లోకల్ ఆలోచనను సిద్ధం చేయలేకపోయింది
 
@@ -3266,7 +3266,7 @@ journal.window.thinking.text.loading.thinking.settings = ఆలోచన సె�
 
 journal.window.thinking.thinking.brain.headline.can.t.reach.confidential.processing.right = కాన్ఫిడెన్షియల్ ప్రాసెసింగ్‌కు ప్రస్తుతం కనెక్ట్ కావడం లేదు
 
-journal.window.thinking.thinking.brain.headline.checking.on.thinking = ఆలోచనను సరిచూస్తోంది
+journal.window.thinking.thinking.brain.headline.checking.on.thinking = ఆలోచనను తనిఖీ చేస్తోంది
 
 journal.window.thinking.thinking.brain.headline.confidential.processing.isn.t.active.for = ఈ సైన్-ఇన్‌కు కాన్ఫిడెన్షియల్ ప్రాసెసింగ్ యాక్టివ్‌గా లేదు
 
@@ -3282,11 +3282,11 @@ journal.window.thinking.thinking.brain.headline.thinking.needs.attention = ఆ�
 
 journal.window.thinking.thinking.brain.headline.thinking.status.unavailable = ఆలోచన స్థితి అందుబాటులో లేదు
 
-journal.window.thinking.thinking.brain.reason.a.check.is.already.running = ఒక సరిచూపు ఇప్పటికే నడుస్తోంది
+journal.window.thinking.thinking.brain.reason.a.check.is.already.running = ఒక తనిఖీ ఇప్పటికే నడుస్తోంది
 
 journal.window.thinking.thinking.brain.reason.chatgpt.usage.limit.reached = ChatGPT వినియోగ పరిమితి చేరుకుంది
 
-journal.window.thinking.thinking.brain.reason.checking.now = ఇప్పుడు సరిచూస్తోంది
+journal.window.thinking.thinking.brain.reason.checking.now = ఇప్పుడు తనిఖీ చేస్తోంది
 
 journal.window.thinking.thinking.brain.reason.confidential.processing.isn.t.active.for = ఈ సైన్-ఇన్‌కు కాన్ఫిడెన్షియల్ ప్రాసెసింగ్ యాక్టివ్‌గా లేదు
 
@@ -3302,7 +3302,7 @@ journal.window.thinking.thinking.brain.reason.it.needs.supported.hardware = ద�
 
 journal.window.thinking.thinking.brain.reason.no.key.added.yet = కీ ఇంకా చేర్చలేదు
 
-journal.window.thinking.thinking.brain.reason.not.checked.yet = ఇంకా సరిచూడలేదు
+journal.window.thinking.thinking.brain.reason.not.checked.yet = ఇంకా తనిఖీ చేయలేదు
 
 journal.window.thinking.thinking.brain.reason.nothing.chosen.yet = ఇంకా ఏమీ ఎంచుకోలేదు
 
@@ -3312,21 +3312,21 @@ journal.window.thinking.thinking.brain.reason.signed.out.of.chatgpt = ChatGPT �
 
 journal.window.thinking.thinking.brain.reason.the.answer.couldn.t.be.read = సమాధానం చదవడం సాధ్యం కాలేదు
 
-journal.window.thinking.thinking.brain.reason.the.check.couldn.t.finish = సరిచూపు పూర్తి కాలేదు
+journal.window.thinking.thinking.brain.reason.the.check.couldn.t.finish = తనిఖీ పూర్తి కాలేదు
 
-journal.window.thinking.thinking.brain.reason.the.check.was.cut.short = సరిచూపు మధ్యలో ఆగిపోయింది
+journal.window.thinking.thinking.brain.reason.the.check.was.cut.short = తనిఖీ మధ్యలో ఆగిపోయింది
 
 journal.window.thinking.thinking.brain.reason.the.key.was.refused = కీ నిరాకరించబడింది
 
-journal.window.thinking.thinking.brain.reason.the.last.check.can.t.be = చివరి సరిచూపును చదవడం సాధ్యం కాదు
+journal.window.thinking.thinking.brain.reason.the.last.check.can.t.be = చివరి తనిఖీని చదవడం సాధ్యం కాదు
 
-journal.window.thinking.thinking.brain.reason.the.last.check.didn.t.finish = చివరి సరిచూపు పూర్తి కాలేదు
+journal.window.thinking.thinking.brain.reason.the.last.check.didn.t.finish = చివరి తనిఖీ పూర్తి కాలేదు
 
-journal.window.thinking.thinking.brain.reason.the.last.check.is.out.of = చివరి సరిచూపు పాతబడింది
+journal.window.thinking.thinking.brain.reason.the.last.check.is.out.of = చివరి తనిఖీ పాతబడింది
 
-journal.window.thinking.thinking.brain.reason.the.last.check.was.interrupted = చివరి సరిచూపుకు అంతరాయం కలిగింది
+journal.window.thinking.thinking.brain.reason.the.last.check.was.interrupted = చివరి తనిఖీకి అంతరాయం కలిగింది
 
-journal.window.thinking.thinking.brain.reason.the.local.model.changed.since.it = సరిచూసిన తర్వాత లోకల్ మోడల్ మారింది
+journal.window.thinking.thinking.brain.reason.the.local.model.changed.since.it = తనిఖీ చేసిన తర్వాత లోకల్ మోడల్ మారింది
 
 journal.window.thinking.thinking.brain.reason.the.local.model.isn.t.installed = లోకల్ మోడల్ ఇంకా ఇన్‌స్టాల్ కాలేదు
 
@@ -3338,7 +3338,7 @@ journal.window.thinking.thinking.brain.reason.the.local.model.s.status.is = ల�
 
 journal.window.thinking.thinking.brain.reason.the.local.model.stopped.responding = లోకల్ మోడల్ ఇక స్పందించడం లేదు
 
-journal.window.thinking.thinking.brain.reason.the.model.didn.t.answer.the = మోడల్ సరిచూపుకు జవాబు ఇవ్వలేదు
+journal.window.thinking.thinking.brain.reason.the.model.didn.t.answer.the = మోడల్ తనిఖీకి జవాబు ఇవ్వలేదు
 
 journal.window.thinking.thinking.brain.reason.the.model.didn.t.answer.the.variant2 = మోడల్ ఆశించిన విధంగా సమాధానం ఇవ్వలేదు
 
@@ -3382,9 +3382,9 @@ journal.window.thinking.thinking.response.error.or.detail.confidential.processin
 
 journal.window.thinking.thinking.response.error.or.detail.endpoint.url.must.be.an.http = endpoint_url హోస్ట్ ఉన్న http లేదా https URL అయి ఉండాలి
 
-journal.window.thinking.thinking.response.error.or.detail.local.status.can.t.be.changed = లోకల్ స్థితి ఇప్పుడు మార్చలేం; మళ్ళీ సరిచూడండి
+journal.window.thinking.thinking.response.error.or.detail.local.status.can.t.be.changed = లోకల్ స్థితి ఇప్పుడు మార్చలేం; మళ్ళీ తనిఖీ చేయండి
 
-journal.window.thinking.thinking.response.error.or.detail.local.status.changed.check.again = లోకల్ స్థితి మారింది; మళ్ళీ సరిచూడండి
+journal.window.thinking.thinking.response.error.or.detail.local.status.changed.check.again = లోకల్ స్థితి మారింది; మళ్ళీ తనిఖీ చేయండి
 
 journal.window.thinking.thinking.response.error.or.detail.local.thinking.can.t.start.on = ఈ పరికరంలో లోకల్ ఆలోచనను ప్రారంభించడం సాధ్యం కాదు.
 
@@ -3412,7 +3412,7 @@ journal.window.thinking.thinking.response.error.or.detail.value.must.not.be.empt
 
 journal.window.thinking.thinking.response.error.or.detail.your.change.was.saved.but.your = మీ మార్పు సేవ్ అయింది, కానీ మీ జర్నల్ దాని లాగ్ ఎంట్రీని నిర్ధారించలేకపోయింది. జర్నల్ స్థితిని సరిచూడండి.
 
-journal.window.thinking.thinking.response.error.or.detail.your.key.couldn.t.be.checked = మీ కీని సరిచూడలేకపోయింది. మళ్ళీ ప్రయత్నించండి, కొనసాగితే జర్నల్ స్థితిని సరిచూడండి.
+journal.window.thinking.thinking.response.error.or.detail.your.key.couldn.t.be.checked = మీ కీని తనిఖీ చేయలేకపోయింది. మళ్ళీ ప్రయత్నించండి, కొనసాగితే జర్నల్ స్థితిని సరిచూడండి.
 
 journal.window.thinking.thinking.response.error.or.detail.your.settings.are.busy.try.again = మీ సెట్టింగ్‌లు బిజీగా ఉన్నాయి. మళ్ళీ ప్రయత్నించండి.
 
@@ -3430,9 +3430,9 @@ journal.window.thinking.visible.text.catching.up = తాజా అవుతో�
 
 journal.window.thinking.visible.text.check.back.soon = త్వరలో మళ్ళీ సరిచూడండి.
 
-journal.window.thinking.visible.text.checking = సరిచూస్తోంది
+journal.window.thinking.visible.text.checking = తనిఖీ చేస్తోంది
 
-journal.window.thinking.visible.text.checking.local.readiness = లోకల్ ఆలోచన సిద్ధంగా ఉందో లేదో సరిచూస్తోంది.
+journal.window.thinking.visible.text.checking.local.readiness = లోకల్ ఆలోచన సిద్ధంగా ఉందో లేదో తనిఖీ చేస్తోంది.
 
 journal.window.thinking.visible.text.couldn.t.load.runs = రన్‌లు లోడ్ చేయలేకపోయింది
 
@@ -3524,7 +3524,7 @@ journal.window.thinking.visible.text.use.an.openai.api.key = OpenAI API కీ �
 
 journal.window.thinking.visible.text.you.re.pointed.at.your.own = మీరు మీ సొంత endpointను వాడుతున్నారు. దాన్ని తొలగిస్తే, అందించిన మోడల్‌ను నడపవచ్చు
 
-journal.window.thinking.window.explanation.checking.whether.your.journal.s.computer = మీ జర్నల్ కంప్యూటర్ లోకల్ మోడల్ నడపగలదో సరిచూస్తోంది.
+journal.window.thinking.window.explanation.checking.whether.your.journal.s.computer = మీ జర్నల్ కంప్యూటర్ లోకల్ మోడల్ నడపగలదో తనిఖీ చేస్తోంది.
 
 journal.window.thinking.window.explanation.choose.another.thinking.option.your.journal = వేరే ఆలోచన ఆప్షన్ ఎంచుకోండి. అప్పటివరకు మీ జర్నల్ అన్నీ ఉంచుకుంటుంది.
 
@@ -3532,9 +3532,9 @@ journal.window.thinking.window.explanation.choose.or.check.your.model.in = స�
 
 journal.window.thinking.window.explanation.choose.where.the.thinking.happens.your = ఆలోచన ఎక్కడ జరగాలో ఎంచుకోండి. అప్పటివరకు మీ జర్నల్ అన్నీ ఉంచుకుంటుంది.
 
-journal.window.thinking.window.explanation.couldn.t.check.local.setup = లోకల్ సెటప్ సరిచూడలేకపోయింది.
+journal.window.thinking.window.explanation.couldn.t.check.local.setup = లోకల్ సెటప్‌ను తనిఖీ చేయలేకపోయింది.
 
-journal.window.thinking.window.explanation.couldn.t.check.local.setup.check = లోకల్ సెటప్ సరిచూడలేకపోయింది. కాసేపటి తర్వాత మళ్ళీ సరిచూడండి.
+journal.window.thinking.window.explanation.couldn.t.check.local.setup.check = లోకల్ సెటప్‌ను తనిఖీ చేయలేకపోయింది. కాసేపటి తర్వాత మళ్ళీ తనిఖీ చేయండి.
 
 journal.window.thinking.window.explanation.couldn.t.finish.that.request = ఆ అభ్యర్థన పూర్తి కాలేదు.
 
@@ -3564,11 +3564,11 @@ journal.window.thinking.window.explanation.installed.but.it.won.t.start = ఇన
 
 journal.window.thinking.window.explanation.installed.waiting.for.processing.to.confirm = ఇన్‌స్టాల్ అయింది. అది సిద్ధంగా ఉందని ప్రాసెసింగ్ నిర్ధారించే వరకు వేచి ఉంది.
 
-journal.window.thinking.window.explanation.local.setup.couldn.t.be.cancelled = లోకల్ సెటప్ రద్దు చేయలేకపోయింది. కాసేపటి తర్వాత మళ్ళీ సరిచూడండి.
+journal.window.thinking.window.explanation.local.setup.couldn.t.be.cancelled = లోకల్ సెటప్ రద్దు చేయలేకపోయింది. కాసేపటి తర్వాత మళ్ళీ తనిఖీ చేయండి.
 
-journal.window.thinking.window.explanation.local.setup.didn.t.start.check = లోకల్ సెటప్ స్టార్ట్ కాలేదు. కాసేపటి తర్వాత మళ్ళీ సరిచూడండి.
+journal.window.thinking.window.explanation.local.setup.didn.t.start.check = లోకల్ సెటప్ స్టార్ట్ కాలేదు. కాసేపటి తర్వాత మళ్ళీ తనిఖీ చేయండి.
 
-journal.window.thinking.window.explanation.local.setup.is.already.running.check = లోకల్ సెటప్ ఇప్పటికే నడుస్తోంది. కాసేపటి తర్వాత మళ్ళీ సరిచూడండి.
+journal.window.thinking.window.explanation.local.setup.is.already.running.check = లోకల్ సెటప్ ఇప్పటికే నడుస్తోంది. కాసేపటి తర్వాత మళ్ళీ తనిఖీ చేయండి.
 
 journal.window.thinking.window.explanation.local.thinking.couldn.t.be.turned = లోకల్ ఆలోచన ఆన్ చేయలేకపోయింది. కాసేపటి తర్వాత మళ్ళీ ప్రయత్నించండి.
 
@@ -3606,7 +3606,7 @@ journal.window.thinking.window.state.text.confidential.processing = కాన్
 
 journal.window.thinking.window.state.text.continue.in.browser = బ్రౌజర్‌లో కొనసాగించండి →
 
-journal.window.thinking.window.state.text.couldn.t.check = సరిచూడలేకపోయింది
+journal.window.thinking.window.state.text.couldn.t.check = తనిఖీ చేయలేకపోయింది
 
 journal.window.thinking.window.state.text.did.not.complete = పూర్తి కాలేదు
 
@@ -3669,9 +3669,9 @@ journal.window.thinking.confidential.off.speech.clause.unsupported.language = { 
 
 journal.window.thinking.confidential.off.speech.clause.unsupported.language.follow.dark = ఆడియో ట్రాన్స్క్రిప్షన్ తిరిగి మీ జర్నల్ కంప్యూటర్‌లో జరుగుతుంది. ఈ రిలీజ్‌లో { $language } ట్రాన్స్క్రిప్షన్ అందుబాటులో లేదు, కాబట్టి { $language } మాటల ట్రాన్స్క్రిప్ట్‌లు చదవగలిగేలా ఉండవు.
 
-journal.window.thinking.confidential.off.speech.clause.unknown = మీ జర్నల్ కంప్యూటర్‌లో లోకల్ { $language } మాటల ఫైళ్లు సిద్ధంగా ఉన్నాయో లేదో నిర్ధారించలేకపోయింది, కాబట్టి దాన్ని సరిచూసే వరకు { $language } భాషకు సెట్ చేసిన రికార్డింగ్‌లు వేచి ఉండవచ్చు.
+journal.window.thinking.confidential.off.speech.clause.unknown = మీ జర్నల్ కంప్యూటర్‌లో లోకల్ { $language } మాటల ఫైళ్లు సిద్ధంగా ఉన్నాయో లేదో నిర్ధారించలేకపోయింది, కాబట్టి దాన్ని తనిఖీ చేసే వరకు { $language } భాషకు సెట్ చేసిన రికార్డింగ్‌లు వేచి ఉండవచ్చు.
 
-journal.window.thinking.confidential.off.speech.clause.unknown.generic = మీ జర్నల్ కంప్యూటర్‌లో లోకల్ మాటల ఫైళ్లు సిద్ధంగా ఉన్నాయో లేదో నిర్ధారించలేకపోయింది, కాబట్టి దాన్ని సరిచూసే వరకు రికార్డింగ్‌లు వేచి ఉండవచ్చు.
+journal.window.thinking.confidential.off.speech.clause.unknown.generic = మీ జర్నల్ కంప్యూటర్‌లో లోకల్ మాటల ఫైళ్లు సిద్ధంగా ఉన్నాయో లేదో నిర్ధారించలేకపోయింది, కాబట్టి దాన్ని తనిఖీ చేసే వరకు రికార్డింగ్‌లు వేచి ఉండవచ్చు.
 
 journal.window.thinking.confidential.off.body.dynamic.key = కొత్త ఆలోచన మళ్ళీ మీ { $provider } కీతో జరుగుతుంది. { $speech_clause } ఇప్పటికే మీ జర్నల్‌లో ఉన్నదంతా అలాగే ఉంటుంది. ఇక్కడ దీన్ని ఆఫ్ చేస్తే సేవల పోర్టల్‌లో ఏదీ మారదు.
 
@@ -3872,7 +3872,7 @@ journal.window.oauth.reconnect.edit.heading.all = { $agent_name } కోసం �
 journal.window.agents.permission.kind.transaction.rows.description = మొత్తాలు, కరెన్సీలు ఇందులో ఉంటాయి. వ్యాపారి నిర్దేశాంకాలు మీ ప్రదేశాల సెట్టింగ్‌ను అనుసరిస్తాయి.
 journal.window.agents.permission.kind.transaction.rows.label = ముడి లావాదేవీ వరుసలు
 journal.window.thinking.keys.worked.date = మీ { $provider_name } కీ { $checked_at } తేదీన పని చేసింది
-journal.window.thinking.keys.worked.undated = చివరిసారి సరిచూసినప్పుడు మీ { $provider_name } కీ పని చేసింది. తేదీ తెలియదు.
+journal.window.thinking.keys.worked.undated = చివరిసారి తనిఖీ చేసినప్పుడు మీ { $provider_name } కీ పని చేసింది. తేదీ తెలియదు.
 journal.window.thinking.runs.answer.truncated = జవాబు పూర్తయ్యేలోగా మోడల్ తన పరిమితికి చేరుకుంది.
 
 journal.window.agents.activity.outcome.refused = నిరాకరించబడింది

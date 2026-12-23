@@ -218,7 +218,7 @@ journal.window.agents.activity.reason.read.transcripts = esta conexão não tem 
 
 journal.window.agents.activity.reason.read.womens.health = esta conexão não tem permissão para ler ciclo e gravidez
 
-journal.window.agents.activity.reason.receipt.unconfirmed = não foi possível confirmar a preparação dos indícios da lembrança; tente a mesma operação novamente
+journal.window.agents.activity.reason.receipt.unconfirmed = não foi possível confirmar a preparação do comprovante da lembrança; tente a mesma operação novamente
 
 journal.window.agents.activity.reason.record.read = não foi possível ler o registro da lembrança
 
@@ -500,7 +500,7 @@ journal.window.agents.connection.activity.row.partial.last = { $quantity ->
 
 journal.window.agents.connection.again.action = conectar { $agent_name } de novo
 
-journal.window.agents.connection.again.instructions = configurou { $agent_name } de novo ou passou para outro dispositivo? conecte-o novamente por aqui, e ele continua sendo este agente, com as lembranças dele e o que ele pode ver. o que está conectado agora para de funcionar assim que o novo se conectar.
+journal.window.agents.connection.again.instructions = configurou { $agent_name } de novo ou o moveu para outro dispositivo? conecte-o novamente por aqui, e ele continua sendo este agente, com as lembranças dele e o que ele pode ver. o que está conectado agora para de funcionar assim que o novo se conectar.
 
 journal.window.agents.connection.agents.on.this.device.and.through = os agentes neste dispositivo e pelo solstone.me continuam funcionando.
 
@@ -1970,7 +1970,7 @@ journal.window.backup.copy.destination.field.labels.b2.application.key = chave d
 
 journal.window.backup.copy.destination.field.labels.b2.key.id = id da chave
 
-journal.window.backup.copy.destination.field.labels.backend = backend
+journal.window.backup.copy.destination.field.labels.backend = tipo de armazenamento
 
 journal.window.backup.copy.destination.field.labels.repository = repositório
 
@@ -2228,7 +2228,7 @@ journal.window.backup.copy.offload.prepare.hint = prepare cópias criptografadas
 
 journal.window.backup.copy.offload.reason.unavailable = o motivo não está disponível aqui.
 
-journal.window.backup.copy.offload.restore.reason.labels.archive.unbound = o registro do backup não identifica o arquivamento necessário para restaurar estes arquivos.
+journal.window.backup.copy.offload.restore.reason.labels.archive.unbound = o registro do backup não identifica o arquivo de backup necessário para restaurar estes arquivos.
 
 journal.window.backup.copy.offload.restore.reason.labels.auth.failed = o backup criptografado recusou a chave de recuperação ou as credenciais.
 
@@ -2386,7 +2386,7 @@ journal.window.backup.copy.operation.reason.labels.recovery.key.mismatch = isso 
 
 journal.window.backup.copy.operation.reason.labels.repo.missing = nenhum repositório de backup foi encontrado nesse destino.
 
-journal.window.backup.copy.operation.reason.labels.repository.unsupported = o repositório precisa começar com { $slot1 } ou { $slot2 }, de acordo com o backend que você escolheu (por exemplo { $slot3 } ou { $slot4 }).
+journal.window.backup.copy.operation.reason.labels.repository.unsupported = o repositório precisa começar com { $slot1 } ou { $slot2 }, de acordo com o tipo de armazenamento que você escolheu (por exemplo { $slot3 } ou { $slot4 }).
 
 journal.window.backup.copy.operation.reason.labels.restore.prepare.expired = a aprovação demorou demais. tente novamente.
 
@@ -2568,7 +2568,7 @@ journal.window.backup.response.backup.refusal.detail.nothing.was.saved = nada fo
 
 journal.window.backup.response.backup.refusal.detail.own.storage.backup.isn.t.on = o backup em armazenamento próprio não está ativado
 
-journal.window.backup.response.backup.refusal.detail.repository.must.start.with.the.backend = o repositório precisa começar com o nome do backend
+journal.window.backup.response.backup.refusal.detail.repository.must.start.with.the.backend = o repositório precisa começar com o nome do tipo de armazenamento
 
 journal.window.backup.response.backup.refusal.detail.unsupported.backend = tipo de armazenamento não aceito
 
@@ -2634,7 +2634,7 @@ journal.window.backup.response.offload.change.partial = não foi possível concl
 
 journal.window.backup.response.pause.message = o backup está em pausa. retome-o primeiro.
 
-journal.window.backup.response.storage.retention.result.your.b2.bucket.only.hides.deleted = seu bucket B2 apenas oculta os arquivos excluídos, a menos que uma regra de ciclo de vida para o bucket inteiro os remova, então cópias deste backup continuam lá até você adicionar uma regra ou excluí-las você mesmo.
+journal.window.backup.response.storage.retention.result.your.b2.bucket.only.hides.deleted = seu bucket B2 apenas oculta os arquivos excluídos, a menos que uma regra de ciclo de vida para o bucket inteiro os remova, então cópias deste backup continuam lá até você adicionar uma regra ou excluí-las por conta própria.
 
 journal.window.backup.response.storage.retention.result.your.bucket.can.lock.files.against = seu bucket pode bloquear arquivos contra exclusão, então cópias deste backup continuam lá até que todo bloqueio termine e você exclua essas versões ou as regras do próprio provedor as removam.
 
@@ -2925,7 +2925,7 @@ journal.window.backup.status.window.explanation.the.latest.recorded.backup.copy.
 
 journal.window.backup.status.window.explanation.the.reason.wasn.t.recorded = o motivo não foi registrado.
 
-journal.window.backup.status.window.explanation.the.repository.in.your.backup.settings = o repositório nas configurações do seu backup não começa com { $slot1 } ou { $slot2 } de acordo com o backend dele, então o backup parou. altere o destino para um repositório que comece com { $slot3 } ou { $slot4 }
+journal.window.backup.status.window.explanation.the.repository.in.your.backup.settings = o repositório nas configurações do seu backup não começa com { $slot1 } ou { $slot2 } de acordo com o tipo de armazenamento dele, então o backup parou. altere o destino para um repositório que comece com { $slot3 } ou { $slot4 }
 
 journal.window.backup.status.window.explanation.these.are.recorded.results.they.don = estes são resultados registrados. eles não confirmam o que está no seu destino atual nem se isso foi verificado.
 

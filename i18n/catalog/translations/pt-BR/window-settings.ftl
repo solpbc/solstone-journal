@@ -456,7 +456,7 @@ journal.window.settings.clues.select.button = selecionar
 
 journal.window.settings.clues.select.count = { $quantity ->
         [one] { $count } selecionado
-        [many] { $count } de selecionados
+        [many] { $count } selecionados
        *[other] { $count } selecionados
     }
 
@@ -1152,9 +1152,9 @@ journal.window.settings.garmin.expires.label = expira em
 
 journal.window.settings.garmin.expires.note = se você informar a data que escolheu no { $garmin_connect }, seu diário mostra um aviso aqui e em fontes uma semana antes. caso contrário, ainda mostra um aviso nas últimas 24 horas.
 
-journal.window.settings.garmin.expiring.on = data de vencimento da sua chave de API pessoal da { $garmin }: { $date }. crie uma chave nova no { $link } e escolha "usar uma chave nova" abaixo antes que a sincronização entre em pausa.
+journal.window.settings.garmin.expiring.on = data de vencimento da sua chave de API pessoal da { $garmin }: { $date }. crie uma chave nova no { $link } e escolha "usar uma nova chave" abaixo antes que a sincronização entre em pausa.
 
-journal.window.settings.garmin.expiring.soon = sua chave de API pessoal da { $garmin } vence em breve. crie uma chave nova no { $link } e escolha "usar uma chave nova" abaixo antes que a sincronização entre em pausa.
+journal.window.settings.garmin.expiring.soon = sua chave de API pessoal da { $garmin } vence em breve. crie uma chave nova no { $link } e escolha "usar uma nova chave" abaixo antes que a sincronização entre em pausa.
 
 journal.window.settings.garmin.facet.one.time.note = escolha única. define a faceta padrão para os próximos dados do corpo da Garmin e outras importações de dados do corpo, e não pode ser alterada depois nas configurações. não escolher nenhuma faceta mantém os novos dados do corpo apenas na busca e em corpo, fora das atividades e dos agentes limitados a facetas.
 
@@ -1586,7 +1586,7 @@ journal.window.settings.logs.result.retention.compacted.count = { $quantity ->
 
 journal.window.settings.logs.skipped.count = { $quantity ->
         [one] { $count } ignorado
-        [many] { $count } de ignorados
+        [many] { $count } ignorados
        *[other] { $count } ignorados
     }
 
@@ -1694,9 +1694,9 @@ journal.window.settings.ocr.packs.state.not.installed.manual = os arquivos de te
 
 journal.window.settings.ocr.packs.state.offline = em pausa: o computador do seu diário não conseguiu se conectar a updates.solstone.app ({ $saved } salvos). ele vai tentar novamente de forma automática.
 
-journal.window.settings.ocr.packs.state.offline.manual = em pausa: o computador do seu diário não conseguiu se conectar a updates.solstone.app ({ $saved } salvos). tente novamente quando o computador do seu diário estiver on-line de novo.
+journal.window.settings.ocr.packs.state.offline.manual = em pausa: o computador do seu diário não conseguiu se conectar a updates.solstone.app ({ $saved } salvos). tente novamente quando o computador do seu diário estiver online de novo.
 
-journal.window.settings.ocr.packs.state.offline.manual.zero.saved = em pausa: o computador do seu diário não conseguiu se conectar a updates.solstone.app. tente novamente quando o computador do seu diário estiver on-line de novo.
+journal.window.settings.ocr.packs.state.offline.manual.zero.saved = em pausa: o computador do seu diário não conseguiu se conectar a updates.solstone.app. tente novamente quando o computador do seu diário estiver online de novo.
 
 journal.window.settings.ocr.packs.state.offline.zero.saved = em pausa: o computador do seu diário não conseguiu se conectar a updates.solstone.app. ele vai tentar novamente de forma automática.
 
@@ -2994,7 +2994,7 @@ journal.window.settings.retention.executor.no.stderr = { $slot1 }sem { $slot2 }{
 
 journal.window.settings.retention.executor.override = { $variable }{ $slot1 }aponta para{ $slot2 }{ $path }, que não é um arquivo executável
 
-journal.window.settings.retention.executor.path.missing = { $binary }{ $slot1 }não está no { $slot2 }. Toda remoção das suas mídias passa por ele, então nada é excluído sem ele. Instale os binários principais ou defina{ $slot3 }{ $variable }{ $slot4 }com um caminho absoluto.
+journal.window.settings.retention.executor.path.missing = { $binary }{ $slot1 }não está no { $slot2 }. Toda remoção das mídias do titular passa por ele, então nada é excluído sem ele. Instale os binários principais ou defina{ $slot3 }{ $variable }{ $slot4 }com um caminho absoluto.
 
 journal.window.settings.retention.executor.receipt.not.object = o comprovante da ferramenta de retenção não era um objeto.
 
@@ -3616,7 +3616,7 @@ journal.window.settings.storage.originals.zero.byte.note = { $quantity ->
 
 journal.window.settings.storage.retention.keep.all = manter tudo
 
-journal.window.settings.storage.retention.safe.note = transcrições, descrições de tela, atividades, resumos e lembranças continuam intactos. nada é removido do computador do seu diário até você aprovar na visualização de originais.
+journal.window.settings.storage.retention.safe.note = transcrições, descrições de tela, atividades, resumos e lembranças continuam intactos. nada é removido do computador do seu diário até você aprovar na página de originais.
 
 journal.window.settings.storage.storage.config = não foi possível ler as configurações de armazenamento.
 
@@ -4212,7 +4212,7 @@ journal.window.settings.trash.row.stretch.held.imports.none.kept = { $quantity -
 
 journal.window.settings.trash.selection.count = { $quantity ->
         [one] { $selected } selecionado
-        [many] { $selected } de selecionados
+        [many] { $selected } selecionados
        *[other] { $selected } selecionados
     }
 
@@ -4362,11 +4362,11 @@ journal.window.settings.visible.text.faces.photos.clear.body = isto apaga todos 
 
 journal.window.settings.visible.text.faces.photos.clear.stays = suas pessoas, os nomes delas, suas gravações e suas fotos continuam lá. um backup feito antes de agora ainda pode conter dados de rosto.
 
-journal.window.settings.visible.text.faces.photos.description = seu diário procura rostos nas suas gravações de reuniões e fotos, liga as pessoas que reconhece das reuniões a essas fotos e sugere fotos de perfil para elas. você escolhe a foto, ou nenhuma.
+journal.window.settings.visible.text.faces.photos.description = seu diário procura rostos nas suas gravações de reuniões e fotos, associa as pessoas que reconhece das reuniões a essas fotos e sugere fotos de perfil para elas. você escolhe a foto, ou nenhuma.
 
 journal.window.settings.visible.text.faces.photos.how.agents = os agentes que você conecta ao seu diário podem receber a foto de perfil de uma pessoa, e uma foto sugerida chega marcada como sugerida. você pode desativar as fotos de perfil para cada agente. um agente conectado que só pode ver algumas facetas só recebe uma foto quando ela veio de uma reunião ou foto em uma delas.
 
-journal.window.settings.visible.text.faces.photos.how.matching = em reuniões, ele só associa um rosto a uma pessoa quando o rosto está ao lado do nome dela ou sozinho no quadro de vídeo dela. em fotos, ele só compara com pessoas que seu diário já conhece das reuniões. quando as fotos estão ativadas, isto também verifica fotos salvas ou compartilhadas que outras pessoas tiraram perto dos seus momentos, para decidir se deve importá-las. uma foto só é da pessoa depois que você a escolhe.
+journal.window.settings.visible.text.faces.photos.how.matching = em reuniões, ele só associa um rosto a uma pessoa quando o rosto está ao lado do nome dela ou sozinho no tile de vídeo dela. em fotos, ele só compara com pessoas que seu diário já conhece das reuniões. quando as fotos estão ativadas, isto também verifica fotos salvas ou compartilhadas que outras pessoas tiraram perto dos seus momentos, para decidir se deve importá-las. uma foto só é da pessoa depois que você a escolhe.
 
 journal.window.settings.visible.text.faces.photos.how.pace = suas gravações de reuniões anteriores são lidas aos poucos em segundo plano enquanto ainda estão no seu diário, e as fotos são verificadas conforme chegam.
 
@@ -4402,9 +4402,9 @@ journal.window.settings.visible.text.identity = identidade
 
 journal.window.settings.visible.text.installed.parakeet.model.version.for.local = versão instalada do modelo { $slot1 } para transcrição local
 
-journal.window.settings.visible.text.instructions.the.model.follows.when.describing = instruções que o modelo segue ao descrever suas telas. essas regras não valem para o texto de tela. o texto de tela oculta algumas senhas e outros segredos, mas pode deixar passar. selecione uma regra para editá-la.
+journal.window.settings.visible.text.instructions.the.model.follows.when.describing = instruções que o modelo segue ao descrever suas telas. essas regras não valem para o texto da tela. o texto da tela oculta algumas senhas e outros segredos, mas pode deixar passar. selecione uma regra para editá-la.
 
-journal.window.settings.visible.text.it.matches.a.face.to.a = ele só associa um rosto a uma pessoa quando o rosto está ao lado do nome dela ou sozinho no quadro de vídeo dela. uma foto só é da pessoa depois que você a escolhe.
+journal.window.settings.visible.text.it.matches.a.face.to.a = ele só associa um rosto a uma pessoa quando o rosto está ao lado do nome dela ou sozinho no tile de vídeo dela. uma foto só é da pessoa depois que você a escolhe.
 
 journal.window.settings.visible.text.it.runs.on.this.computer.on = isso roda neste computador, em imagens das suas gravações de reuniões.
 
@@ -4514,7 +4514,7 @@ journal.window.settings.visible.text.pronouns.for.use.in.templates.subject = pro
 
 journal.window.settings.visible.text.raw.media = mídia bruta
 
-journal.window.settings.visible.text.reach.your.journal.from.your.other = acesse seu diário pelos seus outros dispositivos
+journal.window.settings.visible.text.reach.your.journal.from.your.other = conecte-se ao seu diário pelos seus outros dispositivos
 
 journal.window.settings.visible.text.recent.actions.and.changes.to.this = ações e alterações recentes nesta faceta.
 

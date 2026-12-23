@@ -226,9 +226,9 @@ journal.window.more.entities.count = { $quantity ->
    *[other] { $count } mantidas
 }
 
-journal.window.more.field.label.filter.views = filtrar visualizações
+journal.window.more.field.label.filter.views = filtrar páginas
 
-journal.window.more.field.placeholder.type.to.filter.views = digite para filtrar visualizações
+journal.window.more.field.placeholder.type.to.filter.views = digite para filtrar páginas
 
 journal.window.more.group.runs = como funciona
 
@@ -340,9 +340,9 @@ journal.window.more.tooltip.always.in.the.side.rail = sempre na barra lateral
 
 journal.window.more.visible.text.couldn.t.save.that.try.again = não foi possível salvar isso. tente novamente.
 
-journal.window.more.visible.text.every.view.your.journal.has.what = todas as visualizações do seu diário: o que cada uma mostra e de onde vem o conteúdo.
+journal.window.more.visible.text.every.view.your.journal.has.what = todas as páginas do seu diário: o que cada uma mostra e de onde vem o conteúdo.
 
-journal.window.more.visible.text.no.views.match.that = nenhuma visualização corresponde a isso.
+journal.window.more.visible.text.no.views.match.that = nenhuma página corresponde a isso.
 
 journal.window.more.window.explanation.fix.and.tidy.what.it.keeps = corrigir e organizar o que ele mantém
 
@@ -882,7 +882,7 @@ journal.window.speakers.error.change.repair.required = essa alteração de quem 
 
 journal.window.speakers.error.configured.owner.identity.is.not.admitted = a identidade configurada do titular não foi admitida
 
-journal.window.speakers.error.embedding.too.similar.to.owner.voice.cannot.save = Representação vetorial parecida demais com a sua voz; não é possível salvar
+journal.window.speakers.error.embedding.too.similar.to.owner.voice.cannot.save = Representação vetorial parecida demais com a voz do titular; não é possível salvar
 
 journal.window.speakers.error.files.busy = os arquivos de quem falou estão ocupados. tente novamente em instantes.
 
@@ -1030,13 +1030,13 @@ journal.window.speakers.owner.cooldown.until.day = essa voz não será oferecida
 
 journal.window.speakers.owner.line.labels.error.entity.store.unreadable = não é possível ler as entidades do diário: { $detail }
 
-journal.window.speakers.owner.line.labels.error.file.unreadable = não é possível ler os rótulos das suas falas no segmento: { $detail }
+journal.window.speakers.owner.line.labels.error.file.unreadable = não é possível ler os rótulos das falas do titular no segmento: { $detail }
 
 journal.window.speakers.owner.line.labels.error.line.id.mismatch = a linha { $sentence_id } de { $audio_source } está armazenada com o id de frase { $stored }, e não com o número da linha
 
 journal.window.speakers.owner.line.labels.error.line.not.found = a linha { $sentence_id } não é uma linha de { $audio_source }
 
-journal.window.speakers.owner.line.labels.error.lock = os rótulos das suas falas estão ocupados: { $detail }
+journal.window.speakers.owner.line.labels.error.lock = os rótulos das falas do titular estão ocupados: { $detail }
 
 journal.window.speakers.owner.line.labels.error.merge.recovery.pending = uma mesclagem de entidades interrompida está aguardando recuperação
 
@@ -1044,7 +1044,7 @@ journal.window.speakers.owner.line.labels.error.no.lines = nenhuma linha foi ind
 
 journal.window.speakers.owner.line.labels.error.not.a.person = { $id } não é uma pessoa
 
-journal.window.speakers.owner.line.labels.error.owner.not.admitted = a sua identidade no diário não está definida
+journal.window.speakers.owner.line.labels.error.owner.not.admitted = a identidade do titular no diário não está definida
 
 journal.window.speakers.owner.line.labels.error.person.hidden = a pessoa { $id } está oculta
 
@@ -1052,11 +1052,11 @@ journal.window.speakers.owner.line.labels.error.person.merged = a pessoa { $id }
 
 journal.window.speakers.owner.line.labels.error.person.not.found = a pessoa { $id } não foi encontrada
 
-journal.window.speakers.owner.line.labels.error.segment.unavailable = o segmento não pode receber rótulos das suas falas: { $detail }
+journal.window.speakers.owner.line.labels.error.segment.unavailable = o segmento não pode receber rótulos das falas do titular: { $detail }
 
 journal.window.speakers.owner.line.labels.error.source.unsupported = as visualizações da transcrição do segmento não concordam sobre uma única fonte de áudio (rótulos: { $labelled }, página da transcrição: { $transcript_page })
 
-journal.window.speakers.owner.line.labels.error.write = não foi possível gravar os rótulos das suas falas: { $detail }
+journal.window.speakers.owner.line.labels.error.write = não foi possível gravar os rótulos das falas do titular: { $detail }
 
 journal.window.speakers.owner.line.labels.error.wrong.source = não é possível rotular linhas de { $requested }; a fonte rotulada do segmento é { $labelled }
 
@@ -1198,7 +1198,7 @@ journal.window.speakers.owner.write.owner.voice.error.detail.no.data.provided = 
 
 journal.window.speakers.owner.write.owner.voice.error.detail.no.owner.voice.is.saved = Nenhuma voz do titular está salva
 
-journal.window.speakers.owner.write.owner.voice.error.detail.owner.build.failed = a criação da sua voz falhou
+journal.window.speakers.owner.write.owner.voice.error.detail.owner.build.failed = a criação da voz do titular falhou
 
 journal.window.speakers.owner.write.owner.voice.error.detail.request.body.must.be.a.json = o corpo da solicitação precisa ser um objeto JSON
 
@@ -1208,7 +1208,7 @@ journal.window.speakers.owner.write.owner.voice.error.detail.sample.not.found.in
 
 journal.window.speakers.owner.write.owner.voice.error.detail.use.one.file.name.without.a = use um único nome de arquivo, sem caminho
 
-journal.window.speakers.owner.write.owner.voice.guidance.owner.centroid.already.exists.run.solstone = O centroide da sua voz já existe. Execute { $slot1 } para atualizá-lo a partir das etiquetas manuais atuais.
+journal.window.speakers.owner.write.owner.voice.guidance.owner.centroid.already.exists.run.solstone = O centroide do titular já existe. Execute { $slot1 } para atualizá-lo a partir das etiquetas manuais atuais.
 
 journal.window.speakers.owner.write.owner.voice.response.a.required.field.is.missing = falta um campo obrigatório.
 
@@ -2146,7 +2146,7 @@ journal.window.thinking.copy.available = disponível
 
 journal.window.thinking.copy.bring.your.own.model.sol.pbc = traga o seu próprio modelo. { $slot1 } nunca está no caminho. a sua chave ou o seu acesso ficam no seu diário.
 
-journal.window.thinking.copy.can.t.reach.confidential.processing.right = não foi possível acessar o processamento confidencial agora. nada está sendo enviado.
+journal.window.thinking.copy.can.t.reach.confidential.processing.right = não foi possível conectar ao processamento confidencial agora. nada está sendo enviado.
 
 journal.window.thinking.copy.can.t.verify = não é possível verificar
 
@@ -2212,9 +2212,9 @@ journal.window.thinking.copy.couldn.t.finish.the.download.for = não foi possív
 
 journal.window.thinking.copy.couldn.t.load.your.chatgpt.models = não foi possível carregar os seus modelos do ChatGPT. recarregue esta página para tentar novamente.
 
-journal.window.thinking.copy.couldn.t.reach.the.endpoint = não foi possível acessar o endpoint
+journal.window.thinking.copy.couldn.t.reach.the.endpoint = não foi possível conectar ao endpoint
 
-journal.window.thinking.copy.couldn.t.reach.your.journal.just = não foi possível acessar o seu diário agora há pouco. ainda verificando…
+journal.window.thinking.copy.couldn.t.reach.your.journal.just = não foi possível conectar ao seu diário agora há pouco. ainda verificando…
 
 journal.window.thinking.copy.couldn.t.read.gpu.memory.on = não foi possível ler a memória de GPU no computador do seu diário. tente verificar novamente em instantes.
 
@@ -2358,7 +2358,7 @@ journal.window.thinking.copy.pick.your.provider = escolha o seu provedor
 
 journal.window.thinking.copy.point.processing.at.your.own.endpoint = direcione o processamento para o seu próprio endpoint
 
-journal.window.thinking.copy.processing.checks.the.endpoint.works.before = o processamento verifica se o endpoint funciona antes de depender dele. se não conseguir acessá-lo, você vai ver. ele nunca passa para mais ninguém sem avisar.
+journal.window.thinking.copy.processing.checks.the.endpoint.works.before = o processamento verifica se o endpoint funciona antes de depender dele. se não conseguir conectar a ele, você vai ver. ele nunca passa para mais ninguém sem avisar.
 
 journal.window.thinking.copy.processing.runs.at.the.endpoint.you = o processamento é executado no endpoint que você definiu. seu servidor, suas regras
 
@@ -2589,7 +2589,7 @@ journal.window.thinking.endpoint.model.image.checking = verificando se { $model_
 journal.window.thinking.endpoint.model.image.not.read = endpoint salvo, mas { $model_name } não disse o nome da cor de uma imagem de teste, então as descrições de telas e fotos podem falhar ou sair erradas. se ele deveria ler imagens, tente outro modelo e salve novamente.
 
 journal.window.thinking.endpoint.model.image.unchecked = { $reason ->
-    [unreachable] endpoint salvo. não foi possível verificar se { $model_name } lê imagens: não foi possível acessar o endpoint.
+    [unreachable] endpoint salvo. não foi possível verificar se { $model_name } lê imagens: não foi possível conectar ao endpoint.
     [timeout] endpoint salvo. não foi possível verificar se { $model_name } lê imagens: ele não respondeu a tempo.
     [busy] endpoint salvo. não foi possível verificar se { $model_name } lê imagens: o seu diário estava ocupado com outro trabalho.
     [key] endpoint salvo. não foi possível verificar se { $model_name } lê imagens: ele não aceitou a chave.
@@ -2686,7 +2686,7 @@ journal.window.thinking.keys.provider.processing.terms = { $provider_name } vai 
 
 journal.window.thinking.keys.provider.processing.terms.legacy = { $provider_name } vai ver as partes do seu diário que o processamento usa, conforme o seu próprio acordo com esse provedor.
 
-journal.window.thinking.keys.reason.network = não foi possível acessar { $provider_name }. verifique a sua conexão
+journal.window.thinking.keys.reason.network = não foi possível conectar a { $provider_name }. verifique a sua conexão
 
 journal.window.thinking.keys.reason.quota = { $provider_name } diz que está sem cota no momento
 
@@ -3310,7 +3310,7 @@ journal.window.thinking.sub.your.own.endpoint.didn.t.answer = o seu próprio end
 
 journal.window.thinking.text.loading.thinking.settings = carregando configurações de pensamento…
 
-journal.window.thinking.thinking.brain.headline.can.t.reach.confidential.processing.right = não foi possível acessar o processamento confidencial agora
+journal.window.thinking.thinking.brain.headline.can.t.reach.confidential.processing.right = não foi possível conectar ao processamento confidencial agora
 
 journal.window.thinking.thinking.brain.headline.checking.on.thinking = verificando o pensamento
 
@@ -3340,7 +3340,7 @@ journal.window.thinking.thinking.brain.reason.couldn.t.connect.to.the.model = n�
 
 journal.window.thinking.thinking.brain.reason.couldn.t.connect.to.the.provider = não foi possível conectar ao provedor
 
-journal.window.thinking.thinking.brain.reason.couldn.t.reach.the.service.to = não foi possível acessar o serviço para verificá-lo
+journal.window.thinking.thinking.brain.reason.couldn.t.reach.the.service.to = não foi possível conectar ao serviço para verificá-lo
 
 journal.window.thinking.thinking.brain.reason.hardware.verification.is.unavailable = a verificação de hardware está indisponível
 
@@ -3442,7 +3442,7 @@ journal.window.thinking.thinking.response.error.or.detail.one.of.those.values.co
 
 journal.window.thinking.thinking.response.error.or.detail.operation.already.running = operação já em execução
 
-journal.window.thinking.thinking.response.error.or.detail.runtime.retry.requires.the.current.recovery = tentar novamente o ambiente de execução exige o estado atual de recuperação
+journal.window.thinking.thinking.response.error.or.detail.runtime.retry.requires.the.current.recovery = uma nova tentativa do ambiente de execução exige o estado atual de recuperação
 
 journal.window.thinking.thinking.response.error.or.detail.that.request.had.no.data.in = essa solicitação não continha dados.
 

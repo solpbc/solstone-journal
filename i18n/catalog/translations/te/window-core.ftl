@@ -312,7 +312,7 @@ journal.setup.step.warning = దశ హెచ్చరిక
 
 journal.setup.thinking.change = మార్చండి
 
-journal.setup.thinking.check.unknown = లోకల్ సెటప్ సరిచూడలేకపోయింది.
+journal.setup.thinking.check.unknown = లోకల్ సెటప్ తనిఖీ చేయలేకపోయింది.
 
 journal.setup.thinking.choose.later = మీరు సిద్ధంగా ఉన్నప్పుడు ఆలోచన ఎంచుకోండి. అప్పటి వరకు మీ జర్నల్ అంతా ఉంచుకుంటుంది.
 
@@ -1857,14 +1857,14 @@ journal.window.home.held.weekly.safety.check = వారపు రిఫ్ల�
 
 journal.window.home.integrity.incomplete.days =
     { $quantity ->
-        [one] మొత్తం { $total } రోజులో { $checked } వద్ద సమగ్రత సరిచూపు ఆగింది.
-       *[other] మొత్తం { $total } రోజుల్లో { $checked } వద్ద సమగ్రత సరిచూపు ఆగింది.
+        [one] మొత్తం { $total } రోజులో { $checked } వద్ద సమగ్రత తనిఖీ ఆగింది.
+       *[other] మొత్తం { $total } రోజుల్లో { $checked } వద్ద సమగ్రత తనిఖీ ఆగింది.
     }
 
 journal.window.home.integrity.incomplete.unreadable =
     { $quantity ->
-        [one] సమగ్రత సరిచూపులో 1 రోజును చదవలేకపోయింది.
-       *[other] సమగ్రత సరిచూపులో { $count } రోజులను చదవలేకపోయింది.
+        [one] సమగ్రత తనిఖీలో 1 రోజును చదవలేకపోయింది.
+       *[other] సమగ్రత తనిఖీలో { $count } రోజులను చదవలేకపోయింది.
     }
 
 journal.window.home.integrity.issue.checksum.mismatch =
@@ -1903,7 +1903,7 @@ journal.window.home.integrity.issue.quarantined.ingest =
 
 journal.window.home.integrity.issue.search = వెతుకులాట అప్‌డేట్ పూర్తి చేయలేకపోయింది.
 
-journal.window.home.integrity.issue.search.check.overdue = రోజువారీ వెతుకులాట సరిచూపు ఇటీవల పూర్తి కాలేదు.
+journal.window.home.integrity.issue.search.check.overdue = రోజువారీ వెతుకులాట తనిఖీ ఇటీవల పూర్తి కాలేదు.
 
 journal.window.home.integrity.issue.search.edges.failed = వెతుకులాట కోసం కనెక్షన్‌ల అప్‌డేట్‌లు పూర్తి కాలేదు.
 
@@ -1919,9 +1919,9 @@ journal.window.home.integrity.issue.zero.byte =
        *[other] డిస్క్‌లో { $count } అసలు ఫైళ్లు ఖాళీగా ఉన్నాయి.
     }
 
-journal.window.home.integrity.not.checked.yet = సమగ్రత సరిచూపు ఇంకా జరగలేదు.
+journal.window.home.integrity.not.checked.yet = సమగ్రత తనిఖీ ఇంకా జరగలేదు.
 
-journal.window.home.integrity.unavailable = తాజా సమగ్రత సరిచూపును చదవలేకపోయింది.
+journal.window.home.integrity.unavailable = తాజా సమగ్రత తనిఖీని చదవలేకపోయింది.
 
 journal.window.home.languages.unsupported.body = { $language } మాకు ముఖ్యం, దానికి పూర్తి మద్దతు ఇవ్వడానికి మేము కృషి చేస్తున్నాము. ఇక్కడి బటన్‌లు, మెనూలు మీ జర్నల్ భాష సెట్టింగ్‌తో మారవు; మీరు జర్నల్ యాప్ నుండి లేదా linux లో "solstone journal open" రన్ చేసి ఈ వ్యూను తెరిచినప్పుడు అవి మీ కంప్యూటర్ భాషను అనుసరిస్తాయి. { $language } మాటను వచనంగా మార్చడం ఇంకా సిద్ధంగా లేదు, కాబట్టి దాని ట్రాన్స్క్రిప్ట్‌లు చదవగలిగేలా ఉండవు.
 
@@ -2097,7 +2097,7 @@ journal.window.home.originals.confirm.delete.named.stream.first = { $quantity ->
 
 journal.window.home.originals.confirm.delete.named.stream.fourth = దీన్ని అన్‌డూ చేయలేం.
 
-journal.window.home.originals.confirm.delete.named.stream.second = మీ బ్యాకప్‌లో ఒక కాపీ ఉంది, దాన్ని ఇక్కడి నుండి సరిచూడలేం.
+journal.window.home.originals.confirm.delete.named.stream.second = మీ బ్యాకప్‌లో ఒక కాపీ ఉంది, దాన్ని ఇక్కడి నుండి తనిఖీ చేయలేం.
 
 journal.window.home.originals.confirm.delete.named.stream.third = { $quantity ->
     [one] ఇంకేదీ తొలగించబడదు.
@@ -2243,7 +2243,7 @@ journal.window.home.originals.copy.operation.stopping = ఆపమని అభ�
 
 journal.window.home.originals.copy.operation.submitting = మీ తొలగింపు అభ్యర్థన పంపుతోంది.
 
-journal.window.home.originals.copy.operation.unavailable = ఇప్పటి ఫలితాన్ని సరిచూడలేకపోయింది.
+journal.window.home.originals.copy.operation.unavailable = ఇప్పటి ఫలితాన్ని తనిఖీ చేయలేకపోయింది.
 
 journal.window.home.originals.copy.operation.unknown = ఏమి తొలగించబడిందో, ఏమి తొలగించబడలేదో స్పష్టంగా లేదు.
 
@@ -2315,8 +2315,8 @@ journal.window.home.originals.row.copied.by.backup = { $quantity ->
 }
 
 journal.window.home.originals.row.copied.by.backup.detail = { $quantity ->
-    [one] అది ఇంకా అక్కడ ఉందో సరిచూసే మార్గం లేదు.
-    *[other] అవి ఇంకా అక్కడ ఉన్నాయో సరిచూసే మార్గం లేదు.
+    [one] అది ఇంకా అక్కడ ఉందో తనిఖీ చేసే మార్గం లేదు.
+    *[other] అవి ఇంకా అక్కడ ఉన్నాయో తనిఖీ చేసే మార్గం లేదు.
 }
 
 journal.window.home.originals.row.identity.stream = { $date_and_time } · { $stream_name }
@@ -2610,7 +2610,7 @@ journal.window.home.visible.text.yesterday.is.being.written.up = నిన్న
 
 journal.window.home.visible.text.your.journal.keeps.everything.until.you = మీరు చేసేవరకు మీ జర్నల్ అంతా ఉంచుకుంటుంది.
 
-journal.window.home.vitals.last.check.timestamp = చివరిసారి సరిచూసింది: { $checked_at }.
+journal.window.home.vitals.last.check.timestamp = చివరి తనిఖీ: { $checked_at }.
 
 journal.window.home.vitals.last.known = చివరిగా తెలిసింది:{ $slot1 }{ $issue }
 
@@ -2650,7 +2650,7 @@ journal.window.home.week.card.next.due.tuesday = మీ తర్వాతి �
 
 journal.window.home.week.card.next.due.wednesday = మీ తర్వాతి వారపు సారాంశం బుధవారం వస్తుంది.
 
-journal.window.home.week.card.unchecked = మీ వారాన్ని సరిచూడలేకపోయింది.
+journal.window.home.week.card.unchecked = మీ వారాన్ని తనిఖీ చేయలేకపోయింది.
 
 journal.window.home.week.cell.accessible.left.out = { $weekday } { $day }, జ్ఞాపకం మీ జర్నల్‌లో ఉంది, ఈ పేజీలో లేదు
 
@@ -2738,7 +2738,7 @@ journal.window.home.week.leave.out.apply.failed = దీన్ని మిన�
 
 journal.window.home.week.leave.out.undo.failed = దీన్ని మళ్లీ చూపించలేకపోయాం. ఏ మార్పూ జరగలేదు.
 
-journal.window.home.week.left.out.unreadable = మీరు మినహాయించిన జ్ఞాపకాలను సరిచూడలేకపోయాం. అందుకే అన్నీ కనిపిస్తున్నాయి.
+journal.window.home.week.left.out.unreadable = మీరు మినహాయించిన జ్ఞాపకాలను తనిఖీ చేయలేకపోయాం. అందుకే అన్నీ కనిపిస్తున్నాయి.
 
 journal.window.home.week.load.failed = ఈ వారాన్ని లోడ్ చేయలేకపోయాం. మరోసారి లోడ్ చేసి చూడండి.
 
@@ -3571,7 +3571,7 @@ journal.window.shared.app.window.explanation.then.restoring.your.journal.from.a 
 
 journal.window.shared.app.window.explanation.then.restoring.your.journal.from.a.variant2 = అప్పుడు బ్యాకప్ నుండి మీ జర్నల్‌ను రీస్టోర్ చేసినా వాటిని తిరిగి తేవడం సాధ్యం కాదు. మీ బ్యాకప్‌లు ఉంటాయి, వాటిలోని మిగతావన్నీ కూడా.
 
-journal.window.shared.app.window.explanation.your.journal.couldn.t.check.your = మీ జర్నల్ ఇప్పుడే మీ బ్యాకప్‌లను సరిచూడలేకపోయింది. అందుకే వాటిలో ఏ మార్పూ ఉండదు.
+journal.window.shared.app.window.explanation.your.journal.couldn.t.check.your = మీ జర్నల్ ఇప్పుడే మీ బ్యాకప్‌లను తనిఖీ చేయలేకపోయింది. అందుకే వాటిలో ఏ మార్పూ ఉండదు.
 
 journal.window.shared.console.link.message.count = { $quantity ->
     [one] సిస్టమ్ సందేశాలు ({ $count })
@@ -4109,7 +4109,7 @@ journal.window.shared.status.pane.version.update.installed = v{ $current_version
 
 journal.window.shared.status.pane.visible.text.a.security.update.is.installed.restart = భద్రతా అప్‌డేట్ ఇన్‌స్టాల్ అయి ఉంది. దీన్ని పూర్తి చేయడానికి మీ జర్నల్‌ను రీస్టార్ట్ చేయండి.
 
-journal.window.shared.status.pane.visible.text.couldn.t.check.for.security.updates = భద్రతా అప్‌డేట్‌లు సరిచూడలేకపోయింది.
+journal.window.shared.status.pane.visible.text.couldn.t.check.for.security.updates = భద్రతా అప్‌డేట్‌ల కోసం తనిఖీ చేయలేకపోయింది.
 
 journal.window.shared.status.pane.visible.text.device.status.is.unavailable.right.now = పరికర స్థితి ఇప్పుడు అందుబాటులో లేదు.
 
@@ -4155,9 +4155,9 @@ journal.window.shared.status.pane.window.explanation.installed.from.a.package.up
 
 journal.window.shared.status.pane.window.explanation.installs.on.a.connection.that.isn = డేటా వినియోగాన్ని లెక్కించని కనెక్షన్‌లో ఇన్‌స్టాల్ అవుతుంది
 
-journal.window.shared.status.pane.window.explanation.once.a.day.your.journal.and = రోజుకోసారి మీ జర్నల్, solstone యాప్ కొత్త వెర్షన్ ఉందో సరిచూసి, ఉంటే నేపథ్యంలో ఇన్‌స్టాల్ చేస్తాయి. మీ జర్నల్ ఎప్పుడూ దానంతట అదే రీస్టార్ట్ కాదు.
+journal.window.shared.status.pane.window.explanation.once.a.day.your.journal.and = రోజుకోసారి మీ జర్నల్, solstone యాప్ కొత్త వెర్షన్ ఉందో తనిఖీ చేసి, ఉంటే నేపథ్యంలో ఇన్‌స్టాల్ చేస్తాయి. మీ జర్నల్ ఎప్పుడూ దానంతట అదే రీస్టార్ట్ కాదు.
 
-journal.window.shared.status.pane.window.explanation.once.a.day.your.journal.checks = రోజుకోసారి మీ జర్నల్ కొత్త వెర్షన్ ఉందో సరిచూసి, ఉంటే నేపథ్యంలో ఇన్‌స్టాల్ చేస్తుంది. అది ఎప్పుడూ దానంతట అదే రీస్టార్ట్ కాదు.
+journal.window.shared.status.pane.window.explanation.once.a.day.your.journal.checks = రోజుకోసారి మీ జర్నల్ కొత్త వెర్షన్ ఉందో తనిఖీ చేసి, ఉంటే నేపథ్యంలో ఇన్‌స్టాల్ చేస్తుంది. అది ఎప్పుడూ దానంతట అదే రీస్టార్ట్ కాదు.
 
 journal.window.shared.status.pane.window.explanation.update.your.journal.automatically = మీ జర్నల్‌ను స్వయంచాలకంగా అప్‌డేట్ చేయాలా?
 
@@ -4252,9 +4252,9 @@ journal.window.shell.guard.authorization.revoked.detail = పెయిర్ అ
 
 journal.window.shell.guard.authorization.unavailable.detail = పెయిర్ అయిన పరికరం అనుమతి అందుబాటులో లేదు
 
-journal.window.shell.guard.authorization.unavailable.mac = మీ జర్నల్‌తో ఏ పరికరాలు పెయిర్ అయ్యాయో సరిచూడలేకపోయింది. ఇలా మళ్ళీ జరిగితే, మీ జర్నల్ నడిచే macలో జర్నల్ యాప్‌లోని journal మెనూ నుంచి అడ్మిన్ టర్మినల్ తెరిచి, `{ $slot1 }` నడపండి.
+journal.window.shell.guard.authorization.unavailable.mac = మీ జర్నల్‌తో ఏ పరికరాలు పెయిర్ అయ్యాయో తనిఖీ చేయలేకపోయింది. ఇలా మళ్ళీ జరిగితే, మీ జర్నల్ నడిచే macలో జర్నల్ యాప్‌లోని journal మెనూ నుంచి అడ్మిన్ టర్మినల్ తెరిచి, `{ $slot1 }` నడపండి.
 
-journal.window.shell.guard.authorization.unavailable.other = మీ జర్నల్‌తో ఏ పరికరాలు పెయిర్ అయ్యాయో సరిచూడలేకపోయింది. ఇలా మళ్ళీ జరిగితే, మీ జర్నల్ నడిచే కంప్యూటర్‌లో `{ $slot1 }` నడపండి.
+journal.window.shell.guard.authorization.unavailable.other = మీ జర్నల్‌తో ఏ పరికరాలు పెయిర్ అయ్యాయో తనిఖీ చేయలేకపోయింది. ఇలా మళ్ళీ జరిగితే, మీ జర్నల్ నడిచే కంప్యూటర్‌లో `{ $slot1 }` నడపండి.
 
 journal.window.shell.guard.form.denied = మీ జర్నల్ ఈ అభ్యర్థనను తిరస్కరించింది. దాన్ని మీ జర్నల్ సొంత పేజీలు పంపలేదు.
 
@@ -4557,7 +4557,7 @@ journal.window.year.copy.find.find.a.place.or.a.name = ప్రదేశం ల
 
 journal.window.year.copy.layer.label.what.to.count = ఏమి లెక్కించాలి
 
-journal.window.year.copy.names.unavailable.names.aren.t.listed.your.journal = పేర్లు జాబితాలో లేవు: వేటిని మినహాయించాలో మీ జర్నల్ సరిచూడలేకపోయింది.
+journal.window.year.copy.names.unavailable.names.aren.t.listed.your.journal = పేర్లు జాబితాలో లేవు: వేటిని మినహాయించాలో మీ జర్నల్ తనిఖీ చేయలేకపోయింది.
 
 journal.window.year.copy.other.names.other.names = ఇతర పేర్లు
 
@@ -4757,7 +4757,7 @@ journal.window.home.languages.pilot.local.body.model.only = మీ జర్న�
 
 journal.window.home.languages.pilot.local.body.total = మీ జర్నల్ కంప్యూటర్‌లో { $language } మాటల ట్రాన్స్క్రిప్షన్‌ను ఇప్పుడు లోకల్ పైలట్‌గా ప్రయత్నించవచ్చు. ఇది ఇంకా ఇన్‌స్టాల్ కాకపోతే, ఆటోమేటిక్ డౌన్‌లోడ్‌లకు అనుమతి ఉంటే, { $language } భాషకు సెట్ చేసిన వేచి ఉన్న లేదా కొత్త రికార్డింగ్‌ల కోసం మీ జర్నల్ కంప్యూటర్ సుమారు { $total_size } మాటల ఫైళ్లను డౌన్‌లోడ్ చేస్తుంది. కాన్ఫిడెన్షియల్ ప్రాసెసింగ్ { $language } మాటలను ట్రాన్స్క్రిప్ట్ చేయదు.
 journal.window.home.languages.pilot.local.body.zero.extra = మీ జర్నల్ కంప్యూటర్‌లో { $language } మాటల ట్రాన్స్క్రిప్షన్‌ను ఇప్పుడు లోకల్ పైలట్‌గా ప్రయత్నించవచ్చు. { $language } అక్కడ ఇప్పటికే ఉన్న మాటల ఫైళ్లను అదనపు డౌన్‌లోడ్ లేకుండా ఉపయోగిస్తుంది. కాన్ఫిడెన్షియల్ ప్రాసెసింగ్ { $language } మాటలను ట్రాన్స్క్రిప్ట్ చేయదు.
-journal.window.home.languages.pilot.local.body.no.estimate = మీ జర్నల్ కంప్యూటర్‌లో { $language } మాటల ట్రాన్స్క్రిప్షన్‌ను ఇప్పుడు లోకల్ పైలట్‌గా ప్రయత్నించవచ్చు. మీ జర్నల్ కంప్యూటర్ మాటల ఫైళ్లను డౌన్‌లోడ్ చేయాల్సిన అవసరం ఉందో లేదో చూడటానికి ట్రాన్స్క్రిప్షన్ సెట్టింగ్‌లను తనిఖీ చేయండి. కాన్ఫిడెన్షియల్ ప్రాసెసింగ్ { $language } మాటలను ట్రాన్స్క్రిప్ట్ చేయదు.
+journal.window.home.languages.pilot.local.body.no.estimate = మీ జర్నల్ కంప్యూటర్‌లో { $language } మాటల ట్రాన్స్క్రిప్షన్‌ను ఇప్పుడు లోకల్ పైలట్‌గా ప్రయత్నించవచ్చు. మీ జర్నల్ కంప్యూటర్ మాటల ఫైళ్లను డౌన్‌లోడ్ చేయాల్సిన అవసరం ఉందో లేదో చూడటానికి ట్రాన్స్క్రిప్షన్ సెట్టింగ్‌లను సరిచూడండి. కాన్ఫిడెన్షియల్ ప్రాసెసింగ్ { $language } మాటలను ట్రాన్స్క్రిప్ట్ చేయదు.
 
 journal.window.home.languages.pilot.local.action = ట్రాన్స్క్రిప్ట్ సెట్టింగ్‌లు తెరవండి
 
@@ -4777,7 +4777,7 @@ journal.window.health.speech.packs.state.downloading = { $language } మాట�
 
 journal.window.health.speech.packs.state.downloading.received.only = { $language } మాటల ఫైళ్లు డౌన్‌లోడ్ అవుతున్నాయి ({ $received } డౌన్‌లోడ్ అయింది)
 
-journal.window.health.speech.packs.state.verifying = { $language } మాటల ఫైళ్లను సరిచూస్తోంది
+journal.window.health.speech.packs.state.verifying = { $language } మాటల ఫైళ్లను తనిఖీ చేస్తోంది
 
 journal.window.health.speech.packs.state.offline = { $language } డౌన్‌లోడ్ మళ్ళీ ప్రయత్నించడానికి వేచి ఉంది
 
@@ -4801,9 +4801,9 @@ journal.window.health.speech.packs.state.target.unsupported = మీ జర్�
 
 journal.window.health.speech.packs.state.unsupported.language = { $language } ట్రాన్స్క్రిప్షన్ అందుబాటులో లేదు
 
-journal.window.health.speech.packs.state.unknown = { $language } మాటల ఫైళ్లను సరిచూడలేకపోయింది
+journal.window.health.speech.packs.state.unknown = { $language } మాటల ఫైళ్లను తనిఖీ చేయలేకపోయింది
 
-journal.window.health.speech.packs.state.unknown.generic = మాటల ఫైళ్లను సరిచూడలేకపోయింది
+journal.window.health.speech.packs.state.unknown.generic = మాటల ఫైళ్లను తనిఖీ చేయలేకపోయింది
 
 journal.window.health.speech.packs.explanation.offline = మీ జర్నల్ కంప్యూటర్ updates.solstone.appతో కనెక్ట్ కాలేకపోయింది. ఇప్పటి వరకు { $saved } సేవ్ అయింది; ఇది ఆటోమేటిక్‌గా మళ్ళీ ప్రయత్నిస్తుంది.
 
@@ -4845,7 +4845,7 @@ journal.window.health.speech.packs.open.settings = ట్రాన్స్క�
 journal.window.health.speech.packs.open.thinking = ఆలోచన తెరవండి
 journal.window.health.ocr.packs.explanation.failed = మళ్ళీ ప్రయత్నించడానికి ప్రొఫైల్ సెట్టింగ్‌లు తెరవండి.
 journal.window.health.ocr.packs.explanation.low.disk = మీ జర్నల్ కంప్యూటర్‌లో సుమారు { $required } ఖాళీ చోటు అవసరం (ప్రస్తుతం { $free } ఖాళీ ఉంది). అక్కడ చోటు ఖాళీ చేసి, ప్రొఫైల్ సెట్టింగ్‌లలో మళ్ళీ ప్రయత్నించండి.
-journal.window.health.ocr.packs.explanation.low.disk.unknown.free = మీ జర్నల్ కంప్యూటర్‌లో ఖాళీ చోటు సరిచూడడం సాధ్యం కాలేదు; సుమారు { $required } ఖాళీ చోటు అవసరం. అక్కడ ఖాళీ చోటు సరిచూసి, ప్రొఫైల్ సెట్టింగ్‌లలో మళ్ళీ ప్రయత్నించండి.
+journal.window.health.ocr.packs.explanation.low.disk.unknown.free = మీ జర్నల్ కంప్యూటర్‌లో ఖాళీ చోటు తనిఖీ చేయడం సాధ్యం కాలేదు; సుమారు { $required } ఖాళీ చోటు అవసరం. అక్కడ ఖాళీ చోటు సరిచూసి, ప్రొఫైల్ సెట్టింగ్‌లలో మళ్ళీ ప్రయత్నించండి.
 journal.window.health.ocr.packs.explanation.offline = మీ జర్నల్ కంప్యూటర్ updates.solstone.app తో కనెక్ట్ కాలేకపోయింది. ఇప్పటివరకు { $saved } సేవ్ అయింది; ఇది ఆటోమేటిక్‌గా మళ్ళీ ప్రయత్నిస్తుంది.
 journal.window.health.ocr.packs.explanation.offline.manual = ఇప్పటివరకు { $saved } సేవ్ అయింది. మీ జర్నల్ కంప్యూటర్ మళ్ళీ ఆన్‌లైన్‌లోకి వచ్చాక మళ్ళీ ప్రయత్నించడానికి ప్రొఫైల్ సెట్టింగ్‌లు తెరవండి.
 journal.window.health.ocr.packs.explanation.offline.manual.zero.saved = మీ జర్నల్ కంప్యూటర్ మళ్ళీ ఆన్‌లైన్‌లోకి వచ్చాక మళ్ళీ ప్రయత్నించడానికి ప్రొఫైల్ సెట్టింగ్‌లు తెరవండి.
@@ -4860,8 +4860,8 @@ journal.window.health.ocr.packs.state.failed = { $language } స్క్రీ�
 journal.window.health.ocr.packs.state.low.disk = { $language } స్క్రీన్, PDF టెక్స్ట్ ఫైల్‌లకు తగినంత ఖాళీ చోటు లేదు
 journal.window.health.ocr.packs.state.offline = { $language } టెక్స్ట్ డౌన్‌లోడ్‌ను మళ్ళీ ప్రయత్నించడానికి వేచి ఉంది
 journal.window.health.ocr.packs.state.offline.manual = { $language } టెక్స్ట్ ఫైల్‌ల కోసం updates.solstone.app తో కనెక్ట్ కాలేకపోయింది
-journal.window.health.ocr.packs.state.unknown = { $language } స్క్రీన్, PDF టెక్స్ట్ ఫైల్‌లను సరిచూడడం సాధ్యం కాలేదు
-journal.window.health.ocr.packs.state.verifying = { $language } స్క్రీన్, PDF టెక్స్ట్ ఫైల్‌లను సరిచూస్తోంది
+journal.window.health.ocr.packs.state.unknown = { $language } స్క్రీన్, PDF టెక్స్ట్ ఫైల్‌లను తనిఖీ చేయడం సాధ్యం కాలేదు
+journal.window.health.ocr.packs.state.verifying = { $language } స్క్రీన్, PDF టెక్స్ట్ ఫైల్‌లను తనిఖీ చేస్తోంది
 journal.window.health.ocr.packs.state.waiting.metered = డేటా వినియోగాన్ని లెక్కించే నెట్‌వర్క్‌లో { $language } టెక్స్ట్ డౌన్‌లోడ్ పాజ్ అయింది
 journal.window.home.originals.back.today = తిరిగి ఈ రోజుకు
 journal.window.home.originals.card.items.total = { $quantity ->
@@ -4894,8 +4894,8 @@ journal.window.shared.status.pane.security.journal.update.generic = మీ జ�
 journal.window.shared.status.pane.security.unnamed.device.update.generic = మీ పరికరాలలో ఒకదానిలోని solstone యాప్‌లో ఒక భద్రతా పరిష్కారం లేదు.
 journal.window.year.days.scroll.earlier = ముందటి నెలల కోసం ఎడమకు స్క్రోల్ చేయండి
 
-journal.setup.recovery.check = రీస్టోర్ స్థితిని సరిచూడండి
-journal.setup.recovery.checking = రీస్టోర్ స్థితిని సరిచూస్తోంది...
+journal.setup.recovery.check = రీస్టోర్ స్థితిని తనిఖీ చేయండి
+journal.setup.recovery.checking = రీస్టోర్ స్థితిని తనిఖీ చేస్తోంది...
 journal.setup.recovery.continue = రీస్టోర్ కొనసాగించండి
 journal.setup.recovery.credentials.incomplete = రెండు నిల్వ క్రెడెన్షియల్స్ నమోదు చేయండి.
 journal.setup.recovery.credentials.update = నిల్వ క్రెడెన్షియల్స్ అప్‌డేట్ చేయండి
@@ -4906,11 +4906,11 @@ journal.setup.recovery.key.required = మీ రికవరీ కీని న
 journal.setup.recovery.key.show = కీని చూపించండి
 journal.setup.recovery.region = ప్రాంతం (ఐచ్ఛికం)
 journal.setup.recovery.restoring = మీ జర్నల్ రీస్టోర్ అవుతోంది...
-journal.setup.recovery.result.unread = రీస్టోర్ ఫలితాన్ని చదవలేకపోయింది. రీస్టోర్ స్థితిని సరిచూడండి.
+journal.setup.recovery.result.unread = రీస్టోర్ ఫలితాన్ని చదవలేకపోయింది. రీస్టోర్ స్థితిని తనిఖీ చేయండి.
 journal.setup.recovery.secret.hide = సీక్రెట్‌ను దాచండి
 journal.setup.recovery.secret.show = సీక్రెట్‌ను చూపించండి
 journal.setup.recovery.stop = రీస్టోర్ ఆపండి
-journal.setup.recovery.stop.unread = ఆపే ఫలితాన్ని చదవలేకపోయింది. రీస్టోర్ స్థితిని సరిచూడండి.
+journal.setup.recovery.stop.unread = ఆపే ఫలితాన్ని చదవలేకపోయింది. రీస్టోర్ స్థితిని తనిఖీ చేయండి.
 journal.setup.recovery.unavailable = రీస్టోర్ నమోదును చదవడం సాధ్యం కాదు. మీ జర్నల్ వాడుకకు సిద్ధంగా లేదు.
 journal.setup.recovery.unfinished = రీస్టోర్ పూర్తి కాలేదు. కొనసాగించడానికి మీ రికవరీ కీని నమోదు చేయండి.
 journal.setup.restore.application.key.id = అప్లికేషన్ కీ ఐడి
@@ -4924,8 +4924,8 @@ journal.setup.restore.heading = మీ జర్నల్ రీస్టోర�
 journal.setup.restore.latest = · తాజాది
 journal.setup.restore.none = ఆ గమ్యం వద్ద ఏ జర్నల్ బ్యాకప్ లేదు.
 journal.setup.restore.older = పాత బ్యాకప్‌లను చూపించండి
-journal.setup.restore.reason.integrity.failed = బ్యాకప్ సమగ్రత సరిచూపులో విఫలమైంది, పాడై ఉండవచ్చు; అందుకే మీ జర్నల్ వాడుకకు సిద్ధంగా లేదు. బదులుగా కొత్త జర్నల్ స్టార్ట్ చేయండి, లేదా { $support } వద్ద సహాయం పొందండి.
-journal.setup.restore.reason.integrity.unverified = బ్యాకప్ బిజీగా ఉండటం లేదా టైమ్‌అవుట్ వల్ల సమగ్రత సరిచూపు నడవలేదు; అందుకే మీ జర్నల్ వాడుకకు సిద్ధంగా లేదు. మళ్ళీ ప్రయత్నించండి.
+journal.setup.restore.reason.integrity.failed = బ్యాకప్ సమగ్రత తనిఖీలో విఫలమైంది, పాడై ఉండవచ్చు; అందుకే మీ జర్నల్ వాడుకకు సిద్ధంగా లేదు. బదులుగా కొత్త జర్నల్ స్టార్ట్ చేయండి, లేదా { $support } వద్ద సహాయం పొందండి.
+journal.setup.restore.reason.integrity.unverified = బ్యాకప్ బిజీగా ఉండటం లేదా టైమ్‌అవుట్ వల్ల సమగ్రత తనిఖీ నడవలేదు; అందుకే మీ జర్నల్ వాడుకకు సిద్ధంగా లేదు. మళ్ళీ ప్రయత్నించండి.
 journal.setup.restore.reason.space = ఈ రీస్టోర్‌కు తగినంత ఖాళీ చోటు లేదు, అందుకే ఏమీ మారలేదు. కొంత చోటు ఖాళీ చేసి మళ్ళీ ప్రయత్నించండి.
 journal.setup.restore.reason.stopped = రీస్టోర్ మధ్యలోనే ఆగిపోయింది, అందుకే మీ జర్నల్ వాడుకకు సిద్ధంగా లేదు. మళ్ళీ ప్రయత్నించండి లేదా బదులుగా కొత్త జర్నల్ స్టార్ట్ చేయండి.
 journal.setup.restore.start = మీ జర్నల్‌ను రీస్టోర్ చేయండి

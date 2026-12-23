@@ -14,7 +14,7 @@ journal.setup.cancel.owner = processo responsável pelo instalador indisponível
 
 journal.setup.cleanup.legacy.log = falha ao limpar o alias de registro antigo: { $error }
 
-journal.setup.cleanup.retired.support = falha ao limpar o estado do portal de suporte desativado: { $error }
+journal.setup.cleanup.retired.support = falha ao limpar o estado do portal de suporte descontinuado: { $error }
 
 journal.setup.recovery.check = verificar estado da restauração
 
@@ -84,17 +84,17 @@ journal.window.atmosphere.change.handle.intro = seu ID permanente ({ $did }) e o
 
 journal.window.atmosphere.change.handle.old.managed.to.custom.note = mudar para seu próprio domínio remove o registro DNS de @{ $current_handle }, mas mantém esse nome reservado para seu ID permanente. ninguém mais pode pegá-lo, e você pode voltar a ele depois.
 
-journal.window.atmosphere.change.handle.old.managed.to.managed.note = mudar para outro nome de usuário solstone.me remove o registro DNS de @{ $current_handle } e desativa esse nome de forma permanente, para que ninguém possa pegá-lo de novo, nem você.
+journal.window.atmosphere.change.handle.old.managed.to.managed.note = mudar para outro nome de usuário solstone.me remove o registro DNS de @{ $current_handle } e aposenta esse nome de forma permanente, para que ninguém possa pegá-lo de novo, nem você.
 
 journal.window.atmosphere.change.handle.title = alterar seu nome de usuário público
 
 journal.window.atmosphere.checked = última conexão pelo endereço público em { $time }.
 
-journal.window.atmosphere.cleanup = seu nome foi desativado. a remoção do DNS ainda está em andamento.
+journal.window.atmosphere.cleanup = seu nome foi aposentado. a remoção do DNS ainda está em andamento.
 
-journal.window.atmosphere.confirm.ack.endpoint = aprovo a publicação do endereço do servidor do meu diário (https://{ $pds_hostname }) e do ID permanente em diretórios Atmosphere públicos, no DNS e em registros de certificados, sabendo que os registros de certificados ficam públicos de vez e que outros links públicos podem persistir.
+journal.window.atmosphere.confirm.ack.endpoint = aprovo a publicação do endereço do servidor do meu diário (https://{ $pds_hostname }) e do ID permanente em diretórios Atmosphere públicos, no DNS e em logs de certificados, sabendo que os logs de certificados ficam públicos de vez e que outros links públicos podem persistir.
 
-journal.window.atmosphere.confirm.ack.endpoint.default = aprovo a publicação do endereço do servidor do meu diário (https://{ $pds_hostname }), do nome de usuário padrão (@{ $pds_hostname }) e do ID permanente em diretórios Atmosphere públicos, no DNS e em registros de certificados, sabendo que os registros de certificados ficam públicos de vez e que outros links públicos podem persistir.
+journal.window.atmosphere.confirm.ack.endpoint.default = aprovo a publicação do endereço do servidor do meu diário (https://{ $pds_hostname }), do nome de usuário padrão (@{ $pds_hostname }) e do ID permanente em diretórios Atmosphere públicos, no DNS e em logs de certificados, sabendo que os logs de certificados ficam públicos de vez e que outros links públicos podem persistir.
 
 journal.window.atmosphere.confirm.ack.endpoint.default.tunnel = aprovo a publicação do endereço do servidor do meu diário (https://{ $tunnel_host }), do nome de usuário padrão (@{ $tunnel_host }) e do ID permanente em diretórios Atmosphere públicos, sabendo que links públicos podem persistir.
 
@@ -104,25 +104,25 @@ journal.window.atmosphere.confirm.ack.handle.custom.create = aprovo começar com
 
 journal.window.atmosphere.confirm.ack.handle.custom.migrate = aprovo a associação de @{ $handle } ao meu ID permanente existente quando meu registro DNS TXT, o ID permanente e o endereço do servidor coincidirem nos dois sentidos.
 
-journal.window.atmosphere.confirm.ack.handle.managed = aprovo a publicação de @{ $handle } no DNS do solstone.me e a ligação dele ao meu ID permanente. entendo que abrir mão deste nome é definitivo e que ninguém pode pegá-lo de novo, nem eu.
+journal.window.atmosphere.confirm.ack.handle.managed = aprovo a publicação de @{ $handle } no DNS do solstone.me e a associação dele ao meu ID permanente. entendo que abrir mão deste nome é definitivo e que ninguém pode pegá-lo de novo, nem eu.
 
 journal.window.atmosphere.confirm.card1.body = seu diário continua privado e local. lembranças comuns nunca entram no seu servidor de dados pessoais, a menos que você as publique ou compartilhe. seu diário nunca envia sua chave de recuperação para sol pbc.
 
 journal.window.atmosphere.confirm.card1.title = o que continua privado
 
-journal.window.atmosphere.confirm.card2.body.custom.create = o endereço do servidor do seu diário (https://{ $pds_hostname }), o nome de usuário padrão (@{ $pds_hostname }) e o ID permanente são gravados primeiro em diretórios Atmosphere públicos, no DNS e em registros de certificados, para que seu diário possa fornecer o registro TXT exato para { $domain }. os registros de certificados ficam públicos de vez, e outros registros públicos podem continuar existindo depois que você parar, fechar seu acesso ou mudar para outro servidor.
+journal.window.atmosphere.confirm.card2.body.custom.create = o endereço do servidor do seu diário (https://{ $pds_hostname }), o nome de usuário padrão (@{ $pds_hostname }) e o ID permanente são gravados primeiro em diretórios Atmosphere públicos, no DNS e em logs de certificados, para que seu diário possa fornecer o registro TXT exato para { $domain }. os logs de certificados ficam públicos de vez, e outros registros públicos podem continuar existindo depois que você parar, fechar seu acesso ou mudar para outro servidor.
 
-journal.window.atmosphere.confirm.card2.body.custom.create.tunnel = o endereço do servidor do seu diário (https://{ $tunnel_host }), o nome de usuário padrão (@{ $tunnel_host }) e o ID permanente são gravados primeiro em diretórios Atmosphere públicos, para que seu diário possa fornecer o registro TXT exato para { $domain }. o DNS e os registros de certificados do seu túnel continuam públicos por conta própria, e os registros públicos da Atmosphere podem continuar existindo depois que você parar ou mudar para outro servidor.
+journal.window.atmosphere.confirm.card2.body.custom.create.tunnel = o endereço do servidor do seu diário (https://{ $tunnel_host }), o nome de usuário padrão (@{ $tunnel_host }) e o ID permanente são gravados primeiro em diretórios Atmosphere públicos, para que seu diário possa fornecer o registro TXT exato para { $domain }. o DNS e os logs de certificados do seu túnel continuam públicos por conta própria, e os registros públicos da Atmosphere podem continuar existindo depois que você parar ou mudar para outro servidor.
 
-journal.window.atmosphere.confirm.card2.body.custom.migrate = o endereço do servidor do seu diário (https://{ $pds_hostname }) e a atualização do seu ID permanente existente são gravados em diretórios Atmosphere públicos, no DNS e em registros de certificados, junto com a verificação de { $domain } pelo registro TXT _atproto. os registros de certificados ficam públicos de vez, e outros registros públicos podem continuar existindo depois que você parar, fechar seu acesso ou mudar para outro servidor.
+journal.window.atmosphere.confirm.card2.body.custom.migrate = o endereço do servidor do seu diário (https://{ $pds_hostname }) e a atualização do seu ID permanente existente são gravados em diretórios Atmosphere públicos, no DNS e em logs de certificados, junto com a verificação de { $domain } pelo registro TXT _atproto. os logs de certificados ficam públicos de vez, e outros registros públicos podem continuar existindo depois que você parar, fechar seu acesso ou mudar para outro servidor.
 
-journal.window.atmosphere.confirm.card2.body.custom.migrate.tunnel = o endereço do servidor do seu diário (https://{ $tunnel_host }) e a atualização do seu ID permanente existente são gravados em diretórios Atmosphere públicos, junto com a verificação de { $domain } pelo registro TXT _atproto. o DNS e os registros de certificados do seu túnel continuam públicos por conta própria, e os registros públicos da Atmosphere podem continuar existindo depois que você parar ou mudar para outro servidor.
+journal.window.atmosphere.confirm.card2.body.custom.migrate.tunnel = o endereço do servidor do seu diário (https://{ $tunnel_host }) e a atualização do seu ID permanente existente são gravados em diretórios Atmosphere públicos, junto com a verificação de { $domain } pelo registro TXT _atproto. o DNS e os logs de certificados do seu túnel continuam públicos por conta própria, e os registros públicos da Atmosphere podem continuar existindo depois que você parar ou mudar para outro servidor.
 
-journal.window.atmosphere.confirm.card2.body.default = o endereço do servidor do seu diário (https://{ $pds_hostname }), seu nome de usuário padrão (@{ $pds_hostname }) e seu ID permanente são gravados em diretórios Atmosphere públicos, no DNS e em registros de certificados. os registros de certificados ficam públicos de vez, e outros registros públicos podem continuar existindo depois que você parar, fechar seu acesso ou mudar para outro servidor.
+journal.window.atmosphere.confirm.card2.body.default = o endereço do servidor do seu diário (https://{ $pds_hostname }), seu nome de usuário padrão (@{ $pds_hostname }) e seu ID permanente são gravados em diretórios Atmosphere públicos, no DNS e em logs de certificados. os logs de certificados ficam públicos de vez, e outros registros públicos podem continuar existindo depois que você parar, fechar seu acesso ou mudar para outro servidor.
 
-journal.window.atmosphere.confirm.card2.body.default.tunnel = o endereço do servidor do seu diário (https://{ $tunnel_host }), seu nome de usuário padrão (@{ $tunnel_host }) e seu ID permanente são gravados em diretórios Atmosphere públicos. o DNS e os registros de certificados do seu túnel continuam públicos por conta própria, e os registros públicos da Atmosphere podem continuar existindo depois que você parar ou mudar para outro servidor.
+journal.window.atmosphere.confirm.card2.body.default.tunnel = o endereço do servidor do seu diário (https://{ $tunnel_host }), seu nome de usuário padrão (@{ $tunnel_host }) e seu ID permanente são gravados em diretórios Atmosphere públicos. o DNS e os logs de certificados do seu túnel continuam públicos por conta própria, e os registros públicos da Atmosphere podem continuar existindo depois que você parar ou mudar para outro servidor.
 
-journal.window.atmosphere.confirm.card2.body.managed = o endereço do servidor do seu diário (https://{ $pds_hostname }), seu ID permanente e o nome de usuário que você escolheu (@{ $handle }) são gravados em diretórios Atmosphere públicos, no DNS e em registros de certificados. os registros de certificados ficam públicos de vez, e outros registros públicos podem continuar existindo depois que você parar, abrir mão de um nome, fechar seu acesso ou mudar para outro servidor. abrir mão de @{ $handle } depois é definitivo, e ninguém pode pegá-lo de novo, nem você.
+journal.window.atmosphere.confirm.card2.body.managed = o endereço do servidor do seu diário (https://{ $pds_hostname }), seu ID permanente e o nome de usuário que você escolheu (@{ $handle }) são gravados em diretórios Atmosphere públicos, no DNS e em logs de certificados. os logs de certificados ficam públicos de vez, e outros registros públicos podem continuar existindo depois que você parar, abrir mão de um nome, fechar seu acesso ou mudar para outro servidor. abrir mão de @{ $handle } depois é definitivo, e ninguém pode pegá-lo de novo, nem você.
 
 journal.window.atmosphere.confirm.card2.title = o que se torna público, e pode persistir
 
@@ -136,7 +136,7 @@ journal.window.atmosphere.confirm.card4.details.p1 = no solstone.me, sol pbc ope
 
 journal.window.atmosphere.confirm.card4.details.p2 = sol pbc publica uma fixação DNS que restringe a emissão de certificados para o endereço de servidor gerado à chave de conta do Let's Encrypt do seu diário. o controle da zona DNS do solstone.me ainda permite alterar essa fixação e obter outro certificado, e certificados públicos deixam entradas permanentes nos registros de transparência de certificados.
 
-journal.window.atmosphere.confirm.card4.details.p3 = para um nome de usuário @name.solstone.me escolhido, sol pbc publica um registro DNS TXT público que liga esse nome ao seu ID permanente. sol pbc só retira um nome de usuário solstone.me por violação das regras de nomes, abuso comprovado, engano ou infração de direitos, ou processo legal, com aviso e recurso onde a lei permite, e nunca o transfere para outra pessoa. no seu próprio domínio, é você quem publica e remove esse registro TXT no seu provedor de DNS.
+journal.window.atmosphere.confirm.card4.details.p3 = para um nome de usuário @name.solstone.me escolhido, sol pbc publica um registro DNS TXT público que associa esse nome ao seu ID permanente. sol pbc só retira um nome de usuário solstone.me por violação das regras de nomes, abuso comprovado, engano ou infração de direitos, ou processo legal, com aviso e recurso onde a lei permite, e nunca o transfere para outra pessoa. no seu próprio domínio, é você quem publica e remove esse registro TXT no seu provedor de DNS.
 
 journal.window.atmosphere.confirm.card4.details.p4 = seu servidor de dados pessoais é executado no seu diário como um processo gerenciado separado, com armazenamento e chaves próprios. as lembranças comuns do diário ficam separadas e não são acessíveis a ele. os Espaços privados podem ser lidos pelos hosts participantes que os recebem.
 
@@ -172,7 +172,7 @@ journal.window.atmosphere.confirm.title = revisar antes de publicar
 
 journal.window.atmosphere.detach.button = desassociar servidor do seu diário
 
-journal.window.atmosphere.detach.confirm.changes = isto desativa de forma permanente o servidor no seu diário para https://{ $server_host }. os registros de certificados ficam públicos de vez, o histórico público do ID permanente pode persistir, e qualquer registro DNS ativo continua publicado até você removê-lo ou abrir mão dele.
+journal.window.atmosphere.detach.confirm.changes = isto desativa de forma permanente o servidor no seu diário para https://{ $server_host }. os logs de certificados ficam públicos de vez, o histórico público do ID permanente pode persistir, e qualquer registro DNS ativo continua publicado até você removê-lo ou abrir mão dele.
 
 journal.window.atmosphere.detach.confirm.commit = desassociar e desativar servidor
 
@@ -334,7 +334,7 @@ journal.window.atmosphere.names.empty = você não tem nomes solstone.me persona
 
 journal.window.atmosphere.overview.endpoint.lapsed.cta = abrir o portal de serviços
 
-journal.window.atmosphere.overview.endpoint.lapsed.detail = a conexão ao vivo fica em pausa enquanto solstone.me não está ativo. o endereço do seu servidor continua reservado, qualquer registro DNS de nome de usuário continua no lugar (a consulta de um nome de usuário padrão fica em pausa enquanto a conexão está em pausa), e você pode mover sua identidade para outro servidor quando quiser. abra o portal de serviços para retomar a conexão.
+journal.window.atmosphere.overview.endpoint.lapsed.detail = a conexão ao vivo fica em pausa enquanto o solstone.me não está ativo. o endereço do seu servidor continua reservado, qualquer registro DNS de nome de usuário continua no lugar (a consulta de um nome de usuário padrão fica em pausa enquanto a conexão está em pausa), e você pode mover sua identidade para outro servidor quando quiser. abra o portal de serviços para retomar a conexão.
 
 journal.window.atmosphere.overview.handle.domain.lost = o registro DNS não corresponde
 
@@ -376,19 +376,19 @@ journal.window.atmosphere.reach.sme.cta = configurar solstone.me
 
 journal.window.atmosphere.reach.sme.desc = sol pbc opera um retransmissor que não consegue ler o que passa, para que apps Atmosphere possam chegar ao seu diário. ative uma vez no portal de serviços e ele fica pronto em todo o seu diário.
 
-journal.window.atmosphere.reach.sme.notyet = solstone.me ainda não está ativo. termine de configurá-lo no portal de serviços ou use seu próprio túnel no lugar.
+journal.window.atmosphere.reach.sme.notyet = o solstone.me ainda não está ativo. termine de configurá-lo no portal de serviços ou use seu próprio túnel no lugar.
 
 journal.window.atmosphere.reach.sme.ready.cta = continuar com solstone.me
 
-journal.window.atmosphere.reach.sme.ready.title = solstone.me já está ativado para seu diário
+journal.window.atmosphere.reach.sme.ready.title = o solstone.me já está ativado para seu diário
 
 journal.window.atmosphere.reach.sme.title = solstone.me
 
-journal.window.atmosphere.reach.sme.waiting.body = termine de permitir solstone.me no portal de serviços e volte para cá. seu diário continua automaticamente.
+journal.window.atmosphere.reach.sme.waiting.body = termine de permitir o solstone.me no portal de serviços e volte para cá. seu diário continua automaticamente.
 
 journal.window.atmosphere.reach.sme.waiting.open = continuar no portal de serviços
 
-journal.window.atmosphere.reach.sme.waiting.title = aguardando você permitir solstone.me
+journal.window.atmosphere.reach.sme.waiting.title = aguardando você permitir o solstone.me
 
 journal.window.atmosphere.reach.title = como os apps Atmosphere chegam ao seu diário
 
@@ -472,7 +472,7 @@ journal.window.atmosphere.wait = isto está demorando um pouco mais. espere um m
 
 journal.window.atmosphere.withdraw.name.button = abrir mão de @{ $handle }
 
-journal.window.atmosphere.withdraw.name.confirm.changes = sol pbc remove o registro DNS TXT público de @{ $handle } e desativa o nome de forma permanente, para que ninguém possa reivindicá-lo de novo, nem você. registros públicos anteriores em diretórios Atmosphere, caches e retransmissores ainda podem persistir.
+journal.window.atmosphere.withdraw.name.confirm.changes = sol pbc remove o registro DNS TXT público de @{ $handle } e aposenta o nome de forma permanente, para que ninguém possa reivindicá-lo de novo, nem você. registros públicos anteriores em diretórios Atmosphere, caches e retransmissores ainda podem persistir.
 
 journal.window.atmosphere.withdraw.name.confirm.commit = abrir mão de @{ $handle }
 
@@ -484,7 +484,7 @@ journal.window.atmosphere.withdraw.name.confirm.safe = as lembranças do seu di�
 
 journal.window.atmosphere.withdraw.name.confirm.title = abrir mão de @{ $handle } permanentemente?
 
-journal.window.atmosphere.withdraw.name.receipt = @{ $handle } foi removido do DNS e desativado de forma permanente. as configurações do seu servidor, do diário e do portal de serviços não foram alteradas.
+journal.window.atmosphere.withdraw.name.receipt = @{ $handle } foi removido do DNS e aposentado de forma permanente. as configurações do seu servidor, do diário e do portal de serviços não foram alteradas.
 
 journal.window.date.months.short.apr = abr
 
@@ -700,13 +700,13 @@ journal.window.facets.activities.experiences.start = começar uma vivência a pa
 
 journal.window.facets.activities.hidden.footer.count = { $quantity ->
         [one] { $count } oculta neste dia
-        [many] { $count } de ocultas neste dia
+        [many] { $count } ocultas neste dia
        *[other] { $count } ocultas neste dia
     }
 
 journal.window.facets.activities.hidden.showing.count = { $quantity ->
         [one] mostrando { $count } oculta
-        [many] mostrando { $count } de ocultas
+        [many] mostrando { $count } ocultas
        *[other] mostrando { $count } ocultas
     }
 
@@ -715,15 +715,15 @@ journal.window.facets.activities.hide.failed = não foi possível ocultar isto. 
 journal.window.facets.activities.hide.group.confirm.action = ocultar todos os { $count }
 
 journal.window.facets.activities.hide.group.confirm.body.multiday = { $others_quantity ->
-        [one] este item está ligado a { $others } outro ao longo de { $days } dias. ocultá-lo oculta todos os { $total } das visualizações, da busca e de novas solicitações de agentes. os dados do seu treino ficam intactos, e você pode ativar "mostrar ocultas" quando quiser.
-        [many] este item está ligado a { $others } de outros ao longo de { $days } dias. ocultá-lo oculta todos os { $total } das visualizações, da busca e de novas solicitações de agentes. os dados do seu treino ficam intactos, e você pode ativar "mostrar ocultas" quando quiser.
-       *[other] este item está ligado a { $others } outros ao longo de { $days } dias. ocultá-lo oculta todos os { $total } das visualizações, da busca e de novas solicitações de agentes. os dados do seu treino ficam intactos, e você pode ativar "mostrar ocultas" quando quiser.
+        [one] este item está associado a { $others } outro ao longo de { $days } dias. ocultá-lo oculta todos os { $total } das visualizações, da busca e de novas solicitações de agentes. os dados do seu treino ficam intactos, e você pode ativar "mostrar ocultas" quando quiser.
+        [many] este item está associado a { $others } outros ao longo de { $days } dias. ocultá-lo oculta todos os { $total } das visualizações, da busca e de novas solicitações de agentes. os dados do seu treino ficam intactos, e você pode ativar "mostrar ocultas" quando quiser.
+       *[other] este item está associado a { $others } outros ao longo de { $days } dias. ocultá-lo oculta todos os { $total } das visualizações, da busca e de novas solicitações de agentes. os dados do seu treino ficam intactos, e você pode ativar "mostrar ocultas" quando quiser.
     }
 
 journal.window.facets.activities.hide.group.confirm.body.sameday = { $others_quantity ->
-        [one] este item está ligado a { $others } outro. ocultá-lo oculta todos os { $total } das visualizações, da busca e de novas solicitações de agentes. os dados do seu treino ficam intactos, e você pode ativar "mostrar ocultas" quando quiser.
-        [many] este item está ligado a { $others } de outros. ocultá-lo oculta todos os { $total } das visualizações, da busca e de novas solicitações de agentes. os dados do seu treino ficam intactos, e você pode ativar "mostrar ocultas" quando quiser.
-       *[other] este item está ligado a { $others } outros. ocultá-lo oculta todos os { $total } das visualizações, da busca e de novas solicitações de agentes. os dados do seu treino ficam intactos, e você pode ativar "mostrar ocultas" quando quiser.
+        [one] este item está associado a { $others } outro. ocultá-lo oculta todos os { $total } das visualizações, da busca e de novas solicitações de agentes. os dados do seu treino ficam intactos, e você pode ativar "mostrar ocultas" quando quiser.
+        [many] este item está associado a { $others } outros. ocultá-lo oculta todos os { $total } das visualizações, da busca e de novas solicitações de agentes. os dados do seu treino ficam intactos, e você pode ativar "mostrar ocultas" quando quiser.
+       *[other] este item está associado a { $others } outros. ocultá-lo oculta todos os { $total } das visualizações, da busca e de novas solicitações de agentes. os dados do seu treino ficam intactos, e você pode ativar "mostrar ocultas" quando quiser.
     }
 
 journal.window.facets.activities.hide.group.confirm.cancel = manter visível
@@ -856,11 +856,11 @@ journal.window.facets.activities.media.remove.receipt.screenshot = removida dest
 
 journal.window.facets.activities.media.removed.moved.to = movida para "{ $activity_title }"
 
-journal.window.facets.activities.media.removed.note = as imagens removidas continuam no seu diário e não serão ligadas aqui de novo, a menos que você as restaure.
+journal.window.facets.activities.media.removed.note = as imagens removidas continuam no seu diário e não serão associadas aqui de novo, a menos que você as restaure.
 
 journal.window.facets.activities.media.removed.summary = { $quantity ->
         [one] { $count } removida
-        [many] { $count } de removidas
+        [many] { $count } removidas
        *[other] { $count } removidas
     }
 
@@ -916,7 +916,7 @@ journal.window.facets.activities.people.recorded.one = com { $person }
 
 journal.window.facets.activities.people.recorded.two = com { $first_person } e { $second_person }
 
-journal.window.facets.activities.place.recorded.then = { $device_name } estava em { $place } naquele momento
+journal.window.facets.activities.place.recorded.then = { $device_name } estava { $place } naquele momento
 
 journal.window.facets.activities.response.detail.disallowed.fields = o patch contém campos não permitidos: { $field_list }
 
@@ -1252,7 +1252,7 @@ journal.window.facets.curation.pair.listen = ouvir
 
 journal.window.facets.curation.pair.more = mais gravações e detalhes
 
-journal.window.facets.curation.placeholder.this.is.a.speaker.label.not = isto é um rótulo de quem falou, não um nome
+journal.window.facets.curation.placeholder.this.is.a.speaker.label.not = isto é um rótulo de falante, não um nome
 
 journal.window.facets.curation.preview.activities.count = { $quantity ->
         [one] item de atividade alterado: { $count }
@@ -1299,23 +1299,23 @@ journal.window.facets.curation.preview.observations.count = { $quantity ->
     }
 
 journal.window.facets.curation.preview.speaker.labels.count = { $quantity ->
-        [one] rótulo de quem falou alterado: { $count }
-        [many] rótulos de quem falou alterados: { $count }
-       *[other] rótulos de quem falou alterados: { $count }
+        [one] rótulo de falante alterado: { $count }
+        [many] rótulos de falante alterados: { $count }
+       *[other] rótulos de falante alterados: { $count }
     }
 
 journal.window.facets.curation.preview.speaker.segments = { $labels_quantity ->
-        [one] rótulos de quem falou atualizados: { $labels } rótulo, { $corrections_quantity ->
+        [one] rótulos de falante atualizados: { $labels } rótulo, { $corrections_quantity ->
             [one] { $corrections } correção
             [many] { $corrections } de correções
            *[other] { $corrections } correções
         }
-        [many] rótulos de quem falou atualizados: { $labels } de rótulos, { $corrections_quantity ->
+        [many] rótulos de falante atualizados: { $labels } de rótulos, { $corrections_quantity ->
             [one] { $corrections } correção
             [many] { $corrections } de correções
            *[other] { $corrections } correções
         }
-       *[other] rótulos de quem falou atualizados: { $labels } rótulos, { $corrections_quantity ->
+       *[other] rótulos de falante atualizados: { $labels } rótulos, { $corrections_quantity ->
             [one] { $corrections } correção
             [many] { $corrections } de correções
            *[other] { $corrections } correções
@@ -1426,7 +1426,7 @@ journal.window.facets.curation.response.copy.preview.emails.label = e-mails adic
 
 journal.window.facets.curation.response.copy.preview.facets.label = vínculos com facetas
 
-journal.window.facets.curation.response.copy.preview.labels = rótulos de quem falou alterados
+journal.window.facets.curation.response.copy.preview.labels = rótulos de falante alterados
 
 journal.window.facets.curation.response.copy.preview.notes.source = notas sob o nome que está sendo mesclado
 
@@ -1434,7 +1434,7 @@ journal.window.facets.curation.response.copy.preview.observations.label = notas 
 
 journal.window.facets.curation.response.copy.preview.partial = a mesclagem também une os vínculos com facetas e as fotos.
 
-journal.window.facets.curation.response.copy.preview.segments.label = rótulos de quem falou atualizados
+journal.window.facets.curation.response.copy.preview.segments.label = rótulos de falante atualizados
 
 journal.window.facets.curation.response.copy.preview.voiceprints.label = amostras de voz movidas
 
@@ -1686,7 +1686,7 @@ journal.window.facets.curation.suggestions.then.activities.days = { $quantity ->
 
 journal.window.facets.curation.suggestions.then.alias.name = seu diário também chama essa pessoa de { $new_name }. a versão anterior fica no histórico de versões, onde você pode restaurá-la.
 
-journal.window.facets.curation.suggestions.then.merge.people = seu diário mantém uma só pessoa, com o nome { $kept_name } e também chamada { $merged_name }, e passa para ela tudo o que estava ligado a { $merged_name }. não é possível desfazer uma mesclagem.
+journal.window.facets.curation.suggestions.then.merge.people = seu diário mantém uma só pessoa, com o nome { $kept_name } e também chamada { $merged_name }, e passa para ela tudo o que estava associado a { $merged_name }. não é possível desfazer uma mesclagem.
 
 journal.window.facets.curation.suggestions.then.retain.previous.name = daqui em diante, seu diário chama essa pessoa de { $new_name }. { $former_name } fica no histórico de versões, onde você pode restaurar esse nome.
 
@@ -2064,13 +2064,13 @@ journal.window.facets.experiences.hidden.banner = você ocultou esta vivência. 
 
 journal.window.facets.experiences.hidden.footer.count = { $quantity ->
         [one] { $count } oculta
-        [many] { $count } de ocultas
+        [many] { $count } ocultas
        *[other] { $count } ocultas
     }
 
 journal.window.facets.experiences.hidden.showing.count = { $quantity ->
         [one] mostrando { $count } oculta
-        [many] mostrando { $count } de ocultas
+        [many] mostrando { $count } ocultas
        *[other] mostrando { $count } ocultas
     }
 
@@ -2402,7 +2402,7 @@ journal.window.facets.experiences.shared.left.out = { $quantity ->
        *[other] { $count } de fora
     }
 
-journal.window.facets.experiences.shared.state.ok = atualizada
+journal.window.facets.experiences.shared.state.ok = em dia
 
 journal.window.facets.experiences.shared.state.review = aguardando sua revisão
 
@@ -2714,7 +2714,7 @@ journal.window.shared.app.window.explanation.backup.is.paused.so.this.happens = 
 
 journal.window.shared.app.window.explanation.couldn.t.load.this.section = não foi possível carregar esta seção
 
-journal.window.shared.app.window.explanation.couldn.t.reach.your.journal.some = não foi possível acessar seu diário. algumas atualizações em segundo plano estão em pausa.
+journal.window.shared.app.window.explanation.couldn.t.reach.your.journal.some = não foi possível conectar ao seu diário. algumas atualizações em segundo plano estão em pausa.
 
 journal.window.shared.app.window.explanation.reload.to.try.again = recarregue para tentar novamente.
 
@@ -3052,7 +3052,7 @@ journal.window.shared.import.item.kind.transcript = transcrição
 
 journal.window.shared.import.item.label = { $kind } · { $source }
 
-journal.window.shared.import.item.source.apple.journal = Apple Journal
+journal.window.shared.import.item.source.apple.journal = Diário da Apple
 
 journal.window.shared.import.item.source.apple.notes = Notas
 
@@ -3120,7 +3120,7 @@ journal.window.shared.shell.boot.visible.text.reload.to.try.again = recarregue p
 
 journal.window.shared.shell.boot.window.explanation.no.system.messages.this.session = nenhuma mensagem do sistema nesta sessão.
 
-journal.window.shared.shell.boot.window.explanation.sending.reports.is.off = o envio de relatos está desativado.
+journal.window.shared.shell.boot.window.explanation.sending.reports.is.off = o envio de relatórios está desativado.
 
 journal.window.shared.status.pane.accessible.label.browser.notifications.enabled = notificações do navegador ativadas
 
@@ -3284,7 +3284,7 @@ journal.window.shared.status.pane.security.unnamed.device.update.generic = o app
 
 journal.window.shared.status.pane.security.unnamed.device.update.version = o app solstone em um dos seus dispositivos está sem uma correção de segurança (atualize para { $fixed_version }).
 
-journal.window.shared.status.pane.status.text.a.device.isn.t.reaching.your = um dispositivo não está alcançando seu diário.
+journal.window.shared.status.pane.status.text.a.device.isn.t.reaching.your = um dispositivo não está conseguindo conectar ao seu diário.
 
 journal.window.shared.status.pane.status.text.a.device.needs.attention = um dispositivo precisa de atenção
 

@@ -40,9 +40,9 @@ journal.window.tiles.action.add = టైల్ చేర్చండి
 
 journal.window.tiles.action.cancel = రద్దు చేయండి
 
-journal.window.tiles.action.check.update = అప్‌డేట్ సరిచూడండి
+journal.window.tiles.action.check.update = అప్‌డేట్ కోసం తనిఖీ చేయండి
 
-journal.window.tiles.action.checking.update = సరిచూస్తోంది…
+journal.window.tiles.action.checking.update = తనిఖీ చేస్తోంది…
 
 journal.window.tiles.action.close = మూసివేయండి
 

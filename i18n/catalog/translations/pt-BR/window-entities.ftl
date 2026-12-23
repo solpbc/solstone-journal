@@ -555,7 +555,7 @@ journal.window.entities.copy.detected.all.hidden = tudo o que foi detectado aqui
 
 journal.window.entities.copy.detected.empty = nada aqui ainda. conforme você adiciona ao seu diário, pessoas, lugares e coisas aparecem aqui.
 
-journal.window.entities.copy.detected.hidden.badge = oculta
+journal.window.entities.copy.detected.hidden.badge = oculto
 
 journal.window.entities.copy.detected.hidden.count = { $slot1 } nomes ocultos em { $slot2 }
 
@@ -687,7 +687,7 @@ journal.window.entities.copy.grid.lede = { $slot1 } { $slot2 } em { $slot3 } { $
 
 journal.window.entities.copy.grid.range = { $slot1 } – { $slot2 }
 
-journal.window.entities.copy.grid.show.all = mostrar todos os { $slot1 } { $slot2 }
+journal.window.entities.copy.grid.show.all = mostrar todas as { $slot1 } { $slot2 }
 
 journal.window.entities.copy.grid.title = notas ao longo do tempo
 
@@ -751,7 +751,7 @@ journal.window.entities.copy.trust.merge.done = mesclagem concluída.
 
 journal.window.entities.copy.trust.merge.label = mesclar em
 
-journal.window.entities.copy.trust.preview.counts = amostras de voz adicionadas: { $slot1 } · amostras após a mesclagem: { $slot2 } · notas no nome que está sendo mesclado: { $slot3 } · rótulos de quem falou alterados: { $slot4 } · itens de atividade alterados: { $slot5 }
+journal.window.entities.copy.trust.preview.counts = amostras de voz adicionadas: { $slot1 } · amostras após a mesclagem: { $slot2 } · notas no nome que está sendo mesclado: { $slot3 } · rótulos de falante alterados: { $slot4 } · itens de atividade alterados: { $slot5 }
 
 journal.window.entities.copy.trust.preview.summary = aliases adicionados: { $slot1 } · e-mails adicionados: { $slot2 }
 
@@ -1091,7 +1091,7 @@ journal.window.entities.delete.recovered.one = entidade recuperada
 
 journal.window.entities.delete.selected.selected = { $selected_quantity ->
         [one] { $selected } selecionada
-        [many] { $selected } de selecionadas
+        [many] { $selected } selecionadas
        *[other] { $selected } selecionadas
     }
 
@@ -1931,7 +1931,7 @@ journal.window.entities.response.candidate.status.preview = não é possível ve
 
 journal.window.entities.response.delete.refusal.ambiguities.unreadable = não foi possível ler os itens de ambiguidade do seu diário
 
-journal.window.entities.response.delete.refusal.bad.request = não foi possível ler esse pedido de exclusão
+journal.window.entities.response.delete.refusal.bad.request = não foi possível ler essa solicitação de exclusão
 
 journal.window.entities.response.delete.refusal.busy = o seu diário está ocupado; tente novamente daqui a pouco
 
@@ -2366,7 +2366,7 @@ journal.window.entities.trust.merge.preview.counts = { $voice_samples_quantity -
                 [one] { $notes }
                 [many] { $notes }
                *[other] { $notes }
-            } · rótulos de quem falou alterados: { $speaker_labels_quantity ->
+            } · rótulos de falante alterados: { $speaker_labels_quantity ->
                 [one] { $speaker_labels }
                 [many] { $speaker_labels }
                *[other] { $speaker_labels }
@@ -2383,7 +2383,7 @@ journal.window.entities.trust.merge.preview.counts = { $voice_samples_quantity -
                 [one] { $notes }
                 [many] { $notes }
                *[other] { $notes }
-            } · rótulos de quem falou alterados: { $speaker_labels_quantity ->
+            } · rótulos de falante alterados: { $speaker_labels_quantity ->
                 [one] { $speaker_labels }
                 [many] { $speaker_labels }
                *[other] { $speaker_labels }
@@ -2400,7 +2400,7 @@ journal.window.entities.trust.merge.preview.counts = { $voice_samples_quantity -
                 [one] { $notes }
                 [many] { $notes }
                *[other] { $notes }
-            } · rótulos de quem falou alterados: { $speaker_labels_quantity ->
+            } · rótulos de falante alterados: { $speaker_labels_quantity ->
                 [one] { $speaker_labels }
                 [many] { $speaker_labels }
                *[other] { $speaker_labels }
@@ -2436,9 +2436,9 @@ journal.window.entities.trust.merge.preview.item.notes = { $notes_quantity ->
     }
 
 journal.window.entities.trust.merge.preview.item.speakers = { $speaker_labels_quantity ->
-        [one] { $speaker_labels } rótulo de quem falou atualizado
-        [many] { $speaker_labels } de rótulos de quem falou atualizados
-       *[other] { $speaker_labels } rótulos de quem falou atualizados
+        [one] { $speaker_labels } rótulo de falante atualizado
+        [many] { $speaker_labels } de rótulos de falante atualizados
+       *[other] { $speaker_labels } rótulos de falante atualizados
     }
 
 journal.window.entities.trust.merge.preview.item.voice = { $voice_samples_quantity ->
@@ -2447,7 +2447,7 @@ journal.window.entities.trust.merge.preview.item.voice = { $voice_samples_quanti
        *[other] { $voice_samples } amostras de voz adicionadas ({ $voice_total } após a mesclagem)
     }
 
-journal.window.entities.trust.merge.preview.no.counts = nenhuma nota, amostra de voz, rótulo de quem falou ou atividade para atualizar.
+journal.window.entities.trust.merge.preview.no.counts = nenhuma nota, amostra de voz, rótulo de falante ou atividade para atualizar.
 
 journal.window.entities.trust.merge.preview.photo.conflict = as duas têm uma foto de perfil escolhida, então fica a de "{ $target_name }".
 
@@ -2601,13 +2601,13 @@ journal.window.entities.voice.playing = reproduzindo amostra…
 
 journal.window.entities.voice.recording.removed = gravação removida do seu diário
 
-journal.window.entities.voice.remove.body = remove de vez esta amostra da voz salva de { $name }. os rótulos anteriores de quem falou ficam como estão; gravações futuras não vão usá-la para fazer correspondência com { $name }.
+journal.window.entities.voice.remove.body = remove de vez esta amostra da voz salva de { $name }. os rótulos anteriores de falante ficam como estão; gravações futuras não vão usá-la para fazer correspondência com { $name }.
 
-journal.window.entities.voice.remove.body.unnamed = remove de vez esta amostra da voz salva desta pessoa. os rótulos anteriores de quem falou ficam como estão; gravações futuras não vão usá-la para fazer correspondência com essa pessoa.
+journal.window.entities.voice.remove.body.unnamed = remove de vez esta amostra da voz salva desta pessoa. os rótulos anteriores de falante ficam como estão; gravações futuras não vão usá-la para fazer correspondência com essa pessoa.
 
-journal.window.entities.voice.remove.last.body = remove de vez a última amostra de voz de { $name }. o reconhecimento automático da voz de { $name } fica interrompido até você dar um nome a essa voz de novo. os rótulos anteriores de quem falou ficam como estão.
+journal.window.entities.voice.remove.last.body = remove de vez a última amostra de voz de { $name }. o reconhecimento automático da voz de { $name } fica interrompido até você dar um nome a essa voz de novo. os rótulos anteriores de falante ficam como estão.
 
-journal.window.entities.voice.remove.last.body.unnamed = remove de vez a última amostra de voz desta pessoa. o reconhecimento automático da voz dela fica interrompido até você dar um nome a essa voz de novo. os rótulos anteriores de quem falou ficam como estão.
+journal.window.entities.voice.remove.last.body.unnamed = remove de vez a última amostra de voz desta pessoa. o reconhecimento automático da voz dela fica interrompido até você dar um nome a essa voz de novo. os rótulos anteriores de falante ficam como estão.
 
 journal.window.entities.voice.remove.last.title = remover a última amostra de voz de { $name }?
 
@@ -3433,9 +3433,9 @@ journal.window.stored.body.summary.earlier.waiting = { $quantity ->
     }
 
 journal.window.stored.body.summary.entries.stayed.deleted = { $quantity ->
-        [one] { $count } entrada não foi adicionada, porque você apagou a parte do diário a que ela pertence.
-        [many] { $count } de entradas não foram adicionadas, porque você apagou a parte do diário a que elas pertencem.
-       *[other] { $count } entradas não foram adicionadas, porque você apagou a parte do diário a que elas pertencem.
+        [one] { $count } entrada não foi adicionada, porque você excluiu a parte do diário a que ela pertence.
+        [many] { $count } de entradas não foram adicionadas, porque você excluiu a parte do diário a que elas pertencem.
+       *[other] { $count } entradas não foram adicionadas, porque você excluiu a parte do diário a que elas pertencem.
     }
 
 journal.window.stored.body.summary.facet.chosen = novas entradas ficam na faceta { $facet }.
@@ -3470,7 +3470,7 @@ journal.window.stored.body.summary.hole.moved.far = - { $endpoint }, { $place }:
 
 journal.window.stored.body.summary.hole.record.refused = - { $endpoint }, { $place }: não pôde ser mostrado no dia correspondente; uma importação que peça este dia novamente tenta de novo
 
-journal.window.stored.body.summary.hole.unreadable = - { $endpoint }, { $place }: não foi possível ler a parte do diário onde isto pertence; uma importação que peça este dia novamente tenta de novo
+journal.window.stored.body.summary.hole.unreadable = - { $endpoint }, { $place }: não foi possível ler a parte do diário a que isto pertence; uma importação que peça este dia novamente tenta de novo
 
 journal.window.stored.body.summary.joined.hidden = { $quantity ->
         [one] { $count } item entrou em um treino que você tinha ocultado, então também está oculto.
@@ -3580,9 +3580,9 @@ journal.window.stored.body.summary.oura.read.heartrate = { $quantity ->
        *[other] - { $endpoint }: lido: { $count } leituras para { $days }
     }
 
-journal.window.stored.body.summary.oura.refusal.documented = isto precisa da permissão "{ $scope }"; para trazer, conecte o Oura de novo e permita
+journal.window.stored.body.summary.oura.refusal.documented = isto precisa da permissão "{ $scope }"; para importar isso, conecte o Oura de novo e permita-a
 
-journal.window.stored.body.summary.oura.refusal.named = o Oura diz que isto precisa da permissão { $scopes }; para trazer, conecte o Oura de novo e permita
+journal.window.stored.body.summary.oura.refusal.named = o Oura diz que isto precisa da permissão { $scopes }; para importar isso, conecte o Oura de novo e permita-a
 
 journal.window.stored.body.summary.oura.refusal.not.named = o Oura não disse qual permissão é necessária para isto
 
@@ -3688,11 +3688,11 @@ journal.window.stored.body.summary.strava.conversion.waiting = alguns treinos an
 
 journal.window.stored.body.summary.strava.facet.chosen = você escolheu a faceta { $facet } para esta importação.
 
-journal.window.stored.body.summary.strava.facet.chosen.none = você não escolheu nenhuma faceta para esta importação: um treino sem faceta não aparece na página de atividades, nenhuma pessoa ou coisa vem dele, e agentes limitados a algumas facetas não vão vê-lo. a busca e a página do corpo ainda o mostram.
+journal.window.stored.body.summary.strava.facet.chosen.none = você não escolheu nenhuma faceta para esta importação: um treino sem faceta não aparece na página de atividades, nenhuma pessoa ou coisa vem dele, e agentes limitados a algumas facetas não vão vê-lo. a busca e a visualização do corpo ainda o mostram.
 
 journal.window.stored.body.summary.strava.facet.default = novos treinos ficam na faceta { $facet }, a que você escolheu para as importações do Strava.
 
-journal.window.stored.body.summary.strava.facet.unset = novos treinos não têm faceta, porque nenhuma foi escolhida para esta importação e nenhuma está definida para as importações do Strava, ou a definida está em pausa ou não existe mais: um treino sem faceta não aparece na página de atividades, nenhuma pessoa ou coisa vem dele, e agentes limitados a algumas facetas não vão vê-lo. a busca e a página do corpo ainda o mostram.
+journal.window.stored.body.summary.strava.facet.unset = novos treinos não têm faceta, porque nenhuma foi escolhida para esta importação e nenhuma está definida para as importações do Strava, ou a definida está em pausa ou não existe mais: um treino sem faceta não aparece na página de atividades, nenhuma pessoa ou coisa vem dele, e agentes limitados a algumas facetas não vão vê-lo. a busca e a visualização do corpo ainda o mostram.
 
 journal.window.stored.body.summary.strava.filed = { $quantity ->
         [one] { $count } treino agora está na faceta { $facet }.
@@ -3861,9 +3861,9 @@ journal.window.stored.body.summary.took.facet = { $quantity ->
     }
 
 journal.window.stored.body.summary.unsure.bullet = { $quantity ->
-        [one] - { $endpoint }: { $count } não adicionado; o diário não consegue saber se ele estava no que você apagou de { $days }
-        [many] - { $endpoint }: { $count } não adicionados; o diário não consegue saber se eles estavam no que você apagou de { $days }
-       *[other] - { $endpoint }: { $count } não adicionados; o diário não consegue saber se eles estavam no que você apagou de { $days }
+        [one] - { $endpoint }: { $count } não adicionado; o diário não consegue saber se ele estava no que você excluiu de { $days }
+        [many] - { $endpoint }: { $count } não adicionados; o diário não consegue saber se eles estavam no que você excluiu de { $days }
+       *[other] - { $endpoint }: { $count } não adicionados; o diário não consegue saber se eles estavam no que você excluiu de { $days }
     }
 
 journal.window.stored.body.summary.windows.count = { $quantity ->

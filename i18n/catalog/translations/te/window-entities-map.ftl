@@ -271,7 +271,7 @@ journal.window.entities.copy.conn.summary.calendar = { $slot1 } మీ క్య
 
 journal.window.entities.copy.conn.with.you.eyebrow = మీతో
 
-journal.window.entities.copy.conn.with.you.failed = ఈ ఎంటిటీతో మీ సొంత చరిత్రను ఇప్పుడే సరిచూడలేకపోయింది.
+journal.window.entities.copy.conn.with.you.failed = ఈ ఎంటిటీతో మీ సొంత చరిత్రను ఇప్పుడే తనిఖీ చేయలేకపోయింది.
 
 journal.window.entities.copy.conn.with.you.summary = కలిసి గడిపిన { $slot1 } క్షణాలు · ఇటీవలి ఆధారం: { $slot2 } ({ $slot3 })
 
@@ -3254,7 +3254,7 @@ journal.window.facets.experiences.error.account.member.space = మీ ఖాత�
 
 journal.window.facets.experiences.error.another.sharing.change.still.progress = పంచుకునే మరో మార్పు ఇంకా జరుగుతోంది.
 
-journal.window.facets.experiences.error.check.experience.being.updated = అనుభవం అప్‌డేట్ అవుతోందో మీ జర్నల్ సరిచూడలేకపోయింది.
+journal.window.facets.experiences.error.check.experience.being.updated = అనుభవం అప్‌డేట్ అవుతోందో మీ జర్నల్ తనిఖీ చేయలేకపోయింది.
 
 journal.window.facets.experiences.error.choose.between.one.people = ఒకరి నుండి 100 మంది వరకు ఎంచుకోండి.
 
@@ -3302,7 +3302,7 @@ journal.window.facets.experiences.error.group.choose.space = ఈ సమూహం
 
 journal.window.facets.experiences.error.group.no.listing = ఈ సమూహం ఇంకా పంచుకున్న జ్ఞాపకాల స్పేస్‌ను జాబితా చేయలేదు.
 
-journal.window.facets.experiences.error.group.sign.in = ఈ సమూహం జ్ఞాపకాలను ఎవరు చదవగలరో మీ జర్నల్ సరిచూడటానికి మళ్ళీ Atmosphereలోకి సైన్ ఇన్ చేయండి.
+journal.window.facets.experiences.error.group.sign.in = ఈ సమూహం జ్ఞాపకాలను ఎవరు చదవగలరో మీ జర్నల్ తనిఖీ చేయడానికి మళ్ళీ Atmosphereలోకి సైన్ ఇన్ చేయండి.
 
 journal.window.facets.experiences.error.invalid.experience.time = అనుభవ సమయం చెల్లదు.
 
@@ -3806,7 +3806,7 @@ journal.window.facets.experiences.sheet.custody.more = ఇది ఎలా ప�
 
 journal.window.facets.experiences.sheet.custody.signed = మీ జర్నల్ మీ పేరుతో సైన్ ఇన్ అయి నమోదును స్వయంగా రాస్తుంది. దారిలో sol pbc ద్వారా ఏదీ వెళ్ళదు.
 
-journal.window.facets.experiences.sheet.custody.unshare = మీరు పంచుకోవడం ఆపితే నమోదు స్పేస్ నుండి తీసివేయబడుతుంది. వారి యాప్‌లు మళ్ళీ సరిచూసినప్పుడు దాన్ని తీసివేస్తాయి. ఒకరి దగ్గర ఇప్పటికే ఉన్న కాపీ వారి దగ్గరే ఉండవచ్చు.
+journal.window.facets.experiences.sheet.custody.unshare = మీరు పంచుకోవడం ఆపితే నమోదు స్పేస్ నుండి తీసివేయబడుతుంది. వారి యాప్‌లు మళ్ళీ తనిఖీ చేసినప్పుడు దాన్ని తీసివేస్తాయి. ఒకరి దగ్గర ఇప్పటికే ఉన్న కాపీ వారి దగ్గరే ఉండవచ్చు.
 
 journal.window.facets.experiences.sheet.edit.words = వేరే మాటలు కావాలా? { $edit_start }అనుభవాన్ని ఎడిట్ చేయండి{ $edit_end }. ఎవరితో పంచుకున్నారో వారందరికీ మార్పులు చేరతాయి.
 
@@ -3962,7 +3962,7 @@ journal.window.facets.experiences.tip.schematic.experience = అనుభవం
 
 journal.window.facets.experiences.unhide.error = ఈ అనుభవాన్ని మళ్ళీ చూపలేకపోయింది. ఏదీ మారలేదు.
 
-journal.window.facets.experiences.unshare.body = ఇది మీ స్పేస్ నుండి తీసివేయబడుతుంది. వారి యాప్ మళ్ళీ సరిచూసినప్పుడు దాన్ని తీసివేస్తుంది. వారి దగ్గర ఇప్పటికే ఉన్న కాపీ వారి దగ్గరే ఉండవచ్చు.
+journal.window.facets.experiences.unshare.body = ఇది మీ స్పేస్ నుండి తీసివేయబడుతుంది. వారి యాప్ మళ్ళీ తనిఖీ చేసినప్పుడు దాన్ని తీసివేస్తుంది. వారి దగ్గర ఇప్పటికే ఉన్న కాపీ వారి దగ్గరే ఉండవచ్చు.
 
 journal.window.facets.experiences.unshare.confirm = పంచుకోవడం ఆపండి
 
@@ -4905,7 +4905,7 @@ journal.window.map.visible.text.a.stop.at.one.of.your = మీ ప్రదే�
 
 journal.window.map.visible.text.also.in.this.area = ఈ ప్రాంతంలో ఇంకా
 
-journal.window.map.visible.text.checking.location.accuracy.before.using.it = లొకేషన్ ఖచ్చితత్వాన్ని వాడే ముందు సరిచూస్తోంది. మీరు మీ జర్నల్ వాడుతూనే ఉండవచ్చు.
+journal.window.map.visible.text.checking.location.accuracy.before.using.it = లొకేషన్ ఖచ్చితత్వం కోసం డౌన్‌లోడ్ చేసిన ఫైళ్లను వాడే ముందు తనిఖీ చేస్తోంది. మీరు మీ జర్నల్ వాడుతూనే ఉండవచ్చు.
 
 journal.window.map.visible.text.days.here = ఇక్కడి రోజులు
 
@@ -5031,7 +5031,7 @@ journal.window.map.window.explanation.location.accuracy.couldn.t.be.downloaded =
 
 journal.window.map.window.explanation.location.accuracy.couldn.t.be.saved = లొకేషన్ ఖచ్చితత్వం మీ జర్నల్ ఫోల్డర్‌లో సేవ్ చేయలేకపోయింది.
 
-journal.window.map.window.explanation.location.accuracy.failed.its.file.check = లొకేషన్ ఖచ్చితత్వం ఫైల్‌ను సరిచూసినప్పుడు లోపం కనిపించింది. వాడే ముందు మళ్ళీ డౌన్‌లోడ్ చేయండి.
+journal.window.map.window.explanation.location.accuracy.failed.its.file.check = లొకేషన్ ఖచ్చితత్వం కోసం ఉన్న ఫైల్ తనిఖీలో విఫలమైంది. వాడే ముందు దాన్ని మళ్ళీ డౌన్‌లోడ్ చేయండి.
 
 journal.window.map.window.explanation.location.comes.from.the.solstone.app = లొకేషన్ మీ ఫోన్‌లోని solstone యాప్ నుండి వస్తుంది, మీరు అక్కడ దాన్ని ఆన్ చేసిన తర్వాత. అది స్వీకరించేదంతా మీ జర్నల్‌లోకి వెళ్తుంది, రోజు రోజుకు ఇక్కడ కనిపిస్తుంది.
 

@@ -2,13 +2,13 @@ journal.cli.client.error.malformed = జర్నల్ స్పందనను
 
 journal.cli.client.error.target.unavailable = ఎంచుకున్న జర్నల్‌ను చేరుకోలేకపోయింది. అది నడుస్తోందని, సాకెట్ లేదా పోర్ట్ దానికే చెందినవని సరిచూడండి. TCP పోర్ట్ ఎంచుకోవడానికి, { $variable } సెట్ చేయండి.
 
-journal.cli.client.error.target.unavailable.v2 = ఎంచుకున్న జర్నల్‌తో కనెక్ట్ కాలేదు. మీ జర్నల్ నడుస్తోందని నిర్ధారించుకోండి ({ $up_cmd } రన్ చేయండి, జర్నల్ యాప్‌ను తెరవండి లేదా { $doctor_cmd } సరిచూడండి), లేదా TCP పోర్ట్ ఎంచుకోవడానికి { $variable } సెట్ చేయండి. కోడింగ్ ఏజెంట్‌ను కనెక్ట్ చేయడానికి { $mcp_cmd } రన్ చేయండి.
+journal.cli.client.error.target.unavailable.v2 = ఎంచుకున్న జర్నల్‌తో కనెక్ట్ కాలేదు. మీ జర్నల్ నడుస్తోందని నిర్ధారించుకోండి ({ $up_cmd } రన్ చేయండి, జర్నల్ యాప్‌ను తెరవండి లేదా { $doctor_cmd } రన్ చేసి తనిఖీ చేయండి), లేదా TCP పోర్ట్ ఎంచుకోవడానికి { $variable } సెట్ చేయండి. కోడింగ్ ఏజెంట్‌ను కనెక్ట్ చేయడానికి { $mcp_cmd } రన్ చేయండి.
 
 journal.cli.client.error.timeout = జర్నల్ సమయానికి సమాధానం ఇవ్వలేదు.
 
 journal.cli.client.error.unreachable = మీ జర్నల్‌తో { $http } ద్వారా కనెక్ట్ కాలేదు.
 
-journal.cli.client.error.unreachable.v2 = మీ జర్నల్‌తో { $http } ద్వారా కనెక్ట్ కాలేదు. మీ జర్నల్ నడుస్తోందని నిర్ధారించుకోండి ({ $up_cmd } రన్ చేయండి, జర్నల్ యాప్‌ను తెరవండి లేదా { $doctor_cmd } సరిచూడండి). కోడింగ్ ఏజెంట్‌ను కనెక్ట్ చేయడానికి { $mcp_cmd } రన్ చేయండి.
+journal.cli.client.error.unreachable.v2 = మీ జర్నల్‌తో { $http } ద్వారా కనెక్ట్ కాలేదు. మీ జర్నల్ నడుస్తోందని నిర్ధారించుకోండి ({ $up_cmd } రన్ చేయండి, జర్నల్ యాప్‌ను తెరవండి లేదా { $doctor_cmd } రన్ చేసి తనిఖీ చేయండి). కోడింగ్ ఏజెంట్‌ను కనెక్ట్ చేయడానికి { $mcp_cmd } రన్ చేయండి.
 
 journal.cli.client.error.unreadable = జర్నల్ చదవలేని లోపం ఇచ్చింది.
 
@@ -102,7 +102,7 @@ journal.cli.backup.offload.restore.reason.ledger.degraded = బయటికి �
 
 journal.cli.backup.offload.restore.reason.legacy.read.failed = మీ జర్నల్ యొక్క మునుపటి వెర్షన్ బయటికి తరలించిన మీడియా బ్యాకప్ కాపీని చదవలేకపోయింది, అందుకే అది రీస్టోర్ కాలేదు
 
-journal.cli.backup.offload.restore.reason.legacy.review.held = మీ జర్నల్ యొక్క మునుపటి వెర్షన్ బయటికి తరలించిన మీడియాను మీ బ్యాకప్‌తో సరిచూడలేకపోయింది, అందుకే అది రీస్టోర్ కాలేదు
+journal.cli.backup.offload.restore.reason.legacy.review.held = మీ జర్నల్ యొక్క మునుపటి వెర్షన్ బయటికి తరలించిన మీడియాను మీ బ్యాకప్‌తో పోల్చి తనిఖీ చేయలేకపోయింది, అందుకే అది రీస్టోర్ కాలేదు
 
 journal.cli.backup.offload.restore.reason.legacy.verification.failed = మీ జర్నల్ యొక్క మునుపటి వెర్షన్ బయటికి తరలించిన మీడియా బ్యాకప్ కాపీ దాని నమోదుతో సరిపోలేదు, అందుకే అది రీస్టోర్ కాలేదు
 
@@ -216,9 +216,9 @@ journal.cli.backup.restore.already.set.up = రీస్టోర్ ప్ర�
 
 journal.cli.backup.restore.complete = రీస్టోర్ పూర్తయింది: { $counters }, { $integrity_field }{ $integrity }, { $resume_field }{ $resumable }.
 
-journal.cli.backup.restore.degraded.integrity.failed = రీస్టోర్ సమస్యతో ముగిసింది: { $counters }. బ్యాకప్ సమగ్రత సరిచూపులో విఫలమైంది. అది దెబ్బతిని ఉండవచ్చు. మీ జర్నల్‌ను ఆ బ్యాకప్ వాడేలా సెటప్ చేయలేదు ({ $reason_field }{ $code }).
+journal.cli.backup.restore.degraded.integrity.failed = రీస్టోర్ సమస్యతో ముగిసింది: { $counters }. బ్యాకప్ సమగ్రత తనిఖీలో విఫలమైంది. అది దెబ్బతిని ఉండవచ్చు. మీ జర్నల్‌ను ఆ బ్యాకప్ వాడేలా సెటప్ చేయలేదు ({ $reason_field }{ $code }).
 
-journal.cli.backup.restore.degraded.integrity.unverified = రీస్టోర్ సమస్యతో ముగిసింది: { $counters }. సమగ్రతను సరిచూడడం సాధ్యం కాలేదు: బ్యాకప్ బిజీగా ఉంది లేదా సమయం ముగిసింది. మీ జర్నల్‌ను ఆ బ్యాకప్ వాడేలా సెటప్ చేయలేదు ({ $reason_field }{ $code }).
+journal.cli.backup.restore.degraded.integrity.unverified = రీస్టోర్ సమస్యతో ముగిసింది: { $counters }. సమగ్రత తనిఖీని నడపలేకపోయింది: బ్యాకప్ బిజీగా ఉంది లేదా సమయం ముగిసింది. మీ జర్నల్‌ను ఆ బ్యాకప్ వాడేలా సెటప్ చేయలేదు ({ $reason_field }{ $code }).
 
 journal.cli.backup.restore.degraded.other = రీస్టోర్ సమస్యతో ముగిసింది: { $counters }. రీస్టోర్ పూర్తయింది, కానీ దాని ఆధారాలు బలహీనంగా ఉన్నాయి ({ $reason_field }{ $code }).
 
@@ -238,11 +238,11 @@ journal.cli.backup.restore.failure.full.scan.failed = రీస్టోర్ �
 
 journal.cli.backup.restore.failure.insufficient.free.space = రీస్టోర్ విఫలమైంది: ఈ రీస్టోర్‌కు చాలినంత ఖాళీ చోటు లేదు, అందుకే ఏ మార్పూ లేదు; { $counters }.
 
-journal.cli.backup.restore.failure.integrity.check.io.failed = రీస్టోర్ విఫలమైంది: రీస్టోర్ అయిన ఫైల్‌లను సరిచూడలేకపోయింది; { $counters }.
+journal.cli.backup.restore.failure.integrity.check.io.failed = రీస్టోర్ విఫలమైంది: రీస్టోర్ అయిన ఫైల్‌లను తనిఖీ చేయలేకపోయింది; { $counters }.
 
-journal.cli.backup.restore.failure.integrity.failed = రీస్టోర్ విఫలమైంది: బ్యాకప్ సమగ్రత సరిచూపులో విఫలమైంది. అది దెబ్బతిని ఉండవచ్చు. మీ జర్నల్‌ను ఆ బ్యాకప్ వాడేలా సెటప్ చేయలేదు; { $counters }.
+journal.cli.backup.restore.failure.integrity.failed = రీస్టోర్ విఫలమైంది: బ్యాకప్ సమగ్రత తనిఖీలో విఫలమైంది. అది దెబ్బతిని ఉండవచ్చు. మీ జర్నల్‌ను ఆ బ్యాకప్ వాడేలా సెటప్ చేయలేదు; { $counters }.
 
-journal.cli.backup.restore.failure.integrity.unverified = రీస్టోర్ విఫలమైంది: సమగ్రతను సరిచూడడం సాధ్యం కాలేదు: బ్యాకప్ బిజీగా ఉంది లేదా సమయం ముగిసింది. మీ జర్నల్‌ను ఆ బ్యాకప్ వాడేలా సెటప్ చేయలేదు; { $counters }.
+journal.cli.backup.restore.failure.integrity.unverified = రీస్టోర్ విఫలమైంది: సమగ్రత తనిఖీని నడపలేకపోయింది: బ్యాకప్ బిజీగా ఉంది లేదా సమయం ముగిసింది. మీ జర్నల్‌ను ఆ బ్యాకప్ వాడేలా సెటప్ చేయలేదు; { $counters }.
 
 journal.cli.backup.restore.failure.invalid.key = రీస్టోర్ విఫలమైంది: ఇచ్చిన రికవరీ కీ ఈ బ్యాకప్‌తో సరిపోలేదు; { $counters }.
 
@@ -286,11 +286,11 @@ journal.cli.backup.restore.recording.failure.full.scan.failed = ఫలితా�
 
 journal.cli.backup.restore.recording.failure.insufficient.free.space = ఫలితాన్ని నమోదు చేయడం కూడా సాధ్యం కాలేదు: ఈ రీస్టోర్‌కు చాలినంత ఖాళీ చోటు లేదు, అందుకే ఏ మార్పూ లేదు.
 
-journal.cli.backup.restore.recording.failure.integrity.check.io.failed = ఫలితాన్ని నమోదు చేయడం కూడా సాధ్యం కాలేదు: రీస్టోర్ అయిన ఫైల్‌లను సరిచూడలేకపోయింది.
+journal.cli.backup.restore.recording.failure.integrity.check.io.failed = ఫలితాన్ని నమోదు చేయడం కూడా సాధ్యం కాలేదు: రీస్టోర్ అయిన ఫైల్‌లను తనిఖీ చేయలేకపోయింది.
 
-journal.cli.backup.restore.recording.failure.integrity.failed = ఫలితాన్ని నమోదు చేయడం కూడా సాధ్యం కాలేదు: బ్యాకప్ సమగ్రత సరిచూపులో విఫలమైంది. అది దెబ్బతిని ఉండవచ్చు. మీ జర్నల్‌ను ఆ బ్యాకప్ వాడేలా సెటప్ చేయలేదు.
+journal.cli.backup.restore.recording.failure.integrity.failed = ఫలితాన్ని నమోదు చేయడం కూడా సాధ్యం కాలేదు: బ్యాకప్ సమగ్రత తనిఖీలో విఫలమైంది. అది దెబ్బతిని ఉండవచ్చు. మీ జర్నల్‌ను ఆ బ్యాకప్ వాడేలా సెటప్ చేయలేదు.
 
-journal.cli.backup.restore.recording.failure.integrity.unverified = ఫలితాన్ని నమోదు చేయడం కూడా సాధ్యం కాలేదు: సమగ్రతను సరిచూడడం సాధ్యం కాలేదు: బ్యాకప్ బిజీగా ఉంది లేదా సమయం ముగిసింది. మీ జర్నల్‌ను ఆ బ్యాకప్ వాడేలా సెటప్ చేయలేదు.
+journal.cli.backup.restore.recording.failure.integrity.unverified = ఫలితాన్ని నమోదు చేయడం కూడా సాధ్యం కాలేదు: సమగ్రత తనిఖీని నడపలేకపోయింది: బ్యాకప్ బిజీగా ఉంది లేదా సమయం ముగిసింది. మీ జర్నల్‌ను ఆ బ్యాకప్ వాడేలా సెటప్ చేయలేదు.
 
 journal.cli.backup.restore.recording.failure.invalid.key = ఫలితాన్ని నమోదు చేయడం కూడా సాధ్యం కాలేదు: ఇచ్చిన రికవరీ కీ ఈ బ్యాకప్‌తో సరిపోలేదు.
 
@@ -2047,7 +2047,7 @@ journal.cli.transcribe.sound.helper.windows = CED కోసం Windows హోస
 
 journal.cli.transcribe.sound.package.platform = మద్దతు లేని CED ప్లాట్‌ఫారమ్ { $os }/{ $arch }
 
-journal.cli.transcribe.sound.package.windows.runtime = Windows CED ప్యాకేజీ సరిచూపుకు Windows రన్‌టైమ్ కావాలి
+journal.cli.transcribe.sound.package.windows.runtime = Windows CED ప్యాకేజీ ధృవీకరణకు Windows రన్‌టైమ్ కావాలి
 
 journal.cli.transcribe.sound.prepare = ధ్వని ట్యాగింగ్ ఆడియోను సిద్ధం చేయలేకపోయింది: { $error }
 
@@ -2085,9 +2085,9 @@ journal.cli.transcribe.sound.windows.signed = Windows CED కోసం సంత
 
 journal.cli.transcribe.stage.confidential.cap = ఆడియో నిడివి { $seconds } సె; పంపాల్సినవి { $bytes } బైట్‌లు. కాన్ఫిడెన్షియల్ STT గరిష్ఠంగా { $limit } బైట్‌లు తీసుకుంటుంది.
 
-journal.cli.transcribe.stage.confidential.verification.clear = కాన్ఫిడెన్షియల్ ట్రాన్స్క్రిప్ట్ సరిచూపు { $path } కోసం క్లియర్ కాలేదు: { $error }
+journal.cli.transcribe.stage.confidential.verification.clear = కాన్ఫిడెన్షియల్ ట్రాన్స్క్రిప్ట్ ధృవీకరణ { $path } కోసం క్లియర్ కాలేదు: { $error }
 
-journal.cli.transcribe.stage.confidential.verification.record = కాన్ఫిడెన్షియల్ ట్రాన్స్క్రిప్ట్ సరిచూపు { $path } కోసం నమోదు కాలేదు: { $error }
+journal.cli.transcribe.stage.confidential.verification.record = కాన్ఫిడెన్షియల్ ట్రాన్స్క్రిప్ట్ ధృవీకరణ { $path } కోసం నమోదు కాలేదు: { $error }
 
 journal.cli.transcribe.stage.embedded.missing.draft = గుర్తింపు దశకు డ్రాఫ్ట్ స్పూల్ లేదు
 
@@ -2123,7 +2123,7 @@ journal.cli.importer.plaud.connect.next = రికార్డింగ్‌�
 
 journal.cli.importer.plaud.connect.failed = { $provider } కనెక్ట్ చేయలేకపోయింది: { $detail }
 
-journal.cli.importer.plaud.sync.busy = మీ జర్నల్ ఇప్పటికే { $provider } ప్రొవైడర్‌ను సరిచూస్తోంది. పూర్తయ్యాక మళ్ళీ ప్రయత్నించండి.
+journal.cli.importer.plaud.sync.busy = మీ జర్నల్ ఇప్పటికే { $provider } ప్రొవైడర్‌ను తనిఖీ చేస్తోంది. పూర్తయ్యాక మళ్ళీ ప్రయత్నించండి.
 
 journal.cli.client.date.short = { $weekday }, { $day } { $month }
 
@@ -2139,7 +2139,7 @@ journal.cli.client.erase.backups.resume = మీరు బ్యాకప్‌�
 
 journal.cli.client.erase.backups.unavailable = లోపం: ఈ జర్నల్ ఇంకా మీ బ్యాకప్‌ల నుండి వాటిని తీసివేయలేకపోతోంది.
 
-journal.cli.client.erase.backups.unchecked = లోపం: మీ జర్నల్ ఇప్పుడే మీ బ్యాకప్‌లను సరిచూడలేకపోయింది. మళ్ళీ ప్రయత్నించండి, లేదా మీ బ్యాకప్‌ల నుండి తీసివేయకుండా తుడిచివేయడానికి { $skip_backups } పాస్ చేయండి.
+journal.cli.client.erase.backups.unchecked = లోపం: మీ జర్నల్ ఇప్పుడే మీ బ్యాకప్‌లను తనిఖీ చేయలేకపోయింది. మళ్ళీ ప్రయత్నించండి, లేదా మీ బ్యాకప్‌ల నుండి తీసివేయకుండా తుడిచివేయడానికి { $skip_backups } పాస్ చేయండి.
 
 journal.cli.client.error.detail = లోపం: { $detail }
 
@@ -3641,7 +3641,7 @@ journal.cli.client.network.pair.mark = మార్క్: { $mark }
 
 journal.cli.client.qr.too.large = టెర్మినల్ { $qr } కోడ్‌గా చూపించడానికి లింక్ చాలా పొడవుగా ఉంది; పైన ఉన్న లింక్ కాపీ చేయండి.
 
-journal.cli.backup.restore.hosted.help = usage: { $cmd }{ $line_break }{ $line_break }సెటప్ సమయంలో లేదా ఆ బ్యాకప్ రికవరీ ఆగినప్పుడు, నడుస్తున్న జర్నల్ స్థానిక కనెక్షన్ ద్వారా { $company } నడిపే ఎన్‌క్రిప్ట్ చేసిన బ్యాకప్‌ను రీస్టోర్ చేయండి.{ $line_break }{ $line_break }ఆప్షన్‌లు:{ $line_break }  { $flag_file }  ఫైల్ నుండి రికవరీ కీ చదవండి{ $line_break }  { $flag_stdin }        స్టాండర్డ్ ఇన్‌పుట్ నుండి రికవరీ కీ చదవండి{ $line_break }  { $flag_snap }           రీస్టోర్ చేయాల్సిన (లేదా రికవరీలో సరిచూడాల్సిన) స్నాప్‌షాట్ ID{ $line_break }  { $flag_sub }       ఆశించిన సబ్‌ట్రీ సరిచూడండి{ $line_break }  { $flag_wait }       సేవల పోర్టల్ ఆమోదం కోసం వేచి చూడాల్సిన సెకన్లు (డిఫాల్ట్ 900){ $line_break }  { $flag_poll }      స్థితి సరిచూపుల మధ్య సెకన్లు (డిఫాల్ట్ 2){ $line_break }  { $flag_no_qr }                     టెర్మినల్ QR కోడ్ ప్రింట్ చేయవద్దు{ $line_break }  { $flag_ascii }                  టెర్మినల్ QR కోడ్‌ను సాదా ASCII తో గీయండి{ $line_break }  { $flag_json }                      ఒక JSON ఫలితం ప్రింట్ చేయండి (ఆమోద లింక్ stderr కు వెళ్తుంది)
+journal.cli.backup.restore.hosted.help = usage: { $cmd }{ $line_break }{ $line_break }సెటప్ సమయంలో లేదా ఆ బ్యాకప్ రికవరీ ఆగినప్పుడు, నడుస్తున్న జర్నల్ స్థానిక కనెక్షన్ ద్వారా { $company } నడిపే ఎన్‌క్రిప్ట్ చేసిన బ్యాకప్‌ను రీస్టోర్ చేయండి.{ $line_break }{ $line_break }ఆప్షన్‌లు:{ $line_break }  { $flag_file }  ఫైల్ నుండి రికవరీ కీ చదవండి{ $line_break }  { $flag_stdin }        స్టాండర్డ్ ఇన్‌పుట్ నుండి రికవరీ కీ చదవండి{ $line_break }  { $flag_snap }           రీస్టోర్ చేయాల్సిన (లేదా రికవరీలో ధృవీకరించాల్సిన) స్నాప్‌షాట్ ID{ $line_break }  { $flag_sub }       ఆశించిన సబ్‌ట్రీ ధృవీకరించండి{ $line_break }  { $flag_wait }       సేవల పోర్టల్ ఆమోదం కోసం వేచి చూడాల్సిన సెకన్లు (డిఫాల్ట్ 900){ $line_break }  { $flag_poll }      స్థితి తనిఖీల మధ్య సెకన్లు (డిఫాల్ట్ 2){ $line_break }  { $flag_no_qr }                     టెర్మినల్ QR కోడ్ ప్రింట్ చేయవద్దు{ $line_break }  { $flag_ascii }                  టెర్మినల్ QR కోడ్‌ను సాదా ASCII తో గీయండి{ $line_break }  { $flag_json }                      ఒక JSON ఫలితం ప్రింట్ చేయండి (ఆమోద లింక్ stderr కు వెళ్తుంది)
 
 journal.cli.backup.restore.hosted.prompt.key = రికవరీ కీ:
 
@@ -3669,7 +3669,7 @@ journal.cli.backup.restore.hosted.choose.ambiguous = '{ $snapshot }' స్న�
 
 journal.cli.backup.restore.hosted.choose.cancelled = బ్యాకప్ ఎంచుకోకముందే రీస్టోర్ రద్దయింది.
 
-journal.cli.backup.restore.hosted.error.recovery.state = మీ జర్నల్ రికవరీలో ఆగింది ({ $state }), ప్రస్తుతం { $company } నడిపే ఎన్‌క్రిప్ట్ చేసిన బ్యాకప్ రీస్టోర్ ప్రారంభించడం సాధ్యం కాలేదు. సరిచూడటానికి { $cmd } నడపండి.
+journal.cli.backup.restore.hosted.error.recovery.state = మీ జర్నల్ రికవరీలో ఆగింది ({ $state }), ప్రస్తుతం { $company } నడిపే ఎన్‌క్రిప్ట్ చేసిన బ్యాకప్ రీస్టోర్ ప్రారంభించడం సాధ్యం కాలేదు. తనిఖీ చేయడానికి { $cmd } నడపండి.
 
 journal.cli.backup.restore.hosted.error.recovery.not.hosted = మీ జర్నల్ మీ సొంత నిల్వ నుండి రికవరీలో ఆగింది, { $company } నడిపే ఎన్‌క్రిప్ట్ చేసిన బ్యాకప్ నుండి కాదు. బదులుగా { $cmd } నడపండి.
 

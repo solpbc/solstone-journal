@@ -160,11 +160,11 @@ journal.cli.client.network.status.network.not.enabled = Rede privada: não ativa
 
 journal.cli.client.network.status.network.other = Rede privada: { $state }
 
-journal.cli.client.network.status.network.unknown = Rede privada: desconhecido
+journal.cli.client.network.status.network.unknown = Rede privada: desconhecida
 
 journal.cli.client.network.status.relay = URL do retransmissor: { $url }
 
-journal.cli.client.network.status.relay.absent = URL do retransmissor: Nenhum
+journal.cli.client.network.status.relay.absent = URL do retransmissor: Nenhuma
 
 journal.cli.client.network.status.unenrolled = Inscrição:            não
 
@@ -294,7 +294,7 @@ journal.cli.grab.error.segment.not.found = o segmento { $segment } não foi enco
 
 journal.cli.grab.error.stream.not.found = o fluxo { $stream } não foi encontrado em { $day }
 
-journal.cli.grab.error.timestamp.finite = a data e hora precisam ser um valor finito
+journal.cli.grab.error.timestamp.finite = a data e hora precisa ser um valor finito
 
 journal.cli.grab.error.timestamp.invalid = data e hora inválidas
 
@@ -536,7 +536,7 @@ journal.cli.install.fit.gpu.cuda.ok.unified = mecanismo CUDA selecionado: { $rea
 
 journal.cli.install.fit.gpu.cuda.ok.unified.cpu = mecanismo CUDA selecionado: { $reason }; a classificação por memória de GPU usa o MemAvailable do sistema; um modelo roda na sua GPU; a transcrição roda na sua CPU neste computador
 
-journal.cli.install.fit.gpu.cuda.probe.unavailable = sonda de GPU NVIDIA indisponível; o mecanismo escolhido é { $backend }: { $reason }
+journal.cli.install.fit.gpu.cuda.probe.unavailable = sondagem de GPU NVIDIA indisponível; o mecanismo escolhido é { $backend }: { $reason }
 
 journal.cli.install.fit.gpu.vulkan.below.bar = a GPU { $name } tem { $available } GB; os modelos locais incluídos precisam de pelo menos 6 GB; o mecanismo escolhido é { $backend }: { $reason }
 
@@ -550,7 +550,7 @@ journal.cli.install.fit.gpu.vulkan.memory.unknown = não foi possível ler a mem
 
 journal.cli.install.fit.gpu.vulkan.no.hardware = nenhuma GPU Vulkan de hardware selecionada; o mecanismo escolhido é { $backend }: { $reason }
 
-journal.cli.install.fit.gpu.vulkan.probe.incomplete = a sonda de GPU Vulkan não terminou; o mecanismo escolhido é { $backend }: { $reason }
+journal.cli.install.fit.gpu.vulkan.probe.incomplete = a sondagem de GPU Vulkan não terminou; o mecanismo escolhido é { $backend }: { $reason }
 
 journal.cli.install.fit.header = verificação de requisitos de { $artifact }: { $overall }
 
@@ -602,7 +602,7 @@ journal.cli.install.hardware.memory.minimum = { $available_bytes ->
    *[other] { $vram } local do dispositivo abaixo do mínimo de { $minimum }: { $available_bytes } bytes
 }
 
-journal.cli.install.hardware.memory.unknown = a sonda { $vulkan } não informou a memória
+journal.cli.install.hardware.memory.unknown = a sondagem { $vulkan } não informou a memória
 
 journal.cli.install.hardware.no.hardware = nenhuma GPU { $vulkan } de hardware encontrada
 
@@ -722,7 +722,7 @@ journal.cli.install.rfdetr.member.mismatch = o membro binário { $actual } do rf
 
 journal.cli.install.rfdetr.member.outside = o binário do rf-detr estava fora da raiz de extração: { $error }
 
-journal.cli.install.rfdetr.probe.failed = a sonda do mecanismo rf-detr falhou: { $result }
+journal.cli.install.rfdetr.probe.failed = a sondagem do mecanismo rf-detr falhou: { $result }
 
 journal.cli.install.rfdetr.sha256.mismatch = o sha256 não confere para { $label }
 
@@ -1064,7 +1064,7 @@ journal.cli.journal.archive.import.undo.restore = restaurar { $relative }: { $de
 
 journal.cli.journal.archive.import.undo.rewrite = reescrever o mapa de identidades: { $detail }
 
-journal.cli.journal.archive.import.undo.unlink = desassociar { $relative }: { $detail }
+journal.cli.journal.archive.import.undo.unlink = remover { $relative }: { $detail }
 
 journal.cli.journal.archive.import.unimplemented = import-sources: não implementado: { $module }
 
@@ -1076,7 +1076,7 @@ journal.cli.journal.archive.incomplete = { $committed } confirmados, { $skipped 
 
 journal.cli.journal.archive.ios = indisponível no { $token_ios }
 
-journal.cli.journal.archive.merge.help = Usage: { $syntax }
+journal.cli.journal.archive.merge.help = Uso: { $syntax }
 
 journal.cli.journal.archive.metadata.reason.invalid.calendar.date.or.time = data ou hora de calendário inválida
 
@@ -1398,7 +1398,7 @@ journal.cli.journal.facet.doctor.group.ambiguous = { $members }: nome parecido c
 
 journal.cli.journal.facet.doctor.group.damaged = { $members }: nome parecido com { $facets }, cujo { $declaration } precisa de reparo primeiro
 
-journal.cli.journal.facet.doctor.help = Usage: { $syntax }{ $line_break }{ $retire_syntax }
+journal.cli.journal.facet.doctor.help = Uso: { $syntax }{ $line_break }{ $retire_syntax }
 
 journal.cli.journal.facet.doctor.history.failed = falha na análise do registro de ações: { $error }
 
@@ -1656,7 +1656,7 @@ journal.cli.journal.facet.merge.detections.failed = as detecções dela não for
 
 journal.cli.journal.facet.merge.failed = falha ao mesclar facetas
 
-journal.cli.journal.facet.merge.help = Usage: { $syntax }
+journal.cli.journal.facet.merge.help = Uso: { $syntax }
 
 journal.cli.journal.facet.merge.preview.empty = Nada.
 
@@ -1818,7 +1818,7 @@ journal.cli.journal.help.setup.copy = usage: { $syntax }
 
 journal.cli.journal.help.status = usage: { $syntax }{ $line_break }{ $line_break }Exibir se o diário existe e quantos dias ele tem.
 
-journal.cli.journal.help.usage = Usage: { $syntax }
+journal.cli.journal.help.usage = Uso: { $syntax }
 
 journal.cli.journal.helper.inspect = { $code }: não foi possível examinar o executável nativo do diário: { $error }
 
@@ -2134,11 +2134,11 @@ journal.cli.journal.indexer.generation.writable = geração: { $generation } (es
 
 journal.cli.journal.indexer.help.drain = Uso: { $syntax }{ $line_break }aplicar as atualizações de busca na fila. { $force_flag } inclui as novas tentativas adiadas.{ $line_break }{ $budget_seconds_flag } interrompe o esvaziamento da fila depois de N segundos. uma atualização do diário inteiro não começa com menos de 300 segundos restantes e continua na fila.
 
-journal.cli.journal.indexer.help.main = Usage: { $syntax }{ $line_break }{ $syntax_continuation_1 }{ $line_break }{ $syntax_continuation_2 }{ $line_break }{ $syntax_continuation_3 }{ $line_break }{ $syntax_continuation_4 }
+journal.cli.journal.indexer.help.main = Uso: { $syntax }{ $line_break }{ $syntax_continuation_1 }{ $line_break }{ $syntax_continuation_2 }{ $line_break }{ $syntax_continuation_3 }{ $line_break }{ $syntax_continuation_4 }
 
-journal.cli.journal.indexer.help.path = Usage: { $syntax }
+journal.cli.journal.indexer.help.path = Uso: { $syntax }
 
-journal.cli.journal.indexer.help.status = Usage: { $syntax }
+journal.cli.journal.indexer.help.status = Uso: { $syntax }
 
 journal.cli.journal.indexer.hidden.activity = não é possível saber se esta atividade está oculta: não é possível ler { $rel }: { $error }
 
@@ -2564,11 +2564,11 @@ journal.cli.oauth.callback.failure = o acesso não foi concluído. volte ao seu 
 
 journal.cli.oauth.callback.success = você entrou. pode fechar esta aba e voltar ao seu diário
 
-journal.cli.oauth.oura.callback.allowed = você autorizou na Oura. pode fechar esta aba; o terminal avisa quando a conexão for concluída.
+journal.cli.oauth.oura.callback.allowed = você autorizou no Oura. pode fechar esta aba; o terminal avisa quando a conexão for concluída.
 
-journal.cli.oauth.oura.callback.declined = a Oura não foi conectada. você pode fechar esta aba.
+journal.cli.oauth.oura.callback.declined = o Oura não foi conectado. você pode fechar esta aba.
 
-journal.cli.oauth.oura.callback.rejected = autorização da Oura recusada.
+journal.cli.oauth.oura.callback.rejected = autorização do Oura recusada.
 
 journal.cli.path.create = não foi possível criar o diretório do diário ({ $source }): { $path }: { $error }
 
@@ -2606,7 +2606,7 @@ journal.cli.social.receive.updated = { $activity_quantity ->
 
 journal.cli.social.resolve.done = { $account } é { $did }, com hospedagem em { $host }.
 
-journal.cli.social.share.done = você compartilhou "{ $title }". envie este endereço de espaço às pessoas com quem compartilhou, para que os diários delas possam segui-lo:{ $line_break }{ $space }
+journal.cli.social.share.done = você compartilhou "{ $title }". envie este endereço do espaço às pessoas com quem compartilhou, para que os diários delas possam segui-lo:{ $line_break }{ $space }
 
 journal.cli.social.signed.out = você ainda não entrou. comece com { $sign_in }
 
@@ -2782,7 +2782,7 @@ journal.cli.transcribe.claim.root.invalid = raiz do diário inválida { $path }:
 
 journal.cli.transcribe.claim.root.io = { $operation }: { $reason }
 
-journal.cli.transcribe.claim.root.unsupported = raiz do diário não aceita { $path }: { $detail }
+journal.cli.transcribe.claim.root.unsupported = a raiz do diário { $path } não é aceita: { $detail }
 
 journal.cli.transcribe.claim.segment.not.covered = o segmento não está coberto por estas tentativas de saída
 
@@ -2862,7 +2862,7 @@ journal.cli.transcribe.error.confidential.hosted.stt.returned.http.status = o { 
 
 journal.cli.transcribe.error.confidential.hosted.stt.returned.http.unauthorized = o { $code_stt } hospedado retornou { $code_http } 401
 
-journal.cli.transcribe.error.confidential.the.confidential.admission.probe.failed = a sonda de admissão confidencial falhou
+journal.cli.transcribe.error.confidential.the.confidential.admission.probe.failed = a sondagem de admissão confidencial falhou
 
 journal.cli.transcribe.error.confidential.the.confidential.attestation.channel.is.not.ready = o canal de atestação confidencial não está pronto
 
@@ -2932,7 +2932,7 @@ journal.cli.transcribe.error.coreml.parakeet.helper.is.not.executable.path = o a
 
 journal.cli.transcribe.error.coreml.parakeet.helper.timed.out = o auxiliar do { $code_parakeet } excedeu o tempo limite
 
-journal.cli.transcribe.error.coreml.parakeet.helper.timed.out.after.seconds.s = o auxiliar do { $code_parakeet } excedeu o tempo limite depois de { $seconds }s
+journal.cli.transcribe.error.coreml.parakeet.helper.timed.out.after.seconds.s = o auxiliar do { $code_parakeet } excedeu o tempo limite depois de { $seconds } s
 
 journal.cli.transcribe.error.coreml.publication.busy = a trava de publicação do { $code_parakeet } { $code_coreml } está ocupada
 
@@ -3230,7 +3230,7 @@ journal.cli.transcribe.error.writer.stage.path.is.a.symlink = o caminho de prepa
 
 journal.cli.transcribe.error.writer.stage.path.is.not.a.private.directory = o caminho de preparação não é um diretório privado
 
-journal.cli.transcribe.error.writer.stale.npz.unlink.refused = a desassociação do npz desatualizado foi recusada
+journal.cli.transcribe.error.writer.stale.npz.unlink.refused = a remoção do npz desatualizado foi recusada
 
 journal.cli.transcribe.error.writer.statement = frase da transcrição { $index }: { $detail }
 
@@ -3280,9 +3280,9 @@ journal.cli.transcribe.error.writer.turn.ranges.must.be.an.array = ranges precis
 
 journal.cli.transcribe.error.writer.turn.ranges.must.be.sorted.range.index.is.out = ranges precisa estar ordenado: o intervalo { $index } está fora de ordem
 
-journal.cli.transcribe.error.writer.turn.speaker.turns.evidence.has.unexpected.keys = a evidência de turnos de fala tem chaves inesperadas
+journal.cli.transcribe.error.writer.turn.speaker.turns.evidence.has.unexpected.keys = o indício de turnos de fala tem chaves inesperadas
 
-journal.cli.transcribe.error.writer.turn.speaker.turns.evidence.must.be.an.object = a evidência de turnos de fala precisa ser um objeto
+journal.cli.transcribe.error.writer.turn.speaker.turns.evidence.must.be.an.object = o indício de turnos de fala precisa ser um objeto
 
 journal.cli.transcribe.error.writer.turn.version.must.be.a.string = version precisa ser uma string
 
@@ -3394,7 +3394,7 @@ journal.cli.transcribe.sound.helper.executable = o binário auxiliar do ced não
 
 journal.cli.transcribe.sound.helper.exit = o auxiliar do ced terminou com { $code }: { $stderr }
 
-journal.cli.transcribe.sound.helper.io = falha de e/s no auxiliar do ced: { $detail }
+journal.cli.transcribe.sound.helper.io = falha de E/S no auxiliar do ced: { $detail }
 
 journal.cli.transcribe.sound.helper.large = a resposta do ced excedeu 64 MiB
 
@@ -3418,11 +3418,11 @@ journal.cli.transcribe.sound.package.windows.runtime = a verificação do pacote
 
 journal.cli.transcribe.sound.prepare = a etiquetagem de sons não conseguiu preparar o áudio: { $error }
 
-journal.cli.transcribe.sound.probe.helper.exit = o auxiliar de sonda do ced terminou com { $code }: { $stderr }
+journal.cli.transcribe.sound.probe.helper.exit = o auxiliar de sondagem do ced terminou com { $code }: { $stderr }
 
-journal.cli.transcribe.sound.probe.helper.unexpected = o auxiliar de sonda do ced retornou uma resposta inesperada: { $response }
+journal.cli.transcribe.sound.probe.helper.unexpected = o auxiliar de sondagem do ced retornou uma resposta inesperada: { $response }
 
-journal.cli.transcribe.sound.probe.unexpected = a sonda do ced retornou uma resposta inesperada: { $response }
+journal.cli.transcribe.sound.probe.unexpected = a sondagem do ced retornou uma resposta inesperada: { $response }
 
 journal.cli.transcribe.sound.schema = a etiquetagem de sons retornou um esquema de resposta inesperado
 
@@ -3444,13 +3444,13 @@ journal.cli.transcribe.sound.windows.package.parent = o executável em execuçã
 
 journal.cli.transcribe.sound.windows.package.root = o diretório bin do pacote não tem raiz de pacote
 
-journal.cli.transcribe.sound.windows.probe = o auxiliar do CED retornou uma resposta de sonda inválida
+journal.cli.transcribe.sound.windows.probe = o auxiliar do CED retornou uma resposta de sondagem inválida
 
 journal.cli.transcribe.sound.windows.root = { $variable } não está definido
 
 journal.cli.transcribe.sound.windows.signed = o CED do Windows exige o auxiliar do pacote assinado e o comando declarado dele
 
-journal.cli.transcribe.stage.confidential.cap = o áudio tem { $seconds }s e enviaria { $bytes } bytes; o STT confidencial aceita no máximo { $limit } bytes
+journal.cli.transcribe.stage.confidential.cap = o áudio tem { $seconds } s e enviaria { $bytes } bytes; o STT confidencial aceita no máximo { $limit } bytes
 
 journal.cli.transcribe.stage.confidential.verification.clear = a verificação da transcrição confidencial não foi removida para { $path }: { $error }
 

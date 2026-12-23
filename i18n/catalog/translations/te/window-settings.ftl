@@ -170,11 +170,11 @@ journal.window.network.button.label.unpair = పెయిరింగ్ తీ�
 
 journal.window.network.ca.fp.label = ఫింగర్‌ప్రింట్
 
-journal.window.network.ca.fp.note = మీ పరికరం కనెక్ట్ అయినప్పుడు దీన్ని సరిచూస్తుంది, కాబట్టి మధ్యలో ఎవరూ మీ జర్నల్‌లా నటించలేరు.
+journal.window.network.ca.fp.note = మీ పరికరం కనెక్ట్ అయినప్పుడు దీన్ని తనిఖీ చేస్తుంది, కాబట్టి మధ్యలో ఎవరూ మీ జర్నల్‌లా నటించలేరు.
 
-journal.window.network.check.again.label = మళ్ళీ సరిచూడండి
+journal.window.network.check.again.label = మళ్ళీ తనిఖీ చేయండి
 
-journal.window.network.check.pairing.cta = పెయిరింగ్ సరిచూడండి
+journal.window.network.check.pairing.cta = పెయిరింగ్ తనిఖీ చేయండి
 
 journal.window.network.client.last.added.at = చివరిసారి { $timestamp } చేర్చబడింది
 
@@ -336,7 +336,7 @@ journal.window.network.heading.couldn.t.load.network = నెట్‌వర్�
 
 journal.window.network.heading.your.devices.couldn.t.be.loaded = మీ పరికరాలను లోడ్ చేయడం సాధ్యం కాలేదు.
 
-journal.window.network.home.candidates.error = మీ జర్నల్ చిరునామాలను సరిచూడటం సాధ్యం కాలేదు
+journal.window.network.home.candidates.error = మీ జర్నల్ చిరునామాలను తనిఖీ చేయడం సాధ్యం కాలేదు
 
 journal.window.network.identity.header.label = ఇది మీ జర్నల్
 
@@ -514,7 +514,7 @@ journal.window.network.reach.home.candidates.label = మీ జర్నల్ �
 
 journal.window.network.reach.home.candidates.refresh.fail = సేవ్ అయింది, కానీ రిఫ్రెష్ కాలేదు. చివరిగా నిర్ధారించిన చిరునామా కనిపిస్తోంది.
 
-journal.window.network.reach.home.candidates.unavailable = మీ జర్నల్ చిరునామాలను సరిచూడటం సాధ్యం కాలేదు. మీరు కింద ఒకటి ఇంకా టైప్ చేయవచ్చు.
+journal.window.network.reach.home.candidates.unavailable = మీ జర్నల్ చిరునామాలను తనిఖీ చేయడం సాధ్యం కాలేదు. మీరు కింద ఒకటి ఇంకా టైప్ చేయవచ్చు.
 
 journal.window.network.reach.host.address.apply.label = అమలు చేయండి
 
@@ -544,7 +544,7 @@ journal.window.network.section.heading.devices = పరికరాలు
 
 journal.window.network.spl.not.enrolled.repair.cta = ప్రైవేట్ నెట్‌వర్క్ సెటప్‌ను పూర్తి చేయండి
 
-journal.window.network.status.checking = మీ జర్నల్‌ను సరిచూస్తోంది…
+journal.window.network.status.checking = మీ జర్నల్‌ను తనిఖీ చేస్తోంది…
 
 journal.window.network.status.direct.closed = మీ నెట్‌వర్క్‌లోని పరికరాలకు మీ జర్నల్ మూసి ఉంది.
 
@@ -566,7 +566,7 @@ journal.window.network.status.spl.offline = ప్రస్తుతం మీ �
 
 journal.window.network.status.spl.online = ఎక్కడి నుంచైనా మీ జర్నల్‌కు కనెక్ట్ కావచ్చు.
 
-journal.window.network.status.text.checking.your.journal = మీ జర్నల్‌ను సరిచూస్తోంది…
+journal.window.network.status.text.checking.your.journal = మీ జర్నల్‌ను తనిఖీ చేస్తోంది…
 
 journal.window.network.status.text.continue.to.approve = ఆమోదించడానికి కొనసాగించండి →
 
@@ -866,7 +866,7 @@ journal.window.settings.button.label.cancel = రద్దు చేయండి
 
 journal.window.settings.button.label.change = మార్చండి
 
-journal.window.settings.button.label.check.now = ఇప్పుడు సరిచూడండి
+journal.window.settings.button.label.check.now = ఇప్పుడు తనిఖీ చేయండి
 
 journal.window.settings.button.label.clean.up.logs = పాత లాగ్‌లను తుడిచివేయండి
 
@@ -1895,7 +1895,7 @@ journal.window.settings.garmin.replace.note = మీరు కీలు మా�
 
 journal.window.settings.garmin.response.access = { $slot1 } ఈ కీని తిరస్కరించింది. { $slot2 }లో మీ కీని సరిచూడండి లేదా కొనసాగించడానికి కొత్త కీని చేర్చండి.
 
-journal.window.settings.garmin.response.busy = మీ జర్నల్ ఇప్పటికే { $slot1 }ను సరిచూస్తోంది. పూర్తయ్యాక మళ్ళీ ప్రయత్నించండి.
+journal.window.settings.garmin.response.busy = మీ జర్నల్ ఇప్పటికే { $slot1 }ను తనిఖీ చేస్తోంది. పూర్తయ్యాక మళ్ళీ ప్రయత్నించండి.
 
 journal.window.settings.garmin.response.invalidexpiry = గడువు ముగింపు తేదీని { $slot1 } ఆకృతిలో ఇవ్వండి లేదా ఖాళీగా ఉంచండి.
 
@@ -1907,29 +1907,29 @@ journal.window.settings.garmin.response.key = { $slot1 } ఈ కీని ఇక
 
 journal.window.settings.garmin.response.keyexpiring = మీ { $slot1 } కీ గడువు త్వరలో ముగుస్తుంది. సింక్‌లో ఖాళీ రాకుండా { $slot2 }లో కొత్త కీ తయారు చేసి ఇక్కడ చేర్చండి.
 
-journal.window.settings.garmin.response.limited = వేగం తగ్గించమని { $slot1 } మీ జర్నల్‌ను కోరింది. మీ జర్నల్ తదుపరి సరిచూపులో మళ్ళీ ప్రయత్నిస్తుంది.
+journal.window.settings.garmin.response.limited = వేగం తగ్గించమని { $slot1 } మీ జర్నల్‌ను కోరింది. మీ జర్నల్ తదుపరి తనిఖీలో మళ్ళీ ప్రయత్నిస్తుంది.
 
 journal.window.settings.garmin.response.mobileunavailable = { $slot1 } సింక్ కంప్యూటర్‌లో నడుస్తుంది. ఫోన్‌లో నడవదు.
 
 journal.window.settings.garmin.response.notconnected = { $slot1 } కనెక్ట్ అయి లేదు.
 
-journal.window.settings.garmin.response.response = మీ జర్నల్ చదవలేనిది { $slot1 } పంపింది. మీ జర్నల్ తదుపరి సరిచూపులో మళ్ళీ ప్రయత్నిస్తుంది.
+journal.window.settings.garmin.response.response = మీ జర్నల్ చదవలేనిది { $slot1 } పంపింది. మీ జర్నల్ తదుపరి తనిఖీలో మళ్ళీ ప్రయత్నిస్తుంది.
 
-journal.window.settings.garmin.response.stopped = సరిచూపు పూర్తవకముందే ఆగింది. మీ జర్నల్ తదుపరి సరిచూపులో దాన్ని కొనసాగిస్తుంది.
+journal.window.settings.garmin.response.stopped = తనిఖీ పూర్తవకముందే ఆగింది. మీ జర్నల్ తదుపరి తనిఖీలో దాన్ని కొనసాగిస్తుంది.
 
 journal.window.settings.garmin.response.storage = { $slot1 } నుండి వచ్చినదాన్ని మీ జర్నల్ సేవ్ చేయలేకపోయింది. ఈ కంప్యూటర్‌లో ఖాళీ చోటు ఉందో సరిచూడండి.
 
-journal.window.settings.garmin.response.unavailable = { $slot1 }తో కనెక్ట్ కాలేదు. మీ జర్నల్ తదుపరి సరిచూపులో మళ్ళీ ప్రయత్నిస్తుంది.
+journal.window.settings.garmin.response.unavailable = { $slot1 }తో కనెక్ట్ కాలేదు. మీ జర్నల్ తదుపరి తనిఖీలో మళ్ళీ ప్రయత్నిస్తుంది.
 
 journal.window.settings.garmin.run.deletefailed = మీ జర్నల్ ఆ సింక్ రన్‌ను ట్రాష్‌కు తరలించలేకపోయింది.
 
-journal.window.settings.garmin.run.deleteheld = ప్రస్తుతం ఆ సింక్ రన్‌ను ట్రాష్‌కు తరలించలేకపోయింది. జరుగుతున్న సరిచూపు లేదా తీసివేత పూర్తయ్యాక మళ్ళీ ప్రయత్నించండి.
+journal.window.settings.garmin.run.deleteheld = ప్రస్తుతం ఆ సింక్ రన్‌ను ట్రాష్‌కు తరలించలేకపోయింది. జరుగుతున్న తనిఖీ లేదా తీసివేత పూర్తయ్యాక మళ్ళీ ప్రయత్నించండి.
 
 journal.window.settings.garmin.run.invalidrequest = ఆ సింక్ రన్‌ను ట్రాష్‌కు తరలించలేకపోయింది. మళ్ళీ లోడ్ చేసి ప్రయత్నించండి.
 
 journal.window.settings.garmin.run.notfound = ఆ { $slot1 } సింక్ రన్ మీ జర్నల్‌లో లేదు.
 
-journal.window.settings.garmin.runs.modal.recovery = తుడిచివేసే వరకు సెట్టింగ్‌లలోని ట్రాష్ నుండి దాన్ని రీస్టోర్ చేయవచ్చు. క్రమం తప్పకుండా జరిగే గంటకోసారి సరిచూపులు తీసివేసిన అంశాలను వాటంతట అవే తిరిగి తీసుకురావు.
+journal.window.settings.garmin.runs.modal.recovery = తుడిచివేసే వరకు సెట్టింగ్‌లలోని ట్రాష్ నుండి దాన్ని రీస్టోర్ చేయవచ్చు. క్రమం తప్పకుండా జరిగే గంటకోసారి తనిఖీలు తీసివేసిన అంశాలను వాటంతట అవే తిరిగి తీసుకురావు.
 
 journal.window.settings.garmin.runs.modal.scope = ఈ సింక్ రన్ ఒక్కటే తీసుకొచ్చినది మాత్రమే ట్రాష్‌కు తరలుతుంది. మరో సింక్ రన్ లేదా మరో మూలం తీసుకొచ్చినదంతా మీ జర్నల్‌లోనే ఉంటుంది.
 
@@ -1976,7 +1976,7 @@ journal.window.settings.granola.attention.meeting.count = { $quantity ->
        *[other] ఇప్పటికే మీ జర్నల్‌లో ఉన్న { $meetings } సమావేశాలు అక్కడే ఉంటాయి.
     }
 
-journal.window.settings.granola.checking.now = ఇప్పుడు సరిచూస్తోంది…
+journal.window.settings.granola.checking.now = ఇప్పుడు తనిఖీ చేస్తోంది…
 
 journal.window.settings.granola.clock.hours.ago = { $quantity ->
         [one] 1 గంట క్రితం
@@ -2007,7 +2007,7 @@ journal.window.settings.granola.guide.settings = దిగువ ఎడమ వ�
 
 journal.window.settings.granola.last.added = చివరిగా చేర్చబడింది
 
-journal.window.settings.granola.last.checked = చివరిసారి సరిచూసింది
+journal.window.settings.granola.last.checked = చివరిసారి తనిఖీ చేసింది
 
 journal.window.settings.granola.meetings = సమావేశాలు
 
@@ -2028,23 +2028,23 @@ journal.window.settings.granola.progress.meeting.count = { $quantity ->
 
 journal.window.settings.granola.response.access = { $slot1 } ఈ కీని తిరస్కరించింది. API యాక్సెస్‌కు { $slot2 } లేదా Enterprise కావాలి, మరియు Enterpriseలో అడ్మిన్ దాన్ని ఆఫ్ చేయవచ్చు.
 
-journal.window.settings.granola.response.busy = మీ జర్నల్ ఇప్పటికే { $slot1 } సరిచూస్తోంది. అది పూర్తయిన తర్వాత మళ్ళీ ప్రయత్నించండి.
+journal.window.settings.granola.response.busy = మీ జర్నల్ ఇప్పటికే { $slot1 }ను తనిఖీ చేస్తోంది. అది పూర్తయిన తర్వాత మళ్ళీ ప్రయత్నించండి.
 
 journal.window.settings.granola.response.invalidkey = అది పూర్తి { $slot1 } వ్యక్తిగత API కీ కాదు. దాని మొదలు { $slot2 }.
 
 journal.window.settings.granola.response.key = { $slot1 } ఈ కీని ఇక అంగీకరించదు. కీని రద్దు చేసి ఉండవచ్చు లేదా గడువు ముగిసి ఉండవచ్చు. కొనసాగడానికి కొత్త కీని చేర్చండి.
 
-journal.window.settings.granola.response.limited = { $slot1 } మీ జర్నల్‌ను నెమ్మదించమని అడిగింది. తర్వాతి సరిచూపులో అది మళ్ళీ ప్రయత్నిస్తుంది.
+journal.window.settings.granola.response.limited = { $slot1 } మీ జర్నల్‌ను నెమ్మదించమని అడిగింది. తర్వాతి తనిఖీలో అది మళ్ళీ ప్రయత్నిస్తుంది.
 
-journal.window.settings.granola.response.response = { $slot1 } పంపినదాన్ని మీ జర్నల్ చదవలేకపోయింది. తర్వాతి సరిచూపులో అది మళ్ళీ ప్రయత్నిస్తుంది.
+journal.window.settings.granola.response.response = { $slot1 } పంపినదాన్ని మీ జర్నల్ చదవలేకపోయింది. తర్వాతి తనిఖీలో అది మళ్ళీ ప్రయత్నిస్తుంది.
 
-journal.window.settings.granola.response.stopped = సరిచూపు పూర్తవకముందే ఆగింది. మీ జర్నల్ తదుపరి సరిచూపులో దాన్ని కొనసాగిస్తుంది.
+journal.window.settings.granola.response.stopped = తనిఖీ పూర్తవకముందే ఆగింది. మీ జర్నల్ తదుపరి తనిఖీలో దాన్ని కొనసాగిస్తుంది.
 
 journal.window.settings.granola.response.storage = { $slot1 } నుంచి వచ్చినదాన్ని మీ జర్నల్ సేవ్ చేయలేకపోయింది. ఈ కంప్యూటర్‌లో ఖాళీ చోటు ఉందో సరిచూడండి.
 
-journal.window.settings.granola.response.transcript = { $slot1 } ఒక సమావేశం ట్రాన్స్క్రిప్ట్‌ను చేర్చలేదు. మీ జర్నల్ తర్వాతి సరిచూపులో మళ్ళీ ప్రయత్నిస్తుంది.
+journal.window.settings.granola.response.transcript = { $slot1 } ఒక సమావేశం ట్రాన్స్క్రిప్ట్‌ను చేర్చలేదు. మీ జర్నల్ తర్వాతి తనిఖీలో మళ్ళీ ప్రయత్నిస్తుంది.
 
-journal.window.settings.granola.response.unavailable = { $slot1 } తో కనెక్ట్ కాలేకపోయింది. మీ జర్నల్ తదుపరి సరిచూపులో మళ్ళీ ప్రయత్నిస్తుంది.
+journal.window.settings.granola.response.unavailable = { $slot1 } తో కనెక్ట్ కాలేకపోయింది. మీ జర్నల్ తదుపరి తనిఖీలో మళ్ళీ ప్రయత్నిస్తుంది.
 
 journal.window.settings.granola.state.words.attention.needs.attention = శ్రద్ధ కావాలి
 
@@ -2394,15 +2394,15 @@ journal.window.settings.plaud.attention.recordings = { $quantity ->
        *[other] మీ జర్నల్‌లో ఇప్పటికే ఉన్న { $count } రికార్డింగ్‌లు ఉండిపోతాయి.
     }
 
-journal.window.settings.plaud.check.failed = { $provider } సరిచూపు ప్రారంభం కాలేదు. మళ్ళీ ప్రయత్నించండి.
+journal.window.settings.plaud.check.failed = { $provider } తనిఖీ ప్రారంభం కాలేదు. మళ్ళీ ప్రయత్నించండి.
 
-journal.window.settings.plaud.check.started = { $provider } లో కొత్త రికార్డింగ్‌ల కోసం సరిచూస్తోంది...
+journal.window.settings.plaud.check.started = { $provider } లో కొత్త రికార్డింగ్‌ల కోసం తనిఖీ చేస్తోంది...
 
 journal.window.settings.plaud.description = మీ { $provider } రికార్డింగ్‌లు వాటి అసలు సమయాలతో ఆడియోగా మీ జర్నల్‌లో చేరతాయి. గంటకోసారి సింక్ ఆన్‌లో ఉంటే, కొత్త రికార్డింగ్‌లు గంటలోపు చేరతాయి.
 
 journal.window.settings.plaud.disconnect.failed = { $provider } డిస్‌కనెక్ట్ కాలేదు. మళ్ళీ ప్రయత్నించండి.
 
-journal.window.settings.plaud.disconnect.note = డిస్‌కనెక్ట్ చేయడం ఇకపై సరిచూపులను ఆపుతుంది, ఈ జర్నల్ నుండి మీ సైన్-ఇన్‌ను తీసివేస్తుంది. ఇప్పటికే దిగుమతి అయిన రికార్డింగ్‌లు మీ జర్నల్‌లో ఉండిపోతాయి.
+journal.window.settings.plaud.disconnect.note = డిస్‌కనెక్ట్ చేయడం ఇకపై తనిఖీలను ఆపుతుంది, ఈ జర్నల్ నుండి మీ సైన్-ఇన్‌ను తీసివేస్తుంది. ఇప్పటికే దిగుమతి అయిన రికార్డింగ్‌లు మీ జర్నల్‌లో ఉండిపోతాయి.
 
 journal.window.settings.plaud.disconnected.reconnect = కొత్త రికార్డింగ్‌లను స్వీకరించడానికి మళ్ళీ సైన్ ఇన్ చేయండి; ఏదీ రెండుసార్లు రాదు.
 
@@ -2423,19 +2423,19 @@ journal.window.settings.plaud.recordings.none = ఇంకా ఏమీ లేద
 
 journal.window.settings.plaud.response.attempt.expired = ఆ సైన్-ఇన్ ప్రయత్నం సమయం ముగిసింది. మళ్ళీ సైన్-ఇన్ ప్రారంభించండి.
 
-journal.window.settings.plaud.response.audio.not.ready = { $provider } లో ఒక రికార్డింగ్ ఇంకా డౌన్‌లోడ్‌కు సిద్ధంగా లేదు. తర్వాత మళ్ళీ సరిచూడండి, లేదా గంటకోసారి సింక్ ఆన్‌లో ఉంటే మీ జర్నల్ మళ్ళీ ప్రయత్నిస్తుంది.
+journal.window.settings.plaud.response.audio.not.ready = { $provider } లో ఒక రికార్డింగ్ ఇంకా డౌన్‌లోడ్‌కు సిద్ధంగా లేదు. తర్వాత మళ్ళీ తనిఖీ చేయండి, లేదా గంటకోసారి సింక్ ఆన్‌లో ఉంటే మీ జర్నల్ మళ్ళీ ప్రయత్నిస్తుంది.
 
 journal.window.settings.plaud.response.auth = { $provider } ఈ సైన్-ఇన్‌ను ఇక అంగీకరించదు. కొనసాగడానికి మళ్ళీ సైన్ ఇన్ చేయండి.
 
-journal.window.settings.plaud.response.busy = మీ జర్నల్ ఇప్పటికే { $provider } ప్రొవైడర్‌ను సరిచూస్తోంది. పూర్తయ్యాక మళ్ళీ ప్రయత్నించండి.
+journal.window.settings.plaud.response.busy = మీ జర్నల్ ఇప్పటికే { $provider } ప్రొవైడర్‌ను తనిఖీ చేస్తోంది. పూర్తయ్యాక మళ్ళీ ప్రయత్నించండి.
 
 journal.window.settings.plaud.response.callback.invalid = అది { $provider } నుండి వచ్చిన సైన్-ఇన్ చిరునామా కాదు. మీ బ్రౌజర్ బార్ నుండి పూర్తి చిరునామాను కాపీ చేసి మళ్ళీ ప్రయత్నించండి.
 
 journal.window.settings.plaud.response.credentials.unreadable = సేవ్ చేసిన మీ { $provider } సైన్-ఇన్‌ను మీ జర్నల్ చదవలేకపోయింది. మళ్ళీ సైన్ ఇన్ చేయండి, లేదా మీ జర్నల్ నిల్వను సరిచూడండి.
 
-journal.window.settings.plaud.response.download = { $provider } నుండి ఒక రికార్డింగ్‌ను డౌన్‌లోడ్ చేయలేకపోయింది. తర్వాత మళ్ళీ సరిచూడండి, లేదా గంటకోసారి సింక్ ఆన్‌లో ఉంటే మీ జర్నల్ మళ్ళీ ప్రయత్నిస్తుంది.
+journal.window.settings.plaud.response.download = { $provider } నుండి ఒక రికార్డింగ్‌ను డౌన్‌లోడ్ చేయలేకపోయింది. తర్వాత మళ్ళీ తనిఖీ చేయండి, లేదా గంటకోసారి సింక్ ఆన్‌లో ఉంటే మీ జర్నల్ మళ్ళీ ప్రయత్నిస్తుంది.
 
-journal.window.settings.plaud.response.not.connected = రికార్డింగ్‌ల కోసం సరిచూసే ముందు { $provider } తో సైన్ ఇన్ చేయండి.
+journal.window.settings.plaud.response.not.connected = రికార్డింగ్‌ల కోసం తనిఖీ చేసే ముందు { $provider } తో సైన్ ఇన్ చేయండి.
 
 journal.window.settings.plaud.response.signin.denied = { $provider } సైన్-ఇన్‌ను ఆమోదించలేదు. మళ్ళీ ప్రయత్నించండి.
 
@@ -2443,7 +2443,7 @@ journal.window.settings.plaud.response.signin.unavailable = ఇప్పుడ�
 
 journal.window.settings.plaud.response.storage = { $provider } నుండి వచ్చినదాన్ని మీ జర్నల్ సేవ్ చేయలేకపోయింది. ఈ కంప్యూటర్‌లో ఖాళీ చోటు ఉందో సరిచూడండి.
 
-journal.window.settings.plaud.response.unavailable = { $provider } తో కనెక్ట్ కాలేదు. తర్వాత మళ్ళీ సరిచూడండి, లేదా గంటకోసారి సింక్ ఆన్‌లో ఉంటే మీ జర్నల్ మళ్ళీ ప్రయత్నిస్తుంది.
+journal.window.settings.plaud.response.unavailable = { $provider } తో కనెక్ట్ కాలేదు. తర్వాత మళ్ళీ తనిఖీ చేయండి, లేదా గంటకోసారి సింక్ ఆన్‌లో ఉంటే మీ జర్నల్ మళ్ళీ ప్రయత్నిస్తుంది.
 
 journal.window.settings.plaud.signin.cancelled = సైన్-ఇన్ రద్దు అయింది.
 
@@ -3668,11 +3668,11 @@ journal.window.settings.settings.feedback.add.failed = చేర్చడం వ
 
 journal.window.settings.settings.feedback.bringing.in.your.meetings.from.granola = { $slot1 } నుంచి మీ సమావేశాలను దిగుమతి చేస్తోంది…
 
-journal.window.settings.settings.feedback.check.now = ఇప్పుడు సరిచూడండి
+journal.window.settings.settings.feedback.check.now = ఇప్పుడు తనిఖీ చేయండి
 
-journal.window.settings.settings.feedback.checking = సరిచూస్తోంది…
+journal.window.settings.settings.feedback.checking = తనిఖీ చేస్తోంది…
 
-journal.window.settings.settings.feedback.checking.the.key = కీని సరిచూస్తోంది…
+journal.window.settings.settings.feedback.checking.the.key = కీని తనిఖీ చేస్తోంది…
 
 journal.window.settings.settings.feedback.cleanup.failed = క్లీనప్ విఫలమైంది
 
@@ -4371,7 +4371,7 @@ journal.window.settings.visible.text.by.day = రోజు ప్రకారం
 
 journal.window.settings.visible.text.categories = వర్గాలు
 
-journal.window.settings.visible.text.checking = సరిచూస్తోంది…
+journal.window.settings.visible.text.checking = తనిఖీ చేస్తోంది…
 
 journal.window.settings.visible.text.choose.a.lucide.override.or.keep = { $slot1 } నుంచి ఒక ఐకాన్ ఎంచుకోండి లేదా ఎమోజినే వాడండి
 
@@ -4475,11 +4475,11 @@ journal.window.settings.visible.text.faces.photos.description = మీ జర్
 
 journal.window.settings.visible.text.faces.photos.how.agents = మీరు మీ జర్నల్‌కు కనెక్ట్ చేసిన ఏజెంట్లకు ఒక వ్యక్తి ప్రొఫైల్ చిత్రం అందవచ్చు. అది సూచించిన చిత్రమైతే ఆ గుర్తుతో వస్తుంది. ఒక్కో ఏజెంట్‌కు ప్రొఫైల్ చిత్రాలను ఆఫ్ చేయవచ్చు. కొన్ని ఫాసెట్‌లను మాత్రమే చూడగల కనెక్ట్ అయిన ఏజెంట్‌కు, వాటిలోని సమావేశం లేదా ఫోటో నుండి వచ్చిన చిత్రమే అందుతుంది.
 
-journal.window.settings.visible.text.faces.photos.how.matching = సమావేశాల్లో, ముఖం ఆ వ్యక్తి పేరు పక్కన లేదా వారి వీడియో టైల్‌లో ఒక్కటే ఉన్నప్పుడే వ్యక్తితో సరిపోలుస్తుంది. ఫోటోల్లో, సమావేశాల నుండి మీ జర్నల్‌కు ఇప్పటికే తెలిసిన వ్యక్తులతో మాత్రమే సరిపోలుస్తుంది. ఫోటోలు ఆన్‌లో ఉన్నప్పుడు, మీ క్షణాలకు దగ్గరలో ఇతరులు తీసిన, సేవ్ చేసిన లేదా పంచుకున్న ఫోటోలను కూడా తీసుకురావాలో లేదో నిర్ణయించడానికి సరిచూస్తుంది. మీరు ఎంచుకున్నాకే చిత్రం ఆ వ్యక్తికి చెందుతుంది.
+journal.window.settings.visible.text.faces.photos.how.matching = సమావేశాల్లో, ముఖం ఆ వ్యక్తి పేరు పక్కన లేదా వారి వీడియో టైల్‌లో ఒక్కటే ఉన్నప్పుడే వ్యక్తితో సరిపోలుస్తుంది. ఫోటోల్లో, సమావేశాల నుండి మీ జర్నల్‌కు ఇప్పటికే తెలిసిన వ్యక్తులతో మాత్రమే సరిపోలుస్తుంది. ఫోటోలు ఆన్‌లో ఉన్నప్పుడు, మీ క్షణాలకు దగ్గరలో ఇతరులు తీసిన, సేవ్ చేసిన లేదా పంచుకున్న ఫోటోలను కూడా తీసుకురావాలో లేదో నిర్ణయించడానికి తనిఖీ చేస్తుంది. మీరు ఎంచుకున్నాకే చిత్రం ఆ వ్యక్తికి చెందుతుంది.
 
-journal.window.settings.visible.text.faces.photos.how.pace = మీ పాత సమావేశ రికార్డింగ్‌లు మీ జర్నల్‌లో ఇంకా ఉన్నంత వరకు బ్యాక్‌గ్రౌండ్‌లో కొద్దికొద్దిగా చదవబడతాయి. ఫోటోలు వచ్చినప్పుడే సరిచూడబడతాయి.
+journal.window.settings.visible.text.faces.photos.how.pace = మీ పాత సమావేశ రికార్డింగ్‌లు మీ జర్నల్‌లో ఇంకా ఉన్నంత వరకు బ్యాక్‌గ్రౌండ్‌లో కొద్దికొద్దిగా చదవబడతాయి. ఫోటోలు వచ్చినప్పుడే తనిఖీ చేయబడతాయి.
 
-journal.window.settings.visible.text.faces.photos.how.runs = మీ జర్నల్ ఉన్న చోటే ఇది నడుస్తుంది. మీ సమావేశ రికార్డింగ్‌లలోని ఫ్రేమ్‌లు, మీ జర్నల్ సరిచూసే లేదా ఉంచే ఫోటోలపై పనిచేస్తుంది.
+journal.window.settings.visible.text.faces.photos.how.runs = మీ జర్నల్ ఉన్న చోటే ఇది నడుస్తుంది. మీ సమావేశ రికార్డింగ్‌లలోని ఫ్రేమ్‌లు, మీ జర్నల్ తనిఖీ చేసే లేదా ఉంచే ఫోటోలపై పనిచేస్తుంది.
 
 journal.window.settings.visible.text.facet = ఫాసెట్
 
@@ -5122,7 +5122,7 @@ journal.window.sources.email.disconnected.reconnect = Gmailను మళ్ళ�
 
 journal.window.sources.email.discover.action = సెట్టింగ్‌లను కనుగొనండి
 
-journal.window.sources.email.discover.checking = సరిచూస్తోంది...
+journal.window.sources.email.discover.checking = తనిఖీ చేస్తోంది...
 
 journal.window.sources.email.discover.detected = { $provider } ({ $host }:{ $port })
 
@@ -5212,7 +5212,7 @@ journal.window.sources.email.error.auth = Gmail ఈ ఈమెయిల్ చి
 
 journal.window.sources.email.error.busy = ఇప్పటికే ఈమెయిల్ స్కాన్ లేదా సింక్ నడుస్తోంది. కాసేపు వేచి ఉండి మళ్ళీ ప్రయత్నించండి.
 
-journal.window.sources.email.error.imap = IMAP ద్వారా All Mail చదవలేకపోయింది. Gmail సెట్టింగ్‌లలో Labels కింద All Mail కోసం "Show in IMAP" ఆన్ చేయండి. లేదా IMAP ఆఫ్‌లో ఉంటే మీ Google Workspace అడ్మిన్‌తో సరిచూడండి. ఆపై మళ్ళీ ప్రయత్నించండి.
+journal.window.sources.email.error.imap = IMAP ద్వారా All Mail చదవలేకపోయింది. Gmail సెట్టింగ్‌లలో Labels కింద All Mail కోసం "Show in IMAP" ఆన్ చేయండి. లేదా IMAP ఆఫ్‌లో ఉంటే మీ Google Workspace అడ్మిన్‌ను అడగండి. ఆపై మళ్ళీ ప్రయత్నించండి.
 
 journal.window.sources.email.error.imap.auth = మీ మెయిల్ సర్వర్ ఈ సైన్-ఇన్‌ను అంగీకరించలేదు. మీ చిరునామా, లాగిన్ పేరు, పాస్‌వర్డ్ లేదా యాప్ పాస్‌వర్డ్‌ను సరిచూసి మళ్ళీ ప్రయత్నించండి.
 
@@ -5361,7 +5361,7 @@ journal.window.sources.email.gmail.error.exchange = Googleతో సైన్ �
 
 journal.window.sources.email.gmail.error.expired = ఆ Google సైన్-ఇన్ ప్రయత్నం గడువు అయింది. మళ్ళీ సైన్ ఇన్ చేయడానికి ప్రయత్నించండి.
 
-journal.window.sources.email.gmail.error.network = మీ జర్నల్ Googleతో సరిచూడటం పూర్తి చేయలేకపోయింది. తర్వాత మళ్ళీ ప్రయత్నించండి.
+journal.window.sources.email.gmail.error.network = మీ జర్నల్ Googleతో తనిఖీ చేయడం పూర్తి చేయలేకపోయింది. తర్వాత మళ్ళీ ప్రయత్నించండి.
 
 journal.window.sources.email.gmail.error.scope = మెయిల్ చూడటానికి మాత్రమే ఇచ్చే అనుమతి కాకుండా Google వేరే అనుమతి ఇచ్చింది. అందువల్ల మీ జర్నల్ సైన్-ఇన్‌ను ఉంచలేదు. మళ్ళీ ప్రయత్నించి మెయిల్ చూడటానికి మాత్రమే అనుమతించండి లేదా కింద Google యాప్ పాస్‌వర్డ్ వాడండి.
 
@@ -5373,7 +5373,7 @@ journal.window.sources.email.gmail.fold.provider = మీ జర్నల్‌�
 
 journal.window.sources.email.gmail.fold.revoke = డిస్‌కనెక్ట్ చేస్తే ఈమెయిల్ సింక్ ఆగి, మీ సేవ్ చేసిన Google సైన్-ఇన్ తీసివేయబడుతుంది. వీలైనప్పుడు, మీ మెయిల్‌కు యాక్సెస్ తీసివేయమని మీ జర్నల్ Googleను అడుగుతుంది. మీ Google ఖాతాలో కూడా solstone యాక్సెస్‌ను తీసివేయవచ్చు.
 
-journal.window.sources.email.gmail.fold.scan = ముందుగా హెడర్‌లను ఇండెక్స్ చేయడానికి మీ జర్నల్ Google మెయిల్ ఇంటర్‌ఫేస్ ద్వారా మీ మెయిల్‌బాక్స్‌ను సరిచూస్తుంది. మీరు ఎంచుకున్న సందేశాలను మాత్రమే సేవ్ చేస్తుంది. మీరు ఎంచుకునే వరకు మీ జర్నల్‌కు ఏదీ చేరదు.
+journal.window.sources.email.gmail.fold.scan = ముందుగా హెడర్‌లను ఇండెక్స్ చేయడానికి మీ జర్నల్ Google మెయిల్ ఇంటర్‌ఫేస్ ద్వారా మీ మెయిల్‌బాక్స్‌ను తనిఖీ చేస్తుంది. మీరు ఎంచుకున్న సందేశాలను మాత్రమే సేవ్ చేస్తుంది. మీరు ఎంచుకునే వరకు మీ జర్నల్‌కు ఏదీ చేరదు.
 
 journal.window.sources.email.gmail.fold.storage.hardware = మీ జర్నల్ నడిచే కంప్యూటర్‌లోని అంతర్నిర్మిత కీతో మీ Google సైన్-ఇన్ సీల్ అయి ఉంటుంది. అందువల్ల అది అక్కడే తెరుచుకుంటుంది. బ్యాకప్‌లలో చేర్చబడదు. మీ జర్నల్‌ను తరలించినా లేదా రీస్టోర్ చేసినా, ఇప్పటికే మీ జర్నల్‌లోని మెయిల్ పోకుండా మళ్ళీ సైన్ ఇన్ చేస్తారు.
 
@@ -5503,7 +5503,7 @@ journal.window.sources.email.imap.runs.modal.body =
 
 journal.window.sources.email.imap.steady.boundary1 = ఇప్పటికే మీ జర్నల్‌లోని ఈమెయిల్‌ను మీ మెయిల్ సర్వర్‌లో తొలగిస్తే, మీ మెయిల్‌బాక్స్ సింక్ అయినప్పుడు అది జర్నల్ ట్రాష్ వాడకుండా తీసివేయబడుతుంది. దాన్ని వెనక్కి తీసుకురావడానికి, మీ సర్వర్‌లో ఇంకా ఉన్నప్పుడే అక్కడ రీస్టోర్ చేయండి.
 
-journal.window.sources.email.imap.steady.check.started = కొత్త సందేశాల కోసం మీ మెయిల్‌బాక్స్‌ను సరిచూస్తోంది.
+journal.window.sources.email.imap.steady.check.started = కొత్త సందేశాల కోసం మీ మెయిల్‌బాక్స్‌ను తనిఖీ చేస్తోంది.
 
 journal.window.sources.email.oauth.attention.alert = మీ మెయిల్ సైన్-ఇన్‌ను పునరుద్ధరించాలి. సింక్ మళ్ళీ మొదలవడానికి సైన్ ఇన్ చేయండి. ఇప్పటికే మీ జర్నల్‌లో ఉన్న సందేశాలు అలాగే ఉంటాయి.
 
@@ -5658,7 +5658,7 @@ journal.window.sources.email.scan.heading = మీ మెయిల్‌బా�
 
 journal.window.sources.email.scan.paused.notice = మొత్తం { $total } సందేశాల్లో { $checked } వద్ద స్కాన్ పాజ్ అయింది. స్కాన్ చేసినది సేవ్ అయింది.
 
-journal.window.sources.email.scan.progress = మొత్తం { $total }లో { $checked } సందేశాలను సరిచూసింది
+journal.window.sources.email.scan.progress = మొత్తం { $total }లో { $checked } సందేశాలను తనిఖీ చేసింది
 
 journal.window.sources.email.scan.reassurance = స్కాన్ నడుస్తుండగా ఈ పేజీ నుండి వెళ్ళవచ్చు. మీరు తిరిగి వచ్చి ఎంచుకునే వరకు ఏదీ సింక్ కాదు.
 
@@ -5672,7 +5672,7 @@ journal.window.sources.email.scan.stat.sent = ఇప్పటివరకు క
 
 journal.window.sources.email.steady.action.change = స్వీకరించేవి మార్చండి
 
-journal.window.sources.email.steady.action.check = ఇప్పుడు సరిచూడండి
+journal.window.sources.email.steady.action.check = ఇప్పుడు తనిఖీ చేయండి
 
 journal.window.sources.email.steady.action.password = కొత్త పాస్‌వర్డ్ వాడండి
 
@@ -5688,7 +5688,7 @@ journal.window.sources.email.steady.boundary2 = మీ జర్నల్‌ల�
 
 journal.window.sources.email.steady.boundary3 = ఈమెయిల్‌ను ట్రాష్‌కు తరలించడానికి ట్రాన్స్క్రిప్ట్‌లలో తెరిచి తొలగించండి.
 
-journal.window.sources.email.steady.check.started = కొత్త సందేశాల కోసం Gmailను సరిచూస్తోంది.
+journal.window.sources.email.steady.check.started = కొత్త సందేశాల కోసం Gmailను తనిఖీ చేస్తోంది.
 
 journal.window.sources.email.steady.fact.choice = ఎంపిక
 
@@ -5710,7 +5710,7 @@ journal.window.sources.email.steady.fact.files.history = పాత మెయి�
 
 journal.window.sources.email.steady.fact.files.history.sub = కొత్తవి ముందు
 
-journal.window.sources.email.steady.fact.files.history.value = మొత్తం { $total }లో { $done } సందేశాలు సరిచూసింది
+journal.window.sources.email.steady.fact.files.history.value = తనిఖీ చేసిన సందేశాలు: { $done } / { $total }
 
 journal.window.sources.email.steady.fact.files.originals.kept = అసలు ఫైళ్లు ఉంచబడ్డాయి
 
@@ -5720,7 +5720,7 @@ journal.window.sources.email.steady.fact.in.journal = మీ జర్నల్�
 
 journal.window.sources.email.steady.fact.last.added = చివరిసారి చేర్చిన సమయం
 
-journal.window.sources.email.steady.fact.last.checked = చివరిసారి సరిచూసిన సమయం
+journal.window.sources.email.steady.fact.last.checked = చివరిసారి తనిఖీ చేసిన సమయం
 
 journal.window.sources.email.steady.fact.left.out = మినహాయించబడినవి
 
@@ -5824,7 +5824,7 @@ journal.window.sources.garmin.row.ready = మీ జర్నల్‌లోక�
 
 journal.window.sources.garmin.runs.preview.failed = ఈ సింక్ రన్ ఏమి చేర్చిందో లోడ్ చేయలేకపోయింది. మళ్ళీ ప్రయత్నించండి.
 
-journal.window.sources.granola.disconnect.modal.body = ఇది మీ { $granola } API కీని తీసివేసి, తర్వాతి సరిచూపులను ఆపుతుంది. ఇప్పటికే మీ జర్నల్‌లో ఉన్న సమావేశాలు అలాగే ఉంటాయి.
+journal.window.sources.granola.disconnect.modal.body = ఇది మీ { $granola } API కీని తీసివేసి, తర్వాతి తనిఖీలను ఆపుతుంది. ఇప్పటికే మీ జర్నల్‌లో ఉన్న సమావేశాలు అలాగే ఉంటాయి.
 
 journal.window.sources.granola.disconnect.modal.title = { $granola } డిస్‌కనెక్ట్ చేయాలా?
 
@@ -5848,9 +5848,9 @@ journal.window.sources.ha.cancel = రద్దు చేయండి
 
 journal.window.sources.ha.change = మీరు వేరే వ్యక్తిని ఎంచుకుంటే, మీ జర్నల్ ఇప్పటి నుండి వారి రాకపోకలను సేవ్ చేయడం మొదలుపెడుతుంది.
 
-journal.window.sources.ha.check = ఇప్పుడు సరిచూడండి
+journal.window.sources.ha.check = ఇప్పుడు తనిఖీ చేయండి
 
-journal.window.sources.ha.checked = చివరిసారి సరిచూసింది
+journal.window.sources.ha.checked = చివరిసారి తనిఖీ చేసింది
 
 journal.window.sources.ha.confirm = సింక్ చేయడం ప్రారంభించండి
 
@@ -5870,7 +5870,7 @@ journal.window.sources.ha.empty = ఇంకా క్షణాలు లేవ�
 
 journal.window.sources.ha.error.address = పేజీ పేరు లేదా సైన్-ఇన్ వివరాలు లేకుండా Home Assistant ఇంటి నెట్‌వర్క్ చిరునామాను నమోదు చేయండి.
 
-journal.window.sources.ha.error.busy = మరో సరిచూపు లేదా సైన్-ఇన్ జరుగుతోంది. కొద్దిసేపట్లో మళ్ళీ ప్రయత్నించండి.
+journal.window.sources.ha.error.busy = మరో తనిఖీ లేదా సైన్-ఇన్ జరుగుతోంది. కొద్దిసేపట్లో మళ్ళీ ప్రయత్నించండి.
 
 journal.window.sources.ha.error.cancelled = ఈ సైన్-ఇన్ ముగిసింది. కనెక్ట్ చేయడానికి మళ్ళీ ప్రారంభించండి.
 
@@ -5884,7 +5884,7 @@ journal.window.sources.ha.error.history = Home Assistantలో History ఎనే
 
 journal.window.sources.ha.error.large = ఒకేసారి చదవలేనంత ఎక్కువ చరిత్ర ఉంది.
 
-journal.window.sources.ha.error.login = సరిచూపులను కొనసాగించడానికి Home Assistantలో మళ్ళీ సైన్ ఇన్ చేయండి.
+journal.window.sources.ha.error.login = తనిఖీలను కొనసాగించడానికి Home Assistantలో మళ్ళీ సైన్ ఇన్ చేయండి.
 
 journal.window.sources.ha.error.response = మీ జర్నల్ చదవలేని సమాధానాన్ని Home Assistant పంపింది. మీ Home Assistant వెర్షన్‌ను సరిచూడండి.
 
@@ -5914,7 +5914,7 @@ journal.window.sources.lunchmoney.token = Lunch Money డెవలపర్ల �
 
 journal.window.sources.lunchmoney.choose = ఖాతాలను ఎంచుకోండి
 
-journal.window.sources.lunchmoney.history = మీరు ఎంచుకున్న ఖాతాల పూర్తి లావాదేవీ చరిత్ర కొత్తవి ముందుగా ఉండేలా మీ జర్నల్‌లోకి వస్తుంది. ఆ తర్వాత మీ జర్నల్ ప్రతి గంటకు సరిచూస్తుంది. Lunch Moneyలో మీరు తొలగించిన లావాదేవీలు మీ జర్నల్‌లో అలాగే ఉండవచ్చు.
+journal.window.sources.lunchmoney.history = మీరు ఎంచుకున్న ఖాతాల పూర్తి లావాదేవీ చరిత్ర కొత్తవి ముందుగా ఉండేలా మీ జర్నల్‌లోకి వస్తుంది. ఆ తర్వాత మీ జర్నల్ ప్రతి గంటకు తనిఖీ చేస్తుంది. Lunch Moneyలో మీరు తొలగించిన లావాదేవీలు మీ జర్నల్‌లో అలాగే ఉండవచ్చు.
 
 journal.window.sources.lunchmoney.cash = నగదు
 
@@ -5938,13 +5938,13 @@ journal.window.sources.lunchmoney.error.changed = ఈ టోకెన్ వే�
 
 journal.window.sources.lunchmoney.error.limited = కొద్దిసేపు ఆగమని Lunch Money మీ జర్నల్‌ను కోరింది. కొన్ని నిమిషాల తర్వాత మళ్ళీ ప్రయత్నించండి.
 
-journal.window.sources.lunchmoney.error.failed = సరిచూడడం పూర్తి కాలేదు. మీ కనెక్షన్‌ను సరిచూసి మళ్ళీ ప్రయత్నించండి.
+journal.window.sources.lunchmoney.error.failed = తనిఖీ పూర్తి కాలేదు. మీ కనెక్షన్‌ను సరిచూసి మళ్ళీ ప్రయత్నించండి.
 
 journal.window.sources.ha.name = Home Assistant
 
 journal.window.sources.ha.never = ఇంకా ఏమీ లేదు
 
-journal.window.sources.ha.no.devices = మద్దతు ఉన్న పరికరాలు ఇంకా లేవు. కనెక్ట్ అయిన తర్వాత, మీ జర్నల్ కొత్త పరికరాల కోసం స్వయంచాలకంగా సరిచూస్తుంది.
+journal.window.sources.ha.no.devices = మద్దతు ఉన్న పరికరాలు ఇంకా లేవు. కనెక్ట్ అయిన తర్వాత, మీ జర్నల్ కొత్త పరికరాల కోసం స్వయంచాలకంగా తనిఖీ చేస్తుంది.
 
 journal.window.sources.ha.off = డిస్‌కనెక్ట్ అయి ఉంది
 
@@ -5958,11 +5958,11 @@ journal.window.sources.ha.paused = పాజ్ అయి ఉంది
 
 journal.window.sources.ha.person = పేరున్న జోన్‌లతో సహా, ఈ వ్యక్తి లొకేషన్‌లోని మార్పులను మీ జర్నల్ సేవ్ చేస్తుంది. ఇది మిగతా అందరి లొకేషన్ చరిత్రను దాటవేస్తుంది.
 
-journal.window.sources.ha.range = గత పది రోజులతో ప్రారంభించడానికి దీన్ని ఖాళీగా ఉంచండి. ఇది నడుస్తున్నప్పుడు ప్రతి ఐదు నిమిషాలకు సరిచూస్తుంది. Home Assistant తక్కువ చరిత్రను ఉంచవచ్చు.
+journal.window.sources.ha.range = గత పది రోజులతో ప్రారంభించడానికి దీన్ని ఖాళీగా ఉంచండి. ఇది నడుస్తున్నప్పుడు ప్రతి ఐదు నిమిషాలకు తనిఖీ చేస్తుంది. Home Assistant తక్కువ చరిత్రను ఉంచవచ్చు.
 
 journal.window.sources.ha.recent = ఇటీవలి క్షణాలు
 
-journal.window.sources.ha.remove = డిస్‌కనెక్ట్ చేయడం కొత్త సరిచూపులను ఆపి, సేవ్ చేసిన క్షణాలను అలాగే ఉంచుతుంది. క్షణాన్ని తీసివేయడానికి, దాని రోజును తెరిచి, దాన్ని ట్రాష్‌కు తరలించండి.
+journal.window.sources.ha.remove = డిస్‌కనెక్ట్ చేయడం కొత్త తనిఖీలను ఆపి, సేవ్ చేసిన క్షణాలను అలాగే ఉంచుతుంది. క్షణాన్ని తీసివేయడానికి, దాని రోజును తెరిచి, దాన్ని ట్రాష్‌కు తరలించండి.
 
 journal.window.sources.ha.resume = కొనసాగించండి
 
@@ -5970,9 +5970,9 @@ journal.window.sources.ha.retry = మళ్ళీ ప్రయత్నించ
 
 journal.window.sources.ha.revoke = మీ జర్నల్ సైన్-ఇన్‌ను తీసివేసింది. మీ Home Assistant ప్రొఫైల్‌ను తెరిచి, భద్రత కింద యాక్సెస్‌ను రివోక్ చేయండి.
 
-journal.window.sources.ha.since = సరిచూపు ప్రారంభం
+journal.window.sources.ha.since = ఈ తేదీ నుంచి తనిఖీ
 
-journal.window.sources.ha.through = ఇప్పటివరకు సరిచూసింది
+journal.window.sources.ha.through = ఈ తేదీ వరకు తనిఖీ అయింది
 
 journal.window.sources.ha.trust = నేను ఈ ఇంటి నెట్‌వర్క్‌ను నమ్ముతున్నాను. HTTPతో, ట్రాఫిక్‌ను చదవగలిగే ఎవరైనా నాలాగా సైన్ ఇన్ చేసి, నా పరికరాలను నియంత్రించవచ్చు.
 
@@ -5984,7 +5984,7 @@ journal.window.sources.ha.waiting = సైన్ ఇన్ పూర్తి �
 
 journal.window.sources.ha.who = మీరు ఏ వ్యక్తి?
 
-journal.window.sources.ha.working = Home Assistantను సరిచూస్తోంది…
+journal.window.sources.ha.working = Home Assistantను తనిఖీ చేస్తోంది…
 
 journal.window.sources.lede.when.your.devices.last.added.something = మీ పరికరాలు చివరిసారిగా మీ జర్నల్‌కు ఏదైనా చేర్చిన సమయం.
 
@@ -6382,7 +6382,7 @@ journal.window.sources.photos.row.scan.paused = మొత్తం { $total } �
 
 journal.window.sources.photos.row.scan.paused.nodevice = మొత్తం { $total } అంశాల్లో { $checked } వద్ద స్కాన్ పాజ్ అయింది. మీ లైబ్రరీని మళ్ళీ స్కాన్ చేయడానికి solstone యాప్‌ను మళ్ళీ తెరవండి.
 
-journal.window.sources.photos.row.scanning = యాప్ మీ లైబ్రరీని స్కాన్ చేస్తోంది: మొత్తం { $total } అంశాల్లో { $checked } సరిచూసింది. మీ లైబ్రరీ నుండి ఇంకా ఫోటోలేవీ తీసుకురాలేదు.
+journal.window.sources.photos.row.scanning = యాప్ మీ లైబ్రరీని స్కాన్ చేస్తోంది: మొత్తం { $total } అంశాల్లో తనిఖీ అయినవి: { $checked }. మీ లైబ్రరీ నుండి ఇంకా ఫోటోలేవీ తీసుకురాలేదు.
 
 journal.window.sources.photos.row.scanning.empty = మీ లైబ్రరీని స్కాన్ చేస్తోంది. మీ లైబ్రరీ నుండి ఇంకా ఫోటోలేవీ తీసుకురాలేదు.
 
@@ -6480,7 +6480,7 @@ journal.window.sources.photos.widen.intro = మీ లైబ్రరీలో �
 
 journal.window.sources.photos.widen.total = మొత్తం { $count }
 
-journal.window.sources.plaud.disconnect.modal.body = ఇది మీ { $plaud } సైన్-ఇన్‌ను క్లియర్ చేసి, తర్వాతి సరిచూపులను ఆపుతుంది. ఇప్పటికే మీ జర్నల్‌లో ఉన్న రికార్డింగ్‌లు అలాగే ఉంటాయి.
+journal.window.sources.plaud.disconnect.modal.body = ఇది మీ { $plaud } సైన్-ఇన్‌ను క్లియర్ చేసి, తర్వాతి తనిఖీలను ఆపుతుంది. ఇప్పటికే మీ జర్నల్‌లో ఉన్న రికార్డింగ్‌లు అలాగే ఉంటాయి.
 
 journal.window.sources.plaud.disconnect.modal.title = { $plaud } డిస్‌కనెక్ట్ చేయాలా?
 
@@ -6635,7 +6635,7 @@ journal.window.sources.syncs.heading = సింక్‌లు
 
 journal.window.sources.syncs.last.added = చివరిసారి చేర్చింది { $when }
 
-journal.window.sources.syncs.last.checked = చివరిసారి సరిచూసింది { $when }
+journal.window.sources.syncs.last.checked = చివరిసారి తనిఖీ చేసింది { $when }
 
 journal.window.sources.syncs.lede = మీ జర్నల్‌లోకి అంశాలను తెచ్చే కనెక్షన్‌లు.
 
@@ -6667,7 +6667,7 @@ journal.window.sources.waiting.heading.check = దిగుమతులు
 
 journal.window.sources.waiting.lede = శ్రద్ధ అవసరమైన సింక్‌లు, సమీక్ష కోసం వేచి ఉన్న దిగుమతులు, సాగుతున్న అప్‌లోడ్‌లు.
 
-journal.window.sources.waiting.load.failed = ప్రస్తుతం వేచి ఉన్న దిగుమతులను సరిచూడలేకపోయింది.
+journal.window.sources.waiting.load.failed = ప్రస్తుతం వేచి ఉన్న దిగుమతులను తనిఖీ చేయలేకపోయింది.
 
 journal.window.sources.waiting.repair.expiring = { $source } కీ గడువు త్వరలో ముగుస్తుంది
 
@@ -6683,7 +6683,7 @@ journal.window.sources.waiting.staged.title.generic = సమీక్ష కో�
 
 journal.window.sources.waiting.upload.action = దిగుమతులు తెరవండి
 
-journal.window.sources.waiting.upload.checking = సరిచూస్తోంది: { $name }
+journal.window.sources.waiting.upload.checking = తనిఖీ చేస్తోంది: { $name }
 
 journal.window.sources.waiting.upload.from = మీ { $device } పరికరం నుండి
 
@@ -6808,7 +6808,7 @@ journal.window.system.health.index.check.overdue = రోజువారీ స�
 
 journal.window.system.health.index.classification.stalled = కొన్ని పాత ఎంట్రీలను సెర్చ్ మీ ఫాసెట్‌లలో వర్గీకరించడం ఆపేసింది. రిపేర్ అవసరం.
 
-journal.window.system.health.index.damage.check = సెర్చ్ ఇండెక్స్‌లో సమస్య కనిపించింది. దాన్ని సరిచూస్తోంది.
+journal.window.system.health.index.damage.check = సెర్చ్ ఇండెక్స్‌లో సమస్య కనిపించింది. దాన్ని తనిఖీ చేస్తోంది.
 
 journal.window.system.health.index.failed.deletions = తీసివేసిన కొన్ని ఎంట్రీలను సెర్చ్ నుంచి తీసివేయలేకపోయింది.
 
@@ -6818,7 +6818,7 @@ journal.window.system.health.index.newer.generation = చివరిసార�
 
 journal.window.system.health.index.ok = మీ జర్నల్‌లోని మార్పులన్నీ సెర్చ్‌లో చేరాయి.
 
-journal.window.system.health.index.queued.unavailable = సెర్చ్ ఇప్పుడు వరుసలో ఉన్న అప్‌డేట్‌లను సరిచూడలేకపోతోంది.
+journal.window.system.health.index.queued.unavailable = సెర్చ్ ఇప్పుడు వరుసలో ఉన్న అప్‌డేట్‌లను తనిఖీ చేయలేకపోతోంది.
 
 journal.window.system.health.index.repair = సెర్చ్ అప్‌డేట్ కావడం ఆగిపోయింది. రిపేర్ అవసరం.
 
@@ -6936,7 +6936,7 @@ journal.window.settings.spoken.readiness.downloading.received.only = మీ జ�
 
 journal.window.settings.spoken.readiness.downloading.preparing = మీ జర్నల్ కంప్యూటర్‌లో { $language } మాటల ఫైళ్లు సిద్ధమవుతున్నాయి.
 
-journal.window.settings.spoken.readiness.verifying = మీ జర్నల్ కంప్యూటర్‌లో { $language } మాటల ఫైళ్లను సరిచూస్తోంది.
+journal.window.settings.spoken.readiness.verifying = మీ జర్నల్ కంప్యూటర్‌లో { $language } మాటల ఫైళ్లను తనిఖీ చేస్తోంది.
 
 journal.window.settings.spoken.readiness.offline = మీ జర్నల్ కంప్యూటర్ updates.solstone.appతో కనెక్ట్ కాలేకపోయింది కాబట్టి { $language } డౌన్‌లోడ్ పాజ్ అయింది ({ $saved } సేవ్ అయింది). ఇది ఆటోమేటిక్‌గా మళ్ళీ ప్రయత్నిస్తుంది.
 
@@ -6962,7 +6962,7 @@ journal.window.settings.spoken.readiness.unsupported.language.follow.dark = ఈ 
 
 journal.window.settings.spoken.readiness.lane.disabled = మాటల ట్రాన్స్క్రిప్షన్ ప్రస్తుతం యాక్టివ్‌లో లేదు. మాటల ట్రాన్స్క్రిప్షన్ యాక్టివ్ అయ్యే వరకు { $language } భాషకు సెట్ చేసిన రికార్డింగ్‌లు వేచి ఉంటాయి.
 
-journal.window.settings.spoken.readiness.unknown = మీ జర్నల్ కంప్యూటర్‌లో { $language } మాటల ఫైళ్లు సిద్ధంగా ఉన్నాయో లేదో ఇప్పుడు సరిచూడలేకపోయింది.
+journal.window.settings.spoken.readiness.unknown = మీ జర్నల్ కంప్యూటర్‌లో { $language } మాటల ఫైళ్లు సిద్ధంగా ఉన్నాయో లేదో ఇప్పుడు తనిఖీ చేయలేకపోయింది.
 
 journal.window.settings.spoken.readiness.waiting.count = { $count ->
     [one] 1 రికార్డింగ్ { $language } ట్రాన్స్క్రిప్షన్ కోసం వేచి ఉంది.
@@ -7009,7 +7009,7 @@ journal.window.settings.speech.packs.state.downloading.received.only = డౌన
 
 journal.window.settings.speech.packs.state.downloading.preparing = ఫైళ్లను సిద్ధం చేస్తోంది…
 
-journal.window.settings.speech.packs.state.verifying = ఫైళ్లను సరిచూస్తోంది…
+journal.window.settings.speech.packs.state.verifying = ఫైళ్లను తనిఖీ చేస్తోంది…
 
 journal.window.settings.speech.packs.state.offline = పాజ్ అయింది · updates.solstone.appతో కనెక్ట్ కాలేకపోయింది ({ $saved } సేవ్ అయింది; ఆటోమేటిక్‌గా మళ్ళీ ప్రయత్నిస్తోంది)
 
@@ -7029,7 +7029,7 @@ journal.window.settings.speech.packs.state.installed.updating = ఇన్‌స�
 
 journal.window.settings.speech.packs.state.installed.updating.received.only = ఇన్‌స్టాల్ అయింది · మీ జర్నల్ కంప్యూటర్‌లో { $disk_used } · ఆఫ్‌లైన్‌లో పని చేస్తుంది (అప్‌డేట్ డౌన్‌లోడ్ అవుతోంది · { $received } డౌన్‌లోడ్ అయింది)
 
-journal.window.settings.speech.packs.state.installed.verifying = ఇన్‌స్టాల్ అయింది · మీ జర్నల్ కంప్యూటర్‌లో { $disk_used } · ఆఫ్‌లైన్‌లో పని చేస్తుంది (అప్‌డేట్‌ను సరిచూస్తోంది…)
+journal.window.settings.speech.packs.state.installed.verifying = ఇన్‌స్టాల్ అయింది · మీ జర్నల్ కంప్యూటర్‌లో { $disk_used } · ఆఫ్‌లైన్‌లో పని చేస్తుంది (అప్‌డేట్‌ను తనిఖీ చేస్తోంది…)
 
 journal.window.settings.speech.packs.state.installed.update.failed = ఇన్‌స్టాల్ అయింది · మీ జర్నల్ కంప్యూటర్‌లో { $disk_used } · ఆఫ్‌లైన్‌లో పని చేస్తుంది (అప్‌డేట్ పూర్తి కాలేకపోయింది; సిద్ధంగా ఉన్నప్పుడు మళ్ళీ ప్రయత్నించండి)
 
@@ -7243,13 +7243,13 @@ journal.window.sources.folders.photos.ready.upgraded.nodevice = ఈ ఫోల్
 journal.window.sources.folders.photos.scan.heading = ఫోటో వివరాలను స్కాన్ చేస్తోంది
 
 journal.window.sources.folders.photos.scan.progress = { $quantity ->
-        [one] మొత్తం 1 అంశంలో { $checked } సరిచూసింది
-       *[other] మొత్తం { $total } అంశాలలో { $checked } సరిచూసింది
+        [one] మొత్తం 1 అంశంలో తనిఖీ అయినవి: { $checked }
+       *[other] మొత్తం { $total } అంశాలలో తనిఖీ అయినవి: { $checked }
     }
 
 journal.window.sources.folders.photos.scan.progress.counting = { $quantity ->
-        [one] ఇప్పటివరకు 1 అంశాన్ని సరిచూసింది
-       *[other] ఇప్పటివరకు { $checked } అంశాలను సరిచూసింది
+        [one] ఇప్పటివరకు 1 అంశాన్ని తనిఖీ చేసింది
+       *[other] ఇప్పటివరకు { $checked } అంశాలను తనిఖీ చేసింది
     }
 
 journal.window.sources.folders.photos.scan.progress.empty = ఫోటో స్కాన్ స్టార్ట్ అవుతోంది…
@@ -7258,9 +7258,9 @@ journal.window.sources.folders.photos.scan.paused = { $device } పరికర�
 
 journal.window.sources.folders.photos.scan.paused.nodevice = ఫోల్డర్ స్కాన్ పాజ్ అయింది. ఈ ఫోల్డర్ ఉన్న పరికరంలోని solstone యాప్‌లో కొనసాగించండి.
 
-journal.window.sources.folders.photos.scan.note.fresh = ప్రస్తుతం ఫోటో వివరాలను మాత్రమే సరిచూస్తోంది. మీరు ఎంచుకునే వరకు ఫోటోలేవీ రావు.
+journal.window.sources.folders.photos.scan.note.fresh = ప్రస్తుతం ఫోటో వివరాలను మాత్రమే తనిఖీ చేస్తోంది. మీరు ఎంచుకునే వరకు ఫోటోలేవీ రావు.
 
-journal.window.sources.folders.photos.scan.note.rescan = కొత్తగా చేరిన లేదా మారిన ఫోటోల కోసం సరిచూస్తోంది. మీ ప్రస్తుత ఫోటోలు, ఎంపికలు అలాగే ఉంటాయి.
+journal.window.sources.folders.photos.scan.note.rescan = కొత్తగా చేరిన లేదా మారిన ఫోటోల కోసం తనిఖీ చేస్తోంది. మీ ప్రస్తుత ఫోటోలు, ఎంపికలు అలాగే ఉంటాయి.
 
 journal.window.sources.folders.photos.choose.lede = స్కాన్ పూర్తయింది. మీరు ఎంచుకునే వరకు ఫోటోలేవీ రావు.
 
@@ -7462,7 +7462,7 @@ journal.window.sources.folders.photos.fact.device = పరికరం
 
 journal.window.sources.folders.photos.fact.last.added = చివరిగా చేర్చిన ఫోటో
 
-journal.window.sources.folders.photos.fact.last.checked = చివరిసారి సరిచూసింది
+journal.window.sources.folders.photos.fact.last.checked = చివరిసారి తనిఖీ చేసింది
 
 journal.window.sources.folders.photos.fact.originals = అసలు ప్రతులు
 
@@ -7690,11 +7690,11 @@ journal.window.sources.bluesky.row.syncing.open = { $account }: ఇప్పట�
 
 journal.window.sources.bluesky.row.syncing.link = పాత చరిత్ర పురోగతిని స్థితిలో చూడండి
 
-journal.window.sources.bluesky.row.empty = { $account } · 0 అంశాలు · చివరిసారి సరిచూసింది { $when }
+journal.window.sources.bluesky.row.empty = { $account } · 0 అంశాలు · చివరిసారి తనిఖీ చేసింది { $when }
 
-journal.window.sources.bluesky.row.steady.one = { $account } · మీ జర్నల్‌లో { $count } అంశాలు · చివరిసారి సరిచూసింది { $when }
+journal.window.sources.bluesky.row.steady.one = { $account } · మీ జర్నల్‌లో { $count } అంశాలు · చివరిసారి తనిఖీ చేసింది { $when }
 
-journal.window.sources.bluesky.row.steady.many = { $accounts } ఖాతాలు · మీ జర్నల్‌లో { $count } అంశాలు · చివరిసారి సరిచూసింది { $when }
+journal.window.sources.bluesky.row.steady.many = { $accounts } ఖాతాలు · మీ జర్నల్‌లో { $count } అంశాలు · చివరిసారి తనిఖీ చేసింది { $when }
 
 journal.window.sources.bluesky.row.paused = { $account } పాజ్ అయి ఉంది. ఇప్పటికే మీ జర్నల్‌లో ఉన్న అంశాలు అలాగే ఉంటాయి.
 
@@ -7834,7 +7834,7 @@ journal.window.sources.bluesky.confirm.range.future = ఇకపై నుండ�
 
 journal.window.sources.bluesky.confirm.range.future.sub = మీరు నిర్ధారించిన క్షణం నుండి ప్రారంభమవుతుంది; పాతవి, వెనుక తేదీ ఉన్న అంశాలు మినహాయించబడతాయి
 
-journal.window.sources.bluesky.confirm.host.limit = మీ ఖాతా హోస్ట్ ప్రస్తుతం ఉన్నవాటిని మాత్రమే ఉంచుతుంది. మొదటిసారి చదవడానికి ముందే తొలగించిన పోస్ట్‌లు, లైక్ తీసివేసిన అంశాలు, సరిచూపుల మధ్య జరిగిన మునుపటి మార్పులను తిరిగి పొందలేము.
+journal.window.sources.bluesky.confirm.host.limit = మీ ఖాతా హోస్ట్ ప్రస్తుతం ఉన్నవాటిని మాత్రమే ఉంచుతుంది. మొదటిసారి చదవడానికి ముందే తొలగించిన పోస్ట్‌లు, లైక్ తీసివేసిన అంశాలు, తనిఖీల మధ్య జరిగిన మునుపటి మార్పులను తిరిగి పొందలేము.
 
 journal.window.sources.bluesky.confirm.est.heading = ఈ ఎంపికతో ప్రాసెస్ అయ్యేవి
 
@@ -7892,13 +7892,13 @@ journal.window.sources.bluesky.state.ratelimit = మీ ఖాతా హోస�
 
 journal.window.sources.bluesky.state.ratelimit.plain = మీ ఖాతా హోస్ట్ మీ జర్నల్‌ను వేగం తగ్గించమని కోరింది. అది ఆటోమేటిక్‌గా కొనసాగుతుంది.
 
-journal.window.sources.bluesky.state.offline = చివరిసారి సరిచూసినప్పుడు { $pds } హోస్ట్‌తో కనెక్ట్ కాలేకపోయింది. అది అందుబాటులోకి వచ్చినప్పుడు మీ జర్నల్ మళ్ళీ ప్రయత్నిస్తుంది.
+journal.window.sources.bluesky.state.offline = చివరిసారి తనిఖీ చేసినప్పుడు { $pds } హోస్ట్‌తో కనెక్ట్ కాలేకపోయింది. అది అందుబాటులోకి వచ్చినప్పుడు మీ జర్నల్ మళ్ళీ ప్రయత్నిస్తుంది.
 
 journal.window.sources.bluesky.state.paused = ఈ ఖాతా పాజ్ అయి ఉంది. కొత్తవి ఏవీ రావడం లేదు; ఇప్పటికే మీ జర్నల్‌లో ఉన్న అంశాలు అలాగే ఉంటాయి.
 
-journal.window.sources.bluesky.state.attn.host = ఇటీవలి సరిచూపుల్లో { $pds } హోస్ట్‌తో కనెక్ట్ కాలేకపోయింది. కొత్తవి ఏవీ రావడం లేదు; ఇప్పటికే మీ జర్నల్‌లో ఉన్న అంశాలు అలాగే ఉంటాయి.
+journal.window.sources.bluesky.state.attn.host = ఇటీవలి తనిఖీల్లో { $pds } హోస్ట్‌తో కనెక్ట్ కాలేకపోయింది. కొత్తవి ఏవీ రావడం లేదు; ఇప్పటికే మీ జర్నల్‌లో ఉన్న అంశాలు అలాగే ఉంటాయి.
 
-journal.window.sources.bluesky.state.attn.host.short = ఇటీవలి సరిచూపుల్లో { $pds } హోస్ట్‌తో కనెక్ట్ కాలేకపోయింది.
+journal.window.sources.bluesky.state.attn.host.short = ఇటీవలి తనిఖీల్లో { $pds } హోస్ట్‌తో కనెక్ట్ కాలేకపోయింది.
 
 journal.window.sources.bluesky.state.attn.account = { $account } కోసం పబ్లిక్ రికార్డ్‌లను దాని హోస్ట్ నుండి చదవలేకపోయింది. ఆ ఖాతా ప్రస్తుత హోస్ట్‌లో యాక్టివ్‌గా, అందుబాటులో ఉందో సరిచూడండి లేదా ఖాతాను మళ్ళీ ధృవీకరించండి. ఇప్పటికే మీ జర్నల్‌లో ఉన్న అంశాలు అలాగే ఉంటాయి.
 
@@ -7910,7 +7910,7 @@ journal.window.sources.bluesky.fact.counts = పోస్ట్‌లు ({ $pos
 
 journal.window.sources.bluesky.fact.bringing = తీసుకొస్తున్నవి
 
-journal.window.sources.bluesky.fact.last.check = చివరి విజయవంతమైన సరిచూపు
+journal.window.sources.bluesky.fact.last.check = చివరి విజయవంతమైన తనిఖీ
 
 journal.window.sources.bluesky.fact.last.check.none = ఇంకా పూర్తి కాలేదు
 
@@ -7920,7 +7920,7 @@ journal.window.sources.bluesky.fact.removed.val = { $count } అంశాలు 
 
 journal.window.sources.bluesky.fact.since = { $date } నుండి
 
-journal.window.sources.bluesky.action.check = ఇప్పుడు సరిచూడండి
+journal.window.sources.bluesky.action.check = ఇప్పుడు తనిఖీ చేయండి
 
 journal.window.sources.bluesky.action.change = స్వీకరించేవి మార్చండి
 
@@ -7948,7 +7948,7 @@ journal.window.sources.bluesky.disc.safe.one = { $account } నుండి ఇ�
 
 journal.window.sources.bluesky.disc.safe.many = { $account } నుండి ఇప్పటికే తీసుకొచ్చినదంతా మీ జర్నల్‌లో అలాగే ఉంటుంది, మీ ఇతర కనెక్ట్ చేసిన ఖాతాలపై ఎలాంటి ప్రభావం ఉండదు.
 
-journal.window.sources.bluesky.disc.changes = కొత్త పోస్ట్‌లు, వ్యాసాలు, ప్రతిస్పందనల కోసం { $account } ఖాతాను సరిచూడడం మీ జర్నల్ ఆపివేస్తుంది. అనుభవాలను పంచుకోవడం వేరుగా ఉంటుంది, దానిపై ఎలాంటి ప్రభావం ఉండదు.
+journal.window.sources.bluesky.disc.changes = కొత్త పోస్ట్‌లు, వ్యాసాలు, ప్రతిస్పందనల కోసం { $account } ఖాతాను తనిఖీ చేయడం మీ జర్నల్ ఆపివేస్తుంది. అనుభవాలను పంచుకోవడం వేరుగా ఉంటుంది, దానిపై ఎలాంటి ప్రభావం ఉండదు.
 
 journal.window.sources.bluesky.disc.reopen = ఈ ఖాతాను మీరు తర్వాత ఎప్పుడైనా మళ్ళీ కనెక్ట్ చేయవచ్చు.
 
@@ -8106,7 +8106,7 @@ journal.window.sources.email.steady.fact.connected.microsoft.sub = మెయి�
 
 journal.window.sources.email.microsoft.steady.boundary1 = ఇప్పటికే మీ జర్నల్‌లోని ఈమెయిల్‌ను Outlookలో తొలగిస్తే మీ మెయిల్‌బాక్స్ సింక్ అయినప్పుడు అది జర్నల్ ట్రాష్ వాడకుండా తీసివేయబడుతుంది. దాన్ని వెనక్కి తీసుకురావడానికి Outlookలో ఇంకా ఉన్నప్పుడే Outlookలో రీస్టోర్ చేయండి.
 
-journal.window.sources.email.microsoft.steady.check.started = కొత్త సందేశాల కోసం Outlookను సరిచూస్తోంది.
+journal.window.sources.email.microsoft.steady.check.started = కొత్త సందేశాల కోసం Outlookను తనిఖీ చేస్తోంది.
 
 journal.window.sources.email.microsoft.runs.modal.body = { $quantity ->
         [one] ఇది { $date } నాటి సింక్ నుండి 1 ఈమెయిల్ సందేశాన్ని మీ జర్నల్ ట్రాష్‌కు తరలిస్తుంది. Outlookలో ఏదీ మారదు. సందేశాలు తుడిచివేసే వరకు ట్రాష్‌లో వేచి ఉంటాయి. అప్పటి వరకు వాటిని రీస్టోర్ చేయవచ్చు. తొలగించిన సందేశాలు తర్వాతి సింక్‌లో తిరిగి రావు.
@@ -8187,7 +8187,7 @@ journal.window.settings.ocr.packs.state.downloading.preparing = మీ జర్
 journal.window.settings.ocr.packs.state.downloading.received.only = మీ జర్నల్ కంప్యూటర్‌లో { $language } స్క్రీన్, PDF టెక్స్ట్ ఫైల్‌లు డౌన్‌లోడ్ అవుతున్నాయి ({ $received } డౌన్‌లోడ్ అయింది).
 journal.window.settings.ocr.packs.state.failed = మీ జర్నల్ కంప్యూటర్‌లో { $language } స్క్రీన్, PDF టెక్స్ట్ ఫైల్‌లను సిద్ధం చేయడం సాధ్యం కాలేదు.
 journal.window.settings.ocr.packs.state.low.disk = మీ జర్నల్ కంప్యూటర్‌లో { $language } స్క్రీన్, PDF టెక్స్ట్ ఫైల్‌లకు సుమారు { $required } ఖాళీ చోటు అవసరం (ప్రస్తుతం { $free } ఖాళీ ఉంది).
-journal.window.settings.ocr.packs.state.low.disk.unknown.free = మీ జర్నల్ కంప్యూటర్‌లో ఖాళీ చోటు సరిచూడడం సాధ్యం కాలేదు; { $language } స్క్రీన్, PDF టెక్స్ట్ ఫైల్‌లకు సుమారు { $required } ఖాళీ చోటు అవసరం.
+journal.window.settings.ocr.packs.state.low.disk.unknown.free = మీ జర్నల్ కంప్యూటర్‌లో ఖాళీ చోటు తనిఖీ చేయడం సాధ్యం కాలేదు; { $language } స్క్రీన్, PDF టెక్స్ట్ ఫైల్‌లకు సుమారు { $required } ఖాళీ చోటు అవసరం.
 journal.window.settings.ocr.packs.state.not.installed.auto = { $language } స్క్రీన్, PDF టెక్స్ట్ ఫైల్‌లు ఇంకా మీ జర్నల్ కంప్యూటర్‌లో ఇన్‌స్టాల్ కాలేదు (సుమారు { $size }).
 journal.window.settings.ocr.packs.state.not.installed.manual = { $language } స్క్రీన్, PDF టెక్స్ట్ ఫైల్‌లు ఇంకా మీ జర్నల్ కంప్యూటర్‌లో ఇన్‌స్టాల్ కాలేదు (సుమారు { $size }).
 journal.window.settings.ocr.packs.state.offline = పాజ్ అయింది: మీ జర్నల్ కంప్యూటర్ updates.solstone.app తో కనెక్ట్ కాలేకపోయింది ({ $saved } సేవ్ అయింది). ఇది ఆటోమేటిక్‌గా మళ్ళీ ప్రయత్నిస్తుంది.
@@ -8196,8 +8196,8 @@ journal.window.settings.ocr.packs.state.offline.manual.zero.saved = పాజ్
 journal.window.settings.ocr.packs.state.offline.zero.saved = పాజ్ అయింది: మీ జర్నల్ కంప్యూటర్ updates.solstone.app తో కనెక్ట్ కాలేకపోయింది. ఇది ఆటోమేటిక్‌గా మళ్ళీ ప్రయత్నిస్తుంది.
 journal.window.settings.ocr.packs.state.ready = మీ జర్నల్ కంప్యూటర్‌లో సిద్ధంగా ఉంది ({ $disk_used }). { $language } స్క్రీన్ టెక్స్ట్, స్కాన్ చేసిన PDFల కోసం ఆఫ్‌లైన్‌లో పని చేస్తుంది.
 journal.window.settings.ocr.packs.state.removed = ఈ జర్నల్‌లో { $language } స్క్రీన్, PDF టెక్స్ట్ ఫైల్‌లు ఆఫ్ అయ్యాయి.
-journal.window.settings.ocr.packs.state.unknown = మీ జర్నల్ కంప్యూటర్‌లోని { $language } స్క్రీన్, PDF టెక్స్ట్ ఫైల్‌లను ఇప్పుడు సరిచూడడం సాధ్యం కాలేదు.
-journal.window.settings.ocr.packs.state.verifying = మీ జర్నల్ కంప్యూటర్‌లోని { $language } స్క్రీన్, PDF టెక్స్ట్ ఫైల్‌లను సరిచూస్తోంది…
+journal.window.settings.ocr.packs.state.unknown = మీ జర్నల్ కంప్యూటర్‌లోని { $language } స్క్రీన్, PDF టెక్స్ట్ ఫైల్‌లను ఇప్పుడు తనిఖీ చేయడం సాధ్యం కాలేదు.
+journal.window.settings.ocr.packs.state.verifying = మీ జర్నల్ కంప్యూటర్‌లోని { $language } స్క్రీన్, PDF టెక్స్ట్ ఫైల్‌లను తనిఖీ చేస్తోంది…
 journal.window.settings.ocr.packs.state.waiting.metered = మీ జర్నల్ కంప్యూటర్‌లో డేటా వినియోగాన్ని లెక్కించే కనెక్షన్‌లో పాజ్ అయింది (సుమారు { $size }).
 journal.window.settings.ocr.packs.title = { $language } స్క్రీన్, PDF టెక్స్ట్
 journal.window.settings.trash.erase.after.autosave = ఆటోమేటిక్‌గా సేవ్ అవుతుంది
@@ -8313,7 +8313,7 @@ journal.window.atmosphere.existing.signin.title = ఉన్న చోటనే �
 journal.window.atmosphere.existing.title = మీ ఖాతాతో ఏమి చేయాలనుకుంటున్నారు?
 journal.window.atmosphere.expired = మీ నిర్ధారణ గడువు అయింది లేదా ఏదో మారింది. వివరాలను మళ్ళీ సమీక్షించండి.
 journal.window.atmosphere.failed = మీ జర్నల్ ఈ దశను పూర్తి చేయడం సాధ్యం కాలేదు. మళ్ళీ ప్రయత్నించే ముందు ప్రస్తుత స్థితిని సరిచూడండి.
-journal.window.atmosphere.handle.check.cta = అందుబాటులో ఉందో సరిచూడండి
+journal.window.atmosphere.handle.check.cta = అందుబాటులో ఉందో తనిఖీ చేయండి
 journal.window.atmosphere.handle.input.domain.label = డొమైన్ లేదా సబ్‌డొమైన్
 journal.window.atmosphere.handle.input.sme.label = ఎంచుకున్న పేరు
 journal.window.atmosphere.handle.lead = ఇతరులు మిమ్మల్ని కనుగొనేందుకూ, Atmosphere యాప్‌లలో మీరు సైన్ ఇన్ చేసేందుకూ మీ హ్యాండిల్ ఉపయోగపడుతుంది. మీ శాశ్వత ID పోకుండా దీన్ని ఎప్పుడైనా మార్చవచ్చు.
@@ -8333,7 +8333,7 @@ journal.window.atmosphere.handle.state.unavailable = @{ $handle } అందు�
 journal.window.atmosphere.handle.title = మీ హ్యాండిల్ ఎంచుకోండి
 journal.window.atmosphere.inactive = ఈ సర్వర్‌లో మీ Atmosphere ఖాతా యాక్టివ్‌గా లేదు. మళ్ళీ స్టార్ట్ చేసే ముందు మీ తరలింపును సరిచూడండి.
 journal.window.atmosphere.invalid.domain = alice.example వంటి మీకు చెందిన డొమైన్‌ను ఎంటర్ చేయండి.
-journal.window.atmosphere.loading = Atmosphere సరిచూస్తోంది…
+journal.window.atmosphere.loading = Atmosphere‌ను తనిఖీ చేస్తోంది…
 journal.window.atmosphere.migrate.in.awaiting.activation = https://{ $server_host } కు మారడం సంతకం చేయబడింది, పూర్తి చేయడానికి మీ Atmosphere సర్వర్‌ను ఇంకా ఆన్ చేయాల్సి ఉంది. మీ పాత హోస్ట్‌లో కొత్త పోస్ట్‌లను ప్రచురించకండి. మీ జర్నల్‌లో మారడాన్ని పూర్తి చేయండి.
 journal.window.atmosphere.migrate.in.complete = తరలింపు పూర్తయింది. మీ శాశ్వత ID అలాగే ఉంది. Bluesky, ఇతర Atmosphere యాప్‌లలో https://{ $server_host } వద్ద మళ్ళీ సైన్ ఇన్ చేయండి, అవసరమైతే యాప్ పాస్‌వర్డ్‌లు లేదా పాస్‌కీలను సెటప్ చేయండి (అవి మీ పాత హోస్ట్ నుండి బదిలీ కావు).
 journal.window.atmosphere.migrate.in.cta.activate = మారడాన్ని పూర్తి చేయండి
@@ -8384,7 +8384,7 @@ journal.window.atmosphere.reach.sme.waiting.body = సేవల పోర్ట�
 journal.window.atmosphere.reach.sme.waiting.open = సేవల పోర్టల్‌లో కొనసాగించండి
 journal.window.atmosphere.reach.sme.waiting.title = solstone.me ను అనుమతించడానికి మీ కోసం వేచి ఉంది
 journal.window.atmosphere.reach.title = Atmosphere యాప్‌లు మీ జర్నల్‌ను ఎలా చేరతాయి
-journal.window.atmosphere.reach.tunnel.check.cta = అందుబాటును సరిచూడండి
+journal.window.atmosphere.reach.tunnel.check.cta = అందుబాటును తనిఖీ చేయండి
 journal.window.atmosphere.reach.tunnel.desc = మీ సొంత డొమైన్‌లోని స్థిరమైన పబ్లిక్ HTTPS చిరునామాను మీ జర్నల్‌కు మళ్ళించండి. ఏ విధంగానైనా మీ జర్నల్ మీ పర్సనల్ డేటా సర్వర్‌గానే ఉంటుంది.
 journal.window.atmosphere.reach.tunnel.host.label = మీ పబ్లిక్ HTTPS హోస్ట్‌నేమ్
 journal.window.atmosphere.reach.tunnel.host.placeholder = pds.alice.example
@@ -8395,7 +8395,7 @@ journal.window.atmosphere.reach.tunnel.unreachable = https://{ $tunnel_host } �
 journal.window.atmosphere.reach.tunnel.wrong.cert = https://{ $tunnel_host } ఇచ్చిన సర్టిఫికెట్ { $tunnel_host } తో సరిపోలడం లేదు. మీ రూటింగ్, సర్టిఫికెట్ సరిచూసి మళ్ళీ ప్రయత్నించండి.
 journal.window.atmosphere.reckey.step.title = మీ Atmosphere గుర్తింపును రక్షించుకోండి
 journal.window.atmosphere.recovery.key.cta.backup.settings = ఎన్‌క్రిప్ట్ చేసిన బ్యాకప్ తెరవండి
-journal.window.atmosphere.refresh = మళ్ళీ సరిచూడండి
+journal.window.atmosphere.refresh = మళ్ళీ తనిఖీ చేయండి
 journal.window.atmosphere.restore.file = మీ జర్నల్ ఫోల్డర్‌లోని బ్యాకప్ ఫైల్ పేరు
 journal.window.atmosphere.review.reason = ఈ పేరు మీకు ఎందుకు సరైనది?
 journal.window.atmosphere.review.sent = సమీక్ష అభ్యర్థన { $ticket } అందింది. మీ పేరు { $deadline } వరకు ఉంచబడింది.
@@ -8417,12 +8417,12 @@ journal.window.atmosphere.stop.confirm.title = Atmosphere సర్వ్ చే
 journal.window.atmosphere.stop.receipt = Atmosphere సర్వ్ చేయడం ఆగింది. మీ జర్నల్ మారలేదు. మీరు ఎప్పుడైనా దీన్ని మళ్ళీ స్టార్ట్ చేయవచ్చు.
 journal.window.atmosphere.stopped = మీ సర్వర్ ఆఫ్‌లైన్‌లో ఉంది.
 journal.window.atmosphere.transfer.code = బదిలీ కోడ్ చూపండి
-journal.window.atmosphere.transfer.empty = బదిలీ కోడ్ ఏదీ వేచి లేదు. కొత్త హోస్ట్ నుండి లేదా బదిలీ పేజీ నుండి ఒకటి అభ్యర్థించి, మళ్ళీ సరిచూడండి.
+journal.window.atmosphere.transfer.empty = బదిలీ కోడ్ ఏదీ వేచి లేదు. కొత్త హోస్ట్ నుండి లేదా బదిలీ పేజీ నుండి ఒకటి అభ్యర్థించి, మళ్ళీ తనిఖీ చేయండి.
 journal.window.atmosphere.transfer.warning = మీరు మీ శాశ్వత ID ను తరలించమని అడిగి, కొత్త హోస్ట్‌ను సరిచూసి ఉంటేనే ఈ కోడ్‌ను ఎంటర్ చేయండి. ఈ కోడ్‌తో పాటు మీ Atmosphere ఖాతాకు యాక్సెస్ ఉన్న ఎవరైనా మీ గుర్తింపును తరలించగలరు.
 journal.window.atmosphere.type.handle = నిర్ధారించడానికి కింద పేరు టైప్ చేయండి
-journal.window.atmosphere.verify = పబ్లిక్ యాక్సెస్ సరిచూడండి
+journal.window.atmosphere.verify = పబ్లిక్ యాక్సెస్ తనిఖీ చేయండి
 journal.window.atmosphere.verify.key = బ్యాకప్ సెట్టింగ్‌లలో మీ ప్రస్తుత జర్నల్ రికవరీ కీని నిర్ధారించి, తిరిగి ఇక్కడికి రండి. మీరు బ్యాకప్‌లను ఆఫ్‌లోనే ఉంచవచ్చు.
-journal.window.atmosphere.wait = దీనికి కొంచెం ఎక్కువ సమయం పడుతోంది. కాసేపు ఆగి, మళ్ళీ సరిచూడండి.
+journal.window.atmosphere.wait = దీనికి కొంచెం ఎక్కువ సమయం పడుతోంది. కాసేపు ఆగి, మళ్ళీ తనిఖీ చేయండి.
 journal.window.atmosphere.withdraw.name.button = @{ $handle } ను వదులుకోండి
 journal.window.atmosphere.withdraw.name.confirm.changes = sol pbc @{ $handle } కోసం పబ్లిక్ DNS TXT రికార్డును తీసివేసి, మీతో సహా మరెవరూ దీన్ని మళ్ళీ క్లెయిమ్ చేయలేని విధంగా ఆ పేరును శాశ్వతంగా రిటైర్ చేస్తుంది. Atmosphere డైరెక్టరీలు, కాష్‌లు, రిలేలలో ఉన్న మునుపటి పబ్లిక్ నమోదులు ఇంకా కొనసాగవచ్చు.
 journal.window.atmosphere.withdraw.name.confirm.commit = @{ $handle } ను వదులుకోండి
@@ -8478,7 +8478,7 @@ journal.window.sources.bluesky.row.setting.up = { $account } ఖాతాతో 
 journal.window.sources.email.choose.estimate.gloss2 = పాత మెయిల్ ఈ రోజు కార్యకలాపాల తర్వాత, కొత్తవి ముందుగా ప్రాసెస్ అవుతుంది. దీన్ని ఎప్పుడైనా స్థితి వ్యూలో పాజ్ చేయవచ్చు లేదా కొనసాగించవచ్చు.
 journal.window.sources.folders.photos.estimate.gloss.two = పాత రోజులు ఇటీవలి రోజుల తర్వాత, కొత్తవి ముందుగా ప్రాసెస్ అవుతాయి. పాత చరిత్రను ఎప్పుడైనా స్థితి వ్యూలో పాజ్ చేయవచ్చు లేదా కొనసాగించవచ్చు.
 journal.window.sources.lunchmoney.back = ఖాతాలు మార్చండి
-journal.window.sources.lunchmoney.backfill.incomplete = పాత చరిత్ర ఇంకా రావడానికి వేచి ఉంది. తదుపరి సరిచూపులో మీ జర్నల్ ఆగిన చోటు నుండి కొనసాగుతుంది, లేదా ఇప్పుడే సరిచూడవచ్చు.
+journal.window.sources.lunchmoney.backfill.incomplete = పాత చరిత్ర ఇంకా రావడానికి వేచి ఉంది. తదుపరి తనిఖీలో మీ జర్నల్ ఆగిన చోటు నుండి కొనసాగుతుంది, లేదా ఇప్పుడే తనిఖీ చేయవచ్చు.
 journal.window.sources.lunchmoney.developers.link = Lunch Moneyలో developers పేజీని తెరవండి
 journal.window.sources.lunchmoney.error.expired = ఈ సెటప్ సెషన్ గడువు అయింది. కొనసాగించడానికి మీ టోకెన్‌ను మళ్ళీ నమోదు చేయండి.
 journal.window.sources.lunchmoney.error.timeout = Lunch Money స్పందించడానికి చాలా సమయం పట్టింది. కాసేపట్లో మళ్ళీ ప్రయత్నించండి.
@@ -8495,14 +8495,14 @@ journal.window.sources.lunchmoney.estimate.span = { $quantity ->
 }
 journal.window.sources.lunchmoney.estimate.unknown = ఈ బడ్జెట్ చాలా పెద్దది కాబట్టి నమూనా నుండి ఈ ఎంపికను మీ జర్నల్ అంచనా వేయలేకపోయింది. మీరు ఇంకా సింక్ ప్రారంభించవచ్చు; మీ జర్నల్ చరిత్రను కొత్తవి ముందుగా తెస్తుంది.
 journal.window.sources.lunchmoney.estimate.zero = ఈ ఖాతాల నుండి తీసుకురావడానికి కొత్తదేమీ లేదు.
-journal.window.sources.lunchmoney.estimating = ఎంచుకున్న ఖాతాలను సరిచూస్తోంది...
+journal.window.sources.lunchmoney.estimating = ఎంచుకున్న ఖాతాలను తనిఖీ చేస్తోంది...
 journal.window.sources.lunchmoney.estimating.progress = { $quantity ->
-    [one] { $year } సరిచూస్తోంది... ఇప్పటివరకు 1 లావాదేవీ కనిపించింది
-   *[other] { $year } సరిచూస్తోంది... ఇప్పటివరకు { $count } లావాదేవీలు కనిపించాయి
+    [one] { $year } లావాదేవీలను తనిఖీ చేస్తోంది... ఇప్పటివరకు 1 లావాదేవీ కనిపించింది
+   *[other] { $year } లావాదేవీలను తనిఖీ చేస్తోంది... ఇప్పటివరకు { $count } లావాదేవీలు కనిపించాయి
 }
 journal.window.sources.lunchmoney.inactive = నిష్క్రియం
 journal.window.sources.lunchmoney.syncing = లావాదేవీలను తెస్తోంది...
-journal.window.sources.lunchmoney.syncing.checking = ఇటీవలి మార్పుల కోసం సరిచూస్తోంది...
+journal.window.sources.lunchmoney.syncing.checking = ఇటీవలి మార్పుల కోసం తనిఖీ చేస్తోంది...
 journal.window.sources.lunchmoney.syncing.year = { $quantity ->
     [one] { $year } తెస్తోంది (ఇప్పటివరకు 1 లావాదేవీ)...
    *[other] { $year } తెస్తోంది (ఇప్పటివరకు { $count } లావాదేవీలు)...

@@ -1,4 +1,4 @@
-journal.cli.journal.help.desc.doctor = జర్నల్ స్థితిని, లోకల్ ముందస్తు అవసరాలను సరిచూడండి
+journal.cli.journal.help.desc.doctor = జర్నల్ స్థితిని, లోకల్ ముందస్తు అవసరాలను తనిఖీ చేయండి
 
 journal.cli.journal.help.desc.down = మీ జర్నల్‌ను ఆపండి
 
@@ -34,7 +34,7 @@ journal.cli.sol.help.desc.skills = కోడింగ్ ఏజెంట్‌�
 
 journal.cli.sol.help.desc.status = జర్నల్ నెట్‌వర్క్, పెయిరింగ్ స్థితి చూపండి
 
-journal.cli.sol.help.desc.update = { $solstone_name } అప్‌డేట్‌లు ఉన్నాయో లేదో సరిచూసి, వాటిని ఇన్‌స్టాల్ చేయండి
+journal.cli.sol.help.desc.update = { $solstone_name } అప్‌డేట్‌లు ఉన్నాయో లేదో తనిఖీ చేసి, వాటిని ఇన్‌స్టాల్ చేయండి
 
 journal.cli.sol.help.journal = మీ జర్నల్
 
@@ -301,7 +301,7 @@ journal.cli.sol.update.automatic.run = { $result ->
     *[failed] స్వయంచాలక అప్‌డేట్: అప్‌డేట్ పని చేయలేదు ({ $code })
     }
 
-journal.cli.sol.update.automatic.session = రోజువారీ అప్‌డేట్ సరిచూపును సెటప్ చేయలేకపోయింది. మీ systemd యూజర్ సెషన్ నడవకపోవచ్చు.
+journal.cli.sol.update.automatic.session = రోజువారీ అప్‌డేట్ తనిఖీని సెటప్ చేయలేకపోయింది. మీ systemd యూజర్ సెషన్ నడవకపోవచ్చు.
 
 journal.cli.sol.update.automatic.status = { $choice ->
     [on] స్వయంచాలక అప్‌డేట్‌లు: ఆన్
@@ -311,10 +311,10 @@ journal.cli.sol.update.automatic.status = { $choice ->
     }
 
 journal.cli.sol.update.automatic.status.checked = { $choice ->
-    [on] స్వయంచాలక అప్‌డేట్‌లు: ఆన్ · చివరిసారి సరిచూసింది { $date }
-    [off] స్వయంచాలక అప్‌డేట్‌లు: ఆఫ్ · చివరిసారి సరిచూసింది { $date }
-    [unasked] స్వయంచాలక అప్‌డేట్‌లు: ఆన్ చేయబడలేదు · చివరిసారి సరిచూసింది { $date }
-    *[paused] స్వయంచాలక అప్‌డేట్‌లు: పని చేయని రెండు ప్రయత్నాల తర్వాత ఆగింది · చివరిసారి సరిచూసింది { $date }
+    [on] స్వయంచాలక అప్‌డేట్‌లు: ఆన్ · చివరిసారి తనిఖీ చేసింది { $date }
+    [off] స్వయంచాలక అప్‌డేట్‌లు: ఆఫ్ · చివరిసారి తనిఖీ చేసింది { $date }
+    [unasked] స్వయంచాలక అప్‌డేట్‌లు: ఆన్ చేయబడలేదు · చివరిసారి తనిఖీ చేసింది { $date }
+    *[paused] స్వయంచాలక అప్‌డేట్‌లు: పని చేయని రెండు ప్రయత్నాల తర్వాత ఆగింది · చివరిసారి తనిఖీ చేసింది { $date }
     }
 
 journal.cli.sol.update.automatic.status.off.result = { $result ->
@@ -333,18 +333,18 @@ journal.cli.sol.update.automatic.status.off.result = { $result ->
     }
 
 journal.cli.sol.update.automatic.status.off.result.checked = { $result ->
-    [up-to-date] స్వయంచాలక అప్‌డేట్‌లు: ఆఫ్ · చివరిసారి సరిచూసింది { $date } · తాజాగా ఉంది
-    [installed] స్వయంచాలక అప్‌డేట్‌లు: ఆఫ్ · చివరిసారి సరిచూసింది { $date } · కొత్త వెర్షన్ ఇన్‌స్టాల్ అయింది
-    [off] స్వయంచాలక అప్‌డేట్‌లు: ఆఫ్ · చివరిసారి సరిచూసింది { $date } · స్వయంచాలక అప్‌డేట్‌లు ఆఫ్‌లో ఉన్నాయి
-    [paused] స్వయంచాలక అప్‌డేట్‌లు: ఆఫ్ · చివరిసారి సరిచూసింది { $date } · పని చేయని రెండు ప్రయత్నాల తర్వాత ఆగింది
-    [held] స్వయంచాలక అప్‌డేట్‌లు: ఆఫ్ · చివరిసారి సరిచూసింది { $date } · అప్‌డేట్‌లు నిలిచి ఉన్నాయి
-    [hold-unknown] స్వయంచాలక అప్‌డేట్‌లు: ఆఫ్ · చివరిసారి సరిచూసింది { $date } · అప్‌డేట్ నిలుపును చదవలేం
-    [offline] స్వయంచాలక అప్‌డేట్‌లు: ఆఫ్ · చివరిసారి సరిచూసింది { $date } · అప్‌డేట్ సేవతో కనెక్ట్ కాలేదు
-    [metered] స్వయంచాలక అప్‌డేట్‌లు: ఆఫ్ · చివరిసారి సరిచూసింది { $date } · డేటా వినియోగాన్ని లెక్కించని కనెక్షన్ కోసం వేచి ఉంది
-    [waiting-for-signed-installer] స్వయంచాలక అప్‌డేట్‌లు: ఆఫ్ · చివరిసారి సరిచూసింది { $date } · తర్వాతి రిలీజ్ కోసం వేచి ఉంది
-    [busy] స్వయంచాలక అప్‌డేట్‌లు: ఆఫ్ · చివరిసారి సరిచూసింది { $date } · మరో అప్‌డేట్ నడుస్తూ ఉండింది
-    [not-eligible] స్వయంచాలక అప్‌డేట్‌లు: ఆఫ్ · చివరిసారి సరిచూసింది { $date } · ఈ ఇన్‌స్టాల్ తనను తాను అప్‌డేట్ చేయలేదు
-    *[failed] స్వయంచాలక అప్‌డేట్‌లు: ఆఫ్ · చివరిసారి సరిచూసింది { $date } · అప్‌డేట్ పని చేయలేదు ({ $code })
+    [up-to-date] స్వయంచాలక అప్‌డేట్‌లు: ఆఫ్ · చివరిసారి తనిఖీ చేసింది { $date } · తాజాగా ఉంది
+    [installed] స్వయంచాలక అప్‌డేట్‌లు: ఆఫ్ · చివరిసారి తనిఖీ చేసింది { $date } · కొత్త వెర్షన్ ఇన్‌స్టాల్ అయింది
+    [off] స్వయంచాలక అప్‌డేట్‌లు: ఆఫ్ · చివరిసారి తనిఖీ చేసింది { $date } · స్వయంచాలక అప్‌డేట్‌లు ఆఫ్‌లో ఉన్నాయి
+    [paused] స్వయంచాలక అప్‌డేట్‌లు: ఆఫ్ · చివరిసారి తనిఖీ చేసింది { $date } · పని చేయని రెండు ప్రయత్నాల తర్వాత ఆగింది
+    [held] స్వయంచాలక అప్‌డేట్‌లు: ఆఫ్ · చివరిసారి తనిఖీ చేసింది { $date } · అప్‌డేట్‌లు నిలిచి ఉన్నాయి
+    [hold-unknown] స్వయంచాలక అప్‌డేట్‌లు: ఆఫ్ · చివరిసారి తనిఖీ చేసింది { $date } · అప్‌డేట్ నిలుపును చదవలేం
+    [offline] స్వయంచాలక అప్‌డేట్‌లు: ఆఫ్ · చివరిసారి తనిఖీ చేసింది { $date } · అప్‌డేట్ సేవతో కనెక్ట్ కాలేదు
+    [metered] స్వయంచాలక అప్‌డేట్‌లు: ఆఫ్ · చివరిసారి తనిఖీ చేసింది { $date } · డేటా వినియోగాన్ని లెక్కించని కనెక్షన్ కోసం వేచి ఉంది
+    [waiting-for-signed-installer] స్వయంచాలక అప్‌డేట్‌లు: ఆఫ్ · చివరిసారి తనిఖీ చేసింది { $date } · తర్వాతి రిలీజ్ కోసం వేచి ఉంది
+    [busy] స్వయంచాలక అప్‌డేట్‌లు: ఆఫ్ · చివరిసారి తనిఖీ చేసింది { $date } · మరో అప్‌డేట్ నడుస్తూ ఉండింది
+    [not-eligible] స్వయంచాలక అప్‌డేట్‌లు: ఆఫ్ · చివరిసారి తనిఖీ చేసింది { $date } · ఈ ఇన్‌స్టాల్ తనను తాను అప్‌డేట్ చేయలేదు
+    *[failed] స్వయంచాలక అప్‌డేట్‌లు: ఆఫ్ · చివరిసారి తనిఖీ చేసింది { $date } · అప్‌డేట్ పని చేయలేదు ({ $code })
     }
 
 journal.cli.sol.update.automatic.status.on.result = { $result ->
@@ -363,18 +363,18 @@ journal.cli.sol.update.automatic.status.on.result = { $result ->
     }
 
 journal.cli.sol.update.automatic.status.on.result.checked = { $result ->
-    [up-to-date] స్వయంచాలక అప్‌డేట్‌లు: ఆన్ · చివరిసారి సరిచూసింది { $date } · తాజాగా ఉంది
-    [installed] స్వయంచాలక అప్‌డేట్‌లు: ఆన్ · చివరిసారి సరిచూసింది { $date } · కొత్త వెర్షన్ ఇన్‌స్టాల్ అయింది
-    [off] స్వయంచాలక అప్‌డేట్‌లు: ఆన్ · చివరిసారి సరిచూసింది { $date } · స్వయంచాలక అప్‌డేట్‌లు ఆఫ్‌లో ఉన్నాయి
-    [paused] స్వయంచాలక అప్‌డేట్‌లు: ఆన్ · చివరిసారి సరిచూసింది { $date } · పని చేయని రెండు ప్రయత్నాల తర్వాత ఆగింది
-    [held] స్వయంచాలక అప్‌డేట్‌లు: ఆన్ · చివరిసారి సరిచూసింది { $date } · అప్‌డేట్‌లు నిలిచి ఉన్నాయి
-    [hold-unknown] స్వయంచాలక అప్‌డేట్‌లు: ఆన్ · చివరిసారి సరిచూసింది { $date } · అప్‌డేట్ నిలుపును చదవలేం
-    [offline] స్వయంచాలక అప్‌డేట్‌లు: ఆన్ · చివరిసారి సరిచూసింది { $date } · అప్‌డేట్ సేవతో కనెక్ట్ కాలేదు
-    [metered] స్వయంచాలక అప్‌డేట్‌లు: ఆన్ · చివరిసారి సరిచూసింది { $date } · డేటా వినియోగాన్ని లెక్కించని కనెక్షన్ కోసం వేచి ఉంది
-    [waiting-for-signed-installer] స్వయంచాలక అప్‌డేట్‌లు: ఆన్ · చివరిసారి సరిచూసింది { $date } · తర్వాతి రిలీజ్ కోసం వేచి ఉంది
-    [busy] స్వయంచాలక అప్‌డేట్‌లు: ఆన్ · చివరిసారి సరిచూసింది { $date } · మరో అప్‌డేట్ నడుస్తూ ఉండింది
-    [not-eligible] స్వయంచాలక అప్‌డేట్‌లు: ఆన్ · చివరిసారి సరిచూసింది { $date } · ఈ ఇన్‌స్టాల్ తనను తాను అప్‌డేట్ చేయలేదు
-    *[failed] స్వయంచాలక అప్‌డేట్‌లు: ఆన్ · చివరిసారి సరిచూసింది { $date } · అప్‌డేట్ పని చేయలేదు ({ $code })
+    [up-to-date] స్వయంచాలక అప్‌డేట్‌లు: ఆన్ · చివరిసారి తనిఖీ చేసింది { $date } · తాజాగా ఉంది
+    [installed] స్వయంచాలక అప్‌డేట్‌లు: ఆన్ · చివరిసారి తనిఖీ చేసింది { $date } · కొత్త వెర్షన్ ఇన్‌స్టాల్ అయింది
+    [off] స్వయంచాలక అప్‌డేట్‌లు: ఆన్ · చివరిసారి తనిఖీ చేసింది { $date } · స్వయంచాలక అప్‌డేట్‌లు ఆఫ్‌లో ఉన్నాయి
+    [paused] స్వయంచాలక అప్‌డేట్‌లు: ఆన్ · చివరిసారి తనిఖీ చేసింది { $date } · పని చేయని రెండు ప్రయత్నాల తర్వాత ఆగింది
+    [held] స్వయంచాలక అప్‌డేట్‌లు: ఆన్ · చివరిసారి తనిఖీ చేసింది { $date } · అప్‌డేట్‌లు నిలిచి ఉన్నాయి
+    [hold-unknown] స్వయంచాలక అప్‌డేట్‌లు: ఆన్ · చివరిసారి తనిఖీ చేసింది { $date } · అప్‌డేట్ నిలుపును చదవలేం
+    [offline] స్వయంచాలక అప్‌డేట్‌లు: ఆన్ · చివరిసారి తనిఖీ చేసింది { $date } · అప్‌డేట్ సేవతో కనెక్ట్ కాలేదు
+    [metered] స్వయంచాలక అప్‌డేట్‌లు: ఆన్ · చివరిసారి తనిఖీ చేసింది { $date } · డేటా వినియోగాన్ని లెక్కించని కనెక్షన్ కోసం వేచి ఉంది
+    [waiting-for-signed-installer] స్వయంచాలక అప్‌డేట్‌లు: ఆన్ · చివరిసారి తనిఖీ చేసింది { $date } · తర్వాతి రిలీజ్ కోసం వేచి ఉంది
+    [busy] స్వయంచాలక అప్‌డేట్‌లు: ఆన్ · చివరిసారి తనిఖీ చేసింది { $date } · మరో అప్‌డేట్ నడుస్తూ ఉండింది
+    [not-eligible] స్వయంచాలక అప్‌డేట్‌లు: ఆన్ · చివరిసారి తనిఖీ చేసింది { $date } · ఈ ఇన్‌స్టాల్ తనను తాను అప్‌డేట్ చేయలేదు
+    *[failed] స్వయంచాలక అప్‌డేట్‌లు: ఆన్ · చివరిసారి తనిఖీ చేసింది { $date } · అప్‌డేట్ పని చేయలేదు ({ $code })
     }
 
 journal.cli.sol.update.automatic.status.paused.result = { $result ->
@@ -393,18 +393,18 @@ journal.cli.sol.update.automatic.status.paused.result = { $result ->
     }
 
 journal.cli.sol.update.automatic.status.paused.result.checked = { $result ->
-    [up-to-date] స్వయంచాలక అప్‌డేట్‌లు: పని చేయని రెండు ప్రయత్నాల తర్వాత ఆగింది · చివరిసారి సరిచూసింది { $date } · తాజాగా ఉంది
-    [installed] స్వయంచాలక అప్‌డేట్‌లు: పని చేయని రెండు ప్రయత్నాల తర్వాత ఆగింది · చివరిసారి సరిచూసింది { $date } · కొత్త వెర్షన్ ఇన్‌స్టాల్ అయింది
-    [off] స్వయంచాలక అప్‌డేట్‌లు: పని చేయని రెండు ప్రయత్నాల తర్వాత ఆగింది · చివరిసారి సరిచూసింది { $date } · స్వయంచాలక అప్‌డేట్‌లు ఆఫ్‌లో ఉన్నాయి
-    [paused] స్వయంచాలక అప్‌డేట్‌లు: పని చేయని రెండు ప్రయత్నాల తర్వాత ఆగింది · చివరిసారి సరిచూసింది { $date } · పని చేయని రెండు ప్రయత్నాల తర్వాత ఆగింది
-    [held] స్వయంచాలక అప్‌డేట్‌లు: పని చేయని రెండు ప్రయత్నాల తర్వాత ఆగింది · చివరిసారి సరిచూసింది { $date } · అప్‌డేట్‌లు నిలిచి ఉన్నాయి
-    [hold-unknown] స్వయంచాలక అప్‌డేట్‌లు: పని చేయని రెండు ప్రయత్నాల తర్వాత ఆగింది · చివరిసారి సరిచూసింది { $date } · అప్‌డేట్ నిలుపును చదవలేం
-    [offline] స్వయంచాలక అప్‌డేట్‌లు: పని చేయని రెండు ప్రయత్నాల తర్వాత ఆగింది · చివరిసారి సరిచూసింది { $date } · అప్‌డేట్ సేవతో కనెక్ట్ కాలేదు
-    [metered] స్వయంచాలక అప్‌డేట్‌లు: పని చేయని రెండు ప్రయత్నాల తర్వాత ఆగింది · చివరిసారి సరిచూసింది { $date } · డేటా వినియోగాన్ని లెక్కించని కనెక్షన్ కోసం వేచి ఉంది
-    [waiting-for-signed-installer] స్వయంచాలక అప్‌డేట్‌లు: పని చేయని రెండు ప్రయత్నాల తర్వాత ఆగింది · చివరిసారి సరిచూసింది { $date } · తర్వాతి రిలీజ్ కోసం వేచి ఉంది
-    [busy] స్వయంచాలక అప్‌డేట్‌లు: పని చేయని రెండు ప్రయత్నాల తర్వాత ఆగింది · చివరిసారి సరిచూసింది { $date } · మరో అప్‌డేట్ నడుస్తూ ఉండింది
-    [not-eligible] స్వయంచాలక అప్‌డేట్‌లు: పని చేయని రెండు ప్రయత్నాల తర్వాత ఆగింది · చివరిసారి సరిచూసింది { $date } · ఈ ఇన్‌స్టాల్ తనను తాను అప్‌డేట్ చేయలేదు
-    *[failed] స్వయంచాలక అప్‌డేట్‌లు: పని చేయని రెండు ప్రయత్నాల తర్వాత ఆగింది · చివరిసారి సరిచూసింది { $date } · అప్‌డేట్ పని చేయలేదు ({ $code })
+    [up-to-date] స్వయంచాలక అప్‌డేట్‌లు: పని చేయని రెండు ప్రయత్నాల తర్వాత ఆగింది · చివరిసారి తనిఖీ చేసింది { $date } · తాజాగా ఉంది
+    [installed] స్వయంచాలక అప్‌డేట్‌లు: పని చేయని రెండు ప్రయత్నాల తర్వాత ఆగింది · చివరిసారి తనిఖీ చేసింది { $date } · కొత్త వెర్షన్ ఇన్‌స్టాల్ అయింది
+    [off] స్వయంచాలక అప్‌డేట్‌లు: పని చేయని రెండు ప్రయత్నాల తర్వాత ఆగింది · చివరిసారి తనిఖీ చేసింది { $date } · స్వయంచాలక అప్‌డేట్‌లు ఆఫ్‌లో ఉన్నాయి
+    [paused] స్వయంచాలక అప్‌డేట్‌లు: పని చేయని రెండు ప్రయత్నాల తర్వాత ఆగింది · చివరిసారి తనిఖీ చేసింది { $date } · పని చేయని రెండు ప్రయత్నాల తర్వాత ఆగింది
+    [held] స్వయంచాలక అప్‌డేట్‌లు: పని చేయని రెండు ప్రయత్నాల తర్వాత ఆగింది · చివరిసారి తనిఖీ చేసింది { $date } · అప్‌డేట్‌లు నిలిచి ఉన్నాయి
+    [hold-unknown] స్వయంచాలక అప్‌డేట్‌లు: పని చేయని రెండు ప్రయత్నాల తర్వాత ఆగింది · చివరిసారి తనిఖీ చేసింది { $date } · అప్‌డేట్ నిలుపును చదవలేం
+    [offline] స్వయంచాలక అప్‌డేట్‌లు: పని చేయని రెండు ప్రయత్నాల తర్వాత ఆగింది · చివరిసారి తనిఖీ చేసింది { $date } · అప్‌డేట్ సేవతో కనెక్ట్ కాలేదు
+    [metered] స్వయంచాలక అప్‌డేట్‌లు: పని చేయని రెండు ప్రయత్నాల తర్వాత ఆగింది · చివరిసారి తనిఖీ చేసింది { $date } · డేటా వినియోగాన్ని లెక్కించని కనెక్షన్ కోసం వేచి ఉంది
+    [waiting-for-signed-installer] స్వయంచాలక అప్‌డేట్‌లు: పని చేయని రెండు ప్రయత్నాల తర్వాత ఆగింది · చివరిసారి తనిఖీ చేసింది { $date } · తర్వాతి రిలీజ్ కోసం వేచి ఉంది
+    [busy] స్వయంచాలక అప్‌డేట్‌లు: పని చేయని రెండు ప్రయత్నాల తర్వాత ఆగింది · చివరిసారి తనిఖీ చేసింది { $date } · మరో అప్‌డేట్ నడుస్తూ ఉండింది
+    [not-eligible] స్వయంచాలక అప్‌డేట్‌లు: పని చేయని రెండు ప్రయత్నాల తర్వాత ఆగింది · చివరిసారి తనిఖీ చేసింది { $date } · ఈ ఇన్‌స్టాల్ తనను తాను అప్‌డేట్ చేయలేదు
+    *[failed] స్వయంచాలక అప్‌డేట్‌లు: పని చేయని రెండు ప్రయత్నాల తర్వాత ఆగింది · చివరిసారి తనిఖీ చేసింది { $date } · అప్‌డేట్ పని చేయలేదు ({ $code })
     }
 
 journal.cli.sol.update.automatic.status.unasked.result = { $result ->
@@ -423,18 +423,18 @@ journal.cli.sol.update.automatic.status.unasked.result = { $result ->
     }
 
 journal.cli.sol.update.automatic.status.unasked.result.checked = { $result ->
-    [up-to-date] స్వయంచాలక అప్‌డేట్‌లు: ఆన్ చేయబడలేదు · చివరిసారి సరిచూసింది { $date } · తాజాగా ఉంది
-    [installed] స్వయంచాలక అప్‌డేట్‌లు: ఆన్ చేయబడలేదు · చివరిసారి సరిచూసింది { $date } · కొత్త వెర్షన్ ఇన్‌స్టాల్ అయింది
-    [off] స్వయంచాలక అప్‌డేట్‌లు: ఆన్ చేయబడలేదు · చివరిసారి సరిచూసింది { $date } · స్వయంచాలక అప్‌డేట్‌లు ఆఫ్‌లో ఉన్నాయి
-    [paused] స్వయంచాలక అప్‌డేట్‌లు: ఆన్ చేయబడలేదు · చివరిసారి సరిచూసింది { $date } · పని చేయని రెండు ప్రయత్నాల తర్వాత ఆగింది
-    [held] స్వయంచాలక అప్‌డేట్‌లు: ఆన్ చేయబడలేదు · చివరిసారి సరిచూసింది { $date } · అప్‌డేట్‌లు నిలిచి ఉన్నాయి
-    [hold-unknown] స్వయంచాలక అప్‌డేట్‌లు: ఆన్ చేయబడలేదు · చివరిసారి సరిచూసింది { $date } · అప్‌డేట్ నిలుపును చదవలేం
-    [offline] స్వయంచాలక అప్‌డేట్‌లు: ఆన్ చేయబడలేదు · చివరిసారి సరిచూసింది { $date } · అప్‌డేట్ సేవతో కనెక్ట్ కాలేదు
-    [metered] స్వయంచాలక అప్‌డేట్‌లు: ఆన్ చేయబడలేదు · చివరిసారి సరిచూసింది { $date } · డేటా వినియోగాన్ని లెక్కించని కనెక్షన్ కోసం వేచి ఉంది
-    [waiting-for-signed-installer] స్వయంచాలక అప్‌డేట్‌లు: ఆన్ చేయబడలేదు · చివరిసారి సరిచూసింది { $date } · తర్వాతి రిలీజ్ కోసం వేచి ఉంది
-    [busy] స్వయంచాలక అప్‌డేట్‌లు: ఆన్ చేయబడలేదు · చివరిసారి సరిచూసింది { $date } · మరో అప్‌డేట్ నడుస్తూ ఉండింది
-    [not-eligible] స్వయంచాలక అప్‌డేట్‌లు: ఆన్ చేయబడలేదు · చివరిసారి సరిచూసింది { $date } · ఈ ఇన్‌స్టాల్ తనను తాను అప్‌డేట్ చేయలేదు
-    *[failed] స్వయంచాలక అప్‌డేట్‌లు: ఆన్ చేయబడలేదు · చివరిసారి సరిచూసింది { $date } · అప్‌డేట్ పని చేయలేదు ({ $code })
+    [up-to-date] స్వయంచాలక అప్‌డేట్‌లు: ఆన్ చేయబడలేదు · చివరిసారి తనిఖీ చేసింది { $date } · తాజాగా ఉంది
+    [installed] స్వయంచాలక అప్‌డేట్‌లు: ఆన్ చేయబడలేదు · చివరిసారి తనిఖీ చేసింది { $date } · కొత్త వెర్షన్ ఇన్‌స్టాల్ అయింది
+    [off] స్వయంచాలక అప్‌డేట్‌లు: ఆన్ చేయబడలేదు · చివరిసారి తనిఖీ చేసింది { $date } · స్వయంచాలక అప్‌డేట్‌లు ఆఫ్‌లో ఉన్నాయి
+    [paused] స్వయంచాలక అప్‌డేట్‌లు: ఆన్ చేయబడలేదు · చివరిసారి తనిఖీ చేసింది { $date } · పని చేయని రెండు ప్రయత్నాల తర్వాత ఆగింది
+    [held] స్వయంచాలక అప్‌డేట్‌లు: ఆన్ చేయబడలేదు · చివరిసారి తనిఖీ చేసింది { $date } · అప్‌డేట్‌లు నిలిచి ఉన్నాయి
+    [hold-unknown] స్వయంచాలక అప్‌డేట్‌లు: ఆన్ చేయబడలేదు · చివరిసారి తనిఖీ చేసింది { $date } · అప్‌డేట్ నిలుపును చదవలేం
+    [offline] స్వయంచాలక అప్‌డేట్‌లు: ఆన్ చేయబడలేదు · చివరిసారి తనిఖీ చేసింది { $date } · అప్‌డేట్ సేవతో కనెక్ట్ కాలేదు
+    [metered] స్వయంచాలక అప్‌డేట్‌లు: ఆన్ చేయబడలేదు · చివరిసారి తనిఖీ చేసింది { $date } · డేటా వినియోగాన్ని లెక్కించని కనెక్షన్ కోసం వేచి ఉంది
+    [waiting-for-signed-installer] స్వయంచాలక అప్‌డేట్‌లు: ఆన్ చేయబడలేదు · చివరిసారి తనిఖీ చేసింది { $date } · తర్వాతి రిలీజ్ కోసం వేచి ఉంది
+    [busy] స్వయంచాలక అప్‌డేట్‌లు: ఆన్ చేయబడలేదు · చివరిసారి తనిఖీ చేసింది { $date } · మరో అప్‌డేట్ నడుస్తూ ఉండింది
+    [not-eligible] స్వయంచాలక అప్‌డేట్‌లు: ఆన్ చేయబడలేదు · చివరిసారి తనిఖీ చేసింది { $date } · ఈ ఇన్‌స్టాల్ తనను తాను అప్‌డేట్ చేయలేదు
+    *[failed] స్వయంచాలక అప్‌డేట్‌లు: ఆన్ చేయబడలేదు · చివరిసారి తనిఖీ చేసింది { $date } · అప్‌డేట్ పని చేయలేదు ({ $code })
     }
 
 journal.cli.sol.update.catalogue.download = రిలీజ్ కేటలాగ్‌ను తేవలేకపోయింది.
@@ -471,11 +471,11 @@ journal.cli.sol.update.catalogue.schema.unsupported.protocol = రిలీజ�
 
 journal.cli.sol.update.catalogue.schema.unsupported.schema = రిలీజ్ కేటలాగ్ చెల్లదు: మద్దతు లేని స్కీమా.
 
-journal.cli.sol.update.catalogue.signature = రిలీజ్ కేటలాగ్ సంతకం సరిచూపు విఫలమైంది.
+journal.cli.sol.update.catalogue.signature = రిలీజ్ కేటలాగ్ సంతకం తనిఖీ విఫలమైంది.
 
 journal.cli.sol.update.catalogue.version = అడిగిన ప్లాట్‌ఫామ్ వెర్షన్ చెల్లదు.
 
-journal.cli.sol.update.help = usage: { $syntax }{ $line_break }{ $line_break }మీ { $brand } జర్నల్, యాప్‌లను అప్‌డేట్ చేయండి.{ $line_break }{ $line_break }ఆప్షన్‌లు:{ $line_break }{ $indent_2 }{ $check_option }{ $gap_6 }ఏమీ మార్చకుండా అప్‌డేట్ ఉందో సరిచూడండి{ $line_break }{ $indent_2 }{ $json_option }{ $gap_7 }అవుట్‌పుట్‌ను json గా చూపండి{ $line_break }{ $indent_2 }{ $lane_option }{ $gap_7 }అనుసరించాల్సిన రిలీజ్ లేన్ ({ $lane_values }){ $line_break }{ $indent_2 }{ $version_option }{ $gap_4 }ఇన్‌స్టాల్ చేయాల్సిన నిర్దిష్ట వెర్షన్{ $line_break }{ $indent_2 }{ $hold_option }{ $gap_7 }తర్వాతి అప్‌డేట్ ఇన్‌స్టాల్ కాకుండా హోల్డ్ చేయండి{ $line_break }{ $indent_2 }{ $unhold_option }{ $gap_5 }అప్‌డేట్ హోల్డ్ తీసివేయండి{ $line_break }{ $indent_2 }{ $rollback_option }{ $gap_3 }ముందటి ఇన్‌స్టాలేషన్‌కు రోల్‌బ్యాక్ చేయండి{ $line_break }{ $indent_2 }{ $yes_option }{ $gap_8 }ప్రమేయం లేని అప్‌డేట్ అభ్యర్థనలు ఆమోదించండి{ $line_break }{ $indent_2 }{ $automatic_option }{ $gap_2 }{ $automatic_values }: రోజుకోసారి దానంతట అదే అప్‌డేట్ అవుతుందా{ $line_break }{ $indent_2 }{ $help_option }{ $gap_7 }ఈ సహాయ సందేశం చూపండి
+journal.cli.sol.update.help = usage: { $syntax }{ $line_break }{ $line_break }మీ { $brand } జర్నల్, యాప్‌లను అప్‌డేట్ చేయండి.{ $line_break }{ $line_break }ఆప్షన్‌లు:{ $line_break }{ $indent_2 }{ $check_option }{ $gap_6 }ఏమీ మార్చకుండా అప్‌డేట్ ఉందో తనిఖీ చేయండి{ $line_break }{ $indent_2 }{ $json_option }{ $gap_7 }అవుట్‌పుట్‌ను json గా చూపండి{ $line_break }{ $indent_2 }{ $lane_option }{ $gap_7 }అనుసరించాల్సిన రిలీజ్ లేన్ ({ $lane_values }){ $line_break }{ $indent_2 }{ $version_option }{ $gap_4 }ఇన్‌స్టాల్ చేయాల్సిన నిర్దిష్ట వెర్షన్{ $line_break }{ $indent_2 }{ $hold_option }{ $gap_7 }తర్వాతి అప్‌డేట్ ఇన్‌స్టాల్ కాకుండా హోల్డ్ చేయండి{ $line_break }{ $indent_2 }{ $unhold_option }{ $gap_5 }అప్‌డేట్ హోల్డ్ తీసివేయండి{ $line_break }{ $indent_2 }{ $rollback_option }{ $gap_3 }ముందటి ఇన్‌స్టాలేషన్‌కు రోల్‌బ్యాక్ చేయండి{ $line_break }{ $indent_2 }{ $yes_option }{ $gap_8 }ప్రమేయం లేని అప్‌డేట్ అభ్యర్థనలు ఆమోదించండి{ $line_break }{ $indent_2 }{ $automatic_option }{ $gap_2 }{ $automatic_values }: రోజుకోసారి దానంతట అదే అప్‌డేట్ అవుతుందా{ $line_break }{ $indent_2 }{ $help_option }{ $gap_7 }ఈ సహాయ సందేశం చూపండి
 
 journal.cli.sol.update.receipt.claimed.twice = tree, package రసీదులు రెండింటిలోనూ { $component } కాంపోనెంట్ నమోదైంది
 
@@ -513,7 +513,7 @@ journal.cli.sol.update.receipt.section.unclosed = మూసుకోని స�
 
 journal.cli.sol.update.receipt.section.unknown = { $config_file } లో గుర్తించని సెక్షన్: { $section }
 
-journal.cli.sol.update.receipt.unrecorded = జర్నల్ { $brand } ఇన్‌స్టాలర్ లేకుండా ప్యాకేజీతో ఇన్‌స్టాల్ అయింది. { $update_command } ఇంకా అప్‌డేట్ చేయలేదు. { $install_command } ఒకసారి నడపండి. ఇన్‌స్టాల్ అయిన ఫైల్‌లను సంతకం చేసిన రిలీజ్‌తో సరిచూస్తుంది. ఆపై { $update_command } అప్‌డేట్ చేస్తుంది.
+journal.cli.sol.update.receipt.unrecorded = జర్నల్ { $brand } ఇన్‌స్టాలర్ లేకుండా ప్యాకేజీతో ఇన్‌స్టాల్ అయింది. { $update_command } ఇంకా అప్‌డేట్ చేయలేదు. { $install_command } ఒకసారి నడపండి. ఇన్‌స్టాల్ అయిన ఫైల్‌లను సంతకం చేసిన రిలీజ్‌తో పోల్చి తనిఖీ చేస్తుంది. ఆపై { $update_command } అప్‌డేట్ చేస్తుంది.
 
 journal.cli.sol.update.receipt.user.file = యూజర్ { $config_file } సాధారణ ఫైల్ కాదు
 
@@ -726,7 +726,7 @@ journal.cli.journal.archive.import.directory.remains = డైరెక్టర�
 
 journal.cli.journal.archive.import.encrypted.extraction = వెలికితీత సమయంలో ఎన్‌క్రిప్ట్ చేసిన ఆర్కైవ్ ఎంట్రీ: { $entry }
 
-journal.cli.journal.archive.import.encrypted.validation = సరిచూపు సమయంలో ఎన్‌క్రిప్ట్ చేసిన ఆర్కైవ్ ఎంట్రీ: { $entry }
+journal.cli.journal.archive.import.encrypted.validation = తనిఖీ సమయంలో ఎన్‌క్రిప్ట్ చేసిన ఆర్కైవ్ ఎంట్రీ: { $entry }
 
 journal.cli.journal.archive.import.entity = { $entity_id } కోసం ఎంటిటీ జత సాధ్యం కాలేదు: { $detail }
 
@@ -822,7 +822,7 @@ journal.cli.journal.archive.import.unimplemented = import-sources: అమలు 
 
 journal.cli.journal.archive.import.unsafe.extraction = వెలికితీత సమయంలో అసురక్షిత ఆర్కైవ్ ఎంట్రీ: { $entry }: { $detail }
 
-journal.cli.journal.archive.import.unsafe.validation = సరిచూపు సమయంలో అసురక్షిత ఆర్కైవ్ ఎంట్రీ: { $entry }: { $detail }
+journal.cli.journal.archive.import.unsafe.validation = తనిఖీ సమయంలో అసురక్షిత ఆర్కైవ్ ఎంట్రీ: { $entry }: { $detail }
 
 journal.cli.journal.archive.incomplete = చేర్చినవి: { $committed }, దాటవేసినవి: { $skipped }, విఫలమైనవి: { $failed }
 
@@ -972,9 +972,9 @@ journal.cli.journal.archive.source.windows.cancel.recursive.namespace.witness = 
 
 journal.cli.journal.archive.source.windows.cancel.recursive.namespace.witness.member = ఉపఫోల్డర్లతో సహా నేమ్‌స్పేస్ మార్పుల నిఘాను రద్దు చేయడం ({ $member }): { $detail }
 
-journal.cli.journal.archive.source.windows.check.recursive.namespace.witness = ఉపఫోల్డర్లతో సహా నేమ్‌స్పేస్ మార్పుల నిఘాను సరిచూడడం: { $detail }
+journal.cli.journal.archive.source.windows.check.recursive.namespace.witness = ఉపఫోల్డర్లతో సహా నేమ్‌స్పేస్ మార్పుల నిఘాను తనిఖీ చేయడం: { $detail }
 
-journal.cli.journal.archive.source.windows.check.recursive.namespace.witness.member = ఉపఫోల్డర్లతో సహా నేమ్‌స్పేస్ మార్పుల నిఘాను సరిచూడడం ({ $member }): { $detail }
+journal.cli.journal.archive.source.windows.check.recursive.namespace.witness.member = ఉపఫోల్డర్లతో సహా నేమ్‌స్పేస్ మార్పుల నిఘాను తనిఖీ చేయడం ({ $member }): { $detail }
 
 journal.cli.journal.archive.source.windows.create.recursive.namespace.witness.event = ఉపఫోల్డర్లతో సహా నేమ్‌స్పేస్ మార్పుల నిఘా కోసం ఈవెంట్ సృష్టించడం: { $detail }
 
@@ -1020,9 +1020,9 @@ journal.cli.journal.archive.source.windows.reverify.retained.relative.directory.
 
 journal.cli.journal.archive.source.windows.reverify.retained.relative.directory.identity.member = నిలుపుకున్న సాపేక్ష డైరెక్టరీ గుర్తింపు మళ్ళీ ధృవీకరణ { $member }: { $detail }
 
-journal.cli.journal.archive.source.windows.size.checked.read.buffer = సరిచూసి చదివే బఫర్ పరిమాణం: { $detail }
+journal.cli.journal.archive.source.windows.size.checked.read.buffer = తనిఖీ చేసి చదివే బఫర్ పరిమాణం: { $detail }
 
-journal.cli.journal.archive.source.windows.size.checked.read.buffer.member = సరిచూసి చదివే బఫర్ పరిమాణం { $member }: { $detail }
+journal.cli.journal.archive.source.windows.size.checked.read.buffer.member = తనిఖీ చేసి చదివే బఫర్ పరిమాణం { $member }: { $detail }
 
 journal.cli.journal.archive.source.windows.trace.retained.relative.directory.listing.open = నిలుపుకున్న సాపేక్ష డైరెక్టరీ జాబితా తెరవడం ట్రేస్: { $detail }
 
@@ -1032,7 +1032,7 @@ journal.cli.journal.archive.source.windows.unsupported.arm.recursive.namespace.w
 
 journal.cli.journal.archive.source.windows.unsupported.cancel.recursive.namespace.witness = మద్దతు లేని జర్నల్ రూట్ { $path }: ఉపఫోల్డర్లతో సహా నేమ్‌స్పేస్ మార్పుల నిఘాను రద్దు చేయడం
 
-journal.cli.journal.archive.source.windows.unsupported.check.recursive.namespace.witness = మద్దతు లేని జర్నల్ రూట్ { $path }: ఉపఫోల్డర్లతో సహా నేమ్‌స్పేస్ మార్పుల నిఘాను సరిచూడడం
+journal.cli.journal.archive.source.windows.unsupported.check.recursive.namespace.witness = మద్దతు లేని జర్నల్ రూట్ { $path }: ఉపఫోల్డర్లతో సహా నేమ్‌స్పేస్ మార్పుల నిఘాను తనిఖీ చేయడం
 
 journal.cli.journal.archive.source.windows.unsupported.drain.recursive.namespace.witness = మద్దతు లేని జర్నల్ రూట్ { $path }: ఉపఫోల్డర్లతో సహా నేమ్‌స్పేస్ మార్పుల నిఘా చివరి ఫలితం చదవడం
 
@@ -1062,7 +1062,7 @@ journal.cli.journal.archive.target.io.open.archive.output.parent = ఆర్క�
 
 journal.cli.journal.archive.target.io.retain.admitted.archive.output.parent = { $path } అవుట్‌పుట్‌కు ధృవీకరించిన పేరెంట్ డైరెక్టరీ హ్యాండిల్‌ను ఉంచడం సాధ్యం కాలేదు: { $detail }
 
-journal.cli.journal.archive.target.io.revalidate.admitted.archive.output.parent = అంగీకరించబడిన ఆర్కైవ్ అవుట్‌పుట్ పేరెంట్‌ను మళ్ళీ సరిచూడటం { $path } కోసం సాధ్యం కాలేదు: { $detail }
+journal.cli.journal.archive.target.io.revalidate.admitted.archive.output.parent = అంగీకరించబడిన ఆర్కైవ్ అవుట్‌పుట్ పేరెంట్‌ను మళ్ళీ తనిఖీ చేయడం { $path } కోసం సాధ్యం కాలేదు: { $detail }
 
 journal.cli.journal.archive.target.io.stat.admitted.archive.output.parent = stat అంగీకరించబడిన ఆర్కైవ్ అవుట్‌పుట్ పేరెంట్ { $path } కోసం సాధ్యం కాలేదు: { $detail }
 
@@ -1125,7 +1125,7 @@ journal.cli.journal.facet.doctor.group.damaged = { $members }: { $facets } ల�
 
 journal.cli.journal.facet.doctor.help = వాడుక: { $syntax }{ $line_break }{ $retire_syntax }
 
-journal.cli.journal.facet.doctor.history.failed = చర్యల లాగ్‌ను సరిచూడడం సాధ్యం కాలేదు: { $error }
+journal.cli.journal.facet.doctor.history.failed = చర్యల లాగ్‌ను తనిఖీ చేయడం సాధ్యం కాలేదు: { $error }
 
 journal.cli.journal.facet.doctor.history.merged = { $name } { $destination } లోకి జత చేయబడింది
 
@@ -1173,7 +1173,7 @@ journal.cli.journal.facet.doctor.link.unreadable.undecided = { $facet }: ఫో�
 
 journal.cli.journal.facet.doctor.links.check = బాగు చేయాల్సిన ఎంటిటీ లింక్‌లు (బాగు చేయగలిగినవాటిని బాగు చేయడానికి { $fix_flag } తో రన్ చేయండి):
 
-journal.cli.journal.facet.doctor.links.check.failed = ఎంటిటీ లింక్ సరిచూపు సాధ్యం కాలేదు: { $error }
+journal.cli.journal.facet.doctor.links.check.failed = ఎంటిటీ లింక్ తనిఖీ విఫలమైంది: { $error }
 
 journal.cli.journal.facet.doctor.links.left = ఉన్నట్లే వదిలిన ఎంటిటీ లింక్‌లు:
 
@@ -1848,7 +1848,7 @@ journal.cli.journal.indexer.migration.unclassified = సెగ్మెంట్
 
 journal.cli.journal.indexer.original.incomplete = { $rel } కోసం జ్ఞాపకం అసలు అసంపూర్ణం: { $state }
 
-journal.cli.journal.indexer.original.retained = { $rel } కోసం జ్ఞాపకం అసలును సరిచూడలేకపోయింది; కాష్ చేసిన ఇండెక్స్ ఉంచబడింది: { $state }
+journal.cli.journal.indexer.original.retained = { $rel } కోసం జ్ఞాపకం అసలును తనిఖీ చేయలేకపోయింది; కాష్ చేసిన ఇండెక్స్ ఉంచబడింది: { $state }
 
 journal.cli.journal.indexer.original.state.absent = లేదు
 
@@ -1940,9 +1940,9 @@ journal.cli.journal.indexer.scan.calendar.invites = క్యాలెండర�
 
 journal.cli.journal.indexer.scan.connections = ఈ రీస్కాన్‌లో కొత్త కనెక్షన్‌లు చేరలేదు. వేచి ఉన్నవాటిని ఇప్పుడే అప్‌డేట్ చేయడానికి { $rebuild_command } నడపండి.
 
-journal.cli.journal.indexer.scan.connections.failed = ఎంటిటీ మార్పుల ఆధారంగా కనెక్షన్‌లను సరిచూడలేదు: { $error }
+journal.cli.journal.indexer.scan.connections.failed = కనెక్షన్‌లను ఎంటిటీ మార్పులతో పోల్చి తనిఖీ చేయలేదు: { $error }
 
-journal.cli.journal.indexer.scan.deferred = పూర్తి సెర్చ్ పాస్ ఇప్పటికే ఈ మార్పులను ప్రాసెస్ చేస్తోంది. అందుకే ఈ సరిచూపు వాటిని దాటవేసింది. వివరాల కోసం { $status_command } నడపండి.
+journal.cli.journal.indexer.scan.deferred = పూర్తి సెర్చ్ పాస్ ఇప్పటికే ఈ మార్పులను ప్రాసెస్ చేస్తోంది. అందుకే ఈ తనిఖీ వాటిని దాటవేసింది. వివరాల కోసం { $status_command } నడపండి.
 
 journal.cli.journal.indexer.scan.edge.skip = { $rel } కోసం ఎడ్జ్ వెలికితీత దాటవేయబడింది: { $error }
 
@@ -1976,11 +1976,11 @@ journal.cli.journal.indexer.speaker.missing = { $composite_id } కోసం మ
 
 journal.cli.journal.indexer.speaker.unresolved = { $composite_id } కోసం మాట్లాడిన వారి ఎడ్జ్ ట్రాన్స్క్రిప్ట్ పరిష్కారం కాలేదు
 
-journal.cli.journal.indexer.status.check = చివరి సెర్చ్ సరిచూపు: { $time } ms వద్ద, ఇండెక్స్ అయినవి { $indexed }, తీసివేసినవి { $removed }
+journal.cli.journal.indexer.status.check = చివరి సెర్చ్ తనిఖీ: { $time } ms వద్ద, ఇండెక్స్ అయినవి { $indexed }, తీసివేసినవి { $removed }
 
-journal.cli.journal.indexer.status.check.absent = చివరి సెర్చ్ సరిచూపు: నమోదు కాలేదు
+journal.cli.journal.indexer.status.check.absent = చివరి సెర్చ్ తనిఖీ: నమోదు కాలేదు
 
-journal.cli.journal.indexer.status.check.overdue = చివరి సెర్చ్ సరిచూపు: గడువు దాటింది. అప్పటి నుంచి నడిచినా పూర్తి కాలేదు
+journal.cli.journal.indexer.status.check.overdue = చివరి సెర్చ్ తనిఖీ: గడువు దాటింది. అప్పటి నుంచి నడిచినా పూర్తి కాలేదు
 
 journal.cli.journal.indexer.status.failure = విఫలం: { $reason }
 
@@ -2010,7 +2010,7 @@ journal.cli.journal.indexer.store.lookup.cause = { $lookup_command }: { $cause }
 
 journal.cli.journal.indexer.store.missing = ఫైల్ దొరకలేదు: { $path }
 
-journal.cli.journal.indexer.store.original = { $path } వద్ద జ్ఞాపకం అసలును సరిచూడలేకపోయింది; కాష్ చేసిన ఇండెక్స్ ఉంచబడింది; మూలం చదవగలిగినప్పుడు మళ్ళీ ప్రయత్నించండి: { $detail }
+journal.cli.journal.indexer.store.original = { $path } వద్ద జ్ఞాపకం అసలును తనిఖీ చేయలేకపోయింది; కాష్ చేసిన ఇండెక్స్ ఉంచబడింది; మూలం చదవగలిగినప్పుడు మళ్ళీ ప్రయత్నించండి: { $detail }
 
 journal.cli.journal.indexer.store.outside = ఫైల్ జర్నల్ డైరెక్టరీ బయట ఉంది: { $path }
 
@@ -2242,7 +2242,7 @@ journal.cli.sol.help.command.settings.keys.set = జర్నల్ కాన్
 
 journal.cli.sol.help.command.settings.keys.show = సెట్ చేసిన API కీ స్థితి చూపండి.
 
-journal.cli.sol.help.command.settings.keys.validate = సెట్ చేసిన API కీలన్నిటినీ డిఫాల్ట్‌గా సేవ్ చేయకుండా సరిచూడండి.
+journal.cli.sol.help.command.settings.keys.validate = సెట్ చేసిన API కీలన్నిటినీ డిఫాల్ట్‌గా సేవ్ చేయకుండా తనిఖీ చేయండి.
 
 journal.cli.sol.help.command.settings.processing.set = వాయిదా ప్రాసెసింగ్ మోడ్, క్యూలోని పనులు పూర్తి చేసే సమయం సెట్ చేయండి.
 
@@ -2266,7 +2266,7 @@ journal.cli.sol.help.command.speakers.backfill.status = మాట్లాడి
 
 journal.cli.sol.help.command.speakers.bootstrap = ఒక్కరే మాట్లాడిన సెగ్మెంట్‌ల నుంచి వాయిస్‌ప్రింట్‌లను బూట్‌స్ట్రాప్ చేయండి.{ $line_break }{ $line_break }{ $speakers_file } ఒక్కరినే సూచించిన సెగ్మెంట్‌ల కోసం{ $line_break }జర్నల్ మొత్తాన్ని స్కాన్ చేస్తుంది. వాటిలో జర్నల్ యజమానివి కాని ఎంబెడ్డింగ్‌లు ఆ వ్యక్తివి.{ $line_break }యజమాని గొంతును తీసివేయడానికి యజమాని సెంట్రాయిడ్‌ను వాడుతుంది.{ $line_break }ఆ ఎంబెడ్డింగ్‌లను వాయిస్‌ప్రింట్‌లుగా సేవ్ చేస్తుంది.
 
-journal.cli.sol.help.command.speakers.build.from.tags = సరిచూసిన మాన్యువల్ యజమాని ట్యాగ్‌ల నుండి జర్నల్ యజమాని గొంతు సెంట్రాయిడ్‌ను బిల్డ్ చేయండి.
+journal.cli.sol.help.command.speakers.build.from.tags = తనిఖీ చేసిన మాన్యువల్ యజమాని ట్యాగ్‌ల నుండి జర్నల్ యజమాని గొంతు సెంట్రాయిడ్‌ను బిల్డ్ చేయండి.
 
 journal.cli.sol.help.command.speakers.confirm.owner = బ్రౌజర్‌లో జర్నల్ యజమాని గొంతు అభ్యర్థిని నిర్ధారించండి.{ $line_break }{ $line_break }స్థానిక { $confirm_verb } సెంట్రాయిడ్‌ను సేవ్ చేయదు. అభ్యర్థులను { $speakers_page } వద్ద బ్రౌజర్‌లో సమీక్షించి నిర్ధారించండి.
 
@@ -2296,7 +2296,7 @@ journal.cli.sol.help.command.speakers.link.import = దిగుమతిలో 
 
 journal.cli.sol.help.command.speakers.merge.names = మాట్లాడిన వారి పేరు రూపాంతరాన్ని క్యానానికల్ ఎంటిటీలోకి జత చేయండి.
 
-journal.cli.sol.help.command.speakers.owner.ready = జర్నల్ యజమాని గొంతు గుర్తింపు చూపించడానికి సిద్ధంగా ఉందో లేదో సరిచూడండి.
+journal.cli.sol.help.command.speakers.owner.ready = జర్నల్ యజమాని గొంతు గుర్తింపు చూపించడానికి సిద్ధంగా ఉందో లేదో తనిఖీ చేయండి.
 
 journal.cli.sol.help.command.speakers.presence = కనుగొన్న తెలియని గొంతు క్లస్టర్ చుట్టూ ఎవరు ఉన్నారో చూపండి.
 
@@ -2334,7 +2334,7 @@ journal.cli.sol.help.command.thinking.confidential.disable = కాన్ఫి�
 
 journal.cli.sol.help.command.thinking.confidential.enable = కాన్ఫిడెన్షియల్ ప్రాసెసింగ్‌ను ఎనేబుల్ చేయండి.
 
-journal.cli.sol.help.command.thinking.confidential.recheck = కాన్ఫిడెన్షియల్ ప్రాసెసింగ్‌ను మళ్ళీ సరిచూడండి.
+journal.cli.sol.help.command.thinking.confidential.recheck = కాన్ఫిడెన్షియల్ ప్రాసెసింగ్‌ను మళ్ళీ తనిఖీ చేయండి.
 
 journal.cli.sol.help.command.thinking.confidential.status = కాన్ఫిడెన్షియల్ ప్రాసెసింగ్ స్థితి చూపండి.
 
@@ -2344,7 +2344,7 @@ journal.cli.sol.help.command.thinking.keys.set = జర్నల్ కాన్
 
 journal.cli.sol.help.command.thinking.keys.show = సెట్ చేసిన AI కీ స్థితి చూపండి.
 
-journal.cli.sol.help.command.thinking.keys.validate = సెట్ చేసిన AI కీలను సరిచూడండి.
+journal.cli.sol.help.command.thinking.keys.validate = సెట్ చేసిన AI కీలను తనిఖీ చేయండి.
 
 journal.cli.sol.help.command.thinking.local.availability = లోకల్ మోడల్ అందుబాటు చూపండి.
 
@@ -2527,7 +2527,7 @@ journal.cli.sol.call.thinking.continuing = ఆపరేషన్ సర్వర
 
 journal.cli.sol.call.thinking.enabled = { $field_key }: { $value }
 
-journal.cli.sol.call.thinking.ended = కాన్ఫిడెన్షియల్ ప్రాసెసింగ్‌ను ఎనేబుల్ చేయకుండా ఆపరేషన్ ముగిసింది; { $literal_1 } సరిచూడండి.
+journal.cli.sol.call.thinking.ended = కాన్ఫిడెన్షియల్ ప్రాసెసింగ్‌ను ఎనేబుల్ చేయకుండా ఆపరేషన్ ముగిసింది; స్థితిని తనిఖీ చేయడానికి { $literal_1 } నడపండి.
 
 journal.cli.sol.call.thinking.lane = యాక్టివ్ లేన్: { $lane }
 
@@ -3575,7 +3575,7 @@ journal.cli.sol.speakers.errors.errors = { $line_break }లోపాలు ({ $c
 
 journal.cli.sol.speakers.follow.backfill.backfill.in.progress.status.completed = బ్యాక్‌ఫిల్ జరుగుతోంది: status={ $status_kind }, completed={ $completed }/{ $total }, pending={ $pending }
 
-journal.cli.sol.speakers.follow.backfill.backfill.not.completed.status.to = { $line_break }బ్యాక్‌ఫిల్ పూర్తి కాలేదు (స్థితి: { $status_kind }).{ $line_break }స్థితి సరిచూడటానికి:{ $line_break }{ $spacing_2 }{ $command_1 } { $operation_id }{ $line_break }కొనసాగించడానికి:{ $line_break }{ $spacing_2 }{ $command } { $operation_id }{ $line_break }
+journal.cli.sol.speakers.follow.backfill.backfill.not.completed.status.to = { $line_break }బ్యాక్‌ఫిల్ పూర్తి కాలేదు (స్థితి: { $status_kind }).{ $line_break }స్థితిని తనిఖీ చేయడానికి:{ $line_break }{ $spacing_2 }{ $command_1 } { $operation_id }{ $line_break }కొనసాగించడానికి:{ $line_break }{ $spacing_2 }{ $command } { $operation_id }{ $line_break }
 
 journal.cli.sol.speakers.follow.repair.start.repair.in.progress.segments.repaired = బాగుచేయడం జరుగుతోంది, ఇప్పటివరకు బాగుచేసిన సెగ్మెంట్‌లు: { $count }
 
@@ -3679,7 +3679,7 @@ journal.cli.sol.speakers.rebuild.owner.owner.centroid.unchanged.evidence.already
 
 journal.cli.sol.speakers.reject.owner.error.version.is.required = లోపం: { $option_version } కావాలి.
 
-journal.cli.sol.speakers.repair.check.status.advice.to.check.status.solstone.call = { $line_break }స్థితి సరిచూడటానికి:{ $line_break }{ $spacing_2 }{ $command } { $operation_id }{ $line_break }
+journal.cli.sol.speakers.repair.check.status.advice.to.check.status.solstone.call = { $line_break }స్థితిని తనిఖీ చేయడానికి:{ $line_break }{ $spacing_2 }{ $command } { $operation_id }{ $line_break }
 
 journal.cli.sol.speakers.repair.dry.run.complete = పూర్తి:{ $spacing_2 }{ $complete }
 
@@ -3696,7 +3696,7 @@ journal.cli.sol.speakers.repair.dry.run.rows = { $quantity ->
 
 journal.cli.sol.speakers.repair.dry.run.segments.to.repair = { $line_break }బాగుచేయాల్సిన సెగ్మెంట్‌లు: { $segments }
 
-journal.cli.sol.speakers.repair.in.progress.status.advice = { $line_break }బాగుచేయడం ఇంకా జర్నల్‌లో నడుస్తోంది కావచ్చు. మరొకటి స్టార్ట్ చేయకండి.{ $line_break }స్థితి సరిచూడటానికి:{ $line_break }{ $spacing_2 }{ $command } { $operation_id }{ $line_break }
+journal.cli.sol.speakers.repair.in.progress.status.advice = { $line_break }బాగుచేయడం ఇంకా జర్నల్‌లో నడుస్తోంది కావచ్చు. మరొకటి స్టార్ట్ చేయకండి.{ $line_break }స్థితిని తనిఖీ చేయడానికి:{ $line_break }{ $spacing_2 }{ $command } { $operation_id }{ $line_break }
 
 journal.cli.sol.speakers.repair.refused.run.again = అది సరైన తర్వాత, బాగుచేయడాన్ని మళ్ళీ నడపండి.
 
@@ -3833,9 +3833,9 @@ journal.cli.journal.init.thinking.label.confidential = కాన్ఫిడె�
 
 journal.cli.journal.init.thinking.label.byo = మీ సొంత మోడల్
 
-journal.cli.journal.init.already.done = మీ జర్నల్ ఇప్పటికే సెటప్ అయింది. సరిచూడటానికి { $cmd } నడపండి.
+journal.cli.journal.init.already.done = మీ జర్నల్ ఇప్పటికే సెటప్ అయింది. తనిఖీ చేయడానికి { $cmd } నడపండి.
 
-journal.cli.journal.init.recovery.paused = మీ జర్నల్ రికవరీలో ఆగింది. సరిచూడటానికి { $cmd } నడపండి.
+journal.cli.journal.init.recovery.paused = మీ జర్నల్ రికవరీలో ఆగింది. తనిఖీ చేయడానికి { $cmd } నడపండి.
 
 journal.cli.journal.init.usage.flags.conflict = { $flag_a } లేదా { $flag_b } రెండింటిలో ఒకదాన్ని ఎంచుకోండి, రెండూ కాదు.
 
@@ -3905,7 +3905,7 @@ journal.cli.journal.init.error.utf8 = { $cmd } కమాండ్ ఆర్గ�
 
 journal.cli.journal.init.error.request = సెటప్ అభ్యర్థన విఫలమైంది: { $message }
 
-journal.cli.journal.recovery.help = usage: { $cmd }{ $line_break }{ $line_break }పెయిర్ చేసిన పరికరం లేకుండా ఈ కంప్యూటర్‌లో ఆగిన జర్నల్ రికవరీని చూడండి, మళ్ళీ ప్రయత్నించండి, లేదా ఆపండి.{ $line_break }{ $line_break }సబ్‌కమాండ్‌లు:{ $line_break }  { $sub_status }  మీ జర్నల్ రికవరీలో ఆగిందో లేదో చూపండి{ $line_break }  { $sub_retry }   వేచి ఉన్న రికవరీ రీస్టోర్‌ను మళ్ళీ ప్రయత్నించండి{ $line_break }  { $sub_stop }    నడుస్తున్న రికవరీ రీస్టోర్‌ను ఆపండి{ $line_break }{ $line_break }మళ్ళీ ప్రయత్నించే ఆప్షన్‌లు:{ $line_break }  { $flag_file }     ఫైల్ నుండి రికవరీ కీ చదవండి{ $line_break }  { $flag_stdin }           స్టాండర్డ్ ఇన్‌పుట్ నుండి రికవరీ కీ చదవండి{ $line_break }  { $flag_snap }              ఆశించిన స్నాప్‌షాట్ ID సరిచూడండి{ $line_break }  { $flag_sub }          ఆశించిన సబ్‌ట్రీ సరిచూడండి{ $line_break }  { $flag_byo }  ఫైల్ నుండి సొంత-నిల్వ క్రెడెన్షియల్స్ చదవండి{ $line_break }  { $flag_broker }       సేవ్ చేసిన బ్యాకప్ క్రెడెన్షియల్స్ రిఫ్రెష్ చేయడానికి సేవల పోర్టల్ URL నిర్ధారించండి{ $line_break }  { $flag_json }                         యంత్రం చదవగల అవుట్‌పుట్ ప్రింట్ చేయండి
+journal.cli.journal.recovery.help = usage: { $cmd }{ $line_break }{ $line_break }పెయిర్ చేసిన పరికరం లేకుండా ఈ కంప్యూటర్‌లో ఆగిన జర్నల్ రికవరీని చూడండి, మళ్ళీ ప్రయత్నించండి, లేదా ఆపండి.{ $line_break }{ $line_break }సబ్‌కమాండ్‌లు:{ $line_break }  { $sub_status }  మీ జర్నల్ రికవరీలో ఆగిందో లేదో చూపండి{ $line_break }  { $sub_retry }   వేచి ఉన్న రికవరీ రీస్టోర్‌ను మళ్ళీ ప్రయత్నించండి{ $line_break }  { $sub_stop }    నడుస్తున్న రికవరీ రీస్టోర్‌ను ఆపండి{ $line_break }{ $line_break }మళ్ళీ ప్రయత్నించే ఆప్షన్‌లు:{ $line_break }  { $flag_file }     ఫైల్ నుండి రికవరీ కీ చదవండి{ $line_break }  { $flag_stdin }           స్టాండర్డ్ ఇన్‌పుట్ నుండి రికవరీ కీ చదవండి{ $line_break }  { $flag_snap }              ఆశించిన స్నాప్‌షాట్ ID ధృవీకరించండి{ $line_break }  { $flag_sub }          ఆశించిన సబ్‌ట్రీ ధృవీకరించండి{ $line_break }  { $flag_byo }  ఫైల్ నుండి సొంత-నిల్వ క్రెడెన్షియల్స్ చదవండి{ $line_break }  { $flag_broker }       సేవ్ చేసిన బ్యాకప్ క్రెడెన్షియల్స్ రిఫ్రెష్ చేయడానికి సేవల పోర్టల్ URL నిర్ధారించండి{ $line_break }  { $flag_json }                         యంత్రం చదవగల అవుట్‌పుట్ ప్రింట్ చేయండి
 
 journal.cli.journal.recovery.not.paused = మీ జర్నల్ రికవరీలో ఆగలేదు.
 

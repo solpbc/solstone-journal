@@ -387,7 +387,7 @@ journal.windows.status.failed = జర్నల్ స్థితి చదవ�
 
 journal.windows.steps.brain = మోడల్‌ను సెటప్ చేస్తోంది
 
-journal.windows.steps.doctor = ఈ PC‌ను సరిచూస్తోంది
+journal.windows.steps.doctor = ఈ PC‌ను తనిఖీ చేస్తోంది
 
 journal.windows.steps.install.models = మోడల్‌లు డౌన్‌లోడ్ అవుతున్నాయి
 
@@ -405,7 +405,7 @@ journal.windows.unknown = తెలియదు
 
 journal.windows.unnamed.device = పేరు లేని పరికరం
 
-journal.windows.updates.auto.check = అప్‌డేట్‌ల కోసం స్వయంచాలకంగా సరిచూడండి
+journal.windows.updates.auto.check = అప్‌డేట్‌ల కోసం స్వయంచాలకంగా తనిఖీ చేయండి
 
 journal.windows.updates.auto.download = అప్‌డేట్‌లను బ్యాక్‌గ్రౌండ్‌లో డౌన్‌లోడ్ చేయండి
 
@@ -415,13 +415,13 @@ journal.windows.updates.available.subtitle = ఈ కనెక్షన్ అన
 
 journal.windows.updates.available.title = వెర్షన్ { $target } అందుబాటులో ఉంది
 
-journal.windows.updates.check.again = మళ్ళీ సరిచూడండి
+journal.windows.updates.check.again = మళ్ళీ తనిఖీ చేయండి
 
-journal.windows.updates.check.now = ఇప్పుడు సరిచూడండి
+journal.windows.updates.check.now = ఇప్పుడు తనిఖీ చేయండి
 
-journal.windows.updates.checking = సరిచూస్తోంది…
+journal.windows.updates.checking = తనిఖీ చేస్తోంది…
 
-journal.windows.updates.checking.with.downloaded = వెర్షన్ { $downloaded } డౌన్‌లోడ్ అయింది. కొత్తది కోసం సరిచూస్తోంది…
+journal.windows.updates.checking.with.downloaded = వెర్షన్ { $downloaded } డౌన్‌లోడ్ అయింది. కొత్తది కోసం తనిఖీ చేస్తోంది…
 
 journal.windows.updates.day = ప్రతి రోజు
 
@@ -439,11 +439,11 @@ journal.windows.updates.downloading.retains.downloaded = కొత్తది �
 
 journal.windows.updates.downloading.title = { $target } డౌన్‌లోడ్ అవుతోంది
 
-journal.windows.updates.failure.check.body = అప్‌డేట్‌లు ఉన్నాయో లేదో సరిచూడడం పూర్తి కాలేదు.
+journal.windows.updates.failure.check.body = జర్నల్ అప్‌డేట్‌ల తనిఖీని పూర్తి చేయలేకపోయింది.
 
-journal.windows.updates.failure.check.retained.body = అప్‌డేట్‌లు ఉన్నాయో లేదో సరిచూడడం పూర్తి కాలేదు. డౌన్‌లోడ్ చేసిన అప్‌డేట్ ఇంకా ఇక్కడే ఉంది.
+journal.windows.updates.failure.check.retained.body = జర్నల్ అప్‌డేట్‌ల తనిఖీని పూర్తి చేయలేకపోయింది. డౌన్‌లోడ్ చేసిన అప్‌డేట్ ఇంకా ఇక్కడే ఉంది.
 
-journal.windows.updates.failure.check.title = అప్‌డేట్‌లు సరిచూడడం సాధ్యం కాలేదు
+journal.windows.updates.failure.check.title = అప్‌డేట్‌ల తనిఖీ విఫలమైంది
 
 journal.windows.updates.failure.download.body = డౌన్‌లోడ్ పూర్తి కాలేదు.
 
@@ -453,7 +453,7 @@ journal.windows.updates.failure.download.title = డౌన్‌లోడ్ వ
 
 journal.windows.updates.failure.install.body = డౌన్‌లోడ్ అయిన అప్‌డేట్ ఇంకా ఇక్కడ ఉంది. జర్నల్ యాప్ తర్వాతి సారి స్టార్ట్ అయినప్పుడు జర్నల్ దాన్ని ఇన్‌స్టాల్ చేస్తుంది.
 
-journal.windows.updates.failure.install.missing = డౌన్‌లోడ్ అయిన అప్‌డేట్ ఇక అందుబాటులో లేదు. అప్‌డేట్ కోసం మళ్ళీ సరిచూడండి.
+journal.windows.updates.failure.install.missing = డౌన్‌లోడ్ అయిన అప్‌డేట్ ఇక అందుబాటులో లేదు. అప్‌డేట్ కోసం మళ్ళీ తనిఖీ చేయండి.
 
 journal.windows.updates.failure.install.title = అప్‌డేట్ పూర్తి కాలేదు
 
@@ -473,21 +473,21 @@ journal.windows.updates.installing.title = { $downloaded } ఇన్‌స్ట
 
 journal.windows.updates.just.now = ఇప్పుడే
 
-journal.windows.updates.last.checked = చివరిసారి సరిచూసింది { $relative }
+journal.windows.updates.last.checked = చివరిసారి తనిఖీ చేసింది { $relative }
 
 journal.windows.updates.month = ప్రతి నెల
 
-journal.windows.updates.never.checked = అప్‌డేట్‌ల కోసం ఇప్పటివరకు సరిచూడలేదు
+journal.windows.updates.never.checked = అప్‌డేట్‌ల కోసం ఇప్పటివరకు తనిఖీ చేయలేదు
 
-journal.windows.updates.privacy = వినియోగ డేటా ఏదీ పంపబడదు. అప్‌డేట్‌ల కోసం సరిచూస్తే వెర్షన్‌ల జాబితా వస్తుంది. పరిమితులు లేని కనెక్షన్‌లో మాత్రమే బ్యాక్‌గ్రౌండ్ డౌన్‌లోడ్ జరుగుతుంది.
+journal.windows.updates.privacy = వినియోగ డేటా ఏదీ పంపబడదు. అప్‌డేట్‌ల తనిఖీ వెర్షన్‌ల జాబితాను తెస్తుంది. పరిమితులు లేని కనెక్షన్‌లో మాత్రమే బ్యాక్‌గ్రౌండ్ డౌన్‌లోడ్ జరుగుతుంది.
 
 journal.windows.updates.ready.title = వెర్షన్ { $downloaded } డౌన్‌లోడ్ అయింది. జర్నల్ యాప్ తర్వాతి సారి స్టార్ట్ అయినప్పుడు జర్నల్ దాన్ని ఇన్‌స్టాల్ చేస్తుంది.
 
-journal.windows.updates.retry.check = మళ్ళీ సరిచూడండి
+journal.windows.updates.retry.check = మళ్ళీ తనిఖీ చేయండి
 
 journal.windows.updates.retry.download = మళ్ళీ డౌన్‌లోడ్ చేయండి
 
-journal.windows.updates.unavailable.subtitle = ఈ బిల్డ్‌కు తనంతట తానే అప్‌డేట్‌లు ఉన్నాయో లేదో సరిచూడడం సాధ్యం కాదు.
+journal.windows.updates.unavailable.subtitle = ఈ బిల్డ్‌కు తనంతట తానే అప్‌డేట్‌లు ఉన్నాయో లేదో తనిఖీ చేయడం సాధ్యం కాదు.
 
 journal.windows.updates.unavailable.title = అప్‌డేట్‌లు అందుబాటులో లేవు
 
@@ -531,21 +531,21 @@ journal.windows.setup.folder.overlaps = ఈ ఫోల్డర్‌కు ఈ P
 journal.windows.setup.go.back.to.journal = { $path } లోని జర్నల్‌కు వెనక్కి వెళ్ళండి
 journal.windows.setup.restore.from.backup = బ్యాకప్ నుండి రీస్టోర్ చేయండి
 journal.windows.error.handoff.claimed = solstone యాప్‌లో సెటప్ ఇప్పటికే స్టార్ట్ అయింది. పూర్తి చేయడానికి దాన్ని తెరవండి.
-journal.windows.error.handoff.dismiss = యాప్ సెటప్ దాటవేయడం సాధ్యం కాలేదు. సెటప్ సరిచూడటానికి జర్నల్ యాప్‌ను క్విట్ చేసి మళ్ళీ తెరవండి.
+journal.windows.error.handoff.dismiss = యాప్ సెటప్ దాటవేయడం సాధ్యం కాలేదు. సెటప్‌ను తనిఖీ చేయడానికి జర్నల్ యాప్‌ను క్విట్ చేసి మళ్ళీ తెరవండి.
 journal.windows.location.handoff.choice = జర్నల్‌లను మార్చడానికి, solstone యాప్‌లో సెటప్ పూర్తి చేయండి లేదా ఆ దశను దాటవేయండి. మీరు యాప్‌ను తర్వాత పరికరాలు విభాగంలో పెయిరింగ్ చేయవచ్చు.
 journal.windows.location.handoff.dismiss = యాప్ సెటప్ దాటవేయండి
 
 journal.windows.error.cli.run.failed = journal కమాండ్‌ను నడపడం సాధ్యం కాలేదు. మళ్ళీ ప్రయత్నించండి.
 journal.windows.error.folder.picker.failed = ఫోల్డర్ పికర్‌ను తెరవడం సాధ్యం కాలేదు. మళ్ళీ ప్రయత్నించండి.
 journal.windows.error.journal.unexpected = మీ జర్నల్ ఆశించిన విధంగా స్పందించలేదు. మళ్ళీ ప్రయత్నించండి.
-journal.windows.error.setup.continuation.unreadable = యాప్ సెటప్ స్థితిని సరిచూడలేకపోయింది, కాబట్టి ప్రస్తుతం మీరు జర్నల్‌లను మార్చలేరు. మళ్ళీ సరిచూడటానికి జర్నల్ యాప్‌ను మూసి మళ్ళీ తెరవండి. ఇది ఇంకా లాక్ అయి ఉంటే, సపోర్ట్‌ను సంప్రదించండి.
+journal.windows.error.setup.continuation.unreadable = యాప్ సెటప్ స్థితిని తనిఖీ చేయలేకపోయింది, కాబట్టి ప్రస్తుతం మీరు జర్నల్‌లను మార్చలేరు. మళ్ళీ తనిఖీ చేయడానికి జర్నల్ యాప్‌ను మూసి మళ్ళీ తెరవండి. ఇది ఇంకా లాక్ అయి ఉంటే, సపోర్ట్‌ను సంప్రదించండి.
 journal.windows.error.setup.start.failed = సెటప్ స్టార్ట్ చేయడం సాధ్యం కాలేదు. మళ్ళీ ప్రయత్నించండి.
 journal.windows.error.shell.open.failed = ఆ ఫోల్డర్‌ను తెరవడం సాధ్యం కాలేదు.
 journal.windows.error.signin.open.failed = లాగిన్‌లో స్టార్ట్ అయ్యే యాప్‌ల జాబితాను తెరవడం సాధ్యం కాలేదు. మళ్ళీ ప్రయత్నించండి.
 journal.windows.error.signin.write.failed = లాగిన్‌లో స్టార్ట్ అయ్యే యాప్‌ల జాబితాను మార్చడం సాధ్యం కాలేదు. మళ్ళీ ప్రయత్నించండి.
 journal.windows.error.terminal.open.failed = టర్మినల్ తెరవడం సాధ్యం కాలేదు. మళ్ళీ ప్రయత్నించండి.
 journal.windows.error.window.open.generic = జర్నల్ యాప్ తన విండోను తెరవడం సాధ్యం కాలేదు. జర్నల్ యాప్‌ను రీస్టార్ట్ చేసి మళ్ళీ ప్రయత్నించండి.
-journal.windows.network.load.failed = మీ నెట్‌వర్క్‌లోని పరికరాలకు మీ జర్నల్ తెరిచి ఉందో లేదో సరిచూడలేకపోయింది.
+journal.windows.network.load.failed = మీ నెట్‌వర్క్‌లోని పరికరాలకు మీ జర్నల్ తెరిచి ఉందో లేదో తనిఖీ చేయలేకపోయింది.
 journal.windows.setup.name.error.invalid = మీ పేరును సాధారణ వచనంగా నమోదు చేయండి.
 journal.windows.setup.name.error.path = ఫైల్ పాత్ కాదు, ఒక పేరును నమోదు చేయండి.
 journal.windows.setup.name.error.placeholder = సాధారణ లేబుల్ కాదు, మిమ్మల్ని పిలిచే పేరును నమోదు చేయండి. ఇతరుల నుండి మిమ్మల్ని వేరుగా గుర్తించడానికి మీ జర్నల్ దాన్ని వాడుతుంది.

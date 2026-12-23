@@ -40,7 +40,7 @@ journal.cli.check.gpu.vulkan = GPU Vulkan { $gpu } com { $gb } GB
 
 journal.cli.check.gpu.vulkan.cpu = GPU Vulkan { $gpu } com { $gb } GB; um modelo é executado na sua GPU; a transcrição é executada na sua CPU neste computador
 
-journal.cli.check.gpu.vulkan.incomplete = nenhuma GPU NVIDIA encontrada e a sonda Vulkan não terminou — a prontidão da GPU é desconhecida
+journal.cli.check.gpu.vulkan.incomplete = nenhuma GPU NVIDIA encontrada e a sondagem Vulkan não terminou — a prontidão da GPU é desconhecida
 
 journal.cli.check.label.ced = ced
 
@@ -2472,7 +2472,7 @@ journal.cli.host.top.usage = usage: { $syntax }{ $line_break }
 
 journal.cli.host.up.help = usage: { $syntax }{ $line_break }{ $line_break }Iniciar o serviço do diário instalado, se não estiver em execução, e aguardar até ficar pronto.{ $line_break }{ $line_break }opções:{ $line_break }{ $spaces_2 }{ $option }{ $spaces_2 }exibir esta mensagem de ajuda e sair{ $line_break }
 
-journal.cli.host.usage.commands = Usage:{ $line_break }{ $commands }
+journal.cli.host.usage.commands = Uso:{ $line_break }{ $commands }
 
 journal.cli.host.warm.development = Um GAP é um binário vizinho do layout de desenvolvimento que não foi compilado e, por isso, não foi testado; ele é informado pelo nome, mas não faz o warm falhar.
 
@@ -3058,7 +3058,7 @@ journal.cli.talent.daily.output.path = caminho da saída diária inválido
 
 journal.cli.talent.daily.owner.alias.claimed = conflito: o alias da promoção foi reivindicado depois da preparação
 
-journal.cli.talent.daily.owner.alias.target.detached = conflito: o destino do alias não está mais vinculado
+journal.cli.talent.daily.owner.alias.target.detached = conflito: o destino do alias não está mais associado
 
 journal.cli.talent.daily.owner.identity.blocked.facet = conflito: o nome da promoção está oculto nesta faceta
 

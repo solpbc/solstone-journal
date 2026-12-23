@@ -118,19 +118,19 @@ journal.window.health.action.saved.request.could.not.be.read = సేవ్ అ�
 
 journal.window.health.action.that.day.couldn.t.be.used = ఆ రోజును ఉపయోగించడం సాధ్యం కాలేదు.
 
-journal.window.health.action.that.work.has.changed.since.this.list.was.checked = ఆ పని ఈ జాబితా సరిచూసిన తర్వాత మారింది. దాని స్థితిని రిఫ్రెష్ చేస్తోంది.
+journal.window.health.action.that.work.has.changed.since.this.list.was.checked = ఆ పని ఈ జాబితాను తనిఖీ చేసిన తర్వాత మారింది. దాని స్థితిని రిఫ్రెష్ చేస్తోంది.
 
 journal.window.health.action.that.work.is.no.longer.set.aside = ఆ పని ఇక పక్కన పెట్టబడలేదు
 
 journal.window.health.action.the.background.service.could.not.be.reached.the.safety = బ్యాక్‌గ్రౌండ్ సేవతో కనెక్ట్ కాలేదు. భద్రతా నిలుపు ఇంకా ఉంది.
 
-journal.window.health.action.the.retry.could.not.be.checked = మళ్ళీ ప్రయత్నాన్ని సరిచూడలేకపోయింది.
+journal.window.health.action.the.retry.could.not.be.checked = మళ్ళీ ప్రయత్నాన్ని తనిఖీ చేయలేకపోయింది.
 
-journal.window.health.action.the.safety.hold.is.still.in.place.checking.the = భద్రతా నిలుపు ఇంకా ఉంది. జర్నల్ స్థితిని మళ్ళీ సరిచూస్తోంది.
+journal.window.health.action.the.safety.hold.is.still.in.place.checking.the = భద్రతా నిలుపు ఇంకా ఉంది. జర్నల్ స్థితిని మళ్ళీ తనిఖీ చేస్తోంది.
 
 journal.window.health.action.the.source.still.cannot.be.read.as.usable.media = మూలాన్ని ఇంకా వాడదగిన మీడియాగా చదవలేకపోయింది. మళ్ళీ ప్రయత్నించే ముందు దాన్ని భర్తీ చేయండి
 
-journal.window.health.action.this.work.is.still.held.after.checking.its.source = మూలాన్ని సరిచూసిన తర్వాత కూడా ఈ పని ఇంకా నిలిచి ఉంది
+journal.window.health.action.this.work.is.still.held.after.checking.its.source = మూలాన్ని తనిఖీ చేసిన తర్వాత కూడా ఈ పని ఇంకా నిలిచి ఉంది
 
 journal.window.health.action.unknown.reprocess.flavor = మళ్ళీ ప్రాసెస్ చేసే విధానం తెలియదు
 
@@ -138,7 +138,7 @@ journal.window.health.action.you.can.only.reprocess.past.days.today.and.future =
 
 journal.window.health.action.your.request.is.saved.it.will.run.when.your = మీ అభ్యర్థన సేవ్ అయింది. మీ జర్నల్ బ్యాక్‌గ్రౌండ్ సేవ స్టార్ట్ అయినప్పుడు అది నడుస్తుంది.
 
-journal.window.health.action.your.retry.request.is.saved.the.journal.will.check = మీ మళ్ళీ ప్రయత్న అభ్యర్థన సేవ్ అయింది. జర్నల్ ఈ పనిని మళ్ళీ ప్రయత్నించే ముందు సరిచూస్తుంది.
+journal.window.health.action.your.retry.request.is.saved.the.journal.will.check = మీ మళ్ళీ ప్రయత్న అభ్యర్థన సేవ్ అయింది. జర్నల్ ఈ పనిని మళ్ళీ ప్రయత్నించే ముందు తనిఖీ చేస్తుంది.
 
 journal.window.health.agent.errors.many = ఈ రోజు లోపాలు
 
@@ -158,7 +158,7 @@ journal.window.health.backlog.confirm.redo.scratch = ఈ రోజు మొత�
 
 journal.window.health.backlog.day.badge = ఇరుక్కుంది
 
-journal.window.health.backlog.media.error = ప్రస్తుతం వేచి ఉన్న మీడియాను సరిచూడలేకపోయింది.
+journal.window.health.backlog.media.error = ప్రస్తుతం వేచి ఉన్న మీడియాను తనిఖీ చేయలేకపోయింది.
 
 journal.window.health.backlog.media.segments = { $quantity ->
         [one] { $count } సెగ్మెంట్ మీడియా ప్రాసెసింగ్ కోసం వేచి ఉంది
@@ -187,7 +187,7 @@ journal.window.health.backlog.verdict.with.waiting.link = { $verdict } { $waitin
 
 journal.window.health.brain.brain.record.unavailable = ఆలోచన నమోదు అందుబాటులో లేదు
 
-journal.window.health.brain.check.again = మళ్ళీ సరిచూడండి
+journal.window.health.brain.check.again = మళ్ళీ తనిఖీ చేయండి
 
 journal.window.health.brain.thinking.status.unavailable = ఆలోచన స్థితి అందుబాటులో లేదు
 
@@ -197,7 +197,7 @@ journal.window.health.button.label.allow.older.work = పాత పనిని 
 
 journal.window.health.button.label.back.to.dashboard = ← డాష్‌బోర్డ్‌కు తిరిగి వెళ్లండి
 
-journal.window.health.button.label.check.again = మళ్ళీ సరిచూడండి
+journal.window.health.button.label.check.again = మళ్ళీ తనిఖీ చేయండి
 
 journal.window.health.button.label.clear = క్లియర్ చేయండి
 
@@ -260,13 +260,13 @@ journal.window.health.device.capture.offline.last.added = { $device } { $age } �
 
 journal.window.health.device.delivery.last.known = చివరిగా తెలిసిన స్థితి: { $status }
 
-journal.window.health.device.delivery.unavailable = చేరవేత స్థితిని సరిచూడలేకపోయింది.
+journal.window.health.device.delivery.unavailable = చేరవేత స్థితిని తనిఖీ చేయలేకపోయింది.
 
-journal.window.health.device.delivery.unavailable.checked = చేరవేత స్థితిని సరిచూడలేకపోయింది. చివరిసారి సరిచూసిన సమయం: { $checked_at }.
+journal.window.health.device.delivery.unavailable.checked = చేరవేత స్థితిని తనిఖీ చేయలేకపోయింది. చివరి విజయవంతమైన తనిఖీ: { $checked_at }.
 
-journal.window.health.device.delivery.unavailable.checked.rows = చేరవేత స్థితిని సరిచూడలేకపోయింది. చివరిసారి సరిచూసిన సమయం: { $checked_at }. కింది వరుసలు ఆ చివరి సరిచూపును చూపిస్తాయి.
+journal.window.health.device.delivery.unavailable.checked.rows = చేరవేత స్థితిని తనిఖీ చేయలేకపోయింది. చివరి విజయవంతమైన తనిఖీ: { $checked_at }. కింది వరుసలు ఆ చివరి తనిఖీని చూపిస్తాయి.
 
-journal.window.health.device.delivery.unavailable.rows = చేరవేత స్థితిని సరిచూడలేకపోయింది. కింది వరుసలు ఆ చివరి సరిచూపును చూపిస్తాయి.
+journal.window.health.device.delivery.unavailable.rows = చేరవేత స్థితిని తనిఖీ చేయలేకపోయింది. కింది వరుసలు ఆ చివరి తనిఖీని చూపిస్తాయి.
 
 journal.window.health.device.processing.queued = { $queue_quantity ->
         [one] వరుసలో: { $queued }
@@ -389,7 +389,7 @@ journal.window.health.glance.devices.silent = { $quantity ->
     *[other] { $count } పరికరాలు ఇటీవల మీ జర్నల్‌కు ఏమీ చేర్చలేదు: { $devices }.
 }
 
-journal.window.health.glance.glance.checking.checking.where.your.journal.stands = మీ జర్నల్ ఎలా ఉందో సరిచూస్తోంది…
+journal.window.health.glance.glance.checking.checking.where.your.journal.stands = మీ జర్నల్ ఎలా ఉందో తనిఖీ చేస్తోంది…
 
 journal.window.health.glance.glance.client.one.of.your.devices.hasn.t = మీ పరికరాల్లో ఒకటి ఇటీవల మీ జర్నల్‌కు కనెక్ట్ కాలేదు.
 
@@ -403,7 +403,7 @@ journal.window.health.glance.glance.services.the.journal.s.services.couldn.t = �
 
 journal.window.health.glance.glance.work.queued.work.status.is.unavailable.right = వరుసలో ఉన్న పనుల స్థితి ప్రస్తుతం అందుబాటులో లేదు.
 
-journal.window.health.glance.glance.work.some.queued.work.is.on.hold = కొంత వరుసలో ఉన్న పని భద్రతా సరిచూపు కోసం నిలిచి ఉంది.
+journal.window.health.glance.glance.work.some.queued.work.is.on.hold = కొంత వరుసలో ఉన్న పని భద్రతా తనిఖీ కోసం నిలిచి ఉంది.
 
 journal.window.health.glance.integrity.action = సమగ్రతను సమీక్షించండి
 
@@ -413,9 +413,9 @@ journal.window.health.glance.integrity.attention =
        *[other] జర్నల్ సమగ్రతలో { $count } సమస్యలను సరిచూడాలి.
     }
 
-journal.window.health.glance.integrity.incomplete = తాజా జర్నల్ సమగ్రత సరిచూపు పూర్తి కాలేదు.
+journal.window.health.glance.integrity.incomplete = తాజా జర్నల్ సమగ్రత తనిఖీ పూర్తి కాలేదు.
 
-journal.window.health.glance.integrity.unavailable = తాజా జర్నల్ సమగ్రత సరిచూపును చదవలేకపోయింది.
+journal.window.health.glance.integrity.unavailable = తాజా జర్నల్ సమగ్రత తనిఖీని చదవలేకపోయింది.
 
 journal.window.health.glance.observe.local.your.journal.s.computer.isn.t = మీ జర్నల్ కంప్యూటర్ ఇంకా నివేదించడం లేదు.
 
@@ -428,7 +428,7 @@ journal.window.health.glance.services.attention = { $quantity ->
        *[other] { $count } సేవలకు శ్రద్ధ కావాలి: { $services }.
     }
 
-journal.window.health.heading.checking.device.activity = పరికర కార్యకలాపం సరిచూస్తోంది…
+journal.window.health.heading.checking.device.activity = పరికర కార్యకలాపాన్ని తనిఖీ చేస్తోంది…
 
 journal.window.health.heading.device.activity.is.unavailable.right.now = పరికర కార్యకలాపం ఇప్పుడు అందుబాటులో లేదు.
 
@@ -460,21 +460,21 @@ journal.window.health.history.rate.hourly = గంటకు దాదాపు {
 
 journal.window.health.history.summary.current = { $metrics }. { $through_day } వరకు; ఈ రోజు, నిన్న వేరుగా ఉన్నాయి.
 
-journal.window.health.history.summary.stale = చివరి సరిచూపు: { $metrics }. { $through_day } వరకు; ఈ రోజు, నిన్న వేరుగా ఉన్నాయి.
+journal.window.health.history.summary.stale = చివరి తనిఖీ: { $metrics }. { $through_day } వరకు; ఈ రోజు, నిన్న వేరుగా ఉన్నాయి.
 
 journal.window.health.importer.open.import = దిగుమతి తెరవండి
 
-journal.window.health.integrity.action.check.from.start = మొదటి నుండి సరిచూడండి
+journal.window.health.integrity.action.check.from.start = మొదటి నుండి తనిఖీ చేయండి
 
-journal.window.health.integrity.action.check.now = ఇప్పుడు సరిచూడండి
+journal.window.health.integrity.action.check.now = ఇప్పుడు తనిఖీ చేయండి
 
-journal.window.health.integrity.action.checking = సరిచూస్తోంది…
+journal.window.health.integrity.action.checking = తనిఖీ చేస్తోంది…
 
 journal.window.health.integrity.action.failed = ప్రస్తుతం ఆ చర్యను పూర్తి చేయలేకపోయింది. మళ్ళీ ప్రయత్నించండి.
 
-journal.window.health.integrity.action.finish.check = సరిచూపు పూర్తి చేయండి
+journal.window.health.integrity.action.finish.check = తనిఖీ పూర్తి చేయండి
 
-journal.window.health.integrity.action.run.check.now = ఇప్పుడు సరిచూపు నడపండి
+journal.window.health.integrity.action.run.check.now = ఇప్పుడు తనిఖీ నడపండి
 
 journal.window.health.integrity.action.verify.originals = అసలు ఫైళ్లను ధృవీకరించండి
 
@@ -488,17 +488,17 @@ journal.window.health.integrity.badge.maintenance = మెయింటెనె�
 
 journal.window.health.integrity.badge.needs.attention = శ్రద్ధ కావాలి
 
-journal.window.health.integrity.badge.not.checked = ఇంకా సరిచూడలేదు
+journal.window.health.integrity.badge.not.checked = ఇంకా తనిఖీ చేయలేదు
 
 journal.window.health.integrity.badge.ok = సరిగా ఉంది
 
 journal.window.health.integrity.badge.unavailable = అందుబాటులో లేదు
 
-journal.window.health.integrity.check.failed = ప్రస్తుతం సమగ్రత సరిచూపును నడపలేకపోయింది. మళ్ళీ ప్రయత్నించండి.
+journal.window.health.integrity.check.failed = ప్రస్తుతం సమగ్రత తనిఖీని నడపలేకపోయింది. మళ్ళీ ప్రయత్నించండి.
 
-journal.window.health.integrity.coverage.body = సెట్టింగ్‌లు, వాడటం ఆపిన ఎంటిటీ, ఫాసెట్ నమోదులు, ఫాసెట్ నిర్వచనాలు, సేవ్ చేసిన ట్రాన్స్క్రిప్ట్‌లు, లాగ్ ఫైళ్లలో ప్రతి లైన్, సెర్చ్ ఇండెక్స్ స్థితి, పక్కన పెట్టిన ఇన్‌కమింగ్ ఫైళ్లు, డిస్క్ ఖాళీ, ఉండాల్సిన అసలు ఫైళ్లు ఉన్నాయా, ఖాళీగా లేవా అనేవి సరిచూస్తుంది. డిస్క్‌లో సేవ్ చేసిన చెక్‌సమ్‌లను సరిచూడటానికి "అసలు ఫైళ్లను ధృవీకరించండి" నడపండి.
+journal.window.health.integrity.coverage.body = సెట్టింగ్‌లు, వాడటం ఆపిన ఎంటిటీ, ఫాసెట్ నమోదులు, ఫాసెట్ నిర్వచనాలు, సేవ్ చేసిన ట్రాన్స్క్రిప్ట్‌లు, లాగ్ ఫైళ్లలో ప్రతి లైన్, సెర్చ్ ఇండెక్స్ స్థితి, పక్కన పెట్టిన ఇన్‌కమింగ్ ఫైళ్లు, డిస్క్ ఖాళీ, ఉండాల్సిన అసలు ఫైళ్లు ఉన్నాయా, ఖాళీగా లేవా అనేవి తనిఖీ చేస్తుంది. డిస్క్‌లో సేవ్ చేసిన చెక్‌సమ్‌లను తనిఖీ చేయడానికి "అసలు ఫైళ్లను ధృవీకరించండి" నడపండి.
 
-journal.window.health.integrity.coverage.trigger = ఈ సరిచూపు ఏమి సరిచూస్తుంది
+journal.window.health.integrity.coverage.trigger = ఈ తనిఖీ పరిధి
 
 journal.window.health.integrity.details.trigger = వివరాలు
 
@@ -628,7 +628,7 @@ journal.window.health.integrity.finding.search.queued = వెతుకులా
 
 journal.window.health.integrity.finding.search.running = వెతుకులాట అప్‌డేట్ ఇప్పటికే నడుస్తోంది.
 
-journal.window.health.integrity.finding.search.title.check.overdue = రోజువారీ వెతుకులాట సరిచూపు ఇటీవల పూర్తి కాలేదు
+journal.window.health.integrity.finding.search.title.check.overdue = రోజువారీ వెతుకులాట తనిఖీ ఇటీవల పూర్తి కాలేదు
 
 journal.window.health.integrity.finding.search.title.edges.failed = వెతుకులాట కోసం కనెక్షన్‌ల అప్‌డేట్‌లు పూర్తి కాలేదు
 
@@ -668,7 +668,7 @@ journal.window.health.integrity.finding.zero.byte.title = అసలు మీడ
 
 journal.window.health.integrity.heading = జర్నల్ సమగ్రత
 
-journal.window.health.integrity.headline.incomplete = సమగ్రత సరిచూపు పూర్తి కాలేదు.
+journal.window.health.integrity.headline.incomplete = సమగ్రత తనిఖీ పూర్తి కాలేదు.
 
 journal.window.health.integrity.headline.maintenance =
     { $quantity ->
@@ -685,12 +685,12 @@ journal.window.health.integrity.headline.needs.attention =
 journal.window.health.integrity.headline.needs.attention.incomplete =
     { $quantity ->
         [one] ఇప్పటివరకు 1 సమగ్రత సమస్య కనబడింది. { $total_quantity ->
-            [one] మొత్తం { $total } రోజులో { $checked } వద్ద సరిచూపు ఆగింది.
-           *[other] మొత్తం { $total } రోజుల్లో { $checked } వద్ద సరిచూపు ఆగింది.
+            [one] మొత్తం { $total } రోజులో { $checked } వద్ద తనిఖీ ఆగింది.
+           *[other] మొత్తం { $total } రోజుల్లో { $checked } వద్ద తనిఖీ ఆగింది.
         }
        *[other] ఇప్పటివరకు { $count } సమగ్రత సమస్యలు కనబడ్డాయి. { $total_quantity ->
-            [one] మొత్తం { $total } రోజులో { $checked } వద్ద సరిచూపు ఆగింది.
-           *[other] మొత్తం { $total } రోజుల్లో { $checked } వద్ద సరిచూపు ఆగింది.
+            [one] మొత్తం { $total } రోజులో { $checked } వద్ద తనిఖీ ఆగింది.
+           *[other] మొత్తం { $total } రోజుల్లో { $checked } వద్ద తనిఖీ ఆగింది.
         }
     }
 
@@ -706,7 +706,7 @@ journal.window.health.integrity.headline.needs.attention.unreadable =
         }
     }
 
-journal.window.health.integrity.headline.not.checked = సమగ్రత సరిచూపు ఇంకా జరగలేదు.
+journal.window.health.integrity.headline.not.checked = సమగ్రత తనిఖీ ఇంకా జరగలేదు.
 
 journal.window.health.integrity.headline.ok.checksums.full = మీ జర్నల్ నమోదులు చెక్కుచెదరకుండా ఉన్నట్లు కనిపిస్తోంది. ధృవీకరించిన అసలు ప్రతులు సరిపోలాయి.
 
@@ -714,7 +714,7 @@ journal.window.health.integrity.headline.ok.checksums.partial = మీ జర్
 
 journal.window.health.integrity.headline.ok.routine = మీ జర్నల్ నమోదులు చెక్కుచెదరకుండా ఉన్నట్లు కనిపిస్తోంది.
 
-journal.window.health.integrity.headline.unavailable = తాజా సమగ్రత సరిచూపును చదవలేకపోయింది.
+journal.window.health.integrity.headline.unavailable = తాజా సమగ్రత తనిఖీని చదవలేకపోయింది.
 
 journal.window.health.integrity.link.open.backup = బ్యాకప్ స్థితి తెరవండి
 
@@ -726,7 +726,7 @@ journal.window.health.integrity.link.open.import = దిగుమతి తె�
 
 journal.window.health.integrity.link.open.storage = నిల్వ సెట్టింగ్‌లు తెరవండి
 
-journal.window.health.integrity.loading = జర్నల్ సమగ్రతను సరిచూస్తోంది…
+journal.window.health.integrity.loading = జర్నల్ సమగ్రతను తనిఖీ చేస్తోంది…
 
 journal.window.health.integrity.maintenance.heading = మెయింటెనెన్స్
 
@@ -737,21 +737,21 @@ journal.window.health.integrity.maintenance.show.more = { $quantity ->
 
 journal.window.health.integrity.meta.checked.days =
     { $quantity ->
-        [one] మొత్తం { $total } రోజులో { $checked } సరిచూసింది · { $when }.
-       *[other] మొత్తం { $total } రోజుల్లో { $checked } సరిచూసింది · { $when }.
+        [one] మొత్తం { $total } రోజులో తనిఖీ చేసినవి: { $checked } · { $when }.
+       *[other] మొత్తం { $total } రోజుల్లో తనిఖీ చేసినవి: { $checked } · { $when }.
     }
 
-journal.window.health.integrity.meta.checked.none = సరిచూడడానికి ఇంకా రోజులు లేవు · { $when }.
+journal.window.health.integrity.meta.checked.none = తనిఖీ చేయడానికి ఇంకా రోజులు లేవు · { $when }.
 
-journal.window.health.integrity.meta.disk.live = ప్రస్తుత డిస్క్ సరిచూపులో చోటు తక్కువగా ఉన్నట్లు తెలిసింది. సమగ్రత సరిచూపు ఫలితం ఇంకా అందుబాటులో లేదు.
+journal.window.health.integrity.meta.disk.live = ప్రస్తుత డిస్క్ తనిఖీలో చోటు తక్కువగా ఉన్నట్లు తెలిసింది. సమగ్రత తనిఖీ ఫలితం ఇంకా అందుబాటులో లేదు.
 
 journal.window.health.integrity.meta.incomplete.both =
     { $total_quantity ->
-        [one] ఆగే ముందు మొత్తం { $total } రోజులో { $checked } సరిచూసింది. { $quantity ->
+        [one] ఆగే ముందు మొత్తం { $total } రోజులో తనిఖీ చేసినవి: { $checked }. { $quantity ->
             [one] డిస్క్ లేదా అనుమతి లోపం వల్ల { $unreadable } రోజును చదవలేకపోయింది.
            *[other] డిస్క్ లేదా అనుమతి లోపం వల్ల { $unreadable } రోజులను చదవలేకపోయింది.
         }
-       *[other] ఆగే ముందు మొత్తం { $total } రోజుల్లో { $checked } సరిచూసింది. { $quantity ->
+       *[other] ఆగే ముందు మొత్తం { $total } రోజుల్లో తనిఖీ చేసినవి: { $checked }. { $quantity ->
             [one] డిస్క్ లేదా అనుమతి లోపం వల్ల { $unreadable } రోజును చదవలేకపోయింది.
            *[other] డిస్క్ లేదా అనుమతి లోపం వల్ల { $unreadable } రోజులను చదవలేకపోయింది.
         }
@@ -759,23 +759,23 @@ journal.window.health.integrity.meta.incomplete.both =
 
 journal.window.health.integrity.meta.incomplete.budget =
     { $total_quantity ->
-        [one] సమయ పరిమితికి చేరే ముందు మొత్తం { $total } రోజులో { $checked } సరిచూసింది. { $quantity ->
-            [one] ఇంకా { $remaining } రోజును సరిచూడలేదు.
-           *[other] ఇంకా { $remaining } రోజులను సరిచూడలేదు.
+        [one] సమయ పరిమితికి చేరే ముందు మొత్తం { $total } రోజులో తనిఖీ చేసినవి: { $checked }. { $quantity ->
+            [one] ఇంకా { $remaining } రోజును తనిఖీ చేయలేదు.
+           *[other] ఇంకా { $remaining } రోజులను తనిఖీ చేయలేదు.
         }
-       *[other] సమయ పరిమితికి చేరే ముందు మొత్తం { $total } రోజుల్లో { $checked } సరిచూసింది. { $quantity ->
-            [one] ఇంకా { $remaining } రోజును సరిచూడలేదు.
-           *[other] ఇంకా { $remaining } రోజులను సరిచూడలేదు.
+       *[other] సమయ పరిమితికి చేరే ముందు మొత్తం { $total } రోజుల్లో తనిఖీ చేసినవి: { $checked }. { $quantity ->
+            [one] ఇంకా { $remaining } రోజును తనిఖీ చేయలేదు.
+           *[other] ఇంకా { $remaining } రోజులను తనిఖీ చేయలేదు.
         }
     }
 
 journal.window.health.integrity.meta.incomplete.unreadable =
     { $total_quantity ->
-        [one] మొత్తం { $total } రోజులో { $checked } సరిచూసింది. { $quantity ->
+        [one] మొత్తం { $total } రోజులో తనిఖీ చేసినవి: { $checked }. { $quantity ->
             [one] డిస్క్ లేదా అనుమతి లోపం వల్ల { $unreadable } రోజును చదవలేకపోయింది.
            *[other] డిస్క్ లేదా అనుమతి లోపం వల్ల { $unreadable } రోజులను చదవలేకపోయింది.
         }
-       *[other] మొత్తం { $total } రోజుల్లో { $checked } సరిచూసింది. { $quantity ->
+       *[other] మొత్తం { $total } రోజుల్లో తనిఖీ చేసినవి: { $checked }. { $quantity ->
             [one] డిస్క్ లేదా అనుమతి లోపం వల్ల { $unreadable } రోజును చదవలేకపోయింది.
            *[other] డిస్క్ లేదా అనుమతి లోపం వల్ల { $unreadable } రోజులను చదవలేకపోయింది.
         }
@@ -810,8 +810,8 @@ journal.window.health.integrity.scope.checksums.full =
 
 journal.window.health.integrity.scope.checksums.incomplete =
     { $total_quantity ->
-        [one] ఉంచిన మొత్తం { $total } అసలు ప్రతిలో ఆగే ముందు { $verified } ధృవీకరించింది · { $when }. ఉంచిన ప్రతి అసలు ప్రతిని ఒక్కసారిగా సరిచూడటం పూర్తి కాలేదు.
-       *[other] ఉంచిన మొత్తం { $total } అసలు ప్రతుల్లో ఆగే ముందు { $verified } ధృవీకరించింది · { $when }. ఉంచిన ప్రతి అసలు ప్రతిని ఒక్కసారిగా సరిచూడటం పూర్తి కాలేదు.
+        [one] ఉంచిన మొత్తం { $total } అసలు ప్రతిలో ఆగే ముందు ధృవీకరించినవి: { $verified } · { $when }. ఉంచిన ప్రతి అసలు ప్రతిని ఒకే విడతలో తనిఖీ చేయడం పూర్తి కాలేదు.
+       *[other] ఉంచిన మొత్తం { $total } అసలు ప్రతుల్లో ఆగే ముందు ధృవీకరించినవి: { $verified } · { $when }. ఉంచిన ప్రతి అసలు ప్రతిని ఒకే విడతలో తనిఖీ చేయడం పూర్తి కాలేదు.
     }
 
 journal.window.health.integrity.scope.checksums.mismatches =
@@ -834,13 +834,13 @@ journal.window.health.integrity.scope.checksums.partial =
         }
     }
 
-journal.window.health.integrity.scope.not.checked = మీ జర్నల్ తన నమోదులను రోజుకొకసారి దానంతట అదే సరిచూస్తుంది. లేదా మీరు ఇప్పుడు సరిచూపు నడపవచ్చు.
+journal.window.health.integrity.scope.not.checked = మీ జర్నల్ తన నమోదులను రోజుకొకసారి దానంతట అదే తనిఖీ చేస్తుంది. లేదా మీరు ఇప్పుడు తనిఖీ నడపవచ్చు.
 
-journal.window.health.integrity.scope.routine = ఈ సరిచూపు నమోదుల నిర్మాణం, సూచనలు, ఉండాల్సిన అసలు ఫైళ్లు ఉన్నాయా, అవి ఖాళీగా లేవా అని చదువుతుంది. ఇది అసలు ఫైళ్ల కంటెంట్‌ను మళ్ళీ సరిచూడదు.
+journal.window.health.integrity.scope.routine = ఈ తనిఖీ నమోదుల నిర్మాణం, సూచనలు, ఉండాల్సిన అసలు ఫైళ్లు ఉన్నాయా, అవి ఖాళీగా లేవా అని చదువుతుంది. ఇది అసలు ఫైళ్ల కంటెంట్‌ను మళ్ళీ తనిఖీ చేయదు.
 
-journal.window.health.integrity.scope.unavailable = సేవ్ చేసిన సరిచూపు నమోదును తెరవలేకపోయింది. అందువల్ల తన నమోదులు చెక్కుచెదరకుండా ఉన్నాయో మీ జర్నల్ ఇప్పుడు నిర్ధారించలేకపోతోంది.
+journal.window.health.integrity.scope.unavailable = సేవ్ చేసిన తనిఖీ నమోదును తెరవలేకపోయింది. అందువల్ల తన నమోదులు చెక్కుచెదరకుండా ఉన్నాయో మీ జర్నల్ ఇప్పుడు నిర్ధారించలేకపోతోంది.
 
-journal.window.health.integrity.scope.unreadable.guidance = మీ జర్నల్ ఉన్న చోట ఫోల్డర్ అనుమతులను సరిచూసి, సరిచూపును మళ్ళీ నడపండి.
+journal.window.health.integrity.scope.unreadable.guidance = మీ జర్నల్ ఉన్న చోట ఫోల్డర్ అనుమతులను సరిచూసి, తనిఖీని మళ్ళీ నడపండి.
 
 journal.window.health.integrity.verify.failed = ప్రస్తుతం అసలు ఫైళ్లను ధృవీకరించలేకపోయింది. మళ్ళీ ప్రయత్నించండి.
 
@@ -1000,14 +1000,14 @@ journal.window.health.schedule.summary.next = { $quantity ->
     }
 
 journal.window.health.search.last.check.elapsed = { $hour_quantity ->
-        [one] చివరి సెర్చ్ సరిచూపు { $hours } గం క్రితం: { $updated_quantity ->
+        [one] చివరి సెర్చ్ తనిఖీ { $hours } గం క్రితం: { $updated_quantity ->
             [one] { $updated } అప్‌డేట్ అయింది
            *[other] { $updated } అప్‌డేట్ అయ్యాయి
         }, { $removed_quantity ->
             [one] { $removed } తీసివేయబడింది
            *[other] { $removed } తీసివేయబడ్డాయి
         }
-       *[other] చివరి సెర్చ్ సరిచూపు { $hours } గం క్రితం: { $updated_quantity ->
+       *[other] చివరి సెర్చ్ తనిఖీ { $hours } గం క్రితం: { $updated_quantity ->
             [one] { $updated } అప్‌డేట్ అయింది
            *[other] { $updated } అప్‌డేట్ అయ్యాయి
         }, { $removed_quantity ->
@@ -1017,11 +1017,11 @@ journal.window.health.search.last.check.elapsed = { $hour_quantity ->
     }
 
 journal.window.health.search.last.check.recent = { $updated_quantity ->
-        [one] చివరి సెర్చ్ సరిచూపు గంట కంటే తక్కువ క్రితం: { $updated } అప్‌డేట్ అయింది, { $removed_quantity ->
+        [one] చివరి సెర్చ్ తనిఖీ గంట కంటే తక్కువ క్రితం: { $updated } అప్‌డేట్ అయింది, { $removed_quantity ->
             [one] { $removed } తీసివేయబడింది
            *[other] { $removed } తీసివేయబడ్డాయి
         }
-       *[other] చివరి సెర్చ్ సరిచూపు గంట కంటే తక్కువ క్రితం: { $updated } అప్‌డేట్ అయ్యాయి, { $removed_quantity ->
+       *[other] చివరి సెర్చ్ తనిఖీ గంట కంటే తక్కువ క్రితం: { $updated } అప్‌డేట్ అయ్యాయి, { $removed_quantity ->
             [one] { $removed } తీసివేయబడింది
            *[other] { $removed } తీసివేయబడ్డాయి
         }
@@ -1041,7 +1041,7 @@ journal.window.health.search.summary.details = { $status } { $details }.
 
 journal.window.health.section.heading.backup = బ్యాకప్
 
-journal.window.health.section.heading.checking.device.activity = పరికర కార్యకలాపం సరిచూస్తోంది…
+journal.window.health.section.heading.checking.device.activity = పరికర కార్యకలాపాన్ని తనిఖీ చేస్తోంది…
 
 journal.window.health.section.heading.journal.status.details = జర్నల్ స్థితి వివరాలు
 
@@ -1087,9 +1087,9 @@ journal.window.health.speech.setup.copy.explanation.setup.hasn.t.started.yet = �
 
 journal.window.health.speech.setup.copy.explanation.setup.was.cancelled = సెటప్ రద్దు అయింది.
 
-journal.window.health.speech.setup.copy.explanation.speech.recognition.setup.couldn.t.be = మాట గుర్తింపు సెటప్‌ను సరిచూడలేకపోయింది.
+journal.window.health.speech.setup.copy.explanation.speech.recognition.setup.couldn.t.be = మాట గుర్తింపు సెటప్‌ను తనిఖీ చేయలేకపోయింది.
 
-journal.window.health.speech.setup.copy.state.checking.the.download = డౌన్‌లోడ్‌ను సరిచూస్తోంది
+journal.window.health.speech.setup.copy.state.checking.the.download = డౌన్‌లోడ్‌ను తనిఖీ చేస్తోంది
 
 journal.window.health.speech.setup.copy.state.downloading = డౌన్‌లోడ్ అవుతోంది
 
@@ -1123,7 +1123,7 @@ journal.window.health.status.an.unnamed.device = పేరు లేని ప�
 
 journal.window.health.status.audio.muted = ఆడియో మ్యూట్ అయి ఉంది
 
-journal.window.health.status.checking = సరిచూస్తోంది
+journal.window.health.status.checking = తనిఖీ చేస్తోంది
 
 journal.window.health.status.crashed = క్రాష్ అయింది
 
@@ -1231,7 +1231,7 @@ journal.window.health.storage.privacy.private = ఈ కంప్యూటర్�
 
 journal.window.health.storage.privacy.save.failed = మీ ఎంపికను సేవ్ చేయడం సాధ్యం కాలేదు. దయచేసి మళ్ళీ ప్రయత్నించండి.
 
-journal.window.health.storage.privacy.unavailable = మీ జర్నల్ ఫోల్డర్ గోప్యతను సరిచూడలేకపోయింది.
+journal.window.health.storage.privacy.unavailable = మీ జర్నల్ ఫోల్డర్ గోప్యతను తనిఖీ చేయలేకపోయింది.
 
 journal.window.health.storage.privacy.warning = ఈ కంప్యూటర్‌లోని ఇతర ఖాతాలు మీ జర్నల్‌ను చదవగలిగే అవకాశం ఉంది. ఈ డ్రైవ్‌లో దాని ఫోల్డర్‌ను ప్రైవేట్ చేయలేకపోయింది. మీరు దీన్ని ఈ డ్రైవ్‌లో ఉంచవచ్చు, లేదా ఫోల్డర్‌లను ప్రైవేట్‌గా ఉంచే డ్రైవ్‌కు తరలించవచ్చు.
 
@@ -1243,9 +1243,9 @@ journal.window.health.talent.names.entities.possible.names.possible.names = స�
 
 journal.window.health.talent.names.screen.screen.descriptions = స్క్రీన్ వివరణలు
 
-journal.window.health.text.checking.backup.status = బ్యాకప్ స్థితిని సరిచూస్తోంది…
+journal.window.health.text.checking.backup.status = బ్యాకప్ స్థితిని తనిఖీ చేస్తోంది…
 
-journal.window.health.thinking.brain.checked = { $lane }, { $age } సరిచూసింది
+journal.window.health.thinking.brain.checked = { $lane }, { $age } తనిఖీ చేసింది
 
 journal.window.health.thinking.brain.reason = { $lane }: { $reason }
 
@@ -1279,23 +1279,23 @@ journal.window.health.visible.text.audio.transcription = ఆడియో ట్�
 
 journal.window.health.visible.text.background.analysis = బ్యాక్‌గ్రౌండ్ విశ్లేషణ
 
-journal.window.health.visible.text.check.again = మళ్ళీ సరిచూడండి
+journal.window.health.visible.text.check.again = మళ్ళీ తనిఖీ చేయండి
 
-journal.window.health.visible.text.checking.backup.status = బ్యాకప్ స్థితిని సరిచూస్తోంది…
+journal.window.health.visible.text.checking.backup.status = బ్యాకప్ స్థితిని తనిఖీ చేస్తోంది…
 
-journal.window.health.visible.text.checking.journal.backlog = జర్నల్ బ్యాక్‌లాగ్‌ను సరిచూస్తోంది…
+journal.window.health.visible.text.checking.journal.backlog = జర్నల్ బ్యాక్‌లాగ్‌ను తనిఖీ చేస్తోంది…
 
-journal.window.health.visible.text.checking.processing = ప్రాసెసింగ్‌ను సరిచూస్తోంది…
+journal.window.health.visible.text.checking.processing = ప్రాసెసింగ్‌ను తనిఖీ చేస్తోంది…
 
-journal.window.health.visible.text.checking.this.work = ఈ పనిని సరిచూస్తోంది…
+journal.window.health.visible.text.checking.this.work = ఈ పనిని తనిఖీ చేస్తోంది…
 
-journal.window.health.visible.text.checking.what.is.left = మిగిలినది సరిచూస్తోంది…
+journal.window.health.visible.text.checking.what.is.left = ఇంకా ఏమి మిగిలిందో తనిఖీ చేస్తోంది…
 
 journal.window.health.visible.text.clear = క్లియర్ చేయండి
 
 journal.window.health.visible.text.clock.skew = గడియార తేడా
 
-journal.window.health.visible.text.couldn.t.check.thinking.errors.today = ఈ రోజు ఆలోచన లోపాలను సరిచూడలేకపోయింది.
+journal.window.health.visible.text.couldn.t.check.thinking.errors.today = ఈ రోజు ఆలోచన లోపాలను తనిఖీ చేయలేకపోయింది.
 
 journal.window.health.visible.text.default = డిఫాల్ట్
 
@@ -1404,7 +1404,7 @@ journal.window.health.visible.text.technical.details = సాంకేతిక 
 
 journal.window.health.visible.text.terminal.sessions = టర్మినల్ సెషన్‌లు
 
-journal.window.health.visible.text.the.journal.has.not.finished.checking = జర్నల్ తన పనిని సరిచూడటం ఇంకా పూర్తి కాలేదు. ఇక్కడ ప్రోగ్రెస్ చూడటానికి దీన్ని నడుస్తూ ఉంచండి.
+journal.window.health.visible.text.the.journal.has.not.finished.checking = జర్నల్ తన పనిని ఇంకా పూర్తిగా తనిఖీ చేయలేదు. ఇక్కడ ప్రోగ్రెస్ చూడటానికి దీన్ని నడుస్తూ ఉంచండి.
 
 journal.window.health.visible.text.the.retry.could.not.be.saved = మళ్ళీ ప్రయత్నాన్ని సేవ్ చేయలేకపోయింది. మళ్ళీ ప్రయత్నించండి.
 
@@ -1524,7 +1524,7 @@ journal.window.health.window.explanation.network.error.loading.log.file = లా
 
 journal.window.health.window.explanation.no.finished.search.check.yet = సెర్చ్ పరిశీలన ఇంకా పూర్తి కాలేదు
 
-journal.window.health.window.explanation.no.older.history.to.check = సరిచూడటానికి పాత చరిత్ర లేదు
+journal.window.health.window.explanation.no.older.history.to.check = తనిఖీ చేయడానికి పాత చరిత్ర లేదు
 
 journal.window.health.window.explanation.older.history.is.still.catching.up = పాత చరిత్ర ఇంకా తాజా అవుతోంది
 
@@ -1594,7 +1594,7 @@ journal.window.health.work.backfill.wait.battery = మీ జర్నల్ న
 
 journal.window.health.work.backfill.wait.daily = కొన్ని అంశాలు ఆ రోజు సారాంశ రచన కోసం వేచి ఉన్నాయి.
 
-journal.window.health.work.backfill.wait.email = ఈమెయిల్ సింక్ అయినప్పుడు మీ జర్నల్ పాత ఈమెయిల్ సంభాషణల్లోని ఫైళ్లను సరిచూస్తుంది.
+journal.window.health.work.backfill.wait.email = ఈమెయిల్ సింక్ అయినప్పుడు మీ జర్నల్ పాత ఈమెయిల్ సంభాషణల్లోని ఫైళ్లను తనిఖీ చేస్తుంది.
 
 journal.window.health.work.backfill.wait.emailaction = మీ శ్రద్ధ అవసరమైనవి చూడటానికి ఈమెయిల్ మూలాన్ని తెరవండి.
 
@@ -1723,8 +1723,8 @@ journal.window.health.work.hold.retry.all.open =
 
 journal.window.health.work.hold.retry.all.progress =
     { $quantity ->
-        [one] { $total } లో { $done } సరిచూస్తోంది…
-       *[other] { $total } లో { $done } సరిచూస్తోంది…
+        [one] మొత్తం { $total } అంశాల్లో { $done }వ అంశాన్ని తనిఖీ చేస్తోంది…
+       *[other] మొత్తం { $total } అంశాల్లో { $done }వ అంశాన్ని తనిఖీ చేస్తోంది…
     }
 
 journal.window.health.work.hold.retry.all.result =
@@ -1741,7 +1741,7 @@ journal.window.health.work.hold.retry.all.result =
 
 journal.window.health.work.hold.see.what.went.wrong = తప్పు ఏమైందో చూడండి →
 
-journal.window.health.work.hold.stale = పక్కన పెట్టబడిన పనిని చివరిసారి { $checked_at } సరిచూసింది. దాని స్థితిని మళ్ళీ సరిచూస్తోంది.
+journal.window.health.work.hold.stale = పక్కన పెట్టబడిన పనిని చివరిసారి { $checked_at } తనిఖీ చేసింది. దాని స్థితిని మళ్ళీ తనిఖీ చేస్తోంది.
 
 journal.window.health.work.hold.tasks.current = { $quantity ->
         [one] { $scope }: { $count } పని భద్రతా పరిశీలన కోసం నిలిచి ఉంది.
@@ -1749,43 +1749,43 @@ journal.window.health.work.hold.tasks.current = { $quantity ->
     }
 
 journal.window.health.work.hold.tasks.last.check = { $quantity ->
-        [one] { $scope }: { $count } పని చివరి సరిచూపులో నిలిచి ఉంది.
-       *[other] { $scope }: { $count } పనులు చివరి సరిచూపులో నిలిచి ఉన్నాయి.
+        [one] { $scope }: { $count } పని చివరి తనిఖీలో నిలిచి ఉంది.
+       *[other] { $scope }: { $count } పనులు చివరి తనిఖీలో నిలిచి ఉన్నాయి.
     }
 
-journal.window.health.work.hold.unavailable = వరుసలో ఉన్న పని స్థితి అందుబాటులో లేదు. చివరిసారి తెలిసిన స్థితి, { $checked_at } సరిచూసింది.
+journal.window.health.work.hold.unavailable = వరుసలో ఉన్న పని స్థితి అందుబాటులో లేదు. చివరిసారి { $checked_at } తనిఖీ చేసినప్పుడు తెలిసిన స్థితి.
 
 journal.window.health.work.inspection.complete = { $quantity ->
-        [one] { $checked_quantity ->
+        [one] తనిఖీ చేసిన రోజులు: { $checked_quantity ->
             [one] { $checked }
            *[other] { $checked }
-        } / { $total } రోజు సరిచూడబడింది ({ $range }). పరిశీలన జర్నల్ అంతటికీ వర్తిస్తుంది.
-       *[other] { $checked_quantity ->
+        } / { $total } ({ $range }). పరిశీలన జర్నల్ అంతటికీ వర్తిస్తుంది.
+       *[other] తనిఖీ చేసిన రోజులు: { $checked_quantity ->
             [one] { $checked }
            *[other] { $checked }
-        } / { $total } రోజులు సరిచూడబడ్డాయి ({ $range }). పరిశీలన జర్నల్ అంతటికీ వర్తిస్తుంది.
+        } / { $total } ({ $range }). పరిశీలన జర్నల్ అంతటికీ వర్తిస్తుంది.
     }
 
 journal.window.health.work.inspection.incomplete = { $quantity ->
-        [one] { $checked_quantity ->
+        [one] తనిఖీ చేసిన రోజులు: { $checked_quantity ->
             [one] { $checked }
            *[other] { $checked }
-        } / { $total } రోజు సరిచూడబడింది ({ $range }). పరిశీలన పూర్తి కాలేదు.
-       *[other] { $checked_quantity ->
+        } / { $total } ({ $range }). పరిశీలన పూర్తి కాలేదు.
+       *[other] తనిఖీ చేసిన రోజులు: { $checked_quantity ->
             [one] { $checked }
            *[other] { $checked }
-        } / { $total } రోజులు సరిచూడబడ్డాయి ({ $range }). పరిశీలన పూర్తి కాలేదు.
+        } / { $total } ({ $range }). పరిశీలన పూర్తి కాలేదు.
     }
 
 journal.window.health.work.inspection.stale = { $quantity ->
-        [one] { $checked_quantity ->
+        [one] తనిఖీ చేసిన రోజులు: { $checked_quantity ->
             [one] { $checked }
            *[other] { $checked }
-        } / { $total } రోజు సరిచూడబడింది ({ $range }). చివరిసారి తెలిసిన ప్రోగ్రెస్, { $checked_at } సరిచూసింది.
-       *[other] { $checked_quantity ->
+        } / { $total } ({ $range }). చివరిసారి { $checked_at } తనిఖీ చేసినప్పుడు తెలిసిన ప్రోగ్రెస్.
+       *[other] తనిఖీ చేసిన రోజులు: { $checked_quantity ->
             [one] { $checked }
            *[other] { $checked }
-        } / { $total } రోజులు సరిచూడబడ్డాయి ({ $range }). చివరిసారి తెలిసిన ప్రోగ్రెస్, { $checked_at } సరిచూసింది.
+        } / { $total } ({ $range }). చివరిసారి { $checked_at } తనిఖీ చేసినప్పుడు తెలిసిన ప్రోగ్రెస్.
     }
 
 journal.window.notes.transcript.edited = ఎడిట్ అయింది
@@ -2209,7 +2209,7 @@ journal.window.speakers.copy.anchor = మీ జర్నల్‌లో
 
 journal.window.speakers.copy.anchor.has.voice = మీ జర్నల్‌లో · వారి గొంతు ఇప్పటికే ఉంది
 
-journal.window.speakers.copy.check.name.error = ఈ పేరు సరిచూడలేకపోయింది. మళ్ళీ ప్రయత్నించండి.
+journal.window.speakers.copy.check.name.error = ఈ పేరును తనిఖీ చేయలేకపోయింది. మళ్ళీ ప్రయత్నించండి.
 
 journal.window.speakers.copy.correct.scope = ఈ పంక్తి సరిదిద్దబడింది.
 
@@ -2367,7 +2367,7 @@ journal.window.speakers.copy.owner.redo.not.enough = మరికొన్ని
 
 journal.window.speakers.copy.owner.redo.refused = మీరు నేర్పిన పంక్తులు సేవ్ చేసిన గొంతుతో తగినంతగా సరిపోలలేదు. అందుకే మీ జర్నల్ ఆ గొంతును ఉంచుకుంది. వేరొకరి గొంతు సేవ్ అయి ఉంటే లేదా మీ గొంతు మారి ఉంటే, ముందు సేవ్ చేసిన గొంతును తీసివేసి మళ్ళీ నేర్పండి.
 
-journal.window.speakers.copy.owner.redo.refused.quality = మీరు నేర్పిన లైన్‌లు సేవ్ చేసిన గొంతును భర్తీ చేయడానికి అవసరమైన నాణ్యత సరిచూపులో ఉత్తీర్ణం కాలేదు. అందువల్ల మీ జర్నల్ దాన్ని ఉంచింది. మీరు మాత్రమే మాట్లాడిన మరిన్ని పొడవైన లైన్‌లతో మళ్ళీ ప్రయత్నించండి.
+journal.window.speakers.copy.owner.redo.refused.quality = మీరు నేర్పిన లైన్‌లు సేవ్ చేసిన గొంతును భర్తీ చేయడానికి అవసరమైన నాణ్యత తనిఖీలో ఉత్తీర్ణం కాలేదు. అందువల్ల మీ జర్నల్ దాన్ని ఉంచింది. మీరు మాత్రమే మాట్లాడిన మరిన్ని పొడవైన లైన్‌లతో మళ్ళీ ప్రయత్నించండి.
 
 journal.window.speakers.copy.owner.redo.refused.title = సేవ్ చేసిన మీ గొంతు మారలేదు
 
@@ -2377,7 +2377,7 @@ journal.window.speakers.copy.owner.redo.title = మీ గొంతును మ
 
 journal.window.speakers.copy.owner.redo.unchanged = మీ గొంతు మీరు నేర్పినదానితో ఇప్పటికే సరిపోతోంది, కాబట్టి ఏమీ మారలేదు.
 
-journal.window.speakers.copy.owner.refine.desc = మళ్ళీ నేర్పితే గుర్తింపు మెరుగవుతుంది. మీరు నేర్పింది తగినంత దగ్గరగా సరిపోలితే, నాణ్యత సరిచూపులో ఉత్తీర్ణమైతేనే సేవ్ చేసిన మీ గొంతు మారుతుంది.
+journal.window.speakers.copy.owner.refine.desc = మళ్ళీ నేర్పితే గుర్తింపు మెరుగవుతుంది. మీరు నేర్పింది తగినంత దగ్గరగా సరిపోలి, నాణ్యత తనిఖీలో ఉత్తీర్ణమైతేనే సేవ్ చేసిన మీ గొంతు మారుతుంది.
 
 journal.window.speakers.copy.owner.refine.title = సేవ్ చేసినది మీ గొంతే, కానీ తరచూ గుర్తించలేదు
 
@@ -2715,8 +2715,8 @@ journal.window.speakers.owner.recordings.audio.count = { $recordings_quantity ->
 
 journal.window.speakers.owner.redo.progress.note =
     { $required_quantity ->
-        [one] పొడవైన { $required } మాటను గుర్తించాక "నా గొంతు అప్‌డేట్ చేయండి" ఎంచుకోండి. కొత్త లైన్‌లు తగినంత దగ్గరగా సరిపోలితే, నాణ్యత సరిచూపులో ఉత్తీర్ణమైతేనే సేవ్ చేసిన మీ గొంతు మారుతుంది.
-       *[other] పొడవైన { $required } మాటలను గుర్తించాక "నా గొంతు అప్‌డేట్ చేయండి" ఎంచుకోండి. కొత్త లైన్‌లు తగినంత దగ్గరగా సరిపోలితే, నాణ్యత సరిచూపులో ఉత్తీర్ణమైతేనే సేవ్ చేసిన మీ గొంతు మారుతుంది.
+        [one] పొడవైన { $required } మాటను గుర్తించాక "నా గొంతు అప్‌డేట్ చేయండి" ఎంచుకోండి. కొత్త లైన్‌లు తగినంత దగ్గరగా సరిపోలి, నాణ్యత తనిఖీలో ఉత్తీర్ణమైతేనే సేవ్ చేసిన మీ గొంతు మారుతుంది.
+       *[other] పొడవైన { $required } మాటలను గుర్తించాక "నా గొంతు అప్‌డేట్ చేయండి" ఎంచుకోండి. కొత్త లైన్‌లు తగినంత దగ్గరగా సరిపోలి, నాణ్యత తనిఖీలో ఉత్తీర్ణమైతేనే సేవ్ చేసిన మీ గొంతు మారుతుంది.
     }
 
 journal.window.speakers.owner.relabel.incomplete = { $count_quantity ->
@@ -2757,8 +2757,8 @@ journal.window.speakers.owner.status.error = మీ స్థితి లోడ
 
 journal.window.speakers.owner.teach.progress.note =
     { $required_quantity ->
-        [one] మీరు చెప్పిన పొడవైన { $required } మాటకు ట్యాగ్ పెట్టండి. అది నాణ్యత సరిచూపులో ఉత్తీర్ణమైతే, మీ గొంతు ఆటోమేటిక్‌గా సేవ్ అవుతుంది. గత అన్ని నెలల సంభాషణలకు మళ్ళీ లేబుల్ పెట్టడం మొదలవుతుంది.
-       *[other] మీరు చెప్పిన పొడవైన { $required } మాటలకు ట్యాగ్ పెట్టండి. అవి నాణ్యత సరిచూపులో ఉత్తీర్ణమైతే, మీ గొంతు ఆటోమేటిక్‌గా సేవ్ అవుతుంది. గత అన్ని నెలల సంభాషణలకు మళ్ళీ లేబుల్ పెట్టడం మొదలవుతుంది.
+        [one] మీరు చెప్పిన పొడవైన { $required } మాటకు ట్యాగ్ పెట్టండి. అది నాణ్యత తనిఖీలో ఉత్తీర్ణమైతే, మీ గొంతు ఆటోమేటిక్‌గా సేవ్ అవుతుంది. గత అన్ని నెలల సంభాషణలకు మళ్ళీ లేబుల్ పెట్టడం మొదలవుతుంది.
+       *[other] మీరు చెప్పిన పొడవైన { $required } మాటలకు ట్యాగ్ పెట్టండి. అవి నాణ్యత తనిఖీలో ఉత్తీర్ణమైతే, మీ గొంతు ఆటోమేటిక్‌గా సేవ్ అవుతుంది. గత అన్ని నెలల సంభాషణలకు మళ్ళీ లేబుల్ పెట్టడం మొదలవుతుంది.
     }
 
 journal.window.speakers.owner.teaching.exhausted.progress = { $statements_quantity ->
@@ -3082,7 +3082,7 @@ journal.window.speakers.window.explanation.looking.for.new.voices.waits.until = 
 
 journal.window.speakers.window.explanation.no.new.voices.are.waiting = కొత్త గొంతులు ఏవీ వేచి లేవు.
 
-journal.window.speakers.window.explanation.no.new.voices.are.waiting.check = కొత్త గొంతులు ఏవీ వేచి లేవు. ఎప్పుడైనా మళ్ళీ సరిచూడండి.
+journal.window.speakers.window.explanation.no.new.voices.are.waiting.check = కొత్త గొంతులు ఏవీ వేచి లేవు. ఎప్పుడైనా మళ్ళీ తనిఖీ చేయండి.
 
 journal.window.speakers.window.explanation.no.speaker.segments.found.for.this = ఈ రోజు మాట్లాడిన వారి సెగ్మెంట్‌లు ఇంకా కనబడలేదు
 
@@ -4402,17 +4402,17 @@ journal.window.transcripts.state.action.move.to.trash = సెగ్మెంట
 
 journal.window.transcripts.state.action.open.backup = బ్యాకప్ స్థితి తెరవండి
 
-journal.window.transcripts.state.empty.image.desc = మీ జర్నల్ ఈ ఫోటోను సరిచూసింది. చేర్చడానికి వివరాలేవీ కనబడలేదు.
+journal.window.transcripts.state.empty.image.desc = మీ జర్నల్ ఈ ఫోటోను తనిఖీ చేసింది. చేర్చడానికి వివరాలేవీ కనబడలేదు.
 
 journal.window.transcripts.state.empty.no.audio.desc = ఈ ఆడియో ఫైల్‌లో ప్లే చేయగల ధ్వని లేదు. మళ్ళీ ప్రయత్నించినా పనిచేయదు.
 
 journal.window.transcripts.state.empty.no.frames.desc = ఈ స్క్రీన్ మీడియాలో చదవగల ఫ్రేమ్‌లు లేవు. మళ్ళీ ప్రయత్నించినా పనిచేయదు.
 
-journal.window.transcripts.state.empty.no.speech.desc = మీ జర్నల్ ఈ రికార్డింగ్‌ను సరిచూసింది. మాట్లాడిన మాటలేవీ కనబడలేదు.
+journal.window.transcripts.state.empty.no.speech.desc = మీ జర్నల్ ఈ రికార్డింగ్‌ను తనిఖీ చేసింది. మాట్లాడిన మాటలేవీ కనబడలేదు.
 
-journal.window.transcripts.state.empty.other.desc = మీ జర్నల్ ఈ సెగ్మెంట్‌ను సరిచూసింది. చేర్చడానికి ఏమీ కనబడలేదు.
+journal.window.transcripts.state.empty.other.desc = మీ జర్నల్ ఈ సెగ్మెంట్‌ను తనిఖీ చేసింది. చేర్చడానికి ఏమీ కనబడలేదు.
 
-journal.window.transcripts.state.empty.screen.desc = మీ జర్నల్ ఈ స్క్రీన్ మీడియాను సరిచూసింది. వివరించడానికి ఏమీ కనబడలేదు.
+journal.window.transcripts.state.empty.screen.desc = మీ జర్నల్ ఈ స్క్రీన్ మీడియాను తనిఖీ చేసింది. వివరించడానికి ఏమీ కనబడలేదు.
 
 journal.window.transcripts.state.failed.final.audio.desc = ఆడియో ఫైల్ దెబ్బతింది. మళ్ళీ ప్రయత్నించినా పనిచేయదు.
 
@@ -4436,13 +4436,13 @@ journal.window.transcripts.stretch.copy.backwards.the.end.has.to.be.after = మ�
 
 journal.window.transcripts.stretch.copy.button.delete.a.stretch.of.time = ఒక కాలాన్ని తొలగించండి
 
-journal.window.transcripts.stretch.copy.checking.checking.what.s.in.your.journal = అప్పటి నుండి మీ జర్నల్‌లో ఏముందో సరిచూస్తోంది…
+journal.window.transcripts.stretch.copy.checking.checking.what.s.in.your.journal = అప్పటి నుండి మీ జర్నల్‌లో ఏముందో తనిఖీ చేస్తోంది…
 
 journal.window.transcripts.stretch.copy.emptyleft.nothing.from.that.time.can.go = ఆ సమయంలోనిది ఏదీ ట్రాష్‌కు వెళ్ళదు.
 
 journal.window.transcripts.stretch.copy.emptynone.your.journal.has.nothing.from.that = ఆ సమయంలో మీ జర్నల్‌లో ఏమీ లేదు.
 
-journal.window.transcripts.stretch.copy.failed.couldn.t.check.what.s.in = అప్పటి నుండి మీ జర్నల్‌లో ఏముందో సరిచూడలేకపోయింది.
+journal.window.transcripts.stretch.copy.failed.couldn.t.check.what.s.in = అప్పటి నుండి మీ జర్నల్‌లో ఏముందో తనిఖీ చేయలేకపోయింది.
 
 journal.window.transcripts.stretch.copy.from.from = నుండి
 
@@ -4787,7 +4787,7 @@ journal.window.transcripts.speech.wait.downloading.received.only = మీ జర
 
 journal.window.transcripts.speech.wait.downloading.preparing = మీ జర్నల్ కంప్యూటర్ { $language } మాటల ఫైళ్లను సిద్ధం చేస్తోంది. మీ రికార్డింగ్‌ను పైన ప్లే చేయవచ్చు, ఫైళ్లు సిద్ధమైన వెంటనే ఆటోమేటిక్‌గా ట్రాన్స్క్రిప్ట్ అవుతుంది.
 
-journal.window.transcripts.speech.wait.verifying.heading = { $language } మాటల ఫైళ్లను సరిచూస్తోంది
+journal.window.transcripts.speech.wait.verifying.heading = { $language } మాటల ఫైళ్లను తనిఖీ చేస్తోంది
 
 journal.window.transcripts.speech.wait.verifying.body = ఈ రికార్డింగ్‌ను ట్రాన్స్క్రిప్ట్ చేసే ముందు మీ జర్నల్ కంప్యూటర్ డౌన్‌లోడ్‌ను ధృవీకరిస్తోంది.
 
@@ -4835,9 +4835,9 @@ journal.window.transcripts.speech.wait.unsupported.language.heading = { $languag
 
 journal.window.transcripts.speech.wait.unsupported.language.body = ఈ రికార్డింగ్ మీ జర్నల్‌లోనే ఉంటుంది, బయటకు పంపబడలేదు. కింద ఈ రికార్డింగ్ కోసం మరో భాషను ఎంచుకోవచ్చు.
 
-journal.window.transcripts.speech.wait.unknown.heading = { $language } మాటల ఫైళ్లను సరిచూడలేకపోయింది
+journal.window.transcripts.speech.wait.unknown.heading = { $language } మాటల ఫైళ్లను తనిఖీ చేయలేకపోయింది
 
-journal.window.transcripts.speech.wait.unknown.body = ప్రస్తుతం మీ జర్నల్ కంప్యూటర్‌లో { $language } లోకల్ స్థితిని చదవలేకపోయింది. స్థితి సరిచూడగలిగే వరకు ఈ రికార్డింగ్ మీ జర్నల్‌లోనే ఉంటుంది.
+journal.window.transcripts.speech.wait.unknown.body = ప్రస్తుతం మీ జర్నల్ కంప్యూటర్‌లో { $language } లోకల్ స్థితిని చదవలేకపోయింది. స్థితిని తనిఖీ చేయగలిగే వరకు ఈ రికార్డింగ్ మీ జర్నల్‌లోనే ఉంటుంది.
 
 journal.window.transcripts.speech.wait.missing.original.trash.heading = అసలు ఆడియో ట్రాష్‌లో ఉంది
 
@@ -5040,11 +5040,11 @@ journal.window.health.work.hold.summary.retryable = { $total_quantity ->
        *[other] మీ జర్నల్‌లో { $total } అంశాలు నిలిచి ఉన్నాయి · { $retryable } మళ్ళీ ప్రయత్నించవచ్చు.
     }
 journal.window.health.work.inspection.unreadable = { $quantity ->
-        [one] { $total } రోజులో { $checked } సరిచూడబడింది ({ $range }). { $unreadable_quantity ->
+        [one] తనిఖీ చేసిన రోజులు: { $checked } / { $total } ({ $range }). { $unreadable_quantity ->
             [one] { $unreadable } అంశాన్ని చదవడం సాధ్యం కాలేదు.
            *[other] { $unreadable } అంశాలను చదవడం సాధ్యం కాలేదు.
         }
-       *[other] { $total } రోజుల్లో { $checked } సరిచూడబడ్డాయి ({ $range }). { $unreadable_quantity ->
+       *[other] తనిఖీ చేసిన రోజులు: { $checked } / { $total } ({ $range }). { $unreadable_quantity ->
             [one] { $unreadable } అంశాన్ని చదవడం సాధ్యం కాలేదు.
            *[other] { $unreadable } అంశాలను చదవడం సాధ్యం కాలేదు.
         }
