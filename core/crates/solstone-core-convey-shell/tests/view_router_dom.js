@@ -182,13 +182,16 @@ const VOID = new Set(['link', 'meta', 'br', 'img', 'input']);
 class FakeNode extends FakeEventTarget {
   constructor(document, tagName) {
     super();
-    this.ownerDocument = document;
+    // Not listed, so a failed comparison prints this element and not the whole
+    // page around it.
+    const unlisted = (value) => ({ value, writable: true, enumerable: false });
+    Object.defineProperties(this, {
+      ownerDocument: unlisted(document), parent: unlisted(null), classList: unlisted(new ClassList(this))
+    });
     this.tagName = tagName ? tagName.toUpperCase() : '#fragment';
     this.attributeMap = new Map();
     this.children = [];
-    this.parent = null;
     this.text = '';
-    this.classList = new ClassList(this);
     this.disabled = false;
   }
   get attributes() { return Array.from(this.attributeMap, ([name, value]) => ({ name, value })); }
