@@ -44,7 +44,7 @@ journal.setup.refusal.proposal.id.is.required = { $proposal_id_value } wajib dii
 
 journal.setup.refusal.retention.days.must.be.a.positive.integer = retention_days harus berupa bilangan bulat positif
 
-journal.setup.refusal.retry.continues.the.same.backup.restore = coba lagi melanjutkan pemulihan cadangan yang sama.
+journal.setup.refusal.retry.continues.the.same.backup.restore = percobaan ulang melanjutkan pemulihan cadangan yang sama.
 
 journal.setup.refusal.service.unavailable = Layanan Tidak Tersedia
 
@@ -82,11 +82,11 @@ journal.setup.refusal.your.journal.s.identity.couldn.t.be.set.up = identitas jur
 
 journal.setup.refusal.your.journal.settings.could.not.be.read = pengaturan jurnal Anda tidak dapat dibaca
 
-journal.setup.refusal.your.thinking.choice.changed.review.it.before.trying.again = pilihan pemikiran Anda berubah; tinjau sebelum mencoba lagi
+journal.setup.refusal.your.thinking.choice.changed.review.it.before.trying.again = pilihan pemikiran Anda berubah; tinjau pilihan itu sebelum mencoba lagi
 
-journal.setup.refusal.your.thinking.settings.changed.open.thinking.to.choose.what.to.use = pengaturan pemikiran Anda berubah; buka pemikiran untuk memilih apa yang akan digunakan
+journal.setup.refusal.your.thinking.settings.changed.open.thinking.to.choose.what.to.use = pengaturan pemikiran Anda berubah; buka halaman pemikiran untuk memilih apa yang akan digunakan
 
-journal.window.body.accessible.name.body.views = tampilan tubuh
+journal.window.body.accessible.name.body.views = tampilan data tubuh
 
 journal.window.body.accessible.name.close = tutup
 
@@ -112,9 +112,9 @@ journal.window.body.count.reading = { $quantity ->
    *[other] { $count } pengukuran
 }
 
-journal.window.body.date.clock.afternoon = { $hour }:{ $minute } PM
+journal.window.body.date.clock.afternoon = { $hour }.{ $minute } PM
 
-journal.window.body.date.clock.morning = { $hour }:{ $minute } AM
+journal.window.body.date.clock.morning = { $hour }.{ $minute } AM
 
 journal.window.body.date.clock.range = { $first_clock }–{ $last_clock }
 
@@ -130,7 +130,7 @@ journal.window.body.day.invalid = hari itu tidak dapat dipakai.
 
 journal.window.body.day.invalid.detail = Hari tidak valid
 
-journal.window.body.day.nearby.with.data = hari sekitar dengan data: { $nearby_days }
+journal.window.body.day.nearby.with.data = hari terdekat dengan data: { $nearby_days }
 
 journal.window.body.document.dated = untuk tanggal ini: { $name } { $value }
 
@@ -362,9 +362,9 @@ journal.window.body.document.tally.stage.value.recorder.range = { $quantity ->
    *[other] tahap tidur { $name }: { $value }, { $count } interval, { $start } hingga { $end } ({ $recorder })
 }
 
-journal.window.body.document.words.owner = menurut kata-kata pemilik: { $words }
+journal.window.body.document.words.owner = dalam kata-kata pemilik: { $words }
 
-journal.window.body.document.words.source = menurut kata-kata sumber: { $words }
+journal.window.body.document.words.source = dalam kata-kata sumber: { $words }
 
 journal.window.body.empty.choice.apple = impor ekspor Apple Health
 
@@ -384,7 +384,7 @@ journal.window.body.error.day.detail = Hari tidak valid
 
 journal.window.body.error.day.invalid = hari itu tidak dapat dipakai.
 
-journal.window.body.error.hidden.body = body harus berupa objek JSON
+journal.window.body.error.hidden.body = Isi permintaan harus berupa objek JSON
 
 journal.window.body.error.hidden.days.empty = days harus menyebutkan setidaknya satu hari
 
@@ -406,11 +406,11 @@ journal.window.body.error.limit.minimum = limit harus minimal 1
 
 journal.window.body.error.month.invalid = Bulan tidak valid
 
-journal.window.body.error.unreadable = tampilan tubuh tidak dapat membaca jurnal Anda.
+journal.window.body.error.unreadable = tampilan data tubuh tidak dapat membaca jurnal Anda.
 
-journal.window.body.error.window.bounds = Window perlu stempel waktu ISO from dan to yang valid.
+journal.window.body.error.window.bounds = Rentang waktu perlu stempel waktu ISO from dan to yang valid.
 
-journal.window.body.error.window.order = Akhir rentang window harus setelah awal window.
+journal.window.body.error.window.order = Akhir rentang waktu harus setelah awal rentang waktu.
 
 journal.window.body.error.window.span = { $quantity ->
    *[other] Rentang waktu maksimal { $maximum_days } hari.
@@ -422,13 +422,13 @@ journal.window.body.experience.continuing.named = { $experience_kind } berlanjut
 
 journal.window.body.experience.fallback = pengalaman
 
-journal.window.body.grid.empty = {$date}{ $slot1 }· belum ada data
+journal.window.body.grid.empty = {$date}{ $slot1 }· tidak ada data
 
 journal.window.body.grid.held = {$date}{ $slot1 }· tersimpan di impor sebelumnya
 
 journal.window.body.grid.held.month = {$date}{ $slot1 }· pada bulan yang disimpan impor sebelumnya
 
-journal.window.body.grid.hidden = {$date}{ $slot1 }· Anda menyembunyikan hari ini
+journal.window.body.grid.hidden = {$date}{ $slot1 }· Anda menyembunyikan tanggal ini
 
 journal.window.body.grid.source.all = { $date } · { $slot1 }, { $slot2 }, dan { $slot3 }
 
@@ -448,17 +448,17 @@ journal.window.body.grid.source.strava = { $date } · { $slot1 }
 
 journal.window.body.hide.copy.grid.foot.striped.days.are.ones.you.hid = hari bergaris adalah hari yang Anda sembunyikan.
 
-journal.window.body.hide.copy.hide.failed.couldn.t.hide.this.day.nothing = tidak dapat menyembunyikan hari ini. tidak ada yang berubah.
+journal.window.body.hide.copy.hide.failed.couldn.t.hide.this.day.nothing = tidak dapat menyembunyikan tanggal ini. tidak ada yang berubah.
 
-journal.window.body.hide.copy.hide.hide.this.day = sembunyikan hari ini
+journal.window.body.hide.copy.hide.hide.this.day = sembunyikan tanggal ini
 
-journal.window.body.hide.copy.mark.head.you.hid.this.day.s.body = Anda menyembunyikan data tubuh hari ini
+journal.window.body.hide.copy.mark.head.you.hid.this.day.s.body = Anda menyembunyikan data tubuh tanggal ini
 
 journal.window.body.hide.copy.mark.line1.it.s.still.in.your.journal = data masih ada di jurnal Anda, dan tetap tersembunyi saat Anda mengimpor atau menyinkronkannya lagi.
 
-journal.window.body.hide.copy.mark.line2.search.and.the.activities.page.leave = pencarian dan tampilan aktivitas tidak menyertakannya, dan agen yang terhubung tidak dapat mengaksesnya. malam yang dimulai pada hari ini disembunyikan bersamanya, termasuk setelah tengah malam.
+journal.window.body.hide.copy.mark.line2.search.and.the.activities.page.leave = pencarian dan tampilan aktivitas tidak menyertakannya, dan agen yang terhubung tidak dapat mengaksesnya. malam yang dimulai pada tanggal ini disembunyikan bersamanya, termasuk setelah tengah malam.
 
-journal.window.body.hide.copy.mark.unhide.unhide.this.day = tampilkan lagi hari ini
+journal.window.body.hide.copy.mark.unhide.unhide.this.day = tampilkan lagi tanggal ini
 
 journal.window.body.hide.copy.no.answer.hide.it.may.already.be.hidden.reload = mungkin sudah tersembunyi. muat ulang untuk memeriksa.
 
@@ -472,11 +472,11 @@ journal.window.body.hide.copy.receipt.no.search.search.and.connected.agents.may.
 
 journal.window.body.hide.copy.try.again.try.again = coba lagi
 
-journal.window.body.hide.copy.unhide.failed.couldn.t.unhide.this.day.nothing = tidak dapat menampilkan lagi hari ini. tidak ada yang berubah.
+journal.window.body.hide.copy.unhide.failed.couldn.t.unhide.this.day.nothing = tidak dapat menampilkan lagi tanggal ini. tidak ada yang berubah.
 
 journal.window.body.hide.copy.unhide.unhide = tampilkan lagi
 
-journal.window.body.hide.copy.unreadable.your.journal.can.t.read.which = jurnal Anda tidak dapat membaca hari mana yang Anda sembunyikan, sehingga setiap hari ditampilkan di sini, dan Anda tidak dapat menyembunyikan atau menampilkannya lagi. sampai dapat dibaca, pencarian dan agen yang terhubung tidak menyertakan semua data tubuh Anda.
+journal.window.body.hide.copy.unreadable.your.journal.can.t.read.which = jurnal Anda tidak dapat membaca hari mana yang Anda sembunyikan, sehingga setiap hari ditampilkan di sini, dan Anda tidak dapat menyembunyikan atau menampilkannya lagi. sampai dapat dibaca, pencarian dan agen yang terhubung tidak menyertakan data tubuh Anda sama sekali.
 
 journal.window.body.hide.data.from.day = sembunyikan data tubuh dari { $day }
 
@@ -486,11 +486,11 @@ journal.window.body.hide.previous.day.carryover = sisa malam atau olahraga dari 
 
 journal.window.body.import.again.apple.health = impor lagi dari ekspor Apple Health baru untuk memasukkannya.
 
-journal.window.body.import.again.dexcom = saat ini belum ada pengimpor untuk Dexcom Clarity, jadi data tetap seperti adanya.
+journal.window.body.import.again.dexcom = saat ini tidak ada pengimpor untuk Dexcom Clarity, jadi data tetap seperti adanya.
 
 journal.window.body.import.again.oura = impor lagi dari akun Oura Anda untuk memasukkannya.
 
-journal.window.body.import.old.day = impor{ $slot1 }{$source}{ $slot2 }sebelumnya menyimpan data tubuh hari ini, disimpan tetapi tidak dibaca di sini.{ $slot3 }{$action}
+journal.window.body.import.old.day = impor{ $slot1 }{$source}{ $slot2 }sebelumnya menyimpan data tubuh tanggal ini, disimpan tetapi tidak dibaca di sini.{ $slot3 }{$action}
 
 journal.window.body.import.old.listing = {$source}{ $slot1 }dari{ $slot2 }{$span}, disimpan tetapi tidak dibaca di sini.{ $slot3 }{$action}
 
@@ -580,7 +580,7 @@ journal.window.body.status.text.couldn.t.load.body.day = tidak dapat memuat hari
 
 journal.window.body.status.text.couldn.t.load.your.body.data = tidak dapat memuat data tubuh Anda
 
-journal.window.body.strava.commute = perjalanan kerja
+journal.window.body.strava.commute = komuting
 
 journal.window.body.strava.distance = {$distance}{ $slot1 }km
 
@@ -618,7 +618,7 @@ journal.window.body.strava.workout = olahraga
 
 journal.window.body.title.couldn.t.erase.that.workout = tidak dapat menghapus permanen olahraga itu
 
-journal.window.body.title.couldn.t.move.that.to.the = tidak dapat memindahkan itu ke tong sampah
+journal.window.body.title.couldn.t.move.that.to.the = tidak dapat memindahkannya ke tong sampah
 
 journal.window.body.title.couldn.t.recover.that.workout = tidak dapat memulihkan olahraga itu
 
@@ -634,9 +634,9 @@ journal.window.body.title.workout.recovered = olahraga dipulihkan
 
 journal.window.body.title.your.journal.didn.t.answer = jurnal Anda tidak menjawab
 
-journal.window.body.visible.text.nothing.for.this.day = tidak ada data untuk hari ini.
+journal.window.body.visible.text.nothing.for.this.day = tidak ada data untuk tanggal ini.
 
-journal.window.body.visible.text.part.of.this.day.couldn.t = sebagian hari ini tidak dapat dibaca.
+journal.window.body.visible.text.part.of.this.day.couldn.t = sebagian data tanggal ini tidak dapat dibaca.
 
 journal.window.body.visible.text.strava = · Strava
 
@@ -660,9 +660,9 @@ journal.window.body.workout.copy.move.to.trash.move.to.trash = pindahkan ke tong
 
 journal.window.body.workout.copy.open.trash.open.trash = buka tong sampah
 
-journal.window.body.workout.copy.reach.it.leaves.your.journal.now.and = keluar dari jurnal Anda sekarang dan tidak dapat dipulihkan.
+journal.window.body.workout.copy.reach.it.leaves.your.journal.now.and = olahraga ini keluar dari jurnal Anda sekarang dan tidak dapat dipulihkan.
 
-journal.window.body.workout.copy.reach.it.leaves.your.journal.now.and.variant2 = keluar dari jurnal Anda sekarang dan menunggu di tong sampah, lalu dihapus permanen. Anda dapat memulihkannya sampai saat itu.
+journal.window.body.workout.copy.reach.it.leaves.your.journal.now.and.variant2 = olahraga ini keluar dari jurnal Anda sekarang dan menunggu di tong sampah, lalu dihapus permanen. Anda dapat memulihkannya sampai saat itu.
 
 journal.window.body.workout.copy.recover.recover = pulihkan
 
@@ -698,7 +698,7 @@ journal.window.import.apple.export.too.large = ekspor ini lebih besar dari 4,3 {
 
 journal.window.import.apple.words.cancel.cancel = batal
 
-journal.window.import.apple.words.keeps.running.this.keeps.running.if.you.close = ini tetap berjalan jika Anda menutup halaman ini. riwayat yang panjang dapat memakan waktu satu jam atau lebih.
+journal.window.import.apple.words.keeps.running.this.keeps.running.if.you.close = proses ini tetap berjalan jika Anda menutup halaman ini. riwayat yang panjang dapat memakan waktu satu jam atau lebih.
 
 journal.window.import.apple.words.reading.reading.your.export = membaca ekspor Anda…
 
@@ -708,11 +708,11 @@ journal.window.import.body.facet.apple.ask.named = kelompokkan olahraga, tidur, 
 
 journal.window.import.body.facet.apple.ask.unmute = faset tubuh Anda dijeda. aktifkan lagi untuk olahraga, tidur, dan data tubuh lainnya?
 
-journal.window.import.body.facet.apple.files.named = ini mengelompokkan semua isi ekspor ini di { $facet_name }, termasuk yang sudah tercantum di tampilan aktivitas. pratinjau menyebutkan jumlah maksimal yang dapat dipindahkan.
+journal.window.import.body.facet.apple.files.named = tindakan ini mengelompokkan semua isi ekspor ini di { $facet_name }, termasuk yang sudah tercantum di tampilan aktivitas. pratinjau menyebutkan jumlah maksimal yang dapat dipindahkan.
 
-journal.window.import.body.facet.apple.no.means = jika Anda memilih tidak, olahraga dan tidur baru tidak dicantumkan di tampilan aktivitas, dan agen yang dibatasi ke beberapa faset tidak akan melihatnya. pencarian dan tampilan tubuh tetap menampilkannya.
+journal.window.import.body.facet.apple.no.means = jika Anda memilih tidak, olahraga dan tidur baru tidak dicantumkan di tampilan aktivitas, dan agen yang dibatasi ke beberapa faset tidak akan melihatnya. pencarian dan tampilan data tubuh tetap menampilkannya.
 
-journal.window.import.body.facet.apple.none.hint = olahraga dan tidur baru dalam impor ini tidak dicantumkan di tampilan aktivitas, dan agen yang dibatasi ke beberapa faset tidak akan melihatnya. pencarian dan tampilan tubuh tetap menampilkannya.
+journal.window.import.body.facet.apple.none.hint = olahraga dan tidur baru dalam impor ini tidak dicantumkan di tampilan aktivitas, dan agen yang dibatasi ke beberapa faset tidak akan melihatnya. pencarian dan tampilan data tubuh tetap menampilkannya.
 
 journal.window.import.body.facet.shared.answer.failed = jawaban Anda tidak dapat disimpan. coba lagi.
 
@@ -722,15 +722,15 @@ journal.window.import.body.facet.shared.ask.named = kelompokkan olahraga Anda di
 
 journal.window.import.body.facet.shared.ask.unmute = faset tubuh Anda dijeda. aktifkan lagi untuk olahraga Anda?
 
-journal.window.import.body.facet.shared.files.named = ini mengelompokkan semua olahraga dalam unduhan ini di { $facet_name }, termasuk yang sudah tercantum di tampilan aktivitas. pratinjau menyebutkan berapa banyak yang akan dipindahkan.
+journal.window.import.body.facet.shared.files.named = tindakan ini mengelompokkan semua olahraga dalam unduhan ini di { $facet_name }, termasuk yang sudah tercantum di tampilan aktivitas. pratinjau menyebutkan berapa banyak yang akan dipindahkan.
 
 journal.window.import.body.facet.shared.heading = faset
 
 journal.window.import.body.facet.shared.no = tidak
 
-journal.window.import.body.facet.shared.no.means = jika Anda memilih tidak, olahraga baru tidak dicantumkan di tampilan aktivitas, tidak ada orang atau hal yang diambil darinya, dan agen yang dibatasi ke beberapa faset tidak akan melihatnya. pencarian dan tampilan tubuh tetap menampilkannya.
+journal.window.import.body.facet.shared.no.means = jika Anda memilih tidak, olahraga baru tidak dicantumkan di tampilan aktivitas, tidak ada orang atau hal yang diambil darinya, dan agen yang dibatasi ke beberapa faset tidak akan melihatnya. pencarian dan tampilan data tubuh tetap menampilkannya.
 
-journal.window.import.body.facet.shared.none.hint = olahraga baru dalam impor ini tidak dicantumkan di tampilan aktivitas, tidak ada orang atau hal yang diambil darinya, dan agen yang dibatasi ke beberapa faset tidak akan melihatnya. pencarian dan tampilan tubuh tetap menampilkannya.
+journal.window.import.body.facet.shared.none.hint = olahraga baru dalam impor ini tidak dicantumkan di tampilan aktivitas, tidak ada orang atau hal yang diambil darinya, dan agen yang dibatasi ke beberapa faset tidak akan melihatnya. pencarian dan tampilan data tubuh tetap menampilkannya.
 
 journal.window.import.body.facet.shared.none.option = tanpa faset
 
@@ -752,13 +752,13 @@ journal.window.import.body.history.followed.done = berhenti sebelum selesai. imp
 
 journal.window.import.body.history.followed.running = berhenti sebelum selesai. impor Anda pada{ $slot1 }{ $time }{ $slot2 }sedang berjalan sekarang.
 
-journal.window.import.body.history.partly.saved.many = { $count }{ $slot1 }bagian jurnal Anda belum selesai disimpan. mengimpor ekspor { $slot2 } mana pun lagi akan mencobanya.
+journal.window.import.body.history.partly.saved.many = { $count }{ $slot1 }bagian jurnal Anda belum selesai disimpan. mengimpor ekspor { $slot2 } mana pun lagi akan mencoba menyimpannya.
 
-journal.window.import.body.history.partly.saved.one = 1 bagian jurnal Anda belum selesai disimpan. mengimpor ekspor { $slot1 } mana pun lagi akan mencobanya.
+journal.window.import.body.history.partly.saved.one = 1 bagian jurnal Anda belum selesai disimpan. mengimpor ekspor { $slot1 } mana pun lagi akan mencoba menyimpannya.
 
-journal.window.import.body.history.partly.saved.unknown = sebagian jurnal Anda belum selesai disimpan. mengimpor ekspor { $slot1 } mana pun lagi akan mencobanya.
+journal.window.import.body.history.partly.saved.unknown = sebagian jurnal Anda belum selesai disimpan. mengimpor ekspor { $slot1 } mana pun lagi akan mencoba menyimpannya.
 
-journal.window.import.body.history.stopped.default = berhenti sebelum selesai. impor ekspor lagi untuk menyelesaikan.
+journal.window.import.body.history.stopped.default = berhenti sebelum selesai. impor ekspor lagi untuk menyelesaikannya.
 
 journal.window.import.body.history.time.label = { $day }{ $slot1 }{ $month },{ $slot2 }{ $clock }
 
@@ -784,7 +784,7 @@ journal.window.import.body.phase.words.write.saving = menyimpan
 
 journal.window.import.body.status.reason.busy = impor { $slot1 } lain sedang berjalan, jadi yang ini tidak dimulai.
 
-journal.window.import.body.status.reason.disk.full = disk di komputer tempat jurnal Anda berjalan penuh sebelum selesai.
+journal.window.import.body.status.reason.disk.full = disk di komputer tempat jurnal Anda berjalan penuh sebelum impor selesai.
 
 journal.window.import.body.status.reason.export.incomplete = ekspor ini terlihat tidak lengkap, jadi tidak ada yang disimpan. ekspor lagi dari { $slot1 } dan impor salinan baru.
 
@@ -814,7 +814,7 @@ journal.window.import.body.status.reason.windows.not.saving = terlalu banyak bag
 
 journal.window.import.body.status.stop.disk = { $reason }{ $slot1 }kosongkan ruang, lalu impor ekspor lagi.
 
-journal.window.import.body.status.stop.resume = { $reason }{ $slot1 }impor ekspor lagi untuk menyelesaikan.
+journal.window.import.body.status.stop.resume = { $reason }{ $slot1 }impor ekspor lagi untuk menyelesaikannya.
 
 journal.window.import.body.status.upload.limit.mac = ekspor ini lebih besar dari 4,3 { $slot1 }, batas maksimal unggahan halaman ini. sebagai gantinya, di menu journal pada aplikasi jurnal, pilih buka terminal admin, dan jalankan: { $slot2 }
 
@@ -876,23 +876,23 @@ journal.window.import.consent.import.removal.foundmany.detected.entities.drop.th
 
 journal.window.import.consent.import.removal.foundmany.detected.entities.drop.them.too.and.variant2 = entitas yang terdeteksi juga menghapus referensinya, dan sampel suara apa pun darinya keluar dari daftar suara yang Anda kenal. entitas yang sedang Anda rawat tidak dihapus permanen, dan apa yang ditulis jurnal Anda tentang entitas tersebut mungkin masih menyebutkannya.
 
-journal.window.import.consent.import.removal.lead.this.erases.the.import.s.own = ini menghapus permanen milik impor ini sendiri:
+journal.window.import.consent.import.removal.lead.this.erases.the.import.s.own = tindakan ini menghapus permanen bagian milik impor ini sendiri:
 
-journal.window.import.consent.import.removal.lead.this.moves.the.import.s.own = ini memindahkan milik impor ini sendiri:
+journal.window.import.consent.import.removal.lead.this.moves.the.import.s.own = tindakan ini memindahkan bagian milik impor ini sendiri:
 
 journal.window.import.consent.import.removal.movetotrash.move.to.trash = pindahkan ke tong sampah
 
-journal.window.import.consent.import.removal.ownmany.this.erases.each.import.s.own = ini menghapus permanen segmen milik setiap impor, file asli yang disimpannya, dan barisnya di riwayat impor Anda.
+journal.window.import.consent.import.removal.ownmany.this.erases.each.import.s.own = tindakan ini menghapus permanen segmen milik setiap impor, file asli yang disimpannya, dan barisnya di riwayat impor Anda.
 
-journal.window.import.consent.import.removal.ownmany.this.moves.each.import.s.own = ini memindahkan segmen milik setiap impor, file asli yang disimpannya, dan barisnya di riwayat impor Anda.
+journal.window.import.consent.import.removal.ownmany.this.moves.each.import.s.own = tindakan ini memindahkan segmen milik setiap impor, file asli yang disimpannya, dan barisnya di riwayat impor Anda.
 
-journal.window.import.consent.import.removal.reach.it.leaves.your.journal.now.and = keluar dari jurnal Anda sekarang dan tidak dapat dipulihkan.
+journal.window.import.consent.import.removal.reach.it.leaves.your.journal.now.and = impor ini keluar dari jurnal Anda sekarang dan tidak dapat dipulihkan.
 
-journal.window.import.consent.import.removal.reach.it.leaves.your.journal.now.and.variant2 = keluar dari jurnal Anda sekarang dan menunggu di tong sampah, lalu dihapus permanen. Anda dapat memulihkannya sampai saat itu.
+journal.window.import.consent.import.removal.reach.it.leaves.your.journal.now.and.variant2 = impor ini keluar dari jurnal Anda sekarang dan menunggu di tong sampah, lalu dihapus permanen. Anda dapat memulihkannya sampai saat itu.
 
-journal.window.import.consent.import.removal.reachmany.they.leave.your.journal.now.and = keluar dari jurnal Anda sekarang dan tidak dapat dipulihkan.
+journal.window.import.consent.import.removal.reachmany.they.leave.your.journal.now.and = impor-impor ini keluar dari jurnal Anda sekarang dan tidak dapat dipulihkan.
 
-journal.window.import.consent.import.removal.reachmany.they.leave.your.journal.now.and.variant2 = keluar dari jurnal Anda sekarang dan menunggu di tong sampah, lalu dihapus permanen. Anda dapat memulihkan masing-masing sampai saat itu.
+journal.window.import.consent.import.removal.reachmany.they.leave.your.journal.now.and.variant2 = impor-impor ini keluar dari jurnal Anda sekarang dan menunggu di tong sampah, lalu dihapus permanen. Anda dapat memulihkan masing-masing sampai saat itu.
 
 journal.window.import.consent.import.removal.sharedset.some.of.what.they.brought.in = sebagian yang dimasukkannya mungkin tetap ada, karena impor yang lebih awal di jurnal Anda memasukkannya lebih dulu. bagian tersebut ikut dengan impor itu.
 
@@ -902,7 +902,7 @@ journal.window.import.consent.import.removal.sharedunknown.some.of.what.it.broug
 
 journal.window.import.consent.import.removal.sharedunknown.some.of.what.it.brought.in.variant2 = sebagian yang dimasukkannya mungkin tetap ada dan tidak dihapus permanen, karena impor yang lebih awal di jurnal Anda memasukkannya lebih dulu. bagian tersebut ikut dengan impor itu.
 
-journal.window.import.consent.import.removal.stays.activities.made.from.it.drop.it = aktivitas yang dibuat darinya menghapus referensinya sekarang, dan tulisan tentang hari dan minggunya keluar dari pencarian. jurnal Anda lalu menulis ulang dari yang tersisa, dengan pemikiran yang Anda pilih.
+journal.window.import.consent.import.removal.stays.activities.made.from.it.drop.it = aktivitas yang dibuat darinya menghapus referensinya sekarang, dan tulisan tentang hari dan minggunya keluar dari pencarian. jurnal Anda lalu menulis ulang tulisan itu dari yang tersisa, dengan pemikiran yang Anda pilih.
 
 journal.window.import.consent.import.removal.staysbody.activities.summaries.and.entities.made.from = aktivitas, ringkasan, dan entitas yang dibuat darinya di bagian lain jurnal Anda tidak dihapus permanen dan mungkin masih menyebutkannya.
 
@@ -912,7 +912,7 @@ journal.window.import.consent.import.removal.staysbodymany.activities.summaries.
 
 journal.window.import.consent.import.removal.staysbodymany.activities.summaries.and.entities.made.from.variant2 = aktivitas, ringkasan, dan entitas yang dibuat darinya di bagian lain jurnal Anda tetap di tempatnya dan mungkin masih menyebutkannya.
 
-journal.window.import.consent.import.removal.staysmany.activities.made.from.them.drop.them = aktivitas yang dibuat darinya menghapus referensinya sekarang, dan tulisan tentang hari dan minggunya keluar dari pencarian. jurnal Anda lalu menulis ulang dari yang tersisa, dengan pemikiran yang Anda pilih.
+journal.window.import.consent.import.removal.staysmany.activities.made.from.them.drop.them = aktivitas yang dibuat darinya menghapus referensinya sekarang, dan tulisan tentang hari dan minggunya keluar dari pencarian. jurnal Anda lalu menulis ulang tulisan itu dari yang tersisa, dengan pemikiran yang Anda pilih.
 
 journal.window.import.consent.import.removal.title.delete.this.import = hapus impor ini?
 
@@ -966,7 +966,7 @@ journal.window.import.content.speaker.assistant = Asisten
 
 journal.window.import.content.speaker.human = Manusia
 
-journal.window.import.content.speaker.unknown = Tidak diketahui
+journal.window.import.content.speaker.unknown = Tidak dikenal
 
 journal.window.import.content.speaker.you = Anda
 
@@ -984,11 +984,11 @@ journal.window.import.content.type.image = gambar
 
 journal.window.import.content.type.note = catatan
 
-journal.window.import.content.type.pdf = pdf
+journal.window.import.content.type.pdf = PDF
 
 journal.window.import.day.one.conflicts = entri dengan versi yang bertentangan
 
-journal.window.import.day.one.damaged = lampiran tidak dapat dibaca
+journal.window.import.day.one.damaged = lampiran yang tidak dapat dibaca
 
 journal.window.import.day.one.files = jurnal Anda tidak dapat membaca file dalam { $slot2 } ini. coba ekspor { $slot1 } baru.
 
@@ -1000,11 +1000,11 @@ journal.window.import.day.one.invalid = jurnal Anda tidak dapat membaca entri da
 
 journal.window.import.day.one.matched = entri yang sudah ada di jurnal Anda
 
-journal.window.import.day.one.missing = lampiran tidak ada di ekspor
+journal.window.import.day.one.missing = lampiran yang tidak ada di ekspor
 
 journal.window.import.day.one.removed = entri yang sebelumnya Anda keluarkan
 
-journal.window.import.day.one.saved = jurnal Anda tidak dapat mengetahui tempat menyimpan entri { $slot1 }.
+journal.window.import.day.one.saved = jurnal Anda tidak dapat mengetahui di mana entri { $slot1 } telah disimpan.
 
 journal.window.import.day.one.size = ekspor ini terlalu besar untuk dibaca. coba ekspor { $slot1 } yang lebih kecil.
 
@@ -1028,13 +1028,13 @@ journal.window.import.daylio.choice.edit = perbarui { $sample } dengan entri Day
 
 journal.window.import.daylio.choice.include = masukkan { $sample }
 
-journal.window.import.daylio.choice.keep = simpan entri yang sudah ada di jurnal Anda untuk { $sample }
+journal.window.import.daylio.choice.keep = pertahankan entri yang sudah ada di jurnal Anda untuk { $sample }
 
-journal.window.import.daylio.choice.keep.on = simpan entri ini pada { $when }
+journal.window.import.daylio.choice.keep.on = pertahankan entri ini pada { $when }
 
 journal.window.import.daylio.choice.move.to = pindahkan entri ini ke { $when }
 
-journal.window.import.daylio.choice.omit = tidak sertakan { $sample }
+journal.window.import.daylio.choice.omit = jangan sertakan { $sample }
 
 journal.window.import.daylio.choice.replace = pindahkan { $sample } ke waktu yang ditampilkan dalam pratinjau ini.
 
@@ -1052,7 +1052,7 @@ journal.window.import.daylio.fold.ask = { $when } terjadi dua kali. mana yang An
 
 journal.window.import.daylio.fold.earlier = yang lebih awal
 
-journal.window.import.daylio.fold.later = yang lebih akhir
+journal.window.import.daylio.fold.later = yang lebih lambat
 
 journal.window.import.daylio.interrupted = impor berhenti sebelum selesai. file masih di sini untuk dicoba lagi.
 
@@ -1073,7 +1073,7 @@ journal.window.import.daylio.review.move = { $count ->
 }
 
 journal.window.import.daylio.review.omit = { $count ->
-   *[other] { $count } entri tidak disertakan.
+   *[other] { $count } entri tidak akan disertakan.
 }
 
 journal.window.import.daylio.review.update = { $count ->
@@ -1177,10 +1177,10 @@ journal.window.import.detail.merge.body.days.hidden = { $quantity ->
 }
 
 journal.window.import.detail.merge.clock.hours = { $quantity ->
-   *[other] { $count } jam { $source } mungkin tampil pada waktu yang salah: disimpan di zona waktu berbeda dari yang disimpan jurnal ini untuk { $source }.
+   *[other] { $count } jam data { $source } mungkin tampil pada waktu yang salah: disimpan di zona waktu berbeda dari yang disimpan jurnal ini untuk { $source }.
 }
 
-journal.window.import.detail.merge.clock.under.hour = kurang dari satu jam { $source } mungkin tampil pada waktu yang salah: disimpan di zona waktu berbeda dari yang disimpan jurnal ini untuk { $source }.
+journal.window.import.detail.merge.clock.under.hour = kurang dari satu jam data { $source } mungkin tampil pada waktu yang salah: disimpan di zona waktu berbeda dari yang disimpan jurnal ini untuk { $source }.
 
 journal.window.import.detail.merge.copied = { $quantity ->
    *[other] { $count } disalin
@@ -1231,14 +1231,14 @@ journal.window.import.detail.merge.staged = { $quantity ->
 }
 
 journal.window.import.detail.merge.staged.omitted = { $quantity ->
-   *[other] { $count } lagi ditahan
+   *[other] { $count } lainnya ditahan
 }
 
 journal.window.import.detail.outcome.next.check.before.reimport = periksa jurnal Anda untuk melihat apakah ada bagian dari file ini yang sudah ada di sana sebelum mengimpornya lagi.
 
-journal.window.import.detail.outcome.next.detect = periksa apakah file dapat dibuka dengan normal dan berformat yang didukung, lalu coba impor lagi.
+journal.window.import.detail.outcome.next.detect = periksa apakah file dapat dibuka dengan normal dan formatnya didukung, lalu coba impor lagi.
 
-journal.window.import.detail.outcome.next.execution = periksa apakah file dapat dibuka dengan normal dan berformat yang didukung, lalu periksa jurnal Anda sebelum mengimpornya lagi.
+journal.window.import.detail.outcome.next.execution = periksa apakah file dapat dibuka dengan normal dan formatnya didukung, lalu periksa jurnal Anda sebelum mengimpornya lagi.
 
 journal.window.import.detail.outcome.next.failed.generic = periksa file dan jurnal Anda, lalu coba impor lagi.
 
@@ -1258,7 +1258,7 @@ journal.window.import.detail.preview.pages.unavailable = { $quantity ->
 
 journal.window.import.detail.preview.recordings = { $recording_quantity ->
    *[other] { $day_quantity ->
-       *[other] { $recordings } segmen di { $days } hari
+       *[other] { $recordings } segmen dalam { $days } hari
     }
 }
 
@@ -1306,7 +1306,7 @@ journal.window.import.drop.override.saving = mengganti pengimpor…
 
 journal.window.import.drop.paste = tempel teks
 
-journal.window.import.drop.recognized = dikenali { $source } · { $filename }
+journal.window.import.drop.recognized = dikenali sebagai { $source } · { $filename }
 
 journal.window.import.drop.review.cta = tinjau sebelum mengimpor
 
@@ -1346,9 +1346,9 @@ journal.window.import.guide.apple.health.line1 = dapatkan ekspor { $slot1 } Anda
 
 journal.window.import.guide.apple.health.line11 = sebelum mengimpor
 
-journal.window.import.guide.apple.health.line13 = impor ini membaca olahraga, tidur, menit kesadaran, detak jantung dan pengukuran lainnya, total harian seperti langkah dan jarak, serta entri tercatat seperti makanan dan gejala. semua lainnya di ekspor tidak disertakan, dan ringkasan menyebutkan jenis item lain yang dilewati. disimpan di folder jurnal Anda, sehingga ikut ke mana pun folder tersebut disalin, dan cadangan terenkripsi, jika Anda menggunakannya, menyertakannya. file ekspornya sendiri tidak disimpan setelah impor.
+journal.window.import.guide.apple.health.line13 = impor ini membaca olahraga, tidur, menit kesadaran, detak jantung dan pengukuran lainnya, total harian seperti langkah dan jarak, serta entri tercatat seperti makanan dan gejala. semua bagian lain dalam ekspor tidak disertakan, dan ringkasan menyebutkan jenis item lain yang dilewati. data ini disimpan di folder jurnal Anda, sehingga ikut ke mana pun folder tersebut disalin, dan cadangan terenkripsi, jika Anda menggunakannya, menyertakannya. file ekspornya sendiri tidak disimpan setelah impor.
 
-journal.window.import.guide.apple.health.line15 = mengimpor ekspor yang sama lagi hanya mengembalikan apa yang Anda hapus, dan ekspor yang lebih baru juga menambahkan yang baru. hari yang Anda sembunyikan di tampilan tubuh tetap tersembunyi.
+journal.window.import.guide.apple.health.line15 = mengimpor ekspor yang sama lagi hanya mengembalikan apa yang Anda hapus, dan ekspor yang lebih baru juga menambahkan yang baru. hari yang Anda sembunyikan di tampilan data tubuh tetap tersembunyi.
 
 journal.window.import.guide.apple.health.line3.v2 = di iPhone Anda, buka app **Kesehatan**
 
@@ -1374,7 +1374,7 @@ journal.window.import.guide.apple.journal.line5 = kompres folder { $slot1 } menj
 
 journal.window.import.guide.apple.journal.line7 = sebelum mengimpor
 
-journal.window.import.guide.apple.journal.line9 = impor ini membaca entri, pertanyaan, suasana hati, tempat, kartu olahraga, foto, dan rekaman suara Anda. rekaman suara ditranskripsi di latar belakang. untuk menyertakan foto HEIC, impor folder melalui aplikasi solstone di iPhone, iPad, atau Mac Anda, yang mengonversinya ke JPEG sebelum masuk ke jurnal Anda. mengunggah .zip secara langsung melewatkan foto HEIC dan memberi tahu berapa banyak yang tidak disertakan.
+journal.window.import.guide.apple.journal.line9 = impor ini membaca entri, pertanyaan, suasana hati, tempat, kartu olahraga, foto, dan rekaman suara Anda. rekaman suara ditranskripsi di latar belakang. untuk menyertakan foto HEIC, impor folder melalui aplikasi solstone di iPhone, iPad, atau Mac Anda, yang mengonversinya ke JPEG sebelum masuk ke jurnal Anda. mengunggah .zip secara langsung melewati foto HEIC dan memberi tahu Anda berapa banyak yang tidak disertakan.
 
 journal.window.import.guide.chatgpt.line1 = ekspor riwayat { $slot1 } Anda
 
@@ -1420,17 +1420,17 @@ journal.window.import.guide.day.one.review = setelah jurnal Anda memeriksa { $sl
 
 journal.window.import.guide.daylio.export = di { $slot1 }, buka { $slot2 }, lalu { $slot3 }, dan pilih { $slot4 }.
 
-journal.window.import.guide.daylio.media = foto dan memo suara tetap di { $slot1 }. { $slot2 } hanya mencakup entri Anda sebagai teks.
+journal.window.import.guide.daylio.media = foto dan memo suara tetap di { $slot1 }. { $slot2 } mencakup entri Anda sebagai teks.
 
-journal.window.import.guide.daylio.share = bagikan file dengan aplikasi solstone atau pilih di sini.
+journal.window.import.guide.daylio.share = bagikan file ke aplikasi solstone atau pilih di sini.
 
 journal.window.import.guide.daylio.title = dapatkan ekspor { $slot1 } Anda
 
-journal.window.import.guide.facebook.download = { $slot1 } memberi tahu saat file Anda siap. segera unduh karena tautannya akan kedaluwarsa.
+journal.window.import.guide.facebook.download = { $slot1 } memberi tahu Anda saat file Anda siap. segera unduh karena tautannya akan kedaluwarsa.
 
 journal.window.import.guide.facebook.encrypted = obrolan { $slot1 } yang dienkripsi ujung ke ujung hadir dalam unduhan terpisah. impor ini tidak dapat memasukkan { $slot2 } tersebut.
 
-journal.window.import.guide.facebook.format = pilih { $slot1 } sebagai format dan semua waktu sebagai rentang tanggal. pengaturan tersebut mungkin terpasang ke pilihan lain.
+journal.window.import.guide.facebook.format = pilih { $slot1 } sebagai format dan semua waktu sebagai rentang tanggal. pengaturan tersebut mungkin diatur ke pilihan lain.
 
 journal.window.import.guide.facebook.left = jurnal Anda menyimpan salinan kecil gambar di postingan Anda, dan gambar di obrolan jika Anda memilihnya. impor ini tidak memasukkan video, pesan suara { $slot1 }, atau gambar ukuran penuh.
 
@@ -1452,13 +1452,13 @@ journal.window.import.guide.gemini.line4 = klik { $slot1 }
 
 journal.window.import.guide.gemini.line5 = gulir ke bawah dan pilih hanya { $slot1 }
 
-journal.window.import.guide.gemini.line6 = klik { $slot1 }, lalu batalkan pilihan semua lainnya kecuali { $slot2 }
+journal.window.import.guide.gemini.line6 = klik { $slot1 }, lalu batalkan semua pilihan kecuali { $slot2 }
 
 journal.window.import.guide.gemini.line7 = klik { $slot1 }, lalu gulir ke bawah dan klik { $slot2 }
 
 journal.window.import.guide.gemini.line8 = pilih { $slot1 }, jenis file { $slot2 }, dan ukuran yang Anda inginkan
 
-journal.window.import.guide.gemini.line9 = klik { $slot1 }. ini mungkin memakan waktu beberapa menit hingga jam tergantung riwayat Anda
+journal.window.import.guide.gemini.line9 = klik { $slot1 }. ini mungkin memakan waktu beberapa menit hingga beberapa jam, tergantung pada riwayat Anda
 
 journal.window.import.guide.ics.line1 = { $slot1 }
 
@@ -1484,9 +1484,9 @@ journal.window.import.guide.ics.line21 = klik tautan { $slot1 } untuk mengunduh
 
 journal.window.import.guide.ics.line22 = unggah file { $slot1 } di sini
 
-journal.window.import.guide.ics.line3 = buka [{ $slot1 } Settings]({ $slot2 })
+journal.window.import.guide.ics.line3 = buka [Pengaturan { $slot1 }]({ $slot2 })
 
-journal.window.import.guide.ics.line4 = klik { $slot1 }. ini mengunduh file { $slot2 } berisi file { $slot3 } untuk setiap kalender
+journal.window.import.guide.ics.line4 = klik { $slot1 }. tindakan ini mengunduh file { $slot2 } berisi file { $slot3 } untuk setiap kalender
 
 journal.window.import.guide.ics.line5 = unggah file { $slot1 } di sini
 
@@ -1508,7 +1508,7 @@ journal.window.import.guide.journal.archive.line8 = jika jurnal lain ada di komp
 
 journal.window.import.guide.journal.archive.v2.heading = gabungkan ekspor jurnal lain
 
-journal.window.import.guide.journal.archive.v2.intro = penggabungan menambahkan ke jurnal ini; tidak dapat mengembalikan perubahan apa pun.
+journal.window.import.guide.journal.archive.v2.intro = penggabungan menambahkan data ke jurnal ini; tidak dapat mengembalikan apa pun ke keadaan sebelumnya.
 
 journal.window.import.guide.journal.archive.v2.note = file .zip tersebut adalah salinan jurnal Anda yang dapat dibaca. hapus dari unduhan Anda setelah penggabungan selesai.
 
@@ -1524,7 +1524,7 @@ journal.window.import.guide.linkedin.choose = pilih arsip data yang lebih besar,
 
 journal.window.import.guide.linkedin.discard = jurnal Anda tidak menyimpan { $slot1 } setelah impor. file yang Anda unduh mungkin masih berisi pesan dan detail akun Anda, jadi hapus setelah Anda selesai.
 
-journal.window.import.guide.linkedin.download = segera unduh { $slot1 } setelah email itu. tautan berhenti bekerja setelah 72 jam.
+journal.window.import.guide.linkedin.download = segera unduh { $slot1 } setelah menerima email itu. tautan berhenti bekerja setelah 72 jam.
 
 journal.window.import.guide.linkedin.left = impor ini tidak memasukkan gambar atau video, atau file yang dikirim dalam pesan.
 
@@ -1538,7 +1538,7 @@ journal.window.import.guide.mem.choose = pilih "{ $slot1 }" dan mulai ekspor.
 
 journal.window.import.guide.mem.discard = jurnal Anda menghapus salinan { $slot1 } miliknya setelah impor. simpan file yang Anda unduh. { $slot2 } tutup pada 15 Januari 2027, dan Anda tidak dapat mengekspor lagi setelah itu.
 
-journal.window.import.guide.mem.download = saat sudah siap, unduh { $slot1 } dan masukkan apa adanya. jangan ekstrak.
+journal.window.import.guide.mem.download = saat sudah siap, unduh { $slot1 } dan masukkan apa adanya. jangan diekstrak.
 
 journal.window.import.guide.mem.left = rekaman, PDF, dan file lainnya belum masuk. untuk menyimpan rekaman Anda, buat ekspor kedua dengan rekaman audio dipilih, dan simpan { $slot1 } tersebut.
 
@@ -1598,7 +1598,7 @@ journal.window.import.handoff.origin.linux = dari aplikasi solstone untuk Linux
 
 journal.window.import.handoff.origin.macos = dari aplikasi solstone untuk Mac
 
-journal.window.import.handoff.origin.mobile = dari perangkat mobile
+journal.window.import.handoff.origin.mobile = dari perangkat seluler
 
 journal.window.import.handoff.origin.windows = dari aplikasi solstone untuk Windows
 
@@ -1609,7 +1609,7 @@ journal.window.import.handoff.sending = mengirim { $name }
 journal.window.import.handoff.waiting = menunggu untuk mengirim { $name }
 
 journal.window.import.history.archive.left.out = { $quantity ->
-   *[other] { $count } anggota tidak disertakan
+   *[other] { $count } file tidak disertakan
 }
 
 journal.window.import.history.archive.processing = { $quantity ->
@@ -1656,7 +1656,7 @@ journal.window.import.import.delete.copy.back.back = kembali
 
 journal.window.import.import.delete.copy.bodyunknown.the.body.data.it.brought.in = data tubuh yang dimasukkannya
 
-journal.window.import.import.delete.copy.busy.this.is.already.being.moved.or = ini sudah sedang dipindahkan atau dihapus permanen. muat ulang dalam satu menit untuk memeriksa.
+journal.window.import.import.delete.copy.busy.this.is.already.being.moved.or = ini sudah sedang dipindahkan atau dihapus permanen. muat ulang satu menit lagi untuk memeriksa.
 
 journal.window.import.import.delete.copy.cancel.cancel = batal
 
@@ -1664,13 +1664,13 @@ journal.window.import.import.delete.copy.delete.delete = hapus
 
 journal.window.import.import.delete.copy.done.done = selesai
 
-journal.window.import.import.delete.copy.eraseimporting.this.wasn.t.erased.because.it = ini tidak dihapus permanen karena masih mengimpor. coba lagi setelah selesai.
+journal.window.import.import.delete.copy.eraseimporting.this.wasn.t.erased.because.it = ini tidak dihapus permanen karena masih diimpor. coba lagi setelah selesai.
 
 journal.window.import.import.delete.copy.eraseother.this.wasn.t.erased.try.again = ini tidak dihapus permanen. coba lagi.
 
-journal.window.import.import.delete.copy.hideday.a.day.you.hide.on.the = hari yang Anda sembunyikan di tampilan tubuh tetap tersembunyi saat Anda mengimpor atau menyinkronkannya lagi.
+journal.window.import.import.delete.copy.hideday.a.day.you.hide.on.the = hari yang Anda sembunyikan di tampilan data tubuh tetap tersembunyi saat Anda mengimpor atau menyinkronkannya lagi.
 
-journal.window.import.import.delete.copy.importing.this.wasn.t.moved.because.it = ini tidak dipindahkan karena masih mengimpor. coba lagi setelah selesai.
+journal.window.import.import.delete.copy.importing.this.wasn.t.moved.because.it = ini tidak dipindahkan karena masih diimpor. coba lagi setelah selesai.
 
 journal.window.import.import.delete.copy.message.it.may.already.be.back.in = mungkin sudah kembali di jurnal Anda. muat ulang untuk memeriksa.
 
@@ -1696,7 +1696,7 @@ journal.window.import.import.delete.copy.message.they.re.back.in.your.journal = 
 
 journal.window.import.import.delete.copy.message.they.re.still.in.the.trash = masih ada di tong sampah. Anda dapat mencoba lagi dari sana.
 
-journal.window.import.import.delete.copy.oneunknown.any.of.its.segments.waiting.in = segmen apa pun miliknya yang menunggu sendiri di tong sampah akan dihapus permanen bersamanya.
+journal.window.import.import.delete.copy.oneunknown.any.of.its.segments.waiting.in = segmen apa pun miliknya yang menunggu secara terpisah di tong sampah akan dihapus permanen bersamanya.
 
 journal.window.import.import.delete.copy.opentrash.open.trash = buka tong sampah
 
@@ -1716,7 +1716,7 @@ journal.window.import.import.delete.copy.selectall.select.all = pilih semua
 
 journal.window.import.import.delete.copy.title.couldn.t.erase.those = tidak dapat menghapus permanen item tersebut
 
-journal.window.import.import.delete.copy.title.couldn.t.move.that.to.the = tidak dapat memindahkan itu ke tong sampah
+journal.window.import.import.delete.copy.title.couldn.t.move.that.to.the = tidak dapat memindahkannya ke tong sampah
 
 journal.window.import.import.delete.copy.title.couldn.t.move.those.to.the = tidak dapat memindahkan item tersebut ke tong sampah
 
@@ -1762,7 +1762,7 @@ journal.window.import.import.view.nothing.new = tidak ada yang baru
 
 journal.window.import.import.view.path.not.found = Jalur tidak ditemukan
 
-journal.window.import.import.view.please.enter.the.path.to.your = Silakan masukkan jalur ke folder Anda.
+journal.window.import.import.view.please.enter.the.path.to.your = Silakan masukkan jalur folder Anda.
 
 journal.window.import.import.view.please.select.a.file.to.import = Silakan pilih file untuk diimpor.
 
@@ -1780,11 +1780,11 @@ journal.window.import.journal.archive.confirm.body.days = { $days_quantity ->
 
 journal.window.import.journal.archive.confirm.body.generic = menambahkan hari, orang, faset, dan impor ke jurnal ini. penggabungan ini tidak dapat diurungkan atau dihapus sebagai satu impor, dan pengaturan, koneksi, serta cadangan jurnal ini tetap seperti semula.
 
-journal.window.import.journal.archive.confirm.cancel = tetap pisahkan
+journal.window.import.journal.archive.confirm.cancel = biarkan terpisah
 
 journal.window.import.journal.archive.confirm.title = gabungkan ekspor ini ke jurnal Anda?
 
-journal.window.import.journal.archive.start.merge = mulai gabungkan
+journal.window.import.journal.archive.start.merge = mulai penggabungan
 
 journal.window.import.keep.description = masukkan catatan, daftar periksa, lampiran Google Keep, dan blog Blogger Anda dari ekspor Google Takeout
 
@@ -1816,7 +1816,7 @@ journal.window.import.link.label.import.another.source = impor sumber lain
 
 journal.window.import.link.label.open.export = buka ekspor
 
-journal.window.import.link.label.see.it.in.the.body.app = lihat di tampilan tubuh →
+journal.window.import.link.label.see.it.in.the.body.app = lihat di tampilan data tubuh →
 
 journal.window.import.link.label.see.when.your.devices.last.added.something = lihat kapan perangkat Anda terakhir menambahkan data →
 
@@ -1850,7 +1850,7 @@ journal.window.import.ox.detail.context.hint = catatan singkat tentang isi ini, 
 
 journal.window.import.ox.detail.context.label = konteks (opsional)
 
-journal.window.import.ox.detail.discard.body = ini mengeluarkan file yang belum dimulai dari jurnal Anda. belum ada yang diimpor.
+journal.window.import.ox.detail.discard.body = tindakan ini mengeluarkan file yang impornya belum dimulai dari jurnal Anda. belum ada yang diimpor.
 
 journal.window.import.ox.detail.discard.button = buang salinan yang menunggu
 
@@ -2159,11 +2159,11 @@ journal.window.import.removal.receipt.marked = { $quantity ->
 }
 
 journal.window.import.removal.receipt.moved.imports = { $quantity ->
-   *[other] memindahkan { $import_count } impor ke tong sampah
+   *[other] { $import_count } impor dipindahkan ke tong sampah
 }
 
 journal.window.import.removal.receipt.none.erased.note = { $quantity ->
-   *[other] cari di bawah atau di tong sampah.
+   *[other] cari impor tersebut di bawah atau di tong sampah.
 }
 
 journal.window.import.removal.receipt.none.gone = { $quantity ->
@@ -2179,7 +2179,7 @@ journal.window.import.removal.receipt.others.gone = { $quantity ->
 }
 
 journal.window.import.removal.receipt.part.erased.note = { $quantity ->
-   *[other] lainnya tidak dihapus permanen. cari di bawah atau di tong sampah.
+   *[other] lainnya tidak dihapus permanen. cari impor tersebut di bawah atau di tong sampah.
 }
 
 journal.window.import.removal.receipt.part.recovered.note = { $quantity ->
@@ -2223,11 +2223,11 @@ journal.window.import.removal.shared.move = { $quantity ->
 }
 
 journal.window.import.removal.waiting.many.imports = { $quantity ->
-   *[other] { $waiting_segments } segmen dari impor tersebut yang menunggu sendiri di tong sampah akan dihapus permanen bersamanya.
+   *[other] { $waiting_segments } segmen dari impor tersebut yang menunggu secara terpisah di tong sampah akan dihapus permanen bersamanya.
 }
 
 journal.window.import.removal.waiting.one.import = { $quantity ->
-   *[other] { $waiting_segments } segmen dari impor ini yang menunggu sendiri di tong sampah akan dihapus permanen bersamanya.
+   *[other] { $waiting_segments } segmen dari impor ini yang menunggu secara terpisah di tong sampah akan dihapus permanen bersamanya.
 }
 
 journal.window.import.response.apple.insufficient.space = impor ini perlu sekitar{ $slot1 }{ $need }{ $slot2 }ruang kosong, dan disk ini memiliki{ $slot3 }{ $free }{ $slot4 }ruang kosong, menurut laporan sistem. kosongkan sekitar{ $slot5 }{ $difference }, lalu mulai impor.
@@ -2288,11 +2288,11 @@ journal.window.import.response.error.this.journal.couldn.t.be.exported = jurnal 
 
 journal.window.import.response.error.this.looks.like.a.strava.download = ini terlihat seperti unduhan { $slot1 }, jadi jurnal Anda tidak menyimpannya. gunakan kartu { $slot2 } agar hanya olahraga Anda yang dibaca.
 
-journal.window.import.response.error.your.journal.can.t.open.heic = jurnal Anda tidak dapat membuka foto { $slot1 } atau { $slot2 } secara langsung. tambahkan melalui aplikasi solstone di ponsel atau komputer Anda, atau konversi ke { $slot3 } terlebih dahulu.
+journal.window.import.response.error.your.journal.can.t.open.heic = jurnal Anda tidak dapat membuka foto { $slot1 } atau { $slot2 } secara langsung. tambahkan foto itu melalui aplikasi solstone di ponsel atau komputer Anda, atau konversikan dulu ke { $slot3 }.
 
 journal.window.import.response.error.your.journal.couldn.t.finish.that = jurnal Anda tidak dapat menyelesaikan penghapusan itu. muat ulang untuk memeriksa.
 
-journal.window.import.response.error.your.journal.couldn.t.move.that = jurnal Anda tidak dapat memindahkan itu ke tong sampah, jadi tidak ada yang dihapus.
+journal.window.import.response.error.your.journal.couldn.t.move.that = jurnal Anda tidak dapat memindahkannya ke tong sampah, jadi tidak ada yang dihapus.
 
 journal.window.import.response.error.your.journal.s.background.service.isn = layanan latar belakang jurnal Anda tidak sedang berjalan. mulai layanan tersebut, lalu coba lagi.
 
@@ -2319,13 +2319,13 @@ journal.window.import.response.evernote.finish.attachments.single.note = { $quan
 }
 
 journal.window.import.response.evernote.finish.brought.in = { $quantity ->
-   *[other] memasukkan { $count } catatan.
+   *[other] { $count } catatan dimasukkan.
 }
 
 journal.window.import.response.evernote.finish.brought.in.both = { $new_part } { $changed_part }
 
 journal.window.import.response.evernote.finish.brought.in.changed = { $quantity ->
-   *[other] memasukkan perubahan ke { $count } catatan yang sudah ada di sini.
+   *[other] perubahan pada { $count } catatan yang sudah ada di sini dimasukkan.
 }
 
 journal.window.import.response.evernote.finish.dated.after.today = { $quantity ->
@@ -2382,7 +2382,7 @@ journal.window.import.scope.blog.export = ekspor blog
 
 journal.window.import.scope.calendar.file = file kalender
 
-journal.window.import.scope.desktop.export.zip = ekspor ZIP · terbaik di komputer
+journal.window.import.scope.desktop.export.zip = ekspor ZIP · sebaiknya di komputer
 
 journal.window.import.scope.document.file = dokumen
 
@@ -2400,7 +2400,7 @@ journal.window.import.scope.local.folder = folder lokal
 
 journal.window.import.scope.notebook.file = file buku catatan
 
-journal.window.import.scope.paste.text = teks ditempel
+journal.window.import.scope.paste.text = teks yang ditempel
 
 journal.window.import.section.heading.confirm.import.details = konfirmasi detail impor
 
@@ -2408,7 +2408,7 @@ journal.window.import.section.heading.import.history = riwayat impor
 
 journal.window.import.section.heading.quick.import = impor cepat
 
-journal.window.import.section.heading.sync.sources = sinkronkan sumber
+journal.window.import.section.heading.sync.sources = sumber sinkronisasi
 
 journal.window.import.selection.additional = { $quantity ->
    *[other] dan { $additional_count } lagi
@@ -2438,7 +2438,7 @@ journal.window.import.source.audio.archive.description = masukkan rekaman { $slo
 
 journal.window.import.source.audio.archive.name = koleksi audio
 
-journal.window.import.source.audio.archive.upload.prompt = tempel jalur lengkap ke folder rekaman Anda
+journal.window.import.source.audio.archive.upload.prompt = tempel jalur lengkap folder rekaman Anda
 
 journal.window.import.source.blog.description = masukkan postingan dan komentar dari blog lama ke jurnal Anda
 
@@ -2630,7 +2630,7 @@ journal.window.import.status.text.any.supported.file = file apa pun yang didukun
 
 journal.window.import.status.text.failed = gagal
 
-journal.window.import.status.text.paste.the.full.path.to.your = tempel jalur lengkap ke folder Anda
+journal.window.import.status.text.paste.the.full.path.to.your = tempel jalur lengkap folder Anda
 
 journal.window.import.status.text.please.provide.a.file.or.paste = Silakan berikan file atau tempel teks
 
