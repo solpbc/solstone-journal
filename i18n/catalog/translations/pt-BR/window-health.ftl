@@ -3237,6 +3237,18 @@ journal.window.home.narrative.coverage.batch.counts =
 
 journal.window.home.narrative.coverage.clock = é quando seu diário as processou, não quando aconteceram.
 
+journal.window.home.narrative.coverage.day = { $activity_quantity ->
+        [one] escrito a partir de { $count } atividade de hoje.
+        [many] escrito a partir de { $count } de atividades de hoje.
+       *[other] escrito a partir de { $count } atividades de hoje.
+    }
+
+journal.window.home.narrative.coverage.day.since = { $activity_quantity ->
+        [one] escrito a partir de { $count } atividade de hoje e do que o seu diário processou desde { $start_time }.
+        [many] escrito a partir de { $count } de atividades de hoje e do que o seu diário processou desde { $start_time }.
+       *[other] escrito a partir de { $count } atividades de hoje e do que o seu diário processou desde { $start_time }.
+    }
+
 journal.window.home.narrative.coverage.overlap = as entradas podem se sobrepor; este não é um resumo do dia inteiro.
 
 journal.window.home.narrative.coverage.started = inclui as entradas processadas desde { $start_time }.
@@ -3605,6 +3617,110 @@ journal.window.home.originals.copy.row.delete = excluir arquivos originais
 
 journal.window.home.originals.copy.row.keep = manter por enquanto
 
+journal.window.home.originals.group.delete.heading = excluir os arquivos originais de { $group_name }?
+
+journal.window.home.originals.group.delete.permanent = { $quantity ->
+        [one] { $original_count } arquivo original ({ $size }) é excluído agora, sem passar pela lixeira.
+        [many] { $original_count } de arquivos originais ({ $size }) são excluídos agora, sem passar pela lixeira.
+       *[other] { $original_count } arquivos originais ({ $size }) são excluídos agora, sem passar pela lixeira.
+    }
+
+journal.window.home.originals.group.delete.rest = o texto, as notas e todo o resto permanecem.
+
+journal.window.home.originals.group.delete.trash = { $quantity ->
+        [one] { $original_count } arquivo original ({ $size }) vai para a lixeira.
+        [many] { $original_count } de arquivos originais ({ $size }) vão para a lixeira.
+       *[other] { $original_count } arquivos originais ({ $size }) vão para a lixeira.
+    }
+
+journal.window.home.originals.group.heading = por mês e dispositivo
+
+journal.window.home.originals.group.keep.backup = os que o seu backup copiou voltam para esta lista depois do seu próximo backup.
+
+journal.window.home.originals.group.keep.count = { $quantity ->
+        [one] { $original_count } arquivo original ({ $size }) permanece onde está.
+        [many] { $original_count } de arquivos originais ({ $size }) permanecem onde estão.
+       *[other] { $original_count } arquivos originais ({ $size }) permanecem onde estão.
+    }
+
+journal.window.home.originals.group.keep.heading = manter por enquanto os arquivos originais de { $group_name }?
+
+journal.window.home.originals.group.keep.retention = os que as suas configurações de retenção marcaram voltam para esta lista na próxima vez que ela for reconstruída, o que acontece todos os dias.
+
+journal.window.home.originals.group.left.count = { $quantity ->
+        [one] falta decidir sobre { $original_count } arquivo original.
+        [many] falta decidir sobre { $original_count } de arquivos originais.
+       *[other] falta decidir sobre { $original_count } arquivos originais.
+    }
+
+journal.window.home.originals.group.left.none = não falta decidir nada aqui.
+
+journal.window.home.originals.group.left.out = { $quantity ->
+        [one] { $recording_count } gravação não faz parte disto. revise-a separadamente.
+        [many] { $recording_count } de gravações não fazem parte disto. revise-as uma por uma.
+       *[other] { $recording_count } gravações não fazem parte disto. revise-as uma por uma.
+    }
+
+journal.window.home.originals.group.nothing.done = nada foi excluído nem tirado da lista.
+
+journal.window.home.originals.group.one.by.one = um por um
+
+journal.window.home.originals.group.open = mostrar só estes
+
+journal.window.home.originals.group.progress.delete = { $quantity ->
+        [one] excluindo: { $done_count } de { $original_count } arquivo original até agora.
+        [many] excluindo: { $done_count } de { $original_count } de arquivos originais até agora.
+       *[other] excluindo: { $done_count } de { $original_count } arquivos originais até agora.
+    }
+
+journal.window.home.originals.group.progress.keep = { $quantity ->
+        [one] mantendo: { $done_count } de { $original_count } arquivo original até agora.
+        [many] mantendo: { $done_count } de { $original_count } de arquivos originais até agora.
+       *[other] mantendo: { $done_count } de { $original_count } arquivos originais até agora.
+    }
+
+journal.window.home.originals.group.show.all = mostrar todos os arquivos originais
+
+journal.window.home.originals.group.show.more = mostrar mais { $group_count }
+
+journal.window.home.originals.group.stay.open = mantenha esta página à vista até terminar. se você sair dela ou trocar de tela, o processo para.
+
+journal.window.home.originals.group.stop = parar
+
+journal.window.home.originals.group.stopped.changed = parou porque um destes mudou desde que você respondeu.
+
+journal.window.home.originals.group.stopped.days = parou porque o número de dias que os arquivos originais ficam na lixeira mudou desde que você respondeu.
+
+journal.window.home.originals.group.stopped.hidden = parou porque esta página saiu de vista.
+
+journal.window.home.originals.group.stopped.left = { $group_name }: parou quando você saiu desta página. pode ter terminado os arquivos originais em que já estava trabalhando. o que aparece na lista é o que ainda falta.
+
+journal.window.home.originals.group.stopped.look = revise este separadamente:
+
+journal.window.home.originals.group.stopped.notkept = parou porque não foi possível tirar alguns destes da lista.
+
+journal.window.home.originals.group.stopped.owner = você mandou parar.
+
+journal.window.home.originals.group.stopped.partial = parou porque um destes não saiu como o planejado.
+
+journal.window.home.originals.group.stopped.refused = parou porque não conseguiu começar os próximos. outra coisa pode estar usando estes arquivos originais, como um backup ou outra aba.
+
+journal.window.home.originals.group.stopped.unknown = parou porque não está claro o que aconteceu com os últimos.
+
+journal.window.home.originals.group.stopped.unread = parou porque não foi possível ler os próximos.
+
+journal.window.home.originals.group.stopping = parando. aguardando terminar os que já estão em andamento.
+
+journal.window.home.originals.group.unfinished = { $quantity ->
+        [one] a exclusão de { $recording_count } gravação não terminou. você pode concluí-la pela lista abaixo.
+        [many] a exclusão de { $recording_count } de gravações não terminou. você pode concluí-la pela lista abaixo.
+       *[other] a exclusão de { $recording_count } gravações não terminou. você pode concluí-la pela lista abaixo.
+    }
+
+journal.window.home.originals.group.unread = não foi possível ler estes arquivos originais. nada foi excluído.
+
+journal.window.home.originals.group.wait = há uma exclusão em andamento. você pode excluir ou manter mais quando ela terminar.
+
 journal.window.home.originals.heading.count =
     { $quantity ->
         [one] arquivos originais · { $count } item
@@ -3646,9 +3762,9 @@ journal.window.home.originals.receipt.none.deleted =
 
 journal.window.home.originals.receipt.not.kept =
     { $quantity ->
-        [one] não foi possível tirar mais mais { $remaining_count } da lista, e o que não saiu continua nela.
-        [many] não foi possível tirar mais mais { $remaining_count } da lista, e o que não saiu continua nela.
-       *[other] não foi possível tirar mais mais { $remaining_count } da lista, e o que não saiu continua nela.
+        [one] não foi possível tirar mais { $remaining_count } da lista, e o que não saiu continua nela.
+        [many] não foi possível tirar mais { $remaining_count } da lista, e o que não saiu continua nela.
+       *[other] não foi possível tirar mais { $remaining_count } da lista, e o que não saiu continua nela.
     }
 
 journal.window.home.originals.receipt.not.removed =
@@ -3656,6 +3772,12 @@ journal.window.home.originals.receipt.not.removed =
         [one] não foi possível excluir mais { $remaining_count }.
         [many] não foi possível excluir mais { $remaining_count }.
        *[other] não foi possível excluir mais { $remaining_count }.
+    }
+
+journal.window.home.originals.receipt.placed.unknown = { $quantity ->
+        [one] { $original_count } arquivo original foi excluído ou movido para a lixeira. não foi possível ler a lixeira, então não está claro qual dos dois aconteceu.
+        [many] { $original_count } de arquivos originais foram excluídos ou movidos para a lixeira. não foi possível ler a lixeira, então não está claro qual dos dois aconteceu.
+       *[other] { $original_count } arquivos originais foram excluídos ou movidos para a lixeira. não foi possível ler a lixeira, então não está claro qual dos dois aconteceu.
     }
 
 journal.window.home.originals.receipt.refused.named = { $original_name }: { $reason }
@@ -3714,6 +3836,24 @@ journal.window.home.originals.row.nothing.else.goes =
         [many] nada mais vai junto com eles.
        *[other] nada mais vai junto com eles.
     }
+
+journal.window.home.originals.row.open.transcripts = abrir em transcrições
+
+journal.window.home.originals.row.says.described = descrição: { $words }
+
+journal.window.home.originals.row.says.heard = no áudio: "{ $words }"
+
+journal.window.home.originals.row.says.not.read = ainda sem leitura, então não há palavras para mostrar.
+
+journal.window.home.originals.row.says.nothing.heard = nenhuma fala encontrada.
+
+journal.window.home.originals.row.says.nothing.shown = nenhuma palavra encontrada na tela.
+
+journal.window.home.originals.row.says.private = você escolheu deixar isto de fora, então não há palavras para mostrar.
+
+journal.window.home.originals.row.says.shown = na tela: "{ $words }"
+
+journal.window.home.originals.row.says.unreadable = não foi possível ler as palavras.
 
 journal.window.home.originals.selection.label = { $checkbox } selecionar este item
 

@@ -3333,6 +3333,10 @@ journal.window.items.filter.label = filtrar itens
 
 journal.window.items.filter.placeholder = filtrar por título, arquivo ou prévia
 
+journal.window.items.filters.toggle = filtro
+
+journal.window.items.filters.toggle.on = filtro: ativado
+
 journal.window.items.import.generic = arquivos importados
 
 journal.window.items.kind.documents = documentos
@@ -3362,6 +3366,8 @@ journal.window.items.reader.ai.description = descrição gerada
 journal.window.items.reader.choose = escolha um item para lê-lo aqui.
 
 journal.window.items.reader.close = fechar
+
+journal.window.items.reader.imported = importado em { $day }
 
 journal.window.items.reader.jump.to = ir para
 
@@ -3396,6 +3402,8 @@ journal.window.items.scope.group.folders = pastas
 journal.window.items.scope.group.imports = importações
 
 journal.window.items.scope.label = fonte
+
+journal.window.items.screenshot.untitled = captura de tela
 
 journal.window.items.show.more = mostrar mais (restantes: { $remaining })
 

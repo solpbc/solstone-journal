@@ -689,13 +689,13 @@ journal.window.entities.copy.grid.range = { $slot1 } – { $slot2 }
 
 journal.window.entities.copy.grid.show.all = mostrar todos os { $slot1 } { $slot2 }
 
-journal.window.entities.copy.grid.title = momentos ao longo do tempo
+journal.window.entities.copy.grid.title = notas ao longo do tempo
 
 journal.window.entities.copy.grid.unit.none = nada ainda
 
-journal.window.entities.copy.grid.unit.one = momento
+journal.window.entities.copy.grid.unit.one = nota
 
-journal.window.entities.copy.grid.unit.other = momentos
+journal.window.entities.copy.grid.unit.other = notas
 
 journal.window.entities.copy.hide.pane.help = move a entidade para os ocultos, onde você pode mostrá-la de novo. as notas e as detecções dela nas facetas saem da busca, e os agentes conectados não conseguem acessá-las.
 
@@ -703,9 +703,9 @@ journal.window.entities.copy.obs.disclosure = mostrando os { $slot1 } momentos m
 
 journal.window.entities.copy.obs.empty = nada com { $slot1 } ainda.
 
-journal.window.entities.copy.obs.heading = momentos
+journal.window.entities.copy.obs.heading = notas
 
-journal.window.entities.copy.obs.load.failed = não foi possível carregar estes momentos. tentar novamente →
+journal.window.entities.copy.obs.load.failed = não foi possível carregar estas notas. tentar novamente →
 
 journal.window.entities.copy.obs.source.link.title = ver este dia
 
@@ -1103,7 +1103,15 @@ journal.window.entities.delete.still.many.couldn.t.be.moved.and = { $remaining_q
 
 journal.window.entities.delete.they.erase.unless.you.recover = apagamento definitivo: { $erase_day }, a menos que você as recupere.
 
+journal.window.entities.detail.aliases.more = { $more_quantity ->
+        [one] e mais { $more }
+        [many] e mais { $more }
+       *[other] e mais { $more }
+    }
+
 journal.window.entities.detail.aliases.other.names = outros nomes: { $aliases }
+
+journal.window.entities.detail.aliases.show.fewer = mostrar menos
 
 journal.window.entities.detail.facets.count = { $facets_quantity ->
         [one] { $facets } faceta
@@ -1659,11 +1667,11 @@ journal.window.entities.merge.confirm.selection = { $selected_quantity ->
 
 journal.window.entities.merge.evidence.meeting.photos = fotos de reuniões sugerem que podem ser a mesma pessoa.
 
-journal.window.entities.merge.evidence.name.variant = nome parecido
+journal.window.entities.merge.evidence.name.variant = os dois nomes são parecidos
 
-journal.window.entities.merge.evidence.same.email = mesmo endereço de e-mail
+journal.window.entities.merge.evidence.same.email = as duas têm o mesmo endereço de e-mail
 
-journal.window.entities.merge.evidence.shared.alias = alias em comum
+journal.window.entities.merge.evidence.shared.alias = as duas são conhecidas pelo mesmo nome
 
 journal.window.entities.merge.keep.done = { $total_quantity ->
         [one] { $total } par mantido separado.
@@ -1793,6 +1801,8 @@ journal.window.entities.merge.progress.initial = { $total_quantity ->
        *[other] mesclando… 0 de { $total }
     }
 
+journal.window.entities.merge.suggestion.facets = em { $facets }
+
 journal.window.entities.merge.unmerged.pair.count = { $pairs_quantity ->
         [one] mais { $pairs } par sai da lista sem mesclar: ele inclui uma entidade já mesclada acima.
         [many] mais { $pairs } de pares saem da lista sem mesclar: cada um inclui uma entidade já mesclada acima.
@@ -1832,17 +1842,17 @@ journal.window.entities.notes.count = { $notes_quantity ->
 journal.window.entities.notes.none = sem notas
 
 journal.window.entities.observation.coverage = { $observations_quantity ->
-        [one] { $observations } observação em { $days_quantity ->
+        [one] { $observations } nota em { $days_quantity ->
                 [one] { $days } dia
                 [many] { $days } de dias
                *[other] { $days } dias
             }
-        [many] { $observations } de observações em { $days_quantity ->
+        [many] { $observations } de notas em { $days_quantity ->
                 [one] { $days } dia
                 [many] { $days } de dias
                *[other] { $days } dias
             }
-       *[other] { $observations } observações em { $days_quantity ->
+       *[other] { $observations } notas em { $days_quantity ->
                 [one] { $days } dia
                 [many] { $days } de dias
                *[other] { $days } dias
@@ -1850,41 +1860,41 @@ journal.window.entities.observation.coverage = { $observations_quantity ->
     }
 
 journal.window.entities.observation.disclosure = { $visible_quantity ->
-        [one] mostrando o { $visible } momento mais recente de { $total_quantity ->
-                [one] { $total }
-                [many] { $total }
-               *[other] { $total }
+        [one] mostrando a { $visible } mais recente de { $total_quantity ->
+                [one] { $total } nota
+                [many] { $total } de notas
+               *[other] { $total } notas
             }
-        [many] mostrando os { $visible } de momentos mais recentes de { $total_quantity ->
-                [one] { $total }
-                [many] { $total }
-               *[other] { $total }
+        [many] mostrando as { $visible } mais recentes de { $total_quantity ->
+                [one] { $total } nota
+                [many] { $total } de notas
+               *[other] { $total } notas
             }
-       *[other] mostrando os { $visible } momentos mais recentes de { $total_quantity ->
-                [one] { $total }
-                [many] { $total }
-               *[other] { $total }
+       *[other] mostrando as { $visible } mais recentes de { $total_quantity ->
+                [one] { $total } nota
+                [many] { $total } de notas
+               *[other] { $total } notas
             }
     }
 
 journal.window.entities.observation.grid.count = { $quantity ->
-        [one] { $count } momento
-        [many] { $count } de momentos
-       *[other] { $count } momentos
+        [one] { $count } nota
+        [many] { $count } de notas
+       *[other] { $count } notas
     }
 
 journal.window.entities.observation.latest.day = dia mais recente: { $day }
 
 journal.window.entities.observation.none.with.entity = nada com { $entity_name } ainda.
 
-journal.window.entities.observation.none.with.entity.shared = nenhum momento direto com { $entity_name } aqui ainda. os vínculos acima vêm de eventos em comum.
+journal.window.entities.observation.none.with.entity.shared = nenhuma nota sobre { $entity_name } aqui ainda. os vínculos acima vêm de eventos em comum.
 
 journal.window.entities.observation.range = { $start_day } – { $end_day }
 
 journal.window.entities.observation.show.all = { $observations_quantity ->
-        [one] mostrar { $observations } observação
-        [many] mostrar todas as { $observations } de observações
-       *[other] mostrar todas as { $observations } observações
+        [one] mostrar { $observations } nota
+        [many] mostrar todas as { $observations } de notas
+       *[other] mostrar todas as { $observations } notas
     }
 
 journal.window.entities.response.alias.conflict = O alias '{ $alias }' entra em conflito com a entidade '{ $conflicting_name }'.
@@ -2623,7 +2633,7 @@ journal.window.entities.window.explanation.couldn.t.merge.them.they.re = não fo
 
 journal.window.entities.window.explanation.couldn.t.search.for.a.merge = não foi possível buscar um alvo de mesclagem.
 
-journal.window.entities.window.explanation.failed.to.load.observations = não foi possível carregar as observações
+journal.window.entities.window.explanation.failed.to.load.observations = não foi possível carregar estas notas
 
 journal.window.entities.window.explanation.look.like.an.id = parecem IDs
 
@@ -2930,7 +2940,7 @@ journal.window.network.free.cancelled.headline = a rede privada não foi ativada
 
 journal.window.network.free.contact.support = falar com o suporte
 
-journal.window.network.free.detail.p1 = { $slot1 } opera este retransmissor na { $slot2 }. { $slot3 } e { $slot4 } podem ver endereços de rede, horários e quanto dado criptografado passou, e nada do que está dentro. a rede privada não exige um acesso.
+journal.window.network.free.detail.p1 = { $slot1 } opera este retransmissor na { $slot2 } e é responsável por ele. o retransmissor repassa bytes criptografados que não consegue ler. { $slot3 } e { $slot4 } podem ver endereços de rede, horários e quantos dados criptografados passaram, e nada do que está dentro. a rede privada não exige um acesso.
 
 journal.window.network.free.detail.p2 = o computador em que o seu diário está em execução ainda precisa estar ativo para que os dispositivos se conectem a ele quando você estiver fora.
 
@@ -2952,7 +2962,7 @@ journal.window.network.free.local.fail.detail = não foi possível conectar ao s
 
 journal.window.network.free.local.fail.headline = não foi possível conectar ao seu diário
 
-journal.window.network.free.mode.hosted.desc = conecte-se ao seu diário de qualquer lugar, por um retransmissor que { $slot1 } opera para você. grátis, sem precisar de um acesso.
+journal.window.network.free.mode.hosted.desc = conecte-se ao seu diário de qualquer lugar, por um retransmissor grátis que { $slot1 } opera para você.
 
 journal.window.network.free.outage.body = a conexão remota volta a funcionar sozinha quando os serviços de { $slot1 } voltarem. não é preciso configurar nada de novo.
 
@@ -2969,6 +2979,8 @@ journal.window.network.free.paused.status = a rede privada está em pausa para e
 journal.window.network.free.pending.detail = o seu diário ainda não conseguiu se conectar a { $slot1 } e vai continuar tentando. o acesso pela rede local e pela VPN não é afetado. você pode cancelar para mantê-la desativada.
 
 journal.window.network.free.pending.headline = aguardando para ativar a rede privada...
+
+journal.window.network.free.relay.sees = { $company } vê que houve uma conexão.
 
 journal.window.network.free.selector.hint = a escolha é sua, troque quando quiser. de um jeito ou de outro, a conexão entre os seus dispositivos e o seu diário é criptografada de ponta a ponta; nada no meio do caminho consegue lê-la.
 
@@ -3039,6 +3051,10 @@ journal.window.network.modal.title = parear um dispositivo
 journal.window.network.mode.byo.body.note = os seus dispositivos se conectam direto ao seu diário. nada passa por { $company }.
 
 journal.window.network.mode.byo.name = a sua
+
+journal.window.network.mode.byo.summary = o padrão: pela sua própria rede Wi-Fi ou VPN, sem nunca passar por { $company }.
+
+journal.window.network.mode.byo.summary.closed = pela sua própria rede Wi-Fi ou VPN depois que você abrir o diário aos seus dispositivos, sem nunca passar por { $company }.
 
 journal.window.network.mode.hosted.desc = conecte-se ao seu diário de qualquer lugar, por um retransmissor que { $company } opera para você.
 
@@ -3596,6 +3612,12 @@ journal.window.stored.body.summary.retained.revisions = { $quantity ->
        *[other] { $count } entradas atualizadas continuaram em { $facets }, onde já estavam.
     }
 
+journal.window.stored.body.summary.retained.unfiled = { $quantity ->
+        [one] { $count } entrada atualizada continuou sem faceta.
+        [many] { $count } de entradas atualizadas continuaram sem faceta.
+       *[other] { $count } entradas atualizadas continuaram sem faceta.
+    }
+
 journal.window.stored.body.summary.section.couldnt.be.read = ## não foi possível ler
 
 journal.window.stored.body.summary.section.from.oura = ## Do Oura
@@ -3696,6 +3718,12 @@ journal.window.stored.body.summary.strava.kept.sensed = { $quantity ->
         [one] { $count } treino ficou onde estava, porque já aparece na página de atividades.
         [many] { $count } de treinos ficaram onde estavam, porque já aparecem na página de atividades.
        *[other] { $count } treinos ficaram onde estavam, porque já aparecem na página de atividades.
+    }
+
+journal.window.stored.body.summary.strava.kept.unfiled = { $quantity ->
+        [one] { $count } treino continuou sem faceta.
+        [many] { $count } de treinos continuaram sem faceta.
+       *[other] { $count } treinos continuaram sem faceta.
     }
 
 journal.window.stored.body.summary.strava.kept.unreadable = { $quantity ->
@@ -3960,9 +3988,74 @@ journal.window.stored.event.rrule.month.sep = Set
 
 journal.window.stored.event.rrule.monthly = Mensalmente
 
+journal.window.stored.event.rrule.nth.fri = { $position ->
+    [first] na primeira sexta-feira
+    [second] na segunda sexta-feira
+    [third] na terceira sexta-feira
+    [fourth] na quarta sexta-feira
+    [fifth] na quinta sexta-feira
+   *[last] na última sexta-feira
+}
+
+journal.window.stored.event.rrule.nth.mon = { $position ->
+    [first] na primeira segunda-feira
+    [second] na segunda segunda-feira
+    [third] na terceira segunda-feira
+    [fourth] na quarta segunda-feira
+    [fifth] na quinta segunda-feira
+   *[last] na última segunda-feira
+}
+
+journal.window.stored.event.rrule.nth.sat = { $position ->
+    [first] no primeiro sábado
+    [second] no segundo sábado
+    [third] no terceiro sábado
+    [fourth] no quarto sábado
+    [fifth] no quinto sábado
+   *[last] no último sábado
+}
+
+journal.window.stored.event.rrule.nth.sun = { $position ->
+    [first] no primeiro domingo
+    [second] no segundo domingo
+    [third] no terceiro domingo
+    [fourth] no quarto domingo
+    [fifth] no quinto domingo
+   *[last] no último domingo
+}
+
+journal.window.stored.event.rrule.nth.thu = { $position ->
+    [first] na primeira quinta-feira
+    [second] na segunda quinta-feira
+    [third] na terceira quinta-feira
+    [fourth] na quarta quinta-feira
+    [fifth] na quinta quinta-feira
+   *[last] na última quinta-feira
+}
+
+journal.window.stored.event.rrule.nth.tue = { $position ->
+    [first] na primeira terça-feira
+    [second] na segunda terça-feira
+    [third] na terceira terça-feira
+    [fourth] na quarta terça-feira
+    [fifth] na quinta terça-feira
+   *[last] na última terça-feira
+}
+
+journal.window.stored.event.rrule.nth.wed = { $position ->
+    [first] na primeira quarta-feira
+    [second] na segunda quarta-feira
+    [third] na terceira quarta-feira
+    [fourth] na quarta quarta-feira
+    [fifth] na quinta quarta-feira
+   *[last] na última quarta-feira
+}
+
 journal.window.stored.event.rrule.on.days = { $base } em { $days }
 
 journal.window.stored.event.rrule.on.monthday = { $base } no dia { $days }
+
+journal.window.stored.event.rrule.on.nth = { $base } { $days }
 
 journal.window.stored.event.rrule.until = { $base }, até { $until }
 

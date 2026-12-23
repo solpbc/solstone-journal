@@ -1079,6 +1079,8 @@ journal.window.map.visible.text.nothing.drawn.here = · nada desenhado aqui
 
 journal.window.map.visible.text.on.the.map.a.run.of = no mapa, uma sequência de leituras precisas aparece como um único ponto na leitura do meio, para que um dia não pareça um trajeto. a lista conta todas as leituras.
 
+journal.window.map.visible.text.one.stop.one.row = quando mais de um dos seus dispositivos esteve em uma parada, ela aparece em uma só linha. as leituras feitas ali naquele horário contam junto com ela.
+
 journal.window.map.visible.text.saved = salvo.
 
 journal.window.map.visible.text.shades.run.from.day.lightest.through = os tons vão de 1 dia, o mais claro, passando por 2 a 3, 4 a 7 e 8 a 14, até 15 ou mais dias, o mais escuro.
@@ -1401,9 +1403,9 @@ journal.window.search.agent.document.transcript = transcrição de documento
 
 journal.window.search.agent.documents = documentos
 
-journal.window.search.agent.entity.attached = entidade:vinculada
+journal.window.search.agent.entity.attached = das pessoas e dos projetos do seu diário
 
-journal.window.search.agent.entity.detected = entidade:detectada
+journal.window.search.agent.entity.detected = das pessoas e dos projetos do seu diário
 
 journal.window.search.agent.event = evento
 
@@ -1429,7 +1431,7 @@ journal.window.search.agent.note.transcript = transcrição de nota
 
 journal.window.search.agent.objects = objetos
 
-journal.window.search.agent.observation = observação
+journal.window.search.agent.observation = das pessoas e dos projetos do seu diário
 
 journal.window.search.agent.possible.names = nomes possíveis
 

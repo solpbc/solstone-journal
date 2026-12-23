@@ -1223,16 +1223,16 @@ journal.window.facets.curation.evidence.showing.partial = { $shown_quantity ->
     }
 
 journal.window.facets.curation.evidence.total.pieces = { $quantity ->
-        [one] { $count } indício
-        [many] { $count } de indícios
-       *[other] { $count } indícios
+        [one] { $count } momento
+        [many] { $count } de momentos
+       *[other] { $count } momentos
     }
 
 journal.window.facets.curation.facet.additional.names = também aparece como { $alias_list }.
 
-journal.window.facets.curation.facet.create.question = a atividade do diário não se encaixa bem nas suas facetas. criar a faceta "{ $facet_name }"?
+journal.window.facets.curation.facet.create.question = criar a faceta "{ $facet_name }"?
 
-journal.window.facets.curation.facet.create.scope = uma faceta nova começa vazia e se preenche a partir dos próximos dias. as atividades passadas continuam onde estão, e você ainda pode criá-la depois nas configurações.
+journal.window.facets.curation.facet.create.scope = parte do seu diário não se encaixa bem nas suas facetas. uma faceta nova começa vazia e se preenche a partir dos próximos dias. as atividades passadas continuam onde estão, e você ainda pode criar uma depois nas configurações.
 
 journal.window.facets.curation.facet.dismissed.receipt = faceta "{ $facet_name }" dispensada. ela não será sugerida de novo.
 
@@ -1249,6 +1249,8 @@ journal.window.facets.curation.pair.confirm.cancel = manter separadas
 journal.window.facets.curation.pair.confirm.title = combinar estas duas vozes?
 
 journal.window.facets.curation.pair.listen = ouvir
+
+journal.window.facets.curation.pair.more = mais gravações e detalhes
 
 journal.window.facets.curation.placeholder.this.is.a.speaker.label.not = isto é um rótulo de quem falou, não um nome
 
@@ -1442,7 +1444,7 @@ journal.window.facets.curation.response.copy.review.restore.action = restaurar p
 
 journal.window.facets.curation.response.copy.speaker.body = "{ $slot1 }" e "{ $slot2 }" podem ser a mesma pessoa falando. mesclar?
 
-journal.window.facets.curation.response.copy.speaker.candidate.pair.body = duas vozes no seu diário soam parecidas. mesclar?
+journal.window.facets.curation.response.copy.speaker.candidate.pair.body = duas vozes no seu diário soam parecidas. combinar as duas?
 
 journal.window.facets.curation.response.copy.speaker.candidate.pair.dismiss.action = manter separadas
 
@@ -3085,6 +3087,8 @@ journal.window.shared.import.item.source.old.blogs = blogs antigos
 journal.window.shared.import.item.source.pdf = PDF
 
 journal.window.shared.import.item.text.unavailable = nenhum texto disponível
+
+journal.window.shared.list.next = { $items }, { $next }
 
 journal.window.shared.mount.workspace.button.label.try.again = tentar novamente
 

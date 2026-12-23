@@ -3410,7 +3410,7 @@ journal.window.import.strings.unconfirmed.explanation.this.import.couldn.t.be.co
 
 journal.window.import.strings.unconfirmed.import.unconfirmed = importação não confirmada
 
-journal.window.import.strings.untimed.transcript = nenhum horário de turno foi encontrado neste arquivo, por isso ele entrou como um único segmento no horário de início da importação, com cada linha como está escrita. se suas transcrições marcam horários de um jeito que o diário ainda não lê, { $ask_start }peça para adicionarmos{ $ask_end }.
+journal.window.import.strings.untimed.transcript = nenhum horário de fala foi encontrado neste arquivo, por isso ele entrou como um único segmento no horário de início da importação, com cada linha como está escrita. se suas transcrições marcam horários de um jeito que o diário ainda não lê, { $ask_start }peça para adicionarmos{ $ask_end }.
 
 journal.window.import.strings.upload.facts.upload.facts = dados do envio
 
@@ -4050,13 +4050,18 @@ journal.window.notifications.loading = carregando notificações...
 
 journal.window.notifications.locked = este diário está bloqueado
 
+journal.window.notifications.mark.all = { $count ->
+        [one] marcar { $count } como lida
+        [many] marcar todas as { $count } como lidas
+       *[other] marcar todas as { $count } como lidas
+    }
+
 journal.window.notifications.mark.read = marcar como lida
 
-journal.window.notifications.mark.shown =
-    { $count ->
-        [one] marcar { $count } notificação exibida como lida
-        [many] marcar { $count } de notificações exibidas como lidas
-       *[other] marcar { $count } notificações exibidas como lidas
+journal.window.notifications.mark.shown = { $count ->
+        [one] marcar { $count } exibida como lida
+        [many] marcar estas { $count } como lidas
+       *[other] marcar estas { $count } como lidas
     }
 
 journal.window.notifications.mark.unread = marcar como não lida
@@ -4174,6 +4179,10 @@ journal.window.notifications.settings.devices.unpair = para desparear um disposi
 journal.window.notifications.settings.history.body = leia todas as notificações salvas no seu diário, mesmo com os alertas desativados.
 
 journal.window.notifications.settings.history.title = histórico de notificações
+
+journal.window.notifications.settled = não há mais nada a fazer aqui.
+
+journal.window.notifications.settled.day = não há mais nada a fazer aqui. isto foi resolvido em { $day }.
 
 journal.window.notifications.stale = a contagem pode estar desatualizada
 
