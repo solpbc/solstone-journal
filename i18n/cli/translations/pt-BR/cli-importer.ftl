@@ -54,9 +54,9 @@ journal.cli.doctor.backlog.band = { $recording_count ->
         [many] de atividades restantes
        *[other] atividades restantes
     }, { $requests } { $request_count ->
-        [one] pedido do titular
-        [many] de pedidos do titular
-       *[other] pedidos do titular
+        [one] solicitação do titular
+        [many] de solicitações do titular
+       *[other] solicitações do titular
     }, { $permission } aguardando permissão, { $prerequisites } aguardando pré-requisitos
     [many] faixa { $band }: { $recordings } de segmentos prontos / restantes: { $recordings_left }, { $outputs } { $output_count ->
         [one] saída diária pronta
@@ -67,9 +67,9 @@ journal.cli.doctor.backlog.band = { $recording_count ->
         [many] de atividades restantes
        *[other] atividades restantes
     }, { $requests } { $request_count ->
-        [one] pedido do titular
-        [many] de pedidos do titular
-       *[other] pedidos do titular
+        [one] solicitação do titular
+        [many] de solicitações do titular
+       *[other] solicitações do titular
     }, { $permission } aguardando permissão, { $prerequisites } aguardando pré-requisitos
    *[other] faixa { $band }: { $recordings } segmentos prontos / restantes: { $recordings_left }, { $outputs } { $output_count ->
         [one] saída diária pronta
@@ -80,9 +80,9 @@ journal.cli.doctor.backlog.band = { $recording_count ->
         [many] de atividades restantes
        *[other] atividades restantes
     }, { $requests } { $request_count ->
-        [one] pedido do titular
-        [many] de pedidos do titular
-       *[other] pedidos do titular
+        [one] solicitação do titular
+        [many] de solicitações do titular
+       *[other] solicitações do titular
     }, { $permission } aguardando permissão, { $prerequisites } aguardando pré-requisitos
 }
 
@@ -424,7 +424,7 @@ journal.cli.doctor.client.transport.refusal.healthy = nenhum dispositivo teve so
 
 journal.cli.doctor.client.transport.refusal.repair = esta é uma conexão ocupada, não perdida; relate o problema se ele continuar acontecendo
 
-journal.cli.doctor.clients.ledger.unavailable = registro contábil de clientes autorizados indisponível: { $reason }
+journal.cli.doctor.clients.ledger.unavailable = registro de clientes autorizados indisponível: { $reason }
 
 journal.cli.doctor.config.dir.readable.config.unwritable = não é possível gravar no diretório de configuração do serviço: { $path }
 
@@ -436,9 +436,9 @@ journal.cli.doctor.config.dir.readable.home.missing = o diretório pessoal não 
 
 journal.cli.doctor.config.dir.readable.home.unusable = não é possível ler e gravar no diretório pessoal: { $path }
 
-journal.cli.doctor.config.dir.readable.owner.unavailable = não foi possível localizar a base do titular: { $error }
+journal.cli.doctor.config.dir.readable.owner.unavailable = não foi possível localizar a base do usuário: { $error }
 
-journal.cli.doctor.config.dir.readable.owner.windows = a base do titular do Windows só pode ser lida no Windows
+journal.cli.doctor.config.dir.readable.owner.windows = a base do usuário do Windows só pode ser lida no Windows
 
 journal.cli.doctor.config.restore = repare { $config_file } ou restaure-o a partir de um backup
 
@@ -630,7 +630,7 @@ journal.cli.doctor.holds.record.empty = o arquivo de registro está vazio
 
 journal.cli.doctor.holds.record.filename = nome de arquivo de partição inválido no diretório de escopo; o diário ainda o lê como um registro de tarefa
 
-journal.cli.doctor.holds.record.invalid = não foi possível analisar o registro: { $error }
+journal.cli.doctor.holds.record.invalid = não foi possível interpretar o registro: { $error }
 
 journal.cli.doctor.holds.record.stray = entrada que não é um registro no diretório de escopo
 
@@ -738,9 +738,9 @@ journal.cli.doctor.launchd.stale.plist.absent = plist do launchd ausente
 
 journal.cli.doctor.launchd.stale.plist.arguments.missing = falta { $plist_argument } no plist
 
-journal.cli.doctor.launchd.stale.plist.invalid = não foi possível analisar o plist: { $plist_error }: { $error }
+journal.cli.doctor.launchd.stale.plist.invalid = não foi possível interpretar o plist: { $plist_error }: { $error }
 
-journal.cli.doctor.launchd.stale.plist.repair.managed = execute { $uninstall_command } para remover este plist desatualizado e depois abra o app diário
+journal.cli.doctor.launchd.stale.plist.repair.managed = execute { $uninstall_command } para remover este plist desatualizado e depois abra o app do diário
 
 journal.cli.doctor.launchd.stale.plist.repair.manual = examine { $path } e deixe-o onde está se você não tiver certeza do que o criou; { $uninstall_command } só remove plists XML comuns que correspondam ao formato esperado
 
@@ -1002,13 +1002,13 @@ journal.cli.doctor.sources.unreadable.undated = { $quantity ->
    *[other] não foi possível analisar { $count } dias ({ $days }): esse dia: { $cause }
 }
 
-journal.cli.doctor.speakers.installation.app = a instalação do { $speakers_name } está incompleta ({ $detail }). Reparo: reinstale o app diário.
+journal.cli.doctor.speakers.installation.app = a instalação do { $speakers_name } está incompleta ({ $detail }). Reparo: reinstale o app do diário.
 
 journal.cli.doctor.speakers.installation.journal = a instalação do { $speakers_name } está incompleta ({ $detail }). Reparo: reinstale o diário.
 
 journal.cli.doctor.speakers.ready = instalação do { $command } pronta
 
-journal.cli.doctor.speakers.reinstall.app = reinstale o app diário
+journal.cli.doctor.speakers.reinstall.app = reinstale o app do diário
 
 journal.cli.doctor.speakers.unavailable = instalação do { $command } indisponível
 
@@ -1098,7 +1098,7 @@ journal.cli.doctor.sync.folder.full = Instalação: precisa de atenção{ $newli
 
 journal.cli.doctor.sync.folder.unsafe = Instalação: precisa de atenção{ $newline }uma parte do seu diário não pode ser verificada com segurança.{ $newline }confira o caminho citado nos detalhes. antes de tentar novamente, ele precisa ser uma pasta comum dentro do seu diário que você consiga abrir.{ $newline }{ $newline }detalhes:{ $newline }caminho: { $path }{ $newline }motivo: { $reason }
 
-journal.cli.doctor.sync.heartbeat = Instalação: precisa de atenção{ $newline }há um sinal de atividade recente de outra execução.{ $newline }aguarde um momento e tente novamente.
+journal.cli.doctor.sync.heartbeat = Instalação: precisa de atenção{ $newline }há um sinal de vida recente de outra execução.{ $newline }aguarde um momento e tente novamente.
 
 journal.cli.doctor.sync.identity.changed = a identidade do diretório plano mudou: { $path }
 
@@ -1126,7 +1126,7 @@ journal.cli.doctor.sync.path.invalid = caminho inválido no diretório plano { $
 
 journal.cli.doctor.sync.peer.legacy = somente este computador ({ $host }){ $newline }  último outro processo de escrita: { $writer } (máquina antiga { $prefix }...)
 
-journal.cli.doctor.sync.peer.unknown = somente este computador ({ $host }){ $newline }  último outro processo de escrita: { $writer } (sinal de atividade não identificado)
+journal.cli.doctor.sync.peer.unknown = somente este computador ({ $host }){ $newline }  último outro processo de escrita: { $writer } (sinal de vida não identificado)
 
 journal.cli.doctor.sync.peer.writer = somente este computador ({ $host }){ $newline }  último outro processo de escrita: { $writer } (processo de escrita { $prefix }... execução { $run })
 
@@ -1146,7 +1146,7 @@ journal.cli.doctor.sync.unsupported = Instalação: precisa de atenção{ $newli
 
 journal.cli.doctor.sync.unverifiable = Instalação: precisa de atenção{ $newline }não foi possível verificar o estado da inicialização.{ $newline }aguarde um momento e tente novamente.
 
-journal.cli.doctor.sync.waiting = Instalação: aguardando{ $newline }foi encontrado um sinal de atividade recente de outra execução.{ $newline }o app { $brand } está aguardando enquanto verifica se essa atividade continua. ele vai verificar de novo em breve.
+journal.cli.doctor.sync.waiting = Instalação: aguardando{ $newline }foi encontrado um sinal de vida recente de outra execução.{ $newline }o app { $brand } está aguardando enquanto verifica se essa atividade continua. ele vai verificar de novo em breve.
 
 journal.cli.doctor.task.pace.about.cap = um trabalho está demorando; ele será interrompido automaticamente se passar do limite — nenhuma ação é necessária, a menos que persista
 
@@ -1222,11 +1222,11 @@ journal.cli.doctor.vad.ready = o auxiliar { $vad } pode ser iniciado (contrato d
 
 journal.cli.doctor.vad.repair.install = reinstale o diário e depois execute { $doctor_command } novamente
 
-journal.cli.doctor.vad.repair.install.app = reinstale o app diário e depois execute { $doctor_command } novamente
+journal.cli.doctor.vad.repair.install.app = reinstale o app do diário e depois execute { $doctor_command } novamente
 
 journal.cli.doctor.vad.repair.restart = reinicie o diário e depois execute { $doctor_command } novamente; se o tempo limite ainda se esgotar, reinstale o diário
 
-journal.cli.doctor.vad.repair.restart.app = reinicie o app diário e depois execute { $doctor_command } novamente; se o tempo limite ainda se esgotar, reinstale o app diário
+journal.cli.doctor.vad.repair.restart.app = reinicie o app do diário e depois execute { $doctor_command } novamente; se o tempo limite ainda se esgotar, reinstale o app do diário
 
 journal.cli.doctor.vad.spawn = não foi possível executar o auxiliar { $vad }: { $cause }
 
@@ -1256,9 +1256,9 @@ journal.cli.doctor.windows.parakeet.root = o diretório bin do pacote não tem r
 
 journal.cli.doctor.windows.parakeet.verification = não foi possível verificar a carga { $parakeet_name } assinada do app: { $error }
 
-journal.cli.importer.arg.archive.conflict.commands = argumentos não reconhecidos: comandos de arquivo de áudio em conflito
+journal.cli.importer.arg.archive.conflict.commands = argumentos não reconhecidos: comandos de acervo de áudio em conflito
 
-journal.cli.importer.arg.archive.conflict.flags = argumentos não reconhecidos: opções de arquivo de áudio em conflito
+journal.cli.importer.arg.archive.conflict.flags = argumentos não reconhecidos: opções de acervo de áudio em conflito
 
 journal.cli.importer.arg.archive.identity.scope = --archive-identity só é válido com --audio-archive
 
@@ -1286,15 +1286,15 @@ journal.cli.importer.arg.usage = usage: solstone journal importer [-h] [options]
 
 journal.cli.importer.audio.archive.admitted.line1 = arquivo { $run_id }: { $members }, { $source_bytes }, { $days }, { $tiles }
 
-journal.cli.importer.audio.archive.changed = o arquivo de áudio mudou depois da prévia; veja a prévia novamente
+journal.cli.importer.audio.archive.changed = o acervo de áudio mudou depois da prévia; veja a prévia novamente
 
-journal.cli.importer.audio.archive.complete.line1 = arquivo de áudio { $operation }: { $run_id }
+journal.cli.importer.audio.archive.complete.line1 = acervo de áudio { $operation }: { $run_id }
 
 journal.cli.importer.audio.archive.complete.line2 = salvo: { $parts } em { $tiles }; aguardando processamento: { $pending }, processados: { $processed }, indisponíveis: { $unavailable }, recusados: { $rejected }
 
 journal.cli.importer.audio.archive.dry.run.resume = use --audio-archive-status para examinar uma execução admitida
 
-journal.cli.importer.audio.archive.failed = falha no arquivo de áudio: { $error }
+journal.cli.importer.audio.archive.failed = falha no acervo de áudio: { $error }
 
 journal.cli.importer.audio.archive.folder.needs.zone = uma pasta exige --source-zone
 
@@ -1302,11 +1302,11 @@ journal.cli.importer.audio.archive.left.out.header = de fora:
 
 journal.cli.importer.audio.archive.left.out.inline = de fora: { $counts }
 
-journal.cli.importer.audio.archive.members.failed = falha nos membros do arquivo de áudio: { $error }
+journal.cli.importer.audio.archive.members.failed = falha nos membros do acervo de áudio: { $error }
 
-journal.cli.importer.audio.archive.members.summary = membros do arquivo de áudio: run_id={ $run_id } offset={ $offset } count={ $count }
+journal.cli.importer.audio.archive.members.summary = membros do acervo de áudio: run_id={ $run_id } offset={ $offset } count={ $count }
 
-journal.cli.importer.audio.archive.preview.line1 = prévia do arquivo de áudio: { $members }, { $source_bytes }, { $days }, { $tiles }
+journal.cli.importer.audio.archive.preview.line1 = prévia do acervo de áudio: { $members }, { $source_bytes }, { $days }, { $tiles }
 
 journal.cli.importer.audio.archive.progress.saved = salvo: { $saved } de { $total } ({ $tiles })
 
@@ -1316,9 +1316,9 @@ journal.cli.importer.audio.archive.span.none = nenhum
 
 journal.cli.importer.audio.archive.span.range = { $first } a { $last }
 
-journal.cli.importer.audio.archive.status.failed = falha no estado do arquivo de áudio: { $error }
+journal.cli.importer.audio.archive.status.failed = falha no estado do acervo de áudio: { $error }
 
-journal.cli.importer.audio.archive.status.summary = estado do arquivo de áudio: run_id={ $run_id } total_parts={ $total_parts } saved_parts={ $saved_parts } saved_tiles={ $saved_tiles } pending_processing={ $pending } processed_parts={ $processed } unavailable_parts={ $unavailable } rejected_parts={ $rejected } save_complete={ $save_complete }
+journal.cli.importer.audio.archive.status.summary = estado do acervo de áudio: run_id={ $run_id } total_parts={ $total_parts } saved_parts={ $saved_parts } saved_tiles={ $saved_tiles } pending_processing={ $pending } processed_parts={ $processed } unavailable_parts={ $unavailable } rejected_parts={ $rejected } save_complete={ $save_complete }
 
 journal.cli.importer.audio.archive.zone.changed = o fuso horário mudou depois da prévia; veja a prévia novamente
 
@@ -1846,9 +1846,9 @@ journal.cli.importer.generic.text.untimed.line1 = não foram encontrados horári
 
 journal.cli.importer.generic.text.untimed.line2 = se suas transcrições marcam os horários de um jeito que o diário ainda não lê, peça que a gente adicione: { $url }
 
-journal.cli.importer.help.opt.archive.members = { $indent }Listar os membros de uma execução de arquivo de áudio (use com --offset e --limit)
+journal.cli.importer.help.opt.archive.members = { $indent }Listar os membros de uma execução de acervo de áudio (use com --offset e --limit)
 
-journal.cli.importer.help.opt.archive.status = { $indent }Exibir um estado resumido de uma execução de arquivo de áudio
+journal.cli.importer.help.opt.archive.status = { $indent }Exibir um estado resumido de uma execução de acervo de áudio
 
 journal.cli.importer.help.opt.audio.archive.line1 = { $indent }--audio-archive PATH  Importar uma pasta de gravações Ogg Opus ou um manifesto JSON
 
@@ -1880,7 +1880,7 @@ journal.cli.importer.help.opt.deterministic.line2 = { $indent }em vez de falhar
 
 journal.cli.importer.help.opt.dry.run = { $indent }--dry-run             Mostrar o que seria importado sem gravar no diário
 
-journal.cli.importer.help.opt.facet.line1 = { $indent }--facet FACET         Arquivar este arquivo de áudio ou de texto, ou esta importação de dados do corpo, em FACET,
+journal.cli.importer.help.opt.facet.line1 = { $indent }--facet FACET         Arquivar este acervo de áudio ou de texto, ou esta importação de dados do corpo, em FACET,
 
 journal.cli.importer.help.opt.facet.line2 = { $indent }uma das suas facetas que não estão em pausa, em vez de deixar seu diário escolher
 
@@ -1890,7 +1890,7 @@ journal.cli.importer.help.opt.force = { $indent }--force               Importar 
 
 journal.cli.importer.help.opt.help = { $indent }-h, --help            exibir esta mensagem de ajuda e sair
 
-journal.cli.importer.help.opt.json.line1 = { $indent }--json                Exibir os resultados em JSON; ao salvar um arquivo de áudio, são emitidos objetos de progresso
+journal.cli.importer.help.opt.json.line1 = { $indent }--json                Exibir os resultados em JSON; ao salvar um acervo de áudio, são emitidos objetos de progresso
 
 journal.cli.importer.help.opt.json.line2 = { $indent }e um resultado final, um objeto JSON por linha.
 
@@ -1904,13 +1904,13 @@ journal.cli.importer.help.opt.no.facet.line2 = { $indent }guardado
 
 journal.cli.importer.help.opt.offset = { $indent }--offset OFFSET       Deslocamento do primeiro membro na listagem de membros
 
-journal.cli.importer.help.opt.resume = { $indent }--resume IMPORT_ID    Preencher as partes não salvas do plano congelado de um arquivo de áudio
+journal.cli.importer.help.opt.resume = { $indent }--resume IMPORT_ID    Preencher as partes não salvas do plano congelado de um acervo de áudio
 
 journal.cli.importer.help.opt.save = { $indent }--save                Com --sync: baixar e importar arquivos novos (o padrão é a simulação)
 
 journal.cli.importer.help.opt.source = { $indent }--source SOURCE       Obrigatória para formatos classificados (ics, exportação de conversa, imagem, PDF)
 
-journal.cli.importer.help.opt.source.zone = { $indent }--source-zone IANA    Fuso horário para arquivos de áudio de pasta ou horários civis (ex.: America/New_York)
+journal.cli.importer.help.opt.source.zone = { $indent }--source-zone IANA    Fuso horário para acervos de áudio em pastas ou horários civis (ex.: America/New_York)
 
 journal.cli.importer.help.opt.timestamp = { $indent }Arquivos .txt/.md genéricos usam esta opção, ou --auto para adotar uma data e hora detectadas (--timestamp YYYYMMDD_HHMMSS, ou uma data e hora com o deslocamento, como 2025-11-02T01:30:00-07:00)
 
@@ -2026,7 +2026,7 @@ journal.cli.importer.linkedin.jobsfound = vagas às quais você se candidatou ou
 
 journal.cli.importer.linkedin.left = outros arquivos desta exportação, não abertos: { $value }
 
-journal.cli.importer.linkedin.listedthen = o LinkedIn listava { $value } em { $day }
+journal.cli.importer.linkedin.listedthen = em { $day }, o LinkedIn listava { $value }
 
 journal.cli.importer.linkedin.matched = pessoas no seu diário com o mesmo nome completo de uma conexão: { $value }. isso muda conforme as pessoas no seu diário mudam.
 
@@ -2042,7 +2042,7 @@ journal.cli.importer.linkedin.namelessnotes = notas de convite deixadas de fora 
 
 journal.cli.importer.linkedin.newchats = conversas do LinkedIn com mensagens a adicionar: { $value }
 
-journal.cli.importer.linkedin.nothing = isto não parece ser o arquivo de dados maior do LinkedIn. solicite esse arquivo e importe o ZIP dele.
+journal.cli.importer.linkedin.nothing = isto não parece ser o arquivo compactado maior de dados do LinkedIn. solicite esse arquivo e importe o ZIP dele.
 
 journal.cli.importer.linkedin.partial = continuar sem os arquivos que não puderam ser lidos
 
@@ -2120,7 +2120,7 @@ journal.cli.importer.linkedin.vote = voto em enquete do LinkedIn
 
 journal.cli.importer.list.desc.apple.health = Ver uma prévia dos dados do export.xml do app Saúde sem gravar no diário
 
-journal.cli.importer.list.desc.apple.journal = entradas de uma exportação do Apple Journal
+journal.cli.importer.list.desc.apple.journal = entradas de uma exportação do Diário da Apple
 
 journal.cli.importer.list.desc.chatgpt = Importar conversas de uma exportação do ChatGPT
 
@@ -2140,7 +2140,7 @@ journal.cli.importer.list.desc.ics = Importar eventos de arquivos de calendário
 
 journal.cli.importer.list.desc.image = Importar uma única imagem e descrever o conteúdo dela com visão computacional
 
-journal.cli.importer.list.desc.journal.archive = Mesclar um arquivo exportado de diário no diário atual
+journal.cli.importer.list.desc.journal.archive = Mesclar no diário atual o arquivo compactado de um diário exportado
 
 journal.cli.importer.list.desc.oura = Ver uma prévia de documentos JSON da API v2 do Oura (dados de teste sintéticos; o caminho de salvamento é uma fase posterior, com liberação própria)
 
@@ -2340,7 +2340,7 @@ journal.cli.importer.skipped.confirm.date = Importação ignorada: a data do arq
 
 journal.cli.importer.skipped.no.date = Importação ignorada: não foi possível ler nenhuma data do arquivo; informe uma com --timestamp YYYYMMDD_HHMMSS
 
-journal.cli.importer.source.archive.already.present = a importação de { $source } não mesclou nada: o conteúdo do arquivo já está presente
+journal.cli.importer.source.archive.already.present = a importação de { $source } não mesclou nada: o conteúdo do arquivo compactado já está presente
 
 journal.cli.importer.source.archive.complete = importação de { $source } concluída: segments_copied={ $segments_copied } imports_copied={ $imports_copied } entities_created={ $entities_created } entities_merged={ $entities_merged } facets_created={ $facets_created } facets_merged={ $facets_merged }
 
@@ -2846,37 +2846,37 @@ journal.cli.reprocess.path.utf8 = caminho de fonte que não está em { $encoding
 
 journal.cli.reprocess.range.plan = { $days_quantity ->
     [one] { $segments_quantity ->
-        [one] plano de reprocessamento do zero:{ $break }{ $days } dia com dados ({ $segments } segmento) vai para a fila. O progresso ficará visível em { $top } ou { $health }. Os pedidos sobrevivem a uma reinicialização do supervisor; um dia que não puder ser concluído do zero é concluído como um reprocessamento comum.{ $break }Este dia pode levar horas; o trabalho de hoje vai primeiro entre uma tarefa e outra.{ $break }execute novamente com { $yes } para prosseguir
-        [many] plano de reprocessamento do zero:{ $break }{ $days } dia com dados ({ $segments } de segmentos) vai para a fila. O progresso ficará visível em { $top } ou { $health }. Os pedidos sobrevivem a uma reinicialização do supervisor; um dia que não puder ser concluído do zero é concluído como um reprocessamento comum.{ $break }Este dia pode levar horas; o trabalho de hoje vai primeiro entre uma tarefa e outra.{ $break }execute novamente com { $yes } para prosseguir
-       *[other] plano de reprocessamento do zero:{ $break }{ $days } dia com dados ({ $segments } segmentos) vai para a fila. O progresso ficará visível em { $top } ou { $health }. Os pedidos sobrevivem a uma reinicialização do supervisor; um dia que não puder ser concluído do zero é concluído como um reprocessamento comum.{ $break }Este dia pode levar horas; o trabalho de hoje vai primeiro entre uma tarefa e outra.{ $break }execute novamente com { $yes } para prosseguir
+        [one] plano de reprocessamento do zero:{ $break }{ $days } dia com dados ({ $segments } segmento) vai para a fila. O progresso ficará visível em { $top } ou { $health }. As solicitações sobrevivem a uma reinicialização do supervisor; um dia que não puder ser concluído do zero é concluído como um reprocessamento comum.{ $break }Este dia pode levar horas; o trabalho de hoje vai primeiro entre uma tarefa e outra.{ $break }execute novamente com { $yes } para prosseguir
+        [many] plano de reprocessamento do zero:{ $break }{ $days } dia com dados ({ $segments } de segmentos) vai para a fila. O progresso ficará visível em { $top } ou { $health }. As solicitações sobrevivem a uma reinicialização do supervisor; um dia que não puder ser concluído do zero é concluído como um reprocessamento comum.{ $break }Este dia pode levar horas; o trabalho de hoje vai primeiro entre uma tarefa e outra.{ $break }execute novamente com { $yes } para prosseguir
+       *[other] plano de reprocessamento do zero:{ $break }{ $days } dia com dados ({ $segments } segmentos) vai para a fila. O progresso ficará visível em { $top } ou { $health }. As solicitações sobrevivem a uma reinicialização do supervisor; um dia que não puder ser concluído do zero é concluído como um reprocessamento comum.{ $break }Este dia pode levar horas; o trabalho de hoje vai primeiro entre uma tarefa e outra.{ $break }execute novamente com { $yes } para prosseguir
     }
     [many] { $segments_quantity ->
-        [one] plano de reprocessamento do zero:{ $break }{ $days } de dias com dados ({ $segments } segmento) vão para a fila. O progresso ficará visível em { $top } ou { $health }. Os pedidos sobrevivem a uma reinicialização do supervisor; um dia que não puder ser concluído do zero é concluído como um reprocessamento comum.{ $break }Estes dias podem levar horas; o trabalho de hoje vai primeiro entre uma tarefa e outra.{ $break }execute novamente com { $yes } para prosseguir
-        [many] plano de reprocessamento do zero:{ $break }{ $days } de dias com dados ({ $segments } de segmentos) vão para a fila. O progresso ficará visível em { $top } ou { $health }. Os pedidos sobrevivem a uma reinicialização do supervisor; um dia que não puder ser concluído do zero é concluído como um reprocessamento comum.{ $break }Estes dias podem levar horas; o trabalho de hoje vai primeiro entre uma tarefa e outra.{ $break }execute novamente com { $yes } para prosseguir
-       *[other] plano de reprocessamento do zero:{ $break }{ $days } de dias com dados ({ $segments } segmentos) vão para a fila. O progresso ficará visível em { $top } ou { $health }. Os pedidos sobrevivem a uma reinicialização do supervisor; um dia que não puder ser concluído do zero é concluído como um reprocessamento comum.{ $break }Estes dias podem levar horas; o trabalho de hoje vai primeiro entre uma tarefa e outra.{ $break }execute novamente com { $yes } para prosseguir
+        [one] plano de reprocessamento do zero:{ $break }{ $days } de dias com dados ({ $segments } segmento) vão para a fila. O progresso ficará visível em { $top } ou { $health }. As solicitações sobrevivem a uma reinicialização do supervisor; um dia que não puder ser concluído do zero é concluído como um reprocessamento comum.{ $break }Estes dias podem levar horas; o trabalho de hoje vai primeiro entre uma tarefa e outra.{ $break }execute novamente com { $yes } para prosseguir
+        [many] plano de reprocessamento do zero:{ $break }{ $days } de dias com dados ({ $segments } de segmentos) vão para a fila. O progresso ficará visível em { $top } ou { $health }. As solicitações sobrevivem a uma reinicialização do supervisor; um dia que não puder ser concluído do zero é concluído como um reprocessamento comum.{ $break }Estes dias podem levar horas; o trabalho de hoje vai primeiro entre uma tarefa e outra.{ $break }execute novamente com { $yes } para prosseguir
+       *[other] plano de reprocessamento do zero:{ $break }{ $days } de dias com dados ({ $segments } segmentos) vão para a fila. O progresso ficará visível em { $top } ou { $health }. As solicitações sobrevivem a uma reinicialização do supervisor; um dia que não puder ser concluído do zero é concluído como um reprocessamento comum.{ $break }Estes dias podem levar horas; o trabalho de hoje vai primeiro entre uma tarefa e outra.{ $break }execute novamente com { $yes } para prosseguir
     }
    *[other] { $segments_quantity ->
-        [one] plano de reprocessamento do zero:{ $break }{ $days } dias com dados ({ $segments } segmento) vão para a fila. O progresso ficará visível em { $top } ou { $health }. Os pedidos sobrevivem a uma reinicialização do supervisor; um dia que não puder ser concluído do zero é concluído como um reprocessamento comum.{ $break }Estes dias podem levar horas; o trabalho de hoje vai primeiro entre uma tarefa e outra.{ $break }execute novamente com { $yes } para prosseguir
-        [many] plano de reprocessamento do zero:{ $break }{ $days } dias com dados ({ $segments } de segmentos) vão para a fila. O progresso ficará visível em { $top } ou { $health }. Os pedidos sobrevivem a uma reinicialização do supervisor; um dia que não puder ser concluído do zero é concluído como um reprocessamento comum.{ $break }Estes dias podem levar horas; o trabalho de hoje vai primeiro entre uma tarefa e outra.{ $break }execute novamente com { $yes } para prosseguir
-       *[other] plano de reprocessamento do zero:{ $break }{ $days } dias com dados ({ $segments } segmentos) vão para a fila. O progresso ficará visível em { $top } ou { $health }. Os pedidos sobrevivem a uma reinicialização do supervisor; um dia que não puder ser concluído do zero é concluído como um reprocessamento comum.{ $break }Estes dias podem levar horas; o trabalho de hoje vai primeiro entre uma tarefa e outra.{ $break }execute novamente com { $yes } para prosseguir
+        [one] plano de reprocessamento do zero:{ $break }{ $days } dias com dados ({ $segments } segmento) vão para a fila. O progresso ficará visível em { $top } ou { $health }. As solicitações sobrevivem a uma reinicialização do supervisor; um dia que não puder ser concluído do zero é concluído como um reprocessamento comum.{ $break }Estes dias podem levar horas; o trabalho de hoje vai primeiro entre uma tarefa e outra.{ $break }execute novamente com { $yes } para prosseguir
+        [many] plano de reprocessamento do zero:{ $break }{ $days } dias com dados ({ $segments } de segmentos) vão para a fila. O progresso ficará visível em { $top } ou { $health }. As solicitações sobrevivem a uma reinicialização do supervisor; um dia que não puder ser concluído do zero é concluído como um reprocessamento comum.{ $break }Estes dias podem levar horas; o trabalho de hoje vai primeiro entre uma tarefa e outra.{ $break }execute novamente com { $yes } para prosseguir
+       *[other] plano de reprocessamento do zero:{ $break }{ $days } dias com dados ({ $segments } segmentos) vão para a fila. O progresso ficará visível em { $top } ou { $health }. As solicitações sobrevivem a uma reinicialização do supervisor; um dia que não puder ser concluído do zero é concluído como um reprocessamento comum.{ $break }Estes dias podem levar horas; o trabalho de hoje vai primeiro entre uma tarefa e outra.{ $break }execute novamente com { $yes } para prosseguir
     }
 }
 
 journal.cli.reprocess.range.saved = { $days_quantity ->
     [one] { $segments_quantity ->
-        [one] pedidos de reprocessamento do zero salvos para { $days } dia ({ $segments } segmento){ $break }o progresso fica visível no estado; o trabalho de hoje vai primeiro
-        [many] pedidos de reprocessamento do zero salvos para { $days } dia ({ $segments } de segmentos){ $break }o progresso fica visível no estado; o trabalho de hoje vai primeiro
-       *[other] pedidos de reprocessamento do zero salvos para { $days } dia ({ $segments } segmentos){ $break }o progresso fica visível no estado; o trabalho de hoje vai primeiro
+        [one] solicitações de reprocessamento do zero salvas para { $days } dia ({ $segments } segmento){ $break }o progresso fica visível no estado; o trabalho de hoje vai primeiro
+        [many] solicitações de reprocessamento do zero salvas para { $days } dia ({ $segments } de segmentos){ $break }o progresso fica visível no estado; o trabalho de hoje vai primeiro
+       *[other] solicitações de reprocessamento do zero salvas para { $days } dia ({ $segments } segmentos){ $break }o progresso fica visível no estado; o trabalho de hoje vai primeiro
     }
     [many] { $segments_quantity ->
-        [one] pedidos de reprocessamento do zero salvos para { $days } de dias ({ $segments } segmento){ $break }o progresso fica visível no estado; o trabalho de hoje vai primeiro
-        [many] pedidos de reprocessamento do zero salvos para { $days } de dias ({ $segments } de segmentos){ $break }o progresso fica visível no estado; o trabalho de hoje vai primeiro
-       *[other] pedidos de reprocessamento do zero salvos para { $days } de dias ({ $segments } segmentos){ $break }o progresso fica visível no estado; o trabalho de hoje vai primeiro
+        [one] solicitações de reprocessamento do zero salvas para { $days } de dias ({ $segments } segmento){ $break }o progresso fica visível no estado; o trabalho de hoje vai primeiro
+        [many] solicitações de reprocessamento do zero salvas para { $days } de dias ({ $segments } de segmentos){ $break }o progresso fica visível no estado; o trabalho de hoje vai primeiro
+       *[other] solicitações de reprocessamento do zero salvas para { $days } de dias ({ $segments } segmentos){ $break }o progresso fica visível no estado; o trabalho de hoje vai primeiro
     }
    *[other] { $segments_quantity ->
-        [one] pedidos de reprocessamento do zero salvos para { $days } dias ({ $segments } segmento){ $break }o progresso fica visível no estado; o trabalho de hoje vai primeiro
-        [many] pedidos de reprocessamento do zero salvos para { $days } dias ({ $segments } de segmentos){ $break }o progresso fica visível no estado; o trabalho de hoje vai primeiro
-       *[other] pedidos de reprocessamento do zero salvos para { $days } dias ({ $segments } segmentos){ $break }o progresso fica visível no estado; o trabalho de hoje vai primeiro
+        [one] solicitações de reprocessamento do zero salvas para { $days } dias ({ $segments } segmento){ $break }o progresso fica visível no estado; o trabalho de hoje vai primeiro
+        [many] solicitações de reprocessamento do zero salvas para { $days } dias ({ $segments } de segmentos){ $break }o progresso fica visível no estado; o trabalho de hoje vai primeiro
+       *[other] solicitações de reprocessamento do zero salvas para { $days } dias ({ $segments } segmentos){ $break }o progresso fica visível no estado; o trabalho de hoje vai primeiro
     }
 }
 
@@ -2942,7 +2942,7 @@ journal.cli.reprocess.through.required = { $through_flag } exige { $from_scratch
 
 journal.cli.reprocess.unit.failed = falha no reprocessamento do trabalho: { $error }
 
-journal.cli.reprocess.unit.saved = pedido de nova tentativa salvo para { $unit } em { $day }
+journal.cli.reprocess.unit.saved = solicitação de nova tentativa salva para { $unit } em { $day }
 
 journal.cli.reprocess.unreadable = { $day }  (ilegível: { $error })
 
@@ -2956,7 +2956,7 @@ journal.cli.reprocess.usage.requires = usage: { $syntax }{ $line_break }{ $synta
 
 journal.cli.reprocess.usage.unknown = usage: { $syntax }{ $line_break }{ $syntax_continuation_1 }{ $line_break }{ $syntax_continuation_2 }{ $line_break }{ $day_line }{ $line_break }{ $command }: erro: argumentos não reconhecidos: { $arguments }
 
-journal.cli.reprocess.waiting = pedido salvo; inicie o serviço em segundo plano com { $start_command } para processá-lo
+journal.cli.reprocess.waiting = solicitação salva; inicie o serviço em segundo plano com { $start_command } para processá-la
 
 journal.cli.schedule.cell.disabled = desativado
 
@@ -3198,7 +3198,7 @@ journal.cli.setup.identity.no.bootstrap.evidence = os artefatos existentes não 
 
 journal.cli.setup.identity.not.found = a identidade de instalação não existe
 
-journal.cli.setup.identity.owner.root.changed = a raiz de admissão do titular mudou durante o bloqueio
+journal.cli.setup.identity.owner.root.changed = a raiz de admissão do usuário mudou durante a trava
 
 journal.cli.setup.identity.path.outside = o PATH resolve para fora da instalação V2
 
@@ -3220,7 +3220,7 @@ journal.cli.setup.identity.uncertain.artifacts = o vínculo do artefato está ma
 
 journal.cli.setup.identity.windows.path.odd = o caminho do Windows tem um número ímpar de bytes
 
-journal.cli.setup.identity.windows.platform.mismatch = a plataforma do titular não corresponde a este build do Windows
+journal.cli.setup.identity.windows.platform.mismatch = a plataforma do usuário não corresponde a este build do Windows
 
 journal.cli.setup.identity.wrapper.journal.unsafe = o caminho efetivo do diário não pode ser representado com segurança nos scripts de encapsulamento gerenciados
 
@@ -3372,7 +3372,7 @@ journal.cli.speakers.backfill.error.invalid.flags = opções inválidas para pro
 
 journal.cli.speakers.backfill.error.journal.root = falha na admissão da raiz do diário: { $error }
 
-journal.cli.speakers.backfill.error.ledger = falha na operação do registro contábil: { $error }
+journal.cli.speakers.backfill.error.ledger = falha na operação do registro: { $error }
 
 journal.cli.speakers.backfill.error.lock = falha no bloqueio de execução do processamento do que ficou para trás: { $error }
 
@@ -3382,11 +3382,11 @@ journal.cli.speakers.backfill.error.scan = falha na análise do que ficou para t
 
 journal.cli.speakers.owner.voice.error.identity.invalid = a identidade configurada do titular não foi admitida
 
-journal.cli.speakers.owner.voice.error.no.candidate = Nenhum candidato disponível
+journal.cli.speakers.owner.voice.error.no.candidate = Nenhuma voz candidata disponível
 
 journal.cli.speakers.owner.voice.error.no.saved.voice = Nenhuma voz do titular está salva
 
-journal.cli.speakers.owner.voice.error.stale.candidate = Versão do candidato divergente ou geração desatualizada
+journal.cli.speakers.owner.voice.error.stale.candidate = A versão do candidato não confere ou a geração está desatualizada
 
 journal.cli.speakers.pool.error.centroid.width = a largura dos centroides do grupo de possíveis falantes não confere
 
@@ -3554,7 +3554,7 @@ journal.cli.think.help = usage: { $syntax }
 
 journal.cli.think.host.sense.missing = o executor Sense hospedado está indisponível
 
-journal.cli.think.intent.gone = o pedido destrutivo não está mais aguardando
+journal.cli.think.intent.gone = a solicitação destrutiva não está mais aguardando
 
 journal.cli.think.log.activity.join = { $command }: { $day }/{ $segment }, que chegou atrasado, entrou na atividade aberta dele
 
@@ -4148,7 +4148,7 @@ journal.cli.think.validation.settle.incompatible = { $settle_flag } é incompat�
 
 journal.cli.think.validation.weekly.incompatible = { $weekly_flag } é incompatível com { $segment_flag }, { $segments_flag }, { $activity_flag } e { $flush_flag }
 
-journal.cli.think.validation.work.intent = { $work_intent_flag } exige um pedido diário do zero
+journal.cli.think.validation.work.intent = { $work_intent_flag } exige uma solicitação diária do zero
 
 journal.cli.think.wait.cortex = falha na espera pelo cortex: { $error }
 

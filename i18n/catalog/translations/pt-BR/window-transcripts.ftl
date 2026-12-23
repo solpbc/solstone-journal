@@ -28,7 +28,7 @@ journal.setup.identity.mark.jid.invalid = ID do diário inválido: { $detail }
 
 journal.setup.identity.no.candidate = não existe nenhuma identidade de link candidata preparada
 
-journal.setup.identity.program.folder = Reinstalar ou desinstalar remove esta pasta do programa. Escolha um local para o diário fora dela. Se o seu diário já estiver ali, encerre o app diário. Se a configuração inicial terminou, execute `solstone journal service stop`, depois `solstone journal service uninstall` e aguarde a conclusão. Mova a pasta inteira do diário para fora da pasta do programa antes de reinstalar ou desinstalar e, em seguida, selecione o novo local com `solstone journal setup --accept-existing-journal --journal "D:\journal"`, substituindo D:\journal pelo novo local.
+journal.setup.identity.program.folder = Reinstalar ou desinstalar remove esta pasta do programa. Escolha um local para o diário fora dela. Se o seu diário já estiver ali, encerre o app do diário. Se a configuração inicial terminou, execute `solstone journal service stop`, depois `solstone journal service uninstall` e aguarde a conclusão. Mova a pasta inteira do diário para fora da pasta do programa antes de reinstalar ou desinstalar e, em seguida, selecione o novo local com `solstone journal setup --accept-existing-journal --journal "D:\journal"`, substituindo D:\journal pelo novo local.
 
 journal.setup.identity.recover = não foi possível verificar esta instalação.{ $paragraph }detalhes: { $error }{ $paragraph }para recuperar, pare o serviço, remova os artefatos de configuração desta instalação e execute `{ $setup }` novamente:{ $stop_service }{ $steps }{ $paragraph }o seu diário em si não foi alterado. nenhum deles guarda as suas lembranças.
 
@@ -60,9 +60,9 @@ journal.setup.identity.state.state.json.locked.at.is.missing = estado inválido 
 
 journal.setup.identity.state.state.json.must.be.an.object = estado inválido do link local: { $state_file } precisa ser um objeto
 
-journal.setup.identity.uncertain = não foi possível verificar esta instalação.{ $paragraph }detalhes: { $error }{ $paragraph }a configuração inicial não conseguiu saber a qual instalação pertencem as ferramentas de linha de comando ou o suporte em segundo plano. deixe-os no lugar e inclua estes detalhes em um pedido de suporte.
+journal.setup.identity.uncertain = não foi possível verificar esta instalação.{ $paragraph }detalhes: { $error }{ $paragraph }a configuração inicial não conseguiu saber a qual instalação pertencem as ferramentas de linha de comando ou o suporte em segundo plano. deixe-os no lugar e inclua estes detalhes em uma solicitação de suporte.
 
-journal.setup.identity.windows = não foi possível verificar esta instalação.{ $paragraph }detalhes: { $error }{ $paragraph }para recuperar, primeiro execute `{ $uninstall }`. se falhar, pare aqui e inclua estes detalhes em um pedido de suporte. se der certo, execute estes comandos no { $shell } e depois execute `{ $setup }` novamente:{ $commands }{ $paragraph }o seu diário em si não foi alterado. nenhum deles guarda as suas lembranças.
+journal.setup.identity.windows = não foi possível verificar esta instalação.{ $paragraph }detalhes: { $error }{ $paragraph }para recuperar, primeiro execute `{ $uninstall }`. se falhar, pare aqui e inclua estes detalhes em uma solicitação de suporte. se der certo, execute estes comandos no { $shell } e depois execute `{ $setup }` novamente:{ $commands }{ $paragraph }o seu diário em si não foi alterado. nenhum deles guarda as suas lembranças.
 
 journal.setup.thinking.change = alterar
 
@@ -98,7 +98,7 @@ journal.window.dashboard.lock.now.hint = bloquear o painel agora
 
 journal.window.dashboard.lock.prompt = digite o PIN do seu diário
 
-journal.window.dashboard.lock.recover = no dispositivo onde o seu diário fica, escolha 'remover o PIN do painel' no app diário. se o seu diário fica em um computador, você pode executar este comando lá.
+journal.window.dashboard.lock.recover = no dispositivo onde o seu diário fica, escolha 'remover o PIN do painel' no app do diário. se o seu diário fica em um computador, você pode executar este comando lá.
 
 journal.window.dashboard.lock.retry = tentar novamente
 
@@ -949,7 +949,7 @@ journal.window.map.place.recorded.nights = { $quantity ->
    *[other] em { $count } noites, uma visita ou estadia aqui cobre pelo menos duas horas entre 22:00 e 06:00.
 }
 
-journal.window.map.place.stays.show.more = mostrar mais (faltam { $remaining })
+journal.window.map.place.stays.show.more = mostrar mais (restantes: { $remaining })
 
 journal.window.map.place.visibility.hidden = · oculto
 
@@ -971,13 +971,13 @@ journal.window.map.response.day.invalid = não foi possível usar esse dia.
 
 journal.window.map.response.day.invalid.detail = Dia não encontrado
 
-journal.window.map.response.edit.alias = { $slot1 } precisa ser { $slot2 }, { $slot3 } ou { $slot4 }
+journal.window.map.response.edit.alias = { $slot1 } deve ser { $slot2 }, { $slot3 } ou { $slot4 }
 
-journal.window.map.response.edit.body = O corpo precisa ser um objeto { $slot1 }
+journal.window.map.response.edit.body = O corpo deve ser um objeto { $slot1 }
 
 journal.window.map.response.edit.failed = não foi possível salvar essa alteração.
 
-journal.window.map.response.edit.hidden = { $slot1 } precisa ser { $slot2 } ou { $slot3 }
+journal.window.map.response.edit.hidden = { $slot1 } deve ser { $slot2 } ou { $slot3 }
 
 journal.window.map.response.edit.invalid = não foi possível usar essa alteração.
 
@@ -1243,15 +1243,15 @@ journal.window.oauth.connect.with.everything = conectar { $client_name } com tud
 
 journal.window.oauth.error.agent.code = este código não funciona mais para o agente para o qual foi criado. crie um novo na tela de agentes e depois conecte de novo pelo seu agente.
 
-journal.window.oauth.error.attempts = muitos códigos errados para este pedido. conecte de novo pelo seu agente.
+journal.window.oauth.error.attempts = muitos códigos errados para esta solicitação. conecte de novo pelo seu agente.
 
 journal.window.oauth.error.code = este código de pareamento não funciona mais. crie um novo na tela de agentes e depois conecte de novo pelo seu agente.
 
-journal.window.oauth.error.expired = este pedido expirou ou não é mais válido. conecte de novo pelo seu agente, com um novo código da tela de agentes se o seu não estiver mais aberto.
+journal.window.oauth.error.expired = esta solicitação expirou ou não é mais válida. conecte de novo pelo seu agente, com um novo código da tela de agentes se o seu não estiver mais aberto.
 
 journal.window.oauth.error.facets = não foi possível verificar as facetas escolhidas; volte ao seu diário e tente novamente
 
-journal.window.oauth.error.form.size = o pedido de autorização excede o limite de tamanho
+journal.window.oauth.error.form.size = a solicitação de autorização excede o limite de tamanho
 
 journal.window.oauth.error.locked = foram digitados muitos códigos errados. crie um novo código na tela de agentes e depois conecte de novo pelo seu agente.
 
@@ -1259,7 +1259,7 @@ journal.window.oauth.error.locked.heading = este código de pareamento está blo
 
 journal.window.oauth.error.no.code = não há nenhum código de pareamento aberto. crie um na tela de agentes e depois conecte de novo pelo seu agente.
 
-journal.window.oauth.error.start = não foi possível iniciar o pedido de autorização
+journal.window.oauth.error.start = não foi possível iniciar a solicitação de autorização
 
 journal.window.oauth.error.unavailable = a autorização está temporariamente indisponível
 
@@ -1457,7 +1457,7 @@ journal.window.search.agent.session.review = revisão da sessão
 
 journal.window.search.agent.story = história
 
-journal.window.search.agent.topics = assuntos
+journal.window.search.agent.topics = tópicos
 
 journal.window.search.banner.absent = o seu diário ainda não criou o índice de busca.
 
@@ -1757,7 +1757,7 @@ journal.window.transcripts.analysis.pending.other = { $modality } · análise pe
 
 journal.window.transcripts.analysis.pending.screen = tela · análise pendente
 
-journal.window.transcripts.analysis.request.failed = o pedido de análise falhou
+journal.window.transcripts.analysis.request.failed = a solicitação de análise falhou
 
 journal.window.transcripts.analysis.state.analyzing = analisando
 
@@ -1981,7 +1981,7 @@ journal.window.transcripts.consent.stretch.copy.body.body.data = dados do corpo
 
 journal.window.transcripts.consent.stretch.copy.import.running.anything.from.an.import.that.s = tudo o que vem de uma importação que ainda está em andamento
 
-journal.window.transcripts.consent.stretch.copy.imported.things.you.imported = coisas que você importou
+journal.window.transcripts.consent.stretch.copy.imported.things.you.imported = itens que você importou
 
 journal.window.transcripts.consent.stretch.copy.in.trash.anything.from.then.that.s.already = tudo o que é daquele período e já está na lixeira, que mantém a própria data
 
@@ -2741,7 +2741,7 @@ journal.window.transcripts.notice.age.days = { $count }d
 
 journal.window.transcripts.notice.age.hours = { $count }h
 
-journal.window.transcripts.notice.age.minutes = { $count }min
+journal.window.transcripts.notice.age.minutes = { $count } min
 
 journal.window.transcripts.option.label.choose.a.segment = escolha um segmento
 
@@ -2849,7 +2849,7 @@ journal.window.transcripts.response.detail.modality.must.be.audio.screen.or = mo
 
 journal.window.transcripts.response.detail.raw.media.is.no.longer.available = A mídia bruta não está mais disponível
 
-journal.window.transcripts.response.detail.saying.who.said.a.line.needs = só você pode indicar quem disse uma fala
+journal.window.transcripts.response.detail.saying.who.said.a.line.needs = só o titular pode indicar quem disse uma fala
 
 journal.window.transcripts.response.detail.segment.directory.not.found = Diretório do segmento não encontrado
 
@@ -2899,7 +2899,7 @@ journal.window.transcripts.response.error.that.month.couldn.t.be.used = não foi
 
 journal.window.transcripts.response.error.that.path.couldn.t.be.used = não foi possível usar esse caminho.
 
-journal.window.transcripts.response.error.that.request.didn.t.finish = esse pedido não terminou.
+journal.window.transcripts.response.error.that.request.didn.t.finish = essa solicitação não terminou.
 
 journal.window.transcripts.response.error.that.segment.or.stream.couldn.t = não foi possível usar esse segmento ou fluxo.
 
@@ -2911,15 +2911,15 @@ journal.window.transcripts.response.error.the.end.has.to.be.after = o fim precis
 
 journal.window.transcripts.response.error.who.said.that.line.couldn.t = não foi possível salvar quem disse essa fala.
 
-journal.window.transcripts.response.error.your.journal.couldn.t.finish.that = o seu diário não conseguiu concluir essa exclusão. recarregue para verificar.
+journal.window.transcripts.response.error.your.journal.couldn.t.finish.that = seu diário não conseguiu concluir essa exclusão. recarregue para verificar.
 
-journal.window.transcripts.response.error.your.journal.couldn.t.move.that = o seu diário não conseguiu mover isso para a lixeira, por isso nada foi excluído.
+journal.window.transcripts.response.error.your.journal.couldn.t.move.that = seu diário não conseguiu mover isso para a lixeira, por isso nada foi excluído.
 
 journal.window.transcripts.response.error.your.journal.couldn.t.move.that.variant2 = o seu diário não conseguiu mover isso para a lixeira.
 
 journal.window.transcripts.response.error.your.journal.couldn.t.read.what = o seu diário não conseguiu ler o que essa exclusão levaria.
 
-journal.window.transcripts.response.set.member.failed = o seu diário não conseguiu movê-lo para a lixeira.
+journal.window.transcripts.response.set.member.failed = seu diário não conseguiu movê-lo para a lixeira.
 
 journal.window.transcripts.response.set.member.held = { $reason }.
 
@@ -3365,9 +3365,9 @@ journal.window.transcripts.speech.wait.manual.body = os downloads automáticos d
 
 journal.window.transcripts.speech.wait.manual.heading = aguardando os arquivos de fala em { $language }
 
-journal.window.transcripts.speech.wait.metered.body = o computador do seu diário está em uma conexão limitada, por isso o download de { $language } está em pausa. ele vai começar em uma rede não limitada, ou você pode iniciá-lo nas configurações de transcrição.
+journal.window.transcripts.speech.wait.metered.body = o computador do seu diário está em uma conexão limitada, por isso o download de { $language } está em pausa. ele vai começar em uma rede sem limite de dados, ou você pode iniciá-lo nas configurações de transcrição.
 
-journal.window.transcripts.speech.wait.metered.heading = aguardando uma conexão não limitada
+journal.window.transcripts.speech.wait.metered.heading = aguardando uma conexão sem limite de dados
 
 journal.window.transcripts.speech.wait.missing.original.purged = o áudio original não está disponível no seu diário, por isso não é possível transcrever esta gravação.
 
@@ -3377,9 +3377,9 @@ journal.window.transcripts.speech.wait.missing.original.trash = o áudio origina
 
 journal.window.transcripts.speech.wait.missing.original.trash.heading = o áudio original está na lixeira
 
-journal.window.transcripts.speech.wait.offline.body = o download de { $language } está em pausa porque o computador do seu diário não conseguiu chegar a updates.solstone.app ({ $saved } salvos). ele vai tentar novamente automaticamente.
+journal.window.transcripts.speech.wait.offline.body = o download de { $language } está em pausa porque o computador do seu diário não conseguiu se conectar a updates.solstone.app ({ $saved } salvos). ele vai tentar novamente automaticamente.
 
-journal.window.transcripts.speech.wait.offline.body.zero.saved = o download de { $language } está em pausa porque o computador do seu diário não conseguiu chegar a updates.solstone.app. ele vai tentar novamente automaticamente.
+journal.window.transcripts.speech.wait.offline.body.zero.saved = o download de { $language } está em pausa porque o computador do seu diário não conseguiu se conectar a updates.solstone.app. ele vai tentar novamente automaticamente.
 
 journal.window.transcripts.speech.wait.offline.heading = aguardando para tentar novamente o download de { $language }
 
@@ -3453,7 +3453,7 @@ journal.window.transcripts.stretch.copy.from.from = de
 
 journal.window.transcripts.stretch.copy.heading.this.segment.is.in.the.trash = este segmento está na lixeira
 
-journal.window.transcripts.stretch.copy.message.it.s.back.in.your.journal = ele voltou para o seu diário.
+journal.window.transcripts.stretch.copy.message.it.s.back.in.your.journal = voltou para o seu diário.
 
 journal.window.transcripts.stretch.copy.message.it.s.still.moving.into.the = ele ainda está indo para a lixeira. tente novamente por lá quando terminar.
 
@@ -3563,29 +3563,29 @@ journal.window.transcripts.trash.copy.eraseother.this.wasn.t.erased.try.again = 
 
 journal.window.transcripts.trash.copy.importing.this.wasn.t.moved.because.it = isto não foi movido porque ainda está sendo importado. tente novamente quando terminar.
 
-journal.window.transcripts.trash.copy.message.it.may.already.be.back.in = talvez ele já tenha voltado para o seu diário. recarregue para verificar.
+journal.window.transcripts.trash.copy.message.it.may.already.be.back.in = talvez já tenha voltado para o seu diário. recarregue para verificar.
 
 journal.window.transcripts.trash.copy.message.it.may.already.be.erased.reload = talvez já tenha sido apagado. recarregue para verificar.
 
 journal.window.transcripts.trash.copy.message.it.may.already.be.in.the = talvez já esteja na lixeira. recarregue para verificar.
 
-journal.window.transcripts.trash.copy.message.it.s.back.in.your.journal = ele voltou para o seu diário.
+journal.window.transcripts.trash.copy.message.it.s.back.in.your.journal = voltou para o seu diário.
 
-journal.window.transcripts.trash.copy.message.it.s.in.the.trash.you = ele está na lixeira. você pode tentar novamente por lá.
+journal.window.transcripts.trash.copy.message.it.s.in.the.trash.you = está na lixeira. de lá você pode tentar novamente.
 
-journal.window.transcripts.trash.copy.message.it.s.still.in.the.trash = ele ainda está na lixeira. você pode tentar novamente por lá.
+journal.window.transcripts.trash.copy.message.it.s.still.in.the.trash = continua na lixeira. de lá você pode tentar novamente.
 
-journal.window.transcripts.trash.copy.message.it.s.still.in.your.journal = ele ainda está no seu diário.
+journal.window.transcripts.trash.copy.message.it.s.still.in.your.journal = continua no seu diário.
 
-journal.window.transcripts.trash.copy.message.they.may.already.be.back.in = talvez eles já tenham voltado para o seu diário. recarregue para verificar.
+journal.window.transcripts.trash.copy.message.they.may.already.be.back.in = talvez já tenham voltado para o seu diário. recarregue para verificar.
 
 journal.window.transcripts.trash.copy.message.they.may.already.be.erased.reload = talvez já tenham sido apagados. recarregue para verificar.
 
 journal.window.transcripts.trash.copy.message.they.may.already.be.in.the = talvez já estejam na lixeira. recarregue para verificar.
 
-journal.window.transcripts.trash.copy.message.they.re.back.in.your.journal = eles voltaram para o seu diário.
+journal.window.transcripts.trash.copy.message.they.re.back.in.your.journal = voltaram para o seu diário.
 
-journal.window.transcripts.trash.copy.message.they.re.still.in.the.trash = eles ainda estão na lixeira. você pode tentar novamente por lá.
+journal.window.transcripts.trash.copy.message.they.re.still.in.the.trash = continuam na lixeira. de lá você pode tentar novamente.
 
 journal.window.transcripts.trash.copy.opentrash.open.trash = abrir a lixeira
 
@@ -3607,24 +3607,24 @@ journal.window.transcripts.trash.copy.title.couldn.t.recover.those = não foi po
 
 journal.window.transcripts.trash.copy.title.moved.to.the.trash = movido para a lixeira
 
-journal.window.transcripts.trash.copy.title.your.journal.didn.t.answer = o seu diário não respondeu
+journal.window.transcripts.trash.copy.title.your.journal.didn.t.answer = seu diário não respondeu
 
 journal.window.transcripts.trash.receipt.erase.none.help = { $remaining_quantity ->
-    [one] procure-o abaixo ou na lixeira.
-    [many] procure-os abaixo ou na lixeira.
-   *[other] procure-os abaixo ou na lixeira.
+    [one] procure por ele abaixo ou na lixeira.
+    [many] procure por eles abaixo ou na lixeira.
+   *[other] procure por eles abaixo ou na lixeira.
 }
 
 journal.window.transcripts.trash.receipt.erase.partial.help = { $remaining_quantity ->
-    [one] o outro não foi apagado. procure-o abaixo ou na lixeira.
-    [many] os outros não foram apagados. procure-os abaixo ou na lixeira.
-   *[other] os outros não foram apagados. procure-os abaixo ou na lixeira.
+    [one] o outro não foi apagado. procure por ele abaixo ou na lixeira.
+    [many] os outros não foram apagados. procure por eles abaixo ou na lixeira.
+   *[other] os outros não foram apagados. procure por eles abaixo ou na lixeira.
 }
 
 journal.window.transcripts.trash.receipt.keep.remaining = { $remaining_quantity ->
-    [one] { $remaining } ainda está no seu diário, marcado abaixo.
-    [many] { $remaining } de segmentos ainda estão no seu diário, marcados abaixo.
-   *[other] { $remaining } ainda estão no seu diário, marcados abaixo.
+    [one] { $remaining } continua no seu diário, marcado abaixo.
+    [many] { $remaining } de segmentos continuam no seu diário, marcados abaixo.
+   *[other] { $remaining } continuam no seu diário, marcados abaixo.
 }
 
 journal.window.transcripts.trash.receipt.marked.remaining = { $remaining_quantity ->
@@ -3688,9 +3688,9 @@ journal.window.transcripts.trash.receipt.partial.recovery = { $processed_quantit
 }
 
 journal.window.transcripts.trash.receipt.recovery.partial.help = { $remaining_quantity ->
-    [one] o outro ainda está na lixeira. você pode tentar novamente por lá.
-    [many] os outros ainda estão na lixeira. você pode tentar novamente por lá.
-   *[other] os outros ainda estão na lixeira. você pode tentar novamente por lá.
+    [one] o outro continua na lixeira. de lá você pode tentar novamente.
+    [many] os outros continuam na lixeira. de lá você pode tentar novamente.
+   *[other] os outros continuam na lixeira. de lá você pode tentar novamente.
 }
 
 journal.window.transcripts.trash.receipt.segment.erase.date = será apagado ({ $erase_date }), a menos que você o recupere.
@@ -3735,7 +3735,7 @@ journal.window.transcripts.visible.text.an.earlier.audio.copy.attempt.had = uma 
 
 journal.window.transcripts.visible.text.analysis.errored.for.this.segment = a análise deste segmento deu erro
 
-journal.window.transcripts.visible.text.analysis.request.failed = o pedido de análise falhou
+journal.window.transcripts.visible.text.analysis.request.failed = a solicitação de análise falhou
 
 journal.window.transcripts.visible.text.audio = áudio
 
@@ -3783,7 +3783,7 @@ journal.window.transcripts.visible.text.show.less.output = mostrar menos da saí
 
 journal.window.transcripts.visible.text.sleep = sono
 
-journal.window.transcripts.visible.text.still.working = ainda trabalhando…
+journal.window.transcripts.visible.text.still.working = ainda em andamento…
 
 journal.window.transcripts.visible.text.transcripts = transcrições
 

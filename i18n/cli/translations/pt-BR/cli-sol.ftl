@@ -34,7 +34,7 @@ journal.cli.backup.config.invalid.retention.value = os valores de retenção do 
 
 journal.cli.backup.config.invalid.verification.status = o estado da verificação do backup deve ser { $ok_value }, { $skipped_value } ou { $error_value }
 
-journal.cli.backup.config.lock.timeout = não foi possível obter o bloqueio de { $path } em { $seconds } s
+journal.cli.backup.config.lock.timeout = não foi possível obter a trava de { $path } em { $seconds } s
 
 journal.cli.backup.config.missing.credential = falta a credencial de backup: { $key }
 
@@ -1258,7 +1258,7 @@ journal.cli.segment.move.time.format = Formato de { $to_time_flag } inválido: {
 
 journal.cli.segment.path.syntax = O caminho do segmento deve ser { $path_form } (por exemplo, { $example })
 
-journal.cli.segment.relocation.deleted = o segmento foi excluído por você
+journal.cli.segment.relocation.deleted = o segmento foi excluído pelo titular
 
 journal.cli.segment.relocation.location = o local do segmento não corresponde à movimentação planejada
 
@@ -1506,7 +1506,7 @@ journal.cli.sol.entities.edge.resolution.without.query.empty.error.entity.entity
 
 journal.cli.sol.entities.edge.resolution.without.query.suggestions.error.entity.entity.not.found = Erro: a entidade 'entity' não foi encontrada. Você quis dizer: { $labels }
 
-journal.cli.sol.entities.edges.unavailable = As conexões não estão disponíveis agora.
+journal.cli.sol.entities.edges.unavailable = Os vínculos não estão disponíveis agora.
 
 journal.cli.sol.entities.entity.error.error.entity.is.hidden = Erro: a entidade '{ $name }' está oculta.
 
@@ -1532,7 +1532,7 @@ journal.cli.sol.entities.history.all.evidence.rows.for = { $quantity ->
    *[other] { $total } linhas de indícios para { $entity_id } <-> { $peer }:
     }
 
-journal.cli.sol.entities.history.no.recorded.connection.history.between = Não há histórico de conexões registrado entre { $entity_id } e { $peer }.
+journal.cli.sol.entities.history.no.recorded.connection.history.between = Não há histórico de vínculos registrado entre { $entity_id } e { $peer }.
 
 journal.cli.sol.entities.history.no.visible.rows = { $quantity ->
     [one] { $total } linha de indícios para { $entity_id } <-> { $peer } (mostrando 0):
@@ -1619,9 +1619,9 @@ journal.cli.sol.entities.neighbor.kinds = kinds={ $kinds }
 journal.cli.sol.entities.neighbor.score = score={ $score }
 
 journal.cli.sol.entities.network.all.recorded.connections.for = { $quantity ->
-    [one] { $total } conexão registrada para { $entity_id }:
-    [many] { $total } de conexões registradas para { $entity_id }:
-   *[other] { $total } conexões registradas para { $entity_id }:
+    [one] { $total } vínculo registrado para { $entity_id }:
+    [many] { $total } de vínculos registrados para { $entity_id }:
+   *[other] { $total } vínculos registrados para { $entity_id }:
     }
 
 journal.cli.sol.entities.network.directed.both.directed.out.in = directed=out:{ $out_count }, in:{ $in_count }
@@ -1631,12 +1631,12 @@ journal.cli.sol.entities.network.directed.in.directed.in = directed=in:{ $in_cou
 journal.cli.sol.entities.network.directed.out.directed.out = directed=out:{ $out_count }
 
 journal.cli.sol.entities.network.limited.recorded.connections.for.showing = { $quantity ->
-    [one] { $total } conexão registrada para { $entity_id } (mostrando { $shown }):
-    [many] { $total } de conexões registradas para { $entity_id } (mostrando { $shown }):
-   *[other] { $total } conexões registradas para { $entity_id } (mostrando { $shown }):
+    [one] { $total } vínculo registrado para { $entity_id } (mostrando { $shown }):
+    [many] { $total } de vínculos registrados para { $entity_id } (mostrando { $shown }):
+   *[other] { $total } vínculos registrados para { $entity_id } (mostrando { $shown }):
     }
 
-journal.cli.sol.entities.network.no.recorded.connections.for = Não há conexões registradas para { $entity_id }.
+journal.cli.sol.entities.network.no.recorded.connections.for = Não há vínculos registrados para { $entity_id }.
 
 journal.cli.sol.entities.network.seen.range.seen = seen={ $first }..{ $last }
 
@@ -1708,7 +1708,7 @@ journal.cli.sol.entities.overview.limited.network.overview.edges.across.entities
     }
     }
 
-journal.cli.sol.entities.overview.no.recorded.connections.in.the = Não há conexões registradas no índice de arestas.
+journal.cli.sol.entities.overview.no.recorded.connections.in.the = Não há vínculos registrados no índice de arestas.
 
 journal.cli.sol.entities.overview.type = type={ $entity_type }
 
@@ -2058,7 +2058,7 @@ journal.cli.sol.health.index = { $space_2 }search_index: { $state } (stale { $st
 
 journal.cli.sol.health.index.activity.at = { $space_2 }{ $index_activity_at }: { $value }
 
-journal.cli.sol.health.intake = Entrada
+journal.cli.sol.health.intake = Recepção
 
 journal.cli.sol.health.last.segment.at = { $space_2 }{ $last_segment_at }: { $value }
 
@@ -2124,7 +2124,7 @@ journal.cli.sol.help.command.entities.dismiss.merge.candidate = Dispensar um can
 
 journal.cli.sol.help.command.entities.entity.history = Mostrar as versões persistentes da identidade (não o histórico de relações).
 
-journal.cli.sol.help.command.entities.history = Mostrar os indícios de conexão registrados para um par de entidades.
+journal.cli.sol.help.command.entities.history = Mostrar os indícios de vínculo registrados para um par de entidades.
 
 journal.cli.sol.help.command.entities.list = Listar as entidades de uma faceta.
 
@@ -2134,13 +2134,13 @@ journal.cli.sol.help.command.entities.merge.candidates = Listar os candidatos a 
 
 journal.cli.sol.help.command.entities.move = Mover uma entidade de uma faceta para outra.
 
-journal.cli.sol.help.command.entities.network = Mostrar as conexões registradas a um passo de uma entidade.
+journal.cli.sol.help.command.entities.network = Mostrar os vínculos registrados a um passo de uma entidade.
 
 journal.cli.sol.help.command.entities.observations = Listar as observações de uma entidade anexada.
 
 journal.cli.sol.help.command.entities.observe = Adicionar uma observação a uma entidade anexada.
 
-journal.cli.sol.help.command.entities.overview = Mostrar uma visão geral de todas as conexões registradas.
+journal.cli.sol.help.command.entities.overview = Mostrar uma visão geral de todos os vínculos registrados.
 
 journal.cli.sol.help.command.entities.record.merge.candidate = Registrar uma proposta de mesclagem de entidades (variante de origem -> destino canônico).
 
@@ -2202,7 +2202,7 @@ journal.cli.sol.help.command.journal.read = Ler o conteúdo completo de uma saí
 
 journal.cli.sol.help.command.journal.retention.config = Mostrar ou atualizar a configuração de retenção.
 
-journal.cli.sol.help.command.journal.retention.list = Listar as mídias originais prontas para remoção.
+journal.cli.sol.help.command.journal.retention.list = Listar a mídia original pronta para remoção.
 
 journal.cli.sol.help.command.journal.search = Buscar no índice do diário.{ $line_break }{ $line_break }Use de 2 a 4 termos de conteúdo em vez de perguntas em linguagem natural; palavras interrogativas{ $line_break }como { $example_terms } só geram ruído neste índice de palavras-chave/{ $bm25 }. Sintaxe: { $or_operator } para{ $line_break }qualquer um dos termos, frases entre aspas para o texto exato e { $wildcard } para buscar por prefixo.{ $line_break }{ $n_flag }/{ $limit_flag } é o máximo de resultados por dia. Os resultados são agrupados por dia,{ $line_break }do mais recente para o mais antigo, com até 20 dias por página. { $offset_flag } pula dias. { $d_flag }/{ $day_flag } é um único{ $line_break }dia exato e não pode ser combinado com { $day_from_flag } nem { $day_to_flag }. Quando nada{ $line_break }corresponde a todos os termos dentro dos outros filtros (faceta, agente, fluxo, faixa{ $line_break }de horário) no diário inteiro, a resposta é marcada como { $relaxed } e esses{ $line_break }resultados são correspondências mais fracas; essa avaliação acontece antes do filtro de data, então um{ $line_break }dia ou intervalo vazio não significa que o intervalo nunca mencione os termos. Amplie a busca{ $line_break }retirando termos, depois com { $or_operator }, depois com { $wildcard }. { $json_flag } não muda a saída,{ $line_break }porque ela é { $json } de qualquer forma.{ $line_break }Leia um resultado conforme a última indexação com `{ $command }`. Copie os três campos do mesmo resultado; não use o id de exibição dele como caminho de arquivo.
 
@@ -2719,7 +2719,7 @@ journal.cli.sol.link.open.unverified = não foi possível confirmar que é a sua
 
 journal.cli.sol.link.open.usage.error = usage: { $solstone_link_open_usage }{ $line_break }{ $solstone_link_open }: erro: { $error }{ $line_break }
 
-journal.cli.sol.link.pair.closed = Falha no pareamento: a janela de pareamento está fechada ou expirou. Gere um novo código de pareamento e tente novamente.
+journal.cli.sol.link.pair.closed = Falha no pareamento: o período de pareamento está encerrado ou expirou. Gere um novo código de pareamento e tente novamente.
 
 journal.cli.sol.link.pair.enrollment = O retransmissor recusou a inscrição do dispositivo ({ $endpoint } { $http } { $status }).
 
@@ -2727,11 +2727,11 @@ journal.cli.sol.link.pair.failed = Falha no pareamento ({ $code }). Gere um novo
 
 journal.cli.sol.link.pair.listener = Não foi possível conectar ao receptor de pareamento.
 
-journal.cli.sol.link.pair.rejected = Falha no pareamento ({ $http } { $status }): a janela de pareamento está fechada ou o código já foi usado.
+journal.cli.sol.link.pair.rejected = Falha no pareamento ({ $http } { $status }): o período de pareamento está encerrado ou o código já foi usado.
 
 journal.cli.sol.link.relay.abnormal = A conexão com o retransmissor foi encerrada de forma anormal. Tente novamente ou use { $direct } em { $lan_vpn }.
 
-journal.cli.sol.link.relay.closed = A janela de pareamento do retransmissor está fechada. Execute { $solstone_link_join } de novo com um código novo.
+journal.cli.sol.link.relay.closed = O período de pareamento do retransmissor está encerrado. Execute { $solstone_link_join } de novo com um código novo.
 
 journal.cli.sol.link.relay.offline = o retransmissor informa que o seu diário está offline. inicie o diário ou use { $direct } em lan/vpn.
 
@@ -2879,7 +2879,7 @@ journal.cli.sol.moved = '{ $command }' mudou para '{ $journal_command } { $comma
 
 journal.cli.sol.moved.navigate = Movido para `{ $solstone_journal_navigate }` — execute esse no lugar.{ $line_break }
 
-journal.cli.sol.profile.cadence = Cadência:
+journal.cli.sol.profile.cadence = Frequência de contato:
 
 journal.cli.sol.profile.description = descrição: { $value }
 
@@ -2951,7 +2951,7 @@ journal.cli.sol.skills.home.absolute = o diretório pessoal deve ser um caminho 
 
 journal.cli.sol.skills.home.missing = { $solstone }: o diretório pessoal das skills nativas não está disponível. Defina { $home } como o seu diretório pessoal.
 
-journal.cli.sol.skills.identity.census = falha ao ler o censo: { $detail }
+journal.cli.sol.skills.identity.census = falha ao ler o inventário: { $detail }
 
 journal.cli.sol.skills.identity.home.must.be.absolute = o diretório pessoal deve ser absoluto
 
@@ -3001,7 +3001,7 @@ journal.cli.sol.skills.journal.resolved = o caminho resolvido do diário não é
 
 journal.cli.sol.skills.operation.error = erro: { $operation } { $path }: { $detail }
 
-journal.cli.sol.skills.owner.base = não é possível formar a base do titular em { $path }: { $detail }
+journal.cli.sol.skills.owner.base = não é possível formar a base do usuário em { $path }: { $detail }
 
 journal.cli.sol.skills.path.absolute = o caminho deve ser absoluto
 
@@ -3219,7 +3219,7 @@ journal.cli.sol.speakers.discover.no.recurring.unknown.speakers.found = Nenhum f
 
 journal.cli.sol.speakers.discover.sid = { $spacing_4 }- { $day }/{ $stream }/{ $segment } sid={ $sentence_id }: { $text }
 
-journal.cli.sol.speakers.discovery.error.try.again = tente de novo
+journal.cli.sol.speakers.discovery.error.try.again = tente novamente
 
 journal.cli.sol.speakers.discovery.warnings.warning = Aviso: { $reason_code }: { $message }
 
@@ -3958,7 +3958,7 @@ journal.cli.top.section.think = Pensamento
 
 journal.cli.top.section.thinking.health = Estado do pensamento
 
-journal.cli.top.task.status.failed = falhou
+journal.cli.top.task.status.failed = falha
 
 journal.cli.top.task.status.gone = sumiu
 

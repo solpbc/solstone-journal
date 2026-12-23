@@ -156,7 +156,7 @@ journal.cli.depict.admission.identity.io.marker.stat = consultar os metadados do
 
 journal.cli.depict.admission.identity.io.namespace.read = ler o diretório do namespace: { $error }
 
-journal.cli.depict.admission.identity.io.owner.open = abrir o diretório do titular: { $error }
+journal.cli.depict.admission.identity.io.owner.open = abrir o diretório do usuário: { $error }
 
 journal.cli.depict.admission.identity.io.record.read = ler o registro de identidade: { $error }
 
@@ -186,7 +186,7 @@ journal.cli.depict.admission.identity.marker.size = o marcador de adoção tem t
 
 journal.cli.depict.admission.identity.namespace.child = item filho desconhecido no namespace
 
-journal.cli.depict.admission.identity.owner.poisoned = o coordenador do titular está envenenado
+journal.cli.depict.admission.identity.owner.poisoned = o coordenador do usuário está envenenado
 
 journal.cli.depict.admission.identity.path.device = caminhos verbatim e de dispositivo do { $windows } não são aceitos
 
@@ -762,7 +762,7 @@ journal.cli.host.check.usage = usage: { $syntax }{ $line_break }
 
 journal.cli.host.config.admit.rewrite.identity.admission = solstone journal config: admissão de identidade recusada: { $error }
 
-journal.cli.host.config.admit.rewrite.identity.owner = solstone journal config: titular da identidade recusado: { $error }
+journal.cli.host.config.admit.rewrite.identity.owner = solstone journal config: usuário da identidade recusado: { $error }
 
 journal.cli.host.config.admit.rewrite.identity.root = solstone journal config: raiz de identidade recusada: { $error }
 
@@ -796,7 +796,7 @@ journal.cli.host.config.missing.current.move.source.does.not.exist = solstone jo
 
 journal.cli.host.config.missing.parent.move.target.parent.does.not = solstone journal config: recusado: o diretório pai do destino não existe: { $directory }
 
-journal.cli.host.config.overlap = solstone journal config: recusado: { $target } sobrepõe a pasta atual do diário { $current }
+journal.cli.host.config.overlap = solstone journal config: recusado: { $target } se sobrepõe à pasta atual do diário { $current }
 
 journal.cli.host.config.plan.action.action = ação:    { $action }
 
@@ -818,7 +818,7 @@ journal.cli.host.config.plan.proceed = prosseguir
 
 journal.cli.host.config.plan.re.run.with.yes.proceed = execute novamente com { $literal_1 } para prosseguir
 
-journal.cli.host.config.plan.switch = alternar
+journal.cli.host.config.plan.switch = trocar
 
 journal.cli.host.config.plan.target.path.state = destino: { $path } ({ $state })
 
@@ -1186,7 +1186,7 @@ journal.cli.host.install.models.parakeet.ready.parakeet.path.missing = caminho d
 
 journal.cli.host.install.models.parakeet.without.download.parakeet.install.unsupported.platform.os = instalação do parakeet: plataforma não aceita { $os }/{ $arch }; aceitas: { $literal_1 }, { $literal_2 }
 
-journal.cli.host.install.models.parakeet.without.download.parakeet.speech.recognition.ships.inside = parakeet: o reconhecimento de fala vem dentro do app diário no windows, então não há nada para baixar
+journal.cli.host.install.models.parakeet.without.download.parakeet.speech.recognition.ships.inside = parakeet: o reconhecimento de fala vem dentro do app do diário no windows, então não há nada para baixar
 
 journal.cli.host.install.models.ready.line.model.ready.path = modelo pronto: { $path }
 
@@ -1375,9 +1375,9 @@ journal.cli.host.mcp.activity.shown.partial = { $shown_quantity ->
     }
 
 journal.cli.host.mcp.activity.unreadable = { $count_quantity ->
-        [one] Não foi possível analisar { $count } registro do intervalo, que não entra na contagem acima.
-        [many] Não foi possível analisar { $count } de registros do intervalo, que não entram na contagem acima.
-       *[other] Não foi possível analisar { $count } registros do intervalo, que não entram na contagem acima.
+        [one] Não foi possível interpretar { $count } registro do intervalo, que não entra na contagem acima.
+        [many] Não foi possível interpretar { $count } de registros do intervalo, que não entram na contagem acima.
+       *[other] Não foi possível interpretar { $count } registros do intervalo, que não entram na contagem acima.
     }
 
 journal.cli.host.mcp.connect.clients.footer = quando solicitado, digite o código de pareamento e escolha as permissões no navegador.
@@ -1392,7 +1392,7 @@ journal.cli.host.mcp.connect.local.disabled = { $term } local: { $url } (desativ
 
 journal.cli.host.mcp.connect.local.listening = { $term } local: { $url } (escutando)
 
-journal.cli.host.mcp.connect.local.not.running = { $term } local: { $url } (não está em execução. inicie seu diário com { $up_cmd } ou abra o app diário.)
+journal.cli.host.mcp.connect.local.not.running = { $term } local: { $url } (não está em execução. inicie seu diário com { $up_cmd } ou abra o app do diário.)
 
 journal.cli.host.mcp.connect.local.port.in.use = { $term } local: { $url } (a porta { $port } está em uso por outro programa)
 
@@ -1582,7 +1582,7 @@ journal.cli.host.mcp.status.local.enabled = conexão local: ativada em { $resour
 
 journal.cli.host.mcp.status.mcp.capability.config.status.only.this.does.not.report.service = somente o estado de capacidade/configuração do { $literal_mcp }; isto não informa se o serviço está em execução.
 
-journal.cli.host.mcp.status.status.could.not.read.bearer.token.ledger = { $command_solstone_journal_mcp_status }: não foi possível ler o registro contábil de tokens Bearer: { $error }
+journal.cli.host.mcp.status.status.could.not.read.bearer.token.ledger = { $command_solstone_journal_mcp_status }: não foi possível ler o registro de tokens Bearer: { $error }
 
 journal.cli.host.mcp.status.status.could.not.read.mcp.capability.configuration = { $command_solstone_journal_mcp_status }: não foi possível ler a configuração da capacidade { $literal_mcp }: { $error }
 
@@ -1648,13 +1648,13 @@ journal.cli.host.open.socket.linux.down.isn.t.running.for.this = seu diário nã
 
 journal.cli.host.open.socket.linux.old.running.older.than.this.command = seu diário em execução é mais antigo que este comando. reinicie-o com { $literal_1 }, depois { $literal_2 }, e tente novamente.
 
-journal.cli.host.open.socket.mac.down.isn.t.running.for.this = seu diário não está em execução para esta conta neste computador, então não há nada para abrir. abra o app diário para iniciá-lo.
+journal.cli.host.open.socket.mac.down.isn.t.running.for.this = seu diário não está em execução para esta conta neste computador, então não há nada para abrir. abra o app do diário para iniciá-lo.
 
-journal.cli.host.open.socket.mac.old.running.older.than.this.command = seu diário em execução é mais antigo que este comando. encerre o app diário, abra-o de novo e tente novamente.
+journal.cli.host.open.socket.mac.old.running.older.than.this.command = seu diário em execução é mais antigo que este comando. encerre o app do diário, abra-o de novo e tente novamente.
 
-journal.cli.host.open.socket.windows.down.isn.t.running.for.this = seu diário não está em execução para esta conta neste computador, então não há nada para abrir. inicie-o pelo app diário e tente novamente.
+journal.cli.host.open.socket.windows.down.isn.t.running.for.this = seu diário não está em execução para esta conta neste computador, então não há nada para abrir. inicie-o pelo app do diário e tente novamente.
 
-journal.cli.host.open.socket.windows.old.running.older.than.this.command = seu diário em execução é mais antigo que este comando. reinicie-o pelo app diário e tente novamente.
+journal.cli.host.open.socket.windows.old.running.older.than.this.command = seu diário em execução é mais antigo que este comando. reinicie-o pelo app do diário e tente novamente.
 
 journal.cli.host.open.usage = usage: { $syntax }{ $line_break }
 
@@ -1954,7 +1954,7 @@ journal.cli.host.service.inspect.stale.launchd.unit = examinar a unidade desatua
 
 journal.cli.host.service.installation.changed.while.waiting.for.the.new.journal.folder = a instalação mudou enquanto aguardava a nova pasta do diário
 
-journal.cli.host.service.launchd.accepted.the.unload.request.but.the.service.is = o { $launchd } aceitou o pedido de descarregamento, mas o serviço continua presente
+journal.cli.host.service.launchd.accepted.the.unload.request.but.the.service.is = o { $launchd } aceitou a solicitação de descarregamento, mas o serviço continua presente
 
 journal.cli.host.service.launchd.directory.is.not.a.real.directory = o diretório do { $launchd } não é um diretório real
 
@@ -2012,7 +2012,7 @@ journal.cli.host.service.open.your.journal = abra seu diário: { $url }
 
 journal.cli.host.service.open.your.journal.solstone.journal.open = abra seu diário: { $open }
 
-journal.cli.host.service.parse.stale.launchd.unit = analisar a unidade desatualizada do { $launchd }: { $error }
+journal.cli.host.service.parse.stale.launchd.unit = interpretar a unidade desatualizada do { $launchd }: { $error }
 
 journal.cli.host.service.port.invalid = erro: porta inválida '{ $value }'
 
@@ -2298,7 +2298,7 @@ journal.cli.host.service.unrecognized.systemd.active.substate.pair = par de esta
 
 journal.cli.host.service.unsafe.service.directory = diretório de serviço inseguro: { $path }
 
-journal.cli.host.service.usage = Usage: { $syntax }{ $line_break }{ $spaces_7 }{ $syntax_4 }{ $spaces_2 }(padrão: 5015; somente { $term }){ $line_break }{ $spaces_7 }{ $syntax_7 }{ $spaces_2 }(reiniciar; { $flag } não faz nada se não estiver instalado){ $line_break }{ $spaces_7 }{ $syntax_9 }{ $spaces_29 }(iniciar + estado; o serviço precisa estar instalado){ $line_break }{ $spaces_7 }{ $syntax_11 }{ $spaces_27 }(parar){ $line_break }
+journal.cli.host.service.usage = Uso: { $syntax }{ $line_break }{ $spaces_7 }{ $syntax_4 }{ $spaces_2 }(padrão: 5015; somente { $term }){ $line_break }{ $spaces_7 }{ $syntax_7 }{ $spaces_2 }(reiniciar; { $flag } não faz nada se não estiver instalado){ $line_break }{ $spaces_7 }{ $syntax_9 }{ $spaces_29 }(iniciar + estado; o serviço precisa estar instalado){ $line_break }{ $spaces_7 }{ $syntax_11 }{ $spaces_27 }(parar){ $line_break }
 
 journal.cli.host.service.windows.only = este comando de serviço só está disponível no Windows
 
@@ -2356,7 +2356,7 @@ journal.cli.host.supervisor.binding.installation.root = raiz da instalação: { 
 
 journal.cli.host.supervisor.binding.journal.token = token do diário: { $error }
 
-journal.cli.host.supervisor.binding.owner.storage = armazenamento do titular: { $error }
+journal.cli.host.supervisor.binding.owner.storage = armazenamento do usuário: { $error }
 
 journal.cli.host.supervisor.binding.root.token = token de raiz: { $error }
 
@@ -2366,7 +2366,7 @@ journal.cli.host.supervisor.binding.unreadable = não foi possível carregar o v
 
 journal.cli.host.supervisor.help = usage: { $syntax }{ $line_break }{ $spaces_26 }{ $syntax_4 }{ $line_break }{ $spaces_26 }{ $syntax_5 }{ $line_break }{ $spaces_26 }{ $syntax_6 }{ $line_break }{ $spaces_26 }{ $syntax_7 }{ $line_break }{ $line_break }Acompanhar o estado do sistema do diário{ $line_break }{ $line_break }argumentos posicionais:{ $line_break }{ $spaces_2 }{ $subcommand }{ $spaces_15 }Porta do { $term } (0 = escolher automaticamente uma porta livre){ $line_break }{ $line_break }opções:{ $line_break }{ $spaces_2 }{ $option }{ $spaces_9 }exibir esta mensagem de ajuda e sair{ $line_break }{ $spaces_2 }{ $option_14 }{ $spaces_9 }Desativar o processamento diário da meia-noite{ $line_break }{ $spaces_2 }{ $option_15 }{ $spaces_8 }Não iniciar o servidor { $term_17 } (execute-o manualmente para{ $line_break }{ $spaces_21 }depurar){ $line_break }{ $spaces_2 }{ $option_19 }{ $spaces_11 }Não iniciar o retransmissor da rede privada{ $line_break }{ $spaces_2 }{ $option_21 }{ $spaces_8 }Não iniciar o aplicativo web { $term }{ $line_break }{ $spaces_2 }{ $option_22 }{ $spaces_6 }Não inicializar nem executar o mecanismo de programação{ $line_break }{ $spaces_2 }{ $option_24 }{ $spaces_2 }Usar este caminho como raiz do diário, em vez da resolução{ $line_break }{ $spaces_21 }normal do diário.{ $line_break }{ $spaces_2 }{ $flag } { $argument }{ $line_break }{ $spaces_21 }Porta de conexão dos dispositivos pareados (padrão: 7657){ $line_break }{ $spaces_2 }{ $option_27 }{ $spaces_6 }Ativar saída detalhada{ $line_break }{ $spaces_2 }{ $option_28 }{ $spaces_8 }Ativar registros de depuração{ $line_break }
 
-journal.cli.host.supervisor.journal.program.folder = Reinstalar ou desinstalar remove esta pasta do programa. Escolha um local para o diário fora dela. Se o seu diário já estiver ali, encerre o app diário. Se a configuração inicial terminou, execute `{ $stop }`, depois `{ $uninstall }` e aguarde a conclusão. Mova a pasta inteira do diário para fora da pasta do programa antes de reinstalar ou desinstalar e, em seguida, selecione o novo local com `{ $setup }`, substituindo { $path } pelo novo local.
+journal.cli.host.supervisor.journal.program.folder = Reinstalar ou desinstalar remove esta pasta do programa. Escolha um local para o diário fora dela. Se o seu diário já estiver ali, encerre o app do diário. Se a configuração inicial terminou, execute `{ $stop }`, depois `{ $uninstall }` e aguarde a conclusão. Mova a pasta inteira do diário para fora da pasta do programa antes de reinstalar ou desinstalar e, em seguida, selecione o novo local com `{ $setup }`, substituindo { $path } pelo novo local.
 
 journal.cli.host.supervisor.journal.token.mismatch = não foi possível verificar esta instalação.{ $line_break }execute `{ $setup }` para verificá-la. se a configuração inicial terminar com sucesso, tente novamente.{ $line_break }detalhes: o vínculo salvo da instalação é de outro diário
 
@@ -2420,9 +2420,9 @@ journal.cli.host.thinking.credential.chatgpt.auth.server.temporarily.unavailable
 
 journal.cli.host.thinking.credential.chatgpt.credential.store.busy = o armazenamento de credenciais do { $literal_1 } está ocupado
 
-journal.cli.host.thinking.credential.chatgpt.request.was.by.auth = o pedido do { $literal_1 } foi recusado pelo servidor de autenticação
+journal.cli.host.thinking.credential.chatgpt.request.was.by.auth = a solicitação do { $literal_1 } foi recusada pelo servidor de autenticação
 
-journal.cli.host.thinking.credential.chatgpt.request.was.code = o pedido do { $literal_1 } foi recusado: { $code }
+journal.cli.host.thinking.credential.chatgpt.request.was.code = a solicitação do { $literal_1 } foi recusada: { $code }
 
 journal.cli.host.thinking.credential.chatgpt.server.returned.malformed.payload = o servidor do { $literal_1 } devolveu um conteúdo malformado ({ $field } ausente ou inválido)
 
@@ -2528,7 +2528,7 @@ journal.cli.host.windows.service.background.service.stopped = serviço em segund
 
 journal.cli.host.windows.service.background.support.for.your.journal.couldn.t.be.changed.run = não foi possível alterar o suporte em segundo plano do seu diário.{ $break_line }execute `{ $command_solstone_journal_service_status }` para verificá-lo.{ $break_line }detalhes: { $reason }
 
-journal.cli.host.windows.service.background.support.for.your.journal.couldn.t.be.checked.try = não foi possível verificar o suporte em segundo plano do seu diário.{ $break_line }tente novamente em instantes. se a falha continuar, inclua os detalhes abaixo em um pedido de suporte.{ $break_line }detalhes: { $reason }
+journal.cli.host.windows.service.background.support.for.your.journal.couldn.t.be.checked.try = não foi possível verificar o suporte em segundo plano do seu diário.{ $break_line }tente novamente em instantes. se a falha continuar, inclua os detalhes abaixo em uma solicitação de suporte.{ $break_line }detalhes: { $reason }
 
 journal.cli.host.windows.service.before.uninstall.deadline.is.out.of.range = o prazo anterior à desinstalação está fora do intervalo
 
@@ -2548,7 +2548,7 @@ journal.cli.host.windows.service.could.not.inspect.current.executable = não foi
 
 journal.cli.host.windows.service.could.not.load.installation.binding = não foi possível carregar o vínculo da instalação: { $error }
 
-journal.cli.host.windows.service.could.not.locate.owner.base = não foi possível localizar a base do titular: { $error }
+journal.cli.host.windows.service.could.not.locate.owner.base = não foi possível localizar a base do usuário: { $error }
 
 journal.cli.host.windows.service.could.not.prepare.windows.sign.in.resume = não foi possível preparar a retomada ao entrar no { $literal_windows }: { $error }
 
@@ -2564,7 +2564,7 @@ journal.cli.host.windows.service.could.not.retrieve.user.sid = não foi possíve
 
 journal.cli.host.windows.service.could.not.write.update.intent.record = não foi possível gravar o registro da intenção de atualização: { $error }
 
-journal.cli.host.windows.service.direct.worker.stop.request.direct.worker.observation = pedido de parada do processo de trabalho direto: { $termination }; observação do processo de trabalho direto: { $observed }
+journal.cli.host.windows.service.direct.worker.stop.request.direct.worker.observation = solicitação de parada do processo de trabalho direto: { $termination }; observação do processo de trabalho direto: { $observed }
 
 journal.cli.host.windows.service.error.invalid.port = erro: porta inválida '{ $port }'
 
@@ -2646,7 +2646,7 @@ journal.cli.host.windows.service.stop.before.switching = pare seu diário antes 
 
 journal.cli.host.windows.service.stopped.background.support.for.your.journal.starts.again.when.you = Parado: o suporte em segundo plano do seu diário volta a iniciar quando você entrar de novo.
 
-journal.cli.host.windows.service.stopped.background.support.for.your.journal.stays.off.until.you = Parado: o suporte em segundo plano do seu diário fica desativado até você iniciá-lo ou abrir o app diário.
+journal.cli.host.windows.service.stopped.background.support.for.your.journal.stays.off.until.you = Parado: o suporte em segundo plano do seu diário fica desativado até você iniciá-lo ou abrir o app do diário.
 
 journal.cli.host.windows.service.supervisor.readiness.not.ready = Prontidão do supervisor: não está pronto
 
@@ -2702,7 +2702,7 @@ journal.cli.host.windows.service.task.operation.returned.invalid.json = a opera�
 
 journal.cli.host.windows.service.task.profile.unconfirmed = não foi possível confirmar o perfil salvo da tarefa do serviço
 
-journal.cli.host.windows.service.task.request.is.not.a.json.object = o pedido da tarefa não é um objeto { $literal_json }
+journal.cli.host.windows.service.task.request.is.not.a.json.object = a solicitação da tarefa não é um objeto { $literal_json }
 
 journal.cli.host.windows.service.task.xml.readback.missing = falta a leitura de confirmação do XML da tarefa
 
@@ -2988,7 +2988,7 @@ journal.cli.talent.config.budget.retired = O prompt '{ $talent }' declara { $thi
 
 journal.cli.talent.config.cwd.retired = O prompt '{ $talent }' define { $cwd }, que foi descontinuado
 
-journal.cli.talent.config.frontmatter = falha ao analisar o frontmatter de { $path }
+journal.cli.talent.config.frontmatter = falha ao interpretar o frontmatter de { $path }
 
 journal.cli.talent.config.output.required = O prompt '{ $talent }' tem type={ $generate }, mas falta o campo obrigatório { $output }.
 
@@ -3116,7 +3116,7 @@ journal.cli.talent.daily.packet.talent = a tarefa de processamento do pacote di�
 
 journal.cli.talent.daily.parse.entities = entities precisa ser um array
 
-journal.cli.talent.daily.parse.output = não foi possível analisar a saída como JSON: { $error }
+journal.cli.talent.daily.parse.output = não foi possível interpretar a saída como JSON: { $error }
 
 journal.cli.talent.daily.publication.plan = a publicação exige o resultado gerado que foi mantido e exatamente o plano preparado
 
@@ -3211,17 +3211,17 @@ journal.cli.talent.facet.object = a declaração da faceta não é um objeto: { 
 journal.cli.talent.floor.invalid.budget = { $budget } ausente ou inválido
 
 journal.cli.talent.floor.mismatch = { $entries ->
-        [one] a contagem de entradas não corresponde: foi analisada { $entries } entrada, mas há { $sources ->
+        [one] a contagem de entradas não corresponde: foi interpretada { $entries } entrada, mas há { $sources ->
             [one] { $sources } fonte de entrada
             [many] { $sources } de fontes de entrada
            *[other] { $sources } fontes de entrada
         }
-        [many] a contagem de entradas não corresponde: foram analisadas { $entries } de entradas, mas há { $sources ->
+        [many] a contagem de entradas não corresponde: foram interpretadas { $entries } de entradas, mas há { $sources ->
             [one] { $sources } fonte de entrada
             [many] { $sources } de fontes de entrada
            *[other] { $sources } fontes de entrada
         }
-       *[other] a contagem de entradas não corresponde: foram analisadas { $entries } entradas, mas há { $sources ->
+       *[other] a contagem de entradas não corresponde: foram interpretadas { $entries } entradas, mas há { $sources ->
             [one] { $sources } fonte de entrada
             [many] { $sources } de fontes de entrada
            *[other] { $sources } fontes de entrada
@@ -3244,11 +3244,11 @@ journal.cli.talent.hook.briefing.date.overflow = estouro na data do resumo da ma
 
 journal.cli.talent.hook.briefing.failed = o pre-hook do resumo da manhã falhou: { $error }
 
-journal.cli.talent.hook.budget = o pedido preparado não cabe no limite de entrada do piso
+journal.cli.talent.hook.budget = a solicitação preparada não cabe no limite de entrada do piso
 
 journal.cli.talent.hook.daily.lookback = período retroativo da programação diária fora de { $range }
 
-journal.cli.talent.hook.day.invalid = dia inválido ou que não pode ser analisado: '{ $day }'
+journal.cli.talent.hook.day.invalid = dia inválido ou que não pode ser interpretado: '{ $day }'
 
 journal.cli.talent.hook.day.missing = falta o dia
 
@@ -3306,7 +3306,7 @@ journal.cli.talent.hook.suggestions.json = JSON de sugestões inválido em { $pa
 
 journal.cli.talent.hook.suggestions.missing = falta o artefato de sugestões: { $path }
 
-journal.cli.talent.hook.sunday = o dia do pedido, { $day }, não é um domingo
+journal.cli.talent.hook.sunday = o dia da solicitação, { $day }, não é um domingo
 
 journal.cli.talent.hook.transcript.bytes = os bytes da transcrição não são UTF-8 válido
 
@@ -3342,7 +3342,7 @@ journal.cli.talent.list.header.tags = ETIQUETAS
 
 journal.cli.talent.list.header.title = TÍTULO
 
-journal.cli.talent.list.tag.disabled = desativado
+journal.cli.talent.list.tag.disabled = desligado
 
 journal.cli.talent.list.tag.fail = FALHA
 
@@ -3376,7 +3376,7 @@ journal.cli.talent.outcome.observation.write = ObservationWriteError: { $error }
 
 journal.cli.talent.outcome.observer.entities = entities não é uma lista
 
-journal.cli.talent.outcome.observer.parse = não foi possível analisar o resultado como JSON
+journal.cli.talent.outcome.observer.parse = não foi possível interpretar o resultado como JSON
 
 journal.cli.talent.outcome.review.arrays = o resultado não tem os arrays esperados
 
@@ -3440,13 +3440,13 @@ journal.cli.talent.prepare.invalid.talent.type.kind = tipo de tarefa de processa
 
 journal.cli.talent.prepare.memory.incomplete = o contexto da memória privada está incompleto
 
-journal.cli.talent.prepare.request.field.field.is.retired = o campo '{ $field }' do pedido foi descontinuado
+journal.cli.talent.prepare.request.field.field.is.retired = o campo '{ $field }' da solicitação foi descontinuado
 
-journal.cli.talent.prepare.request.overrides.field.for.talent.name.are.not.allowed = O pedido não pode substituir '{ $field }' na tarefa de processamento '{ $name }' ({ $declared } != { $requested })
+journal.cli.talent.prepare.request.overrides.field.for.talent.name.are.not.allowed = A solicitação não pode substituir '{ $field }' na tarefa de processamento '{ $name }' ({ $declared } != { $requested })
 
-journal.cli.talent.prepare.request.overrides.for.field.are.not.allowed = o pedido não pode substituir '{ $field }'; o provedor e o modelo de pensamento são configurados somente em Pensamento
+journal.cli.talent.prepare.request.overrides.for.field.are.not.allowed = a solicitação não pode substituir '{ $field }'; o provedor e o modelo de pensamento são configurados somente em Pensamento
 
-journal.cli.talent.prepare.request.overrides.for.field.are.not.allowed.budget = o pedido não pode substituir '{ $field }'; os limites de uma tarefa de processamento são dela
+journal.cli.talent.prepare.request.overrides.for.field.are.not.allowed.budget = a solicitação não pode substituir '{ $field }'; os limites de uma tarefa de processamento são dela
 
 journal.cli.talent.prepare.segment.missing = { $count ->
         [one] Diretório de segmento não encontrado: { $segments }
@@ -3460,7 +3460,7 @@ journal.cli.talent.prepare.talent.name.declares.outbound.approval.in.frontmatter
 
 journal.cli.talent.prepare.talent.name.not.found = tarefa de processamento '{ $name }' não encontrada
 
-journal.cli.talent.prepare.talent.request.missing.name = falta o nome no pedido da tarefa de processamento
+journal.cli.talent.prepare.talent.request.missing.name = falta o nome na solicitação da tarefa de processamento
 
 journal.cli.talent.preview.all.lines = (use { $full_flag } para ver o total de linhas: { $count })
 

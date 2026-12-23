@@ -14,9 +14,9 @@ journal.cli.client.erase.backups.conflict = Erro: escolha { $from_backups } ou {
 
 journal.cli.client.erase.backups.missing = Erro: o backup não está configurado, então não há backups dos quais remover isto.
 
-journal.cli.client.erase.backups.next = Em seguida, remover isto dos seus backups.
+journal.cli.client.erase.backups.next = Em seguida, isso será removido dos seus backups.
 
-journal.cli.client.erase.backups.resume = Vamos remover isto dos seus backups quando você retomar o backup.
+journal.cli.client.erase.backups.resume = Isso será removido dos seus backups quando você retomar o backup.
 
 journal.cli.client.erase.backups.unavailable = Erro: este diário ainda não consegue remover itens dos seus backups.
 
@@ -32,13 +32,13 @@ journal.cli.client.error.port.closed = o acesso local por esta porta está fecha
 
 journal.cli.client.error.target.unavailable = não foi possível conectar ao diário selecionado. verifique se ele está em execução e se o socket ou a porta pertencem a ele. para selecionar uma porta TCP, defina { $variable }.
 
-journal.cli.client.error.target.unavailable.v2 = não foi possível conectar ao diário selecionado. verifique se seu diário está em execução (execute { $up_cmd }, abra o app diário ou consulte { $doctor_cmd }) ou defina { $variable } para selecionar uma porta TCP. para conectar um agente de programação, execute { $mcp_cmd }.
+journal.cli.client.error.target.unavailable.v2 = não foi possível conectar ao diário selecionado. verifique se seu diário está em execução (execute { $up_cmd }, abra o app do diário ou consulte { $doctor_cmd }) ou defina { $variable } para selecionar uma porta TCP. para conectar um agente de programação, execute { $mcp_cmd }.
 
 journal.cli.client.error.timeout = O diário não respondeu a tempo.
 
 journal.cli.client.error.unreachable = não foi possível conectar ao seu diário por { $http }.
 
-journal.cli.client.error.unreachable.v2 = não foi possível conectar ao seu diário por { $http }. verifique se seu diário está em execução (execute { $up_cmd }, abra o app diário ou consulte { $doctor_cmd }). para conectar um agente de programação, execute { $mcp_cmd }.
+journal.cli.client.error.unreachable.v2 = não foi possível conectar ao seu diário por { $http }. verifique se seu diário está em execução (execute { $up_cmd }, abra o app do diário ou consulte { $doctor_cmd }). para conectar um agente de programação, execute { $mcp_cmd }.
 
 journal.cli.client.error.unreadable = O diário retornou um erro ilegível.
 
@@ -88,7 +88,7 @@ journal.cli.client.network.local.network.windows.asks = o windows pode perguntar
 
 journal.cli.client.network.mark.none = a identidade do seu diário é criada quando a marca dele é definida durante a configuração inicial.
 
-journal.cli.client.network.mark.unavailable = marca do seu diário: indisponível no momento
+journal.cli.client.network.mark.unavailable = marca do seu diário: indisponível agora
 
 journal.cli.client.network.observer.pause = { $verb } ainda não está disponível.
 
@@ -96,7 +96,7 @@ journal.cli.client.network.operation = operação: { $phase }
 
 journal.cli.client.network.option.float = Erro: a opção exige um valor de ponto flutuante.
 
-journal.cli.client.network.pair.complete = Pedido de pareamento concluído; o dispositivo deve aparecer em `{ $command }`.
+journal.cli.client.network.pair.complete = Solicitação de pareamento concluída; o dispositivo deve aparecer em `{ $command }`.
 
 journal.cli.client.network.pair.device = Dispositivo: { $device }
 
@@ -426,9 +426,9 @@ journal.cli.install.backend.metal = o mecanismo precisa ser "metal" quando infor
 
 journal.cli.install.backend.unavailable = o mecanismo local solicitado está indisponível nesta plataforma
 
-journal.cli.install.component.packaged = defeito da build: este componente vem dentro do pacote, e tentar novamente não vai ajudar
+journal.cli.install.component.packaged = defeito do build: este componente vem dentro do pacote, e tentar novamente não vai ajudar
 
-journal.cli.install.component.unfetched = defeito da build: esta build não baixa este componente, e tentar novamente não vai ajudar
+journal.cli.install.component.unfetched = defeito do build: este build não baixa este componente, e tentar novamente não vai ajudar
 
 journal.cli.install.coreml.asset.digest = o digest do recurso parakeet { $coreml } não confere para { $file }: esperado { $expected }, encontrado { $found }
 
@@ -554,9 +554,9 @@ journal.cli.install.fit.gpu.vulkan.probe.incomplete = a sonda de GPU Vulkan não
 
 journal.cli.install.fit.header = verificação de requisitos de { $artifact }: { $overall }
 
-journal.cli.install.fit.platform.embedded.blocked = o app diário não oferece este ambiente de execução local
+journal.cli.install.fit.platform.embedded.blocked = o app do diário não oferece este ambiente de execução local
 
-journal.cli.install.fit.platform.embedded.ok = o ambiente de execução local está incluído no app diário
+journal.cli.install.fit.platform.embedded.ok = o ambiente de execução local está incluído no app do diário
 
 journal.cli.install.fit.platform.llama.blocked = Nenhum artefato fixado do llama-server para a plataforma { $key }
 
@@ -750,7 +750,7 @@ journal.cli.install.rfdetr.windows.runtime = a verificação do pacote RF-DETR p
 
 journal.cli.install.rfdetr.windows.verify.failed = falha na verificação do pacote RF-DETR para Windows: { $error }
 
-journal.cli.install.runtime.unavailable = o app diário não oferece este ambiente de execução local
+journal.cli.install.runtime.unavailable = o app do diário não oferece este ambiente de execução local
 
 journal.cli.install.speech.platform = { $program } não é aceito em { $os_name }/{ $arch }
 
@@ -878,9 +878,9 @@ journal.cli.journal.archive.encode.write = gravação do arquivo compactado: { $
 
 journal.cli.journal.archive.encode.writer = processo de escrita do arquivo compactado inválido: { $reason }
 
-journal.cli.journal.archive.export.help = Usage: { $syntax }{ $line_break }{ $line_break }criar um { $token_zip } do seu diário, incluindo configurações e credenciais.{ $line_break }os registros de processamento, índices e caches reconstruíveis, travas e arquivos temporários ficam de fora.{ $line_break }com um filtro de data, somente os dias selecionados são incluídos.
+journal.cli.journal.archive.export.help = Uso: { $syntax }{ $line_break }{ $line_break }criar um { $token_zip } do seu diário, incluindo configurações e credenciais.{ $line_break }os registros de processamento, índices e caches reconstruíveis, travas e arquivos temporários ficam de fora.{ $line_break }com um filtro de data, somente os dias selecionados são incluídos.
 
-journal.cli.journal.archive.export.help.v2 = Usage: { $syntax }{ $line_break }{ $line_break }criar um { $token_zip } portátil do seu diário, incluindo configurações e credenciais.{ $line_break }os registros de processamento, índices de busca reconstruíveis, caches, arquivos de trava e arquivos temporários ficam de fora.{ $line_break }com { $flag_without_processed_media }, o áudio e o vídeo processados (inclusive áudio importado) ficam de fora, enquanto transcrições, resumos, fotos, importações que não são de mídia, originais de importação mantidos e mídia não processada ou com falha continuam incluídos.{ $line_break }com um filtro de data, somente os dias selecionados são incluídos (não as configurações, credenciais, entidades, facetas nem importações).
+journal.cli.journal.archive.export.help.v2 = Uso: { $syntax }{ $line_break }{ $line_break }criar um { $token_zip } portátil do seu diário, incluindo configurações e credenciais.{ $line_break }os registros de processamento, índices de busca reconstruíveis, caches, arquivos de trava e arquivos temporários ficam de fora.{ $line_break }com { $flag_without_processed_media }, o áudio e o vídeo processados (inclusive áudio importado) ficam de fora, enquanto transcrições, resumos, fotos, importações que não são de mídia, originais de importação mantidos e mídia não processada ou com falha continuam incluídos.{ $line_break }com um filtro de data, somente os dias selecionados são incluídos (não as configurações, credenciais, entidades, facetas nem importações).
 
 journal.cli.journal.archive.exports.unsafe = diretório de exportações não seguro: { $path }
 
@@ -1266,9 +1266,9 @@ journal.cli.journal.archive.source.windows.open.retained.relative.entry = abrir 
 
 journal.cli.journal.archive.source.windows.open.retained.relative.entry.member = abrir a entrada relativa retida { $member }: { $detail }
 
-journal.cli.journal.archive.source.windows.parse.retained.directory.listing = analisar a listagem do diretório retido: { $detail }
+journal.cli.journal.archive.source.windows.parse.retained.directory.listing = interpretar a listagem do diretório retido: { $detail }
 
-journal.cli.journal.archive.source.windows.parse.retained.directory.listing.member = analisar a listagem do diretório retido { $member }: { $detail }
+journal.cli.journal.archive.source.windows.parse.retained.directory.listing.member = interpretar a listagem do diretório retido { $member }: { $detail }
 
 journal.cli.journal.archive.source.windows.query.retained.entry.attributes = consultar os atributos da entrada retida: { $detail }
 
@@ -1552,9 +1552,9 @@ journal.cli.journal.facet.doctor.repairs.maintenance.count = { $repaired ->
         }
 }
 
-journal.cli.journal.facet.doctor.retired.malformed = não foi possível analisar { $retired_path } ({ $detail }). Execute com { $fix_flag } para reconstruir o arquivo; nenhum nome reservado nele é liberado.
+journal.cli.journal.facet.doctor.retired.malformed = não foi possível interpretar { $retired_path } ({ $detail }). Execute com { $fix_flag } para reconstruir o arquivo; nenhum nome reservado nele é liberado.
 
-journal.cli.journal.facet.doctor.retired.rebuilt = não foi possível analisar { $retired_path } ({ $detail }); o arquivo foi movido para { $path } e reconstruído.
+journal.cli.journal.facet.doctor.retired.rebuilt = não foi possível interpretar { $retired_path } ({ $detail }); o arquivo foi movido para { $path } e reconstruído.
 
 journal.cli.journal.facet.doctor.retired.reserved = Não foi possível rastrear estes nomes, que foram registrados como excluídos: { $names }.
 
@@ -1790,7 +1790,7 @@ journal.cli.journal.facet.trash.missing = não existe esse item no seu diário: 
 
 journal.cli.journal.facet.trash.unfinished = está na lixeira, que vai terminar de guardar o item
 
-journal.cli.journal.facet.trash.unknown = esta build não consegue recuperar isso
+journal.cli.journal.facet.trash.unknown = este build não consegue recuperar isso
 
 journal.cli.journal.help.desc.doctor = verificar o estado do diário e os pré-requisitos locais
 
@@ -1806,7 +1806,7 @@ journal.cli.journal.help.desc.status = mostrar se o seu diário existe e quantos
 
 journal.cli.journal.help.desc.up = iniciar seu diário e esperar até que esteja pronto
 
-journal.cli.journal.help.overview = { $invocation } - o diário neste computador{ $line_break }{ $line_break }Usage: { $syntax }{ $line_break }{ $line_break }{ $old_command } agora é '{ $invocation }'; use esse comando para as operações locais do diário.{ $line_break }{ $line_break }Comandos locais:{ $line_break }{ $commands }{ $line_break }{ $line_break }Comandos de processo:{ $line_break }{ $processes }{ $line_break }{ $line_break }Comandos locais do diário:{ $line_break }{ $local }{ $line_break }{ $line_break }Opções:{ $line_break }{ $indent_2 }{ $help_option }{ $gap_4 }Exibir esta ajuda{ $line_break }{ $syntax_continuation_17 }{ $line_break }{ $syntax_continuation_18 }
+journal.cli.journal.help.overview = { $invocation } - o diário neste computador{ $line_break }{ $line_break }Uso: { $syntax }{ $line_break }{ $line_break }{ $old_command } agora é '{ $invocation }'; use esse comando para as operações locais do diário.{ $line_break }{ $line_break }Comandos locais:{ $line_break }{ $commands }{ $line_break }{ $line_break }Comandos de processo:{ $line_break }{ $processes }{ $line_break }{ $line_break }Comandos locais do diário:{ $line_break }{ $local }{ $line_break }{ $line_break }Opções:{ $line_break }{ $indent_2 }{ $help_option }{ $gap_4 }Exibir esta ajuda{ $line_break }{ $syntax_continuation_17 }{ $line_break }{ $syntax_continuation_18 }
 
 journal.cli.journal.help.overview.v2 = { $invocation } - o diário neste computador{ $line_break }{ $line_break }usage: { $syntax }{ $line_break }{ $line_break }comandos comuns:{ $line_break }{ $common }{ $line_break }{ $line_break }comandos locais e de manutenção:{ $line_break }{ $local }{ $line_break }{ $line_break }comandos de serviço e de pipeline:{ $line_break }{ $processes }{ $line_break }{ $line_break }opções:{ $line_break }{ $indent_2 }{ $help_option }{ $gap_4 }exibir esta ajuda{ $line_break }{ $syntax_continuation_17 }{ $line_break }{ $syntax_continuation_18 }
 
@@ -1822,11 +1822,11 @@ journal.cli.journal.help.usage = Usage: { $syntax }
 
 journal.cli.journal.helper.inspect = { $code }: não foi possível examinar o executável nativo do diário: { $error }
 
-journal.cli.journal.helper.missing.mac = { $code }: { $path }. Reinstale o app diário.
+journal.cli.journal.helper.missing.mac = { $code }: { $path }. Reinstale o app do diário.
 
 journal.cli.journal.helper.missing.other = { $code }: { $path }. Reinstale { $package }.
 
-journal.cli.journal.helper.mode.mac = { $code }: { $path }. Reinstale o app diário.
+journal.cli.journal.helper.mode.mac = { $code }: { $path }. Reinstale o app do diário.
 
 journal.cli.journal.helper.mode.other = { $code }: { $path }. Reinstale { $package }.
 
@@ -2056,7 +2056,7 @@ journal.cli.journal.indexer.edge.event = a data e hora do evento está fora do i
 
 journal.cli.journal.indexer.edge.integer = o campo inteiro de aresta { $field } está fora do intervalo de { $integer }
 
-journal.cli.journal.indexer.edge.json = falha ao analisar o { $json } da fonte de arestas em { $path }: { $error }
+journal.cli.journal.indexer.edge.json = falha ao interpretar o { $json } da fonte de arestas em { $path }: { $error }
 
 journal.cli.journal.indexer.edge.kind = Tipo de aresta desconhecido: { $kind }
 
@@ -2116,13 +2116,13 @@ journal.cli.journal.indexer.files.hidden = { $rel } fica de fora da busca por en
 
 journal.cli.journal.indexer.files.memory.chain.serialization = falha ao serializar a cadeia de lembranças de { $rel }: { $error }
 
-journal.cli.journal.indexer.files.memory.missing = falta o arquivo de origem validado da lembrança de { $rel }
+journal.cli.journal.indexer.files.memory.missing = falta o arquivo original validado da lembrança de { $rel }
 
 journal.cli.journal.indexer.files.memory.origin.serialization = falha ao serializar a origem da lembrança de { $rel }: { $error }
 
-journal.cli.journal.indexer.files.memory.original.insert = falha ao inserir o arquivo de origem da lembrança de { $rel }: { $error }
+journal.cli.journal.indexer.files.memory.original.insert = falha ao inserir o arquivo original da lembrança de { $rel }: { $error }
 
-journal.cli.journal.indexer.files.memory.utf = o arquivo de origem da lembrança não é { $utf } em { $rel }: { $error }
+journal.cli.journal.indexer.files.memory.utf = o arquivo original da lembrança não é { $utf } em { $rel }: { $error }
 
 journal.cli.journal.indexer.files.partial = parte de { $rel } fica de fora da busca por enquanto: { $cause }
 
@@ -2132,7 +2132,7 @@ journal.cli.journal.indexer.generation.locked = geração: { $generation } (esta
 
 journal.cli.journal.indexer.generation.writable = geração: { $generation } (esta versão lê até { $known }; gravável: sim)
 
-journal.cli.journal.indexer.help.drain = Usage: { $syntax }{ $line_break }aplicar as atualizações de busca na fila. { $force_flag } inclui as novas tentativas adiadas.{ $line_break }{ $budget_seconds_flag } interrompe o esvaziamento da fila depois de N segundos. uma atualização do diário inteiro não começa com menos de 300 segundos restantes e continua na fila.
+journal.cli.journal.indexer.help.drain = Uso: { $syntax }{ $line_break }aplicar as atualizações de busca na fila. { $force_flag } inclui as novas tentativas adiadas.{ $line_break }{ $budget_seconds_flag } interrompe o esvaziamento da fila depois de N segundos. uma atualização do diário inteiro não começa com menos de 300 segundos restantes e continua na fila.
 
 journal.cli.journal.indexer.help.main = Usage: { $syntax }{ $line_break }{ $syntax_continuation_1 }{ $line_break }{ $syntax_continuation_2 }{ $line_break }{ $syntax_continuation_3 }{ $line_break }{ $syntax_continuation_4 }
 
@@ -2170,9 +2170,9 @@ journal.cli.journal.indexer.migration.retained = a migração de agregados de se
 
 journal.cli.journal.indexer.migration.unclassified = a migração de agregados de segmento manteve { $rel_segment }: Markdown de tarefa de processamento sem classificação { $rel }
 
-journal.cli.journal.indexer.original.incomplete = o arquivo de origem da lembrança de { $rel } está incompleto: { $state }
+journal.cli.journal.indexer.original.incomplete = o arquivo original da lembrança de { $rel } está incompleto: { $state }
 
-journal.cli.journal.indexer.original.retained = não foi possível verificar o arquivo de origem da lembrança de { $rel }; o índice em cache foi mantido: { $state }
+journal.cli.journal.indexer.original.retained = não foi possível verificar o arquivo original da lembrança de { $rel }; o índice em cache foi mantido: { $state }
 
 journal.cli.journal.indexer.original.state.absent = ausente
 
@@ -2264,9 +2264,9 @@ journal.cli.journal.indexer.rel.trash = { $rel } não pode apontar para a lixeir
 
 journal.cli.journal.indexer.scan.calendar.invites = convites de calendário ainda não associados: { $error }
 
-journal.cli.journal.indexer.scan.connections = Nenhuma conexão nova foi adicionada nesta nova análise. Execute { $rebuild_command } para pôr em dia agora as que ainda estiverem esperando.
+journal.cli.journal.indexer.scan.connections = Nenhum vínculo novo foi adicionado nesta nova análise. Execute { $rebuild_command } para pôr em dia agora os que ainda estiverem esperando.
 
-journal.cli.journal.indexer.scan.connections.failed = as conexões não foram verificadas em relação às mudanças nas entidades: { $error }
+journal.cli.journal.indexer.scan.connections.failed = os vínculos não foram verificados em relação às mudanças nas entidades: { $error }
 
 journal.cli.journal.indexer.scan.deferred = uma passagem completa da busca já está processando essas mudanças, por isso esta verificação as deixou com ela. execute { $status_command } para ver detalhes.
 
@@ -2340,7 +2340,7 @@ journal.cli.journal.indexer.store.lookup.cause = { $lookup_command }: { $cause }
 
 journal.cli.journal.indexer.store.missing = arquivo não encontrado: { $path }
 
-journal.cli.journal.indexer.store.original = não foi possível verificar o arquivo de origem da lembrança em { $path }; o índice em cache foi mantido; tente novamente quando a origem puder ser lida: { $detail }
+journal.cli.journal.indexer.store.original = não foi possível verificar o arquivo original da lembrança em { $path }; o índice em cache foi mantido; tente novamente quando a origem puder ser lida: { $detail }
 
 journal.cli.journal.indexer.store.outside = o arquivo está fora do diretório do diário: { $path }
 
@@ -2378,9 +2378,9 @@ journal.cli.journal.init.name.error.invalid = digite seu nome como texto simples
 
 journal.cli.journal.init.name.error.path = digite um nome, não um caminho de arquivo.
 
-journal.cli.journal.init.name.error.placeholder = digite um nome que você usa, e não um rótulo genérico. o seu diário o usa para distinguir você das outras pessoas.
+journal.cli.journal.init.name.error.placeholder = digite um nome que você usa, não um rótulo genérico. seu diário usa esse nome para distinguir você das outras pessoas.
 
-journal.cli.journal.init.name.error.required = digite o nome que você quer que o seu diário use.
+journal.cli.journal.init.name.error.required = digite o nome que você quer que seu diário use.
 
 journal.cli.journal.init.name.saved = nome salvo: { $name }
 
@@ -2470,7 +2470,7 @@ journal.cli.journal.lock.argument = argumento inesperado
 
 journal.cli.journal.lock.failed = não foi possível remover o PIN do painel. tente novamente.
 
-journal.cli.journal.lock.help = Usage: { $syntax }{ $line_break }{ $line_break }Remover o PIN do painel deste diário.
+journal.cli.journal.lock.help = Uso: { $syntax }{ $line_break }{ $line_break }Remover o PIN do painel deste diário.
 
 journal.cli.journal.lock.off = o PIN do painel está desativado.
 
@@ -2560,7 +2560,7 @@ journal.cli.journal.root.inspect = falha na resolução nativa da raiz do projet
 
 journal.cli.journal.root.package = falha na resolução nativa da raiz do projeto do diário: não foi possível localizar a árvore de trabalho nem o pacote { $product } instalado a partir de { $path }
 
-journal.cli.oauth.callback.failure = não foi possível concluir o acesso. volte ao seu diário e tente novamente
+journal.cli.oauth.callback.failure = o acesso não foi concluído. volte ao seu diário e tente novamente
 
 journal.cli.oauth.callback.success = você entrou. pode fechar esta aba e voltar ao seu diário
 
@@ -3324,7 +3324,7 @@ journal.cli.transcribe.error.writer.zip.zip.member.name.collision.name = colisã
 
 journal.cli.transcribe.feed.failure = falha ao alimentar o grupo de possíveis falantes com { $path }: { $detail }
 
-journal.cli.transcribe.feed.parse = não foi possível analisar a transcrição: { $detail }
+journal.cli.transcribe.feed.parse = não foi possível interpretar a transcrição: { $detail }
 
 journal.cli.transcribe.feed.pool.lock = falha na trava do grupo de possíveis falantes: { $detail }
 
@@ -3464,11 +3464,11 @@ journal.cli.transcribe.stage.embedded.scratch = não foi possível criar a área
 
 journal.cli.transcribe.stage.output.parent = o caminho da transcrição não tem diretório pai
 
-journal.cli.transcribe.stage.owner.deleted.unrecorded = o arquivo de origem somente de voz foi excluído, mas o evento de exclusão não foi registrado
+journal.cli.transcribe.stage.owner.deleted.unrecorded = o arquivo original somente de voz foi excluído, mas o evento de exclusão não foi registrado
 
 journal.cli.transcribe.stage.owner.helper.outdated = o auxiliar de análise de quem falou é anterior aos intervalos de sobreposição e aos turnos de fala
 
-journal.cli.transcribe.stage.owner.not.deleted = o arquivo de origem somente de voz não foi excluído agora: { $outcome }
+journal.cli.transcribe.stage.owner.not.deleted = o arquivo original somente de voz não foi excluído agora: { $outcome }
 
 journal.cli.transcribe.stage.owner.save.or.disable = salve uma voz na página quem falou ou desative { $setting }
 

@@ -110,7 +110,7 @@ journal.window.chrome.console.reporting.off = o envio de relatos está desativad
 
 journal.window.chrome.console.summary.load.failed = não foi possível carregar parte desta página.
 
-journal.window.chrome.console.summary.request.failed = não foi possível concluir esse pedido.
+journal.window.chrome.console.summary.request.failed = não foi possível concluir essa solicitação.
 
 journal.window.chrome.console.summary.unexpected = algo nesta página não funcionou.
 
@@ -721,7 +721,7 @@ journal.window.entities.copy.scope.facet.missing = essa faceta não está mais n
 
 journal.window.entities.copy.scope.showing = mostrando
 
-journal.window.entities.copy.scope.whole.journal = seu diário inteiro
+journal.window.entities.copy.scope.whole.journal = todo o seu diário
 
 journal.window.entities.copy.trust.action.failed = essa alteração de entidade não foi concluída.
 
@@ -779,7 +779,7 @@ journal.window.entities.copy.voice.loading = carregando amostras de voz…
 
 journal.window.entities.copy.voice.more = mostrar mais
 
-journal.window.entities.copy.voice.open = abrir gravação
+journal.window.entities.copy.voice.open = abrir a gravação
 
 journal.window.entities.copy.voice.owner.notice = a sua voz é gerenciada na página de quem falou, separada das amostras de voz de outras pessoas.
 
@@ -969,7 +969,7 @@ journal.window.entities.delete.erased.of = { $processed_quantity ->
             }
     }
 
-journal.window.entities.delete.erases.unless.you.recover.it = apagamento definitivo: { $erase_day }, a menos que você recupere.
+journal.window.entities.delete.erases.unless.you.recover.it = será apagada ({ $erase_day }), a menos que você a recupere.
 
 journal.window.entities.delete.facet.many.its.place.and.notes.in = { $facets_quantity ->
         [one] o lugar dela e as notas em { $facets } faceta
@@ -1058,9 +1058,9 @@ journal.window.entities.delete.partial.items.not.erased = { $remaining_quantity 
     }
 
 journal.window.entities.delete.partial.items.not.recovered = { $remaining_quantity ->
-        [one] a outra continua na lixeira. você pode tentar novamente a partir de lá.
-        [many] as outras continuam na lixeira. você pode tentar novamente a partir de lá.
-       *[other] as outras continuam na lixeira. você pode tentar novamente a partir de lá.
+        [one] a outra continua na lixeira. de lá você pode tentar novamente.
+        [many] as outras continuam na lixeira. de lá você pode tentar novamente.
+       *[other] as outras continuam na lixeira. de lá você pode tentar novamente.
     }
 
 journal.window.entities.delete.pick.label.select.name = selecionar { $entity_name }
@@ -1098,9 +1098,9 @@ journal.window.entities.delete.selected.selected = { $selected_quantity ->
     }
 
 journal.window.entities.delete.still.many.couldn.t.be.moved.and = { $remaining_quantity ->
-        [one] { $remaining } não pôde ser movida e continua no seu diário, marcada abaixo.
-        [many] { $remaining } não puderam ser movidas e continuam no seu diário, marcadas abaixo.
-       *[other] { $remaining } não puderam ser movidas e continuam no seu diário, marcadas abaixo.
+        [one] não foi possível mover { $remaining }, que continua no seu diário, marcada abaixo.
+        [many] não foi possível mover { $remaining }, que continuam no seu diário, marcadas abaixo.
+       *[other] não foi possível mover { $remaining }, que continuam no seu diário, marcadas abaixo.
     }
 
 journal.window.entities.delete.they.erase.unless.you.recover = apagamento definitivo: { $erase_day }, a menos que você as recupere.
@@ -1185,7 +1185,7 @@ journal.window.entities.entity.delete.copy.again.many.any.of.them.your.journal.f
 
 journal.window.entities.entity.delete.copy.back.back = voltar
 
-journal.window.entities.entity.delete.copy.busy.something.else.is.changing.it.right = outra coisa está alterando isso agora. tente novamente em um minuto.
+journal.window.entities.entity.delete.copy.busy.something.else.is.changing.it.right = outra coisa está alterando isso agora. tente novamente daqui a um minuto.
 
 journal.window.entities.entity.delete.copy.busy.something.else.is.changing.this.right = outra coisa está alterando isto agora, então não foi movido. tente novamente em um minuto.
 
@@ -1207,9 +1207,9 @@ journal.window.entities.entity.delete.copy.facet.one.its.place.and.notes.in.face
 
 journal.window.entities.entity.delete.copy.facet.unknown.its.place.and.notes.in.each = o lugar dela e as notas em cada faceta em que está
 
-journal.window.entities.entity.delete.copy.gone.it.s.no.longer.in.your = ela não está mais no seu diário.
+journal.window.entities.entity.delete.copy.gone.it.s.no.longer.in.your = não está mais no seu diário.
 
-journal.window.entities.entity.delete.copy.last.facet.your.journal.needs.at.least.one = o seu diário precisa de pelo menos uma faceta que não esteja em pausa.
+journal.window.entities.entity.delete.copy.last.facet.your.journal.needs.at.least.one = seu diário precisa de pelo menos uma faceta que não esteja em pausa.
 
 journal.window.entities.entity.delete.copy.lead.this.erases.the.entity.s.own = isto apaga, da própria entidade:
 
@@ -1231,11 +1231,11 @@ journal.window.entities.entity.delete.copy.principal.this.is.you.so.it.can = é 
 
 journal.window.entities.entity.delete.copy.reach.it.leaves.your.journal.now.and = ela sai do seu diário agora e não pode ser recuperada.
 
-journal.window.entities.entity.delete.copy.reach.it.leaves.your.journal.now.and.variant2 = ela sai do seu diário agora e espera na lixeira, depois é apagada. você pode recuperá-la até lá.
+journal.window.entities.entity.delete.copy.reach.it.leaves.your.journal.now.and.variant2 = ela sai do seu diário agora e fica na lixeira; depois é apagada. você pode recuperá-la até lá.
 
 journal.window.entities.entity.delete.copy.reach.many.they.leave.your.journal.now.and = elas saem do seu diário agora e não podem ser recuperadas.
 
-journal.window.entities.entity.delete.copy.reach.many.they.leave.your.journal.now.and.variant2 = elas saem do seu diário agora e esperam na lixeira, depois são apagadas. você pode recuperar cada uma até lá.
+journal.window.entities.entity.delete.copy.reach.many.they.leave.your.journal.now.and.variant2 = elas saem do seu diário agora e ficam na lixeira; depois são apagadas. você pode recuperar cada uma até lá.
 
 journal.window.entities.entity.delete.copy.record.damaged.your.journal.couldn.t.update.its = o seu diário não conseguiu atualizar o registro de entidades. nada foi movido.
 
@@ -1673,7 +1673,7 @@ journal.window.entities.merge.keep.done = { $total_quantity ->
        *[other] { $total } pares mantidos separados.
     }
 
-journal.window.entities.merge.keep.none = manter separados
+journal.window.entities.merge.keep.none = manter separadas
 
 journal.window.entities.merge.keep.partial = { $failed_quantity ->
         [one] mantidos separados: { $processed_quantity ->
@@ -1801,29 +1801,29 @@ journal.window.entities.merge.unmerged.pair.count = { $pairs_quantity ->
        *[other] mais { $pairs } pares saem da lista sem mesclar: cada um inclui uma entidade já mesclada acima.
     }
 
-journal.window.entities.message.it.may.already.be.back.in = ela talvez já esteja de volta no seu diário. recarregue para verificar.
+journal.window.entities.message.it.may.already.be.back.in = talvez já tenha voltado para o seu diário. recarregue para verificar.
 
 journal.window.entities.message.it.may.already.be.erased.reload = talvez já tenha sido apagada. recarregue para verificar.
 
 journal.window.entities.message.it.may.already.be.in.the = talvez já esteja na lixeira. recarregue para verificar.
 
-journal.window.entities.message.it.s.back.in.your.journal = ela voltou ao seu diário.
+journal.window.entities.message.it.s.back.in.your.journal = voltou para o seu diário.
 
-journal.window.entities.message.it.s.in.the.trash.you = ela está na lixeira. você pode tentar novamente de lá.
+journal.window.entities.message.it.s.in.the.trash.you = está na lixeira. de lá você pode tentar novamente.
 
-journal.window.entities.message.it.s.still.in.the.trash = ela continua na lixeira. você pode tentar novamente de lá.
+journal.window.entities.message.it.s.still.in.the.trash = continua na lixeira. de lá você pode tentar novamente.
 
-journal.window.entities.message.it.s.still.in.your.journal = ela continua no seu diário.
+journal.window.entities.message.it.s.still.in.your.journal = continua no seu diário.
 
-journal.window.entities.message.they.may.already.be.back.in = elas talvez já estejam de volta no seu diário. recarregue para verificar.
+journal.window.entities.message.they.may.already.be.back.in = talvez já tenham voltado para o seu diário. recarregue para verificar.
 
 journal.window.entities.message.they.may.already.be.erased.reload = talvez já tenham sido apagadas. recarregue para verificar.
 
 journal.window.entities.message.they.may.already.be.in.the = talvez já estejam na lixeira. recarregue para verificar.
 
-journal.window.entities.message.they.re.back.in.your.journal = elas voltaram ao seu diário.
+journal.window.entities.message.they.re.back.in.your.journal = voltaram para o seu diário.
 
-journal.window.entities.message.they.re.still.in.the.trash = elas continuam na lixeira. você pode tentar novamente de lá.
+journal.window.entities.message.they.re.still.in.the.trash = continuam na lixeira. de lá você pode tentar novamente.
 
 journal.window.entities.notes.count = { $notes_quantity ->
         [one] { $notes } nota
@@ -1915,11 +1915,11 @@ journal.window.entities.response.candidate.not.found = candidato não encontrado
 
 journal.window.entities.response.candidate.record.missing = a mesclagem candidata não tem um item ativo correspondente
 
-journal.window.entities.response.candidate.status.accept = não é possível aceitar um candidato com estado{ $slot1 }{ $status }
+journal.window.entities.response.candidate.status.accept = não é possível aceitar um candidato com o estado{ $slot1 }{ $status }
 
-journal.window.entities.response.candidate.status.dismiss = não é possível dispensar um candidato com estado{ $slot1 }{ $status }
+journal.window.entities.response.candidate.status.dismiss = não é possível dispensar um candidato com o estado{ $slot1 }{ $status }
 
-journal.window.entities.response.candidate.status.preview = não é possível ver a prévia de um candidato com estado{ $slot1 }{ $status }
+journal.window.entities.response.candidate.status.preview = não é possível ver a prévia de um candidato com o estado{ $slot1 }{ $status }
 
 journal.window.entities.response.delete.refusal.ambiguities.unreadable = não foi possível ler os itens de ambiguidade do seu diário
 
@@ -2091,7 +2091,7 @@ journal.window.entities.response.detail.merge.commit.failed = falha ao concluir 
 
 journal.window.entities.response.detail.merge.preview.failed = falha na prévia da mesclagem
 
-journal.window.entities.response.detail.missing.name.key = { $slot1 } ausente
+journal.window.entities.response.detail.missing.name.key = falta { $slot1 }
 
 journal.window.entities.response.detail.name.is.required = o nome é obrigatório
 
@@ -2115,7 +2115,7 @@ journal.window.entities.response.detail.recorded.entity.choice.is.absent.from.th
 
 journal.window.entities.response.detail.recorded.entity.choice.is.hidden = a entidade registrada como escolha está oculta
 
-journal.window.entities.response.detail.request.body.could.not.be.read = não foi possível ler o corpo do pedido
+journal.window.entities.response.detail.request.body.could.not.be.read = não foi possível ler o corpo da solicitação
 
 journal.window.entities.response.detail.resolution.task.failed = falha na tarefa de resolução
 
@@ -2221,7 +2221,7 @@ journal.window.entities.response.photo.faces.enabled = desative as sugestões de
 
 journal.window.entities.response.photo.faces.read.failed = não foi possível ler essas fotos. tente novamente.
 
-journal.window.entities.response.photo.request.invalid = não foi possível ler esse pedido de foto.
+journal.window.entities.response.photo.request.invalid = não foi possível ler essa solicitação de foto.
 
 journal.window.entities.response.principal.protected = a entidade principal é protegida contra esta operação: { $entity_id }
 
@@ -2229,7 +2229,7 @@ journal.window.entities.response.query.integer.bounded = { $parameter_name } dev
 
 journal.window.entities.response.query.integer.required = { $parameter_name } deve ser um número inteiro
 
-journal.window.entities.response.refused = Pedido de entidade recusado
+journal.window.entities.response.refused = Solicitação de entidade recusada
 
 journal.window.entities.response.summary.limit.bounded = limit deve estar entre 0 e { $maximum }
 
@@ -2297,7 +2297,7 @@ journal.window.entities.title.erase.this.entity.now = apagar esta entidade agora
 
 journal.window.entities.title.moved.to.the.trash = movida para a lixeira
 
-journal.window.entities.title.your.journal.didn.t.answer = o seu diário não respondeu
+journal.window.entities.title.your.journal.didn.t.answer = seu diário não respondeu
 
 journal.window.entities.tooltip.add.to.facet = Adicionar à faceta
 
@@ -2341,7 +2341,7 @@ journal.window.entities.trust.identity.details = { $entity_name } · { $entity_t
 
 journal.window.entities.trust.merge.action.named = mesclar em "{ $target_name }"
 
-journal.window.entities.trust.merge.cancel = manter separados
+journal.window.entities.trust.merge.cancel = manter separadas
 
 journal.window.entities.trust.merge.confirm = mesclar { $source_name } em { $target_name }? não é possível desfazer uma mesclagem.
 
@@ -2525,7 +2525,7 @@ journal.window.entities.visible.text.more.about.hidden = mais sobre ocultos
 
 journal.window.entities.visible.text.name.is.required = o nome é obrigatório
 
-journal.window.entities.visible.text.names.shaped.like.codes.file.names = nomes que parecem códigos, nomes de arquivo ou números de pedido. nenhum tem nota.
+journal.window.entities.visible.text.names.shaped.like.codes.file.names = nomes que parecem códigos, nomes de arquivo ou números de solicitação. nenhum tem nota.
 
 journal.window.entities.visible.text.no.description.click.to.add = sem descrição. clique para adicionar…
 
@@ -2864,11 +2864,11 @@ journal.window.network.disclosure.label.device.details = detalhes do dispositivo
 
 journal.window.network.error.access.basis.required = é necessária uma base de acesso
 
-journal.window.network.error.authorization.ledger.duplicate.cid.authorized.client.ledger.contains.a = o registro contábil de clientes autorizados contém um identificador de cliente duplicado
+journal.window.network.error.authorization.ledger.duplicate.cid.authorized.client.ledger.contains.a = o registro de clientes autorizados contém um identificador de cliente duplicado
 
-journal.window.network.error.authorization.ledger.malformed.authorized.client.ledger.is.invalid = o registro contábil de clientes autorizados é inválido
+journal.window.network.error.authorization.ledger.malformed.authorized.client.ledger.is.invalid = o registro de clientes autorizados é inválido
 
-journal.window.network.error.authorization.ledger.unreadable.authorized.client.ledger.could.not = não foi possível ler o registro contábil de clientes autorizados
+journal.window.network.error.authorization.ledger.unreadable.authorized.client.ledger.could.not = não foi possível ler o registro de clientes autorizados
 
 journal.window.network.error.client.description.unreadable.client.description.store.could.not = não foi possível ler o armazenamento de descrições de clientes
 
@@ -2896,7 +2896,7 @@ journal.window.network.error.missing.required.field.nonce.is.required = nonce é
 
 journal.window.network.error.missing.required.field.that.device.couldn.t.be = não foi possível identificar esse dispositivo.
 
-journal.window.network.error.pair.window.manager.unavailable = gerenciador da janela de pareamento indisponível
+journal.window.network.error.pair.window.manager.unavailable = gerenciador do período de pareamento indisponível
 
 journal.window.network.error.paired.device.not.found.paired.device.not.found = dispositivo pareado não encontrado
 
@@ -2904,9 +2904,9 @@ journal.window.network.error.pairing.request.invalid.owner.access.is.required = 
 
 journal.window.network.error.pairing.request.invalid.pairing.nonce.does.not.match = o nonce de pareamento não corresponde ao portador de pareamento
 
-journal.window.network.error.pairing.request.invalid.pairing.request.could.not.be = não foi possível concluir o pedido de pareamento
+journal.window.network.error.pairing.request.invalid.pairing.request.could.not.be = não foi possível concluir a solicitação de pareamento
 
-journal.window.network.error.pairing.request.invalid.pairing.request.must.be.an = o pedido de pareamento deve ser um objeto
+journal.window.network.error.pairing.request.invalid.pairing.request.must.be.an = a solicitação de pareamento deve ser um objeto
 
 journal.window.network.error.pairing.request.invalid.pairing.requires.a.pairing.carrier = o pareamento exige um portador de pareamento
 
@@ -2944,7 +2944,7 @@ journal.window.network.free.detail.p3 = se os serviços de { $slot1 } ficarem in
 
 journal.window.network.free.detail.p4 = desativar a rede privada interrompe a conexão remota e impede o seu diário de renovar o acesso ao retransmissor.
 
-journal.window.network.free.detail.summary = como isto é protegido
+journal.window.network.free.detail.summary = como isso é protegido
 
 journal.window.network.free.disable.confirm = desativar a rede privada? o seu diário continua seguro, os seus dispositivos continuam pareados e ainda podem se conectar ao seu diário pelo seu próprio Wi-Fi ou VPN. desativar interrompe a conexão de qualquer lugar, fecha as conexões ativas do retransmissor e impede o seu diário de renovar o acesso ao retransmissor. você pode ativar de novo quando quiser.
 
@@ -2982,7 +2982,7 @@ journal.window.network.free.turning.on.detail = conectando ao retransmissor de {
 
 journal.window.network.free.turning.on.status = ativando a sua rede privada...
 
-journal.window.network.free.turnon.cta = ativar rede privada
+journal.window.network.free.turnon.cta = ativar a rede privada
 
 journal.window.network.free.turnon.surface = { $slot1 } opera este retransmissor e é responsável por ele. a conexão é criptografada de ponta a ponta; o retransmissor repassa bytes criptografados que ele não consegue ler. { $slot2 } vê que houve uma conexão criptografada.
 
@@ -3052,7 +3052,7 @@ journal.window.network.mode.byo.desc.closed = os seus dispositivos se conectam a
 
 journal.window.network.mode.byo.disclosure = { $company } nunca fica no caminho
 
-journal.window.network.mode.byo.name = a sua própria
+journal.window.network.mode.byo.name = a sua
 
 journal.window.network.mode.hosted.desc = conecte-se ao seu diário de qualquer lugar, por um retransmissor que { $company } opera para você.
 
@@ -3144,13 +3144,13 @@ journal.window.network.pairing.refusal.nonce.encoding = a codificação do nonce
 
 journal.window.network.pairing.refusal.randomness.unavailable = aleatoriedade do sistema indisponível
 
-journal.window.network.pairing.refusal.relay.off.machine = o pareamento por retransmissor exige um pedido de fora da máquina
+journal.window.network.pairing.refusal.relay.off.machine = o pareamento por retransmissor exige uma solicitação de fora da máquina
 
 journal.window.network.pairing.refusal.role.invalid = a função é inválida
 
 journal.window.network.pairing.refusal.same.machine.boolean = { $field_name } deve ser um booleano
 
-journal.window.network.pairing.refusal.same.machine.loopback = o pareamento na mesma máquina exige um pedido de loopback reforçado
+journal.window.network.pairing.refusal.same.machine.loopback = o pareamento na mesma máquina exige uma solicitação de loopback reforçado
 
 journal.window.network.phone.step.one = abra o app solstone no seu celular e escaneie este código
 
@@ -3352,7 +3352,7 @@ journal.window.network.window.explanation.couldn.t.confirm.the.save.check = não
 
 journal.window.network.window.explanation.couldn.t.finish.setting.up.your = não foi possível concluir a configuração da sua rede privada.
 
-journal.window.network.window.explanation.couldn.t.finish.that.request = não foi possível concluir esse pedido.
+journal.window.network.window.explanation.couldn.t.finish.that.request = não foi possível concluir essa solicitação.
 
 journal.window.network.window.explanation.couldn.t.turn.off.your.private = não foi possível desativar a sua rede privada.
 
@@ -3418,7 +3418,7 @@ journal.window.stored.body.summary.activities.shown = { $quantity ->
 
 journal.window.stored.body.summary.counts.base = gravadas: { $written }, sem alterações: { $unchanged }, ilegíveis e deixadas como estavam: { $unreadable }.
 
-journal.window.stored.body.summary.counts.stayed = gravadas: { $written }, sem alterações: { $unchanged }, continuaram apagadas: { $stayed_deleted }, ilegíveis e deixadas como estavam: { $unreadable }.
+journal.window.stored.body.summary.counts.stayed = gravadas: { $written }, sem alterações: { $unchanged }, continuaram excluídas: { $stayed_deleted }, ilegíveis e deixadas como estavam: { $unreadable }.
 
 journal.window.stored.body.summary.deferred = { $quantity ->
         [one] { $source } moveu { $count } entrada para o outro lado da meia-noite; o seu diário mantém o horário que salvou primeiro.
@@ -3882,7 +3882,7 @@ journal.window.stored.document.extraction.recognized = **Extração:** { $engine
 
 journal.window.stored.document.marker.image.description = > [descrição de imagem — gerada por modelo]
 
-journal.window.stored.document.marker.image.description.raster = > [descrição de imagem — gerada por modelo; arquivo de origem: { $path }]
+journal.window.stored.document.marker.image.description.raster = > [descrição de imagem — gerada por modelo; arquivo original: { $path }]
 
 journal.window.stored.document.marker.image.description.unavailable.no.raster = > [descrição de imagem indisponível — { $reason }; não foi possível gerar a imagem da página]
 
@@ -3892,7 +3892,7 @@ journal.window.stored.document.marker.image.description.unavailable.stripped = >
 
 journal.window.stored.document.marker.model.extracted = > [extraído pelo modelo a partir da imagem da página — pode conter erros]
 
-journal.window.stored.document.marker.model.extracted.raster = > [extraído pelo modelo a partir da imagem da página — pode conter erros; arquivo de origem: { $path }]
+journal.window.stored.document.marker.model.extracted.raster = > [extraído pelo modelo a partir da imagem da página — pode conter erros; arquivo original: { $path }]
 
 journal.window.stored.document.marker.page.text.unavailable.no.raster = > [texto da página indisponível — { $reason }; não foi possível gerar a imagem da página]
 
@@ -4076,11 +4076,11 @@ journal.window.system.health.backlog.day.repair.status.is.unclear.right.now = o 
 
 journal.window.system.health.backlog.day.repairing.itself.check.back.soon = reparando-se sozinho. volte daqui a pouco
 
-journal.window.system.health.backlog.day.signed.out.of.chatgpt.sign.in.again.on.the.thinking.page = você saiu do ChatGPT. entre de novo na página de pensamento
+journal.window.system.health.backlog.day.signed.out.of.chatgpt.sign.in.again.on.the.thinking.page = você saiu do ChatGPT. entre novamente na página de pensamento
 
 journal.window.system.health.backlog.day.the.ai.model.spent.its.whole.reply.thinking.try.another.model.on.the.th = o modelo de IA gastou a resposta inteira pensando. tente outro modelo na página de pensamento
 
-journal.window.system.health.backlog.day.the.ai.provider.refused.a.request.retrying.won.t.help.this.is.a.defect = o provedor de IA recusou um pedido. tentar de novo não ajuda; isto é um defeito para relatar.
+journal.window.system.health.backlog.day.the.ai.provider.refused.a.request.retrying.won.t.help.this.is.a.defect = o provedor de IA recusou uma solicitação. tentar de novo não ajuda; isto é um defeito para relatar.
 
 journal.window.system.health.backlog.day.the.ai.provider.was.unreachable.try.again = não foi possível conectar ao provedor de IA. tente novamente
 
@@ -4090,7 +4090,7 @@ journal.window.system.health.backlog.day.this.day.s.remaining.content.still.will
 
 journal.window.system.health.backlog.day.waiting.to.retry.automatically.no.action.needed.yet = aguardando para tentar de novo automaticamente. ainda não é preciso fazer nada
 
-journal.window.system.health.backlog.day.your.ai.provider.turned.down.your.key.check.it.on.the.thinking.page = o seu provedor de IA recusou a sua chave. confira na página de pensamento
+journal.window.system.health.backlog.day.your.ai.provider.turned.down.your.key.check.it.on.the.thinking.page = seu provedor de IA recusou a sua chave. verifique a chave na página de pensamento
 
 journal.window.system.health.backlog.verdict.age.unknown = sem um horário confiável da última atualização de estado, o seu diário não consegue saber se está em dia.
 

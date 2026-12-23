@@ -562,9 +562,9 @@ journal.window.body.error.hidden.unreadable.detail = não é possível ler os di
 
 journal.window.body.error.hidden.unsaved = não foi possível salvar essa alteração.
 
-journal.window.body.error.invalid.request = um desses valores não pôde ser usado.
+journal.window.body.error.invalid.request = não foi possível usar um desses valores.
 
-journal.window.body.error.limit.integer = limit precisa ser um número inteiro
+journal.window.body.error.limit.integer = limit deve ser um número inteiro
 
 journal.window.body.error.limit.minimum = limit precisa ser pelo menos 1
 
@@ -886,7 +886,7 @@ journal.window.body.workout.strava.additional.count =
 
 journal.window.body.workout.strava.figures = números do Strava: { $figures }
 
-journal.window.body.workout.trash.recovers.until.day = será apagado { $erase_day }, a menos que você o recupere.
+journal.window.body.workout.trash.recovers.until.day = será apagado ({ $erase_day }), a menos que você o recupere.
 
 journal.window.import.accessible.label.notebook = caderno
 
@@ -1020,7 +1020,7 @@ journal.window.import.body.status.stop.disk = { $reason }{ $slot1 }libere espaç
 
 journal.window.import.body.status.stop.resume = { $reason }{ $slot1 }importe a exportação de novo para concluir.
 
-journal.window.import.body.status.upload.limit.mac = esta exportação é maior que 4,3 { $slot1 }, o máximo que esta página envia. em vez disso, no menu journal do app diário, escolha abrir terminal de administrador e execute: { $slot2 }
+journal.window.import.body.status.upload.limit.mac = esta exportação é maior que 4,3 { $slot1 }, o máximo que esta página envia. em vez disso, no menu journal do app do diário, escolha abrir terminal de administrador e execute: { $slot2 }
 
 journal.window.import.body.status.upload.limit.other = esta exportação é maior que 4,3 { $slot1 }, o máximo que esta página envia. em vez disso, execute num terminal do computador onde seu diário é executado: { $slot2 }
 
@@ -1038,7 +1038,7 @@ journal.window.import.button.label.choose.folder = escolher pasta
 
 journal.window.import.button.label.next = avançar
 
-journal.window.import.button.label.prev = voltar
+journal.window.import.button.label.prev = anterior
 
 journal.window.import.button.label.preview.import = ver prévia da importação
 
@@ -1054,7 +1054,7 @@ journal.window.import.catalog.reset = mostrar todos os importadores
 
 journal.window.import.catalog.search.aria = buscar importadores
 
-journal.window.import.catalog.search.clear = limpar busca
+journal.window.import.catalog.search.clear = limpar a busca
 
 journal.window.import.catalog.search.placeholder = buscar apps ou formatos…
 
@@ -1072,13 +1072,13 @@ journal.window.import.column.heading.status = estado
 
 journal.window.import.consent.import.removal.erasenow.erase.now = apagar agora
 
-journal.window.import.consent.import.removal.found.detected.entities.drop.it.too.and = as entidades detectadas também a descartam, e quaisquer amostras de voz dela saem das suas vozes conhecidas. as entidades de que você cuida permanecem, e o que seu diário escreveu sobre elas ainda pode mencionar a importação.
+journal.window.import.consent.import.removal.found.detected.entities.drop.it.too.and = as entidades detectadas também a descartam, e quaisquer amostras de voz dela saem das suas vozes conhecidas. as entidades de que você cuida permanecem, e o que o seu diário escreveu sobre elas ainda pode mencionar a importação.
 
-journal.window.import.consent.import.removal.found.detected.entities.drop.it.too.and.variant2 = as entidades detectadas também a descartam, e quaisquer amostras de voz dela saem das suas vozes conhecidas. as entidades de que você cuida não são apagadas, e o que seu diário escreveu sobre elas ainda pode mencionar a importação.
+journal.window.import.consent.import.removal.found.detected.entities.drop.it.too.and.variant2 = as entidades detectadas também a descartam, e quaisquer amostras de voz dela saem das suas vozes conhecidas. as entidades de que você cuida não são apagadas, e o que o seu diário escreveu sobre elas ainda pode mencionar a importação.
 
-journal.window.import.consent.import.removal.foundmany.detected.entities.drop.them.too.and = as entidades detectadas também as descartam, e quaisquer amostras de voz delas saem das suas vozes conhecidas. as entidades de que você cuida permanecem, e o que seu diário escreveu sobre elas ainda pode mencionar as importações.
+journal.window.import.consent.import.removal.foundmany.detected.entities.drop.them.too.and = as entidades detectadas também as descartam, e quaisquer amostras de voz delas saem das suas vozes conhecidas. as entidades de que você cuida permanecem, e o que o seu diário escreveu sobre elas ainda pode mencionar as importações.
 
-journal.window.import.consent.import.removal.foundmany.detected.entities.drop.them.too.and.variant2 = as entidades detectadas também as descartam, e quaisquer amostras de voz delas saem das suas vozes conhecidas. as entidades de que você cuida não são apagadas, e o que seu diário escreveu sobre elas ainda pode mencionar as importações.
+journal.window.import.consent.import.removal.foundmany.detected.entities.drop.them.too.and.variant2 = as entidades detectadas também as descartam, e quaisquer amostras de voz delas saem das suas vozes conhecidas. as entidades de que você cuida não são apagadas, e o que o seu diário escreveu sobre elas ainda pode mencionar as importações.
 
 journal.window.import.consent.import.removal.lead.this.erases.the.import.s.own = isto apaga, da própria importação:
 
@@ -1086,9 +1086,9 @@ journal.window.import.consent.import.removal.lead.this.moves.the.import.s.own = 
 
 journal.window.import.consent.import.removal.movetotrash.move.to.trash = mover para a lixeira
 
-journal.window.import.consent.import.removal.ownmany.this.erases.each.import.s.own = isto apaga os segmentos de cada importação, qualquer arquivo de origem que ela tenha guardado e a linha dela no seu histórico de importações.
+journal.window.import.consent.import.removal.ownmany.this.erases.each.import.s.own = isto apaga os segmentos de cada importação, qualquer arquivo original que ela tenha guardado e a linha dela no seu histórico de importações.
 
-journal.window.import.consent.import.removal.ownmany.this.moves.each.import.s.own = isto move os segmentos de cada importação, qualquer arquivo de origem que ela tenha guardado e a linha dela no seu histórico de importações.
+journal.window.import.consent.import.removal.ownmany.this.moves.each.import.s.own = isto move os segmentos de cada importação, qualquer arquivo original que ela tenha guardado e a linha dela no seu histórico de importações.
 
 journal.window.import.consent.import.removal.reach.it.leaves.your.journal.now.and = ela sai do seu diário agora e não pode ser recuperada.
 
@@ -1278,7 +1278,7 @@ journal.window.import.daylio.fold.later = a segunda
 
 journal.window.import.daylio.interrupted = a importação parou antes de terminar. o arquivo continua aqui para tentar novamente.
 
-journal.window.import.daylio.kept = o arquivo de origem continua no seu diário.
+journal.window.import.daylio.kept = o arquivo original continua no seu diário.
 
 journal.window.import.daylio.moved =
     { $count ->
@@ -1490,9 +1490,9 @@ journal.window.import.detail.merge.errored =
 
 journal.window.import.detail.merge.links.left.out =
     { $quantity ->
-        [one] { $count } ligação de entidade deixada de fora
-        [many] { $count } de ligações de entidade deixadas de fora
-       *[other] { $count } ligações de entidade deixadas de fora
+        [one] { $count } associação de entidade deixada de fora
+        [many] { $count } de associações de entidade deixadas de fora
+       *[other] { $count } associações de entidade deixadas de fora
     }
 
 journal.window.import.detail.merge.merged =
@@ -1508,9 +1508,9 @@ journal.window.import.detail.merge.owner.collision.staged = este diário é de {
 
 journal.window.import.detail.merge.skipped =
     { $quantity ->
-        [one] { $count } sem importar
-        [many] { $count } sem importar
-       *[other] { $count } sem importar
+        [one] { $count } ignorado
+        [many] { $count } de ignorados
+       *[other] { $count } ignorados
     }
 
 journal.window.import.detail.merge.staged =
@@ -1633,7 +1633,7 @@ journal.window.import.field.label.context = contexto
 
 journal.window.import.field.label.date = data
 
-journal.window.import.field.label.keep.originals = guardar originais
+journal.window.import.field.label.keep.originals = manter originais
 
 journal.window.import.field.label.manifest.filename = nome do arquivo de manifesto
 
@@ -1885,7 +1885,7 @@ journal.window.import.handoff.delivered = { $name } chegou ao seu diário
 
 journal.window.import.handoff.device = de { $device }
 
-journal.window.import.handoff.health.expiry = revise esta exportação em até uma hora, antes que seu diário remova a cópia que está aguardando.
+journal.window.import.handoff.health.expiry = revise esta exportação em até uma hora, antes que seu diário remova a cópia que aguarda.
 
 journal.window.import.handoff.health.review = revisar a importação do app Saúde
 
@@ -2056,7 +2056,7 @@ journal.window.import.import.delete.copy.oneunknown.any.of.its.segments.waiting.
 
 journal.window.import.import.delete.copy.opentrash.open.trash = abrir a lixeira
 
-journal.window.import.import.delete.copy.originalunknown.any.original.file.it.kept = qualquer arquivo de origem que ela tenha guardado
+journal.window.import.import.delete.copy.originalunknown.any.original.file.it.kept = qualquer arquivo original que ela tenha guardado
 
 journal.window.import.import.delete.copy.other.this.wasn.t.moved.try.again = isto não foi movido. tente novamente.
 
@@ -2084,7 +2084,7 @@ journal.window.import.import.delete.copy.title.your.journal.didn.t.answer = seu 
 
 journal.window.import.import.delete.copy.workoutsunknown.the.workouts.it.brought.in = os treinos que ela trouxe
 
-journal.window.import.import.source.names.audio.archive.audio.archive = arquivo compactado de áudio
+journal.window.import.import.source.names.audio.archive.audio.archive = acervo de áudio
 
 journal.window.import.import.source.names.audio.audio.folder = pasta de áudio
 
@@ -2173,7 +2173,7 @@ journal.window.import.link.label.download.this.journal = baixar este diário
 
 journal.window.import.link.label.import.another.source = importar outra fonte
 
-journal.window.import.link.label.open.export = abrir exportar
+journal.window.import.link.label.open.export = abrir a exportação
 
 journal.window.import.link.label.see.it.in.the.body.app = ver na visualização do corpo →
 
@@ -2211,21 +2211,21 @@ journal.window.import.ox.detail.context.label = contexto (opcional)
 
 journal.window.import.ox.detail.discard.body = isso remove do seu diário o arquivo que não foi iniciado. nada foi importado ainda.
 
-journal.window.import.ox.detail.discard.button = descartar cópia em espera
+journal.window.import.ox.detail.discard.button = descartar cópia que aguarda
 
 journal.window.import.ox.detail.discard.cancel = cancelar
 
 journal.window.import.ox.detail.discard.confirm = descartar
 
-journal.window.import.ox.detail.discard.title = descartar esta cópia em espera?
+journal.window.import.ox.detail.discard.title = descartar esta cópia que aguarda?
 
 journal.window.import.ox.detail.expired.badge = expirado
 
-journal.window.import.ox.detail.expired.body = esta cópia em espera foi removida depois de uma hora sem ser iniciada.
+journal.window.import.ox.detail.expired.body = esta cópia que aguardava foi removida depois de uma hora sem ser iniciada.
 
 journal.window.import.ox.detail.expired.recovery = se você a adicionou por um app solstone, abra importar por lá para enviá-la de novo, ou volte para importações para escolher o arquivo de novo.
 
-journal.window.import.ox.detail.expiry.note = se você sair sem iniciar, seu diário remove a cópia em espera depois de uma hora.
+journal.window.import.ox.detail.expiry.note = se você sair sem iniciar, seu diário remove a cópia que aguarda depois de uma hora.
 
 journal.window.import.ox.detail.facet.label = em qual faceta isso deve entrar?
 
@@ -2257,7 +2257,7 @@ journal.window.import.ox.discard.not.waiting = a importação não está mais ag
 
 journal.window.import.ox.history.review.link = revisar e confirmar
 
-journal.window.import.ox.status.ready.to.review = pronta para revisão
+journal.window.import.ox.status.ready.to.review = pronta para revisar
 
 journal.window.import.ox.tray.attention.badge = precisa de atenção
 
@@ -2577,9 +2577,9 @@ journal.window.import.removal.items.body.span = dados do corpo de { $first_day }
 
 journal.window.import.removal.items.originals =
     { $quantity ->
-        [one] o arquivo de origem que ela guardou
-        [many] os { $original_count } de arquivos de origem que ela guardou
-       *[other] os { $original_count } arquivos de origem que ela guardou
+        [one] o arquivo original que ela guardou
+        [many] os { $original_count } de arquivos originais que ela guardou
+       *[other] os { $original_count } arquivos originais que ela guardou
     }
 
 journal.window.import.removal.items.segment.day =
@@ -2804,7 +2804,7 @@ journal.window.import.response.error.a.required.field.is.missing = falta um camp
 
 journal.window.import.response.error.could.not.read.progress = não foi possível ler o progresso da importação
 
-journal.window.import.response.error.one.of.those.values.couldn.t = um desses valores não pôde ser usado.
+journal.window.import.response.error.one.of.those.values.couldn.t = não foi possível usar um desses valores.
 
 journal.window.import.response.error.something.changed.so.choose.the.source = algo mudou, então escolha a fonte de novo.
 
@@ -3036,7 +3036,7 @@ journal.window.import.source.apple.notes.name = { $slot1 }
 
 journal.window.import.source.audio.archive.description = importe gravações { $slot1 } com os horários originais de gravação
 
-journal.window.import.source.audio.archive.name = arquivo compactado de áudio
+journal.window.import.source.audio.archive.name = acervo de áudio
 
 journal.window.import.source.audio.archive.upload.prompt = cole o caminho completo da sua pasta de gravações
 
@@ -3192,7 +3192,7 @@ journal.window.import.status.error.unconfirmed = não foi possível confirmar qu
 
 journal.window.import.status.error.with.stage = { $error } ({ $stage })
 
-journal.window.import.status.failed = falhou
+journal.window.import.status.failed = falha
 
 journal.window.import.status.failed.line.detect = falhou ao verificar o arquivo
 
@@ -3228,7 +3228,7 @@ journal.window.import.status.stopped = parada
 
 journal.window.import.status.text.any.supported.file = qualquer arquivo compatível
 
-journal.window.import.status.text.failed = falhou
+journal.window.import.status.text.failed = falha
 
 journal.window.import.status.text.paste.the.full.path.to.your = cole o caminho completo da sua pasta
 
@@ -3308,7 +3308,7 @@ journal.window.import.strings.facets.facets = facetas
 
 journal.window.import.strings.failed.at.failed.at = falhou em
 
-journal.window.import.strings.failed.failed = falhou
+journal.window.import.strings.failed.failed = falha
 
 journal.window.import.strings.failed.line.failed.while.processing = falhou durante o processamento
 
@@ -3344,7 +3344,7 @@ journal.window.import.strings.not.started.not.started = não iniciada
 
 journal.window.import.strings.nothing.to.import.nothing.to.import = nada para importar
 
-journal.window.import.strings.original.file.original.file = arquivo de origem
+journal.window.import.strings.original.file.original.file = arquivo original
 
 journal.window.import.strings.owner.identity.differs.owner.identity.differs = a identidade de titular difere
 
@@ -3422,7 +3422,7 @@ journal.window.import.switcher.lede = arquivos e exportações que você escolhe
 
 journal.window.import.switcher.review.sr = ({ $count } para revisar)
 
-journal.window.import.takeoutphotos.action.cancel = cancelar importação
+journal.window.import.takeoutphotos.action.cancel = cancelar a importação
 
 journal.window.import.takeoutphotos.action.confirm =
     { $quantity ->
@@ -3448,9 +3448,9 @@ journal.window.import.takeoutphotos.back = voltar para importações
 
 journal.window.import.takeoutphotos.cancelled.heading = importação cancelada
 
-journal.window.import.takeoutphotos.cancelled.nomore = não vão entrar mais fotos. sua exportação continua onde está.
+journal.window.import.takeoutphotos.cancelled.nomore = não vão entrar mais fotos. a sua exportação continua onde está.
 
-journal.window.import.takeoutphotos.cancelled.none = nada foi adicionado ao seu diário. sua exportação continua onde está.
+journal.window.import.takeoutphotos.cancelled.none = nada foi adicionado ao seu diário. a sua exportação continua onde está.
 
 journal.window.import.takeoutphotos.checked =
     { $quantity ->
@@ -3481,13 +3481,13 @@ journal.window.import.takeoutphotos.idle.heading = nenhuma foto do Google Takeou
 
 journal.window.import.takeoutphotos.leftout.ambiguous = data ou correspondência incerta
 
-journal.window.import.takeoutphotos.leftout.busymoments = fotos extras em momentos movimentados
+journal.window.import.takeoutphotos.leftout.busymoments = fotos extras em momentos agitados
 
 journal.window.import.takeoutphotos.leftout.footer = nenhum conteúdo de foto é guardado do que ficou de fora. sua exportação fica intacta.
 
 journal.window.import.takeoutphotos.leftout.localdups = duplicatas nesta exportação
 
-journal.window.import.takeoutphotos.leftout.localdupsnote = cópias extras dentro da exportação, agrupadas localmente
+journal.window.import.takeoutphotos.leftout.localdupsnote = cópias extras dentro da exportação, consolidadas localmente
 
 journal.window.import.takeoutphotos.leftout.neardups = quase duplicatas
 
@@ -3497,7 +3497,7 @@ journal.window.import.takeoutphotos.leftout.other = outros itens deixados de for
 
 journal.window.import.takeoutphotos.leftout.outsiderange = fora do período escolhido
 
-journal.window.import.takeoutphotos.leftout.rejected = na lixeira ou excluídos
+journal.window.import.takeoutphotos.leftout.rejected = na lixeira ou deixados de fora
 
 journal.window.import.takeoutphotos.leftout.screenshots = capturas de tela
 
@@ -3528,9 +3528,9 @@ journal.window.import.takeoutphotos.leftout.videos = vídeos
 
 journal.window.import.takeoutphotos.localdups =
     { $quantity ->
-        [one] { $display } duplicata dentro desta exportação foi agrupada localmente.
-        [many] { $display } de duplicatas dentro desta exportação foram agrupadas localmente.
-       *[other] { $display } duplicatas dentro desta exportação foram agrupadas localmente.
+        [one] { $display } duplicata dentro desta exportação foi consolidada localmente.
+        [many] { $display } de duplicatas dentro desta exportação foram consolidadas localmente.
+       *[other] { $display } duplicatas dentro desta exportação foram consolidadas localmente.
     }
 
 journal.window.import.takeoutphotos.pinnedrange = período mantido da sua escolha anterior: { $range }.
@@ -3688,9 +3688,9 @@ journal.window.import.transfer.discard.title = descartar este envio?
 
 journal.window.import.transfer.error.expired = esta importação não concluída não está mais aberta. tente novamente para começar do zero.
 
-journal.window.import.transfer.error.integrity = o arquivo não chegou inteiro. tente enviá-lo de novo.
+journal.window.import.transfer.error.integrity = o arquivo não chegou intacto. tente enviar de novo.
 
-journal.window.import.transfer.error.no.space = não há espaço suficiente para este arquivo de { $total } agora. libere espaço onde fica o seu diário ou cancele importações não concluídas e tente novamente.
+journal.window.import.transfer.error.no.space = não há espaço suficiente para este arquivo de { $total } agora. libere espaço onde o seu diário fica ou cancele as importações não concluídas e tente novamente.
 
 journal.window.import.transfer.paused.device.detail = { $filename } · { $sent } de { $total } · vai continuar daqui quando o envio for retomado no seu { $device }
 
@@ -3718,9 +3718,9 @@ journal.window.import.transfer.receiving.generic = recebendo de um dispositivo p
 
 journal.window.import.transfer.sending.this.browser = enviando deste navegador
 
-journal.window.import.unit.record = registro
+journal.window.import.unit.record = item
 
-journal.window.import.unit.records = registros
+journal.window.import.unit.records = itens
 
 journal.window.import.upload.accepted.formats = aceita { $formats }
 
@@ -3794,7 +3794,7 @@ journal.window.import.visible.text.no.items.found = nenhum item encontrado
 
 journal.window.import.visible.text.optional = (opcional)
 
-journal.window.import.visible.text.original.saved.description.unavailable = arquivo de origem salvo (descrição indisponível)
+journal.window.import.visible.text.original.saved.description.unavailable = arquivo original salvo (descrição indisponível)
 
 journal.window.import.visible.text.overview = visão geral
 
@@ -3828,7 +3828,7 @@ journal.window.import.visible.text.starting = iniciando
 
 journal.window.import.visible.text.status.unavailable = estado indisponível
 
-journal.window.import.visible.text.still.working = ainda trabalhando…
+journal.window.import.visible.text.still.working = ainda em andamento…
 
 journal.window.import.visible.text.the.zip.includes.your.settings.and = o ZIP inclui suas configurações e credenciais. os registros de processamento, os índices e caches que podem ser recriados, as travas e os arquivos temporários ficam de fora. a mesclagem mantém as configurações e as conexões do diário que recebe.
 
@@ -3884,19 +3884,19 @@ journal.window.ingest.notice.raised.named = seu diário está recusando envios d
 
 journal.window.ingest.notice.raised.unnamed = seu diário está recusando envios de um dos seus dispositivos
 
-journal.window.ingest.notice.tmux.newer = o solstone para tmux nele é mais novo que o seu diário. atualize seu diário.
+journal.window.ingest.notice.tmux.newer = o solstone for tmux nele é mais novo que o seu diário. atualize seu diário.
 
-journal.window.ingest.notice.tmux.older = o solstone para tmux nele é antigo demais para o seu diário. atualize o solstone para tmux.
+journal.window.ingest.notice.tmux.older = o solstone for tmux nele é antigo demais para o seu diário. atualize o solstone for tmux.
 
-journal.window.loading.activities = carregando as atividades…
+journal.window.loading.activities = carregando atividades…
 
-journal.window.loading.agents = carregando os agentes…
+journal.window.loading.agents = carregando agentes…
 
 journal.window.loading.backup = carregando o backup…
 
 journal.window.loading.day = carregando o dia…
 
-journal.window.loading.entities = carregando as entidades…
+journal.window.loading.entities = carregando entidades…
 
 journal.window.loading.facets = carregando as facetas…
 
@@ -3912,7 +3912,7 @@ journal.window.loading.memories = carregando as lembranças…
 
 journal.window.loading.more = carregando mais…
 
-journal.window.loading.network = carregando os dispositivos…
+journal.window.loading.network = carregando dispositivos…
 
 journal.window.loading.profile = carregando o perfil…
 
@@ -3920,11 +3920,11 @@ journal.window.loading.records = carregando os registros…
 
 journal.window.loading.search = carregando a busca…
 
-journal.window.loading.settings = carregando as configurações…
+journal.window.loading.settings = carregando configurações…
 
 journal.window.loading.sources = carregando as fontes…
 
-journal.window.loading.speakers = carregando as vozes…
+journal.window.loading.speakers = carregando vozes…
 
 journal.window.loading.stats = carregando as estatísticas…
 
@@ -3932,7 +3932,7 @@ journal.window.loading.status = carregando o estado…
 
 journal.window.loading.support = carregando o suporte…
 
-journal.window.loading.thinking = carregando as configurações do pensamento…
+journal.window.loading.thinking = carregando configurações de pensamento…
 
 journal.window.loading.threads = carregando os fios…
 
@@ -3944,15 +3944,15 @@ journal.window.local.access.consent.needed = abrir o acesso local permite que qu
 
 journal.window.local.access.heading = abra o seu diário
 
-journal.window.local.access.instruction.other = abra seu diário pelo app diário em um mac ou execute { $open_command } em um terminal.
+journal.window.local.access.instruction.other = abra seu diário pelo app do diário em um mac ou execute { $open_command } em um terminal.
 
-journal.window.local.access.instruction.windows = se este diário for seu, abra-o pelo app diário ou execute { $open_command } em um terminal.
+journal.window.local.access.instruction.windows = se este diário for seu, abra-o pelo app do diário ou execute { $open_command } em um terminal.
 
 journal.window.local.access.invalid.open = informe se o acesso local está aberto: { $slot1 } ou { $slot2 }.
 
 journal.window.local.access.link.expired = este link já foi usado ou expirou.
 
-journal.window.local.access.save.failed = não foi possível salvar sua escolha. tente novamente.
+journal.window.local.access.save.failed = não foi possível salvar sua escolha. tente novamente, por favor.
 
 journal.window.local.access.unavailable = esta escolha precisa da conexão privada do seu diário neste computador, que não está em execução agora. o acesso local continua aberto até ela voltar.
 
@@ -4077,7 +4077,7 @@ journal.window.notifications.open.device = ver este dispositivo
 
 journal.window.notifications.open.network = abrir rede
 
-journal.window.notifications.open.status = abrir estado
+journal.window.notifications.open.status = abrir o estado
 
 journal.window.notifications.open.storage = abrir as configurações de armazenamento
 

@@ -374,7 +374,7 @@ journal.window.atmosphere.reach.lead = seu diário é executado localmente. para
 
 journal.window.atmosphere.reach.sme.cta = configurar solstone.me
 
-journal.window.atmosphere.reach.sme.desc = sol pbc opera um retransmissor que não lê o que passa, para que apps Atmosphere possam chegar ao seu diário. ative uma vez no portal de serviços e ele fica pronto em todo o seu diário.
+journal.window.atmosphere.reach.sme.desc = sol pbc opera um retransmissor que não consegue ler o que passa, para que apps Atmosphere possam chegar ao seu diário. ative uma vez no portal de serviços e ele fica pronto em todo o seu diário.
 
 journal.window.atmosphere.reach.sme.notyet = solstone.me ainda não está ativo. termine de configurá-lo no portal de serviços ou use seu próprio túnel no lugar.
 
@@ -950,7 +950,7 @@ journal.window.facets.activities.response.error.detail.position.timestamp.and.ac
 
 journal.window.facets.activities.response.error.detail.removing.an.edit.needs.the.owner = remover uma edição exige o titular
 
-journal.window.facets.activities.response.error.detail.saying.who.said.a.line.needs = dizer quem disse uma fala exige o titular
+journal.window.facets.activities.response.error.detail.saying.who.said.a.line.needs = só o titular pode indicar quem disse uma fala
 
 journal.window.facets.activities.response.error.detail.separating.a.group.needs.the.owner = separar um grupo exige o titular
 
@@ -2726,9 +2726,9 @@ journal.window.shared.app.window.explanation.removing.them.from.your.backups.nex
 
 journal.window.shared.app.window.explanation.removing.them.from.your.backups.once = esses itens serão removidos dos seus backups quando você retomar o backup.
 
-journal.window.shared.app.window.explanation.then.restoring.your.journal.from.a = depois disso, restaurar seu diário de um backup não vai trazer isso de volta. seus backups continuam, com todo o resto que há neles.
+journal.window.shared.app.window.explanation.then.restoring.your.journal.from.a = depois disso, restaurar seu diário de um backup não vai trazer isso de volta. seus backups continuam lá, com todo o resto que há neles.
 
-journal.window.shared.app.window.explanation.then.restoring.your.journal.from.a.variant2 = depois disso, restaurar seu diário de um backup não vai trazer esses itens de volta. seus backups continuam, com todo o resto que há neles.
+journal.window.shared.app.window.explanation.then.restoring.your.journal.from.a.variant2 = depois disso, restaurar seu diário de um backup não vai trazer esses itens de volta. seus backups continuam lá, com todo o resto que há neles.
 
 journal.window.shared.app.window.explanation.your.journal.couldn.t.check.your = seu diário não conseguiu verificar seus backups agora há pouco, então isto os deixa como estão.
 
@@ -3546,7 +3546,7 @@ journal.window.year.source.or.date.unit.label.no.activities = nenhuma atividade
 
 journal.window.year.source.or.date.unit.label.no.experiences = nenhuma vivência
 
-journal.window.year.source.or.date.unit.label.no.location = nenhuma localização
+journal.window.year.source.or.date.unit.label.no.location = sem localização
 
 journal.window.year.source.or.date.unit.label.record = item
 
@@ -3600,7 +3600,7 @@ journal.window.year.thread.week.day.links = { $days_quantity ->
 
 journal.window.year.thread.week.range = semana de { $start_day } a { $end_day }
 
-journal.window.year.threads.show.more = mostrar mais ({ $remaining } restantes)
+journal.window.year.threads.show.more = mostrar mais (restantes: { $remaining })
 
 journal.window.year.type.labels.company.companies = empresas
 

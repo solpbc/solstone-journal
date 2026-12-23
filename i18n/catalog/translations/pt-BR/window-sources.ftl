@@ -20,7 +20,7 @@ journal.setup.drive.unsupported = seu diário não pode funcionar nesta unidade 
 
 journal.setup.name.error.invalid = digite seu nome como texto simples.
 
-journal.setup.name.error.path = digite um nome, não o caminho de um arquivo.
+journal.setup.name.error.path = digite um nome, não um caminho de arquivo.
 
 journal.setup.name.error.placeholder = digite um nome que você usa, não um rótulo genérico. seu diário usa esse nome para distinguir você das outras pessoas.
 
@@ -44,9 +44,9 @@ journal.setup.speech.unavailable = nova tentativa indisponível
 
 journal.window.handoff.sme.already.enabled.detail = o solstone.me já está ativado
 
-journal.window.handoff.sme.consent.link.prepare.failed.detail = não foi possível começar a ativar o solstone.me. tente novamente.
+journal.window.handoff.sme.consent.link.prepare.failed.detail = não foi possível iniciar a ativação do solstone.me. tente novamente.
 
-journal.window.handoff.sme.outcome.guidance.expired = o pedido não foi permitido em cerca de quinze minutos. ative o solstone.me de novo quando quiser.
+journal.window.handoff.sme.outcome.guidance.expired = a solicitação não foi permitida em cerca de quinze minutos. ative o solstone.me de novo quando quiser.
 
 journal.window.handoff.sme.outcome.guidance.local.error = este computador não conseguiu terminar de ativar o solstone.me. tente novamente.
 
@@ -66,7 +66,7 @@ journal.window.handoff.spl.outcome.guidance.malformed = A resposta do serviço n
 
 journal.window.handoff.spl.outcome.guidance.network.error = Não foi possível conectar ao serviço. Verifique o acesso à rede e tente novamente.
 
-journal.window.handoff.spl.outcome.guidance.pending = mantenha a página de aprovação aberta enquanto o pedido é concluído.
+journal.window.handoff.spl.outcome.guidance.pending = mantenha a página de aprovação aberta enquanto a solicitação é concluída.
 
 journal.window.handoff.spl.outcome.guidance.relay.identity.conflict = este diário já está configurado com uma identidade diferente. fale com o suporte para redefinir e tente novamente.
 
@@ -112,11 +112,11 @@ journal.window.shell.connecting = conectando…
 
 journal.window.shell.error.pinned.must.be.a.boolean = pinned precisa ser um booleano
 
-journal.window.shell.error.pins.request.must.be.an.object = o pedido de fixação precisa ser um objeto
+journal.window.shell.error.pins.request.must.be.an.object = a solicitação de fixação precisa ser um objeto
 
 journal.window.shell.error.that.view.can.t.be.pinned = essa visualização não pode ser fixada
 
-journal.window.shell.error.the.pins.request.could.not.be.read = não foi possível ler o pedido de fixação
+journal.window.shell.error.the.pins.request.could.not.be.read = não foi possível ler a solicitação de fixação
 
 journal.window.shell.error.unknown.view = visualização desconhecida
 
@@ -130,25 +130,25 @@ journal.window.shell.guard.authorization.revoked.detail = dispositivo pareado re
 
 journal.window.shell.guard.authorization.unavailable.detail = autorização do dispositivo pareado indisponível
 
-journal.window.shell.guard.authorization.unavailable.mac = seu diário não conseguiu verificar quais dispositivos estão pareados com ele. se continuar acontecendo, abra o terminal de administrador pelo menu do diário no app diário, no mac onde seu diário está, e execute `{ $slot1 }`.
+journal.window.shell.guard.authorization.unavailable.mac = seu diário não conseguiu verificar quais dispositivos estão pareados com ele. se continuar acontecendo, abra o terminal de administrador pelo menu do diário no app do diário, no mac onde seu diário está, e execute `{ $slot1 }`.
 
 journal.window.shell.guard.authorization.unavailable.other = seu diário não conseguiu verificar quais dispositivos estão pareados com ele. se continuar acontecendo, execute `{ $slot1 }` no computador onde seu diário está.
 
-journal.window.shell.guard.form.denied = seu diário recusou este pedido porque ele não foi enviado pelas páginas do próprio diário.
+journal.window.shell.guard.form.denied = seu diário recusou esta solicitação porque ela não foi enviada pelas páginas do próprio diário.
 
-journal.window.shell.guard.form.detail = pedidos que alteram o estado aceitam { $slot1 }
+journal.window.shell.guard.form.detail = solicitações que alteram o estado aceitam { $slot1 }
 
 journal.window.shell.guard.host.denied = o app web do seu diário só pode ser aberto em { $slot1 }, { $slot2 } ou { $slot3 } no computador onde ele está.
 
 journal.window.shell.guard.host.detail = host não permitido
 
-journal.window.shell.guard.origin.detail = pedido de origem cruzada
+journal.window.shell.guard.origin.detail = solicitação de origem cruzada
 
 journal.window.shell.guard.read.only = este diário é somente leitura.
 
-journal.window.shell.guard.site.denied = o app web do seu diário recusou este pedido porque ele veio de outro site.
+journal.window.shell.guard.site.denied = o app web do seu diário recusou esta solicitação porque ela veio de outro site.
 
-journal.window.shell.guard.site.detail = pedido entre sites
+journal.window.shell.guard.site.detail = solicitação entre sites
 
 journal.window.shell.last.message = última mensagem:
 
@@ -178,7 +178,7 @@ journal.window.shell.rail.group.runs = funcionamento
 
 journal.window.shell.rail.group.shape = organizar
 
-journal.window.shell.redirect.instruction = O redirecionamento para o URL de destino deve acontecer automaticamente: { $destination_link }. Se não acontecer, clique no link.
+journal.window.shell.redirect.instruction = O redirecionamento para a URL de destino deve acontecer automaticamente: { $destination_link }. Se não acontecer, clique no link.
 
 journal.window.shell.redirect.title = Redirecionando...
 
@@ -478,9 +478,9 @@ journal.window.sources.bluesky.trust.b2 = não se pede permissão para publicar,
 
 journal.window.sources.bluesky.trust.b3 = depois da verificação, seu diário lê os registros públicos direto no servidor da sua conta usando o identificador permanente, por isso alterar o nome de usuário ou mudar de servidor mantém seu histórico junto.
 
-journal.window.sources.bluesky.trust.b4 = o servidor da sua conta vê os pedidos públicos que seu diário faz a ele. tudo que é importado fica no seu diário, e seu diário resume esse conteúdo usando o modelo que você escolheu.
+journal.window.sources.bluesky.trust.b4 = o servidor da sua conta vê as solicitações públicas que seu diário faz a ele. tudo que é importado fica no seu diário, e seu diário resume esse conteúdo usando o modelo que você escolheu.
 
-journal.window.sources.bluesky.trust.summary = como funciona
+journal.window.sources.bluesky.trust.summary = como isso funciona
 
 journal.window.sources.bluesky.trust.surface = entrar só prova que você controla esta conta. seu diário lê publicações públicas, artigos e ações direto no servidor da sua conta e nunca publica, curte nem altera nada na sua conta. sol pbc fica fora do acesso e da sincronização.
 
@@ -576,7 +576,7 @@ journal.window.sources.catalog.sync.garmin.desc = treinos, sono e medidas do cor
 
 journal.window.sources.catalog.sync.granola.desc = notas e transcrições de reuniões do Granola
 
-journal.window.sources.catalog.sync.photos.desc = fotos que seu diário escolhe da sua biblioteca do Fotos
+journal.window.sources.catalog.sync.photos.desc = fotos que seu diário escolhe na sua biblioteca de fotos
 
 journal.window.sources.catalog.sync.plaud.desc = gravações de voz do Plaud
 
@@ -647,9 +647,9 @@ journal.window.sources.devices.scope.by.kind = { $kind ->
 journal.window.sources.devices.scope.generic = altere o que é compartilhado no app solstone nesse dispositivo.
 
 journal.window.sources.devices.unused.summary = { $quantity ->
-        [one] { $count } dispositivo sem nada adicionado ainda
-        [many] { $count } de dispositivos sem nada adicionado ainda
-       *[other] { $count } dispositivos sem nada adicionado ainda
+        [one] { $count } dispositivo ainda sem nada adicionado
+        [many] { $count } de dispositivos ainda sem nada adicionado
+       *[other] { $count } dispositivos ainda sem nada adicionado
     }
 
 journal.window.sources.discovery.device.active = em uso em { $devices }
@@ -1088,7 +1088,7 @@ journal.window.sources.email.files.option.count = { $quantity ->
        *[other] { $count } arquivos
     }
 
-journal.window.sources.email.files.option.names = só os nomes
+journal.window.sources.email.files.option.names = somente nomes
 
 journal.window.sources.email.files.option.names.desc = o nome de cada arquivo fica na mensagem dele. nada do que está dentro é lido.
 
@@ -1239,9 +1239,9 @@ journal.window.sources.email.imap.row.attention.password = seu servidor de e-mai
 journal.window.sources.email.imap.row.attention.unreachable = não foi possível conectar ao seu servidor de e-mail agora. nada novo está chegando.
 
 journal.window.sources.email.imap.runs.modal.body = { $quantity ->
-        [one] isto move { $count } mensagem de e-mail da sincronização de { $date } para a lixeira do seu diário. nada é alterado no seu servidor de e-mail. as mensagens ficam na lixeira até serem apagadas, e você pode recuperá-las até lá. mensagens excluídas não voltam numa sincronização futura.
-        [many] isto move { $count } de mensagens de e-mail da sincronização de { $date } para a lixeira do seu diário. nada é alterado no seu servidor de e-mail. as mensagens ficam na lixeira até serem apagadas, e você pode recuperá-las até lá. mensagens excluídas não voltam numa sincronização futura.
-       *[other] isto move { $count } mensagens de e-mail da sincronização de { $date } para a lixeira do seu diário. nada é alterado no seu servidor de e-mail. as mensagens ficam na lixeira até serem apagadas, e você pode recuperá-las até lá. mensagens excluídas não voltam numa sincronização futura.
+        [one] isto move { $count } mensagem de e-mail da sincronização de { $date } para a lixeira do seu diário. nada é alterado no seu servidor de e-mail. as mensagens ficam na lixeira até serem excluídas, e você pode recuperá-las até lá. mensagens excluídas não voltam numa sincronização futura.
+        [many] isto move { $count } de mensagens de e-mail da sincronização de { $date } para a lixeira do seu diário. nada é alterado no seu servidor de e-mail. as mensagens ficam na lixeira até serem excluídas, e você pode recuperá-las até lá. mensagens excluídas não voltam numa sincronização futura.
+       *[other] isto move { $count } mensagens de e-mail da sincronização de { $date } para a lixeira do seu diário. nada é alterado no seu servidor de e-mail. as mensagens ficam na lixeira até serem excluídas, e você pode recuperá-las até lá. mensagens excluídas não voltam numa sincronização futura.
     }
 
 journal.window.sources.email.imap.steady.boundary1 = excluir no seu servidor de e-mail uma mensagem que já está no diário a remove conforme sua caixa sincroniza, sem passar pela lixeira do diário. para trazer a mensagem de volta, restaure no servidor enquanto ele ainda a tiver.
@@ -1328,7 +1328,7 @@ journal.window.sources.email.microsoft.fold.revoke = desconectar remove seu aces
 
 journal.window.sources.email.microsoft.fold.scan = seu diário lê primeiro os cabeçalhos pela interface de e-mail da Microsoft, depois lê e salva só as mensagens que você escolher. nada chega ao seu diário até você escolher.
 
-journal.window.sources.email.microsoft.fold.services = se você ativar serviços opcionais operados por sol pbc, os e-mails que você importa seguem as regras de cada serviço. o backup criptografado guarda uma cópia criptografada que só você pode ler. o processamento confidencial usa hardware confidencial operado por sol pbc; o serviço não retém conteúdo, nenhuma pessoa o revisa e nada é usado para treinar. a rede privada conecta seus dispositivos e seu diário por um retransmissor que não lê o que passa. o solstone.me é um endereço e um retransmissor que não lê o que passa, para agentes aos quais você permite acesso no app de agentes.
+journal.window.sources.email.microsoft.fold.services = se você ativar serviços opcionais operados por sol pbc, os e-mails que você importa seguem as regras de cada serviço. o backup criptografado guarda uma cópia criptografada que só você pode ler. o processamento confidencial usa hardware confidencial operado por sol pbc; o serviço não retém conteúdo, nenhuma pessoa o revisa e nada é usado para treinar. a rede privada conecta seus dispositivos e seu diário por um retransmissor que não consegue ler o que passa. o solstone.me é um endereço e um retransmissor que não consegue ler o que passa, para agentes aos quais você permite acesso no app de agentes.
 
 journal.window.sources.email.microsoft.fold.storage.hardware = seu acesso da Microsoft é selado com uma chave embutida no computador que executa seu diário, por isso só abre ali, e fica de fora dos backups. se você mover ou restaurar seu diário, vai entrar de novo sem perder os e-mails que já estão no diário.
 
@@ -1353,9 +1353,9 @@ journal.window.sources.email.microsoft.row.attention.general = o Outlook precisa
 journal.window.sources.email.microsoft.row.attention.unreachable = não foi possível conectar ao Outlook agora. nada novo está chegando.
 
 journal.window.sources.email.microsoft.runs.modal.body = { $quantity ->
-        [one] isto move { $count } mensagem de e-mail da sincronização de { $date } para a lixeira do seu diário. nada é alterado no Outlook. as mensagens ficam na lixeira até serem apagadas, e você pode recuperá-las até lá. mensagens excluídas não voltam numa sincronização futura.
-        [many] isto move { $count } de mensagens de e-mail da sincronização de { $date } para a lixeira do seu diário. nada é alterado no Outlook. as mensagens ficam na lixeira até serem apagadas, e você pode recuperá-las até lá. mensagens excluídas não voltam numa sincronização futura.
-       *[other] isto move { $count } mensagens de e-mail da sincronização de { $date } para a lixeira do seu diário. nada é alterado no Outlook. as mensagens ficam na lixeira até serem apagadas, e você pode recuperá-las até lá. mensagens excluídas não voltam numa sincronização futura.
+        [one] isto move { $count } mensagem de e-mail da sincronização de { $date } para a lixeira do seu diário. nada é alterado no Outlook. as mensagens ficam na lixeira até serem excluídas, e você pode recuperá-las até lá. mensagens excluídas não voltam numa sincronização futura.
+        [many] isto move { $count } de mensagens de e-mail da sincronização de { $date } para a lixeira do seu diário. nada é alterado no Outlook. as mensagens ficam na lixeira até serem excluídas, e você pode recuperá-las até lá. mensagens excluídas não voltam numa sincronização futura.
+       *[other] isto move { $count } mensagens de e-mail da sincronização de { $date } para a lixeira do seu diário. nada é alterado no Outlook. as mensagens ficam na lixeira até serem excluídas, e você pode recuperá-las até lá. mensagens excluídas não voltam numa sincronização futura.
     }
 
 journal.window.sources.email.microsoft.sign.in = entrar com a Microsoft
@@ -1396,7 +1396,7 @@ journal.window.sources.email.microsoft.waiting.code.switch = não houve redireci
 
 journal.window.sources.email.oauth.attention.alert = seu acesso de e-mail precisa ser renovado. entre de novo para retomar a sincronização; as mensagens que já estão no seu diário continuam lá.
 
-journal.window.sources.email.oauth.attention.signin = entrar de novo
+journal.window.sources.email.oauth.attention.signin = entrar novamente
 
 journal.window.sources.email.oauth.cancel = cancelar o acesso
 
@@ -1424,7 +1424,7 @@ journal.window.sources.email.oauth.paste.label = endereço de acesso do seu nave
 
 journal.window.sources.email.oauth.paste.placeholder = http://127.0.0.1:... ou app.solstone:/callback?...
 
-journal.window.sources.email.oauth.paste.submit = concluir acesso
+journal.window.sources.email.oauth.paste.submit = concluir o acesso
 
 journal.window.sources.email.oauth.paste.summary = não houve redirecionamento de volta? cole o endereço de acesso
 
@@ -1513,9 +1513,9 @@ journal.window.sources.email.row.scanning = analisando cabeçalhos: { $checked }
 journal.window.sources.email.row.scanning.empty = analisando cabeçalhos. nenhum corpo de mensagem foi lido ainda.
 
 journal.window.sources.email.runs.modal.body = { $quantity ->
-        [one] isto move { $count } mensagem de e-mail da sincronização de { $date } para a lixeira do seu diário. nada é alterado no Gmail. as mensagens ficam na lixeira até serem apagadas, e você pode recuperá-las até lá. mensagens excluídas não voltam numa sincronização futura.
-        [many] isto move { $count } de mensagens de e-mail da sincronização de { $date } para a lixeira do seu diário. nada é alterado no Gmail. as mensagens ficam na lixeira até serem apagadas, e você pode recuperá-las até lá. mensagens excluídas não voltam numa sincronização futura.
-       *[other] isto move { $count } mensagens de e-mail da sincronização de { $date } para a lixeira do seu diário. nada é alterado no Gmail. as mensagens ficam na lixeira até serem apagadas, e você pode recuperá-las até lá. mensagens excluídas não voltam numa sincronização futura.
+        [one] isto move { $count } mensagem de e-mail da sincronização de { $date } para a lixeira do seu diário. nada é alterado no Gmail. as mensagens ficam na lixeira até serem excluídas, e você pode recuperá-las até lá. mensagens excluídas não voltam numa sincronização futura.
+        [many] isto move { $count } de mensagens de e-mail da sincronização de { $date } para a lixeira do seu diário. nada é alterado no Gmail. as mensagens ficam na lixeira até serem excluídas, e você pode recuperá-las até lá. mensagens excluídas não voltam numa sincronização futura.
+       *[other] isto move { $count } mensagens de e-mail da sincronização de { $date } para a lixeira do seu diário. nada é alterado no Gmail. as mensagens ficam na lixeira até serem excluídas, e você pode recuperá-las até lá. mensagens excluídas não voltam numa sincronização futura.
     }
 
 journal.window.sources.email.runs.modal.confirm = { $quantity ->
@@ -1544,7 +1544,7 @@ journal.window.sources.email.runs.receipt.recovered = mensagens recuperadas da l
 
 journal.window.sources.email.runs.summary = sincronizações anteriores
 
-journal.window.sources.email.scan.cancel = cancelar análise
+journal.window.sources.email.scan.cancel = cancelar a análise
 
 journal.window.sources.email.scan.heading = analisando os cabeçalhos da sua caixa de e-mail
 
@@ -1604,7 +1604,7 @@ journal.window.sources.email.steady.fact.files = arquivos anexados
 
 journal.window.sources.email.steady.fact.files.history = arquivos em e-mails mais antigos
 
-journal.window.sources.email.steady.fact.files.history.sub = dos mais recentes para os mais antigos
+journal.window.sources.email.steady.fact.files.history.sub = mais recentes primeiro
 
 journal.window.sources.email.steady.fact.files.history.value = { $done } de { $total } mensagens verificadas
 
@@ -1934,7 +1934,7 @@ journal.window.sources.folders.photos.kind.modal.to.personal.nodevice = mudar pa
 
 journal.window.sources.folders.photos.kind.personal.desc = principalmente fotos suas, como um backup da câmera ou uma pasta de viagem. fotos com data entram, enquanto capturas de tela, vídeos e quase duplicatas ficam de fora.
 
-journal.window.sources.folders.photos.kind.personal.title = coleção de fotos pessoais
+journal.window.sources.folders.photos.kind.personal.title = coleção pessoal de fotos
 
 journal.window.sources.folders.photos.kind.updating = atualizando os números…
 
@@ -1954,7 +1954,7 @@ journal.window.sources.folders.photos.off.heading = as fotos da pasta estão des
 
 journal.window.sources.folders.photos.originals.choose.desc = por padrão, seu diário salva uma cópia pequena de cada foto. ative isto para salvar também os arquivos originais JPEG, PNG, WebP ou GIF de até 64 MB das fotos escolhidas. seus originais ficam nesta pasta de qualquer forma.
 
-journal.window.sources.folders.photos.originals.choose.label = guardar os arquivos originais das fotos
+journal.window.sources.folders.photos.originals.choose.label = manter os arquivos originais das fotos
 
 journal.window.sources.folders.photos.originals.heading = tamanho do arquivo de foto
 
@@ -2050,7 +2050,7 @@ journal.window.sources.folders.photos.review.meta.offline = unidade offline
 
 journal.window.sources.folders.photos.review.meta.unavailable = indisponível
 
-journal.window.sources.folders.photos.review.show.more = mostrar mais (faltam { $remaining })
+journal.window.sources.folders.photos.review.show.more = mostrar mais (restantes: { $remaining })
 
 journal.window.sources.folders.photos.review.tab.all = todas as separadas ({ $count })
 
@@ -2284,7 +2284,7 @@ journal.window.sources.ha.error.selection = escolha de novo a sua pessoa. seu di
 
 journal.window.sources.ha.error.storage = seu diário não conseguiu ler nem salvar a conexão. verifique o espaço e as permissões na unidade do diário.
 
-journal.window.sources.ha.error.tracker = esta pessoa não tem rastreador. ligue um a ela no Home Assistant para salvar chegadas e saídas.
+journal.window.sources.ha.error.tracker = esta pessoa não tem rastreador. associe um a ela no Home Assistant para salvar chegadas e saídas.
 
 journal.window.sources.ha.error.trust = escolha HTTPS ou confirme que você confia nesta rede doméstica.
 
@@ -2292,7 +2292,7 @@ journal.window.sources.ha.error.unsupported = seu diário não conseguiu confirm
 
 journal.window.sources.ha.example = use o endereço que você abre em casa, incluindo http:// ou https:// e a porta. tanto este dispositivo quanto seu diário precisam conseguir acessá-lo.
 
-journal.window.sources.ha.finish = concluir o acesso
+journal.window.sources.ha.finish = concluir a entrada
 
 journal.window.sources.ha.grant = entre pela sua rede doméstica. o Home Assistant dá ao seu diário o mesmo acesso que você tem, incluindo o controle de dispositivos. seu diário usa esse acesso para ler o Home Assistant, nunca para controlar dispositivos.
 
@@ -2518,7 +2518,7 @@ journal.window.sources.photos.attention.access.nodevice = o acesso às fotos est
 
 journal.window.sources.photos.attention.album = seu diário não conseguiu confirmar quais fotos você tirou em { $device }, por isso a sincronização de fotos parou, para não correr o risco de deixar fotos suas de fora. procure uma atualização do solstone.
 
-journal.window.sources.photos.attention.album.nodevice = seu diário não conseguiu confirmar quais fotos você tirou, por isso a sincronização de fotos parou, para não correr o risco de deixar fotos suas de fora. procure uma atualização do solstone.
+journal.window.sources.photos.attention.album.nodevice = seu diário não conseguiu confirmar quais fotos você tirou, então a sincronização de fotos parou em vez de correr o risco de deixar fotos suas de fora. verifique se há uma atualização do solstone.
 
 journal.window.sources.photos.attention.restricted = o acesso às fotos em { $device } está desativado por uma restrição do dispositivo, por isso nenhuma foto nova chega dele. as fotos que já estão no seu diário continuam lá.
 
@@ -2616,7 +2616,7 @@ journal.window.sources.photos.choose.summary.noearliest = análise de { $total }
 
 journal.window.sources.photos.devices.multi = { $devices }
 
-journal.window.sources.photos.error.action = isso não deu certo. tente novamente.
+journal.window.sources.photos.error.action = não foi possível concluir isso. tente novamente.
 
 journal.window.sources.photos.error.load = isto não carregou.
 
@@ -2889,9 +2889,9 @@ journal.window.sources.photos.transfer.pending = aguardando a decisão do seu di
 journal.window.sources.photos.transfer.received = cópias que seu diário recebeu das datas escolhidas
 
 journal.window.sources.photos.trash.modal.body = { $quantity ->
-        [one] esta foto sai do seu diário agora e espera na lixeira até ser apagada. você pode recuperar a foto até lá. isto move a foto, a análise dela e a localização, se houver. as atividades feitas a partir dela deixam de incluí-la agora, e os textos gerados do dia e da semana dela saem da busca. depois, seu diário escreve esses textos de novo a partir do que resta, com o pensamento que você escolheu. as entidades que você acompanha continuam, e o que seu diário escreveu sobre elas ainda pode mencionar a foto. nada é alterado na sua biblioteca de fotos. uma foto excluída não volta numa sincronização futura.
-        [many] estas fotos saem do seu diário agora e esperam na lixeira até serem apagadas. você pode recuperar as fotos até lá. isto move cada foto, a análise dela e a localização, se houver. as atividades feitas a partir delas deixam de incluí-las agora, e os textos gerados dos dias e das semanas delas saem da busca. depois, seu diário escreve esses textos de novo a partir do que resta, com o pensamento que você escolheu. as entidades que você acompanha continuam, e o que seu diário escreveu sobre elas ainda pode mencionar as fotos. nada é alterado na sua biblioteca de fotos. fotos excluídas não voltam numa sincronização futura.
-       *[other] estas fotos saem do seu diário agora e esperam na lixeira até serem apagadas. você pode recuperar as fotos até lá. isto move cada foto, a análise dela e a localização, se houver. as atividades feitas a partir delas deixam de incluí-las agora, e os textos gerados dos dias e das semanas delas saem da busca. depois, seu diário escreve esses textos de novo a partir do que resta, com o pensamento que você escolheu. as entidades que você acompanha continuam, e o que seu diário escreveu sobre elas ainda pode mencionar as fotos. nada é alterado na sua biblioteca de fotos. fotos excluídas não voltam numa sincronização futura.
+        [one] esta foto sai do seu diário agora e espera na lixeira até ser excluída. você pode recuperar a foto até lá. isto move a foto, a análise dela e a localização, se houver. as atividades feitas a partir dela deixam de incluí-la agora, e os textos gerados do dia e da semana dela saem da busca. depois, seu diário escreve esses textos de novo a partir do que resta, com o pensamento que você escolheu. as entidades que você acompanha continuam lá, e o que seu diário escreveu sobre elas ainda pode mencionar a foto. nada é alterado na sua biblioteca de fotos. uma foto excluída não volta numa sincronização futura.
+        [many] estas fotos saem do seu diário agora e esperam na lixeira até serem excluídas. você pode recuperar as fotos até lá. isto move cada foto, a análise dela e a localização, se houver. as atividades feitas a partir delas deixam de incluí-las agora, e os textos gerados dos dias e das semanas delas saem da busca. depois, seu diário escreve esses textos de novo a partir do que resta, com o pensamento que você escolheu. as entidades que você acompanha continuam lá, e o que seu diário escreveu sobre elas ainda pode mencionar as fotos. nada é alterado na sua biblioteca de fotos. fotos excluídas não voltam numa sincronização futura.
+       *[other] estas fotos saem do seu diário agora e esperam na lixeira até serem excluídas. você pode recuperar as fotos até lá. isto move cada foto, a análise dela e a localização, se houver. as atividades feitas a partir delas deixam de incluí-las agora, e os textos gerados dos dias e das semanas delas saem da busca. depois, seu diário escreve esses textos de novo a partir do que resta, com o pensamento que você escolheu. as entidades que você acompanha continuam lá, e o que seu diário escreveu sobre elas ainda pode mencionar as fotos. nada é alterado na sua biblioteca de fotos. fotos excluídas não voltam numa sincronização futura.
     }
 
 journal.window.sources.photos.trash.modal.confirm = mover para a lixeira
@@ -3086,7 +3086,7 @@ journal.window.sources.syncs.action.open = abrir { $source }
 
 journal.window.sources.syncs.action.reconnect = reconectar
 
-journal.window.sources.syncs.action.sign.in.again = entrar de novo
+journal.window.sources.syncs.action.sign.in.again = entrar novamente
 
 journal.window.sources.syncs.empty.hint = { $plaud } e { $granola } aparecem aqui quando conectados nas configurações.
 
@@ -3122,7 +3122,7 @@ journal.window.sources.waiting.count = { $quantity ->
        *[other] { $count } itens
     }
 
-journal.window.sources.waiting.heading = esperando você
+journal.window.sources.waiting.heading = aguardando você
 
 journal.window.sources.waiting.heading.active = em andamento
 
@@ -3172,7 +3172,7 @@ journal.window.tiles.action.close = fechar
 
 journal.window.tiles.action.copied = copiado
 
-journal.window.tiles.action.copy.prompt = copiar prompt
+journal.window.tiles.action.copy.prompt = copiar o prompt
 
 journal.window.tiles.action.more.aria = mais ações para { $name }
 
@@ -3300,7 +3300,7 @@ journal.window.tiles.err.registrycorrupt = seu diário não conseguiu ler a list
 
 journal.window.tiles.err.reservedpath = este tile usa um caminho de arquivo reservado, por isso não foi adicionado.
 
-journal.window.tiles.err.sessionlimit = há tiles demais abertos no seu diário. feche um que não esteja usando ou tente novamente mais tarde.
+journal.window.tiles.err.sessionlimit = há tiles demais abertos no seu diário. feche um que você não esteja usando, ou tente novamente mais tarde.
 
 journal.window.tiles.err.sessionnotfound = esta visualização do tile terminou. abra o tile de novo para continuar.
 
@@ -3344,7 +3344,7 @@ journal.window.tiles.origin.atproto.handle = de @{ $handle }
 
 journal.window.tiles.origin.atproto.nohandle = um tile público
 
-journal.window.tiles.origin.file = adicionado a partir de um arquivo
+journal.window.tiles.origin.file = adicionado de um arquivo
 
 journal.window.tiles.origin.file.named = adicionado a partir de { $filename }
 
@@ -3430,7 +3430,7 @@ journal.window.tiles.update.action.apply = atualizar
 
 journal.window.tiles.update.action.dismiss = dispensar
 
-journal.window.tiles.update.banner = há uma versão mais nova disponível. nada é alterado até você atualizar. suas configurações salvas continuam.
+journal.window.tiles.update.banner = há uma versão mais nova disponível. nada é alterado até você atualizar. suas configurações salvas continuam lá.
 
 journal.window.tiles.update.file.loaded = uma versão mais nova de { $name } foi carregada. escolha atualizar quando quiser.
 

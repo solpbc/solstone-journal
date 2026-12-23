@@ -8,7 +8,7 @@ journal.setup.doctor.silent = doctor não informou progresso por { $seconds } s
 
 journal.setup.doctor.timeout = doctor esgotou o tempo após { $seconds } s
 
-journal.setup.doctor.unreadable = falha ao analisar o JSON do doctor
+journal.setup.doctor.unreadable = falha ao interpretar o JSON do doctor
 
 journal.setup.mark.error = não foi possível carregar a marca do seu diário. tente novamente.
 
@@ -75,7 +75,7 @@ journal.window.calendar.note.when.time = Quando: { $date }, { $time }
 
 journal.window.calendar.note.when.time.zoned = Quando: { $date }, { $time } ({ $zone })
 
-journal.window.calendar.note.where = Onde: { $location }
+journal.window.calendar.note.where = Local: { $location }
 
 journal.window.export.action.prepare.full = preparar cópia completa
 
@@ -91,7 +91,7 @@ journal.window.export.breakdown.col.status = nesta cópia
 
 journal.window.export.breakdown.counting = contando…
 
-journal.window.export.breakdown.external.note = as fontes em que você escolheu não manter os arquivos de origem contêm o que seu diário extraiu, junto com referências.
+journal.window.export.breakdown.external.note = as fontes em que você escolheu não manter os arquivos originais contêm o que seu diário extraiu, junto com referências.
 
 journal.window.export.breakdown.intro = este detalhamento usa as mesmas verificações de processamento da liberação de espaço de mídia. nada que ainda esteja em processamento, que tenha falhado ou que não tenha um resultado de processamento confirmado (uma transcrição, uma descrição ou uma gravação vazia confirmada) fica de fora.
 
@@ -107,7 +107,7 @@ journal.window.export.breakdown.processed.title = áudio e vídeo processados (i
 
 journal.window.export.breakdown.rest.note = { $files } · nunca ficam de fora
 
-journal.window.export.breakdown.rest.title = todo o restante: transcrições, resumos, fotos, arquivos de origem de importação mantidos, configurações e credenciais
+journal.window.export.breakdown.rest.title = todo o restante: transcrições, resumos, fotos, arquivos originais de importação mantidos, configurações e credenciais
 
 journal.window.export.breakdown.status.backup = só no backup
 
@@ -205,9 +205,9 @@ journal.window.export.err.generic.title = não foi possível preparar esta cópi
 
 journal.window.export.err.no.space.action = escolher sem mídia processada
 
-journal.window.export.err.no.space.macos = a cópia incompleta foi removida e o espaço foi liberado. tente uma cópia sem mídia processada ou exporte direto para um disco externo pelo terminal de administrador do app diário no seu mac.
+journal.window.export.err.no.space.macos = a cópia incompleta foi removida e o espaço foi liberado. tente uma cópia sem mídia processada ou exporte direto para um disco externo pelo terminal de administrador do app do diário no seu mac.
 
-journal.window.export.err.no.space.macos.light = a cópia incompleta foi removida e o espaço foi liberado. libere espaço no { $drive } ou exporte direto para um disco externo pelo terminal de administrador do app diário no seu mac.
+journal.window.export.err.no.space.macos.light = a cópia incompleta foi removida e o espaço foi liberado. libere espaço no { $drive } ou exporte direto para um disco externo pelo terminal de administrador do app do diário no seu mac.
 
 journal.window.export.err.no.space.other = a cópia incompleta foi removida e o espaço foi liberado. tente uma cópia sem mídia processada ou exporte direto para um disco externo por um terminal no computador do seu diário.
 
@@ -257,7 +257,7 @@ journal.window.export.mode.light.label = sem mídia processada
 
 journal.window.export.mode.light.restore = você não vai poder reproduzir nem reprocessar o áudio e o vídeo omitidos, a menos que também os tenha no seu backup.
 
-journal.window.export.mode.light.summary = mantém cada transcrição, resumo, entidade, faceta, foto, arquivo de origem de importação guardado, importação que não é mídia, gravação não processada ou com falha, além das suas configurações e credenciais.
+journal.window.export.mode.light.summary = mantém cada transcrição, resumo, entidade, faceta, foto, arquivo original de importação guardado, importação que não é mídia, gravação não processada ou com falha, além das suas configurações e credenciais.
 
 journal.window.export.mode.measuring = medindo…
 
@@ -353,7 +353,7 @@ journal.window.export.sized.ago = medido há { $minutes } min · { $days } · { 
 
 journal.window.export.sized.just.now = medido agora há pouco · { $days } · { $files }
 
-journal.window.export.space.both.macos = o { $drive } tem { $free } livres. preparar até a cópia menor exige cerca de { $light }. libere espaço no { $drive } ou exporte direto para um disco externo pelo terminal de administrador do app diário no seu mac.
+journal.window.export.space.both.macos = o { $drive } tem { $free } livres. preparar até a cópia menor exige cerca de { $light }. libere espaço no { $drive } ou exporte direto para um disco externo pelo terminal de administrador do app do diário no seu mac.
 
 journal.window.export.space.both.other = o { $drive } tem { $free } livres. preparar até a cópia menor exige cerca de { $light }. libere espaço no { $drive } ou exporte direto para um disco externo por um terminal no computador do seu diário.
 
@@ -361,7 +361,7 @@ journal.window.export.space.both.title = não há espaço livre suficiente no { 
 
 journal.window.export.space.choose.another = escolher outro local
 
-journal.window.export.space.cli.macos = no menu journal do app diário, no mac onde seu diário é executado, escolha abrir terminal de administrador e execute (isso grava direto no disco externo, sem preparar uma segunda cópia no computador do seu diário):
+journal.window.export.space.cli.macos = no menu journal do app do diário, no mac onde seu diário é executado, escolha abrir terminal de administrador e execute (isso grava direto no disco externo, sem preparar uma segunda cópia no computador do seu diário):
 
 journal.window.export.space.cli.other = em um terminal no computador onde seu diário é executado, execute (isso grava direto no disco externo, sem preparar uma segunda cópia no computador do seu diário):
 
@@ -383,7 +383,7 @@ journal.window.export.space.ok = { $drive }: { $free } livres · preparar esta c
 
 journal.window.export.space.switch.light = mudar para sem mídia processada
 
-journal.window.export.space.tight.macos = preparar uma cópia completa exige cerca de { $needed } no { $drive }, e há { $free } livres. você pode preparar aqui uma cópia sem mídia processada ({ $light }) ou gravar uma cópia completa direto em um disco externo pelo terminal de administrador do app diário no seu mac.
+journal.window.export.space.tight.macos = preparar uma cópia completa exige cerca de { $needed } no { $drive }, e há { $free } livres. você pode preparar aqui uma cópia sem mídia processada ({ $light }) ou gravar uma cópia completa direto em um disco externo pelo terminal de administrador do app do diário no seu mac.
 
 journal.window.export.space.tight.other = preparar uma cópia completa exige cerca de { $needed } no { $drive }, e há { $free } livres. você pode preparar aqui uma cópia sem mídia processada ({ $light }) ou gravar uma cópia completa direto em um disco externo por um terminal no computador do seu diário.
 
@@ -966,9 +966,9 @@ journal.window.health.integrity.action.finish.check = concluir verificação
 
 journal.window.health.integrity.action.run.check.now = executar verificação agora
 
-journal.window.health.integrity.action.verify.originals = verificar arquivos de origem
+journal.window.health.integrity.action.verify.originals = verificar arquivos originais
 
-journal.window.health.integrity.action.verifying.originals = verificando arquivos de origem…
+journal.window.health.integrity.action.verifying.originals = verificando arquivos originais…
 
 journal.window.health.integrity.action.working = em andamento…
 
@@ -986,7 +986,7 @@ journal.window.health.integrity.badge.unavailable = indisponível
 
 journal.window.health.integrity.check.failed = não foi possível executar a verificação de integridade agora. tente novamente.
 
-journal.window.health.integrity.coverage.body = verifica as configurações, os registros de entidades e facetas desativadas, as definições de facetas, os arquivos de transcrição e de registro salvos, linha por linha, o estado do índice de busca, os arquivos de entrada separados, o espaço em disco e se os arquivos de origem esperados estão presentes e não estão vazios. execute "verificar arquivos de origem" para conferir os checksums salvos no disco.
+journal.window.health.integrity.coverage.body = verifica as configurações, os registros de entidades e facetas desativadas, as definições de facetas, os arquivos de transcrição e de registro salvos, linha por linha, o estado do índice de busca, os arquivos de entrada separados, o espaço em disco e se os arquivos originais esperados estão presentes e não estão vazios. execute "verificar arquivos originais" para conferir os checksums salvos no disco.
 
 journal.window.health.integrity.coverage.trigger = o que esta verificação abrange
 
@@ -1019,9 +1019,9 @@ journal.window.health.integrity.facets.title =
 
 journal.window.health.integrity.finding.checksum.mismatch.body.import = este arquivo de importação preservado não corresponde mais ao checksum salvo quando ele chegou. restaure uma cópia a partir do backup ou importe o arquivo de origem novamente.
 
-journal.window.health.integrity.finding.checksum.mismatch.body.segment = este arquivo de origem não corresponde mais ao checksum salvo quando ele chegou. restaure uma cópia a partir do backup, se você tiver uma, ou mova o arquivo alterado para a lixeira, mantendo intactos a transcrição ou o texto salvo.
+journal.window.health.integrity.finding.checksum.mismatch.body.segment = este arquivo original não corresponde mais ao checksum salvo quando ele chegou. restaure uma cópia a partir do backup, se você tiver uma, ou mova o arquivo alterado para a lixeira, mantendo intactos a transcrição ou o texto salvo.
 
-journal.window.health.integrity.finding.checksum.mismatch.title = arquivo de origem alterado no disco
+journal.window.health.integrity.finding.checksum.mismatch.title = arquivo original alterado no disco
 
 journal.window.health.integrity.finding.damaged.core.body.config = não foi possível ler corretamente o arquivo principal de configurações do seu diário. restaure-o a partir de um backup, se você tiver um.
 
@@ -1102,17 +1102,17 @@ journal.window.health.integrity.finding.low.disk.title = o espaço onde seu diá
 
 journal.window.health.integrity.finding.missing.original.action = registrar como ausente
 
-journal.window.health.integrity.finding.missing.original.body = este arquivo de origem não está no disco e nenhuma remoção foi registrada. a transcrição ou o texto salvo continua intacto.
+journal.window.health.integrity.finding.missing.original.body = este arquivo original não está no disco e nenhuma remoção foi registrada. a transcrição ou o texto salvo continua intacto.
 
 journal.window.health.integrity.finding.missing.original.confirm.action = registrar como ausente
 
-journal.window.health.integrity.finding.missing.original.confirm.body = isso remove o alerta desta entrada e registra que o arquivo de origem está ausente no disco. a transcrição ou o texto salvo continua intacto, e o armazenamento ainda o conta como ausente, sem registro de exclusão.
+journal.window.health.integrity.finding.missing.original.confirm.body = isso remove o alerta desta entrada e registra que o arquivo original está ausente no disco. a transcrição ou o texto salvo continua intacto, e o armazenamento ainda o conta como ausente, sem registro de exclusão.
 
-journal.window.health.integrity.finding.missing.original.confirm.title = registrar este arquivo de origem como ausente?
+journal.window.health.integrity.finding.missing.original.confirm.title = registrar este arquivo original como ausente?
 
-journal.window.health.integrity.finding.missing.original.done = arquivo de origem registrado como ausente.
+journal.window.health.integrity.finding.missing.original.done = arquivo original registrado como ausente.
 
-journal.window.health.integrity.finding.missing.original.title = arquivo de origem ausente sem registro de exclusão
+journal.window.health.integrity.finding.missing.original.title = arquivo original ausente sem registro de exclusão
 
 journal.window.health.integrity.finding.quarantined.ingest.body = seu diário separou este arquivo de entrada porque não foi possível colocá-lo no lugar automaticamente. baixe uma cópia para examiná-lo ou mova-o para a lixeira.
 
@@ -1162,15 +1162,15 @@ journal.window.health.integrity.finding.search.title.rebuild = não foi possíve
 
 journal.window.health.integrity.finding.search.title.repeated.rebuild = a busca precisou ser reconstruída mais de uma vez nesta semana
 
-journal.window.health.integrity.finding.trash.original.action = mover o arquivo de origem para a lixeira
+journal.window.health.integrity.finding.trash.original.action = mover o arquivo original para a lixeira
 
 journal.window.health.integrity.finding.trash.original.confirm.action = mover para a lixeira
 
 journal.window.health.integrity.finding.trash.original.confirm.body = isso move { $file } para a lixeira, de onde você pode recuperá-lo até a data em que será apagado. a transcrição ou o texto salvo continua intacto.
 
-journal.window.health.integrity.finding.trash.original.confirm.title = mover o arquivo de origem para a lixeira?
+journal.window.health.integrity.finding.trash.original.confirm.title = mover o arquivo original para a lixeira?
 
-journal.window.health.integrity.finding.trash.original.done = arquivo de origem movido para a lixeira.
+journal.window.health.integrity.finding.trash.original.done = arquivo original movido para a lixeira.
 
 journal.window.health.integrity.finding.undeclared.facet.action.add = adicionar às configurações
 
@@ -1178,13 +1178,13 @@ journal.window.health.integrity.finding.undeclared.facet.action.trash = mover pa
 
 journal.window.health.integrity.finding.undeclared.facet.added = "{ $facet }" foi adicionada às configurações.
 
-journal.window.health.integrity.finding.undeclared.facet.confirm.body = isso move a faceta "{ $facet }" e tudo o que está salvo nela para a lixeira. suas transcrições diárias e os arquivos de origem continuam intactos, e você pode recuperá-la da lixeira até a data em que será apagada.
+journal.window.health.integrity.finding.undeclared.facet.confirm.body = isso move a faceta "{ $facet }" e tudo o que está salvo nela para a lixeira. suas transcrições diárias e os arquivos originais continuam intactos, e você pode recuperá-la da lixeira até a data em que será apagada.
 
 journal.window.health.integrity.finding.undeclared.facet.confirm.title = mover "{ $facet }" para a lixeira?
 
 journal.window.health.integrity.finding.undeclared.facet.trashed = "{ $facet }" foi movida para a lixeira.
 
-journal.window.health.integrity.finding.zero.byte.body = este arquivo de origem tem 0 bytes no disco e não pode ser aberto nem reproduzido. movê-lo para a lixeira mantém intactos a transcrição ou o texto salvo.
+journal.window.health.integrity.finding.zero.byte.body = este arquivo original tem 0 bytes no disco e não pode ser aberto nem reproduzido. movê-lo para a lixeira mantém intactos a transcrição ou o texto salvo.
 
 journal.window.health.integrity.finding.zero.byte.title = arquivo de mídia original vazio
 
@@ -1246,9 +1246,9 @@ journal.window.health.integrity.headline.needs.attention.unreadable =
 
 journal.window.health.integrity.headline.not.checked = nenhuma verificação de integridade foi executada ainda.
 
-journal.window.health.integrity.headline.ok.checksums.full = os itens do seu diário parecem intactos, e os arquivos de origem verificados correspondem.
+journal.window.health.integrity.headline.ok.checksums.full = os itens do seu diário parecem intactos, e os arquivos originais verificados correspondem.
 
-journal.window.health.integrity.headline.ok.checksums.partial = os itens do seu diário parecem intactos, e os arquivos de origem verificados correspondem.
+journal.window.health.integrity.headline.ok.checksums.partial = os itens do seu diário parecem intactos, e os arquivos originais verificados correspondem.
 
 journal.window.health.integrity.headline.ok.routine = os itens do seu diário parecem intactos.
 
@@ -1262,7 +1262,7 @@ journal.window.health.integrity.link.open.facets = abrir configurações de face
 
 journal.window.health.integrity.link.open.import = abrir importação
 
-journal.window.health.integrity.link.open.storage = abrir configurações de armazenamento
+journal.window.health.integrity.link.open.storage = abrir as configurações de armazenamento
 
 journal.window.health.integrity.loading = verificando a integridade do diário…
 
@@ -1345,64 +1345,64 @@ journal.window.health.integrity.meta.incomplete.unreadable =
 
 journal.window.health.integrity.older.missing.bulk.action = registrar todos como ausentes
 
-journal.window.health.integrity.older.missing.bulk.confirm.body = isso registra esses arquivos de origem ausentes mais antigos para que não apareçam mais nesta lista. as transcrições ou os textos salvos continuam intactos, e o armazenamento ainda os conta como ausentes, sem registro de exclusão.
+journal.window.health.integrity.older.missing.bulk.confirm.body = isso registra esses arquivos originais ausentes mais antigos para que não apareçam mais nesta lista. as transcrições ou os textos salvos continuam intactos, e o armazenamento ainda os conta como ausentes, sem registro de exclusão.
 
 journal.window.health.integrity.older.missing.bulk.confirm.title =
     { $quantity ->
-        [one] registrar { $count } arquivo de origem mais antigo como ausente?
-        [many] registrar todos os { $count } de arquivos de origem mais antigos como ausentes?
-       *[other] registrar todos os { $count } arquivos de origem mais antigos como ausentes?
+        [one] registrar { $count } arquivo original mais antigo como ausente?
+        [many] registrar todos os { $count } de arquivos originais mais antigos como ausentes?
+       *[other] registrar todos os { $count } arquivos originais mais antigos como ausentes?
     }
 
-journal.window.health.integrity.older.missing.bulk.done = arquivos de origem ausentes mais antigos registrados.
+journal.window.health.integrity.older.missing.bulk.done = arquivos originais ausentes mais antigos registrados.
 
-journal.window.health.integrity.older.missing.one.confirm.body = isso registra este arquivo de origem ausente mais antigo para que não apareça mais nesta lista. a transcrição ou o texto salvo continua intacto, e o armazenamento ainda o conta como ausente, sem registro de exclusão.
+journal.window.health.integrity.older.missing.one.confirm.body = isso registra este arquivo original ausente mais antigo para que não apareça mais nesta lista. a transcrição ou o texto salvo continua intacto, e o armazenamento ainda o conta como ausente, sem registro de exclusão.
 
 journal.window.health.integrity.older.missing.summary =
     { $quantity ->
-        [one] { $count } entrada mais antiga está sem o arquivo de origem, de antes de os registros de exclusão serem guardados.
-        [many] { $count } de entradas mais antigas estão sem os arquivos de origem, de antes de os registros de exclusão serem guardados.
-       *[other] { $count } entradas mais antigas estão sem os arquivos de origem, de antes de os registros de exclusão serem guardados.
+        [one] { $count } entrada mais antiga está sem o arquivo original, de antes de os registros de exclusão serem guardados.
+        [many] { $count } de entradas mais antigas estão sem os arquivos originais, de antes de os registros de exclusão serem guardados.
+       *[other] { $count } entradas mais antigas estão sem os arquivos originais, de antes de os registros de exclusão serem guardados.
     }
 
 journal.window.health.integrity.older.missing.trigger = revisar a lista dos mais antigos
 
 journal.window.health.integrity.scope.checksums.full =
     { $quantity ->
-        [one] checksum salvo verificado em { $verified } arquivo de origem guardado · { $when }.
-        [many] checksums salvos verificados em { $verified } de arquivos de origem guardados · { $when }.
-       *[other] checksums salvos verificados em { $verified } arquivos de origem guardados · { $when }.
+        [one] checksum salvo verificado em { $verified } arquivo original guardado · { $when }.
+        [many] checksums salvos verificados em { $verified } de arquivos originais guardados · { $when }.
+       *[other] checksums salvos verificados em { $verified } arquivos originais guardados · { $when }.
     }
 
 journal.window.health.integrity.scope.checksums.incomplete =
     { $total_quantity ->
-        [one] { $verified } de { $total } arquivo de origem guardado verificado antes de parar · { $when }. não foi possível terminar de verificar todos os arquivos de origem guardados de uma só vez.
-        [many] { $verified } de { $total } de arquivos de origem guardados verificados antes de parar · { $when }. não foi possível terminar de verificar todos os arquivos de origem guardados de uma só vez.
-       *[other] { $verified } de { $total } arquivos de origem guardados verificados antes de parar · { $when }. não foi possível terminar de verificar todos os arquivos de origem guardados de uma só vez.
+        [one] { $verified } de { $total } arquivo original guardado verificado antes de parar · { $when }. não foi possível terminar de verificar todos os arquivos originais guardados de uma só vez.
+        [many] { $verified } de { $total } de arquivos originais guardados verificados antes de parar · { $when }. não foi possível terminar de verificar todos os arquivos originais guardados de uma só vez.
+       *[other] { $verified } de { $total } arquivos originais guardados verificados antes de parar · { $when }. não foi possível terminar de verificar todos os arquivos originais guardados de uma só vez.
     }
 
 journal.window.health.integrity.scope.checksums.mismatches =
     { $total_quantity ->
-        [one] { $verified } de { $total } arquivo de origem guardado corresponde ao checksum salvo · { $when }.
-        [many] { $verified } de { $total } de arquivos de origem guardados correspondem aos checksums salvos · { $when }.
-       *[other] { $verified } de { $total } arquivos de origem guardados correspondem aos checksums salvos · { $when }.
+        [one] { $verified } de { $total } arquivo original guardado corresponde ao checksum salvo · { $when }.
+        [many] { $verified } de { $total } de arquivos originais guardados correspondem aos checksums salvos · { $when }.
+       *[other] { $verified } de { $total } arquivos originais guardados correspondem aos checksums salvos · { $when }.
     }
 
-journal.window.health.integrity.scope.checksums.none = nenhum arquivo de origem guardado para verificar · { $when }.
+journal.window.health.integrity.scope.checksums.none = nenhum arquivo original guardado para verificar · { $when }.
 
 journal.window.health.integrity.scope.checksums.partial =
     { $total_quantity ->
-        [one] { $verified } de { $total } arquivo de origem guardado verificado · { $when }. { $quantity ->
+        [one] { $verified } de { $total } arquivo original guardado verificado · { $when }. { $quantity ->
             [one] { $older } arquivo mais antigo não tem checksum salvo e não foi verificado.
             [many] { $older } de arquivos mais antigos não têm checksums salvos e não foram verificados.
            *[other] { $older } arquivos mais antigos não têm checksums salvos e não foram verificados.
         }
-        [many] { $verified } de { $total } de arquivos de origem guardados verificados · { $when }. { $quantity ->
+        [many] { $verified } de { $total } de arquivos originais guardados verificados · { $when }. { $quantity ->
             [one] { $older } arquivo mais antigo não tem checksum salvo e não foi verificado.
             [many] { $older } de arquivos mais antigos não têm checksums salvos e não foram verificados.
            *[other] { $older } arquivos mais antigos não têm checksums salvos e não foram verificados.
         }
-       *[other] { $verified } de { $total } arquivos de origem guardados verificados · { $when }. { $quantity ->
+       *[other] { $verified } de { $total } arquivos originais guardados verificados · { $when }. { $quantity ->
             [one] { $older } arquivo mais antigo não tem checksum salvo e não foi verificado.
             [many] { $older } de arquivos mais antigos não têm checksums salvos e não foram verificados.
            *[other] { $older } arquivos mais antigos não têm checksums salvos e não foram verificados.
@@ -1411,13 +1411,13 @@ journal.window.health.integrity.scope.checksums.partial =
 
 journal.window.health.integrity.scope.not.checked = seu diário verifica os itens dele uma vez por dia por conta própria, ou você pode executar uma verificação agora.
 
-journal.window.health.integrity.scope.routine = esta verificação lê a estrutura dos itens, as referências e se os arquivos de origem esperados estão presentes e não estão vazios. ela não verifica de novo o conteúdo dos arquivos de origem.
+journal.window.health.integrity.scope.routine = esta verificação lê a estrutura dos itens, as referências e se os arquivos originais esperados estão presentes e não estão vazios. ela não verifica de novo o conteúdo dos arquivos originais.
 
 journal.window.health.integrity.scope.unavailable = não foi possível abrir o registro da verificação salva, então seu diário não consegue confirmar agora se os itens dele estão intactos.
 
 journal.window.health.integrity.scope.unreadable.guidance = verifique as permissões da pasta onde seu diário fica e execute a verificação novamente.
 
-journal.window.health.integrity.verify.failed = não foi possível verificar os arquivos de origem agora. tente novamente.
+journal.window.health.integrity.verify.failed = não foi possível verificar os arquivos originais agora. tente novamente.
 
 journal.window.health.label.review.folder.privacy = revisar privacidade da pasta
 
@@ -1525,7 +1525,7 @@ journal.window.health.ocr.packs.explanation.offline.zero.saved = o computador do
 
 journal.window.health.ocr.packs.explanation.unknown = não foi possível ler o estado local de { $language } agora.
 
-journal.window.health.ocr.packs.explanation.waiting.metered = os downloads automáticos ficam em pausa quando o computador do seu diário está em uma conexão limitada. conecte-o a uma rede sem limite e inicie o download nas configurações do perfil, ou escolha baixar mesmo assim lá.
+journal.window.health.ocr.packs.explanation.waiting.metered = os downloads automáticos ficam em pausa quando o computador do seu diário está em uma conexão limitada. conecte-o a uma rede sem limite de dados e inicie o download nas configurações do perfil, ou escolha baixar mesmo assim lá.
 
 journal.window.health.ocr.packs.open.settings = abrir configurações do perfil
 
@@ -1758,7 +1758,7 @@ journal.window.health.speech.packs.explanation.low.disk = precisa de cerca de { 
 
 journal.window.health.speech.packs.explanation.manual = os downloads automáticos de pacotes de fala estão desativados para este diário. instale { $language } nas configurações de transcrição.
 
-journal.window.health.speech.packs.explanation.metered = os downloads automáticos ficam em pausa em uma conexão limitada. o computador do seu diário vai baixar os arquivos de fala em { $language } em uma rede sem limite para as gravações que aguardam ou as novas definidas como { $language }, ou você pode iniciar o download nas configurações de transcrição.
+journal.window.health.speech.packs.explanation.metered = os downloads automáticos ficam em pausa em uma conexão limitada. o computador do seu diário vai baixar os arquivos de fala em { $language } em uma rede sem limite de dados para as gravações que aguardam ou as novas definidas como { $language }, ou você pode iniciar o download nas configurações de transcrição.
 
 journal.window.health.speech.packs.explanation.offline = o computador do seu diário não conseguiu conectar a updates.solstone.app. { $saved } salvos até agora; ele vai tentar novamente automaticamente.
 
@@ -1774,7 +1774,7 @@ journal.window.health.speech.packs.explanation.unsupported.language = a transcri
 
 journal.window.health.speech.packs.explanation.update.failed = os arquivos de fala em { $language } instalados continuam transcrevendo normalmente. abra as configurações de transcrição para tentar a atualização novamente.
 
-journal.window.health.speech.packs.explanation.update.metered = os arquivos de fala em { $language } instalados continuam transcrevendo normalmente. abra as configurações de transcrição para baixar a atualização na conexão limitada ou aguarde uma rede sem limite.
+journal.window.health.speech.packs.explanation.update.metered = os arquivos de fala em { $language } instalados continuam transcrevendo normalmente. abra as configurações de transcrição para baixar a atualização na conexão limitada ou aguarde uma rede sem limite de dados.
 
 journal.window.health.speech.packs.open.settings = abrir configurações de transcrição
 
@@ -2305,9 +2305,9 @@ journal.window.health.window.explanation.the.recording.has.no.audio.stream = a g
 
 journal.window.health.window.explanation.this.processing.step.has.been.set = esta etapa de processamento foi separada.
 
-journal.window.health.window.explanation.this.recording.exceeds.the.audio.processing = esta gravação ultrapassa o limite de processamento de áudio neste dispositivo. o arquivo de origem é mantido. use uma gravação mais curta, reduza as faixas de áudio dela ou processe-a em um computador.
+journal.window.health.window.explanation.this.recording.exceeds.the.audio.processing = esta gravação ultrapassa o limite de processamento de áudio neste dispositivo. o arquivo original é mantido. use uma gravação mais curta, reduza as faixas de áudio dela ou processe-a em um computador.
 
-journal.window.health.window.explanation.this.recording.is.larger.than.the = esta gravação é maior que o limite de 16 mib neste dispositivo. o arquivo de origem é mantido. use uma gravação menor ou processe-a em um computador.
+journal.window.health.window.explanation.this.recording.is.larger.than.the = esta gravação é maior que o limite de 16 mib neste dispositivo. o arquivo original é mantido. use uma gravação menor ou processe-a em um computador.
 
 journal.window.health.window.explanation.waiting.before.another.attempt = aguardando antes de outra tentativa.
 
@@ -2723,7 +2723,7 @@ journal.window.health.work.inspection.unreadable =
         }
     }
 
-journal.window.health.work.retry.wait = o pensamento falhou várias vezes. seu diário vai aguardar alguns minutos antes de tentar novamente.
+journal.window.health.work.retry.wait = o pensamento falhou várias vezes. seu diário está aguardando alguns minutos antes de tentar novamente.
 
 journal.window.health.work.unchecked.days = não foi possível verificar { $days }.
 
@@ -2736,7 +2736,7 @@ journal.window.health.work.unchecked.more =
 
 journal.window.home.accessible.name.days.of.the.week = dias da semana
 
-journal.window.home.accessible.name.originals.pages = páginas de arquivos de origem
+journal.window.home.accessible.name.originals.pages = páginas de arquivos originais
 
 journal.window.home.accessible.name.which.day = qual dia
 
@@ -2748,7 +2748,7 @@ journal.window.home.action.all.of.todays.activities = todas as atividades de hoj
 
 journal.window.home.action.all.of.yesterdays.activities = todas as atividades de ontem
 
-journal.window.home.action.check.status = verificar estado
+journal.window.home.action.check.status = verificar o estado
 
 journal.window.home.action.copy = copiar
 
@@ -2819,7 +2819,7 @@ journal.window.home.attention.agent.errors.count =
        *[other] { $count } erros de agentes hoje. pergunte o que aconteceu
     }
 
-journal.window.home.attention.heading = esperando por você
+journal.window.home.attention.heading = aguardando você
 
 journal.window.home.attention.import.complete = importação concluída.
 
@@ -2895,13 +2895,13 @@ journal.window.home.connections.events.count =
 
 journal.window.home.connections.evidence.transcription = transcrito como "{ $label }"
 
-journal.window.home.connections.horizon.day = as conexões por tempo passado no mesmo lugar só vão até { $day }.
+journal.window.home.connections.horizon.day = os vínculos por tempo passado no mesmo lugar só vão até { $day }.
 
 journal.window.home.connections.horizon.earlier.days =
     { $quantity ->
-        [one] { $earlier_days } dia anterior ainda está no seu diário; essas conexões ainda não foram criadas.
-        [many] os { $earlier_days } de dias anteriores ainda estão no seu diário; essas conexões ainda não foram criadas.
-       *[other] os { $earlier_days } dias anteriores ainda estão no seu diário; essas conexões ainda não foram criadas.
+        [one] { $earlier_days } dia anterior ainda está no seu diário; esses vínculos ainda não foram criados.
+        [many] os { $earlier_days } de dias anteriores ainda estão no seu diário; esses vínculos ainda não foram criados.
+       *[other] os { $earlier_days } dias anteriores ainda estão no seu diário; esses vínculos ainda não foram criados.
     }
 
 journal.window.home.connections.mentions.count =
@@ -2971,7 +2971,7 @@ journal.window.home.device.paired = o app solstone em{ $slot1 }{ $name }{ $slot2
 
 journal.window.home.device.paired.awaiting = o app solstone em{ $slot1 }{ $name }{ $slot2 }está pareado. o que você compartilha com ele chega ao seu diário mais ou menos a cada 5 minutos.
 
-journal.window.home.disclosure.label.review.originals = revisar arquivos de origem
+journal.window.home.disclosure.label.review.originals = revisar arquivos originais
 
 journal.window.home.disclosure.label.what.this.summary.covers = o que este resumo abrange
 
@@ -3112,9 +3112,9 @@ journal.window.home.integrity.incomplete.unreadable =
 
 journal.window.home.integrity.issue.checksum.mismatch =
     { $quantity ->
-        [one] { $count } arquivo de origem mudou no disco.
-        [many] { $count } de arquivos de origem mudaram no disco.
-       *[other] { $count } arquivos de origem mudaram no disco.
+        [one] { $count } arquivo original mudou no disco.
+        [many] { $count } de arquivos originais mudaram no disco.
+       *[other] { $count } arquivos originais mudaram no disco.
     }
 
 journal.window.home.integrity.issue.damaged.core =
@@ -3137,9 +3137,9 @@ journal.window.home.integrity.issue.low.disk = o espaço onde seu diário fica e
 
 journal.window.home.integrity.issue.missing.original =
     { $quantity ->
-        [one] { $count } segmento está sem um arquivo de origem, sem registro de exclusão.
-        [many] { $count } de segmentos estão sem arquivos de origem, sem registro de exclusão.
-       *[other] { $count } segmentos estão sem arquivos de origem, sem registro de exclusão.
+        [one] { $count } segmento está sem um arquivo original, sem registro de exclusão.
+        [many] { $count } de segmentos estão sem arquivos originais, sem registro de exclusão.
+       *[other] { $count } segmentos estão sem arquivos originais, sem registro de exclusão.
     }
 
 journal.window.home.integrity.issue.quarantined.ingest =
@@ -3163,9 +3163,9 @@ journal.window.home.integrity.issue.search.repeated.rebuild = a busca precisou s
 
 journal.window.home.integrity.issue.zero.byte =
     { $quantity ->
-        [one] { $count } arquivo de origem está vazio no disco.
-        [many] { $count } de arquivos de origem estão vazios no disco.
-       *[other] { $count } arquivos de origem estão vazios no disco.
+        [one] { $count } arquivo original está vazio no disco.
+        [many] { $count } de arquivos originais estão vazios no disco.
+       *[other] { $count } arquivos originais estão vazios no disco.
     }
 
 journal.window.home.integrity.not.checked.yet = nenhuma verificação de integridade foi executada ainda.
@@ -3194,7 +3194,7 @@ journal.window.home.languages.pilot.local.heading = a fala em { $language } est�
 
 journal.window.home.languages.pilot.local.tell = queremos saber o que funciona para você e o que não funciona. conte para a gente quando quiser com "fazer um relato" em suporte.
 
-journal.window.home.languages.unsupported.body = nós nos importamos com { $language } e estamos trabalhando para oferecer suporte completo. os botões e menus aqui não mudam com a configuração de idioma do seu diário; eles seguem o idioma do seu computador quando você abre esta tela pelo app diário ou, no linux, ao executar "solstone journal open". transformar fala em { $language } em texto ainda não está pronto, então as transcrições não vão ficar legíveis.
+journal.window.home.languages.unsupported.body = nós nos importamos com { $language } e estamos trabalhando para oferecer suporte completo. os botões e menus aqui não mudam com a configuração de idioma do seu diário; eles seguem o idioma do seu computador quando você abre esta tela pelo app do diário ou, no linux, ao executar "solstone journal open". transformar fala em { $language } em texto ainda não está pronto, então as transcrições não vão ficar legíveis.
 
 journal.window.home.languages.unsupported.heading = o solstone é novidade em { $language }
 
@@ -3204,9 +3204,9 @@ journal.window.home.link.label.all.connections = todos os vínculos →
 
 journal.window.home.link.label.cancel.on.the.thinking.page = cancelar na página de pensamento →
 
-journal.window.home.link.label.check.journal.status = verificar estado do diário →
+journal.window.home.link.label.check.journal.status = verificar o estado do diário →
 
-journal.window.home.link.label.check.system.health = verificar estado do sistema →
+journal.window.home.link.label.check.system.health = verificar o estado do sistema →
 
 journal.window.home.link.label.health = estado →
 
@@ -3367,18 +3367,18 @@ journal.window.home.originals.card.items.total =
 
 journal.window.home.originals.card.page.total =
     { $quantity ->
-        [one] nesta página: { $original_count } arquivo de origem · { $size }
-        [many] nesta página: { $original_count } de arquivos de origem · { $size }
-       *[other] nesta página: { $original_count } arquivos de origem · { $size }
+        [one] nesta página: { $original_count } arquivo original · { $size }
+        [many] nesta página: { $original_count } de arquivos originais · { $size }
+       *[other] nesta página: { $original_count } arquivos originais · { $size }
     }
 
-journal.window.home.originals.confirm.bulk.delete.first = isso exclui { $original_count } arquivos de origem.
+journal.window.home.originals.confirm.bulk.delete.first = isso exclui { $original_count } arquivos originais.
 
 journal.window.home.originals.confirm.bulk.delete.third = nada mais vai junto com eles.
 
 journal.window.home.originals.confirm.bulk.trash.third = eles ficam aguardando na lixeira, depois a lixeira os apaga e o espaço deles é liberado.
 
-journal.window.home.originals.confirm.bulk.trash.until.erase.first = isso move { $original_count } arquivos de origem para a lixeira.
+journal.window.home.originals.confirm.bulk.trash.until.erase.first = isso move { $original_count } arquivos originais para a lixeira.
 
 journal.window.home.originals.confirm.bulk.trash.until.erase.fourth = você pode recuperá-los até lá.
 
@@ -3398,23 +3398,23 @@ journal.window.home.originals.confirm.delete.action =
 
 journal.window.home.originals.confirm.delete.default.stream.first =
     { $quantity ->
-        [one] isso exclui { $original_count } arquivo de origem de { $date_and_time }.
-        [many] isso exclui { $original_count } de arquivos de origem de { $date_and_time }.
-       *[other] isso exclui { $original_count } arquivos de origem de { $date_and_time }.
+        [one] isso exclui { $original_count } arquivo original de { $date_and_time }.
+        [many] isso exclui { $original_count } de arquivos originais de { $date_and_time }.
+       *[other] isso exclui { $original_count } arquivos originais de { $date_and_time }.
     }
 
 journal.window.home.originals.confirm.delete.heading =
     { $quantity ->
-        [one] excluir este arquivo de origem?
-        [many] excluir estes arquivos de origem?
-       *[other] excluir estes arquivos de origem?
+        [one] excluir este arquivo original?
+        [many] excluir estes arquivos originais?
+       *[other] excluir estes arquivos originais?
     }
 
 journal.window.home.originals.confirm.delete.named.stream.first =
     { $quantity ->
-        [one] isso exclui { $original_count } arquivo de origem de { $date_and_time } · { $stream_name }.
-        [many] isso exclui { $original_count } de arquivos de origem de { $date_and_time } · { $stream_name }.
-       *[other] isso exclui { $original_count } arquivos de origem de { $date_and_time } · { $stream_name }.
+        [one] isso exclui { $original_count } arquivo original de { $date_and_time } · { $stream_name }.
+        [many] isso exclui { $original_count } de arquivos originais de { $date_and_time } · { $stream_name }.
+       *[other] isso exclui { $original_count } arquivos originais de { $date_and_time } · { $stream_name }.
     }
 
 journal.window.home.originals.confirm.delete.named.stream.fourth = não é possível desfazer.
@@ -3442,7 +3442,7 @@ journal.window.home.originals.confirm.mixed.delete.third =
        *[other] não é possível desfazer a exclusão deles.
     }
 
-journal.window.home.originals.confirm.mixed.summary = isso exclui { $deleted_count } destes arquivos de origem e move { $trashed_count } para a lixeira. nada mais vai junto com eles.
+journal.window.home.originals.confirm.mixed.summary = isso exclui { $deleted_count } destes arquivos originais e move { $trashed_count } para a lixeira. nada mais vai junto com eles.
 
 journal.window.home.originals.confirm.mixed.trash.first =
     { $quantity ->
@@ -3479,16 +3479,16 @@ journal.window.home.originals.confirm.trash.named.stream.third =
 
 journal.window.home.originals.confirm.trash.until.erase.default.stream.first =
     { $quantity ->
-        [one] isso move { $original_count } arquivo de origem de { $date_and_time } para a lixeira.
-        [many] isso move { $original_count } de arquivos de origem de { $date_and_time } para a lixeira.
-       *[other] isso move { $original_count } arquivos de origem de { $date_and_time } para a lixeira.
+        [one] isso move { $original_count } arquivo original de { $date_and_time } para a lixeira.
+        [many] isso move { $original_count } de arquivos originais de { $date_and_time } para a lixeira.
+       *[other] isso move { $original_count } arquivos originais de { $date_and_time } para a lixeira.
     }
 
 journal.window.home.originals.confirm.trash.until.erase.named.stream.first =
     { $quantity ->
-        [one] isso move { $original_count } arquivo de origem de { $date_and_time } · { $stream_name } para a lixeira.
-        [many] isso move { $original_count } de arquivos de origem de { $date_and_time } · { $stream_name } para a lixeira.
-       *[other] isso move { $original_count } arquivos de origem de { $date_and_time } · { $stream_name } para a lixeira.
+        [one] isso move { $original_count } arquivo original de { $date_and_time } · { $stream_name } para a lixeira.
+        [many] isso move { $original_count } de arquivos originais de { $date_and_time } · { $stream_name } para a lixeira.
+       *[other] isso move { $original_count } arquivos originais de { $date_and_time } · { $stream_name } para a lixeira.
     }
 
 journal.window.home.originals.confirm.trash.until.erase.named.stream.fourth =
@@ -3527,9 +3527,9 @@ journal.window.home.originals.copy.bulk.select.all = selecionar esta página
 
 journal.window.home.originals.copy.card.empty = nada está esperando por você.
 
-journal.window.home.originals.copy.card.heading = arquivos de origem esperando por você
+journal.window.home.originals.copy.card.heading = arquivos originais esperando por você
 
-journal.window.home.originals.copy.card.loading = carregando arquivos de origem…
+journal.window.home.originals.copy.card.loading = carregando arquivos originais…
 
 journal.window.home.originals.copy.card.subhead = áudios e vídeos originais marcados para exclusão, além de tudo o que uma exclusão deixou incompleto. nada marcado aqui é excluído até você mandar.
 
@@ -3543,7 +3543,7 @@ journal.window.home.originals.copy.confirm.cancel = cancelar
 
 journal.window.home.originals.copy.confirm.go.trash = mover para a lixeira
 
-journal.window.home.originals.copy.confirm.recover.body = isso conclui todas as exclusões que pararam no meio. os arquivos de origem que ainda não tinham sido excluídos voltam para o segmento deles. o restante continua excluído, e os que suas configurações de retenção marcaram estão na lixeira.
+journal.window.home.originals.copy.confirm.recover.body = isso conclui todas as exclusões que pararam no meio. os arquivos originais que ainda não tinham sido excluídos voltam para o segmento deles. o restante continua excluído, e os que suas configurações de retenção marcaram estão na lixeira.
 
 journal.window.home.originals.copy.confirm.recover.go = concluí-las
 
@@ -3561,7 +3561,7 @@ journal.window.home.originals.copy.done.kept.offload = mantido por enquanto. ele
 
 journal.window.home.originals.copy.done.kept.policy = mantido por enquanto. ele volta na próxima vez que esta parte da lista for reconstruída.
 
-journal.window.home.originals.copy.done.open.trash = abrir lixeira
+journal.window.home.originals.copy.done.open.trash = abrir a lixeira
 
 journal.window.home.originals.copy.done.recover.failed = não foi possível concluí-las. o que restou continua lá.
 
@@ -3577,7 +3577,7 @@ journal.window.home.originals.copy.done.unknown = a exclusão parou antes que fo
 
 journal.window.home.originals.copy.failed.badge = não terminou
 
-journal.window.home.originals.copy.failed.body = uma exclusão que você iniciou parou no meio. ao concluí-la, os arquivos de origem que ainda não tinham sido excluídos voltam, e o restante continua excluído.
+journal.window.home.originals.copy.failed.body = uma exclusão que você iniciou parou no meio. ao concluí-la, os arquivos originais que ainda não tinham sido excluídos voltam, e o restante continua excluído.
 
 journal.window.home.originals.copy.failed.finish = concluir a exclusão
 
@@ -3605,26 +3605,26 @@ journal.window.home.originals.copy.operation.unknown = não está claro o que fo
 
 journal.window.home.originals.copy.page.selection = a seleção vale para esta página e é limpa quando você muda de página.
 
-journal.window.home.originals.copy.row.delete = excluir arquivos de origem
+journal.window.home.originals.copy.row.delete = excluir arquivos originais
 
 journal.window.home.originals.copy.row.keep = manter por enquanto
 
 journal.window.home.originals.heading.count =
     { $quantity ->
-        [one] arquivos de origem · { $count } item
-        [many] arquivos de origem · { $count } de itens
-       *[other] arquivos de origem · { $count } itens
+        [one] arquivos originais · { $count } item
+        [many] arquivos originais · { $count } de itens
+       *[other] arquivos originais · { $count } itens
     }
 
 journal.window.home.originals.page.item.range = itens { $first_item }–{ $last_item } de { $total_items }
 
-journal.window.home.originals.page.title = arquivos de origem para revisar
+journal.window.home.originals.page.title = arquivos originais para revisar
 
 journal.window.home.originals.receipt.deleted =
     { $quantity ->
-        [one] { $original_count } arquivo de origem excluído.
-        [many] { $original_count } de arquivos de origem excluídos.
-       *[other] { $original_count } arquivos de origem excluídos.
+        [one] { $original_count } arquivo original excluído.
+        [many] { $original_count } de arquivos originais excluídos.
+       *[other] { $original_count } arquivos originais excluídos.
     }
 
 journal.window.home.originals.receipt.kept =
@@ -3636,9 +3636,9 @@ journal.window.home.originals.receipt.kept =
 
 journal.window.home.originals.receipt.moved.to.trash =
     { $quantity ->
-        [one] { $original_count } arquivo de origem movido para a lixeira.
-        [many] { $original_count } de arquivos de origem movidos para a lixeira.
-       *[other] { $original_count } arquivos de origem movidos para a lixeira.
+        [one] { $original_count } arquivo original movido para a lixeira.
+        [many] { $original_count } de arquivos originais movidos para a lixeira.
+       *[other] { $original_count } arquivos originais movidos para a lixeira.
     }
 
 journal.window.home.originals.receipt.none.deleted =
@@ -3680,20 +3680,20 @@ journal.window.home.originals.receipt.space.without.erase.day =
        *[other] o espaço deles é liberado quando forem apagados da lixeira.
     }
 
-journal.window.home.originals.review.unfinished = revisar arquivos de origem · há exclusões não concluídas que precisam de revisão
+journal.window.home.originals.review.unfinished = revisar arquivos originais · há exclusões não concluídas que precisam de revisão
 
 journal.window.home.originals.row.contents.count =
     { $quantity ->
-        [one] { $original_count } arquivo de origem · { $size }
-        [many] { $original_count } de arquivos de origem · { $size }
-       *[other] { $original_count } arquivos de origem · { $size }
+        [one] { $original_count } arquivo original · { $size }
+        [many] { $original_count } de arquivos originais · { $size }
+       *[other] { $original_count } arquivos originais · { $size }
     }
 
 journal.window.home.originals.row.copied.by.backup =
     { $quantity ->
-        [one] { $original_count } arquivo de origem copiado para fora do seu dispositivo pelo seu backup.
-        [many] { $original_count } de arquivos de origem copiados para fora do seu dispositivo pelo seu backup.
-       *[other] { $original_count } arquivos de origem copiados para fora do seu dispositivo pelo seu backup.
+        [one] { $original_count } arquivo original copiado para fora do seu dispositivo pelo seu backup.
+        [many] { $original_count } de arquivos originais copiados para fora do seu dispositivo pelo seu backup.
+       *[other] { $original_count } arquivos originais copiados para fora do seu dispositivo pelo seu backup.
     }
 
 journal.window.home.originals.row.copied.by.backup.detail =
@@ -3707,9 +3707,9 @@ journal.window.home.originals.row.identity.stream = { $date_and_time } · { $str
 
 journal.window.home.originals.row.marked.by.retention =
     { $quantity ->
-        [one] { $original_count } arquivo de origem marcado pelas suas configurações de retenção.
-        [many] { $original_count } de arquivos de origem marcados pelas suas configurações de retenção.
-       *[other] { $original_count } arquivos de origem marcados pelas suas configurações de retenção.
+        [one] { $original_count } arquivo original marcado pelas suas configurações de retenção.
+        [many] { $original_count } de arquivos originais marcados pelas suas configurações de retenção.
+       *[other] { $original_count } arquivos originais marcados pelas suas configurações de retenção.
     }
 
 journal.window.home.originals.row.marked.by.retention.detail = esta parte da lista é reconstruída todos os dias.
@@ -3755,7 +3755,7 @@ journal.window.home.setup.agent.description = deixe{ $slot1 }{ $agent }{ $slot2 
 
 journal.window.home.setup.phone.download = baixe o solstone no seu celular em{ $slot1 }{ $site } e depois pareie-o com seu diário.
 
-journal.window.home.setup.speech.package.repair = repare ou reinstale o app diário e depois reinicie seu diário.
+journal.window.home.setup.speech.package.repair = repare ou reinstale o app do diário e depois reinicie seu diário.
 
 journal.window.home.shape.duplicates.count =
     { $quantity ->
@@ -3768,9 +3768,9 @@ journal.window.home.shape.heading = pronto para organizar
 
 journal.window.home.shape.originals.count =
     { $quantity ->
-        [one] { $count } arquivo de origem para revisar
-        [many] { $count } de arquivos de origem para revisar
-       *[other] { $count } arquivos de origem para revisar
+        [one] { $count } arquivo original para revisar
+        [many] { $count } de arquivos originais para revisar
+       *[other] { $count } arquivos originais para revisar
     }
 
 journal.window.home.shape.suggestions.count =
@@ -3782,7 +3782,7 @@ journal.window.home.shape.suggestions.count =
 
 journal.window.home.shape.voice.candidate = verificar se esta voz é sua
 
-journal.window.home.shape.voice.teach = ensinar sua voz
+journal.window.home.shape.voice.teach = ensinar o diário a reconhecer a sua voz
 
 journal.window.home.status.backup.attention = o backup criptografado precisa de atenção.
 
@@ -3840,7 +3840,7 @@ journal.window.home.text.backup.status.is.unavailable = o estado do backup está
 
 journal.window.home.text.no.time.measured = nenhum tempo medido
 
-journal.window.home.text.originals.the.list.couldn.t.be = arquivos de origem · não foi possível carregar a lista.
+journal.window.home.text.originals.the.list.couldn.t.be = arquivos originais · não foi possível carregar a lista.
 
 journal.window.home.text.queued.work.status.is.unavailable = o estado do trabalho na fila está indisponível.
 
@@ -4219,7 +4219,7 @@ journal.window.home.week.said.open = abrir onde você disse isso →
 
 journal.window.home.week.said.unreadable = não foi possível ler a lista "dito por você".
 
-journal.window.home.week.source.link = origem
+journal.window.home.week.source.link = fonte
 
 journal.window.home.week.title.current = semana de{ $slot1 }{ $day }{ $slot2 }de { $month }
 
@@ -4281,7 +4281,7 @@ journal.window.home.yesterday.activities.heading = atividades
 
 journal.window.home.yesterday.experiences.heading = vivências
 
-journal.window.sol.link.capability.runtime.unavailable = o app diário não oferece este ambiente de execução local
+journal.window.sol.link.capability.runtime.unavailable = o app do diário não oferece este ambiente de execução local
 
 journal.window.sol.link.fit.blocked.gpu.absent = este computador não tem uma GPU compatível para o pensamento local, então seu próprio modelo já vem selecionado aqui.
 
@@ -4344,7 +4344,7 @@ journal.window.view.backup.description = uma cópia criptografada do seu diário
 
 journal.window.view.backup.label = backup
 
-journal.window.view.backup.source = seu próprio armazenamento ou um armazenamento que a { $slot1 } opera
+journal.window.view.backup.source = seu próprio armazenamento ou um armazenamento que { $slot1 } opera
 
 journal.window.view.body.date.count =
     { $quantity ->
@@ -4510,7 +4510,7 @@ journal.window.view.thinking.description = onde o pensamento acontece, e cada ex
 
 journal.window.view.thinking.label = pensamento
 
-journal.window.view.thinking.source = no computador do seu diário, no processamento confidencial operado pela { $slot1 } ou com seu próprio modelo
+journal.window.view.thinking.source = no computador do seu diário, no processamento confidencial operado por { $slot1 } ou com seu próprio modelo
 
 journal.window.view.tiles.description = veja, adicione e gerencie os tiles do seu diário
 

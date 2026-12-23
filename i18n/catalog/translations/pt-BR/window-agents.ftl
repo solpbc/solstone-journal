@@ -194,7 +194,7 @@ journal.window.agents.activity.reason.read.entities = esta conexão não tem per
 
 journal.window.agents.activity.reason.read.facets = esta conexão não tem permissão para ler resumos
 
-journal.window.agents.activity.reason.read.home = esta conexão não pode ler momentos da casa.
+journal.window.agents.activity.reason.read.home = esta conexão não consegue ler momentos da casa.
 
 journal.window.agents.activity.reason.read.messages = esta conexão não tem permissão para ler mensagens
 
@@ -232,7 +232,7 @@ journal.window.agents.activity.reason.response.preparation = não foi possível 
 
 journal.window.agents.activity.reason.response.serialization = não foi possível serializar a resposta da lembrança
 
-journal.window.agents.activity.reason.unenforceable = esta build não conseguiu aplicar a permissão armazenada desta conexão
+journal.window.agents.activity.reason.unenforceable = este build não conseguiu aplicar a permissão armazenada desta conexão
 
 journal.window.agents.activity.reason.week.whole = esta conexão só pode ler uma semana ou um intervalo de datas com acesso a todo o diário.
 
@@ -598,7 +598,7 @@ journal.window.agents.disclosure.label.certificate.fingerprint = impressão digi
 
 journal.window.agents.disclosure.label.forward.port.yourself.instead = encaminhar a porta 443 por conta própria
 
-journal.window.agents.disclosure.label.how.this.is.protected = como isto é protegido
+journal.window.agents.disclosure.label.how.this.is.protected = como isso é protegido
 
 journal.window.agents.disclosure.label.let.an.agent.on.your.network = permitir que um agente na sua rede verifique estes endereços
 
@@ -756,7 +756,7 @@ journal.window.agents.memory.recall.count = { $quantity ->
        *[other] ele pode encontrar de novo { $count } lembranças dele.
     }
 
-journal.window.agents.memory.receipt.erase.day = será apagada ({ $erase_day }) se você não a recuperar.
+journal.window.agents.memory.receipt.erase.day = será apagada ({ $erase_day }), a menos que você a recupere.
 
 journal.window.agents.memory.receipt.erase.failed = não foi possível apagar essa lembrança
 
@@ -774,17 +774,17 @@ journal.window.agents.memory.see.all.count = { $quantity ->
 
 journal.window.agents.message.changing.your.journal.s.address.disconnects = alterar o endereço do seu diário desconecta os agentes pareados no endereço antigo. continuar?
 
-journal.window.agents.message.it.may.already.be.back.in = pode já estar de volta no seu diário. recarregue para verificar.
+journal.window.agents.message.it.may.already.be.back.in = talvez já tenha voltado para o seu diário. recarregue para verificar.
 
-journal.window.agents.message.it.may.already.be.erased.reload = pode já ter sido apagada. recarregue para verificar.
+journal.window.agents.message.it.may.already.be.erased.reload = talvez já tenha sido apagada. recarregue para verificar.
 
-journal.window.agents.message.it.may.already.be.in.the = pode já estar na lixeira. recarregue para verificar.
+journal.window.agents.message.it.may.already.be.in.the = talvez já esteja na lixeira. recarregue para verificar.
 
-journal.window.agents.message.it.s.back.in.your.journal = está de volta no seu diário.
+journal.window.agents.message.it.s.back.in.your.journal = voltou para o seu diário.
 
-journal.window.agents.message.it.s.in.the.trash.you = está na lixeira. você pode tentar novamente por lá.
+journal.window.agents.message.it.s.in.the.trash.you = está na lixeira. de lá você pode tentar novamente.
 
-journal.window.agents.message.it.s.still.in.the.trash = continua na lixeira. você pode tentar novamente por lá.
+journal.window.agents.message.it.s.still.in.the.trash = continua na lixeira. de lá você pode tentar novamente.
 
 journal.window.agents.message.it.s.still.in.your.journal = continua no seu diário.
 
@@ -1236,15 +1236,15 @@ journal.window.agents.suggestions.waiting.count = { $quantity ->
        *[other] { $count } sugestões de { $agent_name } estão aguardando
     }
 
-journal.window.agents.tiles.disabled = { $agent_name } não pode ler arquivos de tiles nem sugerir tiles por esta conexão. as sugestões anteriores continuam na página de tiles.
+journal.window.agents.tiles.disabled = { $agent_name } não consegue ler arquivos de tiles nem sugerir tiles por esta conexão. as sugestões anteriores continuam na página de tiles.
 
-journal.window.agents.tiles.enabled = até você desativar isto, { $agent_name } pode ler os arquivos de qualquer tile, mas não pode ler o que o tile salva. ele pode sugerir novos tiles, alterações nos próprios tiles e cópias de outros. só você pode adicionar, atualizar ou abrir tiles.
+journal.window.agents.tiles.enabled = até você desativar isto, { $agent_name } pode ler os arquivos de qualquer tile, mas não consegue ler o que o tile salva. ele pode sugerir novos tiles, alterações nos próprios tiles e cópias de outros. só você pode adicionar, atualizar ou abrir tiles.
 
 journal.window.agents.tiles.heading = tiles sugeridos
 
 journal.window.agents.tiles.open.link = abrir tiles
 
-journal.window.agents.tiles.permission.description = ler os arquivos de qualquer tile e sugerir novos tiles ou atualizações para você revisar na página de tiles. não pode ler o que um tile salva, e só você pode adicionar ou atualizar tiles.
+journal.window.agents.tiles.permission.description = ler os arquivos de qualquer tile e sugerir novos tiles ou atualizações para você revisar na página de tiles. não consegue ler o que um tile salva, e só você pode adicionar ou atualizar tiles.
 
 journal.window.agents.tiles.permission.heading = tiles
 
@@ -1286,11 +1286,11 @@ journal.window.agents.trash.copy.open.trash.open.trash = abrir a lixeira
 
 journal.window.agents.trash.copy.reach.it.leaves.your.journal.now.and = ela sai do seu diário agora e não pode ser recuperada.
 
-journal.window.agents.trash.copy.reach.it.leaves.your.journal.now.and.variant2 = ela sai do seu diário agora, fica na lixeira e depois é apagada. até lá, você pode recuperá-la.
+journal.window.agents.trash.copy.reach.it.leaves.your.journal.now.and.variant2 = ela sai do seu diário agora e fica na lixeira; depois é apagada. você pode recuperá-la até lá.
 
 journal.window.agents.trash.copy.recover.recover = recuperar
 
-journal.window.agents.trash.copy.stays.summaries.made.from.it.elsewhere.in = os resumos feitos a partir dela em outras partes do seu diário não são apagados e ainda podem mencioná-la.
+journal.window.agents.trash.copy.stays.summaries.made.from.it.elsewhere.in = os resumos criados a partir dela em outras partes do seu diário não são apagados e ainda podem mencioná-la.
 
 journal.window.agents.trash.copy.stays.summaries.made.from.it.elsewhere.in.variant2 = os resumos feitos a partir dela em outras partes do seu diário continuam onde estão e ainda podem mencioná-la.
 
@@ -1382,7 +1382,7 @@ journal.window.agents.visible.text.if.your.dns.host.s.form = se o formulário do
 
 journal.window.agents.visible.text.in.your.agent.add.your.journal = no seu agente, adicione o endereço do seu diário e comece a conectar.
 
-journal.window.agents.visible.text.it.can.t.read.your.journal = ele não pode mais ler seu diário. a atividade dele continua no seu diário.
+journal.window.agents.visible.text.it.can.t.read.your.journal = ele não consegue mais ler seu diário. a atividade dele continua no seu diário.
 
 journal.window.agents.visible.text.it.hasn.t.tried.to.reach = ele não tentou mais se conectar ao seu diário desde então.
 
@@ -1390,7 +1390,7 @@ journal.window.agents.visible.text.it.may.see = ele pode ver
 
 journal.window.agents.visible.text.it.prints.ready.when.it.s = ele mostra "ready" quando termina.
 
-journal.window.agents.visible.text.it.stays.connected.with.its.memories = ele continua conectado, com as lembranças dele e o que pode ver, mas não pode ler seu diário nem usar as lembranças dele até você retomá-lo.
+journal.window.agents.visible.text.it.stays.connected.with.its.memories = ele continua conectado, com as lembranças dele e o que pode ver, mas não consegue ler seu diário nem usar as lembranças dele até você retomá-lo.
 
 journal.window.agents.visible.text.it.works.once.and.expires.after = funciona uma única vez e expira depois de 10 minutos.
 
@@ -1882,7 +1882,7 @@ journal.window.backup.copy.action.labels.cleanup.blocked = não foi possível co
 
 journal.window.backup.copy.action.labels.cleanup.checking = verificando a disponibilidade do backup
 
-journal.window.backup.copy.action.labels.cleanup.contended = tente verificar de novo daqui a pouco.
+journal.window.backup.copy.action.labels.cleanup.contended = tente verificar de novo em instantes.
 
 journal.window.backup.copy.action.labels.cleanup.waiting = as ações de backup estão aguardando
 
@@ -1916,7 +1916,7 @@ journal.window.backup.copy.action.labels.teardown = desativar e excluir o backup
 
 journal.window.backup.copy.action.labels.try.again = tentar novamente
 
-journal.window.backup.copy.action.labels.understand = entendi
+journal.window.backup.copy.action.labels.understand = entendo
 
 journal.window.backup.copy.action.labels.view.key = ver a chave de recuperação
 
@@ -2118,7 +2118,7 @@ journal.window.backup.copy.management.status.labels.retention = retenção
 
 journal.window.backup.copy.management.status.labels.setup = configurar sua chave de recuperação
 
-journal.window.backup.copy.management.teardown.cancel.action = manter backup
+journal.window.backup.copy.management.teardown.cancel.action = manter o backup
 
 journal.window.backup.copy.management.teardown.confirm.action = excluir o backup
 
@@ -2148,7 +2148,7 @@ journal.window.backup.copy.offload.actions.prepare = preparar cópias
 
 journal.window.backup.copy.offload.actions.restore.day = restaurar este dia
 
-journal.window.backup.copy.offload.actions.review.originals = revisar originais
+journal.window.backup.copy.offload.actions.review.originals = revisar arquivos originais
 
 journal.window.backup.copy.offload.actions.save = salvar limites
 
@@ -2488,7 +2488,7 @@ journal.window.backup.link.label.backup.details.in.health = detalhes do backup n
 
 journal.window.backup.link.label.backup.details.in.status = detalhes do backup em estado →
 
-journal.window.backup.link.label.open.export = abrir exportação
+journal.window.backup.link.label.open.export = abrir a exportação
 
 journal.window.backup.notice.failure.auth.failed = a chave do seu diário não conseguiu desbloquear o backup no seu destino de backup. abra a página de backup para verificar.
 
@@ -2574,7 +2574,7 @@ journal.window.backup.response.backup.refusal.detail.unsupported.backend = tipo 
 
 journal.window.backup.response.backup.refusal.detail.use.the.hosted.restore.prepare.flow = use o fluxo de preparação da restauração hospedada
 
-journal.window.backup.response.backup.refusal.one.of.those.values.couldn.t = um desses valores não pôde ser usado.
+journal.window.backup.response.backup.refusal.one.of.those.values.couldn.t = não foi possível usar um desses valores.
 
 journal.window.backup.response.backup.refusal.restore.couldn.t.start = não foi possível iniciar a restauração.
 
@@ -2891,7 +2891,7 @@ journal.window.backup.status.window.explanation.another.copy.of.your.journal.too
 
 journal.window.backup.status.window.explanation.backup.is.on.the.latest.attempt = o backup está ativado. a última tentativa é desconhecida.
 
-journal.window.backup.status.window.explanation.backup.status.is.unavailable.right.now = o estado do backup está indisponível no momento.
+journal.window.backup.status.window.explanation.backup.status.is.unavailable.right.now = o estado do backup está indisponível agora.
 
 journal.window.backup.status.window.explanation.encrypted.backup.can.t.reach.storage = o backup criptografado não consegue se conectar ao armazenamento a partir deste computador.
 
@@ -3397,7 +3397,7 @@ journal.window.items.scope.group.imports = importações
 
 journal.window.items.scope.label = fonte
 
-journal.window.items.show.more = mostrar mais (faltam { $remaining })
+journal.window.items.show.more = mostrar mais (restantes: { $remaining })
 
 journal.window.items.source.email = e-mail
 

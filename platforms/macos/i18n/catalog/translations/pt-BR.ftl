@@ -10,15 +10,15 @@ journal.mac.app.journal = journal
 
 journal.mac.backup.setup.hint = o backup mantém seu diário protegido. configure-o a partir do seu diário.
 
-journal.mac.connection.invalid.response = o app diário não conseguiu ler o que veio do seu diário.
+journal.mac.connection.invalid.response = o app do diário não conseguiu ler o que veio do seu diário.
 
-journal.mac.connection.link.failed = o app diário não conseguiu abrir seu diário no navegador. tente novamente.
+journal.mac.connection.link.failed = o app do diário não conseguiu abrir seu diário no navegador. tente novamente.
 
-journal.mac.connection.refused = o app diário não conseguiu se conectar ao seu diário neste mac.
+journal.mac.connection.refused = o app do diário não conseguiu se conectar ao seu diário neste mac.
 
-journal.mac.connection.timed.out = o app diário esperou tempo demais pelo seu diário. tente novamente.
+journal.mac.connection.timed.out = o app do diário esperou tempo demais pelo seu diário. tente novamente.
 
-journal.mac.connection.unavailable = seu diário ainda não está pronto para o app diário. tente novamente em instantes.
+journal.mac.connection.unavailable = seu diário ainda não está pronto para o app do diário. tente novamente em instantes.
 
 journal.mac.devices.add.device = parear um dispositivo
 
@@ -186,7 +186,7 @@ journal.mac.events.step.indexed = etapa { $index }/{ $total }: { $step }
 
 journal.mac.events.unknown = desconhecida
 
-journal.mac.events.unparseable = [linha não analisável] { $raw }
+journal.mac.events.unparseable = [linha não interpretável] { $raw }
 
 journal.mac.events.unrecognized = [evento não reconhecido] { $raw }
 
@@ -226,7 +226,7 @@ journal.mac.info.cfbundle.name = journal
 
 journal.mac.info.nshuman.readable.copyright = © 2026 { $company }. todos os direitos reservados.
 
-journal.mac.local.endpoint.unavailable = seu diário ainda não está pronto para o app diário. tente novamente em instantes.
+journal.mac.local.endpoint.unavailable = seu diário ainda não está pronto para o app do diário. tente novamente em instantes.
 
 journal.mac.location.cancel = cancelar
 
@@ -296,7 +296,7 @@ journal.mac.runtime.journal.child.containment.unresolved = seu diário parou, e 
 
 journal.mac.runtime.journal.drive.cannot.run = seu diário não pode funcionar nesta unidade porque ela não consegue salvar arquivos do jeito que o diário precisa. use uma unidade formatada para mac para o seu diário.
 
-journal.mac.runtime.journal.materialize.failed = não foi possível configurar seu diário. tente novamente e, se continuar acontecendo, instale o app diário de novo a partir de solstone.app.
+journal.mac.runtime.journal.materialize.failed = não foi possível configurar seu diário. tente novamente e, se continuar acontecendo, instale o app do diário de novo a partir de solstone.app.
 
 journal.mac.runtime.journal.readiness.timeout = o diário não ficou pronto a tempo
 
@@ -348,11 +348,11 @@ journal.mac.settings.startup = inicialização
 
 journal.mac.settings.stop = parar
 
-journal.mac.settings.the.journal.app.is.available = o app diário { $version } está disponível.
+journal.mac.settings.the.journal.app.is.available = o app do diário { $version } está disponível.
 
 journal.mac.settings.the.journal.update.check.failed = não foi possível buscar atualizações do diário.
 
-journal.mac.settings.update.failed.with.version = não foi possível buscar atualizações. o app diário { $version } foi encontrado antes.
+journal.mac.settings.update.failed.with.version = não foi possível buscar atualizações. o app do diário { $version } foi encontrado antes.
 
 journal.mac.settings.update.needs.attention = a atualização precisa de atenção
 
@@ -398,7 +398,7 @@ journal.mac.setup.handoff.competing.setup = o app { $product } já está conclui
 
 journal.mac.setup.handoff.dismiss = pular a configuração do app
 
-journal.mac.setup.handoff.dismiss.failed = não foi possível pular a configuração do app. encerre e reabra o app diário para verificar a configuração.
+journal.mac.setup.handoff.dismiss.failed = não foi possível pular a configuração do app. encerre e reabra o app do diário para verificar a configuração.
 
 journal.mac.setup.handoff.held.pairing = o app { $product } já está conectado a um diário. abra o app { $product } para alterar essa conexão ou abra este diário aqui.
 
@@ -484,7 +484,7 @@ journal.mac.setup.your.journal = seu diário
 
 journal.mac.updates.deferred = a atualização do seu diário vai continuar depois que o diário estiver pronto.
 
-journal.mac.updates.ready.to.install = o app diário { $version } foi baixado e está pronto para instalar.
+journal.mac.updates.ready.to.install = o app do diário { $version } foi baixado e está pronto para instalar.
 
 journal.mac.window.model.backup = backup
 

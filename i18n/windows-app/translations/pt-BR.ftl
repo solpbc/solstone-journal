@@ -94,7 +94,7 @@ journal.windows.error.folder.required = escolha onde seu diário fica
 
 journal.windows.error.handoff.claimed = a configuração já começou no app solstone. abra-o para terminar.
 
-journal.windows.error.handoff.dismiss = não foi possível pular a configuração do app. encerre e reabra o app diário para verificar a configuração.
+journal.windows.error.handoff.dismiss = não foi possível pular a configuração do app. encerre e reabra o app do diário para verificar a configuração.
 
 journal.windows.error.handoff.failed = não foi possível continuar no app solstone. tente novamente.
 
@@ -144,7 +144,7 @@ journal.windows.error.setup.actions = as ações nativas de configuração não 
 
 journal.windows.error.setup.continuation = termine de configurar no app solstone antes de mudar de diário.
 
-journal.windows.error.setup.continuation.unreadable = não foi possível verificar o estado da configuração do app, então você não pode mudar de diário agora. feche e reabra o app diário para verificar novamente. se continuar bloqueado, entre em contato com o suporte.
+journal.windows.error.setup.continuation.unreadable = não foi possível verificar o estado da configuração do app, então você não pode mudar de diário agora. feche e reabra o app do diário para verificar novamente. se continuar bloqueado, entre em contato com o suporte.
 
 journal.windows.error.setup.copy = JSON do texto de configuração inválido: { $error }
 
@@ -186,9 +186,9 @@ journal.windows.error.thinking.choice = escolha de pensamento desconhecida
 
 journal.windows.error.thinking.unavailable = o pensamento local não está disponível neste dispositivo
 
-journal.windows.error.window.open = o app diário não conseguiu abrir a janela dele.{ $linebreak }{ $reason }
+journal.windows.error.window.open = o app do diário não conseguiu abrir a janela dele.{ $linebreak }{ $reason }
 
-journal.windows.error.window.open.generic = o app diário não conseguiu abrir a janela dele. reinicie o app diário e tente novamente.
+journal.windows.error.window.open.generic = o app do diário não conseguiu abrir a janela dele. reinicie o app do diário e tente novamente.
 
 journal.windows.health = estado
 
@@ -274,7 +274,7 @@ journal.windows.mark.unavailable.words = marca·indisponível
 
 journal.windows.models.downloading = baixando…
 
-journal.windows.models.missing = repare ou reinstale o app diário e depois reinicie seu diário.
+journal.windows.models.missing = repare ou reinstale o app do diário e depois reinicie seu diário.
 
 journal.windows.network.close.confirm = fechar o seu diário para dispositivos na sua rede? qualquer dispositivo conectado pela sua rede agora vai se desconectar.
 
@@ -508,7 +508,7 @@ journal.windows.updates.auto.download = baixar atualizações em segundo plano
 
 journal.windows.updates.automatic = atualizações automáticas
 
-journal.windows.updates.available.subtitle = o app diário vai baixá-la em segundo plano quando esta conexão permitir.
+journal.windows.updates.available.subtitle = o app do diário vai baixá-la em segundo plano quando esta conexão permitir.
 
 journal.windows.updates.available.title = a versão { $target } está disponível
 
@@ -548,7 +548,7 @@ journal.windows.updates.failure.download.retained.body = o download não termino
 
 journal.windows.updates.failure.download.title = o download falhou
 
-journal.windows.updates.failure.install.body = a atualização baixada continua aqui. o diário a instala na próxima vez que o app diário iniciar.
+journal.windows.updates.failure.install.body = a atualização baixada continua aqui. o diário a instala na próxima vez que o app do diário iniciar.
 
 journal.windows.updates.failure.install.missing = a atualização baixada não está mais disponível. busque uma atualização novamente.
 
@@ -564,7 +564,7 @@ journal.windows.updates.how.often = com que frequência
 
 journal.windows.updates.install = instalar agora
 
-journal.windows.updates.installing.subtitle = o app diário está aplicando a atualização.
+journal.windows.updates.installing.subtitle = o app do diário está aplicando a atualização.
 
 journal.windows.updates.installing.title = instalando { $downloaded }
 
@@ -580,7 +580,7 @@ journal.windows.updates.prefs.save.failed = não foi possível salvar suas confi
 
 journal.windows.updates.privacy = nenhum dado de uso é enviado. uma verificação busca a lista de versões. um download em segundo plano só acontece em uma conexão sem restrições.
 
-journal.windows.updates.ready.title = a versão { $downloaded } foi baixada. o diário a instala na próxima vez que o app diário iniciar.
+journal.windows.updates.ready.title = a versão { $downloaded } foi baixada. o diário a instala na próxima vez que o app do diário iniciar.
 
 journal.windows.updates.retry.check = tentar verificar de novo
 

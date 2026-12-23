@@ -416,13 +416,13 @@ journal.window.speakers.attribution.attribution.response.detail.use.a.valid.day.
 
 journal.window.speakers.attribution.attribution.response.detail.use.one.file.name.without.a = use um único nome de arquivo, sem caminho
 
-journal.window.speakers.attribution.attribution.response.one.of.those.values.couldn.t = um desses valores não pôde ser usado.
+journal.window.speakers.attribution.attribution.response.one.of.those.values.couldn.t = não foi possível usar um desses valores.
 
 journal.window.speakers.attribution.attribution.response.source.name.is.invalid = o nome da fonte é inválido.
 
 journal.window.speakers.attribution.attribution.response.that.change.couldn.t.be.applied = não foi possível aplicar essa alteração porque a frase não está no estado certo.
 
-journal.window.speakers.attribution.attribution.response.that.day.couldn.t.be.used = não foi possível usar aquele dia.
+journal.window.speakers.attribution.attribution.response.that.day.couldn.t.be.used = não foi possível usar esse dia.
 
 journal.window.speakers.attribution.attribution.response.that.json.request.couldn.t.be = não foi possível ler essa solicitação JSON.
 
@@ -430,7 +430,7 @@ journal.window.speakers.attribution.attribution.response.that.request.didn.t.fin
 
 journal.window.speakers.attribution.attribution.response.that.request.had.no.data.in = essa solicitação não continha dados.
 
-journal.window.speakers.attribution.attribution.response.that.segment.or.stream.couldn.t = esse segmento ou fluxo não pôde ser usado.
+journal.window.speakers.attribution.attribution.response.that.segment.or.stream.couldn.t = não foi possível usar esse segmento ou fluxo.
 
 journal.window.speakers.attribution.attribution.response.that.sentence.couldn.t.be.found = não foi possível encontrar essa frase. tente atualizar a página.
 
@@ -478,13 +478,13 @@ journal.window.speakers.cli.suggest.empty = Nenhuma sugestão de seleção de qu
 
 journal.window.speakers.cli.suggest.import.linkable = { $meetings_quantity ->
     [one]
-        registro pronto para ligar: { $name } ({ $entity_id }), com menção em { $meetings } reunião
+        registro pronto para associar: { $name } ({ $entity_id }), com menção em { $meetings } reunião
           dias: { $days }
     [many]
-        registro pronto para ligar: { $name } ({ $entity_id }), com menção em { $meetings } de reuniões
+        registro pronto para associar: { $name } ({ $entity_id }), com menção em { $meetings } de reuniões
           dias: { $days }
    *[other]
-        registro pronto para ligar: { $name } ({ $entity_id }), com menção em { $meetings } reuniões
+        registro pronto para associar: { $name } ({ $entity_id }), com menção em { $meetings } reuniões
           dias: { $days }
 }
 
@@ -880,7 +880,7 @@ journal.window.speakers.error.change.recoverable = essa alteração de quem falo
 
 journal.window.speakers.error.change.repair.required = essa alteração de quem falou parou no meio e ainda não pode terminar.
 
-journal.window.speakers.error.configured.owner.identity.is.not.admitted = a identidade configurada não é admitida
+journal.window.speakers.error.configured.owner.identity.is.not.admitted = a identidade configurada do titular não foi admitida
 
 journal.window.speakers.error.embedding.too.similar.to.owner.voice.cannot.save = Representação vetorial parecida demais com a sua voz; não é possível salvar
 
@@ -900,7 +900,7 @@ journal.window.speakers.error.naming.needs.request.id = isso precisa de uma vers
 
 journal.window.speakers.error.no.transcript.found = Nenhuma transcrição encontrada
 
-journal.window.speakers.error.one.of.those.values.couldn.t.be.used = um desses valores não pôde ser usado.
+journal.window.speakers.error.one.of.those.values.couldn.t.be.used = não foi possível usar um desses valores.
 
 journal.window.speakers.error.owner.confirm.identity.invalid = não foi possível confirmar essa voz como sua porque a sua identidade configurada precisa de atenção.
 
@@ -914,7 +914,7 @@ journal.window.speakers.error.task.conflict = essa tarefa sobre quem falou já e
 
 journal.window.speakers.error.task.not.found = não foi possível encontrar essa tarefa sobre quem falou.
 
-journal.window.speakers.error.that.day.couldn.t.be.used = não foi possível usar aquele dia.
+journal.window.speakers.error.that.day.couldn.t.be.used = não foi possível usar esse dia.
 
 journal.window.speakers.error.that.month.couldn.t.be.used = não foi possível usar esse mês.
 
@@ -1018,7 +1018,7 @@ journal.window.speakers.known.show.all.count = { $count_quantity ->
 
 journal.window.speakers.media.error.file.not.found = esse arquivo não está disponível.
 
-journal.window.speakers.media.error.invalid.path = esse caminho não pôde ser usado.
+journal.window.speakers.media.error.invalid.path = não foi possível usar esse caminho.
 
 journal.window.speakers.notice.couldn.t.load.voice.samples = não foi possível carregar as amostras de voz.
 
@@ -1182,9 +1182,9 @@ journal.window.speakers.owner.write.owner.voice.error.detail.audio.sha256.must.b
 
 journal.window.speakers.owner.write.owner.voice.error.detail.awareness.state.is.not.candidate = O estado de percepção não é o de candidato
 
-journal.window.speakers.owner.write.owner.voice.error.detail.candidate.version.mismatch.or.stale.generation = A versão candidata não confere ou a geração está desatualizada
+journal.window.speakers.owner.write.owner.voice.error.detail.candidate.version.mismatch.or.stale.generation = A versão do candidato não confere ou a geração está desatualizada
 
-journal.window.speakers.owner.write.owner.voice.error.detail.configured.owner.identity.is.not.admitted = a identidade configurada não é admitida
+journal.window.speakers.owner.write.owner.voice.error.detail.configured.owner.identity.is.not.admitted = a identidade configurada do titular não foi admitida
 
 journal.window.speakers.owner.write.owner.voice.error.detail.invalid.day.format = Formato de dia inválido
 
@@ -1196,7 +1196,7 @@ journal.window.speakers.owner.write.owner.voice.error.detail.no.candidate.availa
 
 journal.window.speakers.owner.write.owner.voice.error.detail.no.data.provided = Nenhum dado fornecido
 
-journal.window.speakers.owner.write.owner.voice.error.detail.no.owner.voice.is.saved = Nenhuma voz sua está salva
+journal.window.speakers.owner.write.owner.voice.error.detail.no.owner.voice.is.saved = Nenhuma voz do titular está salva
 
 journal.window.speakers.owner.write.owner.voice.error.detail.owner.build.failed = a criação da sua voz falhou
 
@@ -1214,7 +1214,7 @@ journal.window.speakers.owner.write.owner.voice.response.a.required.field.is.mis
 
 journal.window.speakers.owner.write.owner.voice.response.source.name.is.invalid = o nome da fonte é inválido.
 
-journal.window.speakers.owner.write.owner.voice.response.that.day.couldn.t.be.used = não foi possível usar aquele dia.
+journal.window.speakers.owner.write.owner.voice.response.that.day.couldn.t.be.used = não foi possível usar esse dia.
 
 journal.window.speakers.owner.write.owner.voice.response.that.json.request.couldn.t.be = não foi possível ler essa solicitação JSON.
 
@@ -1222,7 +1222,7 @@ journal.window.speakers.owner.write.owner.voice.response.that.person.couldn.t.be
 
 journal.window.speakers.owner.write.owner.voice.response.that.request.had.no.data.in = essa solicitação não continha dados.
 
-journal.window.speakers.owner.write.owner.voice.response.that.segment.or.stream.couldn.t = esse segmento ou fluxo não pôde ser usado.
+journal.window.speakers.owner.write.owner.voice.response.that.segment.or.stream.couldn.t = não foi possível usar esse segmento ou fluxo.
 
 journal.window.speakers.owner.write.owner.voice.response.that.speaker.candidate.is.no.longer = essa sugestão sobre quem falou está desatualizada.
 
@@ -1414,7 +1414,7 @@ journal.window.speakers.visible.text.loading = carregando…
 
 journal.window.speakers.visible.text.loading.new.voices = carregando novas vozes…
 
-journal.window.speakers.visible.text.loading.speakers = carregando quem falou…
+journal.window.speakers.visible.text.loading.speakers = carregando vozes…
 
 journal.window.speakers.visible.text.needs.review = precisa de revisão
 
@@ -1594,7 +1594,7 @@ journal.window.stats.backlog.automatic = o processamento continua automaticament
 
 journal.window.stats.backlog.catching.up = pondo em dia
 
-journal.window.stats.backlog.caught.up = o seu diário está em dia.
+journal.window.stats.backlog.caught.up = o seu diário está com tudo em dia.
 
 journal.window.stats.backlog.details = detalhes do processamento
 
@@ -1618,11 +1618,11 @@ journal.window.stats.backlog.reason.unattempted = ainda não examinado
 
 journal.window.stats.backlog.redo.cancel = deixar como está
 
-journal.window.stats.backlog.redo.confirm = refazer os textos gerados deste dia? as suas gravações, transcrições, rótulos de quem falou e edições salvas ficam intactos. isso reescreve as atividades, as vivências, os resumos e o briefing diário daquele dia usando o modelo que você escolheu.
+journal.window.stats.backlog.redo.confirm = refazer os textos gerados deste dia? as suas gravações, transcrições, rótulos de quem falou e edições salvas ficam intactos. isso reescreve as atividades, as vivências, os resumos e o resumo diário daquele dia usando o modelo que você escolheu.
 
-journal.window.stats.backlog.redo.confirm.day = refazer os textos gerados de { $day }? as suas gravações, transcrições, rótulos de quem falou e edições salvas ficam intactos. isso reescreve as atividades, as vivências, os resumos e o briefing diário daquele dia usando o modelo que você escolheu.
+journal.window.stats.backlog.redo.confirm.day = refazer os textos gerados de { $day }? as suas gravações, transcrições, rótulos de quem falou e edições salvas ficam intactos. isso reescreve as atividades, as vivências, os resumos e o resumo diário daquele dia usando o modelo que você escolheu.
 
-journal.window.stats.backlog.redo.confirm.day.own.key = refazer os textos gerados de { $day }? as suas gravações, transcrições, rótulos de quem falou e edições salvas ficam intactos. isso reescreve as atividades, as vivências, os resumos e o briefing diário daquele dia usando o modelo que você escolheu, o que pode gerar cobranças do seu provedor.
+journal.window.stats.backlog.redo.confirm.day.own.key = refazer os textos gerados de { $day }? as suas gravações, transcrições, rótulos de quem falou e edições salvas ficam intactos. isso reescreve as atividades, as vivências, os resumos e o resumo diário daquele dia usando o modelo que você escolheu, o que pode gerar cobranças do seu provedor.
 
 journal.window.stats.backlog.remaining.count = { $quantity ->
     [one] falta { $count } etapa
@@ -1636,9 +1636,9 @@ journal.window.stats.backlog.scope = últimos 30 dias
 
 journal.window.stats.backlog.stuck.badge = travado
 
-journal.window.stats.backlog.stuck.description = alguns dias tentam novamente de forma automática; outros precisam da sua ajuda. cada dia mostra o estado atual.
+journal.window.stats.backlog.stuck.description = alguns dias têm nova tentativa automática; outros precisam da sua ajuda. cada dia mostra o estado atual.
 
-journal.window.stats.backlog.stuck.heading = dias que precisam de uma ajuda
+journal.window.stats.backlog.stuck.heading = dias que precisam de ajuda
 
 journal.window.stats.backlog.unfinished.multiple.days = { $quantity ->
     [one] o processamento de { $count } atividade não pôde ser concluído. mais antiga: { $oldest_day } →
@@ -1672,7 +1672,7 @@ journal.window.stats.chart.categories.caption = { $day }: { $total } ({ $categor
 
 journal.window.stats.chart.category.value = { $name }: { $count }
 
-journal.window.stats.chart.day = { $day }{ $slot1 }{ $month }
+journal.window.stats.chart.day = { $day }{ $slot1 }de { $month }
 
 journal.window.stats.chart.empty = Nenhum dado disponível
 
@@ -1778,13 +1778,13 @@ journal.window.stats.reprocess.unconfirmed = não foi possível confirmar essa s
 
 journal.window.stats.response.invalid.day.detail = Formato de dia inválido
 
-journal.window.stats.response.invalid.day.error = não foi possível usar aquele dia.
+journal.window.stats.response.invalid.day.error = não foi possível usar esse dia.
 
 journal.window.stats.response.invalid.month.detail = Formato de mês inválido, esperado { $slot1 }
 
 journal.window.stats.response.invalid.month.error = não foi possível usar esse mês.
 
-journal.window.stats.response.read.failed.error = esse arquivo não pôde ser lido.
+journal.window.stats.response.read.failed.error = não foi possível ler esse arquivo.
 
 journal.window.stats.response.read.stats.detail = Falha ao ler os dados de estatísticas
 
@@ -1936,7 +1936,7 @@ journal.window.thinking.budget.key.current = limite de pensamento { $token_budge
 
 journal.window.thinking.button.label.cancel = cancelar
 
-journal.window.thinking.button.label.check.again = verificar novamente
+journal.window.thinking.button.label.check.again = verificar de novo
 
 journal.window.thinking.button.label.check.setup = verificar a configuração →
 
@@ -2164,7 +2164,7 @@ journal.window.thinking.copy.chatgpt.opened.in.a.new.tab = o ChatGPT abriu em um
 
 journal.window.thinking.copy.check = Verificar
 
-journal.window.thinking.copy.check.again = verificar novamente
+journal.window.thinking.copy.check.again = verificar de novo
 
 journal.window.thinking.copy.check.again.before.changing.local.setup = verifique novamente antes de alterar a configuração local.
 
@@ -2238,7 +2238,7 @@ journal.window.thinking.copy.default = padrão
 
 journal.window.thinking.copy.downloading = baixando
 
-journal.window.thinking.copy.finish.signing.in = terminar de entrar
+journal.window.thinking.copy.finish.signing.in = concluir a entrada
 
 journal.window.thinking.copy.finish.signing.in.with.chatgpt = terminar de entrar com o ChatGPT
 
@@ -2480,7 +2480,7 @@ journal.window.thinking.copy.transcribe.audio.on.the.service = transcrever áudi
 
 journal.window.thinking.copy.transcription.is.waiting.nothing.is.sent = a transcrição está aguardando. nada é enviado até o seu diário verificar o serviço. o seu áudio fica no seu dispositivo e é transcrito depois, quando a verificação passar.
 
-journal.window.thinking.copy.try.checking.again.in.a.moment = tente verificar novamente em instantes.
+journal.window.thinking.copy.try.checking.again.in.a.moment = tente verificar de novo em instantes.
 
 journal.window.thinking.copy.try.setup.again = tentar a configuração novamente
 
@@ -2552,7 +2552,7 @@ journal.window.thinking.copy.your.journal.can.t.read.its = o seu diário não co
 
 journal.window.thinking.copy.your.journal.is.here.choose.how = o seu diário está aqui. escolha abaixo como o processamento é executado.
 
-journal.window.thinking.copy.your.journal.must.verify.the.service = o seu diário precisa verificar o serviço antes de qualquer envio. se não conseguir verificar, ele não envia.
+journal.window.thinking.copy.your.journal.must.verify.the.service = o seu diário precisa verificar o serviço antes de qualquer envio. se não conseguir verificar, não envia.
 
 journal.window.thinking.copy.your.journal.needs.to.re.check = o seu diário precisa verificar o serviço novamente antes de enviar.
 
@@ -2566,7 +2566,7 @@ journal.window.thinking.copy.your.journal.was.busy.with.other = o seu diário es
 
 journal.window.thinking.copy.your.own.endpoint = o seu próprio endpoint
 
-journal.window.thinking.copy.your.own.model = o seu próprio modelo
+journal.window.thinking.copy.your.own.model = seu próprio modelo
 
 journal.window.thinking.copy.your.sign.in.doesn.t.have = o seu acesso não tem processamento confidencial. o portal de serviços mostra como obtê-lo.
 
@@ -2708,7 +2708,7 @@ journal.window.thinking.label.thinking.events = eventos de pensamento
 
 journal.window.thinking.label.tool.calls = chamadas de ferramentas
 
-journal.window.thinking.lane.attestation.your.journal.must.verify.the.service = o seu diário precisa verificar o serviço antes de qualquer envio. se não conseguir verificar, ele não envia.
+journal.window.thinking.lane.attestation.your.journal.must.verify.the.service = o seu diário precisa verificar o serviço antes de qualquer envio. se não conseguir verificar, não envia.
 
 journal.window.thinking.lane.check.failed.keep.active = não foi possível verificar a configuração local. você ainda pode usar { $active_lane }.
 
@@ -2752,7 +2752,7 @@ journal.window.thinking.lane.label.confidential.processing = processamento confi
 
 journal.window.thinking.lane.label.local = local
 
-journal.window.thinking.lane.label.your.own.model = o seu próprio modelo
+journal.window.thinking.lane.label.your.own.model = seu próprio modelo
 
 journal.window.thinking.lane.languages.confidential = o processamento confidencial usa o mesmo modelo, com os mesmos pontos fortes em cada idioma.
 
@@ -2832,7 +2832,7 @@ journal.window.thinking.notice.finish.local.setup.before.turning.on = termine a 
 
 journal.window.thinking.notice.local.thinking.will.stay.in.your = o pensamento local vai ficar no seu diário quando o modelo estiver pronto.
 
-journal.window.thinking.notice.try.checking.again.in.a.moment = tente verificar novamente em instantes.
+journal.window.thinking.notice.try.checking.again.in.a.moment = tente verificar de novo em instantes.
 
 journal.window.thinking.notice.you.re.pointed.at.your.own = você está apontando para o seu próprio endpoint. limpe-o para executar o modelo incluído
 
@@ -2992,7 +2992,7 @@ journal.window.thinking.runs.column.output = saída
 
 journal.window.thinking.runs.column.provider = provedor
 
-journal.window.thinking.runs.column.runtime = tempo de execução
+journal.window.thinking.runs.column.runtime = duração
 
 journal.window.thinking.runs.column.status = estado
 
@@ -3312,7 +3312,7 @@ journal.window.thinking.sub.your.journal.s.computer.needs.more = o computador do
 
 journal.window.thinking.sub.your.own.endpoint.didn.t.answer = o seu próprio endpoint não respondeu
 
-journal.window.thinking.text.loading.thinking.settings = carregando as configurações de pensamento…
+journal.window.thinking.text.loading.thinking.settings = carregando configurações de pensamento…
 
 journal.window.thinking.thinking.brain.headline.can.t.reach.confidential.processing.right = não foi possível acessar o processamento confidencial agora
 
@@ -3442,9 +3442,9 @@ journal.window.thinking.thinking.response.error.or.detail.model.must.be.a.non.em
 
 journal.window.thinking.thinking.response.error.or.detail.no.data.provided = Nenhum dado fornecido
 
-journal.window.thinking.thinking.response.error.or.detail.one.of.those.values.couldn.t = um desses valores não pôde ser usado.
+journal.window.thinking.thinking.response.error.or.detail.one.of.those.values.couldn.t = não foi possível usar um desses valores.
 
-journal.window.thinking.thinking.response.error.or.detail.operation.already.running = operação já em andamento
+journal.window.thinking.thinking.response.error.or.detail.operation.already.running = operação já em execução
 
 journal.window.thinking.thinking.response.error.or.detail.runtime.retry.requires.the.current.recovery = tentar novamente o ambiente de execução exige o estado atual de recuperação
 
@@ -3506,7 +3506,7 @@ journal.window.thinking.visible.text.loading.run.details = carregando os detalhe
 
 journal.window.thinking.visible.text.loading.runs = carregando as execuções…
 
-journal.window.thinking.visible.text.loading.thinking.settings = carregando as configurações de pensamento…
+journal.window.thinking.visible.text.loading.thinking.settings = carregando configurações de pensamento…
 
 journal.window.thinking.visible.text.loading.your.processing.setup = carregando a sua configuração de processamento…
 
@@ -3546,7 +3546,7 @@ journal.window.thinking.visible.text.show.all.facets = mostrar todas as facetas
 
 journal.window.thinking.visible.text.show.all.runs = mostrar todas as execuções
 
-journal.window.thinking.visible.text.still.working = ainda trabalhando…
+journal.window.thinking.visible.text.still.working = ainda em andamento…
 
 journal.window.thinking.visible.text.stored.text = texto armazenado
 
