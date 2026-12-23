@@ -1810,7 +1810,7 @@
         "es-419": {
           "stringUnit": {
             "state": "translated",
-            "value": "no se pudo cambiar si tu diario está abierto a los dispositivos en tu red. vuelve a intentarlo."
+            "value": "no se pudo cambiar el acceso a tu diario desde los dispositivos de tu red. vuelve a intentarlo."
           }
         },
         "fr": {
@@ -15202,7 +15202,7 @@
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "lebt auf diesem Mac und behält alles, was hineingeht."
+            "value": "liegt auf diesem Mac und behält alles, was hineingeht."
           }
         },
         "en-US": {

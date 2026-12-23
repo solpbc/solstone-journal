@@ -59,7 +59,7 @@
 	<key>m6a6f75726e616c2e6d61632e646576696365732e6c6f63616c2e6e6574776f726b2e636c6f73696e672e6e6f7465</key>
 	<string>tu diario se está cerrando a los dispositivos en tu red. vuelve a abrirlo aquí si quieres que los dispositivos en la misma red se vinculen directamente.</string>
 	<key>m6a6f75726e616c2e6d61632e646576696365732e6c6f63616c2e6e6574776f726b2e6661696c6564</key>
-	<string>no se pudo cambiar si tu diario está abierto a los dispositivos en tu red. vuelve a intentarlo.</string>
+	<string>no se pudo cambiar el acceso a tu diario desde los dispositivos de tu red. vuelve a intentarlo.</string>
 	<key>m6a6f75726e616c2e6d61632e646576696365732e6c6f63616c2e6e6574776f726b2e6e6f742e726561636861626c65</key>
 	<string>los dispositivos no pueden conectarse con tu diario en este momento.</string>
 	<key>m6a6f75726e616c2e6d61632e646576696365732e6c6f63616c2e6e6574776f726b2e6f70656e</key>
