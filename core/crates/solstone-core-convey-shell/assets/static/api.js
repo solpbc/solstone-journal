@@ -924,10 +924,12 @@
 
   // The one way out of the page, for reads and changes. A change to this journal
   // gets a new name each time it is sent: the same press sent once more, by the
-  // page itself or the owner, is another change to the journal.
+  // page itself or the owner, is another change to the journal. Setup's have none:
+  // its page doesn't read back what became of a step, so it needs the answer that
+  // the browser's own second copy brings.
   function sendOut(send, input, init, url) {
     const method = String(init?.method || (isRequest(input) ? input.method : 'GET')).toUpperCase();
-    if (['GET', 'HEAD', 'OPTIONS', 'TRACE'].includes(method) || !isOwnUrl(url)) return send(input, init);
+    if (['GET', 'HEAD', 'OPTIONS', 'TRACE'].includes(method) || !isOwnUrl(url) || isSetupUrl(url)) return send(input, init);
     const headers = new Headers(init?.headers || (isRequest(input) ? input.headers : undefined));
     const name = window.crypto.getRandomValues(new Uint8Array(16));
     headers.set(CHANGE_HEADER, Array.from(name, (byte) => byte.toString(16).padStart(2, '0')).join(''));
@@ -937,6 +939,10 @@
       if (CHANGE_TAKEN.test(response.headers.get('content-type') || '')) throw new TypeError('The reply was lost');
       return response;
     });
+  }
+
+  function isSetupUrl(value) {
+    return new URL(value, window.location.href).pathname.startsWith('/init/');
   }
 
   function isOwnUrl(value) {

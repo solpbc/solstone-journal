@@ -773,6 +773,17 @@ asyncCase('names: a read has none, and nothing sent to another site has', async 
   page.server.calls.forEach((call) => assert.strictEqual(nameOf(call), null, `${call.method} ${call.url}`));
 });
 
+asyncCase('names: a step of setup has none, because its page needs the answer to the second copy', async () => {
+  const page = makePage({ scripts: ['api.js'] });
+  const { window } = page;
+  window.apiJson('/init/api/action', { method: 'POST', body: '{"action":"finalize"}' }).catch(() => {});
+  window.fetch('/init/api/restore/start', { method: 'POST', body: '{}' }).catch(() => {});
+  window.fetch('/app/x/api/add?from=/init/', { method: 'POST', body: '{}' }).catch(() => {});
+  window.fetch('/initial', { method: 'POST', body: '{}' }).catch(() => {});
+  await flush();
+  assert.deepStrictEqual(page.server.calls.map((call) => nameOf(call) === null), [true, true, false, false]);
+});
+
 asyncCase('saveControl: a control keeps what the owner chose when nobody can say whether it was saved', async () => {
   const page = makePage();
   for (const name of ['HTMLInputElement', 'HTMLSelectElement', 'HTMLTextAreaElement']) page.context[name] = class {};

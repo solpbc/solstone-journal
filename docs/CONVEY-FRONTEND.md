@@ -164,11 +164,13 @@ new one in a scope of its own, on its markup as it shipped.
 A view may await in `mount` only on a promise that settles, and a superseded
 mount publishes nothing.
 
-**`needs(route, read)` says what the view can't draw without.** It runs before
-the view takes the page, which keeps the view it shows until every
-`await read(url)` in it has a usable answer: the journal's own JSON, not empty,
-not an error. `mount` and `update` then get the same answers from their own reads
-of the same addresses, so nothing is asked twice.
+**`needs(route, read)` says what the view can't draw without.** On a move in the
+page it runs before the view takes the page, which keeps the view it shows until
+every `await read(url)` in it has a usable answer: the journal's own JSON, an object
+or a list, and not an error. An empty list counts. `mount` and `update` then get the
+same answers from their own reads of the same addresses, so nothing is asked twice.
+- A page load, and "try again" on a view that failed, mount the view without it. So
+  `mount` still handles its own loading and errors.
 - Leave out anything the view can do without. If it failed, the view couldn't
   open.
 - `read(url, { usable: [404] })` takes a refusal the view draws as what it is.
@@ -466,27 +468,30 @@ as a lost reply: the first copy may have been carried out, so the outcome is
 - **A view has to read back what it changed** (`SolWrites.settle`). Without names, the
   browser's second copy brought the answer to a saved change whose first reply was
   lost. With them it can't, so a view that doesn't read back would call a saved
-  change unsaved. The two belong together, also when one is taken out.
+  change unsaved. Keep both, or remove both.
 - Pressing again sends another name, so it is another change.
 - The names are kept in memory only, as hashes, for ten minutes after the request
   is over. A restart forgets them. A change without a name goes on as if this
-  weren't there: other clients, and pages without `api.js` (setup, and the PIN
-  screen before the PIN).
+  weren't there: other clients, the PIN screen before the PIN, and everything under
+  `/init/`, because setup's page doesn't read back.
 - It covers the local port, the owner's socket and the paired door. A caller that
   the browser gate or a device's authorization turns away takes no name.
   `session_gate` runs inside this layer, so a change it refuses keeps its name
   taken.
 
 **A lock covers the view and leaves it there** (`static/dashboard-lock.js`). So
-does a PIN grant that runs out. Behind it nothing is sent, read or told, and the
+does a PIN grant that runs out. Behind it `settle` sends, reads and tells nothing,
+and what returns by itself (`ctx.onReturn`, `ctx.visibleInterval`) waits. The
+stream stays open, so a view's `ctx.listen` handlers still run, and may read. The
 page forgets what each open change was, except its kind. At the unlock every open
-change gets an answer first, and then `ctx.onReturn` runs. The answer is `not_sent`
-for one that never left, or else `unconfirmed`. It is never `saved`, even when the
-reply came behind the lock, because that reply may have said that only part was
-done. If the view of a change has gone, the shell tells the owner in a notice. So a control that waits
-for `settle` is free by the time its view reads again, and needs no case of its
-own for a lock. `dropped` always means that the view went, or that a newer press
-took over. The next change of a kind that is still in doubt asks first.
+change gets an answer first, and then `ctx.onReturn` runs. The answer is
+`not_sent` for one that never left, or else `unconfirmed`. It is never `saved`,
+even when the reply came behind the lock, because that reply may have said that
+only part was done. If the view of a change has gone, the shell tells the owner in
+a notice. So a control that waits for `settle` is free by the time its view reads
+again, and needs no case of its own for a lock. `dropped` always means that the
+view went, or that a newer press took over. The next change of a kind that is
+still in doubt asks first.
 
 **A change pressed while the link is known lost isn't sent, then or later.** It
 rejects at once as `not_sent`, and the shell tells the owner that it wasn't saved.
@@ -494,10 +499,10 @@ rejects at once as `not_sent`, and the shell tells the owner that it wasn't save
 notices' seen marks.
 
 **The page rests, and returns once** (`static/continuity.js`). It rests while it
-is hidden or its app has it off screen, while its link is lost, and while the
-dashboard is locked. It has
-returned when none of those holds and the journal has answered since. Several
-that end together are one return.
+is hidden, or the phone or desktop app that shows it has it off screen, while its
+link is lost, and while the dashboard is locked. It has returned when none of
+those holds and the journal has answered since. Several that end together are one
+return.
 - Hiding the page or losing the link again ends a return that is still being
   checked. A late answer from before then is ignored.
 - `ctx.onReturn(fn)` runs `fn` once per return. Read again what is on screen. A
@@ -513,12 +518,12 @@ that end together are one return.
   the question. `onConnectionState` also reports the event bus, which can be down
   while the journal still answers.
 
-**An app can say whether its page is on screen** (`window.solDashboardHost` in
-`static/dashboard-lock.js`, contract in `contracts/journal-web-host/continuity.json`).
-It is in the lock's file because only that one and the contract's own words run
-before the PIN. What the app says is a hint, and never unlocks or uncovers the
-page. In a browser, or an app
-that says nothing, `onScreen` is always true and nothing here happens.
+**The phone or desktop app around the page can say whether it is on screen**
+(`window.solDashboardHost` in `static/dashboard-lock.js`, contract in
+`contracts/journal-web-host/continuity.json`). It is in the lock's file because
+only that one and the contract's own words run before the PIN. What the app says
+is a hint, and never unlocks or uncovers the page. In a browser, or an app that
+says nothing, `onScreen` is always true and none of the states below occurs.
 - **Hidden:** the stream closes, polls stop and open reads end. Those reads, and
   any started while hidden, go once the page is shown, so a view rarely sees an
   error. A `fetch` cut off in its body can't be asked again, and ends as
@@ -533,8 +538,8 @@ that says nothing, `onScreen` is always true and nothing here happens.
   lock's policy that was started for this showing, not an earlier one, a heartbeat
   or the clock. Without one the page says `unverified`, and goes on asking.
 - **Journal unavailable:** while the app says so, the page asks for no policy and
-  answers `unverified` once. If there is a PIN, the page closes, as it does when a
-  read fails. The app's next word that the journal is back starts one read. The
+  answers `unverified` once. If there is a PIN, the page is covered, as it is when
+  a read fails. The app's next word that the journal is back starts one read. The
   stream opening and the owner's "try again" still start one too. Once the journal
   itself has answered something asked after the app's word, that word no longer
   counts, until a read gets no answer. An answer to what was asked before it opens

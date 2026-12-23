@@ -93,7 +93,7 @@
   window.appEvents.onLink((lost) => reconsider(!lost));
 
   window.solContinuity = {
-    // Nothing the page does by itself asks the journal now.
+    // What returns by itself waits now.
     resting: () => resting && (outOfUse() || covered()),
 
     // Something that starts while the page may ask has just read what it
