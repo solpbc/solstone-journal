@@ -1627,6 +1627,34 @@ window.SolViews.register('thinking', (() => {
     ctx.setTimeout(() => { if (known === mine) known = null; }, 1000);
   }
 
+  // A read's answer is drawn only while nothing newer is: no later read's, and
+  // no reply to a change that came after the read was sent.
+  const order = {'api/keys': {sent: 0, drawn: 0}, 'api/schedule': {sent: 0, drawn: 0}};
+  async function newest(address) {
+    const mine = order[address].sent += 1;
+    const payload = await api(address);
+    if (mine <= order[address].drawn) return null;
+    order[address].drawn = mine;
+    return payload;
+  }
+  function outdated(address) {
+    if (address === 'api/providers') confidentialAudio.readSequence += 1;
+    else if (order[address]) order[address].drawn = order[address].sent;
+  }
+
+  // Stands for a secret where a change is told from the next, so that the secret
+  // isn't kept there. The same one gives the same mark, on this page only.
+  let salt = null;
+  function markOf(secret) {
+    salt ??= window.crypto.getRandomValues(new Uint32Array(2));
+    let [a, b] = salt;
+    for (const char of secret) {
+      a = Math.imul(a ^ char.codePointAt(0), 2654435761);
+      b = Math.imul(b ^ char.codePointAt(0), 1597334677);
+    }
+    return `${a >>> 0}.${b >>> 0}`;
+  }
+
   // Changes the owner was told couldn't be confirmed, by subject. Any read of
   // the page's own that shows one settles it, and until then each is looked for.
   const doubts = new Map();
@@ -1682,12 +1710,13 @@ window.SolViews.register('thinking', (() => {
   // `finish` draws how it ended when that is only known after this has thrown,
   // and gets a promise of the same. It is asked while `line` still says that
   // nobody knows; an owner who has gone on or is writing is left alone, and
-  // `show` puts the line right. `reread` reads what the change is about, and
-  // follows it if it runs. `within` is for a change whose reply is still wanted
-  // once the view has gone.
+  // `show` puts the line right, or `done` once it is made. `reread` reads what
+  // the change is about, and follows it if it runs; it is told whether the change
+  // was made. `intent` tells one change from the next where `body` has a secret.
+  // `within` is for a change whose reply is still wanted once the view has gone.
   async function change(path, {
-    method = 'POST', body = '', subject, read = '', shown = null, first = null, again = false, made = (now) => now,
-    line = '', show = (text) => setMessage(line, text, text ? 'error' : ''), finish = null, reread = rereadSettings,
+    method = 'POST', body = '', intent = body, subject, read = '', shown = null, first = null, again = false, made = (now) => now,
+    line = '', show = (text) => setMessage(line, text, text ? 'error' : ''), done = () => show(''), finish = null, reread = rereadSettings,
     refused = [], within = ctx, ...act
   }) {
     const url = addressOf(path);
@@ -1717,7 +1746,7 @@ window.SolViews.register('thinking', (() => {
       } : {}),
       refused: [...refused, 'not_sent'],
       late,
-      intent: `${method} ${url} ${body}`,
+      intent: `${method} ${url} ${intent}`,
       send: async () => {
         began = true;
         if (first) {
@@ -1755,6 +1784,7 @@ window.SolViews.register('thinking', (() => {
         const unsettled = unsent ? 'not_sent' : ended;
         throw Object.assign(new Error(window.SolWrites.unsettledText(unsettled)), {unsettled, answered: error?.reasonCode});
       }
+      outdated(read);
       if (value?.unlogged) {
         await rereadSettings();
         throw requestError(value.unlogged, value.unlogged.payload);
@@ -1802,8 +1832,9 @@ window.SolViews.register('thinking', (() => {
       if (failure && !here) {
         window.AppServices?.notifications?.show({icon: 'triangle-alert', title: failure.message, action: THINKING_PATH});
       }
-      await reread();
-      if (here) show(failure ? failure.message : '');
+      await reread(!failure);
+      if (here && failure) show(failure.message);
+      else if (here) done();
     }
     let result = await settle();
     if (again && result.earlier && !within.disposed) result = await settle();
@@ -3444,6 +3475,13 @@ window.SolViews.register('thinking', (() => {
     return state.providers.active_lane || {};
   }
 
+  // Nobody has said what thinks since confidential processing went off.
+  let askingLane = false;
+  const laneUnknown = () => activeLanePayload().lane === 'unknown';
+  const laneUnknownText = () => (askingLane
+    ? window.JournalI18n.render('journal.window.thinking.copy.checking')
+    : window.JournalI18n.render('journal.window.thinking.window.state.text.couldn.t.check'));
+
   function confidentialProvenancePresent() {
     return !!activeLanePayload().confidential_provenance_configured;
   }
@@ -3558,7 +3596,7 @@ window.SolViews.register('thinking', (() => {
     let intro;
     let glanceState = null;
     let savedLaneAttr = null;
-    let activeValue = brain.headline || '';
+    let activeValue = laneUnknown() ? laneUnknownText() : brain.headline || '';
 
     if (brain.state === 'ready') {
       // the glance below already says thinking is ready, and this is setup
@@ -4087,8 +4125,11 @@ window.SolViews.register('thinking', (() => {
     const endpointOverride = localEndpointConfigured();
     const userEndpointOverride = userEndpointConfigured();
     const confidentialActive = state.providers.active_lane?.lane === 'confidential';
+    const notInUse = laneUnknown() ? laneUnknownText() : window.JournalI18n.render('journal.window.thinking.status.off');
     const forkHintEl = $('forkHint');
-    if (brain.kind !== 'none') {
+    if (laneUnknown()) {
+      setText('forkHint', '');
+    } else if (brain.kind !== 'none') {
       setText('forkHint', window.JournalI18n.render('journal.window.thinking.status.text.one.at.a.time.the.one'));
       setElementData(forkHintEl, 'forkHint', 'data-fork-hint', 'active');
     } else if (capabilityBlocked || capabilityUnknown || gpuBlocked) {
@@ -4143,7 +4184,7 @@ window.SolViews.register('thinking', (() => {
         setText('localLaneDescription', localLane.description || '');
         setText('localLaneStatus', window.JournalI18n.render('journal.window.thinking.status.text.manage'));
       } else if (confidentialActive && endpointOverride) {
-        setPill('localLanePill', window.JournalI18n.render('journal.window.thinking.status.off'));
+        setPill('localLanePill', notInUse);
         setText('localLaneDescription', window.JournalI18n.render('journal.window.thinking.status.text.not.in.use.while.confidential.processing'));
         setText('localLaneStatus', local.status === 'ready'
           ? window.JournalI18n.render('journal.window.thinking.status.text.turn.on.local')
@@ -4167,17 +4208,17 @@ window.SolViews.register('thinking', (() => {
         });
         setText('localLaneStatus', window.JournalI18n.render('journal.window.thinking.status.text.not.available'));
       } else if (local.status === 'ready') {
-        setPill('localLanePill', window.JournalI18n.render('journal.window.thinking.status.off'));
+        setPill('localLanePill', notInUse);
         setText('localLaneDescription', localLane.description || '');
         setText('localLaneStatus', window.JournalI18n.render('journal.window.thinking.status.text.turn.on.local'));
       } else if (installIsInFlight(state.install)) {
         // Mid-download is setup under way; "not set up" with "set up →" would
         // read as if nothing had started.
-        setPill('localLanePill', window.JournalI18n.render('journal.window.thinking.status.off'));
+        setPill('localLanePill', notInUse);
         setText('localLaneDescription', window.JournalI18n.render('journal.window.thinking.status.text.downloading.the.local.model'));
         setText('localLaneStatus', window.JournalI18n.render('journal.window.thinking.status.text.details'));
       } else {
-        setPill('localLanePill', window.JournalI18n.render('journal.window.thinking.status.off'));
+        setPill('localLanePill', notInUse);
         setText('localLaneDescription', localLaneUnreadyLine(local));
         setText('localLaneStatus', localAwaitingConfirmation() ? window.JournalI18n.render('journal.window.thinking.status.text.details') : window.JournalI18n.render('journal.window.thinking.status.text.set.up'));
       }
@@ -4195,6 +4236,7 @@ window.SolViews.register('thinking', (() => {
     }
 
     renderConfidentialCard();
+    renderConfidentialOffReceipt();
     renderConfidentialHowItWorks();
 
     const configured = configuredProviders();
@@ -4223,7 +4265,7 @@ window.SolViews.register('thinking', (() => {
       externalLink($('byoLaneChatGptManage'), 'https://chatgpt.com/settings/usage');
     }
     setCardActive('byo', activeByo);
-    setPill('byoLanePill', activeByo ? window.JournalI18n.render('journal.window.thinking.status.active') : window.JournalI18n.render('journal.window.thinking.status.off'), activeByo ? 'hot' : '');
+    setPill('byoLanePill', activeByo ? window.JournalI18n.render('journal.window.thinking.status.active') : notInUse, activeByo ? 'hot' : '');
     setText('byoLaneDescription', byoLane.description || '');
     if (activeByo) {
       if (brain.byoKind === 'endpoint') {
@@ -5238,7 +5280,7 @@ window.SolViews.register('thinking', (() => {
   }
 
   async function refreshSchedule() {
-    const payload = await api('api/schedule');
+    const payload = await newest('api/schedule');
     if (!payload || typeof payload !== 'object' || typeof payload.mode !== 'string') return null;
     state.schedule = payload;
     if (!state.scheduleDirty || !state.scheduleDraft) {
@@ -5509,7 +5551,9 @@ window.SolViews.register('thinking', (() => {
   }
 
   async function refreshKeys() {
-    state.keys = await api('api/keys');
+    const keys = await newest('api/keys');
+    if (!keys) return;
+    state.keys = keys;
     renderAll();
   }
 
@@ -6044,10 +6088,6 @@ window.SolViews.register('thinking', (() => {
           'journal.window.thinking.confidential.off.confirm.action.provider',
           [['provider', shortName]],
         ),
-        receipt: window.JournalI18n.render(
-          'journal.window.thinking.confidential.off.receipt.key',
-          [['provider', shortName]],
-        ),
       };
     }
     if (provider === 'chatgpt') {
@@ -6060,7 +6100,6 @@ window.SolViews.register('thinking', (() => {
           'journal.window.thinking.confidential.off.confirm.action.provider',
           [['provider', 'ChatGPT']],
         ),
-        receipt: window.JournalI18n.render('journal.window.thinking.confidential.off.receipt.chatgpt'),
       };
     }
     if (provider === 'local') {
@@ -6071,7 +6110,6 @@ window.SolViews.register('thinking', (() => {
             ? window.JournalI18n.render('journal.window.thinking.confidential.off.body.dynamic.endpoint', [['speech_clause', speechClause]])
             : window.JournalI18n.render(`journal.window.thinking.confidential.off.body.endpoint.${speechSuffix}`),
           confirmLabel: window.JournalI18n.render('journal.window.thinking.confidential.off.confirm.action.endpoint'),
-          receipt: window.JournalI18n.render('journal.window.thinking.confidential.off.receipt.endpoint'),
         };
       }
       return {
@@ -6080,7 +6118,6 @@ window.SolViews.register('thinking', (() => {
           ? window.JournalI18n.render('journal.window.thinking.confidential.off.body.dynamic.local', [['speech_clause', speechClause]])
           : window.JournalI18n.render(`journal.window.thinking.confidential.off.body.local.${speechSuffix}`),
         confirmLabel: window.JournalI18n.render('journal.window.thinking.confidential.off.confirm.action.local'),
-        receipt: window.JournalI18n.render('journal.window.thinking.confidential.off.receipt.local'),
       };
     }
     return {
@@ -6089,8 +6126,71 @@ window.SolViews.register('thinking', (() => {
         ? window.JournalI18n.render('journal.window.thinking.confidential.off.body.dynamic.pause', [['speech_clause', speechClause]])
         : window.JournalI18n.render(`journal.window.thinking.confidential.off.body.pause.${speechSuffix}`),
       confirmLabel: window.JournalI18n.render('journal.window.thinking.confidential.off.confirm.action.pause'),
-      receipt: window.JournalI18n.render('journal.window.thinking.confidential.off.receipt.pause'),
     };
+  }
+
+  // Says what thinks now, as the last read has it, and never what was to follow.
+  function confidentialOffReceipt() {
+    const {lane} = activeLanePayload();
+    const provider = state.providers.active?.provider;
+    if (!lane || lane === 'unknown') {
+      return window.JournalI18n.render('journal.window.thinking.thinking.response.error.or.detail.confidential.processing.is.not.active');
+    }
+    if (lane === 'none' || !provider) return window.JournalI18n.render('journal.window.thinking.confidential.off.receipt.pause');
+    if (provider === 'chatgpt') return window.JournalI18n.render('journal.window.thinking.confidential.off.receipt.chatgpt');
+    if (provider === 'local') {
+      return userEndpointConfigured()
+        ? window.JournalI18n.render('journal.window.thinking.confidential.off.receipt.endpoint')
+        : window.JournalI18n.render('journal.window.thinking.confidential.off.receipt.local');
+    }
+    return window.JournalI18n.render('journal.window.thinking.confidential.off.receipt.key', [['provider', providerShortName(provider)]]);
+  }
+
+  function renderConfidentialOffReceipt() {
+    const receipt = $('confidentialOffReceipt');
+    if (!receipt || receipt.hidden) return;
+    if (confidentialProvenancePresent()) writeHidden(receipt, true);
+    else setText('confidentialOffReceiptText', confidentialOffReceipt());
+  }
+
+  // For when the journal has turned it off. Nothing here goes on calling it
+  // active, however long `reads` take and whatever they answer, and until one
+  // has said what thinks instead, that isn't known.
+  async function confidentialIsOff(reads) {
+    const active = activeLanePayload();
+    if (!active.confidential_enabled && !active.confidential_provenance_configured) {
+      await reads();
+      return;
+    }
+    const attestation = active.confidential_attestation;
+    Object.assign(state.providers, {
+      active: {},
+      brain: {state: 'unknown'},
+      // It held the address of confidential processing, not one of the owner's.
+      local_override: {},
+      active_lane: {
+        ...active,
+        lane: 'unknown',
+        confidential_enabled: false,
+        confidential_provenance_configured: false,
+        confidential_operation: null,
+        confidential_attestation: confidentialOffered(attestation) ? {state: 'off'} : attestation,
+      },
+    });
+    askingLane = true;
+    renderAll();
+    await reads();
+    followLane();
+  }
+
+  // Asks what thinks now until a read has said, a limited number of times.
+  async function followLane() {
+    for (let attempt = 0; attempt < 20 && laneUnknown(); attempt += 1) {
+      await sleep(pollIntervalMs * 2);
+      if (laneUnknown()) await refreshProviders().catch(() => {});
+    }
+    askingLane = false;
+    if (laneUnknown()) renderAll();
   }
 
   function chatgptUnlinkBody() {
@@ -6120,20 +6220,16 @@ window.SolViews.register('thinking', (() => {
     }
   }
 
-  async function disableConfidential(receiptText) {
+  async function disableConfidential() {
     const stillHere = pageOfPress();
     showConfidentialError('');
     const finish = async (end) => {
       if (!await end) return;
       showConfidentialError('');
-      // It is off, whatever these reads answer.
-      await Promise.all([refreshProviders(), refreshKeys(), refreshLocalAvailability()].map((read) => read.catch(() => {})));
+      await confidentialIsOff(() => Promise.all([refreshProviders(), refreshKeys(), refreshLocalAvailability()].map((read) => read.catch(() => {}))));
       if (stillHere()) showView('main');
-      const receipt = receiptText || confidentialFallbackInfo().receipt;
-      if ($('confidentialOffReceipt') && receipt) {
-        setText('confidentialOffReceiptText', receipt);
-        setHidden('confidentialOffReceipt', false);
-      }
+      setText('confidentialOffReceiptText', confidentialOffReceipt());
+      setHidden('confidentialOffReceipt', false);
     };
     // Nothing is listed as refused: a turn-on still running is stopped before
     // anything else, so an error can follow that.
@@ -6147,7 +6243,10 @@ window.SolViews.register('thinking', (() => {
       line: 'confidentialLaneOperation',
       show: showConfidentialError,
       finish: (end) => finish(end).then(() => setHidden('confidentialDisableConfirm', true), (err) => showConfidentialError(err.message)),
-      reread: () => followOpenTurnOn().catch(() => {}),
+      reread: (made) => {
+        const reads = () => followOpenTurnOn().catch(() => {});
+        return made ? confidentialIsOff(reads) : reads();
+      },
     }));
   }
 
@@ -6279,6 +6378,7 @@ window.SolViews.register('thinking', (() => {
     return saveKeyOf(provider, value, api, () => change('api/keys', {
       method: 'PUT',
       body: JSON.stringify({env_var: providerEnv[provider], value}),
+      intent: markOf(value),
       subject: `key:${provider}`,
       repeatable: true,
       refused: [400],
@@ -6577,6 +6677,7 @@ window.SolViews.register('thinking', (() => {
     const holds = ({local_override: kept}) => kept?.endpoint_url === url && kept.served_model_id === servedModel
       && (!credential || kept.credential_configured === true);
     const endpointSaved = window.JournalI18n.render('journal.window.thinking.window.state.text.endpoint.saved');
+    const inUse = () => activeLanePayload().lane === 'byo' && state.providers.active?.provider === 'local';
     const useIt = async (end, {late = false} = {}) => {
       let result;
       let unlogged = '';
@@ -6601,7 +6702,7 @@ window.SolViews.register('thinking', (() => {
       let used;
       try {
         // Only a press sends something.
-        if (late && !(activeLanePayload().lane === 'byo' && state.providers.active?.provider === 'local')) {
+        if (late && !inUse()) {
           throw new Error(window.SolWrites.unsettledText('not_sent'));
         }
         used = late || await switchLane('byo', 'local', {
@@ -6621,6 +6722,7 @@ window.SolViews.register('thinking', (() => {
     };
     await useIt(change('api/local/endpoint', {
       body: JSON.stringify(payload),
+      intent: JSON.stringify({...payload, credential: credential && markOf(credential)}),
       subject: 'own-endpoint',
       kind: 'endpoint',
       repeatable: true,
@@ -6632,6 +6734,10 @@ window.SolViews.register('thinking', (() => {
       // An earlier press that shows may have been another's credential.
       again: Boolean(credential),
       line: 'localEndpointStatus',
+      done: () => {
+        if (inUse()) setMessage('localEndpointStatus', endpointSaved, 'ok');
+        else setMessage('localEndpointStatus', [endpointSaved, window.SolWrites.unsettledText('not_sent')].join('\n'), 'error');
+      },
       finish: (end) => useIt(end, {late: true}).catch((err) => setMessage('localEndpointStatus', err.message, 'error')),
     }));
   }
@@ -7489,6 +7595,7 @@ window.SolViews.register('thinking', (() => {
     };
     await finish(change(url, {
       body: JSON.stringify({ redirect_url: redirectUrl }),
+      intent: markOf(redirectUrl),
       subject: `chatgpt-finish:${attemptId || ''}`,
       kind: 'finish',
       ...(attemptId ? {
@@ -8055,15 +8162,14 @@ window.SolViews.register('thinking', (() => {
         $('confidentialDisableCancelBtn')?.focus?.();
         return;
       }
-      pressed('confidentialDisable', () => [laneControl('confidential')], () => disableConfidential('')).catch((err) => showConfidentialError(err.message));
+      pressed('confidentialDisable', () => [laneControl('confidential')], () => disableConfidential()).catch((err) => showConfidentialError(err.message));
     });
     $('confidentialDisableCancelBtn')?.addEventListener('click', () => {
       setHidden('confidentialDisableConfirm', true);
       $('confidentialDisable')?.focus?.();
     });
     $('confidentialDisableConfirmBtn')?.addEventListener('click', () => {
-      const receipt = confidentialFallbackInfo().receipt;
-      pressed('confidentialDisableConfirmBtn', () => [laneControl('confidential')], () => disableConfidential(receipt), {hideOnSuccess: 'confidentialDisableConfirm'}).catch((err) => showConfidentialError(err.message));
+      pressed('confidentialDisableConfirmBtn', () => [laneControl('confidential')], disableConfidential, {hideOnSuccess: 'confidentialDisableConfirm'}).catch((err) => showConfidentialError(err.message));
     });
     $('confidentialAudioToggle')?.addEventListener('change', (event) => whileUnderway(() => setConfidentialAudio(event.target.checked)));
     $('localRefresh')?.addEventListener('click', () => {
