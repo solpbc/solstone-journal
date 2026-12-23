@@ -178,7 +178,7 @@ journal.window.shell.rail.group.runs = funcionamento
 
 journal.window.shell.rail.group.shape = organizar
 
-journal.window.shell.redirect.instruction = Você deve ser redirecionado automaticamente para o URL de destino: { $destination_link }. Se não, clique no link.
+journal.window.shell.redirect.instruction = O redirecionamento para o URL de destino deve acontecer automaticamente: { $destination_link }. Se não acontecer, clique no link.
 
 journal.window.shell.redirect.title = Redirecionando...
 
@@ -772,7 +772,7 @@ journal.window.sources.email.connect.imap.advanced.summary = configurações opc
 
 journal.window.sources.email.connect.imap.cert.fingerprint = SHA-256 do certificado: { $fingerprint }
 
-journal.window.sources.email.connect.imap.cert.notice = este servidor IMAP local apresentou um certificado que não é confiável por padrão. confira a impressão digital SHA-256 abaixo no seu bridge local ou no seu servidor de e-mail antes de confiar nele.
+journal.window.sources.email.connect.imap.cert.notice = este servidor IMAP local apresentou um certificado que não é confiável por padrão. confira a impressão digital SHA-256 abaixo na sua ponte local (bridge) ou no seu servidor de e-mail antes de confiar nele.
 
 journal.window.sources.email.connect.imap.cert.trust = confiar neste certificado local e conectar
 
@@ -1245,9 +1245,9 @@ journal.window.sources.email.imap.row.attention.password = seu servidor de e-mai
 journal.window.sources.email.imap.row.attention.unreachable = não foi possível conectar ao seu servidor de e-mail agora. nada novo está chegando.
 
 journal.window.sources.email.imap.runs.modal.body = { $quantity ->
-        [one] isto move { $count } mensagem de e-mail da sincronização de { $date } para a lixeira do seu diário. nada muda no seu servidor de e-mail. as mensagens ficam na lixeira até serem apagadas, e você pode recuperar o que quiser até lá. mensagens excluídas não voltam numa sincronização futura.
-        [many] isto move { $count } de mensagens de e-mail da sincronização de { $date } para a lixeira do seu diário. nada muda no seu servidor de e-mail. as mensagens ficam na lixeira até serem apagadas, e você pode recuperar o que quiser até lá. mensagens excluídas não voltam numa sincronização futura.
-       *[other] isto move { $count } mensagens de e-mail da sincronização de { $date } para a lixeira do seu diário. nada muda no seu servidor de e-mail. as mensagens ficam na lixeira até serem apagadas, e você pode recuperar o que quiser até lá. mensagens excluídas não voltam numa sincronização futura.
+        [one] isto move { $count } mensagem de e-mail da sincronização de { $date } para a lixeira do seu diário. nada muda no seu servidor de e-mail. as mensagens ficam na lixeira até serem apagadas, e você pode recuperá-las até lá. mensagens excluídas não voltam numa sincronização futura.
+        [many] isto move { $count } de mensagens de e-mail da sincronização de { $date } para a lixeira do seu diário. nada muda no seu servidor de e-mail. as mensagens ficam na lixeira até serem apagadas, e você pode recuperá-las até lá. mensagens excluídas não voltam numa sincronização futura.
+       *[other] isto move { $count } mensagens de e-mail da sincronização de { $date } para a lixeira do seu diário. nada muda no seu servidor de e-mail. as mensagens ficam na lixeira até serem apagadas, e você pode recuperá-las até lá. mensagens excluídas não voltam numa sincronização futura.
     }
 
 journal.window.sources.email.imap.steady.boundary1 = excluir no seu servidor de e-mail uma mensagem que já está no diário a remove conforme sua caixa sincroniza, sem passar pela lixeira do diário. para trazer a mensagem de volta, restaure no servidor enquanto ele ainda a tiver.
@@ -1359,9 +1359,9 @@ journal.window.sources.email.microsoft.row.attention.general = o Outlook precisa
 journal.window.sources.email.microsoft.row.attention.unreachable = não foi possível conectar ao Outlook agora. nada novo está chegando.
 
 journal.window.sources.email.microsoft.runs.modal.body = { $quantity ->
-        [one] isto move { $count } mensagem de e-mail da sincronização de { $date } para a lixeira do seu diário. nada muda no Outlook. as mensagens ficam na lixeira até serem apagadas, e você pode recuperar o que quiser até lá. mensagens excluídas não voltam numa sincronização futura.
-        [many] isto move { $count } de mensagens de e-mail da sincronização de { $date } para a lixeira do seu diário. nada muda no Outlook. as mensagens ficam na lixeira até serem apagadas, e você pode recuperar o que quiser até lá. mensagens excluídas não voltam numa sincronização futura.
-       *[other] isto move { $count } mensagens de e-mail da sincronização de { $date } para a lixeira do seu diário. nada muda no Outlook. as mensagens ficam na lixeira até serem apagadas, e você pode recuperar o que quiser até lá. mensagens excluídas não voltam numa sincronização futura.
+        [one] isto move { $count } mensagem de e-mail da sincronização de { $date } para a lixeira do seu diário. nada muda no Outlook. as mensagens ficam na lixeira até serem apagadas, e você pode recuperá-las até lá. mensagens excluídas não voltam numa sincronização futura.
+        [many] isto move { $count } de mensagens de e-mail da sincronização de { $date } para a lixeira do seu diário. nada muda no Outlook. as mensagens ficam na lixeira até serem apagadas, e você pode recuperá-las até lá. mensagens excluídas não voltam numa sincronização futura.
+       *[other] isto move { $count } mensagens de e-mail da sincronização de { $date } para a lixeira do seu diário. nada muda no Outlook. as mensagens ficam na lixeira até serem apagadas, e você pode recuperá-las até lá. mensagens excluídas não voltam numa sincronização futura.
     }
 
 journal.window.sources.email.microsoft.sign.in = entrar com a Microsoft
@@ -1519,9 +1519,9 @@ journal.window.sources.email.row.scanning = analisando cabeçalhos: { $checked }
 journal.window.sources.email.row.scanning.empty = analisando cabeçalhos. nenhum corpo de mensagem foi lido ainda.
 
 journal.window.sources.email.runs.modal.body = { $quantity ->
-        [one] isto move { $count } mensagem de e-mail da sincronização de { $date } para a lixeira do seu diário. nada muda no Gmail. as mensagens ficam na lixeira até serem apagadas, e você pode recuperar o que quiser até lá. mensagens excluídas não voltam numa sincronização futura.
-        [many] isto move { $count } de mensagens de e-mail da sincronização de { $date } para a lixeira do seu diário. nada muda no Gmail. as mensagens ficam na lixeira até serem apagadas, e você pode recuperar o que quiser até lá. mensagens excluídas não voltam numa sincronização futura.
-       *[other] isto move { $count } mensagens de e-mail da sincronização de { $date } para a lixeira do seu diário. nada muda no Gmail. as mensagens ficam na lixeira até serem apagadas, e você pode recuperar o que quiser até lá. mensagens excluídas não voltam numa sincronização futura.
+        [one] isto move { $count } mensagem de e-mail da sincronização de { $date } para a lixeira do seu diário. nada muda no Gmail. as mensagens ficam na lixeira até serem apagadas, e você pode recuperá-las até lá. mensagens excluídas não voltam numa sincronização futura.
+        [many] isto move { $count } de mensagens de e-mail da sincronização de { $date } para a lixeira do seu diário. nada muda no Gmail. as mensagens ficam na lixeira até serem apagadas, e você pode recuperá-las até lá. mensagens excluídas não voltam numa sincronização futura.
+       *[other] isto move { $count } mensagens de e-mail da sincronização de { $date } para a lixeira do seu diário. nada muda no Gmail. as mensagens ficam na lixeira até serem apagadas, e você pode recuperá-las até lá. mensagens excluídas não voltam numa sincronização futura.
     }
 
 journal.window.sources.email.runs.modal.confirm = { $quantity ->
@@ -2320,7 +2320,7 @@ journal.window.sources.ha.pause = pausar
 
 journal.window.sources.ha.paused = em pausa
 
-journal.window.sources.ha.person = seu diário salva as mudanças de localização desta pessoa, incluindo zonas com nome. ele ignora o histórico de localização de todas as outras.
+journal.window.sources.ha.person = seu diário salva as mudanças de localização desta pessoa, incluindo zonas com nome. ele ignora o histórico de localização de todas as outras pessoas.
 
 journal.window.sources.ha.range = deixe em branco para começar pelos últimos dez dias. ele verifica a cada cinco minutos enquanto está em execução. o Home Assistant pode guardar menos histórico.
 
