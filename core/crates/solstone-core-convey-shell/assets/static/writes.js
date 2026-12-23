@@ -533,7 +533,8 @@
       disposed: false,
       setTimeout: (fn, ms) => window.setTimeout(fn, ms),
       clearTimeout: (id) => window.clearTimeout(id),
-      read: (url, options) => window.apiJson(url, options),
+      // A view that goes takes its own reads with it, but not these.
+      read: (url, options) => window.apiJson(url, { ...options, scope: 'shell' }),
       onReturn: (fn) => window.solContinuity.onReturn(fn),
       onDispose() {}
     };

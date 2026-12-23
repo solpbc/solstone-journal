@@ -586,6 +586,17 @@ test('a page that isn\'t a view asks its questions the same way', async () => {
   assert.deepStrictEqual(page.journal.commits, ['new']);
 });
 
+test('a change made for the whole page still finds out, after the view it was made in has gone', async () => {
+  const page = await makePage();
+  const whole = page.window.SolWrites.page();
+  const got = [];
+  whole.read(ITEM, { fresh: true }).then(() => got.push('whole page'));
+  page.window.apiJson(ITEM, { fresh: true }).then(() => got.push('view'));
+  page.window.beginViewGeneration();
+  await page.clock.advance(1000);
+  assert.deepStrictEqual(got, ['whole page'], 'a view\'s own read goes with it, and never answers');
+});
+
 test('time spent hidden doesn\'t count, and the return looks before anything is said', async () => {
   const page = await makePage();
   page.journal.next = 'commit-hold';
