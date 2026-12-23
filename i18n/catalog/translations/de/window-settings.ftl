@@ -142,7 +142,7 @@ journal.window.network.accessible.name.how.your.devices.reach.your.journal = wie
 
 journal.window.network.address.home.address.hostname.unsupported = dafür ist eine IP-Adresse nötig. um dein Journal von überall über den Namen zu erreichen, schalte dein privates Netzwerk ein.
 
-journal.window.network.address.home.invalid.port = verwende die Adresse, unter der dein Journal erreichbar ist, mit Port { $port }: entweder eine in deinem eigenen Netzwerk, wie 192.168.1.44:{ $port }, oder eine öffentliche Adresse, die du exportiert hast.
+journal.window.network.address.home.invalid.port = verwende die Adresse, unter der dein Journal erreichbar ist, mit Port { $port }: entweder eine in deinem eigenen Netzwerk, wie 192.168.1.44:{ $port }, oder eine öffentliche Adresse, die du eingerichtet hast.
 
 journal.window.network.app.onoff.label = Netzwerk
 
@@ -522,7 +522,7 @@ journal.window.network.reach.host.address.clear.label = leeren
 
 journal.window.network.reach.host.address.disclosure = eine andere Adresse verwenden
 
-journal.window.network.reach.host.address.note = das kann eine Adresse in deinem eigenen Netzwerk, in deinem VPN oder eine von dir selbst exportierte öffentliche Adresse sein, zum Beispiel, indem du einen Port an deinem Router weiterleitest.
+journal.window.network.reach.host.address.note = das kann eine Adresse in deinem eigenen Netzwerk, in deinem VPN oder eine von dir selbst eingerichtete öffentliche Adresse sein, zum Beispiel, indem du einen Port an deinem Router weiterleitest.
 
 journal.window.network.reach.selector.hint = du entscheidest und kannst jederzeit wechseln. in beiden Fällen ist das, was abgeglichen wird, Ende-zu-Ende-verschlüsselt. nur deine Geräte können es lesen.
 

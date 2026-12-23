@@ -3047,7 +3047,7 @@ journal.window.search.agent.screen.text = မျက်နှာပြင်ပ�
 
 journal.window.search.agent.screenshot.transcript = မျက်နှာပြင်ပုံမှ ကူးထားသည့်စာ
 
-journal.window.search.agent.sense = အချက်အလက် ဖတ်ယူခြင်း
+journal.window.search.agent.sense = အပိုင်း ခွဲခြမ်းစိတ်ဖြာမှု
 
 journal.window.search.agent.session.review = ဆက်ရှင် ပြန်သုံးသပ်ချက်
 

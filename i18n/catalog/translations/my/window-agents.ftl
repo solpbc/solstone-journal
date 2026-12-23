@@ -1580,7 +1580,7 @@ journal.window.network.accessible.name.how.your.devices.reach.your.journal = စ
 
 journal.window.network.address.home.address.hostname.unsupported = ဤအရာသည် IP လိပ်စာ လိုအပ်သည်။ မည်သည့်နေရာမှမဆို အမည်ဖြင့် သင့်ဂျာနယ်ကို ချိတ်ဆက်ရန် သီးသန့်ကွန်ရက်ကို ဖွင့်ပါ။
 
-journal.window.network.address.home.invalid.port = ဂျာနယ်ကို ချိတ်ဆက်နိုင်သည့် လိပ်စာကို ပေါ့တ် { $port } နှင့် သုံးပါ။ 192.168.1.44:{ $port } ကဲ့သို့ ကိုယ်ပိုင် ကွန်ရက်ပေါ်ရှိ လိပ်စာ သို့မဟုတ် ထုတ်ထားသည့် အများသုံးလိပ်စာကို သုံးပါ။
+journal.window.network.address.home.invalid.port = ဂျာနယ်ကို ချိတ်ဆက်နိုင်သည့် လိပ်စာကို ပေါ့တ် { $port } နှင့် သုံးပါ။ 192.168.1.44:{ $port } ကဲ့သို့ ကိုယ်ပိုင် ကွန်ရက်ပေါ်ရှိ လိပ်စာ သို့မဟုတ် စီစဉ်သတ်မှတ်ထားသည့် အများသုံးလိပ်စာကို သုံးပါ။
 
 journal.window.network.app.onoff.label = ကွန်ရက်
 
@@ -1954,7 +1954,7 @@ journal.window.network.reach.host.address.clear.label = ရှင်း
 
 journal.window.network.reach.host.address.disclosure = အခြားလိပ်စာ သုံး
 
-journal.window.network.reach.host.address.note = ကိုယ်ပိုင် ကွန်ရက်ပေါ်ရှိ လိပ်စာ၊ VPN လိပ်စာ သို့မဟုတ် ကိုယ်တိုင် ထုတ်ထားသည့် အများသုံးလိပ်စာ ဖြစ်နိုင်သည်။ ဥပမာ ရောက်တာတွင် ပေါ့တ်တစ်ခု လွှဲပို့ထားနိုင်သည်။
+journal.window.network.reach.host.address.note = ကိုယ်ပိုင် ကွန်ရက်ပေါ်ရှိ လိပ်စာ၊ VPN လိပ်စာ သို့မဟုတ် ကိုယ်တိုင် စီစဉ်သတ်မှတ်ထားသည့် အများသုံးလိပ်စာ ဖြစ်နိုင်သည်။ ဥပမာ ရောက်တာတွင် ပေါ့တ်တစ်ခု လွှဲပို့ထားနိုင်သည်။
 
 journal.window.network.reach.selector.hint = ကြိုက်ရာရွေးပြီး အချိန်မရွေး ပြောင်းနိုင်သည်။ နှစ်နည်းလုံးတွင် ထပ်တူညှိသည့် အချက်အလက်ကို အစမှအဆုံး ကုဒ်ဝှက်ထားပြီး ကိုယ်ပိုင်စက်များကသာ ဖတ်နိုင်သည်။
 

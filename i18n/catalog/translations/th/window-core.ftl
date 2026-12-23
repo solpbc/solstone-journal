@@ -3044,7 +3044,7 @@ journal.window.search.agent.screen.text = ข้อความบนหน้�
 
 journal.window.search.agent.screenshot.transcript = ข้อความจากภาพหน้าจอ
 
-journal.window.search.agent.sense = sense
+journal.window.search.agent.sense = การวิเคราะห์ช่วง
 
 journal.window.search.agent.session.review = การตรวจทานเซสชัน
 

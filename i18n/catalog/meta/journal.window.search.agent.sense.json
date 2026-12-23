@@ -1,12 +1,12 @@
 {
-  "description": "Search result chip label for sense entries.",
-  "context": "Search result chip label for sense entries.",
+  "description": "Search result chip label. The entry is the journal's own analysis of one recorded segment: what it understood of the segment (its activity, people and places, speakers). Name what the entry is, not the internal step that wrote it.",
+  "context": "Search result chip label for the journal's own analysis of a recorded segment. Sibling chips name other kinds of entries (brief, story, activity); this one is not the word sense.",
   "bundles": [
     "journal-window"
   ],
   "arguments": [],
   "format_intent": "text",
-  "source_revision": "f66a902f8d2356f62a52a2d0cf32d4dc7059b8ed2def08a722417aabaeea6ff8",
+  "source_revision": "b789ebea0f6f129451e26ff3f39ef5f2d47a557ade33ead65cc9b4873c827663",
   "max_length": 120,
   "risk": "routine",
   "auto_merge": true,

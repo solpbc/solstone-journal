@@ -3270,7 +3270,7 @@ journal.window.search.agent.screen.text = స్క్రీన్ వచనం
 
 journal.window.search.agent.screenshot.transcript = స్క్రీన్‌షాట్ ట్రాన్స్క్రిప్ట్
 
-journal.window.search.agent.sense = sense
+journal.window.search.agent.sense = సెగ్మెంట్ విశ్లేషణ
 
 journal.window.search.agent.session.review = సెషన్ సమీక్ష
 

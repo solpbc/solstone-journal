@@ -2,7 +2,7 @@ journal.window.local.access.instruction.other = abre tu diario desde la app del 
 
 journal.window.local.access.instruction.windows = si este diario es tuyo, ábrelo desde la app del diario, o ejecuta { $open_command } en una terminal.
 
-journal.window.network.address.home.invalid.port = usa la dirección en la que tu diario es accesible, con el puerto { $port }: una de tu propia red, como 192.168.1.44:{ $port }, o una dirección pública que hayas exportado.
+journal.window.network.address.home.invalid.port = usa la dirección en la que tu diario es accesible, con el puerto { $port }: una de tu propia red, como 192.168.1.44:{ $port }, o una dirección pública que hayas configurado.
 
 journal.window.network.client.last.added.at = se agregó por última vez { $timestamp }
 
@@ -1922,7 +1922,7 @@ journal.window.network.reach.home.address.unusable = esta dirección guardada no
 
 journal.window.network.reach.host.address.disclosure = usar otra dirección
 
-journal.window.network.reach.host.address.note = puede ser una dirección de tu propia red, de tu VPN o una dirección pública que hayas exportado tú, por ejemplo al reenviar un puerto en tu router.
+journal.window.network.reach.host.address.note = puede ser una dirección de tu propia red, de tu VPN o una dirección pública que hayas configurado tú, por ejemplo al reenviar un puerto en tu router.
 
 journal.window.network.reach.host.address.apply.label = aplicar
 

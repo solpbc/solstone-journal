@@ -1579,7 +1579,7 @@ journal.window.network.accessible.name.how.your.devices.reach.your.journal = ว
 
 journal.window.network.address.home.address.hostname.unsupported = ต้องใช้ที่อยู่ IP หากต้องการเชื่อมต่อกับ journal ด้วยชื่อจากที่ไหนก็ได้ ให้เปิดเครือข่ายส่วนตัว
 
-journal.window.network.address.home.invalid.port = ใช้ที่อยู่ที่เชื่อมต่อกับ journal ของคุณได้พร้อมพอร์ต { $port } ใช้ที่อยู่ในเครือข่ายของคุณ เช่น 192.168.1.44:{ $port } หรือที่อยู่สาธารณะที่คุณเปิดไว้
+journal.window.network.address.home.invalid.port = ใช้ที่อยู่ที่เชื่อมต่อกับ journal ของคุณได้พร้อมพอร์ต { $port } ใช้ที่อยู่ในเครือข่ายของคุณ เช่น 192.168.1.44:{ $port } หรือที่อยู่สาธารณะที่คุณตั้งค่าไว้
 
 journal.window.network.app.onoff.label = เครือข่าย
 
@@ -1953,7 +1953,7 @@ journal.window.network.reach.host.address.clear.label = ล้าง
 
 journal.window.network.reach.host.address.disclosure = ใช้ที่อยู่อื่น
 
-journal.window.network.reach.host.address.note = ใช้ที่อยู่บนเครือข่ายของคุณเอง ที่อยู่ VPN หรือที่อยู่สาธารณะที่คุณเปิดเองได้ เช่น ด้วยการส่งต่อพอร์ตบนเราเตอร์
+journal.window.network.reach.host.address.note = ใช้ที่อยู่บนเครือข่ายของคุณเอง ที่อยู่ VPN หรือที่อยู่สาธารณะที่คุณตั้งค่าไว้เองได้ เช่น ด้วยการส่งต่อพอร์ตบนเราเตอร์
 
 journal.window.network.reach.selector.hint = คุณเลือกและเปลี่ยนได้ทุกเมื่อ ไม่ว่าจะใช้แบบไหน ข้อมูลที่ซิงก์จะเข้ารหัสจากต้นทางถึงปลายทาง และมีเพียงอุปกรณ์ของคุณที่อ่านได้
 

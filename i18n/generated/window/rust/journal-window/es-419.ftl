@@ -18551,7 +18551,7 @@ m6a6f75726e616c2e77696e646f772e6e6574776f726b2e61636365737369626c652e6e616d652e6
 
 m6a6f75726e616c2e77696e646f772e6e6574776f726b2e616464726573732e686f6d652e616464726573732e686f73746e616d652e756e737570706f72746564 = esto necesita una dirección IP. para conectar con tu diario por nombre desde cualquier lugar, activa tu red privada.
 
-m6a6f75726e616c2e77696e646f772e6e6574776f726b2e616464726573732e686f6d652e696e76616c69642e706f7274 = usa la dirección en la que tu diario es accesible, con el puerto { $port }: una de tu propia red, como 192.168.1.44:{ $port }, o una dirección pública que hayas exportado.
+m6a6f75726e616c2e77696e646f772e6e6574776f726b2e616464726573732e686f6d652e696e76616c69642e706f7274 = usa la dirección en la que tu diario es accesible, con el puerto { $port }: una de tu propia red, como 192.168.1.44:{ $port }, o una dirección pública que hayas configurado.
 
 m6a6f75726e616c2e77696e646f772e6e6574776f726b2e6170702e6f6e6f66662e6c6162656c = red
 
@@ -19089,7 +19089,7 @@ m6a6f75726e616c2e77696e646f772e6e6574776f726b2e72656163682e686f73742e61646472657
 
 m6a6f75726e616c2e77696e646f772e6e6574776f726b2e72656163682e686f73742e616464726573732e646973636c6f73757265 = usar otra dirección
 
-m6a6f75726e616c2e77696e646f772e6e6574776f726b2e72656163682e686f73742e616464726573732e6e6f7465 = puede ser una dirección de tu propia red, de tu VPN o una dirección pública que hayas exportado tú, por ejemplo al reenviar un puerto en tu router.
+m6a6f75726e616c2e77696e646f772e6e6574776f726b2e72656163682e686f73742e616464726573732e6e6f7465 = puede ser una dirección de tu propia red, de tu VPN o una dirección pública que hayas configurado tú, por ejemplo al reenviar un puerto en tu router.
 
 m6a6f75726e616c2e77696e646f772e6e6574776f726b2e72656163682e73656c6563746f722e68696e74 = tu elección, cambia cuando quieras. de cualquier forma, lo que se sincroniza está cifrado de extremo a extremo y solo tus dispositivos pueden leerlo.
 

@@ -3182,7 +3182,7 @@ journal.window.search.agent.screen.text = 屏幕文字
 
 journal.window.search.agent.screenshot.transcript = 截图转写
 
-journal.window.search.agent.sense = 含义
+journal.window.search.agent.sense = 内容段分析
 
 journal.window.search.agent.session.review = 会话检查
 

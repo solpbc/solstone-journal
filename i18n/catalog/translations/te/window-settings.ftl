@@ -142,7 +142,7 @@ journal.window.network.accessible.name.how.your.devices.reach.your.journal = మ
 
 journal.window.network.address.home.address.hostname.unsupported = దీనికి IP చిరునామా అవసరం. పేరుతో ఎక్కడి నుండైనా మీ జర్నల్‌తో కనెక్ట్ అవ్వడానికి, మీ ప్రైవేట్ నెట్‌వర్క్‌ను ఆన్ చేయండి.
 
-journal.window.network.address.home.invalid.port = మీ జర్నల్‌కు కనెక్ట్ అయ్యే చిరునామాను పోర్ట్ { $port }తో వాడండి. అది 192.168.1.44:{ $port } లాంటి మీ సొంత నెట్‌వర్క్ చిరునామా లేదా మీరు ఎక్స్‌పోర్ట్ చేసిన పబ్లిక్ చిరునామా కావచ్చు.
+journal.window.network.address.home.invalid.port = మీ జర్నల్‌కు కనెక్ట్ అయ్యే చిరునామాను పోర్ట్ { $port }తో వాడండి. అది 192.168.1.44:{ $port } లాంటి మీ సొంత నెట్‌వర్క్ చిరునామా లేదా మీరు సెటప్ చేసిన పబ్లిక్ చిరునామా కావచ్చు.
 
 journal.window.network.app.onoff.label = నెట్‌వర్క్
 
@@ -522,7 +522,7 @@ journal.window.network.reach.host.address.clear.label = క్లియర్ �
 
 journal.window.network.reach.host.address.disclosure = వేరే చిరునామా వాడండి
 
-journal.window.network.reach.host.address.note = ఇది మీ స్వంత నెట్‌వర్క్‌లోని చిరునామా, మీ VPN, లేదా మీరు మీరే ఎక్స్‌పోర్ట్ చేసిన పబ్లిక్ చిరునామా కావచ్చు, ఉదాహరణకు మీ రూటర్‌పై ఒక పోర్ట్‌ను ఫార్వార్డ్ చేయడం ద్వారా.
+journal.window.network.reach.host.address.note = ఇది మీ స్వంత నెట్‌వర్క్‌లోని చిరునామా, మీ VPN, లేదా మీరు మీరే సెటప్ చేసిన పబ్లిక్ చిరునామా కావచ్చు, ఉదాహరణకు మీ రూటర్‌పై ఒక పోర్ట్‌ను ఫార్వార్డ్ చేయడం ద్వారా.
 
 journal.window.network.reach.selector.hint = మీ ఎంపిక, ఎప్పుడైనా మార్చండి. ఏ విధంగా అయినా, సింక్ అయ్యేది ఎండ్-టు-ఎండ్ ఎన్‌క్రిప్ట్ అయి ఉంటుంది మరియు దాన్ని మీ పరికరాలు మాత్రమే చదవగలవు.
 

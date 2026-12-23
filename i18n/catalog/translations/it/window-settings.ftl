@@ -142,7 +142,7 @@ journal.window.network.accessible.name.how.your.devices.reach.your.journal = com
 
 journal.window.network.address.home.address.hostname.unsupported = questo richiede un indirizzo IP. per connetterti al tuo diario per nome da ovunque, attiva la tua rete privata.
 
-journal.window.network.address.home.invalid.port = usa l'indirizzo a cui il tuo diario è raggiungibile, con la porta { $port }: o uno sulla tua rete, come 192.168.1.44:{ $port }, oppure un indirizzo pubblico che hai esportato.
+journal.window.network.address.home.invalid.port = usa l'indirizzo a cui il tuo diario è raggiungibile, con la porta { $port }: o uno sulla tua rete, come 192.168.1.44:{ $port }, oppure un indirizzo pubblico che hai configurato.
 
 journal.window.network.app.onoff.label = rete
 
@@ -520,7 +520,7 @@ journal.window.network.reach.host.address.clear.label = cancella
 
 journal.window.network.reach.host.address.disclosure = usa un indirizzo diverso
 
-journal.window.network.reach.host.address.note = questo può essere un indirizzo sulla tua rete, sulla tua VPN o un indirizzo pubblico che hai esportato tu, per esempio inoltrando una porta sul tuo router.
+journal.window.network.reach.host.address.note = questo può essere un indirizzo sulla tua rete, sulla tua VPN o un indirizzo pubblico che hai configurato tu, per esempio inoltrando una porta sul tuo router.
 
 journal.window.network.reach.selector.hint = scegli tu e cambia quando vuoi. in entrambi i casi, ciò che viene sincronizzato è cifrato end-to-end e solo i tuoi dispositivi possono leggerlo.
 

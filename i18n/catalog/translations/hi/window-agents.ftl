@@ -1609,7 +1609,7 @@ journal.window.network.accessible.name.how.your.devices.reach.your.journal = आ
 
 journal.window.network.address.home.address.hostname.unsupported = इसके लिए IP पता चाहिए। कहीं से भी नाम से अपने जर्नल से कनेक्ट करने के लिए अपना निजी नेटवर्क चालू करें।
 
-journal.window.network.address.home.invalid.port = उस पते का इस्तेमाल करें जिस पर आपका जर्नल पोर्ट { $port } के साथ उपलब्ध है। यह आपके अपने नेटवर्क का पता हो सकता है, जैसे 192.168.1.44:{ $port }, या कोई सार्वजनिक पता जिसे आपने उपलब्ध कराया है।
+journal.window.network.address.home.invalid.port = उस पते का इस्तेमाल करें जिस पर आपका जर्नल पोर्ट { $port } के साथ उपलब्ध है। यह आपके अपने नेटवर्क का पता हो सकता है, जैसे 192.168.1.44:{ $port }, या कोई सार्वजनिक पता जिसे आपने सेट अप किया है।
 
 journal.window.network.app.onoff.label = नेटवर्क
 
@@ -1989,7 +1989,7 @@ journal.window.network.reach.host.address.clear.label = साफ़ करे�
 
 journal.window.network.reach.host.address.disclosure = दूसरा पता इस्तेमाल करें
 
-journal.window.network.reach.host.address.note = यह आपके अपने नेटवर्क या VPN का पता हो सकता है, या ऐसा सार्वजनिक पता जिसे आपने खुद उपलब्ध कराया है, जैसे अपने राउटर पर पोर्ट फ़ॉरवर्ड करके।
+journal.window.network.reach.host.address.note = यह आपके अपने नेटवर्क या VPN का पता हो सकता है, या ऐसा सार्वजनिक पता जिसे आपने खुद सेट अप किया है, जैसे अपने राउटर पर पोर्ट फ़ॉरवर्ड करके।
 
 journal.window.network.reach.selector.hint = आपकी पसंद है, कभी भी बदलें। दोनों तरीकों में सिंक होने वाला डेटा शुरू से अंत तक एन्क्रिप्टेड रहता है और उसे सिर्फ़ आपके डिवाइस पढ़ सकते हैं।
 

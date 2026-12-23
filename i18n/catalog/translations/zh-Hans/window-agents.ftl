@@ -1579,7 +1579,7 @@ journal.window.network.accessible.name.how.your.devices.reach.your.journal = 你
 
 journal.window.network.address.home.address.hostname.unsupported = 这里需要 IP 地址。要从任何地方通过名称连上你的 journal，打开你的专用网络。
 
-journal.window.network.address.home.invalid.port = 使用能够访问你的 journal 的地址，端口为 { $port }：可以是你自己网络上的，例如 192.168.1.44:{ $port }，也可以是你已导出的公网地址。
+journal.window.network.address.home.invalid.port = 使用能够访问你的 journal 的地址，端口为 { $port }：可以是你自己网络上的，例如 192.168.1.44:{ $port }，也可以是你已设置的公网地址。
 
 journal.window.network.app.onoff.label = 网络
 
@@ -1953,7 +1953,7 @@ journal.window.network.reach.host.address.clear.label = 清除
 
 journal.window.network.reach.host.address.disclosure = 使用其他地址
 
-journal.window.network.reach.host.address.note = 可以使用你自己的网络或 VPN 上的地址，也可以使用你自行对外开放的公网地址，例如通过路由器转发端口。
+journal.window.network.reach.host.address.note = 可以使用你自己的网络或 VPN 上的地址，也可以使用你自行设置的公网地址，例如通过路由器转发端口。
 
 journal.window.network.reach.selector.hint = 由你选择，随时可切换。无论哪种方式，同步的内容都是端到端加密的，只有你的设备能读取它。
 

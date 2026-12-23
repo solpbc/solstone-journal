@@ -3241,7 +3241,7 @@ journal.window.search.agent.screen.text = स्क्रीन का टेक
 
 journal.window.search.agent.screenshot.transcript = स्क्रीनशॉट का टेक्स्ट
 
-journal.window.search.agent.sense = Sense
+journal.window.search.agent.sense = खंड का विश्लेषण
 
 journal.window.search.agent.session.review = सत्र की समीक्षा
 

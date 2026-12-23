@@ -17431,7 +17431,7 @@ m6a6f75726e616c2e77696e646f772e6e6574776f726b2e61636365737369626c652e6e616d652e6
 
 m6a6f75726e616c2e77696e646f772e6e6574776f726b2e616464726573732e686f6d652e616464726573732e686f73746e616d652e756e737570706f72746564 = dafür ist eine IP-Adresse nötig. um dein Journal von überall über den Namen zu erreichen, schalte dein privates Netzwerk ein.
 
-m6a6f75726e616c2e77696e646f772e6e6574776f726b2e616464726573732e686f6d652e696e76616c69642e706f7274 = verwende die Adresse, unter der dein Journal erreichbar ist, mit Port { $port }: entweder eine in deinem eigenen Netzwerk, wie 192.168.1.44:{ $port }, oder eine öffentliche Adresse, die du exportiert hast.
+m6a6f75726e616c2e77696e646f772e6e6574776f726b2e616464726573732e686f6d652e696e76616c69642e706f7274 = verwende die Adresse, unter der dein Journal erreichbar ist, mit Port { $port }: entweder eine in deinem eigenen Netzwerk, wie 192.168.1.44:{ $port }, oder eine öffentliche Adresse, die du eingerichtet hast.
 
 m6a6f75726e616c2e77696e646f772e6e6574776f726b2e6170702e6f6e6f66662e6c6162656c = Netzwerk
 
@@ -17963,7 +17963,7 @@ m6a6f75726e616c2e77696e646f772e6e6574776f726b2e72656163682e686f73742e61646472657
 
 m6a6f75726e616c2e77696e646f772e6e6574776f726b2e72656163682e686f73742e616464726573732e646973636c6f73757265 = eine andere Adresse verwenden
 
-m6a6f75726e616c2e77696e646f772e6e6574776f726b2e72656163682e686f73742e616464726573732e6e6f7465 = das kann eine Adresse in deinem eigenen Netzwerk, in deinem VPN oder eine von dir selbst exportierte öffentliche Adresse sein, zum Beispiel, indem du einen Port an deinem Router weiterleitest.
+m6a6f75726e616c2e77696e646f772e6e6574776f726b2e72656163682e686f73742e616464726573732e6e6f7465 = das kann eine Adresse in deinem eigenen Netzwerk, in deinem VPN oder eine von dir selbst eingerichtete öffentliche Adresse sein, zum Beispiel, indem du einen Port an deinem Router weiterleitest.
 
 m6a6f75726e616c2e77696e646f772e6e6574776f726b2e72656163682e73656c6563746f722e68696e74 = du entscheidest und kannst jederzeit wechseln. in beiden Fällen ist das, was abgeglichen wird, Ende-zu-Ende-verschlüsselt. nur deine Geräte können es lesen.
 

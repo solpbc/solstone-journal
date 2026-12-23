@@ -3436,7 +3436,7 @@ journal.window.home.held.flush.safety.check = finishing activities is on hold fo
 
 journal.window.home.held.queued.safety.check = queued processing is on hold for a safety check.
 
-journal.window.home.held.search.safety.check = search updates is on hold for a safety check.
+journal.window.home.held.search.safety.check = search updates are on hold for a safety check.
 
 journal.window.home.held.segment.safety.check = segment processing is on hold for a safety check.
 
@@ -5141,7 +5141,7 @@ journal.window.more.review.count = { $quantity ->
        *[other] { $count } to review
     }
 
-journal.window.network.address.home.invalid.port = use the address your journal is reachable at, with port { $port }: either one on your own network, like 192.168.1.44:{ $port }, or a public address you've exported.
+journal.window.network.address.home.invalid.port = use the address your journal is reachable at, with port { $port }: either one on your own network, like 192.168.1.44:{ $port }, or a public address you've set up.
 
 journal.window.network.client.last.added.at = last added { $timestamp }
 
@@ -7220,7 +7220,7 @@ journal.window.network.app.onoff.sub.hosted = on, reachable from anywhere
 journal.window.network.reach.home.address.label = your journal's address
 journal.window.network.reach.home.address.unusable = this saved address can't be used for pairing.
 journal.window.network.reach.host.address.disclosure = use a different address
-journal.window.network.reach.host.address.note = this can be an address on your own network, your VPN, or a public address you've exported yourself, for example by forwarding a port on your router.
+journal.window.network.reach.host.address.note = this can be an address on your own network, your VPN, or a public address you've set up yourself, for example by forwarding a port on your router.
 journal.window.network.reach.host.address.apply.label = apply
 journal.window.network.reach.host.address.clear.label = clear
 journal.window.network.reach.home.candidates.label = choose an address for your journal
@@ -23336,7 +23336,7 @@ journal.window.search.agent.screen.text = screen text
 
 journal.window.search.agent.screenshot.transcript = screenshot transcript
 
-journal.window.search.agent.sense = sense
+journal.window.search.agent.sense = segment analysis
 
 journal.window.search.agent.session.review = session review
 
@@ -24118,8 +24118,8 @@ journal.window.stored.body.summary.strava.names.read =
 
 journal.window.stored.body.summary.strava.names.cached =
     { $quantity ->
-        [one] 1 workout's were read on an earlier import.
-       *[other] { $count } workouts' were read on an earlier import.
+        [one] 1 workout's words were read on an earlier import.
+       *[other] { $count } workouts' words were read on an earlier import.
     }
 
 journal.window.stored.body.summary.strava.names.failed =

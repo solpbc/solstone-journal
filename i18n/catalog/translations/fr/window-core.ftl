@@ -3253,7 +3253,7 @@ journal.window.search.agent.screen.text = texte à l’écran
 
 journal.window.search.agent.screenshot.transcript = transcription de capture d’écran
 
-journal.window.search.agent.sense = sense
+journal.window.search.agent.sense = analyse du segment
 
 journal.window.search.agent.session.review = revue de session
 

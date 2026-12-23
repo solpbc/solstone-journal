@@ -1639,7 +1639,7 @@ journal.window.network.accessible.name.how.your.devices.reach.your.journal = com
 
 journal.window.network.address.home.address.hostname.unsupported = une adresse IP est nécessaire ici. pour joindre ton journal par son nom depuis n’importe où, active ton réseau privé.
 
-journal.window.network.address.home.invalid.port = utilise l’adresse où ton journal est joignable, avec le port { $port } : une adresse de ton réseau, comme 192.168.1.44:{ $port }, ou une adresse publique que tu as exportée.
+journal.window.network.address.home.invalid.port = utilise l’adresse où ton journal est joignable, avec le port { $port } : une adresse de ton réseau, comme 192.168.1.44:{ $port }, ou une adresse publique que tu as configurée.
 
 journal.window.network.app.onoff.label = réseau
 
@@ -2025,7 +2025,7 @@ journal.window.network.reach.host.address.clear.label = effacer
 
 journal.window.network.reach.host.address.disclosure = utiliser une autre adresse
 
-journal.window.network.reach.host.address.note = il peut s’agir d’une adresse de ton propre réseau, de ton VPN ou d’une adresse publique que tu as exportée toi-même, par exemple en redirigeant un port de ton routeur.
+journal.window.network.reach.host.address.note = il peut s’agir d’une adresse de ton propre réseau, de ton VPN ou d’une adresse publique que tu as configurée toi-même, par exemple en redirigeant un port de ton routeur.
 
 journal.window.network.reach.selector.hint = tu peux changer de mode à tout moment. dans les deux cas, ce qui se synchronise est chiffré de bout en bout et seuls tes appareils peuvent le lire.
 

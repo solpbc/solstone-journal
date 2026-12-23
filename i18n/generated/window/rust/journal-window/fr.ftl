@@ -18551,7 +18551,7 @@ m6a6f75726e616c2e77696e646f772e6e6574776f726b2e61636365737369626c652e6e616d652e6
 
 m6a6f75726e616c2e77696e646f772e6e6574776f726b2e616464726573732e686f6d652e616464726573732e686f73746e616d652e756e737570706f72746564 = une adresse IP est nécessaire ici. pour joindre ton journal par son nom depuis n’importe où, active ton réseau privé.
 
-m6a6f75726e616c2e77696e646f772e6e6574776f726b2e616464726573732e686f6d652e696e76616c69642e706f7274 = utilise l’adresse où ton journal est joignable, avec le port { $port } : une adresse de ton réseau, comme 192.168.1.44:{ $port }, ou une adresse publique que tu as exportée.
+m6a6f75726e616c2e77696e646f772e6e6574776f726b2e616464726573732e686f6d652e696e76616c69642e706f7274 = utilise l’adresse où ton journal est joignable, avec le port { $port } : une adresse de ton réseau, comme 192.168.1.44:{ $port }, ou une adresse publique que tu as configurée.
 
 m6a6f75726e616c2e77696e646f772e6e6574776f726b2e6170702e6f6e6f66662e6c6162656c = réseau
 
@@ -19089,7 +19089,7 @@ m6a6f75726e616c2e77696e646f772e6e6574776f726b2e72656163682e686f73742e61646472657
 
 m6a6f75726e616c2e77696e646f772e6e6574776f726b2e72656163682e686f73742e616464726573732e646973636c6f73757265 = utiliser une autre adresse
 
-m6a6f75726e616c2e77696e646f772e6e6574776f726b2e72656163682e686f73742e616464726573732e6e6f7465 = il peut s’agir d’une adresse de ton propre réseau, de ton VPN ou d’une adresse publique que tu as exportée toi-même, par exemple en redirigeant un port de ton routeur.
+m6a6f75726e616c2e77696e646f772e6e6574776f726b2e72656163682e686f73742e616464726573732e6e6f7465 = il peut s’agir d’une adresse de ton propre réseau, de ton VPN ou d’une adresse publique que tu as configurée toi-même, par exemple en redirigeant un port de ton routeur.
 
 m6a6f75726e616c2e77696e646f772e6e6574776f726b2e72656163682e73656c6563746f722e68696e74 = tu peux changer de mode à tout moment. dans les deux cas, ce qui se synchronise est chiffré de bout en bout et seuls tes appareils peuvent le lire.
 
@@ -19841,7 +19841,7 @@ m6a6f75726e616c2e77696e646f772e7365617263682e6167656e742e73637265656e2e74657874 
 
 m6a6f75726e616c2e77696e646f772e7365617263682e6167656e742e73637265656e73686f742e7472616e736372697074 = transcription de capture d’écran
 
-m6a6f75726e616c2e77696e646f772e7365617263682e6167656e742e73656e7365 = sense
+m6a6f75726e616c2e77696e646f772e7365617263682e6167656e742e73656e7365 = analyse du segment
 
 m6a6f75726e616c2e77696e646f772e7365617263682e6167656e742e73657373696f6e2e726576696577 = revue de session
 
