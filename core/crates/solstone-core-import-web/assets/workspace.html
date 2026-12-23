@@ -7086,7 +7086,6 @@ async function uploadBrowserFileResumable(file, options = {}) {
 
       const createData = await createResp.json().catch(() => ({}));
       if (!createResp.ok) {
-        if (refusedToAdd(createData)) transferStripItems.delete(clientItemId);
         throw resumableUploadError(createResp.status, createData, file.size);
       }
       if (createData.status === 'already_staged') {

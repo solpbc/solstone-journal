@@ -675,7 +675,8 @@ pub fn plan(
         ("chatpicturesheld", in_chats.already),
         ("chatpicturesover", in_chats.found.over),
         ("chatpicturesleft", in_chats.left),
-        ("picturesmissing", missing.missing + missing.elsewhere),
+        ("picturesmissing", missing.missing),
+        ("pictureselsewhere", missing.elsewhere),
         (
             "picturesunusable",
             counts.unusable + in_chats.found.unusable,

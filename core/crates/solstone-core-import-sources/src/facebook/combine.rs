@@ -11,9 +11,12 @@ use std::io::{self, Read, Write};
 use std::path::Path;
 
 use jiff::{Timestamp, tz::TimeZone};
+use solstone_core_import::held::ENCRYPTED_MESSENGER;
 use zip::{CompressionMethod, ZipArchive, ZipWriter, result::ZipError, write::SimpleFileOptions};
 
-use super::archive::{Export, MAX_ARCHIVE, MAX_MEMBERS, holds_records, safe_path};
+use super::archive::{
+    Export, MAX_ARCHIVE, MAX_MEMBERS, below_activity, encrypted_folder, holds_records, safe_path,
+};
 use super::pictures::{SPARE_BYTES, available_bytes, elsewhere};
 use super::plan::chosen_day;
 use crate::attachment::MAX_FILE_BYTES;
@@ -27,6 +30,8 @@ pub enum NotCombined {
     Unreadable,
     /// It holds posts, chats or other records, so it is an import of its own.
     HoldsRecords,
+    /// It is the separate download of encrypted chats, which is not offered yet.
+    EncryptedChats,
     /// Its files sit in two folders that both match.
     SeveralFolders,
     /// The two together are larger than one import can be.
@@ -112,7 +117,12 @@ pub fn combine(
         Ok(opened) => opened,
         Err(reason) => return Ok(Err(reason)),
     };
-    if names.iter().any(|name| holds_records(name)) {
+    let encrypted = names.iter().all(|name| below_activity(name).is_none())
+        && matches!(encrypted_folder(&mut zip, &names), Ok(Some(_)));
+    if encrypted && ENCRYPTED_MESSENGER {
+        return Ok(Err(NotCombined::EncryptedChats));
+    }
+    if encrypted || names.iter().any(|name| holds_records(name)) {
         return Ok(Err(NotCombined::HoldsRecords));
     }
 

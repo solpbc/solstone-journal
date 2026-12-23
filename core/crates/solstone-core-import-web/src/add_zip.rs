@@ -61,6 +61,10 @@ impl NotAdded {
                 "add_holds_records",
                 "journal.window.import.response.error.add.holds.records",
             ),
+            Self::Not(NotCombined::EncryptedChats) => (
+                "add_encrypted_chats",
+                "journal.window.import.response.error.add.encrypted.chats",
+            ),
             Self::Not(NotCombined::SeveralFolders) => (
                 "add_several_folders",
                 "journal.window.import.response.error.add.several.folders",

@@ -592,6 +592,71 @@ async function runRefusedFileRetry() {
   }
 }
 
+// One more ZIP of a split export always goes up as an upload that names the
+// import it is for. Saved in one request, it would become an import of its own.
+async function runAddZipToWaitingImport() {
+  const importId = '20261029_120000';
+  const refusal = { error: 'nothing in it matches', reason_code: 'add_none_wanted', brought_nothing: true };
+  for (const [at, reply] of [
+    ['commit', () => Response.json({ timestamp: '20261029_120500' })],
+    ['commit', () => Response.json(refusal, { status: 409 })],
+    ['create', () => Response.json(refusal, { status: 409 })],
+    ['create', () => new Response('not found', { status: 404 })],
+  ]) {
+    const file = new File([Buffer.from('zip')], 'two.zip', { lastModified: 1000 });
+    const requests = [];
+    const progress = [];
+    const storage = new Map();
+    const context = makeContext({
+      AbortController, Uint8Array, file, importId, onProgress: line => progress.push(line),
+      window: { crypto: require('node:crypto').webcrypto, localStorage: {
+        getItem: key => storage.get(key) ?? null,
+        setItem: (key, value) => storage.set(key, value),
+        removeItem: key => storage.delete(key),
+      } },
+      renderTransferStrip() {}, renderHandoffTray() {},
+      async fetch(url, init) {
+        requests.push([init.method, url]);
+        if (url.endsWith('/uploads')) {
+          const data = JSON.parse(init.body);
+          assert.deepStrictEqual([data.adds_to, data.source_hint], [importId, 'facebook']);
+          return at === 'create' ? reply()
+            : Response.json({ upload_id: 'current', next_offset: 0, chunk_bytes: 65536 }, { status: 201 });
+        }
+        if (init.method === 'PUT') return Response.json({ next_offset: 3 });
+        assert.ok(url.endsWith('/current/commit'), url);
+        return reply();
+      },
+    });
+    vm.runInContext(workspace.slice(workspace.indexOf('const SHA256_K ='), workspace.indexOf('async function sha256HexForChunk')), context);
+    for (const name of ['addZipToWaitingImport', 'refusedToAdd', 'resumableUploadError', 'importErrorMessage',
+      'transferCopy', 'formatTransferSize', 'uploadBrowserFileResumable', 'advanceHasherOverFileRange',
+      'reconcileHasherToOffset', 'sha256HexForChunk', 'readLocalResumeIndex', 'writeLocalResumeIndex',
+      'saveLocalResumeState', 'clearLocalResumeByClientItem', 'readLocalResumeState', 'markLocalResumePaused']) {
+      vm.runInContext(functionSource(workspace, name), context);
+    }
+    vm.runInContext(`
+      const RESUMABLE_STORAGE_PREFIX = 'test:', RESUMABLE_ITEM_INDEX_KEY = 'index';
+      const transferStripItems = new Map(), localBrowserUploads = new Map();
+      let pendingFileUploads = 0;
+      resumableUploadConfig = {thresholdBytes: 131072, chunkBytes: 65536, maxFileBytes: 262144};
+    `, context);
+    const added = vm.runInContext('addZipToWaitingImport(file, importId, onProgress)', context);
+    const answer = reply();
+    if (answer.ok) {
+      assert.strictEqual(await added, '20261029_120500');
+      assert.match(progress[0], /two\.zip/);
+      assert.strictEqual(progress.at(-1), '', 'after the upload the journal is adding the pictures');
+    } else {
+      await assert.rejects(added, answer.status === 409 ? /nothing in it matches/ : Error);
+      assert.strictEqual(vm.runInContext('transferStripItems.size', context), 0, 'nothing is left to resume');
+    }
+    assert.deepStrictEqual(Object.keys(JSON.parse(storage.get('index') || '{}')), []);
+    assert.ok(!requests.some(([, url]) => url.endsWith('/save')));
+    cases += 1;
+  }
+}
+
 async function runQuickSaveFailureReadsOnce() {
   const harness = makeHarness({
     dropArea: '',
@@ -5521,6 +5586,7 @@ Promise.resolve()
   .then(runPreviewWithOnlyMovesCanStartAndSaysHowMany)
   .then(runThinkingRefreshKeepsControlsAndFocus)
   .then(runRefusedFileRetry)
+  .then(runAddZipToWaitingImport)
   .then(runQuickSubmit)
   .then(runQuickSaveFailureReadsOnce)
   .then(runGuidedSubmit)

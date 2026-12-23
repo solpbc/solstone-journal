@@ -127,6 +127,7 @@
     expiry_note: window.JournalI18n.render('journal.window.import.ox.detail.expiry.note'),
     add_zip: window.JournalI18n.render('journal.window.import.ox.detail.add.zip.button'),
     add_zip_hint: window.JournalI18n.render('journal.window.import.ox.detail.add.zip.hint'),
+    added_zip: window.JournalI18n.render('journal.window.import.ox.detail.add.zip.done'),
     adding_zip: window.JournalI18n.render('journal.window.import.ox.detail.add.zip.adding'),
     discard_button: window.JournalI18n.render('journal.window.import.ox.detail.discard.button'),
     discard_title: window.JournalI18n.render('journal.window.import.ox.detail.discard.title'),
@@ -1294,6 +1295,7 @@
       if (p.extraLines && p.extraLines.length) {
         html += p.extraLines.map(line => `<p class="import-preview-extra">${escapeHtml(line)}</p>`).join('');
       }
+      if (flow.data.import_json?.replaces) html += `<p class="import-preview-extra">${escapeHtml(strings.added_zip)}</p>`;
       if (p.spaceLine) {
         html += p.spaceFits
           ? `<p class="import-preview-space">${escapeHtml(p.spaceLine)}</p>`

@@ -167,6 +167,11 @@ fn an_unusable_zip_is_refused_with_its_reason() {
         let zip = zipped(&[(A, b"picture a"), (records, b"[]")]);
         assert_eq!(why(&zip), NotCombined::HoldsRecords, "{records}");
     }
+    let encrypted = br#"{"participants": ["Ada", "Me"], "threadName": "Ada", "messages": []}"#;
+    for name in ["messages/Ada Example_3.json", "Ada Example_3.json"] {
+        let zip = zipped(&[(name, encrypted), ("media/a.jpg", b"picture a")]);
+        assert_eq!(why(&zip), NotCombined::EncryptedChats, "{name}");
+    }
     let (left, right) = (format!("left/{A}"), format!("right/{B}"));
     assert_eq!(
         why(&zipped(&[(&left, b"a"), (&right, b"b")])),
@@ -256,4 +261,15 @@ fn a_unicode_path_field_never_breaks_the_new_file() {
     let (made, added) = desk.add(one.path(), &two, &[]).unwrap();
     assert_eq!(added, 1);
     assert_eq!(members(&made)[A], b"picture a");
+}
+
+#[test]
+fn a_zip_with_only_a_profile_and_pictures_can_be_added() {
+    let posts = words(&[post(T, &[A])]);
+    let one = zipped(&[(POSTS, &posts)]);
+    let profile = "personal_information/profile_information/profile_information.json";
+    let two = zipped(&[(A, b"picture a"), (profile, b"{}")]);
+    let (both, added) = Desk::new().add(one.path(), &two, &[]).unwrap();
+    assert_eq!(added, 1);
+    assert_eq!(members(&both).into_keys().collect::<Vec<_>>(), [A, POSTS]);
 }

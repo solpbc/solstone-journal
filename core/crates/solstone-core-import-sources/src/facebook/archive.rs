@@ -170,7 +170,7 @@ fn stem(relative: &str) -> Option<(String, &str, bool)> {
 
 /// Split a member into its export folder and the path within it. An activity
 /// root is removed; `connections/` and the rest sit beside it.
-fn below_activity(name: &str) -> Option<(&str, &str)> {
+pub(super) fn below_activity(name: &str) -> Option<(&str, &str)> {
     let mut start = 0;
     for part in name.split('/') {
         let end = start + part.len();
@@ -215,7 +215,8 @@ fn chat_part(relative: &str, flat: bool) -> Option<(Option<String>, u64)> {
     Some((folder.map(str::to_owned), part.parse().ok()?))
 }
 
-/// Whether this is a file the importer reads records from, in any folder.
+/// Whether this is a file the importer reads records from, in any folder. A
+/// profile file only says who the owner is.
 pub(super) fn holds_records(name: &str) -> bool {
     std::iter::once(0)
         .chain(name.match_indices('/').map(|(at, _)| at + 1))
@@ -223,16 +224,17 @@ pub(super) fn holds_records(name: &str) -> bool {
             let relative = &name[at..];
             chat_part(relative, false).is_some()
                 || stem(relative).is_some_and(|(stem, extension, _)| {
-                    extension == "json"
-                        && (PROFILES.contains(&stem.as_str())
-                            || FILES.iter().any(|(known, _)| *known == stem))
+                    extension == "json" && FILES.iter().any(|(known, _)| *known == stem)
                 })
         })
 }
 
 /// The folder of a separate encrypted-chat download, which has no activity root
 /// and no distinctive filename, so one of its files is read to be sure.
-fn encrypted_folder(zip: &mut ZipArchive<File>, names: &[String]) -> io::Result<Option<String>> {
+pub(super) fn encrypted_folder(
+    zip: &mut ZipArchive<File>,
+    names: &[String],
+) -> io::Result<Option<String>> {
     let mut folder = None;
     let mut files = Vec::new();
     for (index, name) in names.iter().enumerate() {
