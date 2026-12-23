@@ -4884,5 +4884,121 @@ module.exports = async function settingsContractCases(crateDir) {
     p.leave();
   });
 
+  // A journal that keeps kinds of screen as the real one does: a PUT replaces a
+  // kind's whole choice, or drops it for null, and answers with everything.
+  function visionJournal() {
+    const base = journal();
+    const kinds = {
+      calendar: { label: 'calendar', extraction: 'read each new week', importance: 'high' },
+      gaming: { label: 'gaming', extraction: '', importance: 'ignore' },
+      social: { label: 'social', extraction: 'read each new thread', importance: 'normal' },
+    };
+    const saved = { redact: ['first rule', 'second rule'], categories: { calendar: { extraction: 'read the day view' } } };
+    const answers = (url, opts) => {
+      const u = new URL(url, ORIGIN);
+      if (u.pathname !== '/app/settings/api/vision') return base(url, opts);
+      const sent = opts?.body ? JSON.parse(opts.body) : {};
+      if (sent.redact) saved.redact = sent.redact;
+      for (const [name, choice] of Object.entries(sent.categories || {})) {
+        if (choice === null) delete saved.categories[name];
+        else saved.categories[name] = choice;
+      }
+      return JSON.parse(JSON.stringify({ max_extractions: 20, category_defaults: kinds, ...saved }));
+    };
+    return { answers, saved };
+  }
+  const kindRow = (p, name) => p.q(`.vision-kind[data-category="${name}"]`);
+  const kindSends = (p) => p.writes().filter((c) => c.url === '/app/settings/api/vision').map((c) => JSON.parse(c.body).categories);
+  const pick = (p, select, value) => { select.focus(); select.value = value; p.doc.dispatch(select, { type: 'change' }); };
+
+  await test("a kind of screen's menu saves its level with its own instruction, and the row and the focus stay where they are", async () => {
+    const { answers, saved } = visionJournal();
+    const p = await boot(env, '/app/settings/#vision', { answers });
+    const order = () => p.qa('.vision-kind').map((row) => row.dataset.category);
+    const before = order();
+    const level = kindRow(p, 'calendar').querySelector('.vision-kind-level');
+    assert.strictEqual(level.value, 'high');
+    pick(p, level, 'low');
+    await settle();
+    assert.deepStrictEqual(kindSends(p), [{ calendar: { importance: 'low', extraction: 'read the day view' } }]);
+    assert.deepStrictEqual(order(), before);
+    assert.ok(p.doc.activeElement === level, `the menu keeps focus: ${focusOn(p)}`);
+    // Back at its default level only the instruction is still the owner's.
+    pick(p, level, 'high');
+    await settle();
+    assert.deepStrictEqual(saved.categories, { calendar: { extraction: 'read the day view' } });
+    // At its defaults nothing is kept for a kind.
+    const social = kindRow(p, 'social').querySelector('.vision-kind-level');
+    pick(p, social, 'ignore');
+    await settle();
+    assert.deepStrictEqual(saved.categories.social, { importance: 'ignore' });
+    pick(p, social, 'normal');
+    await settle();
+    assert.ok(!('social' in saved.categories));
+    p.leave();
+  });
+
+  await test("a kind of screen's instruction opens from its row, is saved once, survives a refusal, and goes back to the default with the focus kept in the row", async () => {
+    const { answers, saved } = visionJournal();
+    const p = await boot(env, '/app/settings/#vision', { answers });
+    const row = kindRow(p, 'social');
+    const name = row.querySelector('.vision-kind-name');
+    const text = row.querySelector('.vision-kind-text');
+    const reset = row.querySelector('.vision-kind-reset');
+    assert.ok(!text.checkVisibility() && name.getAttribute('aria-expanded') === 'false');
+    p.press(name);
+    assert.ok(text.checkVisibility() && name.getAttribute('aria-expanded') === 'true');
+    assert.strictEqual(text.value, 'read each new thread', 'the default is there to edit');
+    assert.ok(!reset.checkVisibility(), 'nothing to put back yet');
+    // Leaving it as it was saves nothing.
+    p.doc.dispatch(text, { type: 'blur', bubbles: false });
+    await settle();
+    assert.strictEqual(kindSends(p).length, 0);
+
+    p.statuses.push([(c) => c.method === 'PUT' && c.url === '/app/settings/api/vision', 500]);
+    text.focus();
+    text.value = 'read replies to me';
+    p.key(text, 'Enter');
+    await settle();
+    assert.strictEqual(text.value, 'read replies to me', 'words that were not saved stay in the box');
+    p.statuses.length = 0;
+    p.key(text, 'Enter');
+    p.doc.dispatch(text, { type: 'blur', bubbles: false });
+    await settle();
+    assert.strictEqual(kindSends(p).length, 2, 'the refused try and one save');
+    assert.deepStrictEqual(saved.categories.social, { extraction: 'read replies to me' });
+
+    assert.ok(reset.checkVisibility());
+    reset.focus();
+    p.press(reset);
+    await settle();
+    assert.ok(!('social' in saved.categories));
+    assert.strictEqual(text.value, 'read each new thread');
+    assert.ok(p.doc.activeElement === name, `focus stays in the row: ${focusOn(p)}`);
+    p.leave();
+  });
+
+  await test("two choices on a kind of screen are sent in order, and the first one's answer doesn't undo the second", async () => {
+    const { answers, saved } = visionJournal();
+    const p = await boot(env, '/app/settings/#vision', { answers });
+    const level = kindRow(p, 'social').querySelector('.vision-kind-level');
+    const isWrite = (c) => c.method === 'PUT' && c.url === '/app/settings/api/vision';
+    p.holds.push(isWrite);
+    pick(p, level, 'high');
+    await settle();
+    pick(p, level, 'low');
+    await settle();
+    const first = p.held().filter(isWrite);
+    assert.strictEqual(first.length, 1, 'the second waits for the first');
+    p.holds.length = 0;
+    first[0].answer(answers('/app/settings/api/vision', { body: first[0].body }));
+    await flush();
+    assert.strictEqual(level.value, 'low');
+    await settle();
+    assert.strictEqual(level.value, 'low');
+    assert.deepStrictEqual(saved.categories.social, { importance: 'low' });
+    p.leave();
+  });
+
   return cases;
 };

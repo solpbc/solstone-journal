@@ -4429,8 +4429,6 @@ journal.window.settings.visible.text.devices = Geräte
 
 journal.window.settings.visible.text.devices.already.paired.and.agents.already = bereits gekoppelte Geräte und bereits verbundene Agenten behalten ihren Zugriff, sieh dir also deine Geräte und deine Agenten an, falls ein anderes Konto eins hinzugefügt hat.
 
-journal.window.settings.visible.text.disabled.for.ignored.categories = deaktiviert für ignorierte Kategorien
-
 journal.window.settings.visible.text.disconnecting.stops.new.meetings.from.coming = das Trennen stoppt den Eingang neuer Besprechungen. Besprechungen, die schon in deinem Journal sind, bleiben.
 
 journal.window.settings.visible.text.double.click.or.press.enter.to = zum Bearbeiten auswählen oder die Eingabetaste drücken
@@ -4560,8 +4558,6 @@ journal.window.settings.visible.text.no.actions.logged = keine Aktionen protokol
 journal.window.settings.visible.text.no.activities.attached.yet = noch keine Aktivitäten angehängt
 
 journal.window.settings.visible.text.no.activities.attached.yet.add.activities = noch keine Aktivitäten angehängt. füge unten Aktivitäten hinzu.
-
-journal.window.settings.visible.text.no.categories = keine Kategorien
 
 journal.window.settings.visible.text.no.description = keine Beschreibung
 
@@ -4751,13 +4747,9 @@ journal.window.settings.vision.category.label.system = System
 
 journal.window.settings.vision.category.label.terminal = Terminal
 
-journal.window.settings.vision.category.lower = senken{ $slot1 }{ $label }
-
 journal.window.settings.vision.category.many = { $count }{ $slot1 }Kategorien
 
 journal.window.settings.vision.category.one = { $count }{ $slot1 }Kategorie
-
-journal.window.settings.vision.category.raise = anheben{ $slot1 }{ $label }
 
 journal.window.settings.vision.category.reset = zurücksetzen{ $slot1 }{ $label }{ $slot2 }auf den Standard
 

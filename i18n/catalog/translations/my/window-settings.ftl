@@ -3578,8 +3578,6 @@ journal.window.settings.visible.text.devices = စက်များ
 
 journal.window.settings.visible.text.devices.already.paired.and.agents.already = တွဲချိတ်ပြီးသည့် စက်များနှင့် ချိတ်ဆက်ပြီးသည့် အေးဂျင့်များ၏ ဝင်ရောက်အသုံးပြုခွင့် ဆက်ရှိမည်။ အခြားအကောင့်က ထည့်ထားသည်များ ရှိနိုင်သဖြင့် စက်များနှင့် အေးဂျင့်များကို ပြန်စစ်ပါ။
 
-journal.window.settings.visible.text.disabled.for.ignored.categories = လျစ်လျူရှုထားသည့် အမျိုးအစားများအတွက် ပိတ်ထားသည်
-
 journal.window.settings.visible.text.disconnecting.stops.new.meetings.from.coming = ချိတ်ဆက်မှု ဖြတ်လျှင် အစည်းအဝေးအသစ်များ ထပ်မဝင်တော့ပါ။ ဂျာနယ်ထဲ ရှိပြီးသား အစည်းအဝေးများ ဆက်ရှိမည်။
 
 journal.window.settings.visible.text.double.click.or.press.enter.to = တည်းဖြတ်ရန် ရွေးပါ သို့မဟုတ် enter ကို နှိပ်ပါ
@@ -3709,8 +3707,6 @@ journal.window.settings.visible.text.no.actions.logged = မှတ်တမ်�
 journal.window.settings.visible.text.no.activities.attached.yet = လုပ်ဆောင်ချက်များ မဆက်စပ်ရသေးပါ
 
 journal.window.settings.visible.text.no.activities.attached.yet.add.activities = လုပ်ဆောင်ချက်များ မဆက်စပ်ရသေးပါ။ အောက်တွင် လုပ်ဆောင်ချက်များ ထည့်ပါ။
-
-journal.window.settings.visible.text.no.categories = အမျိုးအစားများ မရှိပါ
 
 journal.window.settings.visible.text.no.description = ဖော်ပြချက် မရှိပါ
 
@@ -3900,13 +3896,9 @@ journal.window.settings.vision.category.label.system = စနစ်
 
 journal.window.settings.vision.category.label.terminal = တာမီနယ်
 
-journal.window.settings.vision.category.lower = { $label }{ $slot1 }အဆင့် လျှော့
-
 journal.window.settings.vision.category.many = အမျိုးအစား { $count }{ $slot1 }ခု
 
 journal.window.settings.vision.category.one = အမျိုးအစား { $count }{ $slot1 }ခု
-
-journal.window.settings.vision.category.raise = { $label }{ $slot1 }အဆင့် မြှင့်
 
 journal.window.settings.vision.category.reset = { $label }{ $slot1 }ကို{ $slot2 }မူလအတိုင်း ပြန်ထား
 

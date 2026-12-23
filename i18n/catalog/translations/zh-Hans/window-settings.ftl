@@ -3698,8 +3698,6 @@ journal.window.settings.visible.text.devices = 设备
 
 journal.window.settings.visible.text.devices.already.paired.and.agents.already = 已配对的设备和已连接的智能体会保留各自的访问权限。检查你的设备与智能体，看看其他账户是否添加过设备或智能体。
 
-journal.window.settings.visible.text.disabled.for.ignored.categories = 已忽略的类别中已停用
-
 journal.window.settings.visible.text.disconnecting.stops.new.meetings.from.coming = 断开连接会停止接收新会议。已经在你的 journal 里的会议会保留。
 
 journal.window.settings.visible.text.double.click.or.press.enter.to = 选择或按 Enter 键编辑
@@ -3829,8 +3827,6 @@ journal.window.settings.visible.text.no.actions.logged = 暂无操作记录
 journal.window.settings.visible.text.no.activities.attached.yet = 还没有关联活动
 
 journal.window.settings.visible.text.no.activities.attached.yet.add.activities = 还没有关联活动。在下方添加活动。
-
-journal.window.settings.visible.text.no.categories = 没有类别
 
 journal.window.settings.visible.text.no.description = 没有描述
 
@@ -4020,13 +4016,9 @@ journal.window.settings.vision.category.label.system = 系统
 
 journal.window.settings.vision.category.label.terminal = 终端
 
-journal.window.settings.vision.category.lower = 调低{ $slot1 }{ $label }
-
 journal.window.settings.vision.category.many = { $count }{ $slot1 }个类别
 
 journal.window.settings.vision.category.one = { $count }{ $slot1 }个类别
-
-journal.window.settings.vision.category.raise = 调高{ $slot1 }{ $label }
 
 journal.window.settings.vision.category.reset = 将{ $slot1 }{ $label }{ $slot2 }重置为默认
 

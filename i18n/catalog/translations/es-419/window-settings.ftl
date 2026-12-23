@@ -4140,8 +4140,6 @@ journal.window.settings.visible.text.devices = dispositivos
 
 journal.window.settings.visible.text.devices.already.paired.and.agents.already = los dispositivos ya vinculados y los agentes ya conectados conservan su acceso, así que revisa tus dispositivos y tus agentes por si otra cuenta agregó uno.
 
-journal.window.settings.visible.text.disabled.for.ignored.categories = desactivado para las categorías ignoradas
-
 journal.window.settings.visible.text.disconnecting.stops.new.meetings.from.coming = si desconectas el servicio, dejan de importarse reuniones nuevas. las que ya están en tu diario se quedan.
 
 journal.window.settings.visible.text.double.click.or.press.enter.to = selecciona o presiona enter para editar
@@ -4231,8 +4229,6 @@ journal.window.settings.visible.text.no.actions.logged = no hay acciones registr
 journal.window.settings.visible.text.no.activities.attached.yet = todavía no hay actividades adjuntas
 
 journal.window.settings.visible.text.no.activities.attached.yet.add.activities = todavía no hay actividades adjuntas. agrega actividades abajo.
-
-journal.window.settings.visible.text.no.categories = sin categorías
 
 journal.window.settings.visible.text.no.description = sin descripción
 
@@ -4408,13 +4404,9 @@ journal.window.settings.vision.category.label.system = sistema
 
 journal.window.settings.vision.category.label.terminal = terminal
 
-journal.window.settings.vision.category.lower = bajar{ $slot1 }{ $label }
-
 journal.window.settings.vision.category.many = { $count }{ $slot1 }categorías
 
 journal.window.settings.vision.category.one = { $count }{ $slot1 }categoría
-
-journal.window.settings.vision.category.raise = subir{ $slot1 }{ $label }
 
 journal.window.settings.vision.category.reset = restablecer{ $slot1 }{ $label }{ $slot2 }al predeterminado
 

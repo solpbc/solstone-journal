@@ -1,0 +1,21 @@
+{
+  "description": "Accessible name for the menu that sets how much a kind of screen matters: high, normal, low or ignore. $label is the kind, such as calendar.",
+  "context": "Journal window, settings view.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [
+    {
+      "name": "label",
+      "type": "string"
+    }
+  ],
+  "format_intent": "text",
+  "source_revision": "7708b58af4aea369bb282ba7882ec7cee806c75d9964294ef0a9d747be93a078",
+  "max_length": 80,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

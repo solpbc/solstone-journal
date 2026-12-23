@@ -6,7 +6,7 @@
   ],
   "arguments": [],
   "format_intent": "text",
-  "source_revision": "37507cf26482d572aa0b3d2f1cbf6171ad77b887c588263a6278dc59dd2759a7",
+  "source_revision": "407229e1a4a7cb7e6e7a002a91cff1f22b447d851aa05e64b41ab11f2861a2e0",
   "max_length": 60,
   "risk": "routine",
   "auto_merge": true,

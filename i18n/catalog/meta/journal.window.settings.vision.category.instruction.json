@@ -1,0 +1,21 @@
+{
+  "description": "Label for the box that holds the instruction the model follows for a kind of screen. $label is the kind, such as calendar.",
+  "context": "Journal window, settings view.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [
+    {
+      "name": "label",
+      "type": "string"
+    }
+  ],
+  "format_intent": "text",
+  "source_revision": "00fddbc71b7ca6827ecfa50543662b11fb868205327d504b50a06146353a1fd4",
+  "max_length": 80,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

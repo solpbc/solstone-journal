@@ -3871,8 +3871,6 @@ journal.window.settings.visible.text.devices = डिवाइस
 
 journal.window.settings.visible.text.devices.already.paired.and.agents.already = पहले जोड़े गए डिवाइस और एजेंटों की पहुँच बनी रहती है। अपने डिवाइस और एजेंट देखें कि कहीं किसी दूसरे खाते ने कोई जोड़ा तो नहीं।
 
-journal.window.settings.visible.text.disabled.for.ignored.categories = नज़रअंदाज़ की गई श्रेणियों के लिए बंद है
-
 journal.window.settings.visible.text.disconnecting.stops.new.meetings.from.coming = कनेक्शन हटाने पर नई मीटिंग आना बंद हो जाती हैं। आपके जर्नल में पहले से मौजूद मीटिंग बनी रहती हैं।
 
 journal.window.settings.visible.text.double.click.or.press.enter.to = बदलने के लिए चुनें या Enter दबाएँ
@@ -4002,8 +4000,6 @@ journal.window.settings.visible.text.no.actions.logged = कोई कार्�
 journal.window.settings.visible.text.no.activities.attached.yet = अभी कोई गतिविधि नहीं जुड़ी है
 
 journal.window.settings.visible.text.no.activities.attached.yet.add.activities = अभी कोई गतिविधि नहीं जुड़ी है। नीचे गतिविधियाँ जोड़ें।
-
-journal.window.settings.visible.text.no.categories = कोई श्रेणी नहीं
 
 journal.window.settings.visible.text.no.description = कोई विवरण नहीं
 
@@ -4193,13 +4189,9 @@ journal.window.settings.vision.category.label.system = सिस्टम
 
 journal.window.settings.vision.category.label.terminal = टर्मिनल
 
-journal.window.settings.vision.category.lower = कम करें:{ $slot1 }{ $label }
-
 journal.window.settings.vision.category.many = { $count }{ $slot1 }श्रेणियाँ
 
 journal.window.settings.vision.category.one = { $count }{ $slot1 }श्रेणी
-
-journal.window.settings.vision.category.raise = बढ़ाएँ:{ $slot1 }{ $label }
 
 journal.window.settings.vision.category.reset = { $slot1 }{ $label }{ $slot2 }को डिफ़ॉल्ट पर लौटाएँ
 

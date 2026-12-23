@@ -1411,276 +1411,103 @@ input:checked + .slider:before {
   padding: 0.25em 0.5em;
 }
 
-.context-group {
-  margin-bottom: 1.5em;
+/* Kinds of screen: one line each, its instruction under it when it's opened */
+.vision-kind {
+  border-top: 1px solid var(--hairline);
 }
 
-.context-group:last-child {
-  margin-bottom: 0;
+.vision-kind:last-child {
+  border-bottom: 1px solid var(--hairline);
 }
 
-.context-group-label {
-  font-size: 0.75em;
-  font-weight: 600;
-  color: var(--ink-faint);
-  margin-bottom: 0.5em;
-  padding-left: 0.25em;
-}
-
-.context-item {
+.vision-kind-row {
   display: flex;
   align-items: center;
   gap: 0.75em;
-  padding: 0.5em 0.5em;
-  border-radius: 6px;
-  margin-bottom: 0.25em;
+  padding: 4px 0;
 }
 
-.context-item:hover {
-  background: var(--cream-bright);
-}
-
-.context-label {
+.vision-kind-name {
   flex: 1;
-  font-size: 0.9em;
-  color: var(--ink);
-}
-
-.context-value {
+  min-width: 0;
+  min-height: 44px;
   display: flex;
   align-items: center;
-  gap: 0.5em;
-}
-
-.context-select {
-  padding: 0.3em 0.5em;
-  border: 1px solid var(--hairline-2);
-  border-radius: 4px;
-  font-size: 0.85em;
-  background: var(--paper);
-  min-width: 80px;
-}
-
-.context-select:hover {
-  border-color: var(--hairline-2);
-}
-
-.context-select:focus {
-  border-color: var(--facet-color, var(--orange));
-  box-shadow: 0 0 0 3px color-mix(in srgb, var(--facet-color, var(--orange)) 10%, transparent);
-  outline: none;
-}
-
-.context-action {
-  width: 1.5em;
-  text-align: center;
-}
-
-.context-reset {
-  background: none;
+  gap: 0.75em;
+  padding: 0 0.5em;
   border: none;
-  color: var(--ink-faint);
+  border-radius: 6px;
+  background: none;
+  color: var(--ink);
+  font: inherit;
+  font-size: 0.95em;
+  text-align: left;
+  overflow-wrap: anywhere;
   cursor: pointer;
-  font-size: 0.9em;
-  padding: 0.2em 0.4em;
-  border-radius: 4px;
-  opacity: 0;
-  transition: opacity 0.15s;
 }
 
-.context-item:hover .context-reset,
-.context-item:focus-within .context-reset {
-  opacity: 1;
-}
-
-.context-reset:hover {
-  color: var(--danger);
-  background: var(--danger-wash);
-}
-
-.context-saved {
-  color: var(--success);
-  opacity: 1;
-  transition: opacity 0.3s;
-}
-
-.context-saved.fade {
-  opacity: 0;
-}
-
-/* Vision extraction display (click or press Enter/Space to edit) */
-.vision-extraction-display {
-  display: block;
-  padding: 0.45em 0.65em;
-  font-size: 0.85em;
-  border: 1px dashed var(--hairline-2);
-  border-radius: 4px;
-  background: var(--paper);
-  cursor: pointer;
-  transition: all 0.15s;
-  line-height: 1.4;
-}
-
-.vision-extraction-display:hover {
+.vision-kind-name:hover {
   background: var(--cream-bright);
-  border-color: var(--orange);
 }
 
-.vision-extraction-display:focus-visible {
+.vision-kind-name:focus-visible,
+.vision-kind-level:focus-visible {
   outline: 2px solid var(--focus);
   outline-offset: 2px;
 }
 
-.vision-extraction-display.vision-extraction-default {
-  color: var(--ink-soft);
-  font-style: italic;
+.vision-kind-name::before {
+  content: '';
+  flex: none;
+  width: 7px;
+  height: 7px;
+  border-right: 2px solid currentColor;
+  border-bottom: 2px solid currentColor;
+  transform: rotate(-45deg);
+  transition: transform 0.15s ease;
 }
 
-.vision-extraction-display.vision-extraction-empty {
+.vision-kind-name[aria-expanded="true"]::before {
+  transform: rotate(45deg);
+}
+
+.vision-kind[data-importance="ignore"] .vision-kind-name {
   color: var(--ink-faint);
-  font-style: italic;
 }
 
-.vision-extraction-display.vision-extraction-disabled {
-  color: var(--ink-faint);
-  font-style: italic;
-  opacity: 0.5;
-  cursor: default;
-}
-
-.vision-extraction-display.vision-extraction-disabled:hover {
-  background: transparent;
-  border-color: transparent;
-}
-
-.vision-extraction-input {
-  width: 100%;
-  box-sizing: border-box;
-  min-height: 4.5em;
-  padding: 0.45em 0.6em;
-  font-size: 0.85em;
-  border: 2px solid var(--facet-color, var(--orange));
-  border-radius: 4px;
-  font-family: inherit;
-  line-height: 1.45;
-  resize: vertical;
-}
-
-/* Vision importance sections */
-.importance-section {
-  margin-bottom: 1em;
-  border-radius: 8px;
-  padding: 0.75em;
-  transition: background 0.2s;
-}
-
-.importance-section:last-child {
-  margin-bottom: 0;
-}
-
-.importance-section.importance-high {
-  background: linear-gradient(135deg, var(--success-wash) 0%, var(--success-wash) 100%);
-  border: 1px solid var(--hairline-2);
-}
-
-.importance-section.importance-normal {
-  background: linear-gradient(135deg, var(--cream-bright) 0%, var(--cream-bright) 100%);
-  border: 1px solid var(--hairline-2);
-}
-
-.importance-section.importance-low {
-  background: linear-gradient(135deg, var(--warn-wash) 0%, var(--warn-wash) 100%);
-  border: 1px solid var(--warn);
-}
-
-.importance-section.importance-ignore {
-  background: linear-gradient(135deg, var(--cream) 0%, var(--cream) 100%);
-  border: 1px solid var(--hairline-2);
-}
-
-.importance-section-header {
-  font-size: 0.8em;
-  font-weight: 600;
-  margin-bottom: 0.5em;
-  padding-left: 0.25em;
-  display: flex;
-  align-items: center;
-  gap: 0.5em;
-}
-
-.importance-high .importance-section-header { color: var(--success-ink); }
-.importance-normal .importance-section-header { color: var(--ink-soft); }
-.importance-low .importance-section-header { color: var(--warn-ink); }
-.importance-ignore .importance-section-header { color: var(--ink-soft); }
-
-.importance-section-empty {
-  font-size: 0.85em;
-  font-style: italic;
-  padding: 0.5em;
-  opacity: 0.6;
-}
-
-.vision-category-item {
-  background: color-mix(in srgb, var(--paper) 70%, transparent);
-  border-radius: 6px;
-  padding: 0.5em;
-  margin-bottom: 0.5em;
-  transition: transform 0.2s, opacity 0.2s, background 0.15s;
-}
-
-.vision-category-item:last-child {
-  margin-bottom: 0;
-}
-
-.vision-category-item:hover {
-  background: color-mix(in srgb, var(--paper) 90%, transparent);
-}
-
-.vision-category-item.moving {
-  opacity: 0.5;
-  transform: scale(0.98);
-}
-
-.vision-reset {
-  min-width: 44px;
+.vision-kind-level {
+  flex: none;
+  max-width: 50%;
   min-height: 44px;
-  opacity: 1;
-}
-
-.vision-category-item .context-action {
-  width: 44px;
-}
-
-.vision-move-buttons {
-  display: flex;
-  gap: 0.25em;
-}
-
-.vision-move-btn {
-  background: color-mix(in srgb, var(--paper) 80%, transparent);
+  padding: 0 0.6em;
   border: 1px solid var(--hairline-2);
-  border-radius: 4px;
-  width: 44px;
-  height: 44px;
-  flex-shrink: 0;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  cursor: pointer;
-  font-size: 0.85em;
-  color: var(--ink-soft);
-  transition: all 0.15s;
-}
-
-.vision-move-btn:hover:not(:disabled) {
+  border-radius: 6px;
   background: var(--paper);
-  border-color: var(--hairline-2);
   color: var(--ink);
+  font: inherit;
+  font-size: 0.9em;
+  cursor: pointer;
 }
 
-.vision-move-btn:disabled {
-  opacity: 0.3;
-  cursor: default;
+.vision-kind-panel {
+  margin: 0;
+  padding: 0.25em 0.5em 1em calc(0.5em + 7px + 0.75em);
+}
+
+.vision-kind-panel[hidden],
+.vision-kind-panel [hidden] {
+  display: none;
+}
+
+.vision-kind-panel p {
+  margin: 0 0 0.75em;
+  color: var(--ink-soft);
+  font-size: 0.9em;
+  line-height: 1.45;
+}
+
+.vision-kind-reset {
+  margin-top: 0.75em;
 }
 
 /* Activities section */
@@ -3048,7 +2875,8 @@ button:focus:not(:focus-visible) {
 
   .settings-field input,
   .settings-field select,
-  .settings-field textarea {
+  .settings-field textarea,
+  .vision-kind-level {
     font-size: 16px;
   }
 }
@@ -3986,9 +3814,9 @@ label[for="retentionDontRetain"] { min-height: 44px; cursor: pointer; }
             <span class="drawer-line" id="visionCategoriesLine" hidden></span>
           </span>
         </summary>
-        <div class="drawer-body" id="visionCategoriesBody">
+        <div class="drawer-body">
           <p style="color:var(--ink-soft);font-size:0.9em;margin:0 0 1em 0">{{journal.window.settings.visible.text.how.much.each.kind.of.screen}}</p>
-          <div id="visionCategoryGroups">{{journal.window.settings.visible.text.loading}}</div>
+          <div id="visionCategoryList">{{journal.window.settings.visible.text.loading}}</div>
         </div>
       </details>
 
@@ -12383,7 +12211,7 @@ async function loadVision() {
       detail: err,
     }));
     setDrawerLine('visionCategoriesLine', '');
-    document.getElementById('visionCategoryGroups').textContent = window.JournalI18n.render('journal.window.settings.visible.text.error.loading.categories');
+    document.getElementById('visionCategoryList').textContent = window.JournalI18n.render('journal.window.settings.visible.text.error.loading.categories');
   }
 }
 
@@ -12411,279 +12239,152 @@ function setMaxExtractionsInput(value) {
   input.value = Number.isInteger(value) ? String(value) : '';
 }
 
-const IMPORTANCE_LEVELS = ['high', 'normal', 'low', 'ignore'];
-const IMPORTANCE_LABELS = { high: window.JournalI18n.render('journal.window.settings.importance.labels.high.high.priority'), normal: window.JournalI18n.render('journal.window.settings.importance.labels.normal.normal'), low: window.JournalI18n.render('journal.window.settings.importance.labels.low.low.priority'), ignore: window.JournalI18n.render('journal.window.settings.importance.labels.ignore.ignored') };
+const IMPORTANCE_LEVELS = [
+  ['high', window.JournalI18n.render('journal.window.settings.importance.labels.high.high.priority')],
+  ['normal', window.JournalI18n.render('journal.window.settings.importance.labels.normal.normal')],
+  ['low', window.JournalI18n.render('journal.window.settings.importance.labels.low.low.priority')],
+  ['ignore', window.JournalI18n.render('journal.window.settings.importance.labels.ignore.ignored')],
+];
 
+// One line for each kind of screen, by name: a row keeps its place, and the
+// focus in it, whatever its level becomes.
 function renderVisionCategories(data) {
-  const container = document.getElementById('visionCategoryGroups');
-  const defaults = data.category_defaults;
-  const overrides = data.categories || {};
+  const kinds = Object.entries(data.category_defaults)
+    .map(([name, defaults]) => ({ name, label: String(defaults.label) }))
+    .sort((a, b) => a.label.localeCompare(b.label));
+  setDrawerLine('visionCategoriesLine', window.SettingsRender.visionCategoriesLine(kinds.length));
+  const options = IMPORTANCE_LEVELS.map(([level, label]) => `<option value="${level}">${escapeHtml(label)}</option>`).join('');
+  const list = document.getElementById('visionCategoryList');
+  list.innerHTML = kinds.map(({ name, label }) => {
+    const args = [['label', label]];
+    return `
+    <div class="vision-kind" data-category="${name}">
+      <div class="vision-kind-row">
+        <button type="button" class="vision-kind-name" aria-expanded="false" aria-controls="visionKind-${name}">${escapeHtml(label)}</button>
+        <select class="vision-kind-level" aria-label="${window.JournalI18n.renderHtml('journal.window.settings.vision.category.level', args)}">${options}</select>
+      </div>
+      <div class="vision-kind-panel settings-field" id="visionKind-${name}" hidden>
+        <div class="vision-kind-edit">
+          <label for="visionKindText-${name}">${window.JournalI18n.renderHtml('journal.window.settings.vision.category.instruction', args)}</label>
+          <textarea rows="3" id="visionKindText-${name}" class="vision-kind-text" placeholder="${window.JournalI18n.renderHtml('journal.window.settings.visible.text.no.extraction.guidance')}"></textarea>
+          <small role="status"></small>
+        </div>
+        <p class="vision-kind-ignored" hidden>${window.JournalI18n.renderHtml('journal.window.settings.vision.category.ignored')}</p>
+        <button type="button" class="btn-secondary vision-kind-reset" hidden>${window.JournalI18n.renderHtml('journal.window.settings.vision.category.reset', args)}</button>
+      </div>
+    </div>`;
+  }).join('');
+  list.querySelectorAll('.vision-kind').forEach((row) => {
+    drawVisionCategory(row);
+    bindVisionCategory(row);
+  });
+}
 
-  // Group by effective importance level
-  const groups = { high: [], normal: [], low: [], ignore: [] };
-  for (const [name, cat] of Object.entries(defaults)) {
-    const override = overrides[name] || {};
-    const defaultImportance = cat.importance || 'normal';
-    const importance = override.importance || defaultImportance;
-    groups[importance].push({ name, ...cat, currentImportance: importance });
-  }
-  const categoryCount = Object.values(groups).reduce((total, items) => total + items.length, 0);
-  setDrawerLine('visionCategoriesLine', window.SettingsRender.visionCategoriesLine(categoryCount));
+function visionCategorySaved(name) {
+  const defaults = visionData?.category_defaults?.[name] || {};
+  const override = visionData?.categories?.[name] || {};
+  const defaultText = (defaults.extraction || '').trim();
+  return {
+    defaultLevel: defaults.importance || 'normal',
+    defaultText,
+    level: override.importance || defaults.importance || 'normal',
+    text: (override.extraction || '').trim() || defaultText,
+    changed: Boolean(override.importance || override.extraction),
+  };
+}
 
-  // Render importance sections in order
-  let html = '';
-  for (const level of IMPORTANCE_LEVELS) {
-    const items = groups[level].sort((a, b) => a.name.replaceAll('_', ' ').localeCompare(b.name.replaceAll('_', ' ')));
-    const isFirst = level === 'high';
-    const isLast = level === 'ignore';
+// The row as it's saved. `keepText` leaves the owner's words in the box: an
+// edit still going on, or one that couldn't be saved.
+function drawVisionCategory(row, { keepText = false } = {}) {
+  const saved = visionCategorySaved(row.dataset.category);
+  const ignored = saved.level === 'ignore';
+  row.dataset.importance = saved.level;
+  row.querySelector('.vision-kind-level').value = saved.level;
+  if (!keepText) row.querySelector('.vision-kind-text').value = saved.text;
+  row.querySelector('.vision-kind-edit').hidden = ignored;
+  row.querySelector('.vision-kind-ignored').hidden = !ignored;
+  const reset = row.querySelector('.vision-kind-reset');
+  const held = settingsHeld(reset);
+  reset.hidden = !saved.changed;
+  if (reset.hidden) settingsLand(held, [row.querySelector('.vision-kind-name')]);
+}
 
-    html += `<div class="importance-section importance-${level}">`;
-    html += `<div class="importance-section-header">${IMPORTANCE_LABELS[level]}</div>`;
-
-    if (items.length === 0) {
-      html += `<div class="importance-section-empty">${window.JournalI18n.renderHtml('journal.window.settings.visible.text.no.categories')}</div>`;
-    } else {
-      for (const item of items) {
-        const override = overrides[item.name] || {};
-        const extraction = override.extraction || '';
-        const defaultExtraction = item.extraction || '';
-        const label = escapeHtml(item.label);
-        const args = [['label', item.label]];
-        const raise = window.JournalI18n.renderHtml('journal.window.settings.vision.category.raise', args);
-        const lower = window.JournalI18n.renderHtml('journal.window.settings.vision.category.lower', args);
-
-        html += `<div class="vision-category-item" data-category="${item.name}" data-importance="${level}">`;
-        html += `<div class="context-item" style="margin-bottom:0.25em;">`;
-        html += `<span class="context-label">${label}</span>`;
-        html += `<div class="context-value">`;
-
-        // Move buttons
-        html += `<div class="vision-move-buttons">`;
-        html += `<button class="vision-move-btn vision-move-up" data-category="${item.name}" aria-label="${raise}" title="${raise}" ${isFirst ? 'disabled' : ''}>↑</button>`;
-        html += `<button class="vision-move-btn vision-move-down" data-category="${item.name}" aria-label="${lower}" title="${lower}" ${isLast ? 'disabled' : ''}>↓</button>`;
-        html += `</div>`;
-
-        // Reset button
-        html += `<span class="context-action" data-category="${item.name}">`;
-        if (override.importance || override.extraction) {
-          const reset = window.JournalI18n.renderHtml('journal.window.settings.vision.category.reset', args);
-          html += `<button class="context-reset vision-reset" data-category="${item.name}" aria-label="${reset}" title="${reset}">&times;</button>`;
-        }
-        html += `</span>`;
-
-        html += `</div></div>`;
-
-        // Extraction text (click or press Enter/Space to edit; disabled when importance is ignore)
-        const isIgnored = level === 'ignore';
-        const effectiveExtraction = extraction || defaultExtraction;
-        const isOverride = !!extraction;
-        const editHint = window.JournalI18n.renderHtml('journal.window.settings.tooltip.double.click.to.edit');
-        html += `<div class="vision-extraction" data-category="${item.name}" style="padding-left:0.5em;">`;
-        if (isIgnored) {
-          html += `<span class="vision-extraction-display vision-extraction-disabled">${window.JournalI18n.renderHtml('journal.window.settings.visible.text.disabled.for.ignored.categories')}</span>`;
-        } else if (effectiveExtraction) {
-          html += `<span class="vision-extraction-display${isOverride ? '' : ' vision-extraction-default'}" data-category="${item.name}" data-default="${escapeAttr(defaultExtraction)}" tabindex="0" role="button" title="${editHint}">${escapeAttr(effectiveExtraction)}</span>`;
-        } else {
-          html += `<span class="vision-extraction-display vision-extraction-empty" data-category="${item.name}" data-default="" tabindex="0" role="button" title="${editHint}">${window.JournalI18n.renderHtml('journal.window.settings.visible.text.no.extraction.guidance')}</span>`;
-        }
-        html += `<textarea rows="3" class="vision-extraction-input" data-category="${item.name}" data-default="${escapeAttr(defaultExtraction)}" style="display:none;">${escapeHtml(extraction)}</textarea>`;
-        html += `</div>`;
-
-        html += `</div>`;
-      }
+function bindVisionCategory(row) {
+  const name = row.querySelector('.vision-kind-name');
+  const level = row.querySelector('.vision-kind-level');
+  const text = row.querySelector('.vision-kind-text');
+  name.addEventListener('click', () => {
+    const panel = row.querySelector('.vision-kind-panel');
+    panel.hidden = !panel.hidden;
+    name.setAttribute('aria-expanded', String(!panel.hidden));
+  });
+  level.addEventListener('change', () => saveVisionCategory(row));
+  const saveText = () => {
+    const sent = row.dataset.sentText ?? visionCategorySaved(row.dataset.category).text;
+    if (text.value.trim() !== sent) saveVisionCategory(row, { edited: true });
+  };
+  text.addEventListener('blur', saveText);
+  text.addEventListener('keydown', (e) => {
+    if (e.key === 'Enter' && !e.shiftKey) {
+      e.preventDefault();
+      saveText();
+    } else if (e.key === 'Escape') {
+      text.value = visionCategorySaved(row.dataset.category).text;
     }
-    html += `</div>`;
+  });
+  row.querySelector('.vision-kind-reset').addEventListener('click', () => saveVisionCategory(row, { reset: true }));
+}
+
+// Each write holds a kind's whole choice, so they go one at a time, in the
+// order they were made: an older one landing last would undo a newer one.
+let visionCategoryWrites = Promise.resolve();
+
+function saveVisionCategory(row, { edited = false, reset = false } = {}) {
+  const name = row.dataset.category;
+  const text = row.querySelector('.vision-kind-text');
+  const { defaultLevel, defaultText } = visionCategorySaved(name);
+  let choice = null;
+  if (!reset) {
+    choice = {};
+    // Only what differs from the default is saved.
+    const level = row.querySelector('.vision-kind-level').value;
+    const words = text.value.trim();
+    if (level !== defaultLevel) choice.importance = level;
+    if (words && words !== defaultText) choice.extraction = words;
+    if (!choice.importance && !choice.extraction) choice = null;
   }
-
-  container.innerHTML = html;
-  setupVisionEventListeners();
-}
-
-function escapeAttr(str) {
-  return str.replace(/"/g, '&quot;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
-}
-
-function setupVisionEventListeners() {
-  // Move up/down buttons
-  document.querySelectorAll('.vision-move-up').forEach(btn => {
-    btn.addEventListener('click', () => {
-      const category = btn.dataset.category;
-      const item = btn.closest('.vision-category-item');
-      const currentLevel = item.dataset.importance;
-      const currentIndex = IMPORTANCE_LEVELS.indexOf(currentLevel);
-      if (currentIndex > 0) {
-        const newLevel = IMPORTANCE_LEVELS[currentIndex - 1];
-        item.classList.add('moving');
-        const extractionInput = document.querySelector(`.vision-extraction-input[data-category="${category}"]`);
-        saveVisionCategory(category, newLevel, extractionInput.value);
+  row.dataset.sentText = reset ? defaultText : text.value.trim();
+  const turn = String(Number(row.dataset.turn || 0) + 1);
+  row.dataset.turn = turn;
+  visionCategoryWrites = visionCategoryWrites.then(async () => {
+    let failed = false;
+    try {
+      const response = await settingsFetch('/app/settings/api/vision', {
+        method: 'PUT',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ categories: { [name]: choice } })
+      });
+      const result = await response.json().catch(() => ({}));
+      if (!response.ok || result.error) {
+        throw new Error((typeof result.error === 'string' && result.error.trim()) || window.JournalI18n.render('journal.window.settings.request.failed.network'));
       }
-    });
-  });
-
-  document.querySelectorAll('.vision-move-down').forEach(btn => {
-    btn.addEventListener('click', () => {
-      const category = btn.dataset.category;
-      const item = btn.closest('.vision-category-item');
-      const currentLevel = item.dataset.importance;
-      const currentIndex = IMPORTANCE_LEVELS.indexOf(currentLevel);
-      if (currentIndex < IMPORTANCE_LEVELS.length - 1) {
-        const newLevel = IMPORTANCE_LEVELS[currentIndex + 1];
-        item.classList.add('moving');
-        const extractionInput = document.querySelector(`.vision-extraction-input[data-category="${category}"]`);
-        saveVisionCategory(category, newLevel, extractionInput.value);
-      }
-    });
-  });
-
-  // Click, tap, or Enter/Space to edit extraction guidance
-  document.querySelectorAll('.vision-extraction-display[data-category]').forEach(display => {
-    const startEdit = () => {
-      const category = display.dataset.category;
-      const input = document.querySelector(`.vision-extraction-input[data-category="${category}"]`);
-      if (!input) return;
-      const defaultVal = display.dataset.default || '';
-      const showingDefault = display.classList.contains('vision-extraction-default') || display.classList.contains('vision-extraction-empty');
-      // If showing default, populate input with it for easy editing
-      if (showingDefault) {
-        input.value = defaultVal;
-      }
-      input.dataset.initialValue = input.value.trim();
-      input.dataset.hadOverride = showingDefault ? '0' : '1';
-      input.dataset.cancelled = '0';
-      display.style.display = 'none';
-      input.style.display = 'block';
-      input.focus();
-      input.select();
-    };
-    display.addEventListener('click', startEdit);
-    display.addEventListener('keydown', (e) => {
-      if (e.key === 'Enter' || e.key === ' ') {
-        e.preventDefault();
-        startEdit();
-      }
-    });
-  });
-
-  // Blur to save and return to display mode (skip write when unchanged or cancelled)
-  document.querySelectorAll('.vision-extraction-input').forEach(input => {
-    input.addEventListener('blur', () => {
-      const category = input.dataset.category;
-      const display = document.querySelector(`.vision-extraction-display[data-category="${category}"]`);
-      const item = document.querySelector(`.vision-category-item[data-category="${category}"]`);
-      const currentLevel = item.dataset.importance;
-      const defaultVal = input.dataset.default || '';
-      const cancelled = input.dataset.cancelled === '1';
-      const initialVal = input.dataset.initialValue ?? '';
-      const hadOverride = input.dataset.hadOverride === '1';
-      const value = input.value.trim();
-      const unchanged = cancelled || value === initialVal || (!hadOverride && value === defaultVal);
-
-      // Switch back to display mode
-      input.style.display = 'none';
-      display.style.display = 'block';
-
-      if (unchanged) {
-        if (!hadOverride) {
-          input.value = '';
-          if (defaultVal) {
-            display.textContent = defaultVal;
-            display.classList.remove('vision-extraction-empty');
-            display.classList.add('vision-extraction-default');
-          } else {
-            display.textContent = window.JournalI18n.render('journal.window.settings.visible.text.no.extraction.guidance');
-            display.classList.remove('vision-extraction-default');
-            display.classList.add('vision-extraction-empty');
-          }
-        }
-        return;
-      }
-
-      const saveVal = (!hadOverride && value === defaultVal) ? '' : value;
-      // Update display
-      if (saveVal) {
-        display.textContent = saveVal;
-        display.classList.remove('vision-extraction-default', 'vision-extraction-empty');
-      } else if (defaultVal) {
-        display.textContent = defaultVal;
-        display.classList.remove('vision-extraction-empty');
-        display.classList.add('vision-extraction-default');
-      } else {
-        display.textContent = window.JournalI18n.render('journal.window.settings.visible.text.no.extraction.guidance');
-        display.classList.remove('vision-extraction-default');
-        display.classList.add('vision-extraction-empty');
-      }
-
-      // Save
-      saveVisionCategory(category, currentLevel, saveVal);
-    });
-
-    input.addEventListener('keydown', (e) => {
-      if (e.key === 'Enter' && !e.shiftKey) {
-        e.preventDefault();
-        input.blur();
-      } else if (e.key === 'Escape') {
-        // Cancel edit - restore original value without saving
-        const category = input.dataset.category;
-        const override = visionData?.categories?.[category]?.extraction || '';
-        input.dataset.cancelled = '1';
-        input.value = override;
-        input.blur();
-      }
-    });
-  });
-
-  // Reset buttons
-  document.querySelectorAll('.vision-reset').forEach(btn => {
-    btn.addEventListener('click', () => {
-      const category = btn.dataset.category;
-      saveVisionCategory(category, null, null, true);
-    });
-  });
-
-  // Max extractions change
-  document.getElementById('field-max-extractions').addEventListener('change', saveMaxExtractions);
-}
-
-async function saveVisionCategory(category, importance, extraction, remove = false) {
-  try {
-    const categories = {};
-    if (remove) {
-      categories[category] = null;
-    } else {
-      categories[category] = {};
-      // Only save importance if it differs from category default
-      const defaultImportance = visionData?.category_defaults?.[category]?.importance || 'normal';
-      if (importance && importance !== defaultImportance) {
-        categories[category].importance = importance;
-      }
-      if (extraction) {
-        categories[category].extraction = extraction;
-      }
-      // If both are default/empty, remove the override
-      if (!categories[category].importance && !categories[category].extraction) {
-        categories[category] = null;
-      }
+      visionData = result;
+    } catch (err) {
+      failed = true;
+      console.error('Error saving vision category:', err);
+      notifyError(window.JournalI18n.render('journal.window.settings.settings.feedback.save.failed'), err.message);
     }
-
-    const response = await settingsFetch('/app/settings/api/vision', {
-      method: 'PUT',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ categories })
-    });
-
-    const result = await response.json().catch(() => ({}));
-    if (!response.ok || result.error) {
-      throw new Error((typeof result.error === 'string' && result.error.trim()) || window.JournalI18n.render('journal.window.settings.request.failed.network'));
-    }
-
-    // Refresh to update reset buttons
-    visionData = result;
-    renderVisionCategories(result);
-  } catch (err) {
-    console.error('Error saving vision category:', err);
-    notifyError(window.JournalI18n.render('journal.window.settings.settings.feedback.save.failed'), err.message);
-  }
+    // A later choice on this row is on its way: the row keeps showing it.
+    if (row.dataset.turn !== turn) return;
+    const typing = settingsHeld(text) && text.value.trim() !== row.dataset.sentText;
+    delete row.dataset.sentText;
+    drawVisionCategory(row, { keepText: Boolean(typing) || (failed && edited) });
+    if (!failed && edited) showFieldStatus(text, 'saved');
+  });
+  return visionCategoryWrites;
 }
+
+document.getElementById('field-max-extractions').addEventListener('change', saveMaxExtractions);
 
 async function saveMaxExtractions() {
   const input = document.getElementById('field-max-extractions');

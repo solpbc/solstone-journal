@@ -4091,8 +4091,6 @@ journal.window.settings.visible.text.devices = appareils
 
 journal.window.settings.visible.text.devices.already.paired.and.agents.already = les appareils déjà associés et les agents déjà connectés gardent leur accès. vérifie tes appareils et tes agents au cas où un autre compte en aurait ajouté.
 
-journal.window.settings.visible.text.disabled.for.ignored.categories = désactivé pour les catégories ignorées
-
 journal.window.settings.visible.text.disconnecting.stops.new.meetings.from.coming = la déconnexion arrête la réception de nouvelles réunions. celles déjà dans ton journal y restent.
 
 journal.window.settings.visible.text.double.click.or.press.enter.to = sélectionne ou appuie sur Entrée pour modifier
@@ -4222,8 +4220,6 @@ journal.window.settings.visible.text.no.actions.logged = aucune action dans l’
 journal.window.settings.visible.text.no.activities.attached.yet = aucune activité associée pour l’instant
 
 journal.window.settings.visible.text.no.activities.attached.yet.add.activities = aucune activité associée pour l’instant. ajoute des activités ci-dessous.
-
-journal.window.settings.visible.text.no.categories = aucune catégorie
 
 journal.window.settings.visible.text.no.description = aucune description
 
@@ -4413,13 +4409,9 @@ journal.window.settings.vision.category.label.system = système
 
 journal.window.settings.vision.category.label.terminal = terminal
 
-journal.window.settings.vision.category.lower = baisser la priorité de{ $slot1 }{ $label }
-
 journal.window.settings.vision.category.many = { $count }{ $slot1 }catégories
 
 journal.window.settings.vision.category.one = { $count }{ $slot1 }catégorie
-
-journal.window.settings.vision.category.raise = augmenter la priorité de{ $slot1 }{ $label }
 
 journal.window.settings.vision.category.reset = remettre{ $slot1 }{ $label }{ $slot2 }par défaut
 

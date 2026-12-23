@@ -4445,8 +4445,6 @@ journal.window.settings.visible.text.devices = పరికరాలు
 
 journal.window.settings.visible.text.devices.already.paired.and.agents.already = ఇప్పటికే పెయిర్ చేసిన పరికరాలకు, కనెక్ట్ చేసిన ఏజెంట్‌లకు యాక్సెస్ ఉంటుంది. మరో ఖాతా ఏదైనా చేర్చిందేమో తెలుసుకోవడానికి మీ పరికరాలు, ఏజెంట్‌లను సరిచూడండి.
 
-journal.window.settings.visible.text.disabled.for.ignored.categories = విస్మరించిన కేటగిరీలకు డిసేబుల్ అయి ఉంది
-
 journal.window.settings.visible.text.disconnecting.stops.new.meetings.from.coming = డిస్‌కనెక్ట్ చేస్తే కొత్త సమావేశాలు దిగుమతి కావు. ఇప్పటికే మీ జర్నల్‌లో ఉన్న సమావేశాలు అలాగే ఉంటాయి.
 
 journal.window.settings.visible.text.double.click.or.press.enter.to = సవరించడానికి ఎంచుకోండి లేదా enter నొక్కండి
@@ -4576,8 +4574,6 @@ journal.window.settings.visible.text.no.actions.logged = చర్యలు ఏ�
 journal.window.settings.visible.text.no.activities.attached.yet = ఇంకా కార్యకలాపాలు ఏవీ చేర్చబడలేదు
 
 journal.window.settings.visible.text.no.activities.attached.yet.add.activities = ఇంకా కార్యకలాపాలు ఏవీ చేర్చబడలేదు. కింద కార్యకలాపాలు చేర్చండి.
-
-journal.window.settings.visible.text.no.categories = కేటగిరీలు లేవు
 
 journal.window.settings.visible.text.no.description = వివరణ లేదు
 
@@ -4767,13 +4763,9 @@ journal.window.settings.vision.category.label.system = సిస్టమ్
 
 journal.window.settings.vision.category.label.terminal = టర్మినల్
 
-journal.window.settings.vision.category.lower = తగ్గించండి{ $slot1 }{ $label }
-
 journal.window.settings.vision.category.many = { $count }{ $slot1 }కేటగిరీలు
 
 journal.window.settings.vision.category.one = { $count }{ $slot1 }కేటగిరీ
-
-journal.window.settings.vision.category.raise = పెంచండి{ $slot1 }{ $label }
 
 journal.window.settings.vision.category.reset = { $label }{ $slot1 }డిఫాల్ట్‌కు{ $slot2 }రీసెట్ చేయండి
 

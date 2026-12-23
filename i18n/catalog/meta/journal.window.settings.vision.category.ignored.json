@@ -1,0 +1,16 @@
+{
+  "description": "Shown in place of the instruction when a kind of screen is set to ignore.",
+  "context": "Journal window, settings view.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "b26c30217d7339a3597334c37358c0fa738ea9b0a2dbeff135a9d0233e53cb2b",
+  "max_length": 80,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

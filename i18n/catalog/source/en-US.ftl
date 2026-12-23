@@ -18306,11 +18306,11 @@ journal.window.settings.http.retired.facet.names.unreadable.your.journal.s.recor
 
 journal.window.settings.http.settings.operation.failed.with.detail.those.settings.couldn.t.be.saved = those settings couldn't be saved.
 
-journal.window.settings.importance.labels.high.high.priority = high priority
+journal.window.settings.importance.labels.high.high.priority = high
 
-journal.window.settings.importance.labels.ignore.ignored = ignored
+journal.window.settings.importance.labels.ignore.ignored = ignore
 
-journal.window.settings.importance.labels.low.low.priority = low priority
+journal.window.settings.importance.labels.low.low.priority = low
 
 journal.window.settings.importance.labels.normal.normal = normal
 
@@ -18928,8 +18928,6 @@ journal.window.settings.visible.text.devices = devices
 
 journal.window.settings.visible.text.devices.already.paired.and.agents.already = devices already paired and agents already connected keep their access, so look over your devices and your agents in case another account added one.
 
-journal.window.settings.visible.text.disabled.for.ignored.categories = disabled for ignored categories
-
 journal.window.settings.visible.text.disconnecting.stops.new.meetings.from.coming = disconnecting stops new meetings from coming in. meetings already in your journal stay.
 
 journal.window.settings.visible.text.double.click.or.press.enter.to = select or press enter to edit
@@ -18958,7 +18956,7 @@ journal.window.settings.visible.text.from.now.on.after.each.recording = from now
 
 journal.window.settings.visible.text.how.long.things.wait.in.the = how long things wait in the trash before they're erased. what's already in the trash keeps its date.
 
-journal.window.settings.visible.text.how.much.each.kind.of.screen = how much each kind of screen matters, and the instructions the model follows when it reads one. select an instruction to edit it.
+journal.window.settings.visible.text.how.much.each.kind.of.screen = how much each kind of screen matters when your journal reads your screens. select one to see or change the instruction the model follows.
 
 journal.window.settings.visible.text.iana.timezone.identifier = { $slot1 } timezone identifier
 
@@ -19020,15 +19018,13 @@ journal.window.settings.visible.text.no.activities.attached.yet = no activities 
 
 journal.window.settings.visible.text.no.activities.attached.yet.add.activities = no activities attached yet. add activities below.
 
-journal.window.settings.visible.text.no.categories = no categories
-
 journal.window.settings.visible.text.no.description = no description
 
 journal.window.settings.visible.text.no.description.set = no description set
 
 journal.window.settings.visible.text.no.description.set.variant2 = No description set
 
-journal.window.settings.visible.text.no.extraction.guidance = no extraction guidance
+journal.window.settings.visible.text.no.extraction.guidance = no instruction yet
 
 journal.window.settings.visible.text.no.facets.yet = no facets yet.
 
@@ -19198,13 +19194,15 @@ journal.window.settings.vision.category.label.system = system
 
 journal.window.settings.vision.category.label.terminal = terminal
 
-journal.window.settings.vision.category.lower = lower{ $slot1 }{ $label }
+journal.window.settings.vision.category.level = how much { $label } matters
+
+journal.window.settings.vision.category.instruction = instruction for { $label }
+
+journal.window.settings.vision.category.ignored = this kind of screen is ignored, so its instruction isn't used.
 
 journal.window.settings.vision.category.many = { $count }{ $slot1 }categories
 
 journal.window.settings.vision.category.one = { $count }{ $slot1 }category
-
-journal.window.settings.vision.category.raise = raise{ $slot1 }{ $label }
 
 journal.window.settings.vision.category.reset = reset{ $slot1 }{ $label }{ $slot2 }to the default
 

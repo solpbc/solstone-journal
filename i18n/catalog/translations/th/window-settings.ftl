@@ -3555,8 +3555,6 @@ journal.window.settings.visible.text.devices = อุปกรณ์
 
 journal.window.settings.visible.text.devices.already.paired.and.agents.already = อุปกรณ์ที่จับคู่และเอเจนต์ที่เชื่อมต่อแล้วจะยังเข้าถึงได้ ตรวจสอบรายการอุปกรณ์และเอเจนต์ของคุณ เผื่อบัญชีอื่นเพิ่มไว้
 
-journal.window.settings.visible.text.disabled.for.ignored.categories = ปิดใช้สำหรับหมวดหมู่ที่ข้าม
-
 journal.window.settings.visible.text.disconnecting.stops.new.meetings.from.coming = การตัดการเชื่อมต่อจะหยุดนำเข้าการประชุมใหม่ การประชุมที่อยู่ใน journal ของคุณแล้วจะยังอยู่
 
 journal.window.settings.visible.text.double.click.or.press.enter.to = เลือกหรือกด Enter เพื่อแก้ไข
@@ -3686,8 +3684,6 @@ journal.window.settings.visible.text.no.actions.logged = ไม่มีบั�
 journal.window.settings.visible.text.no.activities.attached.yet = ยังไม่มีกิจกรรมที่เชื่อมโยง
 
 journal.window.settings.visible.text.no.activities.attached.yet.add.activities = ยังไม่มีกิจกรรมที่เชื่อมโยง เพิ่มกิจกรรมด้านล่าง
-
-journal.window.settings.visible.text.no.categories = ไม่มีหมวดหมู่
 
 journal.window.settings.visible.text.no.description = ไม่มีคำอธิบาย
 
@@ -3877,13 +3873,9 @@ journal.window.settings.vision.category.label.system = ระบบ
 
 journal.window.settings.vision.category.label.terminal = เทอร์มินัล
 
-journal.window.settings.vision.category.lower = ลดระดับ{ $slot1 }{ $label }
-
 journal.window.settings.vision.category.many = หมวดหมู่{ $slot1 }{ $count } หมวด
 
 journal.window.settings.vision.category.one = หมวดหมู่{ $slot1 }{ $count } หมวด
-
-journal.window.settings.vision.category.raise = เพิ่มระดับ{ $slot1 }{ $label }
 
 journal.window.settings.vision.category.reset = คืนค่า{ $slot1 }{ $label }{ $slot2 }เป็นค่าเริ่มต้น
 
