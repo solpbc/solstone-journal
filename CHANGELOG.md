@@ -27,6 +27,15 @@ Format adapted from [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 - on the settings view, each kind of screen under vision is now one line with a menu for how much it matters. select its name to see or change its instruction.
 - on the settings view, "redaction rules" are now called "what to leave out of screen descriptions", and say first that they don't remove text read from your screens. your rules work as before.
 - on the settings view, the computer your journal lives on is now called "your journal's computer", so it's clear from any device.
+- on the memories and transcripts views, times now use the same clock as the rest of your journal, 12 or 24 hours. a photo entry opens on its photos, and a terminal entry opens on what was in the terminal, with the rest under "technical details".
+- on the memories view, picking a source takes you to its nearest entry. each entry counts once, in the hour it starts, and places show their names without opening the hour.
+- on the status view, the top line now waits for every check before it says "everything's working", the same words the today view uses.
+- on the status view, what you can try again comes first in the set-aside list, and most technical detail is in one section you can open at the foot of the page.
+- on the status view, folders your journal made when it couldn't file an activity are now listed as leftover folders, not as facets missing from your settings.
+- on the experiences view, hiding an experience now tells you when its activities still show in search and to connected agents, with a link to them. an experience with no story says so.
+- on the network view, a device's card now lists each kind of thing it sent lately, with its own time, not only what was in its last upload.
+- on the backup view, one line now says when your last backup finished and when the next one is due.
+- on the export view, the size from the last count stays, with its date, while your journal counts again.
 - in Spanish, French, German and Italian, wording across your journal's views and in the terminal is corrected and reads more naturally. a few lines in Telugu, Burmese, Hindi and Simplified Chinese are corrected too.
 - `solstone journal mcp permission list` and `show` now say whether a connection is paused or active, including one paused because it went unused for 30 days. before, they printed "evaluation: hold" or "evaluation: enforce".
 - in the terminal, `solstone call profile` now uses the label `gone_quiet_days` for how many days you've been out of touch with someone. before, it was `gone_quiet_since`, which reads like a date. `--json` still says `gone_quiet_since`.
@@ -45,6 +54,9 @@ Format adapted from [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 - when you turn on confidential processing in a terminal, the approval link now appears before the command waits for you. the time limit on the wait now works for both setup and a fresh check.
 - when you imported an audio recording, your journal could summarize it in English even if it was set to write in another language. those summaries now follow that setting more reliably.
 - on the entities view, a facet with no entities in it yet now shows the names your journal found there lately, so you can star the ones you want. before, it said there was nothing there. you can also add a name yourself from that page.
+- on the memories view, the side rail no longer covers part of the date picker.
+- on the memories view, previews of text from your screen now start at words, not at symbols.
+- on the body view, the note that Apple Health, Oura and Garmin need a journal on a computer now shows only when your journal isn't on one.
 - search now finds words in Chinese, Thai and Burmese text written without spaces between words.
 
 - once you've left, a stay over several nights now shows on every day it covers in search, beside your activities and to connected agents that can see your places. before, the first day had you arriving and never leaving, and the days between had nothing.
