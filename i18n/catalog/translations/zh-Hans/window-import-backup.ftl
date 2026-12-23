@@ -1349,8 +1349,6 @@ journal.window.export.files.formatted = { $quantity ->
        *[other] { $count } 个文件
     }
 
-journal.window.export.measure.failed = 未能完成统计你的 journal 所占空间。准备副本之前再次检查。
-
 journal.window.export.measuring.initial = 正在统计你的 journal 所占空间…
 
 journal.window.export.measuring.partial = 正在统计你的 journal 所占空间：目前已计入 { $size }，跨 { $days }…
@@ -1564,8 +1562,6 @@ journal.window.export.transfer.saving.device = 正在保存到这台设备
 journal.window.export.transfer.saving.mac = 正在保存到这台 mac
 
 journal.window.export.transfer.verifying = 正在检查已保存的文件…
-
-journal.window.export.try.again = 重试
 
 journal.window.handoff.sme.already.enabled.detail = solstone.me 已开启
 

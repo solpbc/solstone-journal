@@ -1421,8 +1421,6 @@ journal.window.export.files.formatted = { $quantity ->
        *[other] { $count } fichiers
     }
 
-journal.window.export.measure.failed = impossible de finir de mesurer la taille de ton journal. essaie de vérifier à nouveau avant de préparer une copie.
-
 journal.window.export.measuring.initial = calcul de la taille de ton journal…
 
 journal.window.export.measuring.partial = calcul de la taille de ton journal : { $size } déjà comptés sur { $days }…
@@ -1636,8 +1634,6 @@ journal.window.export.transfer.saving.device = enregistrement sur cet appareil
 journal.window.export.transfer.saving.mac = enregistrement sur ce mac
 
 journal.window.export.transfer.verifying = vérification du fichier enregistré…
-
-journal.window.export.try.again = réessayer
 
 journal.window.handoff.sme.already.enabled.detail = solstone.me est déjà activé
 
