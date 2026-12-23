@@ -6489,53 +6489,64 @@ function runOverview(ctx, page) {
   }
 
   async function removeKnownSample(speaker, sample) {
-    const entry = knownListenState.cache.get(speaker.entity_id);
+    const { entity_id: id } = speaker;
+    const name = speaker.name || window.JournalI18n.render('journal.window.speakers.status.text.no.name.yet');
+    const fallback = window.JournalI18n.render('journal.window.entities.copy.voice.error');
+    const entry = knownListenState.cache.get(id);
     if (!entry || entry.removing) return;
     entry.removing = true;
     entry.error = null;
     if (lastKnownData) renderKnown(lastKnownData);
-    const url = `/app/entities/api/journal/entity/${encodeURIComponent(speaker.entity_id)}/voice-samples`;
+    const url = `/app/entities/api/journal/entity/${encodeURIComponent(id)}/voice-samples`;
+    const here = () => knownListenState.expandedId === id && knownListenState.cache.get(id) === entry;
     const draw = async (result) => {
       // The browser can send it twice, and the second finds it removed.
       const changed = result.value && !result.value.removed && await hasKnownSample(url, sample.key).catch(() => true);
       if (result.state !== 'saved' || changed) {
         entry.removing = false;
-        entry.error = result.state === 'saved'
+        const text = result.state === 'saved'
           ? window.JournalI18n.render('journal.window.entities.copy.voice.changed')
-          : notSavedText(result, window.JournalI18n.render('journal.window.entities.copy.voice.error'));
+          : notSavedText(result, fallback);
+        const asked = here() && entry.confirmKey === sample.key && Array.from(knownContainer.querySelectorAll('[data-spk-confirm-remove]')).some((button) => button.dataset.spkConfirmRemove === id);
+        if (asked) entry.error = text;
         if (lastKnownData) renderKnown(lastKnownData);
-        return;
+        if (!asked && result.state === 'saved') notifyNotSaved(text, name, window.location.pathname);
+        return asked;
       }
-      stopKnownSamplePlayback();
+      // The owner can be at another of the samples, or at another voice's.
+      const shown = entry.items[Math.min(entry.index, entry.items.length - 1)]?.key;
+      if (here() && shown === sample.key) stopKnownSamplePlayback();
       entry.removing = false;
-      entry.confirmKey = null;
+      if (entry.confirmKey === sample.key) entry.confirmKey = null;
       entry.items = entry.items.filter((item) => item.key !== sample.key);
       entry.total = Math.max(0, entry.total - 1);
-      if (entry.index >= entry.items.length) entry.index = Math.max(0, entry.items.length - 1);
+      const at = entry.items.findIndex((item) => item.key === shown);
+      if (at >= 0) entry.index = at;
+      else if (entry.index >= entry.items.length) entry.index = Math.max(0, entry.items.length - 1);
       // Removing even one sample can leave a voice without a match.
       loadKnown();
       entry.status = window.JournalI18n.render('journal.window.entities.voice.removed.done');
-      if (entry.total === 0) {
-        knownListenState.expandedId = null;
-        knownListenState.cache.delete(speaker.entity_id);
-        return;
-      }
-      if (entry.items.length === 0 && entry.total > 0) {
-        loadKnownSamplesFor(speaker.entity_id);
+      if (entry.items.length === 0) {
+        if (here() && entry.total > 0) loadKnownSamplesFor(id);
+        else {
+          if (here()) knownListenState.expandedId = null;
+          if (knownListenState.cache.get(id) === entry) knownListenState.cache.delete(id);
+        }
         return;
       }
       if (lastKnownData) renderKnown(lastKnownData);
     };
     await ctx.settle({
-      subject: `voice-sample:${speaker.entity_id}:${sample.key}`,
+      subject: `voice-sample:${id}:${sample.key}`,
       intent: 'remove',
       kind: 'remove',
       send: () => ctx.read(`${url}/remove`, postJson({ key: sample.key })),
       refused: ['invalid_request'],
       check: () => hasKnownSample(url, sample.key),
       shown: (has) => !has,
+      fallback,
       draw,
-    }, speaker.name || window.JournalI18n.render('journal.window.speakers.status.text.no.name.yet'));
+    }, name);
   }
 
   function renderKnownInlineDrawer(speaker) {
@@ -7469,7 +7480,7 @@ function mountSpeakers(ctx) {
       const url = stateUrl(page.context);
       const state = page.state = ctx.read(url, { fresh: true });
       stateHeld = '';
-      state.then(() => { if (page.state === state && !ctx.disposed) stateHeld = url; }, () => {});
+      state.then(() => { if (page.state === state && isDay && !ctx.disposed) stateHeld = url; }, () => {});
       return state;
     },
   };
@@ -7516,12 +7527,12 @@ function mountSpeakers(ctx) {
 }
 
 // The overview's cards each say how their own read goes, so they wait for none
-// of them. A day is its list of recordings. A step to another day keeps the state
-// the view on the page has.
+// of them. A day is its list of recordings. Only a step from a day to another is
+// made in place, and keeps the state the view on the page has.
 async function speakersNeeds(route, read) {
   const context = speakersContext(route);
   await Promise.all([
-    stateUrl(context) !== stateHeld && read(stateUrl(context)),
+    !(context.isDay && stateUrl(context) === stateHeld) && read(stateUrl(context)),
     context.isDay && read(segmentsUrl(context, SEGMENT_PAGE, 0)),
   ]);
 }

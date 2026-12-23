@@ -9229,6 +9229,8 @@ function renderJournalEntityMergePreview(sourceId, targetId, targetName, preview
   swap.textContent = window.JournalI18n.render('journal.window.entities.trust.merge.swap.direction', [['source_name', sourceName]]);
   swap.onclick = () => swapJournalEntityMergeDirection(targetId, sourceId, sourceName, targetName, swap);
   actions.appendChild(swap);
+  mergePreview = { pair: mergePair(sourceId, targetId), buttons: [commit, swap] };
+  holdMergeButtons();
   panel.appendChild(actions);
   panel.hidden = false;
 }
@@ -9294,19 +9296,27 @@ async function swapJournalEntityMergeDirection(nextSourceId, nextTargetId, nextT
 // No answer proves that nothing was merged: the journal can fail, or say it
 // found no such entity, after the merge was made. The source being gone and a
 // merge naming it that still stands in the target's history does.
-function mergeProof(sourceId, targetId, made = () => {}) {
+function mergeProof(sourceId, targetId) {
+  const made = (read) => (read[sourceId] ? null : read[targetId]?.items?.find((event) => event.kind === 'merge'
+    && event.operation?.source_id === sourceId && event.merge_state === 'open')) || null;
   return {
+    made,
     check: async () => {
       const [source, target] = await Promise.all([sourceId, targetId].map((id) => readUnlessGone(`${journalEntityUrl(id)}/history`)));
       return { [sourceId]: source, [targetId]: target };
     },
-    shown: (read) => {
-      const merge = !read[sourceId] && read[targetId]?.items?.find((event) => event.kind === 'merge'
-        && event.operation?.source_id === sourceId && event.merge_state === 'open');
-      if (merge) made(merge);
-      return Boolean(merge);
-    },
+    shown: (read) => Boolean(made(read)),
   };
+}
+
+// While a merge of two is out, no other one of the same two can start, in
+// either direction: it would be about someone who may be gone.
+const mergesOut = new Set();
+const mergePair = (...ids) => ids.sort().join(':');
+let mergePreview = { pair: '', buttons: [] };
+
+function holdMergeButtons() {
+  mergePreview.buttons.forEach((button) => { button.disabled = mergesOut.has(mergePreview.pair); });
 }
 
 async function commitJournalEntityMerge(sourceId, targetId, targetName, button, sourceNameOverride = '', bothHaveProfilePic = false) {
@@ -9322,22 +9332,29 @@ async function commitJournalEntityMerge(sourceId, targetId, targetName, button, 
   const cancelLabel = window.JournalI18n.render('journal.window.entities.trust.merge.cancel');
   if (!(await window.SolQuestion.ask({ message: prompt, action: actionLabel, cancelLabel, signal: ctx.signal, opener: button })) || ctx.disposed || (currentDetailEntity?.id !== sourceId && currentDetailEntity?.id !== targetId)) return;
   button.disabled = true;
-  let merged = null;
-  const { check, shown } = mergeProof(sourceId, targetId, (event) => { merged = event; });
+  const pair = mergePair(sourceId, targetId);
+  const proof = mergeProof(sourceId, targetId);
+  let read = null;
+  mergesOut.add(pair);
+  holdMergeButtons();
   await followChange((late) => settleChange({
     url: '/app/entities/api/merge',
     payload: {source_slug: sourceId, target_slug: targetId, commit: true},
-    subject: `merge:${[sourceId, targetId].sort().join(':')}`,
+    subject: `merge:${pair}`,
     kind: 'merge',
-    check,
-    shown,
+    check: async () => {
+      read = await proof.check();
+      return read;
+    },
+    shown: proof.shown,
     limitMs: 300000,
     late,
   }), {
     item: sourceName,
     fallback: ENT_COPY.ENT_TRUST_ACTION_FAILED,
     done: async (result) => {
-      const report = result.value || merged?.operation;
+      // Sent by an earlier press, only what was read tells of it.
+      const report = result.value || proof.made(result.read || read)?.operation;
       pendingJournalMergeDone = report?.merge_id ? report : null;
       if (ownEntry('push', `${ENTITIES_PATH}${location.search}#${targetId}`)) {
         handleHashChange();
@@ -9349,6 +9366,9 @@ async function commitJournalEntityMerge(sourceId, targetId, targetName, button, 
       button.disabled = false;
       showInlineError('journal-detail-trust-error', text);
     },
+  }).finally(() => {
+    mergesOut.delete(pair);
+    holdMergeButtons();
   });
 }
 
@@ -9791,9 +9811,6 @@ function renderEntityDeleteStep(step) {
   }
 }
 
-// What the owner chose in the erase step, read as they confirm.
-let entityEraseBackups = { chosen: false, clause: '' };
-
 function wireEntityDeleteDialog(nodes) {
   if (nodes.modal.dataset.wired) return;
   nodes.modal.dataset.wired = 'true';
@@ -9821,10 +9838,11 @@ function wireEntityDeleteDialog(nodes) {
     const opener = entityDialog.returnFocus;
     closeEntityDeleteDialog(false);
     const body = entityDialogNodes().body;
-    entityEraseBackups = erase && window.BackupErase
+    // What the owner chose in the erase step, for this press and its receipt.
+    const backups = erase && window.BackupErase
       ? { chosen: window.BackupErase.chosenIn(body), clause: window.BackupErase.receiptIn(body, spec.count || 1) }
       : { chosen: false, clause: '' };
-    holdFocus(true, holdReturn(() => spec.act(erase)), () => opener);
+    holdFocus(true, holdReturn(() => spec.act(erase, backups)), () => opener);
   };
   nodes.confirm.addEventListener('click', () => act(false));
   nodes.eraseConfirm.addEventListener('click', () => act(true));
@@ -9839,7 +9857,7 @@ function wireEntityDeleteDialog(nodes) {
   });
 }
 
-// spec: { title(step), body(step), act(erase) }. Focus lands on the reversible act.
+// spec: { title(step), body(step), act(erase, backups) }. Focus lands on the reversible act.
 function openEntityDeleteDialog(spec) {
   const nodes = entityDialogNodes();
   if (!nodes.modal) return;
@@ -9923,7 +9941,7 @@ function entityOpenTrashButton() {
 // Moves one entity to the trash, or erases it now. Only the reasons the
 // journal gives before it moves anything mean that nothing changed; no answer,
 // or a failure, means it may have.
-async function deleteOneEntity(item, erase, late) {
+async function deleteOneEntity(item, erase, backups, late) {
   const outcome = ({ state, value, error }) => {
     if (state === 'refused') return { kind: 'refused', reason: entityReason(error.payload?.reason) };
     if (state === 'denied') return { kind: 'refused' };
@@ -9938,7 +9956,7 @@ async function deleteOneEntity(item, erase, late) {
   return outcome(await settleEntitiesChange(ctx, {
     url: `/app/entities/api/journal/entity/${encodeURIComponent(item.id)}`,
     method: 'DELETE',
-    payload: erase ? { erase: true, backups: entityEraseBackups.chosen } : undefined,
+    payload: erase ? { erase: true, backups: backups.chosen } : undefined,
     from: journalEntityUrl(item.id),
     subject: `delete:${item.id}`,
     kind: erase ? 'erase' : 'delete',
@@ -9958,7 +9976,7 @@ function entityRefusedReceipt(reason, erase) {
   entityReceipt({ title: fallback.title, message });
 }
 
-function showEntityOneReceipt(outcome, erase, reload) {
+function showEntityOneReceipt(outcome, erase, backups) {
   const R = ENTITY_DELETE_COPY.receipt;
   switch (outcome.kind) {
     case 'dropped':
@@ -9970,7 +9988,7 @@ function showEntityOneReceipt(outcome, erase, reload) {
       ], { settled: true, message: entityEraseDate(outcome.eraseAt) ? undefined : '' });
       return;
     case 'erased':
-      entityReceipt(R.erased, {}, [], entityEraseBackups.clause ? { settled: true, message: entityEraseBackups.clause } : { settled: true });
+      entityReceipt(R.erased, {}, [], backups.clause ? { settled: true, message: backups.clause } : { settled: true });
       return;
     case 'eraseFailed':
       entityReceipt(R.eraseFailed, {}, [entityOpenTrashButton()]);
@@ -10130,7 +10148,7 @@ async function reloadEntityList() {
 // From the detail pane: after a move or an erase the page goes back to the
 // list, which reloads and shows the receipt.
 function deleteEntityFromPane(item) {
-  const spec = entityOneSpec(item, async erase => {
+  const spec = entityOneSpec(item, async (erase, backups) => {
     const { hash } = window.location;
     let unsaid = null;
     const draw = async outcome => {
@@ -10143,9 +10161,9 @@ function deleteEntityFromPane(item) {
           await reloadEntityList();
         } else await refreshEntitiesAfterMutation({ behind: true });
       }
-      unsaid = showEntityOneReceipt(outcome, erase, reloadEntityList);
+      unsaid = showEntityOneReceipt(outcome, erase, backups);
     };
-    await draw(await deleteOneEntity(item, erase, draw));
+    await draw(await deleteOneEntity(item, erase, backups, draw));
   });
   if (typeof currentDetailEntity !== 'undefined' && currentDetailEntity && currentDetailEntity.id === item.id && currentDetailEntity.blocked !== true && currentDetailEntity.is_principal !== true && typeof blockJournalEntity === 'function') {
     spec.onHideInstead = () => blockJournalEntity();
@@ -10253,6 +10271,18 @@ function exitEntityPick() {
   if (button) button.focus();
 }
 
+// Once a press on what was picked has its answer: that is let go, but for those
+// `left` to try again. What the owner has picked since stays.
+function endPicked(pick, items, left, notes) {
+  items.forEach(({ id }) => {
+    pick.items.delete(id);
+    pick.notes.delete(id);
+  });
+  left.forEach(item => pick.items.set(item.id, item));
+  notes.forEach((note, id) => pick.notes.set(id, note));
+  pick.on = pick.items.size > 0;
+}
+
 // Changing the folder clears what's picked; a folder with its own ticks ends select mode.
 function clearEntityPick(endMode) {
   entityPick.items.clear();
@@ -10292,13 +10322,13 @@ function deleteChosenEntities() {
     .map(entry => entry.item);
   if (!chosen.length) return;
   if (chosen.length === 1) {
-    openEntityDeleteDialog(entityOneSpec(chosen[0], erase => deleteOneFromEntityList(chosen[0], erase)));
+    openEntityDeleteDialog(entityOneSpec(chosen[0], (erase, backups) => deleteOneFromEntityList(chosen[0], erase, backups)));
     return;
   }
-  openEntityDeleteDialog({ ...entitySetSpec(chosen, erase => deleteSetFromEntityList(chosen, erase)), count: chosen.length });
+  openEntityDeleteDialog({ ...entitySetSpec(chosen, (erase, backups) => deleteSetFromEntityList(chosen, erase, backups)), count: chosen.length });
 }
 
-async function deleteOneFromEntityList(item, erase) {
+async function deleteOneFromEntityList(item, erase, backups) {
   let unsaid = null;
   const draw = async outcome => {
     if (unsaid) window.AppServices.notifications.dismiss(unsaid);
@@ -10306,21 +10336,22 @@ async function deleteOneFromEntityList(item, erase) {
       entityPick.notes.set(item.id, entityNoteKey(outcome.reason, erase));
       paintEntityPick();
     } else {
-      if (outcome.gone || !['noAnswer', 'dropped'].includes(outcome.kind)) clearEntityPick(true);
+      if (outcome.gone || !['noAnswer', 'dropped'].includes(outcome.kind)) endPicked(entityPick, [item], [], new Map());
       await reloadEntityList();
     }
-    unsaid = showEntityOneReceipt(outcome, erase, reloadEntityList);
+    unsaid = showEntityOneReceipt(outcome, erase, backups);
   };
-  await draw(await deleteOneEntity(item, erase, draw));
+  await draw(await deleteOneEntity(item, erase, backups, draw));
 }
 
-async function deleteSetFromEntityList(items, erase) {
+async function deleteSetFromEntityList(items, erase, backups) {
+  const { folder } = entityPick;
   const ids = items.map(item => item.id);
   const shownBefore = new Set(entityPageItems().map(entity => entity.id));
   // Without an answer, the list read again says which of them are left.
   const { state, value: answer = null } = await settleEntitiesChange(ctx, {
     url: '/app/entities/api/journal/delete',
-    payload: erase ? { ids, erase: true, backups: entityEraseBackups.chosen } : { ids },
+    payload: erase ? { ids, erase: true, backups: backups.chosen } : { ids },
     subject: `delete-set:${ids.slice().sort().join(',')}`,
     kind: erase ? 'erase' : 'delete',
     limitMs: 300000,
@@ -10331,19 +10362,18 @@ async function deleteSetFromEntityList(items, erase) {
   const listed = reloaded ? new Set((reloaded.items || []).map(entity => entity.id)) : null;
   const stillThere = listed ? id => listed.has(id) || !shownBefore.has(id) : null;
   const outcome = entitySetOutcome(erase, ids, answer, stillThere);
-  const byId = new Map(items.map(item => [item.id, item]));
-  entityPick.on = outcome.keep.length > 0;
-  entityPick.items = new Map(outcome.keep.map(([id]) => [id, byId.get(id)]));
-  entityPick.notes = new Map(outcome.keep.filter(([, note]) => note));
+  // Another folder's rows aren't these.
+  const keep = entityPick.folder === folder ? new Map(outcome.keep) : new Map();
+  endPicked(entityPick, items, items.filter(item => keep.has(item.id)), new Map([...keep].filter(([, note]) => note)));
   renderJournalEntities();
   const buttons = outcome.buttons.map(name => (name === 'recover'
     ? { label: ENTITY_DELETE_COPY.buttons.recover, onClick: entitiesRecoverClick(outcome.moved.map(entry => entry.trashId), ENTITY_DELETE_COPY) }
     : entityOpenTrashButton()));
-  const allErased = erase && outcome.settled && entityEraseBackups.clause;
+  const allErased = erase && outcome.settled && backups.clause;
   entityReceipt(outcome.receipt, outcome.fill, buttons, {
     settled: outcome.settled,
     icon: outcome.settled ? 'trash-2' : 'triangle-alert',
-    message: allErased ? entityEraseBackups.clause : outcome.message,
+    message: allErased ? backups.clause : outcome.message,
   });
 }
 // ========== END ENTITY DELETE ==========
@@ -10523,9 +10553,8 @@ async function detachFacetSet(items) {
     result = ending.state === 'saved' && done < items.length ? { state: 'not_sent' } : ending;
     if (!told) return;
     if (facetPick.facet === facet) {
-      if (ending.state === 'saved') facetPick.items.delete(entity.id);
-      facetPick.on = facetPick.items.size > 0;
-      facetPick.notes = failedFacetNotes(facetPick.items.values(), result, couldnt);
+      const left = items.slice(done).filter((one) => facetPick.items.has(one.id));
+      endPicked(facetPick, [entity], left, failedFacetNotes(left, result, couldnt));
     }
     await refreshEntitiesAfterMutation({ behind: true });
     window.AppServices.notifications.dismiss(unsaid);
@@ -10541,9 +10570,7 @@ async function detachFacetSet(items) {
   told = true;
   if (currentFacet === facet) {
     const failed = items.slice(done);
-    facetPick.on = failed.length > 0;
-    facetPick.items = new Map(failed.map(entity => [entity.id, entity]));
-    facetPick.notes = failedFacetNotes(failed, result, couldnt);
+    endPicked(facetPick, items, failed, failedFacetNotes(failed, result, couldnt));
   }
   await refreshEntitiesAfterMutation({ behind: currentFacet !== facet });
   unsaid = tell();
@@ -10767,9 +10794,8 @@ async function executeFacetMove(state, toFacet) {
     result = ending.state === 'saved' && done < items.length ? { state: 'not_sent' } : ending;
     if (!told) return;
     if (fromSelectBar && facetPick.facet === fromFacet) {
-      if (ending.state === 'saved') facetPick.items.delete(item.id);
-      facetPick.on = facetPick.items.size > 0;
-      facetPick.notes = failedFacetNotes(facetPick.items.values(), result, couldnt);
+      const left = items.slice(done).filter((one) => facetPick.items.has(one.id));
+      endPicked(facetPick, [item], left, failedFacetNotes(left, result, couldnt));
     }
     if (!ending.drawn) await reload();
     window.AppServices.notifications.dismiss(unsaid);
@@ -10805,9 +10831,7 @@ async function executeFacetMove(state, toFacet) {
   await askAfterRest(result);
   if (fromSelectBar && currentFacet === fromFacet) {
     const failed = items.slice(done);
-    facetPick.on = failed.length > 0;
-    facetPick.items = new Map(failed.map(entity => [entity.id, entity]));
-    facetPick.notes = failedFacetNotes(failed, result, couldnt);
+    endPicked(facetPick, items, failed, failedFacetNotes(failed, result, couldnt));
   }
   await reload();
   told = true;

@@ -1158,9 +1158,10 @@ module.exports = async function speakersWritesCases(manifestDir) {
     }
   });
 
-  async function openSamples() {
+  async function openSamples(samples = ['s1', 's2'], prepare = () => {}) {
     const j = voiceJournal(env);
-    j.samples = ['s1', 's2'];
+    j.samples = samples;
+    prepare(j);
     const p = await open('/app/speakers/', j);
     p.q('[data-spk-listen]').click();
     await settle();
@@ -1172,6 +1173,106 @@ module.exports = async function speakersWritesCases(manifestDir) {
     p.q('[data-spk-confirm-remove]').click();
     await settle();
   }
+
+  // The question about one sample is confirmed, and the owner does something else.
+  const MOVES_ON = {
+    'the next sample': (p) => p.q('[data-spk-step][data-dir="1"]').click(),
+    'the next sample asked about': (p) => { p.q('[data-spk-step][data-dir="1"]').click(); p.q('[data-spk-ask-remove]').click(); },
+    'the voice closed': (p) => p.q('[data-spk-listen]').click(),
+    'the voice closed and opened again': (p) => { p.q('[data-spk-listen]').click(); p.q('[data-spk-listen]').click(); },
+    'the voice filtered away': (p) => { p.byId('spkKnownFilter').value = 'zz'; p.doc.dispatch(p.byId('spkKnownFilter'), { type: 'input' }); },
+  };
+  for (const [how, move] of Object.entries(MOVES_ON)) {
+    await test(`removing a voice sample, not answered, and ${how} by then: a notice names the voice`, async () => {
+      const p = await openSamples();
+      p.holds.push((call) => call.method === 'POST');
+      await removeSample(p);
+      move(p);
+      p.holds.length = 0;
+      p.writes().at(-1).answer({ error: 'x' }, 500);
+      await settle();
+      assert.deepStrictEqual(p.notices.map((notice) => [notice.title, notice.message]), [[unconfirmed(p), 'Ada']]);
+      assert.ok(!p.byId('spkKnownVoices').textContent.includes(unconfirmed(p)));
+    });
+  }
+
+  await test('removing a voice sample the journal still has after it answered, and the owner at the next one by then: a notice says so', async () => {
+    const p = await openSamples();
+    p.holds.push((call) => call.method === 'POST');
+    await removeSample(p);
+    MOVES_ON['the next sample'](p);
+    p.holds.length = 0;
+    p.writes().at(-1).answer({ removed: 0 });
+    await settle();
+    assert.deepStrictEqual(p.notices.map((notice) => [notice.title, notice.message]), [[say(p, 'journal.window.entities.copy.voice.changed'), 'Ada']]);
+  });
+
+  await test('removing a voice sample, not answered: told under its question, and in no notice', async () => {
+    const p = await openSamples();
+    p.j.next = { commit: false, reply: noAnswer };
+    await removeSample(p);
+    assert.ok(p.byId('spkKnownVoices').textContent.includes(unconfirmed(p)));
+    assert.strictEqual(p.notices.length, 0);
+  });
+
+  await test('removing a voice sample, and the owner at the next one by then: that one stays, with its question and the right count', async () => {
+    const p = await openSamples(['s1', 's2', 's3']);
+    p.holds.push((call) => call.method === 'POST');
+    await removeSample(p);
+    p.q('[data-spk-step][data-dir="1"]').click();
+    p.q('[data-spk-play]').click();
+    p.q('[data-spk-ask-remove]').click();
+    p.holds.length = 0;
+    const call = p.writes().at(-1);
+    call.answer(p.j.answers(call.url, { method: 'POST', body: JSON.stringify(call.body) }));
+    await settle();
+    const text = () => p.byId('spkKnownVoices').textContent;
+    const at = (current, total) => say(p, 'journal.window.speakers.known.sample.counter', [['current', String(current)], ['total', String(total)]]);
+    assert.ok(text().includes('said s2') && text().includes(at(1, 2)), text());
+    assert.strictEqual(p.q('[data-spk-confirm-remove]')?.disabled, false);
+    assert.strictEqual(p.sounds.at(-1).paused, false);
+    p.q('[data-spk-confirm-remove]').click();
+    await settle();
+    assert.deepStrictEqual(p.j.samples, ['s3']);
+    assert.ok(text().includes('said s3') && text().includes(at(1, 1)), text());
+  });
+
+  await test('removing the last sample of a voice, and another voice open by then: that one stays open', async () => {
+    const p = await openSamples(['s1'], (j) => {
+      const known = j.get[`${API}/speakers/known`];
+      j.get[`${API}/speakers/known`] = () => ({ speakers: [...known().speakers, { entity_id: 'bo', name: 'Bo', embedding_count: 1, segment_count: 1 }] });
+      j.get['/app/entities/api/journal/entity/bo/voice-samples'] = () => ({ items: [{ key: 'b1', text: 'said b1', audio_url: '/b/1', offset_s: 0, end_s: 2 }], total: 1, cursor: null });
+    });
+    p.holds.push((call) => call.method === 'POST');
+    await removeSample(p);
+    p.q('[data-spk-listen="bo"]').click();
+    await settle();
+    p.holds.length = 0;
+    const call = p.writes().at(-1);
+    call.answer(p.j.answers(call.url, { method: 'POST', body: JSON.stringify(call.body) }));
+    await settle();
+    assert.deepStrictEqual(p.j.samples, []);
+    assert.strictEqual(p.q('[data-spk-listen="bo"]').getAttribute('aria-expanded'), 'true');
+    assert.ok(p.byId('spkKnownVoices').textContent.includes('said b1'));
+  });
+
+  await test('what the view needs before it is opened: the state too, but for a step from one day to another', async () => {
+    const DAYS = [`/app/speakers/${DAY}`, '/app/speakers/20261111'];
+    for (const [from, to, state] of [['/app/speakers/', DAYS[0], true], [DAYS[0], '/app/speakers/', true], [DAYS[0], DAYS[1], false], [DAYS[0], `${DAYS[1]}?speaker=ada`, true]]) {
+      const j = voiceJournal(env);
+      const p = makePage(env, from, { answers: j.answers });
+      const { register } = p.window.SolViews;
+      let view;
+      p.window.SolViews.register = (name, definition) => { view = definition; return register(name, definition); };
+      p.place();
+      p.loadScripts();
+      await p.mount();
+      await settle();
+      const named = [];
+      await view.needs(p.window.SolViews.routeOf(new URL(to, ORIGIN)), async (url) => { named.push(url); return j.answers(url); });
+      assert.strictEqual(named.some((url) => url.startsWith(`${API}/state`)), state, `${from} to ${to}`);
+    }
+  });
 
   await test('removing a voice sample, answered or lost: it is gone, with one request', async () => {
     for (const [how, reply] of Object.entries({ answered: null, ...LOST })) {

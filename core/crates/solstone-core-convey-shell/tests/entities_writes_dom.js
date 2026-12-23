@@ -389,8 +389,45 @@ module.exports = async function entitiesWritesCases(manifestDir) {
     p.j.late.pop()();
     await merge(p);
     assert.strictEqual(p.location.hash, '#p1');
+    assert.strictEqual(p.byId('journal-detail-merge-panel').textContent, copy.ENT_TRUST_MERGE_DONE, 'and it is said to be done');
     assert.strictEqual(p.j.sent.length, 1);
     assert.deepStrictEqual(p.j.commits, ['merge p3 p1']);
+  });
+
+  await test('a merge that lands while the owner is asked about sending it again: said to be done, with one request', async () => {
+    const p = await open('/app/entities/#p3');
+    await readyToMerge(p);
+    p.j.next = { late: true, reply: noAnswer };
+    await merge(p);
+    await merge(p);
+    assert.ok(asking(p));
+    p.j.late.pop()();
+    await answer(p);
+    assert.strictEqual(p.location.hash, '#p1');
+    assert.strictEqual(p.byId('journal-detail-merge-panel').textContent, copy.ENT_TRUST_MERGE_DONE);
+    assert.strictEqual(p.j.sent.length, 1);
+  });
+
+  await test('while a merge is out the same two can\'t be merged the other way round, also from a preview made since', async () => {
+    const buttons = (p) => p.byId('journal-detail-merge-preview').querySelectorAll('button').map((button) => button.disabled);
+    for (const landed of [true, false]) {
+      const p = await open('/app/entities/#p3');
+      await readyToMerge(p);
+      assert.deepStrictEqual(buttons(p), [false, false]);
+      p.holds.push((call) => call.body?.commit === true);
+      await merge(p);
+      assert.deepStrictEqual(buttons(p), [true, true]);
+      await readyToMerge(p);
+      assert.deepStrictEqual(buttons(p), [true, true], 'the new preview waits too');
+      p.holds.length = 0;
+      const commit = p.calls.find((call) => call.body?.commit === true);
+      if (landed) commit.answer(p.j.answers(commit.url, { method: 'POST', body: JSON.stringify(commit.body) }));
+      else commit.answer({ error: 'x' }, 500);
+      await settle();
+      if (landed) assert.deepStrictEqual([p.location.hash, p.byId('journal-detail-merge-panel').textContent], ['#p1', copy.ENT_TRUST_MERGE_DONE]);
+      else assert.deepStrictEqual([trustError(p), buttons(p)], [unconfirmed(p), [false, false]]);
+      assert.strictEqual(p.writes().filter((call) => call.body?.commit).length, 1);
+    }
   });
 
   await test('a merge that takes minutes stays open until it is answered', async () => {
@@ -827,7 +864,7 @@ module.exports = async function entitiesWritesCases(manifestDir) {
   };
   // Answers a request that was held back, as the journal does.
   const answered = async (p, call) => {
-    call.answer(p.j.answers(call.url, { method: call.method, body: JSON.stringify(call.body) }));
+    call.answer(p.j.answers(call.url, { method: call.method, body: call.body ? JSON.stringify(call.body) : undefined }));
     await settle();
   };
   // Presses something, and holds back its answer.
@@ -1302,7 +1339,7 @@ module.exports = async function entitiesWritesCases(manifestDir) {
   };
   const listed = (p) => p.byId('journal-entity-cards-content').querySelectorAll('.journal-row');
   // The first of several, and the rest still picked and not sent.
-  const firstOnly = (p) => picks(p).filter((box) => box.checked).length === 2 && p.byId('entities-list-view').textContent.includes(notSent(p)) && p.notices.length === 1;
+  const firstOnly = (p) => picks(p).filter((box) => box.checked).length === 2 && p.byId('facet-pick-count').textContent === p.window.JournalI18n.render('journal.window.entities.delete.selected.selected', [['selected_quantity', p.window.JournalI18n.cardinalQuantity(2)], ['selected', '2']]) && p.byId('entities-list-view').textContent.includes(notSent(p)) && p.notices.length === 1;
 
   for (const [name, { at, prepare, press, commits, there, doubt = doubted }] of Object.entries({
     'choosing a photo': {
@@ -1770,6 +1807,89 @@ module.exports = async function entitiesWritesCases(manifestDir) {
     q.byId('attach-entity-btn').click();
     await settle();
     assert.deepStrictEqual([q.byId('detail-description-container').textContent, Boolean(q.byId('detail-description-container').querySelector('textarea'))], ['neighbour', false]);
+  });
+
+  // ---- what the owner ticks while a change of others is out
+
+  const tick = (p, box, on = true) => { box.checked = on; p.doc.dispatch(box, { type: 'change' }); };
+  const TICKED = {
+    'deleting one from the list': {
+      at: '/app/entities/', count: 1, prepare: withList, boxes: (p) => listed(p).map((row) => row.querySelector('input')), select: 'journal-select-btn',
+      press: async (p) => { p.byId('journal-pick-delete').click(); await settle(); p.byId('entityDeleteModalConfirm').click(); },
+    },
+    'deleting several from the list': {
+      at: '/app/entities/', count: 2, prepare: withList, boxes: (p) => listed(p).map((row) => row.querySelector('input')), select: 'journal-select-btn',
+      press: async (p) => { p.byId('journal-pick-delete').click(); await settle(); p.byId('entityDeleteModalConfirm').click(); },
+      // The journal's own answer for a set that stays.
+      no: [{ done: [], failed: ['p1', 'p2'].map((id) => ({ id, reason: 'busy' })) }, 200],
+    },
+    'detaching several from a facet': {
+      at: '/app/entities/?facet=work', count: 2, boxes: (p) => picks(p).filter((box) => box.classList.contains('entity-card-pick')), select: 'facet-select-btn',
+      press: async (p) => { p.byId('facet-pick-detach').click(); p.byId('confirmDetachBtn').click(); },
+    },
+    'moving several to another facet': {
+      at: '/app/entities/?facet=work', count: 2, boxes: (p) => picks(p).filter((box) => box.classList.contains('entity-card-pick')), select: 'facet-select-btn',
+      press: async (p) => { p.byId('facet-pick-move').click(); p.byId('facetMoveModalConfirm').click(); },
+    },
+  };
+  for (const [name, { at, prepare, boxes, select, press, count, no = [{ error: 'x' }, 500] }] of Object.entries(TICKED)) {
+    const started = async () => {
+      const p = await open(at, prepare);
+      p.byId(select).click();
+      for (let i = 0; i < count; i += 1) tick(p, boxes(p)[i]);
+      const call = await pressed(p, () => press(p));
+      tick(p, boxes(p)[2]);
+      return [p, call];
+    };
+    const ticked = (p) => boxes(p).map((box) => Boolean(box?.checked));
+
+    await test(`${name}, and another one ticked before the answer: that one stays ticked, the others are let go`, async () => {
+      const [p, call] = await started();
+      await answered(p, call);
+      assert.deepStrictEqual(ticked(p), [...Array(boxes(p).length - 1).fill(false), true]);
+      assert.strictEqual(p.byId(select).hidden, true, 'the owner is still picking');
+    });
+
+    await test(`${name}, not made, and another one ticked before the answer: all are ticked`, async () => {
+      const [p, call] = await started();
+      call.answer(...no);
+      await settle();
+      assert.deepStrictEqual(ticked(p), [true, count > 1, true]);
+    });
+  }
+
+  await test('several that couldn\'t be deleted aren\'t picked in another folder the owner has opened since', async () => {
+    const { at, prepare, boxes, press, no } = TICKED['deleting several from the list'];
+    const p = await open(at, prepare);
+    p.byId('journal-select-btn').click();
+    [0, 1].forEach((i) => tick(p, boxes(p)[i]));
+    const call = await pressed(p, () => press(p));
+    await goTo(p, '/app/entities/?folder=hidden');
+    call.answer(...no);
+    await settle();
+    assert.deepStrictEqual([p.location.search, p.byId('journal-pick-bar').hidden], ['?folder=hidden', true]);
+  });
+
+  await test('two erased one after the other, one also from the backups: each receipt has its own choice', async () => {
+    for (const first of [true, false]) {
+      const p = await open('/app/entities/#p1');
+      let chosen = first;
+      p.window.BackupErase = { attach() {}, detach() {}, chosenIn: () => chosen, receiptIn: () => (chosen ? 'and the backups' : '') };
+      const erase = (id) => pressed(p, async () => {
+        await goTo(p, `/app/entities/#${id}`);
+        await openDelete(p);
+        p.byId('entityDeleteModalErase').click();
+        p.byId('entityDeleteModalEraseConfirm').click();
+      });
+      const one = await erase('p1');
+      chosen = !first;
+      const two = await erase('p2');
+      assert.deepStrictEqual([one.body.backups, two.body.backups], [first, !first]);
+      for (const [call, backups] of [[one, first], [two, !first]]) {
+        await answered(p, call);
+        assert.strictEqual(p.notices.at(-1).message, backups ? 'and the backups' : undefined);
+      }
+    }
   });
 
   await test('attaching an entity again while its description is being written: that stays', async () => {
