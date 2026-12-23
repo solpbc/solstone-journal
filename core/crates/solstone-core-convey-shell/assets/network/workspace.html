@@ -1193,9 +1193,59 @@ solstone-linux setup &lt; pairing-link.txt
     const forgetRefusedCids = new Set();
     // Reads made once for the page that had no answer, made again with the status.
     const unanswered = new Set();
+    // Back on the page, a lock included, what it shows is read again once: after
+    // a change that is out and a question that is open, and not where the change
+    // has read it by itself since.
+    const returning = new Set(); // reads the clock makes, due for this return
+    const begun = new Set(); // reads begun since the page last rested
+    const waiting = new Set(); // reads waiting for a change or a question
+    let out = 0;
+    ctx.onDispose(window.solContinuity.onReturn(() => {}, {
+      onRest: () => {
+        begun.clear();
+        [refreshStatus, refreshPrivateLinkStatus, loadClients].forEach((read) => returning.add(read));
+      },
+    }));
+
+    function began(read) {
+      begun.add(read);
+      waiting.delete(read);
+    }
+
+    function readBack(read) {
+      if (begun.has(read)) return undefined;
+      if (out) {
+        waiting.add(read);
+        return undefined;
+      }
+      return read();
+    }
+
+    // What the clock reads. It runs on a return, too.
+    const tick = (read) => (returning.delete(read) ? readBack(read) : read());
+
+    // A change or a question the page's reads wait for.
+    function during(promise) {
+      const release = () => {
+        out -= 1;
+        if (out) return;
+        const reads = [...waiting];
+        waiting.clear();
+        reads.forEach((read) => read());
+      };
+      // What waited is read after the end of this one has been drawn.
+      const over = () => { if (waiting.size) ctx.setTimeout(release, 0); else release(); };
+      out += 1;
+      promise.then(over, over);
+      return promise;
+    }
+
     // A removal that is out, or that ended with something to say, by device: a
     // redraw or a move to another device keeps it with its own.
     const removals = new Map();
+    // Removals nobody could confirm. `gone` tells from a list that the device's
+    // access is over, `draw` shows it, and `told` is where it was said.
+    const removalDoubts = new Map();
     const statusText = document.getElementById('link-status-text');
     const statusDot = document.getElementById('link-status-dot');
     const statusSkeleton = document.getElementById('link-status-skeleton');
@@ -1883,7 +1933,7 @@ solstone-linux setup &lt; pairing-link.txt
         if (!result.value) renderHomeAddress(latestStatus);
         return { ...result, refreshed: result.value ? await refreshStatus({ fresh: true }) : true };
       }
-      return draw(await window.SolWrites.settle(ctx, {
+      return draw(await during(window.SolWrites.settle(ctx, {
         subject: 'home-address',
         intent: body,
         kind: 'home-address',
@@ -1895,7 +1945,7 @@ solstone-linux setup &lt; pairing-link.txt
         shown: (status) => (status?.home_address || '') === wanted,
         refused: ['invalid_config_value'],
         late: draw,
-      }));
+      })));
     }
 
     async function applyHostAddressOverride() {
@@ -1936,6 +1986,7 @@ solstone-linux setup &lt; pairing-link.txt
     let statusDrawn = false;
     async function readStatus({ fresh = true } = {}) {
       const asked = ++statusAsked;
+      began(refreshStatus);
       const data = await ctx.read('/app/network/api/status', { headers: { accept: 'application/json' }, fresh });
       if (asked === statusAsked) {
         applyStatus(data || {});
@@ -2019,7 +2070,8 @@ solstone-linux setup &lt; pairing-link.txt
       if (!doubt?.shown(latestPrivateLink)) return;
       privateLinkDoubt = null;
       window.SolWrites.settled(ctx, 'private-link');
-      doubt.done();
+      // The status is read with it.
+      doubt.done(undefined, () => { if (latestStatus) applyStatus(latestStatus); });
     }
 
     function drawPrivateLinkStatus(data) {
@@ -2036,7 +2088,8 @@ solstone-linux setup &lt; pairing-link.txt
             || latestPrivateLink.reason_code === 'enrollments_paused';
           setPrivateLinkOperation(
             window.JournalI18n.render(pausedNew ? 'journal.window.network.free.enrollments.paused.headline' : 'journal.window.network.free.pending.headline'),
-            window.JournalI18n.render(pausedNew ? 'journal.window.network.free.enrollments.paused.detail' : 'journal.window.network.free.pending.detail'),
+            privateLinkDoubt ? window.SolWrites.unsettledText('unconfirmed')
+              : window.JournalI18n.render(pausedNew ? 'journal.window.network.free.enrollments.paused.detail' : 'journal.window.network.free.pending.detail'),
             latestPrivateLink.actions?.cancel === false ? {} : { cancelAction: cancelPrivateLinkPending },
           );
         } else if (cond === 'paused' || cond === 'suspended') {
@@ -2105,6 +2158,7 @@ solstone-linux setup &lt; pairing-link.txt
     let privateLinkAsked = 0;
     async function fetchPrivateLinkStatus() {
       const asked = ++privateLinkAsked;
+      began(refreshPrivateLinkStatus);
       const data = await ctx.read('/app/network/api/private-link', { headers: { accept: 'application/json' }, fresh: true }) || {};
       if (asked === privateLinkAsked) renderPrivateLinkStatus(data);
       return data;
@@ -2120,12 +2174,15 @@ solstone-linux setup &lt; pairing-link.txt
 
     async function pollPrivateLinkUntilTerminal(afterEach = () => {}) {
       const deadline = Date.now() + PRIVATE_LINK_POLL_TIMEOUT_MS;
-      while (Date.now() < deadline && !ctx.disposed) {
+      while (!ctx.disposed) {
+        // The time can run out while nothing is read, so a last look comes after it.
+        const over = Date.now() >= deadline;
         if (!window.solContinuity.resting()) {
           try {
             const status = await fetchPrivateLinkStatus();
             afterEach();
             if (PRIVATE_LINK_TERMINAL_PHASES.has(status.operation?.phase)) return status;
+            if (over) break;
           } catch (err) {
             // The setup runs in the journal, whether or not a read of it is answered.
             if (window.readOutcome(err) === 'denied') return null;
@@ -2133,6 +2190,7 @@ solstone-linux setup &lt; pairing-link.txt
         }
         await privateLinkSleep(1000);
       }
+      if (ctx.disposed) return null;
       setPrivateLinkOperation(
         linkCopy.PRIVATE_LINK_SETUP_FAILED || window.JournalI18n.render('journal.window.network.window.explanation.couldn.t.finish.setting.up.your'),
         window.JournalI18n.render('journal.window.network.window.explanation.timed.out.waiting.for.your.private'),
@@ -2149,8 +2207,8 @@ solstone-linux setup &lt; pairing-link.txt
     }
 
     // Turning the private network on or off, and calling off a start, are one
-    // setting. `done(answer)` draws it as made: from the journal's reply, or from
-    // the status a read has just drawn when that is what showed it.
+    // setting. `done(answer, readStatusAgain)` draws it as made: from the journal's
+    // reply, or from the status a read has just drawn when that is what showed it.
     async function changePrivateLink(intent, { repeatable = true, shown, refused, done, retry, failed }) {
       const keep = keepPrivateLinkFocus(pressed());
       setPrivateLinkButtonsBusy(true);
@@ -2160,7 +2218,7 @@ solstone-linux setup &lt; pairing-link.txt
         if (state === 'dropped') return;
         if (state === 'saved') {
           if (value) privateLinkAsked += 1;
-          await done(value);
+          await done(value, () => refreshStatus({ fresh: true }));
           return;
         }
         window.logError?.(error || new Error(state), { context: `link: private link ${intent} ${state}` });
@@ -2174,7 +2232,7 @@ solstone-linux setup &lt; pairing-link.txt
         );
       }
       try {
-        await draw(await window.SolWrites.settle(ctx, {
+        await draw(await during(window.SolWrites.settle(ctx, {
           subject: 'private-link',
           intent,
           kind: 'private-link',
@@ -2187,7 +2245,7 @@ solstone-linux setup &lt; pairing-link.txt
             await draw(result);
             keep();
           },
-        }));
+        })));
       } finally {
         setPrivateLinkButtonsBusy(false);
         keep();
@@ -2204,12 +2262,12 @@ solstone-linux setup &lt; pairing-link.txt
           setPrivateLinkOperation(error.serverMessage);
           return refreshStatus({ fresh: true }).then(() => true);
         },
-        done: async (answer) => {
+        done: async (answer, readStatusAgain) => {
           if (answer?.status) renderPrivateLinkStatus(answer.status);
           setPrivateLinkOperation(window.JournalI18n.render('journal.window.network.free.cancelled.headline'));
           userSelectedMode = false;
           viewedMode = 'byo';
-          await refreshStatus({ fresh: true });
+          await readStatusAgain();
         },
       });
     }
@@ -2250,7 +2308,7 @@ solstone-linux setup &lt; pairing-link.txt
       return true;
     }
 
-    async function drawFreeStart(answer) {
+    async function drawFreeStart(answer, readStatusAgain) {
       if (answer && (answer.ok === false || (!answer.cancelled && !answer.status && !answer.state))) {
         setPrivateLinkOperation(
           window.JournalI18n.render('journal.window.network.free.local.fail.headline'),
@@ -2263,7 +2321,7 @@ solstone-linux setup &lt; pairing-link.txt
         if (answer.status) renderPrivateLinkStatus(answer.status);
         setPrivateLinkOperation(window.JournalI18n.render('journal.window.network.free.cancelled.headline'));
         viewedMode = 'byo';
-        await refreshStatus({ fresh: true });
+        await readStatusAgain();
         return;
       }
       const status = answer ? (answer.status || answer) : latestPrivateLink;
@@ -2274,10 +2332,10 @@ solstone-linux setup &lt; pairing-link.txt
           linkCopy.PRIVATE_LINK_SETUP_SUCCESS || window.JournalI18n.render('journal.window.network.window.explanation.your.private.network.is.on'),
         );
       }
-      await refreshStatus({ fresh: true });
+      await readStatusAgain();
     }
 
-    async function followPrivateLinkSetup(answer) {
+    async function followPrivateLinkSetup(answer, readStatusAgain) {
       const keep = keepPrivateLinkFocus(pressed());
       const consentUrl = answer?.operation?.portal_url;
       if (consentUrl) {
@@ -2286,7 +2344,7 @@ solstone-linux setup &lt; pairing-link.txt
       renderPrivateLinkStatus(answer ? { operation: answer.operation || null } : latestPrivateLink);
       keep();
       if (!latestPrivateLink.operation) {
-        await refreshStatus({ fresh: true });
+        await readStatusAgain();
         return;
       }
       await pollPrivateLinkUntilTerminal(keep);
@@ -2297,7 +2355,7 @@ solstone-linux setup &lt; pairing-link.txt
       return changePrivateLink('disable', {
         shown: (data) => data?.state === 'not_enabled',
         retry: disablePrivateLink,
-        done: async (answer) => {
+        done: async (answer, readStatusAgain) => {
           const status = answer ? (answer.status || {}) : latestPrivateLink;
           latestPrivateLink = status;
           if (status.state === 'not_enabled') {
@@ -2316,7 +2374,7 @@ solstone-linux setup &lt; pairing-link.txt
               { retryAction: startPrivateLinkSetup },
             );
           }
-          await refreshStatus({ fresh: true });
+          await readStatusAgain();
         },
       });
     }
@@ -2343,7 +2401,7 @@ solstone-linux setup &lt; pairing-link.txt
         return;
       }
       const wasOpen = localNetworkOpen;
-      if (wasOpen && !(await window.SolQuestion.ask({ message: linkCopy.LOCAL_NETWORK_CLOSE_CONFIRM, action: linkCopy.LOCAL_NETWORK_CLOSE_CTA, signal: ctx.signal, opener: button }))) return;
+      if (wasOpen && !(await during(window.SolQuestion.ask({ message: linkCopy.LOCAL_NETWORK_CLOSE_CONFIRM, action: linkCopy.LOCAL_NETWORK_CLOSE_CTA, signal: ctx.signal, opener: button })))) return;
       if (ctx.disposed) return;
       setLocalNetwork(!wasOpen);
     });
@@ -2371,13 +2429,13 @@ solstone-linux setup &lt; pairing-link.txt
     document.querySelectorAll('.link-private-link-disable').forEach((btn) => {
       btn.addEventListener('click', async () => {
         if (isBusy(btn)) return;
-        if (!(await window.SolQuestion.ask({
+        if (!(await during(window.SolQuestion.ask({
           message: disableConfirmMessage(),
           action: linkCopy.PRIVATE_LINK_DISABLE_CTA,
           cancelLabel: window.JournalI18n.render('journal.window.network.private.link.disable.keep'),
           signal: ctx.signal,
           opener: btn,
-        })) || ctx.disposed) return;
+        }))) || ctx.disposed) return;
         disablePrivateLink();
       });
     });
@@ -2442,7 +2500,7 @@ solstone-linux setup &lt; pairing-link.txt
       localNetworkWindowsAsks = !!data && data.windows_asks === true;
       sameComputerPairing = localNetworkCanChange && !bindFailed && data?.host_capabilities?.same_computer_pairing === true;
       const errorEl = document.getElementById('link-local-network-error');
-      if (errorEl && (!localNetworkCanChange || (data?.listening_on === 'local_network' && !bindFailed))) {
+      if (errorEl && (!localNetworkCanChange || (data?.listening_on === 'local_network' && !bindFailed && !localNetworkDoubt))) {
         errorEl.hidden = true;
       }
       applyLocalNetworkToReach();
@@ -2499,14 +2557,27 @@ solstone-linux setup &lt; pairing-link.txt
     let localNetworkAsked = 0;
     async function readLocalNetwork() {
       const asked = ++localNetworkAsked;
+      began(refreshLocalNetwork);
       const data = await ctx.read('/app/network/api/local-network', { headers: { accept: 'application/json' }, fresh: true });
       if (asked === localNetworkAsked) renderLocalNetwork(data);
       return data;
     }
 
+    // A change to it that couldn't be confirmed. It is asked about until a read
+    // shows it was made.
+    let localNetworkDoubt = null;
+
     async function refreshLocalNetwork() {
       try {
-        await readLocalNetwork();
+        const data = await readLocalNetwork();
+        const doubt = localNetworkDoubt;
+        if (!doubt) return;
+        if (!doubt.shown(data)) {
+          unanswered.add(refreshLocalNetwork);
+          return;
+        }
+        window.SolWrites.settled(ctx, 'local-network');
+        doubt.draw({ state: 'saved' });
       } catch (err) {
         window.logError?.(err, { context: 'link: local network load failed' });
         if (window.readOutcome(err) === 'transient') unanswered.add(refreshLocalNetwork);
@@ -2524,15 +2595,22 @@ solstone-linux setup &lt; pairing-link.txt
       const held = !!toggle && pressed() === toggle;
       setBusy(toggle, true);
       if (errorEl) errorEl.hidden = true;
+      localNetworkDoubt = null;
+      // Closed is what it listens on: the choice alone is saved before that.
+      const shown = (data) => data?.open === open && data.bind_failed !== true
+        && (open || data.listening_on !== 'local_network');
       function draw({ state, value, error }) {
         if (state === 'dropped') return false;
+        localNetworkDoubt = state === 'unconfirmed' ? { shown, draw } : null;
+        if (localNetworkDoubt) unanswered.add(refreshLocalNetwork);
         if (state === 'saved') {
           if (value) {
             localNetworkAsked += 1;
             renderLocalNetwork(value);
           }
           if (errorEl) errorEl.hidden = true;
-          refreshStatus({ fresh: true });
+          if (open) pairing?.localNetworkOpened?.();
+          if (value) refreshStatus({ fresh: true });
           return true;
         }
         window.logError?.(error || new Error(state), { context: `link: local network change ${state}` });
@@ -2553,7 +2631,7 @@ solstone-linux setup &lt; pairing-link.txt
         return text;
       }
       try {
-        return draw(await window.SolWrites.settle(ctx, {
+        return draw(await during(window.SolWrites.settle(ctx, {
           subject: 'local-network',
           intent: open ? 'open' : 'close',
           kind: 'local-network',
@@ -2565,9 +2643,9 @@ solstone-linux setup &lt; pairing-link.txt
             noAuthRedirect: true,
           }),
           check: readLocalNetwork,
-          shown: (data) => data?.open === open && data.bind_failed !== true,
+          shown,
           late: draw,
-        }));
+        })));
       } finally {
         setBusy(toggle, false);
         if (!ctx.disposed) refocus(held, toggle, segByo);
@@ -2656,16 +2734,16 @@ solstone-linux setup &lt; pairing-link.txt
         canChangeLocalNetwork: () => localNetworkCanChange,
         canPairThisComputer: () => sameComputerPairing,
         freePrivateNetwork: () => freePrivateNetwork,
-        removeDevice: (cid, late) => settleRemoval(cid, 'unpair', late),
-        onDeviceRemoved: () => loadClients(),
-        onDeviceKept: (device, result) => tellRemoval(device.display_label, removalText(result)),
+        removeDevice: (cid, draw) => settleRemoval(cid, 'unpair', draw),
+        onDeviceRemoved: (result) => { if ('value' in result) loadClients(); },
+        onDeviceKept: (device, result) => tellRemoval(device.cid, device.display_label, removalText(result)),
         onPrivateLinkDisable: async () => {
-          if (!(await window.SolQuestion.ask({
+          if (!(await during(window.SolQuestion.ask({
             message: disableConfirmMessage(),
             action: linkCopy.PRIVATE_LINK_DISABLE_CTA,
             cancelLabel: window.JournalI18n.render('journal.window.network.private.link.disable.keep'),
             signal: ctx.signal,
-          })) || ctx.disposed) return;
+          }))) || ctx.disposed) return;
           disablePrivateLink();
         },
       });
@@ -2693,12 +2771,18 @@ solstone-linux setup &lt; pairing-link.txt
       }
       // Paused while the page is hidden, read again on return.
       every(() => {
-        refreshStatus();
+        const back = returning.has(refreshStatus);
+        tick(refreshStatus);
         const again = [...unanswered];
         unanswered.clear();
-        again.forEach((read) => read());
+        again.forEach((read) => (back ? readBack(read) : read()));
       }, 15000);
-      every(refreshPrivateLinkStatus, 15000);
+      every(() => tick(refreshPrivateLinkStatus), 15000);
+      ctx.onReturn(() => {
+        readBack(refreshLocalNetwork);
+        pairedAlertsFetched = false;
+        if (activeDeviceSlug()) readBack(ensurePairedAlertsLoaded);
+      });
     }
 
     const clientsList = document.getElementById('clientsList');
@@ -2804,7 +2888,7 @@ solstone-linux setup &lt; pairing-link.txt
         ++clientsEpoch;
         const body = JSON.stringify({ label });
         try {
-          return await window.SolWrites.settle(ctx, {
+          return await during(window.SolWrites.settle(ctx, {
             subject: `label ${cid}`,
             intent: body,
             repeatable: true,
@@ -2815,7 +2899,7 @@ solstone-linux setup &lt; pairing-link.txt
             shown: (clients) => clients.some((row) => row.cid === cid && (row.owner_label || null) === label),
             refused: ['client_description_invalid', 'client_description_forbidden', 'not_found'],
             late,
-          });
+          }));
         } finally { ++clientsEpoch; }
       },
       confirmed: (cid) => window.SolWrites.settled(ctx, `label ${cid}`),
@@ -2929,6 +3013,7 @@ solstone-linux setup &lt; pairing-link.txt
     async function ensurePairedAlertsLoaded() {
       if (pairedAlertsFetched || pairedAlertsInFlight) return;
       pairedAlertsInFlight = true;
+      began(ensurePairedAlertsLoaded);
       try {
         const data = await ctx.read('/api/push/paired-alerts', { headers: { accept: 'application/json' }, noAuthRedirect: true });
         pairedAlertsFetched = true;
@@ -3435,6 +3520,7 @@ solstone-linux setup &lt; pairing-link.txt
     // something newer has been asked meanwhile.
     async function readClients({ focusFrom = null } = {}) {
       const epoch = ++clientsEpoch;
+      began(loadClients);
       const payload = await ctx.read(CLIENTS_URL, { fresh: true });
       if (!payload || typeof payload !== 'object' || !Array.isArray(payload.clients)) {
         throw new window.ApiError({
@@ -3445,18 +3531,26 @@ solstone-linux setup &lt; pairing-link.txt
           cause: 'parse',
         });
       }
-      if (epoch === clientsEpoch) drawClients(payload.clients, focusFrom);
+      if (epoch === clientsEpoch) {
+        drawClients(payload.clients, focusFrom);
+        confirmRemovals(payload.clients);
+      }
       return payload.clients;
+    }
+
+    // Draws the removals nobody could confirm that this list shows were made.
+    function confirmRemovals(listed) {
+      for (const [cid, doubt] of removalDoubts) {
+        if (!doubt.gone(listed)) continue;
+        removalDoubts.delete(cid);
+        window.SolWrites.settled(ctx, `device ${cid}`);
+        if (doubt.notice) window.AppServices.notifications.dismiss(doubt.notice);
+        doubt.draw({ state: 'saved' });
+      }
     }
 
     function drawClients(listed, focusFrom) {
       clearRefreshError('clientsList');
-      // A removal nobody could confirm, which this list shows was made.
-      for (const [cid, removal] of removals) {
-        if (removal.busy || listed.some((row) => row.cid === cid)) continue;
-        removals.delete(cid);
-        window.SolWrites.settled(ctx, `device ${cid}`);
-      }
       const clients = clientLabels.receive(listed);
       hasPairedDevices = clients.length > 0;
       const nextShape = clientStructuralShape(clients);
@@ -3599,9 +3693,17 @@ solstone-linux setup &lt; pairing-link.txt
     }
 
     // Ends a device's access. It counts as gone when the journal said so, or
-    // when the journal's own list no longer has it, and never otherwise.
-    function settleRemoval(cid, how, late) {
-      return window.SolWrites.settle(ctx, {
+    // when the journal's own list shows it, and never otherwise. `draw` hears what
+    // became of it later.
+    async function settleRemoval(cid, how, draw) {
+      const gone = removalShown(lastClients, cid);
+      removalDoubts.delete(cid);
+      const heard = (result) => {
+        if (result.state === 'unconfirmed') removalDoubts.set(cid, { gone, draw });
+        else if (result.state !== 'dropped') removalDoubts.delete(cid);
+        return result;
+      };
+      return heard(await during(window.SolWrites.settle(ctx, {
         subject: `device ${cid}`,
         intent: how,
         kind: 'remove',
@@ -3609,11 +3711,11 @@ solstone-linux setup &lt; pairing-link.txt
           ? ctx.read(`/app/network/api/devices/${encodeURIComponent(cid)}/forget`, { method: 'POST', headers: { accept: 'application/json' }, noAuthRedirect: true })
           : ctx.read(`/app/network/api/clients/${encodeURIComponent(cid)}`, { method: 'DELETE', noAuthRedirect: true })),
         check: () => readClients(),
-        shown: (clients) => !clients.some((row) => row.cid === cid),
+        shown: gone,
         refused: ['authorization_ledger_unreadable', 'authorization_ledger_malformed', 'authorization_ledger_duplicate_cid',
           'missing_required_field', 'device_is_this_host', 'device_has_delivered', 'device_activity_unavailable'],
-        late,
-      });
+        late: (result) => { draw(heard(result)); },
+      })));
     }
 
     function removalText(result) {
@@ -3622,12 +3724,20 @@ solstone-linux setup &lt; pairing-link.txt
     }
 
     // The owner has moved on, so it says which device it is about.
-    function tellRemoval(name, text) {
-      window.AppServices.notifications.show({
+    function tellRemoval(cid, name, text) {
+      const notice = window.AppServices.notifications.show({
         icon: 'triangle-alert',
         title: name ? `${name}: ${text}` : text,
         action: '/app/network/',
       });
+      const doubt = removalDoubts.get(cid);
+      if (doubt) doubt.notice = notice;
+    }
+
+    // Closes the page's error box, if it still says this.
+    function closeError(text) {
+      if (document.getElementById('errorMessage')?.textContent !== text) return;
+      document.querySelector('#errorModal .close')?.click();
     }
 
     async function removeDevice(cid, how, say) {
@@ -3636,6 +3746,7 @@ solstone-linux setup &lt; pairing-link.txt
       const client = (lastClients || []).find((row) => row.cid === cid);
       const name = client ? clientDisplayName(client) : '';
       const held = Boolean(pressed());
+      let said = '';
       setRemoval(cid, { busy: true, status: how === 'forget' ? window.JournalI18n.render('journal.window.network.device.forgetting') : '' });
       function draw(result) {
         if (result.state === 'dropped') return;
@@ -3651,11 +3762,15 @@ solstone-linux setup &lt; pairing-link.txt
             const fallback = row?.closest('[data-device-remove-card]')?.querySelector('[data-forget-fallback-unpair]');
             if (fallback) fallback.hidden = false;
           }
-          if (here) say?.(text);
-          else tellRemoval(name, text);
+          if (!here) tellRemoval(cid, name, text);
+          else if (say) {
+            say(text);
+            said = text;
+          }
           return;
         }
         setRemoval(cid, null);
+        if (said) closeError(said);
         const active = document.activeElement;
         const holds = held && here && (active === document.body || workspaceRoot.contains(active));
         if (here && from) {
@@ -3664,7 +3779,9 @@ solstone-linux setup &lt; pairing-link.txt
           accessHighlight?.sync?.();
           syncSubpathView();
         }
-        loadClients({ focusFrom: holds ? cid : null });
+        // Without an answer it was a list that showed it, and that is drawn.
+        if ('value' in result) loadClients({ focusFrom: holds ? cid : null });
+        else if (holds) drawClients(lastClients, cid);
       }
       draw(await settleRemoval(cid, how, draw));
     }
@@ -3700,13 +3817,13 @@ solstone-linux setup &lt; pairing-link.txt
       const body = name
         ? window.JournalI18n.render('journal.window.network.unpair.body.named', [['device_name', name]])
         : (copy.UNPAIR_BODY || '');
-      if (!(await window.SolQuestion.ask({
+      if (!(await during(window.SolQuestion.ask({
         message: body ? `${title}\n\n${body}` : title,
         action: window.JournalI18n.render('journal.window.network.unpair.action'),
         cancelLabel: window.JournalI18n.render('journal.window.network.unpair.cancel'),
         signal: ctx.signal,
         opener: () => Array.from(workspaceRoot.querySelectorAll('[data-network-action="unpair"]')).find(el => el.dataset.cid === cid),
-      })) || ctx.disposed) {
+      }))) || ctx.disposed) {
         return;
       }
 
@@ -3798,7 +3915,7 @@ solstone-linux setup &lt; pairing-link.txt
       clientsDrawn = true;
       maybeLandOnDevices();
     });
-    every(loadClients, 30000);
+    every(() => tick(loadClients), 30000);
     if (window.JournalI18n && window.JournalI18n.locale && window.JournalI18n.locale !== 'en-US') {
       const noticeText = window.JournalI18n.render('journal.window.chrome.portal.english.notice');
       for (const id of ['link-mode-hosted-setup', 'link-mode-hosted-not-enrolled', 'link-mode-hosted-active', 'link-private-link-operation']) {
@@ -3817,6 +3934,15 @@ solstone-linux setup &lt; pairing-link.txt
 
   const STATE_URL = '/app/network/api/state';
   const CLIENTS_URL = '/app/network/api/clients';
+
+  // Whether a list shows that a device's access is over. A device can also leave
+  // it by going on under a new id, so none that may be it can be there either.
+  function removalShown(before, cid) {
+    const rows = before || [];
+    const known = new Set(rows.map((row) => row.cid));
+    const label = rows.find((row) => row.cid === cid)?.device_label;
+    return (clients) => !clients.some((row) => row.cid === cid || !known.has(row.cid) || (label && row.device_label === label));
+  }
 
   function deviceSlugOf(address) {
     const pathname = String(address || '').replace(/\/+$/, '');

@@ -1374,7 +1374,8 @@ async function test(name, body) {
       ['locked', journal => { journal.pairing = {...journal.pairing, locked: true}; }],
     ]) {
       const journal = watching('local');
-      const {view, click, calls, tick} = await boot(baseState(door({listening: true})), {journal});
+      const made = {code: 'K7Q2M9XA', expires_at: '2026-09-24T12:10:00Z', now: '2026-09-24T12:00:00Z', generation: 1, door: 'local'};
+      const {view, click, calls, tick} = await boot(baseState(door({listening: true})), {journal, pairingResponse: made});
       await click({action: 'connect'});
       await click({agent: 'claude-code'});
       await click({action: 'new-code'});
@@ -1398,6 +1399,7 @@ async function test(name, body) {
         await click({agent: 'claude-code'});
       } else {
         assert(!watchedAfter, `${phase}: a code that opens nothing more is not watched`);
+        made.generation = journal.pairing.generation + 1;
         await click({action: 'new-code'});
       }
       has(view, 'class="copy-code"', `${phase}: a new code starts over`);

@@ -136,6 +136,10 @@
       checking: null,
       // The request whose code the dialog is waiting for.
       wanted: null,
+      // A lock took the code off the page.
+      covered: false,
+      // The dialog says local network access couldn't be opened.
+      openInDoubt: false,
     };
 
     function copy(key) {
@@ -198,6 +202,9 @@
       return result.state === 'saved' && (result.value ? result.value.present === false : true);
     }
 
+    // Those that came behind a lock, when nothing is sent.
+    const unseen = [];
+
     // An invitation the owner will not see. It is closed from outside the view,
     // which may have gone.
     async function endUnseen(id) {
@@ -250,7 +257,9 @@
       discardMaterial();
       ceremony.pairedDevice = null;
       ceremony.wanted = null;
+      ceremony.covered = false;
       ceremony.localNetworkClosedRecovery = false;
+      ceremony.openInDoubt = false;
       return ceremony.generation;
     }
 
@@ -421,7 +430,7 @@
       function draw(result) {
         if (result.state === 'dropped') return;
         const removed = result.state === 'saved';
-        if (removed) options.onDeviceRemoved?.();
+        if (removed) options.onDeviceRemoved?.(result);
         if (generation !== ceremony.generation || ceremony.state !== 'complete') {
           if (!removed) options.onDeviceKept?.(device, result);
           return;
@@ -558,6 +567,13 @@
       renderUnavailable({ status: 409, body: { reason_code: 'local_network_closed' } });
     }
 
+    // It is open after all: what's left to try again is the pairing.
+    function localNetworkOpened() {
+      if (disposed || dialog.hidden || ceremony.state !== 'unavailable' || !ceremony.openInDoubt) return;
+      ceremony.openInDoubt = false;
+      renderUnavailable({});
+    }
+
     function openRecovery(kind, why = {}) {
       clearTimer();
       clearSubscription();
@@ -642,6 +658,7 @@
         // No answer says nothing about the code, and the page has the only copy.
         if (reportBusy) options.showToast?.(global.CONVEY_COPY?.CONSOLE_SUMMARY_REQUEST_FAILED
           || global.JournalI18n.render('journal.window.network.window.explanation.couldn.t.finish.that.request'));
+        endCovered();
         return;
       }
       if (body.used) {
@@ -662,9 +679,18 @@
         openRecovery('window-closed');
       } else if (id && body.pending) {
         clearCode();
+        ceremony.covered = false;
         showPart('code', false);
         showPart('compare', true);
+      } else {
+        endCovered();
       }
+    }
+
+    // A code a lock took off the page isn't shown again. Unused, its dialog
+    // closes: the next press makes another.
+    function endCovered() {
+      if (ceremony.covered && !global.solContinuity.resting()) close();
     }
 
     async function requestMaterial(generation) {
@@ -682,8 +708,12 @@
         // No read answers with a code whose reply was lost, so there is no check.
         send: async () => {
           const body = await pairStart(request, { noAuthRedirect: true });
-          if (body?.window && (disposed || ceremony.wanted !== intent)) endUnseen(body.window);
-          return body;
+          if (body?.window && (disposed || ceremony.wanted !== intent)) {
+            if (!disposed && global.solDashboardLock?.covered === true) unseen.push(body.window);
+            else endUnseen(body.window);
+          }
+          // The next press can be answered with this one, much later.
+          return { ...body, made: now() };
         },
         refused: PAIR_REFUSALS,
         late: draw,
@@ -704,6 +734,12 @@
         openRecovery('unavailable', { body });
         return;
       }
+      const left = body.expires_in - (now() - body.made) / 1000;
+      if (left <= 0) {
+        discardMaterial();
+        displayState('expired');
+        return;
+      }
       ceremony.material = body;
       showPart('code', true);
       showPart('compare', false);
@@ -713,9 +749,9 @@
       showPart('older-note', choice && ceremony.linkChoice === 'older');
       const help = findById(documentRef, 'link-pairing-older');
       if (help) help.open = false;
-      renderMaterial(body);
+      renderMaterial({ ...body, expires_in: left });
       displayState('material');
-      armExpiry(generation, body.expires_in);
+      armExpiry(generation, left);
       if (!keyed) listenForCompletion(generation);
     }
 
@@ -838,6 +874,7 @@
             regenerate();
           } else {
             ceremony.localNetworkClosedRecovery = false;
+            ceremony.openInDoubt = true;
             const p = elements.unavailable.querySelector('p');
             if (p && opened) {
               p.removeAttribute('data-copy');
@@ -863,13 +900,25 @@
     });
 
     // The page couldn't hear a device pair while it rested.
-    page.onReturn(() => (expire(ceremony.generation) ? undefined : checkCurrentNonce()));
+    page.onReturn(() => {
+      unseen.splice(0).forEach((id) => endUnseen(id));
+      return expire(ceremony.generation) ? undefined : checkCurrentNonce();
+    });
+
+    // From here the page is behind the PIN. A code still on its way is for nobody.
+    listenFor(global, 'sol-dashboard-pin-needed', () => {
+      ceremony.wanted = null;
+      if (!ceremony.material?.pair_link) return;
+      clearCode();
+      ceremony.covered = true;
+    });
 
     // The view is going: nothing still out draws, and the code, its clock and
     // its stream subscription end with it. Focus is the next view's.
     function dispose() {
       disposed = true;
-      if (ceremony.material?.window) endUnseen(ceremony.material.window);
+      if (ceremony.material?.window) unseen.push(ceremony.material.window);
+      unseen.splice(0).forEach((id) => endUnseen(id));
       startGeneration();
       ceremony.state = 'idle';
       dialog.hidden = true;
@@ -877,7 +926,7 @@
     }
 
     selectType(ceremony.deviceType);
-    return { close, open, dispose, refreshLocalNetworkRecovery };
+    return { close, open, dispose, refreshLocalNetworkRecovery, localNetworkOpened };
   }
 
   // ── delivery vs connection ────────────────────────────────────────────────

@@ -848,6 +848,8 @@ async function main() {
     env.fetchQueue.push(response({ present: false, used: false }));
     [...env.intervals.values()][0].callback();
     await settle();
+    assert.strictEqual(env.nodes.get('link-pairing-link-value').textContent, '', 'its link no longer works, and is gone');
+    assert.strictEqual(env.nodes.get('link-pairing-window-closed').hidden, false, 'and the dialog says so');
     env.controller.close();
     assert.strictEqual(env.dialog.hidden, true);
     assert.strictEqual(env.requests.length, 3);
@@ -1008,7 +1010,7 @@ async function main() {
         copy: () => env.window.LinkCopy,
       },
     });
-    assert.ok(added.length === 1 && added[0][1] === 'keydown', 'the keydown listener comes through on');
+    assert.ok(added.map(([, type]) => type).join() === 'keydown,sol-dashboard-pin-needed', 'its listeners come through on');
     env.fetchQueue.push(response(material()));
     env.click(env.opener);
     await settle();
@@ -1520,6 +1522,7 @@ async function main() {
       detailBody: null,
       activeDeviceSlug: () => null,
       ctx: { disposed: false },
+      during: (asking) => asking,
       window: { SolQuestion: { ask: async ({message}) => { asked.push(message); return null; } } },
       confirm: () => { throw new Error('browser confirm is forbidden'); },
       fetch: async (url) => { fetched.push(url); return response({}); },
@@ -2297,7 +2300,7 @@ async function main() {
     assert.ok(workspace.includes('id="link-private-link-operation-link"'));
     assert.ok(workspace.includes('data-solstone-outside'));
 
-    const start = workspace.indexOf('async function followPrivateLinkSetup(answer) {');
+    const start = workspace.indexOf('async function followPrivateLinkSetup(');
     const end = workspace.indexOf('function disablePrivateLink() {', start);
     assert.notStrictEqual(start, -1);
     assert.notStrictEqual(end, -1);
@@ -2349,9 +2352,9 @@ async function main() {
     vm.runInContext(quietHelpers(workspace) + workspace.slice(start, end), context, { filename: 'workspace-privatelink.js' });
 
     // A setup only seen by a read has no portal of its own to open.
-    await context.followPrivateLinkSetup();
+    await context.followPrivateLinkSetup(undefined, () => {});
     assert.strictEqual(location.assigned, null);
-    await context.followPrivateLinkSetup({ operation: { phase: 'waiting', portal_url: 'https://services.example/consent' } });
+    await context.followPrivateLinkSetup({ operation: { phase: 'waiting', portal_url: 'https://services.example/consent' } }, () => {});
     assert.strictEqual(opened.length, 0, 'capable host does not call window.open');
     assert.strictEqual(location.assigned, 'https://services.example/consent', 'assigned consent portal URL');
   });
