@@ -23,12 +23,21 @@
   // Connections and the week. While they stand side by side, a line in one
   // cannot be held without moving the other, so the row is held by its top.
   const ROW = '.pulse-pair--two';
+  // A list of names shows only its first few, so a new one pushes the last off
+  // and every name between moves a row while the list stays where it was. A name
+  // is held by itself while it is there. When it goes, its list is held by its
+  // top, and it is the end of the list that stands in for a line below it.
+  const LIST = 'data-place-list';
   const READING_LINE = 0.3;
   const STILL_MS = 150;
   const RESTORE_MS = 10000;
 
   function keepPlace(ctx, root) {
     let seen = [];
+    // The lists the passages in view belong to, and the one that is held since
+    // the name being read went from it.
+    let lists = [];
+    let held = null;
     let at = 0;
     let moving = false;
     let still = null;
@@ -39,6 +48,8 @@
     function look() {
       moving = false;
       seen = [];
+      lists = [];
+      held = null;
       at = window.scrollY || 0;
       if (at <= 0) return;
       const line = window.innerHeight * READING_LINE;
@@ -49,7 +60,14 @@
         const box = el.getBoundingClientRect();
         if (!box.height || box.bottom <= 0 || box.top >= window.innerHeight) return;
         const off = box.top > line ? box.top - line : Math.max(0, line - box.bottom);
-        seen.push({ el, text: text || el.tagName + ' ' + el.textContent, top: box.top, off });
+        const within = text ? null : el.closest('[' + LIST + ']');
+        let list = within && lists.find(function (other) { return other.el === within; });
+        if (within && !list) {
+          const { top, bottom } = within.getBoundingClientRect();
+          list = { el: within, text: LIST + ' ' + within.getAttribute(LIST), top, bottom };
+          lists.push(list);
+        }
+        seen.push({ el, text: text || el.tagName + ' ' + el.textContent, top: box.top, off, list });
       };
       root.querySelectorAll(PASSAGES).forEach(function (el) { if (!beside || !row.contains(el)) see(el); });
       if (beside) see(row, ROW);
@@ -74,6 +92,7 @@
             const text = el.tagName + ' ' + el.textContent;
             drawn.set(text, drawn.has(text) ? null : el);
           });
+          root.querySelectorAll('[' + LIST + ']').forEach(function (el) { drawn.set(LIST + ' ' + el.getAttribute(LIST), el); });
           drawn.set(ROW, root.querySelector(ROW));
         }
         const again = drawn.get(passage.text);
@@ -81,6 +100,23 @@
         passage.el = again;
         return true;
       };
+    }
+
+    // What to put back, by which edge, and from where. First the passage being
+    // read, then the list it was in. When its words changed, the nearest
+    // unchanged thing above it: one below would move the page by however much
+    // the new words are longer.
+    function standing(here) {
+      const read = seen[0];
+      if (!held && here(read)) return { passage: read, edge: 'top' };
+      const list = held || read.list;
+      if (list && here(list)) return { passage: list, edge: 'top', list };
+      const above = seen.filter(function (other) { return other !== read && other.top < read.top; })
+        .map(function (other) { return { passage: other, edge: 'top', at: other.top }; })
+        .concat(lists.filter(function (other) { return other !== list && other.bottom <= read.top + 1; })
+          .map(function (other) { return { passage: other, edge: 'bottom', at: other.bottom }; }))
+        .sort(function (a, b) { return b.at - a.at; });
+      return above.find(function (other) { return here(other.passage); });
     }
 
     function hold() {
@@ -94,19 +130,15 @@
       // end of a page can be part of a pixel past what its whole height says.
       if (Math.abs(now - at) > 1 && at <= page.scrollHeight - window.innerHeight + 1) { wait(); return; }
       const here = finder();
-      // The passage being read. When its words changed, the nearest unchanged one
-      // above it: one below would move the page by however much the new words are
-      // longer.
-      const passage = seen.find(function (other) {
-        return (other === seen[0] || other.top < seen[0].top) && here(other);
-      });
-      if (!passage) { look(); return; }
-      const moved = passage.el.getBoundingClientRect().top - passage.top;
+      const found = standing(here);
+      if (!found) { look(); return; }
+      const { passage, edge, list } = found;
+      const moved = passage.el.getBoundingClientRect()[edge] - passage[edge];
       if (Math.abs(moved) >= 1) {
         window.scrollTo({ top: now + moved, left: window.scrollX || 0, behavior: 'instant' });
       }
       at = window.scrollY || 0;
-      const off = passage.el.getBoundingClientRect().top - passage.top;
+      const off = passage.el.getBoundingClientRect()[edge] - passage[edge];
       if (at > 0 && Math.abs(off) < 1) {
         // Remember afresh, with whatever this change brought. The passage being
         // read still comes first. One that only stood in for it does not: what
@@ -114,14 +146,21 @@
         const read = passage === seen[0] ? passage.el : null;
         look();
         seen.forEach(function (other) { other.top -= off; });
+        lists.forEach(function (other) { other.top -= off; other.bottom -= off; });
         seen.sort(function (a, b) { return (b.el === read) - (a.el === read); });
+        // A list goes on being held until the reader moves. The names now under
+        // the eye are not what they chose to read, so they are not followed.
+        if (list && seen.length) held = { el: list.el, text: list.text, top: list.top };
         return;
       }
       // At the very top, or on a page too short to reach its place, what shows
       // is not what was being read. The same passages are kept, each where it
       // now stands beside this one.
-      seen.forEach(function (other) {
-        if (other !== passage && here(other)) other.top = other.el.getBoundingClientRect().top - off;
+      seen.concat(lists, held || []).forEach(function (other) {
+        if (other === passage || !here(other)) return;
+        const box = other.el.getBoundingClientRect();
+        other.top = box.top - off;
+        other.bottom = box.bottom - off;
       });
     }
 
@@ -2634,7 +2673,7 @@
           : '';
         html += '<div class="pulse-connections-shelf" data-shelf="journal">'
           + shelfLabel
-          + '<div class="pulse-connections-list">'
+          + '<div class="pulse-connections-list" data-place-list="journal">'
           + relationshipItems.join('')
           + '</div></div>';
       } else if (!attendanceItems.length && !calendarItems.length && !mentionRows.length) {
@@ -2647,14 +2686,14 @@
       if (attendanceItems.length) {
         html += '<div class="pulse-connections-shelf" data-shelf="attendance">'
           + `<div class="pulse-connections-shelf-label">${window.JournalI18n.renderHtml('journal.window.home.visible.text.often.around.events.only')}</div>`
-          + '<div class="pulse-connections-cluster">' + attendanceItems.join(' · ') + '</div>'
+          + '<div class="pulse-connections-cluster" data-place-list="attendance">' + attendanceItems.join(' · ') + '</div>'
           + '</div>';
       }
 
       if (calendarItems.length) {
         html += '<div class="pulse-connections-shelf" data-shelf="calendar">'
           + `<div class="pulse-connections-shelf-label">${window.JournalI18n.renderHtml('journal.window.home.visible.text.on.your.calendar.only')}</div>`
-          + '<div class="pulse-connections-cluster">' + calendarItems.join(' · ') + '</div>'
+          + '<div class="pulse-connections-cluster" data-place-list="calendar">' + calendarItems.join(' · ') + '</div>'
           + '</div>';
       }
 
@@ -2662,7 +2701,7 @@
         // The summary says how many rows the disclosure holds, so it stays useful
         // as the only shelf on the card rather than restating the section. G1-28.
         const mentionSummary = window.JournalI18n.render('journal.window.home.connections.mentions.count', [['quantity', window.JournalI18n.cardinalQuantity(mentionRows.length)], ['count', String(mentionRows.length)]]);
-        html += '<details class="pulse-connections-shelf"><summary>' + esc(mentionSummary) + '</summary><div class="pulse-connections-list">'
+        html += '<details class="pulse-connections-shelf"><summary>' + esc(mentionSummary) + '</summary><div class="pulse-connections-list" data-place-list="mentions">'
           + mentionRows.map(neighbor => connectionRowHtml(neighbor, connections)).join('') + '</div></details>';
       }
       const rendered = relationshipItems.length + attendanceItems.length + calendarItems.length + mentionRows.length;
