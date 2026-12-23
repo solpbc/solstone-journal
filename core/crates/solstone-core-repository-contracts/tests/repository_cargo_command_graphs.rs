@@ -280,3 +280,261 @@ fn ac16_settings_adds_no_native_linkage() {
     ]);
     assert_eq!(linked, expected);
 }
+
+const BACKUP: &str = "solstone-core-backup";
+const BACKUP_STAND_IN: &str = "test-support";
+
+/// Whether a resolved build turns on the scripted restic. Several packages at
+/// once resolve to every feature any of them turns on.
+fn resolves_the_backup_stand_in(
+    manifest: &str,
+    packages: &BTreeSet<String>,
+    features: &str,
+    edges: &str,
+) -> bool {
+    let mut command = Command::new("cargo");
+    command.args([
+        "tree",
+        "--manifest-path",
+        manifest,
+        "--locked",
+        "--target",
+        "all",
+        "--prefix",
+        "none",
+        "--format",
+        "{p}|{f}|",
+        "--edges",
+        edges,
+    ]);
+    for package in packages {
+        command.args(["--package", package]);
+    }
+    if !features.is_empty() {
+        command.args(["--features", features]);
+    }
+    let tree = command
+        .current_dir(repository_root())
+        .output()
+        .expect("cargo tree runs");
+    assert!(
+        tree.status.success(),
+        "cargo tree failed for {manifest}: {}",
+        String::from_utf8_lossy(&tree.stderr)
+    );
+    let tree = String::from_utf8(tree.stdout).expect("cargo tree output is UTF-8");
+    let turned_on = tree
+        .lines()
+        .filter(|line| line.split(' ').next() == Some(BACKUP))
+        .map(|line| line.split('|').nth(1).expect("a list of features"))
+        .collect::<BTreeSet<_>>();
+    assert!(
+        !turned_on.is_empty(),
+        "{manifest} no longer builds {BACKUP}, so this looks at nothing"
+    );
+    turned_on
+        .iter()
+        .any(|features| features.split(',').any(|name| name == BACKUP_STAND_IN))
+}
+
+/// Tests can put a script in place of the restic an owner's backup runs. A
+/// build that ships must not be able to.
+#[test]
+fn no_shipped_build_can_run_a_scripted_backup_tool() {
+    let read = |path: &str| fs::read_to_string(repository_root().join(path)).expect(path);
+    let inventory: toml_edit::DocumentMut = read("core/distribution/inventory.toml")
+        .parse()
+        .expect("inventory parses");
+    let workspace = metadata(&repository_root())["packages"]
+        .as_array()
+        .expect("packages array")
+        .iter()
+        .filter_map(|package| package["name"].as_str().map(str::to_owned))
+        .collect::<BTreeSet<_>>();
+    let (programs, elsewhere) = inventory["entry"]
+        .as_array_of_tables()
+        .expect("inventory entries")
+        .iter()
+        .filter(|entry| entry.get("kind").and_then(toml_edit::Item::as_str) == Some("bin"))
+        .filter_map(|entry| entry.get("package")?.as_str().map(str::to_owned))
+        .partition::<BTreeSet<_>, _>(|package| workspace.contains(package));
+    assert!(programs.contains("solstone-core"), "{programs:?}");
+    // Built from its own manifest, without the backup crate.
+    assert_eq!(
+        elsewhere,
+        BTreeSet::from(["solstone-screen-ocr-helper".to_owned()])
+    );
+    let features = read("core/distribution/shipped-core-features.txt")
+        .lines()
+        .filter_map(|line| line.split('#').next())
+        .map(str::trim)
+        .filter(|feature| !feature.is_empty())
+        .map(|feature| format!("solstone-core/{feature}"))
+        .collect::<Vec<_>>()
+        .join(",");
+    assert!(!features.is_empty());
+    let shipped = "no-dev";
+    assert!(!resolves_the_backup_stand_in(
+        "core/Cargo.toml",
+        &programs,
+        &features,
+        shipped
+    ));
+    for manifest in [
+        "tools/ios-runtime/native/Cargo.toml",
+        "tools/android-runtime/native/Cargo.toml",
+        "tools/mobile-serving/Cargo.toml",
+    ] {
+        assert!(
+            !resolves_the_backup_stand_in(manifest, &BTreeSet::new(), "", shipped),
+            "{manifest}"
+        );
+    }
+    // The same question, asked of a build that does turn it on.
+    assert!(resolves_the_backup_stand_in(
+        "core/Cargo.toml",
+        &BTreeSet::from(["solstone-core-offload".to_owned()]),
+        "",
+        "normal,build,dev"
+    ));
+}
+
+/// Every way a manifest can turn on the feature outside a test. Giving the crate
+/// another name counts as one, because the feature could then be turned on under
+/// that name, from another manifest too.
+fn turns_on_the_backup_stand_in(name: &str, manifest: &toml_edit::DocumentMut) -> Vec<String> {
+    fn lists(item: Option<&toml_edit::Item>) -> bool {
+        item.and_then(toml_edit::Item::as_array)
+            .is_some_and(|features| {
+                features
+                    .iter()
+                    .any(|feature| feature.as_str() == Some(BACKUP_STAND_IN))
+            })
+    }
+    fn dependencies(place: &str, table: Option<&toml_edit::Item>, found: &mut Vec<String>) {
+        let ships = !place.ends_with("dev-dependencies");
+        let Some(table) = table.and_then(toml_edit::Item::as_table_like) else {
+            return;
+        };
+        for (key, dependency) in table.iter() {
+            let package = dependency
+                .get("package")
+                .and_then(toml_edit::Item::as_str)
+                .unwrap_or(key);
+            if package == BACKUP && (key != BACKUP || ships && lists(dependency.get("features"))) {
+                found.push(format!("[{place}] {key}"));
+            }
+        }
+    }
+    let mut found = Vec::new();
+    dependencies(
+        "workspace.dependencies",
+        manifest
+            .get("workspace")
+            .and_then(|workspace| workspace.get("dependencies")),
+        &mut found,
+    );
+    let mut places = vec![(String::new(), manifest.as_item())];
+    if let Some(targets) = manifest
+        .get("target")
+        .and_then(toml_edit::Item::as_table_like)
+    {
+        places.extend(
+            targets
+                .iter()
+                .map(|(target, item)| (format!("target.{target}."), item)),
+        );
+    }
+    for (prefix, item) in places {
+        for kind in ["dependencies", "build-dependencies", "dev-dependencies"] {
+            dependencies(&format!("{prefix}{kind}"), item.get(kind), &mut found);
+        }
+    }
+    if let Some(features) = manifest
+        .get("features")
+        .and_then(toml_edit::Item::as_table_like)
+    {
+        for (feature, values) in features.iter() {
+            for value in values.as_array().into_iter().flatten() {
+                let Some(value) = value.as_str() else {
+                    continue;
+                };
+                let elsewhere = value
+                    .split_once('/')
+                    .is_some_and(|(_, feature)| feature == BACKUP_STAND_IN)
+                    && value.trim_start_matches("dep:").starts_with(BACKUP)
+                    && matches!(value.as_bytes().get(BACKUP.len()), Some(b'/' | b'?'));
+                if elsewhere || (name == BACKUP && value == BACKUP_STAND_IN) {
+                    found.push(format!("[features] {feature} = {value:?}"));
+                }
+            }
+        }
+    }
+    found
+}
+
+#[test]
+fn only_dev_dependencies_turn_on_the_scripted_backup_tool() {
+    let root = repository_root();
+    let tracked = Command::new("git")
+        .args(["ls-files", "-z", "--", "Cargo.toml", "*/Cargo.toml"])
+        .current_dir(&root)
+        .output()
+        .expect("git lists the manifests");
+    assert!(tracked.status.success());
+    let mut read = 0usize;
+    let mut found = Vec::new();
+    for path in String::from_utf8(tracked.stdout)
+        .expect("manifest paths are UTF-8")
+        .split('\0')
+        .filter(|path| !path.is_empty() && !path.starts_with("core/vendor/"))
+    {
+        let text = fs::read_to_string(root.join(path)).expect("manifest reads");
+        let manifest: toml_edit::DocumentMut = text.parse().expect("manifest parses");
+        let name = manifest
+            .get("package")
+            .and_then(|package| package.get("name"))
+            .and_then(toml_edit::Item::as_str)
+            .unwrap_or_default()
+            .to_owned();
+        read += 1;
+        found.extend(
+            turns_on_the_backup_stand_in(&name, &manifest)
+                .into_iter()
+                .map(|line| format!("{path}: {line}")),
+        );
+    }
+    assert!(read > 100, "only {read} manifests were read");
+    assert!(found.is_empty(), "{found:#?}");
+}
+
+#[test]
+fn every_way_to_turn_on_the_scripted_backup_tool_is_seen() {
+    let seen = |name: &str, text: &str| {
+        turns_on_the_backup_stand_in(name, &text.parse().expect("manifest parses")).len()
+    };
+    for text in [
+        "[dependencies]\nsolstone-core-backup = { path = \"x\", features = [\"test-support\"] }",
+        "[dependencies.solstone-core-backup]\npath = \"x\"\nfeatures = [\"a\", \"test-support\"]",
+        "[dependencies]\nother = { package = \"solstone-core-backup\", path = \"x\" }",
+        "[dev-dependencies]\nother = { package = \"solstone-core-backup\", path = \"x\" }",
+        "[workspace.dependencies]\nother = { package = \"solstone-core-backup\", path = \"x\" }",
+        "[build-dependencies]\nsolstone-core-backup = { path = \"x\", features = [\"test-support\"] }",
+        "[target.'cfg(unix)'.dependencies]\nsolstone-core-backup = { path = \"x\", features = [\"test-support\"] }",
+        "[workspace.dependencies]\nsolstone-core-backup = { path = \"x\", features = [\"test-support\"] }",
+        "[features]\nfull-tests = [\"solstone-core-backup/test-support\"]",
+        "[features]\nfull-tests = [\"solstone-core-backup?/test-support\"]",
+    ] {
+        assert_eq!(seen("some-crate", text), 1, "{text}");
+    }
+    assert_eq!(seen(BACKUP, "[features]\ndefault = [\"test-support\"]"), 1);
+    for text in [
+        "[dev-dependencies]\nsolstone-core-backup = { path = \"x\", features = [\"test-support\"] }",
+        "[target.'cfg(unix)'.dev-dependencies]\nsolstone-core-backup = { path = \"x\", features = [\"test-support\"] }",
+        "[features]\ntest-support = []",
+        "[features]\nfull-tests = [\"solstone-core-backup-runtime/test-support\"]",
+        "[dependencies]\nsolstone-core-backup = { path = \"x\", features = [\"full-tests\"] }",
+    ] {
+        assert_eq!(seen("some-crate", text), 0, "{text}");
+    }
+}

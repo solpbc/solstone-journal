@@ -86,6 +86,11 @@ use crate::archive_activity::{
     ArchiveOperationClock, OwnedPreparedArchiveHold, OwnedPreparedArchiveOperation,
     PreparedArchiveOperation, close_owned_prepared,
 };
+#[cfg(all(
+    feature = "test-support",
+    any(target_os = "linux", target_os = "macos")
+))]
+pub mod scripted;
 #[cfg(windows)]
 mod windows_executor;
 #[cfg(windows)]
@@ -129,6 +134,11 @@ pub(crate) const LINUX_RESTIC_PIN: (u64, &str) = (
 enum AdmittedTool {
     #[cfg(not(any(target_os = "android", target_os = "ios")))]
     Installed(Box<CurrentInstalledMember>),
+    #[cfg(all(
+        feature = "test-support",
+        any(target_os = "linux", target_os = "macos")
+    ))]
+    Scripted(scripted::ScriptedMember),
     #[cfg(target_os = "android")]
     Service {
         path: PathBuf,
@@ -155,6 +165,11 @@ impl AdmittedTool {
         match self {
             #[cfg(not(any(target_os = "android", target_os = "ios")))]
             Self::Installed(member) => Ok(member.path()),
+            #[cfg(all(
+                feature = "test-support",
+                any(target_os = "linux", target_os = "macos")
+            ))]
+            Self::Scripted(member) => Ok(member.path()),
             #[cfg(target_os = "android")]
             Self::Service { path, .. } => Ok(path),
             #[cfg(any(
@@ -175,6 +190,11 @@ impl AdmittedTool {
         match self {
             #[cfg(not(any(target_os = "android", target_os = "ios")))]
             Self::Installed(member) => member.revalidate().map_err(|_| ReadbackError::ToolChanged),
+            #[cfg(all(
+                feature = "test-support",
+                any(target_os = "linux", target_os = "macos")
+            ))]
+            Self::Scripted(member) => member.revalidate(),
             #[cfg(target_os = "android")]
             Self::Service {
                 path,
@@ -2838,6 +2858,13 @@ fn admit_tool(input: &ReadAdmission<'_>) -> Result<AdmittedTool, ReadbackError> 
         context.revalidate()?;
         return Ok(AdmittedTool::Linked(Arc::clone(context)));
     }
+    #[cfg(all(
+        feature = "test-support",
+        any(target_os = "linux", target_os = "macos")
+    ))]
+    if let Some(member) = scripted::ScriptedMember::held(&input.expected_restic_path) {
+        return Ok(AdmittedTool::Scripted(member));
+    }
     #[cfg(not(any(target_os = "android", target_os = "ios")))]
     {
         let member = solstone_core_installed_payload::resolve_current_member(RESTIC_MEMBER)
@@ -2887,6 +2914,10 @@ fn pinned_member(tool: &AdmittedTool) -> Result<(), ReadbackError> {
     #[cfg(all(target_arch = "x86_64", feature = "native-archive-host-tests"))]
     if let AdmittedTool::Linked(context) = tool {
         return context.revalidate();
+    }
+    #[cfg(feature = "test-support")]
+    if let AdmittedTool::Scripted(member) = tool {
+        return member.revalidate();
     }
     #[allow(irrefutable_let_patterns)]
     let AdmittedTool::Installed(member) = tool else {
