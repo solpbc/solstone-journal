@@ -11226,8 +11226,6 @@ journal.window.health.glance.glance.devices.delivery.from.some.of.your.devices =
 
 journal.window.health.glance.glance.devices.your.devices.delivery.status.is.unavailable = your devices' delivery status is unavailable right now.
 
-journal.window.health.glance.glance.ok.the.journal.s.live.services.and = the journal's live services and processing are working.
-
 journal.window.health.glance.glance.services.the.journal.s.services.couldn.t = the journal's services couldn't be reached. check that your journal is running.
 
 journal.window.health.glance.glance.work.queued.work.status.is.unavailable.right = queued work status is unavailable right now.

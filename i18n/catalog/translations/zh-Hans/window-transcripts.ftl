@@ -364,8 +364,6 @@ journal.window.health.glance.glance.devices.delivery.from.some.of.your.devices =
 
 journal.window.health.glance.glance.devices.your.devices.delivery.status.is.unavailable = 你的设备的送达状态目前不可用。
 
-journal.window.health.glance.glance.ok.the.journal.s.live.services.and = journal 的实时服务和处理都在正常运行。
-
 journal.window.health.glance.glance.services.the.journal.s.services.couldn.t = 连不上 journal 的服务。检查你的 journal 是否正在运行。
 
 journal.window.health.glance.glance.work.queued.work.status.is.unavailable.right = 已排队工作的状态现在不可用。

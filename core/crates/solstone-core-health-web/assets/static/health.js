@@ -38,7 +38,7 @@
     HEALTH_GLANCE_WORK_HELD: 'journal.window.health.glance.glance.work.some.queued.work.is.on.hold',
     HEALTH_GLANCE_WORK_RETRY: 'journal.window.health.glance.work.retry',
     HEALTH_GLANCE_WORK_UNAVAILABLE: 'journal.window.health.glance.glance.work.queued.work.status.is.unavailable.right',
-    HEALTH_GLANCE_OK: 'journal.window.health.glance.glance.ok.the.journal.s.live.services.and',
+    HEALTH_GLANCE_OK: 'journal.window.home.health.ready',
     HEALTH_GLANCE_CHECKIN_STALE: 'journal.window.health.glance.checkin.stale',
     HEALTH_GLANCE_CHECKINS_STALE: 'journal.window.health.glance.checkins.stale',
     HEALTH_GLANCE_SERVICE_ATTENTION: 'journal.window.health.glance.service.attention',
@@ -168,6 +168,7 @@
   const elements = {
     healthGlance: document.getElementById('healthGlance'),
     healthGlanceSentence: document.getElementById('healthGlanceSentence'),
+    healthGlanceNote: document.getElementById('healthGlanceNote'),
     glanceErrorsValue: document.getElementById('glanceErrorsValue'),
     glanceErrorsLabel: document.getElementById('glanceErrorsLabel'),
     serviceDots: document.getElementById('serviceDots'),
@@ -3931,6 +3932,9 @@
     return retryable ? {
       key: 'HEALTH_GLANCE_WORK_RETRY',
       vars: { count: retryable },
+      // A note under the line, as today leaves it out of its own. Today does
+      // warn about a day that keeps failing, so with one of those this leads.
+      calm: !state.legacyHolds?.length,
       action: { href: '#processingHolds', label: window.JournalI18n.render('journal.window.health.label.view.set.aside') },
     } : null;
   }
@@ -4367,7 +4371,7 @@
     if (state.backupView.tone === 'attention') return backupVerdict;
 
     if (deviceVerdict) return deviceVerdict;
-    if (workVerdict) return workVerdict;
+    if (workVerdict && !workVerdict.calm) return workVerdict;
     if (integrityVerdict) return integrityVerdict;
     if (backupVerdict) {
       return { key: 'HEALTH_GLANCE_BACKUP', vars: { headline: state.backupView.text },
@@ -4453,11 +4457,19 @@
     );
   }
 
+  function renderGlanceNote(workVerdict) {
+    const note = elements.healthGlanceNote;
+    if (!note) return;
+    note.hidden = !workVerdict?.calm;
+    if (!note.hidden) note.querySelector('span').textContent = formatGlanceSentence(workVerdict);
+  }
+
   function updateStatusSummary() {
     renderHeldWork();
     const now = Date.now();
     const selection = selectGlanceSentence(state, now);
     renderGlanceVerdict(selection);
+    renderGlanceNote(heldWorkVerdict());
 
     const today = todayKey();
     if (!state.agentErrorsOk || !state.agentErrorsLoaded) {

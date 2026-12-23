@@ -408,8 +408,6 @@ journal.window.health.glance.glance.devices.delivery.from.some.of.your.devices =
 
 journal.window.health.glance.glance.devices.your.devices.delivery.status.is.unavailable = आपके डिवाइसों से डेटा पहुँचने की स्थिति अभी उपलब्ध नहीं है।
 
-journal.window.health.glance.glance.ok.the.journal.s.live.services.and = जर्नल की लाइव सेवाएँ और प्रोसेसिंग चल रही हैं।
-
 journal.window.health.glance.glance.services.the.journal.s.services.couldn.t = जर्नल की सेवाओं से संपर्क नहीं हो सका। जाँचें कि आपका जर्नल चल रहा है।
 
 journal.window.health.glance.glance.work.queued.work.status.is.unavailable.right = कतार में मौजूद काम की स्थिति अभी उपलब्ध नहीं है।

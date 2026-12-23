@@ -1243,7 +1243,7 @@ test('held entities:detection is retryable and backfill consolidation failure su
     },
   };
   env.receive({ held: [], queues: {} });
-  assert.strictEqual(env.verdict().key, 'HEALTH_GLANCE_WORK_RETRY');
+  assert.strictEqual(env.verdict().key, 'HEALTH_GLANCE_OK');
   const rows = env.doc.querySelectorAll('.held-work-row');
   assert.strictEqual(rows.length, 2);
 
@@ -1678,7 +1678,13 @@ function createVerdictEnvironment() {
   const ask = route => new Promise((resolve, reject) => { reads[route] = { resolve, reject }; });
   elements.healthGlance = doc.createElement('div');
   elements.healthGlanceSentence = doc.createElement('p');
+  elements.healthGlanceNote = doc.createElement('p');
+  elements.healthGlanceNote.hidden = true;
+  elements.healthGlanceNote.appendChild(doc.createElement('span'));
+  elements.glanceErrorsValue = doc.createElement('span');
+  elements.glanceErrorsLabel = doc.createElement('span');
   Object.assign(context, {
+    todayKey: () => '20260101', dayKeyFromTimestamp: () => '',
     brainSnapshot: null, setTimeout: () => 0, clearTimeout() {}, getJson: ask,
     fetch: route => ask(route).then(payload => ({ ok: true, json: async () => payload })),
     renderBrainHealth() {}, renderStoragePrivacy() {}, renderIntegrityCard() {}, renderBacklogState() {},
@@ -1686,10 +1692,10 @@ function createVerdictEnvironment() {
     // The page's device card redraws the line when its list arrives or fails.
     updateObserve: () => context.updateStatusSummary(),
     renderWorkProgress: work => { env.state.work = work; },
-    updateStatusSummary: () => vm.runInContext('renderGlanceVerdict(selection = selectGlanceSentence(state, Date.now()))', context),
   });
   vm.runInContext(
-    sourceBlock(source, 'function formatGlanceSentence(', 'function updateStatusSummary(')
+    sourceBlock(source, 'function formatGlanceSentence(', 'function renderBrainHealth(')
+    + '{ const draw = renderGlanceVerdict; renderGlanceVerdict = next => { selection = next; draw(next); }; }'
     + sourceBlock(source, 'function clearHealthStateError(', 'function renderBacklogVerdict(')
     + sourceBlock(source, 'function renderAgentErrorsState(', 'function renderMediaBacklog(')
     + sourceBlock(source, 'let healthStateRequest = null;', 'function renderStoragePrivacy(')
@@ -1779,6 +1785,51 @@ test('a settled top line holds through a refresh, and a failed refresh is not al
   assert.strictEqual(env.drawn().key, 'HEALTH_GLANCE_WORK_UNAVAILABLE');
   await env.answer('state');
   assert.strictEqual(env.drawn().key, 'HEALTH_GLANCE_OK');
+});
+
+test('items that can be tried again are a note under the good line, never a warning', async () => {
+  const env = createVerdictEnvironment();
+  const { render, cardinalQuantity } = env.context.window.JournalI18n;
+  const note = env.elements.healthGlanceNote;
+  const work = { inventory: { as_of_ms: env.clock.now, holds: [
+    { retry_unit: 'u1', day: '20260102', reason: 'analysis_failed' }, { retry_unit: 'u2', day: '20260103', reason: 'analysis_failed' },
+  ] } };
+  for (const name of VERDICT_READS) await env.answer(name, name === 'state' ? { ...env.payloads.state, work } : undefined);
+  const calm = { key: 'HEALTH_GLANCE_OK', warns: false };
+  assert.deepStrictEqual(env.drawn(), calm);
+  assert.strictEqual(env.elements.healthGlanceSentence.textContent, render('journal.window.home.health.ready'), 'the line today shows');
+  assert.strictEqual(note.hidden, false);
+  assert.strictEqual(note.querySelector('span').textContent,
+    render('journal.window.health.glance.work.retry', [['count', '2'], ['quantity', cardinalQuantity(2)]]));
+
+  // Everything that is wrong now still leads, in its own order.
+  const held = { held: [{ partition: 'daily', reasons: ['root_live'] }], queues: { daily: 1 } };
+  const problems = [
+    [() => { env.state.backupView = { tone: 'attention', text: 'copy failed' }; }, 'HEALTH_GLANCE_BACKUP'],
+    [() => { env.state.integrity = { findings: [{ tier: 1, kind: 'missing_original' }] }; }, 'HEALTH_GLANCE_INTEGRITY_ATTENTION'],
+    [() => { env.receive(held); }, 'HEALTH_GLANCE_WORK_HELD'],
+    [() => { env.state.registeredClients = [device('phone', { audio: rejection() })]; }, 'HEALTH_GLANCE_DEVICE_FAILING'],
+  ];
+  for (const [happen, key] of problems) {
+    happen();
+    env.context.updateStatusSummary();
+    assert.deepStrictEqual(env.drawn(), { key, warns: true });
+  }
+  Object.assign(env.state, { backupView: { tone: 'neutral' }, integrity: null, registeredClients: [] });
+  env.receive({});
+  assert.deepStrictEqual(env.drawn(), calm);
+  assert.strictEqual(note.hidden, false);
+
+  // Today warns about a day that keeps failing, so this page does too.
+  env.state.legacyHolds = [{ day: '20260104', reason: 'a processing step keeps failing. try again' }];
+  env.context.updateStatusSummary();
+  assert.deepStrictEqual(env.drawn(), { key: 'HEALTH_GLANCE_WORK_RETRY', warns: true });
+  assert.strictEqual(note.hidden, true, 'one place says it');
+  env.state.legacyHolds = [];
+  env.state.work.inventory.holds = [{ day: '20260105', reason: 'corrupt_input', count: 1500 }];
+  env.context.updateStatusSummary();
+  assert.deepStrictEqual(env.drawn(), calm);
+  assert.strictEqual(note.hidden, true, 'nothing here can be tried again');
 });
 
 test('Health backup verification describes one checked part and rejects invalid selectors', async () => {
@@ -3471,7 +3522,7 @@ test('an unreadable day opens at its first recording, and back returns to its ro
   assert.notStrictEqual(later.list.open, true);
 });
 
-test('the headline counts only set-aside work a retry can help', () => {
+test('the note counts only set-aside work a retry can help', () => {
   const env = createHeldWorkEnvironment();
   const unreadable = { day: '20260101', reason: 'corrupt_input', count: 1500 };
   env.state.work = { inventory: { as_of_ms: env.clock.now, holds: [unreadable] } };
@@ -3487,8 +3538,8 @@ test('the headline counts only set-aside work a retry can help', () => {
     { retry_unit: 'u1', day: '20260102', reason: 'analysis_failed' },
     { retry_unit: 'u2', day: '20260103', reason: 'analysis_failed' }];
   env.receive({ held: [], queues: {} });
-  assert.strictEqual(env.verdict().key, 'HEALTH_GLANCE_WORK_RETRY');
-  assert.strictEqual(env.verdict().vars.count, 2);
+  assert.strictEqual(env.verdict().key, 'HEALTH_GLANCE_OK');
+  assert.strictEqual(vm.runInContext('heldWorkVerdict()', env.context).vars.count, 2);
   const summary = env.doc.querySelector('[data-held-work-summary]').textContent;
   assert.ok(/\b2 can be tried again/.test(summary), `the list counts the same work as the headline: ${summary}`);
 

@@ -434,8 +434,6 @@ journal.window.health.glance.glance.devices.delivery.from.some.of.your.devices =
 
 journal.window.health.glance.glance.devices.your.devices.delivery.status.is.unavailable = l’état de l’acheminement de tes appareils est indisponible.
 
-journal.window.health.glance.glance.ok.the.journal.s.live.services.and = les services actifs et le traitement du journal fonctionnent.
-
 journal.window.health.glance.glance.services.the.journal.s.services.couldn.t = les services du journal sont inaccessibles. vérifie que ton journal fonctionne.
 
 journal.window.health.glance.glance.work.queued.work.status.is.unavailable.right = l’état des tâches en attente est indisponible pour l’instant.

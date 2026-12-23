@@ -364,8 +364,6 @@ journal.window.health.glance.glance.devices.delivery.from.some.of.your.devices =
 
 journal.window.health.glance.glance.devices.your.devices.delivery.status.is.unavailable = ขณะนี้ไม่มีข้อมูลสถานะการส่งของอุปกรณ์ของคุณ
 
-journal.window.health.glance.glance.ok.the.journal.s.live.services.and = บริการที่ทำงานอยู่และการประมวลผลของ journal ทำงานปกติ
-
 journal.window.health.glance.glance.services.the.journal.s.services.couldn.t = เชื่อมต่อกับบริการของ journal ไม่ได้ ตรวจสอบว่า journal ของคุณกำลังทำงานอยู่
 
 journal.window.health.glance.glance.work.queued.work.status.is.unavailable.right = ตอนนี้ไม่มีข้อมูลสถานะงานในคิว

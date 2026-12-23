@@ -397,8 +397,6 @@ journal.window.health.glance.glance.devices.delivery.from.some.of.your.devices =
 
 journal.window.health.glance.glance.devices.your.devices.delivery.status.is.unavailable = మీ పరికరాల చేరవేత స్థితి ఇప్పుడు అందుబాటులో లేదు.
 
-journal.window.health.glance.glance.ok.the.journal.s.live.services.and = జర్నల్ లైవ్ సేవలు, ప్రాసెసింగ్ పని చేస్తున్నాయి.
-
 journal.window.health.glance.glance.services.the.journal.s.services.couldn.t = జర్నల్ సేవలతో కనెక్ట్ కాలేదు. మీ జర్నల్ నడుస్తోందో సరిచూడండి.
 
 journal.window.health.glance.glance.work.queued.work.status.is.unavailable.right = వరుసలో ఉన్న పనుల స్థితి ప్రస్తుతం అందుబాటులో లేదు.

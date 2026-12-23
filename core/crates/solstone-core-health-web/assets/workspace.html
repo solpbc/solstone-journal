@@ -67,6 +67,27 @@
   line-height: 1.4;
 }
 
+.glance-lines {
+  flex: 1 1 auto;
+  min-width: 0;
+}
+
+/* True, and nothing is wrong: soft ink and a hollow ring, never the verdict's colour. */
+.glance-note {
+  margin: 0;
+  color: var(--ink-soft);
+}
+
+.glance-note::before {
+  content: "";
+  display: inline-block;
+  width: 8px;
+  height: 8px;
+  margin-inline-end: 0.5em;
+  border: 2px solid var(--ink-faint);
+  border-radius: 50%;
+}
+
 /* The verdict carries the worst signal, so it carries that signal's colour. */
 .health-glance.glance-attention {
   background: var(--warn-wash);
@@ -2193,7 +2214,10 @@ h2.card-title {
 <div class="health-dashboard">
   <h1 class="health-page-title">{{journal.window.view.status.label}}</h1>
   <div class="health-glance" id="healthGlance">
-    <p class="glance-sentence" id="healthGlanceSentence" aria-live="polite">{{journal.window.health.glance.glance.checking.checking.where.your.journal.stands}}</p>
+    <div class="glance-lines">
+      <p class="glance-sentence" id="healthGlanceSentence" aria-live="polite">{{journal.window.health.glance.glance.checking.checking.where.your.journal.stands}}</p>
+      <p class="glance-note" id="healthGlanceNote" hidden><span></span> <a class="glance-action" href="#processingHolds">{{journal.window.health.label.view.set.aside}} →</a></p>
+    </div>
     <div class="glance-metrics" aria-label="{{journal.window.health.accessible.name.status.summary.metrics}}">
       <a class="glance-metric glance-metric-errors" href="#focus=recent-errors" id="glanceErrors">
         <span class="glance-metric-value" id="glanceErrorsValue">—</span>

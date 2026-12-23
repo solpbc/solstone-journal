@@ -364,8 +364,6 @@ journal.window.health.glance.glance.devices.delivery.from.some.of.your.devices =
 
 journal.window.health.glance.glance.devices.your.devices.delivery.status.is.unavailable = စက်များ၏ ပေးပို့မှု အခြေအနေကို ယခု မရနိုင်ပါ။
 
-journal.window.health.glance.glance.ok.the.journal.s.live.services.and = ဂျာနယ်၏ ဝန်ဆောင်မှုများနှင့် စီမံလုပ်ဆောင်မှု ပုံမှန် လည်ပတ်နေသည်။
-
 journal.window.health.glance.glance.services.the.journal.s.services.couldn.t = ဂျာနယ်၏ ဝန်ဆောင်မှုများကို ဆက်သွယ်၍မရပါ။ ဂျာနယ် လည်ပတ်နေကြောင်း စစ်ဆေးပါ။
 
 journal.window.health.glance.glance.work.queued.work.status.is.unavailable.right = တန်းစီ စောင့်နေသည့် အလုပ်များ၏ အခြေအနေကို ယခု မရနိုင်ပါ။
