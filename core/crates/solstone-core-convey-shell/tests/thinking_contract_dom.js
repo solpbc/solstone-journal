@@ -935,6 +935,7 @@ function makePage(env, address = '/app/thinking/', { phase = 'bundled_local', ov
     encodeURIComponent, decodeURIComponent,
   });
   context.self = window;
+  window.__solEarly = null; // The shell's first script sets it.
   const shell = env.shellDir;
   const load = (file) => vm.runInContext(fs.readFileSync(path.join(shell, file), 'utf8'), context, { filename: file });
   ['api.js', 'store.js', 'continuity.js'].forEach(load);

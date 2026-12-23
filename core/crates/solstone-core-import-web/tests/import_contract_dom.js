@@ -961,8 +961,11 @@ function makePage(env, address = '/app/import/', { answers, folders = false, loc
   context.self = window;
   const shell = env.shellDir;
   loadWindowCatalog(context);
-  loadMoves(context);
-  for (const name of ['api.js', 'store.js', 'continuity.js', 'views.js', 'writes.js', 'router.js', 'focus.js']) {
+  for (const name of ['api.js', 'store.js', 'continuity.js', 'moves.js', 'views.js', 'writes.js', 'router.js', 'focus.js']) {
+    if (name === 'moves.js') {
+      loadMoves(context);
+      continue;
+    }
     vm.runInContext(fs.readFileSync(path.join(shell, name), 'utf8'), context);
     if (name === 'api.js') {
       const { apiJson } = window;
