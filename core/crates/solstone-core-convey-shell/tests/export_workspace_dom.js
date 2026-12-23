@@ -143,6 +143,7 @@ function createHarness(opts) {
     vm.runInContext(fs.readFileSync(path.join(__dirname, '../assets/static', name), 'utf8'), sandbox, { filename: name });
   }
   vm.runInContext(hostJs, sandbox, { filename: 'journal-web-host.js' });
+  const shellHears = { ...winListeners };
   if (opts.olderPairedHost) {
     sandbox.solstoneJournalHost = { version: 2, types: ['import.pick'], send() {} };
   }
@@ -155,7 +156,7 @@ function createHarness(opts) {
   const disposers = [];
   const { solContinuity } = sandbox;
   const reads = sandbox.SolStore.scope(sandbox.SolStore.createAbort().signal);
-  const fire = (type) => (winListeners[type] || []).forEach((fn) => fn({ type }));
+  const fire = (type, listeners = winListeners) => (listeners[type] || []).forEach((fn) => fn({ type }));
   let readyState = null;
   const ctx = {
     view: 'export',
@@ -208,11 +209,12 @@ function createHarness(opts) {
         link.listeners.forEach((fn) => fn(lost));
       }
     },
-    // As the shell does it: "lock now", the time limit or an expired PIN.
+    // As the shell does it. "lock now" is told twice. When the PIN's time runs
+    // out the page hears only that a PIN is needed; its own scripts rest anyway.
     async lock() {
       sandbox.solDashboardLock = { covered: true };
       fire('sol-dashboard-pin-needed');
-      fire('sol-dashboard-lock-engaged');
+      fire('sol-dashboard-lock-engaged', pinRanOut ? shellHears : winListeners);
       sandbox.SolWrites.lock();
       await flush();
     },
@@ -284,6 +286,13 @@ function sampleEstimate(overrides) {
 }
 
 let passed = 0;
+
+let pinRanOut = false;
+// Once for "lock now", and once for a PIN whose time ran out.
+async function runLocked(name, fn) {
+  for (pinRanOut of [false, true]) await run(pinRanOut ? `${name} (the PIN's time ran out)` : name, fn);
+  pinRanOut = false;
+}
 
 async function run(name, fn) {
   try {
@@ -1540,7 +1549,7 @@ async function run(name, fn) {
 
   for (const [name, change] of Object.entries(CHANGES)) {
     for (const answered of [false, true]) {
-      await run(`a lock: ${name}, made behind it, ${answered ? 'answered there' : 'its answer lost'}`, async () => {
+      await runLocked(`a lock: ${name}, made behind it, ${answered ? 'answered there' : 'its answer lost'}`, async () => {
         const { j, h, answer, counts } = await pressed(change);
         await h.lock();
         const drawn = h.root.textContent;
@@ -1554,7 +1563,7 @@ async function run(name, fn) {
       });
     }
 
-    await run(`a lock: ${name}, made only after it`, async () => {
+    await runLocked(`a lock: ${name}, made only after it`, async () => {
       const { j, h, answer, seen, counts } = await pressed(change);
       await h.lock();
       await h.unlock();
@@ -1581,7 +1590,7 @@ async function run(name, fn) {
     });
   }
 
-  await run('a lock with nothing out: one read, and the choice and the question stay', async () => {
+  await runLocked('a lock with nothing out: one read, and the choice and the question stay', async () => {
     const j = exportJournal(readyState('full', 'exp_1'));
     const h = await open(j);
     await h.press('#exportDiscardOpenBtn');
@@ -1595,7 +1604,7 @@ async function run(name, fn) {
     h.dispose();
   });
 
-  await run('a start whose first read crosses a lock is not sent, from behind it or after it', async () => {
+  await runLocked('a start whose first read crosses a lock is not sent, from behind it or after it', async () => {
     for (const answered of ['behind it', 'after it']) {
       const j = exportJournal();
       const h = await open(j);
@@ -1612,6 +1621,48 @@ async function run(name, fn) {
       assert.strictEqual(j.sent.length, 0, answered);
       assert.ok(!h.root.querySelector('#exportPrepareBtn').hasAttribute('disabled'));
       assert.strictEqual(h.notice(), h.unsettled('not_sent'), answered);
+      h.dispose();
+    }
+  });
+
+  await run("a copy that another requester's start replaced isn't told as discarded", async () => {
+    const j = exportJournal(readyState('full', 'exp_1'));
+    const h = await open(j);
+    j.state = { ...idle, other_requester_busy: true };
+    j.mode = { status: 404, code: 'export_not_found' };
+    await h.press('#exportDiscardOpenBtn');
+    await h.press('#exportDiscardConfirmBtn');
+    assert.deepStrictEqual(j.sent, ['DELETE /app/export/api/ready/exp_1']);
+    assert.ok(!h.root.querySelector('[data-export-discarded="1"]') && !h.root.querySelector('#exportDiscardConfirmBtn'));
+    assert.ok(h.root.textContent.includes(h.sandbox.JournalI18n.render('journal.window.export.busy.other')));
+    h.dispose();
+  });
+
+  await run('a start found under way is shown though the next read fails', async () => {
+    const j = exportJournal();
+    j.mode = 'commit-lost';
+    let looks = 0;
+    const h = await open(j, { fetch: (url, init) => (j.sent.length && url.endsWith('/state') && (looks += 1) > 1 ? noAnswer() : j.fetch(url, init)) });
+    await h.press('#exportPrepareBtn');
+    await flush();
+    assert.ok(looks > 1 && j.sent.length === 1);
+    assert.ok(h.root.querySelector('#exportCancelPrepBtn') && h.notice() === '');
+    assert.strictEqual(h.poll().ms, 1000, 'and followed');
+    h.dispose();
+  });
+
+  await run('a discard refused for a download says so in the saved and the handed-off view too', async () => {
+    for (const [phase, press] of [['saved', 'cleanup-discard'], ['handed_off', 'handed-discard']]) {
+      const j = exportJournal(readyState('full', 'exp_1'));
+      const h = await open(j, { nativeHost: { version: 2, types: ['export.start', 'export.status'], send() {} } });
+      h.emitNative({ phase, export_id: 'exp_1' });
+      await flush();
+      const says = h.sandbox.JournalI18n.render('journal.window.export.ready.discard.active');
+      assert.ok(!h.root.textContent.includes(says));
+      j.mode = { status: 409, code: 'active_download_in_progress' };
+      h.root.querySelectorAll('button').find((button) => button.attrs['data-export-focus'] === press).click();
+      await flush();
+      assert.ok(j.sent.length === 1 && h.root.textContent.includes(says), phase);
       h.dispose();
     }
   });

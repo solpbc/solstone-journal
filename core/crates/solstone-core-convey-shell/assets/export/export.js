@@ -935,6 +935,12 @@
 
   // What became of a change that isn't known to be made.
   function appendNotice(doc, root, ui) {
+    if (ui.discardConflict) {
+      const conflict = el(doc, 'div', 'export-band is-warn');
+      conflict.setAttribute('role', 'alert');
+      conflict.appendChild(el(doc, 'p', null, t('journal.window.export.ready.discard.active')));
+      root.appendChild(conflict);
+    }
     if (!ui.notice) return;
     const band = el(doc, 'div', 'export-band is-warn');
     band.setAttribute('role', 'alert');
@@ -1160,12 +1166,6 @@
         root.appendChild(started);
       }
 
-      if (ui.discardConflict) {
-        const conflict = el(doc, 'div', 'export-band is-warn');
-        conflict.setAttribute('role', 'alert');
-        conflict.appendChild(el(doc, 'p', null, t('journal.window.export.ready.discard.active')));
-        root.appendChild(conflict);
-      }
       appendNotice(doc, root, ui);
 
       const hasNative = actions.hasNativeExportHost();
@@ -1923,6 +1923,7 @@
         if (ui.startingJob) return;
         const mode = ui.mode;
         let was = null;
+        let read = null;
         const shown = (state) => Boolean(was) && (state.ready?.mode === mode
           || (state.active_job?.mode === mode && (state.status === 'preparing' || state.active_job.job_id !== was.active_job?.job_id)));
         ui.startingJob = true;
@@ -1947,7 +1948,7 @@
             ui.dismissedTerminal = true;
             return null;
           },
-          check: readState,
+          check: async () => (read = await readState()),
           shown,
           ended: async (result) => {
             ui.startingJob = false;
@@ -1956,14 +1957,16 @@
               // Under way whatever becomes of the next read.
               if (result.value?.status === 'preparing') {
                 ui.state = Object.assign({}, ui.state, { status: 'preparing', active_job: { job_id: result.value.job_id, mode, phase: 'scanning' } });
+              } else if (read && shown(read) && !shown(ui.state)) {
+                ui.state = read;
               }
             } else if (result.state !== 'refused') {
               ui.notice = unsaved(result);
             }
             const again = ['saved', 'refused'].includes(result.state) && !result.there;
-            const read = again && await loadState({ authoritative: true });
+            const readAgain = again && await loadState({ authoritative: true });
             // The browser can send it twice, and the second is refused for the first's sake.
-            if (result.state === 'refused' && !(read && shown(ui.state))) ui.startError = { code: result.error.payload.code };
+            if (result.state === 'refused' && !(readAgain && shown(ui.state))) ui.startError = { code: result.error.payload.code };
             await reload();
           },
         });
@@ -2023,8 +2026,9 @@
           ui.discardConflict = false;
           ui.nativeState = null;
           // A discarded copy leaves nothing behind. One that expired, or was
-          // replaced, is gone too, and the journal says which.
-          if (!state || !shown(state) || state.status === 'idle') ui.discardedBytes = sizeBytes;
+          // replaced, is gone too, and the journal says which. One that another
+          // requester's copy replaced looks discarded but for that copy.
+          if (!state || !shown(state) || (state.status === 'idle' && !state.other_requester_busy)) ui.discardedBytes = sizeBytes;
         };
         await change(`copy:${targetId}`, `/app/export/api/ready/${encodeURIComponent(targetId)}`, { method: 'DELETE' }, {
           kind: 'discard',
