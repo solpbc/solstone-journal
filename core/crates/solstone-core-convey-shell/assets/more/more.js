@@ -214,7 +214,6 @@ const MORE_STATE_FIELDS = [
     root.innerHTML =
       `<h1>${window.JournalI18n.renderHtml('journal.window.more.page.heading.more')}</h1>` +
       `<p class="more-lede">${window.JournalI18n.renderHtml('journal.window.more.visible.text.every.view.your.journal.has.what')}</p>` +
-      '<div class="more-live" role="status" aria-live="polite"></div>' +
       `<label class="visually-hidden" for="more-filter">${window.JournalI18n.renderHtml('journal.window.more.field.label.filter.views')}</label>` +
       `<input id="more-filter" class="more-filter" type="search" placeholder="${window.JournalI18n.renderHtml('journal.window.more.field.placeholder.type.to.filter.views')}" autocomplete="off">` +
       groups +
@@ -243,14 +242,23 @@ const MORE_STATE_FIELDS = [
     if (root) syncPins(root, shell);
   }
 
-  function showSaveError(root) {
-    const live = root.querySelector('.more-live');
-    if (live) live.textContent = window.JournalI18n.render('journal.window.more.visible.text.couldn.t.save.that.try.again');
+  // On the card whose pin was pressed: the page can be scrolled far from its
+  // top. Added with its words, so a screen reader announces it.
+  function showSaveError(button) {
+    const card = button.closest('.more-card');
+    if (!card) return;
+    clearSaveError(button);
+    const line = document.createElement('p');
+    line.className = 'more-pin-error';
+    line.setAttribute('role', 'alert');
+    line.textContent = window.JournalI18n.render('journal.window.more.visible.text.couldn.t.save.that.try.again');
+    card.insertBefore(line, card.firstChild);
   }
 
-  function clearSaveError(root) {
-    const live = root.querySelector('.more-live');
-    if (live) live.textContent = '';
+  function clearSaveError(button) {
+    const card = button.closest('.more-card');
+    const line = card && card.querySelector('.more-pin-error');
+    if (line) line.remove();
   }
 
   function applyFilter(root) {
@@ -293,9 +301,11 @@ const MORE_STATE_FIELDS = [
     root.querySelectorAll('[data-pin-view]').forEach((button) => {
       ctx.on(button, 'click', async () => {
         const name = button.getAttribute('data-pin-view');
-        if (button.disabled || busy.has(name)) return;
+        if (busy.has(name)) return;
         busy.add(name);
-        button.disabled = true;
+        // Not `disabled`: that would drop the keyboard focus from the pin.
+        button.setAttribute('aria-disabled', 'true');
+        clearSaveError(button);
         const want = button.getAttribute('aria-pressed') !== 'true';
         const previous = Array.isArray(shell.pinned) ? shell.pinned.slice() : [];
         // Not the mount's signal: a write has no deadline, and leaving the
@@ -324,7 +334,6 @@ const MORE_STATE_FIELDS = [
             return;
           }
           applyPinned(root, shell, response.pinned);
-          clearSaveError(root);
           if (pinWrite === settled) pinWrite = null;
         } catch (error) {
           if (!here(ctx, root)) return;
@@ -339,11 +348,11 @@ const MORE_STATE_FIELDS = [
             applyPinned(root, shell, previous);
           }
           if (!here(ctx, root)) return;
-          showSaveError(root);
+          showSaveError(button);
           if (pinWrite === settled) pinWrite = null;
         } finally {
           busy.delete(name);
-          if (here(ctx, root)) button.disabled = false;
+          if (here(ctx, root)) button.removeAttribute('aria-disabled');
         }
       });
     });

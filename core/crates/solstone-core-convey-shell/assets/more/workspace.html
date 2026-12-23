@@ -3,25 +3,20 @@
   .more-page { max-width: 1040px; margin: 16px auto; padding: 28px 20px 40px; color: var(--ink); background: var(--panel); border-radius: 14px; }
   .more-page h1 { font-family: var(--font-display); font-weight: var(--weight-display, 700); font-size: 1.65rem; line-height: 1.15; margin: 0 0 8px; }
   .more-lede { margin: 0 0 16px; max-width: 42rem; }
-  .more-live { min-height: 1.2em; margin: 0 0 12px; }
-  .more-live:empty { min-height: 0; margin: 0; }
   .more-filter { display: block; width: 100%; max-width: 28rem; min-height: 44px; margin: 0 0 22px; padding: 10px 12px; border: 1px solid var(--hairline); border-radius: 8px; background: var(--paper); color: inherit; font: inherit; }
   .more-group { margin: 0 0 22px; }
   .more-group h2 { font-size: 1.05rem; margin: 0; }
   .more-sub { margin: 2px 0 10px; color: var(--ink-faint); }
   .more-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(240px, 1fr)); gap: 12px; }
-  .more-card { position: relative; background: var(--cream-bright); border: 1px solid var(--hairline); border-radius: 14px; }
-  .more-card-link { display: flex; flex-direction: column; gap: 6px; min-height: 100%; padding: 14px 52px 14px 14px; color: inherit; text-decoration: none; font-size: 14px; }
+  .more-card { position: relative; display: flex; flex-direction: column; background: var(--cream-bright); border: 1px solid var(--hairline); border-radius: 14px; }
+  .more-card-link { display: flex; flex-direction: column; flex: 1; gap: 6px; padding: 14px 52px 14px 14px; color: inherit; text-decoration: none; font-size: 14px; }
   .more-card-top { display: flex; align-items: center; gap: 8px; }
   .more-card-label { font-weight: 700; }
   .more-card-source { font-style: italic; }
   .more-state { color: var(--ink-faint); }
   .more-state-action { color: var(--orange-text-aa); font-weight: 600; }
   .more-pin { position: absolute; top: 6px; right: 6px; width: 44px; height: 44px; display: inline-flex; align-items: center; justify-content: center; }
-  .more-pin-button { appearance: none; border: 0; border-radius: 8px; background: transparent; color: inherit; cursor: pointer; opacity: 0; padding: 0; }
-  .more-card:hover .more-pin-button,
-  .more-card:focus-within .more-pin-button,
-  .more-pin-button[aria-pressed="true"] { opacity: 1; }
+  .more-pin-button { appearance: none; border: 0; border-radius: 8px; background: transparent; color: inherit; cursor: pointer; padding: 0; }
   .more-pin-button[aria-pressed="true"] { color: var(--orange-ink); }
   .more-pin-button[aria-pressed="true"] .more-pin-head,
   .more-pin-static .more-pin-head { fill: currentColor; }
@@ -29,8 +24,9 @@
   .more-pin-static { color: var(--orange-ink); opacity: 0.45; }
   .more-pin-button[aria-pressed="false"] { color: var(--ink-faint); }
   .more-pin svg, .more-card-icon svg { width: 22px; height: 22px; }
+  /* Beside the pin that was pressed, in the same column as the card's words. */
+  .more-pin-error { margin: 0; padding: 14px 52px 0 14px; color: var(--danger); font-size: 14px; }
   .more-empty { margin: 8px 0 0; }
-  @media (hover: none) { .more-pin-button { opacity: 1; } }
   @media (max-width: 700px) { .more-grid { grid-template-columns: 1fr; } .more-page { margin: 8px; padding: 20px 16px 32px; } .more-pin { display: none; } .more-card-link { padding-right: 14px; } }
 </style>
 <main id="more-root" class="more-page" tabindex="-1"></main>
