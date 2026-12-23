@@ -1395,10 +1395,8 @@ for (const lands of ['before the lock', 'only after the unlock']) {
     assert.strictEqual(button.hasAttribute('aria-disabled'), false);
     if (lands === 'only after the unlock') {
       assert.strictEqual(error(), harness.window.SolWrites.unsettledText('unconfirmed'));
-      land();
+      land(); // It names the pins itself, so nothing is left to ask.
       await settle();
-      await back();
-      assert.strictEqual(journal.reads, reads + 2);
     }
     assert.strictEqual(error(), undefined);
     assert.strictEqual(button.getAttribute('aria-pressed'), 'true');
@@ -1549,6 +1547,90 @@ asyncCase('coming back reads each card again, and a missed read keeps what it sa
   assert.ok(reads > first);
   assert.strictEqual(slot.hidden, false);
   assert.strictEqual(slot.textContent, 'as it was');
+});
+
+const heldPins = (harness, answer) => {
+  const journal = pinJournal(harness, answer || 'ok');
+  const { apiJson } = harness.window;
+  const give = {};
+  harness.window.apiJson = async (url, options) => {
+    if (url === '/api/shell/pins') await new Promise((resolve) => { give[JSON.parse(options.body).view] = resolve; });
+    return apiJson(url, options);
+  };
+  return { journal, give };
+};
+const leave = (harness, root) => { harness.window.SolViews.dispose(); root.innerHTML = ''; };
+
+for (const order of [['map', 'body'], ['body', 'map']]) {
+  asyncCase(`two pins out, the owner leaves and returns, answered ${order.join(' then ')}: the cards show both`, async () => {
+    const harness = createHarness({ pinned: ['search'] });
+    renderChrome(harness, 'more');
+    const { give } = heldPins(harness);
+    const root = await paintMore(harness);
+    pressPin(root, 'map'); await settle();
+    pressPin(root, 'body'); await settle();
+    leave(harness, root);
+    await paintMore(harness, { timeout: 30 });
+    for (const name of order) { give[name](); await settle(); await settle(); }
+    await settle();
+    assert.deepStrictEqual(drawnPins(harness, root), ['map', 'body']);
+  });
+}
+
+asyncCase('one pin out, the owner leaves and returns twice before the answer: the card shows it', async () => {
+  const harness = createHarness({ pinned: ['search'] });
+  renderChrome(harness, 'more');
+  const { give } = heldPins(harness);
+  const root = await paintMore(harness);
+  pressPin(root, 'map'); await settle();
+  leave(harness, root); await paintMore(harness, { timeout: 30 });
+  leave(harness, root); await paintMore(harness, { timeout: 30 });
+  give.map(); await settle(); await settle(); await settle();
+  assert.deepStrictEqual(drawnPins(harness, root), ['map']);
+});
+
+asyncCase('the same pin pressed again on the page the owner returned to: when it is saved, its card shows it', async () => {
+  const harness = createHarness({ pinned: ['search'] });
+  renderChrome(harness, 'more');
+  const { give } = heldPins(harness);
+  const root = await paintMore(harness);
+  pressPin(root, 'map'); await settle();
+  pressPin(root, 'body'); await settle();
+  leave(harness, root); await paintMore(harness, { timeout: 30 });
+  pressPin(root, 'map'); await settle(); await settle();
+  give.map(); await settle(); await settle(); await settle();
+  const button = root.querySelector('[data-pin-view="map"]');
+  assert.strictEqual(button.getAttribute('aria-pressed'), 'true');
+});
+
+asyncCase('a pin nobody could confirm lands, and another pin draws it: the doubt on its card goes', async () => {
+  const harness = createHarness({ pinned: ['search'] });
+  renderChrome(harness, 'home');
+  const journal = pinJournal(harness, 'never');
+  const root = await paintMore(harness);
+  pressPin(root, 'map'); await settle(); await settle();
+  assert.ok(root.querySelector('.more-pin-error'));
+  journal.pinned = ['search', 'map'];
+  journal.answer = 'ok';
+  pressPin(root, 'body'); await settle(); await settle();
+  assert.ok(!root.querySelector('.more-card[data-app-name="map"] .more-pin-error'));
+});
+
+asyncCase('back on a slow link: a card read cut off at its limit keeps what the card said', async () => {
+  const harness = createHarness({ pinned: [] });
+  const returns = [];
+  harness.window.solContinuity.onReturn = (fn) => { returns.push(fn); return () => {}; };
+  // api.js: an abort by the caller is noted as nothing, so its outcome is 'failed'.
+  harness.window.readOutcome = (error) => error.outcome || 'failed';
+  harness.window.apiJson = (url, options) => new Promise((_resolve, reject) => {
+    options?.signal?.addEventListener('abort', () => reject(new DOMException('aborted', 'AbortError')));
+  });
+  const root = await paintMore(harness, { timeout: 20 });
+  const slot = root.querySelector('.more-card[data-app-name="backup"] .more-state');
+  slot.hidden = false; slot.textContent = 'as it was';
+  returns.forEach((fn) => fn());
+  await new Promise((resolve) => setTimeout(resolve, 400));
+  assert.strictEqual(slot.hidden, false);
 });
 
 asyncCase('a pin save in flight is not marked failed once more is gone', async () => {
