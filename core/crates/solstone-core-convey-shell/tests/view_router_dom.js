@@ -89,6 +89,7 @@ function makeServer() {
       const call = {
         url: url.pathname + url.search,
         method: String(init.method || 'GET').toUpperCase(),
+        cache: init.cache,
         aborted: false,
         settled: false,
         respond(status, text = '', headers = {}) {
@@ -4967,6 +4968,48 @@ asyncCase('scripts: a view script that has loaded keeps no listener, so it keeps
   assert.ok(scripts.length >= 2, 'home\'s and transcripts\' code stay in the head');
   for (const node of scripts) {
     assert.strictEqual(node.listenerCount(), 0, `${node.getAttribute('src')} keeps no listener`);
+  }
+});
+
+asyncCase('scripts: a view\'s file that arrives broken, cut short or empty is asked for again, past the browser\'s cache', async () => {
+  const code = VIEW_CODE['/t/transcripts.js'];
+  for (const broken of ['window.half = (function () {', '']) {
+    const page = makePage();
+    page.answerAll();
+    answerDays(page);
+    await page.boot('home');
+    const askedAgain = () => page.server.of('/t/transcripts.js').filter((call) => call.cache === 'reload').length;
+    const draft = page.document.createElement('input');
+    page.main().appendChild(draft);
+    draft.value = 'half a thought';
+    VIEW_CODE['/t/transcripts.js'] = broken;
+    try {
+      page.window.solRouter.navigate('/app/transcripts/20260101');
+      await page.clock.advance(3000);
+      assert.strictEqual(page.notice().getAttribute('data-kind'), 'failed');
+      assert.strictEqual(askedAgain(), 0);
+      // Still broken: the owner can go on trying.
+      page.server.answers.set('/t/transcripts.js', (call) => call.respond(200, broken));
+      page.pressNotice('try again');
+      await page.clock.advance(3000);
+      assert.strictEqual(page.notice().getAttribute('data-kind'), 'failed');
+      assert.strictEqual(askedAgain(), 1);
+      VIEW_CODE['/t/transcripts.js'] = code;
+      page.pressNotice('try again');
+      await page.clock.advance(3000);
+    } finally {
+      VIEW_CODE['/t/transcripts.js'] = code;
+    }
+    assert.ok(page.view('transcripts'), 'mended, it opens');
+    assert.strictEqual(askedAgain(), 2);
+    assert.strictEqual(draft.value, 'half a thought');
+    assert.deepStrictEqual([page.record.assigned, page.record.reloads], [[], []]);
+    // From here on it is kept, as any view's is.
+    page.click('/app/home/');
+    await page.clock.advance(1000);
+    page.window.solRouter.navigate('/app/transcripts/20260101');
+    await page.clock.advance(1000);
+    assert.strictEqual(askedAgain(), 2);
   }
 });
 

@@ -297,6 +297,10 @@
   // scripts run once in the life of the page, before its markup goes in, and
   // stay in the head. The view itself starts when it is mounted.
   const ranScripts = new Set();
+  // The files of a view that didn't register. One of them was no good, which the
+  // browser reports as loaded and may keep, so the next try asks the journal.
+  const badFiles = new Set();
+  const scriptKey = (script) => script.getAttribute('src') || script.textContent;
 
   // Whether an error event came from this script's own file.
   function ranFrom(script, event) {
@@ -310,8 +314,12 @@
   async function runContractScripts(fragment, chain, path) {
     for (const script of Array.from(fragment.querySelectorAll('script'))) {
       if (!scriptRunsHere(script, path)) continue;
-      const key = script.getAttribute('src') || script.textContent;
+      const key = scriptKey(script);
       if (ranScripts.has(key)) continue;
+      if (badFiles.has(key)) {
+        const fresh = await window.boundedRequest(key, { cache: 'reload', credentials: 'same-origin' });
+        await fresh.readText();
+      }
       const place = document.createElement('template');
       document.head.appendChild(place);
       // A script that draws text as it runs stops at a missing message before
@@ -472,6 +480,9 @@
     await runContractScripts(fragment, chain, path);
     if (signal?.aborted) return null;
     if (!window.SolViews.registered(appName)) {
+      for (const script of fragment.querySelectorAll('script')) {
+        if (ranScripts.delete(scriptKey(script)) && script.getAttribute('src')) badFiles.add(scriptKey(script));
+      }
       throw new Error(`View ${appName} didn't register`);
     }
     return fragment;
