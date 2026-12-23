@@ -31,9 +31,11 @@
 <div class="atmo" id="atmosphere-view"><p role="status">{{journal.window.atmosphere.loading}}</p></div>
 <script>
 (() => {
+  const base = '/app/atmosphere/api/';
+  const stateUrl = base + 'state';
+
   function mount(ctx) {
     const view = document.getElementById('atmosphere-view');
-    const base = '/app/atmosphere/api/';
     const sharing = '/app/experiences/?atmosphere=signin';
     const portal = 'https://services.solstone.app/services/solstone-me';
     const t = (key, args = {}) => window.JournalI18n.render('journal.window.atmosphere.' + key.replaceAll('_','.'), Object.entries(args));
@@ -43,7 +45,15 @@
       parent.appendChild(node);
       return node;
     };
-    let state, draft, busy = false, ready = false, note, alert, poll;
+    let state, draft = {label:''}, busy = false, ready = false, note, alert;
+    let stopWaiting = null; // ends the page that waits for an approval
+    let quiet = false;      // a redraw nobody asked for, which leaves focus alone
+    let drawn = '';         // the state the overview shows
+    let snapshot = '';      // the last backup saved here, which no read lists
+    let returned = false;   // the page was out of use, and what it shows may be old
+    let fresh = false;      // the state has been asked for since then
+    let looking = false;
+    let known = false;      // what is drawn next was just read
     const text = (key, args, parent) => el('p', t(key, args), parent);
     const heading = (key, args, parent) => el('h2', t(key,args), parent);
     const section = (key, args) => { const s = el('section'); heading(key, args, s); return s; };
@@ -87,23 +97,141 @@
     };
     function page(key, args) {
       if (ctx.disposed) return;
-      if (poll) ctx.clearTimeout(poll);
+      stopWaiting?.();
+      stopWaiting = null;
+      const held = view.contains(document.activeElement);
       view.replaceChildren();
       const title = el('h1',t(key,args));
       title.tabIndex = -1;
-      if (ready) title.focus();
+      if (ready && (!quiet || held)) title.focus({preventScroll:quiet});
       note = el('div');
       note.setAttribute('role','status');
       alert = el('div');
       alert.tabIndex = -1;
     }
-    const request = (action, body = {}) => ctx.read(base+'action', {
-      method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({...body, action})
-    });
-    const status = async () => { state = await ctx.read(base+'state',ready ? {fresh:true} : {}); };
-    function problem(err) {
-      const code = err.reasonCode || err.reason_code;
-      const key = ({
+    const posted = (body) => ({method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)});
+    // What saves nothing the owner has to know about. Changes go through `commit`.
+    const request = async (action, body = {}) => noted(action, await ctx.read(base+'action', posted({...body, action})));
+    const approval = async () => noted('enable', await ctx.read(base+'enable',{fresh:true}));
+    // An answer older than one already here says nothing.
+    let asked = 0, answered = 0;
+    async function status() {
+      const mine = ++asked;
+      fresh = !window.solContinuity.resting();
+      const now = await ctx.read(stateUrl,ready ? {fresh:true} : {}).catch(err => { fresh = false; throw err; });
+      if (mine > answered) { answered = mine; state = now; }
+      return noted('state', now);
+    }
+    // The state right before a change goes. It is answered also when the owner
+    // has left, so that the press ends in words.
+    const before = () => window.SolWrites.page().read(stateUrl,{fresh:true,scope:'shell',noAuthRedirect:true});
+    // Changes the owner was told couldn't be confirmed, by subject. Each is
+    // looked for until a read of any kind shows it.
+    const doubts = new Map();
+    function noted(from, now) {
+      doubts.forEach((doubt, subject) => {
+        if (doubt.from !== from || !doubt.shown(now)) return;
+        window.SolWrites.settled(ctx, subject);
+        doubt.found(now, from === 'state');
+      });
+      return now;
+    }
+
+    // One change, sent once. The journal answers every error with a 409,
+    // before a change or after it, so few codes say that nothing was done:
+    // these two, which leave the page as it is, and what `early` lists. The
+    // saved state tells the rest: `read` asks for it, `from` names it, and
+    // `shown` says whether it holds the change. What was there already is no
+    // proof, so `first` reads that right before the change goes, for `shown` to
+    // compare with, and `stop` says when it mustn't go. Resolves with the reply,
+    // or with what `made` takes from that read, and with the reason the journal
+    // gave if it then failed. `earlier` is a press that sent nothing because the
+    // one before it was done after all; with `again` it goes then. `saved` draws
+    // a change that is only known to be done once this has thrown. Throws what
+    // the owner has to read.
+    async function commit({subject, url = base+'action', body, intent = JSON.stringify(body), read = status, from = 'state', shown = null, first = null, stop = () => false, made = () => ({}), saved = () => {}, late = ended => told(subject,ended,saved), again = false, early = [], ...act}) {
+      if (ctx.disposed) {
+        window.AppServices.notifications.show({icon:'triangle-alert',title:window.SolWrites.unsettledText('not_sent'),action:'/app/atmosphere/'});
+        throw {dropped:true, untouched:true};
+      }
+      let now, was = null, began = false, went = false, over = false, reason = null;
+      // Never behind a lock, nor once the press has ended, as it does when the
+      // owner leaves.
+      const tooLate = () => over || window.solDashboardLock?.covered === true;
+      const holds = found => (!first || was !== null) && shown(found, was) === true;
+      const send = async () => {
+        began = true;
+        if (first) {
+          was = await first().catch(() => null);
+          if (!was || tooLate() || stop(was)) {
+            throw new window.ApiError({status:0, url, reasonCode:'not_sent', serverMessage:window.SolWrites.unsettledText('not_sent')});
+          }
+        }
+        went = true;
+        doubts.delete(subject);
+        return ctx.read(url, {...posted(body), noAuthRedirect:true}).catch(err => { reason = err; throw err; });
+      };
+      const settle = () => window.SolWrites.settle(ctx, {
+        ...act,
+        subject,
+        intent,
+        refused: ['host_required','not_sent',...early],
+        ...(shown ? {shown:holds, check: async () => { now = await read(); return now; }} : {}),
+        late,
+        send,
+      });
+      let result = await settle();
+      if (again && result.earlier && !ctx.disposed) result = await settle();
+      over = true;
+      const {state:ended, value, error, earlier} = result;
+      if (ended === 'dropped') throw {dropped:true, untouched:true};
+      // The browser can send a request twice, and the second copy finds the
+      // journal busy with the first. So that is no refusal, and nothing is
+      // wrong with a change that is there.
+      const waits = error?.reasonCode === 'busy';
+      if (ended === 'saved') return {reply: value ?? made(now), reason: reason?.reasonCode === 'busy' ? null : reason, earlier};
+      if (began && !went) throw unsent({untouched:!was || !stop(was), was});
+      if (ended === 'refused' || ended === 'denied') throw Object.assign(error, {untouched:!early.includes(error.reasonCode)});
+      if (ended === 'unconfirmed' && went && shown) {
+        doubts.set(subject, {from, read, shown:holds, found:(seen,known) => told(subject,{state:'saved',value:made(seen)},saved,known)});
+      }
+      throw Object.assign(new Error(ended), {unsettled:ended, subject, reasonCode:error?.reasonCode, untouched:waits});
+    }
+    const unsent = more => Object.assign(new Error('not_sent'), {unsettled:'not_sent'}, more);
+    // How a change ended after all, once the owner was told that nobody knew. It
+    // waits for what the owner is doing by then. Drawn as it is for any other
+    // press, but only over the words that said so: an owner who has gone on, or
+    // is writing something, isn't taken away from it.
+    const owed = [];
+    function told(subject, ended, saved, read = false) {
+      doubts.delete(subject);
+      if (busy || looking) { owed.push(again => told(subject,ended,saved,read || again)); return; }
+      const held = document.activeElement;
+      const here = alert.dataset.subject === subject;
+      const done = ended.state === 'saved';
+      if (done && !here) { if (!read) look(); else if (untended()) redraw(); return; }
+      quiet = !alert.contains(held);
+      run(async () => {
+        if (done && !(view.contains(held) && held.tagName === 'INPUT')) { known = read; return saved({reply:ended.value}); }
+        await recheck();
+        if (!done) throw ended.error;
+      }).finally(() => { quiet = false; });
+    }
+    // It may have been done in part, so what is saved is drawn before the reason.
+    async function failed(err) {
+      if (!err.untouched && await status().then(() => true, () => false)) home();
+      throw err;
+    }
+    // It is done, and `left` is what is known of it if this read isn't answered.
+    // What the journal then found wrong is still so.
+    async function done(left, reason) {
+      if (!known) try { await status(); } catch (_) { state = {...state, ...left}; }
+      known = false;
+      home();
+      if (reasonKey(reason)) throw reason;
+    }
+
+    const reasonKey = (err) => ({
         unavailable:'handle.state.unavailable',invalid_name:'handle.state.invalid',invalid_domain:'invalid.domain',
         needs_subscription:'overview.endpoint.lapsed.detail', outside_wrong_certificate:'reach.tunnel.wrong_cert',
         outside_wrong_listener:'reach.tunnel.unreachable',outside_unreachable:'reach.tunnel.unreachable',
@@ -111,22 +239,33 @@
         stale:'expired',attempt_expired:'expired', review_unavailable:'handle.state.review_unavailable',
         confirm_journal_recovery_key:'verify.key',rate_limited:'wait',start_pending:'wait',busy:'wait',
         endpoint_pending:'wait',endpoint_unavailable:'wait',host_required:'entry.remote.notice'
-      })[code] || 'failed';
+      })[err?.reasonCode || err?.reason_code];
+    function problem(err) {
+      // The page of a retired server says all there is to say.
+      if (state?.retired || err.dropped) return;
+      const key = reasonKey(err) || (err.unsettled && !err.reasonCode ? '' : 'failed');
       const args = key === 'handle.state.unavailable' || key === 'handle.state.review_unavailable'
         ? {handle:draft.label+'.solstone.me'} : key.startsWith('reach.tunnel.') ? {tunnel_host:draft.host}
         : key === 'dns.status.not_found' ? {domain:draft.label} : {};
       alert.setAttribute('role','alert');
-      alert.textContent = t(key,args);
-      if (code === 'needs_subscription') link('overview.endpoint.lapsed.cta',portal,el('div',undefined,alert));
-      button('refresh',refresh,alert);
-      alert.focus();
+      alert.dataset.subject = err.unsettled === 'unconfirmed' ? err.subject : '';
+      alert.textContent = key ? t(key,args) : window.SolWrites.unsettledText(err.unsettled);
+      if (err.reasonCode === 'needs_subscription') link('overview.endpoint.lapsed.cta',portal,el('div',undefined,alert));
+      button('refresh',recheck,alert);
+      if (!quiet) alert.focus();
+    }
+    function settleAlert() {
+      if (!alert) return;
+      alert.replaceChildren();
+      alert.removeAttribute('role');
+      alert.dataset.subject = '';
     }
     async function run(action) {
       if (busy || ctx.disposed) return;
       busy = true;
       const old = note;
       if (old) old.textContent=t('loading');
-      if (alert) { alert.replaceChildren(); alert.removeAttribute('role'); }
+      settleAlert();
       view.querySelectorAll('button').forEach(b => b.disabled = true);
       try { await action(); }
       catch (err) { if (!ctx.disposed) problem(err); }
@@ -134,14 +273,26 @@
         busy = false;
         if (note === old && old && old.textContent===t('loading')) old.textContent='';
         view.querySelectorAll('button').forEach(b => b.disabled = false);
+        known = false;
+        if (owed.length) owed.shift()();
+        else if (returned) look();
       }
     }
     async function refresh() {
       await status();
       if (!ctx.disposed) home();
     }
+    // "check again" beside an error. A step the owner is in the middle of stays
+    // as they left it, unless there is another server now, or none any more.
+    async function recheck() {
+      const before = state;
+      await status();
+      if (ctx.disposed) return;
+      if (!before || state.retired || state.host !== before.host || view.querySelector('[data-overview]')) home();
+      else if (!quiet && !view.contains(document.activeElement)) view.querySelector('h1')?.focus();
+    }
     function home() {
-      draft = {ingress:'', host:'', kind:'default', label:'', purpose:'create'};
+      draft = {ingress:'', host:'', kind:'default', label:'', purpose:'create', email:draft.email};
       if (state.retired) { page('page.title');text('detach.receipt');return; }
       if (state.host) return overview();
       page('page.title');
@@ -204,23 +355,45 @@
         draft.ingress='';draft.host=reply.host;choose();
       }catch(e){
         if (!['invalid_token','identity_unavailable'].includes(e.reasonCode)) throw e;
-        const start=await ctx.read(base+'enable',{method:'POST',headers:{'Content-Type':'application/json'},body:'{}'});
-        waiting(start.operation);
+        const open = now => ['starting','waiting'].includes(now?.operation?.phase);
+        // One already open is as good as a new one, and its link is there.
+        const saved = ({reply}) => waiting(reply.operation);
+        saved(await commit({
+          subject:'approval', kind:'approve', url:base+'enable', body:{},
+          read:approval, from:'enable', shown:open, made:now => now, saved,
+        }));
       }
     }
     function waiting(op){
       page('reach.sme.waiting.title');
       text('reach.sme.waiting.body');
-      if (op?.portal_url && new URL(op.portal_url).protocol==='https:')link('reach.sme.waiting.open',op.portal_url);
-      button('entry.back',home);
-      const check=async()=>{
-        const {operation}=await ctx.read(base+'enable',{fresh:true});
-        if (operation?.phase==='enabled') {
-          const reply=await request('address');draft.ingress='';draft.host=reply.host;choose();
-        } else if (['starting','waiting'].includes(operation?.phase)) poll=ctx.setTimeout(()=>run(check),2500);
-        else {reach();note.textContent=t('reach.sme.notyet');}
+      const place=el('div');
+      // An approval that is only starting has its address a moment later.
+      const offer=operation=>{
+        const url=operation?.portal_url;
+        if (url && !place.firstElementChild && new URL(url).protocol==='https:')link('reach.sme.waiting.open',url,place);
       };
-      poll=ctx.setTimeout(()=>run(check),2500);
+      offer(op);
+      button('entry.back',home);
+      let asking=false;
+      const stop=ctx.visibleInterval(async()=>{
+        if (asking) return;
+        asking=true;
+        let next=null;
+        try {
+          const {operation}=await approval();
+          offer(operation);
+          if (operation?.phase==='enabled') {
+            const reply=await request('address');
+            next=()=>{draft.ingress='';draft.host=reply.host;choose();};
+          } else if (!['starting','waiting'].includes(operation?.phase)) next=()=>{reach();note.textContent=t('reach.sme.notyet');};
+        } catch(err) {
+          // With no answer the next round asks again.
+          if (window.readOutcome(err)!=='transient' && err?.status!==undefined) next=()=>{reach();problem(err);};
+        } finally { asking=false; }
+        if (next && stopWaiting===stop && !busy && !ctx.disposed) next();
+      },2500);
+      stopWaiting=stop;
     }
 
     function choose(){
@@ -258,9 +431,16 @@
               why.maxLength=1800;
               button('handle.review.cta',async()=>{
                 if(!why.reportValidity())return;
-                const receipt=await request('review',{...lookup,reason:why.value});
-                info.replaceChildren();
-                text('review.sent',{ticket:receipt.ticket,deadline:new Date(receipt.expires).toLocaleString(window.JournalI18n.formatLocale)},info);
+                const receipt=({reply:{ticket,expires}})=>{
+                  info.replaceChildren();
+                  text('review.sent',{ticket,deadline:new Date(expires).toLocaleString(window.JournalI18n.formatLocale)},info);
+                };
+                receipt(await commit({
+                  subject:'review:'+lookup.label, kind:'review', body:{...lookup,reason:why.value,action:'review'},
+                  read:()=>request('lookup',lookup), from:'lookup', shown:now=>now?.handle===handle && now.state==='review' && Boolean(now.ticket), made:now=>now,
+                  // One request is open for a name, whoever made it and whatever it says.
+                  first:()=>request('lookup',lookup), stop:was=>Boolean(was.ticket), saved:receipt,
+                }).catch(err=>{if(err.was?.ticket)receipt({reply:err.was});throw err;}));
               },info);
             }
           }else{
@@ -298,10 +478,48 @@
       button('refresh',async()=>{await status();if(state.host)return home();return draft.purpose==='restore'?restore():select(draft.kind,draft.label);});
       button('confirm.cta.back',home);
     }
+    const subjectOf=({purpose,handle})=>purpose==='withdraw'?'name:'+handle:'account';
+    // What the saved state shows once a plan has been carried out, and didn't
+    // right before. A second move into the same server looks like the first, so
+    // only its reply can tell.
+    const shows={
+      create:({kind,handle})=>(now,was)=>!was.identity&&Boolean(now.identity)&&(kind==='default'||(!now.pending&&now.identity.handle===handle)),
+      move:({host})=>(now,was)=>!was.host&&now.host===host&&now.running===true,
+      change:({handle})=>{
+        const has=one=>!one.pending&&one.identity?.handle===handle;
+        return (now,was)=>!has(was)&&has(now);
+      },
+      detach:()=>now=>now.retired===true,
+      // A name that is given up goes away, or is being taken down. Under another
+      // attempt, or on its way to being used, something else was done with it.
+      withdraw:({handle,attempt})=>now=>{
+        const row=namedRow(now,handle);
+        return Array.isArray(now?.handles)&&(!row||(row.attempt===attempt&&row.state==='retiring'));
+      },
+    };
+    const namedRow=(list,handle)=>list?.handles?.find(row=>row.label+'.solstone.me'===handle);
+    async function carryOut(approval,agreed,password,saved){
+      const {plan}=approval;
+      const named=plan.purpose==='withdraw';
+      const gone=named||plan.purpose==='detach';
+      return commit({
+        subject:subjectOf(plan), kind:plan.purpose, limitMs:120000,
+        body:{...approval,...agreed,password,action:'confirm'},
+        // It is kept for as long as the change is open, so without the password.
+        intent:JSON.stringify({...approval,...agreed}),
+        shown:shows[plan.purpose](plan), saved,
+        ...(gone?{}:{first:before}),
+        ...(named?{read:()=>request('names'),from:'names',made:now=>({state:namedRow(now,plan.handle)?.state==='retiring'?'cleanup_pending':'withdrawn'})}:{}),
+      });
+    }
     async function preview(){
       const approval=await request('preview',draft);
       const {plan}=approval;
       const {host,handle,purpose,kind}=plan;
+      // The journal takes each approval once and a new one ends the last, so
+      // whatever became of that one, it can't be carried out any more.
+      window.SolWrites.settled(ctx,subjectOf(plan));
+      doubts.delete(subjectOf(plan));
       if(purpose==='withdraw' || purpose==='detach')return destructive(purpose,approval);
       const own=!!plan.ingress;
       const change=purpose==='change';
@@ -344,13 +562,25 @@
       const submit=change?'change_handle.cta.apply':move?'confirm.cta.migrate':kind==='chosen'?'confirm.cta.create_managed':kind==='domain'?'confirm.cta.create_custom':'confirm.cta.create_default';
       button(submit,async()=>{
         if([consent,name,pw].some(i=>i&&!i.reportValidity()))return;
-        const body={...approval,consent:!consent||consent.checked,name_consent:!!name?.checked,password:pw?.value};
-        if(pw)pw.value='';
+        const had=JSON.stringify(state);
+        const saved=async({reply,reason})=>{
+          await done({host,managed:true,paused:false,plan,...(change?{pending:false,identity:{...state.identity,handle}}:{running:null})},reason);
+          if(reply.invite)arrival(reply.invite);
+        };
         let result;
-        try{result=await request('confirm',body);}
-        catch(err){await refresh();throw err;}
-        await refresh();
-        if(result.invite)arrival(result.invite);
+        try{result=await carryOut(approval,{consent:!consent||consent.checked,name_consent:!!name?.checked},pw?.value,saved);}
+        catch(err){
+          if(err.untouched)throw err;
+          await status().catch(()=>{});
+          // The approval is spent. With nothing of it saved, the step before it
+          // still has all that was typed; otherwise the server's page says what
+          // is left to do.
+          if(had!==JSON.stringify(state))home();
+          else if(purpose==='create')await select(draft.kind,draft.label);
+          else choose();
+          throw err;
+        }
+        await saved(result);
       },view,'primary',change?{new_handle:handle}:kind==='chosen'&&!move?{handle}:{});
       button('confirm.cta.back',choose);
     }
@@ -393,12 +623,31 @@
       button(key+'.confirm.keep',home,view,'',purpose==='withdraw'?{handle}:{});
       button(key+'.confirm.commit',async()=>{
         if(typed && typed.value.trim().replace(/^@/,'')!==handle){typed.setCustomValidity(t('mismatch'));typed.reportValidity();typed.oninput=()=>typed.setCustomValidity('');return;}
-        const reply=purpose==='stop'?await request('pause',{host:state.host}):
-          await request('confirm',{...approval,consent:true,name_consent:true});
-        await refresh();
-        note.textContent=reply.state==='cleanup_pending'?t('cleanup'):t(key+'.receipt',purpose==='withdraw'?{handle}:{});
+        const saved=async({reply})=>{
+          await done(purpose==='stop'?{paused:true,running:false}:purpose==='detach'?{retired:true}:{cleanup:reply.state==='cleanup_pending'});
+          note.textContent=reply.state==='cleanup_pending'?t('cleanup'):t(key+'.receipt',purpose==='withdraw'?{handle}:{});
+        };
+        await saved(await (purpose==='stop'?serve('pause',saved):carryOut(approval,{consent:true,name_consent:true},undefined,saved)).catch(failed));
       },view,'danger',purpose==='withdraw'?{handle}:{});
       if(typed)el('code',handle);
+    }
+    // Serving is one setting, and a check of it can be made any number of times.
+    function serve(action,saved){
+      const verify=action==='verify';
+      return commit({
+        subject:verify?'reach':'server', kind:verify?'verify':'serving', repeatable:true, body:{host:state.host,action}, saved,
+        // An earlier check that was made after all isn't the one asked for now.
+        ...(verify?{first:before,again:true}:{}),
+        shown:{
+          pause:now=>now.paused===true&&now.running===false,
+          resume:now=>now.paused===false&&now.running===true,
+          verify:(now,was)=>now.checked>(was.checked||0),
+        }[action],
+      });
+    }
+    async function served(action){
+      const saved=({reason})=>done(action==='resume'?{paused:false,running:true}:{},reason);
+      await saved(await serve(action,saved).catch(failed));
     }
     function restore(){
       page('backup.restore.title');text('backup.restore.desc');
@@ -406,15 +655,21 @@
       const file=input('restore.file','file');
       button('backup.restore.cta',async()=>{
         if(!file.reportValidity())return;
-        await request('restore',{host:draft.host,ingress:draft.ingress,file:file.value.trim()});
-        await refresh();
+        const {host,ingress}=draft;
+        const saved=({reason})=>done({host,managed:true,running:null},reason);
+        await saved(await commit({
+          subject:'restore', kind:'restore', limitMs:300000, body:{host,ingress,file:file.value.trim(),action:'restore'},
+          // Only an empty place takes one, so a server that is there by now is shown.
+          first:before, stop:was=>Boolean(was.host), shown:now=>now.host===host, saved,
+        }).catch(err=>{if(err.was?.host)return failed(err);throw err;}));
       });
       button('confirm.cta.back',home);
     }
 
     function overview(){
       const {host,identity,plan,running,verified}=state;
-      draft={host,ingress:plan?.ingress||'',purpose:plan?.purpose||'create',kind:plan?.kind||'default',label:''};
+      drawn=JSON.stringify(state);
+      draft={host,ingress:plan?.ingress||'',purpose:plan?.purpose||'create',kind:plan?.kind||'default',label:'',email:draft.email};
       if(plan?.kind==='chosen')draft.label=plan.handle.split('.')[0];
       if(plan?.kind==='domain')draft.label=plan.handle;
       const transfer=identity?.transfer;
@@ -457,10 +712,10 @@
         return;
       }
       if(running){
-        button('verify',async()=>{await request('verify',{host});await refresh();},server);
+        button('verify',()=>served('verify'),server);
         button('stop.button',()=>destructive('stop'),server);
       }else{
-        button('start.button',async()=>{await request('resume',{host});await refresh();},server,'primary');
+        button('start.button',()=>served('resume'),server,'primary');
       }
       if(!state.confirmed) {button('reckey.step.title',keyGate);return;}
       if(migration){
@@ -530,26 +785,78 @@
         }
       }else text('inactive');
       const backup=section('backup.snapshot.title');
+      backup.dataset.backup='';
       text('backup.snapshot.desc',{},backup);
       if(running)text('backup.snapshot.pause_note',{},backup);
       button('backup.snapshot.cta',async()=>{
-        const {file}=await request('snapshot',{host});
-        text('saved',{file},backup);
+        // No read lists the backups, so only the reply can say that one is saved.
+        const {reply,earlier}=await commit({
+          subject:'backup', kind:'backup', limitMs:300000, body:{host,action:'snapshot'}, early:['stale'],
+          late:ended=>{if(ended.state==='saved')showSaved(ended.value.file);told('backup',ended,()=>{});},
+        }).catch(failed);
+        showSaved(reply.file);
+        // That is the one from before, and no other was made now.
+        if(earlier)throw unsent({untouched:true});
       },backup);
+      showSaved();
       if(!running&&state.paused) button('detach.button',()=>{draft.purpose='detach';draft.kind='default';return preview();},view,'danger');
     }
+    // The owner copies this name somewhere, so it stays through every redraw.
+    function showSaved(file=snapshot){
+      snapshot=file;
+      const backup=view.querySelector('[data-backup]');
+      if(!snapshot||!backup)return;
+      backup.querySelector('[data-saved]')?.remove();
+      text('saved',{file:snapshot},backup).dataset.saved='';
+    }
     page('page.title');
-    ctx.visibleInterval?.(()=>{
-      if (!busy && state?.host && view.querySelector('[data-overview]') && !view.querySelector('input:focus,button:focus,details[open]')){
-        const before=JSON.stringify(state);
-        status().then(()=>{if(!ctx.disposed&&!busy&&view.querySelector('[data-overview]')&&before!==JSON.stringify(state))home();}).catch(()=>{});
-      }
-    },30000);
+    const overviewShows=()=>Boolean(view.querySelector('[data-overview]'));
+    // Whether the overview shows and nobody is in the middle of something there.
+    const untended=()=>{
+      const held=document.activeElement;
+      return !ctx.disposed && !alert.hasAttribute('role') && overviewShows() && !view.querySelector('details[open]')
+        && (!view.contains(held) || held===view.querySelector('h1'));
+    };
+    function redraw(){
+      if (drawn===JSON.stringify(state)) return;
+      // What the owner still has to read stays.
+      const said=alert;
+      quiet=true;
+      try { home(); } finally { quiet=false; }
+      if (said.hasAttribute('role')) { alert.replaceWith(said); alert=said; }
+    }
+    // Reads again what the page shows, and what couldn't be confirmed, each
+    // once. On a return that is so on every step, unless a change that ended
+    // with the return has just read it. A step stays as the owner left it,
+    // unless there is another server now, or none any more.
+    async function look(){
+      if (busy || looking || ctx.disposed) return;
+      const back=returned, before=state;
+      returned=false;
+      const reads=Array.from(doubts.values()).filter(({from})=>from!=='state').map(({read})=>read);
+      const doubted=Array.from(doubts.values()).some(({from})=>from==='state');
+      const wanted=back?!fresh:doubted || untended();
+      if (wanted) reads.push(status);
+      looking=true;
+      for (const read of reads) await read().catch(()=>{});
+      looking=false;
+      if (busy || ctx.disposed) return;
+      if (owed.length) { owed.shift()(wanted || back); return; }
+      if (!wanted || !state) return;
+      if (overviewShows() ? untended() || (back && !view.querySelector('details[open]')) : back && (state.retired || state.host!==before?.host)) redraw();
+    }
+    // Before the interval, whose own look at a return this is for.
+    const stopRest=window.solContinuity.onReturn(()=>{},{onRest:()=>{fresh=false;}});
+    ctx.signal.addEventListener('abort',stopRest,{once:true});
+    ctx.onReturn(()=>{returned=true;});
+    ctx.visibleInterval(look,30000);
     run(refresh).then(()=>{
       if (!ctx.disposed) {ready=true;ctx.ready(state?'content':'error');}
     });
-    return ()=>{if(poll)ctx.clearTimeout(poll);};
   }
-  window.SolViews.register('atmosphere',{mount});
+  window.SolViews.register('atmosphere',{
+    needs: async (_route, read) => { await read(stateUrl); },
+    mount,
+  });
 })();
 </script>
