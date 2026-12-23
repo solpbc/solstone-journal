@@ -1848,9 +1848,9 @@ m6a6f75726e616c2e636c692e646f63746f722e6261636b6c6f672e62616e64 = { $i18nCategor
         [many] actividades restantes
        *[other] actividades restantes
     }, { $requests } { $i18nCategory-request_count ->
-        [one] solicitud tuya
-        [many] solicitudes tuyas
-       *[other] solicitudes tuyas
+        [one] solicitud de la persona propietaria del diario
+        [many] solicitudes de la persona propietaria del diario
+       *[other] solicitudes de la persona propietaria del diario
     }, { $permission } en espera de permiso, { $prerequisites } en espera de prerrequisitos
     [many] tramo { $band }: { $recordings } segmentos listos / { $recordings_left } restantes, { $outputs } { $i18nCategory-output_count ->
         [one] salida diaria lista
@@ -1861,9 +1861,9 @@ m6a6f75726e616c2e636c692e646f63746f722e6261636b6c6f672e62616e64 = { $i18nCategor
         [many] actividades restantes
        *[other] actividades restantes
     }, { $requests } { $i18nCategory-request_count ->
-        [one] solicitud tuya
-        [many] solicitudes tuyas
-       *[other] solicitudes tuyas
+        [one] solicitud de la persona propietaria del diario
+        [many] solicitudes de la persona propietaria del diario
+       *[other] solicitudes de la persona propietaria del diario
     }, { $permission } en espera de permiso, { $prerequisites } en espera de prerrequisitos
    *[other] tramo { $band }: { $recordings } segmentos listos / { $recordings_left } restantes, { $outputs } { $i18nCategory-output_count ->
         [one] salida diaria lista
@@ -1874,9 +1874,9 @@ m6a6f75726e616c2e636c692e646f63746f722e6261636b6c6f672e62616e64 = { $i18nCategor
         [many] actividades restantes
        *[other] actividades restantes
     }, { $requests } { $i18nCategory-request_count ->
-        [one] solicitud tuya
-        [many] solicitudes tuyas
-       *[other] solicitudes tuyas
+        [one] solicitud de la persona propietaria del diario
+        [many] solicitudes de la persona propietaria del diario
+       *[other] solicitudes de la persona propietaria del diario
     }, { $permission } en espera de permiso, { $prerequisites } en espera de prerrequisitos
 }
 
@@ -8866,7 +8866,7 @@ m6a6f75726e616c2e636c692e6d61696e74656e616e63652e6d697373696e672e72756e = uso: {
 
 m6a6f75726e616c2e636c692e6d61696e74656e616e63652e726574656e74696f6e2e696d706f72742e6f776564 = limpieza del audio importado incompleta: { $error }
 
-m6a6f75726e616c2e636c692e6d61696e74656e616e63652e726574656e74696f6e2e6f776564 = limpieza del audio original de tu voz incompleta: { $error }
+m6a6f75726e616c2e636c692e6d61696e74656e616e63652e726574656e74696f6e2e6f776564 = limpieza incompleta del audio original de la voz de la persona propietaria del diario: { $error }
 
 m6a6f75726e616c2e636c692e6d61696e74656e616e63652e726574656e74696f6e2e73756d6d617279 = { "owner-voice-originals" }: eliminados { $deleted }, eliminados sin registro { $deleted_unrecorded }, ya ausentes { $gone }, todavía pendientes { $owed }, se conservan definitivamente { $refused }, no verificables { $not_provable }, nada pendiente { $not_owed }, omitidos por actividad en curso { $skipped }, eventos ilegibles { $unknown }
 
@@ -8896,7 +8896,7 @@ m6a6f75726e616c2e636c692e6d61696e74656e616e63652e737065616b6572732e646973636f766
 
 m6a6f75726e616c2e636c692e6d61696e74656e616e63652e737065616b6572732e646973636f766572792e696e707574 = no se pudo completar el descubrimiento de hablantes: { $detail }
 
-m6a6f75726e616c2e636c692e6d61696e74656e616e63652e737065616b6572732e6572726f722e6f776e65722e766f6963652e6c6f6f6b2e6661696c6564 = no se pudo buscar la voz propia: { $error }
+m6a6f75726e616c2e636c692e6d61696e74656e616e63652e737065616b6572732e6572726f722e6f776e65722e766f6963652e6c6f6f6b2e6661696c6564 = no se pudo buscar la voz de la persona propietaria del diario: { $error }
 
 m6a6f75726e616c2e636c692e6d61696e74656e616e63652e737065616b6572732e6572726f722e737065616b65722e63616e6469646174652e636f6e736f6c69646174696f6e2e6661696c6564 = no se pudieron consolidar los candidatos a hablante: { $error }
 
@@ -9900,7 +9900,7 @@ m6a6f75726e616c2e636c692e73657475702e6964656e746974792e6e6f2e626f6f7473747261702
 
 m6a6f75726e616c2e636c692e73657475702e6964656e746974792e6e6f742e666f756e64 = la identidad de la instalación no existe
 
-m6a6f75726e616c2e636c692e73657475702e6964656e746974792e6f776e65722e726f6f742e6368616e676564 = tu directorio raíz de admisión cambió durante el bloqueo
+m6a6f75726e616c2e636c692e73657475702e6964656e746974792e6f776e65722e726f6f742e6368616e676564 = el directorio raíz de admisión de la cuenta del sistema operativo cambió durante el bloqueo
 
 m6a6f75726e616c2e636c692e73657475702e6964656e746974792e706174682e6f757473696465 = PATH se resuelve fuera de la instalación V2
 
@@ -9922,7 +9922,7 @@ m6a6f75726e616c2e636c692e73657475702e6964656e746974792e756e6365727461696e2e61727
 
 m6a6f75726e616c2e636c692e73657475702e6964656e746974792e77696e646f77732e706174682e6f6464 = La ruta de Windows tiene un número impar de bytes
 
-m6a6f75726e616c2e636c692e73657475702e6964656e746974792e77696e646f77732e706c6174666f726d2e6d69736d61746368 = tu plataforma no coincide con esta compilación de Windows
+m6a6f75726e616c2e636c692e73657475702e6964656e746974792e77696e646f77732e706c6174666f726d2e6d69736d61746368 = la plataforma de la cuenta del sistema operativo no coincide con esta compilación de Windows
 
 m6a6f75726e616c2e636c692e73657475702e6964656e746974792e777261707065722e6a6f75726e616c2e756e73616665 = la ruta efectiva del diario no se puede representar de forma segura en los wrappers administrados
 
@@ -11200,13 +11200,13 @@ m6a6f75726e616c2e636c692e736f6c2e68656c702e636f6d6d616e642e696d706f72742e746f702
 
 m6a6f75726e616c2e636c692e736f6c2e68656c702e636f6d6d616e642e6a6f75726e616c2e6167656e7473 = Listar los resultados de agentes disponibles para un día.
 
-m6a6f75726e616c2e636c692e736f6c2e68656c702e636f6d6d616e642e6a6f75726e616c2e66616365742e637265617465 = Crear una faceta.{ "\u000a" }{ "\u000a" }{ "--consent" } deja constancia de tu aprobación en el registro de auditoría.{ "\u000a" }El agente usa esta opción si apruebas un cambio que te propuso,{ "\u000a" }no si le pediste el cambio. Esto no cambia lo que se crea.
+m6a6f75726e616c2e636c692e736f6c2e68656c702e636f6d6d616e642e6a6f75726e616c2e66616365742e637265617465 = Crear una faceta.{ "\u000a" }{ "\u000a" }{ "--consent" } deja constancia de la aprobación de la persona propietaria del diario en el registro de auditoría.{ "\u000a" }El agente usa esta opción si esa persona aprueba un cambio que el agente le propuso,{ "\u000a" }no si fue ella quien pidió el cambio. Esto no cambia lo que se crea.
 
-m6a6f75726e616c2e636c692e736f6c2e68656c702e636f6d6d616e642e6a6f75726e616c2e66616365742e64656c657465 = Mover una faceta y todo su contenido a la papelera, donde se puede recuperar hasta el borrado definitivo.{ "\u000a" }{ "\u000a" }El comando requiere { "--yes" }. Cada eliminación figura en{ "\u000a" }el registro de acciones del diario como aprobada por ti. El comando acepta { "--consent" }, pero{ "\u000a" }esta opción no cambia nada.
+m6a6f75726e616c2e636c692e736f6c2e68656c702e636f6d6d616e642e6a6f75726e616c2e66616365742e64656c657465 = Mover una faceta y todo su contenido a la papelera, donde se puede recuperar hasta el borrado definitivo.{ "\u000a" }{ "\u000a" }El comando requiere { "--yes" }. Cada eliminación figura en{ "\u000a" }el registro de acciones del diario como aprobada por la persona propietaria del diario.{ "\u000a" }El comando acepta { "--consent" }, pero esta opción no cambia nada.
 
 m6a6f75726e616c2e636c692e736f6c2e68656c702e636f6d6d616e642e6a6f75726e616c2e66616365742e6d757465 = Silenciar una faceta (ocultarla de los listados predeterminados).
 
-m6a6f75726e616c2e636c692e736f6c2e68656c702e636f6d6d616e642e6a6f75726e616c2e66616365742e72656e616d65 = Renombrar una faceta.{ "\u000a" }{ "\u000a" }{ "--consent" } deja constancia de tu aprobación en el registro de auditoría.{ "\u000a" }El agente usa esta opción si apruebas un cambio que te propuso,{ "\u000a" }no si le pediste el cambio. Esto no afecta el cambio de nombre.
+m6a6f75726e616c2e636c692e736f6c2e68656c702e636f6d6d616e642e6a6f75726e616c2e66616365742e72656e616d65 = Renombrar una faceta.{ "\u000a" }{ "\u000a" }{ "--consent" } deja constancia de la aprobación de la persona propietaria del diario en el registro de auditoría.{ "\u000a" }El agente usa esta opción si esa persona aprueba un cambio que el agente le propuso,{ "\u000a" }no si fue ella quien pidió el cambio. Esto no afecta el cambio de nombre.
 
 m6a6f75726e616c2e636c692e736f6c2e68656c702e636f6d6d616e642e6a6f75726e616c2e66616365742e73686f77 = Mostrar el resumen de la faceta.
 
@@ -11258,7 +11258,7 @@ m6a6f75726e616c2e636c692e736f6c2e68656c702e636f6d6d616e642e6c696e6b2e70726976617
 
 m6a6f75726e616c2e636c692e736f6c2e68656c702e636f6d6d616e642e6c696e6b2e7365727665 = dar acceso a un diario vinculado mediante el puente de enlace local
 
-m6a6f75726e616c2e636c692e736f6c2e68656c702e636f6d6d616e642e6c696e6b2e7365742e6c6162656c = Asignar o quitar tu etiqueta para un dispositivo vinculado.
+m6a6f75726e616c2e636c692e736f6c2e68656c702e636f6d6d616e642e6c696e6b2e7365742e6c6162656c = Asignar o quitar la etiqueta de la persona propietaria del diario para un dispositivo vinculado.
 
 m6a6f75726e616c2e636c692e736f6c2e68656c702e636f6d6d616e642e6c696e6b2e737461747573 = Mostrar registro, estado de { "listen-WS" }, total de túneles activos y dirección del servidor de retransmisión.
 
@@ -11270,7 +11270,7 @@ m6a6f75726e616c2e636c692e736f6c2e68656c702e636f6d6d616e642e6d6f7665642e6e6176696
 
 m6a6f75726e616c2e636c692e736f6c2e68656c702e636f6d6d616e642e73657474696e67732e636f6e7665792e737461747573 = Mostrar el estado de la red de { "Convey" } y de la URL del panel.
 
-m6a6f75726e616c2e636c692e736f6c2e68656c702e636f6d6d616e642e73657474696e67732e6964656e746974792e736574 = Actualizar tu identidad en el diario.
+m6a6f75726e616c2e636c692e736f6c2e68656c702e636f6d6d616e642e73657474696e67732e6964656e746974792e736574 = Actualizar la identidad de la persona propietaria del diario.
 
 m6a6f75726e616c2e636c692e736f6c2e68656c702e636f6d6d616e642e73657474696e67732e6964656e746974792e73686f77 = Mostrar la configuración de identidad del diario.
 
@@ -11292,7 +11292,7 @@ m6a6f75726e616c2e636c692e736f6c2e68656c702e636f6d6d616e642e73657474696e67732e747
 
 m6a6f75726e616c2e636c692e736f6c2e68656c702e636f6d6d616e642e73657474696e67732e7472616e7363726962652e73686f77 = Mostrar la configuración del backend de transcripción.
 
-m6a6f75726e616c2e636c692e736f6c2e68656c702e636f6d6d616e642e737065616b6572732e6174747269627574652e7365676d656e74 = Atribuir hablantes (capas 1-3) en un segmento.{ "\u000a" }{ "\u000a" }Clasifica cada oración al detectar tu voz, usar heurísticas de estructura{ "\u000a" }y cotejar huellas de voz. Puede escribir { "speaker_labels.json" }{ "\u000a" }y acumular huellas de voz de alta confianza.
+m6a6f75726e616c2e636c692e736f6c2e68656c702e636f6d6d616e642e737065616b6572732e6174747269627574652e7365676d656e74 = Atribuir hablantes (capas 1-3) en un segmento.{ "\u000a" }{ "\u000a" }Clasifica cada oración al detectar la voz de la persona propietaria del diario, usar heurísticas de estructura{ "\u000a" }y cotejar huellas de voz. Puede escribir { "speaker_labels.json" }{ "\u000a" }y acumular huellas de voz de alta confianza.
 
 m6a6f75726e616c2e636c692e736f6c2e68656c702e636f6d6d616e642e737065616b6572732e6261636b66696c6c = Ejecutar la atribución de hablante en todos los segmentos con vectores.{ "\u000a" }{ "\u000a" }Procesa los segmentos del más antiguo al más reciente para construir las huellas de voz de forma progresiva.{ "\u000a" }Omite los segmentos que ya tienen { "speaker_labels.json" } (se puede volver a ejecutar).
 
@@ -11302,17 +11302,17 @@ m6a6f75726e616c2e636c692e736f6c2e68656c702e636f6d6d616e642e737065616b6572732e626
 
 m6a6f75726e616c2e636c692e736f6c2e68656c702e636f6d6d616e642e737065616b6572732e6261636b66696c6c2e737461747573 = Mostrar el estado de una operación de relleno de atribución de hablante.
 
-m6a6f75726e616c2e636c692e736f6c2e68656c702e636f6d6d616e642e737065616b6572732e626f6f747374726170 = Crear huellas de voz a partir de segmentos con un solo hablante.{ "\u000a" }{ "\u000a" }Busca en todo el diario segmentos donde { "speakers.json" } indica{ "\u000a" }un solo hablante. Los vectores de esos segmentos que no son de tu voz son{ "\u000a" }de ese hablante. Los guarda como huellas de voz usando tu centroide{ "\u000a" }para restar tu voz.
+m6a6f75726e616c2e636c692e736f6c2e68656c702e636f6d6d616e642e737065616b6572732e626f6f747374726170 = Crear huellas de voz a partir de segmentos con un solo hablante.{ "\u000a" }{ "\u000a" }Busca en todo el diario segmentos donde { "speakers.json" } indica{ "\u000a" }un solo hablante. Los vectores de esos segmentos que no son{ "\u000a" }de la voz de la persona propietaria del diario son de ese hablante. Los guarda como huellas de voz usando el centroide de esa persona{ "\u000a" }para restar la voz de esa persona.
 
-m6a6f75726e616c2e636c692e736f6c2e68656c702e636f6d6d616e642e737065616b6572732e6275696c642e66726f6d2e74616773 = Construir el centroide de tu voz con etiquetas manuales validadas que identifican tu voz.
+m6a6f75726e616c2e636c692e736f6c2e68656c702e636f6d6d616e642e737065616b6572732e6275696c642e66726f6d2e74616773 = Construir el centroide de la voz de la persona propietaria del diario con etiquetas manuales validadas que identifican esa voz.
 
-m6a6f75726e616c2e636c692e736f6c2e68656c702e636f6d6d616e642e737065616b6572732e636f6e6669726d2e6f776e6572 = Confirmar en el navegador la voz candidata a ser la tuya.{ "\u000a" }{ "\u000a" }El comando { "confirm-owner" } no guarda un centroide. Revisa y confirma las voces candidatas en { "/app/speakers/" } desde el navegador.
+m6a6f75726e616c2e636c692e736f6c2e68656c702e636f6d6d616e642e737065616b6572732e636f6e6669726d2e6f776e6572 = Confirmar en el navegador la voz candidata a ser la de la persona propietaria del diario.{ "\u000a" }{ "\u000a" }El comando { "confirm-owner" } no guarda un centroide. Revisa y confirma las voces candidatas en { "/app/speakers/" } desde el navegador.
 
 m6a6f75726e616c2e636c692e736f6c2e68656c702e636f6d6d616e642e737065616b6572732e636f7272656374 = Corregir de inmediato una atribución de hablante.
 
 m6a6f75726e616c2e636c692e736f6c2e68656c702e636f6d6d616e642e737065616b6572732e6461792e7365676d656e7473 = Listar los segmentos de revisión de hablante de un día.
 
-m6a6f75726e616c2e636c692e736f6c2e68656c702e636f6d6d616e642e737065616b6572732e646574656374 = Buscar una voz candidata que coincida con la tuya.
+m6a6f75726e616c2e636c692e736f6c2e68656c702e636f6d6d616e642e737065616b6572732e646574656374 = Buscar una voz candidata que coincida con la de la persona propietaria del diario.
 
 m6a6f75726e616c2e636c692e736f6c2e68656c702e636f6d6d616e642e737065616b6572732e646973636f766572 = Descubrir hablantes desconocidos que se repiten entre segmentos.
 
@@ -11334,15 +11334,15 @@ m6a6f75726e616c2e636c692e736f6c2e68656c702e636f6d6d616e642e737065616b6572732e6c6
 
 m6a6f75726e616c2e636c692e736f6c2e68656c702e636f6d6d616e642e737065616b6572732e6d657267652e6e616d6573 = Fusionar una variante de nombre de hablante en una entidad canónica.
 
-m6a6f75726e616c2e636c692e736f6c2e68656c702e636f6d6d616e642e737065616b6572732e6f776e65722e7265616479 = revisar si la detección de tu voz está lista para mostrarse.
+m6a6f75726e616c2e636c692e736f6c2e68656c702e636f6d6d616e642e737065616b6572732e6f776e65722e7265616479 = revisar si la detección de la voz de la persona propietaria del diario está lista para mostrarse.
 
 m6a6f75726e616c2e636c692e736f6c2e68656c702e636f6d6d616e642e737065616b6572732e70726573656e6365 = Mostrar quién estaba cerca de un clúster de voz desconocida que se descubrió.
 
 m6a6f75726e616c2e636c692e736f6c2e68656c702e636f6d6d616e642e737065616b6572732e70726f7061676174652e636f7272656374696f6e = Previsualizar o propagar una corrección dentro de un alcance.{ "\u000a" }{ "\u000a" }Para revertirla, usa el mismo comando con los dos ID de hablante intercambiados.
 
-m6a6f75726e616c2e636c692e736f6c2e68656c702e636f6d6d616e642e737065616b6572732e72656275696c642e6f776e6572 = Reconstruir el centroide de tu voz con las etiquetas manuales actuales que la identifican.
+m6a6f75726e616c2e636c692e736f6c2e68656c702e636f6d6d616e642e737065616b6572732e72656275696c642e6f776e6572 = Reconstruir el centroide de la voz de la persona propietaria del diario con las etiquetas manuales actuales que la identifican.
 
-m6a6f75726e616c2e636c692e736f6c2e68656c702e636f6d6d616e642e737065616b6572732e72656a6563742e6f776e6572 = Rechazar la versión mostrada de la voz candidata a ser la tuya.
+m6a6f75726e616c2e636c692e736f6c2e68656c702e636f6d6d616e642e737065616b6572732e72656a6563742e6f776e6572 = Rechazar la versión mostrada de la voz candidata a ser la de la persona propietaria del diario.
 
 m6a6f75726e616c2e636c692e736f6c2e68656c702e636f6d6d616e642e737065616b6572732e726570616972 = Reparar la contaminación de hablantes que no son { "Person" } sin volver a aprender de ella.{ "\u000a" }{ "\u000a" }Revisa identidades y huellas de voz, quita la contaminación de huellas de voz que no son { "Person" }{ "\u000a" }y actualiza las etiquetas de segmento con una atribución nueva según el estado actual.
 
@@ -11352,7 +11352,7 @@ m6a6f75726e616c2e636c692e736f6c2e68656c702e636f6d6d616e642e737065616b6572732e726
 
 m6a6f75726e616c2e636c692e736f6c2e68656c702e636f6d6d616e642e737065616b6572732e7265736f6c76652e6e616d6573 = Resolver variantes de nombre de hablante usando la similitud de huellas de voz.{ "\u000a" }{ "\u000a" }Compara los centroides de huellas de voz entre todas las entidades. Los pares con similitud de coseno{ "\u000a" }mayor que 0.90 se marcan como la misma persona. Las variantes sin ambigüedad{ "\u000a" }(el nombre corto es la primera palabra del nombre completo) se fusionan solas al agregar el{ "\u000a" }nombre corto como alias de la entidad canónica.
 
-m6a6f75726e616c2e636c692e736f6c2e68656c702e636f6d6d616e642e737065616b6572732e736565642e66726f6d2e696d706f727473 = Crear huellas de voz a partir de segmentos importados con hablantes identificados.{ "\u000a" }{ "\u000a" }Busca segmentos de flujos de importación que tengan { "conversation_transcript.jsonl" }{ "\u000a" }con etiquetas de hablante y vectores de audio. Asigna los vectores a cada hablante{ "\u000a" }por tiempo y relaciona cada hablante con una entidad existente.{ "\u000a" }Guarda los vectores como huellas de voz con un control para evitar mezclar tu voz.
+m6a6f75726e616c2e636c692e736f6c2e68656c702e636f6d6d616e642e737065616b6572732e736565642e66726f6d2e696d706f727473 = Crear huellas de voz a partir de segmentos importados con hablantes identificados.{ "\u000a" }{ "\u000a" }Busca segmentos de flujos de importación que tengan { "conversation_transcript.jsonl" }{ "\u000a" }con etiquetas de hablante y vectores de audio. Asigna los vectores a cada hablante{ "\u000a" }por tiempo y relaciona cada hablante con una entidad existente.{ "\u000a" }Guarda los vectores como huellas de voz con un control para evitar mezclar la voz de la persona propietaria del diario.
 
 m6a6f75726e616c2e636c692e736f6c2e68656c702e636f6d6d616e642e737065616b6572732e73656e74656e636573 = Listar los id de oración de una fuente de revisión de hablante.
 
@@ -11360,9 +11360,9 @@ m6a6f75726e616c2e636c692e736f6c2e68656c702e636f6d6d616e642e737065616b6572732e737
 
 m6a6f75726e616c2e636c692e736f6c2e68656c702e636f6d6d616e642e737065616b6572732e73756767657374 = Sugerir oportunidades de curaduría de hablantes.
 
-m6a6f75726e616c2e636c692e736f6c2e68656c702e636f6d6d616e642e737065616b6572732e7461672e6f776e6572 = Etiquetar una oración como tu voz.
+m6a6f75726e616c2e636c692e736f6c2e68656c702e636f6d6d616e642e737065616b6572732e7461672e6f776e6572 = Etiquetar una oración como voz de la persona propietaria del diario.
 
-m6a6f75726e616c2e636c692e736f6c2e68656c702e636f6d6d616e642e737065616b6572732e77697065 = Mover a la papelera todos los archivos de voz de hablantes del diario.{ "\u000a" }{ "\u000a" }Sin { "--commit" }, muestra qué movería. Con{ "\u000a" }{ "--commit" }, mueve los NPZ de vectores de segmentos, las etiquetas y correcciones de hablante,{ "\u000a" }las huellas de voz por entidad, tus centroides, la instantánea de tu voz candidata{ "\u000a" }y el conjunto de candidatos. Puedes recuperarlos de la papelera hasta{ "\u000a" }el borrado definitivo. En cambio, { "--erase" } los borra al instante.{ "\u000a" }{ "\u000a" }Con { "--erase" }, { "--from-backups" } también los borra de tus copias de seguridad y{ "\u000a" }{ "--not-from-backups" } los conserva allí. Si omites ambas opciones,{ "\u000a" }se aplica el ajuste de la papelera.
+m6a6f75726e616c2e636c692e736f6c2e68656c702e636f6d6d616e642e737065616b6572732e77697065 = Mover a la papelera todos los archivos de voz de hablantes del diario.{ "\u000a" }{ "\u000a" }Sin { "--commit" }, muestra qué movería. Con{ "\u000a" }{ "--commit" }, mueve los NPZ de vectores de segmentos, las etiquetas y correcciones de hablante,{ "\u000a" }las huellas de voz por entidad, los centroides de la persona propietaria del diario, la instantánea de su voz candidata{ "\u000a" }y el conjunto de candidatos. Puedes recuperarlos de la papelera hasta{ "\u000a" }el borrado definitivo. En cambio, { "--erase" } los borra al instante.{ "\u000a" }{ "\u000a" }Con { "--erase" }, { "--from-backups" } también los borra de tus copias de seguridad y{ "\u000a" }{ "--not-from-backups" } los conserva allí. Si omites ambas opciones,{ "\u000a" }se aplica el ajuste de la papelera.
 
 m6a6f75726e616c2e636c692e736f6c2e68656c702e636f6d6d616e642e7374617475732e746f702e6c6576656c = Mostrar el estado de red del diario.
 
@@ -12222,7 +12222,7 @@ m6a6f75726e616c2e636c692e736f6c2e737065616b6572732e6275696c642e66726f6d2e7461677
 
 m6a6f75726e616c2e636c692e736f6c2e737065616b6572732e6275696c642e66726f6d2e746167732e7468726573686f6c64 = Umbral: { $threshold }
 
-m6a6f75726e616c2e636c692e736f6c2e737065616b6572732e636f6e6669726d2e6f776e65722e7265766965772e6572726f722e6f776e65722e766f6963652e63616e646964617465732e6d757374 = error: las muestras que podrían corresponder a tu voz se deben confirmar en el navegador.{ "\u000a" }Revisa y confirma en { $review_entry }
+m6a6f75726e616c2e636c692e736f6c2e737065616b6572732e636f6e6669726d2e6f776e65722e7265766965772e6572726f722e6f776e65722e766f6963652e63616e646964617465732e6d757374 = error: las muestras que podrían corresponder a la voz de la persona propietaria del diario se deben confirmar en el navegador.{ "\u000a" }Revisa y confirma en { $review_entry }
 
 m6a6f75726e616c2e636c692e736f6c2e737065616b6572732e636f72726563742e6c696e652e636f72726563746564 = Se corrigió { $day }/{ $stream_layout }/{ $stream }/{ $segment } #{ $sentence_id }: { $new_speaker }
 
@@ -12992,7 +12992,7 @@ m6a6f75726e616c2e636c692e737065616b6572732e6f776e65722e766f6963652e6572726f722e6
 
 m6a6f75726e616c2e636c692e737065616b6572732e6f776e65722e766f6963652e6572726f722e6e6f2e63616e646964617465 = No hay una voz candidata disponible
 
-m6a6f75726e616c2e636c692e737065616b6572732e6f776e65722e766f6963652e6572726f722e6e6f2e73617665642e766f696365 = No hay ninguna muestra guardada de tu voz
+m6a6f75726e616c2e636c692e737065616b6572732e6f776e65722e766f6963652e6572726f722e6e6f2e73617665642e766f696365 = No hay ninguna muestra guardada de la voz de la persona propietaria del diario
 
 m6a6f75726e616c2e636c692e737065616b6572732e6f776e65722e766f6963652e6572726f722e7374616c652e63616e646964617465 = La versión del candidato no coincide, o la generación está desactualizada
 
@@ -13186,7 +13186,7 @@ m6a6f75726e616c2e636c692e74616c656e742e636f6e6669672e6275646765742e696e76616c696
 
 m6a6f75726e616c2e636c692e74616c656e742e636f6e6669672e6275646765742e7265717569726564 = A la indicación '{ $talent }' le falta el campo obligatorio { "'max_output_tokens'" }. Mide su salida más grande en el modelo empaquetado y declara 1.5 veces eso, redondeado hacia arriba a un múltiplo de 256.
 
-m6a6f75726e616c2e636c692e74616c656e742e636f6e6669672e6275646765742e72657469726564 = La indicación '{ $talent }' declara el campo retirado { "'thinking_budget'" }. El razonamiento solo se configura en Razonamiento, para tu propio modelo.
+m6a6f75726e616c2e636c692e74616c656e742e636f6e6669672e6275646765742e72657469726564 = La indicación '{ $talent }' declara el campo retirado { "'thinking_budget'" }. El razonamiento solo se configura en Razonamiento, para el modelo propio de la persona propietaria del diario.
 
 m6a6f75726e616c2e636c692e74616c656e742e636f6e6669672e6377642e72657469726564 = La indicación '{ $talent }' establece el campo retirado { "'cwd'" }
 
@@ -13782,7 +13782,7 @@ m6a6f75726e616c2e636c692e7468696e6b2e61637469766974792e6d757465642e626c6f636b656
 
 m6a6f75726e616c2e636c692e7468696e6b2e61637469766974792e6d757465642e7265747279 = la faceta de destino está silenciada. deja de silenciarla para reanudar el procesamiento de la actividad.
 
-m6a6f75726e616c2e636c692e7468696e6b2e61637469766974792e6f776e65722e6669656c642e68656c64 = bloqueaste los resultados de la actividad
+m6a6f75726e616c2e636c692e7468696e6b2e61637469766974792e6f776e65722e6669656c642e68656c64 = la persona propietaria del diario bloqueó los resultados de la actividad
 
 m6a6f75726e616c2e636c692e7468696e6b2e61637469766974792e70656e64696e67 = reintento de actividad pendiente
 

@@ -120,9 +120,9 @@ journal.cli.doctor.backlog.band = { $recording_count ->
         [many] di attività rimanenti
        *[other] attività rimanenti
     }, { $requests } { $request_count ->
-        [one] richiesta tua
-        [many] di richieste tue
-       *[other] richieste tue
+        [one] richiesta di chi possiede il diario
+        [many] di richieste di chi possiede il diario
+       *[other] richieste di chi possiede il diario
     }, { $permission } in attesa di permesso, { $prerequisites } in attesa di prerequisiti
     [many] banda { $band }: { $recordings } di segmenti pronti / { $recordings_left } rimanenti, { $outputs } { $output_count ->
         [one] output giornaliero pronto
@@ -133,9 +133,9 @@ journal.cli.doctor.backlog.band = { $recording_count ->
         [many] di attività rimanenti
        *[other] attività rimanenti
     }, { $requests } { $request_count ->
-        [one] richiesta tua
-        [many] di richieste tue
-       *[other] richieste tue
+        [one] richiesta di chi possiede il diario
+        [many] di richieste di chi possiede il diario
+       *[other] richieste di chi possiede il diario
     }, { $permission } in attesa di permesso, { $prerequisites } in attesa di prerequisiti
    *[other] banda { $band }: { $recordings } segmenti pronti / { $recordings_left } rimanenti, { $outputs } { $output_count ->
         [one] output giornaliero pronto
@@ -146,9 +146,9 @@ journal.cli.doctor.backlog.band = { $recording_count ->
         [many] di attività rimanenti
        *[other] attività rimanenti
     }, { $requests } { $request_count ->
-        [one] richiesta tua
-        [many] di richieste tue
-       *[other] richieste tue
+        [one] richiesta di chi possiede il diario
+        [many] di richieste di chi possiede il diario
+       *[other] richieste di chi possiede il diario
     }, { $permission } in attesa di permesso, { $prerequisites } in attesa di prerequisiti
 }
 

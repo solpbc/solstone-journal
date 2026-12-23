@@ -950,7 +950,7 @@ journal.cli.think.activity.muted.blocked = la faceta de destino está silenciada
 
 journal.cli.think.activity.muted.retry = la faceta de destino está silenciada. deja de silenciarla para reanudar el procesamiento de la actividad.
 
-journal.cli.think.activity.owner.field.held = bloqueaste los resultados de la actividad
+journal.cli.think.activity.owner.field.held = la persona propietaria del diario bloqueó los resultados de la actividad
 
 journal.cli.think.activity.pending = reintento de actividad pendiente
 
@@ -2542,9 +2542,9 @@ journal.cli.setup.identity.record.stage.malformed = el archivo temporal del regi
 
 journal.cli.setup.identity.namespace.mismatch = el registro del espacio de nombres no coincide con su espacio de nombres raíz
 
-journal.cli.setup.identity.owner.root.changed = tu directorio raíz de admisión cambió durante el bloqueo
+journal.cli.setup.identity.owner.root.changed = el directorio raíz de admisión de la cuenta del sistema operativo cambió durante el bloqueo
 
-journal.cli.setup.identity.windows.platform.mismatch = tu plataforma no coincide con esta compilación de Windows
+journal.cli.setup.identity.windows.platform.mismatch = la plataforma de la cuenta del sistema operativo no coincide con esta compilación de Windows
 
 journal.cli.setup.identity.prepared.uninstall = la identidad preparada no se puede desinstalar
 

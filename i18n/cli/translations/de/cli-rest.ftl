@@ -1297,7 +1297,7 @@ journal.cli.maintenance.missing.run = Verwendung: { $syntax }{ $line_break }{ $c
 
 journal.cli.maintenance.retention.import.owed = Bereinigung des importierten Audios unvollständig: { $error }
 
-journal.cli.maintenance.retention.owed = Bereinigung des Originaltons deiner Stimme unvollständig: { $error }
+journal.cli.maintenance.retention.owed = Bereinigung des Originaltons der Eigentümerstimme unvollständig: { $error }
 
 journal.cli.maintenance.retention.summary = { $routine }: gelöscht { $deleted }, ohne Datensatz gelöscht { $deleted_unrecorded }, bereits weg { $gone }, noch ausstehend { $owed }, für immer behalten { $refused }, nicht nachweisbar { $not_provable }, nichts ausstehend { $not_owed }, bei laufender Arbeit übersprungen { $skipped }, Ereignisse unlesbar { $unknown }
 
@@ -1326,7 +1326,7 @@ journal.cli.maintenance.speakers.discovery.helper = Hilfsprogramm zur Sprecherer
 
 journal.cli.maintenance.speakers.discovery.input = die Sprecherentdeckung ist nicht gelungen: { $detail }
 
-journal.cli.maintenance.speakers.error.owner.voice.look.failed = die Suche nach deiner Stimme ist fehlgeschlagen: { $error }
+journal.cli.maintenance.speakers.error.owner.voice.look.failed = die Suche nach der Stimme der Person, der das Journal gehört, ist fehlgeschlagen: { $error }
 
 journal.cli.maintenance.speakers.error.speaker.candidate.consolidation.failed = die Konsolidierung der Sprecherkandidaten ist nicht gelungen: { $error }
 
@@ -2286,11 +2286,11 @@ journal.cli.speakers.backfill.error.not.found = Auffüll-Vorgang nicht gefunden:
 
 journal.cli.speakers.backfill.error.scan = Scan des Auffüllens ist fehlgeschlagen: { $error }
 
-journal.cli.speakers.owner.voice.error.identity.invalid = deine eingerichtete Identität ist nicht zugelassen
+journal.cli.speakers.owner.voice.error.identity.invalid = die eingerichtete Identität der Person, der das Journal gehört, ist nicht zugelassen
 
 journal.cli.speakers.owner.voice.error.no.candidate = Keine vorgeschlagene Stimme verfügbar
 
-journal.cli.speakers.owner.voice.error.no.saved.voice = Deine Stimme ist nicht gespeichert
+journal.cli.speakers.owner.voice.error.no.saved.voice = Die Stimme der Person, der das Journal gehört, ist nicht gespeichert
 
 journal.cli.speakers.owner.voice.error.stale.candidate = Kandidatenversion stimmt nicht überein oder Generation ist veraltet
 
@@ -2475,7 +2475,7 @@ journal.cli.talent.config.budget.invalid = Prompt '{ $talent }' hat für { $max_
 
 journal.cli.talent.config.budget.required = Beim Prompt '{ $talent }' fehlt das Pflichtfeld { $max_output_tokens }. Miss die größte Ausgabe mit dem mitgelieferten Modell und gib das 1,5-Fache an, aufgerundet auf ein Vielfaches von 256.
 
-journal.cli.talent.config.budget.retired = Prompt '{ $talent }' deklariert das ausgemusterte Feld { $thinking_budget }. Denken stellst du nur in Denken und nur für dein eigenes Modell ein.
+journal.cli.talent.config.budget.retired = Prompt '{ $talent }' deklariert das ausgemusterte Feld { $thinking_budget }. Denken wird nur in Denken eingestellt, und nur für das eigene Modell der Person, der das Journal gehört.
 
 journal.cli.talent.config.cwd.retired = Prompt '{ $talent }' setzt das ausgemusterte Feld { $cwd }
 
@@ -2963,7 +2963,7 @@ journal.cli.talent.preview.omitted.legacy = ... ({ $count } Zeilen ausgelassen)
 
 journal.cli.talent.preview.prestep = Die Prompt-Vorschau kann dieses Talent nicht zusammenstellen: eine erforderliche Vorstufe ist nicht verfügbar.
 
-journal.cli.talent.preview.recovery.choose.a.completed.owner.activity.not.an.anticipated.or.cogi = Wähle eine deiner abgeschlossenen Aktivitäten und keinen anticipated- oder cogitate-Datensatz.
+journal.cli.talent.preview.recovery.choose.a.completed.owner.activity.not.an.anticipated.or.cogi = Wähle eine abgeschlossene Aktivität der Person, der das Journal gehört, und keinen anticipated- oder cogitate-Datensatz.
 
 journal.cli.talent.preview.recovery.choose.a.talent.configured.for.this.activity.kind = Wähle ein Talent, das für diese Aktivitätsart konfiguriert ist.
 

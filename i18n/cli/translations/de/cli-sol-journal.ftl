@@ -1333,7 +1333,7 @@ journal.cli.journal.indexer.query.none = Keine Ergebnisse gefunden
 
 journal.cli.journal.indexer.query.output = Schreiben nach stdout fehlgeschlagen: { $error }
 
-journal.cli.journal.indexer.query.owner = Verbindungsabfrage braucht dich
+journal.cli.journal.indexer.query.owner = Verbindungsabfrage braucht die Person, der das Journal gehört
 
 journal.cli.journal.indexer.query.prompt = Suche>
 
@@ -1914,7 +1914,7 @@ journal.cli.sol.entities.list.no.entities.found = Keine Entitäten gefunden.
 
 journal.cli.sol.entities.list.visible.row = { $spacing_2 }- { $name } ({ $entity_type }): { $description }
 
-journal.cli.sol.entities.merge.approval = Eine Zusammenführung lässt sich nicht rückgängig machen. Zeig die Vorschau ohne { $option_commit } an. Wenn du die Zusammenführung bestätigst, führe den Befehl erneut mit { $option_commit } { $option_yes } aus.
+journal.cli.sol.entities.merge.approval = Eine Zusammenführung lässt sich nicht rückgängig machen. Zeig die Vorschau ohne { $option_commit } an. Sobald die Person, der das Journal gehört, zugestimmt hat, führe den Befehl erneut mit { $option_commit } { $option_yes } aus.
 
 journal.cli.sol.entities.merge.candidates.facet.detections.needs.last = { $source } -> { $target }{ $spacing_2 }[{ $status }]{ $spacing_2 }facet={ $facet }{ $spacing_2 }detections={ $detections }{ $spacing_2 }needs={ $needs }{ $spacing_2 }last={ $last }
 
@@ -2377,13 +2377,13 @@ journal.cli.sol.help.command.import.top.level = Importiere Medien durch das Jour
 
 journal.cli.sol.help.command.journal.agents = Liste verfügbare Ausgaben von Agenten für einen Tag auf.
 
-journal.cli.sol.help.command.journal.facet.create = Lege eine neue Facette an.{ $line_break }{ $line_break }{ $consent_flag } vermerkt im Prüfprotokoll der Facette, dass du das genehmigt hast. Ein{ $line_break }Agent übergibt es, nachdem du eine Änderung genehmigt hast, die der Agent vorgeschlagen hat, nicht für{ $line_break }eine, die du verlangt hast. Es ändert nicht, was angelegt wird.
+journal.cli.sol.help.command.journal.facet.create = Lege eine neue Facette an.{ $line_break }{ $line_break }{ $consent_flag } vermerkt im Prüfprotokoll der Facette, dass die Person, der das Journal gehört, das genehmigt hat. Ein Agent übergibt es, nachdem diese{ $line_break }Person eine Änderung genehmigt hat, die der Agent vorgeschlagen hat, nicht für eine,{ $line_break }die sie selbst verlangt hat. Es ändert nicht, was angelegt wird.
 
-journal.cli.sol.help.command.journal.facet.delete = Verschiebe eine Facette samt Inhalt in den Papierkorb. Bis zum endgültigen Löschen kannst du sie wiederherstellen.{ $line_break }{ $line_break }Ohne { $yes_flag } bricht der Befehl ab. Jeder Löschvorgang steht im{ $line_break }Aktionsprotokoll des Journals als von dir genehmigt. Der Befehl akzeptiert { $consent_flag },{ $line_break }aber das ändert nichts.
+journal.cli.sol.help.command.journal.facet.delete = Verschiebe eine Facette samt Inhalt in den Papierkorb. Bis zum endgültigen Löschen kannst du sie wiederherstellen.{ $line_break }{ $line_break }Ohne { $yes_flag } bricht der Befehl ab. Jeder Löschvorgang steht im{ $line_break }Aktionsprotokoll des Journals als genehmigt von der Person, der das Journal gehört.{ $line_break }Der Befehl akzeptiert { $consent_flag }, aber das ändert nichts.
 
 journal.cli.sol.help.command.journal.facet.mute = Schalte eine Facette stumm (in den Standardlisten ausblenden).
 
-journal.cli.sol.help.command.journal.facet.rename = Benenne eine Facette um.{ $line_break }{ $line_break }{ $consent_flag } vermerkt im Prüfprotokoll der Facette, dass du das genehmigt hast. Ein{ $line_break }Agent übergibt es, nachdem du eine Änderung genehmigt hast, die der Agent vorgeschlagen hat, nicht für{ $line_break }eine, die du verlangt hast. Es ändert die Umbenennung nicht.
+journal.cli.sol.help.command.journal.facet.rename = Benenne eine Facette um.{ $line_break }{ $line_break }{ $consent_flag } vermerkt im Prüfprotokoll der Facette, dass die Person, der das Journal gehört, das genehmigt hat. Ein Agent übergibt es, nachdem diese{ $line_break }Person eine Änderung genehmigt hat, die der Agent vorgeschlagen hat, nicht für eine,{ $line_break }die sie selbst verlangt hat. Es ändert die Umbenennung nicht.
 
 journal.cli.sol.help.command.journal.facet.show = Zeige die Übersicht der Facette.
 
@@ -2433,7 +2433,7 @@ journal.cli.sol.help.command.link.private.link.status = Zeige den Status des pri
 
 journal.cli.sol.help.command.link.serve = stelle ein gekoppeltes Journal über die lokale Link-Brücke bereit
 
-journal.cli.sol.help.command.link.set.label = Setze oder entferne deine Bezeichnung für ein gekoppeltes Gerät.
+journal.cli.sol.help.command.link.set.label = Setze oder entferne für ein gekoppeltes Gerät die Beschriftung der Person, der das Journal gehört.
 
 journal.cli.sol.help.command.link.status = Melde die Registrierung, den Zustand von { $listen_ws }, die Anzahl aktiver Tunnel und die Relay-Adresse.
 
@@ -2445,7 +2445,7 @@ journal.cli.sol.help.command.moved.navigate = Verschoben nach `{ $command }`.
 
 journal.cli.sol.help.command.settings.convey.status = Zeige den Status des { $convey }-Netzwerks und der Dashboard-URL.
 
-journal.cli.sol.help.command.settings.identity.set = Aktualisiere deine Identität im Journal.
+journal.cli.sol.help.command.settings.identity.set = Aktualisiere die Identität der Person, der das Journal gehört.
 
 journal.cli.sol.help.command.settings.identity.show = Zeige die Identitätskonfiguration des Journals.
 
@@ -2467,7 +2467,7 @@ journal.cli.sol.help.command.settings.transcribe.set.backend = Setze das Transkr
 
 journal.cli.sol.help.command.settings.transcribe.show = Zeige die Konfiguration des Transkriptions-Backends.
 
-journal.cli.sol.help.command.speakers.attribute.segment = Führe die Sprecherzuschreibung (Schichten 1-3) für ein einzelnes Segment aus.{ $line_break }{ $line_break }Klassifiziert jeden Satz anhand der Erkennung von dir, struktureller Heuristiken{ $line_break }und des akustischen Abgleichs der Stimmabdrücke. Schreibt optional { $labels_file }{ $line_break }und sammelt Stimmabdrücke mit hoher Sicherheit.
+journal.cli.sol.help.command.speakers.attribute.segment = Führe die Sprecherzuschreibung (Schichten 1-3) für ein einzelnes Segment aus.{ $line_break }{ $line_break }Klassifiziert jeden Satz anhand struktureller Heuristiken,{ $line_break }des akustischen Abgleichs der Stimmabdrücke und der Stimmerkennung der Person, der das Journal gehört. Schreibt optional { $labels_file }{ $line_break }und sammelt Stimmabdrücke mit hoher Sicherheit.
 
 journal.cli.sol.help.command.speakers.backfill = Führe die Sprecherzuschreibung über alle Segmente mit Einbettungen aus.{ $line_break }{ $line_break }Verarbeitet die Segmente vom ältesten her für den schrittweisen Aufbau der Stimmabdrücke.{ $line_break }Überspringt Segmente, die bereits { $labels_file } haben (ein erneuter Lauf ist sicher).
 
@@ -2477,17 +2477,17 @@ journal.cli.sol.help.command.speakers.backfill.resume = Setze einen unterbrochen
 
 journal.cli.sol.help.command.speakers.backfill.status = Zeige den Status eines Nachfüllvorgangs der Sprecherzuschreibung.
 
-journal.cli.sol.help.command.speakers.bootstrap = Lege Stimmabdrücke aus Segmenten mit genau einem Sprecher an.{ $line_break }{ $line_break }Durchsucht das Journal nach Segmenten, in denen { $speakers_file } nur{ $line_break }einen Sprecher nennt. Alle Einbettungen außer deinen gehören dort dieser Person.{ $line_break }Speichert sie als Stimmabdrücke und nutzt deinen Zentroid,{ $line_break }um deine Stimme herauszurechnen.
+journal.cli.sol.help.command.speakers.bootstrap = Lege Stimmabdrücke aus Segmenten mit genau einem Sprecher an.{ $line_break }{ $line_break }Durchsucht das Journal nach Segmenten, in denen { $speakers_file } nur{ $line_break }einen Sprecher nennt. Alle Einbettungen, die nicht von der Person, der das Journal gehört, stammen, gehören dort diesem einen Sprecher.{ $line_break }Speichert sie als Stimmabdrücke und rechnet mit dem Zentroid der Person, der das{ $line_break }Journal gehört, deren Stimme heraus.
 
-journal.cli.sol.help.command.speakers.build.from.tags = Baue den Zentroid deiner Stimme aus überprüften manuellen Markierungen von dir auf.
+journal.cli.sol.help.command.speakers.build.from.tags = Baue den Zentroid der Stimme der Person, der das Journal gehört, aus überprüften manuellen Markierungen dieser Stimme auf.
 
-journal.cli.sol.help.command.speakers.confirm.owner = Bestätige den Kandidaten für deine Stimme im Browser.{ $line_break }{ $line_break }{ $confirm_verb } ist nativ und speichert keinen Zentroid. Prüfe die Kandidaten und bestätige sie im Browser unter { $speakers_page }.
+journal.cli.sol.help.command.speakers.confirm.owner = Bestätige im Browser den Kandidaten für die Stimme der Person, der das Journal gehört.{ $line_break }{ $line_break }{ $confirm_verb } ist nativ und speichert keinen Zentroid. Prüfe die Kandidaten und bestätige sie im Browser unter { $speakers_page }.
 
 journal.cli.sol.help.command.speakers.correct = Korrigiere eine Sprecherzuschreibung sofort.
 
 journal.cli.sol.help.command.speakers.day.segments = Liste Segmente der Sprecherprüfung für einen Tag auf.
 
-journal.cli.sol.help.command.speakers.detect = Führe die Erkennung von Kandidaten für deine Stimme aus.
+journal.cli.sol.help.command.speakers.detect = Führe die Erkennung von Kandidaten für die Stimme der Person aus, der das Journal gehört.
 
 journal.cli.sol.help.command.speakers.discover = Entdecke wiederkehrende unbekannte Sprecher über Segmente hinweg.
 
@@ -2509,15 +2509,15 @@ journal.cli.sol.help.command.speakers.link.import = Füge einer vorhandenen Enti
 
 journal.cli.sol.help.command.speakers.merge.names = Führe eine Namensvariante eines Sprechers in eine kanonische Entität zusammen.
 
-journal.cli.sol.help.command.speakers.owner.ready = prüfe, ob die Erkennung deiner eigenen Stimme bereit zum Anzeigen ist.
+journal.cli.sol.help.command.speakers.owner.ready = prüfe, ob die Erkennung der Stimme der Person, der das Journal gehört, bereit zum Anzeigen ist.
 
 journal.cli.sol.help.command.speakers.presence = Zeige, wer um einen entdeckten Cluster einer unbekannten Stimme herum war.
 
 journal.cli.sol.help.command.speakers.propagate.correction = Zeige die Vorschau der begrenzten Weitergabe einer Korrektur oder wende sie an.{ $line_break }{ $line_break }Die Umkehrung nutzt dasselbe Verb, wobei die beiden Sprecher-IDs vertauscht sind.
 
-journal.cli.sol.help.command.speakers.rebuild.owner = Baue den Zentroid deiner Stimme aus den aktuellen manuellen Markierungen von dir neu auf.
+journal.cli.sol.help.command.speakers.rebuild.owner = Baue den Zentroid der Stimme der Person, der das Journal gehört, aus den aktuellen manuellen Markierungen dieser Stimme neu auf.
 
-journal.cli.sol.help.command.speakers.reject.owner = Lehne die angezeigte Version des Kandidaten für deine Stimme ab.
+journal.cli.sol.help.command.speakers.reject.owner = Lehne die angezeigte Version des Kandidaten für die Stimme der Person ab, der das Journal gehört.
 
 journal.cli.sol.help.command.speakers.repair = Entferne Stimmverunreinigung durch andere Typen als { $person_type }, ohne daraus neu zu lernen.{ $line_break }{ $line_break }Prüft Identitäten und Stimmabdrücke und entfernt Verunreinigungen durch andere Typen als { $person_type }.{ $line_break }Weist Sprecher nach aktuellem Stand neu zu und aktualisiert die Segmentbezeichnungen.
 
@@ -2527,7 +2527,7 @@ journal.cli.sol.help.command.speakers.repair.status = Zeige den Status eines Rep
 
 journal.cli.sol.help.command.speakers.resolve.names = Löse Namensvarianten von Sprechern anhand der Ähnlichkeit von Stimmabdrücken auf.{ $line_break }{ $line_break }Vergleicht die Zentroide der Stimmabdrücke zwischen allen Entitäten. Paare mit einer Kosinus-{ $line_break }Ähnlichkeit > 0.90 werden als dieselbe Person markiert. Eindeutige Varianten{ $line_break }(der Kurzname ist das erste Wort des vollen Namens) werden automatisch zusammengeführt, indem der{ $line_break }Kurzname als Alias an der kanonischen Entität hinzugefügt wird.
 
-journal.cli.sol.help.command.speakers.seed.from.imports = Lege erste Stimmabdrücke aus Importsegmenten mit zugeordneten Transkripten an.{ $line_break }{ $line_break }Sucht in Import-Streams nach Segmenten mit { $transcript_file },{ $line_break }Sprecherbezeichnungen und Audio-Einbettungen. Ordnet Einbettungen zeitlich Sprechern zu{ $line_break }und gleicht diese mit vorhandenen Entitäten ab. Speichert die Einbettungen als{ $line_break }Stimmabdrücke und prüft, ob sich deine Stimme darunter mischt.
+journal.cli.sol.help.command.speakers.seed.from.imports = Lege erste Stimmabdrücke aus Importsegmenten mit zugeordneten Transkripten an.{ $line_break }{ $line_break }Sucht in Import-Streams nach Segmenten mit { $transcript_file },{ $line_break }Sprecherbezeichnungen und Audio-Einbettungen. Ordnet Einbettungen zeitlich Sprechern zu{ $line_break }und gleicht diese mit vorhandenen Entitäten ab. Speichert die Einbettungen als{ $line_break }Stimmabdrücke und prüft, ob sich die Stimme der Person, der das Journal gehört, darunter mischt.
 
 journal.cli.sol.help.command.speakers.sentences = Liste Satz-IDs für eine Quelle der Sprecherprüfung auf.
 
@@ -2535,9 +2535,9 @@ journal.cli.sol.help.command.speakers.status = Zeige den Status des Sprecher-Sub
 
 journal.cli.sol.help.command.speakers.suggest = Schlage Gelegenheiten zur Pflege der Sprecher vor.
 
-journal.cli.sol.help.command.speakers.tag.owner = Markiere einen Satz als deine Stimme.
+journal.cli.sol.help.command.speakers.tag.owner = Markiere einen Satz als Stimme der Person, der das Journal gehört.
 
-journal.cli.sol.help.command.speakers.wipe = Verschiebe jede Datei einer Sprecherstimme im Journal in den Papierkorb.{ $line_break }{ $line_break }Ohne { $commit_flag } gibt der Befehl einen Bericht aus, was verschoben würde. Mit{ $line_break }{ $commit_flag } verschiebt er NPZs der Segment-Einbettungen, Sprecherbezeichnungen/Korrekturen,{ $line_break }Stimmabdrücke je Entität, deine Zentroide, das Abbild des Kandidaten für dich{ $line_break }und den Kandidatenpool in den Papierkorb, wo sie wiederhergestellt werden können, bis{ $line_break }sie endgültig gelöscht werden. { $erase_flag } löscht sie stattdessen sofort endgültig.{ $line_break }{ $line_break }Mit { $erase_flag } entfernt { $from_backups_flag } sie auch aus deinen Sicherungen und{ $line_break }{ $not_from_backups_flag } lässt sie dort. Ohne eines von beiden entscheidet die Papierkorb-{ $line_break }Einstellung.
+journal.cli.sol.help.command.speakers.wipe = Verschiebe jede Datei einer Sprecherstimme im Journal in den Papierkorb.{ $line_break }{ $line_break }Ohne { $commit_flag } gibt der Befehl einen Bericht aus, was verschoben würde. Mit{ $line_break }{ $commit_flag } verschiebt er NPZs der Segment-Einbettungen, Sprecherbezeichnungen/Korrekturen,{ $line_break }Stimmabdrücke je Entität, die Eigentümerzentroide, das Abbild des Kandidaten für die Eigentümerstimme{ $line_break }und den Kandidatenpool in den Papierkorb, wo sie wiederhergestellt werden können, bis{ $line_break }sie endgültig gelöscht werden. { $erase_flag } löscht sie stattdessen sofort endgültig.{ $line_break }{ $line_break }Mit { $erase_flag } entfernt { $from_backups_flag } sie auch aus deinen Sicherungen und{ $line_break }{ $not_from_backups_flag } lässt sie dort. Ohne eines von beiden entscheidet die Papierkorb-{ $line_break }Einstellung.
 
 journal.cli.sol.help.command.status.top.level = Zeige den Netzwerkstatus des Journals.
 
@@ -3299,7 +3299,7 @@ journal.cli.sol.speakers.bootstrap.stats.embeddings.saved = Gespeicherte Einbett
 
 journal.cli.sol.speakers.bootstrap.stats.embeddings.skipped.duplicate = Übersprungene Einbettungen (Duplikat): { $count }
 
-journal.cli.sol.speakers.bootstrap.stats.embeddings.skipped.owner = Übersprungene Einbettungen (deine Stimme): { $count }
+journal.cli.sol.speakers.bootstrap.stats.embeddings.skipped.owner = Übersprungene Einbettungen (Eigentümerstimme): { $count }
 
 journal.cli.sol.speakers.bootstrap.stats.entities.created = Erstellte Entitäten: { $count }
 
@@ -3319,17 +3319,17 @@ journal.cli.sol.speakers.build.from.tags.next.step = Nächster Schritt: { $step 
 
 journal.cli.sol.speakers.build.from.tags.observed = Beobachtet: { $observed }
 
-journal.cli.sol.speakers.build.from.tags.owner.centroid.already.confirmed = Dein Zentroid ist bereits bestätigt.
+journal.cli.sol.speakers.build.from.tags.owner.centroid.already.confirmed = Der Zentroid der Person, der das Journal gehört, ist bereits bestätigt.
 
-journal.cli.sol.speakers.build.from.tags.owner.centroid.confirmed.from.manual = Dein Zentroid ist aus manuellen Tags bestätigt (principal: { $principal }, cluster_size: { $cluster_size })
+journal.cli.sol.speakers.build.from.tags.owner.centroid.confirmed.from.manual = Der Zentroid der Person, der das Journal gehört, ist aus manuellen Tags bestätigt (principal: { $principal }, cluster_size: { $cluster_size })
 
-journal.cli.sol.speakers.build.from.tags.owner.manual.tags.are.not = Deine manuellen Tags sind nicht bereit.
+journal.cli.sol.speakers.build.from.tags.owner.manual.tags.are.not = Die manuellen Tags für die Stimme der Person, der das Journal gehört, sind nicht bereit.
 
 journal.cli.sol.speakers.build.from.tags.reason = Grund: { $reason }
 
 journal.cli.sol.speakers.build.from.tags.threshold = Schwelle: { $threshold }
 
-journal.cli.sol.speakers.confirm.owner.review.error.owner.voice.candidates.must = Fehler: Deine Stimmkandidaten müssen im Browser bestätigt werden.{ $line_break }Prüfe und bestätige unter { $review_entry }
+journal.cli.sol.speakers.confirm.owner.review.error.owner.voice.candidates.must = Fehler: Die Stimmkandidaten der Person, der das Journal gehört, müssen im Browser bestätigt werden.{ $line_break }Prüfe und bestätige unter { $review_entry }
 
 journal.cli.sol.speakers.correct.line.corrected = Korrigiert { $day }/{ $stream_layout }/{ $stream }/{ $segment } #{ $sentence_id }: { $new_speaker }
 
@@ -3464,11 +3464,11 @@ journal.cli.sol.speakers.rebuild.owner.next.step = Nächster Schritt: { $next_st
 
 journal.cli.sol.speakers.rebuild.owner.override.applied.true = Neuaufbau wurde erzwungen
 
-journal.cli.sol.speakers.rebuild.owner.owner.centroid.rebuild.did.not = Beim Neuaufbau wurde dein Zentroid nicht gespeichert.
+journal.cli.sol.speakers.rebuild.owner.owner.centroid.rebuild.did.not = Beim Neuaufbau wurde der Zentroid der Person, der das Journal gehört, nicht gespeichert.
 
-journal.cli.sol.speakers.rebuild.owner.owner.centroid.rebuilt.principal.cluster = Dein Zentroid wurde neu aufgebaut (principal: { $principal }, cluster_size: { $cluster_size })
+journal.cli.sol.speakers.rebuild.owner.owner.centroid.rebuilt.principal.cluster = Der Zentroid der Person, der das Journal gehört, wurde neu aufgebaut (principal: { $principal }, cluster_size: { $cluster_size })
 
-journal.cli.sol.speakers.rebuild.owner.owner.centroid.unchanged.evidence.already = Dein Zentroid ist unverändert; der Nachweis stimmt bereits überein.
+journal.cli.sol.speakers.rebuild.owner.owner.centroid.unchanged.evidence.already = Der Zentroid der Person, der das Journal gehört, ist unverändert; der Nachweis stimmt bereits überein.
 
 journal.cli.sol.speakers.reject.owner.error.version.is.required = Fehler: { $option_version } ist erforderlich.
 
@@ -3515,7 +3515,7 @@ journal.cli.sol.speakers.resolve.names.high.similarity.pairs = Paare mit hoher �
 
 journal.cli.sol.speakers.resolve.names.kept.separate = { $line_break }Übersprungen, weil du sie getrennt lassen wolltest ({ $count }):
 
-journal.cli.sol.speakers.resolve.names.merging.name.variants.can.t = Das Zusammenführen von Namensvarianten lässt sich nicht rückgängig machen. Prüfe den Bericht ohne { $option_commit }, und führe den Befehl nach deiner Freigabe erneut mit { $option_commit } { $option_yes } aus.
+journal.cli.sol.speakers.resolve.names.merging.name.variants.can.t = Das Zusammenführen von Namensvarianten lässt sich nicht rückgängig machen. Prüfe den Bericht ohne { $option_commit }, und führe den Befehl erneut mit { $option_commit } { $option_yes } aus, sobald die Person, der das Journal gehört, zugestimmt hat.
 
 journal.cli.sol.speakers.resolve.names.pairs.compared = Verglichene Paare: { $count }
 
@@ -3531,9 +3531,9 @@ journal.cli.sol.speakers.seed.from.imports.unmatched.speakers = { $line_break }N
 
 journal.cli.sol.speakers.sentences.sentences.for = Sätze für { $day }/{ $stream }/{ $segment }/{ $source }:
 
-journal.cli.sol.speakers.tag.owner.owner.sentence.already.tagged = Dein Satz ist bereits getaggt: { $day }/{ $stream_layout }/{ $stream }/{ $segment } #{ $sentence_id }
+journal.cli.sol.speakers.tag.owner.owner.sentence.already.tagged = Der Satz der Person, der das Journal gehört, ist bereits getaggt: { $day }/{ $stream_layout }/{ $stream }/{ $segment } #{ $sentence_id }
 
-journal.cli.sol.speakers.tag.owner.tagged.owner.sentence = Getaggter Satz von dir: { $day }/{ $stream_layout }/{ $stream }/{ $segment } #{ $sentence_id }
+journal.cli.sol.speakers.tag.owner.tagged.owner.sentence = Getaggter Satz der Person, der das Journal gehört: { $day }/{ $stream_layout }/{ $stream }/{ $segment } #{ $sentence_id }
 
 journal.cli.sol.speakers.tag.owner.voice.saved.updating = deine Stimme ist gespeichert. dein Journal aktualisiert gerade die Sprecherzuordnungen vergangener Gespräche aus allen Monaten.
 

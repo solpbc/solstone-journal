@@ -1836,8 +1836,8 @@ m6a6f75726e616c2e636c692e646f63746f722e6261636b6c6f672e62616e64 = { $i18nCategor
         [one] Aktivität
        *[other] Aktivitäten
     } übrig, { $requests } { $i18nCategory-request_count ->
-        [one] Anfrage von dir
-       *[other] Anfragen von dir
+        [one] Eigentümeranfrage
+       *[other] Eigentümeranfragen
     }, { $permission } wartet auf Berechtigung, { $prerequisites } wartet auf Voraussetzungen
    *[other] Zeitraum { $band }: { $recordings } Segmente bereit / { $recordings_left } übrig, { $outputs } tägliche { $i18nCategory-output_count ->
         [one] Ausgabe
@@ -1846,8 +1846,8 @@ m6a6f75726e616c2e636c692e646f63746f722e6261636b6c6f672e62616e64 = { $i18nCategor
         [one] Aktivität
        *[other] Aktivitäten
     } übrig, { $requests } { $i18nCategory-request_count ->
-        [one] Anfrage von dir
-       *[other] Anfragen von dir
+        [one] Eigentümeranfrage
+       *[other] Eigentümeranfragen
     }, { $permission } wartet auf Berechtigung, { $prerequisites } wartet auf Voraussetzungen
 }
 
@@ -4826,7 +4826,7 @@ m6a6f75726e616c2e636c692e686f73742e73757065727669736f722e62696e64696e672e696e737
 
 m6a6f75726e616c2e636c692e686f73742e73757065727669736f722e62696e64696e672e6a6f75726e616c2e746f6b656e = Journal-Token: { $error }
 
-m6a6f75726e616c2e636c692e686f73742e73757065727669736f722e62696e64696e672e6f776e65722e73746f72616765 = dein Speicher: { $error }
+m6a6f75726e616c2e636c692e686f73742e73757065727669736f722e62696e64696e672e6f776e65722e73746f72616765 = Speicher des Benutzerkontos: { $error }
 
 m6a6f75726e616c2e636c692e686f73742e73757065727669736f722e62696e64696e672e726f6f742e746f6b656e = Token des Stammverzeichnisses: { $error }
 
@@ -8095,7 +8095,7 @@ m6a6f75726e616c2e636c692e6a6f75726e616c2e696e64657865722e71756572792e6e6f6e65 = 
 
 m6a6f75726e616c2e636c692e6a6f75726e616c2e696e64657865722e71756572792e6f7574707574 = Schreiben nach stdout fehlgeschlagen: { $error }
 
-m6a6f75726e616c2e636c692e6a6f75726e616c2e696e64657865722e71756572792e6f776e6572 = Verbindungsabfrage braucht dich
+m6a6f75726e616c2e636c692e6a6f75726e616c2e696e64657865722e71756572792e6f776e6572 = Verbindungsabfrage braucht die Person, der das Journal gehört
 
 m6a6f75726e616c2e636c692e6a6f75726e616c2e696e64657865722e71756572792e70726f6d7074 = Suche>
 
@@ -8624,7 +8624,7 @@ m6a6f75726e616c2e636c692e6d61696e74656e616e63652e6d697373696e672e72756e = Verwen
 
 m6a6f75726e616c2e636c692e6d61696e74656e616e63652e726574656e74696f6e2e696d706f72742e6f776564 = Bereinigung des importierten Audios unvollständig: { $error }
 
-m6a6f75726e616c2e636c692e6d61696e74656e616e63652e726574656e74696f6e2e6f776564 = Bereinigung des Originaltons deiner Stimme unvollständig: { $error }
+m6a6f75726e616c2e636c692e6d61696e74656e616e63652e726574656e74696f6e2e6f776564 = Bereinigung des Originaltons der Eigentümerstimme unvollständig: { $error }
 
 m6a6f75726e616c2e636c692e6d61696e74656e616e63652e726574656e74696f6e2e73756d6d617279 = { "owner-voice-originals" }: gelöscht { $deleted }, ohne Datensatz gelöscht { $deleted_unrecorded }, bereits weg { $gone }, noch ausstehend { $owed }, für immer behalten { $refused }, nicht nachweisbar { $not_provable }, nichts ausstehend { $not_owed }, bei laufender Arbeit übersprungen { $skipped }, Ereignisse unlesbar { $unknown }
 
@@ -8653,7 +8653,7 @@ m6a6f75726e616c2e636c692e6d61696e74656e616e63652e737065616b6572732e646973636f766
 
 m6a6f75726e616c2e636c692e6d61696e74656e616e63652e737065616b6572732e646973636f766572792e696e707574 = die Sprecherentdeckung ist nicht gelungen: { $detail }
 
-m6a6f75726e616c2e636c692e6d61696e74656e616e63652e737065616b6572732e6572726f722e6f776e65722e766f6963652e6c6f6f6b2e6661696c6564 = die Suche nach deiner Stimme ist fehlgeschlagen: { $error }
+m6a6f75726e616c2e636c692e6d61696e74656e616e63652e737065616b6572732e6572726f722e6f776e65722e766f6963652e6c6f6f6b2e6661696c6564 = die Suche nach der Stimme der Person, der das Journal gehört, ist fehlgeschlagen: { $error }
 
 m6a6f75726e616c2e636c692e6d61696e74656e616e63652e737065616b6572732e6572726f722e737065616b65722e63616e6469646174652e636f6e736f6c69646174696f6e2e6661696c6564 = die Konsolidierung der Sprecherkandidaten ist nicht gelungen: { $error }
 
@@ -9573,7 +9573,7 @@ m6a6f75726e616c2e636c692e73657475702e6964656e746974792e6e6f2e626f6f7473747261702
 
 m6a6f75726e616c2e636c692e73657475702e6964656e746974792e6e6f742e666f756e64 = die Installationsidentität existiert nicht
 
-m6a6f75726e616c2e636c692e73657475702e6964656e746974792e6f776e65722e726f6f742e6368616e676564 = deine Zulassungswurzel hat sich während der Sperre geändert
+m6a6f75726e616c2e636c692e73657475702e6964656e746974792e6f776e65722e726f6f742e6368616e676564 = die Zulassungswurzel des Benutzerkontos hat sich während der Sperre geändert
 
 m6a6f75726e616c2e636c692e73657475702e6964656e746974792e706174682e6f757473696465 = PATH wird außerhalb der V2-Installation aufgelöst
 
@@ -9595,7 +9595,7 @@ m6a6f75726e616c2e636c692e73657475702e6964656e746974792e756e6365727461696e2e61727
 
 m6a6f75726e616c2e636c692e73657475702e6964656e746974792e77696e646f77732e706174682e6f6464 = Windows-Pfad hat eine ungerade Byte-Anzahl
 
-m6a6f75726e616c2e636c692e73657475702e6964656e746974792e77696e646f77732e706c6174666f726d2e6d69736d61746368 = deine Plattform passt nicht zu diesem Windows-Build
+m6a6f75726e616c2e636c692e73657475702e6964656e746974792e77696e646f77732e706c6174666f726d2e6d69736d61746368 = die Plattform des Benutzerkontos passt nicht zu diesem Windows-Build
 
 m6a6f75726e616c2e636c692e73657475702e6964656e746974792e777261707065722e6a6f75726e616c2e756e73616665 = wirksamer Journal-Pfad lässt sich in verwalteten Wrappern nicht sicher darstellen
 
@@ -10244,7 +10244,7 @@ m6a6f75726e616c2e636c692e736f6c2e656e7469746965732e6c6973742e6e6f2e656e746974696
 
 m6a6f75726e616c2e636c692e736f6c2e656e7469746965732e6c6973742e76697369626c652e726f77 = { "  " }- { $name } ({ $entity_type }): { $description }
 
-m6a6f75726e616c2e636c692e736f6c2e656e7469746965732e6d657267652e617070726f76616c = Eine Zusammenführung lässt sich nicht rückgängig machen. Zeig die Vorschau ohne { "--commit" } an. Wenn du die Zusammenführung bestätigst, führe den Befehl erneut mit { "--commit" } { "--yes" } aus.
+m6a6f75726e616c2e636c692e736f6c2e656e7469746965732e6d657267652e617070726f76616c = Eine Zusammenführung lässt sich nicht rückgängig machen. Zeig die Vorschau ohne { "--commit" } an. Sobald die Person, der das Journal gehört, zugestimmt hat, führe den Befehl erneut mit { "--commit" } { "--yes" } aus.
 
 m6a6f75726e616c2e636c692e736f6c2e656e7469746965732e6d657267652e63616e646964617465732e66616365742e646574656374696f6e732e6e656564732e6c617374 = { $source } -> { $target }{ "  " }[{ $status }]{ "  " }facet={ $facet }{ "  " }detections={ $detections }{ "  " }needs={ $needs }{ "  " }last={ $last }
 
@@ -10707,13 +10707,13 @@ m6a6f75726e616c2e636c692e736f6c2e68656c702e636f6d6d616e642e696d706f72742e746f702
 
 m6a6f75726e616c2e636c692e736f6c2e68656c702e636f6d6d616e642e6a6f75726e616c2e6167656e7473 = Liste verfügbare Ausgaben von Agenten für einen Tag auf.
 
-m6a6f75726e616c2e636c692e736f6c2e68656c702e636f6d6d616e642e6a6f75726e616c2e66616365742e637265617465 = Lege eine neue Facette an.{ "\u000a" }{ "\u000a" }{ "--consent" } vermerkt im Prüfprotokoll der Facette, dass du das genehmigt hast. Ein{ "\u000a" }Agent übergibt es, nachdem du eine Änderung genehmigt hast, die der Agent vorgeschlagen hat, nicht für{ "\u000a" }eine, die du verlangt hast. Es ändert nicht, was angelegt wird.
+m6a6f75726e616c2e636c692e736f6c2e68656c702e636f6d6d616e642e6a6f75726e616c2e66616365742e637265617465 = Lege eine neue Facette an.{ "\u000a" }{ "\u000a" }{ "--consent" } vermerkt im Prüfprotokoll der Facette, dass die Person, der das Journal gehört, das genehmigt hat. Ein Agent übergibt es, nachdem diese{ "\u000a" }Person eine Änderung genehmigt hat, die der Agent vorgeschlagen hat, nicht für eine,{ "\u000a" }die sie selbst verlangt hat. Es ändert nicht, was angelegt wird.
 
-m6a6f75726e616c2e636c692e736f6c2e68656c702e636f6d6d616e642e6a6f75726e616c2e66616365742e64656c657465 = Verschiebe eine Facette samt Inhalt in den Papierkorb. Bis zum endgültigen Löschen kannst du sie wiederherstellen.{ "\u000a" }{ "\u000a" }Ohne { "--yes" } bricht der Befehl ab. Jeder Löschvorgang steht im{ "\u000a" }Aktionsprotokoll des Journals als von dir genehmigt. Der Befehl akzeptiert { "--consent" },{ "\u000a" }aber das ändert nichts.
+m6a6f75726e616c2e636c692e736f6c2e68656c702e636f6d6d616e642e6a6f75726e616c2e66616365742e64656c657465 = Verschiebe eine Facette samt Inhalt in den Papierkorb. Bis zum endgültigen Löschen kannst du sie wiederherstellen.{ "\u000a" }{ "\u000a" }Ohne { "--yes" } bricht der Befehl ab. Jeder Löschvorgang steht im{ "\u000a" }Aktionsprotokoll des Journals als genehmigt von der Person, der das Journal gehört.{ "\u000a" }Der Befehl akzeptiert { "--consent" }, aber das ändert nichts.
 
 m6a6f75726e616c2e636c692e736f6c2e68656c702e636f6d6d616e642e6a6f75726e616c2e66616365742e6d757465 = Schalte eine Facette stumm (in den Standardlisten ausblenden).
 
-m6a6f75726e616c2e636c692e736f6c2e68656c702e636f6d6d616e642e6a6f75726e616c2e66616365742e72656e616d65 = Benenne eine Facette um.{ "\u000a" }{ "\u000a" }{ "--consent" } vermerkt im Prüfprotokoll der Facette, dass du das genehmigt hast. Ein{ "\u000a" }Agent übergibt es, nachdem du eine Änderung genehmigt hast, die der Agent vorgeschlagen hat, nicht für{ "\u000a" }eine, die du verlangt hast. Es ändert die Umbenennung nicht.
+m6a6f75726e616c2e636c692e736f6c2e68656c702e636f6d6d616e642e6a6f75726e616c2e66616365742e72656e616d65 = Benenne eine Facette um.{ "\u000a" }{ "\u000a" }{ "--consent" } vermerkt im Prüfprotokoll der Facette, dass die Person, der das Journal gehört, das genehmigt hat. Ein Agent übergibt es, nachdem diese{ "\u000a" }Person eine Änderung genehmigt hat, die der Agent vorgeschlagen hat, nicht für eine,{ "\u000a" }die sie selbst verlangt hat. Es ändert die Umbenennung nicht.
 
 m6a6f75726e616c2e636c692e736f6c2e68656c702e636f6d6d616e642e6a6f75726e616c2e66616365742e73686f77 = Zeige die Übersicht der Facette.
 
@@ -10765,7 +10765,7 @@ m6a6f75726e616c2e636c692e736f6c2e68656c702e636f6d6d616e642e6c696e6b2e70726976617
 
 m6a6f75726e616c2e636c692e736f6c2e68656c702e636f6d6d616e642e6c696e6b2e7365727665 = stelle ein gekoppeltes Journal über die lokale Link-Brücke bereit
 
-m6a6f75726e616c2e636c692e736f6c2e68656c702e636f6d6d616e642e6c696e6b2e7365742e6c6162656c = Setze oder entferne deine Bezeichnung für ein gekoppeltes Gerät.
+m6a6f75726e616c2e636c692e736f6c2e68656c702e636f6d6d616e642e6c696e6b2e7365742e6c6162656c = Setze oder entferne für ein gekoppeltes Gerät die Beschriftung der Person, der das Journal gehört.
 
 m6a6f75726e616c2e636c692e736f6c2e68656c702e636f6d6d616e642e6c696e6b2e737461747573 = Melde die Registrierung, den Zustand von { "listen-WS" }, die Anzahl aktiver Tunnel und die Relay-Adresse.
 
@@ -10777,7 +10777,7 @@ m6a6f75726e616c2e636c692e736f6c2e68656c702e636f6d6d616e642e6d6f7665642e6e6176696
 
 m6a6f75726e616c2e636c692e736f6c2e68656c702e636f6d6d616e642e73657474696e67732e636f6e7665792e737461747573 = Zeige den Status des { "Convey" }-Netzwerks und der Dashboard-URL.
 
-m6a6f75726e616c2e636c692e736f6c2e68656c702e636f6d6d616e642e73657474696e67732e6964656e746974792e736574 = Aktualisiere deine Identität im Journal.
+m6a6f75726e616c2e636c692e736f6c2e68656c702e636f6d6d616e642e73657474696e67732e6964656e746974792e736574 = Aktualisiere die Identität der Person, der das Journal gehört.
 
 m6a6f75726e616c2e636c692e736f6c2e68656c702e636f6d6d616e642e73657474696e67732e6964656e746974792e73686f77 = Zeige die Identitätskonfiguration des Journals.
 
@@ -10799,7 +10799,7 @@ m6a6f75726e616c2e636c692e736f6c2e68656c702e636f6d6d616e642e73657474696e67732e747
 
 m6a6f75726e616c2e636c692e736f6c2e68656c702e636f6d6d616e642e73657474696e67732e7472616e7363726962652e73686f77 = Zeige die Konfiguration des Transkriptions-Backends.
 
-m6a6f75726e616c2e636c692e736f6c2e68656c702e636f6d6d616e642e737065616b6572732e6174747269627574652e7365676d656e74 = Führe die Sprecherzuschreibung (Schichten 1-3) für ein einzelnes Segment aus.{ "\u000a" }{ "\u000a" }Klassifiziert jeden Satz anhand der Erkennung von dir, struktureller Heuristiken{ "\u000a" }und des akustischen Abgleichs der Stimmabdrücke. Schreibt optional { "speaker_labels.json" }{ "\u000a" }und sammelt Stimmabdrücke mit hoher Sicherheit.
+m6a6f75726e616c2e636c692e736f6c2e68656c702e636f6d6d616e642e737065616b6572732e6174747269627574652e7365676d656e74 = Führe die Sprecherzuschreibung (Schichten 1-3) für ein einzelnes Segment aus.{ "\u000a" }{ "\u000a" }Klassifiziert jeden Satz anhand struktureller Heuristiken,{ "\u000a" }des akustischen Abgleichs der Stimmabdrücke und der Stimmerkennung der Person, der das Journal gehört. Schreibt optional { "speaker_labels.json" }{ "\u000a" }und sammelt Stimmabdrücke mit hoher Sicherheit.
 
 m6a6f75726e616c2e636c692e736f6c2e68656c702e636f6d6d616e642e737065616b6572732e6261636b66696c6c = Führe die Sprecherzuschreibung über alle Segmente mit Einbettungen aus.{ "\u000a" }{ "\u000a" }Verarbeitet die Segmente vom ältesten her für den schrittweisen Aufbau der Stimmabdrücke.{ "\u000a" }Überspringt Segmente, die bereits { "speaker_labels.json" } haben (ein erneuter Lauf ist sicher).
 
@@ -10809,17 +10809,17 @@ m6a6f75726e616c2e636c692e736f6c2e68656c702e636f6d6d616e642e737065616b6572732e626
 
 m6a6f75726e616c2e636c692e736f6c2e68656c702e636f6d6d616e642e737065616b6572732e6261636b66696c6c2e737461747573 = Zeige den Status eines Nachfüllvorgangs der Sprecherzuschreibung.
 
-m6a6f75726e616c2e636c692e736f6c2e68656c702e636f6d6d616e642e737065616b6572732e626f6f747374726170 = Lege Stimmabdrücke aus Segmenten mit genau einem Sprecher an.{ "\u000a" }{ "\u000a" }Durchsucht das Journal nach Segmenten, in denen { "speakers.json" } nur{ "\u000a" }einen Sprecher nennt. Alle Einbettungen außer deinen gehören dort dieser Person.{ "\u000a" }Speichert sie als Stimmabdrücke und nutzt deinen Zentroid,{ "\u000a" }um deine Stimme herauszurechnen.
+m6a6f75726e616c2e636c692e736f6c2e68656c702e636f6d6d616e642e737065616b6572732e626f6f747374726170 = Lege Stimmabdrücke aus Segmenten mit genau einem Sprecher an.{ "\u000a" }{ "\u000a" }Durchsucht das Journal nach Segmenten, in denen { "speakers.json" } nur{ "\u000a" }einen Sprecher nennt. Alle Einbettungen, die nicht von der Person, der das Journal gehört, stammen, gehören dort diesem einen Sprecher.{ "\u000a" }Speichert sie als Stimmabdrücke und rechnet mit dem Zentroid der Person, der das{ "\u000a" }Journal gehört, deren Stimme heraus.
 
-m6a6f75726e616c2e636c692e736f6c2e68656c702e636f6d6d616e642e737065616b6572732e6275696c642e66726f6d2e74616773 = Baue den Zentroid deiner Stimme aus überprüften manuellen Markierungen von dir auf.
+m6a6f75726e616c2e636c692e736f6c2e68656c702e636f6d6d616e642e737065616b6572732e6275696c642e66726f6d2e74616773 = Baue den Zentroid der Stimme der Person, der das Journal gehört, aus überprüften manuellen Markierungen dieser Stimme auf.
 
-m6a6f75726e616c2e636c692e736f6c2e68656c702e636f6d6d616e642e737065616b6572732e636f6e6669726d2e6f776e6572 = Bestätige den Kandidaten für deine Stimme im Browser.{ "\u000a" }{ "\u000a" }{ "confirm-owner" } ist nativ und speichert keinen Zentroid. Prüfe die Kandidaten und bestätige sie im Browser unter { "/app/speakers/" }.
+m6a6f75726e616c2e636c692e736f6c2e68656c702e636f6d6d616e642e737065616b6572732e636f6e6669726d2e6f776e6572 = Bestätige im Browser den Kandidaten für die Stimme der Person, der das Journal gehört.{ "\u000a" }{ "\u000a" }{ "confirm-owner" } ist nativ und speichert keinen Zentroid. Prüfe die Kandidaten und bestätige sie im Browser unter { "/app/speakers/" }.
 
 m6a6f75726e616c2e636c692e736f6c2e68656c702e636f6d6d616e642e737065616b6572732e636f7272656374 = Korrigiere eine Sprecherzuschreibung sofort.
 
 m6a6f75726e616c2e636c692e736f6c2e68656c702e636f6d6d616e642e737065616b6572732e6461792e7365676d656e7473 = Liste Segmente der Sprecherprüfung für einen Tag auf.
 
-m6a6f75726e616c2e636c692e736f6c2e68656c702e636f6d6d616e642e737065616b6572732e646574656374 = Führe die Erkennung von Kandidaten für deine Stimme aus.
+m6a6f75726e616c2e636c692e736f6c2e68656c702e636f6d6d616e642e737065616b6572732e646574656374 = Führe die Erkennung von Kandidaten für die Stimme der Person aus, der das Journal gehört.
 
 m6a6f75726e616c2e636c692e736f6c2e68656c702e636f6d6d616e642e737065616b6572732e646973636f766572 = Entdecke wiederkehrende unbekannte Sprecher über Segmente hinweg.
 
@@ -10841,15 +10841,15 @@ m6a6f75726e616c2e636c692e736f6c2e68656c702e636f6d6d616e642e737065616b6572732e6c6
 
 m6a6f75726e616c2e636c692e736f6c2e68656c702e636f6d6d616e642e737065616b6572732e6d657267652e6e616d6573 = Führe eine Namensvariante eines Sprechers in eine kanonische Entität zusammen.
 
-m6a6f75726e616c2e636c692e736f6c2e68656c702e636f6d6d616e642e737065616b6572732e6f776e65722e7265616479 = prüfe, ob die Erkennung deiner eigenen Stimme bereit zum Anzeigen ist.
+m6a6f75726e616c2e636c692e736f6c2e68656c702e636f6d6d616e642e737065616b6572732e6f776e65722e7265616479 = prüfe, ob die Erkennung der Stimme der Person, der das Journal gehört, bereit zum Anzeigen ist.
 
 m6a6f75726e616c2e636c692e736f6c2e68656c702e636f6d6d616e642e737065616b6572732e70726573656e6365 = Zeige, wer um einen entdeckten Cluster einer unbekannten Stimme herum war.
 
 m6a6f75726e616c2e636c692e736f6c2e68656c702e636f6d6d616e642e737065616b6572732e70726f7061676174652e636f7272656374696f6e = Zeige die Vorschau der begrenzten Weitergabe einer Korrektur oder wende sie an.{ "\u000a" }{ "\u000a" }Die Umkehrung nutzt dasselbe Verb, wobei die beiden Sprecher-IDs vertauscht sind.
 
-m6a6f75726e616c2e636c692e736f6c2e68656c702e636f6d6d616e642e737065616b6572732e72656275696c642e6f776e6572 = Baue den Zentroid deiner Stimme aus den aktuellen manuellen Markierungen von dir neu auf.
+m6a6f75726e616c2e636c692e736f6c2e68656c702e636f6d6d616e642e737065616b6572732e72656275696c642e6f776e6572 = Baue den Zentroid der Stimme der Person, der das Journal gehört, aus den aktuellen manuellen Markierungen dieser Stimme neu auf.
 
-m6a6f75726e616c2e636c692e736f6c2e68656c702e636f6d6d616e642e737065616b6572732e72656a6563742e6f776e6572 = Lehne die angezeigte Version des Kandidaten für deine Stimme ab.
+m6a6f75726e616c2e636c692e736f6c2e68656c702e636f6d6d616e642e737065616b6572732e72656a6563742e6f776e6572 = Lehne die angezeigte Version des Kandidaten für die Stimme der Person ab, der das Journal gehört.
 
 m6a6f75726e616c2e636c692e736f6c2e68656c702e636f6d6d616e642e737065616b6572732e726570616972 = Entferne Stimmverunreinigung durch andere Typen als { "Person" }, ohne daraus neu zu lernen.{ "\u000a" }{ "\u000a" }Prüft Identitäten und Stimmabdrücke und entfernt Verunreinigungen durch andere Typen als { "Person" }.{ "\u000a" }Weist Sprecher nach aktuellem Stand neu zu und aktualisiert die Segmentbezeichnungen.
 
@@ -10859,7 +10859,7 @@ m6a6f75726e616c2e636c692e736f6c2e68656c702e636f6d6d616e642e737065616b6572732e726
 
 m6a6f75726e616c2e636c692e736f6c2e68656c702e636f6d6d616e642e737065616b6572732e7265736f6c76652e6e616d6573 = Löse Namensvarianten von Sprechern anhand der Ähnlichkeit von Stimmabdrücken auf.{ "\u000a" }{ "\u000a" }Vergleicht die Zentroide der Stimmabdrücke zwischen allen Entitäten. Paare mit einer Kosinus-{ "\u000a" }Ähnlichkeit > 0.90 werden als dieselbe Person markiert. Eindeutige Varianten{ "\u000a" }(der Kurzname ist das erste Wort des vollen Namens) werden automatisch zusammengeführt, indem der{ "\u000a" }Kurzname als Alias an der kanonischen Entität hinzugefügt wird.
 
-m6a6f75726e616c2e636c692e736f6c2e68656c702e636f6d6d616e642e737065616b6572732e736565642e66726f6d2e696d706f727473 = Lege erste Stimmabdrücke aus Importsegmenten mit zugeordneten Transkripten an.{ "\u000a" }{ "\u000a" }Sucht in Import-Streams nach Segmenten mit { "conversation_transcript.jsonl" },{ "\u000a" }Sprecherbezeichnungen und Audio-Einbettungen. Ordnet Einbettungen zeitlich Sprechern zu{ "\u000a" }und gleicht diese mit vorhandenen Entitäten ab. Speichert die Einbettungen als{ "\u000a" }Stimmabdrücke und prüft, ob sich deine Stimme darunter mischt.
+m6a6f75726e616c2e636c692e736f6c2e68656c702e636f6d6d616e642e737065616b6572732e736565642e66726f6d2e696d706f727473 = Lege erste Stimmabdrücke aus Importsegmenten mit zugeordneten Transkripten an.{ "\u000a" }{ "\u000a" }Sucht in Import-Streams nach Segmenten mit { "conversation_transcript.jsonl" },{ "\u000a" }Sprecherbezeichnungen und Audio-Einbettungen. Ordnet Einbettungen zeitlich Sprechern zu{ "\u000a" }und gleicht diese mit vorhandenen Entitäten ab. Speichert die Einbettungen als{ "\u000a" }Stimmabdrücke und prüft, ob sich die Stimme der Person, der das Journal gehört, darunter mischt.
 
 m6a6f75726e616c2e636c692e736f6c2e68656c702e636f6d6d616e642e737065616b6572732e73656e74656e636573 = Liste Satz-IDs für eine Quelle der Sprecherprüfung auf.
 
@@ -10867,9 +10867,9 @@ m6a6f75726e616c2e636c692e736f6c2e68656c702e636f6d6d616e642e737065616b6572732e737
 
 m6a6f75726e616c2e636c692e736f6c2e68656c702e636f6d6d616e642e737065616b6572732e73756767657374 = Schlage Gelegenheiten zur Pflege der Sprecher vor.
 
-m6a6f75726e616c2e636c692e736f6c2e68656c702e636f6d6d616e642e737065616b6572732e7461672e6f776e6572 = Markiere einen Satz als deine Stimme.
+m6a6f75726e616c2e636c692e736f6c2e68656c702e636f6d6d616e642e737065616b6572732e7461672e6f776e6572 = Markiere einen Satz als Stimme der Person, der das Journal gehört.
 
-m6a6f75726e616c2e636c692e736f6c2e68656c702e636f6d6d616e642e737065616b6572732e77697065 = Verschiebe jede Datei einer Sprecherstimme im Journal in den Papierkorb.{ "\u000a" }{ "\u000a" }Ohne { "--commit" } gibt der Befehl einen Bericht aus, was verschoben würde. Mit{ "\u000a" }{ "--commit" } verschiebt er NPZs der Segment-Einbettungen, Sprecherbezeichnungen/Korrekturen,{ "\u000a" }Stimmabdrücke je Entität, deine Zentroide, das Abbild des Kandidaten für dich{ "\u000a" }und den Kandidatenpool in den Papierkorb, wo sie wiederhergestellt werden können, bis{ "\u000a" }sie endgültig gelöscht werden. { "--erase" } löscht sie stattdessen sofort endgültig.{ "\u000a" }{ "\u000a" }Mit { "--erase" } entfernt { "--from-backups" } sie auch aus deinen Sicherungen und{ "\u000a" }{ "--not-from-backups" } lässt sie dort. Ohne eines von beiden entscheidet die Papierkorb-{ "\u000a" }Einstellung.
+m6a6f75726e616c2e636c692e736f6c2e68656c702e636f6d6d616e642e737065616b6572732e77697065 = Verschiebe jede Datei einer Sprecherstimme im Journal in den Papierkorb.{ "\u000a" }{ "\u000a" }Ohne { "--commit" } gibt der Befehl einen Bericht aus, was verschoben würde. Mit{ "\u000a" }{ "--commit" } verschiebt er NPZs der Segment-Einbettungen, Sprecherbezeichnungen/Korrekturen,{ "\u000a" }Stimmabdrücke je Entität, die Eigentümerzentroide, das Abbild des Kandidaten für die Eigentümerstimme{ "\u000a" }und den Kandidatenpool in den Papierkorb, wo sie wiederhergestellt werden können, bis{ "\u000a" }sie endgültig gelöscht werden. { "--erase" } löscht sie stattdessen sofort endgültig.{ "\u000a" }{ "\u000a" }Mit { "--erase" } entfernt { "--from-backups" } sie auch aus deinen Sicherungen und{ "\u000a" }{ "--not-from-backups" } lässt sie dort. Ohne eines von beiden entscheidet die Papierkorb-{ "\u000a" }Einstellung.
 
 m6a6f75726e616c2e636c692e736f6c2e68656c702e636f6d6d616e642e7374617475732e746f702e6c6576656c = Zeige den Netzwerkstatus des Journals.
 
@@ -11689,7 +11689,7 @@ m6a6f75726e616c2e636c692e736f6c2e737065616b6572732e626f6f7473747261702e737461747
 
 m6a6f75726e616c2e636c692e736f6c2e737065616b6572732e626f6f7473747261702e73746174732e656d62656464696e67732e736b69707065642e6475706c6963617465 = Übersprungene Einbettungen (Duplikat): { $count }
 
-m6a6f75726e616c2e636c692e736f6c2e737065616b6572732e626f6f7473747261702e73746174732e656d62656464696e67732e736b69707065642e6f776e6572 = Übersprungene Einbettungen (deine Stimme): { $count }
+m6a6f75726e616c2e636c692e736f6c2e737065616b6572732e626f6f7473747261702e73746174732e656d62656464696e67732e736b69707065642e6f776e6572 = Übersprungene Einbettungen (Eigentümerstimme): { $count }
 
 m6a6f75726e616c2e636c692e736f6c2e737065616b6572732e626f6f7473747261702e73746174732e656e7469746965732e63726561746564 = Erstellte Entitäten: { $count }
 
@@ -11709,17 +11709,17 @@ m6a6f75726e616c2e636c692e736f6c2e737065616b6572732e6275696c642e66726f6d2e7461677
 
 m6a6f75726e616c2e636c692e736f6c2e737065616b6572732e6275696c642e66726f6d2e746167732e6f62736572766564 = Beobachtet: { $observed }
 
-m6a6f75726e616c2e636c692e736f6c2e737065616b6572732e6275696c642e66726f6d2e746167732e6f776e65722e63656e74726f69642e616c72656164792e636f6e6669726d6564 = Dein Zentroid ist bereits bestätigt.
+m6a6f75726e616c2e636c692e736f6c2e737065616b6572732e6275696c642e66726f6d2e746167732e6f776e65722e63656e74726f69642e616c72656164792e636f6e6669726d6564 = Der Zentroid der Person, der das Journal gehört, ist bereits bestätigt.
 
-m6a6f75726e616c2e636c692e736f6c2e737065616b6572732e6275696c642e66726f6d2e746167732e6f776e65722e63656e74726f69642e636f6e6669726d65642e66726f6d2e6d616e75616c = Dein Zentroid ist aus manuellen Tags bestätigt (principal: { $principal }, cluster_size: { $cluster_size })
+m6a6f75726e616c2e636c692e736f6c2e737065616b6572732e6275696c642e66726f6d2e746167732e6f776e65722e63656e74726f69642e636f6e6669726d65642e66726f6d2e6d616e75616c = Der Zentroid der Person, der das Journal gehört, ist aus manuellen Tags bestätigt (principal: { $principal }, cluster_size: { $cluster_size })
 
-m6a6f75726e616c2e636c692e736f6c2e737065616b6572732e6275696c642e66726f6d2e746167732e6f776e65722e6d616e75616c2e746167732e6172652e6e6f74 = Deine manuellen Tags sind nicht bereit.
+m6a6f75726e616c2e636c692e736f6c2e737065616b6572732e6275696c642e66726f6d2e746167732e6f776e65722e6d616e75616c2e746167732e6172652e6e6f74 = Die manuellen Tags für die Stimme der Person, der das Journal gehört, sind nicht bereit.
 
 m6a6f75726e616c2e636c692e736f6c2e737065616b6572732e6275696c642e66726f6d2e746167732e726561736f6e = Grund: { $reason }
 
 m6a6f75726e616c2e636c692e736f6c2e737065616b6572732e6275696c642e66726f6d2e746167732e7468726573686f6c64 = Schwelle: { $threshold }
 
-m6a6f75726e616c2e636c692e736f6c2e737065616b6572732e636f6e6669726d2e6f776e65722e7265766965772e6572726f722e6f776e65722e766f6963652e63616e646964617465732e6d757374 = Fehler: Deine Stimmkandidaten müssen im Browser bestätigt werden.{ "\u000a" }Prüfe und bestätige unter { $review_entry }
+m6a6f75726e616c2e636c692e736f6c2e737065616b6572732e636f6e6669726d2e6f776e65722e7265766965772e6572726f722e6f776e65722e766f6963652e63616e646964617465732e6d757374 = Fehler: Die Stimmkandidaten der Person, der das Journal gehört, müssen im Browser bestätigt werden.{ "\u000a" }Prüfe und bestätige unter { $review_entry }
 
 m6a6f75726e616c2e636c692e736f6c2e737065616b6572732e636f72726563742e6c696e652e636f72726563746564 = Korrigiert { $day }/{ $stream_layout }/{ $stream }/{ $segment } #{ $sentence_id }: { $new_speaker }
 
@@ -11854,11 +11854,11 @@ m6a6f75726e616c2e636c692e736f6c2e737065616b6572732e72656275696c642e6f776e65722e6
 
 m6a6f75726e616c2e636c692e736f6c2e737065616b6572732e72656275696c642e6f776e65722e6f766572726964652e6170706c6965642e74727565 = Neuaufbau wurde erzwungen
 
-m6a6f75726e616c2e636c692e736f6c2e737065616b6572732e72656275696c642e6f776e65722e6f776e65722e63656e74726f69642e72656275696c642e6469642e6e6f74 = Beim Neuaufbau wurde dein Zentroid nicht gespeichert.
+m6a6f75726e616c2e636c692e736f6c2e737065616b6572732e72656275696c642e6f776e65722e6f776e65722e63656e74726f69642e72656275696c642e6469642e6e6f74 = Beim Neuaufbau wurde der Zentroid der Person, der das Journal gehört, nicht gespeichert.
 
-m6a6f75726e616c2e636c692e736f6c2e737065616b6572732e72656275696c642e6f776e65722e6f776e65722e63656e74726f69642e72656275696c742e7072696e636970616c2e636c7573746572 = Dein Zentroid wurde neu aufgebaut (principal: { $principal }, cluster_size: { $cluster_size })
+m6a6f75726e616c2e636c692e736f6c2e737065616b6572732e72656275696c642e6f776e65722e6f776e65722e63656e74726f69642e72656275696c742e7072696e636970616c2e636c7573746572 = Der Zentroid der Person, der das Journal gehört, wurde neu aufgebaut (principal: { $principal }, cluster_size: { $cluster_size })
 
-m6a6f75726e616c2e636c692e736f6c2e737065616b6572732e72656275696c642e6f776e65722e6f776e65722e63656e74726f69642e756e6368616e6765642e65766964656e63652e616c7265616479 = Dein Zentroid ist unverändert; der Nachweis stimmt bereits überein.
+m6a6f75726e616c2e636c692e736f6c2e737065616b6572732e72656275696c642e6f776e65722e6f776e65722e63656e74726f69642e756e6368616e6765642e65766964656e63652e616c7265616479 = Der Zentroid der Person, der das Journal gehört, ist unverändert; der Nachweis stimmt bereits überein.
 
 m6a6f75726e616c2e636c692e736f6c2e737065616b6572732e72656a6563742e6f776e65722e6572726f722e76657273696f6e2e69732e7265717569726564 = Fehler: { "--version" } ist erforderlich.
 
@@ -11905,7 +11905,7 @@ m6a6f75726e616c2e636c692e736f6c2e737065616b6572732e7265736f6c76652e6e616d65732e6
 
 m6a6f75726e616c2e636c692e736f6c2e737065616b6572732e7265736f6c76652e6e616d65732e6b6570742e7365706172617465 = { "\u000a" }Übersprungen, weil du sie getrennt lassen wolltest ({ $count }):
 
-m6a6f75726e616c2e636c692e736f6c2e737065616b6572732e7265736f6c76652e6e616d65732e6d657267696e672e6e616d652e76617269616e74732e63616e2e74 = Das Zusammenführen von Namensvarianten lässt sich nicht rückgängig machen. Prüfe den Bericht ohne { "--commit" }, und führe den Befehl nach deiner Freigabe erneut mit { "--commit" } { "--yes" } aus.
+m6a6f75726e616c2e636c692e736f6c2e737065616b6572732e7265736f6c76652e6e616d65732e6d657267696e672e6e616d652e76617269616e74732e63616e2e74 = Das Zusammenführen von Namensvarianten lässt sich nicht rückgängig machen. Prüfe den Bericht ohne { "--commit" }, und führe den Befehl erneut mit { "--commit" } { "--yes" } aus, sobald die Person, der das Journal gehört, zugestimmt hat.
 
 m6a6f75726e616c2e636c692e736f6c2e737065616b6572732e7265736f6c76652e6e616d65732e70616972732e636f6d7061726564 = Verglichene Paare: { $count }
 
@@ -11921,9 +11921,9 @@ m6a6f75726e616c2e636c692e736f6c2e737065616b6572732e736565642e66726f6d2e696d706f7
 
 m6a6f75726e616c2e636c692e736f6c2e737065616b6572732e73656e74656e6365732e73656e74656e6365732e666f72 = Sätze für { $day }/{ $stream }/{ $segment }/{ $source }:
 
-m6a6f75726e616c2e636c692e736f6c2e737065616b6572732e7461672e6f776e65722e6f776e65722e73656e74656e63652e616c72656164792e746167676564 = Dein Satz ist bereits getaggt: { $day }/{ $stream_layout }/{ $stream }/{ $segment } #{ $sentence_id }
+m6a6f75726e616c2e636c692e736f6c2e737065616b6572732e7461672e6f776e65722e6f776e65722e73656e74656e63652e616c72656164792e746167676564 = Der Satz der Person, der das Journal gehört, ist bereits getaggt: { $day }/{ $stream_layout }/{ $stream }/{ $segment } #{ $sentence_id }
 
-m6a6f75726e616c2e636c692e736f6c2e737065616b6572732e7461672e6f776e65722e7461676765642e6f776e65722e73656e74656e6365 = Getaggter Satz von dir: { $day }/{ $stream_layout }/{ $stream }/{ $segment } #{ $sentence_id }
+m6a6f75726e616c2e636c692e736f6c2e737065616b6572732e7461672e6f776e65722e7461676765642e6f776e65722e73656e74656e6365 = Getaggter Satz der Person, der das Journal gehört: { $day }/{ $stream_layout }/{ $stream }/{ $segment } #{ $sentence_id }
 
 m6a6f75726e616c2e636c692e736f6c2e737065616b6572732e7461672e6f776e65722e766f6963652e73617665642e7570646174696e67 = deine Stimme ist gespeichert. dein Journal aktualisiert gerade die Sprecherzuordnungen vergangener Gespräche aus allen Monaten.
 
@@ -12427,11 +12427,11 @@ m6a6f75726e616c2e636c692e737065616b6572732e6261636b66696c6c2e6572726f722e6e6f742
 
 m6a6f75726e616c2e636c692e737065616b6572732e6261636b66696c6c2e6572726f722e7363616e = Scan des Auffüllens ist fehlgeschlagen: { $error }
 
-m6a6f75726e616c2e636c692e737065616b6572732e6f776e65722e766f6963652e6572726f722e6964656e746974792e696e76616c6964 = deine eingerichtete Identität ist nicht zugelassen
+m6a6f75726e616c2e636c692e737065616b6572732e6f776e65722e766f6963652e6572726f722e6964656e746974792e696e76616c6964 = die eingerichtete Identität der Person, der das Journal gehört, ist nicht zugelassen
 
 m6a6f75726e616c2e636c692e737065616b6572732e6f776e65722e766f6963652e6572726f722e6e6f2e63616e646964617465 = Keine vorgeschlagene Stimme verfügbar
 
-m6a6f75726e616c2e636c692e737065616b6572732e6f776e65722e766f6963652e6572726f722e6e6f2e73617665642e766f696365 = Deine Stimme ist nicht gespeichert
+m6a6f75726e616c2e636c692e737065616b6572732e6f776e65722e766f6963652e6572726f722e6e6f2e73617665642e766f696365 = Die Stimme der Person, der das Journal gehört, ist nicht gespeichert
 
 m6a6f75726e616c2e636c692e737065616b6572732e6f776e65722e766f6963652e6572726f722e7374616c652e63616e646964617465 = Kandidatenversion stimmt nicht überein oder Generation ist veraltet
 
@@ -12616,7 +12616,7 @@ m6a6f75726e616c2e636c692e74616c656e742e636f6e6669672e6275646765742e696e76616c696
 
 m6a6f75726e616c2e636c692e74616c656e742e636f6e6669672e6275646765742e7265717569726564 = Beim Prompt '{ $talent }' fehlt das Pflichtfeld { "'max_output_tokens'" }. Miss die größte Ausgabe mit dem mitgelieferten Modell und gib das 1,5-Fache an, aufgerundet auf ein Vielfaches von 256.
 
-m6a6f75726e616c2e636c692e74616c656e742e636f6e6669672e6275646765742e72657469726564 = Prompt '{ $talent }' deklariert das ausgemusterte Feld { "'thinking_budget'" }. Denken stellst du nur in Denken und nur für dein eigenes Modell ein.
+m6a6f75726e616c2e636c692e74616c656e742e636f6e6669672e6275646765742e72657469726564 = Prompt '{ $talent }' deklariert das ausgemusterte Feld { "'thinking_budget'" }. Denken wird nur in Denken eingestellt, und nur für das eigene Modell der Person, der das Journal gehört.
 
 m6a6f75726e616c2e636c692e74616c656e742e636f6e6669672e6377642e72657469726564 = Prompt '{ $talent }' setzt das ausgemusterte Feld { "'cwd'" }
 
@@ -13104,7 +13104,7 @@ m6a6f75726e616c2e636c692e74616c656e742e707265766965772e6f6d69747465642e6c6567616
 
 m6a6f75726e616c2e636c692e74616c656e742e707265766965772e70726573746570 = Die Prompt-Vorschau kann dieses Talent nicht zusammenstellen: eine erforderliche Vorstufe ist nicht verfügbar.
 
-m6a6f75726e616c2e636c692e74616c656e742e707265766965772e7265636f766572792e63686f6f73652e612e636f6d706c657465642e6f776e65722e61637469766974792e6e6f742e616e2e616e7469636970617465642e6f722e636f6769 = Wähle eine deiner abgeschlossenen Aktivitäten und keinen anticipated- oder cogitate-Datensatz.
+m6a6f75726e616c2e636c692e74616c656e742e707265766965772e7265636f766572792e63686f6f73652e612e636f6d706c657465642e6f776e65722e61637469766974792e6e6f742e616e2e616e7469636970617465642e6f722e636f6769 = Wähle eine abgeschlossene Aktivität der Person, der das Journal gehört, und keinen anticipated- oder cogitate-Datensatz.
 
 m6a6f75726e616c2e636c692e74616c656e742e707265766965772e7265636f766572792e63686f6f73652e612e74616c656e742e636f6e666967757265642e666f722e746869732e61637469766974792e6b696e64 = Wähle ein Talent, das für diese Aktivitätsart konfiguriert ist.
 
@@ -13199,7 +13199,7 @@ m6a6f75726e616c2e636c692e7468696e6b2e61637469766974792e6d757465642e626c6f636b656
 
 m6a6f75726e616c2e636c692e7468696e6b2e61637469766974792e6d757465642e7265747279 = Zielfacette ist stummgeschaltet. hebe die Stummschaltung auf, um die unfertige Aktivitätsverarbeitung fortzusetzen.
 
-m6a6f75726e616c2e636c692e7468696e6b2e61637469766974792e6f776e65722e6669656c642e68656c64 = du hast das Aktivitätsergebnis gesperrt
+m6a6f75726e616c2e636c692e7468696e6b2e61637469766974792e6f776e65722e6669656c642e68656c64 = die Person, der das Journal gehört, hat das Aktivitätsergebnis gesperrt
 
 m6a6f75726e616c2e636c692e7468696e6b2e61637469766974792e70656e64696e67 = erneuter Aktivitätsversuch ausstehend
 

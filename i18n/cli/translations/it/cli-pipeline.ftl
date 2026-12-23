@@ -2124,7 +2124,7 @@ journal.cli.setup.identity.no.bootstrap.evidence = gli artefatti esistenti non h
 
 journal.cli.setup.identity.not.found = l'identità di installazione non esiste
 
-journal.cli.setup.identity.owner.root.changed = la tua directory radice di ammissione è cambiata durante il blocco
+journal.cli.setup.identity.owner.root.changed = la directory radice di ammissione dell'account del sistema operativo è cambiata durante il blocco
 
 journal.cli.setup.identity.path.outside = PATH si risolve fuori dall'installazione V2
 
@@ -2146,7 +2146,7 @@ journal.cli.setup.identity.uncertain.artifacts = l'associazione dell'artefatto �
 
 journal.cli.setup.identity.windows.path.odd = Il percorso di Windows ha un numero dispari di byte
 
-journal.cli.setup.identity.windows.platform.mismatch = la tua piattaforma non corrisponde a questa compilazione di Windows
+journal.cli.setup.identity.windows.platform.mismatch = la piattaforma dell'account del sistema operativo non corrisponde a questa compilazione di Windows
 
 journal.cli.setup.identity.wrapper.journal.unsafe = il percorso effettivo del diario non può essere rappresentato in modo sicuro nei wrapper gestiti
 
@@ -2308,7 +2308,7 @@ journal.cli.think.activity.muted.blocked = la faccetta di destinazione è silenz
 
 journal.cli.think.activity.muted.retry = la faccetta di destinazione è silenziata. riattivala per riprendere l'elaborazione dell'attività non finita.
 
-journal.cli.think.activity.owner.field.held = hai bloccato il risultato dell'attività
+journal.cli.think.activity.owner.field.held = chi possiede il diario ha bloccato il risultato dell'attività
 
 journal.cli.think.activity.pending = nuovo tentativo dell'attività in attesa
 

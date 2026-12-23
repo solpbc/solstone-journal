@@ -2263,7 +2263,7 @@ journal.cli.think.activity.muted.blocked = गंतव्य पहलू म�
 
 journal.cli.think.activity.muted.retry = गंतव्य पहलू म्यूट है। अधूरी गतिविधि की प्रोसेसिंग फिर शुरू करने के लिए उसका म्यूट हटाएँ।
 
-journal.cli.think.activity.owner.field.held = आपने गतिविधि के आउटपुट पर रोक लगाई है
+journal.cli.think.activity.owner.field.held = जर्नल के मालिक ने गतिविधि के आउटपुट पर रोक लगाई है
 
 journal.cli.think.activity.pending = गतिविधि की दोबारा कोशिश बाकी है
 

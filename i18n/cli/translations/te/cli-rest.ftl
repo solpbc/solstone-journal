@@ -655,7 +655,7 @@ journal.cli.segment.guard.binding = జర్నల్‌ను సరిచూ�
 
 journal.cli.segment.guard.reserved = ఈ స్థానం ఒక జర్నల్ ఆపరేషన్ కోసం రిజర్వ్ అయి ఉంది, దాన్ని మార్చలేం
 
-journal.cli.segment.relocation.deleted = సెగ్మెంట్‌ను మీరు తొలగించారు
+journal.cli.segment.relocation.deleted = సెగ్మెంట్‌ను జర్నల్ యజమాని తొలగించారు
 
 journal.cli.segment.relocation.location = సెగ్మెంట్ స్థానం ప్లాన్ చేసిన తరలింపుతో సరిపోలేదు
 
@@ -1129,7 +1129,7 @@ journal.cli.talent.config.budget.invalid = ప్రాంప్ట్ '{ $talen
 
 journal.cli.talent.config.budget.required = ప్రాంప్ట్ '{ $talent }'లో తప్పనిసరి { $max_output_tokens } లేదు. బండిల్ మోడల్‌తో వచ్చే అతిపెద్ద అవుట్‌పుట్‌ను కొలవండి. దానికి 1.5 రెట్లు తీసుకుని, 256 గుణిజానికి పైకి రౌండ్ చేసి పేర్కొనండి.
 
-journal.cli.talent.config.budget.retired = ప్రాంప్ట్ '{ $talent }' వాడుకలో లేని { $thinking_budget } ప్రకటిస్తుంది. ఆలోచన కేవలం ఆలోచన పేజీలో, మీ సొంత మోడల్ కోసం సెట్ చేయబడుతుంది.
+journal.cli.talent.config.budget.retired = ప్రాంప్ట్ '{ $talent }' వాడుకలో లేని { $thinking_budget } ప్రకటిస్తుంది. ఆలోచన కేవలం ఆలోచన పేజీలో, జర్నల్ యజమాని సొంత మోడల్ కోసం సెట్ చేయబడుతుంది.
 
 journal.cli.talent.config.cwd.retired = ప్రాంప్ట్ '{ $talent }' వాడుకలో లేని { $cwd } పెడుతుంది
 
@@ -1316,7 +1316,7 @@ journal.cli.talent.prepare.talent.name.not.found = టాలెంట్ '{ $nam
 
 journal.cli.talent.prepare.talent.request.missing.name = టాలెంట్ అభ్యర్థనలో పేరు లేదు
 
-journal.cli.talent.preview.recovery.choose.a.completed.owner.activity.not.an.anticipated.or.cogi = పూర్తయిన మీ కార్యకలాపాన్ని ఎంచుకోండి. anticipated లేదా cogitate నమోదును ఎంచుకోవద్దు.
+journal.cli.talent.preview.recovery.choose.a.completed.owner.activity.not.an.anticipated.or.cogi = పూర్తయిన జర్నల్ యజమాని కార్యకలాపాన్ని ఎంచుకోండి. anticipated లేదా cogitate నమోదును ఎంచుకోవద్దు.
 
 journal.cli.talent.preview.recovery.choose.a.talent.configured.for.this.activity.kind = ఈ కార్యకలాప రకానికి కాన్ఫిగ్ అయిన టాలెంట్‌ను ఎంచుకోండి.
 
@@ -2308,7 +2308,7 @@ journal.cli.talent.daily.review.merges = సమీక్ష అవుట్‌�
 
 journal.cli.talent.daily.review.name = ఫ్రోజెన్ అభ్యర్థికి పేరు లేదు
 
-journal.cli.talent.daily.review.owner = సమీక్ష కోసం మీ జర్నల్ స్థితి స్నాప్‌షాట్ లేదు
+journal.cli.talent.daily.review.owner = సమీక్ష కోసం జర్నల్ యజమాని స్థితి స్నాప్‌షాట్ లేదు
 
 journal.cli.talent.daily.review.promotion = ఎంటిటీగా చేర్చడానికి తీసిన జర్నల్ స్థితి స్నాప్‌షాట్ లేదు
 
@@ -2394,11 +2394,11 @@ journal.cli.talent.daily.owner.owning.facet.changed.invalid = వైరుధ్
 
 journal.cli.talent.daily.owner.owning.facet.changed.replaced = వైరుధ్యం: తయారీ తర్వాత రికార్డు చెందిన ఫాసెట్ స్థానంలో మరో ఫాసెట్ వచ్చింది
 
-journal.cli.talent.daily.owner.principal.grant.refused.exists = వైరుధ్యం: జర్నల్‌లో మీ గుర్తింపు ఇప్పటికే నమోదైంది, కాబట్టి ఈ వ్యక్తిని గుర్తించలేదు
+journal.cli.talent.daily.owner.principal.grant.refused.exists = వైరుధ్యం: జర్నల్‌కు ఇప్పటికే యజమాని ఉన్నారు, కాబట్టి ఈ వ్యక్తిని గుర్తించలేదు
 
-journal.cli.talent.daily.owner.principal.grant.refused.name = వైరుధ్యం: సెట్టింగ్‌లలో ఉన్న మీ పేరు ఇక ఈ వ్యక్తితో సరిపోలడం లేదు
+journal.cli.talent.daily.owner.principal.grant.refused.name = వైరుధ్యం: సెట్టింగ్‌లలో ఉన్న యజమాని పేరు ఇక ఈ వ్యక్తితో సరిపోలడం లేదు
 
-journal.cli.talent.daily.owner.principal.settings = జర్నల్ సెట్టింగ్‌లను చదవడం సాధ్యం కాలేదు, కాబట్టి ఈ వ్యక్తిని మీ గుర్తింపుగా నమోదు చేయలేదు
+journal.cli.talent.daily.owner.principal.settings = జర్నల్ సెట్టింగ్‌లను చదవడం సాధ్యం కాలేదు, కాబట్టి ఈ వ్యక్తిని జర్నల్ యజమానిగా నమోదు చేయలేదు
 
 journal.cli.talent.daily.owner.promoted.entity.blocked.hidden = వైరుధ్యం: చేర్చిన ఎంటిటీ దాచబడి ఉంది
 
@@ -2673,7 +2673,7 @@ journal.cli.maintenance.missing.run = usage: { $syntax }{ $line_break }{ $comman
 
 journal.cli.maintenance.retention.import.owed = దిగుమతి అయిన ఆడియో క్లీనప్ పూర్తి కాలేదు: { $error }
 
-journal.cli.maintenance.retention.owed = మీ గొంతు ఉన్న అసలు ఆడియో క్లీనప్ పూర్తి కాలేదు: { $error }
+journal.cli.maintenance.retention.owed = జర్నల్ యజమాని గొంతు ఉన్న అసలు ఆడియో క్లీనప్ పూర్తి కాలేదు: { $error }
 
 journal.cli.maintenance.retention.summary = { $routine }: తొలగించినవి { $deleted }, నమోదు లేకుండా తొలగించినవి { $deleted_unrecorded }, ఇప్పటికే లేనివి { $gone }, ఇంకా తొలగించాల్సినవి { $owed }, ఇక తొలగించనివి { $refused }, నిరూపించలేనివి { $not_provable }, తొలగించాల్సినవి లేవు { $not_owed }, బిజీగా ఉన్నప్పుడు దాటవేసినవి { $skipped }, చదవలేని ఈవెంట్‌లు { $unknown }
 
@@ -2698,7 +2698,7 @@ journal.cli.maintenance.schedule.shape = { $path }: షెడ్యూల్‌�
 
 journal.cli.maintenance.schedule.state.shape = { $path } వద్ద షెడ్యూల్ స్థితి JSON ఆబ్జెక్ట్ అయి ఉండాలి
 
-journal.cli.maintenance.speakers.error.owner.voice.look.failed = మీ గొంతు వెతకడం విఫలమైంది: { $error }
+journal.cli.maintenance.speakers.error.owner.voice.look.failed = జర్నల్ యజమాని గొంతు వెతకడం విఫలమైంది: { $error }
 
 journal.cli.maintenance.speakers.error.speaker.candidate.consolidation.failed = మాట్లాడిన వారి అభ్యర్థి కన్సాలిడేషన్ విఫలమైంది: { $error }
 
@@ -2798,13 +2798,13 @@ journal.cli.speakers.pool.error.write = అభ్యర్థి పూల్ �
 
 journal.cli.speakers.pool.error.centroid.width = అభ్యర్థి పూల్ సెంట్రాయిడ్ డైమెన్షన్ సరిపోలేదు
 
-journal.cli.speakers.owner.voice.error.identity.invalid = సెటప్ చేసిన మీ గుర్తింపును అంగీకరించలేదు
+journal.cli.speakers.owner.voice.error.identity.invalid = సెటప్ చేసిన జర్నల్ యజమాని గుర్తింపును అంగీకరించలేదు
 
 journal.cli.speakers.owner.voice.error.no.candidate = ప్రతిపాదించిన గొంతు అందుబాటులో లేదు
 
 journal.cli.speakers.owner.voice.error.stale.candidate = అభ్యర్థి వెర్షన్ సరిపోలేదు లేదా జనరేషన్ పాతబడింది
 
-journal.cli.speakers.owner.voice.error.no.saved.voice = మీ గొంతు ఇంకా సేవ్ కాలేదు
+journal.cli.speakers.owner.voice.error.no.saved.voice = జర్నల్ యజమాని గొంతు ఇంకా సేవ్ కాలేదు
 
 journal.cli.speakers.backfill.error.journal.root = జర్నల్ రూట్ అంగీకరించలేకపోయింది: { $error }
 

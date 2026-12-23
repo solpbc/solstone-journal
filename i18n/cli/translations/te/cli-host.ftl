@@ -556,7 +556,7 @@ journal.cli.doctor.backlog.band = { $recording_count ->
     } సిద్ధంగా ఉంది / { $outputs_left } మిగిలి ఉంది, { $activities } { $activity_count ->
         [one] కార్యకలాపం
        *[other] కార్యకలాపాలు
-    } మిగిలి ఉంది, { $requests } మీ { $request_count ->
+    } మిగిలి ఉంది, { $requests } జర్నల్ యజమాని { $request_count ->
         [one] అభ్యర్థన
        *[other] అభ్యర్థనలు
     }, { $permission } అనుమతి కోసం వేచి ఉంది, { $prerequisites } ముందస్తు షరతుల కోసం వేచి ఉంది
@@ -566,7 +566,7 @@ journal.cli.doctor.backlog.band = { $recording_count ->
     } సిద్ధంగా ఉంది / { $outputs_left } మిగిలి ఉంది, { $activities } { $activity_count ->
         [one] కార్యకలాపం
        *[other] కార్యకలాపాలు
-    } మిగిలి ఉంది, { $requests } మీ { $request_count ->
+    } మిగిలి ఉంది, { $requests } జర్నల్ యజమాని { $request_count ->
         [one] అభ్యర్థన
        *[other] అభ్యర్థనలు
     }, { $permission } అనుమతి కోసం వేచి ఉంది, { $prerequisites } ముందస్తు షరతుల కోసం వేచి ఉంది
@@ -2927,7 +2927,7 @@ journal.cli.host.supervisor.binding.installation.root = ఇన్‌స్టా
 
 journal.cli.host.supervisor.binding.journal.token = జర్నల్ టోకెన్: { $error }
 
-journal.cli.host.supervisor.binding.owner.storage = మీ నిల్వ: { $error }
+journal.cli.host.supervisor.binding.owner.storage = యూజర్ ఖాతా నిల్వ: { $error }
 
 journal.cli.host.supervisor.binding.root.token = రూట్ డైరెక్టరీ టోకెన్: { $error }
 
@@ -3118,7 +3118,7 @@ journal.cli.host.windows.service.could.not.inspect.current.executable = ప్�
 
 journal.cli.host.windows.service.could.not.load.installation.binding = ఇన్‌స్టాల్ బైండింగ్‌ను లోడ్ చేయలేకపోయింది: { $error }
 
-journal.cli.host.windows.service.could.not.locate.owner.base = మీ బేస్ డైరెక్టరీని గుర్తించలేకపోయాం: { $error }
+journal.cli.host.windows.service.could.not.locate.owner.base = యూజర్ ఖాతా బేస్ డైరెక్టరీని గుర్తించలేకపోయాం: { $error }
 
 journal.cli.host.windows.service.could.not.prepare.windows.sign.in.resume = { $literal_windows }లో సైన్ ఇన్ చేసినప్పుడు సర్వీస్ మళ్లీ నడిచేలా సిద్ధం చేయలేకపోయాం: { $error }
 

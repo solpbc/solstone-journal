@@ -1318,7 +1318,7 @@ journal.cli.maintenance.missing.run = uso: { $syntax }{ $line_break }{ $command 
 
 journal.cli.maintenance.retention.import.owed = pulizia dell'audio importato incompleta: { $error }
 
-journal.cli.maintenance.retention.owed = pulizia dell'audio originale della tua voce incompleta: { $error }
+journal.cli.maintenance.retention.owed = pulizia incompleta dell'audio originale della voce di chi possiede il diario: { $error }
 
 journal.cli.maintenance.retention.summary = { $routine }: eliminati { $deleted }, eliminati senza un registro { $deleted_unrecorded }, già assenti { $gone }, ancora da eliminare { $owed }, tenuti per sempre { $refused }, non provabili { $not_provable }, niente dovuto { $not_owed }, saltati mentre era occupato { $skipped }, eventi illeggibili { $unknown }
 
@@ -1348,7 +1348,7 @@ journal.cli.maintenance.speakers.discovery.helper = strumento di rilevamento dei
 
 journal.cli.maintenance.speakers.discovery.input = scoperta dei parlanti non riuscita: { $detail }
 
-journal.cli.maintenance.speakers.error.owner.voice.look.failed = ricerca della tua voce non riuscita: { $error }
+journal.cli.maintenance.speakers.error.owner.voice.look.failed = ricerca della voce di chi possiede il diario non riuscita: { $error }
 
 journal.cli.maintenance.speakers.error.speaker.candidate.consolidation.failed = consolidamento dei candidati a parlante non riuscito: { $error }
 
@@ -2598,7 +2598,7 @@ journal.cli.talent.config.budget.invalid = Prompt '{ $talent }' ha { $max_output
 
 journal.cli.talent.config.budget.required = Prompt '{ $talent }' non ha { $max_output_tokens } obbligatorio. Misura il suo output più grande sul modello incluso e dichiara 1,5 volte quel valore, arrotondato per eccesso a un multiplo di 256.
 
-journal.cli.talent.config.budget.retired = Prompt '{ $talent }' dichiara il campo dismesso { $thinking_budget }. Il ragionamento si imposta solo in Ragionamento, per il tuo modello.
+journal.cli.talent.config.budget.retired = Prompt '{ $talent }' dichiara il campo dismesso { $thinking_budget }. Il ragionamento si imposta solo in Ragionamento, per il modello di chi possiede il diario.
 
 journal.cli.talent.config.cwd.retired = Prompt '{ $talent }' imposta il campo dismesso { $cwd }
 
@@ -3098,7 +3098,7 @@ journal.cli.talent.preview.omitted.legacy = ... ({ $count } righe omesse)
 
 journal.cli.talent.preview.prestep = L'anteprima del prompt non può assemblare questo talento: un passo preliminare obbligatorio non è disponibile.
 
-journal.cli.talent.preview.recovery.choose.a.completed.owner.activity.not.an.anticipated.or.cogi = Scegli una tua attività completata. Evita i record anticipated o cogitate.
+journal.cli.talent.preview.recovery.choose.a.completed.owner.activity.not.an.anticipated.or.cogi = Scegli un'attività completata di chi possiede il diario. Evita i record anticipated o cogitate.
 
 journal.cli.talent.preview.recovery.choose.a.talent.configured.for.this.activity.kind = Scegli un talento configurato per questo tipo di attività.
 

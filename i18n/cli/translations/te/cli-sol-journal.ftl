@@ -150,7 +150,7 @@ journal.cli.sol.skills.journal.resolved = రిజల్వ్ చేసిన 
 
 journal.cli.sol.skills.operation.error = లోపం: { $operation } { $path }: { $detail }
 
-journal.cli.sol.skills.owner.base = { $path } వద్ద మీ బేస్ డైరెక్టరీని ఏర్పాటు చేయలేకపోయింది: { $detail }
+journal.cli.sol.skills.owner.base = { $path } వద్ద యూజర్ ఖాతా బేస్ డైరెక్టరీని ఏర్పాటు చేయలేకపోయింది: { $detail }
 
 journal.cli.sol.skills.path.absolute = పాత్ సంపూర్ణంగా ఉండాలి
 
@@ -1900,7 +1900,7 @@ journal.cli.journal.indexer.query.none = ఫలితాలు ఏవీ దొ�
 
 journal.cli.journal.indexer.query.output = stdout రాయడం సాధ్యం కాలేదు: { $error }
 
-journal.cli.journal.indexer.query.owner = మీ జర్నల్ కనెక్షన్‌లను మీరే క్వెరీ చేయగలరు
+journal.cli.journal.indexer.query.owner = జర్నల్ కనెక్షన్‌లను దాని యజమాని మాత్రమే క్వెరీ చేయగలరు
 
 journal.cli.journal.indexer.query.prompt = వెతకండి>
 
@@ -2164,13 +2164,13 @@ journal.cli.sol.help.command.import.top.level = జర్నల్ ద్వా�
 
 journal.cli.sol.help.command.journal.agents = ఒక రోజు అందుబాటులో ఉన్న ఏజెంట్ అవుట్‌పుట్‌లను జాబితా చేయండి.
 
-journal.cli.sol.help.command.journal.facet.create = కొత్త ఫాసెట్‌ను సృష్టించండి.{ $line_break }{ $line_break }{ $consent_flag } ఫాసెట్ ఆడిట్ లాగ్‌లో మీరు దీన్ని ఆమోదించారని నమోదు చేస్తుంది. ఏజెంట్{ $line_break }దీన్ని, తాను సూచించిన మార్పును మీరు ఆమోదించిన తర్వాత ఇస్తుంది, మీరు{ $line_break }అడిగిన దానికి కాదు. సృష్టించేది మారదు.
+journal.cli.sol.help.command.journal.facet.create = కొత్త ఫాసెట్‌ను సృష్టించండి.{ $line_break }{ $line_break }{ $consent_flag } ఫాసెట్ ఆడిట్ లాగ్‌లో జర్నల్ యజమాని దీన్ని ఆమోదించారని నమోదు చేస్తుంది. ఏజెంట్{ $line_break }దీన్ని, తాను సూచించిన మార్పును యజమాని ఆమోదించిన తర్వాత ఇస్తుంది, యజమాని{ $line_break }అడిగిన దానికి కాదు. సృష్టించేది మారదు.
 
-journal.cli.sol.help.command.journal.facet.delete = ఫాసెట్‌ను మరియు దానిలోని అంతటినీ ట్రాష్‌కు తరలించండి, తుడిచివేసే వరకు అక్కడ రీస్టోర్ చేయవచ్చు.{ $line_break }{ $line_break }{ $yes_flag } కావాలి; లేకుంటే కమాండ్ నిరాకరిస్తుంది. ప్రతి తొలగింపు{ $line_break }జర్నల్ చర్య లాగ్‌లో మీరు ఆమోదించినట్లు నమోదు అవుతుంది, మరియు { $consent_flag } అంగీకరించబడుతుంది కానీ{ $line_break }ఏమీ మార్చదు.
+journal.cli.sol.help.command.journal.facet.delete = ఫాసెట్‌ను మరియు దానిలోని అంతటినీ ట్రాష్‌కు తరలించండి, తుడిచివేసే వరకు అక్కడ రీస్టోర్ చేయవచ్చు.{ $line_break }{ $line_break }{ $yes_flag } కావాలి; లేకుంటే కమాండ్ నిరాకరిస్తుంది. ప్రతి తొలగింపు{ $line_break }జర్నల్ చర్య లాగ్‌లో జర్నల్ యజమాని ఆమోదించినట్లు నమోదు అవుతుంది, మరియు { $consent_flag } అంగీకరించబడుతుంది కానీ{ $line_break }ఏమీ మార్చదు.
 
 journal.cli.sol.help.command.journal.facet.mute = ఫాసెట్‌ను మ్యూట్ చేయండి (డిఫాల్ట్ జాబితాల నుండి దాచండి).
 
-journal.cli.sol.help.command.journal.facet.rename = ఫాసెట్ పేరు మార్చండి.{ $line_break }{ $line_break }{ $consent_flag } ఫాసెట్ ఆడిట్ లాగ్‌లో మీరు దీన్ని ఆమోదించారని నమోదు చేస్తుంది. ఏజెంట్{ $line_break }దీన్ని, తాను సూచించిన మార్పును మీరు ఆమోదించిన తర్వాత ఇస్తుంది, మీరు{ $line_break }అడిగిన దానికి కాదు. ఈ ఆప్షన్ పేరు మార్చే విధానాన్ని ప్రభావితం చేయదు.
+journal.cli.sol.help.command.journal.facet.rename = ఫాసెట్ పేరు మార్చండి.{ $line_break }{ $line_break }{ $consent_flag } ఫాసెట్ ఆడిట్ లాగ్‌లో జర్నల్ యజమాని దీన్ని ఆమోదించారని నమోదు చేస్తుంది. ఏజెంట్{ $line_break }దీన్ని, తాను సూచించిన మార్పును యజమాని ఆమోదించిన తర్వాత ఇస్తుంది, యజమాని{ $line_break }అడిగిన దానికి కాదు. ఈ ఆప్షన్ పేరు మార్చే విధానాన్ని ప్రభావితం చేయదు.
 
 journal.cli.sol.help.command.journal.facet.show = ఫాసెట్ సారాంశం చూపండి.
 
@@ -2220,7 +2220,7 @@ journal.cli.sol.help.command.link.private.link.status = ప్రైవేట్
 
 journal.cli.sol.help.command.link.serve = లోకల్ లింక్ బ్రిడ్జ్ ద్వారా పెయిర్ అయిన జర్నల్‌ను అందించండి
 
-journal.cli.sol.help.command.link.set.label = పెయిర్ అయిన పరికరానికి మీ లేబుల్‌ను పెట్టండి లేదా తీసివేయండి.
+journal.cli.sol.help.command.link.set.label = పెయిర్ అయిన పరికరానికి జర్నల్ యజమాని లేబుల్‌ను పెట్టండి లేదా తీసివేయండి.
 
 journal.cli.sol.help.command.link.status = చేరిక, { $listen_ws } స్థితి, నడుస్తున్న టన్నెల్ సంఖ్య, రిలే endpoint ను నివేదించండి.
 
@@ -2232,7 +2232,7 @@ journal.cli.sol.help.command.moved.navigate = `{ $command }` కు తరలి
 
 journal.cli.sol.help.command.settings.convey.status = { $convey } నెట్‌వర్క్, డాష్‌బోర్డ్ URL స్థితి చూపండి.
 
-journal.cli.sol.help.command.settings.identity.set = జర్నల్‌లో మీ గుర్తింపును అప్‌డేట్ చేయండి.
+journal.cli.sol.help.command.settings.identity.set = జర్నల్ యజమాని గుర్తింపును అప్‌డేట్ చేయండి.
 
 journal.cli.sol.help.command.settings.identity.show = జర్నల్ గుర్తింపు కాన్ఫిగ్ చూపండి.
 
@@ -2254,7 +2254,7 @@ journal.cli.sol.help.command.settings.transcribe.set.backend = ట్రాన�
 
 journal.cli.sol.help.command.settings.transcribe.show = ట్రాన్స్క్రిప్ట్ backend కాన్ఫిగ్‌ను చూపండి.
 
-journal.cli.sol.help.command.speakers.attribute.segment = ఒక సెగ్మెంట్‌పై మాట్లాడిన వారి ఆపాదింపు (లేయర్‌లు 1-3) రన్ చేయండి.{ $line_break }{ $line_break }ప్రతి వాక్యాన్ని మిమ్మల్ని గుర్తించడం, నిర్మాణాత్మక హ్యూరిస్టిక్‌లు,{ $line_break }ధ్వని వాయిస్‌ప్రింట్ సరిపోలికతో వర్గీకరిస్తుంది. కావాలంటే { $labels_file } రాస్తుంది,{ $line_break }అధిక విశ్వాసం ఉన్న వాయిస్‌ప్రింట్‌లను చేరుస్తుంది.
+journal.cli.sol.help.command.speakers.attribute.segment = ఒక సెగ్మెంట్‌పై మాట్లాడిన వారి ఆపాదింపు (లేయర్‌లు 1-3) రన్ చేయండి.{ $line_break }{ $line_break }ప్రతి వాక్యాన్ని జర్నల్ యజమాని గొంతును గుర్తించడం, నిర్మాణాత్మక హ్యూరిస్టిక్‌లు,{ $line_break }ధ్వని వాయిస్‌ప్రింట్ సరిపోలికతో వర్గీకరిస్తుంది. కావాలంటే { $labels_file } రాస్తుంది,{ $line_break }అధిక విశ్వాసం ఉన్న వాయిస్‌ప్రింట్‌లను చేరుస్తుంది.
 
 journal.cli.sol.help.command.speakers.backfill = ఎంబెడ్డింగ్‌లు ఉన్న సెగ్మెంట్‌లన్నిటిపై మాట్లాడిన వారి ఆపాదింపు రన్ చేయండి.{ $line_break }{ $line_break }వాయిస్‌ప్రింట్‌లు క్రమంగా ఏర్పడేందుకు సెగ్మెంట్‌లను పాతవి ముందు ప్రాసెస్ చేస్తుంది.{ $line_break }ఇప్పటికే { $labels_file } ఉన్న సెగ్మెంట్‌లను దాటవేస్తుంది (మళ్ళీ రన్ చేయడం సురక్షితం).
 
@@ -2264,17 +2264,17 @@ journal.cli.sol.help.command.speakers.backfill.resume = అంతరాయం �
 
 journal.cli.sol.help.command.speakers.backfill.status = మాట్లాడిన వారి ఆపాదింపు బ్యాక్‌ఫిల్ ఆపరేషన్ స్థితి చూపండి.
 
-journal.cli.sol.help.command.speakers.bootstrap = ఒక్కరే మాట్లాడిన సెగ్మెంట్‌ల నుంచి వాయిస్‌ప్రింట్‌లను బూట్‌స్ట్రాప్ చేయండి.{ $line_break }{ $line_break }{ $speakers_file } ఒక్కరినే సూచించిన సెగ్మెంట్‌ల కోసం{ $line_break }జర్నల్ మొత్తాన్ని స్కాన్ చేస్తుంది. వాటిలో మీవి కాని ఎంబెడ్డింగ్‌లు ఆ వ్యక్తివి.{ $line_break }మీ గొంతును తీసివేయడానికి మీ సెంట్రాయిడ్‌ను వాడుతుంది.{ $line_break }ఆ ఎంబెడ్డింగ్‌లను వాయిస్‌ప్రింట్‌లుగా సేవ్ చేస్తుంది.
+journal.cli.sol.help.command.speakers.bootstrap = ఒక్కరే మాట్లాడిన సెగ్మెంట్‌ల నుంచి వాయిస్‌ప్రింట్‌లను బూట్‌స్ట్రాప్ చేయండి.{ $line_break }{ $line_break }{ $speakers_file } ఒక్కరినే సూచించిన సెగ్మెంట్‌ల కోసం{ $line_break }జర్నల్ మొత్తాన్ని స్కాన్ చేస్తుంది. వాటిలో జర్నల్ యజమానివి కాని ఎంబెడ్డింగ్‌లు ఆ వ్యక్తివి.{ $line_break }యజమాని గొంతును తీసివేయడానికి యజమాని సెంట్రాయిడ్‌ను వాడుతుంది.{ $line_break }ఆ ఎంబెడ్డింగ్‌లను వాయిస్‌ప్రింట్‌లుగా సేవ్ చేస్తుంది.
 
-journal.cli.sol.help.command.speakers.build.from.tags = సరిచూసిన మాన్యువల్ మీ ట్యాగ్‌ల నుండి మీ గొంతు సెంట్రాయిడ్‌ను బిల్డ్ చేయండి.
+journal.cli.sol.help.command.speakers.build.from.tags = సరిచూసిన మాన్యువల్ యజమాని ట్యాగ్‌ల నుండి జర్నల్ యజమాని గొంతు సెంట్రాయిడ్‌ను బిల్డ్ చేయండి.
 
-journal.cli.sol.help.command.speakers.confirm.owner = బ్రౌజర్‌లో మీ గొంతు అభ్యర్థిని నిర్ధారించండి.{ $line_break }{ $line_break }స్థానిక { $confirm_verb } సెంట్రాయిడ్‌ను సేవ్ చేయదు. అభ్యర్థులను { $speakers_page } వద్ద బ్రౌజర్‌లో సమీక్షించి నిర్ధారించండి.
+journal.cli.sol.help.command.speakers.confirm.owner = బ్రౌజర్‌లో జర్నల్ యజమాని గొంతు అభ్యర్థిని నిర్ధారించండి.{ $line_break }{ $line_break }స్థానిక { $confirm_verb } సెంట్రాయిడ్‌ను సేవ్ చేయదు. అభ్యర్థులను { $speakers_page } వద్ద బ్రౌజర్‌లో సమీక్షించి నిర్ధారించండి.
 
 journal.cli.sol.help.command.speakers.correct = ఒక మాట్లాడిన వారి ఆపాదింపును వెంటనే సరిచేయండి.
 
 journal.cli.sol.help.command.speakers.day.segments = ఒక రోజు మాట్లాడిన వారి సమీక్ష సెగ్మెంట్‌ల జాబితా.
 
-journal.cli.sol.help.command.speakers.detect = మీ గొంతు అభ్యర్థి గుర్తింపును రన్ చేయండి.
+journal.cli.sol.help.command.speakers.detect = జర్నల్ యజమాని గొంతు అభ్యర్థి గుర్తింపును రన్ చేయండి.
 
 journal.cli.sol.help.command.speakers.discover = సెగ్మెంట్‌ల్లో మళ్ళీ కనిపించే తెలియని మాట్లాడిన వారిని కనుగొనండి.
 
@@ -2296,15 +2296,15 @@ journal.cli.sol.help.command.speakers.link.import = దిగుమతిలో 
 
 journal.cli.sol.help.command.speakers.merge.names = మాట్లాడిన వారి పేరు రూపాంతరాన్ని క్యానానికల్ ఎంటిటీలోకి జత చేయండి.
 
-journal.cli.sol.help.command.speakers.owner.ready = మీ గొంతు గుర్తింపు చూపించడానికి సిద్ధంగా ఉందో లేదో సరిచూడండి.
+journal.cli.sol.help.command.speakers.owner.ready = జర్నల్ యజమాని గొంతు గుర్తింపు చూపించడానికి సిద్ధంగా ఉందో లేదో సరిచూడండి.
 
 journal.cli.sol.help.command.speakers.presence = కనుగొన్న తెలియని గొంతు క్లస్టర్ చుట్టూ ఎవరు ఉన్నారో చూపండి.
 
 journal.cli.sol.help.command.speakers.propagate.correction = నిర్దిష్ట స్కోప్‌లో దిద్దుబాటు వ్యాప్తిని ప్రివ్యూ చూడండి లేదా అమలు చేయండి.{ $line_break }{ $line_break }దాన్ని వెనక్కి తీసుకోవడానికి మాట్లాడిన ఇద్దరి ఐడీలను తారుమారు చేసి అదే కమాండ్‌ను వాడండి.
 
-journal.cli.sol.help.command.speakers.rebuild.owner = ప్రస్తుత మాన్యువల్ మీ ట్యాగ్‌ల నుండి మీ గొంతు సెంట్రాయిడ్‌ను మళ్ళీ బిల్డ్ చేయండి.
+journal.cli.sol.help.command.speakers.rebuild.owner = ప్రస్తుత మాన్యువల్ యజమాని ట్యాగ్‌ల నుండి జర్నల్ యజమాని గొంతు సెంట్రాయిడ్‌ను మళ్ళీ బిల్డ్ చేయండి.
 
-journal.cli.sol.help.command.speakers.reject.owner = మీ గొంతు అభ్యర్థికి చూపిన వెర్షన్‌ను తిరస్కరించండి.
+journal.cli.sol.help.command.speakers.reject.owner = జర్నల్ యజమాని గొంతు అభ్యర్థికి చూపిన వెర్షన్‌ను తిరస్కరించండి.
 
 journal.cli.sol.help.command.speakers.repair = { $person_type } కాని మాట్లాడిన వారి కలుషితాన్ని దాని నుండి మళ్ళీ నేర్చుకోకుండా బాగుచేయండి.{ $line_break }{ $line_break }గుర్తింపులను, వాయిస్‌ప్రింట్‌లను పరిశీలిస్తుంది, { $person_type } కాని వాయిస్‌ప్రింట్ కలుషితాన్ని తీసివేస్తుంది,{ $line_break }ప్రస్తుత స్థితిలో కొత్త ఆపాదింపుతో సెగ్మెంట్ లేబుల్‌లను అప్‌డేట్ చేస్తుంది.
 
@@ -2314,7 +2314,7 @@ journal.cli.sol.help.command.speakers.repair.status = మాట్లాడి�
 
 journal.cli.sol.help.command.speakers.resolve.names = వాయిస్‌ప్రింట్ సారూప్యతతో మాట్లాడిన వారి పేరు రూపాంతరాలను రిజల్వ్ చేయండి.{ $line_break }{ $line_break }ఎంటిటీలన్నిటి మధ్య వాయిస్‌ప్రింట్ సెంట్రాయిడ్‌లను పోల్చుతుంది. కొసైన్{ $line_break }సారూప్యత > 0.90 ఉన్న జంటలు ఒకే వ్యక్తిగా ఫ్లాగ్ చేయబడతాయి. సందిగ్ధం లేని రూపాంతరాలు{ $line_break }(చిన్న పేరు పూర్తి పేరు మొదటి పదం) చిన్న పేరును క్యానానికల్ ఎంటిటీకి "ఇలా కూడా" పేరుగా చేర్చడం ద్వారా{ $line_break }ఆటోమేటిక్‌గా జత అవుతాయి.
 
-journal.cli.sol.help.command.speakers.seed.from.imports = మాట్లాడిన వారి లేబుల్‌లు ఉన్న దిగుమతి సెగ్మెంట్‌ల నుంచి మొదటి వాయిస్‌ప్రింట్‌లను రూపొందించండి.{ $line_break }{ $line_break }దిగుమతి ప్రవాహాల్లో { $transcript_file }{ $line_break }(మాట్లాడిన వారి లేబుల్‌లతో), ఆడియో ఎంబెడ్డింగ్‌లు ఉన్న సెగ్మెంట్‌లను వెతుకుతుంది.{ $line_break }సమయాల ఆధారంగా ఎంబెడ్డింగ్‌లను మాట్లాడిన వారికి కేటాయించి, ఉన్న ఎంటిటీలతో సరిపోలుస్తుంది.{ $line_break }మీ గొంతు కలవకుండా తనిఖీ చేసి వాటిని వాయిస్‌ప్రింట్‌లుగా సేవ్ చేస్తుంది.
+journal.cli.sol.help.command.speakers.seed.from.imports = మాట్లాడిన వారి లేబుల్‌లు ఉన్న దిగుమతి సెగ్మెంట్‌ల నుంచి మొదటి వాయిస్‌ప్రింట్‌లను రూపొందించండి.{ $line_break }{ $line_break }దిగుమతి ప్రవాహాల్లో { $transcript_file }{ $line_break }(మాట్లాడిన వారి లేబుల్‌లతో), ఆడియో ఎంబెడ్డింగ్‌లు ఉన్న సెగ్మెంట్‌లను వెతుకుతుంది.{ $line_break }సమయాల ఆధారంగా ఎంబెడ్డింగ్‌లను మాట్లాడిన వారికి కేటాయించి, ఉన్న ఎంటిటీలతో సరిపోలుస్తుంది.{ $line_break }జర్నల్ యజమాని గొంతు కలవకుండా తనిఖీ చేసి వాటిని వాయిస్‌ప్రింట్‌లుగా సేవ్ చేస్తుంది.
 
 journal.cli.sol.help.command.speakers.sentences = ఒక మాట్లాడిన వారి సమీక్ష మూలానికి వాక్య ఐడిల జాబితా.
 
@@ -2322,9 +2322,9 @@ journal.cli.sol.help.command.speakers.status = మాట్లాడిన వ�
 
 journal.cli.sol.help.command.speakers.suggest = మాట్లాడిన వారి క్యూరేషన్ అవకాశాలను సూచించండి.
 
-journal.cli.sol.help.command.speakers.tag.owner = ఒక వాక్యాన్ని మీ గొంతుగా ట్యాగ్ చేయండి.
+journal.cli.sol.help.command.speakers.tag.owner = ఒక వాక్యాన్ని జర్నల్ యజమాని గొంతుగా ట్యాగ్ చేయండి.
 
-journal.cli.sol.help.command.speakers.wipe = జర్నల్‌లోని ప్రతి మాట్లాడిన వారి గొంతు ఫైల్‌ను ట్రాష్‌కు తరలించండి.{ $line_break }{ $line_break }{ $commit_flag } లేకుండా, ఏవి తరలుతాయో నివేదికను ముద్రిస్తుంది. { $commit_flag }{ $line_break }తో, సెగ్మెంట్-ఎంబెడ్డింగ్ NPZలను, మాట్లాడిన వారి లేబుల్‌లు/దిద్దుబాట్లను,{ $line_break }ఎంటిటీకి వాయిస్‌ప్రింట్‌లను, మీ సెంట్రాయిడ్‌లను, మీ అభ్యర్థి స్నాప్‌షాట్‌ను{ $line_break }అభ్యర్థి పూల్‌ను ట్రాష్‌కు తరలిస్తుంది. అవి తుడిచివేయబడే వరకు{ $line_break }రీస్టోర్ చేయవచ్చు. { $erase_flag } బదులుగా వాటిని వెంటనే తుడిచివేస్తుంది.{ $line_break }{ $line_break }{ $erase_flag } తో, { $from_backups_flag } వాటిని మీ బ్యాకప్‌ల నుండి కూడా తీసివేస్తుంది,{ $line_break }{ $not_from_backups_flag } వాటిని అక్కడే ఉంచుతుంది. రెండూ లేకపోతే ట్రాష్{ $line_break }సెట్టింగ్ నిర్ణయిస్తుంది.
+journal.cli.sol.help.command.speakers.wipe = జర్నల్‌లోని ప్రతి మాట్లాడిన వారి గొంతు ఫైల్‌ను ట్రాష్‌కు తరలించండి.{ $line_break }{ $line_break }{ $commit_flag } లేకుండా, ఏవి తరలుతాయో నివేదికను ముద్రిస్తుంది. { $commit_flag }{ $line_break }తో, సెగ్మెంట్-ఎంబెడ్డింగ్ NPZలను, మాట్లాడిన వారి లేబుల్‌లు/దిద్దుబాట్లను,{ $line_break }ఎంటిటీకి వాయిస్‌ప్రింట్‌లను, యజమాని సెంట్రాయిడ్‌లను, యజమాని గొంతు అభ్యర్థి స్నాప్‌షాట్‌ను,{ $line_break }అభ్యర్థి పూల్‌ను ట్రాష్‌కు తరలిస్తుంది. అవి తుడిచివేయబడే వరకు{ $line_break }రీస్టోర్ చేయవచ్చు. { $erase_flag } బదులుగా వాటిని వెంటనే తుడిచివేస్తుంది.{ $line_break }{ $line_break }{ $erase_flag } తో, { $from_backups_flag } వాటిని మీ బ్యాకప్‌ల నుండి కూడా తీసివేస్తుంది,{ $line_break }{ $not_from_backups_flag } వాటిని అక్కడే ఉంచుతుంది. రెండూ లేకపోతే ట్రాష్{ $line_break }సెట్టింగ్ నిర్ణయిస్తుంది.
 
 journal.cli.sol.help.command.status.top.level = జర్నల్ నెట్‌వర్క్ స్థితి చూపండి.
 
@@ -2704,7 +2704,7 @@ journal.cli.sol.entities.list.no.entities.found = ఎంటిటీలు ఏ�
 
 journal.cli.sol.entities.list.visible.row = { $spacing_2 }- { $name } ({ $entity_type }): { $description }
 
-journal.cli.sol.entities.merge.approval = జత చేసిన తర్వాత దాన్ని వెనక్కి తీసుకోలేం. { $option_commit } లేకుండా ప్రివ్యూ చూడండి. మీరు జతను ఆమోదించిన తర్వాత, { $option_commit } { $option_yes } ఆప్షన్‌లతో కమాండ్‌ను మళ్ళీ రన్ చేయండి.
+journal.cli.sol.entities.merge.approval = జత చేసిన తర్వాత దాన్ని వెనక్కి తీసుకోలేం. { $option_commit } లేకుండా ప్రివ్యూ చూడండి. జర్నల్ యజమాని ఆమోదించాక, { $option_commit } { $option_yes } ఆప్షన్‌లతో కమాండ్‌ను మళ్ళీ రన్ చేయండి.
 
 journal.cli.sol.entities.merge.candidates.facet.detections.needs.last = { $source } -> { $target }{ $spacing_2 }[{ $status }]{ $spacing_2 }facet={ $facet }{ $spacing_2 }detections={ $detections }{ $spacing_2 }needs={ $needs }{ $spacing_2 }last={ $last }
 
@@ -3506,7 +3506,7 @@ journal.cli.sol.speakers.bootstrap.stats.embeddings.saved = సేవ్ అయ�
 
 journal.cli.sol.speakers.bootstrap.stats.embeddings.skipped.duplicate = దాటవేసిన ఎంబెడ్డింగ్‌లు (నకలు): { $count }
 
-journal.cli.sol.speakers.bootstrap.stats.embeddings.skipped.owner = దాటవేసిన ఎంబెడ్డింగ్‌లు (మీవి): { $count }
+journal.cli.sol.speakers.bootstrap.stats.embeddings.skipped.owner = దాటవేసిన ఎంబెడ్డింగ్‌లు (జర్నల్ యజమానివి): { $count }
 
 journal.cli.sol.speakers.bootstrap.stats.entities.created = చేర్చిన ఎంటిటీలు: { $count }
 
@@ -3526,17 +3526,17 @@ journal.cli.sol.speakers.build.from.tags.next.step = తదుపరి దశ: 
 
 journal.cli.sol.speakers.build.from.tags.observed = కనబడింది: { $observed }
 
-journal.cli.sol.speakers.build.from.tags.owner.centroid.already.confirmed = మీ సెంట్రాయిడ్ ఇప్పటికే నిర్ధారించబడింది.
+journal.cli.sol.speakers.build.from.tags.owner.centroid.already.confirmed = జర్నల్ యజమాని సెంట్రాయిడ్ ఇప్పటికే నిర్ధారించబడింది.
 
-journal.cli.sol.speakers.build.from.tags.owner.centroid.confirmed.from.manual = మాన్యువల్ ట్యాగ్‌ల నుండి మీ సెంట్రాయిడ్ నిర్ధారించబడింది (principal: { $principal }, cluster_size: { $cluster_size })
+journal.cli.sol.speakers.build.from.tags.owner.centroid.confirmed.from.manual = మాన్యువల్ ట్యాగ్‌ల నుండి జర్నల్ యజమాని సెంట్రాయిడ్ నిర్ధారించబడింది (principal: { $principal }, cluster_size: { $cluster_size })
 
-journal.cli.sol.speakers.build.from.tags.owner.manual.tags.are.not = మీ మాన్యువల్ ట్యాగ్‌లు సిద్ధంగా లేవు.
+journal.cli.sol.speakers.build.from.tags.owner.manual.tags.are.not = జర్నల్ యజమాని మాన్యువల్ ట్యాగ్‌లు సిద్ధంగా లేవు.
 
 journal.cli.sol.speakers.build.from.tags.reason = కారణం: { $reason }
 
 journal.cli.sol.speakers.build.from.tags.threshold = థ్రెషోల్డ్: { $threshold }
 
-journal.cli.sol.speakers.confirm.owner.review.error.owner.voice.candidates.must = లోపం: మీ గొంతుకు సరిపోవచ్చని గుర్తించిన నమూనాలను బ్రౌజర్‌లో నిర్ధారించాలి.{ $line_break }{ $review_entry } వద్ద సమీక్షించి నిర్ధారించండి.
+journal.cli.sol.speakers.confirm.owner.review.error.owner.voice.candidates.must = లోపం: జర్నల్ యజమాని గొంతుకు సరిపోవచ్చని గుర్తించిన నమూనాలను బ్రౌజర్‌లో నిర్ధారించాలి.{ $line_break }{ $review_entry } వద్ద సమీక్షించి నిర్ధారించండి.
 
 journal.cli.sol.speakers.correct.line.corrected = సరిచేయబడింది { $day }/{ $stream_layout }/{ $stream }/{ $segment } #{ $sentence_id }: { $new_speaker }
 
@@ -3671,11 +3671,11 @@ journal.cli.sol.speakers.rebuild.owner.next.step = తర్వాతి అడ�
 
 journal.cli.sol.speakers.rebuild.owner.override.applied.true = ఓవర్‌రైడ్ అమలైంది
 
-journal.cli.sol.speakers.rebuild.owner.owner.centroid.rebuild.did.not = మళ్ళీ తయారు చేసినప్పుడు మీ సెంట్రాయిడ్‌ను సేవ్ చేయలేదు.
+journal.cli.sol.speakers.rebuild.owner.owner.centroid.rebuild.did.not = మళ్ళీ తయారు చేసినప్పుడు జర్నల్ యజమాని సెంట్రాయిడ్‌ను సేవ్ చేయలేదు.
 
-journal.cli.sol.speakers.rebuild.owner.owner.centroid.rebuilt.principal.cluster = మీ సెంట్రాయిడ్ మళ్ళీ బిల్డ్ అయింది (principal: { $principal }, cluster_size: { $cluster_size })
+journal.cli.sol.speakers.rebuild.owner.owner.centroid.rebuilt.principal.cluster = జర్నల్ యజమాని సెంట్రాయిడ్ మళ్ళీ బిల్డ్ అయింది (principal: { $principal }, cluster_size: { $cluster_size })
 
-journal.cli.sol.speakers.rebuild.owner.owner.centroid.unchanged.evidence.already = మీ సెంట్రాయిడ్ మారలేదు; ఆధారం ఇప్పటికే సరిపోతుంది.
+journal.cli.sol.speakers.rebuild.owner.owner.centroid.unchanged.evidence.already = జర్నల్ యజమాని సెంట్రాయిడ్ మారలేదు; ఆధారం ఇప్పటికే సరిపోతుంది.
 
 journal.cli.sol.speakers.reject.owner.error.version.is.required = లోపం: { $option_version } కావాలి.
 
@@ -3722,7 +3722,7 @@ journal.cli.sol.speakers.resolve.names.high.similarity.pairs = ఎక్కు�
 
 journal.cli.sol.speakers.resolve.names.kept.separate = { $line_break }మీరు వేరుగా ఉంచాలని ఎంచుకున్నందున వదిలేసినవి ({ $count }):
 
-journal.cli.sol.speakers.resolve.names.merging.name.variants.can.t = పేరు వేరియంట్‌లను జత చేయడం అన్‌డూ చేయలేం. { $option_commit } లేకుండా నివేదికను సమీక్షించండి, తర్వాత మీరు ఆమోదించాక { $option_commit } { $option_yes } తో మళ్ళీ రన్ చేయండి.
+journal.cli.sol.speakers.resolve.names.merging.name.variants.can.t = పేరు వేరియంట్‌లను జత చేయడం అన్‌డూ చేయలేం. { $option_commit } లేకుండా నివేదికను సమీక్షించండి, తర్వాత జర్నల్ యజమాని ఆమోదించాక { $option_commit } { $option_yes } తో మళ్ళీ రన్ చేయండి.
 
 journal.cli.sol.speakers.resolve.names.pairs.compared = పోల్చిన జంటలు: { $count }
 
@@ -3738,9 +3738,9 @@ journal.cli.sol.speakers.seed.from.imports.unmatched.speakers = { $line_break }�
 
 journal.cli.sol.speakers.sentences.sentences.for = { $day }/{ $stream }/{ $segment }/{ $source } కు వాక్యాలు:
 
-journal.cli.sol.speakers.tag.owner.owner.sentence.already.tagged = మీ వాక్యం ఇప్పటికే ట్యాగ్ అయింది: { $day }/{ $stream_layout }/{ $stream }/{ $segment } #{ $sentence_id }
+journal.cli.sol.speakers.tag.owner.owner.sentence.already.tagged = జర్నల్ యజమాని వాక్యం ఇప్పటికే ట్యాగ్ అయింది: { $day }/{ $stream_layout }/{ $stream }/{ $segment } #{ $sentence_id }
 
-journal.cli.sol.speakers.tag.owner.tagged.owner.sentence = ట్యాగ్ చేసిన మీ వాక్యం: { $day }/{ $stream_layout }/{ $stream }/{ $segment } #{ $sentence_id }
+journal.cli.sol.speakers.tag.owner.tagged.owner.sentence = ట్యాగ్ చేసిన జర్నల్ యజమాని వాక్యం: { $day }/{ $stream_layout }/{ $stream }/{ $segment } #{ $sentence_id }
 
 journal.cli.sol.speakers.tag.owner.voice.saved.updating = మీ గొంతు సేవ్ అయింది. మీ జర్నల్ అన్ని నెలల్లోని గత సంభాషణల లేబుల్‌లను మారుస్తోంది.
 

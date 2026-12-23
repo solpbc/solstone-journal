@@ -574,9 +574,9 @@ journal.cli.doctor.backlog.band = { $recording_count ->
         [many] actividades restantes
        *[other] actividades restantes
     }, { $requests } { $request_count ->
-        [one] solicitud tuya
-        [many] solicitudes tuyas
-       *[other] solicitudes tuyas
+        [one] solicitud de la persona propietaria del diario
+        [many] solicitudes de la persona propietaria del diario
+       *[other] solicitudes de la persona propietaria del diario
     }, { $permission } en espera de permiso, { $prerequisites } en espera de prerrequisitos
     [many] tramo { $band }: { $recordings } segmentos listos / { $recordings_left } restantes, { $outputs } { $output_count ->
         [one] salida diaria lista
@@ -587,9 +587,9 @@ journal.cli.doctor.backlog.band = { $recording_count ->
         [many] actividades restantes
        *[other] actividades restantes
     }, { $requests } { $request_count ->
-        [one] solicitud tuya
-        [many] solicitudes tuyas
-       *[other] solicitudes tuyas
+        [one] solicitud de la persona propietaria del diario
+        [many] solicitudes de la persona propietaria del diario
+       *[other] solicitudes de la persona propietaria del diario
     }, { $permission } en espera de permiso, { $prerequisites } en espera de prerrequisitos
    *[other] tramo { $band }: { $recordings } segmentos listos / { $recordings_left } restantes, { $outputs } { $output_count ->
         [one] salida diaria lista
@@ -600,9 +600,9 @@ journal.cli.doctor.backlog.band = { $recording_count ->
         [many] actividades restantes
        *[other] actividades restantes
     }, { $requests } { $request_count ->
-        [one] solicitud tuya
-        [many] solicitudes tuyas
-       *[other] solicitudes tuyas
+        [one] solicitud de la persona propietaria del diario
+        [many] solicitudes de la persona propietaria del diario
+       *[other] solicitudes de la persona propietaria del diario
     }, { $permission } en espera de permiso, { $prerequisites } en espera de prerrequisitos
 }
 

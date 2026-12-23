@@ -1318,7 +1318,7 @@ journal.cli.maintenance.missing.run = usage: { $syntax }{ $line_break }{ $comman
 
 journal.cli.maintenance.retention.import.owed = nettoyage de l’audio importé incomplet : { $error }
 
-journal.cli.maintenance.retention.owed = nettoyage de l’audio d’origine lié à ta voix incomplet : { $error }
+journal.cli.maintenance.retention.owed = nettoyage incomplet de l’audio d’origine lié à la voix du propriétaire : { $error }
 
 journal.cli.maintenance.retention.summary = { $routine } : supprimés { $deleted }, supprimés sans trace { $deleted_unrecorded }, déjà absents { $gone }, restant à supprimer { $owed }, conservés définitivement { $refused }, sans preuve { $not_provable }, rien à supprimer { $not_owed }, ignorés car occupé { $skipped }, évènements illisibles { $unknown }
 
@@ -1348,7 +1348,7 @@ journal.cli.maintenance.speakers.discovery.helper = le programme auxiliaire de d
 
 journal.cli.maintenance.speakers.discovery.input = échec de la découverte des voix : { $detail }
 
-journal.cli.maintenance.speakers.error.owner.voice.look.failed = échec de la recherche de ta voix : { $error }
+journal.cli.maintenance.speakers.error.owner.voice.look.failed = échec de la recherche de la voix du propriétaire : { $error }
 
 journal.cli.maintenance.speakers.error.speaker.candidate.consolidation.failed = échec de la consolidation des voix candidates : { $error }
 
@@ -2598,7 +2598,7 @@ journal.cli.talent.config.budget.invalid = Le prompt "{ $talent }" contient un {
 
 journal.cli.talent.config.budget.required = Le prompt "{ $talent }" ne contient pas le champ obligatoire { $max_output_tokens }. Mesure sa plus grande sortie avec le modèle fourni et déclare 1,5 fois cette valeur, arrondie au multiple de 256 supérieur.
 
-journal.cli.talent.config.budget.retired = Le prompt "{ $talent }" déclare le champ retiré { $thinking_budget }. La réflexion se règle uniquement dans Réflexion, pour ton propre modèle.
+journal.cli.talent.config.budget.retired = Le prompt "{ $talent }" déclare le champ retiré { $thinking_budget }. La réflexion se règle uniquement dans Réflexion, pour le propre modèle du propriétaire.
 
 journal.cli.talent.config.cwd.retired = Le prompt "{ $talent }" définit le champ retiré { $cwd }
 
@@ -3098,7 +3098,7 @@ journal.cli.talent.preview.omitted.legacy = ... ({ $count } lignes omises)
 
 journal.cli.talent.preview.prestep = Impossible d’assembler ce talent pour l’aperçu du prompt : une étape préalable requise est indisponible.
 
-journal.cli.talent.preview.recovery.choose.a.completed.owner.activity.not.an.anticipated.or.cogi = Choisis une de tes activités terminées, hors éléments de type anticipé ou cogitate.
+journal.cli.talent.preview.recovery.choose.a.completed.owner.activity.not.an.anticipated.or.cogi = Choisis une activité terminée du propriétaire, hors éléments de type anticipé ou cogitate.
 
 journal.cli.talent.preview.recovery.choose.a.talent.configured.for.this.activity.kind = Choisis un talent configuré pour ce type d’activité.
 

@@ -2083,7 +2083,7 @@ journal.cli.setup.identity.no.bootstrap.evidence = vorhandene Artefakte haben ke
 
 journal.cli.setup.identity.not.found = die Installationsidentität existiert nicht
 
-journal.cli.setup.identity.owner.root.changed = deine Zulassungswurzel hat sich während der Sperre geändert
+journal.cli.setup.identity.owner.root.changed = die Zulassungswurzel des Benutzerkontos hat sich während der Sperre geändert
 
 journal.cli.setup.identity.path.outside = PATH wird außerhalb der V2-Installation aufgelöst
 
@@ -2105,7 +2105,7 @@ journal.cli.setup.identity.uncertain.artifacts = Artefakt-Bindung ist fehlerhaft
 
 journal.cli.setup.identity.windows.path.odd = Windows-Pfad hat eine ungerade Byte-Anzahl
 
-journal.cli.setup.identity.windows.platform.mismatch = deine Plattform passt nicht zu diesem Windows-Build
+journal.cli.setup.identity.windows.platform.mismatch = die Plattform des Benutzerkontos passt nicht zu diesem Windows-Build
 
 journal.cli.setup.identity.wrapper.journal.unsafe = wirksamer Journal-Pfad lässt sich in verwalteten Wrappern nicht sicher darstellen
 
@@ -2267,7 +2267,7 @@ journal.cli.think.activity.muted.blocked = Zielfacette ist stummgeschaltet. hebe
 
 journal.cli.think.activity.muted.retry = Zielfacette ist stummgeschaltet. hebe die Stummschaltung auf, um die unfertige Aktivitätsverarbeitung fortzusetzen.
 
-journal.cli.think.activity.owner.field.held = du hast das Aktivitätsergebnis gesperrt
+journal.cli.think.activity.owner.field.held = die Person, der das Journal gehört, hat das Aktivitätsergebnis gesperrt
 
 journal.cli.think.activity.pending = erneuter Aktivitätsversuch ausstehend
 

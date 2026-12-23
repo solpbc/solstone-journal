@@ -2159,13 +2159,13 @@ journal.cli.sol.help.command.import.top.level = Importar contenido multimedia a 
 
 journal.cli.sol.help.command.journal.agents = Listar los resultados de agentes disponibles para un día.
 
-journal.cli.sol.help.command.journal.facet.create = Crear una faceta.{ $line_break }{ $line_break }{ $consent_flag } deja constancia de tu aprobación en el registro de auditoría.{ $line_break }El agente usa esta opción si apruebas un cambio que te propuso,{ $line_break }no si le pediste el cambio. Esto no cambia lo que se crea.
+journal.cli.sol.help.command.journal.facet.create = Crear una faceta.{ $line_break }{ $line_break }{ $consent_flag } deja constancia de la aprobación de la persona propietaria del diario en el registro de auditoría.{ $line_break }El agente usa esta opción si esa persona aprueba un cambio que el agente le propuso,{ $line_break }no si fue ella quien pidió el cambio. Esto no cambia lo que se crea.
 
-journal.cli.sol.help.command.journal.facet.delete = Mover una faceta y todo su contenido a la papelera, donde se puede recuperar hasta el borrado definitivo.{ $line_break }{ $line_break }El comando requiere { $yes_flag }. Cada eliminación figura en{ $line_break }el registro de acciones del diario como aprobada por ti. El comando acepta { $consent_flag }, pero{ $line_break }esta opción no cambia nada.
+journal.cli.sol.help.command.journal.facet.delete = Mover una faceta y todo su contenido a la papelera, donde se puede recuperar hasta el borrado definitivo.{ $line_break }{ $line_break }El comando requiere { $yes_flag }. Cada eliminación figura en{ $line_break }el registro de acciones del diario como aprobada por la persona propietaria del diario.{ $line_break }El comando acepta { $consent_flag }, pero esta opción no cambia nada.
 
 journal.cli.sol.help.command.journal.facet.mute = Silenciar una faceta (ocultarla de los listados predeterminados).
 
-journal.cli.sol.help.command.journal.facet.rename = Renombrar una faceta.{ $line_break }{ $line_break }{ $consent_flag } deja constancia de tu aprobación en el registro de auditoría.{ $line_break }El agente usa esta opción si apruebas un cambio que te propuso,{ $line_break }no si le pediste el cambio. Esto no afecta el cambio de nombre.
+journal.cli.sol.help.command.journal.facet.rename = Renombrar una faceta.{ $line_break }{ $line_break }{ $consent_flag } deja constancia de la aprobación de la persona propietaria del diario en el registro de auditoría.{ $line_break }El agente usa esta opción si esa persona aprueba un cambio que el agente le propuso,{ $line_break }no si fue ella quien pidió el cambio. Esto no afecta el cambio de nombre.
 
 journal.cli.sol.help.command.journal.facet.show = Mostrar el resumen de la faceta.
 
@@ -2215,7 +2215,7 @@ journal.cli.sol.help.command.link.private.link.status = Mostrar el estado de la 
 
 journal.cli.sol.help.command.link.serve = dar acceso a un diario vinculado mediante el puente de enlace local
 
-journal.cli.sol.help.command.link.set.label = Asignar o quitar tu etiqueta para un dispositivo vinculado.
+journal.cli.sol.help.command.link.set.label = Asignar o quitar la etiqueta de la persona propietaria del diario para un dispositivo vinculado.
 
 journal.cli.sol.help.command.link.status = Mostrar registro, estado de { $listen_ws }, total de túneles activos y dirección del servidor de retransmisión.
 
@@ -2227,7 +2227,7 @@ journal.cli.sol.help.command.moved.navigate = Se movió a `{ $command }`.
 
 journal.cli.sol.help.command.settings.convey.status = Mostrar el estado de la red de { $convey } y de la URL del panel.
 
-journal.cli.sol.help.command.settings.identity.set = Actualizar tu identidad en el diario.
+journal.cli.sol.help.command.settings.identity.set = Actualizar la identidad de la persona propietaria del diario.
 
 journal.cli.sol.help.command.settings.identity.show = Mostrar la configuración de identidad del diario.
 
@@ -2249,7 +2249,7 @@ journal.cli.sol.help.command.settings.transcribe.set.backend = Definir el backen
 
 journal.cli.sol.help.command.settings.transcribe.show = Mostrar la configuración del backend de transcripción.
 
-journal.cli.sol.help.command.speakers.attribute.segment = Atribuir hablantes (capas 1-3) en un segmento.{ $line_break }{ $line_break }Clasifica cada oración al detectar tu voz, usar heurísticas de estructura{ $line_break }y cotejar huellas de voz. Puede escribir { $labels_file }{ $line_break }y acumular huellas de voz de alta confianza.
+journal.cli.sol.help.command.speakers.attribute.segment = Atribuir hablantes (capas 1-3) en un segmento.{ $line_break }{ $line_break }Clasifica cada oración al detectar la voz de la persona propietaria del diario, usar heurísticas de estructura{ $line_break }y cotejar huellas de voz. Puede escribir { $labels_file }{ $line_break }y acumular huellas de voz de alta confianza.
 
 journal.cli.sol.help.command.speakers.backfill = Ejecutar la atribución de hablante en todos los segmentos con vectores.{ $line_break }{ $line_break }Procesa los segmentos del más antiguo al más reciente para construir las huellas de voz de forma progresiva.{ $line_break }Omite los segmentos que ya tienen { $labels_file } (se puede volver a ejecutar).
 
@@ -2259,17 +2259,17 @@ journal.cli.sol.help.command.speakers.backfill.resume = Reanudar una operación 
 
 journal.cli.sol.help.command.speakers.backfill.status = Mostrar el estado de una operación de relleno de atribución de hablante.
 
-journal.cli.sol.help.command.speakers.bootstrap = Crear huellas de voz a partir de segmentos con un solo hablante.{ $line_break }{ $line_break }Busca en todo el diario segmentos donde { $speakers_file } indica{ $line_break }un solo hablante. Los vectores de esos segmentos que no son de tu voz son{ $line_break }de ese hablante. Los guarda como huellas de voz usando tu centroide{ $line_break }para restar tu voz.
+journal.cli.sol.help.command.speakers.bootstrap = Crear huellas de voz a partir de segmentos con un solo hablante.{ $line_break }{ $line_break }Busca en todo el diario segmentos donde { $speakers_file } indica{ $line_break }un solo hablante. Los vectores de esos segmentos que no son{ $line_break }de la voz de la persona propietaria del diario son de ese hablante. Los guarda como huellas de voz usando el centroide de esa persona{ $line_break }para restar la voz de esa persona.
 
-journal.cli.sol.help.command.speakers.build.from.tags = Construir el centroide de tu voz con etiquetas manuales validadas que identifican tu voz.
+journal.cli.sol.help.command.speakers.build.from.tags = Construir el centroide de la voz de la persona propietaria del diario con etiquetas manuales validadas que identifican esa voz.
 
-journal.cli.sol.help.command.speakers.confirm.owner = Confirmar en el navegador la voz candidata a ser la tuya.{ $line_break }{ $line_break }El comando { $confirm_verb } no guarda un centroide. Revisa y confirma las voces candidatas en { $speakers_page } desde el navegador.
+journal.cli.sol.help.command.speakers.confirm.owner = Confirmar en el navegador la voz candidata a ser la de la persona propietaria del diario.{ $line_break }{ $line_break }El comando { $confirm_verb } no guarda un centroide. Revisa y confirma las voces candidatas en { $speakers_page } desde el navegador.
 
 journal.cli.sol.help.command.speakers.correct = Corregir de inmediato una atribución de hablante.
 
 journal.cli.sol.help.command.speakers.day.segments = Listar los segmentos de revisión de hablante de un día.
 
-journal.cli.sol.help.command.speakers.detect = Buscar una voz candidata que coincida con la tuya.
+journal.cli.sol.help.command.speakers.detect = Buscar una voz candidata que coincida con la de la persona propietaria del diario.
 
 journal.cli.sol.help.command.speakers.discover = Descubrir hablantes desconocidos que se repiten entre segmentos.
 
@@ -2291,15 +2291,15 @@ journal.cli.sol.help.command.speakers.link.import = Asociar el nombre de un part
 
 journal.cli.sol.help.command.speakers.merge.names = Fusionar una variante de nombre de hablante en una entidad canónica.
 
-journal.cli.sol.help.command.speakers.owner.ready = revisar si la detección de tu voz está lista para mostrarse.
+journal.cli.sol.help.command.speakers.owner.ready = revisar si la detección de la voz de la persona propietaria del diario está lista para mostrarse.
 
 journal.cli.sol.help.command.speakers.presence = Mostrar quién estaba cerca de un clúster de voz desconocida que se descubrió.
 
 journal.cli.sol.help.command.speakers.propagate.correction = Previsualizar o propagar una corrección dentro de un alcance.{ $line_break }{ $line_break }Para revertirla, usa el mismo comando con los dos ID de hablante intercambiados.
 
-journal.cli.sol.help.command.speakers.rebuild.owner = Reconstruir el centroide de tu voz con las etiquetas manuales actuales que la identifican.
+journal.cli.sol.help.command.speakers.rebuild.owner = Reconstruir el centroide de la voz de la persona propietaria del diario con las etiquetas manuales actuales que la identifican.
 
-journal.cli.sol.help.command.speakers.reject.owner = Rechazar la versión mostrada de la voz candidata a ser la tuya.
+journal.cli.sol.help.command.speakers.reject.owner = Rechazar la versión mostrada de la voz candidata a ser la de la persona propietaria del diario.
 
 journal.cli.sol.help.command.speakers.repair = Reparar la contaminación de hablantes que no son { $person_type } sin volver a aprender de ella.{ $line_break }{ $line_break }Revisa identidades y huellas de voz, quita la contaminación de huellas de voz que no son { $person_type }{ $line_break }y actualiza las etiquetas de segmento con una atribución nueva según el estado actual.
 
@@ -2309,7 +2309,7 @@ journal.cli.sol.help.command.speakers.repair.status = Mostrar el estado de una o
 
 journal.cli.sol.help.command.speakers.resolve.names = Resolver variantes de nombre de hablante usando la similitud de huellas de voz.{ $line_break }{ $line_break }Compara los centroides de huellas de voz entre todas las entidades. Los pares con similitud de coseno{ $line_break }mayor que 0.90 se marcan como la misma persona. Las variantes sin ambigüedad{ $line_break }(el nombre corto es la primera palabra del nombre completo) se fusionan solas al agregar el{ $line_break }nombre corto como alias de la entidad canónica.
 
-journal.cli.sol.help.command.speakers.seed.from.imports = Crear huellas de voz a partir de segmentos importados con hablantes identificados.{ $line_break }{ $line_break }Busca segmentos de flujos de importación que tengan { $transcript_file }{ $line_break }con etiquetas de hablante y vectores de audio. Asigna los vectores a cada hablante{ $line_break }por tiempo y relaciona cada hablante con una entidad existente.{ $line_break }Guarda los vectores como huellas de voz con un control para evitar mezclar tu voz.
+journal.cli.sol.help.command.speakers.seed.from.imports = Crear huellas de voz a partir de segmentos importados con hablantes identificados.{ $line_break }{ $line_break }Busca segmentos de flujos de importación que tengan { $transcript_file }{ $line_break }con etiquetas de hablante y vectores de audio. Asigna los vectores a cada hablante{ $line_break }por tiempo y relaciona cada hablante con una entidad existente.{ $line_break }Guarda los vectores como huellas de voz con un control para evitar mezclar la voz de la persona propietaria del diario.
 
 journal.cli.sol.help.command.speakers.sentences = Listar los id de oración de una fuente de revisión de hablante.
 
@@ -2317,9 +2317,9 @@ journal.cli.sol.help.command.speakers.status = Mostrar el estado del subsistema 
 
 journal.cli.sol.help.command.speakers.suggest = Sugerir oportunidades de curaduría de hablantes.
 
-journal.cli.sol.help.command.speakers.tag.owner = Etiquetar una oración como tu voz.
+journal.cli.sol.help.command.speakers.tag.owner = Etiquetar una oración como voz de la persona propietaria del diario.
 
-journal.cli.sol.help.command.speakers.wipe = Mover a la papelera todos los archivos de voz de hablantes del diario.{ $line_break }{ $line_break }Sin { $commit_flag }, muestra qué movería. Con{ $line_break }{ $commit_flag }, mueve los NPZ de vectores de segmentos, las etiquetas y correcciones de hablante,{ $line_break }las huellas de voz por entidad, tus centroides, la instantánea de tu voz candidata{ $line_break }y el conjunto de candidatos. Puedes recuperarlos de la papelera hasta{ $line_break }el borrado definitivo. En cambio, { $erase_flag } los borra al instante.{ $line_break }{ $line_break }Con { $erase_flag }, { $from_backups_flag } también los borra de tus copias de seguridad y{ $line_break }{ $not_from_backups_flag } los conserva allí. Si omites ambas opciones,{ $line_break }se aplica el ajuste de la papelera.
+journal.cli.sol.help.command.speakers.wipe = Mover a la papelera todos los archivos de voz de hablantes del diario.{ $line_break }{ $line_break }Sin { $commit_flag }, muestra qué movería. Con{ $line_break }{ $commit_flag }, mueve los NPZ de vectores de segmentos, las etiquetas y correcciones de hablante,{ $line_break }las huellas de voz por entidad, los centroides de la persona propietaria del diario, la instantánea de su voz candidata{ $line_break }y el conjunto de candidatos. Puedes recuperarlos de la papelera hasta{ $line_break }el borrado definitivo. En cambio, { $erase_flag } los borra al instante.{ $line_break }{ $line_break }Con { $erase_flag }, { $from_backups_flag } también los borra de tus copias de seguridad y{ $line_break }{ $not_from_backups_flag } los conserva allí. Si omites ambas opciones,{ $line_break }se aplica el ajuste de la papelera.
 
 journal.cli.sol.help.command.status.top.level = Mostrar el estado de red del diario.
 
@@ -3699,7 +3699,7 @@ journal.cli.sol.speakers.build.from.tags.reason = Motivo: { $reason }
 
 journal.cli.sol.speakers.build.from.tags.threshold = Umbral: { $threshold }
 
-journal.cli.sol.speakers.confirm.owner.review.error.owner.voice.candidates.must = error: las muestras que podrían corresponder a tu voz se deben confirmar en el navegador.{ $line_break }Revisa y confirma en { $review_entry }
+journal.cli.sol.speakers.confirm.owner.review.error.owner.voice.candidates.must = error: las muestras que podrían corresponder a la voz de la persona propietaria del diario se deben confirmar en el navegador.{ $line_break }Revisa y confirma en { $review_entry }
 
 journal.cli.sol.speakers.correct.line.corrected = Se corrigió { $day }/{ $stream_layout }/{ $stream }/{ $segment } #{ $sentence_id }: { $new_speaker }
 

@@ -1108,7 +1108,7 @@ journal.cli.talent.config.budget.invalid = La indicación '{ $talent }' tiene un
 
 journal.cli.talent.config.budget.required = A la indicación '{ $talent }' le falta el campo obligatorio { $max_output_tokens }. Mide su salida más grande en el modelo empaquetado y declara 1.5 veces eso, redondeado hacia arriba a un múltiplo de 256.
 
-journal.cli.talent.config.budget.retired = La indicación '{ $talent }' declara el campo retirado { $thinking_budget }. El razonamiento solo se configura en Razonamiento, para tu propio modelo.
+journal.cli.talent.config.budget.retired = La indicación '{ $talent }' declara el campo retirado { $thinking_budget }. El razonamiento solo se configura en Razonamiento, para el modelo propio de la persona propietaria del diario.
 
 journal.cli.talent.config.cwd.retired = La indicación '{ $talent }' establece el campo retirado { $cwd }
 
@@ -2694,7 +2694,7 @@ journal.cli.maintenance.missing.run = uso: { $syntax }{ $line_break }{ $command 
 
 journal.cli.maintenance.retention.import.owed = limpieza del audio importado incompleta: { $error }
 
-journal.cli.maintenance.retention.owed = limpieza del audio original de tu voz incompleta: { $error }
+journal.cli.maintenance.retention.owed = limpieza incompleta del audio original de la voz de la persona propietaria del diario: { $error }
 
 journal.cli.maintenance.retention.summary = { $routine }: eliminados { $deleted }, eliminados sin registro { $deleted_unrecorded }, ya ausentes { $gone }, todavía pendientes { $owed }, se conservan definitivamente { $refused }, no verificables { $not_provable }, nada pendiente { $not_owed }, omitidos por actividad en curso { $skipped }, eventos ilegibles { $unknown }
 
@@ -2720,7 +2720,7 @@ journal.cli.maintenance.schedule.shape = { $path }: la configuración de program
 
 journal.cli.maintenance.schedule.state.shape = el estado de la programación en { $path } debe ser un objeto JSON
 
-journal.cli.maintenance.speakers.error.owner.voice.look.failed = no se pudo buscar la voz propia: { $error }
+journal.cli.maintenance.speakers.error.owner.voice.look.failed = no se pudo buscar la voz de la persona propietaria del diario: { $error }
 
 journal.cli.maintenance.speakers.error.speaker.candidate.consolidation.failed = no se pudieron consolidar los candidatos a hablante: { $error }
 
@@ -2826,7 +2826,7 @@ journal.cli.speakers.owner.voice.error.no.candidate = No hay una voz candidata d
 
 journal.cli.speakers.owner.voice.error.stale.candidate = La versión del candidato no coincide, o la generación está desactualizada
 
-journal.cli.speakers.owner.voice.error.no.saved.voice = No hay ninguna muestra guardada de tu voz
+journal.cli.speakers.owner.voice.error.no.saved.voice = No hay ninguna muestra guardada de la voz de la persona propietaria del diario
 
 journal.cli.speakers.backfill.error.journal.root = no se pudo admitir la raíz del diario: { $error }
 

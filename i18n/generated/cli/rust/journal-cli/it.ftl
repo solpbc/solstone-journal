@@ -1848,9 +1848,9 @@ m6a6f75726e616c2e636c692e646f63746f722e6261636b6c6f672e62616e64 = { $i18nCategor
         [many] di attività rimanenti
        *[other] attività rimanenti
     }, { $requests } { $i18nCategory-request_count ->
-        [one] richiesta tua
-        [many] di richieste tue
-       *[other] richieste tue
+        [one] richiesta di chi possiede il diario
+        [many] di richieste di chi possiede il diario
+       *[other] richieste di chi possiede il diario
     }, { $permission } in attesa di permesso, { $prerequisites } in attesa di prerequisiti
     [many] banda { $band }: { $recordings } di segmenti pronti / { $recordings_left } rimanenti, { $outputs } { $i18nCategory-output_count ->
         [one] output giornaliero pronto
@@ -1861,9 +1861,9 @@ m6a6f75726e616c2e636c692e646f63746f722e6261636b6c6f672e62616e64 = { $i18nCategor
         [many] di attività rimanenti
        *[other] attività rimanenti
     }, { $requests } { $i18nCategory-request_count ->
-        [one] richiesta tua
-        [many] di richieste tue
-       *[other] richieste tue
+        [one] richiesta di chi possiede il diario
+        [many] di richieste di chi possiede il diario
+       *[other] richieste di chi possiede il diario
     }, { $permission } in attesa di permesso, { $prerequisites } in attesa di prerequisiti
    *[other] banda { $band }: { $recordings } segmenti pronti / { $recordings_left } rimanenti, { $outputs } { $i18nCategory-output_count ->
         [one] output giornaliero pronto
@@ -1874,9 +1874,9 @@ m6a6f75726e616c2e636c692e646f63746f722e6261636b6c6f672e62616e64 = { $i18nCategor
         [many] di attività rimanenti
        *[other] attività rimanenti
     }, { $requests } { $i18nCategory-request_count ->
-        [one] richiesta tua
-        [many] di richieste tue
-       *[other] richieste tue
+        [one] richiesta di chi possiede il diario
+        [many] di richieste di chi possiede il diario
+       *[other] richieste di chi possiede il diario
     }, { $permission } in attesa di permesso, { $prerequisites } in attesa di prerequisiti
 }
 
@@ -8866,7 +8866,7 @@ m6a6f75726e616c2e636c692e6d61696e74656e616e63652e6d697373696e672e72756e = uso: {
 
 m6a6f75726e616c2e636c692e6d61696e74656e616e63652e726574656e74696f6e2e696d706f72742e6f776564 = pulizia dell'audio importato incompleta: { $error }
 
-m6a6f75726e616c2e636c692e6d61696e74656e616e63652e726574656e74696f6e2e6f776564 = pulizia dell'audio originale della tua voce incompleta: { $error }
+m6a6f75726e616c2e636c692e6d61696e74656e616e63652e726574656e74696f6e2e6f776564 = pulizia incompleta dell'audio originale della voce di chi possiede il diario: { $error }
 
 m6a6f75726e616c2e636c692e6d61696e74656e616e63652e726574656e74696f6e2e73756d6d617279 = { "owner-voice-originals" }: eliminati { $deleted }, eliminati senza un registro { $deleted_unrecorded }, già assenti { $gone }, ancora da eliminare { $owed }, tenuti per sempre { $refused }, non provabili { $not_provable }, niente dovuto { $not_owed }, saltati mentre era occupato { $skipped }, eventi illeggibili { $unknown }
 
@@ -8896,7 +8896,7 @@ m6a6f75726e616c2e636c692e6d61696e74656e616e63652e737065616b6572732e646973636f766
 
 m6a6f75726e616c2e636c692e6d61696e74656e616e63652e737065616b6572732e646973636f766572792e696e707574 = scoperta dei parlanti non riuscita: { $detail }
 
-m6a6f75726e616c2e636c692e6d61696e74656e616e63652e737065616b6572732e6572726f722e6f776e65722e766f6963652e6c6f6f6b2e6661696c6564 = ricerca della tua voce non riuscita: { $error }
+m6a6f75726e616c2e636c692e6d61696e74656e616e63652e737065616b6572732e6572726f722e6f776e65722e766f6963652e6c6f6f6b2e6661696c6564 = ricerca della voce di chi possiede il diario non riuscita: { $error }
 
 m6a6f75726e616c2e636c692e6d61696e74656e616e63652e737065616b6572732e6572726f722e737065616b65722e63616e6469646174652e636f6e736f6c69646174696f6e2e6661696c6564 = consolidamento dei candidati a parlante non riuscito: { $error }
 
@@ -9900,7 +9900,7 @@ m6a6f75726e616c2e636c692e73657475702e6964656e746974792e6e6f2e626f6f7473747261702
 
 m6a6f75726e616c2e636c692e73657475702e6964656e746974792e6e6f742e666f756e64 = l'identità di installazione non esiste
 
-m6a6f75726e616c2e636c692e73657475702e6964656e746974792e6f776e65722e726f6f742e6368616e676564 = la tua directory radice di ammissione è cambiata durante il blocco
+m6a6f75726e616c2e636c692e73657475702e6964656e746974792e6f776e65722e726f6f742e6368616e676564 = la directory radice di ammissione dell'account del sistema operativo è cambiata durante il blocco
 
 m6a6f75726e616c2e636c692e73657475702e6964656e746974792e706174682e6f757473696465 = PATH si risolve fuori dall'installazione V2
 
@@ -9922,7 +9922,7 @@ m6a6f75726e616c2e636c692e73657475702e6964656e746974792e756e6365727461696e2e61727
 
 m6a6f75726e616c2e636c692e73657475702e6964656e746974792e77696e646f77732e706174682e6f6464 = Il percorso di Windows ha un numero dispari di byte
 
-m6a6f75726e616c2e636c692e73657475702e6964656e746974792e77696e646f77732e706c6174666f726d2e6d69736d61746368 = la tua piattaforma non corrisponde a questa compilazione di Windows
+m6a6f75726e616c2e636c692e73657475702e6964656e746974792e77696e646f77732e706c6174666f726d2e6d69736d61746368 = la piattaforma dell'account del sistema operativo non corrisponde a questa compilazione di Windows
 
 m6a6f75726e616c2e636c692e73657475702e6964656e746974792e777261707065722e6a6f75726e616c2e756e73616665 = il percorso effettivo del diario non può essere rappresentato in modo sicuro nei wrapper gestiti
 
@@ -10586,7 +10586,7 @@ m6a6f75726e616c2e636c692e736f6c2e656e7469746965732e6c6973742e6e6f2e656e746974696
 
 m6a6f75726e616c2e636c692e736f6c2e656e7469746965732e6c6973742e76697369626c652e726f77 = { "  " }- { $name } ({ $entity_type }): { $description }
 
-m6a6f75726e616c2e636c692e736f6c2e656e7469746965732e6d657267652e617070726f76616c = Non puoi annullare l’unione. Mostra l’anteprima senza { "--commit" }. Dopo aver approvato l’unione, esegui di nuovo il comando con { "--commit" } { "--yes" }.
+m6a6f75726e616c2e636c692e736f6c2e656e7469746965732e6d657267652e617070726f76616c = Non puoi annullare l’unione. Mostra l’anteprima senza { "--commit" }. Dopo l’approvazione di chi possiede il diario, esegui di nuovo il comando con { "--commit" } { "--yes" }.
 
 m6a6f75726e616c2e636c692e736f6c2e656e7469746965732e6d657267652e63616e646964617465732e66616365742e646574656374696f6e732e6e656564732e6c617374 = { $source } -> { $target }{ "  " }[{ $status }]{ "  " }facet={ $facet }{ "  " }detections={ $detections }{ "  " }needs={ $needs }{ "  " }last={ $last }
 
@@ -11200,13 +11200,13 @@ m6a6f75726e616c2e636c692e736f6c2e68656c702e636f6d6d616e642e696d706f72742e746f702
 
 m6a6f75726e616c2e636c692e736f6c2e68656c702e636f6d6d616e642e6a6f75726e616c2e6167656e7473 = Elenca i risultati degli agenti disponibili per un giorno.
 
-m6a6f75726e616c2e636c692e736f6c2e68656c702e636f6d6d616e642e6a6f75726e616c2e66616365742e637265617465 = Crea una nuova faccetta.{ "\u000a" }{ "\u000a" }{ "--consent" } registra nel registro di audit della faccetta che l'hai approvato. Un{ "\u000a" }agente lo passa dopo che approvi una modifica che l'agente ha proposto, non per{ "\u000a" }una che hai chiesto tu. Non cambia ciò che viene creato.
+m6a6f75726e616c2e636c692e736f6c2e68656c702e636f6d6d616e642e6a6f75726e616c2e66616365742e637265617465 = Crea una nuova faccetta.{ "\u000a" }{ "\u000a" }{ "--consent" } registra nel registro di audit della faccetta che chi possiede il diario{ "\u000a" }l'ha approvato. Un agente lo passa dopo che quella persona approva una modifica proposta{ "\u000a" }dall'agente, non per una chiesta da quella persona. Non cambia ciò che viene creato.
 
-m6a6f75726e616c2e636c692e736f6c2e68656c702e636f6d6d616e642e6a6f75726e616c2e66616365742e64656c657465 = Sposta la faccetta e il suo contenuto nel cestino. Puoi ripristinarli fino alla cancellazione definitiva.{ "\u000a" }{ "\u000a" }Il comando si ferma senza { "--yes" }. Ogni eliminazione risulta approvata da te{ "\u000a" }nel registro delle azioni del diario. Il comando accetta { "--consent" },{ "\u000a" }che non cambia nulla.
+m6a6f75726e616c2e636c692e736f6c2e68656c702e636f6d6d616e642e6a6f75726e616c2e66616365742e64656c657465 = Sposta la faccetta e il suo contenuto nel cestino. Puoi ripristinarli fino alla cancellazione definitiva.{ "\u000a" }{ "\u000a" }Il comando si ferma senza { "--yes" }. Nel registro delle azioni del diario ogni{ "\u000a" }eliminazione risulta approvata da chi possiede il diario. Il comando accetta { "--consent" },{ "\u000a" }che non cambia nulla.
 
 m6a6f75726e616c2e636c692e736f6c2e68656c702e636f6d6d616e642e6a6f75726e616c2e66616365742e6d757465 = Silenzia una faccetta (nascondila dagli elenchi predefiniti).
 
-m6a6f75726e616c2e636c692e736f6c2e68656c702e636f6d6d616e642e6a6f75726e616c2e66616365742e72656e616d65 = Rinomina una faccetta.{ "\u000a" }{ "\u000a" }{ "--consent" } registra nel registro di audit della faccetta che l'hai approvato. Un{ "\u000a" }agente lo passa dopo che approvi una modifica che l'agente ha proposto, non per{ "\u000a" }una che hai chiesto tu. Non cambia la rinomina.
+m6a6f75726e616c2e636c692e736f6c2e68656c702e636f6d6d616e642e6a6f75726e616c2e66616365742e72656e616d65 = Rinomina una faccetta.{ "\u000a" }{ "\u000a" }{ "--consent" } registra nel registro di audit della faccetta che chi possiede il diario{ "\u000a" }l'ha approvato. Un agente lo passa dopo che quella persona approva una modifica proposta{ "\u000a" }dall'agente, non per una chiesta da quella persona. Non cambia la rinomina.
 
 m6a6f75726e616c2e636c692e736f6c2e68656c702e636f6d6d616e642e6a6f75726e616c2e66616365742e73686f77 = Mostra il riepilogo della faccetta.
 
@@ -11258,7 +11258,7 @@ m6a6f75726e616c2e636c692e736f6c2e68656c702e636f6d6d616e642e6c696e6b2e70726976617
 
 m6a6f75726e616c2e636c692e736f6c2e68656c702e636f6d6d616e642e6c696e6b2e7365727665 = rendi disponibile il diario abbinato tramite il bridge del link locale
 
-m6a6f75726e616c2e636c692e736f6c2e68656c702e636f6d6d616e642e6c696e6b2e7365742e6c6162656c = Imposta o rimuovi la tua etichetta per un dispositivo abbinato.
+m6a6f75726e616c2e636c692e736f6c2e68656c702e636f6d6d616e642e6c696e6b2e7365742e6c6162656c = Imposta o rimuovi l'etichetta di chi possiede il diario per un dispositivo abbinato.
 
 m6a6f75726e616c2e636c692e736f6c2e68656c702e636f6d6d616e642e6c696e6b2e737461747573 = Segnala l'iscrizione, lo stato di { "listen-WS" }, il numero di tunnel attivi, l'endpoint del relay.
 
@@ -11270,7 +11270,7 @@ m6a6f75726e616c2e636c692e736f6c2e68656c702e636f6d6d616e642e6d6f7665642e6e6176696
 
 m6a6f75726e616c2e636c692e736f6c2e68656c702e636f6d6d616e642e73657474696e67732e636f6e7665792e737461747573 = Mostra lo stato della rete di { "Convey" } e dell'URL del pannello.
 
-m6a6f75726e616c2e636c692e736f6c2e68656c702e636f6d6d616e642e73657474696e67732e6964656e746974792e736574 = Aggiorna la tua identità nel diario.
+m6a6f75726e616c2e636c692e736f6c2e68656c702e636f6d6d616e642e73657474696e67732e6964656e746974792e736574 = Aggiorna l'identità di chi possiede il diario.
 
 m6a6f75726e616c2e636c692e736f6c2e68656c702e636f6d6d616e642e73657474696e67732e6964656e746974792e73686f77 = Mostra la configurazione dell'identità del diario.
 
@@ -11292,7 +11292,7 @@ m6a6f75726e616c2e636c692e736f6c2e68656c702e636f6d6d616e642e73657474696e67732e747
 
 m6a6f75726e616c2e636c692e736f6c2e68656c702e636f6d6d616e642e73657474696e67732e7472616e7363726962652e73686f77 = Mostra la configurazione del backend di trascrizione.
 
-m6a6f75726e616c2e636c692e736f6c2e68656c702e636f6d6d616e642e737065616b6572732e6174747269627574652e7365676d656e74 = Esegui l’attribuzione dei parlanti (livelli 1-3) su un segmento.{ "\u000a" }{ "\u000a" }Classifica ogni frase riconoscendo la tua voce, con euristiche strutturali{ "\u000a" }e confronto acustico delle impronte vocali. Può scrivere { "speaker_labels.json" }{ "\u000a" }e accumulare impronte vocali ad alta confidenza.
+m6a6f75726e616c2e636c692e736f6c2e68656c702e636f6d6d616e642e737065616b6572732e6174747269627574652e7365676d656e74 = Esegui l’attribuzione dei parlanti (livelli 1-3) su un segmento.{ "\u000a" }{ "\u000a" }Classifica ogni frase riconoscendo la voce di chi possiede il diario, con euristiche strutturali{ "\u000a" }e confronto acustico delle impronte vocali. Può scrivere { "speaker_labels.json" }{ "\u000a" }e accumulare impronte vocali ad alta confidenza.
 
 m6a6f75726e616c2e636c692e736f6c2e68656c702e636f6d6d616e642e737065616b6572732e6261636b66696c6c = Esegui l'attribuzione dei parlanti su tutti i segmenti con embedding.{ "\u000a" }{ "\u000a" }Elabora i segmenti a partire dal più vecchio per costruire le impronte vocali in modo progressivo.{ "\u000a" }Salta i segmenti che hanno già { "speaker_labels.json" } (si può eseguire di nuovo senza rischi).
 
@@ -11302,17 +11302,17 @@ m6a6f75726e616c2e636c692e736f6c2e68656c702e636f6d6d616e642e737065616b6572732e626
 
 m6a6f75726e616c2e636c692e736f6c2e68656c702e636f6d6d616e642e737065616b6572732e6261636b66696c6c2e737461747573 = Mostra lo stato del riempimento a posteriori delle attribuzioni.
 
-m6a6f75726e616c2e636c692e736f6c2e68656c702e636f6d6d616e642e737065616b6572732e626f6f747374726170 = Inizializza le impronte vocali dai segmenti con un solo parlante.{ "\u000a" }{ "\u000a" }Cerca in tutto il diario i segmenti in cui { "speakers.json" } indica un solo{ "\u000a" }parlante. In quei segmenti, gli embedding che non sono tuoi sono del parlante.{ "\u000a" }Li salva come impronte vocali usando il tuo centroide per{ "\u000a" }sottrarre la tua voce.
+m6a6f75726e616c2e636c692e736f6c2e68656c702e636f6d6d616e642e737065616b6572732e626f6f747374726170 = Inizializza le impronte vocali dai segmenti con un solo parlante.{ "\u000a" }{ "\u000a" }Cerca in tutto il diario i segmenti in cui { "speakers.json" } indica un solo{ "\u000a" }parlante. In quei segmenti, gli embedding che non sono di chi possiede il diario sono del parlante.{ "\u000a" }Li salva come impronte vocali usando il centroide di chi possiede il diario per{ "\u000a" }sottrarne la voce.
 
-m6a6f75726e616c2e636c692e736f6c2e68656c702e636f6d6d616e642e737065616b6572732e6275696c642e66726f6d2e74616773 = Costruisci il centroide della tua voce dai tuoi tag manuali già convalidati.
+m6a6f75726e616c2e636c692e736f6c2e68656c702e636f6d6d616e642e737065616b6572732e6275696c642e66726f6d2e74616773 = Costruisci il centroide della voce di chi possiede il diario dai tag manuali già convalidati per quella voce.
 
-m6a6f75726e616c2e636c692e736f6c2e68656c702e636f6d6d616e642e737065616b6572732e636f6e6669726d2e6f776e6572 = Conferma il candidato della tua voce nel browser.{ "\u000a" }{ "\u000a" }{ "confirm-owner" } nativo non salva un centroide. Rivedi e conferma i candidati nel browser su { "/app/speakers/" }.
+m6a6f75726e616c2e636c692e736f6c2e68656c702e636f6d6d616e642e737065616b6572732e636f6e6669726d2e6f776e6572 = Conferma nel browser il candidato per la voce di chi possiede il diario.{ "\u000a" }{ "\u000a" }{ "confirm-owner" } nativo non salva un centroide. Rivedi e conferma i candidati nel browser su { "/app/speakers/" }.
 
 m6a6f75726e616c2e636c692e736f6c2e68656c702e636f6d6d616e642e737065616b6572732e636f7272656374 = Correggi subito un'attribuzione di parlante.
 
 m6a6f75726e616c2e636c692e736f6c2e68656c702e636f6d6d616e642e737065616b6572732e6461792e7365676d656e7473 = Elenca i segmenti di revisione dei parlanti per un giorno.
 
-m6a6f75726e616c2e636c692e736f6c2e68656c702e636f6d6d616e642e737065616b6572732e646574656374 = Esegui il rilevamento del candidato della tua voce.
+m6a6f75726e616c2e636c692e736f6c2e68656c702e636f6d6d616e642e737065616b6572732e646574656374 = Esegui il rilevamento del candidato per la voce di chi possiede il diario.
 
 m6a6f75726e616c2e636c692e736f6c2e68656c702e636f6d6d616e642e737065616b6572732e646973636f766572 = Scopri i parlanti sconosciuti che ricorrono tra i segmenti.
 
@@ -11334,15 +11334,15 @@ m6a6f75726e616c2e636c692e736f6c2e68656c702e636f6d6d616e642e737065616b6572732e6c6
 
 m6a6f75726e616c2e636c692e736f6c2e68656c702e636f6d6d616e642e737065616b6572732e6d657267652e6e616d6573 = Unisci una variante del nome di un parlante in un'entità canonica.
 
-m6a6f75726e616c2e636c692e736f6c2e68656c702e636f6d6d616e642e737065616b6572732e6f776e65722e7265616479 = controlla se il rilevamento della tua voce è pronto da mostrare.
+m6a6f75726e616c2e636c692e736f6c2e68656c702e636f6d6d616e642e737065616b6572732e6f776e65722e7265616479 = controlla se il rilevamento della voce di chi possiede il diario è pronto da mostrare.
 
 m6a6f75726e616c2e636c692e736f6c2e68656c702e636f6d6d616e642e737065616b6572732e70726573656e6365 = Mostra chi era presente vicino alla voce sconosciuta individuata.
 
 m6a6f75726e616c2e636c692e736f6c2e68656c702e636f6d6d616e642e737065616b6572732e70726f7061676174652e636f7272656374696f6e = Mostra l'anteprima o applica la propagazione della correzione nell'ambito.{ "\u000a" }{ "\u000a" }L'inversione usa lo stesso verbo con i due id dei parlanti scambiati.
 
-m6a6f75726e616c2e636c692e736f6c2e68656c702e636f6d6d616e642e737065616b6572732e72656275696c642e6f776e6572 = Ricostruisci il centroide della tua voce dai tuoi tag manuali attuali.
+m6a6f75726e616c2e636c692e736f6c2e68656c702e636f6d6d616e642e737065616b6572732e72656275696c642e6f776e6572 = Ricostruisci il centroide della voce di chi possiede il diario dai tag manuali attuali per quella voce.
 
-m6a6f75726e616c2e636c692e736f6c2e68656c702e636f6d6d616e642e737065616b6572732e72656a6563742e6f776e6572 = Rifiuta la versione mostrata del candidato per la tua voce.
+m6a6f75726e616c2e636c692e736f6c2e68656c702e636f6d6d616e642e737065616b6572732e72656a6563742e6f776e6572 = Rifiuta la versione mostrata del candidato per la voce di chi possiede il diario.
 
 m6a6f75726e616c2e636c692e736f6c2e68656c702e636f6d6d616e642e737065616b6572732e726570616972 = Ripara la contaminazione da parlanti non-{ "Person" } senza riapprendere da essa.{ "\u000a" }{ "\u000a" }Esamina identità e impronte vocali, rimuove la contaminazione delle impronte vocali non-{ "Person" },{ "\u000a" }e aggiorna le etichette dei segmenti con un'attribuzione nuova nello stato attuale.
 
@@ -11352,7 +11352,7 @@ m6a6f75726e616c2e636c692e736f6c2e68656c702e636f6d6d616e642e737065616b6572732e726
 
 m6a6f75726e616c2e636c692e736f6c2e68656c702e636f6d6d616e642e737065616b6572732e7265736f6c76652e6e616d6573 = Risolvi le varianti dei nomi dei parlanti con la similarità delle impronte vocali.{ "\u000a" }{ "\u000a" }Confronta i centroidi delle impronte vocali tra tutte le entità. Le coppie con similarità del{ "\u000a" }coseno > 0.90 sono segnalate come la stessa persona. Le varianti non ambigue{ "\u000a" }(il nome breve è la prima parola del nome completo) vengono unite in automatico aggiungendo il{ "\u000a" }nome breve come alias sull'entità canonica.
 
-m6a6f75726e616c2e636c692e736f6c2e68656c702e636f6d6d616e642e737065616b6572732e736565642e66726f6d2e696d706f727473 = Crea le prime impronte vocali dai segmenti importati con parlanti identificati.{ "\u000a" }{ "\u000a" }Cerca nei flussi importati i segmenti con { "conversation_transcript.jsonl" },{ "\u000a" }etichette dei parlanti ed embedding audio. Assegna gli embedding in base ai tempi,{ "\u000a" }associa i parlanti alle entità esistenti e salva gli embedding come impronte vocali,{ "\u000a" }con un controllo per evitare che includano la tua voce.
+m6a6f75726e616c2e636c692e736f6c2e68656c702e636f6d6d616e642e737065616b6572732e736565642e66726f6d2e696d706f727473 = Crea le prime impronte vocali dai segmenti importati con parlanti identificati.{ "\u000a" }{ "\u000a" }Cerca nei flussi importati i segmenti con { "conversation_transcript.jsonl" },{ "\u000a" }etichette dei parlanti ed embedding audio. Assegna gli embedding in base ai tempi,{ "\u000a" }associa i parlanti alle entità esistenti e salva gli embedding come impronte vocali,{ "\u000a" }con un controllo per evitare che includano la voce di chi possiede il diario.
 
 m6a6f75726e616c2e636c692e736f6c2e68656c702e636f6d6d616e642e737065616b6572732e73656e74656e636573 = Elenca gli id delle frasi per una fonte di revisione dei parlanti.
 
@@ -11360,9 +11360,9 @@ m6a6f75726e616c2e636c692e736f6c2e68656c702e636f6d6d616e642e737065616b6572732e737
 
 m6a6f75726e616c2e636c692e736f6c2e68656c702e636f6d6d616e642e737065616b6572732e73756767657374 = Suggerisci opportunità di cura dei parlanti.
 
-m6a6f75726e616c2e636c692e736f6c2e68656c702e636f6d6d616e642e737065616b6572732e7461672e6f776e6572 = Etichetta una frase come la tua voce.
+m6a6f75726e616c2e636c692e736f6c2e68656c702e636f6d6d616e642e737065616b6572732e7461672e6f776e6572 = Etichetta una frase come voce di chi possiede il diario.
 
-m6a6f75726e616c2e636c692e736f6c2e68656c702e636f6d6d616e642e737065616b6572732e77697065 = Sposta ogni file di voce dei parlanti nel diario nel cestino.{ "\u000a" }{ "\u000a" }Senza { "--commit" }, stampa un rapporto di ciò che verrebbe spostato. Con{ "\u000a" }{ "--commit" }, sposta gli NPZ degli embedding dei segmenti, le etichette/correzioni dei parlanti,{ "\u000a" }le impronte vocali per entità, i tuoi centroidi, l'istantanea del tuo candidato{ "\u000a" }e il pool dei candidati nel cestino, dove si possono recuperare finché{ "\u000a" }non vengono cancellati. { "--erase" } li cancella subito, invece.{ "\u000a" }{ "\u000a" }Con { "--erase" }, { "--from-backups" } li rimuove anche dai tuoi backup e{ "\u000a" }{ "--not-from-backups" } li lascia lì. Senza nessuno dei due, l'impostazione del cestino{ "\u000a" }decide.
+m6a6f75726e616c2e636c692e736f6c2e68656c702e636f6d6d616e642e737065616b6572732e77697065 = Sposta ogni file di voce dei parlanti nel diario nel cestino.{ "\u000a" }{ "\u000a" }Senza { "--commit" }, stampa un rapporto di ciò che verrebbe spostato. Con{ "\u000a" }{ "--commit" }, sposta gli NPZ degli embedding dei segmenti, le etichette/correzioni dei parlanti,{ "\u000a" }le impronte vocali per entità, i centroidi di chi possiede il diario, l'istantanea del relativo candidato{ "\u000a" }e il pool dei candidati nel cestino, dove si possono recuperare finché{ "\u000a" }non vengono cancellati. { "--erase" } li cancella subito, invece.{ "\u000a" }{ "\u000a" }Con { "--erase" }, { "--from-backups" } li rimuove anche dai tuoi backup e{ "\u000a" }{ "--not-from-backups" } li lascia lì. Senza nessuno dei due, l'impostazione del cestino{ "\u000a" }decide.
 
 m6a6f75726e616c2e636c692e736f6c2e68656c702e636f6d6d616e642e7374617475732e746f702e6c6576656c = Mostra lo stato di rete del diario.
 
@@ -12222,7 +12222,7 @@ m6a6f75726e616c2e636c692e736f6c2e737065616b6572732e6275696c642e66726f6d2e7461677
 
 m6a6f75726e616c2e636c692e736f6c2e737065616b6572732e6275696c642e66726f6d2e746167732e7468726573686f6c64 = Soglia: { $threshold }
 
-m6a6f75726e616c2e636c692e736f6c2e737065616b6572732e636f6e6669726d2e6f776e65722e7265766965772e6572726f722e6f776e65722e766f6963652e63616e646964617465732e6d757374 = errore: I campioni che potrebbero corrispondere alla tua voce vanno confermati nel browser.{ "\u000a" }Rivedi e conferma a { $review_entry }
+m6a6f75726e616c2e636c692e736f6c2e737065616b6572732e636f6e6669726d2e6f776e65722e7265766965772e6572726f722e6f776e65722e766f6963652e63616e646964617465732e6d757374 = errore: I campioni che potrebbero corrispondere alla voce di chi possiede il diario vanno confermati nel browser.{ "\u000a" }Rivedi e conferma a { $review_entry }
 
 m6a6f75726e616c2e636c692e736f6c2e737065616b6572732e636f72726563742e6c696e652e636f72726563746564 = Corretto { $day }/{ $stream_layout }/{ $stream }/{ $segment } #{ $sentence_id }: { $new_speaker }
 
@@ -12412,11 +12412,11 @@ m6a6f75726e616c2e636c692e736f6c2e737065616b6572732e72656275696c642e6f776e65722e6
 
 m6a6f75726e616c2e636c692e736f6c2e737065616b6572732e72656275696c642e6f776e65722e6f766572726964652e6170706c6965642e74727565 = Ricostruzione forzata
 
-m6a6f75726e616c2e636c692e736f6c2e737065616b6572732e72656275696c642e6f776e65722e6f776e65722e63656e74726f69642e72656275696c642e6469642e6e6f74 = La ricostruzione non ha salvato il tuo centroide.
+m6a6f75726e616c2e636c692e736f6c2e737065616b6572732e72656275696c642e6f776e65722e6f776e65722e63656e74726f69642e72656275696c642e6469642e6e6f74 = La ricostruzione non ha salvato il centroide di chi possiede il diario.
 
-m6a6f75726e616c2e636c692e736f6c2e737065616b6572732e72656275696c642e6f776e65722e6f776e65722e63656e74726f69642e72656275696c742e7072696e636970616c2e636c7573746572 = Il tuo centroide è stato ricostruito (principale: { $principal }, cluster_size: { $cluster_size })
+m6a6f75726e616c2e636c692e736f6c2e737065616b6572732e72656275696c642e6f776e65722e6f776e65722e63656e74726f69642e72656275696c742e7072696e636970616c2e636c7573746572 = Il centroide di chi possiede il diario è stato ricostruito (principale: { $principal }, cluster_size: { $cluster_size })
 
-m6a6f75726e616c2e636c692e736f6c2e737065616b6572732e72656275696c642e6f776e65722e6f776e65722e63656e74726f69642e756e6368616e6765642e65766964656e63652e616c7265616479 = Il tuo centroide è invariato; la prova corrisponde già.
+m6a6f75726e616c2e636c692e736f6c2e737065616b6572732e72656275696c642e6f776e65722e6f776e65722e63656e74726f69642e756e6368616e6765642e65766964656e63652e616c7265616479 = Il centroide di chi possiede il diario è invariato; la prova corrisponde già.
 
 m6a6f75726e616c2e636c692e736f6c2e737065616b6572732e72656a6563742e6f776e65722e6572726f722e76657273696f6e2e69732e7265717569726564 = Errore: { "--version" } è obbligatorio.
 
@@ -12464,7 +12464,7 @@ m6a6f75726e616c2e636c692e736f6c2e737065616b6572732e7265736f6c76652e6e616d65732e6
 
 m6a6f75726e616c2e636c692e736f6c2e737065616b6572732e7265736f6c76652e6e616d65732e6b6570742e7365706172617465 = { "\u000a" }Saltati perché hai scelto di tenerli separati ({ $count }):
 
-m6a6f75726e616c2e636c692e736f6c2e737065616b6572732e7265736f6c76652e6e616d65732e6d657267696e672e6e616d652e76617269616e74732e63616e2e74 = L'unione delle varianti dei nomi non si può annullare. Rivedi il rapporto senza { "--commit" }, poi, dopo la tua approvazione, esegui di nuovo il comando con { "--commit" } { "--yes" }.
+m6a6f75726e616c2e636c692e736f6c2e737065616b6572732e7265736f6c76652e6e616d65732e6d657267696e672e6e616d652e76617269616e74732e63616e2e74 = L'unione delle varianti dei nomi non si può annullare. Rivedi il rapporto senza { "--commit" }, poi, dopo l'approvazione di chi possiede il diario, esegui di nuovo il comando con { "--commit" } { "--yes" }.
 
 m6a6f75726e616c2e636c692e736f6c2e737065616b6572732e7265736f6c76652e6e616d65732e70616972732e636f6d7061726564 = Coppie confrontate: { $count }
 
@@ -12480,9 +12480,9 @@ m6a6f75726e616c2e636c692e736f6c2e737065616b6572732e736565642e66726f6d2e696d706f7
 
 m6a6f75726e616c2e636c692e736f6c2e737065616b6572732e73656e74656e6365732e73656e74656e6365732e666f72 = Frasi per { $day }/{ $stream }/{ $segment }/{ $source }:
 
-m6a6f75726e616c2e636c692e736f6c2e737065616b6572732e7461672e6f776e65722e6f776e65722e73656e74656e63652e616c72656164792e746167676564 = La tua frase già etichettata: { $day }/{ $stream_layout }/{ $stream }/{ $segment } #{ $sentence_id }
+m6a6f75726e616c2e636c692e736f6c2e737065616b6572732e7461672e6f776e65722e6f776e65722e73656e74656e63652e616c72656164792e746167676564 = Frase di chi possiede il diario già etichettata: { $day }/{ $stream_layout }/{ $stream }/{ $segment } #{ $sentence_id }
 
-m6a6f75726e616c2e636c692e736f6c2e737065616b6572732e7461672e6f776e65722e7461676765642e6f776e65722e73656e74656e6365 = La tua frase etichettata: { $day }/{ $stream_layout }/{ $stream }/{ $segment } #{ $sentence_id }
+m6a6f75726e616c2e636c692e736f6c2e737065616b6572732e7461672e6f776e65722e7461676765642e6f776e65722e73656e74656e6365 = Frase di chi possiede il diario etichettata: { $day }/{ $stream_layout }/{ $stream }/{ $segment } #{ $sentence_id }
 
 m6a6f75726e616c2e636c692e736f6c2e737065616b6572732e7461672e6f776e65722e766f6963652e73617665642e7570646174696e67 = la tua voce è stata salvata. il diario sta aggiornando le etichette delle conversazioni passate di tutti i mesi.
 
@@ -13186,7 +13186,7 @@ m6a6f75726e616c2e636c692e74616c656e742e636f6e6669672e6275646765742e696e76616c696
 
 m6a6f75726e616c2e636c692e74616c656e742e636f6e6669672e6275646765742e7265717569726564 = Prompt '{ $talent }' non ha { "'max_output_tokens'" } obbligatorio. Misura il suo output più grande sul modello incluso e dichiara 1,5 volte quel valore, arrotondato per eccesso a un multiplo di 256.
 
-m6a6f75726e616c2e636c692e74616c656e742e636f6e6669672e6275646765742e72657469726564 = Prompt '{ $talent }' dichiara il campo dismesso { "'thinking_budget'" }. Il ragionamento si imposta solo in Ragionamento, per il tuo modello.
+m6a6f75726e616c2e636c692e74616c656e742e636f6e6669672e6275646765742e72657469726564 = Prompt '{ $talent }' dichiara il campo dismesso { "'thinking_budget'" }. Il ragionamento si imposta solo in Ragionamento, per il modello di chi possiede il diario.
 
 m6a6f75726e616c2e636c692e74616c656e742e636f6e6669672e6377642e72657469726564 = Prompt '{ $talent }' imposta il campo dismesso { "'cwd'" }
 
@@ -13686,7 +13686,7 @@ m6a6f75726e616c2e636c692e74616c656e742e707265766965772e6f6d69747465642e6c6567616
 
 m6a6f75726e616c2e636c692e74616c656e742e707265766965772e70726573746570 = L'anteprima del prompt non può assemblare questo talento: un passo preliminare obbligatorio non è disponibile.
 
-m6a6f75726e616c2e636c692e74616c656e742e707265766965772e7265636f766572792e63686f6f73652e612e636f6d706c657465642e6f776e65722e61637469766974792e6e6f742e616e2e616e7469636970617465642e6f722e636f6769 = Scegli una tua attività completata. Evita i record anticipated o cogitate.
+m6a6f75726e616c2e636c692e74616c656e742e707265766965772e7265636f766572792e63686f6f73652e612e636f6d706c657465642e6f776e65722e61637469766974792e6e6f742e616e2e616e7469636970617465642e6f722e636f6769 = Scegli un'attività completata di chi possiede il diario. Evita i record anticipated o cogitate.
 
 m6a6f75726e616c2e636c692e74616c656e742e707265766965772e7265636f766572792e63686f6f73652e612e74616c656e742e636f6e666967757265642e666f722e746869732e61637469766974792e6b696e64 = Scegli un talento configurato per questo tipo di attività.
 
@@ -13782,7 +13782,7 @@ m6a6f75726e616c2e636c692e7468696e6b2e61637469766974792e6d757465642e626c6f636b656
 
 m6a6f75726e616c2e636c692e7468696e6b2e61637469766974792e6d757465642e7265747279 = la faccetta di destinazione è silenziata. riattivala per riprendere l'elaborazione dell'attività non finita.
 
-m6a6f75726e616c2e636c692e7468696e6b2e61637469766974792e6f776e65722e6669656c642e68656c64 = hai bloccato il risultato dell'attività
+m6a6f75726e616c2e636c692e7468696e6b2e61637469766974792e6f776e65722e6669656c642e68656c64 = chi possiede il diario ha bloccato il risultato dell'attività
 
 m6a6f75726e616c2e636c692e7468696e6b2e61637469766974792e70656e64696e67 = nuovo tentativo dell'attività in attesa
 

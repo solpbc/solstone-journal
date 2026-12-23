@@ -117,7 +117,7 @@ journal.cli.doctor.backlog.band = { $recording_count ->
     } तैयार / { $outputs_left } बाकी, { $activities } { $activity_count ->
         [one] गतिविधि का काम बाकी
        *[other] गतिविधियों का काम बाकी
-    }, आपके { $requests } { $request_count ->
+    }, जर्नल के मालिक के { $requests } { $request_count ->
         [one] अनुरोध
        *[other] अनुरोध
     }, { $permission } को अनुमति का इंतज़ार, { $prerequisites } को ज़रूरी चीज़ें पूरी होने का इंतज़ार
@@ -127,7 +127,7 @@ journal.cli.doctor.backlog.band = { $recording_count ->
     } तैयार / { $outputs_left } बाकी, { $activities } { $activity_count ->
         [one] गतिविधि का काम बाकी
        *[other] गतिविधियों का काम बाकी
-    }, आपके { $requests } { $request_count ->
+    }, जर्नल के मालिक के { $requests } { $request_count ->
         [one] अनुरोध
        *[other] अनुरोध
     }, { $permission } को अनुमति का इंतज़ार, { $prerequisites } को ज़रूरी चीज़ें पूरी होने का इंतज़ार

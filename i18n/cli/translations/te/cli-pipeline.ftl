@@ -923,7 +923,7 @@ journal.cli.think.activity.muted.blocked = గమ్యం ఫాసెట్ �
 
 journal.cli.think.activity.muted.retry = గమ్యం ఫాసెట్ మ్యూట్ అయి ఉంది. కార్యకలాప ప్రాసెసింగ్‌ను కొనసాగించడానికి మ్యూట్ తీసివేయండి.
 
-journal.cli.think.activity.owner.field.held = కార్యకలాప ఫలితాన్ని మీరు లాక్ చేశారు
+journal.cli.think.activity.owner.field.held = కార్యకలాప ఫలితాన్ని జర్నల్ యజమాని లాక్ చేశారు
 
 journal.cli.think.activity.pending = కార్యకలాప మళ్ళీ ప్రయత్నం వేచి ఉంది
 
@@ -2450,9 +2450,9 @@ journal.cli.setup.identity.record.stage.malformed = నమోదు స్టే
 
 journal.cli.setup.identity.namespace.mismatch = నేమ్‌స్పేస్ నమోదు దాని రూట్ నేమ్‌స్పేస్‌తో సరిపోలేదు
 
-journal.cli.setup.identity.owner.root.changed = లాక్ సమయంలో మీ అంగీకార రూట్ మారింది
+journal.cli.setup.identity.owner.root.changed = లాక్ సమయంలో యూజర్ ఖాతా అంగీకార రూట్ మారింది
 
-journal.cli.setup.identity.windows.platform.mismatch = మీ ప్లాట్‌ఫారమ్ ఈ Windows బిల్డ్‌తో సరిపోలేదు
+journal.cli.setup.identity.windows.platform.mismatch = యూజర్ ఖాతా ప్లాట్‌ఫారమ్ ఈ Windows బిల్డ్‌తో సరిపోలేదు
 
 journal.cli.setup.identity.prepared.uninstall = సిద్ధం చేయబడిన గుర్తింపును అన్‌ఇన్‌స్టాల్ చేయలేం
 

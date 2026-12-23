@@ -118,8 +118,8 @@ journal.cli.doctor.backlog.band = { $recording_count ->
         [one] Aktivität
         *[other] Aktivitäten
     } übrig, { $requests } { $request_count ->
-        [one] Anfrage von dir
-        *[other] Anfragen von dir
+        [one] Eigentümeranfrage
+        *[other] Eigentümeranfragen
     }, { $permission } wartet auf Berechtigung, { $prerequisites } wartet auf Voraussetzungen
     *[other] Zeitraum { $band }: { $recordings } Segmente bereit / { $recordings_left } übrig, { $outputs } tägliche { $output_count ->
         [one] Ausgabe
@@ -128,8 +128,8 @@ journal.cli.doctor.backlog.band = { $recording_count ->
         [one] Aktivität
         *[other] Aktivitäten
     } übrig, { $requests } { $request_count ->
-        [one] Anfrage von dir
-        *[other] Anfragen von dir
+        [one] Eigentümeranfrage
+        *[other] Eigentümeranfragen
     }, { $permission } wartet auf Berechtigung, { $prerequisites } wartet auf Voraussetzungen
 }
 
@@ -2790,7 +2790,7 @@ journal.cli.host.supervisor.binding.installation.root = Installationswurzel: { $
 
 journal.cli.host.supervisor.binding.journal.token = Journal-Token: { $error }
 
-journal.cli.host.supervisor.binding.owner.storage = dein Speicher: { $error }
+journal.cli.host.supervisor.binding.owner.storage = Speicher des Benutzerkontos: { $error }
 
 journal.cli.host.supervisor.binding.root.token = Token des Stammverzeichnisses: { $error }
 

@@ -8866,7 +8866,7 @@ m6a6f75726e616c2e636c692e6d61696e74656e616e63652e6d697373696e672e72756e = usage:
 
 m6a6f75726e616c2e636c692e6d61696e74656e616e63652e726574656e74696f6e2e696d706f72742e6f776564 = nettoyage de l’audio importé incomplet : { $error }
 
-m6a6f75726e616c2e636c692e6d61696e74656e616e63652e726574656e74696f6e2e6f776564 = nettoyage de l’audio d’origine lié à ta voix incomplet : { $error }
+m6a6f75726e616c2e636c692e6d61696e74656e616e63652e726574656e74696f6e2e6f776564 = nettoyage incomplet de l’audio d’origine lié à la voix du propriétaire : { $error }
 
 m6a6f75726e616c2e636c692e6d61696e74656e616e63652e726574656e74696f6e2e73756d6d617279 = { "owner-voice-originals" } : supprimés { $deleted }, supprimés sans trace { $deleted_unrecorded }, déjà absents { $gone }, restant à supprimer { $owed }, conservés définitivement { $refused }, sans preuve { $not_provable }, rien à supprimer { $not_owed }, ignorés car occupé { $skipped }, évènements illisibles { $unknown }
 
@@ -8896,7 +8896,7 @@ m6a6f75726e616c2e636c692e6d61696e74656e616e63652e737065616b6572732e646973636f766
 
 m6a6f75726e616c2e636c692e6d61696e74656e616e63652e737065616b6572732e646973636f766572792e696e707574 = échec de la découverte des voix : { $detail }
 
-m6a6f75726e616c2e636c692e6d61696e74656e616e63652e737065616b6572732e6572726f722e6f776e65722e766f6963652e6c6f6f6b2e6661696c6564 = échec de la recherche de ta voix : { $error }
+m6a6f75726e616c2e636c692e6d61696e74656e616e63652e737065616b6572732e6572726f722e6f776e65722e766f6963652e6c6f6f6b2e6661696c6564 = échec de la recherche de la voix du propriétaire : { $error }
 
 m6a6f75726e616c2e636c692e6d61696e74656e616e63652e737065616b6572732e6572726f722e737065616b65722e63616e6469646174652e636f6e736f6c69646174696f6e2e6661696c6564 = échec de la consolidation des voix candidates : { $error }
 
@@ -11200,13 +11200,13 @@ m6a6f75726e616c2e636c692e736f6c2e68656c702e636f6d6d616e642e696d706f72742e746f702
 
 m6a6f75726e616c2e636c692e736f6c2e68656c702e636f6d6d616e642e6a6f75726e616c2e6167656e7473 = Lister les résultats d’agents disponibles pour un jour.
 
-m6a6f75726e616c2e636c692e736f6c2e68656c702e636f6d6d616e642e6a6f75726e616c2e66616365742e637265617465 = Créer une facette.{ "\u000a" }{ "\u000a" }{ "--consent" } consigne l’autorisation du propriétaire dans le log d’audit de la facette.{ "\u000a" }Un agent passe cette option après autorisation d’une modification qu’il a proposée.{ "\u000a" }Il ne la passe pas si le propriétaire a demandé la modification. La facette créée est la même.
+m6a6f75726e616c2e636c692e736f6c2e68656c702e636f6d6d616e642e6a6f75726e616c2e66616365742e637265617465 = Créer une facette.{ "\u000a" }{ "\u000a" }{ "--consent" } consigne l’autorisation du propriétaire dans le log d’audit de la facette.{ "\u000a" }Un agent passe cette option quand le propriétaire autorise une modification proposée par l’agent.{ "\u000a" }L’agent ne la passe pas si le propriétaire a demandé la modification. La facette créée est la même.
 
 m6a6f75726e616c2e636c692e736f6c2e68656c702e636f6d6d616e642e6a6f75726e616c2e66616365742e64656c657465 = Mettre une facette et tout son contenu à la corbeille. Elle reste récupérable jusqu’à son effacement.{ "\u000a" }{ "\u000a" }{ "--yes" } est obligatoire. Sans cette option, la commande refuse d’agir.{ "\u000a" }Le log d’actions du journal consigne chaque suppression comme autorisée par le propriétaire.{ "\u000a" }{ "--consent" } est accepté et ne modifie rien.
 
 m6a6f75726e616c2e636c692e736f6c2e68656c702e636f6d6d616e642e6a6f75726e616c2e66616365742e6d757465 = Mettre une facette en pause (la masquer dans les listes par défaut).
 
-m6a6f75726e616c2e636c692e736f6c2e68656c702e636f6d6d616e642e6a6f75726e616c2e66616365742e72656e616d65 = Renommer une facette.{ "\u000a" }{ "\u000a" }{ "--consent" } consigne l’autorisation du propriétaire dans le log d’audit de la facette.{ "\u000a" }Un agent passe cette option après autorisation d’une modification qu’il a proposée.{ "\u000a" }Il ne la passe pas si le propriétaire a demandé la modification. Le changement de nom est le même.
+m6a6f75726e616c2e636c692e736f6c2e68656c702e636f6d6d616e642e6a6f75726e616c2e66616365742e72656e616d65 = Renommer une facette.{ "\u000a" }{ "\u000a" }{ "--consent" } consigne l’autorisation du propriétaire dans le log d’audit de la facette.{ "\u000a" }Un agent passe cette option quand le propriétaire autorise une modification proposée par l’agent.{ "\u000a" }L’agent ne la passe pas si le propriétaire a demandé la modification. Le changement de nom est le même.
 
 m6a6f75726e616c2e636c692e736f6c2e68656c702e636f6d6d616e642e6a6f75726e616c2e66616365742e73686f77 = Afficher le résumé de la facette.
 
@@ -13186,7 +13186,7 @@ m6a6f75726e616c2e636c692e74616c656e742e636f6e6669672e6275646765742e696e76616c696
 
 m6a6f75726e616c2e636c692e74616c656e742e636f6e6669672e6275646765742e7265717569726564 = Le prompt "{ $talent }" ne contient pas le champ obligatoire { "'max_output_tokens'" }. Mesure sa plus grande sortie avec le modèle fourni et déclare 1,5 fois cette valeur, arrondie au multiple de 256 supérieur.
 
-m6a6f75726e616c2e636c692e74616c656e742e636f6e6669672e6275646765742e72657469726564 = Le prompt "{ $talent }" déclare le champ retiré { "'thinking_budget'" }. La réflexion se règle uniquement dans Réflexion, pour ton propre modèle.
+m6a6f75726e616c2e636c692e74616c656e742e636f6e6669672e6275646765742e72657469726564 = Le prompt "{ $talent }" déclare le champ retiré { "'thinking_budget'" }. La réflexion se règle uniquement dans Réflexion, pour le propre modèle du propriétaire.
 
 m6a6f75726e616c2e636c692e74616c656e742e636f6e6669672e6377642e72657469726564 = Le prompt "{ $talent }" définit le champ retiré { "'cwd'" }
 
@@ -13686,7 +13686,7 @@ m6a6f75726e616c2e636c692e74616c656e742e707265766965772e6f6d69747465642e6c6567616
 
 m6a6f75726e616c2e636c692e74616c656e742e707265766965772e70726573746570 = Impossible d’assembler ce talent pour l’aperçu du prompt : une étape préalable requise est indisponible.
 
-m6a6f75726e616c2e636c692e74616c656e742e707265766965772e7265636f766572792e63686f6f73652e612e636f6d706c657465642e6f776e65722e61637469766974792e6e6f742e616e2e616e7469636970617465642e6f722e636f6769 = Choisis une de tes activités terminées, hors éléments de type anticipé ou cogitate.
+m6a6f75726e616c2e636c692e74616c656e742e707265766965772e7265636f766572792e63686f6f73652e612e636f6d706c657465642e6f776e65722e61637469766974792e6e6f742e616e2e616e7469636970617465642e6f722e636f6769 = Choisis une activité terminée du propriétaire, hors éléments de type anticipé ou cogitate.
 
 m6a6f75726e616c2e636c692e74616c656e742e707265766965772e7265636f766572792e63686f6f73652e612e74616c656e742e636f6e666967757265642e666f722e746869732e61637469766974792e6b696e64 = Choisis un talent configuré pour ce type d’activité.
 

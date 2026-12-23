@@ -1297,7 +1297,7 @@ journal.cli.maintenance.missing.run = इस्तेमाल: { $syntax }{ $li
 
 journal.cli.maintenance.retention.import.owed = इंपोर्ट किए गए ऑडियो की सफ़ाई अधूरी है: { $error }
 
-journal.cli.maintenance.retention.owed = आपकी आवाज़ वाले मूल ऑडियो की सफ़ाई अधूरी है: { $error }
+journal.cli.maintenance.retention.owed = जर्नल के मालिक की आवाज़ वाले मूल ऑडियो की सफ़ाई अधूरी है: { $error }
 
 journal.cli.maintenance.retention.summary = { $routine }: हटाए { $deleted }, रिकॉर्ड के बिना हटाए { $deleted_unrecorded }, पहले से गायब { $gone }, हटाना बाकी { $owed }, हमेशा के लिए रखे { $refused }, पुष्टि संभव नहीं { $not_provable }, कुछ बाकी नहीं { $not_owed }, व्यस्त होने से छोड़े { $skipped }, इवेंट पढ़े नहीं जा सके { $unknown }
 
@@ -1327,7 +1327,7 @@ journal.cli.maintenance.speakers.discovery.helper = वक्ताओं को
 
 journal.cli.maintenance.speakers.discovery.input = वक्ता ढूँढने का काम विफल रहा: { $detail }
 
-journal.cli.maintenance.speakers.error.owner.voice.look.failed = आपकी आवाज़ ढूँढने का काम विफल रहा: { $error }
+journal.cli.maintenance.speakers.error.owner.voice.look.failed = जर्नल के मालिक की आवाज़ ढूँढने का काम विफल रहा: { $error }
 
 journal.cli.maintenance.speakers.error.speaker.candidate.consolidation.failed = संभावित वक्ताओं को मिलाना विफल रहा: { $error }
 
@@ -2305,11 +2305,11 @@ journal.cli.speakers.backfill.error.not.found = पिछली जानका�
 
 journal.cli.speakers.backfill.error.scan = पिछली जानकारी भरने का स्कैन विफल रहा: { $error }
 
-journal.cli.speakers.owner.voice.error.identity.invalid = सेटअप में तय आपकी पहचान स्वीकार नहीं हुई।
+journal.cli.speakers.owner.voice.error.identity.invalid = सेटअप में तय जर्नल के मालिक की पहचान स्वीकार नहीं हुई।
 
 journal.cli.speakers.owner.voice.error.no.candidate = कोई संभावित मिलान उपलब्ध नहीं है।
 
-journal.cli.speakers.owner.voice.error.no.saved.voice = आपकी आवाज़ सहेजी नहीं गई है।
+journal.cli.speakers.owner.voice.error.no.saved.voice = जर्नल के मालिक की आवाज़ सहेजी नहीं गई है।
 
 journal.cli.speakers.owner.voice.error.stale.candidate = संभावित मिलान का वर्शन मेल नहीं खाता या उसे बनाने वाला रन पुराना है।
 
