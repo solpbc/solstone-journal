@@ -10753,7 +10753,16 @@
         }
         return notice;
       },
-      sourceLabel: source => source === '@body' ? window.JournalI18n.render('journal.window.transcripts.browse.body') : humanizeStreamName(source),
+      // An import can keep every item in a stream of its own, all under one
+      // label. They are one source, or one for each account the journal knows.
+      sourceOf(seg) {
+        const family = /^(import\.[^.]+)\../.exec(seg.stream)?.[1];
+        if (!family || humanizeStreamName(family) !== humanizeStreamName(seg.stream)) return seg.stream;
+        const account = seg.social_item?.account_handle;
+        return account ? family + '@' + account : family;
+      },
+      sourceAccount: source => source.includes('@', 1) ? source.slice(source.indexOf('@', 1)) : '',
+      sourceLabel: source => source === '@body' ? window.JournalI18n.render('journal.window.transcripts.browse.body') : humanizeStreamName(source.split('@')[0]),
       retryLocation() {
         loadLocationData();
         browser.sync('location');

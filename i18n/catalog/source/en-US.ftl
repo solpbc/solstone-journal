@@ -32999,6 +32999,8 @@ journal.window.transcripts.browse.gap = no entries in this window
 
 journal.window.transcripts.browse.filtered = nothing from this source here
 
+journal.window.transcripts.browse.absent = nothing from this source on this day
+
 journal.window.transcripts.browse.past = earlier at { $time }
 
 journal.window.transcripts.browse.future = next at { $time }

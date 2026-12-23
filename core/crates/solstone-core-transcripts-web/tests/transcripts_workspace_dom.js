@@ -9248,3 +9248,75 @@ test('both views say times on the reader\'s clock, and keep 24-hour ones in addr
     assert.ok(classic.window.location.hash.startsWith('#191500_300'));
   }
 });
+
+// ----- Sources, hours and places in memories -----
+const spanAt = (stream, hhmm, minutes, extra = {}) => {
+  const start = Number(hhmm.slice(0, 2)) * 60 + Number(hhmm.slice(2));
+  const clock = (m) => `${String(Math.floor(m / 60)).padStart(2, '0')}:${String(m % 60).padStart(2, '0')}`;
+  return { stream, key: `${hhmm}00_${minutes * 60}`, start: clock(start), end: clock(start + minutes), timing: 'span',
+    start_sec: start * 60, end_sec: (start + minutes) * 60, types: ['audio'], ...extra };
+};
+const likeAt = (id, hhmm, account_handle) => spanAt('import.bluesky.' + id, hhmm, 1,
+  { types: ['markdown'], social_item: { item_kind: 'like', ...(account_handle ? { account_handle } : {}) } });
+const pickedSource = (env, index) => {
+  env.doc.querySelector('#trBrowse .tr-b-sources').dispatchEvent({ type: 'click' });
+  env.doc.querySelectorAll('.tr-b-dialog .tr-b-option')[index].dispatchEvent({ type: 'click' });
+};
+const choices = (env) => {
+  env.doc.querySelector('#trBrowse .tr-b-sources').dispatchEvent({ type: 'click' });
+  return env.doc.querySelectorAll('.tr-b-dialog .tr-b-option')
+    .map((option) => [option.querySelector('.tr-b-name').textContent, option.querySelector('.tr-b-count').textContent]);
+};
+
+test('picking a source goes to its entry nearest the time in view', async () => {
+  const segments = [spanAt('desk', '1105', 5), spanAt('room', '0310', 5), spanAt('room', '0930', 5), spanAt('room', '1610', 5)];
+  const env = await createEnvironment(MEMORIES + '?view=list&from=660&minute=665', 'analyzed', false, segments);
+  const at = () => new URL(env.window.location.href).searchParams;
+  pickedSource(env, 1);
+  assert.strictEqual(at().get('source'), 'room');
+  assert.strictEqual(at().get('minute'), '570');
+  assert.deepStrictEqual(env.doc.querySelectorAll('#trBrowse .tr-b-scroll .tr-b-row').map((row) => JSON.parse(row.dataset.row)), [[ 'room', '093000_300' ]]);
+  // One already in view keeps the view where it was.
+  pickedSource(env, 0);
+  const before = at().get('minute');
+  pickedSource(env, 1);
+  assert.strictEqual(at().get('minute'), before);
+});
+
+test('a source with nothing on the day says so', async () => {
+  const render = (env, id) => env.window.JournalI18n.render('journal.window.transcripts.browse.' + id);
+  for (const view of ['list', 'hours']) {
+    const env = await createEnvironment(MEMORIES + `?view=${view}&from=660&source=phone`, 'analyzed', false, [spanAt('desk', '1105', 5)]);
+    assert.ok(env.doc.querySelector('.tr-b-blank').textContent.includes(render(env, 'absent')), view);
+    env.doc.querySelectorAll('.tr-b-blank button').at(-1).dispatchEvent({ type: 'click' });
+    assert.strictEqual(env.doc.querySelector('.tr-b-blank'), null, view);
+  }
+});
+
+test('sources with one label are told apart by account, and are one source without it', async () => {
+  const journalFormat = seededJournalFormat({ desk: 'desk' }, {});
+  const env = await createEnvironment(MEMORIES + '?view=list&from=540', 'analyzed', false,
+    [likeAt('aaa', '0905', 'kite.example'), likeAt('bbb', '0915', 'boat.example'), likeAt('ccc', '1405', 'kite.example')], { journalFormat });
+  const listed = choices(env);
+  assert.strictEqual(listed.length, 3, 'all, and one for each account');
+  assert.ok(listed[1][0].includes('kite.example') && listed[1][1] === '2', listed.join(';'));
+  assert.ok(listed[2][0].includes('boat.example') && listed[2][1] === '1', listed.join(';'));
+  pickedSource(env, 2);
+  assert.strictEqual(env.doc.querySelectorAll('#trBrowse .tr-b-scroll .tr-b-row').length, 1);
+  assert.strictEqual(env.doc.querySelector('.tr-b-week'), null, 'the week is compared one stream at a time');
+
+  const unnamed = await createEnvironment(MEMORIES + '?view=list&from=540&source=import.bluesky.bbb', 'analyzed', false,
+    [likeAt('aaa', '0905'), likeAt('bbb', '0915')], { journalFormat });
+  assert.strictEqual(unnamed.doc.querySelectorAll('#trBrowse .tr-b-scroll .tr-b-row').length, 2, 'an address naming one of them shows the source');
+  assert.deepStrictEqual(choices(unnamed).map((choice) => choice[1]), ['2', '2']);
+
+  const alone = await createEnvironment(MEMORIES + '?view=list&from=540', 'analyzed', false,
+    [likeAt('aaa', '0905', 'kite.example')], { journalFormat });
+  assert.ok(!choices(alone)[1][0].includes('kite.example'), 'an account is named only to tell it apart');
+
+  const devices = await createEnvironment(MEMORIES + '?view=list&from=540', 'analyzed', false,
+    [spanAt('phone-a', '0905', 5), spanAt('phone-b', '0915', 5)], { journalFormat: seededJournalFormat({ 'phone-a': 'phone', 'phone-b': 'phone' }, {}) });
+  assert.deepStrictEqual(choices(devices).map((choice) => choice[1]), ['2', '2']);
+  pickedSource(devices, 1);
+  assert.strictEqual(devices.doc.querySelectorAll('#trBrowse .tr-b-scroll .tr-b-row').length, 2);
+});
