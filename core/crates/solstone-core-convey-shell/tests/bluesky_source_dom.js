@@ -1135,6 +1135,58 @@ module.exports = async function blueskySourceCases(manifestDir) {
     });
   }
 
+  await test('a confirm that was made late, and its account cut off since, isn’t called expired on the next press', async () => {
+    const { env, j } = await open(CHANGES.confirm);
+    j.fate = 'late';
+    await CHANGES.confirm.press(env);
+    assert.ok(unsure(env));
+    j.land();
+    j.accounts = j.accounts.map((acct) => ({ ...acct, state: 'needs_attention', phase: 'needs_attention', error: 'account' }));
+    j.fate = { status: 410, body: { error: 'expired', error_code: 'expired' } };
+    env.shell.say(true);
+    await CHANGES.confirm.press(env);
+    assert.strictEqual(j.sent.length, 2);
+    assert.ok(unsure(env) && !says(env, 'journal.window.sources.bluesky.err.expired'));
+    assert.strictEqual(env.root.querySelectorAll('.bsky-account-card').length, 1);
+    env.shell.dispose();
+  });
+
+  await test('an address the app handed over, answered with a fault that can follow a save: the sign-in goes on', async () => {
+    const env = makeEnv(manifestDir);
+    const j = journal(env, { accounts: [] });
+    env.win.solstoneOAuthBroker = {
+      supportsNativeBroker: () => true,
+      async run({ start, finish }) {
+        await start({ redirectUri: 'app.solstone:/callback' });
+        j.fate = { status: 503, body: { error: 'storage', error_code: 'storage' } };
+        return { ok: true, result: await finish({ callbackUrl: 'app.solstone:/callback?code=1' }) };
+      },
+    };
+    env.mount();
+    await env.settle();
+    await CHANGES.signIn.press(env);
+    assert.ok(unsure(env) && CHANGES.signIn.made(env));
+    env.shell.dispose();
+  });
+
+  await test('a handle that isn’t there is told so also when the page was hidden meanwhile, and the next one goes', async () => {
+    const { env, j } = await open(CHANGES.signIn);
+    let answer = null;
+    j.fate = new Promise((resolve) => { answer = resolve; });
+    type(env, 'bsky-handle-input', 'nobody.example');
+    await press(env, 'start-signin');
+    await env.shell.show(false);
+    await env.shell.show(true);
+    answer({ status: 400, body: { error: 'account_unavailable', error_code: 'account_unavailable' } });
+    await env.settle();
+    assert.ok(says(env, 'journal.window.sources.bluesky.err.notfound', [['handle', 'nobody.example']]) && !unsure(env));
+    j.fate = null;
+    await CHANGES.signIn.press(env);
+    assert.ok(CHANGES.signIn.made(env));
+    assert.deepStrictEqual([j.sent.length, env.shell.questions.length], [2, 0]);
+    env.shell.dispose();
+  });
+
   await test('a change that lands after its own check is shown by the next read of the accounts', async () => {
     for (const name of ['disconnect', 'pause', 'selection', 'confirm', 'signIn']) {
       const change = CHANGES[name];

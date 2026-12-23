@@ -846,6 +846,9 @@
       s.activeModal = modal;
     }
 
+    // The photos left out when a status was read, for an earlier press as well.
+    const leftOutBy = new WeakMap();
+
     async function includeReviewCandidate(candId) {
       const s = state;
       if (!candId || s.busy || s.reviewBusyId) return;
@@ -855,19 +858,19 @@
       const curSub = s.snap && s.snap.substate;
       // It leaves this list when it is added, and also when the folder no longer
       // has it or is turned off. The photos an owner added are counted.
-      let listed = true;
       const look = async (review, status) => {
         const [{ candidates }, snap] = await Promise.all([review, status]);
-        listed = candidates.some((one) => one.candidate_id === candId);
+        leftOutBy.set(snap, candidates);
         return snap;
       };
+      const listed = (snap) => leftOutBy.get(snap).some((one) => one.candidate_id === candId);
       const added = (snap) => Number((dashboardOf(snap).extra_kept_by_range || {}).none || 0);
       await configure({ keep_candidate_ids: [candId] }, {
         setting: 'photo ' + candId,
         kind: 'folder-photo-keep',
         first: () => look(readNow(reviewUrl(s, 'left_out')), readNow(statusUrl(s))),
         check: () => look(readFresh(reviewUrl(s, 'left_out')), readStatus(s, { fromPoll: true })),
-        shown: (now, before) => !listed && added(now) > added(before),
+        shown: (now, before) => !listed(now) && added(now) > added(before),
         ends() {
           if (s.reviewBusyId === candId) s.reviewBusyId = '';
         },
