@@ -414,6 +414,7 @@
   // The key change that is running, or ran last, was asked for here.
   let rotatedHere = false;
   let statusRead = null;
+  let statusDrawn = 0;
   let readAtRest = null;
   let changesOut = 0;
   // The page is back in use, and its read waits for a change that is out.
@@ -1657,6 +1658,8 @@
     setText('[data-operation-phase]', labelForPhase(operation.phase));
     const spinner = banner.querySelector('.backup-spinner');
     if (spinner) spinner.hidden = !operationActive(operation);
+    // The press opens it too, but its reply can be lost and its window blocked.
+    setElementHidden('[data-action="open-portal"]', !operation.portal_url || !operationActive(operation));
     const defaultErrorLabel =
       operation.kind === 'offload_restore'
         ? offloadRestoreReasonLabel(operation.reason_code)
@@ -1888,12 +1891,15 @@
   // `starts` is for what runs on after its reply. `over` says of a status whether
   // an older press, found to have been made, is finished with; then this one goes.
   async function change(path, body, options) {
+    const drawn = statusDrawn;
     changesOut += 1;
     try {
       return await changed(path, body, options);
     } finally {
       changesOut -= 1;
-      if (returnOwed && !changesOut && !window.solContinuity.resting()) refreshChangedStatus();
+      // The reply drawn next can be older than a status drawn since the press.
+      const older = options.shown && drawn !== statusDrawn;
+      if ((returnOwed || older) && !changesOut && !window.solContinuity.resting()) refreshChangedStatus();
     }
   }
 
@@ -2009,6 +2015,7 @@
           if (payload?.success !== true) throw new Error('backup status unavailable');
           backupStatusCurrent = Boolean(window.BackupStatus.select(payload).snapshot);
           applyPayload(payload);
+          statusDrawn += 1;
           followShownKey(payload);
           settleDoubts(payload);
           failure = null;
@@ -2759,13 +2766,16 @@
     const form = root.querySelector('[data-destination-form]');
     const typed = JSON.stringify(destinationBody(form));
     const moved = movedTo(body);
+    // The check can take minutes. What was typed or opened since is left alone.
+    const close = (savedMessage) => {
+      destinationMessage('', null);
+      if (!destinationEditing) showMessage('[data-byo-location-status]', savedMessage);
+      else if (JSON.stringify(destinationBody(form)) === typed) closeDestinationEdit(savedMessage);
+    };
     const tell = (err) => {
       if (err?.dropped) destinationMessage('', null);
-      else if (err === null) {
-        // Known to be saved only now: what was typed since is left alone.
-        destinationMessage('', null);
-        if (destinationEditing && JSON.stringify(destinationBody(form)) === typed) closeDestinationEdit(offloadMessages.saved);
-      } else if (err.reason_code === 'existing_backup') openExistingGate(body.repository, body);
+      else if (err === null) close(offloadMessages.saved);
+      else if (err.reason_code === 'existing_backup') openExistingGate(body.repository, body);
       else destinationMessage(editRefusal(err), 'refused');
     };
     hideSwitchGate();
@@ -2778,14 +2788,14 @@
       applyPayload(payload);
       const status = payload && payload.destination_status;
       if (!status && moved.shown(payload)) {
-        closeDestinationEdit(offloadMessages.saved);
+        close(offloadMessages.saved);
         return;
       }
       if (!status || (status.change !== 'credentials' && !status.reason_code && payload.ok !== true)) {
         destinationMessage(copy.error_intro || '', 'refused');
         return;
       }
-      closeDestinationEdit(status.change === 'credentials' ? editCopy.saved_credentials
+      close(status.change === 'credentials' ? editCopy.saved_credentials
         : status.reason_code === 'repo_missing' ? editCopy.saved_new : editCopy.saved_existing);
     } catch (err) {
       tell(err);
@@ -2927,6 +2937,7 @@
       const payload = await startOperation('/app/backup/enable-hosted', null, 'enable_hosted', tell);
       maybeOpenPortal(payload);
     }
+    if (action === 'open-portal') maybeOpenPortal(state);
     if (action === 'backup-now') {
       // Acceptance returns an earlier status snapshot, not this run's result.
       // No read shows that a run was asked for, so only its reply can say so.

@@ -308,6 +308,7 @@ function fixture(document) {
   add(banner, 'span', { class: 'backup-spinner' });
   add(banner, 'span', { 'data-operation-phase': '' });
   add(banner, 'span', { 'data-operation-error': '' });
+  add(banner, 'button', { 'data-action': 'open-portal', hidden: '' });
   const restoreReport = add(root, 'div', { 'data-operation-restore-report': '', hidden: '' });
   add(restoreReport, 'p', { 'data-operation-restore-summary': '', role: 'status', 'aria-live': 'polite', 'aria-atomic': 'true' });
   const restoreDetails = add(restoreReport, 'details', { 'data-operation-restore-details': '', hidden: '' });
@@ -3715,6 +3716,79 @@ lockCase('a run asked for under a lock stays unconfirmed, and goes again only wi
     assert.strictEqual(journal.sent('backup-now'), 2);
     assert.strictEqual(harness.note(), '');
   }
+});
+
+const signsIn = (url, body, journal) => {
+  journal.saved = { ...journal.saved, operation: { ...running('enable_hosted', 'waiting_for_browser'), portal_url: 'https://services.solstone.app/enable/backup?nonce=made-up' } };
+};
+lockCase('a sign-in whose answer a lock took is one press away, and is not asked for again', async () => {
+  const journal = backupJournal(on({ mode: 'operated' }), signsIn);
+  const harness = await openBackup(journal);
+  const opened = [];
+  harness.window.solstoneOutside = { openDelayed: (url) => opened.push(url) };
+  assert.ok(harness.button('open-portal').hidden);
+  journal.mode = 'held';
+  await harness.press('reconnect-hosted');
+  await harness.lock();
+  journal.lose();
+  journal.mode = 'ok';
+  await harness.unlock();
+  assert.deepStrictEqual([opened.length, harness.note()], [0, '']);
+  assert.ok(!harness.button('open-portal').hidden);
+  await harness.press('open-portal');
+  assert.deepStrictEqual(opened, [journal.saved.operation.portal_url]);
+  assert.strictEqual(journal.sent('enable-hosted'), 1);
+  // Over, there is nothing left to open.
+  journal.saved = on({ mode: 'operated', operation: { ...journal.saved.operation, phase: 'done' } });
+  await comeBack(harness, journal);
+  assert.ok(harness.button('open-portal').hidden);
+});
+
+for (const [name, meanwhile, panel] of [
+  ['nothing', () => {}, 'management'],
+  ['another destination typed', (h) => typeDestination(h, 's3:host/bucket/another'), 'destination'],
+  ['the key opened', async (h) => { click(h.destinationCancel); await h.press('view-key'); }, 'display'],
+  ['the key being confirmed', async (h) => { click(h.destinationCancel); await toConfirm(h); }, 'confirm'],
+  ['another edit begun', (h) => { click(h.destinationCancel); click(h.destinationEdit); typeDestination(h, 's3:host/bucket/another'); }, 'destination'],
+]) {
+  asyncCase(`a destination answered in time closes only its own edit, with ${name} meanwhile`, async () => {
+    const journal = backupJournal(on(), movesTo);
+    const harness = await openBackup(journal);
+    click(harness.destinationEdit);
+    typeDestination(harness, 's3:host/bucket/new');
+    await submit(harness.destinationForm);
+    journal.mode = 'held';
+    click(harness.switchConfirm);
+    await settle();
+    const answer = journal.answer;
+    assert.strictEqual(journal.sent('destination'), 1);
+    journal.mode = 'ok';
+    await meanwhile(harness);
+    answer();
+    await settle(40);
+    assert.strictEqual(harness.panelShown(), panel);
+    if (panel === 'destination') assert.strictEqual(harness.destinationForm.elements.repository.value, 's3:host/bucket/another');
+    else assert.strictEqual(line('[data-byo-location-repository]')(harness), 's3:host/bucket/new');
+    if (panel === 'display') assert.ok(harness.keyShown());
+    assert.strictEqual(harness.destinationStatus.textContent, '');
+    assert.ok(!busy(harness));
+  });
+}
+
+asyncCase('a reply older than the status drawn since does not stay on the page', async () => {
+  const journal = backupJournal(on({ operation: running('offload_restore', 'restoring') }), (url, body, it) => ({ ...it.saved, paused_at: 1770000900 }));
+  const harness = await openBackup(journal);
+  journal.mode = 'held';
+  await harness.press('pause');
+  journal.saved = on({ operation: running('offload_restore', 'done'), paused_at: 1770000900 });
+  await harness.runTimer(800);
+  await settle(40);
+  const state = harness.root.getAttribute('data-state');
+  assert.notStrictEqual(state, 'restoring');
+  journal.answer();
+  await settle(40);
+  assert.strictEqual(harness.root.getAttribute('data-state'), state);
+  assert.ok(!harness.pausedSection.hidden);
 });
 
 lockCase('a read still out from before the lock is followed by a newer one', async () => {
