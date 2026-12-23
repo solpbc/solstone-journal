@@ -1731,7 +1731,8 @@ fn lifecycle_backoff_refusal_crash_recovery_corrupt_ledger_upgrade_cold_start_an
 #[test]
 fn secrecy_tree_walk_and_log_capture_with_debug_log_talent_requests() {
     let capture = log_capture();
-    capture.messages.lock().unwrap().clear();
+    // Other tests write to the same capture and read it back, so it is never emptied.
+    let log_start = capture.messages.lock().unwrap().len();
 
     let dir = init_journal(
         "Samantha Lee",
@@ -1830,7 +1831,7 @@ fn secrecy_tree_walk_and_log_capture_with_debug_log_talent_requests() {
         assert!(!err_ref.contains(s), "err_ref leaked {s}");
     }
 
-    let logs = capture.messages.lock().unwrap().join("\n");
+    let logs = capture.messages.lock().unwrap()[log_start..].join("\n");
     assert!(
         logs.contains("glow words: ledger file malformed"),
         "expected non-empty log capture denominator; got: {logs:?}"
