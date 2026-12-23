@@ -1,0 +1,16 @@
+{
+  "description": "Label of the folded group, at the end of a section on the year view's threads tab, of places or names that appear on one day of the year. A count follows it.",
+  "context": "Journal window, year view.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "4eed90f0290979390b27f7acd175fcf619c6c501fcdd194256d3eb9de332eadd",
+  "max_length": 60,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

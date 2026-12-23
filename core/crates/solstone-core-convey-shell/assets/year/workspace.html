@@ -26,20 +26,28 @@
   .year-retry { margin-top: 8px; font: inherit; min-height: 44px; padding: 0 14px; }
   .year-find-label { display: block; margin: 0 0 4px; color: var(--ink-soft); }
   .year-find { width: 100%; max-width: 340px; min-height: 44px; padding: 0 12px; font: inherit; color: var(--ink); background: var(--cream-bright); border: 1px solid var(--hairline-2); border-radius: var(--radius-sm); margin: 0 0 8px; }
-  .year-th { --year-label: 112px; }
+  /* The name column takes a third of the width there is, so a name is cut
+     only when its bars need the room. */
+  .year-threads { container-type: inline-size; }
+  .year-th { --year-label: clamp(112px, 34cqi, 360px); }
   .year-th-head, .year-th-row { display: grid; grid-template-columns: var(--year-label) repeat(var(--year-cols, 53), minmax(0, 1fr)); gap: 1px; align-items: center; }
   .year-th-head { position: sticky; top: 0; z-index: 2; padding: 4px 0; font-size: 12px; color: var(--ink-faint); background: var(--cream-bright); border-bottom: 1px solid var(--hairline); }
   .year-th-head span { grid-column: calc(var(--year-w) + 2) / span 4; grid-row: 1; white-space: nowrap; }
   .year-th-head span:nth-of-type(even) { visibility: hidden; }
   .year-th-section { font-size: 0.95rem; margin: 18px 0 2px; }
   .year-th-section small { font-weight: 400; color: var(--ink-faint); }
+  .year-th-fold { margin: 0; font-size: 0.95rem; font-weight: 400; }
+  .year-th-fold-button { display: inline-flex; align-items: center; gap: 6px; min-height: 44px; padding: 0; font: inherit; color: var(--ink); background: none; border: 0; cursor: pointer; }
+  .year-th-fold-button::before { content: ''; width: 0; height: 0; margin-right: 2px; border: 5px solid transparent; border-left-color: currentColor; border-right-width: 0; }
+  .year-th-fold-button[aria-expanded="true"]::before { transform: rotate(90deg); }
+  .year-th-fold-button small { color: var(--ink-faint); }
   .year-th-row { min-height: 44px; }
   .year-th-row[data-selected] { background: var(--orange-wash); }
   .year-th-label { grid-column: 1; grid-row: 1; min-height: 44px; padding: 0 6px 0 0; font: inherit; font-size: 13px; text-align: left; color: var(--ink); background: none; border: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; cursor: pointer; }
   .year-th-row[data-selected] .year-th-label { font-weight: 700; }
   .year-th-cell { grid-column: calc(var(--year-w) + 2); grid-row: 1; height: 16px; padding: 0; border: 0; border-radius: 1px; cursor: pointer; background: color-mix(in srgb, var(--orange) calc(var(--year-heat, 0) * 100%), var(--cream-bright)); }
   .year-th-cell[data-selected] { outline: 2px solid var(--ink); outline-offset: 0; position: relative; z-index: 1; }
-  .year-th-label:focus-visible, .year-th-cell:focus-visible, .year-switch-item:focus-visible, .year-chip:focus-visible { outline: 2px solid var(--focus-ring, #B06A1A); outline-offset: 2px; }
+  .year-th-label:focus-visible, .year-th-fold-button:focus-visible, .year-th-cell:focus-visible, .year-switch-item:focus-visible, .year-chip:focus-visible { outline: 2px solid var(--focus-ring, #B06A1A); outline-offset: 2px; }
   .year-peek { grid-column: 1 / -1; grid-row: 2; margin: 4px 0 8px; padding: 12px 14px; background: var(--cream-bright); border: 1px solid var(--hairline-2); border-radius: 14px; }
   .year-hint { margin: 0 0 8px; color: var(--ink-soft); }
   .year-peek-when, .year-peek-meta { margin: 0; color: var(--ink-soft); }
@@ -54,7 +62,6 @@
   .year-th-more:focus-visible { outline: 2px solid var(--focus-ring, #B06A1A); outline-offset: 2px; }
   [hidden] { display: none !important; }
   @media (min-width: 760px) {
-    .year-th { --year-label: 240px; }
     .year-th-head, .year-th-row { gap: 2px; }
     .year-th-head span:nth-of-type(even) { visibility: visible; }
     .year-th-label { font-size: 14px; }

@@ -4,8 +4,9 @@
 //! The year app: one calendar year of what the journal holds, by day and by
 //! each place and name by week.
 //!
-//! Everything here is a count of stored records or a date. Nothing is ranked,
-//! scored or picked: rows come back in the order they first appear.
+//! Everything here is a count of stored records or a date. Rows come back most
+//! days first, which is a count too: nothing here judges what a memory is worth
+//! or picks the ones that matter.
 
 use std::collections::BTreeMap;
 use std::path::{Path, PathBuf};
@@ -123,6 +124,17 @@ pub(crate) fn year_view_in(root: &Path, today: &str, year: Option<&str>, locale:
     year_view_part(root, today, year, locale, true)
 }
 
+/// The order of a section's rows: the ones on the most days of the year first,
+/// then the ones that appear earliest, then by label. A row is its id or kind,
+/// its label and its days.
+fn most_days_first(
+    a: &(String, String, Vec<String>),
+    b: &(String, String, Vec<String>),
+) -> std::cmp::Ordering {
+    (b.2.len().cmp(&a.2.len()))
+        .then_with(|| (a.2.first(), &a.1, &a.0).cmp(&(b.2.first(), &b.1, &b.0)))
+}
+
 fn merge_place_rows(
     places: Vec<(String, String, Vec<String>)>,
 ) -> Vec<(String, String, Vec<String>)> {
@@ -148,7 +160,7 @@ fn merge_place_rows(
         .into_values()
         .map(|(id, label, days)| (id, label, days.into_iter().collect()))
         .collect();
-    rows.sort_by(|a, b| (&a.2[0], &a.1, &a.0).cmp(&(&b.2[0], &b.1, &b.0)));
+    rows.sort_by(most_days_first);
     rows
 }
 
@@ -191,7 +203,7 @@ fn merge_name_rows(
             (best_type, merged.display, merged.days.into_iter().collect())
         })
         .collect();
-    rows.sort_by(|a, b| (&a.2[0], &a.1, &a.0).cmp(&(&b.2[0], &b.1, &b.0)));
+    rows.sort_by(most_days_first);
     rows
 }
 
@@ -315,7 +327,6 @@ pub(crate) fn year_view_part(
     let (names, names_unavailable) = names_res;
     let (places, places_unavailable) = places_res;
 
-    // Rows run in the order they first appear in the year, then by label.
     let place_rows = merge_place_rows(
         places
             .into_iter()
@@ -512,7 +523,6 @@ mod tests {
                 }
             };
 
-        // Rows run in the order they first appear in the year, then by label.
         let place_rows = super::merge_place_rows(
             places
                 .into_iter()
@@ -697,17 +707,31 @@ mod tests {
     }
 
     #[test]
-    fn names_run_in_the_order_they_first_appear_then_by_name() {
+    fn rows_run_by_most_days_then_first_appearance_then_label() {
         let root = tempfile::tempdir().unwrap();
         facet(root.path(), "work");
-        // Zed is found on the most days and still comes last.
+        // Zed is found last and on the most days. Dee is on as many days as
+        // Cy and Ben, and later.
         detect(root.path(), "work", "20250301", &["Cy Young", "Ben Okri"]);
-        detect(root.path(), "work", "20250302", &["Zed Moss"]);
+        detect(root.path(), "work", "20250302", &["Zed Moss", "Dee Ray"]);
         detect(root.path(), "work", "20250303", &["Zed Moss"]);
-        detect(root.path(), "work", "20250304", &["Zed Moss"]);
+        // Days in another year don't count for this one.
+        detect(root.path(), "work", "20240303", &["Dee Ray", "Cy Young"]);
+        detect(root.path(), "work", "20240304", &["Dee Ray", "Cy Young"]);
         let view = year_view(root.path(), "20261117", None);
         let order: Vec<String> = name_rows(&view).into_iter().map(|row| row.0).collect();
-        assert_eq!(order, ["Ben Okri", "Cy Young", "Zed Moss"]);
+        assert_eq!(order, ["Zed Moss", "Ben Okri", "Cy Young", "Dee Ray"]);
+        let row = |id: &str, days: &[&str]| {
+            let days = days.iter().map(ToString::to_string).collect();
+            (id.to_owned(), id.to_owned(), days)
+        };
+        let places = super::merge_place_rows(vec![
+            row("later", &["20251001", "20251002"]),
+            row("sooner", &["20250901", "20250902"]),
+            row("most", &["20251005", "20251006", "20251007"]),
+        ]);
+        let order: Vec<&str> = places.iter().map(|row| row.0.as_str()).collect();
+        assert_eq!(order, ["most", "sooner", "later"]);
     }
 
     #[test]
@@ -774,10 +798,10 @@ mod tests {
             ),
         ]);
         assert_eq!(places.len(), 2);
-        assert_eq!(places[0].0, "place_c");
-        assert_eq!(places[1].0, "place_a");
-        assert_eq!(places[1].1, "near Denver, Colorado");
-        assert_eq!(places[1].2, vec!["20250110", "20250201", "20250203"]);
+        assert_eq!(places[0].0, "place_a");
+        assert_eq!(places[0].1, "near Denver, Colorado");
+        assert_eq!(places[0].2, vec!["20250110", "20250201", "20250203"]);
+        assert_eq!(places[1].0, "place_c");
 
         let names = super::merge_name_rows(vec![
             (

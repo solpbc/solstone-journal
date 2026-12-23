@@ -2,9 +2,11 @@
 // Copyright (c) 2026 sol pbc
 
 // One calendar year, two ways: each day, and the places and names that run
-// through it. Everything drawn is a count of stored records or a date. Rows
-// keep the order the read gives them (first appearance), and nothing here
-// sorts by size, scores or picks.
+// through it. Everything drawn is a count of stored records or a date. Counting
+// stored records or days and sorting by the count is fine: rows keep the order
+// the read gives them, most days first, and those on one day fold away under
+// that count. What the view never does is judge what a memory is worth or pick
+// the ones that matter.
 
 (function (global) {
   'use strict';
@@ -25,6 +27,7 @@
     namesUnavailable: global.JournalI18n.render('journal.window.year.copy.names.unavailable.names.aren.t.listed.your.journal'),
     placesUnavailable: global.JournalI18n.render('journal.window.year.copy.places.unavailable.places.aren.t.listed.the.place'),
     peekHint: global.JournalI18n.render('journal.window.year.copy.peek.hint.choose.a.row.or.a.week'),
+    seenOnce: global.JournalI18n.render('journal.window.year.thread.group.seen.once'),
     weekBefore: global.JournalI18n.render('journal.window.year.copy.week.before.the.earlier.week.with.days.on'),
     weekAfter: global.JournalI18n.render('journal.window.year.copy.week.after.the.later.week.with.days.on'),
     empty: global.JournalI18n.render('journal.window.year.copy.empty.nothing.here.yet'),
@@ -478,59 +481,85 @@
       return node;
     }
 
-    function renderGroupRows(group, query) {
-      const matched = query
-        ? group.rows.filter((row) => row.label.toLowerCase().includes(query))
-        : group.rows;
-      group.matched = matched;
-      const shownCount = Math.min(matched.length, group.limit);
-      group.rowsHost.textContent = '';
-      for (let i = 0; i < shownCount; i += 1) {
-        group.rowsHost.appendChild(ensureRowNode(matched[i]));
-      }
-      setHidden(group.heading, matched.length === 0);
-      setHidden(group.rowsHost, matched.length === 0);
-      const remaining = matched.length - shownCount;
+    // Rows in pages: a journal can hold thousands, so a page is drawn at a time.
+    function rowList(rows) {
+      const list = { rows, matched: rows, limit: THREAD_PAGE_SIZE };
+      list.host = el(doc, 'div', 'year-th-rows');
+      list.moreWrap = el(doc, 'div', 'year-th-more-wrap');
+      list.moreBtn = el(doc, 'button', 'year-th-more');
+      list.moreBtn.setAttribute('type', 'button');
+      list.moreBtn.addEventListener('click', () => {
+        const before = Math.min(list.matched.length, list.limit);
+        list.limit += THREAD_PAGE_SIZE;
+        appendRows(list, before);
+        // The last page takes the button away, so focus goes to its first row.
+        if (list.moreWrap.hasAttribute('hidden')) list.matched[before].labelNode.focus();
+      });
+      list.moreWrap.appendChild(list.moreBtn);
+      return list;
+    }
+
+    function appendRows(list, from) {
+      const to = Math.min(list.matched.length, list.limit);
+      for (let i = from; i < to; i += 1) list.host.appendChild(ensureRowNode(list.matched[i]));
+      const remaining = list.matched.length - to;
       if (remaining > 0) {
-        group.moreBtn.textContent = global.JournalI18n.render('journal.window.year.threads.show.more', [['remaining', formatCount(remaining)]]);
-        setHidden(group.moreWrap, false);
-      } else {
-        setHidden(group.moreWrap, true);
+        list.moreBtn.textContent = global.JournalI18n.render('journal.window.year.threads.show.more', [['remaining', formatCount(remaining)]]);
       }
-      return matched.length;
+      setHidden(list.moreWrap, remaining === 0);
+    }
+
+    function drawList(list, open) {
+      list.host.textContent = '';
+      setHidden(list.host, !open || list.matched.length === 0);
+      if (open) appendRows(list, 0);
+      else setHidden(list.moreWrap, true);
+    }
+
+    function drawFold(group) {
+      group.foldButton.setAttribute('aria-expanded', group.foldOpen ? 'true' : 'false');
+      setHidden(group.fold, group.once.matched.length === 0);
+      drawList(group.once, group.foldOpen);
+    }
+
+    // The rows a search finds are all shown, so one that finds a row in a
+    // closed fold opens it until the search is cleared.
+    function drawGroup(group, query) {
+      [group.rest, group.once].forEach((list) => {
+        list.limit = THREAD_PAGE_SIZE;
+        list.matched = query ? list.rows.filter((row) => row.label.toLowerCase().includes(query)) : list.rows;
+      });
+      if (query && !group.searched) group.foldBefore = group.foldOpen;
+      if (query) group.foldOpen = true;
+      else if (group.searched) group.foldOpen = group.foldBefore;
+      group.searched = Boolean(query);
+      drawList(group.rest, true);
+      drawFold(group);
+      const found = group.rest.matched.length + group.once.matched.length;
+      setHidden(group.heading, found === 0);
+      return found;
     }
 
     groups.forEach((group) => {
       const heading = el(doc, 'h2', 'year-th-section', `${group.title} `);
       heading.appendChild(el(doc, 'small', null, `· ${formatCount(group.rows.length)}`));
       group.heading = heading;
-      group.limit = THREAD_PAGE_SIZE;
-      group.matched = group.rows;
-      group.rowsHost = el(doc, 'div', 'year-th-rows');
-      const moreWrap = el(doc, 'div', 'year-th-more-wrap');
-      const moreBtn = el(doc, 'button', 'year-th-more');
-      moreBtn.setAttribute('type', 'button');
-      moreBtn.addEventListener('click', () => {
-        const prev = Math.min(group.matched.length, group.limit);
-        group.limit += THREAD_PAGE_SIZE;
-        const next = Math.min(group.matched.length, group.limit);
-        for (let i = prev; i < next; i += 1) {
-          group.rowsHost.appendChild(ensureRowNode(group.matched[i]));
-        }
-        const remaining = group.matched.length - next;
-        if (remaining > 0) {
-          moreBtn.textContent = global.JournalI18n.render('journal.window.year.threads.show.more', [['remaining', formatCount(remaining)]]);
-        } else {
-          setHidden(moreWrap, true);
-        }
+      group.rest = rowList(group.rows.filter((row) => row.days.length > 1));
+      group.once = rowList(group.rows.filter((row) => row.days.length === 1));
+      group.fold = el(doc, 'h3', 'year-th-fold');
+      group.foldButton = el(doc, 'button', 'year-th-fold-button', `${COPY.seenOnce} `);
+      group.foldButton.setAttribute('type', 'button');
+      group.foldButton.appendChild(el(doc, 'small', null, `· ${formatCount(group.once.rows.length)}`));
+      group.foldOpen = false;
+      group.foldButton.addEventListener('click', () => {
+        group.foldOpen = !group.foldOpen;
+        group.once.limit = THREAD_PAGE_SIZE;
+        drawFold(group);
       });
-      moreWrap.appendChild(moreBtn);
-      group.moreWrap = moreWrap;
-      group.moreBtn = moreBtn;
-      table.appendChild(heading);
-      table.appendChild(group.rowsHost);
-      table.appendChild(moreWrap);
-      renderGroupRows(group, '');
+      group.fold.appendChild(group.foldButton);
+      [heading, group.rest.host, group.rest.moreWrap, group.fold, group.once.host, group.once.moreWrap]
+        .forEach((node) => table.appendChild(node));
+      drawGroup(group, '');
     });
 
     const none = el(doc, 'p', 'year-none', global.JournalI18n.render('journal.window.year.thread.find.empty', [['year', String(payload.year)]]));
@@ -540,8 +569,7 @@
       const query = String(find.value || '').trim().toLowerCase();
       let any = false;
       groups.forEach((group) => {
-        group.limit = THREAD_PAGE_SIZE;
-        if (renderGroupRows(group, query) > 0) any = true;
+        if (drawGroup(group, query) > 0) any = true;
       });
       setHidden(none, any);
     });
@@ -648,17 +676,24 @@
       },
     };
 
-    function draw(state) {
+    // Draws again, with focus kept on the control that had it.
+    function keepFocus(drawing) {
       const active = doc.activeElement;
       const key = active && typeof active.getAttribute === 'function' ? active.getAttribute('data-year-focus') : null;
-      // A grid on the host ends before the host is drawn into again or left out.
-      if (opts.dayGrid) opts.dayGrid.mount(gridHost, { mode: 'select' });
-      const readiness = render(doc, root, read, state, opts, lastGood && lastGood.body);
-      if (key) {
-        const again = Array.from(root.querySelectorAll('[data-year-focus]'))
-          .find((node) => node.getAttribute('data-year-focus') === key);
-        if (again && typeof again.focus === 'function') again.focus();
-      }
+      drawing();
+      if (!key) return;
+      const again = Array.from(root.querySelectorAll('[data-year-focus]'))
+        .find((node) => node.getAttribute('data-year-focus') === key);
+      if (again && typeof again.focus === 'function') again.focus();
+    }
+
+    function draw(state) {
+      let readiness;
+      keepFocus(() => {
+        // A grid on the host ends before the host is drawn into again or left out.
+        if (opts.dayGrid) opts.dayGrid.mount(gridHost, { mode: 'select' });
+        readiness = render(doc, root, read, state, opts, lastGood && lastGood.body);
+      });
       if (!reported) {
         reported = true;
         ctx.ready(readiness);
@@ -683,29 +718,27 @@
         return;
       }
       // Only the latest ask draws. The read can take a while on a busy
-      // journal, so keep the year heading and days/threads switcher mounted
-      // when a prior read already established them and show loading below.
+      // journal, so the heading and the days/threads switcher are there from
+      // the start, from the address and any earlier read, and only what is
+      // under them waits.
       if (global.SurfaceState && typeof global.SurfaceState.loading === 'function') {
         const loadingKey = state.view === 'threads' ? 'journal.window.loading.threads' : 'journal.window.loading.year';
-        const loadingHtml = global.SurfaceState.loading({ text: global.JournalI18n.render(loadingKey), busy: false });
         const prior = (goodRead && read.body) || (lastGood && lastGood.body) || null;
-        if (prior && isYear(prior.year)) {
+        const shownYear = state.year || (prior && prior.year) || null;
+        keepFocus(() => {
           if (opts.dayGrid) opts.dayGrid.mount(gridHost, { mode: 'select' });
           root.textContent = '';
-          const shownYear = state.year || prior.year;
           drawHead(
             doc,
             root,
-            { year: shownYear, years: Array.isArray(prior.years) ? prior.years : [] },
+            { year: shownYear || COPY.title, years: prior && Array.isArray(prior.years) ? prior.years : [] },
             { year: shownYear, view: state.view, layer: state.layer },
             opts,
           );
           const loadingSlot = el(doc, 'div', 'year-loading');
-          loadingSlot.innerHTML = loadingHtml;
+          loadingSlot.innerHTML = global.SurfaceState.loading({ text: global.JournalI18n.render(loadingKey), busy: false });
           root.appendChild(loadingSlot);
-        } else {
-          root.innerHTML = loadingHtml;
-        }
+        });
       }
       load(opts, state.year, state.view).then((answer) => {
         if (ctx.disposed || ask !== asks) return;

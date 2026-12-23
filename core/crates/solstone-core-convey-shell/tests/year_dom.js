@@ -284,8 +284,10 @@ test('the year stepper offers only held years and keeps the view', () => {
 
 test('threads keeps the order the read gave, places first then kinds by name', () => {
   const view = draw(ok(), '?view=threads');
-  const rows = view.root.querySelectorAll('.year-th-row').map((row) => row.getAttribute('data-thread'));
-  assert.deepStrictEqual(rows, ['place:aa', 'name:company:Acme', 'name:person:Ben Okri', 'name:person:Ada Wong']);
+  const rows = () => view.root.querySelectorAll('.year-th-row').map((row) => row.getAttribute('data-thread'));
+  assert.deepStrictEqual(rows(), ['place:aa', 'name:person:Ada Wong']);
+  view.root.querySelectorAll('.year-th-fold-button').forEach((button) => button.click());
+  assert.deepStrictEqual(rows(), ['place:aa', 'name:company:Acme', 'name:person:Ada Wong', 'name:person:Ben Okri']);
   // One cell per held week, in the week's column.
   const bakery = view.root.querySelector('[data-thread="place:aa"]');
   assert.deepStrictEqual(bakery.querySelectorAll('.year-th-cell').map((cell) => cell.getAttribute('data-week')), ['1', '8']);
@@ -351,10 +353,49 @@ test('the find box hides rows and sections that do not match', () => {
   find.fire('input');
   assert.deepStrictEqual(visible(), []);
   assert.ok(shown(none));
+  // A row in a closed fold is found, and the fold closes again after.
+  find.value = 'okri';
+  find.fire('input');
+  assert.deepStrictEqual(visible(), ['name:person:Ben Okri']);
   find.value = '';
   find.fire('input');
-  assert.strictEqual(visible().length, 4);
+  assert.deepStrictEqual(visible(), ['place:aa', 'name:person:Ada Wong']);
   assert.strictEqual(headings(), 3);
+  // One the owner opened stays open.
+  const fold = view.root.querySelectorAll('.year-th-fold-button').filter(shown).pop();
+  fold.click();
+  find.value = 'ada';
+  find.fire('input');
+  find.value = '';
+  find.fire('input');
+  assert.deepStrictEqual(visible(), ['place:aa', 'name:person:Ada Wong', 'name:person:Ben Okri']);
+});
+
+test('names on one day fold away, counted, and open a page at a time', () => {
+  const names = [{ type: 'Person', name: 'Ada Wong', days: ['20250105', '20250106'] }];
+  for (let i = 1; i <= 1120; i += 1) {
+    names.push({ type: 'Person', name: `Person ${String(i).padStart(4, '0')}`, days: ['20250105'] });
+  }
+  const view = draw(ok({ places: [], names }), '?view=threads');
+  const mounted = () => view.root.querySelectorAll('.year-th-row').length;
+  assert.strictEqual(mounted(), 1);
+  const folds = view.root.querySelectorAll('.year-th-fold-button').filter(shown);
+  assert.strictEqual(folds.length, 1);
+  assert.strictEqual(folds[0].getAttribute('aria-expanded'), 'false');
+  assert.ok(folds[0].textContent.includes('1,120'), folds[0].textContent);
+  const more = () => view.root.querySelectorAll('.year-th-more').filter(shown);
+  assert.strictEqual(more().length, 0);
+  folds[0].click();
+  assert.strictEqual(folds[0].getAttribute('aria-expanded'), 'true');
+  assert.strictEqual(mounted(), 51);
+  more()[0].click();
+  assert.strictEqual(mounted(), 101);
+  // The last page takes the button away: focus goes to the first row it added.
+  while (more().length) more()[0].click();
+  assert.strictEqual(mounted(), 1121);
+  assert.strictEqual(focused.textContent, 'Person 1101');
+  folds[0].click();
+  assert.strictEqual(mounted(), 1);
 });
 
 test('what could not be listed is said, and the rest still shows', () => {
@@ -527,7 +568,7 @@ test('a failed threads switch keeps the year header and lets days reopen without
 test('threads paginates long groups at 50 rows, filters across all rows, and formats large counts', () => {
   const manyNames = [];
   for (let i = 1; i <= 1005; i += 1) {
-    manyNames.push({ type: 'Person', name: `Person ${String(i).padStart(4, '0')}`, days: ['20250105'] });
+    manyNames.push({ type: 'Person', name: `Person ${String(i).padStart(4, '0')}`, days: ['20250105', '20250106'] });
   }
   const view = draw(ok({ places: [], names: manyNames }), '?view=threads');
   const heading = view.root.querySelector('.year-th-section');
@@ -578,6 +619,44 @@ test('switching to threads keeps the year header and view switch mounted while l
     await page.settle();
     assert.ok(page.root.querySelector('.year-days'), 'stale threads response does not replace days');
     assert.strictEqual(page.root.querySelector('.year-threads'), null);
+  } finally {
+    delete globalThis.SurfaceState;
+  }
+});
+
+test('threads opened directly has its heading and switcher before it is read', async () => {
+  let release;
+  const slow = new Promise((resolve) => { release = resolve; });
+  globalThis.SurfaceState = {
+    loading: ({ text }) => `<div class="surface-state--loading">${text}</div>`,
+  };
+  try {
+    const page = mounted('?year=2025&view=threads', [
+      { status: 200, body: PAYLOAD, after: slow },
+      { status: 200, body: Object.assign({}, PAYLOAD, { threads: false, places: [], names: [] }) },
+    ]);
+    assert.strictEqual(page.root.querySelector('.year-title').textContent, '2025');
+    assert.ok(page.root.querySelector('.year-loading'));
+    const days = page.root.querySelector('[data-view="days"]');
+    assert.strictEqual(days.getAttribute('href'), '/app/year/?year=2025');
+    // The owner moves on before it answers, and the late answer draws nothing.
+    days.focus();
+    days.click();
+    assert.strictEqual(focused.getAttribute('data-view'), 'days');
+    assert.ok(focused.parent, 'focus is on a control that is on the page');
+    release();
+    await page.settle();
+    assert.ok(page.root.querySelector('.year-days'));
+    assert.strictEqual(page.root.querySelector('.year-threads'), null);
+    assert.strictEqual(page.root.querySelector('.year-loading'), null);
+    assert.strictEqual(focused.getAttribute('data-view'), 'days');
+
+    // With no year in the address, only the answer says which one it is.
+    const latest = mounted('?view=threads', [{ status: 200, body: PAYLOAD }]);
+    assert.strictEqual(latest.root.querySelector('.year-title').textContent, 'year');
+    assert.ok(latest.root.querySelector('.year-switch'));
+    await latest.settle();
+    assert.strictEqual(latest.root.querySelector('.year-title').textContent, '2025');
   } finally {
     delete globalThis.SurfaceState;
   }

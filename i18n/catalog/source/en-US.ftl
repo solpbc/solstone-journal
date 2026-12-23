@@ -17148,7 +17148,7 @@ journal.window.year.copy.step.label.other.years = other years
 
 journal.window.year.copy.switch.label.how.to.see.this.year = how to see this year
 
-journal.window.year.copy.threads.lede.each.row.is.a.place.or = each row is a place or a name your journal found. each bar is a week, colored by how many days that week the place or name appears on. rows are in the order they first appear.
+journal.window.year.copy.threads.lede.each.row.is.a.place.or = each row is a place or a name your journal found, most days first. each bar is a week, colored by how many of its days have that place or name.
 
 journal.window.year.copy.threads.threads = threads
 
@@ -17224,6 +17224,8 @@ journal.window.year.thread.group.place.count = { $total_quantity ->
         [one] { $total_count } place
        *[other] { $total_count } places
     }
+
+journal.window.year.thread.group.seen.once = seen once
 
 journal.window.year.thread.jump.to.first.day = start at { $first_day }
 
