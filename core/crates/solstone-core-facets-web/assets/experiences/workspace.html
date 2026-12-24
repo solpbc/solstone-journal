@@ -8,23 +8,6 @@
 .exp-shell {
   display: flex;
   flex-direction: column;
-  max-width: 1200px;
-  margin: 16px auto;
-  background: var(--cream-bright);
-  border: 1px solid var(--hairline);
-  border-radius: 14px;
-  color: var(--ink);
-  font-family: inherit;
-  box-sizing: border-box;
-  overflow: clip;
-}
-
-@media (max-width: 768px) {
-  .exp-shell {
-    margin: 0;
-    border: 0;
-    border-radius: 0;
-  }
 }
 
 .exp-shell *,
@@ -55,12 +38,11 @@
 
 /* Header */
 .exp-header {
-  padding: 1rem 1.5rem 0.9rem;
+  padding-bottom: 0.9rem;
   display: flex;
   flex-direction: column;
   gap: 0.65rem;
   border-bottom: 1px solid var(--hairline);
-  background: var(--paper);
 }
 
 .exp-header-bar {
@@ -79,12 +61,8 @@
   min-width: 0;
 }
 
-.exp-heading {
+.exp-header .page-title {
   margin: 0;
-  font-size: 1.5rem;
-  font-weight: 600;
-  color: var(--ink);
-  line-height: 1.2;
 }
 
 .exp-day-pill {
@@ -258,7 +236,7 @@
 
 /* Orientation tip */
 .exp-tip {
-  margin: 0.9rem 1.5rem 0;
+  margin: 0.9rem 0 0;
   padding: 0.95rem 1.15rem;
   background: var(--paper);
   border: 1px solid var(--hairline);
@@ -361,7 +339,7 @@
 
 /* What hiding an experience did, with its undo */
 .exp-receipt {
-  margin: 0.85rem 1.5rem 0;
+  margin: 0.85rem 0 0;
   padding: 0.75rem 1rem;
   background: var(--paper);
   border: 1px solid var(--hairline-2);
@@ -386,7 +364,7 @@
 }
 
 .exp-stream-pane {
-  padding: 1.1rem 1.5rem 4rem;
+  padding: 1.1rem 1.5rem 0 0;
   display: flex;
   flex-direction: column;
   gap: 1.25rem;
@@ -564,8 +542,8 @@
   max-height: calc(100vh - var(--exp-detail-top, 0px));
   overflow-y: auto;
   border-left: 1px solid var(--hairline);
-  background: var(--paper);
-  padding: 1.25rem 1.4rem 3.5rem;
+  /* It scrolls, so the room at its end keeps focus outlines whole. */
+  padding: 1.25rem 0.5rem 3.5rem 1.4rem;
   display: flex;
   flex-direction: column;
   gap: 1.1rem;
@@ -1269,14 +1247,14 @@
   position: sticky;
   bottom: 0;
   z-index: 2;
-  background: var(--paper);
+  background: var(--cream-bright);
   display: flex;
   flex-wrap: wrap;
   align-items: center;
   justify-content: flex-end;
   gap: 0.55rem;
-  margin: 0 -1.4rem;
-  padding: 0.8rem 1.4rem 1.1rem;
+  margin: 0 -0.5rem 0 -1.4rem;
+  padding: 0.8rem 0.5rem 1.1rem 1.4rem;
   border-top: 1px solid var(--hairline);
 }
 
@@ -1292,21 +1270,12 @@
 
 /* Responsive: tablet & mobile stack */
 @media (max-width: 960px) {
-  .exp-header {
-    padding: 0.85rem 1rem;
-  }
-
-  .exp-tip,
-  .exp-receipt {
-    margin: 0.75rem 1rem 0;
-  }
-
   .exp-body {
     grid-template-columns: 1fr;
   }
 
   .exp-stream-pane {
-    padding: 1rem 1rem 4rem;
+    padding: 1rem 0 0;
   }
 
   .exp-detail-pane {
@@ -1315,8 +1284,7 @@
     max-height: none;
     overflow-y: visible;
     border-left: none;
-    border-top: 1px solid var(--hairline);
-    padding: 1rem 1rem 4rem;
+    padding: 1rem 0 0;
     display: none;
   }
 
@@ -1325,8 +1293,8 @@
   }
 
   .exp-form-actions {
-    margin: 0 -1rem;
-    padding: 0.8rem 1rem 1rem;
+    margin: 0;
+    padding: 0.8rem 0 1rem;
   }
 
   .exp-shell--detail-open .exp-stream-pane,
@@ -1363,11 +1331,11 @@
 }
 </style>
 
-<div class="exp-shell" data-experiences-root>
+<div class="page-frame exp-shell" data-experiences-root>
   <header class="exp-header">
     <div class="exp-header-bar">
       <div class="exp-header-left">
-        <h1 class="exp-heading">{{journal.window.facets.experiences.heading}}</h1>
+        <h1 class="page-title">{{journal.window.facets.experiences.heading}}</h1>
         <div class="exp-scope-wrap">
           <button type="button" class="exp-scope-btn" aria-haspopup="listbox" aria-expanded="false" data-exp-scope-btn>
             <span data-exp-scope-label>{{journal.window.facets.experiences.scope.all}}</span>
