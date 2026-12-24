@@ -3911,7 +3911,7 @@ module.exports = async function thinkingContractCases(crateDir) {
       const first = clone(env.answers(change.phase).get(at('state')));
       if (j.providers) first.providers = clone(j.providers);
       if (j.keys) first.keys = clone(j.keys);
-      first.copy = Object.assign({}, first.copy, { byo_setup: Object.assign({}, first.copy?.byo_setup, { chatgpt: spoken }) });
+      first.copy = Object.assign({}, first.copy, { byo_setup: Object.assign({}, first.copy?.byo_setup, { chatgpt: spoken, tuning: { saved: 'says saved' } }) });
       return first;
     };
     const t = { mode: 'ok', sent: 0, commits: 0, asked: 0, yes: null, bodies: [] };
@@ -4185,6 +4185,11 @@ module.exports = async function thinkingContractCases(crateDir) {
     });
   }
 
+  // What the page says of a key that is saved and works.
+  const keyWorks = (p) => {
+    const at = p.window.JournalClock.formatInstant(validOpenai.key_validation.openai.timestamp, { year: 'numeric', month: 'short', day: 'numeric' });
+    return p.window.JournalI18n.render('journal.window.thinking.keys.worked.date', [['provider_name', 'GPT'], ['checked_at', at]]);
+  };
   await test('a key that turns out saved leaves an owner who is typing another where they are', async () => {
     const { p, t } = await lossy(changes['save a key']);
     t.mode = 'held';
@@ -4195,7 +4200,20 @@ module.exports = async function thinkingContractCases(crateDir) {
     t.answer();
     await run(p, 3000);
     assert.ok(shows(p, 'byoPastePanel') && p.byId('byoKeyInput').value === 'sk-next', 'what is typed stays');
-    assert.strictEqual(p.byId('byoKeyStatus').textContent, '');
+    assert.strictEqual(p.byId('byoKeyStatus').textContent, keyWorks(p));
+  });
+
+  await test('a model that turns out saved is told to an owner who is typing another', async () => {
+    const { p, t } = await lossy(changes['use a model']);
+    t.mode = 'held';
+    t.timed();
+    await t.press(125000);
+    p.byId('byoModelInput').focus();
+    p.byId('byoModelInput').value = 'gpt-next';
+    t.answer();
+    await run(p, 3000);
+    assert.ok(shows(p, 'byoModelPanel') && p.byId('byoModelInput').value === 'gpt-next', 'what is typed stays');
+    assert.deepStrictEqual(p.notices.map((notice) => [notice.title, notice.message]), [['gpt-lab', 'says saved']]);
   });
 
   // ---- a press that never went
@@ -4813,6 +4831,44 @@ module.exports = async function thinkingContractCases(crateDir) {
     });
   }
 
+  const toProvider = async (p, provider) => {
+    await pressFrom(p, 'byoBackLink', 300);
+    await pressFrom(p, p.q(`[data-byo-provider="${provider}"]`), 500);
+  };
+  for (const [how, meanwhile, onLine] of [
+    ['types another key', (p) => typeInto(p, 'byoKeyInput', 'sk-next'), true],
+    ['empties the field', (p) => typeInto(p, 'byoKeyInput', ''), true],
+    ['looks at another provider and comes back', async (p) => { await toProvider(p, 'google'); await toProvider(p, 'openai'); }, true],
+    ['goes on to another provider', (p) => toProvider(p, 'google'), false],
+  ]) {
+    await test(`a key that is saved while the owner ${how} is told`, async () => {
+      const { p, t } = await lossy(changes['save a key']);
+      t.mode = 'held';
+      await t.press(1500);
+      await meanwhile(p);
+      t.answer();
+      await run(p, 5000);
+      assert.strictEqual(p.byId('byoKeyStatus').textContent, onLine ? keyWorks(p) : '');
+      assert.deepStrictEqual(p.notices.map((notice) => notice.message), onLine ? [] : [keyWorks(p)]);
+    });
+  }
+
+  for (const [how, meanwhile] of [
+    ['types another', (p) => typeInto(p, 'byoModelInput', 'gpt-next')],
+    ['goes on to another provider', (p) => toProvider(p, 'google')],
+    ['goes back to the lanes', async (p) => { p.window.history.pushState(null, '', '#main'); p.window.fire({ type: 'hashchange' }); await run(p, 500); }],
+  ]) {
+    await test(`a model that is saved while the owner ${how} is told`, async () => {
+      const { p, t } = await lossy(changes['use a model']);
+      t.mode = 'held';
+      await t.press(1500);
+      await meanwhile(p);
+      t.answer();
+      await run(p, 5000);
+      assert.deepStrictEqual(p.notices.map((notice) => [notice.title, notice.message]), [['gpt-lab', 'says saved']]);
+    });
+  }
+
   // ---- an endpoint saved after all, while the owner is typing the next one
 
   for (const [what, provider, says] of [
@@ -5254,8 +5310,8 @@ module.exports = async function thinkingContractCases(crateDir) {
       await run(p, 3000);
       assert.ok(t.sent === 1, 'the key was sent');
       assert.ok(p.byId('byoKeyInput').value === 'sk-other' && shows(p, 'byoPastePanel') && p.byId('byoKeyStatus').textContent === '', `${mode}: the other provider's page is as it was`);
-      if (mode === 'ok') assert.ok(p.notices.length === 0, 'nothing to tell');
-      else assert.ok(p.notices.length === 1 && p.notices[0].title === 'GPT' && p.notices[0].message === p.window.SolWrites.unsettledText('unconfirmed'), `one notice, naming the key's provider (${JSON.stringify(p.notices)})`);
+      const says = mode === 'ok' ? keyWorks(p) : unconfirmed(p);
+      assert.ok(p.notices.length === 1 && p.notices[0].title === 'GPT' && p.notices[0].message === says, `one notice, naming the key's provider (${JSON.stringify(p.notices)})`);
     }
   });
 

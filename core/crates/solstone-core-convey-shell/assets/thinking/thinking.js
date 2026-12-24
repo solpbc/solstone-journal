@@ -1334,7 +1334,7 @@ window.SolViews.register('thinking', (() => {
     const validation = result?.key_validation?.[provider] || result?.validation || {};
     if (!stillHere()) {
       renderFn();
-      return {status: 'moved', failure: validation.valid === true ? '' : byoFailureCopy(validation.reason_code, providerName)};
+      return {status: 'moved', validation, failure: validation.valid === true ? '' : byoFailureCopy(validation.reason_code, providerName)};
     }
     if (validation.valid !== true) {
       resetDraft();
@@ -1884,9 +1884,9 @@ window.SolViews.register('thinking', (() => {
 
   // The owner has gone to another provider or page since the press, so its own
   // line isn't there to say how it ended.
-  function tellElsewhere(what, text) {
+  function tellElsewhere(what, text, icon = 'triangle-alert') {
     window.AppServices?.notifications?.show({
-      icon: 'triangle-alert', title: what, message: text, action: `${THINKING_PATH}#byo-setup`,
+      icon, title: what, message: text, action: `${THINKING_PATH}#byo-setup`,
     });
   }
 
@@ -6448,6 +6448,10 @@ window.SolViews.register('thinking', (() => {
       again: true,
       line: 'byoKeyStatus',
       show: showKeyFailure,
+      done: () => {
+        state.byoKeyFailure = null;
+        renderByo();
+      },
       // The key was checked before it went.
       finish: (end) => saveKeyOf(provider, mark, async () => ({valid: true}), () => end, mark).catch((err) => showKeyFailure(err.message)),
     })));
@@ -6505,8 +6509,10 @@ window.SolViews.register('thinking', (() => {
       return;
     }
     if (result.status === 'moved') {
-      if (itsStep()) setMessage('byoKeyStatus', '');
+      // On its step the line says what is saved by now.
+      if (itsStep()) renderByo();
       if (result.failure) tellElsewhere(providerLabel(provider), result.failure);
+      else if (!itsStep()) tellElsewhere(providerLabel(provider), byoKeyCheckResult(providerLabel(provider), result.validation.timestamp), 'circle-check');
       return;
     }
     if (result.status === 'invalid' && state.byoKeyOverride?.[provider]) {
@@ -6661,9 +6667,19 @@ window.SolViews.register('thinking', (() => {
         else delete state.byoModelStatus[provider];
         renderByo();
       },
+      done: () => {
+        delete state.byoModelStatus[provider];
+        renderByo();
+        tellModelSaved(model);
+      },
       // The model was tried before it went.
       finish: (end) => saveModelOf(provider, model, targets, async () => ({valid: true}), () => end),
     })));
+  }
+
+  // For an owner who isn't taken to the lanes, which show it.
+  function tellModelSaved(model) {
+    tellElsewhere(model, copy.byo_setup?.tuning?.saved || '', 'circle-check');
   }
 
   async function saveModelOf(provider, model, googleModelResolutionTargets, probeFn, saveFn) {
@@ -6710,6 +6726,7 @@ window.SolViews.register('thinking', (() => {
     if (result.status === 'saved') {
       clearByoModelResolutionTargets();
       if (stillHere() && stillViewingModel() && ['', model].includes(state.byoSelectedModel)) showView('main');
+      else tellModelSaved(model);
       renderAll();
       followBrainCheck();
     } else if (result.status === 'restored') {
