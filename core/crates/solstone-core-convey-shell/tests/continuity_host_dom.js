@@ -1170,6 +1170,11 @@ test('locks: a screen lock counts while the page is hidden, a device\'s own lock
   hide(page, false);
   await flush();
   assert.deepStrictEqual([await outcomeOf(page), still()], ['sent', true], 'the app hasn\'t said yet');
+  // And away again before it has.
+  hide(page, true);
+  await page.clock.advance(5000);
+  assert.deepStrictEqual([await outcomeOf(page), still()], ['sent', true], 'twice in a row');
+  hide(page, false);
   say(true);
   await flush();
   assert.deepStrictEqual([page.window.solDashboardLock.covered, still()], [false, true]);
@@ -1234,13 +1239,28 @@ test('locks: once the policy is known to have changed, no change goes until the 
   hide(same, true);
   await same.clock.advance(60000);
   assert.strictEqual(await outcomeOf(same), 'sent');
-  // Turned off elsewhere: open again with the answer.
+  // Turned off elsewhere: open again with the answer, and no lock is told of.
   const page = makePage({ pin: true, grant: true });
   await page.clock.advance(0);
+  const visit = page.window.solContinuity.visit();
+  page.policyAnswers = false;
+  // A read that was out before the change may still bring the old one.
+  page.window.solDashboardLock.refresh();
+  await flush();
   Object.assign(page.policy, { enabled: false, revision: 'off' });
+  const older = page.of('/api/dashboard-lock').filter((call) => !call.settled);
+  assert.strictEqual(older.length, 1);
+  page.window.solDashboardLock.heartbeat('off');
   page.window.solDashboardLock.heartbeat('off');
   await flush();
-  assert.strictEqual(await outcomeOf(page), 'sent');
+  older[0].respond(200, JSON.stringify({ enabled: true, journal_id: 'one', revision: 'r1', timeout_seconds: 300 }));
+  await flush();
+  assert.strictEqual(await outcomeOf(page), 'not_sent', 'the old answer opens nothing');
+  const newer = page.of('/api/dashboard-lock').filter((call) => !call.settled);
+  assert.strictEqual(newer.length, 1, 'a heartbeat more asks nothing more');
+  newer[0].respond(200, JSON.stringify(page.policy));
+  await flush();
+  assert.deepStrictEqual([await outcomeOf(page), visit()], ['sent', true]);
 });
 
 test('refusals: a change alone asks the app, and never reloads what was typed', async () => {
