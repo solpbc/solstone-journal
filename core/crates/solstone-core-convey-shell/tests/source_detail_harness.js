@@ -532,7 +532,7 @@ module.exports.lostReplies = async function lostReplies(test, changes) {
         assert.deepStrictEqual(h.notices.map((one) => one.title), [h.unsettled('not_sent')]);
       });
 
-      await test(`${name}, pressed on a page that was left before it went, and again on the next one: not sent, and said so there`, async () => {
+      await test(`${name}, pressed on a page that was left before it went, and again on the next one: a notice says the first wasn't saved, and the second goes out`, async () => {
         const h = await open();
         h.readTakes = 3000;
         press(h);
@@ -544,9 +544,11 @@ module.exports.lostReplies = async function lostReplies(test, changes) {
         if (change.reopen) change.reopen(h);
         press(h);
         await h.advance(8000);
-        assert.strictEqual(h.sent.length, 0);
-        assert.ok(said(h, 'not_sent'), h.root.textContent);
-        assert.ok(!done(h));
+        assert.deepStrictEqual(h.notices.map((one) => one.title), [h.unsettled('not_sent')]);
+        assert.strictEqual(h.sent.length, 1);
+        assert.strictEqual(h.questions.length, 0);
+        assert.ok(done(h), h.root.textContent);
+        assert.ok(calm(h), h.root.textContent);
         h.dispose();
       });
 
