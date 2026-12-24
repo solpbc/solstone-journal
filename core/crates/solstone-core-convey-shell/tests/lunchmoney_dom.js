@@ -875,6 +875,33 @@ module.exports = async function lunchMoneyCases(dir) {
     }
   });
 
+  await test('a setup the owner cancelled is freed when it is there, also when the token pressed since is refused', async () => {
+    for (const both of [false, true]) {
+      const h = await budgetPage(dir, { budgets: [OTHER] });
+      h.mode = 'slow';
+      for (const typed of ['tok-1', 'bad']) {
+        if (typed === 'bad') press(CANCEL)(h);
+        await h.settle();
+        h.root.querySelector('[data-lm-add="true"]').click();
+        h.type('#lunchmoney-token', typed);
+        primary(h);
+        await h.settle();
+      }
+      if (both) press(CANCEL)(h);
+      await h.settle();
+      h.mode = 'ok';
+      h.held.shift()();
+      await h.settle();
+      assert.deepStrictEqual(actions(h), ['preview', 'setup_cancel', 'preview']);
+      assert.strictEqual(h.setup, null);
+      assert.strictEqual(h.alerts(), both ? '' : say(h, 'error.token'));
+      if (!both) press(CANCEL)(h);
+      await h.settle();
+      assert.ok(h.root.querySelector('[data-lm-check="456"]'), 'the list, and not the cancelled one');
+      h.dispose();
+    }
+  });
+
   await test('one estimate read that never answers doesn\'t end the wait for it', async () => {
     const h = await budgetPage(dir, { setup: { ...SETUP, state: 'running', job_id: 1, selected: ['synced.7'] } });
     await h.advance(1000);

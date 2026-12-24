@@ -650,6 +650,20 @@ module.exports = async function ouraSourceCases(manifestDir) {
     h.dispose();
   });
 
+  await test('a change refused after the page was left is told in the page\'s own words, with its source', async () => {
+    for (const [name, status, code, key] of [['finish a sign-in', 502, 'http_post', 'failed'], ['finish a sign-in', 502, 'sync_lock', 'failed'],
+      ['finish a sign-in', 404, 'attempt_gone', 'expired'], ['start a sign-in', 409, 'busy', 'busy'], ['disconnect', 403, 'owner_required', 'failed']]) {
+      const h = await CHANGES[name].open();
+      h.mode = { refuse: true, hold: true, status, body: { error: code } };
+      CHANGES[name].press(h);
+      await h.settle();
+      h.dispose();
+      h.held.shift()();
+      await h.settle();
+      assert.deepStrictEqual(h.notices.map((one) => one.title), [`${say(h, key)} · Oura`], `${name}, ${code}`);
+    }
+  });
+
   await test('a change that ended because its page was given up draws and tells nothing', async () => {
     const h = await ouraPage(manifestDir, CONNECTED);
     h.win.SolWrites.settle = async () => ({ state: 'dropped' });

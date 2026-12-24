@@ -123,7 +123,12 @@
             notify(global.SolWrites.unsettledText('not_sent'), where);
             return UNSENT;
           }
-          return ctx.read(api + path, request);
+          return ctx.read(api + path, request).catch((error) => {
+            // The journal gives only a code. The helper tells this when nobody
+            // waits for the refusal any more.
+            if (error?.payload) error.serverMessage = `${copy(errorKey(codeOf(error)))} · ${copy('name')}`;
+            throw error;
+          });
         },
         check: () => readStatus(),
         shown: proves,

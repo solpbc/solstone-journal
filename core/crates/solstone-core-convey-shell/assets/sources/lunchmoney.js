@@ -114,9 +114,10 @@
     // over what a reply without the budgets says. With `anew` each press is a
     // change of its own, unless it answers that the one before still runs. `of`
     // names the budget and `done` says that it was made, both for an owner who
-    // has gone on to another screen.
+    // has gone on to another screen. `arrived` gets the reply, also of one that
+    // nobody waits for any more.
     async function change(command, params, {
-      subject, kind, repeatable, limitMs, shown, compared = false, anew = null, refused = [], already = [], made = () => {}, at = view, of, done,
+      subject, kind, repeatable, limitMs, shown, compared = false, anew = null, refused = [], already = [], made = () => {}, arrived = () => {}, at = view, of, done,
     }) {
       const where = global.location.pathname;
       const keep = reply => {
@@ -142,6 +143,7 @@
             }
             const reply = await ctx.read(endpoint, post(command, params));
             if (!reply?.budgets && !reply?.attempt && !reply?.state) throw new Error('unreadable reply');
+            arrived(reply);
             return reply;
           },
           check: () => readStatus(),
@@ -351,7 +353,7 @@
       const { invoke } = button(row, t('choose'), async () => {
         const token = input.value.trim();
         const params = expectedBudget ? { token, expected_id: expectedBudget } : { token };
-        const mine = looking = { cancelled: false };
+        const mine = looking = { cancelled: false, asks: JSON.stringify(params) };
         try {
           await change('preview', params, {
             subject: 'lunchmoney setup',
@@ -365,6 +367,10 @@
               && (read.pending_setup.expected_id || null) === (expectedBudget || null),
             made: preview => {
               if (preview.attempt) take({ ...status, pending_setup: { ...preview, expected_id: expectedBudget } });
+            },
+            // Another token pressed since may be refused, and leave this one there.
+            arrived: preview => {
+              if (mine.cancelled && !ended() && (looking?.asks !== mine.asks || looking.cancelled)) cancelSetup(preview.attempt).catch(() => {});
             },
           });
           // The same token pressed again is the same look-up.
