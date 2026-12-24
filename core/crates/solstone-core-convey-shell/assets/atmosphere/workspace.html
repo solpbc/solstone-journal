@@ -157,14 +157,15 @@
         window.AppServices.notifications.show({icon:'triangle-alert',title:window.SolWrites.unsettledText('not_sent'),action:'/app/atmosphere/'});
         throw {dropped:true, untouched:true};
       }
-      let now, was = null, began = false, went = false, over = false, reason = null, undone = false;
+      let now, was = null, began = false, went = false, over = false, reason = null, undone = false, older;
       // Never behind a lock, nor once the press has ended, as it does when the
       // owner leaves.
       const tooLate = () => over || window.solDashboardLock?.covered === true;
-      // What the journal said was wrong. A busy one hadn't begun, so nothing is
-      // wrong with a change that is there.
-      const gave = () => reason?.reasonCode && reason.reasonCode !== 'busy' ? reason : null;
-      const holds = found => (!first || was !== null) && shown(found, was, gave()) === true;
+      // What the journal said was wrong, and still is, as `found` has it. A busy
+      // one hadn't begun, so nothing is wrong with a change that is there, nor
+      // with a start that took long once the server runs.
+      const gave = found => reason?.reasonCode && reason.reasonCode !== 'busy' && !(reason.reasonCode === 'start_pending' && found?.running) ? reason : null;
+      const holds = found => (!first || was !== null) && shown(found, was, gave(found)) === true;
       // The journal saves something the state shows before it does what can't be
       // taken back. So an error that leaves the state as it was came before that.
       // Whether the server runs isn't saved, and can change by itself.
@@ -182,6 +183,7 @@
           }
         }
         went = true;
+        older = doubts.get(subject);
         doubts.delete(subject);
         const sending = posted(body);
         body = null; // It can hold a password, and this act can be kept for long.
@@ -207,11 +209,13 @@
       over = true;
       const {state:ended, value, error, earlier} = result;
       if (ended === 'dropped') throw {dropped:true, untouched:true};
-      if (ended === 'saved') return {reply: value ?? made(now), reason: gave(), earlier};
-      if (began && !went) throw unsent({untouched:!was || !stop(was), was});
-      if (ended === 'refused' || ended === 'denied') throw Object.assign(error, {untouched:!undone});
+      if (ended === 'saved') return {reply: value ?? made(now), reason: gave(now), earlier};
+      if (began && !went) throw unsent({untouched:!was || !stop(was), was, subject});
+      // Nothing came of this one. The one before it may still be under way.
+      if (ended === 'refused' && older) doubts.set(subject, older);
+      if (ended === 'refused' || ended === 'denied') throw Object.assign(error, {untouched:!undone, subject});
       if (ended === 'unconfirmed' && went && shown) {
-        doubts.set(subject, {from, read, shown:holds, found:(seen,known) => told(subject,{state:'saved',value:made(seen),reason:gave()},saved,outcome,known)});
+        doubts.set(subject, {from, read, shown:holds, found:(seen,known) => told(subject,{state:'saved',value:made(seen),reason:gave(seen)},saved,outcome,known)});
       }
       throw Object.assign(new Error(ended), {unsettled:ended, subject, reasonCode:error?.reasonCode, untouched:error?.reasonCode === 'busy'});
     }
@@ -273,7 +277,7 @@
         ? {handle:draft.label+'.solstone.me'} : key.startsWith('reach.tunnel.') ? {tunnel_host:draft.host}
         : key === 'dns.status.not_found' ? {domain:draft.label} : {};
       alert.setAttribute('role','alert');
-      alert.dataset.subject = err.unsettled === 'unconfirmed' ? err.subject : '';
+      alert.dataset.subject = err.unsettled === 'unconfirmed' || doubts.has(err.subject) ? err.subject : '';
       alert.textContent = err.unsettled ? window.SolWrites.unsettledText(err.unsettled) : t(key,args);
       if (err.unsettled && key) text(key,args,alert);
       if (err.reasonCode === 'needs_subscription') link('overview.endpoint.lapsed.cta',portal,el('div',undefined,alert));
