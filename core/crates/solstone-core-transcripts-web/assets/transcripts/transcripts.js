@@ -49,7 +49,7 @@
       selected: ({ n }) => window.JournalI18n.render('journal.window.transcripts.trash.selection.count', transcriptCount('segments', n)),
       delete: window.JournalI18n.render('journal.window.transcripts.trash.copy.delete.delete'),
       done: window.JournalI18n.render('journal.window.transcripts.trash.copy.done.done'),
-      pickRange: ({ start, end }) => window.JournalI18n.render('journal.window.transcripts.trash.selection.range', [['start_time', String(start ?? '')], ['end_time', String(end ?? '')]]),
+      pickRange: ({ start, end }) => window.JournalFormat.clockSpan(start, end),
       set: {
         moveTitle: ({ n }) => window.JournalI18n.render('journal.window.transcripts.consent.trash.selection.move.title', transcriptCount('segments', n)),
         eraseTitle: ({ n }) => window.JournalI18n.render('journal.window.transcripts.consent.trash.selection.erase.title', transcriptCount('segments', n)),
@@ -2094,7 +2094,7 @@
         .map(source => `<span class="tr-signal-chip">${escapeHtml(source.name)} · ${escapeHtml(bodyCountText(source))}</span>`)
         .join('\n');
       const events = (payload.events || [])
-        .map(event => `<li>${escapeHtml(event.label)} · ${escapeHtml(event.start_label)}–${escapeHtml(event.end_label)}</li>`)
+        .map(event => `<li>${escapeHtml(event.label)} · ${escapeHtml(window.JournalFormat.clockSpan(event.start_label, event.end_label))}</li>`)
         .join('\n');
       const rhythm = renderBodyRhythm(payload, { rows: true, limit: 24, title: false });
 
@@ -2682,7 +2682,7 @@
         block.style.height = Math.max(4, y(visEnd) - y(visStart)) + 'px';
         block.setAttribute('role', 'button');
         block.setAttribute('tabindex', '0');
-        const title = `${event.label} · ${event.start_label}–${event.end_label}`;
+        const title = `${event.label} · ${window.JournalFormat.clockSpan(event.start_label, event.end_label)}`;
         block.setAttribute('aria-label', title);
         block.title = title;
         const open = () => openBodyWindowFromIso(event.start, event.end, window.JournalI18n.render('journal.window.transcripts.body.context'), title);
