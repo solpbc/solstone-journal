@@ -11786,7 +11786,7 @@
         moved: { title: ({ bounds }) => window.JournalI18n.render('journal.window.transcripts.stretch.receipt.move.range', [['date_range', String(bounds ?? '')]]), message: ({ date }) => window.JournalI18n.render('journal.window.transcripts.stretch.receipt.erase.when', window.JournalFormat.eraseArgs(date)) },
         partMoved: { title: ({ bounds }) => window.JournalI18n.render('journal.window.transcripts.stretch.receipt.move.range', [['date_range', String(bounds ?? '')]]), message: window.JournalI18n.render('journal.window.transcripts.stretch.copy.message.some.of.it.couldn.t.be') },
         erased: { title: ({ bounds }) => window.JournalI18n.render('journal.window.transcripts.stretch.receipt.erase.range', [['date_range', String(bounds ?? '')]]) },
-        partErased: { title: ({ bounds }) => window.JournalI18n.render('journal.window.transcripts.stretch.receipt.erase.range', [['date_range', String(bounds ?? '')]]) },
+        partErased: { title: ({ bounds }) => window.JournalI18n.render('journal.window.transcripts.stretch.receipt.erase.range', [['date_range', String(bounds ?? '')]]), message: window.JournalI18n.render('journal.window.transcripts.stretch.copy.message.some.of.it.couldn.t.be') },
         recovered: { title: ({ bounds }) => window.JournalI18n.render('journal.window.transcripts.stretch.receipt.recover.range', [['date_range', String(bounds ?? '')]]), message: window.JournalI18n.render('journal.window.transcripts.stretch.copy.message.it.s.back.in.your.journal') },
         recoverBlocked: { title: window.JournalI18n.render('journal.window.transcripts.stretch.copy.title.couldn.t.recover.that'), message: window.JournalI18n.render('journal.window.transcripts.stretch.copy.message.part.of.it.comes.from.an') },
         recoverFinishing: { title: window.JournalI18n.render('journal.window.transcripts.stretch.copy.title.couldn.t.recover.that.yet'), message: window.JournalI18n.render('journal.window.transcripts.stretch.copy.message.it.s.still.moving.into.the') },
@@ -12153,12 +12153,11 @@
       // `erased` is only about what could be moved, also when that is nothing.
       const refused = Array.isArray(data.refused) ? data.refused.length : 0;
       if (refused && data.moved === 0) {
-        if (erase) setTrashReceipt(TRASH_COPY.setReceipt.noneErased, {}, [openTrashButton()], { message: TRASH_COPY.setReceipt.noneErasedMessage(refused) });
-        else trashReceipt('moveRefused');
+        trashReceipt(erase ? 'eraseRefused' : 'moveRefused');
         return;
       }
       if (erase && data.erased === true) {
-        if (refused) stretchReceipt('partErased', { bounds, message: TRASH_COPY.setReceipt.partErasedMessage(refused) }, [openTrashButton()]);
+        if (refused) stretchReceipt('partErased', { bounds });
         else stretchReceipt('erased', { bounds, message: clause });
         return;
       }

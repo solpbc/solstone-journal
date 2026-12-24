@@ -7952,6 +7952,105 @@ test('a press on several that stops at a lost reply says what was saved, what is
   }
 });
 
+// The page with work held on it, whose requests wait for `end` to answer them.
+async function openRetries(...holds) {
+  const page = await openWell({ [STATE_READ]: heldWork(...holds) });
+  page.sent = [];
+  const out = new Map();
+  page.answers['/app/health/api/retry-work'] = ({ body }) => {
+    const { unit } = JSON.parse(body);
+    page.sent.push(unit);
+    return new Promise(resolve => out.set(unit, resolve));
+  };
+  page.end = async (unit, reply) => { out.get(unit)(reply); await settled(); };
+  page.list = async (...listed) => { page.answers[STATE_READ] = heldWork(...listed); await page.back(); };
+  const rowOf = unit => page.doc.querySelectorAll('.held-work-row').find(row => row.heldUnits.includes(unit));
+  page.pressRow = async (unit) => { rowOf(unit).querySelector('button').onclick(); await settled(); };
+  page.rowSays = unit => rowOf(unit).querySelector('[data-retry-feedback]').textContent;
+  page.allSays = () => shownText(page, '[data-held-retry-all-result]');
+  return page;
+}
+
+// Two steps of two days, both tried again, and `v1` from its own row, too.
+const u1 = unitHold('u1');
+const v1 = unitHold('v1', '20261121');
+const all = page => UNREADABLE['everything set aside tried again'].press(page);
+const doubt = page => unconfirmedText(page.context);
+
+test('trying all leaves a step to its own answer when its row has sent it and it is still out', async () => {
+  // Whichever press came first.
+  for (const first of ['all', 'its row']) {
+    const page = await openRetries(u1, v1);
+    if (first === 'its row') await page.pressRow('v1');
+    await all(page);
+    if (first === 'all') await page.pressRow('v1');
+    await page.end('u1', 500);
+    assert.strictEqual(page.allSays(), `${counted(page, 0, 2)} ${doubt(page)}`, first);
+    await page.end('v1', TOOK.retry);
+    assert.strictEqual(page.allSays(), `${counted(page, 1, 2)} ${doubt(page)}`, first);
+    await page.list(u1);
+    assert.strictEqual(page.allSays(), `${counted(page, 1, 2)} ${doubt(page)}`, `${first}: and it has run`);
+    assert.strictEqual(page.sent.length, 2);
+  }
+});
+
+test('trying all counts a step that its row had saved, and that ran and left the list before the end', async () => {
+  const ran = await openRetries(u1, v1);
+  await all(ran);
+  await ran.pressRow('v1');
+  await ran.end('v1', TOOK.retry);
+  await ran.list(u1);
+  await ran.end('u1', 500);
+  assert.strictEqual(ran.allSays(), `${counted(ran, 1, 2)} ${doubt(ran)}`);
+
+  // The same when the other is saved: it is not asked for again.
+  const both = await openRetries(u1, v1);
+  await all(both);
+  await both.pressRow('v1');
+  await both.end('v1', TOOK.retry);
+  await both.list(u1);
+  await both.end('u1', TOOK.retry);
+  assert.deepStrictEqual([both.sent.join(), both.allSays()], ['u1,v1', counted(both, 2, 2)]);
+});
+
+test('the result of trying all takes the answer of a step that its row sends afterwards', async () => {
+  const later = await openRetries(u1, v1);
+  await all(later);
+  await later.end('u1', 500);
+  assert.strictEqual(later.allSays(), `${counted(later, 0, 2)} ${doubt(later)} ${notSentText(later.context)}`);
+  later.context.window.SolQuestion.ask = async () => true;
+  await later.pressRow('v1');
+  await later.end('v1', TOOK.retry);
+  assert.strictEqual(later.allSays(), `${counted(later, 1, 2)} ${doubt(later)}`);
+});
+
+test('a row leaves a step to its own answer when trying all has sent it', async () => {
+  const w2 = unitHold('w2', '20261121');
+  const x1 = unitHold('x1', '20261122');
+  // The day gets another step while the question about all of them is open.
+  const page = await openRetries(w2, x1);
+  await press(page, '[data-held-retry-all-open]');
+  await page.list(unitHold('w1', '20261121'), w2, x1);
+  await page.pressRow('w1');
+  await press(page, '[data-held-retry-all-confirm-button]');
+  assert.deepStrictEqual(page.sent, ['w1', 'w2']);
+  await page.end('w1', 500);
+  assert.strictEqual(page.rowSays('w2'), `${counted(page, 0, 2)} ${unconfirmedText(page.context)}`);
+  await page.end('w2', TOOK.retry);
+  assert.strictEqual(page.rowSays('w2'), `${counted(page, 1, 2)} ${unconfirmedText(page.context)}`);
+});
+
+test('what a row said of a step that was not sent goes when the step does', async () => {
+  const again = await openRetries(unitHold('u1'), unitHold('u2'));
+  again.context.window.SolQuestion.ask = async () => null;
+  await again.pressRow('u1');
+  await again.end('u1', 500);
+  assert.ok(again.rowSays('u2').endsWith(notSentText(again.context)));
+  await all(again);
+  assert.deepStrictEqual(again.sent, ['u1', 'u2']);
+  assert.strictEqual(again.rowSays('u2'), `${counted(again, 0, 2)} ${unconfirmedText(again.context)}`);
+});
+
 test('a day whose request was lost still says so when a step of it is listed', async () => {
   const day = '20260104';
   const listed = (...holds) => ({ ...heldWork(...holds), ...failingDay() });

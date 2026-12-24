@@ -9797,7 +9797,7 @@ test('receipt: every answer to a set and to a stretch has its own card', async (
       assert.strictEqual(env.held.length, 1, `${why}: sent once`);
     }
   }
-  const render = (env, key, args) => env.window.JournalI18n.render(key, args);
+  const render = (env, key) => env.window.JournalI18n.render(key);
   for (const [erase, reply, check] of [
     [false, (record) => madeStretch(record, { refused: [{ key: 'busy' }] }), (env, notice) => {
       assertTitle(notice, stretchTitle(env, 'move'), 'part moved');
@@ -9807,12 +9807,12 @@ test('receipt: every answer to a set and to a stretch has its own card', async (
     // `erased` is about what could be moved: with some or all of it refused, the rest is still there.
     [true, (record) => madeStretch(record, { erased: true, moved: 2, refused: [{ reason: 'other' }] }), (env, notice) => {
       assertTitle(notice, stretchTitle(env, 'erase'), 'part erased');
-      assert.strictEqual(notice.message, render(env, 'journal.window.transcripts.trash.receipt.erase.partial.help', [['remaining_quantity', env.window.JournalI18n.cardinalQuantity(1)]]));
+      assert.strictEqual(notice.message, render(env, 'journal.window.transcripts.stretch.copy.message.some.of.it.couldn.t.be'));
       assert.ok(!notice.autoDismiss);
     }],
-    [true, (record) => madeStretch(record, { erased: true, moved: 0, refused: [{ reason: 'other' }, { reason: 'other' }] }), (env, notice) => {
-      assert.strictEqual(notice.title, render(env, 'journal.window.transcripts.trash.copy.title.couldn.t.erase.those'));
-      assert.strictEqual(notice.message, render(env, 'journal.window.transcripts.trash.receipt.erase.none.help', [['remaining_quantity', env.window.JournalI18n.cardinalQuantity(2)]]));
+    [true, (record) => madeStretch(record, { erased: true, moved: 0, refused: [{ reason: 'other' }, { reason: 'other' }] }), (_env, notice) => {
+      assert.strictEqual(notice.title, TRASH_COPY.receipt.eraseRefused.title);
+      assert.strictEqual(notice.message, TRASH_COPY.receipt.eraseRefused.message);
     }],
     [false, (record) => madeStretch(record, { moved: 0, refused: [{ reason: 'other' }] }), (_env, notice) => {
       assert.strictEqual(notice.title, TRASH_COPY.receipt.moveRefused.title);

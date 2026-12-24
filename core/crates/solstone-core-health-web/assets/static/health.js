@@ -4274,10 +4274,13 @@
   }
 
   // A press on several stops at an answer that nobody can vouch for, and at a
-  // lock, also one that is over by then. What it didn't get to is told as not sent.
-  function leftUnsent(units, told = retries) {
+  // lock, also one that is over by then. What it didn't get to is told as not
+  // sent, but for what another press asked for: that is still out, or was
+  // answered in a turn after this press `began`.
+  const answeredIn = new Map();
+  function leftUnsent(units, began, told = retries) {
     const message = window.SolWrites.unsettledText('not_sent');
-    units.filter(unit => !retries.get(unit)?.saved && !retries.get(unit)?.open)
+    units.filter(unit => !retries.get(unit)?.saved && !retries.get(unit)?.open && !(answeredIn.get(unit) > began))
       .forEach(unit => told.set(unit, { settled: false, saved: false, open: false, message }));
   }
 
@@ -4301,8 +4304,13 @@
           : unsavedText({ state: outcome === 'saved' ? 'unconfirmed' : outcome, error }, window.JournalI18n.render('journal.window.health.visible.text.this.work.could.not.be.retried'))),
       };
       retries.set(about, answer);
+      answeredIn.set(about, askNow().turn);
+      retriedAll?.hear(about, answer);
       return answer;
     };
+    answeredIn.set(about, Infinity);
+    // It is on its way again, whatever kept it before.
+    if (!retries.get(about)?.saved && !retries.get(about)?.open) retries.delete(about);
     return read(await changeHealth(endpoint, body, {
       subject: `retry:${body.unit || body.day || 'safety'}`,
       kind: 'retry',
@@ -4691,6 +4699,7 @@
             if (hold.unit && tellsWhole(hold, holds)) retries.delete(hold.day);
             goneFrom(hold, holds).forEach(unit => retries.delete(unit));
             const still = window.solContinuity.visit();
+            const began = askNow().turn;
             let reached = 0;
             for (const unit of left.units) {
               if (!still()) break;
@@ -4707,7 +4716,7 @@
               // One already open is passed over: the owner has been asked.
               if (!answer.settled && !wasOpen) break;
             }
-            leftUnsent(left.units.slice(reached));
+            leftUnsent(left.units.slice(reached), began);
             row.asking = false;
             renderHeldWork();
             await loadHealthState();
@@ -4730,7 +4739,7 @@
   // it is captured when the confirm opens, and renders leave it alone until
   // the loop has finished.
   let retryAll = null;
-  let retriedAll = null; // The answers the last one got
+  let retriedAll = null; // What hears the answers for the last one's work
 
   function retryAllUnits(holds) {
     return holds.filter(hold => hold.unit && !unretryableHold(hold)).map(hold => hold.unit);
@@ -4788,9 +4797,17 @@
       const controls = [open, confirmButton, cancel];
       controls.forEach(control => window.SolFocus.setBusy(control, true));
       result.hidden = false;
-      const told = retriedAll = new Map();
+      const told = new Map();
       const tellAll = () => { result.textContent = retriedText(units, told, () => false); };
+      // Also an answer to a row's own press, and one that comes after the result.
+      const hear = (unit, answer) => {
+        if (!units.includes(unit) || told.get(unit)?.saved) return;
+        told.set(unit, answer);
+        if (!retryAll) tellAll();
+      };
+      retriedAll = { hear };
       const still = window.solContinuity.visit();
+      const began = askNow().turn;
       let reached = 0;
       for (const unit of units) {
         if (!still()) break;
@@ -4798,26 +4815,24 @@
         result.textContent = window.JournalI18n.render('journal.window.health.work.hold.retry.all.progress', [
           ['done', String(reached)], ['total', String(units.length)], ['quantity', window.JournalI18n.cardinalQuantity(units.length)]]);
         // Saved meanwhile, by its own row.
-        if (retries.get(unit)?.saved) continue;
+        if ((told.get(unit) || retries.get(unit))?.saved) continue;
         // One not saved says why on its own row. One saved leaves it to the
         // result of them all, unless its row has others.
         const tellRow = (answer) => {
-          told.set(unit, answer);
           const row = Array.from(section.querySelector('[data-held-work-rows]')?.children || []).find(r => r.heldUnits?.includes(unit));
           answer.quiet = answer.saved && !(row?.heldUnits.length > 1);
           renderHeldWork();
         };
         const wasOpen = retries.get(unit)?.open;
-        const answer = await postRetryWork(unit, { unit }, undefined, (late) => {
-          tellRow(late);
-          if (!retryAll && retriedAll === told) tellAll();
-        });
+        const asked = postRetryWork(unit, { unit }, undefined, tellRow);
+        renderHeldWork();
+        const answer = await asked;
         tellRow(answer);
         // Nothing vouches for this one, so the rest wait for the owner. One
         // already open is passed over: the owner has been asked.
         if (!answer.settled && !wasOpen) break;
       }
-      leftUnsent(units.slice(reached), told);
+      leftUnsent(units.slice(reached), began, told);
       retryAll = null;
       controls.forEach(control => window.SolFocus.setBusy(control, false));
       confirm.hidden = true;
