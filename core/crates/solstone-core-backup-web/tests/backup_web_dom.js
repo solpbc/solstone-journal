@@ -4447,6 +4447,83 @@ for (const group of CHOICES) {
   }
 }
 
+// The later of two choices goes after the first, and doesn't stand for it.
+const BUSY = 'journal.window.backup.copy.operation.reason.labels.backup.busy';
+const turnDown = (journal) => journal.reject({ error: 'x', reason_code: 'backup_busy' }, 400);
+for (const [first, second] of [['offload-disable', 'offload-save'], ['offload-save', 'offload-disable']]) {
+  asyncCase(`${first}, turned down or lost while ${second} waits for it, is told by its name`, async () => {
+    for (const how of ['refused', 'lost', 'made and lost']) {
+      const { journal, h } = await openChoices(CHOICES[1], first);
+      h.button(first).textContent = 'what was pressed first';
+      const before = journal.saved;
+      journal.mode = 'held';
+      await h.choose(first);
+      if (how !== 'made and lost') journal.saved = before;
+      h.button(second).disabled = false;
+      await h.choose(second);
+      journal.mode = 'ok';
+      if (how === 'refused') turnDown(journal);
+      else journal.lose();
+      await settle(60);
+      assert.strictEqual(journal.sent(CHOICES[1].paths[second]), how === 'refused' ? 1 : 0);
+      assert.strictEqual(line('[data-offload-config-status]')(h), messageOf(h, how === 'refused' ? SAVED : NOT_SENT));
+      assert.deepStrictEqual(h.noticed.map(({ title, message }) => [title, message]), how === 'made and lost' ? []
+        : [[messageOf(h, how === 'refused' ? BUSY : UNCONFIRMED), 'what was pressed first']], how);
+      assert.ok(!busy(h));
+    }
+  });
+}
+
+asyncCase('other limits after limits stand for the first ones, also when those are turned down', async () => {
+  const { journal, h } = await openChoices(CHOICES[1], 'offload-save');
+  const before = journal.saved;
+  journal.mode = 'held';
+  await h.choose('offload-save');
+  journal.saved = before;
+  h.root.querySelector('[data-offload-budget-input]').value = '80';
+  await h.press('offload-save');
+  journal.mode = 'ok';
+  turnDown(journal);
+  await settle(60);
+  assert.strictEqual(journal.saved.offload.budget_bytes, 80 * 1e9);
+  assert.deepStrictEqual(h.notices, []);
+});
+
+asyncCase('turning on, overtaken by other limits while its own are out, is said not to have been sent', async () => {
+  const { journal, h } = await openChoices(CHOICES[1], 'offload-enable');
+  const limit = h.root.querySelector('[data-offload-budget-input]');
+  h.button('offload-enable').textContent = 'what was pressed first';
+  limit.value = '64';
+  journal.mode = 'held';
+  await h.press('offload-enable');
+  limit.value = '80';
+  h.button('offload-save').disabled = false;
+  await h.press('offload-save');
+  journal.mode = 'ok';
+  journal.answer();
+  await settle(60);
+  assert.strictEqual(journal.sent('offload/enable'), 0);
+  assert.strictEqual(journal.saved.offload.budget_bytes, 80 * 1e9);
+  assert.deepStrictEqual(h.noticed.map(({ title, message }) => [title, message]),
+    [[messageOf(h, NOT_SENT), 'what was pressed first']]);
+});
+
+lockCase('a choice turned down behind the lock while another waits is told once, after the unlock', async () => {
+  const { journal, h } = await openChoices(CHOICES[1], 'offload-disable');
+  const before = journal.saved;
+  journal.mode = 'held';
+  await h.choose('offload-disable');
+  journal.saved = before;
+  await h.choose('offload-save');
+  journal.mode = 'ok';
+  await h.lock();
+  turnDown(journal);
+  await settle(40);
+  assert.deepStrictEqual(h.notices, []);
+  await h.unlock();
+  assert.deepStrictEqual(h.notices, [messageOf(h, NOT_SENT)]);
+});
+
 asyncCase('a number changed and saved again while the first save is out is the one that is kept', async () => {
   const { journal, h, says } = await openLocked(LOCKED['how long copies stay']);
   journal.mode = 'held';
@@ -4523,6 +4600,28 @@ asyncCase('a second day asked for while the first is out goes after it, and says
   assert.ok(said(h) && said(h) !== expects);
   assert.ok(shows('restoring')(h) && !busy(h), 'the first is shown as it runs');
   assert.deepStrictEqual(h.notices, []);
+});
+
+asyncCase('the first of two days, turned down once the second was pressed, is told by its day', async () => {
+  const journal = backupJournal(on(), (url, body, it) => { it.saved = on({ operation: running('offload_restore', 'restoring') }); });
+  const media = journal.media;
+  journal.media = () => ({ ...media(), days: ['20260101', '20260102'].map((day) => ({ day, backup_only_bytes: 5e9, backup_only_segments: 2 })) });
+  const h = await openBackup(journal);
+  const [one, two] = h.root.querySelectorAll('[data-action="offload-restore-day"]');
+  const [before, name] = [journal.saved, one.getAttribute('aria-label')];
+  journal.mode = 'held';
+  click(one);
+  await settle();
+  journal.saved = before;
+  click(two);
+  await settle();
+  journal.mode = 'ok';
+  turnDown(journal);
+  await settle(60);
+  assert.strictEqual(journal.sent('offload/restore'), 2);
+  assert.ok(name && name !== two.getAttribute('aria-label'));
+  assert.deepStrictEqual(h.noticed.map(({ title, message }) => [title, message]), [[messageOf(h, BUSY), name]]);
+  assert.ok(shows('restoring')(h) && !busy(h));
 });
 
 asyncCase('a day that another one overtook before it was sent is said not to have been sent', async () => {
@@ -4860,7 +4959,6 @@ asyncCase('a key that nobody can say is still the one is taken off the page, wit
 
 for (const [name, typedSecret] of [
   ['a key confirmed', (h) => h.root.querySelector('[data-confirm-input]')],
-  ['a first destination', (h) => h.destinationForm.elements.secret_access_key],
   ['a destination moved', (h) => h.destinationForm.elements.secret_access_key],
 ]) {
   asyncCase(`${name}: its key or password leaves the form once it is accepted, and not before`, async () => {
@@ -4875,6 +4973,55 @@ for (const [name, typedSecret] of [
       await settle(40);
       assert.strictEqual(field.value, mode === 'lost' ? typed : '', mode);
       if (mode !== 'lost') assert.ok(done(h), mode);
+    }
+  });
+}
+
+// Until backup is on, the journal wants both credentials with every save.
+asyncCase('a first destination can be corrected without its credentials typed again, also after a refused turn-on', async () => {
+  const journal = backupJournal(noPlace(), (url, body, it) => {
+    if (url.endsWith('/destination')) movesTo(url, body, it);
+    else it.saved = { ...it.saved, operation: running('enable', 'setting_up') };
+  });
+  const h = await openBackup(journal);
+  const correct = async (repository) => {
+    h.destinationForm.elements.repository.value = repository;
+    h.destinationForm.dispatchEvent(event('input', { bubbles: true }));
+    await submit(h.destinationForm);
+    assert.strictEqual(journal.posts.at(-1)[1].repository, repository);
+    assert.strictEqual(journal.posts.at(-1)[1].credentials.secret_access_key, 'made-up-secret');
+    assert.ok(!h.enableBackup.disabled);
+  };
+  typeDestination(h, 's3:host/bucket/new');
+  await submit(h.destinationForm);
+  await correct('s3:host/bucket/corrected');
+  await h.press('enable-backup');
+  assert.strictEqual(h.panelShown(), 'management');
+  journal.saved = { ...journal.saved, operation: running('enable', 'error') };
+  await h.runTimer(800);
+  await settle(40);
+  assert.strictEqual(h.panelShown(), 'destination');
+  await correct('s3:host/bucket/once-more');
+});
+
+for (const [name, leave] of [
+  ['backup is on', async (h, journal) => {
+    journal.saved = { ...journal.saved, enabled: true };
+    h.emit({ event: 'stopped', service: 'backup', routine: 'backup:run' });
+    await settle(40);
+  }],
+  ['the form is left', (h) => { add(h.destinationForm, 'button', { 'data-action': 'start' }); return h.press('start'); }],
+  ['a lock covers it', (h) => h.lock()],
+]) {
+  asyncCase(`the accepted credentials of a first destination leave its form once ${name}, and others stay`, async () => {
+    for (const other of [false, true]) {
+      const { journal, h, press } = await openLocked(LOCKED['a first destination']);
+      await press(h);
+      const { secret_access_key: secret, repository } = h.destinationForm.elements;
+      if (other) secret.value = 'another-made-up';
+      await leave(h, journal);
+      assert.strictEqual(secret.value, other ? 'another-made-up' : '');
+      assert.strictEqual(repository.value, 's3:host/bucket/new');
     }
   });
 }
