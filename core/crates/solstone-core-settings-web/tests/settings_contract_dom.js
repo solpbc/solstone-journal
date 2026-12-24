@@ -5863,6 +5863,20 @@ module.exports = async function settingsContractCases(crateDir) {
     }
   });
 
+  await test('days to keep logs, typed at an owner\'s speed: a save on the way isn\'t put back in the box', async () => {
+    const p = await keptPage('/app/settings/#storage');
+    const box = p.byId('logRetentionDaysInput');
+    const type = (text) => { box.value = text; p.doc.dispatch(box, { type: 'input' }); };
+    type('3');
+    type('');
+    await waited(p);
+    assert.strictEqual(p.journal.kept.storage.retention.journal_logs.days, 3);
+    for (const key of '60') type(`${box.value}${key}`);
+    await waited(p);
+    assert.deepStrictEqual([String(box.value), p.journal.kept.storage.retention.journal_logs.days], ['60', 60]);
+    p.leave();
+  });
+
   await test('taking out the last override of a stream is told by the whole list, not by what is left of it', async () => {
     const p = await keptPage('/app/settings/#storage', (kept) => { kept.storage.retention.per_stream = { field: { raw_media: 'processed', raw_media_days: null } }; });
     p.journal.mode = 'none';

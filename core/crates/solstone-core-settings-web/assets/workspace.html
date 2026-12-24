@@ -14446,7 +14446,11 @@ function saveLogRetentionConfig(wait = 0) {
     showFieldStatus(el, 'error', window.JournalI18n.render('journal.window.settings.settings.feedback.enter.a.positive.number.of.days'));
     return;
   }
-  const draw = () => populateLogRetention(storageData?.retention?.journal_logs || {});
+  // The box is only written while it still holds what was sent: the owner can be
+  // typing the next number, and empty in between it sends nothing.
+  const draw = () => (parseInt(document.getElementById('logRetentionDaysInput').value, 10) === days
+    ? populateLogRetention(storageData?.retention?.journal_logs || {})
+    : updateLogRetentionUI());
   saveStorage('logRetentionField', { journal_logs: { enabled: document.getElementById('logRetentionEnabled').checked, days } }, {
     wait, draw, undo: wait ? updateLogRetentionUI : draw,
   });
