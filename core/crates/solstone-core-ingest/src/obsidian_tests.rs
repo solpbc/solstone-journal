@@ -215,6 +215,51 @@ fn a_delete_is_one_entry_and_the_note_is_forgotten() {
 }
 
 #[test]
+fn a_note_removed_and_written_again_in_one_upload_is_an_edit() {
+    let journal = tempfile::tempdir().unwrap();
+    let first = "the creek was high\n";
+    apply(
+        journal.path(),
+        "a",
+        vec![changed("a.md", "09:42:10", first)],
+    );
+    let memory = apply(
+        journal.path(),
+        "a",
+        vec![
+            removed("a.md", "10:00:00"),
+            changed("a.md", "10:00:01", "the creek was high and cold\n"),
+        ],
+    )
+    .unwrap();
+    assert!(memory.contains("cold"), "{memory}");
+    assert!(!memory.contains("no longer in the vault"), "{memory}");
+
+    // Written back as it was, there is nothing to say.
+    let memory = apply(
+        journal.path(),
+        "a",
+        vec![
+            removed("a.md", "11:00:00"),
+            changed("a.md", "11:00:01", "the creek was high and cold\n"),
+        ],
+    );
+    assert_eq!(memory, None);
+    // Gone for good is still said.
+    let memory = apply(
+        journal.path(),
+        "a",
+        vec![
+            removed("a.md", "12:00:00"),
+            changed("a.md", "12:00:01", "the creek\n"),
+            removed("a.md", "12:00:02"),
+        ],
+    )
+    .unwrap();
+    assert!(memory.contains("no longer in the vault"), "{memory}");
+}
+
+#[test]
 fn a_second_device_reporting_what_the_journal_has_changes_nothing() {
     let journal = tempfile::tempdir().unwrap();
     apply(

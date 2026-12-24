@@ -2321,6 +2321,7 @@ fn apply_note_change(
                 slot.renamed_from.get_or_insert_with(|| prev.to_owned());
             }
             slot.text = text;
+            slot.deleted = false;
             slot_at.insert(line.path.clone(), index);
             overlay.insert(prev.to_owned(), None);
             overlay.insert(line.path.clone(), Some(new_state));
@@ -2359,6 +2360,8 @@ fn apply_note_change(
 
     if let Some(&index) = slot_at.get(&line.path) {
         slots[index].text = text;
+        // Removed and written again within one upload.
+        slots[index].deleted = false;
         overlay.insert(line.path.clone(), Some(new_state));
         return Ok(true);
     }

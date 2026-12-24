@@ -1874,6 +1874,41 @@ async fn folder_declared_transcript_uses_its_observed_layout_and_refuses_unrelat
 }
 
 #[tokio::test]
+async fn a_folder_note_removed_and_written_again_in_one_upload_is_an_edit() {
+    let dir = journal();
+    let app = test_app(dir.path(), Arc::default(), FakePdfReader::ok("unused"));
+    let meta = json!({"v":1,"id":"again","name":"again","kinds":["notes"]});
+    let written = |at: &str, words: &str| {
+        json!({"v":1,"event":"added","path":"note.md","at":at,"observed_at":at,
+            "kind_hint":"notes","content_hash":sha256(words.as_bytes()),"part":"note.md"})
+    };
+    let gone = json!({"v":1,"event":"removed","path":"note.md","at":"2026-11-27T12:06:00Z",
+        "observed_at":"2026-11-27T12:06:00Z","kind_hint":"notes"});
+    let (first, second) = ("the creek was high\n", "the creek was high and cold\n");
+    for (segment, lines, words) in [
+        (
+            "120000_300",
+            vec![written("2026-11-27T12:01:00Z", first)],
+            first,
+        ),
+        (
+            "120500_300",
+            vec![gone, written("2026-11-27T12:06:01Z", second)],
+            second,
+        ),
+    ] {
+        let parts = [("note.md", words.as_bytes())];
+        let (status, body) =
+            post_folder(&app, "20261127", segment, meta.clone(), &lines, &parts).await;
+        assert_eq!(status, StatusCode::OK, "{body}");
+    }
+    let segment = find_segment_dir(&dir.path().join("chronicle/20261127"), "120500_300");
+    let memory = fs::read_to_string(segment.join("note_transcript.md")).unwrap();
+    assert!(memory.contains("cold"), "{memory}");
+    assert!(!memory.contains("removed"), "{memory}");
+}
+
+#[tokio::test]
 async fn folder_note_baseline_write_failure_can_be_retried_without_losing_the_next_diff() {
     let dir = journal();
     let notifier = Arc::new(RecordingNotifier::default());

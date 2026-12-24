@@ -201,6 +201,8 @@ pub(crate) fn prepare(journal: &Path, mut changes: Vec<NoteChange>) -> Result<Pr
                 let hash = change.content_hash.clone().unwrap_or_default();
                 if let Some(&index) = slot_at.get(&key) {
                     slots[index].text.clone_from(&text);
+                    // Removed and written again within one upload.
+                    slots[index].deleted = false;
                     overlay.insert(key, Some(state(change, text, hash)));
                     continue;
                 }
@@ -236,6 +238,7 @@ pub(crate) fn prepare(journal: &Path, mut changes: Vec<NoteChange>) -> Result<Pr
                         slot.renamed_from.get_or_insert(previous.clone());
                     }
                     slot.text.clone_from(&text);
+                    slot.deleted = false;
                     slot_at.insert(key.clone(), index);
                     overlay.insert(previous_key, None);
                     overlay.insert(key, Some(state(change, text, hash)));
