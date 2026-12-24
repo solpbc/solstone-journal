@@ -5338,8 +5338,9 @@ ctx.onReturn(async () => {
   if (changesOut) returned ||= startReads();
   const before = unlocks;
   await noneOut();
-  // An unlock ended them, and has a return of its own.
-  if (before !== unlocks) return;
+  // An unlock ended them, and has a return of its own. Leaving settings ends
+  // them too, and what is read from here on would never end.
+  if (ctx.disposed || before !== unlocks) return;
   const mine = (returned ||= startReads());
   mine.sharing = true;
   mine.reads.forEach((read, url) => { if (mine.failed.has(read)) mine.reads.delete(url); });

@@ -7317,6 +7317,31 @@ module.exports = async function settingsContractCases(crateDir) {
     p.doc.fire({ type: 'visibilitychange' });
     await settle();
   };
+  await test('settings left while a change is still out on a return, and opened again: what it shows is read', async () => {
+    for (const [change, address, url] of [
+      ['an erase', '/app/settings/#trash', '/app/settings/api/trash'],
+      ['an activity added', `/app/settings/facets/${SLUG}#activities`, `/app/settings/api/facet/${SLUG}/activities`],
+    ]) {
+      const p = await keptPage(address);
+      p.journal.mode = 'late';
+      await CHANGES[change].press(p);
+      await settle();
+      assert.strictEqual(p.journal.sent.length, 1, change);
+      await hidden(p, true);
+      await hidden(p, false);
+      p.leave();
+      await settle();
+      await settle();
+      p.journal.mode = null;
+      const known = p.calls.length;
+      await p.arrive(address);
+      await readsOver(p);
+      const asked = p.calls.slice(known).filter((call) => call.method === 'GET' && call.url === url);
+      assert.ok(asked.length > 0 && asked.every((call) => call.settled), `${change}: read by the page that was opened`);
+      p.leave();
+    }
+  });
+
   await test('nothing of the trash is sent once a lock has come between the look before it and the change, also when it is over by then', async () => {
     for (const name of ['an erase', 'a recover', 'an empty trash']) {
       const p = await pageOf(name);
