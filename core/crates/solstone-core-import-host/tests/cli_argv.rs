@@ -967,12 +967,121 @@ fn retry_of_a_shifted_text_import_keeps_the_selected_id_and_source_time() {
     assert_eq!(fs::read(&occupant).unwrap(), b"keep");
     assert!(!journal.path().join("imports/20260617_000001").exists());
     assert!(!journal.path().join("chronicle/20260617").exists());
+    assert_eq!(text_placements(journal.path()).len(), 1);
     let projection = solstone_core_import::project_import_result(journal.path(), &retried_id);
     assert_eq!(
         projection.status,
         solstone_core_import::ProjectionStatus::Success,
         "{projection:?}"
     );
+}
+
+#[test]
+fn the_same_text_again_stays_one_copy_that_its_import_undoes() {
+    let journal = tempfile::tempdir().unwrap();
+    write_utc_zone(journal.path());
+    let note = journal.path().join("note.md");
+    fs::write(&note, "one note").unwrap();
+    let mut ids = Vec::new();
+    for extra in [&[][..], &[], &["--force"]] {
+        let mut args = vec!["--timestamp", "20260616_120000", note.to_str().unwrap()];
+        args.extend(extra);
+        let (run, id) = admitted(journal.path(), &args);
+        assert_eq!(run.exit_code, 0, "{}", run.stderr);
+        ids.push(id);
+        assert_eq!(text_placements(journal.path()).len(), 1, "{args:?}");
+    }
+    assert!(ids.iter().all(|id| *id == ids[0]), "{ids:?}");
+
+    // Another note at the same time takes a place of its own.
+    let other = journal.path().join("other.md");
+    fs::write(&other, "another note").unwrap();
+    let (run, other_id) = admitted(
+        journal.path(),
+        &["--timestamp", "20260616_120000", other.to_str().unwrap()],
+    );
+    assert_eq!(run.exit_code, 0, "{}", run.stderr);
+
+    solstone_core_import::import_trash::Imports::new(
+        &solstone_core_retention::NoIndex,
+        &solstone_core_retention::made_from::NothingMade,
+    )
+    .trash(
+        journal.path(),
+        &ids[0],
+        solstone_core_removals::Action::ImportDelete,
+        solstone_core_removals::Surface::Cli,
+    )
+    .unwrap();
+    let left = text_placements(journal.path());
+    assert_eq!(left.len(), 1, "{left:?}");
+    assert_eq!(left[0].1, other_id);
+}
+
+#[test]
+fn a_text_again_leaves_another_note_that_took_its_deleted_place() {
+    use solstone_core_removals::{Action, Surface, Unit};
+    let journal = tempfile::tempdir().unwrap();
+    write_utc_zone(journal.path());
+    let bring_in = |name: &str| {
+        let note = journal.path().join(name);
+        fs::write(&note, format!("words of {name}")).unwrap();
+        let (run, id) = admitted(
+            journal.path(),
+            &[
+                "--timestamp",
+                "20260616_120000",
+                "--force",
+                note.to_str().unwrap(),
+            ],
+        );
+        assert_eq!(run.exit_code, 0, "{}", run.stderr);
+        id
+    };
+    let delete = |place: &str| {
+        let (day, stream) = ("20260616".to_owned(), "import.text".to_owned());
+        solstone_core_retention::recording_trash::Recordings::new(
+            &solstone_core_retention::NoIndex,
+            &solstone_core_retention::made_from::NothingMade,
+        )
+        .trash(
+            journal.path(),
+            &solstone_core_retention::Target {
+                day: day.clone(),
+                stream: stream.clone(),
+                dir: place.to_owned(),
+            },
+            Unit::Segment {
+                day,
+                stream,
+                segment: place.to_owned(),
+            },
+            Action::SegmentDelete,
+            Surface::Cli,
+        )
+        .unwrap();
+    };
+    let first = bring_in("first.md");
+    let place = text_placements(journal.path())[0].0.clone();
+    delete(&place);
+    let second = bring_in("second.md");
+    assert_eq!(
+        text_placements(journal.path()),
+        [(place.clone(), second.clone())]
+    );
+
+    assert_eq!(bring_in("first.md"), first);
+    let both = text_placements(journal.path());
+    assert_eq!(both.len(), 2, "{both:?}");
+    assert!(both.contains(&(place.clone(), second)), "{both:?}");
+    assert!(both.iter().any(|(_, id)| *id == first), "{both:?}");
+
+    // With the nearer place free, it is still written where it is.
+    delete(&place);
+    let left = text_placements(journal.path());
+    assert_eq!((left.len(), &left[0].1), (1, &first), "{left:?}");
+    assert_eq!(bring_in("first.md"), first);
+    assert_eq!(text_placements(journal.path()), left);
 }
 
 fn instant_wait(

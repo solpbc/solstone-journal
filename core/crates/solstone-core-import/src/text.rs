@@ -22,7 +22,7 @@
 //! counted from the import's start and any other is a time of day on the import's day; a
 //! file that is neither is untimed, never guessed.
 
-use std::collections::{BTreeMap, HashMap, HashSet};
+use std::collections::{BTreeMap, BTreeSet, HashMap, HashSet};
 use std::error::Error;
 use std::fmt;
 use std::fs;
@@ -41,6 +41,7 @@ use solstone_core_journal_io::{
 };
 use solstone_core_time::{day_key, from_local};
 
+use solstone_core_retention::layout::segment_rel;
 use solstone_core_segment::{ImportSource, Kind, StreamHints};
 
 use crate::CreatedSegment;
@@ -370,9 +371,19 @@ fn import(
     let mut model_available = true;
     let mut created = Vec::new();
 
+    // What an earlier run of this same import wrote is written again in place.
+    // A second copy would be one its undo doesn't know about.
+    let mut own = crate::import_trash::listed_segments(journal_root, import_id, "text");
+    own.retain(|rel| {
+        // One the owner deleted can have another import's words in its place.
+        fs::read(journal_root.join(rel).join(triage::METADATA_FILENAME))
+            .ok()
+            .and_then(|bytes| serde_json::from_slice::<serde_json::Value>(&bytes).ok())
+            .is_some_and(|written| written["import_id"].as_str() == Some(import_id))
+    });
     let reading = preparsed.unwrap_or_else(|| reading_for(&text, &verdict, stream));
     let (planned, untimed) =
-        plan_tiles(reading, day_dir, start_time, stream, source_instant).map_err(early)?;
+        plan_tiles(reading, day_dir, start_time, stream, source_instant, &own).map_err(early)?;
     let filename = match verdict.kind {
         ContentKind::Documents => "document_transcript.md",
         ContentKind::Notes => "note_transcript.md",
@@ -406,6 +417,11 @@ fn import(
             {
                 solstone_core_segment::Arrival::Reclaimed => Ok(()),
                 solstone_core_segment::Arrival::Free => fs::create_dir(&directory),
+                solstone_core_segment::Arrival::Live
+                    if own.contains(&segment_rel(&tile_day, stream, &segment_key)) =>
+                {
+                    Ok(())
+                }
                 solstone_core_segment::Arrival::Live | solstone_core_segment::Arrival::Removing => {
                     Err(std::io::Error::from(std::io::ErrorKind::AlreadyExists))
                 }
@@ -593,7 +609,14 @@ pub fn preview(
 ) -> Result<crate::size::ImportSize, TextImportError> {
     let (text, verdict, _, preparsed) = read_source(path, stream)?;
     let reading = preparsed.unwrap_or_else(|| reading_for(&text, &verdict, stream));
-    let (planned, _) = plan_tiles(reading, day_dir, start_time, stream, source_instant)?;
+    let (planned, _) = plan_tiles(
+        reading,
+        day_dir,
+        start_time,
+        stream,
+        source_instant,
+        &BTreeSet::new(),
+    )?;
     Ok(crate::size::ImportSize {
         recordings: planned
             .into_iter()
@@ -623,6 +646,7 @@ fn plan_tiles(
     start_time: &str,
     stream: &str,
     source_instant: Option<Timestamp>,
+    own: &BTreeSet<String>,
 ) -> Result<(Vec<Result<PlannedTile, TextImportError>>, bool), TextImportError> {
     let (journal_root, day) = journal_marker_context(day_dir)?;
     let zone = solstone_core_journal_config::owner_zone(journal_root);
@@ -719,7 +743,8 @@ fn plan_tiles(
             let parent = chronicle.join(&tile_day).join(stream);
             let candidate = format!("{}_{TILE_SECONDS}", clock_key(tile_seconds));
             let day_occupied = occupied.entry(tile_day.clone()).or_default();
-            let segment = text_segment_key(&parent, tile_seconds, day_occupied)?
+            let is_own = |key: &str| own.contains(&segment_rel(&tile_day, stream, key));
+            let segment = text_segment_key(&parent, tile_seconds, day_occupied, &is_own)?
                 .ok_or(TextImportError::SegmentKeyUnavailable { candidate })?;
             day_occupied.insert(segment.clone());
             Ok(PlannedTile {
@@ -743,8 +768,13 @@ fn text_segment_key(
     parent: &Path,
     seconds: u64,
     occupied: &HashSet<String>,
+    is_own: &dyn Fn(&str) -> bool,
 ) -> Result<Option<String>, TextImportError> {
-    for attempt in 0_i64..100 {
+    // Its own first: a free place nearer the time would leave this one behind.
+    for (own_only, attempt) in [true, false]
+        .into_iter()
+        .flat_map(|own_only| (0_i64..100).map(move |attempt| (own_only, attempt)))
+    {
         let offset = if attempt % 2 == 0 {
             -(attempt / 2)
         } else {
@@ -756,7 +786,7 @@ fn text_segment_key(
         }
         let key = format!("{}_{TILE_SECONDS}", clock_key(candidate as u64));
         let path = parent.join(&key);
-        if occupied.contains(&key) {
+        if occupied.contains(&key) || (own_only && !is_own(&key)) {
             continue;
         }
         let present = solstone_core_journal_io::path_lexists(&path).map_err(|error| {
@@ -771,7 +801,7 @@ fn text_segment_key(
                 source: std::io::Error::other(source),
             }
         })? {
-            solstone_core_segment::OwnerDeletionState::Live => !present,
+            solstone_core_segment::OwnerDeletionState::Live => !present || is_own(&key),
             solstone_core_segment::OwnerDeletionState::Deleted => true,
             solstone_core_segment::OwnerDeletionState::Staged
             | solstone_core_segment::OwnerDeletionState::Occupied => false,
