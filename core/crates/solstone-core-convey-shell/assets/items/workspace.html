@@ -476,12 +476,12 @@
     font-size: 0.86rem;
     font-weight: 600;
     color: var(--ink);
-    white-space: nowrap;
+    display: -webkit-box;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 2;
     overflow: hidden;
-    text-overflow: ellipsis;
+    overflow-wrap: anywhere;
   }
-  /* The time is what tells one of these from the next. */
-  .items-tile-title--untitled { white-space: normal; }
   .items-tile-meta {
     font-size: 0.78rem;
     color: var(--ink-faint);
@@ -516,6 +516,20 @@
     color: var(--ink-faint);
     margin: 0 0 6px;
   }
+  .items-screen-text > summary {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    min-height: 44px;
+    font-size: 0.88rem;
+    font-weight: 600;
+    color: var(--ink-soft);
+    cursor: pointer;
+    list-style: none;
+  }
+  .items-screen-text > summary::-webkit-details-marker { display: none; }
+  .items-screen-text > summary::before { content: '\25B8'; color: var(--ink-faint); font-size: 0.9em; line-height: 1; }
+  .items-screen-text[open] > summary::before { content: '\25BE'; }
   .items-state {
     padding: 28px 20px;
     background: var(--cream-bright);
@@ -568,6 +582,7 @@
   .items-sub-tab:focus-visible,
   .items-row:focus-visible,
   .items-tile:focus-visible,
+  .items-screen-text > summary:focus-visible,
   .items-btn:focus-visible,
   .items-more-btn:focus-visible,
   .items-outline-btn:focus-visible,

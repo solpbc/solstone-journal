@@ -377,14 +377,26 @@
         container.appendChild(mediaWrap);
       }
       if (d.caption_markdown) {
-        if (d.caption_source === 'ai_description') {
-          container.appendChild(el(doc, 'p', 'items-caption-label', t('journal.window.items.reader.ai.description')));
-        } else if (d.caption_source === 'screen_text') {
-          container.appendChild(el(doc, 'p', 'items-caption-label', t('journal.window.items.reader.screen.text')));
-        }
         const prose = el(doc, 'div', 'items-prose');
         renderMarkdownInto(doc, prose, d.caption_markdown);
-        container.appendChild(prose);
+        const screenText = d.caption_source === 'screen_text';
+        if (screenText && d.media_url) {
+          // Every word on the screen, for finding it more than for reading. It
+          // stays as the owner left it when the item is drawn again.
+          const fold = el(doc, 'details', 'items-screen-text');
+          fold.appendChild(el(doc, 'summary', '', t('journal.window.items.reader.screen.text')));
+          fold.appendChild(prose);
+          fold.open = Boolean(detailState.textOpen);
+          fold.addEventListener('toggle', () => { detailState.textOpen = fold.open; });
+          container.appendChild(fold);
+        } else {
+          if (d.caption_source === 'ai_description') {
+            container.appendChild(el(doc, 'p', 'items-caption-label', t('journal.window.items.reader.ai.description')));
+          } else if (screenText) {
+            container.appendChild(el(doc, 'p', 'items-caption-label', t('journal.window.items.reader.screen.text')));
+          }
+          container.appendChild(prose);
+        }
       } else {
         container.appendChild(el(doc, 'p', 'items-lede', t('journal.window.items.reader.no.description')));
       }
@@ -775,7 +787,7 @@
         const inspector = el(doc, 'article', 'items-inspector');
         renderReaderBody(doc, inspector, model.detail, {
           retryItem: opts.retryItem,
-          onClose: () => opts.selectItem(null),
+          onClose: () => opts.closeItem(),
           importMap,
         });
         inspectorSlot.appendChild(inspector);
@@ -784,6 +796,8 @@
       const grid = el(doc, 'div', 'items-gallery');
       grid.setAttribute('role', 'listbox');
       grid.setAttribute('aria-label', t('journal.window.items.list.label'));
+      // Where they all come from the same place, saying so on each says nothing.
+      const mixed = new Set(items.map((item) => resolveSourceLabel(item, importMap))).size > 1;
       items.forEach((item) => {
         const tile = el(doc, 'button', 'items-tile');
         tile.setAttribute('type', 'button');
@@ -802,10 +816,10 @@
         }
         tile.appendChild(media);
         const cap = el(doc, 'div', 'items-tile-caption');
-        cap.appendChild(el(doc, 'span', item.title ? 'items-tile-title' : 'items-tile-title items-tile-title--untitled', itemTitle(item)));
-        cap.appendChild(el(doc, 'span', 'items-tile-meta', [resolveSourceLabel(item, importMap), formatDay(item.day)].filter(Boolean).join(' \u00b7 ')));
+        cap.appendChild(el(doc, 'span', 'items-tile-title', itemTitle(item)));
+        cap.appendChild(el(doc, 'span', 'items-tile-meta', [mixed ? resolveSourceLabel(item, importMap) : '', formatDay(item.day)].filter(Boolean).join(' \u00b7 ')));
         tile.appendChild(cap);
-        tile.addEventListener('click', () => opts.selectItem(item.id, { scrollToReader: true }));
+        tile.addEventListener('click', () => opts.selectItem(item.id));
         grid.appendChild(tile);
       });
       wrap.appendChild(grid);
@@ -861,7 +875,7 @@
       if (item.snippet && !sameLabel(item.snippet, item.title)) {
         row.appendChild(el(doc, 'span', 'items-row-snippet', item.snippet));
       }
-      row.addEventListener('click', () => opts.selectItem(item.id, { scrollToReader: true }));
+      row.addEventListener('click', () => opts.selectItem(item.id));
       listCol.appendChild(row);
     });
 
@@ -883,7 +897,7 @@
     renderReaderBody(doc, reader, model.detail, {
       retryItem: opts.retryItem,
       closeClass: 'items-btn items-reader-close',
-      onClose: () => opts.closeReader(),
+      onClose: () => opts.closeItem(),
       importMap,
     });
 
@@ -914,6 +928,12 @@
     let slowTimer = 0;
     let slow = false;
     let reported = null;
+    // The kind the journal chose for an address that names none.
+    let defaultKind = null;
+    // The item opened from the list as it is drawn, and how far down the page
+    // the owner was. `step` is while its history entry follows the list's own,
+    // so that closing it is a step back.
+    let opened = null;
 
     // Every paint draws the controls again. Put focus back on the one that had
     // it, or on the nearest one still there.
@@ -975,12 +995,12 @@
       const importMap = buildImportMap(payload && payload.scopes && payload.scopes.imports);
       const inspectorSlot = root.querySelector('.items-inspector-slot');
       if (inspectorSlot) {
-        inspectorSlot.innerHTML = '';
+        inspectorSlot.textContent = '';
         if (selectedId) {
           const inspector = el(doc, 'article', 'items-inspector');
           renderReaderBody(doc, inspector, detail, {
             retryItem: opts.retryItem,
-            onClose: () => opts.selectItem(null),
+            onClose: () => opts.closeItem(),
             importMap,
           });
           inspectorSlot.appendChild(inspector);
@@ -997,7 +1017,7 @@
         renderReaderBody(doc, reader, detail, {
           retryItem: opts.retryItem,
           closeClass: 'items-btn items-reader-close',
-          onClose: () => opts.closeReader(),
+          onClose: () => opts.closeItem(),
           importMap,
         });
         root.querySelectorAll('.items-row[data-item-id]').forEach((row) => {
@@ -1041,18 +1061,27 @@
       slowTimer = 0;
     }
 
+    function isGallery() {
+      return Boolean(payload) && (payload.kind === 'photos' || payload.kind === 'screenshots');
+    }
+
+    // What shows beside the list while the owner has opened nothing.
+    function unopened() {
+      return !isGallery() && !isNarrowListViewport() && items.length > 0 ? items[0].id : null;
+    }
+
     // Draws a first page of the list, and what it leaves selected.
     function takeList(body) {
       listSerial += 1;
       payload = body;
       setListStatus('ready');
       loadMoreError = false;
-      if (!state.kind && body.kind) state = Object.assign({}, state, { kind: body.kind });
-      items = (body.items || []).slice();
-      const isGallery = body.kind === 'photos' || body.kind === 'screenshots';
-      if (!selectedId || !items.some((row) => row.id === selectedId)) {
-        selectedId = !isGallery && !isNarrowListViewport() && items.length > 0 ? items[0].id : null;
+      if (!state.kind && body.kind) {
+        defaultKind = body.kind;
+        state = Object.assign({}, state, { kind: body.kind });
       }
+      items = (body.items || []).slice();
+      if (!selectedId || !items.some((row) => row.id === selectedId)) selectedId = unopened();
       paint();
       if (selectedId) fetchDetail(selectedId);
       else {
@@ -1123,6 +1152,7 @@
     function filterNow() {
       stopTyping();
       selectedId = null;
+      opened = null;
       ctx.history.replace(urlFor(state));
       readList();
     }
@@ -1141,10 +1171,67 @@
         const typed = state.q === q ? null : state.q;
         state = typed === null ? next : Object.assign({}, next, { q: typed, item: null });
         selectedId = state.item;
+        opened = null;
         takeList(body);
         if (typed !== null) filterNow();
       });
       if (typing && !debounceTimer && !ctx.disposed && (result === 'cancelled' || result === 'failed')) filterNow();
+    }
+
+    // An opened photo is drawn above the grid, which can be far up the page.
+    function showReader() {
+      const target = root.querySelector('.items-inspector, .items-reader');
+      if (!target || typeof target.scrollIntoView !== 'function' || typeof global.innerWidth !== 'number') return;
+      if (global.innerWidth > 820) {
+        if (!isGallery() || typeof target.getBoundingClientRect !== 'function') return;
+        const { top } = target.getBoundingClientRect();
+        if (top >= 0 && top < global.innerHeight / 2) return;
+      }
+      target.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    }
+
+    // Puts the opened item away: the list as it was, where the owner was in it,
+    // on the item they opened.
+    function returnToList() {
+      const from = opened || { id: selectedId, y: null };
+      opened = null;
+      itemSerial += 1;
+      detail = { status: 'idle', id: null, data: null };
+      selectedId = unopened();
+      if (!paintDetailOnly()) paint();
+      if (selectedId) fetchDetail(selectedId);
+      if (from.y !== null && typeof global.scrollTo === 'function') global.scrollTo(0, from.y);
+      const node = Array.from(root.querySelectorAll('[data-item-id]'))
+        .find((each) => each.getAttribute('data-item-id') === from.id);
+      if (!node) return;
+      if (typeof node.getBoundingClientRect === 'function' && typeof node.scrollIntoView === 'function') {
+        const { top, bottom } = node.getBoundingClientRect();
+        if (top < 0 || bottom > global.innerHeight) node.scrollIntoView({ block: 'center' });
+      }
+      if (typeof node.focus === 'function') node.focus({ preventScroll: true });
+    }
+
+    // Back or forward between a list and an item opened from it reads no list:
+    // the one on the page is still that list, with all the owner loaded of it.
+    function onPop() {
+      const next = stateFromSearch(global.location.search);
+      const kind = next.kind || defaultKind;
+      const sameList = Boolean(payload) && listStatus === 'ready' && kind === state.kind
+        && next.sub === state.sub && next.scope === state.scope && next.q === state.q;
+      if (!sameList || (next.item && !items.some((row) => row.id === next.item))) {
+        go(next, 'pop');
+        return;
+      }
+      if (next.item === state.item) return;
+      state = Object.assign({}, state, { item: next.item });
+      if (!next.item) {
+        returnToList();
+        return;
+      }
+      opened = { id: next.item, y: global.scrollY || 0, step: true };
+      selectedId = next.item;
+      fetchDetail(next.item);
+      showReader();
     }
 
     const opts = {
@@ -1174,29 +1261,26 @@
         state = Object.assign({}, state, { q: '', item: null });
         filterNow();
       },
-      selectItem(id, selectOpts) {
-        selectedId = id;
+      selectItem(id) {
+        const { scrollY } = global;
+        const swaps = Boolean(state.item && selectedId);
+        if (swaps && opened) opened.id = id;
+        else opened = { id, y: swaps ? null : scrollY || 0, step: !swaps };
         state = Object.assign({}, state, { item: id });
-        ctx.history.replace(urlFor(state));
+        if (swaps) ctx.history.replace(urlFor(state));
+        else ctx.history.push(urlFor(state));
+        selectedId = id;
         fetchDetail(id);
-        if (id && selectOpts && selectOpts.scrollToReader && typeof global.innerWidth === 'number' && global.innerWidth <= 820) {
-          const target = root.querySelector('.items-inspector, .items-reader');
-          if (target && typeof target.scrollIntoView === 'function') {
-            target.scrollIntoView({ behavior: 'smooth', block: 'start' });
-          }
-        }
+        showReader();
       },
-      closeReader() {
-        itemSerial += 1;
-        selectedId = null;
+      closeItem() {
+        // Over a move that is still out, a step back would only give up the move.
+        const moving = global.solMoves && global.solMoves.current();
+        const step = Boolean(opened && opened.step) && !(moving && !moving.committed);
         state = Object.assign({}, state, { item: null });
-        ctx.history.replace(urlFor(state));
-        detail = { status: 'idle', id: null, data: null };
-        if (!paintDetailOnly()) paint();
-        const listEl = root.querySelector('.items-list-col');
-        if (listEl && typeof listEl.scrollIntoView === 'function') {
-          listEl.scrollIntoView({ behavior: 'smooth', block: 'start' });
-        }
+        if (!step) ctx.history.replace(urlFor(state));
+        returnToList();
+        if (step) global.history.back();
       },
       loadMore() {
         readMore();
@@ -1212,7 +1296,7 @@
       },
     };
 
-    ctx.on(global, 'popstate', () => go(stateFromSearch(global.location.search), 'pop'));
+    ctx.on(global, 'popstate', onPop);
 
     // What had no answer is asked again once the journal answers.
     ctx.onReturn(() => {

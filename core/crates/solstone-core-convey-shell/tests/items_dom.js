@@ -10,6 +10,8 @@ const { firstReads } = require('./view_needs.js');
 const items = require(path.join(__dirname, '../assets/items/items.js'));
 
 function matches(node, sel) {
+  const both = sel.match(/^(\.[\w-]+)(\[.+\])$/);
+  if (both) return matches(node, both[1]) && matches(node, both[2]);
   if (sel.startsWith('#')) return node.attrs.id === sel.slice(1);
   if (sel.startsWith('.')) return node.className.split(/\s+/).includes(sel.slice(1));
   if (sel.startsWith('[')) {
@@ -424,20 +426,43 @@ test('photos gallery renders tiles and inline inspector with AI caption label an
 // returns what a read answers, or throws.
 function viewCtx(answer, extra) {
   const go = (url) => { globalThis.location.search = url.includes('?') ? url.slice(url.indexOf('?')) : ''; };
+  // The tab's history from the page the view opened on.
+  const entries = [`/app/items/${globalThis.location.search}`];
+  let at = 0;
+  const listeners = [];
+  const step = (by) => {
+    if (!entries[at + by]) return;
+    at += by;
+    go(entries[at]);
+    listeners.forEach((fn) => fn());
+  };
+  globalThis.history = { back: () => setImmediate(() => step(-1)), forward: () => setImmediate(() => step(1)) };
   const ctx = Object.assign({
     disposed: false,
     asked: [],
     pushed: [],
     ready: () => {},
-    on: () => {},
+    on: (target, type, fn) => { if (type === 'popstate') listeners.push(fn); },
     onReturn: (fn) => { ctx.returned = fn; },
+    entries,
     setTimeout: (fn, ms) => { if (ms < 1000) fn(); return 1; },
     clearTimeout: () => {},
     read: async (url) => {
       ctx.asked.push(url);
       return answer(url);
     },
-    history: { push: (url) => { ctx.pushed.push(url); go(url); }, replace: go },
+    history: {
+      push: (url) => {
+        ctx.pushed.push(url);
+        at += 1;
+        entries.splice(at, entries.length, url);
+        go(url);
+      },
+      replace: (url) => {
+        entries[at] = url;
+        go(url);
+      },
+    },
   }, extra);
   return addMoves(ctx);
 }
@@ -749,6 +774,149 @@ test('a page of more that arrives after the list has changed is left out', async
   await ticks();
   assert.strictEqual(root.querySelector('[data-kind="notes"]').getAttribute('aria-selected'), 'true');
   assert.strictEqual(root.querySelectorAll('.items-row').length, 2);
+});
+
+const PHOTOS = Object.assign({}, SAMPLE_LIST, {
+  kind: 'photos',
+  sub_counts: { all: 4, devices: 4, folders: 0, imported: 0 },
+  total_matching: 4,
+  has_more: true,
+  items: ['ridge', 'creek'].map((name) => ({
+    id: name, kind: 'photos', sub: 'devices', title: name, source_kind: 'device', source_label: 'Photos', day: '20261201', time: '14:04', media_url: `/${name}.jpg`,
+  })),
+});
+const MORE_PHOTOS = Object.assign({}, PHOTOS, {
+  has_more: false,
+  items: ['meadow', 'summit'].map((name) => Object.assign({}, PHOTOS.items[0], { id: name, title: name })),
+});
+
+// The photos tab with its second page loaded and the page scrolled down.
+async function photosPage(search) {
+  const root = page(search);
+  const seen = { focused: [], scrolled: [] };
+  const { createElement } = globalThis.document;
+  globalThis.document.createElement = (tag) => {
+    const node = createElement(tag);
+    node.focus = () => seen.focused.push(node.getAttribute('data-item-id'));
+    return node;
+  };
+  globalThis.scrollTo = (_, y) => seen.scrolled.push(y);
+  const ctx = viewCtx((url) => {
+    if (isList(url)) return url.includes('offset=') ? MORE_PHOTOS : PHOTOS;
+    return Object.assign({}, PHOTOS.items[0], { id: new URL(url, 'https://journal.example').searchParams.get('id') });
+  });
+  items.mount(ctx);
+  await ticks();
+  root.querySelector('.items-more-btn').click();
+  await ticks();
+  const tile = (id) => root.querySelector(`[data-item-id="${id}"]`);
+  return { root, ctx, seen, tile, lists: () => ctx.asked.filter(isList).length };
+}
+
+test('closing a photo and going back both return to it in the list as it was', async () => {
+  for (const leave of ['close', 'back']) {
+    globalThis.scrollY = 2400;
+    const { root, ctx, seen, tile, lists } = await photosPage('?kind=photos');
+    const read = lists();
+    tile('summit').click();
+    await ticks();
+    assert.strictEqual(ctx.entries.length, 2, 'opening is one step');
+    assert.ok(globalThis.location.search.includes('item=summit'));
+    assert.ok(root.querySelector('.items-inspector'));
+
+    globalThis.scrollY = 0;
+    if (leave === 'close') root.querySelector('.items-inspector').querySelector('.items-btn').click();
+    else globalThis.history.back();
+    await ticks();
+    assert.ok(!root.querySelector('.items-inspector'), leave);
+    assert.strictEqual(globalThis.location.search, '?kind=photos', leave);
+    assert.strictEqual(root.querySelectorAll('.items-tile').length, 4, 'all that was loaded is still there');
+    assert.strictEqual(lists(), read, 'the list is not read again');
+    assert.deepStrictEqual(seen.scrolled, [2400], leave);
+    assert.deepStrictEqual(seen.focused, ['summit'], leave);
+
+    globalThis.history.forward();
+    await ticks();
+    assert.ok(root.querySelector('.items-inspector'), 'forward opens it again');
+    globalThis.history.back();
+    await ticks();
+    assert.ok(!root.querySelector('.items-inspector'));
+  }
+  delete globalThis.scrollY;
+  delete globalThis.scrollTo;
+});
+
+test('going from one open photo to another is no extra step back', async () => {
+  const { root, ctx, seen, tile } = await photosPage('?kind=photos');
+  tile('ridge').click();
+  await ticks();
+  tile('meadow').click();
+  await ticks();
+  assert.strictEqual(tile('meadow').getAttribute('aria-selected'), 'true');
+  assert.strictEqual(ctx.entries.length, 2);
+  globalThis.history.back();
+  await ticks();
+  assert.ok(!root.querySelector('.items-inspector'));
+  assert.deepStrictEqual(seen.focused, ['meadow']);
+});
+
+test('closing an item the page was opened on leaves nothing to go back over', async () => {
+  const { root, ctx, seen } = await photosPage('?kind=photos&item=creek');
+  root.querySelector('.items-inspector').querySelector('.items-btn').click();
+  await ticks();
+  assert.ok(!root.querySelector('.items-inspector'));
+  assert.deepStrictEqual(ctx.entries, ['/app/items/?kind=photos']);
+  assert.deepStrictEqual(seen.focused, ['creek']);
+});
+
+test('going back from a row beside its reader shows what was there before', async () => {
+  const root = page();
+  const ctx = viewCtx((url) => (isList(url) ? SAMPLE_LIST : SAMPLE_DETAIL));
+  items.mount(ctx);
+  await ticks();
+  const selected = () => root.querySelectorAll('.items-row').map((row) => row.getAttribute('aria-selected'));
+  assert.deepStrictEqual(selected(), ['true', 'false']);
+  root.querySelectorAll('.items-row')[1].click();
+  await ticks();
+  assert.deepStrictEqual(selected(), ['false', 'true']);
+  globalThis.history.back();
+  await ticks();
+  assert.deepStrictEqual(selected(), ['true', 'false']);
+  assert.strictEqual(ctx.asked.filter(isList).length, 1);
+});
+
+test('a photo says where it is from only beside photos from elsewhere', () => {
+  const meta = (list) => draw({
+    state: items.stateFromSearch('?kind=photos'),
+    listStatus: 'ready',
+    payload: PHOTOS,
+    items: list,
+    selectedId: null,
+    detail: { status: 'idle', id: null, data: null },
+  }).root.querySelectorAll('.items-tile-meta').map((node) => node.textContent);
+  meta(PHOTOS.items).forEach((text) => assert.ok(!text.includes('Photos'), text));
+  const other = Object.assign({}, PHOTOS.items[1], { source_label: 'Cedar Creek' });
+  const mixed = meta([PHOTOS.items[0], other]);
+  assert.ok(mixed[0].includes('Photos') && mixed[1].includes('Cedar Creek'), mixed.join());
+});
+
+test('the text in a screenshot waits in a fold, which stays as the owner left it', async () => {
+  const shot = Object.assign({}, PHOTOS.items[0], {
+    id: 'shot', kind: 'screenshots', caption_markdown: '- one\n- two', caption_source: 'screen_text',
+  });
+  const root = page('?kind=screenshots&item=shot');
+  const list = Object.assign({}, PHOTOS, { kind: 'screenshots', items: [shot] });
+  const ctx = viewCtx((url) => (isList(url) ? list : shot));
+  items.mount(ctx);
+  await ticks();
+  const fold = () => root.querySelector('.items-screen-text');
+  assert.strictEqual(fold().open, false);
+  assert.ok(fold().querySelector('.items-prose'));
+  fold().open = true;
+  fold().fire('toggle');
+  root.querySelector('.items-more-btn').click();
+  await ticks();
+  assert.strictEqual(fold().open, true);
 });
 
 test('what it needs to open is the list it then asks for', async () => {

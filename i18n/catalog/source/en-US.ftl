@@ -29635,7 +29635,7 @@ journal.window.items.reader.choose = choose an item to read it here.
 
 journal.window.items.reader.ai.description = generated description
 
-journal.window.items.reader.screen.text = screen text
+journal.window.items.reader.screen.text = text in this screenshot
 
 journal.window.items.reader.no.description = no description saved for this image yet.
 

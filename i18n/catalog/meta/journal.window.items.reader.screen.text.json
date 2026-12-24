@@ -1,6 +1,6 @@
 {
-  "description": "Provenance label above extracted OCR screen text for a screenshot.",
-  "context": "Journal window, items view. Image inspector provenance label.",
+  "description": "Heading of a closed section that holds every word found in a screenshot. Opening it shows the words.",
+  "context": "Journal window, items view. Below an opened screenshot.",
   "bundles": [
     "journal-window"
   ],
