@@ -2896,7 +2896,8 @@ window.SolViews.register('thinking', (() => {
     return normalizedThinkingRuns(payload).some((run) => run.status === 'running');
   }
 
-  function loadThinkingRuns(route, force = false) {
+  // `again` is the page back on what it shows already.
+  function loadThinkingRuns(route, force = false, again = false) {
     if (!route || route.kind !== 'runs') return;
     const key = thinkingCacheKey('day', {day: route.day, facet: state.runsFacet});
     updateThinkingRunsDayControls(route);
@@ -2914,15 +2915,16 @@ window.SolViews.register('thinking', (() => {
     }
     // The same day read again keeps its list until the answer is in.
     const drawn = state.runsDrawn?.key === key ? state.runsDrawn.payload : null;
-    if (drawn) renderThinkingRunsDay(drawn, route);
-    else renderThinkingRunsLoading();
+    if (!drawn) renderThinkingRunsLoading();
+    else if (!again) renderThinkingRunsDay(drawn, route);
     loadThinkingRequest(
       'day',
       key,
       () => ctx.read(thinkingDayUrl(route.day, state.runsFacetExplicit ? state.runsFacet : '')),
       (payload) => {
         if (drawn) setThinkingStatus('thinkingRunsStatus', '');
-        renderThinkingRunsDay(payload, route);
+        // Drawn anew, the list takes the owner's place in it away.
+        if (!again || JSON.stringify(payload) !== JSON.stringify(drawn)) renderThinkingRunsDay(payload, route);
         state.runsDrawn = {key, payload};
         loadThinkingUpdatedDays();
       },
@@ -8808,7 +8810,7 @@ window.SolViews.register('thinking', (() => {
     ];
     if (unfinished || !$('thinkingDevicesInvite')?.hidden) reads.push(refreshDevicesInvite());
     const route = parseThinkingHash();
-    if (route && !state.runsInFlight.day) loadThinkingRuns(currentThinkingRunsRoute(route), true);
+    if (route && !state.runsInFlight.day) loadThinkingRuns(currentThinkingRunsRoute(route), true, true);
     // A run that has ended doesn't change.
     if (route?.useId && !state.runsInFlight.run && !readThinkingCache('run', thinkingCacheKey('run', {useId: route.useId}))) loadThinkingRun(route);
     const failed = (await Promise.allSettled(reads)).find(({reason}) => reason && !reason.missed);

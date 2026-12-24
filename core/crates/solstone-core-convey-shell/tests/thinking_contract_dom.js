@@ -5705,6 +5705,26 @@ module.exports = async function thinkingContractCases(crateDir) {
     assert.ok(p.byId('thinkingRunsStatus').textContent !== couldnt, 'until the next answer');
   });
 
+  await test('a day that reads the same when the page is back isn\'t drawn again, and one that changed is', async () => {
+    const day = runsDay();
+    const p = await boot(env, `/app/thinking/#runs/${RUN_DAY}`, { overrides: { [`GET ${at(`talents/${RUN_DAY}`)}`]: () => clone(day) } });
+    await run(p, 1000);
+    const list = p.byId('thinkingRunsContent');
+    const back = async () => {
+      const asked = p.calls.filter((call) => call.url.startsWith(at('talents/'))).length;
+      p.lose();
+      p.link();
+      await run(p, 9000);
+      assert.ok(p.calls.filter((call) => call.url.startsWith(at('talents/'))).length > asked, 'the day is read again');
+    };
+    const drawn = [...list.children];
+    await back();
+    assert.ok(drawn.length && drawn.every((el, i) => list.children[i] === el), 'the same list stays');
+    day.uses.push({ ...day.uses[0], id: 'use-2' });
+    await back();
+    assert.ok(!drawn.some((el) => [...list.children].includes(el)), 'a new run is shown');
+  });
+
   await test('an availability that answers for a model no longer picked isn\'t shown for the new one', async () => {
     const p = await boot(env, '/app/thinking/#local-setup', { phase: 'none', overrides: notInstalled });
     const select = p.byId('localModelSelect');
