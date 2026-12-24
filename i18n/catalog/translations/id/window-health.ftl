@@ -236,7 +236,7 @@ journal.window.export.mode.light.label = tanpa media yang sudah diproses
 
 journal.window.export.mode.light.restore = Anda tidak dapat memutar atau memproses ulang audio dan video yang tidak disertakan kecuali Anda juga menyimpannya di cadangan.
 
-journal.window.export.mode.light.summary = menyimpan setiap transkrip, ringkasan, entitas, faset, foto, file asli impor yang disimpan, impor nonmedia, rekaman yang belum diproses atau gagal, serta pengaturan dan kredensial Anda.
+journal.window.export.mode.light.summary = salinan ini menyimpan setiap transkrip, ringkasan, entitas, faset, foto, file asli impor yang disimpan, impor nonmedia, rekaman yang belum diproses atau gagal, serta pengaturan dan kredensial Anda.
 
 journal.window.export.mode.needs.space = perlu ruang lebih
 
@@ -792,7 +792,7 @@ journal.window.health.heading.status.state.couldn.t.be.loaded = status tidak dap
 
 journal.window.health.history.caught.up.since = riwayat sudah terkini, mundur hingga { $day }
 
-journal.window.health.history.cost.consent = menyelesaikan { $recordings } segmen lama, { $day_outputs } output harian, dan { $activities } aktivitas menggunakan model pilihan Anda dan dapat menambah biaya dari penyedia Anda. pekerjaan hari ini didahulukan.
+journal.window.health.history.cost.consent = penyelesaian { $recordings } segmen lama, { $day_outputs } output harian, dan { $activities } aktivitas menggunakan model pilihan Anda dan dapat menambah biaya dari penyedia Anda. pekerjaan hari ini didahulukan.
 
 journal.window.health.history.rate.hourly = sekitar { $rate } per jam
 
