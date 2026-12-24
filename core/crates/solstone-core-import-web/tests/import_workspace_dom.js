@@ -683,7 +683,7 @@ async function runAddZipToWaitingImport() {
       },
     });
     vm.runInContext(workspace.slice(workspace.indexOf('const SHA256_K ='), workspace.indexOf('async function sha256HexForChunk')), context);
-    for (const name of ['addZipToWaitingImport', 'refusedToAdd', 'resumableUploadError', 'importErrorMessage',
+    for (const name of ['addedItem', 'addZipToWaitingImport', 'refusedToAdd', 'resumableUploadError', 'importErrorMessage',
       'transferCopy', 'formatHandoffSize', 'formatTransferSize', 'uploadBrowserFileResumable', 'advanceHasherOverFileRange',
       'reconcileHasherToOffset', 'sha256HexForChunk', 'readLocalResumeIndex', 'writeLocalResumeIndex',
       'saveLocalResumeState', 'clearLocalResumeByClientItem', 'readLocalResumeState', 'markLocalResumePaused']) {
@@ -691,7 +691,7 @@ async function runAddZipToWaitingImport() {
     }
     vm.runInContext(`
       const RESUMABLE_STORAGE_PREFIX = 'test:', RESUMABLE_ITEM_INDEX_KEY = 'index';
-      const transferStripItems = new Map(), localBrowserUploads = new Map();
+      const transferStripItems = new Map(), localBrowserUploads = new Map(), addedItems = new Map();
       let pendingFileUploads = 0;
       resumableUploadConfig = {thresholdBytes: 131072, chunkBytes: 65536, maxFileBytes: 262144};
     `, context);
@@ -711,73 +711,152 @@ async function runAddZipToWaitingImport() {
   }
 }
 
+// One waiting import, the page's own upload, and a journal that answers as each case says.
+function addZipPage(journal) {
+  const importId = '20261029_120000';
+  const storage = new Map();
+  const calls = [];
+  let items = 0;
+  const page = { importId, next: '20261029_120500', calls, still: true, returns: [], of: kind => calls.filter(call => call.kind === kind) };
+  const context = makeContext({
+    AbortController, Uint8Array, importId, onProgress() {},
+    crypto: { randomUUID: () => `item-${items += 1}` },
+    window: {
+      crypto: require('node:crypto').webcrypto,
+      setTimeout: (run) => { setImmediate(run); return 1; },
+      clearTimeout() {},
+      solContinuity: { visit: () => () => page.still },
+      localStorage: {
+        getItem: key => storage.get(key) ?? null,
+        setItem: (key, value) => storage.set(key, value),
+        removeItem: key => storage.delete(key),
+      },
+    },
+    renderTransferStrip() {}, renderHandoffTray() {},
+    async fetch(url, init = {}) {
+      const body = typeof init.body === 'string' ? JSON.parse(init.body) : null;
+      const kind = url.includes('client_item_id=') ? 'look'
+        : url.endsWith('/commit') ? 'commit'
+          : init.method === 'PUT' ? 'part'
+            : url.endsWith('/uploads') ? 'create'
+              : url.includes('/uploads/') ? 'resync' : 'detail';
+      calls.push({ kind, url, body });
+      const given = await journal[kind]?.(page, calls.filter(call => call.kind === kind).length, body);
+      if (given) return given;
+      if (kind === 'create') return Response.json({ upload_id: `up-${body.client_item_id}`, next_offset: 0, chunk_bytes: 65536 }, { status: 201 });
+      if (kind === 'part') return Response.json({ next_offset: 3 });
+      if (kind === 'resync') return Response.json({ next_offset: 3, chunk_bytes: 65536 });
+      if (kind === 'commit') return Response.json({ timestamp: page.next });
+      if (kind === 'look') return Response.json({ imports: [] });
+      throw new Error(`unexpected ${url}`);
+    },
+  });
+  vm.runInContext(workspace.slice(workspace.indexOf('const SHA256_K ='), workspace.indexOf('async function sha256HexForChunk')), context);
+  for (const helper of ['addedItem', 'addZipToWaitingImport', 'refusedToAdd', 'resumableUploadError', 'importErrorMessage', 'sleepAbortable',
+    'transferCopy', 'formatHandoffSize', 'formatTransferSize', 'uploadBrowserFileResumable', 'advanceHasherOverFileRange',
+    'reconcileHasherToOffset', 'sha256HexForChunk', 'readLocalResumeIndex', 'writeLocalResumeIndex',
+    'saveLocalResumeState', 'clearLocalResumeByClientItem', 'readLocalResumeState', 'markLocalResumePaused']) {
+    vm.runInContext(functionSource(workspace, helper), context);
+  }
+  vm.runInContext(`
+    const RESUMABLE_STORAGE_PREFIX = 'test:', RESUMABLE_ITEM_INDEX_KEY = 'index', RESUMABLE_RETRY_MS = [1, 1, 1, 1];
+    const transferStripItems = new Map(), localBrowserUploads = new Map(), addedItems = new Map();
+    let pendingFileUploads = 0;
+    resumableUploadConfig = {thresholdBytes: 131072, chunkBytes: 65536, maxFileBytes: 262144};
+  `, context);
+  page.context = context;
+  // Each press picks the file anew, as a picker does.
+  page.add = (content = 'zip', name = 'two.zip') => {
+    context.file = new File([Buffer.from(content)], name, { lastModified: 1000 });
+    return vm.runInContext('addZipToWaitingImport(file, importId, onProgress)', context);
+  };
+  return page;
+}
+
 // What the page says of an added ZIP is only what the journal showed. The import that took the
 // waiting one's place is found by the upload's own item, and nothing is sent that a look can answer.
 async function runAddZipWithoutAnAnswer() {
-  const importId = '20261029_120000';
-  const next = '20261029_120500';
   const lost = () => { throw new TypeError('Failed to fetch'); };
+  const done = page => Response.json({ timestamp: page.next });
   const gone = () => Response.json({ error: 'gone', reason_code: 'upload_not_found' }, { status: 404 });
-  const down = () => new Response('', { status: 503 });
+  const away = status => () => new Response('', { status });
   const torn = () => new Response('{"timest', { status: 200 });
   const refusal = () => Response.json({ error: 'nothing in it matches', reason_code: 'add_none_wanted' }, { status: 409 });
+  const reason = () => Response.json({ error: 'the journal is being moved', reason_code: 'journal_busy' }, { status: 503 });
   for (const [name, replies, held, commits, looks, says] of [
     ['every answer lost, and it is in', [lost], true, 4, 1, null],
     ['every answer lost, and it is not there', [lost], false, 4, 1, /unsettled: unconfirmed/],
-    ['one answer lost, then done', [lost, () => Response.json({ timestamp: next })], true, 2, 0, null],
+    ['one answer lost, then done', [lost, done], true, 2, 0, null],
     ['one answer lost, then refused', [lost, refusal], false, 2, 0, /nothing in it matches/],
     ['one answer lost, and then the upload is gone', [lost, gone], false, 2, 1, /unsettled: unconfirmed/],
-    ['the journal was away, and then the upload is gone', [down, gone], false, 2, 1, /unsettled: unconfirmed/],
+    ['the journal was away, and then the upload is gone', [away(503), gone], false, 2, 1, /unsettled: unconfirmed/],
+    ['away each time, 502', [away(502)], false, 4, 1, /unsettled: unconfirmed/],
+    ['away each time, 503', [away(503)], false, 4, 1, /unsettled: unconfirmed/],
+    ['away each time, 504, and it is in', [away(504)], true, 4, 1, null],
+    ['away each time, with a reason', [reason], false, 4, 1, /the journal is being moved/],
     ['the upload is gone at the first try', [gone], false, 1, 1, /no longer open/],
     ['an answer that broke off, and it is in', [torn], true, 1, 1, null],
     ['an answer that broke off, and it is not there', [torn], false, 1, 1, /unsettled: unconfirmed/],
   ]) {
-    const sent = [];
-    const looked = [];
-    const storage = new Map();
-    const context = makeContext({
-      AbortController, Uint8Array, file: new File([Buffer.from('zip')], 'two.zip', { lastModified: 1000 }), importId, onProgress() {},
-      crypto: { randomUUID: () => 'added-item' },
-      window: { crypto: require('node:crypto').webcrypto, setTimeout: (run) => { setImmediate(run); return 1; }, clearTimeout() {}, localStorage: {
-        getItem: key => storage.get(key) ?? null,
-        setItem: (key, value) => storage.set(key, value),
-        removeItem: key => storage.delete(key),
-      } },
-      renderTransferStrip() {}, renderHandoffTray() {},
-      async fetch(url, init = {}) {
-        if (url.endsWith('/uploads')) return Response.json({ upload_id: 'current', next_offset: 0, chunk_bytes: 65536 }, { status: 201 });
-        if (init.method === 'PUT') return Response.json({ next_offset: 3 });
-        if (url.endsWith('/current/commit')) {
-          sent.push(url);
-          return replies[Math.min(sent.length, replies.length) - 1]();
-        }
-        if (url.includes('client_item_id=')) {
-          looked.push(url);
-          return Response.json({ imports: held ? [{ timestamp: next, client_item_id: 'added-item' }] : [] });
-        }
-        assert.ok(held && url.endsWith(`/${next}`), url);
-        return Response.json({ timestamp: next, import_json: { client_item_id: 'added-item', file_path: 'imports/made-up.zip', replaces: importId } });
-      },
+    const page = addZipPage({
+      commit: (p, nth) => replies[Math.min(nth, replies.length) - 1](p),
+      look: p => held && Response.json({ imports: [{ timestamp: p.next, client_item_id: 'item-1' }] }),
+      detail: p => Response.json({ timestamp: p.next, import_json: { client_item_id: 'item-1', file_path: 'imports/made-up.zip', replaces: p.importId } }),
     });
-    vm.runInContext(workspace.slice(workspace.indexOf('const SHA256_K ='), workspace.indexOf('async function sha256HexForChunk')), context);
-    for (const helper of ['addZipToWaitingImport', 'refusedToAdd', 'resumableUploadError', 'importErrorMessage', 'sleepAbortable',
-      'transferCopy', 'formatHandoffSize', 'formatTransferSize', 'uploadBrowserFileResumable', 'advanceHasherOverFileRange',
-      'reconcileHasherToOffset', 'sha256HexForChunk', 'readLocalResumeIndex', 'writeLocalResumeIndex',
-      'saveLocalResumeState', 'clearLocalResumeByClientItem', 'readLocalResumeState', 'markLocalResumePaused']) {
-      vm.runInContext(functionSource(workspace, helper), context);
-    }
-    vm.runInContext(`
-      const RESUMABLE_STORAGE_PREFIX = 'test:', RESUMABLE_ITEM_INDEX_KEY = 'index', RESUMABLE_RETRY_MS = [1, 1, 1, 1];
-      const transferStripItems = new Map(), localBrowserUploads = new Map();
-      let pendingFileUploads = 0;
-      resumableUploadConfig = {thresholdBytes: 131072, chunkBytes: 65536, maxFileBytes: 262144};
-    `, context);
-    const added = vm.runInContext('addZipToWaitingImport(file, importId, onProgress)', context);
-    if (says) await assert.rejects(added, says, name);
-    else assert.strictEqual(await added, next, name);
-    assert.deepStrictEqual([sent.length, looked.length], [commits, looks], name);
+    if (says) await assert.rejects(page.add(), says, name);
+    else assert.strictEqual(await page.add(), page.next, name);
+    assert.deepStrictEqual([page.of('commit').length, page.of('look').length], [commits, looks], name);
     cases += 1;
   }
+
+  // A browser's own words for a lost request aren't the owner's.
+  const cut = addZipPage({ create: lost });
+  await assert.rejects(cut.add(), error => /Failed to save import/.test(error.message) && !/fetch/.test(error.message));
+
+  // The PIN is needed once the file is up: no commit. The same file picked again goes on from there.
+  const locked = addZipPage({ part: page => { page.still = false; } });
+  await assert.rejects(locked.add(), /unsettled: not_sent/);
+  assert.strictEqual(locked.of('commit').length, 0, 'nothing is committed behind the PIN');
+  locked.still = true;
+  assert.strictEqual(await locked.add(), locked.next);
+  assert.deepStrictEqual(['create', 'part', 'resync', 'commit'].map(kind => locked.of(kind).length), [1, 1, 1, 1], 'nothing goes up twice');
+
+  // Nobody knew, and it went through after all: the same file again finds the import it made.
+  const late = addZipPage({
+    commit: lost,
+    resync: gone,
+    create: (page, nth, body) => nth === 2 && Response.json({ status: 'already_staged', save_response: { timestamp: page.next, client_item_id: body.client_item_id } }),
+  });
+  await assert.rejects(late.add(), /unsettled: unconfirmed/);
+  assert.strictEqual(await late.add(), late.next);
+  assert.deepStrictEqual(late.of('create').map(call => call.body.client_item_id), ['item-1', 'item-1']);
+  assert.strictEqual(late.of('part').length, 1, 'nothing goes up twice');
+
+  // Another file is another item, also with the same name, size and date.
+  for (const [content, name] of [['zap', 'two.zip'], ['zip', 'three.zip']]) {
+    const other = addZipPage({ commit: (page, nth) => (nth <= 4 ? lost() : null) });
+    await assert.rejects(other.add(), /unsettled: unconfirmed/);
+    assert.strictEqual(await other.add(content, name), other.next);
+    assert.deepStrictEqual(other.of('create').map(call => call.body.client_item_id), ['item-1', 'item-2'], name);
+    assert.strictEqual(other.of('part').length, 2);
+  }
+
+  // The lock comes while the commit is out: it isn't sent again, and nothing is looked for before the PIN.
+  let open = null;
+  const out = addZipPage({
+    commit: page => { page.still = false; page.context.window.solDashboardLock = { pinNeeded: true }; return lost(); },
+    look: page => Response.json({ imports: [{ timestamp: page.next, client_item_id: 'item-1' }] }),
+    detail: page => Response.json({ timestamp: page.next, import_json: { client_item_id: 'item-1', file_path: 'imports/made-up.zip' } }),
+  });
+  vm.runInContext('ctx.onReturn = fn => { returnTold = fn; return () => { returnTold = null; }; }; var returnTold = null;', out.context);
+  const adding = out.add().then(next => { open = next; });
+  for (let turn = 0; turn < 50; turn += 1) await new Promise(setImmediate);
+  assert.deepStrictEqual([out.of('commit').length, out.of('look').length, open], [1, 0, null], 'behind the PIN');
+  out.context.window.solDashboardLock.pinNeeded = false;
+  vm.runInContext('returnTold()', out.context);
+  await adding;
+  assert.deepStrictEqual([out.of('commit').length, out.of('look').length, open], [1, 1, out.next]);
+  cases += 6;
 }
 
 async function runQuickSaveFailureReadsOnce() {

@@ -1229,7 +1229,7 @@ fn compatible_importers_for(
 /// Shared staging pipeline for both `/app/import/api/save` (`Incoming::File`) and
 /// `/app/import/api/uploads/{id}/commit`, ensuring identical refusal order, deduplication,
 /// source detection, timestamp placement, and `import.json` creation. The caller holds the
-/// item's turn (`start_lock::item_turn`).
+/// item's turn (`start_lock::item_turn`), or for an added ZIP the start lock of the import it is for.
 pub(crate) fn stage_verified_upload_file(
     state: &AppState,
     input: VerifiedFileStageInput,

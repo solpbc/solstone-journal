@@ -1632,7 +1632,7 @@
         + (flow.discardError ? `<p role="alert" class="import-discard-error">${escapeHtml(flow.discardError)}</p>` : '')
         + `<div class="import-action-row">`
         + `<button type="button" class="import-secondary-btn" data-discard-cancel>${escapeHtml(strings.discard_cancel)}</button>`
-        + `<button type="button" class="import-danger-btn" data-discard-confirm${flow.discardInFlight ? ' aria-disabled="true"' : ''}>${escapeHtml(strings.discard_confirm)}</button>`
+        + `<button type="button" class="import-danger-btn" data-discard-confirm${flow.discardInFlight || flow.adding ? ' aria-disabled="true"' : ''}>${escapeHtml(strings.discard_confirm)}</button>`
         + `</div></div>`;
       if (flow.lastDiscardHtml === nextDiscardHtml) return;
       flow.lastDiscardHtml = nextDiscardHtml;
@@ -1662,7 +1662,8 @@
     }
 
     async function confirmDiscard() {
-      if (!current() || flow.discardInFlight) return;
+      // A ZIP being added may take this import's place: the owner would discard only the old one.
+      if (!current() || flow.discardInFlight || flow.adding) return;
       flow.discardInFlight = true;
       flow.discardError = '';
       flow.controller?.abort?.();

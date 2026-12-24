@@ -7433,7 +7433,7 @@ async function uploadBrowserFileResumable(file, options = {}) {
   };
   // Each file selection receives a new item ID. Only a submission verified
   // against the complete file can name a checkpoint from another selection.
-  let clientItemId = submission?.clientItemId || importDraft[options.clientItemIdKey] || crypto.randomUUID();
+  let clientItemId = submission?.clientItemId || options.item?.id || importDraft[options.clientItemIdKey] || crypto.randomUUID();
   const checkpointKey = () => submission?.fingerprintKey || RESUMABLE_STORAGE_PREFIX + 'selection:' + clientItemId;
   let fingerprintKey = checkpointKey();
   const stored = readLocalResumeState(fingerprintKey);
@@ -7506,7 +7506,7 @@ async function uploadBrowserFileResumable(file, options = {}) {
           }
         } else if (resyncResp.status === 404) {
           clearLocalResumeByClientItem(clientItemId);
-          clientItemId = submission?.clientItemId || crypto.randomUUID();
+          clientItemId = submission?.clientItemId || options.item?.id || crypto.randomUUID();
           fingerprintKey = checkpointKey();
           if (!submission && options.clientItemIdKey && importDraft[options.clientItemIdKey] === stored.clientItemId) {
             importDraft[options.clientItemIdKey] = clientItemId;
@@ -7729,6 +7729,7 @@ async function uploadBrowserFileResumable(file, options = {}) {
         shaState: hasher.snapshot(),
         activeTabBeatAt: Date.now(),
       });
+      if (options.item) options.item.sent = hasher.snapshot();
     }
 
     updateLocalStrip(uploadId, file.size, 'checking');
@@ -7759,8 +7760,9 @@ async function uploadBrowserFileResumable(file, options = {}) {
         await sleepAbortable(RESUMABLE_RETRY_MS[attempt], abortCtl.signal);
         continue;
       }
-      if ((commitResp.status === 502 || commitResp.status === 503 || commitResp.status === 504) && attempt < 3) {
+      if (commitResp.status === 502 || commitResp.status === 503 || commitResp.status === 504) {
         unanswered = true;
+        if (attempt === 3) break;
         await sleepAbortable(RESUMABLE_RETRY_MS[attempt], abortCtl.signal);
         continue;
       }
@@ -7783,8 +7785,10 @@ async function uploadBrowserFileResumable(file, options = {}) {
           renderTransferStrip();
           renderHandoffTray();
         }
-        // Gone after a commit without an answer: that one may have gone through.
-        if (!commitResp || commitResp.ok || (unanswered && commitResp.status === 404)) {
+        // Without an answer to a commit nobody knows, also when the upload is gone after it. Only a
+        // reason the journal gives says more.
+        const open = commitResp?.status === 404 || (commitResp?.status >= 502 && !commitData?.reason_code);
+        if (!commitResp || commitResp.ok || (unanswered && open)) {
           throw new Error(window.SolWrites.unsettledText('unconfirmed'));
         }
         throw resumableUploadError(commitResp.status, commitData || {}, file.size);
@@ -9604,17 +9608,35 @@ function navigateAfterDiscard() {
   leaveDetailFor('/app/import/');
 }
 
+// What was sent for an import, by the file. The same file picked again, after a
+// lock or without an answer, goes on as the same item, so the journal knows what
+// it has of it. The same name isn't enough: what was sent is compared.
+const addedItems = new Map();
+async function addedItem(file, importId) {
+  const picked = JSON.stringify([importId, file.name, file.size, file.lastModified]);
+  let item = addedItems.get(picked);
+  const sent = item?.sent && JsSha256.restore(item.sent);
+  const again = sent && await reconcileHasherToOffset(new JsSha256(), file, sent.totalBytes, resumableUploadConfig?.chunkBytes || 4 * 1024 * 1024);
+  if (!again || again.finalizeHex() !== sent.finalizeHex()) item = { id: crypto.randomUUID() };
+  addedItems.set(picked, item);
+  return item;
+}
+
 // Adds one more ZIP of a split export to an import waiting for review. The
 // journal answers with the import that takes its place.
 async function addZipToWaitingImport(file, importId, onProgress) {
-  const { data } = await uploadBrowserFileResumable(file, {
+  const still = window.solContinuity.visit();
+  const failed = window.JournalI18n.render('journal.window.import.window.explanation.failed.to.save.import');
+  const { data } = await addedItem(file, importId).then(item => uploadBrowserFileResumable(file, {
     addsTo: importId,
+    item,
+    still,
     sourceHint: 'facebook',
     onProgress: (phase, sent, total) => onProgress(phase === 'checking' ? '' : transferCopy('detail.progress', [
       ['filename', file.name], ['sent', formatTransferSize(sent)], ['total', formatTransferSize(total)],
       ['percent', String(total > 0 ? Math.min(100, Math.floor((sent / total) * 100)) : 0)],
     ])),
-  });
+  })).catch(error => { throw error?.cancelled ? error : new Error(importFailureText(error, failed)); });
   const next = String(data?.timestamp || data?.import_id || '');
   if (!/^[0-9]{8}_[0-9]{6}$/.test(next)) {
     throw new Error(window.JournalI18n.render('journal.window.import.window.explanation.failed.to.save.import'));

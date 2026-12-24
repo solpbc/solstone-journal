@@ -502,6 +502,12 @@ module.exports = async function savedStartCases(crateDir) {
     button.onclick();
     assert.strictEqual(picker.opened, 1, 'one ZIP at a time');
     assert.ok(!h.calls.some(c => c.url.endsWith('/start')), 'nothing starts while a ZIP is being added');
+    // Nor is the import discarded: the one that takes its place would stay.
+    h.q('data-saved-start-discard-trigger').onclick();
+    assert.match(h.q('data-saved-start-discard').innerHTML, /data-discard-confirm aria-disabled="true"/);
+    await h.q('data-discard-confirm')?.onclick?.();
+    assert.ok(!h.calls.some(c => c.method === 'DELETE' || /discard/.test(c.url)), 'nothing is discarded while a ZIP is being added');
+    h.q('data-discard-cancel')?.onclick?.();
     finish.onProgress('two.zip, 50%');
     assert.strictEqual(h.q('data-add-zip-status').textContent, 'two.zip, 50%');
     finish.onProgress('');
