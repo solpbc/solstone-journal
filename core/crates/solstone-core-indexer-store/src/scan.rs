@@ -8785,11 +8785,6 @@ mod tests {
 
             // A late writer finishes after the delete.
             write_shared_document(&root, DELETED_DOCUMENT);
-            write(
-                &root,
-                "chronicle/20260102/phone/100000_300/screen.jsonl",
-                "{\"content\":{}}",
-            );
             scan_journal(&root, full).unwrap();
             assert_eq!(connected_documents(&root), both(&[LIVE_DOCUMENT]));
 

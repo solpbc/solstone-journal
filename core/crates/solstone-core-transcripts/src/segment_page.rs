@@ -2848,6 +2848,12 @@ mod tests {
         .unwrap();
         assert_eq!(left.entries, plain.entries[..1]);
         assert_ne!(left.version, plain.version);
+
+        // The owner's own read shows a line that isn't a row as it is stored.
+        fs::write(segment.join("body.jsonl"), "{\"id\":\"cut").unwrap();
+        let damaged = read_segment_transcript_page(&segments[0], None, None, None).unwrap();
+        assert_eq!(damaged.entries.len(), 1);
+        assert_eq!(damaged.entries[0].text, "{\"id\":\"cut");
     }
 
     #[test]
