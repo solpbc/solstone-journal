@@ -2859,7 +2859,7 @@ journal.window.health.history.caught.up.since = history caught up back to { $day
 
 journal.window.health.history.cost.consent = finishing { $recordings } older segments, { $day_outputs } daily outputs and { $activities } activities uses your chosen model and may add charges from your provider. today's work goes first.
 
-journal.window.health.history.left.excluded = imports, set-aside items and the last week aren't counted.
+journal.window.health.history.left.excluded = these counts leave out imports, set-aside items and the last week.
 
 journal.window.health.history.left.outputs = { $quantity ->
         [one] { $count } daily output left
@@ -3169,7 +3169,7 @@ journal.window.health.work.hold.files.aside = { $quantity ->
         [one] { $count } file can't be processed, and trying again won't help.
        *[other] { $days_quantity ->
             [one] { $count } files from { $days } day can't be processed, and trying again won't help.
-           *[other] { $count } files over { $days } days can't be processed, and trying again won't help.
+           *[other] { $count } files from { $days } days can't be processed, and trying again won't help.
         }
     }
 
