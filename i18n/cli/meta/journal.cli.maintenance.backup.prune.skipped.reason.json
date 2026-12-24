@@ -1,0 +1,28 @@
+{
+  "description": "Journal maintenance command: backup prune skipped, with the reason's code.",
+  "context": "Journal maintenance command: backup prune skipped. $reason is a code for a log, not a sentence.",
+  "bundles": [
+    "journal-cli"
+  ],
+  "arguments": [
+    {
+      "name": "reason",
+      "type": "string"
+    }
+  ],
+  "format_intent": "text",
+  "source_revision": "cabbe3949f8785e584df8619620f076f24db0529e5105bca66f5ecfb1ffcc1da",
+  "max_length": 80,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-cli"
+  ],
+  "protected_slots": [
+    {
+      "name": "reason_field",
+      "kind": "accepted-input",
+      "value": "reason="
+    }
+  ]
+}

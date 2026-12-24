@@ -276,7 +276,11 @@ m6a6f75726e616c2e636c692e6261636b75702e7061796c6f61642e7265706f7369746f7279 = Mi
 
 m6a6f75726e616c2e636c692e6261636b75702e7061796c6f61642e756e737570706f72746564 = Unsupported backend.
 
+m6a6f75726e616c2e636c692e6261636b75702e7072756e652e62757379 = a backup check or another cleanup is running, so this didn't run. try again later.
+
 m6a6f75726e616c2e636c692e6261636b75702e7072756e652e636f6d706c657465 = Retention prune complete.
+
+m6a6f75726e616c2e636c692e6261636b75702e7072756e652e64616d61676564 = a check found damage in your backup, so cleanup is on hold. get help with this one, and leave the backup as it is until then: don't turn it off or change its destination.
 
 m6a6f75726e616c2e636c692e6261636b75702e7072756e652e64657461696c2e6661696c7572652e72636c6f6e652e756e617661696c61626c65 = Prune failed: the { "rclone" } program isn't available. { "detail=" }{ $detail }
 
@@ -609,6 +613,8 @@ m6a6f75726e616c2e636c692e6261636b75702e72756e2e7061727469616c2e756e636f6e6669726
 m6a6f75726e616c2e636c692e6261636b75702e72756e2e736b6970706564 = Backup skipped (not enabled or not configured).
 
 m6a6f75726e616c2e636c692e6261636b75702e736b69707065642e7475726e696e672e6f6666 = your backup is being turned off and deleted, so this didn't run.
+
+m6a6f75726e616c2e636c692e6261636b75702e737465702e737570706f7274 = get help: { "https://support.solstone.app/" }
 
 m6a6f75726e616c2e636c692e6261636b75702e74656172646f776e2e6261636b75702e6f6e6c792e68656c64 = your backup holds the only copy of some of your media, so no backup changes were made. restore everything from the backup page first, then try again.
 
@@ -8290,6 +8296,8 @@ m6a6f75726e616c2e636c692e6d61696e74656e616e63652e6261636b75702e7072756e652e6f6b 
 m6a6f75726e616c2e636c692e6d61696e74656e616e63652e6261636b75702e7072756e652e706175736564 = backup prune: skipped. backup is paused, so nothing ran. run `{ "solstone journal backup resume" }` to start it again.
 
 m6a6f75726e616c2e636c692e6d61696e74656e616e63652e6261636b75702e7072756e652e736b6970706564 = backup prune: skipped
+
+m6a6f75726e616c2e636c692e6d61696e74656e616e63652e6261636b75702e7072756e652e736b69707065642e726561736f6e = backup prune: skipped { "reason=" }{ $reason }
 
 m6a6f75726e616c2e636c692e6d61696e74656e616e63652e6261636b75702e736b6970706564 = backup: skipped
 

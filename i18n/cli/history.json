@@ -2495,8 +2495,32 @@
       "selector": null
     },
     {
+      "id": "journal.cli.backup.prune.busy",
+      "resource": "m6a6f75726e616c2e636c692e6261636b75702e7072756e652e62757379",
+      "namespace": "journal.cli.backup.prune",
+      "owner": "journal",
+      "tombstone": false,
+      "replacement": null,
+      "format_intent": "text",
+      "arguments": [],
+      "protected_slots": [],
+      "selector": null
+    },
+    {
       "id": "journal.cli.backup.prune.complete",
       "resource": "m6a6f75726e616c2e636c692e6261636b75702e7072756e652e636f6d706c657465",
+      "namespace": "journal.cli.backup.prune",
+      "owner": "journal",
+      "tombstone": false,
+      "replacement": null,
+      "format_intent": "text",
+      "arguments": [],
+      "protected_slots": [],
+      "selector": null
+    },
+    {
+      "id": "journal.cli.backup.prune.damaged",
+      "resource": "m6a6f75726e616c2e636c692e6261636b75702e7072756e652e64616d61676564",
       "namespace": "journal.cli.backup.prune",
       "owner": "journal",
       "tombstone": false,
@@ -5332,6 +5356,24 @@
       "format_intent": "text",
       "arguments": [],
       "protected_slots": [],
+      "selector": null
+    },
+    {
+      "id": "journal.cli.backup.step.support",
+      "resource": "m6a6f75726e616c2e636c692e6261636b75702e737465702e737570706f7274",
+      "namespace": "journal.cli.backup.step",
+      "owner": "journal",
+      "tombstone": false,
+      "replacement": null,
+      "format_intent": "text",
+      "arguments": [],
+      "protected_slots": [
+        {
+          "name": "support_link",
+          "kind": "url",
+          "value": "https://support.solstone.app/"
+        }
+      ],
       "selector": null
     },
     {
@@ -84803,6 +84845,32 @@
       "format_intent": "text",
       "arguments": [],
       "protected_slots": [],
+      "selector": null
+    },
+    {
+      "id": "journal.cli.maintenance.backup.prune.skipped.reason",
+      "resource": "m6a6f75726e616c2e636c692e6d61696e74656e616e63652e6261636b75702e7072756e652e736b69707065642e726561736f6e",
+      "namespace": "journal.cli.maintenance.backup.prune.skipped",
+      "owner": "journal",
+      "tombstone": false,
+      "replacement": null,
+      "format_intent": "text",
+      "arguments": [
+        {
+          "name": "reason",
+          "type": "string",
+          "numeric_style": null,
+          "min": null,
+          "max": null
+        }
+      ],
+      "protected_slots": [
+        {
+          "name": "reason_field",
+          "kind": "accepted-input",
+          "value": "reason="
+        }
+      ],
       "selector": null
     },
     {

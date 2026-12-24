@@ -9628,6 +9628,13 @@
       ]
     },
     {
+      "id": "journal.cli.backup.prune.busy",
+      "source": "1ac3af95c057202f6c179ea0c926b7f9cd8fbf32ca0f7ff17bc92df4011c08cb",
+      "contract": "8a5ccf516e1ddd1e6845a51578bf3090e7732eef71f84117434e952b20202586",
+      "protected": "af5570f5a1810b7af78caf4bc70a660f0df51e42baf91d4de5b2328de0e83dfc",
+      "locales": []
+    },
+    {
       "id": "journal.cli.backup.prune.complete",
       "source": "1ec357e50e23f842cfe406eee5eb2180361a35360118c083d372626434485d70",
       "contract": "8a5ccf516e1ddd1e6845a51578bf3090e7732eef71f84117434e952b20202586",
@@ -9700,6 +9707,13 @@
           "protected": "af5570f5a1810b7af78caf4bc70a660f0df51e42baf91d4de5b2328de0e83dfc"
         }
       ]
+    },
+    {
+      "id": "journal.cli.backup.prune.damaged",
+      "source": "6c3b519069e221d4e2c1f58562de35ca57085d2afc1e11973e1339862570eb04",
+      "contract": "8a5ccf516e1ddd1e6845a51578bf3090e7732eef71f84117434e952b20202586",
+      "protected": "af5570f5a1810b7af78caf4bc70a660f0df51e42baf91d4de5b2328de0e83dfc",
+      "locales": []
     },
     {
       "id": "journal.cli.backup.prune.detail.failure.rclone.unavailable",
@@ -21540,6 +21554,13 @@
           "protected": "af5570f5a1810b7af78caf4bc70a660f0df51e42baf91d4de5b2328de0e83dfc"
         }
       ]
+    },
+    {
+      "id": "journal.cli.backup.step.support",
+      "source": "92cb2ddbf633817830437234387e922d28a9a6c17d1d379eb0b3938c6e3116a2",
+      "contract": "8a5ccf516e1ddd1e6845a51578bf3090e7732eef71f84117434e952b20202586",
+      "protected": "40af5f00a819a3c51fa67678e2d330d9881ba69093710c891f6b279a087e8b65",
+      "locales": []
     },
     {
       "id": "journal.cli.backup.teardown.backup.only.held",
@@ -283550,6 +283571,13 @@
           "protected": "af5570f5a1810b7af78caf4bc70a660f0df51e42baf91d4de5b2328de0e83dfc"
         }
       ]
+    },
+    {
+      "id": "journal.cli.maintenance.backup.prune.skipped.reason",
+      "source": "cabbe3949f8785e584df8619620f076f24db0529e5105bca66f5ecfb1ffcc1da",
+      "contract": "59d2e3ecd32f990e4f3aabeb502e32f02d792e3c833c17a9fb91ea02b32115b6",
+      "protected": "a2817e23d160fe32b1a9de832b47f57f5dc9eb40a6a69dc1708d5f24de663335",
+      "locales": []
     },
     {
       "id": "journal.cli.maintenance.backup.skipped",

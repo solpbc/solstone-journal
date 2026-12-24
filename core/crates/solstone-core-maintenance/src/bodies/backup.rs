@@ -120,7 +120,13 @@ fn backup_prune_result_for(copy: Output<'_>, result: PruneResult, paused: bool) 
     let line = match result.status.as_str() {
         "ok" => copy.message("journal.cli.maintenance.backup.prune.ok", []),
         "skipped" if paused => copy.message("journal.cli.maintenance.backup.prune.paused", []),
-        "skipped" => copy.message("journal.cli.maintenance.backup.prune.skipped", []),
+        "skipped" => match result.error_reason.as_deref() {
+            Some(reason) => copy.message(
+                "journal.cli.maintenance.backup.prune.skipped.reason",
+                [("reason", &reason)],
+            ),
+            None => copy.message("journal.cli.maintenance.backup.prune.skipped", []),
+        },
         _ => copy.message(
             "journal.cli.maintenance.backup.prune.error",
             [("reason", &result.error_reason.as_deref().unwrap_or("None"))],
@@ -335,6 +341,23 @@ mod tests {
             stdout: stdout.to_vec(),
             stderr: Vec::new(),
         }
+    }
+
+    #[test]
+    fn a_clean_up_that_waits_says_why_in_the_log() {
+        let journal = configured_journal();
+        let path = journal.path().join("config/journal.json");
+        let mut settings: serde_json::Value =
+            serde_json::from_slice(&std::fs::read(&path).expect("settings")).expect("json");
+        settings["backup"]["last_verification"] = serde_json::json!({"status": "error",
+            "reason": "integrity_failed", "time": 40, "damaged_part": "7/52"});
+        std::fs::write(&path, settings.to_string()).expect("settings");
+        let (http, clock, hooks) = (UnusedHttp, FixedClock, UnusedRestoreHooks);
+        let runner = FixtureRunner(RefCell::new(VecDeque::new()));
+        let services = services(&runner, &http, &clock, &hooks);
+        let run = run("backup:prune", &[], journal.path(), &services);
+        assert_eq!(run.stdout, "backup prune: skipped reason=damaged\n");
+        assert_eq!(run.exit_code, 0);
     }
 
     #[test]

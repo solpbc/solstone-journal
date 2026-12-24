@@ -76,6 +76,39 @@ pub(crate) fn proves_damage(stderr: &str, locked: bool) -> bool {
     false
 }
 
+/// The part of the backup, as "7/52", with the file that clean-up says is wrong.
+/// `None` when it failed for another reason, or doesn't name a file. It names one
+/// in three ways, and `fixtures/restic-cleanup` holds each. This only says where
+/// to look: an outage can print some of these too.
+pub(crate) fn part_to_look_at(stderr: &str) -> Option<String> {
+    let mut missing = false;
+    let mut name = None;
+    for line in stderr.lines().map(str::trim) {
+        if not_a_failed_read(line) {
+            continue;
+        }
+        name = if let Some(short) = line.strip_prefix("pack ") {
+            short.split_once(": calculated size ").map(|(name, _)| name)
+        } else if let Some((said, rest)) = line.split_once(" from pack ") {
+            let wrong = WRONG_CONTENT.iter().any(|proof| rest.contains(proof))
+                || said.contains("decompressing blob ");
+            rest.split_once(" failed: ")
+                .filter(|_| wrong)
+                .map(|(name, _)| name)
+        } else {
+            missing.then_some(line)
+        };
+        if name.is_some() {
+            break;
+        }
+        missing = line.starts_with("The index references ")
+            && line.ends_with(" which are missing from the repository:");
+    }
+    // Restic divides its files over the parts by their first byte.
+    let first = u8::from_str_radix(name?.get(..2)?, 16).ok()?;
+    Some(format!("{}/52", first % 52 + 1))
+}
+
 /// A read that failed and then worked or is about to be tried again, or a notice
 /// about the check's own cache.
 fn not_a_failed_read(line: &str) -> bool {
@@ -94,7 +127,53 @@ macro_rules! outputs {
 
 #[cfg(test)]
 mod tests {
-    use super::proves_damage;
+    use super::{part_to_look_at, proves_damage};
+
+    #[test]
+    fn clean_up_names_the_file_that_is_wrong() {
+        for (name, stderr, first) in [
+            (
+                "a changed file",
+                include_str!("../fixtures/restic-cleanup/flipped-data.txt"),
+                0xbd,
+            ),
+            (
+                "a changed folder",
+                include_str!("../fixtures/restic-cleanup/flipped-tree.txt"),
+                0xa6,
+            ),
+            (
+                "a short file",
+                include_str!("../fixtures/restic-cleanup/short-pack.txt"),
+                0x6a,
+            ),
+            (
+                "a missing file",
+                include_str!("../fixtures/restic-cleanup/missing-pack.txt"),
+                0x0b,
+            ),
+        ] {
+            let part = format!("{}/52", first % 52 + 1);
+            assert_eq!(part_to_look_at(stderr), Some(part), "{name}");
+        }
+    }
+
+    #[test]
+    fn clean_up_that_failed_for_another_reason_names_no_file() {
+        for stderr in [
+            "",
+            "unable to create lock in backend: repository is already locked by PID 7\n",
+            "Fatal: decrypting blob <data/108ea9cc> from pack \n",
+            "Fatal: load(<data/bdbf94b608>, 100, 0) from pack bdbf94b608 failed: connection reset by peer\n",
+            "Fatal: load(<index/a1b2c3>): invalid data returned\n",
+            "The index references 1 needed pack files which are missing from the repository:\n",
+        ] {
+            assert_eq!(part_to_look_at(stderr), None, "{stderr}");
+        }
+        for (name, stderr) in outputs!["outage-at-start", "outage-mid-check", "wrong-secret"] {
+            assert_eq!(part_to_look_at(stderr), None, "{name}");
+        }
+    }
 
     #[test]
     fn real_damage_is_proved() {

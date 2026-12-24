@@ -17,7 +17,7 @@ use solstone_core_backup_runtime::restore::{
     RESTORE_REASON_BEGUN_BACKUP_NOT_FOUND, RESTORE_REASON_JOURNAL_ALREADY_SET_UP,
     RESTORE_REASON_RESTORE_RECORD_FAILED,
 };
-use solstone_core_backup_runtime::storage_use::TURNING_OFF;
+use solstone_core_backup_runtime::storage_use::{CHECKING, DAMAGED, TURNING_OFF};
 use solstone_core_backup_runtime::{
     BackupResult, BackupServices, Clock, ClosedToolError, DestinationChange,
     DestinationEditRefusal, EditConfirmations, HttpTransport, LOOK_LIMIT, NativeJournalMaintenance,
@@ -2177,6 +2177,12 @@ fn backup_prune_result(result: PruneResult) -> CliRun {
             "{}\n",
             match result.error_reason.as_deref() {
                 Some(TURNING_OFF) => copy::text("journal.cli.backup.skipped.turning.off"),
+                Some(CHECKING) => copy::text("journal.cli.backup.prune.busy"),
+                Some(DAMAGED) => format!(
+                    "{}\n{}",
+                    copy::text("journal.cli.backup.prune.damaged"),
+                    copy::text("journal.cli.backup.step.support")
+                ),
                 _ => copy::text("journal.cli.backup.prune.skipped"),
             }
         )),
@@ -3059,6 +3065,19 @@ mod tests {
         });
         let turning_off_text = copy::text("journal.cli.backup.skipped.turning.off");
         assert_eq!(turning_off.stdout, format!("{turning_off_text}\n"));
+        let waits = |reason: &str| {
+            let skipped = PruneResult {
+                status: "skipped".into(),
+                error_reason: Some(reason.into()),
+            };
+            let run = backup_prune_result(skipped);
+            assert_eq!((run.exit_code, run.stderr.as_str()), (0, ""));
+            run.stdout
+        };
+        let said = |name: &str| copy::text(&format!("journal.cli.backup.{name}")) + "\n";
+        assert_eq!(waits(CHECKING), said("prune.busy"));
+        let damaged = said("prune.damaged") + &said("step.support");
+        assert_eq!(waits(DAMAGED), damaged);
         let error = backup_prune_result(PruneResult {
             status: "error".into(),
             error_reason: Some("locked".into()),

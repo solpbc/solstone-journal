@@ -276,7 +276,11 @@ m6a6f75726e616c2e636c692e6261636b75702e7061796c6f61642e7265706f7369746f7279 = Re
 
 m6a6f75726e616c2e636c692e6261636b75702e7061796c6f61642e756e737570706f72746564 = Nicht unterstützter Speichertyp.
 
+m6a6f75726e616c2e636c692e6261636b75702e7072756e652e62757379 = a backup check or another cleanup is running, so this didn't run. try again later.
+
 m6a6f75726e616c2e636c692e6261636b75702e7072756e652e636f6d706c657465 = Ausdünnen gemäß Aufbewahrungsregeln abgeschlossen.
+
+m6a6f75726e616c2e636c692e6261636b75702e7072756e652e64616d61676564 = a check found damage in your backup, so cleanup is on hold. get help with this one, and leave the backup as it is until then: don't turn it off or change its destination.
 
 m6a6f75726e616c2e636c692e6261636b75702e7072756e652e64657461696c2e6661696c7572652e72636c6f6e652e756e617661696c61626c65 = Ausdünnen ist nicht gelungen: das Programm { "rclone" } ist nicht verfügbar. { "detail=" }{ $detail }
 
@@ -609,6 +613,8 @@ m6a6f75726e616c2e636c692e6261636b75702e72756e2e7061727469616c2e756e636f6e6669726
 m6a6f75726e616c2e636c692e6261636b75702e72756e2e736b6970706564 = Sicherung übersprungen (nicht aktiviert oder nicht konfiguriert).
 
 m6a6f75726e616c2e636c692e6261636b75702e736b69707065642e7475726e696e672e6f6666 = deine Sicherung wird gerade ausgeschaltet und gelöscht, daher lief dies nicht.
+
+m6a6f75726e616c2e636c692e6261636b75702e737465702e737570706f7274 = get help: { "https://support.solstone.app/" }
 
 m6a6f75726e616c2e636c692e6261636b75702e74656172646f776e2e6261636b75702e6f6e6c792e68656c64 = deine Sicherung hält die einzige Kopie mancher deiner Medien, es wurden also keine Sicherungsänderungen vorgenommen. stelle zuerst auf der Sicherungsseite alles wieder her, dann versuch es noch einmal.
 
@@ -8290,6 +8296,8 @@ m6a6f75726e616c2e636c692e6d61696e74656e616e63652e6261636b75702e7072756e652e6f6b 
 m6a6f75726e616c2e636c692e6d61696e74656e616e63652e6261636b75702e7072756e652e706175736564 = Ausdünnen der Sicherung: übersprungen. die Sicherung ist pausiert, also ist nichts gelaufen. führe `{ "solstone journal backup resume" }` aus, um sie wieder zu starten.
 
 m6a6f75726e616c2e636c692e6d61696e74656e616e63652e6261636b75702e7072756e652e736b6970706564 = Ausdünnen der Sicherung: übersprungen
+
+m6a6f75726e616c2e636c692e6d61696e74656e616e63652e6261636b75702e7072756e652e736b69707065642e726561736f6e = backup prune: skipped { "reason=" }{ $reason }
 
 m6a6f75726e616c2e636c692e6d61696e74656e616e63652e6261636b75702e736b6970706564 = Sicherung: übersprungen
 

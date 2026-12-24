@@ -276,7 +276,11 @@ m6a6f75726e616c2e636c692e6261636b75702e7061796c6f61642e7265706f7369746f7279 = Fa
 
 m6a6f75726e616c2e636c692e6261636b75702e7061796c6f61642e756e737570706f72746564 = Tipo de armazenamento não aceito.
 
+m6a6f75726e616c2e636c692e6261636b75702e7072756e652e62757379 = a backup check or another cleanup is running, so this didn't run. try again later.
+
 m6a6f75726e616c2e636c692e6261636b75702e7072756e652e636f6d706c657465 = Exclusão de instantâneos antigos pela retenção concluída.
+
+m6a6f75726e616c2e636c692e6261636b75702e7072756e652e64616d61676564 = a check found damage in your backup, so cleanup is on hold. get help with this one, and leave the backup as it is until then: don't turn it off or change its destination.
 
 m6a6f75726e616c2e636c692e6261636b75702e7072756e652e64657461696c2e6661696c7572652e72636c6f6e652e756e617661696c61626c65 = Falha ao excluir instantâneos antigos: o programa { "rclone" } não está disponível. { "detail=" }{ $detail }
 
@@ -613,6 +617,8 @@ m6a6f75726e616c2e636c692e6261636b75702e72756e2e7061727469616c2e756e636f6e6669726
 m6a6f75726e616c2e636c692e6261636b75702e72756e2e736b6970706564 = Backup ignorado (não ativado ou não configurado).
 
 m6a6f75726e616c2e636c692e6261636b75702e736b69707065642e7475726e696e672e6f6666 = seu backup está sendo desativado e excluído, então isto não foi executado.
+
+m6a6f75726e616c2e636c692e6261636b75702e737465702e737570706f7274 = get help: { "https://support.solstone.app/" }
 
 m6a6f75726e616c2e636c692e6261636b75702e74656172646f776e2e6261636b75702e6f6e6c792e68656c64 = seu backup guarda a única cópia de parte da sua mídia, então nenhuma alteração foi feita no backup. primeiro restaure tudo pela página de backup e depois tente novamente.
 
@@ -8509,6 +8515,8 @@ m6a6f75726e616c2e636c692e6d61696e74656e616e63652e6261636b75702e7072756e652e6f6b 
 m6a6f75726e616c2e636c692e6d61696e74656e616e63652e6261636b75702e7072756e652e706175736564 = backup prune: pulado. o backup está em pausa, então nada foi executado. execute `{ "solstone journal backup resume" }` para retomá-lo.
 
 m6a6f75726e616c2e636c692e6d61696e74656e616e63652e6261636b75702e7072756e652e736b6970706564 = backup prune: pulado
+
+m6a6f75726e616c2e636c692e6d61696e74656e616e63652e6261636b75702e7072756e652e736b69707065642e726561736f6e = backup prune: skipped { "reason=" }{ $reason }
 
 m6a6f75726e616c2e636c692e6d61696e74656e616e63652e6261636b75702e736b6970706564 = backup: pulado
 

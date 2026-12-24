@@ -14256,3 +14256,11 @@ journal.cli.host.parser.mcp.permission.set.preset.nonempty = { $command }: error
 journal.cli.host.parser.mcp.permission.set.preset.repeated = { $command }: error: { $flag } may only be given once
 
 journal.cli.client.error.port.closed = local access through this port is closed. use the account that runs your journal, check that the right journal is selected and try again without { $variable }.
+
+journal.cli.backup.prune.busy = a backup check or another cleanup is running, so this didn't run. try again later.
+
+journal.cli.backup.prune.damaged = a check found damage in your backup, so cleanup is on hold. get help with this one, and leave the backup as it is until then: don't turn it off or change its destination.
+
+journal.cli.backup.step.support = get help: { $support_link }
+
+journal.cli.maintenance.backup.prune.skipped.reason = backup prune: skipped { $reason_field }{ $reason }

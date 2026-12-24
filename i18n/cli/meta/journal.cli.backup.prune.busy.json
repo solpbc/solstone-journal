@@ -1,0 +1,16 @@
+{
+  "description": "What `backup prune` prints when it didn't run because other work on the backup is running.",
+  "context": "Journal command line. Cleanup deletes old backups by the owner's rules. Only one cleanup or check of the backup runs at a time. Nothing failed.",
+  "bundles": [
+    "journal-cli"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "1ac3af95c057202f6c179ea0c926b7f9cd8fbf32ca0f7ff17bc92df4011c08cb",
+  "max_length": 164,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-cli"
+  ]
+}

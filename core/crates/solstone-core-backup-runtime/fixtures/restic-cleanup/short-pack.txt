@@ -1,0 +1,3 @@
+pack 6afd7549: calculated size 1800329 does not match real size 900164
+Run 'restic repair index'
+Fatal: pack size does not match calculated size from index
