@@ -324,7 +324,7 @@
     let agentsSettled = false;
     let firstMinutesRequest = null;
     let agentsRequest = null;
-    let downloadTimer = null;
+    let downloadTimer = null; // what stops it
     let speechRetryInFlight = false;
     let speechRetryError = '';
     let speechRetryFor = null; // the attempt it's about
@@ -2023,12 +2023,14 @@
       return dl.thinking?.state === 'downloading' || dl.speech?.state === 'downloading';
     }
 
+    function clearDownloadTimer() {
+      downloadTimer?.();
+      downloadTimer = null;
+    }
+
     function scheduleOrClearDownloadTimer() {
       if (firstMinutesClosed) {
-        if (downloadTimer) {
-          clearTimeout(downloadTimer);
-          downloadTimer = null;
-        }
+        clearDownloadTimer();
         return;
       }
       const proof = firstMinutesPayload?.proof;
@@ -2037,21 +2039,8 @@
         proof.state === 'transcribing' ||
         (proof.state === 'heard' && proof.fresh === true)
       );
-      if (hasActiveDownload() || proofNeedsTimer) {
-        if (!downloadTimer) {
-          downloadTimer = setTimeout(function () {
-            downloadTimer = null;
-            if (!firstMinutesClosed) {
-              readFirstMinutes();
-            }
-          }, 15000);
-        }
-      } else {
-        if (downloadTimer) {
-          clearTimeout(downloadTimer);
-          downloadTimer = null;
-        }
-      }
+      if (!hasActiveDownload() && !proofNeedsTimer) clearDownloadTimer();
+      else if (!downloadTimer) downloadTimer = ctx.visibleInterval(readFirstMinutes, 15000);
     }
 
     function readFirstMinutes() {
@@ -2068,10 +2057,7 @@
               firstMinutesClosed = true;
               firstMinutesPayload = null;
               setupPayload = null;
-              if (downloadTimer) {
-                clearTimeout(downloadTimer);
-                downloadTimer = null;
-              }
+              clearDownloadTimer();
             } else {
               firstMinutesPayload = data;
               // Setup progress and the saved choice come with first minutes,

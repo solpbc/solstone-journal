@@ -478,6 +478,10 @@ const win = { createViewReady: () => () => {},
   },
   AppServices: {
     renderMarkdown: (m) => m,
+    visibleInterval(fn, ms) {
+      const id = win.setTimeout(fn, ms);
+      return () => win.clearTimeout(id);
+    },
   },
   convey: {
     copyToClipboard(cmd) {
@@ -1428,7 +1432,6 @@ async function runTests() {
   // The timer refreshes first minutes alone
   apiRequests.length = 0;
   const armed = [...activeTimers.values()].find(t => t.delay === 15000);
-  setState({ downloadTimer: null });
   armed.fn();
   assert.deepStrictEqual(apiRequests.map(r => r.url), ['/app/home/api/first-minutes'],
     'the download timer re-reads first minutes only');
