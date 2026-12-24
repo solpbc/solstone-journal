@@ -29,9 +29,10 @@ use std::path::{Path, PathBuf};
 
 use serde_json::{Map, Value};
 use solstone_core_journal_io::{
-    AtomicWriteError, AtomicWriteOptions, DirEntryKind, JsonWriteOptions, MalformedPolicy,
-    PathError, ReadError, contained_path, list_dir_entries, path_lexists, read_bytes, read_json,
-    remove_dir_all, write_bytes_exclusive, write_json,
+    AtomicWriteError, AtomicWriteOptions, ContainedChildFile, DirEntryKind, JsonWriteOptions,
+    MalformedPolicy, PathError, ReadError, contained_path, inspect_contained_child_file,
+    list_dir_entries, path_lexists, read_bytes, read_json, remove_dir_all, write_bytes_exclusive,
+    write_json,
 };
 
 use super::derived::timestamp_ms;
@@ -296,6 +297,33 @@ fn copy_key(row: &ObservationRow) -> String {
     .expect("observation key serializes")
 }
 
+/// A link folder's name, and its link as [`LinkDirs::read_link`] reads it.
+pub type ReadLink = (String, Result<Option<LinkEntry>, LinkFolderError>);
+
+/// Read the link file at `path`, which `dir` holds.
+fn read_link_at(dir: &str, path: PathBuf) -> Result<Option<LinkEntry>, LinkFolderError> {
+    #[cfg(any(test, feature = "test-hooks"))]
+    super::test_counters::test_instrumentation::increment_relationship_read(&path);
+    let value: Value = read_json(&path, Value::Null, MalformedPolicy::Raise)?;
+    if value.is_null() {
+        return Ok(None);
+    }
+    let Some(object) = value.as_object() else {
+        return Err(LinkFolderError::NotObject { path });
+    };
+    let stored = object
+        .get("entity_id")
+        .and_then(Value::as_str)
+        .filter(|id| !id.is_empty())
+        .map(str::to_owned);
+    Ok(Some(LinkEntry {
+        dir: dir.to_owned(),
+        entity_id: stored.clone().unwrap_or_else(|| dir.to_owned()),
+        id_written: stored.is_some(),
+        value,
+    }))
+}
+
 /// The link folders of one facet's `entities/` directory.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct LinkDirs {
@@ -412,13 +440,43 @@ impl LinkDirs {
     /// Every folder holding `entity.json`, readable or not, in name order. The
     /// file itself is not followed, so a link that leads nowhere is listed too.
     pub fn link_folders(&self) -> Result<Vec<String>, PathError> {
-        let mut folders = Vec::new();
+        Ok(self.link_files()?.into_iter().map(|(dir, _)| dir).collect())
+    }
+
+    /// Every link folder in name order, each with its link file's path when
+    /// that is a plain file in a plain folder. One that isn't has none, and is
+    /// for [`Self::read_link`] to resolve from the root.
+    fn link_files(&self) -> Result<Vec<(String, Option<PathBuf>)>, PathError> {
+        let entities = contained_path(&self.root, &self.entities)?;
+        let mut files = Vec::new();
         for dir in self.all_folders()? {
-            if path_lexists(&self.folder_path(&dir)?.join(LINK_FILE))? {
-                folders.push(dir);
+            match inspect_contained_child_file(&entities, &dir, LINK_FILE) {
+                ContainedChildFile::Present(path) => files.push((dir, Some(path))),
+                ContainedChildFile::Absent => {}
+                ContainedChildFile::Fallback => {
+                    if path_lexists(&self.folder_path(&dir)?.join(LINK_FILE))? {
+                        files.push((dir, None));
+                    }
+                }
             }
         }
-        Ok(folders)
+        Ok(files)
+    }
+
+    /// Every link folder in name order, with its link as [`Self::read_link`]
+    /// reads it.
+    pub fn read_links(&self) -> Result<Vec<ReadLink>, PathError> {
+        Ok(self
+            .link_files()?
+            .into_iter()
+            .map(|(dir, file)| {
+                let link = match file {
+                    Some(path) => read_link_at(&dir, path),
+                    None => self.read_link(&dir),
+                };
+                (dir, link)
+            })
+            .collect())
     }
 
     /// Read one folder's link strictly: `None` when it has no `entity.json`,
@@ -439,26 +497,7 @@ impl LinkDirs {
                 }));
             }
         };
-        #[cfg(any(test, feature = "test-hooks"))]
-        super::test_counters::test_instrumentation::increment_relationship_read(&path);
-        let value: Value = read_json(&path, Value::Null, MalformedPolicy::Raise)?;
-        if value.is_null() {
-            return Ok(None);
-        }
-        let Some(object) = value.as_object() else {
-            return Err(LinkFolderError::NotObject { path });
-        };
-        let stored = object
-            .get("entity_id")
-            .and_then(Value::as_str)
-            .filter(|id| !id.is_empty())
-            .map(str::to_owned);
-        Ok(Some(LinkEntry {
-            dir: dir.to_owned(),
-            entity_id: stored.clone().unwrap_or_else(|| dir.to_owned()),
-            id_written: stored.is_some(),
-            value,
-        }))
+        read_link_at(dir, path)
     }
 
     /// What holds the folder name `dir`.
@@ -486,8 +525,8 @@ impl LinkDirs {
     pub fn scan(&self) -> Result<(Vec<LinkEntry>, Vec<String>), LinkFolderError> {
         let mut links = Vec::new();
         let mut unreadable = Vec::new();
-        for dir in self.link_folders()? {
-            match self.read_link(&dir) {
+        for (dir, link) in self.read_links()? {
+            match link {
                 Ok(Some(link)) if is_folder_name(&link.entity_id) => links.push(link),
                 Ok(Some(_)) => unreadable.push(dir),
                 Ok(None) => {}

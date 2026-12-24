@@ -23,14 +23,14 @@ use std::collections::{HashMap, HashSet};
 use std::fmt;
 use std::path::{Path, PathBuf};
 
-use serde_json::{Map, Value, json};
+use serde_json::{Value, json};
 use solstone_core_entity_matching::{
     EntityNameCandidate, ExclusionKeys, NameProbe, normalize_resolution_query,
 };
 use solstone_core_journal_io::durability::{ArtifactId, DurableObservation, observe_json_durable};
 
 use super::facet_links::{LinkDirs, is_folder_name};
-use super::identity::{IdentityObservation, observe_entity_identity};
+use super::identity::{IdentityObservation, IdentitySnapshot, observe_entity_identity};
 use super::lifecycle::value_is_truthy;
 
 /// The file name of a facet's hidden names, in the facet's folder.
@@ -351,6 +351,17 @@ impl HiddenKeys {
         self.entities.iter().any(|entity| entity.folder == folder)
     }
 
+    /// Add everything the facet keeps hidden to `keys`, which then covers
+    /// every name [`Self::is_hidden`] says is hidden.
+    pub fn add_to(&self, keys: &mut ExclusionKeys) {
+        for name in &self.owner {
+            keys.add_normalized_key(name);
+        }
+        for entity in &self.entities {
+            keys.add_keys(&entity.keys);
+        }
+    }
+
     /// Whether nothing is hidden in the facet.
     pub fn is_empty(&self) -> bool {
         self.owner.is_empty() && self.entities.is_empty()
@@ -372,6 +383,16 @@ impl HiddenKeys {
 /// entity file exists but can't be read (whether it hides, or what, is
 /// unknown).
 pub fn facet_hidden_keys(journal: &Path, facet: &str) -> Result<HiddenKeys, HideUndecidable> {
+    facet_hidden_keys_given(journal, facet, &HashMap::new())
+}
+
+/// [`facet_hidden_keys`] for a caller that has read the journal's entities
+/// already, by folder name. An entity it hasn't is read here.
+pub fn facet_hidden_keys_given(
+    journal: &Path,
+    facet: &str,
+    given: &HashMap<String, IdentitySnapshot>,
+) -> Result<HiddenKeys, HideUndecidable> {
     let owner = match read_hidden_names(journal, facet) {
         HiddenNames::Absent => HashSet::new(),
         HiddenNames::Present(names) => names.iter().map(HiddenName::key).collect(),
@@ -380,17 +401,15 @@ pub fn facet_hidden_keys(journal: &Path, facet: &str) -> Result<HiddenKeys, Hide
         }
     };
     let dirs = LinkDirs::for_facet(journal, facet);
-    let folders = dirs
-        .link_folders()
-        .map_err(|error| HideUndecidable::Links {
-            path: journal.join(dirs.entities_rel()),
-            detail: error.to_string(),
-        })?;
+    let links = dirs.read_links().map_err(|error| HideUndecidable::Links {
+        path: journal.join(dirs.entities_rel()),
+        detail: error.to_string(),
+    })?;
     let mut entities = Vec::new();
-    let mut identities: HashMap<String, Option<Map<String, Value>>> = HashMap::new();
-    for folder in folders {
+    let mut read: HashMap<String, Option<IdentitySnapshot>> = HashMap::new();
+    for (folder, link) in links {
         let link_path = || journal.join(dirs.link_rel(&folder));
-        let link = match dirs.read_link(&folder) {
+        let link = match link {
             Ok(Some(link)) => link,
             Ok(None) => continue,
             Err(error) => {
@@ -409,20 +428,10 @@ pub fn facet_hidden_keys(journal: &Path, facet: &str) -> Result<HiddenKeys, Hide
             if !is_folder_name(&link.entity_id) {
                 continue;
             }
-            let identity = match identities.get(&link.entity_id) {
-                Some(identity) => identity.clone(),
-                None => {
-                    let Ok(identity) = read_identity_strict(journal, &link.entity_id) else {
-                        continue;
-                    };
-                    identities.insert(link.entity_id.clone(), identity.clone());
-                    identity
-                }
+            let Ok(identity) = identity_of(journal, &link.entity_id, given, &mut read) else {
+                continue;
             };
-            if identity
-                .as_ref()
-                .is_some_and(|identity| identity.get("blocked").is_some_and(value_is_truthy))
-            {
+            if identity.is_some_and(is_hidden_entity) {
                 entities.push(hiding_entity(
                     folder,
                     &link.entity_id,
@@ -440,21 +449,11 @@ pub fn facet_hidden_keys(journal: &Path, facet: &str) -> Result<HiddenKeys, Hide
         }
         let marked =
             link.value.get("detached_by").and_then(Value::as_str) == Some(HIDE_DETACHED_BY);
-        let identity = match identities.get(&link.entity_id) {
-            Some(identity) => identity.clone(),
-            None => {
-                let identity = read_identity_strict(journal, &link.entity_id)?;
-                identities.insert(link.entity_id.clone(), identity.clone());
-                identity
-            }
-        };
+        let identity = identity_of(journal, &link.entity_id, given, &mut read)?;
         // A detached link without the hide's mark hides only when its entity
         // is hidden: the owner detached it before the hide, the hide came
         // before the mark existed, or a block was interrupted after saving.
-        let blocked = identity
-            .as_ref()
-            .is_some_and(|identity| identity.get("blocked").is_some_and(value_is_truthy));
-        if !marked && !blocked {
+        if !marked && !identity.is_some_and(is_hidden_entity) {
             continue;
         }
         entities.push(hiding_entity(
@@ -467,12 +466,34 @@ pub fn facet_hidden_keys(journal: &Path, facet: &str) -> Result<HiddenKeys, Hide
     Ok(HiddenKeys { owner, entities })
 }
 
-/// An entity's identity object, `None` when there is no file, an error when
-/// the file is there and can't be read.
+fn is_hidden_entity(identity: &IdentitySnapshot) -> bool {
+    identity.value().get("blocked").is_some_and(value_is_truthy)
+}
+
+/// The identity in the folder `entity_id`: `given`, or read once and kept in
+/// `read`. `None` when there is none.
+fn identity_of<'a>(
+    journal: &Path,
+    entity_id: &str,
+    given: &'a HashMap<String, IdentitySnapshot>,
+    read: &'a mut HashMap<String, Option<IdentitySnapshot>>,
+) -> Result<Option<&'a IdentitySnapshot>, HideUndecidable> {
+    if let Some(identity) = given.get(entity_id) {
+        return Ok(Some(identity));
+    }
+    if !read.contains_key(entity_id) {
+        let identity = read_identity_strict(journal, entity_id)?;
+        read.insert(entity_id.to_owned(), identity);
+    }
+    Ok(read[entity_id].as_ref())
+}
+
+/// An entity's identity, `None` when there is no file, an error when the file
+/// is there and can't be read.
 fn read_identity_strict(
     journal: &Path,
     entity_id: &str,
-) -> Result<Option<Map<String, Value>>, HideUndecidable> {
+) -> Result<Option<IdentitySnapshot>, HideUndecidable> {
     let path = || journal.join("entities").join(entity_id).join("entity.json");
     let observation =
         observe_entity_identity(journal, entity_id).map_err(|error| HideUndecidable::Entity {
@@ -480,7 +501,7 @@ fn read_identity_strict(
             detail: error.to_string(),
         })?;
     match observation {
-        IdentityObservation::Present(snapshot) => Ok(snapshot.value().as_object().cloned()),
+        IdentityObservation::Present(snapshot) => Ok(Some(snapshot)),
         IdentityObservation::Absent => Ok(None),
         IdentityObservation::Malformed(detail) | IdentityObservation::Unreadable(detail) => {
             Err(HideUndecidable::Entity {
@@ -495,7 +516,7 @@ fn hiding_entity(
     folder: String,
     entity_id: &str,
     link: &Value,
-    identity: Option<Map<String, Value>>,
+    identity: Option<&IdentitySnapshot>,
 ) -> HidingEntity {
     let text = |source: &Value, key: &str| {
         source
@@ -505,12 +526,11 @@ fn hiding_entity(
             .map(str::to_owned)
     };
     let mut emails = strings(link.get("emails"));
-    let (name, aka) = match &identity {
+    let (name, aka) = match identity.map(IdentitySnapshot::value) {
         Some(identity) => {
-            let identity = Value::Object(identity.clone());
             emails.extend(strings(identity.get("emails")));
             (
-                text(&identity, "name").or_else(|| text(link, "name")),
+                text(identity, "name").or_else(|| text(link, "name")),
                 strings(identity.get("aka")),
             )
         }
@@ -579,11 +599,7 @@ pub fn link_folder_hidden(
             && read_identity_strict(journal, &link.entity_id)
                 .ok()
                 .flatten()
-                .is_some_and(|identity| {
-                    identity
-                        .get("blocked")
-                        .is_some_and(super::lifecycle::value_is_truthy)
-                }));
+                .is_some_and(|identity| is_hidden_entity(&identity)));
     }
     if link.value.get("detached_by").and_then(Value::as_str) == Some(HIDE_DETACHED_BY) {
         return Ok(true);
@@ -594,11 +610,6 @@ pub fn link_folder_hidden(
             detail: format!("'{}' can't be an entity id", link.entity_id),
         });
     }
-    Ok(
-        read_identity_strict(journal, &link.entity_id)?.is_some_and(|identity| {
-            identity
-                .get("blocked")
-                .is_some_and(super::lifecycle::value_is_truthy)
-        }),
-    )
+    Ok(read_identity_strict(journal, &link.entity_id)?
+        .is_some_and(|identity| is_hidden_entity(&identity)))
 }

@@ -101,7 +101,7 @@ pub use body_only::{
     is_discarded_photo_only_dir, is_split_rows_name,
 };
 pub use calendar::{
-    PHOTOS_SOURCE, SYNCING_SOURCES, classify_historical_backfill_days,
+    BackfillDays, PHOTOS_SOURCE, SYNCING_SOURCES, classify_historical_backfill_days,
     day_holds_historical_backfill, day_holds_only_backfill_streams, day_is_backfill_only,
     is_activity_only_folder_dir, is_activity_only_folder_segment, is_backfill_stream,
     is_calendar_segment, is_calendar_stream, is_email_stream, is_folder_stream, is_obsidian_stream,

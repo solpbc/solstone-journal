@@ -100,9 +100,35 @@ impl ExclusionKeys {
         self.normalized.insert(normalize_resolution_query(value));
     }
 
+    /// Add every key of `other`, so that one check stands for a check of each.
+    pub fn add_keys(&mut self, other: &Self) {
+        self.exact.extend(other.exact.iter().cloned());
+        self.normalized.extend(other.normalized.iter().cloned());
+        self.email.extend(other.email.iter().cloned());
+        self.slug.extend(other.slug.iter().cloned());
+    }
+
+    /// Add a `normalize_resolution_query` key on its own: it covers the names
+    /// that normalize to it and nothing else.
+    pub fn add_normalized_key(&mut self, key: &str) {
+        self.normalized.insert(key.to_owned());
+    }
+
+    /// Whether every key of `other` is here too, so that these keys cover
+    /// every name `other` covers.
+    pub fn holds_every_key_of(&self, other: &Self) -> bool {
+        other.exact.is_subset(&self.exact)
+            && other.normalized.is_subset(&self.normalized)
+            && other.email.is_subset(&self.email)
+            && other.slug.is_subset(&self.slug)
+    }
+
     /// Whether no candidate added a key.
     pub fn is_empty(&self) -> bool {
-        self.exact.is_empty() && self.slug.is_empty() && self.email.is_empty()
+        self.exact.is_empty()
+            && self.normalized.is_empty()
+            && self.slug.is_empty()
+            && self.email.is_empty()
     }
 
     /// Whether these keys cover the detected `name`.
@@ -163,6 +189,37 @@ mod tests {
     fn an_email_key_only_covers_an_email_shaped_name() {
         let keys = ExclusionKeys::from_candidates(&[candidate(None, "Ada", &[], &["ada at work"])]);
         assert!(!keys.contains("ADA AT WORK"));
+    }
+
+    #[test]
+    fn one_set_of_every_key_covers_what_each_set_covers() {
+        let one = candidate(Some("robert_smith"), "Robert Smith", &["Bobby"], &[]);
+        let two = candidate(None, "Ada", &[], &["ada@example.com"]);
+        let parts = [
+            ExclusionKeys::from_candidates(std::slice::from_ref(&one)),
+            ExclusionKeys::from_candidates(std::slice::from_ref(&two)),
+        ];
+        let mut all = ExclusionKeys::default();
+        assert!(all.is_empty());
+        all.add_normalized_key("grace hopper");
+        for part in &parts {
+            assert!(!all.holds_every_key_of(part));
+            all.add_keys(part);
+            assert!(all.holds_every_key_of(part));
+        }
+        for name in [
+            "bobby",
+            "Robert-Smith",
+            "ADA",
+            "ada@example.com",
+            "Bob",
+            "Grace",
+        ] {
+            let each = parts.iter().any(|part| part.contains(name));
+            assert_eq!(all.contains(name), each, "{name}");
+        }
+        assert!(all.contains("Grace  Hopper"));
+        assert!(!parts[0].holds_every_key_of(&all));
     }
 
     #[test]

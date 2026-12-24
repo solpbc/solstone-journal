@@ -11,7 +11,8 @@ use serde_json::{Value, json};
 
 use crate::hidden_names::{
     HiddenBy, HiddenName, HiddenNames, HideUndecidable, decode_hidden_names, encode_hidden_names,
-    facet_hidden_keys, hidden_names_rel, link_folder_hidden, read_hidden_names,
+    facet_hidden_keys, facet_hidden_keys_given, hidden_names_rel, link_folder_hidden,
+    read_hidden_names,
 };
 
 static NEXT: AtomicU64 = AtomicU64::new(0);
@@ -416,4 +417,77 @@ fn a_prepared_name_change_to_an_entity_hidden_since_is_refused() {
             .get("aka"),
         None
     );
+}
+
+#[test]
+fn entities_already_read_give_the_same_hides_and_are_not_read_again() {
+    use crate::store::test_counters::test_instrumentation::identity_read_count;
+    use std::collections::HashMap;
+
+    let journal = Journal::new();
+    journal.hidden_names(&encode_hidden_names(&[hidden("Bob Smith")]));
+    for (id, name, blocked) in [("ada", "Ada", true), ("cleo", "Cleo", false)] {
+        let identity =
+            json!({"id": id, "name": name, "aka": [format!("{name}lina")], "blocked": blocked});
+        journal.entity(id, identity.to_string().as_bytes());
+        journal.link(id, json!({"entity_id": id}));
+    }
+    journal.link(
+        "dora",
+        json!({"entity_id": "dora", "name": "Dora", "detached": true, "detached_by": "hide"}),
+    );
+    let given: HashMap<_, _> = ["ada", "cleo"]
+        .into_iter()
+        .map(|id| {
+            let identity = crate::read_entity_identity(&journal.0, id).unwrap();
+            (id.to_owned(), identity.unwrap())
+        })
+        .collect();
+
+    let alone = facet_hidden_keys(&journal.0, "work").unwrap();
+    let before = identity_read_count();
+    let keys = facet_hidden_keys_given(&journal.0, "work", &given).unwrap();
+    // Only the one that wasn't given.
+    assert_eq!(identity_read_count() - before, 1);
+    assert_eq!(keys, alone);
+
+    // One set holds them all, and covers what the facet hides and no more.
+    let mut all = solstone_core_entity_matching::ExclusionKeys::default();
+    keys.add_to(&mut all);
+    for name in ["bob smith", "Adalina", "Dora", "Cleo", "Bob", "Cleolina"] {
+        assert_eq!(all.contains(name), keys.is_hidden(name), "{name}");
+    }
+    assert!(all.contains("bob smith") && all.contains("Adalina") && all.contains("Dora"));
+}
+
+#[test]
+fn every_link_reads_as_it_does_on_its_own() {
+    use crate::facet_links::LinkDirs;
+
+    let journal = Journal::new();
+    journal.link("ada", json!({"entity_id": "ada"}));
+    journal.link_bytes("broken", b"{");
+    fs::create_dir_all(journal.0.join("facets/work/entities/notes_only")).unwrap();
+    fs::write(journal.0.join("facets/work/entities/20250101.jsonl"), "").unwrap();
+    #[cfg(unix)]
+    {
+        let outside = journal.0.with_extension("outside.json");
+        fs::write(&outside, r#"{"entity_id":"escaped"}"#).unwrap();
+        let folder = journal.0.join("facets/work/entities/escaped");
+        fs::create_dir_all(&folder).unwrap();
+        std::os::unix::fs::symlink(&outside, folder.join("entity.json")).unwrap();
+    }
+    let dirs = LinkDirs::for_facet(&journal.0, "work");
+    let links = dirs.read_links().unwrap();
+    let folders: Vec<_> = links.iter().map(|(dir, _)| dir.clone()).collect();
+    assert_eq!(folders, dirs.link_folders().unwrap());
+    #[cfg(unix)]
+    assert_eq!(folders, ["ada", "broken", "escaped"]);
+    for (dir, link) in links {
+        let alone = dirs.read_link(&dir);
+        assert_eq!(link.is_ok(), dir == "ada", "{dir}");
+        assert_eq!(format!("{link:?}"), format!("{alone:?}"));
+    }
+    #[cfg(unix)]
+    fs::remove_file(journal.0.with_extension("outside.json")).unwrap();
 }

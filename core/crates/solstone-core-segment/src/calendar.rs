@@ -8,13 +8,16 @@
 //! that reads segments as the owner's activity counts them. A stream is a
 //! calendar stream by the source it is bound to, and by nothing else.
 
+use std::collections::HashMap;
+use std::ffi::OsStr;
 use std::path::Path;
+use std::sync::{Mutex, PoisonError};
 
 use solstone_core_format::calendar::CALENDAR_SOURCE;
 use solstone_core_format::folder::{FOLDER_ACTIVITY_FILE, FOLDER_SOURCE, is_folder_source_name};
 use solstone_core_format::obsidian::OBSIDIAN_SOURCE;
 use solstone_core_format::screenshots::SCREENSHOTS_SOURCE;
-use solstone_core_journal_io::{PathOrDay, Segment, iter_segments};
+use solstone_core_journal_io::{PathOrDay, Segment, any_day_segment, iter_segments};
 
 use crate::content_name::is_reserved_name;
 use crate::segment_dir::is_safe_stream_component;
@@ -90,22 +93,28 @@ pub fn day_holds_only_backfill_streams(journal: &Path, day: &str) -> bool {
 /// their stream record's creation day, and live capture on or after it.
 #[must_use]
 pub fn stream_arrived_as_history_on_day(journal: &Path, stream: &str, day: &str) -> bool {
+    stream_history(journal, stream).on(day)
+}
+
+/// The days on which `stream` arrived as history. See
+/// [`stream_arrived_as_history_on_day`].
+fn stream_history(journal: &Path, stream: &str) -> History {
     if !is_backfill_stream(journal, stream) {
-        return false;
+        return History::None;
     }
     if !is_syncing_source_stream(journal, stream) {
-        return true;
+        return History::Every;
     }
     match read_typed_stream_record(&stream_record_path(journal, stream)) {
         Ok(Some(record)) if record.created_at > 0 => {
             i64::try_from(record.created_at.saturating_mul(1_000))
                 .ok()
                 .and_then(|ms| jiff::Timestamp::from_millisecond(ms).ok())
-                .is_none_or(|began| {
-                    day < solstone_core_journal_config::owner_day(journal, began).as_str()
+                .map_or(History::Every, |began| {
+                    History::Before(solstone_core_journal_config::owner_day(journal, began))
                 })
         }
-        _ => true,
+        _ => History::Every,
     }
 }
 
@@ -276,12 +285,73 @@ pub fn classify_historical_backfill_days(
 /// start to compare with, and its days read as history.
 #[must_use]
 pub fn day_is_backfill_only(journal: &Path, day: &str) -> bool {
-    let Some(streams) = backfill_only_streams(journal, day) else {
-        return false;
-    };
-    streams
-        .iter()
-        .all(|stream| stream_arrived_as_history_on_day(journal, stream, day))
+    BackfillDays::new(journal).is_only_backfill(day)
+}
+
+/// [`day_is_backfill_only`] for a caller asking about many days: each
+/// stream's record is read once, and a day is read only as far as its answer
+/// needs, which for a day the owner captured is one segment.
+pub struct BackfillDays<'a> {
+    journal: &'a Path,
+    streams: Mutex<HashMap<String, History>>,
+}
+
+/// The days on which what a stream holds arrived as history.
+#[derive(Debug, Clone, PartialEq, Eq)]
+enum History {
+    None,
+    Every,
+    Before(String),
+}
+
+impl History {
+    fn on(&self, day: &str) -> bool {
+        match self {
+            Self::None => false,
+            Self::Every => true,
+            Self::Before(began) => day < began.as_str(),
+        }
+    }
+}
+
+impl<'a> BackfillDays<'a> {
+    #[must_use]
+    pub fn new(journal: &'a Path) -> Self {
+        Self {
+            journal,
+            streams: Mutex::default(),
+        }
+    }
+
+    /// Whether everything `day` holds arrived as history. See
+    /// [`day_is_backfill_only`].
+    #[must_use]
+    pub fn is_only_backfill(&self, day: &str) -> bool {
+        let live = |segment: &Path| !segment.join("tombstone.json").is_file();
+        let is_history = |stream: &OsStr| {
+            stream
+                .to_str()
+                .is_some_and(|stream| self.history_of(stream).on(day))
+        };
+        // One segment captured as the day happened settles it, so the streams
+        // that could hold one are looked in first.
+        let captured = any_day_segment(self.journal, day, |stream| !is_history(stream), live);
+        matches!(captured, Ok(false))
+            && matches!(
+                any_day_segment(self.journal, day, is_history, live),
+                Ok(true)
+            )
+    }
+
+    fn history_of(&self, stream: &str) -> History {
+        let mut streams = self.streams.lock().unwrap_or_else(PoisonError::into_inner);
+        if let Some(history) = streams.get(stream) {
+            return history.clone();
+        }
+        let history = stream_history(self.journal, stream);
+        streams.insert(stream.to_owned(), history.clone());
+        history
+    }
 }
 
 /// The stream the email source syncs into. It is named like a file import
@@ -542,7 +612,54 @@ mod tests {
         )
         .unwrap();
         assert!(!day_is_backfill_only(root, "20150412"));
+        // One deleted since no longer counts, and with nothing left the day
+        // holds no history either.
+        let gone = |stream: &str| {
+            let dir = root.join("chronicle/20150412").join(stream);
+            fs::write(dir.join("tombstone.json"), "{}").unwrap();
+        };
+        gone("desk/090000_300");
+        assert!(day_is_backfill_only(root, "20150412"));
+        gone("import.image/080000_0");
+        assert!(!day_is_backfill_only(root, "20150412"));
     }
+
+    #[test]
+    fn many_days_answer_as_each_does_alone() {
+        let journal = TempDir::new();
+        let root = journal.path();
+        stream(root, "desk", Some("screen"));
+        stream(root, "shots", Some("screenshots"));
+        let days = ["20260101", "20260102", "20260103", "20260104", "20260105"];
+        for (day, streams) in days.iter().zip([
+            &["import.text"][..],
+            &["import.text", "desk"],
+            &["shots"],
+            &["import.archive"],
+            &[],
+        ]) {
+            for stream in streams {
+                let dir = root.join("chronicle").join(day).join(stream);
+                fs::create_dir_all(dir.join("080000_300")).unwrap();
+            }
+        }
+        let many = BackfillDays::new(root);
+        let answers = days.map(|day| many.is_only_backfill(day));
+        assert_eq!(answers, [true, false, true, false, false]);
+        assert_eq!(answers, days.map(|day| day_is_backfill_only(root, day)));
+        assert_eq!(
+            answers,
+            days.map(|day| {
+                let segments = iter_segments(root, PathOrDay::Day(day)).unwrap();
+                !segments.is_empty()
+                    && segments.iter().all(|segment| {
+                        let stream = segment.stream().directory().unwrap().to_str().unwrap();
+                        stream_arrived_as_history_on_day(root, stream, day)
+                    })
+            })
+        );
+    }
+
     #[test]
     fn a_synced_day_is_history_only_before_its_stream_began() {
         let journal = TempDir::new();

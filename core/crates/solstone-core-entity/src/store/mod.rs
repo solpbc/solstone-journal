@@ -78,7 +78,8 @@ pub use lifecycle::{
 };
 pub use map::{
     EntityIdentityGroupMap, EntityIdentityMap, IdentityMapLoser, IdentityMapLoserReason,
-    NamedIdentityGroups, read_identity_group_map, read_identity_map, read_named_identity_groups,
+    NamedIdentityGroups, observe_contained_entity_identity, read_identity_group_map,
+    read_identity_map, read_named_identity_groups,
 };
 pub use merge::{
     EntityMergeError, EntityMergeOptions, EntityMergePreview, EntityMergeRefusal,

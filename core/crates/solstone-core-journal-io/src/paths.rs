@@ -868,6 +868,48 @@ pub fn iter_segments_with_stream_filter(
     read_day_segments(journal, day, include)?.whole()
 }
 
+/// Whether any segment of a day satisfies `holds`, asked in no set order and
+/// no further than the first that does. `include` says which stream folders to
+/// look in; segments that sit directly in the day are always asked. A folder
+/// that can't be read before then is an error, never an empty answer.
+pub fn any_day_segment(
+    journal: &Path,
+    day: &str,
+    include: impl Fn(&OsStr) -> bool,
+    holds: impl Fn(&Path) -> bool,
+) -> Result<bool, PathError> {
+    // Whether a folder holds such a segment, and the entries in it that
+    // aren't segments at all.
+    let ask = |dir: &Path| -> Result<(bool, Vec<fs::DirEntry>), PathError> {
+        let failed = |source| path_io(dir, source);
+        let mut others = Vec::new();
+        for entry in list_if_there(dir).map_err(failed)?.into_iter().flatten() {
+            let entry = entry.map_err(failed)?;
+            if segment_key_os(&entry.file_name()).is_none() {
+                others.push(entry);
+            } else if entry_is_dir(&entry).map_err(failed)? && holds(&entry.path()) {
+                return Ok((true, others));
+            }
+        }
+        Ok((false, others))
+    };
+    let (found, others) = ask(&day_path(journal, day, false)?)?;
+    if found {
+        return Ok(true);
+    }
+    for entry in others {
+        let name = entry.file_name();
+        if name != OsStr::new("health")
+            && include(&name)
+            && entry_is_dir(&entry).map_err(|source| path_io(&entry.path(), source))?
+            && ask(&entry.path())?.0
+        {
+            return Ok(true);
+        }
+    }
+    Ok(false)
+}
+
 /// Segment directories of one stream on one day, in name order.
 ///
 /// Reads the day directory for the default stream, or the one named stream
@@ -1337,6 +1379,51 @@ mod tests {
                     .join(segment.name())
             );
         }
+    }
+
+    #[test]
+    fn a_day_is_asked_no_further_than_its_first_answer() {
+        let journal = TempDir::new();
+        let day = journal.path().join("chronicle/20260101");
+        for dir in [
+            "phone/080000_300",
+            "phone/090000_300",
+            "laptop/100000_300",
+            "health/110000_300",
+        ] {
+            fs::create_dir_all(day.join(dir)).unwrap();
+        }
+        fs::write(day.join("phone/120000_300"), "not a folder").unwrap();
+        let ask = |include: &dyn Fn(&OsStr) -> bool, holds: bool| {
+            let asked = std::cell::RefCell::new(Vec::new());
+            let found = any_day_segment(journal.path(), "20260101", include, |segment| {
+                asked
+                    .borrow_mut()
+                    .push(segment.strip_prefix(&day).unwrap().to_owned());
+                holds
+            })
+            .unwrap();
+            let mut asked = asked.into_inner();
+            asked.sort();
+            (found, asked)
+        };
+        let paths = |paths: &[&str]| paths.iter().map(PathBuf::from).collect::<Vec<_>>();
+        assert_eq!(
+            ask(&|_| true, false),
+            (
+                false,
+                paths(&["laptop/100000_300", "phone/080000_300", "phone/090000_300"])
+            )
+        );
+        assert_eq!(ask(&|_| true, true).1.len(), 1);
+        assert_eq!(
+            ask(&|stream| stream == "laptop", true),
+            (true, paths(&["laptop/100000_300"]))
+        );
+        // A segment right in the day is asked whatever streams are wanted.
+        fs::create_dir_all(day.join("130000_300")).unwrap();
+        assert_eq!(ask(&|_| false, true), (true, paths(&["130000_300"])));
+        assert!(!any_day_segment(journal.path(), "20260102", |_| true, |_| true).unwrap());
     }
 
     #[test]

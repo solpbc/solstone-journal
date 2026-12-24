@@ -166,7 +166,10 @@ pub(super) fn identity_groups(
     identity_groups_in(journal_root, solstone_core_cli_copy::ENGLISH)
 }
 
-fn observe_contained_entity_identity(
+/// [`observe_entity_identity`] for a caller going through many entities:
+/// `entities_dir` is the journal's `entities/`, resolved once with
+/// [`contained_path`] rather than again for each.
+pub fn observe_contained_entity_identity(
     journal_root: &Path,
     entities_dir: &Path,
     entity_dir: &str,
