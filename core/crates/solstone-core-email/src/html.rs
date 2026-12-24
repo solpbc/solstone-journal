@@ -294,9 +294,44 @@ fn sentinel() -> Node {
     })
 }
 
+fn outlook_quoted_siblings(nodes: &[Node], parent: &str) -> Option<usize> {
+    let mut expected = parent.split_whitespace().peekable();
+    expected.peek()?;
+    for (i, node) in nodes.iter().enumerate() {
+        let mut text = String::new();
+        text_of(node, &mut text);
+        for word in text.split_whitespace() {
+            if expected.next() != Some(word) {
+                return None;
+            }
+        }
+        if expected.peek().is_none() {
+            // A trailing image-only sibling can still belong to the
+            // quote. Resume automatic admission at authored text.
+            let tail = nodes[i + 1..]
+                .iter()
+                .take_while(|node| {
+                    let mut text = String::new();
+                    text_of(node, &mut text);
+                    text.trim().is_empty()
+                })
+                .count();
+            return Some(i + 1 + tail);
+        }
+    }
+    None
+}
+
 fn transform(nodes: &[Node], ctx: &mut Ctx<'_>, in_gq: bool) -> Vec<Node> {
     let mut out: Vec<Node> = Vec::new();
-    for n in nodes {
+    let mut quoted_siblings = 0;
+    for (index, n) in nodes.iter().enumerate() {
+        if quoted_siblings > 0 {
+            quoted_siblings -= 1;
+            record_omitted(n, &mut ctx.image_regions.omitted);
+            text_of(n, &mut ctx.quote_text);
+            continue;
+        }
         if ctx.cut {
             record_omitted(n, &mut ctx.image_regions.omitted);
             continue;
@@ -322,7 +357,16 @@ fn transform(nodes: &[Node], ctx: &mut Ctx<'_>, in_gq: bool) -> Vec<Node> {
                 chars: text.chars().count(),
             });
             out.push(sentinel());
-            ctx.cut = true;
+            // Outlook wraps the attribution separately from the quoted
+            // body. Resume at a sibling boundary only when the full parent
+            // accounts for the entire prefix. Without that evidence (including
+            // forwarded material and image-only classification), keep the cut.
+            let quoted = ctx
+                .parent
+                .filter(|_| e.attr("id") == Some("divRplyFwdMsg"))
+                .and_then(|parent| outlook_quoted_siblings(&nodes[index + 1..], parent));
+            quoted_siblings = quoted.unwrap_or(0);
+            ctx.cut = quoted.is_none();
             record_omitted(n, &mut ctx.image_regions.omitted);
             continue;
         }
@@ -528,8 +572,8 @@ fn cid_url_id(url: &str) -> Option<String> {
 }
 
 #[must_use]
-pub(crate) fn image_regions(html: &str) -> ImageRegions {
-    transform_body(html, None).1.image_regions
+pub(crate) fn image_regions(html: &str, parent: Option<&str>) -> ImageRegions {
+    transform_body(html, parent).1.image_regions
 }
 
 fn transform_body<'a>(html: &str, parent: Option<&'a str>) -> (Vec<Node>, Ctx<'a>) {

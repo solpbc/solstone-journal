@@ -1302,7 +1302,7 @@ pub fn write_credentials(root: &Path, creds: Option<&Credentials>) -> Result<()>
     Ok(())
 }
 
-fn write_private_json<T: Serialize>(root: &Path, rel: &str, value: &T) -> Result<()> {
+pub(crate) fn write_private_json<T: Serialize>(root: &Path, rel: &str, value: &T) -> Result<()> {
     let path = root.join(rel);
     if let Some(parent) = path.parent() {
         ensure_private_dir(parent)?;
@@ -1312,7 +1312,10 @@ fn write_private_json<T: Serialize>(root: &Path, rel: &str, value: &T) -> Result
     atomic_replace(&path, &bytes, AtomicWriteOptions { mode: Some(0o600) }).map_err(storage)
 }
 
-fn read_json_optional<T: for<'de> Deserialize<'de>>(root: &Path, rel: &str) -> Result<Option<T>> {
+pub(crate) fn read_json_optional<T: for<'de> Deserialize<'de>>(
+    root: &Path,
+    rel: &str,
+) -> Result<Option<T>> {
     let path = root.join(rel);
     match fs::read(&path) {
         Ok(bytes) => {
@@ -1503,6 +1506,7 @@ fn mailbox_scan_paths(root: &Path) -> Vec<PathBuf> {
         cache_dir(root).join("gmail-uids.json"),
         cache_dir(root).join("microsoft-uids.json"),
         root.join(DELETION_GUARD_REL),
+        root.join(crate::reconcile::REWRITE_PATH),
     ]);
     paths
 }

@@ -635,6 +635,169 @@ fn typed_imap_errors_classify_auth_all_mail_and_disabled() {
 }
 
 #[test]
+fn late_open_and_preopened_mail_are_bound_to_the_connection() {
+    use solstone_core_sign_in_custody::Tier;
+    for mode in ["success", "failure", "preopened"] {
+        let tmp = TempDir::new().unwrap();
+        let root = tmp.path();
+        let now = now_ts();
+        let (stream, handle) = mock_server(sample_mailbox_messages()).spawn();
+        let mut client =
+            ImapClient::from_stream(stream, "maya@example.com", "abcd1234efgh5678").unwrap();
+        sync::connect_and_verify(
+            root,
+            "maya@example.com",
+            "abcd1234efgh5678",
+            &mut client,
+            now,
+        )
+        .unwrap();
+        client.logout().unwrap();
+        handle.join().unwrap();
+        let sync::LiveStart::Open(connection) =
+            sync::live_start(root, true, Tier::Hardware, false).unwrap()
+        else {
+            panic!("not admitted")
+        };
+        let switch = || {
+            sync::disconnect(root, now).unwrap();
+            let (stream, handle) = mock_server(sample_mailbox_messages()).spawn();
+            let mut next =
+                ImapClient::from_stream(stream, "maya@example.com", "abcd1234efgh5678").unwrap();
+            sync::connect_and_verify(
+                root,
+                "second@example.com",
+                "abcd1234efgh5678",
+                &mut next,
+                now,
+            )
+            .unwrap();
+            next.logout().unwrap();
+            handle.join().unwrap();
+            store::request_cancel(root).unwrap();
+        };
+        let (stream, handle) = mock_server(sample_mailbox_messages()).spawn();
+        let mut source: Option<Box<dyn ImapSource + Send>> = Some(Box::new(
+            ImapClient::from_stream(stream, "maya@example.com", "abcd1234efgh5678").unwrap(),
+        ));
+        let initial = if mode == "preopened" {
+            switch();
+            source.take()
+        } else {
+            None
+        };
+        let source = std::cell::RefCell::new(source);
+        let result = connection.run(
+            root,
+            initial,
+            |_| {
+                switch();
+                if mode == "failure" {
+                    Err(EmailError::AuthFailed)
+                } else {
+                    Ok(source.borrow_mut().take().unwrap())
+                }
+            },
+            std::time::Duration::ZERO,
+            |e| sync::record_sync_failure(root, e).unwrap(),
+            |reader| sync::run_header_scan(root, reader, now, &denver_tz(), true),
+        );
+        assert!(matches!(result, Err(EmailError::Cancelled)));
+        drop(source);
+        let commands = handle.join().unwrap();
+        // The client verifies read-only access once during open.
+        assert_eq!(commands.iter().filter(|s| s.contains("EXAMINE")).count(), 1);
+        assert!(!commands.iter().any(|s| s.contains("FETCH")));
+        if mode != "failure" {
+            assert!(commands.iter().any(|s| s.contains("LOGOUT")));
+        }
+        assert!(store::is_cancel_requested(root));
+        assert!(!store::header_cache_path(root).exists());
+        assert!(store::read_state(root).unwrap().attention_reason.is_none());
+        assert_eq!(
+            store::read_account(root).unwrap().unwrap().account,
+            "second@example.com"
+        );
+        let (stream, handle) = mock_server(sample_mailbox_messages()).spawn();
+        let mut next =
+            ImapClient::from_stream(stream, "maya@example.com", "abcd1234efgh5678").unwrap();
+        sync::run_header_scan(root, &mut next, now, &denver_tz(), false).unwrap();
+        next.logout().unwrap();
+        handle.join().unwrap();
+    }
+}
+
+#[test]
+fn edited_choices_keep_the_confirmed_boundary_for_messages_and_files() {
+    let tmp = TempDir::new().unwrap();
+    let root = tmp.path();
+    let tz = denver_tz();
+    let now = now_ts();
+    let later = "2026-12-25T12:00:00-07:00".parse().unwrap();
+    let (stream, handle) = mock_server(sample_mailbox_messages()).spawn();
+    let mut client =
+        ImapClient::from_stream(stream, "maya@example.com", "abcd1234efgh5678").unwrap();
+    sync::connect_and_verify(
+        root,
+        "maya@example.com",
+        "abcd1234efgh5678",
+        &mut client,
+        now,
+    )
+    .unwrap();
+    sync::run_header_scan(root, &mut client, now, &tz, false).unwrap();
+    let month = RangePreset::Last30d;
+    let preview =
+        |r, types: &[MessageType], at| sync::choice_preview(root, r, types, at, &tz).unwrap();
+    assert_eq!(
+        preview(month, &MessageType::ALL, later).selected_messages,
+        0
+    );
+    let first = sync::save_choice(root, month, vec![MessageType::NewMessages], now, &tz)
+        .unwrap()
+        .0;
+    let all = MessageType::ALL;
+    let estimate = preview(month, &all, later);
+    let all_ranges = preview(RangePreset::All, &all, later);
+    assert_eq!(all_ranges.ranges.last_30d, estimate.selected_messages);
+    assert_eq!(all_ranges.range_deltas.last_30d, estimate.delta_messages);
+    assert_eq!(estimate.ranges.last_30d, 4);
+    assert_eq!(estimate.types_in_selected_range.forwards, 1);
+    assert_eq!(estimate.delta_messages, 4);
+    assert_eq!(estimate.delta_estimate.days, 4);
+    assert_eq!(preview(month, &[], later).selected_messages, 0);
+    assert!(sync::save_choice(root, month, vec![], later, &tz).is_err());
+    let (choice, saved) = sync::save_choice(root, month, all.to_vec(), later, &tz).unwrap();
+    assert_eq!(saved, estimate);
+    assert_eq!(choice.since_ms, first.since_ms);
+    let files =
+        crate::attachment_sync::preview(root, &choice, &store::read_decisions(root).unwrap())
+            .unwrap();
+    assert!(files.sent.files > 0);
+    let report = sync::run_sync(root, &mut client, later, &tz, SyncOptions::default()).unwrap();
+    assert_eq!(report.landed_messages, estimate.delta_messages);
+    assert_eq!(preview(month, &all, later).delta_messages, 0);
+    let mut decisions = store::read_decisions(root).unwrap();
+    let forward = decisions
+        .iter_mut()
+        .find(|d| d.message_type == Some(MessageType::Forwards))
+        .unwrap();
+    forward.sent_ms = Some(first.confirmed_at_ms);
+    store::write_decisions(root, &decisions).unwrap();
+    let none = preview(RangePreset::None, &all, later);
+    assert_eq!(none.selected_messages, 1);
+    assert_eq!(none.ranges.none, 1);
+    assert_eq!(none.delta_messages, 0);
+    let (choice, saved) =
+        sync::save_choice(root, RangePreset::None, all.to_vec(), later, &tz).unwrap();
+    assert_eq!(none, saved);
+    assert_eq!(choice.confirmed_at_ms, first.confirmed_at_ms);
+    assert_eq!(preview(month, &all, later).selected_messages, 1);
+    client.logout().unwrap();
+    handle.join().unwrap();
+}
+
+#[test]
 fn end_to_end_read_only_scan_choice_sync_widen_tombstone_delete_and_rebuild() {
     let dir = TempDir::new().unwrap();
     let root = dir.path();
@@ -1486,6 +1649,20 @@ fn synthetic_labelled_extraction_corpus_loses_zero_owner_spans() {
                 "We will open the studio at nine sharp.",
             ],
             quoted_spans: &[],
+            expect_uncertain: false,
+            expect_forwarded: None,
+        },
+        Case {
+            name: "html_outlook_interleaved_note",
+            plain: None,
+            flowed: None,
+            html: Some(
+                r#"<div>I'll join on Saturday.</div><div id="divRplyFwdMsg">From: Lee</div><div>Are you joining the trail run on Saturday?</div><div>Bring the red shoes too.</div><div id="Signature">Maya Chen</div>"#,
+            ),
+            parent: Some("Are you joining the trail run on Saturday?"),
+            is_reply: true,
+            owner_spans: &["I'll join on Saturday.", "Bring the red shoes too."],
+            quoted_spans: &["Are you joining the trail run on Saturday?", "Maya Chen"],
             expect_uncertain: false,
             expect_forwarded: None,
         },
@@ -2501,7 +2678,11 @@ fn attachment_choice_enriches_existing_exchanges_and_retries_one_occurrence() {
                 .collect())
         }
         fn fetch_texts(&mut self, reqs: &[(&Header, &Part)]) -> Result<Vec<Option<String>>> {
-            Ok(reqs.iter().map(|_|Some(r#"<p>Here it is <img src="cid:sketch"></p><div class="gmail_signature"><img src="cid:logo"></div>"#.into())).collect())
+            Ok(reqs.iter().map(|(h,_)| Some(match h.key.as_str() {
+                "gm:1" => "<div>Original question</div>",
+                "gm:2" => r#"<div>Start</div><div id="divRplyFwdMsg">From: Casey</div><div>Original question</div><div><img src="cid:quoted"></div><div>Here it is <img src="cid:sketch"></div><div class="gmail_signature"><img src="cid:logo"></div>"#,
+                _ => r#"<p>Here it is <img src="cid:sketch"></p><div class="gmail_signature"><img src="cid:logo"></div>"#,
+            }.into())).collect())
         }
         fn fetch_attachment(
             &mut self,
@@ -2601,6 +2782,7 @@ fn attachment_choice_enriches_existing_exchanges_and_retries_one_occurrence() {
                 size: crate::attachment_parts::HARD_LIMIT as u64 + 1,
                 ..part(9, "application/pdf", Some("oversize.pdf"), None)
             },
+            part(10, "image/png", None, Some("quoted")),
         ],
     );
     let reply = message(3, true, Some("m1@example.com"), vec![body]);
@@ -2671,10 +2853,10 @@ fn attachment_choice_enriches_existing_exchanges_and_retries_one_occurrence() {
         &store::read_decisions(root).unwrap(),
     )
     .unwrap();
-    assert_eq!(preview.sent.remaining_images, 2);
+    assert_eq!(preview.sent.remaining_images, 3);
     assert_eq!(preview.sent.pdfs, 3);
     assert_eq!(
-        preview.sent.remaining_files, 5,
+        preview.sent.remaining_files, 6,
         "PDFs and inline images are all counted without checking reader availability"
     );
 
@@ -2704,6 +2886,8 @@ fn attachment_choice_enriches_existing_exchanges_and_retries_one_occurrence() {
                     seg.transcript_created,
                 ));
             }
+            // The files landed but the supervisor was unavailable.
+            Ok(false)
         };
         let report = sync::run_sync_with_hooks(
             root,
@@ -2734,6 +2918,21 @@ fn attachment_choice_enriches_existing_exchanges_and_retries_one_occurrence() {
         "historical late-landing emits transcript_created = false"
     );
 
+    let retried = std::cell::RefCell::new(BTreeSet::new());
+    let retry = |_: &str, batch: &[sync::CreatedEmailSegment]| {
+        for seg in batch {
+            assert!(!seg.transcript_created);
+            for path in &seg.attachment_files {
+                assert!(path.is_file());
+                assert!(retried.borrow_mut().insert(path.clone()));
+            }
+        }
+        Ok(true)
+    };
+    for _ in 0..2 {
+        crate::attachment_sync::replay_notices(root, Some(&retry)).unwrap();
+    }
+    assert!(!retried.into_inner().is_empty());
     // conversation_transcript.jsonl is immutable across attachment enrichment.
     assert_eq!(std::fs::read(&transcript_path).unwrap(), transcript_before);
 
@@ -2771,6 +2970,10 @@ fn attachment_choice_enriches_existing_exchanges_and_retries_one_occurrence() {
     assert_eq!(derive(&list[1])["state"], "pending");
     assert_eq!(derive(&list[2])["state"], "pending");
     assert!(segment_items::find_raw_attachment(&segment, id2).is_some());
+    assert_eq!(list[2]["inline_context"], "authored");
+    assert_eq!(list[2]["state"], "names_only");
+    assert_ne!(list[8]["inline_context"], "authored");
+    assert!(!mail.downloads.iter().any(|(_, p)| p == &[10]));
     assert_eq!(derive(&list[3])["state"], "decorative");
     // retry.pdf hit transient Unreachable -> no raw file, no state.json, exchange left unchecked.
     assert!(segment_items::find_raw_attachment(&segment, id4).is_none());
@@ -2865,6 +3068,28 @@ fn attachment_choice_enriches_existing_exchanges_and_retries_one_occurrence() {
     // Manual pick for too_large attachment works even while paused.
     let before_pick = mail.downloads.len();
     crate::attachment_sync::queue_item(root, &rec.day, &rec.segment, id6).unwrap();
+    // The selection can narrow, or the only reply to a parent can disappear,
+    // between queuing and the next pass. Neither may spin under sync.lock.
+    for _ in 0..2 {
+        let mut seen = std::collections::HashSet::new();
+        let before = mail.downloads.len();
+        crate::attachment_sync::enrich(
+            root,
+            &mut mail,
+            &store::AccountIdentity::from_account("maya@example.com"),
+            &store::read_choice(root).unwrap().unwrap(),
+            &[],
+            &[],
+            None,
+            &mut seen,
+        )
+        .unwrap();
+        assert!(!crate::attachment_sync::has_unattempted_requests(root, &seen).unwrap());
+        assert!(
+            crate::attachment_sync::has_unattempted_requests(root, &Default::default()).unwrap()
+        );
+        assert_eq!(mail.downloads.len(), before);
+    }
     run(&mut mail);
     assert_eq!(
         &mail.downloads[before_pick..],
@@ -5522,6 +5747,37 @@ fn gmail_api_verify_matches_imap_on_live_trash_spam_and_gone() {
         .unwrap();
     assert_eq!(imap_status.get("gm:2001"), Some(&RemoteMessageStatus::Live));
     assert_eq!(api_status, imap_status);
+    // The fake provider refuses raw reads before the local choice.
+    std::fs::create_dir_all(crate::store::config_dir(dir.path())).unwrap();
+    std::fs::write(
+        crate::store::config_dir(dir.path()).join("choice.json"),
+        b"{}",
+    )
+    .unwrap();
+    let header = |id: &str| crate::model::Header {
+        gm_msgid: Some(id.into()),
+        ..Default::default()
+    };
+    let part = crate::model::Part {
+        mime: "text/plain".into(),
+        path: vec![1],
+        ..Default::default()
+    };
+    let texts = source
+        .fetch_texts(&[
+            (&header("2001"), &part),
+            (&header("2003"), &part),
+            (&header("2005"), &part),
+        ])
+        .unwrap();
+    assert!(texts[0].is_some());
+    assert_eq!(&texts[1..], &[None, None]);
+    assert!(
+        source
+            .fetch_attachment(&header("2003"), &part, 1024, 1024)
+            .unwrap()
+            .is_none()
+    );
 }
 
 #[test]
@@ -5793,6 +6049,28 @@ fn scope_e_fetch_outcomes_manual_retry_shared_host_tombstone_and_phase1_upgrade(
     mail.mode = "ok".into();
     mail.downloads.clear();
     crate::attachment_sync::queue_item(root, &sec_rec.day, &sec_rec.segment, &parent_id).unwrap();
+    // The selection can narrow, or the only reply to a parent can disappear,
+    // between queuing and the next pass. Neither may spin under sync.lock.
+    for _ in 0..2 {
+        let mut seen = std::collections::HashSet::new();
+        let before = mail.downloads.len();
+        crate::attachment_sync::enrich(
+            root,
+            &mut mail,
+            &store::AccountIdentity::from_account("maya@example.com"),
+            &store::read_choice(root).unwrap().unwrap(),
+            &[],
+            &[],
+            None,
+            &mut seen,
+        )
+        .unwrap();
+        assert!(!crate::attachment_sync::has_unattempted_requests(root, &seen).unwrap());
+        assert!(
+            crate::attachment_sync::has_unattempted_requests(root, &Default::default()).unwrap()
+        );
+        assert_eq!(mail.downloads.len(), before);
+    }
     sync::run_sync_with_hooks(root, &mut mail, base, &zone, Default::default(), None, None)
         .unwrap();
     assert_eq!(mail.downloads, vec![("gm:1".to_owned(), vec![2])]);
@@ -6338,4 +6616,173 @@ fn scope_e_concurrent_choice_widen_queue_item_and_status_during_inflight_sync() 
         final_state.file_history_done,
         final_state.file_history_total
     );
+}
+
+#[test]
+fn outlook_quote_boundary_requires_the_whole_parent() {
+    let html = r#"<div>Start<img src="cid:start"></div><div id="divRplyFwdMsg">From: Lee</div><div>The first part<img src="cid:quote"></div><div>and more</div><div><img src="cid:trailing"></div><div>Later note<img src="cid:later"></div>"#;
+    for parent in [None, Some("The first part and still more")] {
+        assert!(!crate::html::read(html, parent).text.contains("Later note"));
+    }
+    let text = crate::html::read(html, Some("The first part and more")).text;
+    assert!(text.contains("Later note") && !text.contains("first part"));
+    assert!(
+        !crate::html::image_regions(html, None)
+            .authored
+            .contains("later")
+    );
+    let images = crate::html::image_regions(html, Some("The first part and more"));
+    assert!(images.authored.contains("later"));
+    assert!(!images.authored.contains("trailing"));
+    assert!(!images.authored.contains("quote"));
+    assert!(images.authored.contains("start"));
+}
+
+#[test]
+fn interrupted_rewrite_stays_with_the_installation() {
+    let dir = TempDir::new().unwrap();
+    let root = dir.path();
+    let msgs = sample_mailbox_messages();
+    let tz = denver_tz();
+    let now = now_ts();
+
+    // 1. Connect & header scan: 0 body reads, strictly read-only wire log.
+    let (stream, handle) = mock_server(msgs.clone()).spawn();
+    let mut client =
+        ImapClient::from_stream(stream, "maya@example.com", "abcd1234efgh5678").unwrap();
+    sync::connect_and_verify(
+        root,
+        "maya@example.com",
+        "abcd 1234 efgh 5678",
+        &mut client,
+        now,
+    )
+    .unwrap();
+    let scan = sync::run_header_scan(root, &mut client, now, &tz, false).unwrap();
+    assert!(scan.complete);
+    sync::save_choice(
+        root,
+        RangePreset::Last30d,
+        MessageType::ALL.to_vec(),
+        now,
+        &tz,
+    )
+    .unwrap();
+
+    let report = sync::run_sync(root, &mut client, now, &tz, SyncOptions::default()).unwrap();
+    assert!(report.landed_messages >= 2);
+    let mut landed = store::read_landed(root).unwrap();
+    let rec = landed[0].clone();
+    let path = root
+        .join("chronicle")
+        .join(&rec.segment_rel)
+        .join("conversation_transcript.jsonl");
+    let raw = std::fs::read_to_string(&path).unwrap();
+    let another = std::fs::read_to_string(
+        root.join("chronicle")
+            .join(&landed[1].segment_rel)
+            .join("conversation_transcript.jsonl"),
+    )
+    .unwrap();
+    let after = format!(
+        "{}\n{}\n",
+        raw.lines().next().unwrap(),
+        another.lines().nth(1).unwrap()
+    );
+    crate::reconcile::prepare_rewrite(
+        root,
+        &rec.segment_rel,
+        std::slice::from_ref(&rec.key),
+        &[],
+        after.as_bytes(),
+    )
+    .unwrap();
+    std::fs::write(&path, &after).unwrap();
+    // Neither an unrelated row at these coordinates nor the right message
+    // from another run is evidence for clearing its parent or the sent row.
+    let mut other = rec.clone();
+    other.key = "unrelated".into();
+    let mut changed = rec.clone();
+    changed.run_id = "email-2".into();
+    let identity = store::AccountIdentity::from_meta(&store::read_account(root).unwrap().unwrap());
+    let mut decisions = store::read_decisions(root).unwrap();
+    for rows in [vec![other.clone()], vec![other, changed]] {
+        crate::reconcile::prepare_rewrite(
+            root,
+            &rec.segment_rel,
+            &[],
+            &[("parent".into(), rec.key.clone())],
+            after.as_bytes(),
+        )
+        .unwrap();
+        let mut local = rows.clone();
+        let result = crate::reconcile::reconcile_mailbox_deletions(
+            root,
+            &mut client,
+            &[],
+            &Default::default(),
+            &identity,
+            false,
+            now,
+            &mut decisions,
+            &mut local,
+            &|_, _| panic!("unexpected run cleanup"),
+        )
+        .unwrap();
+        assert_eq!(result.stripped_parents, 0);
+        assert_eq!(local, rows);
+    }
+    crate::reconcile::prepare_rewrite(
+        root,
+        &rec.segment_rel,
+        std::slice::from_ref(&rec.key),
+        &[],
+        after.as_bytes(),
+    )
+    .unwrap();
+    let mut account = store::read_account(root).unwrap().unwrap();
+    account.connected_at = (now + jiff::SignedDuration::from_secs(5)).to_string();
+    store::write_account(root, &account).unwrap();
+    let identity = store::AccountIdentity::from_meta(&account);
+    let mut decisions = store::read_decisions(root).unwrap();
+    let cache = crate::cache::HeaderCache::open(&store::header_cache_path(root)).unwrap();
+    let db = rusqlite::Connection::open(store::config_dir(root).join("attachment-state.sqlite"))
+        .unwrap();
+    db.execute(
+        "INSERT INTO requests(id,source_key) VALUES ('test',?1)",
+        [&rec.key],
+    )
+    .unwrap();
+    for pass in 0..2 {
+        if pass == 1 {
+            let result = crate::reconcile::reconcile_mailbox_deletions(
+                root,
+                &mut client,
+                &[],
+                &Default::default(),
+                &identity,
+                false,
+                now,
+                &mut decisions,
+                &mut landed,
+                &|_, _| panic!("unexpected journal change"),
+            )
+            .unwrap();
+            assert_eq!(result.deleted_sent_messages, 0);
+        }
+        assert!(landed.iter().any(|r| r.key == rec.key));
+        assert!(decisions.iter().any(|d| d.key == rec.key));
+        assert!(cache.get(&rec.key).unwrap().is_some());
+        assert_eq!(
+            db.query_row(
+                "SELECT count(*) FROM requests WHERE id='test' AND source_key=?1",
+                [&rec.key],
+                |row| row.get::<_, i64>(0)
+            )
+            .unwrap(),
+            1
+        );
+    }
+    client.logout().unwrap();
+    handle.join().unwrap();
 }

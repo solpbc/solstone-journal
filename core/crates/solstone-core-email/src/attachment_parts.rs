@@ -115,6 +115,14 @@ fn discover<'a>(part: &'a Part, related_resource: bool, out: &mut Vec<(&'a Part,
 /// actual role is known. Never descend into attached mail or encrypted bundles.
 #[must_use]
 pub fn candidates<'a>(header: &'a Header, html: Option<&str>) -> Vec<AttachmentCandidate<'a>> {
+    candidates_with_parent(header, html, None)
+}
+
+pub(crate) fn candidates_with_parent<'a>(
+    header: &'a Header,
+    html: Option<&str>,
+    parent: Option<&str>,
+) -> Vec<AttachmentCandidate<'a>> {
     let mut parts = Vec::new();
     discover(&header.tree, false, &mut parts);
     let mut ids = HashMap::new();
@@ -125,7 +133,7 @@ pub fn candidates<'a>(header: &'a Header, html: Option<&str>) -> Vec<AttachmentC
     }
     let regions = html
         .filter(|_| parts.iter().any(|(_, inline)| *inline))
-        .map(html::image_regions)
+        .map(|body| html::image_regions(body, parent))
         .unwrap_or_default();
     parts
         .into_iter()

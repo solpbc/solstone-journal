@@ -1354,7 +1354,12 @@ impl Kind for Imports<'_> {
             .recordings_changed(journal, item, change, &targets_of(item))
     }
 
+    fn check_claims(&self, journal: &Path, item: &Item, erase: bool) -> Result<(), String> {
+        crate::made_from::check_photo_claims(journal, item, erase)
+    }
+
     fn prepare_erase(&self, journal: &Path, item: &Item) -> Result<(), String> {
+        crate::made_from::check_photo_claims(journal, item, true)?;
         for target in targets_of(item) {
             let rel = segment_rel(&target.day, &target.stream, &target.dir);
             let held = solstone_core_trash::held_file(journal, &item.id, &rel)

@@ -470,6 +470,10 @@ impl Kind for ImportSegments<'_> {
         Ok(())
     }
 
+    fn check_claims(&self, journal: &Path, item: &Item, erase: bool) -> Result<(), String> {
+        crate::made_from::check_photo_claims(journal, item, erase)
+    }
+
     fn prepare_erase(&self, journal: &Path, item: &Item) -> Result<(), String> {
         let Unit::Segment {
             day,
@@ -487,6 +491,7 @@ impl Kind for ImportSegments<'_> {
             stream: stream.clone(),
             segment: segment.clone(),
         };
+        crate::made_from::check_photo_claims(journal, item, true)?;
         crate::home_assistant::trash(journal, stream, None).map_err(|e| e.code().to_owned())?;
         crate::bluesky::landing::expire(journal, stream)
             .map_err(|error| error.code().to_owned())?;

@@ -20,7 +20,7 @@ use solstone_core_segment::{ImportSource, Kind, StreamHints};
 use crate::cli_argv::{failure, success};
 
 /// Emit `observe.observing` notices for landed or relocated raw `att_<64hex>.<ext>` files.
-fn notify_raw_attachments(root: &Path, day: &str, segment: &str, paths: &[PathBuf]) {
+fn notify_raw_attachments(root: &Path, day: &str, segment: &str, paths: &[PathBuf]) -> bool {
     let mut files: Vec<String> = paths
         .iter()
         .filter_map(|p| p.file_name().and_then(|n| n.to_str()))
@@ -32,7 +32,7 @@ fn notify_raw_attachments(root: &Path, day: &str, segment: &str, paths: &[PathBu
     files.sort();
     files.dedup();
     if files.is_empty() {
-        return;
+        return true;
     }
     if let Err(err) = solstone_core_ingest::notify_ingested_files(
         root,
@@ -44,15 +44,21 @@ fn notify_raw_attachments(root: &Path, day: &str, segment: &str, paths: &[PathBu
         &files,
     ) {
         log::warn!("email raw attachment notice failed for {day}/{segment}: {err}");
+        return false;
     }
+    true
 }
 
 /// Publish one newly landed batch of email segments into the stream record,
 /// search indexer queue, day health markers, and supervisor event bus, and
 /// announce any landed raw `att_<64hex>.<ext>` files via `observe.observing`.
-pub fn publish_email_batch(root: &Path, run_id: &str, created: &[CreatedEmailSegment]) {
+pub fn publish_email_batch(
+    root: &Path,
+    run_id: &str,
+    created: &[CreatedEmailSegment],
+) -> solstone_core_email::error::Result<bool> {
     if created.is_empty() {
-        return;
+        return Ok(true);
     }
     let newly_created: Vec<&CreatedEmailSegment> = created
         .iter()
@@ -88,20 +94,24 @@ pub fn publish_email_batch(root: &Path, run_id: &str, created: &[CreatedEmailSeg
         }) {
             Ok(record) if record.status == PublicationStatus::Success => {}
             Ok(_) => {
-                log::warn!(
-                    "email batch publication reported partial or failed status for {run_id}"
-                );
+                return Err(solstone_core_email::error::EmailError::Storage(
+                    "email batch publication incomplete".into(),
+                ));
             }
             Err(err) => {
-                log::warn!("email batch publication failed for {run_id}: {err}");
+                return Err(solstone_core_email::error::EmailError::Storage(
+                    err.to_string(),
+                ));
             }
         }
     }
+    let mut notified = true;
     for seg in created {
         if !seg.attachment_files.is_empty() {
-            notify_raw_attachments(root, &seg.day, &seg.segment, &seg.attachment_files);
+            notified &= notify_raw_attachments(root, &seg.day, &seg.segment, &seg.attachment_files);
         }
     }
+    Ok(notified)
 }
 
 /// Apply authoritative mailbox deletions immediately through the journal's
@@ -141,11 +151,23 @@ pub fn apply_mailbox_deletions(
                     .collect(),
                 remove_item_ids: e.remove_item_ids.clone(),
                 vacated_item_ids: e.vacated_item_ids.clone(),
+                refresh_digest: e.refresh_digest.clone(),
             })
             .collect(),
+        removed_before_restart: plan.removed_before_restart.clone(),
         reindex_paths: plan.reindex_paths.clone(),
     };
-    let applied = apply_email_deletions(root, &batch).map_err(EmailError::Storage)?;
+    let applied = apply_email_deletions(
+        root,
+        &batch,
+        |root, day, segment, ids| {
+            solstone_core_email::attachment_sync::forget_removed_files(root, day, segment, ids)
+                .map_err(|e| e.to_string())
+        },
+        solstone_core_email::reconcile::confirm_whole,
+        solstone_core_email::reconcile::prepare_rewrite,
+    )
+    .map_err(EmailError::Storage)?;
     let mut by_seg: std::collections::BTreeMap<(&str, &str), Vec<PathBuf>> =
         std::collections::BTreeMap::new();
     for (day, seg, path) in &plan.pending_raw_files {
@@ -175,7 +197,7 @@ pub(crate) fn run_cli_sync(
     let zone = journal_timezone(journal_path);
     if save && !dry_run {
         let publisher = |run_id: &str, batch: &[CreatedEmailSegment]| {
-            publish_email_batch(journal_path, run_id, batch);
+            publish_email_batch(journal_path, run_id, batch)
         };
         let reconciler =
             |root: &Path, plan: &MailboxDeletionPlan| apply_mailbox_deletions(root, plan);
