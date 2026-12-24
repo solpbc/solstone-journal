@@ -2015,6 +2015,31 @@ module.exports = async function speakersWritesCases(manifestDir) {
     assert.deepStrictEqual([p.j.sent, p.writes().length], [[], 0]);
   });
 
+  for (const [what, ready, press, commit] of [
+    ['a name', pickPerson, '.spk-who-confirm', 'name c1'],
+    ['"not a person"', () => {}, '.spk-who-exit-not-person', 'dismiss c1 not_a_person'],
+  ]) {
+    await test(`a lock while the list is read before ${what} goes, and the list answered only after it: nothing goes by itself, it says so, and the next press sends it`, async () => {
+      const p = await open('/app/speakers/');
+      await openVoice(p, 'c1');
+      await ready(p);
+      p.holds.push((call) => call.url === `${API}/discovery/cache`);
+      p.q(press).click();
+      await settle();
+      const list = p.reads(`${API}/discovery/cache`).at(-1);
+      p.holds.length = 0;
+      await locked(p);
+      assert.ok(sheet(p).textContent.includes(notSent(p)), sheet(p).textContent);
+      assert.ok(!sheet(p).textContent.includes(unconfirmed(p)) && !p.q(press).disabled);
+      list.answer(p.j.answers(list.url));
+      await wait(p);
+      assert.deepStrictEqual([p.j.sent, p.writes().length, p.notices.length], [[], 0, 0]);
+      p.q(press).click();
+      await settle();
+      assert.deepStrictEqual([p.asked.length, p.j.commits], [0, [commit]]);
+    });
+  }
+
   // ---- one change of a voice at a time
 
   await test('while a name is out no other can start for that voice: not by "back", nor by closing the sheet and opening it again', async () => {

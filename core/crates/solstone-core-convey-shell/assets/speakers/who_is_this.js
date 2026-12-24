@@ -963,11 +963,10 @@
           intent: JSON.stringify(payload),
           // The journal takes the same one twice as once.
           repeatable: true,
-          refused: ({ unsent, reasonCode }) => unsent === true || refused.includes(reasonCode),
-          send: async () => {
-            if (out) await this.stillListed(held);
-            return this.read(url, { ...jsonPost(payload), noAuthRedirect: true });
-          },
+          refused,
+          // Until this has answered nothing has gone, and a lock ends it there.
+          first: out ? () => this.stillListed(held) : null,
+          send: () => this.read(url, { ...jsonPost(payload), noAuthRedirect: true }),
           ...(check ? { check: look, shown: (saved) => Boolean(record(saved)) } : {}),
           draw,
           outlasts: Boolean(out),
