@@ -12153,7 +12153,8 @@
       // `erased` is only about what could be moved, also when that is nothing.
       const refused = Array.isArray(data.refused) ? data.refused.length : 0;
       if (refused && data.moved === 0) {
-        trashReceipt(erase ? 'eraseRefused' : 'moveRefused');
+        if (erase) stretchReceipt('empty', { message: TRASH_COPY.receipt.eraseRefused.message });
+        else trashReceipt('moveRefused');
         return;
       }
       if (erase && data.erased === true) {
