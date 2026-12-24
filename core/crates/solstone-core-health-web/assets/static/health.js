@@ -4273,14 +4273,19 @@
     return left.length ? { units: left, anew: false } : { units, anew: true };
   }
 
+  // The last request for each step: the page's turn it was answered in, and the
+  // answer. One that is out has yet to be. `retries` forgets a step that leaves
+  // the list, and this doesn't.
+  const asks = new Map();
+  const askedSince = (unit, began) => asks.get(unit)?.turn > began;
+  const savedSince = (unit, began) => (askedSince(unit, began) && asks.get(unit).answer?.saved ? asks.get(unit).answer : null);
+
   // A press on several stops at an answer that nobody can vouch for, and at a
   // lock, also one that is over by then. What it didn't get to is told as not
-  // sent, but for what another press asked for: that is still out, or was
-  // answered in a turn after this press `began`.
-  const answeredIn = new Map();
+  // sent, but for what another press asked for since this one `began`.
   function leftUnsent(units, began, told = retries) {
     const message = window.SolWrites.unsettledText('not_sent');
-    units.filter(unit => !retries.get(unit)?.saved && !retries.get(unit)?.open && !(answeredIn.get(unit) > began))
+    units.filter(unit => !retries.get(unit)?.saved && !retries.get(unit)?.open && !askedSince(unit, began))
       .forEach(unit => told.set(unit, { settled: false, saved: false, open: false, message }));
   }
 
@@ -4304,13 +4309,16 @@
           : unsavedText({ state: outcome === 'saved' ? 'unconfirmed' : outcome, error }, window.JournalI18n.render('journal.window.health.visible.text.this.work.could.not.be.retried'))),
       };
       retries.set(about, answer);
-      answeredIn.set(about, askNow().turn);
+      asks.set(about, { turn: askNow().turn, answer });
       retriedAll?.hear(about, answer);
       return answer;
     };
-    answeredIn.set(about, Infinity);
+    asks.set(about, { turn: Infinity });
     // It is on its way again, whatever kept it before.
-    if (!retries.get(about)?.saved && !retries.get(about)?.open) retries.delete(about);
+    if (!retries.get(about)?.saved && !retries.get(about)?.open) {
+      retries.delete(about);
+      retriedAll?.hear(about);
+    }
     return read(await changeHealth(endpoint, body, {
       subject: `retry:${body.unit || body.day || 'safety'}`,
       kind: 'retry',
@@ -4704,6 +4712,8 @@
             for (const unit of left.units) {
               if (!still()) break;
               reached += 1;
+              // Saved meanwhile, as one of all that is set aside.
+              if (savedSince(unit, began)) continue;
               const wasOpen = retries.get(unit)?.open;
               const body = unit ? { unit } : hold.day ? { day: hold.day, flavor: 'process-now' } : { safety: true };
               const from = { row: hold.key, day: unit && hold.day };
@@ -4771,7 +4781,7 @@
       if (listed.length < 2) return;
       const left = retriesLeft(listed);
       const chosen = left.units;
-      retryAll = { ...left, running: false };
+      retryAll = { ...left, began: askNow().turn, running: false };
       result.hidden = true;
       result.textContent = '';
       const body = block.querySelector('[data-held-retry-all-body]');
@@ -4791,23 +4801,25 @@
     };
     confirmButton.onclick = async () => {
       if (!retryAll || retryAll.running) return;
-      const units = retryAll.units;
+      const { units, began } = retryAll;
       retryAll.running = true;
       if (retryAll.anew) units.forEach(unit => retries.delete(unit));
       const controls = [open, confirmButton, cancel];
       controls.forEach(control => window.SolFocus.setBusy(control, true));
       result.hidden = false;
-      const told = new Map();
+      // What a row's own press has saved since the question opened counts, too.
+      const told = new Map(units.map(unit => [unit, savedSince(unit, began)]).filter(([, answer]) => answer));
       const tellAll = () => { result.textContent = retriedText(units, told, () => false); };
       // Also an answer to a row's own press, and one that comes after the result.
-      const hear = (unit, answer) => {
+      // Without one, the step is on its way again.
+      const hear = (unit, answer = null) => {
         if (!units.includes(unit) || told.get(unit)?.saved) return;
-        told.set(unit, answer);
+        if (answer) told.set(unit, answer);
+        else if (!told.get(unit)?.open) told.delete(unit);
         if (!retryAll) tellAll();
       };
       retriedAll = { hear };
       const still = window.solContinuity.visit();
-      const began = askNow().turn;
       let reached = 0;
       for (const unit of units) {
         if (!still()) break;
