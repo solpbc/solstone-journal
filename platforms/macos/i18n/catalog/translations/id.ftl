@@ -256,17 +256,17 @@ journal.mac.location.switch.confirm.title.template = beralih ke jurnal di { $pat
 
 journal.mac.location.switch.to.journal = beralih ke jurnal ini
 
-journal.mac.lock.action = bersihkan PIN dasbor
+journal.mac.lock.action = hapus PIN dasbor
 
 journal.mac.lock.body = kenangan Anda tetap di jurnal Anda. dasbor akan terbuka tanpa PIN di setiap perangkat.
 
-journal.mac.lock.clear = bersihkan PIN
+journal.mac.lock.clear = hapus PIN
 
-journal.mac.lock.failed = tidak dapat membersihkan PIN dasbor. coba lagi.
+journal.mac.lock.failed = tidak dapat menghapus PIN dasbor. coba lagi.
 
 journal.mac.lock.off = PIN dasbor nonaktif.
 
-journal.mac.lock.title = bersihkan PIN dasbor?
+journal.mac.lock.title = hapus PIN dasbor?
 
 journal.mac.restart.journal.path.unreadable = gagal memulai ulang: jalur jurnal tidak dapat dibaca
 
@@ -362,7 +362,7 @@ journal.mac.settings.your.journal.mark.not.read.yet = jurnal Anda, tanda belum d
 
 journal.mac.setup.adopt.failed = tidak dapat membuka jurnal ini
 
-journal.mac.setup.adopt.landing.line = tidak ada yang dipindahkan. jurnal Anda selalu ada di sini. Anda mengenalinya dari tandanya.
+journal.mac.setup.adopt.landing.line = tidak ada yang berpindah. jurnal Anda selalu ada di sini. Anda mengenalinya dari tandanya.
 
 journal.mac.setup.adopt.opening = membuka jurnal ini
 

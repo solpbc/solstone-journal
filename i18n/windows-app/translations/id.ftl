@@ -250,17 +250,17 @@ journal.windows.location.switch.to.journal = beralih ke jurnal ini
 
 journal.windows.location.title = mari buat jurnal Anda di PC ini
 
-journal.windows.lock.action = bersihkan PIN dasbor
+journal.windows.lock.action = hapus PIN dasbor
 
 journal.windows.lock.body = kenangan Anda tetap di jurnal Anda. dasbor akan terbuka tanpa PIN di setiap perangkat.
 
-journal.windows.lock.clear = bersihkan PIN
+journal.windows.lock.clear = hapus PIN
 
-journal.windows.lock.failed = tidak dapat membersihkan PIN dasbor. coba lagi.
+journal.windows.lock.failed = tidak dapat menghapus PIN dasbor. coba lagi.
 
 journal.windows.lock.off = PIN dasbor nonaktif.
 
-journal.windows.lock.title = bersihkan PIN dasbor?
+journal.windows.lock.title = hapus PIN dasbor?
 
 journal.windows.mark.empty.name = jurnal Anda, belum disiapkan
 
@@ -276,7 +276,7 @@ journal.windows.models.downloading = mengunduh…
 
 journal.windows.models.missing = perbaiki atau instal ulang aplikasi jurnal, lalu mulai ulang jurnal Anda.
 
-journal.windows.network.close.confirm = tutup jurnal Anda untuk perangkat di jaringan Anda? perangkat yang sedang terhubung melalui jaringan Anda akan terputus.
+journal.windows.network.close.confirm = tutup jurnal Anda untuk perangkat di jaringan Anda? perangkat mana pun yang sedang terhubung melalui jaringan Anda akan terputus.
 
 journal.windows.network.close.cta = tutup untuk perangkat di jaringan Anda
 
@@ -300,7 +300,7 @@ journal.windows.network.open.agents.windows = jurnal Anda tetap terbuka untuk pe
 
 journal.windows.network.open.cta = buka untuk perangkat di jaringan Anda
 
-journal.windows.network.open.direct = perangkat di jaringan yang sama dapat langsung dipasangkan dengan jurnal Anda.
+journal.windows.network.open.direct = perangkat di jaringan yang sama dapat dipasangkan langsung dengan jurnal Anda.
 
 journal.windows.network.open.direct.windows = perangkat di jaringan yang sama dapat langsung dipasangkan dengan jurnal Anda. jika windows tidak bertanya dan perangkat tetap tidak dapat terhubung ke jurnal Anda, pilihan sebelumnya di windows mungkin memblokir journal. administrator dapat mengizinkannya di Keamanan Windows, di bawah Firewall & perlindungan jaringan › Izinkan aplikasi melalui firewall.
 

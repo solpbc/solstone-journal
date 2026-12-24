@@ -504,7 +504,7 @@ journal.window.settings.config.detail.faces.enabled.must.be.a.boolean = faces.en
 
 journal.window.settings.config.detail.home.timezone.must.be.a.name = zona waktu rumah harus berupa nama seperti { $slot1 }
 
-journal.window.settings.config.detail.macos.backend = Backend tidak valid: { $slot1 } tidak dapat berjalan di Mac. Gunakan { $slot2 }.
+journal.window.settings.config.detail.macos.backend = Backend tidak valid: { $slot1 } tidak dapat berjalan di mac. Gunakan { $slot2 }.
 
 journal.window.settings.config.detail.no.section.specified = Tidak ada bagian yang ditentukan
 
@@ -548,7 +548,7 @@ journal.window.settings.config.detail.unknown.section = Bagian tidak dikenal:{ $
 
 journal.window.settings.consent.facet.delete.copy.back.back = kembali
 
-journal.window.settings.consent.facet.delete.copy.busy.something.else.is.changing.it.right = ada proses lain yang sedang mengubahnya sekarang. coba lagi sebentar lagi.
+journal.window.settings.consent.facet.delete.copy.busy.something.else.is.changing.it.right = ada proses lain yang sedang mengubahnya saat ini. coba lagi sebentar lagi.
 
 journal.window.settings.consent.facet.delete.copy.button.delete.this.facet = hapus faset ini
 
@@ -582,7 +582,7 @@ journal.window.settings.consent.facet.delete.copy.message.it.may.already.be.in.t
 
 journal.window.settings.consent.facet.delete.copy.message.it.s.back.in.your.journal = sudah kembali di jurnal Anda.
 
-journal.window.settings.consent.facet.delete.copy.message.it.s.in.the.trash.you = sudah ada di tong sampah. Anda dapat mencoba lagi dari sana.
+journal.window.settings.consent.facet.delete.copy.message.it.s.in.the.trash.you = ada di tong sampah. Anda dapat mencoba lagi dari sana.
 
 journal.window.settings.consent.facet.delete.copy.message.it.s.still.in.the.trash = masih ada di tong sampah. Anda dapat mencoba lagi dari sana.
 
@@ -596,7 +596,7 @@ journal.window.settings.consent.facet.delete.copy.opentrash.open.trash = buka to
 
 journal.window.settings.consent.facet.delete.copy.reach.it.leaves.your.journal.now.and = item ini keluar dari jurnal Anda sekarang dan tidak dapat dipulihkan.
 
-journal.window.settings.consent.facet.delete.copy.reach.it.leaves.your.journal.now.and.variant2 = item ini keluar dari jurnal Anda sekarang dan menunggu di tong sampah, lalu dihapus permanen. Anda dapat memulihkannya hingga saat itu.
+journal.window.settings.consent.facet.delete.copy.reach.it.leaves.your.journal.now.and.variant2 = item ini keluar dari jurnal Anda sekarang dan menunggu di tong sampah, lalu dihapus permanen. Anda dapat memulihkannya sampai saat itu.
 
 journal.window.settings.consent.facet.delete.copy.recover.recover = pulihkan
 
@@ -1296,7 +1296,7 @@ journal.window.settings.granola.guide.paste.key = salin kunci tersebut, yang dia
 
 journal.window.settings.granola.guide.settings = klik nama ruang kerja Anda di kiri bawah, lalu { $settings }.
 
-journal.window.settings.granola.last.added = terakhir ditambahkan
+journal.window.settings.granola.last.added = terakhir menambahkan data
 
 journal.window.settings.granola.last.checked = terakhir diperiksa
 
@@ -1388,7 +1388,7 @@ journal.window.settings.http.facet.not.found.that.facet.isn.t.in.your = faset it
 
 journal.window.settings.http.invalid.config.value.that.setting.couldn.t.be.saved = pengaturan itu tidak dapat disimpan karena satu nilai tidak valid.
 
-journal.window.settings.http.invalid.request.value.one.of.those.values.couldn.t = salah satu nilai itu tidak dapat digunakan.
+journal.window.settings.http.invalid.request.value.one.of.those.values.couldn.t = salah satu nilai itu tidak dapat dipakai.
 
 journal.window.settings.http.last.enabled.facet.unmute.or.add.another.facet.first = aktifkan lagi atau tambahkan faset lain terlebih dahulu, lalu coba lagi
 
@@ -1398,7 +1398,7 @@ journal.window.settings.http.missing.request.body.no.data.provided = Tidak ada d
 
 journal.window.settings.http.missing.request.body.that.request.had.no.data.in = permintaan itu tidak berisi data.
 
-journal.window.settings.http.missing.required.field.a.required.field.is.missing = kolom wajib belum diisi.
+journal.window.settings.http.missing.required.field.a.required.field.is.missing = ada kolom wajib yang belum diisi.
 
 journal.window.settings.http.owner.voice.consent.required.only.the.journal.s.owner.can = hanya pemilik jurnal yang dapat mengaktifkan ini.
 
@@ -1436,7 +1436,7 @@ journal.window.settings.link.label.set.up.your.voice.first = siapkan suara Anda 
 
 journal.window.settings.link.label.settings = pengaturan
 
-journal.window.settings.local.access.bookmark.address = marka buku ke{ $slot1 }{ $journal_address }{ $slot2 }menampilkan halaman yang meminta Anda membuka jurnal Anda dari aplikasi jurnal atau dengan solstone journal open. browser ini menyimpan akses hingga jurnal Anda dimulai ulang; browser lain memerlukan tautan sekali pakai yang baru.
+journal.window.settings.local.access.bookmark.address = bookmark ke{ $slot1 }{ $journal_address }{ $slot2 }menampilkan halaman yang meminta Anda membuka jurnal Anda dari aplikasi jurnal atau dengan solstone journal open. browser ini menyimpan akses hingga jurnal Anda dimulai ulang; browser lain memerlukan tautan sekali pakai yang baru.
 
 journal.window.settings.local.access.open.address = terbuka: siapa pun yang menggunakan komputer jurnal Anda, dan program apa pun yang berjalan di dalamnya, dapat membuka jurnal Anda di{ $slot1 }{ $journal_address }.
 
@@ -3448,11 +3448,11 @@ journal.window.settings.storage.whole.total = ditambah { $rest } untuk sisa jurn
 
 journal.window.settings.stream.override.description = timpa mode retensi global untuk masing-masing aliran.
 
-journal.window.settings.stream.override.label = penimpaan per aliran
+journal.window.settings.stream.override.label = pengaturan khusus per aliran
 
-journal.window.settings.stream.override.many = { $count }{ $slot1 }penimpaan
+journal.window.settings.stream.override.many = { $count }{ $slot1 }pengaturan khusus
 
-journal.window.settings.stream.override.one = { $count }{ $slot1 }penimpaan
+journal.window.settings.stream.override.one = { $count }{ $slot1 }pengaturan khusus
 
 journal.window.settings.sync.detail.plaud.enabled.must.be.a.boolean = plaud.enabled harus berupa boolean
 
@@ -3482,19 +3482,19 @@ journal.window.settings.tooltip.show.token = tampilkan token
 
 journal.window.settings.transcribe.backend.description.local.multilingual = berjalan di komputer jurnal Anda: Parakeet menangani bahasa Inggris dan 24 bahasa Eropa lainnya, serta paket ucapan lokal opsional berjalan di CPU saat Anda memilih bahasa lain yang didukung.
 
-journal.window.settings.transcribe.backend.description.on.device.speech.recognition.via.parakeet.tdt = pengenalan ucapan di perangkat melalui { $slot1 }: helper { $slot2 } di Mac, helper { $slot3 } bawaan di Linux dan Windows.
+journal.window.settings.transcribe.backend.description.on.device.speech.recognition.via.parakeet.tdt = pengenalan ucapan di perangkat melalui { $slot1 }: helper { $slot2 } di mac, helper { $slot3 } bawaan di linux dan windows.
 
-journal.window.settings.transcribe.backend.description.on.device.speech.recognition.via.the.parakeet = pengenalan ucapan di perangkat melalui helper { $slot1 } (mudler/{ $slot2 }), bawaan di Linux dan Windows. `{ $slot3 }` mengunduh model ucapan di Linux; di Windows model sudah disertakan bersama jurnal.
+journal.window.settings.transcribe.backend.description.on.device.speech.recognition.via.the.parakeet = pengenalan ucapan di perangkat melalui helper { $slot1 } (mudler/{ $slot2 }), bawaan di linux dan windows. `{ $slot3 }` mengunduh model ucapan di linux; di windows model sudah disertakan bersama jurnal.
 
 journal.window.settings.transcribe.backend.description.parakeet.tdt.runs.on.this.device.with = { $slot1 } berjalan di perangkat ini dengan model ucapan yang disertakan dalam aplikasi.
 
-journal.window.settings.transcribe.backend.label.local.on.this.computer.linux.and.windows = lokal di komputer jurnal Anda (Linux dan Windows)
+journal.window.settings.transcribe.backend.label.local.on.this.computer.linux.and.windows = lokal di komputer jurnal Anda (linux dan windows)
 
 journal.window.settings.transcribe.backend.label.local.on.this.device = lokal di perangkat ini
 
 journal.window.settings.transcribe.backend.label.parakeet.cpp.local.processing = { $slot1 } - pemrosesan lokal
 
-journal.window.settings.transcribe.backend.label.parakeet.cpp.local.processing.linux.and.windows = { $slot1 } - pemrosesan lokal (Linux dan Windows)
+journal.window.settings.transcribe.backend.label.parakeet.cpp.local.processing.linux.and.windows = { $slot1 } - pemrosesan lokal (linux dan windows)
 
 journal.window.settings.transcribe.backend.label.parakeet.local.processing = { $slot1 } - pemrosesan lokal
 
@@ -3932,7 +3932,7 @@ journal.window.settings.visible.text.click.to.choose.a.color = klik untuk memili
 
 journal.window.settings.visible.text.closed.only.your.account.on.this = tertutup: hanya akun Anda di komputer jurnal Anda yang dapat membuka jurnal Anda. akun lain melihat halaman yang tidak menampilkan apa pun dari jurnal. program yang berjalan sebagai layanan, sebagai akun lain, atau di dalam WSL tidak dapat menjangkaunya. agen yang Anda hubungkan dan perangkat yang Anda pasangkan tetap memiliki aksesnya sendiri. administrator di komputer tersebut tetap dapat menjangkau folder jurnal Anda.
 
-journal.window.settings.visible.text.closed.to.open.your.journal.in = tertutup: untuk membuka jurnal Anda di browser, gunakan tautan sekali pakai dari aplikasi jurnal di Mac atau dari solstone journal open. akun lain di komputer jurnal Anda melihat halaman yang tidak menampilkan apa pun dari jurnal Anda.
+journal.window.settings.visible.text.closed.to.open.your.journal.in = tertutup: untuk membuka jurnal Anda di browser, gunakan tautan sekali pakai dari aplikasi jurnal di mac atau dari solstone journal open. akun lain di komputer jurnal Anda melihat halaman yang tidak menampilkan apa pun dari jurnal Anda.
 
 journal.window.settings.visible.text.color = warna
 
@@ -4102,7 +4102,7 @@ journal.window.settings.visible.text.muted = dijeda
 
 journal.window.settings.visible.text.network = jaringan
 
-journal.window.settings.visible.text.newest.first = terbaru terlebih dahulu
+journal.window.settings.visible.text.newest.first = terbaru lebih dulu
 
 journal.window.settings.visible.text.no.actions.logged = belum ada tindakan yang dicatat
 
@@ -4148,7 +4148,7 @@ journal.window.settings.visible.text.overview = ikhtisar
 
 journal.window.settings.visible.text.parakeet.cpp.and.its.speech.model = { $slot1 } dan model ucapannya disertakan bersama jurnal dan berjalan di prosesor komputer{ $slot2 }{ $slot3 }jurnal Anda, jadi tidak ada yang perlu diinstal. lihat { $slot4 }.
 
-journal.window.settings.visible.text.parakeet.cpp.can.t.run.on = { $slot1 } tidak dapat berjalan di Mac. pilih "{ $slot2 } - pemrosesan lokal" untuk{ $slot3 }{ $slot4 }mentranskripsi di komputer jurnal Anda.
+journal.window.settings.visible.text.parakeet.cpp.can.t.run.on = { $slot1 } tidak dapat berjalan di mac. pilih "{ $slot2 } - pemrosesan lokal" untuk{ $slot3 }{ $slot4 }mentranskripsi di komputer jurnal Anda.
 
 journal.window.settings.visible.text.parakeet.cpp.fetches.speech.model = { $slot1 } disertakan bersama jurnal. sebelum dapat dijalankan, jurnal Anda mengambil model ucapan ({ $slot2 }) dari { $slot3 } ke dalam cache penyedia jurnal ini. lihat { $slot4 }. instal dengan
 
@@ -4182,7 +4182,7 @@ journal.window.settings.visible.text.runtime.preference.for.parakeet.on.this = p
 
 journal.window.settings.visible.text.runtime.preference.for.the.parakeet.cpp = preferensi runtime untuk helper { $slot1 } di komputer ini
 
-journal.window.settings.visible.text.saved = disimpan
+journal.window.settings.visible.text.saved = tersimpan
 
 journal.window.settings.visible.text.see.in.health = lihat di kesehatan sistem ›
 
@@ -4242,7 +4242,7 @@ journal.window.settings.visible.text.what.happens.to.the.audio = apa yang terjad
 
 journal.window.settings.visible.text.what.the.solstone.app.reads.from = apa yang dibaca aplikasi solstone dari layar Anda, seberapa teliti, dan apa yang masuk ke jurnal Anda.
 
-journal.window.settings.visible.text.when.no.speech.is.found.in = saat tidak ada ucapan terdeteksi di suatu audio, pengaturan ini menentukan apakah audio itu disimpan atau didaftarkan untuk dikeluarkan setelah diproses, apa pun yang Anda pilih untuk media asli, termasuk penimpaan per aliran. tidak ada yang dihapus hingga Anda memintanya.
+journal.window.settings.visible.text.when.no.speech.is.found.in = saat tidak ada ucapan terdeteksi di suatu audio, pengaturan ini menentukan apakah audio itu disimpan atau didaftarkan untuk dikeluarkan setelah diproses, apa pun yang Anda pilih untuk media asli, termasuk pengaturan khusus per aliran. tidak ada yang dihapus hingga Anda memintanya.
 
 journal.window.settings.visible.text.whether.other.accounts.and.programs.on = apakah akun dan program lain di komputer jurnal Anda dapat membuka jurnal Anda tanpa tautan dari Anda.
 

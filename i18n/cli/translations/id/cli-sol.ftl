@@ -2291,7 +2291,7 @@ journal.cli.sol.launcher.missing.mac = { $solstone_name }: program sejajar { $si
 
 journal.cli.sol.launcher.missing.unix = { $solstone_name }: program sejajar { $sibling } native tidak ada: { $path }. Instal ulang { $solstone_name } dan { $sibling }.
 
-journal.cli.sol.link.argument.expected = argumen { $option }: diharapkan satu argumen
+journal.cli.sol.link.argument.expected = argumen { $option }: memerlukan satu argumen
 
 journal.cli.sol.link.argument.unrecognized = argumen tidak dikenal: { $unknown }
 
@@ -2525,7 +2525,7 @@ journal.cli.sol.link.sighting.claimed = yang menjawab:{ $space_2 }{ $spoken } (d
 
 journal.cli.sol.link.sighting.direct = jurnal tidak dikenal terlihat di { $addr }:
 
-journal.cli.sol.link.sighting.journal = jurnal Anda:{ $space_3 }{ $spoken }
+journal.cli.sol.link.sighting.journal = jurnal Anda: { $space_3 }{ $spoken }
 
 journal.cli.sol.link.sighting.no.identity = yang menjawab:{ $space_2 }tidak ada identitas yang diberikan
 
@@ -2809,9 +2809,9 @@ journal.cli.sol.speakers.attribute.segment.embeddings = { $quantity ->
 
 journal.cli.sol.speakers.attribute.segment.resolved = Terselesaikan:{ $spacing_2 }{ $resolved }
 
-journal.cli.sol.speakers.attribute.segment.sentences = Kalimat: { $count }
+journal.cli.sol.speakers.attribute.segment.sentences = Kalimat:        { $count }
 
-journal.cli.sol.speakers.attribute.segment.unmatched = Tidak cocok: { $count }
+journal.cli.sol.speakers.attribute.segment.unmatched = Tidak cocok:    { $count }
 
 journal.cli.sol.speakers.attribute.segment.wrote = { $line_break }Ditulis: { $path }
 
@@ -3147,7 +3147,7 @@ journal.cli.sol.update.automatic.ineligible = instalasi ini tidak dapat memperba
 
 journal.cli.sol.update.automatic.ineligible.generic = instalasi ini tidak dapat memperbarui dirinya sendiri.
 
-journal.cli.sol.update.automatic.linux = { $automatic_command } berfungsi pada Linux.
+journal.cli.sol.update.automatic.linux = { $automatic_command } berfungsi pada linux.
 
 journal.cli.sol.update.automatic.off = pembaruan otomatis nonaktif. untuk memperbarui, jalankan { $update_command }.
 
@@ -3432,7 +3432,7 @@ journal.cli.sol.update.report.installer.tookover = jurnal Anda diperbarui. sekar
 
 journal.cli.sol.update.report.installer.updated = jurnal Anda diperbarui.
 
-journal.cli.sol.update.report.linux = { $update_command } tersedia di Linux.
+journal.cli.sol.update.report.linux = { $update_command } tersedia di linux.
 
 journal.cli.sol.update.report.mode = mode ini bukan pembaruan.
 

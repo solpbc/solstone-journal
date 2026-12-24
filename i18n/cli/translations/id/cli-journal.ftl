@@ -28,7 +28,7 @@ journal.cli.client.error.malformed = respons jurnal tidak dapat dibaca.
 
 journal.cli.client.error.not.set.up = jurnal Anda belum disiapkan. selesaikan penyiapan, lalu coba lagi.
 
-journal.cli.client.error.port.closed = akses lokal melalui port ini ditutup. gunakan akun yang menjalankan jurnal Anda, periksa bahwa jurnal yang tepat sudah dipilih, lalu coba lagi tanpa { $variable }.
+journal.cli.client.error.port.closed = akses lokal melalui port ini ditutup. gunakan akun yang menjalankan jurnal Anda, pastikan jurnal yang tepat sudah dipilih, lalu coba lagi tanpa { $variable }.
 
 journal.cli.client.error.target.unavailable = tidak dapat terhubung ke jurnal yang dipilih. periksa apakah jurnal sedang berjalan dan apakah socket atau port tersebut miliknya. untuk memilih port TCP, atur { $variable }.
 
@@ -288,7 +288,7 @@ journal.cli.grab.error.timestamp.invalid = stempel waktu tidak valid
 
 journal.cli.grab.error.timestamp.range = stempel waktu di luar rentang
 
-journal.cli.grab.error.too.many.tokens = grab menerima paling banyak 5 token posisi: day stream segment screen frame-id
+journal.cli.grab.error.too.many.tokens = grab menerima maksimal 5 token posisi: day stream segment screen frame-id
 
 journal.cli.grab.error.unsupported.level = level output tidak didukung
 
@@ -1026,7 +1026,7 @@ journal.cli.journal.archive.import.stage = penulisan penyiapan gagal di { $path 
 
 journal.cli.journal.archive.import.stage.changed = direktori induk penyiapan arsip berubah
 
-journal.cli.journal.archive.import.stopped = impor berhenti
+journal.cli.journal.archive.import.stopped = impor dihentikan
 
 journal.cli.journal.archive.import.symlink = tautan simbolis
 
@@ -1712,15 +1712,15 @@ journal.cli.journal.facet.transaction.rollback = transaksi gagal dan dibatalkan 
 
 journal.cli.journal.facet.transaction.rollback.failed = transaksi gagal ({ $primary }); pembatalan (rollback) juga gagal ({ $rollback_error })
 
-journal.cli.journal.facet.trash.absent = item tersebut tidak lagi ada di Tong Sampah
+journal.cli.journal.facet.trash.absent = item itu sudah tidak ada lagi di tong sampah
 
-journal.cli.journal.facet.trash.busy = item tersebut sedang dipulihkan atau dihapus permanen
+journal.cli.journal.facet.trash.busy = item itu sedang dipulihkan atau dihapus permanen
 
 journal.cli.journal.facet.trash.io = Tong Sampah Anda tidak dapat diubah: { $error }
 
 journal.cli.journal.facet.trash.missing = { $item } tersebut tidak ada di jurnal Anda
 
-journal.cli.journal.facet.trash.unfinished = item sudah ada di Tong Sampah dan akan segera selesai dipindahkan
+journal.cli.journal.facet.trash.unfinished = item berada di tong sampah, yang akan menyelesaikan pemindahannya
 
 journal.cli.journal.facet.trash.unknown = build ini tidak dapat memulihkan item tersebut
 
@@ -2178,7 +2178,7 @@ journal.cli.journal.indexer.scan.calendar.invites = undangan kalender belum dika
 
 journal.cli.journal.indexer.scan.connections = Tidak ada keterkaitan baru yang ditambahkan dalam pemindaian ulang ini. Jalankan { $rebuild_command } untuk memperbarui yang masih menunggu sekarang.
 
-journal.cli.journal.indexer.scan.connections.failed = keterkaitan tidak diperiksa terhadap perubahan entitas: { $error }
+journal.cli.journal.indexer.scan.connections.failed = keterkaitan tidak dicocokkan dengan perubahan entitas: { $error }
 
 journal.cli.journal.indexer.scan.deferred = pemindaian pencarian penuh sedang memproses perubahan ini, jadi pemeriksaan ini membiarkannya ditangani di sana. jalankan { $status_command } untuk detail.
 
@@ -2282,7 +2282,7 @@ journal.cli.journal.init.name.error.invalid = masukkan nama Anda sebagai teks bi
 
 journal.cli.journal.init.name.error.path = masukkan nama, bukan jalur file.
 
-journal.cli.journal.init.name.error.placeholder = masukkan nama panggilan Anda, bukan label umum. jurnal Anda menggunakannya untuk membedakan Anda dari orang lain.
+journal.cli.journal.init.name.error.placeholder = masukkan nama yang biasa Anda gunakan, bukan label umum. jurnal Anda menggunakannya untuk membedakan Anda dari orang lain.
 
 journal.cli.journal.init.name.error.required = masukkan nama yang ingin dipakai jurnal Anda.
 
@@ -2372,9 +2372,9 @@ journal.cli.journal.local.unknown = operasi lokal tidak dikenal
 
 journal.cli.journal.lock.argument = argumen tidak terduga
 
-journal.cli.journal.lock.failed = PIN dasbor tidak dapat dibersihkan. coba lagi.
+journal.cli.journal.lock.failed = tidak dapat menghapus PIN dasbor. coba lagi.
 
-journal.cli.journal.lock.help = Penggunaan: { $syntax }{ $line_break }{ $line_break }Bersihkan PIN dasbor untuk jurnal ini.
+journal.cli.journal.lock.help = Penggunaan: { $syntax }{ $line_break }{ $line_break }Hapus PIN dasbor untuk jurnal ini.
 
 journal.cli.journal.lock.off = PIN dasbor nonaktif.
 
@@ -2422,7 +2422,7 @@ journal.cli.journal.recovery.error.request = permintaan pemulihan gagal: { $mess
 
 journal.cli.journal.recovery.error.utf8 = argumen untuk { $cmd } harus berupa UTF-8 yang valid.
 
-journal.cli.journal.recovery.help = usage: { $cmd }{ $line_break }{ $line_break }periksa, coba lagi, atau hentikan pemulihan jurnal yang dijeda di komputer ini tanpa perangkat yang dipasangkan.{ $line_break }{ $line_break }subperintah:{ $line_break }  { $sub_status }  tampilkan apakah jurnal Anda dijeda dalam pemulihan{ $line_break }  { $sub_retry }   coba lagi pemulihan yang tertunda{ $line_break }  { $sub_stop }    hentikan pemulihan yang sedang berlangsung{ $line_break }{ $line_break }opsi percobaan ulang:{ $line_break }  { $flag_file }     baca kunci pemulihan dari file{ $line_break }  { $flag_stdin }           baca kunci pemulihan dari input standar{ $line_break }  { $flag_snap }              verifikasi ID snapshot yang diharapkan{ $line_break }  { $flag_sub }          verifikasi subtree yang diharapkan{ $line_break }  { $flag_byo }  baca kredensial penyimpanan Anda sendiri dari file{ $line_break }  { $flag_broker }       konfirmasi URL portal layanan untuk menyegarkan kredensial cadangan yang disimpan{ $line_break }  { $flag_json }                         cetak output yang dapat dibaca mesin
+journal.cli.journal.recovery.help = usage: { $cmd }{ $line_break }{ $line_break }periksa, coba lagi, atau hentikan pemulihan jurnal yang dijeda di komputer ini tanpa perangkat yang dipasangkan.{ $line_break }{ $line_break }subperintah:{ $line_break }  { $sub_status }  tampilkan apakah jurnal Anda dijeda dalam pemulihan{ $line_break }  { $sub_retry }   coba lagi pemulihan yang menunggu{ $line_break }  { $sub_stop }    hentikan pemulihan yang sedang berlangsung{ $line_break }{ $line_break }opsi percobaan ulang:{ $line_break }  { $flag_file }     baca kunci pemulihan dari file{ $line_break }  { $flag_stdin }           baca kunci pemulihan dari input standar{ $line_break }  { $flag_snap }              verifikasi ID snapshot yang diharapkan{ $line_break }  { $flag_sub }          verifikasi subtree yang diharapkan{ $line_break }  { $flag_byo }  baca kredensial penyimpanan Anda sendiri dari file{ $line_break }  { $flag_broker }       konfirmasi URL portal layanan untuk menyegarkan kredensial cadangan yang disimpan{ $line_break }  { $flag_json }                         cetak output yang dapat dibaca mesin
 
 journal.cli.journal.recovery.not.paused = jurnal Anda tidak sedang dijeda dalam pemulihan.
 
@@ -3340,7 +3340,7 @@ journal.cli.transcribe.sound.windows.root = { $variable } belum diatur
 
 journal.cli.transcribe.sound.windows.signed = CED Windows memerlukan helper paket yang ditandatangani dan perintahnya yang dideklarasikan
 
-journal.cli.transcribe.stage.confidential.cap = audio berdurasi { $seconds } dtk dan akan mengirim { $bytes } byte; STT rahasia menerima paling banyak { $limit } byte
+journal.cli.transcribe.stage.confidential.cap = audio berdurasi { $seconds } dtk dan akan mengirim { $bytes } byte; STT rahasia menerima maksimal { $limit } byte
 
 journal.cli.transcribe.stage.confidential.verification.clear = verifikasi transkripsi rahasia tidak dibersihkan untuk { $path }: { $error }
 

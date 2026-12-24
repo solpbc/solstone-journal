@@ -1448,7 +1448,7 @@ journal.window.agents.visible.text.this.device.isn.t.reaching.solstone = perangk
 
 journal.window.agents.visible.text.this.isn.t.available.in.this = fitur ini belum tersedia di versi jurnal Anda ini.
 
-journal.window.agents.visible.text.this.isn.t.available.on.windows = ini belum tersedia di Windows.
+journal.window.agents.visible.text.this.isn.t.available.on.windows = ini belum tersedia di windows.
 
 journal.window.agents.visible.text.turn.it.on = aktifkan
 
@@ -1610,7 +1610,7 @@ journal.window.agents.window.explanation.this.code.was.entered.wrong.too = kode 
 
 journal.window.agents.window.explanation.this.isn.t.available.in.this = fitur ini belum tersedia di versi jurnal Anda ini.
 
-journal.window.agents.window.explanation.this.isn.t.available.on.windows = ini belum tersedia di Windows.
+journal.window.agents.window.explanation.this.isn.t.available.on.windows = ini belum tersedia di windows.
 
 journal.window.agents.window.explanation.this.memory.couldn.t.be.read = kenangan ini tidak dapat dibaca.
 
@@ -2126,9 +2126,9 @@ journal.window.backup.copy.offload.labels.device.total = total ruang
 
 journal.window.backup.copy.offload.labels.eligible = siap keluar dari komputer jurnal Anda
 
-journal.window.backup.copy.offload.labels.floor.gb = batas bawah ruang kosong
+journal.window.backup.copy.offload.labels.floor.gb = batas minimum ruang kosong
 
-journal.window.backup.copy.offload.labels.floor.short = batas bawah
+journal.window.backup.copy.offload.labels.floor.short = batas minimum
 
 journal.window.backup.copy.offload.labels.known = dihitung sejauh ini
 
@@ -2512,7 +2512,7 @@ journal.window.backup.response.backup.refusal.detail.repository.must.start.with.
 
 journal.window.backup.response.backup.refusal.detail.unsupported.backend = jenis penyimpanan tidak didukung
 
-journal.window.backup.response.backup.refusal.one.of.those.values.couldn.t = salah satu nilai itu tidak dapat digunakan.
+journal.window.backup.response.backup.refusal.one.of.those.values.couldn.t = salah satu nilai itu tidak dapat dipakai.
 
 journal.window.backup.response.backup.refusal.restore.couldn.t.start = pemulihan tidak dapat dimulai.
 
@@ -2831,7 +2831,7 @@ journal.window.backup.status.window.explanation.another.copy.of.your.journal.too
 
 journal.window.backup.status.window.explanation.backup.is.on.the.latest.attempt = pencadangan aktif. upaya terbaru tidak diketahui.
 
-journal.window.backup.status.window.explanation.backup.status.is.unavailable.right.now = status cadangan tidak tersedia saat ini.
+journal.window.backup.status.window.explanation.backup.status.is.unavailable.right.now = status pencadangan tidak tersedia saat ini.
 
 journal.window.backup.status.window.explanation.encrypted.backup.can.t.reach.storage = cadangan terenkripsi tidak dapat menjangkau penyimpanan dari komputer ini.
 
@@ -2887,7 +2887,7 @@ journal.window.backup.verification.parts.checked.all = seluruh cadangan Anda dip
 
 journal.window.backup.verification.passed = tidak ditemukan masalah pada data yang diperiksa
 
-journal.window.backup.visible.text.checking.backup.status = memeriksa status cadangan…
+journal.window.backup.visible.text.checking.backup.status = memeriksa status pencadangan…
 
 journal.window.backup.visible.text.couldn.t.load.backup.settings.reload = tidak dapat memuat pengaturan cadangan. muat ulang halaman ini untuk mencoba lagi.
 
@@ -3339,7 +3339,7 @@ journal.window.items.scope.label = sumber
 
 journal.window.items.screenshot.untitled = tangkapan layar
 
-journal.window.items.show.more = tampilkan lagi ({ $remaining } tersisa)
+journal.window.items.show.more = tampilkan lebih banyak ({ $remaining } tersisa)
 
 journal.window.items.source.email = email
 

@@ -194,9 +194,9 @@ journal.window.export.err.generic.title = tidak dapat menyiapkan salinan ini
 
 journal.window.export.err.no.space.action = pilih tanpa media yang sudah diproses
 
-journal.window.export.err.no.space.macos = salinan yang tidak lengkap dihapus dan ruang dikosongkan. coba salinan tanpa media yang sudah diproses, atau ekspor langsung ke drive eksternal dari terminal admin aplikasi jurnal di Mac Anda.
+journal.window.export.err.no.space.macos = salinan yang tidak lengkap dihapus dan ruang dikosongkan. coba salinan tanpa media yang sudah diproses, atau ekspor langsung ke drive eksternal dari terminal admin aplikasi jurnal di mac Anda.
 
-journal.window.export.err.no.space.macos.light = salinan yang tidak lengkap dihapus dan ruang dikosongkan. kosongkan ruang di { $drive }, atau ekspor langsung ke drive eksternal dari terminal admin aplikasi jurnal di Mac Anda.
+journal.window.export.err.no.space.macos.light = salinan yang tidak lengkap dihapus dan ruang dikosongkan. kosongkan ruang di { $drive }, atau ekspor langsung ke drive eksternal dari terminal admin aplikasi jurnal di mac Anda.
 
 journal.window.export.err.no.space.other = salinan yang tidak lengkap dihapus dan ruang dikosongkan. coba salinan tanpa media yang sudah diproses, atau ekspor langsung ke drive eksternal dari terminal di komputer jurnal Anda.
 
@@ -326,7 +326,7 @@ journal.window.export.ready.save = simpan salinan…
 
 journal.window.export.ready.title = salinan siap
 
-journal.window.export.space.both.macos = { $drive } memiliki { $free } ruang kosong. menyiapkan salinan yang lebih kecil pun perlu sekitar { $light }. kosongkan ruang di { $drive }, atau ekspor langsung ke drive eksternal dari terminal admin aplikasi jurnal di Mac Anda.
+journal.window.export.space.both.macos = { $drive } memiliki { $free } ruang kosong. menyiapkan salinan yang lebih kecil pun perlu sekitar { $light }. kosongkan ruang di { $drive }, atau ekspor langsung ke drive eksternal dari terminal admin aplikasi jurnal di mac Anda.
 
 journal.window.export.space.both.other = { $drive } memiliki { $free } ruang kosong. menyiapkan salinan yang lebih kecil pun perlu sekitar { $light }. kosongkan ruang di { $drive }, atau ekspor langsung ke drive eksternal dari terminal di komputer jurnal Anda.
 
@@ -334,7 +334,7 @@ journal.window.export.space.both.title = ruang kosong di { $drive } tidak cukup
 
 journal.window.export.space.choose.another = pilih lokasi lain
 
-journal.window.export.space.cli.macos = di menu journal pada aplikasi jurnal di Mac tempat jurnal Anda berjalan, pilih buka terminal admin, dan jalankan (ini menulis langsung ke drive eksternal tanpa menyiapkan salinan kedua di komputer jurnal Anda):
+journal.window.export.space.cli.macos = di menu journal pada aplikasi jurnal di mac tempat jurnal Anda berjalan, pilih buka terminal admin, dan jalankan (ini menulis langsung ke drive eksternal tanpa menyiapkan salinan kedua di komputer jurnal Anda):
 
 journal.window.export.space.cli.other = dari terminal di komputer tempat jurnal Anda berjalan, jalankan (ini menulis langsung ke drive eksternal tanpa menyiapkan salinan kedua di komputer jurnal Anda):
 
@@ -356,7 +356,7 @@ journal.window.export.space.ok = { $drive }: { $free } ruang kosong · perlu sek
 
 journal.window.export.space.switch.light = beralih ke mode tanpa media yang sudah diproses
 
-journal.window.export.space.tight.macos = menyiapkan salinan lengkap perlu sekitar { $needed } di { $drive }, dan { $free } tersedia. Anda dapat menyiapkan salinan tanpa media yang sudah diproses ({ $light }) di sini, atau menulis salinan lengkap langsung ke drive eksternal dari terminal admin aplikasi jurnal di Mac Anda.
+journal.window.export.space.tight.macos = menyiapkan salinan lengkap perlu sekitar { $needed } di { $drive }, dan { $free } tersedia. Anda dapat menyiapkan salinan tanpa media yang sudah diproses ({ $light }) di sini, atau menulis salinan lengkap langsung ke drive eksternal dari terminal admin aplikasi jurnal di mac Anda.
 
 journal.window.export.space.tight.other = menyiapkan salinan lengkap perlu sekitar { $needed } di { $drive }, dan { $free } tersedia. Anda dapat menyiapkan salinan tanpa media yang sudah diproses ({ $light }) di sini, atau menulis salinan lengkap langsung ke drive eksternal dari terminal di komputer jurnal Anda.
 
@@ -424,7 +424,7 @@ journal.window.export.transfer.saving.computer = menyimpan ke komputer ini
 
 journal.window.export.transfer.saving.device = menyimpan ke perangkat ini
 
-journal.window.export.transfer.saving.mac = menyimpan ke Mac ini
+journal.window.export.transfer.saving.mac = menyimpan ke mac ini
 
 journal.window.export.transfer.verifying = memeriksa file yang disimpan…
 
@@ -818,7 +818,7 @@ journal.window.health.integrity.action.verify.originals = verifikasi file asli
 
 journal.window.health.integrity.action.verifying.originals = memverifikasi file asli…
 
-journal.window.health.integrity.action.working = sedang diproses…
+journal.window.health.integrity.action.working = memproses…
 
 journal.window.health.integrity.badge.incomplete = tidak lengkap
 
@@ -1040,7 +1040,7 @@ journal.window.health.integrity.headline.ok.routine = catatan jurnal Anda tampak
 
 journal.window.health.integrity.headline.unavailable = tidak dapat membaca pemeriksaan integritas terbaru.
 
-journal.window.health.integrity.link.open.backup = buka status cadangan
+journal.window.health.integrity.link.open.backup = buka status pencadangan
 
 journal.window.health.integrity.link.open.day = buka { $day }
 
@@ -1406,7 +1406,7 @@ journal.window.health.speech.packs.state.downloading.received.only = mengunduh f
 
 journal.window.health.speech.packs.state.failed = penyiapan ucapan { $language } tidak dapat selesai
 
-journal.window.health.speech.packs.state.hosted.unavailable = pemrosesan rahasia tidak mentranskripsi { $language }
+journal.window.health.speech.packs.state.hosted.unavailable = pemrosesan rahasia tidak mentranskripsikan { $language }
 
 journal.window.health.speech.packs.state.low.disk = ruang disk tidak cukup untuk file ucapan { $language }
 
@@ -1414,7 +1414,7 @@ journal.window.health.speech.packs.state.manual = file ucapan { $language } tida
 
 journal.window.health.speech.packs.state.metered = unduhan { $language } dijeda di jaringan terukur
 
-journal.window.health.speech.packs.state.offline = menunggu untuk mencoba ulang unduhan { $language }
+journal.window.health.speech.packs.state.offline = menunggu untuk mencoba lagi unduhan { $language }
 
 journal.window.health.speech.packs.state.suppressed = file ucapan { $language } dinonaktifkan untuk jurnal ini
 
@@ -1576,9 +1576,9 @@ journal.window.health.status.warning.services.retrying = peringatan, layanan men
 
 journal.window.health.status.weekly.reflection = refleksi mingguan
 
-journal.window.health.status.working = sedang diproses…
+journal.window.health.status.working = memproses…
 
-journal.window.health.storage.privacy.accept = simpan di drive ini
+journal.window.health.storage.privacy.accept = pertahankan di drive ini
 
 journal.window.health.storage.privacy.accepted = Anda memilih menyimpan jurnal Anda di drive ini, tempat akun lain di komputer ini mungkin dapat membacanya.
 
@@ -1602,7 +1602,7 @@ journal.window.health.talent.names.entities.possible.names.possible.names = kemu
 
 journal.window.health.talent.names.screen.screen.descriptions = deskripsi layar
 
-journal.window.health.text.checking.backup.status = memeriksa status cadangan…
+journal.window.health.text.checking.backup.status = memeriksa status pencadangan…
 
 journal.window.health.thinking.brain.checked = { $lane }, diperiksa { $age }
 
@@ -1638,7 +1638,7 @@ journal.window.health.visible.text.background.analysis = analisis di latar belak
 
 journal.window.health.visible.text.check.again = periksa lagi
 
-journal.window.health.visible.text.checking.backup.status = memeriksa status cadangan…
+journal.window.health.visible.text.checking.backup.status = memeriksa status pencadangan…
 
 journal.window.health.visible.text.checking.journal.backlog = memeriksa antrean jurnal…
 
@@ -2154,17 +2154,17 @@ journal.window.home.activity.source.computer = dari komputer Anda
 
 journal.window.home.activity.source.computer.named = dari komputer Anda ({ $device })
 
-journal.window.home.activity.source.ipad = dari iPad Anda
+journal.window.home.activity.source.ipad = dari ipad Anda
 
-journal.window.home.activity.source.ipad.named = dari iPad Anda ({ $device })
+journal.window.home.activity.source.ipad.named = dari ipad Anda ({ $device })
 
-journal.window.home.activity.source.iphone = dari iPhone Anda
+journal.window.home.activity.source.iphone = dari iphone Anda
 
-journal.window.home.activity.source.iphone.named = dari iPhone Anda ({ $device })
+journal.window.home.activity.source.iphone.named = dari iphone Anda ({ $device })
 
-journal.window.home.activity.source.mac = dari Mac Anda
+journal.window.home.activity.source.mac = dari mac Anda
 
-journal.window.home.activity.source.mac.named = dari Mac Anda ({ $device })
+journal.window.home.activity.source.mac.named = dari mac Anda ({ $device })
 
 journal.window.home.activity.source.phone = dari ponsel Anda
 
@@ -2477,7 +2477,7 @@ journal.window.home.languages.pilot.local.heading = ucapan { $language } siap di
 
 journal.window.home.languages.pilot.local.tell = kami ingin mendengar apa yang berjalan baik bagi Anda dan apa yang tidak. beri tahu kami kapan saja dengan "buat laporan" di dukungan.
 
-journal.window.home.languages.unsupported.body = kami peduli dengan { $language }, dan kami sedang berupaya mendukungnya secara penuh. tombol dan menu di sini tidak berubah mengikuti pengaturan bahasa jurnal Anda; semuanya mengikuti bahasa komputer Anda saat Anda membuka tampilan ini dari aplikasi jurnal atau, di Linux, dengan menjalankan "solstone journal open". mengubah ucapan { $language } menjadi teks belum siap, sehingga transkripnya tidak akan dapat dibaca.
+journal.window.home.languages.unsupported.body = kami peduli dengan { $language }, dan kami sedang berupaya mendukungnya secara penuh. tombol dan menu di sini tidak berubah mengikuti pengaturan bahasa jurnal Anda; semuanya mengikuti bahasa komputer Anda saat Anda membuka tampilan ini dari aplikasi jurnal atau, di linux, dengan menjalankan "solstone journal open". mengubah ucapan { $language } menjadi teks belum siap, sehingga transkripnya tidak akan dapat dibaca.
 
 journal.window.home.languages.unsupported.heading = solstone baru hadir dalam { $language }
 
@@ -3011,7 +3011,7 @@ journal.window.home.shape.suggestions.count = { $quantity ->
 
 journal.window.home.shape.voice.candidate = periksa apakah suara ini milik Anda
 
-journal.window.home.shape.voice.teach = ajarkan suara Anda
+journal.window.home.shape.voice.teach = ajarkan jurnal mengenali suara Anda
 
 journal.window.home.status.backup.attention = cadangan terenkripsi perlu perhatian.
 
@@ -3026,8 +3026,8 @@ journal.window.home.status.device.quiet = { $device } · sepi selama { $age }
 journal.window.home.status.device.turned.away = { $device } · unggahan ditolak
 
 journal.window.home.status.devices.awaiting.count = { $quantity ->
-   *[other] { $count } perangkat belum menambahkan apa pun
-}
+       *[other] { $count } perangkat yang belum menambahkan apa pun
+    }
 
 journal.window.home.status.devices.none = belum ada perangkat yang dipasangkan.
 
@@ -3059,7 +3059,7 @@ journal.window.home.status.service.stopped = { $service } berhenti dan tidak mul
 
 journal.window.home.status.transcripts.today = lihat transkrip hari ini
 
-journal.window.home.text.backup.status.is.unavailable = status cadangan tidak tersedia.
+journal.window.home.text.backup.status.is.unavailable = status pencadangan tidak tersedia.
 
 journal.window.home.text.no.time.measured = tidak ada waktu terukur
 
@@ -3393,7 +3393,7 @@ journal.window.home.welcome.first.week.framing = sebagian besar yang disimpan ju
 
 journal.window.home.window.explanation.analysis.will.be.available.after.the = analisis akan tersedia setelah siklus pemrosesan berikutnya.
 
-journal.window.home.window.explanation.backup.status.is.unavailable.right.now = status cadangan tidak tersedia saat ini.
+journal.window.home.window.explanation.backup.status.is.unavailable.right.now = status pencadangan tidak tersedia saat ini.
 
 journal.window.home.window.explanation.choose.where.the.thinking.happens = pilih tempat pemikiran berlangsung
 
@@ -3447,7 +3447,7 @@ journal.window.sol.link.fit.blocked.gpu.absent = komputer ini tidak memiliki GPU
 
 journal.window.sol.link.fit.blocked.gpu.memory = komputer ini memiliki { $gb } GB memori GPU. pemikiran lokal perlu GPU dengan minimal 6 GB, jadi model Anda sendiri dipilih lebih dulu di sini.
 
-journal.window.sol.link.fit.blocked.mac.memory = Mac ini memiliki memori { $gb } GB. pemikiran lokal perlu minimal 16 GB, jadi model Anda sendiri dipilih lebih dulu di sini.
+journal.window.sol.link.fit.blocked.mac.memory = mac ini memiliki memori { $gb } GB. pemikiran lokal perlu minimal 16 GB, jadi model Anda sendiri dipilih lebih dulu di sini.
 
 journal.window.sol.link.fit.blocked.platform = pemikiran lokal tidak tersedia di komputer ini, jadi model Anda sendiri dipilih lebih dulu di sini.
 
@@ -3457,9 +3457,9 @@ journal.window.sol.link.fit.tight.gpu.vram = komputer ini memiliki { $gb } GB me
 
 journal.window.sol.link.fit.tight.low.ram = komputer ini memiliki memori { $gb } GB. pemikiran lokal memakai beberapa GB memori selama aktif. model Anda sendiri dipilih lebih dulu agar komputer ini tetap ringan, atau Anda dapat memilih pemikiran lokal dan, di halaman pemikiran, menjadwalkan pemrosesan di luar jam aktif.
 
-journal.window.sol.link.fit.tight.mac.available = Mac ini memiliki memori kosong { $gb } GB saat ini. pemikiran lokal memakai beberapa GB memori selama aktif. model Anda sendiri dipilih lebih dulu agar komputer ini tetap ringan, atau Anda dapat memilih pemikiran lokal dan, di halaman pemikiran, menjadwalkan pemrosesan di luar jam aktif.
+journal.window.sol.link.fit.tight.mac.available = mac ini memiliki memori kosong { $gb } GB saat ini. pemikiran lokal memakai beberapa GB memori selama aktif. model Anda sendiri dipilih lebih dulu agar komputer ini tetap ringan, atau Anda dapat memilih pemikiran lokal dan, di halaman pemikiran, menjadwalkan pemrosesan di luar jam aktif.
 
-journal.window.sol.link.fit.tight.mac.gb = Mac ini memiliki memori { $gb } GB. pemikiran lokal berjalan di sini, meski memakai beberapa GB memori selama aktif. model Anda sendiri dipilih lebih dulu agar komputer ini tetap ringan, atau Anda dapat memilih pemikiran lokal dan, di halaman pemikiran, menjadwalkan pemrosesan di luar jam aktif.
+journal.window.sol.link.fit.tight.mac.gb = mac ini memiliki memori { $gb } GB. pemikiran lokal berjalan di sini, meski memakai beberapa GB memori selama aktif. model Anda sendiri dipilih lebih dulu agar komputer ini tetap ringan, atau Anda dapat memilih pemikiran lokal dan, di halaman pemikiran, menjadwalkan pemrosesan di luar jam aktif.
 
 journal.window.support.report.automatic.disclosure = jurnal tidak mengirim laporan atau mendaftarkan Anda ke dukungan dengan sendirinya.
 
