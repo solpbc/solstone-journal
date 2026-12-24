@@ -7310,6 +7310,7 @@ fn segmented_words_are_searchable_with_original_passage_offsets() {
         .unwrap();
     assert!(after_reset[0].1.is_empty());
     drop(replacement);
+    drop(owner);
     fs::remove_dir_all(root).unwrap();
 }
 
@@ -7359,5 +7360,7 @@ fn partial_word_coverage_does_not_degrade_other_searches() {
         .unwrap();
     assert!(matches!(partial.degraded, Some(IndexDegraded::Unknown)));
     assert!(partial.results.is_empty());
+    drop(owner);
+    drop(conn);
     fs::remove_dir_all(root).unwrap();
 }
