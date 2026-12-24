@@ -1,0 +1,16 @@
+{
+  "description": "In place of the list, when no facet can take activities. A link that opens facets settings follows it.",
+  "context": "Journal window, status view, a folder the journal made itself. In place of the list, when no facet can take activities. A link that opens facets settings follows it.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "28855522fc5a1eac7c2ba29b023ba21dc7a328e005f4ac27b8fb01d7e2b52d4d",
+  "max_length": 160,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

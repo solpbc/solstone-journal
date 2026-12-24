@@ -25237,6 +25237,63 @@ journal.window.health.integrity.facets.leftover.name = folder "{ $folder }"
 
 journal.window.health.integrity.facets.leftover.confirm.body = this moves the "{ $facet }" folder and everything in it to the trash. your daily transcripts and original files stay intact, and you can recover the folder until its erase date.
 
+journal.window.health.integrity.facets.leftover.move.open = move activities to a facet
+
+journal.window.health.integrity.facets.leftover.move.unread = { $quantity ->
+        [one] { $count } day in this folder has a damaged record, so its activities can't be moved.
+       *[other] { $count } days in this folder have a damaged record, so their activities can't be moved.
+    }
+
+journal.window.health.integrity.facets.leftover.move.all = { $quantity ->
+        [one] all { $count } activity
+       *[other] all { $count } activities
+    }
+
+journal.window.health.integrity.facets.leftover.move.hidden = { $day } · hidden
+
+journal.window.health.integrity.facets.leftover.move.none.chosen = choose at least one activity first.
+
+journal.window.health.integrity.facets.leftover.move.facet.label = move to
+
+journal.window.health.integrity.facets.leftover.move.facet.choose = choose a facet
+
+journal.window.health.integrity.facets.leftover.move.facet.missing = choose a facet first.
+
+journal.window.health.integrity.facets.leftover.move.facet.none = none of your facets can take activities. add or unmute one in settings.
+
+journal.window.health.integrity.facets.leftover.move.submit = move activities
+
+journal.window.health.integrity.facets.leftover.move.load.failed = couldn't list the activities in this folder. try again, and if it keeps happening, get help.
+
+journal.window.health.integrity.facets.leftover.move.confirm.title = { $quantity ->
+        [one] move { $count } activity to "{ $facet }"?
+       *[other] move { $count } activities to "{ $facet }"?
+    }
+
+journal.window.health.integrity.facets.leftover.move.confirm.body = the folder and its other files stay where they are. any agent allowed to read "{ $facet }" will be able to read what you move there. agents get no new access to your transcripts. you can't move these activities to another facet later.
+
+journal.window.health.integrity.facets.leftover.move.confirm.action = move to "{ $facet }"
+
+journal.window.health.integrity.facets.leftover.move.confirm.cancel = leave as is
+
+journal.window.health.integrity.facets.leftover.move.done = { $quantity ->
+        [one] { $count } activity moved to "{ $facet }". the folder and its other files are still here.
+       *[other] { $count } activities moved to "{ $facet }". the folder and its other files are still here.
+    }
+
+journal.window.health.integrity.facets.leftover.move.none.left = there are no activities left in this folder.
+
+journal.window.health.integrity.facets.leftover.move.conflicts = { $quantity ->
+        [one] { $count } activity stayed in the folder, usually because "{ $facet }" already has one of the same kind from the same time. you can leave it there.
+       *[other] { $count } activities stayed in the folder, usually because "{ $facet }" already has activities of the same kind from the same times. you can leave them there.
+    }
+
+journal.window.health.integrity.facets.leftover.move.unfinished = couldn't finish the move, and some activities may be in both places. move what's left to "{ $facet }" again. if it keeps happening, get help.
+
+journal.window.health.integrity.facets.leftover.move.changed = "{ $facet }" was changed or muted, so nothing moved. choose a facet again.
+
+journal.window.health.integrity.facets.leftover.move.gone = this folder changed after the last check. check again to see what's in it now.
+
 journal.window.health.integrity.meta.checked.days = { $quantity ->
         [one] checked { $checked } of { $total } day · { $when }.
        *[other] checked { $checked } of { $total } days · { $when }.

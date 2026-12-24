@@ -1,0 +1,34 @@
+{
+  "description": "Title of the question before the activities move. facet is the facet's name.",
+  "context": "Journal window, status view, a folder the journal made itself. Title of the question before the activities move. facet is the facet's name.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [
+    {
+      "name": "count",
+      "type": "string"
+    },
+    {
+      "name": "facet",
+      "type": "string"
+    },
+    {
+      "name": "quantity",
+      "type": "cardinal",
+      "numeric_style": "ungrouped"
+    }
+  ],
+  "format_intent": "cardinal",
+  "source_revision": "8fb88e47f722d42ae87d45fee3cf267399421b4c977fbe8566ac8cb3a2adcda8",
+  "max_length": 100,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ],
+  "selector": {
+    "name": "quantity",
+    "type": "cardinal"
+  }
+}

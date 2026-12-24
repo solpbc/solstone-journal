@@ -14,7 +14,10 @@ use solstone_core_journal_io::{
 use super::activities::read_activity_file;
 
 mod filing;
-pub use filing::{FilingDay, FilingError, move_unfiled_activities};
+pub use filing::{
+    ChosenActivities, FilingDay, FilingError, FilingFacet, UnfiledActivities, UnfiledActivity,
+    move_unfiled_activities, unfiled_activities,
+};
 
 pub type ActivityRecord = Map<String, Value>;
 

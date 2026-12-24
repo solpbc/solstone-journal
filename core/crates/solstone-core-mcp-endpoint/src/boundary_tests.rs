@@ -13282,7 +13282,9 @@ fn unfiled_activity_changes_visibility_without_granting_segment_access() {
     let list = || probe(&journal, "list_activities", json!({"day":day})).unwrap();
     allow(FACET_A);
     assert_eq!(list()["activities"], json!([]));
-    solstone_core_facets::move_unfiled_activities(journal.path(), "__", "alpha", FACET_A).unwrap();
+    let chosen = [(day.to_owned(), ["act_filed".to_owned()].into())].into();
+    solstone_core_facets::move_unfiled_activities(journal.path(), "__", "alpha", FACET_A, &chosen)
+        .unwrap();
     let activity = &list()["activities"][0];
     assert_eq!(activity["title"], "Filed Title");
     let arg = json!({"reference":activity["reference"]});

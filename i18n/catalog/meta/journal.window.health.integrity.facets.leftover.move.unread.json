@@ -1,0 +1,30 @@
+{
+  "description": "Above the list of activities. count is how many of the folder's days have a record the journal can't read. A link to get help follows it.",
+  "context": "Journal window, status view, a folder the journal made itself. Above the list of activities. count is how many of the folder's days have a record the journal can't read. A link to get help follows it.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [
+    {
+      "name": "count",
+      "type": "string"
+    },
+    {
+      "name": "quantity",
+      "type": "cardinal",
+      "numeric_style": "ungrouped"
+    }
+  ],
+  "format_intent": "cardinal",
+  "source_revision": "a9c30d8af2f4eff72b96dd28d2c2b64ec2e36b7a8869db3c2ecf429f55e2462f",
+  "max_length": 180,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ],
+  "selector": {
+    "name": "quantity",
+    "type": "cardinal"
+  }
+}

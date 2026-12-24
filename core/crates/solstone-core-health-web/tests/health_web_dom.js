@@ -3321,6 +3321,228 @@ test('the two folders the journal made for unfiled activities say so, by exact n
   assert.strictEqual(row('__').querySelector('.integrity-facet-holds').textContent, counted('files', 9));
 });
 
+// A leftover folder on the page, with a journal behind it that lists what the
+// folder holds and takes one move. `reply` is what the move is answered with,
+// `after` the receipt that later reads of the state find.
+function leftoverEnvironment({ facets, activities, unread = 0, count = activities.length, folder = '__' } = {}) {
+  const env = createIntegrityEnvironment();
+  const receipt = (left, at) => ({ state: 'maintenance', checked_at_ms: at, days_checked: 1, days_total: 1, days_unreadable: 0, incomplete: false, older_missing_originals: [],
+    findings: [{ tier: 2, kind: 'undeclared_facet', facet: folder, path: `facets/${folder}`, file_count: 9, activity_count: left }] });
+  const journal = { receipt, sent: [], reads: 0, unfiled: null, reply: null, after: receipt(count, 1000) };
+  env.context.fetch = async (url, init = {}) => {
+    if (init.method === 'POST') {
+      journal.sent.push({ url, body: JSON.parse(init.body) });
+      return journal.reply();
+    }
+    if (url.startsWith('/app/health/api/integrity/facets/unfiled')) {
+      journal.reads += 1;
+      if (journal.unfiled) return journal.unfiled();
+      return { ok: true, status: 200, json: async () => ({ activities, days_unreadable: unread, facets }) };
+    }
+    return { ok: true, status: 200, json: async () => ({ integrity: journal.after }) };
+  };
+  env.context.state.integrity = receipt(count, 1000);
+  vm.runInContext('drawIntegrity();', env.context);
+  const { render, cardinalQuantity } = env.context.window.JournalI18n;
+  const wait = () => new Promise(resolve => setTimeout(resolve, 20));
+  const row = () => env.findings.querySelector(`[data-facet="${folder}"]`);
+  const click = async (selector) => {
+    row().querySelector(selector).dispatchEvent(domEvent('click'));
+    await wait();
+  };
+  return {
+    ...env, journal, row, wait,
+    text: (key, ...args) => render(`journal.window.health.integrity.facets.leftover.move.${key}`, args),
+    counted: (key, n, ...args) => render(`journal.window.health.integrity.facets.leftover.move.${key}`, [['count', String(n)], ['quantity', cardinalQuantity(n)], ...args]),
+    open: () => click('[data-leftover-open]'),
+    submit: () => click('[data-integrity-action="leftover-move"]'),
+    boxes: () => row().querySelectorAll('input'),
+    // By place in the list; the first of several is the one for all of them.
+    tick(at, on = true) {
+      const box = row().querySelectorAll('input')[at];
+      box.checked = on;
+      box.dispatchEvent(domEvent('change'));
+    },
+    choose(name) {
+      const select = row().querySelector('select');
+      select.value = name;
+      select.dispatchEvent(domEvent('change'));
+    },
+    said: () => row().querySelector('[data-leftover-result]')?.querySelectorAll('p').map(line => line.textContent),
+    error: () => row().querySelector('[data-leftover-result]')?.querySelector('details')?.querySelector('ul').textContent,
+  };
+}
+const WORK = { name: 'work', title: 'Work & play', id: 'id-work' };
+const HOME = { name: 'home', title: 'Home', id: 'id-home' };
+const LEFT_ACTIVITIES = Array.from({ length: 7 }, (_, i) => ({ day: `2026112${i}`, id: `one_${i}`, title: i ? `activity ${i}` : '', hidden: i === 2 }));
+const okReply = (body) => () => ({ ok: true, status: 200, json: async () => body });
+const refusal = (status, code) => () => ({ ok: false, status, json: async () => ({ error: 'the server says', reason_code: code, detail: '' }) });
+
+test('a leftover folder lists its activities and asks before it moves them to the facet chosen', async () => {
+  const env = leftoverEnvironment({ facets: [HOME, WORK], activities: LEFT_ACTIVITIES, unread: 1 });
+  assert.strictEqual(env.journal.reads, 0, 'nothing is read until it is asked for');
+  await env.open();
+  const [all, ...items] = env.row().querySelectorAll('li').map(item => item.textContent);
+  assert.strictEqual(all, env.counted('all', 7));
+  assert.strictEqual(items.length, LEFT_ACTIVITIES.length);
+  assert.ok(items[1].includes('activity 1') && items[1].includes('day-20261121'));
+  assert.ok(items[0].length > 'day-20261120'.length, 'one without a title still has a name');
+  assert.ok(items[2].endsWith(env.text('hidden', ['day', 'day-20261122'])), 'a hidden one says so');
+  assert.ok(env.row().textContent.includes(env.counted('unread', 1)));
+
+  // Which ones go, and where, is the owner's to say.
+  const ticked = () => env.boxes().map(box => Boolean(box.checked));
+  assert.ok(!ticked().includes(true));
+  await env.submit();
+  assert.ok(env.row().textContent.includes(env.text('none.chosen')));
+  env.tick(0);
+  assert.ok(!ticked().includes(false));
+  env.tick(1, false);
+  assert.deepStrictEqual([ticked()[0], env.boxes()[0].indeterminate], [false, true]);
+  env.tick(0, false);
+  env.tick(2);
+  env.tick(4);
+  await env.submit();
+  const select = env.row().querySelector('select');
+  assert.strictEqual(select.getAttribute('aria-invalid'), 'true');
+  assert.strictEqual(env.doc.activeElement, select);
+  assert.strictEqual(env.confirms.length, 0);
+
+  env.choose('work');
+  // A newer check draws the row again, and the panel is as the owner left it.
+  env.context.state.integrity = env.journal.receipt(7, 1500);
+  vm.runInContext('drawIntegrity();', env.context);
+  await env.wait();
+  assert.notStrictEqual(env.row().querySelector('select'), select);
+  assert.deepStrictEqual(ticked(), [false, false, true, false, true, false, false, false]);
+  env.setConfirm(false);
+  await env.submit();
+  const [question] = env.confirms;
+  assert.ok(question.message.includes(env.counted('confirm.title', 2, ['facet', WORK.title])));
+  assert.ok(question.message.includes(env.text('confirm.body', ['facet', WORK.title])));
+  assert.strictEqual(question.action, env.text('confirm.action', ['facet', WORK.title]));
+  assert.strictEqual(question.cancelLabel, env.text('confirm.cancel'));
+  assert.strictEqual(env.journal.sent.length, 0, 'saying no moves nothing');
+  assert.strictEqual(env.row().querySelector('select').value, 'work', 'and keeps the choice');
+
+  env.setConfirm(true);
+  env.journal.reply = okReply({ status: 'ok', days: { 20261121: { status: 'filed', moved: 1, conflicts: 0 }, 20261123: { status: 'filed', moved: 1, conflicts: 0 } }, refresh_failed: false, integrity: env.journal.receipt(5, 2000) });
+  await env.submit();
+  await env.wait();
+  assert.deepStrictEqual(env.journal.sent, [{ url: '/app/health/api/integrity/facets/move-activities',
+    body: { source: '__', destination: 'work', destination_id: 'id-work', confirm_sharing: true,
+      activities: [{ day: '20261121', id: 'one_1' }, { day: '20261123', id: 'one_3' }] } }]);
+  assert.deepStrictEqual(env.said(), [env.counted('done', 2, ['facet', WORK.title])]);
+  assert.strictEqual(env.journal.reads, 2, 'the folder is read again for the others');
+  assert.ok(!ticked().includes(true) && env.row().querySelector('select').value === '');
+  assert.ok(env.row().querySelector('[data-integrity-action="facet-discard"]'), 'the folder is still there');
+  // A newer check draws the row again, and it still says what was done.
+  env.context.state.integrity = env.journal.receipt(0, 3000);
+  vm.runInContext('drawIntegrity();', env.context);
+  assert.strictEqual(env.said().length, 1);
+  assert.strictEqual(env.row().querySelector('[data-leftover-open]'), null, 'none are left to move');
+});
+
+test('only a leftover folder that holds activities offers to move them, and one facet needs no choosing', async () => {
+  const empty = leftoverEnvironment({ facets: [WORK], activities: [] });
+  assert.strictEqual(empty.row().querySelector('[data-leftover-open]'), null);
+  const owned = leftoverEnvironment({ facets: [WORK], activities: LEFT_ACTIVITIES, folder: '__work__' });
+  assert.strictEqual(owned.row().querySelector('[data-leftover-open]'), null);
+
+  const uncounted = leftoverEnvironment({ facets: [WORK], activities: LEFT_ACTIVITIES, count: null });
+  assert.ok(uncounted.row().querySelector('[data-leftover-open]'), 'a check that could not count them says nothing of none');
+
+  const one = leftoverEnvironment({ facets: [WORK], activities: LEFT_ACTIVITIES.slice(1, 2), folder: '__RUNTIME_FACETS__' });
+  assert.strictEqual(one.boxes().length, 0);
+  await one.open();
+  assert.strictEqual(one.boxes().length, 1);
+  one.journal.reply = refusal(409, 'invalid_destination');
+  await one.submit();
+  assert.deepStrictEqual(one.journal.sent[0].body, { source: '__RUNTIME_FACETS__', destination: 'work', destination_id: 'id-work', confirm_sharing: true,
+    activities: [{ day: '20261121', id: 'one_1' }] });
+
+  const none = leftoverEnvironment({ facets: [], activities: LEFT_ACTIVITIES });
+  await none.open();
+  assert.strictEqual(none.row().querySelector('select'), null);
+  assert.ok(none.row().textContent.includes(none.text('facet.none')));
+  assert.ok(none.row().querySelectorAll('a').some(link => link.href === '/app/settings/#facets'));
+
+  const unread = leftoverEnvironment({ facets: [WORK], activities: LEFT_ACTIVITIES });
+  unread.journal.unfiled = refusal(500, 'unavailable');
+  await unread.open();
+  assert.ok(unread.row().textContent.includes(unread.text('load.failed')));
+  assert.ok(unread.row().querySelector('details').textContent.includes('unavailable'), 'the actual error can be opened');
+  assert.strictEqual(unread.row().querySelector('select'), null);
+});
+
+test('a move of leftover activities says what became of every part of it', async () => {
+  const facet = ['facet', WORK.title];
+  const filed = (moved, conflicts) => ({ status: 'filed', moved, conflicts });
+  const answer = (days, extra = {}) => (env) => okReply({ status: 'partial', days, refresh_failed: false, integrity: env.journal.receipt(2, 2000), ...extra });
+  const unrefreshed = { refresh_failed: true, integrity: null };
+  const holds = (env) => env.row().querySelector('.integrity-facet-holds').textContent;
+  const activities = (env, n) => env.context.window.JournalI18n.render('journal.window.health.integrity.facets.activities',
+    [['count', String(n)], ['quantity', env.context.window.JournalI18n.cardinalQuantity(n)]]);
+  const CASES = {
+    'some stayed': [answer({ 20261120: filed(3, 2), 20261121: filed(2, 0) }),
+      env => [env.counted('done', 5, facet), env.counted('conflicts', 2, facet)], ''],
+    'the folder still lists them': [answer({ 20261120: { status: 'cleanup_pending', filed: 2, conflicts: 0, detail: 'no space left' } }),
+      env => [env.text('unfinished', facet)], 'work', 'no space left'],
+    'all of it at once': [answer({ 20261120: { status: 'failed', detail: 'a damaged line' }, 20261121: filed(1, 1), 20261122: { status: 'cleanup_pending', filed: 1, conflicts: 1, detail: 'no space left' } }),
+      env => [env.counted('done', 1, facet), env.text('unfinished', facet), env.counted('conflicts', 2, facet)], 'work', 'a damaged line'],
+    'nothing was there': [answer({ 20261120: filed(0, 0) }, { status: 'ok' }), env => [env.text('gone')], ''],
+    'the facet changed': [() => refusal(409, 'invalid_destination'), env => [env.text('changed', facet)], ''],
+    'the folder changed': [() => refusal(409, 'invalid_source'), env => [env.text('gone')], ''],
+    'the journal cannot say': [() => refusal(500, 'unavailable'), env => [env.text('unfinished', facet)], 'work', 'unavailable'],
+    'the folder was not checked again': [answer({ 20261120: filed(5, 2) }, unrefreshed),
+      env => [env.counted('done', 5, facet), env.counted('conflicts', 2, facet)], '', undefined, true],
+  };
+  for (const [name, [reply, lines, kept, error, uncounted]] of Object.entries(CASES)) {
+    const env = leftoverEnvironment({ facets: [HOME, WORK], activities: LEFT_ACTIVITIES });
+    await env.open();
+    env.tick(0);
+    env.choose('work');
+    env.journal.reply = reply(env);
+    await env.submit();
+    await env.wait();
+    assert.strictEqual(env.journal.sent.length, 1, name);
+    assert.deepStrictEqual(env.said(), lines(env), name);
+    assert.deepStrictEqual([env.row().querySelector('select').value, Boolean(env.boxes()[1].checked)], [kept, Boolean(kept)],
+      `${name}: the choice is kept only where the same move finishes it`);
+    assert.strictEqual(env.journal.reads > 1, true, `${name}: the folder is read again before another move`);
+    if (error) assert.ok(env.error().includes(error), name);
+    assert.strictEqual(holds(env).includes(activities(env, 7)) || holds(env).includes(activities(env, 2)), !uncounted, name);
+  }
+});
+
+test('a move of leftover activities whose answer is lost is told by what the folder still holds', async () => {
+  const rest = LEFT_ACTIVITIES.slice(1);
+  // What the folder still lists, whether that says it moved, and how many days can't be read before and after.
+  for (const [stays, seen, before = 0, after = before] of [[[], true], [rest, true], [LEFT_ACTIVITIES.slice(0, 1), false], [rest, true, 1], [rest, false, 1, 2]]) {
+    const env = leftoverEnvironment({ facets: [WORK], activities: LEFT_ACTIVITIES, unread: before });
+    await env.open();
+    env.tick(1);
+    env.journal.reply = () => {
+      env.journal.unfiled = okReply({ activities: stays, days_unreadable: after, facets: [WORK] });
+      throw new Error('cut');
+    };
+    await env.submit();
+    await env.wait();
+    assert.strictEqual(env.journal.sent.length, 1);
+    const facet = ['facet', WORK.title];
+    assert.deepStrictEqual(env.said(), [seen ? env.counted('done', 1, facet) : env.text('unfinished', facet)], `${stays.length} left, ${before} then ${after} unread`);
+    if (seen) continue;
+    // The journal knows its own copies, so the same move again asks one question.
+    // What the folder doesn't list any more can't be asked about or sent.
+    const listed = stays.includes(LEFT_ACTIVITIES[0]);
+    env.confirms.length = 0;
+    env.journal.reply = okReply({ status: 'ok', days: { 20261120: { status: 'filed', moved: 1, conflicts: 0 } }, refresh_failed: false, integrity: env.journal.receipt(6, 2000) });
+    await env.submit();
+    assert.deepStrictEqual([env.confirms.length, env.journal.sent.length], listed ? [1, 2] : [0, 1]);
+    if (listed) assert.deepStrictEqual(env.said(), [env.counted('done', 1, facet)]);
+  }
+});
+
 test('media backlog error renders honest message instead of silent 0', async () => {
   const doc = new Document();
   const brain = doc.createElement('section');

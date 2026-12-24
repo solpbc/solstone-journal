@@ -1,0 +1,16 @@
+{
+  "description": "On the folder's row after a move that found nothing left to move.",
+  "context": "Journal window, status view, a folder the journal made itself. On the folder's row after a move that found nothing left to move.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "a04979706a7e36c88fb09e08faa3432eced70258e1588a227b44775d05416fc5",
+  "max_length": 100,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

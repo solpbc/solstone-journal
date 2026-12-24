@@ -1,0 +1,21 @@
+{
+  "description": "On the folder's row when the chosen facet can't take the activities any more. facet is the facet's name.",
+  "context": "Journal window, status view, a folder the journal made itself. On the folder's row when the chosen facet can't take the activities any more. facet is the facet's name.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [
+    {
+      "name": "facet",
+      "type": "string"
+    }
+  ],
+  "format_intent": "text",
+  "source_revision": "0a3efe03e14a1aa09caafe709c22d03c0e8750b814345e831864df51a33e4788",
+  "max_length": 160,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

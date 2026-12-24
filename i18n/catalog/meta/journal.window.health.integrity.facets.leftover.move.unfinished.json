@@ -1,0 +1,21 @@
+{
+  "description": "On the folder's row when the journal couldn't finish the move, or its answer didn't arrive. Some activities may be in the facet and still in the folder. facet is the facet's name.",
+  "context": "Journal window, status view, a folder the journal made itself. On the folder's row when the journal couldn't finish the move, or its answer didn't arrive. Some activities may be in the facet and still in the folder. facet is the facet's name.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [
+    {
+      "name": "facet",
+      "type": "string"
+    }
+  ],
+  "format_intent": "text",
+  "source_revision": "833066983f601848b9d93a3956566796049c75c23b0285c4a4c79d5db0dd6ab6",
+  "max_length": 300,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

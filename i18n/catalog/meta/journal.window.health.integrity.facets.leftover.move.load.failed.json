@@ -1,0 +1,16 @@
+{
+  "description": "Shown in the panel when the folder couldn't be read. A button to try again and a link to get help follow it.",
+  "context": "Journal window, status view, a folder the journal made itself. Shown in the panel when the folder couldn't be read. A button to try again and a link to get help follow it.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "1147b33ddf96a60299154670ea17cd761093797d5c6fbf002d18233f4cf49dcd",
+  "max_length": 200,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

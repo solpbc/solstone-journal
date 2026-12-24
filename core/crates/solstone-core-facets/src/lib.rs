@@ -73,7 +73,10 @@ pub use speculative_facets::{
     SpeculativeFacetSample, aggregate_speculative_facets,
     aggregate_speculative_facets_with_backfill, aggregate_speculative_facets_with_backfill_until,
 };
-pub use store::{FilingDay, FilingError, move_unfiled_activities};
+pub use store::{
+    ChosenActivities, FilingDay, FilingError, FilingFacet, UnfiledActivities, UnfiledActivity,
+    move_unfiled_activities, unfiled_activities,
+};
 
 pub use store::description;
 pub use store::stretch;

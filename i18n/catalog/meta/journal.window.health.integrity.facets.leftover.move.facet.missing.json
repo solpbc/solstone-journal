@@ -1,0 +1,16 @@
+{
+  "description": "Shown at the list when the owner presses the button without choosing a facet.",
+  "context": "Journal window, status view, a folder the journal made itself. Shown at the list when the owner presses the button without choosing a facet.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "abb4d2c3f8c7907ec1e137cc547c5d9363b05e07017ff39794cd297de4d5c0ae",
+  "max_length": 60,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

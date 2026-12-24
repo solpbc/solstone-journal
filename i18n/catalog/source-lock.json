@@ -321734,6 +321734,153 @@
       "locales": []
     },
     {
+      "id": "journal.window.health.integrity.facets.leftover.move.all",
+      "source": "7e20363b5e970b30d03b1b9e92a3870624ca61820efd021a6ae1e4c7568cf7f4",
+      "contract": "2af6f19db876cf36cedf0ae79d90ffc9f45ee06246f391e88f7fbb0807a436fe",
+      "protected": "af5570f5a1810b7af78caf4bc70a660f0df51e42baf91d4de5b2328de0e83dfc",
+      "locales": []
+    },
+    {
+      "id": "journal.window.health.integrity.facets.leftover.move.changed",
+      "source": "0a3efe03e14a1aa09caafe709c22d03c0e8750b814345e831864df51a33e4788",
+      "contract": "b043a772688a736a3c760b75a7b2005ae350df47646799010327b8287db41a58",
+      "protected": "af5570f5a1810b7af78caf4bc70a660f0df51e42baf91d4de5b2328de0e83dfc",
+      "locales": []
+    },
+    {
+      "id": "journal.window.health.integrity.facets.leftover.move.confirm.action",
+      "source": "1b36285cf001b4222b5a25a0ca960dd362d7544737eeac82e0326ead51f31ead",
+      "contract": "b043a772688a736a3c760b75a7b2005ae350df47646799010327b8287db41a58",
+      "protected": "af5570f5a1810b7af78caf4bc70a660f0df51e42baf91d4de5b2328de0e83dfc",
+      "locales": []
+    },
+    {
+      "id": "journal.window.health.integrity.facets.leftover.move.confirm.body",
+      "source": "eb52d84a0a353c0ae638193d347107a0b375c292e5d1349b560974a209ea7786",
+      "contract": "b043a772688a736a3c760b75a7b2005ae350df47646799010327b8287db41a58",
+      "protected": "af5570f5a1810b7af78caf4bc70a660f0df51e42baf91d4de5b2328de0e83dfc",
+      "locales": []
+    },
+    {
+      "id": "journal.window.health.integrity.facets.leftover.move.confirm.cancel",
+      "source": "b271e82616133133d6275fac14d51fdac0f24c041ce7edc0f858e6036e5f4df8",
+      "contract": "8a5ccf516e1ddd1e6845a51578bf3090e7732eef71f84117434e952b20202586",
+      "protected": "af5570f5a1810b7af78caf4bc70a660f0df51e42baf91d4de5b2328de0e83dfc",
+      "locales": []
+    },
+    {
+      "id": "journal.window.health.integrity.facets.leftover.move.confirm.title",
+      "source": "8fb88e47f722d42ae87d45fee3cf267399421b4c977fbe8566ac8cb3a2adcda8",
+      "contract": "778d6d765291e820834c2787c5b0581b373a3cbc4f0a4cfe4ed78a8f8f381790",
+      "protected": "af5570f5a1810b7af78caf4bc70a660f0df51e42baf91d4de5b2328de0e83dfc",
+      "locales": []
+    },
+    {
+      "id": "journal.window.health.integrity.facets.leftover.move.conflicts",
+      "source": "44a15eb86da3125d68af28816e15da0e92538661e3eed607c79772b76c7a2dcb",
+      "contract": "778d6d765291e820834c2787c5b0581b373a3cbc4f0a4cfe4ed78a8f8f381790",
+      "protected": "af5570f5a1810b7af78caf4bc70a660f0df51e42baf91d4de5b2328de0e83dfc",
+      "locales": []
+    },
+    {
+      "id": "journal.window.health.integrity.facets.leftover.move.done",
+      "source": "ea139253c0d1984d8ac6e58e0bc9285009434ccb7f00f76a1d01316f10da4c01",
+      "contract": "778d6d765291e820834c2787c5b0581b373a3cbc4f0a4cfe4ed78a8f8f381790",
+      "protected": "af5570f5a1810b7af78caf4bc70a660f0df51e42baf91d4de5b2328de0e83dfc",
+      "locales": []
+    },
+    {
+      "id": "journal.window.health.integrity.facets.leftover.move.facet.choose",
+      "source": "313f1939b014bdd12dcd6f013fc1324b9d4b6bb942a47587f5f277ebf83324d9",
+      "contract": "8a5ccf516e1ddd1e6845a51578bf3090e7732eef71f84117434e952b20202586",
+      "protected": "af5570f5a1810b7af78caf4bc70a660f0df51e42baf91d4de5b2328de0e83dfc",
+      "locales": []
+    },
+    {
+      "id": "journal.window.health.integrity.facets.leftover.move.facet.label",
+      "source": "05daac5b93527d851448f54b2e960a787f2caed8af36c1a0c35f2627a3996c00",
+      "contract": "8a5ccf516e1ddd1e6845a51578bf3090e7732eef71f84117434e952b20202586",
+      "protected": "af5570f5a1810b7af78caf4bc70a660f0df51e42baf91d4de5b2328de0e83dfc",
+      "locales": []
+    },
+    {
+      "id": "journal.window.health.integrity.facets.leftover.move.facet.missing",
+      "source": "abb4d2c3f8c7907ec1e137cc547c5d9363b05e07017ff39794cd297de4d5c0ae",
+      "contract": "8a5ccf516e1ddd1e6845a51578bf3090e7732eef71f84117434e952b20202586",
+      "protected": "af5570f5a1810b7af78caf4bc70a660f0df51e42baf91d4de5b2328de0e83dfc",
+      "locales": []
+    },
+    {
+      "id": "journal.window.health.integrity.facets.leftover.move.facet.none",
+      "source": "28855522fc5a1eac7c2ba29b023ba21dc7a328e005f4ac27b8fb01d7e2b52d4d",
+      "contract": "8a5ccf516e1ddd1e6845a51578bf3090e7732eef71f84117434e952b20202586",
+      "protected": "af5570f5a1810b7af78caf4bc70a660f0df51e42baf91d4de5b2328de0e83dfc",
+      "locales": []
+    },
+    {
+      "id": "journal.window.health.integrity.facets.leftover.move.gone",
+      "source": "44e9d73ea696773b2a1fbee31902dab27f08d32771b90527acfdb56bb321f430",
+      "contract": "8a5ccf516e1ddd1e6845a51578bf3090e7732eef71f84117434e952b20202586",
+      "protected": "af5570f5a1810b7af78caf4bc70a660f0df51e42baf91d4de5b2328de0e83dfc",
+      "locales": []
+    },
+    {
+      "id": "journal.window.health.integrity.facets.leftover.move.hidden",
+      "source": "5e7d7a2fb9e6d20ead0a35609679d54921904cfc24e64af1c10bb56746c78a73",
+      "contract": "460f2592217cc7e5103ae548a926bb7f8a950673ca010f6b0c527d2de0f6eef8",
+      "protected": "af5570f5a1810b7af78caf4bc70a660f0df51e42baf91d4de5b2328de0e83dfc",
+      "locales": []
+    },
+    {
+      "id": "journal.window.health.integrity.facets.leftover.move.load.failed",
+      "source": "1147b33ddf96a60299154670ea17cd761093797d5c6fbf002d18233f4cf49dcd",
+      "contract": "8a5ccf516e1ddd1e6845a51578bf3090e7732eef71f84117434e952b20202586",
+      "protected": "af5570f5a1810b7af78caf4bc70a660f0df51e42baf91d4de5b2328de0e83dfc",
+      "locales": []
+    },
+    {
+      "id": "journal.window.health.integrity.facets.leftover.move.none.chosen",
+      "source": "c66c25739afd416d8ffe5ca5cf111c38bb55c54128949a0e768cb9b2857cdab2",
+      "contract": "8a5ccf516e1ddd1e6845a51578bf3090e7732eef71f84117434e952b20202586",
+      "protected": "af5570f5a1810b7af78caf4bc70a660f0df51e42baf91d4de5b2328de0e83dfc",
+      "locales": []
+    },
+    {
+      "id": "journal.window.health.integrity.facets.leftover.move.none.left",
+      "source": "a04979706a7e36c88fb09e08faa3432eced70258e1588a227b44775d05416fc5",
+      "contract": "8a5ccf516e1ddd1e6845a51578bf3090e7732eef71f84117434e952b20202586",
+      "protected": "af5570f5a1810b7af78caf4bc70a660f0df51e42baf91d4de5b2328de0e83dfc",
+      "locales": []
+    },
+    {
+      "id": "journal.window.health.integrity.facets.leftover.move.open",
+      "source": "8ff7f4f86cb041281dba945b94fcab3b679df70c7f8ca26ad542fa6d9a8f7833",
+      "contract": "8a5ccf516e1ddd1e6845a51578bf3090e7732eef71f84117434e952b20202586",
+      "protected": "af5570f5a1810b7af78caf4bc70a660f0df51e42baf91d4de5b2328de0e83dfc",
+      "locales": []
+    },
+    {
+      "id": "journal.window.health.integrity.facets.leftover.move.submit",
+      "source": "2874ad43899a4940100ad7c1c05e3ea76de1cd5e5650cc432c28354b08b498ff",
+      "contract": "8a5ccf516e1ddd1e6845a51578bf3090e7732eef71f84117434e952b20202586",
+      "protected": "af5570f5a1810b7af78caf4bc70a660f0df51e42baf91d4de5b2328de0e83dfc",
+      "locales": []
+    },
+    {
+      "id": "journal.window.health.integrity.facets.leftover.move.unfinished",
+      "source": "833066983f601848b9d93a3956566796049c75c23b0285c4a4c79d5db0dd6ab6",
+      "contract": "b043a772688a736a3c760b75a7b2005ae350df47646799010327b8287db41a58",
+      "protected": "af5570f5a1810b7af78caf4bc70a660f0df51e42baf91d4de5b2328de0e83dfc",
+      "locales": []
+    },
+    {
+      "id": "journal.window.health.integrity.facets.leftover.move.unread",
+      "source": "a9c30d8af2f4eff72b96dd28d2c2b64ec2e36b7a8869db3c2ecf429f55e2462f",
+      "contract": "2af6f19db876cf36cedf0ae79d90ffc9f45ee06246f391e88f7fbb0807a436fe",
+      "protected": "af5570f5a1810b7af78caf4bc70a660f0df51e42baf91d4de5b2328de0e83dfc",
+      "locales": []
+    },
+    {
       "id": "journal.window.health.integrity.facets.leftover.name",
       "source": "a1104780c1af925e0a49503805e87be5c5baf6f14866b47128098a8a7c015c66",
       "contract": "8dcaf354586539218042f25d0f0125811cdf32e53202f1ff970fa3d411ca7b42",

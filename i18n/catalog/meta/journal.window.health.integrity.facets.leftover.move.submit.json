@@ -1,0 +1,16 @@
+{
+  "description": "Button beside the list of facets. A question follows before anything moves.",
+  "context": "Journal window, status view, a folder the journal made itself. Button beside the list of facets. A question follows before anything moves.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "2874ad43899a4940100ad7c1c05e3ea76de1cd5e5650cc432c28354b08b498ff",
+  "max_length": 40,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

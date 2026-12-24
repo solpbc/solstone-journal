@@ -1,0 +1,21 @@
+{
+  "description": "Beside an activity in the list that the owner has hidden. day is its date.",
+  "context": "Journal window, status view, a folder the journal made itself. Beside an activity in the list that the owner has hidden. day is its date.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [
+    {
+      "name": "day",
+      "type": "string"
+    }
+  ],
+  "format_intent": "text",
+  "source_revision": "5e7d7a2fb9e6d20ead0a35609679d54921904cfc24e64af1c10bb56746c78a73",
+  "max_length": 40,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

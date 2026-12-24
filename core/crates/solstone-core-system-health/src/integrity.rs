@@ -915,7 +915,7 @@ fn check_search_index_health(journal: &Path, now: Timestamp, findings: &mut Vec<
 
 /// The files under a facet folder, and the newest day one is named for. The
 /// count is `None` when part of the folder can't be read. Links are not
-/// followed.
+/// followed, and a writer's lock is not a file the folder holds.
 fn facet_folder_holds(folder: &Path) -> (Option<usize>, Option<String>) {
     let mut files = Some(0);
     let mut newest: Option<String> = None;
@@ -943,7 +943,7 @@ fn facet_folder_holds(folder: &Path) -> (Option<usize>, Option<String>) {
             }
             if kind.is_dir() {
                 pending.push(entry.path());
-            } else if kind.is_file() {
+            } else if kind.is_file() && !name.ends_with(".lock") {
                 files = files.map(|count| count + 1);
             }
         }
@@ -1806,6 +1806,7 @@ mod tests {
         fs::create_dir(&closed).unwrap();
         fs::write(dir.path().join("20261118.jsonl"), "{}\n").unwrap();
         fs::write(closed.join("20261119.jsonl"), "{}\n").unwrap();
+        fs::write(closed.join("20261119.jsonl.lock"), "").unwrap();
         let newest = |day: &str| Some(day.to_owned());
         assert_eq!(
             facet_folder_holds(dir.path()),
