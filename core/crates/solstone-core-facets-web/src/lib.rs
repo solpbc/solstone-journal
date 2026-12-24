@@ -79,7 +79,7 @@ pub fn routes(journal_root: PathBuf, clock: Clock) -> Router {
     #[cfg(feature = "social-memory-dev")]
     let sharing = sharing::routes(journal_root.clone());
     let router = activities::routes(journal_root.clone(), clock.clone())
-        .merge(curation::routes(journal_root.clone()))
+        .merge(curation::routes(journal_root.clone(), clock.clone()))
         .merge(awareness::routes(journal_root, clock));
     #[cfg(feature = "social-memory-dev")]
     let router = router.merge(sharing);

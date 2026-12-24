@@ -395,6 +395,9 @@ fn backfill_aggregation_surfaces_multi_week_former_areas_outside_fourteen_day_wi
     assert_eq!(candidates[0].name, "Kestrel Robotics");
     assert_eq!(candidates[0].count, 5);
     assert!(candidates[0].window_days > 14);
+    // The samples are the first moments; the last day is known beside them.
+    assert_eq!(candidates[0].samples[2].day, "20210310");
+    assert_eq!(candidates[0].last_backed, "20210324");
 
     // Told to stop, the read of every day gives up and says so.
     assert_eq!(
@@ -404,4 +407,45 @@ fn backfill_aggregation_surfaces_multi_week_former_areas_outside_fourteen_day_wi
         .unwrap(),
         None
     );
+}
+
+// Falsified by ranking on the count alone: the five that are too old to be
+// listed, and so can't be answered, would keep the sixth out for good.
+#[test]
+fn a_former_area_too_old_to_be_listed_takes_no_listed_ones_place() {
+    let temporary = TempDir::new();
+    let root = temporary.path();
+    let propose = |day: &str, hour: usize, name: &str| {
+        write_sense(
+            root,
+            day,
+            Some("import.email"),
+            &format!("{hour:02}0000_0"),
+            format!(r#"{{"speculative_facet":"{name}"}}"#).as_bytes(),
+        );
+    };
+    for area in 0..5 {
+        for (index, day) in [
+            "20260302", "20260310", "20260318", "20260319", "20260326", "20260327",
+        ]
+        .into_iter()
+        .enumerate()
+        {
+            propose(day, area * 3 + index % 2, &format!("Area {area}"));
+        }
+    }
+    for day in ["20260701", "20260702", "20260708", "20260715", "20260716"] {
+        propose(day, 20, "Lately");
+    }
+    let candidates =
+        crate::aggregate_speculative_facets_with_backfill(root, day(2026, 8, 10), 3).unwrap();
+    assert_eq!(candidates.len(), crate::BACKFILL_FACET_CANDIDATE_CAP);
+    assert_eq!(
+        (
+            candidates[0].name.as_str(),
+            candidates[0].last_backed.as_str()
+        ),
+        ("Lately", "20260716")
+    );
+    assert_eq!(candidates[1].name, "Area 0");
 }

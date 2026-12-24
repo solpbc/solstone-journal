@@ -6432,6 +6432,38 @@ async fn dismiss_facet_candidate_marks_candidate_dismissed() {
     assert_eq!(candidates["items"][0]["status"], "dismissed");
 }
 
+// It can still be on a page that was opened before.
+#[tokio::test]
+async fn a_facet_suggestion_nothing_backs_any_more_is_not_listed_and_can_be_answered() {
+    let j = Journal::new();
+    write(
+        j.path(),
+        "facets/review-candidates.jsonl",
+        json!({"name_key":"garden","name":"Garden","status":"open","count":4,"last_backed":"20200101"}),
+    );
+    for (answer, listed) in [
+        (None, vec![]),
+        (Some("dismiss"), vec!["dismissed"]),
+        (Some("restore"), vec![]),
+        (Some("accept"), vec!["accepted"]),
+    ] {
+        if let Some(answer) = answer {
+            let path = format!("/app/curation/api/facet/{answer}");
+            let (status, response) = post(j.path(), &path, json!({"name_key":"garden"})).await;
+            assert_eq!(status, 200, "{response}");
+        }
+        let (_, read) = call(j.path(), "/app/curation/api/facet/candidates").await;
+        let statuses = read["items"]
+            .as_array()
+            .unwrap()
+            .iter()
+            .map(|row| row["status"].as_str().unwrap())
+            .collect::<Vec<_>>();
+        assert_eq!(statuses, listed, "{answer:?}");
+        assert_eq!(read["total"], listed.len());
+    }
+}
+
 #[tokio::test]
 async fn facet_candidate_routes_require_name_key() {
     let j = Journal::new();

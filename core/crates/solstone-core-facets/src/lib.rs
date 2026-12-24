@@ -17,6 +17,7 @@ mod experiences;
 pub mod facet_trash;
 mod link_heal;
 mod moment_copies;
+mod moment_titles;
 mod speculative_facets;
 mod store;
 mod trust_lock;
@@ -54,6 +55,7 @@ pub use experiences::{
 };
 pub use link_heal::{FacetLinkHealError, FacetLinkHealReport, self_heal_facet_links};
 pub use moment_copies::{Moment, merge_moment_copies, moment_key};
+pub use moment_titles::MomentTitles;
 pub use solstone_core_entity::facet_links;
 pub use solstone_core_entity::hidden_names;
 pub use solstone_core_entity::{
@@ -124,23 +126,23 @@ pub use store::{
     load_activity_records_strict, load_all_attached_entities, load_all_facet_relationships,
     load_all_facet_relationships_across_facets, load_candidates, load_current,
     load_detected_entities_recent, load_detected_entities_recent_at, load_detected_link_days,
-    load_imports, load_observations_for_query, load_recent_entity_names, move_activity_media_link,
-    move_observation_by_owner, narrow_detections, normalize_observation_content,
-    observation_day_counts, observation_summary, observe_declared_facet_inventory,
-    observe_facet_declaration, observe_facet_destination, observe_facet_write_identity,
-    parse_activity_records_strict, parse_observation_file, parse_retired_facets,
-    plan_facet_entity_relationships, prepare_observation_batch, prepare_review_promotion,
-    prune_removed_detections, publish_observation_batch, publish_observation_batch_checked,
-    publish_review_aliases, publish_review_attachment, queue_body_entries_once,
-    read_activity_definitions, read_activity_file, read_activity_records_readable,
-    read_activity_records_strict, read_connections_horizon, read_detected_entities,
-    read_detected_entities_strict, read_detected_entity_names_strict, read_facet_declaration,
-    read_facet_entity_link, read_facet_entity_observations, read_live_observations, read_log,
-    read_log_file, read_news_file, read_parsed_observations, read_retired_facets,
-    record_facet_candidates, record_facet_candidates_checked, record_import, record_import_nudge,
-    record_import_offer_declined, record_observation_ops_strict, record_retired_facet,
-    refresh_body_account, refresh_connections_horizon, remake_activity_day, remove_activity,
-    remove_activity_attaching, remove_activity_edit, remove_activity_edit_checked,
+    load_imports, load_listed_candidates, load_observations_for_query, load_recent_entity_names,
+    move_activity_media_link, move_observation_by_owner, narrow_detections,
+    normalize_observation_content, observation_day_counts, observation_summary,
+    observe_declared_facet_inventory, observe_facet_declaration, observe_facet_destination,
+    observe_facet_write_identity, parse_activity_records_strict, parse_observation_file,
+    parse_retired_facets, plan_facet_entity_relationships, prepare_observation_batch,
+    prepare_review_promotion, prune_removed_detections, publish_observation_batch,
+    publish_observation_batch_checked, publish_review_aliases, publish_review_attachment,
+    queue_body_entries_once, read_activity_definitions, read_activity_file,
+    read_activity_records_readable, read_activity_records_strict, read_connections_horizon,
+    read_detected_entities, read_detected_entities_strict, read_detected_entity_names_strict,
+    read_facet_declaration, read_facet_entity_link, read_facet_entity_observations,
+    read_live_observations, read_log, read_log_file, read_news_file, read_parsed_observations,
+    read_retired_facets, record_facet_candidates, record_facet_candidates_checked, record_import,
+    record_import_nudge, record_import_offer_declined, record_observation_ops_strict,
+    record_retired_facet, refresh_body_account, refresh_connections_horizon, remake_activity_day,
+    remove_activity, remove_activity_attaching, remove_activity_edit, remove_activity_edit_checked,
     remove_activity_media_link, reopen_candidate, require_declared_facet,
     require_facet_write_identity, require_observed_facet_write_identity, resolve_facet_id,
     resolve_observation_entity_dir, resolve_observation_entity_dir_with_resolved_ids,

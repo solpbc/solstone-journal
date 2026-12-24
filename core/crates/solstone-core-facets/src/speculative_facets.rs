@@ -40,6 +40,8 @@ pub struct SpeculativeFacetCandidate {
     pub name_key: String,
     pub count: usize,
     pub window_days: i64,
+    /// The newest day a segment proposed it. The samples are the earliest ones.
+    pub last_backed: String,
     pub samples: Vec<SpeculativeFacetSample>,
 }
 
@@ -96,9 +98,11 @@ pub fn aggregate_speculative_facets(
                         name_key,
                         count: 0,
                         window_days: FACET_CANDIDATE_WINDOW_DAYS,
+                        last_backed: String::new(),
                         samples: Vec::new(),
                     });
             group.count += 1;
+            group.last_backed.clone_from(&day);
             match segment.record_identity() {
                 Ok(identity) => {
                     let representable = group
@@ -148,7 +152,8 @@ pub fn aggregate_speculative_facets(
 /// Historical proposals require multi-episode recurrence (`>= 5` segments across
 /// `>= 3` ISO weeks on `>= 21d` spans, or `>= 3` distinct days on shorter spans),
 /// filter already-declared facets and accepted/dismissed review candidates, and
-/// cap historical-only additions to [`BACKFILL_FACET_CANDIDATE_CAP`].
+/// cap historical-only additions to [`BACKFILL_FACET_CANDIDATE_CAP`]. Those too
+/// old to be listed come after the rest, so they never take a listed one's place.
 pub fn aggregate_speculative_facets_with_backfill(
     journal_root: &Path,
     today: Date,
@@ -252,12 +257,14 @@ pub fn aggregate_speculative_facets_with_backfill_until(
                     name_key,
                     count: 0,
                     window_days: FACET_CANDIDATE_WINDOW_DAYS,
+                    last_backed: String::new(),
                     samples: Vec::new(),
                 },
                 days: BTreeSet::new(),
                 iso_weeks: BTreeSet::new(),
             });
             group.candidate.count += 1;
+            group.candidate.last_backed.clone_from(day);
             group.days.insert(day.clone());
             if let Some(d) = parsed_date {
                 let iso = d.iso_week_date();
@@ -314,9 +321,13 @@ pub fn aggregate_speculative_facets_with_backfill_until(
         })
         .collect();
 
+    let unlisted = |candidate: &SpeculativeFacetCandidate| {
+        crate::store::backing_ran_out(solstone_core_time::parse_day(&candidate.last_backed), today)
+    };
     backfill_additions.sort_by(|(lw, lc), (rw, rc)| {
-        rc.count
-            .cmp(&lc.count)
+        unlisted(lc)
+            .cmp(&unlisted(rc))
+            .then_with(|| rc.count.cmp(&lc.count))
             .then_with(|| rw.cmp(lw))
             .then_with(|| lc.name_key.cmp(&rc.name_key))
     });

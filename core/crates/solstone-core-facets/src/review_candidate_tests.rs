@@ -167,6 +167,7 @@ fn candidate(name: &str, name_key: &str, count: usize) -> SpeculativeFacetCandid
         name_key: name_key.to_owned(),
         count,
         window_days: 14,
+        last_backed: "20260810".to_owned(),
         samples: vec![SpeculativeFacetSample {
             day: "20260810".to_owned(),
             stream: "archon".to_owned(),
@@ -219,6 +220,7 @@ fn record_facet_candidates_preserves_owner_decisions_and_unknown_fields() {
         assert_ne!(updated["last_surfaced"], old["last_surfaced"]);
         assert_ne!(updated["updated_at"], old["updated_at"]);
         assert_eq!(updated["evidence"]["samples"][0]["segment"], "090000_300");
+        assert_eq!(updated["last_backed"], "20260810");
     }
     let dismissed = rows
         .iter()

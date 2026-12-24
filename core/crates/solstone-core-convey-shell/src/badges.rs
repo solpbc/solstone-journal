@@ -363,7 +363,10 @@ pub(crate) fn badges_payload_at_with_speech(
         severity = Some("amber");
     }
 
-    let curation = solstone_core_facets_web::to_review_count(root);
+    let today = now
+        .to_zoned_datetime(solstone_core_journal_config::owner_zone(root))
+        .date();
+    let curation = solstone_core_facets_web::to_review_count(root, today);
     let (import, import_reviews) =
         solstone_core_import_web::pending_review_summaries_in(root, import_route, locale);
 

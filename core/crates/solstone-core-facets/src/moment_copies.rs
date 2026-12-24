@@ -38,7 +38,7 @@ pub fn moment_key(record: &Map<String, Value>) -> Option<String> {
 
 /// How much of the moment belongs to the record's facet, as the state machine
 /// measured it. A record without a level counts as none.
-fn level(record: &Map<String, Value>) -> f64 {
+pub(crate) fn level(record: &Map<String, Value>) -> f64 {
     record
         .get("level_avg")
         .and_then(Value::as_f64)

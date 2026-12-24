@@ -1324,7 +1324,8 @@ window.CUR_COPY = CUR_COPY;
     body: {name_key: key},
     refused: [400],
     check: readSuggested,
-    shown: (read) => read.items.some((row) => row.name_key === key && row.status === status)
+    // An open one that nothing new backs any more is off the list.
+    shown: (read) => (read.items.find((row) => row.name_key === key)?.status ?? 'open') === status
   });
   const dismissFacet = facetAnswer('/app/curation/api/facet/dismiss', 'dismiss-facet', 'dismissed');
   const restoreFacet = facetAnswer('/app/curation/api/facet/restore', 'restore-facet', 'open');

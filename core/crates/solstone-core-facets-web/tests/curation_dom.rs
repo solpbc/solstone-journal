@@ -305,7 +305,9 @@ fn curation_dom_contract() {
     let (state_body, summary_body) = rt.block_on(async {
         let app = solstone_core_facets_web::routes(
             journal_path.to_path_buf(),
-            Clock::owner(journal_path.to_path_buf()),
+            Clock::new(|| {
+                solstone_core_time::parse_rfc3339("2026-05-15T12:00:00Z").expect("fixed clock")
+            }),
         );
 
         let state_res = app

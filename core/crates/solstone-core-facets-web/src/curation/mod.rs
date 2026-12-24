@@ -8,11 +8,12 @@ use std::path::{Path, PathBuf};
 use axum::{
     Extension, Json, Router,
     body::Bytes,
-    extract::{Query, State},
+    extract::{FromRef, Query, State},
     http::StatusCode,
     response::{IntoResponse, Response},
     routing::{get, post},
 };
+use jiff::civil::Date;
 use serde::Deserialize;
 use serde_json::{Map, Value, json};
 use solstone_core_convey_http::{
@@ -32,14 +33,32 @@ use solstone_core_speaker_resolve::{
     speaker_review_candidates as speaker_store,
 };
 
-use crate::{assets, http};
+use crate::{Clock, assets, http};
 
 mod copy;
 
 const ENTITY_BUSY: &str = "journal.window.facets.curation.response.entity.busy.detail";
 const SPEAKER_BUSY: &str = "journal.window.facets.curation.response.speaker.busy.detail";
 
-pub fn routes(root: PathBuf) -> Router {
+#[derive(Clone)]
+struct Curation {
+    root: PathBuf,
+    clock: Clock,
+}
+
+impl FromRef<Curation> for PathBuf {
+    fn from_ref(curation: &Curation) -> Self {
+        curation.root.clone()
+    }
+}
+
+impl FromRef<Curation> for Clock {
+    fn from_ref(curation: &Curation) -> Self {
+        curation.clock.clone()
+    }
+}
+
+pub fn routes(root: PathBuf, clock: Clock) -> Router {
     Router::new()
         .route("/app/curation/", get(|| async { assets::shell() }))
         .route(
@@ -78,7 +97,7 @@ pub fn routes(root: PathBuf) -> Router {
             "/app/curation/api/speaker-candidate-pair/dismiss",
             post(pair_dismiss),
         )
-        .with_state(root)
+        .with_state(Curation { root, clock })
 }
 
 /// Upper bound on one page, so a caller cannot ask for the unpaged state by
@@ -106,6 +125,7 @@ struct StateQuery {
 
 async fn state(
     State(root): State<PathBuf>,
+    State(clock): State<Clock>,
     Query(query): Query<StateQuery>,
     locale: Option<Extension<ResponseLocale>>,
 ) -> Response {
@@ -113,7 +133,7 @@ async fn state(
     if let Some(response) = corrupt_config(&root) {
         return response;
     }
-    let value = match load_state(&root, locale, &query) {
+    let value = match load_state(&root, clock.now().date(), locale, &query) {
         Ok(value) => value,
         Err(error) => {
             return http::error(
@@ -156,13 +176,13 @@ async fn state(
     }
 }
 
-async fn summary(State(root): State<PathBuf>) -> Response {
+async fn summary(State(root): State<PathBuf>, State(clock): State<Clock>) -> Response {
     if let Some(response) = corrupt_config(&root) {
         return response;
     }
     // The count alone: building the whole review state to count it read every
     // speaker pair's recordings.
-    match tokio::task::spawn_blocking(move || to_review_count(&root)).await {
+    match tokio::task::spawn_blocking(move || to_review_count(&root, clock.now().date())).await {
         Ok(to_review) => Json(json!({ "to_review": to_review })).into_response(),
         Err(_) => StatusCode::INTERNAL_SERVER_ERROR.into_response(),
     }
@@ -225,11 +245,12 @@ fn declared_facet_slugs(root: &Path) -> std::collections::HashSet<String> {
 }
 
 /// Fast read-only count of open suggestions to review for shell badges,
-/// skipping entity-merge candidate loading and display copy hydration.
-pub fn to_review_count(root: &Path) -> usize {
+/// skipping entity-merge candidate loading and display copy hydration. `today`
+/// is the owner's own day.
+pub fn to_review_count(root: &Path, today: Date) -> usize {
     let existing_facets = declared_facet_slugs(root);
     let mut facet_groups = std::collections::BTreeSet::new();
-    if let Ok(rows) = solstone_core_facets::load_candidates(root) {
+    if let Ok(rows) = solstone_core_facets::load_listed_candidates(root, today) {
         for row in rows {
             if row.get("status").and_then(Value::as_str) != Some("open") {
                 continue;
@@ -395,7 +416,7 @@ pub(crate) fn open_entity_merge_row_is_live(
         && entity_slug_is_live_and_shown(root, identity_map, target_slug)
 }
 
-fn load_state(root: &Path, locale: &str, query: &StateQuery) -> Result<Value, String> {
+fn load_state(root: &Path, today: Date, locale: &str, query: &StateQuery) -> Result<Value, String> {
     if query.group.as_deref() == Some("pair") {
         let offset = query.offset.unwrap_or(0);
         let (items, total) = pair_page(root, offset, page_limit(query.limit), query.owner_view)?;
@@ -403,7 +424,7 @@ fn load_state(root: &Path, locale: &str, query: &StateQuery) -> Result<Value, St
     }
     let owner_view = query.owner_view;
     let existing_facets = declared_facet_slugs(root);
-    let facet_items = solstone_core_facets::load_candidates(root)
+    let facet_items = solstone_core_facets::load_listed_candidates(root, today)
         .map_err(|error| error.to_string())?
         .into_iter()
         .filter(|row| row.get("status").and_then(Value::as_str) == Some("open"))
@@ -580,10 +601,39 @@ fn load_state(root: &Path, locale: &str, query: &StateQuery) -> Result<Value, St
         }
         state["speaker_candidate_pair_items"] = Value::Array(items);
         if owner_view {
+            title_moments(root, locale, &mut state["facet_items"]);
             type_candidates(root, &mut state["ambiguity_groups"]);
         }
     }
     Ok(state)
+}
+
+/// Puts on each moment behind these facet suggestions the title of the activity
+/// it belongs to now. One with none keeps its day and time.
+fn title_moments(root: &Path, locale: &str, items: &mut Value) {
+    let mut titles = solstone_core_facets::MomentTitles::new(root, locale);
+    for sample in items
+        .as_array_mut()
+        .into_iter()
+        .flatten()
+        .filter_map(|item| item["evidence"].get_mut("samples")?.as_array_mut())
+        .flatten()
+        .filter_map(Value::as_object_mut)
+    {
+        let text = |field| {
+            sample
+                .get(field)
+                .and_then(Value::as_str)
+                .unwrap_or_default()
+        };
+        let stream = match text("stream") {
+            "" => solstone_core_journal_io::DEFAULT_STREAM,
+            stream => stream,
+        };
+        if let Some(title) = titles.of(text("day"), stream, text("segment")) {
+            sample.insert("title".to_owned(), Value::String(title));
+        }
+    }
 }
 
 /// Puts on each candidate of these groups the type its entity record gives, so
@@ -2133,6 +2183,26 @@ mod tests {
 
     use super::*;
 
+    /// The day the tests' journals are read on.
+    const TODAY: Date = jiff::civil::date(2026, 4, 1);
+
+    fn routes(root: PathBuf) -> Router {
+        super::routes(
+            root,
+            Clock::new(|| {
+                solstone_core_time::parse_rfc3339("2026-04-01T12:00:00Z").expect("fixed clock")
+            }),
+        )
+    }
+
+    fn load_state(root: &Path, locale: &str, query: &StateQuery) -> Result<Value, String> {
+        super::load_state(root, TODAY, locale, query)
+    }
+
+    fn to_review_count(root: &Path) -> usize {
+        super::to_review_count(root, TODAY)
+    }
+
     fn copy_tree(source: &Path, destination: &Path) {
         fs::create_dir_all(destination).expect("destination creates");
         for entry in fs::read_dir(source).expect("source reads") {
@@ -3498,6 +3568,72 @@ mod tests {
         assert_eq!(arr[MAX_SET_ASIDE_ORIGIN_DAYS - 1]["day"], "20260714");
     }
 
+    #[tokio::test]
+    async fn an_old_facet_suggestion_is_neither_listed_nor_counted_and_a_moment_has_its_title() {
+        let temp = tempfile::tempdir().expect("tempdir");
+        let root = temp.path();
+        solstone_core_facets::create_facet(root, "work", "Work", "", "", "", None).expect("facet");
+        let suggested = |name: &str, last_backed: &str| {
+            let sample =
+                |segment: &str| json!({"day": last_backed, "stream": "desk", "segment": segment});
+            json!({"name": name, "name_key": name, "status": "open", "count": 4,
+                "last_surfaced": "20260330", "last_backed": last_backed,
+                "evidence": {"samples": [sample("100000_300"), sample("110000_300")]}})
+            .to_string()
+        };
+        crate::test_support::write(
+            &root.join("facets/review-candidates.jsonl"),
+            &[
+                suggested("garden", "20260320"),
+                suggested("boat", "20260102"),
+            ]
+            .join("\n"),
+        );
+        crate::test_support::write(
+            &root.join("facets/work/activities/20260320.jsonl"),
+            &json!({"id": "a", "activity": "meeting", "title": "Seed order",
+                "stream": "desk", "segments": ["100000_300"]})
+            .to_string(),
+        );
+        let read = async |path: &str| {
+            let response = routes(root.to_path_buf())
+                .oneshot(Request::get(path).body(Body::empty()).expect("request"))
+                .await
+                .expect("response");
+            assert_eq!(response.status(), StatusCode::OK, "{path}");
+            let body = to_bytes(response.into_body(), usize::MAX)
+                .await
+                .expect("body");
+            serde_json::from_slice::<Value>(&body).expect("json")
+        };
+        let titles = |state: &Value| {
+            state["facet_items"]
+                .as_array()
+                .expect("facet_items")
+                .iter()
+                .map(|item| {
+                    let samples = &item["evidence"]["samples"];
+                    (
+                        item["key"].clone(),
+                        samples[0]["title"].clone(),
+                        samples[1]["title"].clone(),
+                    )
+                })
+                .collect::<Vec<_>>()
+        };
+        let page = read("/app/curation/api/state?limit=20&owner_view=true").await;
+        assert_eq!(
+            titles(&page),
+            [(json!("garden"), json!("Seed order"), Value::Null)]
+        );
+        let plain = read("/app/curation/api/state").await;
+        assert_eq!(
+            titles(&plain),
+            [(json!("garden"), Value::Null, Value::Null)]
+        );
+        assert_eq!(read("/app/curation/api/summary").await["to_review"], 1);
+    }
+
     #[test]
     fn open_facet_candidate_matching_active_facet_is_excluded() {
         let temp = tempfile::tempdir().expect("tempdir");
@@ -3518,6 +3654,7 @@ mod tests {
                     name_key: "personal".to_owned(),
                     count: 3,
                     window_days: 14,
+                    last_backed: "20261213".to_owned(),
                     samples: Vec::new(),
                 },
                 solstone_core_facets::SpeculativeFacetCandidate {
@@ -3525,6 +3662,7 @@ mod tests {
                     name_key: "garden".to_owned(),
                     count: 3,
                     window_days: 14,
+                    last_backed: "20261213".to_owned(),
                     samples: Vec::new(),
                 },
             ],

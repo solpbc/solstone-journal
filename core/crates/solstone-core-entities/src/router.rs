@@ -2172,7 +2172,10 @@ async fn curation_candidates_route(
         return r;
     }
     match solstone_core_serving::seam::run_blocking(move || {
-        solstone_core_facets::load_candidates(&root)
+        let today = jiff::Timestamp::now()
+            .to_zoned_datetime(solstone_core_journal_config::owner_zone(&root))
+            .date();
+        solstone_core_facets::load_listed_candidates(&root, today)
     })
     .await
     {

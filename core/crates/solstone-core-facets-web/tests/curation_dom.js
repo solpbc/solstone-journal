@@ -589,7 +589,7 @@ function asyncTest(name, fn) {
 function createCurationEnvironment() {
   const windowObj = { createViewReady: () => () => {},
     crypto: require('crypto').webcrypto,
-    AppServices: { escapeHtml: (s) => String(s ?? '') },
+    AppServices: { escapeHtml: escapeForTest },
     location: { search: '' },
     addEventListener() {},
   };
@@ -670,6 +670,24 @@ test('the fold on a facet suggestion says how much there is, not only how much i
   });
   assert.match(props.label, /44/);
   assert.match(props.bodyHtml, /\b2\b[^<]*44/, 'and says so where it lists fewer');
+});
+
+test('a moment behind a facet suggestion says what it was, then when, and leads to its recording', () => {
+  const env = createCurationEnvironment();
+  const format = env.window.JournalFormat;
+  format.installStreamLabels({ status: 'complete', labels: { desk: 'LABEL-ONE' } });
+  const at = { day: '20260403', segment: '120000_300' };
+  const rows = env.window.CurationEvidence.buildEvidenceDrawerProps({
+    kind: 'facet_candidate',
+    key: 'garden',
+    evidence: { count: 4, samples: [
+      { ...at, stream: 'desk', title: 'Planting <the> beds' }, { ...at, stream: '_default' }, { ...at, stream: 'gone' }, { day: at.day },
+    ] },
+  }).bodyHtml.match(/<li.*?<\/li>/g);
+  const when = `${format.day(at.day)} · ${format.segmentTimeOfDay(at.segment)}`;
+  const words = (html) => (html.match(/>[^<]+</g) || []).map((text) => text.slice(1, -1));
+  assert.deepStrictEqual(rows.map(words), [['Planting &lt;the&gt; beds', when, 'LABEL-ONE'], [when], [when], [format.day(at.day)]]);
+  assert.deepStrictEqual(rows.map((row) => row.match(/href="([^"]*)"/)?.[1]), [...Array(3).fill('/app/transcripts/20260403#120000_300'), undefined]);
 });
 
 const PAIR_SAMPLES = ['100000_300', '110000_300', '120000_300'].map((segment, index) => ({
@@ -986,6 +1004,17 @@ asyncTest('a row that stands for several suggestions answers each in turn, stops
     await press(root, act(receipt, 'facet-restore'));
     assert.deepStrictEqual(root.journal.sent.map(({ body }) => body.name_key), ['Low_light_2', 'low-light']);
     assert.ok(root.querySelector('[data-facet-receipt]') === null);
+  }
+});
+
+asyncTest('a dismissal whose suggestion has since left the list can still be undone', async () => {
+  for (const mode of [null, 'commit-no-answer']) {
+    const root = await openFor(CHOICES['a dismissal undone']);
+    root.journal.holds = (url) => (url.endsWith('/facet/candidates')
+      ? jsonReply(200, { items: root.journal.kept.facets.filter((row) => row.status !== 'open') }) : null);
+    Object.assign(root.journal, { mode, sent: [] });
+    await press(root, act(root, 'facet-restore'));
+    assert.deepStrictEqual([root.journal.sent.length, notes(root).length, root.querySelector('[data-facet-receipt]')], [1, 0, null], mode);
   }
 });
 

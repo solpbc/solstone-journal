@@ -8,6 +8,7 @@ use std::fmt;
 use std::path::Path;
 
 use jiff::Timestamp;
+use jiff::civil::Date;
 use serde_json::{Map, Value, json};
 use solstone_core_journal_io::durability::{ArtifactId, read_jsonl_durable};
 use solstone_core_journal_io::{
@@ -72,6 +73,60 @@ pub fn load_candidates(journal_root: &Path) -> Result<Vec<Value>, FacetReviewCan
         .into_iter()
         .filter(Value::is_object)
         .collect())
+}
+
+/// An open suggestion leaves the list when nothing new has backed it for this
+/// many days.
+const FACET_CANDIDATE_LISTED_DAYS: i64 = 60;
+
+/// Facet review candidates as they are listed and counted on `today`, the
+/// owner's own day. An open one that nothing new has backed lately is left out.
+/// Its row stays as it is, so an answer to it still holds, and it is listed
+/// again once something backs it.
+pub fn load_listed_candidates(
+    journal_root: &Path,
+    today: Date,
+) -> Result<Vec<Value>, FacetReviewCandidateError> {
+    let mut rows = load_candidates(journal_root)?;
+    rows.retain(|row| {
+        row.get("status").and_then(Value::as_str) != Some("open")
+            || !backing_ran_out(newest_backing(row), today)
+    });
+    Ok(rows)
+}
+
+/// Whether the newest day behind a suggestion is too long ago on `today`. A day
+/// that isn't known never is.
+pub(crate) fn backing_ran_out(newest: Option<Date>, today: Date) -> bool {
+    newest.is_some_and(|newest| {
+        today.duration_since(newest).as_hours() / 24 >= FACET_CANDIDATE_LISTED_DAYS
+    })
+}
+
+/// The newest day something backed a stored suggestion. A row the scan hasn't
+/// written since it records that day has its samples, when they are all there
+/// is, and otherwise the day it last surfaced.
+fn newest_backing(row: &Value) -> Option<Date> {
+    let day = |value: Option<&Value>| {
+        value
+            .and_then(Value::as_str)
+            .and_then(solstone_core_time::parse_day)
+    };
+    let sampled = || {
+        let samples = row.get("evidence")?.get("samples")?.as_array()?;
+        let count = usize::try_from(row.get("count")?.as_u64()?).ok()?;
+        if samples.len() < count {
+            return None;
+        }
+        let days = samples
+            .iter()
+            .map(|sample| day(sample.get("day")))
+            .collect::<Option<Vec<_>>>()?;
+        days.into_iter().max()
+    };
+    day(row.get("last_backed"))
+        .or_else(sampled)
+        .or_else(|| day(row.get("last_surfaced")))
 }
 
 /// Mark a facet review candidate accepted.
@@ -173,6 +228,10 @@ pub fn record_facet_candidates_checked(
                 object.insert("count".to_owned(), Value::from(candidate.count));
                 object.insert("window_days".to_owned(), Value::from(candidate.window_days));
                 object.insert("last_surfaced".to_owned(), Value::String(day.to_owned()));
+                object.insert(
+                    "last_backed".to_owned(),
+                    Value::String(candidate.last_backed.clone()),
+                );
                 object.insert("updated_at".to_owned(), Value::String(now));
             } else {
                 rows.push(json!({
@@ -184,6 +243,7 @@ pub fn record_facet_candidates_checked(
                     "evidence": {"samples": samples},
                     "first_surfaced": day,
                     "last_surfaced": day,
+                    "last_backed": candidate.last_backed,
                     "created_at": now,
                     "updated_at": now,
                 }));
@@ -289,6 +349,7 @@ mod tests {
             name_key: "garden".to_owned(),
             count: 3,
             window_days: 14,
+            last_backed: "20260810".to_owned(),
             samples: Vec::new(),
         };
         assert_eq!(
@@ -305,6 +366,116 @@ mod tests {
     }
 
     #[test]
+    fn an_open_suggestion_is_listed_until_nothing_has_backed_it_for_sixty_days() {
+        let today = jiff::civil::date(2026, 8, 10);
+        let samples = |days: &[&str]| json!({"samples": days.iter().map(|day| json!({"day": day})).collect::<Vec<_>>()});
+        // 60 days before is 20260611, and 59 days before is 20260612.
+        for (listed, row) in [
+            (
+                false,
+                json!({"last_backed": "20260611", "last_surfaced": "20260809"}),
+            ),
+            (
+                true,
+                json!({"last_backed": "20260612", "last_surfaced": "20260612"}),
+            ),
+            (true, json!({"last_backed": "20260810"})),
+            // The clock was wrong once.
+            (true, json!({"last_backed": "20270101"})),
+            // Written before the day was: every moment is there, or it isn't.
+            (
+                false,
+                json!({"count": 2, "last_surfaced": "20260809",
+                    "evidence": samples(&["20260601", "20260611"])}),
+            ),
+            (
+                true,
+                json!({"count": 2, "last_surfaced": "20260501",
+                    "evidence": samples(&["20260601", "20260612"])}),
+            ),
+            (
+                true,
+                json!({"count": 9, "last_surfaced": "20260809",
+                    "evidence": samples(&["20260101", "20260102"])}),
+            ),
+            (
+                false,
+                json!({"count": 9, "last_surfaced": "20260611",
+                    "evidence": samples(&["20260101"])}),
+            ),
+            // A day that can't be read or isn't there hides nothing.
+            (true, json!({})),
+            (true, json!({"last_surfaced": "last spring"})),
+            (
+                true,
+                json!({"last_backed": 20260101, "last_surfaced": "20260809"}),
+            ),
+            (
+                true,
+                json!({"count": 2, "last_surfaced": "20260809",
+                    "evidence": samples(&["20260101", "soon"])}),
+            ),
+            // What the owner answered isn't waiting, however old.
+            (
+                true,
+                json!({"status": "dismissed", "last_backed": "20260101"}),
+            ),
+            (
+                true,
+                json!({"status": "accepted", "last_backed": "20260101"}),
+            ),
+        ] {
+            let journal = tempfile::tempdir().unwrap();
+            let path = review_candidates_path(journal.path()).unwrap();
+            std::fs::create_dir_all(path.parent().unwrap()).unwrap();
+            let mut stored = json!({"name": "Garden", "name_key": "garden", "status": "open"});
+            stored
+                .as_object_mut()
+                .unwrap()
+                .extend(row.as_object().unwrap().clone());
+            let before = format!("{stored}\n");
+            std::fs::write(&path, &before).unwrap();
+            let rows = load_listed_candidates(journal.path(), today).unwrap();
+            assert_eq!(!rows.is_empty(), listed, "{stored}");
+            assert_eq!(std::fs::read_to_string(&path).unwrap(), before);
+        }
+    }
+
+    #[test]
+    fn a_suggestion_that_left_the_list_can_be_answered_and_returns_when_it_comes_up_again() {
+        let journal = tempfile::tempdir().unwrap();
+        let backed = |day: &str| SpeculativeFacetCandidate {
+            name: "Garden".to_owned(),
+            name_key: "garden".to_owned(),
+            count: 4,
+            window_days: 14,
+            last_backed: day.to_owned(),
+            samples: Vec::new(),
+        };
+        let listed = |month, day| {
+            load_listed_candidates(journal.path(), jiff::civil::date(2026, month, day))
+                .unwrap()
+                .iter()
+                .map(|row| row["status"].as_str().unwrap().to_owned())
+                .collect::<Vec<_>>()
+        };
+        record_facet_candidates(journal.path(), "20260510", &[backed("20260501")]).unwrap();
+        assert_eq!(listed(6, 29), ["open"]);
+        assert!(listed(6, 30).is_empty());
+        // The same old moments, found again by a later scan, are nothing new.
+        record_facet_candidates(journal.path(), "20260629", &[backed("20260501")]).unwrap();
+        assert!(listed(6, 30).is_empty());
+        dismiss_candidate(journal.path(), "garden")
+            .unwrap()
+            .unwrap();
+        assert_eq!(listed(6, 30), ["dismissed"]);
+        reopen_candidate(journal.path(), "garden").unwrap().unwrap();
+        assert!(listed(6, 30).is_empty());
+        record_facet_candidates(journal.path(), "20260630", &[backed("20260628")]).unwrap();
+        assert_eq!(listed(6, 30), ["open"]);
+    }
+
+    #[test]
     fn reopen_candidate_restores_dismissed_row_to_open() {
         let journal = tempfile::tempdir().unwrap();
         let candidate = SpeculativeFacetCandidate {
@@ -312,6 +483,7 @@ mod tests {
             name_key: "garden".to_owned(),
             count: 4,
             window_days: 14,
+            last_backed: "20260810".to_owned(),
             samples: Vec::new(),
         };
         record_facet_candidates(journal.path(), "20260810", &[candidate]).unwrap();
