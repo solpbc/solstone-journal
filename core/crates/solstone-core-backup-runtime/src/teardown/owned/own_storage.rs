@@ -14,6 +14,8 @@ use std::time::Duration;
 
 #[cfg(any(target_os = "android", target_os = "ios"))]
 use solstone_core_backup::archive_admission::ArchiveCancellation;
+#[cfg(not(target_os = "ios"))]
+use solstone_core_backup::lock_wait::repository_lock_wait;
 
 #[cfg(not(target_os = "ios"))]
 use super::s3_credentials;
@@ -45,7 +47,8 @@ const FORGET_BATCH: usize = 256;
 #[cfg(not(target_os = "ios"))]
 const LOOK_TIMEOUT: Duration = Duration::from_secs(5 * 60);
 /// How long a delete waits for another user of the repository. This computer's
-/// own jobs are kept out, so it can only be another computer.
+/// own jobs are kept out, so it can only be another computer, and the owner is
+/// waiting to see backup turned off.
 #[cfg(not(target_os = "ios"))]
 const RETRY_LOCK: Duration = Duration::from_secs(5 * 60);
 
@@ -220,11 +223,10 @@ impl<'a> Repository<'a> {
         operation: &mut TeardownOperation,
         mut args: Vec<String>,
     ) -> Result<(), TeardownRemoteRefusal> {
-        let wait = operation
+        let left = operation
             .remaining()
-            .map_err(TeardownRemoteRefusal::Operation)?
-            .min(RETRY_LOCK);
-        args.extend(["--retry-lock".into(), format!("{}s", wait.as_secs())]);
+            .map_err(TeardownRemoteRefusal::Operation)?;
+        args.extend(delete_retry_lock(left));
         operation.report.phase = RemoteTeardownPhase::Deleting;
         let result = self.run(operation, &args, false, None);
         if !matches!(&result, Ok(done) if matches!(done.returncode, 10 | 11)) {
@@ -234,6 +236,12 @@ impl<'a> Repository<'a> {
         operation.report.delete_confirmations += 1;
         Ok(())
     }
+}
+
+#[cfg(not(target_os = "ios"))]
+fn delete_retry_lock(left: Duration) -> [String; 2] {
+    let wait = repository_lock_wait(left).min(RETRY_LOCK);
+    ["--retry-lock".into(), format!("{}s", wait.as_secs())]
 }
 
 #[cfg(not(target_os = "ios"))]
@@ -417,5 +425,20 @@ impl TeardownOperation {
             &amz_date,
         ));
         Ok(())
+    }
+}
+
+#[cfg(all(test, not(target_os = "ios")))]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn a_delete_waits_five_minutes_and_always_less_than_turning_off_has_left() {
+        for (left, wait) in [(7200, "300s"), (600, "300s"), (180, "90s"), (1, "0s")] {
+            assert_eq!(
+                delete_retry_lock(Duration::from_secs(left)),
+                ["--retry-lock", wait]
+            );
+        }
     }
 }

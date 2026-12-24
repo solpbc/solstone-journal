@@ -4012,8 +4012,6 @@ journal.window.shared.status.pane.visible.text.under.a.minute = 不到一分钟
 
 journal.window.shared.status.pane.visible.text.unknown = 未知
 
-journal.window.shared.status.pane.visible.text.update.status.unknown = 更新状态未知
-
 journal.window.shared.status.pane.visible.text.view.device.health = 查看设备运行状况 →
 
 journal.window.shared.status.pane.visible.text.view.device.status = 查看设备状态 →

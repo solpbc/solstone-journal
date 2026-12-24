@@ -96,6 +96,36 @@ mod retained {
     }
 
     #[test]
+    fn a_cut_line_in_the_record_does_not_stop_a_run() {
+        // Offload on, with nothing to move and no space floor set.
+        let ends = |tail: &[u8]| {
+            let temp = tempfile::tempdir().unwrap();
+            for folder in ["config", "chronicle", "health/offload"] {
+                std::fs::create_dir_all(temp.path().join(folder)).unwrap();
+            }
+            std::fs::write(
+                temp.path().join("config/journal.json"),
+                r#"{"backup":{"enabled":true,"mode":"byo","daily_key":"daily","recovery_key":"0123456789ABCDEFGHJKMNPQRSTVWXYZ0123456789ABCDEFGHJKMNPQRSTVWXYZ","offload":{"enabled":true,"budget_bytes":0},"destination":{"repository":"s3:repo","backend":"s3","credentials":{"access_key_id":"access","secret_access_key":"secret"}}}}"#,
+            )
+            .unwrap();
+            let ledger = temp.path().join("health/offload/20261009.jsonl");
+            std::fs::write(&ledger, tail).unwrap();
+            let clock = Arc::new(CountClock(AtomicUsize::new(0)));
+            let run = run_cli_offload(temp.path(), clock, false);
+            assert_eq!(std::fs::read(&ledger).unwrap(), b"");
+            (run.phase(), run.output().0.to_owned(), run.output().2)
+        };
+        let expected = ends(b"");
+        for tail in [
+            &b"{"[..],
+            b"{\"event_kind\":\"offload_archive_v2\",\"sch",
+            &[0; 32],
+        ] {
+            assert_eq!(ends(tail), expected);
+        }
+    }
+
+    #[test]
     fn a_paused_backup_skips_offload_before_preparation() {
         let temp = tempfile::tempdir().unwrap();
         std::fs::create_dir_all(temp.path().join("config")).unwrap();

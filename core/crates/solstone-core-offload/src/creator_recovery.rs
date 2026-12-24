@@ -754,6 +754,8 @@ impl CreatorStageRecovery {
         if !exclusive_local_activity(self.activity.as_ref().ok_or_else(refuse)?)? {
             return Err(refuse());
         }
+        // The append that left a copy here may have stopped partway.
+        crate::ledger::settle_unfinished_lines(&self.root);
         let census = observe_obligations(&self.root).map_err(|_| refuse())?;
         if census.entries().len() > 64 {
             return Err(refuse());

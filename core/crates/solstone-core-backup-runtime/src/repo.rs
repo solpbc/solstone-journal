@@ -13,7 +13,6 @@ use solstone_core_backup::archive_admission::ArchiveCancellation;
 use solstone_core_backup::{BackupError, Destination, assemble_backend_env};
 
 use crate::destination::{DestinationStatus, validate_destination};
-use crate::runner::run_restic_with_stdin_cancellable;
 use crate::runner::{PassedHandle, RunnerError, ToolRunner, run_restic, run_restic_with_stdin};
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
@@ -100,30 +99,36 @@ pub(crate) fn backend(
         })
         .collect())
 }
+/// For a call that only reads.
+pub const LOOK_LIMIT: Duration = Duration::from_secs(60);
+/// For a call that writes.
+pub(crate) const WRITE_LIMIT: Duration = Duration::from_secs(300);
+/// For `init`. A set-up cut short between its key and its config leaves a folder
+/// restic won't set up again (`HalfMade`), so this has to stay longer than the 15
+/// minutes restic itself keeps trying a request that fails.
+pub(crate) const INIT_LIMIT: Duration = Duration::from_secs(20 * 60);
+
 pub fn init_repository<'invocation>(
     runner: &dyn ToolRunner,
     destination: &Destination,
     daily_key: &str,
     recovery_key: &str,
     restic_path: impl Into<crate::runner::ResticInvocation<'invocation>>,
-    timeout: Option<Duration>,
 ) -> Result<(), RepoError> {
     let restic_path = restic_path.into();
-    let daily = validate_destination(runner, destination, daily_key, restic_path, timeout)?;
-    let ready = match daily.reason_code {
-        "repo_missing" => create_repository,
-        "repo_exists" => ensure_recovery_key,
-        _ => return Err(RepoError::Failed),
-    };
-    ready(
+    let daily = validate_destination(
         runner,
         destination,
         daily_key,
-        recovery_key,
         restic_path,
-        timeout,
-        timeout,
-    )
+        Some(LOOK_LIMIT),
+    )?;
+    let ready = match daily.reason_code {
+        "repo_missing" => create_repository,
+        "repo_exists" => ensure_recovery_key,
+        _ => return Err(RepoError::Unusable(daily)),
+    };
+    ready(runner, destination, daily_key, recovery_key, restic_path)
 }
 
 /// Set up a repository where there is none, with both keys.
@@ -133,8 +138,6 @@ pub(crate) fn create_repository(
     daily_key: &str,
     recovery_key: &str,
     restic_path: crate::runner::ResticInvocation<'_>,
-    look: Option<Duration>,
-    write: Option<Duration>,
 ) -> Result<(), RepoError> {
     let made = run_restic(
         runner,
@@ -145,7 +148,7 @@ pub(crate) fn create_repository(
         Some(&backend(destination)?),
         false,
         None,
-        write,
+        Some(INIT_LIMIT),
         &[],
     )
     .map_err(write_failed)?;
@@ -160,15 +163,7 @@ pub(crate) fn create_repository(
         }
         returncode => return Err(RepoError::Key(ResticKeyError { returncode })),
     }
-    add_key_from(
-        runner,
-        destination,
-        daily_key,
-        recovery_key,
-        restic_path,
-        look,
-        write,
-    )
+    add_key_from(runner, destination, daily_key, recovery_key, restic_path)
 }
 
 /// Make sure a repository the daily key opens has the recovery key too.
@@ -178,23 +173,19 @@ pub(crate) fn ensure_recovery_key(
     daily_key: &str,
     recovery_key: &str,
     restic_path: crate::runner::ResticInvocation<'_>,
-    look: Option<Duration>,
-    write: Option<Duration>,
 ) -> Result<(), RepoError> {
-    let recovery = validate_destination(runner, destination, recovery_key, restic_path, look)?;
+    let recovery = validate_destination(
+        runner,
+        destination,
+        recovery_key,
+        restic_path,
+        Some(LOOK_LIMIT),
+    )?;
     if recovery.repo_exists && recovery.reason_code == "repo_exists" {
         return Ok(());
     }
     if recovery.reason_code == "auth_failed" {
-        return add_key_from(
-            runner,
-            destination,
-            daily_key,
-            recovery_key,
-            restic_path,
-            look,
-            write,
-        );
+        return add_key_from(runner, destination, daily_key, recovery_key, restic_path);
     }
     Err(RepoError::Unusable(recovery))
 }
@@ -206,11 +197,16 @@ pub(crate) fn add_key_from(
     opens: &str,
     new_key: &str,
     restic_path: crate::runner::ResticInvocation<'_>,
-    look: Option<Duration>,
-    write: Option<Duration>,
 ) -> Result<(), RepoError> {
-    add_recovery_key(runner, destination, opens, new_key, restic_path, write)?;
-    verify_key(runner, destination, new_key, restic_path, look)
+    add_recovery_key(
+        runner,
+        destination,
+        opens,
+        new_key,
+        restic_path,
+        Some(WRITE_LIMIT),
+    )?;
+    verify_key(runner, destination, new_key, restic_path, Some(LOOK_LIMIT))
 }
 #[cfg(any(windows, test))]
 fn windows_add_key_request_parts(new_password: &str, labels: &[String]) -> (Vec<String>, Vec<u8>) {
@@ -392,7 +388,7 @@ pub(crate) fn remove_rotation_key<'invocation>(
             Some(cancellation),
         );
     }
-    let result = run_restic_with_stdin_cancellable(
+    let result = run_restic_with_stdin(
         runner,
         &["key".into(), "remove".into(), key_id.into()],
         &destination.repository,
@@ -404,7 +400,7 @@ pub(crate) fn remove_rotation_key<'invocation>(
         timeout,
         &[],
         None,
-        cancellation,
+        Some(cancellation),
     )
     .map_err(|_| RepoError::Failed)?;
     if result.returncode == 0 {
@@ -784,6 +780,7 @@ fn run_in<'invocation>(
         timeout,
         pass_fds,
         stdin,
+        None,
     )
     .map_err(write_failed)?;
     if result.returncode == 0 {
@@ -858,7 +855,6 @@ mod tests {
             "daily",
             "recovery",
             Path::new("/fixture/bin/restic"),
-            None,
         )
         .unwrap();
         let commands = runner.commands.borrow();
@@ -888,7 +884,6 @@ mod tests {
             "daily",
             "recovery",
             Path::new("/fixture/bin/restic"),
-            None,
         )
         .unwrap();
         assert!(
@@ -908,7 +903,6 @@ mod tests {
             "daily",
             "recovery",
             Path::new("/fixture/bin/restic"),
-            None,
         )
         .unwrap();
         assert!(
@@ -929,7 +923,6 @@ mod tests {
                 "daily",
                 "recovery",
                 Path::new("/fixture/bin/restic"),
-                None
             )
             .is_err()
         );
@@ -955,7 +948,6 @@ mod tests {
                 "daily",
                 "recovery",
                 Path::new("/fixture/bin/restic"),
-                None
             )
             .is_err()
         );
@@ -979,7 +971,6 @@ mod tests {
                 "daily",
                 "recovery",
                 Path::new("/fixture/bin/restic"),
-                None
             )
             .is_err()
         );

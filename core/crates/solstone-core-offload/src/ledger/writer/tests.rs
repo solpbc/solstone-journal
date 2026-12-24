@@ -5,6 +5,8 @@ use solstone_core_retention::archive_proof::{AcceptedProcessingObservation, Arch
 
 use super::*;
 
+mod settle;
+
 struct Fixture {
     temp: tempfile::TempDir,
     root: Arc<JournalRoot>,

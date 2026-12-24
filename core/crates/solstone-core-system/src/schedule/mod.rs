@@ -35,6 +35,7 @@ pub use due::{daily_mark, hour_mark, is_due, weekly_mark};
 pub use engine::{CatchUpReport, CheckReport, ScheduleEngine};
 pub use report::{
     ScheduleReport, ScheduleReportRow, build_schedule_report, build_schedule_report_in,
+    read_next_due,
 };
 pub use status::ScheduleStatus;
 pub use submission::ScheduleSubmissionSink;

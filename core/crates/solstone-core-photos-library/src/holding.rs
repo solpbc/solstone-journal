@@ -671,14 +671,73 @@ pub(crate) fn lock_holding(journal: &Path) -> Result<FileLock, String> {
     let timeout = HOLDING_LOCK_TIMEOUT.with(std::cell::Cell::get);
     #[cfg(not(test))]
     let timeout = Duration::from_secs(15);
-    hold_lock(
+    let lock = hold_lock(
         &lock_path,
         LockOptions {
             timeout,
             ..LockOptions::default()
         },
     )
-    .map_err(|e| e.to_string())
+    .map_err(|e| e.to_string())?;
+    let pending = holding_root(journal).join(APPLE_DELTA);
+    if let Some(delta) = read_json_optional::<AppleDelta>(&pending)? {
+        recover_interrupted_swap_dirs(journal);
+        let cid = &delta.cid;
+        let next = device_next_dir(journal, cid);
+        let committed = device_scan_dir(journal, cid);
+        let promote = next.try_exists().map_err(|e| e.to_string())?;
+        let dir = if promote { &next } else { &committed };
+        let meta =
+            read_json_optional::<DeviceScanMeta>(&dir.join("meta.json"))?.ok_or(SCAN_RESTART)?;
+        if meta.cid != *cid
+            || meta.last_scan_at.as_ref() != Some(&delta.now)
+            || meta.items_checked != delta.row_count
+            || load_scan_rows_from_dir(dir)?.len() != delta.row_count
+        {
+            return Err(SCAN_RESTART.into());
+        }
+        if promote {
+            promote_dir_to_committed(journal, cid, &next)?;
+        }
+        save_devices(journal, &delta.devices)?;
+        save_holding_state(journal, &delta.state)?;
+        let opts = device_contract_options(
+            journal,
+            &delta.devices,
+            &delta.state,
+            cid,
+            delta.os_major,
+            delta.platform.as_deref(),
+        )?;
+        rebuild_locked_multi(
+            journal,
+            &SelectionConfig::v2(),
+            Some(cid),
+            Some(&opts),
+            FreshObserved::Delta {
+                cid,
+                local_ids: &delta.observed,
+            },
+        )?;
+        finish_removals(journal, cid, delta.removed, delta.now)?;
+        fs::remove_file(pending).map_err(|e| e.to_string())?;
+    }
+    Ok(lock)
+}
+
+const APPLE_DELTA: &str = "selection-delta.json";
+
+#[derive(Serialize, Deserialize)]
+struct AppleDelta {
+    state: HoldingState,
+    devices: DevicesFile,
+    row_count: usize,
+    cid: String,
+    os_major: Option<u32>,
+    platform: Option<String>,
+    observed: BTreeSet<String>,
+    removed: Vec<(String, String, Option<String>)>,
+    now: String,
 }
 
 fn lock_enabled_holding(journal: &Path) -> Result<FileLock, String> {
@@ -1501,23 +1560,7 @@ fn load_cached_decisions(journal: &Path) -> Result<Arc<CachedDecisions>, String>
     Ok(built)
 }
 
-/// Narrow single-asset metadata needed by `ingest_photo_copy_with`, fetched in
-/// O(1) from `selection_cache.sqlite` (rebuilding once from plain JSON if the
-/// cache is absent or older than `decisions.json`).
-#[derive(Clone, Debug, Default, Deserialize, PartialEq, Serialize)]
-pub(crate) struct CopyAssetLookup {
-    pub decision: Option<DecisionKind>,
-    pub cloud_id: Option<String>,
-    pub timezone: Option<String>,
-    pub local_iso: Option<String>,
-    pub captured_at: Option<String>,
-    pub caption: Option<String>,
-    pub original_filename: Option<String>,
-    pub camera: Option<String>,
-    pub latitude: Option<f64>,
-    pub longitude: Option<f64>,
-    pub horizontal_accuracy_m: Option<f64>,
-}
+pub(crate) use solstone_core_import_sources::image::pending::CopyAssetLookup;
 
 fn copy_lookup_from_rows(
     decision: Option<&AssetDecision>,
@@ -2446,7 +2489,9 @@ fn load_scan_rows_from_dir(dir: &Path) -> Result<Vec<ScanAssetRow>, String> {
     }
     let batch_files: Vec<PathBuf> = fs::read_dir(dir)
         .map_err(|e| e.to_string())?
-        .filter_map(Result::ok)
+        .collect::<io::Result<Vec<_>>>()
+        .map_err(|e| e.to_string())?
+        .into_iter()
         .map(|e| e.path())
         .filter(|p| {
             p.file_name()
@@ -2547,6 +2592,7 @@ fn commit_device_generation(
     rows: &[ScanAssetRow],
     meta: &DeviceScanMeta,
     new_catalog: Option<&[SmartAlbumCatalogEntry]>,
+    delta: &AppleDelta,
 ) -> Result<(), String> {
     let committed = device_scan_dir(journal, cid);
     let next = device_next_dir(journal, cid);
@@ -2573,6 +2619,7 @@ fn commit_device_generation(
     }
     write_json_private(&next.join("meta.json"), meta)?;
     write_batches_into(&next, rows)?;
+    write_json_compact_private(&holding_root(journal).join(APPLE_DELTA), delta)?;
     promote_dir_to_committed(journal, cid, &next)
 }
 
@@ -5128,18 +5175,6 @@ pub fn scan_changes_with_client(
         }
     }
     updated_meta.last_scan_at = Some(now.clone());
-    if rows_changed && let Some(rows) = own_rows_opt.as_deref() {
-        let new_catalog = smart_albums.as_deref().filter(|_| catalog_changed);
-        commit_device_generation(journal, cid, rows, &updated_meta, new_catalog)?;
-    } else {
-        if catalog_changed && let Some(catalog) = smart_albums.as_ref() {
-            write_json_private(&device_dir.join("smart_albums.json"), catalog)?;
-        }
-        if catalog_changed || had_contract_error || !device_dir.join("meta.json").is_file() {
-            write_json_private(&device_dir.join("meta.json"), &updated_meta)?;
-        }
-    }
-
     let multi_device = committed_device_cids(journal, &state, &devices).len() >= 2;
     state.scan_active = false;
     state.scan_complete = true;
@@ -5177,12 +5212,47 @@ pub fn scan_changes_with_client(
         if let Some(cnt) = icloud_waiting_count {
             dev.icloud_waiting_count = cnt;
         }
-        save_devices(journal, &devices)?;
     }
     if !had_contract_error {
         recompute_top_attention(journal, &mut state, &devices);
     }
     state.updated_at = Some(now.clone());
+    if rows_changed && let Some(rows) = own_rows_opt.as_deref() {
+        let new_catalog = smart_albums.as_deref().filter(|_| catalog_changed);
+        commit_device_generation(
+            journal,
+            cid,
+            rows,
+            &updated_meta,
+            new_catalog,
+            &AppleDelta {
+                cid: cid.into(),
+                state: state.clone(),
+                devices: devices.clone(),
+                row_count: own_total_rows,
+                os_major: device_opts.os_major,
+                platform: device_opts.client_platform.clone(),
+                observed: incoming_local_ids.clone(),
+                removed: prev_removed.clone(),
+                now: now.clone(),
+            },
+        )?;
+        #[cfg(test)]
+        if FAIL_GENERATION_AFTER_BATCHES.with(std::cell::Cell::get) == Some(usize::MAX) {
+            return Err("interrupted after promotion".into());
+        }
+    } else {
+        if catalog_changed && let Some(catalog) = smart_albums.as_ref() {
+            write_json_private(&device_dir.join("smart_albums.json"), catalog)?;
+        }
+        if catalog_changed || had_contract_error || !device_dir.join("meta.json").is_file() {
+            write_json_private(&device_dir.join("meta.json"), &updated_meta)?;
+        }
+    }
+
+    if devices.devices.contains_key(cid) {
+        save_devices(journal, &devices)?;
+    }
     save_holding_state(journal, &state)?;
 
     let incoming_missing_from_aliases = !incoming_local_ids.is_empty()
@@ -5228,6 +5298,19 @@ pub fn scan_changes_with_client(
         out.summary
     };
 
+    finish_removals(journal, cid, prev_removed, now)?;
+    if rows_changed {
+        fs::remove_file(holding_root(journal).join(APPLE_DELTA)).map_err(|e| e.to_string())?;
+    }
+    Ok(summary)
+}
+
+fn finish_removals(
+    journal: &Path,
+    cid: &str,
+    prev_removed: Vec<(String, String, Option<String>)>,
+    now: String,
+) -> Result<(), String> {
     // D6: Only mark a removed ID globally `Gone` (or cancel pending `Received` revision)
     // once NO remaining authorized device still holds that canonical asset or exact cloud_id.
     if !prev_removed.is_empty() {
@@ -5304,7 +5387,7 @@ pub fn scan_changes_with_client(
         }
     }
 
-    Ok(summary)
+    Ok(())
 }
 
 /// Update paired device status (capability check-in, access state, iCloud waiting count, scan pause).
@@ -6456,6 +6539,39 @@ pub fn dashboard_state_at(
 }
 
 fn dashboard_state_at_with_cache_min(
+    journal: &Path,
+    live_seen: Option<&BTreeMap<String, String>>,
+    now: Timestamp,
+    cache_min_items: usize,
+) -> Result<PhotosDashboardState, String> {
+    let snapshot = || {
+        let fp = crate::holding::file_fingerprint(&holding_root(journal).join("state.json"))
+            .map_err(|e| e.to_string())?;
+        if holding_root(journal)
+            .join(APPLE_DELTA)
+            .try_exists()
+            .map_err(|e| e.to_string())?
+        {
+            return Err(SCAN_BUSY.to_owned());
+        }
+        Ok(fp)
+    };
+    let before = snapshot()?;
+    let out = read_dashboard_state_at_with_cache_min(journal, live_seen, now, cache_min_items)?;
+    if holding_root(journal)
+        .join(APPLE_DELTA)
+        .try_exists()
+        .map_err(|e| e.to_string())?
+    {
+        return Err(SCAN_BUSY.into());
+    }
+    if snapshot()? != before {
+        return Err(SCAN_BUSY.to_owned());
+    }
+    Ok(out)
+}
+
+fn read_dashboard_state_at_with_cache_min(
     journal: &Path,
     live_seen: Option<&BTreeMap<String, String>>,
     now: Timestamp,

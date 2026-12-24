@@ -24,6 +24,22 @@ fn successful_script() -> Script {
     ])
 }
 
+/// Every path under `root`, relative to it. Links are listed, not followed.
+fn entries(root: &Path) -> std::collections::BTreeSet<std::path::PathBuf> {
+    let mut found = std::collections::BTreeSet::new();
+    let mut folders = vec![root.to_owned()];
+    while let Some(folder) = folders.pop() {
+        for entry in fs::read_dir(folder).unwrap() {
+            let entry = entry.unwrap();
+            if entry.file_type().unwrap().is_dir() {
+                folders.push(entry.path());
+            }
+            found.insert(entry.path().strip_prefix(root).unwrap().to_owned());
+        }
+    }
+    found
+}
+
 #[test]
 fn busy_or_unresolved_population_refuses_before_tools_and_recording() {
     for variant in 0..5 {
@@ -46,9 +62,10 @@ fn busy_or_unresolved_population_refuses_before_tools_and_recording() {
             }
             None
         };
+        let before = entries(journal.path());
         let runner = Script::new(vec![]);
         let recorder = Recorder::new();
-        let result = restore_journal(
+        let result = restore_during_setup(
             journal.path(),
             &services(&runner, &TestClock, &Maintenance),
             &recorder,
@@ -61,6 +78,23 @@ fn busy_or_unresolved_population_refuses_before_tools_and_recording() {
         );
         assert!(runner.calls.borrow().is_empty());
         assert!(recorder.calls.borrow().is_empty());
+        // Setup's marker is the one thing written, at the link's target when
+        // `health` is a link.
+        let marker = if variant == 4 {
+            "init-restore.json"
+        } else {
+            "health/init-restore.json"
+        };
+        let mut added = entries(journal.path());
+        added.retain(|path| {
+            !before.contains(path)
+                && !["health", "backup-activity.lock"].contains(&path.to_string_lossy().as_ref())
+        });
+        assert_eq!(
+            added,
+            [std::path::PathBuf::from(marker)].into(),
+            "{variant}"
+        );
         drop(held);
     }
 }
@@ -71,7 +105,7 @@ fn missing_destination_preserves_unix_names_and_creates_only_its_own_lock() {
     let target = temp.path().join(".Mixed Parent/Journal café");
     let recorder = Recorder::new();
     let runner = Script::new(vec![]);
-    let result = restore_journal(
+    let result = restore_during_setup(
         &target,
         &services(&runner, &TestClock, &Maintenance),
         &recorder,
@@ -128,7 +162,7 @@ fn changed_root_or_named_lock_after_listing_refuses_payload_and_local_writes() {
         let journal = temp.path().join("journal");
         let moved = temp.path().join("original");
         fs::create_dir(&journal).unwrap();
-        let keys = solstone_core_backup::generate_and_store_keys(&journal).unwrap();
+        let key = solstone_core_backup::generate_recovery_key().unwrap();
         let config_before = solstone_core_backup::get_backup_config(&journal).unwrap();
         let runner = AfterList {
             script: Script::new(vec![output(0, CAPTURED_SNAPSHOTS)]),
@@ -137,12 +171,12 @@ fn changed_root_or_named_lock_after_listing_refuses_payload_and_local_writes() {
             replace_root,
         };
         let recorder = Recorder::new();
-        let result = restore_journal(
+        let result = restore_during_setup(
             &journal,
             &services(&runner, &TestClock, &Maintenance),
             &recorder,
             destination(),
-            &keys.recovery_key,
+            &key,
         );
         assert_eq!(
             result.reason_code.as_deref(),
@@ -231,8 +265,7 @@ fn callback_root_replacement_keeps_original_effects_and_exclusion_on_return_or_u
         let journal = temp.path().join("journal");
         let moved = temp.path().join("original");
         fs::create_dir(&journal).unwrap();
-        let keys = solstone_core_backup::generate_and_store_keys(&journal).unwrap();
-        let config_before = solstone_core_backup::get_backup_config(&journal).unwrap();
+        let key = solstone_core_backup::generate_recovery_key().unwrap();
         let meta = fs::metadata(&journal).unwrap();
         let recorder = PathRecorder {
             identity: (meta.dev(), meta.ino()),
@@ -245,21 +278,23 @@ fn callback_root_replacement_keeps_original_effects_and_exclusion_on_return_or_u
             mode,
         };
         let result = std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| {
-            restore_journal(
+            restore_during_setup(
                 &journal,
                 &services(&runner, &TestClock, &maintenance),
                 &recorder,
                 destination(),
-                &keys.recovery_key,
+                &key,
             )
         }));
         assert!(moved.join("callback-at-original-root").is_file());
         assert!(!journal.join("callback-at-original-root").exists());
         assert_eq!(fs::read(journal.join("replacement")).unwrap(), b"keep");
         // The destination went in before this callback, at the original root.
-        assert_ne!(
-            solstone_core_backup::get_backup_config(&moved).unwrap(),
-            config_before
+        assert_eq!(
+            solstone_core_backup::get_destination(&moved)
+                .unwrap()
+                .map(|saved| saved.repository),
+            Some(destination().repository)
         );
         if mode == 2 {
             assert!(result.is_err());
@@ -316,7 +351,7 @@ fn late_obligation_preserves_payload_facts_and_stops_active_binding_restore() {
         }
     }
     let temp = tempfile::tempdir().unwrap();
-    let keys = solstone_core_backup::generate_and_store_keys(temp.path()).unwrap();
+    let key = solstone_core_backup::generate_recovery_key().unwrap();
     let active = solstone_core_backup::HostedBinding {
         broker_endpoint: "https://services.example".into(),
         account_id: "owner".into(),
@@ -332,12 +367,12 @@ fn late_obligation_preserves_payload_facts_and_stops_active_binding_restore() {
         journal: temp.path(),
     };
     let recorder = Recorder::new();
-    let result = restore_journal(
+    let result = restore_during_setup(
         temp.path(),
         &services(&runner, &TestClock, &NeverMaintenance),
         &recorder,
         destination(),
-        &keys.recovery_key,
+        &key,
     );
     assert_eq!(result.status, "error");
     assert_eq!(

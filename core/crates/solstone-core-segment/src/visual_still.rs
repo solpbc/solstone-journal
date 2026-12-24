@@ -10,8 +10,8 @@
 //! - device `screenshots` streams (`screenshot_screen.*` + Describe sidecars)
 
 use std::collections::BTreeSet;
-use std::fs;
-use std::path::Path;
+use std::path::{Path, PathBuf};
+use std::{fs, io};
 
 use jiff::civil::Date;
 use jiff::{Span, Timestamp, ZonedDateTime};
@@ -25,9 +25,12 @@ use solstone_core_format::screenshots::{
 };
 use solstone_core_format::segment::{is_date_key, segment_key};
 use solstone_core_journal_io::durability::{ArtifactId, DurableObservation, observe_json_durable};
-use solstone_core_journal_io::{AtomicWriteOptions, atomic_replace, contained_path, read_bytes};
+use solstone_core_journal_io::{
+    AtomicWriteOptions, PathError, atomic_replace, contained_path, is_not_there, read_bytes,
+};
 
 use crate::calendar::is_screenshots_stream;
+use crate::error::SegmentError;
 use crate::photo_observation::{
     PhotoObservation, PhotoObservationRef, PhotoObservationResolution, PhotoObservationState,
     library_photo_is_private, read_or_project_photo_observation, read_photo_observation,
@@ -1078,105 +1081,166 @@ pub fn resolve_visual_still(
 }
 
 /// Resolve a single segment directory (used when hydrating FTS5 candidate hits).
-#[must_use]
+///
+/// `Ok(None)` is an answer: no picture here to use. A folder that can't be
+/// opened, or a link that can't be followed, is an error.
 pub fn read_segment_visual_still(
     journal_root: &Path,
     day: &str,
     stream: &str,
     segment: &str,
-) -> Option<VisualStillObservation> {
+) -> Result<Option<VisualStillObservation>, SegmentError> {
     if !valid_coords(day, stream, segment) {
-        return None;
+        return Ok(None);
     }
-    let dir = contained_path(journal_root, &format!("chronicle/{day}/{stream}/{segment}")).ok()?;
-    if !dir.is_dir() || !matches!(owner_deletion_state(&dir), Ok(OwnerDeletionState::Live)) {
-        return None;
+    let rel = format!("chronicle/{day}/{stream}/{segment}");
+    let Some(dir) = contained_if_there(journal_root, &rel)? else {
+        return Ok(None);
+    };
+    if !dir.is_dir() || owner_deletion_state(&dir)? != OwnerDeletionState::Live {
+        return Ok(None);
     }
     if stream == "photos" {
         if library_photo_is_private(&dir) {
-            return None;
+            return Ok(None);
         }
-        let obs = read_or_project_photo_observation(journal_root, day, stream, segment)?;
+        let Some(obs) = read_or_project_photo_observation(journal_root, day, stream, segment)
+        else {
+            return Ok(None);
+        };
         let expected_sha = obs.source.source_sha256.clone();
         let selector = obs.source.artifact_selector.clone();
         if selector == "image_source.json" || !dir.join(&selector).is_file() {
-            return None;
+            return Ok(None);
         }
         if let Some(exp) = expected_sha.as_deref()
             && sha256_file(&dir.join(&selector)).as_deref() != Some(exp)
         {
-            return None;
+            return Ok(None);
         }
-        return project_photo(&dir, obs);
+        return Ok(project_photo(&dir, obs));
     }
     if stream == "import.image" {
         if find_import_screenshot_name(&dir).is_some() {
-            return match read_import_screenshot(&dir, day, stream, segment, None, None) {
-                VisualStillResolution::Live(obs) => Some(*obs),
-                VisualStillResolution::NotLive(_) => None,
-            };
+            return Ok(live(read_import_screenshot(
+                &dir, day, stream, segment, None, None,
+            )));
         }
-        let obs = read_or_project_photo_observation(journal_root, day, stream, segment)?;
+        let Some(obs) = read_or_project_photo_observation(journal_root, day, stream, segment)
+        else {
+            return Ok(None);
+        };
         let selector = obs.source.artifact_selector.clone();
         if selector == "image_source.json" || !dir.join(&selector).is_file() {
-            return None;
+            return Ok(None);
         }
-        return project_photo(&dir, obs);
+        return Ok(project_photo(&dir, obs));
     }
     if is_supported_device_screenshot_stream(journal_root, stream) {
-        return match read_device_screenshot(journal_root, &dir, day, stream, segment, None, None) {
-            VisualStillResolution::Live(obs) => Some(*obs),
-            VisualStillResolution::NotLive(_) => None,
-        };
+        return Ok(live(read_device_screenshot(
+            journal_root,
+            &dir,
+            day,
+            stream,
+            segment,
+            None,
+            None,
+        )));
     }
-    None
+    Ok(None)
+}
+
+fn live(resolution: VisualStillResolution) -> Option<VisualStillObservation> {
+    match resolution {
+        VisualStillResolution::Live(obs) => Some(*obs),
+        VisualStillResolution::NotLive(_) => None,
+    }
 }
 
 /// Scan all live visual stills on one `YYYYMMDD` day across supported streams,
 /// returning them in deterministic `(day, stream, segment, artifact_selector)` order.
-#[must_use]
-pub fn scan_day_visual_stills(journal_root: &Path, day: &str) -> Vec<VisualStillObservation> {
+///
+/// All of them or an error: the caller takes links off for pictures that aren't
+/// in this list, so a folder that can't be read must never shorten it.
+///
+/// This doesn't use the shared segment walk, which follows a linked stream and
+/// lists what it points at. A linked stream or picture folder is left out here
+/// without being opened.
+pub fn scan_day_visual_stills(
+    journal_root: &Path,
+    day: &str,
+) -> Result<Vec<VisualStillObservation>, SegmentError> {
     if !is_date_key(day) {
-        return Vec::new();
+        return Ok(Vec::new());
     }
-    let Ok(day_dir) = contained_path(journal_root, &format!("chronicle/{day}")) else {
-        return Vec::new();
+    let Some(day_dir) = contained_if_there(journal_root, &format!("chronicle/{day}"))? else {
+        return Ok(Vec::new());
     };
-    let Ok(entries) = fs::read_dir(&day_dir) else {
-        return Vec::new();
-    };
-    let mut streams: Vec<String> = entries
-        .flatten()
-        .filter(|entry| entry.file_type().is_ok_and(|ft| ft.is_dir()))
-        .filter_map(|entry| entry.file_name().to_str().map(str::to_owned))
-        .filter(|stream| {
-            matches!(stream.as_str(), "photos" | "import.image")
-                || is_supported_device_screenshot_stream(journal_root, stream)
-        })
-        .collect();
-    streams.sort();
-
     let mut out = Vec::new();
-    for stream in streams {
-        let stream_dir = day_dir.join(&stream);
-        let Ok(seg_entries) = fs::read_dir(&stream_dir) else {
-            continue;
-        };
-        let mut segments: Vec<String> = seg_entries
-            .flatten()
-            .filter(|entry| entry.file_type().is_ok_and(|ft| ft.is_dir()))
-            .filter_map(|entry| entry.file_name().to_str().map(str::to_owned))
-            .filter(|name| segment_key(name).is_some())
-            .collect();
-        segments.sort();
-        for segment in segments {
-            if let Some(obs) = read_segment_visual_still(journal_root, day, &stream, &segment) {
-                out.push(obs);
-            }
+    for stream in folders_in(&day_dir, |name| {
+        matches!(name, "photos" | "import.image")
+            || is_supported_device_screenshot_stream(journal_root, name)
+    })? {
+        for segment in folders_in(&day_dir.join(&stream), |name| segment_key(name).is_some())? {
+            out.extend(read_segment_visual_still(
+                journal_root,
+                day,
+                &stream,
+                &segment,
+            )?);
         }
     }
     out.sort_by_key(|a| a.r#ref.key());
-    out
+    Ok(out)
+}
+
+/// `rel` resolved, or nothing when it isn't there or leads out of the journal.
+fn contained_if_there(journal_root: &Path, rel: &str) -> Result<Option<PathBuf>, SegmentError> {
+    match contained_path(journal_root, rel) {
+        Ok(path) => Ok(Some(path)),
+        Err(PathError::Io { path, source }) if !is_not_there(&source) => Err(unread(&path, source)),
+        Err(_) => Ok(None),
+    }
+}
+
+/// The folders in `dir` whose name is `wanted`, links left out. A `dir` that
+/// isn't there, or isn't a folder, has none.
+fn folders_in(dir: &Path, wanted: impl Fn(&str) -> bool) -> Result<Vec<String>, SegmentError> {
+    match fs::read_dir(dir) {
+        Ok(entries) => wanted_folders(dir, entries, wanted),
+        Err(source) if is_not_there(&source) => Ok(Vec::new()),
+        Err(source) => Err(unread(dir, source)),
+    }
+}
+
+fn wanted_folders(
+    dir: &Path,
+    entries: impl IntoIterator<Item = io::Result<fs::DirEntry>>,
+    wanted: impl Fn(&str) -> bool,
+) -> Result<Vec<String>, SegmentError> {
+    let mut names = Vec::new();
+    for entry in entries {
+        let entry = entry.map_err(|source| unread(dir, source))?;
+        let name = entry.file_name();
+        let Some(name) = name.to_str().filter(|name| wanted(name)) else {
+            continue;
+        };
+        match entry.file_type() {
+            Ok(kind) if kind.is_dir() => names.push(name.to_owned()),
+            Ok(_) => {}
+            Err(source) if is_not_there(&source) => {}
+            Err(source) => return Err(unread(&entry.path(), source)),
+        }
+    }
+    names.sort();
+    Ok(names)
+}
+
+fn unread(path: &Path, source: io::Error) -> SegmentError {
+    SegmentError::Io {
+        path: path.to_path_buf(),
+        source,
+    }
 }
 
 fn segment_dir_has_ready_visual_still(journal_root: &Path, dir: &Path, stream: &str) -> bool {
@@ -1749,5 +1813,153 @@ mod tests {
         // Unreadable marker (directory at marker path, cross-platform) -> Err.
         fs::create_dir_all(&marker_path).unwrap();
         assert!(clear_day_media_pending_if_not_newer(root.path(), day, run_started_ms).is_err());
+    }
+}
+
+/// Which folders the day scan reads, leaves out, and refuses to guess about.
+#[cfg(all(test, unix))]
+#[allow(clippy::disallowed_methods)]
+mod scan_tests {
+    use std::os::unix::fs::{PermissionsExt, symlink};
+
+    use super::*;
+    use crate::test_support::TempDir;
+
+    const DAY: &str = "20260414";
+    const PICTURES: [&str; 3] = [
+        "import.image/100000_1",
+        "macbook_screenshots/110000_1",
+        "photos/120000_1",
+    ];
+
+    /// Unreadable until dropped.
+    struct Locked(PathBuf);
+    impl Locked {
+        fn new(path: PathBuf) -> Self {
+            fs::set_permissions(&path, fs::Permissions::from_mode(0o000)).unwrap();
+            assert!(fs::read_dir(&path).is_err(), "run this without root");
+            Self(path)
+        }
+    }
+    impl Drop for Locked {
+        fn drop(&mut self) {
+            let _ = fs::set_permissions(&self.0, fs::Permissions::from_mode(0o755));
+        }
+    }
+
+    /// A kept photo, an imported picture and a device screenshot in `day`.
+    fn write_pictures(day: &Path) {
+        for picture in PICTURES {
+            let dir = day.join(picture);
+            fs::create_dir_all(&dir).unwrap();
+            fs::write(dir.join("original.jpg"), picture).unwrap();
+        }
+        fs::write(
+            day.join(PICTURES[1]).join("screenshot_screen.png"),
+            b"screenshot",
+        )
+        .unwrap();
+        fs::write(
+            day.join(PICTURES[2])
+                .join(solstone_core_format::content::LIBRARY_PHOTO_RESULT),
+            br#"{"status":"kept"}"#,
+        )
+        .unwrap();
+    }
+
+    fn seeded() -> (TempDir, PathBuf) {
+        let root = TempDir::new();
+        let day = root.path().join("chronicle").join(DAY);
+        write_pictures(&day);
+        assert_eq!(scan(&root, DAY).unwrap(), PICTURES);
+        (root, day)
+    }
+
+    fn scan(root: &TempDir, day: &str) -> Result<Vec<String>, SegmentError> {
+        let stills = scan_day_visual_stills(root.path(), day)?;
+        Ok(stills
+            .into_iter()
+            .map(|still| format!("{}/{}", still.r#ref.stream, still.r#ref.segment))
+            .collect())
+    }
+
+    #[test]
+    fn a_folder_that_cant_be_read_is_an_error_until_it_can() {
+        let (root, day) = seeded();
+        for picture in PICTURES {
+            let (stream, segment) = picture.split_once('/').unwrap();
+            for shut in [day.clone(), day.join(stream), day.join(picture)] {
+                let lock = Locked::new(shut.clone());
+                assert!(scan(&root, DAY).is_err(), "{shut:?}");
+                let one = read_segment_visual_still(root.path(), DAY, stream, segment);
+                assert!(one.is_err(), "{shut:?}");
+                drop(lock);
+                assert_eq!(scan(&root, DAY).unwrap(), PICTURES);
+            }
+        }
+        let broken = [Err(io::Error::from(io::ErrorKind::PermissionDenied))];
+        assert!(wanted_folders(&day, broken, |_| true).is_err());
+    }
+
+    #[test]
+    fn what_isnt_a_picture_here_is_left_out_and_stops_nothing() {
+        let (root, day) = seeded();
+        assert!(scan(&root, "20260413").unwrap().is_empty());
+        fs::write(root.path().join("chronicle/20260412"), b"").unwrap();
+        assert!(scan(&root, "20260412").unwrap().is_empty());
+
+        fs::write(day.join("screenshots"), b"").unwrap();
+        fs::write(day.join("photos/130000_1"), b"").unwrap();
+        for unrelated in ["watch", "090000_300"] {
+            fs::create_dir(day.join(unrelated)).unwrap();
+        }
+        let _locks = ["watch", "090000_300"].map(|name| Locked::new(day.join(name)));
+        assert_eq!(scan(&root, DAY).unwrap(), PICTURES);
+
+        // No folder, and a file where its stream would be: a search can still name both.
+        for (stream, segment) in [("photos", "140000_1"), ("screenshots", "140000_1")] {
+            let gone = read_segment_visual_still(root.path(), DAY, stream, segment);
+            assert!(gone.unwrap().is_none());
+        }
+
+        fs::write(day.join(PICTURES[0]).join("tombstone.json"), b"{}").unwrap();
+        fs::write(
+            day.join(PICTURES[2])
+                .join(solstone_core_format::content::LIBRARY_PHOTO_RESULT),
+            br#"{"status":"left_out"}"#,
+        )
+        .unwrap();
+        assert_eq!(scan(&root, DAY).unwrap(), PICTURES[1..2]);
+    }
+
+    #[test]
+    fn linked_folders_are_never_opened_and_a_linked_day_stays_in_the_journal() {
+        let (root, day) = seeded();
+        let outside = TempDir::new();
+        write_pictures(&outside.path().join(DAY));
+        let shut = outside.path().join("shut");
+        write_pictures(&shut.join(DAY));
+
+        let targets = [
+            day.clone(),
+            outside.path().join(DAY),
+            shut.join(DAY),
+            root.path().join("gone"),
+        ];
+        for (n, target) in targets.iter().enumerate() {
+            symlink(target.join("photos"), day.join(format!("m{n}_screenshots"))).unwrap();
+            symlink(
+                target.join(PICTURES[2]),
+                day.join(format!("photos/13000{n}_1")),
+            )
+            .unwrap();
+            symlink(target, root.path().join(format!("chronicle/2026050{n}"))).unwrap();
+        }
+        let _lock = Locked::new(shut);
+        assert_eq!(scan(&root, DAY).unwrap(), PICTURES);
+        assert_eq!(scan(&root, "20260500").unwrap(), PICTURES);
+        assert!(scan(&root, "20260501").unwrap().is_empty());
+        assert!(scan(&root, "20260502").is_err());
+        assert!(scan(&root, "20260503").unwrap().is_empty());
     }
 }

@@ -1711,6 +1711,7 @@ module.exports = async function networkContractCases(manifestDir, copy) {
     const added = ago(300);
     const live = (seen, srcElapsed) => Object.assign({}, SECOND, {
       capture_state: 'idle',
+      capture_elapsed_ms: srcElapsed,
       last_seen_at: ago(seen),
       last_accepted_ingest_at: added,
       source_delivery: {
@@ -1727,12 +1728,14 @@ module.exports = async function networkContractCases(manifestDir, copy) {
     const beforeList = pageNodes(p).filter((node) => node.nodeType === 1);
     head.focus();
     later = 120;
-    p.state.clients = [DELIVERED, live(30, 330000), NEVER];
+    p.state.clients = [DELIVERED, live(30, 390000), NEVER];
     p.clock.advance(30000);
     await settle();
     assert.ok(p.doc.activeElement === head, `list focus stays on the same card link (on ${focusOn(p)})`);
     const afterList = pageNodes(p).filter((node) => node.nodeType === 1);
     assert.ok(afterList.length === beforeList.length && afterList.every((node, i) => node === beforeList[i]), 'no list element was replaced');
+    const wording = (age) => p.window.JournalI18n.render('journal.window.health.device.activity.last.added', [['age', age]]);
+    assert.strictEqual(firstPill, wording(p.window.SolDeviceCard.formatRelativeAgo(Date.now() - 300000)), 'said as on status, with the age the rows use');
     assert.ok(pill.textContent !== firstPill, `status pill updated in place (${firstPill} -> ${pill.textContent})`);
 
     // Same invariant inside Device Detail for [data-check-in] even as source_delivery.audio.elapsed_ms ticks
@@ -1743,13 +1746,43 @@ module.exports = async function networkContractCases(manifestDir, copy) {
     const beforeDetail = pageNodes(p).filter((node) => node.nodeType === 1);
     unpairBtn.focus();
     later = 240;
-    p.state.clients = [DELIVERED, live(10, 360000), NEVER];
+    p.state.clients = [DELIVERED, live(10, 420000), NEVER];
     p.clock.advance(30000);
     await settle();
     assert.ok(p.doc.activeElement === unpairBtn, `detail focus stays on the same button (on ${focusOn(p)})`);
     const afterDetail = pageNodes(p).filter((node) => node.nodeType === 1);
     assert.ok(afterDetail.length === beforeDetail.length && afterDetail.every((node, i) => node === beforeDetail[i]), 'no detail element was replaced');
     assert.ok(checkIn.textContent === p.window.NetworkRender.checkInLabel(p.state.clients[1]) && checkIn.textContent !== firstCheckIn, `check-in updated in place (${checkIn.textContent})`);
+  });
+
+  await test('a device lists each kind it sent lately, the page says that looks back only so far, and the times move in place', async () => {
+    const at = (min) => new Date(Date.now() - min * 60000).toISOString();
+    const sends = Object.assign({}, SECOND, {
+      last_accepted_ingest_at: at(5),
+      source_delivery: {
+        'mobile-segment': {
+          state: 'current', elapsed_ms: 300000, last_accepted_ingest_at: at(5), ingest_rejection: null,
+          carried: ['screen'], carried_recently: { location: at(40), screen: at(5) },
+        },
+      },
+    });
+    const p = await listPage([sends, NEVER]);
+    assert.strictEqual(p.byId('clientsRecentNote').hidden, false);
+    const times = p.q(`.client-card[data-cid="${SECOND.cid}"]`).querySelectorAll('.sol-device-source-time');
+    assert.strictEqual(times.length, 2);
+    assert.notStrictEqual(times[0].textContent, times[1].textContent, 'each has its own time');
+    p.window.SolDeviceCard.formatRelativeAgo = (ms) => `later than ${ms}`;
+    p.clock.advance(30000);
+    await settle();
+    const recently = sends.source_delivery['mobile-segment'].carried_recently;
+    assert.deepStrictEqual(times.map((el) => el.textContent), [recently.screen, recently.location].map((iso) => `later than ${Date.parse(iso)}`));
+    await openDeviceDetail(p, SECOND.cid);
+    assert.ok(p.q('#network-device-detail [data-device-sources-recent]'));
+
+    const other = await listPage([DELIVERED]);
+    assert.strictEqual(other.byId('clientsRecentNote').hidden, true);
+    await openDeviceDetail(other, DELIVERED.cid);
+    assert.ok(!other.q('#network-device-detail [data-device-sources-recent]'));
   });
 
   await test('a clients poll that changes a card draws the list again and keeps focus on that card', async () => {

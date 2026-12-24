@@ -144,7 +144,9 @@ use std::path::Path;
 use std::sync::Arc;
 
 use jiff::civil::Date;
-use solstone_core_local::{LocalEndpointResolution, resolve_local_endpoint};
+use solstone_core_local::{
+    LocalEndpointResolution, active_provider_is_local, resolve_local_endpoint,
+};
 
 #[derive(Debug, PartialEq, Eq)]
 pub struct CliRun {
@@ -200,23 +202,7 @@ pub fn run_cli(
                 .ok()
                 .map(|count| count.get())
         },
-        || {
-            solstone_core_journal_config::read_journal_config(journal)
-                .ok()
-                .and_then(|read| read.config)
-                .map(|config| {
-                    let uses_local = config
-                        .get("providers")
-                        .and_then(serde_json::Value::as_object)
-                        .and_then(|providers| providers.get("active"))
-                        .and_then(serde_json::Value::as_object)
-                        .and_then(|active| active.get("provider"))
-                        .and_then(serde_json::Value::as_str)
-                        == Some("local");
-                    (uses_local, resolve_local_endpoint(&config))
-                })
-                .unwrap_or((false, LocalEndpointResolution::Bundled))
-        },
+        || configured_local_selection(journal),
         || workers::bundled_slots(journal),
         sense_child_environment,
     )
@@ -403,19 +389,8 @@ where
         let day_dir = day::create_day_in(locale, journal, &selected_day)
             .map_err(|message| CliError::InvalidDay { message })?;
         let (uses_local, endpoint) = endpoint();
-        let cpu_count = cpu_count();
-        let bundled_slots = if uses_local && matches!(endpoint, LocalEndpointResolution::Bundled) {
-            bundled_slots()
-        } else {
-            None
-        };
-        let default_segment_workers = workers::default_segment_workers(
-            cpu_count,
-            uses_local,
-            endpoint.clone(),
-            bundled_slots,
-        );
-        validate(&parsed, cpu_count, uses_local, endpoint, bundled_slots)?;
+        let default_segment_workers =
+            segment_worker_setup(&parsed, cpu_count(), uses_local, endpoint, bundled_slots)?;
 
         let now_ms = now_ms();
         let event_clock = event_clock.unwrap_or_else(|| Arc::new(move || now_ms));
@@ -652,37 +627,14 @@ pub fn run_hosted_command(
                 exit_code: 0,
             });
         }
-        let (uses_local, endpoint) =
-            solstone_core_journal_config::read_journal_config(&context.journal)
-                .ok()
-                .and_then(|read| read.config)
-                .map(|config| {
-                    let uses_local = config
-                        .get("providers")
-                        .and_then(serde_json::Value::as_object)
-                        .and_then(|providers| providers.get("active"))
-                        .and_then(serde_json::Value::as_object)
-                        .and_then(|active| active.get("provider"))
-                        .and_then(serde_json::Value::as_str)
-                        == Some("local");
-                    (uses_local, resolve_local_endpoint(&config))
-                })
-                .unwrap_or((false, LocalEndpointResolution::Bundled));
+        let (uses_local, endpoint) = configured_local_selection(&context.journal);
         let cpu_count = std::thread::available_parallelism()
             .ok()
             .map(|count| count.get());
-        let bundled_slots = if uses_local && matches!(endpoint, LocalEndpointResolution::Bundled) {
-            workers::bundled_slots(&context.journal)
-        } else {
-            None
-        };
-        let default_segment_workers = workers::default_segment_workers(
-            cpu_count,
-            uses_local,
-            endpoint.clone(),
-            bundled_slots,
-        );
-        validate(&parsed, cpu_count, uses_local, endpoint, bundled_slots)?;
+        let default_segment_workers =
+            segment_worker_setup(&parsed, cpu_count, uses_local, endpoint, || {
+                workers::bundled_slots(&context.journal)
+            })?;
         execute_parsed_command(
             context,
             &parsed,
@@ -1145,6 +1097,41 @@ fn open_run_log(
     (log, run)
 }
 
+/// Whether the journal's active provider is local, and the local endpoint its
+/// settings resolve to. Missing or unreadable settings read as not local.
+fn configured_local_selection(journal: &Path) -> (bool, LocalEndpointResolution) {
+    solstone_core_journal_config::read_journal_config(journal)
+        .ok()
+        .and_then(|read| read.config)
+        .map(|config| {
+            (
+                active_provider_is_local(&config),
+                resolve_local_endpoint(&config),
+            )
+        })
+        .unwrap_or((false, LocalEndpointResolution::Bundled))
+}
+
+/// Validate the arguments and return the default segment worker count. Only an
+/// active bundled engine is asked for its slots.
+fn segment_worker_setup(
+    args: &args::ThinkArgs,
+    cpu_count: Option<usize>,
+    uses_local: bool,
+    endpoint: LocalEndpointResolution,
+    bundled_slots: impl FnOnce() -> Option<u32>,
+) -> Result<usize, CliError> {
+    let bundled_slots = if uses_local && matches!(endpoint, LocalEndpointResolution::Bundled) {
+        bundled_slots()
+    } else {
+        None
+    };
+    let default_segment_workers =
+        workers::default_segment_workers(cpu_count, uses_local, endpoint.clone(), bundled_slots);
+    validate(args, cpu_count, uses_local, endpoint, bundled_slots)?;
+    Ok(default_segment_workers)
+}
+
 fn validate(
     args: &args::ThinkArgs,
     cpu_count: Option<usize>,
@@ -1445,6 +1432,7 @@ mod tests {
     mod settle_publication;
     mod speech_view;
     mod strava_body_data;
+    mod worker_setup;
     use std::cell::Cell;
     use std::collections::BTreeSet;
     use std::fs;

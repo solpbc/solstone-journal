@@ -4135,8 +4135,6 @@ journal.window.shared.status.pane.visible.text.under.a.minute = unter einer Minu
 
 journal.window.shared.status.pane.visible.text.unknown = unbekannt
 
-journal.window.shared.status.pane.visible.text.update.status.unknown = Aktualisierungsstatus unbekannt
-
 journal.window.shared.status.pane.visible.text.view.device.health = Gerätezustand ansehen →
 
 journal.window.shared.status.pane.visible.text.view.device.status = Gerätestatus anzeigen →

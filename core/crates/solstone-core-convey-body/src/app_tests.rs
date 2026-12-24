@@ -222,6 +222,8 @@ async fn a_new_journal_reads_as_empty_on_every_route() {
     assert_eq!(status, StatusCode::OK);
     assert_eq!(overview["coverage"], Value::Null);
     assert_eq!(overview["imports"]["old"], json!([]));
+    // The tests run on a computer, where every source can be connected.
+    assert_eq!(overview["on_computer"], true);
     let (_, day) = get(root, "/app/body/api/day/20240101").await;
     assert_eq!(day["has_data"], false);
     let (status, _) = get(root, "/app/body/api/day/notaday").await;

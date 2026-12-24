@@ -1699,17 +1699,15 @@ fn inspect_day_with_capabilities(
                 if solstone_core_sense::registry::email_attachment_held(journal, &item.path) {
                     continue;
                 }
-                let wake_engine = item.wait.as_deref() == Some("blocked")
-                    && item.thinking_off
-                    && email_caps.has_thinking_engine(journal);
-                let wake_pdf = item.wait.as_deref() == Some("reader")
-                    && item.pdf_worker_missing
-                    && email_caps.has_pdf_worker();
+                let wake = solstone_core_sense::registry::attachment_wakes(
+                    item,
+                    || email_caps.has_thinking_engine(journal),
+                    || email_caps.has_pdf_worker(),
+                );
                 let due = item.retry_after.is_none_or(|at| at <= now_secs);
-                if due || wake_engine || wake_pdf {
+                if due || wake {
                     due_files.push(item.file_name.clone());
-                    being_read |=
-                        segment.stream != "import.email" && (wake_engine || wake_pdf || some_read);
+                    being_read |= segment.stream != "import.email" && (wake || some_read);
                 }
             }
             due_files.sort();

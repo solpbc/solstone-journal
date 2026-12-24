@@ -3849,8 +3849,6 @@ journal.window.shared.status.pane.visible.text.under.a.minute = တစ်မိ�
 
 journal.window.shared.status.pane.visible.text.unknown = မသိရသေးပါ
 
-journal.window.shared.status.pane.visible.text.update.status.unknown = အပ်ဒိတ် အခြေအနေ မသိရပါ
-
 journal.window.shared.status.pane.visible.text.view.device.health = စက်၏ စနစ်ကျန်းမာရေး ကြည့် →
 
 journal.window.shared.status.pane.visible.text.view.device.status = စက်အခြေအနေ ကြည့် →

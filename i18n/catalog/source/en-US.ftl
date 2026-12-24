@@ -5216,36 +5216,6 @@ journal.window.network.client.last.added.at = last added { $timestamp }
 
 journal.window.network.delivery.checkin.never = never
 
-journal.window.network.delivery.elapsed.day = { $quantity ->
-        [one] added { $count } day ago
-       *[other] added { $count } days ago
-    }
-
-journal.window.network.delivery.elapsed.hour = { $quantity ->
-        [one] added { $count } hour ago
-       *[other] added { $count } hours ago
-    }
-
-journal.window.network.delivery.elapsed.minute = { $quantity ->
-        [one] added { $count } minute ago
-       *[other] added { $count } minutes ago
-    }
-
-journal.window.network.delivery.elapsed.month = { $quantity ->
-        [one] added { $count } month ago
-       *[other] added { $count } months ago
-    }
-
-journal.window.network.delivery.elapsed.second = { $quantity ->
-        [one] added { $count } second ago
-       *[other] added { $count } seconds ago
-    }
-
-journal.window.network.delivery.elapsed.week = { $quantity ->
-        [one] added { $count } week ago
-       *[other] added { $count } weeks ago
-    }
-
 journal.window.network.device.forget.confirm = forget { $device_name }? it will need to pair again to add anything.
 
 journal.window.network.device.refusal.that.device.couldn.t.be.forgotten = that device couldn't be forgotten.
@@ -11228,8 +11198,6 @@ journal.window.health.glance.glance.client.one.of.your.devices.hasn.t = one of y
 journal.window.health.glance.glance.devices.delivery.from.some.of.your.devices = delivery from some of your devices isn't known right now.
 
 journal.window.health.glance.glance.devices.your.devices.delivery.status.is.unavailable = your devices' delivery status is unavailable right now.
-
-journal.window.health.glance.glance.ok.the.journal.s.live.services.and = the journal's live services and processing are working.
 
 journal.window.health.glance.glance.services.the.journal.s.services.couldn.t = the journal's services couldn't be reached. check that your journal is running.
 
@@ -33364,6 +33332,8 @@ journal.window.network.device.sources.heading = sources from this device
 journal.window.network.device.sources.open = open sources
 
 journal.window.network.device.sources.empty = nothing has been shared from this device yet.
+
+journal.window.network.device.sources.recent = audio, screen and location show recent uploads only.
 
 journal.window.network.device.name.heading = name
 

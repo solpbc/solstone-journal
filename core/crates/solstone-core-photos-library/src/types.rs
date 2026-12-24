@@ -280,18 +280,7 @@ const fn default_one() -> u32 {
     1
 }
 
-/// Deterministic decision assigned to each scanned asset.
-#[derive(Clone, Copy, Debug, Deserialize, PartialEq, Eq, Serialize)]
-#[serde(rename_all = "snake_case")]
-pub enum DecisionKind {
-    /// Selected to be asked for and kept (unless the describe call classifies it as noise).
-    Keep,
-    /// Unmarked photo others took within ±2 h of an own moment: staged for local
-    /// side-effect-free face matching against meeting faceprints before keeping.
-    StageOthersFaceCheck,
-    /// Left out by deterministic rules (never asked for).
-    LeftOut,
-}
+pub use solstone_core_import_sources::image::pending::DecisionKind;
 
 /// One per-asset deterministic selection record (zero image bytes).
 #[derive(Clone, Debug, Deserialize, PartialEq, Serialize)]

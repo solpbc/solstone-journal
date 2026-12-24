@@ -238,10 +238,6 @@ journal.window.health.device.capture.idle = { $seconds_quantity ->
     *[other] 空闲：{ $seconds } 秒
 }
 
-journal.window.health.device.capture.offline.adding = { $device } 正在向你的 journal 添加内容。目前没有报告实时详细信息。
-
-journal.window.health.device.capture.offline.last.added = { $device } 在 { $age } 向你的 journal 添加了内容。目前没有报告实时详细信息。
-
 journal.window.health.device.delivery.last.known = 上次已知：{ $status }
 
 journal.window.health.device.delivery.unavailable = 无法检查送达状态。
@@ -299,8 +295,6 @@ journal.window.health.device.upload.unknown.source = { $source }：有一次上�
 journal.window.health.device.upload.unknown.source.since = { $source }：自 { $day } 起有一次上传被拒收
 
 journal.window.health.disclosure.label.inspection.details = 检查详细信息
-
-journal.window.health.disclosure.label.review.items.on.hold = 检查暂留项
 
 journal.window.health.errors.advice.import = 导入失败。检查源文件并重试，或{ $log_link_start }查看文件导入器日志{ $log_link_end }。
 
@@ -364,8 +358,6 @@ journal.window.health.glance.glance.devices.delivery.from.some.of.your.devices =
 
 journal.window.health.glance.glance.devices.your.devices.delivery.status.is.unavailable = 你的设备的送达状态目前不可用。
 
-journal.window.health.glance.glance.ok.the.journal.s.live.services.and = journal 的实时服务和处理都在正常运行。
-
 journal.window.health.glance.glance.services.the.journal.s.services.couldn.t = 连不上 journal 的服务。检查你的 journal 是否正在运行。
 
 journal.window.health.glance.glance.work.queued.work.status.is.unavailable.right = 已排队工作的状态现在不可用。
@@ -410,10 +402,6 @@ journal.window.health.history.cost.consent = 处理较早的 { $recordings } 段
 
 
 journal.window.health.history.rate.hourly = 大约每小时 { $rate }
-
-journal.window.health.history.summary.current = { $metrics }。截至 { $through_day }。今天和昨天分开算。
-
-journal.window.health.history.summary.stale = 上次检查：{ $metrics }。截至 { $through_day }。今天和昨天分开算。
 
 journal.window.health.importer.open.import = 打开导入
 
@@ -4536,9 +4524,6 @@ journal.window.transcripts.social.filter.reactions = 互动
 journal.window.transcripts.social.trash.note = Bluesky 或你的账户不会有任何更改。已移除的内容不会在之后的同步中重新出现，即使被抹掉之后也不会。
 journal.window.health.work.hold.summary.all = { $quantity ->
    *[other] 你的 journal 中共有 { $total } 项暂留。
-}
-journal.window.health.work.hold.summary.retryable = { $total_quantity ->
-   *[other] 你的 journal 中共有 { $total } 项暂留 · { $retryable } 项可以重试。
 }
 journal.window.health.work.inspection.unreadable = { $quantity ->
    *[other] 已检查 { $checked } / { $total } 天（{ $range }）。{ $unreadable_quantity ->

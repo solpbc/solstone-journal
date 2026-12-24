@@ -198,36 +198,6 @@ journal.window.network.delivery.connection.unavailable = కనెక్షన�
 
 journal.window.network.delivery.earlier = ముందు చేర్చబడింది
 
-journal.window.network.delivery.elapsed.day = { $quantity ->
-        [one] { $count } రోజు క్రితం చేర్చబడింది
-       *[other] { $count } రోజుల క్రితం చేర్చబడింది
-    }
-
-journal.window.network.delivery.elapsed.hour = { $quantity ->
-        [one] { $count } గంట క్రితం చేర్చబడింది
-       *[other] { $count } గంటల క్రితం చేర్చబడింది
-    }
-
-journal.window.network.delivery.elapsed.minute = { $quantity ->
-        [one] { $count } నిమిషం క్రితం చేర్చబడింది
-       *[other] { $count } నిమిషాల క్రితం చేర్చబడింది
-    }
-
-journal.window.network.delivery.elapsed.month = { $quantity ->
-        [one] { $count } నెల క్రితం చేర్చబడింది
-       *[other] { $count } నెలల క్రితం చేర్చబడింది
-    }
-
-journal.window.network.delivery.elapsed.second = { $quantity ->
-        [one] { $count } సెకను క్రితం చేర్చబడింది
-       *[other] { $count } సెకన్ల క్రితం చేర్చబడింది
-    }
-
-journal.window.network.delivery.elapsed.week = { $quantity ->
-        [one] { $count } వారం క్రితం చేర్చబడింది
-       *[other] { $count } వారాల క్రితం చేర్చబడింది
-    }
-
 journal.window.network.delivery.failing = అప్‌లోడ్‌లు తిరస్కరించబడ్డాయి
 
 journal.window.network.delivery.group.labels.adding.adding.to.your.journal.now = ఇప్పుడు మీ జర్నల్‌కు చేర్చుతోంది

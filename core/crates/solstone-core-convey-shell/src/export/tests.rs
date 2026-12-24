@@ -1188,6 +1188,163 @@ async fn an_older_count_is_kept_until_it_passes_the_age_asked_for() {
     assert_ne!(counted().await, first);
 }
 
+/// An export service over `journal` with room to spare, its clock at `now`.
+fn sizing_service(journal: &Path, now: i64) -> ExportService {
+    make_service(
+        journal,
+        &journal.with_file_name("staging"),
+        Arc::new(MockClock::new(now)),
+        Arc::new(MockDiskSpace::new(90_000_000_000, 100_000_000_000)),
+    )
+}
+
+#[test]
+fn a_finished_size_keeps_its_time_and_days_while_a_new_count_runs() {
+    let work = TempDir::new().unwrap();
+    let journal = work.path().join("journal");
+    seed_journal(&journal);
+    let service = sizing_service(&journal, 1_764_150_000);
+    service.run_estimate();
+    let finished = service.estimate_payload();
+    assert_eq!(finished["status"], "ready");
+    assert_eq!(finished["days_counted"], 1);
+
+    fs::create_dir_all(journal.join("chronicle/20261126/mic/090000_60")).unwrap();
+    service.inner.state.lock().unwrap().estimate.status = super::EstimateStatus::Measuring;
+    let counting = service.estimate_payload();
+    assert_eq!(counting["status"], "measuring");
+    for field in ["measured_at", "days_counted", "breakdown"] {
+        assert_eq!(counting[field], finished[field], "{field}");
+    }
+    service.run_estimate();
+    assert_eq!(service.estimate_payload()["days_counted"], 2);
+}
+
+#[test]
+fn the_last_finished_size_is_there_after_a_restart_and_only_to_show() {
+    let work = TempDir::new().unwrap();
+    let journal = work.path().join("journal");
+    seed_journal(&journal);
+    let first = sizing_service(&journal, 1_764_150_000);
+    first.run_estimate();
+    let finished = first.estimate_payload();
+    assert!(finished["saved_size"].is_null());
+
+    // Three days on, with another day recorded.
+    fs::create_dir_all(journal.join("chronicle/20261126/mic/090000_60")).unwrap();
+    let later = 1_764_150_000 + 3 * 24 * 60 * 60;
+    let restarted = sizing_service(&journal, later);
+    let shown = restarted.estimate_payload();
+    assert_eq!(shown["status"], "measuring", "an old size is never current");
+    for field in ["measured_at", "days_counted", "breakdown"] {
+        assert_eq!(shown["saved_size"][field], finished[field], "{field}");
+    }
+    for field in ["measured_at", "breakdown", "full_fits", "light_fits"] {
+        assert!(shown[field].is_null(), "{field} comes from a count of now");
+    }
+
+    restarted.run_estimate();
+    let counted = restarted.estimate_payload();
+    assert_eq!(counted["status"], "ready");
+    assert_eq!(counted["days_counted"], 2);
+    assert_ne!(counted["measured_at"], finished["measured_at"]);
+    assert!(counted["saved_size"].is_null());
+}
+
+#[tokio::test]
+async fn a_saved_size_never_decides_whether_an_export_may_start() {
+    let work = TempDir::new().unwrap();
+    let journal = work.path().join("journal");
+    seed_journal(&journal);
+    sizing_service(&journal, 1_764_150_000).run_estimate();
+    let saved = journal.join(super::measured_size::SAVED_SIZE_PATH);
+    let mut size: Value = serde_json::from_slice(&fs::read(&saved).unwrap()).unwrap();
+    size["breakdown"]["full_bytes"] = json!(u64::MAX / 4);
+    fs::write(&saved, size.to_string()).unwrap();
+
+    let loaded = super::MeasuredSize::load(&journal, 1_764_150_000).expect("a size that reads");
+    assert_eq!(loaded.breakdown.full_bytes, u64::MAX / 4);
+
+    let restarted = sizing_service(&journal, 1_764_150_000);
+    let (status, _) = restarted
+        .start_job(RequesterScope::Local, ExportMode::Full, false)
+        .expect("the size on disk is too big to fit, and isn't asked");
+    assert_eq!(status, StatusCode::ACCEPTED);
+}
+
+#[test]
+fn a_saved_size_can_be_lost_damaged_or_unwritable() {
+    let work = TempDir::new().unwrap();
+    let journal = work.path().join("journal");
+    seed_journal(&journal);
+    let now = 1_764_150_000;
+    let saved = journal.join(super::measured_size::SAVED_SIZE_PATH);
+    let unsaved = |why: &str| {
+        let payload = sizing_service(&journal, now).estimate_payload();
+        assert_eq!(payload["status"], "measuring", "{why}");
+        assert!(payload["saved_size"].is_null(), "{why}");
+    };
+    unsaved("never counted");
+    sizing_service(&journal, now).run_estimate();
+    let good: Value = serde_json::from_slice(&fs::read(&saved).unwrap()).unwrap();
+    let changed = |field: &str, value: Value| {
+        let mut size = good.clone();
+        size[field] = value;
+        size.to_string()
+    };
+    for (why, bytes) in [
+        ("empty", String::new()),
+        ("damaged", "{\"schema\":1,".to_owned()),
+        ("another version", changed("schema", json!(2))),
+        ("no size in it", changed("breakdown", Value::Null)),
+        (
+            "dated after now",
+            changed("measured_at_epoch_secs", json!(now + 60)),
+        ),
+    ] {
+        fs::write(&saved, bytes).unwrap();
+        unsaved(why);
+    }
+    fs::remove_file(&saved).unwrap();
+    unsaved("lost");
+
+    // Nowhere to write it: the count still finishes, and says so.
+    fs::remove_dir(journal.join("cache")).unwrap();
+    fs::write(journal.join("cache"), b"not a folder").unwrap();
+    let service = sizing_service(&journal, now);
+    service.run_estimate();
+    assert_eq!(service.estimate_payload()["status"], "ready");
+    assert_eq!(fs::read(journal.join("cache")).unwrap(), b"not a folder");
+}
+
+#[test]
+fn a_saved_size_is_in_no_export_or_backup_and_never_makes_a_journal() {
+    let work = TempDir::new().unwrap();
+    let journal = work.path().join("journal");
+    seed_journal(&journal);
+    let service = sizing_service(&journal, 1_764_150_000);
+    service.run_estimate();
+    assert!(
+        journal
+            .join(super::measured_size::SAVED_SIZE_PATH)
+            .is_file()
+    );
+    assert!(solstone_core_journal_io::copy_excludes::copy_excluded(
+        super::measured_size::SAVED_SIZE_PATH
+    ));
+    let before = service.estimate_payload();
+    service.run_estimate();
+    assert_eq!(
+        service.estimate_payload()["breakdown"],
+        before["breakdown"],
+        "the saved size isn't part of what it counts"
+    );
+
+    fs::remove_dir_all(&journal).unwrap();
+    service.run_estimate();
+    assert!(!journal.exists());
+}
+
 #[tokio::test]
 async fn estimate_reports_staging_volume_identity_for_same_and_distinct_sibling_mounts() {
     let work = TempDir::new().unwrap();

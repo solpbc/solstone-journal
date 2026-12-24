@@ -93,7 +93,12 @@ fn finish_device_scan(
     scan_finish(journal, cid, Some(total), None, Some("authorized"), Some(0)).expect("scan_finish")
 }
 
-fn folder_item(id: &str, rel_path: &str, utc_iso: &str, rev: &str) -> FolderPhotoCandidate {
+pub(super) fn folder_item(
+    id: &str,
+    rel_path: &str,
+    utc_iso: &str,
+    rev: &str,
+) -> FolderPhotoCandidate {
     FolderPhotoCandidate {
         candidate_id: id.to_owned(),
         item_id: id.to_owned(),
@@ -113,7 +118,7 @@ fn folder_item(id: &str, rel_path: &str, utc_iso: &str, rev: &str) -> FolderPhot
     }
 }
 
-fn init_folder_journal() -> tempfile::TempDir {
+pub(super) fn init_folder_journal() -> tempfile::TempDir {
     let dir = tempfile::tempdir().unwrap();
     fs::create_dir_all(dir.path().join("config")).unwrap();
     fs::write(
@@ -124,7 +129,7 @@ fn init_folder_journal() -> tempfile::TempDir {
     dir
 }
 
-fn scan_and_configure_folder(
+pub(super) fn scan_and_configure_folder(
     journal: &Path,
     cid: &str,
     folder_id: &str,
@@ -2575,4 +2580,168 @@ fn folder_and_library_collections_clear_gone_on_fresh_observation() {
             vec!["lib-1"]
         );
     }
+}
+
+#[test]
+fn interrupted_folder_delta_retains_tail_and_enrollment() {
+    for after in [1, usize::MAX] {
+        let tmp = init_folder_journal();
+        let journal = tmp.path();
+        let cid = "sha256:folder-restart";
+        let fid = "camera";
+        let col = PhotoCollectionRef::Folder {
+            device_cid: cid.into(),
+            folder_id: fid.into(),
+        };
+        let store = default_photo_receipt_store(journal);
+        let items = (0..1001)
+            .map(|i| {
+                folder_item(
+                    &format!("p{i:04}"),
+                    &format!("{i}.jpg"),
+                    "2026-12-01T10:00:00Z",
+                    "one",
+                )
+            })
+            .collect();
+        scan_and_configure_folder(journal, cid, fid, "initial", items, true);
+        let base = collection_root(journal, &col);
+        let path = base.join("state.json");
+        let mut state: Value = serde_json::from_slice(&fs::read(&path).unwrap()).unwrap();
+        state["keep_originals"] = json!(true);
+        fs::write(&path, serde_json::to_vec(&state).unwrap()).unwrap();
+        let apply = || {
+            folder_scan_changes(
+                journal,
+                cid,
+                fid,
+                vec![folder_item(
+                    "added",
+                    "new.jpg",
+                    "2020-01-01T00:00:00Z",
+                    "two",
+                )],
+                vec![],
+                Some(true),
+                None,
+                None,
+                None,
+                store.as_ref(),
+            )
+        };
+        FAIL_GENERATION_AFTER_BATCHES.with(|cut| cut.set(Some(after)));
+        let failed = apply();
+        FAIL_GENERATION_AFTER_BATCHES.with(|cut| cut.set(None));
+        assert!(failed.is_err());
+        assert!(
+            folder_collection_status_at(journal, &col, store.as_ref(), Timestamp::now()).is_err()
+        );
+        lease_folder_wanted_at(journal, cid, fid, 1, None, Timestamp::now(), store.as_ref())
+            .unwrap();
+        apply().unwrap();
+        let state: Value = serde_json::from_slice(&fs::read(path).unwrap()).unwrap();
+        assert_eq!(state["scan_items_checked"], 1002);
+        for key in ["prospective_arrival_ids", "prospective_original_ids"] {
+            assert!(state[key].as_array().unwrap().contains(&json!("added")));
+        }
+        let tail = fs::read_to_string(base.join("scan/batch-000001.json")).unwrap();
+        assert!(tail.contains("p1000"));
+        fs::remove_file(base.join("scan/batch-000001.json")).unwrap();
+        assert!(apply().is_err());
+    }
+}
+
+#[test]
+fn interrupted_date_edit_rebuilds_even_when_replayed_rows_match() {
+    let tmp = tempfile::tempdir().unwrap();
+    let journal = tmp.path();
+    let cid = "sha256:phone-date";
+    let make = |date| {
+        row_with_cloud(
+            "photo",
+            Some("cloud"),
+            date,
+            &[SMART_RECENTS, SMART_CAPTURED_BY_ME],
+        )
+    };
+    finish_device_scan(
+        journal,
+        cid,
+        "iPhone",
+        "iphone",
+        Some(27),
+        Some("ios"),
+        std_catalog(),
+        vec![make("2026-12-01T00:00:00Z")],
+    );
+    choose_range(
+        journal,
+        &RangeSpec::Custom {
+            since: "2026-01-01".into(),
+            until: None,
+        },
+    )
+    .unwrap();
+    let changed = "2020-01-01T00:00:00Z";
+    let apply = || {
+        scan_changes(
+            journal,
+            cid,
+            vec![make(changed)],
+            vec![],
+            Some(std_catalog()),
+            Some("authorized"),
+            Some(0),
+        )
+    };
+    FAIL_GENERATION_AFTER_BATCHES.with(|cut| cut.set(Some(usize::MAX)));
+    let failed = apply();
+    FAIL_GENERATION_AFTER_BATCHES.with(|cut| cut.set(None));
+    assert!(failed.is_err());
+    assert!(
+        lease_wanted_at(journal, cid, 5, None, ts("2026-12-10T12:00:00Z"))
+            .unwrap()
+            .wanted
+            .is_empty()
+    );
+    assert_eq!(
+        load_decisions(journal).unwrap()[0].captured_at.as_deref(),
+        Some(changed)
+    );
+    let fingerprint = || {
+        crate::holding::file_fingerprint(&holding_root(journal).join("selection/decisions.json"))
+            .unwrap()
+            .unwrap()
+    };
+    let before = fingerprint();
+    apply().unwrap();
+    assert_eq!(fingerprint(), before);
+
+    FAIL_GENERATION_AFTER_BATCHES.with(|cut| cut.set(Some(usize::MAX)));
+    let failed = scan_changes(
+        journal,
+        cid,
+        vec![row_with_cloud(
+            "second",
+            Some("other"),
+            "2026-12-02T00:00:00Z",
+            &[SMART_RECENTS, SMART_CAPTURED_BY_ME],
+        )],
+        vec![],
+        Some(std_catalog()),
+        Some("limited"),
+        Some(2),
+    );
+    FAIL_GENERATION_AFTER_BATCHES.with(|cut| cut.set(None));
+    assert!(failed.is_err());
+    let batch = device_scan_dir(journal, cid).join("batch-000000.json");
+    let data = fs::read(&batch).unwrap();
+    fs::remove_file(&batch).unwrap();
+    let lease = || lease_wanted_at(journal, cid, 5, None, ts("2026-12-10T12:05:00Z"));
+    assert!(lease().is_err());
+    fs::write(&batch, data).unwrap();
+    assert!(lease().unwrap().wanted.is_empty());
+    let state = crate::holding::load_holding_state(journal).unwrap();
+    assert_eq!(state.scan_items_checked, 2);
+    assert!(state.attention_reason.is_some());
 }

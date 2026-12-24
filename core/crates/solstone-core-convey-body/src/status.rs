@@ -221,6 +221,8 @@ pub(crate) fn build_status(root: &Path, locale: &str) -> Result<Value, String> {
         "day_grid": day_grid(root, &days, locale),
         "imports": crate::audit::imports_section(root, locale),
         "hidden_unreadable": hidden == HiddenDays::Unreadable,
+        // Some sources can only be brought in by a journal on a computer.
+        "on_computer": !cfg!(any(target_os = "android", target_os = "ios")),
     }))
 }
 

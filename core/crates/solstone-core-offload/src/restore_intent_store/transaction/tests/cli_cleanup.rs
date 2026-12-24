@@ -47,9 +47,28 @@ fn completed_fixture() -> (Fixture, PathBuf) {
     (f, path)
 }
 
+/// The computer restarted, and gave the journal's disk another device number.
+#[cfg(unix)]
+fn restart(f: &Fixture, intent: &Path) {
+    for saved in [intent, &f.ledger()] {
+        let before = solstone_core_journal_io::saved_place::saved_before_a_restart(
+            &f.root,
+            &fs::read_to_string(saved).unwrap(),
+        );
+        fs::write(saved, before).unwrap();
+    }
+}
+
 #[test]
 fn ordinary_cli_retires_completed_no_mark_before_empty_selection() {
+    retires_completed_no_mark(|_, _| ());
+    #[cfg(unix)]
+    retires_completed_no_mark(restart);
+}
+
+fn retires_completed_no_mark(since: impl Fn(&Fixture, &Path)) {
     let (f, path) = completed_fixture();
+    since(&f, &path);
     let ledger = fs::read(f.ledger()).unwrap();
     let catalog = read_complete_catalog(&f.root).unwrap();
     assert!(
@@ -284,9 +303,12 @@ fn ordinary_cli_cancellation_after_metadata_effect_retains_the_native_owner() {
 #[test]
 fn ordinary_cli_finishes_a_restore_that_stopped_beside_its_offer() {
     // The last write before the intent goes is its note that the offer changed.
-    for offer_changed in [false, true] {
+    for (offer_changed, restarted) in [(false, false), (true, false), (false, cfg!(unix))] {
         let f = Fixture::new(true);
-        let remainder = super::stuck::stop_before_the_offer_changes(&f);
+        let mut remainder = super::stuck::stop_before_the_offer_changes(&f);
+        if restarted {
+            remainder = super::stuck::restart(&f);
+        }
         if offer_changed {
             super::stuck::note_the_offer_changed(&f, &remainder);
         }
@@ -504,8 +526,12 @@ fn ordinary_cli_keeps_a_record_whose_journal_or_folder_is_another_one() {
         fs::create_dir_all(to.parent().unwrap()).unwrap();
         fs::copy(from, to).unwrap();
     };
-    for what in ["a copied journal", "a moved day", "a replaced folder"] {
+    let everywhere = ["a copied journal", "a moved day", "a replaced folder"];
+    for (what, restarted) in everywhere.into_iter().flat_map(|w| [(w, false), (w, true)]) {
         let (f, path) = completed_fixture();
+        if restarted {
+            restart(&f, &path);
+        }
         let elsewhere = tempfile::tempdir().unwrap();
         let parked = elsewhere.path().join("parked");
         let raw = f.raw().strip_prefix(f.temp.path()).unwrap().to_owned();

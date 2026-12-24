@@ -2,7 +2,7 @@ journal.setup.cancel.admission = admisi penginstal tidak tersedia
 
 journal.setup.cancel.attempt = upaya penginstal tidak tersedia
 
-journal.setup.cancel.busy = penginstal masih memegang lease-nya
+journal.setup.cancel.busy = penginstal masih memegang kunci instalasi
 
 journal.setup.cancel.changed = upaya instalasi berubah
 
@@ -86,7 +86,7 @@ journal.window.atmosphere.change.handle.intro = ID permanen ({ $did }) dan alama
 
 journal.window.atmosphere.change.handle.old.managed.to.custom.note = beralih ke domain Anda sendiri akan menghapus record DNS untuk @{ $current_handle }, sambil tetap mereservasi nama itu untuk ID permanen Anda. tidak ada orang lain yang dapat mengambilnya, dan Anda dapat beralih kembali nanti.
 
-journal.window.atmosphere.change.handle.old.managed.to.managed.note = beralih ke nama pengguna solstone.me lain akan menghapus record DNS untuk @{ $current_handle } dan menonaktifkan nama itu secara permanen sehingga tidak ada orang lain yang dapat mengambilnya lagi, termasuk Anda.
+journal.window.atmosphere.change.handle.old.managed.to.managed.note = beralih ke nama pengguna solstone.me lain akan menghapus record DNS untuk @{ $current_handle } dan menonaktifkan nama itu secara permanen sehingga tidak ada seorang pun yang dapat mengambilnya lagi, termasuk Anda.
 
 journal.window.atmosphere.change.handle.title = ubah nama pengguna publik Anda
 
@@ -102,29 +102,29 @@ journal.window.atmosphere.confirm.ack.endpoint.default.tunnel = saya menyetujui 
 
 journal.window.atmosphere.confirm.ack.endpoint.tunnel = saya menyetujui publikasi alamat server jurnal saya (https://{ $tunnel_host }) dan ID permanen di direktori Atmosphere publik, dengan mengetahui bahwa tautan publik dapat tetap bertahan.
 
-journal.window.atmosphere.confirm.ack.handle.custom.create = saya menyetujui untuk memulai dengan @{ $server_host } lalu beralih ke @{ $handle } setelah record DNS TXT, ID permanen, dan alamat server saya sesuai di kedua arah.
+journal.window.atmosphere.confirm.ack.handle.custom.create = saya setuju untuk memulai dengan @{ $server_host } lalu beralih ke @{ $handle } setelah record DNS TXT, ID permanen, dan alamat server saya sesuai di kedua arah.
 
-journal.window.atmosphere.confirm.ack.handle.custom.migrate = saya menyetujui untuk mengaitkan @{ $handle } dengan ID permanen saya yang ada setelah record DNS TXT, ID permanen, dan alamat server saya sesuai di kedua arah.
+journal.window.atmosphere.confirm.ack.handle.custom.migrate = saya setuju untuk mengaitkan @{ $handle } dengan ID permanen saya yang ada setelah record DNS TXT, ID permanen, dan alamat server saya sesuai di kedua arah.
 
-journal.window.atmosphere.confirm.ack.handle.managed = saya menyetujui publikasi @{ $handle } di DNS solstone.me dan mengaitkannya dengan ID permanen saya. saya memahami bahwa melepaskan nama ini bersifat final dan tidak ada orang lain yang dapat mengambilnya lagi, termasuk saya.
+journal.window.atmosphere.confirm.ack.handle.managed = saya menyetujui publikasi @{ $handle } di DNS solstone.me dan mengaitkannya dengan ID permanen saya. saya memahami bahwa melepaskan nama ini bersifat final dan tidak ada seorang pun yang dapat mengambilnya lagi, termasuk saya.
 
 journal.window.atmosphere.confirm.card1.body = jurnal Anda tetap pribadi dan lokal. kenangan biasa tidak pernah masuk ke server data pribadi Anda kecuali Anda mempublikasikan atau membagikannya. jurnal Anda tidak pernah mengirim kunci pemulihan Anda ke sol pbc.
 
 journal.window.atmosphere.confirm.card1.title = yang tetap pribadi
 
-journal.window.atmosphere.confirm.card2.body.custom.create = alamat server jurnal Anda (https://{ $pds_hostname }), nama pengguna default (@{ $pds_hostname }), dan ID permanen ditulis terlebih dahulu ke direktori Atmosphere publik, DNS, dan log sertifikat agar jurnal Anda dapat memberikan record TXT yang persis untuk { $domain }. log sertifikat tetap publik untuk selamanya, dan catatan publik lainnya dapat bertahan melebihi penghentian, penutupan akses masuk Anda, atau perpindahan.
+journal.window.atmosphere.confirm.card2.body.custom.create = alamat server jurnal Anda (https://{ $pds_hostname }), nama pengguna default (@{ $pds_hostname }), dan ID permanen ditulis terlebih dahulu ke direktori Atmosphere publik, DNS, dan log sertifikat agar jurnal Anda dapat memberikan record TXT yang persis untuk { $domain }. log sertifikat tetap publik untuk selamanya, dan catatan publik lainnya dapat bertahan setelah penghentian, penutupan akses masuk Anda, atau perpindahan.
 
-journal.window.atmosphere.confirm.card2.body.custom.create.tunnel = alamat server jurnal Anda (https://{ $tunnel_host }), nama pengguna default (@{ $tunnel_host }), dan ID permanen ditulis terlebih dahulu ke direktori Atmosphere publik agar jurnal Anda dapat memberikan record TXT yang persis untuk { $domain }. DNS dan log sertifikat tunnel Anda tetap publik sendiri, dan catatan Atmosphere publik dapat bertahan melebihi penghentian atau perpindahan.
+journal.window.atmosphere.confirm.card2.body.custom.create.tunnel = alamat server jurnal Anda (https://{ $tunnel_host }), nama pengguna default (@{ $tunnel_host }), dan ID permanen ditulis terlebih dahulu ke direktori Atmosphere publik agar jurnal Anda dapat memberikan record TXT yang persis untuk { $domain }. DNS dan log sertifikat tunnel Anda tetap publik sendiri, dan catatan Atmosphere publik dapat bertahan setelah penghentian atau perpindahan.
 
-journal.window.atmosphere.confirm.card2.body.custom.migrate = alamat server jurnal Anda (https://{ $pds_hostname }) dan pembaruan pada ID permanen Anda yang ada ditulis ke direktori Atmosphere publik, DNS, dan log sertifikat, bersamaan dengan verifikasi { $domain } melalui record _atproto TXT-nya. log sertifikat tetap publik untuk selamanya, dan catatan publik lainnya dapat bertahan melebihi penghentian, penutupan akses masuk Anda, atau perpindahan.
+journal.window.atmosphere.confirm.card2.body.custom.migrate = alamat server jurnal Anda (https://{ $pds_hostname }) dan pembaruan pada ID permanen Anda yang ada ditulis ke direktori Atmosphere publik, DNS, dan log sertifikat, bersamaan dengan verifikasi { $domain } melalui record _atproto TXT-nya. log sertifikat tetap publik untuk selamanya, dan catatan publik lainnya dapat bertahan setelah penghentian, penutupan akses masuk Anda, atau perpindahan.
 
-journal.window.atmosphere.confirm.card2.body.custom.migrate.tunnel = alamat server jurnal Anda (https://{ $tunnel_host }) dan pembaruan pada ID permanen Anda yang ada ditulis ke direktori Atmosphere publik, bersamaan dengan verifikasi { $domain } melalui record _atproto TXT-nya. DNS dan log sertifikat tunnel Anda tetap publik sendiri, dan catatan Atmosphere publik dapat bertahan melebihi penghentian atau perpindahan.
+journal.window.atmosphere.confirm.card2.body.custom.migrate.tunnel = alamat server jurnal Anda (https://{ $tunnel_host }) dan pembaruan pada ID permanen Anda yang ada ditulis ke direktori Atmosphere publik, bersamaan dengan verifikasi { $domain } melalui record _atproto TXT-nya. DNS dan log sertifikat tunnel Anda tetap publik sendiri, dan catatan Atmosphere publik dapat bertahan setelah penghentian atau perpindahan.
 
-journal.window.atmosphere.confirm.card2.body.default = alamat server jurnal Anda (https://{ $pds_hostname }), nama pengguna default Anda (@{ $pds_hostname }), dan ID permanen Anda ditulis ke direktori Atmosphere publik, DNS, dan log sertifikat. log sertifikat tetap publik untuk selamanya, dan catatan publik lainnya dapat bertahan melebihi penghentian, penutupan akses masuk Anda, atau perpindahan.
+journal.window.atmosphere.confirm.card2.body.default = alamat server jurnal Anda (https://{ $pds_hostname }), nama pengguna default Anda (@{ $pds_hostname }), dan ID permanen Anda ditulis ke direktori Atmosphere publik, DNS, dan log sertifikat. log sertifikat tetap publik untuk selamanya, dan catatan publik lainnya dapat bertahan setelah penghentian, penutupan akses masuk Anda, atau perpindahan.
 
-journal.window.atmosphere.confirm.card2.body.default.tunnel = alamat server jurnal Anda (https://{ $tunnel_host }), nama pengguna default Anda (@{ $tunnel_host }), dan ID permanen Anda ditulis ke direktori Atmosphere publik. DNS dan log sertifikat tunnel Anda tetap publik sendiri, dan catatan Atmosphere publik dapat bertahan melebihi penghentian atau perpindahan.
+journal.window.atmosphere.confirm.card2.body.default.tunnel = alamat server jurnal Anda (https://{ $tunnel_host }), nama pengguna default Anda (@{ $tunnel_host }), dan ID permanen Anda ditulis ke direktori Atmosphere publik. DNS dan log sertifikat tunnel Anda tetap publik sendiri, dan catatan Atmosphere publik dapat bertahan setelah penghentian atau perpindahan.
 
-journal.window.atmosphere.confirm.card2.body.managed = alamat server jurnal Anda (https://{ $pds_hostname }), ID permanen Anda, dan nama pengguna pilihan Anda (@{ $handle }) ditulis ke direktori Atmosphere publik, DNS, dan log sertifikat. log sertifikat tetap publik untuk selamanya, dan catatan publik lainnya dapat bertahan melebihi penghentian, pelepasan nama, penutupan akses masuk Anda, atau perpindahan. melepaskan @{ $handle } nanti bersifat final, dan tidak ada orang lain yang dapat mengambilnya lagi, termasuk Anda.
+journal.window.atmosphere.confirm.card2.body.managed = alamat server jurnal Anda (https://{ $pds_hostname }), ID permanen Anda, dan nama pengguna pilihan Anda (@{ $handle }) ditulis ke direktori Atmosphere publik, DNS, dan log sertifikat. log sertifikat tetap publik untuk selamanya, dan catatan publik lainnya dapat bertahan setelah penghentian, pelepasan nama, penutupan akses masuk Anda, atau perpindahan. melepaskan @{ $handle } nanti bersifat final, dan tidak ada seorang pun yang dapat mengambilnya lagi, termasuk Anda.
 
 journal.window.atmosphere.confirm.card2.title = yang menjadi publik, dan dapat bertahan
 
@@ -136,13 +136,13 @@ journal.window.atmosphere.confirm.card3.title.offline = saat jurnal Anda offline
 
 journal.window.atmosphere.confirm.card4.details.p1 = di solstone.me, sol pbc mengoperasikan host relai dan zona DNS. relai melihat alamat jaringan, waktu, ukuran lalu lintas, dan nama host server, dan tidak dapat membaca lalu lintas HTTPS terenkripsi yang lewat.
 
-journal.window.atmosphere.confirm.card4.details.p2 = sol pbc mempublikasikan penyematan DNS yang mengunci penerbitan sertifikat untuk alamat server buatan Anda ke kunci akun Let's Encrypt jurnal Anda. kendali atas zona DNS solstone.me masih dapat mengubah penyematan itu dan memperoleh sertifikat lain, dan sertifikat publik meninggalkan entri permanen di log transparansi sertifikat.
+journal.window.atmosphere.confirm.card4.details.p2 = sol pbc mempublikasikan penyematan DNS yang mengunci penerbitan sertifikat untuk alamat server Anda yang dibuat otomatis ke kunci akun Let's Encrypt jurnal Anda. kendali atas zona DNS solstone.me masih dapat mengubah penyematan itu dan memperoleh sertifikat lain, dan sertifikat publik meninggalkan entri permanen di log transparansi sertifikat.
 
 journal.window.atmosphere.confirm.card4.details.p3 = untuk nama pengguna @name.solstone.me yang dipilih, sol pbc mempublikasikan record DNS TXT publik yang mengaitkan nama itu dengan ID permanen Anda. sol pbc mencabut nama pengguna solstone.me hanya untuk pelanggaran aturan penamaan, penyalahgunaan yang terverifikasi, penipuan atau pelanggaran hak, atau proses hukum, dengan pemberitahuan dan banding jika hukum mengizinkan, dan tidak pernah mengalihkannya ke orang lain. di domain Anda sendiri, Anda mempublikasikan dan menghapus record TXT itu di penyedia DNS Anda.
 
 journal.window.atmosphere.confirm.card4.details.p4 = server data pribadi Anda berjalan di jurnal Anda sebagai proses terkelola terpisah dengan penyimpanan dan kuncinya sendiri. kenangan jurnal biasa tetap terpisah dan tidak dapat diakses oleh server itu. Ruang pribadi dapat dibaca oleh host peserta yang menerimanya.
 
-journal.window.atmosphere.confirm.card4.details.summary = cara ini dilindungi
+journal.window.atmosphere.confirm.card4.details.summary = bagaimana ini dilindungi
 
 journal.window.atmosphere.confirm.card4.surface.sme = jurnal Anda menyimpan kunci TLS sendiri dan menjalankan server secara lokal. relai solstone.me meneruskan byte terenkripsi yang tidak dapat dibacanya. sol pbc melihat bahwa ada koneksi terenkripsi, dan menyimpan kaitan antara akses masuk Anda, alamat server ini, dan nama pengguna solstone.me apa pun.
 
@@ -170,7 +170,7 @@ journal.window.atmosphere.confirm.summary.handle = nama pengguna publik
 
 journal.window.atmosphere.confirm.summary.server = server di jurnal Anda
 
-journal.window.atmosphere.confirm.title = tinjau sebelum mempublikasikan
+journal.window.atmosphere.confirm.title = tinjau sebelum publikasi
 
 journal.window.atmosphere.detach.button = lepaskan server dari jurnal Anda
 
@@ -182,7 +182,7 @@ journal.window.atmosphere.detach.confirm.keep = biarkan server terpasang
 
 journal.window.atmosphere.detach.confirm.reversibility = tindakan ini tidak dapat diurungkan di tempatnya. untuk menjalankan identitas ini lagi nanti, pulihkan cadangan server terenkripsi dengan kunci pemulihan jurnal Anda. pelepasan tidak mengubah apa pun di portal layanan.
 
-journal.window.atmosphere.detach.confirm.safe = kenangan jurnal Anda dan cadangan terenkripsi apa pun yang Anda simpan tetap tidak tersentuh. salinan server yang berhenti tetap disimpan di disk dan dihentikan sehingga tidak dapat mengirim pembaruan usang.
+journal.window.atmosphere.detach.confirm.safe = kenangan jurnal Anda dan cadangan terenkripsi apa pun yang Anda simpan tetap tidak tersentuh. salinan server yang berhenti tetap disimpan di disk dan dinonaktifkan sehingga tidak dapat mengirim pembaruan usang.
 
 journal.window.atmosphere.detach.confirm.title = lepaskan server Atmosphere Anda?
 
@@ -222,7 +222,7 @@ journal.window.atmosphere.entry.new.cue = jurnal Anda adalah server data pribadi
 
 journal.window.atmosphere.entry.new.desc = buat identitas Atmosphere baru yang disimpan di jurnal Anda sendiri, di komputer Anda sendiri.
 
-journal.window.atmosphere.entry.new.title = mulai akun Atmosphere di jurnal Anda
+journal.window.atmosphere.entry.new.title = buat akun Atmosphere di jurnal Anda
 
 journal.window.atmosphere.entry.remote.notice = Anda sedang melihat jurnal Anda dari perangkat lain. mulai penyiapan Atmosphere di komputer jurnal Anda.
 
@@ -278,9 +278,9 @@ journal.window.atmosphere.handle.state.available = @{ $handle } tersedia. tidak 
 
 journal.window.atmosphere.handle.state.invalid = gunakan 2 hingga 24 karakter tanpa mencampur aksara yang tidak terkait, dengan minimal satu huruf (kombinasi standar bahasa Jepang dan Korea diizinkan). angka dan tanda hubung tunggal di tengah diizinkan, tanpa emoji atau simbol.
 
-journal.window.atmosphere.handle.state.pending = @{ $handle } direservasi untuk Anda hingga { $deadline } sementara penyiapan selesai.
+journal.window.atmosphere.handle.state.pending = @{ $handle } direservasi untuk Anda hingga { $deadline } sementara penyiapan diselesaikan.
 
-journal.window.atmosphere.handle.state.review = @{ $handle } memerlukan tinjauan sebelum dapat dipublikasikan. pilih nama lain sekarang, atau minta tinjauan (direservasi hingga 48 jam selama ditinjau).
+journal.window.atmosphere.handle.state.review = @{ $handle } memerlukan tinjauan sebelum dapat dipublikasikan. pilih nama lain sekarang, atau minta tinjauan (direservasi maksimal 48 jam selama ditinjau).
 
 journal.window.atmosphere.handle.state.review.unavailable = @{ $handle } memerlukan tinjauan sebelum dapat dipublikasikan, dan kapasitas tinjauan tidak tersedia saat ini. pilih nama lain, pertahankan nama pengguna default Anda, atau gunakan domain Anda sendiri.
 
@@ -294,7 +294,7 @@ journal.window.atmosphere.invalid.domain = masukkan domain yang Anda miliki, sep
 
 journal.window.atmosphere.loading = memeriksa Atmosphere…
 
-journal.window.atmosphere.migrate.in.awaiting.activation = peralihan ke https://{ $server_host } telah ditandatangani, dan server Atmosphere Anda masih perlu diaktifkan untuk menyelesaikan. jangan publikasikan postingan baru di host lama Anda. selesaikan peralihan di jurnal Anda.
+journal.window.atmosphere.migrate.in.awaiting.activation = peralihan ke https://{ $server_host } telah ditandatangani, dan server Atmosphere Anda masih perlu diaktifkan agar peralihan selesai. jangan publikasikan postingan baru di host lama Anda. selesaikan peralihan di jurnal Anda.
 
 journal.window.atmosphere.migrate.in.complete = pemindahan selesai. ID permanen Anda tetap sama. masuk lagi di https://{ $server_host } di Bluesky dan aplikasi Atmosphere lainnya, dan siapkan kata sandi khusus app atau kunci sandi sesuai kebutuhan (keduanya tidak ikut pindah dari host lama Anda).
 
@@ -304,13 +304,13 @@ journal.window.atmosphere.migrate.in.cta.resume = lanjutkan transfer
 
 journal.window.atmosphere.migrate.in.leg.blobs = menyalin media ({ $synced } dari { $total })
 
-journal.window.atmosphere.migrate.in.leg.plc = mengonfirmasi pemindahan yang ditandatangani dengan host lama Anda
+journal.window.atmosphere.migrate.in.leg.plc = mengonfirmasikan pemindahan yang sudah ditandatangani kepada host lama Anda
 
-journal.window.atmosphere.migrate.in.leg.repo = menyalin catatan repositori
+journal.window.atmosphere.migrate.in.leg.repo = menyalin item repositori
 
 journal.window.atmosphere.migrate.in.safe = sebelum peralihan akhir yang ditandatangani, server lama Anda tetap aktif dan Anda dapat membatalkan kapan saja.
 
-journal.window.atmosphere.migration.note = lanjutkan di server Anda. gunakan kode undangan saat diminta. periksa apakah postingan, media, dan Ruang Anda ada di sana sebelum Anda menyetujui pemindahan.
+journal.window.atmosphere.migration.note = lanjutkan di server Anda. gunakan kode undangan saat diminta. pastikan postingan, media, dan Ruang Anda ada di sana sebelum Anda menyetujui pemindahan.
 
 journal.window.atmosphere.migration.open = lanjutkan pemindahan Anda
 
@@ -336,7 +336,7 @@ journal.window.atmosphere.names.empty = Anda tidak memiliki nama solstone.me khu
 
 journal.window.atmosphere.overview.endpoint.lapsed.cta = buka portal layanan
 
-journal.window.atmosphere.overview.endpoint.lapsed.detail = akses langsung dijeda selama solstone.me tidak aktif. alamat server Anda tetap direservasi, record DNS nama pengguna mana pun tetap di tempatnya (nama pengguna default menjeda pencarian selama akses dijeda), dan Anda dapat memindahkan identitas Anda ke host lain kapan saja. buka portal layanan untuk melanjutkan akses.
+journal.window.atmosphere.overview.endpoint.lapsed.detail = akses langsung dijeda selama solstone.me tidak aktif. alamat server Anda tetap direservasi, record DNS nama pengguna mana pun tetap di tempatnya (untuk nama pengguna default, pencarian ikut dijeda selama akses dijeda), dan Anda dapat memindahkan identitas Anda ke host lain kapan saja. buka portal layanan untuk melanjutkan akses.
 
 journal.window.atmosphere.overview.handle.domain.lost = record DNS tidak cocok
 
@@ -346,7 +346,7 @@ journal.window.atmosphere.overview.handle.verified.cached.detail = terakhir dive
 
 journal.window.atmosphere.overview.handle.verified.default.cached.detail = terakhir diverifikasi { $last_verified_at }. nama pengguna default merespons selama jurnal Anda online; beralih ke nama pengguna khusus kapan saja agar nama pengguna Anda di-resolve di DNS saat offline.
 
-journal.window.atmosphere.page.lede = satu identitas portabel di Bluesky, Ruang pribadi, dan aplikasi Atmosphere terbuka. jurnal Anda adalah server data pribadi Anda, sehingga postingan dan identitas sosial Anda tinggal di komputer Anda sendiri, bukan di cloud orang lain.
+journal.window.atmosphere.page.lede = satu identitas portabel di Bluesky, Ruang pribadi, dan aplikasi Atmosphere terbuka. jurnal Anda adalah server data pribadi Anda, sehingga postingan dan identitas sosial Anda berada di komputer Anda sendiri, bukan di cloud orang lain.
 
 journal.window.atmosphere.page.primer.p1.body = masuk ke Bluesky, bagikan Ruang pribadi dari jurnal Anda, dan gunakan aplikasi Atmosphere lain dengan satu nama pengguna. jika Anda sudah menggunakan Bluesky, Anda sudah memiliki akun Atmosphere.
 
@@ -358,7 +358,7 @@ journal.window.atmosphere.page.primer.p2.title = jurnal Anda menyimpan identitas
 
 journal.window.atmosphere.page.primer.p3.body = ID permanen Anda adalah milik Anda. Anda dapat memindahkan identitas dan data Anda ke host Atmosphere lain yang bersedia kapan pun Anda mau.
 
-journal.window.atmosphere.page.primer.p3.title = milik Anda untuk dipindahkan kapan saja
+journal.window.atmosphere.page.primer.p3.title = milik Anda, dapat dipindahkan kapan saja
 
 journal.window.atmosphere.page.primer.summary = baru mengenal Atmosphere? cara kerjanya
 
@@ -370,13 +370,13 @@ journal.window.atmosphere.pause.backup = hentikan layanan sebelum menyimpan cada
 
 journal.window.atmosphere.port = port lokal untuk tunnel Anda
 
-journal.window.atmosphere.provisional = akun Atmosphere Anda dimulai dengan @{ $default_handle } sampai nama pengguna baru diverifikasi.
+journal.window.atmosphere.provisional = akun Atmosphere Anda awalnya memakai @{ $default_handle } sampai nama pengguna baru diverifikasi.
 
 journal.window.atmosphere.reach.lead = jurnal Anda berjalan secara lokal. agar jurnal Anda berfungsi sebagai server data pribadi Anda di Atmosphere, aplikasi perlu alamat HTTPS publik yang dapat menjangkaunya.
 
 journal.window.atmosphere.reach.sme.cta = siapkan solstone.me
 
-journal.window.atmosphere.reach.sme.desc = sol pbc menjalankan relai yang tidak dapat membaca apa yang lewat agar aplikasi Atmosphere dapat menjangkau jurnal Anda. aktifkan sekali di portal layanan dan layanan siap di seluruh jurnal Anda.
+journal.window.atmosphere.reach.sme.desc = sol pbc menjalankan relai yang tidak dapat membaca apa yang lewat agar aplikasi Atmosphere dapat menjangkau jurnal Anda. aktifkan sekali di portal layanan dan relai siap digunakan di seluruh jurnal Anda.
 
 journal.window.atmosphere.reach.sme.notyet = solstone.me belum aktif. selesaikan penyiapannya di portal layanan, atau gunakan tunnel Anda sendiri.
 
@@ -436,7 +436,7 @@ journal.window.atmosphere.signin.section.intro = saat aplikasi meminta penyedia 
 
 journal.window.atmosphere.signin.section.title = masuk ke Bluesky dan aplikasi Atmosphere
 
-journal.window.atmosphere.signin.sharing.cta = gunakan untuk berbagi jurnal
+journal.window.atmosphere.signin.sharing.cta = gunakan untuk berbagi dari jurnal
 
 journal.window.atmosphere.start.button = mulai melayani
 
@@ -460,21 +460,21 @@ journal.window.atmosphere.stopped = server Anda offline.
 
 journal.window.atmosphere.transfer.code = tampilkan kode transfer
 
-journal.window.atmosphere.transfer.empty = tidak ada kode transfer yang menunggu. minta satu dari host baru atau halaman transfer, lalu periksa lagi.
+journal.window.atmosphere.transfer.empty = tidak ada kode transfer yang menunggu. minta kode dari host baru atau dari halaman transfer, lalu periksa lagi.
 
-journal.window.atmosphere.transfer.warning = hanya masukkan kode ini jika Anda meminta untuk memindahkan ID permanen Anda dan sudah memeriksa host baru. siapa pun yang memiliki kode dan akses ke akun Atmosphere Anda dapat memindahkan identitas Anda.
+journal.window.atmosphere.transfer.warning = masukkan kode ini hanya jika Anda meminta untuk memindahkan ID permanen Anda dan sudah memeriksa host baru. siapa pun yang memiliki kode dan akses ke akun Atmosphere Anda dapat memindahkan identitas Anda.
 
 journal.window.atmosphere.type.handle = ketik nama di bawah untuk mengonfirmasi
 
 journal.window.atmosphere.verify = periksa akses publik
 
-journal.window.atmosphere.verify.key = konfirmasi kunci pemulihan jurnal Anda yang ada di pengaturan cadangan, lalu kembali ke sini. Anda dapat membiarkan cadangan tetap nonaktif.
+journal.window.atmosphere.verify.key = konfirmasikan di pengaturan cadangan kunci pemulihan jurnal Anda yang sudah ada, lalu kembali ke sini. Anda dapat membiarkan cadangan tetap nonaktif.
 
 journal.window.atmosphere.wait = proses ini memakan waktu sedikit lebih lama. tunggu sebentar, lalu periksa lagi.
 
 journal.window.atmosphere.withdraw.name.button = lepaskan @{ $handle }
 
-journal.window.atmosphere.withdraw.name.confirm.changes = sol pbc menghapus record DNS TXT publik untuk @{ $handle } dan menonaktifkan nama itu secara permanen sehingga tidak ada orang lain yang dapat mengklaimnya lagi, termasuk Anda. catatan publik sebelumnya di direktori, cache, dan relai Atmosphere masih dapat tetap bertahan.
+journal.window.atmosphere.withdraw.name.confirm.changes = sol pbc menghapus record DNS TXT publik untuk @{ $handle } dan menonaktifkan nama itu secara permanen sehingga tidak ada seorang pun yang dapat mengklaimnya lagi, termasuk Anda. catatan publik sebelumnya di direktori, cache, dan relai Atmosphere masih dapat tetap bertahan.
 
 journal.window.atmosphere.withdraw.name.confirm.commit = lepaskan @{ $handle }
 
@@ -658,7 +658,7 @@ journal.window.facets.activities.copy.untimed.heading = tanpa waktu
 
 journal.window.facets.activities.copy.updating = memperbarui…
 
-journal.window.facets.activities.edit.scope.helper = tetap sesuai tulisan Anda, berlaku untuk aktivitas yang tumpang tindih di faset lain, serta memperbarui tulisan dan ringkasan harian tanggal ini.
+journal.window.facets.activities.edit.scope.helper = tetap sesuai tulisan Anda, berlaku untuk aktivitas yang tumpang tindih di faset lain, serta memperbarui tulisan aktivitas tersebut dan ringkasan harian tanggal ini.
 
 journal.window.facets.activities.edit.scope.helper.body = tetap sesuai tulisan Anda.
 
@@ -703,11 +703,11 @@ journal.window.facets.activities.hide.failed = tidak dapat menyembunyikan ini. m
 journal.window.facets.activities.hide.group.confirm.action = sembunyikan semua { $count }
 
 journal.window.facets.activities.hide.group.confirm.body.multiday = { $others_quantity ->
-    *[other] item ini terkait dengan { $others } item lain selama { $days } hari. menyembunyikannya akan menyembunyikan semua { $total } dari tampilan, pencarian, dan permintaan agen baru. data olahraga Anda tetap tidak tersentuh, dan Anda dapat mengaktifkan "tampilkan yang tersembunyi" kapan saja.
+    *[other] item ini terkait dengan { $others } item lain yang tersebar di { $days } hari. menyembunyikannya akan menyembunyikan semua { $total } dari tampilan, pencarian, dan permintaan baru dari agen. data olahraga Anda tetap tidak tersentuh, dan Anda dapat mengaktifkan "tampilkan yang tersembunyi" kapan saja.
 }
 
 journal.window.facets.activities.hide.group.confirm.body.sameday = { $others_quantity ->
-    *[other] item ini terkait dengan { $others } item lain. menyembunyikannya akan menyembunyikan semua { $total } dari tampilan, pencarian, dan permintaan agen baru. data olahraga Anda tetap tidak tersentuh, dan Anda dapat mengaktifkan "tampilkan yang tersembunyi" kapan saja.
+    *[other] item ini terkait dengan { $others } item lain. menyembunyikannya akan menyembunyikan semua { $total } dari tampilan, pencarian, dan permintaan baru dari agen. data olahraga Anda tetap tidak tersentuh, dan Anda dapat mengaktifkan "tampilkan yang tersembunyi" kapan saja.
 }
 
 journal.window.facets.activities.hide.group.confirm.cancel = biarkan terlihat
@@ -740,7 +740,7 @@ journal.window.facets.activities.history.undo.receipt = edit diurungkan. ringkas
 
 journal.window.facets.activities.history.undo.receipt.body = edit diurungkan.
 
-journal.window.facets.activities.history.undo.subline = mengembalikan aktivitas yang tumpang tindih juga.
+journal.window.facets.activities.history.undo.subline = juga mengurungkan perubahan pada aktivitas yang tumpang tindih.
 
 journal.window.facets.activities.line.correction.help = jawaban Anda hanya berlaku untuk baris yang Anda centang, bukan suara pembicara. untuk mengajarkan jurnal Anda mengenali suara, atau merapikan suara yang dikenalnya, buka { $speakers_start }pembicara{ $speakers_end }.
 
@@ -786,7 +786,7 @@ journal.window.facets.activities.media.move.cancel = biarkan di sini
 
 journal.window.facets.activities.media.move.current = saat ini
 
-journal.window.facets.activities.media.move.empty = tidak ada aktivitas lain di sekitar waktu ini untuk memindahkannya.
+journal.window.facets.activities.media.move.empty = tidak ada aktivitas lain di sekitar waktu ini sebagai tujuan pemindahan.
 
 journal.window.facets.activities.media.move.error = tidak dapat memindahkan gambar itu. coba lagi.
 
@@ -934,7 +934,7 @@ journal.window.facets.activities.response.error.detail.title.must.not.be.empty =
 
 journal.window.facets.activities.response.error.message.activities.couldn.t.be.updated.right = aktivitas tidak dapat diperbarui saat ini karena sedang sibuk. coba lagi sebentar lagi.
 
-journal.window.facets.activities.response.error.message.only.you.can.remove.a.correction = hanya Anda yang dapat mengeluarkan koreksi.
+journal.window.facets.activities.response.error.message.only.you.can.remove.a.correction = hanya Anda yang dapat mengeluarkan koreksi dari aktivitas.
 
 journal.window.facets.activities.response.error.message.only.you.can.say.who.said = hanya Anda yang dapat menentukan siapa yang mengucapkan baris ini.
 
@@ -954,11 +954,11 @@ journal.window.facets.activities.response.error.message.that.month.couldn.t.be.u
 
 journal.window.facets.activities.response.error.message.that.request.didn.t.finish = permintaan itu tidak selesai.
 
-journal.window.facets.activities.response.error.message.this.isn.t.grouped.with.anything = ini tidak digabungkan dengan apa pun.
+journal.window.facets.activities.response.error.message.this.isn.t.grouped.with.anything = ini tidak dikelompokkan dengan apa pun.
 
 journal.window.facets.activities.response.error.message.this.record.is.being.moved.you = item ini sedang dipindahkan. Anda dapat mengeditnya setelah proses itu selesai.
 
-journal.window.facets.activities.response.error.message.who.said.those.lines.couldn.t = siapa yang mengucapkan baris itu tidak dapat disimpan.
+journal.window.facets.activities.response.error.message.who.said.those.lines.couldn.t = informasi siapa yang mengucapkan baris itu tidak dapat disimpan.
 
 journal.window.facets.activities.scope.selected.facet = menampilkan { $facet_name }
 
@@ -996,7 +996,7 @@ journal.window.facets.activities.unhide.failed = tidak dapat menampilkan kembali
 
 journal.window.facets.activities.window.explanation.a.line.shows.the.wrong.person = sebuah baris menampilkan orang yang salah
 
-journal.window.facets.activities.window.explanation.activities.appear.here.a.little.while = aktivitas muncul di sini beberapa saat setelah berakhir, dan masih dapat bertambah seiring lebih banyak yang masuk.
+journal.window.facets.activities.window.explanation.activities.appear.here.a.little.while = aktivitas muncul di sini beberapa saat setelah berakhir, dan masih dapat bertambah seiring makin banyak yang masuk.
 
 journal.window.facets.activities.window.explanation.added.with.the.solstone.command = ditambahkan dengan perintah solstone
 
@@ -1018,9 +1018,9 @@ journal.window.facets.activities.window.explanation.found.in.segments.from.an.un
 
 journal.window.facets.activities.window.explanation.found.in.segments.from.more.than = ditemukan di segmen dari lebih dari satu sumber
 
-journal.window.facets.activities.window.explanation.grew.as.more.of.it.came = bertambah seiring lebih banyak yang masuk
+journal.window.facets.activities.window.explanation.grew.as.more.of.it.came = bertambah seiring makin banyak yang masuk
 
-journal.window.facets.activities.window.explanation.hidden.it.s.still.in.your = tersembunyi dari tampilan, pencarian, dan permintaan agen baru. masih ada di jurnal Anda.
+journal.window.facets.activities.window.explanation.hidden.it.s.still.in.your = tersembunyi dari tampilan, pencarian, dan permintaan baru dari agen. masih ada di jurnal Anda.
 
 journal.window.facets.activities.window.explanation.hidden.with.the.solstone.command = disembunyikan dengan perintah solstone
 
@@ -1060,17 +1060,17 @@ journal.window.facets.activities.window.explanation.that.person.can.t.be.chosen 
 
 journal.window.facets.activities.window.explanation.the.journal.adds.activities.as.it = jurnal menambahkan aktivitas saat memproses apa yang Anda bagikan.
 
-journal.window.facets.activities.window.explanation.these.lines.can.t.take.an = baris ini tidak dapat menerima jawaban tentang siapa yang mengucapkannya. Anda dapat memberi tahu jurnal Anda apa yang terjadi sebagai gantinya.
+journal.window.facets.activities.window.explanation.these.lines.can.t.take.an = baris ini tidak dapat menerima jawaban tentang siapa yang mengucapkannya. sebagai gantinya, Anda dapat memberi tahu jurnal Anda apa yang terjadi.
 
-journal.window.facets.activities.window.explanation.these.lines.have.changed.since.they = baris ini sudah berubah sejak ditampilkan. kembali dan buka lagi.
+journal.window.facets.activities.window.explanation.these.lines.have.changed.since.they = baris ini sudah berubah sejak ditampilkan. kembali dan buka lagi baris tersebut.
 
 journal.window.facets.activities.window.explanation.this.was.a.recording.or.video = ini adalah rekaman atau video yang sedang diputar
 
-journal.window.facets.activities.window.explanation.tick.the.lines.you.want.to = centang baris yang ingin Anda perbaiki terlebih dahulu.
+journal.window.facets.activities.window.explanation.tick.the.lines.you.want.to = centang terlebih dahulu baris yang ingin Anda perbaiki.
 
 journal.window.facets.activities.window.explanation.unhidden.with.the.solstone.command = ditampilkan lagi dengan perintah solstone
 
-journal.window.facets.activities.window.explanation.unhide.the.day.on.the.body = tampilkan lagi tanggal itu di tampilan tubuh
+journal.window.facets.activities.window.explanation.unhide.the.day.on.the.body = tampilkan lagi tanggal itu di tampilan data tubuh
 
 journal.window.facets.activities.window.explanation.what.it.s.based.on = dasar aktivitas ini
 
@@ -1088,9 +1088,9 @@ journal.window.facets.activities.window.explanation.your.account.of.it = cerita 
 
 journal.window.facets.activities.window.explanation.your.earlier.answers.about.who.spoke = jawaban Anda sebelumnya tentang siapa yang berbicara di sini tidak dapat dibaca, jadi jawaban ini tidak disimpan.
 
-journal.window.facets.activities.window.explanation.your.journal.doesn.t.know.which = jurnal Anda belum tahu siapa Anda, jadi belum dapat menandai baris sebagai milik Anda.
+journal.window.facets.activities.window.explanation.your.journal.doesn.t.know.which = jurnal Anda belum tahu orang mana yang merupakan Anda, jadi tidak dapat menandai baris sebagai milik Anda.
 
-journal.window.facets.activities.window.explanation.your.journal.will.think.this.through = jurnal Anda akan memikirkan ini ulang sebagai sesuatu yang Anda tonton atau dengarkan, tanpa ada orang lain yang ikut serta.
+journal.window.facets.activities.window.explanation.your.journal.will.think.this.through = jurnal Anda akan memikirkan ulang hal ini sebagai sesuatu yang Anda tonton atau dengarkan, tanpa ada orang lain yang ikut serta.
 
 journal.window.facets.awareness.response.detail.multiple.import.answers = berikan tepat satu dari { $slot1 }; diterima { $answer_list }
 
@@ -1174,7 +1174,7 @@ journal.window.facets.curation.facet.create.question = buat faset "{ $facet_name
 
 journal.window.facets.curation.facet.create.scope = sebagian jurnal Anda kurang cocok dengan faset Anda saat ini. faset baru dimulai kosong dan terisi dari hari-hari berikutnya. aktivitas sebelumnya tetap di tempatnya, dan Anda tetap dapat membuatnya nanti di Pengaturan.
 
-journal.window.facets.curation.facet.dismissed.receipt = "{ $facet_name }" ditutup. faset ini tidak akan disarankan lagi.
+journal.window.facets.curation.facet.dismissed.receipt = saran "{ $facet_name }" ditutup. faset ini tidak akan disarankan lagi.
 
 journal.window.facets.curation.list.items = { $preceding_items } dan { $last_item }
 
@@ -1182,9 +1182,9 @@ journal.window.facets.curation.pair.combined.receipt = digabungkan menjadi satu 
 
 journal.window.facets.curation.pair.confirm.action = gabungkan suara
 
-journal.window.facets.curation.pair.confirm.body = tindakan ini menggabungkan sampel suara keduanya menjadi satu suara untuk selamanya. tidak ada yang berubah di transkrip atau orang Anda saat ini.
+journal.window.facets.curation.pair.confirm.body = tindakan ini menggabungkan sampel suara keduanya menjadi satu suara untuk selamanya. tidak ada yang berubah di transkrip atau daftar orang Anda saat ini.
 
-journal.window.facets.curation.pair.confirm.cancel = tetap pisahkan
+journal.window.facets.curation.pair.confirm.cancel = biarkan terpisah
 
 journal.window.facets.curation.pair.confirm.title = gabungkan kedua suara ini?
 
@@ -1240,7 +1240,7 @@ journal.window.facets.curation.response.candidate.absent = kandidat tidak ditemu
 
 journal.window.facets.curation.response.candidate.accept.status = tidak dapat menerima kandidat dengan status{ $slot1 }{ $status }
 
-journal.window.facets.curation.response.candidate.dismiss.status = tidak dapat menutup kandidat dengan status{ $slot1 }{ $status }
+journal.window.facets.curation.response.candidate.dismiss.status = tidak dapat mengabaikan kandidat dengan status{ $slot1 }{ $status }
 
 journal.window.facets.curation.response.candidate.kept.name.missing = "{ $name }" sudah digabungkan ke "{ $kept }", tanpa mempertahankan namanya. tambahkan "{ $name }" ke nama alternatif "{ $kept }" di halaman entitas, lalu terima lagi.
 
@@ -1258,19 +1258,19 @@ journal.window.facets.curation.response.copy.ambiguity.origin.label = terlihat d
 
 journal.window.facets.curation.response.copy.empty.state = tidak ada yang perlu ditinjau. belum ada struktur baru untuk disarankan.
 
-journal.window.facets.curation.response.copy.entity.batch.confirm.dismiss.action = tetap pisahkan semua
+journal.window.facets.curation.response.copy.entity.batch.confirm.dismiss.action = biarkan semua terpisah
 
 journal.window.facets.curation.response.copy.entity.batch.confirm.merge.action = gabungkan semua
 
-journal.window.facets.curation.response.copy.entity.batch.dismiss.action = tetap pisahkan pilihan
+journal.window.facets.curation.response.copy.entity.batch.dismiss.action = biarkan yang dipilih terpisah
 
-journal.window.facets.curation.response.copy.entity.batch.dismiss.lead = pasangan ini akan tetap dipisahkan:
+journal.window.facets.curation.response.copy.entity.batch.dismiss.lead = pasangan ini akan tetap terpisah:
 
-journal.window.facets.curation.response.copy.entity.batch.dismiss.summary = { $slot1 } dari { $slot2 } tetap dipisahkan.
+journal.window.facets.curation.response.copy.entity.batch.dismiss.summary = { $slot1 } dari { $slot2 } tetap terpisah.
 
 journal.window.facets.curation.response.copy.entity.batch.failed.note = { $slot1 } masih perlu perhatian di bawah.
 
-journal.window.facets.curation.response.copy.entity.batch.merge.action = gabungkan pilihan
+journal.window.facets.curation.response.copy.entity.batch.merge.action = gabungkan yang dipilih
 
 journal.window.facets.curation.response.copy.entity.batch.merge.lead = pasangan ini akan digabungkan. penggabungan tidak dapat diurungkan:
 
@@ -1282,13 +1282,13 @@ journal.window.facets.curation.response.copy.entity.cancel.action = batal
 
 journal.window.facets.curation.response.copy.entity.confirm.action = konfirmasi penggabungan
 
-journal.window.facets.curation.response.copy.entity.dismiss.action = tetap pisahkan
+journal.window.facets.curation.response.copy.entity.dismiss.action = biarkan terpisah
 
 journal.window.facets.curation.response.copy.entity.done.for.now.action = selesai untuk sekarang
 
 journal.window.facets.curation.response.copy.entity.facets.label = (di { $slot1 })
 
-journal.window.facets.curation.response.copy.entity.group.lede = { $slot1 } pasangan ini tampak mirip. menggabungkannya menjaga nama Anda tetap rapi.
+journal.window.facets.curation.response.copy.entity.group.lede = { $slot1 } pasangan ini tampak mirip. menggabungkannya membuat daftar nama Anda tetap rapi.
 
 journal.window.facets.curation.response.copy.entity.merge.action = gabungkan
 
@@ -1340,7 +1340,7 @@ journal.window.facets.curation.response.copy.speaker.body = "{ $slot1 }" dan "{ 
 
 journal.window.facets.curation.response.copy.speaker.candidate.pair.body = dua suara di jurnal Anda terdengar mirip. gabungkan?
 
-journal.window.facets.curation.response.copy.speaker.candidate.pair.dismiss.action = tetap pisahkan
+journal.window.facets.curation.response.copy.speaker.candidate.pair.dismiss.action = biarkan terpisah
 
 journal.window.facets.curation.response.copy.speaker.candidate.pair.intervals.label = interval
 
@@ -1352,7 +1352,7 @@ journal.window.facets.curation.response.copy.speaker.candidate.pair.source.label
 
 journal.window.facets.curation.response.copy.speaker.candidate.pair.target.label = suara 2
 
-journal.window.facets.curation.response.copy.speaker.dismiss.action = tetap pisahkan
+journal.window.facets.curation.response.copy.speaker.dismiss.action = biarkan terpisah
 
 journal.window.facets.curation.response.copy.speaker.merge.action = tinjau penggabungan
 
@@ -1416,7 +1416,7 @@ journal.window.facets.curation.suggestion.display.text.couldn.t.save.that.change
 
 journal.window.facets.curation.suggestion.display.text.facet.suggestions = saran faset
 
-journal.window.facets.curation.suggestion.display.text.names.to.clarify = nama untuk diperjelas
+journal.window.facets.curation.suggestion.display.text.names.to.clarify = nama yang perlu diperjelas
 
 journal.window.facets.curation.suggestion.display.text.possible.duplicate.voices = kemungkinan suara duplikat
 
@@ -1552,7 +1552,7 @@ journal.window.facets.curation.suggestions.stale.pair.journal.candidate = jurnal
 
 journal.window.facets.curation.suggestions.stale.pair.journal.question = jurnal Anda memiliki pertanyaannya sendiri tentang { $first_name } dan { $second_name }, jadi tidak ada yang perlu diterima di sini.
 
-journal.window.facets.curation.suggestions.stale.pair.owner.answered = Anda sudah memisahkan { $first_name } dan { $second_name }, jadi tidak ada yang perlu diterima.
+journal.window.facets.curation.suggestions.stale.pair.owner.answered = Anda sudah membiarkan { $first_name } dan { $second_name } terpisah, jadi tidak ada yang perlu diterima.
 
 journal.window.facets.curation.suggestions.suggested = disarankan
 
@@ -1566,7 +1566,7 @@ journal.window.facets.curation.suggestions.then.activities.days = { $quantity ->
 
 journal.window.facets.curation.suggestions.then.alias.name = jurnal Anda juga memanggil orang ini { $new_name }. versi sebelumnya tetap di riwayat versi, dan Anda dapat memulihkannya di sana.
 
-journal.window.facets.curation.suggestions.then.merge.people = jurnal Anda menyimpan satu orang bernama { $kept_name }, juga dikenal sebagai { $merged_name }, lalu memindahkan semua yang terkait dengan { $merged_name } ke orang tersebut. penggabungan tidak dapat diurungkan.
+journal.window.facets.curation.suggestions.then.merge.people = jurnal Anda mempertahankan satu orang bernama { $kept_name }, juga dikenal sebagai { $merged_name }, lalu memindahkan semua yang terkait dengan { $merged_name } ke orang tersebut. penggabungan tidak dapat diurungkan.
 
 journal.window.facets.curation.suggestions.then.retain.previous.name = jurnal Anda memanggil orang ini { $new_name } mulai sekarang. { $former_name } tetap di riwayat versi, dan Anda dapat memulihkannya di sana.
 
@@ -1584,7 +1584,7 @@ journal.window.facets.curation.visible.text.cluster = kelompok:
 
 journal.window.facets.curation.visible.text.could.not.load.suggestions = tidak dapat memuat saran.
 
-journal.window.facets.curation.visible.text.day = hari:
+journal.window.facets.curation.visible.text.day = tanggal:
 
 journal.window.facets.curation.visible.text.loading.suggestions = memuat saran…
 
@@ -1630,7 +1630,7 @@ journal.window.facets.curation.window.explanation.what.you.accept.is.kept.as = y
 
 journal.window.facets.curation.window.explanation.you.accepted.it.then.undid.it = Anda menerimanya, lalu mengurungkannya
 
-journal.window.facets.curation.window.explanation.you.kept.them.separate = Anda memisahkannya
+journal.window.facets.curation.window.explanation.you.kept.them.separate = Anda membiarkannya terpisah
 
 journal.window.facets.curation.window.explanation.your.account.of.it = cerita Anda
 
@@ -1638,7 +1638,7 @@ journal.window.facets.curation.window.explanation.your.journal.didn.t.answer.so 
 
 journal.window.facets.curation.window.explanation.your.journal.didn.t.answer.so.variant2 = jurnal Anda tidak merespons, jadi ini mungkin sudah diterima. mencoba lagi tidak akan menerimanya dua kali.
 
-journal.window.facets.curation.window.explanation.your.journal.will.think.this.through = jurnal Anda akan memikirkan ini ulang sebagai sesuatu yang Anda tonton atau dengarkan, tanpa ada orang lain yang ikut serta.
+journal.window.facets.curation.window.explanation.your.journal.will.think.this.through = jurnal Anda akan memikirkan ulang hal ini sebagai sesuatu yang Anda tonton atau dengarkan, tanpa ada orang lain yang ikut serta.
 
 journal.window.facets.experiences.action.add = tambahkan
 
@@ -1698,7 +1698,7 @@ journal.window.facets.experiences.activities.remove.note = mengeluarkan aktivita
 
 journal.window.facets.experiences.activities.update.error = tidak dapat memperbarui aktivitas. tidak ada yang berubah.
 
-journal.window.facets.experiences.create.day = hari
+journal.window.facets.experiences.create.day = tanggal
 
 journal.window.facets.experiences.create.error = tidak dapat membuat pengalaman ini. tidak ada yang berubah.
 
@@ -1738,7 +1738,7 @@ journal.window.facets.experiences.edit.helper = kolom yang Anda edit tetap sesua
 
 journal.window.facets.experiences.edit.save.error = tidak dapat menyimpan perubahan Anda. tidak ada yang berubah.
 
-journal.window.facets.experiences.empty.all.body = jurnal Anda mengelompokkan momen berkesan setelah hari berakhir, atau Anda dapat mengelompokkan aktivitas Anda sendiri menjadi sebuah pengalaman.
+journal.window.facets.experiences.empty.all.body = jurnal Anda mengelompokkan momen berkesan setelah hari berakhir, atau Anda dapat mengelompokkan sendiri aktivitas apa pun menjadi sebuah pengalaman.
 
 journal.window.facets.experiences.empty.all.heading = belum ada pengalaman
 
@@ -1757,7 +1757,7 @@ journal.window.facets.experiences.empty.day.today.heading = belum ada pengalaman
 journal.window.facets.experiences.empty.day.view.activities = lihat aktivitas
 
 journal.window.facets.experiences.empty.day.with.activities = { $quantity ->
-    *[other] { $count } aktivitas tetap berada di aktivitas. jurnal Anda hanya mengubah momen berkesan menjadi pengalaman, atau Anda dapat memulainya sendiri.
+    *[other] { $count } aktivitas tetap berada di halaman aktivitas. jurnal Anda hanya mengubah momen berkesan menjadi pengalaman, atau Anda dapat memulainya sendiri.
 }
 
 journal.window.facets.experiences.empty.facet.body = faset lain memiliki pengalaman yang dapat Anda jelajahi.
@@ -1766,7 +1766,7 @@ journal.window.facets.experiences.empty.facet.heading = tidak ada pengalaman di 
 
 journal.window.facets.experiences.empty.facet.show.all = tampilkan semua faset
 
-journal.window.facets.experiences.error.access.removed.confirm.shared.memories.came.out.group = akses mereka sudah dicabut. jurnal Anda tidak dapat mengonfirmasi bahwa kenangan bersama mereka sudah keluar dari grup. pilih keluarkan lagi untuk menyelesaikan.
+journal.window.facets.experiences.error.access.removed.confirm.shared.memories.came.out.group = akses mereka sudah dicabut. jurnal Anda tidak dapat mengonfirmasi bahwa kenangan bersama mereka sudah keluar dari grup. pilih keluarkan lagi untuk menyelesaikannya.
 
 journal.window.facets.experiences.error.account.cant.make.change.space = akun ini tidak dapat membuat perubahan itu pada ruang ini.
 
@@ -1780,7 +1780,7 @@ journal.window.facets.experiences.error.check.experience.being.updated = jurnal 
 
 journal.window.facets.experiences.error.choose.between.one.people = pilih antara 1 dan 100 orang.
 
-journal.window.facets.experiences.error.choose.group.name.characters.or.fewer = pilih nama grup dengan 120 karakter atau kurang.
+journal.window.facets.experiences.error.choose.group.name.characters.or.fewer = pilih nama grup dengan maksimal 120 karakter.
 
 journal.window.facets.experiences.error.choose.much.experience.share = pilih seberapa banyak pengalaman yang akan dibagikan.
 
@@ -1880,7 +1880,7 @@ journal.window.facets.experiences.error.sign.account.you.used.link = masuk ke ak
 
 journal.window.facets.experiences.error.sign.atmosphere.account.make.change = masuk ke akun Atmosphere Anda untuk membuat perubahan ini.
 
-journal.window.facets.experiences.error.sign.atmosphere.account.you.used.link.so.finish.removing.shared.copy = masuk ke akun Atmosphere yang Anda gunakan untuk tautan ini agar jurnal Anda dapat selesai menghapus salinan yang dibagikan.
+journal.window.facets.experiences.error.sign.atmosphere.account.you.used.link.so.finish.removing.shared.copy = masuk ke akun Atmosphere yang Anda gunakan untuk tautan ini agar jurnal Anda dapat menyelesaikan penghapusan salinan yang dibagikan.
 
 journal.window.facets.experiences.error.space.exists.confirm.access = ruang sudah ada. jurnal Anda tidak dapat mengonfirmasi siapa yang memiliki akses. coba lagi dengan orang yang sama untuk menyelesaikan penautan.
 
@@ -2012,7 +2012,7 @@ journal.window.facets.experiences.join.paste.label = tautan undangan, alamat rua
 
 journal.window.facets.experiences.join.paste.open = buka undangan
 
-journal.window.facets.experiences.join.shareback = Anda juga dapat membagikan pengalaman Anda dengan { $name } di sini, kapan pun Anda memilihnya.
+journal.window.facets.experiences.join.shareback = Anda juga dapat membagikan pengalaman Anda dengan { $name } di sini, kapan pun Anda mau.
 
 journal.window.facets.experiences.join.signin = untuk bergabung, masuk dengan akun Atmosphere Anda terlebih dahulu.
 
@@ -2024,11 +2024,11 @@ journal.window.facets.experiences.join.who = di ruang ini
 
 journal.window.facets.experiences.link.close.group = tutup grup ini
 
-journal.window.facets.experiences.link.close.group.body = semua yang Anda bagikan keluar dari grup ini, dan tidak ada yang dapat menambahkannya lagi. salinan yang sudah dimiliki orang lain tetap berada pada mereka.
+journal.window.facets.experiences.link.close.group.body = semua yang Anda bagikan keluar dari grup ini, dan tidak ada yang dapat menambahkan apa pun ke grup ini lagi. salinan yang sudah dimiliki orang lain tetap berada pada mereka.
 
 journal.window.facets.experiences.link.handle = nama pengguna Atmosphere mereka
 
-journal.window.facets.experiences.link.handle.help = minta dari mereka. tampilannya mirip alamat web.
+journal.window.facets.experiences.link.handle.help = tanyakan kepada mereka. tampilannya mirip alamat web.
 
 journal.window.facets.experiences.link.handle.placeholder = misalnya, rosaline.verona.example
 
@@ -2040,7 +2040,7 @@ journal.window.facets.experiences.link.notfound = tidak dapat menemukan { $handl
 
 journal.window.facets.experiences.link.shareback = izinkan mereka membagikan pengalaman mereka di sini juga
 
-journal.window.facets.experiences.link.shareback.help = jurnal atau aplikasi mereka dapat menambahkan ke ruang ini, sehingga Anda melihat apa yang mereka bagikan.
+journal.window.facets.experiences.link.shareback.help = jurnal atau aplikasi mereka dapat menambahkan sesuatu ke ruang ini, sehingga Anda melihat apa yang mereka bagikan.
 
 journal.window.facets.experiences.link.shared.list = yang sudah Anda bagikan di sini
 
@@ -2181,7 +2181,7 @@ journal.window.facets.experiences.receipt.copied = tautan disalin.
 journal.window.facets.experiences.receipt.linked = ditautkan dengan { $name }. kirimkan tautannya agar mereka dapat menemukan apa yang Anda bagikan.
 
 journal.window.facets.experiences.receipt.photos.omitted = { $count ->
-    *[other] dibagikan kepada { $name } tanpa { $count } foto yang Anda pilih.
+    *[other] dibagikan kepada { $name } tanpa { $count } dari foto yang Anda pilih.
 }
 
 journal.window.facets.experiences.receipt.saved = disimpan. { $name } mendapatkan versi baru.
@@ -2190,7 +2190,7 @@ journal.window.facets.experiences.receipt.shared = dibagikan kepada { $name }. s
 
 journal.window.facets.experiences.receipt.unshared = tidak lagi dibagikan kepada { $name }.
 
-journal.window.facets.experiences.received.empty.body = saat seseorang yang Anda tautkan membagikan pengalaman, pengalaman itu muncul di sini, ditandai dengan siapa yang membagikannya.
+journal.window.facets.experiences.received.empty.body = saat seseorang yang Anda tautkan membagikan pengalaman, pengalaman itu muncul di sini, ditandai dengan nama orang yang membagikannya.
 
 journal.window.facets.experiences.received.empty.heading = belum ada yang dibagikan dengan Anda
 
@@ -2279,7 +2279,7 @@ journal.window.facets.experiences.sheet.act.goes = dikirim ke { $name }
 journal.window.facets.experiences.sheet.act.goes.heading = judulnya, "{ $title }"
 
 journal.window.facets.experiences.sheet.act.goes.parts = { $quantity ->
-    *[other] kapan masing-masing dari { $count } segmennya dimulai dan berakhir
+    *[other] kapan { $count } segmennya dimulai dan berakhir
 }
 
 journal.window.facets.experiences.sheet.act.goes.times = kapan berlangsungnya, { $time }
@@ -2294,15 +2294,15 @@ journal.window.facets.experiences.sheet.action.retry = coba lagi
 
 journal.window.facets.experiences.sheet.custody = data dikirim dari jurnal Anda ke akun Atmosphere Anda, ke ruang untuk orang-orang yang Anda izinkan masuk. sol pbc tidak pernah melihatnya.
 
-journal.window.facets.experiences.sheet.custody.hosts = ruang tidak dienkripsi ujung ke ujung. siapa pun yang menjalankan host akun Atmosphere Anda, serta host orang-orang yang Anda bagikan, dapat membaca apa yang disimpan di sana, seperti mereka dapat membaca postingan Anda.
+journal.window.facets.experiences.sheet.custody.hosts = ruang tidak dienkripsi ujung ke ujung. siapa pun yang menjalankan host akun Atmosphere Anda, serta host orang-orang yang Anda ajak berbagi, dapat membaca apa yang disimpan di sana, seperti mereka dapat membaca postingan Anda.
 
 journal.window.facets.experiences.sheet.custody.more = cara kerjanya
 
-journal.window.facets.experiences.sheet.custody.signed = jurnal Anda menulis itemnya sendiri, saat masuk sebagai Anda. tidak ada yang melewati sol pbc di perjalanan.
+journal.window.facets.experiences.sheet.custody.signed = jurnal Anda menulis sendiri itemnya, dengan masuk sebagai Anda. tidak ada yang melewati sol pbc di perjalanan.
 
-journal.window.facets.experiences.sheet.custody.unshare = saat Anda berhenti berbagi, item keluar dari ruang dan aplikasi mereka membuangnya saat berikutnya memeriksa. salinan yang sudah dimiliki seseorang dapat tetap berada pada mereka.
+journal.window.facets.experiences.sheet.custody.unshare = saat Anda berhenti berbagi, item keluar dari ruang dan aplikasi mereka membuangnya pada pemeriksaan berikutnya. salinan yang sudah dimiliki seseorang dapat tetap berada pada mereka.
 
-journal.window.facets.experiences.sheet.edit.words = ingin kata-kata yang berbeda? { $edit_start }edit pengalaman{ $edit_end }. perubahan sampai ke semua orang yang menerima bagikan ini.
+journal.window.facets.experiences.sheet.edit.words = ingin kata-kata yang berbeda? { $edit_start }edit pengalaman{ $edit_end }. perubahan sampai ke semua orang yang menerima pengalaman ini.
 
 journal.window.facets.experiences.sheet.error.send = tidak dapat mengonfirmasi apakah perubahan sampai ke akun Atmosphere Anda. pilihan Anda masih di sini. coba lagi.
 
@@ -2344,9 +2344,9 @@ journal.window.facets.experiences.sheet.preview.none = yang akan mereka lihat
 
 journal.window.facets.experiences.sheet.preview.record = lihat itemnya sendiri
 
-journal.window.facets.experiences.sheet.review.heading = baru sejak Anda membagikan
+journal.window.facets.experiences.sheet.review.heading = baru sejak Anda berbagi
 
-journal.window.facets.experiences.sheet.review.help = jurnal Anda menambahkan ini. periksa apa yang seharusnya dikirim ke { $name }. apa pun yang tidak Anda centang tetap tidak disertakan.
+journal.window.facets.experiences.sheet.review.help = jurnal Anda menambahkan ini. centang apa yang perlu dikirim ke { $name }. apa pun yang tidak Anda centang tetap tidak disertakan.
 
 journal.window.facets.experiences.sheet.scope = dikirim ke { $name }: judul, ringkasan, dan kapan terjadinya, ditambah { $parts }.
 
@@ -2386,7 +2386,7 @@ journal.window.facets.experiences.sheet.tier.overview.help = judul, ringkasan, d
 
 journal.window.facets.experiences.sheet.title = bagikan pengalaman ini
 
-journal.window.facets.experiences.sheet.validation.pick = pilih dengan siapa Anda ingin berbagi terlebih dahulu.
+journal.window.facets.experiences.sheet.validation.pick = pilih terlebih dahulu dengan siapa Anda ingin berbagi.
 
 journal.window.facets.experiences.sheet.whats.in = yang disertakan
 
@@ -2406,7 +2406,7 @@ journal.window.facets.experiences.signin.failed = proses masuk tidak selesai. co
 
 journal.window.facets.experiences.signin.open = buka halaman masuk lagi
 
-journal.window.facets.experiences.signin.paste.body = jika browser Anda berada di komputer lain, salin alamat tempat browser berakhir setelah Anda masuk, meskipun halaman itu tidak dimuat, lalu tempel di sini.
+journal.window.facets.experiences.signin.paste.body = jika browser Anda berada di komputer lain, salin alamat yang terakhir dibuka browser setelah Anda masuk, meskipun halaman itu tidak dimuat, lalu tempel di sini.
 
 journal.window.facets.experiences.signin.paste.label = alamat tujuan pengalihan Anda
 
@@ -2430,7 +2430,7 @@ journal.window.facets.experiences.tab.received = dibagikan dengan Anda
 
 journal.window.facets.experiences.tab.yours = milik Anda
 
-journal.window.facets.experiences.tip.body = pengalaman menyatukan satu atau lebih aktivitas dari percakapan, kegiatan keluar, atau periode kerja yang berkesan. aktivitas lainnya tetap berada di aktivitas, atau Anda dapat mengelompokkannya sendiri menjadi sebuah pengalaman.
+journal.window.facets.experiences.tip.body = pengalaman menyatukan satu atau lebih aktivitas dari percakapan, acara jalan-jalan, atau periode kerja yang berkesan. aktivitas lainnya tetap berada di halaman aktivitas, atau Anda dapat mengelompokkannya sendiri menjadi sebuah pengalaman.
 
 journal.window.facets.experiences.tip.dismiss = mengerti
 
@@ -2452,7 +2452,7 @@ journal.window.facets.experiences.tip.schematic.experience = pengalaman
 
 journal.window.facets.experiences.unhide.error = tidak dapat menampilkan lagi pengalaman ini. tidak ada yang berubah.
 
-journal.window.facets.experiences.unshare.body = pengalaman keluar dari ruang Anda, dan aplikasi mereka membuangnya saat berikutnya memeriksa. salinan yang sudah mereka miliki dapat tetap berada pada mereka.
+journal.window.facets.experiences.unshare.body = pengalaman keluar dari ruang Anda, dan aplikasi mereka membuangnya pada pemeriksaan berikutnya. salinan yang sudah mereka miliki dapat tetap berada pada mereka.
 
 journal.window.facets.experiences.unshare.confirm = hentikan berbagi
 
@@ -2524,7 +2524,7 @@ journal.window.shared.app.label.disable = nonaktifkan
 
 journal.window.shared.app.label.try.now = Coba sekarang
 
-journal.window.shared.app.notice.background.task = { $app_name }{ $slot1 }tugas latar belakang
+journal.window.shared.app.notice.background.task = tugas latar belakang{ $slot1 }{ $app_name }
 
 journal.window.shared.app.notification.segments = { $count }{ $slot1 }segmen
 
@@ -2558,11 +2558,11 @@ journal.window.shared.app.window.explanation.couldn.t.reach.your.journal.some = 
 
 journal.window.shared.app.window.explanation.reload.to.try.again = muat ulang untuk mencoba lagi.
 
-journal.window.shared.app.window.explanation.removing.it.from.your.backups.next = akan dihapus dari cadangan Anda berikutnya.
+journal.window.shared.app.window.explanation.removing.it.from.your.backups.next = selanjutnya akan dihapus dari cadangan Anda.
 
 journal.window.shared.app.window.explanation.removing.it.from.your.backups.once = akan dihapus dari cadangan Anda setelah Anda melanjutkan pencadangan.
 
-journal.window.shared.app.window.explanation.removing.them.from.your.backups.next = akan dihapus dari cadangan Anda berikutnya.
+journal.window.shared.app.window.explanation.removing.them.from.your.backups.next = selanjutnya akan dihapus dari cadangan Anda.
 
 journal.window.shared.app.window.explanation.removing.them.from.your.backups.once = akan dihapus dari cadangan Anda setelah Anda melanjutkan pencadangan.
 
@@ -2570,7 +2570,7 @@ journal.window.shared.app.window.explanation.then.restoring.your.journal.from.a 
 
 journal.window.shared.app.window.explanation.then.restoring.your.journal.from.a.variant2 = setelah itu, memulihkan jurnal Anda dari cadangan tidak dapat mengembalikannya. cadangan Anda tetap ada beserta seluruh isinya yang lain.
 
-journal.window.shared.app.window.explanation.your.journal.couldn.t.check.your = jurnal Anda tidak dapat memeriksa cadangan Anda barusan, jadi ini membiarkannya sebagaimana adanya.
+journal.window.shared.app.window.explanation.your.journal.couldn.t.check.your = jurnal Anda baru saja tidak dapat memeriksa cadangan Anda, jadi ini membiarkannya sebagaimana adanya.
 
 journal.window.shared.console.link.message.count = { $quantity ->
     *[other] pesan sistem ({ $count })
@@ -2628,7 +2628,7 @@ journal.window.shared.date.format.imported.source.label = { $source_name }{ $slo
 
 journal.window.shared.date.format.lane.byo = model Anda sendiri
 
-journal.window.shared.date.format.lane.default = memproses
+journal.window.shared.date.format.lane.default = pemrosesan
 
 journal.window.shared.date.format.lane.local = pemikiran lokal
 
@@ -2718,7 +2718,7 @@ journal.window.shared.date.nav.months.label.september = September
 
 journal.window.shared.date.nav.months.loading = memuat bulan…
 
-journal.window.shared.date.nav.visible.text.pick.a.day = pilih hari
+journal.window.shared.date.nav.visible.text.pick.a.day = pilih tanggal
 
 journal.window.shared.date.nav.visible.text.today = hari ini
 
@@ -2726,9 +2726,9 @@ journal.window.shared.date.nav.visible.text.try.again = coba lagi
 
 journal.window.shared.date.nav.week.current = Minggu ini
 
-journal.window.shared.date.nav.week.headline.month.day = minggu mulai{ $slot1 }{ $month }{ $slot2 }{ $day }
+journal.window.shared.date.nav.week.headline.month.day = minggu mulai{ $slot1 }{ $day }{ $slot2 }{ $month }
 
-journal.window.shared.date.nav.week.option.month.day = minggu mulai{ $slot1 }{ $month }{ $slot2 }{ $day }
+journal.window.shared.date.nav.week.option.month.day = minggu mulai{ $slot1 }{ $day }{ $slot2 }{ $month }
 
 journal.window.shared.date.nav.week.previous = Minggu lalu
 
@@ -2752,7 +2752,7 @@ journal.window.shared.day.grid.range.shown = menampilkan { $first_day } sampai {
 
 journal.window.shared.day.grid.visible.text.less = lebih sedikit
 
-journal.window.shared.day.grid.visible.text.more = lainnya
+journal.window.shared.day.grid.visible.text.more = lebih banyak
 
 journal.window.shared.day.grid.visible.text.none = tidak ada
 
@@ -3046,7 +3046,7 @@ journal.window.shared.status.pane.status.text.a.device.isn.t.reaching.your = ada
 
 journal.window.shared.status.pane.status.text.a.device.needs.attention = ada perangkat yang perlu perhatian
 
-journal.window.shared.status.pane.status.text.update.or.restart.it.on.that = perbarui atau mulai ulang di perangkat itu, lalu unggahan yang valid akan menghilangkan ini.
+journal.window.shared.status.pane.status.text.update.or.restart.it.on.that = perbarui atau mulai ulang aplikasinya di perangkat itu, lalu unggahan yang valid akan menghilangkan ini.
 
 journal.window.shared.status.pane.tooltip.browser.notifications.enabled = notifikasi browser aktif
 
@@ -3142,7 +3142,7 @@ journal.window.shared.status.pane.window.explanation.update.your.journal.automat
 
 journal.window.shared.status.pane.window.explanation.what.it.adds.isn.t.reaching = apa yang ditambahkannya tidak sampai ke jurnal Anda.
 
-journal.window.shared.websocket.label.a.device.hasn.t.added.recently = ada perangkat yang belum menambahkan baru-baru ini
+journal.window.shared.websocket.label.a.device.hasn.t.added.recently = ada perangkat yang belum menambahkan apa pun baru-baru ini
 
 journal.window.shared.websocket.label.a.device.needs.attention = ada perangkat yang perlu perhatian
 
@@ -3172,7 +3172,7 @@ journal.window.shared.websocket.modal.action.try.now = coba sekarang
 
 journal.window.shared.websocket.modal.action.trying = mencoba…
 
-journal.window.shared.websocket.modal.helper.long = masih mencoba. periksa apakah jurnal Anda berjalan dan jaringan Anda aktif.
+journal.window.shared.websocket.modal.helper.long = masih mencoba. pastikan jurnal Anda berjalan dan jaringan Anda aktif.
 
 journal.window.shared.websocket.modal.offline.helper = akan mencoba lagi secara otomatis saat Anda kembali online.
 
@@ -3220,7 +3220,7 @@ journal.window.year.copy.find.find.a.place.or.a.name = cari tempat atau nama
 
 journal.window.year.copy.layer.label.what.to.count = yang dihitung
 
-journal.window.year.copy.names.unavailable.names.aren.t.listed.your.journal = nama tidak tercantum: jurnal Anda tidak dapat memeriksa mana yang harus tidak disertakan.
+journal.window.year.copy.names.unavailable.names.aren.t.listed.your.journal = nama tidak tercantum: jurnal Anda tidak dapat memeriksa mana yang harus dikecualikan.
 
 journal.window.year.copy.other.names.other.names = nama lain
 
@@ -3306,7 +3306,7 @@ journal.window.year.thread.days.in.year = { $days_quantity ->
 
 journal.window.year.thread.empty = tidak ada tempat atau nama di { $year }.
 
-journal.window.year.thread.find.empty = tidak ada di { $year } yang memiliki nama itu.
+journal.window.year.thread.find.empty = tidak ada yang memiliki nama itu di { $year }.
 
 journal.window.year.thread.group.name.count = { $total_quantity ->
     *[other] { $total_count } nama
@@ -3316,19 +3316,19 @@ journal.window.year.thread.group.place.count = { $total_quantity ->
     *[other] { $total_count } tempat
 }
 
-journal.window.year.thread.group.seen.once = terlihat sekali
+journal.window.year.thread.group.seen.once = terlihat satu kali
 
 journal.window.year.thread.jump.to.first.day = mulai dari { $first_day }
 
 journal.window.year.thread.list.empty = tidak ada yang tercantum untuk { $year }.
 
 journal.window.year.thread.week.day.links = { $days_quantity ->
-    *[other] { $days_count } hari minggu ini: { $day_links }
+    *[other] { $days_count } hari dalam minggu ini: { $day_links }
 }
 
 journal.window.year.thread.week.range = minggu mulai { $start_day } sampai { $end_day }
 
-journal.window.year.threads.show.more = tampilkan lagi ({ $remaining } tersisa)
+journal.window.year.threads.show.more = tampilkan lebih banyak ({ $remaining } tersisa)
 
 journal.window.year.type.labels.company.companies = perusahaan
 
@@ -3346,4 +3346,4 @@ journal.window.year.view.empty = tidak ada yang ditampilkan di sini untuk { $yea
 
 journal.window.year.year.invalid = tahun itu tidak dapat dipakai.
 
-journal.window.year.year.invalid.detail = Tahun tidak valid, diharapkan YYYY
+journal.window.year.year.invalid.detail = Tahun tidak valid, format yang diharapkan adalah YYYY

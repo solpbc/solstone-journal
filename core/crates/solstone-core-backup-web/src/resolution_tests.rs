@@ -90,6 +90,7 @@ fn test_deps(
         offload_dispatch_probe: None,
         restore_prepare: crate::restore_prepare::new_shared(),
         init_hosted_choice: Default::default(),
+        init_lock_cleared: Default::default(),
     }
 }
 

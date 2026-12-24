@@ -2,6 +2,7 @@
 // Copyright (c) 2026 sol pbc
 
 //! A restore during setup against real restic. Needs `SOLSTONE_NATIVE_RESTIC`.
+#![cfg(all(test, feature = "full-tests"))]
 
 use super::*;
 use crate::runner::run_restic;
@@ -62,7 +63,6 @@ fn custody_round_trip_after_off_with_and_without_server() {
             &new.daily_key,
             &new.recovery_key,
             binary.as_path(),
-            Some(Duration::from_secs(60)),
         )
         .unwrap();
         write(&source, "notes/example.txt", "selected memory");
@@ -133,7 +133,8 @@ fn custody_round_trip_after_off_with_and_without_server() {
                 .unwrap()
                 .unwrap();
             assert_ne!(current, key.recovery_key);
-            let outcome = restore_journal(&fresh, &tools, &Recorder::new(), dest.clone(), &current);
+            let outcome =
+                restore_during_setup(&fresh, &tools, &Recorder::new(), dest.clone(), &current);
             assert_eq!(outcome.reason_code.as_deref(), Some("restore_retired_key"));
             assert!(!fresh.join("config/journal.json").exists());
             assert!(!fresh.join("notes/example.txt").exists());
@@ -177,6 +178,7 @@ fn custody_round_trip_after_off_with_and_without_server() {
                     snapshot_id: id,
                     subtree: crate::restic_tree_path(&source),
                 },
+                false,
                 &mut || Ok(()),
             );
             assert_eq!(result.status, "ok", "{result:?}");
@@ -194,7 +196,7 @@ fn custody_round_trip_after_off_with_and_without_server() {
             let pruned = crate::run_prune(&older, &tools);
             assert_eq!(pruned.status, "ok", "{pruned:?}");
         }
-        let outcome = restore_journal(&fresh, &tools, &Recorder::new(), dest, &active);
+        let outcome = restore_during_setup(&fresh, &tools, &Recorder::new(), dest, &active);
         assert_eq!(outcome.status, "ok", "{outcome:?}");
         let backup = get_backup_config(&fresh).unwrap();
         assert_eq!(backup["recovery_key"], active);
@@ -506,6 +508,27 @@ impl Fixture {
         output.json.unwrap()[0]["id"].as_str().unwrap().to_owned()
     }
 
+    /// Kills a restic that has the repository to itself, which leaves its lock.
+    fn leave_a_killed_lock(&self) {
+        let locks = Path::new(&self.destination.repository).join("locks");
+        let locked = || fs::read_dir(&locks).unwrap().next().is_some();
+        let mut check = std::process::Command::new(&self.binary)
+            .args(["-r", &self.destination.repository, "--no-cache"])
+            .args(["--limit-download", "1", "check", "--read-data"])
+            .env("RESTIC_PASSWORD", &self.key)
+            .stdout(std::process::Stdio::null())
+            .stderr(std::process::Stdio::null())
+            .spawn()
+            .unwrap();
+        while !locked() {
+            assert!(check.try_wait().unwrap().is_none(), "it ended unlocked");
+            std::thread::sleep(Duration::from_millis(5));
+        }
+        check.kill().unwrap();
+        check.wait().unwrap();
+        assert!(locked());
+    }
+
     // The synthetic source and destination share a path so we can exercise
     // open writers. Simulate a new destination once, never on a retry.
     fn begin_setup(&self) {
@@ -538,6 +561,7 @@ impl Fixture {
                 snapshot_id: self.snapshot_id(),
                 subtree: self.journal.path().display().to_string(),
             },
+            false,
             &mut drain,
         )
     }
@@ -766,6 +790,7 @@ fn verify_older_restore_history(provisional: bool) {
             &|_| Ok(()),
             &|path| {
                 assert_eq!(read(path, "notes/changed.md"), "as backed up");
+                fixture.leave_a_killed_lock();
                 Ok((binding.clone(), fixture.destination.clone()))
             },
         );
@@ -822,6 +847,56 @@ fn verify_older_restore_history(provisional: bool) {
             fs::read(recovered.path().join("recording.flac")).unwrap(),
             b"only archived copy"
         );
+    }
+}
+
+/// Leaves a killed restic's lock in the way of one step.
+struct KilledBefore<'a> {
+    fixture: &'a Fixture,
+    step: &'static str,
+    met: Cell<bool>,
+}
+
+impl ToolRunner for KilledBefore<'_> {
+    fn run(&self, request: &ToolRequest<'_>) -> io::Result<ToolOutput> {
+        let argv: Vec<String> = request
+            .argv
+            .iter()
+            .map(|arg| arg.to_string_lossy().into_owned())
+            .collect();
+        if locks::step(&argv) == self.step && !self.met.replace(true) {
+            self.fixture.leave_a_killed_lock();
+        }
+        Restic::execute(request)
+    }
+}
+
+#[test]
+#[ignore = "requires native restic; set SOLSTONE_NATIVE_RESTIC"]
+fn a_restore_gets_past_the_lock_of_a_restic_that_was_killed() {
+    for step in ["snapshots", "restore", "check", "sweep"] {
+        let fixture = Fixture::lived_in();
+        fixture.begin_setup();
+        let runner = KilledBefore {
+            fixture: &fixture,
+            step,
+            met: Cell::new(false),
+        };
+        let clock = TestClock;
+        let maintenance = Maintenance;
+        let outcome = restore_during_setup(
+            fixture.journal.path(),
+            &BackupServices {
+                restic: Some(fixture.binary.as_path().into()),
+                ..services(&runner, &clock, &maintenance)
+            },
+            &Recorder::new(),
+            fixture.destination.clone(),
+            &fixture.key,
+        );
+        assert!(runner.met.get(), "{step}");
+        is_ok(&outcome);
+        fixture.assert_is_the_snapshot();
     }
 }
 

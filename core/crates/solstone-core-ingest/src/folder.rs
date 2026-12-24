@@ -1288,24 +1288,25 @@ pub(crate) fn write_folder(
                 device_cid: cid.to_owned(),
                 folder_id: folder_id.clone(),
             };
-            let pending_pixels = folder_pending_pixels_remaining(
+            if let Some(pending_pixels) = folder_pending_pixels_remaining(
                 &state.journal_root,
                 cid,
                 folder_id,
                 state.photo_receipts.as_ref(),
-            );
-            let ack = MetadataAck::new(
-                folder_col,
-                PhotoSegmentCoordinate {
-                    day: day.clone(),
-                    stream: resolved_stream,
-                    segment: segment.clone(),
-                },
-                0,
-                pending_pixels,
-            );
-            if ack.validate().is_ok() {
-                body["metadata_ack"] = serde_json::to_value(&ack).unwrap_or_default();
+            ) {
+                let ack = MetadataAck::new(
+                    folder_col,
+                    PhotoSegmentCoordinate {
+                        day: day.clone(),
+                        stream: resolved_stream,
+                        segment: segment.clone(),
+                    },
+                    0,
+                    pending_pixels,
+                );
+                if ack.validate().is_ok() {
+                    body["metadata_ack"] = serde_json::to_value(&ack).unwrap_or_default();
+                }
             }
         }
         return IngestCompletion::accepted(day, segment, Json(body).into_response());
@@ -1996,24 +1997,25 @@ pub(crate) fn write_folder(
                 );
             }
         }
-        let pending_pixels = folder_pending_pixels_remaining(
+        if let Some(pending_pixels) = folder_pending_pixels_remaining(
             &state.journal_root,
             cid,
             folder_id,
             state.photo_receipts.as_ref(),
-        );
-        let ack = MetadataAck::new(
-            folder_col,
-            PhotoSegmentCoordinate {
-                day: day.clone(),
-                stream: bound.stream,
-                segment: segment.clone(),
-            },
-            new_activity_events.len() as u64,
-            pending_pixels,
-        );
-        if ack.validate().is_ok() {
-            body["metadata_ack"] = serde_json::to_value(&ack).unwrap_or_default();
+        ) {
+            let ack = MetadataAck::new(
+                folder_col,
+                PhotoSegmentCoordinate {
+                    day: day.clone(),
+                    stream: bound.stream,
+                    segment: segment.clone(),
+                },
+                new_activity_events.len() as u64,
+                pending_pixels,
+            );
+            if ack.validate().is_ok() {
+                body["metadata_ack"] = serde_json::to_value(&ack).unwrap_or_default();
+            }
         }
     }
     IngestCompletion::accepted(day, segment, Json(body).into_response())

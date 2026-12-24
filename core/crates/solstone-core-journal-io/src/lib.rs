@@ -67,6 +67,7 @@ pub mod paths;
 pub mod read_test_hook;
 pub mod readers;
 pub mod removal;
+pub mod saved_place;
 pub mod snapshot;
 #[cfg(any(target_os = "linux", target_os = "android"))]
 pub mod socket_endpoint;

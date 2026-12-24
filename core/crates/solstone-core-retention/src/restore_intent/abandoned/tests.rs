@@ -79,6 +79,14 @@ fn interrupted_with(leaf: &str) -> Interrupted {
     }
 }
 
+/// The computer restarted, and gave the journal's disk another device number.
+fn restart(fixture: &Interrupted) {
+    let saved = fs::read_to_string(&fixture.intent).unwrap();
+    let before =
+        solstone_core_journal_io::saved_place::saved_before_a_restart(&fixture.root, &saved);
+    fs::write(&fixture.intent, before).unwrap();
+}
+
 fn delete(fixture: &Interrupted) -> crate::Outcome {
     remove_segments(
         &fixture.journal,
@@ -97,8 +105,15 @@ fn recover(fixture: &Interrupted) -> std::io::Result<Vec<AbandonedRestore>> {
 #[test]
 fn unpublished_restore_is_undone_and_owner_deletion_then_proceeds() {
     // Earlier intents recorded the shared leaf; current ones the dedicated one.
-    for leaf in ["payload", super::super::RESTORE_DOWNLOAD_LEAF] {
+    for (leaf, restarted) in [
+        ("payload", false),
+        (super::super::RESTORE_DOWNLOAD_LEAF, false),
+        (super::super::RESTORE_DOWNLOAD_LEAF, true),
+    ] {
         let interrupted = interrupted_with(leaf);
+        if restarted {
+            restart(&interrupted);
+        }
         assert_eq!(
             observe_obligations(&interrupted.root)
                 .unwrap()
@@ -123,8 +138,11 @@ fn unpublished_restore_is_undone_and_owner_deletion_then_proceeds() {
 
 #[test]
 fn exactly_published_restore_is_released_and_deletion_then_proceeds() -> std::io::Result<()> {
-    for linked in [true, false] {
+    for (linked, restarted) in [(true, false), (false, false), (true, true), (false, true)] {
         let interrupted = interrupted();
+        if restarted {
+            restart(&interrupted);
+        }
         let published = interrupted.segment.join("a.flac");
         if linked {
             // Crash right after the create-only link, before its outcome persisted.
@@ -350,8 +368,12 @@ fn a_restored_file_that_cannot_be_read_keeps_its_record() -> std::io::Result<()>
 /// are then no longer the ones the restore was writing to.
 #[test]
 fn a_record_is_held_when_its_journal_or_folder_is_another_one() -> std::io::Result<()> {
-    for what in ["a copied journal", "a moved day", "a replaced folder"] {
+    let everywhere = ["a copied journal", "a moved day", "a replaced folder"];
+    for (what, restarted) in everywhere.into_iter().flat_map(|w| [(w, false), (w, true)]) {
         let interrupted = interrupted();
+        if restarted {
+            restart(&interrupted);
+        }
         let elsewhere = tempfile::tempdir()?;
         let inside = |path: &Path| path.strip_prefix(&interrupted.journal).unwrap().to_owned();
         let mut journal = interrupted.journal.clone();

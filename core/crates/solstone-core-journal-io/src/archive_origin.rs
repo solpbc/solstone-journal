@@ -4,7 +4,6 @@
 //! Where a backup session ran, as a restore record may name it. This is data
 //! only: nothing observes a machine to make one, and it grants no authority.
 
-use crate::journal_root::is_canonical_identity_observation;
 use serde::{Deserialize, Serialize};
 use std::fmt;
 
@@ -94,17 +93,7 @@ fn is_boot_id(value: &str) -> bool {
 }
 
 fn unix_observation(value: &str) -> Option<u64> {
-    if !value.starts_with("native-root-v1:unix:") || !is_canonical_identity_observation(value) {
-        return None;
-    }
-    u64::from_str_radix(
-        value
-            .strip_prefix("native-root-v1:unix:")?
-            .split(':')
-            .next()?,
-        16,
-    )
-    .ok()
+    crate::saved_place::unix_numbers(value).map(|(device, _)| device)
 }
 
 fn validate_evidence(wire: &EvidenceWire) -> Result<(), InvalidEvidence> {

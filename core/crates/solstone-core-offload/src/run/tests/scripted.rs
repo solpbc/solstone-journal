@@ -5,14 +5,21 @@
 //! child process runs is a stand-in.
 
 use std::path::Path;
+use std::sync::Arc;
 
 use jiff::ZonedDateTime;
 use solstone_core_backup::archive_activity::OwnedPreparedArchiveOperation;
 use solstone_core_backup::archive_readback::scripted::ScriptedRestic;
 use solstone_core_backup_runtime::{
     DirectReadFinishOwner, OwnedAdmittedArchive, UreqHttpTransport,
-    admit_prepared_archive_owned_creator_installed,
+    admit_prepared_archive_owned_creator_installed, admit_prepared_archive_owned_read_installed,
 };
+use solstone_core_journal_io::JournalRoot;
+use solstone_core_retention::marks::MarkId;
+use solstone_core_retention::remove_marked::{
+    OwnedReviewedArchiveRun, remove_reviewed_with_owned_archive,
+};
+use solstone_core_retention::review_context::{check_review_context, read_review_context};
 
 use crate::run::{
     OwnedOffloadPlan, create_owned_planned_offload_offers, prepare_owned_offload_plan,
@@ -88,6 +95,23 @@ impl Archive {
             create_owned_planned_offload_offers(admitted, inputs),
             finish,
         )
+    }
+
+    /// The owner's yes: read every copy back, then delete the originals.
+    pub fn approve(&self, root: &Arc<JournalRoot>, offers: &[MarkId]) -> OwnedReviewedArchiveRun {
+        let context = read_review_context(root, offers).unwrap();
+        let checked = check_review_context(Arc::clone(root), &context).unwrap();
+        let (read, _finish) = admit_prepared_archive_owned_read_installed(
+            super::prepare_owned(root, super::CURRENT_NOW),
+            super::CURRENT_REPO.into(),
+            self.restic.program(),
+            "test",
+            &UreqHttpTransport,
+        )
+        .unwrap_or_else(|failure| panic!("admission: {:?}", failure.error()))
+        .into_parts();
+        let at = super::planner::at();
+        remove_reviewed_with_owned_archive(checked, read, at.date(), at.timestamp())
     }
 
     /// Nothing was uploaded and nothing was read back.

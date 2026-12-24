@@ -3,14 +3,20 @@
 
 //! Retained append facts. A durable record is never release authority.
 
+use std::path::Path;
 use std::sync::Arc;
 
-use solstone_core_journal_io::{JournalRoot, paths::SegmentLayout};
+use solstone_core_journal_io::{
+    JournalRoot, journal_root::JournalEntryKind, paths::SegmentLayout,
+    whole_journal_restore::whole_journal_restore_blocks,
+};
 use solstone_core_retention::{archive_proof::OffloadProof, receipt::Target};
 
 use solstone_core_retention::archive_catalog::{
     LegacyRestoreBinding, LegacyRestoreOperation, RestoreOperation,
 };
+
+use super::set_aside;
 
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub(crate) enum LedgerWriteRefusal {
@@ -199,6 +205,72 @@ pub(crate) fn append_legacy_restore_operation(
     }
 }
 
+/// Settle a last line that a stopped append left without its newline.
+///
+/// The strict reader refuses the whole record while any day has one, so every
+/// way into an offload, a restore, an approval or a turn-off calls this before
+/// its first read. The line is copied next to the record, byte for byte, and cut
+/// from it. A whole line that names a backup copy is finished instead, unless
+/// every file it names is on disk at its size. Either way the copy stays, and
+/// while it does a turn-off doesn't go by the record ([`super::set_aside`]): a
+/// line to finish lost its newline later, and lines behind it may have gone too.
+///
+/// This refuses nothing. What it can't settle stays as it was, and the strict
+/// read that follows says so.
+pub fn settle_unfinished_lines(root: &Arc<JournalRoot>) {
+    if let Err(error) = settle_each_day(root) {
+        log::warn!("offload record: the unfinished lines weren't looked at: {error}");
+    }
+}
+
+fn settle_each_day(root: &Arc<JournalRoot>) -> std::io::Result<()> {
+    use solstone_core_retention::archive_catalog::codec::valid_day;
+
+    root.revalidate_canonical_binding()
+        .map_err(std::io::Error::other)?;
+    if whole_journal_restore_blocks(root.canonical_path()) {
+        return Ok(());
+    }
+    let Some(directory) = set_aside::folder(root)? else {
+        return Ok(());
+    };
+    for entry in directory.entries(usize::MAX)?.unwrap_or_default() {
+        let name = Path::new(&entry.name);
+        let Some(day) = name
+            .extension()
+            .filter(|extension| *extension == "jsonl")
+            .and_then(|_| name.file_stem()?.to_str())
+            .filter(|day| valid_day(day))
+        else {
+            continue;
+        };
+        if entry.kind != JournalEntryKind::RegularFile || entry.size == 0 {
+            continue;
+        }
+        // Looked at without the lock, so a record with nothing to settle is
+        // never written to and never waits for an append.
+        let Ok(maximum) = usize::try_from(entry.size) else {
+            continue;
+        };
+        let unfinished = directory
+            .read_file_bounded(&entry.name, maximum)?
+            .is_some_and(|seen| plan::unfinished(day, &seen.bytes).is_some());
+        if !unfinished {
+            continue;
+        }
+        #[cfg(unix)]
+        let settled = unix::settle(root, day, &mut unix::NoHooks);
+        #[cfg(windows)]
+        let settled = windows::settle(root, day);
+        #[cfg(not(any(unix, windows)))]
+        let settled: Result<(), LedgerWriteRefusal> = Err(LedgerWriteRefusal::Unsupported);
+        if let Err(error) = settled {
+            log::warn!("offload record: {day}'s unfinished line wasn't settled: {error:?}");
+        }
+    }
+    Ok(())
+}
+
 mod plan {
     use std::collections::BTreeSet;
     use std::sync::Arc;
@@ -226,6 +298,35 @@ mod plan {
     pub(super) enum AppendMode {
         AppendOrConfirm,
         ConfirmExisting,
+    }
+
+    /// Where a last line without its newline starts. `None` when every line is
+    /// finished, and when an earlier one is damaged: that record goes on
+    /// refusing exactly as it is.
+    pub(super) fn unfinished(day: &str, bytes: &[u8]) -> Option<usize> {
+        if bytes.is_empty() || bytes.ends_with(b"\n") {
+            return None;
+        }
+        let start = bytes
+            .iter()
+            .rposition(|byte| *byte == b'\n')
+            .map_or(0, |newline| newline + 1);
+        (!fold_lines(day, &bytes[..start]).degraded()).then_some(start)
+    }
+
+    /// Whether the line that starts at `start` is to be finished: it is whole,
+    /// it names a backup copy, and that may be the only one. With the recording
+    /// on disk it was never acted on, and what its append left behind can only
+    /// be cleared once no line names the recording.
+    pub(super) fn finishes(root: &Arc<JournalRoot>, day: &str, bytes: &[u8], start: usize) -> bool {
+        let line = &bytes[start..];
+        let names_a_copy = matches!(
+            serde_json::from_slice(line),
+            Ok(Event::Archive { .. } | Event::ArchiveV2 { .. } | Event::RestoreBindingV1 { .. })
+        );
+        names_a_copy
+            && !set_aside::on_disk(root, day, line)
+            && !fold_lines(day, &[bytes, b"\n"].concat()).degraded()
     }
 
     pub(super) fn encode(event: &Event) -> Result<Vec<u8>, LedgerWriteRefusal> {
@@ -582,7 +683,10 @@ mod unix {
     use nix::fcntl::{AtFlags, OFlag, openat};
     use nix::sys::stat::{Mode, fstatat};
     use solstone_core_journal_io::{
-        FlatDirectory, create_or_open_flat_directory_bound, errors::ExistingParentLockError,
+        FlatDirectory,
+        atomic::{FinalNameConfirmation, MetadataDurability, write_bytes_exclusive_bound_detailed},
+        create_or_open_flat_directory_bound,
+        errors::ExistingParentLockError,
         locking::acquire_existing_parent_lock_bound,
     };
 
@@ -876,13 +980,81 @@ mod unix {
         append(root, request, hooks)
     }
 
-    fn append(
+    /// Settle one day's unfinished last line under the record's own lock.
+    pub(super) fn settle(
         root: &Arc<JournalRoot>,
-        request: Request,
+        day: &str,
         hooks: &mut impl Hooks,
-    ) -> Result<LedgerWriteReceipt, LedgerWriteRefusal> {
-        let bound = BoundLedger::open(root)?;
-        let _lock = acquire_existing_parent_lock_bound(
+    ) -> Result<(), LedgerWriteRefusal> {
+        // The folder is there already; settling never makes one.
+        let bound = BoundLedger {
+            root,
+            health: FlatDirectory::open(root, Path::new("health")).map_err(io_refusal)?,
+            offload: FlatDirectory::open(root, Path::new("health/offload")).map_err(io_refusal)?,
+        };
+        bound.revalidate()?;
+        let _lock = lock(&bound)?;
+        bound.revalidate()?;
+        let name = format!("{day}.jsonl");
+        let name = OsStr::new(&name);
+        let fd = openat(
+            &bound.offload,
+            name,
+            OFlag::O_RDWR
+                | OFlag::O_APPEND
+                | OFlag::O_NOFOLLOW
+                | OFlag::O_CLOEXEC
+                | OFlag::O_NONBLOCK,
+            Mode::empty(),
+        )
+        .map_err(io_refusal)?;
+        let mut file = File::from(fd);
+        let (stamp, bytes) = observed(&mut file, &bound, name)?;
+        let Some(start) = plan::unfinished(day, &bytes) else {
+            return Ok(());
+        };
+        let copy = write_bytes_exclusive_bound_detailed(
+            &bound.offload,
+            OsStr::new(&set_aside::name(day)),
+            &bytes[start..],
+            0o600,
+        )
+        .map_err(io_refusal)?;
+        if !(matches!(copy.final_name, FinalNameConfirmation::Confirmed { .. })
+            && matches!(copy.durability, MetadataDurability::Confirmed))
+        {
+            return Err(io_refusal(format!("the set-aside copy: {copy:?}")));
+        }
+        hooks
+            .sync(&bound.offload, SyncPoint::Offload)
+            .map_err(io_refusal)?;
+        hooks.checkpoint(Point::BeforeWrite);
+        let finishes = plan::finishes(root, day, &bytes, start);
+        let mut expected = bytes.clone();
+        if observed(&mut file, &bound, name)? != (stamp.clone(), bytes) {
+            return Err(LedgerWriteRefusal::Changed);
+        }
+        if finishes {
+            expected.push(b'\n');
+            if hooks.write(&mut file, b"\n").map_err(io_refusal)? != 1 {
+                return Err(LedgerWriteRefusal::Changed);
+            }
+        } else {
+            expected.truncate(start);
+            file.set_len(start as u64).map_err(io_refusal)?;
+        }
+        hooks.sync(&file, SyncPoint::File).map_err(io_refusal)?;
+        let (after, settled) = observed(&mut file, &bound, name)?;
+        if !stamp.same_object(&after) || settled != expected {
+            return Err(LedgerWriteRefusal::Changed);
+        }
+        Ok(())
+    }
+
+    fn lock(
+        bound: &BoundLedger<'_>,
+    ) -> Result<solstone_core_journal_io::locking::BoundParentLock, LedgerWriteRefusal> {
+        acquire_existing_parent_lock_bound(
             &bound.offload,
             OsStr::new("ledger.lock"),
             Duration::ZERO,
@@ -891,7 +1063,16 @@ mod unix {
         .map_err(|e| match e {
             ExistingParentLockError::Timeout(_) => LedgerWriteRefusal::Busy,
             other => io_refusal(other),
-        })?;
+        })
+    }
+
+    fn append(
+        root: &Arc<JournalRoot>,
+        request: Request,
+        hooks: &mut impl Hooks,
+    ) -> Result<LedgerWriteReceipt, LedgerWriteRefusal> {
+        let bound = BoundLedger::open(root)?;
+        let _lock = lock(&bound)?;
         bound.revalidate()?;
         let name = format!("{}.jsonl", request.target.day);
         let name = OsStr::new(&name);
@@ -1046,11 +1227,13 @@ mod windows {
 
     use solstone_core_journal_io::JournalRoot;
     use solstone_core_journal_io::{
+        atomic::{FinalNameConfirmation, write_bytes_exclusive_bound_detailed},
         errors::ExistingParentLockError,
         locking::acquire_existing_parent_lock_bound,
         read_windows_observed_file_bounded,
         windows_sync_dir::{
-            create_or_open_windows_append_file_bound, create_or_open_windows_flat_directory_bound,
+            WindowsFlatDirectory, create_or_open_windows_append_file_bound,
+            create_or_open_windows_flat_directory_bound, open_windows_flat_directory_bound,
         },
     };
     use solstone_core_retention::archive_catalog::{codec::fold_lines, read_complete_catalog};
@@ -1106,6 +1289,90 @@ mod windows {
         append(root, request)
     }
 
+    fn lock(
+        offload: &WindowsFlatDirectory,
+    ) -> Result<solstone_core_journal_io::locking::BoundParentLock, LedgerWriteRefusal> {
+        acquire_existing_parent_lock_bound(
+            offload,
+            OsStr::new("ledger.lock"),
+            Duration::ZERO,
+            Duration::from_millis(1),
+        )
+        .map_err(|e| match e {
+            ExistingParentLockError::Timeout(_) => LedgerWriteRefusal::Busy,
+            other => io_refusal(other),
+        })
+    }
+
+    /// Settle one day's unfinished last line under the record's own lock.
+    pub(super) fn settle(root: &Arc<JournalRoot>, day: &str) -> Result<(), LedgerWriteRefusal> {
+        root.revalidate_canonical_binding().map_err(io_refusal)?;
+        // The folder is there already; settling never makes one.
+        let folder = root.canonical_path().join("health/offload");
+        let health = open_windows_flat_directory_bound(
+            root.as_ref(),
+            OsStr::new("health"),
+            root.canonical_path(),
+        )
+        .map_err(io_refusal)?
+        .ok_or(LedgerWriteRefusal::Changed)?;
+        let offload = open_windows_flat_directory_bound(
+            &health,
+            OsStr::new("offload"),
+            &root.canonical_path().join("health"),
+        )
+        .map_err(io_refusal)?
+        .ok_or(LedgerWriteRefusal::Changed)?;
+        let _lock = lock(&offload)?;
+        offload.revalidate_bound().map_err(io_refusal)?;
+        let name = format!("{day}.jsonl");
+        let name = OsStr::new(&name);
+        let bytes = read_windows_observed_file_bounded(&offload, name, usize::MAX)
+            .map_err(io_refusal)?
+            .ok_or(LedgerWriteRefusal::Changed)?
+            .bytes;
+        let Some(start) = plan::unfinished(day, &bytes) else {
+            return Ok(());
+        };
+        // Its sharing mode keeps any other writer or replacement out until it closes.
+        let mut file = create_or_open_windows_append_file_bound(&offload, name, &folder)
+            .map_err(io_refusal)?;
+        let mut current = Vec::new();
+        file.read_to_end(&mut current).map_err(io_refusal)?;
+        if current != bytes {
+            return Err(LedgerWriteRefusal::Changed);
+        }
+        let copy = write_bytes_exclusive_bound_detailed(
+            &offload,
+            OsStr::new(&set_aside::name(day)),
+            &bytes[start..],
+            0o600,
+        )
+        .map_err(io_refusal)?;
+        if !matches!(copy.final_name, FinalNameConfirmation::Confirmed { .. }) {
+            return Err(io_refusal(format!("the set-aside copy: {copy:?}")));
+        }
+        offload.revalidate_bound().map_err(io_refusal)?;
+        let mut expected = bytes.clone();
+        if plan::finishes(root, day, &bytes, start) {
+            expected.push(b'\n');
+            file.seek(SeekFrom::End(0))
+                .and_then(|_| file.write_all(b"\n"))
+                .map_err(io_refusal)?;
+        } else {
+            expected.truncate(start);
+            file.set_len(start as u64).map_err(io_refusal)?;
+        }
+        file.sync_all().map_err(io_refusal)?;
+        file.seek(SeekFrom::Start(0)).map_err(io_refusal)?;
+        let mut settled = Vec::new();
+        file.read_to_end(&mut settled).map_err(io_refusal)?;
+        if settled != expected {
+            return Err(LedgerWriteRefusal::Changed);
+        }
+        offload.revalidate_bound().map_err(io_refusal)
+    }
+
     fn append(
         root: &Arc<JournalRoot>,
         request: Request,
@@ -1133,16 +1400,7 @@ mod windows {
             return Err(LedgerWriteRefusal::Changed);
         }
 
-        let _lock = acquire_existing_parent_lock_bound(
-            &offload,
-            OsStr::new("ledger.lock"),
-            Duration::ZERO,
-            Duration::from_millis(1),
-        )
-        .map_err(|e| match e {
-            ExistingParentLockError::Timeout(_) => LedgerWriteRefusal::Busy,
-            other => io_refusal(other),
-        })?;
+        let _lock = lock(&offload)?;
 
         offload.revalidate_bound().map_err(io_refusal)?;
         let name = format!("{}.jsonl", request.target.day);

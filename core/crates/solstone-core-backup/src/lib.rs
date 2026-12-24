@@ -40,6 +40,7 @@ pub mod ios_native;
 #[doc(hidden)]
 pub mod ios_repository;
 mod keys;
+pub mod lock_wait;
 mod merge;
 #[cfg(target_os = "macos")]
 pub mod owned_creator;

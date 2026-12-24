@@ -311,6 +311,7 @@ fn execute(
         );
     }
     let (ticket, root, budget, clock) = begin.into_parts();
+    solstone_core_offload::ledger::settle_unfinished_lines(&root);
     let (input, custody) = match OwnedArchivePreparationInput::capture(root, budget, clock) {
         Ok(pair) => pair,
         Err(failure) => {

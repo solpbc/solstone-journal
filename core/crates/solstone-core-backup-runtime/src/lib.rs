@@ -64,9 +64,7 @@ pub use windows_tool::verify_package_and_get_tool;
 pub use destination::{DestinationStatus, validate_destination};
 #[cfg(any(test, feature = "test-hooks", feature = "test-support"))]
 pub use destination_admission::with_forced_admission_failure;
-pub use destination_admission::{
-    AdmittedDestination, DestinationAdmissionError, admit_restore_destination,
-};
+pub use destination_admission::{AdmittedDestination, DestinationAdmissionError};
 pub use destination_edit::{
     DestinationChange, DestinationEditRefusal, EditConfirmations, destination_change,
     edit_destination,
@@ -115,7 +113,7 @@ pub use resolve::{
     ResolvedResticInvocation, ResolvedTools, resolve_operational_tools, resolve_rclone_member,
     resolve_restic_member, resolve_tools,
 };
-pub use restore::{RestoreDraft, RestoreOutcome, publish_restore_outcome, restore_journal};
+pub use restore::{RestoreDraft, RestoreOutcome, publish_restore_outcome};
 pub use rotation::{RotationResult, rotate_recovery_key};
 #[cfg(all(unix, feature = "test-hooks"))]
 pub use rotation::{arm_rotation_parent_sync_fault, rotation_parent_sync_fault_observation};

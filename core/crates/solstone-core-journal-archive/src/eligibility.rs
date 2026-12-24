@@ -29,7 +29,7 @@ use solstone_core_format::segment::segment_key;
 use solstone_core_journal_config::{owner_zone, read_journal_config};
 use solstone_core_journal_io::is_day_key;
 use solstone_core_journal_io::paths::SegmentLayout;
-use solstone_core_offload::ledger::catalog_journal;
+use solstone_core_offload::ledger::{catalog_journal, had_a_line_cut};
 use solstone_core_retention::content::{
     ClosedHandlerSet, ContentName, HandlerRegistry, JournalMedia, MediaClassifier,
 };
@@ -300,7 +300,8 @@ pub fn summarize_offload_catalog(
 ) -> OffloadCatalogCounts {
     let catalog = catalog_journal(journal);
     let mut counts = OffloadCatalogCounts {
-        degraded: catalog.degraded(),
+        // A line cut from the record may have named something the counts leave out.
+        degraded: catalog.degraded() || had_a_line_cut(journal),
         ..OffloadCatalogCounts::default()
     };
     for day in &catalog.days {
@@ -758,6 +759,10 @@ mod tests {
         assert_eq!(b.already_offloaded.files, 1);
         assert_eq!(b.already_offloaded.bytes, 50_000);
         assert!(!b.already_offloaded.degraded);
+
+        // A line was once cut from the record, and may have named something.
+        journal.write("health/offload/20261120.wedged-1-cut.txt", b"{");
+        assert!(summarize_offload_catalog(journal.path(), None, |_| false).degraded);
     }
 
     #[test]

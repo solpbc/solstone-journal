@@ -205,6 +205,18 @@
     return t('journal.window.sources.source.or.date.unit.label.other');
   }
 
+  // Each kind a device's own capture sent lately, with its own time, or null when
+  // the journal doesn't say.
+  function recentKinds(row) {
+    return row && row.carried_recently && typeof row.carried_recently === 'object' ? row.carried_recently : null;
+  }
+
+  // Whether what is listed for a device looks back only so far.
+  function listsRecentKinds(client) {
+    const rows = (client && client.source_delivery) || {};
+    return OWN_CAPTURE_KEYS.some((k) => recentKinds(rows[k]) !== null);
+  }
+
   function sourceBadges(client) {
     const rows = client && client.source_delivery && typeof client.source_delivery === 'object'
       ? client.source_delivery
@@ -217,6 +229,7 @@
       let bestMs = null;
       let attention = false;
       let rejection = null;
+      let sent = false;
       const consider = (row) => {
         if (!row || typeof row !== 'object') return;
         const ms = parseMs(row.last_accepted_ingest_at);
@@ -233,12 +246,15 @@
       if (spec.carried) {
         OWN_CAPTURE_KEYS.forEach((k) => {
           const row = rows[k];
-          if (row && Array.isArray(row.carried) && row.carried.indexOf(spec.carried) !== -1) {
-            consider(row);
-          }
+          const latest = Boolean(row && Array.isArray(row.carried) && row.carried.indexOf(spec.carried) !== -1);
+          const recent = recentKinds(row);
+          if (recent ? !(spec.carried in recent) : !latest) return;
+          sent = true;
+          // The row's own time and state are its latest upload's.
+          consider(latest ? row : { last_accepted_ingest_at: recent[spec.carried] });
         });
       }
-      if (bestMs !== null || attention) {
+      if (bestMs !== null || attention || sent) {
         out.push({
           key: spec.keys[0],
           label: spec.label,
@@ -298,23 +314,6 @@
     return Number(n);
   }
 
-  function localizedMonths() {
-    return [
-      t('journal.window.sources.months.label.january'),
-      t('journal.window.sources.months.label.february'),
-      t('journal.window.sources.months.label.march'),
-      t('journal.window.sources.months.label.april'),
-      t('journal.window.sources.months.label.may'),
-      t('journal.window.sources.months.label.june'),
-      t('journal.window.sources.months.label.july'),
-      t('journal.window.sources.months.label.august'),
-      t('journal.window.sources.months.label.september'),
-      t('journal.window.sources.months.label.october'),
-      t('journal.window.sources.months.label.november'),
-      t('journal.window.sources.months.label.december'),
-    ];
-  }
-
   function ymdInZone(ms, timeZone) {
     const fmtOpts = { year: 'numeric', month: '2-digit', day: '2-digit' };
     if (timeZone) fmtOpts.timeZone = timeZone;
@@ -358,18 +357,7 @@
     if (thenDay.y === prev.y && thenDay.m === prev.m && thenDay.d === prev.d) {
       return t('journal.window.date.yesterday');
     }
-    try {
-      const fmtOpts = thenDay.y === nowDay.y
-        ? { month: 'long', day: 'numeric' }
-        : { month: 'long', day: 'numeric', year: 'numeric' };
-      if (tz) fmtOpts.timeZone = tz;
-      return new Intl.DateTimeFormat(formatLocale(), fmtOpts).format(new Date(then));
-    } catch (_) {
-      const months = localizedMonths();
-      const month = months[thenDay.m - 1] || '';
-      if (thenDay.y === nowDay.y) return month + ' ' + thenDay.d;
-      return month + ' ' + thenDay.d + ', ' + thenDay.y;
-    }
+    return formatExplicitDate(then, tz);
   }
 
   function formatExplicitDate(value, timeZone) {
@@ -410,10 +398,8 @@
     const elapsed = effectiveCaptureElapsedMs(client, nowMs);
     if (elapsed === null) return t('journal.window.network.delivery.earlier');
     if (elapsed < 60000) return t('journal.window.network.delivery.adding');
-    if (typeof global.relativeTime === 'function') {
-      return global.relativeTime(elapsed, 'journal.window.network.delivery.elapsed');
-    }
-    return t('journal.window.network.delivery.earlier');
+    const now = Number.isFinite(nowMs) ? nowMs : Date.now();
+    return t('journal.window.health.device.activity.last.added', [['age', formatRelativeAgo(now - elapsed, now)]]);
   }
 
   function deliveryTone(client, nowMs) {
@@ -619,6 +605,7 @@
     isCliNoCapture,
     sourceDisplayLabel,
     sourceBadges,
+    listsRecentKinds,
     attentionSources,
     formatRelativeAgo,
     formatExplicitDate,

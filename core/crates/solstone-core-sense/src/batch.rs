@@ -526,6 +526,24 @@ pub fn scan_unprocessed(
     stream_filter: Option<&str>,
     modality_filter: Option<ReprocessKind>,
 ) -> Result<Vec<BatchWork>, BatchError> {
+    scan_with_executor(
+        journal,
+        day_dir,
+        segment_filter,
+        stream_filter,
+        modality_filter,
+        None,
+    )
+}
+
+fn scan_with_executor(
+    journal: &Path,
+    day_dir: &Path,
+    segment_filter: Option<&str>,
+    stream_filter: Option<&str>,
+    modality_filter: Option<ReprocessKind>,
+    executor: Option<&dyn SenseExecutor>,
+) -> Result<Vec<BatchWork>, BatchError> {
     let mut work = Vec::new();
     for segment in iter_segments(journal, PathOrDay::Directory(day_dir))? {
         if stream_filter.is_some_and(|value| !segment.stream().matches(value)) {
@@ -569,6 +587,7 @@ pub fn scan_unprocessed(
                 .into_iter()
                 .chain(pending.waiting)
                 .chain(pending.needs_cleanup)
+                .filter(|item| executor.is_none_or(|host| host.admit_attachment(item)))
             {
                 if modality_filter == Some(ReprocessKind::Image)
                     && !matches!(
@@ -1175,11 +1194,21 @@ pub fn run_batch_with_executor(
                 day: request.day.clone(),
             }
         })?;
-    process_day_with_dispatcher(
+    let deadline = timeout.map(BatchDeadline::new);
+    check_deadline(deadline)?;
+    let work = scan_with_executor(
+        journal,
+        &journal.join("chronicle").join(&request.day),
+        request.segment.as_deref(),
+        request.stream.as_deref(),
+        None,
+        Some(executor.as_ref()),
+    )?;
+    process_work_with_dispatcher(
         None,
         journal,
         request,
-        None,
+        work,
         |outbound, describe_workers| {
             SenseDispatcher::new_batch_with_executor(
                 journal.to_path_buf(),
@@ -1192,7 +1221,7 @@ pub fn run_batch_with_executor(
                 marker_policy,
             )
         },
-        timeout.map(BatchDeadline::new),
+        deadline,
     )
 }
 

@@ -1263,6 +1263,29 @@
     else if (state.zoom === 'months') renderMonths();
     else if (state.zoom === 'weeks') renderWeeks();
     else renderDays();
+    placePanel();
+  }
+
+  // The calendar opens inward from the control's right edge, which suits a
+  // control at the right of the page. Where that would leave the page, it opens
+  // from the left edge instead, and it always stays clear of the rail and of
+  // both sides of the window.
+  function placePanel() {
+    const page = document.querySelector('#main-content')?.getBoundingClientRect();
+    if (!state.open || !state.popover || !page) return;
+    const { style } = state.popover;
+    style.left = style.right = '';
+    const root = state.root.getBoundingClientRect();
+    const control = state.root.querySelector('.date-nav-content__bar').getBoundingClientRect();
+    const { width } = state.popover.getBoundingClientRect();
+    const gap = 8;
+    const first = Math.max(page.left, 0) + gap;
+    const last = Math.min(page.right, document.documentElement.clientWidth) - gap - width;
+    const opened = root.right - width;
+    if (opened >= first && opened <= last) return;
+    const left = opened < first ? control.left : opened;
+    style.right = 'auto';
+    style.left = `${Math.max(first, Math.min(left, last)) - root.left}px`;
   }
 
   function focusableCells() {
@@ -1477,6 +1500,7 @@
     state.root.addEventListener('click', handleRootClick, { signal: mountAbort.signal });
     state.root.addEventListener('keydown', handleGridKeydown, { signal: mountAbort.signal });
     document.addEventListener('click', handleDocumentClick, { signal: mountAbort.signal });
+    window.addEventListener('resize', placePanel, { signal: mountAbort.signal });
     listenForCalendarChanges(mountAbort.signal);
     fetchIndex(true).then(() => {
       updateLabels();

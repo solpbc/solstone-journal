@@ -254,10 +254,6 @@ journal.window.health.device.capture.idle = { $seconds_quantity ->
        *[other] im Leerlauf: { $seconds } s
     }
 
-journal.window.health.device.capture.offline.adding = { $device } fügt deinem Journal Daten hinzu. derzeit meldet es keine Live-Details.
-
-journal.window.health.device.capture.offline.last.added = { $device } hat deinem Journal { $age } Daten hinzugefügt. derzeit meldet es keine Live-Details.
-
 journal.window.health.device.delivery.last.known = zuletzt bekannt: { $status }
 
 journal.window.health.device.delivery.unavailable = der Zustellungsstatus konnte nicht geprüft werden.
@@ -328,8 +324,6 @@ journal.window.health.device.upload.unknown.source.since = { $source }: ein Uplo
 
 journal.window.health.disclosure.label.inspection.details = Details der Prüfung
 
-journal.window.health.disclosure.label.review.items.on.hold = zurückgehaltene Elemente prüfen
-
 journal.window.health.errors.advice.import = der Import ist nicht gelungen. prüfe die Quelldatei und versuch es erneut, oder { $log_link_start }Protokolle des Dateiimports anzeigen{ $log_link_end }.
 
 journal.window.health.errors.advice.import.stage = der Import ist bei { $stage } nicht gelungen. prüfe die Quelldatei und versuch es erneut, oder { $log_link_start }Protokolle des Dateiimports anzeigen{ $log_link_end }.
@@ -397,8 +391,6 @@ journal.window.health.glance.glance.devices.delivery.from.some.of.your.devices =
 
 journal.window.health.glance.glance.devices.your.devices.delivery.status.is.unavailable = der Zustellungsstatus deiner Geräte ist gerade nicht verfügbar.
 
-journal.window.health.glance.glance.ok.the.journal.s.live.services.and = die Live-Dienste und die Verarbeitung des Journals funktionieren.
-
 journal.window.health.glance.glance.services.the.journal.s.services.couldn.t = die Dienste des Journals konnten nicht erreicht werden. prüfe, ob dein Journal läuft.
 
 journal.window.health.glance.glance.work.queued.work.status.is.unavailable.right = der Status der Arbeit in der Warteschlange ist gerade nicht verfügbar.
@@ -446,10 +438,6 @@ journal.window.health.history.cost.consent = für { $recordings } ältere Segmen
 
 
 journal.window.health.history.rate.hourly = etwa { $rate } pro Stunde
-
-journal.window.health.history.summary.current = { $metrics }. bis { $through_day }; heute und gestern werden getrennt aufgeführt.
-
-journal.window.health.history.summary.stale = zuletzt geprüft: { $metrics }. bis { $through_day }; heute und gestern werden getrennt aufgeführt.
 
 journal.window.health.importer.open.import = Import öffnen
 
@@ -4953,10 +4941,6 @@ journal.window.transcripts.social.trash.note = auf Bluesky und in deinem Konto �
 journal.window.health.work.hold.summary.all = { $quantity ->
     [one] { $total } zurückgestelltes Element in deinem ganzen Journal.
    *[other] { $total } zurückgestellte Elemente in deinem ganzen Journal.
-}
-journal.window.health.work.hold.summary.retryable = { $total_quantity ->
-    [one] { $total } zurückgestelltes Element in deinem ganzen Journal · erneut versuchbar: { $retryable }.
-   *[other] { $total } zurückgestellte Elemente in deinem ganzen Journal · erneut versuchbar: { $retryable }.
 }
 journal.window.health.work.inspection.unreadable = { $quantity ->
     [one] { $checked } von { $total } Tag geprüft ({ $range }). { $unreadable_quantity ->

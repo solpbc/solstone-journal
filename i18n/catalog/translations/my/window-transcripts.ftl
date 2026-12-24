@@ -238,10 +238,6 @@ journal.window.health.device.capture.idle = { $seconds_quantity ->
        *[other] အသုံးမပြုသည်မှာ { $seconds } စက္ကန့်
     }
 
-journal.window.health.device.capture.offline.adding = { $device } မှ ဂျာနယ်ထဲသို့ ထည့်နေသည်။ လတ်တလော အသေးစိတ် အချက်အလက် ပို့မထားပါ။
-
-journal.window.health.device.capture.offline.last.added = { $device } မှ ဂျာနယ်ထဲသို့ နောက်ဆုံး ထည့်ခဲ့သည်မှာ { $age } ဖြစ်သည်။ လတ်တလော အသေးစိတ် အချက်အလက် ပို့မထားပါ။
-
 journal.window.health.device.delivery.last.known = နောက်ဆုံး သိရသည့် အခြေအနေ: { $status }
 
 journal.window.health.device.delivery.unavailable = ပေးပို့မှု အခြေအနေကို စစ်၍မရပါ။
@@ -299,8 +295,6 @@ journal.window.health.device.upload.unknown.source = { $source }: ပေးပ�
 journal.window.health.device.upload.unknown.source.since = { $source }: { $day } မှစ၍ ပေးပို့မှုတစ်ခုကို လက်မခံခဲ့ပါ
 
 journal.window.health.disclosure.label.inspection.details = စစ်ဆေးမှု အသေးစိတ်
-
-journal.window.health.disclosure.label.review.items.on.hold = ဆိုင်းငံ့ထားသည့် အရာများကို ပြန်စစ်
 
 journal.window.health.errors.advice.import = ထည့်သွင်း၍မရပါ။ မူရင်းဖိုင်ကို စစ်ပြီး ထပ်စမ်းပါ၊ သို့မဟုတ် { $log_link_start }ဖိုင်ထည့်သွင်းမှု လုပ်ဆောင်မှုမှတ်တမ်းများကို ကြည့်ပါ{ $log_link_end }။
 
@@ -364,8 +358,6 @@ journal.window.health.glance.glance.devices.delivery.from.some.of.your.devices =
 
 journal.window.health.glance.glance.devices.your.devices.delivery.status.is.unavailable = စက်များ၏ ပေးပို့မှု အခြေအနေကို ယခု မရနိုင်ပါ။
 
-journal.window.health.glance.glance.ok.the.journal.s.live.services.and = ဂျာနယ်၏ ဝန်ဆောင်မှုများနှင့် စီမံလုပ်ဆောင်မှု ပုံမှန် လည်ပတ်နေသည်။
-
 journal.window.health.glance.glance.services.the.journal.s.services.couldn.t = ဂျာနယ်၏ ဝန်ဆောင်မှုများကို ဆက်သွယ်၍မရပါ။ ဂျာနယ် လည်ပတ်နေကြောင်း စစ်ဆေးပါ။
 
 journal.window.health.glance.glance.work.queued.work.status.is.unavailable.right = တန်းစီ စောင့်နေသည့် အလုပ်များ၏ အခြေအနေကို ယခု မရနိုင်ပါ။
@@ -410,10 +402,6 @@ journal.window.health.history.cost.consent = ယခင် အပိုင်း 
 
 
 journal.window.health.history.rate.hourly = တစ်နာရီလျှင် { $rate } ခန့်
-
-journal.window.health.history.summary.current = { $metrics }။ { $through_day } အထိ ဖြစ်သည်။ ယနေ့နှင့် မနေ့ကကို သီးခြားပြထားသည်။
-
-journal.window.health.history.summary.stale = နောက်ဆုံး စစ်ဆေးချက်: { $metrics }။ { $through_day } အထိ ဖြစ်သည်။ ယနေ့နှင့် မနေ့ကကို သီးခြားပြထားသည်။
 
 journal.window.health.importer.open.import = ထည့်သွင်းထားသည့်အရာ ဖွင့်
 
@@ -4544,9 +4532,6 @@ journal.window.transcripts.social.filter.reactions = တုံ့ပြန်မ
 journal.window.transcripts.social.trash.note = Bluesky သို့မဟုတ် သင့်အကောင့်တွင် မည်သည့်အရာမျှ မပြောင်းလဲပါ။ ဖယ်ရှားလိုက်သည့် အရာများသည် အပြီးဖျက်ပြီးနောက်တွင်ပင် နောက်တစ်ကြိမ် ထပ်တူညှိသည့်အခါ ပြန်မပေါ်ပါ။
 journal.window.health.work.hold.summary.all = { $quantity ->
     *[other] သင့်ဂျာနယ်တစ်ဝှမ်းတွင် အရာ { $total } ခု ဆိုင်းထားသည်။
-}
-journal.window.health.work.hold.summary.retryable = { $total_quantity ->
-    *[other] သင့်ဂျာနယ်တစ်ဝှမ်းတွင် အရာ { $total } ခု ဆိုင်းထားသည် · { $retryable } ခုကို ထပ်စမ်းနိုင်သည်။
 }
 journal.window.health.work.inspection.unreadable = { $quantity ->
     *[other] ရက် { $total } ရက်အနက် { $checked } ရက် စစ်ဆေးပြီး ({ $range })။ { $unreadable_quantity ->

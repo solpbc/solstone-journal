@@ -73,7 +73,6 @@ impl ArchivePredecessorCapture {
 
 pub struct ArchiveWriterObservation {
     pub ordinal: u64,
-    pub requested_argv: Vec<OsString>,
     pub sources: Vec<ArchiveWriterSourceObservation>,
     pub effects: DirectArchiveEffects,
 }
@@ -596,16 +595,15 @@ fn writer_invocation(
 /// Only the selected files are archive inputs; their parent also holds the
 /// child's temporary packs on Android and must never become an input itself.
 #[cfg(not(target_os = "ios"))]
-fn creator_argv(sources: &[ArchiveSource<'_>]) -> Vec<OsString> {
+fn creator_argv(sources: &[ArchiveSource<'_>], timeout: Duration) -> Vec<OsString> {
     let mut argv = vec![
         "backup".into(),
         "--force".into(),
         "--no-cache".into(),
         "--tag".into(),
         super::OFFLOAD_ARCHIVE_TAG.into(),
-        "--retry-lock".into(),
-        super::REPOSITORY_RETRY_LOCK.into(),
     ];
+    argv.extend(crate::lock_wait::retry_lock(timeout).map(Into::into));
     argv.extend(
         sources
             .iter()
@@ -975,7 +973,6 @@ impl OwnedArchiveCreator {
         &mut self,
         sources: &[ArchiveSource<'_>],
     ) -> Result<DirectArchiveSnapshot, DirectArchiveFailure> {
-        let argv = creator_argv(sources);
         let facts = sources
             .iter()
             .filter_map(|source| {
@@ -1015,7 +1012,6 @@ impl OwnedArchiveCreator {
             };
             custody.capture.archives.push(ArchiveWriterObservation {
                 ordinal,
-                requested_argv: argv.clone(),
                 sources: facts,
                 effects: DirectArchiveEffects::NotAttempted,
             });
@@ -1023,7 +1019,7 @@ impl OwnedArchiveCreator {
         };
         let mut effects = DirectArchiveEffects::NotAttempted;
         let mut diagnostic = None;
-        let result = self.archive_inner(sources, argv, index, &mut effects, &mut diagnostic);
+        let result = self.archive_inner(sources, index, &mut effects, &mut diagnostic);
         if let Some(custody) = self.read.read.execution.borrow_mut().predecessor.as_mut() {
             custody.capture.archives[index].effects = effects.clone();
             if let Err(reason) = result {
@@ -1040,7 +1036,6 @@ impl OwnedArchiveCreator {
     fn archive_inner(
         &mut self,
         _: &[ArchiveSource<'_>],
-        _: Vec<OsString>,
         _: usize,
         _: &mut DirectArchiveEffects,
         _: &mut Option<ArchiveCommandDiagnostic>,
@@ -1051,7 +1046,6 @@ impl OwnedArchiveCreator {
     fn archive_inner(
         &mut self,
         sources: &[ArchiveSource<'_>],
-        argv: Vec<OsString>,
         index: usize,
         effects: &mut DirectArchiveEffects,
         _diagnostic: &mut Option<ArchiveCommandDiagnostic>,
@@ -1106,7 +1100,11 @@ impl OwnedArchiveCreator {
                 .predecessor
                 .as_ref()
                 .ok_or(ReadbackError::Unsupported)?;
-            writer_invocation(&custody.capture.write, &self.read.read.env, argv)
+            writer_invocation(
+                &custody.capture.write,
+                &self.read.read.env,
+                creator_argv(sources, timeout),
+            )
         };
         let cancel = self.prepared_operation().budget().cancellation();
         let executor = Arc::clone(&self.read.read.executor);
@@ -1167,7 +1165,6 @@ impl OwnedArchiveCreator {
     fn archive_inner(
         &mut self,
         sources: &[ArchiveSource<'_>],
-        argv: Vec<OsString>,
         index: usize,
         effects: &mut DirectArchiveEffects,
         diagnostic: &mut Option<ArchiveCommandDiagnostic>,
@@ -1235,7 +1232,11 @@ impl OwnedArchiveCreator {
                     .capture
                     .revalidate_operated_program(std::path::Path::new(program))?;
             }
-            writer_invocation(&custody.capture.write, &self.read.read.env, argv)
+            writer_invocation(
+                &custody.capture.write,
+                &self.read.read.env,
+                creator_argv(sources, timeout),
+            )
         };
         #[cfg(target_os = "android")]
         let env = android_creator_environment(env, sources);

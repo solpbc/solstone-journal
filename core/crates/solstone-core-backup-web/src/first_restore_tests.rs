@@ -46,13 +46,13 @@ impl crate::PausedRestore for ReceivingPhase {
 }
 
 /// The drain setup uses: it holds the journal until the paused attempt resumes.
-fn setup_drain(retained: &Arc<JournalRoot>) -> crate::init_restore::Drain {
+pub(super) fn setup_drain(retained: &Arc<JournalRoot>) -> crate::init_restore::Drain {
     let retained = retained.clone();
     Box::new(move || pause(&retained))
 }
 
 /// Restore the chosen backup. Setup answers when the restore ends.
-async fn start(fixture: &Fixture) -> (u16, Value) {
+pub(super) async fn start(fixture: &Fixture) -> (u16, Value) {
     let drain = setup_drain(&fixture.retained);
     setup(&fixture.deps, "start", chosen_backup(), drain).await
 }
@@ -73,7 +73,7 @@ fn running(
 }
 
 /// One of setup's restore steps, answered as the page would read it.
-async fn setup(
+pub(super) async fn setup(
     deps: &crate::BackupWebDeps,
     op: &str,
     body: Value,
@@ -110,7 +110,7 @@ async fn settled_view(deps: &crate::BackupWebDeps) -> crate::operation::Operatio
 }
 
 /// An approved sign-in for a hosted restore, handed to its worker.
-async fn approve_hosted_restore(
+pub(super) async fn approve_hosted_restore(
     deps: &crate::BackupWebDeps,
     binding: solstone_core_backup::HostedBinding,
 ) -> crate::operation::Operation {
@@ -137,7 +137,7 @@ impl Drop for Worker {
     }
 }
 
-struct CopyRunner {
+pub(super) struct CopyRunner {
     catalogs: Mutex<std::collections::VecDeque<String>>,
     root: PathBuf,
     copies: AtomicUsize,
@@ -148,6 +148,8 @@ struct CopyRunner {
     check_exit: i32,
     after_copy: Mutex<Option<CopyHold>>,
     tls_hold: Mutex<Option<TlsHold>>,
+    /// Files a whole copy brings besides its own two: path and bytes.
+    pub(super) brings: Mutex<Vec<(&'static str, Vec<u8>)>>,
 }
 
 struct TlsHold {
@@ -248,6 +250,10 @@ impl ToolRunner for CopyRunner {
                         .any(|pair| pair[0] == "--exclude" && pair[1] == "/config/journal.json")
                 );
                 fs::write(target.join("restored-derived"), b"derived bytes")?;
+                for (file, bytes) in self.brings.lock().unwrap().iter() {
+                    fs::create_dir_all(target.join(file).parent().unwrap())?;
+                    fs::write(target.join(file), bytes)?;
+                }
                 Ok(output(0, restore_summary()))
             }
             Some("check") => Ok(output(self.check_exit, "")),
@@ -310,14 +316,14 @@ impl ToolRunner for CopyRunner {
     }
 }
 
-struct Fixture {
+pub(super) struct Fixture {
     worker: Arc<Mutex<Option<Worker>>>,
     _hooks: Option<RecoveryHooks>,
-    root: tempfile::TempDir,
-    retained: Arc<JournalRoot>,
+    pub(super) root: tempfile::TempDir,
+    pub(super) retained: Arc<JournalRoot>,
     package: tempfile::TempDir,
-    deps: crate::BackupWebDeps,
-    runner: Arc<CopyRunner>,
+    pub(super) deps: crate::BackupWebDeps,
+    pub(super) runner: Arc<CopyRunner>,
     pauses: Arc<AtomicUsize>,
     resumes: Arc<AtomicUsize>,
     resume_hold: Arc<Mutex<Option<ResumeHold>>>,
@@ -331,7 +337,7 @@ impl Drop for Fixture {
 }
 
 impl Fixture {
-    fn new(partial: bool, wrong_key: bool, check_exit: i32) -> Self {
+    pub(super) fn new(partial: bool, wrong_key: bool, check_exit: i32) -> Self {
         let root = crate::test_support::root("fresh");
         let retained = Arc::new(JournalRoot::open(root.path()).unwrap());
         let admitted = begin_target_use_bound(retained.clone()).unwrap();
@@ -397,6 +403,7 @@ impl Fixture {
             check_exit,
             after_copy: Mutex::new(None),
             tls_hold: Mutex::new(None),
+            brings: Mutex::default(),
         });
         let (prepared, package) = prepared(root.path().to_owned(), runner.clone());
         let mut deps = crate::BackupWebDeps::with_root(retained.clone()).unwrap();
@@ -418,7 +425,7 @@ impl Fixture {
         }
     }
 
-    async fn stop(&self) {
+    pub(super) async fn stop(&self) {
         let lifetime = self.deps.lifetime();
         lifetime.request_stop();
         let runtime = tokio::runtime::Handle::current();

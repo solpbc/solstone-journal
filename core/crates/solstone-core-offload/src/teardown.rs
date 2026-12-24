@@ -17,6 +17,7 @@ use solstone_core_journal_io::paths::{Segment, SegmentLayout};
 use solstone_core_retention::archive_catalog::read_complete_catalog;
 use solstone_core_segment::{OwnerDeletionState, owner_deletion_state};
 
+use crate::ledger::set_aside;
 use crate::measurement::measure_local_media;
 use crate::restore::owned::discover;
 use crate::status::{CatalogLocalPresence, CatalogMediaObservation, observe_catalog_media};
@@ -159,6 +160,7 @@ pub fn storage_retention_sentence(
 /// Refuses while any active archive witness lacks a same-size local file, so the
 /// backup is never deleted while it may hold the only copy of owner media. The one
 /// exception is media in a segment the owner deleted: restore never brings it back.
+/// A record that a line was cut from can't answer for all it named, so it refuses.
 pub fn read_teardown_coverage(
     root: &Arc<JournalRoot>,
     configuration: &TeardownConfiguration,
@@ -167,12 +169,13 @@ pub fn read_teardown_coverage(
     read_coverage(root, configuration, carrier, false)
 }
 
-/// The settings say that offload ran, or is on, and the record of what it moved
-/// is empty.
+/// The record of what offload moved can't answer for all of it: a line was cut
+/// from it, or the settings say that offload ran, or is on, and it is empty.
 #[cfg(not(target_os = "ios"))]
-fn record_missing(root: &Arc<JournalRoot>, configuration: &TeardownConfiguration) -> bool {
-    offload_recorded(configuration.backup())
-        && read_complete_catalog(root).is_ok_and(|catalog| catalog.days.is_empty())
+fn record_incomplete(root: &Arc<JournalRoot>, configuration: &TeardownConfiguration) -> bool {
+    set_aside::any(root)
+        || offload_recorded(configuration.backup())
+            && read_complete_catalog(root).is_ok_and(|catalog| catalog.days.is_empty())
 }
 
 /// `read_teardown_coverage` for one turn-off. `only_backups` is that its backup
@@ -212,8 +215,11 @@ fn read_coverage(
     }
     // A missing ledger reads as an empty catalog. Once offload has been on, an
     // empty catalog may mean the record was lost rather than that nothing moved.
+    // A line cut from it may have named the only copy of a recording, and so may
+    // one that was lost behind it.
     // Offload has always tagged what it uploads, so a backup without that is proof.
-    if catalog.days.is_empty() && offload_recorded(configuration.backup()) && !only_backups {
+    let empty = catalog.days.is_empty() && offload_recorded(configuration.backup());
+    if (empty || set_aside::any(root)) && !only_backups {
         return Err(TeardownReaderRefusal::CatalogUnavailable);
     }
     let observed = observe_catalog_media(&catalog, &measure_local_media(root.canonical_path()));

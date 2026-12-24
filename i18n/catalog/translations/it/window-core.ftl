@@ -3755,8 +3755,6 @@ journal.window.shared.status.pane.visible.text.under.a.minute = meno di un minut
 
 journal.window.shared.status.pane.visible.text.unknown = sconosciuta
 
-journal.window.shared.status.pane.visible.text.update.status.unknown = stato dell'aggiornamento sconosciuto
-
 journal.window.shared.status.pane.visible.text.view.device.health = vedi lo stato del dispositivo →
 
 journal.window.shared.status.pane.window.explanation.a.device.hasn.t.added.to = un dispositivo non ha aggiunto nulla al tuo diario di recente.

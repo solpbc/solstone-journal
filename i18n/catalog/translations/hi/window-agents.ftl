@@ -1657,36 +1657,6 @@ journal.window.network.delivery.connection.unavailable = कनेक्शन �
 
 journal.window.network.delivery.earlier = पहले जोड़ा गया
 
-journal.window.network.delivery.elapsed.day = { $quantity ->
-        [one] { $count } दिन पहले जोड़ा गया
-       *[other] { $count } दिन पहले जोड़ा गया
-    }
-
-journal.window.network.delivery.elapsed.hour = { $quantity ->
-        [one] { $count } घंटे पहले जोड़ा गया
-       *[other] { $count } घंटे पहले जोड़ा गया
-    }
-
-journal.window.network.delivery.elapsed.minute = { $quantity ->
-        [one] { $count } मिनट पहले जोड़ा गया
-       *[other] { $count } मिनट पहले जोड़ा गया
-    }
-
-journal.window.network.delivery.elapsed.month = { $quantity ->
-        [one] { $count } महीने पहले जोड़ा गया
-       *[other] { $count } महीने पहले जोड़ा गया
-    }
-
-journal.window.network.delivery.elapsed.second = { $quantity ->
-        [one] { $count } सेकंड पहले जोड़ा गया
-       *[other] { $count } सेकंड पहले जोड़ा गया
-    }
-
-journal.window.network.delivery.elapsed.week = { $quantity ->
-        [one] { $count } हफ़्ते पहले जोड़ा गया
-       *[other] { $count } हफ़्ते पहले जोड़ा गया
-    }
-
 journal.window.network.delivery.failing = अपलोड स्वीकार नहीं हुए
 
 journal.window.network.delivery.group.labels.adding.adding.to.your.journal.now = अभी आपके जर्नल में जोड़ा जा रहा है

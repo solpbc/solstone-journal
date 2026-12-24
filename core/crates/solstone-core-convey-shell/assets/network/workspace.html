@@ -56,6 +56,7 @@
         <span class="surface-state-still" data-role="still-working">{{journal.window.network.visible.text.still.working}}</span>
       </div>
     </div>
+    <p id="clientsRecentNote" class="sol-device-card-foot" hidden>{{journal.window.network.device.sources.recent}}</p>
   </section>
 
   <section id="link-reach-selector" class="link-reach-selector" aria-labelledby="link-reach-selector-title" hidden>
@@ -3048,6 +3049,7 @@ solstone-linux setup &lt; pairing-link.txt
 
     function renderClientsIntoList(clients) {
       const dc = deviceCardApi();
+      setHidden(document.getElementById('clientsRecentNote'), !(dc && (clients || []).some(dc.listsRecentKinds)));
       if (!clients || clients.length === 0) {
         clientsList.innerHTML = emptyStateHTML();
         return;
@@ -3255,6 +3257,7 @@ solstone-linux setup &lt; pairing-link.txt
             <a class="device-detail-action-link" href="/app/sources/">${window.JournalI18n.renderHtml('journal.window.network.device.sources.open')}</a>
           </div>
           ${sourcesListHtml}
+          ${dc.listsRecentKinds(client) ? `<p data-device-sources-recent>${window.JournalI18n.renderHtml('journal.window.network.device.sources.recent')}</p>` : ''}
           <p>${escapeHtml(scopeHint)}</p>
         </section>
       `;
@@ -3504,6 +3507,13 @@ solstone-linux setup &lt; pairing-link.txt
       }));
     }
 
+    function refreshSourceTimesInPlace(dc, root, client, nowMs) {
+      if (!dc) return;
+      const times = root.querySelectorAll('.sol-device-source-time');
+      dc.sourceBadges(client).filter((b) => b.lastMs !== null)
+        .forEach((b, i) => setText(times[i], dc.formatRelativeAgo(b.lastMs, nowMs)));
+    }
+
     function refreshListTimesInPlace(clients) {
       const dc = deviceCardApi();
       if (!dc) return;
@@ -3515,6 +3525,7 @@ solstone-linux setup &lt; pairing-link.txt
         if (statusPill) {
           setText(statusPill, dc.deliveryStatusText(client, nowMs));
         }
+        refreshSourceTimesInPlace(dc, card, client, nowMs);
       }
     }
 
@@ -3522,6 +3533,7 @@ solstone-linux setup &lt; pairing-link.txt
       if (!detailBody || !client) return;
       const checkIn = detailBody.querySelector('[data-check-in]');
       if (checkIn) setText(checkIn, window.NetworkRender.checkInLabel(client));
+      refreshSourceTimesInPlace(deviceCardApi(), detailBody, client, Date.now());
     }
 
     // Reads the devices and answers with what the journal lists, drawn unless

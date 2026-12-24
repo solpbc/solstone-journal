@@ -678,9 +678,12 @@ pub fn run_restic<'invocation>(
         timeout,
         pass_fds,
         None,
+        None,
     )
 }
 
+/// The one place that starts restic. `cancellation` stops this one command;
+/// without it, whatever stops `runner` does.
 #[allow(clippy::too_many_arguments)]
 pub(crate) fn run_restic_with_stdin<'invocation>(
     runner: &dyn ToolRunner,
@@ -694,6 +697,7 @@ pub(crate) fn run_restic_with_stdin<'invocation>(
     timeout: Option<Duration>,
     pass_fds: &[PassedHandle<'_>],
     stdin: Option<Vec<u8>>,
+    cancellation: Option<&ArchiveCancellation>,
 ) -> Result<ResticResult, RunnerError> {
     let invocation = restic_path.into();
     #[cfg(target_os = "ios")]
@@ -709,7 +713,7 @@ pub(crate) fn run_restic_with_stdin<'invocation>(
             timeout,
             pass_fds,
             stdin,
-            runner.cancellation(),
+            cancellation.or_else(|| runner.cancellation()),
             runner.ios_restore_target(),
         );
     }
@@ -731,34 +735,23 @@ pub(crate) fn run_restic_with_stdin<'invocation>(
             secrets.push(stripped.to_owned());
         }
     }
-    let mut argv = args.to_vec();
-    if json {
-        argv.push("--json".into());
-    }
-    if let Some(size) = max_repack_size {
-        argv.extend(["--max-repack-size".into(), size.into()]);
-    }
-    // Android app children have no desktop home/cache environment. Restic init
-    // works without a cache, but key and backup operations otherwise fail while
-    // opening one. Keep app execution explicit without inventing an ambient home
-    // or writing an unadmitted cache outside the app's retained authorities.
-    #[cfg(target_os = "android")]
-    if !argv.iter().any(|arg| arg == "--no-cache") {
-        argv.push("--no-cache".into());
-    }
+    let argv = restic_argv(args, json, max_repack_size, cfg!(target_os = "android"));
     guard_argv(&argv, &secrets)?;
-    let output = runner
-        .run(&ToolRequest {
-            program: restic_path.as_os_str().to_os_string(),
-            argv: argv.iter().map(OsString::from).collect(),
-            env,
-            timeout,
-            pass_fds: pass_fds.to_vec(),
-            stdin,
-            #[cfg(windows)]
-            resources: Default::default(),
-        })
-        .map_err(RunnerError::Process)?;
+    let request = ToolRequest {
+        program: restic_path.as_os_str().to_os_string(),
+        argv: argv.iter().map(OsString::from).collect(),
+        env,
+        timeout,
+        pass_fds: pass_fds.to_vec(),
+        stdin,
+        #[cfg(windows)]
+        resources: Default::default(),
+    };
+    let output = match cancellation {
+        Some(cancellation) => runner.run_cancellable(&request, cancellation),
+        None => runner.run(&request),
+    }
+    .map_err(RunnerError::Process)?;
     let stdout = scrub(&String::from_utf8_lossy(&output.stdout), &secrets);
     let stderr = scrub(&String::from_utf8_lossy(&output.stderr), &secrets);
     let parsed = if json && output.returncode != 124 {
@@ -775,99 +768,27 @@ pub(crate) fn run_restic_with_stdin<'invocation>(
     })
 }
 
-#[allow(clippy::too_many_arguments)]
-pub(crate) fn run_restic_with_stdin_cancellable<'invocation>(
-    runner: &dyn ToolRunner,
+/// Android app children have no desktop home/cache environment. Restic init
+/// works without a cache, but key and backup operations otherwise fail while
+/// opening one. Keep app execution explicit without inventing an ambient home
+/// or writing an unadmitted cache outside the app's retained authorities.
+fn restic_argv(
     args: &[String],
-    repository: &str,
-    password: &str,
-    restic_path: impl Into<ResticInvocation<'invocation>>,
-    backend_env: Option<&BTreeMap<String, Option<String>>>,
     json: bool,
     max_repack_size: Option<&str>,
-    timeout: Option<Duration>,
-    pass_fds: &[PassedHandle<'_>],
-    stdin: Option<Vec<u8>>,
-    cancellation: &ArchiveCancellation,
-) -> Result<ResticResult, RunnerError> {
-    let invocation = restic_path.into();
-    #[cfg(target_os = "ios")]
-    if let ResticInvocation::Callable(authority) = invocation {
-        return crate::ios_callable::run(
-            authority,
-            args,
-            repository,
-            password,
-            backend_env,
-            json,
-            max_repack_size,
-            timeout,
-            pass_fds,
-            stdin,
-            Some(cancellation),
-            runner.ios_restore_target(),
-        );
-    }
-    let restic_path = invocation.executable_path().ok_or_else(|| {
-        RunnerError::Process(io::Error::new(
-            io::ErrorKind::Unsupported,
-            "executable backup authority required",
-        ))
-    })?;
-
-    if !is_explicit_program_path(restic_path) {
-        return Err(RunnerError::BareProgram);
-    }
-    let (env, mut secrets) = child_env(repository, password, backend_env);
-    if let Some(ref stdin_bytes) = stdin {
-        let text = String::from_utf8_lossy(stdin_bytes);
-        let stripped = text.strip_suffix('\n').unwrap_or(&text);
-        if !stripped.is_empty() {
-            secrets.push(stripped.to_owned());
-        }
-    }
+    android: bool,
+) -> Vec<String> {
     let mut argv = args.to_vec();
-    // Match ordinary Android restic calls: the app has no ambient HOME cache.
-    #[cfg(target_os = "android")]
-    if !argv.iter().any(|arg| arg == "--no-cache") {
-        argv.push("--no-cache".into());
-    }
     if json {
         argv.push("--json".into());
     }
     if let Some(size) = max_repack_size {
         argv.extend(["--max-repack-size".into(), size.into()]);
     }
-    guard_argv(&argv, &secrets)?;
-    let output = runner
-        .run_cancellable(
-            &ToolRequest {
-                program: restic_path.as_os_str().to_os_string(),
-                argv: argv.iter().map(OsString::from).collect(),
-                env,
-                timeout,
-                pass_fds: pass_fds.to_vec(),
-                stdin,
-                #[cfg(windows)]
-                resources: Default::default(),
-            },
-            cancellation,
-        )
-        .map_err(RunnerError::Process)?;
-    let stdout = scrub(&String::from_utf8_lossy(&output.stdout), &secrets);
-    let stderr = scrub(&String::from_utf8_lossy(&output.stderr), &secrets);
-    let parsed = if json && output.returncode != 124 {
-        parse_json(&stdout)
-    } else {
-        None
-    };
-    Ok(ResticResult {
-        returncode: output.returncode,
-        stdout,
-        stderr,
-        json: parsed,
-        argv,
-    })
+    if android && !argv.iter().any(|arg| arg == "--no-cache") {
+        argv.push("--no-cache".into());
+    }
+    argv
 }
 
 pub fn child_env(
@@ -1221,10 +1142,12 @@ mod tests {
     }
 
     #[test]
-    fn run_restic_scrubs_stdin_secret() {
-        struct SecretEchoFixture;
-        impl ToolRunner for SecretEchoFixture {
-            fn run(&self, request: &ToolRequest) -> io::Result<ToolOutput> {
+    fn secrets_stay_out_of_arguments_and_answers_however_a_command_is_stopped() {
+        #[derive(Default)]
+        struct SecretEchoFixture(std::cell::RefCell<Vec<&'static str>>);
+        impl SecretEchoFixture {
+            fn answer(&self, how: &'static str, request: &ToolRequest) -> ToolOutput {
+                self.0.borrow_mut().push(how);
                 assert_eq!(
                     request.stdin.as_deref(),
                     Some(b"RECOVERY_SECRET\n".as_slice())
@@ -1235,31 +1158,72 @@ mod tests {
                 );
                 assert!(request.pass_fds.is_empty());
                 assert!(!format!("{request:?}").contains("RECOVERY_SECRET"));
-                Ok(ToolOutput {
+                ToolOutput {
                     returncode: 0,
                     stdout: b"hello RECOVERY_SECRET world".to_vec(),
                     stderr: b"RECOVERY_SECRET diagnostic PASSWORD".to_vec(),
-                })
+                }
             }
         }
-        let result = run_restic_with_stdin(
-            &SecretEchoFixture,
-            &["key".into(), "add".into()],
-            "repo",
-            "PASSWORD",
-            Path::new("/fixture/bin/restic"),
-            None,
-            false,
-            None,
-            None,
-            &[],
-            Some(b"RECOVERY_SECRET\n".to_vec()),
-        )
-        .unwrap();
-        assert_eq!(result.stdout, "hello [redacted] world");
-        assert_eq!(result.stderr, "[redacted] diagnostic [redacted]");
-        assert!(!format!("{result:?}").contains("RECOVERY_SECRET"));
-        assert!(!format!("{result:?}").contains("PASSWORD"));
+        impl ToolRunner for SecretEchoFixture {
+            fn run(&self, request: &ToolRequest) -> io::Result<ToolOutput> {
+                Ok(self.answer("run", request))
+            }
+            fn run_cancellable(
+                &self,
+                request: &ToolRequest,
+                _: &ArchiveCancellation,
+            ) -> io::Result<ToolOutput> {
+                Ok(self.answer("run_cancellable", request))
+            }
+        }
+        let stop = ArchiveCancellation::new();
+        for (cancellation, how) in [(None, "run"), (Some(&stop), "run_cancellable")] {
+            let runner = SecretEchoFixture::default();
+            let run = |argument: &str| {
+                run_restic_with_stdin(
+                    &runner,
+                    &["key".into(), argument.into()],
+                    "repo",
+                    "PASSWORD",
+                    Path::new("/fixture/bin/restic"),
+                    None,
+                    false,
+                    None,
+                    None,
+                    &[],
+                    Some(b"RECOVERY_SECRET\n".to_vec()),
+                    cancellation,
+                )
+            };
+            for secret in ["RECOVERY_SECRET", "PASSWORD"] {
+                assert!(matches!(run(secret), Err(RunnerError::SecretInArgv)));
+            }
+            let result = run("add").unwrap();
+            assert_eq!(*runner.0.borrow(), [how]);
+            assert_eq!(result.stdout, "hello [redacted] world");
+            assert_eq!(result.stderr, "[redacted] diagnostic [redacted]");
+            assert!(!format!("{result:?}").contains("RECOVERY_SECRET"));
+            assert!(!format!("{result:?}").contains("PASSWORD"));
+        }
+    }
+
+    #[test]
+    fn android_alone_ends_its_arguments_with_no_cache_once() {
+        let args = |words: &[&str]| words.iter().map(|w| w.to_string()).collect::<Vec<_>>();
+        let prune = args(&["prune"]);
+        assert_eq!(
+            restic_argv(&prune, true, Some("1G"), true),
+            ["prune", "--json", "--max-repack-size", "1G", "--no-cache"]
+        );
+        assert_eq!(
+            restic_argv(&prune, true, Some("1G"), false),
+            ["prune", "--json", "--max-repack-size", "1G"]
+        );
+        assert_eq!(
+            restic_argv(&args(&["cat", "config", "--no-cache"]), true, None, true),
+            ["cat", "config", "--no-cache", "--json"]
+        );
     }
 
     #[cfg(unix)]

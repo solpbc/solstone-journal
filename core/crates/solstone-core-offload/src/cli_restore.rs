@@ -332,6 +332,7 @@ fn run_captured_root(
             error.to_string(),
         ));
     }
+    crate::ledger::settle_unfinished_lines(&root);
     let observed = match observe_obligations(&root) {
         Ok(observed) => observed,
         Err(error) => {
