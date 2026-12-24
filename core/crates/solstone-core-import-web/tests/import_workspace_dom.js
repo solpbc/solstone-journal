@@ -717,7 +717,7 @@ function addZipPage(journal) {
   const storage = new Map();
   const calls = [];
   let items = 0;
-  const page = { importId, next: '20261029_120500', calls, still: true, returns: [], of: kind => calls.filter(call => call.kind === kind) };
+  const page = { importId, next: '20261029_120500', calls, still: true, locks: 0, of: kind => calls.filter(call => call.kind === kind) };
   const context = makeContext({
     AbortController, Uint8Array, importId, onProgress() {},
     crypto: { randomUUID: () => `item-${items += 1}` },
@@ -725,7 +725,7 @@ function addZipPage(journal) {
       crypto: require('node:crypto').webcrypto,
       setTimeout: (run) => { setImmediate(run); return 1; },
       clearTimeout() {},
-      solContinuity: { visit: () => () => page.still },
+      solContinuity: { visit: () => { const at = page.locks; return () => page.still && at === page.locks; } },
       localStorage: {
         getItem: key => storage.get(key) ?? null,
         setItem: (key, value) => storage.set(key, value),
@@ -863,6 +863,22 @@ async function runAddZipWithoutAnAnswer() {
     assert.deepStrictEqual([between.of('commit').length, between.of('look').length], [1, 1]);
   }
 
+  // A lock that came and went while the file was compared: that press was before it, so nothing goes.
+  // The next one goes on from there.
+  const during = addZipPage({ part: page => { page.still = false; } });
+  await assert.rejects(during.add(), /unsettled: not_sent/);
+  during.still = true;
+  const compared = File.prototype.slice;
+  File.prototype.slice = function slice(...args) { during.locks += 1; File.prototype.slice = compared; return compared.apply(this, args); };
+  try { await assert.rejects(during.add(), /unsettled: not_sent/); } finally { File.prototype.slice = compared; }
+  assert.strictEqual(during.of('commit').length, 0, 'nothing is committed for a press before the lock');
+  assert.strictEqual(await during.add(), during.next);
+  assert.deepStrictEqual([during.of('create').length, during.of('part').length, during.of('commit').length], [1, 1, 1]);
+
+  // Cancelled by the owner is told as that, not as a failure.
+  const stopped = addZipPage({ part: page => { vm.runInContext("localBrowserUploads.get('item-1').cancelled = true", page.context); return lost(); } });
+  await assert.rejects(stopped.add(), error => error.cancelled === true);
+
   // The lock comes while the commit is out: it isn't sent again, and nothing is looked for before the PIN.
   let open = null;
   const out = addZipPage({
@@ -878,7 +894,7 @@ async function runAddZipWithoutAnAnswer() {
   vm.runInContext('returnTold()', out.context);
   await adding;
   assert.deepStrictEqual([out.of('commit').length, out.of('look').length, open], [1, 1, out.next]);
-  cases += 11;
+  cases += 13;
 }
 
 async function runQuickSaveFailureReadsOnce() {
