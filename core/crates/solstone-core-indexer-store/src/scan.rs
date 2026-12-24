@@ -3198,13 +3198,15 @@ fn screen_text_file_current(
     if !sqlite_table_exists(conn, "chunk_classification")? {
         return Ok(false);
     }
-    let category: Option<String> = conn
+    // A withheld category is null. The file is classified again, as one with none is.
+    let category = conn
         .query_row(
             "SELECT category FROM chunk_classification WHERE path=?",
             [rel],
-            |row| row.get(0),
+            |row| row.get::<_, Option<String>>(0),
         )
-        .optional()?;
+        .optional()?
+        .flatten();
     Ok(category.as_deref() == Some("screen_text"))
 }
 
@@ -10879,6 +10881,104 @@ not json
 
         drop(conn);
         let _ = std::fs::remove_dir_all(&root);
+    }
+
+    /// The stored category of a screen record and whether a connection can be
+    /// given it.
+    fn screen_text_access(root: &Path, rel: &str) -> (Option<String>, bool) {
+        Connection::open(db_path(root))
+            .unwrap()
+            .query_row(
+                "SELECT category, eligible FROM chunk_classification WHERE path=?",
+                [rel],
+                |row| Ok((row.get(0)?, row.get(1)?)),
+            )
+            .unwrap()
+    }
+
+    #[test]
+    fn a_screen_record_with_no_settled_facet_stays_restricted_and_stops_no_scan() {
+        const WORK: &str = "00000000-0000-4000-8000-000000000001";
+        const HOME: &str = "00000000-0000-4000-8000-000000000002";
+        let rel = "20260914/default/090000_300/talents/screen_text.md";
+        let control = "20260915/default/090000_300/talents/screen_text.md";
+        for case in ["duplicate", "unreadable"] {
+            let root = temp_root(&format!("screen-text-withheld-{case}"));
+            let declare = |name: &str, id: &str| {
+                write(
+                    &root,
+                    &format!("facets/{name}/facet.json"),
+                    &serde_json::json!({"id": id, "title": name}).to_string(),
+                );
+            };
+            if case == "duplicate" {
+                declare("work", WORK);
+                declare("home", WORK);
+            } else {
+                // A folder in its place can't be read as a file on any system.
+                fs::create_dir_all(root.join("facets/work/facet.json")).unwrap();
+            }
+            write(&root, &format!("chronicle/{rel}"), "visible words");
+            write(
+                &root,
+                "chronicle/20260914/default/090000_300/talents/facets.json",
+                r#"[{"facet":"work"}]"#,
+            );
+            write(&root, &format!("chronicle/{control}"), "control words");
+
+            for (pass, full) in [true, true, false, false].into_iter().enumerate() {
+                let report = scan_journal(&root, full)
+                    .unwrap_or_else(|error| panic!("{case} pass {pass}: {error}"));
+                assert_eq!(
+                    screen_text_access(&root, rel),
+                    (None, false),
+                    "{case} {pass}"
+                );
+                assert_eq!(
+                    screen_text_access(&root, control),
+                    (Some("screen_text".to_owned()), true),
+                    "{case} {pass}"
+                );
+                // The control is indexed once. The other is tried every time.
+                assert_eq!(
+                    report.indexed,
+                    if pass == 0 { 2 } else { 1 },
+                    "{case} {pass}"
+                );
+            }
+
+            if case == "duplicate" {
+                declare("home", HOME);
+            } else {
+                fs::remove_dir(root.join("facets/work/facet.json")).unwrap();
+                declare("work", WORK);
+            }
+            scan_journal(&root, false).unwrap();
+            assert_eq!(
+                screen_text_access(&root, rel),
+                (Some("screen_text".to_owned()), true),
+                "{case}"
+            );
+            assert_eq!(scan_journal(&root, false).unwrap().indexed, 0, "{case}");
+            fs::remove_dir_all(root).unwrap();
+        }
+    }
+
+    #[test]
+    fn a_classification_that_cant_be_read_still_fails_the_screen_text_check() {
+        let root = temp_root("screen-text-classification-error");
+        let rel = "20260914/default/090000_300/talents/screen_text.md";
+        write(&root, &format!("chronicle/{rel}"), "visible words");
+        scan_journal(&root, true).unwrap();
+        let conn = Connection::open(db_path(&root)).unwrap();
+        assert!(screen_text_file_current(&conn, &root, rel).unwrap());
+        conn.execute_batch(
+            "DROP TABLE chunk_classification; CREATE TABLE chunk_classification(path TEXT);",
+        )
+        .unwrap();
+        assert!(screen_text_file_current(&conn, &root, rel).is_err());
+        drop(conn);
+        fs::remove_dir_all(root).unwrap();
     }
 
     #[test]
