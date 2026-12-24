@@ -397,8 +397,10 @@ mod current {
         preserve_all: Option<Value>,
     }
 
+    /// Which folder was looked at, not the open folder: one is kept for every
+    /// recording already proposed, and a process may only hold so many open.
     struct CurrentGroupObservation {
-        directory: Arc<MediaDirectory>,
+        identity: MediaIdentity,
         scan: CheckedSegment,
         marks: Vec<Arc<Mark>>,
         layout: SegmentLayout,
@@ -883,7 +885,7 @@ mod current {
             return Ok(None);
         }
         Ok(Some(CurrentGroupObservation {
-            directory,
+            identity: directory.identity(),
             scan,
             marks: marks.to_vec(),
             layout,
@@ -906,13 +908,13 @@ mod current {
         if !decision.eligible.iter().any(matches) {
             return Ok(());
         }
-        group
-            .directory
-            .revalidate()
+        let relative = relative_segment(&first.target, group.layout);
+        let directory = MediaDirectory::open(Arc::clone(root), &relative)
             .map_err(|_| CurrentOffloadRefusalReason::Incomplete)?;
-        let path = root
-            .canonical_path()
-            .join(relative_segment(&first.target, group.layout));
+        if directory.identity() != group.identity {
+            return Err(CurrentOffloadRefusalReason::Incomplete);
+        }
+        let path = root.canonical_path().join(relative);
         let options = LockOptions {
             timeout: Duration::ZERO,
             ..LockOptions::default()
@@ -934,7 +936,7 @@ mod current {
         if claims
             .segment_identity(&path)
             .map_err(|_| CurrentOffloadRefusalReason::Incomplete)?
-            != group.directory.object_identity()
+            != directory.object_identity()
         {
             return Err(CurrentOffloadRefusalReason::Incomplete);
         }
@@ -948,7 +950,7 @@ mod current {
         };
         observation.revalidate(operation)?;
         let scan = scan_segment_bound(
-            &group.directory,
+            &directory,
             &ClosedHandlerSet,
             &JournalMedia,
             MAX_CURRENT_ENTRIES,
@@ -983,8 +985,7 @@ mod current {
         commit
             .revalidate()
             .map_err(|_| CurrentOffloadRefusalReason::Incomplete)?;
-        group
-            .directory
+        directory
             .revalidate()
             .map_err(|_| CurrentOffloadRefusalReason::Incomplete)?;
         Ok(())
@@ -1894,11 +1895,53 @@ pub(crate) mod tests {
         );
     }
 
+    /// Every recording already proposed is looked at before each round. None of
+    /// their folders may still be open once all have been.
+    #[test]
+    #[cfg(all(target_os = "linux", feature = "full-tests"))]
+    fn recordings_already_proposed_are_not_kept_open() {
+        use solstone_core_journal_io::paths::SegmentLayout;
+        let open_with = |others: u32| {
+            let mut fixture = CurrentFixture::new(SegmentLayout::Direct);
+            for other in 0..others {
+                let dir = format!("0{}{:02}00_001", 3 + other / 60, other % 60);
+                let raw = fixture
+                    .journal
+                    .path()
+                    .join("chronicle/20260101")
+                    .join(&dir)
+                    .join("first.webm");
+                fs::create_dir(raw.parent().unwrap()).unwrap();
+                fs::write(&raw, b"other").unwrap();
+                write_eligible_sidecar(&raw);
+                let manifest = format!("manifest-{other}");
+                let offer =
+                    fixture.observe_offer(SegmentLayout::Direct, &dir, &["first.webm"], &manifest);
+                fixture.add_offer(offer);
+            }
+            let journal = fixture.journal.path().to_owned();
+            let open = std::rc::Rc::new(std::cell::Cell::new(0));
+            let seen = std::rc::Rc::clone(&open);
+            let decision = current::with_checkpoint(
+                move |phase, _| {
+                    if phase == current::Checkpoint::BeforeFinish {
+                        seen.set(scripted::open_handles(&journal));
+                    }
+                },
+                || fixture.inspect(&fixture.marks),
+            );
+            assert!(decision.refusals().is_empty(), "{:?}", decision.refusals());
+            assert_eq!(decision.eligible().count(), 3 + others as usize);
+            open.get()
+        };
+        assert_eq!(open_with(10), open_with(2));
+    }
+
     #[test]
     #[cfg(unix)]
     fn current_batch_refuses_post_group_media_and_processing_drift_without_rehash() {
         use std::rc::Rc;
-        for case in 0..4 {
+        for case in 0..5 {
             let fixture =
                 CurrentFixture::new(solstone_core_journal_io::paths::SegmentLayout::Direct);
             let segment = fixture.segment.clone();
@@ -1923,6 +1966,16 @@ pub(crate) mod tests {
                         }
                         2 => fs::write(segment.join("late.webm"), b"new unprocessed sibling")
                             .unwrap(),
+                        // The same files in another folder of the same name.
+                        3 => {
+                            let moved = segment.with_extension("moved");
+                            fs::rename(&segment, &moved).unwrap();
+                            fs::create_dir(&segment).unwrap();
+                            for file in fs::read_dir(&moved).unwrap() {
+                                let file = file.unwrap();
+                                fs::rename(file.path(), segment.join(file.file_name())).unwrap();
+                            }
+                        }
                         _ => fs::remove_file(segment.join("first.jsonl")).unwrap(),
                     }
                 },
