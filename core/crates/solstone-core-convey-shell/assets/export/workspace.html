@@ -1,17 +1,16 @@
 <!-- first-read: /app/export/ -> /app/export/api/state -->
 <!-- view-contract -->
 <style>
-  .export-page { width: min(760px, calc(100% - 32px)); max-width: 760px; margin: 16px auto; padding: 20px 22px 28px; color: var(--ink); background: var(--panel); border: 1px solid var(--hairline); border-radius: var(--radius); }
   .export-page * { box-sizing: border-box; }
-  .export-page h1, .export-page h2, .export-page h3 { font-family: var(--font-display); font-weight: 700; line-height: 1.22; margin: 0; color: var(--ink); }
-  :where(.export-page) p { margin: 0 0 0.75em; }
+  .export-page h2, .export-page h3 { font-family: var(--font-display); font-weight: 700; line-height: 1.22; margin: 0; color: var(--ink); }
+  :where(.export-page) p { max-width: 72ch; margin: 0 0 0.75em; }
   :where(.export-page) p:last-child { margin-bottom: 0; }
   .export-page a:not(.export-btn) { color: var(--orange-text-aa); text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 0.18em; }
   .export-page a:not(.export-btn):hover { text-decoration-thickness: 2px; }
   .export-page a.export-btn, .export-page a.export-btn:hover { text-decoration: none; }
   .export-page :focus-visible { outline: 3px solid var(--focus); outline-offset: 3px; }
   .export-head { display: flex; align-items: center; justify-content: space-between; gap: 10px 14px; flex-wrap: wrap; margin-bottom: 6px; }
-  .export-head h1 { font-size: 24px; }
+  .export-head h1 { margin: 0; }
   .export-lede { font-size: 14.5px; color: var(--ink-soft); line-height: 1.5; max-width: 66ch; margin: 0; }
   .export-faint { color: var(--ink-faint); font-size: 13px; }
   .export-fresh-row { display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap; margin-top: 12px; padding: 8px 12px; border-radius: var(--radius-sm); background: var(--cream); border: 1px solid var(--hairline); font-size: 13.5px; color: var(--ink-soft); font-variant-numeric: tabular-nums; }
@@ -87,8 +86,6 @@
   .export-inline-link { display: inline-flex; align-items: center; min-height: 44px; font-size: 13.5px; font-weight: 600; color: var(--orange-text-aa); text-decoration: underline; text-underline-offset: 0.18em; }
   [hidden] { display: none !important; }
   @media (max-width: 640px) {
-    .export-page { width: auto; margin: 8px; padding: 16px 14px 24px; }
-    .export-head h1 { font-size: 21px; }
     .export-choice { flex-direction: column; gap: 8px; }
     .export-choice-right { text-align: left; padding-left: 29px; }
     .export-choice-tag { max-width: none; }
@@ -100,5 +97,5 @@
     .export-table td:first-child { flex: 1 0 100%; }
   }
 </style>
-<main id="export-root" class="export-page" tabindex="-1" data-arrival-focus="main"></main>
+<main id="export-root" class="page-frame export-page" tabindex="-1" data-arrival-focus="main"></main>
 <script src="/app/export/static/export.js"></script>

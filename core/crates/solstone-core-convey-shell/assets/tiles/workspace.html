@@ -1,14 +1,13 @@
 <!-- first-read: /app/tiles/ -> /app/tiles/api/list -->
 <!-- view-contract -->
 <style>
-  .tiles-page { width: min(760px, calc(100% - 32px)); max-width: 760px; margin: 16px auto; padding: 22px 24px 28px; color: var(--ink); background: var(--panel); border: 1px solid var(--hairline); border-radius: var(--radius); }
   .tiles-page *, .tiles-modal-root * { box-sizing: border-box; }
-  .tiles-page h1, .tiles-page h2, .tiles-page h3, .tiles-modal-card h2 { font-family: var(--font-display); font-weight: 700; line-height: 1.24; margin: 0; color: var(--ink); }
+  .tiles-page h2, .tiles-page h3, .tiles-modal-card h2 { font-family: var(--font-display); font-weight: 700; line-height: 1.24; margin: 0; color: var(--ink); }
   .tiles-page :focus-visible, .tiles-modal-root :focus-visible { outline: 3px solid var(--focus); outline-offset: 2px; }
   .tiles-page [hidden], .tiles-modal-root [hidden] { display: none !important; }
 
   .tiles-head { display: flex; align-items: flex-start; justify-content: space-between; gap: 12px 16px; flex-wrap: wrap; }
-  .tiles-head h1 { font-size: 24px; }
+  .tiles-head h1 { margin: 0; }
   .tiles-lede { margin: 6px 0 0; font-size: 14.5px; color: var(--ink-soft); max-width: 58ch; line-height: 1.5; }
   .tiles-foot { margin: 22px 0 0; font-size: 13px; color: var(--ink-faint); }
   .tiles-loading { margin: 24px 0 0; font-size: 14px; color: var(--ink-soft); }
@@ -120,8 +119,6 @@
   .tiles-card-receipt { flex: 1 0 100%; margin: 6px 0 0; padding: 10px 12px; border-radius: 8px; border: 1px solid var(--danger); background: var(--danger-wash); color: var(--danger); font-size: 13px; line-height: 1.4; }
 
   @media (max-width: 640px) {
-    .tiles-page { width: auto; margin: 8px; padding: 16px 14px 24px; }
-    .tiles-head h1 { font-size: 21px; }
     .tiles-row-main { padding: 13px; }
     .tiles-actions { width: 100%; }
     .tiles-actions .tiles-btn.is-grow { flex: 1 1 auto; }
@@ -134,6 +131,6 @@
     .tiles-actions .tiles-btn.is-icon { padding: 0; flex: 0 0 44px; }
   }
 </style>
-<main id="tiles-root" class="tiles-page" tabindex="-1" data-arrival-focus="main"></main>
+<main id="tiles-root" class="page-frame tiles-page" tabindex="-1" data-arrival-focus="main"></main>
 <div id="tiles-modal-root" class="tiles-modal-root"></div>
 <script src="/app/tiles/static/tiles.js"></script>

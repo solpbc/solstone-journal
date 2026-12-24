@@ -656,7 +656,7 @@
 
     if (phase === 'verifying') {
       const head = el(doc, 'header', 'export-head');
-      head.appendChild(el(doc, 'h1', null, t('journal.window.export.transfer.verifying')));
+      head.appendChild(el(doc, 'h1', 'page-title', t('journal.window.export.transfer.verifying')));
       const track = el(doc, 'div', 'export-prog-track is-ok');
       const fill = el(doc, 'div', 'export-prog-fill');
       fill.style.width = '100%';
@@ -674,7 +674,7 @@
         el(
           doc,
           'h1',
-          null,
+          'page-title',
           t(
             isAppleFiles
               ? 'journal.window.export.transfer.handed.title'
@@ -725,7 +725,7 @@
       const matchingReady =
         ready && nativeState.export_id && ready.export_id === nativeState.export_id ? ready : null;
       const head = el(doc, 'header', 'export-head');
-      head.appendChild(el(doc, 'h1', null, t('journal.window.export.transfer.saved.title')));
+      head.appendChild(el(doc, 'h1', 'page-title', t('journal.window.export.transfer.saved.title')));
       nodes.push(head);
       const ok = el(doc, 'div', 'export-band is-ok');
       ok.setAttribute('role', 'status');
@@ -806,7 +806,7 @@
     if (phase === 'paused') {
       const nodes = [];
       const head = el(doc, 'header', 'export-head');
-      head.appendChild(el(doc, 'h1', null, t('journal.window.export.transfer.paused.title')));
+      head.appendChild(el(doc, 'h1', 'page-title', t('journal.window.export.transfer.paused.title')));
       nodes.push(head);
       nodes.push(
         el(
@@ -868,7 +868,7 @@
         ? 'journal.window.export.transfer.saving.device'
         : 'journal.window.export.transfer.saving.computer';
     const head = el(doc, 'header', 'export-head');
-    head.appendChild(el(doc, 'h1', null, t(headingId)));
+    head.appendChild(el(doc, 'h1', 'page-title', t(headingId)));
     nodes.push(head);
 
     const rateText = formatRate(nativeState.rate_bytes_per_sec);
@@ -994,7 +994,7 @@
         el(
           doc,
           'h1',
-          null,
+          'page-title',
           t(isLight ? 'journal.window.export.preparing.light' : 'journal.window.export.preparing.full')
         )
       );
@@ -1052,7 +1052,7 @@
     if (state && state.status === 'ready' && ready) {
       const isLight = ready.mode === 'without_processed_media';
       const head = el(doc, 'header', 'export-head');
-      head.appendChild(el(doc, 'h1', null, t('journal.window.export.ready.title')));
+      head.appendChild(el(doc, 'h1', 'page-title', t('journal.window.export.ready.title')));
       root.appendChild(head);
 
       const prepared = preparedArgs(ready.created_at);
@@ -1262,7 +1262,7 @@
 
     // 4. Choose & size view (idle / cancelled / failed / discarded).
     const head = el(doc, 'header', 'export-head');
-    head.appendChild(el(doc, 'h1', null, t('journal.window.export.title')));
+    head.appendChild(el(doc, 'h1', 'page-title', t('journal.window.export.title')));
     root.appendChild(head);
     root.appendChild(el(doc, 'p', 'export-lede', t('journal.window.export.subtitle')));
 

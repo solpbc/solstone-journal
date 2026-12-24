@@ -1771,7 +1771,7 @@
 
       const head = el(doc, 'header', 'tiles-head');
       const headText = el(doc, 'div');
-      const h1 = el(doc, 'h1', null, t('journal.window.tiles.heading'));
+      const h1 = el(doc, 'h1', 'page-title', t('journal.window.tiles.heading'));
       h1.setAttribute('data-i18n-key', 'journal.window.tiles.heading');
       headText.appendChild(h1);
       const ledeKey = tileHost() ? 'journal.window.tiles.lede' : 'journal.window.tiles.lede.browser';
