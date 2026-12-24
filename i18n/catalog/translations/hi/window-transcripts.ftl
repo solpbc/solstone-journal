@@ -5362,8 +5362,8 @@ journal.window.health.integrity.facets.leftover.move.confirm.title = { $quantity
     }
 
 journal.window.health.integrity.facets.leftover.move.conflicts = { $quantity ->
-    [one] { $count } गतिविधि फ़ोल्डर में ही रह गई, आम तौर पर इसलिए कि "{ $facet }" में उसी समय की वैसी ही गतिविधि पहले से है। उसे वहीं रहने दें।
-   *[other] { $count } गतिविधियाँ फ़ोल्डर में ही रह गईं, आम तौर पर इसलिए कि "{ $facet }" में उसी समय की वैसी ही गतिविधियाँ पहले से हैं। उन्हें वहीं रहने दें।
+    [one] { $count } गतिविधि फ़ोल्डर में ही रह गई, आम तौर पर इसलिए कि "{ $facet }" में उसी समय की वैसी ही गतिविधि पहले से है। उसे वहीं रहने दिया जा सकता है।
+   *[other] { $count } गतिविधियाँ फ़ोल्डर में ही रह गईं, आम तौर पर इसलिए कि "{ $facet }" में उसी समय की वैसी ही गतिविधियाँ पहले से हैं। उन्हें वहीं रहने दिया जा सकता है।
     }
 
 journal.window.health.integrity.facets.leftover.move.done = { $quantity ->
@@ -5381,7 +5381,7 @@ journal.window.health.integrity.facets.leftover.move.facet.none = आपका �
 
 journal.window.health.integrity.facets.leftover.move.gone = पिछली जाँच के बाद यह फ़ोल्डर बदल गया है। अब इसमें क्या है, यह देखने के लिए फिर जाँचें।
 
-journal.window.health.integrity.facets.leftover.move.hidden = { $day } · छिपा है
+journal.window.health.integrity.facets.leftover.move.hidden = { $day } · छिपी है
 
 journal.window.health.integrity.facets.leftover.move.load.failed = इस फ़ोल्डर की गतिविधियाँ नहीं दिख सकीं। फिर कोशिश करें, और समस्या बनी रहे तो मदद लें।
 

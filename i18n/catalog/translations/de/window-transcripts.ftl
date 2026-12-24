@@ -5198,15 +5198,15 @@ journal.window.transcripts.social.row.repost.author = du hast einen Beitrag von 
 
 journal.window.health.device.capture.offline.adding = { $device } fügt deinem Journal Daten hinzu.
 
-journal.window.health.device.capture.offline.last.added = { $device } hat deinem Journal { $age } Daten hinzugefügt.
+journal.window.health.device.capture.offline.last.added = { $device } hat deinem Journal zuletzt { $age } Daten hinzugefügt.
 
 journal.window.health.disclosure.label.review.items.on.hold = zurückgestellte Elemente prüfen
 
 journal.window.health.history.left.excluded = Importe, zurückgestellte Elemente und die letzte Woche werden nicht gezählt.
 
 journal.window.health.history.left.outputs = { $quantity ->
-    [one] { $count } Tagesausgabe übrig
-   *[other] { $count } Tagesausgaben übrig
+    [one] { $count } Tagesergebnis übrig
+   *[other] { $count } Tagesergebnisse übrig
     }
 
 journal.window.health.history.left.segments = { $quantity ->
@@ -5325,8 +5325,8 @@ journal.window.health.work.hold.summary.aside = { $quantity ->
     }
 
 journal.window.health.work.hold.summary.retryable = { $total_quantity ->
-    [one] { $total } zurückgestelltes Element in deinem ganzen Journal · erneut versuchbar: { $retryable }.
-   *[other] { $total } zurückgestellte Elemente in deinem ganzen Journal · erneut versuchbar: { $retryable }.
+    [one] { $total } zurückgestelltes Element in deinem ganzen Journal · erneuter Versuch möglich: { $retryable }.
+   *[other] { $total } zurückgestellte Elemente in deinem ganzen Journal · erneuter Versuch möglich: { $retryable }.
     }
 
 journal.window.speakers.who.voice.changed = die Liste der Stimmen hat sich geändert, seit du diese Stimme geöffnet hast. schau unter "unbenannte Stimmen" nach.

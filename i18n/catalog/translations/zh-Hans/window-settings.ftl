@@ -7625,9 +7625,9 @@ journal.window.settings.facet.receipt.erase.when = { $when ->
     }
 
 journal.window.settings.garmin.runs.receipt.moved.erases.when = { $when ->
-    [today] 已将该次 { $garmin } 同步运行移到回收站。除非你恢复，否则今天抹掉。
-    [tomorrow] 已将该次 { $garmin } 同步运行移到回收站。除非你恢复，否则明天抹掉。
-   *[date] 已将该次 { $garmin } 同步运行移到回收站。除非你恢复，否则将于 { $erase_day } 抹掉。
+    [today] 已将该次 { $garmin } 同步记录移到回收站。除非你恢复，否则今天抹掉。
+    [tomorrow] 已将该次 { $garmin } 同步记录移到回收站。除非你恢复，否则明天抹掉。
+   *[date] 已将该次 { $garmin } 同步记录移到回收站。除非你恢复，否则将于 { $erase_day } 抹掉。
     }
 
 journal.window.settings.removal.history.event.trashed.by.update = 由更新移到回收站

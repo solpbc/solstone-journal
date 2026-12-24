@@ -4303,13 +4303,13 @@ journal.window.entities.faces.self.meeting.alt = uma foto de perfil de uma reuni
 
 journal.window.entities.faces.self.not.them = não sou eu
 
-journal.window.entities.faces.self.photo.alt = uma foto de perfil de uma foto em { $day } que pode ser você
+journal.window.entities.faces.self.photo.alt = uma foto de perfil tirada de uma foto em { $day } que pode ser você
 
 journal.window.entities.faces.self.possible.lede = estas fotos de perfil das suas reuniões podem ser você. nenhuma é usada até você escolher uma.
 
 journal.window.entities.faces.self.possible.lede.photos = estas fotos de perfil das suas reuniões ou fotos podem ser você. nenhuma é usada até você escolher uma.
 
-journal.window.entities.faces.self.possible.lede.photos.only = estas fotos de perfil das suas fotos podem ser você. nenhuma é usada até você escolher uma.
+journal.window.entities.faces.self.possible.lede.photos.only = estas fotos de perfil tiradas das suas fotos podem ser você. nenhuma é usada até você escolher uma.
 
 journal.window.entities.faces.self.possible.title = escolha sua foto de perfil
 

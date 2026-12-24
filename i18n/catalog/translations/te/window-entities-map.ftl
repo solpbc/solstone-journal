@@ -5274,22 +5274,22 @@ journal.window.map.visible.text.a.night.counts = { $from }, { $to } మధ్య
 journal.window.map.visible.text.one.stop.one.row = మీ పరికరాలలో ఒకటి కంటే ఎక్కువ ఒకే స్టాప్ వద్ద ఉన్నప్పుడు, అది ఒకే వరుసగా కనిపిస్తుంది. అప్పుడు అక్కడ తీసిన కొలతలు దానితోనే లెక్కిస్తారు.
 
 journal.window.entities.delete.erases.when = { $when ->
-        [today] మీరు దీన్ని రీస్టోర్ చేయకపోతే ఈ రోజు తుడిచివేస్తారు.
-        [tomorrow] మీరు దీన్ని రీస్టోర్ చేయకపోతే రేపు తుడిచివేస్తారు.
-       *[date] మీరు దీన్ని రీస్టోర్ చేయకపోతే { $erase_day } నాడు తుడిచివేస్తారు.
+        [today] మీరు దీన్ని రీస్టోర్ చేయకపోతే ఈ రోజు తుడిచివేయబడుతుంది.
+        [tomorrow] మీరు దీన్ని రీస్టోర్ చేయకపోతే రేపు తుడిచివేయబడుతుంది.
+       *[date] మీరు దీన్ని రీస్టోర్ చేయకపోతే { $erase_day } నాడు తుడిచివేయబడుతుంది.
     }
 
 journal.window.entities.delete.they.erase.when = { $when ->
-        [today] మీరు వీటిని రీస్టోర్ చేయకపోతే ఈ రోజు తుడిచివేస్తారు.
-        [tomorrow] మీరు వీటిని రీస్టోర్ చేయకపోతే రేపు తుడిచివేస్తారు.
-       *[date] మీరు వీటిని రీస్టోర్ చేయకపోతే { $erase_day } నాడు తుడిచివేస్తారు.
+        [today] మీరు వీటిని రీస్టోర్ చేయకపోతే ఈ రోజు తుడిచివేయబడతాయి.
+        [tomorrow] మీరు వీటిని రీస్టోర్ చేయకపోతే రేపు తుడిచివేయబడతాయి.
+       *[date] మీరు వీటిని రీస్టోర్ చేయకపోతే { $erase_day } నాడు తుడిచివేయబడతాయి.
     }
 
 journal.window.entities.faces.self.chosen.alt = మీ ప్రొఫైల్ చిత్రం
 
 journal.window.entities.faces.self.confirmed.lede = దీన్ని మీ ప్రొఫైల్ చిత్రంగా ఎంచుకున్నారు.
 
-journal.window.entities.faces.self.dismissed.lede = మీ కోసం ప్రొఫైల్ చిత్రమేదీ ఎంచుకోలేదు. మీరు కాగల ఇతర ప్రొఫైల్ చిత్రాలు కనిపిస్తే, అవి ఇక్కడ చూపించవచ్చు.
+journal.window.entities.faces.self.dismissed.lede = మీ కోసం ప్రొఫైల్ చిత్రమేదీ ఎంచుకోలేదు. మీరు కాగల ఇతర ప్రొఫైల్ చిత్రాలు దొరికితే, అవి ఇక్కడ కనిపించవచ్చు.
 
 journal.window.entities.faces.self.done.chosen = మీ ప్రొఫైల్ చిత్రం సేవ్ అయింది.
 
@@ -5305,11 +5305,11 @@ journal.window.entities.faces.self.not.them = నేను కాదు
 
 journal.window.entities.faces.self.photo.alt = { $day } నాటి ఫోటో నుండి, మీరు కాగల ప్రొఫైల్ చిత్రం
 
-journal.window.entities.faces.self.possible.lede = మీ సమావేశాలలోని ఈ ప్రొఫైల్ చిత్రాలు మీరు కావచ్చు. మీరు ఒకదాన్ని ఎంచుకునే వరకు ఏదీ వాడరు.
+journal.window.entities.faces.self.possible.lede = మీ సమావేశాలలోని ఈ ప్రొఫైల్ చిత్రాలు మీరు కావచ్చు. మీరు ఒకదాన్ని ఎంచుకునే వరకు ఏదీ వాడబడదు.
 
-journal.window.entities.faces.self.possible.lede.photos = మీ సమావేశాలు లేదా ఫోటోలలోని ఈ ప్రొఫైల్ చిత్రాలు మీరు కావచ్చు. మీరు ఒకదాన్ని ఎంచుకునే వరకు ఏదీ వాడరు.
+journal.window.entities.faces.self.possible.lede.photos = మీ సమావేశాలు లేదా ఫోటోలలోని ఈ ప్రొఫైల్ చిత్రాలు మీరు కావచ్చు. మీరు ఒకదాన్ని ఎంచుకునే వరకు ఏదీ వాడబడదు.
 
-journal.window.entities.faces.self.possible.lede.photos.only = మీ ఫోటోలలోని ఈ ప్రొఫైల్ చిత్రాలు మీరు కావచ్చు. మీరు ఒకదాన్ని ఎంచుకునే వరకు ఏదీ వాడరు.
+journal.window.entities.faces.self.possible.lede.photos.only = మీ ఫోటోలలోని ఈ ప్రొఫైల్ చిత్రాలు మీరు కావచ్చు. మీరు ఒకదాన్ని ఎంచుకునే వరకు ఏదీ వాడబడదు.
 
 journal.window.entities.faces.self.possible.title = మీ ప్రొఫైల్ చిత్రాన్ని ఎంచుకోండి
 
@@ -5334,11 +5334,11 @@ journal.window.facets.experiences.hide.activities.shown = { $quantity ->
     }
 
 journal.window.facets.experiences.people.row.counts.both = { $sent_quantity ->
-        [one] { $sent } పంచుకున్నారు · { $got_quantity ->
+        [one] మీరు { $sent } పంచుకున్నారు · { $got_quantity ->
         [one] వారి నుండి { $got }
        *[other] వారి నుండి { $got }
     }
-       *[other] { $sent } పంచుకున్నారు · { $got_quantity ->
+       *[other] మీరు { $sent } పంచుకున్నారు · { $got_quantity ->
         [one] వారి నుండి { $got }
        *[other] వారి నుండి { $got }
     }
@@ -5346,12 +5346,12 @@ journal.window.facets.experiences.people.row.counts.both = { $sent_quantity ->
 
 journal.window.facets.experiences.people.row.counts.members = { $people_quantity ->
         [one] { $people } వ్యక్తి · { $sent_quantity ->
-        [one] { $sent } పంచుకున్నారు
-       *[other] { $sent } పంచుకున్నారు
+        [one] మీరు { $sent } పంచుకున్నారు
+       *[other] మీరు { $sent } పంచుకున్నారు
     }
        *[other] { $people } వ్యక్తులు · { $sent_quantity ->
-        [one] { $sent } పంచుకున్నారు
-       *[other] { $sent } పంచుకున్నారు
+        [one] మీరు { $sent } పంచుకున్నారు
+       *[other] మీరు { $sent } పంచుకున్నారు
     }
     }
 

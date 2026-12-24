@@ -608,7 +608,7 @@ journal.window.backup.copy.phase.labels.rotating = creazione di una nuova chiave
 
 journal.window.backup.copy.phase.labels.setting.up = configurazione del tuo backup in corso…
 
-journal.window.backup.copy.phase.labels.tearing.down = controllo prima, poi disattivazione in corso…
+journal.window.backup.copy.phase.labels.tearing.down = controllo in corso, poi disattivazione…
 
 journal.window.backup.copy.restore.expectation = un ripristino grande può richiedere un po'. puoi lasciare aperta questa pagina mentre è in esecuzione.
 
@@ -1038,7 +1038,7 @@ journal.window.backup.status.outcome.unknown = non è noto
 
 journal.window.backup.status.paused.label.date = messo in pausa da te, { $paused_at }
 
-journal.window.backup.status.paused.on.date = hai messo in pausa il backup il { $paused_at }.
+journal.window.backup.status.paused.on.date = hai messo in pausa il backup ({ $paused_at }).
 
 journal.window.backup.status.visible.text.technical.details = dettagli tecnici
 
@@ -4001,7 +4001,7 @@ journal.window.backup.copy.management.teardown.cancel.action = conserva il backu
 
 journal.window.backup.copy.management.teardown.confirm.action = elimina il backup
 
-journal.window.backup.copy.management.teardown.gate.hosted.unavailable.lead = il tuo diario non ha potuto controllare se alcuni originali meno recenti esistono solo in questo backup. controlla di nuovo prima di eliminare qualsiasi cosa e si ferma se ne trova alcuni che potrebbero essere solo lì, o se non riesce ancora a controllare. altrimenti, questo elimina per sempre il tuo backup cifrato e ferma i nuovi backup. il tuo diario resta intatto. eliminare questo backup qui non cambia nulla nel portale dei servizi.
+journal.window.backup.copy.management.teardown.gate.hosted.unavailable.lead = il tuo diario non ha potuto controllare se alcuni originali meno recenti esistono solo in questo backup. prima di eliminare qualsiasi cosa, il diario controlla di nuovo e si ferma se ne trova alcuni che potrebbero essere solo lì, o se non riesce ancora a controllare. altrimenti, questo elimina per sempre il tuo backup cifrato e ferma i nuovi backup. il tuo diario resta intatto. eliminare questo backup qui non cambia nulla nel portale dei servizi.
 
 journal.window.backup.copy.management.teardown.gate.hosted.zero.lead = questa operazione elimina definitivamente il tuo backup cifrato e interrompe i nuovi backup. il tuo diario resta intatto. eliminare questo backup qui non cambia nulla nel portale dei servizi.
 
@@ -5162,7 +5162,7 @@ journal.window.backup.copy.destination.reason.labels.setup.cut.short = una confi
 
 journal.window.backup.copy.operation.reason.labels.backup.changed = qualcosa è cambiato nel backup o nel diario durante l'esecuzione, quindi questo tentativo non ha eliminato nulla. riprova.
 
-journal.window.backup.copy.operation.reason.labels.backup.unread = il tuo diario non sa dal suo registro che cosa il trasferimento dei contenuti multimediali ha spostato nel backup e non ha potuto controllarlo, quindi non ha eliminato nulla. riprova e, se si ferma ancora, controlla la connessione e lo spazio di archiviazione del backup.
+journal.window.backup.copy.operation.reason.labels.backup.unread = il tuo diario non sa stabilire dal proprio registro che cosa il trasferimento dei contenuti multimediali abbia spostato nel backup, e non ha potuto esaminarlo per scoprirlo, quindi questo tentativo non ha eliminato nulla. riprova e, se si ferma ancora, controlla la connessione e lo spazio di archiviazione del backup.
 
 journal.window.backup.copy.operation.reason.labels.portal.error = il portale dei servizi non ha fornito una risposta utilizzabile dal tuo diario. riprova tra poco.
 
@@ -5210,7 +5210,7 @@ journal.window.backup.status.step.check.cannot.finish = il controllo non è rius
 
 journal.window.backup.status.step.check.computer.online = controlla che il computer del diario sia in linea. se lo è, chiedi aiuto.
 
-journal.window.backup.status.step.check.not.explained = una versione precedente del tuo diario non ha salvato perché questo controllo non è riuscito, quindi non dice se il backup sia danneggiato. se il prossimo controllo settimanale riesce, questo avviso scompare. se resta qui anche dopo, chiedi aiuto.
+journal.window.backup.status.step.check.not.explained = una versione precedente del tuo diario non ha salvato il motivo per cui questo controllo non è riuscito, quindi non dice se il backup sia danneggiato. se il prossimo controllo settimanale riesce, questo avviso scompare. se resta qui anche dopo, chiedi aiuto.
 
 journal.window.backup.status.step.check.storage = se il tuo spazio di archiviazione o le sue credenziali sono cambiati, scegli "cambia la destinazione" in backup. per il resto, chiedi aiuto.
 
@@ -5226,7 +5226,7 @@ journal.window.backup.status.step.leave.replaced.storage = questo controllo rigu
 
 journal.window.backup.status.step.link.again = in backup, scegli "configura il backup" per collegarlo di nuovo. se sol pbc non conserva più la tua vecchia copia, questo ne avvia una nuova. se il collegamento viene rifiutato di nuovo, chiedi aiuto.
 
-journal.window.backup.status.step.moved.computer = se hai spostato il diario su un altro computer, qui non c'è nulla da fare. se vuoi eseguire il backup da questo o non conosci un'altra copia, chiedi aiuto prima di configurare di nuovo il backup.
+journal.window.backup.status.step.moved.computer = se hai spostato il diario su un altro computer, qui non c'è nulla da fare. se vuoi eseguire il backup da questo computer o non conosci un'altra copia, chiedi aiuto prima di configurare di nuovo il backup.
 
 journal.window.backup.status.step.reload = ricarica la pagina per riprovare. se resta così, chiedi aiuto.
 
@@ -5250,9 +5250,9 @@ journal.window.backup.teardown.question.copies = { $files_quantity ->
    *[other] il trasferimento dei contenuti multimediali ha copiato { $files } originali meno recenti ({ $details }) nel backup e il tuo diario non riesce a collegarli a registrazioni che ha ancora.
     }
 
-journal.window.backup.teardown.question.details.day = { $size }, caricato il { $date }
+journal.window.backup.teardown.question.details.day = { $size }, data di caricamento: { $date }
 
-journal.window.backup.teardown.question.details.range = { $size }, caricato dal { $first } al { $last }
+journal.window.backup.teardown.question.details.range = { $size }, date di caricamento: { $first } – { $last }
 
 journal.window.backup.teardown.question.details.undated = { $size }, data di caricamento sconosciuta
 
@@ -5272,7 +5272,7 @@ journal.window.backup.teardown.question.unlooked = il tuo diario non ha potuto c
 
 journal.window.export.offload.unconfirmed.body = { $size } di registrazioni trasferite non sono in questo diario e non saranno in questo ZIP. il tuo diario non può confermare che il backup possa ripristinarle. prima di dismettere questo diario, apri backup e prova a ripristinarle.
 
-journal.window.export.offload.unconfirmed.title = non è stato possibile confermare il ripristino di { $days } di registrazioni meno recenti
+journal.window.export.offload.unconfirmed.title = non è stato possibile confermare che il backup possa ripristinare { $days } di registrazioni meno recenti
 
 journal.window.export.ready.meta.dated = { $mode } · { $size } · preparata { $day } alle { $time }
 

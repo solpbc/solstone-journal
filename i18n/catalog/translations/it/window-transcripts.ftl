@@ -5727,7 +5727,7 @@ journal.window.transcripts.social.row.repost.author = hai ripubblicato un post d
 
 journal.window.health.device.capture.offline.adding = { $device } sta aggiungendo elementi al tuo diario.
 
-journal.window.health.device.capture.offline.last.added = { $device } ha aggiunto elementi al tuo diario { $age }.
+journal.window.health.device.capture.offline.last.added = { $device }: ultima aggiunta al tuo diario { $age }.
 
 journal.window.health.disclosure.label.review.items.on.hold = rivedi gli elementi messi da parte
 
@@ -5784,9 +5784,9 @@ journal.window.health.integrity.facets.leftover.move.confirm.title = { $quantity
     }
 
 journal.window.health.integrity.facets.leftover.move.conflicts = { $quantity ->
-    [one] { $count } attività è rimasta nella cartella, di solito perché "{ $facet }" ne ha già una dello stesso tipo e dallo stesso momento. puoi lasciarla lì.
-    [many] { $count } di attività sono rimaste nella cartella, di solito perché "{ $facet }" ne ha già dello stesso tipo e dagli stessi momenti. puoi lasciarle lì.
-   *[other] { $count } attività sono rimaste nella cartella, di solito perché "{ $facet }" ne ha già dello stesso tipo e dagli stessi momenti. puoi lasciarle lì.
+    [one] { $count } attività è rimasta nella cartella, di solito perché "{ $facet }" ne ha già una dello stesso tipo e dello stesso momento. puoi lasciarla lì.
+    [many] { $count } di attività sono rimaste nella cartella, di solito perché "{ $facet }" ne ha già dello stesso tipo e degli stessi momenti. puoi lasciarle lì.
+   *[other] { $count } attività sono rimaste nella cartella, di solito perché "{ $facet }" ne ha già dello stesso tipo e degli stessi momenti. puoi lasciarle lì.
     }
 
 journal.window.health.integrity.facets.leftover.move.done = { $quantity ->
@@ -5801,7 +5801,7 @@ journal.window.health.integrity.facets.leftover.move.facet.label = sposta in
 
 journal.window.health.integrity.facets.leftover.move.facet.missing = scegli prima una faccetta.
 
-journal.window.health.integrity.facets.leftover.move.facet.none = nessuna delle tue faccette può accettare attività. aggiungine una o riattivala nelle impostazioni.
+journal.window.health.integrity.facets.leftover.move.facet.none = nessuna delle tue faccette può accettare attività. aggiungine una o riattivane una nelle impostazioni.
 
 journal.window.health.integrity.facets.leftover.move.gone = questa cartella è cambiata dopo l'ultimo controllo. controlla di nuovo per vedere che cosa contiene ora.
 
@@ -5817,7 +5817,7 @@ journal.window.health.integrity.facets.leftover.move.open = sposta le attività 
 
 journal.window.health.integrity.facets.leftover.move.submit = sposta le attività
 
-journal.window.health.integrity.facets.leftover.move.unfinished = non è stato possibile completare lo spostamento e alcune attività potrebbero essere in entrambi i posti. sposta di nuovo ciò che resta in "{ $facet }". se continua a succedere, chiedi aiuto.
+journal.window.health.integrity.facets.leftover.move.unfinished = non è stato possibile completare lo spostamento e alcune attività potrebbero essere in entrambi i posti. sposta di nuovo in "{ $facet }" ciò che resta. se continua a succedere, chiedi aiuto.
 
 journal.window.health.integrity.facets.leftover.move.unread = { $quantity ->
     [one] { $count } giorno in questa cartella ha un registro danneggiato, quindi non è possibile spostarne le attività.

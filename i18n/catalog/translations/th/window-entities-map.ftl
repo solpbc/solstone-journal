@@ -3663,7 +3663,7 @@ journal.window.location.day.checkin = เช็คอิน { $location } โพ
 
 journal.window.location.day.empty = เก็บข้อมูลตำแหน่งไว้แล้ว แต่ระบุชื่อสถานที่จากค่าที่วัดได้ไม่ได้
 
-journal.window.location.day.heading = ตำแหน่งวันที่ { $date }
+journal.window.location.day.heading = ตำแหน่ง { $date }
 
 journal.window.location.day.instant = เวลา { $time }
 
@@ -3844,7 +3844,7 @@ journal.window.map.date.time = { $day }{ $slot1 }{ $clock }
 
 journal.window.map.date.time.range = { $first }{ $slot1 }ถึง{ $slot2 }{ $last }
 
-journal.window.map.day.location.none = journal ของคุณไม่มีข้อมูลตำแหน่งของวันที่ { $date } การระบุตำแหน่งอาจพักอยู่หรือปิดอยู่ หรือโทรศัพท์อาจเชื่อมต่อกับ journal ของคุณไม่ได้ journal ของคุณระบุไม่ได้ว่าเป็นกรณีใด
+journal.window.map.day.location.none = journal ของคุณไม่มีข้อมูลตำแหน่งของ{ $date } การระบุตำแหน่งอาจพักอยู่หรือปิดอยู่ หรือโทรศัพท์อาจเชื่อมต่อกับ journal ของคุณไม่ได้ journal ของคุณระบุไม่ได้ว่าเป็นกรณีใด
 
 journal.window.map.device.android.phone = โทรศัพท์ { $slot1 }
 
@@ -4245,7 +4245,7 @@ journal.window.map.month.areas.show.all = { $quantity ->
     *[other] แสดงทั้ง { $count } พื้นที่
 }
 
-journal.window.map.month.day.location.none = journal ของคุณไม่มีข้อมูลตำแหน่งของวันที่{ $slot1 }{ $date } การระบุตำแหน่งอาจพักอยู่หรือปิดอยู่ หรือโทรศัพท์อาจเชื่อมต่อกับ journal ของคุณไม่ได้ journal ของคุณระบุไม่ได้ว่าเป็นกรณีใด
+journal.window.map.month.day.location.none = journal ของคุณไม่มีข้อมูลตำแหน่งของ{ $slot1 }{ $date } การระบุตำแหน่งอาจพักอยู่หรือปิดอยู่ หรือโทรศัพท์อาจเชื่อมต่อกับ journal ของคุณไม่ได้ journal ของคุณระบุไม่ได้ว่าเป็นกรณีใด
 
 journal.window.map.month.day.stay.readings = { $quantity ->
     *[other] จุดที่แวะพักที่ journal ของคุณระบุจากค่าที่วัดได้ { $count } ค่าจากโทรศัพท์ของคุณ
@@ -4551,7 +4551,7 @@ journal.window.map.visible.text.your.journal.draws.this.from.the = journal ข�
 
 journal.window.map.visible.text.your.phone.often.reports.an.arrival = โทรศัพท์ของคุณมักรายงานเวลามาถึงก่อน แล้วจึงรายงานการแวะทั้งหมดภายหลัง รายงานทั้งสองเป็นการแวะครั้งเดียว
 
-journal.window.map.week.heading = สัปดาห์ของวันที่{ $slot1 }{ $date }
+journal.window.map.week.heading = สัปดาห์ของ{ $slot1 }{ $date }
 
 journal.window.map.week.readings.without.stops = { $quantity ->
     *[other] ค่าที่วัดได้ { $count } ค่า ไม่มีการแวะหรือแวะพัก
@@ -4855,13 +4855,13 @@ journal.window.map.visible.text.one.stop.one.row = หากมีอุปก�
 journal.window.entities.delete.erases.when = { $when ->
     [today] จะลบถาวรวันนี้หากคุณไม่กู้คืน
     [tomorrow] จะลบถาวรพรุ่งนี้หากคุณไม่กู้คืน
-   *[date] จะลบถาวรวันที่ { $erase_day } หากคุณไม่กู้คืน
+   *[date] จะลบถาวรวัน{ $erase_day } หากคุณไม่กู้คืน
     }
 
 journal.window.entities.delete.they.erase.when = { $when ->
     [today] รายการเหล่านี้จะลบถาวรวันนี้หากคุณไม่กู้คืน
     [tomorrow] รายการเหล่านี้จะลบถาวรพรุ่งนี้หากคุณไม่กู้คืน
-   *[date] รายการเหล่านี้จะลบถาวรวันที่ { $erase_day } หากคุณไม่กู้คืน
+   *[date] รายการเหล่านี้จะลบถาวรวัน{ $erase_day } หากคุณไม่กู้คืน
     }
 
 journal.window.entities.faces.self.chosen.alt = รูปโปรไฟล์ของคุณ

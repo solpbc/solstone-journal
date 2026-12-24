@@ -487,11 +487,11 @@ journal.cli.doctor.durability.clean.outstanding = { $quantity ->
 }
 
 journal.cli.doctor.durability.closed = { $quantity ->
-   *[other] การเริ่มทำงานรุ่น { $successor } ({ $time }) ปิดรุ่น { $generation } แล้ว: รับเข้า { $total } รายการ ออกไปแล้ว { $exited } รายการ journal หยุด { $retired } รายการ ไม่เคยรับเข้า { $never } รายการ
+   *[other] การเริ่มทำงานรุ่น { $successor } ({ $time }) ปิดรุ่น { $generation } แล้ว: รับเข้า { $total } รายการ จบการทำงานไปแล้ว { $exited } รายการ journal หยุด { $retired } รายการ ไม่เคยรับเข้า { $never } รายการ
 }
 
 journal.cli.doctor.durability.closed.restarted = { $quantity ->
-   *[other] การเริ่มทำงานรุ่น { $successor } ({ $time }) ปิดรุ่น { $generation } แล้ว: รับเข้า { $total } รายการ ออกไปแล้ว { $exited } รายการ journal หยุด { $retired } รายการ ไม่เคยรับเข้า { $never } รายการ คอมพิวเตอร์เริ่มทำงานใหม่หลังจากนั้น
+   *[other] การเริ่มทำงานรุ่น { $successor } ({ $time }) ปิดรุ่น { $generation } แล้ว: รับเข้า { $total } รายการ จบการทำงานไปแล้ว { $exited } รายการ journal หยุด { $retired } รายการ ไม่เคยรับเข้า { $never } รายการ คอมพิวเตอร์เริ่มทำงานใหม่หลังจากนั้น
 }
 
 journal.cli.doctor.durability.heading.aside = ไฟล์ภายในที่แยกเก็บไว้ ({ $count }):

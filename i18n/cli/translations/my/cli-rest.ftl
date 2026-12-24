@@ -1405,7 +1405,7 @@ journal.cli.offload.stopped.readback.unsupported.tool.version = ရွှေ့�
 
 journal.cli.offload.stopped.record = ရွှေ့သိမ်းမှု ရပ်သွားသည်: ရွှေ့သိမ်းမှု အချက်အလက်ကို မသိမ်းနိုင်ပါ။
 
-journal.cli.offload.stopped.selection = ရွှေ့သိမ်းမှု ရပ်သွားသည်: ရွေးထားသည့် အသံဖိုင်များကို အတည်မပြုနိုင်ပါ။
+journal.cli.offload.stopped.selection = ရွှေ့သိမ်းမှု ရပ်သွားသည်: ရွေးထားသည့် အသံနှင့် မျက်နှာပြင် ဖိုင်များကို အတည်မပြုနိုင်ပါ။
 
 journal.cli.offload.stopped.temporary.copy = ရွှေ့သိမ်းမှု ရပ်သွားသည်: ယာယီမိတ္တူ မပြုလုပ်နိုင်ပါ။
 

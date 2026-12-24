@@ -3527,9 +3527,9 @@ journal.cli.doctor.backup.check.failed = { $found ->
 }
 
 journal.cli.doctor.backup.check.failed.elsewhere = { $found ->
-    [damage] Sicherung an; letzte verzeichnete Stichprobe: fehlgeschlagen ({ $date }); Schaden gefunden; abgelöste Einrichtung, enthielt möglicherweise die einzige Kopie ausgelagerter Medien
-    [refused] Sicherung an; letzte verzeichnete Stichprobe: fehlgeschlagen ({ $date }); Sicherungsschlüssel abgelehnt; abgelöste Einrichtung, enthielt möglicherweise die einzige Kopie ausgelagerter Medien
-   *[missing] Sicherung an; letzte verzeichnete Stichprobe: fehlgeschlagen ({ $date }); keine Sicherung am Ziel; abgelöste Einrichtung, enthielt möglicherweise die einzige Kopie ausgelagerter Medien
+    [damage] Sicherung an; letzte verzeichnete Stichprobe: fehlgeschlagen ({ $date }); Schaden gefunden; abgelöste Einrichtung, die möglicherweise die einzige Kopie ausgelagerter Medien enthielt
+    [refused] Sicherung an; letzte verzeichnete Stichprobe: fehlgeschlagen ({ $date }); Sicherungsschlüssel abgelehnt; abgelöste Einrichtung, die möglicherweise die einzige Kopie ausgelagerter Medien enthielt
+   *[missing] Sicherung an; letzte verzeichnete Stichprobe: fehlgeschlagen ({ $date }); keine Sicherung am Ziel; abgelöste Einrichtung, die möglicherweise die einzige Kopie ausgelagerter Medien enthielt
 }
 
 journal.cli.doctor.backup.see.status = führe `{ $command_status }` aus, um den Fehler zu sehen

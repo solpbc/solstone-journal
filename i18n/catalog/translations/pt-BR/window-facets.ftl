@@ -3628,7 +3628,7 @@ journal.setup.recovery.unfinished.storage = a restauração não terminou. digit
 
 journal.window.year.thread.group.seen.once = visto uma vez
 
-journal.window.facets.activities.place.device.then = { $device_name } estava { $place } naquele momento
+journal.window.facets.activities.place.device.then = { $device_name } naquele momento: { $place }
 
 journal.window.facets.experiences.hide.activities.link = { $quantity ->
     [one] ver a atividade
@@ -3684,9 +3684,9 @@ journal.window.facets.experiences.story.none = não há relato aqui.
 
 journal.window.facets.experiences.story.waiting = seu diário ainda não escreveu este relato.
 
-journal.window.shared.day.grid.range.first = o intervalo começa em { $start_day }. escolha o último dia.
+journal.window.shared.day.grid.range.first = o intervalo começa { $start_day }. escolha o último dia.
 
-journal.window.shared.day.grid.range.last = termina o intervalo iniciado em { $start_day }
+journal.window.shared.day.grid.range.last = termina o intervalo iniciado { $start_day }
 
 journal.window.shared.day.grid.range.shown = mostrando de { $first_day } a { $last_day }
 

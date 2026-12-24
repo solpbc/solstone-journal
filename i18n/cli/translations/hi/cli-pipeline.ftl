@@ -3739,7 +3739,7 @@ journal.cli.backup.step.find.storage = जाँचें कि आपका �
 
 journal.cli.backup.step.if.this.stays = यह समस्या बनी रहे तो मदद लें।
 
-journal.cli.backup.step.link.again = अपने जर्नल में फिर जोड़ने के लिए "बैकअप सेट अप करें" चुनें। अगर sol pbc के पास आपकी पुरानी कॉपी अब नहीं है, तो इससे नई कॉपी शुरू होगी। अगर लिंक फिर अस्वीकार हो, तो मदद लें।
+journal.cli.backup.step.link.again = अपने जर्नल में इसे फिर कनेक्ट करने के लिए "बैकअप सेट अप करें" चुनें। अगर sol pbc के पास आपकी पुरानी कॉपी अब नहीं है, तो इससे नई कॉपी शुरू होगी। अगर कनेक्शन फिर अस्वीकार हो, तो मदद लें।
 
 journal.cli.backup.step.support = मदद लें: { $support_link }
 
@@ -3787,20 +3787,20 @@ journal.cli.transcribe.claim.lock.entry.wrong.kind = { $kind ->
 }
 
 journal.cli.transcribe.claim.lock.parent.wrong.kind = { $kind ->
-    [regular_file] स्थायी लॉक की मूल डायरेक्टरी, डायरेक्टरी होनी चाहिए, पर यह सामान्य फ़ाइल है: { $path }
-    [symlink] स्थायी लॉक की मूल डायरेक्टरी, डायरेक्टरी होनी चाहिए, पर यह सिमलिंक है: { $path }
-    [fifo] स्थायी लॉक की मूल डायरेक्टरी, डायरेक्टरी होनी चाहिए, पर यह नेम्ड पाइप है: { $path }
-    [socket] स्थायी लॉक की मूल डायरेक्टरी, डायरेक्टरी होनी चाहिए, पर यह सॉकेट है: { $path }
-    [reparse_point] स्थायी लॉक की मूल डायरेक्टरी, डायरेक्टरी होनी चाहिए, पर यह reparse point है: { $path }
-   *[other] स्थायी लॉक की मूल डायरेक्टरी, डायरेक्टरी नहीं है: { $path }
+    [regular_file] स्थायी लॉक का पैरेंट पाथ एक डायरेक्टरी होना चाहिए, पर यह सामान्य फ़ाइल है: { $path }
+    [symlink] स्थायी लॉक का पैरेंट पाथ एक डायरेक्टरी होना चाहिए, पर यह सिमलिंक है: { $path }
+    [fifo] स्थायी लॉक का पैरेंट पाथ एक डायरेक्टरी होना चाहिए, पर यह नेम्ड पाइप है: { $path }
+    [socket] स्थायी लॉक का पैरेंट पाथ एक डायरेक्टरी होना चाहिए, पर यह सॉकेट है: { $path }
+    [reparse_point] स्थायी लॉक का पैरेंट पाथ एक डायरेक्टरी होना चाहिए, पर यह reparse point है: { $path }
+   *[other] स्थायी लॉक का पैरेंट पाथ डायरेक्टरी नहीं है: { $path }
 }
 
 journal.cli.transcribe.sound.helper.exit.code = ced सहायक प्रोग्राम कोड { $code } के साथ बंद हुआ: { $stderr }
 
-journal.cli.transcribe.sound.helper.exit.stopped = ced सहायक प्रोग्राम पूरा होने से पहले रुक गया: { $stderr }
+journal.cli.transcribe.sound.helper.exit.stopped = ced सहायक प्रोग्राम को पूरा होने से पहले रोक दिया गया: { $stderr }
 
 journal.cli.transcribe.sound.helper.timeout.seconds = ced सहायक प्रोग्राम { $seconds } सेकंड के अंदर बंद नहीं हुआ
 
 journal.cli.transcribe.sound.probe.helper.exit.code = ced जाँच सहायक प्रोग्राम कोड { $code } के साथ बंद हुआ: { $stderr }
 
-journal.cli.transcribe.sound.probe.helper.exit.stopped = ced जाँच सहायक प्रोग्राम पूरा होने से पहले रुक गया: { $stderr }
+journal.cli.transcribe.sound.probe.helper.exit.stopped = ced जाँच सहायक प्रोग्राम को पूरा होने से पहले रोक दिया गया: { $stderr }

@@ -3799,7 +3799,7 @@ journal.cli.backup.enable.refused.locked = il backup lì è occupato. riprova tr
 
 journal.cli.backup.enable.refused.other = non è stato possibile aprire la destinazione. controlla repository e credenziali, poi riprova. non è stato attivato nulla.
 
-journal.cli.backup.enable.refused.repository.key.refused = lì c'è già un backup che la chiave di ripristino non può aprire. scegli un'altra destinazione. non è stato attivato nulla.
+journal.cli.backup.enable.refused.repository.key.refused = lì c'è già un backup che la tua chiave di ripristino non può aprire. scegli un'altra destinazione. non è stato attivato nulla.
 
 journal.cli.backup.enable.refused.setup.cut.short = una configurazione precedente lì è stata interrotta e non può essere completata. usa una cartella vuota nel tuo bucket. non è stato attivato nulla.
 
@@ -3883,12 +3883,12 @@ journal.cli.transcribe.claim.lock.entry.wrong.kind = { $kind ->
 }
 
 journal.cli.transcribe.claim.lock.parent.wrong.kind = { $kind ->
-    [regular_file] la directory superiore del blocco persistente deve essere una directory, ma è un file normale: { $path }
-    [symlink] la directory superiore del blocco persistente deve essere una directory, ma è un collegamento simbolico: { $path }
-    [fifo] la directory superiore del blocco persistente deve essere una directory, ma è una pipe con nome: { $path }
-    [socket] la directory superiore del blocco persistente deve essere una directory, ma è un socket: { $path }
-    [reparse_point] la directory superiore del blocco persistente deve essere una directory, ma è un reparse point: { $path }
-   *[other] la directory superiore del blocco persistente non è una directory: { $path }
+    [regular_file] l'elemento superiore del blocco persistente deve essere una directory, ma è un file normale: { $path }
+    [symlink] l'elemento superiore del blocco persistente deve essere una directory, ma è un collegamento simbolico: { $path }
+    [fifo] l'elemento superiore del blocco persistente deve essere una directory, ma è una pipe con nome: { $path }
+    [socket] l'elemento superiore del blocco persistente deve essere una directory, ma è un socket: { $path }
+    [reparse_point] l'elemento superiore del blocco persistente deve essere una directory, ma è un reparse point: { $path }
+   *[other] l'elemento superiore del blocco persistente non è una directory: { $path }
 }
 
 journal.cli.transcribe.sound.helper.exit.code = l'ausiliario ced è terminato con codice { $code }: { $stderr }

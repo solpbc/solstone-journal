@@ -5652,7 +5652,7 @@ journal.window.transcripts.social.row.repost.author = tu as republié une public
 
 journal.window.health.device.capture.offline.adding = { $device } ajoute des éléments à ton journal.
 
-journal.window.health.device.capture.offline.last.added = { $device } a ajouté des éléments à ton journal { $age }.
+journal.window.health.device.capture.offline.last.added = { $device } a ajouté des éléments à ton journal pour la dernière fois { $age }.
 
 journal.window.health.disclosure.label.review.items.on.hold = examiner les éléments mis de côté
 
@@ -5726,7 +5726,7 @@ journal.window.health.integrity.facets.leftover.move.facet.label = déplacer ver
 
 journal.window.health.integrity.facets.leftover.move.facet.missing = choisis d’abord une facette.
 
-journal.window.health.integrity.facets.leftover.move.facet.none = aucune de tes facettes ne peut recevoir d’activités. ajoutes-en une ou réactive-la dans les paramètres.
+journal.window.health.integrity.facets.leftover.move.facet.none = aucune de tes facettes ne peut recevoir d’activités. ajoute une facette ou réactives-en une dans les paramètres.
 
 journal.window.health.integrity.facets.leftover.move.gone = ce dossier a changé depuis la dernière vérification. vérifie de nouveau pour voir ce qu’il contient maintenant.
 
@@ -5753,9 +5753,9 @@ journal.window.health.integrity.facets.leftover.move.unread = { $quantity ->
 journal.window.health.integrity.facets.leftover.name = dossier "{ $folder }"
 
 journal.window.health.integrity.facets.leftover.title = { $quantity ->
-    [one] ton journal contient { $count } dossier restant
-    [many] ton journal contient { $count } de dossiers restants
-   *[other] ton journal contient { $count } dossiers restants
+    [one] ton journal contient { $count } dossier résiduel
+    [many] ton journal contient { $count } de dossiers résiduels
+   *[other] ton journal contient { $count } dossiers résiduels
     }
 
 journal.window.health.search.checked.elapsed = { $quantity ->

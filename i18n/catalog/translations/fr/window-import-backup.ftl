@@ -356,7 +356,7 @@ journal.window.backup.copy.management.teardown.gate.hosted.unavailable.lead = to
 
 journal.window.backup.copy.management.teardown.gate.hosted.zero.lead = cela supprime définitivement ta sauvegarde chiffrée et arrête les nouvelles sauvegardes. ton journal reste intact. supprimer cette sauvegarde ici ne change rien dans le portail des services.
 
-journal.window.backup.copy.management.teardown.gate.unavailable.lead = ton journal n’a pas pu vérifier si d’anciens originaux n’existent que dans cette sauvegarde. il revérifie avant de supprimer et s’arrête s’il en trouve pouvant n’être que là, ou s’il ne peut toujours pas. sinon, cela supprime ta sauvegarde chiffrée et arrête les nouvelles sauvegardes, mais d’anciennes versions ou copies verrouillées peuvent rester chez ton fournisseur de stockage jusqu’à ce que tu les y supprimes. ton journal reste intact.
+journal.window.backup.copy.management.teardown.gate.unavailable.lead = ton journal n’a pas pu vérifier si d’anciens originaux ne sont que dans cette sauvegarde. il revérifie avant de supprimer et s’arrête s’il en trouve pouvant n’être que là, ou s’il ne peut toujours pas vérifier. sinon, cela supprime ta sauvegarde chiffrée et arrête les nouvelles sauvegardes, mais d’anciennes versions ou copies verrouillées peuvent rester chez ton fournisseur de stockage jusqu’à ce que tu les y supprimes. ton journal reste intact.
 
 journal.window.backup.copy.management.teardown.gate.zero.lead = cela supprime ta sauvegarde chiffrée et arrête les nouvelles sauvegardes. des versions antérieures ou des copies verrouillées peuvent rester chez ton fournisseur de stockage jusqu’à ce que tu les supprimes là-bas. ton journal reste intact.
 
@@ -1083,7 +1083,7 @@ journal.window.backup.status.outcome.unknown = inconnu
 
 journal.window.backup.status.paused.label.date = mise en pause par toi, { $paused_at }
 
-journal.window.backup.status.paused.on.date = tu as mis la sauvegarde en pause le { $paused_at }.
+journal.window.backup.status.paused.on.date = tu as mis la sauvegarde en pause ({ $paused_at }).
 
 journal.window.backup.status.schedule.configuration = { $state ->
     [scheduled] des sauvegardes automatiques sont planifiées.
@@ -5154,7 +5154,7 @@ journal.window.backup.copy.destination.in.use.unsaved = enregistre cette destina
 
 journal.window.backup.copy.destination.in.use.unsaved.first = enregistre cette destination avant d’activer la sauvegarde.
 
-journal.window.backup.copy.destination.reason.labels.repository.key.refused = il y a déjà une sauvegarde à cet endroit que ta clé de récupération ne peut pas ouvrir. choisis une autre destination.
+journal.window.backup.copy.destination.reason.labels.repository.key.refused = il y a déjà à cet endroit une sauvegarde que ta clé de récupération ne peut pas ouvrir. choisis une autre destination.
 
 journal.window.backup.copy.destination.reason.labels.setup.cut.short = une configuration précédente y a été interrompue et ne peut pas être terminée. utilise un dossier vide dans ton compartiment.
 
@@ -5214,13 +5214,13 @@ journal.window.backup.status.step.check.storage = si ton stockage ou ses identif
 
 journal.window.backup.status.step.find.storage = vérifie que ton compartiment et ton dossier existent toujours. s’ils ont été déplacés, choisis "changer de destination" dans la sauvegarde. s’ils ont disparu, demande de l’aide avant de configurer une nouvelle sauvegarde.
 
-journal.window.backup.status.step.get.help = demande de l’aide pour celle-ci.
+journal.window.backup.status.step.get.help = demande de l’aide pour ce problème.
 
-journal.window.backup.status.step.key.is.kept = ton journal conserve cette clé lui-même. ce n’est pas ta clé de récupération, tu n’as donc rien à vérifier ni à remplacer. demande de l’aide pour celle-ci.
+journal.window.backup.status.step.key.is.kept = ton journal conserve cette clé lui-même. ce n’est pas ta clé de récupération, tu n’as donc rien à vérifier ni à remplacer. demande de l’aide pour ce problème.
 
 journal.window.backup.status.step.leave.damaged = la vérification a détecté un dommage dans la copie de sauvegarde. demande de l’aide pour celle-ci et laisse la sauvegarde telle quelle d’ici là : ne la désactive pas et ne change pas sa destination. pour une copie distincte de ce qui est encore dans ton journal, exporte-le.
 
-journal.window.backup.status.step.leave.replaced.storage = cette vérification portait sur ton ancien stockage. d’anciens fichiers d’origine peuvent n’exister que là-bas : laisse-le tel quel et demande de l’aide pour celle-ci.
+journal.window.backup.status.step.leave.replaced.storage = cette vérification portait sur ton ancien stockage. d’anciens fichiers d’origine peuvent n’exister que là-bas : laisse-le tel quel et demande de l’aide pour ce problème.
 
 journal.window.backup.status.step.link.again = dans la sauvegarde, choisis "configurer la sauvegarde" pour la lier à nouveau. si sol pbc ne détient plus ton ancienne copie, cela en démarre une nouvelle. si la liaison est encore refusée, demande de l’aide.
 
@@ -5248,9 +5248,9 @@ journal.window.backup.teardown.question.copies = { $files_quantity ->
    *[other] la libération d’espace a copié { $files } anciens fichiers d’origine ({ $details }) dans ta sauvegarde, et ton journal ne peut pas les faire correspondre à des enregistrements qu’il possède encore.
     }
 
-journal.window.backup.teardown.question.details.day = { $size }, envoyé le { $date }
+journal.window.backup.teardown.question.details.day = { $size }, envoi le { $date }
 
-journal.window.backup.teardown.question.details.range = { $size }, envoyé du { $first } au { $last }
+journal.window.backup.teardown.question.details.range = { $size }, envois du { $first } au { $last }
 
 journal.window.backup.teardown.question.details.undated = { $size }, date d’envoi inconnue
 
@@ -5270,7 +5270,7 @@ journal.window.backup.teardown.question.unlooked = ton journal n’a pas pu parc
 
 journal.window.export.offload.unconfirmed.body = { $size } d’enregistrements déplacés pour libérer de l’espace sont absents de ce journal et ne seront pas dans ce ZIP. ton journal ne peut pas confirmer que ta sauvegarde peut les restaurer. avant de mettre ce journal hors service, ouvre la sauvegarde et essaie de les restaurer.
 
-journal.window.export.offload.unconfirmed.title = impossible de confirmer que { $days } d’anciens enregistrements peuvent être restaurés
+journal.window.export.offload.unconfirmed.title = impossible de confirmer qu’on peut restaurer { $days } d’anciens enregistrements
 
 journal.window.export.ready.meta.dated = { $mode } · { $size } · préparée le { $day } à { $time }
 

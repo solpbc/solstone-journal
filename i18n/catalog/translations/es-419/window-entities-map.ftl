@@ -5827,7 +5827,7 @@ journal.window.entities.faces.self.chosen.alt = tu foto de perfil
 
 journal.window.entities.faces.self.confirmed.lede = elegiste esta como tu foto de perfil.
 
-journal.window.entities.faces.self.dismissed.lede = elegiste no usar foto de perfil para ti. si aparecen otras fotos de perfil que podrías ser tú, pueden mostrarse aquí.
+journal.window.entities.faces.self.dismissed.lede = elegiste no usar foto de perfil para ti. si aparecen otras fotos de perfil en las que podrías estar tú, pueden mostrarse aquí.
 
 journal.window.entities.faces.self.done.chosen = se guardó tu foto de perfil.
 
@@ -5837,11 +5837,11 @@ journal.window.entities.faces.self.done.rejected = ok, esa no eres tú.
 
 journal.window.entities.faces.self.facet.hint = elige tu foto de perfil
 
-journal.window.entities.faces.self.meeting.alt = una foto de perfil de una reunión ({ $day }) que podrías ser tú
+journal.window.entities.faces.self.meeting.alt = una foto de perfil en la que podrías aparecer tú, de una reunión ({ $day })
 
 journal.window.entities.faces.self.not.them = no soy yo
 
-journal.window.entities.faces.self.photo.alt = una foto de perfil de una foto ({ $day }) que podrías ser tú
+journal.window.entities.faces.self.photo.alt = una foto de perfil en la que podrías aparecer tú, sacada de una foto ({ $day })
 
 journal.window.entities.faces.self.possible.lede = estas fotos de perfil de tus reuniones podrían ser tú. no se usa ninguna hasta que elijas una.
 

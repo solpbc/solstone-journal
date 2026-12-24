@@ -628,7 +628,7 @@ journal.window.backup.copy.phase.labels.rotating = नई रिकवरी क
 
 journal.window.backup.copy.phase.labels.setting.up = आपके बैकअप का सेटअप जारी है…
 
-journal.window.backup.copy.phase.labels.tearing.down = पहले जाँच, फिर बंद करना…
+journal.window.backup.copy.phase.labels.tearing.down = पहले जाँच जारी है, फिर बंद किया जाएगा…
 
 journal.window.backup.copy.restore.expectation = ज़्यादा डेटा रीस्टोर करने में समय लग सकता है। इस दौरान यह पेज खुला छोड़ सकते हैं।
 
@@ -4947,13 +4947,13 @@ journal.window.backup.response.destination.result.message.saved.without.being.ch
 
 journal.window.backup.response.destination.result.message.your.journal.already.has.a.backup = आपके जर्नल का बैकअप वहाँ पहले से है
 
-journal.window.backup.status.check.unfinished.date.known = पूरा नहीं हो सका, { $recorded_at }
+journal.window.backup.status.check.unfinished.date.known = पूरी नहीं हो सकी, { $recorded_at }
 
-journal.window.backup.status.check.unfinished.date.unknown = पूरा नहीं हो सका, तारीख मालूम नहीं
+journal.window.backup.status.check.unfinished.date.unknown = पूरी नहीं हो सकी, तारीख मालूम नहीं
 
-journal.window.backup.status.check.unfinished.weekly.date.known = पूरा नहीं हो सका, { $recorded_at }। आपका जर्नल हर हफ़्ते फिर जाँचता है।
+journal.window.backup.status.check.unfinished.weekly.date.known = पूरी नहीं हो सकी, { $recorded_at }। आपका जर्नल हर हफ़्ते फिर जाँचता है।
 
-journal.window.backup.status.check.unfinished.weekly.date.unknown = पूरा नहीं हो सका, तारीख मालूम नहीं। आपका जर्नल हर हफ़्ते फिर जाँचता है।
+journal.window.backup.status.check.unfinished.weekly.date.unknown = पूरी नहीं हो सकी, तारीख मालूम नहीं। आपका जर्नल हर हफ़्ते फिर जाँचता है।
 
 journal.window.backup.status.last.attempt.completed.next.due = { $state ->
     [passed] आपका पिछला बैकअप पूरा हुआ: { $completed_at }। अगला बैकअप तय था: { $due_at }, और अभी पूरा नहीं हुआ।
@@ -4985,7 +4985,7 @@ journal.window.backup.status.step.leave.damaged = जाँच में बै�
 
 journal.window.backup.status.step.leave.replaced.storage = यह जाँच पहले इस्तेमाल होने वाले स्टोरेज की थी। कुछ पुरानी मूल प्रतियाँ शायद सिर्फ़ वहीं हों, इसलिए उसे जैसा है वैसा रहने दें और इसके लिए मदद लें।
 
-journal.window.backup.status.step.link.again = बैकअप में फिर जोड़ने के लिए "बैकअप सेट अप करें" चुनें। अगर sol pbc के पास आपकी पुरानी कॉपी अब नहीं है, तो इससे नई कॉपी शुरू होगी। अगर लिंक फिर अस्वीकार हो, तो मदद लें।
+journal.window.backup.status.step.link.again = इसे फिर कनेक्ट करने के लिए बैकअप में "बैकअप सेट अप करें" चुनें। अगर sol pbc के पास आपकी पुरानी कॉपी अब नहीं है, तो इससे नई कॉपी शुरू होगी। अगर कनेक्शन फिर अस्वीकार हो, तो मदद लें।
 
 journal.window.backup.status.step.moved.computer = अगर आपने अपना जर्नल किसी दूसरे कंप्यूटर पर ले जाकर रखा है, तो यहाँ कुछ करने की ज़रूरत नहीं है। अगर इसी कंप्यूटर से बैकअप लेना हो, या आपको किसी दूसरी कॉपी की जानकारी न हो, तो फिर से बैकअप सेट अप करने से पहले मदद लें।
 
@@ -5012,7 +5012,7 @@ journal.window.backup.teardown.question.copies = { $files_quantity ->
 
 journal.window.backup.teardown.question.details.day = { $size }, अपलोड की तारीख: { $date }
 
-journal.window.backup.teardown.question.details.range = { $size }, { $first } से { $last } तक अपलोड किया गया
+journal.window.backup.teardown.question.details.range = { $size }, अपलोड की तारीखें: { $first } से { $last } तक
 
 journal.window.backup.teardown.question.details.undated = { $size }, अपलोड की तारीख मालूम नहीं
 

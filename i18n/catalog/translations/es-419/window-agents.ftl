@@ -208,7 +208,7 @@ journal.window.agents.connection.route = { $route ->
    *[other] se conecta.
 }
 
-journal.window.agents.connection.solstone.me.address.returned = tu dirección de solstone.me { $address } volvió a este diario el { $returned_at }. si no fuiste tú, avisa a soporte en el portal de servicios. si un agente no puede conectar con tu diario, conéctalo de nuevo con un código de vinculación nuevo.
+journal.window.agents.connection.solstone.me.address.returned = tu dirección de solstone.me { $address } volvió a este diario ({ $returned_at }). si no fuiste tú, avisa a soporte en el portal de servicios. si un agente no puede conectar con tu diario, conéctalo de nuevo con un código de vinculación nuevo.
 
 journal.window.agents.connection.status.accessible.name = { $agent_name } está conectado
 

@@ -1349,7 +1349,7 @@ journal.window.agents.window.explanation.your.journal.s.addresses.on.your = ต�
 
 journal.window.agents.window.explanation.your.server.s.public.ipv4.address = ที่อยู่ IPv4 สาธารณะของเซิร์ฟเวอร์ของคุณ
 
-journal.window.agents.window.state.text.already.stored = จัดเก็บแล้ว
+journal.window.agents.window.state.text.already.stored = มีอยู่แล้ว
 
 journal.window.agents.window.state.text.an.earlier.agent = เอเจนต์ก่อนหน้า
 
@@ -4487,7 +4487,7 @@ journal.window.agents.activity.item.summary = สรุป
 
 journal.window.agents.activity.item.transcript = ข้อความถอดเสียง
 
-journal.window.agents.activity.item.week = สัปดาห์ของวันที่ { $day }
+journal.window.agents.activity.item.week = สัปดาห์ของวัน{ $day }
 
 journal.window.agents.activity.released.count = { $quantity ->
    *[other] ส่งให้เอเจนต์ { $count } รายการ
@@ -4598,11 +4598,11 @@ journal.window.agents.activity.tally.deleted = { $quantity ->
     }
 
 journal.window.agents.activity.tally.empty = { $quantity ->
-   *[other] ไม่พบข้อมูลที่ตรงกัน { $number_start }{ $count }{ $number_end }
+   *[other] ไม่พบรายการที่ตรงกัน { $number_start }{ $count }{ $number_end }
     }
 
 journal.window.agents.activity.tally.error = { $quantity ->
-   *[other] ดำเนินการไม่เสร็จ { $number_start }{ $count }{ $number_end }
+   *[other] ทำให้เสร็จไม่ได้ { $number_start }{ $count }{ $number_end }
     }
 
 journal.window.agents.activity.tally.refused = { $quantity ->
@@ -4610,7 +4610,7 @@ journal.window.agents.activity.tally.refused = { $quantity ->
     }
 
 journal.window.agents.activity.tally.replayed = { $quantity ->
-   *[other] เก็บไว้แล้ว { $number_start }{ $count }{ $number_end }
+   *[other] มีอยู่แล้ว { $number_start }{ $count }{ $number_end }
     }
 
 journal.window.agents.activity.tally.served = { $quantity ->
@@ -4618,7 +4618,7 @@ journal.window.agents.activity.tally.served = { $quantity ->
     }
 
 journal.window.agents.activity.tally.stored = { $quantity ->
-   *[other] บันทึกแล้ว { $number_start }{ $count }{ $number_end }
+   *[other] เก็บไว้แล้ว { $number_start }{ $count }{ $number_end }
     }
 
 journal.window.agents.activity.tally.uncertain = { $quantity ->
@@ -4636,7 +4636,7 @@ journal.window.agents.connection.replay.disconnected.route = { $route ->
 journal.window.agents.memory.receipt.erase.when = { $when ->
     [today] จะลบถาวรวันนี้หากคุณไม่กู้คืน
     [tomorrow] จะลบถาวรพรุ่งนี้หากคุณไม่กู้คืน
-   *[date] จะลบถาวรวันที่ { $erase_day } หากคุณไม่กู้คืน
+   *[date] จะลบถาวรวัน{ $erase_day } หากคุณไม่กู้คืน
     }
 
 journal.window.thinking.lane.switch.local.from.endpoint = การประมวลผลจะทำงานบนคอมพิวเตอร์ของ journal ของคุณโดยตรง เอนด์พอยต์ของคุณจะยังบันทึกไว้ สลับกลับได้ทุกเมื่อ

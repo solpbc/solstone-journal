@@ -4758,7 +4758,7 @@ journal.window.health.integrity.facets.activities = { $quantity ->
     }
 
 journal.window.health.integrity.facets.leftover.body = { $quantity ->
-   *[other] 你的 journal 在无法把活动归入某个分面时，自己创建了这些文件夹。你可以保持原样。移到回收站会连同其中的所有内容一并移入，在抹掉日期前仍可从回收站恢复。
+   *[other] 这是你的 journal 在无法把活动归入某个分面时自行创建的文件夹。你可以保持原样。将文件夹移到回收站时，里面的所有内容也会一并移入，在抹掉日期前仍可从回收站恢复。
     }
 
 journal.window.health.integrity.facets.leftover.confirm.body = 这会把“{ $facet }”文件夹及其中所有内容移到回收站。你的每日转写和原始文件保持完好，在抹掉日期前仍可恢复该文件夹。
@@ -4780,7 +4780,7 @@ journal.window.health.integrity.facets.leftover.move.confirm.title = { $quantity
     }
 
 journal.window.health.integrity.facets.leftover.move.conflicts = { $quantity ->
-   *[other] 有 { $count } 项活动留在了该文件夹中，通常是因为“{ $facet }”里已有同一时间段的同类活动。你可以让它们留在那里。
+   *[other] 有 { $count } 项活动留在了该文件夹中，通常是因为“{ $facet }”里已有同一时间段的同类活动。你可以让其留在那里。
     }
 
 journal.window.health.integrity.facets.leftover.move.done = { $quantity ->
@@ -4812,7 +4812,7 @@ journal.window.health.integrity.facets.leftover.move.submit = 移动活动
 journal.window.health.integrity.facets.leftover.move.unfinished = 未能完成移动，部分活动可能同时出现在两处。把剩余活动再次移至“{ $facet }”。如果仍这样，获取帮助。
 
 journal.window.health.integrity.facets.leftover.move.unread = { $quantity ->
-   *[other] 此文件夹中有 { $count } 天的记录已损坏，因此无法移动这些天的活动。
+   *[other] 此文件夹中有 { $count } 天的记录已损坏，因此无法移动相应日期的活动。
     }
 
 journal.window.health.integrity.facets.leftover.name = 文件夹“{ $folder }”
@@ -4866,9 +4866,9 @@ journal.window.transcripts.stretch.removed.erase.when = { $when ->
     }
 
 journal.window.transcripts.stretch.removed.range.and.when = { $when ->
-    [today] 它随 { $date_range } 的所有内容一并移入，也只能一起恢复。除非你恢复，否则今天抹掉。
-    [tomorrow] 它随 { $date_range } 的所有内容一并移入，也只能一起恢复。除非你恢复，否则明天抹掉。
-   *[date] 它随 { $date_range } 的所有内容一并移入，也只能一起恢复。除非你恢复，否则将于 { $erase_day } 抹掉。
+    [today] 它随 { $date_range } 的所有内容一并移到了回收站，也只能一起恢复。除非你恢复，否则今天抹掉。
+    [tomorrow] 它随 { $date_range } 的所有内容一并移到了回收站，也只能一起恢复。除非你恢复，否则明天抹掉。
+   *[date] 它随 { $date_range } 的所有内容一并移到了回收站，也只能一起恢复。除非你恢复，否则将于 { $erase_day } 抹掉。
     }
 
 journal.window.transcripts.terminal.empty = 这条终端条目没有文本。

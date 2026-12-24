@@ -4904,7 +4904,7 @@ journal.window.entities.faces.self.source.box = သင့်ဗီဒီယိ�
 
 journal.window.entities.faces.self.suggested.title = ဤပုံထဲရှိသူသည် သင် ဖြစ်ပါသလား။
 
-journal.window.facets.activities.place.device.then = { $device_name } သည် ထိုအချိန်က { $place } တွင် ရှိခဲ့သည်
+journal.window.facets.activities.place.device.then = { $device_name } ထိုအချိန်က ရှိခဲ့သည့်နေရာ: { $place }
 
 journal.window.facets.experiences.hide.activities.link = { $quantity ->
     *[other] လုပ်ဆောင်ချက်များကို ကြည့်

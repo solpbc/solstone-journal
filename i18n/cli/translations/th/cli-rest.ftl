@@ -3043,8 +3043,8 @@ journal.cli.offload.stopped.binding.invalid = หยุดการย้าย�
 
 journal.cli.offload.stopped.binding.superseded = หยุดการย้ายออกจากเครื่อง: การตั้งค่าข้อมูลสำรองชุดใหม่มาแทนที่แล้ว
 
-journal.cli.offload.stopped.broker.error = หยุดการย้ายออกจากเครื่อง: บริการสำรองข้อมูลที่ { $company } ดำเนินการทำคำขอไม่สำเร็จ
+journal.cli.offload.stopped.broker.error = หยุดการย้ายออกจากเครื่อง: บริการสำรองข้อมูลที่ดำเนินการโดย { $company } ทำตามคำขอไม่สำเร็จ
 
-journal.cli.offload.stopped.broker.unreachable = หยุดการย้ายออกจากเครื่อง: เชื่อมต่อกับบริการสำรองข้อมูลที่ { $company } ดำเนินการไม่ได้
+journal.cli.offload.stopped.broker.unreachable = หยุดการย้ายออกจากเครื่อง: เชื่อมต่อกับบริการสำรองข้อมูลที่ดำเนินการโดย { $company } ไม่ได้
 
 journal.cli.offload.stopped.hosted.entitlement.inactive = หยุดการย้ายออกจากเครื่อง: { $company } ไม่ได้สำรองข้อมูลให้คุณอยู่

@@ -4033,8 +4033,8 @@ journal.window.agents.activity.tally.stored = { $quantity ->
     }
 
 journal.window.agents.activity.tally.uncertain = { $quantity ->
-    [one] { $number_start }{ $count }{ $number_end } unbekanntes Ende
-   *[other] { $number_start }{ $count }{ $number_end } unbekannte Enden
+    [one] { $number_start }{ $count }{ $number_end } mit unbekanntem Ausgang
+   *[other] { $number_start }{ $count }{ $number_end } mit unbekanntem Ausgang
     }
 
 journal.window.agents.connection.replay.disconnected.route = { $route ->

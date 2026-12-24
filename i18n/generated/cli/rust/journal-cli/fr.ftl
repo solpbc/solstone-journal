@@ -8325,7 +8325,7 @@ m6a6f75726e616c2e636c692e6a6f75726e616c2e696e64657865722e737065616b65722e6d69737
 
 m6a6f75726e616c2e636c692e6a6f75726e616c2e696e64657865722e737065616b65722e756e7265736f6c766564 = transcription du lien de la personne qui parle non résolue pour { $composite_id }
 
-m6a6f75726e616c2e636c692e6a6f75726e616c2e696e64657865722e7374617475732e636865636b = dernière vérification de recherche : le { $time }, { $indexed } indexés, { $removed } retirés
+m6a6f75726e616c2e636c692e6a6f75726e616c2e696e64657865722e7374617475732e636865636b = dernière vérification de recherche : le { $time }, indexés : { $indexed }, retirés : { $removed }
 
 m6a6f75726e616c2e636c692e6a6f75726e616c2e696e64657865722e7374617475732e636865636b2e616273656e74 = dernière vérification de recherche : non consignée
 

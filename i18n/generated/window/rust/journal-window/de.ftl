@@ -655,8 +655,8 @@ m6a6f75726e616c2e77696e646f772e6167656e74732e61637469766974792e74616c6c792e73746
 }
 
 m6a6f75726e616c2e77696e646f772e6167656e74732e61637469766974792e74616c6c792e756e6365727461696e = { $i18nCategory ->
-    [one] { $number_start }{ $count }{ $number_end } unbekanntes Ende
-   *[other] { $number_start }{ $count }{ $number_end } unbekannte Enden
+    [one] { $number_start }{ $count }{ $number_end } mit unbekanntem Ausgang
+   *[other] { $number_start }{ $count }{ $number_end } mit unbekanntem Ausgang
 }
 
 m6a6f75726e616c2e77696e646f772e6167656e74732e61637469766974792e746563686e6963616c2e6e6f7465 = Anfrage und Ergebnis, wie dein Journal sie festgehalten hat.
@@ -3766,11 +3766,11 @@ m6a6f75726e616c2e77696e646f772e6261636b75702e7374617475732e666163742e6f6e = an
 
 m6a6f75726e616c2e77696e646f772e6261636b75702e7374617475732e666163742e6f7065726174696f6e = Vorgang
 
-m6a6f75726e616c2e77696e646f772e6261636b75702e7374617475732e6c6173742e617474656d70742e636f6d706c657465642e64617465 = deine letzte Sicherung wurde { $completed_at } abgeschlossen.
+m6a6f75726e616c2e77696e646f772e6261636b75702e7374617475732e6c6173742e617474656d70742e636f6d706c657465642e64617465 = deine letzte Sicherung wurde abgeschlossen: { $completed_at }.
 
-m6a6f75726e616c2e77696e646f772e6261636b75702e7374617475732e6c6173742e617474656d70742e636f6d706c657465642e6e6578742e647565_v706173736564 = deine letzte Sicherung wurde { $completed_at } abgeschlossen. die nächste war { $due_at } fällig und ist noch nicht fertig.
+m6a6f75726e616c2e77696e646f772e6261636b75702e7374617475732e6c6173742e617474656d70742e636f6d706c657465642e6e6578742e647565_v706173736564 = deine letzte Sicherung wurde abgeschlossen: { $completed_at }. die nächste war fällig: { $due_at }. sie ist noch nicht fertig.
 
-m6a6f75726e616c2e77696e646f772e6261636b75702e7374617475732e6c6173742e617474656d70742e636f6d706c657465642e6e6578742e647565_v6168656164 = deine letzte Sicherung wurde { $completed_at } abgeschlossen. die nächste ist { $due_at } fällig.
+m6a6f75726e616c2e77696e646f772e6261636b75702e7374617475732e6c6173742e617474656d70742e636f6d706c657465642e6e6578742e647565_v6168656164 = deine letzte Sicherung wurde abgeschlossen: { $completed_at }. die nächste ist fällig: { $due_at }.
 
 m6a6f75726e616c2e77696e646f772e6261636b75702e7374617475732e6e6f2e6d657373616765 = dazu wurde keine Fehlermeldung gespeichert.
 
@@ -3778,7 +3778,7 @@ m6a6f75726e616c2e77696e646f772e6261636b75702e7374617475732e6f7574636f6d652e756e6
 
 m6a6f75726e616c2e77696e646f772e6261636b75702e7374617475732e7061757365642e6c6162656c2e64617465 = von dir pausiert, { $paused_at }
 
-m6a6f75726e616c2e77696e646f772e6261636b75702e7374617475732e7061757365642e6f6e2e64617465 = du hast die Sicherung am { $paused_at } pausiert.
+m6a6f75726e616c2e77696e646f772e6261636b75702e7374617475732e7061757365642e6f6e2e64617465 = du hast die Sicherung pausiert ({ $paused_at }).
 
 m6a6f75726e616c2e77696e646f772e6261636b75702e7374617475732e7363686564756c652e636f6e66696775726174696f6e_v7363686564756c6564 = automatische Sicherungen sind eingeplant.
 
@@ -3786,9 +3786,9 @@ m6a6f75726e616c2e77696e646f772e6261636b75702e7374617475732e7363686564756c652e636
 
 m6a6f75726e616c2e77696e646f772e6261636b75702e7374617475732e7363686564756c652e636f6e66696775726174696f6e_v756e6b6e6f776e = der Zeitplan für automatische Sicherungen ist nicht bekannt.
 
-m6a6f75726e616c2e77696e646f772e6261636b75702e7374617475732e7363686564756c652e6e6578742e647565_v706173736564 = die nächste Sicherung war { $due_at } fällig und ist noch nicht fertig.
+m6a6f75726e616c2e77696e646f772e6261636b75702e7374617475732e7363686564756c652e6e6578742e647565_v706173736564 = die nächste Sicherung war fällig: { $due_at }. sie ist noch nicht fertig.
 
-m6a6f75726e616c2e77696e646f772e6261636b75702e7374617475732e7363686564756c652e6e6578742e647565_v6168656164 = die nächste Sicherung ist { $due_at } fällig.
+m6a6f75726e616c2e77696e646f772e6261636b75702e7374617475732e7363686564756c652e6e6578742e647565_v6168656164 = die nächste Sicherung ist fällig: { $due_at }.
 
 m6a6f75726e616c2e77696e646f772e6261636b75702e7374617475732e737465702e636865636b2e63616e6e6f742e66696e697368 = die Stichprobe konnte nicht abgeschlossen werden. das heißt nicht, dass deine Sicherung beschädigt ist, aber hol dir dazu Hilfe.
 
@@ -3889,7 +3889,7 @@ m6a6f75726e616c2e77696e646f772e6261636b75702e74656172646f776e2e7175657374696f6e2
 
 m6a6f75726e616c2e77696e646f772e6261636b75702e74656172646f776e2e7175657374696f6e2e64657461696c732e646179 = { $size }, hochgeladen am { $date }
 
-m6a6f75726e616c2e77696e646f772e6261636b75702e74656172646f776e2e7175657374696f6e2e64657461696c732e72616e6765 = { $size }, hochgeladen von { $first } bis { $last }
+m6a6f75726e616c2e77696e646f772e6261636b75702e74656172646f776e2e7175657374696f6e2e64657461696c732e72616e6765 = { $size }, hochgeladen vom { $first } bis { $last }
 
 m6a6f75726e616c2e77696e646f772e6261636b75702e74656172646f776e2e7175657374696f6e2e64657461696c732e756e6461746564 = { $size }, Datum des Hochladens unbekannt
 
@@ -7723,7 +7723,7 @@ m6a6f75726e616c2e77696e646f772e6578706f72742e6f66666c6f61642e7061757365642e74697
 
 m6a6f75726e616c2e77696e646f772e6578706f72742e6f66666c6f61642e756e636f6e6669726d65642e626f6479 = { $size } an ausgelagerten Aufnahmen sind nicht in diesem Journal und werden nicht in diesem ZIP sein. dein Journal kann nicht bestätigen, dass deine Sicherung sie wiederherstellen kann. bevor du dieses Journal außer Betrieb nimmst, öffne Sicherung und versuche, sie wiederherzustellen.
 
-m6a6f75726e616c2e77696e646f772e6578706f72742e6f66666c6f61642e756e636f6e6669726d65642e7469746c65 = unbestätigt, ob { $days } an älteren Aufnahmen wiederhergestellt werden können
+m6a6f75726e616c2e77696e646f772e6578706f72742e6f66666c6f61642e756e636f6e6669726d65642e7469746c65 = nicht bestätigt, dass sich ältere Aufnahmen ({ $days }) wiederherstellen lassen
 
 m6a6f75726e616c2e77696e646f772e6578706f72742e6f66666c6f61642e756e726561636861626c652e626f6479 = { $size } an ausgelagerten Aufnahmen liegen weder in diesem Journal noch in diesem ZIP. Weil deine Sicherung gerade nicht erreichbar ist, prüfe sie, bevor du dieses Journal außer Betrieb nimmst.
 
@@ -10181,7 +10181,7 @@ m6a6f75726e616c2e77696e646f772e6865616c74682e6465766963652e636170747572652e69646
 
 m6a6f75726e616c2e77696e646f772e6865616c74682e6465766963652e636170747572652e6f66666c696e652e616464696e67 = { $device } fügt deinem Journal Daten hinzu.
 
-m6a6f75726e616c2e77696e646f772e6865616c74682e6465766963652e636170747572652e6f66666c696e652e6c6173742e6164646564 = { $device } hat deinem Journal { $age } Daten hinzugefügt.
+m6a6f75726e616c2e77696e646f772e6865616c74682e6465766963652e636170747572652e6f66666c696e652e6c6173742e6164646564 = { $device } hat deinem Journal zuletzt { $age } Daten hinzugefügt.
 
 m6a6f75726e616c2e77696e646f772e6865616c74682e6465766963652e64656c69766572792e6c6173742e6b6e6f776e = zuletzt bekannt: { $status }
 
@@ -10385,8 +10385,8 @@ m6a6f75726e616c2e77696e646f772e6865616c74682e686973746f72792e636f73742e636f6e736
 m6a6f75726e616c2e77696e646f772e6865616c74682e686973746f72792e6c6566742e6578636c75646564 = Importe, zurückgestellte Elemente und die letzte Woche werden nicht gezählt.
 
 m6a6f75726e616c2e77696e646f772e6865616c74682e686973746f72792e6c6566742e6f757470757473 = { $i18nCategory ->
-    [one] { $count } Tagesausgabe übrig
-   *[other] { $count } Tagesausgaben übrig
+    [one] { $count } Tagesergebnis übrig
+   *[other] { $count } Tagesergebnisse übrig
 }
 
 m6a6f75726e616c2e77696e646f772e6865616c74682e686973746f72792e6c6566742e7365676d656e7473 = { $i18nCategory ->
@@ -11891,8 +11891,8 @@ m6a6f75726e616c2e77696e646f772e6865616c74682e776f726b2e686f6c642e73756d6d6172792
 }
 
 m6a6f75726e616c2e77696e646f772e6865616c74682e776f726b2e686f6c642e73756d6d6172792e726574727961626c65 = { $i18nCategory ->
-    [one] { $total } zurückgestelltes Element in deinem ganzen Journal · erneut versuchbar: { $retryable }.
-   *[other] { $total } zurückgestellte Elemente in deinem ganzen Journal · erneut versuchbar: { $retryable }.
+    [one] { $total } zurückgestelltes Element in deinem ganzen Journal · erneuter Versuch möglich: { $retryable }.
+   *[other] { $total } zurückgestellte Elemente in deinem ganzen Journal · erneuter Versuch möglich: { $retryable }.
 }
 
 m6a6f75726e616c2e77696e646f772e6865616c74682e776f726b2e686f6c642e7461736b732e63757272656e74 = { $i18nCategory ->
@@ -25698,8 +25698,8 @@ m6a6f75726e616c2e77696e646f772e736f75726365732e626c7565736b792e726f772e737465616
 }
 
 m6a6f75726e616c2e77696e646f772e736f75726365732e626c7565736b792e726f772e73796e63696e672e636f756e74 = { $i18nCategory ->
-    [one] { $account }: { $count } Element wird bisher übernommen.
-   *[other] { $account }: { $count } Elemente werden bisher übernommen.
+    [one] { $account }: wird übernommen, bisher { $count } Element.
+   *[other] { $account }: wird übernommen, bisher { $count } Elemente.
 }
 
 m6a6f75726e616c2e77696e646f772e736f75726365732e626c7565736b792e726f772e73796e63696e672e6c696e6b = älteren Verlauf unter Status verfolgen

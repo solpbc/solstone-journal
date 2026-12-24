@@ -1448,7 +1448,7 @@ journal.cli.journal.indexer.speaker.missing = transcription du lien de la person
 
 journal.cli.journal.indexer.speaker.unresolved = transcription du lien de la personne qui parle non résolue pour { $composite_id }
 
-journal.cli.journal.indexer.status.check = dernière vérification de recherche : le { $time }, { $indexed } indexés, { $removed } retirés
+journal.cli.journal.indexer.status.check = dernière vérification de recherche : le { $time }, indexés : { $indexed }, retirés : { $removed }
 
 journal.cli.journal.indexer.status.check.absent = dernière vérification de recherche : non consignée
 

@@ -3787,12 +3787,12 @@ journal.cli.transcribe.claim.lock.entry.wrong.kind = { $kind ->
 }
 
 journal.cli.transcribe.claim.lock.parent.wrong.kind = { $kind ->
-    [regular_file] übergeordnetes Verzeichnis einer dauerhaften Sperre muss ein Verzeichnis sein, ist aber eine reguläre Datei: { $path }
-    [symlink] übergeordnetes Verzeichnis einer dauerhaften Sperre muss ein Verzeichnis sein, ist aber ein symbolischer Link: { $path }
-    [fifo] übergeordnetes Verzeichnis einer dauerhaften Sperre muss ein Verzeichnis sein, ist aber eine benannte Pipe: { $path }
-    [socket] übergeordnetes Verzeichnis einer dauerhaften Sperre muss ein Verzeichnis sein, ist aber ein Socket: { $path }
-    [reparse_point] übergeordnetes Verzeichnis einer dauerhaften Sperre muss ein Verzeichnis sein, ist aber ein Analysepunkt: { $path }
-   *[other] übergeordnetes Verzeichnis einer dauerhaften Sperre ist kein Verzeichnis: { $path }
+    [regular_file] übergeordnetes Element einer dauerhaften Sperre muss ein Verzeichnis sein, ist aber eine reguläre Datei: { $path }
+    [symlink] übergeordnetes Element einer dauerhaften Sperre muss ein Verzeichnis sein, ist aber ein symbolischer Link: { $path }
+    [fifo] übergeordnetes Element einer dauerhaften Sperre muss ein Verzeichnis sein, ist aber eine benannte Pipe: { $path }
+    [socket] übergeordnetes Element einer dauerhaften Sperre muss ein Verzeichnis sein, ist aber ein Socket: { $path }
+    [reparse_point] übergeordnetes Element einer dauerhaften Sperre muss ein Verzeichnis sein, ist aber ein Analysepunkt: { $path }
+   *[other] übergeordnetes Element einer dauerhaften Sperre ist kein Verzeichnis: { $path }
 }
 
 journal.cli.transcribe.sound.helper.exit.code = ced-Helfer wurde mit Code { $code } beendet: { $stderr }

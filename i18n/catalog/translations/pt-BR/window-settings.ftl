@@ -4683,9 +4683,9 @@ journal.window.settings.facet.receipt.erase.when = { $when ->
     }
 
 journal.window.settings.garmin.runs.receipt.moved.erases.when = { $when ->
-    [today] moveu essa execução de sincronização do { $garmin } para a lixeira. ela será apagada hoje a menos que você a recupere.
-    [tomorrow] moveu essa execução de sincronização do { $garmin } para a lixeira. ela será apagada amanhã a menos que você a recupere.
-   *[date] moveu essa execução de sincronização do { $garmin } para a lixeira. ela será apagada em { $erase_day } a menos que você a recupere.
+    [today] essa execução de sincronização do { $garmin } foi movida para a lixeira. ela será apagada hoje a menos que você a recupere.
+    [tomorrow] essa execução de sincronização do { $garmin } foi movida para a lixeira. ela será apagada amanhã a menos que você a recupere.
+   *[date] essa execução de sincronização do { $garmin } foi movida para a lixeira. ela será apagada em { $erase_day } a menos que você a recupere.
     }
 
 journal.window.settings.removal.history.event.trashed.by.update = movimentação para a lixeira por uma atualização

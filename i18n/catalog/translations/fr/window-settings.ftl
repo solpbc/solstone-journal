@@ -8190,7 +8190,7 @@ journal.window.settings.garmin.runs.receipt.moved.erases.when = { $when ->
    *[date] cette synchronisation { $garmin } a été mise à la corbeille. elle s’effacera le { $erase_day } sauf si tu la récupères.
     }
 
-journal.window.settings.removal.history.event.trashed.by.update = placé dans la corbeille par une mise à jour
+journal.window.settings.removal.history.event.trashed.by.update = mise à la corbeille par une mise à jour
 
 journal.window.settings.removal.history.group.merged.zip.count = { $quantity ->
     [one] { $count } ZIP issu d’une fusion de journaux

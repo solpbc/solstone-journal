@@ -3158,7 +3158,7 @@ journal.cli.top.waiting.status = (स्थिति की प्रतीक�
 
 journal.cli.top.waiting.think = (विश्लेषण की प्रतीक्षा)
 
-journal.cli.maintenance.backup.prune.skipped.reason = बैकअप सफ़ाई: छोड़ा गया { $reason_field }{ $reason }
+journal.cli.maintenance.backup.prune.skipped.reason = बैकअप की छँटाई: छोड़ा गया { $reason_field }{ $reason }
 
 journal.cli.maintenance.backup.taken.over = बैकअप: आपके जर्नल की दूसरी कॉपी ने एन्क्रिप्टेड बैकअप संभाल लिया, इसलिए यह यहाँ बंद है। फिर से बैकअप सेट अप करने से पहले मदद लें: { $support_link }
 

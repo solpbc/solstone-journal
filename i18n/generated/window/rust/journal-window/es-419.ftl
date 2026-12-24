@@ -992,7 +992,7 @@ m6a6f75726e616c2e77696e646f772e6167656e74732e636f6e6e656374696f6e2e726f757465_v6
 
 m6a6f75726e616c2e77696e646f772e6167656e74732e636f6e6e656374696f6e2e726f757465_v6f74686572 = se conecta.
 
-m6a6f75726e616c2e77696e646f772e6167656e74732e636f6e6e656374696f6e2e736f6c73746f6e652e6d652e616464726573732e72657475726e6564 = tu dirección de solstone.me { $address } volvió a este diario el { $returned_at }. si no fuiste tú, avisa a soporte en el portal de servicios. si un agente no puede conectar con tu diario, conéctalo de nuevo con un código de vinculación nuevo.
+m6a6f75726e616c2e77696e646f772e6167656e74732e636f6e6e656374696f6e2e736f6c73746f6e652e6d652e616464726573732e72657475726e6564 = tu dirección de solstone.me { $address } volvió a este diario ({ $returned_at }). si no fuiste tú, avisa a soporte en el portal de servicios. si un agente no puede conectar con tu diario, conéctalo de nuevo con un código de vinculación nuevo.
 
 m6a6f75726e616c2e77696e646f772e6167656e74732e636f6e6e656374696f6e2e7374617475732e61636365737369626c652e6e616d65 = { $agent_name } está conectado
 
@@ -2942,11 +2942,11 @@ m6a6f75726e616c2e77696e646f772e6261636b75702e636f70792e6d616e6167656d656e742e746
 
 m6a6f75726e616c2e77696e646f772e6261636b75702e636f70792e6d616e6167656d656e742e74656172646f776e2e636f6e6669726d2e70726f6d7074 = escribe delete para confirmar
 
-m6a6f75726e616c2e77696e646f772e6261636b75702e636f70792e6d616e6167656d656e742e74656172646f776e2e676174652e686f737465642e756e617661696c61626c652e6c656164 = tu diario no pudo revisar si hay originales anteriores que solo existen en esta copia de seguridad. antes de eliminar nada, vuelve a revisar y se detiene si encuentra alguno que podría estar solo ahí o si sigue sin poder revisar. de lo contrario, esto elimina tu copia de seguridad cifrada definitivamente y detiene las copias nuevas. tu diario queda intacto. eliminar esta copia aquí no cambia nada en el portal de servicios.
+m6a6f75726e616c2e77696e646f772e6261636b75702e636f70792e6d616e6167656d656e742e74656172646f776e2e676174652e686f737465642e756e617661696c61626c652e6c656164 = tu diario no pudo revisar si hay originales anteriores que solo existen en esta copia de seguridad. antes de eliminar nada, volverá a revisar y se detendrá si encuentra alguno que podría estar solo ahí o si sigue sin poder revisar. de lo contrario, esto elimina tu copia de seguridad cifrada definitivamente y detiene las copias nuevas. tu diario queda intacto. eliminar esta copia aquí no cambia nada en el portal de servicios.
 
 m6a6f75726e616c2e77696e646f772e6261636b75702e636f70792e6d616e6167656d656e742e74656172646f776e2e676174652e686f737465642e7a65726f2e6c656164 = esto elimina tu copia de seguridad cifrada de forma definitiva y detiene las copias nuevas. tu diario queda intacto. eliminar esta copia de seguridad aquí no cambia nada en el portal de servicios.
 
-m6a6f75726e616c2e77696e646f772e6261636b75702e636f70792e6d616e6167656d656e742e74656172646f776e2e676174652e756e617661696c61626c652e6c656164 = tu diario no pudo revisar si hay originales anteriores que solo existen en esta copia de seguridad. antes de eliminar nada, vuelve a revisar y se detiene si encuentra alguno que podría estar solo ahí o si sigue sin poder revisar. si no, elimina tu copia de seguridad cifrada y detiene las copias nuevas, aunque versiones anteriores o copias bloqueadas pueden quedarse con tu proveedor de almacenamiento hasta que las quites. tu diario queda intacto.
+m6a6f75726e616c2e77696e646f772e6261636b75702e636f70792e6d616e6167656d656e742e74656172646f776e2e676174652e756e617661696c61626c652e6c656164 = tu diario no pudo revisar si hay originales anteriores solo en esta copia de seguridad. antes de eliminar nada, volverá a revisar y se detendrá si encuentra alguno que podría estar solo ahí o si sigue sin poder revisar. si no, esto elimina tu copia de seguridad cifrada y detiene las copias nuevas, aunque versiones anteriores o copias bloqueadas pueden quedarse con tu proveedor de almacenamiento hasta que las quites ahí. tu diario queda intacto.
 
 m6a6f75726e616c2e77696e646f772e6261636b75702e636f70792e6d616e6167656d656e742e74656172646f776e2e676174652e7a65726f2e6c656164 = esto elimina tu copia de seguridad cifrada y deja de crear copias nuevas. es posible que tu proveedor de almacenamiento conserve versiones anteriores o copias bloqueadas hasta que las elimines allí. tu diario queda intacto.
 
@@ -3822,11 +3822,11 @@ m6a6f75726e616c2e77696e646f772e6261636b75702e7374617475732e666163742e6f6e = acti
 
 m6a6f75726e616c2e77696e646f772e6261636b75702e7374617475732e666163742e6f7065726174696f6e = operación
 
-m6a6f75726e616c2e77696e646f772e6261636b75702e7374617475732e6c6173742e617474656d70742e636f6d706c657465642e64617465 = tu última copia de seguridad terminó { $completed_at }.
+m6a6f75726e616c2e77696e646f772e6261636b75702e7374617475732e6c6173742e617474656d70742e636f6d706c657465642e64617465 = tu última copia de seguridad terminó ({ $completed_at }).
 
-m6a6f75726e616c2e77696e646f772e6261636b75702e7374617475732e6c6173742e617474656d70742e636f6d706c657465642e6e6578742e647565_v706173736564 = tu última copia de seguridad terminó { $completed_at }. la siguiente estaba prevista para { $due_at } y todavía no termina.
+m6a6f75726e616c2e77696e646f772e6261636b75702e7374617475732e6c6173742e617474656d70742e636f6d706c657465642e6e6578742e647565_v706173736564 = tu última copia de seguridad terminó ({ $completed_at }). la siguiente estaba prevista para { $due_at } y todavía no termina.
 
-m6a6f75726e616c2e77696e646f772e6261636b75702e7374617475732e6c6173742e617474656d70742e636f6d706c657465642e6e6578742e647565_v6168656164 = tu última copia de seguridad terminó { $completed_at }. la siguiente está prevista para { $due_at }.
+m6a6f75726e616c2e77696e646f772e6261636b75702e7374617475732e6c6173742e617474656d70742e636f6d706c657465642e6e6578742e647565_v6168656164 = tu última copia de seguridad terminó ({ $completed_at }). la siguiente está prevista para { $due_at }.
 
 m6a6f75726e616c2e77696e646f772e6261636b75702e7374617475732e6e6f2e6d657373616765 = no se guardó ningún mensaje de error con este intento.
 
@@ -3834,7 +3834,7 @@ m6a6f75726e616c2e77696e646f772e6261636b75702e7374617475732e6f7574636f6d652e756e6
 
 m6a6f75726e616c2e77696e646f772e6261636b75702e7374617475732e7061757365642e6c6162656c2e64617465 = en pausa por ti, { $paused_at }
 
-m6a6f75726e616c2e77696e646f772e6261636b75702e7374617475732e7061757365642e6f6e2e64617465 = pausaste la copia de seguridad el { $paused_at }.
+m6a6f75726e616c2e77696e646f772e6261636b75702e7374617475732e7061757365642e6f6e2e64617465 = pausaste la copia de seguridad ({ $paused_at }).
 
 m6a6f75726e616c2e77696e646f772e6261636b75702e7374617475732e7363686564756c652e636f6e66696775726174696f6e_v7363686564756c6564 = hay copias de seguridad automáticas programadas.
 
@@ -3944,9 +3944,9 @@ m6a6f75726e616c2e77696e646f772e6261636b75702e74656172646f776e2e7175657374696f6e2
    *[other] el traslado de contenido multimedia copió { $files } originales anteriores ({ $details }) en tu copia de seguridad, y tu diario no puede relacionarlos con grabaciones que todavía conserve.
 }
 
-m6a6f75726e616c2e77696e646f772e6261636b75702e74656172646f776e2e7175657374696f6e2e64657461696c732e646179 = { $size }, subido el { $date }
+m6a6f75726e616c2e77696e646f772e6261636b75702e74656172646f776e2e7175657374696f6e2e64657461696c732e646179 = { $size }, fecha de subida: { $date }
 
-m6a6f75726e616c2e77696e646f772e6261636b75702e74656172646f776e2e7175657374696f6e2e64657461696c732e72616e6765 = { $size }, subido del { $first } al { $last }
+m6a6f75726e616c2e77696e646f772e6261636b75702e74656172646f776e2e7175657374696f6e2e64657461696c732e72616e6765 = { $size }, fechas de subida: del { $first } al { $last }
 
 m6a6f75726e616c2e77696e646f772e6261636b75702e74656172646f776e2e7175657374696f6e2e64657461696c732e756e6461746564 = { $size }, fecha de subida desconocida
 
@@ -6542,7 +6542,7 @@ m6a6f75726e616c2e77696e646f772e656e7469746965732e66616365732e73656c662e63686f736
 
 m6a6f75726e616c2e77696e646f772e656e7469746965732e66616365732e73656c662e636f6e6669726d65642e6c656465 = elegiste esta como tu foto de perfil.
 
-m6a6f75726e616c2e77696e646f772e656e7469746965732e66616365732e73656c662e6469736d69737365642e6c656465 = elegiste no usar foto de perfil para ti. si aparecen otras fotos de perfil que podrías ser tú, pueden mostrarse aquí.
+m6a6f75726e616c2e77696e646f772e656e7469746965732e66616365732e73656c662e6469736d69737365642e6c656465 = elegiste no usar foto de perfil para ti. si aparecen otras fotos de perfil en las que podrías estar tú, pueden mostrarse aquí.
 
 m6a6f75726e616c2e77696e646f772e656e7469746965732e66616365732e73656c662e646f6e652e63686f73656e = se guardó tu foto de perfil.
 
@@ -6552,11 +6552,11 @@ m6a6f75726e616c2e77696e646f772e656e7469746965732e66616365732e73656c662e646f6e652
 
 m6a6f75726e616c2e77696e646f772e656e7469746965732e66616365732e73656c662e66616365742e68696e74 = elige tu foto de perfil
 
-m6a6f75726e616c2e77696e646f772e656e7469746965732e66616365732e73656c662e6d656574696e672e616c74 = una foto de perfil de una reunión ({ $day }) que podrías ser tú
+m6a6f75726e616c2e77696e646f772e656e7469746965732e66616365732e73656c662e6d656574696e672e616c74 = una foto de perfil en la que podrías aparecer tú, de una reunión ({ $day })
 
 m6a6f75726e616c2e77696e646f772e656e7469746965732e66616365732e73656c662e6e6f742e7468656d = no soy yo
 
-m6a6f75726e616c2e77696e646f772e656e7469746965732e66616365732e73656c662e70686f746f2e616c74 = una foto de perfil de una foto ({ $day }) que podrías ser tú
+m6a6f75726e616c2e77696e646f772e656e7469746965732e66616365732e73656c662e70686f746f2e616c74 = una foto de perfil en la que podrías aparecer tú, sacada de una foto ({ $day })
 
 m6a6f75726e616c2e77696e646f772e656e7469746965732e66616365732e73656c662e706f737369626c652e6c656465 = estas fotos de perfil de tus reuniones podrían ser tú. no se usa ninguna hasta que elijas una.
 
@@ -8104,7 +8104,7 @@ m6a6f75726e616c2e77696e646f772e6578706f72742e66696c65732e666f726d6174746564 = { 
    *[other] { $count } archivos
 }
 
-m6a6f75726e616c2e77696e646f772e6578706f72742e6d6561737572696e672e696e697469616c = contando tu diario. si es grande, puede tardar un poco.
+m6a6f75726e616c2e77696e646f772e6578706f72742e6d6561737572696e672e696e697469616c = contando tu diario. si es grande, puede tardar un rato.
 
 m6a6f75726e616c2e77696e646f772e6578706f72742e6d6f64652e66756c6c2e6c6162656c = copia completa
 
@@ -8150,7 +8150,7 @@ m6a6f75726e616c2e77696e646f772e6578706f72742e6f66666c6f61642e7061757365642e74697
 
 m6a6f75726e616c2e77696e646f772e6578706f72742e6f66666c6f61642e756e636f6e6669726d65642e626f6479 = { $size } de grabaciones trasladadas no están en este diario ni estarán en este ZIP. tu diario no puede confirmar que tu copia de seguridad pueda restaurarlas. antes de dejar de usar este diario, abre copia de seguridad e intenta restaurarlas.
 
-m6a6f75726e616c2e77696e646f772e6578706f72742e6f66666c6f61642e756e636f6e6669726d65642e7469746c65 = no se pudo confirmar que se puedan restaurar { $days } de grabaciones anteriores
+m6a6f75726e616c2e77696e646f772e6578706f72742e6f66666c6f61642e756e636f6e6669726d65642e7469746c65 = no se pudo confirmar que sea posible restaurar { $days } de grabaciones anteriores
 
 m6a6f75726e616c2e77696e646f772e6578706f72742e6f66666c6f61642e756e726561636861626c652e626f6479 = { $size } de grabaciones trasladadas no están en este diario ni estarán en este ZIP. no se puede acceder a tu copia de seguridad en este momento. revísala antes de dejar de usar este diario.
 
@@ -8212,9 +8212,9 @@ m6a6f75726e616c2e77696e646f772e6578706f72742e72656164792e73617665 = guardar copi
 
 m6a6f75726e616c2e77696e646f772e6578706f72742e72656164792e7469746c65 = copia lista
 
-m6a6f75726e616c2e77696e646f772e6578706f72742e73697a65642e636f756e74696e672e616761696e = contado { $measured_at } · { $days } · { $files }. contando de nuevo ahora.
+m6a6f75726e616c2e77696e646f772e6578706f72742e73697a65642e636f756e74696e672e616761696e = contado el { $measured_at } · { $days } · { $files }. contando de nuevo ahora.
 
-m6a6f75726e616c2e77696e646f772e6578706f72742e73697a65642e6f6e2e64617465 = contado { $measured_at } · { $days } · { $files }
+m6a6f75726e616c2e77696e646f772e6578706f72742e73697a65642e6f6e2e64617465 = contado el { $measured_at } · { $days } · { $files }
 
 m6a6f75726e616c2e77696e646f772e6578706f72742e73706163652e626f74682e6d61636f73 = { $drive } tiene { $free } libres. incluso para preparar la copia más pequeña se necesitan aprox. { $light }. libera espacio en { $drive } o exporta directamente a una unidad externa desde la terminal de administración de la app del diario en tu mac.
 
@@ -11090,7 +11090,7 @@ m6a6f75726e616c2e77696e646f772e6865616c74682e696e746567726974792e6661636574732e6
 
 m6a6f75726e616c2e77696e646f772e6865616c74682e696e746567726974792e6661636574732e6c6566746f7665722e6d6f76652e7375626d6974 = mover actividades
 
-m6a6f75726e616c2e77696e646f772e6865616c74682e696e746567726974792e6661636574732e6c6566746f7665722e6d6f76652e756e66696e6973686564 = no se pudo terminar de moverlas y algunas actividades podrían estar en ambos lugares. mueve de nuevo lo que falte a "{ $facet }". si sigue pasando, busca ayuda.
+m6a6f75726e616c2e77696e646f772e6865616c74682e696e746567726974792e6661636574732e6c6566746f7665722e6d6f76652e756e66696e6973686564 = no se pudo terminar de mover las actividades y algunas podrían estar en ambos lugares. mueve de nuevo lo que falte a "{ $facet }". si sigue pasando, busca ayuda.
 
 m6a6f75726e616c2e77696e646f772e6865616c74682e696e746567726974792e6661636574732e6c6566746f7665722e6d6f76652e756e72656164 = { $i18nCategory ->
     [one] { $count } día en esta carpeta tiene un registro dañado, así que no se pueden mover sus actividades.

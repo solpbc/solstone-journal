@@ -3673,7 +3673,7 @@ journal.cli.importer.audio.archive.left.out.count = { $reason }：{ $count }
 journal.cli.importer.audio.archive.left.out.reason = { $reason ->
     [source_rejected] 无法使用该文件
     [unreadable] 无法读取该文件
-    [unsupported] 已损坏，或不是本导入可用的文件类型
+    [unsupported] 已损坏，或不是本次导入可用的文件类型
     [changed] 首次读取后文件已更改
     [bad_duration] 录音为空
     [unsettled_time] 开始时间未知
@@ -3700,12 +3700,12 @@ journal.cli.transcribe.claim.lock.entry.wrong.kind = { $kind ->
 }
 
 journal.cli.transcribe.claim.lock.parent.wrong.kind = { $kind ->
-    [regular_file] 持久锁父目录必须是目录，但它是普通文件：{ $path }
-    [symlink] 持久锁父目录必须是目录，但它是符号链接：{ $path }
-    [fifo] 持久锁父目录必须是目录，但它是命名管道：{ $path }
-    [socket] 持久锁父目录必须是目录，但它是套接字：{ $path }
-    [reparse_point] 持久锁父目录必须是目录，但它是 reparse point：{ $path }
-   *[other] 持久锁父目录不是目录：{ $path }
+    [regular_file] 持久锁的父路径必须是目录，但它是普通文件：{ $path }
+    [symlink] 持久锁的父路径必须是目录，但它是符号链接：{ $path }
+    [fifo] 持久锁的父路径必须是目录，但它是命名管道：{ $path }
+    [socket] 持久锁的父路径必须是目录，但它是套接字：{ $path }
+    [reparse_point] 持久锁的父路径必须是目录，但它是 reparse point：{ $path }
+   *[other] 持久锁的父路径不是目录：{ $path }
 }
 
 journal.cli.transcribe.sound.helper.exit.code = ced 辅助程序已退出，退出码 { $code }：{ $stderr }

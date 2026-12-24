@@ -4898,7 +4898,7 @@ journal.window.entities.faces.self.source.box = 在你的视频窗格中
 
 journal.window.entities.faces.self.suggested.title = 这是你吗？
 
-journal.window.facets.activities.place.device.then = { $device_name } 当时位于 { $place }
+journal.window.facets.activities.place.device.then = { $device_name } 当时的位置：{ $place }
 
 journal.window.facets.experiences.hide.activities.link = { $quantity ->
    *[other] 查看活动
@@ -4907,7 +4907,7 @@ journal.window.facets.experiences.hide.activities.link = { $quantity ->
 journal.window.facets.experiences.hide.activities.none = 这段经历已隐藏。
 
 journal.window.facets.experiences.hide.activities.shown = { $quantity ->
-   *[other] 这段经历已隐藏。其中仍有 { $count } 项活动会显示在搜索中，并对已连接的智能体可见。你也可以隐藏它们。
+   *[other] 这段经历已隐藏。其中仍有 { $count } 项活动会显示在搜索中，并对已连接的智能体可见。你也可以一并隐藏。
     }
 
 journal.window.facets.experiences.people.row.counts.both = { $sent_quantity ->

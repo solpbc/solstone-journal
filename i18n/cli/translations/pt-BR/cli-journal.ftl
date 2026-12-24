@@ -3484,12 +3484,12 @@ journal.cli.transcribe.claim.lock.entry.wrong.kind = { $kind ->
 }
 
 journal.cli.transcribe.claim.lock.parent.wrong.kind = { $kind ->
-    [regular_file] o diretório pai da trava persistente precisa ser um diretório, mas é um arquivo comum: { $path }
-    [symlink] o diretório pai da trava persistente precisa ser um diretório, mas é um link simbólico: { $path }
-    [fifo] o diretório pai da trava persistente precisa ser um diretório, mas é um pipe nomeado: { $path }
-    [socket] o diretório pai da trava persistente precisa ser um diretório, mas é um socket: { $path }
-    [reparse_point] o diretório pai da trava persistente precisa ser um diretório, mas é um ponto de nova análise: { $path }
-   *[other] o diretório pai da trava persistente não é um diretório: { $path }
+    [regular_file] o item pai da trava persistente precisa ser um diretório, mas é um arquivo comum: { $path }
+    [symlink] o item pai da trava persistente precisa ser um diretório, mas é um link simbólico: { $path }
+    [fifo] o item pai da trava persistente precisa ser um diretório, mas é um pipe nomeado: { $path }
+    [socket] o item pai da trava persistente precisa ser um diretório, mas é um socket: { $path }
+    [reparse_point] o item pai da trava persistente precisa ser um diretório, mas é um ponto de nova análise: { $path }
+   *[other] o item pai da trava persistente não é um diretório: { $path }
 }
 
 journal.cli.transcribe.sound.helper.exit.code = o auxiliar do ced encerrou com código { $code }: { $stderr }

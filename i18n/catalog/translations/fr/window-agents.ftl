@@ -446,7 +446,7 @@ journal.window.agents.connection.route = { $route ->
    *[other] l’agent se connecte.
 }
 
-journal.window.agents.connection.solstone.me.address.returned = ton adresse solstone.me { $address } a été réattribuée à ce journal le { $returned_at }. si ce changement ne vient pas de toi, contacte l’assistance dans le portail des services. si un agent ne peut pas joindre ton journal, reconnecte-le avec un nouveau code d’association.
+journal.window.agents.connection.solstone.me.address.returned = ton adresse solstone.me { $address } a été réattribuée à ce journal ({ $returned_at }). si ce changement ne vient pas de toi, contacte l’assistance dans le portail des services. si un agent ne peut pas joindre ton journal, reconnecte-le avec un nouveau code d’association.
 
 journal.window.agents.connection.status.accessible.name = { $agent_name } est connecté
 

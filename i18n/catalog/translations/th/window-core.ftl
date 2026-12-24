@@ -962,7 +962,7 @@ journal.window.calendar.note.when.across.days = เมื่อ: { $start_date }
 
 journal.window.calendar.note.when.across.days.zoned = เมื่อ: { $start_date } เวลา { $start_time } ถึง { $end_date } เวลา { $end_time } ({ $zone })
 
-journal.window.calendar.note.when.all.day = เมื่อ: ตลอดวันในวันที่ { $date }
+journal.window.calendar.note.when.all.day = เมื่อ: ตลอดวันใน{ $date }
 
 journal.window.calendar.note.when.all.days = เมื่อ: ตลอดวันตั้งแต่ { $start_date } ถึง { $end_date }
 
@@ -4773,12 +4773,12 @@ journal.setup.restore.reason.configuration.unconfirmed = กู้คืน jour
 journal.window.body.workout.trash.recovers.until.when = { $when ->
     [today] จะลบถาวรวันนี้หากคุณไม่กู้คืน
     [tomorrow] จะลบถาวรพรุ่งนี้หากคุณไม่กู้คืน
-   *[date] จะลบถาวรวันที่ { $erase_day } หากคุณไม่กู้คืน
+   *[date] จะลบถาวรวัน{ $erase_day } หากคุณไม่กู้คืน
     }
 
-journal.window.shared.day.grid.range.first = เริ่มช่วงวันที่ { $start_day } เลือกวันสุดท้าย
+journal.window.shared.day.grid.range.first = ช่วงเริ่มที่{ $start_day } เลือกวันสุดท้าย
 
-journal.window.shared.day.grid.range.last = สิ้นสุดช่วงจากวันที่ { $start_day }
+journal.window.shared.day.grid.range.last = สิ้นสุดช่วงที่เริ่มจาก{ $start_day }
 
 journal.window.shared.day.grid.range.shown = แสดงตั้งแต่ { $first_day } ถึง { $last_day }
 

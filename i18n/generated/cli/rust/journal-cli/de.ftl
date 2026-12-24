@@ -2140,11 +2140,11 @@ m6a6f75726e616c2e636c692e646f63746f722e6261636b75702e636865636b2e6661696c6564_v6
 
 m6a6f75726e616c2e636c692e646f63746f722e6261636b75702e636865636b2e6661696c6564_v756e7265636f72646564 = Sicherung an; letzte verzeichnete Stichprobe: fehlgeschlagen ({ $date })
 
-m6a6f75726e616c2e636c692e646f63746f722e6261636b75702e636865636b2e6661696c65642e656c73657768657265_v64616d616765 = Sicherung an; letzte verzeichnete Stichprobe: fehlgeschlagen ({ $date }); Schaden gefunden; abgelöste Einrichtung, enthielt möglicherweise die einzige Kopie ausgelagerter Medien
+m6a6f75726e616c2e636c692e646f63746f722e6261636b75702e636865636b2e6661696c65642e656c73657768657265_v64616d616765 = Sicherung an; letzte verzeichnete Stichprobe: fehlgeschlagen ({ $date }); Schaden gefunden; abgelöste Einrichtung, die möglicherweise die einzige Kopie ausgelagerter Medien enthielt
 
-m6a6f75726e616c2e636c692e646f63746f722e6261636b75702e636865636b2e6661696c65642e656c73657768657265_v72656675736564 = Sicherung an; letzte verzeichnete Stichprobe: fehlgeschlagen ({ $date }); Sicherungsschlüssel abgelehnt; abgelöste Einrichtung, enthielt möglicherweise die einzige Kopie ausgelagerter Medien
+m6a6f75726e616c2e636c692e646f63746f722e6261636b75702e636865636b2e6661696c65642e656c73657768657265_v72656675736564 = Sicherung an; letzte verzeichnete Stichprobe: fehlgeschlagen ({ $date }); Sicherungsschlüssel abgelehnt; abgelöste Einrichtung, die möglicherweise die einzige Kopie ausgelagerter Medien enthielt
 
-m6a6f75726e616c2e636c692e646f63746f722e6261636b75702e636865636b2e6661696c65642e656c73657768657265_v6d697373696e67 = Sicherung an; letzte verzeichnete Stichprobe: fehlgeschlagen ({ $date }); keine Sicherung am Ziel; abgelöste Einrichtung, enthielt möglicherweise die einzige Kopie ausgelagerter Medien
+m6a6f75726e616c2e636c692e646f63746f722e6261636b75702e636865636b2e6661696c65642e656c73657768657265_v6d697373696e67 = Sicherung an; letzte verzeichnete Stichprobe: fehlgeschlagen ({ $date }); keine Sicherung am Ziel; abgelöste Einrichtung, die möglicherweise die einzige Kopie ausgelagerter Medien enthielt
 
 m6a6f75726e616c2e636c692e646f63746f722e6261636b75702e646174652e756e6b6e6f776e = unbekanntes Datum
 
@@ -13985,17 +13985,17 @@ m6a6f75726e616c2e636c692e7472616e7363726962652e636c61696d2e6c6f636b2e6e616d65737
 
 m6a6f75726e616c2e636c692e7472616e7363726962652e636c61696d2e6c6f636b2e706172656e742e6368616e676564 = übergeordnetes Verzeichnis der dauerhaften Sperre hat sich beim Erwerb geändert: { $path }
 
-m6a6f75726e616c2e636c692e7472616e7363726962652e636c61696d2e6c6f636b2e706172656e742e77726f6e672e6b696e64_v726567756c61725f66696c65 = übergeordnetes Verzeichnis einer dauerhaften Sperre muss ein Verzeichnis sein, ist aber eine reguläre Datei: { $path }
+m6a6f75726e616c2e636c692e7472616e7363726962652e636c61696d2e6c6f636b2e706172656e742e77726f6e672e6b696e64_v726567756c61725f66696c65 = übergeordnetes Element einer dauerhaften Sperre muss ein Verzeichnis sein, ist aber eine reguläre Datei: { $path }
 
-m6a6f75726e616c2e636c692e7472616e7363726962652e636c61696d2e6c6f636b2e706172656e742e77726f6e672e6b696e64_v73796d6c696e6b = übergeordnetes Verzeichnis einer dauerhaften Sperre muss ein Verzeichnis sein, ist aber ein symbolischer Link: { $path }
+m6a6f75726e616c2e636c692e7472616e7363726962652e636c61696d2e6c6f636b2e706172656e742e77726f6e672e6b696e64_v73796d6c696e6b = übergeordnetes Element einer dauerhaften Sperre muss ein Verzeichnis sein, ist aber ein symbolischer Link: { $path }
 
-m6a6f75726e616c2e636c692e7472616e7363726962652e636c61696d2e6c6f636b2e706172656e742e77726f6e672e6b696e64_v6669666f = übergeordnetes Verzeichnis einer dauerhaften Sperre muss ein Verzeichnis sein, ist aber eine benannte Pipe: { $path }
+m6a6f75726e616c2e636c692e7472616e7363726962652e636c61696d2e6c6f636b2e706172656e742e77726f6e672e6b696e64_v6669666f = übergeordnetes Element einer dauerhaften Sperre muss ein Verzeichnis sein, ist aber eine benannte Pipe: { $path }
 
-m6a6f75726e616c2e636c692e7472616e7363726962652e636c61696d2e6c6f636b2e706172656e742e77726f6e672e6b696e64_v736f636b6574 = übergeordnetes Verzeichnis einer dauerhaften Sperre muss ein Verzeichnis sein, ist aber ein Socket: { $path }
+m6a6f75726e616c2e636c692e7472616e7363726962652e636c61696d2e6c6f636b2e706172656e742e77726f6e672e6b696e64_v736f636b6574 = übergeordnetes Element einer dauerhaften Sperre muss ein Verzeichnis sein, ist aber ein Socket: { $path }
 
-m6a6f75726e616c2e636c692e7472616e7363726962652e636c61696d2e6c6f636b2e706172656e742e77726f6e672e6b696e64_v726570617273655f706f696e74 = übergeordnetes Verzeichnis einer dauerhaften Sperre muss ein Verzeichnis sein, ist aber ein Analysepunkt: { $path }
+m6a6f75726e616c2e636c692e7472616e7363726962652e636c61696d2e6c6f636b2e706172656e742e77726f6e672e6b696e64_v726570617273655f706f696e74 = übergeordnetes Element einer dauerhaften Sperre muss ein Verzeichnis sein, ist aber ein Analysepunkt: { $path }
 
-m6a6f75726e616c2e636c692e7472616e7363726962652e636c61696d2e6c6f636b2e706172656e742e77726f6e672e6b696e64_v6f74686572 = übergeordnetes Verzeichnis einer dauerhaften Sperre ist kein Verzeichnis: { $path }
+m6a6f75726e616c2e636c692e7472616e7363726962652e636c61696d2e6c6f636b2e706172656e742e77726f6e672e6b696e64_v6f74686572 = übergeordnetes Element einer dauerhaften Sperre ist kein Verzeichnis: { $path }
 
 m6a6f75726e616c2e636c692e7472616e7363726962652e636c61696d2e706172656e742e6d697373696e67 = übergeordnetes Verzeichnis fehlt
 

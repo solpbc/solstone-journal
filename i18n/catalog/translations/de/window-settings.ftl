@@ -8548,8 +8548,8 @@ journal.window.sources.bluesky.row.steady.accounts = { $quantity ->
     }
 
 journal.window.sources.bluesky.row.syncing.count = { $quantity ->
-    [one] { $account }: { $count } Element wird bisher übernommen.
-   *[other] { $account }: { $count } Elemente werden bisher übernommen.
+    [one] { $account }: wird übernommen, bisher { $count } Element.
+   *[other] { $account }: wird übernommen, bisher { $count } Elemente.
     }
 
 journal.window.sources.bluesky.row.syncing.of.count = { $quantity ->

@@ -4749,7 +4749,7 @@ journal.window.health.device.capture.offline.last.added = { $device } က သင
 
 journal.window.health.disclosure.label.review.items.on.hold = သီးသန့်ထားသည့် အရာများ ပြန်စစ်
 
-journal.window.health.history.left.excluded = ထည့်သွင်းမှုများ၊ သီးသန့်ထားသည့် အရာများနှင့် ပြီးခဲ့သည့် အပတ်တို့ကို ထည့်မရေတွက်ပါ။
+journal.window.health.history.left.excluded = ထည့်သွင်းမှုများ၊ သီးသန့်ထားသည့် အရာများနှင့် ပြီးခဲ့သည့် ရက် 7 တို့ကို ထည့်မရေတွက်ပါ။
 
 journal.window.health.history.left.outputs = { $quantity ->
     *[other] နေ့စဉ် ရလဒ် { $count } ခု ကျန်သည်
@@ -4859,7 +4859,7 @@ journal.window.health.work.hold.summary.retryable = { $total_quantity ->
     *[other] သင့်ဂျာနယ်တစ်ဝှမ်းတွင် အရာ { $total } ခု သီးသန့်ထားသည် · { $retryable } ခုကို ထပ်စမ်းနိုင်သည်။
     }
 
-journal.window.speakers.who.voice.changed = ဤအသံကို ဖွင့်ပြီးနောက် အသံစာရင်း ပြောင်းလဲသွားသည်။ "အမည်မတပ်ရသေးသည့် အသံများ" အောက်တွင် ပြန်စစ်ပါ။
+journal.window.speakers.who.voice.changed = ဤအသံကို ဖွင့်ပြီးနောက် အသံစာရင်း ပြောင်းလဲသွားသည်။ "အမည်မတပ်ရသေးသည့် အသံများ" အောက်တွင် ၎င်းကို ရှာကြည့်ပါ။
 
 journal.window.transcripts.browse.absent = ဤနေ့တွင် ဤရင်းမြစ်မှ မည်သည့်အရာမျှ မရှိပါ
 

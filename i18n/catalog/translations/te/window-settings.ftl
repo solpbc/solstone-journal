@@ -8497,15 +8497,15 @@ journal.window.settings.vision.category.level = { $label } ఎంత ముఖ�
 journal.window.network.device.sources.recent = ఆడియో, స్క్రీన్, లొకేషన్ ఇటీవలి అప్‌లోడ్‌లను మాత్రమే చూపిస్తాయి.
 
 journal.window.settings.facet.receipt.erase.when = { $when ->
-        [today] మీరు దీన్ని రీస్టోర్ చేయకపోతే ఈ రోజు తుడిచివేస్తారు.
-        [tomorrow] మీరు దీన్ని రీస్టోర్ చేయకపోతే రేపు తుడిచివేస్తారు.
-       *[date] మీరు దీన్ని రీస్టోర్ చేయకపోతే { $erase_day } నాడు తుడిచివేస్తారు.
+        [today] మీరు దీన్ని రీస్టోర్ చేయకపోతే ఈ రోజు తుడిచివేయబడుతుంది.
+        [tomorrow] మీరు దీన్ని రీస్టోర్ చేయకపోతే రేపు తుడిచివేయబడుతుంది.
+       *[date] మీరు దీన్ని రీస్టోర్ చేయకపోతే { $erase_day } నాడు తుడిచివేయబడుతుంది.
     }
 
 journal.window.settings.garmin.runs.receipt.moved.erases.when = { $when ->
-        [today] ఆ { $garmin } సింక్ రన్‌ను ట్రాష్‌కు తరలించారు. మీరు దీన్ని రీస్టోర్ చేయకపోతే ఈ రోజు తుడిచివేస్తారు.
-        [tomorrow] ఆ { $garmin } సింక్ రన్‌ను ట్రాష్‌కు తరలించారు. మీరు దీన్ని రీస్టోర్ చేయకపోతే రేపు తుడిచివేస్తారు.
-       *[date] ఆ { $garmin } సింక్ రన్‌ను ట్రాష్‌కు తరలించారు. మీరు దీన్ని రీస్టోర్ చేయకపోతే { $erase_day } నాడు తుడిచివేస్తారు.
+        [today] ఆ { $garmin } సింక్ రన్ ట్రాష్‌కు తరలించబడింది. మీరు దీన్ని రీస్టోర్ చేయకపోతే ఈ రోజు తుడిచివేయబడుతుంది.
+        [tomorrow] ఆ { $garmin } సింక్ రన్ ట్రాష్‌కు తరలించబడింది. మీరు దీన్ని రీస్టోర్ చేయకపోతే రేపు తుడిచివేయబడుతుంది.
+       *[date] ఆ { $garmin } సింక్ రన్ ట్రాష్‌కు తరలించబడింది. మీరు దీన్ని రీస్టోర్ చేయకపోతే { $erase_day } నాడు తుడిచివేయబడుతుంది.
     }
 
 journal.window.settings.removal.history.event.trashed.by.update = అప్‌డేట్ వల్ల ట్రాష్‌కు తరలింది
@@ -8585,4 +8585,4 @@ journal.window.sources.bluesky.state.unreadable.count = { $quantity ->
        *[other] { $count } నమోదులను చదవలేకపోయింది, వాటిని దాటవేసింది.
     }
 
-journal.window.sources.email.connect.guide.step1.sentence = { $link_start }Google app passwords తెరిచి{ $link_end }, మీ Google ఖాతాలో సైన్ ఇన్ చేయండి.
+journal.window.sources.email.connect.guide.step1.sentence = { $link_start }Google యాప్ పాస్‌వర్డ్‌లను తెరిచి{ $link_end }, మీ Google ఖాతాలో సైన్ ఇన్ చేయండి.

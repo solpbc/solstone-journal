@@ -4567,7 +4567,7 @@ journal.window.home.week.days.nothing.shared = nada no seu diário de { $days }.
 
 journal.window.export.offload.unconfirmed.body = { $size } de gravações retiradas para liberar espaço não estão neste diário e não vão estar neste ZIP. seu diário não consegue confirmar que seu backup consegue restaurá-las. antes de aposentar este diário, abra o backup e tente restaurá-las.
 
-journal.window.export.offload.unconfirmed.title = não foi possível confirmar se { $days } de gravações mais antigas podem ser restauradas
+journal.window.export.offload.unconfirmed.title = não foi possível confirmar se dá para restaurar { $days } de gravações mais antigas
 
 journal.window.export.ready.meta.dated = { $mode } · { $size } · preparada em { $day } às { $time }
 
@@ -4584,9 +4584,9 @@ journal.window.health.disclosure.label.review.items.on.hold = revisar itens sepa
 journal.window.health.history.left.excluded = importações, itens separados e a última semana não entram na conta.
 
 journal.window.health.history.left.outputs = { $quantity ->
-    [one] falta { $count } saída diária
-    [many] faltam { $count } de saídas diárias
-   *[other] faltam { $count } saídas diárias
+    [one] falta { $count } resultado diário
+    [many] faltam { $count } de resultados diários
+   *[other] faltam { $count } resultados diários
     }
 
 journal.window.health.history.left.segments = { $quantity ->

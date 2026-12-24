@@ -129,7 +129,7 @@ journal.window.backup.copy.management.teardown.cancel.action = conservar copia d
 
 journal.window.backup.copy.management.teardown.confirm.action = eliminar copia de seguridad
 
-journal.window.backup.copy.management.teardown.gate.hosted.unavailable.lead = tu diario no pudo revisar si hay originales anteriores que solo existen en esta copia de seguridad. antes de eliminar nada, vuelve a revisar y se detiene si encuentra alguno que podría estar solo ahí o si sigue sin poder revisar. de lo contrario, esto elimina tu copia de seguridad cifrada definitivamente y detiene las copias nuevas. tu diario queda intacto. eliminar esta copia aquí no cambia nada en el portal de servicios.
+journal.window.backup.copy.management.teardown.gate.hosted.unavailable.lead = tu diario no pudo revisar si hay originales anteriores que solo existen en esta copia de seguridad. antes de eliminar nada, volverá a revisar y se detendrá si encuentra alguno que podría estar solo ahí o si sigue sin poder revisar. de lo contrario, esto elimina tu copia de seguridad cifrada definitivamente y detiene las copias nuevas. tu diario queda intacto. eliminar esta copia aquí no cambia nada en el portal de servicios.
 
 journal.window.backup.copy.management.teardown.gate.hosted.zero.lead = esto elimina tu copia de seguridad cifrada de forma definitiva y detiene las copias nuevas. tu diario queda intacto. eliminar esta copia de seguridad aquí no cambia nada en el portal de servicios.
 
@@ -381,11 +381,11 @@ journal.window.backup.status.check.result.date.unknown.sentence =
        *[could-not-run] no se pudo ejecutar, no se conoce la fecha.
     }
 
-journal.window.backup.status.last.attempt.completed.date = tu última copia de seguridad terminó { $completed_at }.
+journal.window.backup.status.last.attempt.completed.date = tu última copia de seguridad terminó ({ $completed_at }).
 
 journal.window.backup.status.paused.label.date = en pausa por ti, { $paused_at }
 
-journal.window.backup.status.paused.on.date = pausaste la copia de seguridad el { $paused_at }.
+journal.window.backup.status.paused.on.date = pausaste la copia de seguridad ({ $paused_at }).
 
 journal.window.backup.storage.user.backend = tu propio almacenamiento · { $storage_backend }
 
@@ -1518,7 +1518,7 @@ journal.window.backup.copy.management.status.labels.setup = configurar tu clave 
 
 journal.window.backup.copy.management.teardown.confirm.prompt = escribe delete para confirmar
 
-journal.window.backup.copy.management.teardown.gate.unavailable.lead = tu diario no pudo revisar si hay originales anteriores que solo existen en esta copia de seguridad. antes de eliminar nada, vuelve a revisar y se detiene si encuentra alguno que podría estar solo ahí o si sigue sin poder revisar. si no, elimina tu copia de seguridad cifrada y detiene las copias nuevas, aunque versiones anteriores o copias bloqueadas pueden quedarse con tu proveedor de almacenamiento hasta que las quites. tu diario queda intacto.
+journal.window.backup.copy.management.teardown.gate.unavailable.lead = tu diario no pudo revisar si hay originales anteriores solo en esta copia de seguridad. antes de eliminar nada, volverá a revisar y se detendrá si encuentra alguno que podría estar solo ahí o si sigue sin poder revisar. si no, esto elimina tu copia de seguridad cifrada y detiene las copias nuevas, aunque versiones anteriores o copias bloqueadas pueden quedarse con tu proveedor de almacenamiento hasta que las quites ahí. tu diario queda intacto.
 
 journal.window.backup.copy.management.teardown.gate.zero.lead = esto elimina tu copia de seguridad cifrada y deja de crear copias nuevas. es posible que tu proveedor de almacenamiento conserve versiones anteriores o copias bloqueadas hasta que las elimines allí. tu diario queda intacto.
 
@@ -4355,7 +4355,7 @@ journal.window.export.disambig.backup = copia de seguridad: copias cifradas prog
 
 journal.window.export.disambig.merge = fusión: combina los días, entidades, facetas e importaciones de otro diario en este sin cambiar la configuración ni las conexiones de este. empieza en la vista de importaciones.
 
-journal.window.export.measuring.initial = contando tu diario. si es grande, puede tardar un poco.
+journal.window.export.measuring.initial = contando tu diario. si es grande, puede tardar un rato.
 
 journal.window.export.check.again = revisar de nuevo
 
@@ -5411,8 +5411,8 @@ journal.window.backup.status.check.unfinished.weekly.date.known = no pudo termin
 journal.window.backup.status.check.unfinished.weekly.date.unknown = no pudo terminar, no se conoce la fecha. tu diario revisa de nuevo cada semana.
 
 journal.window.backup.status.last.attempt.completed.next.due = { $state ->
-    [passed] tu última copia de seguridad terminó { $completed_at }. la siguiente estaba prevista para { $due_at } y todavía no termina.
-   *[ahead] tu última copia de seguridad terminó { $completed_at }. la siguiente está prevista para { $due_at }.
+    [passed] tu última copia de seguridad terminó ({ $completed_at }). la siguiente estaba prevista para { $due_at } y todavía no termina.
+   *[ahead] tu última copia de seguridad terminó ({ $completed_at }). la siguiente está prevista para { $due_at }.
     }
 
 journal.window.backup.status.no.message = no se guardó ningún mensaje de error con este intento.
@@ -5466,9 +5466,9 @@ journal.window.backup.teardown.question.copies = { $files_quantity ->
     *[other] el traslado de contenido multimedia copió { $files } originales anteriores ({ $details }) en tu copia de seguridad, y tu diario no puede relacionarlos con grabaciones que todavía conserve.
     }
 
-journal.window.backup.teardown.question.details.day = { $size }, subido el { $date }
+journal.window.backup.teardown.question.details.day = { $size }, fecha de subida: { $date }
 
-journal.window.backup.teardown.question.details.range = { $size }, subido del { $first } al { $last }
+journal.window.backup.teardown.question.details.range = { $size }, fechas de subida: del { $first } al { $last }
 
 journal.window.backup.teardown.question.details.undated = { $size }, fecha de subida desconocida
 
@@ -5488,13 +5488,13 @@ journal.window.backup.teardown.question.unlooked = tu diario no pudo revisar tod
 
 journal.window.export.offload.unconfirmed.body = { $size } de grabaciones trasladadas no están en este diario ni estarán en este ZIP. tu diario no puede confirmar que tu copia de seguridad pueda restaurarlas. antes de dejar de usar este diario, abre copia de seguridad e intenta restaurarlas.
 
-journal.window.export.offload.unconfirmed.title = no se pudo confirmar que se puedan restaurar { $days } de grabaciones anteriores
+journal.window.export.offload.unconfirmed.title = no se pudo confirmar que sea posible restaurar { $days } de grabaciones anteriores
 
 journal.window.export.ready.meta.dated = { $mode } · { $size } · preparada el { $day }, { $time }
 
-journal.window.export.sized.counting.again = contado { $measured_at } · { $days } · { $files }. contando de nuevo ahora.
+journal.window.export.sized.counting.again = contado el { $measured_at } · { $days } · { $files }. contando de nuevo ahora.
 
-journal.window.export.sized.on.date = contado { $measured_at } · { $days } · { $files }
+journal.window.export.sized.on.date = contado el { $measured_at } · { $days } · { $files }
 
 journal.window.import.removal.receipt.erase.when.many = { $when ->
     [today] se borran hoy a menos que las recuperes.

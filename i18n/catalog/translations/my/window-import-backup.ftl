@@ -612,7 +612,7 @@ journal.window.backup.copy.phase.labels.rotating = ပြန်ရယူကီ�
 
 journal.window.backup.copy.phase.labels.setting.up = အရန်သိမ်းရန် ပြင်ဆင်နေသည်…
 
-journal.window.backup.copy.phase.labels.tearing.down = ဦးစွာ စစ်ဆေးပြီးနောက် ပိတ်နေသည်…
+journal.window.backup.copy.phase.labels.tearing.down = ဦးစွာ စစ်ဆေးနေသည်၊ ထို့နောက် ပိတ်မည်…
 
 journal.window.backup.copy.restore.expectation = ပမာဏများလျှင် ပြန်ယူရန် အချိန်ကြာနိုင်သည်။ ပြန်ယူနေစဉ် ဤစာမျက်နှာကို ဖွင့်ထားနိုင်သည်။
 
@@ -1305,19 +1305,19 @@ journal.window.export.offload.degraded.body = အသံဖိုင်အဟေ�
 
 journal.window.export.offload.degraded.title = ရွှေ့သိမ်းမှုမှတ်တမ်း အပြည့်အစုံကို ဖတ်မရပါ
 
-journal.window.export.offload.healthy.body = ရွှေ့သိမ်းထားသည့် အသံဖိုင် { $size } က ဤဂျာနယ်ထဲတွင် မရှိသလို ဤ ZIP ဖိုင်တွင်လည်း ပါမည်မဟုတ်ပါ။ အရန်သိမ်း ဆက်တင်များနှင့် ရွှေ့သိမ်းမှုမှတ်တမ်း ပါသည်။ အရန်မိတ္တူနှင့် ပြန်ရယူကီး ရှိပါက ပြန်ယူထားသည့် ဂျာနယ်က ထိုရက်များကို ပြန်ယူနိုင်သည်။
+journal.window.export.offload.healthy.body = ရွှေ့သိမ်းထားသည့် အသံနှင့် မျက်နှာပြင် ဖိုင် { $size } က ဤဂျာနယ်ထဲတွင် မရှိသလို ဤ ZIP ဖိုင်တွင်လည်း ပါမည်မဟုတ်ပါ။ အရန်သိမ်း ဆက်တင်များနှင့် ရွှေ့သိမ်းမှုမှတ်တမ်း ပါသည်။ အရန်မိတ္တူနှင့် ပြန်ရယူကီး ရှိပါက ပြန်ယူထားသည့် ဂျာနယ်က ထိုရက်များကို ပြန်ယူနိုင်သည်။
 
 journal.window.export.offload.healthy.link = အရန်မိတ္တူမှ ရက်များကို ဦးစွာ ပြန်ယူ
 
-journal.window.export.offload.healthy.title = အသံဖိုင်အဟောင်း { $days } စာက အရန်မိတ္တူတွင်သာ ရှိသည်
+journal.window.export.offload.healthy.title = အသံနှင့် မျက်နှာပြင် ဖိုင်အဟောင်း { $days } စာက အရန်မိတ္တူတွင်သာ ရှိသည်
 
-journal.window.export.offload.paused.body = ရွှေ့သိမ်းထားသည့် အသံဖိုင် { $size } က ဤဂျာနယ်ထဲတွင် မရှိသလို ဤ ZIP ဖိုင်တွင်လည်း ပါမည်မဟုတ်ပါ။ အရန်သိမ်းခြင်း ခေတ္တရပ်ထားသည်။ ဤဂျာနယ်ကို အသုံးမရပ်မီ အရန်သိမ်းခြင်း ပြန်စပါ သို့မဟုတ် အရန်မိတ္တူကို စစ်ပါ။
+journal.window.export.offload.paused.body = ရွှေ့သိမ်းထားသည့် အသံနှင့် မျက်နှာပြင် ဖိုင် { $size } က ဤဂျာနယ်ထဲတွင် မရှိသလို ဤ ZIP ဖိုင်တွင်လည်း ပါမည်မဟုတ်ပါ။ အရန်သိမ်းခြင်း ခေတ္တရပ်ထားသည်။ ဤဂျာနယ်ကို အသုံးမရပ်မီ အရန်သိမ်းခြင်း ပြန်စပါ သို့မဟုတ် အရန်မိတ္တူကို စစ်ပါ။
 
-journal.window.export.offload.paused.title = အသံဖိုင်အဟောင်း { $days } စာက ခေတ္တရပ်ထားသည့် အရန်မိတ္တူတွင်သာ ရှိသည်
+journal.window.export.offload.paused.title = အသံနှင့် မျက်နှာပြင် ဖိုင်အဟောင်း { $days } စာက ခေတ္တရပ်ထားသည့် အရန်မိတ္တူတွင်သာ ရှိသည်
 
-journal.window.export.offload.unreachable.body = ရွှေ့သိမ်းထားသည့် အသံဖိုင် { $size } က ဤဂျာနယ်ထဲတွင် မရှိသလို ဤ ZIP ဖိုင်တွင်လည်း ပါမည်မဟုတ်ပါ။ ယခု အရန်မိတ္တူကို ချိတ်ဆက် မရပါ။ ဤဂျာနယ်ကို အသုံးမရပ်မီ အရန်မိတ္တူကို စစ်ပါ။
+journal.window.export.offload.unreachable.body = ရွှေ့သိမ်းထားသည့် အသံနှင့် မျက်နှာပြင် ဖိုင် { $size } က ဤဂျာနယ်ထဲတွင် မရှိသလို ဤ ZIP ဖိုင်တွင်လည်း ပါမည်မဟုတ်ပါ။ ယခု အရန်မိတ္တူကို ချိတ်ဆက် မရပါ။ ဤဂျာနယ်ကို အသုံးမရပ်မီ အရန်မိတ္တူကို စစ်ပါ။
 
-journal.window.export.offload.unreachable.title = အသံဖိုင်အဟောင်း { $days } စာက ချိတ်ဆက်၍ မရသည့် အရန်မိတ္တူတွင်သာ ရှိသည်
+journal.window.export.offload.unreachable.title = အသံနှင့် မျက်နှာပြင် ဖိုင်အဟောင်း { $days } စာက ချိတ်ဆက်၍ မရသည့် အရန်မိတ္တူတွင်သာ ရှိသည်
 
 journal.window.export.open.backup = အရန်မိတ္တူ ဖွင့်
 
@@ -4688,7 +4688,7 @@ journal.window.backup.offload.restore.unreadable.step = ထပ်စမ်းရ
 
 journal.window.backup.response.backup.refusal.your.destination.changed.since = သင့်ကို မေးခဲ့ပြီးနောက် အရန်မိတ္တူ သိုလှောင်ရာ ပြောင်းလဲသွားသဖြင့် မည်သည့်အရာမျှ မဖွင့်ခဲ့၊ မသိမ်းခဲ့ပါ။
 
-journal.window.backup.response.destination.result.message.saved.without.being.checked = သိမ်းပြီးသော်လည်း မစစ်ရပါ: အရန်သိမ်း ပရိုဂရမ် မစတင်ခဲ့ပါ
+journal.window.backup.response.destination.result.message.saved.without.being.checked = သိမ်းပြီးသော်လည်း မစစ်ဆေးခဲ့ပါ: အရန်သိမ်း ပရိုဂရမ် မစတင်ခဲ့ပါ
 
 journal.window.backup.response.destination.result.message.your.journal.already.has.a.backup = ထိုနေရာတွင် သင့်ဂျာနယ်၏ အရန်မိတ္တူ ရှိနှင့်ပြီးဖြစ်သည်
 
@@ -4760,7 +4760,7 @@ journal.window.backup.teardown.question.details.range = { $size }၊ { $first } 
 
 journal.window.backup.teardown.question.details.undated = { $size }၊ အပ်လုဒ်လုပ်သည့် ရက်စွဲ မသိရသေးပါ
 
-journal.window.backup.teardown.question.keep = သင့်အရန်မိတ္တူကို ဖျက်လိုက်လျှင် ဤအရာအားလုံးလည်း ဖျက်သွားမည်။ သင့်ဂျာနယ်သည် ၎င်းကို အရန်မိတ္တူမှ ပြန်မယူနိုင်သဖြင့် အားလုံးကို ဦးစွာ ပြန်ယူခြင်းကလည်း ကယ်တင်နိုင်မည် မဟုတ်ပါ။ ဆက်သိမ်းထားရန် အရန်မိတ္တူကို ဆက်ထားပါ။ မည်သည့်အရာမျှ မဖျက်ဘဲ အရန်သိမ်းမှု အသစ်များကို ရပ်ရန် ယင်းအစား အရန်သိမ်းမှုကို ခဏရပ်ပါ။
+journal.window.backup.teardown.question.keep = သင့်အရန်မိတ္တူကို ဖျက်လိုက်လျှင် ဤအရာအားလုံးကိုပါ ဖျက်မည်။ သင့်ဂျာနယ်သည် ၎င်းကို အရန်မိတ္တူမှ ပြန်မယူနိုင်သဖြင့် အားလုံးကို ဦးစွာ ပြန်ယူခြင်းကလည်း ကယ်တင်နိုင်မည် မဟုတ်ပါ။ ဆက်သိမ်းထားရန် အရန်မိတ္တူကို ဆက်ထားပါ။ မည်သည့်အရာမျှ မဖျက်ဘဲ အရန်သိမ်းမှု အသစ်များကို ရပ်ရန် ယင်းအစား အရန်သိမ်းခြင်း ခေတ္တရပ်ပါ။
 
 journal.window.backup.teardown.question.lead = သင့်အရန်မိတ္တူထဲရှိ အချို့အရာများသည် အခြားမည်သည့်နေရာတွင်မျှ မရှိခြင်း ဖြစ်နိုင်သဖြင့် သင့်ကို မေးရန် သင့်ဂျာနယ်က ရပ်တန့်ထားသည်။ ဤတစ်ကြိမ်တွင် မည်သည့်အရာမျှ မဖျက်ခဲ့ပါ။
 
@@ -4772,9 +4772,9 @@ journal.window.backup.teardown.question.size.unknown = အရွယ်အစာ�
 
 journal.window.backup.teardown.question.unlooked = သင့်ဂျာနယ်သည် အရန်မိတ္တူ တစ်ခုလုံးကို မကြည့်ရှုနိုင်ခဲ့သဖြင့် ၎င်းမသိသည့် အရာများ ထိုနေရာတွင် ရှိနေနိုင်သည်။
 
-journal.window.export.offload.unconfirmed.body = ရွှေ့သိမ်းထားသည့် အသံဖိုင် { $size } သည် ဤဂျာနယ်တွင် မရှိဘဲ ဤ ZIP ဖိုင်တွင် ပါဝင်မည် မဟုတ်ပါ။ သင့်အရန်မိတ္တူက ယင်းတို့ကို ပြန်ယူနိုင်ကြောင်း သင့်ဂျာနယ်သည် အတည်မပြုနိုင်ပါ။ ဤဂျာနယ်ကို အသုံးမရပ်မီ အရန်မိတ္တူကို ဖွင့်ပြီး ယင်းတို့ကို ပြန်ယူစမ်းပါ။
+journal.window.export.offload.unconfirmed.body = ရွှေ့သိမ်းထားသည့် အသံနှင့် မျက်နှာပြင် ဖိုင် { $size } သည် ဤဂျာနယ်တွင် မရှိဘဲ ဤ ZIP ဖိုင်တွင် ပါဝင်မည် မဟုတ်ပါ။ သင့်အရန်မိတ္တူက ယင်းတို့ကို ပြန်ယူနိုင်ကြောင်း သင့်ဂျာနယ်သည် အတည်မပြုနိုင်ပါ။ ဤဂျာနယ်ကို အသုံးမရပ်မီ အရန်မိတ္တူကို ဖွင့်ပြီး ယင်းတို့ကို ပြန်ယူစမ်းပါ။
 
-journal.window.export.offload.unconfirmed.title = အသံဖိုင်အဟောင်း { $days } ကို ပြန်ယူနိုင်ကြောင်း အတည်မပြုနိုင်ပါ
+journal.window.export.offload.unconfirmed.title = အသံနှင့် မျက်နှာပြင် ဖိုင်အဟောင်း { $days } စာကို ပြန်ယူနိုင်ကြောင်း အတည်မပြုနိုင်ပါ
 
 journal.window.export.ready.meta.dated = { $mode } · { $size } · { $day } { $time } တွင် ပြင်ဆင်ခဲ့သည်
 

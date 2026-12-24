@@ -122,11 +122,11 @@ journal.window.agents.activity.item.transcript = transcrição
 
 journal.window.agents.activity.item.week = semana de { $day }
 
-journal.window.agents.activity.outcome.refused = recusado
+journal.window.agents.activity.outcome.refused = recusada
 
 journal.window.agents.activity.outcome.served = entregue
 
-journal.window.agents.activity.outcome.stored = armazenado
+journal.window.agents.activity.outcome.stored = armazenada
 
 journal.window.agents.activity.reason.audit.unavailable = não foi possível gravar o registro de auditoria
 
@@ -1636,7 +1636,7 @@ journal.window.agents.window.explanation.your.journal.s.addresses.on.your = os e
 
 journal.window.agents.window.explanation.your.server.s.public.ipv4.address = endereço IPv4 público do seu servidor
 
-journal.window.agents.window.state.text.already.stored = já armazenado
+journal.window.agents.window.state.text.already.stored = já armazenada
 
 journal.window.agents.window.state.text.an.earlier.agent = um agente anterior
 
@@ -2036,11 +2036,11 @@ journal.window.backup.copy.management.teardown.confirm.action = excluir o backup
 
 journal.window.backup.copy.management.teardown.confirm.prompt = digite delete para confirmar
 
-journal.window.backup.copy.management.teardown.gate.hosted.unavailable.lead = seu diário não conseguiu verificar se há originais mais antigos que existem somente neste backup. ele verifica de novo antes de excluir qualquer coisa e para se encontrar algum que possa estar só lá, ou se ainda não conseguir verificar. caso contrário, isto exclui de vez seu backup criptografado e interrompe novos backups. seu diário permanece intacto. excluir este backup aqui não altera nada no portal de serviços.
+journal.window.backup.copy.management.teardown.gate.hosted.unavailable.lead = seu diário não conseguiu verificar se há originais mais antigos que existem somente neste backup. ele verifica de novo antes de excluir qualquer coisa. se encontrar algum original que possa estar só lá, ou se ainda não conseguir verificar, ele para. caso contrário, isto exclui de vez seu backup criptografado e interrompe novos backups. seu diário permanece intacto. excluir este backup aqui não altera nada no portal de serviços.
 
 journal.window.backup.copy.management.teardown.gate.hosted.zero.lead = isto exclui de vez seu backup criptografado e interrompe novos backups. seu diário permanece intacto. excluir este backup aqui não altera nada no portal de serviços.
 
-journal.window.backup.copy.management.teardown.gate.unavailable.lead = seu diário não conseguiu verificar se há originais mais antigos que existem somente neste backup. ele verifica de novo antes de excluir qualquer coisa e para se encontrar algum que possa estar só lá, ou se ainda não conseguir verificar. caso contrário, isto exclui seu backup criptografado e interrompe novos backups, embora versões mais antigas ou cópias bloqueadas possam continuar no seu provedor de armazenamento até você limpá-las lá. seu diário permanece intacto.
+journal.window.backup.copy.management.teardown.gate.unavailable.lead = seu diário não conseguiu verificar se há originais mais antigos só neste backup. ele verifica de novo antes de excluir algo. se encontrar algum que possa estar só lá, ou se ainda não conseguir verificar, ele para. caso contrário, isto exclui seu backup criptografado e interrompe novos backups, embora versões mais antigas ou cópias bloqueadas possam continuar no seu provedor de armazenamento até você limpá-las lá. seu diário permanece intacto.
 
 journal.window.backup.copy.management.teardown.gate.zero.lead = isto exclui seu backup criptografado e interrompe novos backups, embora versões mais antigas ou cópias bloqueadas possam continuar no seu provedor de armazenamento até você limpá-las lá. seu diário permanece intacto.
 
@@ -2763,7 +2763,7 @@ journal.window.backup.status.fact.on = ativado
 
 journal.window.backup.status.fact.operation = operação
 
-journal.window.backup.status.last.attempt.completed.date = seu último backup terminou { $completed_at }.
+journal.window.backup.status.last.attempt.completed.date = seu último backup terminou: { $completed_at }.
 
 journal.window.backup.status.outcome.unknown = desconhecido
 
@@ -3365,8 +3365,8 @@ journal.window.pin.offer.open.body = abrir visualização do corpo
 journal.window.pin.offer.pinned = { $view ->
     [body] a visualização do corpo está fixada.
     [map] o mapa está fixado.
-    [speakers] quem falou está fixado.
-   *[other] { $view_name } está fixado.
+    [speakers] a página de quem falou está fixada.
+   *[other] a página "{ $view_name }" está fixada.
     }
 
 journal.window.pin.offer.speakers.named.text = seu diário agora tem vozes na página de quem falou.
@@ -3454,27 +3454,27 @@ journal.window.agents.activity.tally.deleted = { $quantity ->
     }
 
 journal.window.agents.activity.tally.empty = { $quantity ->
-    [one] { $number_start }{ $count }{ $number_end } nada correspondeu
-    [many] { $number_start }{ $count }{ $number_end } nada correspondeu
-   *[other] { $number_start }{ $count }{ $number_end } nada correspondeu
+    [one] { $number_start }{ $count }{ $number_end } sem correspondência
+    [many] { $number_start }{ $count }{ $number_end } sem correspondência
+   *[other] { $number_start }{ $count }{ $number_end } sem correspondência
     }
 
 journal.window.agents.activity.tally.error = { $quantity ->
-    [one] { $number_start }{ $count }{ $number_end } não foi possível concluir
-    [many] { $number_start }{ $count }{ $number_end } não foi possível concluir
-   *[other] { $number_start }{ $count }{ $number_end } não foi possível concluir
+    [one] { $number_start }{ $count }{ $number_end } não concluída
+    [many] { $number_start }{ $count }{ $number_end } não concluídas
+   *[other] { $number_start }{ $count }{ $number_end } não concluídas
     }
 
 journal.window.agents.activity.tally.refused = { $quantity ->
-    [one] { $number_start }{ $count }{ $number_end } recusado
-    [many] { $number_start }{ $count }{ $number_end } recusados
-   *[other] { $number_start }{ $count }{ $number_end } recusados
+    [one] { $number_start }{ $count }{ $number_end } recusada
+    [many] { $number_start }{ $count }{ $number_end } recusadas
+   *[other] { $number_start }{ $count }{ $number_end } recusadas
     }
 
 journal.window.agents.activity.tally.replayed = { $quantity ->
-    [one] { $number_start }{ $count }{ $number_end } já armazenado
-    [many] { $number_start }{ $count }{ $number_end } já armazenados
-   *[other] { $number_start }{ $count }{ $number_end } já armazenados
+    [one] { $number_start }{ $count }{ $number_end } já armazenada
+    [many] { $number_start }{ $count }{ $number_end } já armazenadas
+   *[other] { $number_start }{ $count }{ $number_end } já armazenadas
     }
 
 journal.window.agents.activity.tally.served = { $quantity ->
@@ -3484,9 +3484,9 @@ journal.window.agents.activity.tally.served = { $quantity ->
     }
 
 journal.window.agents.activity.tally.stored = { $quantity ->
-    [one] { $number_start }{ $count }{ $number_end } armazenado
-    [many] { $number_start }{ $count }{ $number_end } armazenados
-   *[other] { $number_start }{ $count }{ $number_end } armazenados
+    [one] { $number_start }{ $count }{ $number_end } armazenada
+    [many] { $number_start }{ $count }{ $number_end } armazenadas
+   *[other] { $number_start }{ $count }{ $number_end } armazenadas
     }
 
 journal.window.agents.activity.tally.uncertain = { $quantity ->
@@ -3568,8 +3568,8 @@ journal.window.backup.status.check.unfinished.weekly.date.known = não foi poss�
 journal.window.backup.status.check.unfinished.weekly.date.unknown = não foi possível concluir, data desconhecida. seu diário verifica de novo toda semana.
 
 journal.window.backup.status.last.attempt.completed.next.due = { $state ->
-    [passed] seu último backup terminou { $completed_at }. o próximo era previsto para { $due_at } e ainda não terminou.
-   *[ahead] seu último backup terminou { $completed_at }. o próximo está previsto para { $due_at }.
+    [passed] seu último backup terminou: { $completed_at }. o próximo era previsto para { $due_at } e ainda não terminou.
+   *[ahead] seu último backup terminou: { $completed_at }. o próximo está previsto para { $due_at }.
     }
 
 journal.window.backup.status.no.message = nenhuma mensagem de erro foi salva com este item.
@@ -3623,13 +3623,13 @@ journal.window.backup.teardown.question.copies = { $files_quantity ->
    *[other] a liberação de espaço de mídia copiou { $files } originais mais antigos ({ $details }) para o seu backup, e seu diário não consegue associá-los a gravações que ainda tenha.
     }
 
-journal.window.backup.teardown.question.details.day = { $size }, enviado em { $date }
+journal.window.backup.teardown.question.details.day = { $size }, envio em { $date }
 
-journal.window.backup.teardown.question.details.range = { $size }, enviado de { $first } a { $last }
+journal.window.backup.teardown.question.details.range = { $size }, envio de { $first } a { $last }
 
 journal.window.backup.teardown.question.details.undated = { $size }, data de envio desconhecida
 
-journal.window.backup.teardown.question.keep = excluir seu backup exclui tudo isto também. seu diário não consegue restaurar isto do seu backup, então restaurar tudo primeiro não vai salvar isto. para manter, mantenha seu backup. para parar novos backups sem excluir nada, pause o backup em vez disso.
+journal.window.backup.teardown.question.keep = excluir seu backup exclui tudo isto também. seu diário não consegue restaurar isto do seu backup, então restaurar tudo primeiro não vai salvar isto. para manter isto, mantenha seu backup. para parar novos backups sem excluir nada, pause o backup em vez disso.
 
 journal.window.backup.teardown.question.lead = parte do que está no seu backup pode não existir em nenhum outro lugar, então seu diário parou para conferir com você. esta tentativa não excluiu nada.
 

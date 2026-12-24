@@ -3673,4 +3673,4 @@ journal.cli.doctor.backup.see.status = ejecuta `{ $command_status }` para ver el
 
 journal.cli.doctor.backup.status.taken.over = copia de seguridad desactivada; otra copia de tu diario se hizo cargo de la copia de seguridad cifrada
 
-journal.cli.host.install.models.parakeet.ready.parakeet.cpp.check.failed.record = falló la revisión de { $literal_1 }: falta el registro de instalación del modelo de voz, no se puede leer o no coincide con el archivo en { $path }. ejecuta `{ $install_command }` para repararlo.
+journal.cli.host.install.models.parakeet.ready.parakeet.cpp.check.failed.record = falló la revisión de { $literal_1 }: falta el registro de instalación del modelo de habla, no se puede leer o no coincide con el archivo en { $path }. ejecuta `{ $install_command }` para repararlo.

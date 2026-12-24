@@ -3932,20 +3932,20 @@ journal.cli.transcribe.claim.lock.entry.wrong.kind = { $kind ->
 }
 
 journal.cli.transcribe.claim.lock.parent.wrong.kind = { $kind ->
-    [regular_file] el directorio padre del bloqueo persistente debe ser un directorio, pero es un archivo regular: { $path }
-    [symlink] el directorio padre del bloqueo persistente debe ser un directorio, pero es un enlace simbólico: { $path }
-    [fifo] el directorio padre del bloqueo persistente debe ser un directorio, pero es una tubería con nombre: { $path }
-    [socket] el directorio padre del bloqueo persistente debe ser un directorio, pero es un socket: { $path }
-    [reparse_point] el directorio padre del bloqueo persistente debe ser un directorio, pero es un punto de reanálisis: { $path }
-   *[other] el directorio padre del bloqueo persistente no es un directorio: { $path }
+    [regular_file] el elemento padre del bloqueo persistente debe ser un directorio, pero es un archivo regular: { $path }
+    [symlink] el elemento padre del bloqueo persistente debe ser un directorio, pero es un enlace simbólico: { $path }
+    [fifo] el elemento padre del bloqueo persistente debe ser un directorio, pero es una tubería con nombre: { $path }
+    [socket] el elemento padre del bloqueo persistente debe ser un directorio, pero es un socket: { $path }
+    [reparse_point] el elemento padre del bloqueo persistente debe ser un directorio, pero es un punto de reanálisis: { $path }
+   *[other] el elemento padre del bloqueo persistente no es un directorio: { $path }
 }
 
-journal.cli.transcribe.sound.helper.exit.code = el asistente de ced terminó con el código { $code }: { $stderr }
+journal.cli.transcribe.sound.helper.exit.code = el auxiliar ced terminó con el código { $code }: { $stderr }
 
-journal.cli.transcribe.sound.helper.exit.stopped = se detuvo el asistente de ced antes de que terminara: { $stderr }
+journal.cli.transcribe.sound.helper.exit.stopped = se detuvo el auxiliar ced antes de que terminara: { $stderr }
 
-journal.cli.transcribe.sound.helper.timeout.seconds = el asistente de ced no terminó en { $seconds } segundos
+journal.cli.transcribe.sound.helper.timeout.seconds = el auxiliar ced no terminó en { $seconds } segundos
 
-journal.cli.transcribe.sound.probe.helper.exit.code = el asistente de prueba de ced terminó con el código { $code }: { $stderr }
+journal.cli.transcribe.sound.probe.helper.exit.code = el auxiliar de sondeo ced terminó con el código { $code }: { $stderr }
 
-journal.cli.transcribe.sound.probe.helper.exit.stopped = se detuvo el asistente de prueba de ced antes de que terminara: { $stderr }
+journal.cli.transcribe.sound.probe.helper.exit.stopped = se detuvo el auxiliar de sondeo ced antes de que terminara: { $stderr }

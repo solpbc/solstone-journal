@@ -5865,7 +5865,7 @@ journal.window.health.integrity.facets.leftover.move.open = mover actividades a 
 
 journal.window.health.integrity.facets.leftover.move.submit = mover actividades
 
-journal.window.health.integrity.facets.leftover.move.unfinished = no se pudo terminar de moverlas y algunas actividades podrían estar en ambos lugares. mueve de nuevo lo que falte a "{ $facet }". si sigue pasando, busca ayuda.
+journal.window.health.integrity.facets.leftover.move.unfinished = no se pudo terminar de mover las actividades y algunas podrían estar en ambos lugares. mueve de nuevo lo que falte a "{ $facet }". si sigue pasando, busca ayuda.
 
 journal.window.health.integrity.facets.leftover.move.unread = { $quantity ->
     [one] { $count } día en esta carpeta tiene un registro dañado, así que no se pueden mover sus actividades.

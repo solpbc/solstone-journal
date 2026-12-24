@@ -992,7 +992,7 @@ m6a6f75726e616c2e77696e646f772e6167656e74732e636f6e6e656374696f6e2e726f757465_v6
 
 m6a6f75726e616c2e77696e646f772e6167656e74732e636f6e6e656374696f6e2e726f757465_v6f74686572 = si connette.
 
-m6a6f75726e616c2e77696e646f772e6167656e74732e636f6e6e656374696f6e2e736f6c73746f6e652e6d652e616464726573732e72657475726e6564 = il tuo indirizzo solstone.me { $address } è tornato a questo diario il { $returned_at }. se non eri tu, informa il supporto nel portale dei servizi. se per un agente non è stato possibile connettersi al tuo diario, connettilo di nuovo con un nuovo codice di abbinamento.
+m6a6f75726e616c2e77696e646f772e6167656e74732e636f6e6e656374696f6e2e736f6c73746f6e652e6d652e616464726573732e72657475726e6564 = il tuo indirizzo solstone.me { $address } è tornato a questo diario ({ $returned_at }). se non eri tu, informa il supporto nel portale dei servizi. se per un agente non è stato possibile connettersi al tuo diario, connettilo di nuovo con un nuovo codice di abbinamento.
 
 m6a6f75726e616c2e77696e646f772e6167656e74732e636f6e6e656374696f6e2e7374617475732e61636365737369626c652e6e616d65 = { $agent_name } ha una connessione attiva
 
@@ -2942,7 +2942,7 @@ m6a6f75726e616c2e77696e646f772e6261636b75702e636f70792e6d616e6167656d656e742e746
 
 m6a6f75726e616c2e77696e646f772e6261636b75702e636f70792e6d616e6167656d656e742e74656172646f776e2e636f6e6669726d2e70726f6d7074 = digita delete per confermare
 
-m6a6f75726e616c2e77696e646f772e6261636b75702e636f70792e6d616e6167656d656e742e74656172646f776e2e676174652e686f737465642e756e617661696c61626c652e6c656164 = il tuo diario non ha potuto controllare se alcuni originali meno recenti esistono solo in questo backup. controlla di nuovo prima di eliminare qualsiasi cosa e si ferma se ne trova alcuni che potrebbero essere solo lì, o se non riesce ancora a controllare. altrimenti, questo elimina per sempre il tuo backup cifrato e ferma i nuovi backup. il tuo diario resta intatto. eliminare questo backup qui non cambia nulla nel portale dei servizi.
+m6a6f75726e616c2e77696e646f772e6261636b75702e636f70792e6d616e6167656d656e742e74656172646f776e2e676174652e686f737465642e756e617661696c61626c652e6c656164 = il tuo diario non ha potuto controllare se alcuni originali meno recenti esistono solo in questo backup. prima di eliminare qualsiasi cosa, il diario controlla di nuovo e si ferma se ne trova alcuni che potrebbero essere solo lì, o se non riesce ancora a controllare. altrimenti, questo elimina per sempre il tuo backup cifrato e ferma i nuovi backup. il tuo diario resta intatto. eliminare questo backup qui non cambia nulla nel portale dei servizi.
 
 m6a6f75726e616c2e77696e646f772e6261636b75702e636f70792e6d616e6167656d656e742e74656172646f776e2e676174652e686f737465642e7a65726f2e6c656164 = questa operazione elimina definitivamente il tuo backup cifrato e interrompe i nuovi backup. il tuo diario resta intatto. eliminare questo backup qui non cambia nulla nel portale dei servizi.
 
@@ -3166,7 +3166,7 @@ m6a6f75726e616c2e77696e646f772e6261636b75702e636f70792e6f7065726174696f6e2e72656
 
 m6a6f75726e616c2e77696e646f772e6261636b75702e636f70792e6f7065726174696f6e2e726561736f6e2e6c6162656c732e6261636b75702e756e617661696c61626c65 = non è stato possibile connettersi al servizio di backup. avvialo, poi riprova.
 
-m6a6f75726e616c2e77696e646f772e6261636b75702e636f70792e6f7065726174696f6e2e726561736f6e2e6c6162656c732e6261636b75702e756e72656164 = il tuo diario non sa dal suo registro che cosa il trasferimento dei contenuti multimediali ha spostato nel backup e non ha potuto controllarlo, quindi non ha eliminato nulla. riprova e, se si ferma ancora, controlla la connessione e lo spazio di archiviazione del backup.
+m6a6f75726e616c2e77696e646f772e6261636b75702e636f70792e6f7065726174696f6e2e726561736f6e2e6c6162656c732e6261636b75702e756e72656164 = il tuo diario non sa stabilire dal proprio registro che cosa il trasferimento dei contenuti multimediali abbia spostato nel backup, e non ha potuto esaminarlo per scoprirlo, quindi questo tentativo non ha eliminato nulla. riprova e, se si ferma ancora, controlla la connessione e lo spazio di archiviazione del backup.
 
 m6a6f75726e616c2e77696e646f772e6261636b75702e636f70792e6f7065726174696f6e2e726561736f6e2e6c6162656c732e626f64792e72656275696c642e6661696c6564 = il tuo diario è stato ripristinato, ma non si è potuta ricostruire la cronologia dei dati del corpo. il ripristino resta incompleto.
 
@@ -3264,7 +3264,7 @@ m6a6f75726e616c2e77696e646f772e6261636b75702e636f70792e70686173652e6c6162656c732
 
 m6a6f75726e616c2e77696e646f772e6261636b75702e636f70792e70686173652e6c6162656c732e73657474696e672e7570 = configurazione del tuo backup in corso…
 
-m6a6f75726e616c2e77696e646f772e6261636b75702e636f70792e70686173652e6c6162656c732e74656172696e672e646f776e = controllo prima, poi disattivazione in corso…
+m6a6f75726e616c2e77696e646f772e6261636b75702e636f70792e70686173652e6c6162656c732e74656172696e672e646f776e = controllo in corso, poi disattivazione…
 
 m6a6f75726e616c2e77696e646f772e6261636b75702e636f70792e726573746f72652e6578706563746174696f6e = un ripristino grande può richiedere un po'. puoi lasciare aperta questa pagina mentre è in esecuzione.
 
@@ -3834,7 +3834,7 @@ m6a6f75726e616c2e77696e646f772e6261636b75702e7374617475732e6f7574636f6d652e756e6
 
 m6a6f75726e616c2e77696e646f772e6261636b75702e7374617475732e7061757365642e6c6162656c2e64617465 = messo in pausa da te, { $paused_at }
 
-m6a6f75726e616c2e77696e646f772e6261636b75702e7374617475732e7061757365642e6f6e2e64617465 = hai messo in pausa il backup il { $paused_at }.
+m6a6f75726e616c2e77696e646f772e6261636b75702e7374617475732e7061757365642e6f6e2e64617465 = hai messo in pausa il backup ({ $paused_at }).
 
 m6a6f75726e616c2e77696e646f772e6261636b75702e7374617475732e7363686564756c652e636f6e66696775726174696f6e_v7363686564756c6564 = i backup automatici sono pianificati.
 
@@ -3850,7 +3850,7 @@ m6a6f75726e616c2e77696e646f772e6261636b75702e7374617475732e737465702e636865636b2
 
 m6a6f75726e616c2e77696e646f772e6261636b75702e7374617475732e737465702e636865636b2e636f6d70757465722e6f6e6c696e65 = controlla che il computer del diario sia in linea. se lo è, chiedi aiuto.
 
-m6a6f75726e616c2e77696e646f772e6261636b75702e7374617475732e737465702e636865636b2e6e6f742e6578706c61696e6564 = una versione precedente del tuo diario non ha salvato perché questo controllo non è riuscito, quindi non dice se il backup sia danneggiato. se il prossimo controllo settimanale riesce, questo avviso scompare. se resta qui anche dopo, chiedi aiuto.
+m6a6f75726e616c2e77696e646f772e6261636b75702e7374617475732e737465702e636865636b2e6e6f742e6578706c61696e6564 = una versione precedente del tuo diario non ha salvato il motivo per cui questo controllo non è riuscito, quindi non dice se il backup sia danneggiato. se il prossimo controllo settimanale riesce, questo avviso scompare. se resta qui anche dopo, chiedi aiuto.
 
 m6a6f75726e616c2e77696e646f772e6261636b75702e7374617475732e737465702e636865636b2e73746f72616765 = se il tuo spazio di archiviazione o le sue credenziali sono cambiati, scegli "cambia la destinazione" in backup. per il resto, chiedi aiuto.
 
@@ -3866,7 +3866,7 @@ m6a6f75726e616c2e77696e646f772e6261636b75702e7374617475732e737465702e6c656176652
 
 m6a6f75726e616c2e77696e646f772e6261636b75702e7374617475732e737465702e6c696e6b2e616761696e = in backup, scegli "configura il backup" per collegarlo di nuovo. se sol pbc non conserva più la tua vecchia copia, questo ne avvia una nuova. se il collegamento viene rifiutato di nuovo, chiedi aiuto.
 
-m6a6f75726e616c2e77696e646f772e6261636b75702e7374617475732e737465702e6d6f7665642e636f6d7075746572 = se hai spostato il diario su un altro computer, qui non c'è nulla da fare. se vuoi eseguire il backup da questo o non conosci un'altra copia, chiedi aiuto prima di configurare di nuovo il backup.
+m6a6f75726e616c2e77696e646f772e6261636b75702e7374617475732e737465702e6d6f7665642e636f6d7075746572 = se hai spostato il diario su un altro computer, qui non c'è nulla da fare. se vuoi eseguire il backup da questo computer o non conosci un'altra copia, chiedi aiuto prima di configurare di nuovo il backup.
 
 m6a6f75726e616c2e77696e646f772e6261636b75702e7374617475732e737465702e72656c6f6164 = ricarica la pagina per riprovare. se resta così, chiedi aiuto.
 
@@ -3944,9 +3944,9 @@ m6a6f75726e616c2e77696e646f772e6261636b75702e74656172646f776e2e7175657374696f6e2
    *[other] il trasferimento dei contenuti multimediali ha copiato { $files } originali meno recenti ({ $details }) nel backup e il tuo diario non riesce a collegarli a registrazioni che ha ancora.
 }
 
-m6a6f75726e616c2e77696e646f772e6261636b75702e74656172646f776e2e7175657374696f6e2e64657461696c732e646179 = { $size }, caricato il { $date }
+m6a6f75726e616c2e77696e646f772e6261636b75702e74656172646f776e2e7175657374696f6e2e64657461696c732e646179 = { $size }, data di caricamento: { $date }
 
-m6a6f75726e616c2e77696e646f772e6261636b75702e74656172646f776e2e7175657374696f6e2e64657461696c732e72616e6765 = { $size }, caricato dal { $first } al { $last }
+m6a6f75726e616c2e77696e646f772e6261636b75702e74656172646f776e2e7175657374696f6e2e64657461696c732e72616e6765 = { $size }, date di caricamento: { $first } – { $last }
 
 m6a6f75726e616c2e77696e646f772e6261636b75702e74656172646f776e2e7175657374696f6e2e64657461696c732e756e6461746564 = { $size }, data di caricamento sconosciuta
 
@@ -6552,11 +6552,11 @@ m6a6f75726e616c2e77696e646f772e656e7469746965732e66616365732e73656c662e646f6e652
 
 m6a6f75726e616c2e77696e646f772e656e7469746965732e66616365732e73656c662e66616365742e68696e74 = scegli la tua foto del profilo
 
-m6a6f75726e616c2e77696e646f772e656e7469746965732e66616365732e73656c662e6d656574696e672e616c74 = una foto del profilo da una riunione del { $day } che potrebbe essere tu
+m6a6f75726e616c2e77696e646f772e656e7469746965732e66616365732e73656c662e6d656574696e672e616c74 = una foto del profilo che potrebbe ritrarti, da una riunione ({ $day })
 
 m6a6f75726e616c2e77696e646f772e656e7469746965732e66616365732e73656c662e6e6f742e7468656d = non sono io
 
-m6a6f75726e616c2e77696e646f772e656e7469746965732e66616365732e73656c662e70686f746f2e616c74 = una foto del profilo da una foto del { $day } che potrebbe essere tu
+m6a6f75726e616c2e77696e646f772e656e7469746965732e66616365732e73656c662e70686f746f2e616c74 = una foto del profilo che potrebbe ritrarti, da una foto ({ $day })
 
 m6a6f75726e616c2e77696e646f772e656e7469746965732e66616365732e73656c662e706f737369626c652e6c656465 = queste foto del profilo dalle tue riunioni potrebbero ritrarti. nessuna viene usata finché non ne scegli una.
 
@@ -8150,7 +8150,7 @@ m6a6f75726e616c2e77696e646f772e6578706f72742e6f66666c6f61642e7061757365642e74697
 
 m6a6f75726e616c2e77696e646f772e6578706f72742e6f66666c6f61642e756e636f6e6669726d65642e626f6479 = { $size } di registrazioni trasferite non sono in questo diario e non saranno in questo ZIP. il tuo diario non può confermare che il backup possa ripristinarle. prima di dismettere questo diario, apri backup e prova a ripristinarle.
 
-m6a6f75726e616c2e77696e646f772e6578706f72742e6f66666c6f61642e756e636f6e6669726d65642e7469746c65 = non è stato possibile confermare il ripristino di { $days } di registrazioni meno recenti
+m6a6f75726e616c2e77696e646f772e6578706f72742e6f66666c6f61642e756e636f6e6669726d65642e7469746c65 = non è stato possibile confermare che il backup possa ripristinare { $days } di registrazioni meno recenti
 
 m6a6f75726e616c2e77696e646f772e6578706f72742e6f66666c6f61642e756e726561636861626c652e626f6479 = { $size } di registrazioni trasferite non sono in questo diario e non saranno nello ZIP. al momento non è possibile connettersi al backup. controllalo prima di ritirare questo diario.
 
@@ -8694,7 +8694,7 @@ m6a6f75726e616c2e77696e646f772e6661636574732e616374697669746965732e70656f706c652
 
 m6a6f75726e616c2e77696e646f772e6661636574732e616374697669746965732e70656f706c652e7265636f726465642e74776f = con { $first_person } e { $second_person }
 
-m6a6f75726e616c2e77696e646f772e6661636574732e616374697669746965732e706c6163652e6465766963652e7468656e = { $device_name } era { $place } in quel momento
+m6a6f75726e616c2e77696e646f772e6661636574732e616374697669746965732e706c6163652e6465766963652e7468656e = { $device_name } in quel momento: { $place }
 
 m6a6f75726e616c2e77696e646f772e6661636574732e616374697669746965732e726573706f6e73652e64657461696c2e646973616c6c6f7765642e6669656c6473 = il campo "patch" contiene campi non consentiti: { $field_list }
 
@@ -10730,7 +10730,7 @@ m6a6f75726e616c2e77696e646f772e6865616c74682e6465766963652e636170747572652e69646
 
 m6a6f75726e616c2e77696e646f772e6865616c74682e6465766963652e636170747572652e6f66666c696e652e616464696e67 = { $device } sta aggiungendo elementi al tuo diario.
 
-m6a6f75726e616c2e77696e646f772e6865616c74682e6465766963652e636170747572652e6f66666c696e652e6c6173742e6164646564 = { $device } ha aggiunto elementi al tuo diario { $age }.
+m6a6f75726e616c2e77696e646f772e6865616c74682e6465766963652e636170747572652e6f66666c696e652e6c6173742e6164646564 = { $device }: ultima aggiunta al tuo diario { $age }.
 
 m6a6f75726e616c2e77696e646f772e6865616c74682e6465766963652e64656c69766572792e6c6173742e6b6e6f776e = ultimo stato noto: { $status }
 
@@ -11057,9 +11057,9 @@ m6a6f75726e616c2e77696e646f772e6865616c74682e696e746567726974792e6661636574732e6
 }
 
 m6a6f75726e616c2e77696e646f772e6865616c74682e696e746567726974792e6661636574732e6c6566746f7665722e6d6f76652e636f6e666c69637473 = { $i18nCategory ->
-    [one] { $count } attività è rimasta nella cartella, di solito perché "{ $facet }" ne ha già una dello stesso tipo e dallo stesso momento. puoi lasciarla lì.
-    [many] { $count } di attività sono rimaste nella cartella, di solito perché "{ $facet }" ne ha già dello stesso tipo e dagli stessi momenti. puoi lasciarle lì.
-   *[other] { $count } attività sono rimaste nella cartella, di solito perché "{ $facet }" ne ha già dello stesso tipo e dagli stessi momenti. puoi lasciarle lì.
+    [one] { $count } attività è rimasta nella cartella, di solito perché "{ $facet }" ne ha già una dello stesso tipo e dello stesso momento. puoi lasciarla lì.
+    [many] { $count } di attività sono rimaste nella cartella, di solito perché "{ $facet }" ne ha già dello stesso tipo e degli stessi momenti. puoi lasciarle lì.
+   *[other] { $count } attività sono rimaste nella cartella, di solito perché "{ $facet }" ne ha già dello stesso tipo e degli stessi momenti. puoi lasciarle lì.
 }
 
 m6a6f75726e616c2e77696e646f772e6865616c74682e696e746567726974792e6661636574732e6c6566746f7665722e6d6f76652e646f6e65 = { $i18nCategory ->
@@ -11074,7 +11074,7 @@ m6a6f75726e616c2e77696e646f772e6865616c74682e696e746567726974792e6661636574732e6
 
 m6a6f75726e616c2e77696e646f772e6865616c74682e696e746567726974792e6661636574732e6c6566746f7665722e6d6f76652e66616365742e6d697373696e67 = scegli prima una faccetta.
 
-m6a6f75726e616c2e77696e646f772e6865616c74682e696e746567726974792e6661636574732e6c6566746f7665722e6d6f76652e66616365742e6e6f6e65 = nessuna delle tue faccette può accettare attività. aggiungine una o riattivala nelle impostazioni.
+m6a6f75726e616c2e77696e646f772e6865616c74682e696e746567726974792e6661636574732e6c6566746f7665722e6d6f76652e66616365742e6e6f6e65 = nessuna delle tue faccette può accettare attività. aggiungine una o riattivane una nelle impostazioni.
 
 m6a6f75726e616c2e77696e646f772e6865616c74682e696e746567726974792e6661636574732e6c6566746f7665722e6d6f76652e676f6e65 = questa cartella è cambiata dopo l'ultimo controllo. controlla di nuovo per vedere che cosa contiene ora.
 
@@ -11090,7 +11090,7 @@ m6a6f75726e616c2e77696e646f772e6865616c74682e696e746567726974792e6661636574732e6
 
 m6a6f75726e616c2e77696e646f772e6865616c74682e696e746567726974792e6661636574732e6c6566746f7665722e6d6f76652e7375626d6974 = sposta le attività
 
-m6a6f75726e616c2e77696e646f772e6865616c74682e696e746567726974792e6661636574732e6c6566746f7665722e6d6f76652e756e66696e6973686564 = non è stato possibile completare lo spostamento e alcune attività potrebbero essere in entrambi i posti. sposta di nuovo ciò che resta in "{ $facet }". se continua a succedere, chiedi aiuto.
+m6a6f75726e616c2e77696e646f772e6865616c74682e696e746567726974792e6661636574732e6c6566746f7665722e6d6f76652e756e66696e6973686564 = non è stato possibile completare lo spostamento e alcune attività potrebbero essere in entrambi i posti. sposta di nuovo in "{ $facet }" ciò che resta. se continua a succedere, chiedi aiuto.
 
 m6a6f75726e616c2e77696e646f772e6865616c74682e696e746567726974792e6661636574732e6c6566746f7665722e6d6f76652e756e72656164 = { $i18nCategory ->
     [one] { $count } giorno in questa cartella ha un registro danneggiato, quindi non è possibile spostarne le attività.
@@ -18486,11 +18486,11 @@ m6a6f75726e616c2e77696e646f772e6d61702e746578742e6c6f6164696e672e796f75722e6a6f7
 
 m6a6f75726e616c2e77696e646f772e6d61702e74696d652e73696e6365 = dalle { $start }
 
-m6a6f75726e616c2e77696e646f772e6d61702e74696d652e73696e63652e646179 = da { $start }
+m6a6f75726e616c2e77696e646f772e6d61702e74696d652e73696e63652e646179 = dal giorno { $start }
 
 m6a6f75726e616c2e77696e646f772e6d61702e74696d652e756e74696c = fino alle { $end }
 
-m6a6f75726e616c2e77696e646f772e6d61702e74696d652e756e74696c2e646179 = fino a { $end }
+m6a6f75726e616c2e77696e646f772e6d61702e74696d652e756e74696c2e646179 = fino al giorno { $end }
 
 m6a6f75726e616c2e77696e646f772e6d61702e76697369626c652e746578742e612e68696464656e2e706c6163652e69732e6f66662e746865 = un luogo nascosto non appare sulla mappa. quando il diario scrive dove ti trovavi giorno per giorno, lo omette nella ricerca, per gli agenti connessi e nelle attività. lo omette anche nei nuovi riepiloghi giornalieri.
 

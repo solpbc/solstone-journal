@@ -1060,13 +1060,13 @@ journal.window.backup.status.fact.on = an
 
 journal.window.backup.status.fact.operation = Vorgang
 
-journal.window.backup.status.last.attempt.completed.date = deine letzte Sicherung wurde { $completed_at } abgeschlossen.
+journal.window.backup.status.last.attempt.completed.date = deine letzte Sicherung wurde abgeschlossen: { $completed_at }.
 
 journal.window.backup.status.outcome.unknown = ist nicht bekannt
 
 journal.window.backup.status.paused.label.date = von dir pausiert, { $paused_at }
 
-journal.window.backup.status.paused.on.date = du hast die Sicherung am { $paused_at } pausiert.
+journal.window.backup.status.paused.on.date = du hast die Sicherung pausiert ({ $paused_at }).
 
 journal.window.backup.status.schedule.configuration =
     { $state ->
@@ -4948,15 +4948,15 @@ journal.window.backup.status.check.unfinished.weekly.date.known = nicht abgeschl
 journal.window.backup.status.check.unfinished.weekly.date.unknown = nicht abgeschlossen, Datum unbekannt. dein Journal prüft jede Woche erneut.
 
 journal.window.backup.status.last.attempt.completed.next.due = { $state ->
-    [passed] deine letzte Sicherung wurde { $completed_at } abgeschlossen. die nächste war { $due_at } fällig und ist noch nicht fertig.
-   *[ahead] deine letzte Sicherung wurde { $completed_at } abgeschlossen. die nächste ist { $due_at } fällig.
+    [passed] deine letzte Sicherung wurde abgeschlossen: { $completed_at }. die nächste war fällig: { $due_at }. sie ist noch nicht fertig.
+   *[ahead] deine letzte Sicherung wurde abgeschlossen: { $completed_at }. die nächste ist fällig: { $due_at }.
     }
 
 journal.window.backup.status.no.message = dazu wurde keine Fehlermeldung gespeichert.
 
 journal.window.backup.status.schedule.next.due = { $state ->
-    [passed] die nächste Sicherung war { $due_at } fällig und ist noch nicht fertig.
-   *[ahead] die nächste Sicherung ist { $due_at } fällig.
+    [passed] die nächste Sicherung war fällig: { $due_at }. sie ist noch nicht fertig.
+   *[ahead] die nächste Sicherung ist fällig: { $due_at }.
     }
 
 journal.window.backup.status.step.check.cannot.finish = die Stichprobe konnte nicht abgeschlossen werden. das heißt nicht, dass deine Sicherung beschädigt ist, aber hol dir dazu Hilfe.
@@ -5004,7 +5004,7 @@ journal.window.backup.teardown.question.copies = { $files_quantity ->
 
 journal.window.backup.teardown.question.details.day = { $size }, hochgeladen am { $date }
 
-journal.window.backup.teardown.question.details.range = { $size }, hochgeladen von { $first } bis { $last }
+journal.window.backup.teardown.question.details.range = { $size }, hochgeladen vom { $first } bis { $last }
 
 journal.window.backup.teardown.question.details.undated = { $size }, Datum des Hochladens unbekannt
 
@@ -5023,7 +5023,7 @@ journal.window.backup.teardown.question.unlooked = dein Journal konnte deine ges
 
 journal.window.export.offload.unconfirmed.body = { $size } an ausgelagerten Aufnahmen sind nicht in diesem Journal und werden nicht in diesem ZIP sein. dein Journal kann nicht bestätigen, dass deine Sicherung sie wiederherstellen kann. bevor du dieses Journal außer Betrieb nimmst, öffne Sicherung und versuche, sie wiederherzustellen.
 
-journal.window.export.offload.unconfirmed.title = unbestätigt, ob { $days } an älteren Aufnahmen wiederhergestellt werden können
+journal.window.export.offload.unconfirmed.title = nicht bestätigt, dass sich ältere Aufnahmen ({ $days }) wiederherstellen lassen
 
 journal.window.export.ready.meta.dated = { $mode } · { $size } · vorbereitet: { $day } um { $time }
 

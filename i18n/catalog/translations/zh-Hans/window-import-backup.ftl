@@ -4728,10 +4728,10 @@ journal.window.backup.status.step.turn.on.in.portal.then.try = 在那里打开�
 
 journal.window.backup.status.step.wait = 你的 journal 会自行重试。如果问题仍在，获取帮助。
 
-journal.window.backup.teardown.question.again = 你的 journal 发现的内容与你先前确认的不一致，因此再检查一次。备份里的部分内容可能别无他处。这次尝试没有删除任何内容。
+journal.window.backup.teardown.question.again = 你的 journal 发现的内容与你先前确认的不一致，因此请再核对一次。备份里有些内容可能在别处都没有。这次尝试没有删除任何内容。
 
 journal.window.backup.teardown.question.copies = { $files_quantity ->
-   *[other] 媒体移出本机已将 { $files } 个较早的原始文件（{ $details }）复制到你的备份中，你的 journal 无法将它们与仍有的录制文件对应起来。
+   *[other] 媒体移出本机已将 { $files } 个较早的原始文件（{ $details }）复制到你的备份中，你的 journal 无法将其与仍有的录制文件对应起来。
     }
 
 journal.window.backup.teardown.question.details.day = { $size }，上传于 { $date }
@@ -4742,7 +4742,7 @@ journal.window.backup.teardown.question.details.undated = { $size }，上传日�
 
 journal.window.backup.teardown.question.keep = 删除备份也会把这些内容一并删除。你的 journal 无法从备份中恢复它们，因此先全部恢复也保不住。要保留它们，就保留备份。如果只是想停止新的备份而不删除任何内容，改为暂停备份。
 
-journal.window.backup.teardown.question.lead = 备份里的部分内容可能别无他处，因此你的 journal 停下来向你确认。这次尝试没有删除任何内容。
+journal.window.backup.teardown.question.lead = 备份里有些内容可能在别处都没有，因此你的 journal 停下来向你确认。这次尝试没有删除任何内容。
 
 journal.window.backup.teardown.question.others = { $backups_quantity ->
    *[other] 你的备份存储里还有 { $backups } 份你的 journal 无法识别的备份（{ $details }）。
@@ -4754,7 +4754,7 @@ journal.window.backup.teardown.question.unlooked = 你的 journal 无法查看�
 
 journal.window.export.offload.unconfirmed.body = 已移出本机的录制文件（{ $size }）不在这个 journal 里，也不会在这个 ZIP 里。你的 journal 无法确认备份能否恢复它们。在退役这个 journal 之前，先打开备份并尝试恢复它们。
 
-journal.window.export.offload.unconfirmed.title = 无法确认 { $days } 的较早录制文件能否恢复
+journal.window.export.offload.unconfirmed.title = 无法确认 { $days }的较早录制文件能否恢复
 
 journal.window.export.ready.meta.dated = { $mode } · { $size } · 准备于 { $day } { $time }
 

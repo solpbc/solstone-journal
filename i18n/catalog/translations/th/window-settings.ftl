@@ -1115,7 +1115,7 @@ journal.window.settings.garmin.expires.label = หมดอายุวันท
 
 journal.window.settings.garmin.expires.note = หากป้อนวันที่ที่คุณเลือกใน { $garmin_connect } journal ของคุณจะแจ้งที่นี่และในแหล่งข้อมูลล่วงหน้า 1 สัปดาห์ หากไม่ป้อน จะยังแจ้งในช่วง 24 ชั่วโมงสุดท้าย
 
-journal.window.settings.garmin.expiring.on = คีย์ API ส่วนตัวของ { $garmin } จะหมดอายุวันที่ { $date } สร้างคีย์ใหม่ใน { $link } แล้วเลือก "ใช้คีย์ใหม่" ด้านล่างก่อนการซิงก์จะหยุด
+journal.window.settings.garmin.expiring.on = คีย์ API ส่วนตัวของ { $garmin } จะหมดอายุ { $date } สร้างคีย์ใหม่ใน { $link } แล้วเลือก "ใช้คีย์ใหม่" ด้านล่างก่อนการซิงก์จะหยุด
 
 journal.window.settings.garmin.expiring.soon = คีย์ API ส่วนตัวของ { $garmin } จะหมดอายุเร็ว ๆ นี้ สร้างคีย์ใหม่ใน { $link } แล้วเลือก "ใช้คีย์ใหม่" ด้านล่างก่อนการซิงก์จะหยุด
 
@@ -7419,16 +7419,16 @@ journal.window.network.device.sources.recent = เสียง หน้าจ�
 journal.window.settings.facet.receipt.erase.when = { $when ->
     [today] จะลบถาวรวันนี้หากคุณไม่กู้คืน
     [tomorrow] จะลบถาวรพรุ่งนี้หากคุณไม่กู้คืน
-   *[date] จะลบถาวรวันที่ { $erase_day } หากคุณไม่กู้คืน
+   *[date] จะลบถาวรวัน{ $erase_day } หากคุณไม่กู้คืน
     }
 
 journal.window.settings.garmin.runs.receipt.moved.erases.when = { $when ->
     [today] ย้ายรอบการซิงก์ { $garmin } นั้นไปถังขยะแล้ว จะลบถาวรวันนี้หากคุณไม่กู้คืน
     [tomorrow] ย้ายรอบการซิงก์ { $garmin } นั้นไปถังขยะแล้ว จะลบถาวรพรุ่งนี้หากคุณไม่กู้คืน
-   *[date] ย้ายรอบการซิงก์ { $garmin } นั้นไปถังขยะแล้ว จะลบถาวรวันที่ { $erase_day } หากคุณไม่กู้คืน
+   *[date] ย้ายรอบการซิงก์ { $garmin } นั้นไปถังขยะแล้ว จะลบถาวรวัน{ $erase_day } หากคุณไม่กู้คืน
     }
 
-journal.window.settings.removal.history.event.trashed.by.update = การอัปเดตย้ายไปถังขยะแล้ว
+journal.window.settings.removal.history.event.trashed.by.update = ย้ายไปถังขยะแล้วโดยการอัปเดต
 
 journal.window.settings.removal.history.group.merged.zip.count = { $quantity ->
    *[other] ไฟล์ ZIP { $count } ไฟล์จากการรวม journal
@@ -7437,9 +7437,9 @@ journal.window.settings.removal.history.group.merged.zip.count = { $quantity ->
 journal.window.settings.removal.kind.merged.zip = ไฟล์ ZIP จากการรวม journal
 
 journal.window.settings.trash.erase.when = { $when ->
-    [today] ลบถาวรวันนี้
-    [tomorrow] ลบถาวรพรุ่งนี้
-   *[date] ลบถาวรวันที่ { $erase_day }
+    [today] จะลบถาวรวันนี้
+    [tomorrow] จะลบถาวรพรุ่งนี้
+   *[date] จะลบถาวรวัน{ $erase_day }
     }
 
 journal.window.settings.trash.kind.label.merged.zip = ไฟล์ ZIP จากการรวม journal
@@ -7473,7 +7473,7 @@ journal.window.sources.bluesky.row.steady.accounts = { $quantity ->
     }
 
 journal.window.sources.bluesky.row.syncing.count = { $quantity ->
-   *[other] { $account }: กำลังนำเข้าแล้ว { $count } รายการ
+   *[other] { $account }: กำลังนำเข้า (ตอนนี้ { $count } รายการ)
     }
 
 journal.window.sources.bluesky.row.syncing.of.count = { $quantity ->

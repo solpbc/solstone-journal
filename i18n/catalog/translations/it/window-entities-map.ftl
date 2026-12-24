@@ -5700,11 +5700,11 @@ journal.window.entities.faces.self.done.rejected = ok, quella foto non sei tu.
 
 journal.window.entities.faces.self.facet.hint = scegli la tua foto del profilo
 
-journal.window.entities.faces.self.meeting.alt = una foto del profilo da una riunione del { $day } che potrebbe essere tu
+journal.window.entities.faces.self.meeting.alt = una foto del profilo che potrebbe ritrarti, da una riunione ({ $day })
 
 journal.window.entities.faces.self.not.them = non sono io
 
-journal.window.entities.faces.self.photo.alt = una foto del profilo da una foto del { $day } che potrebbe essere tu
+journal.window.entities.faces.self.photo.alt = una foto del profilo che potrebbe ritrarti, da una foto ({ $day })
 
 journal.window.entities.faces.self.possible.lede = queste foto del profilo dalle tue riunioni potrebbero ritrarti. nessuna viene usata finché non ne scegli una.
 
@@ -5720,7 +5720,7 @@ journal.window.entities.faces.self.source.box = nel tuo riquadro video
 
 journal.window.entities.faces.self.suggested.title = sei tu?
 
-journal.window.facets.activities.place.device.then = { $device_name } era { $place } in quel momento
+journal.window.facets.activities.place.device.then = { $device_name } in quel momento: { $place }
 
 journal.window.facets.experiences.hide.activities.link = { $quantity ->
     [one] vedi l'attività
@@ -5782,6 +5782,6 @@ journal.window.map.month.live.zoomed.in = zoom aumentato
 
 journal.window.map.month.live.zoomed.out = zoom ridotto
 
-journal.window.map.time.since.day = da { $start }
+journal.window.map.time.since.day = dal giorno { $start }
 
-journal.window.map.time.until.day = fino a { $end }
+journal.window.map.time.until.day = fino al giorno { $end }

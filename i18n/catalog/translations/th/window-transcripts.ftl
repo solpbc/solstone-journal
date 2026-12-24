@@ -1648,7 +1648,7 @@ journal.window.notifications.open = เปิด
 
 journal.window.notifications.open.agents = เปิดหน้าเอเจนต์
 
-journal.window.notifications.open.backup = เปิดหน้าข้อมูลสำรอง
+journal.window.notifications.open.backup = เปิดหน้าสำรองข้อมูล
 
 journal.window.notifications.open.device = ตรวจดูอุปกรณ์นี้
 
@@ -2395,7 +2395,7 @@ journal.window.speakers.option.label.assign = ระบุ…
 
 journal.window.speakers.option.label.correct = แก้ไข…
 
-journal.window.speakers.owner.cooldown.until.day = ระบบจะไม่แนะนำเสียงนั้นอีก journal จะค้นหาเสียงของคุณอีกครั้งหลังวันที่ { $retry_day } หรือสอนให้รู้จักเสียงของคุณตอนนี้ก็ได้
+journal.window.speakers.owner.cooldown.until.day = ระบบจะไม่แนะนำเสียงนั้นอีก journal จะค้นหาเสียงของคุณอีกครั้งหลังวัน{ $retry_day } หรือสอนให้รู้จักเสียงของคุณตอนนี้ก็ได้
 
 journal.window.speakers.owner.line.labels.error.entity.store.unreadable = อ่านเอนทิตีใน journal ไม่ได้: { $detail }
 
@@ -4001,7 +4001,7 @@ journal.window.transcripts.stretch.copy.to.to = ถึง
 
 journal.window.transcripts.stretch.copy.toolong.choose.days.or.less = เลือกไม่เกิน 31 วัน
 
-journal.window.transcripts.stretch.delete.start.label = ลบข้อมูลช่วงเวลาที่เริ่มวันที่ { $day }
+journal.window.transcripts.stretch.delete.start.label = ลบข้อมูลช่วงเวลาที่เริ่ม { $day }
 
 journal.window.transcripts.stretch.receipt.erase.range = ลบข้อมูลของ { $date_range } จาก journal ของคุณอย่างถาวรแล้ว
 
@@ -4758,7 +4758,7 @@ journal.window.health.integrity.facets.activities = { $quantity ->
     }
 
 journal.window.health.integrity.facets.leftover.body = { $quantity ->
-   *[other] journal สร้างโฟลเดอร์เหล่านี้เมื่อจัดเก็บกิจกรรมเข้า facet ของคุณไม่ได้ คุณคงไว้ตามเดิมได้ หากย้ายไปถังขยะ ทุกอย่างข้างในจะย้ายไปด้วย และคุณกู้คืนได้จนกว่าจะถึงวันลบถาวร
+   *[other] journal สร้างโฟลเดอร์ลักษณะนี้เมื่อจัดเก็บกิจกรรมเข้า facet ของคุณไม่ได้ คุณคงไว้ตามเดิมได้ หากย้ายไปถังขยะ ทุกอย่างข้างในจะย้ายไปด้วย และคุณกู้คืนได้จนกว่าจะถึงวันลบถาวร
     }
 
 journal.window.health.integrity.facets.leftover.confirm.body = การดำเนินการนี้จะย้ายโฟลเดอร์ "{ $facet }" และทุกอย่างข้างในไปถังขยะ ข้อความถอดเสียงรายวันและไฟล์ต้นฉบับของคุณจะยังอยู่ครบ และคุณกู้คืนโฟลเดอร์นี้ได้จนกว่าจะถึงวันลบถาวร
@@ -4812,13 +4812,13 @@ journal.window.health.integrity.facets.leftover.move.submit = ย้ายกิ
 journal.window.health.integrity.facets.leftover.move.unfinished = ย้ายไม่เสร็จ และกิจกรรมบางรายการอาจอยู่ทั้งสองที่ ย้ายส่วนที่เหลือไป "{ $facet }" อีกครั้ง หากยังเกิดซ้ำ ให้ขอความช่วยเหลือ
 
 journal.window.health.integrity.facets.leftover.move.unread = { $quantity ->
-   *[other] { $count } วันในโฟลเดอร์นี้มีรายการข้อมูลเสียหาย จึงย้ายกิจกรรมของวันเหล่านี้ไม่ได้
+   *[other] { $count } วันในโฟลเดอร์นี้มีรายการข้อมูลเสียหาย จึงย้ายกิจกรรมของวันดังกล่าวไม่ได้
     }
 
 journal.window.health.integrity.facets.leftover.name = โฟลเดอร์ "{ $folder }"
 
 journal.window.health.integrity.facets.leftover.title = { $quantity ->
-   *[other] journal ของคุณมีโฟลเดอร์ที่เหลือ { $count } โฟลเดอร์
+   *[other] journal ของคุณมีโฟลเดอร์ตกค้าง { $count } โฟลเดอร์
     }
 
 journal.window.health.search.checked.elapsed = { $quantity ->
@@ -4856,19 +4856,19 @@ journal.window.transcripts.browse.absent = ไม่มีรายการจ�
 journal.window.transcripts.stretch.receipt.erase.when = { $when ->
     [today] จะลบถาวรวันนี้หากคุณไม่กู้คืน
     [tomorrow] จะลบถาวรพรุ่งนี้หากคุณไม่กู้คืน
-   *[date] จะลบถาวรวันที่ { $erase_day } หากคุณไม่กู้คืน
+   *[date] จะลบถาวรวัน{ $erase_day } หากคุณไม่กู้คืน
     }
 
 journal.window.transcripts.stretch.removed.erase.when = { $when ->
     [today] จะลบถาวรวันนี้หากคุณไม่กู้คืน
     [tomorrow] จะลบถาวรพรุ่งนี้หากคุณไม่กู้คืน
-   *[date] จะลบถาวรวันที่ { $erase_day } หากคุณไม่กู้คืน
+   *[date] จะลบถาวรวัน{ $erase_day } หากคุณไม่กู้คืน
     }
 
 journal.window.transcripts.stretch.removed.range.and.when = { $when ->
     [today] ช่วงนี้ย้ายไปพร้อมทุกอย่างตั้งแต่ { $date_range } และจะกลับมาพร้อมกันทั้งหมดเท่านั้น จะลบถาวรวันนี้หากคุณไม่กู้คืน
     [tomorrow] ช่วงนี้ย้ายไปพร้อมทุกอย่างตั้งแต่ { $date_range } และจะกลับมาพร้อมกันทั้งหมดเท่านั้น จะลบถาวรพรุ่งนี้หากคุณไม่กู้คืน
-   *[date] ช่วงนี้ย้ายไปพร้อมทุกอย่างตั้งแต่ { $date_range } และจะกลับมาพร้อมกันทั้งหมดเท่านั้น จะลบถาวรวันที่ { $erase_day } หากคุณไม่กู้คืน
+   *[date] ช่วงนี้ย้ายไปพร้อมทุกอย่างตั้งแต่ { $date_range } และจะกลับมาพร้อมกันทั้งหมดเท่านั้น จะลบถาวรวัน{ $erase_day } หากคุณไม่กู้คืน
     }
 
 journal.window.transcripts.terminal.empty = รายการเทอร์มินัลนี้ไม่มีข้อความให้อ่าน
@@ -4876,11 +4876,11 @@ journal.window.transcripts.terminal.empty = รายการเทอร์ม
 journal.window.transcripts.trash.receipt.segment.erase.when = { $when ->
     [today] จะลบถาวรวันนี้หากคุณไม่กู้คืน
     [tomorrow] จะลบถาวรพรุ่งนี้หากคุณไม่กู้คืน
-   *[date] จะลบถาวรวันที่ { $erase_day } หากคุณไม่กู้คืน
+   *[date] จะลบถาวรวัน{ $erase_day } หากคุณไม่กู้คืน
     }
 
 journal.window.transcripts.trash.receipt.segments.erase.when = { $when ->
     [today] รายการเหล่านี้จะลบถาวรวันนี้หากคุณไม่กู้คืน
     [tomorrow] รายการเหล่านี้จะลบถาวรพรุ่งนี้หากคุณไม่กู้คืน
-   *[date] รายการเหล่านี้จะลบถาวรวันที่ { $erase_day } หากคุณไม่กู้คืน
+   *[date] รายการเหล่านี้จะลบถาวรวัน{ $erase_day } หากคุณไม่กู้คืน
     }

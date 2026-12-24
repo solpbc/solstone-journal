@@ -3615,7 +3615,7 @@ journal.cli.backup.enable.refused.auth.failed = ปลายทางปฏิ�
 
 journal.cli.backup.enable.refused.bucket.not.found = ข้อมูลยืนยันตัวตนนี้เปิดบักเก็ตชื่อนั้นไม่ได้ ตรวจสอบชื่อบักเก็ตในที่เก็บ ยังไม่ได้เปิดใช้งานสิ่งใด
 
-journal.cli.backup.enable.refused.locked = ข้อมูลสำรองที่นั่นกำลังทำงานอยู่ ลองอีกครั้งในอีกสักครู่ ยังไม่ได้เปิดใช้งานสิ่งใด
+journal.cli.backup.enable.refused.locked = ข้อมูลสำรองที่นั่นกำลังถูกใช้งานอยู่ ลองอีกครั้งในอีกสักครู่ ยังไม่ได้เปิดใช้งานสิ่งใด
 
 journal.cli.backup.enable.refused.other = เปิดปลายทางไม่ได้ ตรวจสอบที่เก็บและข้อมูลยืนยันตัวตน แล้วลองอีกครั้ง ยังไม่ได้เปิดใช้งานสิ่งใด
 
@@ -3627,7 +3627,7 @@ journal.cli.backup.enable.refused.timeout = ปลายทางไม่ตอ
 
 journal.cli.backup.existing.enable = การสำรองข้อมูลยังปิดอยู่ หากต้องการใช้ข้อมูลสำรองนั้น ให้รัน { $command_enable } { $use_existing_backup_flag }
 
-journal.cli.backup.existing.lead = journal ของคุณมีข้อมูลสำรองอยู่ที่นั่นแล้ว หากเลือกใช้ สำเนาใหม่จะเพิ่มรวมเข้าไปในชุดเดิม หาก journal บนคอมพิวเตอร์อีกเครื่องสำรองข้อมูลไปที่นั่นด้วย ทั้งสองเครื่องจะใช้ข้อมูลสำรองร่วมกัน การปิดและลบข้อมูลสำรองจากเครื่องใดเครื่องหนึ่งจะลบให้ทั้งสองเครื่อง
+journal.cli.backup.existing.lead = journal ของคุณมีข้อมูลสำรองอยู่ที่นั่นแล้ว หากเลือกใช้ สำเนาใหม่จะเพิ่มรวมเข้าไปในชุดเดิม หาก journal ของคุณบนคอมพิวเตอร์อีกเครื่องสำรองข้อมูลไปที่นั่นด้วย ทั้งสองเครื่องจะใช้ข้อมูลสำรองร่วมกัน การปิดและลบข้อมูลสำรองจากเครื่องใดเครื่องหนึ่งจะลบให้ทั้งสองเครื่อง
 
 journal.cli.backup.existing.switch = ยังไม่ได้บันทึกสิ่งใด หากต้องการใช้ข้อมูลสำรองนั้น ให้รันอีกครั้งพร้อม { $confirm_new_repository_flag } { $use_existing_backup_flag }
 
@@ -3635,13 +3635,13 @@ journal.cli.backup.offload.restore.reason.file.unreadable = { $quantity ->
    *[other] อ่านไฟล์ { $count } ไฟล์จากข้อมูลสำรองไม่ได้
 }
 
-journal.cli.backup.offload.restore.step.unreadable = รันคำสั่งกู้คืนเดิมอีกครั้ง หากยังไม่กลับมาครบ ให้ขอความช่วยเหลือ และคงข้อมูลสำรองไว้ตามเดิมจนกว่าจะครบ อย่าปิดหรือเปลี่ยนปลายทาง เพราะอาจเป็นสำเนาเดียวของส่วนที่ยังไม่กลับมา
+journal.cli.backup.offload.restore.step.unreadable = รันคำสั่งกู้คืนเดิมอีกครั้ง หากยังไม่กลับมาครบ ให้ขอความช่วยเหลือ และคงข้อมูลสำรองไว้ตามเดิมจนกว่าจะครบ อย่าปิดการสำรองข้อมูลหรือเปลี่ยนปลายทาง เพราะข้อมูลสำรองอาจเป็นสำเนาเดียวของส่วนที่ยังไม่กลับมา
 
 journal.cli.backup.paused = พักการสำรองข้อมูลไว้ จึงไม่ได้ทำงานใด รัน `{ $resume }` เพื่อเริ่มอีกครั้ง
 
-journal.cli.backup.prune.busy = กำลังตรวจสอบหรือล้างข้อมูลสำรองอื่นอยู่ งานนี้จึงไม่ได้ทำงาน ลองอีกครั้งภายหลัง
+journal.cli.backup.prune.busy = มีงานอื่นกำลังตรวจสอบหรือล้างข้อมูลสำรองอยู่ งานนี้จึงไม่ได้ทำงาน ลองอีกครั้งภายหลัง
 
-journal.cli.backup.prune.damaged = การสุ่มตรวจพบความเสียหายในข้อมูลสำรอง จึงพักการล้างข้อมูลสำรองไว้ ขอความช่วยเหลือสำหรับปัญหานี้ และคงข้อมูลสำรองไว้ตามเดิมจนกว่าจะได้ความช่วยเหลือ อย่าปิดหรือเปลี่ยนปลายทาง
+journal.cli.backup.prune.damaged = การสุ่มตรวจพบความเสียหายในข้อมูลสำรอง จึงพักการล้างข้อมูลสำรองไว้ ขอความช่วยเหลือสำหรับปัญหานี้ และคงข้อมูลสำรองไว้ตามเดิมจนกว่าจะได้ความช่วยเหลือ อย่าปิดการสำรองข้อมูลหรือเปลี่ยนปลายทาง
 
 journal.cli.backup.run.failure.not.turned.on.in.portal = สำรองข้อมูลไม่สำเร็จ: ยังไม่ได้เปิดใช้ข้อมูลสำรองที่เข้ารหัสในหน้าบริการ
 
@@ -3659,13 +3659,13 @@ journal.cli.backup.step.support = ขอความช่วยเหลือ:
 
 journal.cli.backup.step.try.by.hand = รัน `{ $command_run }` เพื่อลองอีกครั้ง หากเกิดซ้ำอีก ให้ขอความช่วยเหลือ
 
-journal.cli.backup.step.turn.on.in.portal.then.try = เปิดใช้ที่นั่น แล้วเลือก "สำรองข้อมูลตอนนี้" ใน journal หลังจากหยุดใช้ข้อมูลสำรองที่เข้ารหัส 30 วัน sol pbc จะลบข้อมูลสำรองที่เก็บไว้
+journal.cli.backup.step.turn.on.in.portal.then.try = เปิดใช้ที่นั่น แล้วเลือก "สำรองข้อมูลตอนนี้" ใน journal หลังจากการสำรองข้อมูลที่เข้ารหัสหยุดลง 30 วัน sol pbc จะลบข้อมูลสำรองที่เก็บไว้
 
 journal.cli.backup.teardown.question.command = หากต้องการปิดข้อมูลสำรองและลบทั้งหมดนี้ด้วย ให้รัน: { $command }
 
 journal.cli.importer.audio.archive.complete.run = { $operation ->
     [new] งานนำเข้าคลังไฟล์เสียงใหม่: { $run_id }
-    [resume] ดำเนินการงานนำเข้าคลังไฟล์เสียงต่อ: { $run_id }
+    [resume] งานนำเข้าคลังไฟล์เสียงที่ทำต่อจากเดิม: { $run_id }
    *[unchanged] งานนำเข้าคลังไฟล์เสียง ไม่เหลือรายการให้บันทึก: { $run_id }
 }
 
@@ -3674,7 +3674,7 @@ journal.cli.importer.audio.archive.left.out.count = { $reason }: { $count }
 journal.cli.importer.audio.archive.left.out.reason = { $reason ->
     [source_rejected] ใช้ไฟล์นี้ไม่ได้
     [unreadable] อ่านไฟล์ไม่ได้
-    [unsupported] เสียหายหรือไม่ใช่ชนิดไฟล์ที่นำเข้านี้รองรับ
+    [unsupported] เสียหายหรือไม่ใช่ชนิดไฟล์ที่การนำเข้านี้รองรับ
     [changed] ไฟล์เปลี่ยนไปหลังจากอ่านครั้งแรก
     [bad_duration] ไฟล์ที่บันทึกไว้ว่างเปล่า
     [unsettled_time] ไม่ทราบเวลาเริ่มต้น
@@ -3701,20 +3701,20 @@ journal.cli.transcribe.claim.lock.entry.wrong.kind = { $kind ->
 }
 
 journal.cli.transcribe.claim.lock.parent.wrong.kind = { $kind ->
-    [regular_file] ไดเรกทอรีแม่ของล็อกถาวรต้องเป็นไดเรกทอรี แต่เป็นไฟล์ปกติ: { $path }
-    [symlink] ไดเรกทอรีแม่ของล็อกถาวรต้องเป็นไดเรกทอรี แต่เป็นลิงก์สัญลักษณ์: { $path }
-    [fifo] ไดเรกทอรีแม่ของล็อกถาวรต้องเป็นไดเรกทอรี แต่เป็นไปป์แบบมีชื่อ: { $path }
-    [socket] ไดเรกทอรีแม่ของล็อกถาวรต้องเป็นไดเรกทอรี แต่เป็นซ็อกเก็ต: { $path }
-    [reparse_point] ไดเรกทอรีแม่ของล็อกถาวรต้องเป็นไดเรกทอรี แต่เป็น reparse point: { $path }
-   *[other] ไดเรกทอรีแม่ของล็อกถาวรไม่ใช่ไดเรกทอรี: { $path }
+    [regular_file] รายการแม่ของล็อกถาวรต้องเป็นไดเรกทอรี แต่เป็นไฟล์ปกติ: { $path }
+    [symlink] รายการแม่ของล็อกถาวรต้องเป็นไดเรกทอรี แต่เป็นลิงก์สัญลักษณ์: { $path }
+    [fifo] รายการแม่ของล็อกถาวรต้องเป็นไดเรกทอรี แต่เป็นไปป์แบบมีชื่อ: { $path }
+    [socket] รายการแม่ของล็อกถาวรต้องเป็นไดเรกทอรี แต่เป็นซ็อกเก็ต: { $path }
+    [reparse_point] รายการแม่ของล็อกถาวรต้องเป็นไดเรกทอรี แต่เป็น reparse point: { $path }
+   *[other] รายการแม่ของล็อกถาวรไม่ใช่ไดเรกทอรี: { $path }
 }
 
 journal.cli.transcribe.sound.helper.exit.code = โปรแกรมช่วยทำงาน ced ออกจากโปรแกรมด้วยรหัส { $code }: { $stderr }
 
-journal.cli.transcribe.sound.helper.exit.stopped = โปรแกรมช่วยทำงาน ced หยุดก่อนทำงานเสร็จ: { $stderr }
+journal.cli.transcribe.sound.helper.exit.stopped = โปรแกรมช่วยทำงาน ced ถูกหยุดก่อนทำงานเสร็จ: { $stderr }
 
 journal.cli.transcribe.sound.helper.timeout.seconds = โปรแกรมช่วยทำงาน ced ไม่ออกจากโปรแกรมภายใน { $seconds } วินาที
 
 journal.cli.transcribe.sound.probe.helper.exit.code = โปรแกรมช่วยตรวจสอบ ced ออกจากโปรแกรมด้วยรหัส { $code }: { $stderr }
 
-journal.cli.transcribe.sound.probe.helper.exit.stopped = โปรแกรมช่วยตรวจสอบ ced หยุดก่อนทำงานเสร็จ: { $stderr }
+journal.cli.transcribe.sound.probe.helper.exit.stopped = โปรแกรมช่วยตรวจสอบ ced ถูกหยุดก่อนทำงานเสร็จ: { $stderr }

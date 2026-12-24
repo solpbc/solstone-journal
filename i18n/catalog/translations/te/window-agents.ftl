@@ -4046,9 +4046,9 @@ journal.window.agents.connection.replay.disconnected.route = { $route ->
     }
 
 journal.window.agents.memory.receipt.erase.when = { $when ->
-        [today] మీరు దీన్ని రీస్టోర్ చేయకపోతే ఈ రోజు తుడిచివేస్తారు.
-        [tomorrow] మీరు దీన్ని రీస్టోర్ చేయకపోతే రేపు తుడిచివేస్తారు.
-       *[date] మీరు దీన్ని రీస్టోర్ చేయకపోతే { $erase_day } నాడు తుడిచివేస్తారు.
+        [today] మీరు దీన్ని రీస్టోర్ చేయకపోతే ఈ రోజు తుడిచివేయబడుతుంది.
+        [tomorrow] మీరు దీన్ని రీస్టోర్ చేయకపోతే రేపు తుడిచివేయబడుతుంది.
+       *[date] మీరు దీన్ని రీస్టోర్ చేయకపోతే { $erase_day } నాడు తుడిచివేయబడుతుంది.
     }
 
 journal.window.thinking.lane.switch.local.from.endpoint = ప్రాసెసింగ్ మీ జర్నల్ కంప్యూటర్‌పైనే జరుగుతుంది. మీ endpoint సేవ్ అయి అలాగే ఉంటుంది. ఎప్పుడైనా తిరిగి మారవచ్చు.
