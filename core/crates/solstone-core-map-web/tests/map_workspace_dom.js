@@ -2626,8 +2626,8 @@ const PLACE = {
 const PLACE_URL = '/app/map/api/place/0123456789ab';
 const refuse = (reasonCode) => () => { throw Object.assign(new Error(reasonCode), { reasonCode }); };
 
-async function savePlace(responses) {
-  const view = await run({ pathname: '/app/map/place/0123456789ab', responses: { [PLACE_URL]: PLACE, ...responses } });
+async function savePlace(responses, clock = null) {
+  const view = await run({ pathname: '/app/map/place/0123456789ab', clock, responses: { [PLACE_URL]: PLACE, ...responses } });
   view.save = async (name) => {
     const form = view.elements['map-view-root'].querySelector('[data-place-form]');
     form.elements.name.value = name;
@@ -2689,28 +2689,50 @@ test('a name typed while an earlier one is being saved stays, whatever becomes o
   }
 });
 
-test('a place saved twice before its answer is sent once, and a lock in between leaves the form usable', async () => {
-  const replies = [];
-  const view = await savePlace({ [`POST ${PLACE_URL}`]: () => new Promise((resolve) => { replies.push(resolve); }) });
-  view.save('home desk');
-  await flush();
-  view.save('home desk');
-  await flush();
-  assert.strictEqual(view.sent(), 1);
-  view.page.SolWrites.lock();
-  [...(view.page._listeners['sol-dashboard-unlocked'] || [])].forEach((fn) => fn());
-  await flush();
-  assert.strictEqual(view.status(), view.page.SolWrites.unsettledText('unconfirmed'));
-  // What was being saved isn't known any more, so the next press asks first.
-  view.page.SolQuestion.ask = async () => true;
-  view.save('the long table');
-  await flush();
-  await flush();
-  assert.strictEqual(view.sent(), 2);
-  replies[1]({ ...PLACE, name: 'the long table', label: 'the long table' });
-  await flush();
-  assert.strictEqual(view.status(), view.page.JournalI18n.render('journal.window.map.visible.text.saved'));
-});
+for (const ends of ['saved', 'refused', 'out for good']) {
+  test(`a place saved twice before its answer is sent once, and after a lock another name waits for it: ${ends}`, async () => {
+    const replies = [];
+    const clock = makeClock();
+    const view = await savePlace({
+      [`POST ${PLACE_URL}`]: () => new Promise((resolve, reject) => { replies.push({ resolve, reject }); }),
+    }, clock);
+    const { SolWrites, JournalI18n } = view.page;
+    view.save('home desk');
+    await flush();
+    view.save('home desk');
+    await flush();
+    assert.strictEqual(view.sent(), 1);
+    SolWrites.lock();
+    [...(view.page._listeners['sol-dashboard-unlocked'] || [])].forEach((fn) => fn());
+    await flush();
+    assert.strictEqual(view.status(), SolWrites.unsettledText('unconfirmed'));
+    // What was being saved isn't known any more, so the next press asks first.
+    view.page.SolQuestion.ask = async () => true;
+    view.save('the long table');
+    await flush();
+    await flush();
+    assert.strictEqual(view.sent(), 1, 'nothing passes the one that is out');
+    if (ends === 'out for good') {
+      clock.advance(31000);
+      await flush();
+      assert.strictEqual(view.status(), SolWrites.unsettledText('not_sent'));
+    }
+    if (ends === 'saved') replies[0].resolve({ ...PLACE, name: 'home desk', label: 'home desk' });
+    else replies[0].reject(Object.assign(new Error('no'), { reasonCode: 'invalid_place_edit' }));
+    await flush();
+    await flush();
+    if (ends === 'out for good') {
+      assert.strictEqual(view.sent(), 1, 'nothing goes by itself');
+      view.save('the long table');
+      await flush();
+      await flush();
+    }
+    assert.strictEqual(view.sent(), 2);
+    replies[1].resolve({ ...PLACE, name: 'the long table', label: 'the long table' });
+    await flush();
+    assert.strictEqual(view.status(), JournalI18n.render('journal.window.map.visible.text.saved'));
+  });
+}
 
 test('a place save that ends unconfirmed after a day step is said over the day', async () => {
   let fail;
