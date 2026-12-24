@@ -7342,6 +7342,39 @@ module.exports = async function settingsContractCases(crateDir) {
     }
   });
 
+  await test('a field changed while settings is read again on a return, settings left and opened again with its save still out: a lock and each return after it read what is shown', async () => {
+    const CONFIG = '/app/settings/api/config';
+    const p = await keptPage('/app/settings/#profile');
+    p.holds.unshift((call) => call.method === 'PUT');
+    const configs = heldReads(p, CONFIG);
+    await hidden(p, true);
+    await hidden(p, false);
+    assert.strictEqual(configs.length, 1);
+    typed(p, 'field-name', 'a new name');
+    p.clock.advance(600);
+    await settle();
+    const save = p.calls.filter((call) => call.method === 'PUT').at(-1);
+    p.holds.splice(0, 1);
+    configs[0].answer(p.journal.kept.config);
+    await settle();
+    p.leave();
+    await settle();
+    await p.arrive('/app/settings/#profile');
+    await settle();
+    await lock(p);
+    const { asked } = await unlock(p);
+    assert.ok(!save.settled, 'the save is still out');
+    assert.ok(asked.includes(CONFIG), `after the unlock: ${asked}`);
+    p.clock.advance(6000);
+    await settle();
+    const from = p.calls.length;
+    await hidden(p, true);
+    await hidden(p, false);
+    const next = (await since(p, from)).asked;
+    assert.ok(next.includes(CONFIG), `on the next return: ${next}`);
+    p.leave();
+  });
+
   await test('nothing of the trash is sent once a lock has come between the look before it and the change, also when it is over by then', async () => {
     for (const name of ['an erase', 'a recover', 'an empty trash']) {
       const p = await pageOf(name);

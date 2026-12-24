@@ -4847,6 +4847,9 @@ async function readForReturn(url, opts) {
     const read = await readFresh(url, opts);
     if (made === changesMade) return read;
     await noneOut();
+    // A save can go on once settings has gone, and what is read from here on
+    // would never end, also for the settings opened since.
+    if (ctx.disposed) return window.SolStore.never();
   }
 }
 function settingsFetch(input, init) {
