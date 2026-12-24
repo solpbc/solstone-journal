@@ -787,6 +787,23 @@ module.exports = async function speakersWritesCases(manifestDir) {
     assert.deepStrictEqual(p.j.commits, ['voice detect']);
   });
 
+  await test('looking for the owner\'s voice, still open after a lock, on the next visit: the owner is never asked about it, and it doesn\'t go again by itself', async () => {
+    const j = voiceJournal(env);
+    j.voice = { status: 'needs_detection', manual_tags_count: 3 };
+    j.next = { commit: false, reply: () => undefined };
+    const p = await open(`/app/speakers/${DAY}`, j);
+    assert.strictEqual(j.sent.length, 1);
+    p.lock();
+    p.unlock();
+    await settle();
+    p.leave();
+    p.window.history.pushState({ solRoute: { id: 'again', owner: 'router' } }, '', `/app/speakers/${DAY}`);
+    p.place();
+    await p.mount();
+    for (let i = 0; i < 6; i += 1) await pass(p, 1000);
+    assert.deepStrictEqual([p.asked.length, j.sent.length, voiceHost(p).textContent.includes(notSent(p))], [0, 1, false]);
+  });
+
   // ---- "that's me" on a statement
 
   const teachCard = (p) => p.q('.spk-owner-teach-card');

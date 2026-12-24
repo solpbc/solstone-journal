@@ -4273,8 +4273,8 @@
     return left.length ? { units: left, anew: false } : { units, anew: true };
   }
 
-  // A press on several stops at a lock, also at one that is over by then. What
-  // it hadn't asked for is told as not sent.
+  // A press on several stops at an answer that nobody can vouch for, and at a
+  // lock, also one that is over by then. What it didn't get to is told as not sent.
   function leftUnsent(units, told = retries) {
     const message = window.SolWrites.unsettledText('not_sent');
     units.filter(unit => !retries.get(unit)?.saved && !retries.get(unit)?.open)
@@ -4312,16 +4312,18 @@
   }
 
   // What to say of the requests for several pieces of work: how many were saved,
-  // and what became of one that wasn't. `told` holds the answers a press for all
-  // of them got, because work that has run leaves `retries`.
-  function retriedText(units, told = retries, others = answer => !answer.saved) {
-    const answers = units.map(unit => told.get(unit) || retries.get(unit)).filter(Boolean);
+  // and of the others what can't be confirmed and what wasn't sent, or else why
+  // one was refused. `told` holds the answers a press for all of them got, because
+  // work that has run leaves `retries`. `gone` are open ones of steps that left.
+  function retriedText(units, told = retries, others = answer => !answer.saved, gone = []) {
+    const answers = [...gone, ...units.map(unit => told.get(unit) || retries.get(unit)).filter(Boolean)];
     const saved = answers.filter(answer => answer.saved).length;
-    const other = answers.find(answer => !answer.settled) || answers.find(others);
+    const unsettled = answers.filter(answer => !answer.settled);
+    const unsaved = unsettled.length ? unsettled : answers.filter(others).slice(0, 1);
     return [window.JournalI18n.render('journal.window.health.work.hold.retry.all.result', [
       ['saved', String(saved)], ['total', String(units.length)],
       ['saved_quantity', window.JournalI18n.cardinalQuantity(saved)], ['total_quantity', window.JournalI18n.cardinalQuantity(units.length)]]),
-    other?.message].filter(Boolean).join(' ');
+    ...new Set(unsaved.map(answer => answer.message))].filter(Boolean).join(' ');
   }
 
   const unitsOf = hold => (hold.items || [hold]).map(item => item.unit).filter(Boolean);
@@ -4336,16 +4338,25 @@
     return hold === (same.find(other => other.key === row) || same.find(other => !unitsOf(other).length) || same[0]);
   }
 
+  // Steps pressed on the row of this one that have left the list with nobody
+  // able to say what became of the request.
+  function goneFrom(hold, holds) {
+    if (!hold.unit) return [];
+    const listed = new Set(holds.flatMap(unitsOf));
+    return [...retries.keys()].filter(unit => retries.get(unit).open && retries.get(unit).day === hold.day && !listed.has(unit));
+  }
+
   // A row's line, for the steps it has now. Of one nobody asked for it only says
   // that it isn't among those saved, and a day that was is no word on a step.
   function retriedLine(hold, holds) {
     const units = unitsOf(hold);
     const answers = units.map(unit => retries.get(unit)).filter(Boolean);
-    const steps = units.length > 1 && answers.length ? retriedText(units)
-      : answers.length && !answers[0].quiet ? answers[0].message : '';
+    const gone = goneFrom(hold, holds).map(unit => retries.get(unit));
+    const lines = units.length > 1 && answers.length ? [retriedText(units, undefined, undefined, gone)]
+      : [...gone, ...answers.filter(answer => !answer.quiet)].map(answer => answer.message);
     const whole = retries.get(wholeOf(hold));
-    if (!whole || !tellsWhole(hold, holds) || (units.length && whole.saved) || steps.includes(whole.message)) return steps;
-    return [steps, whole.message].filter(Boolean).join(' ');
+    if (whole && tellsWhole(hold, holds) && !(units.length && whole.saved)) lines.push(whole.message);
+    return lines.filter((line, i) => line && !lines.slice(0, i).some(said => said.includes(line))).join(' ');
   }
 
   // Leaving for an item keeps the open list and its row on this history entry,
@@ -4479,11 +4490,13 @@
     const work = [...queuedHolds, ...heldRows(setAside.filter(hold => !unreadableHold(hold)))];
     const holds = [...work, ...files];
     const inventory = state.work?.inventory;
-    // Work that left the list and is held again is a new failure.
+    // Work that left the list and is held again is a new failure. A request for
+    // it that nobody could confirm is still told, on the row of its day's steps.
     if (inventory) {
       const held = new Set([...(inventory.holds || []).map(hold => hold.retry_unit),
         ...holds.filter(hold => !unretryableHold(hold)).map(wholeOf)]);
-      retries.forEach((_, about) => { if (!held.has(about)) retries.delete(about); });
+      const days = new Set(holds.filter(hold => hold.unit).map(hold => hold.day));
+      retries.forEach(({ open, day }, about) => { if (!held.has(about) && !(open && days.has(day))) retries.delete(about); });
     }
     const workStale = inventory && !(Date.now() >= inventory.as_of_ms
         && Date.now() - Math.max(inventory.as_of_ms, inventory.next_pass_ms ?? inventory.as_of_ms) < 180000);
@@ -4674,25 +4687,27 @@
             const units = hold.items ? hold.items.map(item => item.unit) : [hold.unit];
             const left = retriesLeft(units);
             if (left.anew) units.forEach(unit => retries.delete(unit));
-            // What the row said of the whole day has been read.
+            // What the row said of the whole day, or of a step that left, has been read.
             if (hold.unit && tellsWhole(hold, holds)) retries.delete(hold.day);
+            goneFrom(hold, holds).forEach(unit => retries.delete(unit));
             const still = window.solContinuity.visit();
-            for (const [index, unit] of left.units.entries()) {
-              if (!still()) {
-                leftUnsent(left.units.slice(index));
-                break;
-              }
+            let reached = 0;
+            for (const unit of left.units) {
+              if (!still()) break;
+              reached += 1;
               const wasOpen = retries.get(unit)?.open;
               const body = unit ? { unit } : hold.day ? { day: hold.day, flavor: 'process-now' } : { safety: true };
+              const from = { row: hold.key, day: unit && hold.day };
               const answer = await postRetryWork(unit || wholeOf(hold), body, endpoint, (late) => {
-                late.row = hold.key;
+                Object.assign(late, from);
                 renderHeldWork();
               });
-              answer.row = hold.key;
+              Object.assign(answer, from);
               // Nothing vouches for this one, so the rest wait for the owner.
               // One already open is passed over: the owner has been asked.
               if (!answer.settled && !wasOpen) break;
             }
+            leftUnsent(left.units.slice(reached));
             row.asking = false;
             renderHeldWork();
             await loadHealthState();
@@ -4776,13 +4791,12 @@
       const told = retriedAll = new Map();
       const tellAll = () => { result.textContent = retriedText(units, told, () => false); };
       const still = window.solContinuity.visit();
-      for (const [index, unit] of units.entries()) {
-        if (!still()) {
-          leftUnsent(units.slice(index), told);
-          break;
-        }
+      let reached = 0;
+      for (const unit of units) {
+        if (!still()) break;
+        reached += 1;
         result.textContent = window.JournalI18n.render('journal.window.health.work.hold.retry.all.progress', [
-          ['done', String(index + 1)], ['total', String(units.length)], ['quantity', window.JournalI18n.cardinalQuantity(units.length)]]);
+          ['done', String(reached)], ['total', String(units.length)], ['quantity', window.JournalI18n.cardinalQuantity(units.length)]]);
         // Saved meanwhile, by its own row.
         if (retries.get(unit)?.saved) continue;
         // One not saved says why on its own row. One saved leaves it to the
@@ -4803,6 +4817,7 @@
         // already open is passed over: the owner has been asked.
         if (!answer.settled && !wasOpen) break;
       }
+      leftUnsent(units.slice(reached), told);
       retryAll = null;
       controls.forEach(control => window.SolFocus.setBusy(control, false));
       confirm.hidden = true;

@@ -152,15 +152,12 @@
     // a change that is only known to be done once this has thrown, and `outcome`
     // says so in `note` for an owner who is writing by then. Throws what the
     // owner has to read.
-    async function commit({subject, url = base+'action', body, intent = JSON.stringify(body), read = status, from = 'state', shown = null, first = null, stop = () => false, made = () => ({}), saved = () => {}, outcome = serving, late = ended => told(subject,ended,saved,outcome), again = false, early = [], ...act}) {
+    async function commit({subject, url = base+'action', body, intent = JSON.stringify(body), read = status, from = 'state', shown = null, first = null, stop = () => false, made = () => ({}), saved = () => {}, outcome = serving, late = ended => told(subject,ended,saved,outcome), again = false, early = [], still = window.solContinuity.visit(), ...act}) {
       if (ctx.disposed) {
         window.AppServices.notifications.show({icon:'triangle-alert',title:window.SolWrites.unsettledText('not_sent'),action:'/app/atmosphere/'});
         throw {dropped:true, untouched:true};
       }
-      let now, was = null, began = false, went = false, over = false, reason = null, undone = false, older;
-      // Never behind a lock, nor once the press has ended, as it does when the
-      // owner leaves.
-      const tooLate = () => over || window.solDashboardLock?.covered === true;
+      let now, was = null, began = false, went = false, reason = null, undone = false, older;
       // What the journal said was wrong, and still is, as `found` has it. A busy
       // one hadn't begun, so nothing is wrong with a change that is there, nor
       // with a start that took long once the server runs.
@@ -175,13 +172,6 @@
       // A read of the page's goes with it, and is never answered then.
       const left = new Promise(leave => ctx.onDispose(() => leave(false)));
       const send = async () => {
-        began = true;
-        if (first) {
-          was = await first().catch(() => null);
-          if (!was || tooLate() || stop(was)) {
-            throw new window.ApiError({status:0, url, reasonCode:'not_sent', serverMessage:window.SolWrites.unsettledText('not_sent')});
-          }
-        }
         went = true;
         older = doubts.get(subject);
         doubts.delete(subject);
@@ -195,18 +185,24 @@
           throw err;
         });
       };
-      const settle = () => window.SolWrites.settle(ctx, {
+      // `still` is of the press: a change that comes after another request
+      // doesn't go once the PIN was needed.
+      const settle = () => !still() ? {state:'not_sent'} : window.SolWrites.settle(ctx, {
         ...act,
         subject,
         intent,
         refused: err => undone || turnedAway.includes(err.reasonCode),
         ...(shown ? {shown:holds, check: async () => { now = await read(); return now; }} : {}),
         late,
+        ...(first ? {first: async end => {
+          began = true;
+          was = await first().catch(() => null);
+          if (!was || stop(was)) end({state:'not_sent'});
+        }} : {}),
         send,
       });
       let result = await settle();
       if (again && result.earlier && !ctx.disposed) result = await settle();
-      over = true;
       const {state:ended, value, error, earlier} = result;
       if (ended === 'dropped') throw {dropped:true, untouched:true};
       if (ended === 'saved') return {reply: value ?? made(now), reason: gave(now), earlier};
@@ -380,6 +376,7 @@
       button('entry.back',home);
     }
     async function managed(){
+      const still=window.solContinuity.visit();
       try {
         const reply = await request('address');
         draft.ingress='';draft.host=reply.host;choose();
@@ -390,7 +387,7 @@
         const saved = ({reply}) => waiting(reply.operation);
         saved(await commit({
           subject:'approval', kind:'approve', url:base+'enable', body:{},
-          read:approval, from:'enable', shown:open, made:now => now, early:['service_busy'], saved,
+          read:approval, from:'enable', shown:open, made:now => now, early:['service_busy'], saved, still,
           outcome:() => text('reach.sme.waiting.title',{},note),
         }));
       }
@@ -406,6 +403,7 @@
       };
       offer(op);
       button('entry.back',home);
+      const still=window.solContinuity.visit();
       let asking=false;
       const stop=ctx.visibleInterval(async()=>{
         if (asking) return;
@@ -414,7 +412,11 @@
         try {
           const {operation}=await approval();
           offer(operation);
-          if (operation?.phase==='enabled') {
+          if (operation?.phase==='enabled' && !still()) {
+            // The rest takes a press once the PIN was needed.
+            await status();
+            next=reach;
+          } else if (operation?.phase==='enabled') {
             const reply=await request('address');
             next=()=>{draft.ingress='';draft.host=reply.host;choose();};
           } else if (!['starting','waiting'].includes(operation?.phase)) next=()=>{reach();note.textContent=t('reach.sme.notyet');};
@@ -486,7 +488,7 @@
       button('existing.move.cta',()=>domain.reportValidity() && select('domain',domain.value.trim()),own);
       button('confirm.cta.back',state.host?home:reach);
     }
-    async function select(kind,label) {
+    async function select(kind,label,still=()=>true) {
       draft.kind=kind;draft.label=label;
       if(!state.confirmed) return keyGate();
       if(draft.purpose==='create') {
@@ -498,13 +500,14 @@
           draft.email=email.value.trim();return preview();
         },view,'primary');
         button('confirm.cta.back',choose);
-      }else await preview();
+      }else if(still())await preview();
+      else throw unsent({untouched:true});
     }
     function keyGate(){
       page('reckey.step.title');
       text('verify.key');
       link('recovery.key.cta.backup_settings','/app/backup/');
-      button('refresh',async()=>{await status();if(state.host)return home();return draft.purpose==='restore'?restore():select(draft.kind,draft.label);});
+      button('refresh',async()=>{const still=window.solContinuity.visit();await status();if(state.host)return home();return draft.purpose==='restore'?restore():select(draft.kind,draft.label,still);});
       button('confirm.cta.back',home);
     }
     const subjectOf=({purpose,handle})=>purpose==='withdraw'?'name:'+handle:'account';
