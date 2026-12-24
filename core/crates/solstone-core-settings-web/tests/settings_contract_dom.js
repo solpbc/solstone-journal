@@ -1306,7 +1306,9 @@ module.exports = async function settingsContractCases(crateDir) {
     p.loadScripts();
     p.place();
     await p.mount();
-    p.press(p.q('#trashList input[type="checkbox"]'));
+    const box = p.q('#trashList input[type="checkbox"]');
+    box.checked = true;
+    p.doc.dispatch(box, { type: 'change' });
     await settle();
     p.press(p.byId('trashEraseBtn'));
     await settle();
@@ -5910,9 +5912,9 @@ module.exports = async function settingsContractCases(crateDir) {
   // ---- reads that get no answer, and drawing again
 
   // Every read of `url` gets no answer until the hold is taken off.
-  const unanswered = (p, url) => {
+  const unanswered = (p, url, now = () => true) => {
     const hold = (call) => {
-      if (call.method !== 'GET' || call.url !== url) return false;
+      if (call.method !== 'GET' || call.url !== url || !now()) return false;
       Promise.resolve().then(() => call.fail(new TypeError('Failed to fetch')));
       return true;
     };
@@ -5947,8 +5949,10 @@ module.exports = async function settingsContractCases(crateDir) {
 
   await test('what the trash says it did is gone from the list when the list itself cannot be read', async () => {
     const p = await keptPage('/app/settings/#trash');
-    unanswered(p, '/app/settings/api/trash');
+    // From the erase on: one that can't be looked at before isn't sent.
+    unanswered(p, '/app/settings/api/trash', () => p.journal.sent.length > 0);
     await CHANGES['an erase'].press(p);
+    await readsOver(p);
     await readsOver(p);
     assert.ok(CHANGES['an erase'].shows(p));
     p.leave();
@@ -6060,7 +6064,7 @@ module.exports = async function settingsContractCases(crateDir) {
     }
   });
 
-  await test('what left the trash is told in the same words with its reply and without, the backups too', async () => {
+  await test('what left the trash is told in the same words with its reply and without, and of the backups only what the journal says', async () => {
     const eraseFacet = async (p) => {
       for (const id of ['facetDeleteBtn', 'facetDeleteModalErase', 'facetDeleteModalEraseConfirm']) { p.press(p.byId(id)); p.clock.advance(20); await settle(); }
     };
@@ -6082,7 +6086,7 @@ module.exports = async function settingsContractCases(crateDir) {
         assert.strictEqual(p.journal.sent.length, 1);
         const said = facet ? JSON.stringify([p.notices.at(-1)].map(({ title, message }) => [title, message])) : lineOf(p, 'trashResult');
         normal ??= said;
-        assert.ok(said.includes('from the backups'), said);
+        assert.strictEqual(said.includes('from the backups'), facet, said);
         assert.strictEqual(said, normal, `${name}, ${mode}`);
         p.leave();
       }
@@ -6488,6 +6492,108 @@ module.exports = async function settingsContractCases(crateDir) {
     recover.onClick();
     await settle();
     assert.strictEqual(p.notices.at(-1).title, p.window.JournalI18n.render('journal.window.settings.consent.facet.delete.copy.title.your.journal.didn.t.answer'));
+  });
+
+  // As the journal's own erase and recover answer: an erase of what isn't in the
+  // trash any more counts as done, with nothing recorded and the backups not asked.
+  const actsAsJournal = (p) => {
+    p.asked = [];
+    p.window.BackupErase.chosen = () => p.ticked === true;
+    p.window.BackupErase.receipt = (_choice, n) => (p.ticked ? `and ${n} from the backups` : '');
+    p.holds.unshift((call) => {
+      const [, act] = call.url.match(/\/api\/trash\/(erase|recover|empty)$/) || [];
+      if (call.method !== 'POST' || !act || p.journal.mode !== null) return false;
+      const { ids, backups } = JSON.parse(call.body);
+      const { kept } = p.journal;
+      p.journal.sent.push(call);
+      p.meanwhile?.();
+      const answer = { done: [], failed: [] };
+      for (const id of ids || kept.trash.items.map((item) => item.id)) {
+        const there = kept.trash.items.some((item) => item.id === id);
+        if (there) leftTrash(kept, act === 'recover' ? 'recovered' : 'erased', id);
+        if (there && backups) p.asked.push(id);
+        if (there || act !== 'recover') answer.done.push(id);
+        else answer.failed.push({ id, reason: 'gone' });
+      }
+      Promise.resolve().then(() => call.answer(answer));
+      return true;
+    });
+  };
+  const trashCount = (p, act, n) => p.window.JournalI18n.render(`journal.window.settings.trash.${act}.segment.count`, [['quantity', p.window.JournalI18n.cardinalQuantity(n)], ['count', String(n)]]);
+  const goneOne = (p) => p.window.JournalI18n.render('journal.window.settings.consent.trash.copy.goneone.that.s.no.longer.in.the');
+
+  await test('what left the trash before a press is not sent, and is told as the history has it, with no word of the backups', async () => {
+    for (const [name, how, act] of [['an erase', 'recovered', 'recover'], ['an erase', 'erased', 'erase'], ['a recover', 'erased', 'erase'], ['a recover', 'recovered', 'recover'], ['an empty trash', 'recovered', 'recover']]) {
+      const p = await pageOf(name);
+      actsAsJournal(p);
+      p.ticked = true;
+      const left = name === 'an empty trash' ? ['t1', 't2', 't3'] : ['t2'];
+      left.forEach((id) => leftTrash(p.journal.kept, how, id));
+      await done(p, name);
+      assert.strictEqual(p.journal.sent.length, 0, `${name}: ${how}`);
+      assert.strictEqual(lineOf(p, 'trashResult'), trashCount(p, act, left.length), `${name}: ${how}`);
+      p.leave();
+    }
+    // Nothing in the history says which.
+    const p = await pageOf('an erase');
+    p.journal.kept.trash.items.splice(1, 1);
+    await done(p, 'an erase');
+    assert.deepStrictEqual([p.journal.sent.length, lineOf(p, 'trashResult')], [0, goneOne(p)]);
+    p.leave();
+  });
+
+  await test('of several picked, only those still in the trash are sent, and each is told as what became of it', async () => {
+    const p = await pageOf('an erase');
+    actsAsJournal(p);
+    tick(p, p.qa('#trashList input[type="checkbox"]')[0]);
+    leftTrash(p.journal.kept, 'recovered', 't1');
+    await done(p, 'an erase');
+    assert.deepStrictEqual(p.journal.sent.map((call) => JSON.parse(call.body).ids), [['t2']]);
+    assert.strictEqual(lineOf(p, 'trashResult'), `${trashCount(p, 'erase', 1)} ${trashCount(p, 'recover', 1)}`);
+    p.leave();
+  });
+
+  await test("an erase answered as done is told as erased only where the history says so: recovered after the last look, or with nothing to say it", async () => {
+    for (const how of ['recovered', 'replacing', 'unsaid', 'unreadable']) {
+      const p = await pageOf('an erase');
+      actsAsJournal(p);
+      p.ticked = true;
+      const { kept } = p.journal;
+      p.meanwhile = () => {
+        if (how === 'recovered' || how === 'replacing') leftTrash(kept, 'recovered', 't2');
+        // What the recover replaced is recorded under the same item.
+        if (how === 'replacing') kept.removals.entries.push({ ...kept.removals.entries[0], id: 'op-erased-t2-u2', event: 'erased' });
+        if (how === 'unsaid') kept.trash.items.splice(1, 1);
+      };
+      const seen = how === 'unreadable' ? blindAfter(p, HISTORY) : null;
+      await done(p, 'an erase');
+      assert.deepStrictEqual([p.journal.sent.length, p.asked.length], [1, how === 'unreadable' ? 1 : 0], how);
+      assert.strictEqual(lineOf(p, 'trashResult'), how === 'unsaid' || how === 'unreadable' ? goneOne(p) : trashCount(p, 'recover', 1), how);
+      seen?.();
+      p.leave();
+    }
+    const p = await pageOf('an empty trash');
+    actsAsJournal(p);
+    p.meanwhile = () => leftTrash(p.journal.kept, 'recovered', 't3');
+    await done(p, 'an empty trash');
+    assert.strictEqual(lineOf(p, 'trashResult'), `${trashCount(p, 'erase', 2)} ${trashCount(p, 'recover', 1)}`);
+    p.leave();
+  });
+
+  await test('an erase after a recover, or after an erase without the backups, that was made after all says what that one did', async () => {
+    for (const [before, act] of [['a recover', 'recover'], ['an erase', 'erase']]) {
+      const p = await pageOf(before);
+      actsAsJournal(p);
+      p.journal.mode = 'none';
+      await done(p, before);
+      p.journal.commit(p.journal.sent[0]);
+      p.journal.mode = null;
+      p.ticked = true;
+      await done(p, 'an erase');
+      assert.deepStrictEqual([p.journal.sent.length, p.asked, p.window.SolQuestion.asked], [1, [], 0], before);
+      assert.strictEqual(lineOf(p, 'trashResult'), trashCount(p, act, 1), before);
+      p.leave();
+    }
   });
 
   await test('a stretch of time in the trash is told as erased once every part of it is', async () => {
@@ -6981,7 +7087,8 @@ module.exports = async function settingsContractCases(crateDir) {
       out.forEach((call) => call.answer(name === 'the PIN' ? p.journal.kept.pin : { entries: [], facets: [] }));
       await settle();
       assert.strictEqual(p.journal.sent.length, 0, name);
-      assert.deepStrictEqual(p.notices.map((notice) => [notice.title, notice.action]), [[p.unsettled('not_sent'), `/app/settings/${CHANGES[name].at}`]], name);
+      // The shared helper's own notice, which leads to the page.
+      assert.deepStrictEqual(p.notices.map((notice) => [notice.title, notice.action.split('#')[0]]), [[p.unsettled('not_sent'), '/app/settings/']], name);
     }
   });
 
@@ -7165,9 +7272,11 @@ module.exports = async function settingsContractCases(crateDir) {
       p.journal.commit(p.journal.sent[0]);
       p.journal.mode = 'refuse';
       await make(p, next);
-      // The PIN's other changes are made from the policy as this page read it.
+      // The PIN's other changes are made from the policy as this page read it,
+      // and what has left the trash can't be recovered or erased any more.
       const pin = either(next).at === '#lock';
-      assert.deepStrictEqual([p.window.SolQuestion.asked, p.journal.sent.length], [0, pin ? 1 : 2]);
+      const over = pin || either(next).at === '#trash';
+      assert.deepStrictEqual([p.window.SolQuestion.asked, p.journal.sent.length], [0, over ? 1 : 2]);
       if (pin) assert.strictEqual(lineOf(p, 'pinResult'), p.window.JournalI18n.render('journal.window.settings.pin.conflict'));
       else assert.ok(p.said().includes('the journal says why') || !p.said().includes(p.unsettled('not_sent')));
       p.leave();
@@ -7202,6 +7311,25 @@ module.exports = async function settingsContractCases(crateDir) {
     p.doc.fire({ type: 'visibilitychange' });
     await settle();
   };
+  await test('nothing of the trash is sent once a lock has come between the look before it and the change, also when it is over by then', async () => {
+    for (const name of ['an erase', 'a recover', 'an empty trash']) {
+      const p = await pageOf(name);
+      const looks = heldReads(p, '/app/settings/api/trash');
+      await CHANGES[name].press(p);
+      await settle();
+      assert.strictEqual(looks.length, 1, name);
+      await lock(p);
+      await unlock(p);
+      looks[0].answer(p.journal.kept.trash);
+      await settle();
+      assert.strictEqual(p.journal.sent.length, 0, name);
+      looks.slice(1).forEach((look) => look.answer(p.journal.kept.trash));
+      await settle();
+      assert.strictEqual(lineOf(p, 'trashResult'), p.unsettled('not_sent'), name);
+      p.leave();
+    }
+  });
+
   // How these show it when a read says so, and not the reply.
   const LOCKED = {
     "an activity's priority": { shows: (p) => p.qa('.activity-priority')[0].dataset.saved === 'high' },
