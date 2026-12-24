@@ -5,6 +5,8 @@
 //! choice-before-sync, newest-first batched fetch/extract/land, re-reach,
 //! status projection, password rotation, and disconnect.
 
+mod landing;
+
 use std::collections::{BTreeMap, BTreeSet, HashMap, HashSet};
 use std::path::{Path, PathBuf};
 
@@ -21,7 +23,7 @@ use crate::cache::HeaderCache;
 use crate::choice::AttachmentScope;
 use crate::choice::{
     Accounting, Choice, ChoicePreview, compute_accounting, detect_folder_cap, earliest_sent_month,
-    preview_choice, range_cutoff_ms,
+    preview_choice,
 };
 use crate::error::{EmailError, Result};
 use crate::extract::{
@@ -115,6 +117,8 @@ pub struct SyncOptions {
 /// Canonical `/app/sources/api/email` JSON snapshot.
 #[derive(Clone, Debug, Serialize, Deserialize)]
 pub struct StatusSnapshot {
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub connection: Option<String>,
     pub source: &'static str,
     pub state: &'static str,
     pub phase: String,
@@ -191,6 +195,8 @@ pub struct ChoiceSnapshot {
     pub range: RangePreset,
     pub types: Vec<MessageType>,
     pub covered_ranges: Vec<RangePreset>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub confirmed_at_ms: Option<i64>,
     pub updated_at: String,
 }
 
@@ -471,6 +477,7 @@ pub fn connect_and_verify_config_locked(
     }
     store::clear_cancel(root);
 
+    landing::recover(root)?;
     let prev_account = store::read_account(root)?;
     let same_account = prev_account.as_ref().is_some_and(|a| {
         if config.is_microsoft() {
@@ -487,11 +494,7 @@ pub fn connect_and_verify_config_locked(
         }
     });
 
-    let choice_lock = if same_account {
-        None
-    } else {
-        Some(store::hold_choice_lock(root)?)
-    };
+    let choice_lock = store::hold_choice_lock(root)?;
     let prior_choice = if same_account {
         None
     } else {
@@ -537,6 +540,8 @@ pub fn connect_and_verify_config_locked(
     if !config.auth_mode.is_microsoft_graph() {
         crate::sign_in::remove_microsoft(root)?;
     }
+    // Serialize the installed metadata with settings after network work.
+    let _choice_lock = store::hold_choice_lock(root)?;
     if !same_account && store::read_choice(root)?.is_some() {
         return Err(EmailError::Storage(
             "could not clear the previous mailbox choice".into(),
@@ -734,7 +739,10 @@ pub fn disconnect_with_google(
 ) -> Result<()> {
     store::request_cancel(root)?;
     let _lock = store::hold_sync_lock(root)?;
-    store::write_credentials(root, None)?;
+    {
+        let _choice_lock = store::hold_choice_lock(root)?;
+        store::write_credentials(root, None)?;
+    }
     crate::oauth::forget_if_present(root)?;
     crate::gmail::sign_out(root, google)?;
     // Already under sync.lock so an in-flight token refresh that completed
@@ -757,8 +765,10 @@ pub fn disconnect_with_google(
 fn drop_scan_locked(root: &Path) -> Result<()> {
     // The disconnected state is written even when the drop fails (or its lock
     // is busy), so the start-up sweep finishes the drop later.
+    let recovered = landing::recover(root);
     let dropped =
         store::hold_choice_lock(root).and_then(|_choice_lock| store::drop_mailbox_scan(root, true));
+    let dropped = dropped.and(recovered);
     let prior = store::read_state(root).unwrap_or_default();
     let state = SourceState {
         phase: "disconnected".to_owned(),
@@ -863,6 +873,7 @@ fn run_header_scan_inner(
     } else {
         Some(store::hold_sync_lock(root)?)
     };
+    landing::recover(root)?;
     // A scan or sync whose source opened before a disconnect finds no saved
     // credentials once it holds the lock, and must not rebuild the index.
     if store::read_credentials(root)?.is_none() {
@@ -1059,6 +1070,7 @@ fn run_header_scan_inner(
     if state.scan_complete
         && !cache_reset
         && !fetched_new_rows
+        && !cache.decisions_pending()?
         && rules_current
         && store::decisions_path(root).is_file()
     {
@@ -1157,6 +1169,7 @@ fn run_header_scan_inner(
         };
     }
     store::write_state(root, &state)?;
+    cache.decisions_published()?;
 
     Ok(HeaderScanOutput {
         report: ScanReport {
@@ -1198,70 +1211,81 @@ pub fn save_choice_with_files(
     attachments: Option<AttachmentScope>,
     keep_originals: Option<bool>,
 ) -> Result<(Choice, ChoicePreview)> {
-    let _choice_lock = store::hold_choice_lock(root)?;
-    if store::read_credentials(root)?.is_none() {
-        return Err(EmailError::NotConnected);
-    }
-    if types.is_empty() {
-        return Err(EmailError::InvalidInput(
-            "choose at least one type of message.".into(),
-        ));
-    }
-    let mut deduped = Vec::new();
-    for t in types {
-        if !deduped.contains(&t) {
-            deduped.push(t);
-        }
-    }
-    let prev = store::read_choice(root)?;
-    let since_ms = match range {
-        RangePreset::All | RangePreset::None => None,
-        preset => {
-            let computed = range_cutoff_ms(preset, now, zone);
-            // If keeping the exact same range preset while updating types,
-            // keep the earlier cutoff so already-chosen boundary stays stable.
-            match (&prev, computed) {
-                (Some(p), Some(c)) if p.range == preset => {
-                    Some(p.since_ms.map_or(c, |prev_ms| prev_ms.min(c)))
-                }
-                _ => computed,
+    ChoiceSession::open(root, None)?.save(range, types, now, zone, attachments, keep_originals)
+}
+
+/// Serialize preview or save and its scheduling decision with mailbox replacement.
+/// Older clients can omit the connection. A switch removes the index before
+/// installing credentials, so the intervening window cannot accept an old form.
+pub struct ChoiceSession<'a> {
+    root: &'a Path,
+    _lock: solstone_core_journal_io::FileLock,
+}
+impl<'a> ChoiceSession<'a> {
+    pub fn open(root: &'a Path, connection: Option<&str>) -> Result<Self> {
+        let lock = store::hold_choice_lock(root)?;
+        if let Some(expected) = connection {
+            let account = store::read_account(root)?.ok_or(EmailError::NotConnected)?;
+            if account.disconnected_at.is_some()
+                || expected != account.connected_at
+                || !store::header_cache_path(root).is_file()
+                || store::read_credentials(root)?.is_none()
+            {
+                return Err(EmailError::Busy);
             }
         }
-    };
-    let confirmed_at_ms = prev
-        .as_ref()
-        .map_or_else(|| now.as_millisecond(), |p| p.confirmed_at_ms);
+        Ok(Self { root, _lock: lock })
+    }
+    pub fn save(
+        &self,
+        range: RangePreset,
+        types: Vec<MessageType>,
+        now: Timestamp,
+        zone: &TimeZone,
+        attachments: Option<AttachmentScope>,
+        keep_originals: Option<bool>,
+    ) -> Result<(Choice, ChoicePreview)> {
+        let root = self.root;
+        if store::read_credentials(root)?.is_none() {
+            return Err(EmailError::NotConnected);
+        }
+        if types.is_empty() {
+            return Err(EmailError::InvalidInput(
+                "choose at least one type of message.".into(),
+            ));
+        }
+        let mut deduped = Vec::new();
+        for t in types {
+            if !deduped.contains(&t) {
+                deduped.push(t);
+            }
+        }
+        let prev = store::read_choice(root)?;
+        let mut choice = Choice::candidate(prev.as_ref(), range, deduped, now, zone);
+        if let Some(scope) = attachments {
+            choice.attachments = scope;
+        }
+        if let Some(keep) = keep_originals {
+            choice.keep_originals = keep;
+        }
+        store::write_choice(root, &choice)?;
 
-    let choice = Choice {
-        attachments: attachments
-            .or_else(|| prev.as_ref().map(|p| p.attachments))
-            .unwrap_or_default(),
-        keep_originals: keep_originals
-            .unwrap_or_else(|| prev.as_ref().is_some_and(|p| p.keep_originals)),
-        range,
-        types: deduped.clone(),
-        since_ms,
-        confirmed_at_ms,
-        updated_at: now.to_string(),
-    };
-    store::write_choice(root, &choice)?;
-    drop(_choice_lock);
+        let decisions = store::read_decisions(root)?;
+        let landed = store::read_landed(root)?;
+        let landed_keys = store::landed_key_set(&landed);
+        let state = store::read_state(root)?;
+        let preview = preview_choice(
+            &decisions,
+            &landed_keys,
+            &choice,
+            prev.as_ref(),
+            now,
+            zone,
+            state.folder_cap_warning,
+        );
 
-    let decisions = store::read_decisions(root)?;
-    let landed = store::read_landed(root)?;
-    let landed_keys = store::landed_key_set(&landed);
-    let state = store::read_state(root)?;
-    let preview = preview_choice(
-        &decisions,
-        &landed_keys,
-        range,
-        &deduped,
-        now,
-        zone,
-        state.folder_cap_warning,
-    );
-
-    Ok((choice, preview))
+        Ok((choice, preview))
+    }
 }
 
 /// Preview a candidate `(range, types)` selection directly from persisted
@@ -1273,7 +1297,7 @@ pub fn choice_preview(
     now: Timestamp,
     zone: &TimeZone,
 ) -> Result<ChoicePreview> {
-    let (preview, _) = choice_preview_with_earliest(root, range, types, now, zone)?;
+    let (preview, _, _, _) = choice_preview_with_earliest(root, range, types, now, zone)?;
     Ok(preview)
 }
 
@@ -1285,7 +1309,9 @@ pub fn choice_preview_with_earliest(
     types: &[MessageType],
     now: Timestamp,
     zone: &TimeZone,
-) -> Result<(ChoicePreview, Option<String>)> {
+) -> Result<(ChoicePreview, Option<String>, Choice, Option<RangePreset>)> {
+    let previous = store::read_choice(root)?;
+    let choice = Choice::candidate(previous.as_ref(), range, types.to_vec(), now, zone);
     let decisions = store::read_decisions(root)?;
     let landed = store::read_landed(root)?;
     let landed_keys = store::landed_key_set(&landed);
@@ -1297,13 +1323,13 @@ pub fn choice_preview_with_earliest(
     let preview = preview_choice(
         &decisions,
         &landed_keys,
-        range,
-        types,
+        &choice,
+        previous.as_ref(),
         now,
         zone,
         state.folder_cap_warning,
     );
-    Ok((preview, earliest))
+    Ok((preview, earliest, choice, previous.map(|p| p.range)))
 }
 
 /// Execute one sync pass: incremental header catch-up, versioned re-reach for
@@ -1323,7 +1349,15 @@ pub fn run_sync(
 /// Callback invoked after each landed batch of email segments so callers can
 /// publish newly written segments into the stream record, search indexer, and
 /// supervisor event bus.
-pub type BatchPublishHook<'a> = &'a dyn Fn(&str, &[CreatedEmailSegment]);
+pub type BatchPublishHook<'a> = &'a dyn Fn(&str, &[CreatedEmailSegment]) -> Result<bool>;
+
+/// Complete any interrupted ledger changes before examining a run. Keep
+/// the guard through removal so another writer cannot reuse a stale plan.
+pub fn lock_runs(root: &Path) -> Result<solstone_core_journal_io::FileLock> {
+    let lock = store::try_hold_sync_lock(root)?;
+    landing::recover(root)?;
+    Ok(lock)
+}
 
 /// Same as [`run_sync`], invoking `on_batch` after each landed batch so callers
 /// can publish newly created segments into the stream record, search indexer,
@@ -1399,6 +1433,7 @@ fn run_sync_locked(
         .stale_before_version
         .unwrap_or(STALE_SKIP_BEFORE_VERSION);
 
+    landing::replay(root, on_batch)?;
     // Step 1: catch up headers + run re-reach over stale skips.
     let scan_out =
         run_header_scan_inner(root, source, now, zone, true, rules_version, stale_before)?;
@@ -1790,6 +1825,7 @@ fn run_sync_locked(
                 decision: d.clone(),
                 owner_hdr: owner_hdr.clone(),
                 owner_ex,
+                parent_evidence,
                 reply_to,
                 sent_ms,
             });
@@ -1798,12 +1834,14 @@ fn run_sync_locked(
         // Group batch exchanges into 5-minute moment windows on the owner's local day.
         let windows = group_moment_windows(prepared, zone);
         let landed_before_batch = landed.len();
+        let links_before_batch = parent_links.len();
+        let mut transcripts = Vec::new();
+        let mut reserved = HashSet::new();
         let mut batch_created_segments: Vec<CreatedEmailSegment> = Vec::new();
         for (day, base_hms, start_ts, exchanges) in windows {
-            let seg_key = allocate_fresh_segment_key(root, &day, &base_hms);
+            let seg_key = allocate_fresh_segment_key(root, &day, &base_hms, &mut reserved);
             let seg_rel = format!("{day}/{EMAIL_STREAM}/{seg_key}");
             let seg_dir = root.join("chronicle").join(&seg_rel);
-            std::fs::create_dir_all(&seg_dir).map_err(|e| EmailError::Storage(e.to_string()))?;
 
             let mut jsonl = String::new();
             let first_sent_at = exchanges
@@ -1843,6 +1881,7 @@ fn run_sync_locked(
                     &identity,
                     &ex.owner_hdr,
                     bodies.get(&ex.decision.key).and_then(|b| b.html.as_deref()),
+                    ex.parent_evidence.as_deref(),
                     current_choice.attachments != AttachmentScope::Names,
                 );
                 if let Some(pk) = ex.decision.parent.parent_key.as_deref()
@@ -1853,6 +1892,7 @@ fn run_sync_locked(
                         &identity,
                         ph,
                         bodies.get(pk).and_then(|b| b.html.as_deref()),
+                        None,
                         current_choice.attachments == AttachmentScope::Both,
                     );
                 }
@@ -1896,12 +1936,7 @@ fn run_sync_locked(
             }
 
             let transcript_path = seg_dir.join("conversation_transcript.jsonl");
-            atomic_replace(
-                &transcript_path,
-                jsonl.as_bytes(),
-                AtomicWriteOptions::default(),
-            )
-            .map_err(|e| EmailError::Storage(e.to_string()))?;
+            transcripts.push(jsonl);
 
             for rec in &batch_landed {
                 landed_keys.insert(rec.key.clone());
@@ -1935,10 +1970,16 @@ fn run_sync_locked(
             .into_iter()
             .filter_map(|(k, fb)| fb.html.map(|h| (k, h)))
             .collect();
-        store::write_landed(root, &landed)?;
-        store::write_parent_links(root, &parent_links)?;
-        upsert_run_record(&mut runs, active_run);
-        store::write_runs(root, &runs)?;
+        if !transcripts.is_empty() {
+            let batch = landing::Batch {
+                landed: newly_landed_slice.clone(),
+                parents: parent_links[links_before_batch..].to_vec(),
+                run: active_run.clone(),
+            };
+            batch.stage(root, &transcripts)?;
+            upsert_run_record(&mut runs, active_run);
+            batch.finish(root, &landed, &parent_links, &runs)?;
+        }
         {
             let mut state = store::read_state(root)?;
             state.fetch_done = total_landed;
@@ -1971,14 +2012,10 @@ fn run_sync_locked(
                     let _ = store::write_state(root, &state);
                 }
                 // Still publish the already-landed transcripts before returning error.
-                if let Some(publish_batch) = on_batch {
-                    publish_batch(&active_run_id, &batch_created_segments);
-                }
+                landing::publish(root, &active_run_id, &batch_created_segments, on_batch)?;
                 return Err(err);
             }
-            if let Some(publish_batch) = on_batch {
-                publish_batch(&active_run_id, &batch_created_segments);
-            }
+            landing::publish(root, &active_run_id, &batch_created_segments, on_batch)?;
             all_created_segments.extend(batch_created_segments);
         }
     }
@@ -2134,6 +2171,10 @@ pub fn status_snapshot_with_activity(
     run_snapshots.truncate(50);
 
     Ok(StatusSnapshot {
+        connection: account
+            .as_ref()
+            .filter(|a| a.disconnected_at.is_none())
+            .map(|a| a.connected_at.clone()),
         source: "email",
         state: ui_state,
         phase,
@@ -2204,6 +2245,7 @@ pub fn status_snapshot_with_activity(
             attachments: c.attachments,
             keep_originals: c.keep_originals,
             covered_ranges: covered_ranges_for(c.range),
+            confirmed_at_ms: Some(c.confirmed_at_ms),
             range: c.range,
             types: c.types,
             updated_at: c.updated_at,
@@ -2244,6 +2286,7 @@ struct PreparedExchange {
     decision: Decision,
     owner_hdr: Header,
     owner_ex: Extracted,
+    parent_evidence: Option<String>,
     reply_to: Option<Value>,
     sent_ms: i64,
 }
@@ -2486,12 +2529,19 @@ fn group_moment_windows(
     windows
 }
 
-fn allocate_fresh_segment_key(root: &Path, day: &str, hms: &str) -> String {
+fn allocate_fresh_segment_key(
+    root: &Path,
+    day: &str,
+    hms: &str,
+    reserved: &mut HashSet<(String, String)>,
+) -> String {
     let stream_dir = root.join("chronicle").join(day).join(EMAIL_STREAM);
     let mut duration = 300u32;
     loop {
         let candidate = format!("{hms}_{duration}");
-        if !stream_dir.join(&candidate).exists() {
+        if !stream_dir.join(&candidate).exists()
+            && reserved.insert((day.to_owned(), candidate.clone()))
+        {
             return candidate;
         }
         duration = duration.saturating_add(1);
@@ -2556,7 +2606,7 @@ pub fn run_live_segments(root: &Path, run: &SyncRunRecord) -> Vec<String> {
 /// Convenience helper for CLI `--sync email --save [--scheduled]` execution over live IMAP.
 /// What a live sync does before it opens the mailbox.
 pub(crate) enum LiveStart {
-    Open(ImapConnectionConfig),
+    Open(MailboxConnection),
     Skip(SyncReport),
 }
 
@@ -2616,7 +2666,96 @@ pub(crate) fn live_start(
         }
         return Ok(LiveStart::Skip(skipped_report(&state)));
     }
-    Ok(LiveStart::Open(cfg))
+    Ok(LiveStart::Open(MailboxConnection {
+        cfg,
+        connected_at: meta.map(|m| m.connected_at),
+    }))
+}
+
+/// The session that an open (including a failed one) belongs to. Never
+/// substitute a fresh configuration for a client already opened elsewhere.
+#[derive(PartialEq, Eq)]
+pub struct MailboxConnection {
+    cfg: ImapConnectionConfig,
+    connected_at: Option<String>,
+}
+
+type Reader = Box<dyn ImapSource + Send>;
+
+impl MailboxConnection {
+    pub fn installed(mut cfg: ImapConnectionConfig, now: Timestamp) -> Self {
+        cfg.oauth_access_token = None;
+        Self {
+            cfg,
+            connected_at: Some(now.to_string()),
+        }
+    }
+
+    pub fn current(root: &Path) -> Result<Self> {
+        let creds = store::read_credentials(root)?.ok_or(EmailError::NotConnected)?;
+        let meta = store::read_account(root)?;
+        let cfg = ImapConnectionConfig::from_credentials(&creds, meta.as_ref())?;
+        Ok(Self {
+            cfg,
+            connected_at: meta.map(|m| m.connected_at),
+        })
+    }
+
+    pub fn connected_at(&self) -> &str {
+        self.connected_at.as_deref().unwrap_or_default()
+    }
+
+    fn saves_map(&self) -> bool {
+        self.cfg.auth_mode.is_gmail_api() || self.cfg.auth_mode.is_microsoft_graph()
+    }
+
+    pub fn discard(&self, mut client: Reader) {
+        // The API adapters flush a journal-local UID map on logout.
+        if !self.saves_map() {
+            let _ = client.logout();
+        }
+    }
+
+    /// Dial outside the lock, then admit the result under the same lock as
+    /// every scan and ledger write. This also fences late opener failures.
+    pub fn run<T>(
+        self,
+        root: &Path,
+        initial: Option<Reader>,
+        opener: impl Fn(&ImapConnectionConfig) -> Result<Reader>,
+        backoff: std::time::Duration,
+        on_error: impl FnOnce(&EmailError),
+        work: impl FnOnce(&mut dyn ImapSource) -> Result<T>,
+    ) -> Result<T> {
+        let opened = initial.map_or_else(|| opener(&self.cfg), Ok);
+        let admitted = store::hold_sync_lock(root).and_then(|lock| match Self::current(root) {
+            Ok(current) if current == self => Ok(lock),
+            Ok(_) | Err(EmailError::NotConnected) => Err(EmailError::Cancelled),
+            Err(err) => Err(err),
+        });
+        let lock = match admitted {
+            Ok(lock) => lock,
+            Err(err) => {
+                if let Ok(client) = opened {
+                    self.discard(client);
+                }
+                return Err(err);
+            }
+        };
+        let initial = opened.inspect_err(on_error)?;
+        let mut client = ReconnectingImapSource::with_initial(
+            initial,
+            || opener(&self.cfg),
+            DEFAULT_RECONNECT_RETRIES,
+            backoff,
+        );
+        let outcome = work(&mut client);
+        if !self.saves_map() {
+            drop(lock);
+        }
+        let _ = client.logout();
+        outcome
+    }
 }
 
 pub fn sync_live_email(root: &Path, scheduled: bool, scan_only: bool) -> Result<SyncReport> {
@@ -2651,8 +2790,6 @@ pub fn sync_live_email_with_hooks(
     };
     let now = Timestamp::now();
     let zone = store::journal_timezone(root);
-    let root_reopen = root.to_path_buf();
-    let cfg_reopen = cfg;
     let open_source = |root: &std::path::Path, cfg: &ImapConnectionConfig| {
         if cfg.auth_mode.is_gmail_api() {
             crate::gmail::open_live(root, cfg)
@@ -2662,46 +2799,45 @@ pub fn sync_live_email_with_hooks(
             crate::oauth::open_live_imap(root, cfg)
         }
     };
-    let initial = match open_source(root, &cfg_reopen) {
-        Ok(client) => client,
-        Err(err) => {
-            let _ = record_sync_failure(root, &err);
-            return Err(err);
-        }
-    };
-    let mut client = ReconnectingImapSource::with_initial(
-        initial,
-        move || open_source(&root_reopen, &cfg_reopen),
-        DEFAULT_RECONNECT_RETRIES,
+    cfg.run(
+        root,
+        None,
+        |cfg| open_source(root, cfg),
         DEFAULT_RECONNECT_BACKOFF,
-    );
-    let outcome = if scan_only {
-        let scan = run_header_scan(root, &mut client, now, &zone, false)?;
-        Ok(SyncReport {
-            run_id: None,
-            scanned: scan.checked,
-            landed_messages: 0,
-            landed_segments: 0,
-            skipped_already_landed: 0,
-            missing_in_mailbox: 0,
-            deleted_in_mailbox: 0,
-            stripped_parents_in_mailbox: 0,
-            wire: scan.wire,
-            created_segments: Vec::new(),
-        })
-    } else {
-        run_sync_with_hooks(
-            root,
-            &mut client,
-            now,
-            &zone,
-            SyncOptions::default(),
-            on_batch,
-            on_delete,
-        )
-    };
-    let _ = client.logout();
-    outcome
+        |err| {
+            let _ = record_sync_failure(root, err);
+        },
+        |client| {
+            if scan_only {
+                let scan = run_header_scan(root, client, now, &zone, true)?;
+                Ok(SyncReport {
+                    run_id: None,
+                    scanned: scan.checked,
+                    landed_messages: 0,
+                    landed_segments: 0,
+                    skipped_already_landed: 0,
+                    missing_in_mailbox: 0,
+                    deleted_in_mailbox: 0,
+                    stripped_parents_in_mailbox: 0,
+                    wire: scan.wire,
+                    created_segments: Vec::new(),
+                })
+            } else {
+                run_sync_with_hooks(
+                    root,
+                    client,
+                    now,
+                    &zone,
+                    SyncOptions {
+                        lock_held: true,
+                        ..Default::default()
+                    },
+                    on_batch,
+                    on_delete,
+                )
+            }
+        },
+    )
 }
 
 /// Summary of a single email sync's landed segments by day (used for Trash preview).

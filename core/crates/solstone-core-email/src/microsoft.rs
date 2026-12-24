@@ -1673,6 +1673,7 @@ impl<H: OAuthHttpClient, S: MicrosoftTokenStore> MicrosoftGraphSource<H, S> {
     fn refresh_active_listing(&mut self) -> Result<()> {
         self.resolve_folders()?;
         self.seen_parent_by_id.clear();
+        self.body_cache.clear();
         self.active_uids.clear();
         self.listing_complete = false;
 
@@ -1946,12 +1947,36 @@ impl<H: OAuthHttpClient, S: MicrosoftTokenStore> MicrosoftGraphSource<H, S> {
         Ok(Some(header))
     }
 
+    fn can_import(&self, id: &str, row: &Value) -> bool {
+        row.get("id").and_then(Value::as_str) == Some(id)
+            && row
+                .get("parentFolderId")
+                .and_then(Value::as_str)
+                .is_some_and(|parent| {
+                    !parent.is_empty()
+                        && !self.folders.deleted_role_ids.contains(parent)
+                        && self.folders.drafts_id.as_deref() != Some(parent)
+                })
+    }
+
+    fn listed_for_import(&self, id: &str) -> bool {
+        !self.listing_complete
+            || self.seen_parent_by_id.get(id).is_some_and(|parent| {
+                !parent.is_empty()
+                    && !self.folders.deleted_role_ids.contains(parent)
+                    && self.folders.drafts_id.as_ref() != Some(parent)
+            })
+    }
+
     fn fetch_message_body(&mut self, immutable_id: &str) -> Result<Option<CachedBody>> {
+        if !self.listed_for_import(immutable_id) {
+            return Ok(None);
+        }
         if let Some(cached) = self.body_cache.get(immutable_id) {
             return Ok(cached.clone());
         }
         let url = format!(
-            "{GRAPH_ORIGIN}/v1.0/me/messages/{}?$select=id,body",
+            "{GRAPH_ORIGIN}/v1.0/me/messages/{}?$select=id,body,parentFolderId",
             percent_encode(immutable_id),
         );
         let resp = self
@@ -1972,6 +1997,9 @@ impl<H: OAuthHttpClient, S: MicrosoftTokenStore> MicrosoftGraphSource<H, S> {
         }
         let json: Value = serde_json::from_slice(&resp.body)
             .map_err(|_| EmailError::Protocol("invalid Graph body JSON".into()))?;
+        if !self.can_import(immutable_id, &json) {
+            return Ok(None);
+        }
         let parsed = json.get("body").and_then(Value::as_object).map(|b| {
             let content_type = b
                 .get("contentType")
@@ -2145,6 +2173,34 @@ impl<H: OAuthHttpClient, S: MicrosoftTokenStore> ImapSource for MicrosoftGraphSo
         else {
             return Ok(None);
         };
+        // A deferred file can be requested long after we read the body.
+        if !self.listed_for_import(immutable_id) {
+            return Ok(None);
+        }
+        let check = format!(
+            "{GRAPH_ORIGIN}/v1.0/me/messages/{}?$select=id,parentFolderId",
+            percent_encode(immutable_id)
+        );
+        let current = self
+            .graph_get(&check, false, true, MICROSOFT_TOKEN_MAX_BYTES)
+            .map_err(EmailError::from)?;
+        match current.status {
+            404 => return Ok(None),
+            403 => return Err(EmailError::MicrosoftSignInStopped),
+            200 => {
+                let row = serde_json::from_slice(&current.body)
+                    .map_err(|_| EmailError::Protocol("invalid Graph message JSON".into()))?;
+                if !self.can_import(immutable_id, &row) {
+                    return Ok(None);
+                }
+            }
+            _ => {
+                return Err(EmailError::Protocol(format!(
+                    "Microsoft Graph message returned HTTP {}",
+                    current.status
+                )));
+            }
+        }
         let url = format!(
             "{GRAPH_ORIGIN}/v1.0/me/messages/{}/attachments/{}/$value",
             percent_encode(immutable_id),
@@ -2852,6 +2908,7 @@ mod tests {
                             200,
                             json!({
                                 "id": m.id,
+                                "parentFolderId": m.parent_folder_id,
                                 "body": {
                                     "contentType": m.body_content_type,
                                     "content": m.body_content
@@ -3501,6 +3558,63 @@ mod tests {
                 req.url
             );
         }
+    }
+
+    #[test]
+    fn answered_parent_and_deferred_file_follow_moves_after_listing() {
+        let tmp = TempDir::new().unwrap();
+        let mut st = MockGraphState::standard("maya@outlook.com");
+        let mut parent = MockGraphMessage::new(
+            "p",
+            "F-INBOX",
+            "alex@example.com",
+            "maya@outlook.com",
+            "subject",
+            "<p>body</p>",
+        );
+        parent.has_attachments = true;
+        parent.attachments.push(MockAttachment {
+            id: "file".into(),
+            odata_type: "#microsoft.graph.fileAttachment".into(),
+            name: "note.txt".into(),
+            content_type: "text/plain".into(),
+            size: 4,
+            is_inline: false,
+            content_id: None,
+            bytes: b"note".to_vec(),
+            force_body_cap_when_limit_below: None,
+        });
+        st.messages.push(parent);
+        let http = MockGraphHttp::new(st);
+        let mut src = open_mock_source(
+            tmp.path(),
+            http.clone(),
+            "maya@outlook.com",
+            "sub-alice",
+            RecordingSleeper::default(),
+        );
+        let mbs = src.list_mailboxes().unwrap();
+        let hdrs = src.scan_uids(&mbs[0], &[1]).unwrap();
+        let h = &hdrs[0];
+        let html = &h.tree.children[0].children[1];
+        let attachment = crate::model::Part {
+            provider_part_id: Some("file".into()),
+            ..Default::default()
+        };
+        http.state.lock().unwrap().messages[0].parent_folder_id = "F-DELETED".into();
+        assert_eq!(src.fetch_texts(&[(h, html)]).unwrap(), vec![None]);
+        assert_eq!(
+            src.fetch_attachment(h, &attachment, 512, 512).unwrap(),
+            None
+        );
+        assert!(!http.requests().iter().any(|r| r.url.contains("/$value")));
+        http.state.lock().unwrap().messages[0].parent_folder_id = "F-INBOX".into();
+        src.list_mailboxes().unwrap();
+        assert!(src.fetch_texts(&[(h, html)]).unwrap()[0].is_some());
+        assert_eq!(
+            src.fetch_attachment(h, &attachment, 512, 512).unwrap(),
+            Some(b"note".to_vec())
+        );
     }
 
     #[test]

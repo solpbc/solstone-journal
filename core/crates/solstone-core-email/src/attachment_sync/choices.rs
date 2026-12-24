@@ -260,6 +260,40 @@ pub fn queue_item(root: &Path, day: &str, seg: &str, id: &str) -> Result<()> {
         owner_key
     };
     let mut db = open_db(root)?;
+    // Retained bytes need another local read. Waiting for a fresh mailbox
+    // scan can lose that request if the message no longer has a locator.
+    let host: Option<(String, String)> = db
+        .query_row(
+            "SELECT day, segment FROM items WHERE id=?1 AND installing=0",
+            [id],
+            |row| Ok((row.get(0)?, row.get(1)?)),
+        )
+        .optional()?;
+    if let Some((host_day, host_seg)) = host
+        && let Some(hd) = segment_dir(root, &host_day, &host_seg).filter(|d| live(d))
+        && segment_items::find_raw_attachment(&hd, id).is_some()
+    {
+        let _lock = super::hold_lock(&hd, super::LockOptions::default()).map_err(storage)?;
+        if live(&hd)
+            && live(&dir)
+            && segment_items::find_raw_attachment(&hd, id).is_some()
+            && segment_items::published_item(&hd, id).is_none()
+            && segment_items::read_state(&hd, id).is_some_and(|s| s.state == "failed" && s.settled)
+            && segment_items::keep_original(&hd, id)
+        {
+            db.execute("INSERT OR IGNORE INTO raw_notices(id) VALUES (?1)", [id])?;
+            super::publication::write_state_file(
+                &hd,
+                id,
+                &segment_items::AttachmentStateRecord {
+                    state: "pending".into(),
+                    keep_original: Some(true),
+                    ..Default::default()
+                },
+            )?;
+            return Ok(());
+        }
+    }
     let tx = db.transaction_with_behavior(TransactionBehavior::Immediate)?;
     tx.execute(
         "INSERT OR REPLACE INTO requests VALUES (?1,?2)",

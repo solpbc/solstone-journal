@@ -858,9 +858,20 @@ where
             header.mailbox_role,
             header.location.uid_validity,
         );
-        self.call_with_reconnect(Some(pin), |src| {
-            src.fetch_attachment(header, part, max_encoded, max_decoded)
-        })
+        let mut interrupted = false;
+        let result = self.call_with_reconnect(Some(pin), |src| {
+            let result = src.fetch_attachment(header, part, max_encoded, max_decoded);
+            interrupted |= result.is_err();
+            result
+        })?;
+        // A reconnect repeats the same locations. After a move they can all
+        // be stale until the next header scan discovers the new UID.
+        if interrupted && result.is_none() {
+            return Err(EmailError::Unreachable(
+                "attachment fetch interrupted".into(),
+            ));
+        }
+        Ok(result)
     }
 
     fn refresh_inline_attachments(&mut self, header: &mut Header, html: &str) -> Result<bool> {
@@ -2090,7 +2101,7 @@ impl<S: Read + Write> ImapClient<S> {
 
             let mut chunk_val: Option<(Vec<u8>, bool)> = None;
             for (hint, items) in reply.untagged.iter().filter_map(parse_fetch_items) {
-                if find_u32(&items, "UID").or(hint) != Some(loc.uid) {
+                if fetch_uid(hint, &items) != Some(loc.uid) {
                     continue;
                 }
                 match &verify_mode {
@@ -2122,7 +2133,9 @@ impl<S: Read + Write> ImapClient<S> {
                 if offset == 0 {
                     return Ok(None);
                 }
-                break;
+                return Err(EmailError::Unreachable(
+                    "incomplete attachment range".into(),
+                ));
             };
             if bytes.len().saturating_add(chunk.len()) > effective_max {
                 return Err(EmailError::InvalidInput(
@@ -2759,6 +2772,13 @@ struct GmailLivenessRow {
     labels: Vec<String>,
 }
 
+fn fetch_uid(hint: Option<u32>, items: &[(String, ImapVal)]) -> Option<u32> {
+    match (hint, find_u32(items, "UID")) {
+        (Some(outer), Some(inner)) if outer != inner => None,
+        (outer, inner) => inner.or(outer),
+    }
+}
+
 struct GeneralLivenessRow {
     email_id: Option<String>,
     flags: Vec<String>,
@@ -3017,13 +3037,11 @@ impl<S: Read + Write> ImapSource for ImapClient<S> {
                             Ok(rows) => out.extend(rows),
                             Err(EmailError::Unreachable(_)) if sub.len() > 1 => {
                                 for &single in sub {
-                                    if let Ok(rows) =
-                                        self.scan_uid_set_raw(mailbox, &single.to_string(), |uid| {
-                                            uid == single
-                                        })
-                                    {
-                                        out.extend(rows);
-                                    }
+                                    out.extend(self.scan_uid_set_raw(
+                                        mailbox,
+                                        &single.to_string(),
+                                        |uid| uid == single,
+                                    )?);
                                 }
                             }
                             Err(err) => return Err(err),
@@ -4641,10 +4659,7 @@ mod attachment_tests {
         assert!(c.fetch_attachment(&h, &p, 8, 3).is_err());
     }
 
-    #[test]
-    fn general_imap_fetches_attachment_without_gm_msgid_tolerating_size_drift_and_unchunked() {
-        // Non-Gmail IMAP server: no X-GM-EXT-1, no OBJECTID, verifies via Message-ID + size,
-        // and returns 8 wire bytes when BODYSTRUCTURE announced 6 (size drift), plus unchunked reply.
+    fn general_replay(after_examine: &str) -> ImapClient<Replay> {
         let cfg = ImapConnectionConfig {
             provider: crate::store::PROVIDER_IMAP.to_owned(),
             account: "alice@example.org".into(),
@@ -4671,19 +4686,126 @@ mod attachment_tests {
             "* LIST (\\Sent) \"/\" \"Sent\"\r\n",
             "s3 OK list\r\n",
             "* 1 EXISTS\r\n* OK [UIDVALIDITY 77] ok\r\ns4 OK [READ-ONLY] examined\r\n",
-            "* 1 FETCH (UID 9 RFC822.SIZE 512 BODY[HEADER.FIELDS (MESSAGE-ID)] {31}\r\nMessage-ID: <m1@example.org>\r\n\r\n)\r\n",
-            "s5 OK ident\r\n",
-            "* 1 FETCH (UID 9 BODY[2] {8}\r\nAP8QgA==)\r\n",
-            "s6 OK body\r\n"
         );
-        let mut client = ImapClient::from_stream_with_config(
+        let replies = format!("{replies}{after_examine}");
+        ImapClient::from_stream_with_config(
             Replay {
                 input: Cursor::new(replies.as_bytes().to_vec()),
                 output: vec![],
             },
             cfg,
         )
-        .unwrap();
+        .unwrap()
+    }
+
+    #[test]
+    fn general_imap_failed_single_fetch_is_not_an_expunge() {
+        for fail in [false, true] {
+            let last = if fail {
+                "NO [UNAVAILABLE] later"
+            } else {
+                "OK expunged"
+            };
+            let mut client = general_replay(&format!(
+                "s5 NO [UNAVAILABLE] later\r\ns6 NO [UNAVAILABLE] later\r\ns7 {last}\r\ns8 OK empty\r\ns9 OK empty\r\n"
+            ));
+            let mb = client.list_mailboxes().unwrap().remove(0);
+            let result = client.scan_uids(&mb, &[1, 2, 3, 4]);
+            if fail {
+                assert!(
+                    matches!(result, Err(EmailError::Unreachable(_))),
+                    "{result:?}"
+                );
+            } else {
+                assert!(result.unwrap().is_empty());
+            }
+        }
+    }
+
+    #[test]
+    fn general_imap_missing_part_after_a_full_chunk_retries() {
+        let block = 256 * 1024;
+        let tail = "b".repeat(44 * 1024);
+        let prefix = "a".repeat(block);
+        let part = Part {
+            mime: "text/plain".into(),
+            path: vec![2],
+            encoding: Some("7bit".into()),
+            size: 300 * 1024,
+            ..Part::default()
+        };
+        let header = Header {
+            key: "mid:abc".into(),
+            message_id: Some("m1@example.org".into()),
+            size: 512,
+            mailbox_role: FolderRole::Sent,
+            location: Location {
+                uid: 9,
+                uid_validity: 77,
+                mailbox: "Sent".into(),
+            },
+            tree: part.clone(),
+            ..Header::default()
+        };
+        for (response, expected) in [
+            (
+                format!(
+                    "* 1 FETCH (UID 9 BODY[2]<{block}> {{{}}}\r\n{tail})\r\n",
+                    tail.len()
+                ),
+                Some(format!("{prefix}{tail}")),
+            ),
+            (
+                format!("* 1 FETCH (UID 9 BODY[2]<{block}> {{0}}\r\n)\r\n"),
+                Some(prefix.clone()),
+            ),
+            (
+                format!("* 9 UIDFETCH (BODY[2]<{block}> {{1}}\r\nx)\r\n"),
+                Some(format!("{prefix}x")),
+            ),
+            (
+                format!("* 9 UIDFETCH (UID 10 BODY[2]<{block}> {{1}}\r\nx)\r\n"),
+                None,
+            ),
+            (format!("* 9 FETCH (BODY[2]<{block}> {{1}}\r\nx)\r\n"), None),
+            (String::new(), None),
+            (
+                format!("* 1 FETCH (UID 10 BODY[2]<{block}> {{1}}\r\nx)\r\n"),
+                None,
+            ),
+            ("* 1 FETCH (UID 9 BODY[2]<0> {1}\r\nx)\r\n".into(), None),
+        ] {
+            let first = general_replay(&format!(
+                "* 1 FETCH (UID 9 RFC822.SIZE 512 BODY[HEADER.FIELDS (MESSAGE-ID)] {{31}}\r\nMessage-ID: <m1@example.org>\r\n\r\n)\r\ns5 OK ident\r\n* 1 FETCH (UID 9 BODY[2]<0> {{{block}}}\r\n{prefix})\r\ns6 OK body\r\n{response}s7 OK body\r\n"
+            ));
+            let mut client = super::ReconnectingImapSource::with_initial(
+                Box::new(first),
+                || Ok(Box::new(general_replay("s5 OK gone\r\n"))),
+                1,
+                std::time::Duration::ZERO,
+            );
+            let result = client.fetch_attachment(&header, &part, 400 * 1024, 400 * 1024);
+            if let Some(bytes) = expected {
+                assert_eq!(result.unwrap().unwrap().as_slice(), bytes.as_bytes());
+            } else {
+                assert!(
+                    result.is_err(),
+                    "missing range after prefix must be retryable"
+                );
+            }
+        }
+    }
+
+    #[test]
+    fn general_imap_fetches_attachment_without_gm_msgid_tolerating_size_drift_and_unchunked() {
+        // Non-Gmail IMAP server: no X-GM-EXT-1, no OBJECTID, verifies via Message-ID + size,
+        // and returns 8 wire bytes when BODYSTRUCTURE announced 6 (size drift), plus unchunked reply.
+        let mut client = general_replay(concat!(
+            "* 1 FETCH (UID 9 RFC822.SIZE 512 BODY[HEADER.FIELDS (MESSAGE-ID)] {31}\r\nMessage-ID: <m1@example.org>\r\n\r\n)\r\n",
+            "s5 OK ident\r\n",
+            "* 1 FETCH (UID 9 BODY[2] {8}\r\nAP8QgA==)\r\n",
+            "s6 OK body\r\n"
+        ));
         let part = Part {
             mime: "application/pdf".into(),
             path: vec![2],
