@@ -3348,7 +3348,8 @@ pub(crate) fn exit_event_for(root: &Path, timestamp: &str) -> Option<ExitEvent> 
 
 /// The page answers any terminal event with a read of the durable record, so the event names
 /// the import and its attempt and carries the record's own counts; it does not re-derive them.
-/// A record that still reads running or pending is owed nothing yet.
+/// A record that still reads running or pending is owed nothing yet, and an older one with
+/// no status has no end to tell of.
 fn exit_event(
     import_id: &str,
     projection: &solstone_core_import::ImportProjection,
@@ -3356,7 +3357,9 @@ fn exit_event(
     use solstone_core_import::{ImporterErrorStatus, ProjectionStatus};
     let duration_ms = projection.duration_ms.unwrap_or_default();
     let (status, default_error) = match projection.status {
-        ProjectionStatus::Running | ProjectionStatus::Pending => return None,
+        ProjectionStatus::Running
+        | ProjectionStatus::Pending
+        | ProjectionStatus::OutcomeUnrecorded => return None,
         ProjectionStatus::Success => return Some(completed_event(import_id, projection)),
         ProjectionStatus::Failed => (
             ImporterErrorStatus::Failed,

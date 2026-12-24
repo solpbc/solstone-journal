@@ -1304,6 +1304,7 @@
   .import-table td { border: 0; padding: 4px; min-width: 0; white-space: normal; }
   .import-table td.import-file-cell { grid-column: 1 / -1; grid-row: 1; overflow-wrap: anywhere; font-weight: 600; }
   .import-table td.status-cell { grid-column: 1 / -1; grid-row: 2; }
+  .import-table td.status-cell:empty { display: none; }
   .import-table td.import-day-cell { grid-column: 1 / -1; }
   .import-table td.import-day-cell[data-label]::before { content: attr(data-label) ' '; color: var(--ink-soft); }
   .import-table td.import-at-cell { grid-column: 1 / -1; font-size: .85em; color: var(--ink-soft); }
@@ -4181,6 +4182,9 @@ function renderImportRow(imp, picking = false) {
       : imp.bulk_review_state === 'failed'
         ? 'journal.window.import.ox.detail.try.preview.again'
         : 'journal.window.import.ox.status.ready.to.review');
+  } else if (imp.status === null) {
+    // An older import that says when it finished and not how: no status.
+    statusClass = null;
   } else {
     statusClass = 'pending';
     statusText = window.JournalI18n.render('journal.window.import.status.pending');
@@ -4276,7 +4280,8 @@ function renderImportRow(imp, picking = false) {
   if (needsReview) {
     statusDetail += `<div><a class="import-review-link" href="/app/import/${encodedId}">${window.JournalI18n.renderHtml('journal.window.import.ox.history.review.link')}</a></div>`;
   }
-  html += `<td class="status-cell"><span class="import-status ${statusClass}">${statusText}</span>${statusDetail}${noteInStatus ? noteHtml : ''}</td>`;
+  const statusBadge = statusClass ? `<span class="import-status ${statusClass}">${statusText}</span>` : '';
+  html += `<td class="status-cell">${statusBadge}${statusDetail}${noteInStatus ? noteHtml : ''}</td>`;
   html += `<td class="stats-cell import-stats-cell">${statsText}</td>`;
   html += `<td class="nowrap import-at-cell" data-label="${escapeHtml(atCellLabel)}">${importedAt}</td>`;
   html += '</tr>';
@@ -5388,7 +5393,8 @@ function pruneImportGenerationFloor() {
 function isTerminalState(eventOrStatus) {
   return eventOrStatus === 'completed' || eventOrStatus === 'success' ||
          eventOrStatus === 'failed' || eventOrStatus === 'error' ||
-         eventOrStatus === 'unconfirmed' || eventOrStatus === 'unavailable';
+         eventOrStatus === 'unconfirmed' || eventOrStatus === 'unavailable' ||
+         eventOrStatus === 'ended';
 }
 
 function updateImportRow(importId, eventData, options = {}) {
@@ -5573,6 +5579,8 @@ function updateImportRow(importId, eventData, options = {}) {
       drawMarkup(statusCell, `<span class="import-status failed">${escapeHtml(bodyLabel || window.JournalI18n.render('journal.window.import.status.text.failed'))}</span>${detailHtml}${gapDetail}`);
     }
     if (bodyLabel) ctx.setTimeout(() => loadImports(), 1000);
+  } else if (eventData.event === 'ended') {
+    drawMarkup(statusCell, gapDetail);
   }
 
   if (typeof updateHandoffFromSse === 'function') updateHandoffFromSse(importId, cleanEventData);
@@ -8533,7 +8541,9 @@ function showProgressView(importId, eventData = null) {
   const isFailed = currentEvent
     ? (currentEvent.status ? currentEvent.status === 'failed' : currentEvent.event === 'error')
     : importInfo?.status === 'failed';
-  const isStalled = Boolean(currentEvent?.stalled);
+  // An older import that says when it finished and not how.
+  const hasNoStatus = currentEvent ? currentEvent.event === 'ended' : importInfo?.status === null;
+  const isStalled = !hasNoStatus && Boolean(currentEvent?.stalled);
   const resolveOutcomeStage = () => {
     if (currentEvent) {
       if (Object.prototype.hasOwnProperty.call(currentEvent, 'error_stage')) {
@@ -8571,6 +8581,8 @@ function showProgressView(importId, eventData = null) {
           ? window.JournalI18n.render('journal.window.import.import.view.import.status.unavailable')
           : isFailed
             ? window.JournalI18n.render('journal.window.import.import.view.import.failed')
+            : hasNoStatus
+              ? ''
             : currentEvent?.source_type === 'audio_archive' && currentEvent?.save_complete === true
               ? window.JournalI18n.render('journal.window.import.import.view.recordings.saved.processing.continues')
               : humanStageName(currentEvent?.stage || 'initialization', displayName);
@@ -8711,7 +8723,16 @@ function showProgressView(importId, eventData = null) {
         </div>
       </div>
     `;
-  } else if (currentEvent?.stalled) {
+  } else if (hasNoStatus) {
+    completionHtml = `
+      <div class="import-completion-summary">
+        <div class="import-action-row">
+          <a class="import-secondary-btn" href="/app/import/${encodeURIComponent(importId)}">${window.JournalI18n.renderHtml('journal.window.import.link.label.view.import.details')}</a>
+          <a href="#" class="import-secondary-btn" data-import-show-grid>${window.JournalI18n.renderHtml('journal.window.import.link.label.import.another.source')}</a>
+        </div>
+      </div>
+    `;
+  } else if (isStalled) {
     completionHtml = `
       <div class="import-completion-summary stalled">
         <div><strong>${window.JournalI18n.renderHtml('journal.window.import.visible.text.import.id')}</strong> ${escapeHtml(importId)}</div>
@@ -8892,7 +8913,10 @@ async function reconcileImportState(importId, options = {}) {
         ? 'error'
         : (canonicalStatus === 'running')
           ? 'status'
-          : 'started';
+          // An older import with no status finished, and nothing says how.
+          : (canonicalStatus === null)
+            ? 'ended'
+            : 'started';
     const eventData = {
       import_id: importId,
       event: eventName,
@@ -8923,7 +8947,7 @@ async function reconcileImportState(importId, options = {}) {
         if (res[key] !== undefined) eventData[key] = res[key];
       }
     }
-    if (IMPORT_TERMINAL_EVENTS.has(eventName) || canonicalStatus === 'unconfirmed' || canonicalStatus === 'unavailable' || canonicalStatus === 'noted') {
+    if (IMPORT_TERMINAL_EVENTS.has(eventName) || eventName === 'ended' || canonicalStatus === 'unconfirmed' || canonicalStatus === 'unavailable' || canonicalStatus === 'noted') {
       clearPendingImport(importId);
     } else if (canonicalStatus === 'running') {
       trackPendingImport(importId);

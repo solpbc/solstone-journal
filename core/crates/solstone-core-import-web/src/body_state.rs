@@ -178,7 +178,10 @@ fn apple_row_localized(
     let attempt = read_attempt_facts(&metadata);
     let projection = solstone_core_import::project_import_result(root, import_id);
     if matches!(attempt, AttemptRead::Malformed)
-        || projection.status == ProjectionStatus::Unavailable
+        || matches!(
+            projection.status,
+            ProjectionStatus::Unavailable | ProjectionStatus::OutcomeUnrecorded
+        )
     {
         return None;
     }

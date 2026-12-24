@@ -1103,6 +1103,58 @@ pub(crate) mod tests {
     }
 
     #[tokio::test]
+    async fn an_older_finished_import_goes_out_with_no_status() {
+        let root = phase_root("empty");
+        let stamp = "20260112_000000";
+        let dir = root.path().join("imports").join(stamp);
+        fs::create_dir_all(&dir).unwrap();
+        fs::write(
+            dir.join("import.json"),
+            serde_json::to_vec(
+                &json!({"original_filename": "notes.txt", "task_id": "1768176000000"}),
+            )
+            .unwrap(),
+        )
+        .unwrap();
+        fs::write(
+            dir.join("imported.json"),
+            serde_json::to_vec(&json!({
+                "processing_completed": "2026-01-12T00:01:10",
+                "source_type": "generic",
+                "source_display": "notes.txt",
+                "entries_written": 3,
+                "target_day": "20260112",
+            }))
+            .unwrap(),
+        )
+        .unwrap();
+
+        let (status, list) = json_request(root.path(), "GET", "/app/import/api/list").await;
+        assert_eq!(status, StatusCode::OK);
+        let row = list["imports"]
+            .as_array()
+            .unwrap()
+            .iter()
+            .find(|row| row["timestamp"] == stamp)
+            .expect("row present");
+        assert!(row.as_object().unwrap().contains_key("status"), "{row}");
+        assert_eq!(row["status"], Value::Null, "{row}");
+        assert_eq!(row["error"], Value::Null, "{row}");
+        assert_eq!(row["entries_written"], 3, "{row}");
+        assert_eq!(row["deletable"], true, "{row}");
+        assert_eq!(row.get("needs_review"), None, "{row}");
+
+        let (status, detail) =
+            json_request(root.path(), "GET", &format!("/app/import/api/{stamp}")).await;
+        assert_eq!(status, StatusCode::OK);
+        assert!(detail.as_object().unwrap().contains_key("status"));
+        assert_eq!(detail["status"], Value::Null, "{detail}");
+        assert_eq!(detail["error"], Value::Null, "{detail}");
+        assert_eq!(detail["finished_at"], "2026-01-12T00:01:10", "{detail}");
+        assert_eq!(detail["deletable"], true, "{detail}");
+    }
+
+    #[tokio::test]
     async fn corrupted_imported_json_returns_http_200_unavailable() {
         let root = phase_root("empty");
         let stamp = "20260111_000000";

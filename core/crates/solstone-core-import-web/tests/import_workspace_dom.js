@@ -1358,6 +1358,10 @@ function runImportRowColumns() {
   assert.ok(unavailableHtml.includes('unavailable'), 'unavailable history row is not pending');
   assert.ok(!unavailableHtml.includes('>pending<'), 'unavailable does not render pending');
 
+  // An older import that says when it finished and not how has no status.
+  const olderHtml = vm.runInContext(`renderImportRow(${JSON.stringify({ ...unavailableRow, timestamp: 'u3', status: null })})`, context);
+  assert.ok(olderHtml.includes('<td class="status-cell"></td>'), 'an older import with no status has an empty status cell');
+
   const gapRow = {
     timestamp: 'g1', status: 'success', imported_at: 1700000000, target_day: '20260706',
     original_filename: 'doc.pdf', source_type: 'document', has_gaps: true,
@@ -1898,6 +1902,18 @@ function runDistinctUnconfirmedAndUnavailablePanels() {
   assert.ok(!guideSteps.innerHTML.includes('metadata corrupted'), 'the server description is not used as owner copy');
   assert.ok(guideSteps.innerHTML.includes('check status'), 'check status button rendered');
   assert.ok(!guideSteps.innerHTML.includes('repeatSource'), 'no repeat button on unavailable');
+
+  // An older import with no status: nothing claimed, and the way to its own page.
+  for (const show of [
+    "showProgressView('1700000004', { import_id: '1700000004', event: 'ended', status: null, stalled: true })",
+    "getImportById = () => ({ timestamp: '1700000004', status: null }); showProgressView('1700000004')",
+  ]) {
+    vm.runInContext(show, context);
+    assert.ok(guideSteps.innerHTML.includes('<p class="import-progress-message"></p>'), 'no status is claimed for it');
+    assert.ok(guideSteps.innerHTML.includes('href="/app/import/1700000004"'), 'its own page is one press away');
+    assert.ok(!guideSteps.innerHTML.includes('data-import-check-status'), 'there is no status to check');
+  }
+  context.getImportById = () => null;
 
   vm.runInContext("showProgressView('1700000003', { import_id: '1700000003', event: 'error', status: 'failed', error: 'import failed' })", context);
   assert.ok(!guideSteps.innerHTML.includes('repeatSource'), 'no repeat on failed panel');
@@ -3039,6 +3055,36 @@ async function runCanonicalReadOutranksTheGenerationFloor() {
   cases += 1;
 }
 
+// A read that says an older import has no status ends whatever the page thought
+// it was doing, and says nothing in its place.
+async function runReadWithNoStatusEndsTheRow() {
+  const statusCell = new Element();
+  const cleared = [];
+  const tracked = [];
+  const context = makeContext({ console, Promise });
+  const row = { classList: { add() {}, remove() {}, contains: () => false }, dataset: {}, querySelector: (selector) => (selector === '.status-cell' ? statusCell : null) };
+  context.window = { location: { hash: '' }, apiJson: async () => ({ import_id: '1700000001', status: null }) };
+  context.document = { getElementById: () => null, querySelector: (selector) => (selector.startsWith('tr[') ? row : null) };
+  context.importEvents = { '1700000001': { import_id: '1700000001', event: 'status', status: 'running', stalled: true } };
+  context.importGenerationFloor = {};
+  context.sourceMetadataByName = {};
+  context.clearPendingImport = id => cleared.push(id);
+  context.trackPendingImport = id => tracked.push(id);
+  context.IMPORT_ROW_EVENTS = new Set(['started', 'status', 'completed', 'error']);
+  context.IMPORT_TERMINAL_EVENTS = new Set(['completed', 'error', 'declined']);
+  context.inFlightReconcile = new Set();
+  installRealEscapeHtml(context);
+  statusCell.innerHTML = '<span class="import-status running">reading</span>';
+  for (const name of ['isTerminalState', 'refreshInlineProgress', 'statusElapsedDetail', 'bodyStateLabel', 'updateImportRow', 'reconcileImportState']) {
+    vm.runInContext(functionSource(workspace, name), context);
+  }
+  await vm.runInContext("reconcileImportState('1700000001')", context);
+  assert.strictEqual(statusCell.innerHTML, '', 'the row says nothing about its status');
+  assert.deepStrictEqual([cleared, tracked], [['1700000001'], []], 'and it is not waited for');
+  assert.strictEqual(context.importEvents['1700000001'].event, 'ended');
+  cases += 1;
+}
+
 // isTerminalState is what the terminal guard reads, so a state missing from it
 // is a state a later running update can overwrite. unconfirmed and unavailable
 // are ends of the road as much as completed and failed are.
@@ -3055,7 +3101,7 @@ function runTerminalStateCoversEveryEndState() {
   vm.runInContext(functionSource(workspace, 'bodyStateLabel'), context);
   vm.runInContext(functionSource(workspace, 'updateImportRow'), context);
 
-  for (const state of ['completed', 'success', 'failed', 'error', 'unconfirmed', 'unavailable']) {
+  for (const state of ['completed', 'success', 'failed', 'error', 'unconfirmed', 'unavailable', 'ended']) {
     assert.strictEqual(
       vm.runInContext(`isTerminalState(${JSON.stringify(state)})`, context),
       true,
@@ -3483,6 +3529,22 @@ function runDetailDropsFactsThatDoNotApply() {
   for (const label of ['failed at', 'failed stage', 'mime type', 'file size', 'setting', 'unavailable pages']) {
     assert.ok(!unavailableHtml.includes(`<dt>${label}</dt>`), `and nothing about "${label}"`);
   }
+
+  // An older import that says when it finished and not how: no status, no
+  // warning, and still when it finished.
+  const older = {
+    timestamp: '20251121_155204', status: null, saved_start: { state: 'unknown', active: false },
+    finished_at: '2025-11-21T15:53:10', deletable: true,
+    import_json: { original_filename: 'notes.txt' }, imported_json: { source_type: 'text', entries_written: 3 },
+  };
+  assert.strictEqual(ImportDetail.deriveStatus(older).status, '', 'no status is made up for it');
+  assert.ok(!ImportDetail.renderMeta(older).includes('status-badge'), 'its page has no status badge');
+  assert.strictEqual(ImportDetail.composeDrawerLine(older), '', 'and no line about one');
+  const olderHtml = ImportDetail.renderDetail(older);
+  assert.ok(!olderHtml.includes('data-import-outcome-card'), 'its page has no warning');
+  assert.ok(!olderHtml.includes('data-saved-start-slot'), 'and offers no start');
+  assert.ok(olderHtml.includes('2025-11-21 15:53:10'), 'its page still says when it finished');
+  assert.ok(olderHtml.includes('data-import-delete="20251121_155204"'), 'and it can be deleted');
 
   // The provenance line names only what the record proves. It used to close every
   // import's drawer on "nothing left this machine", a custody claim the drawer
@@ -5901,6 +5963,7 @@ Promise.resolve()
   .then(runAuthoritativeRunningReadKeepsACompletedImportComplete)
   .then(runRunningReadKeepsKnownFacts)
   .then(runCanonicalReadOutranksTheGenerationFloor)
+  .then(runReadWithNoStatusEndsTheRow)
   .then(runSourceListFailureEndsInTheHistoryErrorState)
   .then(runCompletionThenAQuietReadShowsThePartialNotice)
   .then(runImporterStatusAfterTerminalDoesNotReArmPendingTimer)

@@ -345,6 +345,10 @@
       }
       return { code: 'success', status: strings.completed, chipText: '', chipTone: '', open: false };
     }
+    // An older import that says when it finished and not how has no status.
+    if (canonicalStatus === null) {
+      return { code: 'unrecorded', status: '', chipText: '', chipTone: '', open: true };
+    }
     if (canonicalStatus === 'running') {
       return { code: 'running', status: strings.running, chipText: '', chipTone: '', open: false };
     }
@@ -518,6 +522,7 @@
     const derived = deriveStatus(data);
 
     if (derived.body) return data?.body_words || derived.status;
+    if (derived.code === 'unrecorded') return '';
     if (derived.code === 'review') return derived.status;
     if (derived.code === 'saved') return strings.ready_to_review;
     if (derived.code === 'start_unknown') return strings.start_unknown_detail;
@@ -599,7 +604,10 @@
       ? ` · <span data-wall-time>${escapeHtml(strings.uploaded_at)}: ${escapeHtml(uploadTime)}</span>`
       : '';
 
-    return `<span>${escapeHtml(fileText)}</span>${uploadHtml} <span class="status-badge ${statusClass(derived.code)}">${escapeHtml(derived.status)}</span>`;
+    const badge = derived.status
+      ? ` <span class="status-badge ${statusClass(derived.code)}">${escapeHtml(derived.status)}</span>`
+      : '';
+    return `<span>${escapeHtml(fileText)}</span>${uploadHtml}${badge}`;
   }
 
   function knownSourceLabel(type) {
@@ -1001,7 +1009,7 @@
   function hasSavedFlow(data) {
     const flow = savedFlows.get(data?.timestamp);
     return savedEligible(data) || (flow && ['starting', 'unknown'].includes(flow.phase)
-      && !['running', 'success', 'failed', 'unconfirmed', 'unavailable'].includes(data?.status));
+      && !['running', 'success', 'failed', 'unconfirmed', 'unavailable', null].includes(data?.status));
   }
 
   function sourceHintOf(data) {

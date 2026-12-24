@@ -28,18 +28,23 @@ pub enum ProjectionStatus {
     Pending,
     Unavailable,
     Unconfirmed,
+    /// An older record that says when the import finished, and neither how it
+    /// went nor anything that failed. It has no status to show.
+    OutcomeUnrecorded,
 }
 
 impl ProjectionStatus {
+    /// The status as it goes out, or `None` for an import that has none.
     #[must_use]
-    pub fn as_str(&self) -> &'static str {
+    pub fn as_str(&self) -> Option<&'static str> {
         match self {
-            Self::Success => "success",
-            Self::Failed => "failed",
-            Self::Running => "running",
-            Self::Pending => "pending",
-            Self::Unavailable => "unavailable",
-            Self::Unconfirmed => "unconfirmed",
+            Self::Success => Some("success"),
+            Self::Failed => Some("failed"),
+            Self::Running => Some("running"),
+            Self::Pending => Some("pending"),
+            Self::Unavailable => Some("unavailable"),
+            Self::Unconfirmed => Some("unconfirmed"),
+            Self::OutcomeUnrecorded => None,
         }
     }
 }
@@ -198,10 +203,7 @@ impl ImportProjection {
             "source_display".to_owned(),
             Value::String(self.source_display.clone()),
         );
-        map.insert(
-            "status".to_owned(),
-            Value::String(self.status.as_str().to_owned()),
-        );
+        map.insert("status".to_owned(), serde_json::json!(self.status.as_str()));
         map.insert(
             "generation".to_owned(),
             self.generation
@@ -1342,6 +1344,8 @@ fn derive_status_and_errors(
                     Some("import failed".to_owned()),
                     None,
                 )
+            } else if raw.as_object().is_some_and(says_only_when) {
+                (ProjectionStatus::OutcomeUnrecorded, None, None)
             } else {
                 (
                     ProjectionStatus::Unavailable,
@@ -1358,8 +1362,12 @@ fn derive_status_and_errors(
                 .get("processing_completed")
                 .and_then(Value::as_bool)
                 .unwrap_or(false);
+            let has_live_start = queued_task_ms(meta)
+                .is_some_and(|queued_ms| now_ms.saturating_sub(queued_ms) <= bound_ms);
             if processed || completed {
                 (ProjectionStatus::Success, None, None)
+            } else if !has_live_start && says_only_when(meta) {
+                (ProjectionStatus::OutcomeUnrecorded, None, None)
             } else if meta
                 .get("task_id")
                 .is_some_and(|v| !v.is_null() && !v.as_str().is_some_and(|s| s.is_empty()))
@@ -1405,6 +1413,31 @@ fn derive_status_and_errors(
             (ProjectionStatus::Unavailable, None, None)
         }
     }
+}
+
+/// Whether an older record gives the time its import finished, and nothing
+/// about how: no outcome, and no sign that anything failed. The importers before
+/// this one wrote that time as text, and named every segment they couldn't
+/// transcribe.
+fn says_only_when(record: &Map<String, Value>) -> bool {
+    let has_none = |key: &str| match record.get(key) {
+        None | Some(Value::Null) => true,
+        Some(Value::Array(items)) => items.is_empty(),
+        Some(_) => false,
+    };
+    record
+        .get("processing_completed")
+        .and_then(Value::as_str)
+        .is_some_and(|time| !time.trim().is_empty())
+        && [
+            "status",
+            "processing_failed",
+            "error",
+            "error_stage",
+            "failed_segments",
+        ]
+        .into_iter()
+        .all(has_none)
 }
 
 struct DerivedMetrics {
@@ -2209,6 +2242,112 @@ mod tests {
 
         let projection = project_import_result(journal, import_id);
         assert_eq!(projection.status, ProjectionStatus::Unavailable);
+    }
+
+    /// An import's folder with these records, and how it reads.
+    fn read_older(metadata: Option<Value>, imported: Option<Value>) -> ImportProjection {
+        let dir = tempdir().unwrap();
+        let import_id = "20251121_155204";
+        let import_dir = dir.path().join("imports").join(import_id);
+        fs::create_dir_all(&import_dir).unwrap();
+        for (name, record) in [("import.json", metadata), ("imported.json", imported)] {
+            if let Some(record) = record {
+                fs::write(import_dir.join(name), serde_json::to_vec(&record).unwrap()).unwrap();
+            }
+        }
+        project_import_result(dir.path(), import_id)
+    }
+
+    #[test]
+    fn an_older_record_that_says_only_when_it_finished_has_no_status() {
+        let finished = serde_json::json!({
+            "processing_started": "2025-11-21T15:52:04",
+            "processing_completed": "2025-11-21T15:53:10.120000",
+            "source_type": "generic",
+            "source_display": "notes.txt",
+            "entries_written": 3,
+            "days": ["20251121"],
+        });
+        let upload = serde_json::json!({
+            "original_filename": "notes.txt",
+            "task_id": "1763740324000",
+            "processing_completed": "2025-11-21T15:53:10.120000",
+        });
+        for (metadata, imported) in [
+            (Some(upload.clone()), Some(finished.clone())),
+            (None, Some(finished.clone())),
+            // Its results never got written; its upload's record has the time.
+            (Some(upload.clone()), None),
+        ] {
+            let read = read_older(metadata, imported);
+            assert_eq!(read.status, ProjectionStatus::OutcomeUnrecorded, "{read:?}");
+            assert_eq!(read.status.as_str(), None);
+            assert_eq!(read.to_json_map()["status"], Value::Null);
+            assert_eq!((read.error, read.error_stage), (None, None));
+        }
+        let read = read_older(None, Some(finished));
+        assert_eq!(read.entries_written, Some(3));
+        assert_eq!(read.target_day.as_deref(), Some("20251121"));
+    }
+
+    #[test]
+    fn an_older_record_with_a_sign_of_failure_or_no_finish_keeps_its_status() {
+        let with = |key: &str, value: Value| {
+            let mut record = serde_json::json!({
+                "processing_completed": "2025-11-21T15:53:10",
+                "source_type": "generic",
+            });
+            record[key] = value;
+            record
+        };
+        for (record, status) in [
+            (with("error", "disk full".into()), ProjectionStatus::Failed),
+            (with("processed", false.into()), ProjectionStatus::Failed),
+            (with("status", "failure".into()), ProjectionStatus::Failed),
+            (with("processed", true.into()), ProjectionStatus::Success),
+            (
+                with("processing_failed", "2025-11-21T15:53:10".into()),
+                ProjectionStatus::Unavailable,
+            ),
+            (
+                with("failed_segments", serde_json::json!(["155204_60"])),
+                ProjectionStatus::Unavailable,
+            ),
+            (
+                with("status", "something else".into()),
+                ProjectionStatus::Unavailable,
+            ),
+            (
+                with("processing_completed", Value::Null),
+                ProjectionStatus::Unavailable,
+            ),
+            (
+                with("processing_completed", " ".into()),
+                ProjectionStatus::Unavailable,
+            ),
+        ] {
+            let read = read_older(None, Some(record.clone()));
+            assert_eq!(read.status, status, "{record}");
+        }
+    }
+
+    #[test]
+    fn a_start_waiting_on_an_older_finished_import_reads_as_running() {
+        let now_ms = u64::try_from(
+            SystemTime::now()
+                .duration_since(UNIX_EPOCH)
+                .unwrap()
+                .as_millis(),
+        )
+        .unwrap();
+        let read = read_older(
+            Some(serde_json::json!({
+                "task_id": now_ms.to_string(),
+                "processing_completed": "2025-11-21T15:53:10",
+            })),
+            None,
+        );
+        assert_eq!(read.status, ProjectionStatus::Running);
     }
 
     #[test]

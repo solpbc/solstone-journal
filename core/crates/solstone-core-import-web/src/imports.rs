@@ -1609,12 +1609,10 @@ fn detail_sync(state: AppState, timestamp: String, locale: &str) -> Response {
     {
         body.insert("finish".into(), finish.clone());
     }
+    // `null` for an older import that says when it finished and not how.
     body.insert(
         "status".into(),
-        info.values
-            .get("status")
-            .cloned()
-            .unwrap_or_else(|| json!("pending")),
+        info.values.get("status").cloned().unwrap_or(Value::Null),
     );
     body.insert(
         "error".into(),
