@@ -738,7 +738,14 @@ fn a_missing_offload_record_is_checked_against_the_hosted_backup() {
 #[test]
 #[cfg(feature = "full-tests")]
 fn a_hosted_delete_that_was_cut_short_can_be_finished() {
-    for last in ["owner/data/aa/1", "owner/config", "owner/keys/1"] {
+    let snapshot: &str = Box::leak(format!("owner/snapshots/{}", "b".repeat(64)).into());
+    for last in [
+        snapshot,
+        "owner/index/1",
+        "owner/data/aa/1",
+        "owner/config",
+        "owner/keys/1",
+    ] {
         let backup = HostedBackup::never_offloaded();
         backup.storage().cut_after = Some(last);
         let result = backup.journal.run();
@@ -784,9 +791,11 @@ fn a_hosted_backup_of_many_pages_is_deleted_whole_and_its_neighbours_are_not() {
             "objects",
             "objects",
             "objects",
+            "delete 2",
+            "delete 1",
             "delete 1000",
             "delete 1000",
-            "delete 497",
+            "delete 494",
             "delete 3",
             "uploads",
             "uploads",
@@ -797,14 +806,15 @@ fn a_hosted_backup_of_many_pages_is_deleted_whole_and_its_neighbours_are_not() {
             "uploads",
         ]
     );
-    // What opens the backup goes last, so one cut short can still be looked in.
+    // One cut short leaves no snapshot whose files are gone, no index that lists
+    // files that are gone, and a backup that still opens.
+    let delete = |keys: &[&str]| Asked::Delete(keys.iter().map(|key| (*key).into()).collect());
+    let snapshots = ["a", "b"].map(|id| format!("owner/snapshots/{}", id.repeat(64)));
+    assert_eq!(storage.asked[3], Asked::Delete(snapshots.into()));
+    assert_eq!(storage.asked[4], delete(&["owner/index/1"]));
     assert_eq!(
-        storage.asked[6],
-        Asked::Delete(
-            ["owner/config", "owner/keys/1", "owner/keys/2"]
-                .map(str::to_owned)
-                .into()
-        )
+        storage.asked[8],
+        delete(&["owner/config", "owner/keys/1", "owner/keys/2"])
     );
 }
 
@@ -829,24 +839,28 @@ fn nothing_hosted_is_deleted_from_a_list_that_is_not_whole() {
 #[test]
 #[cfg(feature = "full-tests")]
 fn a_hosted_delete_that_fails_part_way_says_so_and_can_be_finished() {
-    for answer in [
-        Instead::Fail,
-        Instead::Silence,
-        Instead::Deny,
-        Instead::Answer("<DeleteResult/>"),
-    ] {
-        let backup = HostedBackup::of_many_pages();
-        let before = backup.journal.effects();
-        backup.interrupt(|asked| deletes(asked) == 2, move || Some(answer));
-        assert_eq!(backup.stopped("teardown_partial"), [2, 1, 0, 0]);
-        assert_eq!(deletes(&backup.storage().asked), 2);
-        assert_eq!(backup.journal.effects(), before);
-        backup.finished();
+    // While the snapshots go, the index, the data, and what opens the backup.
+    for nth in [1, 2, 4, 6] {
+        for answer in [
+            Instead::Fail,
+            Instead::Silence,
+            Instead::Deny,
+            Instead::Answer("<DeleteResult/>"),
+        ] {
+            let backup = HostedBackup::of_many_pages();
+            let before = backup.journal.effects();
+            backup.interrupt(move |asked| deletes(asked) == nth, move || Some(answer));
+            let sent = nth as u64;
+            assert_eq!(backup.stopped("teardown_partial"), [sent, sent - 1, 0, 0]);
+            assert_eq!(deletes(&backup.storage().asked), nth);
+            assert_eq!(backup.journal.effects(), before);
+            backup.finished();
+        }
     }
     // The objects are gone, and the uploads can't be listed or stopped.
     for (at, sent) in [
-        (Asked::Uploads, [4, 4, 0, 0]),
-        (Asked::Abort("owner/data/cc/2".into()), [4, 4, 2, 1]),
+        (Asked::Uploads, [6, 6, 0, 0]),
+        (Asked::Abort("owner/data/cc/2".into()), [6, 6, 2, 1]),
     ] {
         let backup = HostedBackup::of_many_pages();
         let before = backup.journal.effects();
@@ -894,9 +908,9 @@ fn a_hosted_delete_looks_at_the_journal_again_before_each_step() {
     // delete or an abort is answered: the step after it is never asked for.
     for (at, reason, sent, left) in [
         (nth(list, 3), "storage_unreached", [0, 0, 0, 0], 2503),
-        (nth(delete, 1), "teardown_partial", [1, 1, 0, 0], 1503),
-        (nth(delete, 4), "teardown_partial", [4, 4, 0, 0], 3),
-        (nth(abort, 1), "teardown_partial", [4, 4, 1, 1], 2),
+        (nth(delete, 1), "teardown_partial", [1, 1, 0, 0], 2501),
+        (nth(delete, 6), "teardown_partial", [6, 6, 0, 0], 3),
+        (nth(abort, 1), "teardown_partial", [6, 6, 1, 1], 2),
     ] {
         let backup = HostedBackup::of_many_pages();
         let record = archive_record(backup.journal.temp.path(), "010000_001_full");
