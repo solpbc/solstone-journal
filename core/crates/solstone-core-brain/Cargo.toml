@@ -34,6 +34,7 @@ solstone-core-time.workspace = true
 nix.workspace = true
 
 [dev-dependencies]
+solstone-core-sign-in-custody = { workspace = true, features = ["test-software-guard"] }
 serde_json.workspace = true
 tempfile = "3.24.0"
 

@@ -32554,6 +32554,8 @@ m6a6f75726e616c2e77696e646f772e7468696e6b696e672e636861746770742e7369676e6f75742
 
 m6a6f75726e616c2e77696e646f772e7468696e6b696e672e636861746770742e7369676e6f75742e636f6e6669726d2e7469746c65 = se déconnecter de ChatGPT ?
 
+m6a6f75726e616c2e77696e646f772e7468696e6b696e672e636861746770742e73746f72652e756e617661696c61626c65 = your journal can't open its ChatGPT sign-in right now. reload this page to try again. if it keeps happening, check that the key store on your journal's computer, such as the keyring on linux, is running and unlocked.
+
 m6a6f75726e616c2e77696e646f772e7468696e6b696e672e636861746770742e747261696e696e67 = sur une offre ChatGPT personnelle, OpenAI peut utiliser ce que ton journal envoie pour entraîner son IA. tu peux désactiver "Améliorer le modèle pour tous" dans les { $controls_start }Contrôles des données de ChatGPT{ $controls_end }, même si OpenAI ne précise pas si ce réglage s’applique aux apps comme celle-ci.
 
 m6a6f75726e616c2e77696e646f772e7468696e6b696e672e636861746770742e756e6c696e6b2e636f6e6669726d2e616374696f6e = dissocier le compte

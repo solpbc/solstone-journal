@@ -68,35 +68,26 @@ pub fn finish_sign_in_with_copy(
     timeout: Duration,
     copy: &CallbackCopy,
 ) -> Result<SignInResult, ClosedOutcome> {
-    let result = solstone_core_chatgpt_auth::finish_sign_in_with_copy(
+    solstone_core_chatgpt_auth::finish_sign_in_noting(
         journal,
         transport,
         attempt,
         callback_input,
         timeout,
         copy,
-    );
-
-    let outcome = match &result {
-        Ok(res) => res.outcome,
-        Err(err) => *err,
-    };
-
-    if outcome != ClosedOutcome::Cancelled && outcome != ClosedOutcome::Expired {
-        let log_res = append_action_log(
-            journal,
-            None,
-            "app",
-            "thinking",
-            "chatgpt_sign_in_finish",
-            json!({ "outcome": outcome.as_str() }),
-        );
-        if log_res.is_err() && result.is_ok() {
-            return Err(ClosedOutcome::Storage);
-        }
-    }
-
-    result
+        &|outcome| {
+            matches!(outcome, ClosedOutcome::Cancelled | ClosedOutcome::Expired)
+                || append_action_log(
+                    journal,
+                    None,
+                    "app",
+                    "thinking",
+                    "chatgpt_sign_in_finish",
+                    json!({ "outcome": outcome.as_str() }),
+                )
+                .is_ok()
+        },
+    )
 }
 
 pub fn finish_active_sign_in(
@@ -126,8 +117,8 @@ pub fn sign_out(
     transport: &dyn ChatGptTransport,
     forget: bool,
 ) -> Result<SignOutResult, CredentialError> {
-    let res = solstone_core_chatgpt_auth::sign_out(journal, transport, forget)?;
-    append_action_log(
+    let mut res = solstone_core_chatgpt_auth::sign_out(journal, transport, forget)?;
+    res.saved_unlogged = append_action_log(
         journal,
         None,
         "app",
@@ -135,7 +126,7 @@ pub fn sign_out(
         "chatgpt_sign_out",
         json!({ "forget": forget, "revoked": res.revoked }),
     )
-    .map_err(|error| CredentialError::Io(format!("action log failed: {error}")))?;
+    .is_err();
     Ok(res)
 }
 

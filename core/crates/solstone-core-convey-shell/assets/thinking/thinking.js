@@ -225,6 +225,7 @@ window.SolViews.register('thinking', (() => {
       refreshGeneration: 0,
       notice: null,
       pendingNotice: null,
+      damaged: false,
       liveStatus: 'pending_status',
       lastRefreshAt: 0,
       isSigningIn: false,
@@ -1802,9 +1803,11 @@ window.SolViews.register('thinking', (() => {
       intent: `${method} ${url} ${intent}`,
       ...(first ? {
         first: async (end) => {
-          was = await window.SolWrites.page().read(addressOf(read), {fresh: true, scope: 'shell', noAuthRedirect: true}).catch(() => null);
+          let unread = null;
+          was = await window.SolWrites.page().read(addressOf(read), {fresh: true, scope: 'shell', noAuthRedirect: true})
+            .catch((err) => { unread = err; return null; });
           if (was) first(was);
-          else end({state: 'not_sent'});
+          else end({state: 'not_sent', error: unread});
         },
       } : {}),
       send: async () => {
@@ -3605,24 +3608,57 @@ window.SolViews.register('thinking', (() => {
     return window.JournalI18n.dateInSentence(date.toLocaleDateString(window.JournalI18n.formatLocale, {month: 'short', day: 'numeric'}));
   }
 
-  function buildNotice(key, { tone = '', owner = false, holdCard = false } = {}) {
+  // `unread` marks what a failed read of the status says, which holds until one succeeds.
+  function buildNotice(key, { tone = '', owner = false, holdCard = false, unread = false } = {}) {
     if (!key) return null;
     const chatgptText = copy.byo_setup?.chatgpt || {};
     let text = chatgptText[key] || '';
     if (['denied', 'expired', 'unfinished'].includes(key) && chatgptText.keep_failing) {
       text = text ? `${text} ${chatgptText.keep_failing}` : chatgptText.keep_failing;
     }
-    return { key, text, tone, owner, holdCard };
+    return { key, text, tone, owner, holdCard, unread };
   }
 
-  function setChatGptNotice(key, { tone = 'error', owner = false, holdCard = false } = {}) {
-    state.chatgpt.notice = buildNotice(key, { tone, owner, holdCard });
+  function setChatGptNotice(key, options = {}) {
+    state.chatgpt.notice = buildNotice(key, { tone: 'error', ...options });
   }
 
   // A failed change's notice, in the shared words when nobody knows how it ended.
   function setChatGptFailure(err, key, options) {
+    if ([err?.reasonCode, err?.answered].includes('store_unavailable')) {
+      setChatGptNotice('store_unavailable', options);
+      return;
+    }
     setChatGptNotice(key, options);
     if (err?.unsettled) state.chatgpt.notice.text = err.message;
+  }
+
+  // What the key store refused is told until a later read of the status succeeds.
+  function endStoreNoticeWithARead() {
+    if (state.chatgpt.notice?.key === 'store_unavailable') state.chatgpt.notice.unread = true;
+  }
+
+  // What the owner still has to know of a change that was saved.
+  function chatGptRemainder(reply) {
+    return [
+      reply?.revoked === false && 'revoke_unconfirmed',
+      reply?.saved_unlogged === true && 'saved_unlogged',
+    ].filter(Boolean);
+  }
+
+  const chatGptWords = (keys) => keys.map((key) => copy.byo_setup?.chatgpt?.[key] || '').filter(Boolean).join(' ');
+
+  function noteChatGptRemainder(reply, options) {
+    const keys = chatGptRemainder(reply);
+    if (!keys.length) return;
+    setChatGptNotice(keys[0], { owner: true, ...options });
+    state.chatgpt.notice.text = chatGptWords(keys);
+  }
+
+  // The key store that holds the sign-in can't be reached, so whether anybody
+  // is signed in isn't known.
+  function chatGptStoreDown() {
+    return state.providers.provider_status?.chatgpt?.reason_code === 'store_unavailable';
   }
 
   function clearChatGptNotice(force = false) {
@@ -3744,7 +3780,9 @@ window.SolViews.register('thinking', (() => {
       setHidden('chatgptGlanceStartOver', true);
       setHidden('chatgptGlancePickOther', true);
 
-      if (reasonCode === 'chatgpt_usage_limit') {
+      if (chatGptStoreDown()) {
+        setText('thinkingActiveDetail', chatgptText.store_unavailable || '');
+      } else if (reasonCode === 'chatgpt_usage_limit') {
         setText('thinkingActiveDetail', '');
         setHidden('chatgptGlanceUsage', false);
         setText('chatgptGlanceUsageLane', chatgptLabel);
@@ -4318,7 +4356,7 @@ window.SolViews.register('thinking', (() => {
     const chatgptReminder = chatgptText.reminder || window.JournalI18n.render('journal.window.thinking.copy.openai.will.see.the.parts.of');
     const chatgptPlanLabel = chatgptText.plan || window.JournalI18n.render('journal.window.thinking.copy.using.chatgpt.plan');
     const chatgptManageLink = chatgptText.manage_usage_link || window.JournalI18n.render('journal.window.thinking.copy.manage.usage.variant2');
-    const showLaneChatGptQuickstart = !chatgptSignedIn && !activeOtherByo && Boolean(chatgptContinueLabel);
+    const showLaneChatGptQuickstart = !chatgptSignedIn && !activeOtherByo && !chatGptStoreDown() && Boolean(chatgptContinueLabel);
     const showLaneChatGptPlan = activeChatGpt && state.providers.provider_status?.chatgpt?.configured === true;
     setHidden('byoLaneChatGptQuickstart', !showLaneChatGptQuickstart);
     if (showLaneChatGptQuickstart) {
@@ -4339,7 +4377,7 @@ window.SolViews.register('thinking', (() => {
       if (brain.byoKind === 'endpoint') {
         setText('byoLaneStatus', window.JournalI18n.render('journal.window.thinking.status.text.using.endpoint.manage'));
       } else if (brain.byoKind === 'chatgpt' || brain.provider === 'chatgpt') {
-        const isConfigured = state.providers.provider_status?.chatgpt?.configured === true;
+        const isConfigured = state.providers.provider_status?.chatgpt?.configured === true || chatGptStoreDown();
         setText('byoLaneStatus', isConfigured ? (copy.byo_setup?.chatgpt?.lane_signed_in || '') : (copy.byo_setup?.chatgpt?.lane_signed_out || ''));
       } else {
         setText('byoLaneStatus', window.JournalI18n.render('journal.window.thinking.keys.in.use.manage', [['provider_name', String(providerLabel(byoProvider))]]));
@@ -7215,13 +7253,19 @@ window.SolViews.register('thinking', (() => {
     if (statusResult.status === 'rejected') {
       const err = statusResult.reason;
       if (err?.reasonCode === 'storage_error') {
+        state.chatgpt.damaged = true;
         state.chatgpt.screen = 'card';
-        setChatGptNotice('storage', { tone: 'error', owner: false, holdCard: false });
+        setChatGptNotice('storage', { unread: true });
         renderAll();
         return;
       }
-      if (state.chatgpt.status && !state.chatgpt.notice?.owner) {
-        setChatGptNotice('status_failed', { tone: 'error' });
+      if (err?.reasonCode === 'store_unavailable') {
+        // Nobody is known to be signed out, so the view stays as it is.
+        if (!state.chatgpt.notice?.owner || state.chatgpt.notice.key === 'store_unavailable') {
+          setChatGptNotice('store_unavailable', { unread: true });
+        }
+      } else if (state.chatgpt.status && !state.chatgpt.notice?.owner) {
+        setChatGptNotice('status_failed', { unread: true });
       }
       renderAll();
       return;
@@ -7229,6 +7273,8 @@ window.SolViews.register('thinking', (() => {
 
     const status = statusResult.value;
     state.chatgpt.status = status;
+    state.chatgpt.damaged = false;
+    if (state.chatgpt.notice?.unread) clearChatGptNotice(true);
 
     if (state.chatgpt.screen === 'pending') {
       renderAll();
@@ -7339,6 +7385,7 @@ window.SolViews.register('thinking', (() => {
       await refreshChatGpt();
       if (state.chatgpt.status?.signed_in) {
         state.chatgpt.screen = 'panel';
+        noteChatGptRemainder(resp);
         loadChatGptModels().catch(() => {});
       }
       renderAll();
@@ -7374,6 +7421,7 @@ window.SolViews.register('thinking', (() => {
           'superseded',
           'busy',
           'storage',
+          'store_unavailable',
         ].includes(resp.reason)
       ) {
         setChatGptNotice('unfinished', { tone: 'error', holdCard: true });
@@ -7472,7 +7520,7 @@ window.SolViews.register('thinking', (() => {
         subject,
         kind: 'sign-in',
         repeatable: true,
-        refused: ['busy', 'storage_error', 'redirect_invalid'],
+        refused: ['busy', 'storage_error', 'store_unavailable', 'redirect_invalid'],
         reread: () => refreshChatGpt().catch(() => {}),
       });
     } catch (err) {
@@ -7542,9 +7590,11 @@ window.SolViews.register('thinking', (() => {
           const resp = await signOutOfChatGpt({ forget: true }, {
             subject: 'chatgpt-forget',
             kind: 'forget',
-            refused: ['busy'],
+            refused: ['busy', 'store_unavailable'],
             read: 'api/chatgpt/status',
-            first: () => {},
+            // A damaged sign-in has no status to read first, and any that comes
+            // after it shows that it was forgotten.
+            first: state.chatgpt.damaged ? null : () => {},
             // With nothing left to forget, the status can't show that it was.
             shown: (now, was) => !chatGptForgotten(was) && chatGptForgotten(now),
             line: 'chatgptCardStatus',
@@ -7561,20 +7611,17 @@ window.SolViews.register('thinking', (() => {
             },
           });
           if (!launchCurrent(launch)) { closeChatGptPopup(launch); return; }
-          if (resp && resp.revoked === false) {
-            state.chatgpt.pendingNotice = copy.byo_setup?.chatgpt?.revoke_unconfirmed || '';
-          }
+          state.chatgpt.pendingNotice = chatGptWords(chatGptRemainder(resp));
         } catch (err) {
           if (!launchCurrent(launch)) {
             closeChatGptPopup(launch);
             return;
           }
-          if (err?.reasonCode !== 'settings_saved_unlogged') {
-            closeChatGptPopup(launch);
-            setChatGptFailure(err, 'sign_out_failed', { tone: 'error', owner: true });
-            renderAll();
-            return;
-          }
+          closeChatGptPopup(launch);
+          setChatGptFailure(err, 'sign_out_failed', { tone: 'error', owner: true });
+          endStoreNoticeWithARead();
+          renderAll();
+          return;
         }
       }
 
@@ -7633,7 +7680,10 @@ window.SolViews.register('thinking', (() => {
       if ([err?.reasonCode, err?.answered].includes('busy')) {
         setChatGptNotice('busy', { tone: 'error', holdCard: true });
       } else if (err?.reasonCode === 'storage_error') {
+        state.chatgpt.damaged = true;
         setChatGptNotice('storage', { tone: 'error', holdCard: true });
+      } else if (err?.reasonCode === 'store_unavailable') {
+        setChatGptNotice('store_unavailable', { unread: true });
       } else {
         setChatGptNotice('sign_in_failed', { tone: 'error' });
       }
@@ -7728,6 +7778,7 @@ window.SolViews.register('thinking', (() => {
             if (input) input.value = '';
             state.chatgpt.screen = 'panel';
             clearChatGptNotice(true);
+            noteChatGptRemainder(response);
             loadChatGptModels().catch(() => {});
             renderAll();
           }
@@ -7741,6 +7792,8 @@ window.SolViews.register('thinking', (() => {
           'exchange_failed',
           'superseded',
           'storage',
+          'read_failed',
+          'store_unavailable',
         ];
         if (response && leavingReasons.includes(response.reason)) {
           stopChatGptPoll();
@@ -7748,7 +7801,7 @@ window.SolViews.register('thinking', (() => {
           state.chatgpt.attempt = null;
           state.chatgpt.pendingNotice = null;
           state.chatgpt.screen = 'card';
-          const key = response.reason === 'exchange_failed' ? 'unfinished' : response.reason;
+          const key = ['exchange_failed', 'read_failed'].includes(response.reason) ? 'unfinished' : response.reason;
           const holdCard = key !== 'superseded';
           setChatGptNotice(key, { tone: 'error', holdCard });
           await refreshChatGpt();
@@ -7798,36 +7851,32 @@ window.SolViews.register('thinking', (() => {
     state.chatgpt.pendingNotice = null;
 
     const finish = async (end) => {
-      let revokedUnconfirmed = false;
+      let resp = null;
       try {
-        const resp = await end;
+        resp = await end;
         if (!resp) return;
-        revokedUnconfirmed = resp.revoked === false;
       } catch (err) {
-        if (err?.reasonCode !== 'settings_saved_unlogged') {
-          // Still signed in, as far as anybody knows: the panel stays as it is.
-          setChatGptFailure(err, 'sign_out_failed', { tone: 'error', owner: true });
-          await refreshChatGpt();
-          if (state.chatgpt.status?.signed_in === false) {
-            clearChatGptNotice(true);
-            renderAll();
-          }
-          return;
+        // Still signed in, as far as anybody knows: the panel stays as it is.
+        setChatGptFailure(err, 'sign_out_failed', { tone: 'error', owner: true });
+        await refreshChatGpt();
+        endStoreNoticeWithARead();
+        if (state.chatgpt.status?.signed_in === false) {
+          clearChatGptNotice(true);
+          renderAll();
         }
+        return;
       }
       clearChatGptNotice(true);
       state.chatgpt.models = [];
       state.chatgpt.selectedModel = '';
       state.chatgpt.screen = 'card';
-      if (revokedUnconfirmed) {
-        setChatGptNotice('revoke_unconfirmed', { tone: 'error', owner: true, holdCard: true });
-      }
+      noteChatGptRemainder(resp, { holdCard: true });
       await refreshChatGpt();
     };
     await finish(signOutOfChatGpt({}, {
       subject: 'chatgpt-sign-out',
       kind: 'sign-out',
-      refused: ['busy', 'storage_error'],
+      refused: ['busy', 'storage_error', 'store_unavailable'],
       read: 'api/chatgpt/status',
       shown: (now) => now?.signed_in === false,
       line: 'chatgptModelStatus',
@@ -7876,8 +7925,9 @@ window.SolViews.register('thinking', (() => {
       } else if (code === 'not_eligible' || code === 'chatgpt_not_eligible') {
         state.chatgpt.screen = 'panel';
         setChatGptNotice('not_eligible', { tone: 'error', owner: true });
-      } else if (!state.chatgpt.notice?.owner) {
-        setChatGptNotice('models_failed', { tone: 'error' });
+      } else if (!state.chatgpt.notice?.owner && !state.chatgpt.notice?.unread) {
+        if (code === 'store_unavailable') setChatGptNotice('store_unavailable', { unread: true });
+        else setChatGptNotice('models_failed');
       }
     } finally {
       state.chatgpt.modelsLoading = false;

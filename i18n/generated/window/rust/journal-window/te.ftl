@@ -30781,6 +30781,8 @@ m6a6f75726e616c2e77696e646f772e7468696e6b696e672e636861746770742e7369676e6f75742
 
 m6a6f75726e616c2e77696e646f772e7468696e6b696e672e636861746770742e7369676e6f75742e636f6e6669726d2e7469746c65 = ChatGPT నుండి సైన్ అవుట్ చేయాలా?
 
+m6a6f75726e616c2e77696e646f772e7468696e6b696e672e636861746770742e73746f72652e756e617661696c61626c65 = your journal can't open its ChatGPT sign-in right now. reload this page to try again. if it keeps happening, check that the key store on your journal's computer, such as the keyring on linux, is running and unlocked.
+
 m6a6f75726e616c2e77696e646f772e7468696e6b696e672e636861746770742e747261696e696e67 = వ్యక్తిగత ChatGPT ప్లాన్‌లో, మీ జర్నల్ పంపేవాటిని OpenAI తన AI కి శిక్షణ ఇవ్వడానికి ఉపయోగించవచ్చు. { $controls_start }ChatGPT డేటా నియంత్రణలు{ $controls_end } లో "Improve the model for everyone" ను మీరు ఆఫ్ చేయవచ్చు; అయితే అది ఇలాంటి యాప్‌లకు వర్తిస్తుందో లేదో OpenAI చెప్పలేదు.
 
 m6a6f75726e616c2e77696e646f772e7468696e6b696e672e636861746770742e756e6c696e6b2e636f6e6669726d2e616374696f6e = ఖాతా లింక్ తీసివేయండి

@@ -15078,6 +15078,8 @@ journal.window.thinking.byo.clear.key.confirm.title = clear your { $provider } k
 
 journal.window.thinking.chatgpt.account.signed.in = signed in to ChatGPT as { $account_email }
 
+journal.window.thinking.chatgpt.store.unavailable = your journal can't open its ChatGPT sign-in right now. reload this page to try again. if it keeps happening, check that the key store on your journal's computer, such as the keyring on linux, is running and unlocked.
+
 journal.window.thinking.chatgpt.signout.confirm.action = sign out
 
 journal.window.thinking.chatgpt.signout.confirm.body = pauses thinking until you sign back in or choose another setup. your ChatGPT link stays ready to sign back in, and everything already in your journal stays untouched.

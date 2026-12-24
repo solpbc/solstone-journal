@@ -455,6 +455,10 @@ pub fn build_active_brain_fingerprint(
             };
             let identity = match solstone_core_chatgpt_auth::account_identity(journal_path) {
                 Ok(id) => id,
+                // The sign-in may be fine, so nothing is known, and nothing needs fixing.
+                Err(solstone_core_chatgpt_auth::CredentialError::StoreUnavailable) => {
+                    return Err(FingerprintError("probe_internal_error".to_owned()));
+                }
                 Err(_) => {
                     return Err(FingerprintError("configuration_invalid".to_owned()));
                 }

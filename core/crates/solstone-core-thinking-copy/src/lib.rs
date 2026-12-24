@@ -840,6 +840,16 @@ const THINKING_COPY_PAYLOAD: CopyValue = CopyValue::Object(&[
                         ),
                     ),
                     (
+                        "store_unavailable",
+                        CopyValue::String("journal.window.thinking.chatgpt.store.unavailable"),
+                    ),
+                    (
+                        "saved_unlogged",
+                        CopyValue::String(
+                            "journal.window.thinking.response.error.log.unconfirmed.status",
+                        ),
+                    ),
+                    (
                         "keep_failing",
                         CopyValue::String(
                             "journal.window.thinking.copy.if.it.keeps.failing.start.over",

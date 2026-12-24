@@ -24,7 +24,7 @@ pub(crate) static CHATGPT_ROUTES: tokio::sync::Mutex<()> = tokio::sync::Mutex::c
 
 const ATTEMPT_STATES: [&str; 4] = ["pending", "signed_in", "failed", "expired"];
 
-const CLOSED_REASONS: [&str; 12] = [
+const CLOSED_REASONS: [&str; 14] = [
     "signed_in",
     "denied",
     "callback_invalid",
@@ -35,6 +35,8 @@ const CLOSED_REASONS: [&str; 12] = [
     "superseded",
     "busy",
     "storage",
+    "read_failed",
+    "store_unavailable",
     "cancelled",
     "expired",
 ];
@@ -693,6 +695,148 @@ async fn chatgpt_routes_sign_in_through_an_app_caught_callback() {
             .listener
             .is_some()
     );
+    chatgpt::set_test_auth_base_url_override(None);
+    chatgpt::set_test_api_base_url_override(None);
+}
+
+/// Make the action log unwritable, or put it back.
+fn lose_action_log(root: &Path) {
+    let log = root.join("config/actions");
+    fs::rename(&log, root.join("actions-aside")).expect("log moves aside");
+    fs::write(log, b"").expect("log path is taken");
+}
+
+fn restore_action_log(root: &Path) {
+    let log = root.join("config/actions");
+    fs::remove_file(&log).expect("log path is freed");
+    fs::rename(root.join("actions-aside"), log).expect("log comes back");
+}
+
+/// The page, a pasted address and the browser's own return all hear the same outcome, with a
+/// saved change whose log line is lost told apart from a failure.
+#[tokio::test]
+async fn chatgpt_routes_report_a_lost_log_line_as_saved() {
+    let _routes = CHATGPT_ROUTES.lock().await;
+    let dir = temporary_journal();
+    let root = dir.path().to_path_buf();
+    let stub = Arc::new(Mutex::new(StubState::default()));
+    let base = start_stub(stub.clone());
+    chatgpt::set_test_auth_base_url_override(Some(base.clone()));
+    chatgpt::set_test_api_base_url_override(Some(base));
+    let mut api = Responses {
+        app: crate::router(root.clone()),
+        seen: Vec::new(),
+    };
+    let ended = json!({"state": "signed_in", "reason": "signed_in", "saved_unlogged": true});
+
+    for browser in [false, true] {
+        let (id, url) = api.begin().await;
+        let attempt = chatgpt::get_active_attempt().expect("pending attempt");
+        stub.lock().expect("stub state").nonce = attempt.nonce.clone();
+        let callback = format!(
+            "{}?code=ac_{browser}&scope=openid&state={}&client_id=oaiapp_test",
+            attempt.redirect_uri,
+            query_param(&url, "state")
+        );
+        lose_action_log(&root);
+        if browser {
+            let address = callback.strip_prefix("http://").expect("loopback address");
+            let (host, path) = address.split_once('/').expect("callback path");
+            let mut stream = TcpStream::connect(host).expect("the journal is listening");
+            write!(
+                stream,
+                "GET /{path} HTTP/1.1\r\nHost: {host}\r\nConnection: close\r\n\r\n"
+            )
+            .expect("callback sent");
+            let mut page = String::new();
+            stream.read_to_string(&mut page).expect("callback answered");
+            let mut status = api.attempt(&id).await;
+            for _ in 0..200 {
+                if status["state"] != "pending" {
+                    break;
+                }
+                tokio::time::sleep(std::time::Duration::from_millis(25)).await;
+                status = api.attempt(&id).await;
+            }
+            assert_eq!(status, ended);
+        } else {
+            let (status, body) = api
+                .call(
+                    "POST",
+                    &format!("/app/thinking/api/chatgpt/sign-in/{id}/finish"),
+                    Some(json!({ "redirect_url": callback })),
+                )
+                .await;
+            assert_eq!(status, StatusCode::OK);
+            assert_eq!(body, json!({"reason": "signed_in", "saved_unlogged": true}));
+            assert_eq!(api.attempt(&id).await, ended);
+        }
+        assert!(api.signed_in().await);
+        restore_action_log(&root);
+    }
+
+    lose_action_log(&root);
+    let (status, body) = api
+        .call(
+            "POST",
+            "/app/thinking/api/chatgpt/sign-out",
+            Some(json!({})),
+        )
+        .await;
+    assert_eq!(status, StatusCode::OK);
+    assert_eq!(body, json!({"revoked": true, "saved_unlogged": true}));
+    assert!(!api.signed_in().await);
+    chatgpt::set_test_auth_base_url_override(None);
+    chatgpt::set_test_api_base_url_override(None);
+}
+
+#[tokio::test]
+async fn chatgpt_routes_say_when_the_sign_in_store_is_down() {
+    let _routes = CHATGPT_ROUTES.lock().await;
+    let dir = temporary_journal();
+    let root = dir.path().to_path_buf();
+    let stub = Arc::new(Mutex::new(StubState::default()));
+    let base = start_stub(stub.clone());
+    chatgpt::set_test_auth_base_url_override(Some(base.clone()));
+    chatgpt::set_test_api_base_url_override(Some(base));
+    let mut api = Responses {
+        app: crate::router(root.clone()),
+        seen: Vec::new(),
+    };
+    chatgpt::write_test_credential(&root, true).expect("signed in");
+    let (id, url) = api.begin().await;
+    let attempt = chatgpt::get_active_attempt().expect("pending attempt");
+    let callback = format!(
+        "{}?code=ac_1&scope=openid&state={}&client_id=oaiapp_test",
+        attempt.redirect_uri,
+        query_param(&url, "state")
+    );
+    chatgpt::take_test_key_store_down(&root);
+
+    assert_eq!(api.finish_named(&id, &callback).await, "store_unavailable");
+    assert_eq!(
+        api.attempt(&id).await,
+        json!({"state": "failed", "reason": "store_unavailable"})
+    );
+    for (method, route, body) in [
+        ("GET", "status", None),
+        ("GET", "models", None),
+        ("POST", "sign-in", Some(json!({}))),
+        ("POST", "sign-out", Some(json!({}))),
+        ("POST", "sign-out", Some(json!({"forget": true}))),
+    ] {
+        let (status, answer) = api
+            .call(method, &format!("/app/thinking/api/chatgpt/{route}"), body)
+            .await;
+        // The page retries a 502, 503 or 504 as a journal that isn't answering.
+        assert_eq!(status, StatusCode::INTERNAL_SERVER_ERROR, "{route}");
+        assert_eq!(answer["reason_code"], "store_unavailable", "{route}");
+        assert!(!answer.to_string().contains(&*root.to_string_lossy()));
+    }
+    assert!(stub.lock().expect("stub state").requests.is_empty());
+
+    chatgpt::bring_test_key_store_back(&root);
+    assert!(api.signed_in().await);
     chatgpt::set_test_auth_base_url_override(None);
     chatgpt::set_test_api_base_url_override(None);
 }

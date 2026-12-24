@@ -16,8 +16,8 @@ use crate::exchange::TOKEN_PATH;
 use crate::overrides::auth_base_url;
 use crate::revoke::revoke_refresh_token;
 use crate::store::{
-    ChatGptSignInDoc, DIRECT_USE_SCOPE, LoadResult, Tokens, access_token_lock_options,
-    acquire_credential_lock, credential_lock_options, credential_path, load_credential_file,
+    ChatGptSignInDoc, DIRECT_USE_SCOPE, Tokens, access_token_lock_options, acquire_credential_lock,
+    credential_lock_options, credential_path, read_credential, require_key_store, save_change,
     save_credential_file,
 };
 use crate::transport::{ChatGptTransport, TransportError, UreqTransport};
@@ -69,6 +69,8 @@ impl ChatGptAuthManager {
             return Err(CredentialError::Storage(credential_path(&self.journal)));
         };
         let client_id = &registration.client_id;
+        // The refresh token works once, and the one it buys has to be saved.
+        require_key_store(&self.journal)?;
 
         let auth_base = auth_base_url();
         let token_url = format!("{auth_base}{TOKEN_PATH}");
@@ -217,9 +219,7 @@ impl ChatGptAuthManager {
 
                 if is_invalid_grant {
                     doc.tokens = None;
-                    if let Err(e) = save_credential_file(&self.journal, doc) {
-                        return Err(CredentialError::Io(e.to_string()));
-                    }
+                    save_change(&self.journal, doc)?;
                     return Err(CredentialError::SignInRequired);
                 }
 
@@ -228,9 +228,7 @@ impl ChatGptAuthManager {
                     if let Some(reg) = &mut doc.registration {
                         reg.client_refused = true;
                     }
-                    if let Err(e) = save_credential_file(&self.journal, doc) {
-                        return Err(CredentialError::Io(e.to_string()));
-                    }
+                    save_change(&self.journal, doc)?;
                     return Err(CredentialError::SignInRequired);
                 }
 
@@ -257,25 +255,16 @@ impl ChatGptCredential for ChatGptAuthManager {
         let now = Self::now_secs();
 
         // 1. Lock-free read
-        match load_credential_file(&self.journal) {
-            LoadResult::Present(doc) => {
-                if let Some(tokens) = &doc.tokens {
-                    if Self::is_token_valid(tokens, now) {
-                        return Ok(tokens.access_token.clone());
-                    }
-                } else {
-                    return Err(CredentialError::SignInRequired);
-                }
-            }
-            LoadResult::Absent => return Err(CredentialError::SignInRequired),
-            LoadResult::Unreadable => {
-                return Err(CredentialError::Storage(credential_path(&self.journal)));
-            }
+        let tokens = read_credential(&self.journal)?
+            .and_then(|doc| doc.tokens)
+            .ok_or(CredentialError::SignInRequired)?;
+        if Self::is_token_valid(&tokens, now) {
+            return Ok(tokens.access_token);
         }
 
         // Lock-free check determined refresh is needed
         #[cfg(any(test, feature = "test-hooks"))]
-        crate::test_support::record_refresh_marker_if_configured();
+        crate::test_support::before_refresh_lock();
 
         // 2. Acquire lock
         let _lock = acquire_credential_lock(&self.journal, access_token_lock_options()).map_err(
@@ -286,13 +275,7 @@ impl ChatGptCredential for ChatGptAuthManager {
         )?;
 
         // 3. Re-read under lock
-        let mut doc = match load_credential_file(&self.journal) {
-            LoadResult::Present(doc) => doc,
-            LoadResult::Absent => return Err(CredentialError::SignInRequired),
-            LoadResult::Unreadable => {
-                return Err(CredentialError::Storage(credential_path(&self.journal)));
-            }
-        };
+        let mut doc = read_credential(&self.journal)?.ok_or(CredentialError::SignInRequired)?;
 
         let now = Self::now_secs();
         if let Some(tokens) = &doc.tokens {
@@ -337,13 +320,7 @@ impl ChatGptCredential for ChatGptAuthManager {
             },
         )?;
 
-        let mut doc = match load_credential_file(&self.journal) {
-            LoadResult::Present(doc) => doc,
-            LoadResult::Absent => return Err(CredentialError::SignInRequired),
-            LoadResult::Unreadable => {
-                return Err(CredentialError::Storage(credential_path(&self.journal)));
-            }
-        };
+        let mut doc = read_credential(&self.journal)?.ok_or(CredentialError::SignInRequired)?;
 
         let now = Self::now_secs();
         if let Some(tokens) = &doc.tokens {
@@ -387,21 +364,15 @@ impl ChatGptCredential for ChatGptAuthManager {
             },
         )?;
 
-        let mut doc = match load_credential_file(&self.journal) {
-            LoadResult::Present(doc) => doc,
-            LoadResult::Absent => return Ok(()),
-            LoadResult::Unreadable => {
-                return Err(CredentialError::Storage(credential_path(&self.journal)));
-            }
+        let Some(mut doc) = read_credential(&self.journal)? else {
+            return Ok(());
         };
 
         if let Some(tokens) = &doc.tokens
             && tokens.access_token == rejected
         {
             doc.tokens = None;
-            if let Err(e) = save_credential_file(&self.journal, &doc) {
-                return Err(CredentialError::Io(e.to_string()));
-            }
+            save_change(&self.journal, &doc)?;
         }
 
         Ok(())
@@ -411,7 +382,7 @@ impl ChatGptCredential for ChatGptAuthManager {
 #[cfg(test)]
 mod tests {
     use super::*;
-    use crate::store::{ChatGptSignInDoc, Registration, Tokens};
+    use crate::store::{ChatGptSignInDoc, LoadResult, Registration, Tokens, load_credential_file};
     use crate::transport::{HttpResponse, TransportError};
     use std::sync::Mutex;
 

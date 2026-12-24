@@ -481,6 +481,7 @@ async function main() {
   make('chatgptGlanceReminder');
   make('chatgptGlanceContinue');
   make('chatgptGlanceContinueLabel');
+  make('byoLaneChatGptQuickstart');
   make('chatgptGlanceUsage');
   make('chatgptGlanceUsageLane');
   make('chatgptGlanceUsageTitle');
@@ -2454,6 +2455,8 @@ async function main() {
         superseded: 'SENTINEL_SUPERSEDED',
         busy: 'SENTINEL_BUSY',
         storage: 'SENTINEL_STORAGE',
+        store_unavailable: 'SENTINEL_STORE_UNAVAILABLE',
+        saved_unlogged: 'SENTINEL_SAVED_UNLOGGED',
         models_failed: 'SENTINEL_MODELS_FAILED',
         signed_out: 'SENTINEL_SIGNED_OUT',
         model_not_found: 'SENTINEL_MODEL_NOT_FOUND',
@@ -3095,7 +3098,7 @@ async function main() {
       assert.ok(nodes.get('chatgptCardStatus').textContent.includes('SENTINEL_KEEP_FAILING'), `keep_failing sentinel included for ${key}`);
     }
   }
-  const noStartOverNoticeKeys = ['superseded', 'busy', 'sign_in_failed', 'status_failed', 'signed_out', 'popup_blocked', 'save_refused'];
+  const noStartOverNoticeKeys = ['superseded', 'busy', 'store_unavailable', 'sign_in_failed', 'status_failed', 'signed_out', 'popup_blocked', 'save_refused'];
   for (const key of noStartOverNoticeKeys) {
     thinking.setChatGptNotice(key, { tone: 'error', holdCard: false });
     thinking.renderAll();
@@ -3413,6 +3416,156 @@ async function main() {
   assert.strictEqual(nodes.get('chatgptCardContinue').hidden, false);
   assert.strictEqual(nodes.get('chatgptCardStartOver').hidden, true);
 
+  // d) the key store is down: the view stays, nobody is called signed out, and one request asks.
+  const refuse = (reasonCode) => () => Promise.reject(Object.assign(new Error(reasonCode), { status: 500, reasonCode }));
+  const answerProviders = () => providerResponses.push(() => Promise.resolve(thinking.state.providers));
+  const refreshed = async (handler) => {
+    chatgptResponses.push(handler);
+    answerProviders();
+    await thinking.refreshChatGpt();
+    await settle();
+    assert.strictEqual(chatgptResponses.length, 0);
+  };
+  for (const [status, screen, line] of [
+    [null, 'card', 'chatgptCardStatus'],
+    [{ signed_in: false }, 'card', 'chatgptCardStatus'],
+    [{ signed_in: true, email: 'owner@example.com' }, 'panel', 'chatgptModelStatus'],
+  ]) {
+    Object.assign(thinking.state.chatgpt, { status, screen, notice: null });
+    const asked = apiCalls.length;
+    await refreshed(refuse('store_unavailable'));
+    assert.strictEqual(apiCalls.slice(asked).filter((call) => call.url.endsWith('/chatgpt/status')).length, 1);
+    assert.strictEqual(thinking.state.chatgpt.screen, screen);
+    assert.strictEqual(nodes.get(line).textContent, 'SENTINEL_STORE_UNAVAILABLE');
+    assert.strictEqual(nodes.get('chatgptCardStartOver').hidden, true);
+  }
+  // The next good read takes the notice away, whatever it says.
+  await refreshed(() => Promise.resolve({ signed_in: true, email: 'owner@example.com' }));
+  assert.strictEqual(thinking.state.chatgpt.notice, null);
+  Object.assign(thinking.state.chatgpt, { status: null, screen: 'card' });
+  await refreshed(refuse('store_unavailable'));
+  await refreshed(() => Promise.resolve({ signed_in: false }));
+  assert.strictEqual(thinking.state.chatgpt.notice, null);
+  // Being signed out is what a good read says, so another one leaves it.
+  thinking.state.chatgpt.screen = 'panel';
+  await refreshed(() => Promise.resolve({ signed_in: false }));
+  await refreshed(() => Promise.resolve({ signed_in: false }));
+  assert.strictEqual(nodes.get('chatgptCardStatus').textContent, 'SENTINEL_SIGNED_OUT');
+
+  // e) the models can't be read either, and don't cover it
+  Object.assign(thinking.state.chatgpt, { status: { signed_in: true }, screen: 'panel', notice: null });
+  chatgptResponses.push(refuse('store_unavailable'), refuse('store_unavailable'));
+  answerProviders();
+  await thinking.loadChatGptModels();
+  assert.strictEqual(nodes.get('chatgptModelStatus').textContent, 'SENTINEL_STORE_UNAVAILABLE');
+
+  // A sign-in from before they were sealed can still be read, and its models can't.
+  thinking.state.chatgpt.notice = null;
+  chatgptResponses.push(refuse('store_unavailable'), () => Promise.resolve({ signed_in: true }));
+  answerProviders();
+  await thinking.loadChatGptModels();
+  assert.strictEqual(nodes.get('chatgptModelStatus').textContent, 'SENTINEL_STORE_UNAVAILABLE');
+
+  // f) a sign-in that can't begin
+  Object.assign(thinking.state.chatgpt, { status: { signed_in: false }, screen: 'card', notice: null });
+  chatgptResponses.push(refuse('store_unavailable'));
+  await thinking.startChatGptSignIn({ startOver: false });
+  assert.strictEqual(nodes.get('chatgptCardStatus').textContent, 'SENTINEL_STORE_UNAVAILABLE');
+  assert.strictEqual(nodes.get('chatgptCardStartOver').hidden, true);
+
+  // g) a sign-in that can't end, heard by the poll and by a pasted address
+  for (const [reason, notice] of [
+    ['store_unavailable', 'SENTINEL_STORE_UNAVAILABLE'],
+    ['read_failed', 'SENTINEL_UNFINISHED SENTINEL_KEEP_FAILING'],
+  ]) {
+    for (const pasted of [false, true]) {
+      thinking.stopChatGptPoll();
+      Object.assign(thinking.state.chatgpt, { status: { signed_in: false }, screen: 'pending', notice: null, attempt: { id: `attempt_${reason}`, authorizeUrl: 'https://auth.openai.com/a' } });
+      chatgptResponses.push(() => Promise.resolve(pasted ? { reason } : { state: 'failed', reason }));
+      chatgptResponses.push(() => Promise.resolve({ signed_in: false }));
+      answerProviders();
+      if (pasted) {
+        nodes.get('chatgptRedirectUrl').value = `localhost:4040/callback?code=${reason}&state=xyz`;
+        await thinking.finishChatGptSignIn();
+      } else {
+        await thinking.pollChatGptAttempt(`attempt_${reason}`, thinking.state.chatgpt.pollToken);
+      }
+      await settle();
+      assert.strictEqual(thinking.state.chatgpt.screen, 'card');
+      assert.strictEqual(nodes.get('chatgptCardStatus').textContent, notice);
+      assert.strictEqual(nodes.get('chatgptCardStartOver').hidden, reason === 'store_unavailable');
+    }
+  }
+
+  // h) signing out and starting over are refused, and say why
+  Object.assign(thinking.state.chatgpt, { status: { signed_in: true }, screen: 'panel', notice: null });
+  chatgptResponses.push(refuse('store_unavailable'), refuse('store_unavailable'));
+  answerProviders();
+  await thinking.signOutChatGpt();
+  assert.strictEqual(thinking.state.chatgpt.screen, 'panel');
+  assert.strictEqual(nodes.get('chatgptModelStatus').textContent, 'SENTINEL_STORE_UNAVAILABLE');
+  await refreshed(() => Promise.resolve({ signed_in: true }));
+  assert.strictEqual(thinking.state.chatgpt.notice, null, 'and it goes once the store is back');
+  // The same, where the status can be read all along: the read that follows leaves it.
+  chatgptResponses.push(refuse('store_unavailable'), () => Promise.resolve({ signed_in: true }));
+  answerProviders();
+  await thinking.signOutChatGpt();
+  assert.strictEqual(nodes.get('chatgptModelStatus').textContent, 'SENTINEL_STORE_UNAVAILABLE');
+  await refreshed(() => Promise.resolve({ signed_in: true }));
+  assert.strictEqual(thinking.state.chatgpt.notice, null);
+  for (const answers of [
+    [refuse('store_unavailable')],
+    [() => Promise.resolve({ signed_in: true }), refuse('store_unavailable')],
+  ]) {
+    openedWindows.length = 0;
+    Object.assign(thinking.state.chatgpt, { status: { signed_in: false }, screen: 'card', notice: null });
+    chatgptResponses.push(...answers);
+    await thinking.startChatGptSignIn({ startOver: true });
+    assert.strictEqual(chatgptResponses.length, 0);
+    assert.strictEqual(openedWindows[0].closed, true);
+    assert.strictEqual(nodes.get('chatgptCardStatus').textContent, 'SENTINEL_STORE_UNAVAILABLE');
+    await refreshed(() => Promise.resolve({ signed_in: true }));
+    assert.strictEqual(thinking.state.chatgpt.notice, null);
+  }
+
+  // i) the "right now" line and the lane say it too, with nothing to sign in to
+  const providersBefore = thinking.state.providers;
+  thinking.state.providers = {
+    ...providersBefore,
+    active: { provider: 'chatgpt', model: 'gpt-test' },
+    active_lane: { lane: 'byo', provider: 'chatgpt', model: 'gpt-test' },
+    provider_status: { chatgpt: { configured: false, reason_code: 'store_unavailable' } },
+    brain: { state: 'unknown', reason_code: 'probe_internal_error', reason_text: 'x', identity: { provider: 'chatgpt' } },
+  };
+  Object.assign(thinking.state.chatgpt, { status: null, screen: 'card', notice: null });
+  thinking.renderAll();
+  assert.strictEqual(nodes.get('thinkingActiveDetail').textContent, 'SENTINEL_STORE_UNAVAILABLE');
+  assert.strictEqual(nodes.get('chatgptGlanceContinue').hidden, true);
+  assert.strictEqual(nodes.get('byoLaneStatus').textContent, 'SENTINEL_LANE_SIGNED_IN');
+  assert.strictEqual(nodes.get('byoLaneChatGptQuickstart').hidden, true);
+  thinking.state.providers = providersBefore;
+
+  // j) a damaged sign-in can be started over, though its status can't be read
+  Object.assign(thinking.state.chatgpt, { status: null, screen: 'card', notice: null });
+  await refreshed(refuse('storage_error'));
+  const damagedPoll = deferred();
+  chatgptResponses.push((url, options) => {
+    assert.strictEqual(url, '/app/thinking/api/chatgpt/sign-out');
+    assert.strictEqual(options.body, JSON.stringify({ forget: true }));
+    return Promise.resolve({ revoked: false });
+  });
+  chatgptResponses.push((url) => {
+    assert.strictEqual(url, '/app/thinking/api/chatgpt/sign-in');
+    return Promise.resolve({ attempt_id: 'attempt_damaged', authorize_url: 'https://auth.openai.com/oauth/authorize?damaged=1' });
+  });
+  chatgptResponses.push(() => damagedPoll.promise);
+  await thinking.startChatGptSignIn({ startOver: true });
+  assert.strictEqual(thinking.state.chatgpt.screen, 'pending');
+  thinking.stopChatGptPoll();
+  damagedPoll.resolve({ state: 'pending' });
+  await settle();
+  Object.assign(thinking.state.chatgpt, { attempt: null, notice: null, pendingNotice: null });
+
   // 36. Refresh to signed_in: false while panel showing -> card + SENTINEL_SIGNED_OUT; while pending does not leave pending
   thinking.state.chatgpt.screen = 'panel';
   thinking.state.chatgpt.notice = null;
@@ -3473,7 +3626,7 @@ async function main() {
   assert.strictEqual(nodes.get('chatgptCardContinue').hidden, false);
   assert.strictEqual(nodes.get('chatgptCardManage').hidden, true);
 
-  // 40. settings_saved_unlogged on PUT, on sign-out, and on start-over forget:
+  // 40. Saved, but not logged: the model, a sign-out, a start-over and a sign-in:
   // a) PUT
   thinking.state.chatgpt.selectedModel = 'beta-model';
   providerResponses.push(() => Promise.reject(Object.assign(new Error('Unlogged'), { status: 500, reasonCode: 'settings_saved_unlogged' })));
@@ -3484,16 +3637,23 @@ async function main() {
   assert.strictEqual(thinking.state.chatgpt.screen, 'panel');
 
   // b) sign-out unlogged
-  chatgptResponses.push(() => Promise.reject(Object.assign(new Error('Unlogged'), { status: 500, reasonCode: 'settings_saved_unlogged' })));
-  chatgptResponses.push(() => Promise.resolve({ signed_in: false }));
-  providerResponses.push(() => Promise.resolve(thinking.state.providers));
-  await thinking.signOutChatGpt({ forget: false });
-  assert.strictEqual(nodes.get('chatgptCardStatus').textContent, '');
+  for (const [revoked, says] of [
+    [true, 'SENTINEL_SAVED_UNLOGGED'],
+    [false, 'SENTINEL_REVOKE_UNCONFIRMED SENTINEL_SAVED_UNLOGGED'],
+  ]) {
+    Object.assign(thinking.state.chatgpt, { status: { signed_in: true }, screen: 'panel' });
+    chatgptResponses.push(() => Promise.resolve({ revoked, saved_unlogged: true }));
+    chatgptResponses.push(() => Promise.resolve({ signed_in: false }));
+    providerResponses.push(() => Promise.resolve(thinking.state.providers));
+    await thinking.signOutChatGpt({ forget: false });
+    assert.strictEqual(thinking.state.chatgpt.screen, 'card');
+    assert.strictEqual(nodes.get('chatgptCardStatus').textContent, says);
+  }
 
   // c) start-over forget unlogged continues into sign-in
   openedWindows.length = 0;
   chatgptResponses.push(() => Promise.resolve({ signed_in: true }));
-  chatgptResponses.push(() => Promise.reject(Object.assign(new Error('Unlogged'), { status: 500, reasonCode: 'settings_saved_unlogged' })));
+  chatgptResponses.push(() => Promise.resolve({ revoked: true, saved_unlogged: true }));
   chatgptResponses.push(() => Promise.resolve({ attempt_id: 'attempt_unlogged_forget', authorize_url: 'https://auth.openai.com/oauth/authorize?unlogged=1' }));
   const unloggedPollDeferred = deferred();
   chatgptResponses.push(() => unloggedPollDeferred.promise);
@@ -3501,9 +3661,32 @@ async function main() {
   assert.strictEqual(openedWindows.length, 1);
   assert.strictEqual(openedWindows[0].closed, false);
   assert.strictEqual(thinking.state.chatgpt.screen, 'pending');
+  assert.strictEqual(nodes.get('chatgptPendingNotice').textContent, 'SENTINEL_SAVED_UNLOGGED');
   thinking.stopChatGptPoll();
   unloggedPollDeferred.resolve({ state: 'pending' });
   await settle();
+
+  // d) a sign-in, heard by the poll and by a pasted address
+  for (const pasted of [false, true]) {
+    thinking.stopChatGptPoll();
+    Object.assign(thinking.state.chatgpt, { status: { signed_in: false }, screen: 'pending', notice: null, attempt: { id: 'attempt_unlogged', authorizeUrl: 'https://auth.openai.com/a' } });
+    chatgptResponses.push(() => Promise.resolve(pasted
+      ? { reason: 'signed_in', saved_unlogged: true }
+      : { state: 'signed_in', reason: 'signed_in', saved_unlogged: true }));
+    chatgptResponses.push(() => Promise.resolve({ signed_in: true, email: 'owner@example.com' }));
+    providerResponses.push(() => Promise.resolve(thinking.state.providers));
+    chatgptResponses.push(() => Promise.resolve({ models: [{ slug: 'beta-model', display_name: 'Beta Model' }] }));
+    if (pasted) {
+      nodes.get('chatgptRedirectUrl').value = 'localhost:4040/callback?code=unlogged&state=xyz';
+      await thinking.finishChatGptSignIn();
+    } else {
+      await thinking.pollChatGptAttempt('attempt_unlogged', thinking.state.chatgpt.pollToken);
+    }
+    await settle();
+    assert.strictEqual(thinking.state.chatgpt.screen, 'panel');
+    assert.strictEqual(nodes.get('chatgptModelStatus').textContent, 'SENTINEL_SAVED_UNLOGGED');
+  }
+  thinking.state.chatgpt.notice = null;
 
   // 41. Glance with checking state (!== 'ready') + configured: true -> detail is SENTINEL_CHATGPT_LABEL: plus reason_text
   thinking.state.providers.provider_status.chatgpt.configured = true;

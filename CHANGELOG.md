@@ -194,6 +194,9 @@ Format adapted from [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 - if one offloaded recording couldn't be read from your backup, restoring your older originals stopped there, and everything after it stayed in your backup, however often you tried. now, when you restore again, your journal goes on with the rest. it says how many files it couldn't read and what to do, and on the backup view, "technical details" names them and shows the backup tool's own error.
 - on windows, a backup made while you were restoring older originals couldn't include the ones that were already back. now it does.
 - if a restore brought some older originals back and then couldn't read one that 2.0.41 or earlier had offloaded, your journal couldn't delete, restore or offload anything until it restarted. now it can.
+- if your journal started before the linux keyring on its computer was unlocked, the thinking view could say that your ChatGPT sign-in couldn't be read, and tell you to start over. now it says that your journal can't open the sign-in right now, and starting over changes nothing while it can't.
+- if you signed in or out of ChatGPT and your journal couldn't confirm its log entry, it could say that the sign-in or sign-out had failed. now it says that your change was saved, and that it couldn't confirm the log entry.
+- on linux, after a restart, your journal could say that a saved sign-in had only your operating system's protection when it was sealed with a key built into the computer. now it says which one it is.
 
 ## [2.0.119] - 2026-12-23
 

@@ -1,0 +1,16 @@
+{
+  "description": "Terminal warning after a sign-in or sign-out that worked.",
+  "context": "Native thinking command, printed after the line that says the owner signed in to or out of ChatGPT. The change is the sign-in or sign-out. The log is the journal's own record of changes, and the entry may be there or not.",
+  "bundles": [
+    "journal-cli"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "cdf319276d61eaab6e995276e991d6aba769c9308aa72ef02e4232bbe45cc929",
+  "max_length": 120,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-cli"
+  ]
+}

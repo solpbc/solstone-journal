@@ -11,6 +11,8 @@ use std::time::Duration;
 use serde::{Deserialize, Serialize};
 use solstone_core_journal_io::{AtomicWriteError, FileLock, LockError, LockOptions, hold_lock};
 
+use crate::credential::CredentialError;
+
 pub const CREDENTIAL_FILE: &str = "config/chatgpt-sign-in.json";
 pub const DIRECT_USE_SCOPE: &str = "chatgpt.tokens.use.direct";
 pub const DEFAULT_LOCK_TIMEOUT: Duration = Duration::from_secs(45);
@@ -192,14 +194,24 @@ pub fn acquire_credential_lock(
 pub enum LoadResult {
     Present(ChatGptSignInDoc),
     Absent,
+    /// Damaged: its key won't open on this computer, or its contents are no
+    /// sign-in. Trying again won't help.
     Unreadable,
+    /// The file itself couldn't be read, which may pass.
+    ReadFailed(String),
+    /// The key store can't be reached right now. The sign-in may be fine.
+    Unavailable,
 }
 
 pub fn load_credential_file(journal: &Path) -> LoadResult {
+    use solstone_core_sign_in_custody::Loaded;
+
     let bytes = match solstone_core_sign_in_custody::load(journal, CREDENTIAL_FILE) {
-        Ok(solstone_core_sign_in_custody::Loaded::Present(bytes)) => bytes,
-        Ok(solstone_core_sign_in_custody::Loaded::Absent) => return LoadResult::Absent,
-        Ok(_) | Err(_) => return LoadResult::Unreadable,
+        Ok(Loaded::Present(bytes)) => bytes,
+        Ok(Loaded::Absent) => return LoadResult::Absent,
+        Ok(Loaded::Unopenable) => return LoadResult::Unreadable,
+        Ok(Loaded::Unavailable) => return LoadResult::Unavailable,
+        Err(error) => return LoadResult::ReadFailed(format!("{CREDENTIAL_FILE}: {error}")),
     };
     let Ok(doc) = serde_json::from_slice::<ChatGptSignInDoc>(&bytes) else {
         return LoadResult::Unreadable;
@@ -208,6 +220,40 @@ pub fn load_credential_file(journal: &Path) -> LoadResult {
         return LoadResult::Unreadable;
     }
     LoadResult::Present(doc)
+}
+
+/// The saved sign-in, or `None` when there is none.
+pub(crate) fn read_credential(journal: &Path) -> Result<Option<ChatGptSignInDoc>, CredentialError> {
+    match load_credential_file(journal) {
+        LoadResult::Present(doc) => Ok(Some(doc)),
+        LoadResult::Absent => Ok(None),
+        LoadResult::Unreadable => Err(CredentialError::Storage(credential_path(journal))),
+        LoadResult::ReadFailed(detail) => Err(CredentialError::Io(detail)),
+        LoadResult::Unavailable => Err(CredentialError::StoreUnavailable),
+    }
+}
+
+/// Refuse while a changed sign-in couldn't be saved. A sign-in from before they
+/// were sealed can be read while the key store is down, so this is asked before
+/// a refresh token or a code is spent, or the file is moved.
+pub(crate) fn require_key_store(journal: &Path) -> Result<(), CredentialError> {
+    if solstone_core_sign_in_custody::status(journal).saved_key_unavailable {
+        return Err(CredentialError::StoreUnavailable);
+    }
+    Ok(())
+}
+
+/// Save a changed sign-in, telling a key store that is down from other failures.
+pub(crate) fn save_change(journal: &Path, doc: &ChatGptSignInDoc) -> Result<(), CredentialError> {
+    #[cfg(any(test, feature = "test-hooks"))]
+    if crate::test_support::take_fail_next_change() {
+        return Err(CredentialError::Io("no space left".to_string()));
+    }
+    save_credential_file(journal, doc).map_err(|error| {
+        require_key_store(journal)
+            .err()
+            .unwrap_or_else(|| CredentialError::Io(error.to_string()))
+    })
 }
 
 /// Persist the sign-in through the sign-in store (sealed under the journal's
@@ -236,6 +282,15 @@ pub fn rotate_unreadable_credential_file(
     let dest = journal.join(format!("config/chatgpt-sign-in.json.unreadable-{now}"));
     fs::rename(&path, &dest)?;
     Ok(Some(dest))
+}
+
+/// Put a file moved aside by [`rotate_unreadable_credential_file`] back, unless
+/// a newer sign-in has taken its place. The caller still holds the credential lock.
+pub(crate) fn restore_rotated_credential_file(journal: &Path, moved: &Path) {
+    let path = credential_path(journal);
+    if !path.exists() {
+        let _ = fs::rename(moved, path);
+    }
 }
 
 #[cfg(test)]

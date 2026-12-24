@@ -362,7 +362,7 @@ pub(crate) fn begin_attempt_elsewhere(journal: &Path) -> SignInAttempt {
             save_credential_file(journal, &doc).expect("initial file saves");
             doc
         }
-        LoadResult::Unreadable => panic!("credential file unreadable"),
+        other => panic!("credential file not usable: {other:?}"),
     };
     let params = build_authorize_params(
         &auth_base_url(),
@@ -1239,6 +1239,7 @@ fn pending() -> AttemptStatus {
     AttemptStatus {
         state: AttemptState::Pending,
         reason: None,
+        saved_unlogged: false,
     }
 }
 
@@ -1246,6 +1247,7 @@ fn ended(state: AttemptState, reason: ClosedOutcome) -> AttemptStatus {
     AttemptStatus {
         state,
         reason: Some(reason),
+        saved_unlogged: false,
     }
 }
 

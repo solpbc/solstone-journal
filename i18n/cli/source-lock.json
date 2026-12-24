@@ -160628,6 +160628,13 @@
       ]
     },
     {
+      "id": "journal.cli.host.thinking.credential.chatgpt.store.unavailable",
+      "source": "79909fa93e229dd8f205f7eb2aced31a4287a773216ffaca5be22c35953ae760",
+      "contract": "8a5ccf516e1ddd1e6845a51578bf3090e7732eef71f84117434e952b20202586",
+      "protected": "ce03d5b61bae51ea14390605bcd2b9004c097a6aa8ed80e8a9b7acb604ab823c",
+      "locales": []
+    },
+    {
       "id": "journal.cli.host.thinking.credential.chatgpt.token.grant.was.received",
       "source": "27aeae2e3f813235addf671f4a8507bf0f7a1f66540d5f06812cdbd98fa559b6",
       "contract": "8a5ccf516e1ddd1e6845a51578bf3090e7732eef71f84117434e952b20202586",
@@ -161070,6 +161077,13 @@
           "protected": "1c7a64377a47ee563e583179e98c8f9f1c956ba804ff49a3719ce1e60dae502a"
         }
       ]
+    },
+    {
+      "id": "journal.cli.host.thinking.run.chatgpt.saved.unlogged",
+      "source": "cdf319276d61eaab6e995276e991d6aba769c9308aa72ef02e4232bbe45cc929",
+      "contract": "8a5ccf516e1ddd1e6845a51578bf3090e7732eef71f84117434e952b20202586",
+      "protected": "af5570f5a1810b7af78caf4bc70a660f0df51e42baf91d4de5b2328de0e83dfc",
+      "locales": []
     },
     {
       "id": "journal.cli.host.thinking.run.chatgpt.sign.in.account.mismatch.run.thinking.chatgpt",

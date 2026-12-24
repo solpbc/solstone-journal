@@ -147,28 +147,7 @@ pub fn payload_at_with_speech_readiness(
         let ready = configured;
         status.insert(provider.to_owned(), json!({"provider":provider,"configured":configured,"generate_ready":ready,"issues":if configured { Vec::<String>::new() } else { vec![format!("{env_key} not set")] }}));
     }
-    let chatgpt_status = solstone_core_chatgpt_auth::get_status(journal);
-    let chatgpt_configured = chatgpt_status
-        .as_ref()
-        .map(|s| s.signed_in)
-        .unwrap_or(false);
-    let chatgpt_model_chosen = owner_model_for(config, "chatgpt").is_some();
-    let chatgpt_ready = chatgpt_configured && chatgpt_model_chosen;
-    let mut chatgpt_issues = Vec::new();
-    if !chatgpt_configured {
-        chatgpt_issues.push("sign in to ChatGPT required".to_string());
-    } else if !chatgpt_model_chosen {
-        chatgpt_issues.push("no model chosen".to_string());
-    }
-    status.insert(
-        "chatgpt".to_owned(),
-        json!({
-            "provider": "chatgpt",
-            "configured": chatgpt_configured,
-            "generate_ready": chatgpt_ready,
-            "issues": chatgpt_issues,
-        }),
-    );
+    status.insert("chatgpt".to_owned(), chatgpt_status(journal, config));
     status.insert("local".to_owned(), local_status.clone());
     let endpoint_view = match endpoint {
         LocalEndpointResolution::Bundled => {
@@ -1425,6 +1404,36 @@ pub fn resolve_provider_update_with<M: crate::chatgpt::ChatGptModelSource>(
     })
 }
 
+/// Whether ChatGPT can be used. A sign-in that can't be checked right now isn't called signed out.
+fn chatgpt_status(journal: &Path, config: &Map<String, Value>) -> Value {
+    use solstone_core_chatgpt_auth::{ClosedOutcome, CredentialError};
+
+    let signed_in = solstone_core_chatgpt_auth::get_status(journal).map(|status| status.signed_in);
+    let configured = matches!(signed_in, Ok(true));
+    let model_chosen = owner_model_for(config, "chatgpt").is_some();
+    let issue = match &signed_in {
+        Ok(true) if model_chosen => None,
+        Ok(true) => Some("no model chosen".to_owned()),
+        Ok(false) => Some("sign in to ChatGPT required".to_owned()),
+        Err(error @ CredentialError::StoreUnavailable) => Some(error.to_string()),
+        Err(CredentialError::Storage(_)) => Some(
+            "ChatGPT sign-in can't be read: on your journal's computer, run 'solstone journal thinking chatgpt sign-out --forget'"
+                .to_owned(),
+        ),
+        Err(_) => Some("couldn't check the ChatGPT sign-in: try again".to_owned()),
+    };
+    let mut status = json!({
+        "provider": "chatgpt",
+        "configured": configured,
+        "generate_ready": configured && model_chosen,
+        "issues": issue.into_iter().collect::<Vec<_>>(),
+    });
+    if matches!(signed_in, Err(CredentialError::StoreUnavailable)) {
+        status["reason_code"] = json!(ClosedOutcome::StoreUnavailable.as_str());
+    }
+    status
+}
+
 fn chatgpt_refusal(err: solstone_core_chatgpt_auth::CredentialError) -> ProviderRequestError {
     use solstone_core_chatgpt_auth::CredentialError;
 
@@ -1435,6 +1444,7 @@ fn chatgpt_refusal(err: solstone_core_chatgpt_auth::CredentialError) -> Provider
         | CredentialError::Network
         | CredentialError::Unavailable
         | CredentialError::Storage(_)
+        | CredentialError::StoreUnavailable
         | CredentialError::Refused(None) => err.to_string(),
         CredentialError::Busy => "Busy".to_owned(),
         CredentialError::GrantNotSaved => "GrantNotSaved".to_owned(),
@@ -4429,6 +4439,11 @@ mod tests {
                 None,
             ),
             (
+                CredentialError::StoreUnavailable,
+                "pipeline_unavailable",
+                None,
+            ),
+            (
                 CredentialError::Refused(Some("usage_limit_reached_v2".into())),
                 "chatgpt_usage_limit",
                 Some("usage_limit_reached_v2"),
@@ -5511,6 +5526,9 @@ mod tests {
         let chatgpt_st = &p_corrupt["provider_status"]["chatgpt"];
         assert_eq!(chatgpt_st["configured"], false);
         assert_eq!(chatgpt_st["generate_ready"], false);
+        assert_eq!(chatgpt_st["reason_code"], Value::Null);
+        let damaged = chatgpt_st["issues"].clone();
+        assert!(!damaged.to_string().contains(&*journal.to_string_lossy()));
 
         // 2. Valid signed in credential => configured: true, generate_ready: true
         solstone_core_chatgpt_auth::write_test_credential(&journal, true).unwrap();
@@ -5527,6 +5545,41 @@ mod tests {
         let p_rejected = super::payload(&journal, &config_map, "gpt-test", Value::Null);
         let chatgpt_st3 = &p_rejected["provider_status"]["chatgpt"];
         assert_eq!(chatgpt_st3["generate_ready"], false);
+        assert_eq!(chatgpt_st3["reason_code"], Value::Null);
+        let signed_out = chatgpt_st3["issues"].clone();
+
+        // 4. A file that can't be read just then => neither damaged nor signed out, and no path
+        let sign_in = journal.join(solstone_core_chatgpt_auth::CREDENTIAL_FILE);
+        fs::remove_file(&sign_in).unwrap();
+        fs::create_dir(&sign_in).unwrap();
+        let p_failed = super::payload(&journal, &config_map, "gpt-test", Value::Null);
+        let chatgpt_failed = &p_failed["provider_status"]["chatgpt"];
+        assert_eq!(chatgpt_failed["configured"], false);
+        assert_eq!(chatgpt_failed["generate_ready"], false);
+        assert_eq!(chatgpt_failed["reason_code"], Value::Null);
+        let read_failed = chatgpt_failed["issues"].clone();
+        assert_eq!(read_failed.as_array().map(Vec::len), Some(1));
+        assert!(
+            !read_failed
+                .to_string()
+                .contains(&*journal.to_string_lossy())
+        );
+        assert_ne!(read_failed, damaged);
+        assert_ne!(read_failed, signed_out);
+        fs::remove_dir(&sign_in).unwrap();
+
+        // 5. A key store that is down => its own reason, neither damaged nor signed out
+        solstone_core_chatgpt_auth::write_unreachable_test_credential(&journal).unwrap();
+        let p_down = super::payload(&journal, &config_map, "gpt-test", Value::Null);
+        let chatgpt_st4 = &p_down["provider_status"]["chatgpt"];
+        assert_eq!(chatgpt_st4["configured"], false);
+        assert_eq!(chatgpt_st4["generate_ready"], false);
+        assert_eq!(chatgpt_st4["reason_code"], "store_unavailable");
+        assert_eq!(chatgpt_st4["issues"].as_array().map(Vec::len), Some(1));
+        assert_ne!(chatgpt_st4["issues"], damaged);
+        assert_ne!(chatgpt_st4["issues"], signed_out);
+        assert_ne!(chatgpt_st4["issues"], read_failed);
+        assert_ne!(damaged, signed_out);
 
         let _ = fs::remove_dir_all(journal);
     }

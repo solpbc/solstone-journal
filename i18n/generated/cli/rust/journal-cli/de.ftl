@@ -4771,6 +4771,8 @@ m6a6f75726e616c2e636c692e686f73742e7468696e6b696e672e63726564656e7469616c2e63686
 
 m6a6f75726e616c2e636c692e686f73742e7468696e6b696e672e63726564656e7469616c2e636861746770742e7365727665722e72657475726e65642e6d616c666f726d65642e7061796c6f61642e7365727665722e72657475726e65642e6d616c666f726d65642e7061796c6f6164 = { "ChatGPT" }-Server hat fehlerhafte Nutzdaten zurückgegeben
 
+m6a6f75726e616c2e636c692e686f73742e7468696e6b696e672e63726564656e7469616c2e636861746770742e73746f72652e756e617661696c61626c65 = your journal can't open its { "ChatGPT" } sign-in right now. try again in a moment. if it keeps happening, check that the key store on this computer, such as the keyring on linux, is running and unlocked.
+
 m6a6f75726e616c2e636c692e686f73742e7468696e6b696e672e63726564656e7469616c2e636861746770742e746f6b656e2e6772616e742e7761732e7265636569766564 = Token-Gewährung von { "ChatGPT" } wurde vom Server empfangen, konnte aber nicht auf den Datenträger gespeichert werden
 
 m6a6f75726e616c2e636c692e686f73742e7468696e6b696e672e63726564656e7469616c2e692e6f2e647572696e672e63726564656e7469616c2e6f7065726174696f6e = I/O-Fehler während des Zugangsdatenvorgangs: { $msg }
@@ -4782,6 +4784,8 @@ m6a6f75726e616c2e636c692e686f73742e7468696e6b696e672e63726564656e7469616c2e70617
 m6a6f75726e616c2e636c692e686f73742e7468696e6b696e672e63726564656e7469616c2e746869732e636861746770742e6163636f756e742e69736e2e74 = dieses { "ChatGPT" }-Konto ist nicht berechtigt
 
 m6a6f75726e616c2e636c692e686f73742e7468696e6b696e672e68656c70 = Verwendung: { "solstone journal thinking [-h] {set-lane,chatgpt} ..." }{ "\u000a" }{ "\u000a" }Modus fürs Denken des Journals wählen oder die Authentifizierung von { "ChatGPT" } verwalten.{ "\u000a" }{ "\u000a" }Positionsargumente:{ "\u000a" }{ "  " }{ "{set-lane,chatgpt}" }{ "\u000a" }{ "    " }{ "set-lane" }{ "             " }Modus fürs Denken setzen ({ "local" }, { "byo" } oder { "confidential" }){ "\u000a" }{ "    " }{ "chatgpt" }{ "              " }Anmeldung und Token von { "ChatGPT" } verwalten{ "\u000a" }{ "\u000a" }Optionen:{ "\u000a" }{ "  " }{ "-h, --help" }{ "            " }diese Hilfenachricht anzeigen und beenden{ "\u000a" }
+
+m6a6f75726e616c2e636c692e686f73742e7468696e6b696e672e72756e2e636861746770742e73617665642e756e6c6f67676564 = your change was saved, but your journal couldn't confirm its log entry.
 
 m6a6f75726e616c2e636c692e686f73742e7468696e6b696e672e72756e2e636861746770742e7369676e2e696e2e6163636f756e742e6d69736d617463682e72756e2e7468696e6b696e672e63686174677074 = Konto stimmt nicht überein: führe '{ "solstone journal thinking chatgpt sign-out --forget" }' aus
 

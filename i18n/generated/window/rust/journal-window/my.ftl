@@ -29224,6 +29224,8 @@ m6a6f75726e616c2e77696e646f772e7468696e6b696e672e636861746770742e7369676e6f75742
 
 m6a6f75726e616c2e77696e646f772e7468696e6b696e672e636861746770742e7369676e6f75742e636f6e6669726d2e7469746c65 = ChatGPT မှ ထွက်မည်လား။
 
+m6a6f75726e616c2e77696e646f772e7468696e6b696e672e636861746770742e73746f72652e756e617661696c61626c65 = your journal can't open its ChatGPT sign-in right now. reload this page to try again. if it keeps happening, check that the key store on your journal's computer, such as the keyring on linux, is running and unlocked.
+
 m6a6f75726e616c2e77696e646f772e7468696e6b696e672e636861746770742e747261696e696e67 = ကိုယ်ပိုင် ChatGPT အစီအစဉ်တွင် OpenAI သည် သင့်ဂျာနယ်က ပို့သည့်အရာများကို ၎င်း၏ AI လေ့ကျင့်ရန် သုံးနိုင်သည်။ { $controls_start }ChatGPT ဒေတာ ထိန်းချုပ်မှုများ{ $controls_end } တွင် "Improve the model for everyone" ကို ပိတ်နိုင်သော်လည်း ယင်းသည် ဤအက်ပ်ကဲ့သို့သော အက်ပ်များအပေါ် သက်ရောက်မသက်ရောက်ကို OpenAI က မဖော်ပြထားပါ။
 
 m6a6f75726e616c2e77696e646f772e7468696e6b696e672e636861746770742e756e6c696e6b2e636f6e6669726d2e616374696f6e = အကောင့် ချိတ်ဆက်မှု ဖြတ်

@@ -1333,18 +1333,14 @@ fn lane_prerequisite(
         "byo-cloud" => {
             let provider = derive_active_brain_lane(config).provider;
             if provider == "chatgpt" {
-                let status = solstone_core_chatgpt_auth::get_status(journal);
-                let signed_in = status.map(|s| s.signed_in).unwrap_or(false);
-                if signed_in {
-                    component_ok(now)
-                } else {
-                    component_for_reason(
-                        "lane_prerequisites",
-                        "chatgpt_sign_in_required",
-                        Map::new(),
-                        now,
-                    )
-                }
+                let reason = match solstone_core_chatgpt_auth::get_status(journal) {
+                    Ok(status) if status.signed_in => return component_ok(now),
+                    Err(solstone_core_chatgpt_auth::CredentialError::StoreUnavailable) => {
+                        "probe_internal_error"
+                    }
+                    _ => "chatgpt_sign_in_required",
+                };
+                component_for_reason("lane_prerequisites", reason, Map::new(), now)
             } else {
                 let key_name = match provider.as_str() {
                     "google" => "GOOGLE_API_KEY",
@@ -1910,6 +1906,85 @@ mod tests {
             checked_age: None,
             transient: None,
         }
+    }
+
+    #[test]
+    fn a_key_store_that_is_down_is_neither_signed_out_nor_a_wrong_setting() {
+        let journal = tempfile::tempdir().unwrap();
+        let config = json!({
+            "providers": {"active": {"provider": "chatgpt", "model": "gpt-test"}},
+        });
+        std::fs::create_dir_all(journal.path().join("config")).unwrap();
+        std::fs::write(
+            journal.path().join("config/journal.json"),
+            config.to_string(),
+        )
+        .unwrap();
+        let config = config.as_object().unwrap();
+        solstone_core_chatgpt_auth::write_test_credential(journal.path(), true).unwrap();
+        let now = Timestamp::now();
+        let ok = component_ok(now);
+        let permit =
+            solstone_core_brain::begin_refresh(journal.path(), now, None, None, false, None)
+                .unwrap()
+                .expect("a check starts");
+        solstone_core_brain::finish_refresh(
+            journal.path(),
+            permit,
+            json!({"configuration": ok, "lane_prerequisites": ok, "generate": ok}),
+            now,
+            None,
+        )
+        .unwrap();
+        let record = std::fs::read(brain_state_path(journal.path())).unwrap();
+        let seen = || {
+            let view = owner_view(journal.path(), config, now);
+            let prerequisite = lane_prerequisite(
+                journal.path(),
+                config,
+                "byo-cloud",
+                None,
+                now,
+                &RespondWithConfigProbe {
+                    runtime: solstone_core_generate_wire::EndpointRuntime::default(),
+                },
+                &ProductionSppPrerequisite,
+            );
+            (
+                view.aggregate_state,
+                view.reason_code,
+                prerequisite["reason_code"].as_str().map(str::to_owned),
+            )
+        };
+        let reason = |code: &str| Some(code.to_owned());
+        let ready = seen();
+        assert_eq!((ready.0.as_str(), &ready.2), ("ready", &None));
+
+        solstone_core_chatgpt_auth::take_test_key_store_down(journal.path());
+        assert_eq!(
+            seen(),
+            (
+                "unknown".to_owned(),
+                reason("probe_internal_error"),
+                reason("probe_internal_error")
+            )
+        );
+        assert!(matches!(
+            solstone_core_brain::begin_refresh(journal.path(), now, None, None, false, None),
+            Ok(None)
+        ));
+        assert_eq!(
+            std::fs::read(brain_state_path(journal.path())).unwrap(),
+            record
+        );
+
+        solstone_core_chatgpt_auth::bring_test_key_store_back(journal.path());
+        assert_eq!(seen(), ready);
+
+        solstone_core_chatgpt_auth::write_unreadable_test_credential(journal.path()).unwrap();
+        let damaged = seen();
+        assert_eq!(damaged.1, reason("configuration_invalid"));
+        assert_eq!(damaged.2, reason("chatgpt_sign_in_required"));
     }
 
     #[test]

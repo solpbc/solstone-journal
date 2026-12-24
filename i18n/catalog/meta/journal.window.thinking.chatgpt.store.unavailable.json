@@ -1,0 +1,16 @@
+{
+  "description": "Notice in the journal's thinking view when the saved ChatGPT sign-in can't be opened for now.",
+  "context": "Journal window, thinking view, on the ChatGPT card, the ChatGPT panel and the line that says what is thinking right now. The owner is still signed in. The key store is the part of the operating system that holds the key to saved sign-ins: the keyring on Linux. It may be locked or not running, and the journal can't tell which. The journal's computer is the one the journal lives on, which may not be the one this is read on.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "33a6b17b274e63d2bd634129c3ee96ec3d6cbec8eba78da8df3903e007ada9e4",
+  "max_length": 330,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

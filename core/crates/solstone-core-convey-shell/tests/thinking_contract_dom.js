@@ -4040,7 +4040,7 @@ module.exports = async function thinkingContractCases(crateDir) {
   };
 
   // The sentences a ChatGPT notice picks from, each saying which it is.
-  const spoken = Object.fromEntries(['sign_out_failed', 'sign_in_failed', 'model_not_found', 'save_refused', 'finish_refused', 'poll_failed', 'pending_status', 'revoke_unconfirmed', 'plan_usage_not_granted', 'unfinished']
+  const spoken = Object.fromEntries(['sign_out_failed', 'sign_in_failed', 'model_not_found', 'save_refused', 'finish_refused', 'poll_failed', 'pending_status', 'revoke_unconfirmed', 'plan_usage_not_granted', 'unfinished', 'saved_unlogged']
     .map((key) => [key, `says ${key}`]));
 
   // Thinking on a journal that saves what it is told. `mode` is what becomes of
@@ -4655,8 +4655,12 @@ module.exports = async function thinkingContractCases(crateDir) {
       says: (p) => shows(p, 'confidentialRecheck'), again: (p) => pressFrom(p, 'confidentialRecheck', 1000),
     },
     'a ChatGPT account that is forgotten, then signed in to': {
-      open: ofLossy('start over with ChatGPT', { unlogged: true }), held: `GET ${at('keys')}`, answer: noKeys, next: `POST ${at('chatgpt/sign-in')}`,
-      says: (p) => changes['start over with ChatGPT'].line(p) === spoken.sign_in_failed && p.reserved.every((w) => w.href === 'about:blank'),
+      open: async () => {
+        const one = await ofLossy('start over with ChatGPT')();
+        return { ...one, press: async () => { await one.press(); one.j.status = { signed_in: false }; } };
+      },
+      held: `POST ${at('chatgpt/sign-out')}`, answer: { revoked: true }, next: `POST ${at('chatgpt/sign-in')}`,
+      says: (p) => changes['start over with ChatGPT'].seen(p) && changes['start over with ChatGPT'].line(p) === '',
       again: (p) => pressFrom(p, 'chatgptCardContinue', 1000),
     },
   };
@@ -4687,6 +4691,21 @@ module.exports = async function thinkingContractCases(crateDir) {
         assert.strictEqual(went(), before + 1);
       });
     }
+  }
+
+  for (const [name, reply, where] of [
+    ['sign out', { revoked: false, saved_unlogged: true }, 'chatgptCardStatus'],
+    ['finish signing in', { reason: 'signed_in', saved_unlogged: true }, 'chatgptModelStatus'],
+    ['start over with ChatGPT', { revoked: false, saved_unlogged: true }, 'chatgptPendingNotice'],
+  ]) {
+    await test(`${name}: saved, and not logged, shows as done and says so`, async () => {
+      const change = Object.assign({}, changes[name], { reply: () => reply });
+      const { p, t } = await lossy(change);
+      await t.press();
+      assert.ok(t.sent === 1 && change.done(p), `done with one request (${t.sent})`);
+      const says = [reply.revoked === false && spoken.revoke_unconfirmed, spoken.saved_unlogged].filter(Boolean).join(' ');
+      assert.strictEqual(p.byId(where).textContent, says);
+    });
   }
 
   // The solstone app opens the sign-in and hands back the address it came to.

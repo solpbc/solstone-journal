@@ -21,7 +21,12 @@ pub enum ClosedOutcome {
     ExchangeFailed,
     Superseded,
     Busy,
+    /// The saved sign-in is damaged, or the new one couldn't be saved.
     Storage,
+    /// The saved sign-in couldn't be read just then, which may pass.
+    ReadFailed,
+    /// The key store can't be reached right now.
+    StoreUnavailable,
     Cancelled,
     Expired,
 }
@@ -39,6 +44,8 @@ impl ClosedOutcome {
             Self::Superseded => "superseded",
             Self::Busy => "busy",
             Self::Storage => "storage",
+            Self::ReadFailed => "read_failed",
+            Self::StoreUnavailable => "store_unavailable",
             Self::Cancelled => "cancelled",
             Self::Expired => "expired",
         }
@@ -57,6 +64,9 @@ pub enum CredentialError {
     SignInRequired,
     Busy,
     Storage(PathBuf),
+    /// The key store that holds the sign-in can't be reached right now. Not to
+    /// be confused with `Unavailable`, which is ChatGPT's own outage.
+    StoreUnavailable,
     Io(String),
     GrantNotSaved,
     Network,
@@ -77,6 +87,9 @@ impl fmt::Display for CredentialError {
                 formatter,
                 "{}: credential storage is unreadable or corrupted; run 'solstone journal thinking chatgpt sign-out --forget'",
                 path.display()
+            ),
+            Self::StoreUnavailable => formatter.write_str(
+                "ChatGPT sign-in can't be opened right now: try again, and check the key store on your journal's computer",
             ),
             Self::Io(msg) => write!(formatter, "I/O error during credential operation: {msg}"),
             Self::GrantNotSaved => formatter.write_str(
@@ -115,9 +128,11 @@ impl CredentialError {
             Self::NotEligible => "chatgpt_not_eligible",
             Self::Network => "network_unreachable",
             Self::Unavailable => "provider_unavailable",
-            Self::Busy | Self::Io(_) | Self::GrantNotSaved | Self::Storage(_) => {
-                "pipeline_unavailable"
-            }
+            Self::Busy
+            | Self::Io(_)
+            | Self::GrantNotSaved
+            | Self::Storage(_)
+            | Self::StoreUnavailable => "pipeline_unavailable",
             Self::Refused(Some(code)) => {
                 // Newer refusals carry a version in the middle or at the end.
                 match code.replace("_v2_", "_").replace("_v2", "").as_str() {
@@ -174,6 +189,7 @@ mod tests {
             (CredentialError::Busy, "pipeline_unavailable"),
             (CredentialError::Io("kind".into()), "pipeline_unavailable"),
             (CredentialError::GrantNotSaved, "pipeline_unavailable"),
+            (CredentialError::StoreUnavailable, "pipeline_unavailable"),
             (
                 CredentialError::Storage("/test/path".into()),
                 "pipeline_unavailable",

@@ -2812,13 +2812,19 @@ fn chatgpt_finish_response(
         solstone_core_thinking::chatgpt::ClosedOutcome,
     >,
 ) -> Response {
-    let outcome = match result {
-        Ok(res) => res.outcome,
-        Err(outcome) => outcome,
+    let (outcome, saved_unlogged) = match result {
+        Ok(res) => (res.outcome, res.saved_unlogged),
+        Err(outcome) => (outcome, false),
     };
-    json_response(json!({
-        "reason": outcome.as_str(),
-    }))
+    chatgpt_saved_response(json!({ "reason": outcome.as_str() }), saved_unlogged)
+}
+
+/// A change that was saved. One whose action-log line couldn't be written says so.
+fn chatgpt_saved_response(mut answer: Value, saved_unlogged: bool) -> Response {
+    if saved_unlogged {
+        answer["saved_unlogged"] = json!(true);
+    }
+    json_response(answer)
 }
 
 async fn chatgpt_sign_in_finish(
@@ -2865,7 +2871,7 @@ async fn chatgpt_sign_out(
     let forget = parsed.as_ref().map(|b| b.forget).unwrap_or(false);
     let transport = solstone_core_thinking::chatgpt::UreqTransport;
     match solstone_core_thinking::chatgpt::sign_out(&journal.0, &transport, forget) {
-        Ok(res) => json_response(json!({ "revoked": res.revoked })),
+        Ok(res) => chatgpt_saved_response(json!({ "revoked": res.revoked }), res.saved_unlogged),
         Err(err) => chatgpt_credential_error_response(err),
     }
 }
@@ -2909,6 +2915,10 @@ fn chatgpt_credential_error_response(
         solstone_core_thinking::chatgpt::CredentialError::Busy => (StatusCode::CONFLICT, "busy"),
         solstone_core_thinking::chatgpt::CredentialError::Storage(_) => {
             (StatusCode::INTERNAL_SERVER_ERROR, "storage_error")
+        }
+        // Not a 503, which the page takes for a journal that isn't answering.
+        solstone_core_thinking::chatgpt::CredentialError::StoreUnavailable => {
+            (StatusCode::INTERNAL_SERVER_ERROR, "store_unavailable")
         }
         solstone_core_thinking::chatgpt::CredentialError::Io(_) => {
             (StatusCode::INTERNAL_SERVER_ERROR, "io_error")

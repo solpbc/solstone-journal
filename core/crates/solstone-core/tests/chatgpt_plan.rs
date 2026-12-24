@@ -53,6 +53,95 @@ fn configured_journal(name: &str) -> PathBuf {
     root
 }
 
+/// Every file under the journal's `config/`, with what it holds. Taking a lock leaves its
+/// empty file behind.
+fn config_files(root: &Path) -> Vec<(PathBuf, Vec<u8>)> {
+    let mut files: Vec<_> = fs::read_dir(root.join("config"))
+        .expect("read config")
+        .map(|entry| entry.expect("config entry").path())
+        .filter(|path| path.is_file() && path.extension().is_none_or(|end| end != "lock"))
+        .map(|path| (path.clone(), fs::read(&path).expect("read config file")))
+        .collect();
+    files.sort();
+    files
+}
+
+#[test]
+fn chatgpt_commands_refuse_a_key_store_that_is_down_and_change_nothing() {
+    let run = |journal: &Path, args: &[&str]| {
+        let out = Command::new(bin())
+            .args(["thinking", "chatgpt"])
+            .args(args)
+            .arg("--journal")
+            .arg(journal)
+            // Nothing here may reach a network: these addresses refuse.
+            .env(
+                "SOLSTONE_CHATGPT_AUTH_BASE_URL_OVERRIDE",
+                "http://127.0.0.1:1",
+            )
+            .env(
+                "SOLSTONE_CHATGPT_API_BASE_URL_OVERRIDE",
+                "http://127.0.0.1:1",
+            )
+            .env("LC_ALL", "C")
+            .stdin(Stdio::null())
+            .output()
+            .expect("run command");
+        (
+            out.status.code(),
+            String::from_utf8(out.stdout).expect("stdout is text"),
+            String::from_utf8(out.stderr).expect("stderr is text"),
+        )
+    };
+    let down = temp_path("store-down");
+    fs::create_dir_all(&down).expect("create journal");
+    solstone_core_thinking::chatgpt::write_unreachable_test_credential(&down)
+        .expect("write unreachable credential");
+    let before = config_files(&down);
+    let (_, _, says) = run(&down, &["status"]);
+    for (args, exit) in [
+        (&["status"][..], 65),
+        (&["status", "--json"], 65),
+        (&["models"], 69),
+        (&["sign-in", "--no-browser"], 65),
+        (&["sign-out"], 65),
+        (&["sign-out", "--forget"], 65),
+    ] {
+        assert_eq!(
+            run(&down, args),
+            (Some(exit), String::new(), says.clone()),
+            "{args:?}"
+        );
+    }
+    assert_eq!(config_files(&down), before);
+
+    // A damaged sign-in is told apart, and can still be forgotten.
+    let damaged = temp_path("damaged");
+    fs::create_dir_all(&damaged).expect("create journal");
+    solstone_core_thinking::chatgpt::write_unreadable_test_credential(&damaged)
+        .expect("write damaged credential");
+    let (exit, _, damage) = run(&damaged, &["status"]);
+    assert_eq!(exit, Some(65));
+    assert_ne!(damage, says);
+    let (exit, forgotten, warned) = run(&damaged, &["sign-out", "--forget"]);
+    assert_eq!(exit, Some(0));
+    assert!(!forgotten.is_empty() && warned.is_empty(), "{warned}");
+    assert_eq!(run(&damaged, &["status"]).0, Some(0));
+
+    // The same change, where its log line has nowhere to go, is made and warned about.
+    solstone_core_thinking::chatgpt::write_unreadable_test_credential(&damaged)
+        .expect("write damaged credential");
+    fs::rename(damaged.join("config/actions"), damaged.join("actions")).expect("log moves aside");
+    fs::write(damaged.join("config/actions"), b"").expect("log path is taken");
+    let (exit, unlogged, warned) = run(&damaged, &["sign-out", "--forget"]);
+    assert_eq!((exit, unlogged), (Some(0), forgotten));
+    assert!(!warned.is_empty() && warned != damage, "{warned}");
+    assert_eq!(run(&damaged, &["status"]).0, Some(0));
+
+    let _ = fs::remove_dir_all(down);
+    let _ = fs::remove_dir_all(damaged);
+}
+
 const SENTINEL: &str = "\x1fsolstone-journal-brain-owner-v1";
 
 #[test]

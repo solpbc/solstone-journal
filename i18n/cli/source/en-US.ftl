@@ -11314,6 +11314,8 @@ journal.cli.host.thinking.credential.chatgpt.server.returned.malformed.payload =
 
 journal.cli.host.thinking.credential.chatgpt.server.returned.malformed.payload.server.returned.malformed.payload = { $literal_1 } server returned malformed payload
 
+journal.cli.host.thinking.credential.chatgpt.store.unavailable = your journal can't open its { $literal_1 } sign-in right now. try again in a moment. if it keeps happening, check that the key store on this computer, such as the keyring on linux, is running and unlocked.
+
 journal.cli.host.thinking.credential.chatgpt.token.grant.was.received = { $literal_1 } token grant was received from the server but could not be saved to disk
 
 journal.cli.host.thinking.credential.i.o.during.credential.operation = I/O error during credential operation: { $msg }
@@ -11323,6 +11325,8 @@ journal.cli.host.thinking.credential.network.communicating.with.chatgpt.auth = n
 journal.cli.host.thinking.credential.path.credential.storage.unreadable.or = { $path }: credential storage is unreadable or corrupted; run '{ $literal_1 }'
 
 journal.cli.host.thinking.credential.this.chatgpt.account.isn.t = this { $literal_1 } account isn't eligible
+
+journal.cli.host.thinking.run.chatgpt.saved.unlogged = your change was saved, but your journal couldn't confirm its log entry.
 
 journal.cli.host.thinking.help = usage: { $syntax }{ $line_break }{ $line_break }Select the journal thinking lane or manage { $term } authentication.{ $line_break }{ $line_break }positional arguments:{ $line_break }{ $spaces_2 }{ $choices }{ $line_break }{ $spaces_4 }{ $subcommand }{ $spaces_13 }Set the thinking lane ({ $literal }, { $literal_10 }, or { $literal_11 }){ $line_break }{ $spaces_4 }{ $subcommand_12 }{ $spaces_14 }Manage { $term } sign-in and tokens{ $line_break }{ $line_break }options:{ $line_break }{ $spaces_2 }{ $option }{ $spaces_12 }show this help message and exit{ $line_break }
 

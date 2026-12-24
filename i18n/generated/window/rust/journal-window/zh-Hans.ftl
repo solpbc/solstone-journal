@@ -29224,6 +29224,8 @@ m6a6f75726e616c2e77696e646f772e7468696e6b696e672e636861746770742e7369676e6f75742
 
 m6a6f75726e616c2e77696e646f772e7468696e6b696e672e636861746770742e7369676e6f75742e636f6e6669726d2e7469746c65 = 退出 ChatGPT 登录？
 
+m6a6f75726e616c2e77696e646f772e7468696e6b696e672e636861746770742e73746f72652e756e617661696c61626c65 = your journal can't open its ChatGPT sign-in right now. reload this page to try again. if it keeps happening, check that the key store on your journal's computer, such as the keyring on linux, is running and unlocked.
+
 m6a6f75726e616c2e77696e646f772e7468696e6b696e672e636861746770742e747261696e696e67 = 在个人 ChatGPT 方案下，OpenAI 可能会使用你的 journal 发送的内容来训练其 AI。你可以在 { $controls_start }ChatGPT 的数据控制{ $controls_end }中关闭“为所有用户改进模型”，不过 OpenAI 并未说明该设置是否适用于像本应用这样的应用。
 
 m6a6f75726e616c2e77696e646f772e7468696e6b696e672e636861746770742e756e6c696e6b2e636f6e6669726d2e616374696f6e = 取消关联账户

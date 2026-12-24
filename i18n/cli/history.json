@@ -50438,6 +50438,24 @@
       "selector": null
     },
     {
+      "id": "journal.cli.host.thinking.credential.chatgpt.store.unavailable",
+      "resource": "m6a6f75726e616c2e636c692e686f73742e7468696e6b696e672e63726564656e7469616c2e636861746770742e73746f72652e756e617661696c61626c65",
+      "namespace": "journal.cli.host.thinking.credential.chatgpt.store",
+      "owner": "journal",
+      "tombstone": false,
+      "replacement": null,
+      "format_intent": "text",
+      "arguments": [],
+      "protected_slots": [
+        {
+          "name": "literal_1",
+          "kind": "accepted-input",
+          "value": "ChatGPT"
+        }
+      ],
+      "selector": null
+    },
+    {
       "id": "journal.cli.host.thinking.credential.chatgpt.token.grant.was.received",
       "resource": "m6a6f75726e616c2e636c692e686f73742e7468696e6b696e672e63726564656e7469616c2e636861746770742e746f6b656e2e6772616e742e7761732e7265636569766564",
       "namespace": "journal.cli.host.thinking.credential.chatgpt.token.grant.was",
@@ -50623,6 +50641,18 @@
           "value": "            "
         }
       ],
+      "selector": null
+    },
+    {
+      "id": "journal.cli.host.thinking.run.chatgpt.saved.unlogged",
+      "resource": "m6a6f75726e616c2e636c692e686f73742e7468696e6b696e672e72756e2e636861746770742e73617665642e756e6c6f67676564",
+      "namespace": "journal.cli.host.thinking.run.chatgpt.saved",
+      "owner": "journal",
+      "tombstone": false,
+      "replacement": null,
+      "format_intent": "text",
+      "arguments": [],
+      "protected_slots": [],
       "selector": null
     },
     {
