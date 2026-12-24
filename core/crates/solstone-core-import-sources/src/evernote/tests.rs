@@ -820,3 +820,326 @@ fn evernote_notes_emit_receipts_and_carry_them_forward_on_append() {
         .is_some()
     );
 }
+
+fn first_file(body: &str) -> Plan {
+    let root = journal();
+    let path = write_export(root.path(), "characters.enex", &export(body));
+    plan_at(root.path(), &path, "Inbox")
+}
+
+/// The first note's text as it is shown, with Markdown's references read.
+fn shown(inner: &str) -> String {
+    let planned = first_file(&note(
+        "Signs",
+        "20200101T120000Z",
+        "20200101T120000Z",
+        inner,
+    ));
+    let mut text = String::new();
+    for event in pulldown_cmark::Parser::new_ext(
+        &planned.files[0].contents,
+        pulldown_cmark::Options::ENABLE_TABLES | pulldown_cmark::Options::ENABLE_TASKLISTS,
+    ) {
+        match event {
+            pulldown_cmark::Event::Text(words) | pulldown_cmark::Event::Code(words) => {
+                text.push_str(&words);
+            }
+            pulldown_cmark::Event::Html(html) | pulldown_cmark::Event::InlineHtml(html) => {
+                panic!("words read as markup: {html}")
+            }
+            pulldown_cmark::Event::TaskListMarker(done) => {
+                text.push_str(if done { "[x] " } else { "[ ] " });
+            }
+            _ => text.push('\n'),
+        }
+    }
+    text
+}
+
+#[test]
+fn a_note_keeps_every_character_its_export_escapes() {
+    for (inner, expected) in [
+        ("<div>R&amp;D for A&amp;B</div>", "R&D for A&B"),
+        ("<div>5 &lt; 6 and 7 &gt; 3</div>", "5 < 6 and 7 > 3"),
+        ("<div>Dear &lt;name&gt;, hi</div>", "Dear <name>, hi"),
+        ("<div>the &lt;<b>div</b>&gt; tag</div>", "the <div> tag"),
+        ("<div>C:\\Users\\&lt;name&gt;</div>", "C:\\Users\\<name>"),
+        ("<div><b>C:\\</b>&lt;img src=y&gt;</div>", "C:\\<img src=y>"),
+        // Code would show the references as letters.
+        (
+            "<div>run `git log &lt;branch&gt;`</div>",
+            "run `git log <branch>`",
+        ),
+        (
+            "<div>```</div><div>if a &lt; b:</div><div>```</div>",
+            "```\nif a < b:\n```",
+        ),
+        (
+            "<div>class A:</div><div><br/></div><div>    def g(self) -&gt; str:</div>",
+            "def g(self) -> str:",
+        ),
+        // An answer under a quoted line isn't part of the quote.
+        ("<div>&gt; theirs</div><div>mine</div>", "> theirs\nmine"),
+        ("<div>it&apos;s &quot;so&quot;</div>", "it's \"so\""),
+        (
+            "<div>it&#39;s caf&#233; &#x1F600;</div>",
+            "it's caf\u{e9} \u{1F600}",
+        ),
+        (
+            "<div>caf&eacute;&nbsp;&mdash; &euro;5</div>",
+            "caf\u{e9}\u{a0}\u{2014} \u{20ac}5",
+        ),
+        // Read once: what the owner wrote about a reference stays as written.
+        (
+            "<div>write &amp;amp; or &amp;lt;</div>",
+            "write &amp; or &lt;",
+        ),
+        ("<div>none of &boom; or &#xD800;</div>", "none of  or"),
+        (
+            "<div><en-todo/>milk &amp; eggs &lt; 5</div>",
+            "[ ] milk & eggs < 5",
+        ),
+        (
+            "<div><en-todo checked=\"true\"/>&nbsp;<b>bread</b></div>",
+            "[x] bread",
+        ),
+        (
+            "<div><a href=\"https://example.com/?a=1&amp;b=2\">R&amp;D page</a></div>",
+            "R&D page (https://example.com/?a=1&b=2)",
+        ),
+        (
+            "<div><a href=\"https://example.com/&lt;x&gt;\">https://example.com/&lt;x&gt;</a> end</div>",
+            "https://example.com/<x> end",
+        ),
+        (
+            "<table><tr><td><en-todo/>Call <b>Ann</b>&nbsp;today</td></tr></table>",
+            "Call Ann\u{a0}today",
+        ),
+        (
+            "<table><tr><th>A&amp;B</th></tr><tr><td>1 &lt; 2</td></tr></table>",
+            "A&B",
+        ),
+    ] {
+        let text = shown(inner);
+        assert!(text.contains(expected), "{inner}: {text:?}");
+    }
+    let text = shown("<table><tr><th>A&amp;B</th></tr><tr><td>1 &lt; 2</td></tr></table>");
+    assert!(text.contains("1 < 2"), "{text:?}");
+    let hidden =
+        shown("<en-crypt>A&amp;SECRET</en-crypt><style>b&gt;SECRET</style><div>seen</div>");
+    assert!(
+        !hidden.contains("SECRET") && !hidden.contains('&'),
+        "{hidden:?}"
+    );
+}
+
+/// The web view makes a link of a bare address, and takes a backslash into it.
+#[test]
+fn a_name_in_angle_brackets_after_an_address_stays_words() {
+    for (inner, expected) in [
+        (
+            "<div>GET https://example.com/users/&lt;id&gt;/posts</div>",
+            "GET https://example.com/users/&lt;id&gt;/posts",
+        ),
+        (
+            "<div><a href=\"https://example.com/&lt;id&gt;\">the page</a></div>",
+            "the page (https://example.com/&lt;id&gt;)",
+        ),
+        (
+            "<div>`https://example.com/&lt;id&gt;`</div>",
+            "&grave;https://example.com/&lt;id&gt;&grave;",
+        ),
+        ("<div>p = &amp;reg_base;</div>", "p = &amp;reg_base;"),
+        // Nothing here needs escaping, so its Markdown is still the owner's.
+        ("<div>use `ls` for R&amp;D</div>", "use `ls` for R&D"),
+    ] {
+        let planned = first_file(&note("API", "20200101T120000Z", "20200101T120000Z", inner));
+        let text = &planned.files[0].contents;
+        assert!(text.contains(expected), "{text}");
+    }
+}
+
+#[test]
+fn a_title_with_an_address_keeps_its_name_in_angle_brackets() {
+    let title = "www.example.com?id=&lt;id&gt; from &lt;1@example.com&gt;";
+    let planned = first_file(&note(
+        title,
+        "20200101T120000Z",
+        "20200101T120000Z",
+        "<div>x</div>",
+    ));
+    let text = &planned.files[0].contents;
+    assert!(text.contains(&format!("## {title}\n")), "{text}");
+}
+
+#[test]
+fn a_title_a_tag_a_task_and_a_file_name_keep_their_characters_and_stay_whole() {
+    let planned = first_file(
+        "<note><title>R&amp;D: it&apos;s &#53; &lt;days&gt;</title>\
+         <created>20200101T120000Z</created><updated>20200101T120000Z</updated>\
+         <tag>A &amp; B</tag><tag> </tag><tag>caf&#233;</tag>\
+         <note-attributes><author>Ann &amp; Lee</author>\
+         <source-url>https://example.com/?a=1&amp;b=&lt;img src=y&gt;</source-url></note-attributes>\
+         <content><![CDATA[<?xml version=\"1.0\"?><en-note><div>plain</div></en-note>]]></content>\
+         <task><title>Call A &amp; B</title><taskStatus>open</taskStatus></task>\
+         <resource><data encoding=\"base64\">QQ==</data><mime>application/octet-stream</mime>\
+         <resource-attributes><file-name>A &amp; B.bin</file-name></resource-attributes></resource>\
+         </note>",
+    );
+    assert_eq!(planned.updates[0].last_title, "R&D: it's 5 <days>");
+    let text = &planned.files[0].contents;
+    for expected in [
+        "## R&D: it's 5 &lt;days&gt;",
+        "tags: A & B, caf\u{e9}",
+        "author: Ann & Lee",
+        "url: https://example.com/?a=1&b=&lt;img src=y&gt;",
+        "- [ ] Call A & B",
+        "A & B.bin",
+    ] {
+        assert!(text.contains(expected), "{expected}: {text}");
+    }
+}
+
+/// Keep a note as earlier versions did, without the characters its references
+/// stand for.
+fn keep_without_references(root: &Path, title: &str, body: &str, inner: &str) -> Plan {
+    let path = write_export(
+        root,
+        "kept.enex",
+        &export(&note(title, "20200101T120000Z", "20200101T120000Z", inner)),
+    );
+    let mut planned = plan_at(root, &path, "Inbox");
+    for kept in &mut planned.updates {
+        kept.original_title = title.to_owned();
+        kept.last_title = title.to_owned();
+        kept.rendered = body.to_owned();
+    }
+    keep(root, &planned);
+    planned
+}
+
+#[test]
+fn a_note_kept_without_its_characters_gets_them_back_once_and_never_twice() {
+    // The same note, and the note after it changed in Evernote.
+    for (again, updated) in [
+        ("<div>R&amp;D met</div>", "20200101T120000Z"),
+        ("<div>R&amp;D met and stayed</div>", "20200102T120000Z"),
+    ] {
+        let root = journal();
+        keep_without_references(root.path(), "RD", "RD met", "<div>R&amp;D met</div>");
+        let path = write_export(
+            root.path(),
+            "again.enex",
+            &export(&note("R&amp;D", "20200101T120000Z", updated, again)),
+        );
+        let planned = plan_at(root.path(), &path, "Inbox");
+        assert_eq!(planned.updates.len(), 1, "{again}");
+        assert_eq!(planned.updates[0].original_title, "RD");
+        assert_eq!(planned.updates[0].last_title, "R&D");
+        assert!(planned.files[0].contents.contains("edited"));
+        assert!(planned.files[0].contents.contains("R&D"));
+        keep(root.path(), &planned);
+        assert_eq!(stored_names(root.path(), "Inbox").len(), 1);
+        assert!(plan_at(root.path(), &path, "Inbox").files.is_empty());
+    }
+}
+
+#[test]
+fn an_edit_that_changes_how_a_note_is_stored_holds_only_the_words_that_changed() {
+    let steps = "<div>`make` then `make test`</div><div>C:\\logs\\</div>";
+    let more = format!("{steps}<div>build -&gt; ship</div>");
+    let edit = |first: &str, then: &str| {
+        let root = journal();
+        let path = export_of(root.path(), first);
+        keep(root.path(), &plan_at(root.path(), &path, "Inbox"));
+        let path = write_export(
+            root.path(),
+            "again.enex",
+            &export(&note("River", "20200101T120000Z", "20200102T120000Z", then)),
+        );
+        plan_at(root.path(), &path, "Inbox").files
+    };
+    let added = edit(steps, &more);
+    let text = &added[0].contents;
+    assert!(text.contains("build -&gt; ship"), "{text}");
+    assert!(!text.contains("make") && !text.contains("logs"), "{text}");
+    assert!(!text.contains("removed"), "{text}");
+    let taken = edit(&more, steps);
+    let text = &taken[0].contents;
+    assert!(!text.contains("make") && !text.contains("logs"), "{text}");
+    assert!(text.contains("removed 3 words"), "{text}");
+
+    // An older note with code gets back the one sign it lost.
+    let inner = "<div>`make` &gt; log</div>";
+    let root = journal();
+    keep_without_references(root.path(), "River", "`make`  log", inner);
+    let planned = plan_at(root.path(), &export_of(root.path(), inner), "Inbox");
+    let (_, edit) = planned.files[0].contents.rsplit_once("## River").unwrap();
+    assert!(edit.contains("&gt;") && !edit.contains("make"), "{edit}");
+
+    // One that kept a sign as it was written shows no change. Given a new title
+    // and then new words, it's still the one note.
+    let inner = "<div>build > ship</div>";
+    let root = journal();
+    keep_without_references(root.path(), "River", "build > ship", inner);
+    let again = |title: &str, day: &str, inner: &str| {
+        let path = write_export(
+            root.path(),
+            "again.enex",
+            &export(&note(title, "20200101T120000Z", day, inner)),
+        );
+        let planned = plan_at(root.path(), &path, "Inbox");
+        keep(root.path(), &planned);
+        planned
+    };
+    let planned = again("Creek", "20200102T120000Z", inner);
+    assert!(planned.files.is_empty(), "{}", planned.summary);
+    let planned = again("Creek", "20200103T120000Z", "<div>build > ship it</div>");
+    assert!(planned.files[0].contents.contains("edited"));
+    assert_eq!(stored_names(root.path(), "Inbox").len(), 1);
+}
+
+#[test]
+fn spacing_alone_is_not_a_change_to_a_note_already_here() {
+    let inner = "<div>&nbsp;</div><div>&nbsp;&nbsp;met by the river&nbsp;</div>";
+    let root = journal();
+    keep_without_references(root.path(), "River", "met by the river", inner);
+    let path = write_export(
+        root.path(),
+        "again.enex",
+        &export(&note(
+            "River",
+            "20200101T120000Z",
+            "20200101T120000Z",
+            inner,
+        )),
+    );
+    let planned = plan_at(root.path(), &path, "Inbox");
+    assert!(planned.files.is_empty(), "{}", planned.summary);
+
+    // A sign that comes back by itself doesn't open a quote.
+    let inner = "<div>temp &gt; 40</div>";
+    let root = journal();
+    keep_without_references(root.path(), "River", "temp  40", inner);
+    let planned = plan_at(root.path(), &export_of(root.path(), inner), "Inbox");
+    let text = &planned.files[0].contents;
+    assert!(text.contains("&gt;") && !text.contains("\n>"), "{text}");
+
+    // Words that ran together are a change, and come back apart.
+    let inner = "<div>met&nbsp;by the river</div>";
+    let root = journal();
+    keep_without_references(root.path(), "River", "metby the river", inner);
+    let planned = plan_at(root.path(), &export_of(root.path(), inner), "Inbox");
+    assert_eq!(planned.files.len(), 1);
+    let text = &planned.files[0].contents;
+    assert!(text.contains("met\u{a0}by"), "{text}");
+}
+
+fn export_of(root: &Path, inner: &str) -> PathBuf {
+    let stamp = "20200101T120000Z";
+    write_export(
+        root,
+        "again.enex",
+        &export(&note("River", stamp, stamp, inner)),
+    )
+}

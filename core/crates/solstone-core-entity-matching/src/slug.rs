@@ -206,7 +206,8 @@ fn collapse_and_trim_dashes(text: &str) -> String {
     output.trim_matches('-').to_string()
 }
 
-fn html_entity(name: &str) -> Option<char> {
+/// The character one of HTML 4's named references stands for.
+pub fn html_entity(name: &str) -> Option<char> {
     HTML_ENTITIES.iter().find_map(|(candidate, codepoint)| {
         if *candidate == name {
             char::from_u32(*codepoint)

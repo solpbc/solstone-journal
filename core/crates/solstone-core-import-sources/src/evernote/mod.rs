@@ -25,8 +25,9 @@ use jiff::civil::Date;
 use jiff::tz::TimeZone;
 use serde::{Deserialize, Serialize};
 use sha2::{Digest, Sha256};
+use solstone_core_format::markdown::entities_shown;
 use solstone_core_format::obsidian::{
-    NOTE_TRANSCRIPT_FILE, NoteEntry, render_edit_document, render_transcript_document,
+    NOTE_TRANSCRIPT_FILE, NoteEntry, render_edit_as_shown, render_transcript_document,
 };
 use solstone_core_format::stored_markdown::{Document, Message};
 use solstone_core_journal_io::{AtomicWriteOptions, atomic_replace};
@@ -317,6 +318,7 @@ fn decide(
         })
         .collect();
     let alias_indexes: HashSet<_> = aliases.iter().map(|(index, _)| *index).collect();
+    let already_here = working.len();
     let mut steps = Vec::with_capacity(notes.len());
     let mut undated = 0_u64;
     let mut future = 0_u64;
@@ -351,18 +353,33 @@ fn decide(
             .copied()
             .filter(|&index| working[index].content_hash == note.content_hash)
             .collect();
-        let title_hits: Vec<usize> = candidates
+        let titled = |title: &str| -> Vec<usize> {
+            candidates
+                .iter()
+                .copied()
+                .filter(|&index| title_matches(&working[index], title))
+                .collect()
+        };
+        let mut title_hits = titled(&title);
+        // A note kept while its title lost its `&` and the like is this note.
+        if title_hits.is_empty() && note.title_without_references != note.title {
+            title_hits = titled(&heading_title(&note.title_without_references));
+            title_hits.retain(|&index| index < already_here);
+        }
+        // A note recovered after it was imported again leaves two records with
+        // its words, under its title with and without those characters.
+        let matched_index = content_hits
             .iter()
             .copied()
-            .filter(|&index| title_matches(&working[index], &title))
-            .collect();
-        let matched_index = if content_hits.len() == 1 {
-            Some(content_hits[0])
-        } else if content_hits.is_empty() && title_hits.len() == 1 {
-            Some(title_hits[0])
-        } else {
-            None
-        };
+            .max_by_key(|&index| {
+                let kept = &working[index];
+                (
+                    title_hits.contains(&index),
+                    kept.time.clone(),
+                    note_id(kept),
+                )
+            })
+            .or_else(|| (title_hits.len() == 1).then(|| title_hits[0]));
         if let Some(index) = matched_index {
             matched += 1;
             let stored_time = parse_stamp(&working[index].time).unwrap_or(memory);
@@ -379,7 +396,10 @@ fn decide(
                 steps.push(Step::Older);
                 continue;
             }
-            let Some(body) = render_edit_document(&working[index].rendered, &rendered) else {
+            let Some(body) =
+                render_edit_as_shown(&working[index].rendered, &rendered, entities_shown)
+            else {
+                working[index].last_title.clone_from(&title);
                 let time = (memory > stored_time).then_some(memory);
                 steps.push(Step::Unchanged { index, time });
                 continue;
@@ -485,7 +505,7 @@ fn decide(
                     day,
                     segment,
                     entry: NoteEntry {
-                        path: format!("{title}.md"),
+                        path: format!("{}.md", parse::literal_words(title)),
                         status: Some(status),
                         body: body.clone(),
                     },
@@ -526,7 +546,7 @@ fn decide(
                     day,
                     segment,
                     entry: NoteEntry {
-                        path: format!("{title}.md"),
+                        path: format!("{}.md", parse::literal_words(title)),
                         status: None,
                         body: body.clone(),
                     },

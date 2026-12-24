@@ -2548,13 +2548,14 @@ fn split_note_markdown(raw: &str) -> Vec<SplitNote> {
 }
 
 fn split_note_chunk(lines: &[&str]) -> SplitNote {
-    let title = lines[0].strip_prefix("## ").unwrap_or("").trim().to_owned();
+    // Shown as text, not as Markdown, so an importer's escapes are read here.
+    let plain = |line: &str| solstone_core_format::markdown::plain_text_from_literal(line.trim());
+    let title = plain(lines[0].strip_prefix("## ").unwrap_or(""));
     let source_path = lines
         .get(1)
         .and_then(|l| l.strip_prefix("Source: "))
-        .map(str::trim)
-        .filter(|s| !s.is_empty())
-        .map(str::to_owned);
+        .map(plain)
+        .filter(|s| !s.is_empty());
     let markdown = lines.join("\n");
     SplitNote {
         title: if title.is_empty() {
@@ -2756,6 +2757,15 @@ fn strip_inline_markdown(input: &str) -> String {
         if ch == '\\' && i + 1 < chars.len() && chars[i + 1].is_ascii_punctuation() {
             out.push(chars[i + 1]);
             i += 2;
+            continue;
+        }
+        if ch == '&'
+            && let Some((name, shown)) = solstone_core_format::markdown::ENTITIES
+                .into_iter()
+                .find(|(name, _)| chars[i..].iter().copied().take(name.len()).eq(name.chars()))
+        {
+            out.push(shown);
+            i += name.len();
             continue;
         }
         if ch == '`' || ch == '*' {
@@ -6732,6 +6742,17 @@ mod tests {
             screenshot_title_from_caption(caption, "en-US").as_deref(),
             Some("Rosalind Okafor")
         );
+    }
+
+    #[test]
+    fn a_title_an_importer_escaped_shows_as_its_words() {
+        let note = split_note_markdown(
+            "## R&D: 5 &lt;days&gt; &grave;x&grave;\nSource: R&amp;amp;D.md\n\n5 &lt; 6 &amp; 7 &gt; 3\n",
+        )
+        .remove(0);
+        assert_eq!(note.title, "R&D: 5 <days> `x`");
+        assert_eq!(note.source_path.as_deref(), Some("R&amp;D.md"));
+        assert_eq!(note.snippet, "5 < 6 & 7 > 3");
     }
 
     #[test]

@@ -3,8 +3,9 @@
 
 //! A streaming read of an Evernote export.
 //!
-//! The event reader reports a DOCTYPE and does not open its SYSTEM id. Named
-//! entities other than the five predefined XML ones are dropped, not fetched.
+//! The event reader reports a DOCTYPE and does not open its SYSTEM id. The
+//! names XML and HTML 4 define are read from a table here, as are character
+//! numbers. Any other named entity is dropped, not fetched.
 //! One note is held at a time. A resource larger than 25 MB is counted and
 //! not kept.
 
@@ -17,6 +18,8 @@ use md5::Context;
 use quick_xml::Reader;
 use quick_xml::events::Event;
 use sha2::{Digest, Sha256};
+
+use solstone_core_entity_matching::html_entity;
 
 use super::copy::ENCRYPTED_LINE;
 
@@ -50,6 +53,8 @@ pub struct ParsedExport {
 #[derive(Clone, Debug)]
 pub struct ParsedNote {
     pub title: String,
+    /// The title without what its references stand for, as notes were once kept.
+    pub(crate) title_without_references: String,
     pub created: Option<Timestamp>,
     pub updated: Option<Timestamp>,
     /// The note as text: title is separate. This is what a later export is compared to.
@@ -133,6 +138,9 @@ pub fn read_export(reader: impl BufRead) -> ReadExport {
                     if matches!(frame, Frame::Task) {
                         note.tasks.push(TaskBuild::default());
                     }
+                    if matches!(frame, Frame::Tag) {
+                        note.tags.push(String::new());
+                    }
                     stack.push(frame);
                 }
             }
@@ -144,13 +152,22 @@ pub fn read_export(reader: impl BufRead) -> ReadExport {
             }
             Event::Text(text) => append_text(&mut note, stack.last(), &text_of(text.as_ref())),
             Event::CData(text) => append_text(&mut note, stack.last(), &text_of_raw(text.as_ref())),
+            Event::GeneralRef(name) => {
+                if let Some(ch) = reference(&name) {
+                    let kept = note.title_without_references.len();
+                    append_text(&mut note, stack.last(), ch.encode_utf8(&mut [0; 4]));
+                    note.title_without_references.truncate(kept);
+                }
+            }
             Event::End(end) => {
                 let name = local_name(end.name().as_ref());
                 if name == "en-export" {
                     export_closed = true;
                 }
                 if in_note {
-                    stack.pop();
+                    if let Some(frame) = stack.pop() {
+                        end_text(&mut note, &frame);
+                    }
                     if name == "resource"
                         && let Some(resource) = note.resources.last_mut()
                     {
@@ -169,11 +186,7 @@ pub fn read_export(reader: impl BufRead) -> ReadExport {
                 }
             }
             Event::Eof => break,
-            Event::DocType(_)
-            | Event::Comment(_)
-            | Event::Decl(_)
-            | Event::PI(_)
-            | Event::GeneralRef(_) => {}
+            Event::DocType(_) | Event::Comment(_) | Event::Decl(_) | Event::PI(_) => {}
         }
         buf.clear();
     }
@@ -210,19 +223,19 @@ fn finish_note(note: NoteBuild) -> ParsedNote {
     if !note.tags.is_empty() {
         push_doc_break(&mut doc);
         doc.push_imported(Copy::EvernoteTags {
-            tags: note.tags.join(", ").replace("\r\n", "\n"),
+            tags: literal_words(&note.tags.join(", ").replace("\r\n", "\n")),
         });
     }
     if !note.author.trim().is_empty() {
         push_doc_break(&mut doc);
         doc.push_imported(Copy::EvernoteAuthor {
-            author: note.author.trim().replace("\r\n", "\n"),
+            author: literal_words(&note.author.trim().replace("\r\n", "\n")),
         });
     }
     if !note.source_url.trim().is_empty() {
         push_doc_break(&mut doc);
         doc.push_imported(Copy::EvernoteUrl {
-            url: note.source_url.trim().replace("\r\n", "\n"),
+            url: literal_words(&note.source_url.trim().replace("\r\n", "\n")),
         });
     }
     for task in &note.tasks {
@@ -233,7 +246,7 @@ fn finish_note(note: NoteBuild) -> ParsedNote {
         };
         push_doc_break(&mut doc);
         doc.push_str(mark);
-        let title = task.title.trim().replace("\r\n", "\n");
+        let title = literal_words(&task.title.trim().replace("\r\n", "\n"));
         if let Some(due) = task.due.as_deref().and_then(display_due) {
             doc.push_imported(Copy::EvernoteTaskDue { title, due });
         } else {
@@ -245,7 +258,9 @@ fn finish_note(note: NoteBuild) -> ParsedNote {
     for line in &attachment_lines {
         push_doc_break(&mut doc);
         match line {
-            AttachmentLine::FileName(name) => doc.push_str(&name.replace("\r\n", "\n")),
+            AttachmentLine::FileName(name) => {
+                doc.push_str(&literal_words(&name.replace("\r\n", "\n")));
+            }
             AttachmentLine::Oversized => doc.push_imported(Copy::EvernoteOversizedAttachment),
             AttachmentLine::Unmatched => doc.push_imported(Copy::EvernoteUnmatchedAttachment),
             AttachmentLine::Missing => doc.push_imported(Copy::EvernoteMissingAttachment),
@@ -254,6 +269,7 @@ fn finish_note(note: NoteBuild) -> ParsedNote {
     let rendered = doc.to_string();
     ParsedNote {
         title: note.title.trim().to_owned(),
+        title_without_references: note.title_without_references.trim().to_owned(),
         created: parse_stamp(&note.created),
         updated: parse_stamp(&note.updated),
         rendered,
@@ -402,6 +418,18 @@ struct MediaRef {
 }
 
 fn render_enml(content: &str) -> Enml {
+    let enml = enml_words(content, false);
+    if ["&lt;", "&gt;", "&amp;"]
+        .iter()
+        .any(|reference| enml.body.contains(reference))
+    {
+        enml_words(content, true)
+    } else {
+        enml
+    }
+}
+
+fn enml_words(content: &str, out_of_code: bool) -> Enml {
     let mut xml = Reader::from_str(content);
     xml.config_mut().trim_text(false);
     let mut buf = Vec::new();
@@ -414,13 +442,54 @@ fn render_enml(content: &str) -> Enml {
     let mut link: Option<String> = None;
     let mut link_text = String::new();
     let mut table: Option<Table> = None;
-    // The event borrows `buf`, so the read stays in the body.
-    #[allow(clippy::while_let_loop)]
+    // A reference splits the words around it into events of their own. They
+    // are one run of text, taken when anything else arrives.
+    let mut run = String::new();
     loop {
-        let event = match xml.read_event_into(&mut buf) {
-            Ok(event) => event,
-            Err(_) => break,
-        };
+        // What can't be read ends the text there.
+        let event = xml.read_event_into(&mut buf).unwrap_or(Event::Eof);
+        match &event {
+            Event::Text(text) => {
+                run.push_str(&text_of(text.as_ref()));
+                buf.clear();
+                continue;
+            }
+            Event::CData(text) => {
+                run.push_str(&text_of_raw(text.as_ref()));
+                buf.clear();
+                continue;
+            }
+            Event::GeneralRef(name) => {
+                if let Some(ch) = reference(name)
+                    // Spacing between a checkbox and its words isn't the words.
+                    && !(pending_check.is_some()
+                        && link.is_none()
+                        && table.is_none()
+                        && run.is_empty()
+                        && ch.is_whitespace())
+                {
+                    run.push(ch);
+                }
+                buf.clear();
+                continue;
+            }
+            Event::Comment(_) | Event::PI(_) => {
+                buf.clear();
+                continue;
+            }
+            _ => {}
+        }
+        if !run.is_empty() {
+            take_enml_text(
+                &mut out,
+                &mut link,
+                &mut link_text,
+                &mut table,
+                &mut pending_check,
+                skip,
+                &escape_words(&std::mem::take(&mut run), out_of_code),
+            );
+        }
         match event {
             Event::Start(start) => {
                 let name = local_name(start.name().as_ref());
@@ -489,28 +558,6 @@ fn render_enml(content: &str) -> Enml {
                     out.push('\n');
                 }
             }
-            Event::Text(text) => {
-                take_enml_text(
-                    &mut out,
-                    &mut link,
-                    &mut link_text,
-                    &mut table,
-                    &mut pending_check,
-                    skip,
-                    &text_of(text.as_ref()),
-                );
-            }
-            Event::CData(text) => {
-                take_enml_text(
-                    &mut out,
-                    &mut link,
-                    &mut link_text,
-                    &mut table,
-                    &mut pending_check,
-                    skip,
-                    &text_of_raw(text.as_ref()),
-                );
-            }
             Event::End(end) => {
                 if skip > 0 {
                     skip -= 1;
@@ -519,7 +566,7 @@ fn render_enml(content: &str) -> Enml {
                 }
                 let name = local_name(end.name().as_ref());
                 if name == "a" {
-                    let href = link.take().unwrap_or_default();
+                    let href = escape_words(&link.take().unwrap_or_default(), out_of_code);
                     let text = link_text.trim().to_owned();
                     link_text.clear();
                     if text.is_empty() {
@@ -604,14 +651,14 @@ fn take_enml_text(
         return;
     }
     if link.is_some() {
-        link_text.push_str(text);
+        push_inline(link_text, text);
     } else if let Some(table) = table.as_mut() {
         if let Some(row) = table.rows.last_mut() {
             if row.is_empty() {
                 row.push(String::new());
             }
             if let Some(cell) = row.last_mut() {
-                cell.push_str(text);
+                push_inline(cell, text);
             }
         }
     } else if let Some(checked) = pending_check.take() {
@@ -648,6 +695,7 @@ fn attr(start: &quick_xml::events::BytesStart<'_>, name: &str) -> Option<String>
 #[derive(Default)]
 struct NoteBuild {
     title: String,
+    title_without_references: String,
     content: String,
     created: String,
     updated: String,
@@ -699,14 +747,16 @@ fn append_text(note: &mut NoteBuild, frame: Option<&Frame>, text: &str) {
         return;
     };
     match frame {
-        Frame::Title => note.title.push_str(text),
+        Frame::Title => {
+            note.title.push_str(text);
+            note.title_without_references.push_str(text);
+        }
         Frame::Content => note.content.push_str(text),
         Frame::Created => note.created.push_str(text),
         Frame::Updated => note.updated.push_str(text),
         Frame::Tag => {
-            let tag = text.trim();
-            if !tag.is_empty() {
-                note.tags.push(tag.to_owned());
+            if let Some(tag) = note.tags.last_mut() {
+                tag.push_str(text);
             }
         }
         Frame::Author => note.author.push_str(text),
@@ -741,10 +791,33 @@ fn append_text(note: &mut NoteBuild, frame: Option<&Frame>, text: &str) {
         Frame::FileName => {
             if let Some(resource) = note.resources.last_mut() {
                 let name = resource.file_name.get_or_insert_with(String::new);
-                name.push_str(text.trim());
+                name.push_str(text);
             }
         }
         Frame::Resource | Frame::Task | Frame::Ignore => {}
+    }
+}
+
+/// Tidy a tag or a file name once all of it has been read.
+fn end_text(note: &mut NoteBuild, frame: &Frame) {
+    match frame {
+        Frame::Tag => {
+            if let Some(tag) = note.tags.pop()
+                && !tag.trim().is_empty()
+            {
+                note.tags.push(tag.trim().to_owned());
+            }
+        }
+        Frame::FileName => {
+            if let Some(resource) = note.resources.last_mut() {
+                resource.file_name = resource
+                    .file_name
+                    .take()
+                    .map(|name| name.trim().to_owned())
+                    .filter(|name| !name.is_empty());
+            }
+        }
+        _ => {}
     }
 }
 
@@ -800,22 +873,101 @@ fn local_name(raw: &[u8]) -> String {
         .to_ascii_lowercase()
 }
 
-/// Predefined XML entities only. An unknown reference is removed, not resolved.
-fn text_of(raw: &[u8]) -> String {
-    let text = String::from_utf8_lossy(raw);
-    match quick_xml::escape::unescape(&text) {
-        Ok(decoded) => decoded.into_owned(),
-        Err(_) => decode_predefined(&text),
+/// The character a reference stands for, by its name without `&` and `;`.
+/// Nothing for a name XML and HTML 4 don't define: a name the file defines
+/// for itself is never looked up.
+fn reference(name: &[u8]) -> Option<char> {
+    let name = std::str::from_utf8(name).ok()?;
+    if let Some(number) = name.strip_prefix('#') {
+        let code = match number.strip_prefix('x') {
+            Some(hex) => u32::from_str_radix(hex, 16),
+            None => number.parse(),
+        };
+        return char::from_u32(code.ok()?)
+            .filter(|ch| !ch.is_control() || matches!(ch, '\t' | '\n' | '\r'));
     }
+    if name == "apos" {
+        return Some('\'');
+    }
+    html_entity(name)
+}
+
+/// Words Markdown would take for a tag, a reference or a quote, written so that
+/// they show as the words they are. Words that need none of that stay as they
+/// were written.
+pub(super) fn literal_words(text: &str) -> String {
+    let words = escape_words(text, false);
+    if words == text {
+        words
+    } else {
+        escape_words(text, true)
+    }
+}
+
+/// Markdown reads a reference everywhere but in code, where it would show as
+/// its letters. So words beside one, `out_of_code`, can't open any: a backtick
+/// and a tilde fence are references too, and wide spacing is made of spaces
+/// that don't count as an indent. Nothing is escaped with a backslash: a web
+/// address takes it in and leaves what follows live, and one the owner wrote
+/// before a reference would undo it.
+fn escape_words(text: &str, out_of_code: bool) -> String {
+    let mut out = String::with_capacity(text.len());
+    let mut rest = text;
+    while let Some(ch) = rest.chars().next() {
+        if out_of_code && matches!(ch, ' ' | '\t') {
+            let after = rest.trim_start_matches([' ', '\t']);
+            let blank = &rest[..rest.len() - after.len()];
+            if blank == " " {
+                out.push(' ');
+            } else {
+                out.push_str(&blank.replace('\t', "    ").replace(' ', "\u{a0}"));
+            }
+            rest = after;
+            continue;
+        }
+        if out_of_code && ch == '\\' {
+            let after = rest.trim_start_matches('\\');
+            let written = &rest[..rest.len() - after.len()];
+            if after.is_empty() || after.starts_with(['<', '>', '&', '`', '~']) {
+                out.push_str(&written.replace('\\', "&bsol;"));
+            } else {
+                out.push_str(written);
+            }
+            rest = after;
+            continue;
+        }
+        rest = &rest[ch.len_utf8()..];
+        match ch {
+            '<' => out.push_str("&lt;"),
+            '>' => out.push_str("&gt;"),
+            '&' if reads_as_reference(rest) => out.push_str("&amp;"),
+            '`' if out_of_code => out.push_str("&grave;"),
+            '~' if out_of_code && (rest.starts_with("~~") || out.ends_with("&#126;")) => {
+                out.push_str("&#126;");
+            }
+            _ => out.push(ch),
+        }
+    }
+    out
+}
+
+/// Whether an `&` with `rest` after it would be read as a reference. At the end
+/// of a run, what follows isn't known.
+fn reads_as_reference(rest: &str) -> bool {
+    let after = rest
+        .trim_start_matches(|next: char| next.is_ascii_alphanumeric() || matches!(next, '_' | '#'));
+    rest.is_empty() || (after.len() < rest.len() && after.starts_with(';'))
 }
 
 fn text_of_raw(raw: &[u8]) -> String {
     String::from_utf8_lossy(raw).into_owned()
 }
 
-fn decode_predefined(text: &str) -> String {
+/// An attribute's value, or a stretch of text, with its references read.
+fn text_of(raw: &[u8]) -> String {
+    let text = String::from_utf8_lossy(raw);
     let mut out = String::with_capacity(text.len());
-    let mut rest = text;
+    let mut rest = text.as_ref();
     while let Some(start) = rest.find('&') {
         out.push_str(&rest[..start]);
         rest = &rest[start + 1..];
@@ -824,14 +976,7 @@ fn decode_predefined(text: &str) -> String {
         };
         let name = &rest[..end];
         rest = &rest[end + 1..];
-        match name {
-            "lt" => out.push('<'),
-            "gt" => out.push('>'),
-            "amp" => out.push('&'),
-            "apos" => out.push('\''),
-            "quot" => out.push('"'),
-            _ => {}
-        }
+        out.extend(reference(name.as_bytes()));
     }
     out.push_str(rest);
     out

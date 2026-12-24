@@ -719,6 +719,39 @@ fn an_unreadable_evernote_record_refuses_before_anything_moves() {
 }
 
 #[test]
+fn a_recovered_note_kept_without_its_titles_characters_is_not_saved_again() {
+    let root = tempfile::tempdir().unwrap();
+    write_utc_zone(root.path());
+    let path = root.path().join("Inbox.enex");
+    let created = "20200101T120000Z";
+    // Each export is a file of its own, by the lines at its end.
+    let import = |title: &str, at: &str, lines: usize| {
+        let ours = note(title, created, created, "<div>our text</div>", "");
+        let other = note(
+            "Beta",
+            created,
+            "20200102T120000Z",
+            "<div>beta text</div>",
+            "",
+        );
+        let (_, rest) = other.split_once("<en-export>\n").unwrap();
+        let both = ours.replace("</en-export>", rest) + &"\n".repeat(lines);
+        fs::write(&path, both).unwrap();
+        let (run, _) = run_bound(dispatch(&path, at, false, false), root.path());
+        assert_eq!(run.exit_code, 0, "{}", run.stderr);
+        kept_notes(root.path()).len()
+    };
+    // Kept by an earlier version, deleted, imported again, then recovered.
+    assert_eq!(import("RD", "20200103_120000", 0), 2);
+    let item = trash_note(root.path(), "20200101", "import.evernote");
+    import("R&amp;D", "20200104_120000", 0);
+    recover(root.path(), &item);
+    assert_eq!(kept_notes(root.path()).len(), 3);
+    assert_eq!(import("R&amp;D", "20200105_120000", 1), 3);
+    assert_eq!(import("R&amp;D", "20200106_120000", 2), 3);
+}
+
+#[test]
 fn recovered_collision_records_do_not_duplicate_an_unchanged_note() {
     let root = tempfile::tempdir().unwrap();
     write_utc_zone(root.path());

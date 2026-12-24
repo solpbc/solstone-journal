@@ -1,6 +1,8 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 // Copyright (c) 2026 sol pbc
 
+use std::borrow::Cow;
+
 /// Render untrusted text literally when it is displayed as Markdown.
 ///
 /// Escape each value independently, after slicing or pagination. A code fence
@@ -22,11 +24,42 @@ pub fn literal_text(text: &str) -> String {
     escaped
 }
 
+/// The entities stored text can hold, and what each one shows.
+pub const ENTITIES: [(&str, char); 6] = [
+    ("&amp;", '&'),
+    ("&lt;", '<'),
+    ("&gt;", '>'),
+    ("&grave;", '`'),
+    ("&bsol;", '\\'),
+    ("&#126;", '~'),
+];
+
+/// `text` with each of [`ENTITIES`] as what it shows, and nothing else changed.
+pub fn entities_shown(text: &str) -> Cow<'_, str> {
+    if !text.contains('&') {
+        return Cow::Borrowed(text);
+    }
+    let mut shown = String::with_capacity(text.len());
+    let mut rest = text;
+    while let Some(ch) = rest.chars().next() {
+        let (decoded, length) = ENTITIES
+            .into_iter()
+            .find(|(entity, _)| rest.starts_with(entity))
+            .map_or((ch, ch.len_utf8()), |(entity, decoded)| {
+                (decoded, entity.len())
+            });
+        shown.push(decoded);
+        rest = &rest[length..];
+    }
+    Cow::Owned(shown)
+}
+
 /// Recover the plain text [`literal_text`] escaped, for showing it outside
 /// Markdown, such as in a caption set as an element's text.
 ///
 /// Drops the backslash before ASCII punctuation and decodes the three entities
-/// [`literal_text`] writes. Any other text keeps its bytes.
+/// [`literal_text`] writes, with the three more an imported note can hold in
+/// place of code marks. Any other text keeps its bytes.
 pub fn plain_text_from_literal(text: &str) -> String {
     let mut plain = String::with_capacity(text.len());
     let mut rest = text;
@@ -40,7 +73,7 @@ pub fn plain_text_from_literal(text: &str) -> String {
             continue;
         }
         if ch == '&'
-            && let Some((entity, decoded)) = [("&amp;", '&'), ("&lt;", '<'), ("&gt;", '>')]
+            && let Some((entity, decoded)) = ENTITIES
                 .into_iter()
                 .find(|(entity, _)| rest.starts_with(entity))
         {
@@ -143,5 +176,9 @@ mod tests {
         }
         assert_eq!(plain_text_from_literal("a\\nb \\é"), "a\\nb \\é");
         assert_eq!(plain_text_from_literal("trailing\\"), "trailing\\");
+        assert_eq!(
+            plain_text_from_literal("&grave;a&bsol;&lt;b&grave;"),
+            "`a\\<b`"
+        );
     }
 }

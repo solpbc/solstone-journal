@@ -8,6 +8,7 @@
 //! This module is the one reading of the line contract ([`validate_obsidian_file`])
 //! and the one writing of the memory ([`render_edit`], [`render_transcript`]).
 
+use std::borrow::Cow;
 use std::fmt;
 
 use jiff::ZonedDateTime;
@@ -363,6 +364,17 @@ pub fn render_edit(old: &str, new: &str) -> Option<String> {
 }
 
 pub fn render_edit_document(old: &str, new: &str) -> Option<Document> {
+    render_edit_as_shown(old, new, as_written)
+}
+
+/// [`render_edit_document`], for notes whose words can be stored in more than
+/// one way: `shown` gives what a line or a word shows, and what shows the same
+/// is no change. The edit still holds `new` as it's stored.
+pub fn render_edit_as_shown(
+    old: &str,
+    new: &str,
+    shown: fn(&str) -> Cow<'_, str>,
+) -> Option<Document> {
     let old = old.replace("\r\n", "\n");
     let new = new.replace("\r\n", "\n");
     if old == new {
@@ -372,7 +384,7 @@ pub fn render_edit_document(old: &str, new: &str) -> Option<Document> {
     let new_lines = new.split('\n').collect::<Vec<_>>();
     let mut blocks = Vec::new();
     let mut removed_words = 0usize;
-    for hunk in hunks(&old_lines, &new_lines) {
+    for hunk in hunks(&all_shown(&old_lines, shown), &all_shown(&new_lines, shown)) {
         let taken = &old_lines[hunk.old.clone()];
         let given = &new_lines[hunk.new.clone()];
         if taken.iter().all(|line| line.trim().is_empty()) {
@@ -386,7 +398,7 @@ pub fn render_edit_document(old: &str, new: &str) -> Option<Document> {
             removed_words += count_words(taken);
             continue;
         }
-        let (inserted, removed) = word_changes(&taken.join("\n"), &given.join("\n"));
+        let (inserted, removed) = word_changes(&taken.join("\n"), &given.join("\n"), shown);
         removed_words += removed;
         if !inserted.is_empty() {
             blocks.push(inserted.join(" … "));
@@ -402,6 +414,14 @@ pub fn render_edit_document(old: &str, new: &str) -> Option<Document> {
         });
     }
     (!out.is_empty()).then_some(out)
+}
+
+fn all_shown<'t>(texts: &[&'t str], shown: fn(&str) -> Cow<'_, str>) -> Vec<Cow<'t, str>> {
+    texts.iter().copied().map(shown).collect()
+}
+
+fn as_written(text: &str) -> Cow<'_, str> {
+    Cow::Borrowed(text)
 }
 
 fn count_words(lines: &[&str]) -> usize {
@@ -510,12 +530,15 @@ fn tokens(text: &str) -> Vec<&str> {
 /// A sentence mostly written anew is kept whole, so a rewrite reads as the
 /// sentence it is rather than as scattered words around the few it kept.
 /// Otherwise only the inserted runs are kept, in order.
-fn word_changes(old: &str, new: &str) -> (Vec<String>, usize) {
+fn word_changes(old: &str, new: &str, shown: fn(&str) -> Cow<'_, str>) -> (Vec<String>, usize) {
     let old_tokens = tokens(old);
     let new_tokens = tokens(new);
     let mut inserted = vec![false; new_tokens.len()];
     let mut removed = 0;
-    for hunk in hunks(&old_tokens, &new_tokens) {
+    for hunk in hunks(
+        &all_shown(&old_tokens, shown),
+        &all_shown(&new_tokens, shown),
+    ) {
         removed += old_tokens[hunk.old.clone()]
             .iter()
             .filter(|token| !token.trim().is_empty())

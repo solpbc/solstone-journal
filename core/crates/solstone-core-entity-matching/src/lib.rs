@@ -18,4 +18,4 @@ pub use matcher::{
 pub use normalize::{
     matchable_resolution_query, name_spelling_key, normalize_resolution_query, person_name_parts,
 };
-pub use slug::{MAX_ENTITY_SLUG_LENGTH, entity_slug};
+pub use slug::{MAX_ENTITY_SLUG_LENGTH, entity_slug, html_entity};
