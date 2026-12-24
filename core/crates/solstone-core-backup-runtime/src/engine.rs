@@ -6002,6 +6002,9 @@ mod tests {
             (1, damage, "integrity_failed"),
             // The storage went away for good after the damage was found.
             (130, damage, "integrity_failed"),
+            // Its time ran out.
+            (124, damage, "integrity_failed"),
+            (124, outage, "timeout"),
             (1, outage, "failed"),
             (1, "", "failed"),
             (3, "", "failed"),
@@ -6285,36 +6288,40 @@ mod tests {
 
     #[test]
     fn damage_that_clean_up_meets_stops_the_next_one() {
-        let journal = configured_journal();
         let damage = include_str!("../fixtures/restic-check/flipped-data.txt");
-        let answers = [output(0, ""), said(1, CLEAN_UP_AT_DAMAGE), said(1, damage)];
-        let (status, reason, ran) = clean_up(journal.path(), &answers);
-        assert_eq!(
-            (status.as_str(), reason.as_deref()),
-            ("error", Some("failed"))
-        );
-        assert_eq!(ran, ["unlock", "forget", &format!("check {ITS_PART}")]);
-        let found = saved(journal.path(), "last_verification");
-        assert_eq!(found["reason"], "integrity_failed");
-        assert_eq!(found["damaged_part"], ITS_PART);
-        assert_eq!(found["storage"], own_storage("s3:repo"));
-        // Its own result is what it was.
-        let before = saved(journal.path(), "last_prune");
-        assert_eq!(before["error_reason"], "failed");
-        assert!(
-            before["error_text"]
-                .as_str()
-                .unwrap()
-                .contains("ciphertext")
-        );
+        // Each may run out of time after it said what is wrong.
+        for (returncode, why) in [(1, "failed"), (124, "timeout")] {
+            let journal = configured_journal();
+            let answers = [
+                output(0, ""),
+                said(returncode, CLEAN_UP_AT_DAMAGE),
+                said(returncode, damage),
+            ];
+            let (status, reason, ran) = clean_up(journal.path(), &answers);
+            assert_eq!((status.as_str(), reason.as_deref()), ("error", Some(why)));
+            assert_eq!(ran, ["unlock", "forget", &format!("check {ITS_PART}")]);
+            let found = saved(journal.path(), "last_verification");
+            assert_eq!(found["reason"], "integrity_failed");
+            assert_eq!(found["damaged_part"], ITS_PART);
+            assert_eq!(found["storage"], own_storage("s3:repo"));
+            // Its own result is what it was.
+            let before = saved(journal.path(), "last_prune");
+            assert_eq!(before["error_reason"], why);
+            assert!(
+                before["error_text"]
+                    .as_str()
+                    .unwrap()
+                    .contains("ciphertext")
+            );
 
-        let (status, reason, ran) = clean_up(journal.path(), &[]);
-        assert_eq!(
-            (status.as_str(), reason.as_deref()),
-            ("skipped", Some(DAMAGED))
-        );
-        assert!(ran.is_empty());
-        assert_eq!(saved(journal.path(), "last_prune"), before);
+            let (status, reason, ran) = clean_up(journal.path(), &[]);
+            assert_eq!(
+                (status.as_str(), reason.as_deref()),
+                ("skipped", Some(DAMAGED))
+            );
+            assert!(ran.is_empty());
+            assert_eq!(saved(journal.path(), "last_prune"), before);
+        }
     }
 
     #[test]

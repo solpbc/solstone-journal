@@ -200,6 +200,8 @@ Format adapted from [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 - if your journal started before the linux keyring on its computer was unlocked, the thinking view could say that your ChatGPT sign-in couldn't be read, and tell you to start over. now it says that your journal can't open the sign-in right now, and starting over changes nothing while it can't.
 - if you signed in or out of ChatGPT and your journal couldn't confirm its log entry, it could say that the sign-in or sign-out had failed. now it says that your change was saved, and that it couldn't confirm the log entry.
 - on linux, after a restart, your journal could say that a saved sign-in had only your operating system's protection when it was sealed with a key built into the computer. now it says which one it is.
+- on windows, when S3 storage refuses your storage key, your journal now says the destination rejected the credentials. before, it said the destination took too long to respond.
+- on windows, if a check of your backup finds damage and then runs out of time, your journal now tells you about the damage, not only that the check couldn't finish.
 
 ## [2.0.119] - 2026-12-23
 
