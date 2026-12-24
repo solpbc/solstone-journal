@@ -786,7 +786,7 @@ journal.cli.host.config.plan.filesystem.different.devices = sistem file: perangk
 
 journal.cli.host.config.plan.filesystem.same.device = sistem file: perangkat sama
 
-journal.cli.host.config.plan.move = pindah
+journal.cli.host.config.plan.move = pindahkan
 
 journal.cli.host.config.plan.plan.summary = { $literal_1 } - ringkasan rencana
 
@@ -1278,9 +1278,9 @@ journal.cli.host.mcp.activity.activity.unknown.outcome = { $command_solstone_jou
 
 journal.cli.host.mcp.activity.activity.unknown.tool = { $command_solstone_journal_mcp_activity }: alat { $value } tidak dikenal
 
-journal.cli.host.mcp.activity.bytes = { $space_4 }byte:{ $space_3 }{ $byte_count }
+journal.cli.host.mcp.activity.bytes = { $space_4 }byte:    { $space_3 }{ $byte_count }
 
-journal.cli.host.mcp.activity.created = { $space_4 }dibuat: { $created }
+journal.cli.host.mcp.activity.created = { $space_4 }dibuat:     { $created }
 
 journal.cli.host.mcp.activity.help = usage: { $syntax }{ $line_break }{ $spaces_37 }{ $syntax_4 }{ $line_break }{ $spaces_37 }{ $syntax_5 }{ $line_break }{ $line_break }Tampilkan apa yang diminta koneksi dan bagaimana tiap permintaan berakhir.{ $line_break }{ $line_break }opsi:{ $line_break }{ $spaces_2 }{ $option }{ $spaces_11 }tampilkan pesan bantuan ini lalu keluar{ $line_break }{ $spaces_2 }{ $option_9 }{ $spaces_8 }hanya koneksi token Bearer, berdasarkan labelnya{ $line_break }{ $spaces_2 }{ $option_11 }{ $spaces_4 }hanya koneksi { $term }, berdasarkan ID kliennya{ $line_break }{ $spaces_2 }{ $option_14 }{ $spaces_2 }dengan { $flag }, izin akses mana, jika satu ID klien memiliki beberapa{ $line_break }{ $spaces_2 }{ $option_16 }{ $spaces_10 }hanya permintaan ke alat ini{ $line_break }{ $spaces_2 }{ $option_18 }{ $spaces_4 }hanya permintaan yang berakhir seperti ini{ $line_break }{ $spaces_2 }{ $option_19 }{ $spaces_2 }dari tanggal ini{ $line_break }{ $spaces_2 }{ $option_20 }{ $spaces_4 }hingga dan termasuk tanggal ini{ $line_break }{ $spaces_2 }{ $option_21 }{ $spaces_12 }maksimal N permintaan, 1 hingga 1000 (default: 20){ $line_break }{ $spaces_2 }{ $option_23 }{ $spaces_15 }cetak { $term_25 }{ $line_break }
 
@@ -1290,13 +1290,13 @@ journal.cli.host.mcp.activity.no.match = { $examined_quantity ->
 
 journal.cli.host.mcp.activity.no.recorded.mcp.activity.matches = Tidak ada aktivitas { $literal_mcp } tercatat yang cocok.
 
-journal.cli.host.mcp.activity.origin = { $space_4 }asal:{ $space_2 }{ $origin }
+journal.cli.host.mcp.activity.origin = { $space_4 }asal:     { $space_2 }{ $origin }
 
 journal.cli.host.mcp.activity.raise.limit.or.narrow.day.from.day.to.to.see = Tingkatkan { $literal_limit } atau persempit { $literal_day_from }/{ $literal_day_to } untuk melihat lebih banyak.
 
-journal.cli.host.mcp.activity.reason = { $space_4 }alasan:{ $space_2 }{ $reason }
+journal.cli.host.mcp.activity.reason = { $space_4 }alasan:   { $space_2 }{ $reason }
 
-journal.cli.host.mcp.activity.record = { $space_4 }item:{ $space_2 }{ $day }/{ $segment }
+journal.cli.host.mcp.activity.record = { $space_4 }item:     { $space_2 }{ $day }/{ $segment }
 
 journal.cli.host.mcp.activity.request = { $space_4 }permintaan: { $rendered }
 
@@ -1305,15 +1305,15 @@ journal.cli.host.mcp.activity.request.arguments.exceeded.the.record.bound.and.we
 journal.cli.host.mcp.activity.request.legacy = { $space_4 }permintaan: (skema 1: tidak tercatat)
 
 journal.cli.host.mcp.activity.result = { $count_quantity ->
-    *[other] { $space_4 }hasil:{ $space_2 }{ $count } hasil, hash { $digest }
+    *[other] { $space_4 }hasil:    { $space_2 }{ $count } hasil, hash { $digest }
 }
 
 journal.cli.host.mcp.activity.result.targets = { $count_quantity ->
-    *[other] { $space_4 }hasil:{ $space_2 }{ $count } hasil, hash { $digest }, target { $targets }
+    *[other] { $space_4 }hasil:    { $space_2 }{ $count } hasil, hash { $digest }, target { $targets }
 }
 
 journal.cli.host.mcp.activity.result.truncated = { $count_quantity ->
-    *[other] { $space_4 }hasil:{ $space_2 }{ $count } hasil, hash { $digest }, target { $targets }, ...
+    *[other] { $space_4 }hasil:    { $space_2 }{ $count } hasil, hash { $digest }, target { $targets }, ...
 }
 
 journal.cli.host.mcp.activity.schema.connection = (skema 1: tidak ada koneksi tercatat)
@@ -1420,15 +1420,15 @@ journal.cli.host.mcp.pairing.pairing.is.not.compiled.into.this.build = { $comman
 
 journal.cli.host.mcp.pairing.revoke.help = usage: { $syntax }{ $line_break }{ $line_break }Cabut kode pemasangan saat ini.{ $line_break }{ $line_break }opsi:{ $line_break }{ $spaces_2 }{ $option }{ $spaces_2 }tampilkan pesan bantuan ini lalu keluar{ $line_break }
 
-journal.cli.host.mcp.permission.categories = Kategori: { $categories }
+journal.cli.host.mcp.permission.categories = Kategori:     { $categories }
 
 journal.cli.host.mcp.permission.clear.help = usage: { $syntax }{ $line_break }{ $line_break }bersihkan izin satu koneksi.{ $line_break }{ $line_break }opsi:{ $line_break }{ $spaces_2 }{ $option }{ $spaces_11 }tampilkan pesan bantuan ini lalu keluar{ $line_break }{ $spaces_2 }{ $option_6 }{ $spaces_8 }koneksi token Bearer, berdasarkan labelnya{ $line_break }{ $spaces_2 }{ $option_8 }{ $spaces_4 }koneksi { $term }, berdasarkan ID kliennya{ $line_break }{ $spaces_2 }{ $option_11 }{ $spaces_2 }dengan { $flag }, izin akses mana, jika satu ID klien memiliki beberapa{ $line_break }
 
 journal.cli.host.mcp.permission.cleared.permission.for.connection = Izin untuk koneksi { $connection } dibersihkan.
 
-journal.cli.host.mcp.permission.connection = Koneksi: { $connection }
+journal.cli.host.mcp.permission.connection = Koneksi:      { $connection }
 
-journal.cli.host.mcp.permission.generation = Generasi: { $generation }
+journal.cli.host.mcp.permission.generation = Generasi:     { $generation }
 
 journal.cli.host.mcp.permission.help = usage: { $syntax }{ $line_break }{ $line_break }kelola izin koneksi.{ $line_break }{ $line_break }opsi:{ $line_break }{ $spaces_2 }{ $option }{ $spaces_2 }tampilkan pesan bantuan ini lalu keluar{ $line_break }{ $line_break }subperintah:{ $line_break }{ $spaces_2 }{ $subcommand }{ $spaces_8 }tampilkan izin, untuk semua koneksi atau satu koneksi{ $line_break }{ $spaces_2 }{ $subcommand_7 }{ $spaces_9 }tetapkan izin satu koneksi{ $line_break }{ $spaces_2 }{ $subcommand_9 }{ $spaces_7 }bersihkan izin satu koneksi{ $line_break }
 
@@ -1468,7 +1468,7 @@ journal.cli.host.mcp.permission.permission.clear = { $command_solstone_journal_m
 
 journal.cli.host.mcp.permission.permission.management.is.not.compiled.into.this.build = pengelolaan { $command_solstone_journal_mcp_permission } tidak dikompilasi ke dalam build ini
 
-journal.cli.host.mcp.permission.permission.no.permission.configured = Izin: tidak ada izin dikonfigurasi
+journal.cli.host.mcp.permission.permission.no.permission.configured = Izin:         tidak ada izin dikonfigurasi
 
 journal.cli.host.mcp.permission.permission.set = { $command_solstone_journal_mcp_permission_set }: { $error }
 
@@ -1482,7 +1482,7 @@ journal.cli.host.mcp.permission.permission.show = { $command_solstone_journal_mc
 
 journal.cli.host.mcp.permission.places.precision = Detail tempat: { $precision }
 
-journal.cli.host.mcp.permission.read.no.read.permission.configured = Baca:{ $space_7 }tidak ada izin baca dikonfigurasi
+journal.cli.host.mcp.permission.read.no.read.permission.configured = Baca:  { $space_7 }tidak ada izin baca dikonfigurasi
 
 journal.cli.host.mcp.permission.scope.facets = Cakupan baca: faset ({ $facets })
 
@@ -1636,9 +1636,9 @@ journal.cli.host.parser.convey.argument.port.must.be.between.n1.and.n65535 = { $
 
 journal.cli.host.parser.convey.the.following.arguments.are.required.port = { $command }: kesalahan: argumen berikut wajib diisi: { $flag }
 
-journal.cli.host.parser.convey.unrecognized.arguments.arguments = { $command }: kesalahan: argumen tidak dikenali: { $arguments }
+journal.cli.host.parser.convey.unrecognized.arguments.arguments = { $command }: kesalahan: argumen tidak dikenal: { $arguments }
 
-journal.cli.host.parser.cortex.unrecognized.arguments.arguments = { $command }: kesalahan: argumen tidak dikenali: { $arguments }
+journal.cli.host.parser.cortex.unrecognized.arguments.arguments = { $command }: kesalahan: argumen tidak dikenal: { $arguments }
 
 journal.cli.host.parser.direct.port.value.argument.direct.port.invalid.int.value.value = { $command }: kesalahan: argumen { $flag }: nilai int tidak valid: '{ $value }'
 
@@ -1648,7 +1648,7 @@ journal.cli.host.parser.grab.argument.out.expected.one.argument = { $command }: 
 
 journal.cli.host.parser.grab.path.tokens.must.be.valid.unicode = { $command }: kesalahan: token jalur harus berupa Unicode yang valid
 
-journal.cli.host.parser.grab.unrecognized.arguments.arguments = { $command }: kesalahan: argumen tidak dikenali: { $arguments }
+journal.cli.host.parser.grab.unrecognized.arguments.arguments = { $command }: kesalahan: argumen tidak dikenal: { $arguments }
 
 journal.cli.host.parser.mcp.activity.expected.argument.after.name = { $command }: kesalahan: diharapkan argumen setelah { $name }
 
@@ -1766,13 +1766,13 @@ journal.cli.host.parser.mcp.token.label.the.following.arguments.are.required.lab
 
 journal.cli.host.parser.mcp.token.the.following.arguments.are.required.create.list.revoke = { $command }: kesalahan: argumen berikut wajib diisi: { $literal }, { $literal_2 }, { $literal_3 }
 
-journal.cli.host.parser.schedule.unrecognized.arguments.arguments = { $command }: kesalahan: argumen tidak dikenali: { $arguments }
+journal.cli.host.parser.schedule.unrecognized.arguments.arguments = { $command }: kesalahan: argumen tidak dikenal: { $arguments }
 
 journal.cli.host.parser.spl.invalid.choice.choose.from.service.value = { $command }: kesalahan: pilihan tidak valid: { $value } (pilih dari { $literal })
 
 journal.cli.host.parser.spl.the.following.arguments.are.required.service = { $command }: kesalahan: argumen berikut wajib diisi: { $literal }
 
-journal.cli.host.parser.spl.unrecognized.arguments.arguments = { $command }: kesalahan: argumen tidak dikenali: { $arguments }
+journal.cli.host.parser.spl.unrecognized.arguments.arguments = { $command }: kesalahan: argumen tidak dikenal: { $arguments }
 
 journal.cli.host.parser.supervisor.argument.direct.port.cannot.be.repeated = { $command }: kesalahan: argumen { $flag }: tidak dapat diulang
 
@@ -2104,7 +2104,7 @@ journal.cli.host.service.unrecognized.systemd.active.substate.pair = pasangan ac
 
 journal.cli.host.service.unsafe.service.directory = direktori layanan tidak aman: { $path }
 
-journal.cli.host.service.usage = Penggunaan: { $syntax }{ $line_break }{ $spaces_7 }{ $syntax_4 }{ $spaces_2 }(default: 5015; hanya { $term }){ $line_break }{ $spaces_7 }{ $syntax_7 }{ $spaces_2 }(mulai ulang; { $flag } tidak melakukan apa pun jika tidak terinstal){ $line_break }{ $spaces_7 }{ $syntax_9 }{ $spaces_29 }(mulai + status; layanan harus terinstal){ $line_break }{ $spaces_7 }{ $syntax_11 }{ $spaces_27 }(hentikan){ $line_break }
+journal.cli.host.service.usage = Penggunaan: { $syntax }{ $line_break }     { $spaces_7 }{ $syntax_4 }{ $spaces_2 }(default: 5015; hanya { $term }){ $line_break }     { $spaces_7 }{ $syntax_7 }{ $spaces_2 }(mulai ulang; { $flag } tidak melakukan apa pun jika tidak terinstal){ $line_break }     { $spaces_7 }{ $syntax_9 }{ $spaces_29 }(mulai + status; layanan harus terinstal){ $line_break }     { $spaces_7 }{ $syntax_11 }{ $spaces_27 }(hentikan){ $line_break }
 
 journal.cli.host.service.windows.only = perintah layanan ini hanya tersedia di Windows
 
@@ -3296,7 +3296,7 @@ journal.cli.talent.preview.recovery.restore.the.selected.activity.segment.then.r
 
 journal.cli.talent.preview.skipped = Modul pemrosesan ini tidak akan dijalankan: { $reason }
 
-journal.cli.talent.show.body = isi teks:
+journal.cli.talent.show.body = teks isi:
 
 journal.cli.talent.show.body.lines = { $count ->
     *[other] { $count } baris
