@@ -91,6 +91,10 @@ const CHILD_SOURCES: &[(&str, &str)] = &[
         include_str!("../src/archive_offer/reconciliation.rs"),
     ),
     (
+        "brought_back::relist",
+        include_str!("../src/brought_back/relist.rs"),
+    ),
+    (
         "remove_marked::archive_finish",
         include_str!("../src/remove_marked/archive_finish.rs"),
     ),

@@ -638,7 +638,7 @@ impl Settling<'_> {
             {
                 return Err("the offload record has nothing for its day");
             }
-            if self.lost_a_line(day) {
+            if lost_a_line(self.journal, day) {
                 return Err("the offload record of its day lost a line");
             }
         }
@@ -661,19 +661,6 @@ impl Settling<'_> {
             // Nothing says which day this one is from, so nothing says that its
             // record is here. Its original normally still is.
             Spare::IfHereOrBegun(names(&|upload| upload.file.bytes > digest.size), NOWHERE)
-        })
-    }
-
-    /// Whether a line of a day's offload record was cut off and set aside. It
-    /// may have named the only copy of a file.
-    fn lost_a_line(&self, day: &str) -> bool {
-        let cut = format!("{day}{SET_ASIDE_MARKER}");
-        fs::read_dir(self.journal.join(OFFLOAD)).map_or(true, |mut files| {
-            files.any(|file| {
-                file.map_or(true, |file| {
-                    file.file_name().to_string_lossy().starts_with(&cut)
-                })
-            })
         })
     }
 
@@ -851,18 +838,40 @@ impl Place<'_> {
     }
 }
 
+/// Whether a line of a day's offload record was cut off and set aside. It may
+/// have named the only copy of a file.
+pub(crate) fn lost_a_line(journal: &Path, day: &str) -> bool {
+    let cut = format!("{day}{SET_ASIDE_MARKER}");
+    fs::read_dir(journal.join(OFFLOAD)).map_or(true, |mut files| {
+        files.any(|file| {
+            file.map_or(true, |file| {
+                file.file_name().to_string_lossy().starts_with(&cut)
+            })
+        })
+    })
+}
+
 /// An entry that names the original without saying its owner let it go: erasing
 /// it from the backups, which is recorded whenever that finishes, or what a
 /// recover replaced.
 fn about_something_else(entry: &Entry) -> bool {
-    match entry.action {
+    erased_from_backups(entry) || replaced_by_a_recover(entry)
+}
+
+/// Its time is that of the run that did it, which can be hours after the erase
+/// here.
+pub(crate) fn erased_from_backups(entry: &Entry) -> bool {
+    matches!(
+        entry.action,
         Action::BackupErase
-        | Action::BackupEraseShared
-        | Action::BackupEraseStays
-        | Action::BackupErasePartly => true,
-        Action::Recover => entry.event == Event::Erased,
-        _ => false,
-    }
+            | Action::BackupEraseShared
+            | Action::BackupEraseStays
+            | Action::BackupErasePartly
+    )
+}
+
+pub(crate) fn replaced_by_a_recover(entry: &Entry) -> bool {
+    entry.action == Action::Recover && entry.event == Event::Erased
 }
 
 fn segments(

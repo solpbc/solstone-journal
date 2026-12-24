@@ -185,14 +185,14 @@ fn plain(name: &str) -> bool {
 }
 
 /// Whether a recording is still in the journal.
-pub(super) enum Recording {
+pub(crate) enum Recording {
     Live,
     Gone,
     /// It can't be told, so nothing may depend on it.
     Unclear,
 }
 
-pub(super) fn recording(folder: &Path) -> Recording {
+pub(crate) fn recording(folder: &Path) -> Recording {
     match (fs::symlink_metadata(folder), owner_deletion_state(folder)) {
         (_, Ok(OwnerDeletionState::Deleted | OwnerDeletionState::Staged)) => Recording::Gone,
         (Ok(found), Ok(OwnerDeletionState::Live)) if found.is_dir() => Recording::Live,
@@ -204,7 +204,7 @@ pub(super) fn recording(folder: &Path) -> Recording {
 }
 
 /// Whether `path` is `held` or something in it.
-pub(super) fn within(path: &str, held: &str) -> bool {
+pub(crate) fn within(path: &str, held: &str) -> bool {
     path.strip_prefix(held)
         .is_some_and(|rest| rest.is_empty() || rest.starts_with('/'))
 }

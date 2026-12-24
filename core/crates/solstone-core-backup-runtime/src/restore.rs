@@ -17,6 +17,8 @@ use solstone_core_backup::{
 
 use crate::check_verdict::proves_damage;
 use crate::engine::{BackupServices, Clock, RestoreRecorder, UNLOCK_TIMEOUT_SECONDS};
+#[cfg(not(target_os = "ios"))]
+use crate::restore_catalog::listed_ids;
 use crate::restore_catalog::{
     CatalogError, journal_snapshots, select_journal_snapshot, snapshot_with_id,
 };
@@ -2108,31 +2110,35 @@ fn restore_journal_with(
     // After the sweep, which would remove an original put back into a recording
     // that the backup holds without it.
     #[cfg(not(target_os = "ios"))]
-    if admitted
-        .settle_leftovers(&|| {
-            let opened = restic(
-                services,
-                &admitted,
-                read_args("cat")
-                    .into_iter()
-                    .chain(["config".into()])
-                    .collect(),
-                destination,
-                &canonical,
-                &backend(destination).ok()?,
-                false,
-                RESTORE_LIST_TIMEOUT_SECONDS,
-                after_copy,
-                RESTORE_REASON_RESTORE_FAILED,
-            )
-            .ok()?;
-            let config: Value = serde_json::from_str(&opened.stdout).ok()?;
-            (opened.returncode == 0)
-                .then(|| config.get("id")?.as_str().map(str::to_owned))
-                .flatten()
-        })
-        .is_err()
-    {
+    let repository = || {
+        let opened = restic(
+            services,
+            &admitted,
+            read_args("cat")
+                .into_iter()
+                .chain(["config".into()])
+                .collect(),
+            destination,
+            &canonical,
+            &backend(destination).ok()?,
+            false,
+            RESTORE_LIST_TIMEOUT_SECONDS,
+            after_copy,
+            RESTORE_REASON_RESTORE_FAILED,
+        )
+        .ok()?;
+        let config: Value = serde_json::from_str(&opened.stdout).ok()?;
+        (opened.returncode == 0)
+            .then(|| config.get("id")?.as_str().map(str::to_owned))
+            .flatten()
+    };
+    #[cfg(not(target_os = "ios"))]
+    let backup = solstone_core_retention::brought_back::CopiedBackup {
+        began: snapshot.time.timestamp().as_second(),
+        listed: listed_ids(snapshots.json.as_ref()),
+    };
+    #[cfg(not(target_os = "ios"))]
+    if admitted.settle_leftovers(&repository, &backup).is_err() {
         return admission_failed(true);
     }
     if admitted.revalidate_for_target().is_err() {

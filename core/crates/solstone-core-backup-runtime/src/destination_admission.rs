@@ -212,30 +212,45 @@ impl AdmittedDestination {
     pub(crate) fn settle_leftovers(
         &self,
         repository: &dyn Fn() -> Option<String>,
+        backup: &solstone_core_retention::brought_back::CopiedBackup,
     ) -> Result<(), DestinationAdmissionError> {
+        use solstone_core_retention::{brought_back, restore_intent};
         #[cfg(any(target_os = "linux", target_os = "android", windows))]
         let root = &self.root;
         #[cfg(not(any(target_os = "linux", target_os = "android", windows)))]
         let root = &self.retained_root;
         // Asked before the lock, which a restore holds only on some systems and
         // storage. Most backups carry nothing.
-        if !no_leftovers(root)? {
+        let leftovers = !no_leftovers(root)?;
+        if leftovers || brought_back::some_may_be_missing(root) {
             #[cfg(any(target_os = "linux", target_os = "android"))]
-            let activity = Arc::clone(&self.activity);
+            let activity = Ok::<_, std::io::Error>(Arc::clone(&self.activity));
             #[cfg(not(any(target_os = "linux", target_os = "android")))]
-            let activity = ActivityLease::try_acquire(Arc::clone(root)).map_err(|error| {
-                log::warn!("restore: the backup's leftovers can't be settled: {error}");
-                DestinationAdmissionError::Failed
-            })?;
-            solstone_core_retention::restore_intent::settle_carried_leftovers(
-                &activity, repository,
-            )
-            .map_err(|error| {
-                log::warn!("restore: the backup's leftovers weren't settled: {error}");
-                DestinationAdmissionError::Failed
-            })?;
-            if !no_leftovers(root)? {
-                return Err(DestinationAdmissionError::Failed);
+            let activity = ActivityLease::try_acquire(Arc::clone(root));
+            if leftovers {
+                let activity = activity.as_ref().map_err(|error| {
+                    log::warn!("restore: the backup's leftovers can't be settled: {error}");
+                    DestinationAdmissionError::Failed
+                })?;
+                restore_intent::settle_carried_leftovers(activity, repository).map_err(
+                    |error| {
+                        log::warn!("restore: the backup's leftovers weren't settled: {error}");
+                        DestinationAdmissionError::Failed
+                    },
+                )?;
+                if !no_leftovers(root)? {
+                    return Err(DestinationAdmissionError::Failed);
+                }
+            }
+            // An original just put back is here again. Nothing about these stops
+            // a restore: the uploaded copies stay where they are either way.
+            let listed = activity
+                .map_err(|error| error.to_string())
+                .and_then(|activity| {
+                    brought_back::list_again(&activity, backup).map_err(|error| error.to_string())
+                });
+            if let Err(error) = listed {
+                log::warn!("restore: files brought back and not here weren't looked at: {error}");
             }
         }
         #[cfg(any(target_os = "linux", target_os = "android"))]

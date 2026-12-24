@@ -22,6 +22,21 @@ use solstone_core_segment::{OwnerDeletionState, owner_deletion_state};
 use crate::archive_catalog::{ArchiveWitness, JournalCatalog, SegmentCatalog};
 use crate::original_deletion::{RawReleaseClass, original_deletions};
 
+#[cfg(any(
+    target_os = "linux",
+    target_os = "macos",
+    target_os = "windows",
+    target_os = "android"
+))]
+mod relist;
+#[cfg(any(
+    target_os = "linux",
+    target_os = "macos",
+    target_os = "windows",
+    target_os = "android"
+))]
+pub use relist::{CopiedBackup, list_again, some_may_be_missing};
+
 /// Every segment of one day, refusing unrepresentable or duplicate identities.
 pub fn discover(root: &Arc<JournalRoot>, day: &str) -> Result<Vec<Segment>, String> {
     let directory = MediaDirectory::open(Arc::clone(root), &Path::new("chronicle").join(day))
@@ -109,6 +124,12 @@ impl<'a> BroughtBack<'a> {
             .map(|found| (found.layout, found.name.to_owned()))
     }
 
+    /// The folder of the recording a line's file is part of, whether or not it's here.
+    fn recording(&self, line: &Line<'a>) -> Option<PathBuf> {
+        let (layout, folder) = self.folder(line)?;
+        Some(place(self.root, line, layout, &folder))
+    }
+
     /// Whether the file is here at the size the line gives.
     pub fn holds(&self, line: &Line<'a>) -> bool {
         self.folder(line).is_some_and(|(layout, folder)| {
@@ -119,15 +140,9 @@ impl<'a> BroughtBack<'a> {
     /// Whether the owner, a setting or an import removed the recording here after
     /// `left`, in Unix seconds. Offload removes one because the backup has it.
     fn removed_since(&self, line: &Line<'a>, left: u64) -> bool {
-        let Some((layout, folder)) = self.folder(line) else {
+        let Some(path) = self.recording(line) else {
             return false;
         };
-        let mut path: PathBuf = self.root.canonical_path().join("chronicle");
-        path.push(&line.segment.day);
-        if layout == SegmentLayout::Named {
-            path.push(&line.segment.stream);
-        }
-        path.push(folder);
         if matches!(owner_deletion_state(&path), Ok(OwnerDeletionState::Deleted)) {
             return true;
         }
@@ -183,6 +198,16 @@ impl<'a> BroughtBack<'a> {
             .map_or(u64::MAX, |former| former.left);
         can_tell && self.holds(line) || self.removed_since(line, left)
     }
+}
+
+fn place(root: &JournalRoot, line: &Line<'_>, layout: SegmentLayout, folder: &str) -> PathBuf {
+    let mut path = root.canonical_path().join("chronicle");
+    path.push(&line.segment.day);
+    if layout == SegmentLayout::Named {
+        path.push(&line.segment.stream);
+    }
+    path.push(folder);
+    path
 }
 
 /// Every file of a segment's uploads, oldest first.

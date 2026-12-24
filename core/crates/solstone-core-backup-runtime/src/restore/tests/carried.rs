@@ -33,6 +33,11 @@ struct Carrying {
     brings: Vec<(String, Vec<u8>)>,
     /// What its report says the backup doesn't hold.
     extras: Vec<String>,
+    /// The uploads listed beside the backup.
+    uploads: Vec<String>,
+    /// Leaves the offload record where nothing can be written.
+    #[cfg(unix)]
+    read_only: bool,
     calls: RefCell<Vec<Vec<String>>>,
 }
 
@@ -45,6 +50,9 @@ impl Carrying {
                 .map(|(path, bytes)| ((*path).to_owned(), bytes.to_vec()))
                 .collect(),
             extras: Vec::new(),
+            uploads: Vec::new(),
+            #[cfg(unix)]
+            read_only: false,
             calls: RefCell::default(),
         }
     }
@@ -100,7 +108,16 @@ impl ToolRunner for Carrying {
         }
         self.calls.borrow_mut().push(argv.clone());
         match argv[0].as_str() {
-            "snapshots" => Ok(output(0, &catalog())),
+            "snapshots" => {
+                let mut listed: Vec<Value> = serde_json::from_str(&catalog()).unwrap();
+                listed.extend(self.uploads.iter().map(|id| {
+                    json!({
+                        "id": id, "time": "2025-12-01T00:00:00Z", "paths": ["/stage/a.flac"],
+                        "tags": [solstone_core_backup::archive_readback::OFFLOAD_ARCHIVE_TAG],
+                    })
+                }));
+                Ok(output(0, &json!(listed).to_string()))
+            }
             "check" | "unlock" | "tag" => Ok(output(0, "")),
             "cat" => {
                 assert_eq!(argv, ["cat", "config"]);
@@ -122,11 +139,22 @@ impl ToolRunner for Carrying {
                     fs::create_dir_all(path.parent().unwrap())?;
                     fs::write(path, bytes)?;
                 }
+                #[cfg(unix)]
+                if self.read_only {
+                    set_mode(&target, 0o500);
+                }
                 Ok(output(0, RESTORE_SUMMARY))
             }
             other => panic!("unexpected restic call: {other}"),
         }
     }
+}
+
+#[cfg(unix)]
+fn set_mode(journal: &Path, mode: u32) {
+    use std::os::unix::fs::PermissionsExt;
+    let record = journal.join("health/offload");
+    fs::set_permissions(record, fs::Permissions::from_mode(mode)).unwrap();
 }
 
 fn folder(parent: &str, digit: &str) -> String {
@@ -315,4 +343,133 @@ fn a_job_in_the_way_refuses_and_the_next_try_finishes() {
     assert!(restore_sweep::is_init_restore(journal.path()));
     drop(working);
     assert_settled(journal.path(), &restic.restore(journal.path()));
+}
+
+/// A backup that had read the recordings when `ORIGINAL` came back, and not yet
+/// the record.
+fn overtaken(more: &[(&str, &[u8])]) -> Carrying {
+    let mut record = LEDGER.1.to_vec();
+    // A minute after the backup in `catalog` began.
+    let came_back = json!({
+        "event_kind": "offload_restore_v2", "schema_version": 2, "time": 1_767_225_660,
+        "day": "20261009", "stream": "camera", "segment": "120000_60",
+        "operation_id": "came-back",
+        "files": [{"witness_id": "witness-a", "name": "a.flac", "disposition": "published"}],
+    });
+    record.extend(format!("{came_back}\n").as_bytes());
+    let notes = format!("{RECORDING}/notes.jsonl");
+    let mut brings: Vec<(&str, &[u8])> = vec![(LEDGER.0, &record), (&notes, b"{}\n")];
+    brings.extend(more);
+    let mut restic = Carrying::new(&brings);
+    restic.uploads = vec!["b".repeat(64)];
+    restic
+}
+
+/// What the journal's record lists as only in the backup.
+fn in_the_backup(journal: &Path) -> usize {
+    use solstone_core_retention::archive_catalog::read_complete_catalog;
+    let root = Arc::new(JournalRoot::open(journal).unwrap());
+    let record = read_complete_catalog(&root).unwrap();
+    let segments = record.days.iter().flat_map(|day| &day.segments);
+    segments.map(|segment| segment.active.len()).sum()
+}
+
+fn restore_later(restic: &Carrying, journal: &Path) -> RestoreOutcome {
+    mobile_with(
+        journal,
+        restic,
+        &Recorder::new(),
+        &Maintenance,
+        &restic.key,
+        SNAPSHOT_ID,
+        "/journal",
+        &mut || Ok(()),
+    )
+}
+
+#[test]
+fn what_came_back_while_the_backup_ran_is_in_the_backup_again() {
+    for during_setup in [true, false] {
+        // With a leftover beside it, and without.
+        for more in [&[][..], &[HALF_WRITTEN]] {
+            let journal = tempfile::tempdir().unwrap();
+            let restic = overtaken(more);
+            let outcome = if during_setup {
+                restic.restore(journal.path())
+            } else {
+                restore_later(&restic, journal.path())
+            };
+            assert_eq!(outcome.status, "ok", "{outcome:?}");
+            assert_eq!(in_the_backup(journal.path()), 1);
+            assert_eq!(leftovers(journal.path()), 0);
+            assert_eq!(restic.ran("cat"), 0);
+        }
+    }
+}
+
+#[test]
+fn what_the_storage_no_longer_lists_is_not_in_the_backup_again() {
+    let journal = tempfile::tempdir().unwrap();
+    let mut restic = overtaken(&[]);
+    restic.uploads.clear();
+    let outcome = restic.restore(journal.path());
+    assert_eq!(outcome.status, "ok", "{outcome:?}");
+    assert_eq!(in_the_backup(journal.path()), 0);
+}
+
+/// Its folder was carried along, so it's here once that is put back.
+#[test]
+fn an_original_put_back_first_is_here() {
+    let moved = folder("chronicle/20261009/camera/", "d");
+    let digest = solstone_core_journal_io::media::digest_reader(&mut &ORIGINAL[..]).unwrap();
+    let record = json!({
+        "version": 1, "source": "120000_60_suffix", "name": "a.flac", "digest": digest,
+    })
+    .to_string();
+    let journal = tempfile::tempdir().unwrap();
+    let restic = overtaken(&[
+        (&format!("{moved}/removal-record"), record.as_bytes()),
+        (&format!("{moved}/removal-original"), ORIGINAL),
+    ]);
+    let outcome = restic.restore(journal.path());
+    assert_eq!(outcome.status, "ok", "{outcome:?}");
+    assert_eq!(
+        fs::read(journal.path().join(RECORDING).join("a.flac")).unwrap(),
+        ORIGINAL
+    );
+    assert_eq!(in_the_backup(journal.path()), 0);
+}
+
+/// The uploaded copies stay where they are, so nothing here stops a restore.
+#[test]
+fn a_restore_finishes_when_what_came_back_cant_be_looked_at() {
+    let journal = tempfile::tempdir().unwrap();
+    let restic = overtaken(&[]);
+    let outcome = with_shared_storage(|| restic.restore(journal.path()));
+    assert_eq!(outcome.status, "ok", "{outcome:?}");
+    assert_eq!(in_the_backup(journal.path()), 0);
+
+    #[cfg(unix)]
+    {
+        let journal = tempfile::tempdir().unwrap();
+        let mut restic = overtaken(&[]);
+        restic.read_only = true;
+        let outcome = restic.restore(journal.path());
+        set_mode(journal.path(), 0o700);
+        assert_eq!(outcome.status, "ok", "{outcome:?}");
+        assert_eq!(in_the_backup(journal.path()), 0);
+    }
+
+    // Where the restore holds no lock, somebody else can.
+    #[cfg(not(any(target_os = "linux", target_os = "android")))]
+    {
+        use solstone_core_journal_io::activity::ActivityLease;
+        let journal = tempfile::tempdir().unwrap();
+        let restic = overtaken(&[]);
+        let root = Arc::new(JournalRoot::open(journal.path()).unwrap());
+        let _working = ActivityLease::try_acquire(root).unwrap();
+        let outcome = restic.restore(journal.path());
+        assert_eq!(outcome.status, "ok", "{outcome:?}");
+        assert_eq!(in_the_backup(journal.path()), 0);
+    }
 }
