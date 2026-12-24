@@ -651,6 +651,9 @@
   // from the next, so that no secret is kept to compare with. A change outlives
   // its visit to the page, so the count does too.
   let typed = 0;
+  // The passwords sent without an answer so far, each by its count. They can still
+  // land, also in a later visit.
+  const openPasswords = new Set();
 
   function mount(ctx, root, frame) {
     const doc = global.document;
@@ -1348,9 +1351,11 @@
 
     // `inUse` tells whether a mailbox is signed in to with such a password. No read
     // tells which one it is, so one that takes another's place is known only by its
-    // reply. An earlier one can have landed since the press.
-    async function passwordStep({ later, inUse, ...step }) {
+    // reply, and so is one that goes while another is open. An earlier one can have
+    // landed since the press.
+    async function passwordStep({ later, refusedLater, inUse, ...step }) {
       const at = typed;
+      const mine = { at };
       let replacing = false;
       const res = await sendStep({
         // These, too, come before a password is saved.
@@ -1358,18 +1363,25 @@
           || refusedFor(['unreachable', 'protocol', 'sign_in_store_unavailable'])(error),
         limitMs: SIGN_IN_LIMIT_MS,
         first: async () => {
-          replacing = inUse(state.status);
+          replacing = inUse(state.status) || Array.from(openPasswords).some((one) => one.at !== at);
+          openPasswords.add(mine);
           return state.status;
         },
         shown: (snap) => !replacing && inUse(snap),
-        later({ newest, stands }) {
+        refusedLater(answer) {
+          openPasswords.delete(mine);
+          refusedLater(answer);
+        },
+        later({ newest, stands, read }) {
+          openPasswords.delete(mine);
           if (newest) state.errorMsg = '';
           // What was typed since stays.
-          if ((stands || replacing) && typed === at) later();
+          if ((stands || inUse(read)) && typed === at) later();
           repaint();
         },
         ...step,
       });
+      if (res && !(res.body && res.body.unsure)) openPasswords.delete(mine);
       if (res && res.ok && res.body && res.body.phase) res.body = { status: res.body };
       return res;
     }

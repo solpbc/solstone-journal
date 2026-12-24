@@ -6290,6 +6290,65 @@ module.exports = async function emailSourceDomCases(manifestDir) {
     }
   });
 
+  await test('another password that is lost isn’t called saved for the first one, which lands late', async () => {
+    for (const [name, field, button] of [
+      ['connect', '#email-app-password', 'connect'], ['recoverPassword', '#email-new-password', 'save-password'],
+    ]) {
+      const saved = (h) => says(h, 'journal.window.sources.email.gmail.recover.saved') || !says(h, UNSURE);
+      const again = async (h) => {
+        if (name === 'connect') h.root.querySelector('#email-address').input('Maya@example.com');
+        h.root.querySelector(field).input('newer pass word');
+        await act(h, button);
+      };
+
+      const { h, j } = await open(MADE[name].snap);
+      let drop = null;
+      j.fate = 'late';
+      await MADE[name].press(h);
+      j.fate = new Promise((resolve) => { drop = resolve; });
+      h.shell.say(true);
+      await again(h);
+      j.land();
+      drop(LOST);
+      await settle();
+      assert.deepStrictEqual([j.sent.length, h.shell.questions.length, saved(h)], [2, 1, false], name);
+      h.handle.dispose();
+
+      // The first one is answered only after the owner has left and come back.
+      const back = await open(MADE[name].snap);
+      back.j.fate = 'slow';
+      await MADE[name].press(back.h);
+      back.h.handle.dispose();
+      back.h.shell.mount('email', back.h.root, () => {});
+      await settle();
+      back.j.fate = 'gone';
+      await again(back.h);
+      back.j.answer();
+      await settle();
+      assert.deepStrictEqual([back.j.sent.length, saved(back.h)], [2, false], name);
+      back.h.handle.dispose();
+    }
+  });
+
+  await test('a password that was refused leaves no doubt about the next one', async () => {
+    const { h, j } = await open(NONE);
+    j.fate = { status: 400, body: { error: 'x', code: 'auth_failed' } };
+    await MADE.connect.press(h);
+    h.root.querySelector('#email-app-password').input('newer pass word');
+    j.fate = 'silent';
+    await act(h, 'connect');
+    assert.ok(MADE.connect.made(h) && !says(h, UNSURE));
+    h.handle.dispose();
+
+    const late = await inDoubt('connect');
+    await late.reply({ error: 'x', code: 'auth_failed' }, 400);
+    late.h.root.querySelector('#email-app-password').input('newer pass word');
+    late.j.fate = 'silent';
+    await act(late.h, 'connect');
+    assert.ok(MADE.connect.made(late.h) && !says(late.h, UNSURE));
+    late.h.handle.dispose();
+  });
+
   await test('another password, typed after leaving while the first is out, goes as well', async () => {
     for (const [name, field, button] of [
       ['connect', '#email-app-password', 'connect'], ['recoverPassword', '#email-new-password', 'save-password'],
