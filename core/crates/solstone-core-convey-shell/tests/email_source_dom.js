@@ -5464,20 +5464,107 @@ module.exports = async function emailSourceDomCases(manifestDir) {
     h.handle.dispose();
   });
 
-  await test('sign-in, finish: an address the app hands back behind a lock goes after the unlock, once', async () => {
-    const { h, j } = await offer();
+  // Holds a step of the app's until the lock has come, and maybe gone.
+  const overLock = async (h, ended, go) => {
+    await h.shell.lock();
+    if (ended) await h.shell.unlock();
+    go();
+    await h.shell.tick();
+    if (!ended) await h.shell.unlock();
+    await h.shell.flush();
+  };
+  for (const ended of [false, true]) {
+    const when = ended ? 'after a lock that is over' : 'behind a lock';
+
+    await test(`sign-in, finish: an address the app hands back ${when} waits in its field, and goes once the owner says so`, async () => {
+      const { h, j } = await offer();
+      h.win.solstoneOAuthBroker = nativeBroker(j);
+      let back = null;
+      j.back = new Promise((resolve) => { back = resolve; });
+      await signIn(h);
+      await overLock(h, ended, () => {
+        back();
+        if (!ended) assert.ok(!holds(h, 'once-only'));
+      });
+      assert.deepStrictEqual(j.sent, ['start']);
+      assert.ok(says(h, NOT_SENT) && !says(h, UNSURE) && canGoOn(h));
+      assert.strictEqual(h.root.querySelector('#email-oauth-callback-url').value, ADDRESS);
+      assert.ok(h.root.querySelector('[data-oauth-paste-fold]').open);
+      await act(h, 'oauth-paste-submit');
+      assert.deepStrictEqual([j.sent, h.shell.questions.length, pill(h)], [['start', 'finish'], 0, 'on']);
+      h.handle.dispose();
+    });
+
+    await test(`sign-in: a step that comes up ${when} doesn’t go by itself`, async () => {
+      for (const [snap, before, step] of [
+        [OFFERED, 0, (run) => run.start({ redirectUri: null })],
+        [MICROSOFT, 1, (run) => run.start({ redirectUri: null })],
+        [MICROSOFT, 1, (run) => run.startDeviceCode({})],
+      ]) {
+        const { h, j } = await offer(snap);
+        let ready = null;
+        const wait = new Promise((resolve) => { ready = resolve; });
+        h.win.solstoneOAuthBroker = {
+          async run(steps) {
+            j.fate = { status: 400, body: { code: 'invalid_redirect_uri' } };
+            if (before) await steps.start({ redirectUri: 'app.solstone:/callback' });
+            j.fate = null;
+            await wait;
+            const { available } = await step(steps);
+            return { ok: false, outcome: available ? 'cancelled' : 'unavailable' };
+          },
+          cancelActive() {},
+        };
+        await signIn(h);
+        await overLock(h, ended, ready);
+        assert.strictEqual(j.sent.length, before);
+        assert.ok(says(h, NOT_SENT) && !isWaiting(h) && works(h));
+        h.win.solstoneOAuthBroker = waitingBroker;
+        await signIn(h);
+        assert.ok(isWaiting(h) && j.sent.length === before + 1, 'the next press goes');
+        h.handle.dispose();
+      }
+    });
+
+    await test(`sign-in: one the app gives up ${when} isn’t called off by itself`, async () => {
+      for (const outcome of ['error', 'cancelled', 'thrown']) {
+        const { h, j } = await offer();
+        let give = null;
+        const wait = new Promise((resolve) => { give = resolve; });
+        h.win.solstoneOAuthBroker = {
+          async run({ start }) {
+            await start({ redirectUri: 'app.solstone:/callback' });
+            await wait;
+            if (outcome === 'thrown') throw new Error('the app is gone');
+            return { ok: false, strategy: 'native_broker', outcome };
+          },
+          cancelActive() {},
+        };
+        await signIn(h);
+        await overLock(h, ended, give);
+        assert.deepStrictEqual(j.sent, ['start'], outcome);
+        assert.ok(!isWaiting(h) && works(h), outcome);
+        h.handle.dispose();
+      }
+    });
+  }
+
+  await test('a disconnect found to be made only after a lock leaves the sign-in begun before it, and calls nothing off', async () => {
+    const { h, j } = await open({ ...STEADY, state: 'needs_attention', phase: 'needs_attention', attention_reason: 'gmail_sign_in_stopped', auth_mode: 'gmail_api', gmail_sign_in_offered: true });
     h.win.solstoneOAuthBroker = nativeBroker(j);
     let back = null;
     j.back = new Promise((resolve) => { back = resolve; });
-    await signIn(h);
+    await act(h, 'gmail-reconnect');
+    j.fate = 'held';
+    await MADE.disconnect.press(h);
     await h.shell.lock();
-    back();
-    await h.shell.tick();
-    assert.deepStrictEqual(j.sent, ['start']);
-    assert.ok(!holds(h, 'once-only'));
     await h.shell.unlock();
-    assert.deepStrictEqual(j.sent, ['start', 'finish']);
-    assert.strictEqual(pill(h), 'on');
+    await h.shell.tick();
+    assert.deepStrictEqual([pill(h), j.sent], ['off', ['start', 'disconnect']]);
+    j.fate = null;
+    back();
+    await h.shell.flush();
+    assert.ok(canGoOn(h) && j.sent.length === 2);
     h.handle.dispose();
   });
 

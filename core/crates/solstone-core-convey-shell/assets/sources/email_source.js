@@ -1160,6 +1160,7 @@
       aside: false, // whether the screen has no place of its own for it
     };
     const unsureText = () => global.SolWrites.unsettledText('unconfirmed');
+    const notSentText = () => global.SolWrites.unsettledText('not_sent');
 
     // A page that is only hidden is covered too, and its sign-in goes on. A lock
     // is what asks for the PIN.
@@ -1304,15 +1305,20 @@
       return res.ok ? { ok: false, status: 0, body: { unanswered: unsureText(), unsure: true } } : res;
     }
 
-    // The app can hand the answer over while the page is locked. If that may
-    // still go through, or can be sent again from the page, the attempt goes on
-    // being watched.
-    async function finishForApp(seq, attemptId, callbackUrl) {
+    // If the answer may still go through, or can be sent again from the page, the
+    // attempt goes on being watched. One the app hands over once the dashboard has
+    // locked (`still`) isn't sent: it waits in its field for the owner.
+    async function finishForApp(seq, attemptId, callbackUrl, still) {
       await unlocked;
-      const res = await finishStep(attemptId, callbackUrl);
-      if (!res || !res.body || !res.body.unanswered || seq !== state.oauthSeq) return res;
+      const goes = still();
+      let res = { ok: false, status: 0, body: { unanswered: notSentText() } };
+      if (goes) res = await finishStep(attemptId, callbackUrl);
+      if (ended() || !res || !res.body || !res.body.unanswered || seq !== state.oauthSeq) return res;
       state.oauthError = res.body.unanswered;
-      if (!res.body.unsure && !state.oauthPasteMode) return res;
+      if (!goes) {
+        state.oauthPasteInput = callbackUrl;
+        state.openFolds.add('oauth-paste');
+      } else if (!res.body.unsure && !state.oauthPasteMode) return res;
       state.oauthAttemptId = attemptId;
       state.oauthWaiting = true;
       state.oauthBusy = false;
@@ -1884,11 +1890,20 @@
           try { controller.abort(); } catch (_) {}
         }
       };
+      // Once the dashboard has locked, no further step goes by itself.
+      const still = global.solContinuity.visit();
+      const lockedOut = async () => {
+        await unlocked;
+        terminalStartError = { code: fallbackCode, detail: { unanswered: notSentText() }, isDeviceCode: false };
+        abortRun();
+        return { available: false, reason: 'cancelled' };
+      };
 
       const startAttempt = async (brokerRedirectUri) => {
         if (ended() || seq !== state.oauthSeq || switchPrompted || terminalStartError) {
           return { available: false, reason: 'cancelled' };
         }
+        if (!still()) return lockedOut();
         const res = await startStep(endpoints.start, opts.buildPayload(brokerRedirectUri));
         if (ended() || seq !== state.oauthSeq || !res) return { available: false, reason: 'cancelled' };
         if (opts.kind === 'microsoft' && !res.ok) {
@@ -1924,6 +1939,7 @@
         if (ended() || seq !== state.oauthSeq || switchPrompted || terminalStartError) {
           return { available: false, reason: 'cancelled' };
         }
+        if (!still()) return lockedOut();
         state.oauthCodeStarting = true;
         paint();
         const res = await startStep(endpoints.start, opts.buildDeviceCodePayload());
@@ -1957,7 +1973,7 @@
       } : null;
 
       const releaseServerAttempt = (attemptId) => {
-        if (!attemptId) return;
+        if (!attemptId || !still()) return;
         apiRequest(
           endpoints.cancel,
           'POST',
@@ -1975,9 +1991,10 @@
             signal: controller ? controller.signal : undefined,
             allowDeviceCode: Boolean(opts.allowDeviceCode),
             start: async ({ redirectUri }) => startAttempt(redirectUri || null),
-            finish: async ({ attemptId, callbackUrl }) => {
+            finish: async ({ attemptId, callbackUrl, strategy }) => {
               finishReached = true;
-              return finishForApp(seq, attemptId, callbackUrl);
+              // The owner's own address goes at the press.
+              return finishForApp(seq, attemptId, callbackUrl, strategy === 'paste_url' ? () => true : still);
             },
             waitForCompletion: async ({ attemptId, strategy }) => {
               if (ended() || seq !== state.oauthSeq) return { ok: false, reason: 'cancelled' };
@@ -2653,6 +2670,7 @@
         onConfirm: async (close) => {
           if (state.busy) return;
           const signIns = state.oauthSeq;
+          const still = global.solContinuity.visit();
           await change({
             busy: 'disconnect',
             close,
@@ -2665,7 +2683,7 @@
             done() {
               // One that was begun since goes on, with what it was begun from.
               if (state.oauthSeq !== signIns) return;
-              cancelEmailOAuth(true);
+              if (still()) cancelEmailOAuth(true);
               state.widenMode = false;
               state.replacePwOpen = false;
               state.reconnectMode = false;
