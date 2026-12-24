@@ -2589,6 +2589,22 @@
     return html;
   }
 
+  // On a narrow page the list and an open experience take turns. When the
+  // control that was pressed goes out of sight, the first of these that is in
+  // sight takes the focus.
+  function focusInSight(...selectors) {
+    const seen = (el) => Boolean(el?.getClientRects?.().length);
+    const held = document.activeElement;
+    if (!held?.getClientRects || (held !== document.body && seen(held))) return;
+    for (const selector of selectors) {
+      const next = [...document.querySelectorAll(selector)].find(seen);
+      if (next) {
+        next.focus();
+        return;
+      }
+    }
+  }
+
   // Runs `draw`, which replaces what `area` holds. Focus and the caret stay with
   // the same control, which it gives back.
   function keepFocus(area, draw) {
@@ -3294,11 +3310,13 @@
       // New experience button
       if (target.closest('[data-exp-new]')) {
         openCreateMode();
+        focusInSight('[data-exp-back]');
         return;
       }
       const createForDay = target.closest('[data-exp-create-for-day]');
       if (createForDay) {
         openCreateMode({ day: createForDay.getAttribute('data-exp-create-for-day') });
+        focusInSight('[data-exp-back]');
         return;
       }
 
@@ -3367,12 +3385,14 @@
           pane.scrollTop = 0;
           if (window.matchMedia?.('(max-width: 960px)').matches) pane.scrollIntoView?.({ block: 'start' });
         }
+        focusInSight('[data-exp-back]');
         loadDetail(day, facet, id, { silent: Boolean(found) });
         return;
       }
 
       // Back to list (mobile/tablet)
       if (target.closest('[data-exp-back]')) {
+        const left = state.selectedId;
         state.mode = 'read';
         state.editDraft = null;
         state.createDraft = null;
@@ -3383,6 +3403,7 @@
         syncUrlHash(null);
         renderStream();
         renderDetail();
+        focusInSight(...(left ? [`[data-exp-card-id="${CSS.escape(left)}"]`] : []), '[data-exp-new]');
         return;
       }
 
