@@ -70,6 +70,13 @@ pub const NARA_SAR_EXT2_R1_NOTICE_BYTES: &[u8] =
 pub const NARA_SAR_EXT2_FAMILY_ID: &str = "nara-sar-ext2";
 pub const NARA_SAR_EXT2_R1_MY_PROFILE_ID: &str = "nara-sar-ext2-r1-my";
 
+pub const PERKUTUT_0_6B_EXT2_R1_RECIPE_TOML: &str =
+    include_str!("../../../distribution/speech-packs/perkutut-0.6b-ext2-r1/recipe.toml");
+pub const PERKUTUT_0_6B_EXT2_R1_NOTICE_BYTES: &[u8] =
+    include_bytes!("../../../distribution/speech-packs/perkutut-0.6b-ext2-r1/NOTICE.txt");
+pub const PERKUTUT_0_6B_EXT2_FAMILY_ID: &str = "perkutut-0.6b-ext2";
+pub const PERKUTUT_0_6B_EXT2_R1_ID_PROFILE_ID: &str = "perkutut-0.6b-ext2-r1-id";
+
 /// Closed recognizer adapter enum admitted by compiled code.
 #[derive(Clone, Copy, Debug, PartialEq, Eq, PartialOrd, Ord, Hash, Serialize, Deserialize)]
 pub enum AdapterKind {
@@ -586,7 +593,10 @@ impl SpeechPackCatalog {
         let nara = FamilyDescriptor::from_toml_str(NARA_SAR_EXT2_R1_RECIPE_TOML)?;
         verify_notice(&nara, NARA_SAR_EXT2_R1_NOTICE_BYTES)?;
 
-        Self::from_families(vec![indic, pathumma, x_asr_zh, nara])
+        let perkutut = FamilyDescriptor::from_toml_str(PERKUTUT_0_6B_EXT2_R1_RECIPE_TOML)?;
+        verify_notice(&perkutut, PERKUTUT_0_6B_EXT2_R1_NOTICE_BYTES)?;
+
+        Self::from_families(vec![indic, pathumma, x_asr_zh, nara, perkutut])
     }
 
     /// Embedded compile-time `NOTICE.txt` bytes for a compiled speech pack family,
@@ -598,6 +608,7 @@ impl SpeechPackCatalog {
             PATHUMMA_0_6B_EXT2_FAMILY_ID => Some(PATHUMMA_0_6B_EXT2_R1_NOTICE_BYTES),
             X_ASR_ZH_EN_EXT2_FAMILY_ID => Some(X_ASR_ZH_EN_EXT2_R1_NOTICE_BYTES),
             NARA_SAR_EXT2_FAMILY_ID => Some(NARA_SAR_EXT2_R1_NOTICE_BYTES),
+            PERKUTUT_0_6B_EXT2_FAMILY_ID => Some(PERKUTUT_0_6B_EXT2_R1_NOTICE_BYTES),
             _ => None,
         }
     }

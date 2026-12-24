@@ -269,6 +269,7 @@ impl SpeechWakeCoordinator {
 
             // 2. Evaluate readiness via read-only probe before hashing the raw file.
             let resolved = resolve_speech_language(SpeechSelectionInput {
+                catalog: Some(catalog),
                 existing_bound_intent: Some((record.language.as_str(), record.origin)),
                 ..Default::default()
             });

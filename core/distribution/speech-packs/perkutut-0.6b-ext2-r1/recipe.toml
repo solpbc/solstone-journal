@@ -1,0 +1,63 @@
+schema = 1
+unit = "speech-perkutut-0.6b-ext2"
+family_id = "perkutut-0.6b-ext2"
+revision = "r1"
+upstream_repo = "https://huggingface.co/Xavrir/perkutut-tdt-0.6b-v1"
+upstream_revision = "3aafd941d516258d2246228a6f5889415598b6f1"
+upstream_base_repo = "https://huggingface.co/nvidia/parakeet-tdt-0.6b-v3"
+upstream_base_revision = "cc-by-4.0-derivative"
+adapter = "sherpa-nemo-transducer-v1"
+helper_protocol = "speech-worker-v1"
+sample_rate_hz = 16000
+max_window_samples = 480000
+expected_vocab_size = 8192
+expected_subsampling_factor = 8
+
+[[profiles]]
+profile_id = "perkutut-0.6b-ext2-r1-id"
+language_tag = "id"
+graph_member = "encoder.int8.onnx"
+decoder_member = "decoder.onnx"
+joiner_member = "joiner.onnx"
+
+[[members]]
+filename = "encoder.weights"
+role = "weights"
+origin_key = "assets/speech-perkutut-0.6b-ext2/r1/encoder.weights"
+size_bytes = 878346240
+sha256 = "889acfb386d3ac8cc719f3903c81087bafb3acda5b33fa894559d3531c1e9a1c"
+
+[[members]]
+filename = "encoder.int8.onnx"
+role = "encoder_graph"
+origin_key = "assets/speech-perkutut-0.6b-ext2/r1/encoder.int8.onnx"
+size_bytes = 3288710
+sha256 = "fc488548a2444337c914bdd7d30aafd6e8a544cf79a6ac49f512fadd1a25e05e"
+
+[[members]]
+filename = "decoder.onnx"
+role = "decoder_graph"
+origin_key = "assets/speech-perkutut-0.6b-ext2/r1/decoder.onnx"
+size_bytes = 47233744
+sha256 = "b139150ba31268f305048a5a044797d4309f21d6a627b940174468112985bab7"
+
+[[members]]
+filename = "joiner.onnx"
+role = "joiner_graph"
+origin_key = "assets/speech-perkutut-0.6b-ext2/r1/joiner.onnx"
+size_bytes = 25286331
+sha256 = "38530a10fee225c02dd6dd4fb858b357e8b6d5206894e0aff4f7172274ebb196"
+
+[[members]]
+filename = "tokens.txt"
+role = "tokenizer"
+origin_key = "assets/speech-perkutut-0.6b-ext2/r1/tokens.txt"
+size_bytes = 93939
+sha256 = "d58544679ea4bc6ac563d1f545eb7d474bd6cfa467f0a6e2c1dc1c7d37e3c35d"
+
+[[members]]
+filename = "NOTICE.txt"
+role = "notice"
+origin_key = "assets/speech-perkutut-0.6b-ext2/r1/NOTICE.txt"
+size_bytes = 2759
+sha256 = "a70ce45e307bf02b87786dcce3e8ae3bd7032fdd80a3c005c83db04d778e26b0"

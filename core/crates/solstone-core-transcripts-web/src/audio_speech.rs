@@ -465,6 +465,7 @@ pub(crate) fn build_segment_audio_speech(
         };
 
         let resolved = resolve_speech_language(SpeechSelectionInput {
+            catalog: Some(&effective_catalog),
             existing_bound_intent: intent.map(|rec| (rec.language.as_str(), rec.origin)),
             explicit_transcribe_language: explicit_lang,
             raw_configured_journal_language: raw_journal_lang,
@@ -474,7 +475,7 @@ pub(crate) fn build_segment_audio_speech(
         let (bound_tag, bound_autonym, bound_origin, bound_rev) = if let Some(rec) = intent {
             (
                 rec.language.clone(),
-                autonym_for_tag(&rec.language),
+                resolved.autonym(),
                 rec.origin.as_str(),
                 rec.correction_revision,
             )
@@ -503,6 +504,7 @@ pub(crate) fn build_segment_audio_speech(
         let wait_json = if state == "missing_original" {
             let model_bytes = effective_catalog
                 .offer_for(&bound_tag)
+                .filter(|_| !effective_catalog.is_staged(&bound_tag))
                 .and_then(|offer| offer.model_bytes);
             json!({
                 "state": "missing_original",
@@ -536,6 +538,7 @@ pub(crate) fn build_segment_audio_speech(
                 SpeechRouteDecision::Wait(wait) => {
                     let offer_model = effective_catalog
                         .offer_for(&bound_tag)
+                        .filter(|_| !effective_catalog.is_staged(&bound_tag))
                         .and_then(|offer| offer.model_bytes);
                     let raw_snapshot = wait
                         .demand
@@ -620,6 +623,7 @@ pub(crate) fn build_segment_audio_speech(
     }
 
     let journal_default = resolve_speech_language(SpeechSelectionInput {
+        catalog: Some(&effective_catalog),
         explicit_transcribe_language: explicit_lang,
         raw_configured_journal_language: raw_journal_lang,
         ..Default::default()
@@ -874,6 +878,7 @@ fn execute_retarget_blocking(
             .map(read_journal_speech_pack_policy)
             .unwrap_or_default();
         let resolved = resolve_speech_language(SpeechSelectionInput {
+            catalog: Some(&effective_catalog),
             existing_bound_intent: Some((&record.language, record.origin)),
             ..Default::default()
         });
@@ -1088,6 +1093,53 @@ mod tests {
     async fn read_json(resp: axum::response::Response) -> Value {
         let bytes = to_bytes(resp.into_body(), 1024 * 1024).await.unwrap();
         serde_json::from_slice(&bytes).unwrap()
+    }
+
+    #[test]
+    fn staged_indonesian_pending_source_has_no_pack_or_retarget_option() {
+        let tmp = tempfile::tempdir().unwrap();
+        let root = tmp.path();
+        let (day, stream, key) = ("20260812", "field", "120000_60");
+        let segment = root.join("chronicle").join(day).join(stream).join(key);
+        std::fs::create_dir_all(&segment).unwrap();
+        std::fs::create_dir_all(root.join("config")).unwrap();
+        std::fs::write(
+            root.join("config").join("journal.json"),
+            json!({"identity": {"language": "id-ID"}, "transcribe": {"pilots": ["id", "th"]}})
+                .to_string(),
+        )
+        .unwrap();
+        let raw = "mic_audio.wav";
+        let path = segment.join(raw);
+        std::fs::write(&path, b"RIFF").unwrap();
+        let digest = hash_raw_file(&path).unwrap();
+        let unit = unit_for_segment_raw(day, stream, key, raw, false).unwrap();
+        bind_intent_at_admission(
+            root,
+            &unit,
+            raw,
+            &digest.sha256,
+            digest.size,
+            "id",
+            SpeechLanguageOrigin::ExplicitSetting,
+        )
+        .unwrap();
+        let mut speech = SpeechWebDeps::dark_production(root);
+        speech.os = "linux";
+        speech.arch = "x86_64";
+        let result =
+            super::build_segment_audio_speech(root, &segment, day, stream, key, false, &speech)
+                .unwrap();
+        assert_eq!(result["default_language"]["tag"], "id-ID");
+        assert!(result["default_language"]["autonym"].is_null());
+        let source = &result["sources"][0];
+        assert_eq!(source["bound_language"]["tag"], "id");
+        assert!(source["bound_language"]["autonym"].is_null());
+        assert!(source["wait"]["model_bytes"].is_null());
+        assert_eq!(source["wait"]["reason_code"], "speech_language_unsupported");
+        let choices = result["retarget_options"].as_array().unwrap();
+        assert!(choices.iter().all(|choice| choice["tag"] != "id"));
+        assert!(choices.iter().any(|choice| choice["tag"] == "th"));
     }
 
     #[tokio::test]

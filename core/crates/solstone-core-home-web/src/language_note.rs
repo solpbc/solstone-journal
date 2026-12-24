@@ -337,6 +337,33 @@ mod tests {
     }
 
     #[test]
+    fn staged_indonesian_preserves_interface_fallback_and_dismissal() {
+        let mut stored = config(json!({
+            "identity": {"language": "id"},
+            "transcribe": {"pilots": ["id"]}
+        }));
+        use solstone_core_journal_config::speech_language::ReleaseOfferState;
+
+        let catalog = super::ReleaseCatalog::default();
+        let decide = |locale, release| {
+            super::note_decision_with(Some(&stored), locale, release, |_| false, "linux", "x86_64")
+        };
+        assert!(decide("en-US", &catalog).is_none());
+        let fallback = decide("th", &catalog).unwrap();
+        assert_eq!(fallback.tag, "th");
+        assert_eq!(fallback.kind, super::LanguageNoteKind::Unsupported);
+        let pilot = catalog
+            .clone()
+            .with_language_release_state("id", ReleaseOfferState::LocalPilot);
+        assert_eq!(
+            decide("en-US", &pilot).unwrap().kind,
+            super::LanguageNoteKind::LocalPilot
+        );
+        mark_seen(&mut stored).unwrap();
+        assert_eq!(note_language(Some(&stored), "th"), None);
+    }
+
+    #[test]
     fn dismissal_is_once_per_journal_whatever_the_language() {
         let mut stored = config(json!({ "identity": { "language": "th" } }));
         assert!(mark_seen(&mut stored).expect("marks"));

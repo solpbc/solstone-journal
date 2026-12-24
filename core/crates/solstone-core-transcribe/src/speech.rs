@@ -191,14 +191,14 @@ pub(crate) enum SeamSpacing {
 
 /// Resolve the shared seam-spacing policy for a hosted speech v2 language tag.
 ///
-/// Only scripts classified as unspaced by [`is_unspaced_script`] (Thai,
-/// Myanmar, and Han) map to [`SeamSpacing::MixedLatinWordBoundary`]; all other
-/// languages use [`SeamSpacing::AlwaysSpace`].
+/// Match the local adapter's seam policy. Transducers use mixed word boundaries
+/// even for Indonesian, where the text uses Latin script.
 pub(crate) fn seam_spacing_for_hosted_language(language_tag: &str) -> SeamSpacing {
     let primary = language_tag.split(['-', '_']).next().unwrap_or("");
     if primary.eq_ignore_ascii_case("th")
         || primary.eq_ignore_ascii_case("my")
         || primary.eq_ignore_ascii_case("zh")
+        || primary.eq_ignore_ascii_case("id")
     {
         SeamSpacing::MixedLatinWordBoundary
     } else {
@@ -2090,6 +2090,7 @@ mod tests {
     fn hosted_seam_spacing_normalization_and_bounded_window_guards() {
         for tag in [
             "th", "TH", "th-TH", "my", "MY", "my-MM", "zh", "zh-Hans", "zh-hans", "ZH-CN", "zh_CN",
+            "id", "id-ID",
         ] {
             assert_eq!(
                 seam_spacing_for_hosted_language(tag),

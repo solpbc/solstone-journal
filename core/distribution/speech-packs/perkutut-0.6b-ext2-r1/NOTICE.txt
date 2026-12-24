@@ -1,0 +1,47 @@
+Perkutut TDT 0.6B Indonesian speech recognition model pack
+==========================================================
+
+Model: Perkutut TDT 0.6B v1.0 (Indonesian and Indonesian-English, INT8 encoder with FP32 decoder and joiner)
+Creator: Rizky (Xavrir on Hugging Face)
+Copyright (c) 2026 Xavrir
+Upstream model: https://huggingface.co/Xavrir/perkutut-tdt-0.6b-v1
+Upstream revision: 3aafd941d516258d2246228a6f5889415598b6f1
+Upstream files used (releases/v1.0/sherpa_onnx/):
+- encoder.int8.onnx (881,596,724 bytes, SHA-256 28b1fa76b487acf21bf177c92ce3b9f3d72034eb2357d2b7577e1bfe5a4d2c6e)
+- decoder.onnx (47,233,744 bytes, SHA-256 b139150ba31268f305048a5a044797d4309f21d6a627b940174468112985bab7)
+- joiner.onnx (25,286,331 bytes, SHA-256 38530a10fee225c02dd6dd4fb858b357e8b6d5206894e0aff4f7172274ebb196)
+- tokens.txt (93,939 bytes, SHA-256 d58544679ea4bc6ac563d1f545eb7d474bd6cfa467f0a6e2c1dc1c7d37e3c35d)
+
+Base model and training data (retained from the upstream LICENSE file):
+This work is a derivative fine-tuned from nvidia/parakeet-tdt-0.6b-v3
+(https://huggingface.co/nvidia/parakeet-tdt-0.6b-v3), Copyright NVIDIA Corporation,
+licensed under Creative Commons Attribution 4.0 International (CC BY 4.0).
+
+Training data includes segments derived from espnet/yodas2 (CC BY 3.0),
+google/fleurs (CC BY 4.0), and Mozilla Common Voice 17.0 Indonesian (CC0 1.0).
+
+Earlier modifications by Xavrir:
+- Fine-tuned the base model for Indonesian and Indonesian-English speech,
+  exported it to ONNX, and quantized the encoder's MatMul and Gemm weights
+  to INT8.
+
+Modifications by sol pbc:
+- Moved the encoder's weights out of encoder.int8.onnx into a separate file,
+  encoder.weights, in the standard ONNX external-data format. No weight values
+  were changed. decoder.onnx, joiner.onnx and tokens.txt are unmodified.
+
+--------------------------------------------------------------------------------
+Creative Commons Attribution 4.0 International (CC BY 4.0)
+
+Licensed under the Creative Commons Attribution 4.0 International License.
+Full license text: https://creativecommons.org/licenses/by/4.0/legalcode
+
+Summary of license terms (not a substitute for the full legal code):
+- You are free to share (copy and redistribute the material in any medium or
+  format) and adapt (remix, transform, and build upon the material for any
+  purpose, even commercially), provided you give appropriate credit, provide a
+  link to the license, and indicate if changes were made.
+- No additional restrictions: you may not apply legal terms or technological
+  measures that legally restrict others from doing anything the license permits.
+- The licensed material is offered as-is and as-available, with no warranties
+  of any kind, as set out in Section 5 of the CC BY 4.0 legal code.

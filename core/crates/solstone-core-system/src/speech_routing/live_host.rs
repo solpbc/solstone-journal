@@ -3466,6 +3466,7 @@ pub fn reconcile_journal_speech_state(
                         continue;
                     }
                     let resolved = resolve_speech_language(SpeechSelectionInput {
+                        catalog: Some(&effective_catalog),
                         existing_bound_intent: Some((record.language.as_str(), record.origin)),
                         ..Default::default()
                     });

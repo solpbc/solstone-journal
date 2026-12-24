@@ -2015,6 +2015,7 @@ fn admit_desktop_speech(
     let mut bound_record = existing_matching;
 
     let mut resolved = resolve_speech_language(SpeechSelectionInput {
+        catalog: Some(catalog),
         existing_bound_intent: bound_record
             .as_ref()
             .map(|record| (record.language.as_str(), record.origin)),
@@ -2074,6 +2075,7 @@ fn admit_desktop_speech(
             bound_record = Some(persisted);
             if changed_by_race {
                 resolved = resolve_speech_language(SpeechSelectionInput {
+                    catalog: Some(catalog),
                     existing_bound_intent: bound_record
                         .as_ref()
                         .map(|record| (record.language.as_str(), record.origin)),
@@ -6900,6 +6902,124 @@ mod tests {
             .unwrap_err();
             assert_eq!(err.exit_code(), 69);
             assert!(!wav3.with_extension("jsonl").exists());
+        }
+
+        #[test]
+        fn staged_indonesian_preserves_baseline_and_waits_without_a_pack() {
+            use solstone_core_system::speech_routing::{
+                list_intents, read_settings_speech_projections, read_speech_packs_projection,
+                read_thinking_speech_fallback,
+            };
+
+            for (config, raw) in [
+                (
+                    json!({"identity": {"language": "id-ID"}, "transcribe": {"pilots": ["id", "th"]}}),
+                    "id-ID",
+                ),
+                (json!({"transcribe": {"language": "id"}}), "id"),
+            ] {
+                let tmp = tempfile::tempdir().unwrap();
+                let root = tmp.path();
+                let segment = root
+                    .join("chronicle")
+                    .join("20260812")
+                    .join("field")
+                    .join("120000_60");
+                fs::create_dir_all(&segment).unwrap();
+                let wav = segment.join("mic_audio.wav");
+                write_wav(&wav, 1);
+                let cfg = config_read(config);
+                let catalog = ReleaseCatalog::default();
+                let readiness = FakeReadiness::new(HostPackReadinessState::NotInstalledAuto, None);
+                let hosted_caps = HostedSpeechCapabilities::production_default();
+                let runtime = SpeechRuntime {
+                    catalog: &catalog,
+                    readiness: &readiness,
+                    hosted_caps: &hosted_caps,
+                    recognizer: &UnavailableAdditionalRecognizer,
+                    os: "linux",
+                    arch: "x86_64",
+                };
+                let unenrolled = config_read(json!({
+                    "identity": {"language": raw},
+                    "transcribe": {"pilots": ["id"]}
+                }));
+                // A fresh journal with no active pilots takes the baseline fast path.
+                let baseline = segment.join("baseline_audio.wav");
+                write_wav(&baseline, 1);
+                install_vad(VadResult {
+                    duration_s: 1.0,
+                    speech_duration_s: 0.0,
+                    speech_segments: Vec::new(),
+                    has_speech: false,
+                    noisy_rms: None,
+                    noisy_s: 0.0,
+                    loud_windows: 0,
+                    speech_loud_windows: 0,
+                });
+                assert_eq!(
+                    run_stage(
+                        &baseline,
+                        root,
+                        Some("parakeet"),
+                        &unenrolled,
+                        None,
+                        &runtime
+                    )
+                    .unwrap(),
+                    ProcessOutcome::Preserved
+                );
+                assert!(!intent_dir_exists(root));
+                // A pending intent must survive removal of the other pilot or explicit setting.
+                for selection in [&cfg, &unenrolled] {
+                    let err = run_stage(&wav, root, Some("parakeet"), selection, None, &runtime)
+                        .unwrap_err();
+                    assert!(
+                        matches!(&err, TranscribeError::SpeechPrerequisiteDeferred { reason, .. } if reason == "speech_language_unsupported"),
+                        "{raw}: {err:?}"
+                    );
+                    let (records, _) = list_intents(root);
+                    assert_eq!(records.len(), 1);
+                    assert_eq!(records[0].language, raw);
+                    assert!(!wav.with_extension("jsonl").exists());
+                }
+                let settings = read_settings_speech_projections(
+                    root,
+                    unenrolled.config.as_ref(),
+                    &catalog,
+                    &readiness,
+                    &hosted_caps,
+                    "linux",
+                    "x86_64",
+                );
+                let language = settings.speech_language.unwrap();
+                assert_eq!(language["effective_tag"], raw);
+                assert!(language["effective_autonym"].is_null());
+                assert_eq!(language["readiness"]["waiting_count"], 1);
+                assert!(language["readiness"]["family"].is_null());
+                assert!(settings.speech_packs.is_none());
+                let health = read_speech_packs_projection(
+                    root,
+                    unenrolled.config.as_ref(),
+                    &catalog,
+                    &readiness,
+                    &hosted_caps,
+                    "linux",
+                    "x86_64",
+                );
+                assert_eq!(health["items"], json!([]));
+                let thinking = read_thinking_speech_fallback(
+                    unenrolled.config.as_ref().unwrap(),
+                    &catalog,
+                    &readiness,
+                    "linux",
+                    "x86_64",
+                );
+                assert!(!thinking.local_speech_available);
+                assert_eq!(thinking.local_speech_language_tag, raw);
+                assert_eq!(readiness.probe_calls.load(Ordering::SeqCst), 0);
+                assert!(readiness.ensure_calls.lock().unwrap().is_empty());
+            }
         }
 
         #[test]
