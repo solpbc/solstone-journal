@@ -378,6 +378,22 @@
         key: key || '',
         text: rawText !== undefined ? rawText : t(key, args),
       };
+      if (tone !== 'err') putAwayLater(state.receipt);
+    }
+
+    // What went right leaves by itself, as it lies over the page. What went
+    // wrong, and what the owner is on, stays.
+    function putAwayLater(receipt) {
+      ctx.setTimeout(() => {
+        if (state.receipt !== receipt || receipt.cleanupPending) return;
+        const node = root.querySelector('[data-tiles-receipt-now]');
+        if (node && typeof node.matches === 'function' && node.matches(':hover, :focus-within')) {
+          putAwayLater(receipt);
+          return;
+        }
+        state.receipt = null;
+        if (node && node.parentNode) node.parentNode.removeChild(node);
+      }, RECEIPT_MS);
     }
 
     function setCommittedReceipt(answer, tone, key, args) {
@@ -385,6 +401,7 @@
       state.receipt.cleanupPending = answer?.cleanup_pending === true;
     }
 
+    const RECEIPT_MS = 8000;
     let listSeq = 0;
     let inFlightCount = 0;
     let lastListFinishedAt = 0;
@@ -1800,23 +1817,30 @@
         root.appendChild(roBand);
       }
 
+      // At the bottom of the window, over the page: a message among the tiles
+      // would push them down, and put another one's button under the finger.
+      const notices = el(doc, 'div', 'tiles-notices');
+
       if (state.receipt) {
         const band = el(doc, 'div', 'tiles-band is-' + state.receipt.tone);
         band.setAttribute('role', state.receipt.tone === 'err' ? 'alert' : 'status');
         band.setAttribute('aria-live', 'polite');
         band.setAttribute('data-tiles-receipt', state.receipt.key || state.receipt.tone);
-        band.appendChild(el(doc, 'span', null, state.receipt.text));
+        band.setAttribute('data-tiles-receipt-now', '');
+        const words = el(doc, 'span');
+        words.appendChild(el(doc, 'span', null, state.receipt.text));
         if (state.receipt.cleanupPending) {
-          const warning = el(doc, 'span', null, t('journal.window.settings.settings.feedback.cleanup.failed'));
+          const warning = el(doc, 'span', 'tiles-band-warning', t('journal.window.settings.settings.feedback.cleanup.failed'));
           warning.setAttribute('role', 'alert');
           warning.setAttribute('data-tiles-cleanup-warning', 'true');
-          band.appendChild(warning);
+          words.appendChild(warning);
         }
+        band.appendChild(words);
         band.appendChild(closeButton(() => {
           state.receipt = null;
           state.cardReceipts.clear();
         }));
-        root.appendChild(band);
+        notices.appendChild(band);
       }
 
       state.doubts.forEach((doubt) => {
@@ -1832,7 +1856,7 @@
           doubt.band = false;
           state.cardReceipts.clear();
         }));
-        root.appendChild(band);
+        notices.appendChild(band);
       });
 
       if (state.loading) {
@@ -1881,6 +1905,7 @@
       const foot = el(doc, 'p', 'tiles-foot', t('journal.window.tiles.standard.note'));
       foot.setAttribute('data-i18n-key', 'journal.window.tiles.standard.note');
       root.appendChild(foot);
+      if (notices.firstChild) root.appendChild(notices);
 
       // What is being typed or chosen stays in its own fields. Every change to
       // the add dialog draws it itself.

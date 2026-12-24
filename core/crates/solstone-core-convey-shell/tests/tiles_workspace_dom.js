@@ -129,6 +129,7 @@ function makeEnv({ fetchImpl, navigatorImpl, hostImpl, framed = false, nowImpl }
 
   const dispatchedEvents = [];
   const winListeners = {};
+  const waits = [];
   const win = journalContext({
     document: doc,
     navigator: navigatorImpl || { platform: 'Linux x86_64', userAgent: 'Mozilla/5.0 (X11; Linux x86_64)', maxTouchPoints: 0 },
@@ -159,7 +160,12 @@ function makeEnv({ fetchImpl, navigatorImpl, hostImpl, framed = false, nowImpl }
       const e = Object.assign({ preventDefault() {} }, ev || {});
       (winListeners[type] || []).slice().forEach((fn) => fn(e));
     },
-    setTimeout,
+    // A long wait is the test's to end.
+    setTimeout: (fn, ms, ...args) => {
+      if (ms < 5000 || ms === undefined) return setTimeout(fn, ms, ...args);
+      waits.push(fn);
+      return null;
+    },
     clearTimeout,
     setInterval,
     clearInterval,
@@ -201,7 +207,7 @@ function makeEnv({ fetchImpl, navigatorImpl, hostImpl, framed = false, nowImpl }
     await flush();
   }
 
-  return { win, doc, root, modalRoot, leave: () => win.SolViews.dispose(), readyPhases, dispatchedEvents, mount };
+  return { win, doc, root, modalRoot, waits, leave: () => win.SolViews.dispose(), readyPhases, dispatchedEvents, mount };
 }
 
 function sampleSuggested() {
@@ -1595,6 +1601,28 @@ test('a refusal is told in the journal\'s words, and a double press sends once',
   assert.strictEqual(journal.sent.length, 1);
   assert.strictEqual(band().getAttribute('role'), 'alert');
   assert(band().textContent.includes('the pending version changed'));
+  env.leave();
+});
+
+test('what became of a change is told outside the list, and good news leaves by itself', async () => {
+  const { env, journal, band } = await tilePage();
+  const inList = () => env.root.children.filter((node) => node.querySelector('[data-tiles-receipt]')).length;
+  const others = () => env.root.children.filter((node) => !node.className.includes('tiles-notices')).length;
+  const before = others();
+  TILE_CHANGES.pin(env);
+  await flush();
+  assert.strictEqual(band().getAttribute('role'), 'status');
+  assert.strictEqual(inList(), 1);
+  assert.strictEqual(others(), before, 'nothing is added among the tiles');
+  env.waits.splice(0).forEach((end) => end());
+  assert(!band(), 'gone after its time');
+
+  journal.mode = 'refuse';
+  TILE_CHANGES['use an update'](env);
+  await flush();
+  assert.strictEqual(others(), before);
+  env.waits.splice(0).forEach((end) => end());
+  assert.strictEqual(band().getAttribute('role'), 'alert', 'a failure stays until it is closed');
   env.leave();
 });
 

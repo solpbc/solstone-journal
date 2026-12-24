@@ -34,6 +34,11 @@
   .tiles-band.is-warn { background: var(--warn-wash); border-color: var(--warn); color: var(--ink); }
   .tiles-band.is-err { background: var(--danger-wash); border-color: var(--danger); color: var(--danger); }
   .tiles-band-close { border: 0; background: transparent; color: inherit; min-width: 44px; min-height: 44px; display: inline-flex; align-items: center; justify-content: center; cursor: pointer; margin: -8px -8px -8px 0; border-radius: 8px; }
+  .tiles-notices { position: fixed; left: 50%; bottom: calc(var(--app-dock-safe-bottom, 0px) + var(--chrome-gap, 8px) + 8px); transform: translateX(-50%); z-index: calc(var(--z-modals, 200) - 1); width: max-content; max-width: min(560px, calc(100vw - 24px)); display: flex; flex-direction: column; gap: 8px; }
+  .tiles-notices .tiles-band { margin: 0; flex-wrap: nowrap; box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15); }
+  .tiles-notices .tiles-band > span { flex: 1 1 auto; min-width: 0; overflow-wrap: anywhere; }
+  .tiles-band-warning { display: block; margin-top: 4px; }
+  .tiles-notices .tiles-band-close { flex: 0 0 auto; }
 
   .tiles-section { margin-top: 22px; }
   .tiles-section-head { display: flex; align-items: baseline; justify-content: space-between; gap: 10px; flex-wrap: wrap; margin-bottom: 10px; }
@@ -118,6 +123,9 @@
   .tiles-check input[type="checkbox"] { width: 24px; height: 24px; margin: 0; accent-color: var(--orange-ink); flex: 0 0 auto; cursor: pointer; }
   .tiles-card-receipt { flex: 1 0 100%; margin: 6px 0 0; padding: 10px 12px; border-radius: 8px; border: 1px solid var(--danger); background: var(--danger-wash); color: var(--danger); font-size: 13px; line-height: 1.4; }
 
+  @media (max-width: 700px) {
+    .tiles-notices { bottom: calc(var(--app-dock-height) + var(--app-dock-safe-bottom) + var(--chrome-gap)); }
+  }
   @media (max-width: 640px) {
     .tiles-row-main { padding: 13px; }
     .tiles-actions { width: 100%; }
