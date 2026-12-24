@@ -350,7 +350,7 @@ fn backup_native_job_helper() {
                     .unwrap()
                     .parent()
                     .unwrap()
-                    .join("lib/solstone-rclone/rclone.exe"),
+                    .join("solstone-rclone/rclone.exe"),
             )
             .args([
                 "--exact",
