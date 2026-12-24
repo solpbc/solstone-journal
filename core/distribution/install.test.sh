@@ -2400,6 +2400,32 @@ else
 	fail "candidate launcher failure modified current symlink or receipt"
 fi
 
+# bash warns on stderr when LC_ALL names a locale the machine lacks; the launchers' versions still match
+LOCALE_HOME=$BASE/locale-home
+LOCALE_PREFIX=$BASE/locale-prefix
+LOCALE_STAGE=$BASE/locale-stage
+LOCALE_ARCHIVE=$BASE/locale.tar.gz
+LOCALE_SHA=$BASE/locale.sha256
+mkdir -p "$LOCALE_HOME" "$BASE/bash-as-sh"
+ln -s "$(command -v bash)" "$BASE/bash-as-sh/sh"
+make_tree_tar "$LOCALE_ARCHIVE" "$LOCALE_STAGE"
+sed -i "1s|.*|#!$BASE/bash-as-sh/sh|" "$LOCALE_STAGE/bin/journal" "$LOCALE_STAGE/bin/solstone"
+tar -C "$LOCALE_STAGE" -czf "$LOCALE_ARCHIVE" bin
+sha_sidecar "$LOCALE_ARCHIVE" "$LOCALE_SHA"
+if LC_ALL=xx_XX.UTF-8 "$LOCALE_STAGE/bin/solstone" --version 2>&1 >/dev/null | grep -F xx_XX.UTF-8 >/dev/null; then
+	pass "bash launcher warns on stderr for an uninstalled LC_ALL locale"
+else
+	fail "bash launcher printed no warning, so the uninstalled-locale install below proves nothing"
+fi
+if env HOME="$LOCALE_HOME" LC_ALL=xx_XX.UTF-8 \
+	"$INSTALL" --role cli --prefix "$LOCALE_PREFIX" \
+	--archive "$LOCALE_ARCHIVE" --sha256 "$LOCALE_SHA" --release "$REL" >"$BASE/locale.out" 2>&1 \
+	&& [ -x "$LOCALE_PREFIX/current/bin/solstone" ]; then
+	pass "installs when LC_ALL names a locale the machine lacks"
+else
+	fail "uninstalled LC_ALL locale refused the install: $(cat "$BASE/locale.out")"
+fi
+
 # 8-field release installs cleanly
 LEGACY_REL_PREFIX=$BASE/legacy-rel-prefix
 LEGACY_REL_HOME=$BASE/legacy-rel-home
