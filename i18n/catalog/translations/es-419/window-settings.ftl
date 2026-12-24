@@ -8741,9 +8741,9 @@ journal.window.sources.bluesky.confirm.est.segment.count = { $quantity ->
     }
 
 journal.window.sources.bluesky.confirm.est.thought.count = { $quantity ->
-    [one] { $count } razonamiento
-    [many] { $count } de razonamientos
-    *[other] { $count } razonamientos
+    [one] { $count } pensamiento
+    [many] { $count } de pensamientos
+    *[other] { $count } pensamientos
     }
 
 journal.window.sources.bluesky.fact.removed.count = { $quantity ->

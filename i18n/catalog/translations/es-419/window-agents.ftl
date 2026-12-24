@@ -4162,11 +4162,11 @@ journal.window.agents.activity.tally.uncertain = { $quantity ->
     }
 
 journal.window.agents.connection.replay.disconnected.route = { $route ->
-    [local] tu diario desconectó a { $agent_name } en la computadora de tu diario porque el token que usa para seguir conectado se usó dos veces. vuelve a conectarlo con un código de vinculación nuevo.
-    [lan] tu diario desconectó a { $agent_name } en tu red porque el token que usa para seguir conectado se usó dos veces. vuelve a conectarlo con un código de vinculación nuevo.
-    [relay] tu diario desconectó a { $agent_name } en solstone.me porque el token que usa para seguir conectado se usó dos veces. vuelve a conectarlo con un código de vinculación nuevo.
-    [byo] tu diario desconectó a { $agent_name } en tu propio dominio porque el token que usa para seguir conectado se usó dos veces. vuelve a conectarlo con un código de vinculación nuevo.
-   *[other] tu diario desconectó a { $agent_name } porque el token que usa para seguir conectado se usó dos veces. vuelve a conectarlo con un código de vinculación nuevo.
+    [local] tu diario desconectó a { $agent_name } en la computadora de tu diario porque el token que { $agent_name } usa para seguir conectado se usó dos veces. vuelve a conectarlo con un código de vinculación nuevo.
+    [lan] tu diario desconectó a { $agent_name } en tu red porque el token que { $agent_name } usa para seguir conectado se usó dos veces. vuelve a conectarlo con un código de vinculación nuevo.
+    [relay] tu diario desconectó a { $agent_name } en solstone.me porque el token que { $agent_name } usa para seguir conectado se usó dos veces. vuelve a conectarlo con un código de vinculación nuevo.
+    [byo] tu diario desconectó a { $agent_name } en tu propio dominio porque el token que { $agent_name } usa para seguir conectado se usó dos veces. vuelve a conectarlo con un código de vinculación nuevo.
+   *[other] tu diario desconectó a { $agent_name } porque el token que { $agent_name } usa para seguir conectado se usó dos veces. vuelve a conectarlo con un código de vinculación nuevo.
     }
 
 journal.window.agents.memory.receipt.erase.when = { $when ->
@@ -4175,4 +4175,4 @@ journal.window.agents.memory.receipt.erase.when = { $when ->
    *[date] se borra el { $erase_day } a menos que lo recuperes.
     }
 
-journal.window.thinking.lane.switch.local.from.endpoint = el procesamiento se ejecutará directamente en la computadora de tu diario. tu endpoint queda guardado. puedes volver a cambiar cuando quieras.
+journal.window.thinking.lane.switch.local.from.endpoint = el procesamiento se ejecutará directamente en la computadora de tu diario. tu endpoint queda guardado. puedes volver al endpoint cuando quieras.

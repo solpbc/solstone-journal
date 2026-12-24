@@ -5670,9 +5670,9 @@ journal.window.health.history.left.segments = { $quantity ->
    *[other] { $count } segments restants
     }
 
-journal.window.health.history.summary.current = jours en remontant jusqu’à { $through_day } : { $metrics }.
+journal.window.health.history.summary.current = jours jusqu’à { $through_day } : { $metrics }.
 
-journal.window.health.history.summary.stale = lors de la dernière vérification, jours en remontant jusqu’à { $through_day } : { $metrics }.
+journal.window.health.history.summary.stale = lors de la dernière vérification, jours jusqu’à { $through_day } : { $metrics }.
 
 journal.window.health.integrity.facets.activities = { $quantity ->
     [one] { $count } activité
@@ -5781,12 +5781,12 @@ journal.window.health.search.checked.updated = { $quantity ->
 journal.window.health.work.hold.files.aside = { $quantity ->
     [one] { $count } fichier ne peut pas être traité, et réessayer n’y changera rien.
     [many] { $days_quantity ->
-        [one] { $count } de fichiers datant de { $days } jour ne peuvent pas être traités, et réessayer n’y changera rien.
+        [one] { $count } de fichiers provenant de { $days } jour ne peuvent pas être traités, et réessayer n’y changera rien.
         [many] { $count } de fichiers répartis sur { $days } de jours ne peuvent pas être traités, et réessayer n’y changera rien.
        *[other] { $count } de fichiers répartis sur { $days } jours ne peuvent pas être traités, et réessayer n’y changera rien.
     }
    *[other] { $days_quantity ->
-        [one] { $count } fichiers datant de { $days } jour ne peuvent pas être traités, et réessayer n’y changera rien.
+        [one] { $count } fichiers provenant de { $days } jour ne peuvent pas être traités, et réessayer n’y changera rien.
         [many] { $count } fichiers répartis sur { $days } de jours ne peuvent pas être traités, et réessayer n’y changera rien.
        *[other] { $count } fichiers répartis sur { $days } jours ne peuvent pas être traités, et réessayer n’y changera rien.
     }
@@ -5821,9 +5821,9 @@ journal.window.transcripts.stretch.removed.erase.when = { $when ->
     }
 
 journal.window.transcripts.stretch.removed.range.and.when = { $when ->
-    [today] il est parti avec tout ce qui date de { $date_range }, et il ne reviendra qu’avec l’ensemble. il s’efface aujourd’hui sauf si tu le récupères.
-    [tomorrow] il est parti avec tout ce qui date de { $date_range }, et il ne reviendra qu’avec l’ensemble. il s’efface demain sauf si tu le récupères.
-   *[date] il est parti avec tout ce qui date de { $date_range }, et il ne reviendra qu’avec l’ensemble. il s’efface le { $erase_day } sauf si tu le récupères.
+    [today] il est parti avec tout ce qui est dans la période { $date_range }, et il ne reviendra qu’avec l’ensemble. il s’efface aujourd’hui sauf si tu le récupères.
+    [tomorrow] il est parti avec tout ce qui est dans la période { $date_range }, et il ne reviendra qu’avec l’ensemble. il s’efface demain sauf si tu le récupères.
+   *[date] il est parti avec tout ce qui est dans la période { $date_range }, et il ne reviendra qu’avec l’ensemble. il s’efface le { $erase_day } sauf si tu le récupères.
     }
 
 journal.window.transcripts.terminal.empty = cette entrée de terminal n’a aucun texte.

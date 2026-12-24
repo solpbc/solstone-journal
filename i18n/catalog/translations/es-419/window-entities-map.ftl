@@ -5857,7 +5857,7 @@ journal.window.entities.faces.self.source.box = en tu recuadro de video
 
 journal.window.entities.faces.self.suggested.title = ¿eres tú?
 
-journal.window.facets.activities.place.device.then = { $device_name } estuvo { $place } en ese momento
+journal.window.facets.activities.place.device.then = { $device_name } estuvo en ese momento: { $place }
 
 journal.window.facets.experiences.hide.activities.link = { $quantity ->
     [one] ver la actividad

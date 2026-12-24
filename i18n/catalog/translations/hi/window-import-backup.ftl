@@ -434,7 +434,7 @@ journal.window.backup.copy.offload.backup.only.label = सिर्फ़ बै
 
 journal.window.backup.copy.offload.disable.note = पुरानी मूल प्रतियों को हटाने के लिए सूचीबद्ध करना बंद हो जाता है। जो पुरानी मूल प्रतियाँ पहले से सिर्फ़ बैकअप में हैं, वे वहीं एन्क्रिप्टेड रहती हैं। उन्हें किसी भी समय रीस्टोर कर सकते हैं।
 
-journal.window.backup.copy.offload.enable.hint = चुनें कि बैकअप की नमूना जाँच सफल होने के बाद कितना पुराना मीडिया आपके जर्नल के कंप्यूटर से दूसरी जगह जा सकता है।
+journal.window.backup.copy.offload.enable.hint = चुनें कि बैकअप की नमूना जाँच सफल होने के बाद पुराने मीडिया में से कितना आपके जर्नल के कंप्यूटर से दूसरी जगह जा सकता है।
 
 journal.window.backup.copy.offload.help.budget.gb = बैकअप हो चुकी पुरानी मूल प्रतियों को हटाने की सूची में रखने से पहले, आपके जर्नल के कंप्यूटर पर मूल मीडिया (ऑडियो, वीडियो और स्क्रीन फ़्रेम) के लिए अधिकतम जगह।
 
@@ -572,7 +572,7 @@ journal.window.backup.copy.offload.result.labels.unknown = नतीजा उ�
 
 journal.window.backup.copy.offload.stakes = इसके बाद पुराने दिनों का डेटा सिर्फ़ बैकअप में रहेगा। रिकवरी कुंजी खो गई तो कोई उसे वापस नहीं ला पाएगा, { $slot1 } भी नहीं।
 
-journal.window.backup.copy.offload.stakes.v2 = इसके बाद मीडिया दूसरी जगह ले जाने की सुविधा पुरानी मूल प्रतियों को "मूल प्रतियाँ" व्यू में दिखाती है। वहाँ आपकी मंज़ूरी मिलने तक आपके जर्नल के कंप्यूटर से कुछ नहीं हटता। उसके बाद इकलौती कॉपी आपके एन्क्रिप्टेड बैकअप में रहती है, और उसे सिर्फ़ आपकी रिकवरी कुंजी खोल सकती है।
+journal.window.backup.copy.offload.stakes.v2 = इसके बाद मीडिया दूसरी जगह ले जाने की सुविधा पुरानी मूल प्रतियों को मूल प्रतियों वाले पेज पर दिखाती है। वहाँ आपकी मंज़ूरी मिलने तक आपके जर्नल के कंप्यूटर से कुछ नहीं हटता। उसके बाद इकलौती कॉपी आपके एन्क्रिप्टेड बैकअप में रहती है, और उसे सिर्फ़ आपकी रिकवरी कुंजी खोल सकती है।
 
 journal.window.backup.copy.offload.stall.reason.labels.archive.failed = पुराने मीडिया को एन्क्रिप्टेड बैकअप में नहीं जोड़ा जा सका।
 
@@ -592,7 +592,7 @@ journal.window.backup.copy.offload.stall.reason.labels.verification.failed = ब
 
 journal.window.backup.copy.offload.stall.reason.labels.verification.missing = मीडिया दूसरी जगह ले जाने से पहले बैकअप की नमूना जाँच सफल होना ज़रूरी है।
 
-journal.window.backup.copy.offload.stall.reason.labels.verification.overdue = बैकअप की नमूना जाँच की समय सीमा निकल चुकी है। मीडिया दूसरी जगह ले जाने का काम नई जाँच की प्रतीक्षा करेगा।
+journal.window.backup.copy.offload.stall.reason.labels.verification.overdue = बैकअप की नमूना जाँच समय पर नहीं हुई। मीडिया दूसरी जगह ले जाने का काम नई जाँच की प्रतीक्षा करेगा।
 
 journal.window.backup.copy.offload.stalled.lead = दूसरी जगह ले जाने का काम पूरा नहीं हो सका।
 
@@ -1171,7 +1171,7 @@ journal.window.backup.status.window.explanation.some.of.your.journal.couldn.t = 
 
 journal.window.backup.status.window.explanation.the.backup.key.couldn.t.open = बैकअप की कुंजी से बैकअप की जगह नहीं खुली।
 
-journal.window.backup.status.window.explanation.the.backup.lock.was.already.held = आपका बैकअप किसी दूसरे बैकअप काम या बीच में रुके काम की वजह से लॉक था।
+journal.window.backup.status.window.explanation.the.backup.lock.was.already.held = आपका बैकअप किसी दूसरे बैकअप के काम की वजह से, या बीच में रुके किसी काम की वजह से, लॉक था।
 
 journal.window.backup.status.window.explanation.the.backup.tool.stopped.for.a = बैकअप टूल रुक गया और उसने वजह नहीं बताई।
 
@@ -4994,7 +4994,7 @@ journal.window.backup.copy.destination.reason.labels.setup.cut.short = वहा
 
 journal.window.backup.copy.operation.reason.labels.backup.changed = यह काम चलते समय आपके बैकअप या जर्नल में कुछ बदल गया, इसलिए इस कोशिश में कुछ नहीं मिटा। फिर कोशिश करें।
 
-journal.window.backup.copy.operation.reason.labels.backup.unread = आपका जर्नल अपने रिकॉर्ड से नहीं बता सकता कि मीडिया दूसरी जगह भेजने की सुविधा ने बैकअप में क्या भेजा, और वह बैकअप देख भी नहीं सका, इसलिए इस कोशिश में कुछ नहीं मिटा। फिर कोशिश करें, और समस्या बनी रहे तो कनेक्शन और बैकअप का स्टोरेज जाँचें।
+journal.window.backup.copy.operation.reason.labels.backup.unread = आपका जर्नल अपने रिकॉर्ड से नहीं बता सकता कि मीडिया दूसरी जगह ले जाने की सुविधा ने बैकअप में क्या ले जाया, और वह बैकअप देख भी नहीं सका, इसलिए इस कोशिश में कुछ नहीं मिटा। फिर कोशिश करें, और समस्या बनी रहे तो कनेक्शन और बैकअप का स्टोरेज जाँचें।
 
 journal.window.backup.copy.operation.reason.labels.portal.error = सेवा पोर्टल से आपके जर्नल को काम का जवाब नहीं मिला। थोड़ी देर में फिर कोशिश करें।
 
@@ -5059,7 +5059,7 @@ journal.window.backup.status.step.link.again = बैकअप में फि�
 
 journal.window.backup.status.step.moved.computer = अगर आपने अपना जर्नल किसी दूसरे कंप्यूटर पर ले जाकर रखा है, तो यहाँ कुछ करने की ज़रूरत नहीं है। अगर इसी कंप्यूटर से बैकअप लेना हो, या आपको किसी दूसरी कॉपी की जानकारी न हो, तो फिर से बैकअप सेट अप करने से पहले मदद लें।
 
-journal.window.backup.status.step.reload = फिर कोशिश करने के लिए यह पेज फिर लोड करें। समस्या बनी रहे तो मदद लें।
+journal.window.backup.status.step.reload = फिर कोशिश करने के लिए यह पेज दोबारा लोड करें। समस्या बनी रहे तो मदद लें।
 
 journal.window.backup.status.step.restart.computer = अपने जर्नल का कंप्यूटर रीस्टार्ट करें। समस्या बनी रहे तो मदद लें।
 
@@ -5099,7 +5099,7 @@ journal.window.backup.teardown.question.size.unknown = आकार मालू
 
 journal.window.backup.teardown.question.unlooked = आपका जर्नल पूरा बैकअप नहीं देख सका, इसलिए वहाँ ऐसी चीज़ें हो सकती हैं जिनकी उसे जानकारी नहीं है।
 
-journal.window.export.offload.unconfirmed.body = { $size } की दूसरी जगह भेजी गई रिकॉर्डिंग इस जर्नल में नहीं हैं और इस ZIP में नहीं होंगी। आपका जर्नल पुष्टि नहीं कर सकता कि आपका बैकअप उन्हें रीस्टोर कर सकता है। इस जर्नल को बंद करने से पहले बैकअप खोलकर उन्हें रीस्टोर करके देखें।
+journal.window.export.offload.unconfirmed.body = { $size } की दूसरी जगह भेजी गई रिकॉर्डिंग इस जर्नल में नहीं हैं और इस ZIP में नहीं होंगी। आपका जर्नल पुष्टि नहीं कर सकता कि आपका बैकअप उन्हें रीस्टोर कर सकता है। इस जर्नल का इस्तेमाल बंद करने से पहले बैकअप खोलकर उन्हें रीस्टोर करके देखें।
 
 journal.window.export.offload.unconfirmed.title = पुष्टि नहीं हो सकी कि { $days } की पुरानी रिकॉर्डिंग रीस्टोर हो सकती हैं
 

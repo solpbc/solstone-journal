@@ -8790,9 +8790,9 @@ journal.window.sources.bluesky.state.media.pending.count = { $quantity ->
     }
 
 journal.window.sources.bluesky.state.unreadable.count = { $quantity ->
-    [one] non è stato possibile leggere { $count } voce, quindi è stata saltata.
-    [many] non è stato possibile leggere { $count } di voci, quindi sono state saltate.
-   *[other] non è stato possibile leggere { $count } voci, quindi sono state saltate.
+    [one] non è stato possibile leggere { $count } record, quindi è stato saltato.
+    [many] non è stato possibile leggere { $count } di record, quindi sono stati saltati.
+   *[other] non è stato possibile leggere { $count } record, quindi sono stati saltati.
     }
 
 journal.window.sources.email.connect.guide.step1.sentence = { $link_start }apri Password per le app di Google{ $link_end } e accedi al tuo account Google.

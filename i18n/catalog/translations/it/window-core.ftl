@@ -5615,6 +5615,6 @@ journal.window.shared.gate.drawer.seconds = { $seconds } s
 
 journal.window.shared.gate.drawer.statements = frasi
 
-journal.window.shared.status.pane.visible.text.update.status.unknown = stato dell'aggiornamento non disponibile
+journal.window.shared.status.pane.visible.text.update.status.unknown = non è possibile sapere se c'è un aggiornamento
 
 journal.window.shell.connection.details = dettagli della connessione

@@ -1606,7 +1606,7 @@ journal.window.backup.copy.management.status.labels.setup = configurar tu clave 
 
 journal.window.backup.copy.management.teardown.confirm.prompt = escribe delete para confirmar
 
-journal.window.backup.copy.management.teardown.gate.unavailable.lead = tu diario no pudo revisar si hay originales anteriores que solo existen en esta copia de seguridad. antes de eliminar nada, vuelve a revisar y se detiene si encuentra alguno que podría estar solo ahí o si sigue sin poder revisar. de lo contrario, elimina tu copia cifrada y detiene las copias nuevas, aunque versiones anteriores o copias bloqueadas pueden quedarse en tu proveedor hasta que las quites ahí. tu diario queda intacto.
+journal.window.backup.copy.management.teardown.gate.unavailable.lead = tu diario no pudo revisar si hay originales anteriores que solo existen en esta copia de seguridad. antes de eliminar nada, vuelve a revisar y se detiene si encuentra alguno que podría estar solo ahí o si sigue sin poder revisar. si no, elimina tu copia de seguridad cifrada y detiene las copias nuevas, aunque versiones anteriores o copias bloqueadas pueden quedarse con tu proveedor de almacenamiento hasta que las quites. tu diario queda intacto.
 
 journal.window.backup.copy.management.teardown.gate.zero.lead = esto elimina tu copia de seguridad cifrada y deja de crear copias nuevas. es posible que tu proveedor de almacenamiento conserve versiones anteriores o copias bloqueadas hasta que las elimines allí. tu diario queda intacto.
 
@@ -5456,7 +5456,7 @@ journal.window.backup.copy.destination.existing.lead = tu diario ya tiene una co
 
 journal.window.backup.copy.destination.existing.saved = guardado. tu diario ya tiene una copia de seguridad ahí, así que se te preguntará al respecto cuando actives la copia de seguridad.
 
-journal.window.backup.copy.destination.existing.shared = si una copia de tu diario en otra computadora también guarda copias ahí, ambas comparten una sola copia de seguridad: desactivarla y eliminarla en cualquiera de las dos la elimina para ambas.
+journal.window.backup.copy.destination.existing.shared = si una copia de tu diario en otra computadora también hace copias de seguridad ahí, las dos computadoras comparten una sola copia de seguridad: desactivarla y eliminarla en cualquiera de las dos la elimina para ambas.
 
 journal.window.backup.copy.destination.existing.title = ¿usar la copia de seguridad que ya está ahí?
 
@@ -5534,9 +5534,9 @@ journal.window.backup.status.step.leave.damaged = la revisión encontró daño e
 
 journal.window.backup.status.step.leave.replaced.storage = esta revisión fue del almacenamiento que usabas antes. algunos originales anteriores podrían estar solo ahí, así que déjalo como está y busca ayuda con esto.
 
-journal.window.backup.status.step.link.again = en copia de seguridad, elige "configurar la copia de seguridad" para volver a vincularla. si sol pbc ya no guarda tu copia anterior, esto inicia una nueva. si el enlace se rechaza de nuevo, busca ayuda.
+journal.window.backup.status.step.link.again = en copia de seguridad, elige "configurar la copia de seguridad" para restablecer el enlace de esta computadora. si sol pbc ya no guarda tu copia anterior, esto inicia una nueva. si el enlace se rechaza de nuevo, busca ayuda.
 
-journal.window.backup.status.step.moved.computer = si moviste tu diario a otra computadora, no hay nada que hacer aquí. si quieres hacer copias desde esta o no sabes de otra copia, busca ayuda antes de configurar la copia de seguridad de nuevo.
+journal.window.backup.status.step.moved.computer = si moviste tu diario a otra computadora, no hay nada que hacer aquí. si quieres hacer la copia de seguridad desde esta, o no sabes de otra copia, busca ayuda antes de configurar la copia de seguridad de nuevo.
 
 journal.window.backup.status.step.reload = recarga esta página para volver a intentarlo. si sigue igual, busca ayuda.
 
@@ -5568,7 +5568,7 @@ journal.window.backup.teardown.question.details.undated = { $size }, fecha de su
 
 journal.window.backup.teardown.question.keep = eliminar tu copia de seguridad elimina todo esto también. tu diario no puede restaurarlo desde tu copia de seguridad, así que restaurar todo primero no lo salvará. para conservarlo, conserva tu copia de seguridad. para detener copias nuevas sin eliminar nada, pausa la copia de seguridad en su lugar.
 
-journal.window.backup.teardown.question.lead = parte de lo que hay en tu copia de seguridad podría no existir en ningún otro lugar, así que tu diario se detuvo para revisarlo contigo. este intento no eliminó nada.
+journal.window.backup.teardown.question.lead = parte de lo que hay en tu copia de seguridad podría no existir en ningún otro lugar, así que tu diario se detuvo para consultarte. este intento no eliminó nada.
 
 journal.window.backup.teardown.question.others = { $backups_quantity ->
     [one] el almacenamiento de tu copia de seguridad también guarda { $backups } copia de seguridad ({ $details }) que tu diario no reconoce.

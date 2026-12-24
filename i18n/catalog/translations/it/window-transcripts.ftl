@@ -5727,7 +5727,7 @@ journal.window.transcripts.social.row.repost.author = hai ripubblicato un post d
 
 journal.window.health.device.capture.offline.adding = { $device } sta aggiungendo elementi al tuo diario.
 
-journal.window.health.device.capture.offline.last.added = { $device } ha aggiunto elementi al tuo diario l'ultima volta { $age }.
+journal.window.health.device.capture.offline.last.added = { $device } ha aggiunto elementi al tuo diario { $age }.
 
 journal.window.health.disclosure.label.review.items.on.hold = rivedi gli elementi messi da parte
 
@@ -5757,8 +5757,8 @@ journal.window.health.integrity.facets.activities = { $quantity ->
 
 journal.window.health.integrity.facets.leftover.body = { $quantity ->
     [one] il tuo diario l'ha creata quando non ha potuto archiviare un'attività in una delle tue faccette. puoi lasciarla com'è. spostarla nel cestino sposta anche tutto ciò che contiene, e puoi recuperarla lì fino alla data di cancellazione.
-    [many] il tuo diario le ha create quando non ha potuto archiviare un'attività in una delle tue faccette. puoi lasciarle com'è. spostarne una nel cestino sposta anche tutto ciò che contiene, e puoi recuperarla lì fino alla data di cancellazione.
-   *[other] il tuo diario le ha create quando non ha potuto archiviare un'attività in una delle tue faccette. puoi lasciarle com'è. spostarne una nel cestino sposta anche tutto ciò che contiene, e puoi recuperarla lì fino alla data di cancellazione.
+    [many] il tuo diario le ha create quando non ha potuto archiviare un'attività in una delle tue faccette. puoi lasciarle come sono. spostarne una nel cestino sposta anche tutto ciò che contiene, e puoi recuperarla lì fino alla data di cancellazione.
+   *[other] il tuo diario le ha create quando non ha potuto archiviare un'attività in una delle tue faccette. puoi lasciarle come sono. spostarne una nel cestino sposta anche tutto ciò che contiene, e puoi recuperarla lì fino alla data di cancellazione.
     }
 
 journal.window.health.integrity.facets.leftover.confirm.body = questo sposta la cartella "{ $facet }" e tutto ciò che contiene nel cestino. le tue trascrizioni giornaliere e i file originali restano intatti, e puoi recuperare la cartella fino alla data di cancellazione.
@@ -5896,9 +5896,9 @@ journal.window.transcripts.stretch.removed.erase.when = { $when ->
     }
 
 journal.window.transcripts.stretch.removed.range.and.when = { $when ->
-    [today] è stato spostato con tutto ciò dell'intervallo { $date_range } e torna solo con tutto il resto. viene cancellato oggi, a meno che tu non lo recuperi.
-    [tomorrow] è stato spostato con tutto ciò dell'intervallo { $date_range } e torna solo con tutto il resto. viene cancellato domani, a meno che tu non lo recuperi.
-   *[date] è stato spostato con tutto ciò dell'intervallo { $date_range } e torna solo con tutto il resto. viene cancellato { $erase_day }, a meno che tu non lo recuperi.
+    [today] è stato spostato insieme a tutto l'intervallo { $date_range } e torna solo con tutto quell'intervallo. viene cancellato oggi, a meno che tu non lo recuperi.
+    [tomorrow] è stato spostato insieme a tutto l'intervallo { $date_range } e torna solo con tutto quell'intervallo. viene cancellato domani, a meno che tu non lo recuperi.
+   *[date] è stato spostato insieme a tutto l'intervallo { $date_range } e torna solo con tutto quell'intervallo. viene cancellato { $erase_day }, a meno che tu non lo recuperi.
     }
 
 journal.window.transcripts.terminal.empty = questa voce del terminale non ha testo.

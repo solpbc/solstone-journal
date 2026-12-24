@@ -5063,9 +5063,9 @@ journal.window.body.workout.trash.recovers.until.when = { $when ->
    *[date] वापस न लाने पर यह { $erase_day } को पूरी तरह मिट जाएगी।
     }
 
-journal.window.shared.day.grid.range.first = अवधि शुरू होती है: { $start_day }। आखिरी दिन चुनें।
+journal.window.shared.day.grid.range.first = सीमा शुरू होती है: { $start_day }। आखिरी दिन चुनें।
 
-journal.window.shared.day.grid.range.last = { $start_day } से अवधि पूरी करता है
+journal.window.shared.day.grid.range.last = { $start_day } से सीमा पूरी करता है
 
 journal.window.shared.day.grid.range.shown = { $first_day } से { $last_day } तक दिख रहा है
 

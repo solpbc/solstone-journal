@@ -5696,7 +5696,7 @@ journal.window.entities.faces.self.source.box = dans ta tuile vidéo
 
 journal.window.entities.faces.self.suggested.title = est-ce que c’est toi ?
 
-journal.window.facets.activities.place.device.then = { $device_name } était { $place } à ce moment-là
+journal.window.facets.activities.place.device.then = { $device_name } se trouvait à ce moment-là : { $place }
 
 journal.window.facets.experiences.hide.activities.link = { $quantity ->
     [one] voir l’activité

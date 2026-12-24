@@ -4023,8 +4023,8 @@ journal.window.agents.activity.tally.replayed = { $quantity ->
     }
 
 journal.window.agents.activity.tally.served = { $quantity ->
-    [one] { $number_start }{ $count }{ $number_end } bedient
-   *[other] { $number_start }{ $count }{ $number_end } bedient
+    [one] { $number_start }{ $count }{ $number_end } bereitgestellt
+   *[other] { $number_start }{ $count }{ $number_end } bereitgestellt
     }
 
 journal.window.agents.activity.tally.stored = { $quantity ->
@@ -4033,8 +4033,8 @@ journal.window.agents.activity.tally.stored = { $quantity ->
     }
 
 journal.window.agents.activity.tally.uncertain = { $quantity ->
-    [one] { $number_start }{ $count }{ $number_end } unklarer Ausgang
-   *[other] { $number_start }{ $count }{ $number_end } unklare Ausgänge
+    [one] { $number_start }{ $count }{ $number_end } unbekanntes Ende
+   *[other] { $number_start }{ $count }{ $number_end } unbekannte Enden
     }
 
 journal.window.agents.connection.replay.disconnected.route = { $route ->

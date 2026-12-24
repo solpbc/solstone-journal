@@ -2341,7 +2341,7 @@ journal.window.import.guide.apple.health.line1 = récupère ton export { $slot1 
 
 journal.window.import.guide.apple.health.line11 = avant d’importer
 
-journal.window.import.guide.apple.health.line13 = cette importation lit les entraînements, le sommeil, les minutes de pleine conscience, la fréquence cardiaque et les autres mesures, les totaux par jour comme les pas et la distance, et les entrées comme l’alimentation et les symptômes. le reste est laissé de côté et le résumé nomme les types ignorés. les données importées restent dans le dossier de ton journal et suivent ses copies. ta sauvegarde chiffrée les inclut si tu l’utilises. l’export n’est pas conservé.
+journal.window.import.guide.apple.health.line13 = cette importation lit les entraînements, le sommeil, les minutes de pleine conscience, la fréquence cardiaque et les autres mesures, les totaux par jour comme les pas et la distance, et les entrées comme l’alimentation et les symptômes. le reste est laissé de côté et le résumé nomme les types ignorés. les données importées restent dans le dossier de ton journal, donc elles vont partout où ce dossier est copié. ta sauvegarde chiffrée les inclut si tu l’utilises. l’export lui-même n’est pas conservé après l’importation.
 
 journal.window.import.guide.apple.health.line15 = réimporter le même export rétablit seulement ce que tu as supprimé, et un export plus récent ajoute aussi les nouveautés. une journée que tu as masquée dans la vue corps reste masquée.
 
@@ -5242,7 +5242,7 @@ journal.window.backup.copy.destination.reason.labels.setup.cut.short = une confi
 
 journal.window.backup.copy.operation.reason.labels.backup.changed = quelque chose a changé dans ta sauvegarde ou dans ton journal pendant l’opération, donc cette tentative n’a rien supprimé. réessaie.
 
-journal.window.backup.copy.operation.reason.labels.backup.unread = ton journal ignore d’après ses relevés ce que la libération d’espace a déplacé et n’a pas pu parcourir ta sauvegarde : rien n’a été supprimé. réessaie, et si cela recommence, vérifie ta connexion et le stockage de ta sauvegarde.
+journal.window.backup.copy.operation.reason.labels.backup.unread = ton journal ne peut pas savoir, d’après son propre relevé, ce que la libération d’espace a déplacé dans ta sauvegarde, et il n’a pas pu la parcourir pour le vérifier : cette tentative n’a rien supprimé. réessaie, et si cela recommence, vérifie ta connexion et le stockage de ta sauvegarde.
 
 journal.window.backup.copy.operation.reason.labels.portal.error = le portail des services n’a pas renvoyé de réponse utilisable par ton journal. réessaie dans un instant.
 

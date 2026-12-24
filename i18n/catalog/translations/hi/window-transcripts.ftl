@@ -5373,7 +5373,7 @@ journal.window.health.integrity.facets.leftover.move.done = { $quantity ->
 
 journal.window.health.integrity.facets.leftover.move.facet.choose = पहलू चुनें
 
-journal.window.health.integrity.facets.leftover.move.facet.label = यहाँ ले जाएँ
+journal.window.health.integrity.facets.leftover.move.facet.label = किस पहलू में
 
 journal.window.health.integrity.facets.leftover.move.facet.missing = पहले पहलू चुनें।
 

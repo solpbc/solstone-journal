@@ -7928,9 +7928,9 @@ journal.window.settings.removal.history.group.merged.zip.count = { $quantity ->
 journal.window.settings.removal.kind.merged.zip = जर्नल मिलाने से बनी ZIP
 
 journal.window.settings.trash.erase.when = { $when ->
-    [today] आज मिटेगा
-    [tomorrow] आने वाले कल मिटेगा
-   *[date] { $erase_day } को मिटेगा
+    [today] यह आज पूरी तरह मिटेगा
+    [tomorrow] यह आने वाले कल पूरी तरह मिटेगा
+   *[date] यह { $erase_day } को पूरी तरह मिटेगा
     }
 
 journal.window.settings.trash.kind.label.merged.zip = जर्नल मिलाने से बनी ZIP

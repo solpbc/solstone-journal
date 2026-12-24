@@ -5700,11 +5700,11 @@ journal.window.entities.faces.self.done.rejected = ok, quella foto non sei tu.
 
 journal.window.entities.faces.self.facet.hint = scegli la tua foto del profilo
 
-journal.window.entities.faces.self.meeting.alt = una foto del profilo da una riunione del { $day } che potresti essere tu
+journal.window.entities.faces.self.meeting.alt = una foto del profilo da una riunione del { $day } che potrebbe essere tu
 
 journal.window.entities.faces.self.not.them = non sono io
 
-journal.window.entities.faces.self.photo.alt = una foto del profilo da una foto del { $day } che potresti essere tu
+journal.window.entities.faces.self.photo.alt = una foto del profilo da una foto del { $day } che potrebbe essere tu
 
 journal.window.entities.faces.self.possible.lede = queste foto del profilo dalle tue riunioni potrebbero ritrarti. nessuna viene usata finché non ne scegli una.
 

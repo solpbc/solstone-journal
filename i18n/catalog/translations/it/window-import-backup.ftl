@@ -406,7 +406,7 @@ journal.window.backup.copy.management.status.labels.setup = configura la tua chi
 
 journal.window.backup.copy.management.teardown.confirm.prompt = digita delete per confermare
 
-journal.window.backup.copy.management.teardown.gate.unavailable.lead = il tuo diario non ha potuto controllare se ci sono originali meno recenti solo in questo backup. ricontrolla prima di eliminare qualsiasi cosa e si ferma se ne trova che potrebbero essere solo lì, o se non riesce ancora a controllare. altrimenti, elimina il tuo backup cifrato e ferma i nuovi backup; versioni precedenti o copie bloccate possono però restare presso il fornitore finché non le rimuovi lì. il tuo diario resta intatto.
+journal.window.backup.copy.management.teardown.gate.unavailable.lead = il tuo diario non ha potuto controllare se ci sono originali meno recenti solo in questo backup. ricontrolla prima di eliminare qualsiasi cosa e si ferma se ne trova che potrebbero essere solo lì, o se non può ancora controllare. altrimenti, questo elimina il tuo backup cifrato e ferma i nuovi backup; versioni precedenti o copie bloccate possono però restare presso il tuo fornitore dello spazio finché non le rimuovi. il tuo diario resta intatto.
 
 journal.window.backup.copy.management.teardown.gate.zero.lead = questo elimina il tuo backup cifrato e interrompe i nuovi backup. il tuo fornitore di spazio di archiviazione può conservare le versioni precedenti o le copie bloccate finché non le rimuovi da lì. il tuo diario resta intatto.
 
@@ -586,7 +586,7 @@ journal.window.backup.copy.offload.stall.reason.labels.unexpected.error = il tra
 
 journal.window.backup.copy.offload.stall.reason.labels.verification.failed = l'ultimo controllo a campione del backup non è riuscito. il trasferimento attenderà un controllo riuscito.
 
-journal.window.backup.copy.offload.stall.reason.labels.verification.missing = serve un controllo a campione del backup riuscito prima che il trasferimento possa iniziare.
+journal.window.backup.copy.offload.stall.reason.labels.verification.missing = serve un controllo a campione riuscito del backup prima che il trasferimento possa iniziare.
 
 journal.window.backup.copy.offload.stall.reason.labels.verification.overdue = un controllo a campione del backup è in ritardo. il trasferimento attenderà un nuovo controllo.
 
@@ -5332,9 +5332,9 @@ journal.window.backup.teardown.question.copies = { $files_quantity ->
    *[other] il trasferimento dei contenuti multimediali ha copiato { $files } originali meno recenti ({ $details }) nel backup e il tuo diario non riesce a collegarli a registrazioni che ha ancora.
     }
 
-journal.window.backup.teardown.question.details.day = { $size }, caricato { $date }
+journal.window.backup.teardown.question.details.day = { $size }, caricato il { $date }
 
-journal.window.backup.teardown.question.details.range = { $size }, caricato da { $first } a { $last }
+journal.window.backup.teardown.question.details.range = { $size }, caricato dal { $first } al { $last }
 
 journal.window.backup.teardown.question.details.undated = { $size }, data di caricamento sconosciuta
 

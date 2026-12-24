@@ -8209,9 +8209,9 @@ journal.window.settings.trash.erase.when = { $when ->
 journal.window.settings.trash.kind.label.merged.zip = ZIP issu d’une fusion de journaux
 
 journal.window.sources.bluesky.confirm.action.item.count = { $quantity ->
-    [one] ajouter le compte et importer { $count } élément
-    [many] ajouter le compte et importer { $count } d’éléments
-   *[other] ajouter le compte et importer { $count } éléments
+    [one] ajouter le compte et recevoir { $count } élément
+    [many] ajouter le compte et recevoir { $count } d’éléments
+   *[other] ajouter le compte et recevoir { $count } éléments
     }
 
 journal.window.sources.bluesky.confirm.est.segment.count = { $quantity ->

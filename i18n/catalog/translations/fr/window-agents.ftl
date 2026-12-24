@@ -4878,9 +4878,9 @@ journal.window.agents.activity.tally.stored = { $quantity ->
     }
 
 journal.window.agents.activity.tally.uncertain = { $quantity ->
-    [one] { $number_start }{ $count }{ $number_end } issue inconnue
-    [many] { $number_start }{ $count }{ $number_end } d’issues inconnues
-   *[other] { $number_start }{ $count }{ $number_end } issues inconnues
+    [one] { $number_start }{ $count }{ $number_end } résultat inconnu
+    [many] { $number_start }{ $count }{ $number_end } de résultats inconnus
+   *[other] { $number_start }{ $count }{ $number_end } résultats inconnus
     }
 
 journal.window.agents.connection.replay.disconnected.route = { $route ->

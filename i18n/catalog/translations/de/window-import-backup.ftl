@@ -4986,7 +4986,7 @@ journal.window.backup.copy.destination.reason.labels.setup.cut.short = eine frü
 
 journal.window.backup.copy.operation.reason.labels.backup.changed = während dies lief, hat sich etwas in deiner Sicherung oder deinem Journal geändert, daher wurde bei diesem Versuch nichts gelöscht. versuch es noch einmal.
 
-journal.window.backup.copy.operation.reason.labels.backup.unread = dein Journal kann anhand seiner eigenen Aufzeichnungen nicht sagen, was die Medienauslagerung in deine Sicherung verschoben hat, und konnte diese nicht durchsuchen, um es herauszufinden; daher wurde nichts gelöscht. versuch es noch einmal; stoppt es weiter, prüfe Verbindung und Sicherungsspeicher.
+journal.window.backup.copy.operation.reason.labels.backup.unread = dein Journal kann anhand seiner eigenen Aufzeichnungen nicht sagen, was die Medienauslagerung in deine Sicherung verschoben hat, und konnte diese nicht durchsuchen, um es herauszufinden; daher hat dieser Versuch nichts gelöscht. versuch es noch einmal; stoppt es weiter, prüfe Verbindung und Sicherungsspeicher.
 
 journal.window.backup.copy.operation.reason.labels.portal.error = das Diensteportal hat keine Antwort geliefert, die dein Journal nutzen konnte. versuch es gleich noch einmal.
 
@@ -5041,11 +5041,11 @@ journal.window.backup.status.step.find.storage = prüfe, ob Bucket und Ordner no
 
 journal.window.backup.status.step.get.help = hol dir dazu Hilfe.
 
-journal.window.backup.status.step.key.is.kept = dein Journal bewahrt diesen Schlüssel selbst auf. es ist nicht dein Wiederherstellungsschlüssel, daher musst du nichts prüfen oder ersetzen. hol dir dazu Hilfe.
+journal.window.backup.status.step.key.is.kept = dein Journal bewahrt diesen Schlüssel selbst auf. er ist nicht dein Wiederherstellungsschlüssel, daher musst du nichts prüfen oder ersetzen. hol dir dazu Hilfe.
 
 journal.window.backup.status.step.leave.damaged = die Stichprobe fand Schäden in der Sicherungskopie. hol dir dazu Hilfe und lass die Sicherung bis dahin unverändert: schalte sie nicht aus und ändere das Ziel nicht. exportiere dein Journal für eine separate Kopie dessen, was noch darin ist.
 
-journal.window.backup.status.step.leave.replaced.storage = diese Stichprobe betraf den Speicher, den du früher genutzt hast. ältere Originale liegen möglicherweise nur dort, also lass ihn unverändert und hol dir dazu Hilfe.
+journal.window.backup.status.step.leave.replaced.storage = diese Stichprobe betraf den Speicher, den du früher genutzt hast. manche ältere Originale liegen möglicherweise nur dort, also lass ihn unverändert und hol dir dazu Hilfe.
 
 journal.window.backup.status.step.link.again = wähle unter Sicherung "Sicherung einrichten", um sie erneut zu verknüpfen. hält sol pbc deine alte Kopie nicht mehr, startet dies eine neue. wird die Verknüpfung wieder abgelehnt, hol dir Hilfe.
 
@@ -5078,7 +5078,7 @@ journal.window.backup.teardown.question.details.range = { $size }, hochgeladen v
 
 journal.window.backup.teardown.question.details.undated = { $size }, Datum des Hochladens unbekannt
 
-journal.window.backup.teardown.question.keep = das Löschen deiner Sicherung löscht auch all das. dein Journal kann es nicht aus deiner Sicherung wiederherstellen, daher rettet es auch eine vollständige Wiederherstellung vorher nicht. um es zu behalten, behalte deine Sicherung. um neue Sicherungen ohne Löschen zu stoppen, pausiere die Sicherung stattdessen.
+journal.window.backup.teardown.question.keep = das Löschen deiner Sicherung löscht auch all das. dein Journal kann es nicht aus deiner Sicherung wiederherstellen, und eine vollständige Wiederherstellung vorher rettet es auch nicht. um es zu behalten, behalte deine Sicherung. um neue Sicherungen ohne Löschen zu stoppen, pausiere die Sicherung stattdessen.
 
 journal.window.backup.teardown.question.lead = einiges in deiner Sicherung existiert möglicherweise nirgendwo sonst, daher hat dein Journal angehalten, um bei dir nachzufragen. bei diesem Versuch wurde nichts gelöscht.
 
@@ -5089,9 +5089,9 @@ journal.window.backup.teardown.question.others = { $backups_quantity ->
 
 journal.window.backup.teardown.question.size.unknown = Größe unbekannt
 
-journal.window.backup.teardown.question.unlooked = dein Journal konnte deine gesamte Sicherung nicht durchsuchen, daher kann dort noch mehr liegen, wovon es nichts weiß.
+journal.window.backup.teardown.question.unlooked = dein Journal konnte deine gesamte Sicherung nicht durchsuchen, daher kann dort etwas liegen, wovon es nichts weiß.
 
-journal.window.export.offload.unconfirmed.body = { $size } an ausgelagerten Aufnahmen sind nicht in diesem Journal und werden nicht in dieser ZIP sein. dein Journal kann nicht bestätigen, dass deine Sicherung sie wiederherstellen kann. bevor du dieses Journal außer Betrieb nimmst, öffne Sicherung und versuche, sie wiederherzustellen.
+journal.window.export.offload.unconfirmed.body = { $size } an ausgelagerten Aufnahmen sind nicht in diesem Journal und werden nicht in diesem ZIP sein. dein Journal kann nicht bestätigen, dass deine Sicherung sie wiederherstellen kann. bevor du dieses Journal außer Betrieb nimmst, öffne Sicherung und versuche, sie wiederherzustellen.
 
 journal.window.export.offload.unconfirmed.title = unbestätigt, ob { $days } an älteren Aufnahmen wiederhergestellt werden können
 

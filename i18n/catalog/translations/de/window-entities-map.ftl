@@ -5296,7 +5296,7 @@ journal.window.entities.faces.self.facet.hint = dein Profilbild wählen
 
 journal.window.entities.faces.self.meeting.alt = Profilbild aus einer Besprechung vom { $day }, das du sein könntest
 
-journal.window.entities.faces.self.not.them = bin nicht ich
+journal.window.entities.faces.self.not.them = nicht ich
 
 journal.window.entities.faces.self.photo.alt = Profilbild aus einem Foto vom { $day }, das du sein könntest
 
@@ -5314,28 +5314,28 @@ journal.window.entities.faces.self.source.box = in deiner Videokachel
 
 journal.window.entities.faces.self.suggested.title = bist du das?
 
-journal.window.facets.activities.place.device.then = { $device_name } war da { $place }
+journal.window.facets.activities.place.device.then = { $device_name } war zu der Zeit: { $place }
 
 journal.window.facets.experiences.hide.activities.link = { $quantity ->
     [one] Aktivität anzeigen
    *[other] Aktivitäten anzeigen
     }
 
-journal.window.facets.experiences.hide.activities.none = diese Erfahrung ist ausgeblendet.
+journal.window.facets.experiences.hide.activities.none = dieses Erlebnis ist ausgeblendet.
 
 journal.window.facets.experiences.hide.activities.shown = { $quantity ->
-    [one] diese Erfahrung ist ausgeblendet. 1 Aktivität darin erscheint weiter in der Suche und für verbundene Agenten. du kannst auch sie ausblenden.
-   *[other] diese Erfahrung ist ausgeblendet. { $count } Aktivitäten darin erscheinen weiter in der Suche und für verbundene Agenten. du kannst auch sie ausblenden.
+    [one] dieses Erlebnis ist ausgeblendet. 1 Aktivität darin erscheint weiter in der Suche und für verbundene Agenten. du kannst auch sie ausblenden.
+   *[other] dieses Erlebnis ist ausgeblendet. { $count } Aktivitäten darin erscheinen weiter in der Suche und für verbundene Agenten. du kannst auch sie ausblenden.
     }
 
 journal.window.facets.experiences.people.row.counts.both = { $sent_quantity ->
     [one] { $sent } geteilt · { $got_quantity ->
-        [one] { $got } von ihr
-       *[other] { $got } von ihr
+        [one] { $got } von dieser Person
+       *[other] { $got } von dieser Person
     }
    *[other] { $sent } geteilt · { $got_quantity ->
-        [one] { $got } von ihr
-       *[other] { $got } von ihr
+        [one] { $got } von dieser Person
+       *[other] { $got } von dieser Person
     }
     }
 
