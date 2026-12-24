@@ -1761,3 +1761,138 @@ fn a_later_occurrence_sent_without_addresses_still_names_the_owner_in_either_ord
         );
     }
 }
+
+impl Journal {
+    /// Save a file again with the same bytes, a minute later.
+    fn touch(&self, rel: &str) {
+        let file = fs::File::options()
+            .write(true)
+            .open(self.0.join("chronicle").join(rel))
+            .unwrap();
+        let later =
+            file.metadata().unwrap().modified().unwrap() + std::time::Duration::from_secs(60);
+        file.set_modified(later).unwrap();
+    }
+
+    /// Text rows that lost their mapping, their membership or their word
+    /// postings. For journals whose every title needs word postings.
+    fn unfiled(&self) -> Vec<(i64, String)> {
+        let conn = self.conn();
+        let mut statement = conn
+            .prepare(
+                "SELECT c.rowid, c.path FROM chunks c \
+                 LEFT JOIN chunk_sources s ON s.rowid=c.rowid AND s.path=c.path \
+                 LEFT JOIN activity_membership m ON m.rowid=c.rowid \
+                 LEFT JOIN word_chunks_docsize w ON w.id=c.rowid \
+                 WHERE s.rowid IS NULL OR m.rowid IS NULL OR w.id IS NULL ORDER BY c.rowid",
+            )
+            .unwrap();
+        statement
+            .query_map([], |row| Ok((row.get(0)?, row.get(1)?)))
+            .unwrap()
+            .collect::<Result<_, _>>()
+            .unwrap()
+    }
+}
+
+/// One date of an event, imported once and already searchable, then imported
+/// again on a later day. A scan takes the later day first, and the older
+/// listing holds the highest row id, so whatever is indexed next gets that id
+/// once the listing moves.
+fn imported_twice(change: &str) -> (Journal, String, String) {
+    let journal = Journal::new(Some("America/Denver"));
+    let export = |import, imported_at, changed_at, change: &str| {
+        let line = Imported {
+            import,
+            imported_at,
+            changed_at,
+        }
+        .date("2026-10-27", 9);
+        let mut record: Value = serde_json::from_str(&line).unwrap();
+        // Written without spaces, so it needs word postings.
+        record["title"] = json!("季度预算会议");
+        record["change"] = json!(change);
+        [record.to_string()]
+    };
+    let older = export(
+        "20261020_120000",
+        "2026-10-20T12:00:00-06:00",
+        "2026-10-19T09:42:00-06:00",
+        "added",
+    );
+    let older = journal.save_import("20261019", "094200_600", &older);
+    assert_eq!(scan_journal(journal.path(), false).unwrap().indexed, 1);
+    assert_eq!(journal.unfiled(), []);
+    assert_eq!(
+        journal.listed_from(WEEKLY),
+        [("20261027".to_owned(), older.clone())]
+    );
+    let newer = export(
+        "20261222_120000",
+        "2026-12-22T12:00:00-07:00",
+        "2026-10-21T09:42:00-06:00",
+        change,
+    );
+    let newer = journal.save_import("20261021", "094200_600", &newer);
+    (journal, older, newer)
+}
+
+#[test]
+fn a_scan_that_moves_a_listing_keeps_the_row_that_reuses_its_id() {
+    let (journal, older, newer) = imported_twice("changed");
+    journal.touch(&older);
+    let report = scan_journal(journal.path(), false).unwrap();
+    assert_eq!((report.indexed, report.removed, report.failed), (2, 0, 0));
+    assert_eq!(
+        journal.listed_from(WEEKLY),
+        [("20261027".to_owned(), newer)]
+    );
+    assert_eq!(journal.unfiled(), []);
+}
+
+#[test]
+fn a_scan_that_removes_a_file_keeps_the_row_that_reuses_its_id() {
+    let (journal, older, newer) = imported_twice("changed");
+    let segment = older.rsplit_once('/').unwrap().0;
+    fs::remove_dir_all(journal.path().join("chronicle").join(segment)).unwrap();
+    let report = scan_journal(journal.path(), true).unwrap();
+    assert_eq!((report.indexed, report.removed, report.failed), (1, 1, 0));
+    assert_eq!(
+        journal.listed_from(WEEKLY),
+        [("20261027".to_owned(), newer)]
+    );
+    assert_eq!(journal.unfiled(), []);
+}
+
+#[test]
+fn a_note_that_reuses_a_cancelled_events_row_can_still_be_edited_and_deleted() {
+    let (journal, older, _) = imported_twice("removed");
+    let words = |journal: &Journal, word: &str| {
+        journal.count(&format!(
+            "SELECT count(*) FROM chunks WHERE chunks MATCH '{word}'"
+        ))
+    };
+    let note = journal.capture("20261020", "100000_300", "# 预算\n\nkestrel");
+    journal.touch(&older);
+    let report = scan_journal(journal.path(), false).unwrap();
+    assert_eq!((report.indexed, report.removed, report.failed), (3, 0, 0));
+    assert_eq!(journal.listed_from(WEEKLY), []);
+    assert_eq!(words(&journal, "kestrel"), 1);
+    assert_eq!(journal.unfiled(), []);
+
+    journal.capture("20261020", "100000_300", "# 预算\n\nheron, later");
+    journal.touch(&note);
+    scan_journal(journal.path(), false).unwrap();
+    assert_eq!(
+        (words(&journal, "kestrel"), words(&journal, "heron")),
+        (0, 1)
+    );
+
+    let segment = note.split("/talents/").next().unwrap();
+    fs::remove_dir_all(journal.path().join("chronicle").join(segment)).unwrap();
+    scan_journal(journal.path(), true).unwrap();
+    assert_eq!(
+        (words(&journal, "kestrel"), words(&journal, "heron")),
+        (0, 0)
+    );
+}

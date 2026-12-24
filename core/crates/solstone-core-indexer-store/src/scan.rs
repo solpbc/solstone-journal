@@ -359,86 +359,29 @@ pub fn attempt_saved_publication(
     }
 }
 
-/// Row IDs for paths this scan has not processed yet. FTS5 cannot index the
-/// equality predicate on its UNINDEXED path column, so scanning it once avoids
-/// a full content-table walk for every changed file. No persistent schema or
-/// source data changes are involved.
-struct PendingChunkRows {
-    paths: BTreeMap<String, Vec<i64>>,
-    data_version: Option<i64>,
-}
-
-impl PendingChunkRows {
-    fn new(paths: impl Iterator<Item = String>) -> Self {
-        Self {
-            paths: paths.map(|path| (path, Vec::new())).collect(),
-            data_version: None,
-        }
-    }
-
-    /// Caller holds an IMMEDIATE transaction: another writer cannot commit
-    /// between validating the snapshot and using the row IDs. Each path is
-    /// taken once; our own writes only affect paths already removed here.
-    fn take(&mut self, tx: &Transaction<'_>, path: &str) -> Result<Vec<i64>, StoreError> {
-        require_chunk_path_lookup(tx)?;
-        let version = tx.query_row("PRAGMA data_version", [], |row| row.get(0))?;
-        if self.data_version != Some(version) {
-            for rows in self.paths.values_mut() {
-                rows.clear();
-            }
-            let mut statement = tx.prepare("SELECT rowid, path FROM chunk_sources")?;
-            let mut rows = statement.query([])?;
-            while let Some(row) = rows.next()? {
-                let path: Option<String> = row.get(1)?;
-                if let Some(ids) = path.as_ref().and_then(|path| self.paths.get_mut(path)) {
-                    ids.push(row.get(0)?);
-                }
-            }
-            self.data_version = Some(version);
-        }
-        Ok(self
-            .paths
-            .remove(path)
-            .expect("scan takes each pending path once"))
-    }
-}
-
 /// Delete every index row filed under one source file. For a calendar file
 /// this returns the identities it held notes for; the caller relists them in
 /// the same transaction.
-fn delete_file_chunks(
-    conn: &Connection,
-    path: &str,
-    known_rows: Option<&[i64]>,
-) -> Result<BTreeSet<Identity>, StoreError> {
-    // Listing rows can be filed under a calendar file by another file's
-    // relist in this same pass, after `known_rows` was read; the calendar
-    // rows are found through their own table instead.
+///
+/// The row ids are looked up here, in the caller's transaction. One read any
+/// earlier can since have gone to another file, whose rows would go instead.
+fn delete_file_chunks(conn: &Connection, path: &str) -> Result<BTreeSet<Identity>, StoreError> {
+    require_chunk_path_lookup(conn)?;
     let identities = if is_calendar_note(path) {
         forget_calendar_path(conn, path)?
     } else {
         BTreeSet::new()
     };
-    if let Some(rows) = known_rows {
-        let mut statement = conn.prepare_cached("DELETE FROM chunks WHERE rowid=? AND path=?")?;
-        for id in rows {
-            statement.execute(params![id, path])?;
-        }
-        delete_activity_provenance(conn, rows)?;
-        delete_chunk_source_rowids(conn, rows)?;
-    } else {
-        require_chunk_path_lookup(conn)?;
-        let mut select_stmt = conn.prepare(CHUNK_SOURCES_LOOKUP_ROWIDS)?;
-        let rowids = select_stmt
-            .query_map([path], |row| row.get::<_, i64>(0))?
-            .collect::<Result<Vec<_>, _>>()?;
-        let mut delete_stmt = conn.prepare_cached("DELETE FROM chunks WHERE rowid=? AND path=?")?;
-        for id in &rowids {
-            delete_stmt.execute(params![id, path])?;
-        }
-        delete_activity_provenance(conn, &rowids)?;
-        delete_chunk_source_rowids(conn, &rowids)?;
+    let rowids = conn
+        .prepare_cached(CHUNK_SOURCES_LOOKUP_ROWIDS)?
+        .query_map([path], |row| row.get::<_, i64>(0))?
+        .collect::<Result<Vec<_>, _>>()?;
+    let mut delete = conn.prepare_cached("DELETE FROM chunks WHERE rowid=? AND path=?")?;
+    for id in &rowids {
+        delete.execute(params![id, path])?;
     }
+    delete_activity_provenance(conn, &rowids)?;
+    delete_chunk_source_rowids(conn, &rowids)?;
     delete_chunk_classification(conn, path)?;
     conn.execute("DELETE FROM memory_originals WHERE path=?", [path])?;
     conn.execute("DELETE FROM chunk_group_offset WHERE path=?", [path])?;
@@ -814,12 +757,6 @@ fn scan_journal_pass(
         );
     }
     let (removed, retained_days) = removal_candidates(journal, &db_stamps, &files, prune_gone_days);
-    let mut pending_chunks = PendingChunkRows::new(
-        to_index
-            .iter()
-            .map(|(rel, _, _, _)| rel.clone())
-            .chain(removed.iter().cloned()),
-    );
     let mut invalid_memory_removed = 0;
     // Read once per pass. An unreadable settings file leaves calendar rows as
     // they are; the edge pass below reports that file once for the whole scan.
@@ -863,8 +800,7 @@ fn scan_journal_pass(
                         MemoryScanDecision::Cleanup
                     );
                     let tx = conn.transaction_with_behavior(TransactionBehavior::Immediate)?;
-                    let chunk_rows = pending_chunks.take(&tx, rel)?;
-                    delete_file_chunks(&tx, rel, Some(&chunk_rows))?;
+                    delete_file_chunks(&tx, rel)?;
                     invalid_memory_removed +=
                         tx.execute("DELETE FROM files WHERE path=?", [rel])?;
                     commit_scanned(tx, checkpoint)?;
@@ -932,14 +868,13 @@ fn scan_journal_pass(
             continue;
         }
         let tx = conn.transaction_with_behavior(TransactionBehavior::Immediate)?;
-        let chunk_rows = pending_chunks.take(&tx, rel)?;
         let outcome = match ensure_file_current(
             &tx,
             journal,
             rel,
             path,
             *mtime,
-            FileUpdate::Scan(&chunk_rows),
+            FileUpdate::IfChanged,
             family,
             memory_original.as_ref(),
             &mut hides,
@@ -982,8 +917,7 @@ fn scan_journal_pass(
     let mut removed_count = 0;
     for rel in &removed {
         let tx = conn.transaction_with_behavior(TransactionBehavior::Immediate)?;
-        let chunk_rows = pending_chunks.take(&tx, rel)?;
-        let forgotten = delete_file_chunks(&tx, rel, Some(&chunk_rows))?;
+        let forgotten = delete_file_chunks(&tx, rel)?;
         tx.execute("DELETE FROM files WHERE path=?", [rel])?;
         let relisted = relist(&tx, journal, &forgotten)?;
         relisted.mark_for_reindex(&tx)?;
@@ -1659,7 +1593,7 @@ pub(crate) fn rescan_file_admitted(
         }
         Some(Err(_)) => {
             let tx = conn.transaction_with_behavior(TransactionBehavior::Immediate)?;
-            delete_file_chunks(&tx, &rel, None)?;
+            delete_file_chunks(&tx, &rel)?;
             tx.execute("DELETE FROM files WHERE path=?", [&rel])?;
             tx.commit()?;
             return Ok(RescanFileStatus::Declined);
@@ -3238,10 +3172,9 @@ fn audio_file_chunks_current(
     }
 }
 
-enum FileUpdate<'a> {
+enum FileUpdate {
     Force,
     IfChanged,
-    Scan(&'a [i64]),
 }
 
 /// Make one child file current. The main scan and legacy aggregate migration
@@ -3256,7 +3189,7 @@ fn ensure_file_current(
     rel: &str,
     path: &Path,
     mtime: i64,
-    update: FileUpdate<'_>,
+    update: FileUpdate,
     family: Family,
     memory_original: Option<&ReadyMemoryOriginal>,
     hides: &mut HideCache,
@@ -3286,11 +3219,7 @@ fn ensure_file_current(
     {
         return Ok(FileOutcome::default());
     }
-    let known_chunk_rows = match update {
-        FileUpdate::Scan(rows) => Some(rows),
-        FileUpdate::Force | FileUpdate::IfChanged => None,
-    };
-    let forgotten = delete_file_chunks(conn, rel, known_chunk_rows)?;
+    let forgotten = delete_file_chunks(conn, rel)?;
     let indexed = if family == Family::Calendar {
         index_calendar_source(conn, journal, rel, path, forgotten)
     } else {
@@ -4026,7 +3955,7 @@ mod tests {
             },
         )
         .expect("seed classification");
-        delete_file_chunks(&conn, "gone.md", None).expect("delete file chunks");
+        delete_file_chunks(&conn, "gone.md").expect("delete file chunks");
         assert_eq!(
             count(
                 &conn,
@@ -4141,9 +4070,45 @@ mod tests {
         fs::remove_dir_all(stalled_root).expect("cleanup stalled backfill");
     }
 
+    /// Every row filed under a source file, in every table a deletion clears.
+    fn filed_rows(conn: &Connection) -> Vec<String> {
+        [
+            "chunks",
+            "chunk_sources",
+            "word_chunks",
+            "activity_membership",
+            "activity_provenance",
+            "calendar_notes",
+            "calendar_hits",
+            "chunk_classification",
+            "memory_originals",
+            "chunk_group_offset",
+            "screen_text_source",
+            "files",
+        ]
+        .into_iter()
+        .flat_map(|table| {
+            let mut statement = conn
+                .prepare(&format!("SELECT rowid, * FROM {table} ORDER BY rowid"))
+                .expect("prepare");
+            let columns = statement.column_count();
+            statement
+                .query_map([], |row| {
+                    let values = (0..columns)
+                        .map(|column| row.get::<_, SqlValue>(column))
+                        .collect::<Result<Vec<_>, _>>()?;
+                    Ok(format!("{table} {values:?}"))
+                })
+                .expect("read table")
+                .collect::<Result<Vec<_>, _>>()
+                .expect("rows")
+        })
+        .collect()
+    }
+
     #[test]
-    fn pending_chunk_rows_refresh_after_other_writer_and_preserve_reused_ids() {
-        let root = temp_root("pending-chunks-concurrent");
+    fn a_deletion_finds_its_rows_after_another_writer_reused_an_id() {
+        let root = temp_root("delete-after-other-writer");
         let mut conn = open_index(&root).expect("open");
         conn.execute(
             "INSERT INTO chunks(rowid, content, path) VALUES (1, 'first', 'a'), (2, 'old', 'b')",
@@ -4155,21 +4120,12 @@ mod tests {
         other
             .busy_timeout(std::time::Duration::ZERO)
             .expect("no wait");
-        let mut pending = PendingChunkRows::new(["a", "b", "c"].into_iter().map(str::to_string));
+        let blocked = "INSERT INTO chunks(content, path) VALUES ('blocked', 'c')";
         let tx = conn
             .transaction_with_behavior(TransactionBehavior::Immediate)
-            .expect("begin");
-        let ids = pending.take(&tx, "a").expect("initial snapshot");
-        assert_eq!(ids, [1]);
-        assert!(
-            other
-                .execute(
-                    "INSERT INTO chunks(content, path) VALUES ('blocked', 'c')",
-                    []
-                )
-                .is_err()
-        );
-        delete_file_chunks(&tx, "a", Some(&ids)).expect("delete a");
+            .expect("begin a");
+        delete_file_chunks(&tx, "a").expect("delete a");
+        assert!(other.execute(blocked, []).is_err());
         tx.execute(
             "INSERT INTO chunks(content, path) VALUES ('replacement', 'a')",
             [],
@@ -4178,41 +4134,33 @@ mod tests {
         crate::chunk_sources::record_chunk_source(&tx, None, Some("a"), None)
             .expect("record chunk source");
         tx.commit().expect("commit a");
+        // Between this connection's transactions, another one moves `b` to a
+        // new row and gives its old id to a different file.
         other
-            .execute("DELETE FROM chunks WHERE rowid=2", [])
-            .expect("other delete");
-        other
-            .execute("DELETE FROM chunk_sources WHERE rowid=2", [])
-            .expect("other delete mapping");
-        other.execute("INSERT INTO chunks(rowid, content, path) VALUES (2, 'unrelated', 'elsewhere'), (4, 'new', 'b'), (5, 'newly arrived', 'c')", []).expect("other replacement");
-        other.execute("INSERT INTO chunk_sources(rowid, path) VALUES (2, 'elsewhere'), (4, 'b'), (5, 'c')", []).expect("other replacement mapping");
+            .execute_batch(
+                "BEGIN IMMEDIATE;
+                 DELETE FROM chunks WHERE rowid=2;
+                 DELETE FROM chunk_sources WHERE rowid=2;
+                 INSERT INTO chunks(rowid, content, path) VALUES (2, 'unrelated', 'elsewhere'), (4, 'new', 'b');
+                 INSERT INTO chunk_sources(rowid, path) VALUES (2, 'elsewhere'), (4, 'b');
+                 COMMIT;",
+            )
+            .expect("other writer");
         let tx = conn
             .transaction_with_behavior(TransactionBehavior::Immediate)
             .expect("begin b");
-        let ids = pending.take(&tx, "b").expect("refresh");
-        assert_eq!(ids, [4]);
-        delete_file_chunks(&tx, "b", Some(&ids)).expect("delete b");
+        delete_file_chunks(&tx, "b").expect("delete b");
         tx.commit().expect("commit b");
-        let tx = conn
-            .transaction_with_behavior(TransactionBehavior::Immediate)
-            .expect("begin c");
-        let ids = pending
-            .take(&tx, "c")
-            .expect("own commit does not invalidate remaining paths");
-        assert_eq!(ids, [5]);
-        delete_file_chunks(&tx, "c", Some(&ids)).expect("delete c");
-        tx.rollback().expect("rollback c");
-        assert_eq!(
-            count(&conn, "SELECT count(*) FROM chunks WHERE path='b'"),
-            0
-        );
-        assert_eq!(
-            count(
-                &conn,
-                "SELECT count(*) FROM chunks WHERE path IN ('a', 'c', 'elsewhere')"
-            ),
-            3
-        );
+        for table in ["chunks", "chunk_sources"] {
+            let paths = conn
+                .prepare(&format!("SELECT path FROM {table} ORDER BY path"))
+                .expect("prepare")
+                .query_map([], |row| row.get::<_, String>(0))
+                .expect("query")
+                .collect::<Result<Vec<_>, _>>()
+                .expect("paths");
+            assert_eq!(paths, ["a", "elsewhere"], "{table}");
+        }
         conn.execute("INSERT INTO chunks(chunks) VALUES ('integrity-check')", [])
             .expect("FTS integrity");
         drop(other);
@@ -4221,24 +4169,195 @@ mod tests {
     }
 
     #[test]
-    fn pending_chunk_rows_delete_exact_paths_with_multiple_chunks_and_missing_file() {
-        let root = temp_root("pending-chunks-exact");
-        let mut conn = open_index(&root).expect("open");
+    fn a_deletion_takes_only_the_exact_path() {
+        let root = temp_root("delete-exact-path");
+        let conn = open_index(&root).expect("open");
         conn.execute("INSERT INTO chunks(content, path) VALUES ('one', 'a_%'), ('two', 'a_%'), ('other', 'abc'), ('no path', NULL)", []).expect("seed");
         crate::chunk_sources::apply_path_lookup(&root).expect("apply path lookup");
-        let mut pending = PendingChunkRows::new(["a_%", "missing"].into_iter().map(str::to_string));
-        for path in ["a_%", "missing"] {
-            let tx = conn
-                .transaction_with_behavior(TransactionBehavior::Immediate)
-                .expect("begin");
-            let ids = pending.take(&tx, path).expect("lookup");
-            assert_eq!(ids.len(), if path == "missing" { 0 } else { 2 });
-            delete_file_chunks(&tx, path, Some(&ids)).expect("delete");
-            tx.commit().expect("commit");
+        delete_file_chunks(&conn, "missing").expect("nothing to delete");
+        assert_eq!(count(&conn, "SELECT count(*) FROM chunks"), 4);
+        delete_file_chunks(&conn, "a_%").expect("delete");
+        for table in ["chunks", "chunk_sources"] {
+            assert_eq!(
+                count(
+                    &conn,
+                    &format!("SELECT count(*) FROM {table} WHERE path IS NULL OR path='abc'")
+                ),
+                2,
+                "{table}"
+            );
+            assert_eq!(
+                count(&conn, &format!("SELECT count(*) FROM {table}")),
+                2,
+                "{table}"
+            );
         }
-        assert_eq!(count(&conn, "SELECT count(*) FROM chunks"), 2);
+        // An older writer gave this file's text a row id still listed under
+        // another path. The text stays.
+        conn.execute("UPDATE chunk_sources SET path='stale' WHERE path='abc'", [])
+            .expect("stale mapping");
+        delete_file_chunks(&conn, "stale").expect("delete by a stale mapping");
+        assert_eq!(
+            count(&conn, "SELECT count(*) FROM chunks WHERE path='abc'"),
+            1
+        );
         conn.execute("INSERT INTO chunks(chunks) VALUES ('integrity-check')", [])
             .expect("FTS integrity");
+        drop(conn);
+        fs::remove_dir_all(root).expect("cleanup");
+    }
+
+    #[test]
+    fn a_scan_with_one_changed_file_reads_no_table_an_unchanged_scan_does_not() {
+        let root = temp_root("scan-one-changed-reads");
+        for index in 0..4 {
+            write(
+                &root,
+                &format!("chronicle/2026071{index}/talents/note.md"),
+                "# Note\n\nwords",
+            );
+        }
+        scan_journal(&root, true).expect("scan");
+        scan_journal(&root, false).expect("settle");
+        let whole = |changed: usize| {
+            let (report, log) = crate::db::statement_log::capture(|| {
+                scan_journal(&root, false).expect("light scan")
+            });
+            assert_eq!(report.indexed, changed);
+            let conn = Connection::open(db_path(&root)).expect("open index");
+            crate::db::statement_log::whole_reads(&conn, &log, &["chunk_sources"])
+        };
+        let unchanged = whole(0);
+        write(
+            &root,
+            "chronicle/20260711/talents/note.md",
+            "# Note\n\nother, longer words",
+        );
+        let mut changed = whole(1);
+        changed.retain(|sql| !unchanged.contains(sql));
+        assert_eq!(changed, Vec::<String>::new());
+
+        // The instrument sees the read this keeps out.
+        let every_mapping = "SELECT rowid, path FROM chunk_sources";
+        let conn = open_index(&root).expect("open index");
+        assert_eq!(
+            crate::db::statement_log::whole_reads(
+                &conn,
+                &[every_mapping.to_owned()],
+                &["chunk_sources"]
+            ),
+            [every_mapping]
+        );
+        drop(conn);
+        fs::remove_dir_all(root).expect("cleanup");
+    }
+
+    #[test]
+    fn a_scan_stopped_partway_and_run_again_matches_one_never_stopped() {
+        let indexed = |stop: bool| {
+            let root = temp_root(if stop {
+                "scan-stopped"
+            } else {
+                "scan-unstopped"
+            });
+            let save = |text: &str| {
+                for index in 0..4 {
+                    write(
+                        &root,
+                        &format!("chronicle/2026071{index}/talents/note.md"),
+                        &format!("# Note {index}\n\n{text}"),
+                    );
+                }
+            };
+            save("first");
+            scan_journal(&root, true).expect("first scan");
+            save("second, longer");
+            fs::remove_file(root.join("chronicle/20260710/talents/note.md")).expect("remove one");
+            if stop {
+                // Refused once two of the three changed files are saved.
+                let saved = || {
+                    let conn = Connection::open(db_path(&root)).expect("open index");
+                    count(
+                        &conn,
+                        "SELECT count(*) FROM chunks WHERE chunks MATCH 'second'",
+                    )
+                };
+                let stopped = scan_journal_with_checkpoint(&root, true, &|| {
+                    if saved() < 2 {
+                        Ok(())
+                    } else {
+                        Err("stopped".to_owned())
+                    }
+                });
+                assert!(stopped.is_err());
+                assert_eq!(saved(), 2);
+            }
+            scan_journal(&root, true).expect("scan");
+            let conn = open_index(&root).expect("open");
+            let rows = conn
+                .prepare(
+                    "SELECT c.path, c.content, s.path, m.is_activity FROM chunks c \
+                     LEFT JOIN chunk_sources s ON s.rowid=c.rowid \
+                     LEFT JOIN activity_membership m ON m.rowid=c.rowid ORDER BY c.path, c.idx",
+                )
+                .expect("prepare")
+                .query_map([], |row| {
+                    Ok((
+                        row.get::<_, String>(0)?,
+                        row.get::<_, String>(1)?,
+                        row.get::<_, Option<String>>(2)?,
+                        row.get::<_, Option<i64>>(3)?,
+                    ))
+                })
+                .expect("query")
+                .collect::<Result<Vec<_>, _>>()
+                .expect("rows");
+            drop(conn);
+            fs::remove_dir_all(root).expect("cleanup");
+            rows
+        };
+        let whole = indexed(false);
+        assert_eq!(whole.len(), 3);
+        assert_eq!(indexed(true), whole);
+    }
+
+    #[test]
+    fn a_deletion_without_the_path_lookup_refuses_and_leaves_every_row() {
+        let root = temp_root("delete-lookup-not-ready");
+        let note = "20260717/talents/note.md";
+        let calendar = "20261019/phone_calendar/094000_300/calendar_note.jsonl";
+        write(&root, &format!("chronicle/{note}"), "# Note\n\nwords");
+        write(
+            &root,
+            &format!("chronicle/{calendar}"),
+            include_str!("../../../fixtures/calendar_notes/golden.jsonl")
+                .lines()
+                .next()
+                .expect("golden line"),
+        );
+        write_stream(&root, "20261019", "phone_calendar", "094000_300");
+        write(
+            &root,
+            "streams/phone_calendar.json",
+            &serde_json::json!({
+                "name": "phone_calendar", "kind": "observer", "host": null, "platform": null,
+                "created_at": 0, "last_day": null, "last_segment": null, "seq": 1,
+                "cid": format!("sha256:{}", "a".repeat(64)), "source": "calendar",
+            })
+            .to_string(),
+        );
+        write_owner_zone(&root);
+        scan_journal(&root, true).expect("scan");
+        let conn = open_index(&root).expect("open");
+        assert!(count(&conn, "SELECT count(*) FROM calendar_notes") > 0);
+        conn.execute("UPDATE chunk_source_readiness SET ready=0 WHERE id=1", [])
+            .expect("lookup not ready");
+        let before = filed_rows(&conn);
+        for path in [note, calendar] {
+            // No transaction, so anything deleted before the refusal stays gone.
+            assert!(delete_file_chunks(&conn, path).is_err(), "{path}");
+            assert_eq!(filed_rows(&conn), before, "{path}");
+        }
         drop(conn);
         fs::remove_dir_all(root).expect("cleanup");
     }
