@@ -29,10 +29,7 @@ use std::sync::Arc;
 
 use serde_json::{Value, json};
 use solstone_core_backup::archive_readback::{OwnedSettledDirectRead, RefusedDirectRead};
-use solstone_core_offload::restore::owned::{
-    self, OwnedRestoreFinishHold, OwnedRestoreRunOutcome, RestoreFinishRefusal,
-    SettledRestoreReport,
-};
+use solstone_core_offload::restore::owned::{self, RestoreFinishRefusal, SettledRestoreReport};
 use solstone_core_offload::restore::{RestoreResult, why_unopened};
 use solstone_core_offload::run_record::record_bring_back;
 
@@ -650,13 +647,7 @@ fn run(slot: &SharedOperationSlot, worker: PreparedArchiveWorker, day: Option<&s
             native.report(),
             restore_report::active(&native),
         );
-        #[cfg(all(
-            test,
-            feature = "full-tests",
-            any(target_os = "linux", target_os = "macos", target_os = "windows")
-        ))]
-        tests::after_actor(&native);
-        match settle(native) {
+        match native.settle_direct() {
             Err(native) => {
                 project(
                     &mut terminal,
@@ -787,23 +778,6 @@ fn run(slot: &SharedOperationSlot, worker: PreparedArchiveWorker, day: Option<&s
 enum Actor {
     Settled(Box<OwnedSettledDirectRead>, SettledRestoreReport),
     Refused(Box<RefusedDirectRead>, SettledRestoreReport),
-}
-
-fn settle(
-    native: OwnedRestoreRunOutcome,
-) -> Result<(OwnedSettledDirectRead, SettledRestoreReport), Box<OwnedRestoreFinishHold>> {
-    #[cfg(all(
-        test,
-        feature = "full-tests",
-        any(target_os = "linux", target_os = "macos", target_os = "windows")
-    ))]
-    return tests::settle(native);
-    #[cfg(not(all(
-        test,
-        feature = "full-tests",
-        any(target_os = "linux", target_os = "macos", target_os = "windows")
-    )))]
-    native.settle_direct()
 }
 
 fn project(

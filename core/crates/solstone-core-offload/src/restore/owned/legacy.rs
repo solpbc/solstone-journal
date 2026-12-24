@@ -8,7 +8,7 @@ use crate::ledger::writer::{
     LedgerConfirmation, LedgerSync, LedgerWriteEffect, LedgerWriteReceipt, LedgerWriteRefusal,
     append_legacy_restore_binding,
 };
-use solstone_core_backup::archive_readback::{HistoricalArchiveFile, ReadbackError};
+use solstone_core_backup::archive_readback::{HistoricalArchiveFile, ReadbackFailure};
 use solstone_core_journal_io::activity_obligations::observe_with_carrier;
 use solstone_core_journal_io::media::{
     MediaDigest, MediaStage, OwnedMediaFailure, OwnedMediaTarget, PreparedMedia,
@@ -340,6 +340,7 @@ impl LegacyRestoreReview {
                 passed_over: false,
                 stopped: false,
                 said: None,
+                unsettled: None,
                 owner: FileOwner::None,
             })
             .collect();
@@ -407,6 +408,7 @@ impl LegacyRestoreReview {
                             )
                             .retire_intent(options())
                             .into_owned(),
+                        self.operation.carrier(),
                     )
                 }
             }

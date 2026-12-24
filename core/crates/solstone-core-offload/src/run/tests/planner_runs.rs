@@ -11,7 +11,7 @@ use solstone_core_retention::archive_offer::OffloadOfferRefusal;
 use solstone_core_retention::marks::{Mark, MarkId, Register};
 
 use super::planner::at;
-use super::scripted::Archive;
+use super::scripted::{Archive, open_handles};
 use super::*;
 
 fn budget(fixture: &CurrentFixture, bytes: Value) {
@@ -326,14 +326,6 @@ fn owning_planner_keeps_which_check_of_the_backup_stopped_it() {
 /// plan stops at what one run can hold: open handles and a staged copy.
 #[test]
 fn owning_planner_takes_a_batch_one_run_can_hold() {
-    /// What this process holds open in one journal. Other tests open their own.
-    fn open_handles(journal: &Path) -> usize {
-        std::fs::read_dir("/proc/self/fd")
-            .unwrap()
-            .filter_map(|entry| std::fs::read_link(entry.ok()?.path()).ok())
-            .filter(|target| target.starts_with(journal))
-            .count()
-    }
     // (handle budget, staging bytes free) -> (groups captured, batch limited)
     for (handles, available, expected) in [
         (u64::MAX, u64::MAX, (21, false)),

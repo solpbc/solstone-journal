@@ -10,8 +10,10 @@ use solstone_core_journal_io::paths::SegmentLayout;
 use std::sync::Arc;
 use std::time::Duration;
 
-use solstone_core_backup::archive_readback::{OwnedReadOperation, ReadbackFailure};
-use solstone_core_journal_io::media::{Cleanup, Durability, PublicationReceipt, RemovalReceipt};
+use solstone_core_backup::archive_readback::{OwnedReadOperation, ReadbackError};
+use solstone_core_journal_io::media::{
+    Cleanup, Durability, PublicationReceipt, RemovalReceipt, RootActivityCarrier,
+};
 use solstone_core_journal_io::paths::Segment;
 use solstone_core_journal_io::{JournalRoot, LockOptions};
 use solstone_core_retention::archive_catalog::{
@@ -21,10 +23,11 @@ use solstone_core_retention::brought_back::discover;
 use solstone_core_retention::mark_mutation::{
     BoundMutationOutcome, BoundMutationRefusal, RestoredMarkRefusal,
 };
+use solstone_core_retention::restore_intent::AttemptEffects;
 
 use super::{RestoreResult, base, refused_by_read, refused_selection};
 use crate::restore_intent_store::transaction::{
-    DetachedTransaction, StagedRestore, StagingFailure,
+    DetachedTransaction, SettledTransaction, SettlementFailure, StagedRestore, StagingFailure,
 };
 use crate::restore_prepared::PreparedRestore;
 
@@ -127,15 +130,16 @@ pub struct TransactionFacts<'a> {
     pub completed: bool,
 }
 
-pub struct StagingFacts<'a> {
+#[derive(Clone)]
+pub struct StagingFacts {
     pub hold: String,
     pub retained_stage: bool,
-    pub readback: Option<&'a ReadbackFailure>,
+    pub readback: Option<ReadbackError>,
 }
 
 pub enum FileEvidence<'a> {
     NotAttempted,
-    Staging(StagingFacts<'a>),
+    Staging(StagingFacts),
     Transaction(Box<TransactionFacts<'a>>),
     /// A refused historical review whose probe or binding write is still owned.
     LegacyReview(legacy::LegacyReviewFacts<'a>),
@@ -159,7 +163,14 @@ pub struct RestoreFileFacts<'a> {
 enum FileOwner {
     None,
     Staging(Box<StagingFailure>),
+    /// It couldn't be read, nothing of the attempt is left, and the run went
+    /// on without it.
+    PassedOver(StagingFacts),
+    /// It isn't finished, or what finishing it left couldn't be settled.
     Transaction(Box<DetachedTransaction>),
+    /// It's finished and settled. Only receipts are kept, so a run holds no
+    /// more files open for many recordings than for one.
+    Settled(Box<SettledTransaction>),
     Review(Box<legacy::ReviewRemnant>),
 }
 
@@ -178,6 +189,8 @@ struct FileRecord {
     /// The run stopped at it, so nothing after it was tried.
     stopped: bool,
     said: Option<String>,
+    /// Why a finished one couldn't be settled.
+    unsettled: Option<SettlementFailure>,
     owner: FileOwner,
 }
 
@@ -210,16 +223,22 @@ impl FileRecord {
             self.said = failure.said();
         }
         self.disposition = failure.disposition();
-        self.owner = FileOwner::Staging(failure);
+        self.owner = if self.passed_over {
+            FileOwner::PassedOver(failure.facts())
+        } else {
+            FileOwner::Staging(failure)
+        };
         self.passed_over
     }
 
-    fn accept(&mut self, outcome: DetachedTransaction) -> bool {
+    /// Whether the run has to stop here.
+    fn accept(&mut self, outcome: DetachedTransaction, carrier: &Arc<RootActivityCarrier>) -> bool {
         let effects = outcome.effects();
         self.files = effects.files;
         self.bytes = effects.bytes;
         self.disposition = outcome.disposition();
-        let stopped = !outcome.completed();
+        self.owner = FileOwner::Transaction(Box::new(outcome));
+        let stopped = !self.settle(carrier);
         self.reason = if stopped {
             Some("restore_held")
         } else {
@@ -229,8 +248,29 @@ impl FileRecord {
                 _ => None,
             }
         };
-        self.owner = FileOwner::Transaction(Box::new(outcome));
         stopped
+    }
+
+    /// Settle a finished recording, which closes every file it had open. One
+    /// that can't be settled keeps them.
+    fn settle(&mut self, carrier: &Arc<RootActivityCarrier>) -> bool {
+        self.owner = match std::mem::replace(&mut self.owner, FileOwner::None) {
+            FileOwner::Transaction(mut transaction) => {
+                let effects = AttemptEffects {
+                    files: self.files,
+                    bytes: self.bytes,
+                };
+                match transaction.settle(carrier, &self.witness, self.disposition, effects) {
+                    Ok(()) => FileOwner::Settled(Box::new(transaction.into_settled())),
+                    Err(failure) => {
+                        self.unsettled = Some(failure);
+                        FileOwner::Transaction(transaction)
+                    }
+                }
+            }
+            owner => owner,
+        };
+        matches!(self.owner, FileOwner::Settled(_))
     }
 }
 
@@ -249,25 +289,7 @@ impl OwnedRestoreRunOutcome {
     }
 
     pub fn files(&self) -> impl ExactSizeIterator<Item = RestoreFileFacts<'_>> {
-        self.files.iter().map(|file| RestoreFileFacts {
-            day: &file.day,
-            stream: &file.stream,
-            segment: &file.segment,
-            witness: &file.witness,
-            disposition: file.disposition,
-            reason: file.reason,
-            files_restored: file.files,
-            bytes_restored: file.bytes,
-            said: file.said.as_deref(),
-            evidence: match &file.owner {
-                FileOwner::None => FileEvidence::NotAttempted,
-                FileOwner::Staging(failure) => FileEvidence::Staging(failure.facts()),
-                FileOwner::Transaction(outcome) => {
-                    FileEvidence::Transaction(Box::new(outcome.facts()))
-                }
-                FileOwner::Review(review) => FileEvidence::LegacyReview(review.facts()),
-            },
-        })
+        self.files.iter().map(finish::file_facts)
     }
 
     /// Historical bindings this execution confirmed in the ledger before reading.
@@ -424,6 +446,7 @@ fn select(
                 passed_over: false,
                 stopped: false,
                 said: None,
+                unsettled: None,
                 owner: FileOwner::None,
             });
         }
@@ -550,7 +573,7 @@ fn summarize(report: &mut RestoreResult, files: &[FileRecord]) {
             // contributes at most its own declared bytes once.
             detail.files_restored += file.files;
             detail.bytes_restored += file.bytes;
-            let done = matches!(&file.owner, FileOwner::Transaction(result) if result.completed())
+            let done = matches!(file.owner, FileOwner::Settled(_))
                 && matches!(
                     file.disposition,
                     RestoreDisposition::Published | RestoreDisposition::AlreadyPresent
@@ -569,8 +592,14 @@ fn summarize(report: &mut RestoreResult, files: &[FileRecord]) {
                 }
                 let hold = match &file.owner {
                     FileOwner::Staging(failure) => Some(failure.facts().hold),
-                    FileOwner::Transaction(outcome) => outcome.facts().hold,
-                    FileOwner::None | FileOwner::Review(_) => None,
+                    FileOwner::Transaction(outcome) => outcome.facts().hold.or_else(|| {
+                        let failure = file.unsettled.as_ref()?;
+                        Some(failure.reason.into())
+                    }),
+                    FileOwner::None
+                    | FileOwner::PassedOver(_)
+                    | FileOwner::Settled(_)
+                    | FileOwner::Review(_) => None,
                 };
                 if let Some(hold) = hold {
                     match &mut report.reason_detail {
@@ -687,7 +716,7 @@ fn execute(
                     .commit(time, options())
                     .retire_intent(options())
                     .into_owned();
-                stopped = file.accept(outcome);
+                stopped = file.accept(outcome, operation.carrier());
             }
         }
         file.stopped = stopped;

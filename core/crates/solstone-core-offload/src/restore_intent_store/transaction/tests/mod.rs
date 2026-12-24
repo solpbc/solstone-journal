@@ -1371,7 +1371,7 @@ fn two_files_under_original_carrier(conflict: bool) {
         if conflict { b"old" } else { b"abc" }
     );
 
-    f.witness = second;
+    let first_witness = std::mem::replace(&mut f.witness, second);
     let second = f
         .staged_with_carrier(&allowed, Arc::clone(&carrier))
         .commit(4, options())
@@ -1393,7 +1393,8 @@ fn two_files_under_original_carrier(conflict: bool) {
     assert!(carrier.revalidate().is_ok());
     assert!(first.facts().preparation.as_ref().unwrap().confirmed);
     crate::restore::owned::tests::check_actual_accounting(
-        vec![first, second],
+        vec![(first_witness, first), (f.witness.clone(), second)],
+        &carrier,
         &[f.raw(), f.raw().with_file_name("b.flac")],
         expected_files,
         expected_bytes,
@@ -1407,7 +1408,7 @@ fn detached_hold_keeps_store_exclusion_and_published_bytes() {
     let f = Fixture::new(true);
     let allowed = Cell::new(true);
     let staged = f.staged(&allowed);
-    let activity = Arc::clone(staged.owner.carrier.activity());
+    let carrier = Arc::clone(&staged.owner.carrier);
     let outcome = staged
         .commit(2, options())
         .retire_intent(options())
@@ -1419,9 +1420,19 @@ fn detached_hold_keeps_store_exclusion_and_published_bytes() {
         outcome.facts().publication.unwrap().effect,
         PublicationEffect::Published
     );
-    let refused = RestoreIntentStore::create(activity).err().unwrap();
+    let refused = RestoreIntentStore::create(Arc::clone(carrier.activity()))
+        .err()
+        .unwrap();
     assert_eq!(refused.problem, StoreProblem::Busy);
-    crate::restore::owned::tests::check_actual_accounting(vec![outcome], &[], 1, 3, true, false);
+    crate::restore::owned::tests::check_actual_accounting(
+        vec![(f.witness.clone(), outcome)],
+        &carrier,
+        &[],
+        1,
+        3,
+        true,
+        false,
+    );
 }
 
 #[test]

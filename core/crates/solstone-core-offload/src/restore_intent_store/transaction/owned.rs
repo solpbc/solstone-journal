@@ -368,7 +368,7 @@ impl StagingFailure {
         }
     }
 
-    pub(crate) fn facts(&self) -> StagingFacts<'_> {
+    pub(crate) fn facts(&self) -> StagingFacts {
         StagingFacts {
             hold: format!("{:?}", self.hold),
             retained_stage: match &self.evidence {
@@ -386,7 +386,7 @@ impl StagingFailure {
                 }
             },
             readback: match &self.evidence {
-                StagingEvidence::Readback { failure, .. } => Some(failure),
+                StagingEvidence::Readback { failure, .. } => Some(failure.reason()),
                 _ => None,
             },
         }

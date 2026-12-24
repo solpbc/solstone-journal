@@ -36,6 +36,7 @@ fn records(segment: &SegmentCatalog) -> Vec<FileRecord> {
             passed_over: false,
             stopped: false,
             said: None,
+            unsettled: None,
             owner: FileOwner::None,
         })
         .collect()
@@ -145,7 +146,8 @@ pub(crate) fn read_like_a_backup(file: &std::path::Path) -> Vec<u8> {
 
 /// `back` is what the outcomes published.
 pub(crate) fn check_actual_accounting(
-    outcomes: Vec<DetachedTransaction>,
+    outcomes: Vec<(ArchiveWitness, DetachedTransaction)>,
+    carrier: &Arc<RootActivityCarrier>,
     back: &[std::path::PathBuf],
     expected_files: u64,
     expected_bytes: u64,
@@ -158,9 +160,10 @@ pub(crate) fn check_actual_accounting(
     segment.active.push(second);
     let mut files = records(&segment);
     let mut stopped = false;
-    for (file, outcome) in files.iter_mut().zip(outcomes) {
+    for (file, (witness, outcome)) in files.iter_mut().zip(outcomes) {
         assert!(!stopped, "a held outcome must stop before the next read");
-        stopped = file.accept(outcome);
+        file.witness = witness;
+        stopped = file.accept(outcome, carrier);
     }
     assert_eq!(stopped, held);
     for file in back {

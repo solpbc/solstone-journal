@@ -101,7 +101,7 @@ fn file_facts(file: RestoreFileFacts<'_>) -> Value {
             FileEvidence::Staging(facts) => json!({
                 "state":"staging", "hold":unavailable_detail(),
                 "retained_stage":facts.retained_stage,
-                "readback":facts.readback.map(|failure| failure.reason().to_string()),
+                "readback":facts.readback.map(|error| error.to_string()),
             }),
             FileEvidence::Transaction(facts) => transaction_facts(&facts),
             FileEvidence::LegacyReview(facts) => json!({

@@ -40,6 +40,23 @@ struct SettledRetirement {
 }
 
 impl DetachedTransaction {
+    /// Everything a finished recording owes before its files may close. Asked
+    /// again, it looks again, but a clean-up that failed is never repeated.
+    pub(crate) fn settle(
+        &mut self,
+        carrier: &Arc<RootActivityCarrier>,
+        witness: &ArchiveWitness,
+        disposition: RestoreDisposition,
+        effects: AttemptEffects,
+    ) -> Result<(), SettlementFailure> {
+        if !self.cleaned_up() {
+            self.qualify_settlement(carrier, witness, disposition, effects)?;
+            self.revalidate_settlement(carrier)?;
+            self.cleanup_settlement()?;
+        }
+        self.revalidate_settlement(carrier)
+    }
+
     pub(crate) fn qualify_settlement(
         &self,
         carrier: &Arc<RootActivityCarrier>,
@@ -309,7 +326,7 @@ impl DetachedTransaction {
         Ok(())
     }
 
-    /// Called only after every Native file qualifies and the original lower read settles.
+    /// Only for one that `settle` has just accepted.
     pub(crate) fn into_settled(self) -> SettledTransaction {
         let Self {
             owner,

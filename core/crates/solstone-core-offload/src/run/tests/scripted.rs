@@ -25,6 +25,15 @@ use crate::run::{
     OwnedOffloadPlan, create_owned_planned_offload_offers, prepare_owned_offload_plan,
 };
 
+/// What this process holds open in one journal. Other tests open their own.
+pub(crate) fn open_handles(journal: &std::path::Path) -> usize {
+    std::fs::read_dir("/proc/self/fd")
+        .unwrap()
+        .filter_map(|entry| std::fs::read_link(entry.ok()?.path()).ok())
+        .filter(|target| target.starts_with(journal))
+        .count()
+}
+
 pub(crate) struct Archive {
     pub restic: ScriptedRestic,
     _folder: tempfile::TempDir,

@@ -22,10 +22,8 @@ fn owner_reason(reason: &'static str) -> &'static str {
 /// Any owner that a later read must not run past.
 fn held(file: &FileRecord) -> bool {
     match &file.owner {
-        FileOwner::None => false,
-        FileOwner::Transaction(transaction) => !transaction.completed(),
-        FileOwner::Staging(_) => !file.passed_over,
-        FileOwner::Review(_) => true,
+        FileOwner::None | FileOwner::PassedOver(_) | FileOwner::Settled(_) => false,
+        FileOwner::Staging(_) | FileOwner::Transaction(_) | FileOwner::Review(_) => true,
     }
 }
 
@@ -105,6 +103,7 @@ fn merge(files: &mut Vec<FileRecord>, group: &[usize], restored: Vec<FileRecord>
         file.files = record.files;
         file.bytes = record.bytes;
         file.said = record.said;
+        file.unsettled = record.unsettled;
         file.owner = record.owner;
         file.stopped = held(file);
     }
@@ -268,6 +267,7 @@ mod tests {
             passed_over: false,
             stopped: false,
             said: None,
+            unsettled: None,
             owner: FileOwner::None,
         }
     }

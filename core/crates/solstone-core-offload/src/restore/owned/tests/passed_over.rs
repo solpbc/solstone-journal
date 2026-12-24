@@ -1,10 +1,10 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 // Copyright (c) 2026 sol pbc
 
-//! Bringing everything back when some uploads can't be read, against a
-//! scripted restic.
+//! Bringing everything back against a scripted restic, also when some uploads
+//! can't be read.
 
-use std::sync::atomic::{AtomicI64, Ordering};
+use std::sync::atomic::{AtomicI64, AtomicUsize, Ordering};
 
 use sha2::{Digest, Sha256};
 use solstone_core_backup::archive_activity::OwnedPreparedArchiveOperation;
@@ -13,24 +13,33 @@ use solstone_core_backup_runtime::{
     DirectReadFinishOwner, UreqHttpTransport, admit_prepared_archive_owned_read_installed,
 };
 use solstone_core_journal_io::activity::ActivityLease;
-use solstone_core_journal_io::media::{MediaPrimitive, run_with_media_hook};
+use solstone_core_journal_io::media::{
+    MediaPrimitive, run_with_media_hook, run_with_nth_media_hook,
+};
 use solstone_core_retention::archive_catalog::OffloadFile;
 
 use super::*;
-use crate::run::tests::scripted::Archive;
+use crate::run::tests::scripted::{Archive, open_handles};
 use crate::run::tests::{CURRENT_NOW, CURRENT_REPO, CurrentFixture};
 
 const DAY: &str = "20260101";
 
 /// Runs out of time after this many more looks at it. Negative: never.
-struct Clocked(AtomicI64);
+struct Clocked {
+    left: AtomicI64,
+    journal: std::path::PathBuf,
+    /// The most files that were open in the journal at any look.
+    most_open: AtomicUsize,
+}
 
 impl Clock for Clocked {
     fn now_unix(&self) -> i64 {
-        match self.0.load(Ordering::SeqCst) {
+        self.most_open
+            .fetch_max(open_handles(&self.journal), Ordering::SeqCst);
+        match self.left.load(Ordering::SeqCst) {
             0 => CURRENT_NOW + 1_000_000,
             left => {
-                self.0.store(left - 1, Ordering::SeqCst);
+                self.left.store(left - 1, Ordering::SeqCst);
                 CURRENT_NOW
             }
         }
@@ -64,10 +73,16 @@ fn snapshot(recording: usize) -> String {
 impl OnlyInBackup {
     /// `new` recordings, then `old` ones that versions through 2.0.41 uploaded.
     fn new(new: usize, old: usize) -> Self {
+        let fixture = CurrentFixture::new(SegmentLayout::Direct);
+        let clock = Clocked {
+            left: AtomicI64::new(-1),
+            journal: fixture.journal.path().canonicalize().unwrap(),
+            most_open: AtomicUsize::new(0),
+        };
         let this = Self {
-            fixture: CurrentFixture::new(SegmentLayout::Direct),
+            fixture,
             archive: Archive::new(),
-            clock: Arc::new(Clocked(AtomicI64::new(-1))),
+            clock: Arc::new(clock),
             cancel: ArchiveCancellation::new(),
         };
         this.fixture.save(&[]);
@@ -582,7 +597,7 @@ fn time_running_out_at_the_end_never_keeps_the_lock() {
         let backup = OnlyInBackup::new(2, 1);
         let (outcome, outside) = backup.bring_back();
         assert_eq!(backup.here(), [1, 2, 3]);
-        backup.clock.0.store(left, Ordering::SeqCst);
+        backup.clock.left.store(left, Ordering::SeqCst);
         match outcome.settle_direct() {
             Ok((read, _)) => {
                 assert!(left > 0);
@@ -615,4 +630,139 @@ fn an_old_upload_that_cannot_be_read_does_not_keep_the_lock() {
     backup.lose(&[1, 3]);
     let told = backup.bring_back_some();
     assert_eq!((&*told.reason, told.unreadable), ("file_unreadable", 2));
+}
+
+#[test]
+fn a_run_over_many_recordings_opens_no_more_files_than_one_over_two() {
+    for (kind, unread) in [("new", false), ("new", true), ("old", false), ("old", true)] {
+        let most_open = |recordings: usize| {
+            let (new, old) = if kind == "new" {
+                (recordings, 0)
+            } else {
+                (0, recordings)
+            };
+            let backup = OnlyInBackup::new(new, old);
+            if unread {
+                backup.lose(&(1..=recordings).collect::<Vec<_>>());
+            }
+            let (outcome, _outside) = backup.bring_back();
+            let back = if unread { 0 } else { recordings as u64 };
+            assert_eq!(outcome.report().files_restored, back);
+            backup.clock.most_open.load(Ordering::SeqCst)
+        };
+        let few = most_open(2);
+        assert!(few > 5, "the count sees nothing: {few}");
+        assert_eq!(few, most_open(8), "{kind} uploads, unread: {unread}");
+    }
+}
+
+/// Only a run that says it brought back everything settles. One that couldn't
+/// lets go of the journal, but never while something of it may be left.
+#[test]
+fn what_is_left_of_a_recording_decides_whether_the_run_lets_go() {
+    let still_there = |new, old, lost: &[usize], nth| {
+        let backup = OnlyInBackup::new(new, old);
+        backup.lose(lost);
+        let (run, happened) = run_with_nth_media_hook(
+            MediaPrimitive::StageRemove,
+            nth,
+            || Err(std::io::Error::other("busy")),
+            || backup.bring_back(),
+        );
+        assert!(happened);
+        (backup, run)
+    };
+    let passed_over = |claims: fn(&mut FileRecord)| {
+        let backup = OnlyInBackup::new(1, 0);
+        backup.lose(&[1]);
+        let (mut outcome, outside) = backup.bring_back();
+        assert!(matches!(outcome.files[0].owner, FileOwner::PassedOver(_)));
+        claims(&mut outcome.files[0]);
+        (backup, (outcome, outside))
+    };
+    let cases = [
+        ("passed over", true, passed_over(|_| {})),
+        (
+            "passed over with something back",
+            false,
+            passed_over(|file| file.files = 1),
+        ),
+        (
+            "begun with nothing to show for it",
+            false,
+            passed_over(|file| {
+                file.owner = FileOwner::None;
+                file.bytes = 1;
+            }),
+        ),
+        ("its working folder", false, still_there(1, 0, &[1], 1)),
+        (
+            "the folder an older one is checked in",
+            false,
+            still_there(0, 1, &[1], 1),
+        ),
+    ];
+    for (case, lets_go, (backup, (outcome, _outside))) in cases {
+        assert_ne!(outcome.report().status, "ok", "{case}");
+        let held = outcome.settle_direct().err().expect(case);
+        let released = held.release_refused();
+        assert_eq!(released.is_ok(), lets_go, "{case}");
+        if !lets_go {
+            assert!(!backup.another_may_start(), "{case}");
+        }
+    }
+}
+
+#[test]
+fn a_recording_that_cannot_be_settled_stops_the_run_and_is_not_done() {
+    // The owner deletes it right then, or it isn't sure its working folder is gone.
+    for (deleted, reason) in [
+        (true, "settlement_destination_changed"),
+        (false, "settlement_cleanup_unconfirmed"),
+    ] {
+        let backup = OnlyInBackup::new(2, 1);
+        let tombstone = backup.recording(1).join("tombstone.json");
+        let written = tombstone.clone();
+        // Its folder is synced once with the file in place, and once to settle.
+        let ((outcome, outside), happened) = run_with_nth_media_hook(
+            MediaPrimitive::ParentSync,
+            2,
+            move || {
+                if deleted {
+                    std::fs::write(written, b"{}")
+                } else {
+                    Err(std::io::Error::other("busy"))
+                }
+            },
+            || backup.bring_back(),
+        );
+        assert!(happened);
+        let told = outcome.report();
+        assert_eq!(told.status, "degraded", "{told:?}");
+        assert_eq!(told.reason.as_deref(), Some("restore_held"));
+        assert_eq!(told.reason_detail.as_deref(), Some(reason));
+        // It's back, and nothing after it was read, the older upload included.
+        assert_eq!((told.files_restored, told.segments_restored), (1, 0));
+        assert_eq!(backup.here(), [1]);
+        assert_eq!(backup.archive.restic.ran("dump"), 1);
+
+        let held = outcome.settle_direct().err().expect("one isn't settled");
+        assert!(matches!(
+            held.refusal(),
+            RestoreFinishRefusal::Native { file: Some(0), reason: said, .. } if said == reason
+        ));
+        assert!(!backup.another_may_start());
+        let held = held.release_refused().err().expect("it still isn't");
+        if deleted {
+            // Asked again, it looks again.
+            std::fs::remove_file(&tombstone).unwrap();
+            let (read, report) = held.release_refused().unwrap_or_else(|_| panic!("held"));
+            assert_eq!(report.report().status, "degraded");
+            assert!(outside.finish_refused(read).released());
+            assert!(backup.another_may_start());
+        } else {
+            assert!(held.release_refused().is_err());
+            assert!(!backup.another_may_start());
+        }
+    }
 }
