@@ -11,6 +11,7 @@ logs/
 *.flac
 !core/fixtures/convey_records_journal/**/*.flac
 !core/fixtures/audio_decode_corpus/**/*.flac
+!core/fixtures/missing_audio/*.flac
 !core/fixtures/audio_decode_corpus/**/*.mp3
 !core/fixtures/audio_decode_corpus/**/*.ogg
 .coverage*

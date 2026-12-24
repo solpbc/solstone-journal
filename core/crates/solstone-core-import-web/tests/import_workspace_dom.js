@@ -3705,6 +3705,27 @@ function runDetailLeadsWithTheFileAndWhatCameIn() {
   assert.ok(above({ status: 'success', has_gaps: true }).includes('data-import-gap'));
   assert.strictEqual(above({ status: 'success', has_gaps: true, unavailable_pages: 2 }).split('data-import-gap').length, 2, 'the gap is said once');
   assert.ok(!above({ status: 'success' }).includes('import-leads-card'), 'nothing to say draws no empty card');
+
+  // A recording that came in without some of its parts: which ones, where to look, and why.
+  const reason = 'Invalid data found <when> processing input';
+  const missing = (recording, at, start) => ({ recording, recorded_at: at, index: 1, start_offset_seconds: start, duration_seconds: 300, reason });
+  const journals = above({ status: 'success', has_gaps: true, source_type: 'day_one', source_display: 'Day One',
+    audio_gaps: [missing(1, '20261118_140300', 300), missing(1, '20261118_140300', 3600), missing(2, '20261118_140300', 0)] });
+  const I18n = journalContext({}).JournalI18n;
+  const words = (id, args) => I18n.render(id, args).replace(/&/g, '&amp;').replace(/'/g, '&#39;');
+  const said = (count) => words('journal.window.import.detail.audio.gap.said', [['quantity', I18n.cardinalQuantity(count)], ['count', String(count)]]);
+  assert.ok(journals.includes(said(2)), journals);
+  assert.ok(journals.includes('5:00') && journals.includes('10:00') && journals.includes('1:00:00') && journals.includes('1:05:00'));
+  assert.ok(journals.includes('Day One') && journals.includes('https://support.solstone.app/'));
+  assert.strictEqual(journals.split('data-import-gap').length, 2, 'said once');
+  assert.ok(!journals.includes('<when>'), 'drawn as text');
+  const fold = journals.slice(journals.indexOf('<details'));
+  assert.ok(fold.includes(words('journal.window.shell.technical.details')) && fold.includes('&lt;when&gt;') && !fold.startsWith('<details open'));
+  assert.ok(!journals.slice(0, journals.indexOf('<details')).includes('Invalid data'), 'the error is inside the closed part');
+  const plaud = above({ status: 'success', has_gaps: true, source_type: 'audio', source_display: 'audio',
+    import_json: { ...base.import_json, plaud_file_id: 'p1' }, audio_gaps: [{ index: 0, start_offset_seconds: 0, duration_seconds: 300, reason }] });
+  assert.ok(plaud.includes(said(1)) && plaud.includes('Plaud'), plaud);
+  assert.ok(!above({ status: 'running', has_gaps: true, audio_gaps: [missing(1, '20261118_140300', 300)] }).includes('Invalid data'));
   cases += 1;
 }
 
@@ -5375,6 +5396,17 @@ async function runImportSetRefusalsStaySelected() {
   for (let turn = 0; turn < 4; turn += 1) await flushDelete();
   assert.strictEqual(one.api.importPick.notes.get(ids[0]), 'importing');
   assert.strictEqual(one.notices[one.notices.length - 1].title, one.api.IMPORT_DELETE_COPY.receipt.moveRefused.title);
+  assert.strictEqual(one.notices[one.notices.length - 1].message, C.notes.importing, 'why, and what to do');
+
+  // Another import from the same app is running.
+  const waits = importDeleteHarness({ rows, fetchAnswers: { [`DELETE /app/import/api/imports/${ids[0]}`]: { status: 409, body: { reason_code: 'import_delete_held', key: 'source_importing' } } } });
+  waits.api.enterImportPick();
+  waits.api.toggleImportPick(waits.tableRows[0]);
+  waits.api.deleteChosenImports();
+  waits.byId.importDeleteModalConfirm.listeners.click[0]();
+  for (let turn = 0; turn < 4; turn += 1) await flushDelete();
+  assert.strictEqual(waits.api.importPick.notes.get(ids[0]), 'sourceImporting');
+  assert.strictEqual(waits.notices[waits.notices.length - 1].message, C.notes.sourceImporting);
   cases += 1;
 }
 

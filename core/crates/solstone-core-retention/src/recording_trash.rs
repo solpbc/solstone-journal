@@ -107,8 +107,40 @@ pub fn hold_daylio_removal(
     Ok(lock)
 }
 
+/// The lock an Apple Journal import holds for its whole run.
+pub const APPLE_JOURNAL_IMPORT_LOCK: &str = "config/apple-journal-imports.lock";
+/// The lock a Day One import holds for its whole run.
+pub const DAY_ONE_IMPORT_LOCK: &str = "config/day-one-imports.lock";
+
+/// Holds `source`'s import lock while its entries move, taken before any segment is held, as
+/// its import does. `None` for a source whose imports take none of these.
+pub fn hold_entry_import(
+    journal: &Path,
+    source: &str,
+) -> Result<Option<solstone_core_journal_io::FileLock>, String> {
+    use solstone_core_journal_io::{LockError, LockOptions, hold_lock};
+    let lock = match source {
+        "apple_journal" => APPLE_JOURNAL_IMPORT_LOCK,
+        "day_one" => DAY_ONE_IMPORT_LOCK,
+        _ => return Ok(None),
+    };
+    match hold_lock(
+        journal.join(lock),
+        LockOptions {
+            // Long enough for another delete to pass, and short because each entry of a
+            // stretch asks while an import may run for hours.
+            timeout: std::time::Duration::from_millis(200),
+            ..LockOptions::default()
+        },
+    ) {
+        Ok(lock) => Ok(Some(lock)),
+        Err(LockError::Timeout(_)) => Err(SOURCE_IMPORTING.to_owned()),
+        Err(error) => Err(error.to_string()),
+    }
+}
+
 struct RecordingHold {
-    _daylio: Option<solstone_core_journal_io::FileLock>,
+    _source: Option<solstone_core_journal_io::FileLock>,
     segment: SegmentHold,
     _entity: solstone_core_entity::EntityTrustLock,
 }
@@ -126,13 +158,18 @@ impl Kind for Recordings<'_> {
     fn hold<'h>(&'h self, journal: &Path, item: &Item) -> Result<Box<dyn Hold + 'h>, String> {
         let target = target_of(item)
             .ok_or_else(|| "this isn't a recording your journal can place".to_owned())?;
-        let daylio = (target.stream == "import.daylio")
-            .then(|| hold_daylio_removal(journal, item))
-            .transpose()?;
+        let source = match target.stream.strip_prefix("import.") {
+            Some("daylio") => Some(hold_daylio_removal(journal, item)?),
+            // Only a delete waits for the import. A recover goes ahead, as before.
+            Some(source) if item.state == solstone_core_trash::State::Detaching => {
+                hold_entry_import(journal, source)?
+            }
+            _ => None,
+        };
         let segment = SegmentHold::acquire(journal, &target)?;
         let entity = solstone_core_entity::faceprints::hold_source_removal(journal)?;
         Ok(Box::new(RecordingHold {
-            _daylio: daylio,
+            _source: source,
             segment,
             _entity: entity,
         }))

@@ -615,7 +615,35 @@ details_label: window.JournalI18n.render('journal.window.import.detail.details.l
         ? window.JournalI18n.render('journal.window.import.detail.preview.pages.unavailable', quantityArgs(pages))
         : '',
     ].filter(Boolean);
-    return notes.length || !data?.has_gaps ? notes : [strings.has_gaps];
+    return notes.length || !data?.has_gaps || asArray(data?.audio_gaps).length ? notes : [strings.has_gaps];
+  }
+
+  // The parts of its recordings that aren't here: which they are, where to
+  // look for them, and what went wrong with each.
+  function audioGapsHtml(data) {
+    const gaps = asArray(data?.audio_gaps);
+    if (!gaps.length) return '';
+    const importJson = asObject(data?.import_json) || {};
+    const clock = (seconds) => {
+      const total = Math.max(0, Math.round(numberValue(seconds) ?? 0));
+      const [hours, minutes, rest] = [Math.floor(total / 3600), Math.floor(total / 60) % 60, String(total % 60).padStart(2, '0')];
+      return hours ? `${hours}:${String(minutes).padStart(2, '0')}:${rest}` : `${minutes}:${rest}`;
+    };
+    const part = (gap) => {
+      const range = [['start', clock(gap.start_offset_seconds)], ['end', clock(gap.start_offset_seconds + gap.duration_seconds)]];
+      return gap.recorded_at
+        ? window.JournalI18n.render('journal.window.import.detail.audio.gap.recording', [['recorded', formatMoment(gap.recorded_at)], ...range])
+        : window.JournalI18n.render('journal.window.import.detail.audio.gap.part', range);
+    };
+    const app = importJson.plaud_file_id ? window.JournalI18n.render('journal.window.import.label.source.plaud')
+      : ['apple_journal', 'day_one'].includes(data?.source_type) ? data.source_display : '';
+    const step = app ? window.JournalI18n.render('journal.window.import.detail.audio.gap.step.app', [['app', app]])
+      : window.JournalI18n.render('journal.window.import.detail.audio.gap.step.file');
+    const said = window.JournalI18n.render('journal.window.import.detail.audio.gap.said', quantityArgs(new Set(gaps.map((gap) => gap.recording)).size));
+    return `<div data-import-gap><p class="import-leads-notice">${escapeHtml(said)}</p>`
+      + `<ul class="import-gap-parts">${gaps.map((gap) => `<li>${escapeHtml(part(gap))}</li>`).join('')}</ul>`
+      + `<p class="import-leads-notice">${escapeHtml(step)} <a href="https://support.solstone.app/" target="_blank" rel="noopener noreferrer" data-solstone-outside>${window.JournalI18n.renderHtml('journal.window.health.link.label.get.help')}</a></p>`
+      + `<details class="drawer-raw"><summary>${window.JournalI18n.renderHtml('journal.window.shell.technical.details')}</summary><pre lang="en" dir="ltr">${escapeHtml(gaps.map((gap) => `${part(gap)}: ${gap.reason}`).join('\n'))}</pre></details></div>`;
   }
 
   // What came in, and what to know about it. Only an import that finished says so.
@@ -632,6 +660,8 @@ details_label: window.JournalI18n.render('journal.window.import.detail.details.l
       notices.push(notice(escapeHtml(strings.photo_fallback_notice), ' data-photo-date-source="upload_fallback"'));
     }
     gapNotes(data).forEach((note) => notices.push(notice(escapeHtml(note), ' data-import-gap')));
+    const audioGaps = finished ? audioGapsHtml(data) : '';
+    if (audioGaps) notices.push(audioGaps);
 
     const links = [];
     const day = resolveDay(data);

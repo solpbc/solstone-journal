@@ -666,7 +666,7 @@
             url: RUNS_API + '/' + encodeURIComponent(run.id),
             request: { method: 'DELETE', headers: JSON_TYPE, body: JSON.stringify({ erase: false, backups: false }) },
             // Its other 409s can follow part of the move.
-            refused: (error) => [400, 404].includes(error.status) || Boolean(error.payload && error.payload.code === 'importing'),
+            refused: (error) => [400, 404].includes(error.status) || Boolean(error.payload && ['importing', 'source_importing'].includes(error.payload.code)),
             already: (error) => error.status !== 400,
             read: readStatus,
             shown: (read) => Array.isArray(read.runs) && !read.runs.some((one) => one.id === run.id),

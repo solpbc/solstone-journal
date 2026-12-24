@@ -1618,3 +1618,227 @@ fn day_one_pdf_and_recording_are_titled_by_their_entry_not_their_md5() {
         "{block}"
     );
 }
+
+/// The first part of a ten-minute recording: its header still says 605 seconds, and the rest of
+/// it isn't in the file.
+fn cut_short() -> Vec<u8> {
+    let whole = include_bytes!("../../../fixtures/long_audio_remux_corpus/long-remux.mp3");
+    whole[..whole.len() * 55 / 100].to_vec()
+}
+
+#[test]
+fn a_journal_keeps_what_a_cut_recording_has_and_says_which_part_is_missing() {
+    // The cut recording's own MD5, which Day One names it by.
+    const MD5: &str = "954003549b8d989c91e1e26f406c194f";
+    let audio = cut_short();
+    let apple = r#"<html><body><div class="pageContainer">
+<div class="pageHeader">Wednesday, November 18, 2026</div>
+<div class="assetGrid">
+<div id="A" class="gridItem assetType_audio"><audio controls><source src="../Resources/TALK.mp3" type="audio/mpeg"></audio></div>
+</div>
+<div class="title">Morning Walk</div>
+<div class='bodyText'><p>Walked by the creek.</p></div>
+</div></body></html>"#;
+    let day_one = json!({"metadata": {"version": "1.0"}, "entries": [{
+        "uuid": "30000000000000000000000000000001",
+        "creationDate": "2026-11-18T14:03:00Z",
+        "isPinned": false,
+        "text": "Walked by the creek.",
+        "audios": [{"identifier": "a", "md5": MD5, "date": "2026-11-18T14:03:00Z"}]
+    }]})
+    .to_string();
+    let member = format!("audios/{MD5}.mp3");
+    type Members<'a> = Vec<(&'a str, &'a [u8])>;
+    let archives: [(RegistrySource, &str, Members<'_>); 2] = [
+        (
+            RegistrySource::AppleJournal,
+            "import.apple_journal",
+            vec![
+                (
+                    "AppleJournalEntries/Entries/2026-11-18_Morning_Walk.html",
+                    apple.as_bytes(),
+                ),
+                ("AppleJournalEntries/Resources/TALK.mp3", audio.as_slice()),
+                (
+                    "AppleJournalEntries/Resources/TALK.json",
+                    br#"{"date":816703380.0}"#.as_slice(),
+                ),
+            ],
+        ),
+        (
+            RegistrySource::DayOne,
+            "import.day_one",
+            vec![
+                ("Journal.json", day_one.as_bytes()),
+                (member.as_str(), audio.as_slice()),
+            ],
+        ),
+    ];
+    for (source, stream, archive_members) in archives {
+        let journal = tempfile::tempdir().unwrap();
+        let files = tempfile::tempdir().unwrap();
+        write_utc_zone(journal.path());
+        let media = files.path().join("export.zip");
+        fs::write(&media, build_stored_zip(&archive_members)).unwrap();
+        let reindex = IndexScan {
+            journal: journal.path().to_owned(),
+        };
+        let import = |timestamp: &str| {
+            run_with_seams(
+                RegistryDispatch {
+                    source,
+                    media: media.clone(),
+                    timestamp: timestamp.into(),
+                    dry_run: false,
+                    json: true,
+                    force: false,
+                    owner_timestamp: None,
+                    fallback_timestamp: None,
+                    facet: ImportFacet::Unattended,
+                    listed_moves_shown: None,
+                    bulk_selection: Default::default(),
+                },
+                journal.path(),
+                &SourceSeams {
+                    pdf: &NullPdfWorker,
+                    model: &NullDocumentModelClient,
+                    image: &DescribedImage,
+                    reindex: &reindex,
+                },
+            )
+        };
+        let (run, id) = import("20261204_150000");
+        assert_eq!(run.exit_code, 0, "{stream}: {}", run.stderr);
+        let id = id.unwrap();
+        // The entry and the recording's good parts are in.
+        let day = journal.path().join("chronicle/20261118");
+        assert!(day.join(stream).is_dir(), "{stream}");
+        assert!(day.join("import.audio").is_dir(), "{stream}");
+        // The import says which part isn't, and why, in its records and the terminal.
+        let gaps = solstone_core_import::projection::audio_gaps(journal.path(), &id);
+        assert_eq!(gaps.len(), 1, "{stream}: {gaps:?}");
+        let gap = &gaps[0];
+        assert_eq!(gap.recorded_at.as_deref(), Some("20261118_140300"));
+        // The file's audio stops partway through its second part.
+        assert!(
+            (330.0..335.0).contains(&gap.start_offset_seconds),
+            "{gap:?}"
+        );
+        let end = gap.start_offset_seconds + gap.duration_seconds;
+        assert!((604.0..606.0).contains(&end), "{gap:?}");
+        assert!(run.stderr.contains(&gap.reason), "{}", run.stderr);
+        assert!(run.stderr.contains("2026-11-18 14:03"), "{}", run.stderr);
+        let shown = solstone_core_import::project_import_result(journal.path(), &id);
+        assert!(shown.has_gaps, "{stream}");
+        // The recording is in, so the next export doesn't bring it a second time.
+        let parts = || fs::read_dir(day.join("import.audio")).unwrap().count();
+        let brought = parts();
+        let mut later = archive_members.clone();
+        later.push(("exported.txt", b"later"));
+        fs::write(&media, build_stored_zip(&later)).unwrap();
+        let (again, _) = import("20261205_150000");
+        assert_eq!(again.exit_code, 0, "{stream}: {}", again.stderr);
+        assert_eq!(parts(), brought, "{stream}");
+    }
+}
+
+#[test]
+fn a_run_holds_its_journals_lock_while_it_works() {
+    for (source, name) in [
+        (RegistrySource::AppleJournal, "apple_journal"),
+        (RegistrySource::DayOne, "day_one"),
+    ] {
+        /// Describes the entry's photo, and tries that journal's delete then.
+        struct DeleteNow<'a>(&'a Path, &'a str, std::sync::Mutex<Vec<bool>>);
+        impl solstone_core_import_sources::image::WireClient for DeleteNow<'_> {
+            fn execute(
+                &self,
+                request: &solstone_core_generate::GenerateRequest,
+            ) -> Result<solstone_core_generate::GenerateResponse, solstone_core_generate::ClientError>
+            {
+                let held =
+                    solstone_core_retention::recording_trash::hold_entry_import(self.0, self.1)
+                        .is_err();
+                self.2.lock().unwrap().push(held);
+                solstone_core_import_sources::image::WireClient::execute(&DescribedImage, request)
+            }
+        }
+        let journal = tempfile::tempdir().unwrap();
+        let files = tempfile::tempdir().unwrap();
+        write_utc_zone(journal.path());
+        let media = files.path().join("export.zip");
+        let entry = json!({"metadata": {"version": "1.0"}, "entries": [{
+            "uuid": "30000000000000000000000000000002",
+            "creationDate": "2026-11-18T14:03:00Z",
+            "isPinned": false,
+            "text": "Walked by the creek. ![](dayone-moment://p)",
+            "photos": [{"identifier": "p", "md5": "bd454c7c241d392688d5ea42322030f2",
+                "date": "2026-11-18T14:03:00Z"}]
+        }]})
+        .to_string();
+        let page = br#"<html><body><div class="pageContainer">
+<div class="pageHeader">Wednesday, November 18, 2026</div>
+<div class="assetGrid"><div id="C" class="gridItem assetType_photo"><img src="../Resources/PHOTO.png" /></div></div>
+<div class="title">Morning Walk</div>
+<div class='bodyText'><p>Walked by the creek.</p></div>
+</div></body></html>"#;
+        let export: Vec<(&str, &[u8])> = if name == "day_one" {
+            vec![
+                ("Journal.json", entry.as_bytes()),
+                ("photos/bd454c7c241d392688d5ea42322030f2.png", TINY_PNG),
+            ]
+        } else {
+            vec![
+                (
+                    "AppleJournalEntries/Entries/2026-11-18_Morning_Walk.html",
+                    page,
+                ),
+                ("AppleJournalEntries/Resources/PHOTO.png", TINY_PNG),
+                (
+                    "AppleJournalEntries/Resources/PHOTO.json",
+                    br#"{"date":816703380.0}"#,
+                ),
+            ]
+        };
+        fs::write(&media, build_stored_zip(&export)).unwrap();
+        let probe = DeleteNow(journal.path(), name, Default::default());
+        let reindex = IndexScan {
+            journal: journal.path().to_path_buf(),
+        };
+        let (run, _) = run_with_seams(
+            RegistryDispatch {
+                source,
+                media,
+                timestamp: "20261204_150000".into(),
+                dry_run: false,
+                json: true,
+                force: false,
+                owner_timestamp: None,
+                fallback_timestamp: None,
+                facet: ImportFacet::Unattended,
+                listed_moves_shown: None,
+                bulk_selection: Default::default(),
+            },
+            journal.path(),
+            &SourceSeams {
+                pdf: &NullPdfWorker,
+                model: &NullDocumentModelClient,
+                image: &probe,
+                reindex: &reindex,
+            },
+        );
+        assert_eq!(run.exit_code, 0, "{name}: {}", run.stderr);
+        let refused = probe.2.into_inner().unwrap();
+        assert_eq!(
+            refused,
+            [true],
+            "{name}: asked once, for its photo, and refused"
+        );
+        // Done, so the delete goes ahead.
+        assert!(
+            solstone_core_retention::recording_trash::hold_entry_import(journal.path(), name)
+                .unwrap()
+                .is_some()
+        );
+    }
+}

@@ -70,6 +70,8 @@
         other: window.JournalI18n.render('journal.window.transcripts.trash.copy.other.this.wasn.t.moved.try.again'),
         eraseImporting: window.JournalI18n.render('journal.window.transcripts.trash.copy.eraseimporting.this.wasn.t.erased.because.it'),
         eraseOther: window.JournalI18n.render('journal.window.transcripts.trash.copy.eraseother.this.wasn.t.erased.try.again'),
+        sourceImporting: window.JournalI18n.render('journal.window.transcripts.trash.copy.waits.move'),
+        eraseSourceImporting: window.JournalI18n.render('journal.window.transcripts.trash.copy.waits.erase'),
       },
       setReceipt: {
         moved: { title: ({ n }) => window.JournalI18n.render('journal.window.transcripts.trash.receipt.segments.moved', transcriptCount('segments', n)), message: ({ date }) => window.JournalI18n.render('journal.window.transcripts.trash.receipt.segments.erase.when', window.JournalFormat.eraseArgs(date)) },
@@ -11900,6 +11902,7 @@
       tooLong: window.JournalI18n.render('journal.window.transcripts.stretch.copy.toolong.choose.days.or.less'),
       failed: window.JournalI18n.render('journal.window.transcripts.stretch.copy.failed.couldn.t.check.what.s.in'),
       retry: window.JournalI18n.render('journal.window.transcripts.stretch.copy.retry.try.again'),
+      waits: window.JournalI18n.render('journal.window.transcripts.stretch.copy.waits.rest'),
       receipt: {
         moved: { title: ({ bounds }) => window.JournalI18n.render('journal.window.transcripts.stretch.receipt.move.range', [['date_range', String(bounds ?? '')]]), message: ({ date }) => window.JournalI18n.render('journal.window.transcripts.stretch.receipt.erase.when', window.JournalFormat.eraseArgs(date)) },
         partMoved: { title: ({ bounds }) => window.JournalI18n.render('journal.window.transcripts.stretch.receipt.move.range', [['date_range', String(bounds ?? '')]]), message: window.JournalI18n.render('journal.window.transcripts.stretch.copy.message.some.of.it.couldn.t.be') },
@@ -12281,13 +12284,17 @@
       reloadAfterStretch(segDay);
       // `erased` is only about what could be moved, also when that is nothing.
       const refused = Array.isArray(data.refused) ? data.refused.length : 0;
+      // An import or another delete held some of it: again now would meet it again.
+      const waiting = refused > 0 && data.refused.some((entry) => entry.reason === 'source_importing');
+      const rest = waiting ? { message: STRETCH_COPY.waits } : {};
       if (refused && data.moved === 0) {
-        if (erase) stretchReceipt('empty', { message: TRASH_COPY.receipt.eraseRefused.message });
-        else trashReceipt('moveRefused');
+        const waits = importingNote(waiting ? 'source_importing' : '', erase);
+        if (erase) stretchReceipt('empty', { message: TRASH_COPY.receipt.eraseRefused.message, ...waits });
+        else trashReceipt('moveRefused', waits);
         return;
       }
       if (erase && data.erased === true) {
-        if (refused) stretchReceipt('partErased', { bounds });
+        if (refused) stretchReceipt('partErased', { bounds, ...rest });
         else stretchReceipt('erased', { bounds, message: clause });
         return;
       }
@@ -12295,7 +12302,7 @@
         trashReceipt('eraseFailed', {}, [openTrashButton()]);
         return;
       }
-      stretchReceipt(refused ? 'partMoved' : 'moved', { bounds, date: trashEraseDate(data.erase_at) }, [
+      stretchReceipt(refused ? 'partMoved' : 'moved', { bounds, date: trashEraseDate(data.erase_at), ...rest }, [
         { label: TRASH_COPY.buttons.recover, onClick: stretchRecoverClick(data.stretch, bounds, segDay) },
         openTrashButton(),
       ]);
@@ -12518,8 +12525,9 @@
       const data = value || (waiting && { success: true, trash: waiting });
       if (state !== 'saved' || data?.success !== true) {
         const kind = unmovedKind(state, erase);
-        trashReceipt(kind);
-        return { kind: kind === 'moveRefused' || kind === 'eraseRefused' ? 'refused' : 'noAnswer', key: error?.payload?.key };
+        const refused = kind === 'moveRefused' || kind === 'eraseRefused';
+        trashReceipt(kind, refused ? importingNote(error?.payload?.key, erase) : {});
+        return { kind: refused ? 'refused' : 'noAnswer', key: error?.payload?.key };
       }
 
       if (stillOn(segDay)) dropDeletedSegment(seg);
@@ -12651,7 +12659,13 @@
     function segPickNoteKey(key, erase) {
       if (key === 'busy') return 'busy';
       if (key === 'importing') return erase ? 'eraseImporting' : 'importing';
+      if (key === 'source_importing') return erase ? 'eraseSourceImporting' : 'sourceImporting';
       return erase ? 'eraseOther' : 'other';
+    }
+
+    // What a refused card says when an import is why: that it is, and to try again after.
+    function importingNote(key, erase) {
+      return ['importing', 'source_importing'].includes(key) ? { message: TRASH_COPY.notes[segPickNoteKey(key, erase)] } : {};
     }
 
     // One row per segment in this range, in the picker's order: its time and its

@@ -60,6 +60,57 @@ pub struct ProjectedStagedEntities {
     pub omitted: usize,
 }
 
+/// The parts of its recordings an import couldn't read, kept with its records.
+pub const AUDIO_GAPS_FILE: &str = "audio-gaps.json";
+
+/// A part of one recording that couldn't be read, in an import whose other parts came in.
+#[derive(Clone, Debug, Deserialize, PartialEq, Serialize)]
+pub struct AudioGap {
+    /// Which of the import's recordings it's from: two in one entry can share a time. An
+    /// import of one recording has 0.
+    #[serde(default)]
+    pub recording: usize,
+    /// When that recording began, on the owner's clock: `YYYYMMDD_HHMMSS`.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub recorded_at: Option<String>,
+    pub start_offset_seconds: f64,
+    pub duration_seconds: f64,
+    /// What the media library said, or that nothing could be read there.
+    pub reason: String,
+}
+
+/// Those parts, for an import that brought in the rest: its list, or an audio file's own
+/// record. Parts that run on are one.
+#[must_use]
+pub fn audio_gaps(journal_root: &Path, import_id: &str) -> Vec<AudioGap> {
+    let Ok(directory) = crate::staging::import_directory(journal_root, import_id) else {
+        return Vec::new();
+    };
+    let read = |name: &str| -> Option<Value> {
+        serde_json::from_slice(&fs::read(directory.join(name)).ok()?).ok()
+    };
+    let parts = read(AUDIO_GAPS_FILE)
+        .or_else(|| read("audio-import.json")?.get("dropped_chunks").cloned())
+        .and_then(|parts| serde_json::from_value::<Vec<AudioGap>>(parts).ok())
+        .unwrap_or_default();
+    let mut gaps: Vec<AudioGap> = Vec::new();
+    for part in parts {
+        match gaps.last_mut() {
+            Some(last)
+                if last.recording == part.recording
+                    && (last.start_offset_seconds + last.duration_seconds
+                        - part.start_offset_seconds)
+                        .abs()
+                        < 1.0 =>
+            {
+                last.duration_seconds += part.duration_seconds;
+            }
+            _ => gaps.push(part),
+        }
+    }
+    gaps
+}
+
 /// Unified projection of an import item across all stages and record files.
 #[derive(Debug, Clone, Serialize, Deserialize)]
 pub struct ImportProjection {
@@ -635,7 +686,8 @@ fn project(
         || attempt
             .as_ref()
             .and_then(|facts| facts.input_failures)
-            .is_some_and(|failed| failed > 0);
+            .is_some_and(|failed| failed > 0)
+        || import_dir.join(AUDIO_GAPS_FILE).is_file();
     let created_at = fs::metadata(&import_dir)
         .and_then(|m| m.created().or_else(|_| m.modified()))
         .map(|t| {
@@ -1864,6 +1916,53 @@ mod tests {
             project_import_result(journal, other).status,
             ProjectionStatus::Unconfirmed
         );
+    }
+
+    #[test]
+    fn an_imports_unread_parts_are_read_as_ranges_and_a_journals_mark_its_row() {
+        use serde_json::json;
+
+        let root = tempdir().unwrap();
+        let part = |recording: usize, start: f64, long: f64| json!({"recording": recording, "index": 1, "start_offset_seconds": start, "duration_seconds": long, "reason": "cut"});
+        let write = |id: &str, name: &str, value: Value| {
+            let directory = root.path().join("imports").join(id);
+            fs::create_dir_all(&directory).unwrap();
+            fs::write(directory.join(name), value.to_string()).unwrap();
+        };
+        let ranges = |id: &str| {
+            audio_gaps(root.path(), id)
+                .iter()
+                .map(|gap| {
+                    (
+                        gap.recording,
+                        gap.start_offset_seconds,
+                        gap.duration_seconds,
+                    )
+                })
+                .collect::<Vec<_>>()
+        };
+        write(
+            "20261201_090000",
+            AUDIO_GAPS_FILE,
+            json!([
+                part(1, 332.5, 267.5),
+                part(1, 600.0, 5.0),
+                part(2, 0.0, 300.0)
+            ]),
+        );
+        assert_eq!(
+            ranges("20261201_090000"),
+            [(1, 332.5, 272.5), (2, 0.0, 300.0)]
+        );
+        assert!(project_import_result(root.path(), "20261201_090000").has_gaps);
+        // An audio file's own record, from before this list.
+        write(
+            "20261201_100000",
+            "audio-import.json",
+            json!({"dropped_chunks": [{"index": 2, "start_offset_seconds": 600.0, "duration_seconds": 300.0, "reason": "cut"}]}),
+        );
+        assert_eq!(ranges("20261201_100000"), [(0, 600.0, 300.0)]);
+        assert!(ranges("20261201_110000").is_empty());
     }
 
     #[test]

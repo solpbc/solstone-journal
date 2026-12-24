@@ -424,3 +424,83 @@ fn folder_permanent_erase_retains_held_activity_until_it_can_record_versions() {
             .unwrap()
     );
 }
+
+#[test]
+fn a_journals_entries_wait_while_that_journal_is_importing_and_other_deletes_do_not() {
+    use solstone_core_retention::recording_trash::{
+        APPLE_JOURNAL_IMPORT_LOCK, DAY_ONE_IMPORT_LOCK,
+    };
+    for (source, lock, other) in [
+        ("apple_journal", APPLE_JOURNAL_IMPORT_LOCK, "day_one"),
+        ("day_one", DAY_ONE_IMPORT_LOCK, "apple_journal"),
+    ] {
+        let entries = |source: &str| {
+            [90_000, 100_000].map(|at| format!("chronicle/20260801/import.{source}/{at:06}_300"))
+        };
+        let (ours, theirs) = (entries(source), entries(other));
+        let root = journal(&[FIRST]);
+        import(root.path(), OTHER, source, &[&ours[0], &ours[1]]);
+        import(
+            root.path(),
+            "20260801_110000",
+            other,
+            &[&theirs[0], &theirs[1]],
+        );
+        let running = solstone_core_journal_io::hold_lock(
+            root.path().join(lock),
+            solstone_core_journal_io::LockOptions::default(),
+        )
+        .unwrap();
+        let try_one = || {
+            trash_segment(
+                root.path(),
+                &NoIndex,
+                &solstone_core_retention::made_from::NothingMade,
+                unit(&ours[0]),
+                ours[0].clone(),
+                Action::SegmentDelete,
+                surface(),
+            )
+        };
+        let try_all = || {
+            import_trash::Imports::new(&NoIndex, &solstone_core_retention::made_from::NothingMade)
+                .trash(root.path(), OTHER, Action::ImportDelete, surface())
+        };
+        // One entry, and the whole import: neither moves, and each says to wait.
+        for refused in [try_one().err(), try_all().err()] {
+            let refused = refused.expect("the delete waits");
+            assert_eq!(import_trash::failure_key(&refused), "source_importing");
+        }
+        assert!(
+            ours.iter()
+                .all(|path| root.path().join(path).join("audio.flac").is_file())
+        );
+        assert!(
+            root.path()
+                .join(format!("imports/{OTHER}/talk.m4a"))
+                .is_file()
+        );
+        assert!(solstone_core_trash::list(root.path()).unwrap().is_empty());
+        // Another app's entry, and an audio import, don't wait.
+        delete(root.path(), &theirs[0]);
+        delete(root.path(), FIRST);
+        assert!(!root.path().join(&theirs[0]).join("audio.flac").exists());
+        drop(running);
+        let (item, _) = try_one().unwrap();
+        assert!(!root.path().join(&ours[0]).join("audio.flac").exists());
+        // What's in the trash can come back while an import runs, as before.
+        let running = solstone_core_journal_io::hold_lock(
+            root.path().join(lock),
+            solstone_core_journal_io::LockOptions::default(),
+        )
+        .unwrap();
+        crate::trash_kinds::with_kinds(root.path(), |kinds| {
+            solstone_core_trash::attach(root.path(), kinds, &item.id, Action::Recover, surface())
+        })
+        .unwrap();
+        assert!(root.path().join(&ours[0]).join("audio.flac").is_file());
+        drop(running);
+        try_all().unwrap();
+        assert!(!root.path().join(&ours[1]).join("audio.flac").exists());
+    }
+}

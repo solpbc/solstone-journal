@@ -1,0 +1,16 @@
+{
+  "description": "Part of a stretch of time was not deleted: an import or delete from the same app is running.",
+  "context": "Journal window, Memories view. The rest of the stretch was moved to the trash or erased. \"this stretch\" is the stretch of time the owner chose to delete, and they can delete it again once the import or the other delete is done.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "3a103d8b1d5667bc4afc8b59b92414ab4cfbba6bc193833e1051dfca72d88fff",
+  "max_length": 300,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

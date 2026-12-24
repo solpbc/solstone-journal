@@ -1,0 +1,16 @@
+{
+  "description": "Why something was not erased: an import or delete from the same app is running.",
+  "context": "Journal window, Memories view. The thing itself has finished importing. Another import or delete from the same app, like Day One, is running, and this can be erased once that is done.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "0721ad66b427dbb412ebe0237e34012dcb363f838a82f930ac3b4aaa2075ea17",
+  "max_length": 200,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

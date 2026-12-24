@@ -591,16 +591,21 @@ fn trash_error(locale: &str, error: &TrashError) -> Response {
             ),
             StatusCode::NOT_FOUND,
         ),
-        TrashError::Held(reason) => legacy_error_response(
-            "segment_delete_held",
-            strings(
-                locale,
-                "journal.window.transcripts.response.error.reason.nothing.was.deleted",
-                [("reason", reason)],
-            ),
-            reason.clone(),
+        // `key` tells the page which of its own notes says why, as it does for a set.
+        TrashError::Held(reason) => (
             StatusCode::CONFLICT,
-        ),
+            Json(json!({
+                "error": strings(
+                    locale,
+                    "journal.window.transcripts.response.error.reason.nothing.was.deleted",
+                    [("reason", reason)],
+                ),
+                "reason_code": "segment_delete_held",
+                "detail": reason,
+                "key": solstone_core_import::import_trash::failure_key(error),
+            })),
+        )
+            .into_response(),
         error => legacy_error_response(
             "segment_delete_failed",
             text(

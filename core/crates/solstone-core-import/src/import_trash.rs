@@ -61,9 +61,8 @@ pub fn deletes_here(source: &str) -> bool {
 pub fn failure_key(error: &TrashError) -> &'static str {
     match error {
         TrashError::InFlight | TrashError::Unfinished(_) => "busy",
-        TrashError::Held(reason) if reason == STILL_IMPORTING || reason == SOURCE_IMPORTING => {
-            "importing"
-        }
+        TrashError::Held(reason) if reason == SOURCE_IMPORTING => "source_importing",
+        TrashError::Held(reason) if reason == STILL_IMPORTING => "importing",
         TrashError::Held(reason)
             if reason == crate::body_trash::TRASH_MOVING
                 || reason == crate::body_trash::TRASH_STUCK =>
@@ -1131,6 +1130,11 @@ impl Kind for Imports<'_> {
         } else if let Some(source) = body_source_of(&item.unit) {
             crate::body_trash::hold_source_lock(journal, source)
                 .map_err(|_| SOURCE_IMPORTING.to_owned())?
+        } else if let Unit::Import { source, .. } = &item.unit
+            && item.state == solstone_core_trash::State::Detaching
+        {
+            // Only a delete waits for the import. A recover goes ahead, as before.
+            solstone_core_retention::recording_trash::hold_entry_import(journal, source)?
         } else {
             None
         };

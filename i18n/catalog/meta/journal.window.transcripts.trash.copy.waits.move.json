@@ -1,0 +1,16 @@
+{
+  "description": "Why something was not moved to the trash: an import or delete from the same app is running.",
+  "context": "Journal window, Memories view. The thing itself has finished importing. Another import or delete from the same app, like Day One, is running, and this can be moved to the trash once that is done.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "4b5ad6b3a96c6a4d4d3fbd608c563f515107631e01e6c36742103ef8eec48285",
+  "max_length": 200,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

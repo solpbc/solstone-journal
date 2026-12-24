@@ -17,6 +17,7 @@ use crate::import_publication::{
 };
 use serde_json::Map;
 use solstone_core_import::cli_render::CliRun;
+use solstone_core_import::projection::AudioGap;
 use solstone_core_import::publish::NativePublicationOperations;
 use solstone_core_import::{
     AttemptFacts, AttemptState, BoundImport, ImportError, ImportResult, RegistrySource, cli_render,
@@ -29,7 +30,7 @@ use solstone_core_import_sources::{
     ImportSourcesError, MergeMutationState, apple_journal, apple_notes, day_one, document,
     evernote, image, save, strava,
 };
-use solstone_core_journal_io::{DEFAULT_LOCK_TIMEOUT, LockOptions, hold_lock};
+use solstone_core_journal_io::{DEFAULT_LOCK_TIMEOUT, LockError, LockOptions, hold_lock};
 
 /// Asks the indexer to scan the journal. Desktop and embedded callers pass the
 /// same implementation; it does not start a process.
@@ -1295,16 +1296,19 @@ fn run_entry_journal(
         return refused;
     }
     let import_id = dispatch.timestamp.clone();
-    let _source_lock = if is_day_one {
-        match hold_lock(
-            journal.join("config/day-one-imports.lock"),
-            LockOptions::default(),
-        ) {
-            Ok(guard) => Some(guard),
+    // Held to the end of the run, so a delete of one of its entries can't meet it halfway.
+    // A second import, or one started during a long delete, waits its turn.
+    let lock = if is_day_one {
+        solstone_core_retention::recording_trash::DAY_ONE_IMPORT_LOCK
+    } else {
+        solstone_core_retention::recording_trash::APPLE_JOURNAL_IMPORT_LOCK
+    };
+    let _source_lock = loop {
+        match hold_lock(journal.join(lock), LockOptions::default()) {
+            Ok(guard) => break guard,
+            Err(LockError::Timeout(_)) if solstone_core_import::work_continues() => {}
             Err(e) => return source_failed(name, &e.to_string()),
         }
-    } else {
-        None
     };
     let generation = match solstone_core_import::admit_running_attempt(
         journal,
@@ -1420,6 +1424,7 @@ fn run_entry_journal(
         Err(e) => return fail(source_failed_text(name, &e)),
     };
     let mut audio_installs = Vec::new();
+    let mut audio_gaps = Vec::new();
     let mut unread_audio = Vec::new();
     let mut silent_audio = 0;
     for clip in std::mem::take(&mut planned.audio) {
@@ -1433,6 +1438,10 @@ fn run_entry_journal(
         attachment_segments.extend(placed.segments);
         attachment_files.extend(placed.files);
         audio_installs.extend(placed.installs);
+        audio_gaps.extend(placed.gaps.into_iter().map(|gap| AudioGap {
+            recording: audio_installs.len(),
+            ..gap
+        }));
     }
     planned.leave_out_audio(&unread_audio, silent_audio);
     if let Some(mut counts) = counts {
@@ -1499,6 +1508,7 @@ fn run_entry_journal(
                             segments,
                             files,
                             installs,
+                            gaps,
                             no_track,
                         } = install_journal_audio(
                             journal,
@@ -1523,6 +1533,10 @@ fn run_entry_journal(
                             return Err("the attachment has no readable audio".into());
                         }
                         audio_installs.extend(installs);
+                        audio_gaps.extend(gaps.into_iter().map(|gap| AudioGap {
+                            recording: audio_installs.len(),
+                            ..gap
+                        }));
                         Ok((segments, files))
                     }
                 }
@@ -1617,6 +1631,12 @@ fn run_entry_journal(
             "{}\n",
             solstone_core_cli_copy::text("journal.cli.importer.registry.originals.keep.failed")
         ));
+    }
+    // A run that brought in no audio, such as a second try, leaves the earlier list.
+    if !audio_installs.is_empty()
+        && let Err(error) = crate::audio::write_audio_gaps(journal, &import_id, &audio_gaps)
+    {
+        return fail(source_failed_text(name, &error));
     }
     let note_segments = written.created.clone();
     let extra_segments = attachment_segments.clone();
@@ -1794,7 +1814,7 @@ fn run_entry_journal(
         ));
     }
     let projection = solstone_core_import::project_import_result(journal, &import_id);
-    success(cli_render::source_import_complete(
+    let mut run = success(cli_render::source_import_complete(
         source,
         &ImportResult {
             entries_written: written.entries,
@@ -1811,7 +1831,16 @@ fn run_entry_journal(
             merge_staging_path: None,
             raw_retention: None,
         },
-    ))
+    ));
+    run.stderr = crate::audio::audio_gaps_said(
+        &solstone_core_import::projection::audio_gaps(journal, &import_id),
+        &day_one::message(if is_day_one {
+            "journal.window.shared.import.item.source.day.one"
+        } else {
+            "journal.window.shared.import.item.source.apple.journal"
+        }),
+    );
+    run
 }
 
 fn run_daylio(
@@ -2255,6 +2284,7 @@ struct JournalAudio {
     segments: Vec<solstone_core_import::CreatedSegment>,
     files: Vec<PathBuf>,
     installs: Vec<crate::audio::EmbeddedAudioInstall>,
+    gaps: Vec<AudioGap>,
     no_track: bool,
 }
 
@@ -2311,6 +2341,15 @@ fn install_journal_audio(
             Ok(Some(install)) => {
                 result.segments.extend(install.created.iter().cloned());
                 result.files.extend(install.files_created.iter().cloned());
+                result
+                    .gaps
+                    .extend(install.dropped.iter().map(|part| AudioGap {
+                        recording: 1,
+                        recorded_at: Some(clip.owner_timestamp.clone()),
+                        start_offset_seconds: part.start_offset_seconds,
+                        duration_seconds: part.duration_seconds,
+                        reason: part.reason.clone(),
+                    }));
                 result.installs.push(install);
             }
             Ok(None) => result.no_track = true,

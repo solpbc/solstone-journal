@@ -33,8 +33,11 @@ use solstone_core_import::ImportError;
 use solstone_core_import::events::{
     EventEmitter, ObservingMeta, ObservingSegment, emit_observe_observing,
 };
+use solstone_core_import::projection::{AUDIO_GAPS_FILE, AudioGap};
 use solstone_core_import::publish::CreatedSegment;
 use solstone_core_import::staging::{ensure_import_private_chain, import_directory};
+
+use crate::cli_argv::recording_offset;
 
 const AUDIO_RECORD_SCHEMA: &str = "solstone.import.audio.v1";
 const AUDIO_RECORD_NAME: &str = "audio-import.json";
@@ -285,8 +288,175 @@ pub(crate) struct EmbeddedAudioInstall {
     pub created: Vec<CreatedSegment>,
     #[serde(skip)]
     pub files_created: Vec<PathBuf>,
+    /// The parts of the recording that couldn't be read.
+    #[serde(skip)]
+    pub dropped: Vec<DroppedAudioChunk>,
     touched_days: BTreeSet<String>,
     observing: Vec<ObservingSegment>,
+}
+
+/// Shorter than this isn't told from a container's rounding.
+const UNREAD_SECONDS: f64 = 2.0;
+
+/// The end of a part that a cut-off recording stopped in. Its header can claim more audio than
+/// the file holds, so what was written is measured: the part came in, and this didn't.
+fn unread_tail(
+    source: &Path,
+    output: &Path,
+    index: u64,
+    start_offset_seconds: f64,
+    duration_seconds: f64,
+) -> Option<DroppedAudioChunk> {
+    let written = match written_seconds(output) {
+        Ok(written) => written,
+        Err(error) => {
+            log::warn!("couldn't measure {}: {error}", output.display());
+            return None;
+        }
+    };
+    if duration_seconds - written <= UNREAD_SECONDS {
+        return None;
+    }
+    let (first, last) = sound_span(source);
+    let start = start_offset_seconds.max(first) + written;
+    let missing = (start_offset_seconds + duration_seconds).min(last) - start;
+    (missing > UNREAD_SECONDS).then(|| DroppedAudioChunk {
+        index,
+        start_offset_seconds: start,
+        duration_seconds: missing,
+        reason: "no audio could be read here".to_owned(),
+    })
+}
+
+/// How much audio a written part holds, from its packets. A FLAC part's header still gives the
+/// whole recording's length.
+fn written_seconds(path: &Path) -> Result<f64, ffmpeg::Error> {
+    ffmpeg::init()?;
+    let mut input = open_input(path)?;
+    let stream = input
+        .streams()
+        .best(ffmpeg::media::Type::Audio)
+        .ok_or(ffmpeg::Error::StreamNotFound)?;
+    let (audio, time_base) = (stream.index(), f64::from(stream.time_base()));
+    let mut span: Option<(i64, i64)> = None;
+    for (stream, packet) in input.packets() {
+        let Some(at) = packet.pts().or_else(|| packet.dts()) else {
+            continue;
+        };
+        if stream.index() == audio {
+            let end = at.saturating_add(packet.duration());
+            span = Some(span.map_or((at, end), |(first, last)| (first.min(at), last.max(end))));
+        }
+    }
+    let (first, last) = span.ok_or(ffmpeg::Error::InvalidData)?;
+    Ok((last - first) as f64 * time_base)
+}
+
+/// Leaves out what isn't missing: a video's sound can start after its picture, or end before it.
+fn keep_within_sound(source: &Path, parts: &mut Vec<DroppedAudioChunk>) {
+    if parts.is_empty() {
+        return;
+    }
+    let (first, last) = sound_span(source);
+    parts.retain_mut(|part| {
+        let end = part.start_offset_seconds + part.duration_seconds;
+        if first <= part.start_offset_seconds && end <= last {
+            return true;
+        }
+        part.start_offset_seconds = part.start_offset_seconds.max(first);
+        part.duration_seconds = end.min(last) - part.start_offset_seconds;
+        part.duration_seconds > UNREAD_SECONDS
+    });
+}
+
+/// Where a file's sound starts and ends. A container that doesn't say is taken as all sound.
+fn sound_span(source: &Path) -> (f64, f64) {
+    let read = || {
+        ffmpeg::init().ok()?;
+        let input = open_input(source).ok()?;
+        let stream = input.streams().best(ffmpeg::media::Type::Audio)?;
+        let time_base = f64::from(stream.time_base());
+        let (first, length) = (stream.start_time().max(0), stream.duration());
+        let last = if length > 0 {
+            first.saturating_add(length) as f64 * time_base
+        } else {
+            f64::INFINITY
+        };
+        Some((first as f64 * time_base, last))
+    };
+    read().unwrap_or((0.0, f64::INFINITY))
+}
+
+/// Keep what an import couldn't read with its records, for its page to say. An earlier try's
+/// list is replaced.
+pub(crate) fn write_audio_gaps(
+    journal_root: &Path,
+    import_id: &str,
+    gaps: &[AudioGap],
+) -> Result<(), String> {
+    let directory =
+        ensure_import_private_chain(journal_root, import_id).map_err(|error| error.to_string())?;
+    let path = directory.join(AUDIO_GAPS_FILE);
+    if !gaps.is_empty() {
+        return write_json(&path, &gaps, JsonWriteOptions::default())
+            .map_err(|error| error.to_string());
+    }
+    match fs::remove_file(&path) {
+        Err(error) if error.kind() != std::io::ErrorKind::NotFound => Err(error.to_string()),
+        _ => Ok(()),
+    }
+}
+
+/// The import page's words about `gaps`, for the terminal: which parts, what went wrong with
+/// each, and where to look. Empty without any.
+pub(crate) fn audio_gaps_said(gaps: &[AudioGap], app: &str) -> String {
+    use solstone_core_window_catalog::Value as Word;
+    if gaps.is_empty() {
+        return String::new();
+    }
+    let say = |id: &str, args: &[(&str, Word<'_>)]| {
+        solstone_core_window_catalog::render(solstone_core_cli_copy::cli_locale(), id, args)
+    };
+    let recordings = gaps
+        .iter()
+        .map(|gap| gap.recording)
+        .collect::<BTreeSet<_>>()
+        .len();
+    let count = recordings.to_string();
+    let mut lines = vec![say(
+        "journal.window.import.detail.audio.gap.said",
+        &[
+            ("quantity", Word::Cardinal(recordings as i64)),
+            ("count", Word::String(&count)),
+        ],
+    )];
+    for gap in gaps {
+        let recorded_at = gap.recorded_at.as_deref().unwrap_or_default();
+        let recorded = DateTime::strptime("%Y%m%d_%H%M%S", recorded_at).map_or_else(
+            |_| recorded_at.to_owned(),
+            |at| at.strftime("%Y-%m-%d %H:%M").to_string(),
+        );
+        let start = recording_offset(gap.start_offset_seconds);
+        let end = recording_offset(gap.start_offset_seconds + gap.duration_seconds);
+        let range = say(
+            "journal.window.import.detail.audio.gap.recording",
+            &[
+                ("recorded", Word::String(&recorded)),
+                ("start", Word::String(&start)),
+                ("end", Word::String(&end)),
+            ],
+        );
+        lines.push(format!("{range} ({})", gap.reason));
+    }
+    lines.push(say(
+        "journal.window.import.detail.audio.gap.step.app",
+        &[("app", Word::String(app))],
+    ));
+    lines.push(format!(
+        "{} https://support.solstone.app/",
+        say("journal.window.health.link.label.get.help", &[])
+    ));
+    lines.join("\n") + "\n"
 }
 
 /// Advance stream health markers and emit `observe.observing` for committed embedded
@@ -375,6 +545,7 @@ where
 
     let mut created = Vec::new();
     let mut files_created = Vec::new();
+    let mut dropped = Vec::new();
     let mut observing = Vec::new();
     let mut touched_days = BTreeSet::new();
     let mut rollback = Vec::new();
@@ -485,6 +656,13 @@ where
                     stream: request.stream.clone(),
                     hints,
                 });
+                dropped.extend(unread_tail(
+                    &request.source_media,
+                    &output,
+                    index,
+                    start_offset_seconds,
+                    chunk_duration_seconds,
+                ));
                 files_created.push(output);
                 touched_days.insert(day.clone());
                 observing.push(ObservingSegment {
@@ -513,6 +691,12 @@ where
                         &notes,
                     ));
                 }
+                dropped.push(DroppedAudioChunk {
+                    index,
+                    start_offset_seconds,
+                    duration_seconds: chunk_duration_seconds,
+                    reason: error.detail(),
+                });
             }
             Err(error) => {
                 let mut notes = Vec::new();
@@ -548,9 +732,11 @@ where
         });
     }
 
+    keep_within_sound(&request.source_media, &mut dropped);
     Ok(Some(EmbeddedAudioInstall {
         created,
         files_created,
+        dropped,
         touched_days,
         observing,
     }))
@@ -778,6 +964,13 @@ where
                     hints,
                 });
                 files_created.push(output.clone());
+                dropped_chunks.extend(unread_tail(
+                    &request.source_media,
+                    &output,
+                    index,
+                    start_offset_seconds,
+                    chunk_duration_seconds,
+                ));
                 created_records.push(AudioImportRecordSegment {
                     key: segment.clone(),
                     day: day.clone(),
@@ -892,6 +1085,7 @@ where
         )?;
         return Err(error);
     }
+    keep_within_sound(&request.source_media, &mut dropped_chunks);
 
     let mut record = AudioImportRecord {
         schema: AUDIO_RECORD_SCHEMA.to_owned(),
@@ -2435,6 +2629,11 @@ pub mod native_long_audio_remux_corpus {
                     .join(format!("config-{chunk_index}.{output_extension}"));
                 remux_chunk(&source, &output, start_seconds, duration_seconds)
                     .expect("packet-preserving native remux succeeds");
+                assert!(
+                    unread_tail(&source, &output, 0, start_seconds, duration_seconds).is_none(),
+                    "a whole {} is said to miss part of chunk {chunk_index}",
+                    case.name
+                );
                 assert_eq!(
                     decoder_configuration(&output),
                     source_codec,
@@ -2621,6 +2820,84 @@ mod publication_tests {
                 assert!(result.is_err());
                 assert!(segment.exists());
             }
+        }
+    }
+
+    /// A FLAC keeps its whole length in its header when it's cut off, and in each part made
+    /// from it. A video's sound can start after its picture or end before it, and then nothing
+    /// is missing.
+    #[test]
+    fn a_cut_recording_says_where_it_stops_and_a_shorter_soundtrack_says_nothing() {
+        let fixtures = Path::new(env!("CARGO_MANIFEST_DIR")).join("../../fixtures/missing_audio");
+        for (name, missing) in [
+            ("cut.flac", true),
+            ("short-sound.mov", false),
+            ("late-sound.mov", false),
+        ] {
+            let journal = tempfile::tempdir().unwrap();
+            let installed = import_embedded_audio_sync(AudioImportRequest {
+                source_instant: None,
+                source_media: fixtures.join(name),
+                journal_root: journal.path().to_owned(),
+                day: "20260811".to_owned(),
+                base_timestamp: DateTime::strptime("%Y-%m-%dT%H:%M:%S", "2026-08-11T12:00:00")
+                    .unwrap(),
+                import_id: "20260811_120000".to_owned(),
+                stream: "import.audio".to_owned(),
+                facet: None,
+                setting: None,
+                wait_for_processing: false,
+                stall_timeout: Duration::from_secs(600),
+                stall_audio_factor: 0.0,
+                poll_interval: Duration::from_secs(1),
+            })
+            .unwrap()
+            .unwrap();
+            let gaps = &installed.dropped;
+            if !missing {
+                assert!(gaps.is_empty(), "{name}: {gaps:?}");
+                continue;
+            }
+            // The part it stops in, and the last one.
+            assert_eq!(gaps.len(), 2, "{name}: {gaps:?}");
+            assert!(
+                (325.0..340.0).contains(&gaps[0].start_offset_seconds),
+                "{name}: {gaps:?}"
+            );
+            for (gap, end) in gaps.iter().zip([600.0, 605.0]) {
+                let ends = gap.start_offset_seconds + gap.duration_seconds;
+                assert!((ends - end).abs() < 0.5, "{name}: {gaps:?}");
+            }
+        }
+        // Parts with no sound of their own, before it starts and after it ends, and one that
+        // holds some of it.
+        let part = |start_offset_seconds, duration_seconds| DroppedAudioChunk {
+            index: 0,
+            start_offset_seconds,
+            duration_seconds,
+            reason: String::new(),
+        };
+        for (name, parts, kept) in [
+            (
+                "late-sound.mov",
+                vec![part(0.0, 4.0), part(0.0, 15.0)],
+                (4.872, 15.0),
+            ),
+            (
+                "short-sound.mov",
+                vec![part(10.0, 1.8), part(5.0, 25.0)],
+                (5.0, 10.0),
+            ),
+        ] {
+            let mut parts = parts;
+            keep_within_sound(&fixtures.join(name), &mut parts);
+            assert_eq!(parts.len(), 1, "{name}: {parts:?}");
+            let start = parts[0].start_offset_seconds;
+            let end = start + parts[0].duration_seconds;
+            assert!(
+                (start - kept.0).abs() < 0.1 && (end - kept.1).abs() < 0.1,
+                "{name}: {parts:?}"
+            );
         }
     }
 

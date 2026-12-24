@@ -1,0 +1,16 @@
+{
+  "description": "Where to look for what is missing, when the owner imported an audio file.",
+  "context": "An import's own view, and the terminal, when an import finished but some of a recording couldn't be read. The original file may be gone, so don't say the owner still has it.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "1f9625c73ed75728999c61b3f3a5d00646340c267ae6f943b81590767dc35b8b",
+  "max_length": 400,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

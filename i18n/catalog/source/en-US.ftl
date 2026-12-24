@@ -4045,6 +4045,19 @@ journal.window.import.consent.removal.never.started.own.move = this moves any or
 
 journal.window.import.consent.removal.storage.total = total size: { $storage }
 
+journal.window.import.detail.audio.gap.part = { $start } to { $end } into the recording
+
+journal.window.import.detail.audio.gap.recording = { $start } to { $end } into the recording from { $recorded }
+
+journal.window.import.detail.audio.gap.said = { $quantity ->
+    [one] part of a recording couldn't be read, so it isn't in your journal. the rest of the recording is.
+   *[other] parts of { $count } recordings couldn't be read, so they aren't in your journal. the rest of each one is.
+}
+
+journal.window.import.detail.audio.gap.step.app = if the original is still in { $app }, play it there to check what's missing. your journal won't try again.
+
+journal.window.import.detail.audio.gap.step.file = if you still have the original, play it to check what's missing. your journal won't try again.
+
 journal.window.import.detail.content.attendees = { $quantity ->
     [one] { $count } attendee
    *[other] { $count } attendees
@@ -20135,6 +20148,8 @@ journal.window.transcripts.stretch.copy.message.some.of.it.couldn.t.be = some of
 
 journal.window.transcripts.stretch.copy.retry.try.again = try again
 
+journal.window.transcripts.stretch.copy.waits.rest = some of it is still in your journal because an import or another delete is running. delete this stretch again once it's done.
+
 journal.window.transcripts.stretch.copy.title.couldn.t.recover.that = couldn't recover that
 
 journal.window.transcripts.stretch.copy.title.couldn.t.recover.that.yet = couldn't recover that yet
@@ -20192,6 +20207,10 @@ journal.window.transcripts.trash.copy.eraseimporting.this.wasn.t.erased.because.
 journal.window.transcripts.trash.copy.eraseother.this.wasn.t.erased.try.again = this wasn't erased. try again.
 
 journal.window.transcripts.trash.copy.importing.this.wasn.t.moved.because.it = this wasn't moved because it's still importing. try again once it's done.
+
+journal.window.transcripts.trash.copy.waits.erase = this wasn't erased because an import or another delete is still running. try again once it's done.
+
+journal.window.transcripts.trash.copy.waits.move = this wasn't moved because an import or another delete is still running. try again once it's done.
 
 journal.window.transcripts.trash.copy.message.it.may.already.be.back.in = it may already be back in your journal. reload to check.
 
@@ -20777,6 +20796,10 @@ journal.window.import.import.delete.copy.eraseother.this.wasn.t.erased.try.again
 journal.window.import.import.delete.copy.hideday.a.day.you.hide.on.the = a day you hide on the body view stays hidden when you import or sync it again.
 
 journal.window.import.import.delete.copy.importing.this.wasn.t.moved.because.it = this wasn't moved because it's still importing. try again once it's done.
+
+journal.window.import.import.delete.copy.waits.erase = this wasn't erased because an import or another delete is still running. try again once it's done.
+
+journal.window.import.import.delete.copy.waits.move = this wasn't moved because an import or another delete is still running. try again once it's done.
 
 journal.window.import.import.delete.copy.message.it.may.already.be.back.in = it may already be back in your journal. reload to check.
 

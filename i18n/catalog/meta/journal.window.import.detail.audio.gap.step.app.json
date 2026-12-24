@@ -1,0 +1,21 @@
+{
+  "description": "Where to look for what is missing, when the recording came from another app.",
+  "context": "An import's own view, and the terminal, when an import finished but some of a recording couldn't be read. $app is an app's name, like Day One, Apple Journal or Plaud. The original may be gone, so don't say it is still there.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [
+    {
+      "name": "app",
+      "type": "string"
+    }
+  ],
+  "format_intent": "text",
+  "source_revision": "7c5b7ddd129d154d55c1b55a8df2e58aaf8a9734a348ef0173be2acb2cb1656c",
+  "max_length": 400,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

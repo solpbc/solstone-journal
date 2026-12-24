@@ -3139,7 +3139,7 @@ pub fn audio_import_cli_run(
 }
 
 /// A position in a recording as `m:ss`, or `h:mm:ss` past the first hour.
-fn recording_offset(seconds: f64) -> String {
+pub(crate) fn recording_offset(seconds: f64) -> String {
     let total = seconds.max(0.0).round() as u64;
     let (hours, minutes, seconds) = (total / 3600, total / 60 % 60, total % 60);
     if hours > 0 {

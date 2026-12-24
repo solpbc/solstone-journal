@@ -1569,6 +1569,10 @@ fn detail_sync(state: AppState, timestamp: String, locale: &str) -> Response {
             body.insert(key.into(), value);
         }
     }
+    let gaps = solstone_core_import::projection::audio_gaps(&state.root, &timestamp);
+    if !gaps.is_empty() {
+        body.insert("audio_gaps".into(), json!(gaps));
+    }
     if projection.is_native() {
         body.extend(projection.native_row_overlay());
         // Same lowercase display name the list row carries for this source, when the

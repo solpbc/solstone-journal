@@ -4506,7 +4506,7 @@ test('select mode: a set that all moves leaves select mode; one chosen uses the 
       done: record.body.segments.map((segment, index) => ({ segment, trash: { id: `t${index}`, erase_at: '2020-01-22T09:00:00Z' }, erased: true })),
       failed: [],
     } }),
-    deleteResponse: () => ({ status: 409, body: { success: false, key: 'importing', reason_code: 'segment_delete_held' } }),
+    deleteResponse: () => ({ status: 409, body: { success: false, key: 'source_importing', reason_code: 'segment_delete_held' } }),
   });
   const $ = (id) => env.doc.getElementById(id);
   $('trSelectBtn').dispatchEvent({ type: 'click' });
@@ -4518,7 +4518,8 @@ test('select mode: a set that all moves leaves select mode; one chosen uses the 
   await settle();
   assert.strictEqual(env.deletes.length, 1);
   assert.ok($('trContent').classList.contains('tr-picking'));
-  assert.strictEqual(pickRows(env.doc)[0].querySelector('.tr-pick-note').textContent, TRASH_COPY.notes.importing);
+  assert.strictEqual(pickRows(env.doc)[0].querySelector('.tr-pick-note').textContent, TRASH_COPY.notes.sourceImporting);
+  assert.strictEqual(env.notifications.at(-1).message, TRASH_COPY.notes.sourceImporting, 'why, and what to do');
 
   $('trPickAll').dispatchEvent({ type: 'change' });
   $('trPickDelete').dispatchEvent({ type: 'click' });
@@ -10435,6 +10436,26 @@ test('a stretch leaves the open entry open unless it took it, and takes its addr
     assert.strictEqual(memoryRows(env).length, 1);
     assert.strictEqual(env.window.location.hash.includes(first.key), open);
     assert.ok(env.doc.activeElement === env.doc.querySelector('.tr-b-time'));
+  }
+});
+
+test('a stretch an import held some of says so, and when to delete it again', async () => {
+  for (const moved of [1, 0]) {
+    const env = await memoriesOf({ segments: [recordingAt('091000_300', '09:10', '09:15')] }, '?view=list&from=540', {
+      postResponse: (record) => ({ status: 200, body: record.url.endsWith('/preview')
+        ? { ...record.body, empty: false, kinds: ['audio'], left_out: [], imports: [] }
+        : { success: true, stretch: { id: 't0', from: record.body.from, to: record.body.to }, moved, erase_at: '2020-01-22T09:00:00Z',
+          refused: [{ day: '20200115', stream: 'import.day_one', key: '092000_300', reason: 'source_importing' }] } }),
+    });
+    env.press('.tr-b-time');
+    click(env.doc.querySelector('.tr-b-dialog .tr-b-stretch'));
+    const confirm = env.doc.getElementById('trDeleteSegmentModalConfirm');
+    for (let i = 0; i < 100 && (confirm.disabled || !env.posts.length); i++) await settle();
+    pressDialog(env);
+    await settle();
+    await settle();
+    const words = moved ? env.window.JournalI18n.render('journal.window.transcripts.stretch.copy.waits.rest') : TRASH_COPY.notes.sourceImporting;
+    assert.strictEqual(env.notifications.at(-1).message, words);
   }
 });
 

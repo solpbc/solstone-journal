@@ -1,0 +1,25 @@
+{
+  "description": "Names one missing part of the only recording in an import.",
+  "context": "An import's own view, and the terminal, when an import finished but some of a recording couldn't be read. $start and $end are times into the recording, like \"5:00\" and \"10:00\", not times of day.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [
+    {
+      "name": "start",
+      "type": "string"
+    },
+    {
+      "name": "end",
+      "type": "string"
+    }
+  ],
+  "format_intent": "text",
+  "source_revision": "180b415916caa1767966ea984b45fddd6990347b98ce01b7ab2e03272608045e",
+  "max_length": 200,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

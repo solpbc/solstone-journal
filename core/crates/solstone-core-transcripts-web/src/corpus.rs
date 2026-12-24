@@ -809,6 +809,32 @@ mod tests {
         }
 
         #[tokio::test]
+        async fn an_entry_whose_journal_is_importing_stays_and_the_answer_says_why() {
+            let root = TempDir::new().unwrap();
+            let entry = ("import.day_one", "101300_300");
+            let file = "note_transcript.md";
+            segment(root.path(), DAY, entry.0, entry.1, &[(file, b"hello")]);
+            let import = solstone_core_journal_io::hold_lock(
+                root.path()
+                    .join(solstone_core_retention::recording_trash::DAY_ONE_IMPORT_LOCK),
+                solstone_core_journal_io::LockOptions::default(),
+            )
+            .unwrap();
+            let (status, body) = call(root.path(), Method::DELETE, &url(entry), "").await;
+            assert_eq!(status, StatusCode::CONFLICT, "{body}");
+            assert_eq!(body["reason_code"], "segment_delete_held");
+            assert_eq!(body["key"], "source_importing");
+            let kept = root
+                .path()
+                .join(format!("chronicle/{DAY}/{}/{}/{file}", entry.0, entry.1));
+            assert!(kept.is_file());
+            drop(import);
+            let (status, body) = call(root.path(), Method::DELETE, &url(entry), "").await;
+            assert_eq!(status, StatusCode::OK, "{body}");
+            assert!(!kept.exists());
+        }
+
+        #[tokio::test]
         async fn deleting_the_last_segment_takes_the_import_and_its_upload() {
             let root = journal(&[FIRST, LAST]);
             let (status, first) = call(root.path(), Method::DELETE, &url(FIRST), "").await;
