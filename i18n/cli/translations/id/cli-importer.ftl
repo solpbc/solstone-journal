@@ -2802,7 +2802,7 @@ journal.cli.setup.identity.guard.missing = kolom pengaman identitas tidak lengka
 
 journal.cli.setup.identity.guard.root.mismatch = pengaman artefak tidak cocok dengan direktori root yang lolos admisi
 
-journal.cli.setup.identity.guarded.no.record = artefak wrapper atau layanan yang ada berpengaman, tetapi tidak ada item instalasi yang cocok di penyimpanan identitas
+journal.cli.setup.identity.guarded.no.record = artefak wrapper atau layanan yang ada berpengaman, tetapi tidak ada catatan instalasi yang cocok di penyimpanan identitas
 
 journal.cli.setup.identity.home.unset = HOME belum diatur
 
