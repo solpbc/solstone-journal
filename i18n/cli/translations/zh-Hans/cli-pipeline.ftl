@@ -1182,7 +1182,7 @@ journal.cli.importer.facebook.html = 这份导出是 HTML 格式。重新导出�
 
 journal.cli.importer.facebook.media = 未导入的照片、视频和音频文件：{ $value }
 
-journal.cli.importer.facebook.mediaonly = 导出的这一部分只有照片和视频。选择另一部分。
+journal.cli.importer.facebook.mediaonly = 这个 ZIP 里只有照片和视频。在导入视图中，先选择包含你的帖子或聊天记录的 ZIP，开始导入前再把这个 ZIP 添加进去。
 
 journal.cli.importer.facebook.messages = 要添加的消息：{ $value }
 
@@ -1214,11 +1214,13 @@ journal.cli.importer.facebook.pictures = 未导入的照片和视频：{ $value 
 
 journal.cli.importer.facebook.picturesadded = 随帖子一起导入的照片：{ $value }
 
+journal.cli.importer.facebook.pictureselsewhere = 未找到的照片（可能在同一次导出的另一个 ZIP 中）：{ $value }
+
 journal.cli.importer.facebook.picturesheld = 因帖子以前已导入而未添加的照片：{ $value }
 
 journal.cli.importer.facebook.picturesinchats = 导入你帖子中以及所导入聊天中照片的小尺寸副本
 
-journal.cli.importer.facebook.picturesmissing = 因不在此 ZIP 中而略过的照片：{ $value }
+journal.cli.importer.facebook.picturesmissing = 因未找到而略过的照片：{ $value }
 
 journal.cli.importer.facebook.picturesnone = 不导入
 

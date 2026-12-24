@@ -238,7 +238,40 @@ pub fn discard_abandoned_import_records(
             clippy::disallowed_methods,
             reason = "outside the deletion route: an abandoned upload that was never imported; nothing was kept"
         )]
-        solstone_core_journal_io::remove_dir_all(journal_root, rel)
+        {
+            use solstone_core_journal_io::{
+                DISCARDED_IMPORT_RECORD, PathError, contained_path, remove_contained_tree,
+            };
+            // The record goes first and in one step, so a stop can't leave an import
+            // listed without its file. Under its new name it goes last, so what a stop
+            // leaves can still be told apart and removed.
+            let dir = contained_path(journal_root, rel)?;
+            let failed = |path: &Path, source| PathError::Io {
+                path: path.to_owned(),
+                source,
+            };
+            let gone = |error: &io::Error| error.kind() == io::ErrorKind::NotFound;
+            let record = dir.join("import.json");
+            match fs::rename(&record, dir.join(DISCARDED_IMPORT_RECORD)) {
+                Err(error) if !gone(&error) => return Err(failed(&record, error)),
+                _ => {}
+            }
+            for entry in fs::read_dir(&dir).map_err(|error| failed(&dir, error))? {
+                let entry = entry.map_err(|error| failed(&dir, error))?;
+                let path = entry.path();
+                if entry.file_name() == DISCARDED_IMPORT_RECORD {
+                    continue;
+                }
+                if entry.file_type().is_ok_and(|kind| kind.is_dir()) {
+                    remove_contained_tree(journal_root, &path)?;
+                } else if let Err(error) = fs::remove_file(&path)
+                    && !gone(&error)
+                {
+                    return Err(failed(&path, error));
+                }
+            }
+            solstone_core_journal_io::remove_dir_all(journal_root, rel)
+        }
     })
 }
 
@@ -408,5 +441,45 @@ fn removal_error(path: &Path, error: RemovalError) -> ImportError {
     ImportError::RemovalFailed {
         path: path.to_path_buf(),
         message: error.message,
+    }
+}
+
+#[cfg(all(test, unix))]
+mod tests {
+    use std::os::unix::fs::PermissionsExt;
+
+    use solstone_core_journal_io::is_discarded_import;
+
+    use super::*;
+
+    #[test]
+    fn a_discard_that_stops_leaves_no_import_and_can_be_finished() {
+        let journal = tempfile::tempdir().unwrap();
+        let dir = journal.path().join("imports/20260101_000000");
+        let stuck = dir.join("preview");
+        fs::create_dir_all(&stuck).unwrap();
+        fs::write(stuck.join("copy.zip"), b"export").unwrap();
+        fs::write(dir.join("export.zip"), b"export").unwrap();
+        fs::write(dir.join("import.json"), b"{}").unwrap();
+        assert!(!is_discarded_import(&dir));
+        fs::set_permissions(&stuck, fs::Permissions::from_mode(0o500)).unwrap();
+        let stopped = discard_abandoned_import_records(journal.path(), "20260101_000000");
+        fs::set_permissions(&stuck, fs::Permissions::from_mode(0o700)).unwrap();
+        assert!(stopped.is_err());
+        assert!(is_discarded_import(&dir));
+        discard_abandoned_import_records(journal.path(), "20260101_000000").unwrap();
+        assert!(!dir.exists());
+    }
+
+    #[test]
+    fn a_discard_outside_the_journal_changes_nothing() {
+        let journal = tempfile::tempdir().unwrap();
+        let elsewhere = tempfile::tempdir().unwrap();
+        let dir = elsewhere.path().join("20260101_000000");
+        fs::create_dir_all(&dir).unwrap();
+        fs::write(dir.join("import.json"), b"{}").unwrap();
+        std::os::unix::fs::symlink(elsewhere.path(), journal.path().join("imports")).unwrap();
+        discard_abandoned_import_records(journal.path(), "20260101_000000").unwrap_err();
+        assert!(dir.join("import.json").exists());
     }
 }

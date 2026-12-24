@@ -55,11 +55,6 @@ pub fn resolve_local_endpoint(config: &Map<String, Value>) -> LocalEndpointResol
         return LocalEndpointResolution::Bundled;
     }
 
-    let is_confidential = config
-        .get("services")
-        .and_then(Value::as_object)
-        .and_then(|services| services.get("confidential"))
-        .is_some_and(Value::is_object);
     LocalEndpointResolution::Byo(ByoEndpoint {
         base_url: normalize_endpoint_url(endpoint_url),
         served_model_id: served_model_id.to_owned(),
@@ -68,9 +63,29 @@ pub fn resolve_local_endpoint(config: &Map<String, Value>) -> LocalEndpointResol
             .and_then(Value::as_str)
             .filter(|credential| !credential.is_empty())
             .map(ToOwned::to_owned),
-        is_confidential,
+        is_confidential: confidential_provisioned(config),
         is_bundled: false,
     })
+}
+
+/// Whether confidential processing is set up. This says nothing about which
+/// provider is active, and an empty object counts.
+pub fn confidential_provisioned(config: &Map<String, Value>) -> bool {
+    config
+        .get("services")
+        .and_then(Value::as_object)
+        .and_then(|services| services.get("confidential"))
+        .is_some_and(Value::is_object)
+}
+
+/// Whether an endpoint's address and model are both saved. This says nothing
+/// about which provider is active. Confidential processing saves its own
+/// address and model in the same place, so both facts can hold at once.
+pub fn endpoint_configured(config: &Map<String, Value>) -> bool {
+    matches!(
+        resolve_local_endpoint(config),
+        LocalEndpointResolution::Byo(_)
+    )
 }
 
 pub fn active_provider_is_local(config: &Map<String, Value>) -> bool {
@@ -154,6 +169,97 @@ mod tests {
                 resolve_local_endpoint(&config(value)),
                 LocalEndpointResolution::Bundled
             );
+        }
+    }
+
+    #[test]
+    fn saved_confidential_and_saved_endpoint_are_separate_facts() {
+        let endpoint = |url: Value, model: Value| json!({"local": {"endpoint_url": url, "served_model_id": model}});
+        let saved = || endpoint(json!(" https://endpoint "), json!(" served "));
+        for (name, value, provisioned, configured) in [
+            ("nothing saved", json!({}), false, false),
+            (
+                "confidential alone",
+                json!({"services": {"confidential": {"account_id": "a"}}}),
+                true,
+                false,
+            ),
+            (
+                "an empty confidential object",
+                json!({"services": {"confidential": {}}}),
+                true,
+                false,
+            ),
+            (
+                "confidential that isn't an object",
+                json!({"services": {"confidential": true}}),
+                false,
+                false,
+            ),
+            (
+                "an endpoint alone",
+                json!({"providers": saved()}),
+                false,
+                true,
+            ),
+            (
+                "both",
+                json!({"providers": saved(), "services": {"confidential": {}}}),
+                true,
+                true,
+            ),
+            (
+                "a blank address beside confidential",
+                json!({
+                    "providers": endpoint(json!(" \t"), json!("served")),
+                    "services": {"confidential": {}},
+                }),
+                true,
+                false,
+            ),
+            (
+                "empty fields",
+                json!({"providers": endpoint(json!(""), json!(""))}),
+                false,
+                false,
+            ),
+            (
+                "a blank model",
+                json!({"providers": endpoint(json!("https://endpoint"), json!("\n"))}),
+                false,
+                false,
+            ),
+            (
+                "a model that isn't text",
+                json!({"providers": endpoint(json!("https://endpoint"), json!(1))}),
+                false,
+                false,
+            ),
+            (
+                "a model with no address",
+                json!({"providers": {"local": {"served_model_id": "served"}}}),
+                false,
+                false,
+            ),
+            (
+                "an address with no model",
+                json!({"providers": {"local": {"endpoint_url": "https://endpoint"}}}),
+                false,
+                false,
+            ),
+            (
+                "an endpoint while another provider is active",
+                json!({"providers": {
+                    "active": {"provider": "anthropic", "model": "m"},
+                    "local": {"endpoint_url": "https://endpoint", "served_model_id": "served"},
+                }}),
+                false,
+                true,
+            ),
+        ] {
+            let config = config(value);
+            assert_eq!(confidential_provisioned(&config), provisioned, "{name}");
+            assert_eq!(endpoint_configured(&config), configured, "{name}");
         }
     }
 

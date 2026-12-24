@@ -2290,7 +2290,7 @@ journal.window.import.guide.facebook.left = သင့်ဂျာနယ်သည
 
 journal.window.import.guide.facebook.open = { $slot1 } တွင် ဆက်တင်များကို ဖွင့်ပြီး အချက်အလက်များ ထုတ်ယူရန် ရွေးချယ်စရာကို ရှာပါ။ သင့်စက်သို့ ထုတ်ယူရန် ရွေးပါ။
 
-journal.window.import.guide.facebook.several = { $slot1 } တစ်ခုထက်ပို၍ ရပါက တစ်ခုပြီးတစ်ခု ထည့်သွင်းပါ။
+journal.window.import.guide.facebook.several = { $slot1 } တစ်ခုထက်ပို၍ ရပါက သင့်ပို့စ်များ သို့မဟုတ် ချတ်များ ပါသည့် ဖိုင်ဖြင့် စတင်ပါ။ ပုံများနှင့် ဗီဒီယိုများသာ ပါသည့် ဖိုင်များကို ထည့်သွင်းမှု မစတင်မီ ၎င်းတွင် ထည့်နိုင်သည်။
 
 journal.window.import.guide.facebook.sign.in = ထည့်သွင်းပြီးနောက် ဂျာနယ်သည် { $slot1 } ကို မသိမ်းထားပါ။ ဒေါင်းလုဒ်လုပ်ထားသည့်ဖိုင်တွင် သိမ်းထားသည့် { $slot2 } လက်မှတ်ထိုးဝင်မှု ပါနိုင်၍ ပြီးလျှင် ဖျက်ပါ။
 
@@ -2693,6 +2693,14 @@ journal.window.import.owner.message.check.your.import.history.before.trying = �
 
 journal.window.import.owner.title.upload.interrupted = အပ်လုဒ် ပြတ်တောက်သွားသည်
 
+journal.window.import.ox.detail.add.zip.adding = ထို { $slot1 } မှ ပုံများကို ထည့်နေသည်…
+
+journal.window.import.ox.detail.add.zip.button = အခြား { $slot1 } တစ်ခု ထည့်ပါ
+
+journal.window.import.ox.detail.add.zip.done = ဤထည့်သွင်းမှုတွင် ပုံများပါသည့် { $slot1 } တစ်ခုကို သင် ထည့်ခဲ့သည်။
+
+journal.window.import.ox.detail.add.zip.hint = { $slot2 } သည် ထုတ်ယူဖိုင်တစ်ခုကို { $slot1 } အများအပြားအဖြစ် ခွဲနိုင်သည်။ ပုံများနှင့် ဗီဒီယိုများသာ ပါသည့် ဖိုင်များကို ထည့်သွင်းမှု မစတင်မီ ဤနေရာတွင် ထည့်ပါ။
+
 journal.window.import.ox.detail.back.to.imports = ထည့်သွင်းမှုများသို့ ပြန်သွား
 
 journal.window.import.ox.detail.checking = { $name } တွင် ပါသည့်အရာကို စစ်နေသည်…
@@ -3080,6 +3088,24 @@ journal.window.import.response.apple.journal.heic.skipped = {
 }
 
 journal.window.import.response.error.a.required.field.is.missing = လိုအပ်သည့် အကွက်တစ်ခု မပါပါ။
+
+journal.window.import.response.error.add.already.there = ထို { $slot1 } ထဲက ပုံများကို ထည့်ပြီးသား ဖြစ်သည်။
+
+journal.window.import.response.error.add.encrypted.chats = ထို { $slot1 } သည် သင့် ကုဒ်ဝှက်ထားသည့် ချတ်များ၏ သီးခြား ဒေါင်းလုဒ်ဖြစ်ပြီး ထိုချတ်များကို ထည့်သွင်း၍ မရသေးပါ။
+
+journal.window.import.response.error.add.holds.records = ထို { $slot1 } ထဲတွင် ပို့စ်၊ ချတ် သို့မဟုတ် အခြားလှုပ်ရှားမှုများ ပါသဖြင့် သီးခြား ထည့်သွင်းရမည်။ ၎င်းထဲတွင် ဤထည့်သွင်းမှုနှင့် သက်ဆိုင်သည့် ပုံများရှိလျှင် ထည့်၍ မရပါ။
+
+journal.window.import.response.error.add.no.space = သင့်ဂျာနယ် လည်ပတ်နေသည့် ကွန်ပျူတာတွင် ထို { $slot1 } ကို ထည့်ရန် နေရာလွတ် မလုံလောက်ပါ။ နေရာလွတ်အောင်လုပ်ပြီး ထပ်ထည့်ပါ။
+
+journal.window.import.response.error.add.none.wanted = ထို { $slot1 } ထဲက ပုံများထဲတွင် သင် ထည့်သွင်းရန် ရွေးထားသည့် ပို့စ်များ၊ ချတ်များနှင့် သက်ဆိုင်သည့်ပုံ မရှိပါ။
+
+journal.window.import.response.error.add.not.waiting = ဤထည့်သွင်းမှုကို အခြားတစ်နေရာမှ စတင်ခဲ့၍ ဖြစ်စေ၊ ဖယ်ရှားခဲ့၍ ဖြစ်စေ၊ ပြောင်းလဲခဲ့၍ ဖြစ်စေ ထို { $slot1 } ကို မထည့်ခဲ့ပါ။ လက်ရှိအခြေအနေကို ကြည့်ရန် သင့်ထည့်သွင်းမှုများသို့ ပြန်သွားပါ။
+
+journal.window.import.response.error.add.several.folders = ထို { $slot1 } ထဲတွင် ဒေါင်းလုဒ် တစ်ခုထက်ပို၍ ပါသဖြင့် ဘာမျှ မထည့်ခဲ့ပါ။ { $slot1 } တစ်ခုစီကို { $slot2 } က ပေးခဲ့သည့်အတိုင်း ထည့်ပါ။
+
+journal.window.import.response.error.add.too.large = ထို { $slot1 } ကိုပါ ထည့်လျှင် ထည့်သွင်းမည့် ဒေတာပမာဏ များလွန်းသွားမည်။ ဤနေရာတွင် ပိုတိုသည့် ရက်အပိုင်းအခြားကို ရွေးပြီး ထို { $slot1 } ကို ပြန်ထည့်ပါ၊ သို့မဟုတ် ဤနေရာတွင် ရှိပြီးသား ဒေတာဖြင့် စတင်ထည့်သွင်းပါ။
+
+journal.window.import.response.error.add.unreadable = ထို { $slot1 } ကို သို့မဟုတ် ၎င်းထဲမှ လိုအပ်သည့် ပုံများကို ဖတ်၍ မရပါ။ ထပ်မံ ဒေါင်းလုဒ်လုပ်ပြီး ဤနေရာတွင် ထည့်ပါ။
 
 journal.window.import.response.error.could.not.read.progress = ထည့်သွင်းမှု ပြီးစီးမှုအခြေအနေကို ဖတ်မရပါ
 

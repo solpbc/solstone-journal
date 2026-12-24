@@ -106,6 +106,34 @@ impl fmt::Display for CredentialError {
 
 impl std::error::Error for CredentialError {}
 
+impl CredentialError {
+    /// The reason code a thinking request or provider choice reports for this
+    /// error. The detail beside it is each caller's own.
+    pub fn generate_reason_code(&self) -> &'static str {
+        match self {
+            Self::SignInRequired => "chatgpt_sign_in_required",
+            Self::NotEligible => "chatgpt_not_eligible",
+            Self::Network => "network_unreachable",
+            Self::Unavailable => "provider_unavailable",
+            Self::Busy | Self::Io(_) | Self::GrantNotSaved | Self::Storage(_) => {
+                "pipeline_unavailable"
+            }
+            Self::Refused(Some(code)) => {
+                // Newer refusals carry a version in the middle or at the end.
+                match code.replace("_v2_", "_").replace("_v2", "").as_str() {
+                    "subscription_sharing_invalid_user" => "chatgpt_sign_in_required",
+                    "subscription_sharing_user_not_eligible"
+                    | "subscription_sharing_client_not_enabled"
+                    | "subscription_sharing_unsupported_capability" => "chatgpt_not_eligible",
+                    "usage_limit_reached" | "rate_limit_exceeded" => "chatgpt_usage_limit",
+                    _ => "provider_response_invalid",
+                }
+            }
+            Self::Refused(None) | Self::Malformed(_) => "provider_response_invalid",
+        }
+    }
+}
+
 /// Trait implemented by ChatGPT credential providers.
 ///
 /// Consumers should call [`ChatGptCredential::access_token_after_rejection`] at most once
@@ -130,4 +158,103 @@ pub trait ChatGptCredential: Send + Sync {
 
     /// Mark an access token as rejected, clearing stored tokens if the file still holds `rejected`.
     fn mark_token_rejected(&self, rejected: &str) -> Result<(), CredentialError>;
+}
+
+#[cfg(test)]
+mod tests {
+    use super::CredentialError;
+
+    #[test]
+    fn every_error_has_one_reason_code() {
+        for (error, reason_code) in [
+            (CredentialError::SignInRequired, "chatgpt_sign_in_required"),
+            (CredentialError::NotEligible, "chatgpt_not_eligible"),
+            (CredentialError::Network, "network_unreachable"),
+            (CredentialError::Unavailable, "provider_unavailable"),
+            (CredentialError::Busy, "pipeline_unavailable"),
+            (CredentialError::Io("kind".into()), "pipeline_unavailable"),
+            (CredentialError::GrantNotSaved, "pipeline_unavailable"),
+            (
+                CredentialError::Storage("/test/path".into()),
+                "pipeline_unavailable",
+            ),
+            (CredentialError::Refused(None), "provider_response_invalid"),
+            (
+                CredentialError::Malformed(None),
+                "provider_response_invalid",
+            ),
+            (
+                CredentialError::Malformed(Some("field".into())),
+                "provider_response_invalid",
+            ),
+        ] {
+            assert_eq!(error.generate_reason_code(), reason_code, "{error:?}");
+        }
+    }
+
+    #[test]
+    fn refusal_codes_read_the_same_with_and_without_a_version() {
+        for (codes, reason_code) in [
+            (
+                [
+                    "subscription_sharing_invalid_user",
+                    "subscription_sharing_v2_invalid_user",
+                    "subscription_sharing_invalid_user_v2",
+                ],
+                "chatgpt_sign_in_required",
+            ),
+            (
+                [
+                    "subscription_sharing_user_not_eligible",
+                    "subscription_sharing_v2_user_not_eligible",
+                    "subscription_sharing_user_not_eligible_v2",
+                ],
+                "chatgpt_not_eligible",
+            ),
+            (
+                [
+                    "subscription_sharing_client_not_enabled",
+                    "subscription_sharing_v2_client_not_enabled",
+                    "subscription_sharing_client_not_enabled_v2",
+                ],
+                "chatgpt_not_eligible",
+            ),
+            (
+                [
+                    "subscription_sharing_unsupported_capability",
+                    "subscription_sharing_v2_unsupported_capability",
+                    "subscription_sharing_unsupported_capability_v2",
+                ],
+                "chatgpt_not_eligible",
+            ),
+            (
+                [
+                    "usage_limit_reached",
+                    "usage_v2_limit_reached",
+                    "usage_limit_reached_v2",
+                ],
+                "chatgpt_usage_limit",
+            ),
+            (
+                [
+                    "rate_limit_exceeded",
+                    "rate_v2_limit_exceeded",
+                    "rate_limit_exceeded_v2",
+                ],
+                "chatgpt_usage_limit",
+            ),
+            (
+                ["", "invalid_grant", "subscription_sharing_v3_invalid_user"],
+                "provider_response_invalid",
+            ),
+        ] {
+            for code in codes {
+                assert_eq!(
+                    CredentialError::Refused(Some(code.into())).generate_reason_code(),
+                    reason_code,
+                    "{code:?}"
+                );
+            }
+        }
+    }
 }

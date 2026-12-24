@@ -6,12 +6,14 @@
 
 mod archive;
 mod chat_plan;
+mod combine;
 mod messages;
 pub(crate) mod pictures;
 mod plan;
 mod records;
 
 pub use archive::{Export, Refusal, claims_path};
+pub use combine::{NotCombined, combine};
 pub use pictures::{PlannedPicture, pictures_fit, stage as stage_pictures};
 pub use plan::{PASSAGE, SNAPSHOT, SOURCE, plan};
 pub use records::{Contents, Record, Surface, read};
@@ -27,5 +29,7 @@ fn invalid(message: impl std::fmt::Display) -> io::Error {
 
 #[cfg(test)]
 mod chat_tests;
+#[cfg(test)]
+mod combine_tests;
 #[cfg(test)]
 mod tests;

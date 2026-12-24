@@ -386,66 +386,22 @@ fn classify_stream_error<C: ChatGptCredential>(
 }
 
 fn failure_from_credential_error(err: CredentialError) -> ChatGptResult {
-    match err {
-        CredentialError::SignInRequired => ChatGptResult::Failed(ChatGptFailure {
-            reason_code: Some("chatgpt_sign_in_required".to_owned()),
-            detail: Some(err.to_string()),
-        }),
-        CredentialError::NotEligible => ChatGptResult::Failed(ChatGptFailure {
-            reason_code: Some("chatgpt_not_eligible".to_owned()),
-            detail: None,
-        }),
-        CredentialError::Network => ChatGptResult::Failed(ChatGptFailure {
-            reason_code: Some("network_unreachable".to_owned()),
-            detail: None,
-        }),
-        CredentialError::Unavailable => ChatGptResult::Failed(ChatGptFailure {
-            reason_code: Some("provider_unavailable".to_owned()),
-            detail: None,
-        }),
-        CredentialError::Busy => ChatGptResult::Failed(ChatGptFailure {
-            reason_code: Some("pipeline_unavailable".to_owned()),
-            detail: Some("Busy".to_owned()),
-        }),
-        CredentialError::Io(kind) => ChatGptResult::Failed(ChatGptFailure {
-            reason_code: Some("pipeline_unavailable".to_owned()),
-            detail: Some(kind),
-        }),
-        CredentialError::GrantNotSaved => ChatGptResult::Failed(ChatGptFailure {
-            reason_code: Some("pipeline_unavailable".to_owned()),
-            detail: Some("GrantNotSaved".to_owned()),
-        }),
-        CredentialError::Storage(_) => ChatGptResult::Failed(ChatGptFailure {
-            reason_code: Some("pipeline_unavailable".to_owned()),
-            detail: Some(err.to_string()),
-        }),
-        CredentialError::Refused(maybe_code) => {
-            if let Some(code) = maybe_code {
-                let norm = code.replace("_v2_", "_").replace("_v2", "");
-                let reason_code = match norm.as_str() {
-                    "subscription_sharing_invalid_user" => "chatgpt_sign_in_required",
-                    "subscription_sharing_user_not_eligible"
-                    | "subscription_sharing_client_not_enabled"
-                    | "subscription_sharing_unsupported_capability" => "chatgpt_not_eligible",
-                    "usage_limit_reached" | "rate_limit_exceeded" => "chatgpt_usage_limit",
-                    _ => "provider_response_invalid",
-                };
-                ChatGptResult::Failed(ChatGptFailure {
-                    reason_code: Some(reason_code.to_owned()),
-                    detail: Some(code),
-                })
-            } else {
-                ChatGptResult::Failed(ChatGptFailure {
-                    reason_code: Some("provider_response_invalid".to_owned()),
-                    detail: None,
-                })
-            }
+    let reason_code = err.generate_reason_code();
+    let detail = match err {
+        CredentialError::SignInRequired | CredentialError::Storage(_) => Some(err.to_string()),
+        CredentialError::NotEligible | CredentialError::Network | CredentialError::Unavailable => {
+            None
         }
-        CredentialError::Malformed(field) => ChatGptResult::Failed(ChatGptFailure {
-            reason_code: Some("provider_response_invalid".to_owned()),
-            detail: field,
-        }),
-    }
+        CredentialError::Busy => Some("Busy".to_owned()),
+        CredentialError::GrantNotSaved => Some("GrantNotSaved".to_owned()),
+        CredentialError::Io(kind) => Some(kind),
+        CredentialError::Refused(code) => code,
+        CredentialError::Malformed(field) => field,
+    };
+    ChatGptResult::Failed(ChatGptFailure {
+        reason_code: Some(reason_code.to_owned()),
+        detail,
+    })
 }
 
 fn scrub_secrets(mut text: String, secrets: &[String]) -> String {
@@ -1551,29 +1507,61 @@ mod tests {
     // Acceptance 9: CredentialError mapping
     #[test]
     fn acceptance_9_credential_error_mapping_zero_posts() {
-        let storage_err = CredentialError::Storage(std::path::PathBuf::from("/test/path"));
-        let res = failure_from_credential_error(storage_err);
-        match res {
-            ChatGptResult::Failed(f) => {
-                assert_eq!(f.reason_code, Some("pipeline_unavailable".to_string()));
-                assert!(
-                    f.detail
-                        .as_ref()
-                        .unwrap()
-                        .contains("journal thinking chatgpt sign-out --forget")
-                );
-            }
-            _ => panic!("expected failed"),
-        }
-
-        let io_err = CredentialError::Io("PermissionDenied".to_string());
-        let res_io = failure_from_credential_error(io_err);
-        match res_io {
-            ChatGptResult::Failed(f) => {
-                assert_eq!(f.reason_code, Some("pipeline_unavailable".to_string()));
-                assert!(!f.detail.as_ref().unwrap().contains("sign-out"));
-            }
-            _ => panic!("expected failed"),
+        let storage = CredentialError::Storage("/test/path".into());
+        let sign_out = storage.to_string();
+        assert!(sign_out.contains("journal thinking chatgpt sign-out --forget"));
+        let sign_in = CredentialError::SignInRequired.to_string();
+        // `None` is deliberate: those replies carry the reason alone.
+        for (error, reason_code, detail) in [
+            (
+                CredentialError::SignInRequired,
+                "chatgpt_sign_in_required",
+                Some(sign_in.as_str()),
+            ),
+            (CredentialError::NotEligible, "chatgpt_not_eligible", None),
+            (CredentialError::Network, "network_unreachable", None),
+            (CredentialError::Unavailable, "provider_unavailable", None),
+            (CredentialError::Busy, "pipeline_unavailable", Some("Busy")),
+            (
+                CredentialError::Io("PermissionDenied".into()),
+                "pipeline_unavailable",
+                Some("PermissionDenied"),
+            ),
+            (
+                CredentialError::GrantNotSaved,
+                "pipeline_unavailable",
+                Some("GrantNotSaved"),
+            ),
+            (storage, "pipeline_unavailable", Some(sign_out.as_str())),
+            (
+                CredentialError::Refused(Some("subscription_sharing_v2_client_not_enabled".into())),
+                "chatgpt_not_eligible",
+                Some("subscription_sharing_v2_client_not_enabled"),
+            ),
+            (
+                CredentialError::Refused(None),
+                "provider_response_invalid",
+                None,
+            ),
+            (
+                CredentialError::Malformed(Some("access_token".into())),
+                "provider_response_invalid",
+                Some("access_token"),
+            ),
+            (
+                CredentialError::Malformed(None),
+                "provider_response_invalid",
+                None,
+            ),
+        ] {
+            assert_eq!(
+                failure_from_credential_error(error.clone()),
+                ChatGptResult::Failed(ChatGptFailure {
+                    reason_code: Some(reason_code.to_owned()),
+                    detail: detail.map(str::to_owned),
+                }),
+                "{error:?}"
+            );
         }
     }
 

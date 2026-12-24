@@ -1,0 +1,23 @@
+{
+  "description": "Adding one more ZIP of a split Facebook export to an import waiting for review.",
+  "context": "Shown after the upload while the pictures are being added. \"that ZIP\" is the one the owner just chose.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "2a3f2df019ae5750f6cde409ff61d9ed34d9b99b1335b39dcfbfdc7c1572f11b",
+  "max_length": 260,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ],
+  "protected_slots": [
+    {
+      "name": "slot1",
+      "kind": "accepted-input",
+      "value": "ZIP"
+    }
+  ]
+}

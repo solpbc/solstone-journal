@@ -2434,7 +2434,7 @@ journal.window.import.guide.facebook.left = మీ జర్నల్ మీ ప
 
 journal.window.import.guide.facebook.open = { $slot1 } లో సెట్టింగ్‌లు తెరిచి, మీ సమాచారాన్ని ఎగుమతి చేసే ఎంపిక కోసం చూడండి. దాన్ని మీ పరికరానికి ఎగుమతి చేసేలా ఎంచుకోండి.
 
-journal.window.import.guide.facebook.several = మీకు ఒకటి కంటే ఎక్కువ { $slot1 } వస్తే, వాటిని ఒక్కొక్కటిగా దిగుమతి చేయండి.
+journal.window.import.guide.facebook.several = మీకు ఒకటి కంటే ఎక్కువ { $slot1 } ఫైళ్లు వస్తే, మీ పోస్ట్‌లు లేదా చాట్‌లు ఉన్న ఫైల్‌తో ప్రారంభించండి. చిత్రాలు, వీడియోలు మాత్రమే ఉన్న ఫైళ్లను దిగుమతి ప్రారంభించే ముందు దానికి చేర్చవచ్చు.
 
 journal.window.import.guide.facebook.sign.in = దిగుమతి తర్వాత మీ జర్నల్ { $slot1 } ను ఉంచుకోదు. మీరు డౌన్‌లోడ్ చేసినదానిలో సేవ్ అయిన { $slot2 } సైన్ ఇన్ ఉండవచ్చు, కాబట్టి పని పూర్తయ్యాక దాన్ని తొలగించండి.
 
@@ -2860,6 +2860,14 @@ journal.window.import.owner.heading.no.imports.yet = ఇంకా దిగు�
 journal.window.import.owner.message.check.your.import.history.before.trying = మళ్ళీ ప్రయత్నించడానికి ముందు మీ దిగుమతి చరిత్ర సరిచూడండి.
 
 journal.window.import.owner.title.upload.interrupted = అప్‌లోడ్‌కు అంతరాయం
+
+journal.window.import.ox.detail.add.zip.adding = ఆ { $slot1 } లోని చిత్రాలను చేరుస్తోంది…
+
+journal.window.import.ox.detail.add.zip.button = మరో { $slot1 } ను చేర్చండి
+
+journal.window.import.ox.detail.add.zip.done = మీరు ఈ దిగుమతికి చిత్రాల { $slot1 } ను చేర్చారు.
+
+journal.window.import.ox.detail.add.zip.hint = { $slot2 } ఒక ఎగుమతిని అనేక { $slot1 } లుగా విభజించవచ్చు. చిత్రాలు, వీడియోలు మాత్రమే ఉన్నవాటిని దిగుమతి ప్రారంభించే ముందు ఇక్కడ చేర్చండి.
 
 journal.window.import.ox.detail.back.to.imports = దిగుమతులకు తిరిగి వెళ్ళండి
 
@@ -3367,6 +3375,24 @@ journal.window.import.response.apple.journal.heic.skipped = { $quantity ->
 }
 
 journal.window.import.response.error.a.required.field.is.missing = తప్పనిసరి ఫీల్డ్ లేదు.
+
+journal.window.import.response.error.add.already.there = ఆ { $slot1 } లోని చిత్రాలు ఇప్పటికే చేర్చబడ్డాయి.
+
+journal.window.import.response.error.add.encrypted.chats = ఆ { $slot1 } లో విడిగా డౌన్‌లోడ్ చేసిన మీ ఎన్‌క్రిప్ట్ చేసిన చాట్‌లు ఉన్నాయి. ఆ చాట్‌లను ఇంకా దిగుమతి చేయలేము.
+
+journal.window.import.response.error.add.holds.records = ఆ { $slot1 } లో పోస్ట్‌లు, చాట్‌లు లేదా ఇతర కార్యకలాపాలు ఉన్నాయి, కాబట్టి దాన్ని విడిగా దిగుమతి చేయాలి. అందులో ఈ దిగుమతికి సంబంధించిన చిత్రాలు ఉంటే, వాటిని చేర్చలేము.
+
+journal.window.import.response.error.add.no.space = ఆ { $slot1 } ను చేర్చడానికి మీ జర్నల్ నడిచే కంప్యూటర్‌లో సరిపడా ఖాళీ లేదు. కొంత ఖాళీ చేసి, దాన్ని మళ్ళీ చేర్చండి.
+
+journal.window.import.response.error.add.none.wanted = ఆ { $slot1 } లోని చిత్రాలు ఏవీ మీరు దిగుమతి చేయడానికి ఎంచుకున్న పోస్ట్‌లు, చాట్‌లకు సంబంధించినవి కావు.
+
+journal.window.import.response.error.add.not.waiting = ఈ దిగుమతిని వేరే చోట ప్రారంభించారు, తీసివేశారు లేదా మార్చారు, కాబట్టి ఆ { $slot1 } చేర్చబడలేదు. ప్రస్తుత స్థితిని చూడటానికి మీ దిగుమతులకు తిరిగి వెళ్లండి.
+
+journal.window.import.response.error.add.several.folders = ఆ { $slot1 } లో ఒకటి కంటే ఎక్కువ డౌన్‌లోడ్‌లు ఉన్నాయి, కాబట్టి ఏదీ చేర్చలేదు. ప్రతి { $slot1 } ను { $slot2 } మీకు ఇచ్చినట్లుగానే చేర్చండి.
+
+journal.window.import.response.error.add.too.large = ఆ { $slot1 } ను చేరిస్తే దిగుమతి చేయాల్సిన డేటా పరిమాణం మరీ ఎక్కువవుతుంది. ఇక్కడ తేదీల పరిధిని తగ్గించి ఆ { $slot1 } ను మళ్ళీ చేర్చండి, లేదా ఇక్కడ ఉన్న వాటితోనే దిగుమతి ప్రారంభించండి.
+
+journal.window.import.response.error.add.unreadable = ఆ { $slot1 } ను లేదా దానిలోని అవసరమైన చిత్రాలను చదవలేకపోయాము. దాన్ని మళ్ళీ డౌన్‌లోడ్ చేసి, ఇక్కడ చేర్చండి.
 
 journal.window.import.response.error.could.not.read.progress = దిగుమతి ప్రోగ్రెస్ చదవలేకపోయింది
 

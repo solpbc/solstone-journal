@@ -7198,8 +7198,16 @@ function shouldUseResumableWebUpload(file) {
   );
 }
 
+// A ZIP the journal looked at and would not add. Its upload is already gone.
+function refusedToAdd(body) {
+  return String(body?.reason_code || '').startsWith('add_');
+}
+
 function resumableUploadError(status, body, fileSize) {
   const code = body?.reason_code || '';
+  if (refusedToAdd(body)) {
+    return new Error(importErrorMessage(body, window.JournalI18n.render('journal.window.import.window.explanation.failed.to.save.import')));
+  }
   if (status === 507 || code === 'insufficient_journal_space') {
     return new Error(transferCopy('error.no.space', [['total', formatTransferSize(fileSize)]]));
   }
@@ -7440,8 +7448,10 @@ async function uploadBrowserFileResumable(file, options = {}) {
   };
   localBrowserUploads.set(clientItemId, ctlRecord);
 
-  const statusNode = document.getElementById(options.statusId || 'importUploadStatus')
-    || document.getElementById('importDropStatus');
+  // A caller that takes the progress shows it itself.
+  const statusNode = options.onProgress ? null
+    : document.getElementById(options.statusId || 'importUploadStatus')
+      || document.getElementById('importDropStatus');
   pendingFileUploads += 1;
   if (statusNode) {
     statusNode.textContent = window.JournalI18n.render('journal.window.import.visible.text.uploading.your.file.keep.this.page');
@@ -7462,6 +7472,7 @@ async function uploadBrowserFileResumable(file, options = {}) {
     });
     renderTransferStrip();
     renderHandoffTray();
+    options.onProgress?.(phase, sent, file.size);
   };
 
   try {
@@ -7521,6 +7532,7 @@ async function uploadBrowserFileResumable(file, options = {}) {
       if (submission) createPayload.sha256 = submission.digest;
       if (options.sourceHint) createPayload.source_hint = options.sourceHint;
       if (options.setting) createPayload.setting = options.setting;
+      if (options.addsTo) createPayload.adds_to = options.addsTo;
 
       const createResp = await importWrite('/app/import/api/uploads', {
         method: 'POST',
@@ -7533,6 +7545,10 @@ async function uploadBrowserFileResumable(file, options = {}) {
         if (submission) {
           clearLocalResumeByClientItem(clientItemId);
           throw new Error(window.JournalI18n.render('journal.window.import.response.error.that.file.is.too.large.to'));
+        }
+        // Saved in one request, it would become an import of its own.
+        if (options.addsTo) {
+          throw new Error(window.JournalI18n.render('journal.window.import.window.explanation.failed.to.save.import'));
         }
         // Unprobed older-journal fallback to single-request /save.
         const fd = new FormData();
@@ -7718,6 +7734,7 @@ async function uploadBrowserFileResumable(file, options = {}) {
     updateLocalStrip(uploadId, file.size, 'checking');
     const finalSha256 = submission?.digest || hasher.finalizeHex();
     let commitResp = null;
+    let unanswered = false;
     for (let attempt = 0; attempt < 4; attempt += 1) {
       // One that was sent may be in, so that is looked for instead.
       if (attempt && !still()) break;
@@ -7737,11 +7754,13 @@ async function uploadBrowserFileResumable(file, options = {}) {
         if (ctlRecord.cancelled) throw { cancelled: true };
         if (ctx.disposed) return never();
         commitResp = null;
+        unanswered = true;
         if (attempt === 3) break;
         await sleepAbortable(RESUMABLE_RETRY_MS[attempt], abortCtl.signal);
         continue;
       }
       if ((commitResp.status === 502 || commitResp.status === 503 || commitResp.status === 504) && attempt < 3) {
+        unanswered = true;
         await sleepAbortable(RESUMABLE_RETRY_MS[attempt], abortCtl.signal);
         continue;
       }
@@ -7752,13 +7771,22 @@ async function uploadBrowserFileResumable(file, options = {}) {
       // The upload may be in all the same: a reply that was lost, or a commit
       // whose upload is gone because an earlier one went through.
       await pinEntered();
-      const saved = commitResp?.status === 422 ? null : await savedUpload(clientItemId).catch(() => null);
+      const refused = refusedToAdd(commitData);
+      const saved = commitResp?.status === 422 || refused ? null : await savedUpload(clientItemId).catch(() => null);
       if (ctlRecord.cancelled) throw { cancelled: true };
       if (!saved) {
-        if (commitResp?.status === 422 || commitResp?.status === 404) {
+        if (commitResp?.status === 422 || commitResp?.status === 404 || refused) {
           clearLocalResumeByClientItem(clientItemId);
         }
-        if (!commitResp || commitResp.ok) throw new Error(window.SolWrites.unsettledText('unconfirmed'));
+        if (refused) {
+          transferStripItems.delete(clientItemId);
+          renderTransferStrip();
+          renderHandoffTray();
+        }
+        // Gone after a commit without an answer: that one may have gone through.
+        if (!commitResp || commitResp.ok || (unanswered && commitResp.status === 404)) {
+          throw new Error(window.SolWrites.unsettledText('unconfirmed'));
+        }
         throw resumableUploadError(commitResp.status, commitData || {}, file.size);
       }
       commitResp = { ok: true, status: 200 };
@@ -9567,9 +9595,31 @@ const detailBodyFacetApi = {
   answer: answerBodyFacet,
 };
 
-function navigateAfterDiscard() {
+function leaveDetailFor(path) {
   stopDetailPoll();
-  importMove('/app/import/');
+  importMove(path);
+}
+
+function navigateAfterDiscard() {
+  leaveDetailFor('/app/import/');
+}
+
+// Adds one more ZIP of a split export to an import waiting for review. The
+// journal answers with the import that takes its place.
+async function addZipToWaitingImport(file, importId, onProgress) {
+  const { data } = await uploadBrowserFileResumable(file, {
+    addsTo: importId,
+    sourceHint: 'facebook',
+    onProgress: (phase, sent, total) => onProgress(phase === 'checking' ? '' : transferCopy('detail.progress', [
+      ['filename', file.name], ['sent', formatTransferSize(sent)], ['total', formatTransferSize(total)],
+      ['percent', String(total > 0 ? Math.min(100, Math.floor((sent / total) * 100)) : 0)],
+    ])),
+  });
+  const next = String(data?.timestamp || data?.import_id || '');
+  if (!/^[0-9]{8}_[0-9]{6}$/.test(next)) {
+    throw new Error(window.JournalI18n.render('journal.window.import.window.explanation.failed.to.save.import'));
+  }
+  return next;
 }
 
 function loadImportDetail(keepSavedStart = false) {
@@ -9594,6 +9644,10 @@ function loadImportDetail(keepSavedStart = false) {
         saves: { meta: saveImportMeta, start: startSavedImport, discard: discardStagedImport },
         bodyFacet: typeof detailBodyFacetApi !== 'undefined' ? detailBodyFacetApi : null,
         onDiscard: typeof navigateAfterDiscard === 'function' ? navigateAfterDiscard : null,
+        addZip: typeof addZipToWaitingImport === 'function' ? {
+          add: addZipToWaitingImport,
+          show: next => leaveDetailFor(`/app/import/${encodeURIComponent(next)}`),
+        } : null,
         autoPreview: true,
       });
       window.ImportDetail.mountBodyPinOffer?.(overview, data);

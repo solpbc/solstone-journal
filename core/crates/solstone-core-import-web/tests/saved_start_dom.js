@@ -305,6 +305,7 @@ module.exports = async function savedStartCases(crateDir) {
           if (this._html.includes('data-saved-start-status')) {
             this.children.set('data-saved-start-status', makeEl('p'));
             this.children.set('data-saved-start-preview', makeEl('div'));
+            this.children.set('data-saved-start-add', makeEl('div'));
             this.children.set('data-saved-start-options', makeEl('div'));
             this.children.set('data-saved-start-originals', makeEl('div'));
             this.children.set('data-saved-start-actions', makeEl('div'));
@@ -314,6 +315,12 @@ module.exports = async function savedStartCases(crateDir) {
           if (this._html.includes('data-saved-start-action')) {
             this.children.set('data-saved-start-action', makeEl('button'));
             this.children.set('data-saved-start-discard-trigger', makeEl('button'));
+          }
+          if (this._html.includes('data-add-zip-file')) {
+            for (const [part, tag] of [['', 'button'], ['-file', 'input'], ['-status', 'p'], ['-error', 'p']]) {
+              this.children.set(`data-add-zip${part}`, makeEl(tag));
+            }
+            this.children.get('data-add-zip-file').click = function click() { this.opened = (this.opened || 0) + 1; };
           }
           if (this._html.includes('data-discard-cancel')) {
             this.children.set('data-discard-cancel', makeEl('button'));
@@ -451,6 +458,83 @@ module.exports = async function savedStartCases(crateDir) {
     await choice.onchange();
     assert.doesNotMatch(h.q('data-saved-start-preview').innerHTML, /nothing new/);
     assert.strictEqual(action().getAttribute('data-held'), 'false');
+    cases += 1;
+  }
+
+  // While pictures the review names could be in another ZIP, it can be added here.
+  {
+    const file = () => {
+      const data = saved();
+      Object.assign(data.import_json, { source_hint: 'facebook', confirmation_required: true });
+      data.import_json.preview = { token: 'waiting', size: {
+        schema: 'solstone.import.size.v1', ready: true, entries: 4, days: 2, recordings: 0, estimated_thoughts: 0,
+        plan_digest: 'words', review_lines: [], bulk_choices: [], bulk_elsewhere: 7 } };
+      return data;
+    };
+    let finish;
+    const adds = [];
+    const shown = [];
+    const addZip = {
+      add: (zip, id, onProgress) => new Promise((resolve, reject) => {
+        adds.push({ zip, id });
+        finish = { resolve, reject, onProgress };
+      }),
+      show: next => shown.push(next),
+    };
+    const h = richHarness(async () => ({ import_id: saved().timestamp }));
+    h.render(file(), { addZip });
+    const start = () => h.q('data-saved-start-action');
+    const button = h.q('data-add-zip');
+    const picker = h.q('data-add-zip-file');
+    button.onclick();
+    assert.strictEqual(picker.opened, 1);
+    picker.files = [];
+    picker.onchange();
+    assert.strictEqual(adds.length, 0, 'closing the picker adds nothing');
+
+    // Refused: the reason shows, the review is as it was, and another can be tried.
+    const pick = name => { picker.files = [{ name }]; return picker.onchange(); };
+    let done = pick('two.zip');
+    assert.deepStrictEqual(adds, [{ zip: { name: 'two.zip' }, id: saved().timestamp }]);
+    assert.strictEqual(button.getAttribute('aria-disabled'), 'true');
+    assert.strictEqual(start().getAttribute('aria-disabled'), 'true');
+    await start().onclick();
+    button.onclick();
+    assert.strictEqual(picker.opened, 1, 'one ZIP at a time');
+    assert.ok(!h.calls.some(c => c.url.endsWith('/start')), 'nothing starts while a ZIP is being added');
+    finish.onProgress('two.zip, 50%');
+    assert.strictEqual(h.q('data-add-zip-status').textContent, 'two.zip, 50%');
+    finish.onProgress('');
+    assert.notStrictEqual(h.q('data-add-zip-status').textContent, '');
+    finish.reject(new Error('not that one'));
+    await done;
+    assert.strictEqual(h.q('data-add-zip-error').textContent, 'not that one');
+    assert.strictEqual(h.q('data-add-zip-status').textContent, '');
+    assert.strictEqual(h.q('data-add-zip'), button, 'the button keeps its place');
+    assert.strictEqual(start().getAttribute('aria-disabled'), 'false');
+    assert.strictEqual(shown.length, 0);
+
+    done = pick('three.zip');
+    assert.strictEqual(h.q('data-add-zip-error').textContent, '');
+    finish.resolve('20261029_120500');
+    await done;
+    assert.deepStrictEqual(shown, ['20261029_120500'], 'the page moves to the import that takes its place');
+
+    // The import that took its place says what came with the ZIP. With nothing left to find, no button.
+    const next = file();
+    next.import_json.replaces = saved().timestamp;
+    delete next.import_json.preview.size.bulk_elsewhere;
+    const after = richHarness(async () => ready);
+    after.render(next, { addZip });
+    assert.ok(!after.q('data-add-zip'));
+    assert.match(after.q('data-saved-start-preview').innerHTML, /you added a ZIP of pictures to this import/);
+
+    // No other source offers it.
+    const other = file();
+    other.import_json.source_hint = 'google_takeout';
+    const plain = richHarness(async () => ready);
+    plain.render(other, { addZip });
+    assert.ok(!plain.q('data-add-zip'));
     cases += 1;
   }
 

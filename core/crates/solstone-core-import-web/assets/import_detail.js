@@ -125,6 +125,10 @@
     context_label: window.JournalI18n.render('journal.window.import.ox.detail.context.label'),
     context_hint: window.JournalI18n.render('journal.window.import.ox.detail.context.hint'),
     expiry_note: window.JournalI18n.render('journal.window.import.ox.detail.expiry.note'),
+    add_zip: window.JournalI18n.render('journal.window.import.ox.detail.add.zip.button'),
+    add_zip_hint: window.JournalI18n.render('journal.window.import.ox.detail.add.zip.hint'),
+    added_zip: window.JournalI18n.render('journal.window.import.ox.detail.add.zip.done'),
+    adding_zip: window.JournalI18n.render('journal.window.import.ox.detail.add.zip.adding'),
     discard_button: window.JournalI18n.render('journal.window.import.ox.detail.discard.button'),
     discard_title: window.JournalI18n.render('journal.window.import.ox.detail.discard.title'),
     discard_body: window.JournalI18n.render('journal.window.import.ox.detail.discard.body'),
@@ -1096,6 +1100,7 @@
         && c.options.some(o => o.value === c.selected))))) throw new Error('invalid choices');
       return {
         kind: 'bulk', ready: (size.ready ?? (size.entries > 0 || size.recordings > 0)) === true && space?.fits !== false,
+        elsewhere: Number.isSafeInteger(size.bulk_elsewhere) ? size.bulk_elsewhere : 0,
         choices, summary, extraLines: [...(size.review_lines || []).filter(line => typeof line === 'string'),
           ...(replyOrSize.backfill_paused && size.estimated_thoughts > 0 ? [window.JournalI18n.render('journal.window.import.bulk.paused', [])] : [])],
         spaceFits: space?.fits !== false, spaceLine: space?.fits === false ? strings.space_insufficient : '',
@@ -1199,6 +1204,7 @@
     const saves = options?.saves || null;
     const onDiscard = typeof options?.onDiscard === 'function' ? options.onDiscard : null;
     const autoPreview = options?.autoPreview !== false;
+    const addZip = typeof options?.addZip?.add === 'function' ? options.addZip : null;
 
     let flow = savedFlows.get(id);
     const binding = savedBinding(data);
@@ -1213,6 +1219,7 @@
         notebookDraft: String(data?.import_json?.notebook || ''),
         metaRevision: 0,
         lastPreviewHtml: '', lastOptionsHtml: '', lastDiscardHtml: '',
+        adding: false, addStatus: '', addError: '',
       };
       savedFlows.set(id, flow);
     } else if (flow.binding !== binding || (!savedEligible(data) && ['idle', 'ready', 'previewing', 'failed'].includes(flow.phase))) {
@@ -1278,12 +1285,71 @@
       if (p.extraLines && p.extraLines.length) {
         html += p.extraLines.map(line => `<p class="import-preview-extra">${escapeHtml(line)}</p>`).join('');
       }
+      if (flow.data.import_json?.replaces) html += `<p class="import-preview-extra">${escapeHtml(strings.added_zip)}</p>`;
       if (p.spaceLine) {
         html += p.spaceFits
           ? `<p class="import-preview-space">${escapeHtml(p.spaceLine)}</p>`
           : `<div class="import-preview-space-warn" role="alert">${escapeHtml(p.spaceLine)}</div>`;
       }
       return html;
+    }
+
+    // Offered while a picture the review names could be in another ZIP of the
+    // same export. The parts are drawn once, so focus stays on the button.
+    function renderAddBox() {
+      const box = querySlot('[data-saved-start-add]');
+      if (!box || typeof box.querySelector !== 'function') return;
+      const offered = Boolean(addZip) && hint === 'facebook' && savedEligible(flow.data)
+        && flow.phase !== 'unknown' && (flow.adding || flow.addError || flow.preview?.elsewhere > 0);
+      if (!offered) {
+        if (flow.addDrawn) box.innerHTML = '';
+        flow.addDrawn = false;
+        return;
+      }
+      if (!flow.addDrawn) {
+        box.innerHTML = '<div class="import-option-group">'
+          + `<p class="import-field-hint" id="addZipHint">${escapeHtml(strings.add_zip_hint)}</p>`
+          + '<div class="import-action-row">'
+          + `<button type="button" class="import-secondary-btn" data-add-zip aria-describedby="addZipHint">${escapeHtml(strings.add_zip)}</button>`
+          + '<input type="file" accept=".zip,application/zip" hidden data-add-zip-file></div>'
+          + '<p role="status" aria-live="polite" class="import-field-hint" data-add-zip-status></p>'
+          + '<p role="alert" class="import-discard-error" data-add-zip-error></p></div>';
+        flow.addDrawn = true;
+        const picker = box.querySelector('[data-add-zip-file]');
+        box.querySelector('[data-add-zip]').onclick = () => {
+          if (!flow.inFlight && !flow.adding) picker.click();
+        };
+        picker.onchange = () => {
+          const file = picker.files?.[0];
+          picker.value = '';
+          if (file) return addAnother(file);
+        };
+      }
+      writeAttr(box.querySelector('[data-add-zip]'), 'aria-disabled', String(flow.adding || flow.inFlight));
+      writeText(box.querySelector('[data-add-zip-status]'), flow.addStatus);
+      writeText(box.querySelector('[data-add-zip-error]'), flow.addError);
+    }
+
+    async function addAnother(file) {
+      if (!current() || flow.adding || flow.inFlight || !savedEligible(flow.data)) return;
+      flow.adding = true;
+      flow.addError = '';
+      flow.addStatus = strings.adding_zip;
+      draw();
+      try {
+        const next = await addZip.add(file, id, progress => {
+          flow.addStatus = progress || strings.adding_zip;
+          if (current()) renderAddBox();
+        });
+        savedFlows.delete(id);
+        if (flow.root.isConnected !== false) addZip.show(next);
+      } catch (err) {
+        flow.addError = err?.cancelled ? '' : (err?.message || strings.preview_failed);
+      } finally {
+        flow.adding = false;
+        flow.addStatus = '';
+        draw();
+      }
     }
 
     function renderOptionsBox() {
@@ -1643,7 +1709,7 @@
       if (!current()) return;
       const focused = restoreFocus || document.activeElement === flow.slot.querySelector('[data-saved-start-action]');
       restoreFocus = false;
-      const busy = flow.inFlight || ['previewing', 'starting', 'checking'].includes(flow.phase);
+      const busy = flow.inFlight || flow.adding || ['previewing', 'starting', 'checking'].includes(flow.phase);
       const unknown = flow.phase === 'unknown';
       if (!savedEligible(flow.data) && !unknown && !busy) {
         flow.slot.innerHTML = '';
@@ -1673,9 +1739,11 @@
         flow.lastPreviewHtml = '';
         flow.lastOptionsHtml = '';
         flow.lastDiscardHtml = '';
+        flow.addDrawn = false;
         flow.slot.innerHTML = '<section class="import-saved-start">'
           + '<p role="status" aria-live="polite" data-saved-start-status></p>'
           + '<div data-saved-start-preview></div>'
+          + '<div data-saved-start-add></div>'
           + '<div data-saved-start-options></div>'
           + '<div data-saved-start-originals></div>'
           + '<div class="import-action-row" data-saved-start-actions></div>'
@@ -1712,7 +1780,9 @@
 
       const statusText = flow.phase === 'previewing'
         ? checkingText
-        : busy
+        : flow.adding
+          ? ''
+          : busy
           ? label
           : (flow.preview?.kind === 'bulk' || flow.preview?.stats?.length ? '' : flow.summary);
       writeText(flow.slot.querySelector('[data-saved-start-status]'), statusText);
@@ -1724,6 +1794,7 @@
           previewEl.innerHTML = nextPreview;
         }
       }
+      renderAddBox();
       renderOptionsBox();
       renderDiscardBox();
       writeText(flow.slot.querySelector('[data-saved-start-error]'), flow.error);
@@ -1783,7 +1854,7 @@
 
     async function act(button) {
       if (!current() || flow.slot.querySelector('[data-saved-start-action]') !== button
-          || flow.inFlight || ['previewing', 'starting', 'checking'].includes(flow.phase)) return;
+          || flow.inFlight || flow.adding || ['previewing', 'starting', 'checking'].includes(flow.phase)) return;
       if (flow.phase === 'unknown') {
         flow.phase = 'checking';
         draw();

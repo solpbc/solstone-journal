@@ -30,7 +30,9 @@ use solstone_core_journal_config_write::{
     mutate_journal_config_at_root_interlocked,
 };
 use solstone_core_journal_io::{JournalRoot, ObjectIdentity};
-use solstone_core_local::endpoint::{LocalEndpointResolution, resolve_local_endpoint};
+use solstone_core_local::endpoint::{
+    LocalEndpointResolution, confidential_provisioned, endpoint_configured, resolve_local_endpoint,
+};
 use solstone_core_system::stt_backend_choice::{
     SttRuntimeKind, configured_stt_backend, stt_host_policy,
 };
@@ -1261,31 +1263,10 @@ pub fn resolve_provider_update_with<M: crate::chatgpt::ChatGptModelSource>(
     }
     let config = read_config(journal)
         .map_err(|error| ProviderRequestError::ConfigUnreadable(error.to_string()))?;
-    let endpoint_configured = config
-        .get("providers")
-        .and_then(Value::as_object)
-        .and_then(|providers| providers.get("local"))
-        .and_then(Value::as_object)
-        .is_some_and(|local| {
-            local
-                .get("endpoint_url")
-                .and_then(Value::as_str)
-                .is_some_and(|value| !value.trim().is_empty())
-                && local
-                    .get("served_model_id")
-                    .and_then(Value::as_str)
-                    .is_some_and(|value| !value.trim().is_empty())
-        });
-    // `services.confidential` existing means confidential is PROVISIONED,
-    // independent of whether it is the currently active lane -- this is
-    // the retired Python implementation's exact provisioned-state check, not
-    // its active-lane check. The activation flow can still reject after this
+    let endpoint_configured = endpoint_configured(&config);
+    // Provisioned, not active. The activation flow can still reject after this
     // resolver approves.
-    let confidential_provisioned = config
-        .get("services")
-        .and_then(Value::as_object)
-        .and_then(|services| services.get("confidential"))
-        .is_some_and(Value::is_object);
+    let confidential_provisioned = confidential_provisioned(&config);
     let provider = match lane {
         "confidential" if confidential_provisioned => "local".to_owned(),
         "confidential" => {
@@ -1344,13 +1325,7 @@ pub fn resolve_provider_update_with<M: crate::chatgpt::ChatGptModelSource>(
                     });
                 }
             }
-            Err(err) => {
-                let (reason_code, detail) = map_credential_error_to_reason(err);
-                return Err(ProviderRequestError::Reason {
-                    reason_code,
-                    detail,
-                });
-            }
+            Err(err) => return Err(chatgpt_refusal(err)),
         }
     }
     let model = match request.get("model") {
@@ -1433,13 +1408,7 @@ pub fn resolve_provider_update_with<M: crate::chatgpt::ChatGptModelSource>(
     if let ("byo", "chatgpt", Some(chosen_model)) = (lane, provider.as_str(), &model) {
         let models = match model_source.list(journal) {
             Ok(models) => models,
-            Err(err) => {
-                let (reason_code, detail) = map_credential_error_to_reason(err);
-                return Err(ProviderRequestError::Reason {
-                    reason_code,
-                    detail,
-                });
-            }
+            Err(err) => return Err(chatgpt_refusal(err)),
         };
         if !models.iter().any(|m| m.slug == *chosen_model) {
             return Err(ProviderRequestError::Reason {
@@ -1456,51 +1425,26 @@ pub fn resolve_provider_update_with<M: crate::chatgpt::ChatGptModelSource>(
     })
 }
 
-fn map_credential_error_to_reason(
-    err: solstone_core_chatgpt_auth::CredentialError,
-) -> (&'static str, String) {
-    match err {
-        solstone_core_chatgpt_auth::CredentialError::SignInRequired => {
-            ("chatgpt_sign_in_required", err.to_string())
-        }
-        solstone_core_chatgpt_auth::CredentialError::NotEligible => {
-            ("chatgpt_not_eligible", err.to_string())
-        }
-        solstone_core_chatgpt_auth::CredentialError::Network => {
-            ("network_unreachable", err.to_string())
-        }
-        solstone_core_chatgpt_auth::CredentialError::Unavailable => {
-            ("provider_unavailable", err.to_string())
-        }
-        solstone_core_chatgpt_auth::CredentialError::Busy => {
-            ("pipeline_unavailable", "Busy".to_owned())
-        }
-        solstone_core_chatgpt_auth::CredentialError::Io(kind) => ("pipeline_unavailable", kind),
-        solstone_core_chatgpt_auth::CredentialError::GrantNotSaved => {
-            ("pipeline_unavailable", "GrantNotSaved".to_owned())
-        }
-        solstone_core_chatgpt_auth::CredentialError::Storage(_) => {
-            ("pipeline_unavailable", err.to_string())
-        }
-        solstone_core_chatgpt_auth::CredentialError::Refused(ref maybe_code) => {
-            if let Some(code) = maybe_code {
-                let norm = code.replace("_v2_", "_").replace("_v2", "");
-                let reason_code = match norm.as_str() {
-                    "subscription_sharing_invalid_user" => "chatgpt_sign_in_required",
-                    "subscription_sharing_user_not_eligible"
-                    | "subscription_sharing_client_not_enabled"
-                    | "subscription_sharing_unsupported_capability" => "chatgpt_not_eligible",
-                    "usage_limit_reached" | "rate_limit_exceeded" => "chatgpt_usage_limit",
-                    _ => "provider_response_invalid",
-                };
-                (reason_code, code.clone())
-            } else {
-                ("provider_response_invalid", err.to_string())
-            }
-        }
-        solstone_core_chatgpt_auth::CredentialError::Malformed(field) => {
-            ("provider_response_invalid", field.unwrap_or_default())
-        }
+fn chatgpt_refusal(err: solstone_core_chatgpt_auth::CredentialError) -> ProviderRequestError {
+    use solstone_core_chatgpt_auth::CredentialError;
+
+    let reason_code = err.generate_reason_code();
+    let detail = match err {
+        CredentialError::SignInRequired
+        | CredentialError::NotEligible
+        | CredentialError::Network
+        | CredentialError::Unavailable
+        | CredentialError::Storage(_)
+        | CredentialError::Refused(None) => err.to_string(),
+        CredentialError::Busy => "Busy".to_owned(),
+        CredentialError::GrantNotSaved => "GrantNotSaved".to_owned(),
+        CredentialError::Io(kind) => kind,
+        CredentialError::Refused(Some(code)) => code,
+        CredentialError::Malformed(field) => field.unwrap_or_default(),
+    };
+    ProviderRequestError::Reason {
+        reason_code,
+        detail,
     }
 }
 
@@ -4390,6 +4334,133 @@ mod tests {
             "save your own endpoint first.",
         );
         let _ = fs::remove_dir_all(journal);
+    }
+
+    #[test]
+    fn resolve_reads_a_saved_endpoint_and_confidential_processing_separately() {
+        let endpoint =
+            json!({"endpoint_url": "http://127.0.0.1:1/v1", "served_model_id": "served-model"});
+        let turn_off =
+            "turn off confidential processing first, then switch to the bundled local model.";
+        let byo_local = request_map(&[("provider", json!("local"))]);
+
+        // Both are saved. Each lane answers from the fact it depends on.
+        let both = temporary_journal(
+            "resolve-both-saved",
+            json!({"providers": {"local": endpoint}, "services": {"confidential": {}}}),
+        );
+        assert_invalid_state(
+            resolve_provider_update(&both, "local", &Map::new()),
+            turn_off,
+        );
+        for (lane, request) in [("confidential", &Map::new()), ("byo", &byo_local)] {
+            let update = resolve_provider_update(&both, lane, request).expect(lane);
+            assert_eq!(update.lane, lane);
+            assert_eq!(update.provider, "local");
+        }
+
+        // An empty object still means confidential processing is set up, and a
+        // blank address is not an endpoint.
+        let confidential = temporary_journal(
+            "resolve-empty-confidential",
+            json!({
+                "providers": {"local": {"endpoint_url": "  ", "served_model_id": "served-model"}},
+                "services": {"confidential": {}},
+            }),
+        );
+        assert_invalid_state(
+            resolve_provider_update(&confidential, "local", &Map::new()),
+            turn_off,
+        );
+        assert_invalid_state(
+            resolve_provider_update(&confidential, "byo", &byo_local),
+            "save your own endpoint first.",
+        );
+
+        // An endpoint counts while another provider is active.
+        let inactive = temporary_journal(
+            "resolve-inactive-endpoint",
+            json!({"providers": {
+                "active": {"provider": "anthropic", "model": "m"},
+                "local": endpoint,
+            }}),
+        );
+        assert_invalid_state(
+            resolve_provider_update(&inactive, "local", &Map::new()),
+            "clear your own endpoint first to run the bundled local model.",
+        );
+        assert_invalid_state(
+            resolve_provider_update(&inactive, "confidential", &Map::new()),
+            "confidential processing isn't on yet. turn it on first.",
+        );
+        for journal in [both, confidential, inactive] {
+            let _ = fs::remove_dir_all(journal);
+        }
+    }
+
+    #[test]
+    fn a_chatgpt_refusal_gives_the_shared_reason_and_its_own_detail() {
+        use solstone_core_chatgpt_auth::CredentialError;
+
+        // `None` is the error's own text.
+        for (error, reason_code, detail) in [
+            (
+                CredentialError::SignInRequired,
+                "chatgpt_sign_in_required",
+                None,
+            ),
+            (CredentialError::NotEligible, "chatgpt_not_eligible", None),
+            (CredentialError::Network, "network_unreachable", None),
+            (CredentialError::Unavailable, "provider_unavailable", None),
+            (CredentialError::Busy, "pipeline_unavailable", Some("Busy")),
+            (
+                CredentialError::Io("PermissionDenied".into()),
+                "pipeline_unavailable",
+                Some("PermissionDenied"),
+            ),
+            (
+                CredentialError::GrantNotSaved,
+                "pipeline_unavailable",
+                Some("GrantNotSaved"),
+            ),
+            (
+                CredentialError::Storage("/test/path".into()),
+                "pipeline_unavailable",
+                None,
+            ),
+            (
+                CredentialError::Refused(Some("usage_limit_reached_v2".into())),
+                "chatgpt_usage_limit",
+                Some("usage_limit_reached_v2"),
+            ),
+            (
+                CredentialError::Refused(None),
+                "provider_response_invalid",
+                None,
+            ),
+            (
+                CredentialError::Malformed(Some("models".into())),
+                "provider_response_invalid",
+                Some("models"),
+            ),
+            (
+                CredentialError::Malformed(None),
+                "provider_response_invalid",
+                Some(""),
+            ),
+        ] {
+            let expected = (
+                reason_code,
+                detail.map_or_else(|| error.to_string(), str::to_owned),
+            );
+            match super::chatgpt_refusal(error.clone()) {
+                super::ProviderRequestError::Reason {
+                    reason_code,
+                    detail,
+                } => assert_eq!((reason_code, detail), expected, "{error:?}"),
+                other => panic!("expected a reason, got {other:?}"),
+            }
+        }
     }
 
     #[test]

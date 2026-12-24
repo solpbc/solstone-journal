@@ -180,6 +180,9 @@ fn real_restic_preserves_owner_names_and_excludes_operational_secrets() {
         // A Strava or Apple Health card's download isn't kept, so no snapshot holds it.
         "imports/20261118_120000/export [1].zip",
         "imports/20261118_120002/export.zip",
+        // Nor what a stop left of a discarded import.
+        "imports/20261118_120003/export.zip",
+        "imports/20261118_120003/.import.json.discarded",
     ];
     for name in kept.iter().chain(&omitted) {
         let path = root.join(name);

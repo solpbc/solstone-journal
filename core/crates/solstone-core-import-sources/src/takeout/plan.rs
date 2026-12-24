@@ -53,6 +53,8 @@ pub struct ProductPlan {
     /// Pictures come in as photos of their own: each keeps its file, and one no
     /// model could describe yet is described later instead of stopping the import.
     pub photos: bool,
+    /// Pictures that another ZIP of the same export could still bring in.
+    pub elsewhere: usize,
     /// The owner answered something worth keeping, even if nothing is added.
     pub settles: bool,
     pub ready: bool,
@@ -76,6 +78,7 @@ impl ProductPlan {
             asides: Vec::new(),
             thoughts: 0,
             photos: false,
+            elsewhere: 0,
             settles: false,
             ready: true,
         }

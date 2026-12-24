@@ -145,10 +145,15 @@ pub fn classify_schema_reply(response: Result<GenerateResponse, ClientError>) ->
                 Some(index) => &generated.text[index + "</think>".len()..],
                 None => generated.text.as_str(),
             };
-            let followed = serde_json::from_str::<serde_json::Value>(text.trim())
-                .ok()
-                .and_then(|value| value.get("ok").map(serde_json::Value::is_boolean))
-                .unwrap_or(false);
+            // Exactly what `schema` asks for: `ok`, a boolean, and nothing else.
+            // The reply's own `schema_validation` can't stand in for this: it
+            // judges the raw text, reasoning included.
+            let followed =
+                serde_json::from_str::<serde_json::Map<String, serde_json::Value>>(text.trim())
+                    .is_ok_and(|reply| {
+                        reply.len() == 1
+                            && reply.get("ok").is_some_and(serde_json::Value::is_boolean)
+                    });
             if followed {
                 SchemaCheck::Followed
             } else {
@@ -238,6 +243,47 @@ mod tests {
         assert_eq!(
             classify_schema_reply(refused("provider_request_rejected")),
             SchemaCheck::NotFollowed
+        );
+    }
+
+    #[test]
+    fn only_the_exact_object_follows_the_schema() {
+        for text in [
+            "{\"ok\":true,\"extra\":1}",
+            "{\"ok\":false,\"extra\":null}",
+            "<think>hm</think>{\"reason\":\"asked\",\"ok\":true}",
+            "{}",
+            "{\"ok\":\"true\"}",
+            "{\"ok\":null}",
+            "[{\"ok\":true}]",
+            "true",
+            // Cut off, though the server says it finished.
+            "{\"ok\":true",
+            "",
+        ] {
+            let check = classify_schema_reply(generated(text, "stop"));
+            assert_eq!(check, SchemaCheck::NotFollowed, "{text}");
+            // It answered, so the image check has no say in it.
+            for image in [
+                ImageCheck::Read,
+                ImageCheck::NotRead,
+                ImageCheck::Unchecked {
+                    reason: CheckReason::Timeout,
+                },
+            ] {
+                assert_eq!(
+                    check.clone().settle(&image),
+                    SchemaCheck::NotFollowed,
+                    "{text}"
+                );
+            }
+        }
+        // Out of room is not an answer, whatever it had written by then.
+        assert_eq!(
+            classify_schema_reply(generated("{\"ok\":true,\"extra\":1}", "max_tokens")),
+            SchemaCheck::Unchecked {
+                reason: CheckReason::Unusable
+            }
         );
     }
 

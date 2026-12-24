@@ -244,7 +244,7 @@ impl Writer<'_> {
         for message in chat.messages.iter().chain(&chat.pictured) {
             if self.days.hold(message.at, self.zone) {
                 self.pictures.left += message.pictures.len();
-                self.pictures.found.add(message.lost);
+                self.pictures.found.add(message.lost.settled());
             }
         }
     }
@@ -351,12 +351,15 @@ impl Writer<'_> {
                 continue;
             }
             new_named += message.named();
-            self.pictures.found.add(message.lost);
             if taken(message.at) {
+                self.pictures.found.add(message.lost.settled());
                 self.pictures.already += message.pictures.len();
                 message.pictures.clear();
-            } else if !message.pictures.is_empty() {
-                landed.insert(message.at);
+            } else {
+                self.pictures.found.add(message.lost);
+                if !message.pictures.is_empty() {
+                    landed.insert(message.at);
+                }
             }
             let key = key(&message);
             *bound.counts.entry(key).or_default() += 1;
@@ -383,14 +386,18 @@ impl Writer<'_> {
             if !self.days.hold(message.at, self.zone) {
                 continue;
             }
-            self.pictures.found.add(message.lost);
             if taken(message.at) {
+                self.pictures.found.add(message.lost.settled());
                 self.pictures.already += message.pictures.len();
             } else if !known || worded.contains(&message.at) {
+                self.pictures.found.add(message.lost.settled());
                 self.pictures.left += message.pictures.len();
-            } else if !message.pictures.is_empty() {
-                landed.insert(message.at);
-                pictured.push(message.clone());
+            } else {
+                self.pictures.found.add(message.lost);
+                if !message.pictures.is_empty() {
+                    landed.insert(message.at);
+                    pictured.push(message.clone());
+                }
             }
         }
         bound.new.extend(pictured);

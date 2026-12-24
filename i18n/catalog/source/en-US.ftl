@@ -20815,6 +20815,24 @@ journal.window.import.response.error.that.delete.couldn.t.be.read = that delete 
 
 journal.window.import.response.error.that.file.is.too.large.to = that file is too large to bring in.
 
+journal.window.import.response.error.add.encrypted.chats = that { $slot1 } is the separate download of your encrypted chats, which can't be brought in yet.
+
+journal.window.import.response.error.add.not.waiting = that { $slot1 } wasn't added, because this import was started, discarded or changed somewhere else. go back to your imports to see what's there now.
+
+journal.window.import.response.error.add.no.space = there isn't enough free space on the computer your journal runs on to add that { $slot1 }. free up some space, then add it again.
+
+journal.window.import.response.error.add.too.large = with that { $slot1 }, this import would be too large. choose a shorter date range here and add that { $slot1 } again, or start with what's here.
+
+journal.window.import.response.error.add.several.folders = that { $slot1 } has more than one download in it, so nothing was added. add each { $slot1 } as { $slot2 } gave it to you.
+
+journal.window.import.response.error.add.unreadable = that { $slot1 }, or the pictures needed from it, couldn't be read. download it again, then add it here.
+
+journal.window.import.response.error.add.holds.records = that { $slot1 } has posts, chats or other activity in it, so it has to be its own import. any pictures in it that go with this import can't be added.
+
+journal.window.import.response.error.add.none.wanted = none of the pictures in that { $slot1 } go with the posts and chats you've chosen to bring in.
+
+journal.window.import.response.error.add.already.there = the pictures in that { $slot1 } are already added.
+
 journal.window.import.response.error.that.file.isn.t.available = that file isn't available.
 
 journal.window.import.response.error.that.import.couldn.t.be.moved = that import couldn't be moved, so nothing was deleted.
@@ -22857,6 +22875,14 @@ journal.window.import.ox.detail.context.hint = a short note about what this is, 
 journal.window.import.ox.detail.expiry.note = if you leave without starting, your journal removes the waiting copy after an hour.
 
 journal.window.import.ox.detail.discard.button = discard waiting copy
+
+journal.window.import.ox.detail.add.zip.done = you added a { $slot1 } of pictures to this import.
+
+journal.window.import.ox.detail.add.zip.adding = adding the pictures from that { $slot1 }…
+
+journal.window.import.ox.detail.add.zip.hint = { $slot2 } can split one export into several { $slot1 }s. add the ones with only pictures and videos here before you start the import.
+
+journal.window.import.ox.detail.add.zip.button = add another { $slot1 }
 
 journal.window.import.ox.detail.discard.title = discard this waiting copy?
 
@@ -29527,7 +29553,7 @@ journal.window.import.source.facebook.upload.prompt = choose the { $slot2 } from
 journal.window.import.guide.facebook.open = on { $slot1 }, open settings and look for the option to export your information. choose to export it to your device.
 journal.window.import.guide.facebook.format = choose { $slot1 } as the format and all time as the date range. they may be set to something else.
 journal.window.import.guide.facebook.download = { $slot1 } tells you when your files are ready. download them soon, because the links expire.
-journal.window.import.guide.facebook.several = if you get more than one { $slot1 }, import them one at a time.
+journal.window.import.guide.facebook.several = if you get more than one { $slot1 }, start with the one that has your posts or chats. you can add the ones with only pictures and videos to it before you start the import.
 journal.window.import.guide.facebook.left = your journal keeps small copies of the pictures on your posts, and of the ones in your chats if you choose. this import doesn't bring in videos, { $slot1 } voice messages or full-size pictures.
 journal.window.import.guide.facebook.encrypted = end-to-end encrypted { $slot1 } chats come in a separate download. this import can't bring in that { $slot2 }.
 journal.window.import.guide.facebook.sign.in = your journal doesn't keep the { $slot1 } after the import. the one you downloaded can hold a saved { $slot2 } sign-in, so delete it when you're done.

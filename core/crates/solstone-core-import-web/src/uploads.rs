@@ -28,16 +28,19 @@ use solstone_core_journal_io::{
     create_directory_with_mode, is_uuid_v4, mint_uuid_v4,
 };
 
+use solstone_core_import_sources::facebook::SOURCE as FACEBOOK;
+
 use crate::{
     AppState,
+    add_zip::{self, Addition, NotAdded},
     callosum::emit_importer_event,
     http::{error, json as json_response},
     lifecycle::{
-        APPLE_SOURCE, HEIC_REFUSAL_MESSAGE, STRAVA_SOURCE, VerifiedFileStageInput,
-        VerifiedSourceFile, allowlisted_device_noun, evernote_upload_refusal, imported_manifest,
-        is_heic_upload, names_a_held_source, now_ms, parse_and_validate_context, replay_summary,
-        safe_filename, stage_verified_upload_file, staged_by_client_item, staged_by_source_hash,
-        summary,
+        APPLE_SOURCE, HEIC_REFUSAL_MESSAGE, STRAVA_SOURCE, StagedCommitOutcome,
+        VerifiedFileStageInput, VerifiedSourceFile, allowlisted_device_noun,
+        evernote_upload_refusal, imported_manifest, is_heic_upload, names_a_held_source, now_ms,
+        parse_and_validate_context, replay_summary, safe_filename, stage_verified_upload_file,
+        staged_by_client_item, staged_by_source_hash, summary,
     },
     mobile_import_contract::{ImportErrorKind, ImportReasonCode, UploadReasonCode},
     multipart, save_stream, start_lock,
@@ -69,6 +72,10 @@ const MAX_CLIENT_BAG_BYTES: usize = 16 * 1024;
 pub const MAX_JSON_CONTROL_BYTES: usize = 64 * 1024;
 /// Minimum mtime age before `.save-tmp/` files not held by this process are swept as orphans.
 pub const SAVE_TMP_ORPHAN_MIN_AGE: Duration = Duration::from_secs(60 * 60);
+/// How long a folder an import is staged in must be untouched to be left over.
+const STAGE_ORPHAN_MIN_AGE: Duration = Duration::from_secs(24 * 60 * 60);
+/// The same for the folder of an import being discarded, which takes moments.
+const DISCARD_ORPHAN_MIN_AGE: Duration = Duration::from_secs(60 * 60);
 const PROGRESS_EVENT_THROTTLE: Duration = Duration::from_millis(500);
 const RECENT_COMMIT_RETENTION: Duration = Duration::from_secs(15 * 60);
 
@@ -286,6 +293,9 @@ struct UploadMeta {
     data: Value,
     #[serde(default)]
     context: Option<Map<String, Value>>,
+    /// The waiting import this ZIP is to be added to. It never becomes one itself.
+    #[serde(default)]
+    adds_to: Option<String>,
 }
 
 impl UploadMeta {
@@ -441,13 +451,21 @@ fn clear_progress_throttle(upload_id: &str) {
     }
 }
 
+/// How a finished commit answers when its first answer was lost on the way.
+#[derive(Clone)]
+enum RecentCommit {
+    /// The `client_item_id` its import carries.
+    Staged(String),
+    NotAdded(NotAdded),
+}
+
 type RecentCommitKey = (PathBuf, String);
-type RecentCommitEntry = (Instant, String);
+type RecentCommitEntry = (Instant, RecentCommit);
 type RecentCommitMap = HashMap<RecentCommitKey, RecentCommitEntry>;
 
 static RECENT_COMMITS: OnceLock<Mutex<RecentCommitMap>> = OnceLock::new();
 
-fn record_recent_commit(root: &Path, upload_id: &str, client_item_id: &str) {
+fn record_recent_commit(root: &Path, upload_id: &str, commit: RecentCommit) {
     let map = RECENT_COMMITS.get_or_init(|| Mutex::new(HashMap::new()));
     let mut guard = match map.lock() {
         Ok(guard) => guard,
@@ -455,13 +473,10 @@ fn record_recent_commit(root: &Path, upload_id: &str, client_item_id: &str) {
     };
     let now = Instant::now();
     guard.retain(|_, (recorded, _)| now.duration_since(*recorded) < RECENT_COMMIT_RETENTION);
-    guard.insert(
-        (root.to_path_buf(), upload_id.to_owned()),
-        (now, client_item_id.to_owned()),
-    );
+    guard.insert((root.to_path_buf(), upload_id.to_owned()), (now, commit));
 }
 
-fn lookup_recent_commit(root: &Path, upload_id: &str) -> Option<String> {
+fn lookup_recent_commit(root: &Path, upload_id: &str) -> Option<RecentCommit> {
     let map = RECENT_COMMITS.get()?;
     let mut guard = match map.lock() {
         Ok(guard) => guard,
@@ -471,11 +486,12 @@ fn lookup_recent_commit(root: &Path, upload_id: &str) -> Option<String> {
     guard.retain(|_, (recorded, _)| now.duration_since(*recorded) < RECENT_COMMIT_RETENTION);
     guard
         .get(&(root.to_path_buf(), upload_id.to_owned()))
-        .map(|(_, client_item_id)| client_item_id.clone())
+        .map(|(_, commit)| commit.clone())
 }
 
 #[cfg(test)]
-static TEST_FREE_SPACE_OVERRIDES: OnceLock<Mutex<HashMap<PathBuf, u64>>> = OnceLock::new();
+pub(crate) static TEST_FREE_SPACE_OVERRIDES: OnceLock<Mutex<HashMap<PathBuf, u64>>> =
+    OnceLock::new();
 
 fn query_available_disk_bytes(path: &Path) -> std::io::Result<u64> {
     #[cfg(test)]
@@ -614,6 +630,33 @@ pub(crate) fn sweep_startup_once(root: &Path) {
 pub fn sweep_uploads_and_save_temps(root: &Path) {
     sweep_expired_uploads_with_grace(root, Duration::ZERO);
     sweep_orphaned_save_temps(root);
+    sweep_orphaned_stages(root);
+}
+
+/// A stop while an import is staged leaves its private folder, with the file in
+/// it. A stop while one is discarded leaves its folder without a record.
+pub(crate) fn sweep_orphaned_stages(root: &Path) {
+    let Ok(entries) = fs::read_dir(root.join("imports")) else {
+        return;
+    };
+    for entry in entries.flatten() {
+        if !entry.file_type().is_ok_and(|kind| kind.is_dir()) {
+            continue;
+        }
+        let (path, name) = (entry.path(), entry.file_name());
+        if solstone_core_journal_io::is_discarded_import(&path) {
+            // A discard still running removes its own.
+            if dir_older_than_grace(&path, DISCARD_ORPHAN_MIN_AGE)
+                && let Some(id) = name.to_str()
+            {
+                let _ = solstone_core_import::discard_abandoned_import_records(root, id);
+            }
+        } else if solstone_core_journal_io::atomic::is_publication_candidate_name(&name)
+            && dir_older_than_grace(&path, STAGE_ORPHAN_MIN_AGE)
+        {
+            let _ = remove_contained_tree(root, &path);
+        }
+    }
 }
 
 /// Sweeps expired or stale unreadable partial upload directories under `imports/.uploads/`.
@@ -993,6 +1036,10 @@ pub(crate) async fn create(
         data["setting"] = setting.clone();
     }
 
+    let adds_to = clean_trimmed(obj.get("adds_to"));
+    if adds_to.is_some() {
+        data["source_hint"] = json!(FACEBOOK);
+    }
     if names_a_held_source(&data) {
         return invalid_state("unknown or unsupported importer", None);
     }
@@ -1036,6 +1083,7 @@ pub(crate) async fn create(
             sha256,
             data,
             context,
+            adds_to,
         )
     })
     .await
@@ -1162,6 +1210,7 @@ fn create_sync(
     sha256: Option<String>,
     data: Value,
     context: Option<Map<String, Value>>,
+    adds_to: Option<String>,
 ) -> CreateSyncOutcome {
     let _target_use = match solstone_core_journal_io::whole_journal_restore::begin_target_use(root)
     {
@@ -1177,8 +1226,30 @@ fn create_sync(
         }
     };
 
-    // 1. Pre-upload idempotency against already-staged imports.
-    if let Some(existing) = staged_by_client_item(root, &client_item_id) {
+    let mut combining = 0;
+    if let Some(id) = adds_to.as_deref() {
+        // An add whose answer was lost has already taken that import's place.
+        if let Some(existing) = add_zip::made_from(root, id, &client_item_id) {
+            return CreateSyncOutcome::Done(json_response(
+                StatusCode::OK,
+                json!({
+                    "status": "already_staged",
+                    "replay": true,
+                    "save_response": replay_summary(&existing),
+                }),
+            ));
+        }
+        let Some(waiting) = add_zip::waiting(root, id) else {
+            return CreateSyncOutcome::Done(NotAdded::NotWaiting.response());
+        };
+        combining = add_zip::space_needed(&waiting, total_bytes);
+    }
+
+    // 1. Pre-upload idempotency against already-staged imports. The same ZIP can
+    // be waiting by itself, which is no answer to adding it.
+    if adds_to.is_none()
+        && let Some(existing) = staged_by_client_item(root, &client_item_id)
+    {
         let matches_existing = match &sha256 {
             Some(expected_hash) => {
                 existing.get("source_hash").and_then(Value::as_str) == Some(expected_hash.as_str())
@@ -1219,7 +1290,10 @@ fn create_sync(
                     "zip" | "json" | "csv" | "xml" | "html" | "htm" | "daylio"
                 )
             });
-    if !needs_detection && let Some(ref hash_hex) = sha256 {
+    if adds_to.is_none()
+        && !needs_detection
+        && let Some(ref hash_hex) = sha256
+    {
         let source_hash = SourceHash::new(hash_hex.clone());
         let repeat_allowed_hint =
             matches!(source_hint.as_deref(), Some(STRAVA_SOURCE | APPLE_SOURCE))
@@ -1296,6 +1370,7 @@ fn create_sync(
     }
     let required_free = remaining_unwritten_bytes
         .saturating_add(total_bytes)
+        .saturating_add(combining)
         .saturating_add(MIN_FREE_DISK_BYTES);
     match query_available_disk_bytes(&uploads_dir) {
         Ok(available) if available < required_free => {
@@ -1399,6 +1474,7 @@ fn create_sync(
         source_hint: source_hint.clone(),
         data,
         context,
+        adds_to,
     };
     if let Err(detail) = write_upload_meta(&dir, &meta) {
         let _ = remove_contained_tree(root, &dir);
@@ -1925,10 +2001,14 @@ fn commit_sync(state: &AppState, upload_id: &str, commit_sha256: Option<String>)
     let Some((meta, part_path, hasher)) = load_verified_open_upload(&state.root, &dir, now) else {
         // Idempotent retry recovery: if this upload_id committed recently and its response
         // was lost in transit, return the staged replay summary.
-        if let Some(client_item_id) = lookup_recent_commit(&state.root, upload_id)
-            && let Some(existing) = staged_by_client_item(&state.root, &client_item_id)
-        {
-            return json_response(StatusCode::OK, replay_summary(&existing));
+        match lookup_recent_commit(&state.root, upload_id) {
+            Some(RecentCommit::Staged(client_item_id)) => {
+                if let Some(existing) = staged_by_client_item(&state.root, &client_item_id) {
+                    return json_response(StatusCode::OK, replay_summary(&existing));
+                }
+            }
+            Some(RecentCommit::NotAdded(reason)) => return reason.response(),
+            None => {}
         }
         return upload_not_found();
     };
@@ -1989,26 +2069,52 @@ fn commit_sync(state: &AppState, upload_id: &str, commit_sha256: Option<String>)
 
     let client_item_id = meta.client_item_id.clone();
     let total_bytes = meta.total_bytes;
-    // This runs on a blocking worker, so waiting here holds up no request.
-    let turn = start_lock::item_turn(&state.root, &client_item_id).blocking_lock();
-    let outcome = stage_verified_upload_file(
-        state,
-        VerifiedFileStageInput {
-            filename: meta.filename,
-            original_filename: meta.original_filename,
-            mime_type: meta.mime_type,
-            file_size: meta.total_bytes,
-            precomputed_hash: Some(SourceHash::new(actual_sha256)),
-            source_file: VerifiedSourceFile::UploadPart(part_path),
-            client_item_id: meta.client_item_id,
-            data: meta.data,
-            context: meta.context,
-        },
-    );
-    drop(turn);
+    let mut not_added = None;
+    let outcome = if let Some(waiting) = meta.adds_to.as_deref() {
+        // The owner can start or discard that import while its ZIP uploads.
+        let runtime = tokio::runtime::Handle::current();
+        let _waiting = runtime.block_on(start_lock::acquire(&state.root, waiting));
+        let added = add_zip::add(
+            state,
+            Addition {
+                to: waiting,
+                zip: &part_path,
+                hash: &SourceHash::new(actual_sha256),
+                folder: &dir,
+                client_item_id: meta.client_item_id,
+            },
+        );
+        added.unwrap_or_else(|reason| {
+            not_added = Some(reason);
+            StagedCommitOutcome {
+                response: reason.response(),
+                import_id: None,
+            }
+        })
+    } else {
+        // This runs on a blocking worker, so waiting here holds up no request.
+        let turn = start_lock::item_turn(&state.root, &client_item_id).blocking_lock();
+        let outcome = stage_verified_upload_file(
+            state,
+            VerifiedFileStageInput {
+                filename: meta.filename,
+                original_filename: meta.original_filename,
+                mime_type: meta.mime_type,
+                file_size: meta.total_bytes,
+                precomputed_hash: Some(SourceHash::new(actual_sha256)),
+                source_file: VerifiedSourceFile::UploadPart(part_path),
+                client_item_id: meta.client_item_id,
+                data: meta.data,
+                context: meta.context,
+                replaces: None,
+            },
+        );
+        drop(turn);
+        outcome
+    };
 
     let status = outcome.response.status();
-    if status.is_server_error() {
+    if status.is_server_error() && not_added.is_none() {
         // Retain the verified upload and metadata on transient 5xx failures so a client retry
         // of POST /uploads/{id}/commit finishes without re-uploading 4 GiB.
         return outcome.response;
@@ -2018,7 +2124,11 @@ fn commit_sync(state: &AppState, upload_id: &str, commit_sha256: Option<String>)
     clear_progress_throttle(upload_id);
 
     if status.is_success() {
-        record_recent_commit(&state.root, upload_id, &client_item_id);
+        record_recent_commit(
+            &state.root,
+            upload_id,
+            RecentCommit::Staged(client_item_id.clone()),
+        );
         emit_importer_event(
             &state.root,
             "upload_committed",
@@ -2037,6 +2147,9 @@ fn commit_sync(state: &AppState, upload_id: &str, commit_sha256: Option<String>)
             ]),
         );
     } else {
+        if let Some(reason) = not_added {
+            record_recent_commit(&state.root, upload_id, RecentCommit::NotAdded(reason));
+        }
         emit_importer_event(
             &state.root,
             "upload_aborted",
@@ -2861,6 +2974,26 @@ mod tests {
             uploads_root(journal.path()).join("550e8400-e29b-41d4-a716-446655440099");
         fs::create_dir_all(&in_creation_dir).unwrap();
 
+        // A folder an import was staged in goes once it is a day old.
+        let stage = |name: &str, hours: i64| {
+            let dir = journal.path().join("imports").join(name);
+            fs::create_dir_all(&dir).unwrap();
+            fs::write(dir.join("facebook.zip"), b"export").unwrap();
+            let at = filetime::FileTime::from_unix_time(now_ms() / 1_000 - hours * 3600, 0);
+            filetime::set_file_mtime(&dir, at).unwrap();
+            dir
+        };
+        let left = stage(".stage_1_2.tmp", 25);
+        let recent = stage(".stage_1_3.tmp", 2);
+        let import = stage("20260101_000000", 25);
+        let discarded = stage("20260101_000001", 25);
+        fs::write(
+            discarded.join(solstone_core_journal_io::DISCARDED_IMPORT_RECORD),
+            b"{}",
+        )
+        .unwrap();
+        filetime::set_file_mtime(&discarded, filetime::FileTime::from_unix_time(0, 0)).unwrap();
+
         // Live 5-min opportunistic sweep gives a 60s grace window to directories mid-creation,
         // while immediately removing expired uploads.
         sweep_expired_uploads(journal.path());
@@ -2886,6 +3019,8 @@ mod tests {
             live_in_flight.exists(),
             "live in-flight .save-tmp file must never be deleted"
         );
+        assert!(!left.exists() && !discarded.exists());
+        assert!(recent.exists() && import.exists());
     }
 
     #[tokio::test]

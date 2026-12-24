@@ -78,6 +78,15 @@ pub(crate) fn item_turn(root: &Path, client_item_id: &str) -> &'static AsyncMute
     &ITEM_TURNS[(hasher.finish() % ITEM_TURNS.len() as u64) as usize]
 }
 
+/// The lock, unless something holds it.
+pub(crate) fn try_acquire(root: &Path, id: &str) -> Option<OwnedMutexGuard<()>> {
+    get_or_insert_gate(root, id)
+        .lock
+        .clone()
+        .try_lock_owned()
+        .ok()
+}
+
 #[cfg(test)]
 pub(crate) fn start_lock_waiters(root: &Path, id: &str) -> usize {
     let gate = get_or_insert_gate(root, id);

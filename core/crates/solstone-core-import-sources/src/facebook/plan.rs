@@ -651,6 +651,9 @@ pub fn plan(
     let in_chats = chats.pictures;
 
     let held_pictures = if chosen { in_range - in_new } else { 0 };
+    let mut missing = counts;
+    missing.add(in_chats.found);
+    posts.elsewhere = missing.elsewhere;
     if let Some((first, last)) = span {
         posts
             .lines
@@ -672,7 +675,7 @@ pub fn plan(
         ("chatpicturesheld", in_chats.already),
         ("chatpicturesover", in_chats.found.over),
         ("chatpicturesleft", in_chats.left),
-        ("picturesmissing", counts.missing + in_chats.found.missing),
+        ("picturesmissing", missing.missing + missing.elsewhere),
         (
             "picturesunusable",
             counts.unusable + in_chats.found.unusable,
@@ -682,6 +685,11 @@ pub fn plan(
         if count > 0 {
             posts.lines.push(detail(key, &count.to_string()));
         }
+    }
+    if missing.elsewhere > 0 {
+        // Another ZIP can only be added while the import waits.
+        let line = detail("pictureselsewhere", &missing.elsewhere.to_string());
+        posts.asides.push(line);
     }
     posts.lines.extend(chat_lines);
     if !found.unreadable.is_empty() {

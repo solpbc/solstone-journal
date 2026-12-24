@@ -2369,7 +2369,7 @@ journal.window.import.guide.facebook.left = आपका जर्नल आप�
 
 journal.window.import.guide.facebook.open = { $slot1 } पर सेटिंग्स खोलें और अपनी जानकारी एक्सपोर्ट करने का विकल्प ढूँढें। इसे अपने डिवाइस पर एक्सपोर्ट करना चुनें।
 
-journal.window.import.guide.facebook.several = अगर आपको एक से ज़्यादा { $slot1 } मिलें, तो उन्हें एक-एक करके इंपोर्ट करें।
+journal.window.import.guide.facebook.several = अगर आपको एक से ज़्यादा { $slot1 } मिलें, तो उससे शुरू करें जिसमें आपकी पोस्ट या चैट हैं। जिनमें सिर्फ़ तस्वीरें और वीडियो हैं, उन्हें आप इंपोर्ट शुरू करने से पहले उसमें जोड़ सकते हैं।
 
 journal.window.import.guide.facebook.sign.in = इंपोर्ट के बाद आपका जर्नल { $slot1 } नहीं रखता। आपकी डाउनलोड की हुई फ़ाइल में सहेजा गया { $slot2 } साइन-इन हो सकता है, इसलिए काम पूरा होने पर उसे मिटा दें।
 
@@ -2788,6 +2788,14 @@ journal.window.import.owner.heading.no.imports.yet = अभी कोई इं�
 journal.window.import.owner.message.check.your.import.history.before.trying = फिर कोशिश करने से पहले इंपोर्ट इतिहास जाँचें।
 
 journal.window.import.owner.title.upload.interrupted = अपलोड बीच में रुका
+
+journal.window.import.ox.detail.add.zip.adding = उस { $slot1 } की तस्वीरें जोड़ी जा रही हैं…
+
+journal.window.import.ox.detail.add.zip.button = एक और { $slot1 } जोड़ें
+
+journal.window.import.ox.detail.add.zip.done = आपने इस इंपोर्ट में तस्वीरों की एक { $slot1 } जोड़ी है।
+
+journal.window.import.ox.detail.add.zip.hint = { $slot2 } एक एक्सपोर्ट को कई { $slot1 } में बाँट सकता है। जिनमें सिर्फ़ तस्वीरें और वीडियो हैं, उन्हें इंपोर्ट शुरू करने से पहले यहाँ जोड़ें।
 
 journal.window.import.ox.detail.back.to.imports = इंपोर्ट पर वापस
 
@@ -3247,6 +3255,24 @@ journal.window.import.response.apple.journal.heic.skipped = { $quantity ->
 }
 
 journal.window.import.response.error.a.required.field.is.missing = एक ज़रूरी फ़ील्ड मौजूद नहीं है।
+
+journal.window.import.response.error.add.already.there = उस { $slot1 } की तस्वीरें पहले से जुड़ी हुई हैं।
+
+journal.window.import.response.error.add.encrypted.chats = उस { $slot1 } में आपकी एन्क्रिप्टेड चैट हैं, जो अलग से डाउनलोड होती हैं। इन चैट को अभी इंपोर्ट नहीं किया जा सकता।
+
+journal.window.import.response.error.add.holds.records = उस { $slot1 } में पोस्ट, चैट या दूसरी गतिविधि है, इसलिए उसे अलग से इंपोर्ट करना होगा। उसमें इस इंपोर्ट से जुड़ी तस्वीरें हों, तो वे नहीं जोड़ी जा सकतीं।
+
+journal.window.import.response.error.add.no.space = जिस कंप्यूटर पर आपका जर्नल चलता है, उसमें वह { $slot1 } जोड़ने के लिए जगह कम है। कुछ जगह खाली करें, फिर उसे दोबारा जोड़ें।
+
+journal.window.import.response.error.add.none.wanted = उस { $slot1 } में ऐसी कोई तस्वीर नहीं है जो उन पोस्ट और चैट से जुड़ी हो जिन्हें आपने इंपोर्ट करने के लिए चुना है।
+
+journal.window.import.response.error.add.not.waiting = वह { $slot1 } नहीं जोड़ी गई, क्योंकि यह इंपोर्ट कहीं और से शुरू किया, हटाया या बदला गया है। अभी की स्थिति देखने के लिए अपने इंपोर्ट की सूची पर वापस जाएँ।
+
+journal.window.import.response.error.add.several.folders = उस { $slot1 } में एक से ज़्यादा डाउनलोड हैं, इसलिए कुछ नहीं जोड़ा गया। हर { $slot1 } को वैसे ही जोड़ें जैसे { $slot2 } ने आपको दी थी।
+
+journal.window.import.response.error.add.too.large = उस { $slot1 } को जोड़ने से यह इंपोर्ट बहुत बड़ा हो जाएगा। यहाँ तारीखों का दायरा छोटा करके उस { $slot1 } को फिर से जोड़ें, या यहाँ जो है उसी से इंपोर्ट शुरू करें।
+
+journal.window.import.response.error.add.unreadable = वह { $slot1 } या उसकी ज़रूरी तस्वीरें पढ़ी नहीं जा सकीं। उसे फिर से डाउनलोड करें, फिर यहाँ जोड़ें।
 
 journal.window.import.response.error.could.not.read.progress = इंपोर्ट की प्रगति पढ़ी नहीं जा सकी
 

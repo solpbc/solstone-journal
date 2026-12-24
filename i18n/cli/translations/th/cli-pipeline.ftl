@@ -1182,7 +1182,7 @@ journal.cli.importer.facebook.html = ไฟล์ส่งออกนี้อ�
 
 journal.cli.importer.facebook.media = รูปภาพ วิดีโอ และไฟล์เสียงที่ไม่ได้นำเข้า: { $value }
 
-journal.cli.importer.facebook.mediaonly = ไฟล์ส่งออกส่วนนี้มีแค่รูปภาพและวิดีโอ เลือกส่วนอื่น
+journal.cli.importer.facebook.mediaonly = ZIP นี้มีแค่รูปภาพและวิดีโอ ในหน้านำเข้า ให้เริ่มจาก ZIP ที่มีโพสต์หรือแชทของคุณ แล้วเพิ่มไฟล์นี้เข้าไปก่อนเริ่มการนำเข้า
 
 journal.cli.importer.facebook.messages = ข้อความที่จะเพิ่ม: { $value }
 
@@ -1214,11 +1214,13 @@ journal.cli.importer.facebook.pictures = รูปภาพและวิดี
 
 journal.cli.importer.facebook.picturesadded = รูปภาพที่รวมไว้กับโพสต์ของคุณ: { $value }
 
+journal.cli.importer.facebook.pictureselsewhere = รูปภาพที่หาไม่พบ (อาจอยู่ใน ZIP อื่นของไฟล์ส่งออกชุดนี้): { $value }
+
 journal.cli.importer.facebook.picturesheld = รูปภาพที่ไม่ได้เพิ่มเพราะเคยนำเข้าโพสต์แล้ว: { $value }
 
 journal.cli.importer.facebook.picturesinchats = นำเข้าสำเนาขนาดเล็กของรูปภาพในโพสต์ของคุณและในแชทที่คุณนำเข้า
 
-journal.cli.importer.facebook.picturesmissing = รูปภาพที่ไม่ได้นำเข้าเพราะไม่อยู่ใน ZIP นี้: { $value }
+journal.cli.importer.facebook.picturesmissing = รูปภาพที่ไม่ได้นำเข้าเพราะหาไม่พบ: { $value }
 
 journal.cli.importer.facebook.picturesnone = ไม่ต้องนำเข้า
 

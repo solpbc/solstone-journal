@@ -15018,7 +15018,7 @@ m6a6f75726e616c2e77696e646f772e696d706f72742e67756964652e66616365626f6f6b2e6c656
 
 m6a6f75726e616c2e77696e646f772e696d706f72742e67756964652e66616365626f6f6b2e6f70656e = su { "Facebook" }, apri le impostazioni e cerca l'opzione per esportare le tue informazioni. scegli di esportarle sul tuo dispositivo.
 
-m6a6f75726e616c2e77696e646f772e696d706f72742e67756964652e66616365626f6f6b2e7365766572616c = se ricevi più di un file { "ZIP" }, importali uno alla volta.
+m6a6f75726e616c2e77696e646f772e696d706f72742e67756964652e66616365626f6f6b2e7365766572616c = se ricevi più di un file { "ZIP" }, inizia da quello che contiene i tuoi post o le tue chat. puoi aggiungergli quelli che contengono solo foto e video prima di avviare l'importazione.
 
 m6a6f75726e616c2e77696e646f772e696d706f72742e67756964652e66616365626f6f6b2e7369676e2e696e = il tuo diario non conserva il file { "ZIP" } dopo l'importazione. quello che hai scaricato può contenere un accesso a { "Facebook" } salvato, quindi eliminalo quando hai finito.
 
@@ -15463,6 +15463,14 @@ m6a6f75726e616c2e77696e646f772e696d706f72742e6f776e65722e68656164696e672e6e6f2e6
 m6a6f75726e616c2e77696e646f772e696d706f72742e6f776e65722e6d6573736167652e636865636b2e796f75722e696d706f72742e686973746f72792e6265666f72652e747279696e67 = controlla la cronologia delle importazioni prima di riprovare.
 
 m6a6f75726e616c2e77696e646f772e696d706f72742e6f776e65722e7469746c652e75706c6f61642e696e746572727570746564 = caricamento interrotto
+
+m6a6f75726e616c2e77696e646f772e696d706f72742e6f782e64657461696c2e6164642e7a69702e616464696e67 = aggiunta delle foto di quello { "ZIP" } in corso…
+
+m6a6f75726e616c2e77696e646f772e696d706f72742e6f782e64657461696c2e6164642e7a69702e627574746f6e = aggiungi un altro { "ZIP" }
+
+m6a6f75726e616c2e77696e646f772e696d706f72742e6f782e64657461696c2e6164642e7a69702e646f6e65 = hai aggiunto uno { "ZIP" } di foto a questa importazione.
+
+m6a6f75726e616c2e77696e646f772e696d706f72742e6f782e64657461696c2e6164642e7a69702e68696e74 = { "Facebook" } può dividere un'esportazione in più { "ZIP" }. aggiungi qui quelli che contengono solo foto e video prima di avviare l'importazione.
 
 m6a6f75726e616c2e77696e646f772e696d706f72742e6f782e64657461696c2e6261636b2e746f2e696d706f727473 = indietro alle importazioni
 
@@ -16011,6 +16019,24 @@ m6a6f75726e616c2e77696e646f772e696d706f72742e726573706f6e73652e6170706c652e6a6f7
 }
 
 m6a6f75726e616c2e77696e646f772e696d706f72742e726573706f6e73652e6572726f722e612e72657175697265642e6669656c642e69732e6d697373696e67 = manca un campo obbligatorio.
+
+m6a6f75726e616c2e77696e646f772e696d706f72742e726573706f6e73652e6572726f722e6164642e616c72656164792e7468657265 = le foto di quello { "ZIP" } sono già state aggiunte.
+
+m6a6f75726e616c2e77696e646f772e696d706f72742e726573706f6e73652e6572726f722e6164642e656e637279707465642e6368617473 = quello { "ZIP" } è il download separato delle tue chat crittografate, che non si possono ancora importare.
+
+m6a6f75726e616c2e77696e646f772e696d706f72742e726573706f6e73652e6572726f722e6164642e686f6c64732e7265636f726473 = quello { "ZIP" } contiene post, chat o altre attività, quindi deve essere importato a parte. se contiene foto associate a questa importazione, non è possibile aggiungerle.
+
+m6a6f75726e616c2e77696e646f772e696d706f72742e726573706f6e73652e6572726f722e6164642e6e6f2e7370616365 = sul computer su cui gira il tuo diario non c'è abbastanza spazio per aggiungere quello { "ZIP" }. libera spazio, poi aggiungilo di nuovo.
+
+m6a6f75726e616c2e77696e646f772e696d706f72742e726573706f6e73652e6572726f722e6164642e6e6f6e652e77616e746564 = nessuna delle foto di quello { "ZIP" } corrisponde ai post e alle chat che hai scelto di importare.
+
+m6a6f75726e616c2e77696e646f772e696d706f72742e726573706f6e73652e6572726f722e6164642e6e6f742e77616974696e67 = quello { "ZIP" } non è stato aggiunto, perché questa importazione è stata avviata, scartata o modificata altrove. torna alle tue importazioni per vedere la situazione attuale.
+
+m6a6f75726e616c2e77696e646f772e696d706f72742e726573706f6e73652e6572726f722e6164642e7365766572616c2e666f6c64657273 = quello { "ZIP" } contiene più di un download, quindi non è stato aggiunto nulla. aggiungi ogni { "ZIP" } così come te lo ha dato { "Facebook" }.
+
+m6a6f75726e616c2e77696e646f772e696d706f72742e726573706f6e73652e6572726f722e6164642e746f6f2e6c61726765 = con quello { "ZIP" } questa importazione sarebbe troppo grande. scegli qui un periodo più breve e aggiungi di nuovo quello { "ZIP" }, oppure avvia l'importazione con quello che c'è già.
+
+m6a6f75726e616c2e77696e646f772e696d706f72742e726573706f6e73652e6572726f722e6164642e756e7265616461626c65 = non è stato possibile leggere quello { "ZIP" } o le foto necessarie al suo interno. scaricalo di nuovo, poi aggiungilo qui.
 
 m6a6f75726e616c2e77696e646f772e696d706f72742e726573706f6e73652e6572726f722e636f756c642e6e6f742e726561642e70726f6772657373 = non è stato possibile leggere l'avanzamento dell'importazione
 

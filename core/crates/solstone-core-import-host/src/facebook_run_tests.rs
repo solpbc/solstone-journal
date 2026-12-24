@@ -166,6 +166,8 @@ fn bring_in_export_with(
     write(&meta);
     let saved = run(journal, &media, id, choices, false);
     assert_eq!(saved.exit_code, 0, "{}\n{size}", saved.stderr);
+    // Another ZIP can only be added before the import runs.
+    assert!(!saved.stdout.contains("another ZIP"), "{}", saved.stdout);
     assert!(!file.exists(), "the uploaded export is still on disk");
     assert!(!media.exists(), "the reviewed copy is still on disk");
     size
@@ -266,7 +268,7 @@ fn pictures_land_with_their_posts_once_and_go_with_the_import() {
     let finish = fs::read_to_string(import.join("finish.txt")).unwrap();
     assert!(
         finish.contains("pictures included with your posts: 2")
-            && finish.contains("aren't in this ZIP: 1"),
+            && finish.contains("because they weren't found: 1"),
         "{finish}"
     );
     // No path from the export is kept.
@@ -314,6 +316,12 @@ fn posts_brought_in_without_pictures_do_not_gain_them_later() {
             .contains("their posts were brought in before: 3"),
         "{size}"
     );
+    // One of them is in neither file. No other ZIP is offered for it now, though
+    // one is where the post is new.
+    assert_eq!(size["bulk_elsewhere"], Value::Null, "{size}");
+    let fresh = tempfile::tempdir().unwrap();
+    let new = review(fresh.path(), &again, SECOND, &[]);
+    assert_eq!(new["bulk_elsewhere"], 1, "{new}");
 }
 
 #[test]
@@ -1012,5 +1020,144 @@ fn a_held_encrypted_download_is_counted_and_an_exports_chats_are_offered() {
     assert_eq!(chat_streams(&journal).len(), 1);
     for words in ["a secret", "Dana Fox"] {
         assert_nothing_holds(&journal, words);
+    }
+}
+
+/// Every file under `dir`, by its path there.
+fn tree(dir: &Path) -> BTreeMap<PathBuf, Vec<u8>> {
+    let mut found = BTreeMap::new();
+    let mut folders = vec![dir.to_path_buf()];
+    while let Some(folder) = folders.pop() {
+        for path in fs::read_dir(folder)
+            .unwrap()
+            .flatten()
+            .map(|row| row.path())
+        {
+            if path.is_dir() {
+                folders.push(path);
+            } else {
+                let name = path.strip_prefix(dir).unwrap().to_owned();
+                found.insert(name, fs::read(&path).unwrap());
+            }
+        }
+    }
+    found
+}
+
+/// The words in one ZIP and the pictures in two others: a post, a message and
+/// one with no words each have an album in both, and one chat is there twice
+/// with pictures only its second copy names.
+#[test]
+fn an_export_in_three_zips_lands_as_one_would() {
+    const INBOX: &str = "your_facebook_activity/messages/inbox/samreyes_77";
+    let uri = |name: &str| match name {
+        "a" | "b" => format!("your_facebook_activity/posts/media/{name}.jpg"),
+        _ => format!("{INBOX}/photos/{name}.jpg"),
+    };
+    let named = |names: &[&str]| -> Vec<Value> {
+        names.iter().map(|name| json!({"uri": uri(name)})).collect()
+    };
+    let chat = |worded: &[&str], wordless: &[&str]| {
+        json!({"participants": [{"name": "Sam Reyes"}, {"name": "Robin Vale"}],
+        "title": "Sam Reyes", "messages": [
+            {"sender_name": "Robin Vale", "timestamp_ms": (T + 900) * 1000, "content": "lovely"},
+            {"sender_name": "Sam Reyes", "timestamp_ms": (T + 30) * 1000, "photos": named(wordless)},
+            {"sender_name": "Sam Reyes", "timestamp_ms": T * 1000,
+                "content": "the harbour today", "photos": named(worded)}]})
+        .to_string()
+        .into_bytes()
+    };
+    let album: Vec<Value> = named(&["a", "b"])
+        .into_iter()
+        .map(|media| json!({"media": media}))
+        .collect();
+    let words = vec![
+        (
+            "your_facebook_activity/personal_information/profile_information/profile_information.json"
+                .to_owned(),
+            json!({"profile_v2": {"name": {"full_name": "Robin Vale"}}})
+                .to_string()
+                .into_bytes(),
+        ),
+        (
+            "your_facebook_activity/posts/your_posts_1.json".to_owned(),
+            json!([{"timestamp": T, "data": [{"post": "We took the ferry."}],
+                "attachments": [{"data": album}]}])
+            .to_string()
+            .into_bytes(),
+        ),
+        (format!("{INBOX}/message_1.json"), chat(&[], &[])),
+        (
+            format!("{}/message_1.json", INBOX.replace("inbox", "e2ee_cutover")),
+            chat(&["c", "d"], &["e", "f"]),
+        ),
+    ];
+    let pictures = |names: &[&str]| -> Vec<(String, Vec<u8>)> {
+        names
+            .iter()
+            .map(|name| (uri(name), [PIXEL, name.as_bytes()].concat()))
+            .collect()
+    };
+    let write = |path: &Path, files: &[(String, Vec<u8>)]| {
+        let mut zip = zip::ZipWriter::new(fs::File::create(path).unwrap());
+        for (name, bytes) in files {
+            zip.start_file(name, zip::write::SimpleFileOptions::default())
+                .unwrap();
+            zip.write_all(bytes).unwrap();
+        }
+        zip.finish().unwrap();
+    };
+    let tmp = tempfile::tempdir().unwrap();
+    let at = |name: &str| tmp.path().join(name);
+    let both = [("chats", "all"), ("pictures", "chats")];
+    write(&at("words.zip"), &words);
+    write(&at("two.zip"), &pictures(&["a", "c", "e"]));
+    write(&at("three.zip"), &pictures(&["b", "d", "f"]));
+
+    let landed = |zip: &Path| {
+        let journal = tempfile::tempdir().unwrap();
+        bring_in_export(journal.path(), FIRST, &both, |file| {
+            fs::copy(zip, file).unwrap();
+        });
+        tree(&journal.path().join("chronicle"))
+    };
+    write(
+        &at("whole.zip"),
+        &[words, pictures(&["a", "b", "c", "d", "e", "f"])].concat(),
+    );
+    let whole = landed(&at("whole.zip"));
+    let raw = |tree: &BTreeMap<PathBuf, Vec<u8>>| {
+        let raw = |path: &&PathBuf| {
+            path.file_name()
+                .unwrap()
+                .to_string_lossy()
+                .starts_with("att_")
+        };
+        tree.keys().filter(raw).count()
+    };
+    assert_eq!(raw(&whole), 6);
+
+    let empty = tempfile::tempdir().unwrap();
+    let elsewhere =
+        |zip: &str| review(empty.path(), &at(zip), SECOND, &both)["bulk_elsewhere"].clone();
+    assert_eq!(elsewhere("words.zip"), 6);
+    for (order, [then, last]) in [["two.zip", "three.zip"], ["three.zip", "two.zip"]]
+        .into_iter()
+        .enumerate()
+    {
+        let (half, all) = (format!("half{order}.zip"), format!("all{order}.zip"));
+        for (from, added, to) in [("words.zip", then, &half), (&half, last, &all)] {
+            let added = solstone_core_import_sources::facebook::combine(
+                &at(from),
+                &at(added),
+                &at(to),
+                &selection(&both),
+                &jiff::tz::TimeZone::UTC,
+            );
+            assert_eq!(added.unwrap(), Ok(3));
+        }
+        assert_eq!(elsewhere(&half), 3);
+        assert_eq!(elsewhere(&all), Value::Null);
+        assert_eq!(landed(&at(&all)), whole);
     }
 }

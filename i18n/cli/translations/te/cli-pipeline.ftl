@@ -580,7 +580,7 @@ journal.cli.importer.facebook.html = ఈ ఎగుమతి HTML ఫార్మ
 
 journal.cli.importer.facebook.media = తీసుకురాని చిత్రాలు, వీడియోలు, ఆడియో ఫైల్‌లు: { $value }
 
-journal.cli.importer.facebook.mediaonly = ఎగుమతిలోని ఈ భాగంలో చిత్రాలు, వీడియోలు మాత్రమే ఉన్నాయి. వేరే భాగాన్ని ఎంచుకోండి.
+journal.cli.importer.facebook.mediaonly = ఈ ZIP లో చిత్రాలు, వీడియోలు మాత్రమే ఉన్నాయి. దిగుమతుల వ్యూలో, మీ పోస్ట్‌లు లేదా చాట్‌లు ఉన్న ZIP తో ప్రారంభించండి. దిగుమతిని ప్రారంభించే ముందు దానికి ఈ ZIP ను జోడించండి.
 
 journal.cli.importer.facebook.messages = చేర్చాల్సిన సందేశాలు: { $value }
 
@@ -612,11 +612,13 @@ journal.cli.importer.facebook.pictures = తీసుకురాని చి�
 
 journal.cli.importer.facebook.picturesadded = మీ పోస్ట్‌లతో చేర్చిన చిత్రాలు: { $value }
 
+journal.cli.importer.facebook.pictureselsewhere = దొరకని చిత్రాలు (ఈ ఎగుమతిలోని మరో ZIP లో ఉండవచ్చు): { $value }
+
 journal.cli.importer.facebook.picturesheld = వాటి పోస్ట్‌లను ముందే తీసుకువచ్చినందున చేర్చని చిత్రాలు: { $value }
 
 journal.cli.importer.facebook.picturesinchats = మీ పోస్ట్‌లలో, మీరు తీసుకువచ్చే చాట్‌లలో ఉన్న చిత్రాల చిన్న కాపీలను తీసుకురండి
 
-journal.cli.importer.facebook.picturesmissing = ఈ ZIP లో లేనందున వదిలేసిన చిత్రాలు: { $value }
+journal.cli.importer.facebook.picturesmissing = దొరకకపోవడంతో వదిలేసిన చిత్రాలు: { $value }
 
 journal.cli.importer.facebook.picturesnone = వాటిని వదిలేయండి
 

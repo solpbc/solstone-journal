@@ -1,0 +1,28 @@
+{
+  "description": "Adding one more ZIP of a split Facebook export to an import waiting for review.",
+  "context": "Beside the button that adds a ZIP. Brand and format names fill the slots.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "ee9bffd1bf44bb5c03933052da33b3fd11256637adf752fa0d5ddf0f92d77ab1",
+  "max_length": 260,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ],
+  "protected_slots": [
+    {
+      "name": "slot1",
+      "kind": "accepted-input",
+      "value": "ZIP"
+    },
+    {
+      "name": "slot2",
+      "kind": "accepted-input",
+      "value": "Facebook"
+    }
+  ]
+}

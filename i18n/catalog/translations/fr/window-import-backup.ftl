@@ -2433,7 +2433,7 @@ journal.window.import.guide.facebook.left = ton journal garde de petites copies 
 
 journal.window.import.guide.facebook.open = sur { $slot1 }, ouvre les paramètres et cherche l’option pour exporter tes informations. choisis de les exporter vers ton appareil.
 
-journal.window.import.guide.facebook.several = si tu reçois plusieurs fichiers { $slot1 }, importe-les un par un.
+journal.window.import.guide.facebook.several = si tu reçois plusieurs fichiers { $slot1 }, commence par celui qui contient tes publications ou tes discussions. tu peux y ajouter ceux qui ne contiennent que des photos et des vidéos avant de lancer l’importation.
 
 journal.window.import.guide.facebook.sign.in = ton journal ne garde pas le { $slot1 } après l’importation. celui que tu as téléchargé peut contenir une connexion { $slot2 } enregistrée, alors supprime-le quand tu as terminé.
 
@@ -2874,6 +2874,14 @@ journal.window.import.owner.heading.no.imports.yet = aucune importation pour l�
 journal.window.import.owner.message.check.your.import.history.before.trying = vérifie l’historique des importations avant de réessayer.
 
 journal.window.import.owner.title.upload.interrupted = téléversement interrompu
+
+journal.window.import.ox.detail.add.zip.adding = ajout des photos de ce { $slot1 }…
+
+journal.window.import.ox.detail.add.zip.button = ajouter un autre { $slot1 }
+
+journal.window.import.ox.detail.add.zip.done = tu as ajouté un { $slot1 } de photos à cette importation.
+
+journal.window.import.ox.detail.add.zip.hint = { $slot2 } peut répartir un export dans plusieurs { $slot1 }. ajoute ici ceux qui ne contiennent que des photos et des vidéos avant de lancer l’importation.
 
 journal.window.import.ox.detail.back.to.imports = retour aux importations
 
@@ -3410,6 +3418,24 @@ journal.window.import.response.apple.journal.heic.skipped = { $quantity ->
 }
 
 journal.window.import.response.error.a.required.field.is.missing = il manque un champ obligatoire.
+
+journal.window.import.response.error.add.already.there = les photos de ce { $slot1 } sont déjà ajoutées.
+
+journal.window.import.response.error.add.encrypted.chats = ce { $slot1 } est le téléchargement séparé de tes discussions chiffrées, qui ne peuvent pas encore être importées.
+
+journal.window.import.response.error.add.holds.records = ce { $slot1 } contient des publications, des discussions ou d’autres activités et doit donc être importé à part. les photos qu’il contient et qui correspondent à cette importation ne peuvent pas être ajoutées.
+
+journal.window.import.response.error.add.no.space = il n’y a pas assez d’espace libre sur l’ordinateur où tourne ton journal pour ajouter ce { $slot1 }. libère de l’espace, puis ajoute-le à nouveau.
+
+journal.window.import.response.error.add.none.wanted = aucune photo de ce { $slot1 } ne correspond aux publications et aux discussions que tu as choisi d’importer.
+
+journal.window.import.response.error.add.not.waiting = ce { $slot1 } n’a pas été ajouté, car cette importation a été lancée, abandonnée ou modifiée ailleurs. retourne à tes importations pour voir où elles en sont.
+
+journal.window.import.response.error.add.several.folders = ce { $slot1 } contient plusieurs téléchargements, donc rien n’a été ajouté. ajoute chaque { $slot1 } tel que { $slot2 } te l’a donné.
+
+journal.window.import.response.error.add.too.large = avec ce { $slot1 }, cette importation serait trop volumineuse. choisis ici une période plus courte et ajoute ce { $slot1 } à nouveau, ou lance l’importation avec ce qui est déjà là.
+
+journal.window.import.response.error.add.unreadable = impossible de lire ce { $slot1 } ou les photos nécessaires qu’il contient. télécharge-le à nouveau, puis ajoute-le ici.
 
 journal.window.import.response.error.could.not.read.progress = impossible de lire la progression de l’importation
 

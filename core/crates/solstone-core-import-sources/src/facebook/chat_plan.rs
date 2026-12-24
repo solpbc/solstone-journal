@@ -104,12 +104,19 @@ pub(super) fn plan(
 
     let mut told = BTreeSet::new();
     if let Some(export) = pictures {
-        for message in mine
+        for (encrypted, message) in mine
             .iter_mut()
-            .flat_map(|chat| chat.messages.iter_mut().chain(&mut chat.pictured))
-            .filter(|message| days.hold(message.at, at.zone))
+            .flat_map(|chat| {
+                let encrypted = chat.encrypted;
+                let messages = chat.messages.iter_mut().chain(&mut chat.pictured);
+                messages.map(move |message| (encrypted, message))
+            })
+            .filter(|(_, message)| days.hold(message.at, at.zone))
         {
             (message.pictures, message.lost) = usable(export, &message.media);
+            if encrypted {
+                message.lost = message.lost.settled();
+            }
             told.extend(
                 message
                     .media
