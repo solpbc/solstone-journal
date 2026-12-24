@@ -722,14 +722,17 @@
   // A request under the read bounds, retried as above when it is a read.
   // `signals` abort it; the caller decides what an abort means.
   // While the link is known to be lost a change isn't tried at all: it could
-  // only fail, or arrive long after the owner stopped expecting it. It is not
-  // kept to send later either. The PIN has its own words for this, and a sender
-  // that `resumes` finds its own place again.
+  // only fail, or arrive long after the owner stopped expecting it. Nor is one
+  // that comes up behind the PIN screen: whoever is there now didn't ask for it.
+  // It is not kept to send later either. The PIN has its own words for this, and
+  // a sender that `resumes` finds its own place again.
   function stoppedChange(url, method, resumes) {
-    if (resumes || method === 'GET' || method === 'HEAD' || !window.appEvents?.linkLost()) return null;
+    if (resumes || method === 'GET' || method === 'HEAD') return null;
+    const lost = window.appEvents?.linkLost();
+    if (!lost && !window.solDashboardLock?.pinNeeded) return null;
     const target = new URL(url, window.location.href);
     if (target.origin !== window.location.origin || target.pathname.startsWith('/api/dashboard-lock')) return null;
-    window.solMoves.changeStopped();
+    if (lost) window.solMoves.changeStopped();
     const error = new ApiError({
       status: 0,
       statusText: '',

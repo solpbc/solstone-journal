@@ -785,6 +785,8 @@
     changed, lock, refresh, beginSettingsWrite, deviceState, deviceScreenLocked,
     deviceActivity: deviceActivityFromHost,
     deviceUnlockVersion: 1,
+    // Nothing here may be seen, or done, until the PIN is entered.
+    get pinNeeded() { return pinNeeded; },
     get deviceSupported() { return deviceSupported; },
     get deviceEnabled() { return deviceEnabled; },
     openDeviceSettings() {

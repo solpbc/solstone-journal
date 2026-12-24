@@ -3,7 +3,7 @@
 
 // What became of a change.
 //
-//     SolWrites.settle(ctx, { subject, intent, send, check, shown, refused, kind, repeatable, late })
+//     SolWrites.settle(ctx, { subject, intent, first, send, check, shown, refused, kind, repeatable, late })
 //
 // A change is sent once. Its reply can be lost after the journal has saved
 // it, and the journal can save it and then answer with an error, so a failed
@@ -32,6 +32,15 @@
 // The kind and the view's name are all that a reload or a lock leaves of a
 // change still open. Afterwards the first press of each change of that kind
 // asks: once for each setting, and for a setting with its own kind just once.
+//
+// `first` is for what has to be known before the change can go, such as what was
+// there before. It only reads, and `send` is given what it answers with. Until
+// it has, nothing has been sent, so a lock, a lost link or a view that goes ends
+// the change right there, also when the lock is long over by the time the read
+// is answered. A `send` that reads by itself can't be stopped like that. Where
+// the read settles the question, `first` calls the function it is given with
+// the result, and nothing goes. If it throws, the change is `not_sent`, or
+// `denied`.
 //
 // `check` reads the saved state and answers true when it shows this change.
 // Better, it answers with what it read and `shown` is asked about that, so a
@@ -227,7 +236,7 @@
   }
 
   function settle(ctx, {
-    subject, intent, send, check, shown, refused = [], kind = '', repeatable = false, late = null,
+    subject, intent, first = null, send, check, shown, refused = [], kind = '', repeatable = false, late = null,
     answerMs = ANSWER_MS, limitMs = LIMIT_MS
   }) {
     if (intent === undefined) throw new TypeError(`no intent for ${subject}`);
@@ -354,7 +363,7 @@
 
     // Sends the change, once. What it leaves in `unsettled` outlives this act
     // and its view.
-    function dispatch(loose) {
+    function dispatch(loose, known) {
       const sent = {
         mark, intent, shown, repeatable, loose, page, late,
         lostAt: null, doubted: false, answered: null, done: null, asking: new Set()
@@ -363,7 +372,7 @@
       store();
       sent.answer = (async () => {
         try {
-          const value = await send();
+          const value = await send(known);
           return { state: 'saved', value };
         } catch (error) {
           return { state: window.writeOutcome(error, { refused }), error };
@@ -495,6 +504,23 @@
 
     const onItsWay = (sent) => sent && sent.lostAt === null && !sent.done;
 
+    // What `first` answers with. The act may have ended by then.
+    async function readFirst() {
+      act.held = true;
+      act.unsent = () => act.end({ state: 'not_sent' });
+      if (window.appEvents.linkLost()) act.unsent();
+      later(act.unsent, answerMs);
+      if (!open) return undefined;
+      try {
+        return await first((result) => act.end(result));
+      } catch (error) {
+        act.end({ state: window.readOutcome(error) === 'denied' ? 'denied' : 'not_sent', error });
+        return undefined;
+      } finally {
+        act.unsent = null;
+      }
+    }
+
     async function run() {
       act.held = true;
       let last = unsettled.get(key);
@@ -512,12 +538,14 @@
         if (!free && !(await mayGo(last))) return;
         // The page, a lock or another press may have ended this one meanwhile.
         if (!open) return;
+        const known = first ? await readFirst() : undefined;
+        if (!open) return;
         const now = unsettled.get(key);
         if (now && now !== last) {
           act.end({ state: 'not_sent' });
           return;
         }
-        change = dispatch(Boolean(now && last.intent === intent && (last.lostAt !== null || last.loose)));
+        change = dispatch(Boolean(now && last.intent === intent && (last.lostAt !== null || last.loose)), known);
       }
       act.held = false;
       limit(onScreenMs() + limitMs);
@@ -552,7 +580,8 @@
   let whole = null;
   function wholePage() {
     whole ||= {
-      view: `page:${String(window.location.pathname).split('/')[2] || ''}`,
+      // Of the page a change is made on, which isn't always the first one.
+      get view() { return `page:${String(window.location.pathname).split('/')[2] || ''}`; },
       disposed: false,
       setTimeout: (fn, ms) => window.setTimeout(fn, ms),
       clearTimeout: (id) => window.clearTimeout(id),
