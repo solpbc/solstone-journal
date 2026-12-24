@@ -233,13 +233,13 @@ fn resolve(handler: Handler, reference: Date) -> (String, String) {
         }
         Handler::Today => (reference, reference),
         Handler::LastWeek => {
-            let monday_this = reference - days(reference.weekday().to_monday_zero_offset());
-            let monday_last = monday_this - days(7);
-            (monday_last, monday_last + days(6))
+            let sunday_this = reference - days(reference.weekday().to_sunday_zero_offset());
+            let sunday_last = sunday_this - days(7);
+            (sunday_last, sunday_last + days(6))
         }
         Handler::ThisWeek => {
-            let monday = reference - days(reference.weekday().to_monday_zero_offset());
-            (monday, monday + days(6))
+            let sunday = reference - days(reference.weekday().to_sunday_zero_offset());
+            (sunday, sunday + days(6))
         }
         Handler::LastMonth => {
             let last_previous = reference.first_of_month() - days(1);

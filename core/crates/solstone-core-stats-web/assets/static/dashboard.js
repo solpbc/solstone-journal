@@ -427,8 +427,8 @@
     }
     heatmap.appendChild(header);
 
-    // Days with cells
-    for (let d = 0; d < 7; d++) {
+    // Days with cells. The figures count from Monday; the week is drawn from Sunday.
+    for (const d of [6, 0, 1, 2, 3, 4, 5]) {
       const row = el('div', {className: 'heatmap-row', role: 'row'});
       row.appendChild(el('div', {className: 'heatmap-label', role: 'rowheader'}, [days[d]]));
 
@@ -451,7 +451,7 @@
           'data-tip': cellTitle,
           'aria-label': cellTitle,
           role: 'gridcell',
-          tabindex: d === 0 && h === 0 ? '0' : '-1'
+          tabindex: d === 6 && h === 0 ? '0' : '-1'
         }));
       }
       heatmap.appendChild(row);

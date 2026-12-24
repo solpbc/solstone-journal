@@ -635,21 +635,21 @@ const LEDGER: &[LedgerEntry] = &[
     ),
     entry!(
         "temporal_last_week",
-        MatchesReference,
+        Accepted,
         "",
         "",
-        Some("20260727"),
-        Some("20260802"),
-        "pure temporal query remains filters-only"
+        Some("20260726"),
+        Some("20260801"),
+        "pure temporal query remains filters-only; a week runs from Sunday to Saturday"
     ),
     entry!(
         "temporal_this_week",
-        MatchesReference,
+        Accepted,
         "",
         "",
-        Some("20260803"),
-        Some("20260809"),
-        "pure temporal query remains filters-only"
+        Some("20260802"),
+        Some("20260808"),
+        "pure temporal query remains filters-only; a week runs from Sunday to Saturday"
     ),
     entry!(
         "temporal_last_month",
