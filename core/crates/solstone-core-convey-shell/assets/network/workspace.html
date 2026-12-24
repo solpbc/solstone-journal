@@ -4,11 +4,11 @@
 <script src="/static/device_card.js"></script>
 <script src="/app/network/static/network.js"></script>
 
-<main id="link-workspace-root" class="link-dashboard" tabindex="-1" data-arrival-focus="main">
+<main id="link-workspace-root" class="page-frame link-dashboard" tabindex="-1" data-arrival-focus="main">
   <div id="link-state-gate" class="link-state-gate" aria-live="polite"></div>
   <div id="link-dashboard-content" hidden>
   <div id="network-list-shell">
-  <h1 class="link-page-title">{{journal.window.view.network.label}}</h1>
+  <h1 class="page-title">{{journal.window.view.network.label}}</h1>
   <p class="link-brandlock" data-copy="BRANDLOCK_LINE"></p>
   <div id="network-access-notice" hidden></div>
 
@@ -360,7 +360,6 @@ solstone-linux setup &lt; pairing-link.txt
 </main>
 
 <style>
-  .link-dashboard { max-width: 880px; margin: 0 auto; padding: 1.5em; color: var(--ink); background: var(--panel); }
   .link-header { margin-bottom: 1.25em; }
   .link-status-panel { display: flex; align-items: center; gap: 0.6em; flex-wrap: wrap; color: var(--ink); font-size: 0.96rem; font-weight: 500; padding: 0.7em 1em; border: 1px solid var(--hairline); border-radius: 10px; background: var(--paper); }
   .link-status-main { display: inline-flex; align-items: flex-start; gap: 0.6em; flex: 1 1 200px; min-width: 0; }
@@ -381,7 +380,7 @@ solstone-linux setup &lt; pairing-link.txt
   .device-detail-access-notice-bar { margin: 0; padding: 0.75em 1em; border-left: 3px solid var(--focus); background: var(--cream-bright); border-radius: 6px; scroll-margin-top: 24px; scroll-margin-bottom: 96px; }
   .device-detail-header { display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; }
   .device-detail-title-wrap { display: inline-flex; align-items: center; gap: 10px; flex-wrap: wrap; min-width: 0; }
-  .device-detail-title { font-family: var(--font-display); font-weight: var(--weight-display); font-size: 1.5rem; line-height: 1.2; margin: 0; color: var(--ink); overflow-wrap: anywhere; }
+  .device-detail-title { margin: 0; }
   .device-detail-card { background: var(--paper); border: 1px solid var(--hairline); border-radius: 12px; padding: 16px 18px; display: flex; flex-direction: column; gap: 10px; }
   .device-detail-card--danger { border-color: color-mix(in srgb, var(--danger) 42%, var(--hairline)); background: color-mix(in srgb, var(--danger-wash, var(--warn-wash)) 45%, var(--paper)); }
   .device-detail-card-head { display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap; }
@@ -424,7 +423,6 @@ solstone-linux setup &lt; pairing-link.txt
   .link-status-skeleton { display: inline-block; width: 14em; max-width: 60vw; height: 1em; }
   #link-status-text[hidden], #link-status-skeleton[hidden] { display: none; }
 
-  .link-page-title { font-family: var(--font-display); font-weight: var(--weight-display); font-size: 1.65rem; line-height: 1.15; margin: 0 0 0.5rem; color: var(--ink); }
   .link-identity { margin: 0 0 1.5em; padding: 1.15em 1.3em; border: 1px solid var(--hairline); border-radius: 12px; background: var(--cream-bright); text-align: center; }
   .link-identity-title { margin: 0 0 0.7em; font-size: 0.95rem; font-weight: 600; color: var(--orange-text-aa); }
   .link-identity-mark { min-height: 48px; }
@@ -539,7 +537,6 @@ solstone-linux setup &lt; pairing-link.txt
 
 
   @media (max-width: 540px) {
-    .link-dashboard { padding: 1em; }
     .link-reach-selector { padding: 0.9em; }
     .link-reach-detail-row { grid-template-columns: 1fr; gap: 0.25em; }
     .link-section-heading { align-items: flex-start; }
@@ -3183,7 +3180,7 @@ solstone-linux setup &lt; pairing-link.txt
       html += `
         <header class="device-detail-header" data-device-cid="${escapeHtml(client.cid)}">
           <div class="device-detail-title-wrap">
-            <h1 class="device-detail-title" tabindex="-1">${escapeHtml(name)}</h1>
+            <h1 class="page-title device-detail-title" tabindex="-1">${escapeHtml(name)}</h1>
             ${kindText ? `<span class="sol-device-card-kind">${escapeHtml(kindText)}</span>` : ''}
           </div>
           <span class="sol-device-pill ${statusToneClass}">${escapeHtml(statusText)}</span>

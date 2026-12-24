@@ -192,6 +192,41 @@ body.has-managed-dialog .workspace {
   margin-inline: auto;
 }
 
+/* A view's own h1. Titles inside the owner's content keep their own size. */
+.page-title {
+  margin: 0 0 8px;
+  font-family: var(--font-display);
+  font-weight: var(--weight-display);
+  font-size: 1.65rem;
+  line-height: 1.15;
+  color: var(--ink);
+  overflow-wrap: anywhere;
+}
+
+/* The panel a view sits on, so its title is never on the sky behind the page. */
+.page-frame {
+  width: calc(100% - 32px);
+  max-width: 1040px;
+  margin: 16px auto;
+  padding: 28px 20px 40px;
+  color: var(--ink);
+  background: var(--panel);
+  border-radius: 14px;
+}
+
+/* For a view that lays out a day. */
+.page-frame--wide {
+  max-width: 1400px;
+}
+
+@media (max-width: 700px) {
+  .page-frame {
+    width: auto;
+    margin: 8px;
+    padding: 20px 16px 32px;
+  }
+}
+
 /* Responsive */
 @media (max-width: 768px) {
   .workspace-content,
