@@ -3795,7 +3795,8 @@ fn install_original_bytes(
         .ok_or_else(|| ArtifactInstallError::Write("destination has no parent".to_owned()))?;
     let admitted_parent = solstone_core_journal_io::JournalRoot::open(parent)
         .map_err(|error| ArtifactInstallError::Write(error.to_string()))?;
-    let temporary = create_temporary_file(parent, destination.file_name().unwrap_or_default());
+    let temporary = create_temporary_file(parent, destination.file_name().unwrap_or_default())
+        .map_err(|error| ArtifactInstallError::Write(error.to_string()))?;
     if let Err(error) = fs::write(&temporary, bytes) {
         let _ = fs::remove_file(&temporary);
         return Err(ArtifactInstallError::Write(error.to_string()));
@@ -3858,20 +3859,27 @@ fn install_source_file_before_metadata(
         .ok_or_else(|| "destination has no parent".to_owned())?;
     let admitted_parent =
         solstone_core_journal_io::JournalRoot::open(parent).map_err(|error| error.to_string())?;
-    let temporary = create_temporary_file(parent, destination.file_name().unwrap_or_default());
-    fs::copy(source, &temporary).map_err(|error| error.to_string())?;
-    let _commit = claims.commit(segment).map_err(|error| error.to_string())?;
-    admitted_parent
-        .revalidate_canonical_binding()
+    let temporary = create_temporary_file(parent, destination.file_name().unwrap_or_default())
         .map_err(|error| error.to_string())?;
-    install_file(
-        &temporary,
-        destination,
-        AtomicWriteOptions {
-            mode: Some(FILE_MODE),
-        },
-    )
-    .map_err(|error| error.to_string())
+    let installed = (|| {
+        fs::copy(source, &temporary).map_err(|error| error.to_string())?;
+        let _commit = claims.commit(segment).map_err(|error| error.to_string())?;
+        admitted_parent
+            .revalidate_canonical_binding()
+            .map_err(|error| error.to_string())?;
+        install_file(
+            &temporary,
+            destination,
+            AtomicWriteOptions {
+                mode: Some(FILE_MODE),
+            },
+        )
+        .map_err(|error| error.to_string())
+    })();
+    if installed.is_err() {
+        let _ = fs::remove_file(&temporary);
+    }
+    installed
 }
 
 fn set_installed_modified_time(destination: &Path, modified: SystemTime) -> Result<(), String> {
@@ -3880,17 +3888,19 @@ fn set_installed_modified_time(destination: &Path, modified: SystemTime) -> Resu
         .map_err(|error| error.to_string())
 }
 
-fn create_temporary_file(parent: &Path, name: &std::ffi::OsStr) -> PathBuf {
+fn create_temporary_file(parent: &Path, name: &std::ffi::OsStr) -> std::io::Result<PathBuf> {
     loop {
         let sequence = TEMP_SEQUENCE.fetch_add(1, Ordering::Relaxed);
         let candidate = parent.join(format!(".{}.{}.tmp", name.to_string_lossy(), sequence));
-        if OpenOptions::new()
+        match OpenOptions::new()
             .write(true)
             .create_new(true)
             .open(&candidate)
-            .is_ok()
         {
-            return candidate;
+            Ok(_) => return Ok(candidate),
+            // Another name is worth a try only when this one is taken.
+            Err(error) if error.kind() == std::io::ErrorKind::AlreadyExists => {}
+            Err(error) => return Err(error),
         }
     }
 }
@@ -4120,8 +4130,25 @@ mod claim_tests {
             } else {
                 assert!(result.is_err(), "{mutation}");
                 assert!(!destination.exists(), "{mutation}");
+                let left = fs::read_dir(&directory).unwrap();
+                let left: Vec<_> = left.map(|entry| entry.unwrap().file_name()).collect();
+                assert!(
+                    !left
+                        .iter()
+                        .any(|name| name.to_string_lossy().ends_with(".tmp")),
+                    "{mutation}: {left:?}"
+                );
             }
         }
+    }
+
+    #[test]
+    fn a_temporary_file_that_cannot_be_made_is_an_error_not_another_try() {
+        let root = tempfile::tempdir().unwrap();
+        let missing = root.path().join("missing");
+        let name = std::ffi::OsStr::new(ORIGINAL);
+        assert!(super::create_temporary_file(&missing, name).is_err());
+        assert!(super::create_temporary_file(root.path(), name).is_ok());
     }
 
     #[test]
