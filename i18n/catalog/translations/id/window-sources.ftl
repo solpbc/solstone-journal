@@ -16,15 +16,15 @@ journal.setup.downloads.speech = pengenalan ucapan
 
 journal.setup.downloads.thinking = pemikiran lokal
 
-journal.setup.drive.unsupported = jurnal Anda tidak dapat berjalan di drive ini karena drive tersebut tidak dapat menyimpan file dengan cara yang dibutuhkan jurnal Anda. gunakan drive berformat Mac untuk jurnal Anda.
+journal.setup.drive.unsupported = jurnal Anda tidak dapat berjalan di drive ini karena drive tersebut tidak dapat menyimpan file dengan cara yang dibutuhkan jurnal Anda. gunakan drive berformat mac untuk jurnal Anda.
 
 journal.setup.name.error.invalid = masukkan nama Anda sebagai teks biasa.
 
 journal.setup.name.error.path = masukkan nama, bukan jalur file.
 
-journal.setup.name.error.placeholder = masukkan nama panggilan atau nama yang biasa Anda pakai, bukan label umum. jurnal Anda menggunakannya untuk membedakan Anda dari orang lain.
+journal.setup.name.error.placeholder = masukkan nama yang biasa Anda gunakan, bukan label umum. jurnal Anda menggunakannya untuk membedakan Anda dari orang lain.
 
-journal.setup.name.error.required = masukkan nama yang ingin Anda pakai di jurnal Anda.
+journal.setup.name.error.required = masukkan nama yang ingin dipakai jurnal Anda.
 
 journal.setup.name.help = jurnal Anda menggunakannya di ringkasan dan transkrip, serta untuk mengenali mana suara Anda. Anda dapat mengubahnya kapan saja di pengaturan.
 
@@ -44,7 +44,7 @@ journal.setup.speech.unavailable = percobaan ulang tidak tersedia
 
 journal.window.handoff.sme.already.enabled.detail = solstone.me sudah aktif
 
-journal.window.handoff.sme.consent.link.prepare.failed.detail = tidak dapat mulai mengaktifkan solstone.me. coba lagi.
+journal.window.handoff.sme.consent.link.prepare.failed.detail = tidak dapat memulai pengaktifan solstone.me. coba lagi.
 
 journal.window.handoff.sme.outcome.guidance.expired = permintaan tidak diizinkan dalam waktu sekitar lima belas menit. aktifkan kembali solstone.me saat Anda siap.
 
@@ -130,7 +130,7 @@ journal.window.shell.guard.authorization.revoked.detail = perangkat yang dipasan
 
 journal.window.shell.guard.authorization.unavailable.detail = otorisasi perangkat yang dipasangkan tidak tersedia
 
-journal.window.shell.guard.authorization.unavailable.mac = jurnal Anda tidak dapat memeriksa perangkat mana saja yang dipasangkan dengannya. jika hal ini terus terjadi, buka terminal admin dari menu journal di aplikasi jurnal pada Mac tempat jurnal Anda berjalan, lalu jalankan `{ $slot1 }`.
+journal.window.shell.guard.authorization.unavailable.mac = jurnal Anda tidak dapat memeriksa perangkat mana saja yang dipasangkan dengannya. jika hal ini terus terjadi, buka terminal admin dari menu journal di aplikasi jurnal pada mac tempat jurnal Anda berjalan, lalu jalankan `{ $slot1 }`.
 
 journal.window.shell.guard.authorization.unavailable.other = jurnal Anda tidak dapat memeriksa perangkat mana saja yang dipasangkan dengannya. jika hal ini terus terjadi, jalankan `{ $slot1 }` di komputer tempat jurnal Anda berjalan.
 
@@ -624,7 +624,7 @@ journal.window.sources.catalog.sync.status.available = tidak terhubung
 
 journal.window.sources.catalog.sync.status.connected = terhubung
 
-journal.window.sources.catalog.sync.status.disconnected = koneksi terputus
+journal.window.sources.catalog.sync.status.disconnected = terputus
 
 journal.window.sources.catalog.sync.status.off = nonaktif
 
@@ -1116,7 +1116,7 @@ journal.window.sources.email.files.option.count =
        *[other] { $count } file
     }
 
-journal.window.sources.email.files.option.names = nama saja
+journal.window.sources.email.files.option.names = hanya nama
 
 journal.window.sources.email.files.option.names.desc = nama setiap file tetap ada di pesannya. tidak ada isinya yang dibaca.
 
@@ -1632,7 +1632,7 @@ journal.window.sources.email.steady.fact.files.originals.not.kept = file asli ti
 
 journal.window.sources.email.steady.fact.in.journal = di jurnal Anda
 
-journal.window.sources.email.steady.fact.last.added = terakhir ditambahkan
+journal.window.sources.email.steady.fact.last.added = terakhir menambahkan data
 
 journal.window.sources.email.steady.fact.last.checked = terakhir diperiksa
 
@@ -1961,7 +1961,7 @@ journal.window.sources.folders.photos.originals.choose.label = simpan file foto 
 
 journal.window.sources.folders.photos.originals.heading = ukuran file foto
 
-journal.window.sources.folders.photos.originals.saved = disimpan
+journal.window.sources.folders.photos.originals.saved = tersimpan
 
 journal.window.sources.folders.photos.originals.steady.desc = jurnal Anda menyimpan file JPEG, PNG, WebP, atau GIF asli maksimal 64 MB untuk foto baru dan rentang yang baru diperluas ke depannya. foto yang sudah ada dalam rentang pilihan Anda tetap seperti semula.
 
@@ -2050,7 +2050,7 @@ journal.window.sources.folders.photos.review.meta.offline = drive offline
 
 journal.window.sources.folders.photos.review.meta.unavailable = tidak tersedia
 
-journal.window.sources.folders.photos.review.show.more = tampilkan lainnya ({ $remaining } tersisa)
+journal.window.sources.folders.photos.review.show.more = tampilkan lebih banyak ({ $remaining } tersisa)
 
 journal.window.sources.folders.photos.review.tab.all = semua yang disisihkan ({ $count })
 
@@ -2293,7 +2293,7 @@ journal.window.sources.ha.never = belum ada
 
 journal.window.sources.ha.no.devices = belum ada perangkat yang didukung. setelah terhubung, jurnal Anda memeriksa perangkat baru secara otomatis.
 
-journal.window.sources.ha.off = koneksi terputus
+journal.window.sources.ha.off = terputus
 
 journal.window.sources.ha.open = buka Home Assistant
 
@@ -2593,7 +2593,7 @@ journal.window.sources.photos.choose.summary.noearliest = { $total } item di { $
 
 journal.window.sources.photos.devices.multi = { $devices }
 
-journal.window.sources.photos.error.action = tindakan itu tidak berhasil. coba lagi.
+journal.window.sources.photos.error.action = itu tidak berhasil. coba lagi.
 
 journal.window.sources.photos.error.load = ini tidak dapat dimuat.
 
@@ -3048,7 +3048,7 @@ journal.window.sources.syncs.garmin.expiring = kunci segera kedaluwarsa
 
 journal.window.sources.syncs.heading = sinkronisasi
 
-journal.window.sources.syncs.last.added = terakhir ditambahkan { $when }
+journal.window.sources.syncs.last.added = terakhir menambahkan data { $when }
 
 journal.window.sources.syncs.last.checked = terakhir diperiksa { $when }
 
