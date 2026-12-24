@@ -1064,6 +1064,20 @@
   // What a turn-off stopped to ask. Only the code of what is on screen goes back
   // with a yes, and the journal checks that nothing about it changed.
   let teardownQuestion = null;
+  // The question answered with "keep backup". It's asked again only when turning
+  // off is tried again, not each time the page opens.
+  const KEPT_QUESTION_KEY = 'solstone.backup.kept_question';
+
+  function keptQuestion() {
+    try { return window.localStorage?.getItem(KEPT_QUESTION_KEY); } catch (_) { return null; }
+  }
+
+  function keepQuestion(code) {
+    try {
+      if (code) window.localStorage?.setItem(KEPT_QUESTION_KEY, code);
+      else window.localStorage?.removeItem(KEPT_QUESTION_KEY);
+    } catch (_) {}
+  }
 
   function teardownConfirmPhrase() {
     return managementCopy.teardown_confirm_phrase || '';
@@ -2160,7 +2174,8 @@
     root.querySelector('[data-backup-loading]').hidden = true;
     showPanel(initialPanel());
     turnOnRefused(state);
-    showTeardownQuestion(state.operation, false);
+    const asked = state.operation?.report?.refusal?.code;
+    if (!asked || asked !== keptQuestion()) showTeardownQuestion(state.operation, false);
     readBackupErase();
     refreshOffloadStatus().catch(function (error) {
       if (window.logError) window.logError(error, { context: 'backup offload initial status failed' });
@@ -3127,6 +3142,7 @@
     }
     if (action === 'teardown-open') await openTeardownGate();
     if (action === 'teardown-cancel') {
+      if (teardownQuestion) keepQuestion(teardownQuestion.code);
       resetTeardownGate();
       root.querySelector('[data-action="teardown-open"]')?.focus?.();
     }
@@ -3135,6 +3151,7 @@
       teardownIsHosted = state.mode === 'operated';
       disarmTeardownConfirm();
       const answer = teardownQuestion?.code;
+      keepQuestion(null);
       await startOperation('/app/backup/teardown', answer ? { answer } : null, 'teardown', tell);
     }
     if (action === 'switch-restore-first') {

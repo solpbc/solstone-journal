@@ -1786,6 +1786,18 @@ for (const restarted of [false, true]) {
     const first = asks('aaaa', { copies: { count: 214, bytes: 3200000000, uploaded: [day, day + 9 * 86400] } });
     const second = asks('bbbb', { changed: true, looked: false, others: { count: 2, bytes: null, uploaded: [day, day] } });
     const posted = [];
+    const kept = new Map();
+    const localStorage = {
+      getItem: (key) => kept.get(key) ?? null,
+      setItem: (key, value) => kept.set(key, String(value)),
+      removeItem: (key) => kept.delete(key),
+    };
+    const opensAgain = async () => {
+      const reloaded = createHarness({ statusQueue: [second] });
+      reloaded.window.localStorage = localStorage;
+      await ready(reloaded);
+      return !reloaded.teardownGate.hidden;
+    };
     const harness = createHarness({
       statusQueue: [restarted ? first : { ...status(), enabled: true, mode: 'byo', recovery_key_confirmed: true }],
       respond(call) {
@@ -1794,6 +1806,7 @@ for (const restarted of [false, true]) {
         return response(posted.length + restarted === 1 ? first : second);
       },
     });
+    harness.window.localStorage = localStorage;
     await ready(harness);
     const box = harness.root.querySelector('[data-teardown-question]');
     const asked = () => [...box.children].map((line) => line.textContent).join(' ');
@@ -1829,15 +1842,19 @@ for (const restarted of [false, true]) {
     await confirm();
     assert.deepStrictEqual(posted.at(-1), { answer: 'bbbb' });
 
-    // Keeping the backup drops the code with the question.
+    // Keeping the backup drops the code with the question, on the next visit too.
+    // Leaving without an answer doesn't.
+    assert.strictEqual(await opensAgain(), true);
     click(harness.teardownCancel);
     assert.strictEqual(harness.teardownGate.hidden, true);
+    assert.strictEqual(await opensAgain(), false);
     click(harness.teardownOpen);
     await settle();
     assert.strictEqual(box.hidden, true);
     assert.strictEqual(harness.teardownStakes.hidden, false);
     await confirm();
     assert.strictEqual(posted.at(-1), undefined);
+    assert.strictEqual(await opensAgain(), true);
   });
 }
 
