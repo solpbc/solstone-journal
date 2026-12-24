@@ -40,10 +40,92 @@ fn preview(
         .map_err(unavailable)
 }
 
+// Decode an original outside the receipt lock. Recheck its identity and
+// file stamp when the store decides whether it can still be shared.
+struct OriginalPreview {
+    record: PhotoReceiptRecord,
+    selector: String,
+    stamp: crate::holding::FileFingerprint,
+    pixels: DynamicImage,
+}
+
+fn prepare_original(
+    journal: &Path,
+    store: &dyn PhotoReceiptStore,
+    request: &PhotoReceiptRequest,
+) -> Result<Option<OriginalPreview>, PhotoReceiptError> {
+    if request.rendition.rendition_kind != RenditionKind::Preview
+        || !matches!(
+            request.source_ref.alias,
+            ReceiptAliasKey::ImportRecord { .. }
+        )
+    {
+        return Ok(None);
+    }
+    let lookup = PhotoReceiptLookup {
+        original_digest: request.digests.original.clone(),
+        ..Default::default()
+    };
+    let PhotoReceiptMatch::AdvisoryOriginalOverlap { record } =
+        store.lookup_photo_receipt(&lookup, &|rec| ledger_suppresses_record(journal, rec))?
+    else {
+        return Ok(None);
+    };
+    let Some(expected) = record.verified_original_sha256() else {
+        return Ok(None);
+    };
+    if record.stream != PHOTOS_SOURCE || record.owner_suppressed {
+        return Ok(None);
+    }
+    let dir = segment_dir(journal, &PhotoReceipt::from(&record)).map_err(unavailable)?;
+    if !eligible_directory(&dir)
+        || !matches!(
+            read_json::<Disposition>(&dir, LIBRARY_PHOTO_RESULT).map_err(unavailable)?,
+            Some(Disposition::Kept { .. })
+        )
+    {
+        return Ok(None);
+    }
+    let selector = kept_selector_for_dir(&dir);
+    let Some(stamp) =
+        crate::holding::file_fingerprint(&dir.join(&selector)).map_err(unavailable)?
+    else {
+        return Ok(None);
+    };
+    let root = JournalRoot::open(journal).map_err(unavailable)?;
+    let relative = Path::new("chronicle")
+        .join(&record.day)
+        .join(PHOTOS_SOURCE)
+        .join(&record.segment)
+        .join(&selector);
+    let Some(file) = read_relative_file_bounded(&root, &relative, ORIGINAL_MAX_BYTES as usize)
+        .map_err(unavailable)?
+    else {
+        return Ok(None);
+    };
+    if format!("{:x}", Sha256::digest(&file.bytes)) != expected {
+        return Ok(None);
+    }
+    let format = image::guess_format(&file.bytes).map_err(unavailable)?;
+    let reduced = preview_from_original(&file.bytes, format).map_err(unavailable)?;
+    if record.effective_preview_sha256() != Some(&format!("{:x}", Sha256::digest(&reduced))) {
+        return Ok(None);
+    }
+    let pixels =
+        image::load_from_memory_with_format(&reduced, ImageFormat::Jpeg).map_err(unavailable)?;
+    Ok(Some(OriginalPreview {
+        record,
+        selector,
+        stamp,
+        pixels,
+    }))
+}
+
 fn corroborate(
     journal: &Path,
     request: &PhotoReceiptRequest,
     existing: &PhotoReceiptRecord,
+    prepared: Option<&OriginalPreview>,
 ) -> Result<bool, PhotoReceiptError> {
     if existing.stream != PHOTOS_SOURCE || existing.coordinate() == request.source_ref.coordinate {
         return Ok(false);
@@ -89,13 +171,31 @@ fn corroborate(
         _ => return Ok(false),
     };
     let root = JournalRoot::open(journal).map_err(unavailable)?;
-    let file = if pending {
-        LIBRARY_PHOTO_RAW
+    let reduced;
+    let a = if !pending && stored_kind == Some(RenditionKind::Original) {
+        let Some(p) = prepared else { return Ok(false) };
+        if p.record.coordinate() != existing.coordinate()
+            || p.record.receipt_id != existing.receipt_id
+            || p.record.verified_original_sha256() != existing.verified_original_sha256()
+            || p.record.effective_preview_sha256() != Some(stored)
+            || p.selector != kept_selector_for_dir(&dir)
+            || crate::holding::file_fingerprint(&dir.join(&p.selector)).map_err(unavailable)?
+                != Some(p.stamp)
+        {
+            return Ok(false);
+        }
+        &p.pixels
     } else {
-        "original.jpg"
-    };
-    let Some(a) = preview(&root, &existing.coordinate(), file, stored)? else {
-        return Ok(false);
+        let file = if pending {
+            LIBRARY_PHOTO_RAW
+        } else {
+            "original.jpg"
+        };
+        let Some(image) = preview(&root, &existing.coordinate(), file, stored)? else {
+            return Ok(false);
+        };
+        reduced = image;
+        &reduced
     };
     let Some(b) = preview(
         &root,
@@ -106,7 +206,7 @@ fn corroborate(
     else {
         return Ok(false);
     };
-    if !solstone_core_import_sources::image::previews_match(&a, &b) {
+    if !solstone_core_import_sources::image::previews_match(a, &b) {
         return Ok(false);
     }
     if pending && !existing_export {
@@ -135,5 +235,8 @@ pub(super) fn record(
     {
         return store.record_photo_receipt(request, &live);
     }
-    store.record_with_preview_check(request, &live, &|rec| corroborate(journal, request, rec))
+    let original = prepare_original(journal, store, request)?;
+    store.record_with_preview_check(request, &live, &|rec| {
+        corroborate(journal, request, rec, original.as_ref())
+    })
 }

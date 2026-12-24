@@ -68,6 +68,7 @@ pub const NON_OWNER_CATALOG_REQUIRED: &str =
 pub const PHOTOS_NOT_SET_UP: &str = "photos library source is not set up yet";
 pub const PHOTOS_SCAN_INCOMPLETE: &str = "a full photo scan is not complete";
 pub const PHOTOS_NO_CHOSEN_RANGE: &str = "no photo range is chosen yet";
+pub const CHOICE_ALREADY_SAVED: &str = "choice_already_saved";
 pub const PHOTOS_TURNED_OFF: &str = "photos library source is turned off";
 
 /// Whether a holding mutation error reflects an unmet lifecycle precondition
@@ -76,7 +77,11 @@ pub const PHOTOS_TURNED_OFF: &str = "photos library source is turned off";
 pub fn is_precondition_error(err: &str) -> bool {
     matches!(
         err,
-        PHOTOS_NOT_SET_UP | PHOTOS_SCAN_INCOMPLETE | PHOTOS_NO_CHOSEN_RANGE | PHOTOS_TURNED_OFF
+        PHOTOS_NOT_SET_UP
+            | PHOTOS_SCAN_INCOMPLETE
+            | PHOTOS_NO_CHOSEN_RANGE
+            | PHOTOS_TURNED_OFF
+            | CHOICE_ALREADY_SAVED
     )
 }
 const MAX_BATCH_ROWS: usize = 5_000;
@@ -923,11 +928,14 @@ pub struct WantedStateFile {
 }
 
 impl WantedStateFile {
-    pub(crate) fn status(&self, asset: &str, cloud: Option<&str>) -> Option<&WantedAssetStatus> {
+    pub(crate) fn stored_asset<'a>(&'a self, asset: &'a str, cloud: Option<&str>) -> &'a str {
         cloud
             .and_then(|id| self.cloud_assets.get(id))
-            .and_then(|id| self.assets.get(id))
-            .or_else(|| self.assets.get(asset))
+            .filter(|id| self.assets.contains_key(*id))
+            .map_or(asset, String::as_str)
+    }
+    pub(crate) fn status(&self, asset: &str, cloud: Option<&str>) -> Option<&WantedAssetStatus> {
+        self.assets.get(self.stored_asset(asset, cloud))
     }
 
     pub(crate) fn remove(&mut self, asset: &str) {
@@ -2005,6 +2013,47 @@ pub(crate) fn device_access_attention_blocks(
         return false;
     }
     true
+}
+
+/// A copy already in the journal can be processed through another
+/// authorized scanner of the same cloud asset. Keep its original sender.
+pub(crate) fn authorized_cloud_peer(
+    journal: &Path,
+    state: &HoldingState,
+    cid: &str,
+    asset: &str,
+    cloud: Option<&str>,
+) -> Option<String> {
+    let cloud = cloud.filter(|s| !s.trim().is_empty())?;
+    let devices = load_devices(journal).ok()?;
+    if !is_unpaired_receipt_submitter(journal, state, cid)
+        && !matches!(
+            devices.devices.get(cid)?.attention_reason.as_deref(),
+            Some("access_off" | "access_limited")
+        )
+    {
+        return None;
+    }
+    let authorized = read_authorized_client_cids(journal)?;
+    let aliases = load_aliases(journal).ok()??;
+    let entry = aliases.assets.get(asset)?;
+    if entry.cloud_id.as_deref() != Some(cloud) {
+        return None;
+    }
+    entry
+        .device_local_ids
+        .keys()
+        .find(|peer| {
+            peer.as_str() != cid
+                && is_client_authorized(Some(&authorized), peer)
+                && !scan_blocks_device(state, Some(peer))
+                && !device_attention_blocks(state, &devices, Some(peer))
+                && devices
+                    .devices
+                    .get(*peer)
+                    .is_some_and(|d| d.last_scan_at.is_some() && d.access_state == "authorized")
+        })
+        .cloned()
 }
 
 fn attention_priority(reason: &str) -> u8 {
@@ -3241,6 +3290,9 @@ pub(crate) fn reconcile_selection(
             }
         }
         for row in &cached.all {
+            if row.decision == DecisionKind::Keep {
+                crate::raw::reopen_face_check(journal, wanted, &row.id, row.cloud_id.as_deref())?;
+            }
             let Some(cloud) = row.cloud_id.as_deref() else {
                 continue;
             };
@@ -5597,6 +5649,13 @@ pub fn choose_range_with_live_seen(
     let mut state = load_holding_state(journal)?;
     if state.scan_active || !state.scan_complete {
         return Err(PHOTOS_SCAN_INCOMPLETE.to_owned());
+    }
+    if let Some(saved) = state.chosen_range.as_deref() {
+        if saved != key {
+            return Err(CHOICE_ALREADY_SAVED.to_owned());
+        }
+        drop(_lock);
+        return dashboard_state_at(journal, live_seen, now);
     }
     state.chosen_range = Some(key);
     state.range_start_at = start_at;

@@ -171,6 +171,15 @@ fn internal_error(detail: impl Into<String>) -> Response {
 }
 
 fn mutation_error(detail: String) -> Response {
+    if detail == solstone_core_photos_library::holding::CHOICE_ALREADY_SAVED {
+        return error_envelope(
+            solstone_core_photos_library::holding::CHOICE_ALREADY_SAVED,
+            "Bad Request",
+            detail,
+            StatusCode::BAD_REQUEST,
+        )
+        .into_response();
+    }
     if is_precondition_error(&detail)
         || detail.starts_with("unsupported range")
         || detail.starts_with("invalid range")
@@ -1882,6 +1891,24 @@ mod tests {
         .await;
         assert_eq!(st, StatusCode::OK);
         assert_eq!(chosen["choice"]["range"], "all");
+        let (same, replay) = send_json(
+            &dev_app,
+            "POST",
+            "/app/sources/photos/api/choose-range",
+            Some(json!({"range":"all"})),
+        )
+        .await;
+        assert_eq!(same, StatusCode::OK);
+        assert_eq!(replay["choice"], chosen["choice"]);
+        let (stale, reply) = send_json(
+            &owner_app,
+            "POST",
+            "/app/sources/photos/api/choose-range",
+            Some(json!({"range":"none"})),
+        )
+        .await;
+        assert_eq!(stale, StatusCode::BAD_REQUEST);
+        assert_eq!(reply["reason_code"], "choice_already_saved");
 
         let (st, wanted) =
             send_json(&dev_app, "GET", "/app/devices/photos-library/wanted", None).await;

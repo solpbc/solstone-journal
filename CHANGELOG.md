@@ -49,6 +49,7 @@ Format adapted from [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ### Fixed
 
+- your journal could skip a photo after you marked it as a favorite or changed which devices had access to your photos. it could also get stuck importing a photo from Google Takeout that you'd already added from a folder.
 - moving a message to another folder could remove it from your journal. if the folder's name is the only sign that a message is in the trash, your journal now checks twice, at least 55 minutes apart, before removing it.
 - one message your journal couldn't read could hold up the rest of the mailbox check. after several tries, your journal checks the rest and comes back to that message later.
 - switching mailboxes during a check could mix up which messages belonged to each mailbox.
