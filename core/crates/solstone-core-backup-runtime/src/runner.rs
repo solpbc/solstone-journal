@@ -15,6 +15,7 @@ use solstone_core_backup::archive_admission::ArchiveCancellation;
 use solstone_core_backup::archive_readback::{
     WindowsArchiveCleanup, WindowsArchiveExecutor, WindowsArchiveRequest, WindowsExecutionOutput,
 };
+pub use solstone_core_backup::reason_for_returncode;
 #[cfg(windows)]
 use solstone_core_distribution::windows_payload::{WINDOWS_RCLONE_WORKER, WINDOWS_RESTIC_WORKER};
 #[cfg(windows)]
@@ -617,17 +618,6 @@ pub enum RunnerError {
     SecretInArgv,
     #[error("restic process could not start")]
     Process(#[source] io::Error),
-}
-
-pub fn reason_for_returncode(returncode: i32) -> &'static str {
-    match returncode {
-        3 => "incomplete",
-        10 => "repo_missing",
-        11 => "locked",
-        12 => "auth_failed",
-        124 => "timeout",
-        _ => "failed",
-    }
 }
 
 pub fn select_summary(parsed: &Value) -> Option<&serde_json::Map<String, Value>> {

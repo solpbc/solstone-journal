@@ -321,6 +321,17 @@ impl OwnedOffloadPlanHold {
             })
             .or_else(|| self.creation().and_then(OwnedOffloadCreationHold::reason))
     }
+    /// Why reading or writing the backup stopped this plan, wherever it was kept.
+    pub fn readback_error(&self) -> Option<ReadbackError> {
+        match self.reason()? {
+            OffloadCreationRefusal::Archive(ArchiveError::Readback(error))
+            | OffloadCreationRefusal::Readback(error)
+            | OffloadCreationRefusal::Inputs(OffloadOfferRefusal::Readback(error)) => Some(*error),
+            // Reading an upload back keeps its own error with the offers.
+            OffloadCreationRefusal::Verification => self.creation()?.offers()?.readback_error(),
+            _ => None,
+        }
+    }
     pub fn finish_refusal(&self) -> Option<&OwnedOffloadPlanFinishRefusal> {
         self.refusal.as_deref()
     }

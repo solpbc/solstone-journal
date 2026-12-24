@@ -399,6 +399,10 @@ pub enum ReadbackError {
     IncompleteDiscovery,
     IncompleteDiscoveryAt(NativeDiscoveryDiagnostic),
     ToolFailed,
+    /// The archive tool ended with a code that names what is in the way.
+    ToolRefused {
+        reason: &'static str,
+    },
     NativeFailure,
     TargetRootChanged,
 }
@@ -408,6 +412,18 @@ impl ReadbackError {
         match self {
             Self::IncompleteDiscoveryAt(diagnostic) => Some(diagnostic),
             _ => None,
+        }
+    }
+
+    /// Why a command that ended with `returncode` failed. Only a code an owner
+    /// can act on is told apart.
+    #[cfg(any(windows, all(unix, not(target_os = "ios"))))]
+    pub(crate) fn from_exit(returncode: i32) -> Self {
+        match returncode {
+            10 | 11 | 12 | 124 => Self::ToolRefused {
+                reason: crate::reason_for_returncode(returncode),
+            },
+            _ => Self::ToolFailed,
         }
     }
 }
@@ -439,7 +455,7 @@ impl fmt::Display for ReadbackError {
                 Self::IncompleteDiscovery | Self::IncompleteDiscoveryAt(_) => {
                     "the archive walk did not account for every node"
                 }
-                Self::ToolFailed => "the archive read command failed",
+                Self::ToolFailed | Self::ToolRefused { .. } => "the archive read command failed",
                 Self::NativeFailure => "the archived file could not be prepared",
                 Self::TargetRootChanged => "the file could not be prepared in your journal",
                 Self::Admission(_) => unreachable!(),
@@ -1786,7 +1802,7 @@ impl ReadOperation {
                 .map_err(|(reason, _)| reason)?;
             self.revalidate_local()?;
             if !output.successful() {
-                return Err(ReadbackError::ToolFailed);
+                return Err(ReadbackError::from_exit(output.output().returncode));
             }
             Ok(output.into())
         }
@@ -1835,7 +1851,7 @@ impl ReadOperation {
         }
         self.revalidate_local()?;
         if !output.successful() {
-            return Err(ReadbackError::ToolFailed);
+            return Err(ReadbackError::from_exit(output.returncode));
         }
         Ok(output)
     }
@@ -2181,7 +2197,7 @@ impl ReadOperation {
                 writer = WriterState::QualifiedCompletion;
                 self.operation.budget().remaining(self.operation.clock())?;
                 if !completed.successful() {
-                    return Err(ReadbackError::ToolFailed);
+                    return Err(ReadbackError::from_exit(completed.returncode));
                 }
                 self.check_repository()?;
                 self.revalidate_local()?;
@@ -2363,7 +2379,7 @@ impl ReadOperation {
                     writer = WriterState::QualifiedCompletion;
                     self.operation.budget().remaining(self.operation.clock())?;
                     if !completed.successful() {
-                        return Err(ReadbackError::ToolFailed);
+                        return Err(ReadbackError::from_exit(completed.output().returncode));
                     }
                     self.check_repository()?;
                     self.revalidate_local()?;
@@ -2633,6 +2649,25 @@ mod tests {
     }
 
     use super::*;
+
+    #[cfg(any(windows, all(unix, not(target_os = "ios"))))]
+    #[test]
+    fn only_a_code_an_owner_can_act_on_is_told_apart_and_the_sentence_stays() {
+        let refused = |reason| ReadbackError::ToolRefused { reason };
+        for (code, error) in [
+            (1, ReadbackError::ToolFailed),
+            (3, ReadbackError::ToolFailed),
+            (10, refused("repo_missing")),
+            (11, refused("locked")),
+            (12, refused("auth_failed")),
+            (124, refused("timeout")),
+            (130, ReadbackError::ToolFailed),
+            (-1, ReadbackError::ToolFailed),
+        ] {
+            assert_eq!(ReadbackError::from_exit(code), error, "{code}");
+            assert_eq!(error.to_string(), ReadbackError::ToolFailed.to_string());
+        }
+    }
 
     #[cfg(all(
         target_os = "linux",

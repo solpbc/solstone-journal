@@ -17,6 +17,7 @@ use solstone_core_backup::archive_activity::{
 use solstone_core_backup::archive_admission::{
     AdmissionError, ArchiveBudget, ArchiveCancellation, Clock,
 };
+use solstone_core_backup::archive_readback::ReadbackError;
 use solstone_core_backup_runtime::{
     ArchiveError, ClosedToolError, DirectReadFinishOwner, DirectReadFinishState,
     OwnedArchiveAdmissionFailure, OwnedDirectReadFinish, UreqHttpTransport,
@@ -219,7 +220,8 @@ fn archive_reason(error: &ArchiveError) -> &'static str {
     match error {
         ArchiveError::NotConfigured => "backup_not_ready",
         ArchiveError::ToolUnavailable => "restic_unavailable",
-        ArchiveError::ToolFailed { reason } => OFFLOAD_RESTORE_REASONS
+        ArchiveError::ToolFailed { reason }
+        | ArchiveError::Readback(ReadbackError::ToolRefused { reason }) => OFFLOAD_RESTORE_REASONS
             .into_iter()
             .find(|known| known == reason)
             .unwrap_or("destination_admission_failed"),

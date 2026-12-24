@@ -401,6 +401,38 @@ fn a_cut_line_in_the_record_does_not_stop_a_planned_run() {
     }
 }
 
+/// Two files, analyzed and backed up, in one segment.
+fn ready_to_offload(journal: &Path) -> PathBuf {
+    config(journal, Some(1));
+    let now = json!(Timestamp::now().as_second());
+    record_backup_result(
+        journal,
+        "ok",
+        now.clone(),
+        json!("ready"),
+        serde_json::Value::Null,
+        None,
+        None,
+    )
+    .unwrap();
+    record_verification_result(journal, "ok", now, serde_json::Value::Null, json!("1/52")).unwrap();
+    let segment = journal.join("chronicle/20261009/120000_60_fixture");
+    fs::create_dir_all(&segment).unwrap();
+    for name in ["file1.flac", "file2.flac"] {
+        fs::write(segment.join(name), name).unwrap();
+        let header = json!({"_solstone_processing":{
+            "schema":"solstone.processing.v1","handler":"transcribe","state":"analyzed",
+            "reason_code":"ok","input_size":name.len(),"attempted_at":"2026-10-09T00:00:00Z"
+        }});
+        fs::write(
+            segment.join(name).with_extension("jsonl"),
+            format!("{header}\n{{\"start\":0,\"text\":\"synthetic\"}}\n"),
+        )
+        .unwrap();
+    }
+    segment
+}
+
 /// How a run that uploaded and offered both files ended.
 #[derive(Clone, Copy, Debug, PartialEq)]
 enum Created {
@@ -421,40 +453,7 @@ fn a_run_that_offered_lets_go_only_when_all_of_it_settled() {
         let dir = tempfile::tempdir().unwrap();
         let folder = tempfile::tempdir().unwrap();
         let restic = ScriptedRestic::place(folder.path()).unwrap();
-        config(dir.path(), Some(1));
-        let now = json!(Timestamp::now().as_second());
-        record_backup_result(
-            dir.path(),
-            "ok",
-            now.clone(),
-            json!("ready"),
-            serde_json::Value::Null,
-            None,
-            None,
-        )
-        .unwrap();
-        record_verification_result(
-            dir.path(),
-            "ok",
-            now,
-            serde_json::Value::Null,
-            json!("1/52"),
-        )
-        .unwrap();
-        let segment = dir.path().join("chronicle/20261009/120000_60_fixture");
-        fs::create_dir_all(&segment).unwrap();
-        for name in ["file1.flac", "file2.flac"] {
-            fs::write(segment.join(name), name).unwrap();
-            let header = json!({"_solstone_processing":{
-                "schema":"solstone.processing.v1","handler":"transcribe","state":"analyzed",
-                "reason_code":"ok","input_size":name.len(),"attempted_at":"2026-10-09T00:00:00Z"
-            }});
-            fs::write(
-                segment.join(name).with_extension("jsonl"),
-                format!("{header}\n{{\"start\":0,\"text\":\"synthetic\"}}\n"),
-            )
-            .unwrap();
-        }
+        let segment = ready_to_offload(dir.path());
         let root = Arc::new(JournalRoot::open(dir.path()).unwrap());
         let clock = clock();
         let slot = operation::new_slot();
@@ -545,6 +544,34 @@ fn a_run_that_offered_lets_go_only_when_all_of_it_settled() {
         // Whatever the run came to, the originals are the owner's to delete.
         for name in ["file1.flac", "file2.flac"] {
             assert_eq!(fs::read(segment.join(name)).unwrap(), name.as_bytes());
+        }
+    }
+}
+
+/// A phone's run stopped after its upload keeps the journal until the app
+/// starts again, so a lock isn't what it waits for and isn't named.
+#[test]
+fn a_refused_run_here_keeps_the_reason_it_had() {
+    for (command, nth, reason) in [
+        ("cat", 1, run::OFFLOAD_STALL_CONFIRM_TOOL_FAILED),
+        ("backup", 1, run::OFFLOAD_STALL_CONFIRM_TOOL_FAILED),
+        ("dump", 1, run::OFFLOAD_STALL_UNEXPECTED_ERROR),
+    ] {
+        for code in [1, 10, 11, 12] {
+            let dir = tempfile::tempdir().unwrap();
+            let folder = tempfile::tempdir().unwrap();
+            let restic = ScriptedRestic::place(folder.path()).unwrap();
+            restic
+                .during(command, nth, &format!("exit {code}"))
+                .unwrap();
+            ready_to_offload(dir.path());
+            let root = Arc::new(JournalRoot::open(dir.path()).unwrap());
+            let slot = operation::new_slot();
+            let begin = begin_owned(&slot, "offload", root, clock()).unwrap();
+            let at = solstone_core_time::at_offset(Timestamp::now(), Offset::UTC);
+            let planned = create_planned(&slot, begin, at, restic.program());
+            assert_eq!(restic.ran(command), nth);
+            assert_eq!(planned.end, RunEnd::Stalled(reason), "{command} {code}");
         }
     }
 }

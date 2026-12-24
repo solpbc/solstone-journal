@@ -14,6 +14,7 @@ pub mod archive_readback;
 pub mod bounded_child;
 mod defaults;
 mod destination;
+mod exit_reason;
 mod hosted;
 #[cfg(any(
     target_os = "ios",
@@ -56,6 +57,7 @@ pub mod teardown_recovery;
 pub use archive_readback::SUPPORTED_RESTIC_VERSION;
 pub use defaults::backup_defaults;
 pub use destination::{assemble_backend_env, repository_names_backend};
+pub use exit_reason::reason_for_returncode;
 pub use hosted::{
     delete_hosted_binding, delete_hosted_binding_if, load_hosted_binding,
     load_hosted_binding_at_root, save_hosted_binding,
