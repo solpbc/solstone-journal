@@ -37,6 +37,7 @@ mod abandoned;
 mod carried;
 pub use abandoned::{
     AbandonedRestore, AbandonedRestoreHold, AbandonedRestoreRelease, recover_abandoned_restores,
+    recover_abandoned_restores_while,
 };
 #[cfg(any(
     target_os = "linux",
@@ -1430,7 +1431,7 @@ pub(super) mod tests {
         inspect_recovery(intent, &intent.destination, catalog, register, content)
     }
 
-    fn receipt(
+    pub fn receipt(
         intent: &RestoreIntent,
         effect: PublicationEffect,
         confirmation: Confirmation,

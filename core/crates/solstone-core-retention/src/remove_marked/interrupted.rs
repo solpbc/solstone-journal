@@ -30,6 +30,14 @@ pub struct InterruptedRemoval {
 pub fn recover_interrupted_removals(
     activity: &Arc<ActivityLease>,
 ) -> Result<Vec<InterruptedRemoval>, std::io::Error> {
+    recover_interrupted_removals_while(activity, &|| true)
+}
+
+/// The same, starting nothing more once `go_on` says no.
+pub fn recover_interrupted_removals_while(
+    activity: &Arc<ActivityLease>,
+    go_on: &dyn Fn() -> bool,
+) -> Result<Vec<InterruptedRemoval>, std::io::Error> {
     #[cfg(any(
         target_os = "linux",
         target_os = "macos",
@@ -38,7 +46,7 @@ pub fn recover_interrupted_removals(
         target_os = "android"
     ))]
     {
-        local::recover(activity)
+        local::recover(activity, go_on)
     }
     #[cfg(not(any(
         target_os = "linux",
@@ -48,7 +56,7 @@ pub fn recover_interrupted_removals(
         target_os = "android"
     )))]
     {
-        let _ = activity;
+        let _ = (activity, go_on);
         Err(unsupported_storage())
     }
 }
@@ -83,6 +91,7 @@ mod local {
 
     pub(super) fn recover(
         activity: &Arc<ActivityLease>,
+        go_on: &dyn Fn() -> bool,
     ) -> Result<Vec<InterruptedRemoval>, std::io::Error> {
         if let Some(miss) = storage_miss(exclusive_local_activity(activity)) {
             return miss;
@@ -102,12 +111,16 @@ mod local {
                 }
                 _ => None,
             })
+            .take_while(|_| go_on())
             .filter_map(|(relative, name, identity)| {
                 let parent = relative.parent().unwrap_or(Path::new(""));
                 let outcome = MediaDirectory::open(Arc::clone(activity.journal_root()), parent)
                     .and_then(|parent| {
                         let base = parent.diagnostic_path().to_owned();
                         resolve_interrupted_removal(activity, &parent, &name, identity, |found| {
+                            if !go_on() {
+                                return Err(std::io::ErrorKind::Interrupted.into());
+                            }
                             if *found.contents != found.record.digest {
                                 return Err(std::io::Error::new(
                                     std::io::ErrorKind::InvalidData,

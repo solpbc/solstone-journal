@@ -8,7 +8,9 @@
 //! its mark as already present. If the ledger already records the restore, no
 //! later one will, so its file is taken out of the offer that names it first.
 //! The ledger itself is never written, so nothing is counted twice. Any other
-//! published state is held. A restore
+//! published state is held, except a file that was there before a restore which
+//! says itself that it placed nothing. A record that was still being written
+//! goes first: nothing is placed before a record has its own name. A restore
 //! that ended mid-download, before its intent, is recognised only by its
 //! dedicated download leaf and loses that stage the same way, as does an
 //! approval or offer readback at the journal root by its own leaf, and an
@@ -57,6 +59,19 @@ pub enum AbandonedRestoreRelease {
     PublishedExact,
 }
 
+impl std::fmt::Display for AbandonedRestoreHold {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        f.write_str(match self {
+            Self::Unreadable => "restore record can't be read",
+            Self::DestinationChanged => "restore destination changed",
+            Self::StageChanged => "restore download folder changed",
+            Self::Recorded => "restore can't be finished from its record",
+            Self::PublishedContentMismatch => "another file is in place",
+            Self::Native => "restore couldn't be cleared",
+        })
+    }
+}
+
 #[derive(Debug)]
 pub struct AbandonedRestore {
     pub operation_id: Option<String>,
@@ -71,6 +86,14 @@ pub struct AbandonedRestore {
 pub fn recover_abandoned_restores(
     activity: &Arc<ActivityLease>,
 ) -> Result<Vec<AbandonedRestore>, std::io::Error> {
+    recover_abandoned_restores_while(activity, &|| true)
+}
+
+/// The same, starting nothing more once `go_on` says no.
+pub fn recover_abandoned_restores_while(
+    activity: &Arc<ActivityLease>,
+    go_on: &dyn Fn() -> bool,
+) -> Result<Vec<AbandonedRestore>, std::io::Error> {
     #[cfg(any(
         target_os = "linux",
         target_os = "macos",
@@ -79,7 +102,7 @@ pub fn recover_abandoned_restores(
         target_os = "android"
     ))]
     {
-        local::recover(activity)
+        local::recover(activity, go_on)
     }
     #[cfg(not(any(
         target_os = "linux",
@@ -89,7 +112,7 @@ pub fn recover_abandoned_restores(
         target_os = "android"
     )))]
     {
-        let _ = activity;
+        let _ = (activity, go_on);
         Err(unsupported_storage())
     }
 }
@@ -133,6 +156,7 @@ pub(super) mod local {
     use solstone_core_journal_io::activity_obligations::{
         IntentRead, NativeObligation, intent_filename, is_stage_namespace_name, observe_obligations,
     };
+    use solstone_core_journal_io::is_publication_candidate_name;
     use solstone_core_journal_io::media::{
         Cleanup, Confirmation, Durability, MediaDirectory, MediaEntry, MediaStage, OriginalName,
         REMOVAL_ORIGINAL_LEAF, REMOVAL_RECORD_LEAF, RemovalEffect, RemovalPhase, digest_reader,
@@ -150,6 +174,7 @@ pub(super) mod local {
 
     pub(super) fn recover(
         activity: &Arc<ActivityLease>,
+        go_on: &dyn Fn() -> bool,
     ) -> Result<Vec<AbandonedRestore>, std::io::Error> {
         if let Some(miss) = storage_miss(exclusive_local_activity(activity)) {
             return miss;
@@ -158,7 +183,7 @@ pub(super) mod local {
             Ok(census) => census,
             Err(error) => return census_miss(error),
         };
-        let mut recovered: Vec<_> = census
+        let (half_written, records): (Vec<_>, Vec<_>) = census
             .entries()
             .iter()
             .filter_map(|obligation| match obligation {
@@ -167,23 +192,46 @@ pub(super) mod local {
                 } => Some((entry, contents)),
                 NativeObligation::Stage { .. } => None,
             })
-            .map(|(entry, contents)| match contents {
-                IntentRead::Complete {
-                    operation_id,
-                    bytes,
-                } => AbandonedRestore {
-                    operation_id: Some(operation_id.clone()),
-                    outcome: recover_one(activity, entry, operation_id, bytes),
-                },
-                _ => AbandonedRestore {
-                    operation_id: None,
-                    outcome: Err(Hold::Unreadable),
-                },
+            .partition(|(entry, _)| half_written(entry));
+        let mut recovered: Vec<_> = half_written
+            .into_iter()
+            .take_while(|_| go_on())
+            .map(|(entry, _)| AbandonedRestore {
+                operation_id: None,
+                outcome: remove_record(activity, entry, &entry.name, None)
+                    .map(|()| AbandonedRestoreRelease::Undone),
             })
             .collect();
-        recovered.extend(retire_unrecorded_downloads(activity)?);
-        recovered.extend(retire_empty_metadata_stages(activity)?);
+        recovered.extend(
+            records
+                .into_iter()
+                .take_while(|_| go_on())
+                .map(|(entry, contents)| match contents {
+                    IntentRead::Complete {
+                        operation_id,
+                        bytes,
+                    } => AbandonedRestore {
+                        operation_id: Some(operation_id.clone()),
+                        outcome: recover_one(activity, entry, operation_id, bytes, go_on),
+                    },
+                    _ => AbandonedRestore {
+                        operation_id: None,
+                        outcome: Err(Hold::Unreadable),
+                    },
+                }),
+        );
+        recovered.extend(retire_unrecorded_downloads(activity, go_on)?);
+        recovered.extend(retire_empty_metadata_stages(activity, go_on)?);
         Ok(recovered)
+    }
+
+    /// A record that was still being written when its restore ended. Whatever
+    /// is in it, nothing depends on it: a restore places nothing before its
+    /// record has its own name, and a changed record keeps the old one until
+    /// the new one takes that name. Told by its name, never by what's in it: a
+    /// complete one can be left as well.
+    fn half_written(entry: &MediaEntry) -> bool {
+        entry.kind == JournalEntryKind::RegularFile && is_publication_candidate_name(&entry.name)
     }
 
     fn storage_miss<T>(qualified: std::io::Result<bool>) -> Option<Result<Vec<T>, std::io::Error>> {
@@ -205,6 +253,7 @@ pub(super) mod local {
     /// a stage, where that producer stages and named by no intent, is removed.
     fn retire_unrecorded_downloads(
         activity: &Arc<ActivityLease>,
+        go_on: &dyn Fn() -> bool,
     ) -> Result<Vec<AbandonedRestore>, std::io::Error> {
         let census = match observe_obligations(activity.journal_root()) {
             Ok(census) => census,
@@ -243,6 +292,7 @@ pub(super) mod local {
                 }
                 _ => None,
             })
+            .take_while(|_| go_on())
             .filter_map(|((parent, leaf), entry)| {
                 let parent =
                     MediaDirectory::open(Arc::clone(activity.journal_root()), &parent).ok()?;
@@ -329,6 +379,7 @@ pub(super) mod local {
         entry: &MediaEntry,
         operation_id: &str,
         bytes: &[u8],
+        go_on: &dyn Fn() -> bool,
     ) -> Result<AbandonedRestoreRelease, Hold> {
         let intent = RestoreIntent::decode(Ok(bytes)).map_err(|_| Hold::Unreadable)?;
         if intent.event.operation_id != operation_id {
@@ -348,7 +399,11 @@ pub(super) mod local {
         let intent = intent
             .read_back(root, parent.identity(), live.identity())
             .ok_or(Hold::DestinationChanged)?;
-        let release = match live.observe_file(selected_name(&intent)) {
+        let present = live.observe_file(selected_name(&intent));
+        if !go_on() {
+            return Err(Hold::Native);
+        }
+        let release = match present {
             // Publication records its outcome before anything later; none, or
             // one with no effect, means no file was placed.
             Ok(None) if intent.outcome.is_none() || intent.no_effect_outcome() => {
@@ -362,6 +417,15 @@ pub(super) mod local {
                     finish_recorded_restore(root, &intent)?;
                 }
                 AbandonedRestoreRelease::PublishedExact
+            }
+            // It says itself that it placed nothing: this file isn't its own,
+            // nor is a folder or a link of that name.
+            Ok(Some(_)) if intent.no_effect_outcome() => AbandonedRestoreRelease::Undone,
+            Err(error)
+                if intent.no_effect_outcome()
+                    && error.kind() == std::io::ErrorKind::InvalidData =>
+            {
+                AbandonedRestoreRelease::Undone
             }
             Ok(Some(_)) => return Err(Hold::PublishedContentMismatch),
             Err(_) => return Err(Hold::Native),
@@ -380,6 +444,9 @@ pub(super) mod local {
             std::io::ErrorKind::InvalidData => Hold::StageChanged,
             _ => Hold::Native,
         })?;
+        if !go_on() {
+            return Err(Hold::Native);
+        }
         remove_intent(activity, entry, operation_id, bytes)?;
         Ok(release)
     }
@@ -443,6 +510,17 @@ pub(super) mod local {
         bytes: &[u8],
     ) -> Result<(), Hold> {
         let name = intent_filename(operation_id).ok_or(Hold::Unreadable)?;
+        remove_record(activity, entry, &name, Some(bytes))
+    }
+
+    /// Remove one file from the folder of restore records, if it's still the one
+    /// that was seen, with these `bytes` when they were read.
+    fn remove_record(
+        activity: &Arc<ActivityLease>,
+        entry: &MediaEntry,
+        name: &OsStr,
+        bytes: Option<&[u8]>,
+    ) -> Result<(), Hold> {
         let health = MediaDirectory::open(
             Arc::clone(activity.journal_root()),
             Path::new("health/offload"),
@@ -453,16 +531,19 @@ pub(super) mod local {
             .map_err(|_| Hold::Native)?
             .ok_or(Hold::Native)?;
         let observed = intents
-            .observe_file(&name)
+            .observe_file(name)
             .map_err(|_| Hold::Native)?
             .ok_or(Hold::Unreadable)?;
-        let read = digest_reader(&mut &bytes[..]).map_err(|_| Hold::Unreadable)?;
-        if observed.identity != entry.identity || observed.digest != read {
+        let read = bytes
+            .map(|bytes| digest_reader(&mut &bytes[..]))
+            .transpose()
+            .map_err(|_| Hold::Unreadable)?;
+        if observed.identity != entry.identity || read.is_some_and(|read| read != observed.digest) {
             return Err(Hold::Unreadable);
         }
         let claim = MediaStage::create(Arc::clone(&health), Arc::clone(activity))
             .map_err(|_| Hold::Native)?;
-        let mut removal = intents.remove_observed(&name, &observed, claim);
+        let mut removal = intents.remove_observed(name, &observed, claim);
         if removal.receipt().cleanup != Cleanup::Complete {
             removal.cleanup();
         }
@@ -487,6 +568,7 @@ pub(super) mod local {
 
     fn retire_empty_metadata_stages(
         activity: &Arc<ActivityLease>,
+        go_on: &dyn Fn() -> bool,
     ) -> Result<Vec<AbandonedRestore>, std::io::Error> {
         let census = match observe_obligations(activity.journal_root()) {
             Ok(census) => census,
@@ -501,7 +583,7 @@ pub(super) mod local {
             Err(error) => return census_miss(error),
         };
         let mut retired = Vec::new();
-        for obligation in census.entries() {
+        for obligation in census.entries().iter().take_while(|_| go_on()) {
             let NativeObligation::Stage { relative, entry } = obligation else {
                 continue;
             };

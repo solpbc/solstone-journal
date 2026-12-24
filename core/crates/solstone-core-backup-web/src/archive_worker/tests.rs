@@ -706,6 +706,29 @@ fn admission_failure_releases_its_reservation_and_admits_followers() {
     admitted_after(&slot, &root, dir.path());
 }
 
+/// A restore ended while it was writing its record, under the temporary name.
+#[test]
+fn a_half_written_restore_record_does_not_stop_the_next_one() {
+    let (dir, root, clock, slot) = fixture();
+    let intents = dir.path().join("health/offload/restore-intents");
+    std::fs::create_dir_all(&intents).unwrap();
+    let half_written = intents.join(".tmp_1_0.tmp");
+    std::fs::write(&half_written, b"{\"version\":").unwrap();
+    let begin = begin_owned(&slot, "offload_restore", Arc::clone(&root), clock).unwrap();
+    let worker_slot = Arc::clone(&slot);
+    thread::spawn(move || {
+        let restic = Path::new("/absent/restic");
+        assert!(prepare_read(&worker_slot, begin, "a".repeat(64), restic).is_none());
+    })
+    .join()
+    .unwrap();
+    // It got as far as the backup, which this fixture doesn't have.
+    let report = operation::current(&slot).unwrap().report.unwrap();
+    assert_eq!(report["admission"]["state"], "refused", "{report}");
+    assert!(!half_written.exists());
+    admitted_after(&slot, &root, dir.path());
+}
+
 #[test]
 fn cancellation_after_reservation_before_any_effect_releases_and_admits_followers() {
     use solstone_core_journal_io::media::{MediaPrimitive, run_with_media_hook};

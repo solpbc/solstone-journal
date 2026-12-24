@@ -1019,10 +1019,15 @@ fn policy_only_retires_an_empty_reservation_an_ended_owner_left() {
     let raw = f.raw(&target, "audio.flac", false);
     let mark = f.mark(target, &["audio.flac"], RemovalClass::PolicyRawRelease);
     fs::create_dir(f.path(".tmp-offload-held")).unwrap();
+    // The record that an ended restore was still writing goes too.
+    let intents = f.path("health/offload/restore-intents");
+    fs::create_dir_all(&intents).unwrap();
+    fs::write(intents.join(".tmp_1_0.tmp"), b"cut short").unwrap();
     let result = f.run(f.checked(std::slice::from_ref(&mark)));
     assert!(result.refusal().is_none(), "{:?}", result.refusal());
     assert!(!raw.exists());
     assert!(!f.path(".tmp-offload-held").exists());
+    assert_eq!(fs::read_dir(intents).unwrap().count(), 0);
 }
 
 #[test]

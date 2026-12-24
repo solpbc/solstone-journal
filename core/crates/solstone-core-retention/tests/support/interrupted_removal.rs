@@ -149,6 +149,34 @@ fn owner_deletion_admission_resolves_an_interrupted_removal() {
 }
 
 #[test]
+fn nothing_more_is_put_back_after_a_stop() {
+    let journal = Journal::new();
+    let first = journal.interrupt(MediaPrimitive::AfterRemovalClaim);
+    fs::write(journal.raw(), b"original").unwrap();
+    let second = journal.interrupt(MediaPrimitive::AfterRemovalClaim);
+    fs::remove_file(journal.raw()).ok();
+    let there = || usize::from(first.exists()) + usize::from(second.exists());
+    let activity = ActivityLease::try_acquire(Arc::clone(&journal.root)).unwrap();
+    let recover = |allowed: usize| {
+        let may = std::cell::Cell::new(allowed);
+        recover_interrupted_removals_while(&activity, &|| {
+            let more = may.get() > 0;
+            may.set(may.get().saturating_sub(1));
+            more
+        })
+        .unwrap()
+        .len()
+    };
+    assert_eq!((recover(0), there()), (0, 2));
+    assert!(!journal.raw().exists());
+    // The stop came while the first was being read.
+    assert_eq!((recover(1), there()), (1, 2));
+    assert!(!journal.raw().exists());
+    assert_eq!((recover(2), there()), (1, 1));
+    assert_eq!(fs::read(journal.raw()).unwrap(), b"original");
+}
+
+#[test]
 fn lookalike_and_uncertain_stages_are_held_untouched() {
     let journal = Journal::new();
     // An offer-creation style copy under an archived media name.

@@ -7,11 +7,13 @@ use std::path::{Path, PathBuf};
 
 use solstone_core_journal_io::JournalRoot;
 use solstone_core_journal_io::activity_obligations::observe_obligations;
-use solstone_core_journal_io::media::{MediaIdentity, digest_reader};
+use solstone_core_journal_io::media::{
+    Confirmation, MediaIdentity, PublicationEffect, digest_reader,
+};
 
 use super::*;
 use crate::door::remove_segments;
-use crate::restore_intent::tests::fixture;
+use crate::restore_intent::tests::{fixture, receipt};
 use crate::{RemovalReason, Target};
 
 const OPERATION: &str = "ffffffffffffffffffffffffffffffff";
@@ -191,6 +193,207 @@ fn mismatched_published_file_is_held_and_never_touched() -> std::io::Result<()> 
         RESTORED
     );
     assert!(interrupted.intent.exists());
+    Ok(())
+}
+
+/// It found something else of that name, left it alone and noted that nothing
+/// was placed. Only its own record and download go. Without the note both stay.
+#[test]
+fn a_restore_that_placed_nothing_is_undone_beside_another_file() -> std::io::Result<()> {
+    for noted in [true, false] {
+        for other in ["a file", "a folder", "a link"] {
+            let interrupted = interrupted();
+            let published = interrupted.segment.join("a.flac");
+            let elsewhere = interrupted.segment.join("elsewhere.flac");
+            match other {
+                "a file" => fs::write(&published, b"other content").unwrap(),
+                "a folder" => {
+                    fs::create_dir(&published).unwrap();
+                    fs::write(published.join("kept"), b"other content").unwrap();
+                }
+                _ => {
+                    // Even one that leads to exactly the same contents.
+                    fs::write(&elsewhere, RESTORED).unwrap();
+                    std::os::unix::fs::symlink("elsewhere.flac", &published).unwrap();
+                }
+            }
+            if noted {
+                let mut intent =
+                    RestoreIntent::decode(Ok(&fs::read(&interrupted.intent).unwrap())).unwrap();
+                let facts = receipt(
+                    &intent,
+                    PublicationEffect::Conflict,
+                    Confirmation::Unverified,
+                );
+                intent.record_outcome(&facts).unwrap();
+                assert!(intent.no_effect_outcome());
+                fs::write(&interrupted.intent, intent.encode().unwrap()).unwrap();
+            }
+            let outcome = recover(&interrupted)?;
+            assert_eq!(outcome.len(), 1);
+            assert_eq!(outcome[0].outcome.is_ok(), noted, "{other} {outcome:?}");
+            assert_eq!(interrupted.stage.exists(), !noted, "{other}");
+            assert_eq!(interrupted.intent.exists(), !noted, "{other}");
+            match other {
+                "a file" => assert_eq!(fs::read(&published).unwrap(), b"other content"),
+                "a folder" => {
+                    assert_eq!(fs::read(published.join("kept")).unwrap(), b"other content")
+                }
+                _ => {
+                    assert!(fs::symlink_metadata(&published).unwrap().is_symlink());
+                    assert_eq!(fs::read(&elsewhere).unwrap(), RESTORED);
+                }
+            }
+        }
+    }
+    Ok(())
+}
+
+/// The names a record has before it takes its own, as its writer gives them.
+fn half_written(interrupted: &Interrupted) -> PathBuf {
+    interrupted.intent.with_file_name(".tmp_1_0.tmp")
+}
+
+#[test]
+fn a_half_written_record_goes_whatever_is_in_it() -> std::io::Result<()> {
+    for beside_its_record in [false, true] {
+        for contents in ["empty", "cut short", "complete", "linked"] {
+            let interrupted = interrupted_with(super::super::RESTORE_DOWNLOAD_LEAF);
+            let record = fs::read(&interrupted.intent).unwrap();
+            let temporary = half_written(&interrupted);
+            match contents {
+                "empty" => fs::write(&temporary, b"").unwrap(),
+                "cut short" => fs::write(&temporary, &record[..record.len() / 2]).unwrap(),
+                "complete" => fs::write(&temporary, &record).unwrap(),
+                // A record gets its own name before it loses this one.
+                _ => fs::hard_link(&interrupted.intent, &temporary).unwrap(),
+            }
+            if !beside_its_record {
+                fs::remove_file(&interrupted.intent).unwrap();
+            }
+            let outcome = recover(&interrupted)?;
+            assert_eq!(outcome[0].operation_id, None);
+            assert!(outcome.iter().all(|one| one.outcome.is_ok()), "{outcome:?}");
+            // Its download goes as it would without the temporary file.
+            assert_eq!(outcome.len(), 2, "{outcome:?}");
+            assert!(!temporary.exists() && !interrupted.stage.exists());
+            let left = observe_obligations(&interrupted.root).unwrap();
+            assert!(left.entries().is_empty(), "{contents}: {left:?}");
+            assert_eq!(
+                fs::read(interrupted.segment.join("other.jsonl")).unwrap(),
+                b"{}\n"
+            );
+            let removed = delete(&interrupted);
+            assert!(removed.targets[0].not_removed.is_empty(), "{removed:?}");
+        }
+    }
+    Ok(())
+}
+
+#[test]
+fn what_only_looks_like_a_half_written_record_stays() -> std::io::Result<()> {
+    type Leave = fn(&Path);
+    let left: [(&str, Leave); 5] = [
+        (".tmp_1_0.tmp", |path| fs::create_dir(path).unwrap()),
+        (".tmp_1_0.tmp", |path| {
+            std::os::unix::fs::symlink("../20261009.jsonl", path).unwrap()
+        }),
+        ("tmp_1_0.tmp", |path| fs::write(path, b"").unwrap()),
+        (".tmp_1_0", |path| fs::write(path, b"").unwrap()),
+        ("ffffffffffffffffffffffffffffffff.json.tmp", |path| {
+            fs::write(path, b"").unwrap()
+        }),
+    ];
+    for (name, leave) in left {
+        let interrupted = interrupted();
+        let path = interrupted.intent.with_file_name(name);
+        leave(&path);
+        let outcome = recover(&interrupted)?;
+        let held: Vec<_> = outcome.iter().filter_map(|one| one.outcome.err()).collect();
+        assert_eq!(held, [AbandonedRestoreHold::Unreadable], "{name}");
+        assert!(fs::symlink_metadata(&path).is_ok(), "{name}");
+        assert!(delete(&interrupted).targets[0].removed.is_empty(), "{name}");
+    }
+    Ok(())
+}
+
+/// The clean-up is cut off while it removes one. The next job clears the rest.
+#[test]
+fn a_half_written_record_moved_aside_by_a_clean_up_that_ended_goes_next_time() {
+    use solstone_core_journal_io::media::{MediaPrimitive, run_with_media_hook};
+    for cut in [
+        MediaPrimitive::AfterRemovalClaim,
+        MediaPrimitive::AfterClaimDelete,
+    ] {
+        let interrupted = interrupted();
+        let temporary = half_written(&interrupted);
+        fs::write(&temporary, b"cut short").unwrap();
+        let ended = std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| {
+            run_with_media_hook(
+                cut,
+                || panic!("the process ended here"),
+                || recover(&interrupted),
+            )
+        }));
+        assert!(ended.is_err());
+        assert!(!temporary.exists());
+        let removed = delete(&interrupted);
+        assert!(removed.targets[0].not_removed.is_empty(), "{removed:?}");
+        assert!(!removed.targets[0].removed.is_empty());
+        let left = observe_obligations(&interrupted.root).unwrap();
+        assert!(left.entries().is_empty(), "{left:?}");
+    }
+}
+
+#[test]
+fn nothing_more_is_removed_after_a_stop() {
+    let interrupted = interrupted();
+    let temporary = half_written(&interrupted);
+    fs::write(&temporary, b"").unwrap();
+    let day = interrupted.segment.parent().unwrap();
+    let download = day.join(format!(".tmp-offload-{}", "e".repeat(32)));
+    fs::create_dir(&download).unwrap();
+    fs::write(download.join(super::super::RESTORE_DOWNLOAD_LEAF), RESTORED).unwrap();
+    let empty = interrupted
+        .journal
+        .join("health/offload")
+        .join(format!(".tmp-offload-{}", "d".repeat(32)));
+    fs::create_dir(&empty).unwrap();
+    let all = [
+        &temporary,
+        &interrupted.stage,
+        &interrupted.intent,
+        &download,
+        &empty,
+    ];
+    // A restore's download goes before its record, each a removal of its own,
+    // and neither goes when the stop came while its file was being read.
+    for (starts, expected) in [(0, 0), (1, 1), (1, 1), (2, 2), (3, 3), (1, 4)] {
+        let activity = ActivityLease::try_acquire(Arc::clone(&interrupted.root)).unwrap();
+        let may = std::cell::Cell::<usize>::new(starts);
+        recover_abandoned_restores_while(&activity, &|| {
+            let more = may.get() > 0;
+            may.set(may.get().saturating_sub(1));
+            more
+        })
+        .unwrap();
+        let gone = all.iter().take_while(|path| !path.exists()).count();
+        assert_eq!(gone, expected, "{all:?}");
+        assert!(all[gone..].iter().all(|path| path.exists()));
+    }
+    assert!(!recover(&interrupted).unwrap().is_empty());
+    let left = observe_obligations(&interrupted.root).unwrap();
+    assert!(left.entries().is_empty(), "{left:?}");
+}
+
+#[test]
+fn nothing_goes_on_a_network_drive() -> std::io::Result<()> {
+    let interrupted = interrupted();
+    let temporary = half_written(&interrupted);
+    fs::write(&temporary, b"").unwrap();
+    let outcome = solstone_core_journal_io::media::with_shared_storage(|| recover(&interrupted))?;
+    assert!(outcome.is_empty(), "{outcome:?}");
+    assert!(temporary.exists() && interrupted.intent.exists() && interrupted.stage.exists());
     Ok(())
 }
 
