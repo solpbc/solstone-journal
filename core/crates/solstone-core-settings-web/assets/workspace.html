@@ -4832,11 +4832,15 @@ function settingsWrite(send) {
 }
 function settingsApi(url, opts) {
   if (settingsIsWrite(opts)) return settingsWrite(() => window.apiJson(url, opts));
+  if (ctx.disposed) return window.SolStore.never();
   if (returned?.sharing) return readForReturn(url, opts);
   return readOnce(url, () => ctx.read(url, returned ? { ...opts, fresh: true } : opts));
 }
-// What the journal holds now, for a change to look itself up in.
+// What the journal holds now, for a change to look itself up in. Some of what
+// settings began goes on once it has gone. What that would read has no end, so
+// the settings opened since must not be handed it.
 function readFresh(url, opts) {
+  if (ctx.disposed) return window.SolStore.never();
   return readOnce(url, () => ctx.read(url, { ...opts, fresh: true }));
 }
 // Read for a section on a return. An answer from before a change that was made
@@ -4847,9 +4851,6 @@ async function readForReturn(url, opts) {
     const read = await readFresh(url, opts);
     if (made === changesMade) return read;
     await noneOut();
-    // A save can go on once settings has gone, and what is read from here on
-    // would never end, also for the settings opened since.
-    if (ctx.disposed) return window.SolStore.never();
   }
 }
 function settingsFetch(input, init) {

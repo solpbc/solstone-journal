@@ -7375,6 +7375,37 @@ module.exports = async function settingsContractCases(crateDir) {
     p.leave();
   });
 
+  await test('an erase whose own look at the trash ends after settings was left: the trash opened on the next visit is read', async () => {
+    const TRASH = '/app/settings/api/trash';
+    const p = await keptPage('/app/settings/#trash');
+    const looks = [];
+    let erased = false;
+    p.holds.unshift((call) => { erased ||= call.method === 'POST'; return erased && call.method === 'GET' && call.url === TRASH && looks.push(call) > 0; });
+    await CHANGES['an erase'].press(p);
+    await settle();
+    await settle();
+    assert.ok(looks.length > 0, 'its look is out');
+    p.holds.splice(0, 1);
+    p.leave();
+    await settle();
+    await p.arrive('/app/settings/#profile');
+    const configs = heldReads(p, '/app/settings/api/config');
+    await hidden(p, true);
+    await hidden(p, false);
+    p.holds.splice(0, 1);
+    assert.strictEqual(configs.length, 1, 'the return is still reading');
+    looks.forEach((call) => call.answer(p.journal.kept.trash));
+    await settle();
+    await settle();
+    await openSection(p, 'trash');
+    await readsOver(p);
+    const rows = p.qa('#trashList input[type="checkbox"]').map((box) => box.dataset.trashId);
+    assert.deepStrictEqual([...rows], ['t1', 't3'], p.byId('trashList').textContent);
+    configs[0].answer(p.journal.kept.config);
+    await settle();
+    p.leave();
+  });
+
   await test('nothing of the trash is sent once a lock has come between the look before it and the change, also when it is over by then', async () => {
     for (const name of ['an erase', 'a recover', 'an empty trash']) {
       const p = await pageOf(name);
