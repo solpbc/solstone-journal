@@ -1667,9 +1667,7 @@ fn highlight(text: &str, query: &str) -> String {
     let mut matches = Vec::new();
     for term in highlight_terms(query) {
         if term.len() >= 2 {
-            for (start, _) in lower.match_indices(&term.to_ascii_lowercase()) {
-                matches.push((start, start + term.len()));
-            }
+            matches.extend(term_spans(&lower, &term.to_ascii_lowercase()));
         }
     }
     matches.sort_unstable();
@@ -1694,6 +1692,39 @@ fn highlight(text: &str, query: &str) -> String {
     }
     value.push_str(&html_escape(&text[cursor..]));
     value
+}
+
+/// Where one searched word or phrase shows in the text, as whole words.
+///
+/// Search matches words, so a short word found inside a longer one is not why
+/// the entry is here. Its last resort does match the start of a word, so when
+/// no whole word shows, a term long enough for that marks the words it starts.
+/// Text that search splits into words itself, such as Chinese or Thai, keeps
+/// every occurrence.
+fn term_spans(text: &str, term: &str) -> Vec<(usize, usize)> {
+    const MIN_START_CHARS: usize = 4;
+    let spans = text
+        .match_indices(term)
+        .map(|(start, _)| (start, start + term.len()));
+    if solstone_core_indexer_query::uses_word_search(term) {
+        return spans.collect();
+    }
+    let joins = |inner: Option<char>, outer: Option<char>| {
+        inner.is_some_and(char::is_alphanumeric) && outer.is_some_and(char::is_alphanumeric)
+    };
+    let starts: Vec<(usize, usize)> = spans
+        .filter(|&(start, _)| !joins(term.chars().next(), text[..start].chars().next_back()))
+        .collect();
+    let whole: Vec<(usize, usize)> = starts
+        .iter()
+        .copied()
+        .filter(|&(_, end)| !joins(term.chars().next_back(), text[end..].chars().next()))
+        .collect();
+    if whole.is_empty() && term.chars().count() >= MIN_START_CHARS {
+        starts
+    } else {
+        whole
+    }
 }
 
 /// Split a raw query into the literal strings the excerpt should bold.
@@ -2025,6 +2056,29 @@ mod highlight_phrase_tests {
         assert_eq!(
             highlight("stronger STRONG 日本語", "strong stronger"),
             "<strong>stronger</strong> <strong>STRONG</strong> 日本語"
+        );
+    }
+
+    #[test]
+    fn highlighting_marks_the_words_that_matched_and_not_parts_of_others() {
+        assert_eq!(
+            highlight("was it as fast as last time?", "as"),
+            "was it <strong>as</strong> fast <strong>as</strong> last time?"
+        );
+        assert_eq!(
+            highlight("reports of the report, reporting", "report"),
+            "reports of the <strong>report</strong>, reporting"
+        );
+        // Search falls back to the start of a longer word, so that is marked.
+        assert_eq!(
+            highlight("reports, not misreported", "report"),
+            "<strong>report</strong>s, not misreported"
+        );
+        assert_eq!(highlight("castle", "cas"), "castle");
+        // No spaces between words, so every occurrence is one.
+        assert_eq!(
+            highlight("日本語の本", "日本"),
+            "<strong>日本</strong>語の本"
         );
     }
 

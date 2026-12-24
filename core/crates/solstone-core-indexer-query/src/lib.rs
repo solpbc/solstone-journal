@@ -56,6 +56,7 @@ pub use own_memory::{
 pub use predicate::{EffectiveDateConstraint, PredicateInput, QueryPredicate};
 pub use solstone_core_indexer_store::calendar::IndexedCalendarDisplay;
 pub use solstone_core_indexer_store::screen_text_source_current;
+pub use solstone_core_indexer_store::word_search::uses_word_search;
 pub use temporal::{TemporalExtraction, extract_temporal_references};
 pub use types::{
     AdmittedCategory, CalendarHit, CalendarVersion, ConnectionBoundary, ConnectionBoundaryError,
