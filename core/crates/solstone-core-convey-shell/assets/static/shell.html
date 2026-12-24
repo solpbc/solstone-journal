@@ -16,14 +16,18 @@
   <script>
     // The page's own files have the build in their addresses. When the journal
     // is updated or rolled back between this page and those files, they are
-    // gone, and the code that would say so is in them. So it is said here. A
-    // file the journal answers it doesn't have loads the page again, once, with
-    // the stamp api.js keeps too. Anything else offers to try again. Nothing
+    // gone, and the code that would say so is in them. So it is said here. When
+    // the journal answers for a file that failed, that it is gone or that it is
+    // there after all, the page loads again, once, with the stamp api.js keeps
+    // too. Anything else offers to try again. Nothing
     // was drawn or typed yet, because that code never ran. After a PIN the lock
     // loads the files itself and says when one is missing, so those are its own.
     // The code can also be there, from the browser's cache, and the stylesheet
     // gone. That page works, so it is left alone once a view is drawn or the
     // owner has touched anything, however late the journal's answer is.
+    // A request can also hang for good, and then no event ever says so, not
+    // even that the page is parsed. So after a while the page offers to try
+    // again next to what it says already, and the code may still come.
     (function () {
       var leaving = false;
       var touched = false;
@@ -77,11 +81,31 @@
           button.focus();
         });
       };
-      function offer() {
+      function framed(button) {
+        var frame = document.createElement('div');
+        frame.className = 'surface-state-action';
+        frame.appendChild(button);
+        return frame;
+      }
+      function offer(stalled) {
         var button;
-        if (document.documentElement.hasAttribute('data-dashboard-covered')) {
+        if (!window.solDashboardLock && document.documentElement.hasAttribute('data-dashboard-covered')) {
           document.getElementById('dashboard-lock-offline').hidden = false;
           button = document.getElementById('dashboard-lock-retry');
+        } else if (stalled === true) {
+          button = document.createElement('button');
+          button.className = 'surface-state-retry';
+          button.textContent = document.getElementById('main-content').getAttribute('data-boot-error-retry');
+          var loading = document.getElementById('shell-first-paint-loading').parentElement;
+          loading.appendChild(framed(button));
+          // Safari draws nothing of a page that still waits for a file, until
+          // there is much text or something of this size.
+          var size = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
+          size.setAttribute('width', '64');
+          size.setAttribute('height', '64');
+          size.setAttribute('aria-hidden', 'true');
+          size.style.position = 'absolute';
+          loading.appendChild(size);
         } else {
           var main = document.getElementById('main-content');
           var state = document.createElement('div');
@@ -91,7 +115,7 @@
             var el = document.createElement(part[0]);
             el.className = 'surface-state-' + part[1];
             el.textContent = main.getAttribute('data-boot-error-' + part[1]);
-            state.appendChild(el);
+            state.appendChild(part[0] === 'button' ? framed(el) : el);
             button = el;
           });
           main.replaceChildren(state);
@@ -106,11 +130,38 @@
         var style = file && file.tagName === 'LINK' && /\/shell\.css$/.test(file.href);
         if (!code && !style) return;
         answer(file.src || file.href, 3000).then(function (response) {
-          if (leaving || (response.status === 404 && (code || untouched()) && reloadOnce()) || !code) return;
-          if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', offer);
+          var there = response.status === 404 || response.status === 200;
+          if (leaving || (there && (code || untouched()) && reloadOnce()) || !code) return;
+          // Not DOMContentLoaded: that waits for the other files too.
+          if (document.readyState === 'loading') document.addEventListener('readystatechange', offer, { once: true });
           else offer();
         });
       }, true);
+      // After a PIN the lock asks this for the files it loads itself.
+      window.solWatchCode = function (came) {
+        function shown() { return !!document.getElementById('shell-first-paint-loading'); }
+        function look() {
+          if (leaving || came()) return;
+          if (document.hidden) {
+            document.addEventListener('visibilitychange', wait, { once: true });
+            return;
+          }
+          // Nothing is on screen without the stylesheet, and the page may not even
+          // be parsed further. There is nothing to press, so it loads again by itself.
+          var style = document.querySelector('link[rel=stylesheet]');
+          if (shown() && (!style || style.sheet)) {
+            offer(true);
+            return;
+          }
+          window.solPageAnswers().then(function (answers) {
+            if (leaving || came() || (answers && !document.hidden && reloadOnce())) return;
+            if (shown()) offer(true);
+          });
+        }
+        function wait() { setTimeout(look, 10000); }
+        wait();
+      };
+      window.solWatchCode(function () { return !!window.solDashboardLock; });
     })();
   </script>
   <script>

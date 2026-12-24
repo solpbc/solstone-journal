@@ -386,6 +386,56 @@ test('nothing goes any more once the read before it was cut off, however short t
   }
 });
 
+test('a change the page starts by itself asks nothing and tells nothing', async () => {
+  for (const unasked of [true, false]) {
+    const page = await makePage();
+    page.journal.next = 'no-answer';
+    page.add('one', { unasked });
+    await flush();
+    await page.clock.advance(120000);
+    const again = page.add('two', { unasked });
+    await flush();
+    assert.deepStrictEqual([page.questions.length, page.journal.writes, again.state],
+      unasked ? [0, 1, 'not_sent'] : [1, 1, null], `unasked ${unasked}`);
+
+    // Lost after its view has gone, and behind a lock.
+    for (const lock of [false, true]) {
+      const gone = await makePage();
+      gone.journal.next = 'hold';
+      gone.add('one', { unasked });
+      await flush();
+      gone.leave();
+      if (lock) gone.lock();
+      gone.journal.waiting.shift()('no-answer');
+      await flush();
+      if (lock) gone.unlock();
+      await flush();
+      assert.strictEqual(gone.notices.length, unasked ? 0 : 1, `unasked ${unasked}, lock ${lock}`);
+    }
+  }
+});
+
+test('the read before a change is told when the owner has just said to go on after one in doubt', async () => {
+  const page = await makePage();
+  const told = [];
+  const first = async (end, more) => { told.push(more.asked); };
+  page.journal.next = 'no-answer';
+  page.add('one', { first });
+  await flush();
+  await page.clock.advance(120000);
+  page.answers.push(false);
+  page.add('two', { first });
+  await flush();
+  assert.deepStrictEqual([page.questions.length, told], [1, [false]], 'turned down');
+  page.answers.push(true);
+  page.add('two', { first });
+  await flush();
+  assert.deepStrictEqual([page.questions.length, told], [2, [false, true]]);
+  page.add('three', { first, subject: 'another' });
+  await flush();
+  assert.deepStrictEqual(told, [false, true, false], 'said of one press only');
+});
+
 test('the read before a change can settle it, and when it fails nothing was sent', async () => {
   const denied = await makePage();
   denied.journal.readStatus = 403;

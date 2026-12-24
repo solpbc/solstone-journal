@@ -870,10 +870,10 @@
     setUnanswered(false);
   }
 
-  // Nothing came from the journal: no answer, or a gateway's that it couldn't
-  // reach it. Any other bad answer decides nothing.
+  // Nothing came from the journal: no answer, or a gateway's or the phone app's
+  // that it couldn't reach it. Any other bad answer decides nothing.
   function silent(response) {
-    return !response || [502, 503, 504].includes(response.status);
+    return !response || window.isGatewayFailure(response);
   }
 
   // Whether the journal answers now, for a page that was out of use. A frame
@@ -1179,10 +1179,11 @@
     connect();
   }
 
-  // An answer that says this page has no place here: the phone app's proxy
-  // refused it, the sign-in is gone (a new stream would be refused the same
+  // An answer that says this page has no place here: the proxy of a phone app
+  // that can't restore access refused it, the sign-in is gone (a new stream would be refused the same
   // way), or setup comes first.
   function leaveIfRefused(response) {
+    if (window.isGatewayFailure(response)) return false;
     if (window.isLoopbackRefusal?.(response)) {
       stopWatching();
       window.recoverFromLoopbackRefusal?.();
