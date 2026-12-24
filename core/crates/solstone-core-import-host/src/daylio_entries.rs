@@ -216,6 +216,12 @@ pub fn reconcile_daylio_operation_marker(
                 }
             }
         } else {
+            // An entry the owner deleted and imports again comes back to its place.
+            if solstone_core_segment::reclaim_for_arrival(&seg_dir).map_err(|e| e.to_string())?
+                == solstone_core_segment::Arrival::Removing
+            {
+                return Err(format!("{} is still being removed", seg_dir.display()));
+            }
             solstone_core_import_sources::save::write_segment_private(
                 &note_path,
                 file.contents.as_bytes(),
@@ -410,7 +416,12 @@ pub fn reconcile_daylio_operation_marker(
     else {
         return Err("missing Daylio import attempt".to_owned());
     };
-    let generation = if facts.state == solstone_core_import::AttemptState::Unconfirmed {
+    // An attempt can end as completed with its notes not published: a day's
+    // marker couldn't be written, say. That is tried again too.
+    let published = facts.state == solstone_core_import::AttemptState::Completed
+        && solstone_core_import::project_import_result(journal, &marker.import_id).status
+            == solstone_core_import::ProjectionStatus::Success;
+    let generation = if !published && facts.state != solstone_core_import::AttemptState::Running {
         solstone_core_import::admit_running_attempt(
             journal,
             &marker.import_id,
@@ -422,7 +433,7 @@ pub fn reconcile_daylio_operation_marker(
     } else {
         facts.generation
     };
-    if facts.state != solstone_core_import::AttemptState::Completed {
+    if !published {
         let note_segments: Vec<solstone_core_import::text::TextCreated> = marker
             .planned_files
             .iter()

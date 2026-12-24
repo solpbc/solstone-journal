@@ -595,6 +595,98 @@ fn daylio_trash_and_recompose_shared_segment() {
     assert!(note_restored.contains("Second Occ"));
 }
 
+fn import_csv(journal: &Path, csv: &str, timestamp: &str) -> (i32, String) {
+    let (_scan, seams) = null_seams(journal);
+    let media = journal.join(format!("{timestamp}.csv"));
+    fs::write(&media, csv).unwrap();
+    let (run, _) = run_with_seams(
+        RegistryDispatch {
+            media,
+            source: RegistrySource::Daylio,
+            timestamp: timestamp.to_owned(),
+            dry_run: false,
+            json: true,
+            force: false,
+            owner_timestamp: None,
+            fallback_timestamp: None,
+            facet: ImportFacet::Unattended,
+            listed_moves_shown: None,
+            bulk_selection: Default::default(),
+        },
+        journal,
+        &seams,
+    );
+    (run.exit_code, run.stderr)
+}
+
+const FIRST_DAY: &str = "\
+full_date,date,weekday,time,mood,activities,note_title,note
+2026-04-07,April 7,Tuesday,09:15,good,work,First Occ,First body
+";
+const NEXT_DAY: &str = "\
+full_date,date,weekday,time,mood,activities,note_title,note
+2026-04-08,April 8,Wednesday,09:15,good,work,Next Occ,Next body
+";
+
+fn note_text(journal: &Path, day: &str) -> String {
+    let segment = format!("chronicle/{day}/import.daylio/091500_300/note_transcript.md");
+    fs::read_to_string(journal.join(segment)).unwrap_or_default()
+}
+
+#[test]
+fn a_deleted_daylio_import_comes_back_from_its_file_and_holds_up_no_other() {
+    let journal = test_journal();
+    let root = journal.path();
+    assert_eq!(import_csv(root, FIRST_DAY, "20260407_100000").0, 0);
+    solstone_core_import::import_trash::Imports::new(
+        &solstone_core_retention::NoIndex,
+        &solstone_core_retention::made_from::NothingMade,
+    )
+    .trash(
+        root,
+        "20260407_100000",
+        solstone_core_removals::Action::ImportDelete,
+        solstone_core_removals::Surface::Cli,
+    )
+    .unwrap();
+    assert_eq!(note_text(root, "20260407"), "");
+
+    let again = import_csv(root, FIRST_DAY, "20260407_110000");
+    assert_eq!(again.0, 0, "{}", again.1);
+    assert_eq!(note_text(root, "20260407").matches("First body").count(), 1);
+    let next = import_csv(root, NEXT_DAY, "20260408_100000");
+    assert_eq!(next.0, 0, "{}", next.1);
+    assert!(note_text(root, "20260408").contains("Next Occ"));
+}
+
+#[test]
+fn a_daylio_import_whose_day_could_not_be_marked_finishes_before_the_next() {
+    let journal = test_journal();
+    let root = journal.path();
+    // A folder where the day's marker goes, so writing the marker fails.
+    let marker = root.join("chronicle/20260407/health/stream.updated");
+    fs::create_dir_all(&marker).unwrap();
+    assert_ne!(import_csv(root, FIRST_DAY, "20260407_100000").0, 0);
+    let status = |id: &str| solstone_core_import::project_import_result(root, id).status;
+    assert_ne!(
+        status("20260407_100000"),
+        solstone_core_import::ProjectionStatus::Success
+    );
+
+    fs::remove_dir(&marker).unwrap();
+    let next = import_csv(root, NEXT_DAY, "20260408_100000");
+    assert_eq!(next.0, 0, "{}", next.1);
+    for id in ["20260407_100000", "20260408_100000"] {
+        assert_eq!(
+            status(id),
+            solstone_core_import::ProjectionStatus::Success,
+            "{id}"
+        );
+    }
+    assert_eq!(note_text(root, "20260407").matches("First body").count(), 1);
+    assert!(note_text(root, "20260408").contains("Next Occ"));
+}
+
 // Waits out the source lock's two seconds for each refusal, so it runs in the
 // full gate.
 #[cfg(feature = "full-tests")]

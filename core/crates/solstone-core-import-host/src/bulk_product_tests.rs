@@ -411,6 +411,74 @@ fn interrupted_publication_recovers_and_collision_preserves_the_other_import() {
     }
 }
 
+/// The import finishes, and a recording the owner deleted before the second try
+/// stays deleted.
+#[test]
+fn an_import_whose_day_could_not_be_marked_finishes_when_it_is_tried_again() {
+    use solstone_core_removals::{Action, Page, Surface, Unit};
+    use solstone_core_retention::{NoIndex, Target, made_from::NothingMade};
+    for deleted in [false, true] {
+        let tmp = tempfile::tempdir().unwrap();
+        let journal = tmp.path().join("journal");
+        let file = tmp.path().join("keep.zip");
+        let at = 1_500_033_600_000_000;
+        let notes = [
+            note("first", "one", at),
+            note("second", "two", at + 86_400_000_000),
+        ];
+        export(&file, &notes, &[]);
+        let size = preview(&journal, &file, ID, &[]);
+        confirm(&journal, &file, ID, &size);
+        // A folder where the day's marker goes, so writing the marker fails.
+        let marker = journal.join("chronicle/20170714/health/stream.updated");
+        fs::create_dir_all(&marker).unwrap();
+        assert_ne!(invoke(&journal, &file, ID, &[], false).exit_code, 0);
+        let kept = journal.join("imports").join(ID).join(INTENT);
+        let intent: Intent = serde_json::from_slice(&fs::read(&kept).unwrap()).unwrap();
+        let placed = |at: usize| {
+            journal
+                .join(coordinate(&intent.outputs[at]).unwrap())
+                .join(MARK)
+                .is_file()
+        };
+        assert!(placed(0) && placed(1));
+        if deleted {
+            let out = &intent.outputs[1];
+            solstone_core_retention::recording_trash::Recordings::new(&NoIndex, &NothingMade)
+                .trash(
+                    &journal,
+                    &Target {
+                        day: out.day.clone(),
+                        stream: out.stream.clone(),
+                        dir: out.segment.clone(),
+                    },
+                    Unit::Segment {
+                        day: out.day.clone(),
+                        stream: out.stream.clone(),
+                        segment: out.segment.clone(),
+                    },
+                    Action::SegmentDelete,
+                    Surface::Web { page: Page::Import },
+                )
+                .unwrap();
+            assert!(!placed(1));
+        }
+
+        fs::remove_dir(&marker).unwrap();
+        let run = invoke(&journal, &file, ID, &[], false);
+        assert_eq!(run.exit_code, 0, "{}", run.stderr);
+        assert!(!kept.exists());
+        assert_eq!((placed(0), placed(1)), (true, !deleted));
+        assert_eq!(
+            solstone_core_import::project_import_result(&journal, ID).status,
+            solstone_core_import::ProjectionStatus::Success
+        );
+        if !deleted {
+            assert_eq!(preview(&journal, &file, NEXT, &[])["entries"], 0);
+        }
+    }
+}
+
 #[test]
 fn staged_mixed_zip_requires_the_reviewed_token_and_releases_only_its_allocated_upload() {
     use crate::cli_argv::{CliOutcome, run_cli_with};

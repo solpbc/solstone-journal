@@ -1024,6 +1024,19 @@ fn prepare(
     Ok(intent)
 }
 
+/// Whether a segment this import put in the journal isn't there now: the owner has taken it
+/// out. Asked before its lock is taken, which a deleted segment refuses.
+fn taken_out(journal: &Path, i: &Intent, stage: &Path, o: &Output) -> Outcome<bool> {
+    let rel = coordinate(o)?;
+    let dest = beneath(journal, &rel)?;
+    let transit = dest.with_file_name(format!(".takeout-{}-{}", i.id, o.segment));
+    Ok(
+        fs::read(dest.join(MARK)).ok().as_deref() != Some(i.id.as_bytes())
+            && !transit.try_exists().map_err(message)?
+            && !beneath(stage, &rel)?.try_exists().map_err(message)?,
+    )
+}
+
 // A normal image or audio import can win a coordinate after preview. Return only
 // directories owned by this unpublished transaction to its private stage. The
 // durable flag makes interruption during this reversal retryable.
@@ -1031,7 +1044,7 @@ fn withdraw_placements(journal: &Path, i: &Intent, stage: &Path) -> Outcome<()> 
     for o in &i.outputs {
         let rel = coordinate(o)?;
         let staged = beneath(stage, &rel)?;
-        if staged.try_exists().map_err(message)? {
+        if staged.try_exists().map_err(message)? || taken_out(journal, i, stage, o)? {
             continue;
         }
         let dest = beneath(journal, &rel)?;
@@ -1062,6 +1075,19 @@ fn withdraw_placements(journal: &Path, i: &Intent, stage: &Path) -> Outcome<()> 
     Err(keep_plan::copy("stale"))
 }
 
+/// Whether an attempt has stopped short: interrupted, or ended as completed
+/// with its files not published because a day's marker couldn't be written, say.
+fn stopped_short(journal: &Path, id: &str, facts: &solstone_core_import::AttemptFacts) -> bool {
+    match facts.state {
+        solstone_core_import::AttemptState::Running => false,
+        solstone_core_import::AttemptState::Unconfirmed => true,
+        solstone_core_import::AttemptState::Completed => {
+            solstone_core_import::project_import_result(journal, id).status
+                != solstone_core_import::ProjectionStatus::Success
+        }
+    }
+}
+
 fn commit(journal: &Path, i: &mut Intent) -> Outcome<()> {
     let stage = payload(journal, i)?;
     let mut created = Vec::new();
@@ -1072,8 +1098,7 @@ fn commit(journal: &Path, i: &mut Intent) -> Outcome<()> {
     let mut facts = match solstone_core_import::read_attempt_facts(&metadata) {
         solstone_core_import::AttemptRead::Present(f)
             if f.generation == i.generation
-                || (Some(f.generation) == i.predecessor
-                    && f.state == solstone_core_import::AttemptState::Unconfirmed) =>
+                || (Some(f.generation) == i.predecessor && stopped_short(journal, &i.id, &f)) =>
         {
             f
         }
@@ -1082,7 +1107,7 @@ fn commit(journal: &Path, i: &mut Intent) -> Outcome<()> {
     if i.needs_review {
         return withdraw_placements(journal, i, &stage);
     }
-    if facts.state == solstone_core_import::AttemptState::Unconfirmed {
+    if stopped_short(journal, &i.id, &facts) {
         if facts.generation == i.generation {
             i.predecessor = Some(facts.generation);
             i.generation = facts
@@ -1113,15 +1138,19 @@ fn commit(journal: &Path, i: &mut Intent) -> Outcome<()> {
         let rel = coordinate(o)?;
         let dest = beneath(journal, &rel)?;
         let parent = dest.parent().ok_or("missing segment parent")?;
+        // The rest of this import stays.
+        if taken_out(journal, i, &stage, o)? {
+            continue;
+        }
         create_directory_with_mode(parent, 0o700).map_err(message)?;
         let mutation = solstone_core_segment::output_attempt::SegmentMutation::acquire(
             &dest,
             LockOptions::default(),
         )
         .map_err(message)?;
-        if dest.try_exists().map_err(message)?
-            && fs::read(dest.join(MARK)).ok().as_deref() != Some(i.id.as_bytes())
-        {
+        let transit = parent.join(format!(".takeout-{}-{}", i.id, o.segment));
+        let ours = fs::read(dest.join(MARK)).ok().as_deref() == Some(i.id.as_bytes());
+        if dest.try_exists().map_err(message)? && !ours {
             if facts.state != solstone_core_import::AttemptState::Running {
                 return Err(keep_plan::copy("stale"));
             }
@@ -1133,16 +1162,12 @@ fn commit(journal: &Path, i: &mut Intent) -> Outcome<()> {
             drop(mutation);
             return withdraw_placements(journal, i, &stage);
         }
-        let transit = format!(".takeout-{}-{}", i.id, o.segment);
         if !dest.try_exists().map_err(message)? {
-            if !parent.join(&transit).try_exists().map_err(message)? {
-                fs::rename(beneath(&stage, &rel)?, parent.join(&transit)).map_err(message)?;
+            if !transit.try_exists().map_err(message)? {
+                fs::rename(beneath(&stage, &rel)?, &transit).map_err(message)?;
             }
-            solstone_core_journal_io::staged::publish_durable_directory(
-                &parent.join(&transit),
-                &dest,
-            )
-            .map_err(message)?;
+            solstone_core_journal_io::staged::publish_durable_directory(&transit, &dest)
+                .map_err(message)?;
         }
         if fs::read(dest.join(MARK)).map_err(message)? != i.id.as_bytes() {
             return Err(keep_plan::copy("stale"));
