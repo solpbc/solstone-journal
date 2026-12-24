@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <title>Journal continuity host conformance</title>
 <h1>Journal continuity host conformance</h1>
-<p>This stands in for the journal's page. It says it is ready, answers each time the app prepares or shows it, and counts one acknowledgement as soon as it runs. An app must never let that happen for a page it opened out of sight without the header.</p>
+<p>This stands in for the journal's page. It says it is ready, answers each time the app prepares or shows it, and counts one acknowledgement as soon as it runs. An app must never let that happen for a page it opened out of sight without the mark in its <code>Content-Type</code>.</p>
 <pre role="log" aria-live="polite" id="log"></pre>
 <script>
 fetch('/acknowledged', { method: 'POST' });
