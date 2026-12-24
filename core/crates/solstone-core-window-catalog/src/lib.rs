@@ -131,14 +131,24 @@ pub fn list_and<T: AsRef<str>>(locale: &str, items: &[T]) -> String {
     }
 }
 
-/// The languages that write a time of day on a 24-hour clock, as browsers do.
-const TWENTY_FOUR_HOUR: [&str; 7] = ["de", "fr", "it", "my", "pt-BR", "th", "zh-Hans"];
+/// The languages that write a time of day on a 24-hour clock, as browsers do,
+/// and the mark each puts between the hour and the minute.
+const TWENTY_FOUR_HOUR: [(&str, char); 8] = [
+    ("de", ':'),
+    ("fr", ':'),
+    ("id", '.'),
+    ("it", ':'),
+    ("my", ':'),
+    ("pt-BR", ':'),
+    ("th", ':'),
+    ("zh-Hans", ':'),
+];
 
 /// A time of day on the reader's own clock, such as "2:05 PM" or "14:05".
 pub fn clock(locale: &str, hour: i8, minute: i8) -> String {
     let minute = format!("{minute:02}");
-    if TWENTY_FOUR_HOUR.contains(&locale) {
-        return format!("{hour}:{minute}");
+    if let Some((_, mark)) = TWENTY_FOUR_HOUR.iter().find(|(name, _)| *name == locale) {
+        return format!("{hour}{mark}{minute}");
     }
     let twelve = match hour % 12 {
         0 => 12,
@@ -397,6 +407,7 @@ mod tests {
         for locale in ["de", "th", "my"] {
             assert_eq!(read(locale), ["0:05", "9:05", "12:00", "14:05"], "{locale}");
         }
+        assert_eq!(read("id"), ["0.05", "9.05", "12.00", "14.05"]);
         let spanish = clock("es-419", 14, 5).replace(['\u{2068}', '\u{2069}'], "");
         assert!(spanish.starts_with("2:05 "), "{spanish}");
     }
@@ -406,6 +417,7 @@ mod tests {
         let range = "2026-03-01 02:05 PM – 12:30 AM";
         assert_eq!(stored_clocks(ENGLISH, range), range);
         assert_eq!(stored_clocks("de", range), "2026-03-01 14:05 – 0:30");
+        assert_eq!(stored_clocks("id", range), "2026-03-01 14.05 – 0.30");
         assert_eq!(
             stored_clocks("fr", "9:00 AM–1:15 PM · Café"),
             "9:00–13:15 · Café"
