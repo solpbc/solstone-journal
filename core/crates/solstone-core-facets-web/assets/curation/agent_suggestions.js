@@ -102,8 +102,7 @@
   // --- end owner-facing strings ---
 
   const API = '/app/agents/api/suggestions';
-  const PENDING_LIMIT = 100;
-  const EARLIER_LIMIT = 20;
+  const PAGE = 20;
   const LIST_MAX = 100;
   const LOAD = {bounds: {firstByteMs: 60000, stallMs: 20000}, fresh: true};
 
@@ -505,7 +504,8 @@
   }
 
   // --- state -----------------------------------------------------------------
-  const state = {pending: [], earlier: [], agents: [], failed: false, loaded: false, pendingNext: null, earlierNext: null, pendingTotal: null};
+  // `wanted` is how many waiting ones the owner has open.
+  const state = {wanted: PAGE, pending: [], earlier: [], agents: [], failed: false, loaded: false, pendingNext: null, earlierNext: null, pendingTotal: null};
   const byId = new Map();
 
   const PENDING_STATUS = 'pending';
@@ -524,11 +524,11 @@
 
   async function load() {
     const seq = ++loads;
-    // As many of the earlier ones as "show more" has brought.
-    const earlierLimit = Math.min(Math.max(EARLIER_LIMIT, state.earlier.length), LIST_MAX);
+    // As many as "show more" has brought.
+    const earlierLimit = Math.min(Math.max(PAGE, state.earlier.length), LIST_MAX);
     try {
       const [pending, earlier] = await Promise.all([
-        page.read(query(PENDING_STATUS, PENDING_LIMIT), LOAD),
+        page.read(query(PENDING_STATUS, Math.min(state.wanted, LIST_MAX)), LOAD),
         page.read(query(EARLIER_STATUS, earlierLimit), LOAD)
       ]);
       if (seq < loadedSeq) return;
@@ -566,7 +566,8 @@
   function pendingCount() {
     if (state.failed) return null;
     const shown = state.pending.filter((card) => card.status === 'pending').length;
-    return state.pendingTotal == null ? shown : Math.max(shown, state.pendingTotal);
+    // Without the journal's count, more than are shown is all that is known.
+    return Math.max(shown, state.pendingTotal ?? (state.pendingNext ? Infinity : 0));
   }
 
   function moreHtml(list) {
@@ -574,46 +575,75 @@
   }
 
   async function loadMore(button, onChange) {
-    const list = button.dataset.list;
-    const before = list === 'earlier' ? state.earlierNext : state.pendingNext;
-    if (!before) return;
-    button.disabled = true;
+    const earlier = button.dataset.list === 'earlier';
+    const wanted = state.wanted;
+    if (!earlier) state.wanted = state.pending.length + PAGE;
+    const held = document.activeElement === button;
     if (button.nextElementSibling?.hasAttribute('data-more-error')) button.nextElementSibling.remove();
-    let more;
     try {
-      more = await page.read(
-        query(list === 'earlier' ? EARLIER_STATUS : PENDING_STATUS, list === 'earlier' ? EARLIER_LIMIT : PENDING_LIMIT, before),
-        LOAD
-      );
+      const added = await bring(button, earlier, onChange);
+      // The button goes with the last of them, and the keyboard on to those.
+      if (held && added && !button.isConnected && [null, document.body].includes(document.activeElement)) {
+        added.querySelector('button, a, input')?.focus({preventScroll: true});
+      }
     } catch (err) {
       global.logError?.(err, {context: 'curation-agent-more'});
-      button.disabled = false;
+      state.wanted = wanted;
       const note = document.createElement('p');
       note.className = 'curation-item-error';
       note.setAttribute('data-more-error', '');
       note.setAttribute('role', 'alert');
       note.textContent = S.loadFailed;
       button.insertAdjacentElement('afterend', note);
-      return;
+    }
+  }
+
+  // Brings the next ones before the button that asks for them, and answers with
+  // the first.
+  async function bring(button, earlier, onChange) {
+    const before = earlier ? state.earlierNext : state.pendingNext;
+    const limit = earlier ? PAGE : Math.min(state.wanted - state.pending.length, LIST_MAX);
+    if (!before || limit < 1) return null;
+    button.disabled = true;
+    let more;
+    try {
+      more = await page.read(query(earlier ? EARLIER_STATUS : PENDING_STATUS, limit, before), LOAD);
+    } finally {
+      button.disabled = false;
     }
     // The page was drawn again meanwhile, with its own button.
-    if (!button.isConnected) return;
+    if (!button.isConnected) return null;
     const items = (Array.isArray(more?.items) ? more.items : []).filter((card) => !byId.has(String(card.id)));
     items.forEach((card) => byId.set(String(card.id), card));
-    if (list === 'earlier') {
+    let first;
+    if (earlier) {
       state.earlier = state.earlier.concat(items);
       state.earlierNext = more?.next_cursor || null;
-      button.closest('.sg-earlier')?.querySelector('ul')?.insertAdjacentHTML('beforeend', items.map(earlierRowHtml).join(''));
-      const summary = button.closest('.sg-earlier')?.querySelector('summary');
-      if (summary) summary.textContent = `${S.earlier} (${state.earlier.length})`;
-      if (!state.earlierNext) button.remove(); else button.disabled = false;
+      const fold = button.closest('.sg-earlier');
+      const list = fold.querySelector('ul');
+      const had = list.children.length;
+      list.insertAdjacentHTML('beforeend', items.map(earlierRowHtml).join(''));
+      first = list.children[had];
+      fold.querySelector('summary').textContent = `${S.earlier} (${state.earlier.length})`;
+      if (!state.earlierNext) button.remove();
     } else {
       state.pending = state.pending.concat(items);
       state.pendingNext = more?.next_cursor || null;
+      const last = button.previousElementSibling;
       button.insertAdjacentHTML('beforebegin', items.map((card) => (card.status === 'stale' ? staleCardHtml(card) : pendingCardHtml(card))).join(''));
-      if (!state.pendingNext) button.remove(); else button.disabled = false;
+      first = last ? last.nextElementSibling : button.parentElement.firstElementChild;
+      if (!state.pendingNext) button.remove();
     }
     onChange();
+    return items.length ? first : null;
+  }
+
+  // After an answer as many wait on the page again. What can't be read stays
+  // behind "show more".
+  function refill(node, onChange) {
+    const button = node?.closest('[data-review-group]')?.querySelector('[data-action="agent-more"][data-list="pending"]');
+    if (!button || button.disabled) return;
+    bring(button, false, onChange).catch((err) => global.logError?.(err, {context: 'curation-agent-refill'}));
   }
 
   function filteredAgent() {
@@ -644,7 +674,7 @@
     const earlier = state.earlier.length
       ? `<details class="sg-earlier"><summary>${escapeHtml(S.earlier)} (${state.earlier.length})</summary><ul>${state.earlier.map(earlierRowHtml).join('')}</ul>${state.earlierNext ? moreHtml('earlier') : ''}</details>`
       : '';
-    return `<details class="curation-group" data-review-group="agents" ${isOpen ? 'open' : ''}><summary>${escapeHtml(S.group)} <span data-group-count data-agent-count>${state.failed ? '' : '(' + pendingCount() + ')'}</span></summary><div class="curation-group-items">${filterLine}${failed}${cards}${state.pendingNext ? moreHtml('pending') : ''}${earlier}</div></details>`;
+    return `<details class="curation-group" data-review-group="agents" ${isOpen ? 'open' : ''}><summary>${escapeHtml(S.group)} <span data-group-count></span></summary><div class="curation-group-items">${filterLine}${failed}${cards}${state.pendingNext ? moreHtml('pending') : ''}${earlier}</div></details>`;
   }
 
   // --- actions ---------------------------------------------------------------
@@ -742,7 +772,7 @@
       draw(result) {
         const stale = result.error?.reasonCode === 'already_changed' && result.error.payload?.suggestion;
         if (result.state === 'saved') {
-          place(receiptHtml(remember(result.card), 'accepted'));
+          refill(place(receiptHtml(remember(result.card), 'accepted')), tools.onChange);
         } else if (stale) {
           remember(stale);
           place(staleCardHtml(stale));
@@ -771,7 +801,7 @@
       draw(result) {
         setBusy(node, false);
         if (result.state === 'saved') {
-          replace(node, receiptHtml(remember(result.card), phase));
+          refill(replace(node, receiptHtml(remember(result.card), phase)), tools.onChange);
         } else if (result.error?.reasonCode === 'undo_refused') {
           // The change stays accepted; the owner's later work is never overwritten.
           const kept = remember(result.error.payload?.suggestion || {...card, can_undo: false});

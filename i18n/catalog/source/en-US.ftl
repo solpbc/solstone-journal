@@ -2545,16 +2545,13 @@ journal.window.facets.curation.preview.voice.samples = { $added_quantity ->
         }
     }
 
+journal.window.facets.curation.review.lead = your journal's strongest suggestions come first. the rest can wait, and nothing breaks if you never answer them.
+
 journal.window.facets.curation.response.detail.missing.field = Missing { $field_name }
 
 journal.window.facets.curation.response.detail.unknown.group = unknown curation group: { $group }
 
 journal.window.facets.curation.response.detail.unreadable.settings = your settings file at { $settings_path } couldn't be read. your settings were not changed. repair the file or restore { $slot3 } from a backup, then try again.
-
-journal.window.facets.curation.review.total = { $quantity ->
-        [one] { $count } suggestion to review. choose a group to begin.
-       *[other] { $count } suggestions to review. choose a group to begin.
-    }
 
 journal.window.facets.curation.speaker.merge.question = "{ $source_name }" and "{ $target_name }" may be the same speaker. merge them?
 
@@ -10814,7 +10811,7 @@ journal.window.facets.curation.response.copy.ambiguity.dismiss.action = none of 
 
 journal.window.facets.curation.response.copy.ambiguity.origin.label = noticed in
 
-journal.window.facets.curation.response.copy.empty.state = nothing to review. no new structure to suggest yet.
+journal.window.facets.curation.response.copy.empty.state = nothing to review right now.
 
 journal.window.facets.curation.response.copy.entity.batch.confirm.dismiss.action = keep all separate
 
@@ -33089,7 +33086,7 @@ journal.window.agents.permission.summary.audio = audio
 
 journal.window.agents.permission.summary.screenshots = screenshots
 
-journal.window.facets.curation.set.aside.subtitle = handled or set aside automatically; not included in the count above.
+journal.window.facets.curation.set.aside.subtitle = handled or set aside automatically. nothing here waits for an answer.
 
 journal.window.facets.curation.ambiguity.resolved.receipt = { $resolved_quantity ->
         [one] saved 1 choice as { $candidate_name }.

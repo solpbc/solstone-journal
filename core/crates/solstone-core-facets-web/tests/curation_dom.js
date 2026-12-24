@@ -1825,7 +1825,170 @@ asyncTest('answering a suggestion hands the keyboard to the next one', async () 
   assert.strictEqual(active.tagName, 'BUTTON');
   assert.strictEqual(active.closest('[data-curation-item]').dataset.key, 'next-pair');
   await press(root, root.querySelector('[data-action="speaker-pair-dismiss"]'));
-  assert.strictEqual(root.page.document.activeElement.closest('[data-review-group]').dataset.reviewGroup, 'pair');
+  assert.ok(root.querySelector('[data-review-group="pair"]') === null, 'nothing is left in the group');
+  assert.strictEqual(root.page.document.activeElement.closest('[data-review-group]').dataset.reviewGroup, 'speaker', 'so it goes to the one beside it');
+});
+
+// ---- the strongest few of each group
+
+const LEAD = 'journal.window.facets.curation.review.lead';
+const leadOf = (root) => root.querySelector('[data-review-lead]').textContent;
+const groupOf = (root, key) => root.querySelector(`[data-review-group="${key}"]`);
+const cardsIn = (root, key) => groupOf(root, key).querySelectorAll('[data-curation-item], [data-review-history]');
+const countOf = (root, key) => groupOf(root, key).querySelector('[data-group-count]')?.textContent;
+const moreIn = (root, key) => act(groupOf(root, key), 'curation-load-more');
+const many = (one, count) => Array.from({ length: count }, (_, index) => ({ ...one, key: `${one.kind}-${String(index).padStart(3, '0')}` }));
+const stateOfMany = (count) => {
+  const state = stateWithEveryGroup();
+  const [setAside] = state.set_aside_items;
+  return {
+    ...state,
+    facet_items: many(state.facet_items[0], count).map((item, index) => ({ ...item, name: `Topic ${index}`, evidence: { count: count - index, samples: [] } })),
+    ambiguity_groups: Array.from({ length: count }, (_, index) => ({
+      ...clone(state.ambiguity_groups[0]), candidate_ids: [`match-${index}`],
+      members: [{ ...state.ambiguity_groups[0].members[0], ambiguity_id: `amb-${index}` }],
+    })),
+    speaker_items: many(state.speaker_items[0], count),
+    speaker_candidate_pair_items: many(state.speaker_candidate_pair_items[0], count),
+    set_aside_items: many(setAside, count).map((item) => ({ ...item, restore_id: item.key, restore: { ...item.restore, source_slug: item.key } })),
+    totals: { ambiguity: count, set_aside: count, pair: count },
+  };
+};
+const ALL_GROUPS = ['facet', 'ambiguity', 'speaker', 'pair', 'set_aside'];
+
+asyncTest('each group shows its strongest twenty, "show more" brings twenty more, and no number says how many wait behind', async () => {
+  const root = await renderWorkspace(stateOfMany(45));
+  assert.strictEqual(leadOf(root), root.page.JournalI18n.render(LEAD));
+  assert.ok(root.journal.reads.every((url) => !url.includes('/state') || url.includes('limit=20&')), 'only a page of each is read');
+  for (const key of ALL_GROUPS) {
+    const inOrder = () => cardsIn(root, key).map((card) => ['nameKey', 'key', 'groupKey', 'restoreId'].map((id) => card.dataset[id]).find(Boolean));
+    const first = inOrder();
+    assert.strictEqual(first.length, 20, key);
+    const more = moreIn(root, key);
+    await press(root, more);
+    assert.deepStrictEqual([inOrder().length, inOrder().slice(0, 20)], [40, first], key);
+    assert.ok(moreIn(root, key) === more && !more.disabled, key);
+    assert.ok(!countOf(root, key), key);
+  }
+  // What one group shows is its own, also after the page is drawn again.
+  await root.comeBack();
+  assert.deepStrictEqual(ALL_GROUPS.map((key) => cardsIn(root, key).length), [40, 40, 40, 40, 40]);
+  await press(root, moreIn(root, 'pair'));
+  assert.deepStrictEqual([cardsIn(root, 'pair').length, moreIn(root, 'pair')], [45, null]);
+  assert.strictEqual(root.page.document.activeElement.closest('[data-curation-item]')?.dataset.key, cardsIn(root, 'pair')[40].dataset.key, 'the keyboard goes on to what came');
+  await root.comeBack();
+  assert.deepStrictEqual(ALL_GROUPS.map((key) => cardsIn(root, key).length), [40, 40, 40, 45, 40]);
+});
+
+asyncTest('after an answer a group shows as many as before, the new one last', async () => {
+  const answers = {
+    facet: ['facet-dismiss', 'facet-accept'], ambiguity: ['ambiguity-group-resolve', 'ambiguity-dismiss'],
+    speaker: ['speaker-dismiss'], pair: ['speaker-pair-dismiss'], set_aside: ['review-restore'],
+  };
+  for (const [key, actions] of Object.entries(answers)) {
+    const root = await renderWorkspace(stateOfMany(23));
+    const all = () => cardsIn(root, key).map((card) => ['nameKey', 'key', 'groupKey', 'restoreId'].map((id) => card.dataset[id]).find(Boolean));
+    let before = all();
+    for (const action of [...actions, ...actions].slice(0, 2)) {
+      await press(root, act(cardsIn(root, key)[1], action));
+      const now = all();
+      assert.strictEqual(now.length, 20, `${key}, ${action}`);
+      assert.deepStrictEqual(now.slice(0, 19), [before[0], ...before.slice(2)], `${key}, ${action}: nothing else moves`);
+      before = now;
+    }
+    // One short of what is left, and then there is no more to show.
+    await press(root, act(cardsIn(root, key)[1], actions[0]));
+    assert.deepStrictEqual([all().length, moreIn(root, key)], [20, null], key);
+    await press(root, act(cardsIn(root, key)[1], actions[0]));
+    assert.strictEqual(all().length, 19, key);
+    if (key !== 'set_aside') assert.ok(countOf(root, key).includes('19'), `${key}: few enough to say`);
+  }
+});
+
+asyncTest('an answer whose group cannot be filled up again stands, and the next "show more" brings what is missing', async () => {
+  const root = await renderWorkspace(stateOfMany(45));
+  root.journal.holds = (url) => (url.includes('group=pair') ? jsonReply(500, { error: 'no' }) : null);
+  await press(root, act(itemOf(root, 'speaker_candidate_pair'), 'speaker-pair-dismiss'));
+  assert.deepStrictEqual([cardsIn(root, 'pair').length, errorIn(root).length, moreIn(root, 'pair').disabled], [19, 0, false]);
+  await press(root, moreIn(root, 'pair'));
+  assert.deepStrictEqual([cardsIn(root, 'pair').length, errorIn(groupOf(root, 'pair')).length], [19, 1], 'pressed for, it says so');
+  root.journal.holds = null;
+  await press(root, moreIn(root, 'pair'));
+  assert.deepStrictEqual([cardsIn(root, 'pair').length, errorIn(root).length], [39, 0]);
+});
+
+asyncTest('two answers in a row each make up for one, whichever read lands first', async () => {
+  const root = await renderWorkspace(stateOfMany(45));
+  const held = [];
+  root.journal.holds = (url) => {
+    if (!url.includes('group=pair') || held.length > 1) return null;
+    const body = root.journal.read(url);
+    return new Promise((resolve) => { held.push(() => resolve(jsonReply(200, body))); });
+  };
+  const before = cardsIn(root, 'pair').map((card) => card.dataset.key);
+  await press(root, act(cardsIn(root, 'pair')[0], 'speaker-pair-dismiss'));
+  await press(root, act(cardsIn(root, 'pair')[0], 'speaker-pair-dismiss'));
+  assert.strictEqual(held.length, 2);
+  for (const answer of held.reverse()) {
+    answer();
+    await settle();
+  }
+  const now = cardsIn(root, 'pair').map((card) => card.dataset.key);
+  assert.deepStrictEqual([now.length, new Set(now).size, now.slice(0, 18)], [20, 20, before.slice(2)]);
+});
+
+asyncTest('facet suggestions that are one facet count together, and that decides where the row stands', async () => {
+  const [one] = populatedState.facet_items;
+  const row = (key, name, count) => ({ ...one, key, name, evidence: { count, samples: [] } });
+  const root = await renderWorkspace({
+    ...populatedState,
+    facet_items: [row('a', 'Garden', 9), row('b', 'Boat', 6), row('c', 'boat', 5), row('d', 'Choir', 4), row('e', 'Attic', 4)],
+  });
+  assert.deepStrictEqual(cardsIn(root, 'facet').map((card) => card.dataset.nameKey), ['b', 'a', 'd', 'e']);
+});
+
+asyncTest('with nothing left to review the page says so, also beside what was set aside, and the keyboard is not lost', async () => {
+  const state = stateWithEveryGroup();
+  const only = { ...state, facet_items: [], ambiguity_groups: [], speaker_candidate_pair_items: [], totals: { set_aside: 2 } };
+  const root = await renderWorkspace({ ...only, set_aside_items: [] });
+  assert.strictEqual(leadOf(root), root.page.JournalI18n.render(LEAD));
+  await press(root, act(itemOf(root, 'speaker_name_variant'), 'speaker-dismiss'));
+  assert.deepStrictEqual([leadOf(root), root.querySelectorAll('[data-review-group]').length], [state.copy.CUR_EMPTY_STATE, 0]);
+  assert.strictEqual(root.page.document.activeElement.tagName, 'H1');
+  const aside = await renderWorkspace({ ...only, speaker_items: [] });
+  assert.strictEqual(leadOf(aside), state.copy.CUR_EMPTY_STATE);
+  assert.strictEqual(cardsIn(aside, 'set_aside').length, 2);
+  assert.ok(!countOf(aside, 'set_aside'), 'and they are not counted');
+  // Not known, so not said.
+  const unread = await renderWorkspace({ ...only, speaker_items: [] }, { cards: [], holds: (url) => (url.startsWith('/app/agents') ? jsonReply(500, { error: 'no' }) : null) });
+  assert.strictEqual(leadOf(unread), '');
+});
+
+asyncTest("the agents' suggestions come twenty at a time too, and one that is answered is made up for", async () => {
+  const cards = Array.from({ length: 45 }, (_, index) => ({ ...ACCOUNT, id: `s${index}` }));
+  const root = await renderWorkspace(populatedState, { cards });
+  // The journal pages them after the last one shown.
+  root.journal.holds = (url) => {
+    const query = new URL(url, 'http://journal.test').searchParams;
+    if (!url.startsWith('/app/agents') || query.get('status') !== 'pending') return null;
+    const waiting = root.journal.kept.cards.filter((one) => one.status === 'pending');
+    const from = query.get('before') ? cards.findIndex((one) => one.id === query.get('before')) + 1 : 0;
+    const items = waiting.filter((one) => cards.findIndex((card) => card.id === one.id) >= from).slice(0, Number(query.get('limit')));
+    const last = items.at(-1)?.id;
+    return jsonReply(200, { items, agents: [{ source: 'abcd1234', label: 'helper', pending_count: waiting.length }], next_cursor: last && last !== waiting.at(-1).id ? last : null });
+  };
+  await root.comeBack();
+  const waiting = () => root.querySelectorAll('[data-action="agent-accept"]').length;
+  assert.deepStrictEqual([waiting(), countOf(root, 'agents')], [20, '']);
+  await press(root, act(root, 'agent-more'));
+  assert.strictEqual(waiting(), 40);
+  await press(root, act(cardOf(root, 's3'), 'agent-accept'));
+  await press(root, act(cardOf(root, 's4'), 'agent-dismiss'));
+  assert.strictEqual(waiting(), 40);
+  await root.comeBack();
+  assert.strictEqual(waiting(), 40, 'also drawn again');
+  await press(root, act(root, 'agent-more'));
+  assert.deepStrictEqual([waiting(), root.querySelector('[data-action="agent-more"][data-list="pending"]')], [43, null]);
 });
 
 asyncTest('entity merge suggestions do not render; every other group does', async () => {
@@ -1847,12 +2010,7 @@ asyncTest('entity merge suggestions do not render; every other group does', asyn
     ['entity_merge_set_aside', 'entity_ambiguity_set_aside'],
     'set-aside merge suggestions still offer restore'
   );
-  assert.ok(root.querySelector('.curation-empty') === null);
-  assert.strictEqual(
-    root.querySelector('[data-review-total]').textContent,
-    '5 suggestions to review. choose a group to begin.',
-    'the page total leaves entity merge suggestions out'
-  );
+  assert.strictEqual(leadOf(root), root.page.JournalI18n.render(LEAD));
 });
 
 asyncTest('a journal whose only open suggestions are entity merges has nothing to review', async () => {
@@ -1866,20 +2024,18 @@ asyncTest('a journal whose only open suggestions are entity merges has nothing t
   assert.ok(state.entity_items.length > 0, 'fixture carries entity merge suggestions');
   const root = await renderWorkspace(state);
   assert.deepStrictEqual(root.querySelectorAll('[data-review-group]'), []);
-  assert.strictEqual(root.querySelector('.curation-empty').textContent, populatedState.copy.CUR_EMPTY_STATE);
-  assert.strictEqual(root.querySelector('[data-review-total]').textContent, '');
+  assert.strictEqual(leadOf(root), populatedState.copy.CUR_EMPTY_STATE);
 });
 
-asyncTest('suggestions count matches view total on seeded journal', async () => {
+asyncTest("the journal's count of suggestions is what the view has, shown or behind \"show more\"", async () => {
   const state = JSON.parse(fs.readFileSync(statePath, 'utf8'));
   const summary = JSON.parse(fs.readFileSync(summaryPath, 'utf8'));
   assert.ok(summary.to_review > 0, 'the seeded journal must have suggestions to review');
   const root = await renderWorkspace(state);
-  const totalText = root.querySelector('[data-review-total]')?.textContent || '';
-  const match = totalText.match(/^(\d+)/);
-  assert.ok(match, 'view total must have leading integer');
-  const viewCount = parseInt(match[1], 10);
-  assert.strictEqual(viewCount, summary.to_review);
+  const inView = root.querySelectorAll('[data-review-group]')
+    .filter((group) => group.dataset.reviewGroup !== 'set_aside')
+    .reduce((sum, group) => sum + group.querySelectorAll('[data-curation-item]').length + Number(group.dataset.groupUnloaded), 0);
+  assert.strictEqual(inView, summary.to_review);
 });
 
 (async () => {

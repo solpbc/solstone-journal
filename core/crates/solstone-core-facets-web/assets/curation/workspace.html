@@ -11,6 +11,12 @@
   line-height: 1.45;
 }
 
+.curation-lead {
+  margin: 0;
+  color: var(--ink-soft);
+  line-height: 1.45;
+}
+
 .curation-list {
   display: flex;
   flex-direction: column;
@@ -586,7 +592,8 @@ window.CUR_COPY = CUR_COPY;
       const samples = Array.isArray(item?.evidence?.samples) ? item.evidence.samples : [];
       group.evidence.samples = group.evidence.samples.concat(samples);
     });
-    return groups;
+    // Strongest first, as the list came, also where several became one row.
+    return groups.sort((a, b) => b.evidence.count - a.evidence.count);
   }
 
   // The spellings the prompt's name slot did not take, named after it so the
@@ -781,34 +788,30 @@ window.CUR_COPY = CUR_COPY;
   // Agent suggestions open by default: an agent may have just told the
   // owner one is waiting (operator approval, 2026-11-15).
   const openReviewGroups = new Set(['agents']);
-  // A journal can hold thousands of suggestions; the state arrives one page per
-  // group (`?limit=`), with each group's full size under `totals`. The rest
-  // loads on request from `?group=&offset=`, where the offset is what this page
-  // still shows, so suggestions already reviewed here are not skipped.
+  // A journal can hold thousands of suggestions. Each group shows its strongest
+  // few, and "show more" brings as many again. `wanted` is how many the owner
+  // has open in each: a redraw draws that many, and an answer is made up for.
+  //
+  // Most lists arrive a page at a time (`?limit=`), with each group's full size
+  // under `totals`, and the rest from `?group=&offset=`, where the offset is
+  // what this page still shows, so suggestions already reviewed here are not
+  // skipped. The short ones come whole, and `rest` holds what isn't shown.
   const CURATION_PAGE_SIZE = 20;
   const CURATION_PAGE_MAX = 200;
   const statePath = (limit) => `/app/curation/api/state?limit=${limit}&owner_view=true`;
   // A request that never answers (a dropped relay mid-body) would otherwise
   // leave the spinner up for good; past this it falls through to "try again".
   const CURATION_LOAD = {bounds: {firstByteMs: 60000, stallMs: 20000}};
-  const PAGED_GROUP_FOR_REVIEW_GROUP = {ambiguity: 'ambiguity', set_aside: 'set_aside', pair: 'pair'};
+  const PAGED_GROUPS = ['ambiguity', 'set_aside', 'pair'];
+  const wanted = {};
+  const wantedIn = (key) => wanted[key] || CURATION_PAGE_SIZE;
   let curationTotals = {};
+  let rest = {};
 
-  function unloadedCount(reviewGroupKey, loaded) {
-    const paged = PAGED_GROUP_FOR_REVIEW_GROUP[reviewGroupKey];
-    const total = paged ? Number(curationTotals[paged]) : NaN;
-    return Number.isFinite(total) ? Math.max(0, total - loaded) : 0;
-  }
+  const MORE_BUTTON = '[data-action="curation-load-more"]';
 
-  function loadMoreLabel() {
-    return window.JournalI18n.render('journal.window.facets.curation.suggestion.display.text.show.more');
-  }
-
-  function loadMoreHtml(reviewGroupKey, loaded) {
-    const unloaded = unloadedCount(reviewGroupKey, loaded);
-    return unloaded
-      ? `<button class="curation-button curation-button-link" type="button" data-action="curation-load-more">${escapeHtml(loadMoreLabel())}</button>`
-      : '';
+  function loadMoreHtml() {
+    return `<button class="curation-button curation-button-link" type="button" data-action="curation-load-more">${window.JournalI18n.renderHtml('journal.window.facets.curation.suggestion.display.text.show.more')}</button>`;
   }
 
   // What each suggestion on the page was drawn from.
@@ -846,31 +849,40 @@ window.CUR_COPY = CUR_COPY;
     syncAmbiguityGroupButtons(now);
   }
 
-  function reviewGroup(key, label, items, renderItem, {subtitle = '', lead = '', keep = false} = {}) {
-    markup[key] = items.map(renderItem);
+  const renderItemIn = {
+    facet: facetItemHtml, ambiguity: ambiguityGroupHtml, speaker: speakerItemHtml, pair: speakerCandidatePairItemHtml, set_aside: setAsideItemHtml
+  };
+
+  function reviewGroup(key, label, items, {subtitle = '', lead = '', keep = false} = {}) {
+    const shown = items.slice(0, wantedIn(key));
+    if (!PAGED_GROUPS.includes(key)) rest[key] = items.slice(shown.length);
+    markup[key] = shown.map(renderItemIn[key]);
     if (!items.length && !keep) return '';
-    const unloaded = unloadedCount(key, items.length);
+    const unloaded = Math.max(items.length, Number(curationTotals[key]) || 0) - shown.length;
     const noteHtml = subtitle ? `<span class="curation-set-aside-note">${escapeHtml(subtitle)}</span>` : '';
-    return `<details class="curation-group" data-review-group="${key}" data-group-unloaded="${unloaded}" ${openReviewGroups.has(key) ? 'open' : ''}><summary><span class="curation-group-summary-text">${escapeHtml(label)} <span data-group-count>(${formatGroupCount(items.length + unloaded)})</span>${noteHtml}</span></summary><div class="curation-group-items">${lead ? `<p class="curation-group-lead">${escapeHtml(lead)}</p>` : ''}${markup[key].join('')}${loadMoreHtml(key, items.length)}</div></details>`;
+    return `<details class="curation-group" data-review-group="${key}" data-group-unloaded="${unloaded}" ${openReviewGroups.has(key) ? 'open' : ''}><summary><span class="curation-group-summary-text">${escapeHtml(label)} <span data-group-count></span>${noteHtml}</span></summary><div class="curation-group-items">${lead ? `<p class="curation-group-lead">${escapeHtml(lead)}</p>` : ''}${markup[key].join('')}${unloaded ? loadMoreHtml() : ''}</div></details>`;
   }
 
+  // How many wait is said only where it is few enough to finish, and what was
+  // set aside doesn't wait. Null is not known.
   function refreshGroupCounts() {
-    root.querySelectorAll('[data-review-group]').forEach(group => {
-      if (group.dataset.reviewGroup === 'agents') return;
-      const remaining = group.querySelectorAll('[data-curation-item], [data-review-history]').length
-        + Number(group.dataset.groupUnloaded || 0);
-      group.querySelector('[data-group-count]').textContent = `(${formatGroupCount(remaining)})`;
+    const say = (group, count) => {
+      group.querySelector('[data-group-count]').textContent = count > 0 && count <= CURATION_PAGE_SIZE ? `(${formatGroupCount(count)})` : '';
+    };
+    const agentsWaiting = window.CurationAgentSuggestions ? window.CurationAgentSuggestions.pendingCount() : 0;
+    let waiting = agentsWaiting || 0;
+    root.querySelectorAll('[data-review-group]').forEach((group) => {
+      const key = group.dataset.reviewGroup;
+      if (key === 'set_aside') return;
+      const count = key === 'agents' ? agentsWaiting : itemsIn(group).length + Number(group.dataset.groupUnloaded);
+      say(group, count);
+      if (key !== 'agents') waiting += count;
     });
-    const count = root.querySelector('[data-review-total]');
-    const unloaded = Array.from(root.querySelectorAll('[data-review-group]'))
-      .filter((group) => group.dataset.reviewGroup !== 'set_aside')
-      .reduce((sum, group) => sum + Number(group.dataset.groupUnloaded || 0), 0);
-    const agentWaiting = window.CurationAgentSuggestions ? window.CurationAgentSuggestions.pendingCount() : 0;
-    const agentCount = root.querySelector('[data-agent-count]');
-    if (agentCount) agentCount.textContent = agentWaiting == null ? '' : `(${formatGroupCount(agentWaiting)})`;
-    const total = agentWaiting == null ? null : root.querySelectorAll('[data-curation-item]').length + unloaded + agentWaiting;
-    if (count) count.textContent = total ? window.JournalI18n.render('journal.window.facets.curation.review.total', curationCount(total, total.toLocaleString(window.JournalI18n.formatLocale))) : '';
+    const lead = root.querySelector('[data-review-lead]');
+    if (waiting) lead.textContent = window.JournalI18n.render('journal.window.facets.curation.review.lead');
+    else lead.textContent = agentsWaiting === null ? '' : CUR_COPY.CUR_EMPTY_STATE;
   }
+
   function renderState(payload, preserveOutcomes = false) {
     const savedOutcomes = preserveOutcomes
       ? Array.from(root.querySelector('[data-curation-outcomes]')?.children || [])
@@ -893,21 +905,20 @@ window.CUR_COPY = CUR_COPY;
       .filter((receipt) => !receipt.dataset.answered && !facetKeys(receipt).some((key) => open.has(key)));
     const held = root.contains(document.activeElement) ? document.activeElement : null;
     markup = {};
+    rest = {};
     const agentGroup = window.CurationAgentSuggestions ? window.CurationAgentSuggestions.groupHtml(openReviewGroups.has('agents')) : '';
-    const empty = !agentGroup && !facetRows.length && !ambiguityGroups.length && !speakerItems.length && !speakerCandidatePairItems.length && !setAsideItems.length && !receipts.length;
     window.Drawer.preserveOpen(root, () => {
       root.innerHTML = `
-        <h1 class="page-title">${escapeHtml(CUR_COPY.CUR_HEADING)}</h1>
-        ${empty ? `<p class="curation-empty">${escapeHtml(CUR_COPY.CUR_EMPTY_STATE)}</p>` : ''}
-        <p data-review-total></p>
+        <h1 class="page-title" tabindex="-1">${escapeHtml(CUR_COPY.CUR_HEADING)}</h1>
+        <p class="curation-lead" data-review-lead></p>
         <div class="curation-outcomes" data-curation-outcomes></div>
         <div class="curation-list" data-curation-list>
           ${agentGroup}
-          ${reviewGroup('facet', window.JournalI18n.render('journal.window.facets.curation.suggestion.display.text.facet.suggestions'), facetRows, facetItemHtml, {lead: window.JournalI18n.render('journal.window.facets.curation.facet.create.scope'), keep: receipts.length > 0})}
-          ${reviewGroup('ambiguity', window.JournalI18n.render('journal.window.facets.curation.suggestion.display.text.names.to.clarify'), ambiguityGroups, ambiguityGroupHtml)}
-          ${reviewGroup('speaker', window.JournalI18n.render('journal.window.facets.curation.window.explanation.possible.duplicate.speaker.names'), speakerItems, speakerItemHtml)}
-          ${reviewGroup('pair', window.JournalI18n.render('journal.window.facets.curation.suggestion.display.text.possible.duplicate.voices'), speakerCandidatePairItems, speakerCandidatePairItemHtml)}
-          ${reviewGroup('set_aside', window.JournalI18n.render('journal.window.facets.curation.suggestion.display.text.automatic.review'), setAsideItems, setAsideItemHtml, {subtitle: window.JournalI18n.render('journal.window.facets.curation.set.aside.subtitle')})}
+          ${reviewGroup('facet', window.JournalI18n.render('journal.window.facets.curation.suggestion.display.text.facet.suggestions'), facetRows, {lead: window.JournalI18n.render('journal.window.facets.curation.facet.create.scope'), keep: receipts.length > 0})}
+          ${reviewGroup('ambiguity', window.JournalI18n.render('journal.window.facets.curation.suggestion.display.text.names.to.clarify'), ambiguityGroups)}
+          ${reviewGroup('speaker', window.JournalI18n.render('journal.window.facets.curation.window.explanation.possible.duplicate.speaker.names'), speakerItems)}
+          ${reviewGroup('pair', window.JournalI18n.render('journal.window.facets.curation.suggestion.display.text.possible.duplicate.voices'), speakerCandidatePairItems)}
+          ${reviewGroup('set_aside', window.JournalI18n.render('journal.window.facets.curation.suggestion.display.text.automatic.review'), setAsideItems, {subtitle: window.JournalI18n.render('journal.window.facets.curation.set.aside.subtitle')})}
         </div>
       `;
       const outcomes = root.querySelector('[data-curation-outcomes]');
@@ -940,7 +951,7 @@ window.CUR_COPY = CUR_COPY;
       held.focus({preventScroll: true});
       if (typeof start === 'number') held.setSelectionRange(start, end);
     }
-    reportCurationReady(empty ? 'empty' : 'content');
+    reportCurationReady(root.querySelector('[data-review-group]') ? 'content' : 'empty');
   }
 
   // The agents' suggestions load beside the journal's own; a failure there
@@ -976,12 +987,8 @@ window.CUR_COPY = CUR_COPY;
     return payload;
   }
 
-  // As many as "show more" has brought.
   function readShown() {
-    const most = Math.max(CURATION_PAGE_SIZE, ...Object.keys(PAGED_GROUP_FOR_REVIEW_GROUP)
-      .map((key) => root.querySelector(`[data-review-group="${key}"]`))
-      .map((group) => (group ? itemsIn(group).length : 0)));
-    return readCurationState(Math.min(most, CURATION_PAGE_MAX));
+    return readCurationState(Math.min(Math.max(...PAGED_GROUPS.map(wantedIn)), CURATION_PAGE_MAX));
   }
 
   async function refreshCurationState() {
@@ -1043,43 +1050,83 @@ window.CUR_COPY = CUR_COPY;
     }
   });
 
+  // Brings a group's next suggestions after the ones shown, up to what is
+  // wanted. Answers with those that came.
+  async function bring(group) {
+    const key = group.dataset.reviewGroup;
+    const missing = () => Math.max(0, wantedIn(key) - itemsIn(group).length);
+    let items;
+    let left; // how many the group has after these
+    if (rest[key]) {
+      items = rest[key].splice(0, missing());
+      left = () => rest[key].length;
+    } else {
+      // One that may be answered already is off the journal's list, so it
+      // doesn't count, and one that comes twice is left out.
+      const listed = () => itemsIn(group).filter((item) => !item.querySelector('[data-busy="true"], .curation-item-error')).length;
+      let from;
+      let offset;
+      let limit;
+      let more;
+      do {
+        from = saved;
+        offset = listed();
+        limit = missing() + itemsIn(group).length - offset;
+        more = await page.read(`/app/curation/api/state?group=${key}&offset=${offset}&limit=${limit}&owner_view=true`, {...CURATION_LOAD, fresh: true});
+      } while (from !== saved);
+      if (!group.isConnected) return [];
+      items = more.items;
+      const past = more.total - offset - items.length;
+      left = (added, fresh) => (past > 0 || added.length < fresh.length ? Math.max(1, more.total - listed()) : 0);
+    }
+    const here = new Set(itemsIn(group).map(idOf));
+    const box = document.createElement('div');
+    const drawn = items.map(renderItemIn[key]);
+    box.innerHTML = drawn.join('');
+    const all = itemsIn(box);
+    all.forEach((item, index) => drawnFrom.set(item, drawn[index]));
+    const fresh = all.filter((item) => !here.has(idOf(item)));
+    const added = fresh.slice(0, missing());
+    const button = group.querySelector(MORE_BUTTON);
+    added.forEach((item) => button.insertAdjacentElement('beforebegin', item));
+    if (key === 'pair' && group.open) hydratePairAudio(group);
+    const unloaded = left(added, fresh);
+    group.dataset.groupUnloaded = String(unloaded);
+    if (!unloaded) button.remove();
+    refreshGroupCounts();
+    return added;
+  }
+
   async function loadMoreInto(button) {
     const group = button.closest('[data-review-group]');
-    const reviewGroupKey = group?.dataset.reviewGroup;
-    const paged = PAGED_GROUP_FOR_REVIEW_GROUP[reviewGroupKey];
-    if (!group || !paged) return;
-    // One that may be answered already is off the journal's list, so it doesn't
-    // count, and one that comes twice is left out.
-    const shown = itemsIn(group).filter((item) => !item.querySelector('[data-busy="true"], .curation-item-error')).length;
+    const key = group.dataset.reviewGroup;
+    const before = wantedIn(key);
+    const held = document.activeElement === button;
+    wanted[key] = itemsIn(group).length + CURATION_PAGE_SIZE;
     setBusy(button, true);
     clearLoadMoreError(button);
-    let more;
+    let added;
     try {
-      more = await page.read(`/app/curation/api/state?group=${paged}&offset=${shown}&limit=${CURATION_PAGE_SIZE}&owner_view=true`, {...CURATION_LOAD, fresh: true});
+      added = await bring(group);
     } catch (err) {
       window.logError?.(err, {context: 'curation-load-more'});
+      wanted[key] = before;
       setBusy(button, false);
       showLoadMoreError(button);
       return;
     }
-    if (!group.isConnected) return;
-    const items = Array.isArray(more?.items) ? more.items : [];
-    const render = {ambiguity: ambiguityGroupHtml, set_aside: setAsideItemHtml, pair: speakerCandidatePairItemHtml}[reviewGroupKey];
-    const here = new Set(itemsIn(group).map(idOf));
-    const box = document.createElement('div');
-    const added = items.map(render);
-    box.innerHTML = added.join('');
-    itemsIn(box).forEach((item, index) => {
-      drawnFrom.set(item, added[index]);
-      if (!here.has(idOf(item))) button.insertAdjacentElement('beforebegin', item);
-    });
-    if (reviewGroupKey === 'pair' && group.open) hydratePairAudio(group);
-    const total = Number(more?.total || 0);
-    const unloaded = items.length && shown + items.length < total ? Math.max(0, total - itemsIn(group).length) : 0;
-    group.dataset.groupUnloaded = String(unloaded);
-    if (unloaded) setBusy(button, false);
-    else button.remove();
-    refreshGroupCounts();
+    if (button.isConnected) setBusy(button, false);
+    // With nothing left to bring the button is gone; the keyboard goes on to
+    // what it brought.
+    else if (held && focusWasLost()) firstControl(added[0])?.focus({preventScroll: true});
+  }
+
+  // After an answer the group shows as many again. The new ones come last, so
+  // nothing moves. One that can't be read stays behind "show more".
+  function refill(group) {
+    const button = group.isConnected && group.querySelector(MORE_BUTTON);
+    if (!button || button.dataset.busy === 'true') return;
+    bring(group).catch((err) => window.logError?.(err, {context: 'curation-refill'}));
   }
 
   function setBusy(button, busy) {
@@ -1344,22 +1391,41 @@ window.CUR_COPY = CUR_COPY;
     }
   }
 
+  function firstControl(item) {
+    return item?.querySelector('input, button:not([disabled])');
+  }
+
+  // The keyboard goes on to the suggestion that is where the answered one was,
+  // or to the group, the one beside it, or the page's title.
+  function focusAfter(group, at) {
+    if (!focusWasLost()) return;
+    const items = group ? itemsIn(group) : [];
+    (firstControl(at < 0 ? null : items[at] || items.at(-1))
+      || group?.querySelector('summary')
+      || root.querySelector('summary')
+      || root.querySelector('h1'))?.focus({preventScroll: true});
+  }
+
   function removeItem(item) {
-    if (!item) return;
+    // Drawn again meanwhile, the page is without it already.
+    if (!item.isConnected) return;
     const group = item.closest('[data-review-group]');
-    const next = item.nextElementSibling || item.previousElementSibling;
+    const at = itemsIn(group).indexOf(item);
+    const beside = group.nextElementSibling || group.previousElementSibling;
     item.dataset.removing = 'true';
     item.remove();
+    refill(group);
+    const over = !itemsIn(group).length && !group.querySelector(`[data-facet-receipt], ${MORE_BUTTON}`);
+    if (over) group.remove();
     refreshGroupCounts();
-    if (focusWasLost()) {
-      (next?.querySelector('button:not([disabled])') || group?.querySelector('summary'))?.focus({preventScroll: true});
-    }
+    focusAfter(over ? beside : group, over ? -1 : at);
   }
 
   // Answering here draws the page again, so the group the owner was in takes
   // the keyboard back.
   async function refreshAfterAnswer(button, reviewGroupKey) {
     const scope = itemFor(button) || button.closest('[data-facet-receipt]');
+    const at = itemsIn(scope.closest('[data-review-group]')).indexOf(scope);
     scope.dataset.answered = 'true';
     try {
       await refreshCurationState();
@@ -1371,10 +1437,7 @@ window.CUR_COPY = CUR_COPY;
       showError(button, window.JournalI18n.render('journal.window.facets.curation.visible.text.could.not.load.suggestions'));
       return;
     }
-    if (focusWasLost()) {
-      (root.querySelector(`[data-review-group="${reviewGroupKey}"] > summary`) || root.querySelector('summary'))
-        ?.focus({preventScroll: true});
-    }
+    focusAfter(root.querySelector(`[data-review-group="${reviewGroupKey}"]`), at);
   }
 
   // The stored suggestions a facet row, or its receipt, still stands for.
@@ -1394,6 +1457,7 @@ window.CUR_COPY = CUR_COPY;
     receipt.setAttribute('role', 'status');
     receipt.innerHTML = `<p>${window.JournalI18n.renderHtml('journal.window.facets.curation.facet.dismissed.receipt', [['facet_name', String(item.dataset.facetName)]])}</p><button class="curation-button" type="button" data-action="facet-restore">${window.JournalI18n.renderHtml('journal.window.facets.curation.suggestions.undo')}</button>`;
     item.replaceWith(receipt);
+    refill(receipt.closest('[data-review-group]'));
     refreshGroupCounts();
     if (focusWasLost()) receipt.querySelector('button').focus({preventScroll: true});
   }

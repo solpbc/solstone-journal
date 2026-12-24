@@ -1,5 +1,5 @@
 {
-  "description": "Subtitle under the automatic review group explaining it is excluded from the headline suggestion count.",
+  "description": "Subtitle under the automatic review group saying that nothing in it waits for the owner.",
   "context": "Journal window, Suggestions (curation) view. Shown inside the collapsed/expanded automatic review summary row.",
   "bundles": [
     "journal-window"

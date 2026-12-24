@@ -502,6 +502,7 @@ fn load_state(root: &Path, locale: &str, query: &StateQuery) -> Result<Value, St
             .cloned()
             .unwrap_or_default();
         let mut members = Vec::new();
+        let mut strength = 0;
         for r in rows {
             let ambiguity_id = r
                 .get("ambiguity_id")
@@ -523,6 +524,7 @@ fn load_state(root: &Path, locale: &str, query: &StateQuery) -> Result<Value, St
                 .get("occurrence_count")
                 .and_then(Value::as_i64)
                 .unwrap_or(1);
+            strength += occurrence_count;
             let origin_keys = r
                 .get("origin_keys")
                 .and_then(Value::as_array)
@@ -538,7 +540,11 @@ fn load_state(root: &Path, locale: &str, query: &StateQuery) -> Result<Value, St
                 "origins": r.get("origins"),
             }));
         }
+        // How often its names came up together puts a group where it stands.
         ambiguity_groups.push(json!({
+            "key": candidate_ids.join(" "),
+            "strength": strength,
+            "composite": strength as f64,
             "candidate_ids": candidate_ids,
             "revision": revision,
             "candidates": candidates,
@@ -2260,6 +2266,65 @@ mod tests {
         assert_eq!(paged["facet_items"], full["facet_items"]);
         let (status, _) = get("/app/curation/api/state?group=facet").await;
         assert_eq!(status, StatusCode::BAD_REQUEST);
+    }
+
+    // Falsified by leaving the groups in the order of their matches' ids: the
+    // page shows the first twenty, and those would be the start of the alphabet.
+    #[test]
+    fn names_to_clarify_come_strongest_first_and_keep_their_order_between_pages() {
+        let root = crate::test_support::phase_root("populated");
+        let path = root.path().join("entities/ambiguities.jsonl");
+        let one: Value =
+            serde_json::from_str(fs::read_to_string(&path).expect("rows").trim()).expect("row");
+        let rows = [
+            ("ann", vec!["a-match"], 1),
+            ("bob", vec!["b-match"], 3),
+            ("cat", vec!["c-match"], 2),
+            // Two names with one match count together.
+            ("kat", vec!["c-match"], 2),
+            ("dan", vec!["d-match", "e-match"], 3),
+        ]
+        .map(|(name, matches, times)| {
+            let mut row = one.clone();
+            row["ambiguity_id"] = json!(solstone_core_entity::ambiguity_id(&format!(
+                "facet:work|{name}"
+            )));
+            row["normalized_query"] = json!(name);
+            row["occurrence_count"] = json!(times);
+            row["ranked_candidates"] = matches
+                .iter()
+                .map(|id| json!({"id": id, "name": id, "score": 0.6, "tier": 5}))
+                .collect();
+            format!("{row}\n")
+        });
+        crate::test_support::write(&path, &rows.concat());
+        let keys = |list: &Value| {
+            list.as_array()
+                .expect("groups")
+                .iter()
+                .map(|group| group["key"].as_str().expect("key").to_owned())
+                .collect::<Vec<_>>()
+        };
+        let state = load_state(
+            root.path(),
+            solstone_core_convey_http::window_catalog::ENGLISH,
+            &StateQuery::default(),
+        )
+        .expect("state");
+        let whole = keys(&state["ambiguity_groups"]);
+        assert_eq!(
+            whole,
+            ["c-match", "b-match", "d-match e-match", "a-match"],
+            "{:?}",
+            state["ambiguity_groups"]
+        );
+        let paged = (0..4)
+            .flat_map(|offset| {
+                let page = group_page(state.clone(), "ambiguity", offset, Some(1)).expect("page");
+                keys(&page["items"])
+            })
+            .collect::<Vec<_>>();
+        assert_eq!(paged, whole);
     }
 
     #[tokio::test]
