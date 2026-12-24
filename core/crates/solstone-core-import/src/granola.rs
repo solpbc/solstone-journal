@@ -496,100 +496,10 @@ fn run(
             {
                 continue;
             }
-            let note = fetch_note(api, &summary.id)?;
-            if note_id(&note.id)? != id {
-                return Err(Error::Response);
+            let note = fetch_note(api, &id)?;
+            if note.deleted_at.is_none() {
+                save_note(root, state, publish, &legacy, id, &note)?;
             }
-            if note.deleted_at.is_some() {
-                continue;
-            }
-            instant(&note.updated_at)?;
-            let transcript = note.transcript.as_ref().ok_or(Error::Transcript)?;
-            let origin = validate_note(&note, transcript)?;
-            if !state.notes.contains_key(&id) {
-                let old_id = note
-                    .web_url
-                    .rsplit('/')
-                    .next()
-                    .and_then(solstone_core_format::content::granola::legacy_id);
-                let local =
-                    origin.to_zoned_datetime(solstone_core_journal_config::owner_zone(root));
-                let end = transcript
-                    .iter()
-                    .map(|t| instant(&t.end_time))
-                    .collect::<Result<Vec<_>, _>>()?
-                    .into_iter()
-                    .max()
-                    .unwrap_or(origin);
-                let millis = i64::try_from(end.duration_since(origin).as_millis())
-                    .map_err(|_| Error::Response)?;
-                let seconds = (millis + 999).div_euclid(1000).max(1);
-                state.notes.insert(
-                    id.clone(),
-                    Placement {
-                        day: solstone_core_time::day_key(local.date()),
-                        segment: format!("{}_{seconds}", local.strftime("%H%M%S")),
-                        origin: solstone_core_time::utc_rfc3339(origin),
-                        revision: None,
-                        removed: false,
-                        placed: false,
-                        legacy: legacy.contains(&id)
-                            || old_id.as_ref().is_some_and(|id| legacy.contains(id)),
-                    },
-                );
-                save(root, state)?;
-            }
-            let placement = state.notes.get_mut(&id).expect("placement inserted");
-            if placement.legacy {
-                continue;
-            }
-            let directory = directory(root, &id, placement)?;
-            if solstone_core_segment::owner_deleted(&directory).map_err(storage)?
-                || (placement.revision.is_some() && !directory.join(OUTPUT).exists())
-                || (placement.placed && !directory.exists())
-            {
-                placement.removed = true;
-                save(root, state)?;
-                continue;
-            }
-            let rows = rows(
-                &note,
-                placement,
-                &solstone_core_journal_config::owner_zone(root),
-            )?;
-            create_directory_with_mode(&directory, 0o700).map_err(storage)?;
-            if !placement.placed {
-                placement.placed = true;
-                save(root, state)?;
-            }
-            let placement = state.notes.get_mut(&id).expect("placement retained");
-            solstone_core_segment::output_attempt::prepare_segment(&directory).map_err(storage)?;
-            let output = directory.join(OUTPUT);
-            let claims = solstone_core_segment::output_attempt::OutputClaims::acquire(
-                [output.clone()],
-                LockOptions::default(),
-            )
-            .map_err(storage)?;
-            {
-                let _commit = match claims.commit(&directory) {
-                    Ok(commit) => commit,
-                    Err(e) => {
-                        if solstone_core_segment::owner_deleted(&directory).map_err(storage)? {
-                            placement.removed = true;
-                            save(root, state)?;
-                            continue;
-                        }
-                        return Err(storage(e));
-                    }
-                };
-                write_jsonl(&output, rows, AtomicWriteOptions { mode: Some(0o600) })
-                    .map_err(storage)?;
-            }
-            drop(claims);
-            publish(root, &id, placement, &output)?;
-            placement.revision = Some(note.updated_at.clone());
-            state.last_added = Some(solstone_core_time::utc_rfc3339(Timestamp::now()));
-            save(root, state)?;
         }
         cursor = next_cursor(page.more, page.cursor, &mut seen)?;
         if cursor.is_none() {
@@ -603,10 +513,170 @@ fn run(
             solstone_core_time::Precision::Millis,
         ));
     }
+    // After the listing, so a recovered meeting never holds back the others.
+    catch_up_recovered(root, api, state, publish, &legacy)?;
     state.last_sync = Some(solstone_core_time::utc_rfc3339(Timestamp::now()));
     Ok(())
 }
+/// Save one fetched note at its own place, which owner removal always wins.
+fn save_note(
+    root: &Path,
+    state: &mut State,
+    publish: &mut Publisher<'_>,
+    legacy: &BTreeSet<String>,
+    id: String,
+    note: &Note,
+) -> Result<(), Error> {
+    instant(&note.updated_at)?;
+    let transcript = note.transcript.as_ref().ok_or(Error::Transcript)?;
+    let origin = validate_note(note, transcript)?;
+    if !state.notes.contains_key(&id) {
+        let old_id = note
+            .web_url
+            .rsplit('/')
+            .next()
+            .and_then(solstone_core_format::content::granola::legacy_id);
+        let local = origin.to_zoned_datetime(solstone_core_journal_config::owner_zone(root));
+        let end = transcript
+            .iter()
+            .map(|t| instant(&t.end_time))
+            .collect::<Result<Vec<_>, _>>()?
+            .into_iter()
+            .max()
+            .unwrap_or(origin);
+        let millis =
+            i64::try_from(end.duration_since(origin).as_millis()).map_err(|_| Error::Response)?;
+        let seconds = (millis + 999).div_euclid(1000).max(1);
+        state.notes.insert(
+            id.clone(),
+            Placement {
+                day: solstone_core_time::day_key(local.date()),
+                segment: format!("{}_{seconds}", local.strftime("%H%M%S")),
+                origin: solstone_core_time::utc_rfc3339(origin),
+                revision: None,
+                removed: false,
+                placed: false,
+                legacy: legacy.contains(&id)
+                    || old_id.as_ref().is_some_and(|id| legacy.contains(id)),
+            },
+        );
+        save(root, state)?;
+    }
+    let placement = state.notes.get_mut(&id).expect("placement inserted");
+    if placement.legacy {
+        return Ok(());
+    }
+    let directory = directory(root, &id, placement)?;
+    if solstone_core_segment::owner_deleted(&directory).map_err(storage)?
+        || (placement.revision.is_some() && !directory.join(OUTPUT).exists())
+        || (placement.placed && !directory.exists())
+    {
+        placement.removed = true;
+        save(root, state)?;
+        return Ok(());
+    }
+    let rows = rows(
+        note,
+        placement,
+        &solstone_core_journal_config::owner_zone(root),
+    )?;
+    create_directory_with_mode(&directory, 0o700).map_err(storage)?;
+    if !placement.placed {
+        placement.placed = true;
+        save(root, state)?;
+    }
+    let placement = state.notes.get_mut(&id).expect("placement retained");
+    solstone_core_segment::output_attempt::prepare_segment(&directory).map_err(storage)?;
+    let output = directory.join(OUTPUT);
+    let claims = solstone_core_segment::output_attempt::OutputClaims::acquire(
+        [output.clone()],
+        LockOptions::default(),
+    )
+    .map_err(storage)?;
+    {
+        let _commit = match claims.commit(&directory) {
+            Ok(commit) => commit,
+            Err(e) => {
+                if solstone_core_segment::owner_deleted(&directory).map_err(storage)? {
+                    placement.removed = true;
+                    save(root, state)?;
+                    return Ok(());
+                }
+                return Err(storage(e));
+            }
+        };
+        write_jsonl(&output, rows, AtomicWriteOptions { mode: Some(0o600) }).map_err(storage)?;
+    }
+    drop(claims);
+    publish(root, &id, placement, &output)?;
+    placement.revision = Some(note.updated_at.clone());
+    placement.removed = false;
+    state.last_added = Some(solstone_core_time::utc_rfc3339(Timestamp::now()));
+    save(root, state)?;
+    Ok(())
+}
+/// Look again at meetings an earlier sync found in the trash. One whose folder is
+/// back is asked for by its ID: an edit made meanwhile can be behind the watermark.
+/// It stays marked until it is up to date, so what fails here is asked for again.
+fn catch_up_recovered(
+    root: &Path,
+    api: &mut dyn Api,
+    state: &mut State,
+    publish: &mut Publisher<'_>,
+    legacy: &BTreeSet<String>,
+) -> Result<(), Error> {
+    let marked: Vec<String> = state
+        .notes
+        .iter()
+        .filter(|(_, p)| p.removed && !p.legacy)
+        .map(|(id, _)| id.clone())
+        .collect();
+    for id in marked {
+        if !crate::work_continues() {
+            return Err(Error::Stopped);
+        }
+        // Its own file has to be there too: an erased meeting never comes back.
+        let back = directory(root, &id, &state.notes[&id]).and_then(|directory| {
+            let deleted = solstone_core_segment::owner_deleted(&directory).map_err(storage)?;
+            Ok(!deleted && directory.join(OUTPUT).is_file())
+        });
+        match back {
+            Ok(true) => {}
+            Ok(false) => continue,
+            Err(_) => {
+                log::warn!("Granola could not tell whether a removed meeting is back");
+                continue;
+            }
+        }
+        let caught_up = fetch_note(api, &id).and_then(|note| {
+            let placement = state.notes.get_mut(&id).expect("marked meeting");
+            if note.deleted_at.is_some() || placement.revision.as_ref() == Some(&note.updated_at) {
+                placement.removed = false;
+                return save(root, state);
+            }
+            save_note(root, state, publish, legacy, id, &note)
+        });
+        match caught_up {
+            Ok(()) => {}
+            // About this meeting alone, and possibly not for long: Granola also
+            // answers "not found" while it is still processing a note.
+            Err(Error::Response | Error::Transcript) => {
+                log::warn!("Granola could not bring a recovered meeting up to date yet");
+            }
+            Err(error) => return Err(error),
+        }
+    }
+    Ok(())
+}
+/// Fetch one note whole, and only the one asked for.
 fn fetch_note(api: &mut dyn Api, id: &str) -> Result<Note, Error> {
+    let note = read_note(api, id)?;
+    if note_id(&note.id)? != id {
+        return Err(Error::Response);
+    }
+    Ok(note)
+}
+fn read_note(api: &mut dyn Api, id: &str) -> Result<Note, Error> {
     note_id(id)?;
     let path = format!("/v1/notes/{id}");
     let (status, body) = api.get(&path, &[("include", "transcript".into())])?;

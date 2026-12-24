@@ -486,3 +486,246 @@ fn catalog_state_handles_setting_up_disconnected_and_corrupt_disconnected() {
     );
     assert!(!needs_attention(fresh_connected.path()));
 }
+
+const OTHER: &str = "not_2d3tmYTlCICgjy";
+/// Made to the meeting while it is in the trash.
+const MISSED: &str = "2026-11-01T10:00:00Z";
+const LATER: &str = "2026-11-01T11:00:00Z";
+const NEXT: &str = "2026-11-02T09:30:00Z";
+
+fn edited(revision: &str, words: &str) -> Value {
+    let mut note = note(revision);
+    note["transcript"][0]["text"] = json!(words);
+    note
+}
+fn nothing_new() -> (u16, Value) {
+    (200, json!({"notes":[],"hasMore":false}))
+}
+fn by_id(api: &Fake) -> usize {
+    let path = format!("/v1/notes/{ID}");
+    api.queries.iter().filter(|(p, _)| *p == path).count()
+}
+/// Sync through the shipped publisher and say how often the meeting was asked for
+/// by its ID. Every reply given has to be used.
+fn asked(root: &Path, replies: Vec<(u16, Value)>) -> (Result<(), Error>, usize) {
+    let mut api = Fake::new(replies);
+    let result = sync_with(root, &mut api, &mut publish);
+    assert!(api.replies.is_empty());
+    (result, by_id(&api))
+}
+fn words(root: &Path) -> String {
+    fs::read_to_string(output(root)).unwrap()
+}
+fn marked(root: &Path) -> bool {
+    state(root).unwrap().notes[ID].removed
+}
+fn from_transcripts() -> solstone_core_removals::Surface {
+    solstone_core_removals::Surface::Web {
+        page: solstone_core_removals::Page::Transcripts,
+    }
+}
+fn trash(root: &Path) -> String {
+    let placement = &state(root).unwrap().notes[ID];
+    let (item, _) = crate::segment_trash::trash_segment(
+        root,
+        &solstone_core_retention::NoIndex,
+        &solstone_core_retention::made_from::NothingMade,
+        solstone_core_removals::Unit::Segment {
+            day: placement.day.clone(),
+            stream: stream(ID),
+            segment: placement.segment.clone(),
+        },
+        format!(
+            "chronicle/{}/{}/{}",
+            placement.day,
+            stream(ID),
+            placement.segment
+        ),
+        solstone_core_removals::Action::SegmentDelete,
+        from_transcripts(),
+    )
+    .unwrap();
+    item.id
+}
+fn recover(root: &Path, item: &str) {
+    crate::trash_kinds::with_kinds(root, |kinds| {
+        solstone_core_trash::attach(
+            root,
+            kinds,
+            item,
+            solstone_core_removals::Action::Recover,
+            from_transcripts(),
+        )
+    })
+    .unwrap();
+}
+/// A meeting in the trash whose edit a sync met there, with the watermark well past it.
+fn edited_in_the_trash() -> (tempfile::TempDir, String) {
+    let root = root();
+    fs::write(
+        root.path().join("config/journal.json"),
+        r#"{"setup":{"completed_at":1700000000000},"identity":{"timezone":"America/Denver"}}"#,
+    )
+    .unwrap();
+    asked(root.path(), vec![(200, page(REV)), (200, note(REV))])
+        .0
+        .unwrap();
+    let item = trash(root.path());
+    let mut other = note(LATER);
+    other["id"] = json!(OTHER);
+    other["web_url"] = json!("https://notes.granola.ai/d/a-different-id");
+    let listing = json!({"notes":[{"id":ID,"updated_at":MISSED},{"id":OTHER,"updated_at":LATER}],"hasMore":false});
+    asked(
+        root.path(),
+        vec![
+            (200, listing),
+            (200, edited(MISSED, "Missed words.")),
+            (200, other),
+        ],
+    )
+    .0
+    .unwrap();
+    assert!(!output(root.path()).exists());
+    assert!(marked(root.path()));
+    assert_eq!(
+        state(root.path()).unwrap().watermark.as_deref(),
+        Some("2026-11-01T10:58:00.000Z")
+    );
+    (root, item)
+}
+
+#[test]
+fn a_recovered_meeting_gets_the_edit_it_missed_and_the_ones_after_it() {
+    let (root, item) = edited_in_the_trash();
+    let root = root.path();
+    // Still in the trash: not asked for.
+    assert_eq!(asked(root, vec![nothing_new()]), (Ok(()), 0));
+    let place = output(root);
+    recover(root, &item);
+    assert!(words(root).contains("First words."));
+
+    let missed = (200, edited(MISSED, "Missed words."));
+    assert_eq!(asked(root, vec![nothing_new(), missed]), (Ok(()), 1));
+    assert_eq!(output(root), place);
+    assert!(words(root).contains("Missed words."));
+    assert_eq!(status(root).unwrap()["meetings"], 2);
+    let segments = solstone_core_segment::list_stream_segments(root, "20261101", &stream(ID));
+    assert_eq!(segments.unwrap().len(), 1);
+    assert_eq!(asked(root, vec![nothing_new()]), (Ok(()), 0));
+
+    let next = vec![(200, page(NEXT)), (200, edited(NEXT, "Next words."))];
+    assert_eq!(asked(root, next), (Ok(()), 1));
+    assert!(words(root).contains("Next words."));
+}
+
+#[test]
+fn an_erased_meeting_is_never_asked_for_or_written_again() {
+    let (root, item) = edited_in_the_trash();
+    let root = root.path();
+    crate::trash_kinds::with_kinds(root, |kinds| {
+        solstone_core_trash::erase(
+            root,
+            kinds,
+            &item,
+            solstone_core_removals::Action::Erase,
+            from_transcripts(),
+        )
+    })
+    .unwrap();
+    let place = output(root);
+    let folder = place.parent().unwrap();
+    assert_eq!(asked(root, vec![(200, page(NEXT))]), (Ok(()), 0));
+    {
+        let _held = hold(root).unwrap();
+        set_key(root, Some("grn_test_personal_key")).unwrap();
+    }
+    assert_eq!(asked(root, vec![(200, page(NEXT))]), (Ok(()), 0));
+    // A late file beside the marker doesn't bring it back.
+    fs::write(&place, "{}").unwrap();
+    assert_eq!(asked(root, vec![(200, page(NEXT))]), (Ok(()), 0));
+    fs::remove_file(&place).unwrap();
+    // The same without its marker, and then without its folder.
+    fs::remove_file(folder.join("tombstone.json")).unwrap();
+    assert_eq!(asked(root, vec![(200, page(NEXT))]), (Ok(()), 0));
+    fs::remove_dir_all(folder).unwrap();
+    assert_eq!(asked(root, vec![(200, page(NEXT))]), (Ok(()), 0));
+    assert!(!folder.exists());
+    assert!(marked(root));
+}
+
+#[test]
+fn a_recovered_meeting_waits_for_an_answer_without_holding_back_the_listing() {
+    let (root, item) = edited_in_the_trash();
+    let root = root.path();
+    recover(root, &item);
+    let mut no_transcript = note(MISSED);
+    no_transcript["transcript"] = Value::Null;
+    // Granola also answers 404 for a note it is still processing.
+    for unusable in [(404, Value::Null), (200, no_transcript)] {
+        assert_eq!(asked(root, vec![nothing_new(), unusable]), (Ok(()), 1));
+        assert!(marked(root));
+        assert!(words(root).contains("First words."));
+    }
+    let listing =
+        json!({"notes":[{"id":OTHER,"updated_at":NEXT,"deleted_at":NEXT}],"hasMore":false});
+    assert_eq!(
+        asked(root, vec![(200, listing), (503, Value::Null)]),
+        (Err(Error::Unavailable), 1)
+    );
+    assert_eq!(
+        state(root).unwrap().watermark.as_deref(),
+        Some("2026-11-02T09:28:00.000Z")
+    );
+    let missed = (200, edited(MISSED, "Missed words."));
+    assert_eq!(asked(root, vec![nothing_new(), missed]), (Ok(()), 1));
+    assert!(words(root).contains("Missed words."));
+}
+
+#[test]
+fn a_removed_meeting_whose_folder_cannot_be_read_does_not_stop_the_sync() {
+    let (root, _) = edited_in_the_trash();
+    let root = root.path();
+    let mut damaged = state(root).unwrap();
+    damaged.notes.get_mut(ID).unwrap().segment = "../elsewhere".into();
+    save(root, &damaged).unwrap();
+    assert_eq!(asked(root, vec![nothing_new()]), (Ok(()), 0));
+    assert!(marked(root));
+}
+
+#[test]
+fn a_recovered_meeting_with_nothing_to_catch_up_on_stays_as_it_came_back() {
+    let mut deleted = edited(MISSED, "Missed words.");
+    deleted["deleted_at"] = json!(MISSED);
+    for answer in [note(REV), deleted] {
+        let (root, item) = edited_in_the_trash();
+        let root = root.path();
+        recover(root, &item);
+        let before = words(root);
+        assert_eq!(asked(root, vec![nothing_new(), (200, answer)]), (Ok(()), 1));
+        assert_eq!(words(root), before);
+        assert!(!marked(root));
+        assert_eq!(asked(root, vec![nothing_new()]), (Ok(()), 0));
+    }
+}
+
+#[test]
+fn a_meeting_trashed_again_while_it_is_asked_for_is_not_written() {
+    struct TrashedDuring<'a>(Fake, &'a Path);
+    impl Api for TrashedDuring<'_> {
+        fn get(&mut self, path: &str, query: &[(&str, String)]) -> Result<(u16, Value), Error> {
+            if path != "/v1/notes" {
+                trash(self.1);
+            }
+            self.0.get(path, query)
+        }
+    }
+    let (root, item) = edited_in_the_trash();
+    let root = root.path();
+    recover(root, &item);
+    let replies = vec![nothing_new(), (200, edited(MISSED, "Missed words."))];
+    let mut api = TrashedDuring(Fake::new(replies), root);
+    sync_with(root, &mut api, &mut publish).unwrap();
+    assert_eq!(by_id(&api.0), 1);
+    assert!(!output(root).exists());
+    assert!(marked(root));
+}
