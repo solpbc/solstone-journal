@@ -17,6 +17,8 @@ const manifestDir = process.argv[2];
 if (!manifestDir) throw new Error('manifest directory required');
 const api = fs.readFileSync(path.join(manifestDir, '../solstone-core-convey-shell/assets/static/api.js'), 'utf8');
 const continuity = fs.readFileSync(path.join(manifestDir, '../solstone-core-convey-shell/assets/static/continuity.js'), 'utf8');
+const interval = /\n {2}visibleInterval\(fn, ms,[\s\S]*?\n {2}\},\n/.exec(
+  fs.readFileSync(path.join(manifestDir, '../solstone-core-convey-shell/assets/static/app.js'), 'utf8'))[0];
 const source = fs.readFileSync(path.join(manifestDir, 'assets/home.js'), 'utf8').replace(EXPORT_ANCHOR, `
   window.__home = { wireRealtime, refreshVitals, refreshBriefing, readFirstMinutes, readAgents, refreshNoticeUnread, keepPlace, holdPlace: (root) => keepPlace(ctx, root),
     glance: () => { const { glance, notes } = homeHealthGlance(lastPulse); return { verdict: glance.verdict, notes: notes.length }; },
@@ -36,7 +38,8 @@ const pulse = (extra = {}) => ({ health_glance: { verdict: 'ok', severity: 'gree
 const briefing = (text) => ({ exists: true, phase: 'ready', sections: { yesterday: text }, meta: {}, analysis_day: '20261221' });
 const status = (extra = {}) => ({ event: 'status', services: [], crashed: [], tasks: [], recent_tasks: [], held: [], queues: {}, ...extra });
 
-function makeHome({ outcomes = true, deaf = false } = {}) {
+// `polls`: what the page reads by the clock runs too, not only on a return.
+function makeHome({ outcomes = true, deaf = false, polls = false } = {}) {
   let now = 1_800_000_000_000;
   let timerId = 0;
   const timers = new Map();
@@ -102,9 +105,14 @@ function makeHome({ outcomes = true, deaf = false } = {}) {
     createViewReady: () => () => {},
     setTimeout(fn, ms = 0) { timerId += 1; timers.set(timerId, { fn, due: now + ms }); return timerId; },
     clearTimeout(id) { timers.delete(id); },
-    setInterval() { return 0; }, clearInterval() {},
-    // As app.js does it: a return is a read, whatever the clock says.
-    AppServices: { visibleInterval: (fn) => window.solContinuity.onReturn(fn) },
+    setInterval(fn, ms) {
+      if (!polls) return 0;
+      const id = timerId += 1;
+      const arm = () => timers.set(id, { due: now + ms, fn() { arm(); fn(); } });
+      arm();
+      return id;
+    },
+    clearInterval(id) { timers.delete(id); },
     SurfaceState: { error: ({ heading, retry }) => `[error ${heading}]${retry ? '[try again]' : ''}`, serverMessageFrom: () => '' },
     appEvents: {
       listen(tract, fn) { (tracts[tract] = tracts[tract] || []).push(fn); return () => {}; },
@@ -138,6 +146,7 @@ function makeHome({ outcomes = true, deaf = false } = {}) {
   if (!outcomes) vm.runInContext('delete window.readOutcome;', window);
   assert.strictEqual(vm.runInContext('typeof window.readOutcome', window), outcomes ? 'function' : 'undefined');
   vm.runInContext(continuity, window, { filename: 'continuity.js' });
+  vm.runInContext(`window.AppServices = {${interval}};`, window, { filename: 'app.js' });
   vm.runInContext(withViewRuntime(source), window, { filename: 'home.js' });
   window.__home.setSurface({ querySelector: (selector) => ({ '#pulse-account-panel-yesterday': panel, '[data-account-part="narrative"]': story })[selector] ?? null, querySelectorAll: () => [],
     get innerHTML() { return drawn; }, set innerHTML(html) { drawn = html; warnings.length = 0; } }); // the page painted afresh
@@ -454,6 +463,44 @@ const cases = {
     assert.strictEqual(page.of(NOTICES).length, before, 'behind the lock');
     await page.unlock();
     assert.strictEqual(page.of(NOTICES).length, before + 1, 'after it');
+  },
+  async 'the first downloads are followed every 15 s, only while the page is in use'() {
+    const MINUTES = '/app/home/api/first-minutes';
+    const loading = { window_open: true, setup: { downloads: { thinking: { state: 'downloading', bytes_done: 1, bytes_total: 10 } } } };
+    const following = async () => {
+      const page = makeHome({ polls: true });
+      await page.stream(true);
+      page.home.readFirstMinutes();
+      await page.passAnswering(1000, MINUTES, (call) => call.ok(loading));
+      return page;
+    };
+    const during = async (page, ms, said = loading) => {
+      const before = page.of(MINUTES).length;
+      await page.passAnswering(ms, MINUTES, (call) => call.ok(said));
+      return page.of(MINUTES).length - before;
+    };
+    const ways = {
+      hidden: [(page) => page.show(false), (page) => page.show(true)],
+      locked: [(page) => page.lock(), (page) => page.unlock()],
+      offline: [(page) => page.link(false), (page) => page.link(true)],
+    };
+    for (const [way, [away, back]] of Object.entries(ways)) {
+      const page = await following();
+      assert.strictEqual(await during(page, 30000), 2, `control: ${way}`);
+      await away(page);
+      assert.strictEqual(await during(page, 90000), 0, way);
+      const before = page.of(MINUTES).length;
+      await back(page);
+      await during(page, 1000);
+      assert.strictEqual(page.of(MINUTES).length, before + 1, `${way}: once at the return`);
+      assert.strictEqual(await during(page, 30000), 2, `${way}: and then as before`);
+    }
+    let page = await following();
+    page.window.SolViews.dispose();
+    assert.strictEqual(await during(page, 90000), 0, 'after the view has gone');
+    page = await following();
+    assert.strictEqual(await during(page, 15000, { window_open: true, setup: {} }), 1);
+    assert.strictEqual(await during(page, 30000), 0, 'with nothing left to follow');
   },
   async 'one lost pulse read is asked again without a word'() {
     for (const lose of [(call) => call.status(503), (call) => call.drop()]) {
