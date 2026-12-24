@@ -209,9 +209,12 @@ pub fn is_historical_library_photo(journal: &Path, file: &Path) -> bool {
             .and_then(Path::parent)
             .and_then(Path::file_name)
             .and_then(|s| s.to_str())
-            .is_some_and(|d| {
-                d < solstone_core_system::daily_coverage::local_day(journal, jiff::Timestamp::now())
-                    .as_str()
+            .is_some_and(|day| {
+                solstone_core_system::daily_coverage::is_past_day(
+                    journal,
+                    day,
+                    jiff::Timestamp::now(),
+                )
             })
 }
 
@@ -276,9 +279,12 @@ pub fn is_historical_email_attachment(journal: &Path, file: &Path) -> bool {
             .and_then(Path::parent)
             .and_then(Path::file_name)
             .and_then(|s| s.to_str())
-            .is_some_and(|d| {
-                d < solstone_core_system::daily_coverage::local_day(journal, jiff::Timestamp::now())
-                    .as_str()
+            .is_some_and(|day| {
+                solstone_core_system::daily_coverage::is_past_day(
+                    journal,
+                    day,
+                    jiff::Timestamp::now(),
+                )
             })
 }
 
@@ -577,6 +583,49 @@ mod tests {
         let plain = root.join("chronicle/20261206/photos/101600_0/photo.jpg");
         let plain_spec = match_handler(root, &plain, &reg).expect("plain photo routes");
         assert_eq!(plain_spec.name, "depict");
+    }
+
+    #[test]
+    fn paused_history_holds_photos_and_attachments_by_the_owners_day() {
+        let tmp = tempfile::tempdir().unwrap();
+        let root = tmp.path();
+        fs::create_dir_all(root.join("config")).unwrap();
+        let attachment = format!("att_{}.pdf", "cd".repeat(32));
+        // These zones never share a date, so one is always unlike this computer's.
+        for zone in ["Pacific/Pago_Pago", "Pacific/Kiritimati"] {
+            let today = jiff::Timestamp::now()
+                .to_zoned_datetime(jiff::tz::TimeZone::get(zone).unwrap())
+                .date();
+            let held = |day: jiff::civil::Date| {
+                let day = root
+                    .join("chronicle")
+                    .join(day.strftime("%Y%m%d").to_string());
+                let photo = library_photo_held(
+                    root,
+                    &day.join("photos/101600_0")
+                        .join(solstone_core_format::content::LIBRARY_PHOTO_RAW),
+                );
+                let email = email_attachment_held(
+                    root,
+                    &day.join("import.email/101600_0").join(&attachment),
+                );
+                assert_eq!(photo, email);
+                photo
+            };
+            // A pause setting that can't be read holds older days as well.
+            for (paused, holds) in [("true", true), ("false", false), ("\"unreadable\"", true)] {
+                fs::write(
+                    root.join("config/journal.json"),
+                    format!(
+                        r#"{{"identity":{{"timezone":"{zone}"}},"processing":{{"backfill_paused":{paused}}}}}"#
+                    ),
+                )
+                .unwrap();
+                assert_eq!(held(today.yesterday().unwrap()), holds, "{zone} {paused}");
+                assert!(!held(today), "{zone} {paused}");
+                assert!(!held(today.tomorrow().unwrap()), "{zone} {paused}");
+            }
+        }
     }
 
     #[test]

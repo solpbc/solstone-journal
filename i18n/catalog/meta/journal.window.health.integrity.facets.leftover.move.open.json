@@ -1,0 +1,16 @@
+{
+  "description": "Button on the folder's row. Opens a panel that lists the folder's activities and lets the owner choose a facet for them.",
+  "context": "Journal window, status view, a folder the journal made itself. Button on the folder's row. Opens a panel that lists the folder's activities and lets the owner choose a facet for them.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "8ff7f4f86cb041281dba945b94fcab3b679df70c7f8ca26ad542fa6d9a8f7833",
+  "max_length": 60,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

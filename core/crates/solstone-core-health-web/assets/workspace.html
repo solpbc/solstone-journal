@@ -13,26 +13,9 @@
  */
 /* Health Dashboard Layout */
 .health-dashboard {
-  padding: 1em;
-  max-width: 1400px;
-  margin: 0 auto;
   display: flex;
   flex-direction: column;
   gap: 1em;
-}
-
-.health-page-title {
-  margin: 0;
-  padding: 0.65rem 1.1rem;
-  border: 1px solid var(--hairline);
-  border-radius: 12px;
-  background: var(--cream-bright);
-  font-family: var(--font-display, Georgia, serif);
-  font-size: clamp(1.35rem, 2.2vw, 1.6rem);
-  font-weight: 500;
-  letter-spacing: -0.015em;
-  line-height: 1.2;
-  color: var(--ink);
 }
 
 /* Vitals Bar (Full Width) */
@@ -1510,7 +1493,6 @@ h2.card-title {
 /* Responsive */
 @media (max-width: 768px) {
   .health-dashboard {
-    padding: 0.5em;
     gap: 0.75em;
   }
 
@@ -1659,7 +1641,6 @@ h2.card-title {
 
 @media (max-width: 480px) {
   .health-dashboard {
-    padding: 0.25em;
     gap: 0.5em;
   }
 
@@ -1980,6 +1961,76 @@ h2.card-title {
 .integrity-facet-row .integrity-finding-actions + .integrity-action-status {
   flex-basis: 100%;
 }
+.integrity-facet-result,
+.integrity-facet-move {
+  flex: 1 1 100%;
+  min-width: 0;
+  display: grid;
+  gap: 0.5rem;
+  padding: 0.35rem 0 0.75rem;
+}
+.integrity-facet-move[hidden] {
+  display: none;
+}
+.integrity-facet-result a,
+.integrity-facet-move > a,
+.integrity-facet-move > button {
+  justify-self: start;
+}
+.integrity-facet-row .integrity-finding-details {
+  margin-top: 0;
+}
+.integrity-move-list {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.integrity-move-list label {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 0 0.65rem;
+  min-height: 44px;
+  font-size: 0.86rem;
+  color: var(--ink);
+  overflow-wrap: anywhere;
+  cursor: pointer;
+}
+.integrity-move-list input {
+  width: 1.1rem;
+  height: 1.1rem;
+  margin: 0;
+  accent-color: var(--orange-ink);
+}
+.integrity-move-form {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem 0.75rem;
+}
+.integrity-move-form label {
+  font-size: 0.86rem;
+  color: var(--ink);
+}
+.integrity-move-form select {
+  flex: 0 1 16rem;
+  min-width: 0;
+  min-height: 44px;
+  padding: 0.42rem 0.6rem;
+  font: inherit;
+  font-size: 0.86rem;
+  color: var(--ink);
+  background: var(--paper);
+  border: 1px solid var(--hairline-2);
+  border-radius: var(--radius-sm, 8px);
+}
+.integrity-move-form select:focus-visible {
+  outline: 2px solid var(--focus);
+  outline-offset: 2px;
+}
+.integrity-move-form .integrity-action-status {
+  flex-basis: 100%;
+}
 .integrity-link-sep {
   color: var(--ink-faint);
   user-select: none;
@@ -2205,8 +2256,8 @@ h2.card-title {
 }
 </style>
 
-<div class="health-dashboard">
-  <h1 class="health-page-title">{{journal.window.view.status.label}}</h1>
+<div class="page-frame health-dashboard">
+  <h1 class="page-title">{{journal.window.view.status.label}}</h1>
   <div class="health-glance" id="healthGlance">
     <div class="glance-lines">
       <p class="glance-sentence" id="healthGlanceSentence" aria-live="polite">{{journal.window.health.glance.glance.checking.checking.where.your.journal.stands}}</p>

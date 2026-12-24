@@ -15,7 +15,7 @@ use jiff::civil::{DateTime, Time};
 use jiff::tz::Offset;
 use jiff::{SignedDuration, Span, Timestamp, ZonedDateTime};
 use serde_json::{Map, Value, json};
-use solstone_core_brain::{inspect_brain_state, present_brain_inspection_in};
+use solstone_core_brain::{brain_status_reply, inspect_brain_state, present_brain_inspection_in};
 use solstone_core_entities::{ATTENDANCE_KINDS, ENTITIES_COPY};
 use solstone_core_facets::{
     list_declared_facet_names, load_activity_records, load_current, read_facet_declaration,
@@ -1316,7 +1316,17 @@ pub fn build_brain_snapshot(context: &HomeContext) -> Value {
     let inspection = inspect_brain_state(context.journal_root(), &config, context.now_utc);
     let view = present_brain_inspection_in(&inspection, context.now_utc, context.locale());
     let projection = &inspection.projection;
-    json!({"state":projection.aggregate_state,"headline":view.headline,"reason_code":projection.reason_code,"reason_text":view.reason_text,"failing_component":view.failing_component,"action":brain_action(&projection.aggregate_state, projection.reason_code.as_deref(), context.locale()),"identity":{"lane":projection.active_lane,"provider":projection.active_provider,"model":solstone_core_brain::owner_identity_model(&config, projection.active_lane.as_deref(), projection.active_model.as_deref())},"evidence":{"observed_at":view.evidence.observed_at,"age_seconds":view.evidence.age_seconds,"age_text":view.evidence.age_text},"components":{"generate":brain_component(inspection.record.as_ref(), "generate", context.locale())},"progressing":view.progressing})
+    brain_status_reply(
+        &config,
+        &inspection,
+        &view,
+        brain_action(
+            &projection.aggregate_state,
+            projection.reason_code.as_deref(),
+            context.locale(),
+        ),
+        json!({"generate":brain_component(inspection.record.as_ref(), "generate", context.locale())}),
+    )
 }
 
 fn day_root(context: &HomeContext, day: &str) -> std::path::PathBuf {
@@ -2836,6 +2846,69 @@ mod tests {
                 "expires_at": expires,
             }
         })
+    }
+
+    #[test]
+    fn home_and_thinking_agree_on_the_served_model_and_its_evidence() {
+        let config = json!({"providers": {
+            "active": {"provider": "local", "model": "local/qwen3.5-4b"},
+            "local": {
+                "endpoint_url": "http://127.0.0.1:9099",
+                "served_model_id": "team-a/model",
+                "credential": "synthetic",
+            },
+        }});
+        let journal = tempfile::tempdir().unwrap();
+        write(journal.path(), "config/journal.json", &config.to_string());
+        let checked: Timestamp = "2026-04-10T12:00:00Z".parse().unwrap();
+        let permit =
+            solstone_core_brain::begin_refresh(journal.path(), checked, None, None, false, None)
+                .unwrap()
+                .expect("a check starts");
+        let ok = json!({
+            "status": "ok",
+            "observed_at": "2026-04-10T12:00:00Z",
+            "expires_at": "2026-04-10T14:00:00Z",
+        });
+        solstone_core_brain::finish_refresh(
+            journal.path(),
+            permit,
+            json!({"configuration": ok, "lane_prerequisites": ok, "generate": ok}),
+            checked,
+            None,
+        )
+        .unwrap();
+
+        let now = checked + SignedDuration::from_mins(5);
+        let context = HomeContext::with_zone(journal.path(), now, jiff::tz::TimeZone::UTC);
+        let home = build_brain_snapshot(&context);
+        let thinking = &solstone_core_thinking::brain::presentation_at(
+            journal.path(),
+            config.as_object().unwrap(),
+            false,
+            context.locale(),
+            now,
+        )["brain"];
+        for reply in [&home, thinking] {
+            assert_eq!(reply["identity"]["model"], "team-a/model", "{reply}");
+            assert_eq!(
+                reply["evidence"]["observed_at"], "2026-04-10T12:00:00Z",
+                "{reply}"
+            );
+            assert_eq!(reply["evidence"]["age_seconds"], 300, "{reply}");
+        }
+        for field in [
+            "state",
+            "headline",
+            "reason_code",
+            "reason_text",
+            "failing_component",
+            "identity",
+            "evidence",
+            "progressing",
+        ] {
+            assert_eq!(home[field], thinking[field], "{field}");
+        }
     }
 
     #[test]

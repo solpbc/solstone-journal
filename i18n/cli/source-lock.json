@@ -21912,6 +21912,13 @@
       ]
     },
     {
+      "id": "journal.cli.backup.teardown.question.command",
+      "source": "f015c6f5aca44b9ae34476576d35bf691b2af2fc4afe6c2917e72448a6552e5f",
+      "contract": "3410a03735de41954d36dad3918ed1a82f57e24efcb7e8568553666d51eec176",
+      "protected": "af5570f5a1810b7af78caf4bc70a660f0df51e42baf91d4de5b2328de0e83dfc",
+      "locales": []
+    },
+    {
       "id": "journal.cli.backup.usage.destination",
       "source": "7937cf311874e6c6213a18f3c95ff7af808065f962c0478f91ae9073b48bd6ec",
       "contract": "c8e6e69059f9fee02939e9ddcaab3f0215a0ecd0d0142dbbc5ed0ee33fd56fb7",

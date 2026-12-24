@@ -1,0 +1,16 @@
+{
+  "description": "Shown when the owner presses the button without choosing an activity.",
+  "context": "Journal window, status view, a folder the journal made itself. Shown when the owner presses the button without choosing an activity.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "c66c25739afd416d8ffe5ca5cf111c38bb55c54128949a0e768cb9b2857cdab2",
+  "max_length": 80,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

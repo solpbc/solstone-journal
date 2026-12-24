@@ -363,7 +363,7 @@ pub fn routes_with_deps(deps: BackupWebDeps) -> Router {
         )
         .route(
             "/app/backup/teardown",
-            post(move || teardown_route(teardown.clone())),
+            post(move |body| teardown_route(teardown.clone(), body)),
         )
         .route(
             "/app/backup/offload/restore",
@@ -1381,8 +1381,17 @@ async fn rotate_key(deps: BackupWebDeps) -> axum::response::Response {
     status_response(&deps)
 }
 
-async fn teardown_route(deps: BackupWebDeps) -> axum::response::Response {
-    match archive_worker::teardown::spawn(&deps) {
+/// `answer` in the body is the code of the question the owner said yes to.
+async fn teardown_route(deps: BackupWebDeps, body: Bytes) -> axum::response::Response {
+    let answer = if body.is_empty() {
+        None
+    } else {
+        match validation::object(&body, response::missing) {
+            Ok(payload) => optional_text(&payload, "answer").map(str::to_owned),
+            Err(error) => return error,
+        }
+    };
+    match archive_worker::teardown::spawn(&deps, answer) {
         Ok(_) => {}
         Err(error) => return error,
     }

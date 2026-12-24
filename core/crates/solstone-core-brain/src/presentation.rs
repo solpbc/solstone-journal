@@ -2,9 +2,10 @@
 // Copyright (c) 2026 sol pbc
 
 use jiff::Timestamp;
-use serde_json::Value;
+use serde_json::{Map, Value, json};
 use solstone_core_window_catalog::{ENGLISH, strings, text};
 
+use crate::fingerprint::owner_identity_model;
 use crate::fixture::local_contract;
 use crate::inspect::BrainInspection;
 
@@ -68,6 +69,71 @@ pub fn present_brain_inspection_in(
             age_text,
         },
     }
+}
+
+/// The model status Thinking, the health report and Home all show, in the key
+/// order they share. `action` and `components` come from the surface: their
+/// words and where they lead differ.
+///
+/// `config` is the one `inspection` was made with. This arranges what the
+/// caller already has and never reads the journal.
+pub fn brain_status_reply(
+    config: &Map<String, Value>,
+    inspection: &BrainInspection,
+    presentation: &BrainPresentation,
+    action: Value,
+    components: Value,
+) -> Value {
+    let projection = &inspection.projection;
+    let evidence = &presentation.evidence;
+    json!({
+        "state": projection.aggregate_state,
+        "headline": presentation.headline,
+        "reason_code": projection.reason_code,
+        "reason_text": presentation.reason_text,
+        "failing_component": presentation.failing_component,
+        "action": action,
+        "identity": {
+            "lane": projection.active_lane,
+            "provider": projection.active_provider,
+            "model": owner_identity_model(
+                config,
+                projection.active_lane.as_deref(),
+                projection.active_model.as_deref(),
+            ),
+        },
+        "evidence": {
+            "observed_at": evidence.observed_at,
+            "age_seconds": evidence.age_seconds,
+            "age_text": evidence.age_text,
+        },
+        "components": components,
+        "progressing": presentation.progressing,
+    })
+}
+
+/// Whether local setup is where an owner can fix this: the bundled model has a
+/// problem of its own, or its prerequisite check couldn't finish.
+pub fn local_setup_applies(
+    lane: Option<&str>,
+    reason: Option<&str>,
+    failing_component: Option<&str>,
+) -> bool {
+    lane == Some("bundled")
+        && (matches!(
+            reason,
+            Some(
+                "gpu_unavailable"
+                    | "local_runtime_not_ready"
+                    | "local_artifact_not_ready"
+                    | "local_server_unhealthy"
+                    | "local_runtime_state_invalid"
+                    | "local_runtime_state_unavailable"
+                    | "local_runtime_state_stale"
+                    | "local_runtime_fingerprint_mismatch"
+            )
+        ) || (reason == Some("probe_internal_error")
+            && failing_component == Some("lane_prerequisites")))
 }
 
 /// Confidential processing can't verify the service on a platform with no
@@ -473,7 +539,7 @@ mod tests {
     use jiff::tz::Offset;
     use serde_json::json;
 
-    use super::{brain_age, present_brain_inspection};
+    use super::{brain_age, local_setup_applies, present_brain_inspection};
     use crate::{BrainInspection, BrainProjection, InspectionStatus};
     use solstone_core_window_catalog::ENGLISH;
 
@@ -528,6 +594,54 @@ mod tests {
                 .to_timestamp(jiff::civil::date(2026, 1, 1).at(0, 0, 0, 0))
                 .unwrap(),
         )
+    }
+
+    #[test]
+    fn local_setup_applies_only_to_the_bundled_models_own_problems() {
+        for reason in [
+            "gpu_unavailable",
+            "local_runtime_not_ready",
+            "local_artifact_not_ready",
+            "local_server_unhealthy",
+            "local_runtime_state_invalid",
+            "local_runtime_state_unavailable",
+            "local_runtime_state_stale",
+            "local_runtime_fingerprint_mismatch",
+        ] {
+            assert!(
+                local_setup_applies(Some("bundled"), Some(reason), None),
+                "{reason}"
+            );
+            for lane in [None, Some("byo-cloud"), Some("byo-endpoint"), Some("spp")] {
+                assert!(
+                    !local_setup_applies(lane, Some(reason), None),
+                    "{lane:?} {reason}"
+                );
+            }
+        }
+
+        let probe = Some("probe_internal_error");
+        assert!(local_setup_applies(
+            Some("bundled"),
+            probe,
+            Some("lane_prerequisites")
+        ));
+        assert!(!local_setup_applies(
+            Some("bundled"),
+            probe,
+            Some("generate")
+        ));
+        assert!(!local_setup_applies(
+            Some("byo-endpoint"),
+            probe,
+            Some("lane_prerequisites")
+        ));
+        assert!(!local_setup_applies(
+            Some("bundled"),
+            Some("provider_unavailable"),
+            Some("lane_prerequisites")
+        ));
+        assert!(!local_setup_applies(Some("bundled"), None, None));
     }
 
     #[test]

@@ -6,7 +6,8 @@
 use jiff::Timestamp;
 use serde_json::{Map, Value, json};
 use solstone_core_brain::{
-    inspect_brain_state, owner_identity_model, present_brain_inspection, provider_model_text,
+    brain_status_reply, inspect_brain_state, local_setup_applies, present_brain_inspection,
+    provider_model_text,
 };
 
 /// Build the historical `{snapshot, lines}` health-report brain payload.
@@ -18,40 +19,21 @@ pub(crate) fn build_cli_brain_health(journal_root: &std::path::Path, now: Timest
     };
     let inspection = inspect_brain_state(journal_root, &config, now);
     let presentation = present_brain_inspection(&inspection, now);
-    let projection = inspection.projection;
-    let failing_component = presentation.failing_component;
-    let progressing = presentation.progressing;
+    let projection = &inspection.projection;
     let action = resolve_cli_brain_action(
         &projection.aggregate_state,
         projection.reason_code.as_deref(),
         projection.active_lane.as_deref(),
-        failing_component.as_deref(),
-        progressing,
+        presentation.failing_component.as_deref(),
+        presentation.progressing,
     );
-    let snapshot = json!({
-        "state": projection.aggregate_state,
-        "headline": presentation.headline,
-        "reason_code": projection.reason_code,
-        "reason_text": presentation.reason_text,
-        "failing_component": failing_component,
-        "action": action,
-        "identity": {
-            "lane": projection.active_lane,
-            "provider": projection.active_provider,
-            "model": owner_identity_model(
-                &config,
-                projection.active_lane.as_deref(),
-                projection.active_model.as_deref(),
-            ),
-        },
-        "evidence": {
-            "observed_at": presentation.evidence.observed_at,
-            "age_seconds": presentation.evidence.age_seconds,
-            "age_text": presentation.evidence.age_text,
-        },
-        "components": components(inspection.record.as_ref()),
-        "progressing": progressing,
-    });
+    let snapshot = brain_status_reply(
+        &config,
+        &inspection,
+        &presentation,
+        action,
+        components(inspection.record.as_ref()),
+    );
     let lines = render_lines(&snapshot);
     json!({"snapshot":snapshot,"lines":lines})
 }
@@ -69,7 +51,7 @@ pub(crate) fn resolve_cli_brain_action(
         return Value::Null;
     }
     if matches!(state, "blocked" | "unhealthy") {
-        if bundled_runtime_issue(active_lane, reason_code, failing_component) {
+        if local_setup_applies(active_lane, reason_code, failing_component) {
             return json!({"label":"open local setup","href":"/app/thinking/#local-setup"});
         }
         return json!({"label":"open thinking","href":"/app/thinking/#main"});
@@ -81,28 +63,6 @@ pub(crate) fn resolve_cli_brain_action(
         return json!({"label":"check again","command":"solstone journal brain refresh"});
     }
     Value::Null
-}
-
-fn bundled_runtime_issue(
-    active_lane: Option<&str>,
-    reason_code: Option<&str>,
-    failing_component: Option<&str>,
-) -> bool {
-    active_lane == Some("bundled")
-        && (matches!(
-            reason_code,
-            Some(
-                "gpu_unavailable"
-                    | "local_runtime_not_ready"
-                    | "local_artifact_not_ready"
-                    | "local_server_unhealthy"
-                    | "local_runtime_state_invalid"
-                    | "local_runtime_state_unavailable"
-                    | "local_runtime_state_stale"
-                    | "local_runtime_fingerprint_mismatch"
-            )
-        ) || (reason_code == Some("probe_internal_error")
-            && failing_component == Some("lane_prerequisites")))
 }
 
 fn components(record: Option<&Value>) -> Value {
@@ -289,6 +249,86 @@ mod tests {
             ),
             json!({"label":"open thinking","href":"/app/thinking/#main"})
         );
+    }
+
+    #[test]
+    fn a_timed_out_check_opens_thinking_from_the_report() {
+        let action = resolve_cli_brain_action(
+            "unhealthy",
+            Some("brain_refresh_timeout"),
+            Some("bundled"),
+            Some("generate"),
+            false,
+        );
+        assert_eq!(action["href"], "/app/thinking/#main");
+        assert!(action.get("command").is_none());
+    }
+
+    #[test]
+    fn the_report_and_thinking_agree_on_the_served_model_and_its_evidence() {
+        let config = json!({"providers": {
+            "active": {"provider": "local", "model": "local/qwen3.5-4b"},
+            "local": {
+                "endpoint_url": "http://127.0.0.1:9099",
+                "served_model_id": "team-a/model",
+                "credential": "synthetic",
+            },
+        }});
+        let journal = TempDir::new().unwrap();
+        fs::create_dir_all(journal.path().join("config")).unwrap();
+        fs::write(
+            journal.path().join("config/journal.json"),
+            config.to_string(),
+        )
+        .unwrap();
+        let checked = "2026-04-10T12:00:00Z".parse().unwrap();
+        let permit =
+            solstone_core_brain::begin_refresh(journal.path(), checked, None, None, false, None)
+                .unwrap()
+                .expect("a check starts");
+        let ok = json!({
+            "status": "ok",
+            "observed_at": "2026-04-10T12:00:00Z",
+            "expires_at": "2026-04-10T14:00:00Z",
+        });
+        solstone_core_brain::finish_refresh(
+            journal.path(),
+            permit,
+            json!({"configuration": ok, "lane_prerequisites": ok, "generate": ok}),
+            checked,
+            None,
+        )
+        .unwrap();
+
+        let now = "2026-04-10T12:05:00Z".parse().unwrap();
+        let report = &build_cli_brain_health(journal.path(), now)["snapshot"];
+        let thinking = &solstone_core_thinking::brain::presentation_at(
+            journal.path(),
+            config.as_object().unwrap(),
+            false,
+            "en-US",
+            now,
+        )["brain"];
+        for reply in [report, thinking] {
+            assert_eq!(reply["identity"]["model"], "team-a/model", "{reply}");
+            assert_eq!(
+                reply["evidence"]["observed_at"], "2026-04-10T12:00:00Z",
+                "{reply}"
+            );
+            assert_eq!(reply["evidence"]["age_seconds"], 300, "{reply}");
+        }
+        for field in [
+            "state",
+            "headline",
+            "reason_code",
+            "reason_text",
+            "failing_component",
+            "identity",
+            "evidence",
+            "progressing",
+        ] {
+            assert_eq!(report[field], thinking[field], "{field}");
+        }
     }
 
     #[test]

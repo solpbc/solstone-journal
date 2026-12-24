@@ -46,17 +46,25 @@ pub(crate) fn journal_snapshots(
     Ok(found)
 }
 
-/// Whether `catalog` lists every one of `ids`, and nothing but journal backups.
-/// An archive, a tag this doesn't know or an entry it can't read all say no.
+/// What a listed snapshot is.
 #[cfg(not(target_os = "ios"))]
-pub(crate) fn only_journal_backups(catalog: Option<&Value>, ids: &[String]) -> bool {
-    let entries = catalog.and_then(Value::as_array).map_or(0, Vec::len);
-    journal_snapshots(catalog).is_ok_and(|backups| {
-        backups.len() == entries
-            && ids
-                .iter()
-                .all(|id| backups.iter().any(|backup| backup.id == *id))
-    })
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum SnapshotKind {
+    /// A backup of a journal.
+    Journal,
+    /// Recordings that offload put there.
+    Upload,
+    /// Neither: a tag or a shape this doesn't know.
+    Other,
+}
+
+#[cfg(not(target_os = "ios"))]
+pub(crate) fn snapshot_kind(entry: &Map<String, Value>) -> SnapshotKind {
+    match is_archive(entry) {
+        Ok(true) => SnapshotKind::Upload,
+        Ok(false) if journal_snapshot(entry).is_ok() => SnapshotKind::Journal,
+        _ => SnapshotKind::Other,
+    }
 }
 
 pub(crate) fn select_journal_snapshot(
@@ -222,7 +230,7 @@ pub(crate) fn snapshot_with_id(
     found.ok_or(CatalogError::NotFound)
 }
 
-fn is_full_lower_hex_id(id: &str) -> bool {
+pub(crate) fn is_full_lower_hex_id(id: &str) -> bool {
     id.len() == 64
         && id
             .bytes()

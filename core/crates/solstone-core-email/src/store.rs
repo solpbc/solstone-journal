@@ -671,6 +671,55 @@ impl AccountIdentity {
             .collect()
     }
 
+    /// A primary Message-ID can follow a sent message between providers. It
+    /// says nothing about which mailbox can supply files or confirm removal.
+    pub(crate) fn copy_digest(&self, message_id: Option<&str>) -> Option<String> {
+        let id = message_id?.trim().trim_matches(['<', '>']).trim();
+        let account = self.account.trim();
+        if id.is_empty() || account.is_empty() {
+            return None;
+        }
+        let input = format!(
+            "{}\0{}",
+            account.to_ascii_lowercase(),
+            id.to_ascii_lowercase()
+        );
+        Some(format!("{:x}", Sha256::digest(input.as_bytes())))
+    }
+
+    /// Local import suppression only. Status passes the existing liveness
+    /// flags to distinguish saved copies from ones the owner put in Trash.
+    pub(crate) fn copied_messages(
+        &self,
+        landed: &[LandedRecord],
+        decisions: &[Decision],
+        live: Option<&[bool]>,
+    ) -> BTreeMap<String, bool> {
+        let current = self.storage_key();
+        let mut other = HashMap::new();
+        for (index, row) in landed.iter().enumerate() {
+            if row.mailbox_id.as_ref().is_some_and(|id| id != &current)
+                && let Some(digest) = row.copy_digest.as_deref()
+            {
+                *other.entry(digest).or_insert(false) |= live.is_none_or(|rows| rows[index]);
+            }
+        }
+        if other.is_empty() {
+            return BTreeMap::new();
+        }
+        decisions
+            .iter()
+            .filter(|d| {
+                d.outcome == "selected" && self.matches_decision_account(&d.reference.account)
+            })
+            .filter_map(|d| {
+                let digest = self.copy_digest(d.reference.message_id.as_deref())?;
+                let is_live = *other.get(digest.as_str())?;
+                Some((d.key.clone(), is_live))
+            })
+            .collect()
+    }
+
     /// True iff `decision_account` (from `decisions.jsonl`) belongs to this mailbox.
     #[must_use]
     pub fn matches_decision_account(&self, decision_account: &str) -> bool {
@@ -781,6 +830,8 @@ fn is_zero_u32(v: &u32) -> bool {
 /// the owner deletes a message in `transcripts` or via per-run Trash (AC 17).
 #[derive(Clone, Debug, Serialize, Deserialize, PartialEq, Eq)]
 pub struct LandedRecord {
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub copy_digest: Option<String>,
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub mailbox_id: Option<String>,
     pub key: String,
@@ -1635,6 +1686,26 @@ pub fn clear_transient_bodies(root: &Path) {
     if dir.exists() {
         let _ = fs::remove_dir_all(&dir);
     }
+}
+
+pub(crate) struct PreviewKeys {
+    pub landed: BTreeSet<String>,
+    pub copies: BTreeMap<String, bool>,
+}
+
+pub(crate) fn preview_keys(root: &Path, decisions: &[Decision]) -> Result<PreviewKeys> {
+    let landed = read_landed(root)?;
+    let Some(account) = read_account(root)? else {
+        return Ok(PreviewKeys {
+            landed: landed_key_set(&landed),
+            copies: BTreeMap::new(),
+        });
+    };
+    let identity = AccountIdentity::from_meta(&account);
+    Ok(PreviewKeys {
+        landed: identity.landed_keys(&landed),
+        copies: identity.copied_messages(&landed, decisions, None),
+    })
 }
 
 pub(crate) fn current_landed_keys(

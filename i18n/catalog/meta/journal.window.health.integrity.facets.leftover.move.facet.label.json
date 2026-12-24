@@ -1,0 +1,16 @@
+{
+  "description": "Label of the list to choose a facet from. The name of the facet follows it.",
+  "context": "Journal window, status view, a folder the journal made itself. Label of the list to choose a facet from. The name of the facet follows it.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "05daac5b93527d851448f54b2e960a787f2caed8af36c1a0c35f2627a3996c00",
+  "max_length": 40,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

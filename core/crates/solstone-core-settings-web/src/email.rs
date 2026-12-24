@@ -4077,6 +4077,7 @@ mod tests {
                     std::fs::write(dir.join("talents"), "blocked").unwrap();
                 }
                 records.push(store::LandedRecord {
+                    copy_digest: None,
                     mailbox_id: None,
                     day: day.into(),
                     segment,
@@ -8084,6 +8085,7 @@ mod tests {
         store::write_landed(
             root.path(),
             &[store::LandedRecord {
+                copy_digest: None,
                 mailbox_id: None,
                 key: "gm:legacy-1".into(),
                 day: "2026-12-01".into(),

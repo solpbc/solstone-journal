@@ -897,6 +897,35 @@ module.exports = async function speakersContractCases(manifestDir) {
       assert.ok(p.ready.length >= 1, 'it reports ready');
     });
 
+    await test(`${mode}: the page has one title, and the day button beside it works`, async () => {
+      const base = journal(env.copy);
+      const p = await boot(env, address, {
+        answers: (url, opts) => (new URL(url, ORIGIN).pathname === '/app/speakers/api/index'
+          ? { coverage: { start: '20261101', end: TODAY }, months: {} }
+          : base(url, opts)),
+      });
+      p.window.solShellData.apps[0].date_nav = {};
+      p.window.JournalClock.now = () => new Date(2026, 10, 12, 12);
+      p.window.appEvents.listen = () => () => {};
+      vm.runInContext(fs.readFileSync(path.join(manifestDir, 'assets/static/date-nav.js'), 'utf8'), p.context, { filename: 'date-nav.js' });
+      p.doc.fire({ type: 'workspace:mounted', detail: { appName: 'speakers' } });
+      await settle();
+      const [title, ...others] = p.doc.querySelectorAll('h1');
+      assert.strictEqual(others.length, 0, 'one title');
+      const head = title.parentNode;
+      const button = head.querySelector('[data-date-nav-trigger]');
+      assert.ok(button, 'the day button is beside it');
+      if (!address.endsWith('/')) {
+        head.querySelector('[data-date-nav-prev]').click();
+        await settle();
+        assert.strictEqual(p.location.pathname, '/app/speakers/20261109', 'a step goes to the day before');
+        assert.strictEqual(p.doc.querySelectorAll('h1').length, 1, 'under the one title');
+      }
+      button.click();
+      await settle();
+      assert.strictEqual(button.getAttribute('aria-expanded'), 'true', 'it opens the calendar');
+    });
+
     await test(`${mode}: dispose leaves no listener, timer, read or global, and a second mount in the same document works`, async () => {
       const p = makePage(env, address);
       p.loadScripts();

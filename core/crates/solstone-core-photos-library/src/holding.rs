@@ -2766,21 +2766,47 @@ fn recover_interrupted_swap_dirs(journal: &Path) {
     }
 }
 
-fn cleanup_orphaned_staging_dirs(journal: &Path, keep_cid: Option<&str>) {
+/// Clear staging left by other devices' abandoned scans. Best effort: `cid`'s own
+/// is [`prepare_fresh_staging`]'s to replace.
+fn cleanup_orphaned_staging_dirs(journal: &Path, cid: &str) {
     let devices_dir = holding_root(journal).join("scan/devices");
     let Ok(entries) = fs::read_dir(&devices_dir) else {
         return;
     };
-    let keep_name = keep_cid.map(|c| format!("{}.staging", device_scan_key(c)));
+    let own = device_staging_dir(journal, cid);
     for entry in entries.filter_map(Result::ok) {
         let name = entry.file_name();
         let Some(name_str) = name.to_str() else {
             continue;
         };
-        if name_str.ends_with(".staging") && keep_name.as_deref() != Some(name_str) {
+        if name_str.ends_with(".staging") && entry.path() != own {
             let _ = fs::remove_dir_all(entry.path());
         }
     }
+}
+
+/// Replace a device's staging directory with an empty list for a new scan attempt.
+///
+/// Finish promotes every batch in this directory, so nothing from an earlier
+/// attempt may remain. The caller retires that attempt first and names the new
+/// one in state only after this succeeds.
+fn prepare_fresh_staging(
+    journal: &Path,
+    meta: &DeviceScanMeta,
+    smart_albums: &[SmartAlbumCatalogEntry],
+) -> Result<(), String> {
+    let staging = device_staging_dir(journal, &meta.cid);
+    match fs::remove_dir_all(&staging) {
+        Err(e) if e.kind() != io::ErrorKind::NotFound => {
+            return Err(format!("remove the earlier list: {e}"));
+        }
+        _ => {}
+    }
+    create_directory_with_mode(&staging, PRIVATE_DIR_MODE).map_err(|e| e.to_string())?;
+    write_json_private(&staging.join("smart_albums.json"), &smart_albums)?;
+    write_json_private(&staging.join("meta.json"), meta)?;
+    solstone_core_journal_io::sync_dir(&holding_root(journal).join("scan"), "devices")
+        .map_err(|e| e.to_string())
 }
 
 fn promote_staging_to_committed(journal: &Path, cid: &str) -> Result<(), String> {
@@ -4414,17 +4440,15 @@ pub fn scan_start_with_client(
     let mut devices = load_devices(journal)?;
     migrate_legacy_flat_scan_if_needed(journal, &state, &devices)?;
 
-    // Revoke any previous attempt before preparing this device's isolated staging dir.
-    // Committed `scan/devices/<other_cid>/` directories remain completely untouched.
-    state.unpaired_cids.remove(cid);
-    state.scan_active = true;
+    // Retire the previous attempt before removing any of its list, so it can
+    // neither resume nor finish what is left. A finished list stays in use
+    // meanwhile; a library without one is still being set up.
+    state.scan_active = !state.scan_complete;
     state.scan_owner = None;
+    state.scan_paused = false;
     save_holding_state(journal, &state)?;
 
-    cleanup_orphaned_staging_dirs(journal, None);
-    let staging = device_staging_dir(journal, cid);
-    create_directory_with_mode(&staging, PRIVATE_DIR_MODE).map_err(|e| e.to_string())?;
-    write_json_private(&staging.join("smart_albums.json"), &smart_albums)?;
+    cleanup_orphaned_staging_dirs(journal, cid);
     let staging_meta = DeviceScanMeta {
         schema: 1,
         cid: cid.to_owned(),
@@ -4436,7 +4460,10 @@ pub fn scan_start_with_client(
         items_total: total_items,
         last_scan_at: None,
     };
-    write_json_private(&staging.join("meta.json"), &staging_meta)?;
+    if let Err(error) = prepare_fresh_staging(journal, &staging_meta, &smart_albums) {
+        log::warn!("a new photo scan could not start from an empty list: {error}");
+        return Err(SCAN_RESTART.to_owned());
+    }
 
     let _ = record_capable_device(journal, cid, Some(device_name), Some(device_kind));
 
@@ -4457,10 +4484,12 @@ pub fn scan_start_with_client(
     dev.attention_detail = None;
     save_devices(journal, &devices)?;
 
+    state.schema = 1;
+    state.unpaired_cids.remove(cid);
+    state.scan_active = true;
     let other_committed = committed_device_cids(journal, &state, &devices)
         .iter()
         .any(|c| c != cid);
-    state.schema = 1;
     state.scan_owner = Some(ScanOwner::new(cid, scan_id.map(str::to_owned), &now));
     if !other_committed
         || state
@@ -4473,7 +4502,6 @@ pub fn scan_start_with_client(
     if !other_committed {
         state.scan_earliest_item_at = None;
     }
-    state.scan_paused = false;
     state.scan_items_checked = 0;
     state.scan_items_total = total_items;
     recompute_top_attention(journal, &mut state, &devices);

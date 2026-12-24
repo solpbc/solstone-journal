@@ -1,7 +1,5 @@
 <!-- view-contract -->
 <style>
-  .more-page { max-width: 1040px; margin: 16px auto; padding: 28px 20px 40px; color: var(--ink); background: var(--panel); border-radius: 14px; }
-  .more-page h1 { font-family: var(--font-display); font-weight: var(--weight-display, 700); font-size: 1.65rem; line-height: 1.15; margin: 0 0 8px; }
   .more-lede { margin: 0 0 16px; max-width: 42rem; }
   .more-filter { display: block; width: 100%; max-width: 28rem; min-height: 44px; margin: 0 0 22px; padding: 10px 12px; border: 1px solid var(--hairline); border-radius: 8px; background: var(--paper); color: inherit; font: inherit; }
   .more-group { margin: 0 0 22px; }
@@ -26,8 +24,8 @@
   .more-pin svg, .more-card-icon svg { width: 22px; height: 22px; }
   .more-pin-error { margin: 0; padding: 0 14px 14px; color: var(--danger); font-size: 14px; }
   .more-empty { margin: 8px 0 0; }
-  @media (max-width: 700px) { .more-grid { grid-template-columns: 1fr; } .more-page { margin: 8px; padding: 20px 16px 32px; } .more-pin { display: none; } .more-card-link { padding-right: 14px; } }
+  @media (max-width: 700px) { .more-grid { grid-template-columns: 1fr; } .more-pin { display: none; } .more-card-link { padding-right: 14px; } }
 </style>
-<main id="more-root" class="more-page" tabindex="-1"></main>
+<main id="more-root" class="page-frame" tabindex="-1"></main>
 <script src="/app/backup/static/backup-status.js"></script>
 <script src="/app/more/static/more.js"></script>

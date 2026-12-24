@@ -1,0 +1,16 @@
+{
+  "description": "On the folder's row when the folder isn't there any more, has become a facet, or no longer holds the activities the owner chose.",
+  "context": "Journal window, status view, a folder the journal made itself. On the folder's row when the folder isn't there any more, has become a facet, or no longer holds the activities the owner chose.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "44e9d73ea696773b2a1fbee31902dab27f08d32771b90527acfdb56bb321f430",
+  "max_length": 160,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

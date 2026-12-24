@@ -1,0 +1,16 @@
+{
+  "description": "First entry of that list, while no facet is chosen.",
+  "context": "Journal window, status view, a folder the journal made itself. First entry of that list, while no facet is chosen.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "313f1939b014bdd12dcd6f013fc1324b9d4b6bb942a47587f5f277ebf83324d9",
+  "max_length": 40,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

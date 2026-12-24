@@ -357,6 +357,8 @@ brotli.workspace = true
 
 [dev-dependencies]
 solstone-core-npy.workspace = true
+solstone-core-backup-runtime = { workspace = true, features = ["test-support"] }
+solstone-core-doctor.workspace = true
 zip = { version = "=9.9.0", default-features = false, features = ["deflate"] }
 base64 = "0.22"
 brotli.workspace = true

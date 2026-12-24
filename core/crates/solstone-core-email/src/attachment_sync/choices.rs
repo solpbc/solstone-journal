@@ -50,12 +50,15 @@ pub fn preview(root: &Path, choice: &Choice, decisions: &[Decision]) -> Result<F
         hard_limit: HARD_LIMIT,
         ..Default::default()
     };
-    let prior = store::current_landed_keys(root, &store::read_landed(root)?)?;
+    let prior = store::preview_keys(root, decisions)?;
     let mut old = HashSet::new();
     let mut sent = HashSet::new();
     let mut answered = HashSet::new();
     for d in decisions.iter().filter(|d| choice.includes_decision(d)) {
-        if prior.contains(&d.key) {
+        if prior.copies.contains_key(&d.key) {
+            continue;
+        }
+        if prior.landed.contains(&d.key) {
             old.insert(d.key.as_str());
             if let Some(k) = d.parent.parent_key.as_deref() {
                 old.insert(k);

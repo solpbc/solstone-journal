@@ -7,7 +7,9 @@ use solstone_core_cli_copy as copy;
 
 use jiff::Timestamp;
 use serde_json::{Map, Value};
-use solstone_core_backup::{backup_setup_fingerprint, load_hosted_binding, merge_backup_config};
+use solstone_core_backup::{
+    DamagedSetting, current_backup_setup, damaged_backup_setting, merge_backup_config,
+};
 use solstone_core_journal_config::read_journal_config;
 
 use crate::context::CheckContext;
@@ -32,8 +34,6 @@ pub fn run(context: &CheckContext, check: Check) -> RunnerResult {
             ));
         }
     }
-    // Validate the raw boundary before the domain reader's defaults can turn a
-    // null or scalar backup section into an apparently intentional off state.
     let read = match read_journal_config(&context.journal_path) {
         Ok(read) => read,
         Err(_) => {
@@ -44,45 +44,40 @@ pub fn run(context: &CheckContext, check: Check) -> RunnerResult {
         }
     };
     let config = read.config.unwrap_or_default();
-    let backup = match config.get("backup") {
-        None => {
-            return Ok(row(
-                Status::Skip,
-                copy::text("journal.cli.doctor.backup.status.unconfigured"),
-            ));
-        }
-        Some(Value::Object(backup)) => backup,
-        _ => {
-            return Ok(row(
-                Status::Warn,
-                copy::text("journal.cli.doctor.backup.status.invalid.settings"),
-            ));
-        }
-    };
-    match backup.get("enabled") {
-        None | Some(Value::Bool(false)) => {
-            return Ok(row(
-                Status::Skip,
-                copy::text("journal.cli.doctor.backup.status.off"),
-            ));
-        }
-        Some(Value::Bool(true)) => {}
-        _ => {
-            return Ok(row(
-                Status::Warn,
-                copy::text("journal.cli.doctor.backup.status.invalid.switch"),
-            ));
-        }
+    if !config.contains_key("backup") {
+        return Ok(row(
+            Status::Skip,
+            copy::text("journal.cli.doctor.backup.status.unconfigured"),
+        ));
     }
+    // Damage is asked for first, so that the defaults can't turn a null or
+    // scalar section into an apparently intentional off state.
+    let damaged = damaged_backup_setting(&config);
+    let invalid = match damaged {
+        Some(DamagedSetting::Section) => Some("journal.cli.doctor.backup.status.invalid.settings"),
+        Some(DamagedSetting::Enabled) => Some("journal.cli.doctor.backup.status.invalid.switch"),
+        _ => None,
+    };
+    if let Some(invalid) = invalid {
+        return Ok(row(Status::Warn, copy::text(invalid)));
+    }
+    let backup = merge_backup_config(&config);
+    if backup["enabled"] == false {
+        return Ok(row(
+            Status::Skip,
+            copy::text("journal.cli.doctor.backup.status.off"),
+        ));
+    }
+    let latest = match damaged {
+        Some(DamagedSetting::LastBackup) => &Value::Null,
+        _ => &backup["last_backup"],
+    };
     // A pause is the owner's choice: it reads as paused with its history, and
     // never as failing or stale.
     match backup.get("paused_at") {
         None | Some(Value::Null) => {}
         Some(paused) if paused.is_i64() => {
-            let history = backup.get("last_backup").map_or_else(
-                || copy::text("journal.cli.doctor.backup.history.unknown"),
-                |latest| success_history(latest, context.now, context.report_form),
-            );
+            let history = success_history(latest, context.now, context.report_form);
             return Ok(row(
                 Status::Skip,
                 copy::display(
@@ -100,28 +95,12 @@ pub fn run(context: &CheckContext, check: Check) -> RunnerResult {
     }
     // Off deliberately avoids all unused history and identity inputs. Identity
     // is needed only for a record that actually carries a valid fingerprint.
-    let latest = match backup.get("last_backup") {
-        None => {
-            return Ok(row(
-                Status::Skip,
-                copy::text("journal.cli.doctor.backup.status.no.attempt"),
-            ));
-        }
-        Some(value) => value,
-    };
-    let current_identity = || {
-        let merged = merge_backup_config(&config);
-        let binding = (merged.get("mode").and_then(Value::as_str) == Some("operated"))
-            .then(|| load_hosted_binding(&context.journal_path))
-            .flatten();
-        backup_setup_fingerprint(&merged, binding.as_ref())
-    };
     Ok(assess(
         check,
         latest,
         context.now,
         context.report_form,
-        current_identity,
+        || current_backup_setup(&context.journal_path, &backup),
     ))
 }
 
@@ -509,8 +488,9 @@ mod filesystem_tests {
     };
     use serde_json::json;
     use solstone_core_backup::{
-        Destination, HostedBinding, generate_and_store_keys, get_backup_config,
-        record_backup_result, save_hosted_binding, set_destination, set_enabled, set_mode,
+        Destination, HostedBinding, backup_setup_fingerprint, generate_and_store_keys,
+        get_backup_config, record_backup_result, save_hosted_binding, set_destination, set_enabled,
+        set_mode,
     };
     use std::{collections::BTreeMap, fs, path::Path};
 
@@ -808,6 +788,132 @@ mod filesystem_tests {
         fs::remove_file(staged.journal_path.join("config/journal.json")).unwrap();
         fs::create_dir(staged.journal_path.join("config/journal.json")).unwrap();
         observe(&staged, "unreadable config entry", Status::Warn);
+    }
+
+    #[test]
+    fn damage_is_named_only_where_it_decides_the_answer() {
+        let staged = context();
+        let says = |id: &str| copy::text(id);
+        let unknown = says("journal.cli.doctor.backup.history.unknown");
+        let invalid_history = copy::display(
+            "journal.cli.doctor.backup.invalid.history",
+            [("history", &unknown)],
+        );
+        for (name, value, status, detail) in [
+            (
+                "no backup section",
+                json!({"identity": {}}),
+                Status::Skip,
+                says("journal.cli.doctor.backup.status.unconfigured"),
+            ),
+            (
+                "empty backup section",
+                json!({"backup": {}}),
+                Status::Skip,
+                says("journal.cli.doctor.backup.status.off"),
+            ),
+            (
+                "off with a damaged result",
+                json!({"backup": {"enabled": false, "last_backup": "x", "mode": 7}}),
+                Status::Skip,
+                says("journal.cli.doctor.backup.status.off"),
+            ),
+            (
+                "on with no result",
+                json!({"backup": {"enabled": true}}),
+                Status::Skip,
+                says("journal.cli.doctor.backup.status.no.attempt"),
+            ),
+            (
+                "on with a damaged mode and no result",
+                json!({"backup": {"enabled": true, "mode": "other"}}),
+                Status::Skip,
+                says("journal.cli.doctor.backup.status.no.attempt"),
+            ),
+            (
+                "on with damaged credentials and no result",
+                json!({"backup": {"enabled": true, "destination": {"credentials": null}}}),
+                Status::Skip,
+                says("journal.cli.doctor.backup.status.no.attempt"),
+            ),
+            (
+                "on with a null result",
+                json!({"backup": {"enabled": true, "last_backup": null}}),
+                Status::Warn,
+                invalid_history.clone(),
+            ),
+            (
+                "on with a damaged mode and a damaged result",
+                json!({"backup": {"enabled": true, "mode": null, "last_backup": "x"}}),
+                Status::Warn,
+                invalid_history,
+            ),
+            (
+                "damaged pause",
+                json!({"backup": {"enabled": true, "paused_at": "yesterday", "last_backup": "x"}}),
+                Status::Warn,
+                says("journal.cli.doctor.backup.status.invalid.pause"),
+            ),
+            (
+                "paused with a damaged result",
+                json!({"backup": {"enabled": true, "paused_at": 350, "last_backup": null}}),
+                Status::Skip,
+                copy::display(
+                    "journal.cli.doctor.backup.paused.history",
+                    [("date", &date(Some(&json!(350)))), ("history", &unknown)],
+                ),
+            ),
+            (
+                "damaged section",
+                json!({"backup": 7}),
+                Status::Warn,
+                says("journal.cli.doctor.backup.status.invalid.settings"),
+            ),
+            (
+                "damaged switch and result",
+                json!({"backup": {"enabled": null, "last_backup": "x"}}),
+                Status::Warn,
+                says("journal.cli.doctor.backup.status.invalid.switch"),
+            ),
+        ] {
+            write_config(&staged, value);
+            assert_eq!(observe(&staged, name, status).detail, detail, "{name}");
+        }
+    }
+
+    #[test]
+    fn a_setup_with_a_damaged_mode_is_never_taken_for_the_one_that_worked() {
+        let staged = context();
+        let journal = &staged.journal_path;
+        fs::create_dir_all(journal).unwrap();
+        set_destination(
+            journal,
+            &Destination {
+                repository: "s3:here".into(),
+                backend: "s3".into(),
+                credentials: Map::new(),
+            },
+        )
+        .unwrap();
+        generate_and_store_keys(journal).unwrap();
+        set_enabled(journal, true).unwrap();
+        let mut config = get_backup_config(journal).unwrap();
+        let setup = backup_setup_fingerprint(&config, None).unwrap();
+        config["last_backup"] = json!({
+            "status": "ok", "snapshot_id": "copy", "time": 100, "setup_fingerprint": setup,
+        });
+        write_config(&staged, json!({"backup": &config}));
+        observe(&staged, "worked", Status::Ok);
+        let unknown = copy::display(
+            "journal.cli.doctor.backup.association",
+            [("association", &"unknown")],
+        );
+        for mode in [Value::Null, json!("other")] {
+            config["mode"] = mode;
+            write_config(&staged, json!({"backup": &config}));
+            let row = observe(&staged, "worked, then the mode was damaged", Status::Warn);
+            assert!(row.detail.contains(&unknown), "{}", row.detail);
+        }
     }
 
     #[test]

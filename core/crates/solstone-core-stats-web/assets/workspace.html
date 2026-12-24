@@ -3,21 +3,6 @@
 <link rel="stylesheet" href="/static/date-nav.css">
 <script src="/static/date-nav.js"></script>
 <style>
-/* Layout */
-.dashboard {
-  background: var(--panel);
-  padding: 1.5rem 2rem 2rem;
-  max-width: 1200px;
-  margin: 0 auto;
-}
-
-h1 {
-  margin-top: 0;
-  font-size: 1.75rem;
-  margin-bottom: 0.5em;
-  color: var(--ink);
-}
-
 /* Loading state */
 #loading {
   text-align: center;
@@ -1066,9 +1051,6 @@ h1 {
 
 /* Responsive */
 @media (max-width: 768px) {
-  .dashboard {
-    padding: 1em;
-  }
   .stats-grid {
     grid-template-columns: 1fr;
   }
@@ -1214,8 +1196,8 @@ h1 {
 }
 </style>
 
-<div class="dashboard" data-stats-url="/app/stats/api/stats?view=dashboard">
-  <h1>{{journal.window.stats.page.heading.stats}}</h1>
+<div class="page-frame dashboard" data-stats-url="/app/stats/api/stats?view=dashboard">
+  <h1 class="page-title">{{journal.window.stats.page.heading.stats}}</h1>
 
   <p id="statsFreshness" class="stats-freshness"></p>
 

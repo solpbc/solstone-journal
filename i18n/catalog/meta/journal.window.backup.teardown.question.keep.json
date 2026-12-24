@@ -1,0 +1,16 @@
+{
+  "description": "Question a backup turn-off asks before deleting: keep.",
+  "context": "Journal window and terminal. Shown last in the question, after what may be only in the backup and before the typed confirmation.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "fda8e5cbf07f6ef42d5e4e9a55f4372854e82f94ee5e6e83c1dc6308c212a8f5",
+  "max_length": 600,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

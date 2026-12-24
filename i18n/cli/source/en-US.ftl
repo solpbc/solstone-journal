@@ -2246,6 +2246,8 @@ journal.cli.backup.teardown.partial = backup teardown did not finish. keep recov
 
 journal.cli.backup.teardown.prelaunch.held = turning off and deleting your backup isn't available here. no backup changes were made.
 
+journal.cli.backup.teardown.question.command = to turn off your backup and delete all of this too, run: { $command }
+
 journal.cli.backup.usage.destination = { $command }: error: unrecognized arguments: { $arguments }
 
 journal.cli.backup.usage.missing.destination = { $command }: error: the following arguments are required: { $required }

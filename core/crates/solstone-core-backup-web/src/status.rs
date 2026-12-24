@@ -4,7 +4,9 @@
 use serde_json::{Map, Value, json};
 use std::path::Path;
 
-use solstone_core_backup::{HostedBinding, backup_setup_fingerprint, load_hosted_binding};
+use solstone_core_backup::{
+    HostedBinding, PERSISTENT_BACKUP_REASONS, backup_setup_fingerprint, load_hosted_binding,
+};
 use solstone_core_offload::status::build_checked_offload_status;
 
 use crate::{
@@ -119,18 +121,6 @@ pub(crate) fn status_with_operation(
     })))
 }
 
-const PERSISTENT_BACKUP_REASONS: &[&str] = &[
-    "auth_failed",
-    "repo_missing",
-    "hosted_entitlement_inactive",
-    "binding_invalid",
-    "binding_superseded",
-    "repository_unsupported",
-    "restic_unavailable",
-    "rclone_unavailable",
-    "backup_unavailable",
-];
-
 /// Home's small read-only observation. Historical or routine failures are quiet;
 /// inability to associate a qualified result is unavailable, never recovery.
 pub fn home_backup_observation(deps: &crate::BackupWebDeps) -> Value {
@@ -152,7 +142,10 @@ pub fn home_backup_observation(deps: &crate::BackupWebDeps) -> Value {
             "error" | "degraded" | "refused" | "needs_subscription"
         ) && !(phase == "error"
             // Neither the owner's own cancel nor a question for them is a fault.
-            && matches!(reason_code, Some("cancelled" | "existing_backup")))
+            && matches!(
+                reason_code,
+                Some("cancelled" | "existing_backup" | "backup_unaccounted")
+            ))
         {
             return json!({
                 "available": true,
@@ -648,7 +641,11 @@ mod tests {
             home_backup_observation(&deps),
             json!({"available": true, "issue": false})
         );
-        for (reason, issue) in [("existing_backup", false), ("failed", true)] {
+        for (reason, issue) in [
+            ("existing_backup", false),
+            ("backup_unaccounted", false),
+            ("failed", true),
+        ] {
             let mut lock = deps.operations.lock().unwrap();
             let view = &mut lock.current.as_mut().unwrap().view;
             view.reason_code = Some(reason.into());

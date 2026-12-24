@@ -145,6 +145,17 @@ pub enum TeardownRemoteRefusal {
     DestinationUnavailable,
     /// Own storage only: restic stopped with this reason.
     Restic(&'static str),
+    /// The backup holds a snapshot that this may not take.
+    Changed,
+}
+
+/// The snapshots a turn-off may delete.
+#[derive(Debug)]
+pub enum Take {
+    /// Whatever is there.
+    Everything,
+    /// Those that were looked at, by the names the storage gives them.
+    These(std::collections::BTreeSet<String>),
 }
 
 /// Returned only by the real joined remote path; descriptive, not a cleanup token.
@@ -160,6 +171,8 @@ pub struct TeardownOperation {
     budget: ArchiveBudget,
     cancellation: ArchiveCancellation,
     deadline: Instant,
+    /// None of them until someone says otherwise.
+    take: Take,
     report: RemoteTeardownReport,
 }
 
@@ -202,6 +215,7 @@ impl TeardownOperation {
             budget,
             cancellation,
             deadline,
+            take: Take::These(Default::default()),
             report: RemoteTeardownReport {
                 phase: RemoteTeardownPhase::NotStarted,
                 broker_attempted: false,
@@ -220,6 +234,23 @@ impl TeardownOperation {
 
     pub fn report(&self) -> &RemoteTeardownReport {
         &self.report
+    }
+
+    pub fn may_take(&mut self, take: Take) {
+        self.take = take;
+    }
+
+    /// Refuse a delete of `snapshots` when one of them wasn't looked at.
+    pub(crate) fn only_what_it_may_take<'n>(
+        &self,
+        mut snapshots: impl Iterator<Item = &'n str>,
+    ) -> Result<(), TeardownRemoteRefusal> {
+        match &self.take {
+            Take::These(looked_at) if snapshots.any(|name| !looked_at.contains(name)) => {
+                Err(TeardownRemoteRefusal::Changed)
+            }
+            _ => Ok(()),
+        }
     }
 
     /// Close operation resources and move the original observations unchanged.
@@ -465,10 +496,16 @@ impl TeardownOperation {
 
 #[cfg(target_os = "ios")]
 mod ios;
+#[cfg(not(target_os = "ios"))]
+mod look;
 mod own_storage;
 pub(crate) mod retention;
+#[cfg(not(target_os = "ios"))]
+pub use crate::restore_catalog::SnapshotKind;
 #[cfg(target_os = "ios")]
 pub use ios::IosOperatedPreparation;
+#[cfg(not(target_os = "ios"))]
+pub use look::{BackupLook, LISTING_TIMEOUT, LookRefusal, Snapshot, StoredFiles};
 #[cfg(not(target_os = "ios"))]
 pub use own_storage::resolve_restic;
 pub use retention::{StorageKeeps, StorageRetention};

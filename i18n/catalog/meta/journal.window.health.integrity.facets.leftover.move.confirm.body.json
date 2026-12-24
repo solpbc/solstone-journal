@@ -1,0 +1,21 @@
+{
+  "description": "Body of that question. facet is the facet's name. Agents are the AI agents the owner has allowed to read parts of the journal.",
+  "context": "Journal window, status view, a folder the journal made itself. Body of that question. facet is the facet's name. Agents are the AI agents the owner has allowed to read parts of the journal.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [
+    {
+      "name": "facet",
+      "type": "string"
+    }
+  ],
+  "format_intent": "text",
+  "source_revision": "eb52d84a0a353c0ae638193d347107a0b375c292e5d1349b560974a209ea7786",
+  "max_length": 480,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

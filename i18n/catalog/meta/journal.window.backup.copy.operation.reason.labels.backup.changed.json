@@ -1,0 +1,16 @@
+{
+  "description": "Backup changed in the journal's backup view.",
+  "context": "Journal window and terminal. Turn-off and delete stopped before deleting anything, because what it had looked at changed.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "c5a7801fd06cac03d172d430f24d14c7595219c7d0ad69951679839295095e1c",
+  "max_length": 220,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

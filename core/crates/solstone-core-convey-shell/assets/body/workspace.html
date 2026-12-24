@@ -8,35 +8,10 @@
   margin-bottom: var(--space-5);
 }
 
-.body-shell {
-  max-width: 1180px;
-  margin: 16px auto;
-  width: calc(100% - 32px);
-  background: var(--panel);
-  border: 1px solid var(--hairline);
-  border-radius: 14px;
-}
-
-@media (max-width: 768px) {
-  .body-shell {
-    margin: 8px auto;
-    width: calc(100% - 16px);
-  }
-}
-
 /* No import yet: the day picker has nothing to navigate to, so it stays
    out of the way until renderOverview finds coverage to show. */
 .body-shell[data-body-empty] [data-date-nav] {
   display: none;
-}
-
-.body-title {
-  margin: 0;
-  font-family: var(--font-display);
-  font-weight: var(--weight-display);
-  font-size: clamp(1.8rem, 3vw, 2.35rem);
-  line-height: 1.2;
-  color: var(--ink);
 }
 
 .body-subtitle {
@@ -1165,9 +1140,9 @@ a.body-day-cell:focus-visible {
 </style>
 
 
-<div class="workspace-content body-shell">
+<div class="page-frame body-shell">
   <div data-date-nav></div>
-  <h1 class="body-title" data-date-nav-heading></h1>
+  <h1 class="page-title" data-date-nav-heading></h1>
   <div id="body-pin-offer" hidden></div>
   <div id="body-state-gate"></div>
   <div id="body-view-root" hidden></div>
@@ -1250,7 +1225,7 @@ a.body-day-cell:focus-visible {
       : "";
     return html([
       '<header class="body-header">',
-      showTitle ? `<h1 class="body-title">${escapeHtml(title)}</h1>` : "",
+      showTitle ? `<h1 class="page-title">${escapeHtml(title)}</h1>` : "",
       subtitle ? `<p class="body-subtitle">${escapeHtml(subtitle)}</p>` : "",
       backLink ? `<nav class="body-nav${options.day ? " body-day-nav" : ""}" aria-label="${window.JournalI18n.renderHtml('journal.window.body.accessible.name.body.views')}"><a class="body-link" href="/app/body/">${window.JournalI18n.renderHtml('journal.window.body.link.label.body.overview.variant2')}</a>${hide}</nav>` : "",
       '</header>',

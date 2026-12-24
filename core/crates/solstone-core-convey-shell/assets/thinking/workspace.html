@@ -4,29 +4,16 @@
 <script src="/static/date-nav.js"></script>
 <script src="/static/vendor/marked/marked.min.js"></script>
 <script src="/static/vendor/dompurify/dompurify.min.js"></script>
-<div class="workspace-content thinking-workspace" id="providers">
+<div class="page-frame thinking-workspace" id="providers">
   <style>
     .thinking-workspace {
       --muted: var(--ink-faint);
       --ok: var(--success-ink);
-      color: var(--ink);
       font-family: var(--font-body);
-      background: var(--cream);
-      border-radius: 14px;
-      /* Keep ground showing on both sides once the rail leaves less than 1200px plus margins. */
-      max-width: min(1200px, calc(100% - 48px));
     }
 
     .thinking-workspace [hidden] {
       display: none !important;
-    }
-
-    .thinking-workspace .appframe {
-      background: var(--paper);
-      border: 1px solid var(--hairline);
-      border-radius: 14px;
-      box-shadow: 0 18px 50px rgba(0, 0, 0, 0.08);
-      padding: 28px;
     }
 
     .thinking-workspace .view {
@@ -41,7 +28,7 @@
       gap: 16px;
     }
 
-    .thinking-workspace h1,
+    .thinking-output-document h1,
     .thinking-workspace h2,
     .thinking-workspace h3,
     .thinking-workspace .gval {
@@ -49,16 +36,15 @@
       letter-spacing: 0;
     }
 
-    .thinking-workspace h1,
+    .thinking-workspace .page-title,
     .thinking-workspace h2,
     .thinking-workspace h3,
     .thinking-workspace p {
       margin: 0;
     }
 
-    .thinking-workspace h1 {
+    .thinking-output-document h1 {
       font-size: clamp(2rem, 4vw, 3.6rem);
-      line-height: 1;
     }
 
     .thinking-workspace h2 {
@@ -985,8 +971,10 @@
     .thinking-workspace .thinking-runs-tabs {
       display: flex;
       gap: 8px;
+      /* The row scrolls, so it needs room for a tab's focus ring. */
       overflow-x: auto;
-      padding-bottom: 2px;
+      margin: -5px;
+      padding: 5px;
     }
 
     .thinking-workspace .thinking-runs-tab {
@@ -1461,15 +1449,6 @@
     }
 
     @media (max-width: 960px) {
-      .thinking-workspace {
-        border-radius: 0;
-      }
-
-      .thinking-workspace .appframe {
-        border-radius: 9px;
-        padding: 18px;
-      }
-
       .thinking-workspace .topline,
       .thinking-workspace .lanehead,
       .thinking-workspace .cardtop,
@@ -1585,6 +1564,7 @@
     .thinking-workspace .pace-numbers th[scope="row"], .thinking-workspace .pace-numbers thead th:first-child { text-align: left; }
     @media (max-width: 720px) {
       .thinking-workspace .thinking-runs-tabs { flex-wrap: wrap; }
+      .thinking-workspace .thinking-runs-tab { flex-shrink: 1; white-space: normal; }
       .thinking-workspace .pace-tiles { gap: 8px; grid-template-columns: repeat(3, 1fr); }
       .thinking-workspace .pace-lead { grid-column: 1 / -1; }
       .thinking-workspace .pace-tile { padding: 12px; }
@@ -1603,9 +1583,9 @@
     </div>
   </div>
 
-  <div class="appframe" id="thinkingApp" hidden>
+  <div id="thinkingApp" hidden>
     <header class="thinking-runs-header">
-      <h1 id="thinkingHeading" tabindex="-1"></h1>
+      <h1 class="page-title" id="thinkingHeading" tabindex="-1"></h1>
       <div class="thinking-runs-tabs" id="thinkingSectionTabs" role="tablist">
         <button type="button" class="thinking-runs-tab" id="thinkingSetupTab" role="tab" aria-selected="true" aria-controls="thinkingSetupPanel" tabindex="0">{{journal.window.thinking.button.label.setup}}</button>
         <button type="button" class="thinking-runs-tab" id="thinkingRunsTab" role="tab" aria-selected="false" aria-controls="thinkingRunsPanel" tabindex="-1">{{journal.window.thinking.button.label.runs}}</button>

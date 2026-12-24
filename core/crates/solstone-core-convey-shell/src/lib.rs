@@ -202,6 +202,9 @@ pub mod session_gate;
 mod setup_host;
 mod year;
 pub use setup_host::PackagedSpeechSetup;
+#[cfg(feature = "host")]
+#[cfg(all(test, feature = "full-tests"))]
+mod backup_answer_places_tests;
 mod folders_source;
 pub mod open_link;
 mod photos_library;

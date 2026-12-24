@@ -41,10 +41,11 @@
     return operation.phase === 'error' && operation.reason_code === 'cancelled';
   }
 
-  // Turning on that stopped to ask the owner something. The Backup page asks it;
-  // nothing went wrong.
+  // Turning on or off that stopped to ask the owner something. The Backup page
+  // asks it; nothing went wrong.
   function operationAsks(operation) {
-    return operation?.phase === 'error' && operation.reason_code === 'existing_backup';
+    return operation?.phase === 'error'
+      && ['existing_backup', 'backup_unaccounted'].includes(operation.reason_code);
   }
 
   function operationText(operation, form) {

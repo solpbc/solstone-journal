@@ -867,7 +867,7 @@
 #importGrid,
 #importGuide,
 .import-list { overflow-anchor: none; }
-.import-list { margin-top: 2em; padding: 1rem 1.25rem; border-radius: 12px; background: var(--panel); }
+.import-list { margin-top: 2em; }
 /* The table scrolls sideways on its own, so the selection strip above it can stay in view. */
 .import-table-wrap { overflow-x: auto; }
 .import-list h2 { font-size: 1.15rem; font-weight: 600; margin: 0 0 0.75rem 0; color: var(--ink); }
@@ -1853,7 +1853,7 @@
 }
 </style>
 <div id="importListView">
-<div class="workspace-content-wide">
+<div class="page-frame">
   <header id="importModeSwitcher" class="intake-switcher">
     <div class="intake-switcher-top">
       <nav class="intake-switcher-nav" aria-label="{{journal.window.sources.switcher.aria.label}}">
@@ -9863,25 +9863,10 @@ else initImportWorkspace();
 </script>
 
 <style>
-.import-detail-content {
-  max-width: 1120px;
-  margin: 1.5rem auto;
-  padding: 1.5rem 2rem 2rem;
-  background: var(--panel);
-  border: 1px solid var(--hairline);
-  border-radius: 14px;
-}
-@media (max-width: 768px) {
-  .import-detail-content {
-    margin: 0.75rem;
-    padding: 1.25rem 1rem 1.5rem;
-  }
-}
 .back-link { display: inline-block; margin-bottom: 1em; color: var(--facet-color, var(--orange-text-aa)); text-decoration: none; }
 .back-link:hover { text-decoration: underline; }
 .back-link:active { color: var(--ink); }
 .import-header { margin-bottom: 2em; }
-.import-header h1 { margin: 0 0 0.5em 0; }
 .import-meta { color: var(--ink-soft); font-size: 0.9em; }
 
 /* Tabs */
@@ -10155,11 +10140,11 @@ else initImportWorkspace();
 
   </style>
 
-<div class="import-detail-content" id="importDetailView" style="display:none;">
+<div class="page-frame" id="importDetailView" style="display:none;">
   <a href="/app/import/" class="back-link">{{journal.window.import.link.label.back.to.imports}}</a>
 
   <div class="import-header">
-    <h1 id="importDetailHeading"></h1>
+    <h1 class="page-title" id="importDetailHeading"></h1>
     <div class="import-meta" id="importMeta">
       <span>{{journal.window.import.visible.text.loading}}</span>
     </div>

@@ -927,7 +927,7 @@ asyncCase('more page groups every served view except more', async () => {
   const harness = createHarness({ pinned: ['search', 'entities', 'thinking'] });
   const root = await paintMore(harness);
   const html = root.innerHTML;
-  assert.ok(html.includes('<h1>more</h1>'));
+  assert.match(html, /<h1\b[^>]*>more<\/h1>/);
   assert.ok(html.includes('every view your journal has: what each one shows, and where its contents come from.'));
   assert.ok(html.indexOf('what your journal keeps') < html.indexOf('what you shape'));
   assert.ok(html.indexOf('what you shape') < html.indexOf('how it runs'));

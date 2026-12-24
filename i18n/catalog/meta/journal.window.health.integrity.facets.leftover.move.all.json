@@ -1,0 +1,30 @@
+{
+  "description": "First checkbox of the list, for choosing every activity in it. count is how many there are.",
+  "context": "Journal window, status view, a folder the journal made itself. First checkbox of the list, for choosing every activity in it. count is how many there are.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [
+    {
+      "name": "count",
+      "type": "string"
+    },
+    {
+      "name": "quantity",
+      "type": "cardinal",
+      "numeric_style": "ungrouped"
+    }
+  ],
+  "format_intent": "cardinal",
+  "source_revision": "7e20363b5e970b30d03b1b9e92a3870624ca61820efd021a6ae1e4c7568cf7f4",
+  "max_length": 60,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ],
+  "selector": {
+    "name": "quantity",
+    "type": "cardinal"
+  }
+}

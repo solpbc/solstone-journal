@@ -234,9 +234,10 @@
     }
 
     // Header
-    const titleTag = opts && opts.embedded ? 'h2' : 'h1';
+    const titleTag = embedded ? 'h2' : 'h1';
+    const titleClass = embedded ? 'week-title' : 'page-title week-title';
     html += '<div class="week-header">';
-    html += '<' + titleTag + ' class="week-title">' + esc(model.title) + '</' + titleTag + '>';
+    html += '<' + titleTag + ' class="' + titleClass + '">' + esc(model.title) + '</' + titleTag + '>';
     if (model.intro !== null) {
       html += '<p class="week-intro">' + esc(model.intro) + '</p>';
     }

@@ -217,7 +217,7 @@ const MORE_STATE_FIELDS = [
       );
     }).join('');
     root.innerHTML =
-      `<h1>${window.JournalI18n.renderHtml('journal.window.more.page.heading.more')}</h1>` +
+      `<h1 class="page-title">${window.JournalI18n.renderHtml('journal.window.more.page.heading.more')}</h1>` +
       `<p class="more-lede">${window.JournalI18n.renderHtml('journal.window.more.visible.text.every.view.your.journal.has.what')}</p>` +
       `<label class="visually-hidden" for="more-filter">${window.JournalI18n.renderHtml('journal.window.more.field.label.filter.views')}</label>` +
       `<input id="more-filter" class="more-filter" type="search" placeholder="${window.JournalI18n.renderHtml('journal.window.more.field.placeholder.type.to.filter.views')}" autocomplete="off">` +

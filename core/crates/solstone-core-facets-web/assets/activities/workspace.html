@@ -9,11 +9,6 @@
 .act-shell {
   display: flex;
   flex-direction: column;
-  min-height: 100vh;
-  background: var(--paper);
-  color: var(--ink);
-  font-family: inherit;
-  box-sizing: border-box;
 }
 
 .act-shell * {
@@ -21,12 +16,11 @@
 }
 
 .act-header {
-  padding: 1rem 1.5rem 0.5rem;
+  padding-bottom: 0.5rem;
   display: flex;
   flex-direction: column;
   gap: 0.5rem;
   border-bottom: 1px solid var(--hairline);
-  background: var(--panel);
 }
 
 .act-top-bar {
@@ -113,11 +107,8 @@
   display: inline-block;
 }
 
-.act-heading {
+.act-header .page-title {
   margin: 0;
-  font-size: 1.5rem;
-  font-weight: 600;
-  color: var(--ink);
 }
 
 .act-heading-day {
@@ -143,7 +134,7 @@
   flex: 1;
   display: flex;
   flex-direction: column;
-  padding: 1rem 1.5rem 3rem;
+  padding: 1rem 1.5rem 0 0;
   min-width: 0;
 }
 
@@ -479,8 +470,8 @@
   width: 360px;
   flex-shrink: 0;
   border-left: 1px solid var(--hairline);
-  background: var(--panel);
-  padding: 1.5rem;
+  /* It scrolls, so the room at its end keeps focus outlines whole. */
+  padding: 1.5rem 0.5rem 1.5rem 1.5rem;
   display: flex;
   flex-direction: column;
   gap: 1.25rem;
@@ -1091,6 +1082,10 @@
 /* Narrow & tablet breakpoint — stack timeline and use bottom-sheet detail
    whenever the workspace minus the side rail is too narrow for two legible columns. */
 @media (max-width: 960px) {
+  .act-main {
+    padding-right: 0;
+  }
+
   .act-panel-title--correcting {
     display: -webkit-box;
     -webkit-box-orient: vertical;
@@ -1187,7 +1182,7 @@
 
 /* Orientation tip & Experiences cross-links */
 .act-tip {
-  margin: 0.75rem 1.5rem 0;
+  margin: 0.75rem 0 0;
   padding: 0.9rem 1.1rem;
   background: var(--panel);
   border: 1px solid var(--hairline);
@@ -1261,9 +1256,6 @@
   user-select: none;
 }
 @media (max-width: 720px) {
-  .act-tip {
-    margin: 0.75rem 1rem 0;
-  }
   .act-tip-head {
     flex-direction: column;
     align-items: flex-start;
@@ -1681,7 +1673,7 @@
 }
 </style>
 
-<div class="act-shell" data-activities-root>
+<div class="page-frame page-frame--wide act-shell" data-activities-root>
   <div class="act-header">
     <div class="act-top-bar">
       <div class="act-scope-wrap">
@@ -1693,7 +1685,7 @@
       </div>
       <div data-date-nav data-date-nav-keep-search></div>
     </div>
-    <h1 class="act-heading">{{journal.window.view.activities.label}} <span class="act-heading-day" data-date-nav-heading></span></h1>
+    <h1 class="page-title">{{journal.window.view.activities.label}} <span class="act-heading-day" data-date-nav-heading></span></h1>
     <div class="act-day-note" data-day-note></div>
   </div>
   <section class="act-tip" data-activities-tip hidden aria-label="{{journal.window.facets.activities.tip.heading}}">

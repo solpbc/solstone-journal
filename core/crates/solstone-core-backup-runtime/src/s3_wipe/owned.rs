@@ -83,36 +83,12 @@ impl OwnedClient<'_, '_> {
 
     fn objects(&mut self) -> Result<Vec<String>, TeardownRemoteRefusal> {
         let prefix = binding_prefix(self.admission)?;
-        let mut keys = BTreeSet::new();
-        let mut tokens = BTreeSet::new();
-        let mut continuation: Option<String> = None;
-        loop {
-            let mut query = vec![
-                ("list-type".into(), "2".into()),
-                ("prefix".into(), prefix.to_owned()),
-            ];
-            if let Some(token) = &continuation {
-                query.push(("continuation-token".into(), token.clone()));
-            }
-            let body = self.request("GET", None, query, vec![], vec![])?;
-            let page = strict::objects(&body, prefix)?;
-            for key in page.keys {
-                self.limit.add(&[&key])?;
-                if !keys.insert(key) {
-                    return Err(strict::ProtocolError::Pagination.into());
-                }
-            }
-            match page.next {
-                Some(token) => {
-                    self.limit.add(&[&token])?;
-                    if !tokens.insert(token.clone()) {
-                        return Err(strict::ProtocolError::Pagination.into());
-                    }
-                    continuation = Some(token);
-                }
-                None => return Ok(keys.into_iter().collect()),
-            }
-        }
+        let mut limit = std::mem::take(&mut self.limit);
+        let listed = list(prefix, &mut limit, |query| {
+            self.request("GET", None, query, vec![], vec![])
+        });
+        self.limit = limit;
+        listed
     }
 
     fn uploads(&mut self) -> Result<Vec<(String, String)>, TeardownRemoteRefusal> {
@@ -183,31 +159,71 @@ fn check_endpoint(credentials: &S3Credentials) -> Result<(), TeardownRemoteRefus
     Ok(())
 }
 
-/// Whether the storage lists nothing where this backup keeps its snapshots. A
-/// wipe that was cut short can leave too little for restic to open and say so.
+/// Every key under `prefix`, each page asked for with `get`.
+fn list(
+    prefix: &str,
+    limit: &mut strict::InventoryLimit,
+    mut get: impl FnMut(Vec<(String, String)>) -> Result<Vec<u8>, TeardownRemoteRefusal>,
+) -> Result<Vec<String>, TeardownRemoteRefusal> {
+    let mut keys = BTreeSet::new();
+    let mut tokens = BTreeSet::new();
+    let mut continuation: Option<String> = None;
+    loop {
+        let mut query = vec![
+            ("list-type".into(), "2".into()),
+            ("prefix".into(), prefix.to_owned()),
+        ];
+        if let Some(token) = &continuation {
+            query.push(("continuation-token".into(), token.clone()));
+        }
+        let page = strict::objects(&get(query)?, prefix)?;
+        for key in page.keys {
+            limit.add(&[&key])?;
+            if !keys.insert(key) {
+                return Err(strict::ProtocolError::Pagination.into());
+            }
+        }
+        match page.next {
+            Some(token) => {
+                limit.add(&[&token])?;
+                if !tokens.insert(token.clone()) {
+                    return Err(strict::ProtocolError::Pagination.into());
+                }
+                continuation = Some(token);
+            }
+            None => return Ok(keys.into_iter().collect()),
+        }
+    }
+}
+
+/// What the storage lists where this backup keeps its snapshots, by name. It
+/// needs nothing of the backup's own, which a wipe that was cut short can leave
+/// too little of for restic to open.
 #[cfg(not(target_os = "ios"))]
-pub(crate) fn no_snapshots(
+pub(crate) fn snapshot_names(
     operation: &TeardownOperation,
     binding: &HostedBinding,
     credentials: &S3Credentials,
-) -> Result<bool, TeardownRemoteRefusal> {
+) -> Result<BTreeSet<String>, TeardownRemoteRefusal> {
     check_endpoint(credentials)?;
     let prefix = format!("{}/snapshots/", binding.prefix.trim_end_matches('/'));
-    let query = vec![
-        ("list-type".into(), "2".into()),
-        ("prefix".into(), prefix.clone()),
-    ];
-    let signer = Signer {
-        credentials,
-        amz_date: &operation.date()?,
-    };
-    let request = signer.signed_request("GET", &binding.bucket, None, query, vec![], vec![]);
-    let response = operation.request(request)?;
-    if !(200..300).contains(&response.status) {
-        return Err(TeardownRemoteRefusal::HttpStatus(response.status));
-    }
-    let page = strict::objects(&response.body, &prefix)?;
-    Ok(page.keys.is_empty() && page.next.is_none())
+    let keys = list(&prefix, &mut Default::default(), |query| {
+        let signer = Signer {
+            credentials,
+            amz_date: &operation.date()?,
+        };
+        let request = signer.signed_request("GET", &binding.bucket, None, query, vec![], vec![]);
+        let response = operation.request(request)?;
+        if !(200..300).contains(&response.status) {
+            return Err(TeardownRemoteRefusal::HttpStatus(response.status));
+        }
+        Ok(response.body)
+    })?;
+    Ok(keys
+        .iter()
+        .filter_map(|key| key.strip_prefix(&prefix))
+        .map(str::to_owned)
+        .collect())
 }
 
 /// When a wipe deletes an object. One that is cut short leaves a backup that can
@@ -217,8 +233,7 @@ pub(crate) fn no_snapshots(
 ///   and would leave out data that is gone;
 /// - what opens the repository last.
 fn wipe_step(prefix: &str, key: &str) -> u8 {
-    let name = key.strip_prefix(prefix).unwrap_or(key);
-    let name = name.trim_start_matches('/');
+    let name = in_backup(prefix, key);
     match name.split_once('/') {
         Some(("snapshots", _)) => 0,
         Some(("index", _)) => 1,
@@ -226,6 +241,15 @@ fn wipe_step(prefix: &str, key: &str) -> u8 {
         None if name == "config" => 3,
         _ => 2,
     }
+}
+
+fn in_backup<'k>(prefix: &str, key: &'k str) -> &'k str {
+    let name = key.strip_prefix(prefix).unwrap_or(key);
+    name.trim_start_matches('/')
+}
+
+fn snapshot_name<'k>(prefix: &str, key: &'k str) -> Option<&'k str> {
+    in_backup(prefix, key).strip_prefix("snapshots/")
 }
 
 pub(crate) fn wipe(
@@ -245,6 +269,9 @@ pub(crate) fn wipe(
     client.operation.report_mut().phase = RemoteTeardownPhase::Inventory;
     let prefix = binding_prefix(admission)?;
     let mut keys = client.objects()?;
+    client
+        .operation
+        .only_what_it_may_take(keys.iter().filter_map(|key| snapshot_name(prefix, key)))?;
     keys.sort_by_key(|key| wipe_step(prefix, key));
     // A step starts only once the one before it is confirmed gone, so no request
     // holds two of them: storage may do part of a request, in any order.

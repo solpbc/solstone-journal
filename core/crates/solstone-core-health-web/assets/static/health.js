@@ -2493,13 +2493,14 @@
     else setIntegrityStatus(message, isError);
   }
 
-  async function askIntegrityConfirm({ title, body, action, opener }) {
+  async function askIntegrityConfirm({ title, body, action, cancelLabel, opener }) {
     if (!window.SolQuestion || typeof window.SolQuestion.ask !== 'function') {
       return false;
     }
     const approved = await window.SolQuestion.ask({
       message: `${title}\n\n${body}`,
       action,
+      cancelLabel,
       opener,
     });
     return Boolean(approved);
@@ -3188,6 +3189,7 @@
         },
       },
     );
+    if (leftover) drawLeftoverMove(row, actions, finding);
     // Adding a leftover folder would make a facet with its name.
     if (!leftover) actions.appendChild(makeIntegrityButton(
       window.JournalI18n.render('journal.window.health.integrity.finding.undeclared.facet.action.add'),
@@ -3222,9 +3224,322 @@
           });
       },
     ));
-    row.appendChild(actions);
+    row.insertBefore(actions, holds.nextSibling);
     hostFinding(row, finding);
     return row;
+  }
+
+  // Moving a leftover folder's activities to a facet. What is kept here outlives
+  // the row, which every newer receipt draws again: whether its panel is open,
+  // what the folder holds, what is chosen, and what the last move did.
+  const leftoverMoves = new Map();
+  function leftoverMove(folder) {
+    if (!leftoverMoves.has(folder)) leftoverMoves.set(folder, { open: false, found: null, chosen: new Set(), facet: '', result: null });
+    return leftoverMoves.get(folder);
+  }
+  const leftoverText = (key, ...args) => window.JournalI18n.render(`journal.window.health.integrity.facets.leftover.move.${key}`, args);
+  const leftoverCount = (key, count, facet) => leftoverText(key, ['count', String(count)],
+    ['quantity', window.JournalI18n.cardinalQuantity(count)], ...(facet === undefined ? [] : [['facet', facet]]));
+
+  function leftoverParagraph(text, tone = '') {
+    const line = document.createElement('p');
+    line.className = 'integrity-action-status';
+    if (tone) line.dataset.tone = tone;
+    line.textContent = text;
+    return line;
+  }
+
+  // What went wrong, then a way to get help, then the actual error.
+  function appendLeftoverHelp(host, errors) {
+    host.appendChild(makeIntegrityLink('https://support.solstone.app/', window.JournalI18n.render('journal.window.health.link.label.get.help')));
+    if (!errors.length) return;
+    const details = document.createElement('details');
+    details.className = 'integrity-finding-details';
+    const summary = document.createElement('summary');
+    summary.textContent = window.JournalI18n.render('journal.window.health.visible.text.technical.details');
+    const list = document.createElement('ul');
+    for (const error of errors) {
+      const line = document.createElement('li');
+      line.dir = 'ltr';
+      line.lang = 'en';
+      line.textContent = error;
+      list.appendChild(line);
+    }
+    details.append(summary, list);
+    host.appendChild(details);
+  }
+  const errorLines = (error) => (error ? [[error.status, error.reasonCode, error.serverMessage || error.message].filter(Boolean).join(' ')] : []);
+
+  function drawLeftoverMove(row, actions, finding) {
+    const folder = String(finding.facet);
+    const move = leftoverMove(folder);
+    if (move.result) {
+      const result = document.createElement('div');
+      result.className = 'integrity-facet-result';
+      result.dataset.leftoverResult = '';
+      result.setAttribute('role', 'status');
+      for (const line of move.result.lines) result.appendChild(leftoverParagraph(line, move.result.tone));
+      if (move.result.help) appendLeftoverHelp(result, move.result.errors);
+      row.tabIndex = -1;
+      row.appendChild(result);
+    }
+    if (finding.activity_count === 0) return;
+    const panel = document.createElement('div');
+    panel.className = 'integrity-facet-move';
+    panel.id = `integrity-move-${folder}`;
+    const toggle = document.createElement('button');
+    toggle.type = 'button';
+    toggle.className = 'integrity-btn';
+    toggle.dataset.leftoverOpen = '';
+    toggle.textContent = leftoverText('open');
+    toggle.setAttribute('aria-controls', panel.id);
+    const show = () => {
+      toggle.setAttribute('aria-expanded', String(move.open));
+      panel.hidden = !move.open;
+      if (move.open) fillLeftoverPanel(panel, folder);
+    };
+    toggle.addEventListener('click', () => {
+      if (state.integrityBusy) return;
+      move.open = !move.open;
+      if (move.open) move.found = null;
+      show();
+    });
+    actions.appendChild(toggle);
+    row.appendChild(panel);
+    show();
+  }
+
+  async function readLeftover(folder) {
+    const found = await window.apiJson(`/app/health/api/integrity/facets/unfiled?source=${encodeURIComponent(folder)}`);
+    if (!Array.isArray(found?.activities) || !Array.isArray(found.facets)) throw new Error('invalid list of activities');
+    return found;
+  }
+
+  async function fillLeftoverPanel(panel, folder) {
+    const move = leftoverMove(folder);
+    if (!move.found) {
+      panel.replaceChildren(leftoverParagraph(window.JournalI18n.render('journal.window.health.integrity.action.working')));
+      const found = await readLeftover(folder).catch((error) => {
+        logHealthError(error, 'leftover activities');
+        return { error };
+      });
+      // The row can have been drawn again, or its panel closed, meanwhile.
+      if (!panel.isConnected || panel.hidden) return;
+      move.found = found;
+    }
+    const { error, activities, days_unreadable: unread, facets } = move.found;
+    panel.replaceChildren();
+    if (error) {
+      panel.appendChild(leftoverParagraph(leftoverText('load.failed'), 'error'));
+      const again = document.createElement('button');
+      again.type = 'button';
+      again.className = 'integrity-btn';
+      again.textContent = window.JournalI18n.render('journal.window.health.button.label.try.again');
+      again.addEventListener('click', () => {
+        move.found = null;
+        fillLeftoverPanel(panel, folder);
+      });
+      panel.appendChild(again);
+      appendLeftoverHelp(panel, errorLines(error));
+      return;
+    }
+    if (unread) {
+      panel.appendChild(leftoverParagraph(leftoverCount('unread', unread)));
+      appendLeftoverHelp(panel, []);
+    }
+    if (!activities.length) {
+      if (!unread) panel.appendChild(leftoverParagraph(leftoverText('none.left')));
+      return;
+    }
+    if (!facets.length) {
+      panel.append(leftoverParagraph(leftoverText('facet.none')),
+        makeIntegrityLink('/app/settings/#facets', window.JournalI18n.render('journal.window.health.integrity.link.open.facets')));
+      return;
+    }
+    panel.append(leftoverList(move, activities), leftoverForm(folder, move, activities, facets));
+  }
+
+  const leftoverKey = ({ day, id }) => `${day}/${id}`;
+
+  // They needn't all belong to one facet, so the owner says which ones go.
+  function leftoverList(move, activities) {
+    const keys = new Set(activities.map(leftoverKey));
+    move.chosen.forEach((key) => { if (!keys.has(key)) move.chosen.delete(key); });
+    if (keys.size === 1) move.chosen = new Set(keys);
+    const list = document.createElement('ul');
+    list.className = 'integrity-move-list';
+    const boxes = [];
+    const addBox = (text, when, onChange) => {
+      const item = document.createElement('li');
+      const label = document.createElement('label');
+      const box = document.createElement('input');
+      box.type = 'checkbox';
+      box.addEventListener('change', () => {
+        onChange(box.checked);
+        show();
+      });
+      const name = document.createElement('span');
+      name.textContent = text;
+      label.append(box, name);
+      if (when) {
+        const day = document.createElement('span');
+        day.className = 'integrity-finding-context';
+        day.textContent = when;
+        label.appendChild(day);
+      }
+      item.appendChild(label);
+      list.appendChild(item);
+      return box;
+    };
+    const all = keys.size > 1 ? addBox(leftoverCount('all', activities.length), '', (on) => { move.chosen = new Set(on ? keys : []); }) : null;
+    for (const activity of activities) {
+      const key = leftoverKey(activity);
+      const day = formatIntegrityDay(activity.day);
+      boxes.push([key, addBox(activity.title || window.JournalI18n.render('journal.window.home.activity.title.fallback'),
+        activity.hidden ? leftoverText('hidden', ['day', day]) : day,
+        (on) => { if (on) move.chosen.add(key); else move.chosen.delete(key); })]);
+    }
+    const show = () => {
+      for (const [key, box] of boxes) box.checked = move.chosen.has(key);
+      if (!all) return;
+      all.checked = move.chosen.size === keys.size;
+      all.indeterminate = move.chosen.size > 0 && !all.checked;
+    };
+    show();
+    return list;
+  }
+
+  function leftoverForm(folder, move, activities, facets) {
+    const form = document.createElement('div');
+    form.className = 'integrity-move-form';
+    const label = document.createElement('label');
+    const select = document.createElement('select');
+    select.id = `integrity-move-facet-${folder}`;
+    label.setAttribute('for', select.id);
+    label.textContent = leftoverText('facet.label');
+    // Which facet is the owner's to say, unless there is only one.
+    const options = facets.length === 1 ? facets : [{ name: '', title: leftoverText('facet.choose') }, ...facets];
+    for (const { name, title } of options) {
+      const option = document.createElement('option');
+      option.value = name;
+      option.textContent = title;
+      select.appendChild(option);
+    }
+    if (!options.some(({ name }) => name === move.facet)) move.facet = options[0].name;
+    select.value = move.facet;
+    const missing = leftoverParagraph('', 'error');
+    missing.id = `integrity-move-missing-${folder}`;
+    missing.setAttribute('role', 'alert');
+    missing.hidden = true;
+    const ask = (key) => {
+      missing.hidden = !key;
+      missing.textContent = key ? leftoverText(key) : '';
+      for (const name of ['aria-invalid', 'aria-describedby']) select.removeAttribute(name);
+    };
+    select.addEventListener('change', () => {
+      move.facet = select.value;
+      ask('');
+    });
+    const submit = makeIntegrityButton(leftoverText('submit'), '', 'leftover-move', async (btn) => {
+      const chosen = activities.filter(activity => move.chosen.has(leftoverKey(activity)));
+      const facet = facets.find(({ name }) => name === move.facet);
+      ask(chosen.length ? '' : 'none.chosen');
+      if (!chosen.length) return;
+      if (!facet) {
+        ask('facet.missing');
+        select.setAttribute('aria-invalid', 'true');
+        select.setAttribute('aria-describedby', missing.id);
+        select.focus();
+        return;
+      }
+      const ok = await askIntegrityConfirm({
+        title: leftoverCount('confirm.title', chosen.length, facet.title),
+        body: leftoverText('confirm.body', ['facet', facet.title]),
+        action: leftoverText('confirm.action', ['facet', facet.title]),
+        cancelLabel: leftoverText('confirm.cancel'),
+        opener: btn,
+      });
+      if (ok) await moveLeftover(folder, chosen, facet, btn);
+    });
+    form.append(label, select, submit, missing);
+    return form;
+  }
+
+  // What the journal says of each day, as the row tells it.
+  function leftoverResult(days, facet) {
+    const all = Object.entries(days).sort(([a], [b]) => a.localeCompare(b));
+    const sum = (key) => all.reduce((total, [, day]) => total + (Number(day[key]) || 0), 0);
+    const unfinished = all.filter(([, day]) => day.status !== 'filed');
+    const [moved, conflicts] = [sum('moved'), sum('conflicts')];
+    const lines = [];
+    if (moved) lines.push(leftoverCount('done', moved, facet));
+    if (unfinished.length) lines.push(leftoverText('unfinished', ['facet', facet]));
+    if (conflicts) lines.push(leftoverCount('conflicts', conflicts, facet));
+    if (!lines.length) lines.push(leftoverText('gone'));
+    const errors = unfinished.map(([day, { detail }]) => `${day}: ${detail || ''}`);
+    return { lines, ...(unfinished.length && { tone: 'error', help: true, again: true, errors }) };
+  }
+
+  async function moveLeftover(folder, chosen, facet, btn) {
+    const move = leftoverMove(folder);
+    const unread = move.found?.days_unreadable || 0;
+    btn.textContent = window.JournalI18n.render('journal.window.health.integrity.action.working');
+    const tell = (outcome) => {
+      if (outcome.state === 'dropped') return;
+      const held = document.activeElement === btn;
+      const { state: end, value, error } = outcome;
+      const failure = (text, more = {}) => ({ lines: [text], tone: 'error', errors: errorLines(error), ...more });
+      const failed = window.JournalI18n.render('journal.window.health.integrity.action.failed');
+      let result;
+      if (end === 'saved' && !('value' in outcome)) result = { lines: [leftoverCount('done', chosen.length, facet.title)] };
+      else if (end === 'saved' && value?.days && typeof value.days === 'object') result = leftoverResult(value.days, facet.title);
+      else if (end === 'refused') {
+        result = failure({ invalid_destination: leftoverText('changed', ['facet', facet.title]), invalid_source: leftoverText('gone') }[error.reasonCode] || failed);
+      } else if (end === 'denied' || end === 'not_sent') result = failure(unsavedText(outcome, failed), { again: true });
+      else result = failure(leftoverText('unfinished', ['facet', facet.title]), { again: true, help: true });
+      if (error) logHealthError(error, 'leftover move');
+
+      if (value?.integrity && typeof value.integrity === 'object') {
+        keepReceipt(value.integrity);
+        if (state.integrity === value.integrity) state.journalDisk = value.integrity.journal_disk || state.journalDisk;
+      } else if (end === 'saved') {
+        // The count drawn here is from before.
+        for (const finding of state.integrity?.findings || []) if (finding.kind === 'undeclared_facet' && finding.facet === folder) delete finding.activity_count;
+      }
+      // The folder is read again before another move. The same facet finishes
+      // what didn't end, so only then is it kept.
+      Object.assign(move, { result, found: null });
+      if (!result.again) Object.assign(move, { facet: '', chosen: new Set() });
+      integrityDrawn = '';
+      drawIntegrity();
+      updateStatusSummary();
+      // The button is gone, so the row takes focus and its result is read out.
+      if (held) Array.from(document.querySelectorAll('.integrity-facet-row')).find(row => row.dataset.facet === folder)?.focus?.({ preventScroll: true });
+    };
+    const outcome = await changeHealth('/app/health/api/integrity/facets/move-activities', {
+      source: folder,
+      destination: facet.name,
+      destination_id: facet.id,
+      activities: chosen.map(({ day, id }) => ({ day, id })),
+      confirm_sharing: true,
+    }, {
+      subject: `facet:${folder}`,
+      kind: 'facet-move',
+      // The journal knows its own unchanged copies, so sending it again is safe.
+      repeatable: true,
+      limitMs: INTEGRITY_LIMIT_MS,
+      refused: ['invalid_request', 'invalid_source', 'invalid_destination'],
+      // Whether the folder, read now, still holds any of them. A day that
+      // can't be read any more could, so it settles nothing.
+      check: () => readLeftover(folder),
+      shown: (read) => Array.isArray(read?.activities) && !(read.days_unreadable > unread) && !read.activities.some(left => chosen.some(one => leftoverKey(one) === leftoverKey(left))),
+      late: tell,
+    });
+    // What it was about may not be there any more.
+    if (outcome.state === 'refused') await readState().catch(() => {});
+    state.integrityBusy = false;
+    tell(outcome);
+    holdIntegrity(false);
   }
 
   function renderIntegrityOlderMissing(olderList) {

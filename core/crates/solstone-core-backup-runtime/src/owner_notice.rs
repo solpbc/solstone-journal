@@ -14,20 +14,9 @@ use std::time::Duration;
 
 use serde_json::{Map, Value, json};
 use solstone_core_backup::{
-    FAILED_ATTEMPTS, FAILING_SINCE, backup_paused_at, backup_setup_fingerprint, get_backup_config,
-    load_hosted_binding,
+    BackupState, LatestTry, TrySetup, backup_answer, current_backup_setup, get_backup_config,
 };
 use solstone_core_callosum::CallosumOneShotSender;
-
-/// Failed attempts in a row, at one setup, before backup counts as failing.
-/// Backup runs hourly while the journal is up, so a running computer reaches
-/// this within hours; it keeps two attempts at either end of a long stretch
-/// with the computer off from counting on their own.
-const FAILING_ATTEMPTS: u64 = 3;
-
-/// How long that run of failed attempts must span, from the first to the
-/// latest. Two days rides out a network outage, a trip or a weekend offline.
-const FAILING_SECONDS: i64 = 2 * 24 * 60 * 60;
 
 const FAILING_TITLE_ID: &str = "journal.window.backup.notice.title.raised";
 const WORKING_TITLE_ID: &str = "journal.window.backup.notice.title.cleared";
@@ -49,13 +38,23 @@ enum Notice {
 /// Re-announce what the recorded backup state shows now. Best effort: a
 /// journal without a running bus, or one that can't be read, sends nothing.
 pub fn observe(journal: &Path) {
-    let Ok(config) = get_backup_config(journal) else {
-        return;
-    };
-    let current = current_setup(journal, &config);
-    for notice in assess(&config, current.as_deref()) {
+    for notice in recorded(journal) {
         send(journal, &notice);
     }
+}
+
+fn recorded(journal: &Path) -> Vec<Notice> {
+    let Ok(config) = get_backup_config(journal) else {
+        return Vec::new();
+    };
+    assess(&config, current_backup_setup(journal, &config).as_deref())
+}
+
+/// What [`observe`] would send now, for a test with no bus to read it from.
+#[cfg(feature = "test-support")]
+#[doc(hidden)]
+pub fn lines(journal: &Path) -> Vec<Value> {
+    recorded(journal).iter().map(line).collect()
 }
 
 /// After an attempt is written: the current truth, and the end of any notice
@@ -65,7 +64,7 @@ pub(crate) fn observe_attempt(journal: &Path, prior: Option<&str>, attempted: Op
     let Ok(config) = get_backup_config(journal) else {
         return;
     };
-    let current = current_setup(journal, &config);
+    let current = current_backup_setup(journal, &config);
     let mut notices = assess(&config, current.as_deref());
     notices.extend(replaced(&config, current.as_deref(), prior, attempted));
     for notice in notices {
@@ -73,43 +72,44 @@ pub(crate) fn observe_attempt(journal: &Path, prior: Option<&str>, attempted: Op
     }
 }
 
-fn current_setup(journal: &Path, config: &Map<String, Value>) -> Option<String> {
-    let binding = (config.get("mode").and_then(Value::as_str) == Some("operated"))
-        .then(|| load_hosted_binding(journal))
-        .flatten();
-    backup_setup_fingerprint(config, binding.as_ref())
-}
-
 fn assess(config: &Map<String, Value>, current: Option<&str>) -> Vec<Notice> {
     // No setup that can be named means nothing to say.
     let Some(current) = current else {
         return Vec::new();
     };
+    let setup = current.to_owned();
+    let answer = backup_answer(config, Some(current));
     // A pause, or backup turned off, is the owner's choice: it ends a notice
     // quietly and never raises one.
-    if config.get("enabled") != Some(&Value::Bool(true)) || backup_paused_at(config).is_some() {
+    if matches!(
+        answer.state,
+        BackupState::TakenOver | BackupState::Off | BackupState::Paused
+    ) {
         return vec![Notice::Clear {
-            setup: current.to_owned(),
+            setup,
             worded: None,
         }];
     }
-    let Some(latest) = config.get("last_backup").and_then(Value::as_object) else {
-        return Vec::new();
-    };
-    // Only an attempt at the selected setup counts, for or against.
-    if latest.get("setup_fingerprint").and_then(Value::as_str) != Some(current) {
+    // Only an attempt at the selected setup counts, for or against. The weekly
+    // check can outrank it in the state, so the attempt itself is read.
+    if answer.setup != TrySetup::Current {
         return Vec::new();
     }
-    match latest.get("status").and_then(Value::as_str) {
-        Some("ok") => vec![Notice::Clear {
-            setup: current.to_owned(),
-            worded: Some(working_message_id(latest)),
+    match answer.latest {
+        LatestTry::Failed {
+            reason,
+            for_a_while: true,
+        } => vec![Notice::Raise {
+            setup,
+            message_id: failing_message_id(reason),
         }],
-        Some("error") if persistently_failing(latest) => vec![Notice::Raise {
-            setup: current.to_owned(),
-            message_id: failing_message_id(latest.get("error_reason").and_then(Value::as_str)),
-        }],
-        _ => Vec::new(),
+        latest => working_message_id(latest)
+            .map(|message_id| Notice::Clear {
+                setup,
+                worded: Some(message_id),
+            })
+            .into_iter()
+            .collect(),
     }
 }
 
@@ -122,14 +122,9 @@ fn replaced(
     prior: Option<&str>,
     attempted: Option<&str>,
 ) -> Vec<Notice> {
-    let latest = config.get("last_backup").and_then(Value::as_object);
-    let worked = latest
-        .filter(|latest| {
-            current.is_some()
-                && attempted == current
-                && latest.get("status").and_then(Value::as_str) == Some("ok")
-        })
-        .map(working_message_id);
+    let worked = (current.is_some() && attempted == current)
+        .then(|| working_message_id(backup_answer(config, current).latest))
+        .flatten();
     let mut notices = Vec::new();
     for setup in [prior, attempted].into_iter().flatten() {
         if Some(setup) == current || notices.iter().any(|notice| notice_setup(notice) == setup) {
@@ -146,18 +141,6 @@ fn replaced(
 fn notice_setup(notice: &Notice) -> &str {
     match notice {
         Notice::Raise { setup, .. } | Notice::Clear { setup, .. } => setup,
-    }
-}
-
-fn persistently_failing(latest: &Map<String, Value>) -> bool {
-    let count = latest.get(FAILED_ATTEMPTS).and_then(Value::as_u64);
-    let since = latest.get(FAILING_SINCE).and_then(Value::as_i64);
-    let time = latest.get("time").and_then(Value::as_i64);
-    match (count, since, time) {
-        (Some(count), Some(since), Some(time)) => {
-            count >= FAILING_ATTEMPTS && time.saturating_sub(since) >= FAILING_SECONDS
-        }
-        _ => false,
     }
 }
 
@@ -182,11 +165,12 @@ fn failing_message_id(reason: Option<&str>) -> &'static str {
     }
 }
 
-fn working_message_id(latest: &Map<String, Value>) -> &'static str {
-    if latest.get("error_reason").and_then(Value::as_str) == Some("incomplete") {
-        "journal.window.backup.notice.recovery.incomplete"
-    } else {
-        "journal.window.backup.notice.recovery.complete"
+/// The words for an attempt that worked. None for one that didn't.
+fn working_message_id(latest: LatestTry<'_>) -> Option<&'static str> {
+    match latest {
+        LatestTry::Worked => Some("journal.window.backup.notice.recovery.complete"),
+        LatestTry::Partial => Some("journal.window.backup.notice.recovery.incomplete"),
+        _ => None,
     }
 }
 
@@ -239,8 +223,8 @@ fn send(journal: &Path, notice: &Notice) {
 mod tests {
     use super::*;
     use solstone_core_backup::{
-        Destination, generate_and_store_keys, record_backup_result, set_backup_paused,
-        set_destination, set_enabled,
+        Destination, FAILED_ATTEMPTS, FAILING_SINCE, generate_and_store_keys, record_backup_result,
+        record_verification_result, set_backup_paused, set_destination, set_enabled,
     };
 
     const HOUR: i64 = 60 * 60;
@@ -263,7 +247,7 @@ mod tests {
     }
 
     fn current(journal: &Path) -> Option<String> {
-        current_setup(journal, &get_backup_config(journal).unwrap())
+        current_backup_setup(journal, &get_backup_config(journal).unwrap())
     }
 
     fn attempt(journal: &Path, status: &str, time: i64, reason: Option<&str>, setup: Option<&str>) {
@@ -284,8 +268,7 @@ mod tests {
     }
 
     fn now(journal: &Path) -> Vec<Notice> {
-        let config = get_backup_config(journal).unwrap();
-        assess(&config, current_setup(journal, &config).as_deref())
+        recorded(journal)
     }
 
     fn raised(notices: &[Notice]) -> bool {
@@ -416,7 +399,7 @@ mod tests {
             notices,
             vec![Notice::Clear {
                 setup: setup.clone(),
-                worded: Some(working_message_id(&Map::new())),
+                worded: Some("journal.window.backup.notice.recovery.complete"),
             }]
         );
         let line = line(&notices[0]);
@@ -431,10 +414,12 @@ mod tests {
             Some("incomplete"),
             Some(&setup),
         );
-        let latest = get_backup_config(journal.path()).unwrap()["last_backup"].clone();
-        assert_ne!(
-            working_message_id(latest.as_object().unwrap()),
-            working_message_id(&Map::new())
+        assert_eq!(
+            now(journal.path()),
+            vec![Notice::Clear {
+                setup,
+                worded: Some("journal.window.backup.notice.recovery.incomplete"),
+            }]
         );
     }
 
@@ -529,9 +514,33 @@ mod tests {
             replaced(&config, Some(&new), Some(&old), Some(&new)),
             vec![Notice::Clear {
                 setup: old,
-                worded: Some(working_message_id(&Map::new())),
+                worded: Some("journal.window.backup.notice.recovery.complete"),
             }]
         );
+    }
+
+    #[test]
+    fn a_failed_check_on_record_never_hides_attempts_that_keep_failing() {
+        let (journal, setup) = configured();
+        record_verification_result(
+            journal.path(),
+            "error",
+            json!(0),
+            json!("integrity_failed"),
+            Value::Null,
+        )
+        .unwrap();
+        for hour in [0, 24, 48] {
+            assert!(!raised(&now(journal.path())));
+            attempt(
+                journal.path(),
+                "error",
+                hour * HOUR,
+                Some("timeout"),
+                Some(&setup),
+            );
+        }
+        assert!(raised(&now(journal.path())));
     }
 
     #[test]

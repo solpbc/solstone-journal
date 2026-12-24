@@ -664,7 +664,7 @@
     if (!card || retired || mountedRoot !== document.querySelector('[data-home-root]')) return;
     const pageHead = '<header class="removals-page-head">'
       + '<a class="removals-back-link" href="/app/home/"><span aria-hidden="true">←</span> ' + renderHtml('journal.window.home.originals.back.today') + '</a>'
-      + '<h1 class="removals-page-title">' + renderHtml('journal.window.home.originals.page.title') + '</h1>'
+      + '<h1 class="page-title removals-page-title">' + renderHtml('journal.window.home.originals.page.title') + '</h1>'
       + '</header>';
     const about = '<p>' + renderHtml('journal.window.home.originals.copy.card.subhead') + '</p>' + runHtml() + waitHtml();
     const one = groups.length ? '<h2>' + renderHtml('journal.window.home.originals.group.one.by.one') + '</h2>' : '';

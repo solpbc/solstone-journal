@@ -92,6 +92,12 @@ pub fn local_day(journal: &Path, now: Timestamp) -> String {
     solstone_core_time::day_key(local_now(journal, now).date())
 }
 
+/// Whether `day` (`YYYYMMDD`) is over for the owner at `now`. Today and any
+/// later date are not.
+pub fn is_past_day(journal: &Path, day: &str, now: Timestamp) -> bool {
+    day < local_day(journal, now).as_str()
+}
+
 /// The first owner-local day admitted by a registered input policy.
 ///
 /// That day is the owner's calendar date at `now`, minus
@@ -1418,6 +1424,35 @@ mod tests {
         save_daily_unit_record(journal, &record).unwrap();
         record
     }
+
+    #[test]
+    fn a_day_is_past_only_once_it_is_over_for_the_owner() {
+        let journal = tempfile::tempdir().unwrap();
+        fs::create_dir_all(journal.path().join("config")).unwrap();
+        fs::write(
+            journal.path().join("config/journal.json"),
+            r#"{"identity":{"timezone":"America/Denver"}}"#,
+        )
+        .unwrap();
+        for (now, yesterday, today, tomorrow) in [
+            // A Denver evening, when UTC is already on the next date.
+            ("2026-12-24T02:00:00Z", "20261222", "20261223", "20261224"),
+            // Either side of the owner's midnight.
+            ("2026-12-24T06:59:59Z", "20261222", "20261223", "20261224"),
+            ("2026-12-24T07:00:00Z", "20261223", "20261224", "20261225"),
+            // The last second of the 23 and 25 hour days, then the next day.
+            ("2026-03-09T05:59:59Z", "20260307", "20260308", "20260309"),
+            ("2026-03-09T06:00:00Z", "20260308", "20260309", "20260310"),
+            ("2026-11-02T06:59:59Z", "20261031", "20261101", "20261102"),
+            ("2026-11-02T07:00:00Z", "20261101", "20261102", "20261103"),
+        ] {
+            let at = now.parse().unwrap();
+            assert!(is_past_day(journal.path(), yesterday, at), "{now}");
+            assert!(!is_past_day(journal.path(), today, at), "{now}");
+            assert!(!is_past_day(journal.path(), tomorrow, at), "{now}");
+        }
+    }
+
     /// The owed question, per state.  ⚠ Total classification is the point: if a
     /// state is ever added and not classified here, this reds rather than
     /// silently defaulting it to not-owed.

@@ -405,6 +405,7 @@ function fixture(document) {
   const teardownSection = add(management, 'section', { class: 'backup-teardown' });
   const teardownOpen = add(teardownSection, 'button', { 'data-action': 'teardown-open' });
   const teardownGate = add(teardownSection, 'div', { class: 'backup-teardown-gate', 'data-teardown-gate': '', hidden: '' });
+  const teardownQuestion = add(teardownGate, 'div', { 'data-teardown-question': '', hidden: '' });
   const teardownStakes = add(teardownGate, 'p', { class: 'backup-warning', 'data-teardown-stakes': '' });
   const teardownConfirmField = add(teardownGate, 'label', { 'data-teardown-confirm-field': '' });
   const teardownPrompt = add(teardownConfirmField, 'span', { 'data-copy': 'management.teardown_confirm_prompt' });
@@ -450,6 +451,31 @@ function fixture(document) {
   add(destination, 'div', { 'data-mode-panel': 'hosted', hidden: '' });
 
   return { confirmForm, inUse, existingGate, existingRepository, existingConfirm, existingCancel, pausedSection, resume, byoLocation, destinationEdit, pauseSection, pause, destinationCancel, switchGate, switchDays, switchConfirm, root, destination, destinationForm, destinationStatus, enableBackup, saveDestination, generateKey, backupNow, viewKey, rotateKey, rotateGate, rotateConfirm, rotateCancel, retention, saveRetention, offloadProof, lastOffload, lastVerify, runHistory, runSuccessTime, verifyHistory, verifySuccessTime, stallReason, saveOffload, destinationByo, destinationHosted, banner, cleanupBanner, cleanup, management, managementGrid, lastBackup, teardownOpen, teardownGate, teardownStakes, teardownConfirmField, teardownPrompt, teardownInput, teardownStatus, teardownRestoreFirst, teardownConfirm, teardownCancel };
+}
+
+// A message by its id and the choices that change its meaning, never its words.
+function messageName(id, args = []) {
+  const chosen = args.filter(([name]) => ['outcome', 'state'].includes(name)).map(([, value]) => value);
+  return [id.replace('journal.window.backup.', ''), ...chosen].join(':');
+}
+
+// What this page says of each status another crate's test recorded.
+async function pageAnswers(statuses) {
+  const answers = [];
+  for (const recorded of statuses) {
+    const harness = createHarness({ ids: true, statusQueue: [recorded] });
+    await settle(32);
+    const summary = harness.root.querySelector('[data-backup-summary]');
+    const text = (selector) => harness.document.querySelector(selector).textContent;
+    answers.push({
+      summary: summary.textContent,
+      tone: summary.dataset.tone,
+      last_backup: [text('[data-last-backup]'), text('[data-last-backup-reason]')].filter(Boolean).join(' '),
+      last_check: text('[data-last-verification]'),
+      reconnect: !harness.management.querySelector('[data-hosted-reconnect]').hidden,
+    });
+  }
+  return answers;
 }
 
 function createHarness(options = {}) {
@@ -580,6 +606,7 @@ function createHarness(options = {}) {
   context.elapsed = () => now;
   vm.runInContext('((real) => { Date.now = () => real() + elapsed(); })(Date.now)', context);
   loadWindowCatalog(context);
+  if (options.ids) window.JournalI18n = { ...window.JournalI18n, render: messageName };
   const shellAssets = path.resolve(crateDir, '..', 'solstone-core-convey-shell', 'assets', 'static');
   const hostJs = fs.readFileSync(path.join(shellAssets, 'journal-web-host.js'), 'utf8');
   const navJs = fs.readFileSync(path.join(shellAssets, 'external-navigation.js'), 'utf8');
@@ -1767,6 +1794,93 @@ for (const [cleared, panel] of [[true, 'intro'], [false, 'management']]) {
     await settle();
     assert.strictEqual(harness.root.querySelector(`[data-backup-panel="${panel}"]`).hidden, false);
     assert.strictEqual(harness.root.querySelector('[data-teardown-done-banner]').hidden, true);
+  });
+}
+
+for (const restarted of [false, true]) {
+  asyncCase(`a turn-off's question is shown and a yes goes back with its code${restarted ? ', after a reload too' : ''}`, async () => {
+    const phrase = /"teardown_confirm_phrase":\s*"([^"]+)"/.exec(
+      fs.readFileSync(path.join(crateDir, 'assets', 'backup.js'), 'utf8'))[1];
+    const none = { count: 0, bytes: 0, uploaded: null };
+    const day = Date.UTC(2026, 2, 2, 12) / 1000;
+    const asks = (code, question) => ({
+      ...status({
+        kind: 'teardown', phase: 'error', reason_code: 'backup_unaccounted',
+        report: { refusal: { kind: 'question', code, changed: false, looked: true, copies: none, others: none, ...question } },
+      }), enabled: true, mode: 'byo', recovery_key_confirmed: true,
+    });
+    const first = asks('aaaa', { copies: { count: 214, bytes: 3200000000, uploaded: [day, day + 9 * 86400] } });
+    const second = asks('bbbb', { changed: true, looked: false, others: { count: 2, bytes: null, uploaded: [day, day] } });
+    const posted = [];
+    const kept = new Map();
+    const localStorage = {
+      getItem: (key) => kept.get(key) ?? null,
+      setItem: (key, value) => kept.set(key, String(value)),
+      removeItem: (key) => kept.delete(key),
+    };
+    const opensAgain = async () => {
+      const reloaded = createHarness({ statusQueue: [second] });
+      reloaded.window.localStorage = localStorage;
+      await ready(reloaded);
+      return !reloaded.teardownGate.hidden;
+    };
+    const harness = createHarness({
+      statusQueue: [restarted ? first : { ...status(), enabled: true, mode: 'byo', recovery_key_confirmed: true }],
+      respond(call) {
+        if (call.url !== '/app/backup/teardown') return undefined;
+        posted.push(call.request.body && JSON.parse(call.request.body));
+        return response(posted.length + restarted === 1 ? first : second);
+      },
+    });
+    harness.window.localStorage = localStorage;
+    await ready(harness);
+    const box = harness.root.querySelector('[data-teardown-question]');
+    const asked = () => [...box.children].map((line) => line.textContent).join(' ');
+    const confirm = async () => {
+      harness.teardownInput.value = phrase;
+      harness.teardownInput.dispatchEvent(event('input'));
+      click(harness.teardownConfirm);
+      await settle();
+    };
+    if (!restarted) {
+      click(harness.teardownOpen);
+      await settle();
+      assert.strictEqual(box.hidden, true);
+      await confirm();
+    }
+    assert.strictEqual(harness.teardownGate.hidden, false);
+    assert.strictEqual(box.hidden, false);
+    assert.strictEqual(harness.root.querySelector('[data-operation-banner]').hidden, true);
+    assert.match(asked(), /214.*3\.2 GB.*Mar 2, 2026.*Mar 11, 2026/);
+    assert.strictEqual(harness.teardownRestoreFirst.hidden, true);
+    assert.strictEqual(harness.teardownStakes.hidden, true);
+    const page = fs.readFileSync(path.join(crateDir, 'assets', 'workspace.html'), 'utf8');
+    assert.ok(page.includes(`data-teardown-question role="group" aria-labelledby="${box.children[0].id}"`));
+    // Seeing it is no yes: that takes the word again.
+    assert.strictEqual(harness.teardownInput.value, '');
+    assert.strictEqual(harness.teardownConfirm.disabled, true);
+
+    const lines = box.children.length;
+    await confirm();
+    assert.deepStrictEqual(posted.at(-1), { answer: 'aaaa' });
+    assert.strictEqual(box.children.length, lines + 1);
+    assert.doesNotMatch(asked(), /214/);
+    await confirm();
+    assert.deepStrictEqual(posted.at(-1), { answer: 'bbbb' });
+
+    // Keeping the backup drops the code with the question, on the next visit too.
+    // Leaving without an answer doesn't.
+    assert.strictEqual(await opensAgain(), true);
+    click(harness.teardownCancel);
+    assert.strictEqual(harness.teardownGate.hidden, true);
+    assert.strictEqual(await opensAgain(), false);
+    click(harness.teardownOpen);
+    await settle();
+    assert.strictEqual(box.hidden, true);
+    assert.strictEqual(harness.teardownStakes.hidden, false);
+    await confirm();
+    assert.strictEqual(posted.at(-1), undefined);
+    assert.strictEqual(await opensAgain(), true);
   });
 }
 
@@ -5187,7 +5301,11 @@ async function runAsyncCases() {
   console.log('DOM CASES: ' + cases + ' passed');
 }
 
-runAsyncCases().catch((error) => {
+const recordedStatuses = process.env.BACKUP_RECORDED_STATUSES;
+const run = recordedStatuses
+  ? pageAnswers(JSON.parse(fs.readFileSync(recordedStatuses, 'utf8'))).then((answers) => console.log(JSON.stringify(answers)))
+  : runAsyncCases();
+run.catch((error) => {
   console.error(error.stack || error);
   process.exitCode = 1;
 });

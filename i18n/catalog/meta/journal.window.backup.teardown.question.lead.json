@@ -1,0 +1,16 @@
+{
+  "description": "Question a backup turn-off asks before deleting: lead.",
+  "context": "Journal window and terminal. First line of the question a turn-off stops to ask before it deletes anything.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "d429c6d2bd5adf7ab4d7a9523a9a52ba99aaa947b3263fd790fa901e3398c403",
+  "max_length": 600,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

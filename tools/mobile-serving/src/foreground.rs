@@ -5094,6 +5094,117 @@ mod tests {
     }
 
     #[test]
+    fn a_library_photo_from_the_owners_today_reads_while_older_history_is_paused() {
+        use solstone_core_photos_library as photos;
+        let _probes = reset_describe_probes();
+        let (temp, payload) = setup_test_journal();
+        let journal = temp.path();
+        let today = |zone: &str| {
+            Timestamp::now()
+                .to_zoned_datetime(jiff::tz::TimeZone::get(zone).unwrap())
+                .date()
+        };
+        // These zones never share a date, so one is always unlike this computer's.
+        let here = jiff::ZonedDateTime::now().date();
+        let zone = ["Pacific/Pago_Pago", "Pacific/Kiritimati"]
+            .into_iter()
+            .find(|zone| today(zone) != here)
+            .unwrap();
+        let days = [today(zone).yesterday().unwrap(), today(zone)];
+
+        let album = serde_json::json!({
+            "id": "captured", "kind": "smart", "subtype": 1000000220, "title": "Captured by Me",
+        });
+        let saved = serde_json::json!({
+            "id": "saved", "subtype": 1000000218, "title": "Recently Saved", "count": 0,
+        });
+        photos::scan_start(
+            journal,
+            "phone",
+            "Phone",
+            "iphone",
+            "authorized",
+            days.len(),
+            serde_json::from_value(serde_json::json!([album, saved])).unwrap(),
+        )
+        .unwrap();
+        let rows: Vec<_> = days
+            .iter()
+            .map(|day| {
+                serde_json::json!({
+                    "id": day.to_string(),
+                    "captured_at": format!("{day}T12:00:00Z"),
+                    "media_type": "photo",
+                    "albums": [album],
+                })
+            })
+            .collect();
+        photos::scan_batch(
+            journal,
+            "phone",
+            0,
+            serde_json::from_value(rows.into()).unwrap(),
+            None,
+        )
+        .unwrap();
+        photos::scan_finish(journal, "phone", None, None, None, None).unwrap();
+        photos::choose_range(journal, &photos::types::RangeSpec::Preset("all".into())).unwrap();
+        let [yesterday, today] = days.map(|expected| {
+            let mut jpeg = Vec::new();
+            image::codecs::jpeg::JpegEncoder::new(&mut jpeg)
+                .encode_image(&image::RgbImage::from_pixel(
+                    64,
+                    48,
+                    image::Rgb([90, 120, expected.day() as u8 * 8]),
+                ))
+                .unwrap();
+            let photos::CopyIngestOutcome::Received {
+                day,
+                stream,
+                segment,
+                ..
+            } = photos::receive_photo_copy(
+                journal,
+                "phone",
+                &expected.to_string(),
+                None,
+                &jpeg,
+                None,
+            )
+            .unwrap()
+            else {
+                panic!("expected custody");
+            };
+            assert_eq!(day, expected.strftime("%Y%m%d").to_string());
+            journal
+                .join("chronicle")
+                .join(day)
+                .join(stream)
+                .join(segment)
+                .join(solstone_core_format::content::LIBRARY_PHOTO_RAW)
+        });
+
+        let config = journal.join("config/journal.json");
+        let mut value: serde_json::Value =
+            serde_json::from_slice(&fs::read(&config).unwrap()).unwrap();
+        value["identity"]["timezone"] = zone.into();
+        value["processing"]["backfill_paused"] = true.into();
+        fs::write(&config, value.to_string()).unwrap();
+
+        let host = open_stub(journal, &payload);
+        assert_eq!(
+            run_handler(&host, "depict", &yesterday),
+            SenseJobResult::Hold
+        );
+        assert!(yesterday.is_file());
+        assert_eq!(
+            run_handler(&host, "depict", &today),
+            SenseJobResult::Finished(0)
+        );
+        assert!(!today.exists());
+    }
+
+    #[test]
     fn cancel_during_decode_and_between_units_holds() {
         let _probes = reset_describe_probes();
         let (temp, payload) = setup_test_journal();

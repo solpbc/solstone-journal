@@ -1009,7 +1009,7 @@ journal.window.backup.copy.management.teardown.cancel.action = keep backup
 
 journal.window.backup.copy.management.teardown.confirm.action = delete backup
 
-journal.window.backup.copy.management.teardown.gate.hosted.unavailable.lead = your journal couldn't check whether any older originals exist only in this backup. it checks again before deleting anything and stops if any are kept only there, or if it still can't check. otherwise, this deletes your encrypted backup for good and stops new backups. your journal stays untouched. deleting this backup here changes nothing in the services portal.
+journal.window.backup.copy.management.teardown.gate.hosted.unavailable.lead = your journal couldn't check whether any older originals exist only in this backup. it checks again before deleting anything, and stops if it finds any that may be only there, or if it still can't check. otherwise, this deletes your encrypted backup for good and stops new backups. your journal stays untouched. deleting this backup here changes nothing in the services portal.
 
 journal.window.backup.copy.management.teardown.gate.hosted.zero.lead = this deletes your encrypted backup for good and stops new backups. your journal stays untouched. deleting this backup here changes nothing in the services portal.
 
@@ -8467,7 +8467,7 @@ journal.window.backup.copy.management.status.labels.setup = set up your recovery
 
 journal.window.backup.copy.management.teardown.confirm.prompt = type delete to confirm
 
-journal.window.backup.copy.management.teardown.gate.unavailable.lead = your journal couldn't check whether any older originals exist only in this backup. it checks again before deleting anything and stops if any are kept only there, or if it still can't check. otherwise, this deletes your encrypted backup and stops new backups, though older versions or locked copies may stay with your storage provider until you clear them there. your journal stays untouched.
+journal.window.backup.copy.management.teardown.gate.unavailable.lead = your journal couldn't check whether any older originals exist only in this backup. it checks again before deleting anything, and stops if it finds any that may be only there, or if it still can't check. otherwise, this deletes your encrypted backup and stops new backups, though older versions or locked copies may stay with your storage provider until you clear them there. your journal stays untouched.
 
 journal.window.backup.copy.management.teardown.gate.zero.lead = this deletes your encrypted backup and stops new backups, though older versions or locked copies may stay with your storage provider until you clear them there. your journal stays untouched.
 
@@ -8659,6 +8659,8 @@ journal.window.backup.copy.operation.reason.labels.auth.failed = that recovery k
 
 journal.window.backup.copy.operation.reason.labels.backup.busy = another backup task is already running. try again in a moment.
 
+journal.window.backup.copy.operation.reason.labels.backup.changed = something changed in your backup or your journal while this was running, so this try deleted nothing. try again.
+
 journal.window.backup.copy.operation.reason.labels.backup.not.confirmed = confirm your recovery key before turning on backup.
 
 journal.window.backup.copy.operation.reason.labels.backup.only.held = your backup holds the only copy of some of your media, so no backup changes were made. restore everything first, then try again.
@@ -8755,7 +8757,7 @@ journal.window.backup.copy.phase.labels.rotating = making a new recovery key…
 
 journal.window.backup.copy.phase.labels.setting.up = setting up your backup…
 
-journal.window.backup.copy.phase.labels.tearing.down = turning off…
+journal.window.backup.copy.phase.labels.tearing.down = checking first, then turning off…
 
 journal.window.backup.copy.restore.expectation = a large restore can take a while. you can leave this page open while it runs.
 
@@ -25235,6 +25237,63 @@ journal.window.health.integrity.facets.leftover.name = folder "{ $folder }"
 
 journal.window.health.integrity.facets.leftover.confirm.body = this moves the "{ $facet }" folder and everything in it to the trash. your daily transcripts and original files stay intact, and you can recover the folder until its erase date.
 
+journal.window.health.integrity.facets.leftover.move.open = move activities to a facet
+
+journal.window.health.integrity.facets.leftover.move.unread = { $quantity ->
+        [one] { $count } day in this folder has a damaged record, so its activities can't be moved.
+       *[other] { $count } days in this folder have a damaged record, so their activities can't be moved.
+    }
+
+journal.window.health.integrity.facets.leftover.move.all = { $quantity ->
+        [one] all { $count } activity
+       *[other] all { $count } activities
+    }
+
+journal.window.health.integrity.facets.leftover.move.hidden = { $day } · hidden
+
+journal.window.health.integrity.facets.leftover.move.none.chosen = choose at least one activity first.
+
+journal.window.health.integrity.facets.leftover.move.facet.label = move to
+
+journal.window.health.integrity.facets.leftover.move.facet.choose = choose a facet
+
+journal.window.health.integrity.facets.leftover.move.facet.missing = choose a facet first.
+
+journal.window.health.integrity.facets.leftover.move.facet.none = none of your facets can take activities. add or unmute one in settings.
+
+journal.window.health.integrity.facets.leftover.move.submit = move activities
+
+journal.window.health.integrity.facets.leftover.move.load.failed = couldn't list the activities in this folder. try again, and if it keeps happening, get help.
+
+journal.window.health.integrity.facets.leftover.move.confirm.title = { $quantity ->
+        [one] move { $count } activity to "{ $facet }"?
+       *[other] move { $count } activities to "{ $facet }"?
+    }
+
+journal.window.health.integrity.facets.leftover.move.confirm.body = the folder and its other files stay where they are. any agent allowed to read "{ $facet }" will be able to read what you move there. agents get no new access to your transcripts. you can't move these activities to another facet later.
+
+journal.window.health.integrity.facets.leftover.move.confirm.action = move to "{ $facet }"
+
+journal.window.health.integrity.facets.leftover.move.confirm.cancel = leave as is
+
+journal.window.health.integrity.facets.leftover.move.done = { $quantity ->
+        [one] { $count } activity moved to "{ $facet }". the folder and its other files are still here.
+       *[other] { $count } activities moved to "{ $facet }". the folder and its other files are still here.
+    }
+
+journal.window.health.integrity.facets.leftover.move.none.left = there are no activities left in this folder.
+
+journal.window.health.integrity.facets.leftover.move.conflicts = { $quantity ->
+        [one] { $count } activity stayed in the folder, usually because "{ $facet }" already has one of the same kind from the same time. you can leave it there.
+       *[other] { $count } activities stayed in the folder, usually because "{ $facet }" already has activities of the same kind from the same times. you can leave them there.
+    }
+
+journal.window.health.integrity.facets.leftover.move.unfinished = couldn't finish the move, and some activities may be in both places. move what's left to "{ $facet }" again. if it keeps happening, get help.
+
+journal.window.health.integrity.facets.leftover.move.changed = "{ $facet }" was changed or muted, so nothing moved. choose a facet again.
+
+journal.window.health.integrity.facets.leftover.move.gone = this folder changed after the last check. check again to see what's in it now.
+
 journal.window.health.integrity.meta.checked.days = { $quantity ->
         [one] checked { $checked } of { $total } day · { $when }.
        *[other] checked { $checked } of { $total } days · { $when }.
@@ -25738,6 +25797,32 @@ journal.window.backup.status.schedule.next.due = { $state ->
     [passed] the next backup was due { $due_at } and hasn't finished yet.
    *[ahead] the next backup is due { $due_at }.
     }
+
+journal.window.backup.teardown.question.again = what your journal found doesn't match what you confirmed, so check this again. some of what's in your backup may exist nowhere else. this try deleted nothing.
+
+journal.window.backup.teardown.question.copies = { $files_quantity ->
+        [one] media offload copied { $files } older original ({ $details }) to your backup, and your journal can't match it to a recording it still has.
+       *[other] media offload copied { $files } older originals ({ $details }) to your backup, and your journal can't match them to recordings it still has.
+    }
+
+journal.window.backup.teardown.question.details.day = { $size }, uploaded on { $date }
+
+journal.window.backup.teardown.question.details.range = { $size }, uploaded from { $first } to { $last }
+
+journal.window.backup.teardown.question.details.undated = { $size }, upload date unknown
+
+journal.window.backup.teardown.question.keep = deleting your backup deletes all of this too. your journal can't restore it from your backup, so restoring everything first won't save it. to keep it, keep your backup. to stop new backups without deleting anything, pause backup instead.
+
+journal.window.backup.teardown.question.lead = some of what's in your backup may exist nowhere else, so your journal stopped to check with you. this try deleted nothing.
+
+journal.window.backup.teardown.question.others = { $backups_quantity ->
+        [one] your backup's storage also holds { $backups } backup ({ $details }) that your journal doesn't recognize.
+       *[other] your backup's storage also holds { $backups } backups ({ $details }) that your journal doesn't recognize.
+    }
+
+journal.window.backup.teardown.question.size.unknown = size unknown
+
+journal.window.backup.teardown.question.unlooked = your journal couldn't look through your whole backup, so there may be things there that it doesn't know about.
 
 journal.window.facets.activities.experiences.open = open experience
 

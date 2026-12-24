@@ -104,6 +104,7 @@ fn production_reaches_root_admission_and_closed_custody_is_send() {
         Arc::new(TestClock(AtomicI64::new(1_700_000_000))),
         cancellation.clone(),
         "fixture",
+        None,
     );
     assert!(matches!(
         result.refusal(),
@@ -211,11 +212,16 @@ impl OperatedJournal {
     }
 
     fn run(&self) -> OwnedTeardownOutcome {
+        self.run_with(None)
+    }
+
+    fn run_with(&self, answer: Option<&str>) -> OwnedTeardownOutcome {
         run_owned_teardown(
             self.temp.path(),
             Arc::new(TestClock(AtomicI64::new(1_700_000_000))),
             ArchiveCancellation::new(),
             "fixture",
+            answer,
         )
     }
 
@@ -284,7 +290,7 @@ fn backup_only_media_refuses_before_any_remote_or_config_effect() {
 
 #[test]
 #[cfg(feature = "full-tests")]
-fn fully_local_catalog_passes_coverage_to_the_remote_phase() {
+fn fully_local_catalog_passes_coverage_and_asks_the_storage() {
     let mut journal = OperatedJournal::new();
     let local = journal.archive(true);
     fs::write(&local, b"abc").unwrap();
@@ -293,13 +299,15 @@ fn fully_local_catalog_passes_coverage_to_the_remote_phase() {
     let closed = journal.listener.take().unwrap().local_addr().unwrap();
     let result = journal.run();
     assert!(TcpStream::connect(closed).is_err());
-    assert_eq!(result.phase(), TeardownRunPhase::Remote);
+    assert_eq!(
+        super::super::held_reason(&result),
+        Some("storage_unreached")
+    );
     assert!(matches!(
         result.refusal(),
         Some(TeardownRunRefusal::Remote(_))
     ));
-    assert!(!result.refused_before_effects());
-    assert!(result.carrier().is_some());
+    assert!(result.refused_before_effects());
     assert!(!result.attempts().clear());
     assert_eq!(journal.effects(), before);
     assert_eq!(fs::read(local).unwrap(), b"abc");
@@ -311,7 +319,8 @@ fn fully_local_catalog_passes_coverage_to_the_remote_phase() {
 struct HostedBackup {
     journal: OperatedJournal,
     storage: Arc<Mutex<HostedStorage>>,
-    _restic: solstone_core_backup_runtime::test_support::TeardownResticFixture,
+    address: std::net::SocketAddr,
+    _restic: Option<solstone_core_backup_runtime::test_support::TeardownResticFixture>,
     server: Option<std::thread::JoinHandle<()>>,
 }
 
@@ -356,6 +365,17 @@ struct HostedStorage {
     cut_after: Option<&'static str>,
     /// What the next listing of the snapshots alone answers, or that it fails.
     odd_listing: Option<Option<&'static str>>,
+    /// Snapshots that aren't a backup of a journal, as restic lists them.
+    rows: BTreeMap<String, serde_json::Value>,
+    /// A snapshot that arrives while restic lists them.
+    arrives: Option<String>,
+    /// Another copy of the journal has the backup.
+    taken_over: bool,
+    /// Restic can list the ids and not say what they are.
+    undescribed: bool,
+    /// How often credentials were asked for, and what restic was.
+    brokered: usize,
+    restic: Vec<String>,
     closed: bool,
 }
 
@@ -368,14 +388,24 @@ impl solstone_core_backup_runtime::runner::ToolRunner for Opens {
         &self,
         request: &solstone_core_backup_runtime::runner::ToolRequest<'_>,
     ) -> std::io::Result<solstone_core_backup_runtime::runner::ToolOutput> {
-        let storage = self.0.lock().unwrap();
+        let mut storage = self.0.lock().unwrap();
         let ids = storage.named("snapshots/");
-        let (returncode, stdout) = match request.argv[0].to_str().unwrap() {
+        let command = request.argv[0].to_str().unwrap();
+        storage.restic.push(command.into());
+        if let Some(id) = storage.arrives.take() {
+            storage.keys.insert(format!("owner/snapshots/{id}"));
+        }
+        let (returncode, stdout) = match command {
             _ if storage.named("keys/").is_empty() => (12, String::new()),
             _ if !storage.keys.contains("owner/config") => (10, String::new()),
             "list" => (0, ids.join("\n")),
+            "snapshots" if storage.undescribed => (1, String::new()),
             "snapshots" => {
-                let backups = ids.iter().map(|id| {
+                let ids = ids.iter().filter(|id| id.len() == 64);
+                let backups = ids.map(|id| {
+                    if let Some(row) = storage.rows.get(id) {
+                        return row.clone();
+                    }
                     let mut backup =
                         json!({"id":id, "time":"2026-01-01T00:00:00Z", "paths":["/journal"]});
                     if storage.archive {
@@ -406,6 +436,7 @@ impl HostedStorage {
     /// The answer to one request, or `None` for one that fails.
     fn answer(&mut self, endpoint: &str, asked: &str, body: &str) -> Option<String> {
         if asked == "POST /backup/credentials HTTP/1.1" {
+            self.brokered += 1;
             return Some(
                 json!({"access_key_id":"fixture-key", "secret_access_key":"fixture-secret",
                     "session_token":"fixture-session", "endpoint":endpoint,
@@ -574,7 +605,8 @@ impl HostedBackup {
             storage.lock().unwrap().keys.insert(key);
         }
         let listener = journal.listener.take().unwrap();
-        let endpoint = format!("http://{}", listener.local_addr().unwrap());
+        let address = listener.local_addr().unwrap();
+        let endpoint = format!("http://{address}");
         let restic = solstone_core_backup_runtime::test_support::teardown_restic(
             &format!("s3:{endpoint}/bucket/owner/"),
             Opens(storage.clone()),
@@ -594,6 +626,13 @@ impl HostedBackup {
                 if std::mem::take(&mut storage.silent) {
                     continue;
                 }
+                if storage.taken_over && asked.contains("/backup/credentials") {
+                    let body = r#"{"error":"binding_superseded"}"#;
+                    let length = body.len();
+                    let head = "HTTP/1.1 401 Unauthorized\r\nConnection: close";
+                    write!(peer, "{head}\r\nContent-Length: {length}\r\n\r\n{body}").unwrap();
+                    continue;
+                }
                 drop(storage);
                 match answer {
                     Some(answer) => respond(&mut peer, answer.as_bytes()),
@@ -608,9 +647,91 @@ impl HostedBackup {
         Self {
             journal,
             storage,
-            _restic: restic,
+            address,
+            _restic: Some(restic),
             server: Some(server),
         }
+    }
+
+    /// Settings that say nothing of offload, and no record of it.
+    fn never_used() -> Self {
+        let backup = Self::never_offloaded();
+        backup.settings(|backup| drop(backup.remove("last_offload").unwrap()));
+        backup
+    }
+
+    fn settings(&self, change: impl FnOnce(&mut serde_json::Map<String, serde_json::Value>)) {
+        let config = self.journal.temp.path().join("config/journal.json");
+        let mut settings: serde_json::Value =
+            serde_json::from_slice(&fs::read(&config).unwrap()).unwrap();
+        change(settings["backup"].as_object_mut().unwrap());
+        fs::write(&config, settings.to_string()).unwrap();
+    }
+
+    /// One upload with a recording that is here, and a record that names it.
+    fn offloaded() -> Self {
+        let backup = Self::never_used();
+        fs::write(backup.journal.archive(true), b"abc").unwrap();
+        backup.holds_upload("b", 3);
+        backup
+    }
+
+    /// The turn-off goes on reaching the storage for as long as this is held.
+    fn without_restic(&mut self) -> impl Sized + use<> {
+        self._restic = None;
+        #[cfg(any(target_os = "linux", target_os = "macos"))]
+        {
+            solstone_core_backup_runtime::test_support::hold_loopback_address(self.address)
+        }
+        // The address resolves in this process there.
+        #[cfg(not(any(target_os = "linux", target_os = "macos")))]
+        {
+            self.address
+        }
+    }
+
+    fn without_keys(&self) {
+        self.settings(|backup| {
+            for key in ["daily_key", "recovery_key"] {
+                backup.remove(key).unwrap();
+            }
+        });
+    }
+
+    fn holds_upload(&self, id: &str, bytes: u64) {
+        let id = id.repeat(64);
+        let row = json!({
+            "id":id, "time":"2026-01-01T00:00:00Z", "tags":["solstone-archive"],
+            "paths":["/stage/clip.webm"],
+            "summary":{"total_files_processed":1, "total_bytes_processed":bytes},
+        });
+        let mut storage = self.storage();
+        storage.keys.insert(format!("owner/snapshots/{id}"));
+        storage.rows.insert(id, row);
+    }
+
+    /// The question it ends in, with nothing changed.
+    fn asks(&self, answer: Option<&str>) -> super::super::TeardownQuestion {
+        let (before, held) = (self.journal.effects(), self.storage().keys.clone());
+        let result = self.journal.run_with(answer);
+        assert!(result.refused_before_effects());
+        assert_eq!(self.journal.effects(), before);
+        assert_eq!(self.storage().keys, held);
+        let Some(TeardownRunRefusal::Question(question)) = result.refusal() else {
+            panic!("{:?}", super::super::held_reason(&result))
+        };
+        super::super::TeardownQuestion::clone(question)
+    }
+
+    fn finishes_with(&self, answer: Option<&str>) {
+        let result = self.journal.run_with(answer);
+        assert!(
+            matches!(result, OwnedTeardownOutcome::Finished(_)),
+            "{:?} {:?}",
+            result.phase(),
+            super::super::held_reason(&result)
+        );
+        assert!(self.storage().keys.is_empty());
     }
 
     fn storage(&self) -> std::sync::MutexGuard<'_, HostedStorage> {
@@ -726,13 +847,178 @@ fn a_missing_offload_record_is_checked_against_the_hosted_backup() {
     let backup = HostedBackup::never_offloaded();
     backup.storage().keys.remove("owner/config");
     backup.refused();
-    // Nor is a listing that fails, or that says there is more, an empty one.
+    // Nor is a listing that fails, or that may not be all of it, an empty one.
+    let unsaid = "<ListBucketResult></ListBucketResult>";
     let more = "<ListBucketResult><IsTruncated>true</IsTruncated><NextContinuationToken>more</NextContinuationToken></ListBucketResult>";
-    for odd in [None, Some(more)] {
+    let start = ("more".into(), "owner/".into());
+    backup.storage().pages.extend([start]);
+    for odd in [None, Some(unsaid), Some(more)] {
         backup.storage().odd_listing = Some(odd);
         backup.refused();
         assert!(backup.storage().odd_listing.is_none(), "it was asked");
     }
+}
+
+/// With no snapshot listed, a short record still takes a backup that was read.
+#[test]
+#[cfg(feature = "full-tests")]
+fn a_missing_offload_record_takes_more_than_an_empty_listing() {
+    for (case, refuses) in [
+        ("nothing opens it", false),
+        ("nothing opens it, and a file is left", true),
+        ("it opens and can't be described", true),
+        ("no restic", true),
+        ("no key", true),
+    ] {
+        println!("{case}");
+        let mut backup = HostedBackup::never_offloaded();
+        let mut loopback = None;
+        let snapshot = |key: &String| key.starts_with("owner/snapshots/");
+        backup.storage().keys.retain(|key| !snapshot(key));
+        match case {
+            "no restic" => loopback = Some(backup.without_restic()),
+            "no key" => backup.without_keys(),
+            "it opens and can't be described" => backup.storage().undescribed = true,
+            _ => assert!(backup.storage().keys.remove("owner/config")),
+        }
+        if case.ends_with("left") {
+            let left = "owner/snapshots/notes.txt".to_owned();
+            backup.storage().keys.insert(left);
+        }
+        if refuses {
+            backup.refused();
+        } else {
+            backup.finished();
+        }
+        drop(loopback);
+    }
+}
+
+/// What each kind of record makes of each thing a look can find.
+#[test]
+#[cfg(feature = "full-tests")]
+fn a_hosted_turn_off_goes_by_the_record_and_by_what_it_could_see() {
+    use solstone_core_backup_runtime::teardown::owned::RemoteTeardownPhase;
+    const REFUSES: &str = "offload_record_unavailable";
+    let short = HostedBackup::never_offloaded;
+    type Build = fn() -> HostedBackup;
+    let records: [(&str, Build); 3] = [
+        ("never", HostedBackup::never_used),
+        ("whole", HostedBackup::offloaded),
+        ("short", short),
+    ];
+    for (record, build) in records {
+        for look in ["ordinary", "unnamed", "names", "nothing", "taken over"] {
+            let case = format!("{record}, {look}");
+            println!("{case}");
+            let backup = build();
+            match look {
+                "unnamed" => backup.holds_upload("c", 5),
+                "names" => assert!(backup.storage().keys.remove("owner/config")),
+                "nothing" => backup.storage().odd_listing = Some(None),
+                "taken over" => backup.storage().taken_over = true,
+                _ => {}
+            }
+            let expected = match (record, look) {
+                (_, "ordinary") | ("never", "names" | "nothing") => "off",
+                ("short", _) => REFUSES,
+                (_, "unnamed") => "looked",
+                ("whole", "names") => "blind",
+                ("whole", "nothing") => "storage_unreached",
+                _ => "superseded",
+            };
+            match expected {
+                "off" => backup.finishes_with(None),
+                "looked" | "blind" => {
+                    let question = backup.asks(None);
+                    assert_eq!(question.looked, expected == "looked", "{case}");
+                    assert_eq!(backup.asks(Some("else")).code, question.code, "{case}");
+                    backup.finishes_with(Some(&question.code));
+                }
+                "superseded" => {
+                    let held = backup.storage().keys.clone();
+                    let result = backup.journal.run();
+                    assert!(
+                        matches!(result, OwnedTeardownOutcome::Finished(_)),
+                        "{case}"
+                    );
+                    let phase = result.remote().unwrap().phase();
+                    assert_eq!(phase, RemoteTeardownPhase::BindingSuperseded, "{case}");
+                    assert_eq!(backup.storage().keys, held, "{case}");
+                }
+                reason => {
+                    let (before, held) = (backup.journal.effects(), backup.storage().keys.clone());
+                    let result = backup.journal.run();
+                    assert_eq!(super::super::held_reason(&result), Some(reason), "{case}");
+                    assert!(result.refused_before_effects(), "{case}");
+                    assert_eq!(backup.journal.effects(), before, "{case}");
+                    assert_eq!(backup.storage().keys, held, "{case}");
+                }
+            }
+        }
+    }
+}
+
+/// An ordinary turn-off asks for credentials and lists the snapshots once more.
+#[test]
+#[cfg(feature = "full-tests")]
+fn an_ordinary_hosted_turn_off_looks_once() {
+    for backup in [HostedBackup::never_used(), HostedBackup::offloaded()] {
+        backup.finishes_with(None);
+        let storage = backup.storage();
+        assert_eq!(
+            (storage.brokered, &storage.restic[..]),
+            (2, &["snapshots".into()][..])
+        );
+    }
+}
+
+/// A delete that an older version cut short can leave a backup nothing opens,
+/// with more snapshots than one page lists.
+#[test]
+#[cfg(feature = "full-tests")]
+fn a_hosted_backup_that_cannot_be_opened_is_asked_about_and_can_go() {
+    for missing in ["config", "restic", "keys"] {
+        println!("{missing}");
+        let mut backup = HostedBackup::offloaded();
+        let mut loopback = None;
+        for number in 0..1500 {
+            let key = format!("owner/snapshots/{number:064x}");
+            backup.storage().keys.insert(key);
+        }
+        match missing {
+            "config" => assert!(backup.storage().keys.remove("owner/config")),
+            "restic" => loopback = Some(backup.without_restic()),
+            _ => backup.without_keys(),
+        }
+        // A recording the owner deleted isn't one that is only in the backup.
+        let recording = backup.journal.archive(true);
+        fs::remove_file(&recording).unwrap();
+        fs::write(recording.with_file_name("tombstone.json"), "{}").unwrap();
+        let question = backup.asks(None);
+        assert!(!question.looked, "{missing}");
+        assert_eq!(backup.asks(None).code, question.code, "{missing}");
+        backup.finishes_with(Some(&question.code));
+        drop(loopback);
+    }
+}
+
+#[test]
+#[cfg(feature = "full-tests")]
+fn a_hosted_delete_takes_only_what_was_looked_at() {
+    let backup = HostedBackup::offloaded();
+    backup.storage().arrives = Some("d".repeat(64));
+    assert_eq!(backup.stopped("backup_changed"), [0; 4]);
+    assert_eq!(deletes(&backup.storage().asked), 0);
+    backup.holds_upload("d", 9);
+    let question = backup.asks(None);
+    assert_eq!((question.copies.count, question.copies.bytes), (1, Some(9)));
+    // Restic passes over a file whose name isn't an id, and it goes with the rest.
+    backup
+        .storage()
+        .keys
+        .insert("owner/snapshots/notes.txt".into());
+    backup.finishes_with(Some(&question.code));
 }
 
 #[test]
@@ -907,7 +1193,7 @@ fn a_hosted_delete_looks_at_the_journal_again_before_each_step() {
     // The file's record appears while the last page is listed, or while a
     // delete or an abort is answered: the step after it is never asked for.
     for (at, reason, sent, left) in [
-        (nth(list, 3), "storage_unreached", [0, 0, 0, 0], 2503),
+        (nth(list, 3), "backup_changed", [0, 0, 0, 0], 2503),
         (nth(delete, 1), "teardown_partial", [1, 1, 0, 0], 2501),
         (nth(delete, 6), "teardown_partial", [6, 6, 0, 0], 3),
         (nth(abort, 1), "teardown_partial", [6, 6, 1, 1], 2),
@@ -956,6 +1242,7 @@ fn owner_configured_destination_is_refused_after_admission_without_effects() {
         Arc::new(TestClock(AtomicI64::new(1_700_000_000))),
         ArchiveCancellation::new(),
         "fixture",
+        None,
     );
     assert_eq!(result.phase(), TeardownRunPhase::Admission);
     assert!(matches!(
@@ -980,6 +1267,7 @@ fn operated_destination_without_a_binding_is_not_called_unsupported() {
         Arc::new(TestClock(AtomicI64::new(1_700_000_000))),
         ArchiveCancellation::new(),
         "fixture",
+        None,
     );
     assert!(!matches!(
         result.refusal(),
@@ -1085,13 +1373,13 @@ fn owned_teardown_boundaries(case: &str) {
     let server_case = case.clone();
     let expected = if ["late_binding", "expiry", "backward", "cancel_post"].contains(&case.as_str())
     {
-        3
+        5
     } else if case == "superseded" {
-        1
+        2
     } else if ["late_catalog", "cancel_body", "oversize_body"].contains(&case.as_str()) {
-        4
+        6
     } else {
-        7
+        9
     };
     let server = std::thread::spawn(move || {
         for step in 0..expected {
@@ -1107,16 +1395,19 @@ fn owned_teardown_boundaries(case: &str) {
                 }
             };
             let (head, body) = request(&mut peer);
+            // The look asks for its own credentials, and then the delete does.
+            let credentials = step == 0 || step == 2 || server_case == "superseded";
             let expected_line = match step {
-                0 => "POST /backup/credentials HTTP/1.1",
-                1 | 5 => "GET /bucket?list-type=2&prefix=owner%2F%26%2F HTTP/1.1",
-                2 => "POST /bucket?delete= HTTP/1.1",
-                3 | 6 => "GET /bucket?prefix=owner%2F%26%2F&uploads= HTTP/1.1",
-                4 => "DELETE /bucket/owner/%26/part?uploadId=up%26id HTTP/1.1",
+                _ if credentials => "POST /backup/credentials HTTP/1.1",
+                1 => "GET /bucket?list-type=2&prefix=owner%2F%26%2Fsnapshots%2F HTTP/1.1",
+                3 | 7 => "GET /bucket?list-type=2&prefix=owner%2F%26%2F HTTP/1.1",
+                4 => "POST /bucket?delete= HTTP/1.1",
+                5 | 8 => "GET /bucket?prefix=owner%2F%26%2F&uploads= HTTP/1.1",
+                6 => "DELETE /bucket/owner/%26/part?uploadId=up%26id HTTP/1.1",
                 _ => unreachable!(),
             };
             assert_eq!(head.lines().next(), Some(expected_line));
-            if step == 0 {
+            if credentials {
                 assert_eq!(
                     serde_json::from_slice::<serde_json::Value>(&body).unwrap(),
                     json!({"scope":"maintenance"})
@@ -1142,8 +1433,9 @@ fn owned_teardown_boundaries(case: &str) {
                         .starts_with("authorization: aws4-hmac-sha256 ")
                 }));
                 match step {
-                    1=>respond(&mut peer,b"<ListBucketResult><Prefix>owner/&amp;/</Prefix><Contents><Key>owner/&amp;/one&amp;two</Key></Contents><IsTruncated>false</IsTruncated></ListBucketResult>"),
-                    2=> {
+                    1=>respond(&mut peer,b"<ListBucketResult><IsTruncated>false</IsTruncated></ListBucketResult>"),
+                    3=>respond(&mut peer,b"<ListBucketResult><Prefix>owner/&amp;/</Prefix><Contents><Key>owner/&amp;/one&amp;two</Key></Contents><IsTruncated>false</IsTruncated></ListBucketResult>"),
+                    4=> {
                         assert_eq!(body,b"<Delete><Object><Key>owner/&amp;/one&amp;two</Key></Object></Delete>");
                         match server_case.as_str() {
                             "late_catalog"=>fs::write(&catalog,b"{torn\n").unwrap(),
@@ -1161,23 +1453,23 @@ fn owned_teardown_boundaries(case: &str) {
                         }
                         respond(&mut peer,b"<DeleteResult><Deleted><Key>owner/&amp;/one&amp;two</Key></Deleted></DeleteResult>");
                     },
-                    3 if server_case=="cancel_body"=>{
+                    5 if server_case=="cancel_body"=>{
                         peer.write_all(b"HTTP/1.1 200 OK\r\nContent-Length: 500\r\n\r\nx").unwrap();
                         server_cancel.cancel();
                     },
-                    3 if server_case=="oversize_body"=>{
+                    5 if server_case=="oversize_body"=>{
                         let length=4*1024*1024+1;
                         write!(peer,"HTTP/1.1 200 OK\r\nContent-Length: {length}\r\n\r\n").unwrap();
                         let _=peer.write_all(&vec![b'x';length]);
                     },
-                    3=>respond(&mut peer,b"<ListMultipartUploadsResult><Prefix>owner/&amp;/</Prefix><Upload><Key>owner/&amp;/part</Key><UploadId>up&amp;id</UploadId></Upload><IsTruncated>false</IsTruncated></ListMultipartUploadsResult>"),
-                    4=>{assert!(body.is_empty());respond(&mut peer,b"");},
-                    5=>respond(&mut peer,b"<ListBucketResult><IsTruncated>false</IsTruncated></ListBucketResult>"),
-                    6=>respond(&mut peer,b"<ListMultipartUploadsResult><IsTruncated>false</IsTruncated></ListMultipartUploadsResult>"),
+                    5=>respond(&mut peer,b"<ListMultipartUploadsResult><Prefix>owner/&amp;/</Prefix><Upload><Key>owner/&amp;/part</Key><UploadId>up&amp;id</UploadId></Upload><IsTruncated>false</IsTruncated></ListMultipartUploadsResult>"),
+                    6=>{assert!(body.is_empty());respond(&mut peer,b"");},
+                    7=>respond(&mut peer,b"<ListBucketResult><IsTruncated>false</IsTruncated></ListBucketResult>"),
+                    8=>respond(&mut peer,b"<ListMultipartUploadsResult><IsTruncated>false</IsTruncated></ListMultipartUploadsResult>"),
                     _=>unreachable!(),
                 }
             }
-            if step == 3 && ["cancel_body", "oversize_body"].contains(&server_case.as_str()) {
+            if step == 5 && ["cancel_body", "oversize_body"].contains(&server_case.as_str()) {
                 closed(&mut peer);
             }
         }
@@ -1195,7 +1487,12 @@ fn owned_teardown_boundaries(case: &str) {
     PANIC_AT.with(|slot| slot.set(cut));
     // This installed fixture drives the coordinator directly with the actual owned
     // DNS member. Its writers use the actual protocols.
-    let result = execute(temp.path(), Outside::new(clock, cancellation), "fixture");
+    let result = execute(
+        temp.path(),
+        Outside::new(clock, cancellation),
+        "fixture",
+        None,
+    );
     assert_eq!(server.join().unwrap(), expected);
     let remote = result.remote().unwrap();
     assert_eq!(remote.delete_attempts(), u64::from(case != "superseded"));
@@ -1306,6 +1603,7 @@ fn desktop_run_owned_teardown_refusal_does_not_create_recovery_file() {
         Arc::new(TestClock(AtomicI64::new(1_700_000_000))),
         ArchiveCancellation::new(),
         "fixture",
+        None,
     );
     assert_eq!(result.phase(), TeardownRunPhase::Admission);
     assert!(result.refused_before_effects());

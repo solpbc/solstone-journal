@@ -194,10 +194,12 @@ fn execute(
 ) -> Result<(), TeardownRunRefusal> {
     root.revalidate_canonical_binding()
         .map_err(TeardownRunRefusal::Root)?;
-    outside.operation = Some(
+    let mut operation =
         TeardownOperation::new(outside._clock.clone(), outside.cancellation.clone())
-            .map_err(TeardownRunRefusal::Budget)?,
-    );
+            .map_err(TeardownRunRefusal::Budget)?;
+    // The phone can't look into its backup first. Its own checks decide.
+    operation.may_take(solstone_core_backup_runtime::teardown::owned::Take::Everything);
+    outside.operation = Some(operation);
     let lease = TeardownLease::try_acquire(root.clone()).map_err(|e| {
         TeardownRunRefusal::Admission(match e {
             solstone_core_journal_io::activity::ActivityAdmissionError::Busy => {

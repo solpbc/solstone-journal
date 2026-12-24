@@ -1,0 +1,21 @@
+{
+  "description": "Button that says yes to that question. facet is the facet's name.",
+  "context": "Journal window, status view, a folder the journal made itself. Button that says yes to that question. facet is the facet's name.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [
+    {
+      "name": "facet",
+      "type": "string"
+    }
+  ],
+  "format_intent": "text",
+  "source_revision": "1b36285cf001b4222b5a25a0ca960dd362d7544737eeac82e0326ead51f31ead",
+  "max_length": 40,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

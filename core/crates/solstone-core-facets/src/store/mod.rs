@@ -48,7 +48,10 @@ pub use activity_media::{
     apply_activity_media_cluster_checked, move_activity_media_link, remove_activity_media_link,
     restore_activity_media_link, scrub_erased_media_coords,
 };
-pub use activity_records::{FilingDay, FilingError, move_unfiled_activities};
+pub use activity_records::{
+    ChosenActivities, FilingDay, FilingError, FilingFacet, UnfiledActivities, UnfiledActivity,
+    move_unfiled_activities, unfiled_activities,
+};
 
 pub use activity_records::{
     ActivityRecord, ActivityRecordStoreError, AppendOutcome, BODY_RECORD_SOURCE,

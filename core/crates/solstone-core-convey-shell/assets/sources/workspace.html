@@ -20,13 +20,9 @@
 <!-- view-contract -->
 <style>
   .sources-page {
-    max-width: 1200px;
-    margin: 0 auto;
-    padding: 1.5rem 2rem 2rem;
     display: flex;
     flex-direction: column;
     gap: 1rem;
-    color: var(--ink);
   }
   .sources-page .sr-only {
     position: absolute;
@@ -613,11 +609,6 @@
   }
   .ss-detail-head h1 {
     margin: 0;
-    font-family: var(--font-display);
-    font-size: 1.5rem;
-    font-weight: 700;
-    line-height: 1.2;
-    color: var(--ink);
   }
   .ss-detail-lede {
     margin: 0;
@@ -2374,7 +2365,6 @@
     flex-wrap: wrap;
   }
   @media (max-width: 768px) {
-    .sources-page { padding: 1rem; }
     .sources-waiting, .sources-devices-band, .sources-folders, .sources-syncs, .sources-discovery, .sources-detail-card { padding: 16px; }
     .sources-device-grid, .sources-discovery-grid { grid-template-columns: 1fr; }
     .sources-discovery-card-top { flex-wrap: wrap; }
@@ -2515,7 +2505,7 @@
   .bsky-widen-panel { padding: 12px; }
 }
 </style>
-<main id="sources-root" class="sources-page" tabindex="-1"></main>
+<main id="sources-root" class="page-frame sources-page" tabindex="-1"></main>
 <script src="/static/device_card.js"></script>
 <script src="/app/sources/static/selective_sync_frame.js"></script>
 <script src="/app/sources/static/email_source.js" data-route-prefix="/app/sources/email"></script>

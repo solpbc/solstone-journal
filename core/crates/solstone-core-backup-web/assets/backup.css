@@ -1,13 +1,8 @@
 /* SPDX-License-Identifier: AGPL-3.0-only */
 /* Copyright (c) 2026 sol pbc */
 
-.backup-shell {
-  max-width: 760px;
-  margin: 1rem auto;
-  padding: 1.5rem;
-  background: var(--panel);
-  border: 1px solid var(--hairline);
-  border-radius: var(--radius, 14px);
+:where(.backup-shell) p {
+  max-width: 42rem;
 }
 
 .backup-header {
@@ -20,8 +15,6 @@
 
 .backup-header h1 {
   margin: 0.35rem 0 0;
-  font-size: 1.65rem;
-  line-height: 1.2;
 }
 
 .backup-general-status {
@@ -723,11 +716,6 @@
 }
 
 @media (max-width: 768px) {
-  .backup-shell,
-  [data-backup-root] {
-    padding-bottom: 3rem;
-  }
-
   .backup-recovery-grid {
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
@@ -744,13 +732,6 @@
 
   .backup-modes {
     grid-template-columns: 1fr;
-  }
-}
-
-@media (max-width: 700px) {
-  .backup-shell,
-  [data-backup-root] {
-    padding-left: 1rem;
   }
 }
 

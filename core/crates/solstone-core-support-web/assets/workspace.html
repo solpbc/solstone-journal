@@ -2,10 +2,7 @@
 <!-- Copyright (c) 2026 sol pbc -->
 <!-- view-contract -->
 <style>
-    .support-workspace { padding: clamp(1.5rem, 5vw, 4rem); }
-    .support-page { box-sizing: border-box; max-width: 42rem; margin: 0 auto; padding: clamp(1.25rem, 4vw, 2rem); background: var(--paper); border: 1px solid var(--hairline); border-radius: 12px; }
-    .support-page h1 { font-family: var(--font-display); font-weight: var(--weight-display); font-size: clamp(1.8rem, 4vw, 2.4rem); line-height: 1.2; margin: 0 0 .75rem; color: var(--ink); }
-    .support-page p { margin: 0 0 .85rem; line-height: 1.6; color: var(--ink-soft); }
+    .support-page p { max-width: 42rem; margin: 0 0 .85rem; line-height: 1.6; color: var(--ink-soft); }
     .support-page .actions { display: flex; flex-wrap: wrap; align-items: center; gap: .75rem 1.25rem; margin-top: 1.5rem; }
     .support-page button { display: inline-flex; align-items: center; justify-content: center; min-height: 44px; padding: .65rem 1.2rem; background: var(--orange); color: var(--ink-on-brand); border: 1px solid var(--orange); border-radius: var(--radius-sm, 8px); font: inherit; font-weight: 600; cursor: pointer; transition: background .15s, border-color .15s; }
     .support-page button:hover { background: var(--orange-ink); border-color: var(--orange-ink); }
@@ -13,15 +10,13 @@
     .support-page a { display: inline-flex; align-items: center; min-height: 44px; color: var(--orange-text-aa); font-weight: 600; text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: .18em; }
     .support-page a:hover { text-decoration-thickness: 2px; }
   </style>
-<div class="support-workspace">
-  <section class="support-page">
-    <h1>{{journal.window.view.support.label}}</h1>
+<div class="page-frame support-page">
+    <h1 class="page-title">{{journal.window.view.support.label}}</h1>
     <p>{{journal.window.support.report.review.disclosure}}</p>
     <p>{{journal.window.support.report.automatic.disclosure}}</p>
     <div class="actions">
       <button type="button" id="make-report">{{journal.window.support.report.open}}</button>
       <a href="https://services.solstone.app/support" target="_blank" rel="noopener noreferrer">{{journal.window.support.requests.link}}</a>
     </div>
-  </section>
   <script src="/app/support/static/support.js"></script>
 </div>
