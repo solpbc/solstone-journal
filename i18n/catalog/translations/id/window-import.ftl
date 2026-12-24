@@ -679,10 +679,10 @@ journal.window.body.workout.strava.additional.count = { $quantity ->
 journal.window.body.workout.strava.figures = angka dari Strava: { $figures }
 
 journal.window.body.workout.trash.recovers.until.when = { $when ->
-    [today] dihapus permanen hari ini kecuali Anda pulihkan.
-    [tomorrow] dihapus permanen besok kecuali Anda pulihkan.
-   *[date] dihapus permanen pada { $erase_day } kecuali Anda pulihkan.
-}
+        [today] dihapus permanen hari ini kecuali Anda memulihkannya.
+        [tomorrow] dihapus permanen besok kecuali Anda memulihkannya.
+       *[date] dihapus permanen pada { $erase_day } kecuali Anda memulihkannya.
+    }
 
 journal.window.import.accessible.label.notebook = buku catatan
 
@@ -702,15 +702,15 @@ journal.window.import.apple.words.keeps.running.this.keeps.running.if.you.close 
 
 journal.window.import.apple.words.reading.reading.your.export = membaca ekspor Anda…
 
-journal.window.import.body.facet.apple.ask.make.body = buat faset tubuh untuk olahraga, tidur, dan data tubuh lainnya?
+journal.window.import.body.facet.apple.ask.make.body = buat faset data tubuh untuk olahraga, tidur, dan data tubuh lainnya?
 
 journal.window.import.body.facet.apple.ask.named = kelompokkan olahraga, tidur, dan data tubuh lainnya di faset yang Anda namai { $facet_name }?
 
-journal.window.import.body.facet.apple.ask.unmute = faset tubuh Anda dijeda. aktifkan lagi untuk olahraga, tidur, dan data tubuh lainnya?
+journal.window.import.body.facet.apple.ask.unmute = faset data tubuh Anda sedang dijeda. aktifkan lagi untuk olahraga, tidur, dan data tubuh lainnya?
 
 journal.window.import.body.facet.apple.files.named = tindakan ini mengelompokkan semua isi ekspor ini di { $facet_name }, termasuk yang sudah tercantum di tampilan aktivitas. pratinjau menyebutkan jumlah maksimal yang dapat dipindahkan.
 
-journal.window.import.body.facet.apple.no.means = jika Anda memilih tidak, olahraga dan tidur baru tidak dicantumkan di tampilan aktivitas, dan agen yang dibatasi ke beberapa faset tidak akan melihatnya. pencarian dan tampilan data tubuh tetap menampilkannya.
+journal.window.import.body.facet.apple.no.means = jika Anda menjawab tidak, olahraga dan tidur baru tidak dicantumkan di tampilan aktivitas, dan agen yang dibatasi ke beberapa faset tidak akan melihatnya. pencarian dan tampilan data tubuh tetap menampilkannya.
 
 journal.window.import.body.facet.apple.none.hint = olahraga dan tidur baru dalam impor ini tidak dicantumkan di tampilan aktivitas, dan agen yang dibatasi ke beberapa faset tidak akan melihatnya. pencarian dan tampilan data tubuh tetap menampilkannya.
 
@@ -728,7 +728,7 @@ journal.window.import.body.facet.shared.heading = faset
 
 journal.window.import.body.facet.shared.no = tidak
 
-journal.window.import.body.facet.shared.no.means = jika Anda memilih tidak, olahraga baru tidak dicantumkan di tampilan aktivitas, tidak ada orang atau hal yang diambil darinya, dan agen yang dibatasi ke beberapa faset tidak akan melihatnya. pencarian dan tampilan data tubuh tetap menampilkannya.
+journal.window.import.body.facet.shared.no.means = jika Anda menjawab tidak, olahraga baru tidak dicantumkan di tampilan aktivitas, tidak ada orang atau hal yang diambil darinya, dan agen yang dibatasi ke beberapa faset tidak akan melihatnya. pencarian dan tampilan data tubuh tetap menampilkannya.
 
 journal.window.import.body.facet.shared.none.hint = olahraga baru dalam impor ini tidak dicantumkan di tampilan aktivitas, tidak ada orang atau hal yang diambil darinya, dan agen yang dibatasi ke beberapa faset tidak akan melihatnya. pencarian dan tampilan data tubuh tetap menampilkannya.
 
@@ -824,7 +824,7 @@ journal.window.import.bulk.keep.file = simpan salinan file ini
 
 journal.window.import.bulk.keep.zip = simpan salinan seluruh { $slot1 }
 
-journal.window.import.bulk.paused = pemrosesan hari yang lebih lama dijeda. hari-hari tersebut menunggu sampai Anda melanjutkannya.
+journal.window.import.bulk.paused = pemrosesan hari-hari sebelumnya dijeda. hari-hari tersebut menunggu sampai Anda melanjutkannya.
 
 journal.window.import.bulk.thoughts.zero = 0 pemikiran
 
@@ -1173,7 +1173,7 @@ journal.window.import.detail.failed.lead.timeout = impor ini melewati batas wakt
 journal.window.import.detail.heading.timestamp = impor: { $date } · { $clock_time }
 
 journal.window.import.detail.merge.body.days.hidden = { $quantity ->
-   *[other] { $count } hari data tubuh disembunyikan di arsip, sehingga disembunyikan juga di jurnal ini.
+   *[other] { $count } hari data tubuh disembunyikan di arsip, jadi juga disembunyikan di jurnal ini.
 }
 
 journal.window.import.detail.merge.clock.hours = { $quantity ->
@@ -1312,7 +1312,7 @@ journal.window.import.drop.review.cta = tinjau sebelum mengimpor
 
 journal.window.import.drop.subtitle = Day One, Google Takeout, ChatGPT, PDF, audio, atau gambar. jurnal Anda mengenali jenisnya.
 
-journal.window.import.drop.sync.prompt.ics.body = Anda dapat memasukkan acara kalender secara terus-menerus dari aplikasi solstone di iPhone, iPad, atau Android, atau mengimpor file ini sekali.
+journal.window.import.drop.sync.prompt.ics.body = Anda dapat memasukkan acara kalender secara terus-menerus dari aplikasi solstone di iphone, ipad, atau android, atau mengimpor file ini sekali.
 
 journal.window.import.drop.sync.prompt.ics.heading = masukkan acara kalender secara terus-menerus, atau impor file ini sekali?
 
@@ -1350,13 +1350,13 @@ journal.window.import.guide.apple.health.line13 = impor ini membaca olahraga, ti
 
 journal.window.import.guide.apple.health.line15 = mengimpor ekspor yang sama lagi hanya mengembalikan apa yang Anda hapus, dan ekspor yang lebih baru juga menambahkan yang baru. hari yang Anda sembunyikan di tampilan data tubuh tetap tersembunyi.
 
-journal.window.import.guide.apple.health.line3.v2 = di iPhone Anda, buka app **Kesehatan**
+journal.window.import.guide.apple.health.line3.v2 = di iphone Anda, buka app **Kesehatan**
 
 journal.window.import.guide.apple.health.line4.v2 = ketuk **Rangkuman**, lalu foto atau inisial Anda di kanan atas
 
 journal.window.import.guide.apple.health.line5.v2 = ketuk **Ekspor Semua Data Kesehatan**, lalu **Ekspor**. riwayat yang panjang dapat memakan waktu cukup lama, jadi biarkan aplikasi tetap terbuka sampai selesai
 
-journal.window.import.guide.apple.health.line6 = kirim { $slot1 } ke perangkat yang Anda gunakan untuk mengunggah. { $slot2 } ke Mac, atau menyimpannya di File dan menyalinnya, keduanya dapat dilakukan
+journal.window.import.guide.apple.health.line6 = kirim { $slot1 } ke perangkat yang Anda gunakan untuk mengunggah. { $slot2 } ke mac, atau menyimpannya di File dan menyalinnya, keduanya dapat dilakukan
 
 journal.window.import.guide.apple.health.line7 = unggah di sini
 
@@ -1366,15 +1366,15 @@ journal.window.import.guide.apple.journal.line1 = dapatkan ekspor { $slot1 } And
 
 journal.window.import.guide.apple.journal.line11 = mengimpor ekspor yang sama lagi melewati entri, foto, dan rekaman yang sudah ada di sini, dan ekspor yang lebih baru menambahkan yang berubah atau baru. file ekspornya sendiri tidak disimpan setelah impor.
 
-journal.window.import.guide.apple.journal.line3.v2 = di iPhone atau iPad Anda, buka **Pengaturan**, ketuk **App**, ketuk **Jurnal**, lalu ketuk **Ekspor Semua Entri Jurnal** dan simpan folder { $slot1 } ke **File**.
+journal.window.import.guide.apple.journal.line3.v2 = di iphone atau ipad Anda, buka **Pengaturan**, ketuk **App**, ketuk **Jurnal**, lalu ketuk **Ekspor Semua Entri Jurnal** dan simpan folder { $slot1 } ke **File**.
 
-journal.window.import.guide.apple.journal.line4.v2 = di Mac Anda, buka **Jurnal**, pilih **File > Ekspor**, dan simpan folder { $slot1 }.
+journal.window.import.guide.apple.journal.line4.v2 = di mac Anda, buka **Jurnal**, pilih **File > Ekspor**, dan simpan folder { $slot1 }.
 
-journal.window.import.guide.apple.journal.line5 = kompres folder { $slot1 } menjadi .zip untuk diunggah di sini, atau impor folder tersebut melalui aplikasi solstone di iPhone, iPad, atau Mac Anda.
+journal.window.import.guide.apple.journal.line5 = kompres folder { $slot1 } menjadi .zip untuk diunggah di sini, atau impor folder tersebut melalui aplikasi solstone di iphone, ipad, atau mac Anda.
 
 journal.window.import.guide.apple.journal.line7 = sebelum mengimpor
 
-journal.window.import.guide.apple.journal.line9 = impor ini membaca entri, pertanyaan, suasana hati, tempat, kartu olahraga, foto, dan rekaman suara Anda. rekaman suara ditranskripsi di latar belakang. untuk menyertakan foto HEIC, impor folder melalui aplikasi solstone di iPhone, iPad, atau Mac Anda, yang mengonversinya ke JPEG sebelum masuk ke jurnal Anda. mengunggah .zip secara langsung melewati foto HEIC dan memberi tahu Anda berapa banyak yang tidak disertakan.
+journal.window.import.guide.apple.journal.line9 = impor ini membaca entri, pertanyaan, suasana hati, tempat, kartu olahraga, foto, dan rekaman suara Anda. rekaman suara ditranskripsi di latar belakang. untuk menyertakan foto HEIC, impor folder melalui aplikasi solstone di iphone, ipad, atau mac Anda, yang mengonversinya ke JPEG sebelum masuk ke jurnal Anda. mengunggah .zip secara langsung melewati foto HEIC dan memberi tahu Anda berapa banyak yang tidak disertakan.
 
 journal.window.import.guide.chatgpt.line1 = ekspor riwayat { $slot1 } Anda
 
@@ -1584,7 +1584,7 @@ journal.window.import.handoff.health.unavailable = tidak dapat membuka ekspor in
 
 journal.window.import.handoff.notebook = nama buku catatan (opsional)
 
-journal.window.import.handoff.origin.android = dari aplikasi solstone untuk Android
+journal.window.import.handoff.origin.android = dari aplikasi solstone untuk android
 
 journal.window.import.handoff.origin.browser = dari browser Anda
 
@@ -1592,15 +1592,15 @@ journal.window.import.handoff.origin.cli = dari baris perintah
 
 journal.window.import.handoff.origin.desktop = dari komputer
 
-journal.window.import.handoff.origin.ios = dari aplikasi solstone untuk iPhone dan iPad
+journal.window.import.handoff.origin.ios = dari aplikasi solstone untuk iphone dan ipad
 
-journal.window.import.handoff.origin.linux = dari aplikasi solstone untuk Linux
+journal.window.import.handoff.origin.linux = dari aplikasi solstone untuk linux
 
-journal.window.import.handoff.origin.macos = dari aplikasi solstone untuk Mac
+journal.window.import.handoff.origin.macos = dari aplikasi solstone untuk mac
 
 journal.window.import.handoff.origin.mobile = dari perangkat seluler
 
-journal.window.import.handoff.origin.windows = dari aplikasi solstone untuk Windows
+journal.window.import.handoff.origin.windows = dari aplikasi solstone untuk windows
 
 journal.window.import.handoff.refused = aplikasi tidak dapat menambahkan file ini. coba lagi.
 
@@ -2129,16 +2129,16 @@ journal.window.import.removal.items.workout.span = { $quantity ->
 }
 
 journal.window.import.removal.receipt.erase.when.many = { $when ->
-    [today] dihapus permanen hari ini kecuali Anda pulihkan.
-    [tomorrow] dihapus permanen besok kecuali Anda pulihkan.
-   *[date] dihapus permanen pada { $erase_day } kecuali Anda pulihkan.
-}
+        [today] dihapus permanen hari ini kecuali Anda memulihkannya.
+        [tomorrow] dihapus permanen besok kecuali Anda memulihkannya.
+       *[date] dihapus permanen pada { $erase_day } kecuali Anda memulihkannya.
+    }
 
 journal.window.import.removal.receipt.erase.when.one = { $when ->
-    [today] dihapus permanen hari ini kecuali Anda pulihkan.
-    [tomorrow] dihapus permanen besok kecuali Anda pulihkan.
-   *[date] dihapus permanen pada { $erase_day } kecuali Anda pulihkan.
-}
+        [today] dihapus permanen hari ini kecuali Anda memulihkannya.
+        [tomorrow] dihapus permanen besok kecuali Anda memulihkannya.
+       *[date] dihapus permanen pada { $erase_day } kecuali Anda memulihkannya.
+    }
 
 journal.window.import.removal.receipt.erased.import = impor dihapus permanen dari jurnal Anda
 
@@ -2233,7 +2233,7 @@ journal.window.import.removal.waiting.one.import = { $quantity ->
 journal.window.import.response.apple.insufficient.space = impor ini perlu sekitar{ $slot1 }{ $need }{ $slot2 }ruang kosong, dan disk ini memiliki{ $slot3 }{ $free }{ $slot4 }ruang kosong, menurut laporan sistem. kosongkan sekitar{ $slot5 }{ $difference }, lalu mulai impor.
 
 journal.window.import.response.apple.journal.heic.skipped = { $quantity ->
-   *[other] { $count } foto HEIC tidak disertakan. impor folder melalui aplikasi solstone di iPhone, iPad, atau Mac Anda untuk menyertakan foto HEIC.
+   *[other] { $count } foto HEIC tidak disertakan. impor folder melalui aplikasi solstone di iphone, ipad, atau mac Anda untuk menyertakan foto HEIC.
 }
 
 journal.window.import.response.error.a.required.field.is.missing = ada kolom wajib yang belum diisi.
@@ -2424,13 +2424,13 @@ journal.window.import.source.apple.health.description = impor olahraga, tidur, d
 
 journal.window.import.source.apple.health.name = { $slot1 }
 
-journal.window.import.source.apple.health.upload.prompt = unggah export.zip dari app Kesehatan di iPhone Anda
+journal.window.import.source.apple.health.upload.prompt = unggah export.zip dari app Kesehatan di iphone Anda
 
 journal.window.import.source.apple.journal.description = masukkan entri, foto, dan rekaman suara dari ekspor { $slot1 }
 
 journal.window.import.source.apple.journal.name = { $slot1 }
 
-journal.window.import.source.apple.journal.upload.prompt = unggah { $slot1 } dari iPhone, iPad, atau Mac Anda
+journal.window.import.source.apple.journal.upload.prompt = unggah { $slot1 } dari iphone, ipad, atau mac Anda
 
 journal.window.import.source.apple.notes.name = { $slot1 }
 
@@ -2842,7 +2842,7 @@ journal.window.import.takeoutphotos.back = kembali ke impor
 
 journal.window.import.takeoutphotos.cancelled.heading = impor dibatalkan
 
-journal.window.import.takeoutphotos.cancelled.nomore = tidak ada foto lagi yang akan masuk. ekspor Anda tetap di tempatnya.
+journal.window.import.takeoutphotos.cancelled.nomore = tidak ada lagi foto yang akan masuk. ekspor Anda tetap di tempatnya.
 
 journal.window.import.takeoutphotos.cancelled.none = tidak ada yang ditambahkan ke jurnal Anda. ekspor Anda tetap di tempatnya.
 
@@ -2872,7 +2872,7 @@ journal.window.import.takeoutphotos.idle.heading = tidak ada foto Google Takeout
 
 journal.window.import.takeoutphotos.leftout.ambiguous = tanggal atau kecocokan tidak jelas
 
-journal.window.import.takeoutphotos.leftout.busymoments = foto tambahan di momen sibuk
+journal.window.import.takeoutphotos.leftout.busymoments = bidikan tambahan pada momen ramai
 
 journal.window.import.takeoutphotos.leftout.footer = tidak ada konten foto yang disimpan untuk apa pun yang tidak disertakan. ekspor Anda tidak tersentuh.
 
@@ -2880,7 +2880,7 @@ journal.window.import.takeoutphotos.leftout.localdups = salinan duplikat dalam e
 
 journal.window.import.takeoutphotos.leftout.localdupsnote = salinan tambahan di dalam ekspor digabung secara lokal
 
-journal.window.import.takeoutphotos.leftout.neardups = hampir duplikat
+journal.window.import.takeoutphotos.leftout.neardups = foto yang nyaris sama
 
 journal.window.import.takeoutphotos.leftout.noise = foto lain yang tidak disertakan
 
@@ -2894,7 +2894,7 @@ journal.window.import.takeoutphotos.leftout.screenshots = tangkapan layar
 
 journal.window.import.takeoutphotos.leftout.shared = foto yang dibagikan
 
-journal.window.import.takeoutphotos.leftout.sharednote = foto yang dibagikan atau foto pasangan yang tidak Anda jadikan favorit
+journal.window.import.takeoutphotos.leftout.sharednote = foto yang dibagikan atau foto dari pasangan berbagi yang tidak Anda jadikan favorit
 
 journal.window.import.takeoutphotos.leftout.trigger = { $quantity ->
    *[other] { $display } item tidak disertakan
@@ -2984,7 +2984,7 @@ journal.window.import.takeoutphotos.units.days = { $quantity ->
    *[other] { $display } hari
 }
 
-journal.window.import.takeoutphotos.units.gloss = setiap foto baru dijelaskan sekali agar Anda dapat mencarinya. saat jurnal Anda menemukan salinan yang persis sama yang sudah ada, jurnal mengaitkannya saat tiba tanpa menambahkan salinan lain. hari-hari yang lebih lama diproses mulai dari yang paling baru, setelah hari-hari terkini. ekspor Anda tetap di tempatnya sebagai salinan utama.
+journal.window.import.takeoutphotos.units.gloss = setiap foto baru dijelaskan sekali agar Anda dapat mencarinya. saat jurnal Anda menemukan salinan yang persis sama yang sudah ada, jurnal mengaitkannya saat tiba tanpa menambahkan salinan lain. hari-hari sebelumnya diproses mulai dari yang paling baru, setelah hari-hari terakhir. ekspor Anda tetap di tempatnya sebagai salinan utama.
 
 journal.window.import.takeoutphotos.units.heading = yang akan diproses impor ini
 
@@ -3290,7 +3290,7 @@ journal.window.local.access.consent.needed = membuka akses lokal memungkinkan ak
 
 journal.window.local.access.heading = buka jurnal Anda
 
-journal.window.local.access.instruction.other = buka jurnal Anda dari aplikasi jurnal di Mac, atau jalankan { $open_command } di terminal.
+journal.window.local.access.instruction.other = buka jurnal Anda dari aplikasi jurnal di mac, atau jalankan { $open_command } di terminal.
 
 journal.window.local.access.instruction.windows = jika jurnal ini milik Anda, buka jurnal tersebut dari aplikasi jurnal, atau jalankan { $open_command } di terminal.
 
@@ -3314,7 +3314,7 @@ journal.window.notifications.device.mac.update.named.body = buka aplikasi solsto
 
 journal.window.notifications.device.mac.update.named.title = pembaruan solstone tersedia di { $device_name }
 
-journal.window.notifications.device.mac.update.unnamed.body = buka aplikasi solstone di Mac tersebut untuk memeriksanya. mungkin masih perlu diunduh.
+journal.window.notifications.device.mac.update.unnamed.body = buka aplikasi solstone di mac tersebut untuk memeriksanya. mungkin masih perlu diunduh.
 
 journal.window.notifications.device.mac.update.unnamed.title = pembaruan solstone tersedia di salah satu Mac Anda
 
@@ -3328,19 +3328,19 @@ journal.window.notifications.device.windows.offline.resolved.unnamed.body = jurn
 
 journal.window.notifications.device.windows.offline.unnamed.body = jurnal Anda tidak dapat dijangkau dari PC tersebut. item tetap tersimpan di PC tersebut selama jurnal tidak dapat dijangkau. buka aplikasi solstone di sana untuk memeriksa koneksi.
 
-journal.window.notifications.device.windows.offline.unnamed.title = salah satu PC Windows Anda tidak dapat menjangkau jurnal Anda
+journal.window.notifications.device.windows.offline.unnamed.title = salah satu PC windows Anda tidak dapat menjangkau jurnal Anda
 
-journal.window.notifications.device.windows.permission.named.body = sumber di { $device_name } perlu izin di Windows. buka aplikasi solstone di { $device_name } untuk memeriksa sumbernya.
+journal.window.notifications.device.windows.permission.named.body = sumber di { $device_name } perlu izin di windows. buka aplikasi solstone di { $device_name } untuk memeriksa sumbernya.
 
 journal.window.notifications.device.windows.permission.named.title = sumber di { $device_name } perlu izin Anda
 
-journal.window.notifications.device.windows.permission.resolved.named.body = sumber di { $device_name } perlu izin di Windows, dan hal itu kemudian teratasi. buka aplikasi solstone di { $device_name } jika Anda ingin memeriksa sumbernya.
+journal.window.notifications.device.windows.permission.resolved.named.body = sumber di { $device_name } perlu izin di windows, dan hal itu kemudian teratasi. buka aplikasi solstone di { $device_name } jika Anda ingin memeriksa sumbernya.
 
-journal.window.notifications.device.windows.permission.resolved.unnamed.body = sumber di PC tersebut perlu izin di Windows, dan hal itu kemudian teratasi. buka aplikasi solstone di PC tersebut jika Anda ingin memeriksa sumbernya.
+journal.window.notifications.device.windows.permission.resolved.unnamed.body = sumber di PC tersebut perlu izin di windows, dan hal itu kemudian teratasi. buka aplikasi solstone di PC tersebut jika Anda ingin memeriksa sumbernya.
 
-journal.window.notifications.device.windows.permission.unnamed.body = sumber di PC tersebut perlu izin di Windows. buka aplikasi solstone di PC tersebut untuk memeriksa sumbernya.
+journal.window.notifications.device.windows.permission.unnamed.body = sumber di PC tersebut perlu izin di windows. buka aplikasi solstone di PC tersebut untuk memeriksa sumbernya.
 
-journal.window.notifications.device.windows.permission.unnamed.title = sumber di salah satu PC Windows Anda perlu izin Anda
+journal.window.notifications.device.windows.permission.unnamed.title = sumber di salah satu PC windows Anda perlu izin Anda
 
 journal.window.notifications.device.windows.stopped.named.body = penerimaan di { $device_name } mengalami masalah. buka aplikasi solstone di { $device_name } untuk memeriksa apa yang terjadi.
 
@@ -3352,7 +3352,7 @@ journal.window.notifications.device.windows.stopped.resolved.unnamed.body = pene
 
 journal.window.notifications.device.windows.stopped.unnamed.body = penerimaan di PC tersebut mengalami masalah. buka aplikasi solstone di PC tersebut untuk memeriksa apa yang terjadi.
 
-journal.window.notifications.device.windows.stopped.unnamed.title = penerimaan mengalami masalah di salah satu PC Windows Anda
+journal.window.notifications.device.windows.stopped.unnamed.title = penerimaan mengalami masalah di salah satu PC windows Anda
 
 journal.window.notifications.devices.empty = tidak ada perangkat yang mengaktifkan peringatan
 
@@ -3420,7 +3420,7 @@ journal.window.notifications.open.device = periksa perangkat ini
 
 journal.window.notifications.open.network = buka jaringan
 
-journal.window.notifications.open.status = buka Status
+journal.window.notifications.open.status = buka status
 
 journal.window.notifications.open.storage = buka pengaturan penyimpanan
 
