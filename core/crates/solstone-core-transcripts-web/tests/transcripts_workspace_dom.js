@@ -3408,6 +3408,37 @@ test('delete dialog: a neutral first step with three buttons, and erase now swap
   assert.ok(env.deletes[0].url.endsWith('/app/transcripts/api/segment/20200115/room/114500_300'));
 });
 
+test('the backups choice holds while the erase step is drawn again, and starts afresh when it is reopened', async () => {
+  let answerImports;
+  const env = await createEnvironment(undefined, 'analyzed', false, null, {
+    postResponse: (record) => (record.url === '/app/transcripts/api/segments/imports'
+      ? new Promise((resolve) => { answerImports = () => resolve({ status: 200, body: { imports: [] } }); })
+      : { status: 200, body: { ok: true } }),
+  });
+  env.window.BackupErase = {
+    row: async () => Object.assign(env.doc.createElement('input'), { _backupErase: {} }),
+    chosen: (row) => Boolean(row && row.checked),
+    receipt: () => '',
+  };
+  getZoomPills(env.doc)[0].dispatchEvent({ type: 'click' });
+  await env.releasePendingSegmentGets();
+  const press = async (id) => { env.doc.getElementById(id).dispatchEvent({ type: 'click' }); await settle(); };
+  const box = () => env.doc.getElementById('trDeleteSegmentModalBody').querySelector('input');
+
+  await press('trDeleteBtn');
+  await press('trDeleteSegmentModalErase');
+  box().checked = true;
+  await press('trDeleteSegmentModalBack');
+  await press('trDeleteSegmentModalErase');
+  assert.ok(!box().checked, 'the step opened again starts afresh');
+  box().checked = true;
+  answerImports();
+  await settle();
+  assert.ok(box().checked, 'words arriving late leave the choice as it is');
+  await press('trDeleteSegmentModalEraseConfirm');
+  assert.deepStrictEqual(env.deletes.at(-1).body, { erase: true, backups: true });
+});
+
 async function deleteFromDialog(options, { erase = false } = {}) {
   const env = await createEnvironment(undefined, 'analyzed', false, null, options);
   getZoomPills(env.doc)[0].dispatchEvent({ type: 'click' });
@@ -10405,6 +10436,40 @@ test('a stretch leaves the open entry open unless it took it, and takes its addr
     assert.strictEqual(env.window.location.hash.includes(first.key), open);
     assert.ok(env.doc.activeElement === env.doc.querySelector('.tr-b-time'));
   }
+});
+
+test('a backups choice made for one entry is not carried into a stretch', async () => {
+  const env = await memoriesOf({ segments: [recordingAt('091000_300', '09:10', '09:15')] }, '?view=list&from=540', {
+    postResponse: (record) => ({ status: 200, body: record.url.endsWith('/preview')
+      ? { ...record.body, empty: false, kinds: ['audio'], left_out: [], imports: [] }
+      : { success: true, erased: true, stretch: { id: 't0', from: record.body.from, to: record.body.to }, moved: 1, refused: [] } }),
+  });
+  env.window.BackupErase = {
+    row: async () => Object.assign(env.doc.createElement('input'), { _backupErase: {} }),
+    chosen: (row) => Boolean(row && row.checked),
+    receipt: () => '',
+  };
+  const press = async (id) => { click(env.doc.getElementById(id)); await settle(); };
+  const box = () => [...env.doc.getElementById('trDeleteSegmentModalBody').querySelectorAll('input')].find((input) => input._backupErase);
+
+  click(memoryRows(env)[0]);
+  await env.releasePendingSegmentGets('analyzed');
+  await press('trDeleteBtn');
+  await press('trDeleteSegmentModalErase');
+  box().checked = true;
+  await press('trDeleteSegmentModalCancel');
+
+  env.press('.tr-b-time');
+  click(env.doc.querySelector('.tr-b-dialog .tr-b-stretch'));
+  const erase = env.doc.getElementById('trDeleteSegmentModalErase');
+  for (let i = 0; i < 100 && (erase.disabled || !env.posts.some((post) => post.url.endsWith('/stretch/preview'))); i++) await settle();
+  await press('trDeleteSegmentModalErase');
+  assert.ok(box(), 'the stretch asks for itself');
+  assert.ok(!box().checked);
+  await press('trDeleteSegmentModalEraseConfirm');
+  const sent = env.posts.find((post) => post.url.endsWith('/stretch/delete'));
+  assert.strictEqual(sent.body.erase, true);
+  assert.strictEqual(sent.body.backups, false);
 });
 
 test('the time window opens a stretch over itself, and one that ends at midnight ends the next day', async () => {

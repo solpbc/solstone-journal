@@ -2413,13 +2413,20 @@ window.BackupErase = {
 
   /**
    * Put the row at the end of `container` for a confirm erasing `count`
-   * things, replacing any earlier one; nothing when backup isn't set up.
+   * things; nothing when backup isn't set up. A confirm drawn again before
+   * detach() keeps its box, with what the owner chose, and asks again when
+   * backup's state couldn't be read.
    */
   async attach(container, count) {
     if (!container) return;
+    const shown = container._backupEraseRow;
+    if (shown && shown._backupErase) {
+      container.append(shown);
+      return;
+    }
     const turn = (container._backupEraseTurn || 0) + 1;
     container._backupEraseTurn = turn;
-    if (container._backupEraseRow) container._backupEraseRow.remove();
+    if (shown) shown.remove();
     container._backupEraseRow = null;
     const row = await this.row(count);
     if (!row || container._backupEraseTurn !== turn || !container.isConnected) return;

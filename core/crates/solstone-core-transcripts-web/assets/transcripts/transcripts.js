@@ -11709,10 +11709,15 @@
     }
 
     // The erase step offers to also remove it from the backups, while backup
-    // is set up. Each render starts again unticked-or-as-set.
+    // is set up. It starts unticked-or-as-set each time the step is opened, and
+    // keeps the owner's choice while the step is drawn again under them.
     let backupChoice = null;
     let backupChoiceTurn = 0;
     async function attachBackupChoice(step, count) {
+      if (step === 'erase' && backupChoice && backupChoice._backupErase) {
+        deleteSegmentModalBody.append(backupChoice);
+        return;
+      }
       const turn = ++backupChoiceTurn;
       backupChoice = null;
       if (step !== 'erase' || !window.BackupErase) return;
@@ -11771,6 +11776,7 @@
     function showEraseSegmentStep() {
       if ((!deleteDialogSegs && !stretchDialog) || deleteSegmentModal.style.display === 'none') return;
       if (isGlowDialogBlocked(deleteDialogSegs)) return;
+      backupChoice = null;
       renderDeleteStep('erase');
       deleteSegmentModalBack.focus();
     }

@@ -5124,6 +5124,50 @@ asyncCase('status_pane treats devices quiet under two hours as active rather tha
   assert.strictEqual(captureStates[captureStates.length - 1], 'stale', 'device quiet over two hours stays stale');
 });
 
+asyncCase('an erase confirm drawn again keeps the backups choice, and the next one starts afresh', async () => {
+  for (const setting of [true, false]) {
+    const { document, window } = createHarness();
+    window.apiJson = async () => ({ set_up: true, available: true, paused: false, setting });
+    const { BackupErase } = window;
+    const body = document.createElement('div');
+    document.body.append(body);
+    const box = () => body.querySelector('input');
+
+    await BackupErase.attach(body, 1);
+    assert.strictEqual(BackupErase.chosenIn(body), setting, 'it starts as the setting says');
+    box().checked = !setting;
+    // The dialog's words are drawn again, and erase is pressed right after.
+    body.replaceChildren(document.createElement('p'));
+    BackupErase.attach(body, 1);
+    assert.strictEqual(BackupErase.chosenIn(body), !setting, 'the choice holds at once');
+    assert.strictEqual(box().checked, !setting, 'and shows');
+    await new Promise((resolve) => setTimeout(resolve, 0));
+    assert.strictEqual(BackupErase.chosenIn(body), !setting);
+    assert.strictEqual(body.querySelectorAll('input').length, 1);
+
+    // Leaving the step forgets it.
+    BackupErase.detach(body);
+    assert.ok(!box() && !BackupErase.chosenIn(body));
+    await BackupErase.attach(body, 1);
+    assert.strictEqual(BackupErase.chosenIn(body), setting);
+  }
+
+  // A note that backup couldn't be checked is no choice to keep.
+  const { document, window } = createHarness();
+  let reachable = false;
+  window.apiJson = async () => {
+    if (!reachable) throw new Error('offline');
+    return { set_up: true, available: true, paused: false, setting: true };
+  };
+  const body = document.createElement('div');
+  document.body.append(body);
+  await window.BackupErase.attach(body, 1);
+  assert.ok(body.querySelector('.backup-erase-unchecked') && !body.querySelector('input'));
+  reachable = true;
+  await window.BackupErase.attach(body, 1);
+  assert.ok(!body.querySelector('.backup-erase-unchecked') && window.BackupErase.chosenIn(body));
+});
+
 async function runAsyncCases() {
   for (const runCase of asyncCases) {
     await runCase();
