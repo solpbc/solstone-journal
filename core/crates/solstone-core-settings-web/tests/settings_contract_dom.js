@@ -2155,8 +2155,8 @@ module.exports = async function settingsContractCases(crateDir) {
         return true;
       });
       p.press(yes);
-      await readsOver(p);
-      await readsOver(p);
+      // Past the minute after which an unanswered change is told as such.
+      for (let i = 0; i < 4; i += 1) await readsOver(p);
       const said = p.byId('localAccessResult').textContent;
       assert.match(said, says, `${name}: ${said}`);
       assert.strictEqual(toggle.checked, open, name);

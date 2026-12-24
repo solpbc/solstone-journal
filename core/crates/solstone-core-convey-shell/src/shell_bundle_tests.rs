@@ -1901,6 +1901,17 @@ fn registration<'a>(code: &'a str, view: &str) -> Option<&'a str> {
     })
 }
 
+/// Whether the object has the property, not only the word in a comment.
+fn says_needs(registration: &str) -> bool {
+    registration.lines().any(|line| {
+        let code = line.split("//").next().unwrap_or_default();
+        code.split_once("needs").is_some_and(|(before, after)| {
+            !before.ends_with(|c: char| c.is_alphanumeric() || c == '_' || c == '.')
+                && after.trim_start().starts_with([':', '(', ','])
+        })
+    })
+}
+
 /// A move holds the page until the next view can draw. A view that doesn't say
 /// what it draws from would open on nothing over a link that is gone.
 #[test]
@@ -1914,11 +1925,30 @@ fn every_contract_view_says_what_it_needs_before_it_opens() {
         }
         let said = std::iter::once(fragment)
             .chain(facts.scripts.iter().map(|script| source(&script.src)))
-            .find_map(|code| registration(&code, view.name).map(|told| told.contains("needs")))
+            .find_map(|code| registration(&code, view.name).map(says_needs))
             .unwrap_or_else(|| panic!("{} is registered nowhere in its own code", view.name));
         if !said {
             silent.push(view.name);
         }
     }
     assert!(silent.is_empty(), "no `needs`: {silent:?}");
+}
+
+#[test]
+fn only_the_property_counts_as_saying_what_a_view_needs() {
+    for said in [
+        "{ needs: () => [],",
+        "{ staged: true,\n  needs(ctx) {",
+        "{ needs,",
+    ] {
+        assert!(says_needs(said), "{said}");
+    }
+    for silent in [
+        "{ // needs: nothing",
+        "{ staged: true, // what it needs",
+        "{ view.needs(x)",
+        "{ ",
+    ] {
+        assert!(!says_needs(silent), "{silent}");
+    }
 }
