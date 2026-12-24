@@ -929,9 +929,30 @@ pub(crate) fn staged_by_source_hash(
                 && !apple_card_already_ran(root, &timestamp, false)
                 && (!crate::bulk::requires_review(&metadata)
                     || solstone_core_import::saved_start::saved_start_state(&metadata, &timestamp)
-                        == solstone_core_import::saved_start::SavedStartState::Eligible))
-                .then_some(metadata)
+                        == solstone_core_import::saved_start::SavedStartState::Eligible)
+                && !ran_and_reads_its_file_again(root, &timestamp, &metadata))
+            .then_some(metadata)
         })
+}
+
+/// Whether an import has run, and the same file added now is a new import: part
+/// of what it brought in is deleted, which only a new one brings back, or it is
+/// Strava's, which reads the whole export again and keeps no download. Apple
+/// Journal's file isn't one: a note's recordings that are still here would come
+/// in a second time beside it.
+fn ran_and_reads_its_file_again(root: &Path, timestamp: &str, metadata: &ImportMetadata) -> bool {
+    use solstone_core_import::ProjectionStatus;
+    let strava = source_hint(metadata).as_deref() == Some(STRAVA_SOURCE);
+    match solstone_core_import::project_import_result(root, timestamp).status {
+        ProjectionStatus::Success => {
+            let manifest = root.join("imports").join(timestamp).join("manifest.json");
+            strava
+                || (source_hint(metadata).as_deref() != Some("apple_journal")
+                    && solstone_core_import::import_trash::reimport_brings_back(root, &manifest))
+        }
+        ProjectionStatus::Failed => strava,
+        _ => false,
+    }
 }
 
 pub(crate) fn contained_import_file(
@@ -9643,6 +9664,63 @@ mod tests {
             .await
             .unwrap();
         assert_eq!(after_done.status(), StatusCode::BAD_REQUEST);
+    }
+
+    #[test]
+    fn an_import_that_ran_is_not_offered_for_a_file_that_can_come_again() {
+        use super::staged_by_source_hash;
+        for (hint, live, offered) in [
+            // Both events are there: nothing to bring back.
+            ("ics", ["090000_300", "100000_300"].as_slice(), true),
+            // One was deleted, so the file is a new import.
+            ("ics", &["090000_300"], false),
+            ("strava", &["090000_300", "100000_300"], false),
+            // A repeat of these would copy what is still there.
+            ("text", &["090000_300"], true),
+            ("apple_journal", &["090000_300"], true),
+        ] {
+            let root = tempfile::tempdir().unwrap();
+            let id = "20261204_130000";
+            let hash = SourceHash::new("e".repeat(64));
+            let stream = format!("import.{hint}");
+            staged(
+                root.path(),
+                id,
+                json!({
+                    "import_id": id,
+                    "file_path": root.path().join("imports").join(id).join("export"),
+                    "source_hint": hint,
+                    "source_hash": hash.as_str(),
+                }),
+            );
+            let segments: Vec<Value> = ["090000_300", "100000_300"]
+                .iter()
+                .map(|key| json!({"day": "20260101", "stream": stream, "segment": key}))
+                .collect();
+            fs::write(
+                root.path().join("imports").join(id).join("imported.json"),
+                serde_json::to_vec(&json!({
+                    "schema": "solstone.import.publication.v1",
+                    "imported_at": 1_700_000_000_000_u64,
+                    "source_type": hint,
+                    "status": "success",
+                    "segments": segments,
+                    "files_created": [],
+                }))
+                .unwrap(),
+            )
+            .unwrap();
+            for key in live {
+                let place = root.path().join("chronicle/20260101").join(&stream);
+                fs::create_dir_all(place.join(key)).unwrap();
+            }
+            assert_eq!(
+                solstone_core_import::project_import_result(root.path(), id).status,
+                solstone_core_import::ProjectionStatus::Success
+            );
+            let found = staged_by_source_hash(root.path(), &hash, Some(hint));
+            assert_eq!(found.is_some(), offered, "{hint} {live:?}");
+        }
     }
 
     #[test]
