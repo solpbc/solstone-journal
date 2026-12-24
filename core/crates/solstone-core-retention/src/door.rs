@@ -31,14 +31,11 @@ use serde_json::Value;
 use solstone_core_callosum::{CallosumEnvelope, DurableEvent, append_durable_event};
 use solstone_core_journal_io::activity::{ActivityAdmissionError, ActivityLease};
 use solstone_core_journal_io::activity_obligations::{
-    RecoveryObservationError, RecoveryObservationFailure, is_stage_namespace_name,
-    observe_obligations, observe_with_carrier,
+    is_stage_namespace_name, observe_obligations, observe_settled, observe_with_carrier,
 };
 use solstone_core_journal_io::atomic::atomic_replace;
 use solstone_core_journal_io::entry::{Removed, remove_file, rename_within, sync_dir};
-use solstone_core_journal_io::media::{
-    RootActivityCarrier, exclusive_local_activity, retire_orphan_root_carriers,
-};
+use solstone_core_journal_io::media::RootActivityCarrier;
 use solstone_core_journal_io::operational_log::{
     LeaseProbe, OplogCatalogError, fold_retention_oplogs, probe_retained_oplog_lease,
     reopen_retention_oplog,
@@ -54,6 +51,7 @@ use solstone_core_journal_io::{
 
 use crate::eligibility::{Evidence, ProvenRaw};
 use crate::layout;
+use crate::leftovers::clear_any_leftovers;
 use crate::notify::{IndexNotify, NotifyError, PruneCounts};
 use crate::original_deletion::RawReleaseClass;
 use crate::receipt::{
@@ -1024,86 +1022,16 @@ const WHOLE_ACTIVITY_HOLD: &str =
 pub const WHOLE_BUSY: &str = "your journal is busy with another job";
 pub const WHOLE_BINDING_HOLD: &str = "your journal couldn't be checked, so this delete stopped";
 
-/// How many whole-journal censuses one check may take when new directories keep
-/// appearing, as the restore path allows.
-const CENSUS_ATTEMPTS: usize = 3;
-
 /// A hold the owner reads in one line, with what actually failed kept in the log.
 fn binding_hold(during: &str, cause: impl std::fmt::Display) -> String {
     log::warn!("removal held: the journal check failed during {during}: {cause}");
     stored_reason("journal.cli.retention.recovery.activity.binding")
 }
 
-/// Repeat a census that saw a new directory arrive (such as the first folder of
-/// a new day) or a concurrent directory listing change under a live journal
-/// (such as atomic status-file replacement under `health/`). Only a fresh
-/// complete census answers; every other refusal (permanent I/O, changed
-/// evidence/frontier, non-directory, budget) stands immediately.
-pub(crate) fn settled_census<T>(
-    observe: impl FnMut() -> Result<T, RecoveryObservationError>,
-) -> Result<T, RecoveryObservationError> {
-    settled_census_with(observe, |error| {
-        let delay = if error.is_media_changed() {
-            std::time::Duration::from_millis(100)
-        } else {
-            std::time::Duration::from_millis(10)
-        };
-        std::thread::sleep(delay);
-    })
-}
-
-fn settled_census_with<T>(
-    mut observe: impl FnMut() -> Result<T, RecoveryObservationError>,
-    mut pause: impl FnMut(&RecoveryObservationError),
-) -> Result<T, RecoveryObservationError> {
-    let mut attempt = 1;
-    loop {
-        match observe() {
-            Err(error)
-                if (error.failure == RecoveryObservationFailure::DirectoryAdded
-                    || error.is_media_changed())
-                    && attempt < CENSUS_ATTEMPTS =>
-            {
-                log::info!("journal census attempt {attempt} repeated: {error}");
-                attempt = attempt.saturating_add(1);
-                pause(&error);
-            }
-            other => return other,
-        }
-    }
-}
-
 /// A freshly acquired lease, and whether a census under it already found nothing.
 struct AdmittedActivity {
     activity: Arc<ActivityLease>,
     census_clear: bool,
-}
-
-enum ExclusiveAdmissionCensus {
-    NotExclusive,
-    Clear,
-    HasObligations,
-}
-
-/// Whether one census can answer for the whole of this operation. Holding a fresh
-/// lease on exclusive storage keeps every cooperating owner out until it is
-/// released, so nothing can create a stage or an intent after a census under it
-/// finds none. Each recovery acts only on what its own census finds, so a clear
-/// answer leaves them nothing to do, and a failed census cannot be repaired by
-/// running the same observation again inside each recovery.
-fn check_exclusive_lease_census(
-    activity: &Arc<ActivityLease>,
-) -> Result<ExclusiveAdmissionCensus, String> {
-    if !matches!(exclusive_local_activity(activity), Ok(true)) {
-        return Ok(ExclusiveAdmissionCensus::NotExclusive);
-    }
-    let census = settled_census(|| observe_obligations(activity.journal_root()))
-        .map_err(|error| binding_hold("census", error))?;
-    if census.entries().is_empty() {
-        Ok(ExclusiveAdmissionCensus::Clear)
-    } else {
-        Ok(ExclusiveAdmissionCensus::HasObligations)
-    }
 }
 
 fn admit_whole_segment_activity(journal: &Path) -> Result<AdmittedActivity, String> {
@@ -1114,27 +1042,16 @@ fn admit_whole_segment_activity(journal: &Path) -> Result<AdmittedActivity, Stri
         }
         error @ ActivityAdmissionError::Unavailable(_) => binding_hold("admission", error),
     })?;
-    if matches!(
-        check_exclusive_lease_census(&activity)?,
-        ExclusiveAdmissionCensus::Clear
-    ) {
-        return Ok(AdmittedActivity {
-            activity,
-            census_clear: true,
-        });
-    }
-    // An owner deletion must not wait on what an ended owner left behind: an
-    // interrupted removal, a restore that never published, then empty
-    // reservations. Each phase's fresh census still decides.
-    crate::remove_marked::recover_interrupted_removals(&activity)
-        .map_err(|error| binding_hold("interrupted-removal recovery", error))?;
-    crate::restore_intent::recover_abandoned_restores(&activity)
-        .map_err(|error| binding_hold("abandoned-restore recovery", error))?;
-    retire_orphan_root_carriers(&activity)
-        .map_err(|error| binding_hold("reservation cleanup", error))?;
+    // An owner deletion must not wait on what an ended owner left behind. When
+    // something was, each phase's fresh census still decides. When nothing was,
+    // that answers for the whole operation: a lease on exclusive storage keeps
+    // every cooperating owner out until it is released, so nothing can create a
+    // stage or an intent after it.
+    let census_clear = clear_any_leftovers(&activity, &|| true)
+        .map_err(|error| binding_hold("clean-up", error))?;
     Ok(AdmittedActivity {
         activity,
-        census_clear: false,
+        census_clear,
     })
 }
 
@@ -1212,9 +1129,9 @@ impl WholeSegmentActivity<'_> {
         }
         let root = self.activity.journal_root();
         let clear = match self.carrier {
-            Some(carrier) => settled_census(|| observe_with_carrier(root, carrier.observation()))
+            Some(carrier) => observe_settled(|| observe_with_carrier(root, carrier.observation()))
                 .map(|population| population.unresolved_entries().next().is_none()),
-            None => settled_census(|| observe_obligations(root))
+            None => observe_settled(|| observe_obligations(root))
                 .map(|population| population.entries().is_empty()),
         }
         .map_err(|error| binding_hold("census", error))?;
@@ -2127,69 +2044,6 @@ mod tests {
     fn proof(day: &str, stream: &str, dir: &str, name: &str, size: u64) -> ProvenRaw {
         let classifier: &dyn MediaClassifier = &media_only;
         ProvenRaw::for_test(classifier, day, stream, dir, name, size).unwrap()
-    }
-
-    fn census_failure(failure: RecoveryObservationFailure) -> RecoveryObservationError {
-        RecoveryObservationError {
-            failure,
-            relative: PathBuf::from("chronicle/20261105"),
-            source: None,
-        }
-    }
-
-    #[test]
-    fn a_census_repeats_only_for_a_new_directory_or_live_listing_change_and_only_a_complete_one_answers()
-     {
-        let mut calls = 0;
-        let settled = settled_census_with(
-            || {
-                calls += 1;
-                if calls < CENSUS_ATTEMPTS {
-                    Err(census_failure(RecoveryObservationFailure::DirectoryAdded))
-                } else {
-                    Ok("complete")
-                }
-            },
-            |_| {},
-        );
-        assert_eq!(settled.unwrap(), "complete");
-
-        let mut calls = 0;
-        let exhausted = settled_census_with::<()>(
-            || {
-                calls += 1;
-                Err(census_failure(RecoveryObservationFailure::DirectoryAdded))
-            },
-            |_| {},
-        );
-        assert!(exhausted.is_err());
-        assert_eq!(calls, CENSUS_ATTEMPTS);
-
-        for failure in [
-            RecoveryObservationFailure::Changed,
-            RecoveryObservationFailure::Io,
-            RecoveryObservationFailure::NotDirectory,
-            RecoveryObservationFailure::Budget(
-                solstone_core_journal_io::activity_obligations::RecoveryBudget::TotalEntries,
-            ),
-            RecoveryObservationFailure::Budget(
-                solstone_core_journal_io::activity_obligations::RecoveryBudget::Directories,
-            ),
-            RecoveryObservationFailure::Budget(
-                solstone_core_journal_io::activity_obligations::RecoveryBudget::DirectoryEntries,
-            ),
-        ] {
-            let mut calls = 0;
-            let refused = settled_census_with::<()>(
-                || {
-                    calls += 1;
-                    Err(census_failure(failure))
-                },
-                |_| {},
-            );
-            assert!(refused.is_err());
-            assert_eq!(calls, 1);
-        }
     }
 
     #[test]

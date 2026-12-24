@@ -427,6 +427,7 @@ mod tests {
     use std::fs;
 
     use serde_json::json;
+    use solstone_core_journal_io::activity_obligations::run_with_spoiled_looks;
 
     use super::*;
     use crate::test_support::TempDir;
@@ -586,6 +587,61 @@ mod tests {
             );
         }
         assert_eq!(repaired["last_day"], "20260305");
+    }
+
+    /// Five of the looks come after the folder has moved, where only the import
+    /// could finish what a refusal leaves.
+    #[test]
+    fn a_listing_that_changes_during_any_one_look_stops_nothing() {
+        let moved = |first, times| {
+            let fixture = Fixture::new();
+            let source = fixture.end("20260304", "_default", "090000_60");
+            let destination = fixture.end("20260305", "_default", "090000_60");
+            let successor = fixture.end("20260307", "_default", "100000_60");
+            fixture.create(&source, json!({"stream": "workstation", "seq": 5}));
+            fixture.create(
+                &successor,
+                json!({"stream": "workstation", "seq": 6, "prev_day": "20260304",
+                    "prev_segment": "090000_60"}),
+            );
+            fs::write(
+                source.path.join("events.jsonl"),
+                "{\"day\":\"20260304\",\"segment\":\"090000_60\"}\n",
+            )
+            .expect("events written");
+            fixture.stream_state("workstation", "20260304", "090000_60", 5);
+            let (outcome, looks) = run_with_spoiled_looks(first, times, || {
+                relocate_segment(&relocation(
+                    fixture.path(),
+                    &source,
+                    &destination,
+                    Some(&successor),
+                    "workstation",
+                    5,
+                ))
+            });
+            let whole = outcome.is_ok_and(|outcome| {
+                outcome.events == Ok(1)
+                    && outcome.successor == Some(Ok(()))
+                    && matches!(
+                        outcome.tail,
+                        RepairOutcome::Repaired | RepairOutcome::Unchanged(_)
+                    )
+            });
+            (whole, destination.path.is_dir(), looks)
+        };
+        let (whole, _, looks) = moved(1, 0);
+        assert!(whole);
+        assert_eq!(looks, 8);
+        for nth in 1..=looks {
+            let (whole, _, again) = moved(nth, 1);
+            assert!(whole && again == looks + 1, "look {nth}");
+        }
+        // One that keeps changing still refuses, before and after the move.
+        for nth in 1..=looks {
+            assert!(!moved(nth, 3).0, "look {nth}");
+        }
+        assert!(!moved(1, 3).1 && moved(looks, 3).1);
     }
 
     #[test]

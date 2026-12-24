@@ -31,11 +31,10 @@ use solstone_core_backup_runtime::{
 use solstone_core_journal_io::activity::ActivityLease;
 use solstone_core_journal_io::journal_root::JournalRoot;
 use solstone_core_offload::restore::owned::{OwnedRestoreFinishHold, SettledRestoreReport};
-use solstone_core_retention::remove_marked::recover_interrupted_removals;
+use solstone_core_retention::leftovers::clear_leftovers;
 use solstone_core_retention::remove_marked::{
     OwnedReviewedArchiveRemoval, OwnedReviewedRemoval, ReviewedArchiveReport, ReviewedRemovalReport,
 };
-use solstone_core_retention::restore_intent::recover_abandoned_restores;
 
 use crate::archive_operation::ArchiveBeginRefusal;
 use crate::operation::{self, SharedOperationSlot, Terminal};
@@ -999,8 +998,7 @@ pub(crate) fn prepare_read_in<'a>(
     // A removal or restore interrupted by a crash would refuse this admission.
     // An unqualified phone container refuses before any archive work.
     if let Ok(activity) = ActivityLease::try_acquire(Arc::clone(&begin.ticket.0.root))
-        && let Err(error) = recover_interrupted_removals(&activity)
-            .and_then(|_| recover_abandoned_restores(&activity).map(|_| ()))
+        && let Err(error) = clear_leftovers(&activity, &|| true)
     {
         let mut terminal = Terminal::error("failed");
         terminal.error_text = solstone_core_backup::without_a_path(&error);

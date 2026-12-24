@@ -27,14 +27,9 @@ pub struct InterruptedRemoval {
 /// returns an empty list. Android and iOS refuse when the private container
 /// is not qualified, and never report that refusal as an empty success.
 /// Other stages are untouched.
-pub fn recover_interrupted_removals(
-    activity: &Arc<ActivityLease>,
-) -> Result<Vec<InterruptedRemoval>, std::io::Error> {
-    recover_interrupted_removals_while(activity, &|| true)
-}
-
-/// The same, starting nothing more once `go_on` says no.
-pub fn recover_interrupted_removals_while(
+/// Nothing more is started once `go_on` says no.
+/// Only [`crate::leftovers`] calls this.
+pub(crate) fn recover_interrupted_removals(
     activity: &Arc<ActivityLease>,
     go_on: &dyn Fn() -> bool,
 ) -> Result<Vec<InterruptedRemoval>, std::io::Error> {
@@ -79,7 +74,9 @@ fn unsupported_storage() -> std::io::Error {
 mod local {
     use std::path::Path;
 
-    use solstone_core_journal_io::activity_obligations::{NativeObligation, observe_obligations};
+    use solstone_core_journal_io::activity_obligations::{
+        NativeObligation, observe_obligations, observe_settled,
+    };
     use solstone_core_journal_io::journal_root::JournalEntryKind;
     use solstone_core_journal_io::media::{
         InterruptedOriginalDecision, MediaDirectory, exclusive_local_activity,
@@ -96,7 +93,7 @@ mod local {
         if let Some(miss) = storage_miss(exclusive_local_activity(activity)) {
             return miss;
         }
-        let census = match observe_obligations(activity.journal_root()) {
+        let census = match observe_settled(|| observe_obligations(activity.journal_root())) {
             Ok(census) => census,
             Err(error) => return census_miss(error),
         };
@@ -167,7 +164,10 @@ mod local {
         }
     }
 
+    /// Every job looks for itself afterwards, and refuses there. This only says
+    /// why nothing was cleared.
     fn census_miss<T>(error: impl std::fmt::Display) -> Result<Vec<T>, std::io::Error> {
+        log::warn!("nothing cut off was cleared: {error}");
         super::platform_miss(Some(std::io::Error::other(error.to_string())))
     }
 }

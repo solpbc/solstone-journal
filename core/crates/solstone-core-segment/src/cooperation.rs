@@ -8,7 +8,7 @@ use std::sync::Arc;
 
 use solstone_core_journal_io::activity::{ActivityAdmissionError, ActivityLease};
 use solstone_core_journal_io::activity_obligations::{
-    is_stage_namespace_name, observe_obligations,
+    is_stage_namespace_name, observe_obligations, observe_settled,
 };
 use solstone_core_journal_io::{JournalRoot, contained_path};
 
@@ -64,7 +64,7 @@ impl Cooperation {
 
     pub(crate) fn population(&self) -> Result<(), String> {
         self.revalidate()?;
-        let population = observe_obligations(self.activity.journal_root())
+        let population = observe_settled(|| observe_obligations(self.activity.journal_root()))
             .map_err(|_| binding_hold(self.locale))?;
         if !population.entries().is_empty() {
             return Err(activity_hold(self.locale));

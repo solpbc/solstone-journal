@@ -13,7 +13,9 @@ use solstone_core_backup::archive_readback::{
 use solstone_core_backup_runtime::{
     OwnedAdmittedArchive, OwnedAdmittedArchiveHold, OwnedArchiveAdmissionFailure,
 };
-use solstone_core_journal_io::activity_obligations::{NativeObligation, RecoveryObservationError};
+use solstone_core_journal_io::activity_obligations::{
+    NativeObligation, RecoveryObservationError, observe_settled, observe_with_carrier,
+};
 use solstone_core_journal_io::media::{Cleanup, MediaDigest, MediaIdentity, RootActivityCarrier};
 use solstone_core_retention::archive_catalog::JournalCatalog;
 use solstone_core_retention::archive_offer::{
@@ -286,10 +288,9 @@ impl OwnedOffloadCreation {
             }
             read.revalidate()
                 .map_err(OwnedOffloadCreationFinishRefusal::Readback)?;
-            let coverage = solstone_core_journal_io::activity_obligations::observe_with_carrier(
-                carrier.journal_root(),
-                carrier.observation(),
-            )
+            let coverage = observe_settled(|| {
+                observe_with_carrier(carrier.journal_root(), carrier.observation())
+            })
             .map_err(OwnedOffloadCreationFinishRefusal::Census)?;
             if coverage.unresolved_entries().next().is_some() {
                 return Err(OwnedOffloadCreationFinishRefusal::Obligations(

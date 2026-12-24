@@ -9,7 +9,7 @@ use crate::ledger::writer::{
     append_legacy_restore_binding,
 };
 use solstone_core_backup::archive_readback::{HistoricalArchiveFile, ReadbackFailure};
-use solstone_core_journal_io::activity_obligations::observe_with_carrier;
+use solstone_core_journal_io::activity_obligations::{observe_settled, observe_with_carrier};
 use solstone_core_journal_io::media::{
     MediaDigest, MediaStage, OwnedMediaFailure, OwnedMediaTarget, PreparedMedia,
 };
@@ -253,10 +253,10 @@ impl LegacyRestoreReview {
 
     fn census(&self) -> Result<(), LegacyRestoreRefusal> {
         self.qualification()?;
-        let coverage = observe_with_carrier(
-            self.operation.as_read().journal_root(),
-            self.operation.as_read().carrier().observation(),
-        )
+        let read = self.operation.as_read();
+        let coverage = observe_settled(|| {
+            observe_with_carrier(read.journal_root(), read.carrier().observation())
+        })
         .map_err(|_| refuse("legacy_obligations_unknown"))?;
         if coverage.unresolved_entries().next().is_some() {
             return Err(refuse("legacy_obligations_held"));

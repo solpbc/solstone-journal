@@ -9,9 +9,10 @@ use solstone_core_journal_io::activity_obligations::observe_obligations;
 use solstone_core_journal_io::saved_place::saved_before_a_restart;
 use solstone_core_retention::RemovalReason;
 use solstone_core_retention::door::remove_segments;
+use solstone_core_retention::leftovers::clear_leftovers;
 use solstone_core_retention::mark_mutation::PlannedMarkMutation;
 use solstone_core_retention::restore_intent::{
-    AbandonedRestoreHold, AbandonedRestoreRelease, MarkRetirement, recover_abandoned_restores,
+    AbandonedRestoreHold, AbandonedRestoreRelease, MarkRetirement,
 };
 use solstone_core_retention::{MarkId, MarkState, Proposal, Target};
 
@@ -106,8 +107,9 @@ fn edit_intent(f: &Fixture, edit: impl FnOnce(&mut RestoreIntent)) {
 /// it, or stays with it.
 fn recover(f: &Fixture) -> Result<AbandonedRestoreRelease, AbandonedRestoreHold> {
     let activity = ActivityLease::try_acquire(Arc::clone(&f.root)).unwrap();
-    let mut restores = recover_abandoned_restores(&activity)
+    let mut restores = clear_leftovers(&activity, &|| true)
         .unwrap()
+        .restores
         .into_iter()
         .filter(|recovered| recovered.operation_id.is_some());
     let outcome = restores.next().unwrap().outcome;
@@ -361,7 +363,7 @@ fn the_file_can_be_offloaded_again_in_another_group_and_restored() {
             assert!(result.retire_intent(options()).into_owned().completed());
             // The offline fixture leaves the empty stage for the next recovery.
             let activity = ActivityLease::try_acquire(Arc::clone(&f.root)).unwrap();
-            recover_abandoned_restores(&activity).unwrap();
+            clear_leftovers(&activity, &|| true).unwrap();
         } else {
             // Still offered: the offline fixture stops at the same step again.
             assert!(matches!(result.hold, Some(Hold::Register)));

@@ -3,7 +3,7 @@
 
 use super::{Hold, Owner};
 use solstone_core_journal_io::activity_obligations::{
-    CarrierObligations, RecoveryObservationError, RecoveryObservationFailure, observe_with_carrier,
+    CarrierObligations, OBSERVATION_ATTEMPTS, RecoveryObservationError, observe_with_carrier,
 };
 
 pub(super) fn observe_restore_obligations<'a>(
@@ -12,14 +12,14 @@ pub(super) fn observe_restore_obligations<'a>(
     observe_bounded(
         || owner.native_check().and_then(|()| owner.admission.check()),
         || observe_with_carrier(owner.root(), owner.carrier.observation()),
-        || std::thread::sleep(std::time::Duration::from_millis(10)),
+        std::thread::sleep,
     )
 }
 
 fn observe_bounded<T>(
     mut checkpoint: impl FnMut() -> Result<(), Hold>,
     mut observe: impl FnMut() -> Result<T, RecoveryObservationError>,
-    mut pause: impl FnMut(),
+    mut pause: impl FnMut(std::time::Duration),
 ) -> Result<T, Hold> {
     let mut failures = Vec::new();
     loop {
@@ -30,17 +30,26 @@ fn observe_bounded<T>(
                 return Ok(complete);
             }
             Err(error) => {
-                // Only an additive directory frontier may trigger a whole new
-                // census. Changed identities/records, unknown stages and IO
-                // refusals retain their original meanings and never retry.
-                let retry = error.failure == RecoveryObservationFailure::DirectoryAdded;
+                // Only what the running journal causes by itself may start a
+                // whole new census. Changed identities and records, unknown
+                // stages and I/O refusals keep their meaning and never repeat.
+                let again = error.look_again_after();
                 failures.push(error);
-                if !retry || failures.len() == 3 {
-                    return Err(Hold::Admission(format!(
-                        "recovery observations {failures:?}"
-                    )));
+                match again {
+                    Some(delay) if failures.len() < OBSERVATION_ATTEMPTS => {
+                        log::info!(
+                            "journal census attempt {} repeated: {:?}",
+                            failures.len(),
+                            failures.last()
+                        );
+                        pause(delay);
+                    }
+                    _ => {
+                        return Err(Hold::Admission(format!(
+                            "recovery observations {failures:?}"
+                        )));
+                    }
                 }
-                pause();
             }
         }
     }
@@ -59,6 +68,7 @@ fn with_failures(failures: &[RecoveryObservationError], cause: Hold) -> Hold {
 #[cfg(test)]
 mod tests {
     use super::*;
+    use solstone_core_journal_io::activity_obligations::RecoveryObservationFailure;
     use std::cell::Cell;
     use std::path::PathBuf;
 
@@ -87,7 +97,7 @@ mod tests {
                     Ok("fresh complete census")
                 }
             },
-            || pauses += 1,
+            |_| pauses += 1,
         )
         .unwrap();
         assert_eq!(value, "fresh complete census");
@@ -104,7 +114,7 @@ mod tests {
                     calls += 1;
                     Err(changed(failure, "original"))
                 },
-                || panic!("permanent refusal cannot pause or retry"),
+                |_| panic!("permanent refusal cannot pause or retry"),
             );
             assert!(result.is_err());
             assert_eq!(calls, 1);
@@ -123,7 +133,7 @@ mod tests {
                     &format!("attempt{calls}"),
                 ))
             },
-            || {},
+            |_| {},
         );
         let detail = format!("{:?}", result.unwrap_err());
         assert_eq!(calls, 3);
@@ -141,7 +151,7 @@ mod tests {
                     }
                 },
                 || Err(changed(RecoveryObservationFailure::DirectoryAdded, "first")),
-                || paused.set(true),
+                |_| paused.set(true),
             );
             let detail = format!("{:?}", result.unwrap_err());
             assert!(detail.contains(cause));

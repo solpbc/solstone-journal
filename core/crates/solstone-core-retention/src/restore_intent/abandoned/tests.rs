@@ -101,7 +101,7 @@ fn delete(fixture: &Interrupted) -> crate::Outcome {
 
 fn recover(fixture: &Interrupted) -> std::io::Result<Vec<AbandonedRestore>> {
     let activity = ActivityLease::try_acquire(Arc::clone(&fixture.root)).unwrap();
-    recover_abandoned_restores(&activity)
+    recover_abandoned_restores(&activity, &|| true)
 }
 
 #[test]
@@ -371,7 +371,7 @@ fn nothing_more_is_removed_after_a_stop() {
     for (starts, expected) in [(0, 0), (1, 1), (1, 1), (2, 2), (3, 3), (1, 4)] {
         let activity = ActivityLease::try_acquire(Arc::clone(&interrupted.root)).unwrap();
         let may = std::cell::Cell::<usize>::new(starts);
-        recover_abandoned_restores_while(&activity, &|| {
+        recover_abandoned_restores(&activity, &|| {
             let more = may.get() > 0;
             may.set(may.get().saturating_sub(1));
             more
@@ -502,7 +502,7 @@ fn any_other_stage_without_intent_is_held_untouched() -> std::io::Result<()> {
         let root = Arc::new(JournalRoot::open(temp.path()).unwrap());
         let activity = ActivityLease::try_acquire(Arc::clone(&root)).unwrap();
         assert!(
-            recover_abandoned_restores(&activity)?.is_empty(),
+            recover_abandoned_restores(&activity, &|| true)?.is_empty(),
             "{relative}"
         );
         drop(activity);
@@ -605,7 +605,7 @@ fn a_record_is_held_when_its_journal_or_folder_is_another_one() -> std::io::Resu
         let before = (fs::read(&intent)?, fs::metadata(&intent)?.ino());
         let activity =
             ActivityLease::try_acquire(Arc::new(JournalRoot::open(&journal).unwrap())).unwrap();
-        let recovered = recover_abandoned_restores(&activity)?;
+        let recovered = recover_abandoned_restores(&activity, &|| true)?;
         assert_eq!(recovered.len(), 1, "{what}");
         assert_eq!(recovered[0].operation_id.as_deref(), Some(OPERATION));
         assert_eq!(
@@ -632,7 +632,7 @@ fn empty_stage_without_intent_in_a_restore_location_is_removed() -> std::io::Res
     );
     let root = Arc::new(JournalRoot::open(temp.path()).unwrap());
     let activity = ActivityLease::try_acquire(Arc::clone(&root)).unwrap();
-    assert_eq!(recover_abandoned_restores(&activity)?.len(), 2);
+    assert_eq!(recover_abandoned_restores(&activity, &|| true)?.len(), 2);
     assert!(!day.exists() && !stream.exists());
     // Inside a segment is not where restores stage; it stays held.
     assert!(segment.is_dir());
@@ -650,13 +650,13 @@ fn empty_metadata_stage_after_intent_removal_is_recovered() -> std::io::Result<(
     );
     let root = Arc::new(JournalRoot::open(temp.path()).unwrap());
     let activity = ActivityLease::try_acquire(Arc::clone(&root)).unwrap();
-    assert_eq!(recover_abandoned_restores(&activity)?.len(), 1);
+    assert_eq!(recover_abandoned_restores(&activity, &|| true)?.len(), 1);
     assert!(!empty.exists());
     assert_eq!(
         fs::read(retained.join(solstone_core_journal_io::media::REMOVAL_ORIGINAL_LEAF)).unwrap(),
         RESTORED
     );
-    assert!(recover_abandoned_restores(&activity)?.is_empty());
+    assert!(recover_abandoned_restores(&activity, &|| true)?.is_empty());
     Ok(())
 }
 
@@ -670,7 +670,7 @@ fn readback_stage_without_intent_at_the_root_is_recovered() -> std::io::Result<(
     );
     let root = Arc::new(JournalRoot::open(temp.path()).unwrap());
     let activity = ActivityLease::try_acquire(Arc::clone(&root)).unwrap();
-    let recovered = recover_abandoned_restores(&activity)?;
+    let recovered = recover_abandoned_restores(&activity, &|| true)?;
     assert_eq!(recovered.len(), 1);
     assert_eq!(recovered[0].outcome, Ok(AbandonedRestoreRelease::Undone));
     assert!(!readback.exists());
@@ -688,7 +688,7 @@ fn offload_copy_stage_without_intent_at_the_root_is_recovered() -> std::io::Resu
     );
     let root = Arc::new(JournalRoot::open(temp.path()).unwrap());
     let activity = ActivityLease::try_acquire(Arc::clone(&root)).unwrap();
-    let recovered = recover_abandoned_restores(&activity)?;
+    let recovered = recover_abandoned_restores(&activity, &|| true)?;
     assert_eq!(recovered.len(), 1);
     assert_eq!(recovered[0].outcome, Ok(AbandonedRestoreRelease::Undone));
     assert!(!copy.exists());

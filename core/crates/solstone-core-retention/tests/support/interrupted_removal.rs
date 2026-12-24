@@ -74,7 +74,7 @@ impl Journal {
     }
     fn recover(&self) -> Vec<InterruptedRemoval> {
         let activity = ActivityLease::try_acquire(Arc::clone(&self.root)).unwrap();
-        recover_interrupted_removals(&activity).expect("local recovery")
+        recover_interrupted_removals(&activity, &|| true).expect("local recovery")
     }
 }
 
@@ -159,7 +159,7 @@ fn nothing_more_is_put_back_after_a_stop() {
     let activity = ActivityLease::try_acquire(Arc::clone(&journal.root)).unwrap();
     let recover = |allowed: usize| {
         let may = std::cell::Cell::new(allowed);
-        recover_interrupted_removals_while(&activity, &|| {
+        recover_interrupted_removals(&activity, &|| {
             let more = may.get() > 0;
             may.set(may.get().saturating_sub(1));
             more

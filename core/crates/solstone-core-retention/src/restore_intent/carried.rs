@@ -22,7 +22,7 @@ use std::sync::Arc;
 
 use solstone_core_journal_io::activity::ActivityLease;
 use solstone_core_journal_io::activity_obligations::{
-    IntentRead, NativeObligation, observe_obligations,
+    IntentRead, NativeObligation, observe_obligations, observe_settled,
 };
 use solstone_core_journal_io::durability::{SET_ASIDE_MARKER, set_aside_into};
 use solstone_core_journal_io::entry::sync_dir;
@@ -44,7 +44,6 @@ use super::kept::{OFFLOAD, Recording, begins, modified_ms, recording, within};
 use super::{RESTORE_DOWNLOAD_LEAF, RestoreIntent, selected_name};
 use crate::archive_approval::READBACK_DOWNLOAD_LEAF;
 use crate::archive_catalog::{ArchiveWitness, JournalCatalog, read_complete_catalog};
-use crate::door::settled_census;
 use crate::layout::parse_segment_rel;
 
 const NOWHERE: &str = "no recording and nothing in the trash holds the same file";
@@ -105,7 +104,7 @@ pub fn settle_carried_leftovers(
 /// Every leftover in the journal. Another program replacing a status file can
 /// spoil a look, so one spoiled that way is taken again.
 pub fn leftovers_here(root: &Arc<JournalRoot>) -> io::Result<Vec<NativeObligation>> {
-    settled_census(|| observe_obligations(root))
+    observe_settled(|| observe_obligations(root))
         .map(|found| found.into_entries())
         .map_err(io::Error::other)
 }

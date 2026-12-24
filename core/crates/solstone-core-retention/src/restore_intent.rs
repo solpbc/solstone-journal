@@ -35,10 +35,8 @@ mod abandoned;
     target_os = "android"
 ))]
 mod carried;
-pub use abandoned::{
-    AbandonedRestore, AbandonedRestoreHold, AbandonedRestoreRelease, recover_abandoned_restores,
-    recover_abandoned_restores_while,
-};
+pub(crate) use abandoned::recover_abandoned_restores;
+pub use abandoned::{AbandonedRestore, AbandonedRestoreHold, AbandonedRestoreRelease};
 #[cfg(any(
     target_os = "linux",
     target_os = "macos",

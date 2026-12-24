@@ -12,7 +12,9 @@ use solstone_core_backup::archive_readback::{
 use solstone_core_backup_runtime::{
     OwnedAdmittedArchive, OwnedAdmittedArchiveHold, OwnedArchiveAdmissionFailure,
 };
-use solstone_core_journal_io::activity_obligations::{NativeObligation, RecoveryObservationError};
+use solstone_core_journal_io::activity_obligations::{
+    NativeObligation, RecoveryObservationError, observe_settled, observe_with_carrier,
+};
 use solstone_core_journal_io::media::RootActivityCarrier;
 
 use super::*;
@@ -202,9 +204,13 @@ impl OwnedOffloadPlan {
                             let checked = (|| {
                                 read.revalidate()
                                     .map_err(OwnedOffloadPlanFinishRefusal::Readback)?;
-                                let coverage = solstone_core_journal_io::activity_obligations::observe_with_carrier(
-                                    carrier.journal_root(), carrier.observation(),
-                                ).map_err(OwnedOffloadPlanFinishRefusal::Census)?;
+                                let coverage = observe_settled(|| {
+                                    observe_with_carrier(
+                                        carrier.journal_root(),
+                                        carrier.observation(),
+                                    )
+                                })
+                                .map_err(OwnedOffloadPlanFinishRefusal::Census)?;
                                 if coverage.unresolved_entries().next().is_some() {
                                     return Err(OwnedOffloadPlanFinishRefusal::Obligations(
                                         coverage.entries().to_vec(),

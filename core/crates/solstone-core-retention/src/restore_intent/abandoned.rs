@@ -83,14 +83,9 @@ pub struct AbandonedRestore {
 /// not exclusive-local still returns an empty list. Android and iOS refuse
 /// when the private container is not qualified, and never report that refusal
 /// as an empty success.
-pub fn recover_abandoned_restores(
-    activity: &Arc<ActivityLease>,
-) -> Result<Vec<AbandonedRestore>, std::io::Error> {
-    recover_abandoned_restores_while(activity, &|| true)
-}
-
-/// The same, starting nothing more once `go_on` says no.
-pub fn recover_abandoned_restores_while(
+/// Nothing more is started once `go_on` says no. Only [`crate::leftovers`] calls
+/// this.
+pub(crate) fn recover_abandoned_restores(
     activity: &Arc<ActivityLease>,
     go_on: &dyn Fn() -> bool,
 ) -> Result<Vec<AbandonedRestore>, std::io::Error> {
@@ -154,7 +149,8 @@ pub(super) mod local {
     use solstone_core_journal_io::journal_root::JournalEntryKind;
 
     use solstone_core_journal_io::activity_obligations::{
-        IntentRead, NativeObligation, intent_filename, is_stage_namespace_name, observe_obligations,
+        IntentRead, NativeObligation, intent_filename, is_stage_namespace_name,
+        observe_obligations, observe_settled,
     };
     use solstone_core_journal_io::is_publication_candidate_name;
     use solstone_core_journal_io::media::{
@@ -179,7 +175,7 @@ pub(super) mod local {
         if let Some(miss) = storage_miss(exclusive_local_activity(activity)) {
             return miss;
         }
-        let census = match observe_obligations(activity.journal_root()) {
+        let census = match observe_settled(|| observe_obligations(activity.journal_root())) {
             Ok(census) => census,
             Err(error) => return census_miss(error),
         };
@@ -242,7 +238,10 @@ pub(super) mod local {
         }
     }
 
+    /// Every job looks for itself afterwards, and refuses there. This only says
+    /// why nothing was cleared.
     fn census_miss<T>(error: impl std::fmt::Display) -> Result<Vec<T>, std::io::Error> {
+        log::warn!("nothing cut off was cleared: {error}");
         super::platform_miss(Some(std::io::Error::other(error.to_string())))
     }
 
@@ -255,7 +254,7 @@ pub(super) mod local {
         activity: &Arc<ActivityLease>,
         go_on: &dyn Fn() -> bool,
     ) -> Result<Vec<AbandonedRestore>, std::io::Error> {
-        let census = match observe_obligations(activity.journal_root()) {
+        let census = match observe_settled(|| observe_obligations(activity.journal_root())) {
             Ok(census) => census,
             Err(error) => return census_miss(error),
         };
@@ -570,7 +569,7 @@ pub(super) mod local {
         activity: &Arc<ActivityLease>,
         go_on: &dyn Fn() -> bool,
     ) -> Result<Vec<AbandonedRestore>, std::io::Error> {
-        let census = match observe_obligations(activity.journal_root()) {
+        let census = match observe_settled(|| observe_obligations(activity.journal_root())) {
             Ok(census) => census,
             Err(error) => return census_miss(error),
         };

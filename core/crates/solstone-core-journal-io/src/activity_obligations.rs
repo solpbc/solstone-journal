@@ -52,6 +52,53 @@ impl RecoveryObservationError {
         self.failure == RecoveryObservationFailure::Io
             && self.source.as_ref().is_some_and(crate::media::is_changed)
     }
+
+    /// How long to wait before the whole journal is looked at again, when a
+    /// running journal can cause this by itself: a folder arrived (such as the
+    /// first of a new day), or a listing changed while it was read (such as a
+    /// status file under `health/` being replaced). Everything else (permanent
+    /// I/O, changed evidence, not a directory, a budget) stands at once.
+    pub fn look_again_after(&self) -> Option<std::time::Duration> {
+        if self.is_media_changed() {
+            Some(std::time::Duration::from_millis(100))
+        } else if self.failure == RecoveryObservationFailure::DirectoryAdded {
+            Some(std::time::Duration::from_millis(10))
+        } else {
+            None
+        }
+    }
+}
+
+/// How many looks at the whole journal one check may take.
+pub const OBSERVATION_ATTEMPTS: usize = 3;
+
+/// Look again when the running journal got in the way
+/// ([`RecoveryObservationError::look_again_after`]). Only a fresh complete look
+/// answers. `observe` must only look: it can run three times.
+pub fn observe_settled<T>(
+    observe: impl FnMut() -> Result<T, RecoveryObservationError>,
+) -> Result<T, RecoveryObservationError> {
+    observe_settled_with(observe, std::thread::sleep)
+}
+
+fn observe_settled_with<T>(
+    mut observe: impl FnMut() -> Result<T, RecoveryObservationError>,
+    mut pause: impl FnMut(std::time::Duration),
+) -> Result<T, RecoveryObservationError> {
+    let mut attempt = 1;
+    loop {
+        match observe() {
+            Err(error) if attempt < OBSERVATION_ATTEMPTS => {
+                let Some(delay) = error.look_again_after() else {
+                    return Err(error);
+                };
+                log::info!("journal census attempt {attempt} repeated: {error}");
+                attempt = attempt.saturating_add(1);
+                pause(delay);
+            }
+            other => return other,
+        }
+    }
 }
 
 impl fmt::Display for RecoveryObservationError {
@@ -491,6 +538,44 @@ fn observe_with(
     walk_with(root, limits, checkpoint).map_err(|failure| failure.error)
 }
 
+#[cfg(any(test, feature = "test-hooks"))]
+thread_local! {
+    static SPOILED: std::cell::Cell<Option<(usize, usize, usize)>> = const { std::cell::Cell::new(None) };
+}
+
+/// Run `operation` with `times` looks at the journal spoiled, from the
+/// `first`th on, as when a file is replaced in a folder that's being listed.
+/// Counted from 1, on this thread only. Also answers how many looks it took.
+#[cfg(any(test, feature = "test-hooks"))]
+pub fn run_with_spoiled_looks<T>(
+    first: usize,
+    times: usize,
+    operation: impl FnOnce() -> T,
+) -> (T, usize) {
+    struct Guard;
+    impl Drop for Guard {
+        fn drop(&mut self) {
+            SPOILED.set(None);
+        }
+    }
+    assert!(SPOILED.get().is_none(), "nested spoiled looks");
+    SPOILED.set(Some((0, first, times)));
+    let _guard = Guard;
+    let result = operation();
+    let looks = SPOILED.get().map_or(0, |(looks, ..)| looks);
+    (result, looks)
+}
+
+#[cfg(any(test, feature = "test-hooks"))]
+fn spoiled_look() -> bool {
+    let Some((looks, first, times)) = SPOILED.get() else {
+        return false;
+    };
+    let looks = looks.saturating_add(1);
+    SPOILED.set(Some((looks, first, times)));
+    looks >= first && looks < first.saturating_add(times)
+}
+
 fn walk_with(
     root: &Arc<JournalRoot>,
     limits: Limits,
@@ -503,6 +588,13 @@ fn walk_with(
             error,
         })
     };
+    #[cfg(any(test, feature = "test-hooks"))]
+    if spoiled_look() {
+        return Err(early(io_error(
+            Path::new("health"),
+            crate::media::changed(),
+        )));
+    }
     root.revalidate_canonical_binding()
         .map_err(|source| early(io_error(Path::new(""), io::Error::other(source))))?;
     let directory = MediaDirectory::open(Arc::clone(root), Path::new(""))
@@ -2039,6 +2131,70 @@ mod tests {
         assert!(hook_fired);
         let err = io_error(Path::new("health"), result.unwrap_err());
         assert!(err.is_media_changed(), "{err}");
+    }
+
+    fn refused(
+        failure: RecoveryObservationFailure,
+        source: Option<io::Error>,
+    ) -> RecoveryObservationError {
+        RecoveryObservationError {
+            failure,
+            relative: "chronicle/20261105".into(),
+            source,
+        }
+    }
+
+    #[test]
+    fn a_look_repeats_only_for_a_new_directory_or_a_changed_listing() {
+        use RecoveryObservationFailure as Failure;
+        let listing = || refused(Failure::Io, Some(crate::media::changed()));
+        let added = || refused(Failure::DirectoryAdded, None);
+        for (again, wait) in [(&listing as &dyn Fn() -> _, 100), (&added, 10)] {
+            let (mut calls, mut waits) = (0, Vec::new());
+            let settled = observe_settled_with(
+                || {
+                    calls += 1;
+                    if calls < OBSERVATION_ATTEMPTS {
+                        Err(again())
+                    } else {
+                        Ok("complete")
+                    }
+                },
+                |delay| waits.push(delay.as_millis()),
+            );
+            assert_eq!(settled.unwrap(), "complete");
+            assert_eq!(waits, [wait, wait]);
+
+            let mut calls = 0;
+            let exhausted = observe_settled_with::<()>(
+                || {
+                    calls += 1;
+                    Err(again())
+                },
+                |_| {},
+            );
+            assert!(exhausted.is_err());
+            assert_eq!(calls, OBSERVATION_ATTEMPTS);
+        }
+        for failure in [
+            Failure::Changed,
+            Failure::Io,
+            Failure::NotDirectory,
+            Failure::Budget(RecoveryBudget::TotalEntries),
+            Failure::Budget(RecoveryBudget::Directories),
+            Failure::Budget(RecoveryBudget::DirectoryEntries),
+        ] {
+            let mut calls = 0;
+            let result = observe_settled_with::<()>(
+                || {
+                    calls += 1;
+                    Err(refused(failure, None))
+                },
+                |_| panic!("{failure:?} stands at once"),
+            );
+            assert!(result.is_err());
+            assert_eq!(calls, 1);
+        }
     }
 
     #[cfg(unix)]

@@ -11,7 +11,7 @@ use solstone_core_journal_io::JournalRoot;
 use solstone_core_journal_io::activity::{
     ActivityAdmissionError, ActivityLease, ActivityUnavailable,
 };
-use solstone_core_journal_io::activity_obligations::observe_obligations;
+use solstone_core_journal_io::activity_obligations::{observe_obligations, observe_settled};
 use solstone_core_journal_io::media::{
     ActivityCarrierPreparationFailure, ActivityCarrierRetirement, ActivityCarrierRetirementEffect,
     ActivityCarrierRetirementReceipt, Confirmation, Durability, RootActivityCarrier,
@@ -138,7 +138,7 @@ impl ArchiveActivity {
                 inner: Box::new(failure),
             });
         }
-        let census = match observe_obligations(&root) {
+        let census = match observe_settled(|| observe_obligations(&root)) {
             Ok(census) => census,
             Err(error) => {
                 failure.reason = AdmissionError::ActivityUnavailable;

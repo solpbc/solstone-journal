@@ -26,19 +26,16 @@ use solstone_core_backup_runtime::{
 use solstone_core_journal_io::JournalRoot;
 use solstone_core_journal_io::activity::{ActivityAdmissionError, ActivityLease};
 use solstone_core_journal_io::activity_obligations::{
-    IntentRead, NativeObligation, observe_obligations,
+    IntentRead, NativeObligation, observe_obligations, observe_settled,
 };
 use solstone_core_journal_io::media::exclusive_local_activity;
 use solstone_core_journal_io::whole_journal_restore::{
     TargetUse, begin_target_use_bound, whole_journal_restore_blocks,
 };
 
-use solstone_core_retention::remove_marked::{
-    InterruptedRemoval, recover_interrupted_removals_while,
-};
-use solstone_core_retention::restore_intent::{
-    AbandonedRestore, AbandonedRestoreHold, recover_abandoned_restores_while,
-};
+use solstone_core_retention::leftovers::clear_leftovers;
+use solstone_core_retention::remove_marked::InterruptedRemoval;
+use solstone_core_retention::restore_intent::{AbandonedRestore, AbandonedRestoreHold};
 
 use crate::restore::owned::{
     OwnedRestoreFinishHold, RestoreFinishRefusal, SettledRestoreReport, restore_owned_all,
@@ -275,10 +272,10 @@ pub(crate) fn run_cli_restore_with_cancellation(
     run
 }
 
-/// Clear what a backup job that was cut off left behind, with the steps every
-/// other job runs, and refuse if anything is still there. The lock is let go
-/// with the answer: nothing is half done by then.
-fn clear_leftovers(
+/// Clear what a job that was cut off left behind, and refuse if anything is
+/// still there. The lock is let go with the answer: nothing is half done by
+/// then.
+fn clear_or_say_why(
     activity: Arc<ActivityLease>,
     checkpoint: &dyn Fn() -> std::io::Result<()>,
 ) -> std::io::Result<()> {
@@ -288,13 +285,12 @@ fn clear_leftovers(
         ));
     }
     let go_on = || checkpoint().is_ok();
-    let removals = recover_interrupted_removals_while(&activity, &go_on)?;
-    let restores = recover_abandoned_restores_while(&activity, &go_on)?;
+    let cleared = clear_leftovers(&activity, &go_on)?;
     checkpoint()?;
-    let left = observe_obligations(activity.journal_root())
+    let left = observe_settled(|| observe_obligations(activity.journal_root()))
         .map_err(std::io::Error::other)?
         .into_entries();
-    match why_left(&left, &removals, &restores) {
+    match why_left(&left, &cleared.removals, &cleared.restores) {
         None => Ok(()),
         Some(why) => Err(std::io::Error::other(why)),
     }
@@ -387,7 +383,7 @@ fn run_captured_root(
         ));
     }
     crate::ledger::settle_unfinished_lines(&root);
-    let observed = match observe_obligations(&root) {
+    let observed = match observe_settled(|| observe_obligations(&root)) {
         Ok(observed) => observed,
         Err(error) => {
             return not_started(with_detail(
@@ -415,7 +411,7 @@ fn run_captured_root(
                 return not_started(with_detail(base("refused", reason, day), error.to_string()));
             }
         };
-        let cleared = catch_unwind(AssertUnwindSafe(|| clear_leftovers(activity, &checkpoint)));
+        let cleared = catch_unwind(AssertUnwindSafe(|| clear_or_say_why(activity, &checkpoint)));
         let held = match cleared {
             Ok(Ok(())) => None,
             Ok(Err(error)) => Some((

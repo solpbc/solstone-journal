@@ -13,6 +13,7 @@ use solstone_core_backup_runtime::{
     DirectReadFinishOwner, UreqHttpTransport, admit_prepared_archive_owned_read_installed,
 };
 use solstone_core_journal_io::activity::ActivityLease;
+use solstone_core_journal_io::activity_obligations::run_with_spoiled_looks;
 use solstone_core_journal_io::locking::{LockOptions, hold_lock};
 use solstone_core_journal_io::media::{
     MediaPrimitive, run_with_media_hook, run_with_nth_media_hook,
@@ -809,6 +810,43 @@ fn the_terminal_says_why_a_run_that_brought_all_back_did_not_end_well() {
         assert_eq!(backup.here(), [1, 2], "{expected:?}");
         assert!(!run.completed(), "{expected:?}");
         assert_eq!(run.result().error_text.as_deref(), expected);
+    }
+}
+
+/// A running journal replaces a file somewhere whenever the run looks at the
+/// whole journal: when it starts, before and after each recording, and at the
+/// end. No single one stops it, for newer and for older uploads.
+#[test]
+fn a_listing_that_changes_during_any_one_look_stops_nothing() {
+    for (new, old) in [(2, 0), (0, 2)] {
+        let everything: Vec<_> = (1..=new + old).collect();
+        let whole_run = |first, times| {
+            let backup = OnlyInBackup::new(new, old);
+            crate::cli_restore::tests::RESTIC.set(Some(backup.archive.restic.program().to_owned()));
+            let ((run, back), looks) = run_with_spoiled_looks(first, times, || {
+                let run = crate::cli_restore::run_cli_restore_with_cancellation(
+                    backup.fixture.journal.path(),
+                    backup.clock.clone(),
+                    None,
+                    backup.cancel.clone(),
+                );
+                (run, backup.here())
+            });
+            (run.completed(), back, looks)
+        };
+        let (completed, back, looks) = whole_run(1, 0);
+        assert!(completed && back == everything);
+        assert!(looks > 2 * everything.len(), "{looks}");
+        let repeated = (1..=looks).filter(|nth| {
+            let (completed, back, again) = whole_run(*nth, 1);
+            assert!(completed && back == everything, "look {nth} of {looks}");
+            again > looks
+        });
+        // All but the one for empty folders, whose failure stops nothing.
+        assert_eq!(repeated.count(), looks - 1);
+        // A journal that never holds still isn't one to work on.
+        let (completed, back, _) = whole_run(1, usize::MAX);
+        assert!(!completed && back.is_empty());
     }
 }
 

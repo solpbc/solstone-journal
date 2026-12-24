@@ -25,8 +25,7 @@ use solstone_core_backup_runtime::{
 };
 use solstone_core_journal_io::activity::ActivityLease;
 use solstone_core_journal_io::{JournalRoot, JournalRootError};
-use solstone_core_retention::remove_marked::recover_interrupted_removals;
-use solstone_core_retention::restore_intent::recover_abandoned_restores;
+use solstone_core_retention::leftovers::clear_leftovers;
 
 use crate::run::{
     OFFLOAD_STALL_ARCHIVE_FAILED, OFFLOAD_STALL_LOCKED, OFFLOAD_STALL_UNEXPECTED_ERROR,
@@ -477,8 +476,7 @@ fn run_cli_offload_batch(
     // A run, removal or restore interrupted by a crash would refuse this
     // admission. Recovery may hash originals, so it runs before the deadline starts.
     if let Ok(activity) = ActivityLease::try_acquire(Arc::clone(&root))
-        && let Err(error) = recover_interrupted_removals(&activity)
-            .and_then(|_| recover_abandoned_restores(&activity).map(|_| ()))
+        && let Err(error) = clear_leftovers(&activity, &|| true)
     {
         return (
             Custody::Prelaunch {

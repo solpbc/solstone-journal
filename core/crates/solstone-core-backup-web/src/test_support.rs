@@ -231,26 +231,22 @@ pub(crate) fn assert_next_job_clears_up(
 ) {
     use solstone_core_journal_io::activity::ActivityLease;
     use solstone_core_journal_io::activity_obligations::observe_obligations;
-    use solstone_core_journal_io::media::retire_orphan_root_carriers;
-    use solstone_core_retention::remove_marked::recover_interrupted_removals;
-    use solstone_core_retention::restore_intent::recover_abandoned_restores;
+    use solstone_core_retention::leftovers::{Cleared, clear_leftovers};
     for again in [false, true] {
         let lease = ActivityLease::try_acquire(std::sync::Arc::clone(root)).unwrap();
-        let removals = recover_interrupted_removals(&lease).unwrap();
+        let Cleared { removals, restores } = clear_leftovers(&lease, &|| true).unwrap();
         assert!(
             removals.iter().all(|removal| removal.outcome.is_ok()),
             "{removals:?}"
         );
-        let restores = recover_abandoned_restores(&lease).unwrap();
         assert!(
             restores.iter().all(|restore| restore.outcome.is_ok()),
             "{restores:?}"
         );
-        let folders = retire_orphan_root_carriers(&lease).unwrap();
         let left = observe_obligations(root).unwrap();
         assert!(left.entries().is_empty(), "{left:?}");
         if again {
-            assert_eq!((removals.len(), restores.len(), folders), (0, 0, 0));
+            assert_eq!((removals.len(), restores.len()), (0, 0));
         }
     }
 }

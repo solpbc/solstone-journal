@@ -669,9 +669,8 @@ pub use archive_finish::{
     ReviewedArchiveReport, ReviewedRemovalFileReport, remove_reviewed_with_owned_archive,
 };
 mod interrupted;
-pub use interrupted::{
-    InterruptedRemoval, recover_interrupted_removals, recover_interrupted_removals_while,
-};
+pub use interrupted::InterruptedRemoval;
+pub(crate) use interrupted::recover_interrupted_removals;
 mod ordinary_finish;
 pub use ordinary_finish::{
     OwnedReviewedRemoval, ReviewedRemovalFinish, ReviewedRemovalFinishRefusal,
@@ -1581,6 +1580,7 @@ fn execute_reviewed_mode(
 ) -> Result<(), ReviewedRemovalRefusal> {
     use crate::mark_mutation::CheckedMarkGuard;
     use solstone_core_journal_io::activity::ActivityLease;
+    use solstone_core_journal_io::activity_obligations::{observe_obligations, observe_settled};
     use solstone_core_journal_io::media::{
         Cleanup, Confirmation, MediaStage, OriginalName, RemovalEffect, RootActivityCarrier,
     };
@@ -1612,12 +1612,9 @@ fn execute_reviewed_mode(
             .map_err(ReviewedRemovalRefusal::Activity)?;
         // As at archive admission: first recover what an ended owner left
         // behind, then let the fresh census decide.
-        recover_interrupted_removals(&activity)?;
-        crate::restore_intent::recover_abandoned_restores(&activity)?;
-        solstone_core_journal_io::media::retire_orphan_root_carriers(&activity)?;
-        let obligations =
-            solstone_core_journal_io::activity_obligations::observe_obligations(&root)
-                .map_err(ReviewedRemovalRefusal::Census)?;
+        crate::leftovers::clear_leftovers(&activity, &|| true)?;
+        let obligations = observe_settled(|| observe_obligations(&root))
+            .map_err(ReviewedRemovalRefusal::Census)?;
         if !obligations.entries().is_empty() {
             return Err(ReviewedRemovalRefusal::Obligations(obligations));
         }
