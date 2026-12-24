@@ -1944,7 +1944,6 @@
     let sent = body ? JSON.stringify(body) : undefined;
     const where = window.location.pathname;
     let read = null;
-    let unsent = false;
     let went = false;
     const press = { choice, open: true };
     lastPress.set(subject, press);
@@ -1991,20 +1990,12 @@
       subject,
       kind,
       intent: `${path} ${markOf(sent || '')}`,
+      ...(first ? { async first(end) {
+        const now = await readSavedStatus();
+        if (workspaceCurrent()) first(now);
+        else end({ state: 'not_sent' });
+      } } : {}),
       send: async () => {
-        if (first) {
-          unsent = true;
-          try {
-            first(await readSavedStatus());
-          } catch (error) {
-            return { instead: { state: window.readOutcome(error) === 'denied' ? 'denied' : 'not_sent', error } };
-          }
-          // Nothing is sent from behind the lock, or once the owner was told.
-          if (!press.open || window.solDashboardLock?.covered === true || !workspaceCurrent()) {
-            return { instead: { state: 'not_sent' } };
-          }
-          unsent = false;
-        }
         const request = {
           method: 'POST',
           headers: sent ? { 'Content-Type': 'application/json' } : {},
@@ -2019,7 +2010,7 @@
       },
       refused,
       async late(answer) {
-        const result = await readBack(answer.value?.instead || answer);
+        const result = await readBack(answer);
         ended(result);
         if (!workspaceCurrent()) {
           tellElsewhere(result, where);
@@ -2047,7 +2038,7 @@
       if (press.told) tellOvertaken({ state: 'not_sent' });
       throw { dropped: true };
     }
-    result = result.value?.instead || (unsent ? { state: 'not_sent' } : await readBack(result));
+    result = await readBack(result);
     ended(result);
     if (!workspaceCurrent()) {
       tellElsewhere(result, where);

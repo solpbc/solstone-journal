@@ -4884,6 +4884,24 @@ asyncCase('a pause looked for while its owner leaves is found all the same', asy
   assert.deepStrictEqual(h.notices, []);
 });
 
+lockCase('a lock during the read before a change leaves nothing to ask about at the next press', async () => {
+  const journal = backupJournal(on(), rotates);
+  const h = await openBackup(journal);
+  journal.slow = true;
+  await h.press('rotate-key-confirm');
+  assert.ok(journal.answerRead);
+  await h.lock();
+  journal.slow = false;
+  await h.unlock();
+  journal.answerRead();
+  await settle(40);
+  assert.strictEqual(h.note(), messageOf(h, NOT_SENT));
+  assert.strictEqual(journal.sent('recovery-key/rotate'), 0);
+  await h.press('rotate-key-confirm');
+  assert.strictEqual(h.window.SolQuestion.asked, 0);
+  assert.strictEqual(journal.sent('recovery-key/rotate'), 1);
+});
+
 lockCase('a key that nobody gives after the unlock leaves no empty panel', async () => {
   const journal = backupJournal(on());
   let silent = false;
