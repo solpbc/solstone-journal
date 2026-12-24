@@ -2376,11 +2376,6 @@ journal.window.transcripts.location.only.readings =
        *[other] segmen ini hanya menyimpan lokasi: { $readings } pembacaan lokasi.
     }
 
-journal.window.transcripts.location.row.readings =
-    { $readings_quantity ->
-       *[other] { $start_time } · { $readings } pembacaan lokasi
-    }
-
 journal.window.transcripts.location.show.count =
     { $segments_quantity ->
        *[other] tampilkan { $segments } segmen lokasi

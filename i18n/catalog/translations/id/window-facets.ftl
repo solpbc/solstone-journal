@@ -1946,8 +1946,6 @@ journal.window.facets.experiences.hidden.showing.count = { $quantity ->
 
 journal.window.facets.experiences.hide.error = tidak dapat menyembunyikan pengalaman ini. tidak ada yang berubah.
 
-journal.window.facets.experiences.hide.receipt = disembunyikan dari tampilan, pencarian, dan agen yang terhubung. aktivitas yang mendasarinya tetap seperti semula, dan Anda dapat menampilkan lagi pengalaman ini kapan saja.
-
 journal.window.facets.experiences.hold.kept = tetap sesuai tulisan Anda
 
 journal.window.facets.experiences.hold.release = biarkan jurnal Anda menulis ulang
@@ -3113,10 +3111,6 @@ journal.window.shared.status.pane.visible.text.no.notifications.held.back = tida
 journal.window.shared.status.pane.visible.text.no.notifications.yet = belum ada notifikasi
 
 journal.window.shared.status.pane.visible.text.nothing.held.back.nothing.new = tidak ada yang ditahan, tidak ada yang baru
-
-journal.window.shared.status.pane.visible.text.notifications = notifikasi
-
-journal.window.shared.status.pane.visible.text.quiet.notifications = notifikasi senyap
 
 journal.window.shared.status.pane.visible.text.show.details = tampilkan detail
 
