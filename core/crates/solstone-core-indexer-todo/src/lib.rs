@@ -125,12 +125,7 @@ fn valid_key(key: &str) -> bool {
 }
 
 fn path_key(journal: &Path, path: &Path) -> io::Result<String> {
-    let key = if path.is_absolute() || path.starts_with(journal) {
-        relative_to_journal(journal, path).or_else(|| resolved_relative(journal, path))
-    } else {
-        path.to_str().map(str::to_owned)
-    }
-    .ok_or_else(|| {
+    let key = saved_relative(journal, path).ok_or_else(|| {
         io::Error::new(
             io::ErrorKind::InvalidInput,
             "index path is outside the journal or is not UTF-8",
@@ -146,14 +141,23 @@ fn path_key(journal: &Path, path: &Path) -> io::Result<String> {
     Ok(key)
 }
 
+/// A path a writer just saved, relative to the journal. An absolute path, or
+/// one that starts with the journal as given, must be inside it; any other
+/// relative path is taken as it is. The file need not exist.
+///
 /// Writers that resolve their target through `contained_path` hold its
 /// realpath. On Windows that is the verbatim `\\?\C:\...` form while the
 /// configured journal root is not, so the lexical comparison misses; compare
-/// both resolved before refusing.
-fn resolved_relative(journal: &Path, path: &Path) -> Option<String> {
-    let journal = realpath_non_strict(journal).ok()?;
-    let path = realpath_non_strict(path).ok()?;
-    relative_to_journal(&journal, &path)
+/// both resolved before giving up.
+pub fn saved_relative(journal: &Path, path: &Path) -> Option<String> {
+    if !path.is_absolute() && !path.starts_with(journal) {
+        return path.to_str().map(str::to_owned);
+    }
+    relative_to_journal(journal, path).or_else(|| {
+        let journal = realpath_non_strict(journal).ok()?;
+        let path = realpath_non_strict(path).ok()?;
+        relative_to_journal(&journal, &path)
+    })
 }
 
 pub fn now_ms() -> u64 {

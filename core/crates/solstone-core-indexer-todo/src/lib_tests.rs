@@ -71,6 +71,82 @@ fn a_journal_reached_through_a_link_keys_its_resolved_paths() {
     assert_eq!(path_key(link, &target).unwrap(), "facets/work/notes.md");
 }
 
+#[cfg(unix)]
+#[test]
+fn a_deleted_or_unmade_file_under_a_linked_journal_still_keys() {
+    let real = scratch("deleted-real");
+    let link = Scratch(real.0.with_file_name(format!(
+        "{}-link",
+        real.0.file_name().unwrap().to_str().unwrap()
+    )));
+    let link = link.0.as_path();
+    std::os::unix::fs::symlink(&real.0, link).unwrap();
+    let note = "chronicle/20261021/desk/090000_300/talents/note.md";
+    let resolved = fs::canonicalize(&real.0).unwrap().join(note);
+    let key = "20261021/desk/090000_300/talents/note.md";
+    // Its folders were never made.
+    assert_eq!(path_key(link, &resolved).unwrap(), key);
+    fs::create_dir_all(resolved.parent().unwrap()).unwrap();
+    fs::write(&resolved, "words").unwrap();
+    assert_eq!(path_key(link, &resolved).unwrap(), key);
+    fs::remove_file(&resolved).unwrap();
+    assert_eq!(path_key(link, &resolved).unwrap(), key);
+    // A link that leads out of the journal is still outside it, by either name.
+    let outside = scratch("deleted-outside");
+    assert!(path_key(link, &outside.0.join(note)).is_err());
+}
+
+#[test]
+fn a_relative_path_passes_through_and_only_a_plain_one_makes_a_key() {
+    let journal = Path::new(if cfg!(windows) {
+        r"C:\journal"
+    } else {
+        "/journal"
+    });
+    for (path, key) in [
+        ("facets/work/notes.md", "facets/work/notes.md"),
+        (
+            "imports/20261021_120000/summary.md",
+            "imports/20261021_120000/summary.md",
+        ),
+        (
+            "20261021/talents/activity.md",
+            "20261021/talents/activity.md",
+        ),
+        (
+            "chronicle/20261021/talents/activity.md",
+            "20261021/talents/activity.md",
+        ),
+    ] {
+        assert_eq!(path_key(journal, Path::new(path)).unwrap(), key, "{path}");
+    }
+    for path in [
+        "",
+        ".",
+        "..",
+        "../notes.md",
+        "facets//notes.md",
+        "facets/./notes.md",
+        "facets\\notes.md",
+        "@scan-full",
+        "chronicle/@scan-full",
+        "chronicle/",
+    ] {
+        let error = path_key(journal, Path::new(path)).unwrap_err();
+        assert_eq!(error.kind(), io::ErrorKind::InvalidInput, "{path}");
+    }
+    // A journal given by a relative path covers what starts with it.
+    let relative = Path::new("journal");
+    assert_eq!(
+        path_key(relative, Path::new("journal/facets/work/notes.md")).unwrap(),
+        "facets/work/notes.md"
+    );
+    assert_eq!(
+        path_key(relative, Path::new("journal-notes/a.md")).unwrap(),
+        "journal-notes/a.md"
+    );
+}
+
 // The verbatim prefix only means something to Windows path parsing; on other
 // hosts `\\?\C:\...` is one relative file name, so the link case above is the
 // same comparison there.

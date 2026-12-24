@@ -296,25 +296,10 @@ pub struct SavedPublicationAttempt {
 
 /// Publication eligibility without opening SQLite or reading the source.
 pub fn publication_path_is_indexable(journal: &Path, path: &Path) -> bool {
-    let rel = if path.is_absolute() || path.starts_with(journal) {
-        relative_to_journal(journal, path).or_else(|| resolved_relative_to_journal(journal, path))
-    } else {
-        path.to_str().map(str::to_owned)
-    };
-    rel.is_some_and(|rel| {
+    solstone_core_indexer_todo::saved_relative(journal, path).is_some_and(|rel| {
         solstone_core_format::content::resolve_spec(&rel).is_some()
             || edge_source_for_rel(&rel).is_ok_and(|source| source.is_some())
     })
-}
-
-/// Writers that resolve their target through `contained_path` hold its
-/// realpath. On Windows that is the verbatim `\\?\C:\...` form while the
-/// configured journal root is not, so the lexical comparison misses; compare
-/// both resolved before declining.
-fn resolved_relative_to_journal(journal: &Path, path: &Path) -> Option<String> {
-    let journal = solstone_core_journal_io::realpath_non_strict(journal).ok()?;
-    let path = solstone_core_journal_io::realpath_non_strict(path).ok()?;
-    relative_to_journal(&journal, &path)
 }
 
 pub fn attempt_saved_publication(
@@ -11316,6 +11301,59 @@ not json
         drop(conn);
 
         fs::remove_dir_all(root).expect("cleanup principal lifecycle root");
+    }
+
+    #[test]
+    fn a_saved_file_is_checked_the_same_way_by_any_name_for_it() {
+        let root = temp_root("publication-same-key");
+        let outside = temp_root("publication-same-key-outside");
+        fs::create_dir_all(&root).expect("create inside root");
+        fs::create_dir_all(&outside).expect("create outside root");
+        for (rel, wanted) in [
+            ("20260501/desk/120000_300/talents/note.md", true),
+            ("imports/20260501_120000/summary.md", true),
+            // Searched for its connections only.
+            ("20260501/desk/120000_300/talents/speaker_labels.json", true),
+            ("20260501/desk/120000_300/unknown.bin", false),
+            ("@scan-full", false),
+        ] {
+            let saved = if rel.starts_with("2026") {
+                root.join("chronicle").join(rel)
+            } else {
+                root.join(rel)
+            };
+            // Never made, then saved, then deleted.
+            assert_eq!(
+                publication_path_is_indexable(&root, &saved),
+                wanted,
+                "{rel}"
+            );
+            fs::create_dir_all(saved.parent().expect("parent")).expect("create folder");
+            fs::write(&saved, "words").expect("save");
+            assert_eq!(
+                publication_path_is_indexable(&root, &saved),
+                wanted,
+                "{rel}"
+            );
+            fs::remove_file(&saved).expect("delete");
+            assert_eq!(
+                publication_path_is_indexable(&root, &saved),
+                wanted,
+                "{rel}"
+            );
+            // Relative names are taken as they are.
+            assert_eq!(
+                publication_path_is_indexable(&root, Path::new(rel)),
+                wanted,
+                "{rel}"
+            );
+            assert!(
+                !publication_path_is_indexable(&root, &outside.join(rel)),
+                "{rel}"
+            );
+        }
+        fs::remove_dir_all(&outside).expect("cleanup outside root");
+        fs::remove_dir_all(&root).expect("cleanup inside root");
     }
 
     #[test]
