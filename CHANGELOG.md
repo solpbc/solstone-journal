@@ -50,6 +50,8 @@ Format adapted from [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 ### Fixed
 
 - after you turned off confidential processing or switched to local thinking, the thinking and status views could go on showing the service you had just left, with the result of its last check. now they show what's chosen, or that nothing is, and a check of an earlier choice no longer shows. on the thinking view, a model on your own server now shows its full name.
+- if you use confidential processing, `solstone journal brain status` in the terminal could give the time of an older check of thinking after a newer one had passed. it now gives the latest, and says "readiness checked", because that check doesn't always ask the model for an answer.
+- in the terminal, `solstone call thinking providers show --human` called Google, OpenAI and Anthropic "ready" as soon as your journal had a key for them. it now says "key set".
 - on the thinking view, after you pressed "try starting local again", the view could stop checking and keep showing the old failure while the built-in model was starting. now it follows the new try until the model is ready or has failed again. it also no longer shows a "cancel" or "try starting local again" button that can't do anything. if you cancel setup for the built-in model just as it finishes, it now shows that the model is installed. before, it offered to install it again.
 - when you chose which emails to bring in, the estimate could show no attachments if your journal couldn't read the list of messages. it now asks you to try again.
 - when you changed which kinds of email to bring in, the estimate could miss older messages. the confirmation could show more messages than actually moved to the trash.

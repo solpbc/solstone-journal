@@ -1639,8 +1639,13 @@ fn component_for_reason(
 
 pub fn owner_view(journal: &Path, config: &Map<String, Value>, now: Timestamp) -> OwnerView {
     let inspection = inspect_brain_state(journal, config, now);
+    // The reply's time and expiry come from one part of the check. The age in the
+    // text is that of the latest part, as the Thinking view shows: a renewal
+    // moves one part and asks the model nothing.
     let (failing_component, observed_at, expires_at) = evidence_view(inspection.record_of_choice());
-    let checked_age = observed_at
+    let checked_age = solstone_core_brain::present_brain_inspection(&inspection, now)
+        .evidence
+        .observed_at
         .as_deref()
         .and_then(|value| parse_rfc3339(value).ok())
         .map(|value| age(now, value.timestamp()));
@@ -1964,6 +1969,92 @@ mod tests {
             // Callers compare this with the record, whichever choice it was of.
             assert_eq!(switched.fingerprint_sha256, own.fingerprint_sha256);
         }
+    }
+
+    #[test]
+    fn a_renewal_moves_the_age_and_not_the_replys_time_or_expiry() {
+        let journal = tempfile::tempdir().unwrap();
+        let settings = journal.path().join("config/journal.json");
+        std::fs::create_dir_all(settings.parent().unwrap()).unwrap();
+        let config = json!({
+            "providers": {
+                "active": {"provider": "local", "model": "local/qwen3.5-4b"},
+                "local": {
+                    "endpoint_url": "https://example.invalid/v1",
+                    "served_model_id": "model",
+                    "credential": "secret",
+                },
+            },
+            "services": {"confidential": {
+                "endpoint_url": "https://example.invalid/v1",
+                "served_model_id": "model",
+                "credential_fingerprint_sha256":
+                    "2bb80d537b1da3e38bd30361aa855686bde0eacd7162fef6a25fe97bf527a25b",
+            }},
+        });
+        std::fs::write(&settings, config.to_string()).unwrap();
+        let config = config.as_object().unwrap();
+        let first = "2026-01-01T00:00:00Z".parse::<Timestamp>().unwrap();
+        let renewed = first + SignedDuration::from_hours(3);
+        let passed = |at: Timestamp, hours: i64| {
+            json!({
+                "status": "ok",
+                "observed_at": utc_rfc3339(at),
+                "expires_at": utc_rfc3339(at + SignedDuration::from_hours(hours)),
+            })
+        };
+        let permit =
+            solstone_core_brain::begin_refresh(journal.path(), first, None, None, false, None)
+                .unwrap()
+                .expect("a check starts");
+        solstone_core_brain::finish_refresh(
+            journal.path(),
+            permit,
+            json!({
+                "configuration": passed(first, 24),
+                "lane_prerequisites": passed(first, 12),
+                "generate": passed(first, 12),
+            }),
+            first,
+            None,
+        )
+        .unwrap();
+        let before = owner_view(journal.path(), config, renewed);
+        assert_eq!(before.aggregate_state, "ready");
+        assert_eq!(before.checked_age.as_deref(), Some("3h"));
+
+        let BeginPrerequisiteRenewal::Started(permit) =
+            solstone_core_brain::begin_prerequisite_renewal(
+                journal.path(),
+                renewed,
+                None,
+                before.fingerprint_sha256.as_deref(),
+                None,
+            )
+        else {
+            panic!("a renewal starts");
+        };
+        solstone_core_brain::finish_prerequisite_renewal(
+            journal.path(),
+            permit,
+            passed(renewed, 12),
+            renewed,
+            None,
+        )
+        .unwrap();
+
+        let now = renewed + SignedDuration::from_secs(5);
+        let after = owner_view(journal.path(), config, now);
+        assert_eq!(after.aggregate_state, "ready");
+        assert_eq!(after.checked_age.as_deref(), Some("5s"));
+        assert!(human_text(&after).contains("5s"));
+        // Both are still those of the settings part.
+        assert_eq!(after.observed_at, Some(utc_rfc3339(first)));
+        assert_eq!(
+            after.expires_at,
+            Some(utc_rfc3339(first + SignedDuration::from_hours(24)))
+        );
+        assert_eq!(json_text(&after), json_text(&before));
     }
 
     #[test]

@@ -5403,6 +5403,98 @@ mod tests {
         assert_eq!(socket_target("https:///v1"), None);
     }
 
+    /// The row of a cloud service holds a key's presence and nothing about a
+    /// model, whether one is in use, remembered or was never chosen.
+    fn assert_key_rows(journal: &std::path::Path, keys: Value, configured: bool) {
+        for (provider, env_key) in super::CLOUD {
+            let chosen = json!({"provider": provider, "model": "example-model"});
+            for (providers, services) in [
+                (json!({}), json!({})),
+                (json!({"active": chosen}), json!({})),
+                (
+                    json!({"byo_models": {provider: "example-model"}}),
+                    json!({}),
+                ),
+                (json!({}), json!({"confidential": {"prior_active": chosen}})),
+            ] {
+                let config = json!({"env": keys, "providers": providers, "services": services});
+                let reply = super::payload(
+                    journal,
+                    config.as_object().unwrap(),
+                    "local/qwen3.5-4b",
+                    Value::Null,
+                );
+                let issues = if configured {
+                    json!([])
+                } else {
+                    json!([format!("{env_key} not set")])
+                };
+                assert_eq!(
+                    reply["provider_status"][provider],
+                    json!({
+                        "provider": provider,
+                        "configured": configured,
+                        "generate_ready": configured,
+                        "issues": issues,
+                    }),
+                    "{config}"
+                );
+            }
+        }
+    }
+
+    #[test]
+    fn a_key_in_settings_is_all_a_cloud_row_reports() {
+        let journal = temporary_journal("key-rows", json!({}));
+        let keys = super::CLOUD
+            .iter()
+            .map(|(_, env_key)| ((*env_key).to_owned(), json!("synthetic")))
+            .collect::<Map<_, _>>();
+        assert_key_rows(&journal, Value::Object(keys), true);
+        let _ = fs::remove_dir_all(journal);
+    }
+
+    #[cfg(all(test, feature = "full-tests"))]
+    #[test]
+    fn a_key_in_the_environment_counts_like_one_in_settings() {
+        for (value, expected) in [("synthetic", "true"), (" ", "false")] {
+            let journal = temporary_journal(&format!("key-rows-env-{expected}"), json!({}));
+            let receipt = journal.join("receipt");
+            let mut child = std::process::Command::new(std::env::current_exe().unwrap());
+            child
+                .args([
+                    "--exact",
+                    "providers::tests::key_in_the_environment_child",
+                    "--ignored",
+                ])
+                .env("KEY_ROWS_JOURNAL", &journal)
+                .env("KEY_ROWS_EXPECTED", expected);
+            for (_, env_key) in super::CLOUD {
+                child.env(env_key, value);
+            }
+            let output = child.output().unwrap();
+            assert!(
+                output.status.success(),
+                "{}{}",
+                String::from_utf8_lossy(&output.stdout),
+                String::from_utf8_lossy(&output.stderr)
+            );
+            // A test name that matches nothing also exits zero.
+            assert_eq!(fs::read_to_string(receipt).unwrap(), expected);
+            let _ = fs::remove_dir_all(journal);
+        }
+    }
+
+    #[cfg(all(test, feature = "full-tests"))]
+    #[test]
+    #[ignore = "run by a_key_in_the_environment_counts_like_one_in_settings in its own process"]
+    fn key_in_the_environment_child() {
+        let journal = std::path::PathBuf::from(std::env::var_os("KEY_ROWS_JOURNAL").unwrap());
+        let expected = std::env::var("KEY_ROWS_EXPECTED").unwrap();
+        assert_key_rows(&journal, json!({}), expected == "true");
+        fs::write(journal.join("receipt"), expected).unwrap();
+    }
+
     #[test]
     #[cfg(feature = "test-hooks")]
     fn acceptance_16_chatgpt_provider_status() {

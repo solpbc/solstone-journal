@@ -1,7 +1,8 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 // Copyright (c) 2026 sol pbc
 
-//! Read-only projection of journal/health/brain.json.
+//! The saved check of thinking, `journal/health/brain.json`: its one writer, and
+//! the state and reason text its readers share.
 
 pub use solstone_core_callosum::PrivateProofReceive;
 

@@ -344,7 +344,7 @@ pub fn select_device(
         })
 }
 
-/// Return the same device classification labels as Python local_vulkan.py.
+/// Name what kind of device the helper reported.
 pub fn classify(device: &VulkanDevice) -> &'static str {
     let name = device.name.to_lowercase();
     if SOFTWARE_NAME_SUBSTRINGS

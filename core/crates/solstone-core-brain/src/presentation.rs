@@ -788,5 +788,21 @@ mod tests {
                 Some("2026-12-16T08:00:00Z".to_owned()),
             )
         );
+
+        // A time that can't be read never hides one that can.
+        let unreadable = json!({
+            "evidence": {
+                "configuration": { "status": "ok", "observed_at": "soon" },
+                "lane_prerequisites": { "status": "ok", "observed_at": "2026-12-16T08:00:00Z" },
+                "generate": { "status": "ok", "observed_at": "2026-12-16T09:00:00Z" },
+            }
+        });
+        assert_eq!(
+            super::evidence_view(Some(&unreadable)),
+            (None, Some("2026-12-16T09:00:00Z".to_owned()))
+        );
+        for empty in [None, Some(&json!({})), Some(&json!({"evidence": {}}))] {
+            assert_eq!(super::evidence_view(empty), (None, None));
+        }
     }
 }

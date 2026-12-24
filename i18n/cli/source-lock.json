@@ -25576,7 +25576,7 @@
     },
     {
       "id": "journal.cli.brain.ready.spp.checked",
-      "source": "856f6fa75cd045ad3e86950e88b1e171deb5976b44e033ea1327b9dc7b51be0b",
+      "source": "e6882ffabac9d93e54f355d740926fd096dac93b41d959b5baeb6972d1735523",
       "contract": "bf46447fe5f75bc36cb014cf176694e5607975e626c945b13cd62444c390d09d",
       "protected": "af5570f5a1810b7af78caf4bc70a660f0df51e42baf91d4de5b2328de0e83dfc",
       "locales": [
@@ -25724,7 +25724,7 @@
     },
     {
       "id": "journal.cli.brain.ready.spp.model.checked",
-      "source": "edca0e49aac05edded9e844ae1ce2eca31d85e96c423060a5d49d82557f70b9f",
+      "source": "c7dd38bc405979d305cf8415702e0b2c8ad7608bdf651e10c5eafa8bf9c8c2e4",
       "contract": "09b9fb40521c620136c0ce9d7a2e1602c668ad7081e069408ba1a334b052fe86",
       "protected": "af5570f5a1810b7af78caf4bc70a660f0df51e42baf91d4de5b2328de0e83dfc",
       "locales": [
@@ -337261,6 +337261,13 @@
           "protected": "2336419c478c08a67eabb94a7b77142ccb202bc3f16adc1ad6e6028595e618a6"
         }
       ]
+    },
+    {
+      "id": "journal.cli.sol.call.thinking.key.set",
+      "source": "672c0bfbd11b8cb4e6f80240db6234e8ea56d70151a0cbf9228890a3963b962a",
+      "contract": "8a5ccf516e1ddd1e6845a51578bf3090e7732eef71f84117434e952b20202586",
+      "protected": "af5570f5a1810b7af78caf4bc70a660f0df51e42baf91d4de5b2328de0e83dfc",
+      "locales": []
     },
     {
       "id": "journal.cli.sol.call.thinking.lane",

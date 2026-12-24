@@ -790,6 +790,11 @@ fn render_providers_human(locale: &str, response: &Value) -> CommandOutput {
             let issues = status.get("issues").and_then(Value::as_array);
             let status_text = if let Some(first) = issues.and_then(|items| items.first()) {
                 display_value(Some(first))
+            } else if matches!(key.as_str(), "google" | "openai" | "anthropic")
+                && truthy(status.get("configured"))
+            {
+                // For these the journal knows only that a key is there.
+                render_for(locale, "journal.cli.sol.call.thinking.key.set", &[])
             } else if truthy(status.get("generate_ready")) {
                 render_for(locale, "journal.cli.sol.call.thinking.ready", &[])
             } else {
@@ -1038,6 +1043,91 @@ mod tests {
             "/app/thinking/api/providers",
             json!({"active_lane":{"confidential_operation":{"phase":"subscribing"}}}),
         )
+    }
+
+    fn shown_providers(args: &[&str], reply: &Value) -> CommandOutput {
+        let transport = ScriptedHttpTransport::new(vec![scripted_call(
+            HttpMethod::Get,
+            "/app/thinking/api/providers",
+            reply.clone(),
+        )]);
+        let args = args.iter().map(|arg| arg.to_string()).collect::<Vec<_>>();
+        let env = BTreeMap::new();
+        let shown = providers_show(CommandContext {
+            args: &args,
+            env: &env,
+            stdin: "".into(),
+            transport: &transport,
+            clock: None,
+            files: None,
+            build_identity: None,
+            client_item_ids: None,
+            notification_sink: None,
+            link_pairing: None,
+            link_serve: None,
+            link_status_probe: None,
+        });
+        assert_eq!(shown.exit, 0, "{}", shown.stderr);
+        shown
+    }
+
+    #[test]
+    fn a_saved_key_is_shown_as_a_key_and_not_as_ready() {
+        let word = |id: &str| render_for(ENGLISH, id, &[]);
+        let key_set = word("journal.cli.sol.call.thinking.key.set");
+        let ready = word("journal.cli.sol.call.thinking.ready");
+        let not_ready = word("journal.cli.sol.call.thinking.not.ready");
+        let row = |configured: bool, ready: bool, issues: &[&str]| json!({"configured": configured, "generate_ready": ready, "issues": issues});
+        let reply = json!({
+            "active_lane": {"lane": "byo-cloud"},
+            "provider_status": {
+                "anthropic": row(true, true, &[]),
+                "chatgpt": row(true, true, &[]),
+                "google": row(true, true, &[]),
+                "local": row(true, true, &[]),
+                "openai": row(true, true, &[]),
+            },
+        });
+        let shown = shown_providers(&["--human"], &reply).stdout;
+        let rows = shown.lines().skip(1).collect::<Vec<_>>();
+        assert_eq!(
+            rows,
+            [
+                format!("anthropic: {key_set}"),
+                format!("chatgpt: {ready}"),
+                format!("google: {key_set}"),
+                format!("local: {ready}"),
+                format!("openai: {key_set}"),
+            ]
+        );
+
+        // An issue comes first, and nothing here says a key is there when none is.
+        let warned = json!({"provider_status": {
+            "anthropic": row(true, true, &["a synthetic warning", "another"]),
+            "chatgpt": row(true, false, &["no model chosen"]),
+            "google": row(false, false, &["GOOGLE_API_KEY not set"]),
+            "local": row(true, false, &[]),
+            "openai": row(false, false, &[]),
+        }});
+        let shown = shown_providers(&["--human"], &warned).stdout;
+        let rows = shown.lines().skip(1).collect::<Vec<_>>();
+        assert_eq!(
+            rows,
+            [
+                "anthropic: a synthetic warning".to_owned(),
+                "chatgpt: no model chosen".to_owned(),
+                "google: GOOGLE_API_KEY not set".to_owned(),
+                format!("local: {not_ready}"),
+                format!("openai: {not_ready}"),
+            ]
+        );
+
+        // Programs read the reply, which says what it always did.
+        for reply in [reply, warned] {
+            let machine: Value =
+                serde_json::from_str(&shown_providers(&[], &reply).stdout).unwrap();
+            assert_eq!(machine["provider_status"], reply["provider_status"]);
+        }
     }
 
     #[test]

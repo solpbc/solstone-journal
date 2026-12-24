@@ -1,6 +1,6 @@
 {
   "description": "Journal command-line text for ready spp checked.",
-  "context": "Journal command-line text for ready spp checked.",
+  "context": "Journal command-line text for ready spp checked. The time is that of the latest check of readiness, which may be a renewal that did not ask the model for an answer.",
   "bundles": [
     "journal-cli"
   ],
@@ -11,8 +11,8 @@
     }
   ],
   "format_intent": "text",
-  "source_revision": "856f6fa75cd045ad3e86950e88b1e171deb5976b44e033ea1327b9dc7b51be0b",
-  "max_length": 93,
+  "source_revision": "e6882ffabac9d93e54f355d740926fd096dac93b41d959b5baeb6972d1735523",
+  "max_length": 103,
   "risk": "routine",
   "auto_merge": true,
   "surfaces": [

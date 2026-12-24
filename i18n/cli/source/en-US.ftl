@@ -2565,11 +2565,11 @@ journal.cli.brain.ready.other.model.checked = Thinking ready: { $lane } { $model
 
 journal.cli.brain.ready.spp = Thinking ready: confidential processing
 
-journal.cli.brain.ready.spp.checked = Thinking ready: confidential processing, checked { $age } ago
+journal.cli.brain.ready.spp.checked = Thinking ready: confidential processing, readiness checked { $age } ago
 
 journal.cli.brain.ready.spp.model = Thinking ready: confidential processing { $model }
 
-journal.cli.brain.ready.spp.model.checked = Thinking ready: confidential processing { $model }, checked { $age } ago
+journal.cli.brain.ready.spp.model.checked = Thinking ready: confidential processing { $model }, readiness checked { $age } ago
 
 journal.cli.brain.ready.unknown = Thinking ready: unknown
 
@@ -8526,6 +8526,8 @@ journal.cli.sol.call.thinking.continuing = operation continues server-side; { $l
 journal.cli.sol.call.thinking.enabled = { $field_key }: { $value }
 
 journal.cli.sol.call.thinking.ended = operation ended without enabling confidential processing; check { $literal_1 }.
+
+journal.cli.sol.call.thinking.key.set = key set
 
 journal.cli.sol.call.thinking.lane = active lane: { $lane }
 
