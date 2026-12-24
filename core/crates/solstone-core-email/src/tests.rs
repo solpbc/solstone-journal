@@ -4613,6 +4613,10 @@ fn general_imap_verify_live_messages_classifies_moves_trash_junk_deleted_and_pur
                 send(&mut reader, b"* LIST (\\Archive) \"/\" \"Archive\"\r\n");
                 send(&mut reader, b"* LIST (\\Trash) \"/\" \"Trash\"\r\n");
                 send(&mut reader, b"* LIST (\\Junk) \"/\" \"Junk\"\r\n");
+                send(
+                    &mut reader,
+                    b"* LIST () \"/\" \"Bin\"\r\n* LIST () \"/\" \"Notes\"\r\n",
+                );
                 send(&mut reader, format!("{tag} OK list done\r\n").as_bytes());
             } else if upper.starts_with("EXAMINE ") {
                 selected = rest["EXAMINE ".len()..].trim().trim_matches('"').to_owned();
@@ -4621,7 +4625,7 @@ fn general_imap_verify_live_messages_classifies_moves_trash_junk_deleted_and_pur
                     "Archive" => (1, 20, 5),
                     "Trash" => (1, 30, 5),
                     "Junk" => (1, 40, 5),
-                    _ => (0, 50, 1),
+                    _ => (4, 50, 12),
                 };
                 send(&mut reader, format!("* {exists} EXISTS\r\n").as_bytes());
                 send(
@@ -4642,6 +4646,26 @@ fn general_imap_verify_live_messages_classifies_moves_trash_junk_deleted_and_pur
                     .next()
                     .unwrap_or("");
                 let uids = parse_mock_uid_spec(spec);
+                if selected == "Sent" && uid_matches(18, &uids) {
+                    send(&mut reader, b"* 18 UIDFETCH (RFC822.SIZE 42)\r\n");
+                }
+                if selected == "Archive" && uid_matches(12, &uids) {
+                    send(&mut reader, b"* 3 FETCH (UID 12)\r\n");
+                }
+                if selected == "Archive" && uid_matches(13, &uids) {
+                    send(&mut reader, b"* 4 FETCH (UID 71 FLAGS (\\Deleted))\r\n");
+                }
+                if let Some((uid, mid)) = match selected.as_str() {
+                    "Trash" if uid_matches(20, &uids) => Some((20, "trashed")),
+                    "Trash" if uid_matches(21, &uids) => Some((21, "unrelated")),
+                    "Trash" if uid_matches(22, &uids) => Some((22, "conflict")),
+                    "Archive" if uid_matches(14, &uids) => Some((14, "deleted")),
+                    "Archive" if uid_matches(16, &uids) => Some((16, "partial")),
+                    _ => None,
+                } {
+                    let raw = format!("Message-ID: <{mid}@example.org>\r\n\r\n");
+                    send(&mut reader,format!("* 1 FETCH (UID {uid} FLAGS (\\Deleted) BODY[HEADER.FIELDS (MESSAGE-ID)] {{{}}}\r\n{raw})\r\n",raw.len()).as_bytes());
+                }
                 match selected.as_str() {
                     "Sent" => {
                         if uid_matches(1, &uids) {
@@ -4655,7 +4679,7 @@ fn general_imap_verify_live_messages_classifies_moves_trash_junk_deleted_and_pur
                         }
                     }
                     "Archive" if uid_matches(10, &uids) => {
-                        send(&mut reader, b"* 1 FETCH (UID 10 FLAGS (\\Seen))\r\n");
+                        send(&mut reader, b"* 10 UIDFETCH (FLAGS (\\Seen))\r\n");
                     }
                     _ => {}
                 }
@@ -4664,7 +4688,25 @@ fn general_imap_verify_live_messages_classifies_moves_trash_junk_deleted_and_pur
                 let wanted = rest["UID SEARCH HEADER MESSAGE-ID ".len()..]
                     .trim()
                     .trim_matches('"');
+                if selected == "Archive" && wanted == "unrecognized@example.org" {
+                    send(
+                        &mut reader,
+                        format!("* ESEARCH BAD\r\n{tag} OK done\r\n").as_bytes(),
+                    );
+                    continue;
+                }
                 let hit = match (selected.as_str(), wanted) {
+                    ("Archive", "empty@example.org") => Some("11"),
+                    ("Archive", "noflags@example.org") => Some("12"),
+                    ("Archive", "wrong@example.org") => Some("13"),
+                    ("Archive", "partial@example.org") => Some("16 17"),
+                    ("Archive", "deleted@example.org") => Some("14"),
+                    ("Archive", "malformed@example.org") => Some("oops"),
+                    ("Trash", "related@example.org") => Some("21"),
+                    ("Trash", "conflict@example.org") => Some("22"),
+                    ("Junk", "conflict@example.org") => Some("31"),
+                    ("Bin", "bin@example.org") => Some("4"),
+                    ("Notes", "notes@example.org") => Some("3"),
                     ("Archive", "moved@example.org") => Some("10"),
                     ("Trash", "trashed@example.org") => Some("20"),
                     ("Junk", "spam@example.org") => Some("30"),
@@ -4711,7 +4753,7 @@ fn general_imap_verify_live_messages_classifies_moves_trash_junk_deleted_and_pur
         uid_validity: 10,
         uid,
     };
-    let tracked = vec![
+    let mut tracked = vec![
         // Still live in Sent (UID 1)
         TrackedMessage {
             key: "mid:live".into(),
@@ -4770,7 +4812,36 @@ fn general_imap_verify_live_messages_classifies_moves_trash_junk_deleted_and_pur
         },
     ];
 
+    assert!(mbs.iter().all(|m| m.name != "Notes" && m.name != "Bin"));
+    use RemoteMessageStatus::{InProviderTrash, Live, Unknown};
+    let checks = [
+        ("empty", Unknown),
+        ("prior", Unknown),
+        ("noflags", Unknown),
+        ("partial", Unknown),
+        ("wrong", Unknown),
+        ("deleted", InProviderTrash),
+        ("bin", Live),
+        ("notes", Live),
+        ("malformed", Unknown),
+        ("unrecognized", Unknown),
+        ("related", Unknown),
+        ("conflict", Live),
+    ];
+    tracked.extend(checks.iter().map(|(key, _)| TrackedMessage {
+        key: key.to_string(),
+        locations: vec![sent_loc(if *key == "prior" { 18 } else { 19 })],
+        gm_msgid: None,
+        email_id: None,
+        message_id: Some(format!("{key}@example.org")),
+    }));
     let statuses = client.verify_live_messages(&mbs, &tracked, false).unwrap();
+    let wrong: Vec<_> = checks
+        .into_iter()
+        .filter(|(k, v)| statuses.get(*k) != Some(v))
+        .map(|(k, v)| (k, v, statuses.get(k)))
+        .collect();
+    assert!(wrong.is_empty(), "{wrong:?}");
     assert_eq!(statuses.get("mid:live"), Some(&RemoteMessageStatus::Live));
     assert_eq!(
         statuses.get("mid:flagged-del"),

@@ -935,6 +935,7 @@ fn run_header_scan_inner(
     let mut fetched_new_rows = false;
     let mut uid_validity_changed: BTreeSet<String> = BTreeSet::new();
 
+    let retries = cache.header_retries()?;
     for mb in &mailboxes {
         let cursor = cache.cursor(&mb.name)?;
         let start_uid = match cursor {
@@ -948,7 +949,7 @@ fn run_header_scan_inner(
             None => 1,
         };
 
-        let pending_uids = match source.discover_uids(mb, start_uid) {
+        let mut pending_uids = match source.discover_uids(mb, start_uid) {
             Ok(uids) => uids,
             Err(err) => {
                 if let Some(reason) = err.attention_reason() {
@@ -963,6 +964,17 @@ fn run_header_scan_inner(
             }
         };
 
+        let retry_uids: BTreeSet<_> = retries
+            .iter()
+            .filter_map(|(name, validity, uid)| {
+                (name == &mb.name && *validity == mb.uid_validity).then_some(*uid)
+            })
+            .collect();
+        if !retry_uids.is_empty() && mb.exists > 0 {
+            pending_uids.extend(retry_uids.iter().copied());
+            pending_uids.sort_unstable();
+            pending_uids.dedup();
+        }
         if pending_uids.is_empty() {
             // Do not advance `last_uid` past `start_uid - 1` when a folder
             // answers empty (`EXISTS 0`), so a previously reset cursor still
@@ -996,11 +1008,30 @@ fn run_header_scan_inner(
             let is_contiguous = usize::try_from(hi.saturating_sub(lo).saturating_add(1))
                 .is_ok_and(|span| span == chunk.len());
             let fetch_res = if is_contiguous && is_gmail {
-                source.scan_page(mb, lo, hi)
+                source.scan_page(mb, lo, hi).map(|rows| (rows, Vec::new()))
             } else {
-                source.scan_uids(mb, chunk)
+                source.scan_uid_batch(mb, chunk)
             };
-            let rows = match fetch_res {
+            let (rows, gaps) = match fetch_res.and_then(|(rows, gaps)| {
+                if !gaps.is_empty() {
+                    // If only a refused tail is left, a page boundary would
+                    // otherwise prevent the scanner from ever making progress.
+                    // Once the cursor is past it, no control read is needed.
+                    let neighbor = if rows.is_empty() && hi >= start_uid {
+                        cache.earlier_header(mb, lo, gaps[0])?
+                    } else {
+                        None
+                    };
+                    let healthy = if let Some(uid) = neighbor {
+                        let (control, _) = source.scan_uid_batch(mb, &[uid])?;
+                        control.iter().any(|h| h.location.uid == uid)
+                    } else {
+                        !rows.is_empty()
+                    };
+                    cache.remember_unavailable(mb, &gaps, healthy, neighbor)?;
+                }
+                Ok((rows, gaps))
+            }) {
                 Ok(rows) => rows,
                 Err(err) => {
                     if let Some(reason) = err.attention_reason() {
@@ -1017,11 +1048,11 @@ fn run_header_scan_inner(
             if !rows.is_empty() {
                 fetched_new_rows = true;
             }
-            let page_last_uid = if is_last {
+            let page_last_uid = start_uid.saturating_sub(1).max(if is_last {
                 hi.max(mb.uid_next.saturating_sub(1))
             } else {
                 hi
-            };
+            });
             cache.put_page(
                 &mb.name,
                 mb.uid_validity,
@@ -1030,6 +1061,16 @@ fn run_header_scan_inner(
                 is_last,
                 &rows,
             )?;
+            if !retry_uids.is_empty() {
+                let resolved: Vec<_> = chunk
+                    .iter()
+                    .copied()
+                    .filter(|uid| retry_uids.contains(uid) && !gaps.contains(uid))
+                    .collect();
+                if !resolved.is_empty() {
+                    cache.finish_header_retries(mb, &resolved)?;
+                }
+            }
             let checked = cache.count()?;
             state.scan_checked = checked;
             state.scan_total = total_exists.max(checked);

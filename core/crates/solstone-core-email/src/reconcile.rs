@@ -358,12 +358,25 @@ pub(crate) fn reconcile_mailbox_deletions(
         );
     }
 
-    let tracked: Vec<TrackedMessage> = tracked_by_key.into_values().collect();
+    // Missing headers are unknown. A remembered refusal must never
+    // authorize a mailbox query or deletion for that location.
+    let gaps = cache.header_retries()?;
+    let tracked: Vec<TrackedMessage> = tracked_by_key
+        .into_values()
+        .filter(|item| {
+            gaps.is_empty()
+                || !item
+                    .locations
+                    .iter()
+                    .any(|loc| gaps.contains(&(loc.mailbox.clone(), loc.uid_validity, loc.uid)))
+        })
+        .collect();
     if tracked.is_empty() {
         return Ok(ReconcileOutcome::default());
     }
 
-    let statuses = source.verify_live_messages(mailboxes, &tracked, folder_cap_active)?;
+    let statuses =
+        source.verify_with_header_retries(mailboxes, &tracked, folder_cap_active, &gaps)?;
     let mut persisted_guard = store::read_deletion_guard(root)?;
     let mut guard = if !persisted_guard.belongs_to(identity) {
         DeletionGuardState::for_identity(identity)

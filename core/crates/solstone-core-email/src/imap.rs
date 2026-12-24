@@ -608,6 +608,16 @@ pub trait ImapSource {
         Ok(rows)
     }
 
+    /// A page and the individual UIDs the server explicitly refused as
+    /// unavailable. Only the scanner can persist gaps before advancing.
+    fn scan_uid_batch(
+        &mut self,
+        mailbox: &MailboxInfo,
+        uids: &[u32],
+    ) -> Result<(Vec<Header>, Vec<u32>)> {
+        Ok((self.scan_uids(mailbox, uids)?, Vec::new()))
+    }
+
     fn fetch_texts(&mut self, reqs: &[(&Header, &Part)]) -> Result<Vec<Option<String>>>;
 
     /// Fetch one selected leaf from the message's mailbox (or alternate copies).
@@ -644,6 +654,17 @@ pub trait ImapSource {
         _folder_cap_active: bool,
     ) -> Result<HashMap<String, RemoteMessageStatus>> {
         Ok(HashMap::new())
+    }
+
+    /// Header retries are unknown even if a move search discovers their new location.
+    fn verify_with_header_retries(
+        &mut self,
+        mailboxes: &[MailboxInfo],
+        tracked: &[TrackedMessage],
+        folder_cap_active: bool,
+        _gaps: &BTreeSet<(String, u32, u32)>,
+    ) -> Result<HashMap<String, RemoteMessageStatus>> {
+        self.verify_live_messages(mailboxes, tracked, folder_cap_active)
     }
 
     fn wire_audit(&self) -> WireAudit;
@@ -763,13 +784,28 @@ where
     where
         Op: FnMut(&mut (dyn ImapSource + Send)) -> Result<T>,
     {
+        self.call_with_retry_budget(expected_mailbox, |src, _| op(src))
+    }
+
+    fn call_with_retry_budget<T, Op>(
+        &mut self,
+        expected_mailbox: Option<(&str, FolderRole, u32)>,
+        mut op: Op,
+    ) -> Result<T>
+    where
+        Op: FnMut(&mut (dyn ImapSource + Send), bool) -> Result<T>,
+    {
         let mut retries = 0usize;
         loop {
+            let may_retry = retries < self.max_retries;
             let err = match self.ensure_connected() {
-                Ok(src) => match op(src) {
-                    Ok(value) => return Ok(value),
-                    Err(err) => err,
-                },
+                Ok(src) => {
+                    let can_reopen = may_retry && !src.retries_requests();
+                    match op(src, can_reopen) {
+                        Ok(value) => return Ok(value),
+                        Err(err) => err,
+                    }
+                }
                 Err(err) => err,
             };
             if !err.is_transient()
@@ -827,6 +863,23 @@ where
     fn scan_uids(&mut self, mailbox: &MailboxInfo, uids: &[u32]) -> Result<Vec<Header>> {
         let pin = (mailbox.name.as_str(), mailbox.role, mailbox.uid_validity);
         self.call_with_reconnect(Some(pin), |src| src.scan_uids(mailbox, uids))
+    }
+
+    fn scan_uid_batch(
+        &mut self,
+        mailbox: &MailboxInfo,
+        uids: &[u32],
+    ) -> Result<(Vec<Header>, Vec<u32>)> {
+        let pin = (mailbox.name.as_str(), mailbox.role, mailbox.uid_validity);
+        self.call_with_retry_budget(Some(pin), |src, can_reopen| {
+            let page = src.scan_uid_batch(mailbox, uids)?;
+            if can_reopen && !page.1.is_empty() {
+                return Err(EmailError::Unreachable(
+                    "message temporarily unavailable".into(),
+                ));
+            }
+            Ok(page)
+        })
     }
 
     fn fetch_texts(&mut self, reqs: &[(&Header, &Part)]) -> Result<Vec<Option<String>>> {
@@ -897,6 +950,18 @@ where
         })
     }
 
+    fn verify_with_header_retries(
+        &mut self,
+        mailboxes: &[MailboxInfo],
+        tracked: &[TrackedMessage],
+        folder_cap_active: bool,
+        gaps: &BTreeSet<(String, u32, u32)>,
+    ) -> Result<HashMap<String, RemoteMessageStatus>> {
+        self.call_with_reconnect(None, |src| {
+            src.verify_with_header_retries(mailboxes, tracked, folder_cap_active, gaps)
+        })
+    }
+
     fn wire_audit(&self) -> WireAudit {
         let mut merged = self.prior_audit.clone();
         if let Some(src) = &self.inner {
@@ -929,7 +994,9 @@ pub struct ImapClient<S: Read + Write> {
     namespaces: Namespaces,
     planned_folders: Vec<ListedFolder>,
     trash_folders: Vec<String>,
+    inferred_trash: bool,
     spam_folders: Vec<String>,
+    verification_only: Vec<(String, FolderRole)>,
     examined: Option<MailboxInfo>,
 }
 
@@ -1102,7 +1169,9 @@ impl<S: Read + Write> ImapClient<S> {
             namespaces: Namespaces::default(),
             planned_folders: Vec::new(),
             trash_folders: Vec::new(),
+            inferred_trash: false,
             spam_folders: Vec::new(),
+            verification_only: Vec::new(),
             examined: None,
         };
         let greeting = client.read_response_frame()?;
@@ -1136,7 +1205,9 @@ impl<S: Read + Write> ImapClient<S> {
             namespaces: Namespaces::default(),
             planned_folders: Vec::new(),
             trash_folders: Vec::new(),
+            inferred_trash: false,
             spam_folders: Vec::new(),
+            verification_only: Vec::new(),
             examined: None,
         };
         client.bootstrap_authenticated_session()?;
@@ -1636,9 +1707,40 @@ impl<S: Read + Write> ImapClient<S> {
     }
 
     fn record_special_folders(&mut self, classified: &[ListedFolder]) {
+        // Names such as Bin or Notes can belong to ordinary personal
+        // folders. Check moves there without expanding the import plan.
+        self.inferred_trash = !self.config.is_gmail()
+            && !classified.iter().any(|f| {
+                f.selectable
+                    && f.role == FolderRole::Trash
+                    && f.role_source == crate::folders::RoleSource::SpecialUse
+            });
+        let check_as_trash = |f: &ListedFolder| {
+            f.role == FolderRole::Trash
+                && (self.config.is_gmail()
+                    || self.inferred_trash
+                    || f.role_source == crate::folders::RoleSource::SpecialUse)
+        };
+        self.verification_only = classified
+            .iter()
+            .filter(|f| {
+                f.selectable
+                    && !check_as_trash(f)
+                    && matches!(
+                        f.role,
+                        FolderRole::Trash
+                            | FolderRole::Drafts
+                            | FolderRole::NonMail
+                            | FolderRole::All
+                            | FolderRole::Important
+                            | FolderRole::Flagged
+                    )
+            })
+            .map(|f| (f.wire_name.clone(), f.role))
+            .collect();
         self.trash_folders = classified
             .iter()
-            .filter(|f| f.selectable && f.role == FolderRole::Trash)
+            .filter(|f| f.selectable && check_as_trash(f))
             .map(|f| f.wire_name.clone())
             .collect();
         self.spam_folders = classified
@@ -1750,6 +1852,7 @@ impl<S: Read + Write> ImapClient<S> {
         mb: &MailboxInfo,
         uids: &str,
         requested: impl Fn(u32) -> bool,
+        unavailable: Option<&mut Vec<u32>>,
     ) -> Result<Vec<Header>> {
         self.ensure_examined(mb)?;
         let fields = headers::SCAN_FIELDS.join(" ");
@@ -1768,6 +1871,14 @@ impl<S: Read + Write> ImapClient<S> {
         let cmd = format!("UID FETCH {uids} ({fetch_attrs})");
         let resp = self.run_command(&cmd)?;
         if !resp.ok {
+            if let Some(gaps) = unavailable
+                && !self.config.is_gmail()
+                && let Ok(single) = uids.parse::<u32>()
+                && extract_response_code(&resp.status_line).as_deref() == Some("UNAVAILABLE")
+            {
+                gaps.push(single);
+                return Ok(Vec::new());
+            }
             return Err(classify_imap_error(
                 &resp.status_line,
                 ErrorContext::General,
@@ -2201,6 +2312,7 @@ impl<S: Read + Write> ImapClient<S> {
     fn fetch_uid_liveness_general(
         &mut self,
         uids: &[u32],
+        verify_id: bool,
     ) -> Result<HashMap<u32, GeneralLivenessRow>> {
         const LIVENESS_BATCH: usize = 500;
         let id_attr = if self.has_cap("OBJECTID") {
@@ -2213,10 +2325,13 @@ impl<S: Read + Write> ImapClient<S> {
         let mut out = HashMap::new();
         for chunk in uids.chunks(LIVENESS_BATCH) {
             let set = compress_uid_set(chunk);
-            let attrs = match id_attr {
+            let mut attrs = match id_attr {
                 Some(a) => format!("UID FLAGS {a}"),
                 None => "UID FLAGS".to_owned(),
             };
+            if verify_id {
+                attrs.push_str(" BODY.PEEK[HEADER.FIELDS (MESSAGE-ID)]");
+            }
             let resp = self.run_command(&format!("UID FETCH {set} ({attrs})"))?;
             if !resp.ok {
                 return Err(classify_imap_error(
@@ -2225,14 +2340,35 @@ impl<S: Read + Write> ImapClient<S> {
                 ));
             }
             for (hint, items) in resp.untagged.iter().filter_map(parse_fetch_items) {
-                let Some(uid) = find_u32(&items, "UID").or(hint) else {
+                let Some(uid) = fetch_uid(hint, &items) else {
+                    if !verify_id {
+                        return Err(EmailError::Protocol("ambiguous UID reply".into()));
+                    }
                     continue;
                 };
+                if !chunk.contains(&uid) {
+                    continue;
+                }
+                let flags = find_list(&items, "FLAGS").and_then(|l| {
+                    l.iter()
+                        .map(ImapVal::as_string_lossy)
+                        .collect::<Option<Vec<_>>>()
+                });
                 let email_id = id_attr.and_then(|_| object_id(&items, "EMAILID"));
-                let flags = find_list(&items, "FLAGS")
-                    .map(|l| l.iter().filter_map(ImapVal::as_string_lossy).collect())
-                    .unwrap_or_default();
-                out.insert(uid, GeneralLivenessRow { email_id, flags });
+                let message_id = find_body_header_bytes(&items).and_then(|raw| {
+                    let mut h = Header::default();
+                    headers::fill_from_raw_headers(&mut h, raw);
+                    h.message_id
+                });
+                out.insert(
+                    uid,
+                    GeneralLivenessRow {
+                        incomplete: flags.is_none(),
+                        email_id,
+                        flags: flags.unwrap_or_default(),
+                        message_id,
+                    },
+                );
             }
         }
         Ok(out)
@@ -2249,7 +2385,24 @@ impl<S: Read + Write> ImapClient<S> {
         Ok(Some(parse_search_uids(&resp.untagged)))
     }
 
-    fn uid_search_general_item(&mut self, item: &TrackedMessage) -> Result<Option<Vec<u32>>> {
+    fn uid_search_general_item(
+        &mut self,
+        item: &TrackedMessage,
+        gaps: &BTreeSet<(String, u32, u32)>,
+    ) -> Result<Option<Vec<u32>>> {
+        let checked = |frames: &[ResponseFrame], examined: Option<&MailboxInfo>| {
+            let uids = checked_search_uids(frames)?;
+            if !gaps.is_empty() {
+                let mb = examined?;
+                if uids
+                    .iter()
+                    .any(|uid| gaps.contains(&(mb.name.clone(), mb.uid_validity, *uid)))
+                {
+                    return None;
+                }
+            }
+            Some(uids)
+        };
         if self.has_cap("OBJECTID")
             && let Some(oid) = item.email_id.as_deref()
             && !oid.is_empty()
@@ -2259,7 +2412,7 @@ impl<S: Read + Write> ImapClient<S> {
         {
             let resp = self.run_command(&format!("UID SEARCH EMAILID {oid}"))?;
             if resp.ok {
-                return Ok(Some(parse_search_uids(&resp.untagged)));
+                return Ok(checked(&resp.untagged, self.examined.as_ref()));
             }
         }
         let Some(mid) = item
@@ -2278,7 +2431,7 @@ impl<S: Read + Write> ImapClient<S> {
         if !resp.ok {
             return Ok(None);
         }
-        Ok(Some(parse_search_uids(&resp.untagged)))
+        Ok(checked(&resp.untagged, self.examined.as_ref()))
     }
 
     fn verify_live_messages_gmail(
@@ -2507,10 +2660,63 @@ impl<S: Read + Write> ImapClient<S> {
         Ok(statuses)
     }
 
+    // SEARCH HEADER is a substring match. Treat a hit as destructive
+    // evidence only with a complete, matching FETCH for every returned UID.
+    fn general_search_status(
+        &mut self,
+        item: &TrackedMessage,
+        trash: bool,
+        gaps: &BTreeSet<(String, u32, u32)>,
+    ) -> Result<Option<RemoteMessageStatus>> {
+        use RemoteMessageStatus::{InProviderTrash, Live, Unknown};
+        let Some(uids) = self.uid_search_general_item(item, gaps)? else {
+            return Ok(Some(Unknown));
+        };
+        if uids.is_empty() {
+            return Ok(None);
+        }
+        // Bound each move check to one batch, even on a broad substring match.
+        if uids.len() > 500 || compress_uid_set(&uids).len() > MAX_UID_CMD_BYTES {
+            return Ok(Some(Unknown));
+        }
+        let rows = self.fetch_uid_liveness_general(&uids, true)?;
+        for uid in uids {
+            let Some(row) = rows.get(&uid) else {
+                return Ok(Some(Unknown));
+            };
+            if row.incomplete {
+                return Ok(Some(Unknown));
+            }
+            if !trash
+                && !row
+                    .flags
+                    .iter()
+                    .any(|f| f.eq_ignore_ascii_case("\\Deleted"))
+            {
+                return Ok(Some(Live));
+            }
+            let exact = match (&item.email_id, &row.email_id) {
+                (Some(expected), Some(actual)) => !expected.is_empty() && actual == expected,
+                _ => item
+                    .message_id
+                    .as_deref()
+                    .zip(row.message_id.as_deref())
+                    .is_some_and(|(a, b)| {
+                        a.trim().trim_matches(['<', '>']) == b.trim().trim_matches(['<', '>'])
+                    }),
+            };
+            if !exact {
+                return Ok(Some(Unknown));
+            }
+        }
+        Ok(Some(InProviderTrash))
+    }
+
     fn verify_live_messages_general(
         &mut self,
         mailboxes: &[MailboxInfo],
         tracked: &[TrackedMessage],
+        gaps: &BTreeSet<(String, u32, u32)>,
     ) -> Result<HashMap<String, RemoteMessageStatus>> {
         let mut statuses = HashMap::new();
         let mb_by_name: HashMap<&str, &MailboxInfo> =
@@ -2537,13 +2743,14 @@ impl<S: Read + Write> ImapClient<S> {
             uids.sort_unstable();
             uids.dedup();
             self.ensure_examined(mb)?;
-            let rows = self.fetch_uid_liveness_general(&uids)?;
+            let rows = self.fetch_uid_liveness_general(&uids, false)?;
             fetched_by_folder.insert(mb.name.clone(), rows);
         }
 
         let mut unresolved: Vec<&TrackedMessage> = Vec::new();
         let mut saw_deleted: BTreeSet<String> = BTreeSet::new();
         for item in tracked {
+            let mut incomplete = false;
             let mut found_live = false;
             let mut found_deleted = false;
             for loc in &item.locations {
@@ -2557,6 +2764,10 @@ impl<S: Read + Write> ImapClient<S> {
                     .get(&mb.name)
                     .and_then(|rows| rows.get(&loc.uid))
                 {
+                    if row.incomplete {
+                        incomplete = true;
+                        continue;
+                    }
                     if let (Some(exp), Some(got)) =
                         (item.email_id.as_deref(), row.email_id.as_deref())
                         && exp != got
@@ -2578,6 +2789,10 @@ impl<S: Read + Write> ImapClient<S> {
             if found_live {
                 statuses.insert(item.key.clone(), RemoteMessageStatus::Live);
             } else {
+                if incomplete {
+                    statuses.insert(item.key.clone(), RemoteMessageStatus::Unknown);
+                    continue;
+                }
                 if found_deleted {
                     saw_deleted.insert(item.key.clone());
                 }
@@ -2622,25 +2837,14 @@ impl<S: Read + Write> ImapClient<S> {
                 Ok(_) => {
                     let mut next_remaining = Vec::new();
                     for item in remaining.drain(..) {
-                        match self.uid_search_general_item(item)? {
-                            Some(uids) if !uids.is_empty() => {
-                                let rows = self.fetch_uid_liveness_general(&uids)?;
-                                let any_live = rows.values().any(|row| {
-                                    !row.flags
-                                        .iter()
-                                        .any(|f| f.eq_ignore_ascii_case("\\Deleted"))
-                                });
-                                if any_live {
-                                    statuses.insert(item.key.clone(), RemoteMessageStatus::Live);
-                                } else {
-                                    saw_deleted.insert(item.key.clone());
-                                    next_remaining.push(item);
-                                }
+                        match self.general_search_status(item, false, gaps)? {
+                            None => next_remaining.push(item),
+                            Some(RemoteMessageStatus::InProviderTrash) => {
+                                saw_deleted.insert(item.key.clone());
+                                next_remaining.push(item);
                             }
-                            Some(_) => next_remaining.push(item),
-                            None => {
-                                all_scopes_clean = false;
-                                statuses.insert(item.key.clone(), RemoteMessageStatus::Unknown);
+                            Some(status) => {
+                                statuses.insert(item.key.clone(), status);
                             }
                         }
                     }
@@ -2655,7 +2859,8 @@ impl<S: Read + Write> ImapClient<S> {
             }
         }
 
-        // 2b. Check Trash folders (positive sighting => InProviderTrash).
+        // 2b. A name alone needs confirmation. In both cases keep looking for live copies.
+        let mut saw_inferred = BTreeSet::new();
         for trash_box in self.trash_folders.clone() {
             if remaining.is_empty() {
                 break;
@@ -2667,15 +2872,18 @@ impl<S: Read + Write> ImapClient<S> {
                     }
                     let mut next_remaining = Vec::new();
                     for item in remaining.drain(..) {
-                        match self.uid_search_general_item(item)? {
-                            Some(uids) if !uids.is_empty() => {
-                                statuses
-                                    .insert(item.key.clone(), RemoteMessageStatus::InProviderTrash);
+                        match self.general_search_status(item, true, gaps)? {
+                            None => next_remaining.push(item),
+                            Some(RemoteMessageStatus::InProviderTrash) => {
+                                if self.inferred_trash {
+                                    saw_inferred.insert(item.key.clone());
+                                } else {
+                                    saw_deleted.insert(item.key.clone());
+                                }
+                                next_remaining.push(item);
                             }
-                            Some(_) => next_remaining.push(item),
-                            None => {
-                                all_scopes_clean = false;
-                                statuses.insert(item.key.clone(), RemoteMessageStatus::Unknown);
+                            Some(status) => {
+                                statuses.insert(item.key.clone(), status);
                             }
                         }
                     }
@@ -2691,24 +2899,29 @@ impl<S: Read + Write> ImapClient<S> {
         }
 
         // 2c. Check Spam/Junk folders (positive sighting => Live / preserved).
-        for spam_box in self.spam_folders.clone() {
+        let mut preserved = self.verification_only.clone();
+        preserved.extend(
+            self.spam_folders
+                .iter()
+                .map(|name| (name.clone(), FolderRole::Junk)),
+        );
+        for (spam_box, role) in preserved {
             if remaining.is_empty() {
                 break;
             }
-            match self.examine_mailbox(&spam_box, FolderRole::Junk) {
+            match self.examine_mailbox(&spam_box, role) {
                 Ok(info) => {
                     if crate::choice::detect_folder_cap(u64::from(info.exists)).is_some() {
                         all_scopes_clean = false;
                     }
                     let mut next_remaining = Vec::new();
                     for item in remaining.drain(..) {
-                        match self.uid_search_general_item(item)? {
+                        match self.uid_search_general_item(item, gaps)? {
                             Some(uids) if !uids.is_empty() => {
                                 statuses.insert(item.key.clone(), RemoteMessageStatus::Live);
                             }
                             Some(_) => next_remaining.push(item),
                             None => {
-                                all_scopes_clean = false;
                                 statuses.insert(item.key.clone(), RemoteMessageStatus::Unknown);
                             }
                         }
@@ -2724,27 +2937,58 @@ impl<S: Read + Write> ImapClient<S> {
             }
         }
 
-        let can_infer_absence = !mailboxes.is_empty()
-            && !self.trash_folders.is_empty()
-            && !self.spam_folders.is_empty()
-            && all_scopes_clean;
+        // If a name-only Trash hit disappears before confirmation and
+        // Junk is hidden, preserve it. A purge and a move to Junk look alike.
+        let can_infer_absence = !self.trash_folders.is_empty() && !self.spam_folders.is_empty();
         for item in remaining {
-            if can_infer_absence {
-                statuses.insert(
-                    item.key.clone(),
-                    if saw_deleted.contains(&item.key) {
-                        RemoteMessageStatus::InProviderTrash
-                    } else {
-                        RemoteMessageStatus::PermanentlyDeleted
-                    },
-                );
+            let status = if !all_scopes_clean || mailboxes.is_empty() {
+                RemoteMessageStatus::Unknown
+            } else if saw_deleted.contains(&item.key) {
+                RemoteMessageStatus::InProviderTrash
+            } else if saw_inferred.contains(&item.key) || can_infer_absence {
+                RemoteMessageStatus::PermanentlyDeleted
             } else {
-                statuses.insert(item.key.clone(), RemoteMessageStatus::Unknown);
-            }
+                RemoteMessageStatus::Unknown
+            };
+            statuses.insert(item.key.clone(), status);
         }
 
         Ok(statuses)
     }
+}
+
+// An OK tag alone, a result in another syntax or a partial list is
+// insufficient evidence for either absence or a move to Trash.
+fn checked_search_uids(frames: &[ResponseFrame]) -> Option<Vec<u32>> {
+    let mut answer = None;
+    for frame in frames {
+        let line = frame.head_str();
+        let mut words = line.split_ascii_whitespace();
+        if words.next() != Some("*") {
+            continue;
+        }
+        let Some(verb) = words.next() else {
+            continue;
+        };
+        if verb.eq_ignore_ascii_case("ESEARCH") {
+            return None;
+        }
+        if !verb.eq_ignore_ascii_case("SEARCH") {
+            continue;
+        }
+        if answer.is_some() {
+            return None;
+        }
+        let mut uids = Vec::new();
+        for word in words {
+            if word.starts_with('0') || !word.bytes().all(|c| c.is_ascii_digit()) {
+                return None;
+            }
+            uids.push(word.parse::<u32>().ok()?);
+        }
+        answer = Some(uids);
+    }
+    answer
 }
 
 fn parse_search_uids(frames: &[ResponseFrame]) -> Vec<u32> {
@@ -2780,6 +3024,8 @@ fn fetch_uid(hint: Option<u32>, items: &[(String, ImapVal)]) -> Option<u32> {
 }
 
 struct GeneralLivenessRow {
+    incomplete: bool,
+    message_id: Option<String>,
     email_id: Option<String>,
     flags: Vec<String>,
 }
@@ -3009,12 +3255,32 @@ impl<S: Read + Write> ImapSource for ImapClient<S> {
         if lo == 0 || lo > hi {
             return Ok(Vec::new());
         }
-        self.scan_uid_set_raw(mb, &format!("{lo}:{hi}"), |uid| (lo..=hi).contains(&uid))
+        self.scan_uid_set_raw(
+            mb,
+            &format!("{lo}:{hi}"),
+            |uid| (lo..=hi).contains(&uid),
+            None,
+        )
     }
 
     fn scan_uids(&mut self, mailbox: &MailboxInfo, uids: &[u32]) -> Result<Vec<Header>> {
+        let (rows, gaps) = self.scan_uid_batch(mailbox, uids)?;
+        if !gaps.is_empty() {
+            return Err(EmailError::Unreachable(
+                "message temporarily unavailable".into(),
+            ));
+        }
+        Ok(rows)
+    }
+
+    fn scan_uid_batch(
+        &mut self,
+        mailbox: &MailboxInfo,
+        uids: &[u32],
+    ) -> Result<(Vec<Header>, Vec<u32>)> {
+        let mut gaps = Vec::new();
         if uids.is_empty() {
-            return Ok(Vec::new());
+            return Ok((Vec::new(), gaps));
         }
         let mut sorted = uids.to_vec();
         sorted.sort_unstable();
@@ -3023,17 +3289,24 @@ impl<S: Read + Write> ImapSource for ImapClient<S> {
         let mut out = Vec::new();
         for batch in chunk_uid_sets(&sorted, MAX_UID_CMD_BYTES) {
             let set_str = compress_uid_set(&batch);
-            match self.scan_uid_set_raw(mailbox, &set_str, |uid| batch.binary_search(&uid).is_ok())
-            {
+            match self.scan_uid_set_raw(
+                mailbox,
+                &set_str,
+                |uid| batch.binary_search(&uid).is_ok(),
+                Some(&mut gaps),
+            ) {
                 Ok(rows) => out.extend(rows),
                 Err(EmailError::Unreachable(_)) if batch.len() > 1 => {
                     // Yahoo intermittent `NO [UNAVAILABLE]` on multi-UID fetch:
-                    // retry in smaller slices so one bad UID doesn't abort the batch.
+                    // isolate any single UID that needs retry across scans.
                     for sub in batch.chunks((batch.len() / 2).max(1)) {
                         let sub_str = compress_uid_set(sub);
-                        match self.scan_uid_set_raw(mailbox, &sub_str, |uid| {
-                            sub.binary_search(&uid).is_ok()
-                        }) {
+                        match self.scan_uid_set_raw(
+                            mailbox,
+                            &sub_str,
+                            |uid| sub.binary_search(&uid).is_ok(),
+                            Some(&mut gaps),
+                        ) {
                             Ok(rows) => out.extend(rows),
                             Err(EmailError::Unreachable(_)) if sub.len() > 1 => {
                                 for &single in sub {
@@ -3041,6 +3314,7 @@ impl<S: Read + Write> ImapSource for ImapClient<S> {
                                         mailbox,
                                         &single.to_string(),
                                         |uid| uid == single,
+                                        Some(&mut gaps),
                                     )?);
                                 }
                             }
@@ -3052,7 +3326,7 @@ impl<S: Read + Write> ImapSource for ImapClient<S> {
             }
         }
         out.sort_by_key(|h| h.location.uid);
-        Ok(out)
+        Ok((out, gaps))
     }
 
     fn fetch_texts(&mut self, reqs: &[(&Header, &Part)]) -> Result<Vec<Option<String>>> {
@@ -3188,6 +3462,16 @@ impl<S: Read + Write> ImapSource for ImapClient<S> {
         tracked: &[TrackedMessage],
         folder_cap_active: bool,
     ) -> Result<HashMap<String, RemoteMessageStatus>> {
+        self.verify_with_header_retries(mailboxes, tracked, folder_cap_active, &BTreeSet::new())
+    }
+
+    fn verify_with_header_retries(
+        &mut self,
+        mailboxes: &[MailboxInfo],
+        tracked: &[TrackedMessage],
+        folder_cap_active: bool,
+        gaps: &BTreeSet<(String, u32, u32)>,
+    ) -> Result<HashMap<String, RemoteMessageStatus>> {
         if tracked.is_empty() || folder_cap_active {
             return Ok(HashMap::new());
         }
@@ -3204,7 +3488,7 @@ impl<S: Read + Write> ImapSource for ImapClient<S> {
             };
             self.verify_live_messages_gmail(all_mail, tracked)
         } else {
-            self.verify_live_messages_general(mailboxes, tracked)
+            self.verify_live_messages_general(mailboxes, tracked, gaps)
         }
     }
 
@@ -4699,6 +4983,135 @@ mod attachment_tests {
     }
 
     #[test]
+    fn moved_to_unavailable_header_does_not_fetch_or_delete() {
+        let mut client = general_replay(
+            "* SEARCH 7\r\ns5 OK moved\r\ns6 NO [UNAVAILABLE] still unavailable\r\n",
+        );
+        let boxes = client.list_mailboxes().unwrap();
+        let tracked = super::TrackedMessage {
+            key: "moved".into(),
+            locations: vec![],
+            gm_msgid: None,
+            email_id: None,
+            message_id: Some("<moved@example.org>".into()),
+        };
+        let before = client.wire_audit().commands;
+        let checks = client
+            .verify_with_header_retries(
+                &boxes,
+                &[tracked],
+                false,
+                &[("Sent".to_string(), 77, 7)].into(),
+            )
+            .unwrap();
+        assert_eq!(checks["moved"], super::RemoteMessageStatus::Unknown);
+        assert_eq!(client.wire_audit().commands - before, 1);
+    }
+    #[test]
+    fn general_imap_needs_complete_answers_before_deletion() {
+        use super::RemoteMessageStatus::{InProviderTrash, Live, PermanentlyDeleted, Unknown};
+        for (search, fetch, trash, status, count) in [
+            ("* SEARCH", None, "* SEARCH", PermanentlyDeleted, 5),
+            ("* SEARCH", None, "* SEARCH 4", InProviderTrash, 6),
+            (
+                "* SEARCH 7",
+                Some("* 3 FETCH (UID 7 FLAGS (\\Deleted))"),
+                "* SEARCH",
+                InProviderTrash,
+                6,
+            ),
+            (
+                "* SEARCH 7",
+                Some("* 3 FETCH (UID 7 FLAGS ())"),
+                "* SEARCH",
+                Live,
+                2,
+            ),
+            ("* SEARCH 7", Some(""), "* SEARCH", Unknown, 2),
+            (
+                "* SEARCH 7",
+                Some("* 3 FETCH (UID 8 FLAGS (\\Deleted))"),
+                "* SEARCH",
+                Unknown,
+                2,
+            ),
+            (
+                "* SEARCH 7 8",
+                Some("* 3 FETCH (UID 7 FLAGS (\\Deleted))"),
+                "* SEARCH",
+                Unknown,
+                2,
+            ),
+            (
+                "* SEARCH 7",
+                Some("* 3 FETCH (UID 7)"),
+                "* SEARCH",
+                Unknown,
+                2,
+            ),
+            ("* ESEARCH ALL 7", None, "* SEARCH", Unknown, 1),
+            ("* SEARCH malformed", None, "* SEARCH", Unknown, 1),
+            ("* SEARCH 0", None, "* SEARCH", Unknown, 1),
+            ("* SEARCH", None, "* SEARCH 4 ?", Unknown, 3),
+        ] {
+            let mut replies = String::new();
+            let mut tag = 5;
+            let mut add = |line: &str| {
+                if !line.is_empty() {
+                    replies.push_str(line);
+                    replies.push_str("\r\n");
+                }
+                replies.push_str(&format!("s{tag} OK [READ-ONLY] ok\r\n"));
+                tag += 1;
+            };
+            let raw = "Message-ID: <id@example.org>\r\n\r\n";
+            let exact = |uid| {
+                format!(
+                    "* 3 FETCH (UID {uid} FLAGS (\\Deleted) BODY[HEADER.FIELDS (MESSAGE-ID)] {{{}}}\r\n{raw})",
+                    raw.len()
+                )
+            };
+            add(search);
+            if let Some(row) = fetch {
+                if row.contains("UID 7 FLAGS (\\Deleted)") {
+                    add(&exact(7));
+                } else {
+                    add(row);
+                }
+            }
+            for result in [trash, "* SEARCH"] {
+                add("* 1 EXISTS\r\n* OK [UIDVALIDITY 77] ok");
+                add(result);
+                if result == "* SEARCH 4" {
+                    add(&exact(4));
+                }
+            }
+            let mut client = general_replay(&replies);
+            let boxes = client.list_mailboxes().unwrap();
+            client.trash_folders = vec!["Trash".into()];
+            client.inferred_trash = false;
+            client.spam_folders = vec!["Junk".into()];
+            let tracked = super::TrackedMessage {
+                key: "sample".into(),
+                locations: vec![],
+                gm_msgid: None,
+                email_id: None,
+                message_id: Some("<id@example.org>".into()),
+            };
+            let before = client.wire_audit().commands;
+            let result = client
+                .verify_live_messages(&boxes, &[tracked], false)
+                .unwrap();
+            assert_eq!(result["sample"], status, "{search} {fetch:?} {trash}");
+            assert_eq!(
+                client.wire_audit().commands - before,
+                count,
+                "{search} {fetch:?} {trash}"
+            );
+        }
+    }
+
+    #[test]
     fn general_imap_failed_single_fetch_is_not_an_expunge() {
         for fail in [false, true] {
             let last = if fail {
@@ -4710,6 +5123,12 @@ mod attachment_tests {
                 "s5 NO [UNAVAILABLE] later\r\ns6 NO [UNAVAILABLE] later\r\ns7 {last}\r\ns8 OK empty\r\ns9 OK empty\r\n"
             ));
             let mb = client.list_mailboxes().unwrap().remove(0);
+            let mut batch = general_replay(&format!(
+                "s5 NO [UNAVAILABLE] later\r\ns6 NO [UNAVAILABLE] later\r\ns7 {last}\r\ns8 OK empty\r\ns9 OK empty\r\n"
+            ));
+            let pin = batch.list_mailboxes().unwrap().remove(0);
+            let (_, gaps) = batch.scan_uid_batch(&pin, &[1, 2, 3, 4]).unwrap();
+            assert_eq!(gaps, if fail { vec![1] } else { vec![] });
             let result = client.scan_uids(&mb, &[1, 2, 3, 4]);
             if fail {
                 assert!(

@@ -92,16 +92,24 @@ impl HeaderCache {
         conn.execute_batch("PRAGMA synchronous=NORMAL;")?;
         let ready: i64 = conn.query_row(
             "SELECT COUNT(*) FROM sqlite_master
-             WHERE (type='table' AND name IN ('messages','scan_state','folder_locations','folder_missing_listings','pending_decisions'))
+             WHERE (type='table' AND name IN ('messages','scan_state','folder_locations','folder_missing_listings','pending_decisions','header_retries'))
                 OR (type='index' AND name IN ('messages_by_id','folder_locations_by_mailbox'))",
             [],
             |r| r.get(0),
         )?;
-        if ready < 7 {
+        if ready < 8 {
             let tx = conn.transaction_with_behavior(TransactionBehavior::Immediate)?;
             tx.execute_batch(
                 "CREATE TABLE IF NOT EXISTS pending_decisions (id INTEGER PRIMARY KEY);
                  INSERT OR IGNORE INTO pending_decisions VALUES (1);
+                 CREATE TABLE IF NOT EXISTS header_retries (
+                     mailbox TEXT NOT NULL,
+                     uid_validity INTEGER NOT NULL,
+                     uid INTEGER NOT NULL,
+                     failures INTEGER NOT NULL,
+                     last_control INTEGER,
+                     PRIMARY KEY(mailbox, uid_validity, uid)
+                 );
                  CREATE TABLE IF NOT EXISTS messages (
                      key TEXT PRIMARY KEY,
                      message_id TEXT,
@@ -134,6 +142,85 @@ impl HeaderCache {
             tx.commit()?;
         }
         Ok(Self { conn })
+    }
+
+    pub(crate) fn header_retries(&self) -> Result<BTreeSet<(String, u32, u32)>> {
+        let mut stmt = self
+            .conn
+            .prepare("SELECT mailbox,uid_validity,uid FROM header_retries")?;
+        let rows = stmt.query_map([], |r| Ok((r.get(0)?, r.get(1)?, r.get(2)?)))?;
+        Ok(rows.collect::<rusqlite::Result<_>>()?)
+    }
+
+    /// A page can end immediately before a refused UID. Pick one earlier
+    /// header from this folder and validity to distinguish a wider outage.
+    /// Rotate through cached neighbors. A moved or expunged control must
+    /// not keep the scanner waiting on the same missing row forever.
+    pub(crate) fn earlier_header(
+        &self,
+        mb: &MailboxInfo,
+        before: u32,
+        gap: u32,
+    ) -> Result<Option<u32>> {
+        Ok(self.conn.query_row(
+            "SELECT coalesce(max(l.uid) FILTER (WHERE l.uid < (
+                SELECT last_control FROM header_retries
+                WHERE mailbox=?1 AND uid_validity=?2 AND uid=?4)), max(l.uid))
+             FROM folder_locations AS l
+             WHERE l.mailbox=?1 AND l.uid_validity=?2 AND l.uid < ?3
+             AND NOT EXISTS (SELECT 1 FROM header_retries AS r
+                WHERE r.mailbox=l.mailbox AND r.uid_validity=l.uid_validity AND r.uid=l.uid)",
+            params![mb.name, mb.uid_validity, before, gap],
+            |row| row.get(0),
+        )?)
+    }
+
+    /// Store the exception before the cursor can cross it. Only count a
+    /// refusal when a neighbor was readable during the same scan.
+    pub(crate) fn remember_unavailable(
+        &mut self,
+        mb: &MailboxInfo,
+        gaps: &[u32],
+        neighbors: bool,
+        control: Option<u32>,
+    ) -> Result<()> {
+        let tx = self.conn.transaction()?;
+        let mut blocked = false;
+        for &uid in gaps {
+            let tries: u32 = tx.query_row(
+                "INSERT INTO header_retries (mailbox,uid_validity,uid,failures,last_control) VALUES (?1,?2,?3,?4,?5)
+                 ON CONFLICT(mailbox,uid_validity,uid) DO UPDATE SET failures=min(3,failures+excluded.failures), last_control=excluded.last_control
+                 RETURNING failures",
+                params![mb.name, mb.uid_validity, uid, u32::from(neighbors), control],
+                |r| r.get(0),
+            )?;
+            blocked |= tries < 3;
+        }
+        tx.commit()?;
+        if blocked {
+            return Err(EmailError::Unreachable(
+                "message temporarily unavailable".into(),
+            ));
+        }
+        Ok(())
+    }
+
+    /// Called only after the successful header page is durable. Re-fetching
+    /// a committed page on interruption is safe, losing a retry is not.
+    pub(crate) fn finish_header_retries(
+        &mut self,
+        mb: &MailboxInfo,
+        resolved: &[u32],
+    ) -> Result<()> {
+        let tx = self.conn.transaction()?;
+        for &uid in resolved {
+            tx.execute(
+                "DELETE FROM header_retries WHERE mailbox=?1 AND uid_validity=?2 AND uid=?3",
+                params![mb.name, mb.uid_validity, uid],
+            )?;
+        }
+        tx.commit()?;
+        Ok(())
     }
 
     pub fn cursor(&self, mailbox: &str) -> Result<Option<ScanCursor>> {
@@ -180,6 +267,7 @@ impl HeaderCache {
     pub fn clear_all(&mut self) -> Result<()> {
         let tx = self.conn.transaction()?;
         Self::invalidate_decisions(&tx)?;
+        tx.execute("DELETE FROM header_retries", [])?;
         tx.execute("DELETE FROM messages", [])?;
         tx.execute("DELETE FROM scan_state", [])?;
         tx.execute("DELETE FROM folder_locations", [])?;
@@ -595,6 +683,7 @@ fn merge_header_copies(mut first: Header, incoming: &Header) -> Header {
 }
 
 fn clear_mailbox_in_tx(tx: &Transaction<'_>, mailbox: &str) -> Result<()> {
+    tx.execute("DELETE FROM header_retries WHERE mailbox=?1", [mailbox])?;
     let affected_keys: Vec<String> = {
         let mut stmt =
             tx.prepare("SELECT DISTINCT key FROM folder_locations WHERE mailbox = ?1")?;

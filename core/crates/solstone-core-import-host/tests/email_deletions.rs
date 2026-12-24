@@ -1586,6 +1586,10 @@ struct FakeFolder {
 }
 
 struct MultiFolderFakeMailbox {
+    verifier: Option<Box<dyn ImapSource + Send>>,
+    unavailable_through: u32,
+    refuse_last: Option<u32>,
+    attempts: Vec<Vec<u32>>,
     interrupt: Option<bool>,
     host: String,
     verified: Vec<String>,
@@ -1599,6 +1603,10 @@ struct MultiFolderFakeMailbox {
 impl MultiFolderFakeMailbox {
     fn new() -> Self {
         Self {
+            verifier: None,
+            unavailable_through: 0,
+            refuse_last: None,
+            attempts: Vec::new(),
             interrupt: None,
             host: "imap.example.test".into(),
             verified: Vec::new(),
@@ -1772,6 +1780,25 @@ impl ImapSource for MultiFolderFakeMailbox {
             .collect())
     }
 
+    fn scan_uid_batch(
+        &mut self,
+        mb: &MailboxInfo,
+        uids: &[u32],
+    ) -> EmailResult<(Vec<Header>, Vec<u32>)> {
+        let mut rows = self.scan_uids(mb, uids)?;
+        let mut gaps = Vec::new();
+        if mb.name == "Sent" {
+            self.attempts.push(uids.to_vec());
+            gaps.extend(
+                uids.iter()
+                    .copied()
+                    .filter(|u| *u <= self.unavailable_through || self.refuse_last == Some(*u)),
+            );
+            rows.retain(|h| !gaps.contains(&h.location.uid));
+        }
+        Ok((rows, gaps))
+    }
+
     fn fetch_texts(&mut self, requests: &[(&Header, &Part)]) -> EmailResult<Vec<Option<String>>> {
         let mut out = Vec::with_capacity(requests.len());
         for (hdr, _) in requests {
@@ -1813,6 +1840,12 @@ impl ImapSource for MultiFolderFakeMailbox {
             return Ok(HashMap::new());
         }
         let mut out = HashMap::with_capacity(messages.len());
+        if let Some(verifier) = self.verifier.as_mut() {
+            let boxes = verifier.list_mailboxes()?;
+            assert_eq!(boxes.len(), 1);
+            assert_eq!(boxes[0].name, "Sent");
+            return verifier.verify_live_messages(&boxes, messages, folder_cap_active);
+        }
         for msg in messages {
             self.verified.push(msg.key.clone());
             self.verified_ids.extend(msg.message_id.clone());
@@ -3665,4 +3698,348 @@ fn mailbox_history_preserves_a_trash_target_only_named_by_a_run() {
     let fresh = store::read_landed(root).unwrap().pop().unwrap();
     assert_ne!(fresh.run_id, runs[0].id);
     assert!(!runs[0].segments.contains(&fresh.segment_rel));
+}
+
+#[test]
+fn unavailable_header_does_not_starve_later_mail_or_count_as_deleted() {
+    use solstone_core_email::cache::HeaderCache;
+    let tmp = TempDir::new().unwrap();
+    let root = tmp.path();
+    init_journal(root);
+    let tz = TimeZone::UTC;
+    let now: Timestamp = "2026-12-10T09:00:00Z".parse().unwrap();
+    let at = |h| now + jiff::SignedDuration::from_hours(h);
+    let mut m = MultiFolderFakeMailbox::new();
+    let owner = "maya@example.test";
+    let add = |m: &mut MultiFolderFakeMailbox, id: &str, h| {
+        m.push_msg(
+            "Sent",
+            id,
+            owner,
+            "sam@example.test",
+            id,
+            at(h).as_millisecond(),
+            "Personal update.",
+        )
+    };
+    m.add_folder("Sent", FolderRole::Sent, 20);
+    m.add_folder("INBOX", FolderRole::Inbox, 10);
+    let first = add(&mut m, "first", -12);
+    setup_connected_imap(root, owner, &mut m, now, &tz);
+    assert_eq!(
+        run_full_sync_source(root, &mut m, now, &tz).landed_messages,
+        1
+    );
+    let cache = || HeaderCache::open(&store::header_cache_path(root)).unwrap();
+    cache().reset_scan_cursor("Sent").unwrap();
+    m.verified.clear();
+    let early = add(&mut m, "early", -10);
+    add(&mut m, "later", -8);
+    m.unavailable_through = 3;
+    for i in 1..=3 {
+        assert!(sync::run_header_scan(root, &mut m, at(i), &tz, false).is_err());
+    }
+    m.unavailable_through = 2;
+    for i in 4..=5 {
+        assert!(sync::run_header_scan(root, &mut m, at(i), &tz, false).is_err());
+        assert!(cache().cursor("Sent").unwrap().is_none());
+    }
+    assert_eq!(
+        run_full_sync_source(root, &mut m, at(6), &tz).landed_messages,
+        1
+    );
+    assert_eq!(cache().cursor("Sent").unwrap().unwrap().last_uid, 3);
+    add(&mut m, "latest", -5);
+    m.push_msg(
+        "INBOX",
+        "another",
+        "sam@example.test",
+        owner,
+        "later",
+        at(-1).as_millisecond(),
+        "Next folder.",
+    );
+    assert_eq!(
+        run_full_sync_source(root, &mut m, at(7), &tz).landed_messages,
+        1
+    );
+    assert_eq!(m.attempts.last().unwrap(), &[1, 2, 4]);
+    assert!(cache().get("oid:another").unwrap().is_some());
+    assert!(!m.verified.contains(&first));
+    assert!(cache().get(&early).unwrap().is_none());
+    m.unavailable_through = 1;
+    assert_eq!(
+        run_full_sync_source(root, &mut m, at(8), &tz).landed_messages,
+        1
+    );
+    assert_eq!(m.attempts.last().unwrap(), &[1, 2]);
+    assert_eq!(
+        run_full_sync_source(root, &mut m, at(9), &tz).landed_messages,
+        0
+    );
+    assert_eq!(m.attempts.last().unwrap(), &[1]);
+    assert_eq!(cache().cursor("Sent").unwrap().unwrap().last_uid, 4);
+    assert_eq!(
+        store::read_landed(root)
+            .unwrap()
+            .iter()
+            .filter(|r| r.key == early)
+            .count(),
+        1
+    );
+    assert!(!m.verified.contains(&first));
+    m.unavailable_through = 0;
+    assert_eq!(
+        run_full_sync_source(root, &mut m, at(10), &tz).landed_messages,
+        0
+    );
+    assert!(m.verified.contains(&first));
+    let attempts = m.attempts.len();
+    assert_eq!(
+        run_full_sync_source(root, &mut m, at(11), &tz).landed_messages,
+        0
+    );
+    assert_eq!(m.attempts.len(), attempts);
+}
+
+#[test]
+fn unavailable_header_keeps_bounded_fresh_connection_retry() {
+    use solstone_core_email::imap::ReconnectingImapSource;
+    for persistent in [false, true] {
+        let mut opens = 0;
+        {
+            let mut source = ReconnectingImapSource::new(
+                || -> EmailResult<Box<dyn ImapSource + Send>> {
+                    opens += 1;
+                    let mut m = MultiFolderFakeMailbox::new();
+                    m.add_folder("Sent", FolderRole::Sent, 99);
+                    for id in ["one", "two"] {
+                        m.push_msg(
+                            "Sent",
+                            id,
+                            "maya@example.test",
+                            "sam@example.test",
+                            "note",
+                            0,
+                            "Body.",
+                        );
+                    }
+                    if opens == 1 || persistent {
+                        m.unavailable_through = 1;
+                    }
+                    Ok(Box::new(m))
+                },
+                2,
+                std::time::Duration::ZERO,
+            );
+            let mb = source.list_mailboxes().unwrap().remove(0);
+            let (rows, gaps) = source.scan_uid_batch(&mb, &[1, 2]).unwrap();
+            assert_eq!(rows.len(), if persistent { 1 } else { 2 });
+            assert_eq!(gaps, if persistent { vec![1] } else { vec![] });
+        }
+        assert_eq!(opens, if persistent { 3 } else { 2 });
+    }
+}
+
+#[test]
+fn general_imap_name_only_trash_removes_on_second_check() {
+    use solstone_core_email::imap::ImapClient;
+    use std::io::{self, Cursor, Read, Write};
+    struct Replay(Cursor<Vec<u8>>);
+    impl Read for Replay {
+        fn read(&mut self, buf: &mut [u8]) -> io::Result<usize> {
+            self.0.read(buf)
+        }
+    }
+    impl Write for Replay {
+        fn write(&mut self, buf: &[u8]) -> io::Result<usize> {
+            Ok(buf.len())
+        }
+        fn flush(&mut self) -> io::Result<()> {
+            Ok(())
+        }
+    }
+
+    for outcome in ["still in Trash", "purged", "hidden Junk", "live"] {
+        let dir = TempDir::new().unwrap();
+        let root = dir.path();
+        init_journal(root);
+        let tz = TimeZone::get("America/Denver").unwrap();
+        let now: Timestamp = "2026-12-10T09:00:00Z".parse().unwrap();
+        let mut m = MultiFolderFakeMailbox::new();
+        let owner = "maya@example.test";
+        m.add_folder("Sent", FolderRole::Sent, 20);
+        for (id, hours) in [("kept", 8), ("removed", 5)] {
+            m.push_msg(
+                "Sent",
+                id,
+                owner,
+                "sam@example.test",
+                id,
+                (now - jiff::SignedDuration::from_hours(hours)).as_millisecond(),
+                id,
+            );
+        }
+        setup_connected_imap(root, owner, &mut m, now, &tz);
+        assert_eq!(
+            run_full_sync_source(root, &mut m, now, &tz).landed_messages,
+            2
+        );
+        m.permanent_delete("oid:removed");
+        let cfg = store::ImapConnectionConfig::from_credentials(
+            &store::read_credentials(root).unwrap().unwrap(),
+            None,
+        )
+        .unwrap();
+        let raw = "Message-ID: <removed@imap.example.test>\r\n\r\n";
+        let replies = format!(
+            "* OK [CAPABILITY IMAP4rev1] ready\r\ns1 OK login\r\n\
+        * CAPABILITY IMAP4rev1\r\ns2 OK caps\r\n\
+        * LIST (\\Sent) \"/\" \"Sent\"\r\n* LIST () \"/\" \"Trash\"\r\ns3 OK list\r\n\
+        * 1 EXISTS\r\n* OK [UIDVALIDITY 20] ok\r\ns4 OK [READ-ONLY] examined\r\n\
+        * 1 FETCH (UID 1 FLAGS ())\r\ns5 OK fetched\r\n\
+        * SEARCH\r\ns6 OK sent\r\n\
+        * 1 EXISTS\r\n* OK [UIDVALIDITY 30] ok\r\ns7 OK [READ-ONLY] examined\r\n\
+        * SEARCH 7\r\ns8 OK trash\r\n\
+        * 1 FETCH (UID 7 FLAGS () BODY[HEADER.FIELDS (MESSAGE-ID)] {{{}}}\r\n{raw})\r\ns9 OK fetched\r\n",
+            raw.len()
+        );
+        for (mins, deleted) in [
+            (1, 0),
+            (
+                56,
+                usize::from(matches!(outcome, "still in Trash" | "purged")),
+            ),
+        ] {
+            let mut replies = replies.clone();
+            if outcome == "purged" {
+                replies =
+                    replies.replace("s3 OK list", "* LIST (\\Junk) \"/\" \"Junk\"\r\ns3 OK list");
+            }
+            if mins == 56 {
+                match outcome {
+                    "live" => {
+                        replies = replies.replace(
+                            "s5 OK fetched",
+                            "* 2 FETCH (UID 2 FLAGS ())\r\ns5 OK fetched",
+                        )
+                    }
+                    "purged" | "hidden Junk" => {
+                        replies.truncate(replies.find("* SEARCH 7").unwrap());
+                        replies.push_str("* SEARCH\r\ns8 OK empty\r\n");
+                    }
+                    _ => {}
+                }
+            }
+            if outcome == "purged" {
+                let (examine, search) = if mins == 1 { (10, 11) } else { (9, 10) };
+                replies.push_str(&format!("* 0 EXISTS\r\n* OK [UIDVALIDITY 40] ok\r\ns{examine} OK [READ-ONLY] examined\r\n* SEARCH\r\ns{search} OK empty\r\n"));
+            }
+            let client = ImapClient::from_stream_with_config(
+                Replay(Cursor::new(replies.into_bytes())),
+                cfg.clone(),
+            )
+            .unwrap();
+            m.verifier = Some(Box::new(client));
+            let report = run_full_sync_source(
+                root,
+                &mut m,
+                now + jiff::SignedDuration::from_mins(mins),
+                &tz,
+            );
+            assert_eq!(report.deleted_in_mailbox, deleted);
+            let left = store::read_landed(root).unwrap();
+            assert!(left.iter().any(|r| r.key == "oid:kept"));
+            assert_eq!(left.iter().any(|r| r.key == "oid:removed"), deleted == 0);
+        }
+    }
+}
+
+#[test]
+fn unavailable_header_alone_after_a_full_page_allows_other_folders() {
+    use solstone_core_email::cache::HeaderCache;
+    let dir = TempDir::new().unwrap();
+    let root = dir.path();
+    init_journal(root);
+    let tz = TimeZone::UTC;
+    let now: Timestamp = "2026-12-10T09:00:00Z".parse().unwrap();
+    let at = |h| now + jiff::SignedDuration::from_hours(h);
+    let mut m = MultiFolderFakeMailbox::new();
+    let owner = "maya@example.test";
+    m.add_folder("Sent", FolderRole::Sent, 20);
+    m.add_folder("INBOX", FolderRole::Inbox, 10);
+    setup_connected_imap(root, owner, &mut m, now, &tz);
+    for n in 1..=251 {
+        // Only the last row is sent by this owner.
+        let who = if n == 251 {
+            owner
+        } else {
+            "other@example.test"
+        };
+        m.push_msg(
+            "Sent",
+            &format!("row{n}"),
+            who,
+            "sam@example.test",
+            "Note",
+            at(-3).as_millisecond(),
+            "Personal note.",
+        );
+    }
+    m.refuse_last = Some(251);
+    m.push_msg(
+        "INBOX",
+        "other",
+        "sam@example.test",
+        owner,
+        "Letter",
+        at(-1).as_millisecond(),
+        "Other folder.",
+    );
+    // The first neighbor succeeds, then disappears before the next sync.
+    for h in 1..=3 {
+        if h == 2 {
+            m.permanent_delete("oid:row250");
+            m.permanent_delete("oid:row249");
+        }
+        assert!(sync::run_header_scan(root, &mut m, at(h), &tz, false).is_err());
+    }
+    let cache = || HeaderCache::open(&store::header_cache_path(root)).unwrap();
+    assert_eq!(cache().cursor("Sent").unwrap().unwrap().last_uid, 250);
+    sync::run_header_scan(root, &mut m, at(4), &tz, false).unwrap();
+    assert!(cache().get("oid:other").unwrap().is_some());
+    assert!(cache().get("oid:row251").unwrap().is_none());
+    assert_eq!(cache().cursor("Sent").unwrap().unwrap().last_uid, 251);
+    assert_eq!(
+        &m.attempts[1..],
+        &[
+            vec![251],
+            vec![250],
+            vec![251],
+            vec![249],
+            vec![251],
+            vec![248],
+            vec![251],
+            vec![247]
+        ]
+    );
+    run_full_sync_source(root, &mut m, at(5), &tz);
+    assert_eq!(m.attempts.last().unwrap(), &[251]);
+    m.refuse_last = None;
+    assert_eq!(
+        run_full_sync_source(root, &mut m, at(6), &tz).landed_messages,
+        1
+    );
+    assert_eq!(
+        run_full_sync_source(root, &mut m, at(7), &tz).landed_messages,
+        0
+    );
+    assert_eq!(
+        store::read_landed(root)
+            .unwrap()
+            .iter()
+            .filter(|r| r.key == "oid:row251")
+            .count(),
+        1
+    );
 }
