@@ -418,11 +418,31 @@ pub fn write_rendered_with(
         }
 
         let path = segment_dir.join(&file.name);
-        if let Err(error) = write_segment_private(
-            &path,
-            file.contents.as_bytes(),
-            file.display_receipt.as_deref(),
-        ) {
+        let mut contents = std::borrow::Cow::Borrowed(file.contents.as_str());
+        let mut present = Ok(None);
+        if matches!(
+            rendered.source,
+            RegistrySource::Chatgpt | RegistrySource::Claude | RegistrySource::Gemini
+        ) && file.name == crate::conversations::TRANSCRIPT_FILE
+        {
+            present = match std::fs::read_to_string(&path) {
+                Ok(present) => Ok(Some(present)),
+                Err(error) if error.kind() == std::io::ErrorKind::NotFound => Ok(None),
+                Err(error) => Err(SaveError {
+                    path: path.clone(),
+                    detail: error.to_string(),
+                }),
+            };
+        }
+        let saved = present.and_then(|present| {
+            if let Some(present) = present {
+                contents =
+                    crate::conversations::with_messages_already_there(&present, &file.contents)
+                        .into();
+            }
+            write_segment_private(&path, contents.as_bytes(), file.display_receipt.as_deref())
+        });
+        if let Err(error) = saved {
             return WriteOutcome {
                 created,
                 calendar_files,
