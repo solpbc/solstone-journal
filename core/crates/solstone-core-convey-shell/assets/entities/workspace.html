@@ -2158,6 +2158,8 @@ body.presentation-mode .entity-desc { color: var(--ink-soft); }
 .journal-sort-select:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
 .journal-list-range { color: var(--ink-soft); font-size: 0.9em; font-variant-numeric: tabular-nums; }
 .journal-list-pager { display: inline-flex; gap: 0.35em; margin-left: auto; }
+.journal-list-pager--end { display: flex; justify-content: flex-end; margin-top: 0.75em; }
+.journal-list-pager--end:empty { display: none; }
 .journal-list-pager button, .journal-tidy-pager button { min-width: 44px; min-height: 44px; border: 1px solid var(--hairline-2); border-radius: var(--radius-sm, 6px); background: var(--paper); color: var(--ink); cursor: pointer; }
 .journal-list-pager button:disabled, .journal-tidy-pager button:disabled { opacity: 0.4; cursor: default; }
 .journal-rows { border-top: 1px solid var(--hairline); }
@@ -2175,11 +2177,6 @@ body.presentation-mode .entity-desc { color: var(--ink-soft); }
 .journal-rows-plain .journal-row { grid-template-columns: minmax(0, 1fr) 5rem 6rem 13rem; }
 .journal-row-meta { display: contents; }
 .journal-row-date { order: 1; }
-.journal-tidy-band { display: grid; grid-template-columns: repeat(auto-fit, minmax(14rem, 1fr)); gap: 0.75em; margin-bottom: 1em; }
-.journal-tidy-card { display: flex; flex-direction: column; gap: 0.25em; min-width: 0; padding: 0.75em 0.9em; border: 1px solid var(--hairline-2); border-radius: 10px; background: var(--paper); }
-.journal-tidy-card-title { font-weight: 600; color: var(--ink); }
-.journal-tidy-card-sample { color: var(--ink-soft); font-size: 0.85em; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.journal-tidy-card button { align-self: flex-start; margin-top: 0.25em; }
 .journal-tidy-panel h3 { margin: 0 0 0.25em; font-size: 1.15em; }
 .journal-tidy-lede { margin: 0 0 0.75em; color: var(--ink-soft); }
 .journal-tidy-sticky {
@@ -2254,7 +2251,7 @@ body.presentation-mode .entity-desc { color: var(--ink-soft); }
   .journal-folders { position: static; flex-direction: row; flex-wrap: wrap; overflow-x: visible; gap: 0.45em; padding: 0 0 0.35em 0; -webkit-mask-image: none; mask-image: none; }
   .journal-folder { flex: 0 0 auto; width: auto; min-height: 44px; align-items: center; gap: 0.4em; padding: 8px 14px; border: 1px solid var(--hairline-2); border-radius: 999px; white-space: nowrap; }
   .journal-folder-heading { display: none; }
-  .journal-list-pager { margin-left: 0; }
+  .journal-list-pager:not(.journal-list-pager--end) { margin-left: 0; }
 }
 @media (max-width: 900px), (pointer: coarse) {
   .entities-page .btn,
@@ -3425,7 +3422,6 @@ body.presentation-mode .entity-desc { color: var(--ink-soft); }
     <div class="journal-browse">
       <nav class="journal-folders" id="journal-folders" aria-label="{{journal.window.entities.accessible.name.entity.folders}}"></nav>
       <div class="journal-browse-main">
-        <div class="journal-tidy-band" id="journal-tidy-band" hidden></div>
         <div id="journal-list-panel">
           <div class="journal-list-head">
             <input type="text" id="journal-entity-card-search" class="entity-search-input" aria-label="{{journal.window.entities.accessible.name.search.entities}}">
@@ -3450,6 +3446,7 @@ body.presentation-mode .entity-desc { color: var(--ink-soft); }
           <p class="entity-card-legend" id="journal-entity-legend"><span class="entity-facet-dot" aria-hidden="true"></span>{{journal.window.entities.visible.text.dots.are.the.facets.a.name}}</p>
           <div id="journal-entity-cards-error" class="journal-entity-cards-error" hidden></div>
           <div id="journal-entity-cards-content" class="journal-rows"></div>
+          <div class="journal-list-pager journal-list-pager--end" id="journal-list-pager-end"></div>
           <div id="no-journal-entities" class="no-journal-entities" style="display: none;">
             <h2>{{journal.window.entities.section.heading.no.entities.yet}}</h2>
             <p>{{journal.window.entities.visible.text.select.a.facet.to.add.entities}}</p>
@@ -12121,7 +12118,6 @@ function renderJournalEntities() {
   if (!container || !journalSummary) return;
   syncEntityPickFolder();
   renderJournalFolders();
-  renderTidyBand();
   const groupFolder = journalFolder === 'ids' || journalFolder === 'duplicates';
   document.getElementById('journal-list-panel').hidden = groupFolder;
   document.getElementById('journal-ids-panel').hidden = journalFolder !== 'ids';
@@ -12162,12 +12158,13 @@ function renderJournalEntities() {
   items.forEach(entity => container.append(createJournalEntityRow(entity)));
   const legendEl = document.getElementById('journal-entity-legend');
   if (legendEl) {
-    const hasFacetDots = items.some(entity => Array.isArray(entity.facets) && entity.facets.length > 0);
+    const hasFacetDots = items.some(entity => rowFacets(entity).length > 0);
     legendEl.hidden = !hasFacetDots;
   }
-  const pager = document.getElementById('journal-list-pager');
-  pager.replaceChildren();
-  if (total > JOURNAL_ENTITY_PAGE_SIZE) {
+  // The same arrows sit above the list and under its last row.
+  for (const pager of [document.getElementById('journal-list-pager'), document.getElementById('journal-list-pager-end')]) {
+    pager.replaceChildren();
+    if (total <= JOURNAL_ENTITY_PAGE_SIZE) continue;
     for (const [text, label, delta, disabled] of [['‹', window.JournalI18n.render('journal.window.entities.window.state.text.previous.page'), -1, journalEntityPage === 0], ['›', window.JournalI18n.render('journal.window.entities.window.state.text.next.page'), 1, start + items.length >= total]]) {
       const button = document.createElement('button');
       button.type = 'button';
@@ -12268,6 +12265,14 @@ function journalNotesLabel(count) {
   return window.JournalI18n.render('journal.window.entities.notes.count', entityCountArgs('notes', count));
 }
 
+/// The facets a row's dots stand for: the ones the entity's own page counts,
+/// so a muted facet has no dot here either.
+function rowFacets(entity) {
+  return (entity.facets || [])
+    .map(facet => typeof facet === 'string' ? facetRoster.find(f => f.name === facet) || {name: facet} : facet)
+    .filter(facet => facet && facet.muted !== true && facet.detached !== true);
+}
+
 function appendJournalRowCells(row, entity, {notes, day}) {
   const name = document.createElement('span');
   name.className = 'journal-row-name';
@@ -12290,20 +12295,19 @@ function appendJournalRowCells(row, entity, {notes, day}) {
   meta.className = 'journal-row-meta';
   const dots = document.createElement('span');
   dots.className = 'journal-row-dots';
-  (entity.facets || []).forEach(facet => {
-    const record = typeof facet === 'string' ? facetRoster.find(f => f.name === facet) : facet;
+  rowFacets(entity).forEach(facet => {
     const dot = document.createElement('span');
     dot.className = 'entity-facet-dot';
-    dot.style.backgroundColor = record?.color || 'var(--ink-faint)';
-    dot.title = window.JournalI18n.render('journal.window.entities.tooltip.facet.name', [['facet_name', String(record?.title || record?.name || facet)]]);
+    dot.style.backgroundColor = facet.color || 'var(--ink-faint)';
+    dot.title = window.JournalI18n.render('journal.window.entities.tooltip.facet.name', [['facet_name', String(facet.title || facet.name)]]);
     dot.setAttribute('role', 'img');
     dot.setAttribute('aria-label', dot.title);
     dots.append(dot);
   });
   const date = document.createElement('span');
   date.className = 'journal-row-date';
-  // The weekday is dropped from dated days so the column stays narrow.
-  const shortDay = day ? (formatDateShort(day) || '').replace(/^[A-Za-z]{3}, /, '') : null;
+  // A dated day goes without its weekday, so its year fits in the column.
+  const shortDay = day ? window.JournalFormat.day(day, undefined, {weekday: false}) : null;
   if (shortDay) {
     date.textContent = window.JournalI18n.render('journal.window.entities.list.last.mentioned.short.day', [['day', String(shortDay)]]);
     const absolute = formatMentionedDate(day);
@@ -13028,52 +13032,6 @@ function dupMembers() {
 
 function dupKey(pair) {
   return `${pair[0]}\u0000${pair[1]}`;
-}
-
-function renderTidyBand() {
-  const band = document.getElementById('journal-tidy-band');
-  if (!band) return;
-  band.replaceChildren();
-  const data = tidyState.data;
-  if (!data || journalFolder === 'ids' || journalFolder === 'duplicates' || journalFolder === 'hidden') {
-    band.hidden = true;
-    return;
-  }
-  const card = (title, sample, folder) => {
-    const el = document.createElement('div');
-    el.className = 'journal-tidy-card';
-    el.dataset.tidyCard = folder;
-    const heading = document.createElement('span');
-    heading.className = 'journal-tidy-card-title';
-    heading.textContent = title;
-    el.append(heading);
-    if (sample) {
-      const line = document.createElement('span');
-      line.className = 'journal-tidy-card-sample';
-      line.textContent = sample;
-      el.append(line);
-    }
-    const button = document.createElement('button');
-    button.type = 'button';
-    button.className = 'btn btn-secondary';
-    button.textContent = window.JournalI18n.render('journal.window.entities.visible.text.review');
-    button.onclick = () => selectJournalFolder(folder);
-    el.append(button);
-    band.append(el);
-  };
-  const ids = data.id_shaped || {};
-  if (ids.count > 0) {
-    const names = (ids.items || []).slice(0, 3).map(item => item.name).filter(Boolean);
-    card(window.JournalI18n.render('journal.window.entities.tidy.id.count', entityCountArgs('entities', ids.count)),
-      names.length ? window.JournalI18n.render('journal.window.entities.examples.names', [['names', String(names.join(', '))]]) : '', 'ids');
-  }
-  const dups = data.duplicates || {};
-  if (dups.count > 0) {
-    const first = (dups.items || [])[0];
-    card(window.JournalI18n.render('journal.window.entities.tidy.duplicate.count', entityCountArgs('pairs', dups.count)),
-      first ? window.JournalI18n.render('journal.window.entities.examples.first.and.second', [['first_name', String(first.names[0])], ['second_name', String(first.names[1])]]) : '', 'duplicates');
-  }
-  band.hidden = band.children.length === 0;
 }
 
 function tidyLoadError(panel) {

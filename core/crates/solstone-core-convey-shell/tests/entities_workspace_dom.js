@@ -283,7 +283,7 @@ function pickHarness() {
     'journal-select-btn', 'journal-pick-bar', 'journal-pick-idle', 'journal-pick-some', 'journal-pick-all', 'journal-pick-all-label',
     'journal-pick-count', 'journal-pick-delete', 'journal-pick-done-idle', 'journal-pick-done-some',
     'journal-entity-cards-content', 'no-journal-entities', 'journal-card-search-count', 'no-journal-card-matches',
-    'journal-list-panel', 'journal-ids-panel', 'journal-dups-panel', 'journal-entity-card-search', 'journal-list-pager', 'journal-folders',
+    'journal-list-panel', 'journal-ids-panel', 'journal-dups-panel', 'journal-entity-card-search', 'journal-list-pager', 'journal-list-pager-end', 'journal-folders',
   ].forEach((id) => make(id, id.endsWith('-btn') || /Modal(Close|Erase|Cancel|Confirm|Back|EraseConfirm)$/.test(id) || id.startsWith('journal-pick-d') ? 'button' : id === 'journal-pick-all' ? 'input' : 'div'));
   const log = { fetches: [], receipts: [], navigated: [], toList: 0, reloads: 0 };
   const answers = {};
@@ -594,7 +594,6 @@ async function entityDeleteCases(workspace) {
       function formatMentionedDate() { return ''; }
       // Photos of people are their own cases (entities_faces_dom.js).
       function entityPhotoThumb() { return null; }
-      function renderTidyBand() {}
       function renderIdsPanel() {}
       function renderDupsPanel() {}
       function captureIdSelection() {}

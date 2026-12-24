@@ -462,6 +462,16 @@ if (!isReverse) {
       lang === 'de' ? friday : friday.toLowerCase(), lang);
   }
 
+  // A narrow column leaves the weekday out and keeps the year. Days this week
+  // are still said by name.
+  for (const [lang, last, week] of [['en', "Dec 31 '25", 'Friday'], ['de', '31. Dez. 2025', 'Freitag']]) {
+    const { JournalFormat } = inLanguage(lang);
+    const short = (day) => JournalFormat.day(day, undefined, { weekday: false });
+    assert.strictEqual(short('20251231'), last);
+    assert.strictEqual(short('20261016'), week);
+    assert.ok(JournalFormat.day('20251231').length > last.length);
+  }
+
   // So does the day a device was paired.
   for (const lang of ['de', 'fr']) {
     const day = new Intl.DateTimeFormat(lang, { month: 'short', day: 'numeric', year: 'numeric', timeZone: 'UTC' }).format(Date.UTC(2026, 9, 2));

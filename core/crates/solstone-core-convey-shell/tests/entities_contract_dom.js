@@ -2479,7 +2479,7 @@ module.exports = async function entitiesContractCases(manifestDir) {
     assert.ok(heroErr && heroErr.style.display !== 'none' && heroErr.textContent.trim().length > 0, 'failed unhide shows error inline inside the visible hidden banner');
     assert.strictEqual(heroBtn.disabled, false, 'hero unhide button re-enables after failure');
 
-    // Hidden folder suppresses tidy-up band and hides unused facet-dot legend when no rows carry facets.
+    // Hidden folder hides unused facet-dot legend when no rows carry facets.
     const hiddenPage = await boot(env, '/app/entities/?folder=hidden', {
       answers: (url, opts) => {
         const u = new URL(url, ORIGIN);
@@ -2496,8 +2496,40 @@ module.exports = async function entitiesContractCases(manifestDir) {
         return serve(url, opts);
       },
     });
-    assert.strictEqual(hiddenPage.byId('journal-tidy-band').hidden, true, 'hidden folder suppresses tidy-up cards');
     assert.strictEqual(hiddenPage.byId('journal-entity-legend').hidden, true, 'hidden folder hides facet-dot legend when no row has facet dots');
+
+    // A row's dots are the facets the entity's own page counts: not a muted one, nor one it was taken out of.
+    const facet = (name, extra) => ({ name, title: name, color: '#123456', ...extra });
+    const listWith = (total, facets) => boot(env, '/app/entities/', {
+      answers: (url, opts) => {
+        const u = new URL(url, ORIGIN);
+        if (u.pathname !== '/app/entities/api/journal/summary') return serve(url, opts);
+        const offset = Number(u.searchParams.get('offset') || 0);
+        return {
+          items: [{ id: `row${offset}`, name: `Row ${offset}`, type: 'Person', facets, total_observation_count: 0 }],
+          total, entity_total: total, offset,
+          folder_counts: { all: total, people: total, companies: 0, projects: 0, tools: 0, other: 0, hidden: 0 },
+          facet_counts: {},
+        };
+      },
+    });
+    const dots = (page) => page.byId('journal-entity-cards-content').querySelectorAll('.entity-facet-dot').length;
+    const mixed = await listWith(1, [facet('work'), facet('quiet', { muted: true }), facet('old', { detached: true })]);
+    assert.strictEqual(dots(mixed), 1);
+    assert.strictEqual(mixed.byId('journal-entity-legend').hidden, false);
+    const quiet = await listWith(1, [facet('quiet', { muted: true })]);
+    assert.strictEqual(dots(quiet), 0);
+    assert.strictEqual(quiet.byId('journal-entity-legend').hidden, true, 'no legend for dots that are not there');
+
+    // The arrows under the last row turn the page like the ones above the first, and neither shows for one page.
+    const arrows = (page, id) => page.byId(id).querySelectorAll('button');
+    assert.strictEqual(arrows(quiet, 'journal-list-pager-end').length, 0);
+    const long = await listWith(120, []);
+    assert.strictEqual(arrows(long, 'journal-list-pager').length, 2);
+    arrows(long, 'journal-list-pager-end')[1].click();
+    await settle();
+    assert.strictEqual(long.location.search, '?page=2');
+    assert.strictEqual(arrows(long, 'journal-list-pager-end')[0].disabled, false);
 
     // Hiding an entity from detail issues a single summary read (not duplicate parallel reads).
     const active = await boot(env, '/app/entities/#p3', {

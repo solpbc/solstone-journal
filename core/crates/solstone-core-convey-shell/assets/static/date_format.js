@@ -99,7 +99,8 @@
     return Math.round((parsed.getTime() - today.getTime()) / 86400000);
   }
 
-  function formatDateShort(dateString, now, { sourceEnglish = false } = {}) {
+  // `weekday: false` leaves the weekday out of a dated day, for a narrow column.
+  function formatDateShort(dateString, now, { sourceEnglish = false, weekday = true } = {}) {
     const parsed = parseDay(dateString);
     if (!parsed) return dateString;
     const deltaDays = dayDelta(parsed, now);
@@ -109,10 +110,10 @@
     if (deltaDays === -1) return render('journal.window.date.yesterday');
     if (deltaDays === 1) return render('journal.window.date.tomorrow');
     if (deltaDays >= -6 && deltaDays < 0) {
-      const weekday = parsed.getDay();
-      return sourceEnglish ? render(WEEKDAYS_IDS[weekday]) : WEEKDAYS[weekday];
+      const name = parsed.getDay();
+      return sourceEnglish ? render(WEEKDAYS_IDS[name]) : WEEKDAYS[name];
     }
-    return formatAnchoredDay(parsed, sourceEnglish);
+    return formatAnchoredDay(parsed, sourceEnglish, weekday);
   }
 
   // What an erase line needs to say when something erases. "today" and
@@ -166,9 +167,9 @@
       || `${window.JournalI18n.render(MONTHS_IDS[month])} ${match[2]}`;
   }
 
-  function formatAnchoredDay(parsed, sourceEnglish) {
+  function formatAnchoredDay(parsed, sourceEnglish, withWeekday = true) {
     const local = sourceEnglish ? null
-      : localCalendarDay(parsed.getFullYear(), parsed.getMonth(), parsed.getDate(), 'short');
+      : localCalendarDay(parsed.getFullYear(), parsed.getMonth(), parsed.getDate(), withWeekday ? 'short' : undefined);
     if (local) return local;
     const weekday = sourceEnglish
       ? window.JournalI18n.renderEnglish(WEEKDAYS_SHORT_IDS[parsed.getDay()])
@@ -176,7 +177,7 @@
     const month = sourceEnglish
       ? window.JournalI18n.renderEnglish(MONTHS_SHORT_IDS[parsed.getMonth()])
       : MONTHS_SHORT[parsed.getMonth()];
-    let label = `${weekday} ${month} ${parsed.getDate()}`;
+    let label = `${withWeekday ? `${weekday} ` : ''}${month} ${parsed.getDate()}`;
     const thisYear = currentJournalYear();
     if (parsed.getFullYear() !== thisYear) {
       label += ` '${String(parsed.getFullYear()).slice(-2)}`;
