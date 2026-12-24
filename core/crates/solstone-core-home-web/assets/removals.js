@@ -755,6 +755,15 @@
     setOutcome('<p>' + clauses.join(' ') + '</p>');
   }
 
+  // Another window can have deleted or kept it first. Then it's off the list
+  // already, and what became of it isn't known here.
+  function declineRefused(response, rows) {
+    if (response.mutation?.error?.reason !== 'missing') return renderHtml('journal.window.home.originals.copy.done.declined.failed');
+    return renderHtml(rows.length === 1
+      ? 'journal.window.home.originals.copy.done.declined.gone'
+      : 'journal.window.home.originals.copy.done.declined.gone.some');
+  }
+
   function showOutcome(response, context) {
     const found = adoptRunning();
     const items = refusalItems(response);
@@ -794,7 +803,7 @@
         declinedPartialOutcome(response);
         break;
       case 'declined.refused':
-        setOutcome('<p>' + renderHtml('journal.window.home.originals.copy.done.declined.failed') + '</p>');
+        setOutcome('<p>' + declineRefused(response, rows) + '</p>');
         break;
       case 'declined.unknown':
         setOutcome('<p>' + renderHtml('journal.window.home.originals.copy.done.declined.unknown') + '</p>');

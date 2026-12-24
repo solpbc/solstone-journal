@@ -386343,6 +386343,20 @@
       ]
     },
     {
+      "id": "journal.window.home.originals.copy.done.declined.gone",
+      "source": "f83110648b2efd641b2eac5031633d87401f8926e74a0a26ccffa54154b7197c",
+      "contract": "8a5ccf516e1ddd1e6845a51578bf3090e7732eef71f84117434e952b20202586",
+      "protected": "af5570f5a1810b7af78caf4bc70a660f0df51e42baf91d4de5b2328de0e83dfc",
+      "locales": []
+    },
+    {
+      "id": "journal.window.home.originals.copy.done.declined.gone.some",
+      "source": "d790ea6925e9696ae7a5f0cc9c276f998fed2d9a160f9dbd91048616655248d8",
+      "contract": "8a5ccf516e1ddd1e6845a51578bf3090e7732eef71f84117434e952b20202586",
+      "protected": "af5570f5a1810b7af78caf4bc70a660f0df51e42baf91d4de5b2328de0e83dfc",
+      "locales": []
+    },
+    {
       "id": "journal.window.home.originals.copy.done.declined.unknown",
       "source": "86545aa725ed42e156b8010d4e1351061b871c6cc82f9f1f2eb463cddfccd7cb",
       "contract": "8a5ccf516e1ddd1e6845a51578bf3090e7732eef71f84117434e952b20202586",

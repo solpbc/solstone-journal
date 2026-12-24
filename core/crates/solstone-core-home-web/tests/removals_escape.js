@@ -205,6 +205,8 @@ const ORIGINALS_ENGLISH = Object.freeze(Object.fromEntries(Object.entries({
   "done.kept_policy": "kept for now. it'll be back the next time this part of the list rebuilds.",
   "done.too_many": "choose up to {n} items at a time. nothing was deleted.",
   "done.declined_failed": "it couldn't be taken off the list, so it stays. nothing was deleted.",
+  "done.declined_gone": "the one you chose isn't on the list anymore. it may already have been deleted or kept.",
+  "done.declined_gone_some": "some of the ones you chose aren't on the list anymore, so nothing was changed. choose again from what's left.",
   "done.clause_kept_many": "kept {n} for now.",
   "done.clause_not_kept_one": "1 more couldn't be taken off the list, so it stays.",
   "done.clause_nothing_deleted": "nothing was deleted.",
@@ -652,6 +654,28 @@ async function main() {
     assert(expected === '' || outcome(card).includes(expected), `decline renders ${state}`);
     assert(expected !== '' || outcome(card) === '', `decline renders nothing for ${state}`);
     assertDeclineOutcomeHasNoDeletingCopy(card, copy);
+  }
+
+  // Another window deleted or kept it first: it doesn't stay on the list, and
+  // whether it was deleted isn't known here.
+  {
+    const gone = { state: 'declined.refused', mutation: { error: { reason: 'missing' } } };
+    const marks = ['one', 'two', 'three'].map((id) => marked(id, 'policy', 1, 'kitchen-mic'));
+    const booted = () => boot(source, [
+      { state: 'list.ready', removals: marks },
+      { state: 'list.ready', removals: marks.slice(1) }
+    ], { decline: gone });
+    const alone = await booted();
+    click(alone, 'decline', 'one'); await settle();
+    assert(outcome(alone).includes(copy['done.declined_gone']), 'the one that was chosen');
+    const several = await booted();
+    clickSelect(several, 'one'); clickSelect(several, 'two');
+    click(several, 'keep-selected'); await settle();
+    assert(outcome(several).includes(copy['done.declined_gone_some']), 'some of those that were chosen');
+    for (const card of [alone, several]) {
+      assert(!outcome(card).includes(copy['done.declined_failed']) && !outcome(card).includes(copy['done.clause_nothing_deleted']));
+      assert(card.controls.some((item) => item.dataset.markId === 'two') && !card.controls.some((item) => item.dataset.markId === 'one'), 'the list is read again');
+    }
   }
 
   const row = marked('decline-refresh', 'policy', 1, 'kitchen-mic');

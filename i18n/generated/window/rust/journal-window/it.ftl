@@ -13562,6 +13562,10 @@ m6a6f75726e616c2e77696e646f772e686f6d652e6f726967696e616c732e636f70792e646f6e652
 
 m6a6f75726e616c2e77696e646f772e686f6d652e6f726967696e616c732e636f70792e646f6e652e6465636c696e65642e6661696c6564 = non è stato possibile toglierlo dall'elenco, quindi resta. non è stato eliminato niente.
 
+m6a6f75726e616c2e77696e646f772e686f6d652e6f726967696e616c732e636f70792e646f6e652e6465636c696e65642e676f6e65 = the one you chose isn't on the list anymore. it may already have been deleted or kept.
+
+m6a6f75726e616c2e77696e646f772e686f6d652e6f726967696e616c732e636f70792e646f6e652e6465636c696e65642e676f6e652e736f6d65 = some of the ones you chose aren't on the list anymore, so nothing was changed. choose again from what's left.
+
 m6a6f75726e616c2e77696e646f772e686f6d652e6f726967696e616c732e636f70792e646f6e652e6465636c696e65642e756e6b6e6f776e = non è stato eliminato niente. non è chiaro se è ancora nell'elenco.
 
 m6a6f75726e616c2e77696e646f772e686f6d652e6f726967696e616c732e636f70792e646f6e652e6b6570742e6f66666c6f6164 = tenuto per ora. torna dopo il tuo prossimo backup.

@@ -1,0 +1,16 @@
+{
+  "description": "Shown after \"keep selected\" was pressed and at least one of the chosen originals is no longer on the list.",
+  "context": "Journal window, originals view. The owner chose several originals and pressed \"keep selected\". At least one was deleted or kept in another window first, so none of them was changed. The list has been loaded again, and the owner can choose again.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "d790ea6925e9696ae7a5f0cc9c276f998fed2d9a160f9dbd91048616655248d8",
+  "max_length": 158,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

@@ -11990,6 +11990,10 @@ journal.window.home.originals.copy.done.clause.nothing.deleted = nothing was del
 
 journal.window.home.originals.copy.done.declined.failed = it couldn't be taken off the list, so it stays. nothing was deleted.
 
+journal.window.home.originals.copy.done.declined.gone = the one you chose isn't on the list anymore. it may already have been deleted or kept.
+
+journal.window.home.originals.copy.done.declined.gone.some = some of the ones you chose aren't on the list anymore, so nothing was changed. choose again from what's left.
+
 journal.window.home.originals.copy.done.declined.unknown = nothing was deleted. it's unclear whether it's still on the list.
 
 journal.window.home.originals.copy.done.kept.offload = kept for now. it'll be back after your next backup.

@@ -12697,6 +12697,10 @@ m6a6f75726e616c2e77696e646f772e686f6d652e6f726967696e616c732e636f70792e646f6e652
 
 m6a6f75726e616c2e77696e646f772e686f6d652e6f726967696e616c732e636f70792e646f6e652e6465636c696e65642e6661696c6564 = దాన్ని జాబితా నుంచి తీసివేయలేకపోయాం. అది జాబితాలోనే ఉంది. ఏమీ తొలగించబడలేదు.
 
+m6a6f75726e616c2e77696e646f772e686f6d652e6f726967696e616c732e636f70792e646f6e652e6465636c696e65642e676f6e65 = the one you chose isn't on the list anymore. it may already have been deleted or kept.
+
+m6a6f75726e616c2e77696e646f772e686f6d652e6f726967696e616c732e636f70792e646f6e652e6465636c696e65642e676f6e652e736f6d65 = some of the ones you chose aren't on the list anymore, so nothing was changed. choose again from what's left.
+
 m6a6f75726e616c2e77696e646f772e686f6d652e6f726967696e616c732e636f70792e646f6e652e6465636c696e65642e756e6b6e6f776e = ఏమీ తొలగించబడలేదు. అది ఇంకా జాబితాలో ఉందో స్పష్టంగా లేదు.
 
 m6a6f75726e616c2e77696e646f772e686f6d652e6f726967696e616c732e636f70792e646f6e652e6b6570742e6f66666c6f6164 = ప్రస్తుతానికి ఉంచాం. మీ తదుపరి బ్యాకప్ తర్వాత జాబితాలో మళ్ళీ కనిపిస్తుంది.

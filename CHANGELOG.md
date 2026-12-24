@@ -203,6 +203,7 @@ Format adapted from [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 - on linux, after a restart, your journal could say that a saved sign-in had only your operating system's protection when it was sealed with a key built into the computer. now it says which one it is.
 - on windows, when S3 storage refuses your storage key, your journal now says the destination rejected the credentials. before, it said the destination took too long to respond.
 - on windows, if a check of your backup finds damage and then runs out of time, your journal now tells you about the damage, not only that the check couldn't finish.
+- on the originals view, if you chose "keep for now" for an original you had just deleted in another window, your journal said it stays and that nothing was deleted. now it says the original isn't on the list anymore.
 
 ## [2.0.119] - 2026-12-23
 
