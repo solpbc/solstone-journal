@@ -1657,9 +1657,9 @@ journal.window.settings.trash.refusal.facets.named.multiple.others = { $quantity
 journal.window.settings.trash.refusal.facets.named.one.other = recupera { $facet_name } y 1 más de la papelera primero y después esto.
 
 journal.window.settings.trash.refusal.imports.count = { $quantity ->
-        [one] recupera primero la importación de la que borró los datos de voz. está en la papelera.
-        [many] recupera primero las { $imports } importaciones de las que borró los datos de voz. están en la papelera.
-       *[other] recupera primero las { $imports } importaciones de las que borró los datos de voz. están en la papelera.
+        [one] recupera primero la importación de la que se quitaron los datos de voz. está en la papelera.
+        [many] recupera primero las { $imports } importaciones de las que se quitaron los datos de voz. están en la papelera.
+       *[other] recupera primero las { $imports } importaciones de las que se quitaron los datos de voz. están en la papelera.
     }
 
 journal.window.settings.trash.refusal.people.named = recupera { $person_name } de la papelera primero y después esto.
@@ -1673,9 +1673,9 @@ journal.window.settings.trash.refusal.people.named.multiple.others = { $quantity
 journal.window.settings.trash.refusal.people.named.one.other = recupera { $person_name } y 1 más de la papelera primero y después esto.
 
 journal.window.settings.trash.refusal.segments.count = { $quantity ->
-        [one] recupera primero el segmento del que borró los datos de voz. está en la papelera.
-        [many] recupera primero los { $segments } segmentos de los que borró los datos de voz. están en la papelera.
-       *[other] recupera primero los { $segments } segmentos de los que borró los datos de voz. están en la papelera.
+        [one] recupera primero el segmento del que se quitaron los datos de voz. está en la papelera.
+        [many] recupera primero los { $segments } segmentos de los que se quitaron los datos de voz. están en la papelera.
+       *[other] recupera primero los { $segments } segmentos de los que se quitaron los datos de voz. están en la papelera.
     }
 
 journal.window.settings.trash.replace.item.body.dated = esto borra de forma definitiva la copia que ahora está en tu diario y vuelve a poner en su lugar la que se envió a la papelera ({ $day }). se pierden los cambios hechos desde entonces.
@@ -3143,9 +3143,9 @@ journal.window.settings.consent.trash.copy.sortedmany.segments.sorted.into.them.
 
 journal.window.settings.consent.trash.copy.sortedone.segments.sorted.into.it.stay.in = los segmentos clasificados en ella se quedan en tu diario.
 
-journal.window.settings.consent.trash.copy.speakerskept.people.and.segments.that.were.in = las personas y los segmentos en la papelera al borrar los datos de voz conservaron esos datos.
+journal.window.settings.consent.trash.copy.speakerskept.people.and.segments.that.were.in = las personas y los segmentos en la papelera al quitar los datos de voz conservaron esos datos.
 
-journal.window.settings.consent.trash.copy.speakersreplaces.recovering.puts.back.what.was.cleared = la recuperación vuelve a poner lo que se limpió, reemplazando lo que se ha rehecho desde entonces para los mismos segmentos y personas, incluidos los hablantes que nombraste.
+journal.window.settings.consent.trash.copy.speakersreplaces.recovering.puts.back.what.was.cleared = la recuperación vuelve a poner lo que se quitó, reemplazando lo que se ha rehecho desde entonces para los mismos segmentos y personas, incluidos los hablantes que nombraste.
 
 journal.window.settings.consent.trash.copy.staysmany.summaries.made.from.them.elsewhere.in = los resúmenes hechos a partir de ellos en otra parte de tu diario no se borran y pueden seguir mencionándolos.
 

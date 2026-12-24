@@ -3594,9 +3594,9 @@ journal.window.settings.trash.refusal.facets.named.multiple.others = { $quantity
 journal.window.settings.trash.refusal.facets.named.one.other = recupera prima { $facet_name } e 1 altra dal cestino, poi questo.
 
 journal.window.settings.trash.refusal.imports.count = { $quantity ->
-    [one] recupera prima l'importazione da cui ha cancellato i dati vocali. è nel cestino.
-    [many] recupera prima { $imports } di importazioni da cui ha cancellato i dati vocali. sono nel cestino.
-   *[other] recupera prima { $imports } importazioni da cui ha cancellato i dati vocali. sono nel cestino.
+    [one] recupera prima l'importazione da cui sono stati rimossi i dati vocali. è nel cestino.
+    [many] recupera prima { $imports } di importazioni da cui sono stati rimossi i dati vocali. sono nel cestino.
+   *[other] recupera prima { $imports } importazioni da cui sono stati rimossi i dati vocali. sono nel cestino.
     }
 
 journal.window.settings.trash.refusal.people.named = recupera prima { $person_name } dal cestino, poi questo.
@@ -3610,9 +3610,9 @@ journal.window.settings.trash.refusal.people.named.multiple.others = { $quantity
 journal.window.settings.trash.refusal.people.named.one.other = recupera prima { $person_name } e 1 altra persona dal cestino, poi questo.
 
 journal.window.settings.trash.refusal.segments.count = { $quantity ->
-    [one] recupera prima il segmento da cui ha cancellato i dati vocali. è nel cestino.
-    [many] recupera prima { $segments } di segmenti da cui ha cancellato i dati vocali. sono nel cestino.
-   *[other] recupera prima { $segments } segmenti da cui ha cancellato i dati vocali. sono nel cestino.
+    [one] recupera prima il segmento da cui sono stati rimossi i dati vocali. è nel cestino.
+    [many] recupera prima { $segments } di segmenti da cui sono stati rimossi i dati vocali. sono nel cestino.
+   *[other] recupera prima { $segments } segmenti da cui sono stati rimossi i dati vocali. sono nel cestino.
     }
 
 journal.window.settings.trash.row.cleared.day = dati vocali rimossi: { $cleared_day }

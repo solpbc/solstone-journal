@@ -21323,9 +21323,9 @@ m6a6f75726e616c2e77696e646f772e73657474696e67732e636f6e73656e742e74726173682e636
 
 m6a6f75726e616c2e77696e646f772e73657474696e67732e636f6e73656e742e74726173682e636f70792e736f727465646f6e652e7365676d656e74732e736f727465642e696e746f2e69742e737461792e696e = les segments qui y ont été classés restent dans ton journal.
 
-m6a6f75726e616c2e77696e646f772e73657474696e67732e636f6e73656e742e74726173682e636f70792e737065616b6572736b6570742e70656f706c652e616e642e7365676d656e74732e746861742e776572652e696e = les personnes et segments qui étaient dans la corbeille lors de l’effacement des données vocales ont gardé les leurs.
+m6a6f75726e616c2e77696e646f772e73657474696e67732e636f6e73656e742e74726173682e636f70792e737065616b6572736b6570742e70656f706c652e616e642e7365676d656e74732e746861742e776572652e696e = les personnes et segments qui étaient dans la corbeille lors du retrait des données vocales ont gardé les leurs.
 
-m6a6f75726e616c2e77696e646f772e73657474696e67732e636f6e73656e742e74726173682e636f70792e737065616b6572737265706c616365732e7265636f766572696e672e707574732e6261636b2e776861742e7761732e636c6561726564 = récupérer remet les données effacées et remplace ce qui a été refait depuis pour les mêmes segments et personnes, y compris les personnes que tu as nommées.
+m6a6f75726e616c2e77696e646f772e73657474696e67732e636f6e73656e742e74726173682e636f70792e737065616b6572737265706c616365732e7265636f766572696e672e707574732e6261636b2e776861742e7761732e636c6561726564 = récupérer remet les données retirées et remplace ce qui a été refait depuis pour les mêmes segments et personnes, y compris les personnes que tu as nommées.
 
 m6a6f75726e616c2e77696e646f772e73657474696e67732e636f6e73656e742e74726173682e636f70792e73746179736d616e792e73756d6d61726965732e6d6164652e66726f6d2e7468656d2e656c736577686572652e696e = les résumés qui en sont tirés ailleurs dans ton journal restent et peuvent encore les mentionner.
 
@@ -21371,7 +21371,7 @@ m6a6f75726e616c2e77696e646f772e73657474696e67732e636f6e73656e742e74726173682e636
 
 m6a6f75726e616c2e77696e646f772e73657474696e67732e636f6e73656e742e74726173682e636f70792e77616974726566757365642e6261636b75702e63616e742e62652e757365642e6e6f77 = your journal can't use your backup right now. open backup to check it.
 
-m6a6f75726e616c2e77696e646f772e73657474696e67732e636f6e73656e742e74726173682e636f70792e7761697473626f74682e7265636f7665722e7468652e7365676d656e74732e616e642e696d706f7274732e6974 = récupère d’abord les segments et imports dont les données vocales ont été effacées. ils sont dans la corbeille.
+m6a6f75726e616c2e77696e646f772e73657474696e67732e636f6e73656e742e74726173682e636f70792e7761697473626f74682e7265636f7665722e7468652e7365676d656e74732e616e642e696d706f7274732e6974 = récupère d’abord les segments et imports dont les données vocales ont été retirées. ils sont dans la corbeille.
 
 m6a6f75726e616c2e77696e646f772e73657474696e67732e636f6e73656e742e74726173682e636f70792e7768792e7768792e616e642e776861742e796f752e63616e2e646f = pourquoi et ce que tu peux faire
 
@@ -25405,9 +25405,9 @@ m6a6f75726e616c2e77696e646f772e73657474696e67732e74726173682e7265667573616c2e666
 m6a6f75726e616c2e77696e646f772e73657474696e67732e74726173682e7265667573616c2e6661636574732e6e616d65642e6f6e652e6f74686572 = récupère d’abord { $facet_name } et 1 autre facette dans la corbeille, puis récupère cet élément.
 
 m6a6f75726e616c2e77696e646f772e73657474696e67732e74726173682e7265667573616c2e696d706f7274732e636f756e74 = { $i18nCategory ->
-    [one] récupère d’abord l’import dont les données vocales ont été effacées. il est dans la corbeille.
-    [many] récupère d’abord les { $imports } d’imports dont les données vocales ont été effacées. ils sont dans la corbeille.
-   *[other] récupère d’abord les { $imports } imports dont les données vocales ont été effacées. ils sont dans la corbeille.
+    [one] récupère d’abord l’import dont les données vocales ont été retirées. il est dans la corbeille.
+    [many] récupère d’abord les { $imports } d’imports dont les données vocales ont été retirées. ils sont dans la corbeille.
+   *[other] récupère d’abord les { $imports } imports dont les données vocales ont été retirées. ils sont dans la corbeille.
 }
 
 m6a6f75726e616c2e77696e646f772e73657474696e67732e74726173682e7265667573616c2e70656f706c652e6e616d6564 = récupère d’abord { $person_name } dans la corbeille, puis récupère cet élément.
@@ -25421,9 +25421,9 @@ m6a6f75726e616c2e77696e646f772e73657474696e67732e74726173682e7265667573616c2e706
 m6a6f75726e616c2e77696e646f772e73657474696e67732e74726173682e7265667573616c2e70656f706c652e6e616d65642e6f6e652e6f74686572 = récupère d’abord { $person_name } et 1 autre personne dans la corbeille, puis récupère cet élément.
 
 m6a6f75726e616c2e77696e646f772e73657474696e67732e74726173682e7265667573616c2e7365676d656e74732e636f756e74 = { $i18nCategory ->
-    [one] récupère d’abord le segment dont les données vocales ont été effacées. il est dans la corbeille.
-    [many] récupère d’abord les { $segments } de segments dont les données vocales ont été effacées. ils sont dans la corbeille.
-   *[other] récupère d’abord les { $segments } segments dont les données vocales ont été effacées. ils sont dans la corbeille.
+    [one] récupère d’abord le segment dont les données vocales ont été retirées. il est dans la corbeille.
+    [many] récupère d’abord les { $segments } de segments dont les données vocales ont été retirées. ils sont dans la corbeille.
+   *[other] récupère d’abord les { $segments } segments dont les données vocales ont été retirées. ils sont dans la corbeille.
 }
 
 m6a6f75726e616c2e77696e646f772e73657474696e67732e74726173682e7265706c6163652e6974656d2e626f64792e6461746564 = la copie actuelle dans ton journal sera effacée définitivement et celle mise à la corbeille ({ $day }) la remplacera. les modifications apportées depuis seront perdues.
@@ -25442,7 +25442,7 @@ m6a6f75726e616c2e77696e646f772e73657474696e67732e74726173682e7265706c6163652e697
 
 m6a6f75726e616c2e77696e646f772e73657474696e67732e74726173682e7265706c6163652e6b6565702e6e65776572 = garder ce qui est dans ton journal
 
-m6a6f75726e616c2e77696e646f772e73657474696e67732e74726173682e726f772e636c65617265642e646179 = effacé ({ $cleared_day })
+m6a6f75726e616c2e77696e646f772e73657474696e67732e74726173682e726f772e636c65617265642e646179 = retiré ({ $cleared_day })
 
 m6a6f75726e616c2e77696e646f772e73657474696e67732e74726173682e726f772e6661636574732e636f756e74 = { $i18nCategory ->
     [one] dans { $facets } facette

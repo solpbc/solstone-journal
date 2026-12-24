@@ -25405,9 +25405,9 @@ m6a6f75726e616c2e77696e646f772e73657474696e67732e74726173682e7265667573616c2e666
 m6a6f75726e616c2e77696e646f772e73657474696e67732e74726173682e7265667573616c2e6661636574732e6e616d65642e6f6e652e6f74686572 = recupera prima { $facet_name } e 1 altra dal cestino, poi questo.
 
 m6a6f75726e616c2e77696e646f772e73657474696e67732e74726173682e7265667573616c2e696d706f7274732e636f756e74 = { $i18nCategory ->
-    [one] recupera prima l'importazione da cui ha cancellato i dati vocali. è nel cestino.
-    [many] recupera prima { $imports } di importazioni da cui ha cancellato i dati vocali. sono nel cestino.
-   *[other] recupera prima { $imports } importazioni da cui ha cancellato i dati vocali. sono nel cestino.
+    [one] recupera prima l'importazione da cui sono stati rimossi i dati vocali. è nel cestino.
+    [many] recupera prima { $imports } di importazioni da cui sono stati rimossi i dati vocali. sono nel cestino.
+   *[other] recupera prima { $imports } importazioni da cui sono stati rimossi i dati vocali. sono nel cestino.
 }
 
 m6a6f75726e616c2e77696e646f772e73657474696e67732e74726173682e7265667573616c2e70656f706c652e6e616d6564 = recupera prima { $person_name } dal cestino, poi questo.
@@ -25421,9 +25421,9 @@ m6a6f75726e616c2e77696e646f772e73657474696e67732e74726173682e7265667573616c2e706
 m6a6f75726e616c2e77696e646f772e73657474696e67732e74726173682e7265667573616c2e70656f706c652e6e616d65642e6f6e652e6f74686572 = recupera prima { $person_name } e 1 altra persona dal cestino, poi questo.
 
 m6a6f75726e616c2e77696e646f772e73657474696e67732e74726173682e7265667573616c2e7365676d656e74732e636f756e74 = { $i18nCategory ->
-    [one] recupera prima il segmento da cui ha cancellato i dati vocali. è nel cestino.
-    [many] recupera prima { $segments } di segmenti da cui ha cancellato i dati vocali. sono nel cestino.
-   *[other] recupera prima { $segments } segmenti da cui ha cancellato i dati vocali. sono nel cestino.
+    [one] recupera prima il segmento da cui sono stati rimossi i dati vocali. è nel cestino.
+    [many] recupera prima { $segments } di segmenti da cui sono stati rimossi i dati vocali. sono nel cestino.
+   *[other] recupera prima { $segments } segmenti da cui sono stati rimossi i dati vocali. sono nel cestino.
 }
 
 m6a6f75726e616c2e77696e646f772e73657474696e67732e74726173682e7265706c6163652e6974656d2e626f64792e6461746564 = questa azione cancella definitivamente la copia attuale nel diario e rimette al suo posto quella spostata nel cestino { $day }. le modifiche fatte da allora andranno perse.

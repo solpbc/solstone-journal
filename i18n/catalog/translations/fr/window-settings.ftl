@@ -1032,9 +1032,9 @@ journal.window.settings.consent.trash.copy.sortedmany.segments.sorted.into.them.
 
 journal.window.settings.consent.trash.copy.sortedone.segments.sorted.into.it.stay.in = les segments qui y ont été classés restent dans ton journal.
 
-journal.window.settings.consent.trash.copy.speakerskept.people.and.segments.that.were.in = les personnes et segments qui étaient dans la corbeille lors de l’effacement des données vocales ont gardé les leurs.
+journal.window.settings.consent.trash.copy.speakerskept.people.and.segments.that.were.in = les personnes et segments qui étaient dans la corbeille lors du retrait des données vocales ont gardé les leurs.
 
-journal.window.settings.consent.trash.copy.speakersreplaces.recovering.puts.back.what.was.cleared = récupérer remet les données effacées et remplace ce qui a été refait depuis pour les mêmes segments et personnes, y compris les personnes que tu as nommées.
+journal.window.settings.consent.trash.copy.speakersreplaces.recovering.puts.back.what.was.cleared = récupérer remet les données retirées et remplace ce qui a été refait depuis pour les mêmes segments et personnes, y compris les personnes que tu as nommées.
 
 journal.window.settings.consent.trash.copy.staysmany.summaries.made.from.them.elsewhere.in = les résumés qui en sont tirés ailleurs dans ton journal restent et peuvent encore les mentionner.
 
@@ -1072,7 +1072,7 @@ journal.window.settings.consent.trash.copy.waitoffline.your.journal.can.t.reach.
 
 journal.window.settings.consent.trash.copy.waitpaused.backup.is.paused.so.this.happens = la sauvegarde est en pause. cette action aura lieu quand tu la reprendras.
 
-journal.window.settings.consent.trash.copy.waitsboth.recover.the.segments.and.imports.it = récupère d’abord les segments et imports dont les données vocales ont été effacées. ils sont dans la corbeille.
+journal.window.settings.consent.trash.copy.waitsboth.recover.the.segments.and.imports.it = récupère d’abord les segments et imports dont les données vocales ont été retirées. ils sont dans la corbeille.
 
 journal.window.settings.consent.trash.copy.why.why.and.what.you.can.do = pourquoi et ce que tu peux faire
 
@@ -3884,9 +3884,9 @@ journal.window.settings.trash.refusal.facets.named.multiple.others = { $quantity
 journal.window.settings.trash.refusal.facets.named.one.other = récupère d’abord { $facet_name } et 1 autre facette dans la corbeille, puis récupère cet élément.
 
 journal.window.settings.trash.refusal.imports.count = { $quantity ->
-        [one] récupère d’abord l’import dont les données vocales ont été effacées. il est dans la corbeille.
-        [many] récupère d’abord les { $imports } d’imports dont les données vocales ont été effacées. ils sont dans la corbeille.
-       *[other] récupère d’abord les { $imports } imports dont les données vocales ont été effacées. ils sont dans la corbeille.
+        [one] récupère d’abord l’import dont les données vocales ont été retirées. il est dans la corbeille.
+        [many] récupère d’abord les { $imports } d’imports dont les données vocales ont été retirées. ils sont dans la corbeille.
+       *[other] récupère d’abord les { $imports } imports dont les données vocales ont été retirées. ils sont dans la corbeille.
     }
 
 journal.window.settings.trash.refusal.people.named = récupère d’abord { $person_name } dans la corbeille, puis récupère cet élément.
@@ -3900,9 +3900,9 @@ journal.window.settings.trash.refusal.people.named.multiple.others = { $quantity
 journal.window.settings.trash.refusal.people.named.one.other = récupère d’abord { $person_name } et 1 autre personne dans la corbeille, puis récupère cet élément.
 
 journal.window.settings.trash.refusal.segments.count = { $quantity ->
-        [one] récupère d’abord le segment dont les données vocales ont été effacées. il est dans la corbeille.
-        [many] récupère d’abord les { $segments } de segments dont les données vocales ont été effacées. ils sont dans la corbeille.
-       *[other] récupère d’abord les { $segments } segments dont les données vocales ont été effacées. ils sont dans la corbeille.
+        [one] récupère d’abord le segment dont les données vocales ont été retirées. il est dans la corbeille.
+        [many] récupère d’abord les { $segments } de segments dont les données vocales ont été retirées. ils sont dans la corbeille.
+       *[other] récupère d’abord les { $segments } segments dont les données vocales ont été retirées. ils sont dans la corbeille.
     }
 
 journal.window.settings.trash.replace.item.body.dated = la copie actuelle dans ton journal sera effacée définitivement et celle mise à la corbeille ({ $day }) la remplacera. les modifications apportées depuis seront perdues.
@@ -3921,7 +3921,7 @@ journal.window.settings.trash.replace.item.title.one = remplacer la copie dans t
 
 journal.window.settings.trash.replace.keep.newer = garder ce qui est dans ton journal
 
-journal.window.settings.trash.row.cleared.day = effacé ({ $cleared_day })
+journal.window.settings.trash.row.cleared.day = retiré ({ $cleared_day })
 
 journal.window.settings.trash.row.facets.count = { $quantity ->
         [one] dans { $facets } facette

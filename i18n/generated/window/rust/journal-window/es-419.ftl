@@ -21323,9 +21323,9 @@ m6a6f75726e616c2e77696e646f772e73657474696e67732e636f6e73656e742e74726173682e636
 
 m6a6f75726e616c2e77696e646f772e73657474696e67732e636f6e73656e742e74726173682e636f70792e736f727465646f6e652e7365676d656e74732e736f727465642e696e746f2e69742e737461792e696e = los segmentos clasificados en ella se quedan en tu diario.
 
-m6a6f75726e616c2e77696e646f772e73657474696e67732e636f6e73656e742e74726173682e636f70792e737065616b6572736b6570742e70656f706c652e616e642e7365676d656e74732e746861742e776572652e696e = las personas y los segmentos en la papelera al borrar los datos de voz conservaron esos datos.
+m6a6f75726e616c2e77696e646f772e73657474696e67732e636f6e73656e742e74726173682e636f70792e737065616b6572736b6570742e70656f706c652e616e642e7365676d656e74732e746861742e776572652e696e = las personas y los segmentos en la papelera al quitar los datos de voz conservaron esos datos.
 
-m6a6f75726e616c2e77696e646f772e73657474696e67732e636f6e73656e742e74726173682e636f70792e737065616b6572737265706c616365732e7265636f766572696e672e707574732e6261636b2e776861742e7761732e636c6561726564 = la recuperación vuelve a poner lo que se limpió, reemplazando lo que se ha rehecho desde entonces para los mismos segmentos y personas, incluidos los hablantes que nombraste.
+m6a6f75726e616c2e77696e646f772e73657474696e67732e636f6e73656e742e74726173682e636f70792e737065616b6572737265706c616365732e7265636f766572696e672e707574732e6261636b2e776861742e7761732e636c6561726564 = la recuperación vuelve a poner lo que se quitó, reemplazando lo que se ha rehecho desde entonces para los mismos segmentos y personas, incluidos los hablantes que nombraste.
 
 m6a6f75726e616c2e77696e646f772e73657474696e67732e636f6e73656e742e74726173682e636f70792e73746179736d616e792e73756d6d61726965732e6d6164652e66726f6d2e7468656d2e656c736577686572652e696e = los resúmenes hechos a partir de ellos en otra parte de tu diario no se borran y pueden seguir mencionándolos.
 
@@ -25405,9 +25405,9 @@ m6a6f75726e616c2e77696e646f772e73657474696e67732e74726173682e7265667573616c2e666
 m6a6f75726e616c2e77696e646f772e73657474696e67732e74726173682e7265667573616c2e6661636574732e6e616d65642e6f6e652e6f74686572 = recupera { $facet_name } y 1 más de la papelera primero y después esto.
 
 m6a6f75726e616c2e77696e646f772e73657474696e67732e74726173682e7265667573616c2e696d706f7274732e636f756e74 = { $i18nCategory ->
-    [one] recupera primero la importación de la que borró los datos de voz. está en la papelera.
-    [many] recupera primero las { $imports } importaciones de las que borró los datos de voz. están en la papelera.
-   *[other] recupera primero las { $imports } importaciones de las que borró los datos de voz. están en la papelera.
+    [one] recupera primero la importación de la que se quitaron los datos de voz. está en la papelera.
+    [many] recupera primero las { $imports } importaciones de las que se quitaron los datos de voz. están en la papelera.
+   *[other] recupera primero las { $imports } importaciones de las que se quitaron los datos de voz. están en la papelera.
 }
 
 m6a6f75726e616c2e77696e646f772e73657474696e67732e74726173682e7265667573616c2e70656f706c652e6e616d6564 = recupera { $person_name } de la papelera primero y después esto.
@@ -25421,9 +25421,9 @@ m6a6f75726e616c2e77696e646f772e73657474696e67732e74726173682e7265667573616c2e706
 m6a6f75726e616c2e77696e646f772e73657474696e67732e74726173682e7265667573616c2e70656f706c652e6e616d65642e6f6e652e6f74686572 = recupera { $person_name } y 1 más de la papelera primero y después esto.
 
 m6a6f75726e616c2e77696e646f772e73657474696e67732e74726173682e7265667573616c2e7365676d656e74732e636f756e74 = { $i18nCategory ->
-    [one] recupera primero el segmento del que borró los datos de voz. está en la papelera.
-    [many] recupera primero los { $segments } segmentos de los que borró los datos de voz. están en la papelera.
-   *[other] recupera primero los { $segments } segmentos de los que borró los datos de voz. están en la papelera.
+    [one] recupera primero el segmento del que se quitaron los datos de voz. está en la papelera.
+    [many] recupera primero los { $segments } segmentos de los que se quitaron los datos de voz. están en la papelera.
+   *[other] recupera primero los { $segments } segmentos de los que se quitaron los datos de voz. están en la papelera.
 }
 
 m6a6f75726e616c2e77696e646f772e73657474696e67732e74726173682e7265706c6163652e6974656d2e626f64792e6461746564 = esto borra de forma definitiva la copia que ahora está en tu diario y vuelve a poner en su lugar la que se envió a la papelera ({ $day }). se pierden los cambios hechos desde entonces.
