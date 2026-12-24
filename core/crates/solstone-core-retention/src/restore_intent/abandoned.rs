@@ -102,7 +102,7 @@ fn unsupported_storage() -> std::io::Error {
     )
 }
 
-fn platform_miss<T>(error: Option<std::io::Error>) -> Result<Vec<T>, std::io::Error> {
+pub(super) fn platform_miss<T>(error: Option<std::io::Error>) -> Result<Vec<T>, std::io::Error> {
     #[cfg(any(target_os = "ios", target_os = "android"))]
     {
         Err(error.unwrap_or_else(unsupported_storage))
@@ -121,7 +121,7 @@ fn platform_miss<T>(error: Option<std::io::Error>) -> Result<Vec<T>, std::io::Er
     target_os = "ios",
     target_os = "android"
 ))]
-mod local {
+pub(super) mod local {
     use std::collections::BTreeSet;
     use std::ffi::OsStr;
     use std::path::{Component, Path, PathBuf};
@@ -272,7 +272,7 @@ mod local {
             .collect())
     }
 
-    enum Leaf {
+    pub(in crate::restore_intent) enum Leaf {
         Download(&'static str),
         RootCopy,
     }
@@ -280,7 +280,7 @@ mod local {
     /// At the root: a readback download, or an offload producer's copy under
     /// its original's name. A name any other stage producer uses stays held,
     /// including `payload`, which an earlier version's readback used.
-    fn root_copy(name: &OsStr) -> bool {
+    pub(in crate::restore_intent) fn root_copy(name: &OsStr) -> bool {
         name == READBACK_DOWNLOAD_LEAF
             || ![
                 "payload",
@@ -296,7 +296,9 @@ mod local {
     /// stage in a segment's parent: a day directory, or a stream directory
     /// under it. Approval and offer readback, and the offload producer's
     /// copies, stage at the journal root. Never a segment or anywhere else.
-    fn download_stage_location(relative: &Path) -> Option<(PathBuf, Leaf)> {
+    pub(in crate::restore_intent) fn download_stage_location(
+        relative: &Path,
+    ) -> Option<(PathBuf, Leaf)> {
         let parts = relative
             .components()
             .map(|part| match part {
@@ -385,7 +387,7 @@ mod local {
     /// The restore ended after the ledger recorded it and before its file left
     /// the offer that was waiting on the owner. The ledger decides: it may hold
     /// the restore although the intent never got to say so.
-    fn finish_recorded_restore(
+    pub(in crate::restore_intent) fn finish_recorded_restore(
         root: &Arc<JournalRoot>,
         intent: &RestoreIntent,
     ) -> Result<(), Hold> {
@@ -434,7 +436,7 @@ mod local {
         Ok(())
     }
 
-    fn remove_intent(
+    pub(in crate::restore_intent) fn remove_intent(
         activity: &Arc<ActivityLease>,
         entry: &MediaEntry,
         operation_id: &str,

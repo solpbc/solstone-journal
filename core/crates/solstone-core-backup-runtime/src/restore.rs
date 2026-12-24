@@ -1255,7 +1255,8 @@ impl InitRestore<'_> {
     }
 
     /// After a clean restore: remove what the snapshot doesn't hold. True when
-    /// nothing of setup's is left behind.
+    /// nothing of setup's is left behind but its marker, which lets the owner
+    /// start over until the restore has nothing left to refuse.
     fn sweep(&self, journal: &Path) -> bool {
         let Some(report) = self.report(true) else {
             return false;
@@ -1270,11 +1271,7 @@ impl InitRestore<'_> {
                 report.unreadable_names
             );
         }
-        if left > 0 {
-            return false;
-        }
-        restore_sweep::finish_init_restore(journal);
-        true
+        left == 0
     }
 }
 
@@ -1433,6 +1430,12 @@ fn restore_journal_with(
         Ok(phase) => phase,
         Err(outcome) => return outcome,
     };
+    // A retry finds what its earlier copy brought. Before a first copy, a
+    // stopped job's leftovers are this journal's own.
+    #[cfg(any(target_os = "linux", target_os = "android"))]
+    if matches!(phase, RestorePhase::First { .. }) && admitted.refuse_leftovers().is_err() {
+        return unrecorded_outcome(error_draft(RESTORE_REASON_DESTINATION_ADMISSION_FAILED));
+    }
     #[cfg(not(target_os = "ios"))]
     if !matches!(phase, RestorePhase::Adopted { .. }) && restore_sweep::setup_finished(journal) {
         return unrecorded_outcome(error_draft(RESTORE_REASON_JOURNAL_ALREADY_SET_UP));
@@ -2102,8 +2105,42 @@ fn restore_journal_with(
     if crate::restore_sweep::is_init_restore(journal) {
         crate::restore_sweep::finish_init_restore(journal);
     }
+    // After the sweep, which would remove an original put back into a recording
+    // that the backup holds without it.
+    #[cfg(not(target_os = "ios"))]
+    if admitted
+        .settle_leftovers(&|| {
+            let opened = restic(
+                services,
+                &admitted,
+                read_args("cat")
+                    .into_iter()
+                    .chain(["config".into()])
+                    .collect(),
+                destination,
+                &canonical,
+                &backend(destination).ok()?,
+                false,
+                RESTORE_LIST_TIMEOUT_SECONDS,
+                after_copy,
+                RESTORE_REASON_RESTORE_FAILED,
+            )
+            .ok()?;
+            let config: Value = serde_json::from_str(&opened.stdout).ok()?;
+            (opened.returncode == 0)
+                .then(|| config.get("id")?.as_str().map(str::to_owned))
+                .flatten()
+        })
+        .is_err()
+    {
+        return admission_failed(true);
+    }
     if admitted.revalidate_for_target().is_err() {
         return admission_failed(true);
+    }
+    #[cfg(not(target_os = "ios"))]
+    if init_restore.is_some() {
+        restore_sweep::finish_init_restore(journal);
     }
     if set_destination(journal, destination).is_err() {
         return finish(
@@ -2218,6 +2255,7 @@ fn restore_journal_with(
 
 #[cfg(test)]
 mod tests {
+    mod carried;
     #[cfg(any(target_os = "linux", target_os = "android"))]
     mod cooperation;
     mod init_sweep;

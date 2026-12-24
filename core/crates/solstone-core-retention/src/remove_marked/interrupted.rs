@@ -74,7 +74,8 @@ mod local {
     use solstone_core_journal_io::activity_obligations::{NativeObligation, observe_obligations};
     use solstone_core_journal_io::journal_root::JournalEntryKind;
     use solstone_core_journal_io::media::{
-        MediaDirectory, exclusive_local_activity, resolve_interrupted_removal,
+        InterruptedOriginalDecision, MediaDirectory, exclusive_local_activity,
+        resolve_interrupted_removal,
     };
     use solstone_core_segment::{OwnerDeletionState, owner_deletion_state};
 
@@ -106,15 +107,23 @@ mod local {
                 let outcome = MediaDirectory::open(Arc::clone(activity.journal_root()), parent)
                     .and_then(|parent| {
                         let base = parent.diagnostic_path().to_owned();
-                        resolve_interrupted_removal(activity, &parent, &name, identity, |source| {
+                        resolve_interrupted_removal(activity, &parent, &name, identity, |found| {
+                            if *found.contents != found.record.digest {
+                                return Err(std::io::Error::new(
+                                    std::io::ErrorKind::InvalidData,
+                                    "the original doesn't match its record",
+                                ));
+                            }
                             // Never put an original back into a segment the
                             // owner deleted; an ambiguous marker refuses.
-                            match owner_deletion_state(&base.join(source))
+                            match owner_deletion_state(&base.join(&found.record.source))
                                 .map_err(std::io::Error::other)?
                             {
-                                OwnerDeletionState::Live => Ok(false),
+                                OwnerDeletionState::Live => {
+                                    Ok(InterruptedOriginalDecision::PutBack)
+                                }
                                 OwnerDeletionState::Deleted | OwnerDeletionState::Staged => {
-                                    Ok(true)
+                                    Ok(InterruptedOriginalDecision::Remove)
                                 }
                                 OwnerDeletionState::Occupied => Err(std::io::Error::other(
                                     "the owner-deletion marker is ambiguous",

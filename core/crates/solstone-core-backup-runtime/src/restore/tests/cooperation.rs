@@ -316,7 +316,7 @@ fn callback_root_replacement_keeps_original_effects_and_exclusion_on_return_or_u
 }
 
 #[test]
-fn late_obligation_preserves_payload_facts_and_stops_active_binding_restore() {
+fn leftovers_on_shared_storage_keep_payload_facts_and_stop_right_after_the_copy() {
     struct NeverMaintenance;
     impl JournalMaintenance for NeverMaintenance {
         fn full_scan(&self, _: &Path) -> Result<(), JournalMaintenanceError> {
@@ -367,13 +367,15 @@ fn late_obligation_preserves_payload_facts_and_stops_active_binding_restore() {
         journal: temp.path(),
     };
     let recorder = Recorder::new();
-    let result = restore_during_setup(
-        temp.path(),
-        &services(&runner, &TestClock, &NeverMaintenance),
-        &recorder,
-        destination(),
-        &key,
-    );
+    let result = solstone_core_journal_io::media::with_shared_storage(|| {
+        restore_during_setup(
+            temp.path(),
+            &services(&runner, &TestClock, &NeverMaintenance),
+            &recorder,
+            destination(),
+            &key,
+        )
+    });
     assert_eq!(result.status, "error");
     assert_eq!(
         result.reason_code.as_deref(),
@@ -395,4 +397,8 @@ fn late_obligation_preserves_payload_facts_and_stops_active_binding_restore() {
         "snapshot-token"
     );
     assert!(temp.path().join(".tmp-offload-late").is_dir());
+    assert!(
+        restore_sweep::is_init_restore(temp.path()),
+        "the owner can still start over"
+    );
 }

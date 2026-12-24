@@ -611,23 +611,38 @@ pub enum InterruptedRemovalResolution {
     Discarded,
     /// The original went back under its own name in its own directory.
     Returned,
-    /// The owner deleted the original's directory, so its deletion finished.
+    /// The caller said the original goes, so its deletion finished.
     Finished,
+}
+
+/// An original found in an interrupted removal's stage.
+#[derive(Clone, Copy, Debug)]
+pub struct InterruptedOriginal<'a> {
+    pub record: &'a InterruptedRemovalRecord,
+    /// What the stage holds now, which can differ from the record's digest.
+    pub contents: &'a MediaDigest,
+}
+
+/// What its caller decides to do with it.
+#[derive(Clone, Copy, Debug, Eq, PartialEq)]
+pub enum InterruptedOriginalDecision {
+    /// Under its recorded name, which must be free, and only when it still
+    /// matches its record exactly.
+    PutBack,
+    /// Delete it for good.
+    Remove,
 }
 
 /// Resolve one removal stage whose owner ended, under a freshly held lease on
 /// local storage. `None` means the stage is not a removal's and is untouched.
-/// A moved original goes back under its recorded name when that directory is
-/// live and the name is free; `deleted_by_owner` says whether the owner deleted
-/// that directory, in which case its deletion finishes instead. The original
-/// must still match its record exactly. Anything else refuses, leaving the
-/// stage in place.
+/// `decide` says what happens to a moved original, and may refuse. Anything
+/// unexpected refuses too, leaving the stage in place.
 pub fn resolve_interrupted_removal(
     activity: &Arc<crate::activity::ActivityLease>,
     parent: &Arc<MediaDirectory>,
     name: &OsStr,
     directory: MediaIdentity,
-    deleted_by_owner: impl FnOnce(&OsStr) -> io::Result<bool>,
+    decide: impl FnOnce(InterruptedOriginal<'_>) -> io::Result<InterruptedOriginalDecision>,
 ) -> io::Result<Option<InterruptedRemovalResolution>> {
     #[cfg(any(
         target_os = "linux",
@@ -706,7 +721,7 @@ pub fn resolve_interrupted_removal(
             (Some(_), None) => return Err(invalid("an unreadable record holds its original")),
             (Some(entry), Some(record)) => {
                 let observed = stage.observe_file(original_leaf)?.ok_or_else(changed)?;
-                if observed.identity != entry.identity || observed.digest != record.digest {
+                if observed.identity != entry.identity {
                     return Err(changed());
                 }
                 revalidate()?;
@@ -715,7 +730,11 @@ pub fn resolve_interrupted_removal(
                 if platform::identity(&file)? != observed.identity {
                     return Err(changed());
                 }
-                if deleted_by_owner(OsStr::new(&record.source))? {
+                let decision = decide(InterruptedOriginal {
+                    record: &record,
+                    contents: &observed.digest,
+                })?;
+                if decision == InterruptedOriginalDecision::Remove {
                     revalidate()?;
                     platform::check_leaf(&stage.inner, original_leaf, observed.identity)?;
                     platform::remove_leaf(&stage.inner, original_leaf, &file)?;
@@ -723,6 +742,9 @@ pub fn resolve_interrupted_removal(
                     platform::ensure_absent(&stage.inner, original_leaf)?;
                     InterruptedRemovalResolution::Finished
                 } else {
+                    if observed.digest != record.digest {
+                        return Err(changed());
+                    }
                     let source = parent
                         .open_child(OsStr::new(&record.source))?
                         .ok_or_else(changed)?;
@@ -773,7 +795,7 @@ pub fn resolve_interrupted_removal(
         target_os = "windows"
     )))]
     {
-        let _ = (activity, parent, name, directory, deleted_by_owner);
+        let _ = (activity, parent, name, directory, decide);
         Err(io::Error::new(
             io::ErrorKind::Unsupported,
             "the activity lease does not exclude every writer here",

@@ -28,9 +28,23 @@ use crate::archive_catalog::{
 };
 
 mod abandoned;
+#[cfg(any(
+    target_os = "linux",
+    target_os = "macos",
+    target_os = "windows",
+    target_os = "android"
+))]
+mod carried;
 pub use abandoned::{
     AbandonedRestore, AbandonedRestoreHold, AbandonedRestoreRelease, recover_abandoned_restores,
 };
+#[cfg(any(
+    target_os = "linux",
+    target_os = "macos",
+    target_os = "windows",
+    target_os = "android"
+))]
+pub use carried::{CarriedLeftover, CarriedOutcome, leftovers_here, settle_carried_leftovers};
 
 const INTENT_VERSION: u32 = 1;
 

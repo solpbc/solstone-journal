@@ -28,6 +28,8 @@ pub(crate) use activity_carrier::android_process_name;
 pub use stage_retirement::{StageRemovalEffect, StageRetirement, StageRetirementReceipt};
 #[cfg(unix)]
 pub mod teardown_preparation;
+#[cfg(any(test, feature = "test-hooks"))]
+pub use activity_carrier::with_shared_storage;
 pub use activity_carrier::{
     ActivityCarrierPreparationFailure, ActivityCarrierPreparationReceipt,
     ActivityCarrierRetirement, ActivityCarrierRetirementEffect, ActivityCarrierRetirementReceipt,
@@ -48,9 +50,10 @@ mod retained_read;
 pub use retained_read::RetainedMediaFile;
 mod removal;
 pub use removal::{
-    InterruptedRemovalRecord, InterruptedRemovalResolution, MediaRemoval, OriginalName,
-    REMOVAL_ORIGINAL_LEAF, REMOVAL_RECORD_LEAF, RemovalEffect, RemovalFailure, RemovalPhase,
-    RemovalReceipt, StageObservation, resolve_interrupted_removal,
+    InterruptedOriginal, InterruptedOriginalDecision, InterruptedRemovalRecord,
+    InterruptedRemovalResolution, MediaRemoval, OriginalName, REMOVAL_ORIGINAL_LEAF,
+    REMOVAL_RECORD_LEAF, RemovalEffect, RemovalFailure, RemovalPhase, RemovalReceipt,
+    StageObservation, resolve_interrupted_removal,
 };
 
 #[cfg(unix)]

@@ -7,13 +7,13 @@ use std::path::Path;
 use std::path::PathBuf;
 
 use solstone_core_journal_io::JournalRoot;
+#[cfg(not(target_os = "ios"))]
+use solstone_core_journal_io::activity::ActivityLease;
 use std::sync::Arc;
 #[cfg(any(target_os = "linux", target_os = "android"))]
-use {
-    solstone_core_journal_io::{
-        activity::ActivityLease, activity_obligations::observe_obligations,
-    },
-    std::os::fd::{AsFd, AsRawFd, BorrowedFd, OwnedFd},
+use std::{
+    os::fd::{AsFd, AsRawFd, BorrowedFd, OwnedFd},
+    sync::atomic::{AtomicBool, Ordering},
 };
 
 #[derive(Debug)]
@@ -63,6 +63,11 @@ pub struct AdmittedDestination {
     child_lock: OwnedFd,
     #[cfg(any(target_os = "linux", target_os = "android"))]
     callback_path: PathBuf,
+    /// The copy can bring a stopped job's leftovers with it, and until
+    /// [`Self::settle_leftovers`] they don't end the restore. Never set on
+    /// storage where nothing would settle them.
+    #[cfg(any(target_os = "linux", target_os = "android"))]
+    leftovers_expected: AtomicBool,
     #[cfg(all(
         unix,
         not(any(target_os = "linux", target_os = "android", target_os = "ios"))
@@ -104,11 +109,16 @@ impl AdmittedDestination {
                 "/proc/self/fd/{}/.",
                 root.as_ref().as_fd().as_raw_fd()
             ));
+            let leftovers_expected = AtomicBool::new(
+                solstone_core_journal_io::media::exclusive_local_activity(&activity)
+                    .unwrap_or(false),
+            );
             let admitted = Self {
                 root,
                 activity,
                 child_lock,
                 callback_path,
+                leftovers_expected,
             };
             admitted.revalidate_for_target()?;
             Ok(admitted)
@@ -157,10 +167,8 @@ impl AdmittedDestination {
             self.activity
                 .revalidate()
                 .map_err(|_| DestinationAdmissionError::Failed)?;
-            let observations =
-                observe_obligations(&self.root).map_err(|_| DestinationAdmissionError::Failed)?;
-            if !observations.entries().is_empty() {
-                return Err(DestinationAdmissionError::Failed);
+            if !self.leftovers_expected.load(Ordering::Relaxed) {
+                self.refuse_leftovers()?;
             }
             self.activity
                 .revalidate()
@@ -188,6 +196,51 @@ impl AdmittedDestination {
         {
             Err(DestinationAdmissionError::Failed)
         }
+    }
+
+    /// Refuse a journal with a stopped job's leftovers in it. A first restore
+    /// asks before it copies anything: they are this journal's own.
+    #[cfg(any(target_os = "linux", target_os = "android"))]
+    pub(crate) fn refuse_leftovers(&self) -> Result<(), DestinationAdmissionError> {
+        no_leftovers(&self.root)?
+            .then_some(())
+            .ok_or(DestinationAdmissionError::Failed)
+    }
+
+    /// Settle what the copy brought along, once, and refuse any from then on.
+    #[cfg(not(target_os = "ios"))]
+    pub(crate) fn settle_leftovers(
+        &self,
+        repository: &dyn Fn() -> Option<String>,
+    ) -> Result<(), DestinationAdmissionError> {
+        #[cfg(any(target_os = "linux", target_os = "android", windows))]
+        let root = &self.root;
+        #[cfg(not(any(target_os = "linux", target_os = "android", windows)))]
+        let root = &self.retained_root;
+        // Asked before the lock, which a restore holds only on some systems and
+        // storage. Most backups carry nothing.
+        if !no_leftovers(root)? {
+            #[cfg(any(target_os = "linux", target_os = "android"))]
+            let activity = Arc::clone(&self.activity);
+            #[cfg(not(any(target_os = "linux", target_os = "android")))]
+            let activity = ActivityLease::try_acquire(Arc::clone(root)).map_err(|error| {
+                log::warn!("restore: the backup's leftovers can't be settled: {error}");
+                DestinationAdmissionError::Failed
+            })?;
+            solstone_core_retention::restore_intent::settle_carried_leftovers(
+                &activity, repository,
+            )
+            .map_err(|error| {
+                log::warn!("restore: the backup's leftovers weren't settled: {error}");
+                DestinationAdmissionError::Failed
+            })?;
+            if !no_leftovers(root)? {
+                return Err(DestinationAdmissionError::Failed);
+            }
+        }
+        #[cfg(any(target_os = "linux", target_os = "android"))]
+        self.leftovers_expected.store(false, Ordering::Relaxed);
+        Ok(())
     }
 
     pub(crate) fn callback_target(&self) -> &Path {
@@ -225,4 +278,11 @@ impl AdmittedDestination {
     pub(crate) fn child_lock(&self) -> BorrowedFd<'_> {
         self.child_lock.as_fd()
     }
+}
+
+#[cfg(not(target_os = "ios"))]
+fn no_leftovers(root: &Arc<JournalRoot>) -> Result<bool, DestinationAdmissionError> {
+    solstone_core_retention::restore_intent::leftovers_here(root)
+        .map(|found| found.is_empty())
+        .map_err(|_| DestinationAdmissionError::Failed)
 }

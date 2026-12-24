@@ -5843,6 +5843,7 @@ dependencies = [
  "solstone-core-journal-config-write",
  "solstone-core-journal-io",
  "solstone-core-processing-record",
+ "solstone-core-retention",
  "solstone-core-sol-link",
  "solstone-core-spp-attest",
  "solstone-core-system",

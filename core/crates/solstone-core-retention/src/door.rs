@@ -1039,7 +1039,7 @@ fn binding_hold(during: &str, cause: impl std::fmt::Display) -> String {
 /// (such as atomic status-file replacement under `health/`). Only a fresh
 /// complete census answers; every other refusal (permanent I/O, changed
 /// evidence/frontier, non-directory, budget) stands immediately.
-fn settled_census<T>(
+pub(crate) fn settled_census<T>(
     observe: impl FnMut() -> Result<T, RecoveryObservationError>,
 ) -> Result<T, RecoveryObservationError> {
     settled_census_with(observe, |error| {
