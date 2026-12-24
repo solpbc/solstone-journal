@@ -163,7 +163,7 @@ async function makePage(after = null) {
     addEventListener(type, fn) { listeners.set(type, [...(listeners.get(type) || []), fn]); },
     removeEventListener() {}, dispatchEvent() {},
     solDashboardHost: host,
-    solDashboardLock: { covered: false },
+    solDashboardLock: { covered: false, pinNeeded: false },
     sessionStorage: {
       getItem: (key) => storage.get(key) ?? null,
       setItem: (key, value) => storage.set(key, value),
@@ -212,12 +212,12 @@ async function makePage(after = null) {
     leave: () => window.SolViews.dispose(),
     // As dashboard-lock.js and moves.js do it.
     lock() {
-      window.solDashboardLock.covered = true;
+      window.solDashboardLock.covered = window.solDashboardLock.pinNeeded = true;
       say('sol-dashboard-pin-needed');
       window.SolWrites.lock();
     },
     unlock() {
-      window.solDashboardLock.covered = false;
+      window.solDashboardLock.covered = window.solDashboardLock.pinNeeded = false;
       say('sol-dashboard-unlocked');
     },
     comeBack: () => window.SolViews.mount('things'),
@@ -329,6 +329,135 @@ test('a second press of the same thing sends nothing, before the reply or while 
   await page.clock.advance(5000);
   assert.deepStrictEqual([first.state, second.state, third.state], ['saved', 'saved', 'saved']);
   assert.deepStrictEqual(page.journal.commits, ['new']);
+});
+
+// A press that has to read something before its change can go.
+function pressAfterRead(page, value, options = {}) {
+  const read = {};
+  read.answered = new Promise((resolve, reject) => { read.answer = resolve; read.fail = reject; });
+  const sent = [];
+  const press = page.press(value, {
+    first: () => read.answered,
+    send: (known) => {
+      sent.push(known);
+      return page.ctx.read(ITEM, { method: 'PUT', body: JSON.stringify({ value }), noAuthRedirect: true });
+    },
+    ...options,
+  });
+  return { press, read, sent };
+}
+
+test('a change waits for what it has to know first, and is given it', async () => {
+  const page = await makePage();
+  const { press, read, sent } = pressAfterRead(page, 'new');
+  await flush();
+  assert.deepStrictEqual([page.journal.writes, press.state], [0, null]);
+  read.answer('what was there');
+  await flush();
+  assert.deepStrictEqual([sent, press.state, page.journal.commits], [['what was there'], 'saved', ['new']]);
+});
+
+test('nothing goes any more once the read before it was cut off, however short that was', async () => {
+  const cuts = {
+    'a lock that is over': (page) => { page.lock(); page.unlock(); },
+    'a lock': (page) => page.lock(),
+    'a lost link that is back': (page) => { page.setLink(false); page.setLink(true); },
+    'the view goes': (page) => page.leave(),
+    'half a minute without an answer': (page) => page.clock.advance(30000),
+  };
+  for (const [name, cut] of Object.entries(cuts)) {
+    for (const add of [false, true]) {
+      const page = await makePage();
+      const { press, read, sent } = pressAfterRead(page, 'new', add ? { repeatable: false, kind: 'add' } : {});
+      await flush();
+      await cut(page);
+      read.answer('late');
+      await flush();
+      await page.clock.advance(120000);
+      if (name === 'a lock') { page.unlock(); await flush(); }
+      assert.deepStrictEqual([sent, page.journal.writes], [[], 0], name);
+      assert.strictEqual(press.state, name === 'the view goes' ? 'dropped' : 'not_sent', name);
+      assert.strictEqual(page.storage.size, 0, `${name}: nothing is left open`);
+      if (name === 'the view goes') continue;
+      const again = page.press('new', add ? { repeatable: false, kind: 'add' } : {});
+      await flush();
+      assert.deepStrictEqual([again.state, page.questions.length, page.journal.commits], ['saved', 0, ['new']], `${name}: the next press just goes`);
+    }
+  }
+});
+
+test('the read before a change can settle it, and when it fails nothing was sent', async () => {
+  const denied = await makePage();
+  denied.journal.readStatus = 403;
+  const cases = {
+    'it finds it done': [(end) => { end({ state: 'saved', value: 'as it is' }); }, 'saved'],
+    'it fails': [() => { throw new Error('no'); }, 'not_sent'],
+    'access was refused': [() => denied.ctx.read(ITEM, { fresh: true, noAuthRedirect: true }), 'denied', denied],
+  };
+  for (const [name, [first, state, own]] of Object.entries(cases)) {
+    const page = own || await makePage();
+    const press = page.press('new', { first });
+    await flush();
+    assert.deepStrictEqual([press.state, page.journal.writes], [state, 0], name);
+  }
+});
+
+test('behind the PIN no change leaves the page, by any way, and nothing asks for the link', async () => {
+  const page = await makePage();
+  const way = {
+    'a view\'s write': () => page.ctx.write('/app/things/api/add', { body: '{"value":"new"}' }),
+    apiJson: () => page.window.apiJson(ITEM, { method: 'PUT', body: '{"value":"new"}' }),
+    fetch: () => page.window.fetch(ITEM, { method: 'DELETE', body: '{"value":"new"}' }),
+  };
+  const outcome = (send) => send().then(() => 'sent', (error) => page.window.writeOutcome(error));
+  page.lock();
+  for (const [name, send] of Object.entries(way)) assert.strictEqual(await outcome(send), 'not_sent', name);
+  assert.deepStrictEqual([page.journal.writes, page.stopped], [0, []]);
+  // Unlocking goes, and so does what is left of an upload.
+  assert.strictEqual(await outcome(() => page.window.fetch('/api/dashboard-lock/verify', { method: 'POST', body: '{"value":"pin"}' })), 'sent');
+  assert.strictEqual(await outcome(() => page.window.apiJson(ITEM, { method: 'PUT', body: '{"value":"piece"}', resumes: true })), 'sent');
+  page.unlock();
+  for (const [name, send] of Object.entries(way)) assert.strictEqual(await outcome(send), 'sent', name);
+});
+
+test('a view hears nothing from the live stream while the page rests', async () => {
+  const page = await makePage();
+  const stream = [];
+  page.window.appEvents.listen = (tract, options, fn) => { stream.push(fn || options); return () => {}; };
+  const heard = [];
+  page.ctx.listen('things', (message) => heard.push(message));
+  page.ctx.listen('things', { correlationKey: 'id' }, (message) => heard.push(message));
+  const say = (message) => stream.forEach((fn) => fn(message));
+  const rests = [
+    [() => page.lock(), () => page.unlock()],
+    [() => page.setHidden(true), () => page.setHidden(false)],
+    [() => page.setOffScreen(true), () => page.setOffScreen(false)],
+  ];
+  for (const [rest, back] of rests) {
+    heard.length = 0;
+    rest();
+    say('resting');
+    back();
+    await flush();
+    say('in use');
+    assert.deepStrictEqual(heard, ['in use', 'in use']);
+  }
+});
+
+test('the page\'s own changes are kept under the page each was made on', async () => {
+  const page = await makePage();
+  const marks = [];
+  for (const at of ['/app/sources/', '/app/settings/']) {
+    page.window.location.pathname = at;
+    page.journal.next = 'no-answer';
+    page.window.SolWrites.settle(page.window.SolWrites.page(), {
+      subject: 'one', intent: at, repeatable: true, kind: 'setting',
+      send: () => page.window.apiJson(ITEM, { method: 'PUT', body: '{"value":"x"}', scope: 'shell' }),
+    });
+    await flush();
+    marks.push(JSON.parse(page.storage.get('solstone.openWrites')));
+  }
+  assert.deepStrictEqual(marks.at(-1), ['page:sources setting', 'page:settings setting']);
 });
 
 test('a change pressed while the link is known lost is never sent, then or later', async () => {

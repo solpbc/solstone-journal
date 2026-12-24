@@ -2418,6 +2418,22 @@ function counted(page, options) {
   return heard;
 }
 
+asyncCase('visit: it ends for good when the PIN is needed, and with nothing else', async () => {
+  const page = appPage();
+  const pin = lock(page);
+  const first = page.window.solContinuity.visit();
+  hide(page, true);
+  hide(page, false);
+  pin.cover();
+  pin.uncover();
+  assert.strictEqual(first(), true, 'a cover that was no lock, or a hidden page');
+  pin.cover('sol-dashboard-pin-needed');
+  assert.strictEqual(first(), false);
+  pin.uncover();
+  assert.strictEqual(first(), false, 'also once it is over');
+  assert.strictEqual(page.window.solContinuity.visit()(), true, 'a new one starts afresh');
+});
+
 asyncCase('hidden: a poll stops while hidden and reads once when the journal answers again', async () => {
   const page = appPage();
   let runs = 0;
