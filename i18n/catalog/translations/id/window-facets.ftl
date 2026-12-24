@@ -310,7 +310,7 @@ journal.window.atmosphere.migrate.in.leg.repo = menyalin item repositori
 
 journal.window.atmosphere.migrate.in.safe = sebelum peralihan akhir yang ditandatangani, server lama Anda tetap aktif dan Anda dapat membatalkan kapan saja.
 
-journal.window.atmosphere.migration.note = lanjutkan di server Anda. gunakan kode undangan saat diminta. periksa apakah postingan, media, dan Ruang Anda ada di sana sebelum Anda menyetujui pemindahan.
+journal.window.atmosphere.migration.note = lanjutkan di server Anda. gunakan kode undangan saat diminta. pastikan postingan, media, dan Ruang Anda ada di sana sebelum Anda menyetujui pemindahan.
 
 journal.window.atmosphere.migration.open = lanjutkan pemindahan Anda
 
@@ -3180,7 +3180,7 @@ journal.window.shared.websocket.modal.action.try.now = coba sekarang
 
 journal.window.shared.websocket.modal.action.trying = mencoba…
 
-journal.window.shared.websocket.modal.helper.long = masih mencoba. periksa apakah jurnal Anda berjalan dan jaringan Anda aktif.
+journal.window.shared.websocket.modal.helper.long = masih mencoba. pastikan jurnal Anda berjalan dan jaringan Anda aktif.
 
 journal.window.shared.websocket.modal.offline.helper = akan mencoba lagi secara otomatis saat Anda kembali online.
 
