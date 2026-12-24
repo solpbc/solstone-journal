@@ -7572,6 +7572,168 @@ module.exports = async function settingsContractCases(crateDir) {
     }
   });
 
+  // One save is out, the owner types on, and a lock comes and goes. Then the
+  // field is left, and the owner says yes to the question.
+  const typedOnOverALock = async ({ away = false } = {}) => {
+    const p = await keptPage('/app/settings/#profile');
+    p.window.SolQuestion.yes = true;
+    p.journal.mode = 'late';
+    typed(p, 'field-name', 'A');
+    await waited(p);
+    const draft = () => {
+      p.byId('field-name').focus();
+      p.byId('field-name').value = 'AB';
+      p.doc.dispatch(p.byId('field-name'), { type: 'input' });
+    };
+    if (!away) draft();
+    await lock(p);
+    await unlock(p);
+    if (away) {
+      p.leave();
+      await settle();
+      await p.arrive('/app/settings/#profile');
+      await readsOver(p);
+      draft();
+    }
+    p.journal.mode = null;
+    p.leaveName = async () => {
+      p.doc.dispatch(p.byId('field-name'), { type: 'blur', bubbles: false });
+      await waited(p);
+      await settle();
+    };
+    p.names = () => p.journal.sent.map((call) => JSON.parse(call.body).data.name);
+    p.saved = () => p.journal.kept.config.identity.name;
+    await p.leaveName();
+    assert.deepStrictEqual([p.window.SolQuestion.asked, p.names()], [1, ['A']], 'asked, and nothing passes the older save');
+    return p;
+  };
+  const olderEnds = {
+    'is made late': { how: (p) => p.journal.late.splice(0).forEach((answer) => answer()) },
+    'is refused late': { how: (p) => p.journal.sent[0].answer({ error: 'the journal says why', reason_code: 'invalid_config_value' }, 400) },
+    'is made late, settings opened again since': { away: true, how: (p) => p.journal.late.splice(0).forEach((answer) => answer()) },
+  };
+  for (const [name, { how, away }] of Object.entries(olderEnds)) {
+    await test(`a newer text after a lock waits for the save before it, which ${name}: the newer one is what the journal keeps`, async () => {
+      const p = await typedOnOverALock({ away });
+      how(p);
+      await settle();
+      await settle();
+      await waited(p);
+      assert.deepStrictEqual([p.names(), p.saved(), p.byId('field-name').value], [['A', 'AB'], 'AB', 'AB']);
+      assert.strictEqual(p.window.SolQuestion.asked, 1);
+      p.leave();
+    });
+  }
+
+  for (const end of ['never ends', 'is lost']) {
+    await test(`a newer text after a lock, and the save before it ${end}: it is said not to be saved, stays in the field, and goes with the next press`, async () => {
+      const p = await typedOnOverALock();
+      if (end === 'is lost') p.journal.sent[0].fail(new TypeError('Failed to fetch'));
+      else p.clock.advance(31000);
+      await settle();
+      await settle();
+      assert.deepStrictEqual([p.names(), p.byId('field-name').value], [['A'], 'AB']);
+      assert.ok(p.main.textContent.includes(p.unsettled('not_sent')), 'told');
+      if (end !== 'is lost') p.journal.late.splice(0).forEach((answer) => answer());
+      await settle();
+      assert.deepStrictEqual(p.names(), ['A'], 'nothing goes by itself');
+      await p.leaveName();
+      await settle();
+      assert.deepStrictEqual([p.names(), p.saved(), p.byId('field-name').value], [['A', 'AB'], 'AB', 'AB']);
+      p.leave();
+    });
+  }
+
+  await test('a newer text waiting for the save before it: another lock ends it unsent, and typing on replaces it', async () => {
+    let p = await typedOnOverALock();
+    await lock(p);
+    p.journal.late.splice(0).forEach((answer) => answer());
+    await settle();
+    const from = p.calls.length;
+    await settle();
+    assert.deepStrictEqual([p.names(), p.calls.length], [['A'], from], 'nothing behind the lock');
+    await unlock(p);
+    await readsOver(p);
+    assert.deepStrictEqual([p.names(), p.byId('field-name').value], [['A'], 'AB'], 'nor after it by itself');
+    await p.leaveName();
+    assert.deepStrictEqual([p.names(), p.saved()], [['A', 'AB'], 'AB']);
+    p.leave();
+
+    p = await typedOnOverALock();
+    typed(p, 'field-name', 'ABC');
+    await waited(p);
+    await settle();
+    assert.deepStrictEqual(p.names(), ['A']);
+    p.journal.late.splice(0).forEach((answer) => answer());
+    await settle();
+    await waited(p);
+    assert.deepStrictEqual([p.names(), p.saved(), p.byId('field-name').value], [['A', 'ABC'], 'ABC', 'ABC']);
+    // With nothing in the way the next one goes as it is asked for.
+    typed(p, 'field-name', 'D');
+    p.clock.advance(600);
+    assert.deepStrictEqual(p.names(), ['A', 'ABC', 'D']);
+    await settle();
+    p.leave();
+  });
+
+  await test('a newer text after two locks still waits; another field neither asks nor waits', async () => {
+    const p = await typedOnOverALock();
+    await lock(p);
+    await unlock(p);
+    await readsOver(p);
+    typed(p, 'field-preferred', 'pref');
+    await waited(p);
+    await settle();
+    assert.deepStrictEqual([p.window.SolQuestion.asked, p.journal.sent.length, p.journal.kept.config.identity.preferred], [1, 2, 'pref']);
+    await p.leaveName();
+    assert.deepStrictEqual([p.window.SolQuestion.asked, p.journal.sent.length], [2, 2], 'asked again, and it waits');
+    p.journal.late.splice(0).forEach((answer) => answer());
+    await settle();
+    await waited(p);
+    assert.deepStrictEqual([p.names().at(-1), p.journal.sent.length, p.saved()], ['AB', 3, 'AB']);
+    p.leave();
+  });
+
+  await test('settings left while a newer text waits, after the yes: it goes once the save before it has ended, or the owner is told', async () => {
+    for (const ends of [true, false]) {
+      const p = await typedOnOverALock();
+      p.leave();
+      await settle();
+      assert.deepStrictEqual(p.names(), ['A']);
+      if (ends) p.journal.late.splice(0).forEach((answer) => answer());
+      else p.clock.advance(31000);
+      await settle();
+      await settle();
+      assert.deepStrictEqual([p.names(), p.notices.map(({ title }) => title)], ends ? [['A', 'AB'], []] : [['A'], [p.unsettled('not_sent')]]);
+      if (ends) assert.strictEqual(p.saved(), 'AB');
+    }
+  });
+
+  await test('an erase waiting for the one before it reads nothing any more once a lock or its time has ended it', async () => {
+    for (const end of ['a lock', 'its time']) {
+      const p = await pageOf('an erase');
+      p.window.SolQuestion.yes = true;
+      p.journal.mode = 'late';
+      await done(p, 'an erase');
+      await lock(p);
+      await unlock(p);
+      await readsOver(p);
+      p.journal.mode = null;
+      await done(p, 'an erase');
+      assert.deepStrictEqual([p.window.SolQuestion.asked, p.journal.sent.length], [1, 1], end);
+      if (end === 'a lock') await lock(p);
+      else p.clock.advance(31000);
+      await settle();
+      await readsOver(p);
+      const from = p.calls.length;
+      p.journal.sent[0].fail(new TypeError('Failed to fetch'));
+      for (let i = 0; i < 4; i += 1) await settle();
+      assert.deepStrictEqual([p.calls.slice(from).map((call) => call.url), p.journal.sent.length], [[], 1], end);
+      if (end === 'a lock') await unlock(p);
+      p.leave();
+    }
+  });
+
   await test('a change nothing vouches for, looked up after a lock and on three returns: leaving settings then asks for nothing more', async () => {
     for (const name of ['a typed field', 'an erase']) {
       const p = await pageOf(name);
@@ -7852,7 +8014,7 @@ module.exports = async function settingsContractCases(crateDir) {
     // Values set go the same way: one of them for each place will do here.
     const one = !change.same || name === 'the PIN' || Object.keys(CHANGES).find((other) => CHANGES[other].same && CHANGES[other].at === change.at) === name;
 
-    if (one) await test(`${name}, a lock while it is out, never made: the next press asks first, as that one may still land, and then goes`, async () => {
+    if (one) await test(`${name}, a lock while it is out, never made: the next press asks first and doesn't pass it, and one after it has ended goes`, async () => {
       const p = await pageOf(name);
       p.journal.mode = 'late';
       await done(p, name);
@@ -7861,7 +8023,13 @@ module.exports = async function settingsContractCases(crateDir) {
       p.journal.mode = null;
       p.window.SolQuestion.yes = true;
       await done(p, name);
-      assert.deepStrictEqual([p.window.SolQuestion.asked, p.journal.sent.length, p.journal.commits.length], [1, 2, 1]);
+      assert.deepStrictEqual([p.window.SolQuestion.asked, p.journal.sent.length], [1, 1], 'not past the one that is out');
+      p.journal.sent[0].fail(new TypeError('Failed to fetch'));
+      await settle();
+      await settle();
+      assert.strictEqual(p.journal.sent.length, 1, 'nothing goes by itself');
+      await done(p, name);
+      assert.deepStrictEqual([p.window.SolQuestion.asked, p.journal.sent.length, p.journal.commits.length], [2, 2, 1]);
       assert.ok(CHANGES[name].shows(p), 'it shows');
       p.leave();
     });
