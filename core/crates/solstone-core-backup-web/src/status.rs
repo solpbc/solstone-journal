@@ -4,7 +4,9 @@
 use serde_json::{Map, Value, json};
 use std::path::Path;
 
-use solstone_core_backup::{HostedBinding, backup_setup_fingerprint, load_hosted_binding};
+use solstone_core_backup::{
+    HostedBinding, PERSISTENT_BACKUP_REASONS, backup_setup_fingerprint, load_hosted_binding,
+};
 use solstone_core_offload::status::build_checked_offload_status;
 
 use crate::{
@@ -118,18 +120,6 @@ pub(crate) fn status_with_operation(
         "last_prune": backup.get("last_prune").cloned().unwrap_or(Value::Null), "last_offload": backup.get("last_offload").cloned().unwrap_or(Value::Null), "last_verification": backup.get("last_verification").cloned().unwrap_or(Value::Null), "last_restore": backup.get("last_restore").cloned().unwrap_or(Value::Null), "hosted": hosted_view(binding.as_ref(), operation), "operation": operation_value(root, operation)
     })))
 }
-
-const PERSISTENT_BACKUP_REASONS: &[&str] = &[
-    "auth_failed",
-    "repo_missing",
-    "hosted_entitlement_inactive",
-    "binding_invalid",
-    "binding_superseded",
-    "repository_unsupported",
-    "restic_unavailable",
-    "rclone_unavailable",
-    "backup_unavailable",
-];
 
 /// Home's small read-only observation. Historical or routine failures are quiet;
 /// inability to associate a qualified result is unavailable, never recovery.

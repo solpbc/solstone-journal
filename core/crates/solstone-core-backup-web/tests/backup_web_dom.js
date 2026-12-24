@@ -453,6 +453,31 @@ function fixture(document) {
   return { confirmForm, inUse, existingGate, existingRepository, existingConfirm, existingCancel, pausedSection, resume, byoLocation, destinationEdit, pauseSection, pause, destinationCancel, switchGate, switchDays, switchConfirm, root, destination, destinationForm, destinationStatus, enableBackup, saveDestination, generateKey, backupNow, viewKey, rotateKey, rotateGate, rotateConfirm, rotateCancel, retention, saveRetention, offloadProof, lastOffload, lastVerify, runHistory, runSuccessTime, verifyHistory, verifySuccessTime, stallReason, saveOffload, destinationByo, destinationHosted, banner, cleanupBanner, cleanup, management, managementGrid, lastBackup, teardownOpen, teardownGate, teardownStakes, teardownConfirmField, teardownPrompt, teardownInput, teardownStatus, teardownRestoreFirst, teardownConfirm, teardownCancel };
 }
 
+// A message by its id and the choices that change its meaning, never its words.
+function messageName(id, args = []) {
+  const chosen = args.filter(([name]) => ['outcome', 'state'].includes(name)).map(([, value]) => value);
+  return [id.replace('journal.window.backup.', ''), ...chosen].join(':');
+}
+
+// What this page says of each status another crate's test recorded.
+async function pageAnswers(statuses) {
+  const answers = [];
+  for (const recorded of statuses) {
+    const harness = createHarness({ ids: true, statusQueue: [recorded] });
+    await settle(32);
+    const summary = harness.root.querySelector('[data-backup-summary]');
+    const text = (selector) => harness.document.querySelector(selector).textContent;
+    answers.push({
+      summary: summary.textContent,
+      tone: summary.dataset.tone,
+      last_backup: [text('[data-last-backup]'), text('[data-last-backup-reason]')].filter(Boolean).join(' '),
+      last_check: text('[data-last-verification]'),
+      reconnect: !harness.management.querySelector('[data-hosted-reconnect]').hidden,
+    });
+  }
+  return answers;
+}
+
 function createHarness(options = {}) {
   const document = new Document();
   const elements = fixture(document);
@@ -581,6 +606,7 @@ function createHarness(options = {}) {
   context.elapsed = () => now;
   vm.runInContext('((real) => { Date.now = () => real() + elapsed(); })(Date.now)', context);
   loadWindowCatalog(context);
+  if (options.ids) window.JournalI18n = { ...window.JournalI18n, render: messageName };
   const shellAssets = path.resolve(crateDir, '..', 'solstone-core-convey-shell', 'assets', 'static');
   const hostJs = fs.readFileSync(path.join(shellAssets, 'journal-web-host.js'), 'utf8');
   const navJs = fs.readFileSync(path.join(shellAssets, 'external-navigation.js'), 'utf8');
@@ -5275,7 +5301,11 @@ async function runAsyncCases() {
   console.log('DOM CASES: ' + cases + ' passed');
 }
 
-runAsyncCases().catch((error) => {
+const recordedStatuses = process.env.BACKUP_RECORDED_STATUSES;
+const run = recordedStatuses
+  ? pageAnswers(JSON.parse(fs.readFileSync(recordedStatuses, 'utf8'))).then((answers) => console.log(JSON.stringify(answers)))
+  : runAsyncCases();
+run.catch((error) => {
   console.error(error.stack || error);
   process.exitCode = 1;
 });

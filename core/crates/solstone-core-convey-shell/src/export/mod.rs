@@ -1763,7 +1763,7 @@ fn cli_command_for_host(host_os: &str, light: bool) -> String {
     format!("solstone journal archive export{flag} --out {sample_out}")
 }
 
-fn read_backup_summary(journal: &Path) -> Value {
+pub(crate) fn read_backup_summary(journal: &Path) -> Value {
     match solstone_core_backup::status_view(journal) {
         Ok(view) => {
             let enabled = view

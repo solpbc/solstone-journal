@@ -7,6 +7,7 @@ use serde_json::{Map, Value};
 use solstone_core_journal_config::ConfigLoadError;
 use solstone_core_journal_config_write::ConfigMutationError;
 
+mod answer;
 pub mod archive_activity;
 pub mod archive_admission;
 pub mod archive_readback;
@@ -54,6 +55,10 @@ mod state;
 pub mod teardown_configuration;
 pub mod teardown_recovery;
 
+pub use answer::{
+    BackupAnswer, BackupState, LatestTry, PERSISTENT_BACKUP_REASONS, TrySetup, WeeklyCheck,
+    backup_answer, current_backup_setup,
+};
 pub use archive_readback::SUPPORTED_RESTIC_VERSION;
 pub use defaults::backup_defaults;
 pub use destination::{assemble_backend_env, repository_names_backend};
@@ -66,7 +71,7 @@ pub use keys::{
     CROCKFORD_ALPHABET, RECOVERY_KEY_LENGTH, confirm_recovery_key, format_recovery_key_display,
     generate_daily_key, generate_recovery_key, parse_recovery_key,
 };
-pub use merge::merge_backup_config;
+pub use merge::{DamagedSetting, damaged_backup_setting, merge_backup_config};
 pub use rotation_binding::{RotationBindingExclusion, hold_rotation_binding_at_root};
 pub use state::{
     EarlierOffload, FAILED_ATTEMPTS, FAILING_SINCE, PendingExecution, PendingKeyRevocation,

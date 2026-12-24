@@ -337,6 +337,11 @@ const SCANNED_MODULE_SOURCES: &[(&str, &str, &str)] = &[
     ),
     (
         "convey",
+        "backup_answer_places_tests",
+        include_str!("../../../solstone-core-convey-shell/src/backup_answer_places_tests.rs"),
+    ),
+    (
+        "convey",
         "badges",
         include_str!("../../../solstone-core-convey-shell/src/badges.rs"),
     ),
@@ -885,6 +890,9 @@ const RAW_BYPASS_EXEMPT_SOURCES: &[(&str, &str)] = &[
     // This entire module is a full-tests startup subprocess fixture. Its
     // test-only declaration is checked below before exempting raw launches.
     ("supervisor", "user_skill_refresh"),
+    // This full-tests module runs the pages' scripts in Node. Its test-only
+    // declaration is checked below too.
+    ("convey", "backup_answer_places_tests"),
     // The one-shot Sense memory helper is explicitly outside the service-like
     // generation boundary; it remains enumerated so new modules cannot evade
     // the inventory check.
@@ -959,6 +967,11 @@ fn hosted_service_sources_reject_raw_process_launches() {
     assert!(SUPERVISOR_MOD.contains(
         "#[cfg(all(test, feature = \"full-tests\"))]\n#[cfg(unix)]\nmod user_skill_refresh;"
     ));
+    assert!(
+        CONVEY_SHELL.contains(
+            "#[cfg(all(test, feature = \"full-tests\"))]\nmod backup_answer_places_tests;"
+        )
+    );
     assert!(raw_launch_surface(production_source(CORE_MAIN)).is_none());
     for (owner, module, source) in SCANNED_MODULE_SOURCES {
         if raw_bypass_exempt(owner, module) {
