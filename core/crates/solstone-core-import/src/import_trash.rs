@@ -1033,6 +1033,11 @@ impl Hold for ImportHold {
         self.segments.check()
     }
 
+    fn finish_moving(&self) {
+        // Daylio writes a recovered segment's note again, under that segment's own lock.
+        self.moving.borrow_mut().take();
+    }
+
     fn moving(&self, path: &str) -> Result<(), String> {
         // Let go of the last segment before taking the next.
         self.moving.borrow_mut().take();

@@ -660,6 +660,39 @@ fn a_deleted_daylio_import_comes_back_from_its_file_and_holds_up_no_other() {
 }
 
 #[test]
+fn a_whole_daylio_import_recovers_with_its_records() {
+    let journal = test_journal();
+    let root = journal.path();
+    assert_eq!(import_csv(root, FIRST_DAY, "20260407_100000").0, 0);
+    let note = note_text(root, "20260407");
+    let records = || load_daylio_ledger(root).unwrap().occurrences.len();
+    assert_eq!(records(), 1);
+    let imports = solstone_core_import::import_trash::Imports::new(
+        &solstone_core_retention::NoIndex,
+        &solstone_core_retention::made_from::NothingMade,
+    );
+    let item = imports
+        .trash(
+            root,
+            "20260407_100000",
+            solstone_core_removals::Action::ImportDelete,
+            solstone_core_removals::Surface::Cli,
+        )
+        .unwrap();
+    assert_eq!(records(), 0);
+    solstone_core_trash::attach(
+        root,
+        &[&imports],
+        &item.id,
+        solstone_core_removals::Action::Recover,
+        solstone_core_removals::Surface::Cli,
+    )
+    .unwrap();
+    assert_eq!(records(), 1);
+    assert_eq!(note_text(root, "20260407"), note);
+}
+
+#[test]
 fn a_daylio_import_whose_day_could_not_be_marked_finishes_before_the_next() {
     let journal = test_journal();
     let root = journal.path();

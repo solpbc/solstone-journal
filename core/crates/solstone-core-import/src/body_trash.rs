@@ -585,8 +585,8 @@ pub fn split_out(journal: &Path, split: &str) -> Result<(), String> {
 
 /// Put a split file's rows back into its window, they winning where a row of
 /// the same id has arrived since (the trash's overwrite), then remove the file.
-/// Safe to run again. Call it holding the window. Returns the window's records
-/// file, for search.
+/// Safe to run again. Call it holding the source's lock, which keeps its imports
+/// out of the window. Returns the window's records file, for search.
 pub fn merge_back(journal: &Path, split: &str) -> Result<Option<String>, String> {
     let (window, _) = split_of(split).ok_or_else(|| format!("{split} isn't a split file"))?;
     let place = journal.join(split);
