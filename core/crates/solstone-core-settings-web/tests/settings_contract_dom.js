@@ -6844,21 +6844,25 @@ module.exports = async function settingsContractCases(crateDir) {
       p.press(p.qa('#facetCluesAddPanel .clues-add-match .save-color-btn').at(-1));
     };
     const TABLE = {
-      'a facet added': ['facetCreateName', CHANGES['a facet added'].press, (p) => p.byId('facetCreateModal').style.display === 'block' && p.byId('facetsList').textContent.includes('lab new')],
-      'an activity of their own': ['customActivityName', CHANGES['an activity of their own'].press, (p) => p.byId('customActivityModal').style.display === 'block' && CHANGES['an activity of their own'].shows(p)],
+      'a facet added': ['facetCreateName', CHANGES['a facet added'].press, (p) => p.byId('facetCreateModal').style.display === 'block' && p.byId('facetsList').textContent.includes('lab new'), 'facet.create.created.this.facet'],
+      'an activity of their own': ['customActivityName', CHANGES['an activity of their own'].press, (p) => p.byId('customActivityModal').style.display === 'block' && CHANGES['an activity of their own'].shows(p), 'activity.create.created.an.activity'],
       'a clue kept out': ['facetCluesAddInput', addClue, (p) => !p.byId('facetCluesAddPanel').hidden && p.qa('#facetCluesListed .clues-row-name').at(-1).textContent === 'Dana'],
     };
-    for (const [name, [field, press, drawn]] of Object.entries(TABLE)) {
+    for (const [name, [field, press, drawn, made]] of Object.entries(TABLE)) {
       const p = await keptPage(`/app/settings/${CHANGES[name].at}`);
       const address = () => new URL(p.entry().url).pathname;
       const before = address();
       p.journal.mode = 'late';
       await press(p);
       await settle();
+      const sent = p.byId(field).value.trim();
       p.byId(field).value = 'typed since';
       p.journal.late.forEach((answer) => answer());
       await settle();
       assert.ok(drawn(p), field);
+      // The dialog that stays open doesn't show what was made.
+      assert.deepStrictEqual(p.notices.map(({ title, message }) => [title, message]),
+        made ? [[p.window.JournalI18n.render(`journal.window.settings.facet.action.labels.${made}`), sent]] : [], name);
       assert.deepStrictEqual([p.byId(field).value, address()], ['typed since', before]);
       p.leave();
     }
@@ -6930,7 +6934,7 @@ module.exports = async function settingsContractCases(crateDir) {
   await test('logs can be deleted only as they were listed: other days picked meanwhile have to be listed first', async () => {
     const p = await keptPage(`/app/settings/${CHANGES['logs deleted now'].at}`);
     const confirm = p.byId('cleanupLogsConfirmBtn');
-    for (const ending of ['refused', 'saved']) {
+    for (const [ending, listed] of [['refused', false], ['saved', false], ['refused', true], ['saved', true]]) {
       p.journal.sent.length = 0;
       p.journal.late.length = 0;
       p.journal.kept.logs = 4;
@@ -6944,10 +6948,12 @@ module.exports = async function settingsContractCases(crateDir) {
       await settle();
       p.byId('cleanupLogsDaysInput').value = '60';
       p.doc.dispatch(p.byId('cleanupLogsDaysInput'), { type: 'input' });
+      if (listed) p.press(p.byId('cleanupLogsPreviewBtn'));
+      await settle();
       if (ending === 'saved') p.journal.late.forEach((answer) => answer());
       else p.journal.sent[0].answer({ error: 'the journal says why', reason_code: 'invalid_request_value' }, 400);
       await settle();
-      assert.deepStrictEqual([confirm.disabled, confirm.getAttribute('aria-busy'), p.byId('cleanupLogsModal').style.display], [true, null, 'block'], ending);
+      assert.deepStrictEqual([confirm.disabled, confirm.getAttribute('aria-busy'), p.byId('cleanupLogsModal').style.display], [!listed, null, 'block'], `${ending}, ${listed}`);
       assert.strictEqual(confirm.textContent, p.window.JournalI18n.render('journal.window.settings.button.label.delete.logs'));
     }
     p.leave();
@@ -7326,6 +7332,97 @@ module.exports = async function settingsContractCases(crateDir) {
       looks.slice(1).forEach((look) => look.answer(p.journal.kept.trash));
       await settle();
       assert.strictEqual(lineOf(p, 'trashResult'), p.unsettled('not_sent'), name);
+      p.leave();
+    }
+  });
+
+  await test('clues that wait for a change before them are sent by no unlock and no time limit: they are told as not sent, and stay picked', async () => {
+    for (const how of ['a lock', 'no answer']) {
+      const p = await pageOf('a clue moved');
+      const act = async (row, button, confirm) => {
+        p.press(p.qa('#facetCluesListed .clues-row')[row].querySelectorAll('.clues-row-actions button')[button]);
+        p.clock.advance(20);
+        await settle();
+        p.press(p.byId(confirm));
+        await settle();
+      };
+      p.journal.mode = 'late';
+      await act(0, 1, 'facetCluesKeepOutConfirm');
+      await act(1, 0, 'facetCluesMoveConfirm');
+      if (how === 'a lock') {
+        await lock(p);
+        await unlock(p);
+      } else for (let i = 0; i < 14; i += 1) { p.clock.advance(5000); await settle(); }
+      assert.deepStrictEqual(p.journal.sent.map((call) => call.method), ['DELETE'], how);
+      assert.deepStrictEqual(p.notices.map(({ title, message, action }) => [title, message, action]),
+        [[p.unsettled('not_sent'), 'Bob', `/app/settings/facets/${SLUG}#clues`]], how);
+      assert.ok(p.main.textContent.includes(p.unsettled('unconfirmed')), `${how}: the first keeps its own line`);
+      const boxes = () => p.qa('#facetCluesListed input[type="checkbox"]');
+      assert.deepStrictEqual(boxes().map((box) => box.checked), [true, true], how);
+      // The next press isn't held up by them.
+      tick(p, boxes()[0]);
+      await settle();
+      p.journal.mode = null;
+      await CHANGES['a clue moved'].press(p);
+      await settle();
+      assert.deepStrictEqual(p.journal.sent.slice(1).map((call) => JSON.parse(call.body).entity), ['Bob'], how);
+      p.leave();
+    }
+  });
+
+  await test('several clues stop at a lock, also when it is over before the next one goes', async () => {
+    const p = await pageOf('a clue moved');
+    p.press(p.byId('facetCluesSelectBtn'));
+    await settle();
+    tick(p, p.byId('facetCluesPickAll'));
+    await settle();
+    const looks = heldReads(p, '/app/settings/api/facets/clues');
+    p.journal.mode = 'refuse';
+    await CHANGES['a clue moved'].press(p);
+    await settle();
+    assert.deepStrictEqual([p.journal.sent.length, looks.length], [1, 1], 'the refusal is read back');
+    await lock(p);
+    await unlock(p);
+    p.holds.shift();
+    looks.forEach((look) => look.answer({
+      cap: 20, active_facet_count: 2, muted_facets: [],
+      facets: p.journal.kept.facets.map((facet) => ({ ...facet, attached_count: 1, has_principal: false, listed: facet.clues.map(clueIn), waiting: [], shared: [] })),
+    }));
+    await settle();
+    await settle();
+    assert.strictEqual(p.journal.sent.length, 1);
+    assert.ok(p.main.textContent.includes(p.unsettled('not_sent')));
+    p.leave();
+  });
+
+  await test("a PIN refused as changed elsewhere is told also when the policy can't be read then, or its section is left", async () => {
+    for (const how of ['not read', 'left']) {
+      const p = await keptPage('/app/settings/#lock', (kept) => { kept.pin.enabled = false; });
+      p.journal.mode = 'late';
+      p.press(p.byId('pinSet'));
+      for (const id of ['pinNew', 'pinConfirm']) p.byId(id).value = '22';
+      p.doc.dispatch(p.byId('pinEdit'), { type: 'submit' });
+      await settle();
+      const reads = heldReads(p, '/api/dashboard-lock');
+      p.journal.sent[0].answer({ reason_code: 'dashboard_lock_changed' }, 409);
+      await settle();
+      reads[0].answer(p.journal.kept.pin);
+      await settle();
+      assert.strictEqual(reads.length, 2, how);
+      if (how === 'left') {
+        await openSection(p, 'profile');
+        reads[1].answer(p.journal.kept.pin);
+      } else {
+        for (let i = 1; i < 4; i += 1) {
+          reads[i]?.fail(new TypeError('Failed to fetch'));
+          await settle();
+          p.clock.advance(6000);
+          await settle();
+        }
+      }
+      await settle();
+      assert.deepStrictEqual(p.notices.map(({ title, message, action }) => [title, message, action]),
+        [['conflict', 'title'].map((id) => p.window.JournalI18n.render(`journal.window.settings.pin.${id}`)).concat('/app/settings/#lock')], how);
       p.leave();
     }
   });

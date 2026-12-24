@@ -6224,6 +6224,7 @@ function setupFacetCreateModal() {
       // Another one may be typed in it by now.
       const same = here && name.value.trim() === title && (desc ? desc.value.trim() : '') === description;
       if (same) modal._closeAccessible();
+      else if (modal.style.display === 'block') notifySuccess(FACET_ACTION_LABELS.facet_create, title);
       if (same && facet) settingsGo(`/app/settings/facets/${encodeURIComponent(facet)}`);
       else loadFacetsList();
     };
@@ -9138,7 +9139,8 @@ function openFacetCluesKeepOutModal(fromFacet, items, triggerEl) {
 }
 
 // One run is sent after another, so each change about the same name is told.
-let facetCluesTurn = Promise.resolve();
+// It says whether the last one was answered to its end.
+let facetCluesTurn = Promise.resolve(true);
 
 async function runFacetCluesAction(kind, fromFacet, fromTitle, toFacet, items) {
   const beforeRoster = facetCluesRoster;
@@ -9152,10 +9154,13 @@ async function runFacetCluesAction(kind, fromFacet, fromTitle, toFacet, items) {
   let stopped = null;
   const address = `/app/settings/facets/${encodeURIComponent(fromFacet)}#clues`;
   const wentOut = result => kind === 'keep_out' && result?.error?.reasonCode === 'entity_not_found';
+  const still = window.solContinuity.visit();
   const turn = facetCluesTurn;
   let next;
-  facetCluesTurn = new Promise(resolve => { next = resolve; });
-  await turn;
+  const mine = facetCluesTurn = new Promise(resolve => { next = resolve; });
+  // An unlock or a time limit sends nothing that was waiting.
+  const held = !(await turn) || !still();
+  if (held) stopped = { state: 'not_sent' };
 
   for (const item of items) {
     const late = async result => {
@@ -9169,7 +9174,7 @@ async function runFacetCluesAction(kind, fromFacet, fromTitle, toFacet, items) {
       await fetchFacetCluesRoster().catch(() => unread.add(readCluesAgain));
       if (visit === facetSending) renderFacetCluesDetail();
     };
-    if (ctx.disposed) stopped ||= { state: 'not_sent' };
+    if (ctx.disposed || !still()) stopped ||= { state: 'not_sent' };
     const result = stopped ? null : kind === 'move'
       ? await moveBetweenFacets(item, fromFacet, toFacet, late)
       : await settingsChange(`/app/entities/api/${encodeURIComponent(fromFacet)}/entity/${encodeURIComponent(item.entity_id)}`, {
@@ -9191,21 +9196,27 @@ async function runFacetCluesAction(kind, fromFacet, fromTitle, toFacet, items) {
     if (result?.state === 'refused') reasons.add(settingsUnsaved(result));
     else if (result) stopped = result;
   }
-  next();
-  if (ctx.disposed || visit !== facetSending) {
+  next(!stopped);
+  if (facetCluesTurn === mine) facetCluesTurn = Promise.resolve(true);
+  const here = !ctx.disposed && visit === facetSending;
+  if (here) {
+    // What was picked meanwhile stays picked.
+    items.forEach(item => facetCluesPicked.delete(item.entity_id));
+    failed.forEach(item => facetCluesPicked.set(item.entity_id, item));
+    facetCluesPickOn = facetCluesPicked.size > 0;
+  }
+  // The line on the page is the run's before it.
+  if (held || !here) {
     if (failed.length) {
       tellUnsaved(stopped || { state: 'refused' }, undefined, {
         message: failed.map(item => item.name).join(', '), action: address,
       });
     }
+    if (here) renderFacetCluesDetail();
     return;
   }
 
   const done = made.length;
-  // What was picked meanwhile stays picked.
-  items.forEach(item => facetCluesPicked.delete(item.entity_id));
-  failed.forEach(item => facetCluesPicked.set(item.entity_id, item));
-  facetCluesPickOn = facetCluesPicked.size > 0;
 
   let afterRoster = null;
   try {
@@ -13823,7 +13834,10 @@ document.getElementById('saveCustomActivityBtn').addEventListener('click', async
   // Another one may be typed in it by now.
   const same = [['Name', name], ['Desc', description], ['Instructions', instructions]]
     .every(([field, sent]) => document.getElementById(`customActivity${field}`).value.trim() === sent);
-  if (same && opened === customActivityOpened && modal.style.display === 'block') modal._closeAccessible();
+  if (modal.style.display === 'block') {
+    if (same && opened === customActivityOpened) modal._closeAccessible();
+    else notifySuccess(FACET_ACTION_LABELS.activity_create, name);
+  }
   await loadActivities(slug);
 });
 
@@ -14849,8 +14863,6 @@ async function runLogCleanupExecute() {
     late: draw,
   });
   window.SolFocus.setBusy(btn, false);
-  // Other days, or the dialog opened again, have to be listed first.
-  btn.disabled = shown !== logCleanupShown;
   btn.textContent = window.JournalI18n.render('journal.window.settings.button.label.delete.logs');
   draw(change);
 }
@@ -15135,15 +15147,18 @@ async function saveDashboardPin(mode) {
     const why = wait > 0
       ? window.JournalI18n.render('journal.window.settings.pin.wait', [['seconds', wait]])
       : conflict ? pinMessage('conflict') : settingsUnsaved(result, pinMessage(wrong ? 'wrong' : 'failed'));
+    const free = () => window.location.hash === '#lock' && !pinEditMode && !pinSaving && !window.solContinuity.resting();
+    const tell = () => {
+      if (free() && pinPolicy) pinNode('Result').textContent = why;
+      else tellUnsaved(result, undefined, { title: why, message: pinMessage('title'), action: '/app/settings/#lock' });
+    };
     if (generation !== pinGeneration) {
       // A lock took the form away, or another section was opened. The policy
       // read since may be from before this.
       if (result.state === 'dropped') return;
-      const free = () => window.location.hash === '#lock' && !pinEditMode && !pinSaving && !window.solContinuity.resting();
       if (free()) await loadDashboardPin(true);
       if (result.state === 'saved' || ctx.disposed) return;
-      if (free() && pinPolicy) pinNode('Result').textContent = why;
-      else tellUnsaved(result, undefined, { title: why, message: pinMessage('title'), action: '/app/settings/#lock' });
+      tell();
       return;
     }
     pinSaving = false;
@@ -15158,7 +15173,7 @@ async function saveDashboardPin(mode) {
     }
     if (conflict) {
       await loadDashboardPin(true);
-      if (!ctx.disposed && pinPolicy) pinNode('Result').textContent = why;
+      if (!ctx.disposed) tell();
       return;
     }
     if (mode === 'timeout' && !pinEditMode) pinNode('Delay').value = String(pinPolicy.timeout_seconds);
