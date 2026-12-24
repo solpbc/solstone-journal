@@ -266,7 +266,7 @@ fn refused_query(kind: &str) -> RefusedQuery {
     let generation = begin.generation();
     #[cfg(feature = "full-tests")]
     if kind == "offload_approve" {
-        archive_worker::own_as_approval(&deps.operations, generation);
+        archive_worker::removal::own_as_approval(&deps.operations, &begin);
     }
     let (ticket, root, budget, clock) = begin.into_parts();
     assert!(archive_worker::start_owned_worker(
