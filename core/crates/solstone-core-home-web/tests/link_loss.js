@@ -1409,6 +1409,26 @@ const places = {
     p.redrawn();
     assert.strictEqual(p.window.scrollY, 400);
   },
+  'a card that grows under the line being read leaves the story below it where the browser kept it'() {
+    for (const again of ['the night did not finish', 'last known: the night did not finish']) { // the same words, or changed ones
+      for (const anchors of [true, false]) {
+        const p = placed();
+        const heading = p.make('the state of things', 60);
+        const line = p.make('the night did not finish', 232);
+        const story = p.make('the light went before four', 462, { height: 300 });
+        p.set(heading, line, story); p.fire('wheel'); p.rest();
+        heading.isConnected = false; line.isConnected = false;
+        const drawn = [p.make('the state of things', 60), p.make(again, 232), p.make('it is not known how things are', 300)];
+        p.set(...drawn, story);
+        story.at += 152;
+        if (anchors) p.window.scrollY += 152; // what the browser does by itself
+        p.redrawn();
+        assert.deepStrictEqual([p.top(story), p.top(drawn[1])], anchors ? [462, 80] : [614, 232], `${again}, ${anchors}`);
+        p.rest(); p.resize();
+        assert.strictEqual(p.top(story), anchors ? 462 : 614, 'and it stays there');
+      }
+    }
+  },
   'words that arrive are held by too'() {
     const p = placed();
     const line = p.make('the line being read', 240);
