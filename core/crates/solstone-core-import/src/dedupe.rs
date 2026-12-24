@@ -8,7 +8,7 @@ use std::fs::{self, File};
 use std::io::{self, Read};
 use std::path::{Path, PathBuf};
 
-use jiff::{Timestamp, ZonedDateTime};
+use jiff::Timestamp;
 use serde_json::{Map, Value, json};
 use sha2::{Digest, Sha256};
 use solstone_core_journal_io::{
@@ -281,34 +281,6 @@ pub fn find_manifest_by_hash_where(
         found: None,
         skipped,
     })
-}
-
-pub(crate) fn build_import_inventory(import_dir: &Path) -> Result<Value, ImportError> {
-    let files = directory_files(import_dir)?;
-    let mut total_bytes = 0_u64;
-    let entries = files
-        .into_iter()
-        .map(|file| {
-            total_bytes += file.size;
-            let hash = hash_file(&file.path)?.into_inner();
-            Ok(json!({
-                "name": relative_name(&file)?,
-                "bytes": file.size,
-                "hash": hash,
-            }))
-        })
-        .collect::<Result<Vec<_>, ImportError>>()?;
-    Ok(json!({
-        "timestamp": solstone_core_time::zoned_rfc3339(
-            &ZonedDateTime::now(),
-            solstone_core_time::Precision::AutoSi,
-            false,
-        ),
-        "import_dir": import_dir.display().to_string(),
-        "total_bytes": total_bytes,
-        "file_count": entries.len(),
-        "files": entries,
-    }))
 }
 
 fn hash_file(path: &Path) -> Result<SourceHash, ImportError> {

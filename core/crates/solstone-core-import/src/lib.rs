@@ -3,9 +3,8 @@
 
 //! Native importer contracts and journal-host grammar seams.
 
-use std::ffi::OsString;
 use std::fmt;
-use std::path::{Path, PathBuf};
+use std::path::PathBuf;
 
 use serde_json::{Map, Value};
 
@@ -134,8 +133,8 @@ pub use publish::{
     write_publication_record,
 };
 pub use staging::{
-    SourceLocation, StageOutcome, StageRequest, classify_source_location,
-    discard_abandoned_import_records, relocate_import, remove_import_records, stage_source,
+    SourceLocation, classify_source_location, discard_abandoned_import_records, relocate_import,
+    remove_import_records,
 };
 pub use sync_state::{
     BackendName, SYNC_BACKEND_INVENTORY, SyncState, SyncStateRead, SyncStateReadClass,
@@ -156,19 +155,8 @@ pub enum ImportError {
     Unimplemented {
         module: &'static str,
     },
-    ExistingImportDirectory {
-        path: PathBuf,
-    },
-    MetadataMismatchOnForce {
-        path: PathBuf,
-        key: &'static str,
-    },
     ImportDirectoryIsSymlink {
         path: PathBuf,
-    },
-    ImportDirectoryEscapesImports {
-        path: PathBuf,
-        imports: PathBuf,
     },
     SourceMissing {
         path: PathBuf,
@@ -184,9 +172,6 @@ pub enum ImportError {
     },
     PromotionFailed {
         path: PathBuf,
-        message: String,
-    },
-    AuditSinkFailed {
         message: String,
     },
     RemovalFailed {
@@ -215,9 +200,6 @@ pub enum ImportError {
     },
     InvalidImportId {
         import_id: String,
-    },
-    InvalidDestinationName {
-        name: OsString,
     },
     AudioDurationUnavailable {
         path: PathBuf,
@@ -283,23 +265,9 @@ impl fmt::Display for ImportError {
     fn fmt(&self, formatter: &mut fmt::Formatter<'_>) -> fmt::Result {
         match self {
             Self::Unimplemented { module } => write!(formatter, "import: unimplemented: {module}"),
-            Self::ExistingImportDirectory { path } => {
-                write!(formatter, "import already exists: {}", path.display())
-            }
-            Self::MetadataMismatchOnForce { path, key } => write!(
-                formatter,
-                "import metadata mismatch for {key}: {}",
-                path.display()
-            ),
             Self::ImportDirectoryIsSymlink { path } => write!(
                 formatter,
                 "import directory is a symlink: {}",
-                path.display()
-            ),
-            Self::ImportDirectoryEscapesImports { path, imports } => write!(
-                formatter,
-                "import directory escapes imports root {}: {}",
-                imports.display(),
                 path.display()
             ),
             Self::SourceMissing { path } => {
@@ -328,9 +296,6 @@ impl fmt::Display for ImportError {
             | Self::StreamMarkerWrite { path, message } => {
                 write!(formatter, "{}: {message}", path.display())
             }
-            Self::AuditSinkFailed { message } => {
-                write!(formatter, "import audit failed: {message}")
-            }
             Self::RemovalFailed { path, message } => {
                 write!(formatter, "{}: {message}", path.display())
             }
@@ -341,13 +306,6 @@ impl fmt::Display for ImportError {
             ),
             Self::InvalidImportId { import_id } => {
                 write!(formatter, "invalid import id: {import_id}")
-            }
-            Self::InvalidDestinationName { name } => {
-                write!(
-                    formatter,
-                    "invalid import destination name: {}",
-                    name.to_string_lossy()
-                )
             }
             Self::AudioDurationUnavailable { path, detail } => {
                 write!(
@@ -432,75 +390,3 @@ pub const MODULE_STUBS: &[ModuleStub] = &[];
 
 /// Ordered metadata retained for one staged import.
 pub type OrderedMetadata = Map<String, Value>;
-
-/// Record of a force-reimport audit action.
-#[derive(Debug, Clone)]
-pub struct ForceReimportAudit {
-    pub import_dir: PathBuf,
-    pub inventory: Value,
-    pub days_affected: Vec<String>,
-    pub dry_run: bool,
-}
-
-impl ForceReimportAudit {
-    #[must_use]
-    pub fn params(&self) -> Value {
-        let mut params = Map::new();
-        params.insert(
-            "import_dir".to_owned(),
-            Value::String(self.import_dir.display().to_string()),
-        );
-        params.insert("inventory".to_owned(), self.inventory.clone());
-        params.insert(
-            "days_affected".to_owned(),
-            Value::Array(
-                self.days_affected
-                    .iter()
-                    .cloned()
-                    .map(Value::String)
-                    .collect(),
-            ),
-        );
-        params.insert("dry_run".to_owned(), Value::Bool(self.dry_run));
-        Value::Object(params)
-    }
-}
-
-/// Failure returned by the force-reimport audit sink.
-#[derive(Debug, Clone, Eq, PartialEq)]
-pub struct AuditSinkError {
-    pub message: String,
-}
-
-impl fmt::Display for AuditSinkError {
-    fn fmt(&self, formatter: &mut fmt::Formatter<'_>) -> fmt::Result {
-        formatter.write_str(&self.message)
-    }
-}
-
-impl std::error::Error for AuditSinkError {}
-
-/// Failure returned while removing a force-reimport directory.
-#[derive(Debug, Clone, Eq, PartialEq)]
-pub struct RemovalError {
-    pub message: String,
-}
-
-impl fmt::Display for RemovalError {
-    fn fmt(&self, formatter: &mut fmt::Formatter<'_>) -> fmt::Result {
-        formatter.write_str(&self.message)
-    }
-}
-
-impl std::error::Error for RemovalError {}
-
-/// Ordered effects for a forced reimport.
-///
-/// The production journal-action sink is wired by a later owner-facing verb.
-/// Keeping both effects in this port makes their order testable without adding a
-/// production dependency on the facets writer.
-pub trait ImportForceEffects {
-    fn append_force_reimport(&self, audit: &ForceReimportAudit) -> Result<(), AuditSinkError>;
-
-    fn remove_import_directory(&self, import_dir: &Path) -> Result<(), RemovalError>;
-}

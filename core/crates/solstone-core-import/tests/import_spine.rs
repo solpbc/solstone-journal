@@ -6,7 +6,6 @@
     reason = "test fixtures stage and clear their own scratch imports"
 )]
 
-use std::ffi::OsStr;
 #[cfg(all(unix, not(target_os = "macos")))]
 use std::ffi::OsString;
 use std::fs;
@@ -16,13 +15,10 @@ use std::sync::atomic::{AtomicUsize, Ordering};
 
 use serde_json::{Map, Value, json};
 use solstone_core_import::dedupe::{ManifestSkipReason, ManifestWriteRequest};
-use solstone_core_import::staging::{
-    SourceLocation, StageDisposition, StageRequest, classify_source_location,
-};
+use solstone_core_import::staging::{SourceLocation, classify_source_location};
 use solstone_core_import::{
-    AuditSinkError, ForceReimportAudit, ImportError, ImportForceEffects, RemovalError, SourceHash,
-    find_manifest_by_hash, hash_source, observe_source_immutability, read_import_metadata,
-    stage_source, windowed_source_hash, write_import_metadata, write_manifest,
+    ImportError, SourceHash, find_manifest_by_hash, hash_source, read_import_metadata,
+    windowed_source_hash, write_import_metadata, write_manifest,
 };
 
 static NEXT_TREE: AtomicUsize = AtomicUsize::new(0);
@@ -206,55 +202,6 @@ fn containment_does_not_confuse_an_imports_prefix_sibling_for_imports() {
 }
 
 #[test]
-fn staging_is_create_only_and_preserves_the_source() {
-    let tree = TempTree::new();
-    let journal = tree.path().join("journal");
-    let source = tree.path().join("owner.txt");
-    fs::write(&source, b"owner bytes").unwrap();
-    let metadata = metadata("source-a");
-    let request = request(
-        &journal,
-        "item",
-        &source,
-        OsStr::new("owner.txt"),
-        &metadata,
-        false,
-        false,
-    );
-    let outcome = stage_source(&request, &NoopEffects).unwrap();
-    assert_eq!(outcome.disposition, StageDisposition::Staged);
-    assert_eq!(fs::read(&source).unwrap(), b"owner bytes");
-    assert_eq!(fs::read(&outcome.path).unwrap(), b"owner bytes");
-    assert!(matches!(
-        stage_source(&request, &NoopEffects),
-        Err(ImportError::ExistingImportDirectory { .. })
-    ));
-}
-
-#[test]
-fn staging_rejects_a_destination_name_that_escapes_the_import_directory() {
-    let tree = TempTree::new();
-    let journal = tree.path().join("journal");
-    let source = tree.path().join("owner.txt");
-    fs::write(&source, b"owner bytes").unwrap();
-    let metadata = metadata("source-a");
-    let request = request(
-        &journal,
-        "item",
-        &source,
-        OsStr::new("../outside.txt"),
-        &metadata,
-        false,
-        false,
-    );
-    assert!(matches!(
-        stage_source(&request, &NoopEffects),
-        Err(ImportError::InvalidDestinationName { .. })
-    ));
-    assert!(!journal.join("outside.txt").exists());
-}
-
-#[test]
 fn metadata_round_trip_keeps_known_and_unknown_fields_in_order() {
     let tree = TempTree::new();
     let journal = tree.path().join("journal");
@@ -275,439 +222,49 @@ fn metadata_round_trip_keeps_known_and_unknown_fields_in_order() {
     ));
 }
 
-#[test]
-fn force_orders_audit_before_removal_and_preserves_failures() {
-    let tree = TempTree::new();
-    let journal = tree.path().join("journal");
-    let source = tree.path().join("replacement.txt");
-    fs::write(&source, b"replacement").unwrap();
-    let metadata = metadata("source-a");
-    let import_dir = journal.join("imports/item");
-    fs::create_dir_all(&import_dir).unwrap();
-    fs::write(import_dir.join("old.txt"), b"old").unwrap();
-    write_import_metadata(&journal, "item", &metadata).unwrap();
-
-    let effects = RecordingEffects::new(&journal, FailureStage::None);
-    let request = request(
-        &journal,
-        "item",
-        &source,
-        OsStr::new("replacement.txt"),
-        &metadata,
-        true,
-        false,
-    );
-    let outcome = stage_source(&request, &effects).unwrap();
-    assert_eq!(effects.events(), vec!["audit", "remove"]);
-    assert!(outcome.force_audit_recorded);
-    assert_eq!(fs::read(outcome.path).unwrap(), b"replacement");
-
-    let audit_failure = RecordingEffects::new(&journal, FailureStage::Audit);
-    assert!(matches!(
-        stage_source(&request, &audit_failure),
-        Err(ImportError::AuditSinkFailed { .. })
-    ));
-    assert_eq!(audit_failure.events(), vec!["audit"]);
-
-    let removal_failure = RecordingEffects::new(&journal, FailureStage::Removal);
-    assert!(matches!(
-        stage_source(&request, &removal_failure),
-        Err(ImportError::RemovalFailed { .. })
-    ));
-    assert_eq!(removal_failure.events(), vec!["audit", "remove"]);
-}
-
-#[test]
-fn force_rejects_invalid_sources_before_audit_or_removal() {
-    for kind in ["directory", "missing"] {
-        let tree = TempTree::new();
-        let journal = tree.path().join("journal");
-        fs::create_dir_all(&journal).unwrap();
-        let source = tree.path().join(kind);
-        if kind == "directory" {
-            fs::create_dir_all(&source).unwrap();
-            fs::write(source.join("note.md"), b"new folder content").unwrap();
-        }
-        let metadata = metadata("source-a");
-        write_import_metadata(&journal, "item", &metadata).unwrap();
-        let original = journal.join("imports/item/original.txt");
-        fs::write(&original, b"admitted original").unwrap();
-        let effects = RecordingEffects::new(&journal, FailureStage::None);
-        let request = request(
-            &journal,
-            "item",
-            &source,
-            OsStr::new("replacement.txt"),
-            &metadata,
-            true,
-            false,
-        );
-        let error = stage_source(&request, &effects).unwrap_err();
-        assert!(matches!(
-            (kind, error),
-            ("directory", ImportError::SourceNotFile { .. })
-                | ("missing", ImportError::SourceMissing { .. })
-        ));
-        assert!(
-            effects.events().is_empty(),
-            "{kind}: {:?}",
-            effects.events()
-        );
-        assert_eq!(fs::read(&original).unwrap(), b"admitted original");
-        assert_eq!(read_import_metadata(&journal, "item").unwrap(), metadata);
-    }
-}
-
-#[test]
-fn force_rejects_invalid_destination_before_audit_or_removal() {
-    let tree = TempTree::new();
-    let journal = tree.path().join("journal");
-    fs::create_dir_all(&journal).unwrap();
-    let source = tree.path().join("replacement.txt");
-    fs::write(&source, b"replacement").unwrap();
-    let metadata = metadata("source-a");
-    write_import_metadata(&journal, "item", &metadata).unwrap();
-    let original = journal.join("imports/item/original.txt");
-    fs::write(&original, b"admitted original").unwrap();
-    let effects = RecordingEffects::new(&journal, FailureStage::None);
-    let request = request(
-        &journal,
-        "item",
-        &source,
-        OsStr::new("../outside.txt"),
-        &metadata,
-        true,
-        false,
-    );
-    assert!(matches!(
-        stage_source(&request, &effects),
-        Err(ImportError::InvalidDestinationName { .. })
-    ));
-    assert!(effects.events().is_empty());
-    assert_eq!(fs::read(&original).unwrap(), b"admitted original");
-    assert_eq!(read_import_metadata(&journal, "item").unwrap(), metadata);
-    assert!(!journal.join("imports/outside.txt").exists());
-}
-
 #[cfg(unix)]
 #[test]
-fn force_keeps_the_opened_source_when_its_path_changes_during_audit() {
-    struct ReplaceSourceDuringAudit<'a> {
-        effects: RecordingEffects,
-        source: &'a Path,
-    }
-
-    impl ImportForceEffects for ReplaceSourceDuringAudit<'_> {
-        fn append_force_reimport(&self, audit: &ForceReimportAudit) -> Result<(), AuditSinkError> {
-            self.effects.append_force_reimport(audit)?;
-            fs::rename(self.source, self.source.with_extension("retained")).unwrap();
-            fs::write(self.source, b"different path content").unwrap();
-            Ok(())
-        }
-
-        fn remove_import_directory(&self, import_dir: &Path) -> Result<(), RemovalError> {
-            self.effects.remove_import_directory(import_dir)
-        }
-    }
-
-    let tree = TempTree::new();
-    let journal = tree.path().join("journal");
-    fs::create_dir_all(&journal).unwrap();
-    let source = tree.path().join("replacement.txt");
-    fs::write(&source, b"opened source content").unwrap();
-    let metadata = metadata("source-a");
-    write_import_metadata(&journal, "item", &metadata).unwrap();
-    fs::write(journal.join("imports/item/original.txt"), b"old").unwrap();
-    let effects = ReplaceSourceDuringAudit {
-        effects: RecordingEffects::new(&journal, FailureStage::None),
-        source: &source,
-    };
-    let request = request(
-        &journal,
-        "item",
-        &source,
-        OsStr::new("replacement.txt"),
-        &metadata,
-        true,
-        false,
-    );
-    let outcome = stage_source(&request, &effects).unwrap();
-    assert_eq!(effects.effects.events(), vec!["audit", "remove"]);
-    assert_eq!(fs::read(outcome.path).unwrap(), b"opened source content");
-    assert_eq!(fs::read(&source).unwrap(), b"different path content");
-    assert_eq!(read_import_metadata(&journal, "item").unwrap(), metadata);
-}
-
-#[test]
-fn non_force_dry_run_creates_nothing_and_a_real_retry_stages() {
-    let tree = TempTree::new();
-    let journal = tree.path().join("journal");
-    let source = tree.path().join("owner.txt");
-    fs::write(&source, b"owner bytes").unwrap();
-    let metadata = metadata("source-a");
-    let preview_request = request(
-        &journal,
-        "item",
-        &source,
-        OsStr::new("owner.txt"),
-        &metadata,
-        false,
-        true,
-    );
-
-    let preview = stage_source(&preview_request, &NoopEffects).unwrap();
-    assert_eq!(preview.disposition, StageDisposition::Preview);
-    assert!(!journal.join("imports").exists());
-
-    let stage_request = request(
-        &journal,
-        "item",
-        &source,
-        OsStr::new("owner.txt"),
-        &metadata,
-        false,
-        false,
-    );
-    assert_eq!(
-        stage_source(&stage_request, &NoopEffects)
-            .unwrap()
-            .disposition,
-        StageDisposition::Staged
-    );
-}
-
-#[cfg(unix)]
-#[test]
-fn force_allows_a_relocated_imports_root() {
+fn writing_a_record_follows_a_symlinked_imports_directory() {
     use std::os::unix::fs::symlink;
 
     let tree = TempTree::new();
     let journal = tree.path().join("journal");
-    let relocated_imports = tree.path().join("external-imports");
-    let source = tree.path().join("replacement.txt");
+    let elsewhere = tree.path().join("elsewhere");
     fs::create_dir(&journal).unwrap();
-    fs::create_dir_all(relocated_imports.join("item")).unwrap();
-    fs::write(relocated_imports.join("item/old.txt"), b"old").unwrap();
-    symlink(&relocated_imports, journal.join("imports")).unwrap();
-    fs::write(&source, b"replacement").unwrap();
-    let metadata = metadata("source-a");
-    let request = request(
-        &journal,
-        "item",
-        &source,
-        OsStr::new("replacement.txt"),
-        &metadata,
-        true,
-        false,
-    );
-    let effects = RecordingEffects::new(&journal, FailureStage::None);
-
-    let outcome = stage_source(&request, &effects).unwrap();
-    assert!(outcome.force_audit_recorded);
-    assert_eq!(effects.events(), vec!["audit", "remove"]);
-    assert_eq!(
-        fs::read(relocated_imports.join("item/replacement.txt")).unwrap(),
-        b"replacement"
-    );
+    fs::create_dir(&elsewhere).unwrap();
+    symlink(&elsewhere, journal.join("imports")).unwrap();
+    let record = metadata("source-a");
+    write_import_metadata(&journal, "item", &record).unwrap();
+    assert!(elsewhere.join("item/import.json").is_file());
+    assert_eq!(read_import_metadata(&journal, "item").unwrap(), record);
 }
 
 #[cfg(unix)]
 #[test]
-fn force_without_metadata_audits_file_links_in_component_order() {
+fn a_symlinked_import_directory_is_neither_moved_nor_discarded() {
+    use solstone_core_import::{discard_abandoned_import_records, relocate_import};
     use std::os::unix::fs::symlink;
 
     let tree = TempTree::new();
     let journal = tree.path().join("journal");
-    let import_dir = journal.join("imports/item");
-    let source = tree.path().join("replacement.txt");
-    fs::create_dir_all(import_dir.join("real")).unwrap();
-    fs::create_dir_all(import_dir.join("sub")).unwrap();
-    fs::write(import_dir.join("real/payload.bin"), b"abc").unwrap();
-    fs::write(import_dir.join("sub/a.txt"), b"xy").unwrap();
-    fs::write(import_dir.join("sub.txt"), b"x").unwrap();
-    symlink("real/payload.bin", import_dir.join("link_to_file")).unwrap();
-    fs::write(&source, b"replacement").unwrap();
-    let metadata = metadata("source-a");
-    let request = request(
-        &journal,
-        "item",
-        &source,
-        OsStr::new("replacement.txt"),
-        &metadata,
-        true,
-        false,
-    );
-    let effects = RecordingEffects::new(&journal, FailureStage::None);
-
-    stage_source(&request, &effects).unwrap();
-    let inventories = effects.inventories();
-    let files = inventories[0]["files"].as_array().unwrap();
-    let names = files
-        .iter()
-        .map(|file| file["name"].as_str().unwrap())
-        .collect::<Vec<_>>();
-    assert_eq!(
-        names,
-        vec!["link_to_file", "real/payload.bin", "sub/a.txt", "sub.txt"]
-    );
-    assert_eq!(files[0]["bytes"], json!(3));
-    assert!(files.iter().all(|file| file["hash"].is_string()));
-}
-
-#[cfg(all(unix, not(target_os = "macos")))]
-#[test]
-fn force_inventory_refuses_a_non_utf8_entry_without_removing_it() {
-    use std::os::unix::ffi::OsStringExt;
-
-    let tree = TempTree::new();
-    let journal = tree.path().join("journal");
-    let import_dir = journal.join("imports/item");
-    let source = tree.path().join("replacement.txt");
-    let invalid = import_dir.join(OsString::from_vec(vec![b'a', 0xff]));
-    fs::create_dir_all(&import_dir).unwrap();
-    fs::write(&invalid, b"old").unwrap();
-    fs::write(&source, b"replacement").unwrap();
-    let metadata = metadata("source-a");
-    let request = request(
-        &journal,
-        "item",
-        &source,
-        OsStr::new("replacement.txt"),
-        &metadata,
-        true,
-        false,
-    );
-    let effects = RecordingEffects::new(&journal, FailureStage::None);
-
-    assert!(matches!(
-        stage_source(&request, &effects),
-        Err(ImportError::NonUtf8DirectoryEntry { path }) if path == invalid
-    ));
-    assert!(effects.events().is_empty());
-    assert_eq!(fs::read(invalid).unwrap(), b"old");
-}
-
-#[test]
-fn forced_staging_leaves_the_owner_source_tree_unchanged() {
-    let tree = TempTree::new();
-    let owner_root = tree.path().join("owner");
-    let journal = tree.path().join("journal");
-    let source = owner_root.join("recording.txt");
-    fs::create_dir(&owner_root).unwrap();
-    fs::write(&source, b"owner bytes").unwrap();
-    let metadata = metadata("source-a");
-    fs::create_dir_all(journal.join("imports/item")).unwrap();
-    fs::write(journal.join("imports/item/old.txt"), b"old").unwrap();
-    write_import_metadata(&journal, "item", &metadata).unwrap();
-    let request = request(
-        &journal,
-        "item",
-        &source,
-        OsStr::new("recording.txt"),
-        &metadata,
-        true,
-        false,
-    );
-    let effects = RecordingEffects::new(&journal, FailureStage::None);
-
-    let report = observe_source_immutability(&owner_root, |_| {
-        stage_source(&request, &effects).unwrap();
-    })
-    .unwrap();
-    assert!(!report.violated());
-}
-
-#[test]
-fn force_dry_run_audits_without_removing() {
-    let tree = TempTree::new();
-    let journal = tree.path().join("journal");
-    let source = tree.path().join("replacement.txt");
-    fs::write(&source, b"replacement").unwrap();
-    let metadata = metadata("source-a");
-    fs::create_dir_all(journal.join("imports/item")).unwrap();
-    fs::write(journal.join("imports/item/old.txt"), b"old").unwrap();
-    write_import_metadata(&journal, "item", &metadata).unwrap();
-    let effects = RecordingEffects::new(&journal, FailureStage::None);
-    let request = request(
-        &journal,
-        "item",
-        &source,
-        OsStr::new("replacement.txt"),
-        &metadata,
-        true,
-        true,
-    );
-    let outcome = stage_source(&request, &effects).unwrap();
-    assert_eq!(outcome.disposition, StageDisposition::Preview);
-    assert!(outcome.force_audit_recorded);
-    assert_eq!(effects.events(), vec!["audit"]);
-    assert_eq!(
-        fs::read(journal.join("imports/item/old.txt")).unwrap(),
-        b"old"
-    );
-    assert_eq!(effects.dry_run_values(), vec![true]);
-}
-
-#[test]
-fn force_refuses_metadata_mismatch_even_during_dry_run() {
-    let tree = TempTree::new();
-    let journal = tree.path().join("journal");
-    let source = tree.path().join("replacement.txt");
-    fs::write(&source, b"replacement").unwrap();
-    fs::create_dir_all(journal.join("imports/item")).unwrap();
-    let existing = metadata("source-a");
-    write_import_metadata(&journal, "item", &existing).unwrap();
-    let replacement = metadata("source-b");
-    let request = request(
-        &journal,
-        "item",
-        &source,
-        OsStr::new("replacement.txt"),
-        &replacement,
-        true,
-        true,
-    );
-    let effects = RecordingEffects::new(&journal, FailureStage::None);
-    assert!(matches!(
-        stage_source(&request, &effects),
-        Err(ImportError::MetadataMismatchOnForce {
-            key: "source_hash",
-            ..
-        })
-    ));
-    assert!(effects.events().is_empty());
-}
-
-#[cfg(unix)]
-#[test]
-fn force_refuses_a_symlinked_import_directory_before_the_audit() {
-    use std::os::unix::fs::symlink;
-
-    let tree = TempTree::new();
-    let journal = tree.path().join("journal");
-    let source = tree.path().join("replacement.txt");
     let target = tree.path().join("target");
-    fs::write(&source, b"replacement").unwrap();
+    let link = journal.join("imports/item");
     fs::create_dir(&target).unwrap();
+    fs::write(target.join("import.json"), b"{}").unwrap();
     fs::create_dir_all(journal.join("imports")).unwrap();
-    symlink(&target, journal.join("imports/item")).unwrap();
-    let metadata = metadata("source-a");
-    let request = request(
-        &journal,
-        "item",
-        &source,
-        OsStr::new("replacement.txt"),
-        &metadata,
-        true,
-        false,
-    );
-    let effects = RecordingEffects::new(&journal, FailureStage::None);
+    symlink(&target, &link).unwrap();
+
     assert!(matches!(
-        stage_source(&request, &effects),
-        Err(ImportError::ImportDirectoryIsSymlink { .. })
+        relocate_import(&journal, "item", "moved"),
+        Err(ImportError::ImportDirectoryIsSymlink { path }) if path == link
     ));
-    assert!(effects.events().is_empty());
-    assert!(target.is_dir());
+    assert!(fs::symlink_metadata(journal.join("imports/moved")).is_err());
+    assert!(matches!(
+        discard_abandoned_import_records(&journal, "item"),
+        Err(ImportError::ImportDirectoryIsSymlink { path }) if path == link
+    ));
+    assert_eq!(fs::read_link(&link).unwrap(), target);
+    assert_eq!(fs::read(target.join("import.json")).unwrap(), b"{}");
 }
 
 #[test]
@@ -738,174 +295,12 @@ fn manifest_scan_reports_skipped_corruption() {
     assert_eq!(scan.skipped[0].reason, ManifestSkipReason::WrongJsonShape);
 }
 
-#[test]
-fn facets_adapter_writes_a_durable_force_audit_record() {
-    let tree = TempTree::new();
-    let journal = tree.path().join("journal");
-    let effects = FacetEffects {
-        journal: journal.clone(),
-    };
-    effects
-        .append_force_reimport(&ForceReimportAudit {
-            import_dir: journal.join("imports/item"),
-            inventory: json!({"files": []}),
-            days_affected: vec!["20260101".to_owned()],
-            dry_run: true,
-        })
-        .unwrap();
-    let actions = journal.join("config/actions");
-    let action = fs::read_dir(actions)
-        .unwrap()
-        .filter_map(Result::ok)
-        .map(|entry| entry.path())
-        .find(|path| path.extension().and_then(OsStr::to_str) == Some("jsonl"))
-        .unwrap();
-    let content = fs::read_to_string(action).unwrap();
-    let record: Value = serde_json::from_str(&content).unwrap();
-    assert_eq!(record["action"], "import_force_reimport");
-    assert_eq!(record["params"]["dry_run"], true);
-}
-
 fn metadata(source_hash: &str) -> Map<String, Value> {
     let mut record = Map::new();
     record.insert("client_item_id".to_owned(), json!("client"));
     record.insert("source_hash".to_owned(), json!(source_hash));
     record.insert("task_id".to_owned(), json!("task"));
     record
-}
-
-fn request<'a>(
-    journal: &'a Path,
-    import_id: &'a str,
-    source: &'a Path,
-    destination_name: &'a OsStr,
-    metadata: &'a Map<String, Value>,
-    force: bool,
-    dry_run: bool,
-) -> StageRequest<'a> {
-    StageRequest {
-        journal_root: journal,
-        import_id,
-        source,
-        destination_name,
-        metadata,
-        force,
-        dry_run,
-        days_affected: &["20260101"],
-    }
-}
-
-struct NoopEffects;
-
-impl ImportForceEffects for NoopEffects {
-    fn append_force_reimport(&self, _audit: &ForceReimportAudit) -> Result<(), AuditSinkError> {
-        Ok(())
-    }
-
-    fn remove_import_directory(&self, _import_dir: &Path) -> Result<(), RemovalError> {
-        Ok(())
-    }
-}
-
-#[derive(Clone, Copy)]
-enum FailureStage {
-    None,
-    Audit,
-    Removal,
-}
-
-struct RecordingEffects {
-    journal: PathBuf,
-    failure: FailureStage,
-    events: Mutex<Vec<&'static str>>,
-    dry_runs: Mutex<Vec<bool>>,
-    inventories: Mutex<Vec<Value>>,
-}
-
-impl RecordingEffects {
-    fn new(journal: &Path, failure: FailureStage) -> Self {
-        Self {
-            journal: journal.to_path_buf(),
-            failure,
-            events: Mutex::new(Vec::new()),
-            dry_runs: Mutex::new(Vec::new()),
-            inventories: Mutex::new(Vec::new()),
-        }
-    }
-
-    fn events(&self) -> Vec<&'static str> {
-        self.events.lock().unwrap().clone()
-    }
-
-    fn dry_run_values(&self) -> Vec<bool> {
-        self.dry_runs.lock().unwrap().clone()
-    }
-
-    #[cfg(unix)]
-    fn inventories(&self) -> Vec<Value> {
-        self.inventories.lock().unwrap().clone()
-    }
-}
-
-impl ImportForceEffects for RecordingEffects {
-    fn append_force_reimport(&self, audit: &ForceReimportAudit) -> Result<(), AuditSinkError> {
-        self.events.lock().unwrap().push("audit");
-        self.dry_runs.lock().unwrap().push(audit.dry_run);
-        self.inventories
-            .lock()
-            .unwrap()
-            .push(audit.inventory.clone());
-        if matches!(self.failure, FailureStage::Audit) {
-            return Err(AuditSinkError {
-                message: "injected audit failure".to_owned(),
-            });
-        }
-        Ok(())
-    }
-
-    fn remove_import_directory(&self, import_dir: &Path) -> Result<(), RemovalError> {
-        self.events.lock().unwrap().push("remove");
-        if matches!(self.failure, FailureStage::Removal) {
-            return Err(RemovalError {
-                message: "injected removal failure".to_owned(),
-            });
-        }
-        let import_id = import_dir.file_name().unwrap().to_str().unwrap();
-        solstone_core_journal_io::remove_dir_all(&self.journal.join("imports"), import_id).map_err(
-            |error| RemovalError {
-                message: error.to_string(),
-            },
-        )
-    }
-}
-
-struct FacetEffects {
-    journal: PathBuf,
-}
-
-impl ImportForceEffects for FacetEffects {
-    fn append_force_reimport(&self, audit: &ForceReimportAudit) -> Result<(), AuditSinkError> {
-        solstone_core_facets::append_action_log(
-            &self.journal,
-            None,
-            "import",
-            "import",
-            "import_force_reimport",
-            audit.params(),
-        )
-        .map_err(|error| AuditSinkError {
-            message: error.to_string(),
-        })
-    }
-
-    fn remove_import_directory(&self, import_dir: &Path) -> Result<(), RemovalError> {
-        let import_id = import_dir.file_name().unwrap().to_str().unwrap();
-        solstone_core_journal_io::remove_dir_all(&self.journal.join("imports"), import_id).map_err(
-            |error| RemovalError {
-                message: error.to_string(),
-            },
-        )
-    }
 }
 
 struct TempTree {
