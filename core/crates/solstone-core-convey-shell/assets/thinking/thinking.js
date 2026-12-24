@@ -1710,9 +1710,9 @@ window.SolViews.register('thinking', (() => {
   const pathOf = (read) => (read === 'api/providers' ? providersPath() : read);
 
   // Whether the owner can still read there that nobody knows.
-  function unsure(id) {
+  function unsure(id, anywhere = false) {
     const el = $(id);
-    return Boolean(el) && !el.closest('[hidden]') && el.textContent.includes(window.SolWrites.unsettledText('unconfirmed'));
+    return Boolean(el) && (anywhere || !el.closest('[hidden]')) && el.textContent.includes(window.SolWrites.unsettledText('unconfirmed'));
   }
 
   function ownerIsWriting() {
@@ -1744,7 +1744,7 @@ window.SolViews.register('thinking', (() => {
   async function change(path, {
     method = 'POST', body = '', intent = body, subject, read = '', shown = null, first = null, again = false, made = (now) => now,
     line = '', show = (text) => setMessage(line, text, text ? 'error' : ''), done = () => show(''), finish = null, reread = rereadSettings,
-    refused = [], within = ctx, choice = `${method} ${path} ${intent}`, still = window.solContinuity.visit(), ...act
+    refused = [], within = ctx, choice = `${method} ${path} ${intent}`, still = window.solContinuity.visit(), left = () => unsure(line, true), ...act
   }) {
     choose(subject, choice);
     const url = addressOf(path);
@@ -1863,7 +1863,8 @@ window.SolViews.register('thinking', (() => {
       }
       await reread(!failure);
       if (here && failure) show(failure.message);
-      else if (here) done();
+      // Also on a page the owner has left (`left`), which would go on saying it.
+      else if (!failure && (here || left())) done();
     }
     let result = await settle();
     if (again && result.earlier && !within.disposed) result = await settle();
@@ -5944,7 +5945,11 @@ window.SolViews.register('thinking', (() => {
       }
       if (stillHere()) showView('main');
     };
-    await finish(switchLane(target, undefined, {line, finish}));
+    const done = () => {
+      if (target === 'local') clearLocalSetupError();
+      setMessage(line, '');
+    };
+    await finish(switchLane(target, undefined, {line, done, finish}));
   }
 
   function turnOnIsOpen() {
@@ -6672,6 +6677,8 @@ window.SolViews.register('thinking', (() => {
         else delete state.byoModelStatus[provider];
         renderByo();
       },
+      // Kept for each provider, whichever one shows.
+      left: () => state.byoModelStatus[provider]?.message === window.SolWrites.unsettledText('unconfirmed'),
       done: () => {
         delete state.byoModelStatus[provider];
         renderByo();
