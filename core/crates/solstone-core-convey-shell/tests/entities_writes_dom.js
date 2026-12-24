@@ -1962,6 +1962,88 @@ module.exports = async function entitiesWritesCases(manifestDir) {
     assert.deepStrictEqual([shownIn(p), lastNotice(p)], [['home', 'garden'], 'no: missing_required_field']);
   });
 
+  // The words of a note on their way, and everything else its row offers pressed
+  // before they have ended.
+  const newWords = 'runs the planning';
+  const typedOn = (p) => noteRow(p)?.querySelector('textarea')?.value;
+  const noteText = (p) => noteRow(p).querySelector('.error-message').textContent;
+  const pressAll = async (p) => {
+    for (const action of ['edit', 'keep', 'move', 'hide']) noteRow(p).querySelector(`[data-note-action="${action}"]`)?.click();
+    await settle();
+  };
+  const typeWords = (p, text) => {
+    if (!noteRow(p).querySelector('textarea')) noteDo(p, 'edit');
+    noteRow(p).querySelector('textarea').value = text;
+  };
+  const saveWords = (p) => pressed(p, () => {
+    typeWords(p, newWords);
+    noteRow(p).querySelector('.btn-primary').click();
+  });
+  const NOTE_AT = {
+    'in two facets': ['/app/entities/#p1', folded('home', 'work')],
+    'that can be moved': [CHANGES['moving a note'].at, CHANGES['moving a note'].prepare],
+  };
+  for (const [which, [at, prepare]] of Object.entries(NOTE_AT)) {
+    const start = async () => {
+      const p = await open(at, prepare);
+      const call = await saveWords(p);
+      const known = p.writes().length;
+      await pressAll(p);
+      assert.deepStrictEqual([p.writes().length, typedOn(p), Boolean(keepPanel(p)), asking(p)], [known, newWords, false, false]);
+      return { p, call };
+    };
+    const goesOn = async (p) => {
+      const known = p.writes().length;
+      noteDo(p, 'hide');
+      await settle();
+      assert.ok(p.writes().length > known, 'its row takes the next press');
+    };
+
+    await test(`a note ${which}, its words being saved, and all else pressed: saved in every copy`, async () => {
+      const { p, call } = await start();
+      await answered(p, call);
+      for (let i = 0; i < 3; i += 1) await pass(p, 1000);
+      assert.deepStrictEqual([p.j.notes.every((one) => one.content === newWords && !one.hidden), typedOn(p)], [true, undefined]);
+      await goesOn(p);
+    });
+
+    await test(`a note ${which}, its words being saved, all else pressed and more typed: saved, and what was typed since stays`, async () => {
+      const { p, call } = await start();
+      typeWords(p, 'and more');
+      await answered(p, call);
+      for (let i = 0; i < 3; i += 1) await pass(p, 1000);
+      assert.deepStrictEqual([p.j.notes.every((one) => one.content === newWords), typedOn(p), noteRow(p).querySelector('.btn-primary').disabled], [true, 'and more', false]);
+    });
+
+    await test(`a note ${which}, its words refused, and all else pressed meanwhile: they are still there, with why`, async () => {
+      const { p, call } = await start();
+      call.answer({ error: 'Entity request refused', reason_code: 'missing_required_field', detail: 'no: missing_required_field' }, 400);
+      for (let i = 0; i < 3; i += 1) await pass(p, 1000);
+      assert.deepStrictEqual([p.writes().length, typedOn(p), Boolean(noteText(p)), noteRow(p).querySelector('.btn-primary').disabled], [1, newWords, true, false]);
+      await goesOn(p);
+    });
+
+    await test(`a note ${which}, its words never answered, and all else pressed meanwhile: they are still there, as not sure`, async () => {
+      const { p, call } = await start();
+      call.fail(new TypeError('Failed to fetch'));
+      for (let i = 0; i < 12 && !noteText(p); i += 1) await pass(p, 60000);
+      assert.deepStrictEqual([p.writes().length, typedOn(p), noteText(p)], [1, newWords, unconfirmed(p)]);
+      assert.ok(!noteRow(p).querySelector('.btn-primary').disabled);
+    });
+
+    await test(`a note ${which}, being hidden while words are typed: a save waits for its end, and the words stay when it is refused`, async () => {
+      const p = await open(at, prepare);
+      typeWords(p, newWords);
+      const call = await pressed(p, () => noteDo(p, 'hide'));
+      noteRow(p).querySelector('.btn-primary').click();
+      await settle();
+      assert.deepStrictEqual([p.writes().length, typedOn(p)], [1, newWords]);
+      call.answer({ error: 'Entity request refused', reason_code: 'missing_required_field', detail: 'no: missing_required_field' }, 400);
+      await settle();
+      assert.deepStrictEqual([typedOn(p), noteRow(p).querySelector('.btn-primary').disabled], [newWords, false]);
+    });
+  }
+
   // `at` makes the first press's change, whose reply was lost, at one point of the
   // second press, which keeps the note in the other facet.
   const keepIn = (p, facet) => {
@@ -2032,14 +2114,15 @@ module.exports = async function entitiesWritesCases(manifestDir) {
       const call = await pressed(p, () => keepIn(p, 'home'));
       await between(p);
       noteDo(p, 'keep');
-      keepIn(p, 'work');
+      if (keepPanel(p)) keepIn(p, 'work');
       await settle();
+      assert.strictEqual(p.writes().length, 1, 'the other isn\'t taken before the first has ended');
       await answered(p, call);
       assert.deepStrictEqual([shownIn(p), hides(p)], [['home'], ['work']]);
     }
   });
 
-  await test('keeping a note in one facet on a slow save, and the panel opened again meanwhile: it closes too', async () => {
+  await test('keeping a note in one facet on a slow save, the panel closed and asked for again meanwhile: it is done, and nothing is left open', async () => {
     const p = await open('/app/entities/#p1', folded('home', 'work'));
     noteDo(p, 'keep');
     const call = await pressed(p, () => keepIn(p, 'home'));
@@ -2049,23 +2132,6 @@ module.exports = async function entitiesWritesCases(manifestDir) {
     await answered(p, call);
     assert.deepStrictEqual([shownIn(p), Boolean(keepPanel(p)), Boolean(noteRow(p))], [['home'], false, true]);
     assert.ok(!noteRow(p).querySelector('[data-note-action="keep"]'));
-  });
-
-  await test('keeping a note in one facet, saved while the read before another is on its way: it stays in the first', async () => {
-    const p = await open('/app/entities/#p1', folded('home', 'work'));
-    noteDo(p, 'keep');
-    const call = await pressed(p, () => keepIn(p, 'home'));
-    noteDo(p, 'keep');
-    const read = [];
-    p.holds.push((one) => one.method === 'GET' && one.url.includes('/observations?') && one.url.includes('facet=work') && read.push([one, p.j.answers(one.url, { method: 'GET' })]));
-    keepIn(p, 'work');
-    await settle();
-    p.holds.length = 0;
-    assert.strictEqual(read.length, 1);
-    await answered(p, call);
-    read.forEach(([one, answer]) => one.answer(answer));
-    await settle();
-    assert.deepStrictEqual([shownIn(p), hides(p)], [['home'], ['work']]);
   });
 
   for (const [at, facet] of ['home', 'work'].entries()) {
@@ -2102,12 +2168,17 @@ module.exports = async function entitiesWritesCases(manifestDir) {
         noteDo(p, 'hide');
         await settle();
         const out = p.writes().at(-1);
-        keepIn(p, keep);
+        noteDo(p, 'keep');
+        if (keepPanel(p)) keepIn(p, keep);
         await settle();
+        assert.strictEqual(p.writes().at(-1), out, 'nothing else goes before it has ended');
         p.holds.length = 0;
         await answered(p, out);
         for (let i = 0; i < 3; i += 1) await pass(p, 1000);
         assert.deepStrictEqual([shownIn(p), hides(p), saysKept(p)], [[], [first, second], false]);
+        // What the owner asked for first is told, with its undo.
+        await undoLast(p);
+        assert.strictEqual(shownIn(p).length, 2);
       });
     }
 
