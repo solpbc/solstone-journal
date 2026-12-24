@@ -531,17 +531,33 @@ async fn a_place_is_listed_described_renamed_and_hidden() {
 }
 
 #[tokio::test]
-async fn a_week_runs_monday_to_sunday_with_its_visits() {
+async fn a_week_runs_sunday_to_saturday_with_its_visits() {
     let journal = journal_with_a_place();
     let (status, _, week) = get(journal.path(), "/app/map/api/week/20261002").await;
     assert_eq!(status, StatusCode::OK);
-    assert_eq!(week["start"], "20260928");
-    assert_eq!(week["previous"], "20260921");
     let days = week["days"].as_array().unwrap();
-    assert_eq!(days.len(), 7);
-    assert_eq!(days[3]["day"], "20261001");
-    assert_eq!(days[3]["items"].as_array().unwrap().len(), 1);
+    assert_eq!(days[4]["day"], "20261001");
+    assert_eq!(days[4]["items"].as_array().unwrap().len(), 1);
     assert_eq!(days[0]["items"].as_array().unwrap().len(), 0);
+
+    // A day in the week, its Sunday and Saturday, the Sunday after, and a week
+    // that crosses the year: where each starts and ends, and the weeks beside it.
+    for (day, start, end, previous, next) in [
+        ("20261002", "20260927", "20261003", "20260920", "20261004"),
+        ("20260927", "20260927", "20261003", "20260920", "20261004"),
+        ("20261003", "20260927", "20261003", "20260920", "20261004"),
+        ("20261004", "20261004", "20261010", "20260927", "20261011"),
+        ("20270101", "20261227", "20270102", "20261220", "20270103"),
+    ] {
+        let (_, _, week) = get(journal.path(), &format!("/app/map/api/week/{day}")).await;
+        let days = week["days"].as_array().unwrap();
+        assert_eq!(days.len(), 7, "{day}");
+        assert_eq!(week["start"], start, "{day}");
+        assert_eq!(days[0]["day"], start, "{day}");
+        assert_eq!(days[6]["day"], end, "{day}");
+        assert_eq!(week["previous"], previous, "{day}");
+        assert_eq!(week["next"], next, "{day}");
+    }
     let (status, _, _) = get(journal.path(), "/app/map/api/week/2026100").await;
     assert_eq!(status, StatusCode::NOT_FOUND);
 }
@@ -648,7 +664,7 @@ async fn a_day_that_cant_be_read_is_never_a_day_without_location() {
     let journal = journal_with_a_place();
     let pages = [
         ("/app/map/api/day/20261001", None),
-        ("/app/map/api/week/20261001", Some(3)),
+        ("/app/map/api/week/20261001", Some(4)),
         ("/app/map/api/month/202610", Some(0)),
     ];
     let folder = journal.path().join("chronicle/20261001/phone_location");
@@ -801,14 +817,14 @@ async fn the_day_and_week_list_each_visit_once_when_its_complete_report_lands_th
     );
     let (_, _, week) = get(root.path(), "/app/map/api/week/20261001").await;
     let days = week["days"].as_array().unwrap();
-    assert_eq!(days[3]["day"], "20261001");
-    assert_eq!(
-        departures(&days[3]["items"]),
-        vec![Some("12:06".to_owned()), Some("08:00".to_owned())]
-    );
-    assert_eq!(days[4]["day"], "20261002");
+    assert_eq!(days[4]["day"], "20261001");
     assert_eq!(
         departures(&days[4]["items"]),
+        vec![Some("12:06".to_owned()), Some("08:00".to_owned())]
+    );
+    assert_eq!(days[5]["day"], "20261002");
+    assert_eq!(
+        departures(&days[5]["items"]),
         vec![Some("08:00".to_owned()), None]
     );
 }
@@ -957,12 +973,12 @@ fn end_on_each_page(root: &Path, now: &str) -> [Option<String>; 4] {
     let view = solstone_core_location::read_journal_day(root, "20261001", &store).unwrap();
     let day = day_payload(&view, tier, &[], &store, &lately, ENGLISH);
 
-    let monday = solstone_core_time::parse_day("20260928").unwrap();
-    let keys: Vec<String> = ["20260928", "20260929", "20260930", "20261001"]
+    let sunday = solstone_core_time::parse_day("20260927").unwrap();
+    let keys: Vec<String> = ["20260927", "20260928", "20260929", "20260930", "20261001"]
         .map(str::to_owned)
         .to_vec();
     let week = places::build_week_json(
-        monday,
+        sunday,
         keys.clone(),
         views(&keys),
         &store,
@@ -1004,7 +1020,7 @@ fn end_on_each_page(root: &Path, now: &str) -> [Option<String>; 4] {
         .unwrap();
     [
         only(&day["entries"]),
-        only(&week["days"][3]["items"]),
+        only(&week["days"][4]["items"]),
         only(&month["days"][0]["items"]),
         (stay.end.as_ref()).map(|end| format!("{} {}", end.day, end.clock)),
     ]
@@ -1558,8 +1574,8 @@ async fn month_and_week_with_unnamed_readings_match_named_path_across_accuracy_a
         ),
     );
     // (d) Hidden place filtering Colorado Springs reading out of record_bounds + (e) arrival-only
-    //     visit mid-window (20261003 -> 20261004) and on the last day of week/month
-    //     (20261004 Sunday & 20261101 after_day).
+    //     visit on the last day of the week (Saturday 20261003 -> 20261004) and of the
+    //     month's window (20261101 after_day).
     let mut store = PlaceStore::read(root.path());
     store.places.push(solstone_core_location::places::Place {
         id: "hidden123456".to_owned(),
@@ -1596,7 +1612,7 @@ async fn month_and_week_with_unnamed_readings_match_named_path_across_accuracy_a
                 39.7527,
                 -105.0003
             ),
-            // Arrival-only visit on Sunday (last day of week 20260928..=20261004), completed on Monday 20261005.
+            // Arrival-only visit, completed the next day.
             visit_line("2026-10-05T03:05:00Z", None, 39.7527, -105.0003),
         ),
     );
@@ -1792,15 +1808,15 @@ async fn month_and_week_with_unnamed_readings_match_named_path_across_accuracy_a
     http_oct["today"] = json!("20261015");
     assert_eq!(http_oct, expected_oct);
 
-    // Compare week payload (20260928..=20261004, where Sunday 20261004 completes from Monday 20261005).
+    // Compare week payload (20260927..=20261003, where Saturday 20261003 completes from Sunday 20261004).
     let week_keys = vec![
+        "20260927".to_owned(),
         "20260928".to_owned(),
         "20260929".to_owned(),
         "20260930".to_owned(),
         "20261001".to_owned(),
         "20261002".to_owned(),
         "20261003".to_owned(),
-        "20261004".to_owned(),
     ];
     let named_week =
         solstone_core_location::read_journal_days(root.path(), &week_keys, &store).unwrap();
@@ -1810,25 +1826,25 @@ async fn month_and_week_with_unnamed_readings_match_named_path_across_accuracy_a
         &store,
     )
     .unwrap();
-    let monday = solstone_core_time::parse_day("20260928").unwrap();
+    let sunday = solstone_core_time::parse_day("20260927").unwrap();
     let expected_week = places::build_week_json(
-        monday,
+        sunday,
         week_keys.clone(),
         named_week,
         &store,
         &lately,
-        "20260921".to_owned(),
-        "20261005".to_owned(),
+        "20260920".to_owned(),
+        "20261004".to_owned(),
         "en-US",
     );
     let actual_week = places::build_week_json(
-        monday,
+        sunday,
         week_keys,
         unnamed_week,
         &store,
         &lately,
-        "20260921".to_owned(),
-        "20261005".to_owned(),
+        "20260920".to_owned(),
+        "20261004".to_owned(),
         "en-US",
     );
     assert_eq!(actual_week, expected_week);

@@ -2127,7 +2127,7 @@ button.map-month-row:hover { background: var(--cream); }
   }
 
   function weekHead(day, today) {
-    const start = dayAfter(day, -((dayDate(day).getDay() + 6) % 7));
+    const start = dayAfter(day, -dayDate(day).getDay());
     const next = dayAfter(start, 7);
     const after = next > today
       ? ""
@@ -3532,8 +3532,8 @@ button.map-month-row:hover { background: var(--cream); }
       const calEl = root.querySelector("[data-map-month-cal]");
       const activeCellObj = activeChoice?.areas.find((c) => c.id === activeCell);
       const m1Date = new Date(m.year, parseInt(m.month.slice(4, 6), 10) - 1, 1);
-      const lead = (m1Date.getDay() + 6) % 7;
-      const heads = [...SHORT_WEEKDAYS.slice(1), SHORT_WEEKDAYS[0]].map((w) => `<span class="wd" aria-hidden="true">${escapeHtml(w)}</span>`).join("");
+      const lead = m1Date.getDay();
+      const heads = SHORT_WEEKDAYS.map((w) => `<span class="wd" aria-hidden="true">${escapeHtml(w)}</span>`).join("");
       const blanks = Array.from({ length: lead }, () => "<span></span>").join("");
       const btns = [];
 

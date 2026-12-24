@@ -1021,7 +1021,7 @@ test('a day, week and month that could not be read say so and never say there is
   assert.ok(rows(whole) > 0 && rows(partRead) === rows(whole), 'what was read is still listed');
 
   const week = (days) => run({ pathname: '/app/map/week/20260929', responses: { '/app/map/api/week/20260929': {
-    start: '20260928', previous: '20260921', next: '20261005', days } } });
+    start: '20260927', previous: '20260920', next: '20261004', days } } });
   const none = { readings: 0, devices: [], items: [] };
   const unreadWeek = text(await week([{ ...none, day: '20260928', unread: true }]));
   assert.ok(unreadWeek.includes(sentence) && !unreadWeek.includes('no location kept'), unreadWeek);
@@ -1232,13 +1232,13 @@ test('a worked-out stay says so, and a hidden place stays off the map', async ()
 });
 
 test('the week, places and a place page render from their own data', async () => {
-  const week = { start: '20260928', previous: '20260921', next: '20261005', days: [
+  const week = { start: '20260927', previous: '20260920', next: '20261004', days: [
     { day: '20260928', readings: 0, devices: [], items: [] },
     { day: '20260929', readings: 3, devices: ['iphone'], items: [stayDay.entries[0]] },
   ] };
   const weekPage = await run({ pathname: '/app/map/week/20260929', responses: { '/app/map/api/week/20260929': week } });
   const weekMarkup = weekPage.elements['map-view-root'].innerHTML;
-  assert.ok(weekMarkup.includes('the week of Monday, September 28'));
+  assert.ok(weekMarkup.includes('the week of Sunday, September 27'));
   assert.ok(weekMarkup.includes('no location kept'));
   assert.ok(weekMarkup.includes('data-kind="stay"'));
   assert.ok('data-map-page' in weekPage.elements['map-shell'].attributes, 'the day navigator is hidden');
@@ -1303,8 +1303,8 @@ test('a page has its heading and tabs before its content, and keeps them', async
   const pages = [
     ['/app/map/month/202609', '/app/map/api/month/202609', 'September 2026', '/app/map/month/202608', '/app/map/month/202610',
       { ...makeMonth({ '20261001': { items: [] } }), month: '202609', previous: '202608', next: '202610' }],
-    ['/app/map/week/20260930', '/app/map/api/week/20260930', 'the week of Monday, September 28', '/app/map/week/20260921', '/app/map/week/20261005',
-      { start: '20260928', previous: '20260921', next: '20261005', now: { day: '20261031', clock: '12:00' }, days: [] }],
+    ['/app/map/week/20260930', '/app/map/api/week/20260930', 'the week of Sunday, September 27', '/app/map/week/20260920', '/app/map/week/20261004',
+      { start: '20260927', previous: '20260920', next: '20261004', now: { day: '20261031', clock: '12:00' }, days: [] }],
     ['/app/map/places', '/app/map/api/places', 'places', null, null, { places: [] }],
   ];
   for (const [pathname, url, title, before, after, answer] of pages) {
@@ -1330,6 +1330,25 @@ test('a page has its heading and tabs before its content, and keeps them', async
       assert.strictEqual(root.hidden, false);
     }
   }
+});
+
+test('a week and a month of days start on sunday', async () => {
+  for (const [on, start, before, after] of [
+    ['20261004', '20261004', '20260927', '20261011'], ['20261010', '20261004', '20260927', '20261011'],
+    ['20270101', '20261227', '20261220', '20270103'],
+  ]) {
+    const { elements } = await run({ pathname: `/app/map/week/${on}`, journalClock: { today: () => '20270301' },
+      responses: { [`/app/map/api/week/${on}`]: new Promise(() => {}) } });
+    const links = elements['map-view-root'].querySelectorAll('.map-page-head a').map((link) => link.getAttribute('href'));
+    assert.deepStrictEqual(links.filter((href) => href.includes('/week/')), [before, after].map((day) => `/app/map/week/${day}`), on);
+    assert.ok(links.includes(`/app/map/month/${start.slice(0, 6)}`), on);
+  }
+  const month = await run({ pathname: '/app/map/month/202610', responses: { '/app/map/api/month/202610': makeMonth({ '20261001': { items: [] } }) } });
+  const cells = month.elements['map-view-root'].querySelector('[data-map-month-cal]').children.filter((node) => node.nodeType !== 3);
+  const heads = cells.filter((cell) => cell.className === 'wd').map((cell) => cell.textContent);
+  assert.strictEqual(heads[0], month.page.JournalI18n.render('journal.window.date.weekdays.short.sun'));
+  const column = (key) => cells.findIndex((cell) => cell.getAttribute('data-day') === key) % 7;
+  assert.deepStrictEqual(['20261001', '20261003', '20261004'].map(column), [4, 6, 0], 'thursday, saturday, sunday');
 });
 
 test('focus inside a page moves to its heading when its content is replaced', async () => {
@@ -1365,7 +1384,7 @@ test('leaving a page that is still loading is not undone by its late answer', as
 
 test('a week stops at the present', async () => {
   const visit = (dayKey, clock) => ({ ...day.entries[0], arrival: time(clock, dayKey), departure: null });
-  const week = { start: '20260928', previous: '20260921', next: '20261005', now: { day: '20260930', clock: '18:00' }, days: [
+  const week = { start: '20260927', previous: '20260920', next: '20261004', now: { day: '20260930', clock: '18:00' }, days: [
     { day: '20260928', readings: 0, devices: [], items: [] },
     { day: '20260929', readings: 0, devices: ['iphone'], items: [visit('20260929', '12:00')] },
     { day: '20260930', readings: 0, devices: ['iphone'], items: [visit('20260930', '12:00')] },
@@ -1380,9 +1399,9 @@ test('a week stops at the present', async () => {
   assert.strictEqual(view.querySelectorAll('.map-week-day').length, 3, 'days that have come, empty or not');
   const bars = view.querySelectorAll('.map-strip span').map((bar) => bar.getAttribute('style'));
   assert.deepStrictEqual(bars, ['left:50.00%;width:50.00%', 'left:50.00%;width:25.00%'], 'only today ends now');
-  assert.ok(!view.innerHTML.includes('/app/map/week/20261005'), 'no week that has not started');
-  const later = await open({ ...week, now: { day: '20261005', clock: '00:00' } });
-  assert.ok(later.innerHTML.includes('/app/map/week/20261005'));
+  assert.ok(!view.innerHTML.includes('/app/map/week/20261004'), 'no week that has not started');
+  const later = await open({ ...week, now: { day: '20261004', clock: '00:00' } });
+  assert.ok(later.innerHTML.includes('/app/map/week/20261004'));
   assert.strictEqual(later.querySelectorAll('.map-week-day').length, 5);
 });
 
@@ -2002,7 +2021,7 @@ test('day page contains this month link, week page contains this month link, mon
   assert.ok(dayRes.elements['map-view-root'].innerHTML.includes('href="/app/map/month/202610"'));
   assert.ok(dayRes.elements['map-view-root'].innerHTML.includes('href="/app/map/week/20261002"'));
 
-  const week = { start: '20260928', previous: '20260921', next: '20261005', days: [
+  const week = { start: '20260927', previous: '20260920', next: '20261004', days: [
     { day: '20260928', readings: 0, devices: [], items: [] },
   ] };
   const weekRes = await run({ pathname: '/app/map/week/20260928', responses: { '/app/map/api/week/20260928': week } });
@@ -2084,9 +2103,9 @@ test('photo visits, open visit times, multi-device week rows, and place stay pag
   assert.ok(!photoMarkup.includes(`${openTime}–…`), 'no trailing ellipsis on open-ended visit');
 
   const multiWeek = {
-    start: '20260928',
-    previous: '20260921',
-    next: '20261005',
+    start: '20260927',
+    previous: '20260920',
+    next: '20261004',
     days: [{
       day: '20260929',
       readings: 2,
@@ -2416,7 +2435,7 @@ test('a day step drops the previous day, including a late answer', async () => {
 });
 
 test('leaving a week for a day removes the page shell and draws that day', async () => {
-  const week = { start: '20260928', previous: null, next: null, days: [
+  const week = { start: '20260927', previous: null, next: null, days: [
     { day: '20261002', readings: 1, devices: ['iphone'], items: [] },
   ] };
   const viewed = await run({
@@ -2463,7 +2482,7 @@ async function arrivalFocus(pathname, responses, linkOf) {
 }
 
 test('leaving a week for a day focuses the day heading, never the document', async () => {
-  const week = { start: '20260928', previous: null, next: null, days: [
+  const week = { start: '20260927', previous: null, next: null, days: [
     { day: '20261002', readings: 1, devices: ['iphone'], items: [] },
   ] };
   await arrivalFocus('/app/map/week/20261002', { '/app/map/api/week/20261002': week },
@@ -2551,7 +2570,7 @@ test('a date step from the focused day heading focuses the new day heading, neve
 });
 
 test('a day that fails to open leaves the week, and focus, where they were', async () => {
-  const week = { start: '20260928', previous: null, next: null, days: [
+  const week = { start: '20260927', previous: null, next: null, days: [
     { day: '20261002', readings: 1, devices: ['iphone'], items: [] },
   ] };
   const viewed = await run({

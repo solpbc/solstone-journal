@@ -219,7 +219,7 @@ pub(crate) async fn edit(
     }
 }
 
-/// Monday to Sunday around `day`, each with its visits and stays.
+/// Sunday to Saturday around `day`, each with its visits and stays.
 pub(crate) async fn week(
     State(state): State<Arc<AppState>>,
     RoutePath(day): RoutePath<String>,
@@ -234,21 +234,21 @@ pub(crate) async fn week(
         let Some(date) = solstone_core_time::parse_day(&day) else {
             return invalid_day(locale);
         };
-        let Some(monday) = days_after(date, -i64::from(date.weekday().to_monday_zero_offset()))
+        let Some(sunday) = days_after(date, -i64::from(date.weekday().to_sunday_zero_offset()))
         else {
             return invalid_day(locale);
         };
         // The week and the weeks either side, or none when they leave the
         // calendar's range.
         let Some(keys) = (0..7)
-            .map(|offset| days_after(monday, offset).map(day_key))
+            .map(|offset| days_after(sunday, offset).map(day_key))
             .collect::<Option<Vec<String>>>()
         else {
             return invalid_day(locale);
         };
         let (Some(previous), Some(next)) = (
-            days_after(monday, -7).map(day_key),
-            days_after(monday, 7).map(day_key),
+            days_after(sunday, -7).map(day_key),
+            days_after(sunday, 7).map(day_key),
         ) else {
             return invalid_day(locale);
         };
@@ -264,7 +264,7 @@ pub(crate) async fn week(
         let now = jiff::Timestamp::now();
         let lately = Lately::new(&journal_root, now);
         let mut payload =
-            build_week_json(monday, keys, views, &store, &lately, previous, next, locale);
+            build_week_json(sunday, keys, views, &store, &lately, previous, next, locale);
         let now = now.to_zoned_datetime(solstone_core_journal_config::owner_zone(&journal_root));
         payload["now"] = json!({
             "day": day_key(now.date()),
@@ -277,7 +277,7 @@ pub(crate) async fn week(
 
 #[allow(clippy::too_many_arguments)]
 pub(crate) fn build_week_json(
-    monday: Date,
+    sunday: Date,
     keys: Vec<String>,
     views: Vec<solstone_core_location::DayLocation>,
     store: &PlaceStore,
@@ -310,7 +310,7 @@ pub(crate) fn build_week_json(
         days.push(day);
     }
     json!({
-        "start": day_key(monday),
+        "start": day_key(sunday),
         "days": days,
         "previous": previous,
         "next": next,
