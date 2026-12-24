@@ -3864,6 +3864,191 @@ fn group_offset_populates_when_present_and_none_when_absent() {
 }
 
 #[test]
+fn flat_and_day_searches_describe_each_row_in_full() {
+    const DAY: &str = "20260102";
+    const TRANSCRIPT: &str = "20260102/desk/100000_300/talents/audio.md";
+    const SCREEN: &str = "20260102/desk/101000_300/talents/screen_text.md";
+    const CALENDAR: &str = "20260102/phone_calendar/102000_300/calendar_00.jsonl";
+    const CONVERSATION: &str = "20260102/import.claude/103000_300/conversation_transcript.jsonl";
+    const BARE: &str = "notes/bare.md";
+    const DIGEST: &str = "a2e08f02f9a2457b4235105c423dfe23ccc23d30984e1ba634552ded7a181a90";
+    let stamp = "ab".repeat(32);
+    let latest_idx = solstone_core_indexer_store::calendar::LISTING_IDX_BASE;
+
+    let (root, connection) = seeded_root("hit-fields");
+    let mut expected = Vec::new();
+    let mut add = |text: &str, path: &str, labels: Option<[&str; 3]>, idx: i64| {
+        connection
+            .execute(
+                "INSERT INTO chunks(content, path, day, facet, agent, stream, idx, time_bucket) \
+                 VALUES (?1, ?2, ?3, ?4, ?5, ?6, ?7, '')",
+                params![
+                    text,
+                    path,
+                    DAY,
+                    labels.map(|labels| labels[0]),
+                    labels.map(|labels| labels[1]),
+                    labels.map(|labels| labels[2]),
+                    idx
+                ],
+            )
+            .unwrap();
+        record_chunk_source(&connection);
+        let [facet, agent, stream] = labels.unwrap_or_default().map(str::to_owned);
+        expected.push(crate::SearchHit {
+            display_stamp: None,
+            match_spans: Vec::new(),
+            row_id: connection.last_insert_rowid(),
+            id: format!("{path}:{idx}"),
+            text: text.to_owned(),
+            metadata: crate::SearchMetadata {
+                day: DAY.to_owned(),
+                facet,
+                agent,
+                stream,
+                path: path.to_owned(),
+                idx,
+                group_offset_ms: None,
+                source_digest: None,
+                calendar: None,
+            },
+            score: 0.0,
+        });
+        expected.len() - 1
+    };
+    let transcript = add(
+        "kestrel overhead",
+        TRANSCRIPT,
+        Some(["work", "audio", "desk"]),
+        3,
+    );
+    let screen = add(
+        "kestrel on screen",
+        SCREEN,
+        Some(["work", "screen_text", "desk"]),
+        1,
+    );
+    let recorded = add(
+        "kestrel walk booked",
+        CALENDAR,
+        Some(["", "calendar", "phone_calendar"]),
+        0,
+    );
+    let latest = add(
+        "kestrel walk",
+        CALENDAR,
+        Some(["", "calendar", "phone_calendar"]),
+        latest_idx,
+    );
+    let conversation = add(
+        "café kestrel",
+        CONVERSATION,
+        Some(["", "conversation", "import.claude"]),
+        0,
+    );
+    add("kestrel alone", BARE, None, 0);
+
+    write_rel(&root, &format!("chronicle/{SCREEN}"), "kestrel on screen");
+    connection
+        .execute(
+            "INSERT INTO screen_text_source(path, sha256, bytes, indexed_ms) VALUES (?1, ?2, 17, 1000)",
+            params![SCREEN, DIGEST],
+        )
+        .unwrap();
+    connection
+        .execute(
+            "INSERT INTO chunk_group_offset(path, idx, offset_ms) VALUES (?1, 1, 42000)",
+            [SCREEN],
+        )
+        .unwrap();
+    expected[screen].metadata.group_offset_ms = Some(42_000);
+    expected[screen].metadata.source_digest = Some(DIGEST.to_owned());
+    for (hit, version, changed_at, continues) in [
+        (recorded, "recorded", "2026-01-01T09:00:00-07:00", false),
+        (latest, "latest", "2026-01-01T10:00:00-07:00", true),
+    ] {
+        connection
+            .execute(
+                "INSERT INTO calendar_hits(rowid, path, idx, version, event, occurrence, changed_at, continues) \
+                 VALUES (?1, ?2, ?3, ?4, 'walk', '', ?5, ?6)",
+                params![
+                    expected[hit].row_id,
+                    CALENDAR,
+                    expected[hit].metadata.idx,
+                    version,
+                    changed_at,
+                    continues
+                ],
+            )
+            .unwrap();
+        expected[hit].metadata.calendar = Some(crate::CalendarHit {
+            version: if hit == latest {
+                crate::CalendarVersion::Latest
+            } else {
+                crate::CalendarVersion::Recorded
+            },
+            changed_at: changed_at.to_owned(),
+            continues,
+        });
+    }
+    connection
+        .execute(
+            "INSERT INTO files(path, mtime, display_stamp) VALUES (?1, 1, ?2)",
+            params![TRANSCRIPT, stamp],
+        )
+        .unwrap();
+    drop(connection);
+
+    // Scores are SQLite's. Both readers must give a row the same one, and the
+    // better match first.
+    let take_scores = |hits: &mut Vec<crate::SearchHit>| {
+        assert!(hits.is_sorted_by(|a, b| a.score <= b.score));
+        hits.sort_by_key(|hit| hit.row_id);
+        hits.iter_mut()
+            .map(|hit| std::mem::take(&mut hit.score))
+            .collect::<Vec<_>>()
+    };
+    let mut index = open_owner_index(&root, OwnerBoundary).unwrap();
+    let request = SearchRequest {
+        query: "kestrel".to_owned(),
+        limit: 50,
+        ..SearchRequest::default()
+    };
+    let mut flat = index.search(&request, reference_date()).unwrap().results;
+    let flat_scores = take_scores(&mut flat);
+    assert_eq!(flat, expected);
+    assert!(flat_scores.iter().all(|score| *score < 0.0));
+
+    let plan = index
+        .resolve_counts(&request, reference_date())
+        .unwrap()
+        .plan;
+    let days = [DAY.to_owned()];
+    expected[conversation]
+        .match_spans
+        .push("café ".len().."café kestrel".len());
+    let mut by_day = index
+        .fetch_day_hits_with_passages(&plan, &days, 50)
+        .unwrap()
+        .remove(0)
+        .1;
+    assert_eq!(take_scores(&mut by_day), flat_scores);
+    assert_eq!(by_day, expected);
+
+    expected[transcript].display_stamp = Some(stamp);
+    let mut localized = index
+        .fetch_localized_day_hits(&plan, &days, 50)
+        .unwrap()
+        .remove(0)
+        .1;
+    take_scores(&mut localized);
+    assert_eq!(localized, expected);
+
+    drop(index);
+    fs::remove_dir_all(root).unwrap();
+}
+
+#[test]
 fn three_category_boundary_count_is_zero_for_screen_text_path_even_when_stored_as_transcripts() {
     let (root, connection) = seeded_root("three-category-screen-text-leak");
     let screen_path = "20260101/default/100000_60/talents/screen_text.md";
@@ -6047,136 +6232,211 @@ fn withheld_body_fast_matches_row_fallback_across_common_words_scopes_dates_and_
 }
 
 #[test]
-fn indexed_observation_readers_apply_day_to_before_cap_and_enforce_scope() {
-    let root = temp_root("obs-day-to-and-stats");
-    let facet_a = "10000000-0000-4000-8000-000000000001";
-    let facet_b = "10000000-0000-4000-8000-000000000002";
-    write_rel(
-        &root,
-        "facets/alpha/facet.json",
-        &format!(r#"{{"id":"{facet_a}","name":"Alpha"}}"#),
-    );
-    write_rel(
-        &root,
-        "facets/beta/facet.json",
-        &format!(r#"{{"id":"{facet_b}","name":"Beta"}}"#),
-    );
-
-    // 55 post-cutoff notes (including an oversized one) precede 3 pre-cutoff notes and 1 undated note.
-    let mut lines = Vec::new();
-    let oversized_future = "x".repeat(5_000);
-    lines.push(
-        serde_json::json!({"content": oversized_future, "source_day": "20250712"}).to_string(),
-    );
-    for idx in 0..54 {
-        lines.push(
-            serde_json::json!({
-                "content": format!("future note {idx}"),
-                "source_day": "20250710"
-            })
-            .to_string(),
+fn note_readers_agree_in_every_scope_and_lookup_state() {
+    const FACET_A: &str = "10000000-0000-4000-8000-000000000001";
+    const FACET_B: &str = "10000000-0000-4000-8000-000000000002";
+    const PATH_A: &str = "facets/alpha/entities/alice/observations.jsonl";
+    const PATH_B: &str = "facets/beta/entities/alice/observations.jsonl";
+    const MAX_BYTES: u64 = 4_096;
+    let root = temp_root("notes-by-path");
+    for (name, id) in [("alpha", FACET_A), ("beta", FACET_B)] {
+        write_rel(
+            &root,
+            &format!("facets/{name}/facet.json"),
+            &format!(r#"{{"id":"{id}","name":"{name}"}}"#),
         );
     }
-    lines.push(serde_json::json!({"content": "early a", "source_day": "20250701"}).to_string());
-    lines.push(serde_json::json!({"content": "undated fact"}).to_string());
-    lines.push(serde_json::json!({"content": "early b", "source_day": "2025-07-06"}).to_string());
-    lines.push(serde_json::json!({"content": "early c", "source_day": "20250704"}).to_string());
-    let path_a = "facets/alpha/entities/alice/observations.jsonl";
-    write_rel(&root, path_a, &(lines.join("\n") + "\n"));
-
-    let path_b = "facets/beta/entities/alice/observations.jsonl";
-    write_rel(
-        &root,
-        path_b,
+    let write_notes = |path: &str, notes: &[(&str, Option<&str>)]| {
+        let lines = notes
+            .iter()
+            .map(|(content, day)| match day {
+                Some(day) => serde_json::json!({"content": content, "source_day": day}),
+                None => serde_json::json!({"content": content}),
+            })
+            .map(|note| note.to_string() + "\n")
+            .collect::<String>();
+        write_rel(&root, path, &lines);
+    };
+    let oversized = "x".repeat(5_000);
+    write_notes(
+        PATH_A,
         &[
-            serde_json::json!({"content": "beta early", "source_day": "20250703"}).to_string(),
-            serde_json::json!({"content": "beta later", "source_day": "20250720"}).to_string(),
-        ]
-        .join("\n"),
+            (&oversized, Some("20250712")),
+            ("later note", Some("20250710")),
+            ("early note", Some("20250701")),
+            ("undated fact", None),
+            // The newest note the cutoff admits, on the cutoff day itself.
+            (&oversized, Some("2025-07-06")),
+            ("next note", Some("2025-07-04")),
+            ("shared note", None),
+            (" shared note", None),
+        ],
     );
-
+    write_notes(
+        PATH_B,
+        &[
+            ("beta early", Some("20250703")),
+            ("beta later", Some("20250720")),
+        ],
+    );
     scan_journal(&root, true).expect("scan");
-    let whole_entities = connection_boundary(&["Entities"], ConnectionScope::WholeJournal);
+    let writable = Connection::open(db_path(&root)).unwrap();
+    // Text the indexer itself would have trimmed.
+    for (idx, text) in [(8, " \n"), (9, " - shared note\n")] {
+        insert(&writable, text, PATH_A, "", "", "entities", "", idx);
+    }
 
-    // Pre-cutoff notes must not be truncated behind >50 post-cutoff notes or an oversized post-cutoff note.
-    let cut = crate::read_indexed_observation_entries(
-        &root,
-        &whole_entities,
-        path_a,
-        Some("20250706"),
-        50,
-        4_096,
-    )
-    .expect("read cut");
-    assert!(!cut.truncated);
-    assert_eq!(cut.entries.len(), 4);
-    assert_eq!(cut.latest_day.as_deref(), Some("20250706"));
-    assert!(cut.entries.iter().any(|e| e.contains("early a")));
-    assert!(cut.entries.iter().any(|e| e.contains("undated fact")));
-    assert!(cut.entries.iter().any(|e| e.contains("early b")));
-    assert!(cut.entries.iter().any(|e| e.contains("early c")));
-    assert!(!cut.entries.iter().any(|e| e.contains("future note")));
-
-    // Latest pre-cutoff day is still tracked even when max_entries caps the returned entries.
-    let capped = crate::read_indexed_observation_entries(
-        &root,
-        &whole_entities,
-        path_a,
-        Some("20250706"),
-        1,
-        4_096,
-    )
-    .expect("read capped");
-    assert!(capped.truncated);
-    assert_eq!(capped.entries.len(), 1);
-    assert_eq!(capped.latest_day.as_deref(), Some("20250706"));
-
-    // Stats with path_lookup_ready == true.
-    let stats_cut =
-        crate::indexed_observation_stats_by_path(&root, &whole_entities, Some("20250706"))
-            .expect("stats cut");
-    assert_eq!(
-        stats_cut.get(path_a),
-        Some(&crate::IndexedObservationStats {
-            note_count: 4,
-            dated_note_count: 3,
-            latest_day: Some("20250706".to_owned()),
-        })
-    );
-    assert_eq!(
-        stats_cut.get(path_b),
-        Some(&crate::IndexedObservationStats {
-            note_count: 1,
-            dated_note_count: 1,
-            latest_day: Some("20250703".to_owned()),
-        })
-    );
-
-    // ChosenFacets boundary isolates observation stats strictly to admitted facets.
+    let whole = connection_boundary(&["Entities"], ConnectionScope::WholeJournal);
     let only_alpha = connection_boundary(
         &["Entities"],
         ConnectionScope::ChosenFacets {
-            ids: [facet_a.to_owned()].into_iter().collect(),
+            ids: [FACET_A.to_owned()].into_iter().collect(),
         },
     );
-    let scoped_stats =
-        crate::indexed_observation_stats_by_path(&root, &only_alpha, Some("20250706"))
-            .expect("scoped stats");
-    assert!(scoped_stats.contains_key(path_a));
-    assert!(!scoped_stats.contains_key(path_b));
+    let summary = |counts: [usize; 3], latest: &str, notes: &[&str]| {
+        let [note_count, dated_note_count, oversized_count] = counts;
+        crate::IndexedObservationSummary {
+            note_count,
+            dated_note_count,
+            latest_day: Some(latest.to_owned()),
+            cleaned_notes: notes.iter().map(|note| (*note).to_owned()).collect(),
+            oversized_count,
+        }
+    };
+    let undated = ["undated fact", "shared note"];
+    let early = [
+        "early note (observed: 20250701)",
+        "next note (observed: 2025-07-04)",
+    ];
+    let later = ["later note (observed: 20250710)"];
+    let alpha_cut = summary([8, 3, 1], "20250706", &[&undated[..], &early].concat());
+    let alpha_all = summary(
+        [10, 5, 2],
+        "20250712",
+        &[&undated[..], &early, &later].concat(),
+    );
+    let beta_cut = summary([1, 1, 0], "20250703", &["beta early (observed: 20250703)"]);
+    let beta_all = summary(
+        [2, 2, 0],
+        "20250720",
+        &[
+            "beta early (observed: 20250703)",
+            "beta later (observed: 20250720)",
+        ],
+    );
 
-    // Stats also work when path lookup is not ready (fallback path).
-    let writable = Connection::open(db_path(&root)).unwrap();
-    writable
-        .execute("UPDATE chunk_source_readiness SET ready = 0", [])
-        .unwrap();
-    assert!(!solstone_core_indexer_store::chunk_sources::path_lookup_ready(&writable));
+    for ready in [true, false] {
+        writable
+            .execute("UPDATE chunk_source_readiness SET ready = ?1", [ready])
+            .unwrap();
+        assert_eq!(
+            solstone_core_indexer_store::chunk_sources::path_lookup_ready(&writable),
+            ready
+        );
+        for (day_to, alpha, beta) in [
+            (Some("20250706"), &alpha_cut, &beta_cut),
+            (None, &alpha_all, &beta_all),
+        ] {
+            for (boundary, expected) in [
+                (&whole, vec![(PATH_A, alpha), (PATH_B, beta)]),
+                (&only_alpha, vec![(PATH_A, alpha)]),
+            ] {
+                let case = format!("ready {ready}, day_to {day_to:?}, {} paths", expected.len());
+                let summaries = crate::indexed_observation_summaries_by_path(
+                    &root, boundary, day_to, MAX_BYTES,
+                )
+                .unwrap();
+                assert_eq!(
+                    summaries
+                        .iter()
+                        .map(|(path, summary)| (path.as_str(), summary))
+                        .collect::<Vec<_>>(),
+                    expected,
+                    "{case}"
+                );
+                let stats =
+                    crate::indexed_observation_stats_by_path(&root, boundary, day_to).unwrap();
+                assert_eq!(
+                    stats.into_iter().collect::<Vec<_>>(),
+                    expected
+                        .into_iter()
+                        .map(|(path, summary)| (
+                            path.to_owned(),
+                            crate::IndexedObservationStats {
+                                note_count: summary.note_count,
+                                dated_note_count: summary.dated_note_count,
+                                latest_day: summary.latest_day.clone(),
+                            }
+                        ))
+                        .collect::<Vec<_>>(),
+                    "{case}"
+                );
+            }
+        }
+        // One file's ordered scan applies the same scope and cutoff.
+        let scan = |boundary: &ConnectionBoundary, path: &str, day_to: &str| {
+            crate::scan_indexed_observation_entries(&root, boundary, path, Some(day_to), MAX_BYTES)
+                .unwrap()
+        };
+        let alpha = scan(&only_alpha, PATH_A, "20250706");
+        assert!(alpha.oversized_skipped);
+        assert_eq!(alpha.latest_day.as_deref(), Some("20250706"));
+        assert_eq!(
+            alpha
+                .rows
+                .iter()
+                .map(|row| (row.idx, row.observed_day.as_deref()))
+                .collect::<Vec<_>>(),
+            [
+                (2, Some("20250701")),
+                (3, None),
+                (5, Some("20250704")),
+                (6, None),
+                (7, None),
+                (8, None),
+                (9, None),
+            ]
+        );
+        assert_eq!(alpha.rows[0].content, "- early note (observed: 20250701)");
+        // A note the cutoff leaves out isn't reported as skipped for its size.
+        assert!(!scan(&only_alpha, PATH_A, "20250705").oversized_skipped);
+        assert_eq!(scan(&whole, PATH_B, "20250706").rows.len(), 1);
+        assert_eq!(
+            scan(&only_alpha, PATH_B, "20250706"),
+            crate::IndexedObservationScan::default()
+        );
+    }
+
     drop(writable);
-    let fallback_stats =
-        crate::indexed_observation_stats_by_path(&root, &whole_entities, Some("20250706"))
-            .expect("fallback stats");
-    assert_eq!(fallback_stats, stats_cut);
+    fs::remove_dir_all(root).unwrap();
+}
 
+#[test]
+fn note_totals_are_empty_without_an_index_and_an_error_over_a_damaged_one() {
+    let whole = connection_boundary(&["Entities"], ConnectionScope::WholeJournal);
+    let read = |root: &Path| {
+        (
+            crate::indexed_observation_stats_by_path(root, &whole, None),
+            crate::indexed_observation_summaries_by_path(root, &whole, None, 4_096),
+        )
+    };
+
+    let absent = temp_root("notes-absent");
+    let (stats, summaries) = read(&absent);
+    assert!(stats.unwrap().is_empty());
+    assert!(summaries.unwrap().is_empty());
+    assert!(!absent.exists());
+
+    let (root, connection) = seeded_root("notes-empty");
+    drop(connection);
+    let (stats, summaries) = read(&root);
+    assert!(stats.unwrap().is_empty());
+    assert!(summaries.unwrap().is_empty());
+
+    fs::write(db_path(&root), [0x5a; 8_192]).unwrap();
+    let (stats, summaries) = read(&root);
+    assert!(stats.is_err());
+    assert!(summaries.is_err());
     fs::remove_dir_all(root).unwrap();
 }
 
@@ -6256,116 +6516,6 @@ fn excluded_days_leave_out_only_those_days_and_the_rank_test_matches_paging() {
     };
     assert!(page_one.iter().all(|hit| !ranks_after(hit)));
     assert!(page_two.iter().all(ranks_after));
-
-    fs::remove_dir_all(root).unwrap();
-}
-
-#[test]
-fn scan_and_summarize_indexed_observations_respect_boundary_and_day_to() {
-    const FACET_A: &str = "a1b2c3d4-e5f6-4a7b-8c9d-0e1f2a3b4c5d";
-    const FACET_B: &str = "b1b2c3d4-e5f6-4a7b-8c9d-0e1f2a3b4c5d";
-    let (root, conn) = seeded_root("obs-scan-summary");
-
-    let path_a = "facets/work/entities/alice/observations.jsonl";
-    let path_b = "facets/home/entities/alice/observations.jsonl";
-    let huge = format!("- {} (observed: 2025-05-03)", "x".repeat(500));
-
-    for (idx, text) in [
-        "- Early project note (observed: 2025-05-01)",
-        "- Shared dinner note (observed: 2025-05-02)",
-        huge.as_str(),
-        "- Undated reminder",
-        "- Future note (observed: 2025-06-10)",
-    ]
-    .into_iter()
-    .enumerate()
-    {
-        insert(&conn, text, path_a, "", "", "entities", "", idx as i64);
-    }
-    seed_classification(&conn, path_a, "entities", "facet_owned", &[FACET_A]);
-
-    insert(
-        &conn,
-        "- Shared dinner note (observed: 2025-05-02)",
-        path_b,
-        "",
-        "",
-        "entities",
-        "",
-        0,
-    );
-    insert(
-        &conn,
-        "- Home-only secret (observed: 2025-05-04)",
-        path_b,
-        "",
-        "",
-        "entities",
-        "",
-        1,
-    );
-    seed_classification(&conn, path_b, "entities", "facet_owned", &[FACET_B]);
-    finish_classification(&conn);
-    drop(conn);
-
-    let only_a = connection_boundary(
-        &["Entities"],
-        ConnectionScope::ChosenFacets {
-            ids: [FACET_A.to_owned()].into_iter().collect(),
-        },
-    );
-    let both = connection_boundary(&["Entities"], ConnectionScope::WholeJournal);
-
-    let scan =
-        crate::scan_indexed_observation_entries(&root, &only_a, path_a, Some("20250531"), 200)
-            .unwrap();
-    assert!(scan.oversized_skipped);
-    assert_eq!(scan.latest_day.as_deref(), Some("20250503"));
-    assert_eq!(scan.rows.len(), 3);
-    assert_eq!(scan.rows[0].idx, 0);
-    assert_eq!(scan.rows[0].observed_day.as_deref(), Some("20250501"));
-    assert_eq!(scan.rows[1].idx, 1);
-    assert_eq!(scan.rows[1].observed_day.as_deref(), Some("20250502"));
-    assert_eq!(scan.rows[2].idx, 3);
-    assert_eq!(scan.rows[2].observed_day, None);
-
-    // Ungranted facet path returns empty under only_a.
-    let denied_scan =
-        crate::scan_indexed_observation_entries(&root, &only_a, path_b, None, 200).unwrap();
-    assert!(denied_scan.rows.is_empty());
-    assert!(!denied_scan.oversized_skipped);
-
-    let summaries_a =
-        crate::indexed_observation_summaries_by_path(&root, &only_a, Some("20250531"), 200)
-            .unwrap();
-    assert!(summaries_a.contains_key(path_a));
-    assert!(!summaries_a.contains_key(path_b));
-    let sum_a = &summaries_a[path_a];
-    assert_eq!(sum_a.note_count, 4);
-    assert_eq!(sum_a.dated_note_count, 3);
-    assert_eq!(sum_a.latest_day.as_deref(), Some("20250503"));
-    assert_eq!(sum_a.oversized_count, 1);
-    assert!(
-        sum_a
-            .cleaned_notes
-            .contains("Shared dinner note (observed: 2025-05-02)")
-    );
-    assert!(sum_a.cleaned_notes.contains("Undated reminder"));
-    assert!(
-        !sum_a
-            .cleaned_notes
-            .contains("Future note (observed: 2025-06-10)")
-    );
-
-    let summaries_both =
-        crate::indexed_observation_summaries_by_path(&root, &both, Some("20250531"), 200).unwrap();
-    assert!(summaries_both.contains_key(path_a));
-    assert!(summaries_both.contains_key(path_b));
-    assert!(
-        summaries_both[path_b]
-            .cleaned_notes
-            .contains("Shared dinner note (observed: 2025-05-02)")
-    );
 
     fs::remove_dir_all(root).unwrap();
 }

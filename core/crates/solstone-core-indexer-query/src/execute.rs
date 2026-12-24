@@ -2896,20 +2896,6 @@ pub fn read_indexed_path_entries(
     Ok(IndexedPathEntries { entries, truncated })
 }
 
-/// The indexed observation entries of one entity notes file, in file order,
-/// inside a connection's boundary and optionally cut off at an inclusive
-/// `YYYYMMDD` day.
-pub struct IndexedObservationEntries {
-    pub entries: Vec<String>,
-    /// More qualifying entries exist than were returned, or a qualifying entry
-    /// was too large to return.
-    pub truncated: bool,
-    /// Latest parsed observation day (`YYYYMMDD`) across all admitted dated
-    /// entries on or before `day_to`, including entries beyond `max_entries` or
-    /// `max_entry_bytes`.
-    pub latest_day: Option<String>,
-}
-
 /// One admitted indexed entity observation row, preserving its chunk index and
 /// parsed observation day (`YYYYMMDD`, when dated).
 #[derive(Clone, Debug, Eq, PartialEq)]
@@ -2958,100 +2944,6 @@ pub struct IndexedObservationSummary {
     pub cleaned_notes: BTreeSet<String>,
     /// Admitted entries exceeding `max_entry_bytes` whose text was omitted.
     pub oversized_count: usize,
-}
-
-/// Read up to `max_entries` indexed observation entries of `path`, optionally
-/// omitting dated notes after `day_to` (`YYYYMMDD`, inclusive) before applying
-/// `max_entries` and `max_entry_bytes`.
-///
-/// Undated observation entries are kept; `latest_day` tracks the newest parsed
-/// observation day across all admitted dated entries on or before `day_to`.
-/// An absent or empty index returns no entries.
-pub fn read_indexed_observation_entries(
-    journal: &Path,
-    boundary: &ConnectionBoundary,
-    path: &str,
-    day_to: Option<&str>,
-    max_entries: usize,
-    max_entry_bytes: u64,
-) -> Result<IndexedObservationEntries, IndexAccessError> {
-    let query_boundary = QueryBoundary::Connection(boundary.clone());
-    let reader = match open_index_reader(journal, &query_boundary) {
-        Ok(reader) => reader,
-        Err(IndexAccessError::Absent { .. } | IndexAccessError::Empty { .. }) => {
-            return Ok(IndexedObservationEntries {
-                entries: Vec::new(),
-                truncated: false,
-                latest_day: None,
-            });
-        }
-        Err(error) => return Err(error),
-    };
-    let (rows_of_path, path_values) = rows_of_path(&reader, path);
-    let mut plan = SqlPlan {
-        where_clause: visible_rows(&rows_of_path),
-        params: Vec::new(),
-        has_live_match_expression: false,
-        key: None,
-    };
-    append_connection_prefilter(&mut plan, boundary, false);
-    let mut values = vec![Value::Integer(
-        i64::try_from(max_entry_bytes).unwrap_or(i64::MAX),
-    )];
-    values.extend(path_values);
-    values.extend(plan.params.into_iter().map(Value::Text));
-    let mut statement = reader
-        .connection
-        .prepare(&format!(
-            "SELECT CASE WHEN length(CAST(content AS BLOB)) <= ? THEN content ELSE NULL END, \
-             substr(rtrim(content, char(9, 10, 13, 32)), -48) \
-             FROM chunks WHERE {} ORDER BY idx",
-            plan.where_clause
-        ))
-        .map_err(|error| reader.classify(error))?;
-    let rows = statement
-        .query_map(params_from_iter(values.iter()), |row| {
-            Ok((
-                row.get::<_, Option<String>>(0)?,
-                row.get::<_, Option<String>>(1)?,
-            ))
-        })
-        .map_err(|error| reader.classify(error))?;
-    let mut entries = Vec::new();
-    let mut truncated = false;
-    let mut latest_day: Option<String> = None;
-    for row in rows {
-        let (maybe_content, tail) = row.map_err(|error| reader.classify(error))?;
-        let day_source = maybe_content
-            .as_deref()
-            .or(tail.as_deref())
-            .unwrap_or_default();
-        let obs_day = solstone_core_format::content::parse_indexed_observation_day(day_source);
-        if let (Some(cutoff), Some(note_day)) = (day_to, obs_day.as_deref())
-            && note_day > cutoff
-        {
-            continue;
-        }
-        if let Some(note_day) = obs_day
-            && latest_day
-                .as_deref()
-                .is_none_or(|current| note_day.as_str() > current)
-        {
-            latest_day = Some(note_day);
-        }
-        if entries.len() == max_entries {
-            truncated = true;
-        } else if let Some(content) = maybe_content {
-            entries.push(content);
-        } else {
-            truncated = true;
-        }
-    }
-    Ok(IndexedObservationEntries {
-        entries,
-        truncated,
-        latest_day,
-    })
 }
 
 /// Scan all admitted bounded observation rows of `path` in file (`idx`) order,
@@ -3154,78 +3046,18 @@ pub fn indexed_observation_stats_by_path(
     boundary: &ConnectionBoundary,
     day_to: Option<&str>,
 ) -> Result<BTreeMap<String, IndexedObservationStats>, IndexAccessError> {
-    let query_boundary = QueryBoundary::Connection(boundary.clone());
-    let reader = match open_index_reader(journal, &query_boundary) {
-        Ok(reader) => reader,
-        Err(IndexAccessError::Absent { .. } | IndexAccessError::Empty { .. }) => {
-            return Ok(BTreeMap::new());
-        }
-        Err(error) => return Err(error),
-    };
-    let obs_glob = solstone_core_format::content::observation_path_glob();
-    let (path_filter, mut values) =
-        if solstone_core_indexer_store::chunk_sources::path_lookup_ready(&reader.connection) {
-            (
-                "chunks.rowid IN (SELECT obs_s.rowid FROM chunk_classification AS obs_cc \
-                 JOIN chunk_sources AS obs_s ON obs_s.path = obs_cc.path \
-                 WHERE obs_cc.eligible = 1 AND obs_cc.unclassified = 0 \
-                 AND obs_cc.category = 'entities' \
-                 AND obs_cc.path GLOB ?) \
-                 AND chunks.path GLOB ?",
-                vec![
-                    Value::Text(obs_glob.to_owned()),
-                    Value::Text(obs_glob.to_owned()),
-                ],
-            )
-        } else {
-            ("chunks.path GLOB ?", vec![Value::Text(obs_glob.to_owned())])
-        };
-    let mut plan = SqlPlan {
-        where_clause: visible_rows(path_filter),
-        params: Vec::new(),
-        has_live_match_expression: false,
-        key: None,
-    };
-    append_connection_prefilter(&mut plan, boundary, false);
-    values.extend(plan.params.into_iter().map(Value::Text));
-    let mut statement = reader
-        .connection
-        .prepare(&format!(
-            "SELECT chunks.path, substr(rtrim(chunks.content, char(9, 10, 13, 32)), -48) \
-             FROM chunks WHERE {}",
-            plan.where_clause
-        ))
-        .map_err(|error| reader.classify(error))?;
-    let rows = statement
-        .query_map(params_from_iter(values.iter()), |row| {
-            Ok((row.get::<_, String>(0)?, row.get::<_, Option<String>>(1)?))
+    let summaries = observation_summaries(journal, boundary, day_to, None)?;
+    Ok(summaries
+        .into_iter()
+        .map(|(path, summary)| {
+            let stats = IndexedObservationStats {
+                note_count: summary.note_count,
+                dated_note_count: summary.dated_note_count,
+                latest_day: summary.latest_day,
+            };
+            (path, stats)
         })
-        .map_err(|error| reader.classify(error))?;
-    let mut stats: BTreeMap<String, IndexedObservationStats> = BTreeMap::new();
-    for row in rows {
-        let (path, tail) = row.map_err(|error| reader.classify(error))?;
-        let obs_day = solstone_core_format::content::parse_indexed_observation_day(
-            tail.as_deref().unwrap_or_default(),
-        );
-        if let (Some(cutoff), Some(note_day)) = (day_to, obs_day.as_deref())
-            && note_day > cutoff
-        {
-            continue;
-        }
-        let entry = stats.entry(path).or_default();
-        entry.note_count += 1;
-        if let Some(note_day) = obs_day {
-            entry.dated_note_count += 1;
-            if entry
-                .latest_day
-                .as_deref()
-                .is_none_or(|current| note_day.as_str() > current)
-            {
-                entry.latest_day = Some(note_day);
-            }
-        }
-    }
-    Ok(stats)
+        .collect())
 }
 
 /// Summarize admitted indexed entity observation files under `boundary` with
@@ -3239,6 +3071,21 @@ pub fn indexed_observation_summaries_by_path(
     boundary: &ConnectionBoundary,
     day_to: Option<&str>,
     max_entry_bytes: u64,
+) -> Result<BTreeMap<String, IndexedObservationSummary>, IndexAccessError> {
+    observation_summaries(journal, boundary, day_to, Some(max_entry_bytes))
+}
+
+/// The one selection behind both per-path readers: which notes a connection
+/// may count, up to which day.
+///
+/// Without `max_entry_bytes` SQLite returns only each note's last 48
+/// characters, enough for its day, and the summaries carry no text and no
+/// oversized count.
+fn observation_summaries(
+    journal: &Path,
+    boundary: &ConnectionBoundary,
+    day_to: Option<&str>,
+    max_entry_bytes: Option<u64>,
 ) -> Result<BTreeMap<String, IndexedObservationSummary>, IndexAccessError> {
     let query_boundary = QueryBoundary::Connection(boundary.clone());
     let reader = match open_index_reader(journal, &query_boundary) {
@@ -3273,16 +3120,19 @@ pub fn indexed_observation_summaries_by_path(
         key: None,
     };
     append_connection_prefilter(&mut plan, boundary, false);
-    let mut values = vec![Value::Integer(
-        i64::try_from(max_entry_bytes).unwrap_or(i64::MAX),
-    )];
+    let (body, mut values) = match max_entry_bytes {
+        Some(bytes) => (
+            "CASE WHEN length(CAST(chunks.content AS BLOB)) <= ? THEN chunks.content ELSE NULL END",
+            vec![Value::Integer(i64::try_from(bytes).unwrap_or(i64::MAX))],
+        ),
+        None => ("NULL", Vec::new()),
+    };
     values.extend(path_values);
     values.extend(plan.params.into_iter().map(Value::Text));
     let mut statement = reader
         .connection
         .prepare(&format!(
-            "SELECT chunks.path, \
-             CASE WHEN length(CAST(chunks.content AS BLOB)) <= ? THEN chunks.content ELSE NULL END, \
+            "SELECT chunks.path, {body}, \
              substr(rtrim(chunks.content, char(9, 10, 13, 32)), -48) \
              FROM chunks WHERE {}",
             plan.where_clause
@@ -3327,7 +3177,7 @@ pub fn indexed_observation_summaries_by_path(
             if !cleaned.is_empty() {
                 entry.cleaned_notes.insert(cleaned.to_owned());
             }
-        } else {
+        } else if max_entry_bytes.is_some() {
             entry.oversized_count += 1;
         }
     }
@@ -3369,6 +3219,38 @@ pub fn indexed_path_has_later_chunk(
         .optional()
         .map_err(|error| reader.classify(error))?;
     Ok(found.is_some())
+}
+
+/// Decode the columns every hit query selects first: `content, path, day,
+/// facet, agent, stream, idx`, the score, the row id, then
+/// [`QueryConnection::hit_projection`]'s five. Text the row doesn't have reads
+/// as empty. The caller adds a display stamp or match spans when its query
+/// selects them.
+fn hit_from_row(row: &rusqlite::Row<'_>) -> rusqlite::Result<SearchHit> {
+    let path: String = row.get(1)?;
+    let idx: i64 = row.get(6)?;
+    let text_or_empty = |column| -> rusqlite::Result<String> {
+        Ok(row.get::<_, Option<String>>(column)?.unwrap_or_default())
+    };
+    Ok(SearchHit {
+        display_stamp: None,
+        match_spans: Vec::new(),
+        row_id: row.get(8)?,
+        id: format!("{path}:{idx}"),
+        text: row.get(0)?,
+        metadata: SearchMetadata {
+            day: text_or_empty(2)?,
+            facet: text_or_empty(3)?,
+            agent: text_or_empty(4)?,
+            stream: text_or_empty(5)?,
+            path,
+            idx,
+            group_offset_ms: row.get(9)?,
+            source_digest: row.get(10)?,
+            calendar: CalendarHit::from_columns(row.get(11)?, row.get(12)?, row.get(13)?),
+        },
+        score: row.get(7)?,
+    })
 }
 
 impl QueryConnection {
@@ -4837,40 +4719,7 @@ impl QueryConnection {
             .prepare(sql)
             .map_err(|error| self.classify(error))?;
         let rows = statement
-            .query_map(params_from_iter(values.iter()), |row| {
-                let content: String = row.get(0)?;
-                let path: String = row.get(1)?;
-                let day: Option<String> = row.get(2)?;
-                let facet: Option<String> = row.get(3)?;
-                let agent: Option<String> = row.get(4)?;
-                let stream: Option<String> = row.get(5)?;
-                let idx: i64 = row.get(6)?;
-                let score: f64 = row.get(7)?;
-                let row_id: i64 = row.get(8)?;
-                let group_offset_ms: Option<i64> = row.get(9)?;
-                let source_digest: Option<String> = row.get(10)?;
-                let calendar = CalendarHit::from_columns(row.get(11)?, row.get(12)?, row.get(13)?);
-                let agent = agent.unwrap_or_default();
-                Ok(SearchHit {
-                    display_stamp: None,
-                    match_spans: Vec::new(),
-                    row_id,
-                    id: format!("{path}:{idx}"),
-                    text: content,
-                    metadata: SearchMetadata {
-                        day: day.unwrap_or_default(),
-                        facet: facet.unwrap_or_default(),
-                        agent: agent.clone(),
-                        stream: stream.unwrap_or_default(),
-                        path,
-                        idx,
-                        group_offset_ms,
-                        source_digest,
-                        calendar,
-                    },
-                    score,
-                })
-            })
+            .query_map(params_from_iter(values.iter()), hit_from_row)
             .map_err(|error| self.classify(error))?
             .collect::<Result<Vec<_>, _>>()
             .map_err(|error| self.classify(error))?;
@@ -4888,17 +4737,7 @@ impl QueryConnection {
         if days.is_empty() {
             return Ok(Vec::new());
         }
-        #[cfg(any(test, feature = "test-hooks"))]
-        {
-            if self.injected_fetch_failure {
-                self.injected_fetch_failure = false;
-                return Err(IndexAccessError::Unreadable {
-                    path: self.path.clone(),
-                    detail: "injected fetch failure".to_string(),
-                });
-            }
-            self.fetch_hits_calls += 1;
-        }
+        self.fetch_hook()?;
         if per_day_limit == 0 {
             return Ok(days.iter().map(|day| (day.clone(), Vec::new())).collect());
         }
@@ -4962,45 +4801,15 @@ impl QueryConnection {
 
         let rows = statement
             .query_map(params_from_iter(values.iter()), |row| {
-                let content: String = row.get(0)?;
-                let path: String = row.get(1)?;
-                let day: Option<String> = row.get(2)?;
-                let facet: Option<String> = row.get(3)?;
-                let agent: Option<String> = row.get(4)?;
-                let stream: Option<String> = row.get(5)?;
-                let idx: i64 = row.get(6)?;
-                let score: f64 = row.get(7)?;
-                let row_id: i64 = row.get(8)?;
-                let group_offset_ms: Option<i64> = row.get(9)?;
-                let source_digest: Option<String> = row.get(10)?;
-                let calendar = CalendarHit::from_columns(row.get(11)?, row.get(12)?, row.get(13)?);
-                let agent = agent.unwrap_or_default();
+                let mut hit = hit_from_row(row)?;
                 let marked: Option<String> = row.get(14)?;
+                hit.display_stamp = row.get(15)?;
                 let projected: bool = row.get(16)?;
-                let match_spans = marked.map_or_else(Vec::new, |marked| {
-                    solstone_core_indexer_store::word_search::passage_spans(
-                        &content, &marked, projected,
-                    )
-                });
-                let hit = SearchHit {
-                    display_stamp: row.get(15)?,
-                    match_spans,
-                    row_id,
-                    id: format!("{path}:{idx}"),
-                    text: content,
-                    metadata: SearchMetadata {
-                        day: day.unwrap_or_default(),
-                        facet: facet.unwrap_or_default(),
-                        agent: agent.clone(),
-                        stream: stream.unwrap_or_default(),
-                        path,
-                        idx,
-                        group_offset_ms,
-                        source_digest,
-                        calendar,
-                    },
-                    score,
-                };
+                if let Some(marked) = marked {
+                    hit.match_spans = solstone_core_indexer_store::word_search::passage_spans(
+                        &hit.text, &marked, projected,
+                    );
+                }
                 Ok((hit, projected))
             })
             .map_err(|error| self.classify(error))?;
