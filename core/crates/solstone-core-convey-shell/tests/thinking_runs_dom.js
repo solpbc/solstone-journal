@@ -263,6 +263,8 @@ async function main() {
     runContextFromRecord,
     renderThinkingRunList,
     renderThinkingRunLog,
+    renderThinkingRunOutcome,
+    thinkingRunWords,
     byoKeyCheckResult,
     renderThinkingUpdatedDays,
     loadThinkingRuns,
@@ -411,13 +413,13 @@ async function main() {
   make('thinkingRunsDetailHeading');
   make('thinkingRunsDetailRead');
   make('thinkingRunsDetailAll');
-  const detailIds = make('thinkingRunsDetailIds');
-  detailIds.hidden = true;
-  make('thinkingRunsDetailIdsText');
+  const words = make('thinkingRunsWords');
+  words.hidden = true;
   make('thinkingRunsDetailFacts');
-  const noOutput = make('thinkingRunsNoOutput');
-  noOutput.hidden = true;
-  noOutput.textContent = "this run doesn't have a saved output.";
+  const technical = make('thinkingRunsTechnical');
+  technical.hidden = true;
+  const detailIds = make('thinkingRunsDetailIdsText');
+  detailIds.hidden = true;
   make('thinkingRunsPrompt');
   const detailTabs = make('thinkingRunsDetailTabs');
   const logTab = make('thinkingRunsLogTab');
@@ -880,12 +882,16 @@ async function main() {
   }
   const logPanel = nodes.get('thinkingRunsLogPanel');
   const error = 'generate: the model reached its output ceiling before its JSON answer was complete';
-  thinking.renderThinkingRunLog({failed: true, events: [{}, {}, {event: 'error', error}]});
-  const technical = oneByTag(logPanel, 'details');
-  assert.ok(oneByTag(logPanel, 'p').textContent);
-  assert.ok(!technical.open && oneByTag(byTag(technical, 'div')[0], 'p').textContent.includes('2'));
-  assert.ok(oneByTag(byTag(technical, 'div')[1], 'p').textContent.includes(error));
-  thinking.renderThinkingRunLog({failed: true, events: [{event: 'error', error: 'invalid JSON'}]});
+  const cutShort = {failed: true, events: [{}, {}, {event: 'error', error}]};
+  thinking.renderThinkingRunOutcome(cutShort);
+  thinking.renderThinkingRunLog(cutShort);
+  assert.ok(words.children[0].textContent && !technical.open, 'an answer cut short says so and keeps its log folded');
+  assert.ok(logPanel.children[0].children[0].textContent.includes('2'));
+  assert.ok(logPanel.children[1].children[0].textContent.includes(error));
+  const broken = {failed: true, events: [{event: 'error', error: 'invalid JSON'}]};
+  thinking.renderThinkingRunOutcome(broken);
+  thinking.renderThinkingRunLog(broken);
+  assert.ok(technical.open && words.hidden, 'a failure only the log explains opens the log');
   assert.ok(logPanel.children[0].children[0].textContent.includes('invalid JSON'));
   thinking.renderThinkingRunLog({events: []});
   assert.ok(logPanel.children[0].textContent);
@@ -1073,7 +1079,8 @@ async function main() {
   runFailure.reject(new Error('run failure'));
   await settle();
   await settle();
-  assert.strictEqual(nodes.get('thinkingRunsLogPanel').children[0].textContent, "couldn't load that run", 'run failure remains inside detail context');
+  assert.strictEqual(words.children[0].textContent, "couldn't load that run", 'run failure remains inside detail context');
+  assert.strictEqual(technical.hidden, true, 'a run that never loaded has no details to open');
 
   const noOutputDay = deferred();
   dayResponses.push(noOutputDay.promise);
@@ -1082,11 +1089,13 @@ async function main() {
   thinking.routeThinkingHash('history');
   await settle();
   await settle();
-  assert.strictEqual(noOutput.hidden, false, 'completed run without output explains the missing output');
-  assert.strictEqual(noOutput.textContent, "this run doesn't have a saved output.");
+  assert.strictEqual(words.hidden, true, 'a run that wrote nothing shows no words');
+  assert.strictEqual(outputTab.hidden, true, 'and has no stored text to open');
+  assert.strictEqual(technical.hidden, false, 'its log is still there');
+  assert.strictEqual(technical.open, false);
   noOutputDay.resolve({uses: [], facets: []});
   await settle();
-  assert.strictEqual(noOutput.hidden, false, 'late day render preserves the selected no-output state');
+  assert.strictEqual(words.hidden, true, 'a late day render changes nothing about the run');
 
   const deepDay = deferred();
   dayResponses.push(deepDay.promise);
@@ -1095,7 +1104,6 @@ async function main() {
   const deepDayRequests = requests.filter((url) => url.startsWith('/app/thinking/api/talents/20260109')).length;
   window.location.hash = '#runs/20260109/talent/with-output';
   thinking.routeThinkingHash('history');
-  assert.strictEqual(noOutput.hidden, true, 'a subsequent run load clears an earlier no-output notice');
   await settle();
   assert.strictEqual(
     requests.filter((url) => url.startsWith('/app/thinking/api/talents/20260109')).length,
@@ -1105,11 +1113,11 @@ async function main() {
   deepDay.resolve({uses: [], facets: []});
   await settle();
   assert.strictEqual(outputTab.hidden, false, 'run output tab becomes visible after binding');
-  assert.strictEqual(noOutput.hidden, true, 'a rendered output hides the no-output notice');
+  assert.strictEqual(words.innerHTML, 'localized output', 'a saved document is shown at once, in the journal language');
+  assert.strictEqual(technical.open, false, 'and its details stay folded');
   outputTab.emit('click');
   await settle();
-  assert.strictEqual(nodes.get('thinkingRunsOutputPanel').children[0].innerHTML, 'localized output', 'the document presents localized journal text');
-  assert.strictEqual(oneByTag(oneByTag(nodes.get('thinkingRunsOutputPanel'), 'details'), 'pre').textContent, 'saved output', 'newly visible output tab activates its panel');
+  assert.strictEqual(oneByTag(nodes.get('thinkingRunsOutputPanel'), 'pre').textContent, 'saved output', 'the stored text is under its own tab');
   outputTab.emit('keydown', {key: 'ArrowLeft'});
   assert.strictEqual(logTab.attributes['aria-selected'], 'true', 'detail tabs rove after output becomes visible');
 
@@ -1118,7 +1126,7 @@ async function main() {
   assert.strictEqual(thinking.state.runsDetail, null, 'day-only route clears the selected run');
   assert.strictEqual(nodes.get('thinkingRunsDetail').hidden, true, 'day-only route hides prior run detail');
   assert.strictEqual(outputTab.hidden, true, 'day-only route hides prior output tab');
-  assert.strictEqual(noOutput.hidden, true, 'day-only route hides prior no-output notice');
+  assert.strictEqual(words.hidden, true, 'day-only route hides the prior run words');
 
   runResponses.push(Promise.resolve({id: 'same-run', day: '20260113', name: 'talent-a', output_file: 'same.txt', events: []}));
   window.location.hash = '#runs/20260113/talent-a/same-run';
@@ -1138,7 +1146,7 @@ async function main() {
   assert.strictEqual(thinking.state.runsDetail, null, 'talent-only route clears the selected run');
   assert.strictEqual(nodes.get('thinkingRunsDetail').hidden, true, 'talent-only route hides prior run detail');
   assert.strictEqual(outputTab.hidden, true, 'talent-only route hides prior output tab');
-  assert.strictEqual(noOutput.hidden, true, 'talent-only route hides prior no-output notice');
+  assert.strictEqual(words.hidden, true, 'talent-only route hides the prior run words');
 
   window.location.hash = '#runs/20260113/talent-a/same-run';
   thinking.routeThinkingHash('history');
@@ -1199,8 +1207,8 @@ async function main() {
   thinking.routeThinkingHash('history');
   await settle();
   await settle();
-  assert.strictEqual(nodes.get('thinkingRunsLogPanel').children[0].textContent, 'this run is still in progress.', 'active run renders progress instead of an empty detail');
-  assert.strictEqual(nodes.get('thinkingRunsLogPanel').children[1].textContent, 'check back soon.');
+  assert.strictEqual(words.children[0].textContent, 'this run is still in progress.', 'active run renders progress instead of an empty detail');
+  assert.strictEqual(words.children[1].textContent, 'check back soon.');
   assert.strictEqual(thinking.state.runsCache.run.has('run:en-US:active'), false, 'active response is not cached as a completed run');
   assert.strictEqual(thinking.state.runsDetail, null, 'active run clears the prior completed-run selection');
   nodes.get('thinkingRunsPrompt').emit('click');
@@ -1233,13 +1241,11 @@ async function main() {
   window.location.hash = '#runs/20260103/talent/failing-run';
   thinking.routeThinkingHash('history');
   assert.strictEqual(outputTab.hidden, true, 'subsequent run load hides the prior output tab');
-  assert.strictEqual(noOutput.hidden, true, 'subsequent run load hides the prior no-output notice');
   runLoadFailure.reject(new Error('run load failure'));
   await settle();
   await settle();
-  assert.strictEqual(nodes.get('thinkingRunsLogPanel').children[0].textContent, "couldn't load that run", 'failed run does not restore prior run details');
+  assert.strictEqual(words.children[0].textContent, "couldn't load that run", 'failed run does not restore prior run details');
   assert.strictEqual(outputTab.hidden, true, 'failed run leaves no prior output tab');
-  assert.strictEqual(noOutput.hidden, true, 'failed run leaves no no-output notice');
 
   const first = deferred();
   const second = deferred();
@@ -1750,9 +1756,9 @@ async function main() {
   await settle();
   await settle();
   assert.strictEqual(
-    nodes.get('thinkingRunsLogPanel').children[0].children[0].textContent,
-    'no detail was recorded for this step (×2)',
-    "a completed run's empty step is not reported as a failure",
+    nodes.get('thinkingRunsLogPanel').children[0].textContent,
+    'this run left no log',
+    "a completed run's empty steps say nothing of their own",
   );
   assert.strictEqual(nodes.get('thinkingRunsDetailHeading').textContent, 'entity detection', 'the run detail heading reads a label');
   assert.strictEqual(
@@ -1760,7 +1766,51 @@ async function main() {
     'entities:detection \u00b7 local \u00b7 local/qwen3.5-4b',
     'the exact run ids stay in the disclosure',
   );
-  assert.strictEqual(detailIds.hidden, false, 'the exact-ids disclosure is present for a selected run');
+  assert.strictEqual(detailIds.hidden, false, 'the exact ids are there for a selected run');
+
+  // A run whose answer was never filed still kept the words it wrote.
+  const wrote = {
+    id: 'wrote-words', day: '20260204', name: 'pulse', status: 'completed', failed: false,
+    events: [{event: 'start'}, {event: 'finish', output: JSON.stringify({
+      full_details: 'The garden plan is settled.', needs_you: ['Order the seeds', ' '], one_sentence: 'A quiet morning.',
+      title: 'Garden day', confidence: 0.9, picks: [{id: 'a1'}],
+    })}],
+  };
+  runResponses.push(Promise.resolve(wrote));
+  window.location.hash = '#runs/20260204/pulse/wrote-words';
+  thinking.routeThinkingHash('history');
+  await settle();
+  await settle();
+  assert.strictEqual(words.hidden, false, 'the words are shown');
+  assert.strictEqual(technical.open, false, 'with the rest folded');
+  const order = ['Garden day', 'A quiet morning.', 'The garden plan is settled.', 'Order the seeds'].map((part) => words.innerHTML.indexOf(part));
+  assert.ok(order.every((at, index) => at > (index ? order[index - 1] : -1)), 'in reading order');
+  assert.ok(!/confidence|a1/.test(words.innerHTML), 'without the scores and ids');
+  assert.ok(oneByTag(nodes.get('thinkingRunsOutputPanel'), 'pre').textContent.includes('confidence'), 'which stay in the stored text');
+  technical.open = true;
+  thinking.routeThinkingHash('history');
+  await settle();
+  assert.strictEqual(technical.open, true, 'the same run drawn again keeps the details open');
+  for (const [stored, shown] of [
+    ['', ''], ['plain words', 'plain words'], ['[a note](/x) and more', '[a note](/x) and more'],
+    ['{"title":"cut sho', ''], ['[{"id":1}]', ''], ['{"decisions":[]}', ''],
+  ]) assert.strictEqual(thinking.thinkingRunWords(stored), shown);
+
+  // A saved text that arrives after another run opened belongs to neither.
+  const lateOutput = deferred();
+  outputResponses.push(lateOutput.promise);
+  runResponses.push(Promise.resolve({id: 'slow-text', day: '20260204', name: 'talent', output_file: 'slow.md', events: []}));
+  window.location.hash = '#runs/20260204/talent/slow-text';
+  thinking.routeThinkingHash('history');
+  await settle();
+  await settle();
+  window.location.hash = '#runs/20260204/pulse/wrote-words';
+  thinking.routeThinkingHash('history');
+  await settle();
+  lateOutput.resolve({format: 'md', content: 'late text'});
+  await settle();
+  await settle();
+  assert.ok(words.innerHTML.includes('Garden day') && !words.innerHTML.includes('late text'), 'the open run keeps its own words');
 
   runResponses.push(Promise.resolve({
     id: 'broken-run', day: '20260204', name: 'talent', status: 'failed', failed: true,

@@ -2631,7 +2631,6 @@ window.SolViews.register('thinking', (() => {
     if (!host) return;
     host.replaceChildren();
     $('thinkingRunsDetail').hidden = !route.useId;
-    if (!route.useId) $('thinkingRunsNoOutput').hidden = true;
     renderThinkingRunsSummary(matchingRuns);
     const controls = document.createElement('div');
     controls.className = 'thinking-runs-filters';
@@ -2988,9 +2987,7 @@ window.SolViews.register('thinking', (() => {
     if (run.status === 'running') {
       const progress = document.createElement('p');
       progress.textContent = window.JournalI18n.render('journal.window.thinking.visible.text.this.run.is.still.in.progress');
-      const check = document.createElement('p');
-      check.textContent = window.JournalI18n.render('journal.window.thinking.visible.text.check.back.soon');
-      panel.append(progress, check);
+      panel.append(progress);
       return;
     }
     const events = Array.isArray(run.events) ? run.events : [];
@@ -3000,30 +2997,11 @@ window.SolViews.register('thinking', (() => {
       panel.appendChild(empty);
       return;
     }
-    // Match only the generate wire's incomplete structured answer. Keep the
-    // original sequence, including repeat counts and the complete error.
-    let log = panel;
-    const lastError = events.findLast(event => event.event === 'error' || event.event === 'finish')?.error;
-    if (run.failed && typeof lastError === 'string'
-        && lastError.endsWith('the model reached its output ceiling before its JSON answer was complete')) {
-      const reason = document.createElement('p');
-      reason.textContent = window.JournalI18n.render('journal.window.thinking.runs.answer.truncated');
-      log = document.createElement('details');
-      log.className = 'thinking-runs-ids';
-      const trigger = document.createElement('summary');
-      trigger.textContent = window.JournalI18n.render('journal.window.shell.technical.details');
-      log.appendChild(trigger);
-      panel.append(reason, log);
-    }
-    // The run-level outcome is run.status; a step with no recorded detail only
-    // means "nothing was written for this step", never that the run failed.
+    // A finished run's step with nothing recorded has nothing to say: only a
+    // run that stopped says which step it stopped at. Identical notes in a row
+    // are one line that says how many steps it stands for.
     const runFinished = run.failed !== true && run.status === 'completed';
-    // G2-38: two adjacent steps with nothing recorded produced two identical
-    // "no detail was recorded for this step" lines. Collapse a run of
-    // identical empty markers into the one line that already said it.
     let lastEmptyNote = null;
-    // B40: the collapsed line has to say how many steps it stands for, or N
-    // identical steps read as one.
     let lastEmptyNoteElement = null;
     let lastEmptyNoteCount = 0;
     events.forEach((event) => {
@@ -3036,9 +3014,10 @@ window.SolViews.register('thinking', (() => {
         item.appendChild(fact);
       });
       if (!item.children.length) {
-        const noteText = runFinished
-          ? window.JournalI18n.render('journal.window.thinking.window.explanation.no.detail.was.recorded.for.this')
-          : (event.event === 'tool_start' ? window.JournalI18n.render('journal.window.thinking.window.explanation.tool.call.did.not.complete') : window.JournalI18n.render('journal.window.thinking.window.state.text.did.not.complete'));
+        if (runFinished) return;
+        const noteText = event.event === 'tool_start'
+          ? window.JournalI18n.render('journal.window.thinking.window.explanation.tool.call.did.not.complete')
+          : window.JournalI18n.render('journal.window.thinking.window.state.text.did.not.complete');
         if (noteText === lastEmptyNote) {
           lastEmptyNoteCount += 1;
           if (lastEmptyNoteElement) {
@@ -3057,8 +3036,86 @@ window.SolViews.register('thinking', (() => {
         lastEmptyNoteElement = null;
         lastEmptyNoteCount = 0;
       }
-      log.appendChild(item);
+      panel.appendChild(item);
     });
+    if (!panel.children.length) {
+      const empty = document.createElement('p');
+      empty.textContent = window.JournalI18n.render('journal.window.thinking.tooltip.this.run.left.no.log');
+      panel.appendChild(empty);
+    }
+  }
+
+  // A structured answer's own words, in reading order. The rest of it, such as
+  // scores and the ids it chose, stays in the stored text.
+  const RUN_WORD_FIELDS = ['title', 'one_sentence', 'summary', 'activity_summary', 'narrative', 'body', 'full_details', 'yesterday', 'needs_you', 'needs_attention'];
+  const RUN_WORD_HEADINGS = {
+    yesterday: 'journal.window.date.yesterday',
+    needs_you: 'journal.window.thinking.copy.needs.attention',
+    needs_attention: 'journal.window.thinking.copy.needs.attention',
+  };
+
+  function thinkingRunWords(stored) {
+    const raw = String(stored || '').trim();
+    if (!/^[[{]/.test(raw)) return raw;
+    let answer;
+    try {
+      answer = JSON.parse(raw);
+    } catch {
+      return raw.startsWith('{') ? '' : raw;
+    }
+    return RUN_WORD_FIELDS.flatMap((field) => {
+      const value = answer?.[field];
+      const text = typeof value === 'string' ? value.trim() : '';
+      if (text) return [field === 'title' ? `### ${text}` : text];
+      const lines = Array.isArray(value) && RUN_WORD_HEADINGS[field]
+        ? value.map((line) => String((typeof line === 'string' ? line : line?.text) || '').trim()).filter(Boolean)
+        : [];
+      return lines.length ? [`#### ${window.JournalI18n.render(RUN_WORD_HEADINGS[field])}`, lines.map((line) => `- ${line}`).join('\n')] : [];
+    }).join('\n\n');
+  }
+
+  function showThinkingRunWords(markdown) {
+    const words = $('thinkingRunsWords');
+    if (!words) return;
+    words.replaceChildren();
+    if (markdown) words.innerHTML = window.AppServices.renderMarkdown(markdown);
+    words.hidden = !markdown;
+  }
+
+  // What the page says about a run in place of its words.
+  function showThinkingRunNotes(...keys) {
+    const words = $('thinkingRunsWords');
+    if (!words) return;
+    words.replaceChildren(...keys.map((key) => {
+      const note = document.createElement('p');
+      note.textContent = window.JournalI18n.render(key);
+      return note;
+    }));
+    words.hidden = false;
+  }
+
+  // The words a run wrote, or why there are none yet. A run that failed for a
+  // reason only its log gives opens the log.
+  function renderThinkingRunOutcome(run) {
+    const events = Array.isArray(run.events) ? run.events : [];
+    const last = events.findLast((event) => event.event === 'error' || event.event === 'finish');
+    const written = typeof last?.output === 'string' ? last.output : '';
+    const truncated = run.failed === true && typeof last?.error === 'string'
+      && last.error.endsWith('the model reached its output ceiling before its JSON answer was complete');
+    const technical = $('thinkingRunsTechnical');
+    technical.hidden = false;
+    technical.open = run.failed === true && !truncated;
+    $('thinkingRunsOutputTab').hidden = !run.output_file && !written;
+    renderThinkingStoredText(written);
+    if (run.status === 'running') {
+      showThinkingRunNotes('journal.window.thinking.visible.text.this.run.is.still.in.progress', 'journal.window.thinking.visible.text.check.back.soon');
+    } else if (truncated) {
+      showThinkingRunNotes('journal.window.thinking.runs.answer.truncated');
+    } else if (run.output_file) {
+      loadThinkingOutput();
+    } else {
+      showThinkingRunWords(thinkingRunWords(written));
+    }
   }
 
   // What the run read, in the counts its writer stored. Most kinds of run
@@ -3092,6 +3149,8 @@ window.SolViews.register('thinking', (() => {
   }
 
   function renderThinkingRunDetail(run, route) {
+    // The same run drawn again keeps what the owner opened.
+    const again = state.runsDetail === run;
     state.runsDetail = run;
     const detail = $('thinkingRunsDetail');
     if (detail) detail.hidden = false;
@@ -3099,15 +3158,14 @@ window.SolViews.register('thinking', (() => {
     renderThinkingRunRead(run);
     const exact = [run.name || route.talent, run.provider, run.model].filter(Boolean).join(' · ');
     setText('thinkingRunsDetailIdsText', exact);
-    setHidden('thinkingRunsDetailIds', !exact);
+    setHidden('thinkingRunsDetailIdsText', !exact);
     const facts = $('thinkingRunsDetailFacts');
     if (facts) {
       facts.replaceChildren();
       appendThinkingRunFacts(facts, run);
     }
-    const output = $('thinkingRunsOutputTab');
-    if (output) output.hidden = !run.output_file;
-    $('thinkingRunsNoOutput').hidden = !!run.output_file;
+    if (again) return;
+    renderThinkingRunOutcome(run);
     renderThinkingRunLog(run);
     activateThinkingRunDetailTab('thinkingRunsLogTab', 'history');
   }
@@ -3116,32 +3174,24 @@ window.SolViews.register('thinking', (() => {
     state.runsDetail = null;
     $('thinkingRunsDetail').hidden = true;
     renderThinkingRunRead(null);
-    setHidden('thinkingRunsDetailIds', true);
+    showThinkingRunWords('');
+    $('thinkingRunsTechnical').hidden = true;
     $('thinkingRunsDetailFacts')?.replaceChildren();
     $('thinkingRunsOutputTab').hidden = true;
-    $('thinkingRunsNoOutput').hidden = true;
     $('thinkingRunsOutputPanel')?.replaceChildren();
   }
 
   function renderThinkingRunFailure() {
-    const panel = $('thinkingRunsLogPanel');
-    if (!panel) return;
-    panel.replaceChildren();
-    const message = document.createElement('p');
-    message.textContent = window.JournalI18n.render('journal.window.thinking.visible.text.couldn.t.load.that.run');
-    panel.appendChild(message);
+    showThinkingRunNotes('journal.window.thinking.visible.text.couldn.t.load.that.run');
   }
 
   function renderThinkingRunPending(route) {
     const detail = $('thinkingRunsDetail');
     if (detail) detail.hidden = false;
     setText('thinkingRunsDetailHeading', talentLabel(route.talent));
-    setHidden('thinkingRunsDetailIds', true);
+    $('thinkingRunsTechnical').hidden = true;
     $('thinkingRunsDetailFacts')?.replaceChildren();
-    $('thinkingRunsOutputTab').hidden = true;
-    $('thinkingRunsNoOutput').hidden = true;
-    renderThinkingRunLog({status: 'running'});
-    activateThinkingRunDetailTab('thinkingRunsLogTab', 'history');
+    showThinkingRunNotes('journal.window.thinking.visible.text.this.run.is.still.in.progress', 'journal.window.thinking.visible.text.check.back.soon');
   }
 
   function loadThinkingRun(route) {
@@ -3166,9 +3216,8 @@ window.SolViews.register('thinking', (() => {
     const detail = $('thinkingRunsDetail');
     if (detail) detail.hidden = false;
     setText('thinkingRunsDetailHeading', talentLabel(route.talent));
-    setHidden('thinkingRunsDetailIds', true);
-    const panel = $('thinkingRunsLogPanel');
-    if (panel) panel.textContent = window.JournalI18n.render('journal.window.thinking.visible.text.loading.run.details');
+    $('thinkingRunsTechnical').hidden = true;
+    showThinkingRunNotes('journal.window.thinking.visible.text.loading.run.details');
     loadThinkingRequest(
       'run',
       key,
@@ -3195,30 +3244,20 @@ window.SolViews.register('thinking', (() => {
     $('thinkingRunsLogPanel').hidden = output;
     $('thinkingRunsOutputPanel').hidden = !output;
     activateThinkingTab(tabId, origin, 'thinkingRunsDetailTabs', 'thinkingRunsDetailHeading');
-    if (output) loadThinkingOutput();
   }
 
-  function renderThinkingOutput(panel, payload) {
-    panel.replaceChildren();
+  function renderThinkingStoredText(stored) {
+    const text = document.createElement('pre');
+    text.textContent = stored;
+    $('thinkingRunsOutputPanel')?.replaceChildren(text);
+  }
+
+  function renderThinkingOutput(payload) {
     const raw = String(payload.content || '');
-    if (payload.format === 'md') {
-      const documentView = document.createElement('div');
-      documentView.className = 'thinking-output-document';
-      const body = (payload.display_content ?? raw).replace(/^---\r?\n[\s\S]*?\r?\n---(?:\r?\n|$)/, '');
-      documentView.innerHTML = window.AppServices.renderMarkdown(body);
-      panel.appendChild(documentView);
-      const source = document.createElement('details');
-      const label = document.createElement('summary');
-      label.textContent = window.JournalI18n.render('journal.window.thinking.visible.text.stored.text');
-      const text = document.createElement('pre');
-      text.textContent = raw;
-      source.append(label, text);
-      panel.appendChild(source);
-    } else {
-      const text = document.createElement('pre');
-      text.textContent = raw;
-      panel.appendChild(text);
-    }
+    renderThinkingStoredText(raw);
+    showThinkingRunWords(payload.format === 'md'
+      ? (payload.display_content ?? raw).replace(/^---\r?\n[\s\S]*?\r?\n---(?:\r?\n|$)/, '')
+      : thinkingRunWords(raw));
   }
 
   function loadThinkingOutput() {
@@ -3226,18 +3265,19 @@ window.SolViews.register('thinking', (() => {
     if (!run?.output_file || !run.day) return;
     const key = thinkingCacheKey('output', {day: run.day, file: run.output_file});
     const cached = readThinkingCache('output', key);
-    const panel = $('thinkingRunsOutputPanel');
     if (cached) {
-      renderThinkingOutput(panel, cached);
+      renderThinkingOutput(cached);
       return;
     }
-    panel.textContent = window.JournalI18n.render('journal.window.thinking.visible.text.loading.output');
+    showThinkingRunNotes('journal.window.thinking.visible.text.loading.output');
     const encoded = String(run.output_file).split('/').map(encodeThinkingSegment).join('/');
+    // Another run can be open by the time the text arrives.
+    const current = () => state.runsDetail === run;
     loadThinkingRequest(
       'output', key,
       () => ctx.read(`/app/thinking/api/output/${run.day}/${encoded}?presentation=owner`),
-      (payload) => renderThinkingOutput(panel, payload),
-      () => { panel.textContent = window.JournalI18n.render('journal.window.thinking.visible.text.couldn.t.load.that.output'); },
+      (payload) => { if (current()) renderThinkingOutput(payload); },
+      () => { if (current()) showThinkingRunNotes('journal.window.thinking.visible.text.couldn.t.load.that.output'); },
     );
   }
 

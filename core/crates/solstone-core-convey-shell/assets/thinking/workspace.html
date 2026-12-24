@@ -1235,7 +1235,7 @@
     .thinking-output-document a { color: var(--orange-text-aa); }
     .thinking-output-document img { max-width: 100%; height: auto; }
     .thinking-output-document table { display: block; max-width: 100%; overflow: auto; }
-    #thinkingRunsOutputPanel > details { margin-top: 1em; }
+    #thinkingRunsWords { margin: 0 0 14px; }
 
     .thinking-workspace .thinking-runs-modal-content {
       background: var(--paper);
@@ -2303,21 +2303,21 @@
         <h3 id="thinkingRunsDetailHeading" tabindex="-1"></h3>
         <p class="thinking-runs-read" id="thinkingRunsDetailRead" hidden></p>
         <a class="thinking-runs-all" id="thinkingRunsDetailAll" href="#runs">{{journal.window.thinking.visible.text.show.all.runs}}</a>
-        <details class="thinking-runs-ids" id="thinkingRunsDetailIds" hidden>
-          <summary>{{journal.window.thinking.disclosure.label.exact.ids}}</summary>
-          <p id="thinkingRunsDetailIdsText"></p>
-        </details>
+        <div class="thinking-output-document" id="thinkingRunsWords" hidden></div>
         <div class="thinking-runs-detail-facts" id="thinkingRunsDetailFacts"></div>
-        <p class="thinking-runs-no-output" id="thinkingRunsNoOutput" hidden>{{journal.window.thinking.visible.text.this.run.doesn.t.have.a}}</p>
-        <div class="thinking-runs-detail-bar">
-          <div class="thinking-runs-detail-tabs" id="thinkingRunsDetailTabs" role="tablist">
-            <button type="button" class="thinking-runs-detail-tab" id="thinkingRunsLogTab" role="tab" aria-selected="true" aria-controls="thinkingRunsLogPanel" tabindex="0">{{journal.window.thinking.button.label.run.log}}</button>
-            <button type="button" class="thinking-runs-detail-tab" id="thinkingRunsOutputTab" role="tab" aria-selected="false" aria-controls="thinkingRunsOutputPanel" tabindex="-1" hidden>{{journal.window.thinking.button.label.output}}</button>
+        <details class="thinking-runs-ids" id="thinkingRunsTechnical" hidden>
+          <summary>{{journal.window.shell.technical.details}}</summary>
+          <p id="thinkingRunsDetailIdsText" hidden></p>
+          <div class="thinking-runs-detail-bar">
+            <div class="thinking-runs-detail-tabs" id="thinkingRunsDetailTabs" role="tablist">
+              <button type="button" class="thinking-runs-detail-tab" id="thinkingRunsLogTab" role="tab" aria-selected="true" aria-controls="thinkingRunsLogPanel" tabindex="0">{{journal.window.thinking.button.label.run.log}}</button>
+              <button type="button" class="thinking-runs-detail-tab" id="thinkingRunsOutputTab" role="tab" aria-selected="false" aria-controls="thinkingRunsOutputPanel" tabindex="-1" hidden>{{journal.window.thinking.visible.text.stored.text}}</button>
+            </div>
+            <button type="button" class="thinking-runs-control" id="thinkingRunsPrompt">{{journal.window.thinking.button.label.instructions}}</button>
           </div>
-          <button type="button" class="thinking-runs-control" id="thinkingRunsPrompt">{{journal.window.thinking.button.label.instructions}}</button>
-        </div>
-        <div id="thinkingRunsLogPanel" role="tabpanel" aria-labelledby="thinkingRunsLogTab"></div>
-        <div id="thinkingRunsOutputPanel" role="tabpanel" aria-labelledby="thinkingRunsOutputTab" hidden></div>
+          <div id="thinkingRunsLogPanel" role="tabpanel" aria-labelledby="thinkingRunsLogTab"></div>
+          <div id="thinkingRunsOutputPanel" role="tabpanel" aria-labelledby="thinkingRunsOutputTab" hidden></div>
+        </details>
       </section>
     </section>
   </div>
