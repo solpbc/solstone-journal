@@ -2377,7 +2377,8 @@
       else if (!currentRecoveryDisplay) renderRecoveryGrid(now);
     } catch (error) {
       if (window.logError) window.logError(error, { context: 'backup recovery key check failed' });
-      if (keyStatus && !currentRecoveryDisplay) showPanel(initialPanel());
+      // Nobody can say that it is still the one. The button shows the current one.
+      if (keyStatus) showPanel(initialPanel());
     }
   }
 
@@ -2586,9 +2587,23 @@
     });
   }
 
+  // Secrets that were accepted have no more use in the form.
+  function clearCredentials(form) {
+    for (const name of ['access_key_id', 'secret_access_key', 'account_id', 'account_key']) {
+      if (form.elements[name]) form.elements[name].value = '';
+    }
+  }
+
   async function saveDestination(form, tell) {
     const body = destinationBody(form);
-    const mark = markOf(JSON.stringify(body));
+    const typed = () => markOf(JSON.stringify(destinationBody(form)));
+    const mark = typed();
+    const keep = () => {
+      destinationSaved = mark;
+      if (typed() !== mark) return;
+      clearCredentials(form);
+      destinationSaved = typed();
+    };
     hideExistingGate();
     destinationMessage(editCopy.checking, null);
     const save = root.querySelector('[data-destination-save]');
@@ -2596,16 +2611,18 @@
     try {
       const payload = await changeDestination(body, movedTo(body), (err) => {
         if (err === null) {
-          destinationSaved = mark;
+          keep();
           syncDestinationInUse();
         }
         tell(err);
       });
       const status = payload.destination_status || {};
       const saved = status.saved !== false;
-      if (saved) destinationSaved = mark;
+      if (saved) keep();
       applyPayload(payload);
       if (!saved) destinationMessage(editRefusal({ reason_code: status.reason_code, error: status.message }), 'refused');
+      // Something else is typed by now: the line below names what was saved.
+      else if (typed() !== destinationSaved) destinationMessage('', null);
       else if (status.reason_code === 'existing_backup') destinationMessage(existingCopy.saved, null);
       else destinationMessage(destinationLabels[status.reason_code] || status.message || '', null);
     } finally {
@@ -2738,9 +2755,7 @@
     const destination = state.destination || {};
     form.elements.repository.value = destination.repository || '';
     form.elements.backend.value = destination.backend === 'b2' ? 'b2' : 's3';
-    for (const name of ['access_key_id', 'secret_access_key', 'account_id', 'account_key']) {
-      if (form.elements[name]) form.elements[name].value = '';
-    }
+    clearCredentials(form);
     setMode('byo');
     syncBackendFields();
     setDestinationEditMode(true);
@@ -2750,6 +2765,7 @@
   }
 
   function closeDestinationEdit(savedMessage) {
+    clearCredentials(root.querySelector('[data-destination-form]'));
     setDestinationEditMode(false);
     destinationMessage('', null);
     showPanel('management');
@@ -2814,21 +2830,21 @@
     const { credentials: _secret, ...edit } = body;
     const opened = destinationEdits;
     const isOpen = () => destinationEditing && destinationEdits === opened;
-    // The check can take minutes. What was typed or opened since is left alone.
+    const notice = (icon, title) => window.AppServices?.notifications?.show({
+      icon, title, message: edit.repository, action: window.location.pathname,
+    });
+    // The check can take minutes. What was typed or opened since is left alone,
+    // and a notice names the place this is about.
     const close = (savedMessage) => {
+      if (isOpen()) destinationMessage('', null);
       if (!destinationEditing) showMessage('[data-byo-location-status]', savedMessage);
-      if (!isOpen()) return;
-      destinationMessage('', null);
-      if (markOf(JSON.stringify(destinationBody(form))) === typed) closeDestinationEdit(savedMessage);
+      else if (isOpen() && markOf(JSON.stringify(destinationBody(form))) === typed) closeDestinationEdit(savedMessage);
+      else notice('circle-check', savedMessage);
     };
     const tell = (err) => {
       if (err === null) close(offloadMessages.saved);
       else if (!isOpen()) {
-        if (!err.dropped) {
-          window.AppServices?.notifications?.show({
-            icon: 'triangle-alert', title: editRefusal(err), message: edit.repository, action: window.location.pathname,
-          });
-        }
+        if (!err.dropped) notice('triangle-alert', editRefusal(err));
       } else if (err.dropped) destinationMessage('', null);
       else if (err.reason_code === 'existing_backup') openExistingGate(edit.repository, edit);
       else destinationMessage(editRefusal(err), 'refused');
@@ -3090,18 +3106,23 @@
         const from = shownPanel();
         const tell = (err) => {
           showError('[data-confirm-error]', err);
+          if (err === null) matched();
           if (err === null && shownPanel() === from) showPanel(managedMode() ? 'management' : 'destination');
         };
-        const entered = root.querySelector('[data-confirm-input]').value || '';
-        await once(`confirm ${markOf(entered)}`, root.querySelector('[data-confirm-submit]'), async function () {
+        const input = root.querySelector('[data-confirm-input]');
+        const typed = markOf(input.value);
+        // Once it has matched, the key has no more use here.
+        const matched = () => { if (markOf(input.value) === typed) input.value = ''; };
+        await once(`confirm ${typed}`, root.querySelector('[data-confirm-submit]'), async function () {
           try {
             // Already confirmed, no read can say that this key matched.
             let was = true;
-            const payload = await change('/app/backup/confirm', { recovery_key: entered }, {
+            const payload = await change('/app/backup/confirm', { recovery_key: input.value }, {
               subject: 'recovery-key-confirmed', kind: 'confirm', repeatable: true, tell,
               first(read) { was = read.recovery_key_confirmed === true; },
               shown: (read) => !was && read.recovery_key_confirmed === true,
             });
+            matched();
             applyPayload(payload);
             showMessage('[data-confirm-error]', '');
             if (shownPanel() !== from) return;

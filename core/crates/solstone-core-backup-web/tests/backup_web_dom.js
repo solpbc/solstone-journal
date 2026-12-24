@@ -4821,6 +4821,77 @@ asyncCase('no key and no password stays with a change that is told from the next
   }
 });
 
+for (const [name, leave, stays] of [
+  ['while something else is typed', (h) => typeDestination(h, 's3:host/bucket/another'), 's3:host/bucket/another'],
+  ['once its edit is closed and begun again', beginAnother, 's3:host/bucket/another'],
+]) {
+  asyncCase(`a destination saved ${name} is told by name, and what is typed stays`, async () => {
+    const journal = backupJournal(on(), movesTo);
+    const h = await openBackup(journal);
+    await editTo(h, journal, 'held');
+    leave(h);
+    journal.answer();
+    await settle(40);
+    assert.strictEqual(h.noticed.length, 1);
+    assert.ok(h.noticed[0].title && h.noticed[0].icon !== 'triangle-alert');
+    assert.strictEqual(h.noticed[0].message, 's3:host/bucket/new');
+    assert.strictEqual(h.panelShown(), 'destination');
+    assert.strictEqual(h.destinationForm.elements.repository.value, stays);
+    assert.strictEqual(h.destinationForm.elements.secret_access_key.value, 'made-up-secret');
+    assert.ok(!busy(h));
+  });
+}
+
+asyncCase('a key that nobody can say is still the one is taken off the page, with the way to the current one', async () => {
+  const { journal, keys, h, blank, current, polls } = await openKeys();
+  await h.press('rotate-key-confirm');
+  journal.ends();
+  await polls(800);
+  assert.ok(current());
+  journal.copy();
+  journal.ends();
+  keys.lost = true;
+  await comeBack(h, journal);
+  assert.ok(blank() && h.panelShown() === 'management' && waits(h));
+  keys.lost = false;
+  await h.press('view-key');
+  assert.ok(current());
+});
+
+for (const [name, typedSecret] of [
+  ['a key confirmed', (h) => h.root.querySelector('[data-confirm-input]')],
+  ['a first destination', (h) => h.destinationForm.elements.secret_access_key],
+  ['a destination moved', (h) => h.destinationForm.elements.secret_access_key],
+]) {
+  asyncCase(`${name}: its key or password leaves the form once it is accepted, and not before`, async () => {
+    for (const mode of ['ok', 'made-lost', 'lost']) {
+      const { journal, h, press, done } = await openLocked(LOCKED[name]);
+      const field = typedSecret(h);
+      if (name === 'a key confirmed') field.value = 'made up words';
+      const typed = field.value;
+      assert.ok(typed);
+      journal.mode = mode;
+      await press(h);
+      await settle(40);
+      assert.strictEqual(field.value, mode === 'lost' ? typed : '', mode);
+      if (mode !== 'lost') assert.ok(done(h), mode);
+    }
+  });
+}
+
+asyncCase('a first destination saved while another is typed: only the line that names the saved one says so', async () => {
+  const { journal, h, press } = await openLocked(LOCKED['a first destination']);
+  journal.mode = 'held';
+  await press(h);
+  typeDestination(h, 's3:host/bucket/another');
+  journal.answer();
+  await settle(40);
+  assert.strictEqual(h.destinationStatus.textContent, '');
+  assert.strictEqual(line('[data-destination-in-use-repository]')(h), 's3:host/bucket/new');
+  assert.ok(h.enableBackup.disabled, 'what is typed has to be saved first');
+  assert.strictEqual(h.destinationForm.elements.secret_access_key.value, 'made-up-secret');
+});
+
 async function runAsyncCases() {
   for (const runCase of asyncCases) await runCase();
   console.log('DOM CASES: ' + cases + ' passed');
