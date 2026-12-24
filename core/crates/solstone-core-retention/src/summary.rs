@@ -105,9 +105,12 @@ fn collect_import_segment_rels(import_dir: &Path, out: &mut BTreeSet<String>) {
     if let Some(record) = fs::read(import_dir.join("audio-import.json"))
         .ok()
         .and_then(|bytes| serde_json::from_slice::<Value>(&bytes).ok())
-        && let Some(segments) = record.get("created_segments").and_then(Value::as_array)
     {
-        for segment in segments {
+        for segment in ["created_segments", "earlier_segments"]
+            .into_iter()
+            .filter_map(|name| record.get(name).and_then(Value::as_array))
+            .flatten()
+        {
             if let (Some(day), Some(stream), Some(key)) = (
                 segment.get("day").and_then(Value::as_str),
                 segment.get("stream").and_then(Value::as_str),

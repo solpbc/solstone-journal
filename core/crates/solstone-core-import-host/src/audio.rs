@@ -208,6 +208,10 @@ pub struct AudioImportRecord {
     pub stream: String,
     pub import_id: String,
     pub created_segments: Vec<AudioImportRecordSegment>,
+    /// What earlier runs of this import made that this one didn't, such as the
+    /// first copy of a recording imported again with `--force`.
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    pub earlier_segments: Vec<AudioImportRecordSegment>,
     pub dropped_chunks: Vec<DroppedAudioChunk>,
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub abort: Option<AudioImportAbort>,
@@ -1093,6 +1097,7 @@ where
         day: request.day.clone(),
         stream: request.stream.clone(),
         import_id: request.import_id.clone(),
+        earlier_segments: earlier_segments(&request, &created_records),
         created_segments: created_records,
         dropped_chunks: dropped_chunks.clone(),
         abort: None,
@@ -1439,6 +1444,31 @@ fn record_aborted_audio_import(
     }
 }
 
+/// The segments this import's record already names and this run didn't make.
+/// The record is about to be replaced, and deleting the import takes only what
+/// the record names.
+fn earlier_segments(
+    request: &AudioImportRequest,
+    created: &[AudioImportRecordSegment],
+) -> Vec<AudioImportRecordSegment> {
+    let record = match read_audio_import_record(&request.journal_root, &request.import_id) {
+        Ok(Some(record)) => record,
+        Ok(None) => return Vec::new(),
+        Err(error) => {
+            log::warn!("audio import {}: {error}", request.import_id);
+            return Vec::new();
+        }
+    };
+    let mut earlier = record.earlier_segments;
+    earlier.extend(record.created_segments);
+    earlier.retain(|segment| {
+        !created.iter().any(|made| {
+            (&made.day, &made.stream, &made.key) == (&segment.day, &segment.stream, &segment.key)
+        })
+    });
+    earlier
+}
+
 fn write_aborted_audio_import_record(
     request: &AudioImportRequest,
     created_segments: Vec<AudioImportRecordSegment>,
@@ -1455,6 +1485,7 @@ fn write_aborted_audio_import_record(
         day: request.day.clone(),
         stream: request.stream.clone(),
         import_id: request.import_id.clone(),
+        earlier_segments: earlier_segments(request, &created_segments),
         created_segments,
         dropped_chunks,
         abort: Some(abort),

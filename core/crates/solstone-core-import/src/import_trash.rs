@@ -624,9 +624,12 @@ pub(crate) fn listed_segments(journal: &Path, id: &str, source: &str) -> BTreeSe
             }
         }
     }
-    // Audio: every segment a run made, a stopped run's included.
+    // Audio: every segment a run made, a stopped run's and an earlier run's included.
     if let Some(record) = read_json(&dir.join("audio-import.json")) {
-        for segment in array(&record, "created_segments") {
+        for segment in ["created_segments", "earlier_segments"]
+            .into_iter()
+            .flat_map(|name| array(&record, name))
+        {
             if let (Some(day), Some(key), Some(stream)) = (
                 str_of(segment, "day"),
                 str_of(segment, "key"),

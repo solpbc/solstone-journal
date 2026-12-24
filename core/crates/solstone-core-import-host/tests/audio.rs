@@ -1171,6 +1171,29 @@ async fn ac10_wait_reconciles_disk_and_reports_failures_without_partial() {
     );
 }
 
+/// Importing a recording again adds a copy, and the import answers for both.
+#[tokio::test]
+async fn deleting_an_import_that_ran_again_takes_what_every_run_made() {
+    const ID: &str = "20261224_120000";
+    let temp = TempDir::new().unwrap();
+    let mut made = Vec::new();
+    // The second run saves nothing, and its record takes the first one's place.
+    for failed_chunk in [None, Some(0), None] {
+        let request = request(&temp, ID);
+        let journal = request.journal_root.clone();
+        let emitted = Rc::new(RefCell::new(Vec::new()));
+        let outcome = fake_import(request, 120.0, failed_chunk, emitted).await;
+        assert_eq!(outcome.is_err(), failed_chunk.is_some());
+        let record = read_audio_import_record(&journal, ID).unwrap().unwrap();
+        let earlier = record.earlier_segments.iter().map(|part| part.key.clone());
+        assert_eq!(earlier.collect::<Vec<_>>(), made);
+        made.extend(record.created_segments.into_iter().map(|part| part.key));
+        let things = solstone_core_import::import_trash::import_things(&journal, ID).unwrap();
+        assert_eq!(things.segments.len(), made.len(), "{:?}", things.segments);
+    }
+    assert_eq!(made.len(), 2);
+}
+
 #[tokio::test]
 async fn a_segment_sense_held_is_still_processing_not_done_or_failed() {
     let temp = TempDir::new().unwrap();
