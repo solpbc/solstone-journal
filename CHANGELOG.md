@@ -112,6 +112,7 @@ Format adapted from [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 - in rare cases, editing a person on the entities view could change someone else's details instead, or not save. now the edit goes to the person you opened, and if your journal can't be sure who that is, nothing is saved.
 - a recording you deleted could come back as a moment behind a connection on the entities view, if your journal was still working on it when you deleted it. now it stays out.
 - if your journal couldn't tell which facet a screen belonged to, because a facet's settings couldn't be read or two facets had the same id, search could miss what was new or changed. now search keeps up. those screens still stay out of connected agents' reach until the facet is fixed.
+- on windows, after you left something out of your week, that week's page could still come up in search with it. now the page leaves search, as it does on mac and linux, and comes back if you undo. for a week you changed before this update, undo and leave it out again.
 - on the memories view, the side rail no longer covers part of the date picker.
 - some dates didn't fit their sentence, such as "you paused backup on today" or "your Garmin Personal API key expires on tomorrow". those lines now give the date.
 - on the memories view, a photo from today that you have open no longer closes each time something new comes into your journal. what's new appears when you close the photo.
