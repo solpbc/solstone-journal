@@ -2589,6 +2589,71 @@ module.exports = async function entitiesWritesCases(manifestDir) {
     assert.ok(p.byId('entities-list-view').textContent.includes(unconfirmed(p)));
   });
 
+  // Three facets, and three people picked in one of them.
+  const withClub = (j) => { j.get['/app/settings/api/facets'] = () => ({ facets: ['work', 'home', 'club'].map((name) => ({ name, title: name, color: '#2f6fdd' })) }); };
+  const cardPick = (p, at, on) => {
+    const box = picks(p).filter((one) => one.classList.contains('entity-card-pick'))[at];
+    box.checked = on;
+    p.doc.dispatch(box, { type: 'change' });
+  };
+  const facetsNow = (p) => ['p1', 'p2', 'p3'].map((id) => p.j.entities.get(id).facets.filter((one) => !one.detached).map((one) => one.name).join('+'));
+  const moveTo = async (p, facet) => {
+    p.byId('facetMoveDestSelect').value = facet;
+    p.byId('facetMoveModalConfirm').click();
+    await settle();
+  };
+  const threeOut = async (method) => {
+    const p = await open('/app/entities/?facet=work', withClub);
+    const out = [];
+    p.holds.push((call) => call.method === method && !out.length && out.push(call));
+    p.byId('facet-select-btn').click();
+    [0, 1, 2].forEach((at) => cardPick(p, at, true));
+    return [p, out];
+  };
+  const NO_MOVE = { error: 'x', reason_code: 'invalid_request_value', detail: 'no: invalid_request_value' };
+
+  for (const from of ['on the list', 'on its own page']) {
+    for (const [how, end] of Object.entries({ answered: (p, call) => answered(p, call), refused: (p, call) => call.answer(NO_MOVE, 400) })) {
+      await test(`moving three to a facet, and the first, still out, moved elsewhere ${from}, then ${how}: the other two go where they were asked to, and are told`, async () => {
+        const [p, out] = await threeOut('POST');
+        p.byId('facet-pick-move').click();
+        await moveTo(p, 'home');
+        if (from === 'on the list') {
+          cardPick(p, 1, false);
+          cardPick(p, 2, false);
+          p.byId('facet-pick-move').click();
+        } else {
+          await goTo(p, '/app/entities/#p1');
+          facetDo(p, 'move');
+        }
+        await moveTo(p, 'club');
+        p.holds.length = 0;
+        await end(p, out[0]);
+        for (let i = 0; i < 6; i += 1) await pass(p, 1000);
+        assert.deepStrictEqual(facetsNow(p).slice(1), ['home', 'home']);
+        assert.strictEqual(p.writes().length, 4);
+        const many = p.window.JournalI18n.render('journal.window.settings.clues.banner.moved.many', [['count', '2'], ['to_facet', 'home'], ['from_facet', 'work']]);
+        assert.strictEqual(p.notices.filter((one) => one.title === many).length, 1);
+      });
+    }
+  }
+
+  await test('keeping three out of a facet, and the first added back while its answer is out: the other two are kept out, and told', async () => {
+    const [p, out] = await threeOut('DELETE');
+    p.byId('facet-pick-detach').click();
+    p.byId('confirmDetachBtn').click();
+    await settle();
+    const reply = p.j.answers(out[0].url, { method: 'DELETE' });
+    await goTo(p, '/app/entities/#p1');
+    facetDo(p, 'add-back');
+    await settle();
+    p.holds.length = 0;
+    out[0].answer(reply);
+    for (let i = 0; i < 6; i += 1) await pass(p, 1000);
+    assert.deepStrictEqual(facetsNow(p), ['work', '', '']);
+    assert.strictEqual(p.notices.filter((one) => one.title === p.window.JournalI18n.render('journal.window.entities.facet.detach.set.done', [['total_quantity', p.window.JournalI18n.cardinalQuantity(2)], ['total', '2'], ['facet_name', 'work']])).length, 1);
+  });
+
   await test('deleting several whose answer is lost: sent once, the list says which are left, and nothing says they are still there', async () => {
     const p = await open('/app/entities/', withList);
     p.byId('journal-select-btn').click();

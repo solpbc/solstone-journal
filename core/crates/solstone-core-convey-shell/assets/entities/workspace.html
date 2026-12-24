@@ -10676,8 +10676,10 @@ function detachChosenFromFacet() {
 }
 
 // One after another, stopping at the first that isn't detached: it stays
-// ticked with its reason, and so do the ones after it.
-async function detachFacetSet(items) {
+// ticked with its reason, and so do the ones after it. One that the owner has
+// changed again meanwhile is that change's to tell.
+async function detachFacetSet(asked) {
+  const items = [...asked];
   const facet = currentFacet;
   const facetName = String(facetTitle(facet));
   const couldnt = window.JournalI18n.render('journal.window.entities.window.state.text.couldn.t.detach.entity');
@@ -10701,12 +10703,14 @@ async function detachFacetSet(items) {
     unsaid = tell();
   };
   const still = window.solContinuity.visit();
-  for (const entity of items) {
-    result = still() ? await changeEntityLink(ctx, entity, facet, false, { late }) : { state: 'not_sent' };
-    if (result.state === 'dropped') return;
-    if (result.state !== 'saved') break;
-    done += 1;
+  while (done < items.length) {
+    result = still() ? await changeEntityLink(ctx, items[done], facet, false, { late }) : { state: 'not_sent' };
+    if (ctx.disposed) return;
+    if (result.state === 'dropped') items.splice(done, 1);
+    else if (result.state === 'saved') done += 1;
+    else break;
   }
+  if (!items.length) return;
   await askAfterRest(result);
   told = true;
   if (currentFacet === facet) {
@@ -10912,7 +10916,8 @@ function openFacetMoveModalForItems(fromFacet, items, opener, options = {}) {
 }
 
 async function executeFacetMove(state, toFacet) {
-  const { fromFacet, fromTitle, items, onDone, fromSelectBar } = state;
+  const { fromFacet, fromTitle, onDone, fromSelectBar } = state;
+  const items = [...state.items];
   const toTitle = String(facetTitle(toFacet));
   const couldnt = window.JournalI18n.render('journal.window.entities.response.detail.entity.move.failed');
   let done = 0;
@@ -10942,9 +10947,11 @@ async function executeFacetMove(state, toFacet) {
     window.AppServices.notifications.dismiss(unsaid);
     unsaid = tell();
   };
-  // One after another, stopping at the first that isn't moved.
+  // One after another, stopping at the first that isn't moved. One that the
+  // owner has changed again meanwhile is that change's to tell.
   const still = window.solContinuity.visit();
-  for (const item of items) {
+  while (done < items.length) {
+    const item = items[done];
     const id = item.id || item.entity_id;
     result = !still() ? { state: 'not_sent' } : await settleChange({
       url: '/app/entities/api/move',
@@ -10966,10 +10973,12 @@ async function executeFacetMove(state, toFacet) {
       shown: (read, was) => !linkedToFacet(was, toFacet) && linkedToFacet(read, toFacet) && !linkedToFacet(read, fromFacet),
       late,
     });
-    if (result.state === 'dropped') return;
-    if (result.state !== 'saved') break;
-    done += 1;
+    if (ctx.disposed) return;
+    if (result.state === 'dropped') items.splice(done, 1);
+    else if (result.state === 'saved') done += 1;
+    else break;
   }
+  if (!items.length) return;
   await askAfterRest(result);
   if (fromSelectBar && currentFacet === fromFacet) {
     const failed = items.slice(done);
