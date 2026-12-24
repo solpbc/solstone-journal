@@ -28,7 +28,7 @@ fn identity_in(unit: &Unit, locale: &str) -> Result<DailyUnitIdentity, String> {
 pub fn evidence(
     journal: &Path,
     unit: &Unit,
-) -> Result<solstone_core_indexer::daily_evidence::DailyEvidence, String> {
+) -> Result<crate::daily_evidence::DailyEvidence, String> {
     evidence_in(journal, unit, solstone_core_cli_copy::ENGLISH)
 }
 
@@ -36,7 +36,7 @@ fn evidence_in(
     journal: &Path,
     unit: &Unit,
     locale: &str,
-) -> Result<solstone_core_indexer::daily_evidence::DailyEvidence, String> {
+) -> Result<crate::daily_evidence::DailyEvidence, String> {
     let (talents, apps) = crate::daily_coverage::package_roots_in(locale)?;
     evidence_with_roots_in(journal, unit, &talents, &apps, locale)
 }
@@ -46,7 +46,7 @@ pub fn evidence_with_roots(
     unit: &Unit,
     talents: &Path,
     apps: &Path,
-) -> Result<solstone_core_indexer::daily_evidence::DailyEvidence, String> {
+) -> Result<crate::daily_evidence::DailyEvidence, String> {
     evidence_with_roots_in(
         journal,
         unit,
@@ -62,7 +62,7 @@ fn evidence_with_roots_in(
     talents: &Path,
     apps: &Path,
     locale: &str,
-) -> Result<solstone_core_indexer::daily_evidence::DailyEvidence, String> {
+) -> Result<crate::daily_evidence::DailyEvidence, String> {
     let id = identity_in(unit, locale)?;
     let configs = crate::daily_coverage::daily_configs_in(journal, talents, apps, locale)?;
     let config = configs.iter().find(|c| c.key == id.name).ok_or_else(|| {
@@ -74,7 +74,7 @@ fn evidence_with_roots_in(
     } else {
         &id.day
     };
-    solstone_core_indexer::daily_evidence::compute_daily_evidence_cached(
+    crate::daily_evidence::compute_daily_evidence_cached(
         journal,
         day,
         &config.key,
@@ -82,9 +82,7 @@ fn evidence_with_roots_in(
         &config.body,
         id.facet.as_deref(),
         None,
-        &mut solstone_core_indexer::daily_evidence::DayProjectionCache::new_in(
-            journal, day, locale,
-        ),
+        &mut crate::daily_evidence::DayProjectionCache::new_in(journal, day, locale),
     )
 }
 
@@ -122,7 +120,7 @@ pub fn observe_with_roots_checked(
 fn observe_using(
     journal: &Path,
     unit: &Unit,
-    read_evidence: impl FnOnce() -> Result<solstone_core_indexer::daily_evidence::DailyEvidence, String>,
+    read_evidence: impl FnOnce() -> Result<crate::daily_evidence::DailyEvidence, String>,
 ) -> Result<Option<String>, String> {
     observe_using_checked(journal, unit, read_evidence, &|| Ok(()))
 }
@@ -130,7 +128,7 @@ fn observe_using(
 fn observe_using_checked(
     journal: &Path,
     unit: &Unit,
-    read_evidence: impl FnOnce() -> Result<solstone_core_indexer::daily_evidence::DailyEvidence, String>,
+    read_evidence: impl FnOnce() -> Result<crate::daily_evidence::DailyEvidence, String>,
     checkpoint: &dyn Fn() -> Result<(), String>,
 ) -> Result<Option<String>, String> {
     checkpoint()?;
@@ -226,7 +224,7 @@ fn request_using(
     journal: &Path,
     unit: &Unit,
     locale: &str,
-    read_evidence: impl FnOnce() -> Result<solstone_core_indexer::daily_evidence::DailyEvidence, String>,
+    read_evidence: impl FnOnce() -> Result<crate::daily_evidence::DailyEvidence, String>,
 ) -> Result<String, String> {
     use solstone_core_journal_io::DailyUnitReadError;
     let identity = identity_in(unit, locale)?;
@@ -365,7 +363,7 @@ mod tests {
         root: &Path,
         kind: Option<&str>,
         receipts: &[(&str, &str)],
-    ) -> (Unit, solstone_core_indexer::daily_evidence::DailyEvidence) {
+    ) -> (Unit, crate::daily_evidence::DailyEvidence) {
         let talents = root.join("talents");
         let apps = root.join("apps");
         std::fs::create_dir_all(&talents).unwrap();

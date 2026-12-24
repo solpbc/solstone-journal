@@ -234,6 +234,7 @@ Format adapted from [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 - a screenshot could be titled with bits of the phone's status bar or a button, such as "ll". it's now titled with the first full phrase on the screen, or "screenshot" when there isn't one.
 - on the imports view, finished imports from older versions no longer show a warning that something might be wrong with them.
 - on the imports view, you can now delete an import that never started. before, there was no way to remove it.
+- if one facet's name began with another's, such as work and work-home, the status and stats views could keep saying a day was still catching up after your journal had finished it. now both views count that day as finished.
 
 ## [2.0.119] - 2026-12-23
 

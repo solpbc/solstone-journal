@@ -2,7 +2,6 @@
 // Copyright (c) 2026 sol pbc
 
 pub mod activity_speech;
-pub mod daily_evidence;
 pub mod discovery;
 pub mod edges;
 pub mod entity_search;

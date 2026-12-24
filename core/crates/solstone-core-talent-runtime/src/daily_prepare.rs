@@ -33,7 +33,7 @@ pub fn freeze(
     mut prepared: PreparedTalent,
     context: &ExecutionContext,
 ) -> Result<Value, RuntimeOutcome> {
-    let hook = solstone_core_indexer::daily_evidence::daily_hook(&prepared.name, &prepared.config)
+    let hook = solstone_core_system::daily_evidence::daily_hook(&prepared.name, &prepared.config)
         .map_err(|error| failure(&prepared, error))?;
     let stage = contract::resolve_hook(&hook)
         .ok_or_else(|| failure(&prepared, format!("unsupported daily hook {hook}")))?;
@@ -710,7 +710,7 @@ pub fn thaw(packet: &Value) -> Result<ThawedStage, String> {
         .and_then(Value::as_object)
         .cloned()
         .ok_or("frozen daily packet has no config")?;
-    let hook = solstone_core_indexer::daily_evidence::daily_hook(&name, &config)?;
+    let hook = solstone_core_system::daily_evidence::daily_hook(&name, &config)?;
     if packet.get("hook").and_then(Value::as_str) != Some(&hook) {
         return Err("frozen daily packet hook mismatch".to_owned());
     }
@@ -757,7 +757,7 @@ pub fn thaw(packet: &Value) -> Result<ThawedStage, String> {
 }
 
 pub fn packet_digest(packet: &Value) -> String {
-    solstone_core_indexer::daily_evidence::digest(packet)
+    solstone_core_system::daily_evidence::digest(packet)
 }
 
 fn review_identity_stage_failed(

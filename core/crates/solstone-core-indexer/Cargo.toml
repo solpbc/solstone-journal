@@ -20,9 +20,7 @@ workspace = true
 [dependencies]
 solstone-core-transcripts.workspace = true
 solstone-core-cli-copy.workspace = true
-serde.workspace = true
 sha2.workspace = true
-solstone-core-journal-io.workspace = true
 solstone-core-segment.workspace = true
 glob.workspace = true
 jiff.workspace = true
@@ -32,5 +30,4 @@ solstone-core-entity.workspace = true
 solstone-core-format.workspace = true
 solstone-core-journal.workspace = true
 solstone-core-journal-config.workspace = true
-solstone-core-speaker-id.workspace = true
 solstone-core-time.workspace = true

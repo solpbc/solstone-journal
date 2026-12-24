@@ -12,7 +12,7 @@ pub fn compute_daily_evidence_revision(
     facet: Option<&str>,
     overrides: Option<&Map<String, Value>>,
 ) -> Result<(String, String), String> {
-    solstone_core_indexer::daily_evidence::compute_daily_evidence_revision(
+    solstone_core_system::daily_evidence::compute_daily_evidence_revision(
         journal,
         day,
         &config.key,
@@ -29,8 +29,8 @@ pub(crate) fn compute_daily_evidence(
     day: &str,
     config: &TalentConfig,
     facet: Option<&str>,
-) -> Result<solstone_core_indexer::daily_evidence::DailyEvidence, String> {
-    solstone_core_indexer::daily_evidence::compute_daily_evidence(
+) -> Result<solstone_core_system::daily_evidence::DailyEvidence, String> {
+    solstone_core_system::daily_evidence::compute_daily_evidence(
         journal,
         day,
         &config.key,

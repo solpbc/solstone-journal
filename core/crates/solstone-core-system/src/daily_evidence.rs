@@ -69,15 +69,18 @@ pub struct SourceProjection {
     pub sources: Vec<SourceEvidence>,
 }
 
+/// A facet folder's name and path.
+type FacetFolder = (std::ffi::OsString, PathBuf);
+
 /// The facet folders under `facets/`. A dot-named folder is never a facet: a
 /// merge's scratch copy, its dropped files, or a leftover.
-fn facet_folders(journal: &Path, locale: &str) -> Result<Vec<fs::DirEntry>, String> {
+fn facet_folders(journal: &Path, locale: &str) -> Result<Vec<FacetFolder>, String> {
     let mut folders = Vec::new();
     for entry in entries(&journal.join("facets"), locale)? {
         if entry.file_type().map_err(|e| e.to_string())?.is_dir()
             && !entry.file_name().to_string_lossy().starts_with('.')
         {
-            folders.push(entry);
+            folders.push((entry.file_name(), entry.path()));
         }
     }
     Ok(folders)
@@ -325,7 +328,7 @@ fn capture_day_projection_with_facets_os(
     journal: &Path,
     day: &str,
     locale: &str,
-    cached_facets: Option<&[(std::ffi::OsString, PathBuf)]>,
+    cached_facets: Option<&[FacetFolder]>,
     collect_chunks: bool,
 ) -> Result<SourceProjection, String> {
     solstone_core_time::parse_day(day).ok_or_else(|| {
@@ -339,14 +342,14 @@ fn capture_day_projection_with_facets_os(
     let mut files = BTreeMap::new();
     collect(&chronicle, &chronicle.join(day), &mut files, locale)?;
     let owned_facets;
-    let facet_paths: Vec<PathBuf> = match cached_facets {
-        Some(facets) => facets.iter().map(|(_, path)| path.clone()).collect(),
+    let facets = match cached_facets {
+        Some(facets) => facets,
         None => {
             owned_facets = facet_folders(journal, locale)?;
-            owned_facets.iter().map(fs::DirEntry::path).collect()
+            owned_facets.as_slice()
         }
     };
-    for facet_path in &facet_paths {
+    for (_, facet_path) in facets {
         for kind in ["activities", "events", "entities"] {
             let path = facet_path.join(kind).join(format!("{day}.jsonl"));
             match fs::metadata(&path) {
@@ -596,7 +599,7 @@ fn project_sources_inner(
         if let Some(error) = produced.error {
             return Err(format!("{rel}: {error}"));
         }
-        let metadata = crate::metadata::extract_path_metadata(&rel);
+        let metadata = solstone_core_indexer::metadata::extract_path_metadata(&rel);
         let agent = produced
             .agent_override
             .unwrap_or(metadata.agent)
@@ -666,40 +669,72 @@ fn source_content_digest(path: &Path, text: &str) -> Result<String, String> {
     Ok(digest(&value))
 }
 
+/// The `kind` day files of every facet, or of `selected` alone, in the order a
+/// revision hashes them: by whole journal-relative path. Folder names sort
+/// differently (`work-home/` comes before `work/`), and a run and a coverage
+/// pass that disagree on the order never agree that a day is finished, so both
+/// read here. The pass lends its `held` files; the order never depends on it.
 fn capture_facet_day_sources(
     journal: &Path,
+    facets: &[FacetFolder],
     day: &str,
     kind: &str,
     selected: Option<&str>,
     locale: &str,
-) -> Result<SourceProjection, String> {
+    held: Option<&Mutex<FacetFileCache>>,
+) -> Result<Vec<SourceEvidence>, String> {
     let mut files = BTreeMap::new();
-    for facet in facet_folders(journal, locale)? {
-        if selected.is_some_and(|name| facet.file_name() != std::ffi::OsStr::new(name)) {
+    for (facet_name, facet_path) in facets {
+        if selected.is_some_and(|name| facet_name.as_os_str() != std::ffi::OsStr::new(name)) {
             continue;
         }
-        let path = facet.path().join(kind).join(format!("{day}.jsonl"));
-        match fs::metadata(&path) {
-            Ok(_) => {
-                let rel = path
-                    .strip_prefix(journal)
-                    .map_err(|e| e.to_string())?
-                    .to_str()
-                    .ok_or_else(|| {
-                        solstone_core_cli_copy::render_for(
-                            locale,
-                            "journal.cli.reprocess.path.utf8",
-                            &[],
-                        )
-                    })?
-                    .replace('\\', "/");
-                files.insert(rel, path);
-            }
-            Err(e) if e.kind() == io::ErrorKind::NotFound => {}
+        let path = facet_path.join(kind).join(format!("{day}.jsonl"));
+        let metadata = match fs::metadata(&path) {
+            Ok(metadata) => metadata,
+            Err(e) if e.kind() == io::ErrorKind::NotFound => continue,
             Err(e) => return Err(e.to_string()),
-        }
+        };
+        let rel = path
+            .strip_prefix(journal)
+            .map_err(|e| e.to_string())?
+            .to_str()
+            .ok_or_else(|| {
+                solstone_core_cli_copy::render_for(locale, "journal.cli.reprocess.path.utf8", &[])
+            })?
+            .replace('\\', "/");
+        files.insert(rel, (path, FacetFileStamp::from_metadata(&metadata)));
     }
-    project_sources_inner(files, locale, false)
+    let mut sources = Vec::new();
+    for (rel, (path, stamp)) in files {
+        let project = |path: PathBuf| {
+            project_sources_inner(BTreeMap::from([(rel, path)]), locale, false)
+                .map(|projection| projection.sources)
+        };
+        sources.extend(match held {
+            Some(held) => held_facet_file(held, (path, stamp), project)?,
+            None => project(path)?,
+        });
+    }
+    Ok(sources)
+}
+
+/// One facet day file's sources, read again only when its stamp has changed.
+fn held_facet_file(
+    held: &Mutex<FacetFileCache>,
+    key: (PathBuf, FacetFileStamp),
+    project: impl FnOnce(PathBuf) -> Result<Vec<SourceEvidence>, String>,
+) -> Result<Vec<SourceEvidence>, String> {
+    let lock = || held.lock().unwrap_or_else(PoisonError::into_inner);
+    if let Some(sources) = lock().get(&key).cloned() {
+        return sources;
+    }
+    let sources = project(key.0.clone());
+    let mut files = lock();
+    if files.len() >= FACET_FILE_CACHE_LIMIT {
+        files.clear();
+    }
+    files.insert(key, sources.clone());
+    sources
 }
 
 pub fn daily_hook(name: &str, metadata: &Map<String, Value>) -> Result<String, String> {
@@ -944,7 +979,7 @@ pub struct DailyEvidencePass {
     journal: PathBuf,
     locale: String,
     configured: Result<Map<String, Value>, String>,
-    facet_dirs: Result<Vec<(std::ffi::OsString, PathBuf)>, String>,
+    facet_dirs: Result<Vec<FacetFolder>, String>,
     facet_declarations: Result<BTreeMap<String, Value>, String>,
     contracts: Mutex<BTreeMap<ContractCacheKey, String>>,
     facet_files: Mutex<FacetFileCache>,
@@ -955,12 +990,7 @@ impl DailyEvidencePass {
         let configured = solstone_core_journal_config::read_journal_config(journal)
             .map(|read| read.config.unwrap_or_default())
             .map_err(|e| e.to_string());
-        let facet_dirs = facet_folders(journal, locale).map(|entries| {
-            entries
-                .into_iter()
-                .map(|entry| (entry.file_name(), entry.path()))
-                .collect::<Vec<_>>()
-        });
+        let facet_dirs = facet_folders(journal, locale);
         let facet_declarations = match &facet_dirs {
             Ok(dirs) => facet_declarations_from_dirs(dirs, locale),
             Err(error) => Err(error.clone()),
@@ -1024,84 +1054,19 @@ impl DailyEvidencePass {
             .insert(cache_key, computed.clone());
         Ok(computed)
     }
-
-    fn capture_facet_day_sources(
-        &self,
-        day: &str,
-        kind: &str,
-        selected: Option<&str>,
-    ) -> Result<Vec<SourceEvidence>, String> {
-        let dirs = self.facet_dirs.as_ref().map_err(Clone::clone)?;
-        let mut out = Vec::new();
-        for (facet_name, facet_path) in dirs {
-            if selected.is_some_and(|name| facet_name.as_os_str() != std::ffi::OsStr::new(name)) {
-                continue;
-            }
-            let path = facet_path.join(kind).join(format!("{day}.jsonl"));
-            let metadata = match fs::metadata(&path) {
-                Ok(meta) => meta,
-                Err(e) if e.kind() == io::ErrorKind::NotFound => continue,
-                Err(e) => return Err(e.to_string()),
-            };
-            let stamp = FacetFileStamp::from_metadata(&metadata);
-            let cache_key = (path.clone(), stamp);
-            let cached = self
-                .facet_files
-                .lock()
-                .unwrap_or_else(PoisonError::into_inner)
-                .get(&cache_key)
-                .cloned();
-            let sources = match cached {
-                Some(result) => result?,
-                None => {
-                    let rel = path
-                        .strip_prefix(&self.journal)
-                        .map_err(|e| e.to_string())?
-                        .to_str()
-                        .ok_or_else(|| {
-                            solstone_core_cli_copy::render_for(
-                                &self.locale,
-                                "journal.cli.reprocess.path.utf8",
-                                &[],
-                            )
-                        })?
-                        .replace('\\', "/");
-                    let mut files = BTreeMap::new();
-                    files.insert(rel, path);
-                    let result =
-                        project_sources_inner(files, &self.locale, false).map(|p| p.sources);
-                    let mut guard = self
-                        .facet_files
-                        .lock()
-                        .unwrap_or_else(PoisonError::into_inner);
-                    if guard.len() >= FACET_FILE_CACHE_LIMIT {
-                        guard.clear();
-                    }
-                    guard.insert(cache_key, result.clone());
-                    result?
-                }
-            };
-            out.extend(sources);
-        }
-        Ok(out)
-    }
 }
 
 fn facet_declarations(journal: &Path, locale: &str) -> Result<BTreeMap<String, Value>, String> {
-    let dirs: Vec<(std::ffi::OsString, PathBuf)> = facet_folders(journal, locale)?
-        .into_iter()
-        .map(|entry| (entry.file_name(), entry.path()))
-        .collect();
-    facet_declarations_from_dirs(&dirs, locale)
+    facet_declarations_from_dirs(&facet_folders(journal, locale)?, locale)
 }
 
 fn facet_declarations_from_dirs(
-    dirs: &[(std::ffi::OsString, PathBuf)],
+    dirs: &[FacetFolder],
     locale: &str,
 ) -> Result<BTreeMap<String, Value>, String> {
     let mut out = BTreeMap::new();
     for (facet_name, facet_path) in dirs {
-        let path = facet_path.join("facet.json");
+        let path = solstone_core_facets::facet_declaration_file(facet_path);
         match fs::read_to_string(&path) {
             Ok(text) => {
                 let mut value: Value =
@@ -1401,25 +1366,24 @@ pub fn compute_daily_evidence_in_pass(
                 date.checked_add(Span::new().days(offset))
                     .map_err(|e| e.to_string())?,
             );
-            sources.extend(if hook == "entities:entities_review" {
-                match active_pass {
-                    Some(p) => p.capture_facet_day_sources(&d, "entities", facet)?,
+            let facet_kind = match hook.as_str() {
+                "entities:entities_review" => Some("entities"),
+                "experiences_detect_facet" | "experiences_detect" => Some("activities"),
+                _ => None,
+            };
+            sources.extend(if let Some(kind) = facet_kind {
+                let listed;
+                let (facets, held) = match active_pass {
+                    Some(p) => (
+                        p.facet_dirs.as_ref().map_err(Clone::clone)?,
+                        Some(&p.facet_files),
+                    ),
                     None => {
-                        capture_facet_day_sources(journal, &d, "entities", facet, &cache.locale)?
-                            .sources
+                        listed = facet_folders(journal, &cache.locale)?;
+                        (&listed, None)
                     }
-                }
-            } else if matches!(
-                hook.as_str(),
-                "experiences_detect_facet" | "experiences_detect"
-            ) {
-                match active_pass {
-                    Some(p) => p.capture_facet_day_sources(&d, "activities", facet)?,
-                    None => {
-                        capture_facet_day_sources(journal, &d, "activities", facet, &cache.locale)?
-                            .sources
-                    }
-                }
+                };
+                capture_facet_day_sources(journal, facets, &d, kind, facet, &cache.locale, held)?
             } else if cache.journal == journal && cache.day == d {
                 cache.sources_with_pass(active_pass)?
             } else {
@@ -1577,6 +1541,11 @@ mod tests {
         write(&root, "facets/work/facet.json", r#"{"title":"Work"}"#);
         write(
             &root,
+            "facets/work/activities/20261024.jsonl",
+            "{\"title\":\"shown\"}\n",
+        );
+        write(
+            &root,
             "facets/.facet-merge-x.source/facet.json",
             "{not json",
         );
@@ -1593,25 +1562,23 @@ mod tests {
         let names: Vec<String> = facet_folders(&root, solstone_core_cli_copy::ENGLISH)
             .unwrap()
             .iter()
-            .map(|entry| entry.file_name().to_string_lossy().into_owned())
+            .map(|(name, _)| name.to_string_lossy().into_owned())
             .collect();
         assert_eq!(names, vec!["work"]);
         let declarations = facet_declarations(&root, solstone_core_cli_copy::ENGLISH).unwrap();
         assert_eq!(declarations.keys().collect::<Vec<_>>(), vec!["work"]);
         let sources = capture_facet_day_sources(
             &root,
+            &facet_folders(&root, solstone_core_cli_copy::ENGLISH).unwrap(),
             "20261024",
             "activities",
             None,
             solstone_core_cli_copy::ENGLISH,
+            None,
         )
         .unwrap();
-        assert!(
-            !sources
-                .chunks
-                .iter()
-                .any(|chunk| chunk.text.contains("hidden"))
-        );
+        let paths: Vec<_> = sources.iter().map(|source| &source.path).collect();
+        assert_eq!(paths, ["facets/work/activities/20261024.jsonl"]);
         fs::remove_dir_all(root).unwrap();
     }
     /// This value is saved in owners' journals. If this test fails you have
@@ -1652,9 +1619,11 @@ mod tests {
         fs::remove_dir_all(root).unwrap();
     }
     fn root(name: &str) -> PathBuf {
-        let root = crate::test_support::reserve_temp_path(name);
-        fs::create_dir_all(&root).unwrap();
-        root
+        tempfile::Builder::new()
+            .prefix(name)
+            .tempdir()
+            .unwrap()
+            .keep()
     }
     fn write(root: &Path, rel: &str, text: &str) {
         let p = root.join(rel);
@@ -3439,6 +3408,142 @@ mod tests {
 
         fs::remove_dir_all(root).unwrap();
     }
+
+    /// `work-home` comes before `work` by whole path and after it by folder
+    /// name, so these two tell the orders apart.
+    const WORK: &str = "facets/work/activities/20260910.jsonl";
+    const WORK_HOME: &str = "facets/work-home/activities/20260910.jsonl";
+
+    fn activity_row(title: &str) -> String {
+        json!({"id":"meeting","source":"user","title":title,"start":"09:00:00"}).to_string()
+    }
+
+    fn two_facet_day(name: &str) -> PathBuf {
+        let root = root(name);
+        write(&root, "facets/work/facet.json", r#"{"title":"Work"}"#);
+        write(&root, "facets/work-home/facet.json", r#"{"title":"Home"}"#);
+        write(&root, WORK, &activity_row("Planning"));
+        write(&root, WORK_HOME, &activity_row("Chores"));
+        root
+    }
+
+    fn detect(
+        root: &Path,
+        facet: Option<&str>,
+        pass: Option<&DailyEvidencePass>,
+    ) -> Result<DailyEvidence, String> {
+        let name = if facet.is_some() {
+            "experiences_detect_facet"
+        } else {
+            "experiences_detect"
+        };
+        compute_daily_evidence_in_pass(
+            root,
+            DAY,
+            name,
+            &unit_metadata(name),
+            "prompt",
+            facet,
+            None,
+            &mut DayProjectionCache::new(root, DAY),
+            pass,
+        )
+    }
+
+    fn source_field(evidence: &DailyEvidence, field: &str) -> Vec<String> {
+        evidence.evidence["sources"]
+            .as_array()
+            .unwrap()
+            .iter()
+            .map(|source| source[field].as_str().unwrap().to_owned())
+            .collect()
+    }
+
+    /// The run that saves a receipt reads without a pass and coverage reads
+    /// with one. If their revisions differ, a finished day is owed forever.
+    /// The literal is saved in owners' journals, as the golden revision is.
+    #[test]
+    fn a_unit_over_every_facet_has_one_revision_with_and_without_the_pass() {
+        let root = two_facet_day("daily-two-facets");
+        let pass = DailyEvidencePass::load_in(&root, solstone_core_cli_copy::ENGLISH);
+        let agreed = |step: &str| {
+            let alone = detect(&root, None, None).unwrap();
+            for read in ["first", "cached"] {
+                let shared = detect(&root, None, Some(&pass)).unwrap();
+                assert_eq!(shared.evidence, alone.evidence, "{step} {read}");
+                assert_eq!(shared.contract, alone.contract, "{step} {read}");
+                assert_eq!(shared.revision, alone.revision, "{step} {read}");
+            }
+            alone
+        };
+        let original = agreed("original");
+        assert_eq!(source_field(&original, "path"), [WORK_HOME, WORK]);
+        assert_eq!(
+            original.revision,
+            "c9647a202d48dc64d76839e378d551d1aefc3d7eadca432449983d05a22b4ad8"
+        );
+
+        write(&root, WORK, &activity_row("Planning, moved"));
+        let work_changed = agreed("work changed");
+        assert_ne!(work_changed.revision, original.revision);
+        write(&root, WORK_HOME, &activity_row("Chores, moved"));
+        let both_changed = agreed("both changed");
+        assert_ne!(both_changed.revision, original.revision);
+        assert_ne!(both_changed.revision, work_changed.revision);
+        write(&root, WORK, &activity_row("Planning"));
+        write(&root, WORK_HOME, &activity_row("Chores"));
+        assert_eq!(agreed("put back").revision, original.revision);
+        fs::remove_dir_all(root).unwrap();
+    }
+
+    #[test]
+    fn a_pass_reads_an_unchanged_facet_file_once() {
+        let root = two_facet_day("daily-two-facets-cached");
+        let pass = DailyEvidencePass::load_in(&root, solstone_core_cli_copy::ENGLISH);
+        detect(&root, None, Some(&pass)).unwrap();
+        for held in pass.facet_files.lock().unwrap().values_mut() {
+            held.as_mut().unwrap()[0].content_digest = "held".to_owned();
+        }
+        let again = detect(&root, None, Some(&pass)).unwrap();
+        assert_eq!(source_field(&again, "content_digest"), ["held", "held"]);
+        let fresh = detect(&root, None, None).unwrap();
+        assert!(!source_field(&fresh, "content_digest").contains(&"held".to_owned()));
+        write(&root, WORK, &activity_row("Planning, moved"));
+        let changed = detect(&root, None, Some(&pass)).unwrap();
+        let digests = source_field(&changed, "content_digest");
+        assert_eq!(digests[0], "held");
+        assert_ne!(digests[1], "held");
+        fs::remove_dir_all(root).unwrap();
+    }
+
+    #[test]
+    fn a_missing_facet_file_is_skipped_and_a_damaged_one_fails_only_its_readers() {
+        let root = two_facet_day("daily-two-facets-damaged");
+        let pass = DailyEvidencePass::load_in(&root, solstone_core_cli_copy::ENGLISH);
+        for pass in [None, Some(&pass)] {
+            let only = detect(&root, Some("work"), pass).unwrap();
+            assert_eq!(source_field(&only, "path"), [WORK]);
+        }
+        fs::remove_file(root.join(WORK)).unwrap();
+        for pass in [None, Some(&pass)] {
+            let rest = detect(&root, None, pass).unwrap();
+            assert_eq!(source_field(&rest, "path"), [WORK_HOME]);
+        }
+        write(&root, WORK, "{not json");
+        write(&root, WORK_HOME, "{not json either");
+        let alone = detect(&root, None, None).unwrap_err();
+        assert!(alone.contains("work-home"), "{alone}");
+        // The second read is the held failure.
+        for _ in 0..2 {
+            assert_eq!(detect(&root, None, Some(&pass)).unwrap_err(), alone);
+        }
+        write(&root, WORK, &activity_row("Planning"));
+        for pass in [None, Some(&pass)] {
+            assert!(detect(&root, None, pass).is_err());
+            assert!(detect(&root, Some("work"), pass).is_ok());
+        }
+        fs::remove_dir_all(root).unwrap();
+    }
 }
 
 #[cfg(test)]
@@ -3475,7 +3580,7 @@ fn retry_maintenance_fingerprint_ignores_midnight_without_new_sources() {
 #[cfg(test)]
 #[test]
 fn activity_media_fields_do_not_change_daily_evidence_digest() {
-    let dir = crate::test_support::reserve_temp_path("solstone-daily-evidence-media");
+    let dir = tempfile::tempdir().unwrap().keep();
     let act_dir = dir.join("facets/work/activities");
     fs::create_dir_all(&act_dir).unwrap();
     let path = act_dir.join("20261115.jsonl");

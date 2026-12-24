@@ -4,11 +4,11 @@
 use std::path::{Path, PathBuf};
 use std::sync::{Mutex, MutexGuard, PoisonError, TryLockError};
 
+use crate::daily_evidence::{DailyEvidence, DailyEvidencePass, DayProjectionCache};
 use jiff::Timestamp;
 use jiff::civil::{DateTime, Time};
 use serde::{Deserialize, Serialize};
 use serde_json::Value;
-use solstone_core_indexer::daily_evidence::{DailyEvidence, DailyEvidencePass, DayProjectionCache};
 use solstone_core_journal_io::{DailyUnitIdentity, DailyUnitStatus, observe_daily_unit_record};
 use solstone_core_talent_config::{
     TalentConfig, TalentFilter, load_talent_configs_in, read_talent_overrides_checked,
@@ -128,7 +128,7 @@ pub fn activate_daily_inputs_checked(
 ) -> Result<(), String> {
     checkpoint()?;
     let zone = solstone_core_journal_config::owner_zone(journal);
-    for input in solstone_core_indexer::daily_evidence::DAILY_INPUTS {
+    for input in crate::daily_evidence::DAILY_INPUTS {
         let day = daily_input_since_day(now, &zone, input.lookback_closed_days);
         solstone_core_journal_config_write::insert_daily_input_since_checked(
             journal,
@@ -354,7 +354,7 @@ pub fn accepted_reuse(
     if day < today - jiff::Span::new().days(CONTRACT_REOWE_CLOSED_DAYS)
         && is_historical_backfill_skipped_daily(&record.identity.name)
         && !crate::owner_ask::thawed(journal, &record.identity.day)
-        && solstone_core_indexer::daily_evidence::evidence_day_offsets(&record.identity.name)
+        && crate::daily_evidence::evidence_day_offsets(&record.identity.name)
             .into_iter()
             .filter_map(|offset| day.checked_add(jiff::Span::new().days(offset)).ok())
             .any(|d| {
@@ -490,7 +490,7 @@ impl DailyCoveragePass {
             .hash(&mut digest);
         for config in &self.configs {
             config.key.hash(&mut digest);
-            solstone_core_indexer::daily_evidence::compute_contract_digest(
+            crate::daily_evidence::compute_contract_digest(
                 journal,
                 &config.key,
                 &config.metadata,
@@ -971,7 +971,7 @@ fn read_unit_coverage_cached_with_backfill(
             owed_by: None,
         });
     }
-    let evidence = solstone_core_indexer::daily_evidence::compute_daily_evidence_in_pass(
+    let evidence = crate::daily_evidence::compute_daily_evidence_in_pass(
         journal,
         day,
         &config.key,
@@ -1332,6 +1332,7 @@ pub(crate) fn configure_no_daily_work(journal: &Path) {
 #[cfg(test)]
 mod tests {
     use super::*;
+    use crate::daily_evidence::compute_daily_evidence;
     use solstone_core_journal_io::{
         AcceptedDailyResult, DailyUnitRecord, load_daily_unit_record, save_daily_unit_record,
     };
@@ -2264,7 +2265,7 @@ mod tests {
             .unwrap();
         let evidence = |config: &solstone_core_talent_config::TalentConfig, day: &str| {
             let facet = (config.key == SUGGEST).then_some("work");
-            solstone_core_indexer::daily_evidence::compute_daily_evidence(
+            crate::daily_evidence::compute_daily_evidence(
                 root,
                 day,
                 &config.key,
@@ -2938,5 +2939,88 @@ mod tests {
             assert_eq!(via_pass.state, direct.state, "{day}");
             assert_eq!(via_pass.units, direct.units, "{day}");
         }
+    }
+
+    /// The run saves its receipt from a read of its own and discovery checks it
+    /// through a pass. `work-home` comes before `work` by path and after it by
+    /// folder name, so a receipt stands only if both read one order.
+    #[test]
+    fn a_receipt_over_every_facet_stands_until_an_activity_changes() {
+        const DETECT: &str = "experiences_detect";
+        let (dir, talent, apps) = fixture();
+        let root = dir.path();
+        utc_journal(root, serde_json::json!({}));
+        fs::write(
+            talent.join("experiences_detect.md"),
+            format!(
+                "{{\n\"type\":\"generate\",\"max_output_tokens\":1024,\"output\":\"json\",\"schedule\":\"daily\",\"priority\":65,\"hook\":{{\"pre\":\"{DETECT}\",\"post\":\"{DETECT}\"}}\n}}\nArbitrate."
+            ),
+        )
+        .unwrap();
+        let day = &closed_days(root, 2)[1];
+        source(root, day, "# Flow\nMeeting.");
+        let activity = |facet: &str, title: &str| {
+            let dir = root.join("facets").join(facet);
+            fs::create_dir_all(dir.join("activities")).unwrap();
+            fs::write(dir.join("facet.json"), format!(r#"{{"title":"{facet}"}}"#)).unwrap();
+            fs::write(
+                dir.join("activities").join(format!("{day}.jsonl")),
+                serde_json::json!({"id":"meeting","source":"user","title":title}).to_string(),
+            )
+            .unwrap();
+        };
+        activity("work", "Planning");
+        activity("work-home", "Chores");
+
+        let configs = daily_configs(root, &talent, &apps).unwrap();
+        let config = configs.iter().find(|config| config.key == DETECT).unwrap();
+        let finish = || {
+            let evidence = compute_daily_evidence(
+                root,
+                day,
+                &config.key,
+                &config.metadata,
+                &config.body,
+                None,
+                None,
+            )
+            .unwrap();
+            let record = accept_named(root, day, DETECT, &talent, &apps);
+            assert_eq!(record.evidence_revision, evidence.revision);
+            assert_eq!(record.contract_digest, evidence.contract);
+        };
+        let pass = DailyCoveragePass::load_with_roots(root, &talent, &apps, day.as_str()).unwrap();
+        let unit = |name: &str| {
+            pass.read_day(root, day)
+                .unwrap()
+                .units
+                .into_iter()
+                .find(|unit| unit.identity.name == name)
+                .unwrap()
+        };
+        let owed = |reason: &str| {
+            let unit = unit(DETECT);
+            assert_eq!(unit.state, CoverageState::Outstanding, "{reason}");
+            assert_eq!(unit.owed_by.as_deref(), Some(reason));
+        };
+        let stands = || {
+            let unit = unit(DETECT);
+            assert_eq!(unit.state, CoverageState::Current, "{:?}", unit.owed_by);
+            assert_eq!(unit.earlier_version, None);
+        };
+
+        owed("never_made");
+        finish();
+        stands();
+        // The day still tells a finished unit from one never made.
+        assert_eq!(unit(SUGGEST).state, CoverageState::Outstanding);
+        activity("work", "Planning, moved");
+        owed("evidence_changed");
+        finish();
+        stands();
+        activity("work-home", "Chores, moved");
+        owed("evidence_changed");
+        finish();
+        stands();
     }
 }

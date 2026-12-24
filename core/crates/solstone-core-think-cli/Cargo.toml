@@ -41,7 +41,6 @@ solstone-core-import.workspace = true
 solstone-core-import-sources.workspace = true
 solstone-core-ingest.workspace = true
 solstone-core-indexer-store.workspace = true
-solstone-core-indexer.workspace = true
 solstone-core-journal.workspace = true
 solstone-core-journal-config.workspace = true
 solstone-core-journal-io.workspace = true

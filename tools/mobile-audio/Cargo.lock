@@ -2657,7 +2657,6 @@ version = "2.0.119"
 dependencies = [
  "glob",
  "jiff 1.0.0",
- "serde",
  "serde_json",
  "sha2 0.10.9",
  "solstone-core-cli-copy",
@@ -2666,9 +2665,7 @@ dependencies = [
  "solstone-core-format",
  "solstone-core-journal",
  "solstone-core-journal-config",
- "solstone-core-journal-io",
  "solstone-core-segment",
- "solstone-core-speaker-id",
  "solstone-core-time",
  "solstone-core-transcripts",
 ]

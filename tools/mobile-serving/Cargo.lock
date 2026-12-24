@@ -6854,7 +6854,6 @@ version = "2.0.119"
 dependencies = [
  "glob",
  "jiff 1.0.0",
- "serde",
  "serde_json",
  "sha2 0.10.9",
  "solstone-core-cli-copy",
@@ -6863,9 +6862,7 @@ dependencies = [
  "solstone-core-format",
  "solstone-core-journal",
  "solstone-core-journal-config",
- "solstone-core-journal-io",
  "solstone-core-segment",
- "solstone-core-speaker-id",
  "solstone-core-time",
  "solstone-core-transcripts",
 ]
@@ -8269,7 +8266,6 @@ dependencies = [
  "solstone-core-generate",
  "solstone-core-generate-wire",
  "solstone-core-home",
- "solstone-core-indexer",
  "solstone-core-indexer-query",
  "solstone-core-indexer-store",
  "solstone-core-journal",
@@ -8316,7 +8312,6 @@ dependencies = [
  "solstone-core-home",
  "solstone-core-import",
  "solstone-core-import-sources",
- "solstone-core-indexer",
  "solstone-core-indexer-store",
  "solstone-core-ingest",
  "solstone-core-journal",

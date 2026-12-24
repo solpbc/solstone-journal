@@ -115,13 +115,6 @@ const LISTED: &[(&str, &str, &str, usize, &str)] = &[
         "derived: counts archive members by path shape; touches no journal file",
     ),
     (
-        "core/crates/solstone-core-indexer/src/daily_evidence.rs",
-        "facet_declarations_from_dirs",
-        "facet.json",
-        1,
-        "derived: digest of facet declarations; the indexer sits below the facets crate",
-    ),
-    (
         "core/crates/solstone-core-journal-stats-cli/src/cache.rs",
         "unreadable_inputs_fingerprint",
         "facet.json",

@@ -135,7 +135,7 @@ pub(crate) fn run(
         if excluded(config, stream) {
             continue;
         }
-        if solstone_core_indexer::daily_evidence::daily_hook(&config.key, &config.metadata).is_err()
+        if solstone_core_system::daily_evidence::daily_hook(&config.key, &config.metadata).is_err()
         {
             continue;
         }
@@ -624,7 +624,7 @@ fn queue_daily(
                 && record.contract_digest == contract_dig
         })
         .and_then(|record| record.frozen_packet.clone());
-    let hook = solstone_core_indexer::daily_evidence::daily_hook(&config.key, &config.metadata)?;
+    let hook = solstone_core_system::daily_evidence::daily_hook(&config.key, &config.metadata)?;
     let recovering = existing_record
         .as_ref()
         .is_some_and(solstone_core_talent_runtime::daily_location::has_owner_actions)
@@ -3577,7 +3577,7 @@ cat "${0%/*}/review-response.json"
             "hook".into(),
             serde_json::json!({"pre": "morning_briefing"}),
         );
-        let evidence = solstone_core_indexer::daily_evidence::compute_daily_evidence(
+        let evidence = solstone_core_system::daily_evidence::compute_daily_evidence(
             journal,
             "20260101",
             "morning_briefing",

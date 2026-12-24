@@ -238,7 +238,7 @@ mod tests {
             create_facet, description, observe_facet_declaration, read_facet_declaration,
             update_facet,
         };
-        use solstone_core_indexer::daily_evidence::{
+        use solstone_core_system::daily_evidence::{
             DailyEvidencePass, DayProjectionCache, compute_contract_digest,
             compute_daily_evidence_in_pass,
         };

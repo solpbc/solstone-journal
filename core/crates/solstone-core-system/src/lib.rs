@@ -9,6 +9,7 @@ pub mod backfill_span_state;
 pub mod cap;
 pub mod catchup;
 pub mod daily_coverage;
+pub mod daily_evidence;
 pub mod direct_door;
 pub mod error;
 pub mod lifecycle;

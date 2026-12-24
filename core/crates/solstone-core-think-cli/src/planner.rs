@@ -652,7 +652,7 @@ fn owes_own_day(coverage: &daily_coverage::DailyCoverage) -> bool {
             && match unit.owed_by.as_deref() {
                 Some("never_made") => true,
                 Some("evidence_changed") => {
-                    solstone_core_indexer::daily_evidence::evidence_day_offsets(&unit.identity.name)
+                    solstone_core_system::daily_evidence::evidence_day_offsets(&unit.identity.name)
                         == [0]
                 }
                 _ => false,

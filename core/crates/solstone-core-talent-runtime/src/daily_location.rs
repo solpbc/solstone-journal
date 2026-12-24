@@ -6,9 +6,9 @@
 use std::path::Path;
 
 use serde_json::Value;
-use solstone_core_indexer::daily_evidence::DAILY_INPUTS;
 use solstone_core_journal_config::read_journal_config;
 use solstone_core_location::daily_location_fingerprint;
+use solstone_core_system::daily_evidence::DAILY_INPUTS;
 
 /// How a stored daily packet stands against the location inputs it would read.
 #[derive(Clone, Copy, Debug, Eq, PartialEq)]
