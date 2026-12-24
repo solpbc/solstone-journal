@@ -971,8 +971,10 @@
     .thinking-workspace .thinking-runs-tabs {
       display: flex;
       gap: 8px;
+      /* The row scrolls, so it needs room for a tab's focus ring. */
       overflow-x: auto;
-      padding-bottom: 2px;
+      margin: -5px;
+      padding: 5px;
     }
 
     .thinking-workspace .thinking-runs-tab {
@@ -1562,6 +1564,7 @@
     .thinking-workspace .pace-numbers th[scope="row"], .thinking-workspace .pace-numbers thead th:first-child { text-align: left; }
     @media (max-width: 720px) {
       .thinking-workspace .thinking-runs-tabs { flex-wrap: wrap; }
+      .thinking-workspace .thinking-runs-tab { flex-shrink: 1; white-space: normal; }
       .thinking-workspace .pace-tiles { gap: 8px; grid-template-columns: repeat(3, 1fr); }
       .thinking-workspace .pace-lead { grid-column: 1 / -1; }
       .thinking-workspace .pace-tile { padding: 12px; }
