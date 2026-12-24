@@ -426,6 +426,7 @@ pub fn cancel_active_attempt() {
 /// Returns false once installation has started.
 pub fn cancel_active_attempt_for_owner(
     caller_owner: Option<&str>,
+    attempt_id: Option<&str>,
 ) -> std::result::Result<bool, GmailOwnerMismatch> {
     let mut active = ACTIVE_ATTEMPT.lock().unwrap_or_else(|e| e.into_inner());
     let mut finished = FINISHED_ATTEMPTS.lock().unwrap_or_else(|e| e.into_inner());
@@ -434,6 +435,9 @@ pub fn cancel_active_attempt_for_owner(
         && existing.owner_id.as_deref() != caller_owner
     {
         return Err(GmailOwnerMismatch);
+    }
+    if attempt_id.is_some_and(|id| active.as_ref().is_none_or(|a| a.attempt_id != id)) {
+        return Ok(false);
     }
     if active.as_ref().is_some_and(|a| a.installing) {
         return Ok(false);
@@ -1186,9 +1190,10 @@ mod tests {
         reset_attempts_for_test();
         let attempt = attempt(None);
         set_active_attempt_for_owner(attempt.clone()).unwrap();
+        assert!(!cancel_active_attempt_for_owner(None, Some("different")).unwrap());
         let installer = begin_install(&attempt).unwrap();
         cancel_active_attempt();
-        assert!(!cancel_active_attempt_for_owner(None).unwrap());
+        assert!(!cancel_active_attempt_for_owner(None, None).unwrap());
         assert!(matches!(
             set_active_attempt_for_owner(attempt.clone()),
             Err(GmailBeginError::Busy)

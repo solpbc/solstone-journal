@@ -577,7 +577,7 @@ pub fn connect_and_verify_config_locked(
         .map(|m| m.name.clone())
         .unwrap_or_default();
     let scanned_mailboxes: Vec<String> = mailboxes.iter().map(|m| m.name.clone()).collect();
-    let custom_username = !config.username.eq_ignore_ascii_case(&config.account);
+    let custom_username = config.username != config.account;
     let has_imap_coords = !config.is_gmail() && !config.is_microsoft();
 
     let meta = AccountMeta {

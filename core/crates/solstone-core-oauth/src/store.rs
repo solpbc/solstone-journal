@@ -660,12 +660,23 @@ impl OAuthCredentialManager {
     /// least `expiration_margin_secs` remaining. Otherwise acquires the 45s `flock`, reconciles
     /// any pending renewal sidecar, re-checks freshness, and refreshes if still needed.
     pub fn access_token(&self) -> Result<AccessTokenView, CredentialError> {
+        self.access_token_if(|_| true)
+    }
+
+    /// Check the same credential that will supply the token, including after locking.
+    pub fn access_token_if(
+        &self,
+        accepts: impl Fn(&OAuthCredentialDoc) -> bool,
+    ) -> Result<AccessTokenView, CredentialError> {
         let now = now_unix_secs();
 
         // 1. Lock-free fast path (only when no renewal sidecar is waiting to be promoted).
         if !renewal_sidecar_held(&self.journal, &self.service) {
             match load_credential_file(&self.journal, &self.service) {
                 LoadResult::Present(doc) => {
+                    if !accepts(&doc) {
+                        return Err(CredentialError::SignInRequired);
+                    }
                     if let Some(tokens) = &doc.tokens {
                         if self.is_token_fresh(tokens, now) {
                             return Ok(Self::token_view(&doc, tokens));
@@ -706,6 +717,9 @@ impl OAuthCredentialManager {
             }
         };
 
+        if !accepts(&doc) {
+            return Err(CredentialError::SignInRequired);
+        }
         apply_held_renewal_locked(&self.journal, &self.service, &mut doc)?;
 
         let now = now_unix_secs();
@@ -727,6 +741,14 @@ impl OAuthCredentialManager {
         &self,
         rejected_access_token: &str,
     ) -> Result<AccessTokenView, CredentialError> {
+        self.access_token_after_rejection_if(rejected_access_token, |_| true)
+    }
+
+    pub fn access_token_after_rejection_if(
+        &self,
+        rejected_access_token: &str,
+        accepts: impl Fn(&OAuthCredentialDoc) -> bool,
+    ) -> Result<AccessTokenView, CredentialError> {
         let _lock = acquire_credential_lock(&self.journal, &self.service, self.lock_timeout)
             .map_err(|err| match err {
                 LockError::Timeout(_) => CredentialError::Busy,
@@ -744,6 +766,9 @@ impl OAuthCredentialManager {
             }
         };
 
+        if !accepts(&doc) {
+            return Err(CredentialError::SignInRequired);
+        }
         apply_held_renewal_locked(&self.journal, &self.service, &mut doc)?;
 
         let now = now_unix_secs();

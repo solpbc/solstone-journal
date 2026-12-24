@@ -51,6 +51,9 @@ Format adapted from [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 - moving a message to another folder could remove it from your journal. if the folder's name is the only sign that a message is in the trash, your journal now checks twice, at least 55 minutes apart, before removing it.
 - one message your journal couldn't read could hold up the rest of the mailbox check. after several tries, your journal checks the rest and comes back to that message later.
 - switching mailboxes during a check could mix up which messages belonged to each mailbox.
+- when you switched email accounts, your journal could use the new sign-in with the old mail server or sign you out of the working account if setup failed. your journal now checks the mailbox before saving the sign-in and checks that the sign-in matches the server before using it.
+- changing your email address or provider during setup could leave the old password or mail server in the form. the form now clears both and ignores late server suggestions for the previous address.
+- your journal could tell you it had canceled sign-in while it was still connecting your mailbox. if it's too late to cancel, your journal now waits for the result.
 - after your journal is updated to a new version, opening another view could reload the page and lose what you'd typed. now you're usually asked first.
 - when a device retried part of a photo scan, your journal could count the same photos twice in the scan progress.
 - if you imported two different photos taken in the same second, erasing the first import could undo your choice of activity for the second photo. a damaged photo record could also keep you from erasing a recording.

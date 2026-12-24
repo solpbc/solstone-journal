@@ -539,17 +539,46 @@ module.exports = async function emailSourceDomCases(manifestDir) {
     h.handle.dispose();
   });
 
+  await test('a replacement password stays with its connection across status updates', async () => {
+    const snap = { source: 'email', state: 'needs_attention', phase: 'needs_attention', provider: 'imap',
+      account: 'maya@example.test', host: 'mail.example.test', connection: 'before',
+      attention_reason: 'password_rejected', connected: true, syncing: false };
+    const h = harness(manifestDir, async () => ({ status: 200, body: { ...snap } }));
+    await settle();
+    const field = () => h.root.querySelector('#email-new-password');
+    field().input('draft for the old mailbox');
+    async function refresh() {
+      const before = h.requests.length;
+      await h.shell.show(false);
+      h.doc.visibilityState = 'visible';
+      h.doc.fire({ type: 'visibilitychange' });
+      await settle();
+      assert.strictEqual(h.requests.length, before + 1);
+    }
+    await refresh();
+    assert.strictEqual(field().value, 'draft for the old mailbox');
+    snap.connection = 'after';
+    await refresh();
+    assert.strictEqual(field().value, '', 'a reconnect drops the earlier password');
+    field().input('another draft');
+    snap.host = 'other.example.test';
+    await refresh();
+    assert.strictEqual(field().value, '', 'a different server starts with an empty field');
+    h.handle.dispose();
+  });
+
   await test('needs_attention splits password_rejected (inline password form, no check now) from all_mail_hidden (try again, no password prompt)', async () => {
     // 1. password_rejected
     const pw = harness(manifestDir, async ({ url, method, body }) => {
       if (url === '/app/sources/api/email' && method === 'GET') {
         return {
           status: 200,
-          body: { source: 'email', state: 'needs_attention', phase: 'needs_attention', provider: 'gmail', account: 'maya.chen@gmail.com', attention_reason: 'password_rejected', connected: true, syncing: false },
+          body: { source: 'email', state: 'needs_attention', phase: 'needs_attention', provider: 'gmail', account: 'maya.chen@gmail.com', connection: 'here', attention_reason: 'password_rejected', connected: true, syncing: false },
         };
       }
       if (url === '/app/sources/api/email/password' && method === 'PUT') {
         assert.strictEqual(body.app_password, 'newp assw ord1 2345');
+        assert.strictEqual(body.connection, 'here');
         return {
           status: 200,
           body: {
@@ -959,106 +988,250 @@ module.exports = async function emailSourceDomCases(manifestDir) {
     certChanged.handle.dispose();
   });
 
-  await test('discovery detects Fastmail OAuth with read-write scope disclosure and completes broker sign-in into scanning', async () => {
-    let brokerOpts = null;
-    const broker = {
-      async run(options) {
-        brokerOpts = options;
-        const started = await options.start({ strategy: 'native_broker', redirectUri: 'http://127.0.0.1:43210/callback' });
-        assert.strictEqual(started.available, true);
-        const finished = await options.finish({
-          strategy: 'native_broker',
-          attemptId: started.attemptId,
-          callbackUrl: 'http://127.0.0.1:43210/callback?code=auth-code-1&state=st-1&iss=https%3A%2F%2Fapi.fastmail.com',
-        });
-        return { ok: true, strategy: 'native_broker', started, result: finished };
-      },
-      cancelActive() {},
-    };
-    const seenStarts = [];
-    const seenFinishes = [];
-    const h = harness(manifestDir, async ({ url, method, body }) => {
-      if (url === '/app/sources/api/email' && method === 'GET') {
-        return { status: 200, body: { source: 'email', state: 'ready_to_set_up', phase: 'not_connected', provider: 'gmail', connected: false, syncing: false } };
-      }
-      if (url === '/app/sources/api/email/discover' && method === 'POST') {
-        assert.strictEqual(body.email, 'maya@fastmail.com');
-        return {
-          status: 200,
-          body: {
-            kind: 'oauth_and_password',
-            email: 'maya@fastmail.com',
-            domain: 'fastmail.com',
-            provider_id: 'fastmail',
-            provider_name: 'Fastmail',
-            source: 'preset',
-            imap: { host: 'imap.fastmail.com', port: 993, tls_mode: 'implicit_tls', username: 'maya@fastmail.com', username_required_override: false },
-            oauth: { issuer: 'https://api.fastmail.com', resource: 'imap.fastmail.com', scopes: ['urn:ietf:params:oauth:scope:mail', 'offline_access'], read_write_scope: true },
-            help_url: 'https://app.fastmail.com/settings/security/apps',
-            hint_code: 'fastmail_plan_and_scope',
-          },
-        };
-      }
-      if (url === '/app/sources/api/email/oauth/start' && method === 'POST') {
-        seenStarts.push(body);
-        return {
-          status: 200,
-          body: {
-            attempt_id: 'att-1',
-            authorize_url: 'https://api.fastmail.com/oauth/authorize?state=st-1',
-            expected_state: 'st-1',
-            redirect_uri: 'http://127.0.0.1:43210/callback',
-          },
-        };
-      }
-      if (url === '/app/sources/api/email/oauth/finish/att-1' && method === 'POST') {
-        seenFinishes.push(body);
-        return {
-          status: 200,
-          body: {
-            success: true,
-            status: {
-              source: 'email', state: 'setting_up', phase: 'scanning', provider: 'imap', auth_mode: 'oauth',
-              oauth_provider_id: 'fastmail', oauth_issuer: 'https://api.fastmail.com',
-              account: 'maya@fastmail.com', host: 'imap.fastmail.com', port: 993, tls_mode: 'implicit_tls',
-              connected: true, syncing: true,
-              scan: { complete: false, paused: false, checked: 0, total: 120, sent_found: 0, eligible_sent: 0, bodies_read: 0 },
-              sync: { active: false, done: 0, total: 0 },
-              accounting: { sent_total: 0, in_journal: 0, removed_by_owner: 0, outside_choice: 0, left_out: { total: 0 } },
-              runs: [],
-            },
-          },
-        };
-      }
-      throw new Error('unexpected ' + method + ' ' + url);
-    }, { oauthBroker: broker });
+  await test('an address cleared during reconnect stays empty on return', async () => {
+    const h = harness(manifestDir, async () => ({ status: 200, body: {
+      source: 'email', state: 'off', phase: 'disconnected', provider: 'imap', account: 'maya@example.org',
+      host: 'mail.example.org', connected: false, syncing: false, accounting: { in_journal: 0 }, runs: [],
+    } }));
     await settle();
-
-    h.root.querySelector('[data-provider="imap"]').click();
-    h.root.querySelector('#email-address').input('maya@fastmail.com');
+    h.root.querySelector('[data-email-action="reconnect"]').click();
+    assert.strictEqual(h.root.querySelector('#email-address').value, 'maya@example.org');
+    h.root.querySelector('#email-address').input('');
+    const before = h.requests.length;
+    await h.shell.show(false);
+    h.doc.visibilityState = 'visible';
+    h.doc.fire({ type: 'visibilitychange' });
+    await settle();
+    assert.strictEqual(h.requests.length, before + 1);
     h.root.querySelector('[data-email-action="discover"]').click();
     await settle();
-
-    assert.strictEqual(h.root.querySelector('#email-imap-host').value, 'imap.fastmail.com');
-    assert.strictEqual(h.root.querySelector('#email-imap-port').value, '993');
-    const disc = h.root.querySelector('[data-discovery-card="oauth_and_password"]');
-    assert.ok(disc !== null, 'oauth discovery card shown');
-    assert.ok(disc.querySelector('[data-oauth-scope-disclosure]') !== null, 'read-write scope disclosure rendered');
-    assert.ok(disc.textContent.includes('Fastmail'), 'mentions Fastmail');
-    assert.ok(disc.textContent.includes('never sends, marks read, moves, or deletes mail'), 'read-only guarantee in disclosure');
-
-    disc.querySelector('[data-email-action="oauth-start"]').click();
-    await settle();
-
-    assert.strictEqual(brokerOpts.preferences.length, 2, 'passes loopback + custom_scheme preferences');
-    assert.strictEqual(brokerOpts.preferences[0].host, '127.0.0.1');
-    assert.strictEqual(brokerOpts.preferences[1].uri, 'app.solstone:/callback');
-    assert.strictEqual(seenStarts.length, 1);
-    assert.strictEqual(seenStarts[0].issuer, 'https://api.fastmail.com');
-    assert.strictEqual(seenStarts[0].broker_redirect_uri, 'http://127.0.0.1:43210/callback');
-    assert.strictEqual(seenFinishes.length, 1);
-    assert.ok(h.root.textContent.includes('scanning your mailbox headers'), 'transitions straight to scanning');
+    assert.strictEqual(h.requests.length, before + 1, 'no discovery for the cleared address');
+    assert.strictEqual(h.root.querySelector('#email-address').value, '');
+    assert.strictEqual(h.root.querySelector('#email-imap-host').value, '');
     h.handle.dispose();
+  });
+
+  await test('mail setup keeps discovery and passwords with the current form', async () => {
+    let reply;
+    const posted = [];
+    const h = harness(manifestDir, async ({url, body}) => {
+      if (url.endsWith('/discover')) return new Promise(resolve => { reply = resolve; });
+      if (url.endsWith('/connect')) {
+        posted.push(body);
+        if (posted.length > 1) return new Promise(resolve => { reply = resolve; });
+        return {status: 400, body: {code: 'auth_failed'}};
+      }
+      return {status: 200, body: {source: 'email', phase: 'not_connected', provider: 'gmail'}};
+    });
+    await settle();
+    const field = id => h.root.querySelector('#email-' + id);
+    const action = name => h.root.querySelector('[data-email-action="' + name + '"]').click();
+    const provider = name => h.root.querySelector('[data-provider="' + name + '"]').click();
+    field('address').input('first@example.org');
+    field('app-password').input('first secret');
+    provider('imap');
+    assert.strictEqual(field('app-password').value, '');
+    action('discover');
+    await settle();
+    field('address').input('second@example.org');
+    field('imap-host').input('mail.example.org');
+    field('app-password').input('second secret');
+    reply({status: 200, body: {kind: 'gmail', imap: {host: 'imap.gmail.com'}}});
+    await settle();
+    assert.strictEqual(field('imap-host').value, 'mail.example.org');
+    action('discover');
+    await settle();
+    field('imap-host').input('manual.example.org');
+    assert.strictEqual(field('app-password').value, '');
+    field('app-password').input('manual secret');
+    reply({status: 200, body: {kind: 'gmail', imap: {host: 'imap.gmail.com'}}});
+    await settle();
+    assert.strictEqual(field('imap-host').value, 'manual.example.org');
+    action('connect');
+    await settle();
+    assert.strictEqual(posted[0].host, 'manual.example.org');
+    assert.strictEqual(posted[0].email, 'second@example.org');
+    assert.strictEqual(posted[0].password, 'manual secret');
+    action('connect');
+    await settle();
+    field('imap-host').input('new.example.org');
+    reply({ status: 400, body: { code: 'tls_untrusted_cert', fingerprint: 'ab'.repeat(32), loopback: true } });
+    await settle();
+    assert.ok(!h.root.querySelector('[data-cert-fingerprint]'), 'discard stale certificate reply');
+    field('address').input('third@example.org');
+    assert.strictEqual(field('imap-host').value, '');
+    assert.strictEqual(field('app-password').value, '');
+    field('imap-host').input('mail.example.org');
+    field('app-password').input('third secret');
+    provider('gmail');
+    assert.strictEqual(field('app-password').value, '');
+    provider('imap');
+    assert.strictEqual(field('imap-host').value, '');
+    h.handle.dispose();
+  });
+
+  await test('refused paste cancellation follows the listener to completion', async () => {
+    let polls = 0;
+    let released = false;
+    const h = harness(manifestDir, async ({url, body}) => {
+      if (url.endsWith('/email')) return {status: 200, body: {
+        phase: 'not_connected', provider: 'gmail', microsoft_sign_in_offered: true,
+      }};
+      if (url.endsWith('/microsoft/start')) return {status: 200, body: {
+        attempt_id: 'paste', mode: 'browser', authorize_url: 'https://example.org/authorize',
+        expected_state: 'abc', redirect_uri: 'http://localhost:50000/auth/callback',
+      }};
+      if (url.endsWith('/microsoft/cancel') && body.attempt_id === 'paste') {
+        return {status: 409, body: {code: 'busy'}};
+      }
+      if (url.endsWith('/microsoft/status/paste')) {
+        return {status: 200, body: {state: ++polls === 1 ? 'pending' : 'completed'}};
+      }
+      throw new Error(url);
+    }, {oauthBroker: {
+      async run(opts) {
+        const started = await opts.start({redirectUri: null});
+        await opts.onPasteFallback(started);
+        released = true;
+        return {ok: false, outcome: 'cancelled'};
+      },
+      cancelActive() {},
+    }});
+    await settle();
+    h.root.querySelector('[data-provider="microsoft"]').click();
+    await settle();
+    h.root.querySelector('[data-email-action="microsoft-connect"]').click();
+    await settle();
+    h.root.querySelector('[data-email-action="oauth-cancel"]').click();
+    await settle();
+    assert.ok(polls > 0, 'cancel checks the named attempt');
+    if (polls === 1) await h.firePollTimer();
+    assert.ok(polls >= 2);
+    assert.ok(released);
+    assert.ok(!h.root.querySelector('[data-email-action="oauth-cancel"]'));
+    h.handle.dispose();
+  });
+
+  await test('discovery detects Fastmail OAuth with read-write scope disclosure and completes broker sign-in into scanning', async () => {
+    for (const finishMode of ['direct', 'missing', 'lost', 'busy']) {
+      let polls = 0;
+      let brokerOpts = null;
+      const broker = {
+        async run(options) {
+          brokerOpts = options;
+          const started = await options.start({ strategy: 'native_broker', redirectUri: 'http://127.0.0.1:43210/callback' });
+          assert.strictEqual(started.available, true);
+          const finished = await options.finish({
+            strategy: 'native_broker',
+            attemptId: started.attemptId,
+            callbackUrl: 'http://127.0.0.1:43210/callback?code=auth-code-1&state=st-1&iss=https%3A%2F%2Fapi.fastmail.com',
+          });
+          return { ok: true, strategy: 'native_broker', started, result: finished };
+        },
+        cancelActive() {},
+      };
+      const seenStarts = [];
+      const seenFinishes = [];
+      const scanning = {
+        source: 'email', state: 'setting_up', phase: 'scanning', provider: 'imap', auth_mode: 'oauth',
+        oauth_provider_id: 'fastmail', oauth_issuer: 'https://api.fastmail.com',
+        account: 'maya@fastmail.com', host: 'imap.fastmail.com', port: 993, tls_mode: 'implicit_tls',
+        connected: true, syncing: true,
+        scan: { complete: false, paused: false, checked: 0, total: 120, sent_found: 0, eligible_sent: 0, bodies_read: 0 },
+        sync: { active: false, done: 0, total: 0 },
+        accounting: { sent_total: 0, in_journal: 0, removed_by_owner: 0, outside_choice: 0, left_out: { total: 0 } },
+        runs: [],
+      };
+      let reloads = 0;
+      const h = harness(manifestDir, async ({ url, method, body }) => {
+        if (url === '/app/sources/api/email' && method === 'GET') {
+          if (seenFinishes.length) {
+            reloads += 1;
+            return { status: 200, body: scanning };
+          }
+          return { status: 200, body: { source: 'email', state: 'ready_to_set_up', phase: 'not_connected', provider: 'gmail', connected: false, syncing: false } };
+        }
+        if (url === '/app/sources/api/email/discover' && method === 'POST') {
+          assert.strictEqual(body.email, 'maya@fastmail.com');
+          return {
+            status: 200,
+            body: {
+              kind: 'oauth_and_password',
+              email: 'maya@fastmail.com',
+              domain: 'fastmail.com',
+              provider_id: 'fastmail',
+              provider_name: 'Fastmail',
+              source: 'preset',
+              imap: { host: 'imap.fastmail.com', port: 993, tls_mode: 'implicit_tls', username: 'maya@fastmail.com', username_required_override: false },
+              oauth: { issuer: 'https://api.fastmail.com', resource: 'imap.fastmail.com', scopes: ['urn:ietf:params:oauth:scope:mail', 'offline_access'], read_write_scope: true },
+              help_url: 'https://app.fastmail.com/settings/security/apps',
+              hint_code: 'fastmail_plan_and_scope',
+            },
+          };
+        }
+        if (url === '/app/sources/api/email/oauth/start' && method === 'POST') {
+          seenStarts.push(body);
+          return {
+            status: 200,
+            body: {
+              attempt_id: 'att-1',
+              authorize_url: 'https://api.fastmail.com/oauth/authorize?state=st-1',
+              expected_state: 'st-1',
+              redirect_uri: 'http://127.0.0.1:43210/callback',
+            },
+          };
+        }
+        if (url === '/app/sources/api/email/oauth/status/att-1' && method === 'GET') {
+          return {status: 200, body: ++polls === 1 ? {state: 'pending'} : {state: 'signed_in', status: scanning}};
+        }
+        if (url === '/app/sources/api/email/oauth/finish/att-1' && method === 'POST') {
+          seenFinishes.push(body);
+          if (finishMode === 'lost') throw new Error('dropped reply');
+          if (finishMode === 'busy') return { status: 409, body: { code: 'busy' } };
+          return {
+            status: 200,
+            body: {
+              success: true,
+              status: finishMode === 'direct' ? scanning : null,
+            },
+          };
+        }
+        throw new Error('unexpected ' + method + ' ' + url);
+      }, { oauthBroker: broker });
+      await settle();
+
+      h.root.querySelector('[data-provider="imap"]').click();
+      h.root.querySelector('#email-address').input('maya@fastmail.com');
+      h.root.querySelector('[data-email-action="discover"]').click();
+      await settle();
+
+      assert.strictEqual(h.root.querySelector('#email-imap-host').value, 'imap.fastmail.com');
+      assert.strictEqual(h.root.querySelector('#email-imap-port').value, '993');
+      const disc = h.root.querySelector('[data-discovery-card="oauth_and_password"]');
+      assert.ok(disc !== null, 'oauth discovery card shown');
+      assert.ok(disc.querySelector('[data-oauth-scope-disclosure]') !== null, 'read-write scope disclosure rendered');
+      assert.ok(disc.textContent.includes('Fastmail'), 'mentions Fastmail');
+      assert.ok(disc.textContent.includes('never sends, marks read, moves, or deletes mail'), 'read-only guarantee in disclosure');
+
+      disc.querySelector('[data-email-action="oauth-start"]').click();
+      await settle();
+
+      if (finishMode === 'lost' || finishMode === 'busy') {
+        assert.ok(polls > 0, 'finish checks the named attempt');
+        if (polls === 1) await h.firePollTimer();
+        assert.ok(polls >= 2);
+      }
+      assert.strictEqual(brokerOpts.preferences.length, 2, 'passes loopback + custom_scheme preferences');
+      assert.strictEqual(brokerOpts.preferences[0].host, '127.0.0.1');
+      assert.strictEqual(brokerOpts.preferences[1].uri, 'app.solstone:/callback');
+      assert.strictEqual(seenStarts.length, 1);
+      assert.strictEqual(seenStarts[0].issuer, 'https://api.fastmail.com');
+      assert.strictEqual(seenStarts[0].broker_redirect_uri, 'http://127.0.0.1:43210/callback');
+      assert.strictEqual(seenFinishes.length, 1);
+      assert.strictEqual(reloads, finishMode === 'missing' ? 1 : 0, 'only missing status requires reload');
+      assert.ok(h.root.textContent.includes('scanning your mailbox headers'), 'transitions straight to scanning');
+      h.handle.dispose();
+    }
   });
 
   await test('discovery handles iCloud+ primary login prompt, Comcast split choice, Proton Bridge prefill, forwarders, and unsupported notices', async () => {
@@ -1133,7 +1306,17 @@ module.exports = async function emailSourceDomCases(manifestDir) {
     h.root.querySelector('[data-email-action="discover"]').click();
     await settle();
     assert.ok(h.root.querySelector('[data-discovery-card="split_choice"]') !== null);
+    h.root.querySelector('[data-split-choice="comcast_xfinity"]').click();
+    assert.strictEqual(h.root.querySelector('#email-imap-host').value, 'imap.comcast.net');
+    h.root.querySelector('#email-app-password').input('first server');
+    h.root.querySelector('[data-email-action="discover"]').click();
+    await settle();
     h.root.querySelector('[data-split-choice="comcast_yahoo"]').click();
+    assert.strictEqual(h.root.querySelector('#email-app-password').value, '');
+    const beforeConnect = h.requests.length;
+    h.root.querySelector('[data-email-action="connect"]').click();
+    await settle();
+    assert.strictEqual(h.requests.length, beforeConnect, 'a password for the previous server cannot be sent');
     assert.strictEqual(h.root.querySelector('#email-imap-host').value, 'imap.mail.yahoo.com');
     assert.strictEqual(h.root.querySelector('[data-discovery-help]').getAttribute('href'), 'https://login.yahoo.com/account/security');
 
@@ -4091,7 +4274,8 @@ module.exports = async function emailSourceDomCases(manifestDir) {
     h2.handle.dispose();
 
     // Paste error auto-opens paste fold; failed explicit cancel keeps waiting UI and surfaces error.
-    const hWait = harness(manifestDir, async ({ url, method }) => {
+    const cancelIds = [];
+    const hWait = harness(manifestDir, async ({ url, method, body }) => {
       if (url === '/app/sources/api/email' && method === 'GET') {
         return {
           status: 200,
@@ -4121,6 +4305,7 @@ module.exports = async function emailSourceDomCases(manifestDir) {
         return { status: 400, body: { code: 'callback_invalid', reason: 'callback_invalid' } };
       }
       if (url === '/app/sources/api/email/gmail/cancel' && method === 'POST') {
+        cancelIds.push(body.attempt_id);
         return { status: 503, body: { code: 'unavailable' } };
       }
       throw new Error('unexpected ' + method + ' ' + url);
@@ -4146,6 +4331,7 @@ module.exports = async function emailSourceDomCases(manifestDir) {
     await settle();
     assert.ok(hWait.root.querySelector('[data-email-action="oauth-cancel"]') !== null, 'failed cancel keeps waiting screen');
     assert.ok(hWait.root.querySelector('.ss-notice.err') !== null, 'failed cancel shows inline error');
+    assert.deepStrictEqual(cancelIds, ['g-1']);
     hWait.handle.dispose();
   });
 
@@ -5677,7 +5863,7 @@ module.exports = async function emailSourceDomCases(manifestDir) {
         await act(h, 'oauth-cancel');
         assert.ok(!isWaiting(h) && !says(h, UNSURE) && works(h));
         assert.deepStrictEqual(j.sent, ['start', 'cancel']);
-        assert.deepStrictEqual(j.bodies[1], snap === MICROSOFT ? { attempt_id: 'at-1' } : {});
+        assert.deepStrictEqual(j.bodies[1], { attempt_id: 'at-1' });
         h.handle.dispose();
       }
     });
@@ -6501,6 +6687,8 @@ module.exports = async function emailSourceDomCases(manifestDir) {
       await connectImap(h);
       assert.ok(says(h, UNSURE));
       h.root.querySelector('#email-imap-host').input('mail.example.org');
+      assert.strictEqual(h.root.querySelector('#email-app-password').value, '');
+      h.root.querySelector('#email-app-password').input(PASSWORD);
       h.shell.say(true);
       if (barred) {
         j.fate = 'barred';

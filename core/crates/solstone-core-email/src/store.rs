@@ -478,7 +478,7 @@ impl ImapConnectionConfig {
     pub fn to_credentials(&self) -> Credentials {
         let is_gmail = self.is_gmail();
         let is_microsoft = self.is_microsoft();
-        let custom_username = !self.username.eq_ignore_ascii_case(&self.account);
+        let custom_username = self.username != self.account;
         Credentials {
             provider: self.provider.clone(),
             account: self.account.clone(),
