@@ -919,7 +919,7 @@ journal.window.sources.email.discover.hint.comcast.split = sebagian kotak surat 
 
 journal.window.sources.email.discover.hint.comcast.xfinity = aktifkan akses pihak ketiga di pengaturan Xfinity Email, lalu masuk dengan alamat comcast.net lengkap dan kata sandi Xfinity Anda.
 
-journal.window.sources.email.discover.hint.fastmail.custom = masuk langsung dengan Fastmail di bawah. jika Anda menggunakan kata sandi khusus app, masukkan email akun Fastmail utama Anda di kolom nama login IMAP di bawah pengaturan server opsional.
+journal.window.sources.email.discover.hint.fastmail.custom = masuk langsung dengan Fastmail di bawah. jika Anda menggunakan kata sandi khusus app, masukkan email akun Fastmail utama Anda di kolom nama login IMAP di bagian pengaturan server opsional.
 
 journal.window.sources.email.discover.hint.fastmail.plan = masuk langsung dengan Fastmail di bawah, atau gunakan kata sandi khusus app Fastmail. IMAP pihak ketiga tidak termasuk dalam Fastmail Basic.
 
@@ -931,7 +931,7 @@ journal.window.sources.email.discover.hint.generic.app.pw = buat kata sandi khus
 
 journal.window.sources.email.discover.hint.gmx.webde = aktifkan akses POP3 dan IMAP di pengaturan email penyedia Anda terlebih dahulu. jika Anda menggunakan 2FA, gunakan kata sandi khusus app.
 
-journal.window.sources.email.discover.hint.icloud.app.password = buat kata sandi khusus app di pengaturan Akun Apple Anda di bawah Masuk & Keamanan, lalu tempel di bawah.
+journal.window.sources.email.discover.hint.icloud.app.password = buat kata sandi khusus app di pengaturan Akun Apple Anda di bagian Masuk & Keamanan, lalu tempel di bawah.
 
 journal.window.sources.email.discover.hint.icloud.custom.domain = untuk domain kustom iCloud+, masuk ke IMAP dengan alamat @icloud.com utama Anda dan kata sandi khusus app Apple. masukkan alamat @icloud.com utama Anda di kolom nama login IMAP di bawah.
 
@@ -1592,11 +1592,11 @@ journal.window.sources.email.steady.boundary.fold.body = jika Anda menghapus ema
 
 journal.window.sources.email.steady.boundary.fold.summary = apa yang terjadi pada balasan dan lampiran
 
-journal.window.sources.email.steady.boundary1 = menghapus email di Gmail yang sudah ada di jurnal Anda akan menghapusnya saat kotak surat Anda disinkronkan tanpa melalui Tong Sampah jurnal. untuk mengembalikannya, pulihkan di Gmail selama Gmail masih menyimpannya.
+journal.window.sources.email.steady.boundary1 = menghapus email di Gmail yang sudah ada di jurnal Anda akan menghapusnya saat kotak surat Anda disinkronkan tanpa melalui tong sampah jurnal. untuk mengembalikannya, pulihkan di Gmail selama Gmail masih menyimpannya.
 
 journal.window.sources.email.steady.boundary2 = pesan yang Anda hapus di dalam jurnal Anda masuk ke tong sampah jurnal dan tidak kembali pada sinkronisasi berikutnya.
 
-journal.window.sources.email.steady.boundary3 = untuk memindahkan email ke Tong Sampah, buka email itu di transkrip lalu hapus.
+journal.window.sources.email.steady.boundary3 = untuk memindahkan email ke tong sampah, buka email itu di transkrip lalu hapus.
 
 journal.window.sources.email.steady.check.started = memeriksa pesan baru di Gmail.
 
@@ -1658,21 +1658,21 @@ journal.window.sources.email.storage.details = cara akses masuk Anda disimpan
 
 journal.window.sources.email.storage.file = jurnal Anda menyimpan akses masuk ini dalam file yang tidak terenkripsi di { $system }. administrator dan program yang berjalan di bawah akun jurnal Anda dapat membacanya. jurnal Anda tidak menyertakannya dalam cadangan.
 
-journal.window.sources.email.storage.google = penyimpanan terlindungi tidak tersedia di { $system }. jika jurnal Anda dimulai ulang sebelum dapat menyimpannya dengan aman, Anda perlu masuk lagi.
+journal.window.sources.email.storage.google = penyimpanan terlindungi tidak tersedia di { $system }. jika jurnal Anda dimulai ulang sebelum dapat menyimpan akses masuk Google Anda dengan aman, Anda perlu masuk lagi.
 
-journal.window.sources.email.storage.help = cara menyimpan proses masuk Anda setelah mulai ulang
+journal.window.sources.email.storage.help = cara menyimpan akses masuk Anda setelah mulai ulang
 
-journal.window.sources.email.storage.locked = buka kunci keyring di { $system } untuk menyimpan proses masuk Google Anda. jika tetap terkunci sampai jurnal Anda dimulai ulang, Anda perlu masuk lagi.
+journal.window.sources.email.storage.locked = buka kunci keyring di { $system } untuk menyimpan akses masuk Google Anda. jika tetap terkunci sampai jurnal Anda dimulai ulang, Anda perlu masuk lagi.
 
-journal.window.sources.email.storage.lost = proses masuk Google Anda berakhir saat jurnal Anda dimulai ulang. jurnal Anda tidak dapat menyimpannya dengan aman. email yang sudah ada di jurnal Anda tetap tersimpan.
+journal.window.sources.email.storage.lost = akses masuk Google Anda berakhir saat jurnal Anda dimulai ulang. jurnal Anda tidak dapat menyimpannya dengan aman. email yang sudah ada di jurnal Anda tetap tersimpan.
 
-journal.window.sources.email.storage.lost.row = proses masuk Google Anda berakhir saat jurnal Anda dimulai ulang. masuk lagi untuk melanjutkan sinkronisasi.
+journal.window.sources.email.storage.lost.row = akses masuk Google Anda berakhir saat jurnal Anda dimulai ulang. masuk lagi untuk melanjutkan sinkronisasi.
 
 journal.window.sources.email.storage.unlock = buka kunci keyring di { $system } sebelum masuk.
 
-journal.window.sources.email.storage.wait = jurnal Anda tidak dapat menyimpan proses masuk di { $system } saat ini. coba lagi nanti.
+journal.window.sources.email.storage.wait = jurnal Anda tidak dapat menyimpan akses masuk di { $system } saat ini. coba lagi nanti.
 
-journal.window.sources.email.switch.banner = kotak surat saat ini: { $account }. peralihan hanya menggantinya setelah Anda selesai menghubungkan kotak surat baru.
+journal.window.sources.email.switch.banner = kotak surat saat ini: { $account }. kotak surat ini baru diganti setelah Anda selesai menghubungkan kotak surat baru.
 
 journal.window.sources.email.switch.banner.back = pertahankan { $account }
 
@@ -1836,11 +1836,11 @@ journal.window.sources.folders.photos.error.restore = pemulihan jurnal sedang be
 
 journal.window.sources.folders.photos.estimate.gloss.one = setiap foto dideskripsikan satu kali agar Anda dapat mencarinya. file asli tetap di folder Anda.
 
-journal.window.sources.folders.photos.estimate.gloss.two = hari yang lebih lama diproses dari yang terbaru, setelah hari-hari terakhir. Anda dapat menjeda atau melanjutkan riwayat yang lebih lama kapan saja di status.
+journal.window.sources.folders.photos.estimate.gloss.two = hari-hari sebelumnya diproses dari yang terbaru, setelah hari-hari terakhir. Anda dapat menjeda atau melanjutkan riwayat yang lebih lama kapan saja di status.
 
 journal.window.sources.folders.photos.estimate.gloss.two.after = .
 
-journal.window.sources.folders.photos.estimate.gloss.two.before = hari yang lebih lama diproses dari yang terbaru, setelah hari-hari terakhir. Anda dapat menjeda atau melanjutkan riwayat yang lebih lama kapan saja di
+journal.window.sources.folders.photos.estimate.gloss.two.before = hari-hari sebelumnya diproses dari yang terbaru, setelah hari-hari terakhir. Anda dapat menjeda atau melanjutkan riwayat yang lebih lama kapan saja di
 
 journal.window.sources.folders.photos.estimate.gloss.two.link = status
 
@@ -1856,7 +1856,7 @@ journal.window.sources.folders.photos.estimate.photos =
        *[other] { $count } foto
     }
 
-journal.window.sources.folders.photos.estimate.zero.days = 0 hari lalu
+journal.window.sources.folders.photos.estimate.zero.days = 0 hari yang sudah lewat
 
 journal.window.sources.folders.photos.estimate.zero.photos = 0 foto lama
 
@@ -1920,7 +1920,7 @@ journal.window.sources.folders.photos.kind.heading = jenis folder apa ini?
 
 journal.window.sources.folders.photos.kind.intro = ini mengatur seberapa hati-hati jurnal Anda terhadap foto yang asal-usulnya tidak jelas.
 
-journal.window.sources.folders.photos.kind.mixed.desc = berisi dokumen, unduhan atau file bersama di samping foto. foto bertanggal dari folder kamera perangkat dan foto bertanggal yang Anda tandai masuk secara otomatis; foto lain tanpa tanda tetap tidak disertakan kecuali saran foto profil aktif dan foto itu menampilkan seseorang yang dikenali jurnal Anda di dekat suatu momen.
+journal.window.sources.folders.photos.kind.mixed.desc = berisi dokumen, unduhan, atau file bersama di samping foto. foto bertanggal dari folder kamera perangkat dan foto bertanggal yang Anda tandai masuk secara otomatis; foto lain tanpa tanda tetap tidak disertakan kecuali saran foto profil aktif dan foto itu menampilkan seseorang yang dikenali jurnal Anda di dekat suatu momen.
 
 journal.window.sources.folders.photos.kind.mixed.title = folder campuran
 
@@ -1936,7 +1936,7 @@ journal.window.sources.folders.photos.kind.modal.to.personal = beralih ke koleks
 
 journal.window.sources.folders.photos.kind.modal.to.personal.nodevice = beralih ke koleksi foto pribadi akan menyertakan lebih banyak foto bertanggal dalam rentang yang Anda pilih, dan mungkin memasukkan foto tambahan dari perangkat Anda. foto yang sudah ada di jurnal Anda tetap tersimpan.
 
-journal.window.sources.folders.photos.kind.personal.desc = sebagian besar foto Anda sendiri, seperti cadangan kamera atau folder perjalanan. foto bertanggal masuk, sedangkan tangkapan layar, video dan hampir duplikat tetap tidak disertakan.
+journal.window.sources.folders.photos.kind.personal.desc = sebagian besar foto Anda sendiri, seperti cadangan kamera atau folder perjalanan. foto bertanggal masuk, sedangkan tangkapan layar, video, dan hampir duplikat tetap tidak disertakan.
 
 journal.window.sources.folders.photos.kind.personal.title = koleksi foto pribadi
 
@@ -1949,13 +1949,13 @@ journal.window.sources.folders.photos.leftout.summary =
        *[other] { $count } item tidak disertakan
     }
 
-journal.window.sources.folders.photos.off.body = foto yang sudah ada di jurnal Anda tetap tersimpan. untuk mulai memasukkan foto dari folder ini lagi, aktifkan kembali di aplikasi solstone di { $device }.
+journal.window.sources.folders.photos.off.body = foto yang sudah ada di jurnal Anda tetap tersimpan. untuk mulai memasukkan foto dari folder ini lagi, aktifkan kembali foto folder di aplikasi solstone di { $device }.
 
-journal.window.sources.folders.photos.off.body.nodevice = foto yang sudah ada di jurnal Anda tetap tersimpan. untuk mulai memasukkan foto dari folder ini lagi, aktifkan kembali di aplikasi solstone di perangkat Anda.
+journal.window.sources.folders.photos.off.body.nodevice = foto yang sudah ada di jurnal Anda tetap tersimpan. untuk mulai memasukkan foto dari folder ini lagi, aktifkan kembali foto folder di aplikasi solstone di perangkat Anda.
 
 journal.window.sources.folders.photos.off.heading = foto folder nonaktif
 
-journal.window.sources.folders.photos.originals.choose.desc = secara default, jurnal Anda menyimpan salinan kecil setiap foto. aktifkan ini untuk juga menyimpan file JPEG, PNG, WebP atau GIF asli maksimal 64 MB untuk foto yang dipilih. file asli Anda tetap di folder ini bagaimanapun juga.
+journal.window.sources.folders.photos.originals.choose.desc = secara default, jurnal Anda menyimpan salinan kecil setiap foto. aktifkan ini untuk juga menyimpan file JPEG, PNG, WebP, atau GIF asli maksimal 64 MB untuk foto yang dipilih. file asli Anda tetap di folder ini bagaimanapun juga.
 
 journal.window.sources.folders.photos.originals.choose.label = simpan file foto asli
 
@@ -1963,13 +1963,13 @@ journal.window.sources.folders.photos.originals.heading = ukuran file foto
 
 journal.window.sources.folders.photos.originals.saved = disimpan
 
-journal.window.sources.folders.photos.originals.steady.desc = menyimpan file JPEG, PNG, WebP atau GIF asli maksimal 64 MB untuk foto baru dan rentang yang baru diperluas ke depannya. foto yang sudah ada dalam rentang pilihan Anda tetap seperti semula.
+journal.window.sources.folders.photos.originals.steady.desc = jurnal Anda menyimpan file JPEG, PNG, WebP, atau GIF asli maksimal 64 MB untuk foto baru dan rentang yang baru diperluas ke depannya. foto yang sudah ada dalam rentang pilihan Anda tetap seperti semula.
 
 journal.window.sources.folders.photos.originals.steady.label = simpan file foto asli ke depannya
 
 journal.window.sources.folders.photos.paused.backfill =
 { $quantity ->
-       *[other] dijeda pada { $done } dari { $total } foto diterima. tidak ada lagi foto yang masuk sampai Anda melanjutkannya.
+       *[other] dijeda setelah { $done } dari { $total } foto diterima. tidak ada lagi foto yang masuk sampai Anda melanjutkannya.
     }
 
 journal.window.sources.folders.photos.paused.heading = foto folder dijeda
@@ -2034,9 +2034,9 @@ journal.window.sources.folders.photos.review.included.choose = disertakan dalam 
 
 journal.window.sources.folders.photos.review.included.paused = ditambahkan ke pilihan Anda. foto akan masuk setelah Anda melanjutkannya.
 
-journal.window.sources.folders.photos.review.lede = foto ini tidak disertakan secara otomatis, seperti foto tanpa tanggal pengambilan atau yang tidak ditandai di folder campuran. sertakan mana pun yang Anda inginkan di jurnal Anda.
+journal.window.sources.folders.photos.review.lede = foto ini otomatis tidak disertakan, seperti foto tanpa tanggal pengambilan atau yang tidak ditandai di folder campuran. sertakan mana pun yang Anda inginkan di jurnal Anda.
 
-journal.window.sources.folders.photos.review.lede.attention = foto ini tidak disertakan secara otomatis. perbaiki masalah folder di atas sebelum menambahkan apa pun ke jurnal Anda.
+journal.window.sources.folders.photos.review.lede.attention = foto ini otomatis tidak disertakan. perbaiki masalah folder di atas sebelum menambahkan apa pun ke jurnal Anda.
 
 journal.window.sources.folders.photos.review.loading = memuat foto untuk ditinjau…
 
@@ -2066,9 +2066,9 @@ journal.window.sources.folders.photos.row.action.manage = kelola foto
 
 journal.window.sources.folders.photos.row.action.open = buka foto
 
-journal.window.sources.folders.photos.row.attn.access.limited = akses folder sebagian di { $device }
+journal.window.sources.folders.photos.row.attn.access.limited = akses sebagian ke folder di { $device }
 
-journal.window.sources.folders.photos.row.attn.access.limited.nodevice = akses folder sebagian
+journal.window.sources.folders.photos.row.attn.access.limited.nodevice = akses sebagian ke folder
 
 journal.window.sources.folders.photos.row.attn.folder.missing = folder tidak ditemukan di { $device }
 
@@ -2178,7 +2178,7 @@ journal.window.sources.folders.photos.widen.estimate.gloss = hanya foto tambahan
 
 journal.window.sources.folders.photos.widen.heading = masukkan foto lama
 
-journal.window.sources.folders.photos.widen.intro = pilih rentang yang lebih luas di bawah untuk melihat berapa banyak foto, hari dan pemikiran tambahan yang akan ditambahkan sebelum apa pun masuk.
+journal.window.sources.folders.photos.widen.intro = pilih rentang yang lebih luas di bawah untuk melihat berapa banyak foto, hari, dan pemikiran tambahan yang akan ditambahkan sebelum apa pun masuk.
 
 journal.window.sources.folders.photos.widen.total = { $count } total
 
@@ -2202,7 +2202,7 @@ journal.window.sources.garmin.row.off =
 
 journal.window.sources.garmin.row.off.none = koneksi terputus.
 
-journal.window.sources.garmin.row.ready = hubungkan dengan kunci API Pribadi { $garmin } untuk memasukkan olahraga, tidur dan data tubuh ke jurnal Anda.
+journal.window.sources.garmin.row.ready = hubungkan dengan kunci API Pribadi { $garmin } untuk memasukkan olahraga, tidur, dan data tubuh ke jurnal Anda.
 
 journal.window.sources.garmin.runs.preview.failed = tidak dapat memuat apa yang ditambahkan proses sinkronisasi ini. coba lagi.
 
@@ -2223,11 +2223,11 @@ journal.window.sources.ha.add = hubungkan rumah lain
 
 journal.window.sources.ha.address = alamat Home Assistant
 
-journal.window.sources.ha.alone = hanya acara rumah tangga
+journal.window.sources.ha.alone = hanya peristiwa rumah tangga
 
 journal.window.sources.ha.cancel = batal
 
-journal.window.sources.ha.change = jika Anda memilih orang lain, jurnal Anda mulai menyimpan kedatangan dan kepergian mereka mulai sekarang.
+journal.window.sources.ha.change = jika Anda memilih orang lain, jurnal Anda menyimpan kedatangan dan kepergian mereka mulai sekarang.
 
 journal.window.sources.ha.check = periksa sekarang
 
@@ -2269,13 +2269,13 @@ journal.window.sources.ha.error.login = masuk ke Home Assistant lagi untuk melan
 
 journal.window.sources.ha.error.response = Home Assistant mengirim balasan yang tidak dapat dibaca jurnal Anda. periksa versi Home Assistant Anda.
 
-journal.window.sources.ha.error.selection = pilih orang Anda lagi. jurnal Anda tetap dapat menyimpan acara rumah tangga.
+journal.window.sources.ha.error.selection = pilih lagi orang yang merupakan diri Anda. jurnal Anda tetap dapat menyimpan peristiwa rumah tangga.
 
 journal.window.sources.ha.error.storage = jurnal Anda tidak dapat membaca atau menyimpan koneksi. periksa ruang dan izin pada drive jurnal Anda.
 
 journal.window.sources.ha.error.tracker = orang ini tidak memiliki pelacak. kaitkan satu di Home Assistant untuk menyimpan kedatangan dan kepergian.
 
-journal.window.sources.ha.error.trust = pilih HTTPS atau konfirmasi bahwa Anda mempercayai jaringan rumah ini.
+journal.window.sources.ha.error.trust = pilih HTTPS atau konfirmasi bahwa Anda memercayai jaringan rumah ini.
 
 journal.window.sources.ha.error.unsupported = jurnal Anda tidak dapat mengonfirmasi apakah alamat ini mendukung proses masuk. periksa alamat dan versi Home Assistant Anda.
 
@@ -2309,19 +2309,19 @@ journal.window.sources.ha.range = biarkan kosong untuk mulai dengan sepuluh hari
 
 journal.window.sources.ha.recent = momen terbaru
 
-journal.window.sources.ha.remove = memutuskan koneksi menghentikan pemeriksaan baru dan menyimpan momen yang sudah tersimpan. untuk mengeluarkan momen, buka harinya dan pindahkan ke tong sampah.
+journal.window.sources.ha.remove = memutuskan koneksi menghentikan pemeriksaan baru, sedangkan momen yang sudah tersimpan tetap ada. untuk mengeluarkan momen, buka harinya dan pindahkan ke tong sampah.
 
 journal.window.sources.ha.resume = lanjutkan
 
 journal.window.sources.ha.retry = coba lagi
 
-journal.window.sources.ha.revoke = jurnal Anda menghapus proses masuk tersebut. buka profil Home Assistant Anda lalu cabut akses di bawah keamanan.
+journal.window.sources.ha.revoke = jurnal Anda menghapus akses masuk tersebut. buka profil Home Assistant Anda lalu cabut akses di bagian keamanan.
 
 journal.window.sources.ha.since = memeriksa sejak
 
 journal.window.sources.ha.through = diperiksa hingga
 
-journal.window.sources.ha.trust = saya mempercayai jaringan rumah ini. dengan HTTP, seseorang yang dapat membaca lalu lintas jaringan dapat masuk sebagai saya dan mengendalikan perangkat saya.
+journal.window.sources.ha.trust = saya memercayai jaringan rumah ini. dengan HTTP, seseorang yang dapat membaca lalu lintas jaringan dapat masuk sebagai saya dan mengendalikan perangkat saya.
 
 journal.window.sources.ha.unavailable = jurnal Anda tidak dapat terhubung ke Home Assistant. periksa alamat dan jaringan rumah.
 
@@ -2329,7 +2329,7 @@ journal.window.sources.ha.untracked = tanpa pelacak
 
 journal.window.sources.ha.waiting = selesaikan proses masuk, lalu kembali ke sini.
 
-journal.window.sources.ha.who = orang yang mana Anda?
+journal.window.sources.ha.who = Anda orang yang mana?
 
 journal.window.sources.ha.working = memeriksa Home Assistant…
 
@@ -2339,7 +2339,7 @@ journal.window.sources.linkedin.activity.reaction = bereaksi terhadap sesuatu di
 
 journal.window.sources.lunchmoney.add = hubungkan anggaran lain
 
-journal.window.sources.lunchmoney.back = ubah akun
+journal.window.sources.lunchmoney.back = ubah pilihan akun
 
 journal.window.sources.lunchmoney.backfill.incomplete = riwayat lebih lama masih menunggu untuk masuk. jurnal Anda akan melanjutkan dari tempat terakhir pada pemeriksaan berikutnya, atau Anda dapat memeriksa sekarang.
 
@@ -2445,7 +2445,7 @@ journal.window.sources.months.label.october = Oktober
 
 journal.window.sources.months.label.september = September
 
-journal.window.sources.oura.attention.auth = Oura tidak lagi menerima proses masuk ini. masuk lagi untuk melanjutkan.
+journal.window.sources.oura.attention.auth = Oura tidak lagi menerima akses masuk ini. masuk lagi untuk melanjutkan.
 
 journal.window.sources.oura.attention.membership = Oura menyatakan akun ini tidak memiliki langganan aktif, sehingga tidak ada hal baru yang masuk. perpanjang langganan Anda di Oura untuk melanjutkan.
 
@@ -2459,7 +2459,7 @@ journal.window.sources.oura.declined = Oura tidak menyelesaikan proses masuk. co
 
 journal.window.sources.oura.description = hubungkan akun Oura Anda ke jurnal Anda.
 
-journal.window.sources.oura.disconnect = putuskan koneksi Oura? jurnal Anda akan melupakan proses masuk dan detail aplikasinya. data yang sudah ada di jurnal Anda tetap tersimpan.
+journal.window.sources.oura.disconnect = putuskan koneksi Oura? jurnal Anda akan melupakan akses masuk dan detail aplikasinya. data yang sudah ada di jurnal Anda tetap tersimpan.
 
 journal.window.sources.oura.expired = proses masuk ini sudah berakhir. masuk lagi untuk memulai ulang.
 
@@ -2475,7 +2475,7 @@ journal.window.sources.oura.name = Oura
 
 journal.window.sources.oura.open = buka Oura di browser Anda
 
-journal.window.sources.oura.paste = setelah Anda mengizinkan akses, salin seluruh alamat dari browser dan tempel di sini. halaman mungkin mengatakan tidak dapat dibuka.
+journal.window.sources.oura.paste = setelah Anda mengizinkan akses, salin seluruh alamat dari browser dan tempel di sini. halaman itu mungkin menampilkan pesan bahwa halaman tidak dapat dibuka.
 
 journal.window.sources.oura.port = aplikasi tidak dapat membuka port 8765 untuk proses masuk Oura. coba lagi.
 
@@ -2515,7 +2515,7 @@ journal.window.sources.photos.bringing.heading = memasukkan foto yang Anda pilih
 
 journal.window.sources.photos.bringing.honesty = foto sampai ke jurnal Anda selama aplikasi solstone terbuka, jadi kumpulan besar masuk saat Anda membuka aplikasi.
 
-journal.window.sources.photos.bringing.honesty.mac = foto datang dari mac Anda saat tidak tidur, dan dari perangkat Anda lainnya selama aplikasi solstone terbuka di sana, jadi kumpulan besar mungkin memerlukan waktu.
+journal.window.sources.photos.bringing.honesty.mac = foto datang dari mac Anda selama mac itu aktif, dan dari perangkat Anda lainnya selama aplikasi solstone terbuka di sana, jadi kumpulan besar mungkin memerlukan waktu.
 
 journal.window.sources.photos.bringing.icloud =
 { $quantity ->
@@ -2551,7 +2551,7 @@ journal.window.sources.photos.bringing.progress.nodevice =
        *[other] { $done } dari { $total } foto diperiksa.
     }
 
-journal.window.sources.photos.bringing.status.active = pemrosesan hari yang lebih lama berjalan setelah hari-hari terakhir.
+journal.window.sources.photos.bringing.status.active = pemrosesan hari-hari sebelumnya berjalan setelah hari-hari terakhir.
 
 journal.window.sources.photos.bringing.status.active.link = ikuti atau jeda riwayat yang lebih lama di status
 
@@ -2575,19 +2575,19 @@ journal.window.sources.photos.choose.range.count =
 
 journal.window.sources.photos.choose.range.helper = foto baru yang cocok masuk saat Anda membuka aplikasi solstone setelah Anda memulai. Anda dapat memperluas rentang ini nanti.
 
-journal.window.sources.photos.choose.range.helper.mac = foto baru yang cocok masuk dari mac Anda saat tidak tidur, setelah Anda memulai. Anda dapat memperluas rentang ini nanti.
+journal.window.sources.photos.choose.range.helper.mac = foto baru yang cocok masuk dari mac Anda selama mac itu aktif, setelah Anda memulai. Anda dapat memperluas rentang ini nanti.
 
 journal.window.sources.photos.choose.range.none.count = 0 foto lama
 
-journal.window.sources.photos.choose.rules = jurnal Anda memilih foto yang Anda ambil, foto yang Anda tandai (seperti favorit, edit atau album Anda sendiri), dan, jika saran foto profil aktif, foto yang diambil orang lain di dekat momen Anda yang menampilkan orang yang dikenali jurnal Anda dari rapat. file asli tetap di perpustakaan foto Anda; jurnal Anda hanya meminta salinan kecil dari rentang yang Anda pilih.
+journal.window.sources.photos.choose.rules = jurnal Anda memilih foto yang Anda ambil, foto yang Anda tandai (seperti favorit, hasil edit, atau album Anda sendiri), dan, jika saran foto profil aktif, foto yang diambil orang lain di dekat momen Anda yang menampilkan orang yang dikenali jurnal Anda dari rapat. file asli tetap di perpustakaan foto Anda; jurnal Anda hanya meminta salinan kecil dari rentang yang Anda pilih.
 
-journal.window.sources.photos.choose.rules.imports = foto yang diimpor dari kamera atau kartu memori masuk setelah Anda menandainya (seperti favorit, edit atau salah satu album Anda sendiri).
+journal.window.sources.photos.choose.rules.imports = foto yang diimpor dari kamera atau kartu memori masuk setelah Anda menandainya (seperti favorit, hasil edit, atau salah satu album Anda sendiri).
 
-journal.window.sources.photos.choose.summary = { $total } item di { $device } telah dipindai sampai { $earliest }. tidak ada foto yang masuk sampai Anda memilih.
+journal.window.sources.photos.choose.summary = { $total } item di { $device } telah dipindai mundur sampai { $earliest }. tidak ada foto yang masuk sampai Anda memilih.
 
 journal.window.sources.photos.choose.summary.bare = pemindaian selesai. tidak ada foto yang masuk sampai Anda memilih.
 
-journal.window.sources.photos.choose.summary.nodevice = { $total } item telah dipindai sampai { $earliest }. tidak ada foto yang masuk sampai Anda memilih.
+journal.window.sources.photos.choose.summary.nodevice = { $total } item telah dipindai mundur sampai { $earliest }. tidak ada foto yang masuk sampai Anda memilih.
 
 journal.window.sources.photos.choose.summary.noearliest = { $total } item di { $device } telah dipindai. tidak ada foto yang masuk sampai Anda memilih.
 
@@ -2599,11 +2599,11 @@ journal.window.sources.photos.error.load = ini tidak dapat dimuat.
 
 journal.window.sources.photos.estimate.gloss1 = setiap foto dideskripsikan satu kali agar Anda dapat mencarinya.
 
-journal.window.sources.photos.estimate.gloss2 = hari yang lebih lama diproses dari yang terbaru, setelah hari-hari terakhir. Anda dapat menjeda atau melanjutkan riwayat yang lebih lama kapan saja di status.
+journal.window.sources.photos.estimate.gloss2 = hari-hari sebelumnya diproses dari yang terbaru, setelah hari-hari terakhir. Anda dapat menjeda atau melanjutkan riwayat yang lebih lama kapan saja di status.
 
 journal.window.sources.photos.estimate.gloss2.after = .
 
-journal.window.sources.photos.estimate.gloss2.before = hari yang lebih lama diproses dari yang terbaru, setelah hari-hari terakhir. Anda dapat menjeda atau melanjutkan riwayat yang lebih lama kapan saja di
+journal.window.sources.photos.estimate.gloss2.before = hari-hari sebelumnya diproses dari yang terbaru, setelah hari-hari terakhir. Anda dapat menjeda atau melanjutkan riwayat yang lebih lama kapan saja di
 
 journal.window.sources.photos.estimate.gloss2.link = status
 
@@ -2619,7 +2619,7 @@ journal.window.sources.photos.estimate.photos =
        *[other] { $count } foto
     }
 
-journal.window.sources.photos.estimate.zero.days = 0 hari lalu
+journal.window.sources.photos.estimate.zero.days = 0 hari yang sudah lewat
 
 journal.window.sources.photos.estimate.zero.photos = 0 foto lama
 
@@ -2658,21 +2658,21 @@ journal.window.sources.photos.leftout.choose.summary.all =
        *[other] { $count } item tidak disertakan di seluruh perpustakaan Anda
     }
 
-journal.window.sources.photos.leftout.none.body.faces = ini tetap tidak disertakan secara otomatis: video, tangkapan layar, hampir duplikat, bidikan tambahan pada momen ramai, dan gambar yang disimpan atau dibagikan yang tidak ditandai oleh Anda dan tidak menampilkan orang yang dikenali jurnal Anda dari rapat di dekat momen Anda.
+journal.window.sources.photos.leftout.none.body.faces = ini otomatis tetap tidak disertakan: video, tangkapan layar, hampir duplikat, bidikan tambahan pada momen ramai, dan gambar yang disimpan atau dibagikan yang tidak ditandai oleh Anda dan tidak menampilkan orang yang dikenali jurnal Anda dari rapat di dekat momen Anda.
 
-journal.window.sources.photos.leftout.none.body.nofaces = ini tetap tidak disertakan secara otomatis: video, tangkapan layar, hampir duplikat, bidikan tambahan pada momen ramai, dan gambar yang disimpan atau dibagikan yang tidak ditandai oleh Anda.
+journal.window.sources.photos.leftout.none.body.nofaces = ini otomatis tetap tidak disertakan: video, tangkapan layar, hampir duplikat, bidikan tambahan pada momen ramai, dan gambar yang disimpan atau dibagikan yang tidak ditandai oleh Anda.
 
 journal.window.sources.photos.leftout.none.footer = foto tersembunyi tidak pernah dibaca. tidak ada isi foto yang disimpan untuk apa pun yang tidak disertakan.
 
-journal.window.sources.photos.leftout.none.summary = yang tidak disertakan secara otomatis
+journal.window.sources.photos.leftout.none.summary = yang otomatis tidak disertakan
 
 journal.window.sources.photos.leftout.note.choose.faces = gambar yang disimpan dan dibagikan: gambar yang disimpan atau dibagikan yang tidak ditandai oleh Anda (yang berada di dekat momen Anda diperiksa setelah Anda memulai dan hanya disimpan jika menampilkan orang yang dikenali jurnal Anda dari rapat). tangkapan layar: tangkapan layar memiliki sumbernya sendiri. foto tersembunyi tidak pernah dibaca. tidak ada isi foto yang disimpan untuk apa pun yang tidak disertakan.
 
 journal.window.sources.photos.leftout.note.choose.nofaces = gambar yang disimpan dan dibagikan: gambar yang disimpan atau dibagikan yang tidak ditandai oleh Anda. tangkapan layar: tangkapan layar memiliki sumbernya sendiri. foto tersembunyi tidak pernah dibaca. tidak ada isi foto yang disimpan untuk apa pun yang tidak disertakan.
 
-journal.window.sources.photos.leftout.note.steady.faces = gambar yang disimpan dan dibagikan: gambar yang disimpan atau dibagikan yang tidak ditandai oleh Anda dan tidak menampilkan orang yang dikenali jurnal Anda dari rapat di dekat momen Anda. tangkapan layar: tangkapan layar memiliki sumbernya sendiri. tidak disertakan karena derau: bidikan buram, tidak disengaja atau kosong yang tidak disertakan saat dideskripsikan. tidak ada isi foto yang disimpan untuk apa pun yang tidak disertakan. foto tersembunyi tidak pernah dibaca.
+journal.window.sources.photos.leftout.note.steady.faces = gambar yang disimpan dan dibagikan: gambar yang disimpan atau dibagikan yang tidak ditandai oleh Anda dan tidak menampilkan orang yang dikenali jurnal Anda dari rapat di dekat momen Anda. tangkapan layar: tangkapan layar memiliki sumbernya sendiri. tidak disertakan karena derau: bidikan buram, tidak disengaja, atau kosong yang tidak disertakan saat dideskripsikan. tidak ada isi foto yang disimpan untuk apa pun yang tidak disertakan. foto tersembunyi tidak pernah dibaca.
 
-journal.window.sources.photos.leftout.note.steady.nofaces = gambar yang disimpan dan dibagikan: gambar yang disimpan atau dibagikan yang tidak ditandai oleh Anda. tangkapan layar: tangkapan layar memiliki sumbernya sendiri. tidak disertakan karena derau: bidikan buram, tidak disengaja atau kosong yang tidak disertakan saat dideskripsikan. tidak ada isi foto yang disimpan untuk apa pun yang tidak disertakan. foto tersembunyi tidak pernah dibaca.
+journal.window.sources.photos.leftout.note.steady.nofaces = gambar yang disimpan dan dibagikan: gambar yang disimpan atau dibagikan yang tidak ditandai oleh Anda. tangkapan layar: tangkapan layar memiliki sumbernya sendiri. tidak disertakan karena derau: bidikan buram, tidak disengaja, atau kosong yang tidak disertakan saat dideskripsikan. tidak ada isi foto yang disimpan untuk apa pun yang tidak disertakan. foto tersembunyi tidak pernah dibaca.
 
 journal.window.sources.photos.leftout.steady.summary =
 { $quantity ->
@@ -2688,11 +2688,11 @@ journal.window.sources.photos.off.note.stay =
 
 journal.window.sources.photos.off.reentry = untuk mengaktifkannya kembali, buka foto di aplikasi solstone di { $device }.
 
-journal.window.sources.photos.off.reentry.nodevice = untuk mengaktifkannya kembali, buka foto di aplikasi solstone di iphone, ipad atau mac.
+journal.window.sources.photos.off.reentry.nodevice = untuk mengaktifkannya kembali, buka foto di aplikasi solstone di iphone, ipad, atau mac.
 
 journal.window.sources.photos.paused.backfill =
 { $quantity ->
-       *[other] dijeda pada { $done } dari { $total } foto diperiksa. tidak ada lagi foto yang masuk sampai Anda melanjutkannya.
+       *[other] dijeda setelah { $done } dari { $total } foto diperiksa. tidak ada lagi foto yang masuk sampai Anda melanjutkannya.
     }
 
 journal.window.sources.photos.paused.heading = sinkronisasi foto dijeda
@@ -2726,7 +2726,7 @@ journal.window.sources.photos.picker.open.day = buka hari
 
 journal.window.sources.photos.picker.select.aria = pilih foto dari { $when }
 
-journal.window.sources.photos.ready.lede = aktifkan foto di aplikasi solstone di iphone, ipad atau mac untuk memindai perpustakaan Anda. tidak ada foto dari perpustakaan Anda yang masuk sampai Anda kembali ke sini dan memilih seberapa jauh ke belakang.
+journal.window.sources.photos.ready.lede = aktifkan foto di aplikasi solstone di iphone, ipad, atau mac untuk memindai perpustakaan Anda. tidak ada foto dari perpustakaan Anda yang masuk sampai Anda kembali ke sini dan memilih seberapa jauh ke belakang.
 
 journal.window.sources.photos.ready.lede.device = aktifkan foto di aplikasi solstone di { $device_kind } Anda untuk memindai perpustakaan Anda. tidak ada foto dari perpustakaan Anda yang masuk sampai Anda kembali ke sini dan memilih seberapa jauh ke belakang.
 
@@ -2759,7 +2759,7 @@ journal.window.sources.photos.row.bringing.in =
 
 journal.window.sources.photos.row.choose = pilih apa yang masuk
 
-journal.window.sources.photos.row.follow.status = ikuti hari-hari lama di status
+journal.window.sources.photos.row.follow.status = ikuti hari-hari sebelumnya di status
 
 journal.window.sources.photos.row.in.journal =
 { $quantity ->
@@ -2785,18 +2785,18 @@ journal.window.sources.photos.row.open = buka foto
 
 journal.window.sources.photos.row.paused.backfill =
 { $quantity ->
-       *[other] dijeda pada { $done } dari { $total } foto diperiksa. tidak ada lagi foto yang masuk.
+       *[other] dijeda setelah { $done } dari { $total } foto diperiksa. tidak ada lagi foto yang masuk.
     }
 
 journal.window.sources.photos.row.paused.steady = dijeda. tidak ada foto yang masuk dari perpustakaan Anda.
 
-journal.window.sources.photos.row.ready = aktifkan foto di aplikasi solstone di iphone, ipad atau mac untuk memindai perpustakaan Anda.
+journal.window.sources.photos.row.ready = aktifkan foto di aplikasi solstone di iphone, ipad, atau mac untuk memindai perpustakaan Anda.
 
 journal.window.sources.photos.row.ready.device = aktifkan foto di aplikasi solstone di { $device_kind } Anda untuk memindai perpustakaan Anda.
 
 journal.window.sources.photos.row.scan.done =
 { $quantity ->
-       *[other] pemindaian selesai. { $count } foto siap dalam setahun terakhir. pilih apa yang masuk.
+       *[other] pemindaian selesai. { $count } foto dari setahun terakhir sudah siap. pilih apa yang masuk.
     }
 
 journal.window.sources.photos.row.scan.done.generic = pemindaian selesai. pilih apa yang masuk.
@@ -2853,7 +2853,7 @@ journal.window.sources.photos.transfer.received = salinan yang diterima jurnal A
 
 journal.window.sources.photos.trash.modal.body =
 { $quantity ->
-       *[other] foto yang dipilih keluar dari jurnal Anda sekarang dan menunggu di tong sampah, lalu dihapus permanen. Anda dapat memulihkannya sampai saat itu. tindakan ini memindahkan setiap foto, analisisnya dan lokasinya jika ada. aktivitas yang dibuat darinya langsung mengeluarkannya, dan tulisan tentang hari dan minggunya keluar dari pencarian. jurnal Anda kemudian menulis ulang tulisan tersebut dari apa yang tersisa, dengan pemikiran yang Anda pilih. entitas yang Anda rawat tetap ada, dan apa yang ditulis jurnal Anda tentangnya mungkin masih menyebutkannya. tidak ada yang berubah di perpustakaan foto Anda. foto yang dihapus tidak kembali pada sinkronisasi berikutnya.
+       *[other] foto yang dipilih keluar dari jurnal Anda sekarang dan menunggu di tong sampah, lalu dihapus permanen. Anda dapat memulihkannya sampai saat itu. tindakan ini memindahkan setiap foto, analisisnya, dan lokasinya jika ada. aktivitas yang dibuat darinya langsung mengeluarkannya, dan tulisan tentang hari dan minggunya keluar dari pencarian. jurnal Anda kemudian menulis ulang tulisan tersebut dari apa yang tersisa, dengan pemikiran yang Anda pilih. entitas yang Anda rawat tetap ada, dan tulisan jurnal Anda tentang entitas itu mungkin masih menyebut foto tersebut. tidak ada yang berubah di perpustakaan foto Anda. foto yang dihapus tidak kembali pada sinkronisasi berikutnya.
     }
 
 journal.window.sources.photos.trash.modal.confirm = pindahkan ke tong sampah
@@ -2870,9 +2870,9 @@ journal.window.sources.photos.trash.receipt =
 
 journal.window.sources.photos.trash.receipt.open = buka tong sampah
 
-journal.window.sources.photos.turnoff.modal.body = tindakan ini menghentikan sinkronisasi dari { $device } dan menghapus detail perpustakaan yang dipindai (waktu foto, tempat dan jumlah yang tidak disertakan). foto yang sudah ada di jurnal Anda tetap tersimpan, dan tidak ada yang berubah di perpustakaan foto Anda.
+journal.window.sources.photos.turnoff.modal.body = tindakan ini menghentikan sinkronisasi dari { $device } dan menghapus detail perpustakaan yang dipindai (waktu foto, tempat, dan jumlah yang tidak disertakan). foto yang sudah ada di jurnal Anda tetap tersimpan, dan tidak ada yang berubah di perpustakaan foto Anda.
 
-journal.window.sources.photos.turnoff.modal.body.nodevice = tindakan ini menghentikan sinkronisasi foto dan menghapus detail perpustakaan yang dipindai (waktu foto, tempat dan jumlah yang tidak disertakan). foto yang sudah ada di jurnal Anda tetap tersimpan, dan tidak ada yang berubah di perpustakaan foto Anda.
+journal.window.sources.photos.turnoff.modal.body.nodevice = tindakan ini menghentikan sinkronisasi foto dan menghapus detail perpustakaan yang dipindai (waktu foto, tempat, dan jumlah yang tidak disertakan). foto yang sudah ada di jurnal Anda tetap tersimpan, dan tidak ada yang berubah di perpustakaan foto Anda.
 
 journal.window.sources.photos.turnoff.modal.title = nonaktifkan foto?
 
@@ -2888,17 +2888,17 @@ journal.window.sources.photos.widen.delta =
        *[other] +{ $count } foto lagi
     }
 
-journal.window.sources.photos.widen.estimate.gloss = setiap foto dideskripsikan satu kali agar Anda dapat mencarinya. hari yang lebih lama diproses dari yang terbaru, setelah hari-hari terakhir.
+journal.window.sources.photos.widen.estimate.gloss = setiap foto dideskripsikan satu kali agar Anda dapat mencarinya. hari-hari sebelumnya diproses dari yang terbaru, setelah hari-hari terakhir.
 
 journal.window.sources.photos.widen.estimate.heading = yang akan diproses rentang tambahan
 
-journal.window.sources.photos.widen.heading = perluas seberapa jauh ke belakang
+journal.window.sources.photos.widen.heading = perluas jangkauan ke belakang
 
 journal.window.sources.photos.widen.intro = jangkau lebih jauh ke belakang di perpustakaan Anda. foto yang sudah ada di jurnal Anda tidak dimasukkan lagi.
 
 journal.window.sources.photos.widen.total = { $count } total
 
-journal.window.sources.plaud.disconnect.modal.body = tindakan ini menghapus proses masuk { $plaud } Anda dan menghentikan pemeriksaan berikutnya. rekaman yang sudah ada di jurnal Anda tetap tersimpan.
+journal.window.sources.plaud.disconnect.modal.body = tindakan ini menghapus akses masuk { $plaud } Anda dan menghentikan pemeriksaan berikutnya. rekaman yang sudah ada di jurnal Anda tetap tersimpan.
 
 journal.window.sources.plaud.disconnect.modal.title = putuskan koneksi { $plaud }?
 
@@ -3079,7 +3079,7 @@ journal.window.sources.waiting.heading.active = sedang berlangsung
 
 journal.window.sources.waiting.heading.check = impor
 
-journal.window.sources.waiting.lede = sinkronisasi yang perlu perhatian, impor yang menunggu tinjauan dan unggahan yang sedang berlangsung.
+journal.window.sources.waiting.lede = sinkronisasi yang perlu perhatian, impor yang menunggu tinjauan, dan unggahan yang sedang berlangsung.
 
 journal.window.sources.waiting.load.failed = tidak dapat memeriksa impor yang menunggu saat ini.
 
@@ -3131,7 +3131,7 @@ journal.window.tiles.action.open = buka
 
 journal.window.tiles.action.pin = sematkan di beranda
 
-journal.window.tiles.action.pin.aria = sematkan { $name } di beranda di aplikasi solstone
+journal.window.tiles.action.pin.aria = sematkan { $name } di beranda aplikasi solstone
 
 journal.window.tiles.action.pinned = disematkan di beranda
 
@@ -3139,11 +3139,11 @@ journal.window.tiles.action.remove = keluarkan
 
 journal.window.tiles.action.retry = coba lagi
 
-journal.window.tiles.action.unpin.aria = lepas sematan { $name } dari beranda di aplikasi solstone
+journal.window.tiles.action.unpin.aria = keluarkan { $name } dari beranda aplikasi solstone
 
 journal.window.tiles.action.update.file = perbarui dari file
 
-journal.window.tiles.add.address.helper = tempel alamat petak publik lengkap, seperti at://handle/ing.dasl.masl/... jurnal Anda mengambil paket itu satu kali.
+journal.window.tiles.add.address.helper = tempel alamat petak publik lengkap, seperti at://handle/ing.dasl.masl/... jurnal Anda mengambil persis paket itu satu kali.
 
 journal.window.tiles.add.address.invalid = masukkan alamat petak publik lengkap, seperti at://handle/ing.dasl.masl/...
 
@@ -3175,13 +3175,13 @@ journal.window.tiles.add.file.too.large = file itu melebihi batas 6 MB. pilih fi
 
 journal.window.tiles.add.heading = tambahkan petak
 
-journal.window.tiles.add.intro = petak berjalan hanya baca di aplikasi solstone. tidak ada yang berjalan sampai Anda membukanya.
+journal.window.tiles.add.intro = petak berjalan dalam mode hanya baca di aplikasi solstone. tidak ada yang berjalan sampai Anda membukanya.
 
-journal.window.tiles.add.pin.checkbox = juga sematkan di beranda di aplikasi solstone
+journal.window.tiles.add.pin.checkbox = juga sematkan di beranda aplikasi solstone
 
 journal.window.tiles.add.receipt = { $name } ditambahkan.
 
-journal.window.tiles.add.receipt.pinned = { $name } ditambahkan dan disematkan di beranda di aplikasi solstone.
+journal.window.tiles.add.receipt.pinned = { $name } ditambahkan dan disematkan di beranda aplikasi solstone.
 
 journal.window.tiles.add.tab.address = alamat publik
 
@@ -3198,11 +3198,11 @@ journal.window.tiles.added.heading = di jurnal Anda
 
 journal.window.tiles.detail.address = alamat publik: { $uri }
 
-journal.window.tiles.detail.readonly = hanya baca. saat dibuka di aplikasi solstone, petak ini dapat membaca jurnal Anda dan tidak dapat menambahkan, mengubah atau menghapus isinya. petak ini menyimpan tempat penyimpanan kecil untuk pengaturannya sendiri.
+journal.window.tiles.detail.readonly = hanya baca. saat dibuka di aplikasi solstone, petak ini dapat membaca jurnal Anda dan tidak dapat menambahkan, mengubah, atau menghapus isinya. petak ini memiliki penyimpanan kecil untuk pengaturannya sendiri.
 
 journal.window.tiles.detail.version = versi { $cid }
 
-journal.window.tiles.empty.body = minta agen yang terhubung untuk membuat tampilan bagi jurnal Anda, tambahkan file .tile dari perangkat Anda atau tempel alamat petak publik.
+journal.window.tiles.empty.body = minta agen yang terhubung untuk membuat tampilan bagi jurnal Anda, tambahkan file .tile dari perangkat Anda, atau tempel alamat petak publik.
 
 journal.window.tiles.empty.heading = belum ada petak
 
@@ -3210,7 +3210,7 @@ journal.window.tiles.err.assetcorrupt = file tersimpan untuk petak ini tidak coc
 
 journal.window.tiles.err.assettoolarge = file di dalam petak ini terlalu besar untuk ditambahkan.
 
-journal.window.tiles.err.blobsizemismatch = ukuran file di dalam petak ini berbeda dari yang tercantum, sehingga tidak ditambahkan.
+journal.window.tiles.err.blobsizemismatch = ukuran file di dalam petak ini berbeda dari yang tercantum, sehingga petak ini tidak ditambahkan.
 
 journal.window.tiles.err.cidmismatch = petak ini tidak cocok dengan checksum-nya, sehingga tidak ditambahkan.
 
@@ -3226,17 +3226,17 @@ journal.window.tiles.err.invaliddrisl = metadata petak ini tidak dapat dibaca.
 
 journal.window.tiles.err.invalidpath = petak ini mencantumkan jalur file yang tidak valid, sehingga tidak ditambahkan.
 
-journal.window.tiles.err.invalidrootmime = halaman awal petak ini bukan HTML, sehingga tidak ditambahkan.
+journal.window.tiles.err.invalidrootmime = halaman awal petak ini bukan HTML, sehingga petak ini tidak ditambahkan.
 
 journal.window.tiles.err.invalidstate = tindakan itu tidak tersedia untuk petak ini saat ini.
 
-journal.window.tiles.err.libraryquotaexceeded = Anda sudah mencapai batas jumlah petak di jurnal Anda. keluarkan petak sebelum menambahkan yang lain.
+journal.window.tiles.err.libraryquotaexceeded = Anda sudah mencapai batas petak di jurnal Anda. keluarkan satu petak sebelum menambahkan yang lain.
 
 journal.window.tiles.err.makermismatch = agen hanya dapat menyarankan pembaruan untuk petak yang disarankannya.
 
-journal.window.tiles.err.manifestcidmismatch = header petak ini tidak cocok dengan checksum-nya, sehingga tidak ditambahkan.
+journal.window.tiles.err.manifestcidmismatch = header petak ini tidak cocok dengan checksum-nya, sehingga petak ini tidak ditambahkan.
 
-journal.window.tiles.err.missingresource = petak ini tidak memiliki file yang tercantum, sehingga tidak ditambahkan.
+journal.window.tiles.err.missingresource = salah satu file yang tercantum tidak ada di petak ini, sehingga petak ini tidak ditambahkan.
 
 journal.window.tiles.err.missingroot = petak ini tidak memiliki halaman awal, sehingga tidak ditambahkan.
 
@@ -3250,7 +3250,7 @@ journal.window.tiles.err.registrycorrupt = jurnal Anda tidak dapat membaca dafta
 
 journal.window.tiles.err.reservedpath = petak ini menggunakan jalur file yang direservasi, sehingga tidak ditambahkan.
 
-journal.window.tiles.err.sessionlimit = terlalu banyak petak yang terbuka di jurnal Anda. tutup satu yang tidak digunakan, atau coba lagi nanti.
+journal.window.tiles.err.sessionlimit = terlalu banyak petak yang terbuka di jurnal Anda. tutup salah satu yang tidak Anda gunakan, atau coba lagi nanti.
 
 journal.window.tiles.err.sessionnotfound = tampilan petak ini sudah berakhir. buka kembali petak untuk melanjutkan.
 
@@ -3270,9 +3270,9 @@ journal.window.tiles.err.wasmhint = petak ini tampaknya menggunakan WebAssembly,
 
 journal.window.tiles.heading = petak
 
-journal.window.tiles.lede = buka petak dari jurnal Anda atau sematkan di beranda di aplikasi solstone.
+journal.window.tiles.lede = buka petak dari jurnal Anda atau sematkan di beranda aplikasi solstone.
 
-journal.window.tiles.lede.browser = petak terbuka di aplikasi solstone. Anda dapat menambahkan, menyematkan dan mengeluarkannya di sini.
+journal.window.tiles.lede.browser = petak dibuka di aplikasi solstone. Anda dapat menambahkan, menyematkan dan mengeluarkannya di sini.
 
 journal.window.tiles.load.error.fallback = tidak dapat terhubung ke jurnal Anda saat ini. coba lagi sebentar lagi.
 
@@ -3306,27 +3306,27 @@ journal.window.tiles.placeholder.offline.body = jurnal Anda tidak dapat dijangka
 
 journal.window.tiles.placeholder.remove = keluarkan petak
 
-journal.window.tiles.placeholder.unavailable.body = aplikasi solstone tidak dapat membuka tampilan petak baru saja. coba lagi, atau terus kelola petak ini di sini.
+journal.window.tiles.placeholder.unavailable.body = aplikasi solstone baru saja gagal membuka tampilan petak. coba lagi, atau terus kelola petak ini di sini.
 
 journal.window.tiles.placeholder.unavailable.heading = tidak dapat membuka { $name } saat ini.
 
-journal.window.tiles.placeholder.unsupported.body = perangkat atau versi aplikasi ini belum memiliki tampilan petak yang dikunci. Anda tetap dapat menyematkan, memperbarui atau mengeluarkan { $name } di sini.
+journal.window.tiles.placeholder.unsupported.body = perangkat atau versi aplikasi ini belum memiliki tampilan petak yang dikunci. Anda tetap dapat menyematkan, memperbarui, atau mengeluarkan { $name } di sini.
 
 journal.window.tiles.placeholder.unsupported.heading = perangkat atau versi aplikasi ini belum dapat membuka petak.
 
-journal.window.tiles.readonly.banner = jurnal ini hanya dapat dibaca saat ini. Anda dapat melihat daftar petak Anda; membuka petak serta menambahkan, menyematkan, memperbarui atau mengeluarkan dinonaktifkan.
+journal.window.tiles.readonly.banner = jurnal ini hanya dapat dibaca saat ini. Anda dapat melihat daftar petak Anda; membuka petak serta menambahkan, menyematkan, memperbarui, atau mengeluarkannya dinonaktifkan.
 
 journal.window.tiles.receipt.opened = { $name } dibuka di aplikasi solstone.
 
-journal.window.tiles.receipt.pinned = { $name } disematkan di beranda di aplikasi solstone.
+journal.window.tiles.receipt.pinned = { $name } disematkan di beranda aplikasi solstone.
 
-journal.window.tiles.receipt.unpinned = sematan { $name } dilepas dari beranda.
+journal.window.tiles.receipt.unpinned = { $name } dikeluarkan dari beranda.
 
 journal.window.tiles.receipt.up.to.date = { $name } sudah versi terbaru.
 
 journal.window.tiles.receipt.update.found = ditemukan versi lebih baru dari { $name }. belum ada yang berubah.
 
-journal.window.tiles.remove.body = kenangan Anda tetap tidak berubah. mengeluarkan { $name } akan melepasnya dari beranda di aplikasi solstone dan menghapus pengaturan tersimpannya.
+journal.window.tiles.remove.body = kenangan Anda tetap tidak berubah. mengeluarkan { $name } akan melepasnya dari beranda aplikasi solstone dan menghapus pengaturan tersimpannya.
 
 journal.window.tiles.remove.confirm = keluarkan petak
 
@@ -3361,11 +3361,11 @@ journal.window.tiles.suggested.heading = disarankan oleh agen Anda
 
 journal.window.tiles.suggested.meta = disarankan oleh { $agent } · belum ditambahkan
 
-journal.window.tiles.suggested.note = tidak ada yang berjalan sampai Anda menambahkan dan membukanya. agen tidak dapat menambahkan atau menyematkan petak sendiri.
+journal.window.tiles.suggested.note = tidak ada yang berjalan sampai Anda menambahkan dan membukanya. agen tidak dapat dengan sendirinya menambahkan atau menyematkan petak.
 
 journal.window.tiles.suggested.receipt.added = { $name } ditambahkan.
 
-journal.window.tiles.suggested.receipt.added.pinned = { $name } ditambahkan dan disematkan di beranda di aplikasi solstone.
+journal.window.tiles.suggested.receipt.added.pinned = { $name } ditambahkan dan disematkan di beranda aplikasi solstone.
 
 journal.window.tiles.suggested.receipt.dismissed = petak yang disarankan ditutup. jurnal Anda tidak berubah.
 
@@ -3389,4 +3389,4 @@ journal.window.tiles.update.receipt.dismissed = versi lebih baru dari { $name } 
 
 journal.window.tiles.update.wasm.hint = versi yang lebih baru ini tampaknya menggunakan WebAssembly, yang tidak didukung di tampilan petak aplikasi solstone.
 
-journal.window.tiles.wasm.hint = tampaknya menggunakan WebAssembly, yang tidak didukung di tampilan petak aplikasi solstone.
+journal.window.tiles.wasm.hint = petak ini tampaknya menggunakan WebAssembly, yang tidak didukung di tampilan petak aplikasi solstone.
