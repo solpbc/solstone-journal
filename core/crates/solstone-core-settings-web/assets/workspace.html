@@ -4689,9 +4689,21 @@ const REMOVALS_URL = '/app/settings/api/storage/removals';
 // address is asked only once, whoever needs it.
 let returned = null;
 const startReads = (sharing = false) => ({ reads: new Map(), failed: new Set(), sharing });
-function readOnce(url, ask) {
+// A read of the view's own has no end once settings goes. What goes on after
+// that shares it until then, and asks for itself if it hadn't ended.
+const openShares = new Set();
+function outlasting(read, ask) {
+  return new Promise((resolve, reject) => {
+    const again = () => ask().then(resolve, reject);
+    const over = () => openShares.delete(again);
+    openShares.add(again);
+    read.then(resolve, reject);
+    read.then(over, over);
+  });
+}
+function readOnce(url, ask, lasts = false) {
   const before = returned?.reads.get(url);
-  if (before && (returned.sharing || !returned.failed.has(before))) return before;
+  if (before && (returned.sharing || !returned.failed.has(before))) return lasts ? outlasting(before, ask) : before;
   const read = ask();
   if (returned) {
     const { reads, failed } = returned;
@@ -4701,7 +4713,7 @@ function readOnce(url, ask) {
   return read;
 }
 // Read also when settings has gone meanwhile, so what waits for it can end.
-const readNow = url => readOnce(url, () => window.SolWrites.page().read(url, { fresh: true, scope: 'shell' }));
+const readNow = url => readOnce(url, () => window.SolWrites.page().read(url, { fresh: true, scope: 'shell' }), true);
 // What the journal holds of the trash and of what left it.
 async function readTrashed() {
   const [{ items = [], stopped = [] }, { entries = [] }] = await Promise.all([readNow(TRASH_URL), readNow(REMOVALS_URL)]);
@@ -4992,7 +5004,7 @@ function tellUnsaved(result, title = window.JournalI18n.render('journal.window.s
 
 // One change to the journal's config. These answers come before it's changed.
 const CONFIG_REFUSED = [400, 'owner_voice_consent_required'];
-async function changeConfig(section, data, { on = ctx, extra = {}, holds, ...change } = {}) {
+async function changeConfig(section, data, { extra = {}, holds, ...change } = {}) {
   let read = null;
   const setting = `${section}.${Object.keys(data).join('+')}`;
   const result = await settingsChange(CONFIG_URL, {
@@ -5001,9 +5013,8 @@ async function changeConfig(section, data, { on = ctx, extra = {}, holds, ...cha
     body: { section, data, ...extra },
     repeatable: true,
     refused: CONFIG_REFUSED,
-    check: async () => (read = await readOnce(CONFIG_URL, () => on.read(CONFIG_URL, { fresh: true }))),
+    check: async () => (read = await readFresh(CONFIG_URL)),
     shown: config => (holds ? holds(config) : settingsHolds(config?.[section], data)),
-    on,
     ...change,
   });
   // What the journal says it holds: its reply, or the read that showed it.
@@ -5143,6 +5154,7 @@ let settingsDisposed = false;
 function disposeSettings() {
   if (settingsDisposed) return;
   settingsDisposed = true;
+  openShares.forEach(again => again());
   if (settingsListHooks && settingsListHooks.mount === ctx) settingsListHooks = null;
   returned = null;
   // A mount that threw can come here before the state below was declared.
@@ -6631,8 +6643,14 @@ function handleFieldChange(el) {
   const field = fieldSaveKey(el, section, key);
   if (!fieldUnsure.has(field) && !fieldSending.has(field)) {
     const currentValue = configData?.[section]?.[key];
-    if (JSON.stringify(currentValue) === JSON.stringify(value)) return;
-    if (currentValue == null && fieldValueEmpty(value)) return;
+    const shown = readAutoSaveControlValue(el);
+    if (JSON.stringify(currentValue) === JSON.stringify(value) || (currentValue == null && fieldValueEmpty(value))) {
+      el.__lastKnownValue = shown;
+      return;
+    }
+    // A field can still show what the journal had before another device changed
+    // it. Left as it was drawn, it's no edit. A save button's press always is.
+    if (shown === (el.__lastKnownValue ?? '') && el.dataset.explicitSave !== 'true') return;
   }
 
   // The same value already on its way (waiting its half second, or sent and
@@ -6717,7 +6735,7 @@ async function sendSave(save, how) {
       repeatable: true,
       refused: save.refused,
       send: () => { sent(); return send(how?.keepalive); },
-      check: async () => (save.read = await readOnce(save.readUrl, () => on.read(save.readUrl, { fresh: true }))),
+      check: async () => (save.read = await readOnce(save.readUrl, () => on.read(save.readUrl, { fresh: true }), true)),
       shown: save.holds,
       late: done,
     });
