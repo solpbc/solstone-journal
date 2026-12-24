@@ -184,6 +184,7 @@ fn identical_retry_is_noop_and_different_segment_lands_on_a_new_key() {
 fn undoing_an_arriving_import_takes_its_moved_segment_and_leaves_the_one_that_was_here() {
     const HERE: &str = "20260101_000000";
     const ARRIVING: &str = "20260102_000000";
+    const QUOTED: &str = "20260811/import.text/120000_300/note_transcript.md";
     let tree = TempTree::new();
     let (source, target) = (tree.path.join("source"), tree.path.join("target"));
     let place = |key: &str| format!("chronicle/20260811/import.text/{key}/note_transcript.md");
@@ -205,7 +206,12 @@ fn undoing_an_arriving_import_takes_its_moved_segment_and_leaves_the_one_that_wa
             &format!("imports/{id}/imported.json"),
             record.to_string().as_bytes(),
         );
-        let row = json!({"id": "one", "segments": [{"day": "20260811", "key": "120000_300"}]});
+        // A note can quote a path, and it stays as the owner wrote it.
+        let row = json!({
+            "id": "one",
+            "preview": QUOTED,
+            "segments": [{"day": "20260811", "key": "120000_300"}],
+        });
         write(
             root,
             &format!("imports/{id}/content_manifest.jsonl"),
@@ -227,8 +233,13 @@ fn undoing_an_arriving_import_takes_its_moved_segment_and_leaves_the_one_that_wa
         |name: &str| fs::read_to_string(target.join(format!("imports/{ARRIVING}/{name}"))).unwrap();
     for name in ["imported.json", "content_manifest.jsonl"] {
         assert!(brought(name).contains("120000_301"), "{name}");
-        assert!(!brought(name).contains("120000_300"), "{name}");
+        assert!(
+            !brought(name).replace(QUOTED, "").contains("120000_300"),
+            "{name}"
+        );
     }
+    assert!(!brought("imported.json").contains(QUOTED));
+    assert!(brought("content_manifest.jsonl").contains(QUOTED));
     assert!(brought("imported.json").contains("130000_300"));
     assert!(brought("note.json").contains("120000_300"));
 

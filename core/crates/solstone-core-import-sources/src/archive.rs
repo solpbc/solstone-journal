@@ -2939,6 +2939,10 @@ const IMPORT_RECORDS: [&str; 4] = [
     "audio-import.json",
 ];
 
+/// The fields of those records that hold the paths of files an import made.
+/// A path anywhere else can be the owner's own words.
+const PATH_FIELDS: [&str; 3] = ["all_created_files", "files_created", "file_path"];
+
 /// Name each moved segment where it is now in an import's staged records. Under
 /// its old name it would be the segment this journal already had there, and
 /// undoing the import would take that one.
@@ -3011,12 +3015,26 @@ fn follow_moved(value: &mut Value, moved: &MovedSegments, own: &str) -> bool {
                 fields.insert(name.to_owned(), Value::String(landed));
                 changed = true;
             }
-            for (_, item) in fields.iter_mut() {
-                changed |= follow_moved(item, moved, own);
+            for (name, item) in fields.iter_mut() {
+                changed |= if PATH_FIELDS.contains(&name.as_str()) {
+                    follow_moved_paths(item, moved)
+                } else {
+                    follow_moved(item, moved, own)
+                };
             }
         }
-        // A created file's path: `<day>/<stream>/<segment>/<file>`.
-        Value::String(text) if text.contains('/') => {
+        _ => {}
+    }
+    changed
+}
+
+/// A created file's path, or a list of them: `<day>/<stream>/<segment>/<file>`.
+fn follow_moved_paths(value: &mut Value, moved: &MovedSegments) -> bool {
+    match value {
+        Value::Array(items) => items.iter_mut().fold(false, |changed, item| {
+            follow_moved_paths(item, moved) | changed
+        }),
+        Value::String(text) => {
             let mut parts: Vec<String> = text.split('/').map(str::to_owned).collect();
             for at in 2..parts.len() {
                 let place = (
@@ -3030,10 +3048,10 @@ fn follow_moved(value: &mut Value, moved: &MovedSegments, own: &str) -> bool {
                     return true;
                 }
             }
+            false
         }
-        _ => {}
+        _ => false,
     }
-    changed
 }
 
 /// The sources whose windows sit in `import.<source>` and whose fixed zone is
