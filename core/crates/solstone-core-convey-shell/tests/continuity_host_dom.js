@@ -1212,6 +1212,23 @@ test('locks: the app\'s own word locks at once, and so does being away when no t
   }
 });
 
+test('locks: a move isn\'t told locked while a changed policy is being read', async () => {
+  const page = makePage({ pin: true, grant: true });
+  await page.clock.advance(0);
+  page.policyAnswers = false;
+  const said = page.window.solDashboardLock.beforeNavigation();
+  await flush();
+  const older = page.of('/api/dashboard-lock').filter((call) => !call.settled);
+  page.window.solDashboardLock.heartbeat('off');
+  older.forEach((call) => call.respond(200, JSON.stringify(page.policy)));
+  await flush();
+  assert.strictEqual(await said, 'unread');
+  Object.assign(page.policy, { enabled: false, revision: 'off' });
+  page.of('/api/dashboard-lock').filter((call) => !call.settled).forEach((call) => call.respond(200, JSON.stringify(page.policy)));
+  await flush();
+  assert.strictEqual(await page.window.solDashboardLock.beforeNavigation(), 'open');
+});
+
 test('locks: once the policy is known to have changed, no change goes until the new one is read', async () => {
   for (const pin of [false, true]) {
     for (const answer of [200, 500]) {

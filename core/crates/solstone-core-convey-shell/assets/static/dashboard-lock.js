@@ -846,7 +846,7 @@
         movesAsking -= 1;
       }
       if (!covered()) return 'open';
-      return offline || !policy ? 'unread' : 'locked';
+      return offline || !policy || outdated ? 'unread' : 'locked';
     },
     get enabled() { return !!policy?.enabled || deviceEnabled; },
     get covered() { return covered(); },
