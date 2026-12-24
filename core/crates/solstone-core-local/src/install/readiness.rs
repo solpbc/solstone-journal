@@ -200,6 +200,12 @@ fn inspect_local_with(
                     pins::vulkan_identity(key),
                 )
             };
+            // Bind the proof to the runtime actually checked, independently
+            // of the attempt currently recorded on disk.
+            current_target =
+                super::llama_target(key, model_id, identity.clone(), backend, &choice.reason)
+                    .and_then(super::resolved_fingerprint)
+                    .unwrap_or(Value::Null);
             let platform_supported = identity.is_some();
             let binary_root = binary_root.unwrap_or_else(|| root.join("missing"));
             let identity = identity.unwrap_or(Value::Null);
@@ -249,7 +255,7 @@ fn inspect_local_with(
     let install = status::read_observed_status(&journal, "local")
         .map(|value| serde_json::to_value(value).unwrap())
         .unwrap_or(Value::Null);
-    let target = if WindowsArchitecture::from_runtime_key(key).is_some() {
+    let target = if state == "ready" || WindowsArchitecture::from_runtime_key(key).is_some() {
         &current_target
     } else {
         &install

@@ -5466,6 +5466,7 @@ dependencies = [
  "nix 0.30.1",
  "serde_json",
  "solstone-core-brain",
+ "solstone-core-brain-owner",
  "solstone-core-callosum",
  "solstone-core-generate",
  "solstone-core-generate-wire",

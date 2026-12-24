@@ -314,18 +314,6 @@ impl solstone_core_backup_web::PausedRestore for PausedRecovery {
     }
 }
 
-pub struct EmbeddedRestoreLifecycle;
-
-impl solstone_core_backup_web::EmbeddedRestoreLifecycle for EmbeddedRestoreLifecycle {
-    fn drain(
-        &self,
-        root: &Arc<JournalRoot>,
-    ) -> Result<Box<dyn solstone_core_backup_web::PausedRestore>, String> {
-        pause_admitted_work(Arc::clone(root))
-            .map(|paused| Box::new(paused) as Box<dyn solstone_core_backup_web::PausedRestore>)
-    }
-}
-
 #[cfg(test)]
 mod tests {
     use std::sync::atomic::{AtomicUsize, Ordering};

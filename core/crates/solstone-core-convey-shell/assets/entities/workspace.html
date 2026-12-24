@@ -13864,6 +13864,7 @@ const FACES_MERGE_BASIS = 'meeting-face';
 const facesPanel = {
   entityId: null,
   name: '',
+  isPrincipal: false,
   data: null,
   read: false,    // data came from the journal, not only from the list's row
   busy: false,
@@ -13894,7 +13895,34 @@ const ENTITY_FACE_MESSAGES = {
   ENT_FACES_DONE_DISMISSED: 'journal.window.entities.faces.done.dismissed',
   ENT_FACES_FACET_HINT: 'journal.window.entities.faces.facet.hint',
 };
-function facesCopy(key, { name = '', day = '' } = {}) {
+const ENTITY_FACE_SELF_MESSAGES = {
+  ENT_FACES_SUGGESTED_TITLE: 'journal.window.entities.faces.self.suggested.title',
+  ENT_FACES_NOT_THEM: 'journal.window.entities.faces.self.not.them',
+  ENT_FACES_POSSIBLE_TITLE: 'journal.window.entities.faces.self.possible.title',
+  ENT_FACES_POSSIBLE_LEDE: 'journal.window.entities.faces.self.possible.lede',
+  ENT_FACES_POSSIBLE_LEDE_PHOTOS: 'journal.window.entities.faces.self.possible.lede.photos',
+  ENT_FACES_POSSIBLE_LEDE_PHOTOS_ONLY: 'journal.window.entities.faces.self.possible.lede.photos.only',
+  ENT_FACES_CONFIRMED_LEDE: 'journal.window.entities.faces.self.confirmed.lede',
+  ENT_FACES_DISMISSED_LEDE: 'journal.window.entities.faces.self.dismissed.lede',
+  ENT_FACES_SOURCE_ANCHORED: 'journal.window.entities.faces.self.source.anchored',
+  ENT_FACES_SOURCE_BOX: 'journal.window.entities.faces.self.source.box',
+  ENT_FACES_FACE_ALT: 'journal.window.entities.faces.self.meeting.alt',
+  ENT_FACES_MEETING_ALT_PHOTOS: 'journal.window.entities.faces.self.meeting.alt',
+  ENT_FACES_PHOTO_ALT: 'journal.window.entities.faces.self.photo.alt',
+  ENT_FACES_CHOSEN_ALT: 'journal.window.entities.faces.self.chosen.alt',
+  ENT_FACES_DONE_CHOSEN: 'journal.window.entities.faces.self.done.chosen',
+  ENT_FACES_DONE_REJECTED: 'journal.window.entities.faces.self.done.rejected',
+  ENT_FACES_DONE_DISMISSED: 'journal.window.entities.faces.self.done.dismissed',
+  ENT_FACES_FACET_HINT: 'journal.window.entities.faces.self.facet.hint',
+};
+function facesCopy(key, { name = '', day = '', self = false } = {}) {
+  if (self && ENTITY_FACE_SELF_MESSAGES[key]) {
+    const selfId = ENTITY_FACE_SELF_MESSAGES[key];
+    if (key === 'ENT_FACES_FACE_ALT' || key === 'ENT_FACES_PHOTO_ALT' || key === 'ENT_FACES_MEETING_ALT_PHOTOS') {
+      return entityWindowText(selfId, { day });
+    }
+    return window.JournalI18n.render(selfId);
+  }
   const id = ENTITY_FACE_MESSAGES[key];
   if (!id) return ENT_COPY[key] || '';
   if (key === 'ENT_FACES_FROM_DAY' || key === 'ENT_FACES_FROM_PHOTO_DAY') return entityWindowText(id, { day });
@@ -13910,10 +13938,10 @@ function facesPhotoMatchActive(data) {
   return Array.isArray(data.faces) && data.faces.some((face) => face?.source === 'photo');
 }
 
-function facesAlt(face, name, photoMatch) {
+function facesAlt(face, name, photoMatch, self = false) {
   const day = facesDayText(face.day);
-  if (face.source === 'photo') return facesCopy('ENT_FACES_PHOTO_ALT', {name, day});
-  return facesCopy(photoMatch ? 'ENT_FACES_MEETING_ALT_PHOTOS' : 'ENT_FACES_FACE_ALT', {name, day});
+  if (face.source === 'photo') return facesCopy('ENT_FACES_PHOTO_ALT', {name, day, self});
+  return facesCopy(photoMatch ? 'ENT_FACES_MEETING_ALT_PHOTOS' : 'ENT_FACES_FACE_ALT', {name, day, self});
 }
 
 function facesBase(entityId) {
@@ -13944,13 +13972,11 @@ function faceRecording(face) {
 /// Where a face came from, in the owner's words: the day, which opens the
 /// meeting it was taken from, and whether the face sat by the person's name
 /// or in their own video tile.
-function facesProvenance(face) {
+function facesProvenance(face, self = false) {
   const isPhoto = face.source === 'photo';
   const where = isPhoto
     ? ''
-    : (face.source === 'anchored'
-      ? ENT_COPY.ENT_FACES_SOURCE_ANCHORED
-      : ENT_COPY.ENT_FACES_SOURCE_BOX);
+    : facesCopy(face.source === 'anchored' ? 'ENT_FACES_SOURCE_ANCHORED' : 'ENT_FACES_SOURCE_BOX', {self});
   const day = facesDayText(face.day);
   const parts = [];
   if (day) {
@@ -13992,13 +14018,14 @@ function facesImage(src, alt, className) {
 /// can give about it.
 function facesTile(face) {
   const name = facesPanel.name;
+  const self = facesPanel.isPrincipal === true;
   const photoMatch = facesPhotoMatchActive(facesPanel.data);
   const figure = document.createElement('figure');
   figure.className = 'entity-face';
   figure.dataset.faceSource = face.source;
   figure.append(facesImage(
     face.crop_url,
-    facesAlt(face, name, photoMatch),
+    facesAlt(face, name, photoMatch, self),
     'entity-face-img'
   ));
   const caption = facesCaption(face, false);
@@ -14010,7 +14037,7 @@ function facesTile(face) {
   row.className = 'entity-face-actions';
   row.append(
     facesButton(ENT_COPY.ENT_FACES_USE || '', () => facesAct('choose', {key: face.key}), {action: 'choose'}),
-    facesButton(facesCopy('ENT_FACES_NOT_THEM', {name}), () => facesAct('reject', {key: face.key}), {action: 'reject'}),
+    facesButton(facesCopy('ENT_FACES_NOT_THEM', {name, self}), () => facesAct('reject', {key: face.key}), {action: 'reject'}),
   );
   figure.append(row);
   return figure;
@@ -14043,7 +14070,7 @@ function facesCaption(face, suggested) {
   }
   const where = document.createElement('span');
   where.className = 'entity-face-where';
-  where.append(...facesProvenance(face));
+  where.append(...facesProvenance(face, facesPanel.isPrincipal === true));
   caption.append(where);
   return caption;
 }
@@ -14096,7 +14123,7 @@ function facesErrorLine() {
 
 function facesStatusLine() {
   const status = facesPanel.status;
-  const line = facesLine(facesCopy(status.key, {name: facesPanel.name}), 'status');
+  const line = facesLine(facesCopy(status.key, {name: facesPanel.name, self: facesPanel.isPrincipal === true}), 'status');
   if (status.token) {
     line.append(' ', facesButton(ENT_COPY.ENT_FACES_UNDO || '', () => facesUndo(status.token), {action: 'undo'}));
   }
@@ -14124,6 +14151,7 @@ function renderFacesPanel() {
   section.dataset.facesState = state;
   if (!showing) return;
   const name = facesPanel.name;
+  const self = facesPanel.isPrincipal === true;
   const heading = document.createElement('h4');
   heading.id = 'journal-detail-photo-heading';
   heading.textContent = ENT_COPY.ENT_FACES_HEADING || '';
@@ -14133,7 +14161,7 @@ function renderFacesPanel() {
   const lede = (key) => {
     const p = document.createElement('p');
     p.className = 'entity-faces-lede';
-    p.textContent = facesCopy(key, {name});
+    p.textContent = facesCopy(key, {name, self});
     return p;
   };
   const actions = (...buttons) => {
@@ -14147,10 +14175,10 @@ function renderFacesPanel() {
     const others = faces.filter((face) => face !== hero);
     const title = document.createElement('p');
     title.className = 'entity-faces-title';
-    title.textContent = facesCopy('ENT_FACES_SUGGESTED_TITLE', {name});
+    title.textContent = facesCopy('ENT_FACES_SUGGESTED_TITLE', {name, self});
     const answers = hero ? actions(
       facesButton(ENT_COPY.ENT_FACES_YES || '', () => facesAct('choose', {key: hero.key}), {primary: true, action: 'choose'}),
-      facesButton(facesCopy('ENT_FACES_NOT_THEM', {name}), () => facesAct('reject', {key: hero.key}), {action: 'reject'}),
+      facesButton(facesCopy('ENT_FACES_NOT_THEM', {name, self}), () => facesAct('reject', {key: hero.key}), {action: 'reject'}),
     ) : null;
     const more = actions();
     more.classList.add('entity-faces-more');
@@ -14165,7 +14193,7 @@ function renderFacesPanel() {
     more.append(facesButton(ENT_COPY.ENT_FACES_NONE || '', () => facesAct('dismiss'), {action: 'dismiss'}));
     const suggestedLedeKey = photoMatch ? 'ENT_FACES_SUGGESTED_LEDE_PHOTOS' : 'ENT_FACES_SUGGESTED_LEDE';
     if (hero) {
-      const img = facesImage(hero.crop_url, facesAlt(hero, name, photoMatch), 'entity-face-img');
+      const img = facesImage(hero.crop_url, facesAlt(hero, name, photoMatch, self), 'entity-face-img');
       section.append(facesAsk(img, title, lede(suggestedLedeKey), facesCaption(hero, true), answers, more));
     } else {
       section.append(title, lede(suggestedLedeKey), more);
@@ -14174,15 +14202,18 @@ function renderFacesPanel() {
   } else if (state === 'possible') {
     const title = document.createElement('p');
     title.className = 'entity-faces-title';
-    title.textContent = facesCopy('ENT_FACES_POSSIBLE_TITLE', {name});
-    const possibleLedeKey = photoMatch ? 'ENT_FACES_POSSIBLE_LEDE_PHOTOS' : 'ENT_FACES_POSSIBLE_LEDE';
+    title.textContent = facesCopy('ENT_FACES_POSSIBLE_TITLE', {name, self});
+    const photosOnly = self && faces.length > 0 && faces.every((face) => face?.source === 'photo');
+    const possibleLedeKey = photosOnly
+      ? 'ENT_FACES_POSSIBLE_LEDE_PHOTOS_ONLY'
+      : (photoMatch ? 'ENT_FACES_POSSIBLE_LEDE_PHOTOS' : 'ENT_FACES_POSSIBLE_LEDE');
     section.append(title, lede(possibleLedeKey), facesGrid(faces));
     section.append(actions(facesButton(ENT_COPY.ENT_FACES_NONE || '', () => facesAct('dismiss'), {action: 'dismiss'})));
   } else if (state === 'confirmed') {
     // The chosen photo is the owner's own copy, read fresh after every change.
     const img = facesImage(
       `${facesBase(facesPanel.entityId)}/photo?v=${encodeURIComponent(data.last_action || '')}`,
-      facesCopy('ENT_FACES_CHOSEN_ALT', {name}),
+      facesCopy('ENT_FACES_CHOSEN_ALT', {name, self}),
       'entity-face-img'
     );
     const others = faces.filter((face) => !sameFaceKey(face.key, data.default));
@@ -14224,6 +14255,7 @@ async function loadFacesPanel(entityId, name, {keep = false} = {}) {
   if (facesPanel.entityId !== entityId) {
     facesPanel.status = null;
     facesPanel.picking = false;
+    facesPanel.isPrincipal = currentDetailEntity?.id === entityId && currentDetailEntity?.is_principal === true;
   }
   facesPanel.entityId = entityId;
   facesPanel.name = name;
@@ -14632,7 +14664,8 @@ function openFacesPanel(entity) {
   facesPanel.request += 1;
   facesPanel.entityId = entity.id;
   facesPanel.name = entity.name || '';
-  facesPanel.data = {state: entity.photo_state || 'none', faces: []};
+  facesPanel.isPrincipal = entity.is_principal === true;
+  facesPanel.data = null;
   facesPanel.read = false;
   facesPanel.status = null;
   facesPanel.error = null;
@@ -14645,6 +14678,7 @@ function openFacesPanel(entity) {
 function resetFacesPanel() {
   facesPanel.request += 1;
   facesPanel.entityId = null;
+  facesPanel.isPrincipal = false;
   facesPanel.data = null;
   facesPanel.status = null;
   facesPanel.error = null;
@@ -14834,7 +14868,7 @@ function renderFacetPhotoHint(entity) {
     link.href = '#';
     link.dataset.facesLabel = 'choose';
     link.onclick = (event) => { event.preventDefault(); selectEntityScope(null); };
-    link.textContent = facesCopy('ENT_FACES_FACET_HINT', {name: entity.name || ''});
+    link.textContent = facesCopy('ENT_FACES_FACET_HINT', {name: entity.name || '', self: entity.is_principal === true});
     hint.append(link);
   }
   hint.hidden = hint.childNodes.length === 0;

@@ -6,7 +6,6 @@
 
 #![allow(clippy::result_large_err)] // Route handlers return the exact HTTP refusal envelope on the Err path.
 
-use std::panic::{self, AssertUnwindSafe};
 use std::path::Path;
 use std::path::PathBuf;
 use std::sync::Arc;
@@ -20,8 +19,8 @@ use axum::{
 };
 use serde_json::{Map, Value, json};
 use solstone_core_backup::{
-    Destination, HostedBinding, get_destination, get_keys, load_hosted_binding,
-    save_hosted_binding, set_enabled, set_mode,
+    Destination, HostedBinding, delete_hosted_binding_if, get_destination, get_keys,
+    load_hosted_binding, save_hosted_binding, set_enabled, set_mode,
 };
 use solstone_core_backup_runtime::hosted_runtime::fetch_hosted_credentials;
 use solstone_core_backup_runtime::repo::RepoError;
@@ -31,11 +30,10 @@ use solstone_core_backup_runtime::restore::{
 use solstone_core_backup_runtime::{
     BackupServices, Clock, ClosedToolError, DestinationEditRefusal, EditConfirmations,
     HttpTransport, JournalMaintenance, NativeJournalMaintenance, NativeRestoreRecorder, OwnKeys,
-    ResolvedTools, RestoreDraft, RestoreOutcome, RestoreRecorder, SystemToolRunner, ToolRunner,
+    ResolvedTools, RestoreOutcome, RestoreRecorder, SystemToolRunner, ToolRunner,
     UreqHttpTransport, destination_usable, init_own_repository, init_repository,
     log_key_label_outcome, neutralize_key_labels, operated_destination, own_repository,
-    publish_restore_outcome, reason_for_returncode, resolve_operational_tools, rotate_recovery_key,
-    validate_destination,
+    reason_for_returncode, resolve_operational_tools, rotate_recovery_key, validate_destination,
 };
 
 pub mod archive_operation;
@@ -45,7 +43,7 @@ pub mod creator_recovery;
 mod first_restore;
 mod hosted_transfer;
 pub mod init_restore;
-pub use first_restore::{EmbeddedRestoreLifecycle, PausedRestore};
+pub use first_restore::PausedRestore;
 mod callosum;
 #[cfg(windows)]
 mod cleanup;
@@ -119,7 +117,6 @@ pub struct BackupWebDeps {
     pub offload_dispatch_probe: Option<OffloadDispatchProbe>,
     pub(crate) restore_prepare: SharedRestorePrepare,
     pub(crate) init_hosted_choice: init_restore::SharedHostedChoice,
-    pub(crate) restore_host: first_restore::RestoreHost,
 }
 
 /// Host-owned admission for the single `backup:verify` routine.
@@ -164,14 +161,13 @@ impl BackupWebDeps {
     ) -> Result<Self, solstone_core_journal_io::JournalRootError> {
         root.revalidate_canonical_binding()?;
         let journal = root.canonical_path().to_path_buf();
-        let mut deps = Self::production_with_owner(
+        let deps = Self::production_with_owner(
             journal.clone(),
             measurement::new(&journal),
             solstone_core_journal_io::whole_journal_restore::TargetUseOwner::from_root(Arc::clone(
                 &root,
             )),
         );
-        deps.restore_host = first_restore::RestoreHost::Embedded(None);
         #[cfg(target_os = "ios")]
         let deps = {
             let mut deps = deps;
@@ -184,20 +180,6 @@ impl BackupWebDeps {
             deps
         };
         Ok(deps)
-    }
-
-    /// Supply the desktop dashboard's drain for a recorded hosted transfer.
-    pub fn install_desktop_restore_lifecycle(
-        &mut self,
-        lifecycle: Arc<dyn EmbeddedRestoreLifecycle>,
-    ) {
-        self.restore_host = first_restore::RestoreHost::Desktop(Some(lifecycle));
-    }
-
-    /// Install before capturing the embedded router. Native construction
-    /// refuses first restore until its host supplies this lifecycle.
-    pub fn install_restore_lifecycle(&mut self, lifecycle: Arc<dyn EmbeddedRestoreLifecycle>) {
-        self.restore_host = first_restore::RestoreHost::Embedded(Some(lifecycle));
     }
 
     pub fn retained_root(
@@ -260,7 +242,6 @@ impl BackupWebDeps {
             offload_dispatch_probe: None,
             restore_prepare: restore_prepare::new_shared(),
             init_hosted_choice: Default::default(),
-            restore_host: first_restore::RestoreHost::Desktop(None),
         }
     }
 
@@ -299,13 +280,6 @@ pub fn routes_with_deps(deps: BackupWebDeps) -> Router {
     let destination = deps.clone();
     let rotate = deps.clone();
     let teardown = deps.clone();
-    let restore = deps.clone();
-    let restore_hosted = deps.clone();
-    let restore_hosted_prepare = deps.clone();
-    let restore_hosted_key = deps.clone();
-    let restore_hosted_arm = deps.clone();
-    let restore_hosted_activate = deps.clone();
-    let restore_hosted_cancel = deps.clone();
     let offload_restore = deps.clone();
     #[cfg(windows)]
     let cleanup_deps = deps.clone();
@@ -385,34 +359,6 @@ pub fn routes_with_deps(deps: BackupWebDeps) -> Router {
         .route(
             "/app/backup/teardown",
             post(move || teardown_route(teardown.clone())),
-        )
-        .route(
-            "/app/backup/restore",
-            post(move |body| restore_route(restore.clone(), body)),
-        )
-        .route(
-            "/app/backup/restore-hosted",
-            post(move |body| restore_hosted_route(restore_hosted.clone(), body)),
-        )
-        .route(
-            "/app/backup/restore-hosted/prepare",
-            post(move || restore_hosted_prepare_route(restore_hosted_prepare.clone())),
-        )
-        .route(
-            "/app/backup/restore-hosted/key",
-            post(move |body| restore_hosted_key_route(restore_hosted_key.clone(), body)),
-        )
-        .route(
-            "/app/backup/restore-hosted/arm",
-            post(move |body| restore_hosted_arm_route(restore_hosted_arm.clone(), body)),
-        )
-        .route(
-            "/app/backup/restore-hosted/activate",
-            post(move |body| restore_hosted_activate_route(restore_hosted_activate.clone(), body)),
-        )
-        .route(
-            "/app/backup/restore-hosted/cancel",
-            post(move |body| restore_hosted_cancel_route(restore_hosted_cancel.clone(), body)),
         )
         .route(
             "/app/backup/offload/restore",
@@ -947,29 +893,6 @@ fn map_restore(result: RestoreOutcome) -> Terminal {
         "degraded" => Terminal::restore("degraded", result.reason_code, result.recording_failure),
         _ => Terminal::restore("error", result.reason_code, result.recording_failure),
     }
-}
-
-fn publish_restore_error(deps: &BackupWebDeps, reason_code: &str) -> Terminal {
-    if let Some(reason) =
-        solstone_core_backup_runtime::restore::restore_pending_rotation_refusal(&deps.journal_root)
-    {
-        return Terminal::error(reason);
-    }
-    map_restore(publish_restore_outcome(
-        &deps.journal_root,
-        deps.clock.as_ref(),
-        deps.restore_recorder.as_ref(),
-        RestoreDraft {
-            status: "error".into(),
-            reason_code: Some(reason_code.into()),
-            integrity_ok: false,
-            resumable: false,
-            files_expected: None,
-            files_restored: None,
-            bytes_expected: None,
-            bytes_restored: None,
-        },
-    ))
 }
 
 #[test]
@@ -1876,104 +1799,6 @@ fn hosted_destination_from_binding(
     Ok((identity, operated_destination(binding, &credentials)))
 }
 
-async fn restore_route(deps: BackupWebDeps, body: Bytes) -> axum::response::Response {
-    if let Some(refusal) = restore_pending_response(&deps) {
-        return refusal;
-    }
-    let payload = match validation::object(&body, response::missing) {
-        Ok(value) => value,
-        Err(error) => return error,
-    };
-    let recovery_key = match validation::required_string(&payload, "recovery_key") {
-        Ok(value) => value,
-        Err(error) => return error,
-    };
-    if let Err(error) = validation::destination(&payload) {
-        return error;
-    }
-    let destination = destination_from_payload(&payload);
-    let started = match operation::begin(&deps.operations, "restore", None, None, None) {
-        Ok(started) => started,
-        Err(error) => return error,
-    };
-    spawn_backup_worker(deps.clone(), started.generation, move |worker| {
-        panic::catch_unwind(AssertUnwindSafe(|| {
-            if let Some(reason) =
-                solstone_core_backup_runtime::restore::restore_pending_rotation_refusal(
-                    &worker.journal_root,
-                )
-            {
-                return Terminal::error(reason);
-            }
-            let tools = match resolve_tools(&worker) {
-                Ok(tools) => tools,
-                Err(error) => {
-                    let mut terminal = publish_restore_error(&worker, &error.to_string());
-                    terminal.detail = Some(error.detail().to_owned());
-                    terminal.guidance = Some(error.guidance().to_owned());
-                    return terminal;
-                }
-            };
-            let runner = lifetime_runner(&worker);
-            first_restore::run(
-                &worker,
-                &services(&worker, &runner, &tools),
-                destination,
-                &recovery_key,
-                MobileRestoreIdentity::Byo,
-            )
-        }))
-        // Restore owns this boundary so spawn_worker's generic fallback is unreachable here.
-        .unwrap_or_else(|_| {
-            publish_restore_error(
-                &worker,
-                solstone_core_backup_runtime::restore::RESTORE_REASON_RESTORE_FAILED,
-            )
-        })
-    });
-    status_response(&deps)
-}
-
-async fn restore_hosted_route(deps: BackupWebDeps, body: Bytes) -> axum::response::Response {
-    if let Some(refusal) = restore_pending_response(&deps) {
-        return refusal;
-    }
-    let Some(binding) = load_hosted_binding(&deps.journal_root) else {
-        return response::error(
-            axum::http::StatusCode::CONFLICT,
-            response::Wording::Catalog(
-                "journal.window.backup.response.backup.refusal.this.journal.must.start.its.hosted",
-            ),
-            "restore_hosted_prepare_required",
-            response::Wording::Catalog(
-                "journal.window.backup.response.backup.refusal.detail.use.the.hosted.restore.prepare.flow",
-            ),
-        );
-    };
-    let payload = match validation::object(&body, response::missing) {
-        Ok(value) => value,
-        Err(error) => return error,
-    };
-    let recovery_key = match validation::required_string(&payload, "recovery_key") {
-        Ok(value) => value,
-        Err(error) => return error,
-    };
-    let started = match operation::begin(
-        &deps.operations,
-        "restore_hosted",
-        None,
-        None,
-        Some(recovery_key.clone()),
-    ) {
-        Ok(started) => started,
-        Err(error) => return error,
-    };
-    spawn_backup_worker(deps.clone(), started.generation, move |worker| {
-        bound_restore_hosted(&worker, binding, &recovery_key)
-    });
-    status_response(&deps)
-}
-
 async fn restore_hosted_prepare_route(deps: BackupWebDeps) -> axum::response::Response {
     // The linked iOS reader still writes a restic lock while listing a repository.
     if cfg!(target_os = "ios") {
@@ -2101,63 +1926,6 @@ async fn restore_hosted_cancel_route(deps: BackupWebDeps, body: Bytes) -> axum::
 fn restore_prepare_capability(body: &Bytes) -> Result<String, axum::response::Response> {
     let payload = validation::object(body, response::missing)?;
     validation::required_string(&payload, "capability")
-}
-
-fn bound_restore_hosted(
-    deps: &BackupWebDeps,
-    binding: HostedBinding,
-    recovery_key: &str,
-) -> Terminal {
-    panic::catch_unwind(AssertUnwindSafe(|| {
-        bound_restore_hosted_inner(deps, binding, recovery_key)
-    }))
-    // Restore owns this boundary so spawn_worker's generic fallback is unreachable here.
-    .unwrap_or_else(|_| {
-        publish_restore_error(
-            deps,
-            solstone_core_backup_runtime::restore::RESTORE_REASON_RESTORE_FAILED,
-        )
-    })
-}
-
-fn bound_restore_hosted_inner(
-    deps: &BackupWebDeps,
-    binding: HostedBinding,
-    recovery_key: &str,
-) -> Terminal {
-    if let Some(reason) =
-        solstone_core_backup_runtime::restore::restore_pending_rotation_refusal(&deps.journal_root)
-    {
-        return Terminal::error(reason);
-    }
-    let tools = match resolve_tools(deps) {
-        Ok(tools) => tools,
-        Err(error) => {
-            let mut terminal = publish_restore_error(deps, &error.to_string());
-            terminal.detail = Some(error.detail().to_owned());
-            terminal.guidance = Some(error.guidance().to_owned());
-            return terminal;
-        }
-    };
-    let credentials =
-        match fetch_hosted_credentials(deps.http.as_ref(), &binding, "maintenance", deps.version) {
-            Ok(credentials) => credentials,
-            Err(error) => return publish_restore_error(deps, error.reason_code()),
-        };
-    let destination = operated_destination(&binding, &credentials);
-    let runner = lifetime_runner(deps);
-    first_restore::run(
-        deps,
-        &services(deps, &runner, &tools),
-        destination,
-        recovery_key,
-        MobileRestoreIdentity::Hosted {
-            account_id: binding.account_id,
-            instance_id: binding.instance_id,
-            bucket: binding.bucket,
-            prefix: binding.prefix,
-        },
-    )
 }
 
 async fn offload_restore_route(deps: BackupWebDeps, body: Bytes) -> axum::response::Response {
@@ -2417,14 +2185,9 @@ pub(crate) fn consume_hosted(
     {
         return Terminal::error(reason);
     }
-    let restore_root = if kind == "enable_hosted" {
-        None
-    } else {
-        match deps.retained_root() {
-            Ok(root) => Some(root),
-            Err(_) => return Terminal::error("destination_admission_failed"),
-        }
-    };
+    if kind != "enable_hosted" && deps.retained_root().is_err() {
+        return Terminal::error("destination_admission_failed");
+    }
     let tools = match resolve_tools(deps) {
         Ok(tools) => tools,
         Err(error) => return Terminal::tool_error(error),
@@ -2540,43 +2303,13 @@ pub(crate) fn consume_hosted(
             Err(reason) => Terminal::error(reason),
         };
     }
-    if binding.is_restore_grant() {
-        let root = restore_root.expect("restore root captured before work");
-        let services = services(deps, &runner, &tools);
-        let terminal = first_restore::run_provisional(
-            deps,
-            &services,
-            root.clone(),
-            destination,
-            &recovery_key,
-            &binding,
-        );
-        return if matches!(terminal.phase.as_str(), "done" | "degraded") {
-            first_restore::finish_hosted_mode(deps, root, terminal)
-        } else {
-            terminal
-        };
+    // Setup's marker is gone and nothing was recorded: the owner went back while
+    // the credentials were on their way. Nobody chose a backup, so none is restored.
+    if !binding.is_restore_grant() {
+        // Left behind, it would refuse the next sign-in, which says so.
+        let _ = delete_hosted_binding_if(&deps.journal_root, &binding);
     }
-    let terminal = first_restore::run(
-        deps,
-        &services(deps, &runner, &tools),
-        destination,
-        &recovery_key,
-        MobileRestoreIdentity::Hosted {
-            account_id: binding.account_id,
-            instance_id: binding.instance_id,
-            bucket: binding.bucket,
-            prefix: binding.prefix,
-        },
-    );
-    if matches!(terminal.phase.as_str(), "done" | "degraded") {
-        return first_restore::finish_hosted_mode(
-            deps,
-            restore_root.expect("restore root captured before work"),
-            terminal,
-        );
-    }
-    terminal
+    Terminal::error("cancelled")
 }
 
 #[cfg(test)]

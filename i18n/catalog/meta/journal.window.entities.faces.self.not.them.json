@@ -1,0 +1,16 @@
+{
+  "description": "Entities view. Button on the owner's own page rejecting a candidate profile pic.",
+  "context": "Journal window. Entities view. Owner's own page, reject button.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "ad01af38a6254d60b307e2e2b84e87622ccf8e0dec07abde817c982d55291c0f",
+  "max_length": 60,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

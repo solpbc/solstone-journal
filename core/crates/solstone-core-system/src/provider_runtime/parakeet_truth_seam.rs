@@ -194,6 +194,7 @@ impl TruthObservationSeam for ParakeetTruthSeam {
                 &config,
                 follow.as_deref(),
                 helper_bin_dir.as_deref(),
+                &crate::memory_admission::available_physical_bytes,
             );
             shared.record_truth_result(&fence, outcome);
         });
@@ -278,6 +279,7 @@ fn observe_parakeet_truth_in(
     config: &ParakeetTruthConfig,
     follow: Option<&ParakeetFollow>,
     helper_bin_dir: Option<&Path>,
+    available: &dyn super::AvailableBytesReader,
 ) -> ProviderTruthObservation {
     if !parakeet_platform_can_host(&config.platform, &config.machine) {
         return platform_cannot_host_not_desired(&config.platform);
@@ -308,17 +310,14 @@ fn observe_parakeet_truth_in(
         confidential_lane_active: confidential_channel_plausible(&journal_config),
         confidential_audio_enabled: confidential_audio_enabled(&transcribe),
     };
-    let latch = match parakeet_stt_admission_latch(
-        &config.journal_path,
-        &admission_input,
-        &crate::memory_admission::available_physical_bytes,
-    ) {
-        Ok(latch) => latch,
-        Err(RuntimeStoreError::Corrupt) => return corrupt_observation(),
-        Err(RuntimeStoreError::Unavailable | RuntimeStoreError::Conflict) => {
-            return unavailable_observation("record-unavailable");
-        }
-    };
+    let latch =
+        match parakeet_stt_admission_latch(&config.journal_path, &admission_input, available) {
+            Ok(latch) => latch,
+            Err(RuntimeStoreError::Corrupt) => return corrupt_observation(),
+            Err(RuntimeStoreError::Unavailable | RuntimeStoreError::Conflict) => {
+                return unavailable_observation("record-unavailable");
+            }
+        };
     if latch.blocked {
         return admission_blocked_observation(&latch);
     }
@@ -1122,7 +1121,13 @@ fn observe_parakeet_truth(
 ) -> ProviderTruthObservation {
     let candidate = test_bundled_bin_dir(&config.journal_path);
     let override_dir = candidate.is_dir().then_some(candidate.as_path());
-    observe_parakeet_truth_in(shared, config, follow, override_dir)
+    observe_parakeet_truth_in(
+        shared,
+        config,
+        follow,
+        override_dir,
+        &crate::memory_admission::available_physical_bytes,
+    )
 }
 
 #[cfg(all(test, not(windows)))]
@@ -2534,6 +2539,78 @@ mod composition_tests {
             detail["placement_decision"]["reason_code"],
             "co_location_requires_cpu"
         );
+    }
+
+    #[test]
+    fn scheduled_speech_truth_dispatches_a_helper_after_memory_recovers() {
+        use crate::provider_runtime::{
+            FileRuntimeStore, NoopWorkers, ProviderRuntimeCoordinator, ProviderRuntimeNow,
+            ReconcileContext, SystemRuntimeClock, VecEventSink,
+        };
+        for first in [None, Some(1024)] {
+            let dir = setup_journal_with_config(false);
+            let journal = dir.path();
+            fs::write(journal.join("config/journal.json"), b"{}").unwrap();
+            write_parakeet_model_and_binaries(journal, true, true);
+            let shared = Arc::new(ParakeetRuntimeShared::default());
+            let config = ParakeetTruthConfig {
+                journal_path: journal.to_owned(),
+                platform: "linux".into(),
+                machine: "x86_64".into(),
+                vulkan_devices: vec![discrete_device(2, 8192)],
+                nvidia_probe: Some(Arc::new(cuda_eligible_probe)),
+            };
+            let mut store = FileRuntimeStore::new(
+                journal,
+                ProviderName::Parakeet,
+                shared.clone(),
+                Arc::new(SystemRuntimeClock::default()),
+            );
+            let mut state = ProviderRuntimeState::new(ProviderName::Parakeet);
+            let coordinator = ProviderRuntimeCoordinator::with_incarnation("speech");
+            let mut processes = Vec::new();
+            let mut tick = |state: &mut ProviderRuntimeState, time| {
+                coordinator.reconcile(
+                    ProviderRuntimeNow {
+                        monotonic_seconds: time,
+                    },
+                    state,
+                    &mut processes,
+                    &mut ReconcileContext {
+                        truth: &mut NoopWorkers,
+                        lifecycle: &mut NoopWorkers,
+                        probe: &mut NoopWorkers,
+                        store: &mut store,
+                        sink: &mut VecEventSink::default(),
+                        gate: None,
+                    },
+                );
+            };
+            for memory in [first, Some(1), Some(4u64 << 30)] {
+                let time = state.next_truth_at;
+                tick(&mut state, time);
+                let observation = observe_parakeet_truth_in(
+                    &shared,
+                    &config,
+                    None,
+                    Some(&test_bundled_bin_dir(journal)),
+                    &|| memory,
+                );
+                state.truth.as_mut().unwrap().result = Some(observation);
+                tick(&mut state, time);
+                if memory == Some(4u64 << 30) {
+                    assert!(state.start.is_some(), "{:?}", state.latest_reason_code);
+                    assert!(
+                        shared
+                            .launch_request_for(&state.desired_fingerprint)
+                            .is_some()
+                    );
+                } else {
+                    assert_eq!(state.latest_phase, RuntimePhase::HostBlocked);
+                    assert!(state.start.is_none());
+                }
+            }
+        }
     }
 
     #[test]

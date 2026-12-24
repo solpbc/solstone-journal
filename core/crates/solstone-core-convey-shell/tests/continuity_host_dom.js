@@ -918,6 +918,30 @@ test('preparing: a notice on the page isn\'t marked as viewed until it is shown'
   assert.strictEqual(viewAllowed(page.document, { visible: true }, page.window), false);
 });
 
+test('a notice is marked as viewed only on screen, whoever asks, and the mark waits', async () => {
+  const page = makePage({ start: state(1, 'visible'), scripts: [...FULL, 'notice_context.js'] });
+  await page.clock.advance(0);
+  const sent = [];
+  const fetch = async (url) => { sent.push(url); return { status: 200, json: async () => ({}) }; };
+  const row = { id: 'a'.repeat(32), op: 'view', operation_id: 'b'.repeat(32), generation: 'c'.repeat(32), revision: 1, attention_revision: 1 };
+  const kept = new Map();
+  const storage = { getItem: (key) => kept.get(key) ?? null, setItem: (key, value) => kept.set(key, value), removeItem: (key) => kept.delete(key) };
+  const store = page.window.SolNotice.create({ storage, fetch, document: page.document, global: page.window });
+  const one = () => page.window.SolNotice.postNoticeWrite({ ...row, operationId: row.operation_id, fetch });
+  let step = 2;
+  for (const out of ['hidden', 'preparing', 'covered']) {
+    if (out === 'covered') page.document.documentElement.setAttribute('data-dashboard-covered', '');
+    else page.says(state(step++, out));
+    assert.strictEqual((await store.postView(row)).kept, true, out);
+    assert.strictEqual((await one()).uncertain, true, out);
+    assert.deepStrictEqual([sent, store.pending().id], [[], row.id], out);
+    if (out === 'covered') page.document.documentElement.removeAttribute('data-dashboard-covered');
+    else { page.says(state(step++, 'visible')); await flush(); }
+  }
+  assert.strictEqual((await store.postView(row)).kept, false);
+  assert.deepStrictEqual([sent.length, store.pending()], [1, null]);
+});
+
 test('retired: everything stops for good', async () => {
   const page = makePage({ start: state(1, 'visible') });
   await page.clock.advance(0);

@@ -444,17 +444,6 @@ journal.window.health.history.caught.up.since = చరిత్రలో { $day 
 
 journal.window.health.history.cost.consent = పాత సెగ్మెంట్‌లు { $recordings }, రోజువారీ అవుట్‌పుట్‌లు { $day_outputs }, కార్యకలాపాలు { $activities } పూర్తి చేయడానికి మీరు ఎంచుకున్న మోడల్‌ను వాడుతుంది. మీ ప్రొవైడర్ ఛార్జీలు విధించవచ్చు. ఈ రోజు పనికి మొదటి ప్రాధాన్యం.
 
-journal.window.health.history.counts = { $recording_quantity ->
-        [one] { $recordings } సెగ్మెంట్, ఇంకా { $output_quantity ->
-            [one] { $outputs } రోజువారీ అవుట్‌పుట్ మిగిలి ఉంది (పక్కన పెట్టిన అంశాలు, దిగుమతులు మినహా)
-           *[other] { $outputs } రోజువారీ అవుట్‌పుట్‌లు మిగిలి ఉన్నాయి (పక్కన పెట్టిన అంశాలు, దిగుమతులు మినహా)
-        }
-       *[other] { $recordings } సెగ్మెంట్‌లు, ఇంకా { $output_quantity ->
-            [one] { $outputs } రోజువారీ అవుట్‌పుట్ మిగిలి ఉంది (పక్కన పెట్టిన అంశాలు, దిగుమతులు మినహా)
-           *[other] { $outputs } రోజువారీ అవుట్‌పుట్‌లు మిగిలి ఉన్నాయి (పక్కన పెట్టిన అంశాలు, దిగుమతులు మినహా)
-        }
-    }
-
 
 journal.window.health.history.rate.hourly = గంటకు దాదాపు { $rate }
 
@@ -997,34 +986,6 @@ journal.window.health.schedule.summary.idle = { $quantity ->
 journal.window.health.schedule.summary.next = { $quantity ->
         [one] { $count } షెడ్యూల్ అయింది · తర్వాత { $when }
        *[other] { $count } షెడ్యూల్ అయ్యాయి · తర్వాత { $when }
-    }
-
-journal.window.health.search.last.check.elapsed = { $hour_quantity ->
-        [one] చివరి సెర్చ్ తనిఖీ { $hours } గం క్రితం: { $updated_quantity ->
-            [one] { $updated } అప్‌డేట్ అయింది
-           *[other] { $updated } అప్‌డేట్ అయ్యాయి
-        }, { $removed_quantity ->
-            [one] { $removed } తీసివేయబడింది
-           *[other] { $removed } తీసివేయబడ్డాయి
-        }
-       *[other] చివరి సెర్చ్ తనిఖీ { $hours } గం క్రితం: { $updated_quantity ->
-            [one] { $updated } అప్‌డేట్ అయింది
-           *[other] { $updated } అప్‌డేట్ అయ్యాయి
-        }, { $removed_quantity ->
-            [one] { $removed } తీసివేయబడింది
-           *[other] { $removed } తీసివేయబడ్డాయి
-        }
-    }
-
-journal.window.health.search.last.check.recent = { $updated_quantity ->
-        [one] చివరి సెర్చ్ తనిఖీ గంట కంటే తక్కువ క్రితం: { $updated } అప్‌డేట్ అయింది, { $removed_quantity ->
-            [one] { $removed } తీసివేయబడింది
-           *[other] { $removed } తీసివేయబడ్డాయి
-        }
-       *[other] చివరి సెర్చ్ తనిఖీ గంట కంటే తక్కువ క్రితం: { $updated } అప్‌డేట్ అయ్యాయి, { $removed_quantity ->
-            [one] { $removed } తీసివేయబడింది
-           *[other] { $removed } తీసివేయబడ్డాయి
-        }
     }
 
 journal.window.health.search.queued = { $quantity ->

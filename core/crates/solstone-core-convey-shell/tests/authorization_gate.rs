@@ -884,7 +884,9 @@ async fn the_local_port_and_the_owners_socket_make_a_repeated_change_once_betwee
     // So this one runs again by itself, with a socket of its own.
     let Some(socket) = std::env::var_os("CHANGE_TEST_SOCKET") else {
         let place = tempfile::tempdir().expect("socket directory");
-        let socket = place.path().join("s");
+        // The journal makes the socket's own directory. It takes none that
+        // others can open, as a temporary one often is.
+        let socket = place.path().join("own").join("s");
         let ran = std::process::Command::new(std::env::current_exe().expect("test binary"))
             .args([
                 "--exact",

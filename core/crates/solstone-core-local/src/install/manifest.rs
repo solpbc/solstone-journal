@@ -116,6 +116,165 @@ pub fn build_manifest(
     )
 }
 
+type ModelGeneration = solstone_core_artifact_download::generation::Generation;
+
+fn generation_stage_name(name: &OsStr) -> bool {
+    let Some(fields) = name
+        .to_str()
+        .and_then(|s| s.strip_prefix("_tmp_"))
+        .and_then(|s| s.strip_suffix(".tmp"))
+    else {
+        return false;
+    };
+    let parts: Vec<_> = fields.split('_').collect();
+    matches!(parts.len(), 2 | 3)
+        && parts.iter().all(|part| {
+            part.parse::<u64>()
+                .is_ok_and(|number| number.to_string() == *part)
+        })
+        && parts[0].parse::<u32>().is_ok_and(|pid| pid > 0)
+}
+
+// Compare against the writer's own serialization, including partial writes.
+// Only the old attempt and runtime-dependent target digest can differ.
+fn provider_stage_matches(generation: &ModelGeneration, bytes: &[u8]) -> std::io::Result<bool> {
+    let inventory = generation
+        .files
+        .iter()
+        .map(|member| {
+            json!({
+                "relative_path": member.file,
+                "role": "model",
+                "size": member.size_bytes,
+                "sha256": member.sha256
+            })
+        })
+        .collect();
+    let template = build_manifest(
+        "local",
+        "local-model",
+        &"x".repeat(64),
+        json!({"pin_identity":generation.identity}),
+        inventory,
+        None,
+        Some(&"x".repeat(32)),
+    )
+    .map_err(std::io::Error::other)?;
+    let mut expected = serde_json::to_vec_pretty(&template)?;
+    expected.push(b'\n');
+    for (field, len) in [
+        ("created_by_attempt_id", 32),
+        ("target_fingerprint_sha256", 64),
+    ] {
+        let prefix = format!("\"{field}\": \"");
+        let start = expected
+            .windows(prefix.len())
+            .position(|part| part == prefix.as_bytes())
+            .expect("manifest field")
+            + prefix.len();
+        for (slot, byte) in expected[start..start + len]
+            .iter_mut()
+            .zip(bytes.iter().skip(start))
+        {
+            if !byte.is_ascii_hexdigit() || byte.is_ascii_uppercase() {
+                return Ok(false);
+            }
+            *slot = *byte;
+        }
+    }
+    Ok(expected.starts_with(bytes))
+}
+
+fn plain(meta: &fs::Metadata) -> bool {
+    #[cfg(windows)]
+    {
+        use std::os::windows::fs::MetadataExt;
+        if meta.file_attributes() & 0x400 != 0 {
+            return false;
+        }
+    }
+    !meta.file_type().is_symlink()
+}
+
+// Inspect the entire directory before moving anything. A recognizable name
+// alone never authorizes moving its contents.
+pub(super) fn model_stages(
+    generation: &ModelGeneration,
+    root: &Path,
+) -> std::io::Result<Vec<PathBuf>> {
+    let invalid = || std::io::Error::from(std::io::ErrorKind::InvalidData);
+    let meta = fs::symlink_metadata(root)?;
+    if !plain(&meta) || !meta.is_dir() {
+        return Err(invalid());
+    }
+    let mut stages = vec![];
+    for entry in fs::read_dir(root)? {
+        let entry = entry?;
+        let name = entry.file_name();
+        let path = entry.path();
+        let meta = fs::symlink_metadata(&path)?;
+        if !plain(&meta) || !meta.is_file() {
+            return Err(invalid());
+        }
+        if generation
+            .files
+            .iter()
+            .any(|member| name == member.file.as_str())
+            || name == ".generation.json"
+            || name == ".retiring.json"
+            || (generation.unit == "local-model" && name == MANIFEST_NAME)
+        {
+            continue;
+        }
+        if meta.len() > 65536 {
+            return Err(invalid());
+        }
+        let recognized = if generation_stage_name(&name) {
+            serde_json::to_vec(generation)?.starts_with(&fs::read(&path)?)
+        } else if generation.unit == "local-model"
+            && name == manifest_temp_name(OsStr::new(MANIFEST_NAME))
+        {
+            provider_stage_matches(generation, &fs::read(&path)?)?
+        } else {
+            false
+        };
+        if !recognized {
+            return Err(invalid());
+        }
+        stages.push(path);
+    }
+    Ok(stages)
+}
+
+pub(super) fn seal_model(
+    generation: &solstone_core_artifact_download::generation::Generation,
+    root: &Path,
+    cancelled: Option<&dyn Fn() -> bool>,
+) -> Result<(), solstone_core_artifact_download::ArchiveError> {
+    let stages = model_stages(generation, root)?;
+    if !stages.is_empty() {
+        if cancelled.is_some_and(|check| check()) {
+            return Err(std::io::Error::from(std::io::ErrorKind::Interrupted).into());
+        }
+        // The installer holds the generation write lock. Retain the bytes in
+        // a unique sibling outside the sealed inventory, including on error.
+        let mut builder = tempfile::Builder::new();
+        #[cfg(unix)]
+        {
+            use std::os::unix::fs::PermissionsExt;
+            builder.permissions(fs::Permissions::from_mode(0o700));
+        }
+        let retained = builder
+            .prefix(".interrupted-")
+            .tempdir_in(root.parent().expect("model directory"))?
+            .keep();
+        for path in stages {
+            fs::rename(&path, retained.join(path.file_name().expect("stage name")))?;
+        }
+    }
+    generation.seal_with_cancel(root, cancelled)
+}
+
 pub fn write_manifest(path: &Path, manifest: &Value) -> Result<Value, String> {
     if !manifest.is_object() {
         return Err("provider artifact manifest must be an object".to_owned());

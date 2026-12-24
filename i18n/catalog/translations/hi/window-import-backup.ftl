@@ -180,8 +180,6 @@ journal.window.backup.copy.action.labels.finishing.task = काम रुक �
 
 journal.window.backup.copy.action.labels.pause = बैकअप रोकें
 
-journal.window.backup.copy.action.labels.restore = रीस्टोर करें
-
 journal.window.backup.copy.action.labels.resume = बैकअप फिर शुरू करें
 
 journal.window.backup.copy.action.labels.rotate.key = रिकवरी कुंजी बदलें
@@ -716,19 +714,11 @@ journal.window.backup.copy.restore.hosted.key.label = आपकी रिकव�
 
 journal.window.backup.copy.restore.hosted.key.reassurance = यह जर्नल आपकी कुंजी इस्तेमाल करता है और उसे { $slot1 } को कभी नहीं भेजता।
 
-journal.window.backup.copy.restore.hosted.key.required = जारी रखने से पहले अपनी रिकवरी कुंजी दर्ज करें।
-
-journal.window.backup.copy.restore.hosted.lane.intro = अपनी रिकवरी कुंजी दर्ज करें, फिर सेवा पोर्टल में साइन इन करें और रीस्टोर की पुष्टि करें।
-
-journal.window.backup.copy.restore.hosted.lane.title = { $slot1 } से रीस्टोर करें
-
 journal.window.backup.copy.restore.hosted.operated.desc = { $slot1 } के संचालन वाला स्टोरेज, जिस तक सेवा पोर्टल से पहुँचते हैं।
 
 journal.window.backup.copy.restore.hosted.popup.preflight.failed = साइन इन की विंडो नहीं खुली। फिर कोशिश करें और देखें कि ब्राउज़र ने उसे रोका तो नहीं।
 
 journal.window.backup.copy.restore.hosted.primary = रीस्टोर करने के लिए साइन इन करें →
-
-journal.window.backup.copy.restore.hosted.reopen = साइन इन फिर खोलें
 
 journal.window.backup.copy.restore.hosted.state.b = सेवा पोर्टल में रीस्टोर के लिए आपकी अनुमति की प्रतीक्षा है…
 
@@ -848,8 +838,6 @@ journal.window.backup.response.backup.refusal.detail.repository.must.start.with.
 
 journal.window.backup.response.backup.refusal.detail.unsupported.backend = इस तरह का स्टोरेज समर्थित नहीं है
 
-journal.window.backup.response.backup.refusal.detail.use.the.hosted.restore.prepare.flow = होस्ट किए गए रीस्टोर की तैयारी का तरीका इस्तेमाल करें
-
 journal.window.backup.response.backup.refusal.one.of.those.values.couldn.t = उन मानों में से एक का इस्तेमाल नहीं हो सका।
 
 journal.window.backup.response.backup.refusal.restore.couldn.t.start = रीस्टोर शुरू नहीं हो सका।
@@ -873,8 +861,6 @@ journal.window.backup.response.backup.refusal.the.restore.from.encrypted.backup.
 journal.window.backup.response.backup.refusal.the.restore.from.encrypted.backup.didn = एन्क्रिप्टेड बैकअप से रीस्टोर पूरा नहीं हुआ।
 
 journal.window.backup.response.backup.refusal.this.journal.already.has.a.hosted = यह जर्नल पहले से ही sol pbc के संचालन वाले एन्क्रिप्टेड बैकअप से जुड़ा है।
-
-journal.window.backup.response.backup.refusal.this.journal.must.start.its.hosted = इस जर्नल को पहले होस्ट किए गए बैकअप से रीस्टोर करने का काम आगे सौंपना होगा।
 
 journal.window.backup.response.destination.result.message.a.backup.there.doesn.t.open = वहाँ का एक बैकअप इस जर्नल की कुंजी से नहीं खुलता
 
@@ -1139,8 +1125,6 @@ journal.window.backup.status.fact.latest.attempt = सबसे हाल की
 
 journal.window.backup.status.fact.name = बैकअप
 
-journal.window.backup.status.fact.none.reported = कोई जानकारी नहीं मिली
-
 journal.window.backup.status.fact.off = बंद
 
 journal.window.backup.status.fact.on = चालू
@@ -1286,8 +1270,6 @@ journal.window.export.breakdown.unprocessed.title = बिना प्रोस
 
 journal.window.export.browser.hint = जहाँ यह कॉपी सहेजेंगे, वहाँ लगभग { $size } जगह खाली चाहिए।
 
-journal.window.export.browser.hint.measuring = जहाँ कॉपी सहेजेंगे, वहाँ उसके आकार जितनी जगह खाली चाहिए।
-
 journal.window.export.browser.started.body = फ़ाइल कहाँ सहेजी जाती है और डाउनलोड कब पूरा होता है, यह आपका ब्राउज़र या ऐप संभालता है। डाउनलोड रुके तो वहीं से फिर शुरू करें, या कॉपी तैयार रहने तक "कॉपी डाउनलोड करें" फिर चुनें।
 
 journal.window.export.browser.started.title = डाउनलोड शुरू हुआ
@@ -1390,8 +1372,6 @@ journal.window.export.files.formatted = { $quantity ->
 
 journal.window.export.measuring.initial = आपके जर्नल का आकार मापा जा रहा है…
 
-journal.window.export.measuring.partial = आपके जर्नल का आकार मापा जा रहा है: { $days } में अब तक { $size } की गिनती हुई…
-
 journal.window.export.mode.full.label = पूरी कॉपी
 
 journal.window.export.mode.full.restore = इस कॉपी को रीस्टोर करने पर आपका जर्नल अपनी मौजूदा स्थिति में वापस आता है। इस जर्नल की रिकॉर्डिंग फिर चला सकते हैं और उनकी दोबारा प्रोसेसिंग कर सकते हैं।
@@ -1405,10 +1385,6 @@ journal.window.export.mode.light.label = प्रोसेस किए गए 
 journal.window.export.mode.light.restore = छोड़े गए ऑडियो और वीडियो तब तक चला या दोबारा प्रोसेस नहीं कर सकते जब तक वे आपके बैकअप में भी न हों।
 
 journal.window.export.mode.light.summary = बातचीत के सभी टेक्स्ट, सार, पहचानी गई इकाइयाँ, पहलू, फ़ोटो, इंपोर्ट की रखी गई मूल प्रतियाँ, मीडिया के अलावा इंपोर्ट, बिना प्रोसेस हुई या विफल रिकॉर्डिंग, सेटिंग्स और क्रेडेंशियल रखता है।
-
-journal.window.export.mode.measuring = आकार मापा जा रहा है…
-
-journal.window.export.mode.measuring.plus = अब तक { $size } गिना गया…
 
 journal.window.export.mode.needs.space = और जगह चाहिए
 
@@ -1495,10 +1471,6 @@ journal.window.export.ready.meta = { $mode } · { $size } · तैयार ह
 journal.window.export.ready.save = कॉपी सहेजें…
 
 journal.window.export.ready.title = कॉपी तैयार है
-
-journal.window.export.sized.ago = आकार { $minutes } मिनट पहले मापा गया · { $days } · { $files }
-
-journal.window.export.sized.just.now = आकार अभी-अभी मापा गया · { $days } · { $files }
 
 journal.window.export.space.both.macos = { $drive } पर { $free } खाली है। छोटी कॉपी तैयार करने के लिए भी लगभग { $light } चाहिए। { $drive } पर जगह खाली करें, या Mac पर जर्नल ऐप के एडमिन टर्मिनल से सीधे बाहरी ड्राइव पर एक्सपोर्ट करें।
 

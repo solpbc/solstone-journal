@@ -3316,6 +3316,30 @@ async function runTests(manifestDir, setupCopy) {
       assert.strictEqual(text(message), waiting);
     }
 
+    // A portal address that isn't https is never opened, and the sign-in goes no further.
+    for (const portal of ['javascript:alert(1)', 'http://services.solstone.app/enable/backup?n=1']) {
+      const asked = [];
+      const env = createRealHeadRestoreEnv(async (url, _opts, resp) => {
+        asked.push(url);
+        if (url === '/init/api/restore/hosted/prepare') return resp(200, { capability: 'cap-1' }, url);
+        if (url === '/init/api/restore/hosted/key') return resp(200, { portal_url: portal }, url);
+        return resp(200, readyState(), url);
+      });
+      await env.boot();
+      const opened = [];
+      const navigate = env.sandbox.solstoneOutside.navigateReserved;
+      env.sandbox.solstoneOutside.navigateReserved = (...args) => { opened.push(args[1]); return navigate(...args); };
+      env.doc.getElementById('restore-door').click();
+      env.doc.querySelector('input[value="operated"]').click();
+      env.doc.getElementById('restore-hosted-key').value = 'synthetic';
+      env.doc.getElementById('restore-sign-in').click();
+      await env.flush();
+      assert.deepStrictEqual(opened, [], portal);
+      assert.ok(asked.includes('/init/api/restore/hosted/key'), portal);
+      assert.ok(!asked.includes('/init/api/restore/hosted/arm'), portal);
+      assert.strictEqual(env.doc.getElementById('restore-error').textContent, stubCopy.restore.generic, portal);
+    }
+
     // Once a restore has started, a code the page doesn't know reads as stopped partway.
     {
       const env = createRealHeadRestoreEnv(async (url, _opts, resp) => {

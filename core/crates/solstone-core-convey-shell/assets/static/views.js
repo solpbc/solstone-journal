@@ -163,11 +163,14 @@
         return observer;
       },
 
-      // The live stream, as `appEvents` offers it.
+      // The live stream, as `appEvents` offers it. A view hears nothing while the
+      // page rests (continuity.js), and reads again on the return.
       listen(tract, optionsOrFn, fn) {
         const events = window.appEvents;
         if (disposed || !events?.listen) return () => {};
-        const stop = fn === undefined ? events.listen(tract, optionsOrFn) : events.listen(tract, optionsOrFn, fn);
+        const hear = fn === undefined ? optionsOrFn : fn;
+        const inUse = (...told) => { if (!window.solContinuity.resting()) hear(...told); };
+        const stop = fn === undefined ? events.listen(tract, inUse) : events.listen(tract, optionsOrFn, inUse);
         if (typeof stop === 'function') undo.push(stop);
         return stop || (() => {});
       },
@@ -221,9 +224,10 @@
         }, fn);
       },
 
-      // Sends a change once. While the link is known to be lost it isn't sent
-      // at all, and rejects at once as `not_sent` (`writeOutcome`). `resumes`
-      // is for a sender that finds its own place again.
+      // Sends a change once. While the link is known to be lost, or the PIN is
+      // needed, it isn't sent at all, and rejects at once as `not_sent`
+      // (`writeOutcome`). `resumes` is for a sender that finds its own place
+      // again.
       write(url, options) {
         return window.apiJson(url, Object.assign({ method: 'POST' }, options));
       },

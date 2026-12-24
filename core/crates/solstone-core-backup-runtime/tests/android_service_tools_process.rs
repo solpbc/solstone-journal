@@ -227,19 +227,12 @@ fn assert_desktop_staging_skips_resource(resource_root: &Path) {
     assert!(!marker.exists());
     let proof = b"desktop-proof";
     let staged = write_staging(proof).unwrap();
+    // Compared as paths: a Mac's temporary directory ends with a separator that
+    // `parent()` never returns.
     let temp = std::env::temp_dir();
-    assert_eq!(
-        staged.rim_dir().parent().unwrap().as_os_str(),
-        temp.as_os_str()
-    );
-    assert_eq!(
-        staged.evidence().parent().unwrap().as_os_str(),
-        temp.as_os_str()
-    );
-    assert_eq!(
-        staged.proof().parent().unwrap().as_os_str(),
-        temp.as_os_str()
-    );
+    assert_eq!(staged.rim_dir().parent(), Some(temp.as_path()));
+    assert_eq!(staged.evidence().parent(), Some(temp.as_path()));
+    assert_eq!(staged.proof().parent(), Some(temp.as_path()));
     assert_eq!(fs::read(staged.proof()).unwrap(), proof);
     assert!(!marker.exists());
 }

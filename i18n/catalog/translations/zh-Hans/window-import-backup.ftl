@@ -152,8 +152,6 @@ journal.window.backup.copy.action.labels.finishing.task = 正在停止任务…
 
 journal.window.backup.copy.action.labels.pause = 暂停备份
 
-journal.window.backup.copy.action.labels.restore = 恢复
-
 journal.window.backup.copy.action.labels.resume = 继续备份
 
 journal.window.backup.copy.action.labels.rotate.key = 替换恢复密钥
@@ -688,19 +686,11 @@ journal.window.backup.copy.restore.hosted.key.label = 你的恢复密钥
 
 journal.window.backup.copy.restore.hosted.key.reassurance = 这个 journal 使用你的密钥，并且从不把它发送给 { $slot1 }。
 
-journal.window.backup.copy.restore.hosted.key.required = 继续之前，先输入你的恢复密钥。
-
-journal.window.backup.copy.restore.hosted.lane.intro = 输入你的恢复密钥，然后登录服务门户并确认恢复。
-
-journal.window.backup.copy.restore.hosted.lane.title = 从 { $slot1 } 恢复
-
 journal.window.backup.copy.restore.hosted.operated.desc = 由 { $slot1 } 运营的存储空间，通过服务门户访问。
 
 journal.window.backup.copy.restore.hosted.popup.preflight.failed = 登录窗口没有打开。重试，并检查浏览器是否拦截了它。
 
 journal.window.backup.copy.restore.hosted.primary = 登录以恢复 →
-
-journal.window.backup.copy.restore.hosted.reopen = 重新打开登录窗口
 
 journal.window.backup.copy.restore.hosted.state.b = 正在等待你在服务门户里批准恢复…
 
@@ -814,8 +804,6 @@ journal.window.backup.response.backup.refusal.detail.repository.must.start.with.
 
 journal.window.backup.response.backup.refusal.detail.unsupported.backend = 不支持的存储类型
 
-journal.window.backup.response.backup.refusal.detail.use.the.hosted.restore.prepare.flow = 使用托管恢复的准备流程
-
 journal.window.backup.response.backup.refusal.one.of.those.values.couldn.t = 其中一个值无法使用。
 
 journal.window.backup.response.backup.refusal.restore.couldn.t.start = 恢复无法开始。
@@ -839,8 +827,6 @@ journal.window.backup.response.backup.refusal.the.restore.from.encrypted.backup.
 journal.window.backup.response.backup.refusal.the.restore.from.encrypted.backup.didn = 从加密备份进行的恢复没有完成。
 
 journal.window.backup.response.backup.refusal.this.journal.already.has.a.hosted = 这个 journal 已关联由 sol pbc 运营的加密备份。
-
-journal.window.backup.response.backup.refusal.this.journal.must.start.its.hosted = 这个 journal 必须先开始它的托管恢复交接。
 
 journal.window.backup.response.destination.result.message.a.backup.there.doesn.t.open = 那里的备份无法用这个 journal 的密钥打开
 
@@ -1105,8 +1091,6 @@ journal.window.backup.status.fact.latest.attempt = 最近一次尝试
 
 journal.window.backup.status.fact.name = 备份
 
-journal.window.backup.status.fact.none.reported = 未报告
-
 journal.window.backup.status.fact.off = 关
 
 journal.window.backup.status.fact.on = 开
@@ -1251,8 +1235,6 @@ journal.window.export.breakdown.unprocessed.title = 未处理、失败或暂留�
 
 journal.window.export.browser.hint = 无论把这份副本保存到哪里，大约都需要 { $size } 的可用空间。
 
-journal.window.export.browser.hint.measuring = 无论把这份副本保存到哪里，大约都需要这份副本大小的可用空间。
-
 journal.window.export.browser.started.body = 你的浏览器或应用会处理文件保存到哪里，以及何时完成。如果它停下，就在那里继续，或在这份副本仍就绪时再次选择“下载副本”。
 
 journal.window.export.browser.started.title = 下载已开始
@@ -1351,8 +1333,6 @@ journal.window.export.files.formatted = { $quantity ->
 
 journal.window.export.measuring.initial = 正在统计你的 journal 所占空间…
 
-journal.window.export.measuring.partial = 正在统计你的 journal 所占空间：目前已计入 { $size }，跨 { $days }…
-
 journal.window.export.mode.full.label = 完整副本
 
 journal.window.export.mode.full.restore = 恢复这份副本会让你的 journal 回到现在的样子，包括播放和重新处理这个 journal 里录下的文件。
@@ -1366,10 +1346,6 @@ journal.window.export.mode.light.label = 不含已处理媒体
 journal.window.export.mode.light.restore = 除非备份里也有这些被排除的音频和视频，否则将无法播放或重新处理它们。
 
 journal.window.export.mode.light.summary = 保留全部转写、摘要、实体、分面、照片、留着的导入原始文件、非媒体导入、未处理或失败的录下的文件，以及你的设置和凭据。
-
-journal.window.export.mode.measuring = 正在测量…
-
-journal.window.export.mode.measuring.plus = 目前已统计 { $size }…
 
 journal.window.export.mode.needs.space = 需要更多空间
 
@@ -1456,10 +1432,6 @@ journal.window.export.ready.meta = { $mode } · { $size } · 准备于 { $when }
 journal.window.export.ready.save = 保存副本…
 
 journal.window.export.ready.title = 副本已就绪
-
-journal.window.export.sized.ago = { $minutes } 分钟前测量 · { $days } · { $files }
-
-journal.window.export.sized.just.now = 刚刚测量 · { $days } · { $files }
 
 journal.window.export.space.both.macos = { $drive } 有 { $free } 可用。即使是较小的副本，准备时大约也需要 { $light }。在 { $drive } 上腾出空间，或从你的 mac 上的 journal 应用的管理员终端直接导出到外置磁盘。
 

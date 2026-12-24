@@ -458,8 +458,10 @@ doesn't show it yet doesn't mean it failed.
 
 **A change is sent once** (`static/writes.js`). `SolWrites.settle(ctx, …)` sends
 it, reads the saved state when the reply is lost, and says what became of it. Its
-answers are listed at the top of that file. Only the shell calls `lock`, `dropAll`
-and `otherJournal`.
+answers are listed at the top of that file. A change that has to read something
+before it can go does that in `first`, not in `send`: a lock, a lost link or a view
+that goes then ends it before it is sent, also when the lock is already over. Only
+the shell calls `lock`, `dropAll` and `otherJournal`.
 
 **And it is made once** (`src/change_once.rs`). A browser that finds a used
 connection cut before any reply sends the same request again by itself, and the
@@ -486,7 +488,8 @@ as a lost reply: the first copy may have been carried out, so the outcome is
 **A lock covers the view and leaves it there** (`static/dashboard-lock.js`). So
 does a PIN grant that runs out. Behind it `settle` sends, reads and tells nothing,
 and what returns by itself (`ctx.onReturn`, `ctx.visibleInterval`) waits. The
-stream stays open, so a view's `ctx.listen` handlers still run, and may read. The
+stream stays open, but a view's `ctx.listen` handlers don't run while the page
+rests, so a view reads in `ctx.onReturn` what its events would have told it. The
 page forgets what each open change was, except its kind. At the unlock every open
 change gets an answer first, and then `ctx.onReturn` runs. The answer is
 `not_sent` for one that never left, or else `unconfirmed`. It is never `saved`,
@@ -497,10 +500,16 @@ again, and needs no case of its own for a lock. `dropped` always means that the
 view went, or that a newer press took over. The next change of a kind that is
 still in doubt asks first.
 
-**A change pressed while the link is known lost isn't sent, then or later.** It
-rejects at once as `not_sent`, and the shell tells the owner that it wasn't saved.
-`resumes: true` is only for a sender that finds its own place again, such as the
-notices' seen marks.
+**Work made of several changes stops at a lock.** `solContinuity.visit()` returns a
+function that answers true until the PIN is needed, and never again after that. Ask
+it before each further change. A lock may have come and gone since the last one, and
+the owner who is there now didn't start this.
+
+**A change isn't sent while the link is known lost or the PIN is needed, then or
+later.** It rejects at once as `not_sent`. For a lost link the shell tells the owner
+that it wasn't saved. `resumes: true` is only for a sender that finds its own place
+again: the pieces of an upload that has started, never its commit, and the notices'
+seen marks, which wait by themselves until the notice is on screen.
 
 **The page rests, and returns once** (`static/continuity.js`). It rests while it
 is hidden, or the phone or desktop app that shows it has it off screen, while its

@@ -571,6 +571,20 @@ asyncCase('outcomes: a refusal is denied, even when its body is lost', async () 
   }
 });
 
+asyncCase('outcomes: the closed gate never refuses a change for the endpoint', async () => {
+  const refusals = { 'its status': [400, 409], 'a function': () => true, 'its reason': ['local_access_closed', 'changed'] };
+  for (const [name, refused] of Object.entries(refusals)) {
+    for (const [reason, expected] of [['local_access_closed', 'denied'], ['changed', 'refused']]) {
+      const page = makePage({ scripts: ['api.js'] });
+      const write = settledState(page.window.apiJson('/app/thing', { ...quiet, method: 'PUT' }));
+      await flush();
+      page.server.calls[0].respond(409, JSON.stringify({ reason_code: reason }), JSON_TYPE);
+      await flush();
+      assert.strictEqual(page.window.writeOutcome(write.error, { refused }), expected, `${name}, ${reason}`);
+    }
+  }
+});
+
 asyncCase('outcomes: an answer that is no use is failed, even when its body is lost', async () => {
   const ends = {
     '500': [(call) => call.respond(500, '{"error":"no"}', JSON_TYPE)],
@@ -2403,6 +2417,22 @@ function counted(page, options) {
   heard.stop = page.window.solContinuity.onReturn(() => { heard.runs += 1; }, options);
   return heard;
 }
+
+asyncCase('visit: it ends for good when the PIN is needed, and with nothing else', async () => {
+  const page = appPage();
+  const pin = lock(page);
+  const first = page.window.solContinuity.visit();
+  hide(page, true);
+  hide(page, false);
+  pin.cover();
+  pin.uncover();
+  assert.strictEqual(first(), true, 'a cover that was no lock, or a hidden page');
+  pin.cover('sol-dashboard-pin-needed');
+  assert.strictEqual(first(), false);
+  pin.uncover();
+  assert.strictEqual(first(), false, 'also once it is over');
+  assert.strictEqual(page.window.solContinuity.visit()(), true, 'a new one starts afresh');
+});
 
 asyncCase('hidden: a poll stops while hidden and reads once when the journal answers again', async () => {
   const page = appPage();

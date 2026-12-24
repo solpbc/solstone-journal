@@ -152,8 +152,6 @@ journal.window.backup.copy.action.labels.finishing.task = กำลังหย�
 
 journal.window.backup.copy.action.labels.pause = พักการสำรองข้อมูล
 
-journal.window.backup.copy.action.labels.restore = กู้คืน
-
 journal.window.backup.copy.action.labels.resume = สำรองข้อมูลต่อ
 
 journal.window.backup.copy.action.labels.rotate.key = เปลี่ยนคีย์กู้คืน
@@ -688,19 +686,11 @@ journal.window.backup.copy.restore.hosted.key.label = คีย์กู้ค�
 
 journal.window.backup.copy.restore.hosted.key.reassurance = journal นี้ใช้คีย์ของคุณและจะไม่ส่งไปยัง { $slot1 }
 
-journal.window.backup.copy.restore.hosted.key.required = ป้อนคีย์กู้คืนก่อนดำเนินการต่อ
-
-journal.window.backup.copy.restore.hosted.lane.intro = ป้อนคีย์กู้คืน แล้วลงชื่อเข้าใช้หน้าบริการและยืนยันการกู้คืน
-
-journal.window.backup.copy.restore.hosted.lane.title = กู้คืนจาก { $slot1 }
-
 journal.window.backup.copy.restore.hosted.operated.desc = พื้นที่จัดเก็บที่ { $slot1 } ดูแล เข้าถึงผ่านหน้าบริการ
 
 journal.window.backup.copy.restore.hosted.popup.preflight.failed = หน้าต่างลงชื่อเข้าใช้ไม่เปิดขึ้น ลองอีกครั้งและตรวจสอบว่าเบราว์เซอร์บล็อกหน้าต่างหรือไม่
 
 journal.window.backup.copy.restore.hosted.primary = ลงชื่อเข้าใช้เพื่อกู้คืน →
-
-journal.window.backup.copy.restore.hosted.reopen = เปิดหน้าลงชื่อเข้าใช้อีกครั้ง
 
 journal.window.backup.copy.restore.hosted.state.b = กำลังรอให้คุณอนุมัติการกู้คืนในหน้าบริการ…
 
@@ -814,8 +804,6 @@ journal.window.backup.response.backup.refusal.detail.repository.must.start.with.
 
 journal.window.backup.response.backup.refusal.detail.unsupported.backend = ไม่รองรับพื้นที่จัดเก็บประเภทนี้
 
-journal.window.backup.response.backup.refusal.detail.use.the.hosted.restore.prepare.flow = ใช้ขั้นตอนเตรียมกู้คืนจากระบบที่โฮสต์
-
 journal.window.backup.response.backup.refusal.one.of.those.values.couldn.t = มีค่าหนึ่งที่ใช้ไม่ได้
 
 journal.window.backup.response.backup.refusal.restore.couldn.t.start = เริ่มกู้คืนไม่ได้
@@ -839,8 +827,6 @@ journal.window.backup.response.backup.refusal.the.restore.from.encrypted.backup.
 journal.window.backup.response.backup.refusal.the.restore.from.encrypted.backup.didn = กู้คืนจากข้อมูลสำรองที่เข้ารหัสไม่เสร็จ
 
 journal.window.backup.response.backup.refusal.this.journal.already.has.a.hosted = journal นี้เชื่อมโยงกับข้อมูลสำรองที่เข้ารหัสซึ่งดำเนินการโดย sol pbc แล้ว
-
-journal.window.backup.response.backup.refusal.this.journal.must.start.its.hosted = journal นี้ต้องเริ่มขั้นตอนส่งต่อการกู้คืนจากระบบที่โฮสต์ก่อน
 
 journal.window.backup.response.destination.result.message.a.backup.there.doesn.t.open = คีย์ของ journal นี้เปิดข้อมูลสำรองที่นั่นไม่ได้
 
@@ -1105,8 +1091,6 @@ journal.window.backup.status.fact.latest.attempt = การดำเนิน�
 
 journal.window.backup.status.fact.name = การสำรองข้อมูล
 
-journal.window.backup.status.fact.none.reported = ไม่มีรายงาน
-
 journal.window.backup.status.fact.off = ปิด
 
 journal.window.backup.status.fact.on = เปิด
@@ -1251,8 +1235,6 @@ journal.window.export.breakdown.unprocessed.title = สื่อที่ยั�
 
 journal.window.export.browser.hint = ที่เก็บสำเนานี้ต้องมีพื้นที่ว่างประมาณ { $size }
 
-journal.window.export.browser.hint.measuring = ที่เก็บสำเนานี้ต้องมีพื้นที่ว่างประมาณเท่าขนาดสำเนา
-
 journal.window.export.browser.started.body = เบราว์เซอร์หรือแอปของคุณจัดการตำแหน่งบันทึกและการดาวน์โหลดจนเสร็จ หากหยุด ให้ทำต่อที่นั่นหรือเลือก "ดาวน์โหลดสำเนา" อีกครั้งขณะที่สำเนานี้ยังพร้อม
 
 journal.window.export.browser.started.title = เริ่มดาวน์โหลดแล้ว
@@ -1351,8 +1333,6 @@ journal.window.export.files.formatted = { $quantity ->
 
 journal.window.export.measuring.initial = กำลังวัดขนาด journal ของคุณ…
 
-journal.window.export.measuring.partial = กำลังวัดขนาด journal ของคุณ: นับได้ { $size } จาก { $days }…
-
 journal.window.export.mode.full.label = สำเนาแบบเต็ม
 
 journal.window.export.mode.full.restore = การกู้คืนสำเนานี้จะนำ journal กลับมาในสภาพปัจจุบัน รวมถึงการเล่นและประมวลผลไฟล์ที่บันทึกไว้ใน journal นี้อีกครั้ง
@@ -1366,10 +1346,6 @@ journal.window.export.mode.light.label = ไม่รวมสื่อที่
 journal.window.export.mode.light.restore = คุณจะเล่นหรือประมวลผลเสียงและวิดีโอที่เว้นไว้อีกครั้งไม่ได้ เว้นแต่จะมีไฟล์เหล่านั้นในข้อมูลสำรองด้วย
 
 journal.window.export.mode.light.summary = เก็บข้อความถอดเสียง สรุป เอนทิตี facet รูปภาพ ไฟล์ต้นฉบับที่เก็บจากการนำเข้า รายการนำเข้าที่ไม่ใช่สื่อ ไฟล์ที่ยังไม่ประมวลผลหรือประมวลผลไม่สำเร็จ รวมถึงการตั้งค่าและข้อมูลยืนยันตัวตนของคุณทั้งหมด
-
-journal.window.export.mode.measuring = กำลังวัดขนาด…
-
-journal.window.export.mode.measuring.plus = นับได้แล้ว { $size }…
 
 journal.window.export.mode.needs.space = ต้องการพื้นที่เพิ่ม
 
@@ -1456,10 +1432,6 @@ journal.window.export.ready.meta = { $mode } · { $size } · เตรียม�
 journal.window.export.ready.save = บันทึกสำเนา…
 
 journal.window.export.ready.title = สำเนาพร้อมแล้ว
-
-journal.window.export.sized.ago = วัดขนาดเมื่อ { $minutes } นาทีที่แล้ว · { $days } · { $files }
-
-journal.window.export.sized.just.now = เพิ่งวัดขนาด · { $days } · { $files }
 
 journal.window.export.space.both.macos = { $drive } มีพื้นที่ว่าง { $free } แม้แต่สำเนาขนาดเล็กก็ต้องใช้ประมาณ { $light } เพิ่มพื้นที่ว่างบน { $drive } หรือส่งออกตรงไปยังไดรฟ์ภายนอกจากเทอร์มินัลที่เปิดด้วยสิทธิ์ผู้ดูแลระบบของแอป journal บน mac
 

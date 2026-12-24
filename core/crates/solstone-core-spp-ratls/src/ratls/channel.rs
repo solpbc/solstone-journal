@@ -47,6 +47,8 @@ use crate::{
 
 type PeerCertificate = Arc<Mutex<Option<Vec<u8>>>>;
 
+#[cfg(all(test, feature = "full-tests"))]
+mod establishment_deadline_tests;
 #[cfg(test)]
 mod proof_receive_tests;
 
@@ -348,18 +350,19 @@ impl RecordFramingTracker {
     }
 }
 
-struct CountingReader<'a, S: AttestedIo = TcpStream> {
+struct CountingReader<'a, S: AttestedIo, F> {
     sock: &'a mut S,
     tracker: &'a mut RecordFramingTracker,
     deadline: Option<Instant>,
+    now: F,
 }
 
-impl<S: AttestedIo> Read for CountingReader<'_, S> {
+impl<S: AttestedIo, F: FnMut() -> Instant> Read for CountingReader<'_, S, F> {
     fn read(&mut self, buf: &mut [u8]) -> std::io::Result<usize> {
         let n = DeadlineIo {
             stream: &mut *self.sock,
             deadline: self.deadline,
-            now: Instant::now,
+            now: &mut self.now,
         }
         .read(buf)?;
         if n > 0 {
@@ -426,6 +429,7 @@ impl AttestedChannel {
             sock: &mut self.sock,
             tracker: &mut self.tracker,
             deadline: self.io_deadline,
+            now: Instant::now,
         };
         let res = self.conn.read_tls(&mut reader);
         let restore_ok = self.sock.set_nonblocking(false).is_ok();
@@ -436,6 +440,29 @@ impl AttestedChannel {
             return false;
         }
         matches!(res, Err(e) if e.kind() == ErrorKind::WouldBlock)
+    }
+
+    /// Reads plaintext, bounding each socket wait by `deadline` as `now` reads it.
+    fn read_until(
+        &mut self,
+        buffer: &mut [u8],
+        deadline: Option<Instant>,
+        now: impl FnMut() -> Instant,
+    ) -> std::io::Result<usize> {
+        let mut reader = CountingReader {
+            sock: &mut self.sock,
+            tracker: &mut self.tracker,
+            deadline,
+            now,
+        };
+        read_attested(
+            &mut self.conn,
+            &mut reader,
+            &mut self.saw_eof,
+            &mut self.tls_failed,
+            self.proof_termination.as_mut(),
+            buffer,
+        )
     }
 
     /// Writes all pending TLS records, retrying interrupted socket writes.
@@ -539,6 +566,7 @@ fn trailing_attested(
         sock: &mut *sock,
         tracker: &mut *tracker,
         deadline,
+        now: Instant::now,
     };
     let res = conn.read_tls(&mut reader);
     let restore_ok = sock.set_probe_nonblocking(false).is_ok();
@@ -596,19 +624,7 @@ fn trailing_attested(
 
 impl Read for AttestedChannel {
     fn read(&mut self, buffer: &mut [u8]) -> std::io::Result<usize> {
-        let mut reader = CountingReader {
-            sock: &mut self.sock,
-            tracker: &mut self.tracker,
-            deadline: self.io_deadline,
-        };
-        read_attested(
-            &mut self.conn,
-            &mut reader,
-            &mut self.saw_eof,
-            &mut self.tls_failed,
-            self.proof_termination.as_mut(),
-            buffer,
-        )
+        self.read_until(buffer, self.io_deadline, Instant::now)
     }
 }
 
@@ -864,17 +880,51 @@ fn establish_unheld_channel_with_clock(
     clock: &dyn AdmissionClock,
 ) -> Result<AttestedChannel, RatlsChannelError> {
     let addresses = resolve_engine_addresses(endpoint)?;
+    establish_within_deadline(
+        &addresses,
+        endpoint,
+        owner_nonce,
+        nvattest_dir,
+        now,
+        roots_dir,
+        policy,
+        quote_verifier,
+        composite_verifier,
+        socket_timeout,
+        epoch,
+        clock,
+    )
+}
+
+/// Walks resolved addresses under one deadline. Every socket wait in every
+/// attempt gets only what is left of `socket_timeout`.
+#[allow(clippy::too_many_arguments)]
+fn establish_within_deadline(
+    addresses: &[SocketAddr],
+    endpoint: &RatlsEndpoint,
+    owner_nonce: &[u8],
+    nvattest_dir: &Path,
+    now: SystemTime,
+    roots_dir: Option<&Path>,
+    policy: Option<&Policy>,
+    quote_verifier: Option<&dyn QuoteVerifier>,
+    composite_verifier: &dyn CompositeVerifier,
+    socket_timeout: Duration,
+    epoch: u64,
+    clock: &dyn AdmissionClock,
+) -> Result<AttestedChannel, RatlsChannelError> {
     let connect_timeout = if addresses.len() > 1 {
         socket_timeout.min(MULTI_ADDRESS_CONNECT_TIMEOUT)
     } else {
         socket_timeout
     };
     let started = Instant::now();
+    let deadline = clock.now_monotonic() + socket_timeout;
     establish_over_addresses(
-        &addresses,
+        addresses,
         owner_nonce,
         fresh_owner_nonce,
-        || started.elapsed() < socket_timeout,
+        || clock.now_monotonic() < deadline,
         |address, nonce| {
             // A later address is appraised at the time it is reached.
             establish_at_address(
@@ -888,7 +938,7 @@ fn establish_unheld_channel_with_clock(
                 quote_verifier,
                 composite_verifier,
                 connect_timeout,
-                socket_timeout,
+                deadline,
                 epoch,
                 clock,
             )
@@ -1059,22 +1109,21 @@ fn establish_at_address(
     quote_verifier: Option<&dyn QuoteVerifier>,
     composite_verifier: &dyn CompositeVerifier,
     connect_timeout: Duration,
-    socket_timeout: Duration,
+    deadline: Instant,
     epoch: u64,
     clock: &dyn AdmissionClock,
 ) -> Result<AttestedChannel, RatlsChannelError> {
     observe_attempt(address, |summary| {
-        let mut socket = TcpStream::connect_timeout(&address, connect_timeout)
+        let remaining = deadline.saturating_duration_since(clock.now_monotonic());
+        let mut socket = TcpStream::connect_timeout(&address, connect_timeout.min(remaining))
             .map_err(|_| RatlsChannelError::new("gateway_unreachable"))?;
-        socket
-            .set_read_timeout(Some(socket_timeout))
-            .map_err(|_| RatlsChannelError::new("gateway_unreachable"))?;
-        socket
-            .set_write_timeout(Some(socket_timeout))
-            .map_err(|_| RatlsChannelError::new("gateway_unreachable"))?;
-        socket
-            .write_all(PREFACE_MAGIC)
-            .and_then(|_| socket.write_all(owner_nonce))
+        let mut io = DeadlineIo {
+            stream: &mut socket,
+            deadline: Some(deadline),
+            now: || clock.now_monotonic(),
+        };
+        io.write_all(PREFACE_MAGIC)
+            .and_then(|_| io.write_all(owner_nonce))
             .map_err(|_| RatlsChannelError::new("gateway_unreachable"))?;
         let name = ServerName::try_from(endpoint.server_name.clone())
             .map_err(|_| RatlsChannelError::new("tls_handshake_failed"))?;
@@ -1083,11 +1132,11 @@ fn establish_at_address(
             .map_err(|_| RatlsChannelError::new("tls_handshake_failed"))?;
         let mut tracker = RecordFramingTracker::new();
         while connection.is_handshaking() {
-            struct CountingIo<'a> {
-                sock: &'a mut TcpStream,
+            struct CountingIo<'a, S> {
+                sock: &'a mut S,
                 tracker: &'a mut RecordFramingTracker,
             }
-            impl<'a> Read for CountingIo<'a> {
+            impl<S: Read> Read for CountingIo<'_, S> {
                 fn read(&mut self, buf: &mut [u8]) -> std::io::Result<usize> {
                     let n = self.sock.read(buf)?;
                     if n > 0 {
@@ -1096,7 +1145,7 @@ fn establish_at_address(
                     Ok(n)
                 }
             }
-            impl<'a> Write for CountingIo<'a> {
+            impl<S: Write> Write for CountingIo<'_, S> {
                 fn write(&mut self, buf: &[u8]) -> std::io::Result<usize> {
                     self.sock.write(buf)
                 }
@@ -1104,12 +1153,11 @@ fn establish_at_address(
                     self.sock.flush()
                 }
             }
-            let mut io = CountingIo {
-                sock: &mut socket,
-                tracker: &mut tracker,
-            };
             connection
-                .complete_io(&mut io)
+                .complete_io(&mut CountingIo {
+                    sock: &mut io,
+                    tracker: &mut tracker,
+                })
                 .map_err(|_| RatlsChannelError::new("gateway_unreachable"))?;
         }
         let certificate = peer_certificate
@@ -1129,7 +1177,7 @@ fn establish_at_address(
         connection
             .writer()
             .write_all(request.as_bytes())
-            .and_then(|_| drain_tls_to(&mut connection, &mut socket, None, Instant::now))
+            .and_then(|_| drain_tls_to(&mut connection, io.stream, io.deadline, &mut io.now))
             .map_err(|_| RatlsChannelError::new("gateway_unreachable"))?;
         let verified = appraise_certificate_evidence(
             parsed,
@@ -1169,7 +1217,7 @@ fn establish_at_address(
             proof_termination: Some(ReceiveTermination::default()),
         };
 
-        let proof = recv_proof_response(&mut channel, &mut summary.progress);
+        let proof = recv_proof_response(&mut channel, deadline, clock, &mut summary.progress);
         summary.termination = channel.proof_termination.take().unwrap_or_default();
         let proof = proof?;
         verify_exporter_proof(
@@ -1212,11 +1260,33 @@ fn observe_attempt<T>(
     })
 }
 
+/// Reads a provisional channel under the establishment deadline.
+struct ProofReader<'a> {
+    channel: &'a mut AttestedChannel,
+    deadline: Instant,
+    clock: &'a dyn AdmissionClock,
+}
+
+impl Read for ProofReader<'_> {
+    fn read(&mut self, buffer: &mut [u8]) -> std::io::Result<usize> {
+        self.channel
+            .read_until(buffer, Some(self.deadline), || self.clock.now_monotonic())
+    }
+}
+
 fn recv_proof_response(
     channel: &mut AttestedChannel,
+    deadline: Instant,
+    clock: &dyn AdmissionClock,
     progress: &mut ReceiveProgress,
 ) -> Result<Vec<u8>, RatlsChannelError> {
-    let body = recv_proof_body_observed(channel, Some(progress))?;
+    let mut reader = ProofReader {
+        channel: &mut *channel,
+        deadline,
+        clock,
+    };
+    let body = recv_proof_body_observed(&mut reader, Some(progress))?;
+    // Looking for trailing bytes never waits, so the deadline stops here.
     match channel.trailing_after_body() {
         Ok(Trailing::None) if channel.clean_to_reuse() => Ok(body),
         // A close right after the proof is not a bad proof. The ended channel

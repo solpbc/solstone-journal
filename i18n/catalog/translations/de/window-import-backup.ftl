@@ -180,8 +180,6 @@ journal.window.backup.copy.action.labels.finishing.task = Aufgabe wird gestoppt�
 
 journal.window.backup.copy.action.labels.pause = Sicherung pausieren
 
-journal.window.backup.copy.action.labels.restore = wiederherstellen
-
 journal.window.backup.copy.action.labels.resume = Sicherung fortsetzen
 
 journal.window.backup.copy.action.labels.rotate.key = Wiederherstellungsschlüssel ersetzen
@@ -716,19 +714,11 @@ journal.window.backup.copy.restore.hosted.key.label = dein Wiederherstellungssch
 
 journal.window.backup.copy.restore.hosted.key.reassurance = dieses Journal nutzt deinen Schlüssel und sendet ihn nie an { $slot1 }.
 
-journal.window.backup.copy.restore.hosted.key.required = gib deinen Wiederherstellungsschlüssel ein, bevor du fortfährst.
-
-journal.window.backup.copy.restore.hosted.lane.intro = gib deinen Wiederherstellungsschlüssel ein, melde dich im Diensteportal an und bestätige die Wiederherstellung.
-
-journal.window.backup.copy.restore.hosted.lane.title = von { $slot1 } wiederherstellen
-
 journal.window.backup.copy.restore.hosted.operated.desc = Speicher, den { $slot1 } betreibt, erreichbar über das Diensteportal.
 
 journal.window.backup.copy.restore.hosted.popup.preflight.failed = das Anmeldungsfenster hat sich nicht geöffnet. versuch es noch einmal und prüfe, ob dein Browser es blockiert hat.
 
 journal.window.backup.copy.restore.hosted.primary = zum Wiederherstellen anmelden →
-
-journal.window.backup.copy.restore.hosted.reopen = Anmeldefenster erneut öffnen
 
 journal.window.backup.copy.restore.hosted.state.b = wartet auf deine Freigabe der Wiederherstellung im Diensteportal…
 
@@ -846,8 +836,6 @@ journal.window.backup.response.backup.refusal.detail.repository.must.start.with.
 
 journal.window.backup.response.backup.refusal.detail.unsupported.backend = nicht unterstützter Speichertyp
 
-journal.window.backup.response.backup.refusal.detail.use.the.hosted.restore.prepare.flow = nutze den Ablauf zum Vorbereiten der gehosteten Wiederherstellung
-
 journal.window.backup.response.backup.refusal.one.of.those.values.couldn.t = einer dieser Werte konnte nicht verwendet werden.
 
 journal.window.backup.response.backup.refusal.restore.couldn.t.start = Wiederherstellung konnte nicht starten.
@@ -871,8 +859,6 @@ journal.window.backup.response.backup.refusal.the.restore.from.encrypted.backup.
 journal.window.backup.response.backup.refusal.the.restore.from.encrypted.backup.didn = die Wiederherstellung aus der verschlüsselten Sicherung wurde nicht fertig.
 
 journal.window.backup.response.backup.refusal.this.journal.already.has.a.hosted = dieses Journal ist schon mit der verschlüsselten Sicherung verknüpft, die sol pbc betreibt.
-
-journal.window.backup.response.backup.refusal.this.journal.must.start.its.hosted = Dieses Journal muss zuerst seine Übergabe der gehosteten Wiederherstellung starten.
 
 journal.window.backup.response.destination.result.message.a.backup.there.doesn.t.open = eine Sicherung dort lässt sich mit dem Schlüssel dieses Journals nicht öffnen
 
@@ -1138,8 +1124,6 @@ journal.window.backup.status.fact.latest.attempt = letzter Versuch
 
 journal.window.backup.status.fact.name = Sicherung
 
-journal.window.backup.status.fact.none.reported = nichts gemeldet
-
 journal.window.backup.status.fact.off = aus
 
 journal.window.backup.status.fact.on = an
@@ -1286,8 +1270,6 @@ journal.window.export.breakdown.unprocessed.title = unverarbeitete, fehlgeschlag
 
 journal.window.export.browser.hint = am Speicherort dieser Kopie brauchst du etwa { $size } freien Platz.
 
-journal.window.export.browser.hint.measuring = am Speicherort brauchst du etwa so viel freien Platz, wie die Kopie groß ist.
-
 journal.window.export.browser.started.body = dein Browser oder deine App bestimmt, wo die Datei gespeichert wird und wann der Download fertig ist. Falls er stoppt, setze ihn dort fort oder wähle erneut "Kopie herunterladen", solange diese Kopie bereitsteht.
 
 journal.window.export.browser.started.title = Download gestartet
@@ -1392,8 +1374,6 @@ journal.window.export.files.formatted = { $quantity ->
 
 journal.window.export.measuring.initial = Größe deines Journals wird ermittelt…
 
-journal.window.export.measuring.partial = Größe deines Journals wird ermittelt: bisher { $size } über { $days }…
-
 journal.window.export.mode.full.label = vollständige Kopie
 
 journal.window.export.mode.full.restore = wenn du diese Kopie wiederherstellst, bekommst du dein Journal im aktuellen Zustand zurück. Aufnahmen in diesem Journal lassen sich weiterhin abspielen und neu verarbeiten.
@@ -1407,10 +1387,6 @@ journal.window.export.mode.light.label = ohne verarbeitete Medien
 journal.window.export.mode.light.restore = du kannst das ausgelassene Audio und Video nur abspielen oder neu verarbeiten, wenn du es auch in deiner Sicherung hast.
 
 journal.window.export.mode.light.summary = behält alle Transkripte, Zusammenfassungen, Entitäten, Facetten und Fotos, alle behaltenen Importoriginale, Importe ohne Medien, unverarbeiteten und fehlgeschlagenen Aufnahmen sowie deine Einstellungen und Zugangsdaten.
-
-journal.window.export.mode.measuring = Größe wird ermittelt…
-
-journal.window.export.mode.measuring.plus = bisher { $size } gezählt…
 
 journal.window.export.mode.needs.space = braucht mehr Speicherplatz
 
@@ -1497,10 +1473,6 @@ journal.window.export.ready.meta = { $mode } · { $size } · vorbereitet: { $whe
 journal.window.export.ready.save = Kopie speichern…
 
 journal.window.export.ready.title = Kopie bereit
-
-journal.window.export.sized.ago = vor { $minutes } min ermittelt · { $days } · { $files }
-
-journal.window.export.sized.just.now = gerade eben ermittelt · { $days } · { $files }
 
 journal.window.export.space.both.macos = auf { $drive } sind { $free } frei. Selbst die kleinere Kopie braucht etwa { $light }. Gib Speicherplatz auf { $drive } frei oder exportiere aus dem Admin-Terminal der Journal-App auf deinem Mac direkt auf ein externes Laufwerk.
 

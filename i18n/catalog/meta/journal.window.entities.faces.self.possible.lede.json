@@ -1,0 +1,16 @@
+{
+  "description": "Entities view. Intro text above candidate profile pics from meetings on the owner's own page.",
+  "context": "Journal window. Entities view. Owner's own page, panel lede.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "bdb427e10d7d20641a9d8c423e19349234cc1a358cb9a9b39b95634f0dae94bb",
+  "max_length": 240,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

@@ -1004,9 +1004,30 @@ impl CallableQueuePause {
 /// ordinary policy selection; safety holds and shutdown remain authoritative.
 pub struct LocalAnalysisPause {
     queue: TaskQueue,
+    thinking_only: bool,
 }
 
 impl LocalAnalysisPause {
+    // Keep thinking paused across the change, even if the schedule opens
+    // before the next supervisor tick. Other controllers keep their own holds.
+    pub(crate) fn set_thinking_only(&mut self, only: bool) {
+        if self.thinking_only == only {
+            return;
+        }
+        {
+            let mut state = self.queue.inner.state.lock().expect("queue state");
+            if only {
+                state.local_analysis_pauses -= 1;
+            } else {
+                state.local_analysis_pauses += 1;
+            }
+            self.thinking_only = only;
+        }
+        if only {
+            self.queue.resume_processing();
+        }
+    }
+
     pub fn is_idle(&self) -> bool {
         let state = self.queue.inner.state.lock().expect("queue state");
         !state.shutdown
@@ -1025,7 +1046,10 @@ impl Drop for LocalAnalysisPause {
     fn drop(&mut self) {
         {
             let mut state = self.queue.inner.state.lock().expect("queue state");
-            state.local_analysis_pauses -= 1;
+            state.thinking_pauses -= 1;
+            if !self.thinking_only {
+                state.local_analysis_pauses -= 1;
+            }
         }
         self.queue.resume_processing();
     }
@@ -1184,6 +1208,7 @@ struct QueueState {
     callable_generation: u64,
     callable_dispatch_frames: usize,
     local_analysis_pauses: usize,
+    thinking_pauses: usize,
     running: BTreeMap<Partition, RunningSlot>,
     held: BTreeMap<Partition, HeldEntry>,
     queue_hold: Option<QueueHoldStatus>,
@@ -1727,6 +1752,7 @@ impl TaskQueue {
                     callable_generation: 0,
                     callable_dispatch_frames: 0,
                     local_analysis_pauses: 0,
+                    thinking_pauses: 0,
                     running: BTreeMap::new(),
                     held: held_entries,
                     queue_hold,
@@ -2047,12 +2073,11 @@ impl TaskQueue {
     /// Pause new think/describe reservations under the same lock as admission.
     /// Existing work keeps running and can drain before a local-runtime swap.
     pub fn pause_local_analysis(&self) -> LocalAnalysisPause {
-        self.inner
-            .state
-            .lock()
-            .expect("queue state")
-            .local_analysis_pauses += 1;
+        let mut state = self.inner.state.lock().expect("queue state");
+        state.local_analysis_pauses += 1;
+        state.thinking_pauses += 1;
         LocalAnalysisPause {
+            thinking_only: false,
             queue: self.clone(),
         }
     }
@@ -3896,7 +3921,7 @@ fn take_ready(state: &mut QueueState, selection: Selection) -> Vec<Dispatch> {
         let model_busy = state.running.values().any(|slot| {
             is_analysis_command(&slot.command) || (own_endpoint && is_model_check(&slot.command))
         });
-        let thinking = allowed && state.local_analysis_pauses == 0 && !model_busy;
+        let thinking = allowed && state.thinking_pauses == 0 && !model_busy;
         // A check gets the next turn after running thinking, before another
         // background task. Its execution budget starts only when it runs.
         // It remains available when the owner pauses ordinary processing.
@@ -4157,7 +4182,7 @@ fn note_idle(state: &mut QueueState, allowed: bool) {
     let reason = (!thinking_running && waiting > 0).then(|| {
         if !allowed {
             "processing paused"
-        } else if state.local_analysis_pauses != 0 {
+        } else if state.thinking_pauses != 0 {
             "local analysis paused"
         } else if !discovered_open(state, SystemTime::now()) && queued == 0 {
             "thinking failing"
@@ -11876,6 +11901,40 @@ mod tests {
         assert!(!root.path().join("health/catchup-state.json").exists());
         let _ = queue.shutdown();
         queue.join_callable_workers().unwrap();
+    }
+
+    #[cfg(feature = "full-tests")]
+    impl TaskQueue {
+        pub(crate) fn reserve_fixture(
+            &self,
+            allowed: bool,
+            own_endpoint: bool,
+            jobs: &[(&str, &[&str])],
+        ) -> Vec<String> {
+            let mut state = ready_state(self);
+            for (reference, command) in jobs {
+                enqueue_locked(
+                    &mut state,
+                    normalize_request(
+                        command_request(command, reference, None),
+                        self.inner.options.cap_resolver.as_ref(),
+                    ),
+                );
+            }
+            let mut policy = selection(jiff::civil::date(2026, 1, 11), local_spending());
+            policy.allowed = allowed;
+            policy.own_endpoint = own_endpoint;
+            let dispatches = take_ready(&mut state, policy);
+            state.ready = false;
+            dispatches
+                .into_iter()
+                .map(|d| d.submission.reference)
+                .collect()
+        }
+
+        pub(crate) fn finish_fixture(&self) {
+            self.inner.state.lock().unwrap().running.clear();
+        }
     }
 
     #[cfg(feature = "full-tests")]

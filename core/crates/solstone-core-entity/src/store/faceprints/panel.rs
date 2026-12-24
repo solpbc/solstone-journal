@@ -21,6 +21,16 @@ pub const PANEL_SIZE: usize = 6;
 /// still-photo faces when meeting evidence has already established the panel.
 pub const MAX_PHOTO_PANEL_SLOTS: usize = 2;
 
+/// Whether the journal principal has a live Glow-verified owner faceprint
+/// matching this archive's encoder, allowing matched `Source::Photo`
+/// candidates to open a `State::Possible` picker without desktop meetings.
+#[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
+pub enum OwnerBootstrap {
+    #[default]
+    MeetingsOnly,
+    GlowVerified,
+}
+
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq, Serialize, Deserialize)]
 pub struct CrossEntity {
     pub contested: bool,
@@ -146,26 +156,32 @@ pub fn centroid(faces: &[&Face]) -> Option<Vec<f32>> {
 
 /// Pure. Inputs retain ingestion order: anchored picks first, then box fallback.
 ///
-/// Meeting evidence (`Source::Anchored` and `Source::Box`) solely governs the
+/// Meeting evidence (`Source::Anchored` and `Source::Box`) governs the
 /// `MIN_LOOKS` (>=3 -> `Possible`) and `SUGGESTED_LOOKS` (>=5 -> `Suggested`)
 /// gates and unconfirmed auto-default selection so photo matches cannot
-/// bootstrap a panel or cause circular centroid drift. Once meeting evidence
-/// establishes a visible panel (`Possible`, `Suggested`, or `Confirmed`),
-/// non-rejected `Source::Photo` matches are admitted as candidate profile-pic
-/// tiles alongside meeting tiles so the owner can confirm them.
+/// bootstrap non-principals, promote any panel to `Suggested`, or cause
+/// circular centroid drift. For the principal alone, `OwnerBootstrap::GlowVerified`
+/// unlocks `State::Possible` (with `default = None`) from non-rejected cropped
+/// `Source::Photo` candidates even when meeting evidence is below `MIN_LOOKS`.
 pub fn panel(
     faces: &[Face],
     state: &FacesState,
     principal: bool,
     owner: Option<&[f32]>,
     cross: Option<CrossEntity>,
+    owner_bootstrap: OwnerBootstrap,
 ) -> Panel {
     let kept = kept_evidence(faces, state, principal, owner);
     let mut distinct = looks(&kept);
     let look_count = distinct.len();
     let cross = cross.unwrap_or_default();
     let photo = state.decision.photo.as_ref();
-    let photo_candidates = eligible_photo_candidates(faces, principal, owner);
+    let glow_unlock = principal && matches!(owner_bootstrap, OwnerBootstrap::GlowVerified);
+    let photo_candidates = if look_count >= MIN_LOOKS || glow_unlock {
+        eligible_photo_candidates(faces, principal, owner)
+    } else {
+        vec![]
+    };
     finish_panel(
         state,
         cross,
@@ -173,11 +189,12 @@ pub fn panel(
         &mut distinct,
         &photo_candidates,
         look_count,
+        glow_unlock,
     )
 }
 
-/// Non-rejected `Source::Photo` faces eligible to appear as candidate profile
-/// pics on an already-established panel, sorted by quality descending.
+/// Non-rejected cropped `Source::Photo` faces eligible to appear as candidate
+/// profile pics on an eligible panel, sorted by quality descending.
 fn eligible_photo_candidates<'a>(
     faces: &'a [Face],
     principal: bool,
@@ -186,7 +203,9 @@ fn eligible_photo_candidates<'a>(
     let rejected: Vec<_> = faces.iter().filter(|f| f.metadata.rejected).collect();
     let mut photos: Vec<_> = faces
         .iter()
-        .filter(|f| !f.metadata.rejected && f.metadata.source == Source::Photo)
+        .filter(|f| {
+            !f.metadata.rejected && f.metadata.source == Source::Photo && f.metadata.crop.is_some()
+        })
         .filter(|f| {
             !rejected
                 .iter()
@@ -249,25 +268,39 @@ fn finish_panel(
     distinct: &mut Vec<&Face>,
     photo_candidates: &[&Face],
     look_count: usize,
+    glow_unlock: bool,
 ) -> Panel {
-    let result_state = if photo.is_some() {
-        State::Confirmed
-    } else if state.decision.dismissed_at.is_some()
-        && !distinct.iter().any(|f| {
+    let photo_bootstrapped = glow_unlock && look_count < MIN_LOOKS;
+    let has_novel_meeting_look = distinct.iter().any(|f| {
+        !state
+            .decision
+            .dismissed_looks
+            .iter()
+            .any(|e| cosine(e, &f.embedding) > LOOK)
+    });
+    let has_novel_photo_look = photo_bootstrapped
+        && photo_candidates.iter().any(|f| {
             !state
                 .decision
                 .dismissed_looks
                 .iter()
                 .any(|e| cosine(e, &f.embedding) > LOOK)
-        })
+        });
+    let result_state = if photo.is_some() {
+        State::Confirmed
+    } else if state.decision.dismissed_at.is_some()
+        && !has_novel_meeting_look
+        && !has_novel_photo_look
     {
         State::Dismissed
-    } else if cross.contested || cross.exclusivity_drop || look_count < MIN_LOOKS {
+    } else if cross.contested || cross.exclusivity_drop {
         State::Hidden
-    } else if look_count < SUGGESTED_LOOKS {
+    } else if look_count >= SUGGESTED_LOOKS {
+        State::Suggested
+    } else if look_count >= MIN_LOOKS || (photo_bootstrapped && !photo_candidates.is_empty()) {
         State::Possible
     } else {
-        State::Suggested
+        State::Hidden
     };
     if matches!(result_state, State::Hidden | State::Dismissed) {
         return Panel {

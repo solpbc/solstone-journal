@@ -1,0 +1,16 @@
+{
+  "description": "Entities view. Provenance suffix when a meeting crop came from the owner's video tile.",
+  "context": "Journal window. Entities view. Owner's own page, meeting crop provenance.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "136fdac48d127d28b21297fd2ff198fc92473e2c8d54fcc63841e02bf7a05717",
+  "max_length": 60,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

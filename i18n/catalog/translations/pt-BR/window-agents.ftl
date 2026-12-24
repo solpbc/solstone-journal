@@ -1890,8 +1890,6 @@ journal.window.backup.copy.action.labels.finishing.task = parando a tarefa…
 
 journal.window.backup.copy.action.labels.pause = pausar backup
 
-journal.window.backup.copy.action.labels.restore = restaurar
-
 journal.window.backup.copy.action.labels.resume = retomar backup
 
 journal.window.backup.copy.action.labels.rotate.key = substituir a chave de recuperação
@@ -2426,19 +2424,11 @@ journal.window.backup.copy.restore.hosted.key.label = sua chave de recuperação
 
 journal.window.backup.copy.restore.hosted.key.reassurance = este diário usa sua chave e nunca a envia para { $slot1 }.
 
-journal.window.backup.copy.restore.hosted.key.required = digite sua chave de recuperação antes de continuar.
-
-journal.window.backup.copy.restore.hosted.lane.intro = digite sua chave de recuperação, entre no portal de serviços e confirme a restauração.
-
-journal.window.backup.copy.restore.hosted.lane.title = restaurar de { $slot1 }
-
 journal.window.backup.copy.restore.hosted.operated.desc = armazenamento operado por { $slot1 }, acessado pelo portal de serviços.
 
 journal.window.backup.copy.restore.hosted.popup.preflight.failed = a janela para entrar não abriu. tente novamente e verifique se o navegador a bloqueou.
 
 journal.window.backup.copy.restore.hosted.primary = entrar para restaurar →
-
-journal.window.backup.copy.restore.hosted.reopen = abrir a janela para entrar de novo
 
 journal.window.backup.copy.restore.hosted.state.b = aguardando você aprovar a restauração no portal de serviços…
 
@@ -2562,8 +2552,6 @@ journal.window.backup.response.backup.refusal.detail.repository.must.start.with.
 
 journal.window.backup.response.backup.refusal.detail.unsupported.backend = tipo de armazenamento não aceito
 
-journal.window.backup.response.backup.refusal.detail.use.the.hosted.restore.prepare.flow = use o fluxo de preparação da restauração hospedada
-
 journal.window.backup.response.backup.refusal.one.of.those.values.couldn.t = não foi possível usar um desses valores.
 
 journal.window.backup.response.backup.refusal.restore.couldn.t.start = não foi possível iniciar a restauração.
@@ -2587,8 +2575,6 @@ journal.window.backup.response.backup.refusal.the.restore.from.encrypted.backup.
 journal.window.backup.response.backup.refusal.the.restore.from.encrypted.backup.didn = a restauração a partir do backup criptografado não terminou.
 
 journal.window.backup.response.backup.refusal.this.journal.already.has.a.hosted = este diário já está vinculado ao backup criptografado, operado por sol pbc.
-
-journal.window.backup.response.backup.refusal.this.journal.must.start.its.hosted = Este diário precisa iniciar primeiro a transferência da restauração hospedada dele.
 
 journal.window.backup.response.destination.result.message.a.backup.there.doesn.t.open = um backup que está lá não abre com a chave deste diário
 
@@ -2852,8 +2838,6 @@ journal.window.backup.status.fact.last.success = última cópia bem-sucedida
 journal.window.backup.status.fact.latest.attempt = última tentativa
 
 journal.window.backup.status.fact.name = backup
-
-journal.window.backup.status.fact.none.reported = nada informado
 
 journal.window.backup.status.fact.off = desativado
 

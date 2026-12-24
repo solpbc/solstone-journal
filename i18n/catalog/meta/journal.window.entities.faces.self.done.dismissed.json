@@ -1,0 +1,16 @@
+{
+  "description": "Entities view. Status message after the owner dismisses profile pic candidates on their own page.",
+  "context": "Journal window. Entities view. Owner's own page, action confirmation status.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "e936341ed01e9db83fefb9c8f395702bc1322e9e61fd0f9d9df59afd872f87ce",
+  "max_length": 120,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

@@ -628,14 +628,14 @@ impl TruthObservationSeam for LocalTruthSeam {
         let shared = Arc::clone(&self.shared);
         let config = self.config.clone();
         let follow = self.follow.clone();
-        let standby = self.standby_handle.clone();
+        let standby = self.standby.as_ref().map(|_| self.standby_handle.clone());
         let fence = fence.clone();
         let worker = thread::spawn(move || {
             let outcome = observe_truth_with_mlx_and_standby(
                 &shared,
                 &config,
                 follow.as_deref(),
-                Some(&standby),
+                standby.as_ref(),
                 || mlx_candidate::inspect_present_default(&config.journal_path),
             );
             shared.record_truth_result(&fence, outcome);
@@ -775,7 +775,7 @@ fn observe_truth_with_mlx(
     observe_truth_with_mlx_and_standby(shared, config, follow, None, inspect_mlx)
 }
 
-fn observe_truth_with_mlx_and_standby(
+pub(super) fn observe_truth_with_mlx_and_standby(
     shared: &LocalRuntimeShared,
     config: &LocalTruthConfig,
     follow: Option<&LocalFollow>,
@@ -788,7 +788,8 @@ fn observe_truth_with_mlx_and_standby(
         && !matches!(config.platform, LocalHost::Android | LocalHost::Ios)
     {
         let mut reason = standby.and_then(|handle| handle.reason());
-        if reason.is_none()
+        // A wired controller alone can tell when reservations have drained.
+        if standby.is_none()
             && let Ok(read) =
                 solstone_core_journal_config::read_journal_config(&config.journal_path)
             && let Some(journal_config) = read.config

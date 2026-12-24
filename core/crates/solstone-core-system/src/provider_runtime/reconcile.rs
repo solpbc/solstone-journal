@@ -52,6 +52,14 @@ struct SubmissionSeams<'a> {
     gate: Option<&'a mut ProviderStartupGate>,
 }
 
+fn in_local_standby(state: &ProviderRuntimeState) -> bool {
+    state.latest_phase == RuntimePhase::NotDesired
+        && state
+            .latest_reason_code
+            .as_ref()
+            .is_some_and(|code| super::model::is_local_standby_reason(code.as_str()))
+}
+
 impl ProviderRuntimeCoordinator {
     #[allow(clippy::too_many_arguments)]
     pub fn observe_process_exit(
@@ -378,9 +386,11 @@ impl ProviderRuntimeCoordinator {
                 provider: state.provider,
             });
             state.next_truth_at = now.monotonic_seconds;
-            state.latest_reason_code =
-                Some(super::model::ReasonCode::known("stale-result-ignored"));
-            self.persist(state, store);
+            if !in_local_standby(state) {
+                state.latest_reason_code =
+                    Some(super::model::ReasonCode::known("stale-result-ignored"));
+                self.persist(state, store);
+            }
             return;
         }
         if result.provider != state.provider {
@@ -663,6 +673,13 @@ impl ProviderRuntimeCoordinator {
         match result.status {
             StopCleanupStatus::Stopped => {
                 if let Some(request) = state.pending_stop_request.take() {
+                    let stopped_current = state.provider == super::model::ProviderName::Local
+                        && !state.shutdown_requested
+                        && request.reason_code.as_str() == "intent-removed"
+                        && processes.contains(&request.managed)
+                        && request.managed.fence.as_ref().is_some_and(|fence| {
+                            self.fence_matches(state, fence, state.retry.attempt_count)
+                        });
                     processes.retain(|process| process != &request.managed);
                     if !request.orphaned_start_outcome {
                         state.latest_phase = request.target_phase;
@@ -670,6 +687,12 @@ impl ProviderRuntimeCoordinator {
                             && request.target_reason_code.as_ref().is_some_and(|code| {
                                 super::model::is_local_standby_reason(code.as_str())
                             });
+                        if preserve_standby && stopped_current {
+                            // Retire the old child's fence before reusing attempt numbers.
+                            state.generation += 1;
+                            reset_retry(state);
+                            state.ready_since_monotonic = None;
+                        }
                         state.latest_reason_code = if preserve_standby {
                             request.target_reason_code.clone()
                         } else {
@@ -918,11 +941,7 @@ impl ProviderRuntimeCoordinator {
             return;
         }
         state.next_truth_at = now.monotonic_seconds + PROVIDER_TRUTH_OBSERVATION_INTERVAL_SECONDS;
-        let in_standby = state.latest_phase == RuntimePhase::NotDesired
-            && state
-                .latest_reason_code
-                .as_ref()
-                .is_some_and(|code| super::model::is_local_standby_reason(code.as_str()));
+        let in_standby = in_local_standby(state);
         let phase_changed =
             !phase_in(&PROVIDER_TRUTH_PRESERVED_PHASES, state.latest_phase) && !in_standby;
         if phase_changed {
@@ -2683,6 +2702,225 @@ mod tests {
             state.latest_reason_code.as_ref().map(ReasonCode::as_str),
             Some("stale-result-ignored")
         );
+    }
+
+    #[cfg(feature = "full-tests")]
+    #[test]
+    fn policy_truth_waits_for_reserved_work_before_stopping() {
+        use crate::processing::ProcessingHoldReason;
+        use crate::provider_runtime::{
+            launch::*,
+            local_standby::{LocalIdleStandby, LocalStandbyHandle, tests::test_queue},
+            store::{LocalRuntimeShared, SystemRuntimeClock},
+        };
+        for hold in [
+            ProcessingHoldReason::DeferredWindowClosed,
+            ProcessingHoldReason::PausedOnBattery,
+        ] {
+            let dir = tempfile::tempdir().unwrap();
+            let journal = dir.path();
+            std::fs::create_dir(journal.join("config")).unwrap();
+            std::fs::write(journal.join("config/journal.json"),r#"{"providers":{"active":{"provider":"local"}},"processing":{"mode":"deferred","gate":{"time_window":{"enabled":false},"display_powersave":{"enabled":false}}}}"#).unwrap();
+            let queue = test_queue(journal);
+            let handle = LocalStandbyHandle::default();
+            let standby = LocalIdleStandby::new(
+                journal.into(),
+                queue.clone(),
+                std::sync::Arc::new(SystemRuntimeClock::default()),
+                handle.clone(),
+            );
+            let shared = LocalRuntimeShared::default();
+            let config = LocalTruthConfig {
+                journal_path: journal.into(),
+                platform: LocalHost::Darwin,
+                arch: "aarch64",
+                nvidia_probe: None,
+                vulkan: crate::vulkan_observe::VulkanObservation {
+                    devices: vec![],
+                    succeeded: true,
+                },
+                windows_package: None,
+            };
+            let observe = |controller| {
+                observe_truth_with_mlx_and_standby(
+                    &shared,
+                    &config,
+                    None,
+                    controller,
+                    || serde_json::json!({"ready":true,"artifacts":{"binary_path":"fixture","model_path":"model"},"target":{"target_fingerprint_sha256":"target"}}),
+                )
+            };
+            let initial = observe(None);
+            assert_eq!(initial.phase, RuntimePhase::NotDesired);
+            let coordinator = ProviderRuntimeCoordinator::with_incarnation("test");
+            let mut state = state_for(ProviderName::Local);
+            state.desired_fingerprint = initial.desired_fingerprint;
+            state.latest_phase = RuntimePhase::Ready;
+            state.next_probe_at = f64::INFINITY;
+            let mut process = managed("local");
+            process.fence = Some(coordinator.fence(&state, 0));
+            let mut processes = vec![process];
+            let workers = RecordingWorkers::default();
+            let mut store = InMemoryRuntimeStore::default();
+            let mut tick = |state: &mut ProviderRuntimeState, observation| {
+                state.next_truth_at = f64::INFINITY;
+                if let Some(result) = observation {
+                    state.truth = Some(InFlight {
+                        fence: coordinator.fence(state, state.retry.attempt_count),
+                        result: Some(result),
+                    });
+                }
+                reconcile_recorded(
+                    &coordinator,
+                    1.0,
+                    state,
+                    &mut processes,
+                    &workers,
+                    &mut store,
+                );
+            };
+            let job = &["journal", "think", "--day", "20260101"][..];
+            assert_eq!(
+                queue.reserve_fixture(true, false, &[("running", job)]),
+                ["running"]
+            );
+            assert!(!standby.advance_with_inputs(&mut state, 0., true, true, Some(hold)));
+            tick(&mut state, Some(observe(Some(&handle))));
+            assert!(
+                state.stop_cleanup.is_none() && state.pending_stop_request.is_none(),
+                "stopped before drain"
+            );
+            assert!(
+                queue
+                    .reserve_fixture(true, false, &[("next", job)])
+                    .is_empty()
+            );
+            queue.finish_fixture();
+            assert!(standby.advance_with_inputs(&mut state, 1., true, true, Some(hold)));
+            let pending = observe(Some(&handle));
+            state.truth = Some(InFlight {
+                fence: coordinator.fence(&state, state.retry.attempt_count),
+                result: None,
+            });
+            assert!(!standby.advance_with_inputs(&mut state, 1.1, true, true, None));
+            assert!(queue.reserve_fixture(true, false, &[]).is_empty());
+            tick(&mut state, Some(pending));
+            assert!(!standby.advance_with_inputs(&mut state, 1.2, true, true, None));
+            assert!(queue.reserve_fixture(true, false, &[]).is_empty());
+            state.stop_cleanup.as_mut().unwrap().result = Some(stop(StopCleanupStatus::Stopped));
+            tick(&mut state, None);
+            assert_eq!(state.latest_phase, RuntimePhase::NotDesired);
+            assert!(standby.advance_with_inputs(&mut state, 2., true, true, None));
+            tick(&mut state, Some(observe(Some(&handle))));
+            state.start.as_mut().unwrap().result = Some(ready_launch("local"));
+            tick(&mut state, None);
+            standby.advance_with_inputs(&mut state, 3., true, true, None);
+            assert_eq!(queue.reserve_fixture(true, false, &[]), ["next"]);
+            queue.finish_fixture();
+        }
+    }
+
+    #[test]
+    fn clean_standby_cycles_preserve_launch_budget_and_reject_late_results() {
+        let coordinator = ProviderRuntimeCoordinator::with_incarnation("test");
+        let workers = RecordingWorkers::default();
+        let mut store = InMemoryRuntimeStore::default();
+        let mut state = state_for(ProviderName::Local);
+        state.next_truth_at = f64::INFINITY;
+        state.next_probe_at = f64::INFINITY;
+        let mut processes = vec![];
+        let mut launches = vec![];
+        let mut tick = |state: &mut ProviderRuntimeState, processes: &mut Vec<ManagedProcess>| {
+            reconcile_recorded(&coordinator, 1.0, state, processes, &workers, &mut store);
+        };
+        for cycle in 0..8 {
+            state.truth = Some(InFlight {
+                fence: coordinator.fence(&state, state.retry.attempt_count),
+                result: Some(selection_observation(
+                    RuntimePhase::Starting,
+                    "launch-requested",
+                    true,
+                )),
+            });
+            tick(&mut state, &mut processes);
+            let start = state
+                .start
+                .as_mut()
+                .unwrap_or_else(|| panic!("could not wake on cycle {cycle}"));
+            assert!(!launches.contains(&start.fence));
+            launches.push(start.fence.clone());
+            start.result = Some(ready_launch("local"));
+            tick(&mut state, &mut processes);
+            assert_eq!(state.latest_phase, RuntimePhase::Ready);
+            let fence = processes[0].fence.clone().unwrap();
+            assert!(coordinator.fence_matches(&state, &fence, state.retry.attempt_count));
+            let mut observation = truth(
+                ProviderName::Local,
+                RuntimePhase::NotDesired,
+                Some("desired-a"),
+                Some("idle-unloaded"),
+            );
+            observation.has_plan = false;
+            state.truth = Some(InFlight {
+                fence: fence.clone(),
+                result: Some(observation),
+            });
+            tick(&mut state, &mut processes);
+            state.stop_cleanup.as_mut().unwrap().result = Some(stop(StopCleanupStatus::Stopped));
+            tick(&mut state, &mut processes);
+            assert!(processes.is_empty());
+            assert_eq!(state.latest_phase, RuntimePhase::NotDesired);
+        }
+        let old = launches.pop().unwrap();
+        state.probe = Some(InFlight {
+            fence: old.clone(),
+            result: Some(probe(ProbeStatus::Ready)),
+        });
+        state.truth = Some(InFlight {
+            fence: old,
+            result: Some(selection_observation(
+                RuntimePhase::Starting,
+                "launch-requested",
+                true,
+            )),
+        });
+        tick(&mut state, &mut processes);
+        assert_eq!(state.latest_phase, RuntimePhase::NotDesired);
+        assert_eq!(state.latest_reason_code.unwrap().as_str(), "idle-unloaded");
+    }
+
+    #[test]
+    fn failing_local_starts_still_exhaust_the_launch_budget() {
+        let coordinator = ProviderRuntimeCoordinator::with_incarnation("test");
+        let mut state = state_for(ProviderName::Local);
+        state.latest_phase = RuntimePhase::Starting;
+        state.next_truth_at = f64::INFINITY;
+        let mut store = InMemoryRuntimeStore::default();
+        let mut processes = vec![];
+        for attempt in 0..=PROVIDER_RETRY_SCHEDULE_SECONDS.len() {
+            reconcile_recorded(
+                &coordinator,
+                1000.0 * attempt as f64,
+                &mut state,
+                &mut processes,
+                &RecordingWorkers::default(),
+                &mut store,
+            );
+            if attempt < PROVIDER_RETRY_SCHEDULE_SECONDS.len() {
+                state.start.as_mut().unwrap().result =
+                    Some(launch(LaunchOutcomeStatus::LaunchFailed));
+                reconcile_recorded(
+                    &coordinator,
+                    1000.0 * attempt as f64,
+                    &mut state,
+                    &mut processes,
+                    &RecordingWorkers::default(),
+                    &mut store,
+                );
+            }
+        }
+        assert_eq!(state.latest_phase, RuntimePhase::Failed);
+        assert!(state.start.is_none());
     }
 
     #[test]

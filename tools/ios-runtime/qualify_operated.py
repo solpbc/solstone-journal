@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 # SPDX-License-Identifier: AGPL-3.0-only
 # Copyright (c) 2026 sol pbc
-"""Qualify operated encrypted backup and restore through the app's normal backup routes.
+"""Qualify operated encrypted backup through the app's normal backup routes.
 
 The owner approves each services portal link out of band, through the ordinary
 consent page. This driver writes each link to its private output directory and
@@ -14,7 +14,7 @@ from pathlib import Path
 import time
 
 from qualify_backup import ROUTE, TERMINAL, last_backup, owner, owner_raw, wait_backup
-from qualify_serving import Phone, RECORDS, body_for, native, provenance, reconcile, record_uri
+from qualify_serving import Phone, RECORDS, body_for, provenance
 
 
 def init_journal(phone, name):
@@ -23,13 +23,13 @@ def init_journal(phone, name):
     owner(phone, 'POST', '/init/finalize', {'name': name, 'timezone': 'America/Denver'})
 
 
-def publish_portal(args, name, url, **context):
+def publish_portal(args, name, url):
     assert isinstance(url, str) and url.startswith('https://'), url
     path = args.output / 'private' / f'portal-{name}.url'
     descriptor = os.open(path, os.O_WRONLY | os.O_CREAT | os.O_EXCL, 0o600)
     with os.fdopen(descriptor, 'w') as stream:
         stream.write(url)
-    print(json.dumps({'portal_ready': str(path), **context}), flush=True)
+    print(json.dumps({'portal_ready': str(path)}), flush=True)
 
 
 def settle(phone, kinds, seconds):
@@ -47,41 +47,6 @@ def settle(phone, kinds, seconds):
         time.sleep(3)
 
 
-def restore_phase(args, phone, check, source_identity, expected):
-    """O4: restore the operated backup into a separate fresh journal on the same phone."""
-    phone.control('serve-stop')
-    args.suite = args.restore_suite
-    phone.launch()
-    init_journal(phone, 'Synthetic iOS operated restore')
-    fresh_identity = owner(phone, 'GET', '/app/network/api/identity')
-    absent = owner_raw(phone, 'GET', record_uri('operatedoriginal'))
-    assert absent[0] == 404, absent
-    recovery = (args.output / 'private' / 'recovery-key').read_text()
-    prepared = owner(phone, 'POST', ROUTE + '/restore-hosted/prepare')
-    capability = prepared['capability']
-    keyed = owner(phone, 'POST', ROUTE + '/restore-hosted/key', {'capability': capability, 'recovery_key': recovery})
-    publish_portal(args, 'restore', keyed['portal_url'], select=source_identity['instance_id'])
-    owner(phone, 'POST', ROUTE + '/restore-hosted/arm', {'capability': capability})
-    owner(phone, 'POST', ROUTE + '/restore-hosted/activate', {'capability': capability})
-    restored, seen = settle(phone, ('restore_hosted', 'restore'), args.consent_seconds + 1800)
-    status = owner(phone, 'GET', ROUTE + '/status')
-    check('O4_restore', {'operation': restored, 'phases': seen, 'last_restore': status.get('last_restore'),
-                         'fresh_identity': fresh_identity['instance_id'], 'hosted': status.get('hosted')})
-    assert restored.get('phase') == 'done', restored
-    assert (status.get('last_restore') or {}).get('status') == 'ok', status.get('last_restore')
-    for anchor, body_value in expected.items():
-        reconcile(owner(phone, 'GET', record_uri(anchor)), body_value)
-    restored_identity = owner(phone, 'GET', '/app/network/api/identity')
-    phone.launch()
-    relaunched = owner(phone, 'GET', '/app/network/api/identity')
-    reconcile(owner(phone, 'GET', record_uri('operatedchanged')), expected['operatedchanged'])
-    check('O4_restored', {'source_identity': source_identity['instance_id'],
-                          'restored_identity': restored_identity['instance_id'],
-                          'relaunched_identity': relaunched['instance_id']})
-    assert restored_identity['instance_id'] == source_identity['instance_id'], (restored_identity, source_identity)
-    assert relaunched == restored_identity
-
-
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--device', required=True)
@@ -89,7 +54,6 @@ def main():
     parser.add_argument('--port', type=int, default=37657)
     parser.add_argument('--suite', required=True, help='Fresh synthetic journal namespace')
     parser.add_argument('--client', type=Path, required=True)
-    parser.add_argument('--restore-suite', help='Fresh second journal for the separate restore phase')
     parser.add_argument('--consent-seconds', type=int, default=1800)
     parser.add_argument('--output', type=Path, required=True)
     args = parser.parse_args()
@@ -152,9 +116,8 @@ def main():
         check('O3_relaunch', {'relaunched': relaunched})
         assert relaunched.get('status') == 'ok', relaunched
 
-        if args.restore_suite:
-            restore_phase(args, phone, check, identity,
-                          {'operatedoriginal': original_body, 'operatedchanged': changed_body})
+        # No restore step: iPhone has refused to restore a hosted backup since 6ac48b4746,
+        # because its restic can't list a repository without writing a lock.
         results['passed'] = True
     except BaseException as error:
         results['passed'] = False

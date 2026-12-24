@@ -6,7 +6,7 @@
 //!
 //! Whole-journal restore is offered only during setup (unbound journal) or while paused
 //! retrying a pending hosted recovery (`recovery == "pending"`, `source.kind == "hosted"`).
-//! Already-set-up journals are refused non-zero without invoking `/app/backup/restore-hosted*`.
+//! Already-set-up journals are refused non-zero without starting a restore.
 
 use std::io::{self, BufRead, IsTerminal, Read, Write};
 use std::path::PathBuf;

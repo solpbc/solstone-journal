@@ -242,24 +242,6 @@ journal.window.health.history.caught.up.since = el historial está al día con t
 
 journal.window.health.history.cost.consent = completar { $recordings } segmentos anteriores, { $day_outputs } resultados diarios y { $activities } actividades usa el modelo que elegiste. tu proveedor podría cobrarte por ello. el trabajo de hoy tiene prioridad.
 
-journal.window.health.history.counts = { $recording_quantity ->
-    [one] { $recordings } segmento y { $output_quantity ->
-    [one] { $outputs } resultado diario restante (sin elementos apartados ni importaciones)
-    [many] { $outputs } resultados diarios restantes (sin elementos apartados ni importaciones)
-   *[other] { $outputs } resultados diarios restantes (sin elementos apartados ni importaciones)
-}
-    [many] { $recordings } segmentos y { $output_quantity ->
-    [one] { $outputs } resultado diario restante (sin elementos apartados ni importaciones)
-    [many] { $outputs } resultados diarios restantes (sin elementos apartados ni importaciones)
-   *[other] { $outputs } resultados diarios restantes (sin elementos apartados ni importaciones)
-}
-   *[other] { $recordings } segmentos y { $output_quantity ->
-    [one] { $outputs } resultado diario restante (sin elementos apartados ni importaciones)
-    [many] { $outputs } resultados diarios restantes (sin elementos apartados ni importaciones)
-   *[other] { $outputs } resultados diarios restantes (sin elementos apartados ni importaciones)
-}
-}
-
 
 journal.window.health.history.rate.hourly = aproximadamente { $rate } por hora
 
@@ -356,56 +338,6 @@ journal.window.health.schedule.summary.next =
         [one] { $count } programado · siguiente { $when }
         [many] { $count } programados · siguiente { $when }
        *[other] { $count } programados · siguiente { $when }
-    }
-
-journal.window.health.search.last.check.elapsed =
-    { $hour_quantity ->
-        [one] última revisión de búsqueda hace { $hours } hora: { $updated_quantity ->
-        [one] { $updated } actualizado
-        [many] { $updated } actualizados
-       *[other] { $updated } actualizados
-    }, { $removed_quantity ->
-        [one] { $removed } quitado
-        [many] { $removed } quitados
-       *[other] { $removed } quitados
-    }
-        [many] última revisión de búsqueda hace { $hours } horas: { $updated_quantity ->
-        [one] { $updated } actualizado
-        [many] { $updated } actualizados
-       *[other] { $updated } actualizados
-    }, { $removed_quantity ->
-        [one] { $removed } quitado
-        [many] { $removed } quitados
-       *[other] { $removed } quitados
-    }
-       *[other] última revisión de búsqueda hace { $hours } horas: { $updated_quantity ->
-        [one] { $updated } actualizado
-        [many] { $updated } actualizados
-       *[other] { $updated } actualizados
-    }, { $removed_quantity ->
-        [one] { $removed } quitado
-        [many] { $removed } quitados
-       *[other] { $removed } quitados
-    }
-    }
-
-journal.window.health.search.last.check.recent =
-    { $updated_quantity ->
-        [one] última revisión de búsqueda hace menos de una hora: { $updated } actualizado, { $removed_quantity ->
-        [one] { $removed } quitado
-        [many] { $removed } quitados
-       *[other] { $removed } quitados
-    }
-        [many] última revisión de búsqueda hace menos de una hora: { $updated } actualizados, { $removed_quantity ->
-        [one] { $removed } quitado
-        [many] { $removed } quitados
-       *[other] { $removed } quitados
-    }
-       *[other] última revisión de búsqueda hace menos de una hora: { $updated } actualizados, { $removed_quantity ->
-        [one] { $removed } quitado
-        [many] { $removed } quitados
-       *[other] { $removed } quitados
-    }
     }
 
 journal.window.health.search.queued =

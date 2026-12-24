@@ -15385,11 +15385,16 @@ async function saveLocalAccess(open, button = null) {
     noButton.removeAttribute('aria-disabled');
     if (result.state === 'dropped') return;
     const saved = result.state === 'saved';
+    // Only a closed gate answers like this. It closed by this very change if the
+    // answer to its first copy was lost, and the page's access went with it.
+    const closed = result.error?.reasonCode === 'local_access_closed';
     // The reply names the state, or the read did: never assumed from an answer
     // that says neither.
-    const state = saved && typeof result.value?.open === 'boolean' ? result.value : read;
+    const state = closed ? { ...localAccess, open: false }
+      : saved && typeof result.value?.open === 'boolean' ? result.value : read;
     renderLocalAccess(state || (saved ? { ...localAccess, open } : localAccess));
-    if (!saved) said.textContent = settingsUnsaved(result, window.JournalI18n.render('journal.window.settings.visible.text.your.choice.could.not.be.saved'));
+    if (closed) said.textContent = window.JournalI18n.render('journal.window.settings.visible.text.local.access.is.closed');
+    else if (!saved) said.textContent = settingsUnsaved(result, window.JournalI18n.render('journal.window.settings.visible.text.your.choice.could.not.be.saved'));
     else if (open) said.textContent = window.JournalI18n.render('journal.window.settings.visible.text.local.access.is.open');
     else said.textContent = window.JournalI18n.render('journal.window.settings.visible.text.local.access.is.closed');
     if (!saved) tellIfLeft(said, said.textContent, result);

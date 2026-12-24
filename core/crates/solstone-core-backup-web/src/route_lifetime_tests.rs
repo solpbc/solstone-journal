@@ -1323,10 +1323,8 @@ async fn status_shows_pending_revocation_without_secrets_and_reveal_shows_candid
 
 #[tokio::test]
 async fn pending_restore_public_routes_and_late_handoff_preserve_configuration_and_binding() {
-    use axum::body::{Body, to_bytes};
-    use axum::http::Request;
+    use axum::body::to_bytes;
     use solstone_core_backup_runtime::restore::RESTORE_REASON_RECOVERY_KEY_REVOCATION_PENDING;
-    use tower::ServiceExt;
     struct NoRestoreIo(std::sync::atomic::AtomicUsize);
     impl solstone_core_backup_runtime::ToolRunner for NoRestoreIo {
         fn run(
@@ -1385,56 +1383,53 @@ async fn pending_restore_public_routes_and_late_handoff_preserve_configuration_a
             deps.runner = io.clone();
             deps.http = io.clone();
             deps.executable = root.path().join("missing/bin/solstone");
-            for route in [
-                "restore",
-                "restore-hosted",
-                "restore-hosted/prepare",
-                "restore-hosted/key",
-                "restore-hosted/arm",
-                "restore-hosted/activate",
+            for (op, reason, detail) in [
+                ("start", "restore_failed", "journal_already_set_up"),
+                ("hosted/prepare", "restore_failed", "journal_already_set_up"),
+                (
+                    "hosted/key",
+                    RESTORE_REASON_RECOVERY_KEY_REVOCATION_PENDING,
+                    "",
+                ),
+                (
+                    "hosted/arm",
+                    RESTORE_REASON_RECOVERY_KEY_REVOCATION_PENDING,
+                    "",
+                ),
+                (
+                    "hosted/activate",
+                    RESTORE_REASON_RECOVERY_KEY_REVOCATION_PENDING,
+                    "",
+                ),
             ] {
-                let response = crate::routes_with_deps(deps.clone())
-                    .oneshot(
-                        Request::post(format!("/app/backup/{route}"))
-                            .body(Body::empty())
-                            .unwrap(),
-                    )
-                    .await
-                    .unwrap();
-                assert_eq!(
-                    response.status(),
-                    axum::http::StatusCode::CONFLICT,
-                    "{route}"
-                );
+                let request = serde_json::json!({
+                    "recovery_key": crate::test_support::RECOVERY_KEY,
+                    "repository": "s3:bucket",
+                    "backend": "s3",
+                    "credentials": {
+                        "access_key_id": "fixture-id",
+                        "secret_access_key": "fixture-credential"
+                    },
+                    "snapshot_id": "snapshot",
+                    "subtree": "/original",
+                });
+                let response = crate::init_restore::api(
+                    deps.clone(),
+                    op.into(),
+                    serde_json::to_vec(&request).unwrap().into(),
+                    Box::new(|| panic!("a refused restore paused the journal")),
+                )
+                .await;
+                assert_eq!(response.status(), axum::http::StatusCode::CONFLICT, "{op}");
                 let body: serde_json::Value =
                     serde_json::from_slice(&to_bytes(response.into_body(), 65536).await.unwrap())
                         .unwrap();
-                assert_eq!(
-                    body["reason_code"], RESTORE_REASON_RECOVERY_KEY_REVOCATION_PENDING,
-                    "{route}"
-                );
-                assert_eq!(std::fs::read(&path).unwrap(), before, "{route}");
-                assert_eq!(
-                    std::fs::read(&binding_path).ok(),
-                    original_binding,
-                    "{route}"
-                );
+                assert_eq!(body["reason_code"], reason, "{op}");
+                assert_eq!(body["detail"], detail, "{op}");
+                assert_eq!(std::fs::read(&path).unwrap(), before, "{op}");
+                assert_eq!(std::fs::read(&binding_path).ok(), original_binding, "{op}");
                 assert!(deps.restore_prepare.lock().unwrap().is_none());
             }
-            let terminal = crate::bound_restore_hosted_inner(
-                &deps,
-                crate::test_support::hosted_binding(),
-                crate::test_support::RECOVERY_KEY,
-            );
-            assert_eq!(
-                terminal.reason_code.as_deref(),
-                Some(RESTORE_REASON_RECOVERY_KEY_REVOCATION_PENDING)
-            );
-            let terminal = crate::publish_restore_error(&deps, "restic_unavailable");
-            assert_eq!(
-                terminal.reason_code.as_deref(),
-                Some(RESTORE_REASON_RECOVERY_KEY_REVOCATION_PENDING)
-            );
             let terminal = crate::consume_hosted(
                 &deps,
                 "restore_hosted".into(),
