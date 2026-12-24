@@ -11,7 +11,7 @@ const fs = require('fs');
 const path = require('path');
 const vm = require('vm');
 const { Node } = require('./entities_faces_dom.js');
-const { settleChangeAlone, followChangeAlone } = require('./entities_contract_dom.js');
+const { settleChangeAlone, followChangeAlone, chosenSource } = require('./entities_contract_dom.js');
 
 module.exports = async function (manifestDir) {
   let cases = 0;
@@ -25,6 +25,7 @@ module.exports = async function (manifestDir) {
   let answer = async () => shown;
   const calls = [];
   const context = {
+    URLSearchParams,
     document: doc,
     console: { error() {} },
     JournalFormat: { dayFull: (day) => `day<${day}>` },
@@ -41,6 +42,7 @@ module.exports = async function (manifestDir) {
   context.settleChange = settleChangeAlone(context.apiJson);
   Node.prototype.focus ||= function focus() {};
   journalContext(context);
+  vm.runInContext(chosenSource(workspace), context);
   vm.runInContext(workspace.slice(workspace.indexOf('// A recording\'s key'), workspace.indexOf('function activeObservationGridDays(')), context);
   const theo = { id: 'theo', type: 'Person' };
   const load = (entity) => context.loadLinkedinConnection(entity, box.id);
@@ -53,7 +55,7 @@ module.exports = async function (manifestDir) {
   check(link.href === '/app/memories/20230105?stream=import.linkedin#120000_299', 'the line opens where it came from');
 
   const asked = calls.length;
-  for (const entity of [null, { id: 'x', type: 'Project' }, { ...theo, is_principal: true }, { ...theo, blocked: true }]) await load(entity);
+  for (const entity of [null, { ...theo, entity_id: null }, { id: 'x', type: 'Project' }, { ...theo, is_principal: true }, { ...theo, blocked: true }]) await load(entity);
   check(calls.length === asked && box.hidden && box.children.length === 0, 'nobody else is asked about, and the last person\'s line goes');
 
   let release;

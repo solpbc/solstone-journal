@@ -6,7 +6,7 @@ const fs = require('fs');
 const path = require('path');
 const vm = require('vm');
 const { journalContext, runWithJournalCatalog, readCopyTable } = require('./journal_catalog_dom.js');
-const { settleChangeAlone, followChangeAlone } = require('./entities_contract_dom.js');
+const { settleChangeAlone, followChangeAlone, chosenSource } = require('./entities_contract_dom.js');
 const { webcrypto } = require('crypto');
 
 let cases = 0;
@@ -375,12 +375,11 @@ function firstReadsSource(workspace) {
 // showing: what a notice's button reaches while entities is the view on the page.
 function noticesSource(workspace) {
   const start = workspace.indexOf('// Reads what is there right before a change goes');
-  const record = workspace.indexOf('  function journalEntityUrl(');
   const end = workspace.indexOf('// END ENTITIES NOTICES', start);
   if (start === -1 || end < start) throw new Error('the notices are marked');
   return `
     const ENTITIES_PATH = '/app/entities/';
-    ${workspace.slice(record, workspace.indexOf('\n  }\n', record) + 4)}
+    ${chosenSource(workspace)}
     function entitiesHere() { return true; }
     ${workspace.slice(start, end)}
   `;
@@ -725,7 +724,8 @@ async function entityDeleteCases(workspace) {
       check(h.log.toList === 0, `${reason} stays on the pane`);
       return h.log.receipts.at(-1);
     };
-    for (const reason of ['record_damaged', 'principal']) {
+    check(C.refused.changed === 'this changed since the page loaded. refresh the page.', 'one that is no longer who the page showed has its own words');
+    for (const reason of ['record_damaged', 'principal', 'changed']) {
       const receipt = await refusedWith(reason, false);
       check(receipt.title === C.receipt.moveRefused.title && receipt.message === C.refused[reason], `a refused move keyed ${reason}`);
       check(!JSON.stringify(receipt).includes('SERVER WORDS'), 'no server reason reaches the owner');
@@ -825,12 +825,12 @@ async function entityDeleteCases(workspace) {
     const api = h.context.api;
     const C = api.ENTITY_DELETE_COPY;
     const byId = (id) => h.doc.getElementById(id);
-    const items = ['a', 'b', 'c', 'd', 'e', 'f', 'g'].map((id) => ent(id));
+    const items = ['a', 'b', 'c', 'd', 'e', 'f', 'g'].map((id) => ent(id, { entity_id: `id-${id}` }));
     api.setSummary(summary(items, 7));
     api.renderJournalEntities();
     byId('journal-select-btn').onclick();
     // One picked on another page earlier.
-    api.entityPick.items.set('far', { id: 'far', name: 'Far', type: 'person' });
+    api.entityPick.items.set('far', { id: 'far', entity_id: 'id-far', name: 'Far', type: 'person' });
     byId('journal-pick-all').onchange();
     byId('journal-pick-delete').onclick();
     const body = byId('entityDeleteModalBody');
@@ -842,18 +842,20 @@ async function entityDeleteCases(workspace) {
     check(JSON.stringify(bodyKeys(body).slice(1, 3)) === JSON.stringify([C.erase.reachMany, C.erase.ownMany]), 'the set erase step');
     byId('entityDeleteModalBack').fire('click');
     h.answers['POST /app/entities/api/journal/delete'] = { body: {
-      done: ['a', 'b', 'c', 'd'].map((id) => ({ id, trash: { id: `T-${id}`, erase_at: '2099-11-17T00:00:00Z' } })),
-      failed: [{ id: 'e', reason: 'busy' }, { id: 'f', reason: 'record_damaged' }, { id: 'g', reason: 'gone' }, { id: 'far', reason: 'weird' }],
+      done: ['a', 'b', 'c', 'd'].map((id) => ({ id: `id-${id}`, folder: id, trash: { id: `T-${id}`, erase_at: '2099-11-17T00:00:00Z' } })),
+      failed: [['e', 'busy'], ['f', 'changed'], ['g', 'gone'], ['far', 'weird']].map(([folder, reason]) => ({ id: `id-${folder}`, folder, reason })),
     } };
     api.setNext(summary([ent('e'), ent('f')], 2));
     byId('entityDeleteModalConfirm').fire('click');
     await flush();
     const post = h.log.fetches.find((f) => f.url === '/app/entities/api/journal/delete');
-    check(post.body.ids.length === 8 && post.body.erase === undefined, 'a set move posts its ids');
+    const folders = ['far', 'a', 'b', 'c', 'd', 'e', 'f', 'g'];
+    check(JSON.stringify(post.body) === JSON.stringify({ ids: folders.map((folder) => `id-${folder}`), folders }),
+      'a set move posts the id of each, with the folder the list showed it in');
     check(api.entityPick.on === true && JSON.stringify([...api.entityPick.items.keys()].sort()) === JSON.stringify(['e', 'f', 'far']),
       'only the refused still in the journal stay picked; the gone one is dropped');
     const rows = byId('journal-entity-cards-content').children;
-    check(rows[0].querySelector('.journal-row-note').textContent === C.notes.busy && rows[1].querySelector('.journal-row-note').textContent === C.notes.record_damaged,
+    check(rows[0].querySelector('.journal-row-note').textContent === C.notes.busy && rows[1].querySelector('.journal-row-note').textContent === 'this changed since the page loaded. refresh the page.',
       'each refused row carries its own note');
     check(api.entityPick.notes.get('far') && byId('journal-pick-count').textContent === C.selected({ n: 3 }), 'one picked elsewhere stays picked, counted');
     const receipt = h.log.receipts.at(-1);
@@ -868,20 +870,24 @@ async function entityDeleteCases(workspace) {
     const C = api.ENTITY_DELETE_COPY;
     const ids = ['a', 'b'];
     const there = () => true;
-    const all = api.entitySetOutcome(false, ids, { done: ids.map((id) => ({ id, trash: { id: `T-${id}`, erase_at: '2099-11-17T00:00:00Z' } })), failed: [] }, there);
+    const all = api.entitySetOutcome(false, ids, { done: ids.map((id) => ({ folder: id, trash: { id: `T-${id}`, erase_at: '2099-11-17T00:00:00Z' } })), failed: [] }, there);
     check(all.receipt === C.set.moved && all.settled === true && all.keep.length === 0 && all.moved.length === 2, 'all moved: settled, select mode ends');
-    const gone = api.entitySetOutcome(false, ids, { done: [], failed: [{ id: 'a', reason: 'gone' }, { id: 'b', reason: 'gone' }] }, there);
+    const gone = api.entitySetOutcome(false, ids, { done: [], failed: [{ folder: 'a', reason: 'gone' }, { folder: 'b', reason: 'gone' }] }, there);
     check(gone.receipt === C.set.noneMoved && gone.message === C.set.noneGoneMessage(2) && gone.keep.length === 0, 'refused because gone: nothing kept, no note');
     const unanswered = api.entitySetOutcome(false, ids, null, (id) => id === 'a');
     check(unanswered.receipt === C.set.noAnswerMove && JSON.stringify(unanswered.keep) === JSON.stringify([['a', null]]), 'no answer: what is still listed stays picked without a note');
-    const vanished = api.entitySetOutcome(false, ids, { done: [{ id: 'a', trash: { id: 'T-a' } }], failed: [{ id: 'b', reason: 'busy' }] }, (id) => id !== 'b');
+    const vanished = api.entitySetOutcome(false, ids, { done: [{ folder: 'a', trash: { id: 'T-a' } }], failed: [{ folder: 'b', reason: 'busy' }] }, (id) => id !== 'b');
     check(vanished.keep.length === 0 && vanished.message === C.set.othersGoneMessage(1), 'a refused one the reloaded list no longer shows is not counted and gets no note');
-    const noList = api.entitySetOutcome(false, ids, { done: [], failed: [{ id: 'a', reason: 'busy' }, { id: 'b', reason: 'busy' }] }, null);
+    const noList = api.entitySetOutcome(false, ids, { done: [], failed: [{ folder: 'a', reason: 'busy' }, { folder: 'b', reason: 'busy' }] }, null);
     check(noList.message === '' && noList.keep.length === 0, 'without a reloaded list nothing is said that needs it');
-    const erased = api.entitySetOutcome(true, ids, { done: ids.map((id) => ({ id })), failed: [] }, there);
+    const erased = api.entitySetOutcome(true, ids, { done: ids.map((id) => ({ folder: id })), failed: [] }, there);
     check(erased.receipt === C.set.erased && erased.settled === true, 'an erased set');
-    const partErase = api.entitySetOutcome(true, ids, { done: [{ id: 'a', erased: true }], failed: [{ id: 'b', reason: 'busy' }] }, there);
+    const partErase = api.entitySetOutcome(true, ids, { done: [{ folder: 'a', erased: true }], failed: [{ folder: 'b', reason: 'busy' }] }, there);
     check(partErase.receipt === C.set.partErased && partErase.keep[0][1] === 'erase:busy', 'a refused erase takes the erase note');
+    // Two entities that share an id are two rows, told by their folders.
+    const shared = api.entitySetOutcome(false, ids, { done: [{ id: 'x', folder: 'a', trash: { id: 'T-a' } }], failed: [{ id: 'x', folder: 'b', reason: 'changed' }] }, there);
+    check(JSON.stringify(shared.keep) === JSON.stringify([['b', 'changed']]) && shared.moved.length === 1 && shared.receipt === C.set.partMoved,
+      'the one that lost the id they share is the refused one');
   }
 }
 
@@ -1322,6 +1328,8 @@ async function main() {
       safe_remediation: 'Contact an operator to repair this merge.',
     },
   };
+  const choiceStart = workspace.indexOf('function mergeChoice(');
+  const choiceEnd = workspace.indexOf('async function previewJournalEntityMerge(', choiceStart);
   const mergeStart = workspace.indexOf('function mergeProof(');
   const mergeEnd = workspace.indexOf('function showJournalMergeDone(', mergeStart);
   let calls = 0;
@@ -1341,12 +1349,12 @@ async function main() {
     followChange: followChangeAlone,
     showInlineError: (_id, message) => { shownError = message; },
   };
-  runWithJournalCatalog(workspace.slice(errorStart, errorEnd) + workspace.slice(mergeStart, mergeEnd), mergeContext);
+  runWithJournalCatalog(chosenSource(workspace) + workspace.slice(errorStart, errorEnd) + workspace.slice(choiceStart, choiceEnd) + workspace.slice(mergeStart, mergeEnd), mergeContext);
   const mergeButton = {disabled: false};
-  await mergeContext.commitJournalEntityMerge('source', 'target', 'target', mergeButton);
+  await mergeContext.commitJournalEntityMerge({id: 'source', name: 'source'}, {id: 'target', name: 'target'}, mergeButton);
   check(!mergeButton.disabled, 'a failed entity merge leaves its confirm button retryable');
   check(shownError === mergeContext.ENT_COPY.ENT_TRUST_ACTION_FAILED, 'a failed merge shows the fallback rather than diagnostics or operator advice');
-  await mergeContext.commitJournalEntityMerge('source', 'target', 'target', mergeButton);
+  await mergeContext.commitJournalEntityMerge({id: 'source', name: 'source'}, {id: 'target', name: 'target'}, mergeButton);
   check(calls === 2 && !mergeButton.disabled, 'a repeat confirmation reaches the recovery-aware merge route');
 
   const curation = fs.readFileSync(path.join(manifestDir, '../solstone-core-facets-web/assets/curation/workspace.html'), 'utf8');

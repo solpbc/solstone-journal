@@ -217,6 +217,15 @@ fn trash(journal: &Journal, told: &Told, id: &str) -> Result<Item, TrashError> {
     Entities::new(told).trash(journal.root(), id, Action::EntityDelete, Surface::Cli)
 }
 
+/// What deleting each of `ids` takes, as `kind` chooses it.
+fn choose(kind: &Entities<'_>, journal: &Journal, ids: &[&str]) -> Vec<Chosen> {
+    let ids: Vec<ChosenEntity<'_>> = ids.iter().map(|id| (*id).into()).collect();
+    kind.choose(journal.root(), &ids)
+        .into_iter()
+        .map(|chosen| chosen.unwrap())
+        .collect()
+}
+
 fn recover(journal: &Journal, told: &Told, item: &str) -> Result<Item, TrashError> {
     solstone_core_trash::attach(
         journal.root(),
@@ -380,7 +389,7 @@ fn a_detach_a_stop_interrupted_is_finished_by_the_sweep_and_recovers_exactly() {
         inner: Entities::new(&told),
         stop: Cell::new(true),
     };
-    let chosen = chosen_entity(journal.root(), "bob").unwrap().unwrap();
+    let chosen = choose(&stops.inner, &journal, &["bob"]).remove(0);
     let error = solstone_core_trash::detach_labelled(
         journal.root(),
         &stops,
@@ -483,13 +492,11 @@ fn five_entities_in_one_set_each_hold_only_their_own() {
         journal.link("work", id, id);
     }
     journal.link("home", "ada", "ada");
-    let chosen: Vec<Chosen> = ids
-        .iter()
-        .map(|id| chosen_entity(journal.root(), id).unwrap().unwrap())
-        .collect();
+    let kind = Entities::new(&told);
+    let chosen = choose(&kind, &journal, &ids);
     let results = solstone_core_trash::detach_set(
         journal.root(),
-        &[&Entities::new(&told)],
+        &[&kind],
         chosen,
         Action::EntityDelete,
         Surface::Cli,
@@ -818,14 +825,17 @@ fn the_trash_view_and_preview_say_what_the_entity_holds() {
     let told = Told::default();
     assert_eq!(
         preview(journal.root(), "bob").unwrap(),
-        Some(EntityPreview {
+        EntityPreview {
             entity_type: Some("Person".to_owned()),
             facets: 2,
             voice: true,
             hidden: false,
-        })
+        }
     );
-    assert_eq!(preview(journal.root(), "nobody").unwrap(), None);
+    assert_eq!(
+        refusal_code(&preview(journal.root(), "nobody").unwrap_err()),
+        "gone"
+    );
     let item = trash(&journal, &told, "bob").unwrap();
     assert_eq!(
         trash_view(journal.root(), &item, &LiveNames::default()),
@@ -860,7 +870,7 @@ fn a_set_reads_the_entities_and_links_once_to_choose_and_once_for_each_it_moves(
 
     let journal = Journal::new();
     let told = Told::default();
-    let ids = ["ada", "bea", "cyd", "dov", "eli"].map(str::to_owned);
+    let ids = ["ada", "bea", "cyd", "dov", "eli"];
     for id in &ids {
         journal.person(id, id);
     }
@@ -882,17 +892,15 @@ fn a_set_reads_the_entities_and_links_once_to_choose_and_once_for_each_it_moves(
     let initial_links = 8;
 
     counters::reset_test_counters();
-    let chosen: Vec<Chosen> = chosen_entities(journal.root(), &ids)
-        .into_iter()
-        .map(|chosen| chosen.unwrap().unwrap())
-        .collect();
+    let kind = Entities::new(&told);
+    let chosen = choose(&kind, &journal, &ids);
     assert_eq!(counters::entities_dir_listing_count(), 1);
     assert_eq!(counters::total_relationship_read_count(), initial_links);
     assert_eq!(counters::relationship_read_count_for_path(&fay_work), 1);
     assert_eq!(
         chosen,
         ids.iter()
-            .map(|id| chosen_entity(journal.root(), id).unwrap().unwrap())
+            .flat_map(|id| choose(&kind, &journal, &[id]))
             .collect::<Vec<_>>()
     );
     let ada_own = chosen[0]
@@ -910,7 +918,7 @@ fn a_set_reads_the_entities_and_links_once_to_choose_and_once_for_each_it_moves(
     counters::reset_test_counters();
     let results = solstone_core_trash::detach_set(
         journal.root(),
-        &[&Entities::new(&told)],
+        &[&kind],
         chosen,
         Action::EntityDelete,
         Surface::Cli,
@@ -944,10 +952,12 @@ fn a_set_reads_the_entities_and_links_once_to_choose_and_once_for_each_it_moves(
 }
 
 #[test]
-fn chosen_entities_reads_links_lazily_and_preserves_duplicates() {
+fn choosing_reads_links_lazily_and_preserves_duplicates() {
     use solstone_core_entity::test_instrumentation as counters;
 
     let journal = Journal::new();
+    let told = Told::default();
+    let kind = Entities::new(&told);
     journal.person("ada", "Ada");
     journal.link("work", "ada", "ada");
     journal.link("home", "ada", "ada");
@@ -955,12 +965,9 @@ fn chosen_entities_reads_links_lazily_and_preserves_duplicates() {
     journal.link("work", "fay", "fay");
 
     counters::reset_test_counters();
-    let dup: Vec<Chosen> = chosen_entities(journal.root(), &["ada".to_owned(), "ada".to_owned()])
-        .into_iter()
-        .map(|chosen| chosen.unwrap().unwrap())
-        .collect();
+    let dup = choose(&kind, &journal, &["ada", "ada"]);
     assert_eq!(counters::total_relationship_read_count(), 3);
-    let single = chosen_entity(journal.root(), "ada").unwrap().unwrap();
+    let single = choose(&kind, &journal, &["ada"]).remove(0);
     assert_eq!(dup, vec![single.clone(), single]);
 
     let bad = journal.root().join("facets/home/entities/bad");
@@ -968,12 +975,12 @@ fn chosen_entities_reads_links_lazily_and_preserves_duplicates() {
     fs::write(bad.join("entity.json"), b"{not json").unwrap();
 
     counters::reset_test_counters();
-    assert!(chosen_entities(journal.root(), &[]).is_empty());
+    assert!(kind.choose(journal.root(), &[]).is_empty());
     assert_eq!(counters::entities_dir_listing_count(), 0);
     assert_eq!(counters::total_relationship_read_count(), 0);
 
-    let missing = chosen_entities(journal.root(), &["nobody".to_owned()]);
-    assert_eq!(missing, vec![Ok(None)]);
+    let missing = kind.choose(journal.root(), &["nobody".into()]);
+    assert_eq!(refusal_code(missing[0].as_ref().unwrap_err()), "gone");
     assert_eq!(counters::total_relationship_read_count(), 0);
 }
 
@@ -1008,23 +1015,22 @@ fn an_unreadable_facet_link_fails_every_live_entity_in_a_set() {
         .unwrap();
 
     counters::reset_test_counters();
-    let results = chosen_entities(
+    let told = Told::default();
+    let results = Entities::new(&told).choose(
         journal.root(),
-        &["nobody".to_owned(), "bob".to_owned(), "ann".to_owned()],
+        &["nobody".into(), "bob".into(), "ann".into()],
     );
-    assert_eq!(results.len(), 3);
-    assert_eq!(results[0], Ok(None));
-    assert!(results[1].is_err(), "{:?}", results[1]);
-    assert!(results[2].is_err(), "{:?}", results[2]);
+    let codes: Vec<String> = results
+        .iter()
+        .map(|result| refusal_code(result.as_ref().unwrap_err()))
+        .collect();
+    assert_eq!(codes, ["gone", "link_unreadable", "link_unreadable"]);
     assert_eq!(counters::relationship_read_count_for_path(&bad_link), 1);
 
     let journal = bob_and_ann();
     let told = Told::default();
-    let ids = ["bob".to_owned(), "ann".to_owned()];
-    let chosen: Vec<Chosen> = chosen_entities(journal.root(), &ids)
-        .into_iter()
-        .map(|chosen| chosen.unwrap().unwrap())
-        .collect();
+    let kind = Entities::new(&told);
+    let chosen = choose(&kind, &journal, &["bob", "ann"]);
     let bad = journal.root().join("facets/home/entities/bad");
     fs::create_dir_all(&bad).unwrap();
     fs::write(bad.join("entity.json"), b"{not json").unwrap();
@@ -1035,7 +1041,7 @@ fn an_unreadable_facet_link_fails_every_live_entity_in_a_set() {
     counters::reset_test_counters();
     let results = solstone_core_trash::detach_set(
         journal.root(),
-        &[&Entities::new(&told)],
+        &[&kind],
         chosen,
         Action::EntityDelete,
         Surface::Cli,
@@ -1056,6 +1062,32 @@ fn an_unreadable_facet_link_fails_every_live_entity_in_a_set() {
 }
 
 #[test]
+fn a_folder_that_holds_someone_else_by_the_time_it_is_moved_stays() {
+    let journal = Journal::new();
+    let told = Told::default();
+    journal.person("ada", "Ada");
+    let kind = Entities::new(&told);
+    let chosen = choose(&kind, &journal, &["ada"]);
+    // The folder is live, under the id it holds now.
+    journal.entity_in("ada", "bea", "Bea");
+    let before = journal.tree();
+    let results = solstone_core_trash::detach_set(
+        journal.root(),
+        &[&kind],
+        chosen,
+        Action::EntityDelete,
+        Surface::Cli,
+        false,
+    )
+    .unwrap();
+    match &results[0] {
+        SetResult::Refused(error) => assert_eq!(refusal_code(error), "changed"),
+        other => panic!("expected changed refusal, got {other:?}"),
+    }
+    assert_eq!(journal.tree(), before);
+}
+
+#[test]
 fn a_set_refreshes_links_under_each_hold_and_resets_after_refused_or_gone_entries() {
     use solstone_core_entity::test_instrumentation as counters;
 
@@ -1073,11 +1105,9 @@ fn a_set_refreshes_links_under_each_hold_and_resets_after_refused_or_gone_entrie
         journal.link("work", id, id);
     }
 
-    let ids = ["me", "lost_dir", "vanished_cyd", "ada", "bea"].map(str::to_owned);
-    let chosen: Vec<Chosen> = chosen_entities(journal.root(), &ids)
-        .into_iter()
-        .map(|chosen| chosen.unwrap().unwrap())
-        .collect();
+    let ids = ["me", "lost_dir", "vanished_cyd", "ada", "bea"];
+    let kind = Entities::new(&told);
+    let chosen = choose(&kind, &journal, &ids);
 
     // Mutate after choosing and before detach_set:
     // - `lost_dir` loses its id to `a_lost`;
@@ -1096,7 +1126,7 @@ fn a_set_refreshes_links_under_each_hold_and_resets_after_refused_or_gone_entrie
     counters::reset_test_counters();
     let results = solstone_core_trash::detach_set(
         journal.root(),
-        &[&Entities::new(&told)],
+        &[&kind],
         chosen,
         Action::EntityDelete,
         Surface::Cli,
@@ -1108,11 +1138,10 @@ fn a_set_refreshes_links_under_each_hold_and_resets_after_refused_or_gone_entrie
         SetResult::Refused(error) => assert_eq!(refusal_code(error), "principal"),
         other => panic!("expected principal refusal, got {other:?}"),
     }
-    assert!(
-        matches!(results[1], SetResult::Refused(TrashError::Missing(_))),
-        "{:?}",
-        results[1]
-    );
+    match &results[1] {
+        SetResult::Refused(error) => assert_eq!(refusal_code(error), "changed"),
+        other => panic!("expected changed refusal, got {other:?}"),
+    }
     assert!(
         matches!(results[2], SetResult::Refused(TrashError::Missing(_))),
         "{:?}",
@@ -1259,8 +1288,8 @@ fn a_hidden_entity_says_so_in_the_trash_and_its_preview() {
     let mut identity: Value = serde_json::from_slice(&fs::read(&path).unwrap()).unwrap();
     identity["blocked"] = Value::Bool(true);
     fs::write(&path, identity.to_string()).unwrap();
-    assert!(preview(journal.root(), "bob").unwrap().unwrap().hidden);
-    assert!(!preview(journal.root(), "ann").unwrap().unwrap().hidden);
+    assert!(preview(journal.root(), "bob").unwrap().hidden);
+    assert!(!preview(journal.root(), "ann").unwrap().hidden);
     let item = trash(&journal, &told, "bob").unwrap();
     assert!(trash_view(journal.root(), &item, &LiveNames::default()).hidden);
     let ann = trash(&journal, &told, "ann").unwrap();

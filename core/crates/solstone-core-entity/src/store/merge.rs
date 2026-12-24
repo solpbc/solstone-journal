@@ -40,7 +40,8 @@ use crate::{
 };
 
 use super::facet_links::{FolderState, LinkDirs, LinkFieldPolicy, LinkFolderError};
-use super::lifecycle::resolve_entity_dir;
+use super::lifecycle::ChosenEntity;
+use super::map::read_identity_map;
 use super::observations::{
     ObservationChange, ObservationParseSource, apply_observation_change, parse_observation_file,
 };
@@ -150,6 +151,8 @@ pub enum EntityMergeRefusal {
     BothPrincipal,
     PrincipalIntoNonPerson,
     PersonIntoNonPerson,
+    /// One of the two isn't the entity the owner was shown.
+    Changed,
 }
 
 impl EntityMergeRefusal {
@@ -188,6 +191,10 @@ impl EntityMergeRefusal {
             Self::PersonIntoNonPerson => text(
                 locale,
                 "journal.window.entities.response.merge.refusal.person.type",
+            ),
+            Self::Changed => text(
+                locale,
+                "journal.window.entities.response.photo.face.action.changed",
             ),
         }
     }
@@ -268,13 +275,15 @@ impl From<SnapshotError> for EntityMergeError {
     }
 }
 
-pub fn preview_entity_merge(
+pub fn preview_entity_merge<'a>(
     journal: &Path,
-    source_id: &str,
-    target_id: &str,
+    source: impl Into<ChosenEntity<'a>>,
+    target: impl Into<ChosenEntity<'a>>,
     options: EntityMergeOptions,
 ) -> Result<EntityMergePreview, EntityMergeError> {
-    let plan = plan_merge(journal, source_id, target_id, options)?;
+    let (source, target) = (source.into(), target.into());
+    let plan = plan_merge(journal, source, target, options)?;
+    let (source_id, target_id) = (source.id, target.id);
     check_facet_links(journal, source_id, target_id)?;
     let (source, target) = ensure_voiceprint_merge_compatible(journal, source_id, target_id)?;
     let mut keys = target
@@ -410,35 +419,35 @@ fn preview_related_counts(
     Ok((notes, labels, activities))
 }
 
-pub fn commit_entity_merge(
+pub fn commit_entity_merge<'a>(
     journal: &Path,
-    source_id: &str,
-    target_id: &str,
+    source: impl Into<ChosenEntity<'a>>,
+    target: impl Into<ChosenEntity<'a>>,
     options: EntityMergeOptions,
     fallback_encoder: &EncoderIdentity,
 ) -> Result<EntityMergeReport, EntityMergeError> {
     commit_entity_merge_with_injector(
         journal,
-        source_id,
-        target_id,
+        source.into(),
+        target.into(),
         options,
         fallback_encoder,
         None,
     )
 }
 
-pub(crate) fn commit_entity_merge_with_injector(
+pub(crate) fn commit_entity_merge_with_injector<'a>(
     journal: &Path,
-    source_id: &str,
-    target_id: &str,
+    source: impl Into<ChosenEntity<'a>>,
+    target: impl Into<ChosenEntity<'a>>,
     options: EntityMergeOptions,
     fallback_encoder: &EncoderIdentity,
     injector: Option<&FailureInjector>,
 ) -> Result<EntityMergeReport, EntityMergeError> {
     commit_entity_merge_inner(
         journal,
-        source_id,
-        target_id,
+        source.into(),
+        target.into(),
         options,
         fallback_encoder,
         None,
@@ -447,18 +456,18 @@ pub(crate) fn commit_entity_merge_with_injector(
 }
 
 /// Commit through the same recoverable merge, recording who suggested the owner's action.
-pub fn commit_entity_merge_attributed(
+pub fn commit_entity_merge_attributed<'a>(
     journal: &Path,
-    source_id: &str,
-    target_id: &str,
+    source: impl Into<ChosenEntity<'a>>,
+    target: impl Into<ChosenEntity<'a>>,
     options: EntityMergeOptions,
     fallback_encoder: &EncoderIdentity,
     context: &EntityOperationContext,
 ) -> Result<EntityMergeReport, EntityMergeError> {
     commit_entity_merge_inner(
         journal,
-        source_id,
-        target_id,
+        source.into(),
+        target.into(),
         options,
         fallback_encoder,
         Some(context),
@@ -468,13 +477,14 @@ pub fn commit_entity_merge_attributed(
 
 fn commit_entity_merge_inner(
     journal: &Path,
-    source_id: &str,
-    target_id: &str,
+    source: ChosenEntity<'_>,
+    target: ChosenEntity<'_>,
     options: EntityMergeOptions,
     fallback_encoder: &EncoderIdentity,
     context: Option<&EntityOperationContext>,
     injector: Option<&FailureInjector>,
 ) -> Result<EntityMergeReport, EntityMergeError> {
+    let (source_id, target_id) = (source.id, target.id);
     let canonical_journal =
         solstone_core_journal_io::realpath_non_strict(journal).map_err(SnapshotError::Path)?;
     let journal = canonical_journal.as_path();
@@ -487,15 +497,14 @@ fn commit_entity_merge_inner(
         return serde_json::from_value(recovered["report"].clone())
             .map_err(|error| EntityMergeError::Refused(error.to_string()));
     }
-    let plan = plan_merge(journal, source_id, target_id, options)?;
+    let plan = plan_merge(journal, source, target, options)?;
     // A link that can't join the target's is refused here, before anything
     // changes, rather than rolled back from the facets phase.
     check_facet_links(journal, source_id, target_id)?;
     ensure_voiceprint_merge_compatible(journal, source_id, target_id)?;
     super::faceprints::preflight_merge(journal, source_id, target_id)
         .map_err(EntityMergeError::Refused)?;
-    let source_dir = resolve_entity_dir(journal, source_id)?;
-    let target_dir = resolve_entity_dir(journal, target_id)?;
+    let (source_dir, target_dir) = (&plan.source_dir, &plan.target_dir);
     let merge_id = format!(
         "em_{:x}",
         SystemTime::now()
@@ -541,7 +550,7 @@ fn commit_entity_merge_inner(
             })
             .and_then(|()| {
                 if plan.principal_transferred {
-                    move_owner_voice(journal, &source_dir, &target_dir)
+                    move_owner_voice(journal, source_dir, target_dir)
                 } else {
                     Ok(())
                 }
@@ -585,7 +594,7 @@ fn commit_entity_merge_inner(
             })(),
             "cleanup" => cleanup_merge(
                 journal,
-                &source_dir,
+                source_dir,
                 &removed_source_dirs,
                 Some(&mut rollback),
             ),
@@ -1794,6 +1803,9 @@ fn sample_identity(metadata: &str) -> Result<Result<VoiceprintKey, Value>, Entit
 }
 
 struct MergePlan {
+    /// The two entities' folders, as found when the merge was planned.
+    source_dir: String,
+    target_dir: String,
     target_after: Value,
     aliases_added: usize,
     emails_added: usize,
@@ -1807,17 +1819,38 @@ struct MergePlan {
 
 fn plan_merge(
     journal: &Path,
-    source_id: &str,
-    target_id: &str,
+    source: ChosenEntity<'_>,
+    target: ChosenEntity<'_>,
     options: EntityMergeOptions,
 ) -> Result<MergePlan, EntityMergeError> {
-    if source_id == target_id {
+    if source == target {
         return Err(EntityMergeError::Rejected(EntityMergeRefusal::SameEntity));
     }
-    let source_dir =
-        resolve_entity_dir(journal, source_id).unwrap_or_else(|_| source_id.to_owned());
-    let target_dir =
-        resolve_entity_dir(journal, target_id).unwrap_or_else(|_| target_id.to_owned());
+    let (source_id, target_id) = (source.id, target.id);
+    let resolved = read_identity_map(journal)?.resolved;
+    let dir_of = |entity: ChosenEntity<'_>, missing: EntityMergeRefusal| {
+        entity
+            .dir_in(journal, &resolved)
+            .map_err(|error| match error {
+                EntityLifecycleError::EntityNotFound { .. } => EntityMergeError::Rejected(missing),
+                EntityLifecycleError::EntityChanged { .. } => {
+                    EntityMergeError::Rejected(EntityMergeRefusal::Changed)
+                }
+                error => error.into(),
+            })
+    };
+    let source_dir = dir_of(
+        source,
+        EntityMergeRefusal::SourceMissing(source_id.to_owned()),
+    )?;
+    let target_dir = dir_of(
+        target,
+        EntityMergeRefusal::TargetMissing(target_id.to_owned()),
+    )?;
+    // One side can say its folder and the other not.
+    if source_dir == target_dir {
+        return Err(EntityMergeError::Rejected(EntityMergeRefusal::SameEntity));
+    }
     let source = read_entity_identity(journal, &source_dir)?
         .ok_or_else(|| {
             EntityMergeError::Rejected(EntityMergeRefusal::SourceMissing(source_id.to_owned()))
@@ -1862,7 +1895,7 @@ fn plan_merge(
             .get("name")
             .and_then(Value::as_str)
             .unwrap_or_default(),
-        target_id,
+        [&source_dir, &target_dir],
     )?;
     let mut after = target.clone();
     let object = after.as_object_mut().ok_or_else(|| {
@@ -1936,6 +1969,8 @@ fn plan_merge(
         .unwrap_or(target_id)
         .to_owned();
     Ok(MergePlan {
+        source_dir,
+        target_dir,
         target_after: after,
         aliases_added: aliases.len().saturating_sub(aliases_before.len()),
         emails_added: emails.len().saturating_sub(emails_before.len()),
@@ -2046,7 +2081,7 @@ fn check_aka_cross_references(
     journal: &Path,
     source_id: &str,
     source_name: &str,
-    target_id: &str,
+    own_dirs: [&String; 2],
 ) -> Result<(), EntityMergeError> {
     let directory = contained_path(journal, "entities")
         .map_err(|error| EntityMergeError::Refused(error.to_string()))?;
@@ -2060,7 +2095,7 @@ fn check_aka_cross_references(
             continue;
         }
         let id = entry.name.to_string_lossy();
-        if id == source_id || id == target_id {
+        if own_dirs.iter().any(|dir| **dir == id) {
             continue;
         }
         if let Some(identity) = read_entity_identity(journal, &id)?

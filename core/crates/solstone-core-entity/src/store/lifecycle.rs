@@ -3,6 +3,7 @@
 
 //! Owner-facing journal entity lifecycle operations.
 
+use std::collections::HashMap;
 use std::error::Error;
 use std::fmt;
 use std::path::Path;
@@ -23,6 +24,53 @@ use super::write::{
     save_entity_identity,
 };
 
+/// The entity an owner acts on: its id and, from a page, the folder the page
+/// showed it in. A folder can be named like another entity's id, so a page
+/// gives both, and the id counts only while it resolves to that folder. An id
+/// alone is whoever has it now.
+#[derive(Clone, Copy, Debug, Eq, PartialEq)]
+pub struct ChosenEntity<'a> {
+    pub id: &'a str,
+    pub folder: Option<&'a str>,
+}
+
+impl<'a> From<&'a str> for ChosenEntity<'a> {
+    fn from(id: &'a str) -> Self {
+        Self { id, folder: None }
+    }
+}
+
+impl<'a> From<&'a String> for ChosenEntity<'a> {
+    fn from(id: &'a String) -> Self {
+        id.as_str().into()
+    }
+}
+
+impl ChosenEntity<'_> {
+    /// Its folder, from `resolved`, a read of the whole identity map.
+    /// `EntityNotFound` when it isn't in the journal any more, and
+    /// `EntityChanged` when its folder holds an entity but the id isn't that
+    /// one's now.
+    pub fn dir_in(
+        &self,
+        journal_root: &Path,
+        resolved: &HashMap<String, String>,
+    ) -> Result<String, EntityLifecycleError> {
+        let entity_id = self.id.to_owned();
+        let live = resolved.get(self.id);
+        match self.folder {
+            None => live
+                .cloned()
+                .ok_or(EntityLifecycleError::EntityNotFound { entity_id }),
+            Some(folder) if live.is_some_and(|live| live == folder) => Ok(folder.to_owned()),
+            Some(folder) => Err(match read_entity_identity(journal_root, folder)? {
+                Some(_) => EntityLifecycleError::EntityChanged { entity_id },
+                None => EntityLifecycleError::EntityNotFound { entity_id },
+            }),
+        }
+    }
+}
+
 /// Failure while running an owner-facing entity lifecycle operation.
 #[derive(Debug)]
 pub enum EntityLifecycleError {
@@ -30,6 +78,11 @@ pub enum EntityLifecycleError {
     Store(EntityStoreError),
     Write(EntityWriteError),
     EntityNotFound {
+        entity_id: String,
+    },
+    /// The folder the owner was shown holds an entity, but not (or no longer)
+    /// the one with this id.
+    EntityChanged {
         entity_id: String,
     },
     EntityAlreadyExists {
@@ -71,6 +124,9 @@ impl fmt::Display for EntityLifecycleError {
             Self::Write(error) => error.fmt(formatter),
             Self::EntityNotFound { entity_id } => {
                 write!(formatter, "entity not found: {entity_id}")
+            }
+            Self::EntityChanged { entity_id } => {
+                write!(formatter, "entity changed: {entity_id}")
             }
             Self::EntityAlreadyExists { entity_id } => {
                 write!(formatter, "entity already exists: {entity_id}")
@@ -129,6 +185,7 @@ impl Error for EntityLifecycleError {
             Self::Store(error) => Some(error),
             Self::Write(error) => Some(error),
             Self::EntityNotFound { .. }
+            | Self::EntityChanged { .. }
             | Self::EntityAlreadyExists { .. }
             | Self::EntityNotBlocked { .. }
             | Self::RestoreWhileHidden { .. }
@@ -346,15 +403,17 @@ pub fn delete_entity_directory(
     Ok(())
 }
 
-/// Restore only the name and aliases after checking the expected names under the entity trust lock.
-pub fn restore_journal_entity_version(
+/// Put an entity back to an earlier version from its own history, as the owner asks.
+pub fn restore_journal_entity_version<'a>(
     journal_root: &Path,
-    entity_id: &str,
+    entity: impl Into<ChosenEntity<'a>>,
     version_id: &str,
     caller: Option<Value>,
 ) -> Result<Value, EntityLifecycleError> {
     let _trust = hold_entity_trust_lock(journal_root)?;
-    let entity_dir = resolve_entity_dir(journal_root, entity_id)?;
+    let entity = entity.into();
+    let entity_id = entity.id;
+    let entity_dir = resolve_entity_dir(journal_root, entity)?;
     let current = read_entity_identity(journal_root, &entity_dir)?
         .expect("resolved identity-map directory contains an identity");
     if entity_is_hidden(current.value()) {
@@ -503,19 +562,16 @@ pub fn restore_identity_snapshot(
         .expect("an explicit restore operation always produces a history event"))
 }
 
-/// The folder `entity_id` resolves to. Reads every identity in the journal
-/// (see [`read_identity_map`]): a caller with many ids reads the map once.
-pub(crate) fn resolve_entity_dir(
+/// The folder `entity` resolves to. Reads every identity in the journal (see
+/// [`read_identity_map`]): a caller with many reads the map once and asks
+/// [`ChosenEntity::dir_in`].
+pub fn resolve_entity_dir<'a>(
     journal_root: &Path,
-    entity_id: &str,
+    entity: impl Into<ChosenEntity<'a>>,
 ) -> Result<String, EntityLifecycleError> {
-    read_identity_map(journal_root)?
-        .resolved
-        .get(entity_id)
-        .cloned()
-        .ok_or_else(|| EntityLifecycleError::EntityNotFound {
-            entity_id: entity_id.to_owned(),
-        })
+    entity
+        .into()
+        .dir_in(journal_root, &read_identity_map(journal_root)?.resolved)
 }
 
 fn guard_restore_principal(

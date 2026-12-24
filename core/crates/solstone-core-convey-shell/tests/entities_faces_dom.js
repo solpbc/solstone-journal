@@ -11,7 +11,7 @@ const assert = require('assert');
 const fs = require('fs');
 const path = require('path');
 const vm = require('vm');
-const { settleChangeAlone } = require('./entities_contract_dom.js');
+const { settleChangeAlone, chosenSource } = require('./entities_contract_dom.js');
 
 class Node {
   constructor(doc, tag) {
@@ -133,6 +133,7 @@ module.exports = async function facesCases(manifestDir) {
     const {doc, section, list} = page();
     const calls = [];
     const context = {
+      URLSearchParams,
       document: doc,
       ENT_COPY: copy,
       currentDetailEntity: {id: 'ada'},
@@ -157,6 +158,7 @@ module.exports = async function facesCases(manifestDir) {
     vm.runInContext(copyHelpers, context);
     const linkHelpers = workspace.slice(workspace.indexOf("// A recording's key"), workspace.indexOf('function activeObservationGridDays('));
     vm.runInContext(linkHelpers, context);
+    vm.runInContext(chosenSource(workspace), context);
     vm.runInContext(`${block}\nthis.api = {openFacesPanel, resetFacesPanel, facesPanel, entityPhotoThumb, facesMergeReason, renderFacetPhotoHint, facesCopy, facesDayText};`, context, {filename: 'entities-faces.js'});
     return {context, section, list, calls, api: context.api, doc};
   }

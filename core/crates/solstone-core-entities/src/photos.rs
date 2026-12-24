@@ -6,12 +6,14 @@
 
 use base64::{Engine, engine::general_purpose::URL_SAFE_NO_PAD};
 use serde::Serialize;
-use solstone_core_entity::faceprints as fp;
+use solstone_core_entity::{ChosenEntity, EntityLifecycleError, faceprints as fp};
 use std::path::Path;
 
 #[derive(Debug)]
 pub enum Error {
     EntityNotFound,
+    /// The entity isn't the one the page showed any more.
+    EntityChanged,
     KeyNotFound,
     Disabled,
     Action(fp::ActionError),
@@ -73,21 +75,14 @@ pub struct Photo {
     pub jpeg: Option<Vec<u8>>,
 }
 
-/// Resolve either a durable id or the folder used by the owner's entity page.
-pub(crate) fn entity_id(journal: &Path, entity: &str) -> Result<String, Error> {
-    let map =
-        solstone_core_entity::read_identity_map(journal).map_err(|e| Error::Read(e.to_string()))?;
-    if map.resolved.contains_key(entity) {
-        return Ok(entity.to_owned());
+/// The id of `entity`, once it is known to be in the journal.
+pub(crate) fn entity_id(journal: &Path, entity: ChosenEntity<'_>) -> Result<String, Error> {
+    match solstone_core_entity::resolve_entity_dir(journal, entity) {
+        Ok(_) => Ok(entity.id.to_owned()),
+        Err(EntityLifecycleError::EntityNotFound { .. }) => Err(Error::EntityNotFound),
+        Err(EntityLifecycleError::EntityChanged { .. }) => Err(Error::EntityChanged),
+        Err(error) => Err(Error::Read(error.to_string())),
     }
-    let identity = solstone_core_entity::read_entity_identity(journal, entity)
-        .map_err(|e| Error::Read(e.to_string()))?
-        .ok_or(Error::EntityNotFound)?;
-    let id = identity.entity_id();
-    map.resolved
-        .contains_key(id)
-        .then(|| id.to_owned())
-        .ok_or(Error::EntityNotFound)
 }
 
 struct Context {
@@ -98,7 +93,7 @@ struct Context {
 }
 
 /// The only panel computation: every detail, image and MCP read uses it.
-fn context(journal: &Path, entity: &str) -> Result<Context, Error> {
+fn context(journal: &Path, entity: ChosenEntity<'_>) -> Result<Context, Error> {
     let id = entity_id(journal, entity)?;
     let principal = solstone_core_entity::read_journal_principal(journal)
         .map_err(|e| Error::Read(e.to_string()))?;
@@ -188,10 +183,10 @@ pub(crate) fn decode_key(key: &str) -> Result<fp::FaceKey, Error> {
     serde_json::from_slice(&bytes).map_err(|_| Error::KeyNotFound)
 }
 
-pub fn panel(journal: &Path, entity: &str) -> Result<Panel, Error> {
+pub fn panel<'a>(journal: &Path, entity: impl Into<ChosenEntity<'a>>) -> Result<Panel, Error> {
     let _trust = solstone_core_entity::hold_entity_trust_lock(journal)
         .map_err(|e| Error::Read(e.to_string()))?;
-    let id = entity_id(journal, entity)?;
+    let id = entity_id(journal, entity.into())?;
     if !fp::enabled(journal)? {
         return Ok(Panel {
             state: State::None,
@@ -276,11 +271,11 @@ fn read_crop(journal: &Path, face: &fp::Face) -> Result<Vec<u8>, Error> {
 pub fn crop(journal: &Path, entity: &str, key: &fp::FaceKey) -> Result<Vec<u8>, Error> {
     let _trust = solstone_core_entity::hold_entity_trust_lock(journal)
         .map_err(|e| Error::Read(e.to_string()))?;
-    entity_id(journal, entity)?;
+    entity_id(journal, entity.into())?;
     if !fp::enabled(journal)? {
         return Err(Error::KeyNotFound);
     }
-    let c = context(journal, entity)?;
+    let c = context(journal, entity.into())?;
     // A client may fetch only a currently offered crop, or the chosen photo.
     if !c.panel.faces.contains(key) && c.panel.default.as_ref() != Some(key) {
         return Err(Error::KeyNotFound);
@@ -304,7 +299,12 @@ fn in_facet(face: &fp::Face, facet: &str) -> bool {
 }
 
 /// State is journal-level; image bytes require the chosen source in this facet.
-pub fn photo(journal: &Path, entity: &str, facet: Option<&str>) -> Result<Photo, Error> {
+pub fn photo<'a>(
+    journal: &Path,
+    entity: impl Into<ChosenEntity<'a>>,
+    facet: Option<&str>,
+) -> Result<Photo, Error> {
+    let entity = entity.into();
     let _trust = solstone_core_entity::hold_entity_trust_lock(journal)
         .map_err(|e| Error::Read(e.to_string()))?;
     entity_id(journal, entity)?;

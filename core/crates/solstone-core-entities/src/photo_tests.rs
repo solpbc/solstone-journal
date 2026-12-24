@@ -8,7 +8,7 @@ use axum::{
 };
 use serde_json::{Value, json};
 use solstone_core_convey_http::identity::AccessBasis;
-use solstone_core_entity::faceprints as fp;
+use solstone_core_entity::{ChosenEntity, faceprints as fp};
 use std::{
     collections::{BTreeMap, BTreeSet},
     fs,
@@ -457,13 +457,18 @@ async fn photos_cross_rules_use_the_durable_id_for_every_read_surface() {
         let temp = tempfile::tempdir().unwrap();
         let root = temp.path();
         let faces = seed(root);
-        // The owner's page uses a folder; derived rules use the durable id.
+        // The owner's page says the folder it showed too; derived rules use
+        // the durable id.
         fs::rename(
             root.join("entities/person"),
             root.join("entities/person-folder"),
         )
         .unwrap();
-        for entity in ["person", "person-folder"] {
+        let page = ChosenEntity {
+            id: "person",
+            folder: Some("person-folder"),
+        };
+        for entity in ["person".into(), page] {
             assert_eq!(
                 crate::photos::panel(root, entity).unwrap().state,
                 crate::photos::State::Suggested
@@ -476,16 +481,17 @@ async fn photos_cross_rules_use_the_durable_id_for_every_read_surface() {
             &format!("entities/{}", fp::cross::FILE),
             &serde_json::to_vec(&derived).unwrap(),
         );
-        for entity in ["person", "person-folder"] {
-            let base = format!("/app/entities/api/journal/entity/{entity}");
-            let (status, _, bytes) = call(root, "GET", &format!("{base}/faces"), Value::Null).await;
+        for (entity, shown) in [("person".into(), ""), (page, "?folder=person-folder")] {
+            let base = "/app/entities/api/journal/entity/person";
+            let faces_url = format!("{base}/faces{shown}");
+            let (status, _, bytes) = call(root, "GET", &faces_url, Value::Null).await;
             assert_eq!(status, 200);
             let panel: Value = serde_json::from_slice(&bytes).unwrap();
             assert_eq!(panel["state"], "none");
             assert_eq!(panel["faces"], json!([]));
             assert!(panel["default"].is_null());
             assert_eq!(
-                call(root, "GET", &format!("{base}/photo"), Value::Null)
+                call(root, "GET", &format!("{base}/photo{shown}"), Value::Null)
                     .await
                     .0,
                 404

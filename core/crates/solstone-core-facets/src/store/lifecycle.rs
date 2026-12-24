@@ -34,11 +34,11 @@ use jiff::Timestamp;
 use serde::{Deserialize, Serialize};
 use serde_json::{Value, json};
 use solstone_core_entity::{
-    EntityLifecycleError, EntityOperationContext, EntityOperationKind, EntityStoreError,
-    EntityTrustLockError, EntityWriteError, HistoryEvent, IdentitySnapshot,
+    ChosenEntity, EntityLifecycleError, EntityOperationContext, EntityOperationKind,
+    EntityStoreError, EntityTrustLockError, EntityWriteError, HistoryEvent, IdentitySnapshot,
     delete_entity_directory, read_entity_identity, read_identity_map, read_visible_history,
-    reconcile_prepared_history_reporting, remove_entity_ambiguity_references, save_entity_identity,
-    save_entity_identity_with_map, write_resolved_identity_map_cache,
+    reconcile_prepared_history_reporting, remove_entity_ambiguity_references, resolve_entity_dir,
+    save_entity_identity, save_entity_identity_with_map, write_resolved_identity_map_cache,
 };
 use solstone_core_journal_io::{DirEntryKind, contained_path, list_dir_entries, path_lexists};
 use solstone_core_time::Precision;
@@ -538,25 +538,25 @@ pub fn plan_facet_entity_relationships(
 /// The outer facet guard is acquired before the entity guard, matching the only
 /// established cross-store lock order. Both remain live until this function returns;
 /// nested entity and facet writer guards merely increment their reentrant depths.
-pub fn block_journal_entity(
+pub fn block_journal_entity<'a>(
     journal_root: &Path,
-    entity_id: &str,
+    entity: impl Into<ChosenEntity<'a>>,
 ) -> Result<EntityBlockReport, FacetEntityLifecycleError> {
-    block_journal_entity_inner(journal_root, entity_id, || {})
+    block_journal_entity_inner(journal_root, entity.into(), || {})
 }
 
 #[cfg(any(test, feature = "test-hooks"))]
-pub fn block_journal_entity_with_hook(
+pub fn block_journal_entity_with_hook<'a>(
     journal_root: &Path,
-    entity_id: &str,
+    entity: impl Into<ChosenEntity<'a>>,
     hook: impl FnOnce(),
 ) -> Result<EntityBlockReport, FacetEntityLifecycleError> {
-    block_journal_entity_inner(journal_root, entity_id, hook)
+    block_journal_entity_inner(journal_root, entity.into(), hook)
 }
 
 fn block_journal_entity_inner(
     journal_root: &Path,
-    entity_id: &str,
+    entity: ChosenEntity<'_>,
     hook: impl FnOnce(),
 ) -> Result<EntityBlockReport, FacetEntityLifecycleError> {
     let _facet_trust =
@@ -564,16 +564,9 @@ fn block_journal_entity_inner(
     let _entity_trust = solstone_core_entity::hold_entity_trust_lock(journal_root)
         .map_err(FacetEntityLifecycleError::EntityTrustLock)?;
 
-    let entity_dir = read_identity_map(journal_root)
-        .map_err(entity_store_error)?
-        .resolved
-        .get(entity_id)
-        .cloned()
-        .ok_or_else(|| {
-            FacetEntityLifecycleError::Entity(EntityLifecycleError::EntityNotFound {
-                entity_id: entity_id.to_owned(),
-            })
-        })?;
+    let entity_dir =
+        resolve_entity_dir(journal_root, entity).map_err(FacetEntityLifecycleError::Entity)?;
+    let entity_id = entity.id;
     let identity = read_entity_identity(journal_root, &entity_dir)
         .map_err(entity_store_error)?
         .expect("resolved identity-map directory contains an identity");
@@ -661,25 +654,25 @@ pub(crate) fn detach_attached_for_hide<'a>(
 }
 
 /// Unblock an entity and re-attach relationships marked as detached by hide.
-pub fn unblock_journal_entity(
+pub fn unblock_journal_entity<'a>(
     journal_root: &Path,
-    entity_id: &str,
+    entity: impl Into<ChosenEntity<'a>>,
 ) -> Result<EntityUnblockReport, FacetEntityLifecycleError> {
-    unblock_journal_entity_inner(journal_root, entity_id, || {})
+    unblock_journal_entity_inner(journal_root, entity.into(), || {})
 }
 
 #[cfg(any(test, feature = "test-hooks"))]
-pub fn unblock_journal_entity_with_hook(
+pub fn unblock_journal_entity_with_hook<'a>(
     journal_root: &Path,
-    entity_id: &str,
+    entity: impl Into<ChosenEntity<'a>>,
     hook: impl FnOnce(),
 ) -> Result<EntityUnblockReport, FacetEntityLifecycleError> {
-    unblock_journal_entity_inner(journal_root, entity_id, hook)
+    unblock_journal_entity_inner(journal_root, entity.into(), hook)
 }
 
 fn unblock_journal_entity_inner(
     journal_root: &Path,
-    entity_id: &str,
+    entity: ChosenEntity<'_>,
     hook: impl FnOnce(),
 ) -> Result<EntityUnblockReport, FacetEntityLifecycleError> {
     let _facet_trust =
@@ -687,16 +680,9 @@ fn unblock_journal_entity_inner(
     let _entity_trust = solstone_core_entity::hold_entity_trust_lock(journal_root)
         .map_err(FacetEntityLifecycleError::EntityTrustLock)?;
 
-    let entity_dir = read_identity_map(journal_root)
-        .map_err(entity_store_error)?
-        .resolved
-        .get(entity_id)
-        .cloned()
-        .ok_or_else(|| {
-            FacetEntityLifecycleError::Entity(EntityLifecycleError::EntityNotFound {
-                entity_id: entity_id.to_owned(),
-            })
-        })?;
+    let entity_dir =
+        resolve_entity_dir(journal_root, entity).map_err(FacetEntityLifecycleError::Entity)?;
+    let entity_id = entity.id;
     let identity = read_entity_identity(journal_root, &entity_dir)
         .map_err(entity_store_error)?
         .expect("resolved identity-map directory contains an identity");

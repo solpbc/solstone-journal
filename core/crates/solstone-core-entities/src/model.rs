@@ -11,6 +11,7 @@ use solstone_core_convey_http::envelope::error_envelope;
 use solstone_core_convey_http::window_catalog::{
     ENGLISH, Value as CatalogValue, render, resolve_table, strings, text,
 };
+use solstone_core_entity::ChosenEntity;
 use std::sync::LazyLock;
 
 pub const ENTITY_TYPES: [&str; 4] = ["Person", "Company", "Project", "Tool"];
@@ -100,6 +101,8 @@ pub enum ReasonCode {
     EntityRecordDamaged,
     EntityBlocked,
     EntityBusy,
+    /// The entity isn't the one the page showed any more.
+    EntityChanged,
     EntityNotFound,
     EntityOperationFailed,
     EntitySearchActivityUnavailable,
@@ -128,6 +131,7 @@ impl ReasonCode {
             Self::EntityRecordDamaged => "entity_record_damaged",
             Self::EntityBlocked => "entity_blocked",
             Self::EntityBusy => "entity_busy",
+            Self::EntityChanged => "entity_changed",
             Self::EntityNotFound => "entity_not_found",
             Self::EntityOperationFailed => "entity_operation_failed",
             Self::EntitySearchActivityUnavailable => "entity_search_activity_unavailable",
@@ -156,6 +160,7 @@ impl ReasonCode {
             | Self::EntitySearchIndexUnavailable => StatusCode::SERVICE_UNAVAILABLE,
             Self::EntityAliasConflict
             | Self::EntityAlreadyExists
+            | Self::EntityChanged
             | Self::EntityMerged
             | Self::EntityRecordDamaged
             | Self::OperationUndone => StatusCode::CONFLICT,
@@ -233,6 +238,29 @@ impl RefusalCopy {
         )
         .into_response()
     }
+}
+
+/// The folder a page showed an entity in, sent beside its id as `?folder=`.
+#[derive(Debug, Default, serde::Deserialize)]
+pub(crate) struct Shown {
+    pub(crate) folder: Option<String>,
+}
+
+impl Shown {
+    pub(crate) fn chosen<'a>(&'a self, id: &'a str) -> ChosenEntity<'a> {
+        ChosenEntity {
+            id,
+            folder: self.folder.as_deref(),
+        }
+    }
+}
+
+/// The page named an entity that isn't the one it showed. Nothing was done.
+pub(crate) fn entity_changed() -> Response {
+    refusal(
+        ReasonCode::EntityChanged,
+        RefusalDetail::Catalog("journal.window.entities.response.photo.face.action.changed"),
+    )
 }
 
 pub(crate) fn refusal(code: ReasonCode, detail: impl Into<RefusalDetail>) -> Response {

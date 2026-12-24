@@ -2,12 +2,13 @@
 // Copyright (c) 2026 sol pbc
 
 use crate::{
+    model::Shown,
     photos,
     router::{RouterState, admitted},
 };
 use axum::{
     Json,
-    extract::{Extension, Path as RoutePath, Request, State},
+    extract::{Extension, Path as RoutePath, Query, Request, State},
     http::StatusCode,
     response::{IntoResponse, Response},
 };
@@ -20,7 +21,7 @@ use solstone_core_convey_http::{
     media::{MediaBody, media_response},
     window_catalog::{response_locale, text},
 };
-use solstone_core_entity::faceprints as fp;
+use solstone_core_entity::{ChosenEntity, faceprints as fp};
 use std::{io::Cursor, path::Path, sync::Arc};
 
 fn error(locale: &str, error: photos::Error) -> Response {
@@ -51,7 +52,7 @@ fn error(locale: &str, error: photos::Error) -> Response {
             "journal.window.entities.response.photo.faces.busy",
             StatusCode::CONFLICT,
         ),
-        photos::Error::Action(A::StaleAction) => (
+        photos::Error::EntityChanged | photos::Error::Action(A::StaleAction) => (
             "face_action_changed",
             "journal.window.entities.response.photo.face.action.changed",
             StatusCode::CONFLICT,
@@ -83,13 +84,14 @@ pub(crate) async fn panel(
     Extension(b): Extension<AccessBasis>,
     State(root): State<Arc<RouterState>>,
     RoutePath(id): RoutePath<String>,
+    Query(shown): Query<Shown>,
     locale: Option<Extension<ResponseLocale>>,
 ) -> Response {
     if let Some(response) = admitted(&b) {
         return response;
     }
     let locale = response_locale(locale);
-    result(locale, move || photos::panel(&root, &id)).await
+    result(locale, move || photos::panel(&root, shown.chosen(&id))).await
 }
 
 async fn image(
@@ -133,6 +135,7 @@ pub(crate) async fn photo(
     Extension(b): Extension<AccessBasis>,
     State(root): State<Arc<RouterState>>,
     RoutePath(id): RoutePath<String>,
+    Query(shown): Query<Shown>,
     locale: Option<Extension<ResponseLocale>>,
 ) -> Response {
     if let Some(response) = admitted(&b) {
@@ -140,7 +143,7 @@ pub(crate) async fn photo(
     }
     let locale = response_locale(locale);
     image(locale, move || {
-        let photo = photos::photo(&root, &id, None)?;
+        let photo = photos::photo(&root, shown.chosen(&id), None)?;
         Ok((
             photo.jpeg.ok_or(photos::Error::KeyNotFound)?,
             Some(photo.state),
@@ -196,18 +199,27 @@ fn invalid_body(locale: &str) -> Response {
     )
     .into_response()
 }
-fn action_id(root: &Path, id: &str) -> Result<String, photos::Error> {
-    let id = photos::entity_id(root, id)?;
+/// Change the faces of the entity the page showed. The store takes the same
+/// lock again inside, so nobody else can become that entity in between.
+fn act<T>(
+    root: &Path,
+    entity: ChosenEntity<'_>,
+    change: impl FnOnce(&str) -> Result<T, fp::ActionError>,
+) -> Result<T, photos::Error> {
+    let _trust = solstone_core_entity::hold_entity_trust_lock(root)
+        .map_err(|e| photos::Error::Read(e.to_string()))?;
+    let id = photos::entity_id(root, entity)?;
     if !fp::enabled(root)? {
         return Err(photos::Error::Disabled);
     }
-    Ok(id)
+    Ok(change(&id)?)
 }
 
 pub(crate) async fn choose(
     Extension(b): Extension<AccessBasis>,
     State(root): State<Arc<RouterState>>,
     RoutePath(id): RoutePath<String>,
+    Query(shown): Query<Shown>,
     locale: Option<Extension<ResponseLocale>>,
     request: Request,
 ) -> Response {
@@ -220,8 +232,9 @@ pub(crate) async fn choose(
         Err(r) => return r,
     };
     result(locale, move || {
-        let id = action_id(&root, &id)?;
-        let token = fp::choose(&root, &id, &body.key)?;
+        let token = act(&root, shown.chosen(&id), |id| {
+            fp::choose(&root, id, &body.key)
+        })?;
         Ok(json!({"token": token}))
     })
     .await
@@ -230,6 +243,7 @@ pub(crate) async fn reject(
     Extension(b): Extension<AccessBasis>,
     State(root): State<Arc<RouterState>>,
     RoutePath(id): RoutePath<String>,
+    Query(shown): Query<Shown>,
     locale: Option<Extension<ResponseLocale>>,
     request: Request,
 ) -> Response {
@@ -242,8 +256,9 @@ pub(crate) async fn reject(
         Err(r) => return r,
     };
     result(locale, move || {
-        let id = action_id(&root, &id)?;
-        let token = fp::reject(&root, &id, &body.key)?;
+        let token = act(&root, shown.chosen(&id), |id| {
+            fp::reject(&root, id, &body.key)
+        })?;
         Ok(json!({"token": token}))
     })
     .await
@@ -252,6 +267,7 @@ pub(crate) async fn dismiss(
     Extension(b): Extension<AccessBasis>,
     State(root): State<Arc<RouterState>>,
     RoutePath(id): RoutePath<String>,
+    Query(shown): Query<Shown>,
     locale: Option<Extension<ResponseLocale>>,
 ) -> Response {
     if let Some(response) = admitted(&b) {
@@ -259,8 +275,7 @@ pub(crate) async fn dismiss(
     }
     let locale = response_locale(locale);
     result(locale, move || {
-        let id = action_id(&root, &id)?;
-        let token = fp::dismiss(&root, &id)?;
+        let token = act(&root, shown.chosen(&id), |id| fp::dismiss(&root, id))?;
         Ok(json!({"token": token}))
     })
     .await
@@ -269,6 +284,7 @@ pub(crate) async fn undo(
     Extension(b): Extension<AccessBasis>,
     State(root): State<Arc<RouterState>>,
     RoutePath(id): RoutePath<String>,
+    Query(shown): Query<Shown>,
     locale: Option<Extension<ResponseLocale>>,
     request: Request,
 ) -> Response {
@@ -281,8 +297,9 @@ pub(crate) async fn undo(
         Err(r) => return r,
     };
     result(locale, move || {
-        let id = action_id(&root, &id)?;
-        fp::undo(&root, &id, &body.token)?;
+        act(&root, shown.chosen(&id), |id| {
+            fp::undo(&root, id, &body.token)
+        })?;
         Ok(json!({"state": "undone"}))
     })
     .await

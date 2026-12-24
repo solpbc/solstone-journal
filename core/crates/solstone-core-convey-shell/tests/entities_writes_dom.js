@@ -34,14 +34,19 @@ const LOST = {
 
 const API = '/app/entities/api';
 const ONE = `${API}/journal/entity`;
+const CHANGED = 'this changed since the page loaded. refresh the page.';
 
 // The journal: `next` decides the reply to the next changes. `commit: false`
 // makes no change, and `late` keeps the change for the case to make.
+// `entities` goes by folder, and each holds an id, nearly always the same word.
+// A read of an entity's record and its notes, and an edit of the record, name
+// the folder. Any other request names the id, and is about whoever holds it. One
+// from the page also says the folder it showed, which has to be that one.
 function entityJournal(env) {
   const base = contractJournal(env.copy);
   const facetOf = (name, extra) => ({ name, title: name === 'home' ? 'Home' : 'Work', color: '#2f6fdd', observation_count: 0, description: '', ...extra });
   const person = (id, extra) => ({
-    id, name: `Person ${id}`, type: 'Person', aka: [], facets: [facetOf('work')], blocked: false, is_principal: false, total_observation_count: 0, ...extra,
+    id, entity_id: id, name: `Person ${id}`, type: 'Person', aka: [], facets: [facetOf('work')], blocked: false, is_principal: false, total_observation_count: 0, ...extra,
   });
   const j = {
     facetOf, person,
@@ -63,12 +68,22 @@ function entityJournal(env) {
     write: [],
   };
   const gone = () => refusal(404, 'entity_not_found')();
+  const holder = (id) => [...j.entities.values()].find((one) => one.entity_id === id)?.id;
+  // The folder a request with an id is about, or the journal's refusal.
+  const chosen = (id, folder) => {
+    const live = holder(id);
+    if (folder == null) return live ?? gone();
+    if (live === folder) return folder;
+    return j.entities.has(folder) ? refusal(409, 'entity_changed', { detail: CHANGED })() : gone();
+  };
+  // A facet's own entities have only the id.
+  const inFacet = ({ entity_id: id, ...entity }) => ({ ...entity, id });
   const historyOf = (id) => j.history.get(id) || [];
   const facetsRead = () => ({ facets: [{ name: 'work', title: 'Work', color: '#2f6fdd' }, { name: 'home', title: 'Home', color: '#2f6fdd' }] });
 
   const link = (id, facet) => j.entities.get(id)?.facets.find((one) => one.name === facet);
   const linked = (facet) => [...j.entities.values()].filter((entity) => entity.facets.some((one) => one.name === facet && !one.detached));
-  const note = (facet, id) => j.notes.find((one) => one.facet === facet && one.id === Number(id));
+  const note = (facet, entity, id) => j.notes.find((one) => one.facet === facet && one.entity === holder(entity) && one.id === Number(id));
   const notesRead = (id, query) => {
     const facet = query.get('facet');
     const rows = j.notes.filter((one) => one.entity === id && (!facet || one.facet === facet))
@@ -94,26 +109,28 @@ function entityJournal(env) {
     [/^\/app\/entities\/api\/journal\/entity\/([^/]+)\/linkedin$/, () => ({ connection: j.linkedin })],
     [/^\/app\/entities\/api\/journal\/entity\/([^/]+)\/voice-samples$/, () => ({ total: j.voices.length, items: j.voices, cursor: null })],
     [/^\/app\/entities\/api\/journal\/tidy-up$/, () => ({ id_shaped: { count: 0, members: [], items: [] }, duplicates: { count: j.pairs.length, members: j.pairs, items: j.pairs }, damage: { count: 0, paths: [] } })],
-    [/^\/app\/entities\/api\/(work|home)$/, (facet) => ({ attached: linked(facet), detected: j.detected, hidden: j.hidden })],
+    [/^\/app\/entities\/api\/(work|home)$/, (facet) => ({ attached: linked(facet).map(inFacet), detected: j.detected, hidden: j.hidden })],
     [/^\/app\/entities\/api\/(work|home)\/entity\/([^/]+)$/, (facet, id) => {
-      const entity = j.entities.get(id);
+      const one = link(holder(id), facet);
+      const entity = j.entities.get(one ? holder(id) : id);
       if (!entity) return gone();
-      const one = link(id, facet);
-      return { entity: { ...entity, description: one?.description || '', needs_attachment: !one, detached: one?.detached === true }, observations: [] };
+      const { entity_id: _, ...outside } = entity;
+      return { entity: { ...(one ? inFacet(entity) : outside), description: one?.description || '', needs_attachment: !one, detached: one?.detached === true }, observations: [] };
     }],
     [/^\/app\/settings\/api\/facets$/, facetsRead],
     [/^\/app\/entities\/api\/journal\/entity\/([^/]+)$/, (id) => (j.entities.has(id) ? { entity: j.entities.get(id) } : gone())],
-    [/^\/app\/entities\/api\/journal\/entity\/([^/]+)\/history$/, (id) => (j.entities.has(id) ? { entity_id: id, items: historyOf(id) } : gone())],
+    [/^\/app\/entities\/api\/journal\/entity\/([^/]+)\/history$/, (id) => ({ entity_id: id, items: historyOf(id) })],
     [/^\/app\/entities\/api\/journal\/entity\/([^/]+)\/faces$/, (id) => j.faces.get(id) || { state: 'none', faces: [], default: null, looks: 0, last_action: null }],
   ];
   const writes = [
     [/^POST \/app\/entities\/api\/merge$/, (body) => {
+      const [source, target] = [chosen(body.source_slug, body.source_folder), chosen(body.target_slug, body.target_folder)];
+      for (const one of [source, target]) if (one instanceof Response) return one;
       if (!body.commit) return { aliases_added: 1, emails_added: 0 };
-      if (!j.entities.has(body.source_slug)) return gone();
-      j.commits.push(`merge ${body.source_slug} ${body.target_slug}`);
-      j.entities.delete(body.source_slug);
+      j.commits.push(`merge ${source} ${target}`);
+      j.entities.delete(source);
       const operation = { merge_id: `em_${j.commits.length}`, source_id: body.source_slug, target_id: body.target_slug };
-      j.history.set(body.target_slug, [{ kind: 'merge', operation, merge_id: operation.merge_id, merge_state: 'open', ts: '2026-11-12T10:00:00Z' }, ...historyOf(body.target_slug)]);
+      j.history.set(target, [{ kind: 'merge', operation, merge_id: operation.merge_id, merge_state: 'open', ts: '2026-11-12T10:00:00Z' }, ...historyOf(target)]);
       return operation;
     }],
     [/^POST \/app\/entities\/api\/journal\/entity\/([^/]+)\/faces\/(\w+)$/, (body, id, verb) => {
@@ -143,9 +160,14 @@ function entityJournal(env) {
       const moved = trash(id);
       return body.erase ? { success: true, erased: true } : { success: true, trash: moved };
     }],
-    [/^POST \/app\/entities\/api\/journal\/delete$/, ({ ids }) => {
-      j.commits.push(`delete ${ids}`);
-      return { done: ids.map((id) => ({ id, trash: trash(id) })), failed: [] };
+    [/^POST \/app\/entities\/api\/journal\/delete$/, ({ ids, folders }) => {
+      const rows = ids.map((id, i) => ({ id, folder: folders[i], live: chosen(id, folders[i]) }));
+      const going = rows.filter((row) => row.live === row.folder);
+      if (going.length) j.commits.push(`delete ${going.map((row) => row.folder)}`);
+      return {
+        done: going.map(({ id, folder }) => ({ id, folder, trash: trash(folder) })),
+        failed: rows.filter((row) => row.live !== row.folder).map(({ id, folder, live }) => ({ id, folder, reason: live.status === 404 ? 'gone' : 'changed' })),
+      };
     }],
     [/^POST \/app\/settings\/api\/trash\/recover$/, ({ ids }) => {
       j.commits.push(`recover ${ids}`);
@@ -162,20 +184,21 @@ function entityJournal(env) {
       j.history.set(id, [{ kind: 'restore', operation: { restored_version_id: body.version_id }, ts: '2026-11-13T10:00:00Z' }, ...historyOf(id)]);
       return { success: true };
     }],
-    [/^POST \/app\/entities\/api\/journal\/entity\/([^/]+)\/linkedin$/, (body) => {
-      j.commits.push(`linkedin ${body.not_them}`);
+    [/^POST \/app\/entities\/api\/journal\/entity\/([^/]+)\/linkedin$/, (body, id) => {
+      j.commits.push(`linkedin ${id} ${body.not_them}`);
       j.linkedin = body.not_them ? null : { connected: '20230105', title: 'Editor' };
       return { connection: j.linkedin };
     }],
-    [/^POST \/app\/entities\/api\/journal\/entity\/([^/]+)\/voice-samples\/remove$/, ({ key }) => {
-      j.commits.push(`voice ${key}`);
+    [/^POST \/app\/entities\/api\/journal\/entity\/([^/]+)\/voice-samples\/remove$/, ({ key }, id) => {
+      j.commits.push(`voice ${id} ${key}`);
       j.voices = j.voices.filter((one) => one.key !== key);
       return { removed: 1 };
     }],
     [/^POST \/app\/entities\/api\/move$/, (body) => {
-      j.commits.push(`move ${body.entity_id} ${body.from_facet} ${body.to_facet}`);
-      attach(body.entity_id, body.to_facet);
-      link(body.entity_id, body.from_facet).detached = true;
+      const id = holder(body.entity_id);
+      j.commits.push(`move ${id} ${body.from_facet} ${body.to_facet}`);
+      attach(id, body.to_facet);
+      link(id, body.from_facet).detached = true;
       return { success: true };
     }],
     [/^POST \/app\/entities\/api\/(work|home)\/observe$/, (body, facet) => {
@@ -201,23 +224,23 @@ function entityJournal(env) {
       return { success: true };
     }],
     [/^DELETE \/app\/entities\/api\/(work|home)\/entity\/([^/]+)$/, (_body, facet, id) => {
-      j.commits.push(`detach ${id} ${facet}`);
-      link(id, facet).detached = true;
+      j.commits.push(`detach ${holder(id)} ${facet}`);
+      link(holder(id), facet).detached = true;
       return { success: true };
     }],
     [/^PUT \/app\/entities\/api\/(work|home)\/entity\/([^/]+)\/description$/, (body, facet, id) => {
-      j.commits.push(`describe ${id} ${facet}`);
-      link(id, facet).description = body.description;
+      j.commits.push(`describe ${holder(id)} ${facet}`);
+      link(holder(id), facet).description = body.description;
       return { success: true };
     }],
-    [/^PATCH \/app\/entities\/api\/(work|home)\/entity\/[^/]+\/observations\/(\d+)$/, (body, facet, id) => {
+    [/^PATCH \/app\/entities\/api\/(work|home)\/entity\/([^/]+)\/observations\/(\d+)$/, (body, facet, entity, id) => {
       j.commits.push(`edit ${facet} ${id}`);
-      note(facet, id).content = body.content;
+      note(facet, entity, id).content = body.content;
       return { success: true };
     }],
-    [/^POST \/app\/entities\/api\/(work|home|garden)\/entity\/[^/]+\/observations\/(\d+)\/(hide|unhide|move)$/, (body, facet, id, verb) => {
+    [/^POST \/app\/entities\/api\/(work|home|garden)\/entity\/([^/]+)\/observations\/(\d+)\/(hide|unhide|move)$/, (body, facet, entity, id, verb) => {
       j.commits.push(`${verb} ${facet} ${id}`);
-      const one = note(facet, id);
+      const one = note(facet, entity, id);
       if (verb === 'move') Object.assign(one, { facet: body.to_facet, id: 80 });
       else one.hidden = verb === 'hide';
       return { success: true };
@@ -227,8 +250,8 @@ function entityJournal(env) {
       if (j.pairNotFound) return { results: [{ status: 'error' }] };
       j.commits.push(`pair ${source_slug}`);
       j.pairs = j.pairs.filter((pair) => pair.pair[0] !== source_slug);
-      j.entities.delete(source_slug);
-      j.history.set(target_slug, [{ kind: 'merge', operation: { merge_id: 'em_9', source_id: source_slug, target_id: target_slug }, merge_state: 'open', ts: '2026-11-12T10:00:00Z' }, ...historyOf(target_slug)]);
+      j.entities.delete(holder(source_slug));
+      j.history.set(holder(target_slug), [{ kind: 'merge', operation: { merge_id: 'em_9', source_id: source_slug, target_id: target_slug }, merge_state: 'open', ts: '2026-11-12T10:00:00Z' }, ...historyOf(holder(target_slug))]);
       return { results: [{ status: j.pairUnnoted ? 'error' : 'accepted' }] };
     }],
     [/^POST \/app\/curation\/api\/entity\/dismiss-batch$/, ({ items }) => {
@@ -247,16 +270,30 @@ function entityJournal(env) {
     }
     return null;
   };
+  // What the journal does with an address about one entity's id: that of the
+  // folder it is about, or its refusal, which each part of it words its own way.
+  const placed = (method, pathname, searchParams) => {
+    const [, id, rest = ''] = new RegExp(`^${ONE}/([^/]+)(/.+)?$`).exec(pathname) || [];
+    if (!id || rest === '/observations' || (!rest && method !== 'DELETE')) return { pathname };
+    const folder = chosen(decodeURIComponent(id), searchParams.get('folder'));
+    if (!(folder instanceof Response)) return { pathname: `${ONE}/${encodeURIComponent(folder)}${rest}` };
+    if (folder.status === 404) return { refused: rest === '/block' || rest === '/unblock' ? refusal(400, 'entity_operation_failed') : gone };
+    if (!rest) return { refused: () => json(409, { success: false, reason: 'changed', error: CHANGED }) };
+    if (rest.startsWith('/faces') || rest === '/photo') return { refused: () => json(409, { error: CHANGED, reason_code: 'face_action_changed' }) };
+    return { refused: () => folder };
+  };
   j.answers = (url, opts) => {
     const { pathname, searchParams } = new URL(url, ORIGIN);
     const method = String(opts?.method || 'GET').toUpperCase();
+    const at = placed(method, pathname, searchParams);
     if (method === 'GET') {
       if (j.get[pathname]) return j.get[pathname]();
-      const read = match(reads, pathname, [], [searchParams]);
+      if (at.refused) return at.refused();
+      const read = match(reads, at.pathname, [], [searchParams]);
       return read ? answered(read()) : base(url, opts);
     }
     const body = opts.body ? JSON.parse(opts.body) : {};
-    const commit = match(writes, `${method} ${pathname}`, [body]) || (() => ({}));
+    const commit = at.refused || match(writes, `${method} ${at.pathname}`, [body]) || (() => ({}));
     // A preview of a merge changes nothing.
     if (pathname === `${API}/merge` && !body.commit) return commit();
     j.sent.push(`${method} ${pathname} ${opts.body || ''}`.trim());
@@ -621,6 +658,18 @@ module.exports = async function entitiesWritesCases(manifestDir) {
     of.forEach(({ pair: ids }) => ids.forEach((id) => j.entities.set(id, j.person(id))));
   };
   const pair = (n) => ({ pair: [`s${n}`, `t${n}`], names: [`S${n}`, `T${n}`], rows: [{ facet: 'work', source_slug: `s${n}`, target_slug: `t${n}` }] });
+  const pairStatus = async (p, action) => {
+    const panel = p.byId('journal-dups-panel');
+    panel.querySelectorAll('.journal-dup-row input').forEach((box) => {
+      box.checked = true;
+      p.doc.dispatch(box, { type: 'change' });
+    });
+    panel.querySelector(`[data-action="${action}"]`).click();
+    await settle();
+    if (action === 'dup-merge') panel.querySelector('[data-action="dup-merge-confirm"]').click();
+    for (let i = 0; i < 20; i += 1) await pass(p, 1000);
+    return panel.querySelector('[data-tidy-state="dup-status"]').textContent;
+  };
   const say = (p, id, t) => p.window.JournalI18n.render(`journal.window.entities.${id}`, t ? [['total_quantity', p.window.JournalI18n.cardinalQuantity(t)], ['total', String(t)]] : []);
 
   const CHANGES = {
@@ -760,14 +809,14 @@ module.exports = async function entitiesWritesCases(manifestDir) {
       kept: (p) => !p.byId('journal-hidden-notes').querySelector('[data-note-action="restore"]').disabled,
     },
     'saying a LinkedIn connection is someone else': {
-      at: '/app/entities/#p1', commit: 'linkedin true', again: true, item: 'Person p1',
+      at: '/app/entities/#p1', commit: 'linkedin p1 true', again: true, item: 'Person p1',
       press: (p) => p.byId('journal-detail-linkedin').querySelector('button').click(),
       saved: (p) => p.byId('journal-detail-linkedin').textContent.includes(p.window.JournalI18n.render('journal.window.entities.linkedin.removed')),
       failed: (p) => p.byId('journal-detail-linkedin').querySelector('.error-message').textContent,
       kept: (p) => !p.byId('journal-detail-linkedin').querySelector('button').disabled,
     },
     'removing a voice sample': {
-      at: '/app/entities/?tab=voice#p1', commit: 'voice s1', refuse: [400, 'invalid_request'], item: 'Person p1',
+      at: '/app/entities/?tab=voice#p1', commit: 'voice p1 s1', refuse: [400, 'invalid_request'], item: 'Person p1',
       prepare: (j) => {
         j.entities.get('p1').has_voiceprint = true;
         j.voices = [{ key: 's1', day: '20261112', stream: 'mic', stream_layout: 'named', segment_key: '120000_300', source: 'audio', sentence_id: 7 }];
@@ -1122,6 +1171,243 @@ module.exports = async function entitiesWritesCases(manifestDir) {
     first.answer({ total: 0, all_count: 0, offset: 0, limit: 200, has_more: false, items: [], hidden_items: [], hidden_count: 0 });
     await settle();
     assert.deepStrictEqual([p.j.commits, p.notices.map((notice) => notice.title)], [[], [notSent(p)]]);
+  });
+
+  // ---- an entity whose folder isn't named for its id
+  //
+  // The folder p1 holds the id q1, and the folder p9 holds the id p1. Whatever
+  // the owner does on p1's page is about p1.
+
+  const crossed = (prepare = () => {}) => (j) => {
+    prepare(j);
+    const p1 = j.entities.get('p1');
+    j.entities.set('p9', { ...structuredClone(p1), id: 'p9', entity_id: 'p1', name: 'Person p9' });
+    p1.entity_id = 'q1';
+    j.notes.push(...j.notes.map((one) => ({ ...one, entity: 'p9' })));
+    if (j.history.has('p1')) j.history.set('p9', structuredClone(j.history.get('p1')));
+    if (j.faces.has('p1')) j.faces.set('p9', structuredClone(j.faces.get('p1')));
+  };
+  const other = (j) => structuredClone([j.entities.get('p9'), j.notes.filter((one) => one.entity === 'p9'), j.history.get('p9'), j.faces.get('p9')]);
+  const onTheirPage = Object.entries(CHANGES).filter(([, change]) => /\/entities\/(\?tab=\w+)?#p1$/.test(change.at));
+  // These go by the entity's name, or by its folder.
+  const BY_NAME = ['adding an entity to a facet', 'adding an entity back to a facet', 'adding a note', 'renaming an entity'];
+  const byId = onTheirPage.filter(([name]) => !BY_NAME.includes(name));
+  // A facet's routes take the id alone, and are only sent one that is theirs.
+  const inFacets = byId.filter(([, change]) => /^(describe|detach|move|edit|hide|unhide) /.test(change.commit));
+  const checked = byId.filter((one) => !inFacets.includes(one));
+
+  assert.deepStrictEqual([byId.length, checked.length], [13, 6]);
+  for (const [name, change] of onTheirPage) {
+    await test(`${name}, where the folder's name is another's id: that one is left alone`, async () => {
+      const p = await open(change.at, crossed(change.prepare));
+      const before = other(p.j);
+      await change.press(p);
+      await settle();
+      assert.deepStrictEqual(p.j.commits, [change.commit]);
+      assert.strictEqual(change.saved(p), true);
+      assert.deepStrictEqual(other(p.j), before);
+    });
+  }
+
+  for (const [name, change] of checked) {
+    await test(`${name}, when its id has gone to another folder since the page was read: the journal's words, and nothing changes`, async () => {
+      const p = await open(change.at, crossed(change.prepare));
+      if (change.commit.startsWith('restore')) p.byId('journal-tab-manage').click();
+      await settle();
+      p.j.entities.get('p1').entity_id = 'q2';
+      p.j.entities.get('p9').entity_id = 'q1';
+      const before = structuredClone([p.j.entities, p.j.history]);
+      await change.press(p);
+      await settle();
+      // Restoring reads the history first, and that is refused already.
+      assert.deepStrictEqual([p.j.commits, p.j.sent.length], [[], name === 'restoring a version' ? 0 : 1]);
+      const said = name === 'deleting an entity' ? p.notices.at(-1).message : change.failed(p);
+      assert.strictEqual(said, CHANGED);
+      assert.ok(!change.kept || change.kept(p));
+      assert.deepStrictEqual([p.j.entities, p.j.history], before);
+      assert.ok(!p.notices.some((notice) => [notice.title, notice.message].some((text) => [unconfirmed(p), notSent(p)].includes(text))));
+    });
+  }
+
+  // Another folder holds the same id and has it, so this one has none.
+  const lost = (prepare = () => {}) => (j) => {
+    crossed(prepare)(j);
+    j.entities.get('p1').entity_id = null;
+  };
+  for (const [name, change] of byId.filter(([, one]) => !/^(voice|linkedin) /.test(one.commit))) {
+    await test(`${name}, for one that lost its id to another folder: the journal's words, and nothing changes`, async () => {
+      const p = await open(change.at, (j) => {
+        lost(change.prepare)(j);
+        // Its history is its own to read.
+        if (j.history.has('p1')) j.get[`${ONE}/p1/history`] = () => ({ entity_id: 'p1', items: j.history.get('p1') });
+      });
+      const before = structuredClone([p.j.entities, p.j.notes, p.j.history]);
+      await change.press(p);
+      await settle();
+      assert.deepStrictEqual([p.j.commits, p.j.sent.length], [[], inFacets.some(([one]) => one === name) ? 0 : 1]);
+      assert.strictEqual(name === 'deleting an entity' ? p.notices.at(-1).message : change.failed(p), CHANGED);
+      assert.ok(!change.kept || change.kept(p));
+      assert.deepStrictEqual([p.j.entities, p.j.notes, p.j.history], before);
+    });
+  }
+
+  await test('one that lost its id has no faces, voice samples or LinkedIn line of the other\'s, also once it is read again', async () => {
+    const p = await open('/app/entities/?tab=voice#p1', (j) => {
+      withFaces(j);
+      CHANGES['removing a voice sample'].prepare(j);
+      lost()(j);
+      j.entities.get('p1').photo_state = 'none';
+    });
+    p.lock();
+    p.unlock();
+    await settle();
+    await pass(p, 1000);
+    assert.deepStrictEqual(p.calls.filter((call) => /\/(faces|voice-samples|linkedin|photo)\b/.test(call.url)), []);
+    assert.strictEqual(p.byId('journal-detail-linkedin').hidden, true);
+    assert.strictEqual(p.byId('journal-panel-voice').querySelectorAll('.voice-sample-row').length, 0);
+    assert.strictEqual(p.byId('journal-panel-voice').querySelectorAll('button').length, 0, 'nothing says to try again');
+    assert.strictEqual(p.byId('journal-detail-photo').hidden, true);
+  });
+
+  await test('what an entity\'s page reads and changes says its id and the folder it showed, with the rest of the address kept', async () => {
+    const p = await open('/app/entities/?tab=voice#p1', crossed((j) => {
+      withFaces(j);
+      j.faces.get('p1').state = 'confirmed';
+      j.faces.get('p1').last_action = 'token-0';
+    }));
+    p.byId('journal-tab-manage').click();
+    await settle();
+    await openDelete(p);
+    const urls = p.calls.filter((call) => /\/journal\/entity\/[^/]+\//.test(call.url) && !/\/(observations|cadence)\b/.test(call.url)).map((call) => call.url);
+    assert.deepStrictEqual([...new Set(urls)].sort(), [
+      `${ONE}/q1/delete?folder=p1`,
+      `${ONE}/q1/faces?folder=p1`,
+      `${ONE}/q1/history?folder=p1`,
+      `${ONE}/q1/linkedin?folder=p1`,
+      `${ONE}/q1/voice-samples?folder=p1&cursor=0&limit=20&hydrate=1`,
+    ]);
+    assert.ok(p.byId('journal-detail-photo').querySelector('img').src.endsWith(`${ONE}/q1/photo?folder=p1&v=token-0`));
+  });
+
+  for (const [name, change] of Object.entries(FACES)) {
+    await test(`${name}, where the folder's name is another's id: that one's faces stay, and once the id has moved nothing changes`, async () => {
+      const p = await open('/app/entities/#p1', crossed(withFaces));
+      const before = other(p.j);
+      p.j.next = { reply: noAnswer };
+      change.press(p);
+      await settle();
+      assert.deepStrictEqual(p.j.commits, [change.commit]);
+      assert.deepStrictEqual([other(p.j), p.j.faces.get('p1').last_action], [before, 'token-1']);
+      const moved = await open('/app/entities/#p1', crossed(withFaces));
+      moved.j.entities.get('p1').entity_id = 'q2';
+      change.press(moved);
+      await settle();
+      assert.deepStrictEqual(moved.j.commits, []);
+      assert.ok(faceLine(moved, 'error').textContent.startsWith(copy.ENT_FACES_STALE));
+      assert.ok(!faceLine(moved, 'status'));
+    });
+  }
+
+  await test('hiding an entity, refused, when the folder now holds another that is hidden: not told as hidden', async () => {
+    const p = await open('/app/entities/#p1');
+    p.j.next = { commit: false, reply: () => {
+      p.j.entities.set('p1', { ...p.j.person('p1'), entity_id: 'q5', blocked: true });
+      return refusal(400, 'entity_operation_failed')();
+    } };
+    p.byId('journal-detail-block-btn').click();
+    await settle();
+    assert.strictEqual(lineOf('block-action-error')(p), 'no: entity_operation_failed');
+    assert.strictEqual(p.notices.length, 0);
+  });
+
+  await test('a facet\'s page asks for its entity by the id alone, and for one outside the facet by its folder', async () => {
+    const inside = await open('/app/entities/?facet=work#q1', crossed());
+    inside.byId('detail-description-container').querySelector('.entity-desc-display').click();
+    inside.byId('detail-description-container').querySelector('textarea').value = 'lead';
+    inside.byId('detail-description-container').querySelector('.btn-primary').click();
+    await settle();
+    assert.deepStrictEqual(inside.j.commits, ['describe p1 work']);
+    assert.ok(inside.reads(`${ONE}/q1/linkedin`).every((call) => call.url === `${ONE}/q1/linkedin`));
+    // It isn't in this facet, and its folder's name is another's id.
+    const outside = await open('/app/entities/?facet=home#p1', crossed());
+    assert.deepStrictEqual(outside.reads(`${ONE}/p1/linkedin`).map((call) => call.url), [`${ONE}/p1/linkedin?folder=p1`]);
+    assert.strictEqual(outside.byId('detail-linkedin').hidden, true, 'the other one\'s line is never shown');
+  });
+
+  // p3's folder holds the id q3, and p8's holds the id p3.
+  const crossedMerge = (j) => {
+    crossed()(j);
+    j.entities.get('p3').entity_id = 'q3';
+    j.entities.set('p8', { ...j.person('p8'), entity_id: 'p3' });
+    j.get[`${API}/journal/summary`] = () => ({ items: [...j.entities.values()], total: j.entities.size, offset: 0, entity_total: j.entities.size, folder_counts: {}, facet_counts: {} });
+  };
+  const BOTH = { source_slug: 'q3', target_slug: 'q1', source_folder: 'p3', target_folder: 'p1' };
+  const SWAPPED = { source_slug: 'q1', target_slug: 'q3', source_folder: 'p1', target_folder: 'p3' };
+  const mergeBodies = (p) => p.writes().filter((call) => call.url === `${API}/merge`).map((call) => call.body);
+  const pickPerson1 = async (p) => {
+    p.type('journal-detail-merge-target', 'Person p1');
+    await pass(p, 400);
+    p.byId('journal-detail-merge-results').querySelectorAll('button').find((b) => /Person p1$/.test(b.textContent.trim())).click();
+    p.byId('journal-detail-merge-btn').click();
+    await settle();
+  };
+  const swapMerge = async (p) => {
+    p.byId('journal-detail-merge-preview').querySelector('[data-action="swap-merge-direction"]').click();
+    await settle();
+  };
+  for (const [how, reply] of Object.entries({ answered: null, ...LOST })) for (const swapped of [false, true]) {
+    await test(`a merge ${swapped ? 'the other way round ' : ''}of two whose folders are named for others' ids, ${how}: those two, and it is told as done`, async () => {
+      const p = await open('/app/entities/#p3', crossedMerge);
+      await pickPerson1(p);
+      if (swapped) await swapMerge(p);
+      const others = structuredClone([p.j.entities.get('p9'), p.j.entities.get('p8')]);
+      p.j.next = reply && { reply };
+      await merge(p);
+      assert.deepStrictEqual(mergeBodies(p), swapped ? [BOTH, SWAPPED, { ...SWAPPED, commit: true }] : [BOTH, { ...BOTH, commit: true }]);
+      assert.deepStrictEqual(p.j.commits, [swapped ? 'merge p1 p3' : 'merge p3 p1']);
+      assert.strictEqual(p.location.hash, swapped ? '#p3' : '#p1');
+      assert.strictEqual(p.byId('journal-detail-merge-panel').textContent, copy.ENT_TRUST_MERGE_DONE);
+      assert.deepStrictEqual([p.j.entities.get('p9'), p.j.entities.get('p8')], others);
+    });
+  }
+
+  await test('a merge of two whose folders are named for others\' ids, not made: nobody can tell, whatever the others\' histories say', async () => {
+    const p = await open('/app/entities/#p3', crossedMerge);
+    p.j.history.set('p9', [{ kind: 'merge', operation: { merge_id: 'em_9', source_id: 'q3' }, merge_state: 'open', ts: '2026-11-12T10:00:00Z' }]);
+    await pickPerson1(p);
+    p.j.next = { commit: false, reply: noAnswer };
+    await merge(p);
+    assert.strictEqual(trustError(p), unconfirmed(p));
+  });
+
+  await test('a merge from a suggestion names both, and one whose other side is somebody else by now is refused', async () => {
+    const p = await open('/app/entities/#p3', (j) => {
+      crossedMerge(j);
+      j.get[`${ONE}/p3`] = () => ({ entity: j.entities.get('p3'), open_merge_suggestions: [{ other_id: 'q1', other_dir: 'p1', other_name: 'Person p1', bases: [], facets: [] }] });
+    });
+    p.byId('journal-detail-suggestions').querySelector('button').click();
+    await settle();
+    assert.deepStrictEqual(mergeBodies(p), [BOTH]);
+    p.j.entities.get('p1').entity_id = 'q2';
+    p.j.entities.get('p9').entity_id = 'q1';
+    await merge(p);
+    assert.deepStrictEqual([p.j.commits, trustError(p), mergeButton(p).disabled], [[], CHANGED, false]);
+    assert.strictEqual(p.location.hash, '#p3');
+    await swapMerge(p);
+    assert.strictEqual(trustError(p), CHANGED);
+  });
+
+  await test('a pair of duplicates goes by their ids, and one merged without an answer is found under them', async () => {
+    const p = await open('/app/entities/?folder=duplicates', (j) => {
+      withPairs({ ...pair(1), pair: ['q1', 'q3'], rows: [{ facet: 'work', source_slug: 'q1', target_slug: 'q3' }] })(j);
+      ['q1', 'q3'].forEach((id) => j.entities.delete(id));
+      crossed()(j);
+      j.entities.get('p3').entity_id = 'q3';
+    });
+    p.j.next = { reply: noAnswer };
+    assert.strictEqual(await pairStatus(p, 'dup-merge'), say(p, 'merge.merge.done', 1));
+    assert.deepStrictEqual([p.j.commits, p.j.entities.has('p1'), p.j.entities.has('p9')], [['pair q1'], false, true]);
+    assert.deepStrictEqual(mergeBodies(p), [{ source_slug: 'q1', target_slug: 'q3' }]);
   });
 
   // ---- a lock over the page, and the one read after it
@@ -2392,7 +2678,7 @@ module.exports = async function entitiesWritesCases(manifestDir) {
       at: '/app/entities/', count: 2, prepare: withList, boxes: (p) => listed(p).map((row) => row.querySelector('input')), select: 'journal-select-btn',
       press: async (p) => { p.byId('journal-pick-delete').click(); await settle(); p.byId('entityDeleteModalConfirm').click(); },
       // The journal's own answer for a set that stays.
-      no: [{ done: [], failed: ['p1', 'p2'].map((id) => ({ id, reason: 'busy' })) }, 200],
+      no: [{ done: [], failed: ['p1', 'p2'].map((id) => ({ id, folder: id, reason: 'busy' })) }, 200],
     },
     'detaching several from a facet': {
       at: '/app/entities/?facet=work', count: 2, boxes: (p) => picks(p).filter((box) => box.classList.contains('entity-card-pick')), select: 'facet-select-btn',
@@ -3587,19 +3873,6 @@ module.exports = async function entitiesWritesCases(manifestDir) {
     for (let i = 0; i < 4; i += 1) await pass(p, 1000);
     assert.strictEqual(panel.querySelector('[data-tidy-state="dup-status"]').textContent, unconfirmed(p));
   });
-
-  const pairStatus = async (p, action) => {
-    const panel = p.byId('journal-dups-panel');
-    panel.querySelectorAll('.journal-dup-row input').forEach((box) => {
-      box.checked = true;
-      p.doc.dispatch(box, { type: 'change' });
-    });
-    panel.querySelector(`[data-action="${action}"]`).click();
-    await settle();
-    if (action === 'dup-merge') panel.querySelector('[data-action="dup-merge-confirm"]').click();
-    for (let i = 0; i < 20; i += 1) await pass(p, 1000);
-    return panel.querySelector('[data-tidy-state="dup-status"]').textContent;
-  };
 
   await test('a pair the journal says went wrong is told as merged only when it was', async () => {
     const made = await open('/app/entities/?folder=duplicates', (j) => { withPairs(pair(1))(j); j.pairUnnoted = true; });

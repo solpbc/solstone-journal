@@ -2,7 +2,7 @@
 // Copyright (c) 2026 sol pbc
 
 use crate::{
-    model::copy_text,
+    model::{Shown, copy_text, entity_changed},
     photos,
     router::{RouterState, admitted},
 };
@@ -19,7 +19,7 @@ use solstone_core_convey_http::coalesce::ResponseLocale;
 use solstone_core_convey_http::window_catalog::{response_locale, text};
 use solstone_core_convey_http::{envelope::error_envelope, identity::AccessBasis};
 use solstone_core_entity::{
-    VoiceprintRemoval, remove_voiceprints_by_key, try_load_entity_voiceprints_file,
+    ChosenEntity, VoiceprintRemoval, remove_voiceprints_by_key, try_load_entity_voiceprints_file,
 };
 use std::{path::Path, sync::Arc};
 
@@ -36,19 +36,27 @@ fn failure(locale: &str, detail: impl std::fmt::Display) -> Response {
     .into_response()
 }
 
+fn refused(locale: &str, error: photos::Error) -> Response {
+    match error {
+        photos::Error::EntityChanged => entity_changed(),
+        photos::Error::Read(detail) => failure(locale, detail),
+        error => failure(locale, format!("{error:?}")),
+    }
+}
+
 #[cfg(all(test, feature = "full-tests"))]
-pub(crate) fn list(root: &Path, id: &str, cursor: usize) -> Result<Value, String> {
-    list_with_options(root, id, cursor, PAGE_SIZE, false)
+pub(crate) fn list(root: &Path, id: &str, cursor: usize) -> Result<Value, photos::Error> {
+    list_with_options(root, id.into(), cursor, PAGE_SIZE, false)
 }
 
 pub(crate) fn list_with_options(
     root: &Path,
-    id: &str,
+    entity: ChosenEntity<'_>,
     cursor: usize,
     limit: usize,
     hydrate: bool,
-) -> Result<Value, String> {
-    let id = photos::entity_id(root, id).map_err(|e| format!("{e:?}"))?;
+) -> Result<Value, photos::Error> {
+    let id = photos::entity_id(root, entity)?;
     let archive = try_load_entity_voiceprints_file(root, &id).map_err(|e| e.to_string())?;
     let metadata = archive.map(|a| a.metadata).unwrap_or_default();
     let total = metadata.len();
@@ -97,9 +105,13 @@ pub(crate) fn list_with_options(
     Ok(json!({"items": items, "total": total, "cursor": if next < total {Some(next)} else {None}}))
 }
 
-pub(crate) fn remove(root: &Path, id: &str, key: &str) -> Result<Value, String> {
+pub(crate) fn remove(
+    root: &Path,
+    entity: ChosenEntity<'_>,
+    key: &str,
+) -> Result<Value, photos::Error> {
     let _trust = solstone_core_entity::hold_entity_trust_lock(root).map_err(|e| e.to_string())?;
-    let id = photos::entity_id(root, id).map_err(|e| format!("{e:?}"))?;
+    let id = photos::entity_id(root, entity)?;
     let raw = URL_SAFE_NO_PAD.decode(key).map_err(|e| e.to_string())?;
     let metadata: Value = serde_json::from_slice(&raw).map_err(|e| e.to_string())?;
     let archive = try_load_entity_voiceprints_file(root, &id).map_err(|e| e.to_string())?;
@@ -153,6 +165,7 @@ pub(crate) async fn panel(
     State(root): State<Arc<RouterState>>,
     RoutePath(id): RoutePath<String>,
     Query(page): Query<Page>,
+    Query(shown): Query<Shown>,
     locale: Option<Extension<ResponseLocale>>,
 ) -> Response {
     if let Some(r) = admitted(&b) {
@@ -161,12 +174,12 @@ pub(crate) async fn panel(
     let locale = response_locale(locale);
     let limit = page.limit.unwrap_or(PAGE_SIZE);
     match solstone_core_serving::seam::run_blocking(move || {
-        list_with_options(&root, &id, page.cursor, limit, page.hydrate)
+        list_with_options(&root, shown.chosen(&id), page.cursor, limit, page.hydrate)
     })
     .await
     {
         Ok(Ok(v)) => Json(v).into_response(),
-        Ok(Err(e)) => failure(locale, e),
+        Ok(Err(e)) => refused(locale, e),
         Err(e) => failure(locale, e),
     }
 }
@@ -181,6 +194,7 @@ pub(crate) async fn remove_route(
     Extension(b): Extension<AccessBasis>,
     State(root): State<Arc<RouterState>>,
     RoutePath(id): RoutePath<String>,
+    Query(shown): Query<Shown>,
     locale: Option<Extension<ResponseLocale>>,
     request: Request,
 ) -> Response {
@@ -204,9 +218,13 @@ pub(crate) async fn remove_route(
             .into_response();
         }
     };
-    match solstone_core_serving::seam::run_blocking(move || remove(&root, &id, &body.key)).await {
+    match solstone_core_serving::seam::run_blocking(move || {
+        remove(&root, shown.chosen(&id), &body.key)
+    })
+    .await
+    {
         Ok(Ok(v)) => Json(v).into_response(),
-        Ok(Err(e)) => failure(locale, e),
+        Ok(Err(e)) => refused(locale, e),
         Err(e) => failure(locale, e),
     }
 }

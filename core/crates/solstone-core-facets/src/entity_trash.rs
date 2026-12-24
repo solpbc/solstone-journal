@@ -40,6 +40,7 @@ use std::path::Path;
 use serde::Serialize;
 use serde_json::Value;
 use solstone_core_entity::facet_links::LinkDirs;
+use solstone_core_entity::{ChosenEntity, EntityLifecycleError, resolve_entity_dir};
 use solstone_core_entity_matching::entity_slug;
 use solstone_core_journal_io::MalformedPolicy;
 use solstone_core_removals::{Action, Surface, Unit};
@@ -64,6 +65,10 @@ pub const BUSY: &str = r#"{"code":"busy"}"#;
 /// The entity isn't in the journal.
 pub const GONE: &str = r#"{"code":"gone"}"#;
 
+/// The entity isn't the one the owner chose any more: another folder has its
+/// id, or its folder has another. Nothing moves.
+pub const CHANGED: &str = r#"{"code":"changed"}"#;
+
 /// A facet link couldn't be read, so what the entity holds can't be told.
 pub const LINK_UNREADABLE: &str = r#"{"code":"link_unreadable"}"#;
 
@@ -75,7 +80,7 @@ pub const AMBIGUITIES_UNREADABLE: &str = r#"{"code":"ambiguities_unreadable"}"#;
 pub const TAKEN: &str = r#"{"code":"taken"}"#;
 
 /// The code of a refusal from this kind: `principal`, `record_damaged`,
-/// `busy`, `gone`, `taken`, `waits_facets`, `link_unreadable`,
+/// `busy`, `gone`, `changed`, `taken`, `waits_facets`, `link_unreadable`,
 /// `ambiguities_unreadable`, or `failed`
 /// for anything that isn't a refusal.
 pub fn refusal_code(error: &TrashError) -> String {
@@ -100,59 +105,6 @@ const KEPT_AMBIGUITIES: &str = "ambiguities";
 /// The most kept ambiguity records one item carries.
 const KEPT_LIMIT: usize = 64;
 
-/// What deleting one entity takes, as the trash is given it.
-pub fn chosen_entity(journal: &Path, entity_id: &str) -> Result<Option<Chosen>, String> {
-    let dir = winner(journal, entity_id)?;
-    chosen_in(journal, entity_id, dir, &|id| link_paths(journal, id))
-}
-
-/// [`chosen_entity`] for each of `entity_ids`, from one read of the journal's
-/// entities and one read of its facet links: finding one entity's folder or
-/// links reads them all, so a set finds them together. Each move still checks
-/// its own entity and links under its hold.
-pub fn chosen_entities(
-    journal: &Path,
-    entity_ids: &[String],
-) -> Vec<Result<Option<Chosen>, String>> {
-    if entity_ids.is_empty() {
-        return Vec::new();
-    }
-    let map = solstone_core_entity::read_identity_map(journal).map_err(|error| error.to_string());
-    let links = std::cell::OnceCell::new();
-    entity_ids
-        .iter()
-        .map(|id| {
-            let map = map.as_ref().map_err(Clone::clone)?;
-            chosen_in(journal, id, map.resolved.get(id).cloned(), &|entity_id| {
-                links
-                    .get_or_init(|| all_link_paths(journal))
-                    .as_ref()
-                    .map(|by_entity| by_entity.get(entity_id).cloned().unwrap_or_default())
-                    .map_err(Clone::clone)
-            })
-        })
-        .collect()
-}
-
-fn chosen_in(
-    journal: &Path,
-    entity_id: &str,
-    dir: Option<String>,
-    links: &dyn Fn(&str) -> Result<Vec<String>, String>,
-) -> Result<Option<Chosen>, String> {
-    let Some(dir) = dir else {
-        return Ok(None);
-    };
-    let label = entity_name(journal, &dir)?;
-    let mut paths = vec![entity_rel(&dir)];
-    paths.extend(links(entity_id)?);
-    Ok(Some(Chosen {
-        unit: Unit::Entity,
-        paths,
-        label,
-    }))
-}
-
 /// What the page shows before a delete: the entity's type, how many facets
 /// link it, and whether it has a voice.
 #[derive(Clone, Debug, Default, Eq, PartialEq, Serialize)]
@@ -165,16 +117,19 @@ pub struct EntityPreview {
     pub hidden: bool,
 }
 
-/// [`EntityPreview`] for live entity `entity_id`; `None` when it isn't one.
-pub fn preview(journal: &Path, entity_id: &str) -> Result<Option<EntityPreview>, String> {
-    let Some(dir) = winner(journal, entity_id)? else {
-        return Ok(None);
-    };
+/// [`EntityPreview`] for `entity`, or why it can't be deleted.
+pub fn preview<'a>(
+    journal: &Path,
+    entity: impl Into<ChosenEntity<'a>>,
+) -> Result<EntityPreview, TrashError> {
+    let entity = entity.into();
+    let unreadable = |_| TrashError::Held(LINK_UNREADABLE.to_owned());
+    let dir = resolve_entity_dir(journal, entity).map_err(not_chosen)?;
     let identity = solstone_core_entity::read_entity_identity(journal, &dir)
-        .map_err(|error| error.to_string())?;
+        .map_err(|error| unreadable(error.to_string()))?;
     let voice = solstone_core_entity::entity_voiceprints_path(journal, &dir)
         .is_ok_and(|path| path.is_file());
-    Ok(Some(EntityPreview {
+    Ok(EntityPreview {
         entity_type: identity.as_ref().and_then(|identity| {
             identity
                 .value()
@@ -182,12 +137,21 @@ pub fn preview(journal: &Path, entity_id: &str) -> Result<Option<EntityPreview>,
                 .and_then(Value::as_str)
                 .map(str::to_owned)
         }),
-        facets: link_paths(journal, entity_id)?.len(),
+        facets: link_paths(journal, entity.id).map_err(unreadable)?.len(),
         voice,
         hidden: identity
             .as_ref()
             .is_some_and(|identity| solstone_core_entity::entity_is_hidden(identity.value())),
-    }))
+    })
+}
+
+/// Why an entity the owner chose has no folder to take.
+fn not_chosen(error: EntityLifecycleError) -> TrashError {
+    match error {
+        EntityLifecycleError::EntityNotFound { .. } => TrashError::Missing("entity".to_owned()),
+        EntityLifecycleError::EntityChanged { .. } => TrashError::Held(CHANGED.to_owned()),
+        _ => TrashError::Held(LINK_UNREADABLE.to_owned()),
+    }
 }
 
 /// What the trash page shows of an entity in the trash.
@@ -268,6 +232,9 @@ pub struct Entities<'a> {
     /// stands for the checks under that hold and the map written afterwards,
     /// less the folder the delete itself moves.
     held: Held,
+    /// The id each folder was chosen for, so a move takes that entity or
+    /// nothing. A set that a stop interrupted is finished without it.
+    chosen: std::cell::RefCell<HashMap<String, String>>,
 }
 
 struct HeldDelete {
@@ -283,6 +250,7 @@ impl<'a> Entities<'a> {
             index,
             on_detached: None,
             held: Held::default(),
+            chosen: std::cell::RefCell::default(),
         }
     }
 
@@ -360,18 +328,71 @@ impl<'a> Entities<'a> {
         solstone_core_entity::write_resolved_identity_map_cache(journal, &resolved)
     }
 
-    /// Move entity `entity_id` to the trash, as the owner's `action` from
-    /// `surface`.
-    pub fn trash(
+    /// What deleting `entity` takes, as the trash is given it.
+    fn choose_one(
         &self,
         journal: &Path,
-        entity_id: &str,
+        entity: ChosenEntity<'_>,
+        resolved: &HashMap<String, String>,
+        links: &dyn Fn(&str) -> Result<Vec<String>, String>,
+    ) -> Result<Chosen, TrashError> {
+        let unreadable = |_| TrashError::Held(LINK_UNREADABLE.to_owned());
+        let dir = entity.dir_in(journal, resolved).map_err(not_chosen)?;
+        let label = entity_name(journal, &dir).map_err(unreadable)?;
+        let mut paths = vec![entity_rel(&dir)];
+        paths.extend(links(entity.id).map_err(unreadable)?);
+        self.chosen.borrow_mut().insert(dir, entity.id.to_owned());
+        Ok(Chosen {
+            unit: Unit::Entity,
+            paths,
+            label,
+        })
+    }
+
+    /// What deleting each of `entities` takes, or why it can't be deleted, from
+    /// one read of the journal's entities and one read of its facet links:
+    /// finding one entity's folder or links reads them all, so a set finds them
+    /// together. Each move still checks its own entity and links under its hold.
+    pub fn choose(
+        &self,
+        journal: &Path,
+        entities: &[ChosenEntity<'_>],
+    ) -> Vec<Result<Chosen, TrashError>> {
+        if entities.is_empty() {
+            return Vec::new();
+        }
+        let map = solstone_core_entity::read_identity_map(journal);
+        let links = std::cell::OnceCell::new();
+        entities
+            .iter()
+            .map(|entity| {
+                let map = map
+                    .as_ref()
+                    .map_err(|_| TrashError::Held(LINK_UNREADABLE.to_owned()))?;
+                self.choose_one(journal, *entity, &map.resolved, &|id| {
+                    links
+                        .get_or_init(|| all_link_paths(journal))
+                        .as_ref()
+                        .map(|by_entity| by_entity.get(id).cloned().unwrap_or_default())
+                        .map_err(Clone::clone)
+                })
+            })
+            .collect()
+    }
+
+    /// Move `entity` to the trash, as the owner's `action` from `surface`.
+    pub fn trash<'e>(
+        &self,
+        journal: &Path,
+        entity: impl Into<ChosenEntity<'e>>,
         action: Action,
         surface: Surface,
     ) -> Result<Item, TrashError> {
-        let chosen = chosen_entity(journal, entity_id)
-            .map_err(|_| TrashError::Held(LINK_UNREADABLE.to_owned()))?
-            .ok_or_else(|| TrashError::Missing("entity".to_owned()))?;
+        let map = solstone_core_entity::read_identity_map(journal)
+            .map_err(|_| TrashError::Held(LINK_UNREADABLE.to_owned()))?;
+        let chosen = self.choose_one(journal, entity.into(), &map.resolved, &|id| {
+            link_paths(journal, id)
+        })?;
         solstone_core_trash::detach_labelled(
             journal,
             self,
@@ -436,7 +457,9 @@ impl Kind for Entities<'_> {
                 entities: solstone_core_entity::read_identity_group_map(journal).ok(),
                 links: None,
             });
-            let links = hold_going(journal, item, &|id| self.winner(journal, id))?;
+            let links = hold_going(journal, item, &self.chosen.borrow(), &|id| {
+                self.winner(journal, id)
+            })?;
             if let Some(held) = self.held.borrow_mut().as_mut() {
                 held.links = links;
             }
@@ -602,12 +625,14 @@ fn queue_moved_links_detections(journal: &Path, files: &[String]) -> Result<(), 
     Ok(())
 }
 
-/// Going: refuse the owner's own entity and a link that can't be read, then
+/// Going: refuse the owner's own entity, one that isn't who was `chosen` in
+/// its folder any more, and a link that can't be read, then
 /// keep the id before anything moves. Returns the live entity's id and verified
 /// link paths so `current_paths` under the same hold can reuse them.
 fn hold_going(
     journal: &Path,
     item: &Item,
+    chosen: &HashMap<String, String>,
     winner: &dyn Fn(&str) -> Result<Option<String>, String>,
 ) -> Result<Option<(String, Vec<String>)>, String> {
     let Some(dir) = item.paths.first().and_then(|path| entity_dir_of(path)) else {
@@ -623,10 +648,13 @@ fn hold_going(
                 return Err(PRINCIPAL.to_owned());
             }
             let id = identity.entity_id().to_owned();
-            // A folder that lost its id to another isn't the entity: nothing
-            // is kept, and the move finds nothing to take.
-            if !matches!(winner(&id), Ok(Some(live)) if live == dir) {
-                return Ok(None);
+            let is_live = matches!(winner(&id), Ok(Some(live)) if live == dir);
+            match chosen.get(dir) {
+                Some(chosen) if !is_live || *chosen != id => return Err(CHANGED.to_owned()),
+                // A folder that lost its id to another isn't the entity:
+                // nothing is kept, and the move finds nothing to take.
+                None if !is_live => return Ok(None),
+                _ => {}
             }
             let links = link_paths(journal, &id).map_err(|_| LINK_UNREADABLE.to_owned())?;
             (id, dir.to_owned(), Some(links))

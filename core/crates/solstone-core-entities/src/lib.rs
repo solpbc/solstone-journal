@@ -24,6 +24,9 @@ pub(crate) use router::router;
 pub use tidy::count_possible_duplicates;
 
 #[cfg(test)]
+mod chosen_tests;
+
+#[cfg(test)]
 mod router_tests;
 
 #[cfg(all(test, feature = "full-tests"))]

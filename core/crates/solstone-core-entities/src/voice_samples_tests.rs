@@ -34,11 +34,11 @@ fn sample_review_removes_only_the_selected_provenance_and_updates_the_archive_co
     assert!(before["items"][0].get("embedding").is_none());
     let key = before["items"][0]["key"].as_str().unwrap();
     assert_eq!(
-        crate::voice_samples::remove(root, "person", key).unwrap()["removed"],
+        crate::voice_samples::remove(root, "person".into(), key).unwrap()["removed"],
         1
     );
     assert_eq!(
-        crate::voice_samples::remove(root, "person", key).unwrap()["removed"],
+        crate::voice_samples::remove(root, "person".into(), key).unwrap()["removed"],
         0
     );
     let remaining = crate::voice_samples::list(root, "person", 0).unwrap();
@@ -48,5 +48,5 @@ fn sample_review_removes_only_the_selected_provenance_and_updates_the_archive_co
         load_entity_voiceprints_file(root, "person").unwrap().rows,
         1
     );
-    assert!(crate::voice_samples::remove(root, "person", "invalid!").is_err());
+    assert!(crate::voice_samples::remove(root, "person".into(), "invalid!").is_err());
 }

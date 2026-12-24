@@ -434,6 +434,7 @@ function summary({ offset = 0, total = 120, folder = '' } = {}) {
   return {
     items: Array.from({ length: count }, (_, i) => ({
       id: `${folder || 'p'}${offset + i}`,
+      entity_id: `${folder || 'p'}${offset + i}`,
       name: `${folder === 'hidden' ? 'Hidden ' : 'Person '}${offset + i}`,
       type: 'Person',
       type_bucket: 'people',
@@ -453,7 +454,7 @@ function summary({ offset = 0, total = 120, folder = '' } = {}) {
 function detail(id) {
   return {
     entity: {
-      id, name: `Person ${id}`, type: 'Person', aka: [], facets: [], blocked: false,
+      id, entity_id: id, name: `Person ${id}`, type: 'Person', aka: [], facets: [], blocked: false,
       is_principal: false, total_observation_count: 0,
     },
   };
@@ -746,6 +747,11 @@ function pageEnv(manifestDir) {
     .replace(/<link[^>]*>/g, '');
   const copy = readCopyTable(path.join(manifestDir, '../solstone-core-entities/src/data/entities_copy.json'));
   return { manifestDir, script, markup, copy };
+}
+
+// How the page names the entity a request is about, for the same cases.
+function chosenSource(workspace) {
+  return workspace.slice(workspace.indexOf('  function journalEntityUrl('), workspace.indexOf('  function facetEntitiesUrl('));
 }
 
 // The page's `settleChange` for cases that run one of its functions alone,
@@ -2515,4 +2521,4 @@ module.exports = async function entitiesContractCases(manifestDir) {
   return cases;
 };
 
-Object.assign(module.exports, { makePage, pageEnv, settle, journal, detail, boot, settleChangeAlone, followChangeAlone, ORIGIN });
+Object.assign(module.exports, { makePage, pageEnv, settle, journal, detail, boot, settleChangeAlone, followChangeAlone, chosenSource, ORIGIN });

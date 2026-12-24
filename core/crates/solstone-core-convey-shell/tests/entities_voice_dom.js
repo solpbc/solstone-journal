@@ -6,7 +6,7 @@ const fs = require('fs');
 const path = require('path');
 const vm = require('vm');
 const {Node} = require('./entities_faces_dom.js');
-const {settleChangeAlone, followChangeAlone} = require('./entities_contract_dom.js');
+const {settleChangeAlone, followChangeAlone, chosenSource} = require('./entities_contract_dom.js');
 
 module.exports = async function(manifestDir) {
   let cases = 0;
@@ -20,7 +20,7 @@ module.exports = async function(manifestDir) {
   let samples = [{key:'selected', day:'20261112', stream:'mic', stream_layout:'named', segment_key:'120000_300', source:'audio', sentence_id:7}];
   const calls = [];
   const entity = {id:'person',type:'Person'};
-  const context = {document:doc, ENT_COPY:copy, currentDetailEntity:entity, ctx:{disposed:false},
+  const context = {URLSearchParams, document:doc, ENT_COPY:copy, currentDetailEntity:entity, ctx:{disposed:false},
     groupedCount: value => String(value),
     entityErrorMessage:(_e,fallback) => fallback,
     apiJson:async (url, init={}) => {
@@ -41,11 +41,12 @@ module.exports = async function(manifestDir) {
     segmentTimeOfDay: (segment) => `time<${segment}>`,
   };
   journalContext(context);
+  vm.runInContext(chosenSource(workspace), context);
   vm.runInContext(workspace.slice(workspace.indexOf('function entityWindowArgs('), workspace.indexOf('// Every entities refusal')), context);
   vm.runInContext(workspace.slice(workspace.indexOf('function entityCountArgs('), workspace.indexOf('function fillLastMentionedDate(')), context);
   vm.runInContext(workspace.slice(workspace.indexOf('let voiceSamplesRequest ='), workspace.indexOf('function openFacesPanel(')),context);
   vm.runInContext(workspace.slice(workspace.indexOf('function renderJournalEntityMergePreview('),workspace.indexOf('async function commitJournalEntityMerge(')),context);
-  context.renderJournalEntityMergePreview('source','target','Target',{aliases_added:0,emails_added:0,voiceprints_added:4,voiceprints_target_total:6,notes_on_source:2,speaker_labels:3,activity_records:1,other_changes_not_previewed:true,both_have_profile_pic:true});
+  context.renderJournalEntityMergePreview({id:'source',name:'Source'},{id:'target',name:'Target'},{aliases_added:0,emails_added:0,voiceprints_added:4,voiceprints_target_total:6,notes_on_source:2,speaker_labels:3,activity_records:1,other_changes_not_previewed:true,both_have_profile_pic:true});
   const previewButtons = previewPanel.all(n => n.tagName === 'BUTTON');
   check(previewPanel.children[0].textContent.includes('4') && !previewPanel.children[0].textContent.includes('0 alias') && previewButtons.length === 2,'the four samples to add are visible before the merge and swap controls, omitting zero-count fields');
   check(previewButtons[0].textContent.includes('Target'),'the merge confirmation control names the surviving entity');

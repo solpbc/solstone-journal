@@ -70,11 +70,11 @@ pub use journal_entities::{
     load_all_journal_entities_in,
 };
 pub use lifecycle::{
-    EntityLifecycleError, adopt_configured_principal, delete_entity_directory, entity_is_hidden,
-    entity_is_hide_protected, has_journal_principal, identity_is_principal,
+    ChosenEntity, EntityLifecycleError, adopt_configured_principal, delete_entity_directory,
+    entity_is_hidden, entity_is_hide_protected, has_journal_principal, identity_is_principal,
     identity_name_restore_allowed, journal_principal_entry, principal_from_live_entities,
-    read_journal_principal, restore_identity_snapshot, restore_journal_entity_version,
-    unblock_journal_entity,
+    read_journal_principal, resolve_entity_dir, restore_identity_snapshot,
+    restore_journal_entity_version, unblock_journal_entity,
 };
 pub use map::{
     EntityIdentityGroupMap, EntityIdentityMap, IdentityMapLoser, IdentityMapLoserReason,

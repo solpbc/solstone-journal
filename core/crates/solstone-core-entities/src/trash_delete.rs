@@ -13,7 +13,7 @@ use std::sync::Arc;
 
 use axum::Json;
 use axum::body::Bytes;
-use axum::extract::{Extension, Path as RoutePath, State};
+use axum::extract::{Extension, Path as RoutePath, Query, State};
 use axum::http::header::USER_AGENT;
 use axum::http::{HeaderMap, StatusCode};
 use axum::response::{IntoResponse, Response};
@@ -23,13 +23,13 @@ use solstone_core_convey_http::{
     identity::AccessBasis,
     window_catalog::{response_locale, text},
 };
-use solstone_core_facets::entity_trash::{
-    Entities, chosen_entities, preview as entity_preview, refusal_code,
-};
+use solstone_core_entity::ChosenEntity;
+use solstone_core_facets::entity_trash::{Entities, preview as entity_preview, refusal_code};
 use solstone_core_indexer_store::RetentionIndex;
 use solstone_core_removals::{Action, Page, Surface};
 use solstone_core_trash::{Item, SetResult, TrashError};
 
+use crate::model::Shown;
 use crate::router::{RouterState, admitted};
 
 /// The most entities one set may hold.
@@ -48,6 +48,9 @@ struct DeleteBody {
 #[derive(Debug, serde::Deserialize)]
 struct SetBody {
     ids: Vec<String>,
+    /// The folder a page showed each of `ids` in, in the same order.
+    #[serde(default)]
+    folders: Option<Vec<String>>,
     #[serde(default)]
     erase: bool,
     #[serde(default)]
@@ -70,6 +73,7 @@ fn words(locale: &str, code: &str) -> String {
         "record_damaged" => "journal.window.entities.response.delete.refusal.record.damaged",
         "busy" => "journal.window.entities.response.delete.refusal.busy",
         "gone" => "journal.window.entities.response.delete.refusal.gone",
+        "changed" => "journal.window.entities.response.photo.face.action.changed",
         "link_unreadable" => "journal.window.entities.response.delete.refusal.link.unreadable",
         "ambiguities_unreadable" => {
             "journal.window.entities.response.delete.refusal.ambiguities.unreadable"
@@ -148,6 +152,7 @@ pub(crate) async fn delete_entity(
     Extension(b): Extension<AccessBasis>,
     State(state): State<Arc<RouterState>>,
     RoutePath(entity_id): RoutePath<String>,
+    Query(shown): Query<Shown>,
     headers: HeaderMap,
     locale: Option<Extension<ResponseLocale>>,
     body: Bytes,
@@ -170,7 +175,12 @@ pub(crate) async fn delete_entity(
         let index = RetentionIndex::new(&root);
         let entities = Entities::new(&index)
             .with_on_detached(&solstone_core_speaker_resolve::cleanup_entity_references_on_detach);
-        let item = match entities.trash(&root, &entity_id, Action::EntityDelete, surface) {
+        let item = match entities.trash(
+            &root,
+            shown.chosen(&entity_id),
+            Action::EntityDelete,
+            surface,
+        ) {
             Ok(item) => item,
             // It left the journal; the sweep finishes what remains.
             Err(TrashError::Unfinished(item_id)) => solstone_core_trash::item(&root, &item_id)?
@@ -205,13 +215,21 @@ pub(crate) async fn delete_set(
     let Ok(request) = serde_json::from_slice::<SetBody>(&body) else {
         return refused(locale, "bad_request");
     };
-    if request.ids.is_empty() || request.ids.len() > SET_LIMIT {
+    if request.ids.is_empty()
+        || request.ids.len() > SET_LIMIT
+        || request
+            .folders
+            .as_ref()
+            .is_some_and(|folders| folders.len() != request.ids.len())
+    {
         return refused(locale, "bad_request");
     }
-    let mut ids: Vec<String> = Vec::new();
+    let mut folders = request.folders.unwrap_or_default().into_iter();
+    let mut picks: Vec<(String, Option<String>)> = Vec::new();
     for id in request.ids {
-        if !ids.contains(&id) {
-            ids.push(id);
+        let pick = (id, folders.next());
+        if !picks.contains(&pick) {
+            picks.push(pick);
         }
     }
     let surface = surface_of(&headers);
@@ -219,27 +237,31 @@ pub(crate) async fn delete_set(
     let erase = request.erase;
     let backups = request.backups;
     let outcome = solstone_core_serving::seam::run_blocking(move || {
+        let index = RetentionIndex::new(&root);
+        let kind = Entities::new(&index)
+            .with_on_detached(&solstone_core_speaker_resolve::cleanup_entity_references_on_detach);
         let mut failed = Vec::new();
         let mut chosen = Vec::new();
         let mut order = Vec::new();
         // Every folder from one read of the entities, not one read for each.
-        let things = chosen_entities(&root, &ids);
-        for (id, thing) in ids.into_iter().zip(things) {
+        let entities: Vec<ChosenEntity<'_>> = picks
+            .iter()
+            .map(|(id, folder)| ChosenEntity {
+                id,
+                folder: folder.as_deref(),
+            })
+            .collect();
+        for (pick, thing) in picks.iter().zip(kind.choose(&root, &entities)) {
             match thing {
-                Ok(Some(thing)) => {
+                Ok(thing) => {
                     chosen.push(thing);
-                    order.push(id);
+                    order.push(pick);
                 }
-                Ok(None) => failed.push(refusal_row(locale, &id, "gone")),
-                Err(_) => failed.push(refusal_row(locale, &id, "link_unreadable")),
+                Err(error) => failed.push(refusal_row(locale, pick, &refusal_code(&error))),
             }
         }
         let mut done = Vec::new();
         if !chosen.is_empty() {
-            let index = RetentionIndex::new(&root);
-            let kind = Entities::new(&index).with_on_detached(
-                &solstone_core_speaker_resolve::cleanup_entity_references_on_detach,
-            );
             let results = solstone_core_trash::detach_set_with(
                 &root,
                 &[&kind],
@@ -249,14 +271,14 @@ pub(crate) async fn delete_set(
                 erase,
                 backups,
             )?;
-            for (id, result) in order.into_iter().zip(results) {
+            for (pick, result) in order.into_iter().zip(results) {
                 match result {
-                    SetResult::Moved { item, erased } => done.push(json!({
-                        "id": id,
-                        "result": moved(&root, &item, erase, erased),
-                    })),
+                    SetResult::Moved { item, erased } => done.push(row(
+                        pick,
+                        json!({"result": moved(&root, &item, erase, erased)}),
+                    )),
                     SetResult::Refused(error) => {
-                        failed.push(refusal_row(locale, &id, &refusal_code(&error)));
+                        failed.push(refusal_row(locale, pick, &refusal_code(&error)));
                     }
                 }
             }
@@ -271,8 +293,21 @@ pub(crate) async fn delete_set(
     }
 }
 
-fn refusal_row(locale: &str, id: &str, code: &str) -> Value {
-    json!({"id": id, "reason": code, "error": words(locale, code)})
+/// A set's answer for one entity: its id and, where the request gave it, the
+/// folder it was shown in, which tells two entities of one id apart.
+fn row((id, folder): &(String, Option<String>), answer: Value) -> Value {
+    let mut row = json!({"id": id});
+    if let Some(folder) = folder {
+        row["folder"] = json!(folder);
+    }
+    if let (Some(row), Value::Object(answer)) = (row.as_object_mut(), answer) {
+        row.extend(answer);
+    }
+    row
+}
+
+fn refusal_row(locale: &str, pick: &(String, Option<String>), code: &str) -> Value {
+    row(pick, json!({"reason": code, "error": words(locale, code)}))
 }
 
 /// What deleting an entity would take: its type, how many facets link it,
@@ -281,6 +316,7 @@ pub(crate) async fn preview(
     Extension(b): Extension<AccessBasis>,
     State(state): State<Arc<RouterState>>,
     RoutePath(entity_id): RoutePath<String>,
+    Query(shown): Query<Shown>,
     locale: Option<Extension<ResponseLocale>>,
 ) -> Response {
     if let Some(response) = admitted(&b) {
@@ -288,11 +324,13 @@ pub(crate) async fn preview(
     }
     let locale = response_locale(locale);
     let root = state.journal_root.clone();
-    match solstone_core_serving::seam::run_blocking(move || entity_preview(&root, &entity_id)).await
+    match solstone_core_serving::seam::run_blocking(move || {
+        entity_preview(&root, shown.chosen(&entity_id))
+    })
+    .await
     {
-        Ok(Ok(Some(preview))) => (StatusCode::OK, Json(json!(preview))).into_response(),
-        Ok(Ok(None)) => refused(locale, "gone"),
-        Ok(Err(_)) => refused(locale, "link_unreadable"),
+        Ok(Ok(preview)) => (StatusCode::OK, Json(json!(preview))).into_response(),
+        Ok(Err(error)) => refused(locale, &refusal_code(&error)),
         Err(_) => refused(locale, "failed"),
     }
 }

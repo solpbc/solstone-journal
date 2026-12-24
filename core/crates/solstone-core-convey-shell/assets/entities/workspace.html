@@ -3925,6 +3925,31 @@ body.presentation-mode .entity-desc { color: var(--ink-soft); }
     return `/app/entities/api/journal/entity/${encodeURIComponent(id)}`;
   }
 
+  // The entity a request is about: its own id, with the folder this page showed
+  // it in, which the journal checks before it acts. The entity's page and the
+  // journal-wide lists say both, `entity_id` and `id`, and so does a facet's
+  // page of one that isn't in the facet, by its folder alone. A facet's own
+  // entities have just the id. One that lost its id to another folder has none:
+  // its folder goes in its place, and the journal refuses it.
+  function chosenEntity({ id, entity_id: own, needs_attachment: outside }) {
+    return own === undefined && !outside ? { id } : { id: own || id, folder: id };
+  }
+
+  function chosenEntityUrl(entity, path = '', params = {}) {
+    const { id, folder } = chosenEntity(entity);
+    const query = new URLSearchParams(folder === undefined ? params : { folder, ...params }).toString();
+    return `${journalEntityUrl(id)}${path}${query && `?${query}`}`;
+  }
+
+  // A facet's routes know an entity by its id alone, so one without an id isn't
+  // sent there: the press ends as a refusal of the journal's would.
+  function withFacetEntityId(entity, send) {
+    const id = entity.entity_id === undefined ? entity.id : entity.entity_id;
+    return id === null ? Promise.resolve({ state: 'refused', error: { rawDetail: entityChangedText() } }) : send(id);
+  }
+
+  const entityChangedText = () => window.JournalI18n.render('journal.window.entities.response.photo.face.action.changed');
+
   function facetEntitiesUrl(facet) {
     return `/app/entities/api/${encodeURIComponent(facet)}`;
   }
@@ -4058,7 +4083,17 @@ body.presentation-mode .entity-desc { color: var(--ink-soft); }
   async function settleEntitiesChange(ctx, { url, method = 'POST', payload, basis = null, refused = [], already = [], from, before, first, going, shown, late, over, ...what }) {
     const { subject } = what;
     const key = `${ctx.view}\u0000${subject}`;
-    const start = before ? async () => { was = await before(entitiesFirst); } : first;
+    const refusals = [...refused, ...already];
+    const refuses = (error) => [error.status, error.reasonCode, error.payload?.reason].some((code) => refusals.includes(code));
+    // What refuses the read before it would refuse the change too.
+    const start = before ? async (end) => {
+      try {
+        was = await before(entitiesFirst);
+      } catch (error) {
+        if (!refuses(error)) throw error;
+        end({ state: 'refused', error });
+      }
+    } : first;
     let ended = false;
     const unlessReplaced = async (end, how) => {
       const last = lastChanges.get(key);
@@ -4079,7 +4114,6 @@ body.presentation-mode .entity-desc { color: var(--ink-soft); }
     };
     const doubt = entityDoubts.get(key);
     entityDoubts.delete(key);
-    const refusals = [...refused, ...already];
     let was;
     let sent = false;
     const seen = before ? (read) => was !== undefined && shown(read, was) : shown;
@@ -4099,7 +4133,7 @@ body.presentation-mode .entity-desc { color: var(--ink-soft); }
         return request;
       },
       shown: seen,
-      refused: (error) => [error.status, error.reasonCode, error.payload?.reason].some((code) => refusals.includes(code)),
+      refused: refuses,
       late: late && ((ending) => { entityDoubts.delete(key); late(ending); }),
     });
     ended = true;
@@ -4162,17 +4196,18 @@ body.presentation-mode .entity-desc { color: var(--ink-soft); }
     });
   }
 
-  function changeEntityHidden(ctx, id, hide, late) {
+  function changeEntityHidden(ctx, entity, hide, late) {
     return settleEntitiesChange(ctx, {
-      from: journalEntityUrl(id),
-      url: `/app/entities/api/journal/entity/${encodeURIComponent(id)}/${hide ? 'block' : 'unblock'}`,
-      subject: `hidden:${id}`,
+      from: journalEntityUrl(entity.id),
+      url: chosenEntityUrl(entity, hide ? '/block' : '/unblock'),
+      subject: `hidden:${entity.id}`,
       kind: hide ? 'hide' : 'unhide',
-      refused: hide ? ['entity_record_damaged'] : [],
+      refused: hide ? ['entity_changed', 'entity_record_damaged'] : ['entity_changed'],
       // Said before anything changes, and also of one that isn't hidden, or not there.
       already: [400],
-      check: () => readEntitiesRecord(ctx, id),
-      shown: (read) => Boolean(read) && (read.blocked === true) === hide,
+      check: () => readEntitiesRecord(ctx, entity.id),
+      // The folder can hold someone else by then.
+      shown: (read) => Boolean(read) && read.entity_id === entity.entity_id && (read.blocked === true) === hide,
       late,
     });
   }
@@ -4184,13 +4219,13 @@ body.presentation-mode .entity-desc { color: var(--ink-soft); }
   // Attaches an entity to a facet, or detaches it.
   function changeEntityLink(ctx, entity, facet, attach, { description = '', late } = {}) {
     const url = `/app/entities/api/${encodeURIComponent(facet)}`;
-    return settleEntitiesChange(ctx, {
+    const change = (id) => settleEntitiesChange(ctx, {
       ...(attach ? {
         url,
         payload: { type: entity.type || 'Person', name: entity.name, description },
         refused: ['missing_required_field', 'invalid_entity_type', 'entity_blocked'],
       } : {
-        url: `${url}/entity/${encodeURIComponent(entity.id)}`,
+        url: `${url}/entity/${encodeURIComponent(id)}`,
         method: 'DELETE',
       }),
       from: journalEntityUrl(entity.id),
@@ -4200,6 +4235,8 @@ body.presentation-mode .entity-desc { color: var(--ink-soft); }
       shown: (read) => linkedToFacet(read, facet) === attach,
       late,
     });
+    // Attaching goes by its name and type.
+    return attach ? change() : withFacetEntityId(entity, change);
   }
 
   function entityNotesUrl(entityId) {
@@ -4281,11 +4318,12 @@ body.presentation-mode .entity-desc { color: var(--ink-soft); }
   // Changes a note of an entity's in one facet: its words, or whether it's hidden.
   // `keep` is the copy that stays in place of this one, so this one is hidden only
   // if a read right before shows that one, and nothing open here can hide it.
-  function changeEntityNote(ctx, entityId, note, { content, over, hide, keep }, late) {
+  function changeEntityNote(ctx, entity, note, { content, over, hide, keep }, late) {
+    const entityId = entity.id;
     const subject = noteSubject(entityId, note);
     const refused = ['missing_required_field'];
-    const url = `/app/entities/api/${encodeURIComponent(note.facet)}/entity/${encodeURIComponent(entityId)}/observations/${encodeURIComponent(note.id)}`;
-    return settleEntitiesChange(ctx, {
+    const noteUrl = (id) => `/app/entities/api/${encodeURIComponent(note.facet)}/entity/${encodeURIComponent(id)}/observations/${encodeURIComponent(note.id)}`;
+    const change = (url) => settleEntitiesChange(ctx, {
       ...(content === undefined ? { url: `${url}/${hide ? 'hide' : 'unhide'}` } : { url, method: 'PATCH', payload: { content } }),
       from: `${entityNotesUrl(entityId)} ${note.facet}`,
       subject,
@@ -4315,6 +4353,7 @@ body.presentation-mode .entity-desc { color: var(--ink-soft); }
       over: over && { ...over, now: (notes) => notes.get(note.id)?.content },
       late,
     });
+    return withFacetEntityId(entity, (id) => change(noteUrl(id)));
   }
 
   // One press for every copy of a note goes one copy at a time, and stops at
@@ -4342,13 +4381,13 @@ body.presentation-mode .entity-desc { color: var(--ink-soft); }
   // Hides the other copies of a note. `kept` says that a read after the last hide
   // still shows the one to be kept, which another tab or another device can hide
   // as soon as that is read. Nothing is put back here: that is the owner's undo.
-  async function keepNoteCopy(ctx, entityId, keep, others, late) {
+  async function keepNoteCopy(ctx, entity, keep, others, late) {
     const proven = async (result) => {
       if (result.state !== 'saved') return result;
-      const kept = await readNoteCopy(entityId, keep).catch(() => '') === 'shown';
+      const kept = await readNoteCopy(entity.id, keep).catch(() => '') === 'shown';
       return kept || result.made.length ? { ...result, kept } : { ...result, state: 'unconfirmed', stale: true };
     };
-    const change = (copy, ending) => changeEntityNote(ctx, entityId, copy, { hide: true, keep }, ending);
+    const change = (copy, ending) => changeEntityNote(ctx, entity, copy, { hide: true, keep }, ending);
     return proven(await changeNoteCopies(others, change, async (ending) => late(await proven(ending))));
   }
 
@@ -4693,8 +4732,8 @@ body.presentation-mode .entity-desc { color: var(--ink-soft); }
     const url = journalEntityUrl(entity.id);
     if (from.startsWith(`${entityNotesUrl(entity.id)} `)) return journalMoments.filterFacet === 'all' && journalMoments.items.length >= journalMoments.total;
     return from === url
-      || (from === `${url}/history` && journalDetailTabState.active === 'manage')
-      || (from === `${facesBase(entity.id)}/faces` && facesPanel.read);
+      || (from === chosenEntityUrl(entity, '/history') && journalDetailTabState.active === 'manage')
+      || (from === chosenEntityUrl(entity, '/faces') && facesPanel.read);
   }
 
   async function readOnReturn() {
@@ -5238,7 +5277,7 @@ async function loadLinkedinConnection(entity, boxId, { again = false } = {}) {
   if (!box) return;
   linkedinRequest += 1;
   const request = linkedinRequest;
-  const none = !entity?.id || entity.type !== 'Person' || entity.is_principal === true || entity.blocked === true;
+  const none = !entity?.id || entity.entity_id === null || entity.type !== 'Person' || entity.is_principal === true || entity.blocked === true;
   if (!again || none) {
     box.hidden = true;
     box.replaceChildren();
@@ -5256,7 +5295,7 @@ async function loadLinkedinConnection(entity, boxId, { again = false } = {}) {
 }
 
 function linkedinUrl(entity) {
-  return `/app/entities/api/journal/entity/${encodeURIComponent(entity.id)}/linkedin`;
+  return chosenEntityUrl(entity, '/linkedin');
 }
 
 // The owner says the connection shown is someone else's, or takes that back.
@@ -5269,6 +5308,7 @@ async function changeLinkedinConnection(entity, box, notThem, button) {
     from: linkedinUrl(entity),
     subject: `linkedin:${entity.id}`,
     repeatable: true,
+    refused: ['entity_changed'],
     check: async () => {
       read = await apiJson(linkedinUrl(entity));
       return read;
@@ -5738,7 +5778,7 @@ function renderObservationItem(obs, { facet = false, curatable = false, entity =
       return errBox ? failIn(errBox, button)(text) : false;
     };
     const restoreCopies = (list) => changeFromNotice(
-      (page, late) => changeNoteCopies(list, (copy, ending) => changeEntityNote(page, entity.id, copy, { hide: false }, ending), late), {
+      (page, late) => changeNoteCopies(list, (copy, ending) => changeEntityNote(page, entity, copy, { hide: false }, ending), late), {
         item: entity.name,
         fallback: window.JournalI18n.render('journal.window.entities.curation.notes.error.restore'),
         done: () => entitiesHooks?.changed(entity.id),
@@ -5790,7 +5830,7 @@ function renderObservationItem(obs, { facet = false, curatable = false, entity =
         const close = closesSaved(editorSlot, [textarea], saveBtn, () => editorSlot.replaceChildren(), errBox);
         const there = entityStaysOpen();
         const same = () => textarea.isConnected && textarea.value.trim() === nextText;
-        await holdNote(ctx, subjects, () => followChange((late, drew = filled, before) => changeNoteCopies(copies, (copy, ending) => changeEntityNote(ctx, entity.id, copy, { content: nextText, over: { drew, same, there } }, ending), late, before), {
+        await holdNote(ctx, subjects, () => followChange((late, drew = filled, before) => changeNoteCopies(copies, (copy, ending) => changeEntityNote(ctx, entity, copy, { content: nextText, over: { drew, same, there } }, ending), late, before), {
           item: nextText,
           fallback: window.JournalI18n.render('journal.window.entities.curation.notes.error.save'),
           same,
@@ -5896,7 +5936,7 @@ function renderObservationItem(obs, { facet = false, curatable = false, entity =
               onClick: () => restoreCopies(made),
             }] : [],
           });
-          await holdNote(ctx, subjects, () => followChange((late) => keepNoteCopy(ctx, entity.id, keepCopy, otherCopies, late), {
+          await holdNote(ctx, subjects, () => followChange((late) => keepNoteCopy(ctx, entity, keepCopy, otherCopies, late), {
             item: row.content,
             fallback: window.JournalI18n.render('journal.window.entities.curation.notes.error.hide'),
             done: () => {
@@ -5971,8 +6011,8 @@ function renderObservationItem(obs, { facet = false, curatable = false, entity =
             submitBtn.disabled = true;
             errBox.hidden = true;
             const close = closesSaved(editorSlot, [select], submitBtn, () => editorSlot.replaceChildren(), errBox);
-            await holdNote(ctx, subjects, () => followChange((late) => settleChange({
-              url: `/app/entities/api/${encodeURIComponent(row.facet)}/entity/${encodeURIComponent(entity.id)}/observations/${encodeURIComponent(row.id)}/move`,
+            await holdNote(ctx, subjects, () => followChange((late) => withFacetEntityId(entity, (id) => settleChange({
+              url: `/app/entities/api/${encodeURIComponent(row.facet)}/entity/${encodeURIComponent(id)}/observations/${encodeURIComponent(row.id)}/move`,
               payload: { to_facet: toFacet },
               subject: `note:${row.facet}:${entity.id}:${row.id}`,
               kind: 'note-move',
@@ -5985,7 +6025,7 @@ function renderObservationItem(obs, { facet = false, curatable = false, entity =
               },
               shown: (notes) => notes.arrived === true && !notes.has(row.id),
               late,
-            }), {
+            })), {
               item: row.content,
               fallback: window.JournalI18n.render('journal.window.entities.curation.notes.error.move'),
               done: () => {
@@ -6010,7 +6050,7 @@ function renderObservationItem(obs, { facet = false, curatable = false, entity =
     hideBtn.textContent = window.JournalI18n.render('journal.window.entities.curation.notes.menu.hide');
     hideBtn.onclick = async () => {
       hideBtn.disabled = true;
-      await holdNote(ctx, subjects, () => followChange((late) => changeNoteCopies(copies, (copy, ending) => changeEntityNote(ctx, entity.id, copy, { hide: true }, ending), late), {
+      await holdNote(ctx, subjects, () => followChange((late) => changeNoteCopies(copies, (copy, ending) => changeEntityNote(ctx, entity, copy, { hide: true }, ending), late), {
         item: row.content,
         fallback: window.JournalI18n.render('journal.window.entities.curation.notes.error.hide'),
         done: () => notifyMutated({ kind: 'hide', row }),
@@ -6235,7 +6275,7 @@ async function reloadCurrentJournalEntity({ again = false } = {}) {
   })), () => document.getElementById('journal-detail-name'));
   if (returned) {
     loadLinkedinConnection(currentDetailEntity, 'journal-detail-linkedin', { again: true });
-    if (facesPanel.request === faces && facesPanel.data?.state !== 'none') loadFacesPanel(id, facesPanel.name, { keep: facesPanel.error?.key !== 'ENT_FACES_LOAD_FAILED' });
+    if (facesPanel.request === faces && facesPanel.data?.state !== 'none') loadFacesPanel(currentDetailEntity, { keep: facesPanel.error?.key !== 'ENT_FACES_LOAD_FAILED' });
     scopeMetadataDirty = true;
     loadEntities({ behind: true });
   }
@@ -6684,7 +6724,7 @@ function renderJournalMoments(entity, token) {
         restoreBtn.textContent = window.JournalI18n.render('journal.window.entities.curation.notes.hidden.restore');
         restoreBtn.onclick = async () => {
           restoreBtn.disabled = true;
-          await followChange((late) => changeEntityNote(ctx, entity.id, hiddenRow, { hide: false }, late), {
+          await followChange((late) => changeEntityNote(ctx, entity, hiddenRow, { hide: false }, late), {
             item: hiddenRow.content,
             fallback: window.JournalI18n.render('journal.window.entities.curation.notes.error.restore'),
             done: () => reloadCurrentJournalEntity(),
@@ -8089,10 +8129,9 @@ function syncHeroAvatar(entity, facesData = null) {
   const state = facesData?.state || entity.photo_state || (entity.has_photo ? 'confirmed' : 'none');
   if (state === 'confirmed' || (!facesData && entity.has_photo)) {
     const img = document.createElement('img');
-    const ver = facesData?.last_action ? `?v=${encodeURIComponent(facesData.last_action)}` : '';
-    img.src = `/app/entities/api/journal/entity/${encodeURIComponent(entity.id)}/photo${ver}`;
+    img.src = chosenEntityUrl(entity, '/photo', facesData?.last_action ? { v: facesData.last_action } : {});
     img.alt = '';
-    img.dataset.photoFor = entity.id;
+    img.dataset.photoFor = chosenEntity(entity).id;
     img.onerror = () => {
       host.replaceChildren(document.createTextNode(journalEntityInitials(entity.name)));
     };
@@ -8143,7 +8182,7 @@ function selectJournalDetailTab(tabId, { focusTab = false } = {}) {
     loadVoiceSamples(entity);
   } else if (next === 'manage' && !journalDetailTabState.loaded.manage) {
     journalDetailTabState.loaded.manage = true;
-    loadJournalTrustDetails(entity.id);
+    loadJournalTrustDetails(entity);
   }
 }
 
@@ -8625,7 +8664,7 @@ function renderJournalDetailView(entity, { initialFilterFacet = 'all', before = 
             e.stopPropagation();
             openFacetMoveModalForItems(
               facet.name,
-              [{ id: entity.id, name: entity.name, observation_count: Number(facet.observation_count) || 0 }],
+              [{ id: entity.id, entity_id: entity.entity_id, name: entity.name, observation_count: Number(facet.observation_count) || 0 }],
               moveBtn,
               { onDone: () => reloadCurrentJournalEntity() }
             );
@@ -9029,7 +9068,9 @@ function renderJournalDetailView(entity, { initialFilterFacet = 'all', before = 
     loaded: before ? { ...journalDetailTabState.loaded, manage: false } : { connections: false, voice: false, manage: false },
   };
 
-  if (before && facesPanel.entityId === entity.id && (before.photo_state || 'none') === (entity.photo_state || 'none')) {
+  if (before && facesPanel.entity?.id === entity.id && before.entity_id === entity.entity_id
+    && (before.photo_state || 'none') === (entity.photo_state || 'none')) {
+    facesPanel.entity = entity;
     facesPanel.name = entity.name || '';
     renderFacesPanel();
   } else openFacesPanel(entity);
@@ -9107,7 +9148,7 @@ function closeJournalMergeResults() {
 
 function selectJournalMergeTarget(candidate) {
   const input = document.getElementById('journal-detail-merge-target');
-  journalMergeTarget = {id: candidate.id, name: candidate.name || candidate.id};
+  journalMergeTarget = { id: candidate.id, entity_id: candidate.entity_id, name: candidate.name || candidate.id };
   input.value = journalMergeTarget.name;
   document.getElementById('journal-detail-merge-btn').disabled = false;
   closeJournalMergeResults();
@@ -9236,7 +9277,7 @@ function renderJournalTrustControls(entity) {
   input.disabled = entity.blocked === true;
   mergeButton.disabled = true;
   mergeButton.onclick = () => {
-    if (journalMergeTarget) previewJournalEntityMerge(entity.id, journalMergeTarget.id);
+    if (journalMergeTarget) previewJournalEntityMerge(currentDetailEntity, journalMergeTarget);
   };
   input.oninput = () => {
     journalMergeTarget = null;
@@ -9251,15 +9292,16 @@ function renderJournalTrustControls(entity) {
   }
 }
 
-async function loadJournalTrustDetails(entityId) {
+async function loadJournalTrustDetails(entity) {
+  const url = chosenEntityUrl(entity, '/history');
   try {
-    const history = await apiJson(`/app/entities/api/journal/entity/${encodeURIComponent(entityId)}/history`);
-    if (currentDetailEntity?.id !== entityId) return;
-    entitiesShowed(`${journalEntityUrl(entityId)}/history`, history);
+    const history = await apiJson(url);
+    if (currentDetailEntity?.id !== entity.id) return;
+    entitiesShowed(url, history);
     if (document.getElementById('journal-detail-history').textContent === ENT_COPY.ENT_TRUST_LOAD_FAILED) hideInlineError('journal-detail-trust-error');
-    renderJournalEntityHistory(entityId, history.items || []);
+    renderJournalEntityHistory(entity, history.items || []);
   } catch (err) {
-    if (currentDetailEntity?.id !== entityId) return;
+    if (currentDetailEntity?.id !== entity.id) return;
     if (document.querySelector('#journal-detail-history .entity-trust-row') && window.readOutcome(err) === 'transient') return;
     showInlineError(
       'journal-detail-trust-error',
@@ -9272,6 +9314,11 @@ async function loadJournalTrustDetails(entityId) {
 // The other entities this one may be, one entry each. A hidden entity can't be merged.
 function openMergeSuggestions(entity) {
   return entity.blocked === true ? [] : (entity._open_merge_suggestions || []);
+}
+
+// The other one of a suggested pair, as a merge target.
+function suggestedMergeTarget(suggestion) {
+  return { id: suggestion.other_dir, entity_id: suggestion.other_id, name: suggestion.other_name || suggestion.other_id };
 }
 
 // Every reason a pair was suggested, then the facets it was found in.
@@ -9303,11 +9350,9 @@ function mergeReviewButton(entity, suggestion) {
     selectJournalDetailTab('manage');
     const trustHeading = document.getElementById('journal-detail-trust-heading');
     if (trustHeading) trustHeading.scrollIntoView({ behavior: 'smooth', block: 'start' });
-    const targetId = suggestion.other_dir || suggestion.other_id;
-    if (targetId) {
-      selectJournalMergeTarget({ id: targetId, name: suggestion.other_name || targetId });
-      previewJournalEntityMerge(entity.id, targetId, { scrollIntoView: true });
-    }
+    const target = suggestedMergeTarget(suggestion);
+    selectJournalMergeTarget(target);
+    previewJournalEntityMerge(entity, target, { scrollIntoView: true });
   };
   return button;
 }
@@ -9315,10 +9360,7 @@ function mergeReviewButton(entity, suggestion) {
 function renderJournalEntitySuggestions(entity) {
   const container = document.getElementById('journal-detail-suggestions');
   const suggestions = openMergeSuggestions(entity);
-  journalMergeSuggestions = suggestions.map((row) => ({
-    id: row.other_dir || row.other_id,
-    name: row.other_name || row.other_id,
-  }));
+  journalMergeSuggestions = suggestions.map(suggestedMergeTarget);
   if (!suggestions.length) {
     container.textContent = ENT_COPY.ENT_TRUST_SUGGESTIONS_EMPTY || '';
     return;
@@ -9345,7 +9387,7 @@ function renderJournalEntitySuggestions(entity) {
   container.replaceChildren(list);
 }
 
-function renderJournalEntityHistory(entityId, rows) {
+function renderJournalEntityHistory(entity, rows) {
   const container = document.getElementById('journal-detail-history');
   container.innerHTML = '';
   if (!rows.length) {
@@ -9362,7 +9404,7 @@ function renderJournalEntityHistory(entityId, rows) {
     summary.textContent = entityWindowText('journal.window.entities.trust.history.event', {
       event_kind: String(event.kind || '').replace(/_/g, ' '),
       event_time: window.JournalFormat.timestamp(event.ts),
-      entity_name: snapshot.name || entityId
+      entity_name: snapshot.name || entity.id
     });
     summary.title = event.ts || '';
     row.appendChild(summary);
@@ -9389,7 +9431,7 @@ function renderJournalEntityHistory(entityId, rows) {
       restore.type = 'button';
       restore.className = 'btn btn-secondary';
       restore.textContent = ENT_COPY.ENT_TRUST_RESTORE_ACTION || '';
-      restore.onclick = () => holdReturn(() => restoreJournalEntityVersion(entityId, event.version_id, restore));
+      restore.onclick = () => holdReturn(() => restoreJournalEntityVersion(entity, event.version_id, restore));
       row.appendChild(restore);
     }
     list.appendChild(row);
@@ -9397,8 +9439,13 @@ function renderJournalEntityHistory(entityId, rows) {
   container.appendChild(list);
 }
 
-async function previewJournalEntityMerge(sourceId, targetId, { scrollIntoView = false } = {}) {
-  if (!sourceId || !targetId) return;
+// Both sides of a merge as the page showed them.
+function mergeChoice(source, target) {
+  const [from, into] = [source, target].map(chosenEntity);
+  return { source_slug: from.id, target_slug: into.id, source_folder: from.folder, target_folder: into.folder };
+}
+
+async function previewJournalEntityMerge(source, target, { scrollIntoView = false } = {}) {
   const button = document.getElementById('journal-detail-merge-btn');
   button.disabled = true;
   hideInlineError('journal-detail-trust-error');
@@ -9406,30 +9453,30 @@ async function previewJournalEntityMerge(sourceId, targetId, { scrollIntoView = 
     const preview = await apiJson('/app/entities/api/merge', {
       method: 'POST',
       headers: {'Content-Type': 'application/json'},
-      body: JSON.stringify({source_slug: sourceId, target_slug: targetId})
+      body: JSON.stringify(mergeChoice(source, target))
     });
-    if (currentDetailEntity?.id !== sourceId) return;
-    const target = journalMergeTarget?.id === targetId ? journalMergeTarget : {};
-    renderJournalEntityMergePreview(sourceId, targetId, target.name || targetId, preview);
+    if (currentDetailEntity?.id !== source.id) return;
+    renderJournalEntityMergePreview(source, target, preview);
     if (scrollIntoView) {
       const panel = document.getElementById('journal-detail-merge-preview');
       if (panel && !panel.hidden) panel.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
     }
   } catch (err) {
-    if (currentDetailEntity?.id !== sourceId) return;
+    if (currentDetailEntity?.id !== source.id) return;
     showInlineError(
       'journal-detail-trust-error',
       entityErrorMessage(err, window.JournalI18n.render('journal.window.entities.merge.preview.failed'))
     );
   } finally {
-    if (currentDetailEntity?.id === sourceId) button.disabled = false;
+    if (currentDetailEntity?.id === source.id) button.disabled = false;
   }
 }
 
-function renderJournalEntityMergePreview(sourceId, targetId, targetName, preview, sourceNameOverride = '') {
+function renderJournalEntityMergePreview(source, target, preview) {
   const panel = document.getElementById('journal-detail-merge-preview');
   panel.innerHTML = '';
-  const sourceName = sourceNameOverride || currentDetailEntity?.name || sourceId;
+  const sourceName = source.name || source.id;
+  const targetName = target.name || target.id;
   const counts = document.createElement('p');
   counts.textContent = formatCompactMergePreviewCounts(preview, { includeAliasesAndEmails: true });
   panel.appendChild(counts);
@@ -9457,16 +9504,16 @@ function renderJournalEntityMergePreview(sourceId, targetId, targetName, preview
   commit.type = 'button';
   commit.className = 'btn btn-primary';
   commit.textContent = window.JournalI18n.render('journal.window.entities.trust.merge.action.named', [['target_name', targetName]]);
-  commit.onclick = () => holdReturn(() => commitJournalEntityMerge(sourceId, targetId, targetName, commit, sourceName, bothHaveProfilePic));
+  commit.onclick = () => holdReturn(() => commitJournalEntityMerge(source, target, commit, bothHaveProfilePic));
   actions.appendChild(commit);
   const swap = document.createElement('button');
   swap.type = 'button';
   swap.className = 'btn btn-secondary';
   swap.dataset.action = 'swap-merge-direction';
   swap.textContent = window.JournalI18n.render('journal.window.entities.trust.merge.swap.direction', [['source_name', sourceName]]);
-  swap.onclick = () => swapJournalEntityMergeDirection(targetId, sourceId, sourceName, targetName, swap);
+  swap.onclick = () => swapJournalEntityMergeDirection(target, source, swap);
   actions.appendChild(swap);
-  mergePreview = { pair: mergePair(sourceId, targetId), buttons: [commit, swap] };
+  mergePreview = { pair: mergePair(source.id, target.id), buttons: [commit, swap] };
   holdMergeButtons();
   panel.appendChild(actions);
   panel.hidden = false;
@@ -9510,17 +9557,17 @@ function formatCompactMergePreviewCounts(preview, { includeAliasesAndEmails = fa
   return parts.join(' · ');
 }
 
-async function swapJournalEntityMergeDirection(nextSourceId, nextTargetId, nextTargetName, nextSourceName, button) {
+async function swapJournalEntityMergeDirection(source, target, button) {
   button.disabled = true;
   hideInlineError('journal-detail-trust-error');
   try {
     const preview = await apiJson('/app/entities/api/merge', {
       method: 'POST',
       headers: {'Content-Type': 'application/json'},
-      body: JSON.stringify({source_slug: nextSourceId, target_slug: nextTargetId})
+      body: JSON.stringify(mergeChoice(source, target))
     });
-    if (currentDetailEntity?.id !== nextSourceId && currentDetailEntity?.id !== nextTargetId) return;
-    renderJournalEntityMergePreview(nextSourceId, nextTargetId, nextTargetName, preview, nextSourceName);
+    if (currentDetailEntity?.id !== source.id && currentDetailEntity?.id !== target.id) return;
+    renderJournalEntityMergePreview(source, target, preview);
   } catch (err) {
     button.disabled = false;
     showInlineError(
@@ -9533,14 +9580,14 @@ async function swapJournalEntityMergeDirection(nextSourceId, nextTargetId, nextT
 // No answer proves that nothing was merged: the journal can fail, or say it
 // found no such entity, after the merge was made. The source being gone and a
 // merge naming it that still stands in the target's history does.
-function mergeProof(sourceId, targetId) {
-  const made = (read) => (read[sourceId] ? null : read[targetId]?.items?.find((event) => event.kind === 'merge'
-    && event.operation?.source_id === sourceId && event.merge_state === 'open')) || null;
+function mergeProof(source, target) {
+  const made = (read) => (read.source ? null : read.target?.items?.find((event) => event.kind === 'merge'
+    && event.operation?.source_id === chosenEntity(source).id && event.merge_state === 'open')) || null;
   return {
     made,
     check: async () => {
-      const [source, target] = await Promise.all([sourceId, targetId].map((id) => readUnlessGone(`${journalEntityUrl(id)}/history`)));
-      return { [sourceId]: source, [targetId]: target };
+      const [from, into] = await Promise.all([source, target].map((entity) => readUnlessGone(chosenEntityUrl(entity, '/history'))));
+      return { source: from, target: into };
     },
     shown: (read) => Boolean(made(read)),
   };
@@ -9556,8 +9603,9 @@ function holdMergeButtons() {
   mergePreview.buttons.forEach((button) => { button.disabled = mergesOut.has(mergePreview.pair); });
 }
 
-async function commitJournalEntityMerge(sourceId, targetId, targetName, button, sourceNameOverride = '', bothHaveProfilePic = false) {
-  const sourceName = sourceNameOverride || currentDetailEntity?.name || sourceId;
+async function commitJournalEntityMerge(source, target, button, bothHaveProfilePic = false) {
+  const sourceName = source.name || source.id;
+  const targetName = target.name || target.id;
   const basePrompt = entityWindowEnglish('journal.window.entities.trust.merge.confirm.v2', {
     source_name: sourceName,
     target_name: targetName
@@ -9567,18 +9615,19 @@ async function commitJournalEntityMerge(sourceId, targetId, targetName, button, 
     : basePrompt;
   const actionLabel = window.JournalI18n.render('journal.window.entities.trust.merge.action.named', [['target_name', targetName]]);
   const cancelLabel = window.JournalI18n.render('journal.window.entities.trust.merge.cancel');
-  if (!(await window.SolQuestion.ask({ message: prompt, action: actionLabel, cancelLabel, signal: ctx.signal, opener: button })) || ctx.disposed || (currentDetailEntity?.id !== sourceId && currentDetailEntity?.id !== targetId)) return;
+  if (!(await window.SolQuestion.ask({ message: prompt, action: actionLabel, cancelLabel, signal: ctx.signal, opener: button })) || ctx.disposed || (currentDetailEntity?.id !== source.id && currentDetailEntity?.id !== target.id)) return;
   button.disabled = true;
-  const pair = mergePair(sourceId, targetId);
-  const proof = mergeProof(sourceId, targetId);
+  const pair = mergePair(source.id, target.id);
+  const proof = mergeProof(source, target);
   let read = null;
   mergesOut.add(pair);
   holdMergeButtons();
   await followChange((late) => settleChange({
     url: '/app/entities/api/merge',
-    payload: {source_slug: sourceId, target_slug: targetId, commit: true},
+    payload: { ...mergeChoice(source, target), commit: true },
     subject: `merge:${pair}`,
     kind: 'merge',
+    refused: ['entity_changed'],
     check: async () => {
       read = await proof.check();
       return read;
@@ -9593,7 +9642,7 @@ async function commitJournalEntityMerge(sourceId, targetId, targetName, button, 
       // Sent by an earlier press, only what was read tells of it.
       const report = result.value || proof.made(result.read || read)?.operation;
       pendingJournalMergeDone = report?.merge_id ? report : null;
-      if (ownEntry('push', `${ENTITIES_PATH}${location.search}#${targetId}`)) {
+      if (ownEntry('push', `${ENTITIES_PATH}${location.search}#${target.id}`)) {
         handleHashChange();
         window.scrollTo(0, 0);
       }
@@ -9620,25 +9669,25 @@ function showJournalMergeDone(merge) {
   panel.hidden = false;
 }
 
-async function restoreJournalEntityVersion(entityId, versionId, button) {
-  if (!(await window.SolQuestion.ask({ message: ENT_COPY.ENT_TRUST_RESTORE_CONFIRM || '', action: ENT_COPY.ENT_TRUST_RESTORE_ACTION, signal: ctx.signal, opener: button })) || ctx.disposed || currentDetailEntity?.id !== entityId) return;
+async function restoreJournalEntityVersion(entity, versionId, button) {
+  if (!(await window.SolQuestion.ask({ message: ENT_COPY.ENT_TRUST_RESTORE_CONFIRM || '', action: ENT_COPY.ENT_TRUST_RESTORE_ACTION, signal: ctx.signal, opener: button })) || ctx.disposed || currentDetailEntity?.id !== entity.id) return;
   button.disabled = true;
-  const url = journalEntityUrl(entityId);
+  const history = chosenEntityUrl(entity, '/history');
   // The same version can have been restored before.
-  const restores = (history) => (history.items || []).filter((event) => event.kind === 'restore' && event.operation?.restored_version_id === versionId).length;
+  const restores = (read) => (read.items || []).filter((event) => event.kind === 'restore' && event.operation?.restored_version_id === versionId).length;
   await followChange((late) => settleChange({
-    url: `${url}/restore`,
+    url: chosenEntityUrl(entity, '/restore'),
     payload: { version_id: versionId },
-    subject: `restore:${entityId}`,
+    subject: `restore:${entity.id}`,
     kind: 'restore',
-    refused: ['missing_required_field', 'entity_blocked', 'invalid_request_value'],
-    from: `${url}/history`,
-    before: ({ read }) => read(`${url}/history`),
-    check: () => apiJson(`${url}/history`),
+    refused: ['missing_required_field', 'entity_blocked', 'invalid_request_value', 'entity_changed'],
+    from: history,
+    before: ({ read }) => read(history),
+    check: () => apiJson(history),
     shown: (read, was) => restores(read) > restores(was),
     late,
   }), {
-    item: currentDetailEntity.name || entityId,
+    item: currentDetailEntity.name || entity.id,
     fallback: ENT_COPY.ENT_TRUST_ACTION_FAILED,
     done: () => {
       hideInlineError('journal-detail-trust-error');
@@ -9755,15 +9804,15 @@ document.getElementById('journal-detail-edit-form').addEventListener('submit', f
 
 // Block/Unblock/Delete handlers for journal entities
 function blockJournalEntity() {
-  const entityId = currentDetailEntity?.id;
-  if (!entityId) return;
-  const entityName = currentDetailEntity.name || entityId;
+  const entity = currentDetailEntity;
+  if (!entity?.id) return;
+  const entityName = entity.name || entity.id;
 
   const btn = document.getElementById('journal-detail-block-btn');
   btn.disabled = true;
   btn.textContent = window.JournalI18n.render('journal.window.entities.visible.text.hiding');
 
-  followChange((late) => changeEntityHidden(ctx, entityId, true, late), {
+  followChange((late) => changeEntityHidden(ctx, entity, true, late), {
     item: entityName,
     fallback: window.JournalI18n.render('journal.window.entities.window.state.text.couldn.t.hide.entity'),
     done: () => {
@@ -9773,7 +9822,7 @@ function blockJournalEntity() {
       navigateToList({ skipFetch: true });
       refreshEntitiesAfterMutation();
     },
-    told: () => showHiddenReceipt(entityId, entityName),
+    told: () => showHiddenReceipt(entity),
     failed: (text) => {
       showInlineError('block-action-error', text);
       btn.disabled = false;
@@ -9783,7 +9832,7 @@ function blockJournalEntity() {
 }
 
 // A hide from the entity's page leaves it, so the receipt carries the way back.
-function showHiddenReceipt(entityId, entityName) {
+function showHiddenReceipt(entity) {
   window.AppServices?.notifications?.show({
     app: 'entities',
     icon: 'eye-off',
@@ -9793,19 +9842,19 @@ function showHiddenReceipt(entityId, entityName) {
     buttons: [{
       label: window.JournalI18n.render('journal.window.entities.visible.text.unhide'),
       dismiss: true,
-      onClick: () => changeFromNotice((page, late) => changeEntityHidden(page, entityId, false, late), {
-        item: entityName,
+      onClick: () => changeFromNotice((page, late) => changeEntityHidden(page, entity, false, late), {
+        item: entity.name || entity.id,
         fallback: window.JournalI18n.render('journal.window.entities.window.state.text.couldn.t.unhide.entity'),
-        done: () => entitiesHooks?.changed(entityId),
+        done: () => entitiesHooks?.changed(entity.id),
       }),
     }],
   });
 }
 
 function unblockJournalEntity() {
-  const entityId = currentDetailEntity?.id;
-  if (!entityId) return;
-  const entityName = currentDetailEntity?.name || entityId;
+  const entity = currentDetailEntity;
+  if (!entity?.id) return;
+  const entityName = entity.name || entity.id;
 
   const btns = [
     document.getElementById('journal-detail-block-btn'),
@@ -9819,11 +9868,11 @@ function unblockJournalEntity() {
   hideInlineError('block-action-error');
   hideInlineError('journal-hero-unhide-error');
 
-  followChange((late) => changeEntityHidden(ctx, entityId, false, late), {
+  followChange((late) => changeEntityHidden(ctx, entity, false, late), {
     item: entityName,
     fallback: window.JournalI18n.render('journal.window.entities.window.state.text.couldn.t.unhide.entity'),
     done: () => {
-      if (!readDraws) showJournalDetailView(entityId);
+      if (!readDraws) showJournalDetailView(entity.id);
       refreshEntitiesAfterMutation({ behind: true });
     },
     told: () => window.AppServices?.notifications?.show({
@@ -9900,17 +9949,20 @@ const ENTITY_DELETE_COPY = {
   },
   // A refused entity in a set, keyed by the journal's reason.
   notes: {
+    changed: entityChangedText(),
     busy: window.JournalI18n.render('journal.window.entities.entity.delete.copy.busy.something.else.is.changing.this.right'),
     record_damaged: window.JournalI18n.render('journal.window.entities.entity.delete.copy.record.damaged.your.journal.couldn.t.update.its.variant3'),
     other: window.JournalI18n.render('journal.window.entities.entity.delete.copy.other.this.wasn.t.moved.try.again'),
   },
   eraseNotes: {
+    changed: entityChangedText(),
     busy: window.JournalI18n.render('journal.window.entities.entity.delete.copy.busy.something.else.is.changing.this.right.variant2'),
     record_damaged: window.JournalI18n.render('journal.window.entities.entity.delete.copy.record.damaged.your.journal.couldn.t.update.its.variant4'),
     other: window.JournalI18n.render('journal.window.entities.entity.delete.copy.other.this.wasn.t.erased.try.again'),
   },
   // What a refused one says, keyed by the journal's reason.
   refused: {
+    changed: entityChangedText(),
     busy: window.JournalI18n.render('journal.window.entities.entity.delete.copy.busy.something.else.is.changing.it.right'),
     record_damaged: window.JournalI18n.render('journal.window.entities.entity.delete.copy.record.damaged.your.journal.couldn.t.update.its'),
     gone: window.JournalI18n.render('journal.window.entities.entity.delete.copy.gone.it.s.no.longer.in.your'),
@@ -9960,7 +10012,7 @@ const ENTITY_TRASH_PAGE = '/app/settings#trash';
 const ENTITY_SET_SHOWN = 5;
 const ENTITY_RECEIPT_LIFE = 10000;
 // The reasons the journal gives that the page has words for; any other is `other`.
-const ENTITY_REASONS = new Set(['principal', 'last_facet', 'record_damaged', 'busy', 'gone']);
+const ENTITY_REASONS = new Set(['principal', 'last_facet', 'record_damaged', 'busy', 'gone', 'changed']);
 // Select mode on the journal-wide list: whether it is on, the chosen entities
 // (kept across pages and searches inside a folder), and the note a refused
 // one carries.
@@ -9992,6 +10044,7 @@ function entityReason(reason) {
 function entityDeleteItem(entity) {
   return {
     id: entity.id,
+    entity_id: entity.entity_id,
     name: entity.name || '',
     type: String(entity.type_bucket || entity.type || 'other').toLowerCase(),
   };
@@ -10173,7 +10226,7 @@ function entityOneSpec(item, act) {
     body: step => entityOneBody(step, item, spec.preview),
     act,
   };
-  fetch(`/app/entities/api/journal/entity/${encodeURIComponent(item.id)}/delete`)
+  fetch(chosenEntityUrl(item, '/delete'))
     .then(response => (response.ok ? response.json() : null))
     .catch(() => null)
     .then(preview => {
@@ -10227,13 +10280,13 @@ async function deleteOneEntity(item, erase, backups, late) {
     return { kind: 'moved', trashId: value.trash && value.trash.id, eraseAt: value.trash && value.trash.erase_at };
   };
   return outcome(await settleEntitiesChange(ctx, {
-    url: `/app/entities/api/journal/entity/${encodeURIComponent(item.id)}`,
+    url: chosenEntityUrl(item),
     method: 'DELETE',
     payload: erase ? { erase: true, backups: backups.chosen } : undefined,
     from: journalEntityUrl(item.id),
     subject: `delete:${item.id}`,
     kind: erase ? 'erase' : 'delete',
-    refused: ['principal', 'bad_request', 'record_damaged', 'link_unreadable', 'ambiguities_unreadable'],
+    refused: ['changed', 'principal', 'bad_request', 'record_damaged', 'link_unreadable', 'ambiguities_unreadable'],
     check: () => readEntitiesRecord(ctx, item.id),
     shown: (read) => read === null,
     late: late && ((result) => late(outcome(result))),
@@ -10320,7 +10373,8 @@ function entityDoneErased(entry, erase) {
 }
 
 // What a set's answer says, checked against what the reloaded list still
-// holds. `stillThere(id)` says whether a refused one is still in the journal
+// holds. Two entities can have one id, so each is told by its folder, which is
+// the `id` the page knows it by. `stillThere(id)` says whether a refused one is still in the journal
 // as far as the page can tell, or is null when the list couldn't reload: then
 // nothing is said that needs it. A refused one that is gone gets no note and
 // isn't counted as still in the journal.
@@ -10334,15 +10388,15 @@ function entitySetOutcome(erase, ids, answer, stillThere) {
       keep: listed ? ids.filter(id => stillThere(id)).map(id => [id, null]) : [], moved: [],
     };
   }
-  const done = answer.done.filter(entry => entry && ids.includes(entry.id));
-  const failed = answer.failed.filter(entry => entry && ids.includes(entry.id));
+  const done = answer.done.filter(entry => entry && ids.includes(entry.folder));
+  const failed = answer.failed.filter(entry => entry && ids.includes(entry.folder));
   const moved = done
     .filter(entry => entityDoneTrash(entry) && !entityDoneErased(entry, erase))
     .map(entry => ({ trashId: entityDoneTrash(entry).id, eraseAt: entityDoneTrash(entry).erase_at }));
-  const still = listed ? failed.filter(entry => entityReason(entry.reason) !== 'gone' && stillThere(entry.id)) : [];
+  const still = listed ? failed.filter(entry => entityReason(entry.reason) !== 'gone' && stillThere(entry.folder)) : [];
   const k = still.length;
   const g = failed.length - k;
-  const keep = still.map(entry => [entry.id, entityNoteKey(entityReason(entry.reason), erase)]);
+  const keep = still.map(entry => [entry.folder, entityNoteKey(entityReason(entry.reason), erase)]);
   const earliest = moved.map(entry => entry.eraseAt).filter(Boolean).sort((a, b) => new Date(a) - new Date(b))[0];
   const out = { keep, moved, fill: { n, done: done.length, date: entityEraseDate(earliest) }, settled: false };
   const R = ENTITY_DELETE_COPY.receipt;
@@ -10624,11 +10678,12 @@ async function deleteOneFromEntityList(item, erase, backups) {
 async function deleteSetFromEntityList(items, erase, backups) {
   const { folder } = entityPick;
   const ids = items.map(item => item.id);
+  const chosen = { ids: items.map(item => chosenEntity(item).id), folders: ids };
   const shownBefore = new Set(entityPageItems().map(entity => entity.id));
   // Without an answer, the list read again says which of them are left.
   const { state, value: answer = null } = await settleEntitiesChange(ctx, {
     url: '/app/entities/api/journal/delete',
-    payload: erase ? { ids, erase: true, backups: backups.chosen } : { ids },
+    payload: erase ? { ...chosen, erase: true, backups: backups.chosen } : chosen,
     subject: `delete-set:${ids.slice().sort().join(',')}`,
     kind: erase ? 'erase' : 'delete',
     limitMs: 300000,
@@ -11096,10 +11151,10 @@ async function executeFacetMove(state, toFacet) {
   while (done < items.length) {
     const item = items[done];
     const id = item.id || item.entity_id;
-    result = !still() ? { state: 'not_sent' } : await settleChange({
+    result = !still() ? { state: 'not_sent' } : await withFacetEntityId(item, (entityId) => settleChange({
       url: '/app/entities/api/move',
       payload: {
-        entity_id: id,
+        entity_id: entityId,
         entity: item.name,
         from_facet: fromFacet,
         to_facet: toFacet,
@@ -11115,7 +11170,7 @@ async function executeFacetMove(state, toFacet) {
       check: () => readEntitiesRecord(ctx, id),
       shown: (read, was) => !linkedToFacet(was, toFacet) && linkedToFacet(read, toFacet) && !linkedToFacet(read, fromFacet),
       late,
-    });
+    }));
     if (result.gone) {
       tellUnsent(ctx, formatFacetTitleList(items.slice(done + (result.unsent ? 0 : 1)).map(({ name }) => name)), where);
       return;
@@ -11432,8 +11487,8 @@ function startDescriptionEdit(entity, text = entity.description || '') {
 }
 
 function changeEntityDescription(entity, facet, description, over, late) {
-  return settleChange({
-    url: `/app/entities/api/${encodeURIComponent(facet)}/entity/${encodeURIComponent(entity.id)}/description`,
+  return withFacetEntityId(entity, (id) => settleChange({
+    url: `/app/entities/api/${encodeURIComponent(facet)}/entity/${encodeURIComponent(id)}/description`,
     method: 'PUT',
     payload: { description },
     from: journalEntityUrl(entity.id),
@@ -11450,7 +11505,7 @@ function changeEntityDescription(entity, facet, description, over, late) {
       },
     },
     late,
-  });
+  }));
 }
 
 function saveDescription(entity, field, button, filled) {
@@ -13930,7 +13985,7 @@ async function runDuplicateMerge(plan) {
     if (index > 0) await tidyClock.sleep(TIDY_GAP_MS);
     const key = dupKey(member.pair);
     const [item] = member.rows;
-    const proof = mergeProof(item.source_slug, item.target_slug);
+    const proof = mergeProof({ id: item.source_slug }, { id: item.target_slug });
     const {state, value: data, error} = !still() ? {state: 'not_sent'} : await settleChange({
       url: '/app/curation/api/entity/accept-batch',
       payload: {items: [item]},
@@ -14182,7 +14237,7 @@ entitiesHooks = noticeHooks;
 // always labelled as one; only the owner's choice is a photo of the person.
 const FACES_MERGE_BASIS = 'meeting-face';
 const facesPanel = {
-  entityId: null,
+  entity: null,
   name: '',
   isPrincipal: false,
   data: null,
@@ -14262,10 +14317,6 @@ function facesAlt(face, name, photoMatch, self = false) {
   const day = facesDayText(face.day);
   if (face.source === 'photo') return facesCopy('ENT_FACES_PHOTO_ALT', {name, day, self});
   return facesCopy(photoMatch ? 'ENT_FACES_MEETING_ALT_PHOTOS' : 'ENT_FACES_FACE_ALT', {name, day, self});
-}
-
-function facesBase(entityId) {
-  return `/app/entities/api/journal/entity/${encodeURIComponent(entityId)}`;
 }
 
 /// A face's day reads like a date, never a raw YYYYMMDD.
@@ -14436,7 +14487,7 @@ function facesErrorLine() {
   } else if (error.retry) {
     line.append(' ', facesButton(ENT_COPY.ENT_FACES_RETRY || '', error.retry, {action: 'retry'}));
   } else {
-    line.append(' ', facesButton(ENT_COPY.ENT_FACES_REFRESH || '', () => loadFacesPanel(facesPanel.entityId, facesPanel.name), {action: 'refresh'}));
+    line.append(' ', facesButton(ENT_COPY.ENT_FACES_REFRESH || '', () => loadFacesPanel(facesPanel.entity), {action: 'refresh'}));
   }
   return line;
 }
@@ -14462,7 +14513,7 @@ function renderFacesPanel() {
     const targetSlot = placeInHero ? heroPhotoSlot : managePhotoSlot;
     if (section.parentElement !== targetSlot) targetSlot.appendChild(section);
   }
-  if (typeof syncHeroAvatar === 'function' && currentDetailEntity && currentDetailEntity.id === facesPanel.entityId) {
+  if (typeof syncHeroAvatar === 'function' && currentDetailEntity && currentDetailEntity.id === facesPanel.entity?.id) {
     syncHeroAvatar(currentDetailEntity, data);
   }
   section.replaceChildren();
@@ -14532,7 +14583,7 @@ function renderFacesPanel() {
   } else if (state === 'confirmed') {
     // The chosen photo is the owner's own copy, read fresh after every change.
     const img = facesImage(
-      `${facesBase(facesPanel.entityId)}/photo?v=${encodeURIComponent(data.last_action || '')}`,
+      chosenEntityUrl(facesPanel.entity, '/photo', { v: data.last_action || '' }),
       facesCopy('ENT_FACES_CHOSEN_ALT', {name, self}),
       'entity-face-img'
     );
@@ -14570,27 +14621,30 @@ function facesErrorKey(err, undoing = false) {
   }
 }
 
-async function loadFacesPanel(entityId, name, {keep = false} = {}) {
+async function loadFacesPanel(entity, {keep = false} = {}) {
+  // Without an id of its own it has no faces to ask for.
+  if (entity.entity_id === null) return;
   const request = ++facesPanel.request;
-  if (facesPanel.entityId !== entityId) {
+  if (facesPanel.entity?.id !== entity.id) {
     facesPanel.status = null;
     facesPanel.picking = false;
-    facesPanel.isPrincipal = currentDetailEntity?.id === entityId && currentDetailEntity?.is_principal === true;
+    facesPanel.isPrincipal = entity.is_principal === true;
   }
-  facesPanel.entityId = entityId;
-  facesPanel.name = name;
+  facesPanel.entity = entity;
+  facesPanel.name = entity.name || '';
   if (!keep) facesPanel.error = null;
+  const url = chosenEntityUrl(entity, '/faces');
   try {
-    const data = await apiJson(`${facesBase(entityId)}/faces`);
-    if (request !== facesPanel.request || currentDetailEntity?.id !== entityId) return;
-    entitiesShowed(`${facesBase(entityId)}/faces`, data);
+    const data = await apiJson(url);
+    if (request !== facesPanel.request || currentDetailEntity?.id !== entity.id) return;
+    entitiesShowed(url, data);
     facesPanel.data = data;
     facesPanel.read = true;
   } catch (err) {
-    if (request !== facesPanel.request || currentDetailEntity?.id !== entityId) return;
+    if (request !== facesPanel.request || currentDetailEntity?.id !== entity.id) return;
     // Faces already drawn stay through a lost link.
     if (!facesPanel.read || window.readOutcome(err) !== 'transient') facesPanel.data = null;
-    facesPanel.error = facesPanel.error || {key: 'ENT_FACES_LOAD_FAILED', retry: () => loadFacesPanel(entityId, name)};
+    facesPanel.error = facesPanel.error || {key: 'ENT_FACES_LOAD_FAILED', retry: () => loadFacesPanel(entity)};
   }
   renderFacesPanel();
 }
@@ -14710,8 +14764,9 @@ async function loadVoiceSamples(entity, cursor = 0, append = false) {
   status.textContent = ENT_COPY.ENT_VOICE_LOADING;
   panel.appendChild(status);
   try {
-    const base = `/app/entities/api/journal/entity/${encodeURIComponent(entity.id)}/voice-samples`;
-    const data = await apiJson(`${base}?cursor=${cursor}&limit=20&hydrate=1`);
+    // Without an id of its own it has none to ask for.
+    const data = entity.entity_id === null ? { items: [], total: 0, cursor: null }
+      : await apiJson(chosenEntityUrl(entity, '/voice-samples', { cursor, limit: 20, hydrate: 1 }));
     if (request !== voiceSamplesRequest || ctx.disposed || currentDetailEntity?.id !== entity.id) return;
     status.remove();
     const same = !append && drawnFrom('voice', data);
@@ -14899,12 +14954,12 @@ async function loadVoiceSamples(entity, cursor = 0, append = false) {
         cancelBtn.disabled = true;
         error.hidden = true;
         await followChange((late) => settleChange({
-          url: `${base}/remove`,
+          url: chosenEntityUrl(entity, '/voice-samples/remove'),
           payload: { key: sample.key },
           subject: `voice-sample:${entity.id}:${sample.key}`,
           kind: 'remove',
-          refused: ['invalid_request'],
-          check: () => readVoiceSampleKeys(base),
+          refused: ['invalid_request', 'entity_changed'],
+          check: () => readVoiceSampleKeys(entity),
           shown: (keys) => !keys.has(sample.key),
           late,
         }), {
@@ -14912,7 +14967,7 @@ async function loadVoiceSamples(entity, cursor = 0, append = false) {
           fallback: ENT_COPY.ENT_VOICE_ERROR,
           done: async ({ value }) => {
             // The browser can send it twice, and the second finds it removed.
-            const changed = value && !value.removed && (await readVoiceSampleKeys(base).catch(() => null))?.has(sample.key) !== false;
+            const changed = value && !value.removed && (await readVoiceSampleKeys(entity).catch(() => null))?.has(sample.key) !== false;
             if (row.parentNode !== panel) return;
             if (changed) {
               error.textContent = ENT_COPY.ENT_VOICE_CHANGED;
@@ -14970,10 +15025,10 @@ async function loadVoiceSamples(entity, cursor = 0, append = false) {
 }
 
 // The keys of every voice sample the journal has for a person.
-async function readVoiceSampleKeys(base) {
+async function readVoiceSampleKeys(entity) {
   const keys = new Set();
   for (let cursor = 0; cursor !== null;) {
-    const page = await apiJson(cursor ? `${base}?cursor=${cursor}` : base);
+    const page = await apiJson(chosenEntityUrl(entity, '/voice-samples', cursor ? { cursor } : {}));
     page.items.forEach((item) => keys.add(item.key));
     cursor = page.items.length ? page.cursor : null;
   }
@@ -14982,7 +15037,7 @@ async function readVoiceSampleKeys(base) {
 
 function openFacesPanel(entity) {
   facesPanel.request += 1;
-  facesPanel.entityId = entity.id;
+  facesPanel.entity = entity;
   facesPanel.name = entity.name || '';
   facesPanel.isPrincipal = entity.is_principal === true;
   facesPanel.data = null;
@@ -14992,12 +15047,12 @@ function openFacesPanel(entity) {
   facesPanel.picking = false;
   facesPanel.busy = false;
   renderFacesPanel();
-  if (entity.photo_state && entity.photo_state !== 'none') loadFacesPanel(entity.id, facesPanel.name);
+  if (entity.photo_state && entity.photo_state !== 'none') loadFacesPanel(entity);
 }
 
 function resetFacesPanel() {
   facesPanel.request += 1;
-  facesPanel.entityId = null;
+  facesPanel.entity = null;
   facesPanel.isPrincipal = false;
   facesPanel.data = null;
   facesPanel.status = null;
@@ -15028,20 +15083,21 @@ const FACES_SHOWN = {
 };
 
 async function facesChange(verb, body, done) {
-  const {entityId, name} = facesPanel;
-  if (!entityId || facesPanel.busy) return;
+  const {entity, name} = facesPanel;
+  if (!entity || facesPanel.busy) return;
   const before = facesPanel.data?.last_action;
   const { pathname, search, hash } = window.location;
   facesPanel.busy = true;
   facesPanel.error = null;
   renderFacesPanel();
+  const url = chosenEntityUrl(entity, '/faces');
   let read = null;
   let unsaid = null;
   const draw = async (result) => {
     if (result.state === 'dropped') return;
     if (unsaid) window.AppServices.notifications.dismiss(unsaid);
     unsaid = null;
-    const showing = currentDetailEntity?.id === entityId && facesPanel.entityId === entityId;
+    const showing = currentDetailEntity?.id === entity.id && facesPanel.entity?.id === entity.id;
     if (result.state === 'saved') {
       if (showing) {
         facesPanel.status = done(result.value || {token: (result.read || read)?.last_action});
@@ -15063,19 +15119,19 @@ async function facesChange(verb, body, done) {
     if (result.read) facesPanel.data = result.read;
     // The panel is read again, and offers what the journal now shows.
     if (result.read) renderFacesPanel();
-    else await loadFacesPanel(entityId, name, {keep: true});
-    refreshFacesThumbs(entityId);
+    else await loadFacesPanel(entity, {keep: true});
+    refreshFacesThumbs(entity);
   };
   await holdReturn(async () => draw(await settleChange({
-    url: `${facesBase(entityId)}/faces/${verb}`,
+    url: chosenEntityUrl(entity, `/faces/${verb}`),
     payload: body,
-    from: `${facesBase(entityId)}/faces`,
-    subject: `faces:${entityId}`,
+    from: url,
+    subject: `faces:${entity.id}`,
     kind: `face-${verb}`,
     refused: FACES_REFUSALS,
     already: ['face_action_changed'],
     check: async () => {
-      read = await apiJson(`${facesBase(entityId)}/faces`);
+      read = await apiJson(url);
       return read;
     },
     shown: (seen) => FACES_SHOWN[verb](seen, before, body || {}),
@@ -15095,9 +15151,9 @@ function facesUndo(token) {
 /// A confirmed photo, small, beside a name in a list. Only the owner's choice
 /// is shown here (`has_photo`); without one the row looks as it always has.
 function entityPhotoThumb(entity, className = 'entity-photo-thumb') {
-  if (!entity?.has_photo || !entity.id) return null;
-  const img = facesImage(`${facesBase(entity.id)}/photo`, '', className);
-  img.dataset.photoFor = entity.id;
+  if (!entity?.has_photo || !entity.id || entity.entity_id === null) return null;
+  const img = facesImage(chosenEntityUrl(entity, '/photo'), '', className);
+  img.dataset.photoFor = chosenEntity(entity).id;
   img.setAttribute('aria-hidden', 'true');
   img.onerror = () => img.remove();
   return img;
@@ -15105,11 +15161,11 @@ function entityPhotoThumb(entity, className = 'entity-photo-thumb') {
 
 /// After a change on the person's page, list thumbnails already drawn for
 /// them read the photo again (or drop it when there is none any more).
-function refreshFacesThumbs(entityId) {
+function refreshFacesThumbs(entity) {
   const state = facesPanel.data?.state;
   document.querySelectorAll?.('img[data-photo-for]')?.forEach?.((img) => {
-    if (img.dataset.photoFor !== entityId) return;
-    if (state === 'confirmed') img.src = `${facesBase(entityId)}/photo?v=${Date.now()}`;
+    if (img.dataset.photoFor !== chosenEntity(entity).id) return;
+    if (state === 'confirmed') img.src = chosenEntityUrl(entity, '/photo', { v: Date.now() });
     else img.remove();
   });
 }
@@ -15118,9 +15174,9 @@ function refreshFacesThumbs(entityId) {
 /// photo, else a face from their meetings marked as not confirmed, else nothing.
 async function facesPreview(entityId) {
   try {
-    const data = await apiJson(`${facesBase(entityId)}/faces`);
+    const data = await apiJson(`${journalEntityUrl(entityId)}/faces`);
     const faces = Array.isArray(data?.faces) ? data.faces : [];
-    if (data?.state === 'confirmed') return {src: `${facesBase(entityId)}/photo`, confirmed: true};
+    if (data?.state === 'confirmed') return {src: `${journalEntityUrl(entityId)}/photo`, confirmed: true};
     const face = faces.find((f) => sameFaceKey(f.key, data?.default)) || faces[0];
     if (face && (data?.state === 'suggested' || data?.state === 'possible')) {
       return {src: face.crop_url, confirmed: false, photoMatch: facesPhotoMatchActive(data)};

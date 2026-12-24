@@ -23,6 +23,7 @@ use solstone_core_convey_http::gate::require_access;
 use solstone_core_convey_http::identity::AccessBasis;
 use solstone_core_convey_http::refusal::MergeRepairRequired;
 use solstone_core_convey_http::window_catalog::{response_locale, strings, text};
+use solstone_core_entity::{ChosenEntity, EntityLifecycleError};
 use solstone_core_entity_matching::{
     EntityNameCandidate, EntityNameMatchOutcome, find_matching_entity_detailed,
 };
@@ -36,8 +37,8 @@ use solstone_core_indexer_query::{
 };
 
 use crate::model::{
-    ATTENDANCE_KINDS, ENTITY_TYPES, ReasonCode, RefusalDetail, connections_horizon_note,
-    entities_copy, refusal, refusal_label, refusal_with_status,
+    ATTENDANCE_KINDS, ENTITY_TYPES, ReasonCode, RefusalDetail, Shown, connections_horizon_note,
+    entities_copy, entity_changed, refusal, refusal_label, refusal_with_status,
 };
 
 #[derive(Clone)]
@@ -1577,6 +1578,7 @@ pub(crate) fn classify_merge_error(
                 EntityMergeRefusal::SourceHidden | EntityMergeRefusal::TargetHidden => {
                     ReasonCode::EntityBlocked
                 }
+                EntityMergeRefusal::Changed => ReasonCode::EntityChanged,
                 EntityMergeRefusal::SameEntity
                 | EntityMergeRefusal::BothPrincipal
                 | EntityMergeRefusal::PrincipalIntoNonPerson
@@ -1682,6 +1684,9 @@ async fn merge_route(
     let options = solstone_core_entity::EntityMergeOptions {
         keep_source_as_aka: body_bool(&body, "keep_source_as_aka", true),
     };
+    // The folder a page showed each in, beside its id.
+    let folder = |field: &str| body.get(field).and_then(Value::as_str).map(str::to_owned);
+    let (source_folder, target_folder) = (folder("source_folder"), folder("target_folder"));
     let source_slug = source_slug.to_owned();
     let target_slug = target_slug.to_owned();
     if !commit {
@@ -1689,8 +1694,14 @@ async fn merge_route(
             move || -> Result<_, solstone_core_entity::EntityMergeError> {
                 let preview = solstone_core_entity::preview_entity_merge(
                     &root,
-                    &source_slug,
-                    &target_slug,
+                    ChosenEntity {
+                        id: &source_slug,
+                        folder: source_folder.as_deref(),
+                    },
+                    ChosenEntity {
+                        id: &target_slug,
+                        folder: target_folder.as_deref(),
+                    },
                     options,
                 )?;
                 let both_have_profile_pic =
@@ -1727,8 +1738,14 @@ async fn merge_route(
         let fallback_encoder = unresolved_voiceprint_encoder();
         solstone_core_entity::commit_entity_merge(
             &root,
-            &source_slug,
-            &target_slug,
+            ChosenEntity {
+                id: &source_slug,
+                folder: source_folder.as_deref(),
+            },
+            ChosenEntity {
+                id: &target_slug,
+                folder: target_folder.as_deref(),
+            },
             options,
             &fallback_encoder,
         )
@@ -3373,7 +3390,11 @@ fn entity_open_merge_suggestions(
             .get("target_slug")
             .and_then(Value::as_str)
             .unwrap_or_default();
-        let matches_self = |slug: &str| slug == target_id || slug == entity_dir;
+        // A folder can be named like someone else's id, so its name counts
+        // only when nobody has it as an id.
+        let matches_self = |slug: &str| {
+            slug == target_id || (slug == entity_dir && !resolved_identities.contains_key(slug))
+        };
         let other_slug = if matches_self(source_slug) && !matches_self(target_slug) {
             target_slug
         } else if matches_self(target_slug) && !matches_self(source_slug) {
@@ -3648,14 +3669,17 @@ fn read_single_journal_entity_payload(root: &Path, id: &str) -> Result<Option<Va
         &zone,
     );
 
-    let principal_id = unique_principal_id(&resolved_identities);
-    let panel = crate::photos::panel_for_resolved(
-        root,
-        winning_entity_id.as_deref().unwrap_or(identity.entity_id()),
-        principal_id,
-    )
-    .map_err(|e| format!("{e:?}"))?;
-    entity["photo_state"] = json!(panel.state);
+    // Faces are kept by id, so an entity that lost its id to another has none.
+    let photo_state = match winning_entity_id.as_deref() {
+        Some(entity_id) => {
+            let principal_id = unique_principal_id(&resolved_identities);
+            crate::photos::panel_for_resolved(root, entity_id, principal_id)
+                .map_err(|e| format!("{e:?}"))?
+                .state
+        }
+        None => crate::photos::State::None,
+    };
+    entity["photo_state"] = json!(photo_state);
 
     let lookup_id = winning_entity_id.as_deref().unwrap_or(id);
     if let Ok(clue_status) = solstone_core_facets::clues_roster::clue_facet_for_entity(
@@ -3724,11 +3748,23 @@ async fn journal_entity_route(
     }
 }
 
-fn linkedin_answer<E>(
-    read: Result<std::io::Result<Option<solstone_core_entity::linkedin::Fact>>, E>,
-) -> Response {
+type LinkedinFact = std::io::Result<Option<solstone_core_entity::linkedin::Fact>>;
+
+/// What a LinkedIn import says about `entity`. From a page, only while it is
+/// still the entity that page showed.
+fn linkedin_fact(
+    root: &Path,
+    entity: ChosenEntity<'_>,
+) -> Result<LinkedinFact, EntityLifecycleError> {
+    if entity.folder.is_some() {
+        solstone_core_entity::resolve_entity_dir(root, entity)?;
+    }
+    Ok(solstone_core_entity::linkedin::fact(root, entity.id))
+}
+
+fn linkedin_answer<E>(read: Result<Result<LinkedinFact, EntityLifecycleError>, E>) -> Response {
     match read {
-        Ok(Ok(fact)) => Json(json!({"connection": fact.map(|fact| json!({
+        Ok(Ok(Ok(fact))) => Json(json!({"connection": fact.map(|fact| json!({
             "connected": fact.connection.day,
             "title": fact.connection.title,
             "company": fact.connection.company,
@@ -3738,6 +3774,11 @@ fn linkedin_answer<E>(
             "segment": fact.segment,
         }))}))
         .into_response(),
+        Ok(Err(EntityLifecycleError::EntityChanged { .. })) => entity_changed(),
+        Ok(Err(EntityLifecycleError::EntityNotFound { .. })) => refusal(
+            ReasonCode::EntityNotFound,
+            RefusalDetail::Catalog("journal.window.entities.response.detail.entity.not.found"),
+        ),
         _ => refusal(
             ReasonCode::EntityOperationFailed,
             RefusalDetail::Catalog("journal.window.entities.response.detail.entity.read.failed"),
@@ -3750,15 +3791,14 @@ async fn linkedin_route(
     Extension(b): Extension<AccessBasis>,
     State(root): State<Arc<RouterState>>,
     RoutePath(id): RoutePath<String>,
+    Query(shown): Query<Shown>,
 ) -> Response {
     if let Some(r) = admitted(&b) {
         return r;
     }
     linkedin_answer(
-        solstone_core_serving::seam::run_blocking(move || {
-            solstone_core_entity::linkedin::fact(&root, &id)
-        })
-        .await,
+        solstone_core_serving::seam::run_blocking(move || linkedin_fact(&root, shown.chosen(&id)))
+            .await,
     )
 }
 
@@ -3772,6 +3812,7 @@ async fn linkedin_not_them_route(
     Extension(b): Extension<AccessBasis>,
     State(root): State<Arc<RouterState>>,
     RoutePath(id): RoutePath<String>,
+    Query(shown): Query<Shown>,
     Json(body): Json<NotThemBody>,
 ) -> Response {
     if let Some(r) = admitted(&b) {
@@ -3779,12 +3820,21 @@ async fn linkedin_not_them_route(
     }
     linkedin_answer(
         solstone_core_serving::seam::run_blocking(move || {
-            if body.not_them {
-                solstone_core_entity::linkedin::not_them(&root, &id)?;
-            } else {
-                solstone_core_entity::linkedin::forget_person(&root, &id)?;
+            let entity = shown.chosen(&id);
+            // Held so nobody else becomes that entity before it is written.
+            let _trust = solstone_core_entity::hold_entity_trust_lock(&root)?;
+            if entity.folder.is_some() {
+                solstone_core_entity::resolve_entity_dir(&root, entity)?;
             }
-            solstone_core_entity::linkedin::fact(&root, &id)
+            let changed = if body.not_them {
+                solstone_core_entity::linkedin::not_them(&root, &id).map(|_| ())
+            } else {
+                solstone_core_entity::linkedin::forget_person(&root, &id)
+            };
+            match changed {
+                Ok(()) => linkedin_fact(&root, entity),
+                Err(error) => Ok(Err(error)),
+            }
         })
         .await,
     )
@@ -4583,6 +4633,7 @@ async fn restore_journal_entity_version_route(
     Extension(b): Extension<AccessBasis>,
     State(root): State<Arc<RouterState>>,
     RoutePath(entity_id): RoutePath<String>,
+    Query(shown): Query<Shown>,
     request: Request,
 ) -> Response {
     if let Some(r) = admitted(&b) {
@@ -4609,36 +4660,19 @@ async fn restore_journal_entity_version_route(
         );
     };
     let version_id = version_id.to_owned();
-    let present = match solstone_core_serving::seam::run_blocking({
-        let root = Arc::clone(&root);
-        let entity_id = entity_id.clone();
-        move || solstone_core_entity::read_entity_identity(&root, &entity_id)
-    })
-    .await
-    {
-        Ok(Ok(Some(_))) => true,
-        Ok(Ok(None)) => false,
-        _ => {
-            return refusal(
-                ReasonCode::EntityOperationFailed,
-                RefusalDetail::Catalog(
-                    "journal.window.entities.response.detail.entity.read.failed",
-                ),
-            );
-        }
-    };
-    if !present {
-        return refusal(ReasonCode::EntityNotFound, entity_id);
-    }
     match run_entity_lifecycle(move || {
+        // Held until the answer is read, so it is of the entity restored.
+        let _trust = solstone_core_entity::hold_entity_trust_lock(&root)?;
+        let chosen = shown.chosen(&entity_id);
         let event = solstone_core_entity::restore_journal_entity_version(
             &root,
-            &entity_id,
+            chosen,
             &version_id,
             Some(json!("entities.restore-version")),
         )?;
+        let entity_dir = solstone_core_entity::resolve_entity_dir(&root, chosen)?;
         let entity =
-            solstone_core_entity::read_entity_identity(&root, &entity_id)?.ok_or_else(|| {
+            solstone_core_entity::read_entity_identity(&root, &entity_dir)?.ok_or_else(|| {
                 solstone_core_entity::EntityLifecycleError::EntityNotFound {
                     entity_id: entity_id.clone(),
                 }
@@ -4665,15 +4699,20 @@ async fn restore_journal_entity_version_route(
             ReasonCode::EntityBusy,
             RefusalDetail::Catalog("journal.window.entities.response.detail.entity.busy"),
         ),
-        Ok(Err(
-            solstone_core_entity::EntityLifecycleError::EntityNotFound { .. }
-            | solstone_core_entity::EntityLifecycleError::HistoryVersionNotFound { .. },
-        )) => refusal(
-            ReasonCode::EntityNotFound,
-            RefusalDetail::Catalog(
-                "journal.window.entities.response.detail.history.version.was.not.found",
-            ),
-        ),
+        Ok(Err(solstone_core_entity::EntityLifecycleError::EntityChanged { .. })) => {
+            entity_changed()
+        }
+        Ok(Err(solstone_core_entity::EntityLifecycleError::EntityNotFound { entity_id })) => {
+            refusal(ReasonCode::EntityNotFound, entity_id)
+        }
+        Ok(Err(solstone_core_entity::EntityLifecycleError::HistoryVersionNotFound { .. })) => {
+            refusal(
+                ReasonCode::EntityNotFound,
+                RefusalDetail::Catalog(
+                    "journal.window.entities.response.detail.history.version.was.not.found",
+                ),
+            )
+        }
         Ok(Err(
             solstone_core_entity::EntityLifecycleError::RestoreTargetsRecordedMerge
             | solstone_core_entity::EntityLifecycleError::RestoreCrossesRecordedMerge
@@ -4703,12 +4742,13 @@ async fn block_journal_entity_route(
     Extension(b): Extension<AccessBasis>,
     State(root): State<Arc<RouterState>>,
     RoutePath(entity_id): RoutePath<String>,
+    Query(shown): Query<Shown>,
 ) -> Response {
     if let Some(r) = admitted(&b) {
         return r;
     }
     match solstone_core_serving::seam::run_blocking(move || {
-        let result = solstone_core_facets::block_journal_entity(&root, &entity_id);
+        let result = solstone_core_facets::block_journal_entity(&root, shown.chosen(&entity_id));
         // Queued on every call, refused or unchanged too, so a retry heals.
         solstone_core_facets::queue_linked_facet_detections(&root, &[entity_id]);
         result
@@ -4733,6 +4773,9 @@ async fn block_journal_entity_route(
             error.to_string(),
             axum::http::StatusCode::BAD_REQUEST,
         ),
+        Ok(Err(solstone_core_facets::FacetEntityLifecycleError::Entity(
+            solstone_core_entity::EntityLifecycleError::EntityChanged { .. },
+        ))) => entity_changed(),
         Ok(Err(error)) => refusal(ReasonCode::EntityOperationFailed, error.to_string()),
         Err(_) => refusal(
             ReasonCode::EntityOperationFailed,
@@ -4745,12 +4788,13 @@ async fn unblock_journal_entity_route(
     Extension(b): Extension<AccessBasis>,
     State(root): State<Arc<RouterState>>,
     RoutePath(entity_id): RoutePath<String>,
+    Query(shown): Query<Shown>,
 ) -> Response {
     if let Some(r) = admitted(&b) {
         return r;
     }
     match solstone_core_serving::seam::run_blocking(move || {
-        let result = solstone_core_facets::unblock_journal_entity(&root, &entity_id);
+        let result = solstone_core_facets::unblock_journal_entity(&root, shown.chosen(&entity_id));
         // Queued on every call, refused or unchanged too, so a retry heals.
         solstone_core_facets::queue_linked_facet_detections(&root, &[entity_id]);
         result
@@ -4785,6 +4829,9 @@ async fn unblock_journal_entity_route(
             error.to_string(),
             axum::http::StatusCode::BAD_REQUEST,
         ),
+        Ok(Err(solstone_core_facets::FacetEntityLifecycleError::Entity(
+            solstone_core_entity::EntityLifecycleError::EntityChanged { .. },
+        ))) => entity_changed(),
         Ok(Err(error)) => refusal(ReasonCode::EntityOperationFailed, error.to_string()),
         Err(_) => refusal(
             ReasonCode::EntityOperationFailed,
@@ -7269,9 +7316,15 @@ async fn entity_detail_route(
             }
         }
         let identity = solstone_core_entity::read_entity_identity(&root, &id).map_err(|error| error.to_string())?;
-        let photo_state = if identity.is_some() {
-            crate::photos::panel(&root, &id).map_err(|e| format!("{e:?}"))?.state
-        } else { crate::photos::State::None };
+        // This page names it by its folder; faces are kept by id.
+        let photo_state = match &identity {
+            Some(identity) => match crate::photos::panel(&root, ChosenEntity { id: identity.entity_id(), folder: Some(&id) }) {
+                Ok(panel) => panel.state,
+                Err(crate::photos::Error::EntityChanged) => crate::photos::State::None,
+                Err(error) => return Err(format!("{error:?}")),
+            },
+            None => crate::photos::State::None,
+        };
         Ok(identity.map(|identity| {
             let value = identity.value();
             (
@@ -7367,15 +7420,26 @@ async fn history_route(
     Extension(b): Extension<AccessBasis>,
     State(root): State<Arc<RouterState>>,
     RoutePath(id): RoutePath<String>,
+    Query(shown): Query<Shown>,
 ) -> Response {
     if let Some(r) = admitted(&b) {
         return r;
     }
     match solstone_core_serving::seam::run_blocking(move || {
-        if solstone_core_entity::read_entity_identity(&root, &id)?.is_none() {
-            return Ok::<_, solstone_core_entity::EntityStoreError>(None);
+        // A page reads the history of the folder it shows, whoever that is now.
+        // Anyone else asks for whoever has the id.
+        let dir = match shown.folder {
+            Some(folder) => folder,
+            None => match solstone_core_entity::resolve_entity_dir(&root, &id) {
+                Ok(dir) => dir,
+                Err(EntityLifecycleError::EntityNotFound { .. }) => return Ok(None),
+                Err(error) => return Err(error),
+            },
         };
-        let mut items = solstone_core_entity::read_visible_history(&root, &id)?
+        if solstone_core_entity::read_entity_identity(&root, &dir)?.is_none() {
+            return Ok(None);
+        };
+        let mut items = solstone_core_entity::read_visible_history(&root, &dir)?
             .into_iter()
             .map(|event| event.value().clone())
             .collect::<Vec<_>>();
