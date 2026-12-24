@@ -4201,7 +4201,7 @@ body.presentation-mode .entity-desc { color: var(--ink-soft); }
   const notesOut = new Set();
   const noteOut = (subjects, typing = false) => [...notesOut]
     .some((out) => (out.moves || !typing) && out.subjects.some((subject) => subjects.includes(subject)));
-  async function holdNote(subjects, press, { moves = false } = {}) {
+  async function holdNote(ctx, subjects, press, { moves = false } = {}) {
     const draw = () => document.querySelectorAll('.note-action-tray').forEach((tray) => tray.drawOut?.());
     if (noteOut(subjects)) {
       draw();
@@ -4209,6 +4209,8 @@ body.presentation-mode .entity-desc { color: var(--ink-soft); }
     }
     const out = { subjects, moves };
     notesOut.add(out);
+    // A read that a view waits for has no end once the view has gone.
+    ctx.onDispose(() => { notesOut.delete(out); });
     draw();
     try {
       await press();
@@ -5710,7 +5712,7 @@ function renderObservationItem(obs, { facet = false, curatable = false, entity =
         saveBtn.disabled = true;
         errBox.hidden = true;
         const close = closesSaved(editorSlot, [textarea], saveBtn, () => editorSlot.replaceChildren(), errBox);
-        await holdNote(subjects, () => followChange((late) => changeNoteCopies(copies, (copy, ending) => changeEntityNote(ctx, entity.id, copy, { content: nextText }, ending), late), {
+        await holdNote(ctx, subjects, () => followChange((late) => changeNoteCopies(copies, (copy, ending) => changeEntityNote(ctx, entity.id, copy, { content: nextText }, ending), late), {
           item: nextText,
           fallback: window.JournalI18n.render('journal.window.entities.curation.notes.error.save'),
           done: () => {
@@ -5811,7 +5813,7 @@ function renderObservationItem(obs, { facet = false, curatable = false, entity =
               onClick: () => restoreCopies(made),
             }] : [],
           });
-          await holdNote(subjects, () => followChange((late) => keepNoteCopy(ctx, entity.id, keepCopy, otherCopies, late), {
+          await holdNote(ctx, subjects, () => followChange((late) => keepNoteCopy(ctx, entity.id, keepCopy, otherCopies, late), {
             item: row.content,
             fallback: window.JournalI18n.render('journal.window.entities.curation.notes.error.hide'),
             done: () => {
@@ -5886,7 +5888,7 @@ function renderObservationItem(obs, { facet = false, curatable = false, entity =
             submitBtn.disabled = true;
             errBox.hidden = true;
             const close = closesSaved(editorSlot, [select], submitBtn, () => editorSlot.replaceChildren(), errBox);
-            await holdNote(subjects, () => followChange((late) => settleChange({
+            await holdNote(ctx, subjects, () => followChange((late) => settleChange({
               url: `/app/entities/api/${encodeURIComponent(row.facet)}/entity/${encodeURIComponent(entity.id)}/observations/${encodeURIComponent(row.id)}/move`,
               payload: { to_facet: toFacet },
               subject: `note:${row.facet}:${entity.id}:${row.id}`,
@@ -5925,7 +5927,7 @@ function renderObservationItem(obs, { facet = false, curatable = false, entity =
     hideBtn.textContent = window.JournalI18n.render('journal.window.entities.curation.notes.menu.hide');
     hideBtn.onclick = async () => {
       hideBtn.disabled = true;
-      await holdNote(subjects, () => followChange((late) => changeNoteCopies(copies, (copy, ending) => changeEntityNote(ctx, entity.id, copy, { hide: true }, ending), late), {
+      await holdNote(ctx, subjects, () => followChange((late) => changeNoteCopies(copies, (copy, ending) => changeEntityNote(ctx, entity.id, copy, { hide: true }, ending), late), {
         item: row.content,
         fallback: window.JournalI18n.render('journal.window.entities.curation.notes.error.hide'),
         done: () => notifyMutated({ kind: 'hide', row }),

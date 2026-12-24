@@ -2709,6 +2709,34 @@ module.exports = async function entitiesWritesCases(manifestDir) {
       return [p, [await saveWords(p)]];
     }],
   };
+  for (const [press, start] of Object.entries({
+    'new words': (p) => saveWords(p),
+    'keeping it in one facet': (p) => pressed(p, () => { noteDo(p, 'keep'); keepIn(p, 'home'); }),
+    'hiding it': (p) => pressed(p, () => noteDo(p, 'hide')),
+  })) {
+    await test(`a note, ${press}, and the view left while the page is read again after it: on the return its row takes presses`, async () => {
+      const p = await open('/app/entities/#p1', folded('home', 'work', 'garden'));
+      const call = await start(p);
+      const page = (one) => one.method === 'GET' && /\/journal\/entity\/p1$/.test(one.url);
+      p.holds.push(page);
+      await answered(p, call);
+      for (let i = 0; i < 3; i += 1) await settle();
+      assert.ok(p.calls.some((one) => page(one) && !one.settled), 'the page is being read');
+      assert.strictEqual(noteRow(p).querySelector('[data-note-action="hide"]').disabled, true);
+      p.leave();
+      p.calls.filter((one) => !one.settled).forEach((one) => one.fail(new TypeError('aborted')));
+      p.holds.length = 0;
+      await settle();
+      // One that was hidden shows again once that is undone.
+      if (press === 'hiding it') p.j.notes.forEach((one) => { one.hidden = false; });
+      p.window.history.pushState({ solRoute: { id: 'again', owner: 'router' } }, '', '/app/entities/#p1');
+      p.place();
+      await p.mount();
+      for (let i = 0; i < 3; i += 1) await pass(p, 1000);
+      assert.deepStrictEqual(['edit', 'hide'].map((one) => noteRow(p).querySelector(`[data-note-action="${one}"]`).disabled), [false, false]);
+    });
+  }
+
   for (const [name, [item, start]] of Object.entries(RUNS)) {
     await test(`${name}, and the view left while the first is out: what never went is told, by name`, async () => {
       const [p, out] = await start();
