@@ -15,11 +15,11 @@ use solstone_core_journal_io::activity_obligations::{observe_obligations, observ
 use solstone_core_journal_io::media::RootCarrierObservation;
 use solstone_core_journal_io::paths::{Segment, SegmentLayout};
 use solstone_core_retention::archive_catalog::{JournalCatalog, read_complete_catalog};
+use solstone_core_retention::brought_back::discover;
 use solstone_core_segment::{OwnerDeletionState, owner_deletion_state};
 
 use crate::ledger::set_aside;
 use crate::measurement::{RawMediaPopulation, measure_local_media};
-use crate::restore::owned::discover;
 use crate::status::{CatalogLocalPresence, CatalogMediaObservation, observe_catalog_media};
 
 mod owned;

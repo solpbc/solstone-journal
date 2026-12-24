@@ -323,6 +323,30 @@ fn a_copy_that_was_brought_back_is_asked_about_once_its_recording_is_not_here() 
     }
 }
 
+/// A restore can list a copy again, and it can come back again.
+#[test]
+fn a_copy_listed_twice_is_asked_about_once() {
+    let journal = one_upload(TAGS[0]);
+    let line = |upload: &str, at| {
+        let line = uploaded(&journal, FIRST, upload, RECORDING, at);
+        let mut line: serde_json::Value = serde_json::from_slice(&line).unwrap();
+        line["snapshot_id"] = json!(id("a1"));
+        record_line(line)
+    };
+    journal.record(&[
+        line("a1", 1),
+        restored(FIRST, "a1", 2),
+        line("a2", 1),
+        restored(FIRST, "a2", 3),
+    ]);
+    journal.lost(FIRST);
+    let question = journal.asks_then_finishes();
+    assert_eq!(
+        (question.copies.count, question.copies.bytes),
+        (1, Some(RECORDING.len() as u64))
+    );
+}
+
 /// An older line doesn't say which folder it means, and two could be meant.
 #[test]
 fn an_older_copy_with_no_one_place_is_asked_about() {

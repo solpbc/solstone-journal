@@ -11,14 +11,13 @@ use std::sync::Arc;
 use std::time::Duration;
 
 use solstone_core_backup::archive_readback::{OwnedReadOperation, ReadbackFailure};
-use solstone_core_journal_io::media::{
-    Cleanup, Durability, MediaDirectory, PublicationReceipt, RemovalReceipt,
-};
-use solstone_core_journal_io::paths::{PathOrDay, Segment, iter_segments};
-use solstone_core_journal_io::{JournalRoot, LockOptions, check_record_identities};
+use solstone_core_journal_io::media::{Cleanup, Durability, PublicationReceipt, RemovalReceipt};
+use solstone_core_journal_io::paths::Segment;
+use solstone_core_journal_io::{JournalRoot, LockOptions};
 use solstone_core_retention::archive_catalog::{
     ArchiveWitness, LegacyRestoreBinding, RestoreDisposition, SegmentCatalog, read_complete_catalog,
 };
+use solstone_core_retention::brought_back::discover;
 use solstone_core_retention::mark_mutation::{
     BoundMutationOutcome, BoundMutationRefusal, RestoredMarkRefusal,
 };
@@ -413,19 +412,6 @@ fn removed_from_journal(journal: &Path, segment: &SegmentCatalog) -> bool {
         };
         solstone_core_segment::owner_deleted(&place).unwrap_or(false)
     })
-}
-
-/// Every segment of one day, refusing unrepresentable or duplicate identities.
-pub(crate) fn discover(root: &Arc<JournalRoot>, day: &str) -> Result<Vec<Segment>, String> {
-    let directory = MediaDirectory::open(Arc::clone(root), &Path::new("chronicle").join(day))
-        .map_err(|error| error.to_string())?;
-    let segments = iter_segments(root.canonical_path(), PathOrDay::Day(day))
-        .map_err(|error| error.to_string())?;
-    check_record_identities(&segments).map_err(|error| error.to_string())?;
-    directory.revalidate().map_err(|error| error.to_string())?;
-    root.revalidate_canonical_binding()
-        .map_err(|error| error.to_string())?;
-    Ok(segments)
 }
 
 fn destination<'a>(

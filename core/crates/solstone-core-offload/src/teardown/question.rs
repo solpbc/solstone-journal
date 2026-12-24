@@ -6,9 +6,7 @@
 //! what is in the backup is held against it. An upload it doesn't name, and a
 //! copy it no longer checks whose file isn't here, may be the only one there is.
 
-use std::cell::RefCell;
 use std::collections::{BTreeMap, BTreeSet};
-use std::path::PathBuf;
 use std::sync::Arc;
 use std::time::{Duration, Instant};
 
@@ -19,13 +17,9 @@ use solstone_core_backup_runtime::teardown::owned::{
     TeardownOperation,
 };
 use solstone_core_journal_io::JournalRoot;
-use solstone_core_journal_io::paths::{Segment, SegmentLayout};
-use solstone_core_retention::archive_catalog::{ArchiveWitness, SegmentCatalog};
-use solstone_core_retention::original_deletion::{RawReleaseClass, original_deletions};
-use solstone_core_segment::{OwnerDeletionState, owner_deletion_state};
+use solstone_core_retention::brought_back::{BroughtBack, Line};
 
 use super::{Amount, Observed, TeardownQuestion, TeardownRunRefusal, read_coverage};
-use crate::restore::owned::discover;
 
 /// How long telling uploads apart by their stored pieces may take. Past it, the
 /// owner is asked about every upload the record doesn't name, and every named one
@@ -54,7 +48,7 @@ impl Basis {
         let Some(copies) = &self.copies else {
             return true;
         };
-        let journal = Journal::new(root, observed);
+        let journal = brought_back(root, observed);
         journal
             .missing()
             .iter()
@@ -102,7 +96,7 @@ pub(super) fn decide(
             copies: None,
         });
     }
-    let journal = Journal::new(root, &observed);
+    let journal = brought_back(root, &observed);
     let missing = journal.missing();
     let ask = |question: TeardownQuestion| {
         Err(TeardownRunRefusal::Question(Box::new(TeardownQuestion {
@@ -190,43 +184,14 @@ pub(super) fn decide(
     })
 }
 
-/// One file that a line of the record names.
-#[derive(Clone, Copy)]
-struct Line<'a> {
-    segment: &'a SegmentCatalog,
-    witness: &'a ArchiveWitness,
-}
-
-impl<'a> Line<'a> {
-    fn id(&self) -> &'a str {
-        &self.witness.witness_id
-    }
-
-    /// The recording's file and what was in it, however many lines name it.
-    fn content(&self) -> (&'a str, &'a str, &'a str, &'a str, u64, &'a str) {
-        let file = &self.witness.file;
-        (
-            &self.segment.day,
-            &self.segment.stream,
-            &self.segment.segment,
-            &file.name,
-            file.bytes,
-            &file.sha256,
-        )
-    }
-}
-
-/// The record, and the recordings that are here now.
-struct Journal<'a> {
-    root: &'a Arc<JournalRoot>,
-    observed: &'a Observed,
-    sizes: BTreeMap<(&'a str, &'a str, SegmentLayout, &'a str, &'a str), u64>,
-    days: RefCell<BTreeMap<&'a str, Vec<Segment>>>,
-}
-
-impl<'a> Journal<'a> {
-    fn new(root: &'a Arc<JournalRoot>, observed: &'a Observed) -> Self {
-        let sizes = observed.local.files.iter().map(|file| {
+/// The record beside the recordings that are here now, at the sizes already
+/// measured.
+fn brought_back<'a>(root: &'a Arc<JournalRoot>, observed: &'a Observed) -> BroughtBack<'a> {
+    let sizes: BTreeMap<_, _> = observed
+        .local
+        .files
+        .iter()
+        .map(|file| {
             let key = &file.key;
             (
                 (
@@ -238,131 +203,13 @@ impl<'a> Journal<'a> {
                 ),
                 file.bytes,
             )
-        });
-        Self {
-            root,
-            observed,
-            sizes: sizes.collect(),
-            days: RefCell::default(),
-        }
-    }
-
-    fn segments(&self) -> impl Iterator<Item = &'a SegmentCatalog> + use<'a> {
-        let days = &self.observed.catalog.days;
-        days.iter().flat_map(|day| &day.segments)
-    }
-
-    fn lines(&self) -> impl Iterator<Item = Line<'a>> + use<'a> {
-        self.segments().flat_map(lines_of)
-    }
-
-    /// Where a line's file belongs. An older line gives no folder, and then none is
-    /// known on a day with two for one recording.
-    fn folder(&self, line: &Line<'a>) -> Option<(SegmentLayout, String)> {
-        if let (Some(layout), Some(folder)) = (line.witness.layout, &line.witness.segment_dir) {
-            return Some((layout, folder.clone()));
-        }
-        let mut days = self.days.borrow_mut();
-        days.entry(&line.segment.day)
-            .or_insert_with(|| discover(self.root, &line.segment.day).unwrap_or_default())
-            .iter()
-            .filter_map(|segment| segment.locator_identity().ok())
-            .find(|found| found.stream == line.segment.stream && found.key == line.segment.segment)
-            .map(|found| (found.layout, found.name.to_owned()))
-    }
-
-    /// Whether the file is here at the size the line gives.
-    fn holds(&self, line: &Line<'a>) -> bool {
-        let file = &line.witness.file;
-        self.folder(line).is_some_and(|(layout, folder)| {
-            let (day, stream) = (&line.segment.day, &line.segment.stream);
-            let key = (
-                day.as_str(),
-                stream.as_str(),
-                layout,
-                folder.as_str(),
-                file.name.as_str(),
-            );
-            self.sizes.get(&key) == Some(&file.bytes)
         })
-    }
-
-    /// Whether the owner, a setting or an import removed the recording here after
-    /// `left`, in Unix seconds. Offload removes one because the backup has it.
-    fn removed_since(&self, line: &Line<'a>, left: u64) -> bool {
-        let Some((layout, folder)) = self.folder(line) else {
-            return false;
-        };
-        let mut path: PathBuf = self.root.canonical_path().join("chronicle");
-        path.push(&line.segment.day);
-        if layout == SegmentLayout::Named {
-            path.push(&line.segment.stream);
-        }
-        path.push(folder);
-        if matches!(owner_deletion_state(&path), Ok(OwnerDeletionState::Deleted)) {
-            return true;
-        }
-        original_deletions(&path)
-            .get(&line.witness.file.name)
-            .filter(|note| note.class != RawReleaseClass::Offload)
-            .and_then(|note| u64::try_from(note.at_ms? / 1000).ok())
-            .is_some_and(|at| at > left)
-    }
-
-    /// Copies that left the record's list of what is only in the backup, because
-    /// they were brought back or replaced, and whose recording isn't here now.
-    fn missing(&self) -> Vec<Line<'a>> {
-        let former = self.segments().flat_map(|segment| {
-            segment.former.iter().map(move |copy| Line {
-                segment,
-                witness: &copy.witness,
-            })
-        });
-        former.filter(|copy| !self.answers_for(copy)).collect()
-    }
-
-    fn answers_for(&self, copy: &Line<'a>) -> bool {
-        let segment = copy.segment;
-        let newest = lines_of(segment)
-            .filter(|line| same_file(line.witness, copy.witness))
-            .last()
-            .unwrap_or(*copy);
-        let (newest_file, file) = (&newest.witness.file, &copy.witness.file);
-        // Only the size of what is here is known. A later upload of the same size
-        // with something else in it leaves nothing to tell the two apart by.
-        let (line, can_tell) = if newest_file.bytes != file.bytes {
-            (copy, true)
-        } else if newest_file.sha256 == file.sha256 {
-            (&newest, true)
-        } else {
-            (copy, false)
-        };
-        if segment.active.contains(line.witness) {
-            // The reader has already looked for this one.
-            return true;
-        }
-        let left = segment
-            .former
-            .iter()
-            .find(|former| former.witness.witness_id == line.id())
-            .map_or(u64::MAX, |former| former.left);
-        can_tell && self.holds(line) || self.removed_since(line, left)
-    }
-}
-
-/// Every file of a segment's uploads, oldest first.
-fn lines_of(segment: &SegmentCatalog) -> impl Iterator<Item = Line<'_>> {
-    let witnesses = segment.history.iter().flat_map(|upload| &upload.files);
-    witnesses.map(move |witness| Line { segment, witness })
-}
-
-/// Whether two uploads of one segment are of the same file. An older line, which
-/// gives no folder, may be of any.
-fn same_file(a: &ArchiveWitness, b: &ArchiveWitness) -> bool {
-    a.file.name == b.file.name
-        && (a.layout.is_none()
-            || b.layout.is_none()
-            || (a.layout, &a.segment_dir) == (b.layout, &b.segment_dir))
+        .collect();
+    BroughtBack::new(root, &observed.catalog, move |line, layout, folder| {
+        let (day, stream) = (line.segment.day.as_str(), line.segment.stream.as_str());
+        let name = line.witness.file.name.as_str();
+        sizes.get(&(day, stream, layout, folder, name)).copied()
+    })
 }
 
 /// The record's lines by the upload they name.
@@ -373,7 +220,7 @@ struct Record<'a> {
 }
 
 impl<'a> Record<'a> {
-    fn new(journal: &Journal<'a>) -> Self {
+    fn new(journal: &BroughtBack<'a>) -> Self {
         let mut lines = BTreeMap::<_, Vec<_>>::new();
         for line in journal.lines() {
             let id = line.witness.snapshot_id.as_str();

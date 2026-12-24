@@ -284,7 +284,8 @@ mod tests {
     #[test]
     fn refused_probe_is_removed_by_identity_unless_its_writer_is_uncertain() {
         use solstone_core_journal_io::activity::ActivityLease;
-        use solstone_core_journal_io::media::{MediaDigest, RootActivityCarrier};
+        use solstone_core_journal_io::media::{MediaDigest, MediaDirectory, RootActivityCarrier};
+        use solstone_core_journal_io::paths::{PathOrDay, iter_segments};
         use std::ffi::OsStr;
         use std::fs;
         let temp = tempfile::tempdir().unwrap();
