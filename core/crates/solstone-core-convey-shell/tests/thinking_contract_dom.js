@@ -4529,6 +4529,89 @@ module.exports = async function thinkingContractCases(crateDir) {
     }
   }
 
+  // The provider is asked first, and the owner chooses again before it answers.
+  const heldCheck = (p, url) => {
+    const held = {};
+    p.holds.unshift((call) => {
+      if (held.answer || call.url !== url) return false;
+      held.answer = (body) => call.answer(body);
+      return true;
+    });
+    return held;
+  };
+  const savedKey = Object.assign({}, replaced, {
+    gets: { ...changes['save a key'].gets, ...changes['clear a key'].gets },
+    phase: 'byo_cloud',
+    journal: () => Object.assign(changes['clear a key'].journal(), { log: [] }),
+    commit: (j, body) => {
+      j.log.push(body.value ? 'saved' : 'cleared');
+      changes[body.value ? 'save a key' : 'clear a key'].commit(j, body);
+    },
+  });
+  await test('a key that is cleared while a new one is being checked stays cleared, and the owner is told that the new one wasn\'t saved', async () => {
+    const { p, t, j } = await lossy(savedKey);
+    const check = heldCheck(p, at('keys/check'));
+    await t.press(1000);
+    await clearedKey(p);
+    assert.strictEqual(j.log.join(), 'cleared');
+    check.answer({ valid: true });
+    await run(p, 5000);
+    assert.ok(j.log.join() === 'cleared' && j.keys.api_keys.openai === false, `nothing goes after it (${j.log.join()})`);
+    assert.deepStrictEqual(p.notices.map((notice) => notice.message), [unsent(p)]);
+    assert.ok(t.free() && p.byId('byoKeyInput').value === '' && replaced.line(p) === '', `the form is as the clear left it (${replaced.line(p)})`);
+  });
+
+  const triedModel = Object.assign({}, changes['use a model'], {
+    gets: { ...changes['turn on local'].gets, ...changes['clear a key'].gets, ...changes['use a model'].gets },
+    journal: () => {
+      const j = Object.assign(changes['clear a key'].journal(), changes['use a model'].journal(), { log: [] });
+      j.providers.provider_status = Object.assign({}, j.providers.provider_status, { local: clone(readyLocal.provider_status.local) });
+      j.providers.local_override = { enabled: false };
+      return j;
+    },
+    commit: (j, body) => {
+      j.log.push(body.lane);
+      j.providers.active_lane.lane = body.lane;
+      if (body.lane === 'local') j.providers.active = { provider: 'local', model: 'lab' };
+      else changes['use a model'].commit(j, body);
+    },
+  });
+  const toLocal = async (p) => {
+    p.window.history.pushState(null, '', '#local-setup');
+    p.window.fire({ type: 'hashchange' });
+    await run(p, 1500);
+    await pressFrom(p, 'localActivate', 1000);
+    await pressFrom(p, p.q('[data-switch-lane]'), 3000);
+  };
+  for (const [what, elsewhere, log] of [
+    ['local is chosen', toLocal, 'local'],
+    ['its key is cleared', async (p, j) => {
+      p.holds.unshift((call) => {
+        if (call.method !== 'PUT' || call.url !== at('keys')) return false;
+        changes['clear a key'].commit(j);
+        Promise.resolve().then(() => call.answer(clone(j.keys)));
+        return true;
+      });
+      await pressFrom(p, 'byoDifferentKey', 500);
+      await clearedKey(p);
+    }, ''],
+  ]) {
+    await test(`a model that is being tried while ${what} isn't put to use, and the owner is told`, async () => {
+      const { p, t, j } = await lossy(triedModel);
+      const check = heldCheck(p, at('validate-model'));
+      await t.press(1000);
+      await elsewhere(p, j);
+      assert.strictEqual(j.log.join(), log);
+      const drawn = shownSections(p).join();
+      check.answer({ valid: true });
+      await run(p, 6000);
+      assert.ok(j.log.join() === log && t.free(), `nothing goes after it (${j.log.join()})`);
+      assert.deepStrictEqual(p.notices.map((notice) => notice.message), [unsent(p)]);
+      assert.strictEqual(shownSections(p).join(), drawn);
+      assert.ok(!p.byId('byoModelStatus').textContent, `and nothing is said to be under way (${p.byId('byoModelStatus').textContent})`);
+    });
+  }
+
   for (const [name, change] of Object.entries(changes).filter(([, one]) => one.asks)) {
     await test(`${name}: one that lands while the owner is asked about it isn't sent again, and shows as done`, async () => {
       const { p, t } = await lossy(change);
