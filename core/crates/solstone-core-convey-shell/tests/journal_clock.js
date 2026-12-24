@@ -367,6 +367,15 @@ if (!isReverse) {
   // Only a caller whose lines share a minute asks for the seconds.
   assert.ok(Format.segmentTimeOfDay('143007_0', { seconds: true }).includes('30:07'));
   assert.ok(!Format.segmentTimeOfDay('143007_0').includes('07'));
+  // Both ends of a stretch of time share one AM or PM, whatever space the
+  // reader's clock puts before it. A clock without one is written whole.
+  assert.equal(Format.clockSpan('7:06 AM', '7:11 AM'), '7:06–7:11 AM');
+  assert.equal(Format.clockSpan('7:06\u202fAM', '7:11\u202fAM'), '7:06–7:11\u202fAM');
+  assert.equal(Format.clockSpan('11:58 AM', '12:03 PM'), '11:58 AM–12:03 PM');
+  assert.equal(Format.clockSpan('19:06', '19:11'), '19:06–19:11');
+  assert.equal(Format.clockSpan('7:06 AM', '7:06 AM'), '7:06 AM');
+  assert.equal(Format.clockSpan('7:06 AM', ''), '7:06 AM');
+  assert.equal(Format.clockSpan('', '7:11 AM'), '7:11 AM');
 
   // The key's own wall time, rendered the way the page renders times, with
   // no zone applied to it.

@@ -439,6 +439,19 @@
       .toLocaleString(locale, { hour: 'numeric', minute: '2-digit', second: seconds ? '2-digit' : undefined });
   }
 
+  // From one clock to another, written one way on every page: `7:06–7:11 AM`.
+  // The first leaves out AM or PM when both share it. The clocks come already
+  // written for the reader. One alone, or two the same, is that one time.
+  function formatClockSpan(start, end) {
+    const first = String(start ?? '');
+    const last = String(end ?? '');
+    if (!first || !last || first === last) return first || last;
+    const halfDay = /^(\d{1,2}:\d{2}(?::\d{2})?)\s([AP]M)$/i;
+    const from = halfDay.exec(first);
+    const to = halfDay.exec(last);
+    return `${from && to && from[2] === to[2] ? from[1] : first}–${last}`;
+  }
+
   function formatTimestamp(timestamp) {
     if (timestamp === null || timestamp === undefined || timestamp === '') return window.JournalI18n.render('journal.window.shared.date.format.time.unavailable');
     const thisYear = currentJournalYear();
@@ -673,6 +686,7 @@
     logStreamLabelProblem: logLabelProblem,
     segmentTime: formatSegmentTime,
     segmentTimeOfDay: formatSegmentTimeOfDay,
+    clockSpan: formatClockSpan,
     timestamp: formatTimestamp,
     relativeTimestamp: formatRelativeTimestamp,
     datedTimestamp: formatDatedTimestamp,
