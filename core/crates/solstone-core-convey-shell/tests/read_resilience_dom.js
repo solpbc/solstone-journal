@@ -2478,6 +2478,24 @@ asyncCase('link: a question that finds it lost joins the tries that are already 
   await backFrom(hidden, 'seen again');
 });
 
+asyncCase('link: the app is asked for its connection once for as long as the dialog is up, and again for the next press', async () => {
+  const page = await lostByQuestion({ press: false });
+  const wakes = [];
+  page.window.solDashboardHost = { onScreen: true, retired: false, sending: () => 1, wake: (reason) => wakes.push(reason) };
+  await page.press();
+  assert.ok(page.modal());
+  for (let round = 0; round < 6; round += 1) {
+    await page.clock.advance(10000);
+    aboutCalls(page).filter((call) => !call.settled).forEach((call) => call.failTransport());
+    await flush();
+  }
+  await page.press();
+  assert.deepStrictEqual(wakes, ['blocked'], 'a minute of tries, and a second press under the dialog');
+  page.byClass('reconnect-modal-cancel').click();
+  await page.press();
+  assert.deepStrictEqual(wakes, ['blocked', 'blocked']);
+});
+
 asyncCase('link: a stream is late once its heartbeat is, or while it isn\'t open', async () => {
   const page = reconnectModalPage();
   const { heartbeatLate } = page.window.appEvents;

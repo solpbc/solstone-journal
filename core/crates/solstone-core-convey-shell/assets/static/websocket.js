@@ -699,6 +699,8 @@
     if (unanswered && wanted.size && !stoppedForExit && !outOfSight()) {
       if (reconnectModalOpen) renderReconnectModal();
       if (reconnectModalOpen || dialogTimer !== null) return;
+      // Once for what waits. The app may be sleeping between its own tries.
+      window.solDashboardHost?.wake('blocked');
       dialogTimer = window.setTimeout(() => {
         dialogTimer = null;
         openReconnectModal();

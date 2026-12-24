@@ -846,6 +846,49 @@ test('link: one the page\'s own question found lost is asked for again at once w
   assert.deepStrictEqual(page.reloads, []);
 });
 
+test('link: a press a lost link holds up asks the app for its connection once, and nothing else does', async () => {
+  const reasons = (page) => page.wakes().map((message) => message.reason);
+  const page = await lostByQuestion();
+  await page.clock.advance(1000);
+  assert.deepStrictEqual(reasons(page), [], 'nobody is waiting');
+  const end = page.window.appEvents.want(() => {});
+  await flush();
+  assert.deepStrictEqual(reasons(page), ['blocked']);
+  page.window.appEvents.want(() => {});
+  await page.clock.advance(300);
+  assert.deepStrictEqual(reasons(page), ['blocked'], 'two that wait at once are one');
+  end();
+  assert.deepStrictEqual(page.of('/app/x/api/save', 'POST'), [], 'it sends nothing again');
+
+  // The press was there first, and the link is found lost while it waits.
+  const pressed = makePage({ start: state(1, 'visible') });
+  await pressed.clock.advance(0);
+  pressed.sources[0].open();
+  await pressed.clock.advance(0);
+  pressed.window.appEvents.want(() => {});
+  const answer = pressed.window.appEvents.checkLink();
+  await flush();
+  assert.deepStrictEqual(reasons(pressed), [], 'not before the link is known to be lost');
+  pressed.of('/api/system/about').forEach((call) => call.fail());
+  assert.strictEqual(await answer, false);
+  await flush();
+  assert.deepStrictEqual(reasons(pressed), ['blocked']);
+
+  // Off its screen, the page has nobody to ask for. An app without the words isn't asked.
+  const away = await lostByQuestion();
+  away.says(state(2, 'hidden'));
+  away.window.appEvents.want(() => {});
+  await away.clock.advance(1000);
+  assert.deepStrictEqual(reasons(away), []);
+  for (const start of [{ start: null }, { types: ['link.pair'] }]) {
+    const alone = await lostByQuestion(start);
+    alone.window.appEvents.want(() => {});
+    await alone.clock.advance(300);
+    assert.deepStrictEqual(alone.sent.filter((message) => message.type === contract.wake), []);
+    assert.strictEqual(alone.window.appEvents.linkLost(), true);
+  }
+});
+
 test('hidden: a read cut off in its body is read again, unless the journal now answers otherwise', async () => {
   for (const [status, expected] of [[200, { n: 5 }], [404, undefined]]) {
     const page = makePage({ start: state(1, 'visible') });
