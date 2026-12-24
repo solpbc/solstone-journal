@@ -1,0 +1,16 @@
+{
+  "description": "In the dialog that deletes one import that never started, in place of what the delete does to things made from an import.",
+  "context": "Journal window, import view. In the dialog that deletes one import that never started, in place of what the delete does to things made from an import.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "0000000000000000000000000000000000000000000000000000000000000000",
+  "max_length": 116,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

@@ -18,9 +18,10 @@ use solstone_core_convey_http::{
     window_catalog::{ENGLISH, strings, text},
 };
 use solstone_core_import::import_trash::{
-    ImportThings, Imports, deletes_here, failure_key, import_label, import_things, is_import_id,
-    kept_originals,
+    ImportThings, Imports, STILL_IMPORTING, deletes_here, failure_key, import_label, import_things,
+    is_import_id, kept_originals, source_of,
 };
+use solstone_core_import::read_import_metadata;
 use solstone_core_indexer_store::RetentionIndex;
 use solstone_core_removals::{Action, Page, Surface, Unit};
 use solstone_core_trash::{Chosen, SetResult, TrashError};
@@ -87,6 +88,7 @@ fn preview_of(root: &Path, id: &str, things: &ImportThings) -> Value {
         .map(|path| tree_bytes(&root.join(path)))
         .sum();
     let days = things.days();
+    let read = solstone_core_import::project_import_result(root, id);
     let mut preview = json!({
         "id": id,
         "source": things.source,
@@ -98,6 +100,9 @@ fn preview_of(root: &Path, id: &str, things: &ImportThings) -> Value {
         "shared": things.shared.len(),
         "bytes": bytes,
         "deletes_here": deletes_here(&things.source),
+        // One that never started brought nothing in, and the dialog says so.
+        "never_started": read.status == solstone_core_import::ProjectionStatus::Pending
+            && things.segments.is_empty(),
         // Its segments deleted earlier, waiting in the trash: an erase now of
         // it erases them too.
         "waiting": solstone_core_import::segment_trash::waiting_by_import(root)
@@ -195,6 +200,49 @@ fn trash_error(error_value: &TrashError) -> Response {
     }
 }
 
+/// What keeps an import from being deleted whole, as it stands.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub(crate) enum Stays {
+    /// It runs, or a start of it waits its turn.
+    Importing,
+    /// It goes another way. A merge isn't one thing, a recording folder goes
+    /// with the archive it was read into, and an upload waiting for review is
+    /// started or discarded on its own page, where a ZIP may still be coming in
+    /// for it.
+    Elsewhere,
+}
+
+/// Whether anything keeps import `id` here, read as its `status` says it stands.
+/// A delete asks again holding the import's start lock: a start is on its
+/// record by then, or waits and finds the import gone.
+pub(crate) fn stays(state: &AppState, id: &str, status: Option<&str>) -> Option<Stays> {
+    let root = &state.root;
+    if !deletes_here(&source_of(root, id)) {
+        return Some(Stays::Elsewhere);
+    }
+    let retained = state.route.as_ref().is_some_and(|slot| slot.retains(id));
+    if retained || status == Some("running") {
+        return Some(Stays::Importing);
+    }
+    if status != Some("pending") {
+        return None;
+    }
+    let goes_elsewhere = read_import_metadata(root, id).map_or(true, |metadata| {
+        // A file read where it lies has no review on its page.
+        let reviewed = metadata.get("is_local_path").and_then(Value::as_bool) != Some(true);
+        (reviewed && crate::lifecycle::still_waiting(root, id, &metadata))
+            || (crate::audio_archive::selected(&metadata)
+                && !matches!(crate::audio_archive::run_id(root, &metadata), Ok(None)))
+    });
+    goes_elsewhere.then_some(Stays::Elsewhere)
+}
+
+/// The same, with the status read now.
+fn stays_now(state: &AppState, id: &str) -> Option<Stays> {
+    let status = solstone_core_import::project_import_result(&state.root, id).status;
+    stays(state, id, status.as_str())
+}
+
 fn elsewhere() -> Response {
     error(
         StatusCode::CONFLICT,
@@ -229,11 +277,13 @@ pub(crate) async fn delete(
     let guard = crate::start_lock::acquire(&root, &id).await;
     let outcome = tokio::task::spawn_blocking(move || {
         let _guard = guard;
-        let Some(things) = import_things(&root, &id) else {
+        if import_things(&root, &id).is_none() {
             return Err(TrashError::Missing("import".to_owned()));
-        };
-        if !deletes_here(&things.source) {
-            return Ok(None);
+        }
+        match stays_now(&state, &id) {
+            Some(Stays::Importing) => return Err(TrashError::Held(STILL_IMPORTING.to_owned())),
+            Some(Stays::Elsewhere) => return Ok(None),
+            None => {}
         }
         let index = RetentionIndex::new(&root);
         let made = solstone_core_import::made_from::MadeFromIt::new();
@@ -335,15 +385,23 @@ pub(crate) async fn delete_set(
                 .flatten();
             match things {
                 None => failed.push(json!({"id": id, "key": "other", "reason": text(locale, "journal.window.import.response.error.that.import.isn.t.in.your")})),
-                Some(things) if !deletes_here(&things.source) => failed.push(
-                    json!({"id": id, "key": "other", "reason": text(locale, "journal.window.import.response.removal.set.not.allowed")}),
-                ),
-                Some(things) if things.unreadable > 0 => failed.push(json!({
-                    "id": id,
-                    "key": "other",
-                    "reason": text(locale, "journal.window.import.response.removal.set.unreadable"),
-                })),
                 Some(things) => {
+                    match stays_now(&state, &id) {
+                        Some(Stays::Importing) => {
+                            let held = TrashError::Held(STILL_IMPORTING.to_owned());
+                            failed.push(json!({"id": id, "key": failure_key(&held), "reason": crate_reason(locale, &held)}));
+                            continue;
+                        }
+                        Some(Stays::Elsewhere) => {
+                            failed.push(json!({"id": id, "key": "other", "reason": text(locale, "journal.window.import.response.removal.set.not.allowed")}));
+                            continue;
+                        }
+                        None => {}
+                    }
+                    if things.unreadable > 0 {
+                        failed.push(json!({"id": id, "key": "other", "reason": text(locale, "journal.window.import.response.removal.set.unreadable")}));
+                        continue;
+                    }
                     chosen.push(Chosen {
                         unit: Unit::Import {
                             source: things.source.clone(),
@@ -666,6 +724,203 @@ mod tests {
         assert_eq!(body["done"][0]["id"], ID);
         assert_eq!(body["failed"][0]["id"], "20260802_090000");
         assert_eq!(body["failed"][0]["key"], "other");
+    }
+
+    const FILE: &str = "imports/20260801_090000/20260801_090000_memo.m4a";
+
+    /// An upload from before saved starts were kept: it was never started.
+    fn never_started() -> TempDir {
+        let root = TempDir::new().unwrap();
+        write(
+            root.path(),
+            "config/journal.json",
+            br#"{"setup":{"completed_at":1700000000000}}"#,
+        );
+        write(root.path(), FILE, b"synthetic audio");
+        write(
+            root.path(),
+            &format!("imports/{ID}/import.json"),
+            json!({
+                "original_filename": "memo.m4a",
+                "file_size": 15,
+                "file_path": root.path().join(FILE),
+                "mime_type": "audio/mp4",
+                "upload_timestamp": 1_785_574_800_000_u64,
+            })
+            .to_string()
+            .as_bytes(),
+        );
+        root
+    }
+
+    fn change(root: &Path, change: impl FnOnce(&mut Value)) {
+        let path = root.join(format!("imports/{ID}/import.json"));
+        let mut record: Value = serde_json::from_slice(&fs::read(&path).unwrap()).unwrap();
+        change(&mut record);
+        fs::write(path, record.to_string()).unwrap();
+    }
+
+    async fn deletable(root: &Path) -> (Value, bool, bool) {
+        let one = format!("/app/import/api/{ID}");
+        let (status, detail) = call(root, Method::GET, &one, Value::Null).await;
+        assert_eq!(status, StatusCode::OK, "{detail}");
+        let (status, list) = call(root, Method::GET, "/app/import/api/list", Value::Null).await;
+        assert_eq!(status, StatusCode::OK, "{list}");
+        (
+            detail["status"].clone(),
+            detail["deletable"].as_bool().unwrap(),
+            list["imports"][0]["deletable"].as_bool().unwrap(),
+        )
+    }
+
+    async fn delete_one(root: &Path, body: Value) -> (StatusCode, Value) {
+        let one = format!("/app/import/api/imports/{ID}");
+        call(root, Method::DELETE, &one, body).await
+    }
+
+    async fn delete_as_set(root: &Path) -> (StatusCode, Value) {
+        let set = "/app/import/api/imports/delete";
+        call(root, Method::POST, set, json!({"ids": [ID]})).await
+    }
+
+    #[tokio::test]
+    async fn an_import_that_never_started_goes_to_the_trash_and_comes_back_as_it_was() {
+        let root = never_started();
+        let path = root.path();
+        let record = fs::read(path.join(format!("imports/{ID}/import.json"))).unwrap();
+        assert_eq!(deletable(path).await, (json!("pending"), true, true));
+        let one = format!("/app/import/api/imports/{ID}/delete");
+        let (_, preview) = call(path, Method::GET, &one, Value::Null).await;
+        assert_eq!(preview["never_started"], true, "{preview}");
+        assert_eq!(preview["segments"], 0);
+        assert_eq!(preview["kept"], 1);
+
+        let (status, body) = delete_one(path, json!({})).await;
+        assert_eq!(status, StatusCode::OK, "{body}");
+        assert!(!path.join("imports").join(ID).exists());
+        let item = body["trash"]["id"].as_str().unwrap().to_owned();
+        let back = solstone_core_import::trash_kinds::with_kinds(path, |kinds| {
+            solstone_core_trash::attach(
+                path,
+                kinds,
+                &item,
+                super::Action::Recover,
+                super::Surface::Web {
+                    page: super::Page::Settings,
+                },
+            )
+        });
+        assert!(back.is_ok(), "{back:?}");
+        assert_eq!(
+            fs::read(path.join(format!("imports/{ID}/import.json"))).unwrap(),
+            record
+        );
+        assert_eq!(fs::read(path.join(FILE)).unwrap(), b"synthetic audio");
+        assert_eq!(deletable(path).await, (json!("pending"), true, true));
+    }
+
+    #[tokio::test]
+    async fn an_import_that_never_started_can_be_erased_now() {
+        let root = never_started();
+        let (status, body) = delete_one(root.path(), json!({"erase": true})).await;
+        assert_eq!(status, StatusCode::OK, "{body}");
+        assert_eq!(body["erased"], true, "{body}");
+        assert!(!root.path().join("imports").join(ID).exists());
+        assert!(solstone_core_trash::list(root.path()).unwrap().is_empty());
+    }
+
+    async fn stays_as_importing(root: &Path) {
+        assert_eq!(deletable(root).await, (json!("running"), false, false));
+        let (status, body) = delete_one(root, json!({})).await;
+        assert_eq!(status, StatusCode::CONFLICT, "{body}");
+        assert_eq!(body["key"], "importing");
+        let (status, body) = delete_as_set(root).await;
+        assert_eq!(status, StatusCode::OK, "{body}");
+        assert_eq!(body["done"], json!([]));
+        assert_eq!(body["failed"][0]["key"], "importing");
+        assert!(root.join(FILE).is_file());
+    }
+
+    fn now_ms() -> u64 {
+        let now = std::time::SystemTime::now().duration_since(std::time::UNIX_EPOCH);
+        u64::try_from(now.unwrap().as_millis()).unwrap()
+    }
+
+    #[tokio::test]
+    async fn an_import_whose_start_waits_its_turn_is_not_deleted() {
+        let root = never_started();
+        change(root.path(), |record| {
+            record["task_id"] = json!(now_ms().to_string());
+        });
+        stays_as_importing(root.path()).await;
+    }
+
+    #[tokio::test]
+    async fn a_running_import_is_not_deleted() {
+        let root = never_started();
+        solstone_core_import::admit_running_attempt(root.path(), ID, now_ms(), None).unwrap();
+        stays_as_importing(root.path()).await;
+        solstone_core_import::metadata::release_attempt(root.path(), ID);
+    }
+
+    #[tokio::test]
+    async fn an_import_the_app_holds_as_accepted_work_is_not_deleted() {
+        let root = never_started();
+        let slot = std::sync::Arc::new(crate::ImportRouteSlot::new());
+        slot.remember(ID);
+        let app = crate::routes_with_embedded(root.path().to_path_buf(), slot);
+        for (method, uri, body) in [
+            (Method::GET, format!("/app/import/api/{ID}"), Value::Null),
+            (
+                Method::DELETE,
+                format!("/app/import/api/imports/{ID}"),
+                json!({}),
+            ),
+        ] {
+            let request = Request::builder().method(&method).uri(uri);
+            let request = request.header("content-type", "application/json");
+            let answer = app
+                .clone()
+                .oneshot(request.body(Body::from(body.to_string())).unwrap())
+                .await
+                .unwrap();
+            let status = answer.status();
+            let bytes = to_bytes(answer.into_body(), usize::MAX).await.unwrap();
+            let answer: Value = serde_json::from_slice(&bytes).unwrap();
+            if method == Method::GET {
+                assert_eq!(answer["deletable"], false, "{answer}");
+            } else {
+                assert_eq!(status, StatusCode::CONFLICT, "{answer}");
+                assert_eq!(answer["key"], "importing");
+            }
+        }
+        assert!(root.path().join(FILE).is_file());
+    }
+
+    /// Its own page starts it or discards it, and may be adding a ZIP to it.
+    #[tokio::test]
+    async fn an_upload_waiting_for_review_is_not_deleted_here() {
+        let root = never_started();
+        let review = |record: &mut Value| {
+            record["import_id"] = json!(ID);
+            record["source_hash"] = json!("a".repeat(64));
+            let mut map = record.as_object().unwrap().clone().into_iter().collect();
+            solstone_core_import::saved_start::initialize_saved_start(&mut map, ID).unwrap();
+            *record = json!(map);
+        };
+        change(root.path(), review);
+        assert_eq!(
+            deletable(root.path()).await,
+            (json!("pending"), false, false)
+        );
+        let (status, body) = delete_one(root.path(), json!({})).await;
+        assert_eq!(status, StatusCode::CONFLICT, "{body}");
+        let (_, body) = delete_as_set(root.path()).await;
+        assert_eq!(body["done"], json!([]), "{body}");
+        assert!(root.path().join(FILE).is_file());
+        // A file read where it lies has no review on its page.
+        change(root.path(), |record| record["is_local_path"] = json!(true));
+        assert_eq!(deletable(root.path()).await, (json!("pending"), true, true));
     }
 
     #[tokio::test]

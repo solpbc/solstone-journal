@@ -918,8 +918,9 @@
     return String(data?.source_type || importedJson.source_type || importJson.source_type || '').toLowerCase();
   }
 
-  // An import that has finished one way or another, of a kind that moves to
-  // the trash whole. Nothing on the page says why one can't: it has no delete.
+  // An import nothing is working on, of a kind that moves to the trash whole.
+  // Only the server knows whether one that is pending still waits to be
+  // reviewed. Nothing on the page says why one can't: it has no delete.
   function importDeletable(data) {
     if (typeof data?.deletable === 'boolean') return data.deletable;
     if (!hasValue(data?.timestamp) || !hasValue(data?.status)) return false;
@@ -930,7 +931,7 @@
 
   function renderImportDelete(data) {
     if (!importDeletable(data)) return '';
-    return `<section class="import-delete"><button type="button" class="import-secondary-btn" data-import-delete="${escapeHtml(data.timestamp)}" data-import-delete-source="${escapeHtml(importSourceType(data))}" data-import-delete-display="${escapeHtml(data?.source_display || '')}">${escapeHtml(strings.delete_import)}</button></section>`;
+    return `<section class="import-delete"><button type="button" class="import-secondary-btn" data-import-delete="${escapeHtml(data.timestamp)}" data-import-delete-source="${escapeHtml(importSourceType(data))}" data-import-delete-display="${escapeHtml(data?.source_display || '')}" data-import-delete-status="${escapeHtml(data?.status || '')}">${escapeHtml(strings.delete_import)}</button></section>`;
   }
 
   // The delete button is pressed through import's own mount, which opens its dialog.

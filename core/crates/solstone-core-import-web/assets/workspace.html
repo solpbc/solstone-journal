@@ -2016,6 +2016,7 @@
       done: window.JournalI18n.render('journal.window.import.import.delete.copy.done.done'),
       pickLabel: ({ name }) => window.JournalI18n.render('journal.window.import.selection.file.name', [['file_name', String(name)]]),
       meta: ({ day }) => window.JournalI18n.render('journal.window.import.removal.date.imported', [['day', String(day)]]),
+      metaNeverStarted: ({ day }) => window.JournalI18n.render('journal.window.import.removal.date.added', [['day', String(day)]]),
       more: ({ n }) => window.JournalI18n.render('journal.window.import.selection.additional', [['quantity', window.JournalI18n.cardinalQuantity(n)], ['additional_count', String(n)]]),
       move: {
         title: window.JournalI18n.render('journal.window.import.consent.import.removal.title.delete.this.import'),
@@ -2034,6 +2035,7 @@
         sharedUnknown: window.JournalI18n.render('journal.window.import.consent.import.removal.sharedunknown.some.of.what.it.brought.in'),
         sharedSet: window.JournalI18n.render('journal.window.import.consent.import.removal.sharedset.some.of.what.they.brought.in'),
         tookNothing: window.JournalI18n.render('journal.window.import.consent.import.removal.tooknothing.everything.it.brought.in.stays.because'),
+        ownNeverStarted: window.JournalI18n.render('journal.window.import.consent.removal.never.started.own.move'),
         size: ({ size }) => window.JournalI18n.render('journal.window.import.consent.removal.storage.total', [['storage', String(size)]]),
       },
       erase: {
@@ -2053,6 +2055,12 @@
         sharedUnknown: window.JournalI18n.render('journal.window.import.consent.import.removal.sharedunknown.some.of.what.it.brought.in.variant2'),
         sharedSet: window.JournalI18n.render('journal.window.import.consent.import.removal.sharedset.some.of.what.they.brought.in.variant2'),
         tookNothing: window.JournalI18n.render('journal.window.import.consent.import.removal.tooknothing.everything.it.brought.in.stays.and'),
+        ownNeverStarted: window.JournalI18n.render('journal.window.import.consent.removal.never.started.own.erase'),
+      },
+      // Said in place of what follows from what an import brought in.
+      neverStarted: {
+        one: window.JournalI18n.render('journal.window.import.consent.removal.never.started.one'),
+        many: window.JournalI18n.render('journal.window.import.consent.removal.never.started.many'),
       },
       // What brings back what a body import deletes or erases ({verb}).
       again: {
@@ -4368,15 +4376,16 @@ function importSourceName(sourceType, display) {
 }
 
 function importDeleteItem(imp) {
-  return { id: imp.timestamp, kind: imp.source_type || '', source: importSourceName(imp.source_type, imp.source_display), waiting: Number(imp.waiting) || 0 };
+  return { id: imp.timestamp, kind: imp.source_type || '', source: importSourceName(imp.source_type, imp.source_display), waiting: Number(imp.waiting) || 0, neverStarted: imp.status === 'pending' };
 }
 
 // What one import's dialog lists, from its preview: nothing yet while it loads,
 // words without counts if it couldn't load, and only lines that are true.
-function importOneListLines(preview, kind) {
+function importOneListLines(preview, kind, neverStarted = false) {
   const L = IMPORT_DELETE_COPY.list;
   const body = kind === 'apple_health' || kind === 'oura';
   if (preview === null) {
+    if (neverStarted) return [L.originalUnknown, L.row];
     if (body) return [L.bodyUnknown, L.row];
     if (kind === 'strava') return [L.workoutsUnknown, L.row];
     return [L.segmentsUnknown, L.originalUnknown, L.row];
@@ -4451,8 +4460,13 @@ function importBodyLines(step, item, preview, kind) {
 function importMetaLine(item) {
   const meta = importDeleteEl('p', 'trash-dlg-meta');
   if (item.source) meta.append(importDeleteEl('strong', null, item.source), importDeleteEl('span', null, ' · '));
-  meta.append(importDeleteEl('strong', null, importCopyText(IMPORT_DELETE_COPY.meta, { day: importDeleteDay(item.id) })));
+  meta.append(importDeleteEl('strong', null, importDayLine(item)));
   return meta;
+}
+
+function importDayLine(item) {
+  const copy = item.neverStarted ? IMPORT_DELETE_COPY.metaNeverStarted : IMPORT_DELETE_COPY.meta;
+  return importCopyText(copy, { day: importDeleteDay(item.id) });
 }
 
 // One import: its source and day, what moves, what stays, and on the first
@@ -4460,13 +4474,22 @@ function importMetaLine(item) {
 function importOneBody(step, item, preview) {
   const copy = IMPORT_DELETE_COPY[step];
   const kind = (preview && preview.source) || item.kind || '';
+  // The preview is newer than the page.
+  const neverStarted = preview ? preview.never_started === true : item.neverStarted === true;
   const list = importDeleteEl('ul', 'import-delete-list');
-  importOneListLines(preview, kind).forEach(line => list.append(importDeleteEl('li', null, line)));
-  const body = importBodyLines(step, item, preview, kind);
+  importOneListLines(preview, kind, neverStarted).forEach(line => list.append(importDeleteEl('li', null, line)));
+  const size = step === 'move' && preview ? importDeleteSize(preview.bytes) : '';
+  const sizeLine = size ? [importDeleteEl('p', 'import-delete-size', importCopyText(copy.size, { size }))] : [];
   const nodes = [
-    importMetaLine(item),
+    importMetaLine({ ...item, neverStarted }),
     importDeleteEl('p', 'import-delete-reach', copy.reach),
   ];
+  if (neverStarted) {
+    nodes.push(importDeleteEl('p', 'import-delete-lead', copy.lead), list,
+      importDeleteEl('p', 'import-delete-never-started', IMPORT_DELETE_COPY.neverStarted.one));
+    return nodes.concat(sizeLine);
+  }
+  const body = importBodyLines(step, item, preview, kind);
   // Erase now takes its segments waiting in the trash on their own.
   if (step === 'erase') {
     const W = IMPORT_DELETE_COPY.waiting;
@@ -4483,9 +4506,7 @@ function importOneBody(step, item, preview) {
   if (!importIsBody(kind)) nodes.push(importDeleteEl('p', 'import-delete-found', copy.found));
   if (again) nodes.push(importDeleteEl('p', 'import-delete-again', again));
   if (importIsBody(kind)) nodes.push(importDeleteEl('p', 'import-delete-hide-day', IMPORT_DELETE_COPY.hideDay));
-  const size = step === 'move' && preview ? importDeleteSize(preview.bytes) : '';
-  if (size) nodes.push(importDeleteEl('p', 'import-delete-size', importCopyText(copy.size, { size })));
-  return nodes;
+  return nodes.concat(sizeLine);
 }
 
 // A set: up to five imports by source and day, then how many more, and no counts.
@@ -4495,7 +4516,7 @@ function importSetBody(step, items) {
   items.slice(0, IMPORT_SET_SHOWN).forEach(item => {
     const line = importDeleteEl('li');
     if (item.source) line.append(importDeleteEl('strong', null, item.source), importDeleteEl('span', null, ' · '));
-    line.append(importDeleteEl('span', null, importCopyText(IMPORT_DELETE_COPY.meta, { day: importDeleteDay(item.id) })));
+    line.append(importDeleteEl('span', null, importDayLine(item)));
     list.append(line);
   });
   if (items.length > IMPORT_SET_SHOWN) {
@@ -4505,6 +4526,13 @@ function importSetBody(step, items) {
     list,
     importDeleteEl('p', 'import-delete-reach', copy.reachMany),
   ];
+  // The lines about what they brought in are for the ones that started.
+  const started = items.filter(item => !item.neverStarted);
+  if (!started.length) {
+    nodes.push(importDeleteEl('p', 'import-delete-own', copy.ownNeverStarted),
+      importDeleteEl('p', 'import-delete-never-started', IMPORT_DELETE_COPY.neverStarted.many));
+    return nodes;
+  }
   // Erase now takes their segments waiting in the trash on their own, as the
   // list rows count them.
   const waiting = items.reduce((sum, item) => sum + (Number(item.waiting) || 0), 0);
@@ -4515,15 +4543,15 @@ function importSetBody(step, items) {
   nodes.push(importDeleteEl('p', 'import-delete-own', copy.ownMany));
   // Some of a body import may stay with an earlier one the page lists outside the set.
   const inSet = new Set(items.map(item => item.id));
-  if (items.some(item => (item.kind === 'apple_health' || item.kind === 'oura') && importEarlierOfSource(item.kind, item.id, inSet))) {
+  if (started.some(item => (item.kind === 'apple_health' || item.kind === 'oura') && importEarlierOfSource(item.kind, item.id, inSet))) {
     nodes.push(importDeleteEl('p', 'import-delete-shared', copy.sharedSet));
   }
-  const remakes = items.some(item => !importIsBody(item.kind));
+  const remakes = started.some(item => !importIsBody(item.kind));
   nodes.push(importDeleteEl('p', 'import-delete-stays', remakes ? copy.staysMany : copy.staysBodyMany));
   if (remakes) nodes.push(importDeleteEl('p', 'import-delete-found', copy.foundMany));
-  const kinds = [...new Set(items.map(item => item.kind))].filter(kind => IMPORT_DELETE_COPY.again[kind]);
+  const kinds = [...new Set(started.map(item => item.kind))].filter(kind => IMPORT_DELETE_COPY.again[kind]);
   kinds.forEach(kind => nodes.push(importDeleteEl('p', 'import-delete-again', IMPORT_DELETE_COPY.again[kind][step])));
-  if (items.some(item => importIsBody(item.kind))) nodes.push(importDeleteEl('p', 'import-delete-hide-day', IMPORT_DELETE_COPY.hideDay));
+  if (started.some(item => importIsBody(item.kind))) nodes.push(importDeleteEl('p', 'import-delete-hide-day', IMPORT_DELETE_COPY.hideDay));
   return nodes;
 }
 
@@ -9047,6 +9075,7 @@ ctx.on(importMain, 'click', event => {
       id: deleteBtn.getAttribute('data-import-delete'),
       kind: sourceType,
       source: importSourceName(sourceType, display),
+      neverStarted: deleteBtn.getAttribute('data-import-delete-status') === 'pending',
     });
     return;
   }

@@ -5033,6 +5033,10 @@ function runImportDetailDeleteButton() {
     assert.ok(!html.includes('data-strava-import-delete='), `${source} has no delete of its own`);
   }
   assert.ok(!has({ ...done, deletable: false }), 'the server saying no wins');
+  // Only the server knows that nothing works on one that never started.
+  const never = { ...done, status: 'pending', deletable: true, saved_start: { state: 'unknown', active: false } };
+  assert.ok(has(never), 'an import that never started has the delete button');
+  assert.ok(ImportDetail.renderDetail(never).includes('data-import-delete-status="pending"'), 'and the dialog is told');
   const html = ImportDetail.renderDetail(done);
   assert.ok(html.indexOf('data-import-delete=') > html.indexOf('class="drawer"'), 'the button sits after the bookkeeping drawer');
   assert.ok(/class="import-secondary-btn" data-import-delete=/.test(html), 'it is the secondary button, not danger');
@@ -5112,6 +5116,63 @@ async function runImportDeleteDialog() {
   // Audio takes the journal's word: it alone knows a folder's file from a chosen one.
   assert.strictEqual(h.api.importSourceName('audio', 'audio'), 'audio');
   assert.strictEqual(h.api.importSourceName('audio', 'FOLDER'), 'FOLDER');
+  cases += 1;
+}
+
+// An import that never started brought nothing in: its dialog says that, and
+// nothing about what follows from what an import made.
+async function runNeverStartedDeleteDialog() {
+  const id = '20261102_161200';
+  const answer = (body) => ({ fetchAnswers: { [`GET /app/import/api/imports/${id}/delete`]: { body } } });
+  const text = (nodes, name) => Array.from(nodes).filter((node) => node.className === name).map((node) => String(node.textContent));
+  const gone = ['import-delete-stays', 'import-delete-found', 'import-delete-again', 'import-delete-hide-day', 'import-delete-waiting', 'import-delete-shared'];
+  const preview = { id, source: 'audio', segments: 0, days: null, originals: 1, kept: 1, bytes: 2000, never_started: true };
+  const h = importDeleteHarness(answer(preview));
+  const C = h.api.IMPORT_DELETE_COPY;
+  const added = C.metaNeverStarted({ day: 'd:20261102' });
+  for (const kind of ['audio', 'apple_health', 'strava']) {
+    for (const step of ['move', 'erase']) {
+      for (const read of [{ ...preview, source: kind }, null]) {
+        const nodes = h.api.importOneBody(step, { id, kind, source: 'S', neverStarted: true }, read);
+        assert.deepStrictEqual(text(nodes, 'import-delete-never-started'), [C.neverStarted.one], `${kind} ${step}`);
+        gone.forEach((name) => assert.deepStrictEqual(text(nodes, name), [], `${kind} ${step}: no ${name}`));
+        assert.deepStrictEqual(text(nodes, 'import-delete-lead'), [C[step].lead]);
+        const list = nodes.find((node) => node.className === 'import-delete-list').children.map((li) => String(li.textContent));
+        assert.deepStrictEqual(list, read ? [C.list.originals({ n: 1 }), C.list.row] : [C.list.originalUnknown, C.list.row]);
+        assert.ok(nodes[0].textContent.includes(added), 'it was added, not imported');
+      }
+    }
+  }
+  // It ran while the page was open: what the server read now wins.
+  const ran = h.api.importOneBody('move', { id, kind: 'audio', neverStarted: true }, { ...preview, segments: 2, never_started: false });
+  assert.deepStrictEqual(text(ran, 'import-delete-stays'), [C.move.stays]);
+  assert.deepStrictEqual(text(ran, 'import-delete-never-started'), []);
+
+  // Chosen together: the line for all of them only when none started.
+  const never = { id, source: 'S', kind: 'audio', neverStarted: true };
+  const finished = { id: '20261103_161200', source: 'T', kind: 'oura' };
+  for (const step of ['move', 'erase']) {
+    const all = h.api.importSetBody(step, [never, { ...never, id: '20261104_161200' }]);
+    assert.deepStrictEqual(text(all, 'import-delete-never-started'), [C.neverStarted.many]);
+    assert.deepStrictEqual(text(all, 'import-delete-own'), [C[step].ownNeverStarted]);
+    gone.forEach((name) => assert.deepStrictEqual(text(all, name), [], `${step}: no ${name}`));
+    const mixed = h.api.importSetBody(step, [never, finished]);
+    assert.deepStrictEqual(text(mixed, 'import-delete-never-started'), []);
+    assert.deepStrictEqual(text(mixed, 'import-delete-stays'), [C[step].staysBodyMany], 'only the one that started has effects');
+    const [first, second] = mixed[0].children.map((li) => String(li.textContent));
+    assert.ok(first.includes(added) && !second.includes(C.metaNeverStarted({ day: 'd:20261103' })));
+  }
+
+  // The list row carries it: one chosen row opens the same dialog.
+  const row = { timestamp: id, status: 'pending', source_type: 'audio', deletable: true };
+  const listed = importDeleteHarness({ ...answer(preview), rows: [row] });
+  listed.api.enterImportPick();
+  listed.api.selectAllImports();
+  listed.api.deleteChosenImports();
+  assert.deepStrictEqual(text(listed.byId.importDeleteModalBody.children, 'import-delete-never-started'), [C.neverStarted.one]);
+  await flushDelete();
+  await flushDelete();
+  assert.deepStrictEqual(text(listed.byId.importDeleteModalBody.children, 'import-delete-never-started'), [C.neverStarted.one]);
   cases += 1;
 }
 
@@ -5984,6 +6045,7 @@ Promise.resolve()
   .then(runGenerationFloorIsPruned)
   .then(runImportDetailDeleteButton)
   .then(runImportDeleteDialog)
+  .then(runNeverStartedDeleteDialog)
   .then(runImportSetDialogListsFiveThenMore)
   .then(runImportDeleteSaysOnceThatAHiddenDayStaysHidden)
   .then(runImportSelectMode)

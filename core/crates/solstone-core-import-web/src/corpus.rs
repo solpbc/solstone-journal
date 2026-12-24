@@ -229,12 +229,10 @@ pub(crate) mod tests {
                             json!([])
                         };
                         // Each row says whether it can be deleted as a whole:
-                        // not while it runs or waits to.
+                        // not while it runs.
                         if let Some(rows) = expected["imports"].as_array_mut() {
                             for row in rows {
-                                let busy =
-                                    matches!(row["status"].as_str(), Some("running" | "pending"));
-                                row["deletable"] = json!(!busy);
+                                row["deletable"] = json!(row["status"] != "running");
                             }
                         }
                     }
@@ -242,10 +240,8 @@ pub(crate) mod tests {
                     // authority field explicitly leaves them unknown.
                     if phase == "populated" && expected.get("import_json").is_some() {
                         expected["saved_start"] = json!({"state": "unknown", "active": false});
-                        // Whether the page offers deleting it whole: not the
-                        // one still waiting to run.
-                        expected["deletable"] =
-                            json!(!path.ends_with(crate::test_support::PENDING));
+                        // Whether the page offers deleting it whole. None runs.
+                        expected["deletable"] = json!(true);
                     }
                     // The Apple Health card's too-large words name this
                     // platform's place to type the command, so no one

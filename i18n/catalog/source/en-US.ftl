@@ -4030,6 +4030,14 @@ journal.window.import.consent.removal.multiple.move = { $quantity ->
    *[other] delete { $import_count } imports?
 }
 
+journal.window.import.consent.removal.never.started.many = they never started, so they brought nothing into your journal.
+
+journal.window.import.consent.removal.never.started.one = it never started, so it brought nothing into your journal.
+
+journal.window.import.consent.removal.never.started.own.erase = this erases any original file each import kept, and its row in your import history.
+
+journal.window.import.consent.removal.never.started.own.move = this moves any original file each import kept, and its row in your import history.
+
 journal.window.import.consent.removal.storage.total = total size: { $storage }
 
 journal.window.import.detail.content.attendees = { $quantity ->
@@ -4465,6 +4473,8 @@ journal.window.import.progress.time.minutes.seconds = { $minutes }m { $seconds }
 journal.window.import.progress.time.seconds = { $seconds }s
 
 journal.window.import.progress.time.stage.total = { $stage_time } ({ $total_time } total)
+
+journal.window.import.removal.date.added = added { $day }
 
 journal.window.import.removal.date.imported = imported { $day }
 

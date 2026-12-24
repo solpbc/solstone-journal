@@ -1081,10 +1081,7 @@ pub(crate) async fn list(
             })
         {
             let status = info.values.get("status").and_then(Value::as_str);
-            let deletable = !matches!(status, Some("running" | "pending"))
-                && solstone_core_import::import_trash::deletes_here(
-                    &solstone_core_import::import_trash::source_of(&state.root, &timestamp),
-                );
+            let deletable = crate::delete::stays(&state, &timestamp, status).is_none();
             let needs_review = row_needs_review(&state, &entry.path(), &timestamp, status);
             if only_needs_review && !needs_review {
                 continue;
@@ -1492,18 +1489,10 @@ fn detail_sync(state: AppState, timestamp: String, locale: &str) -> Response {
     if untimed_transcript(&state.root, Some(&imported)) {
         body.insert("untimed_transcript".into(), json!(true));
     }
-    // Whether the page offers deleting it whole: not while it runs or waits to.
+    // Whether the page offers deleting it whole.
     body.insert(
         "deletable".into(),
-        json!(
-            !matches!(
-                projection.status,
-                solstone_core_import::ProjectionStatus::Running
-                    | solstone_core_import::ProjectionStatus::Pending
-            ) && solstone_core_import::import_trash::deletes_here(
-                &solstone_core_import::import_trash::source_of(&state.root, &timestamp)
-            )
-        ),
+        json!(crate::delete::stays(&state, &timestamp, projection.status.as_str()).is_none()),
     );
     let active = state
         .route

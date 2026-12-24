@@ -7792,6 +7792,76 @@ mod tests {
         assert_eq!(send_count.load(std::sync::atomic::Ordering::SeqCst), 1);
     }
 
+    /// Whichever of a start and a delete comes first wins, and the other finds
+    /// out: never an import that runs with its files in the trash.
+    #[tokio::test]
+    async fn a_start_and_a_delete_of_one_import_have_one_winner() {
+        use tower::ServiceExt;
+        for start_first in [true, false] {
+            let (root, data) = composition_fixture();
+            let id = data["import_id"].as_str().unwrap().to_owned();
+            // As one from before saved starts were kept.
+            let record = root.path().join(format!("imports/{id}/import.json"));
+            let mut metadata = read_import_metadata(root.path(), &id).unwrap();
+            metadata.remove(solstone_core_import::saved_start::SAVED_START_KEY);
+            fs::write(record, serde_json::to_vec(&metadata).unwrap()).unwrap();
+            let sent = std::sync::Arc::new(std::sync::atomic::AtomicUsize::new(0));
+            let count = sent.clone();
+            let seams = StartSeams {
+                send: Some(mock_send(move |_, _, _| {
+                    count.fetch_add(1, std::sync::atomic::Ordering::SeqCst);
+                    Ok(())
+                })),
+                ..Default::default()
+            };
+            let path = root.path().to_path_buf();
+            let start = async move { run_start(&path, data, immediate_plan(1), seams).await };
+            let request = axum::http::Request::builder()
+                .method("DELETE")
+                .uri(format!("/app/import/api/imports/{id}"))
+                .body(axum::body::Body::empty())
+                .unwrap();
+            let app = crate::routes(root.path().to_path_buf());
+            let delete = async move { app.oneshot(request).await.unwrap() };
+
+            // Both wait for the lock, and take it in the order they came.
+            let held = crate::start_lock::acquire(root.path(), &id).await;
+            let waiting = |count| {
+                let (root, id) = (root.path().to_path_buf(), id.clone());
+                async move { crate::start_lock::wait_for_start_lock_waiters(&root, &id, count).await }
+            };
+            let (start, delete) = if start_first {
+                let start = tokio::spawn(start);
+                waiting(1).await;
+                let delete = tokio::spawn(delete);
+                waiting(2).await;
+                (start, delete)
+            } else {
+                let delete = tokio::spawn(delete);
+                waiting(1).await;
+                let start = tokio::spawn(start);
+                waiting(2).await;
+                (start, delete)
+            };
+            drop(held);
+            let (started, _) = response_json(start.await.unwrap()).await;
+            let (deleted, answer) = response_json(delete.await.unwrap()).await;
+
+            let here = root.path().join("imports").join(&id).is_dir();
+            let runs = sent.load(std::sync::atomic::Ordering::SeqCst);
+            let trashed = solstone_core_trash::list(root.path()).unwrap().len();
+            if start_first {
+                assert_eq!((started, deleted), (StatusCode::OK, StatusCode::CONFLICT));
+                assert_eq!(answer["key"], "importing");
+                assert_eq!((here, runs, trashed), (true, 1, 0));
+            } else {
+                assert_eq!(deleted, StatusCode::OK, "{answer}");
+                assert!(started.is_client_error(), "{started}");
+                assert_eq!((here, runs, trashed), (false, 0, 1));
+            }
+        }
+    }
+
     #[tokio::test]
     async fn composition_two_tokenless_starts_of_one_import() {
         let (root, data) = composition_fixture();

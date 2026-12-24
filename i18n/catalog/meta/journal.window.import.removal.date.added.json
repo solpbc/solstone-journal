@@ -1,0 +1,21 @@
+{
+  "description": "In the dialog that deletes an import that never started: the day its file was added.",
+  "context": "Journal window, import view. In the dialog that deletes an import that never started: the day its file was added.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [
+    {
+      "name": "day",
+      "type": "string"
+    }
+  ],
+  "format_intent": "text",
+  "source_revision": "0000000000000000000000000000000000000000000000000000000000000000",
+  "max_length": 1000,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}
