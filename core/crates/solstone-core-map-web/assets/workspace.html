@@ -1970,6 +1970,10 @@ button.map-month-row:hover { background: var(--cream); }
     return points.length ? [points[Math.floor(points.length / 2)]] : [];
   }
 
+  // Room kept around what the map is brought to, so that a town at a corner of
+  // it is clear of the zoom buttons and the scale, and can be named.
+  const MAP_FIT = { paddingTopLeft: [80, 54], paddingBottomRight: [48, 68], maxZoom: 14 };
+
   function drawMap(data) {
     const L = window.L;
     const element = document.getElementById("map-canvas");
@@ -2010,35 +2014,24 @@ button.map-month-row:hover { background: var(--cream); }
         north = Math.max(north, nearest.lat);
       }
     }
-    map.fitBounds([[south, west], [north, east]], {
-      paddingTopLeft: [56, 54],
-      paddingBottomRight: [48, 56],
-      maxZoom: 14,
-    });
+    map.fitBounds([[south, west], [north, east]], MAP_FIT);
     L.control.scale({ imperial: false, position: "bottomright" }).addTo(map);
     const line = (lines, style) => asArray(lines).forEach((points) => L.polyline(points, style).addTo(map));
     asArray(data.map.countries).forEach((country) => line(country.lines, { color: ink, weight: 1.6, opacity: 0.8, interactive: false }));
     asArray(data.map.regions).forEach((region) => line(region.lines, { color: ink, weight: 1, opacity: 0.6, dashArray: "4 4", interactive: false }));
-    // Only towns that carry a name are drawn: an unnamed dot says nothing.
-    // Keep town markers/labels out of the zoom (top-left) and scale (bottom-right) control boxes.
-    const mapSize = map.getSize?.();
-    const renderedTowns = [];
-    const addTownMarker = (town) => {
-      const pt = mapSize ? map.latLngToContainerPoint?.([town.lat, town.lon]) : null;
-      const hitsZoom = pt && pt.x < 72 && pt.y < 112;
-      const hitsScale = pt && mapSize && pt.x > mapSize.x - 160 && pt.y > mapSize.y - 54;
-      if (hitsZoom || hitsScale) return;
-      const dir = pt && mapSize && pt.x > mapSize.x - 180 ? "left" : "right";
-      const dot = L.circleMarker([town.lat, town.lon], { radius: 2.5, color: ink, weight: 1, fillColor: ink, fillOpacity: 0.9, interactive: false }).addTo(map);
-      dot.bindTooltip(tooltipNode(town.name), { permanent: true, direction: dir, className: "map-town-label", offset: dir === "left" ? [-4, 0] : [4, 0] });
-      renderedTowns.push(town);
-    };
-    drawnTowns.forEach(addTownMarker);
     const layers = [];
+    // Where the day's records are, but for any near a place the owner hid.
+    const records = asArray(data.entries).flatMap((entry) => (isStop(entry)
+      ? (entry.on_map === false ? [] : [entry.point])
+      : asArray(entry.map_points ?? entry.points)));
+    mapState = { map, layers, allTowns, records, towns: [], hasBackdrop, ink };
+    drawnTowns.forEach(drawTown);
+    nameTowns();
+    map.on("moveend", nameTowns);
     asArray(data.entries).forEach((entry, index) => {
       const group = L.featureGroup();
       // Nothing near a place the owner hid is drawn; the list still shows it.
-      const stop = entry.kind === "visit" || entry.kind === "stay";
+      const stop = isStop(entry);
       if (stop && entry.on_map === false) {
         layers[index] = null;
         return;
@@ -2065,7 +2058,63 @@ button.map-month-row:hover { background: var(--cream); }
       if (points.length) group.addTo(map);
       layers[index] = points.length ? group : null;
     });
-    mapState = { map, layers, allTowns, drawnTowns, renderedTowns, hasBackdrop, ink };
+  }
+
+  // Which of these names a map has room for, best first: the side of its dot
+  // each one goes on, or null. A name is left out when its box would land on
+  // one already placed or on something in `taken`, or pass the map's edge. A
+  // town has its place on the map and its name's `room` across; `gap` is from
+  // the dot to the name, which reaches `above` and `below` it.
+  function fitNames(towns, { width, height, gap, above, below, taken }) {
+    const overlaps = (a, b) => a[0] < b[2] && a[2] > b[0] && a[1] < b[3] && a[3] > b[1];
+    const placed = [...taken];
+    return towns.map(({ x, y, room }) => {
+      const side = x > width - 96 || x + gap + room > width - 2 ? "left" : "right";
+      const from = side === "left" ? x - gap - room : x + gap;
+      const to = from + room;
+      if (from < 2 || to > width - 2 || y - above < 2 || y + below > height - 2) return null;
+      const box = [Math.min(x - 4, from) - 2, y - above - 2, Math.max(x + 4, to) + 2, y + below + 2];
+      if (placed.some((other) => overlaps(box, other))) return null;
+      placed.push(box);
+      return side;
+    });
+  }
+
+  // A town keeps its dot; its name comes and goes with the room for it. The
+  // name is drawn once here to measure it.
+  function drawTown(town) {
+    const { map, ink, records, towns } = mapState;
+    const dot = window.L.circleMarker([town.lat, town.lon], { radius: 2.5, color: ink, weight: 1, fillColor: ink, fillOpacity: 0.9, interactive: false }).addTo(map);
+    const drawn = { town, dot, side: null };
+    nameTown(drawn, "right");
+    const { offsetWidth, offsetHeight } = dot.getTooltip().getElement();
+    drawn.room = offsetWidth;
+    drawn.tall = offsetHeight;
+    nameTown(drawn, null);
+    drawn.away = records.reduce((least, point) => Math.min(least, ptDist(point, [town.lat, town.lon])), Infinity);
+    towns.push(drawn);
+    towns.sort((a, b) => a.away - b.away || 0);
+  }
+
+  function nameTown(drawn, side) {
+    if (drawn.side === side) return;
+    drawn.side = side;
+    drawn.dot.unbindTooltip();
+    if (side) drawn.dot.bindTooltip(tooltipNode(drawn.town.name), { permanent: true, direction: side, className: "map-town-label", offset: [side === "left" ? -4 : 4, 0] });
+  }
+
+  // The names there's room for where the map is now, the towns nearest the
+  // day's records first. The map asks again each time it comes to rest.
+  function nameTowns() {
+    const { map, towns } = mapState;
+    const { x: width, y: height } = map.getSize();
+    const half = Math.max(0, ...towns.map((drawn) => drawn.tall)) / 2;
+    const sides = fitNames(towns.map(({ town, room }) => ({ ...map.latLngToContainerPoint([town.lat, town.lon]), room })), {
+      width, height, gap: 10, above: half, below: half,
+      // The zoom buttons, then the scale.
+      taken: [[0, 0, 72, 112], [width - 160, height - 54, width, height]],
+    });
+    towns.forEach((drawn, index) => nameTown(drawn, sides[index]));
   }
 
   function focusEntry(index, onMap, scroll = { block: "nearest", behavior: "smooth" }) {
@@ -2085,7 +2134,7 @@ button.map-month-row:hover { background: var(--cream); }
       let fitTarget = rawBounds;
       const allTowns = asArray(mapState.allTowns);
       if (rawBounds && typeof rawBounds.getCenter === "function" && typeof rawBounds.extend === "function" && !mapState.hasBackdrop && allTowns.length > 0) {
-        const hasTownInside = asArray(mapState.renderedTowns).some((t) => rawBounds.contains?.([t.lat, t.lon]));
+        const hasTownInside = mapState.towns.some(({ town }) => rawBounds.contains?.([town.lat, town.lon]));
         if (!hasTownInside) {
           const center = rawBounds.getCenter();
           let nearest = null;
@@ -2099,16 +2148,11 @@ button.map-month-row:hover { background: var(--cream); }
           }
           if (nearest && nearestDist <= 30000) {
             fitTarget = window.L.latLngBounds(rawBounds.getSouthWest(), rawBounds.getNorthEast()).extend([nearest.lat, nearest.lon]);
-            if (!mapState.renderedTowns.includes(nearest)) {
-              mapState.renderedTowns.push(nearest);
-              const dir = nearest.lon > center.lng ? "left" : "right";
-              const dot = window.L.circleMarker([nearest.lat, nearest.lon], { radius: 2.5, color: mapState.ink, weight: 1, fillColor: mapState.ink, fillOpacity: 0.9, interactive: false }).addTo(mapState.map);
-              dot.bindTooltip(tooltipNode(nearest.name), { permanent: true, direction: dir, className: "map-town-label", offset: dir === "left" ? [-4, 0] : [4, 0] });
-            }
+            if (!mapState.towns.some(({ town }) => town === nearest)) drawTown(nearest);
           }
         }
       }
-      mapState.map.fitBounds(fitTarget, { paddingTopLeft: [56, 54], paddingBottomRight: [48, 56], maxZoom: 14 });
+      mapState.map.fitBounds(fitTarget, MAP_FIT);
       document.getElementById("map-canvas")?.scrollIntoView?.({ block: "nearest", behavior: "smooth" });
     }
   }
@@ -3602,22 +3646,14 @@ button.map-month-row:hover { background: var(--cream); }
       const sy = collidesBottomLeft ? 30 : H - 16;
       const scaleBox = [sx - 10, sy - 24, sx - 8 + scaleBoxW + 4, sy + 10];
       const zoomBox = [W - 156, H - 60, W, H];
-      const overlaps = (a, b) => a[0] < b[2] && a[2] > b[0] && a[1] < b[3] && a[3] > b[1];
-      const placedBoxes = [scaleBox, zoomBox];
-      const towns = [];
-      for (const t of visibleTowns) {
-        const labelW = Math.max(36, t.name.length * 6.8 + 8);
-        const anchor = (t.x > W - 96 || t.x + 6 + labelW > W - 2) ? "end" : "start";
-        const lx0 = anchor === "end" ? t.x - 6 - labelW : t.x + 6;
-        const lx1 = anchor === "end" ? t.x - 6 : t.x + 6 + labelW;
-        const ly0 = t.y - 18;
-        const ly1 = t.y + 4;
-        if (lx0 < 2 || lx1 > W - 2 || ly0 < 2 || ly1 > H - 2) continue;
-        const box = [Math.min(t.x - 4, lx0) - 2, ly0 - 2, Math.max(t.x + 4, lx1) + 2, ly1 + 2];
-        if (placedBoxes.some((other) => overlaps(box, other))) continue;
-        placedBoxes.push(box);
-        towns.push(`<g class="map-month-town" aria-hidden="true"><circle cx="${t.x.toFixed(1)}" cy="${t.y.toFixed(1)}" r="2.5"/><text x="${(t.x + (anchor === "end" ? -6 : 6)).toFixed(1)}" y="${(t.y - 6).toFixed(1)}" text-anchor="${anchor}">${escapeHtml(t.name)}</text></g>`);
-      }
+      const sides = fitNames(visibleTowns.map((t) => ({ x: t.x, y: t.y, room: Math.max(36, t.name.length * 6.8 + 8) })), {
+        width: W, height: H, gap: 6, above: 18, below: 4, taken: [scaleBox, zoomBox],
+      });
+      const towns = visibleTowns.flatMap((t, index) => {
+        if (!sides[index]) return [];
+        const left = sides[index] === "left";
+        return [`<g class="map-month-town" aria-hidden="true"><circle cx="${t.x.toFixed(1)}" cy="${t.y.toFixed(1)}" r="2.5"/><text x="${(t.x + (left ? -6 : 6)).toFixed(1)}" y="${(t.y - 6).toFixed(1)}" text-anchor="${left ? "end" : "start"}">${escapeHtml(t.name)}</text></g>`];
+      });
       const scale = `<g class="map-month-scale" aria-hidden="true"><rect x="${(sx - 8).toFixed(1)}" y="${(sy - 22).toFixed(1)}" width="${scaleBoxW.toFixed(1)}" height="30" rx="6"/><line x1="${sx.toFixed(1)}" y1="${sy}" x2="${(sx + bl).toFixed(1)}" y2="${sy}"/><line x1="${sx.toFixed(1)}" y1="${sy - 5}" x2="${sx.toFixed(1)}" y2="${sy + 5}"/><line x1="${(sx + bl).toFixed(1)}" y1="${sy - 5}" x2="${(sx + bl).toFixed(1)}" y2="${sy + 5}"/><text x="${sx.toFixed(1)}" y="${sy - 9}">${nice >= 1000 ? `${nice / 1000} km` : `${nice} m`}</text></g>`;
 
       const home = activeChoice?.id === 'home';

@@ -422,23 +422,64 @@ function escapeHtml(value) {
     .replace(/'/g, '&#39;');
 }
 
+// What the map view draws, on a flat map a case can move: `scale` is the
+// pixels in a degree. A name is 7 px for each letter, 18 px tall.
 function leafletRecorder() {
-  const calls = { polyline: [], polygon: [], circleMarker: [], circle: [], fitBounds: 0, tooltips: [], removed: 0 };
+  const calls = { polyline: [], polygon: [], circleMarker: [], circle: [], fitBounds: 0, removed: 0 };
+  const size = { x: 380, y: 300 };
+  const at = { lat: 0, lon: 0, scale: 1 };
+  const settled = [];
+  const dots = [];
+  const place = ([lat, lon]) => ({ x: size.x / 2 + (lon - at.lon) * at.scale, y: size.y / 2 - (lat - at.lat) * at.scale });
+  const roomFor = (text) => text.length * 7 + 2;
+  calls.size = size;
+  calls.move = (to) => {
+    Object.assign(at, to);
+    settled.forEach((fn) => fn());
+  };
+  // Each town on the map: where its dot is, and its name's box if it has one.
+  calls.towns = () => dots.filter((dot) => dot.named).map((dot) => {
+    const { x, y } = place(dot.args[0]);
+    if (!dot.tooltip) return { x, y, name: null };
+    const { node, options } = dot.tooltip;
+    const from = options.direction === 'left' ? x - 10 - roomFor(node.textContent) : x + 10;
+    return { x, y, name: node.textContent, side: options.direction, box: [from, y - 9, from + roomFor(node.textContent), y + 9] };
+  });
+  calls.names = () => calls.towns().map((town) => town.name).filter(Boolean);
   const layer = (kind, args) => {
     const object = {
       kind,
       args,
       addTo() { return object; },
-      bindTooltip(node) { calls.tooltips.push(node); return object; },
+      bindTooltip(node, options) {
+        object.named = true;
+        object.tooltip = { node, options };
+        return object;
+      },
+      unbindTooltip() { object.tooltip = null; return object; },
+      getTooltip() {
+        return { getElement: () => ({ offsetWidth: roomFor(object.tooltip.node.textContent), offsetHeight: 18 }) };
+      },
       on() { return object; },
       getBounds() { return {}; },
     };
+    if (kind === 'circleMarker') dots.push(object);
     return object;
   };
   const L = {
     map() {
       return {
-        fitBounds() { calls.fitBounds += 1; },
+        fitBounds(bounds, { paddingTopLeft: [left, top], paddingBottomRight: [right, bottom] }) {
+          calls.fitBounds += 1;
+          if (!Array.isArray(bounds)) return;
+          const [[south, west], [north, east]] = bounds;
+          const scale = Math.min((size.x - left - right) / (east - west), (size.y - top - bottom) / (north - south), 20000);
+          Object.assign(at, { scale, lat: (south + north) / 2 + (top - bottom) / 2 / scale, lon: (west + east) / 2 + (right - left) / 2 / scale });
+          settled.forEach((fn) => fn());
+        },
+        getSize: () => size,
+        latLngToContainerPoint: place,
+        on(type, fn) { if (type === 'moveend') settled.push(fn); },
         remove() { calls.removed += 1; },
       };
     },
@@ -963,6 +1004,55 @@ test('a stop that rests on many entries keeps their links behind one more line',
   assert.deepStrictEqual([await links(3), await links(150)], [true, false]);
 });
 
+test('a town is named where there is room, the ones nearest the day first, wherever the map is moved', async () => {
+  // Most people first, as the journal sends them.
+  const towns = [['Alderbrook', 39.95, -105.4], ['Birchfield', 39.76, -105.02], ['Cedar Hollow', 39.77, -105.06], ['Dunmore', 39.6, -104.7],
+    ['Elmstead', 39.74, -105.1], ['Fernley Cross', 39.7, -105.0], ['Gorsewood', 39.72, -104.93], ['Hartwell', 39.752, -105.004]]
+    .map(([name, lat, lon]) => ({ name, lat, lon, population: 1 }));
+  const entries = [{ ...stayDay.entries[0], point: [39.75, -105.0, 30] }];
+  const { calls } = await run({ pathname: '/app/map/20261002', withLeaflet: true, responses: {
+    '/app/map/api/day/20261002': { ...day, entries, map: { ...day.map, bounds: [-105.4, 39.6, -104.7, 39.95], towns } },
+  } });
+  const { x: width, y: height } = calls.size;
+  const taken = [[0, 0, 72, 112], [width - 160, height - 54, width, height]];
+  const meet = (a, b) => a[0] < b[2] && a[2] > b[0] && a[1] < b[3] && a[3] > b[1];
+  const check = (where) => {
+    const boxes = calls.towns().filter((town) => town.name).map((town) => town.box);
+    boxes.forEach((box, index) => {
+      assert.ok(box[0] >= 0 && box[1] >= 0 && box[2] <= width && box[3] <= height, `${where}: a name past the edge`);
+      assert.ok([...taken, ...boxes.slice(index + 1)].every((other) => !meet(box, other)), `${where}: a name on another or on a control`);
+    });
+    assert.strictEqual(calls.towns().length, towns.length, `${where}: every town keeps its dot`);
+    return calls.names();
+  };
+  const first = check('as drawn');
+  assert.ok(first.includes('Hartwell') && !first.includes('Birchfield'), `the nearest is named: ${first}`);
+  calls.move({ lat: 39.755, lon: -105.01, scale: 6000 });
+  const near = check('closer');
+  assert.ok(near.includes('Hartwell') && near.includes('Birchfield'), `with room, both: ${near}`);
+  // The nearest town under the zoom buttons, then against the right edge.
+  calls.move({ lat: 39.752 - 0.09, lon: -105.004 + 0.15, scale: 1000 });
+  assert.ok(!check('under the buttons').includes('Hartwell'));
+  calls.move({ lat: 39.752, lon: -105.004 - 0.17, scale: 1000 });
+  check('at the edge');
+  assert.strictEqual(calls.towns().find((town) => town.name === 'Hartwell').side, 'left');
+  for (let step = 0; step < 60; step += 1) {
+    calls.move({ lat: 39.6 + (step % 7) * 0.05, lon: -105.4 + (step % 11) * 0.07, scale: 150 * 2 ** (step % 8) });
+    check(`step ${step}`);
+  }
+});
+
+test('the one town near a day with nothing else to go by is named, whichever way it lies', async () => {
+  for (const [north, east] of [[1, 1], [1, -1], [-1, 1], [-1, -1], [0, 1], [0, -1], [1, 0], [-1, 0]]) {
+    const { calls } = await run({ pathname: '/app/map/20261002', withLeaflet: true, responses: {
+      '/app/map/api/day/20261002': { ...day, entries: [{ ...stayDay.entries[0], point: [39.75, -105.0, 30] }],
+        map: { ...day.map, countries: [], regions: [], bounds: [-105.001, 39.749, -104.999, 39.751],
+          towns: [{ name: 'Cedar Hollow', lat: 39.75 + north * 0.04, lon: -105.0 + east * 0.06, population: 1 }] } },
+    } });
+    assert.deepStrictEqual(calls.names(), ['Cedar Hollow'], `${north}, ${east}`);
+  }
+});
+
 test('a link from transcripts brings only a unique matching record into view', async () => {
   async function opened(hash, entries = day.entries) {
     const { elements } = await run({ pathname: '/app/map/20261002', hash, responses: {
@@ -1081,7 +1171,7 @@ test('the map draws every record, a precise run as one dot, and never a line bet
   const townPoints = day.map.towns.length;
   assert.strictEqual(calls.circleMarker.length, recordPoints + townPoints);
   assert.strictEqual(calls.fitBounds, 1);
-  assert.deepStrictEqual(calls.tooltips.map((node) => node.textContent), ['Denver'], 'town labels are set as text');
+  assert.deepStrictEqual(calls.names(), ['Denver'], 'town labels are set as text');
 });
 
 test('a day without location offers the nearest days that have it', async () => {
