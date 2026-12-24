@@ -8,7 +8,7 @@ journal.mac.admin.terminal.menu.item.title = buka terminal admin
 
 journal.mac.app.journal = journal
 
-journal.mac.backup.setup.hint = cadangan menjaga jurnal Anda tetap aman. siapkan dari jurnal Anda.
+journal.mac.backup.setup.hint = cadangan menjaga jurnal Anda tetap aman. siapkan pencadangan dari jurnal Anda.
 
 journal.mac.connection.invalid.response = aplikasi jurnal tidak dapat membaca respons dari jurnal Anda.
 
@@ -110,7 +110,7 @@ journal.mac.devices.pairing.instructions = pindai kode ini atau buka tautan di p
 
 journal.mac.devices.pairing.link.label = tautan pemasangan
 
-journal.mac.devices.pairing.local.network.closed.body = jurnal Anda tertutup untuk perangkat di jaringan Anda, jadi perangkat lain belum dapat terhubung secara langsung. buka jurnal Anda untuk perangkat di jaringan Anda guna melanjutkan pemasangan, atau aktifkan jaringan pribadi di jurnal Anda untuk memasangkan dari mana saja.
+journal.mac.devices.pairing.local.network.closed.body = jurnal Anda tertutup untuk perangkat di jaringan Anda, jadi perangkat lain belum dapat terhubung secara langsung. buka jurnal Anda untuk perangkat di jaringan Anda guna melanjutkan pemasangan, atau aktifkan jaringan pribadi di jurnal Anda untuk memasangkan perangkat dari mana saja.
 
 journal.mac.devices.pairing.local.network.closed.title = tertutup untuk perangkat di jaringan Anda
 

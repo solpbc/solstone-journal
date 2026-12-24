@@ -4,7 +4,7 @@ journal.windows.admin.terminal = buka terminal
 
 journal.windows.adopt.landing.line = tidak ada yang dipindahkan. jurnal Anda selalu ada di sini.
 
-journal.windows.backup.line = cadangan menjaga jurnal Anda tetap aman. siapkan dari jurnal Anda.
+journal.windows.backup.line = cadangan menjaga jurnal Anda tetap aman. siapkan pencadangan dari jurnal Anda.
 
 journal.windows.backup.title = cadangan
 
@@ -84,7 +84,7 @@ journal.windows.error.cli.run.failed = tidak dapat menjalankan perintah jurnal. 
 
 journal.windows.error.download.changed = unduhan itu bukan yang sedang ditampilkan di layar
 
-journal.windows.error.flow.intent = flow intent tidak diketahui { $intent }
+journal.windows.error.flow.intent = flow intent { $intent } tidak dikenal
 
 journal.windows.error.folder.missing = folder itu tidak ada
 
@@ -92,7 +92,7 @@ journal.windows.error.folder.picker.failed = tidak dapat membuka pemilih folder.
 
 journal.windows.error.folder.required = pilih tempat jurnal Anda berada
 
-journal.windows.error.handoff.claimed = penyiapan sudah dimulai di aplikasi solstone. buka aplikasi itu untuk menyelesaikan.
+journal.windows.error.handoff.claimed = penyiapan sudah dimulai di aplikasi solstone. buka aplikasi itu untuk menyelesaikannya.
 
 journal.windows.error.handoff.dismiss = tidak dapat melewati penyiapan aplikasi. tutup dan buka ulang aplikasi jurnal untuk memeriksa penyiapan.
 
@@ -110,7 +110,7 @@ journal.windows.error.icon.no.size = tidak ada ukuran ikon
 
 journal.windows.error.icon.png = gambar ikon { $side } px bukan PNG { $side } px
 
-journal.windows.error.icon.size = ukuran ikon tidak terduga { $side }
+journal.windows.error.icon.size = ukuran ikon { $side } tidak terduga
 
 journal.windows.error.journal.address = itu bukan alamat jurnal Anda
 
@@ -134,7 +134,7 @@ journal.windows.error.prefs.unreadable = tidak dapat menyimpan daftar jurnal And
 
 journal.windows.error.redirect = tujuan pengalihan tidak terduga
 
-journal.windows.error.request.unknown = permintaan tidak diketahui { $command }
+journal.windows.error.request.unknown = permintaan { $command } tidak dikenal
 
 journal.windows.error.route.unknown = { $method } { $path } bukan rute jurnal yang digunakan aplikasi
 
@@ -146,7 +146,7 @@ journal.windows.error.setup.continuation = selesaikan penyiapan di aplikasi sols
 
 journal.windows.error.setup.continuation.unreadable = tidak dapat memeriksa status penyiapan aplikasi, jadi Anda tidak dapat mengganti jurnal saat ini. tutup dan buka ulang aplikasi jurnal untuk memeriksa lagi. jika tetap terkunci, hubungi dukungan.
 
-journal.windows.error.setup.copy = JSON salinan penyiapan tidak valid: { $error }
+journal.windows.error.setup.copy = JSON teks penyiapan tidak valid: { $error }
 
 journal.windows.error.setup.sequence = urutan penyiapan tidak tersedia di build ini
 
@@ -160,21 +160,21 @@ journal.windows.error.setup.unfinished = penyiapan tidak selesai
 
 journal.windows.error.setup.wait = penyiapan tidak selesai: { $error }
 
-journal.windows.error.shell.open = Windows tidak dapat membuka { $target }
+journal.windows.error.shell.open = windows tidak dapat membuka { $target }
 
 journal.windows.error.shell.open.failed = tidak dapat membuka folder itu.
 
-journal.windows.error.signin.open = tidak dapat membuka daftar masuk (kesalahan Windows { $opened })
+journal.windows.error.signin.open = tidak dapat membuka daftar aplikasi startup (kesalahan windows { $opened })
 
-journal.windows.error.signin.open.failed = tidak dapat membuka daftar masuk. coba lagi.
+journal.windows.error.signin.open.failed = tidak dapat membuka daftar aplikasi startup. coba lagi.
 
-journal.windows.error.signin.write = tidak dapat mengubah daftar masuk (kesalahan Windows { $result })
+journal.windows.error.signin.write = tidak dapat mengubah daftar aplikasi startup (kesalahan windows { $result })
 
-journal.windows.error.signin.write.failed = tidak dapat mengubah daftar masuk. coba lagi.
+journal.windows.error.signin.write.failed = tidak dapat mengubah daftar aplikasi startup. coba lagi.
 
 journal.windows.error.status.missing = jurnal tidak melaporkan status
 
-journal.windows.error.status.schema = skema status tidak terduga { $schema }
+journal.windows.error.status.schema = skema status { $schema } tidak terduga
 
 journal.windows.error.step.save = tidak dapat menyimpan langkah ini. coba lagi.
 
@@ -208,9 +208,9 @@ journal.windows.last.seen.just.now.paired = terakhir terlihat baru saja · dipas
 
 journal.windows.last.seen.paired = terakhir terlihat { $relative } · dipasangkan { $date }
 
-journal.windows.last.seen.unknown = terakhir terlihat tidak diketahui
+journal.windows.last.seen.unknown = waktu terakhir terlihat tidak diketahui
 
-journal.windows.last.seen.unknown.paired = terakhir terlihat tidak diketahui · dipasangkan { $date }
+journal.windows.last.seen.unknown.paired = waktu terakhir terlihat tidak diketahui · dipasangkan { $date }
 
 journal.windows.link.expired.body = buka tautan pemasangan baru untuk memasangkan perangkat.
 
@@ -218,23 +218,23 @@ journal.windows.link.expired.title = tautan pemasangan kedaluwarsa
 
 journal.windows.location = lokasi
 
-journal.windows.location.handoff.choice = untuk mengganti jurnal, selesaikan penyiapan di aplikasi solstone atau lewati langkah itu. Anda dapat memasangkan aplikasi nanti di perangkat.
+journal.windows.location.handoff.choice = untuk mengganti jurnal, selesaikan penyiapan di aplikasi solstone atau lewati langkah itu. Anda dapat memasangkan aplikasi nanti di bagian perangkat.
 
 journal.windows.location.handoff.dismiss = lewati penyiapan aplikasi
 
 journal.windows.location.leave.setup.confirm = penyiapan berhenti.
 
-journal.windows.location.new.journal.hosted.share = jika Anda memulihkan cadangan jurnal ini di sana, jurnal baru itu akan mengambil alihnya, dan jurnal ini berhenti mencadangkan sampai Anda mengaktifkannya lagi.
+journal.windows.location.new.journal.hosted.share = jika Anda memulihkan cadangan jurnal ini di sana, jurnal baru itu akan mengambil alihnya, dan pencadangan jurnal ini berhenti sampai Anda mengaktifkannya lagi.
 
 journal.windows.location.other.journals = jurnal lain di PC ini
 
 journal.windows.location.same.mark = keduanya memiliki tanda yang sama, jadi perangkat Anda akan terhubung ke jurnal yang sedang berjalan.
 
-journal.windows.location.shared.hosted = jurnal di { $path } berbagi cadangan terenkripsi yang dioperasikan oleh sol pbc ini, dan hanya satu yang dapat menggunakannya. jika jurnal ini berhenti mencadangkan, aktifkan lagi di cadangan.
+journal.windows.location.shared.hosted = jurnal di { $path } berbagi cadangan terenkripsi ini, yang dioperasikan oleh sol pbc, dan hanya satu yang dapat menggunakannya. jika pencadangan jurnal ini berhenti, aktifkan lagi di bagian cadangan.
 
 journal.windows.location.start.new.journal = mulai jurnal baru
 
-journal.windows.location.start.new.journal.confirm = jurnal Anda di { $path } berhenti dan tetap di sana, tidak berubah. penyiapan dimulai berikutnya, tempat Anda dapat memulihkan dari cadangan.
+journal.windows.location.start.new.journal.confirm = jurnal Anda di { $path } berhenti dan tetap di sana, tidak berubah. berikutnya penyiapan dimulai, dan di situ Anda dapat memulihkan dari cadangan.
 
 journal.windows.location.start.new.journal.confirm.title = mulai jurnal baru?
 
@@ -282,9 +282,9 @@ journal.windows.network.close.cta = tutup untuk perangkat di jaringan Anda
 
 journal.windows.network.closed = tertutup untuk perangkat di jaringan Anda
 
-journal.windows.network.closed.help = aplikasi solstone di PC ini tetap dapat memasangkan dari sini, begitu juga perangkat lain setelah jaringan pribadi Anda aktif. untuk memasangkan ponsel atau komputer lain melalui jaringan Anda sendiri, buka jurnal Anda untuk perangkat itu.
+journal.windows.network.closed.help = aplikasi solstone di PC ini tetap dapat dipasangkan dari sini, begitu juga perangkat lain setelah jaringan pribadi Anda aktif. untuk memasangkan ponsel atau komputer lain melalui jaringan Anda sendiri, buka jurnal Anda untuk jaringan itu.
 
-journal.windows.network.closed.help.windows = aplikasi solstone di PC ini tetap dapat memasangkan dari sini, begitu juga perangkat lain setelah jaringan pribadi Anda aktif. untuk memasangkan ponsel atau komputer lain melalui jaringan Anda sendiri, buka jurnal Anda untuk perangkat itu. Windows mungkin kemudian menanyakan apakah journal boleh menggunakan jaringan, dan pada akun standar administrator harus mengizinkannya.
+journal.windows.network.closed.help.windows = aplikasi solstone di PC ini tetap dapat dipasangkan dari sini, begitu juga perangkat lain setelah jaringan pribadi Anda aktif. untuk memasangkan ponsel atau komputer lain melalui jaringan Anda sendiri, buka jurnal Anda untuk jaringan itu. windows mungkin kemudian menanyakan apakah journal boleh menggunakan jaringan, dan pada akun standar administrator harus mengizinkannya.
 
 journal.windows.network.failed = tidak dapat mengubah apakah jurnal Anda terbuka untuk perangkat di jaringan Anda. coba lagi.
 
@@ -296,21 +296,21 @@ journal.windows.network.open = terbuka untuk perangkat di jaringan Anda
 
 journal.windows.network.open.agents = jurnal Anda tetap terbuka untuk perangkat di jaringan Anda selama "agen di jaringan Anda" aktif.
 
-journal.windows.network.open.agents.windows = jurnal Anda tetap terbuka untuk perangkat di jaringan Anda selama "agen di jaringan Anda" aktif. jika Windows tidak bertanya dan perangkat tetap tidak dapat terhubung ke jurnal Anda, pilihan sebelumnya di Windows mungkin memblokir journal. administrator dapat mengizinkannya di Windows Security, di bawah Firewall & perlindungan jaringan › Izinkan aplikasi melewati firewall.
+journal.windows.network.open.agents.windows = jurnal Anda tetap terbuka untuk perangkat di jaringan Anda selama "agen di jaringan Anda" aktif. jika windows tidak bertanya dan perangkat tetap tidak dapat terhubung ke jurnal Anda, pilihan sebelumnya di windows mungkin memblokir journal. administrator dapat mengizinkannya di Keamanan Windows, di bawah Firewall & perlindungan jaringan › Izinkan aplikasi melalui firewall.
 
 journal.windows.network.open.cta = buka untuk perangkat di jaringan Anda
 
 journal.windows.network.open.direct = perangkat di jaringan yang sama dapat langsung dipasangkan dengan jurnal Anda.
 
-journal.windows.network.open.direct.windows = perangkat di jaringan yang sama dapat langsung dipasangkan dengan jurnal Anda. jika Windows tidak bertanya dan perangkat tetap tidak dapat terhubung ke jurnal Anda, pilihan sebelumnya di Windows mungkin memblokir journal. administrator dapat mengizinkannya di Windows Security, di bawah Firewall & perlindungan jaringan › Izinkan aplikasi melewati firewall.
+journal.windows.network.open.direct.windows = perangkat di jaringan yang sama dapat langsung dipasangkan dengan jurnal Anda. jika windows tidak bertanya dan perangkat tetap tidak dapat terhubung ke jurnal Anda, pilihan sebelumnya di windows mungkin memblokir journal. administrator dapat mengizinkannya di Keamanan Windows, di bawah Firewall & perlindungan jaringan › Izinkan aplikasi melalui firewall.
 
-journal.windows.network.open.until = jurnal Anda tetap terbuka untuk perangkat di jaringan Anda selama "agen di jaringan Anda" aktif. akses itu ditutup saat Anda menonaktifkannya di agen, di jurnal Anda.
+journal.windows.network.open.until = jurnal Anda tetap terbuka untuk perangkat di jaringan Anda selama "agen di jaringan Anda" aktif. akses itu ditutup saat Anda menonaktifkannya di bagian agen, di jurnal Anda.
 
-journal.windows.network.open.until.windows = jurnal Anda tetap terbuka untuk perangkat di jaringan Anda selama "agen di jaringan Anda" aktif. akses itu ditutup saat Anda menonaktifkannya di agen, di jurnal Anda. jika Windows tidak bertanya dan perangkat tetap tidak dapat terhubung ke jurnal Anda, pilihan sebelumnya di Windows mungkin memblokir journal. administrator dapat mengizinkannya di Windows Security, di bawah Firewall & perlindungan jaringan › Izinkan aplikasi melewati firewall.
+journal.windows.network.open.until.windows = jurnal Anda tetap terbuka untuk perangkat di jaringan Anda selama "agen di jaringan Anda" aktif. akses itu ditutup saat Anda menonaktifkannya di bagian agen, di jurnal Anda. jika windows tidak bertanya dan perangkat tetap tidak dapat terhubung ke jurnal Anda, pilihan sebelumnya di windows mungkin memblokir journal. administrator dapat mengizinkannya di Keamanan Windows, di bawah Firewall & perlindungan jaringan › Izinkan aplikasi melalui firewall.
 
-journal.windows.never.connected = tidak pernah terhubung
+journal.windows.never.connected = belum pernah terhubung
 
-journal.windows.never.connected.paired = tidak pernah terhubung · dipasangkan { $date }
+journal.windows.never.connected.paired = belum pernah terhubung · dipasangkan { $date }
 
 journal.windows.open.backup = buka cadangan
 
@@ -338,13 +338,13 @@ journal.windows.paired.note.anywhere = di perangkat itu, pastikan tanda yang sam
 
 journal.windows.paired.note.this.pc = jika aplikasi solstone bertanya, pastikan tanda yang sama ditampilkan, lalu jawab di sana. bukan Anda yang memasangkannya?
 
-journal.windows.paired.remove.failed = tidak dapat melepaskan pemasangan perangkat ini. coba lagi, atau keluarkan di bagian perangkat.
+journal.windows.paired.remove.failed = tidak dapat melepaskan pemasangan perangkat ini. coba lagi, atau keluarkan perangkat ini di bagian perangkat.
 
 journal.windows.paired.removed = pemasangan dilepaskan. perangkat tidak dapat terhubung ke jurnal Anda sampai dipasangkan lagi.
 
 journal.windows.paired.unpair = lepaskan pemasangan perangkat ini
 
-journal.windows.pairing.closed = jurnal Anda tertutup untuk perangkat di jaringan Anda, jadi perangkat lain belum dapat terhubung secara langsung. buka jurnal Anda untuk perangkat di jaringan Anda, atau aktifkan jaringan pribadi Anda untuk memasangkan dari mana saja. aplikasi solstone di PC ini tetap dapat memasangkan.
+journal.windows.pairing.closed = jurnal Anda tertutup untuk perangkat di jaringan Anda, jadi perangkat lain belum dapat terhubung secara langsung. buka jurnal Anda untuk perangkat di jaringan Anda, atau aktifkan jaringan pribadi Anda untuk memasangkan perangkat dari mana saja. aplikasi solstone di PC ini tetap dapat dipasangkan.
 
 journal.windows.pairing.code = kode pemasangan
 
@@ -354,9 +354,9 @@ journal.windows.pairing.instructions = pindai kode ini atau buka tautan pemasang
 
 journal.windows.pairing.opening = membuka pemasangan…
 
-journal.windows.pairing.this.pc = tautan pemasangan ini hanya berfungsi untuk aplikasi solstone di PC ini. tautan sudah disalin, jadi tempelkan ke aplikasi solstone untuk memasangkan.
+journal.windows.pairing.this.pc = tautan pemasangan ini hanya berfungsi untuk aplikasi solstone di PC ini. tautan sudah disalin, jadi tempelkan ke aplikasi solstone untuk memasangkannya.
 
-journal.windows.pairing.this.pc.copy = tautan pemasangan ini hanya berfungsi untuk aplikasi solstone di PC ini. salin, lalu tempelkan ke aplikasi solstone untuk memasangkan.
+journal.windows.pairing.this.pc.copy = tautan pemasangan ini hanya berfungsi untuk aplikasi solstone di PC ini. salin tautannya, lalu tempelkan ke aplikasi solstone untuk memasangkannya.
 
 journal.windows.panes.backup = cadangan
 
@@ -414,7 +414,7 @@ journal.windows.setup.journal.term = jurnal Anda
 
 journal.windows.setup.journal.text = berada di PC ini dan menyimpan semua yang masuk ke dalamnya.
 
-journal.windows.setup.local.desc = permintaan model tetap di PC ini. melanjutkan akan memulai unduhan.
+journal.windows.setup.local.desc = permintaan model tetap di PC ini. jika Anda melanjutkan, unduhan akan dimulai.
 
 journal.windows.setup.name.error.invalid = masukkan nama Anda sebagai teks biasa.
 
@@ -472,7 +472,7 @@ journal.windows.size.tb = { $value } TB
 
 journal.windows.start = mulai
 
-journal.windows.start.at.sign.in = mulai journal saat Anda masuk
+journal.windows.start.at.sign.in = mulai jurnal saat Anda masuk
 
 journal.windows.startup.title = startup
 
