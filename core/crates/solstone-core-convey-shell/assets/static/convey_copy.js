@@ -19,7 +19,7 @@
       }
       throw error;
     }
-    return selected === 'it' ? elideItalian(message) : message;
+    return singleStop(selected === 'it' ? elideItalian(message) : message);
   }
 
   // Italian shortens an article before a number that starts with a vowel when
@@ -33,6 +33,16 @@
     return message.replace(/(^|[^\p{L}\p{N}])(il|del|dal|al|nel|sul)(?:[ \u00a0]|\u2068[ \u00a0]\u2069)(?=\u2068+(?:8|11(?!\p{N})))/giu,
       (_, before, article) => before + (article.toLowerCase() === 'il'
         ? `${article[0] === 'I' ? 'L' : 'l'}'` : `${article}l'`));
+  }
+
+  // A short date or a time can end in a full stop of its own ("2 déc.",
+  // "p.m."), and a sentence that ends on one would then show two. A translation
+  // can't drop its stop, as the same slot can hold "today", so the message's is
+  // dropped here. Only one right after a filled slot, which closes with an
+  // isolation mark, so a value is never changed.
+  // The server does the same (solstone-core-window-catalog).
+  function singleStop(message) {
+    return message.replace(/(\.\u2069+)\.(?![.\p{L}\p{N}])/gu, '$1');
   }
 
   function render(id, args) {

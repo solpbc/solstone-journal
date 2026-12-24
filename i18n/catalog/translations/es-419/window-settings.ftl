@@ -3666,7 +3666,7 @@ journal.window.settings.retention.executor.no.stderr = { $slot1 }sin { $slot2 }{
 
 journal.window.settings.retention.executor.override = { $variable }{ $slot1 }apunta a{ $slot2 }{ $path }, que no es un archivo ejecutable
 
-journal.window.settings.retention.executor.path.missing = { $binary }{ $slot1 }no está en { $slot2 }. Toda eliminación de contenido multimedia de la persona propietaria del diario pasa por ese programa, así que sin él no se elimina nada. Instala los binarios principales o asigna una ruta absoluta a{ $slot3 }{ $variable }{ $slot4 }.
+journal.window.settings.retention.executor.path.missing = { $binary }{ $slot1 }no está en { $slot2 }. Toda eliminación de contenido multimedia de la persona propietaria del diario pasa por ese programa, así que sin él no se elimina nada. Instala los binarios principales o asigna a{ $slot3 }{ $variable }{ $slot4 }una ruta absoluta.
 
 journal.window.settings.retention.executor.receipt.not.object = el recibo de la herramienta de retención no era un objeto.
 

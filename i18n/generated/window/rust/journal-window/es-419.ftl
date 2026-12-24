@@ -24248,7 +24248,7 @@ m6a6f75726e616c2e77696e646f772e73657474696e67732e726574656e74696f6e2e65786563757
 
 m6a6f75726e616c2e77696e646f772e73657474696e67732e726574656e74696f6e2e6578656375746f722e6f76657272696465 = { $variable }{ " " }apunta a{ " " }{ $path }, que no es un archivo ejecutable
 
-m6a6f75726e616c2e77696e646f772e73657474696e67732e726574656e74696f6e2e6578656375746f722e706174682e6d697373696e67 = { $binary }{ " " }no está en { "PATH" }. Toda eliminación de contenido multimedia de la persona propietaria del diario pasa por ese programa, así que sin él no se elimina nada. Instala los binarios principales o asigna una ruta absoluta a{ " " }{ $variable }{ " " }.
+m6a6f75726e616c2e77696e646f772e73657474696e67732e726574656e74696f6e2e6578656375746f722e706174682e6d697373696e67 = { $binary }{ " " }no está en { "PATH" }. Toda eliminación de contenido multimedia de la persona propietaria del diario pasa por ese programa, así que sin él no se elimina nada. Instala los binarios principales o asigna a{ " " }{ $variable }{ " " }una ruta absoluta.
 
 m6a6f75726e616c2e77696e646f772e73657474696e67732e726574656e74696f6e2e6578656375746f722e726563656970742e6e6f742e6f626a656374 = el recibo de la herramienta de retención no era un objeto.
 

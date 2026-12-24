@@ -244,6 +244,7 @@ Format adapted from [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 - on the imports view, an import waiting for your review now keeps saying it's ready to review. before, it could change to "stalled" after ten minutes, and then look as if it were running.
 - on the imports view, the number of imports waiting for your review now counts all of them, and the list at the top links to them. before, an older import could be missing from both.
 - on the imports view, an import with no news for ten minutes now stays marked "stalled", with a button to check on it. before, that disappeared at once.
+- in French, German and Spanish, some sentences in your journal that ended in a short date or a time showed two periods at the end. now they show one.
 
 ## [2.0.119] - 2026-12-23
 

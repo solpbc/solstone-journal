@@ -542,6 +542,25 @@ if (!isReverse) {
     ...['1', '7', '18', '110', '118'].map((day) => `il ${slot(`${day} marzo`)}`),
     `del${slot(' ')}${slot('18')}`, `nota: ${slot('dal 8 marzo')}`, `canal ${slot('8')}`, 'il 8 marzo',
   ]) assert.strictEqual(elided('it', same), same);
+
+  // A short date that ends in its own stop also ends the sentence. The same
+  // message keeps its stop after a word.
+  const french = inLanguage('fr');
+  const ending = (when) => french.JournalI18n.render('journal.window.health.integrity.meta.checked.none', [['when', when]]);
+  const shortDay = french.JournalI18n.dateInSentence(french.JournalFormat.dayFull('20261202'));
+  assert.ok(shortDay.endsWith('.'), shortDay);
+  assert.ok(ending(shortDay).endsWith(slot(shortDay)), ending(shortDay));
+  const today = french.JournalI18n.render('journal.window.date.today');
+  assert.ok(ending(today).endsWith(`${slot(today)}.`), ending(today));
+  for (const [written, read] of [
+    [`au ${slot('2 déc.')}.`, `au ${slot('2 déc.')}`],
+    [`${slot(slot('2:05 p.m.'))}. otra frase`, `${slot(slot('2:05 p.m.'))} otra frase`],
+    [`${slot('dez.')}.${slot(' ')}mais`, `${slot('dez.')}${slot(' ')}mais`],
+  ]) assert.strictEqual(elided('fr', written), read);
+  for (const same of [
+    `au ${slot('23 mai')}.`, `${slot('2 déc. 2025')}.`, `${slot('a.')}.enabled`, `${slot('a.')}.2`,
+    `${slot('a.')}...`, `(${slot('2 déc.')}).`, `${slot('2 déc.')} .`, 'déc..',
+  ]) assert.strictEqual(elided('fr', same), same);
 }
 
 console.log(`CLOCK CASES: ${passedCases} passed`);

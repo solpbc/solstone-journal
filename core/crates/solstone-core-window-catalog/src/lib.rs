@@ -246,10 +246,31 @@ pub fn render(locale: &str, id: &str, arguments: &[(&str, Value<'_>)]) -> String
     let message = result
         .unwrap_or_else(|error| panic!("window catalog message {id} for {locale}: {error:?}"));
     if locale == "it" {
-        elide_italian(&message)
+        single_stop(&elide_italian(&message))
     } else {
-        message
+        single_stop(&message)
     }
+}
+
+/// A short date or a time can end in a full stop of its own ("2 déc.", "p. m."),
+/// and a sentence that ends on one would then show two. A translation can't drop
+/// its stop, as the same slot can hold "today", so the message's is dropped here.
+/// Only one right after a filled slot, which closes with an isolation mark, so a
+/// value is never changed. The page does the same (`convey_copy.js`).
+fn single_stop(message: &str) -> String {
+    let mut shown = String::with_capacity(message.len());
+    let mut rest = message;
+    while let Some(stop) = rest.find(".\u{2069}") {
+        // Keep the value's stop and the marks that close its slot.
+        let after = rest[stop + 1..].trim_start_matches('\u{2069}');
+        shown.push_str(&rest[..rest.len() - after.len()]);
+        rest = match after.strip_prefix('.') {
+            Some(next) if !next.starts_with(|c: char| c == '.' || c.is_alphanumeric()) => next,
+            _ => after,
+        };
+    }
+    shown.push_str(rest);
+    shown
 }
 
 /// Italian shortens an article before a number that starts with a vowel when
@@ -386,6 +407,44 @@ mod tests {
         let id = "journal.window.thinking.lane.switch.keep.current";
         let shown = strings("it", id, [("current_setup", "8 marzo")]);
         assert!(shown.contains("\u{2068}8 marzo"), "{shown}");
+    }
+
+    #[test]
+    fn a_values_own_stop_ends_the_sentence() {
+        for (written, read) in [
+            ("au \u{2068}2 déc.\u{2069}.", "au \u{2068}2 déc.\u{2069}"),
+            (
+                "\u{2068}\u{2068}2:05 p.m.\u{2069}\u{2069}. otra frase",
+                "\u{2068}\u{2068}2:05 p.m.\u{2069}\u{2069} otra frase",
+            ),
+            (
+                "\u{2068}dez.\u{2069}.\u{2068} \u{2069}mais",
+                "\u{2068}dez.\u{2069}\u{2068} \u{2069}mais",
+            ),
+        ] {
+            assert_eq!(single_stop(written), read);
+        }
+        for same in [
+            "au \u{2068}23 mai\u{2069}.",
+            "\u{2068}2 déc. 2025\u{2069}.",
+            "\u{2068}a.\u{2069}.enabled",
+            "\u{2068}a.\u{2069}.2",
+            "\u{2068}a.\u{2069}...",
+            "(\u{2068}2 déc.\u{2069}).",
+            "\u{2068}2 déc.\u{2069} .",
+            "déc..",
+        ] {
+            assert_eq!(single_stop(same), same);
+        }
+    }
+
+    #[test]
+    fn a_rendered_sentence_shows_one_stop_after_a_short_date_or_time() {
+        let id = "journal.window.health.integrity.meta.checked.none";
+        let french = strings("fr", id, [("when", "mer. 2 déc.")]);
+        assert!(french.ends_with("mer. 2 déc.\u{2069}"), "{french}");
+        let spanish = strings("es-419", id, [("when", &clock("es-419", 14, 5))]);
+        assert!(spanish.ends_with("p. m.\u{2069}"), "{spanish}");
     }
 
     #[test]

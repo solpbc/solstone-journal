@@ -4163,7 +4163,7 @@ journal.window.home.week.days.conjunction = { $leading }{ $slot1 }e{ $slot2 }{ $
 
 journal.window.home.week.days.heading = dia a dia
 
-journal.window.home.week.days.unreadable = não foi possível ler algo de{ $slot1 }{ $days }{ $slot2 }.
+journal.window.home.week.days.unreadable = algo de{ $slot1 }{ $days }{ $slot2 }não pôde ser lido.
 
 journal.window.home.week.days.unready =
     { $quantity ->
