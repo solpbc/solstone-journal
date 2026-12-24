@@ -296,7 +296,7 @@ journal.window.more.text.not.set.up.yet = belum disiapkan
 
 journal.window.more.text.nothing.to.review = tidak ada yang perlu ditinjau
 
-journal.window.more.text.nothing.yet = belum ada apa-apa
+journal.window.more.text.nothing.yet = belum ada
 
 journal.window.more.tiles.state.counts = { $quantity ->
        *[other] { $count } petak
@@ -1580,7 +1580,7 @@ journal.window.stats.response.read.stats.detail = Gagal membaca data statistik
 
 journal.window.stats.response.read.token.detail = Gagal membaca data token
 
-journal.window.stats.schema.regeneration.admin = Statistik ini dibuat dengan format lama. Buka terminal admin dari menu journal di aplikasi jurnal pada Mac tempat jurnal Anda berjalan, lalu jalankan { $command } untuk membuatnya ulang.
+journal.window.stats.schema.regeneration.admin = Statistik ini dibuat dengan format lama. Buka terminal admin dari menu journal di aplikasi jurnal pada mac tempat jurnal Anda berjalan, lalu jalankan { $command } untuk membuatnya ulang.
 
 journal.window.stats.schema.regeneration.terminal = Statistik ini dibuat dengan format lama. Jalankan { $command } untuk membuatnya ulang.
 
@@ -1706,7 +1706,7 @@ journal.window.thinking.brain.cant.run.local = komputer jurnal Anda tidak dapat 
 
 journal.window.thinking.brain.register.mismatch = pengukuran layanan{ $slot1 }{ $register }{ $slot2 }tidak cocok dengan nilai yang dipublikasikan
 
-journal.window.thinking.brain.unsupported = pemrosesan rahasia belum tersedia di Windows
+journal.window.thinking.brain.unsupported = pemrosesan rahasia belum tersedia di windows
 
 journal.window.thinking.budget.choice.tokens = { $token_budget } token
 
@@ -1800,7 +1800,7 @@ journal.window.thinking.column.heading.hour = jam
 
 journal.window.thinking.column.heading.older.days = hari-hari sebelumnya
 
-journal.window.thinking.column.heading.recent.days = hari terbaru
+journal.window.thinking.column.heading.recent.days = hari-hari terakhir
 
 journal.window.thinking.column.heading.thoughts = pemikiran
 
@@ -2844,9 +2844,9 @@ journal.window.thinking.runs.updated.days.year = { $quantity ->
        *[other] { $year } · { $count } hari
     }
 
-journal.window.thinking.schedule.awake.mac.desktop = jurnal Anda hanya melakukan pemrosesan selama rentang waktu ini saat Mac Anda aktif. buka Pengaturan Sistem, pilih Energi, dan aktifkan "Cegah tidur otomatis saat layar mati". jurnal Anda menahan pekerjaan model saat Mac terbangun sebentar di latar belakang.
+journal.window.thinking.schedule.awake.mac.desktop = jurnal Anda hanya melakukan pemrosesan selama rentang waktu ini saat mac Anda aktif. buka Pengaturan Sistem, pilih Energi, dan aktifkan "Cegah tidur otomatis saat layar mati". jurnal Anda menahan pekerjaan model saat mac terbangun sebentar di latar belakang.
 
-journal.window.thinking.schedule.awake.mac.laptop = jurnal Anda hanya melakukan pemrosesan selama rentang waktu ini saat Mac Anda aktif. buka Pengaturan Sistem, pilih Baterai, lalu Pilihan, dan aktifkan "Cegah tidur otomatis jika adaptor daya terhubung saat layar mati", yang berfungsi saat terhubung ke daya dengan penutup terbuka. jurnal Anda menahan pekerjaan model saat Mac terbangun sebentar di latar belakang.
+journal.window.thinking.schedule.awake.mac.laptop = jurnal Anda hanya melakukan pemrosesan selama rentang waktu ini saat mac Anda aktif. buka Pengaturan Sistem, pilih Baterai, lalu Pilihan, dan aktifkan "Cegah tidur otomatis jika adaptor daya terhubung saat layar mati", yang berfungsi saat terhubung ke daya dengan penutup terbuka. jurnal Anda menahan pekerjaan model saat mac terbangun sebentar di latar belakang.
 
 journal.window.thinking.schedule.awake.other = jurnal Anda hanya melakukan pemrosesan dalam rentang waktu ini selama komputer jurnal Anda tetap aktif.
 
@@ -2858,7 +2858,7 @@ journal.window.thinking.schedule.display.label = saat layar tidur
 
 journal.window.thinking.schedule.display.sub = menunggu dua menit setelah layar mati sebelum memulai.
 
-journal.window.thinking.schedule.display.windows = deteksi tidur layar belum tersedia di Windows.
+journal.window.thinking.schedule.display.windows = deteksi tidur layar belum tersedia di windows.
 
 journal.window.thinking.schedule.heading = kapan jurnal Anda melakukan pemrosesan
 
@@ -2978,7 +2978,7 @@ journal.window.thinking.status.text.pick.one.of.these.or.choose = pilih salah sa
 
 journal.window.thinking.status.text.pick.one.use.local.when.it = pilih satu: jalankan lokal di komputer jurnal Anda, gunakan pemrosesan rahasia, atau hubungkan model Anda sendiri.
 
-journal.window.thinking.status.text.recent.days = hari terbaru
+journal.window.thinking.status.text.recent.days = hari-hari terakhir
 
 journal.window.thinking.status.text.right.now = sekarang
 
@@ -3258,7 +3258,7 @@ journal.window.thinking.visible.text.pick = pilih
 
 journal.window.thinking.visible.text.reading.your.journal.s.thinking = membaca pemikiran jurnal Anda…
 
-journal.window.thinking.visible.text.recent.days = hari terbaru
+journal.window.thinking.visible.text.recent.days = hari-hari terakhir
 
 journal.window.thinking.visible.text.run.a.thinking.model.right.in = jalankan model pemikiran langsung di jurnal Anda.
 
