@@ -945,8 +945,10 @@ mod tests {
             let case = format!("labels {labels}, corrections {corrections}");
             assert_eq!(inv.complete, complete, "{case}");
             assert_eq!(inv.gaps.len(), usize::from(!complete), "{case}");
+            // The survey names the folder by its resolved path.
+            let entities = temp.path().canonicalize().unwrap().join("entities");
             for gap in &inv.gaps {
-                assert_eq!(gap.path, temp.path().join("entities"), "{case}");
+                assert_eq!(gap.path, entities, "{case}");
             }
         }
     }
