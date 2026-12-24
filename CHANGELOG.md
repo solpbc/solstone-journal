@@ -106,6 +106,7 @@ Format adapted from [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 - when you turn on confidential processing in a terminal, the approval link now appears before the command waits for you. the time limit on the wait now works for both setup and a fresh check.
 - when you imported an audio recording, your journal could summarize it in English even if it was set to write in another language. those summaries now follow that setting more reliably.
 - on the entities view, a facet with no entities in it yet now shows the names your journal found there lately, so you can star the ones you want. before, it said there was nothing there. you can also add a name yourself from that page.
+- in rare cases, editing a person on the entities view could change someone else's details instead, or not save. now the edit goes to the person you opened, and if your journal can't be sure who that is, nothing is saved.
 - on the memories view, the side rail no longer covers part of the date picker.
 - some dates didn't fit their sentence, such as "you paused backup on today" or "your Garmin Personal API key expires on tomorrow". those lines now give the date.
 - on the memories view, a photo from today that you have open no longer closes each time something new comes into your journal. what's new appears when you close the photo.
