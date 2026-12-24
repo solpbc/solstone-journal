@@ -7,6 +7,8 @@ use axum::http::{Request, StatusCode};
 use axum::middleware::Next;
 use axum::response::{IntoResponse, Response};
 use std::pin::Pin;
+use std::sync::Arc;
+use std::sync::atomic::{AtomicBool, Ordering};
 use std::task::{Context, Poll};
 
 /// Supplied by the journal's consent owner to its agent capability control.
@@ -21,6 +23,21 @@ impl PendingAgentsConsentCancel {
 
     pub fn cancel(&self) {
         (self.0)();
+    }
+}
+
+/// Set once nobody is waiting for an admitted request's answer. The handler runs
+/// on either way; a long read that changes nothing can look here and end early.
+/// Not for a coalesced read: its run carries only the first asker's sign, and the
+/// others may still be waiting.
+#[derive(Clone, Debug, Default)]
+pub struct ClientGone(pub Arc<AtomicBool>);
+
+struct GoneOnDrop(ClientGone);
+
+impl Drop for GoneOnDrop {
+    fn drop(&mut self) {
+        self.0.0.store(true, Ordering::Relaxed);
     }
 }
 
@@ -55,12 +72,17 @@ impl<G: Send + 'static> HttpBody for AdmittedBody<G> {
 
 /// Retain admission through the handler, its awaited blocking work, and its
 /// response body. Losing the client stops waiting for the response, not the
-/// admitted handler. The original guard moves into the completed response.
+/// admitted handler, which can learn of it from [`ClientGone`]. The original
+/// guard moves into the completed response.
 pub async fn run_admitted(
     admission: impl Send + 'static,
-    request: Request<Body>,
+    mut request: Request<Body>,
     next: Next,
 ) -> Response {
+    let gone = ClientGone::default();
+    request.extensions_mut().insert(gone.clone());
+    // Dropped with this future, which ends when the connection does.
+    let _waiting = GoneOnDrop(gone);
     let work = tokio::spawn(async move {
         let response = next.run(request).await;
         let (parts, body) = response.into_parts();

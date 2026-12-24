@@ -417,6 +417,49 @@ mod tests {
         assert_eq!(resumed.status(), StatusCode::OK);
     }
 
+    #[tokio::test(flavor = "multi_thread", worker_threads = 2)]
+    async fn a_lost_client_is_known_to_the_read_that_runs_on() {
+        use solstone_core_convey_http::request::ClientGone;
+        use std::sync::atomic::Ordering;
+        use std::time::Duration;
+        use tokio::sync::mpsc;
+
+        let journal = tempfile::tempdir().unwrap();
+        std::fs::create_dir(journal.path().join("config")).unwrap();
+        std::fs::write(
+            journal.path().join("config/journal.json"),
+            br#"{"setup":{"completed_at":1}}"#,
+        )
+        .unwrap();
+        let (said, mut heard) = mpsc::unbounded_channel();
+        let read = move |axum::Extension(ClientGone(gone)): axum::Extension<ClientGone>| {
+            let said = said.clone();
+            async move {
+                said.send("reading").unwrap();
+                while !gone.load(Ordering::Relaxed) {
+                    tokio::time::sleep(Duration::from_millis(5)).await;
+                }
+                said.send("stopped").unwrap();
+            }
+        };
+        let router = apply_layer(
+            axum::Router::new().route("/read", get(read)),
+            journal.path().to_owned(),
+        );
+        let client =
+            tokio::spawn(router.oneshot(Request::get("/read").body(Body::empty()).unwrap()));
+        assert_eq!(heard.recv().await, Some("reading"));
+        assert!(
+            tokio::time::timeout(Duration::from_millis(50), heard.recv())
+                .await
+                .is_err(),
+            "a client that waits is not gone"
+        );
+        client.abort();
+        let stopped = tokio::time::timeout(Duration::from_secs(3), heard.recv()).await;
+        assert_eq!(stopped.unwrap(), Some("stopped"));
+    }
+
     #[tokio::test(flavor = "multi_thread", worker_threads = 4)]
     async fn coalesced_route_wave_maintains_target_use_and_answers_aborted_clients() {
         use solstone_core_convey_http::coalesce::{self, Disposition, JoinEvent, JoinNotice};
