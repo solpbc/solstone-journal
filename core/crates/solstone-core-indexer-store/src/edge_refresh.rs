@@ -18,6 +18,7 @@ use std::time::{Duration, Instant};
 use rusqlite::{Connection, OptionalExtension, TransactionBehavior, params};
 use solstone_core_format::paths::CHRONICLE_DIR;
 use solstone_core_format::segment::day_of;
+use solstone_core_indexer::discovery::in_deleted_segment;
 use solstone_core_indexer::edges::candidates::{EdgeResolver, LookupMode, is_owner_self_pronoun};
 use solstone_core_indexer::edges::registry::{EdgeSourceKind, edge_source_for_rel};
 
@@ -348,10 +349,11 @@ fn edge_source_path(journal: &Path, rel: &str) -> PathBuf {
 }
 
 /// Bring stale edge files current, one file per transaction, newest day
-/// first, until none are left or `budget` is spent. A file that fails or is
-/// missing keeps its rows and goes back to the scan, which retries a failed
-/// file every pass and removes a missing one under its own rules; so one bad
-/// file never holds up the files behind it.
+/// first, until none are left or `budget` is spent. A file of a deleted
+/// segment loses its rows. One that fails or is missing keeps them and goes
+/// back to the scan, which retries a failed file every pass and removes a
+/// missing one under its own rules; so one bad file never holds up the files
+/// behind it.
 pub(crate) fn refresh_stale_edges(
     conn: &mut Connection,
     journal: &Path,
@@ -370,6 +372,13 @@ pub(crate) fn refresh_stale_edges(
         }
         crate::db::admit_scan_journal(checkpoint)?;
         handled += 1;
+        if in_deleted_segment(journal, rel) {
+            let tx = conn.transaction_with_behavior(TransactionBehavior::Immediate)?;
+            crate::scan::delete_edges_for_path(&tx, rel)?;
+            tx.commit()?;
+            report.refreshed += 1;
+            continue;
+        }
         let path = edge_source_path(journal, rel);
         let mtime = match crate::scan::file_mtime_secs(&path) {
             Ok(mtime) => mtime,

@@ -173,7 +173,11 @@ fn discovered_days(files: &BTreeMap<String, PathBuf>) -> HashSet<&str> {
     files.keys().filter_map(|rel| day_of(rel)).collect()
 }
 
+/// The stored rows discovery no longer finds, and per day how many of them stay
+/// because too many days went at once. A deleted segment's marker is still there
+/// to read, so its rows go either way.
 fn removal_candidates<T>(
+    journal: &Path,
     stored: &BTreeMap<String, T>,
     files: &BTreeMap<String, PathBuf>,
     prune_gone_days: bool,
@@ -186,7 +190,10 @@ fn removal_candidates<T>(
         if discovered.contains(rel) {
             continue;
         }
-        if prune_gone_days || day_of(rel).is_none_or(|day| days.contains(day)) {
+        if prune_gone_days
+            || day_of(rel).is_none_or(|day| days.contains(day))
+            || solstone_core_indexer::discovery::in_deleted_segment(journal, rel)
+        {
             removed.push(rel.clone());
         } else if let Some(day) = day_of(rel) {
             *retained_days.entry(day.to_string()).or_default() += 1;
@@ -206,13 +213,21 @@ pub struct GoneDays {
 }
 
 impl GoneDays {
+    /// A deleted segment's leftover rows say nothing of a disk, so a day with
+    /// only those isn't counted.
     pub(crate) fn measure<'a>(
+        journal: &Path,
         stored: impl IntoIterator<Item = &'a str>,
         discovered: impl Fn(&str) -> bool,
     ) -> Self {
         let indexed = stored
             .into_iter()
-            .filter_map(day_of)
+            .filter_map(|rel| day_of(rel).map(|day| (rel, day)))
+            .filter(|(rel, day)| {
+                discovered(day)
+                    || !solstone_core_indexer::discovery::in_deleted_segment(journal, rel)
+            })
+            .map(|(_, day)| day)
             .collect::<BTreeSet<_>>();
         Self {
             indexed: indexed.len(),
@@ -796,6 +811,7 @@ fn scan_journal_pass(
     let edge_mtimes = edge_file_mtimes(&conn)?;
     let discovered = discovered_days(&files);
     report.gone_days = GoneDays::measure(
+        journal,
         db_stamps
             .keys()
             .chain(edge_mtimes.keys())
@@ -812,7 +828,7 @@ fn scan_journal_pass(
             report.gone_days.indexed
         );
     }
-    let (removed, retained_days) = removal_candidates(&db_stamps, &files, prune_gone_days);
+    let (removed, retained_days) = removal_candidates(journal, &db_stamps, &files, prune_gone_days);
     let mut pending_chunks = PendingChunkRows::new(
         to_index
             .iter()
@@ -2033,7 +2049,7 @@ fn reconcile_edges_handing_off(
     });
 
     report.failures.extend(unreadable);
-    let (removed, retained_days) = removal_candidates(&db_mtimes, &files, prune_gone_days);
+    let (removed, retained_days) = removal_candidates(journal, &db_mtimes, &files, prune_gone_days);
     report.retained = retained_days.values().sum::<usize>();
     report.warnings.extend(
         retained_days
@@ -8699,6 +8715,186 @@ mod tests {
         );
         assert_eq!(chunks(deleted), 0);
         fs::remove_dir_all(root).expect("cleanup deleted segment root");
+    }
+
+    const LIVE_DOCUMENT: &str = "20260101/default/090000_300/talents/documents.json";
+    const DELETED_DOCUMENT: &str = "20260102/phone/100000_300/talents/documents.json";
+    const DELETED_MARKER: &str = "chronicle/20260102/phone/100000_300/tombstone.json";
+
+    /// A document naming the same two people.
+    fn write_shared_document(root: &Path, rel: &str) {
+        write(
+            root,
+            &format!("chronicle/{rel}"),
+            r#"{"parties":[{"name":"Ada Edge"},{"name":"Byron Edge"}]}"#,
+        );
+    }
+
+    fn seed_shared_documents(root: &Path, rels: &[&str]) {
+        write_owner_zone(root);
+        for (id, name) in [("edge_ada", "Ada Edge"), ("edge_byron", "Byron Edge")] {
+            write(
+                root,
+                &format!("entities/{id}/entity.json"),
+                &serde_json::json!({"id": id, "name": name, "type": "Person"}).to_string(),
+            );
+        }
+        for rel in rels {
+            write_shared_document(root, rel);
+        }
+    }
+
+    /// The files behind the two people's connections, and the files tracked for them.
+    fn connected_documents(root: &Path) -> (Vec<String>, Vec<String>) {
+        let conn = Connection::open(db_path(root)).unwrap();
+        let paths = |sql: &str| {
+            conn.prepare(sql)
+                .unwrap()
+                .query_map([], |row| row.get::<_, String>(0))
+                .unwrap()
+                .collect::<Result<Vec<_>, _>>()
+                .unwrap()
+        };
+        (
+            paths("SELECT path FROM edges WHERE source='document' ORDER BY path"),
+            paths("SELECT path FROM edge_files WHERE path LIKE '%documents.json' ORDER BY path"),
+        )
+    }
+
+    fn both(rels: &[&str]) -> (Vec<String>, Vec<String>) {
+        let rels = rels.iter().map(|rel| (*rel).to_owned()).collect::<Vec<_>>();
+        (rels.clone(), rels)
+    }
+
+    #[test]
+    fn a_deleted_recording_connects_no_one_until_it_is_restored() {
+        for full in [false, true] {
+            let root = temp_root(&format!("deleted-connection-{full}"));
+            seed_shared_documents(&root, &[LIVE_DOCUMENT, DELETED_DOCUMENT]);
+            scan_journal(&root, true).unwrap();
+            assert_eq!(
+                connected_documents(&root),
+                both(&[LIVE_DOCUMENT, DELETED_DOCUMENT])
+            );
+
+            write(&root, DELETED_MARKER, "{}");
+            scan_journal(&root, full).unwrap();
+            assert_eq!(connected_documents(&root), both(&[LIVE_DOCUMENT]));
+
+            // A late writer finishes after the delete.
+            write_shared_document(&root, DELETED_DOCUMENT);
+            write(
+                &root,
+                "chronicle/20260102/phone/100000_300/screen.jsonl",
+                "{\"content\":{}}",
+            );
+            scan_journal(&root, full).unwrap();
+            assert_eq!(connected_documents(&root), both(&[LIVE_DOCUMENT]));
+
+            fs::remove_file(root.join(DELETED_MARKER)).unwrap();
+            scan_journal(&root, full).unwrap();
+            assert_eq!(
+                connected_documents(&root),
+                both(&[LIVE_DOCUMENT, DELETED_DOCUMENT])
+            );
+            fs::remove_dir_all(root).unwrap();
+        }
+    }
+
+    #[test]
+    fn a_light_scan_clears_the_only_recording_when_it_is_deleted_and_not_when_its_disk_goes() {
+        let root = temp_root("deleted-only-connection");
+        seed_shared_documents(&root, &[DELETED_DOCUMENT]);
+        scan_journal(&root, true).unwrap();
+        assert_eq!(connected_documents(&root), both(&[DELETED_DOCUMENT]));
+
+        fs::rename(root.join("chronicle"), root.join("away")).unwrap();
+        let report = scan_journal(&root, false).unwrap();
+        assert!(report.retained_prune_guarded);
+        assert_eq!(connected_documents(&root), both(&[DELETED_DOCUMENT]));
+
+        fs::rename(root.join("away"), root.join("chronicle")).unwrap();
+        write(&root, DELETED_MARKER, "{}");
+        let status = crate::status::inspect_index(&root).unwrap();
+        assert!(status.retained.is_empty(), "{:?}", status.retained);
+        let report = scan_journal(&root, false).unwrap();
+        assert!(!report.retained_prune_guarded);
+        assert_eq!(report.gone_days, GoneDays::default());
+        assert_eq!(connected_documents(&root), both(&[]));
+        fs::remove_dir_all(root).unwrap();
+    }
+
+    #[test]
+    fn a_deleted_recording_goes_while_missing_days_keep_their_rows() {
+        let root = temp_root("deleted-beside-missing-days");
+        let missing = ["20260103", "20260104"]
+            .map(|day| format!("{day}/default/090000_300/talents/documents.json"));
+        let seeded = [LIVE_DOCUMENT, DELETED_DOCUMENT, &missing[0], &missing[1]];
+        seed_shared_documents(&root, &seeded);
+        scan_journal(&root, true).unwrap();
+        assert_eq!(connected_documents(&root), both(&seeded));
+
+        fs::create_dir_all(root.join("away")).unwrap();
+        for day in ["20260103", "20260104"] {
+            fs::rename(
+                root.join("chronicle").join(day),
+                root.join("away").join(day),
+            )
+            .unwrap();
+        }
+        write(&root, DELETED_MARKER, "{}");
+        let status = crate::status::inspect_index(&root).unwrap();
+        assert_eq!(
+            status.orphaned,
+            BTreeSet::from([DELETED_DOCUMENT.to_owned()])
+        );
+        assert_eq!(status.retained, BTreeSet::from(missing.clone()));
+        let report = scan_journal(&root, false).unwrap();
+        assert!(report.retained_prune_guarded);
+        assert_eq!(
+            connected_documents(&root),
+            both(&[LIVE_DOCUMENT, &missing[0], &missing[1]])
+        );
+        fs::remove_dir_all(root).unwrap();
+    }
+
+    #[test]
+    fn rebuilding_connections_leaves_out_a_deleted_recording() {
+        let root = temp_root("deleted-rebuilt-connection");
+        seed_shared_documents(&root, &[LIVE_DOCUMENT, DELETED_DOCUMENT]);
+        scan_journal(&root, true).unwrap();
+        write(&root, DELETED_MARKER, "{}");
+        rebuild_edges(&root).unwrap();
+        assert_eq!(connected_documents(&root), both(&[LIVE_DOCUMENT]));
+        fs::remove_dir_all(root).unwrap();
+    }
+
+    #[test]
+    fn a_waiting_refresh_clears_a_deleted_recording_and_keeps_one_whose_file_is_missing() {
+        let root = temp_root("deleted-stale-connection");
+        seed_shared_documents(&root, &[LIVE_DOCUMENT, DELETED_DOCUMENT]);
+        scan_journal(&root, true).unwrap();
+        write(&root, DELETED_MARKER, "{}");
+        fs::remove_file(root.join("chronicle").join(LIVE_DOCUMENT)).unwrap();
+
+        let mut conn = open_index(&root).unwrap();
+        conn.execute(
+            "UPDATE edge_files SET mtime=? WHERE path LIKE '%documents.json'",
+            [STALE_EDGE_MTIME],
+        )
+        .unwrap();
+        let report = crate::edge_refresh::refresh_stale_edges(
+            &mut conn,
+            &root,
+            &mut EdgeResolver::new(&root),
+            &|| Ok(()),
+            None,
+        )
+        .unwrap();
+        assert_eq!((report.refreshed, report.missing), (1, 1));
+        drop(conn);
+        assert_eq!(connected_documents(&root), both(&[LIVE_DOCUMENT]));
+        fs::remove_dir_all(root).unwrap();
     }
 
     #[test]
