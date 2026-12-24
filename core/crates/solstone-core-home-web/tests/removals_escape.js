@@ -15,8 +15,12 @@ const HOME_STANDIN = "window.SolViews.register('home', { mount(ctx) { window.Hom
 // What the shell gives a view besides its reads.
 function asRouted(window) {
   const returns = new Set();
-  const env = { resting: false, returned: async () => { for (const fn of returns) await fn(); await settle(); } };
-  window.solContinuity = { resting: () => env.resting, onReturn(fn) { returns.add(fn); return () => returns.delete(fn); } };
+  const env = { resting: false, visits: 0, returned: async () => { for (const fn of returns) await fn(); await settle(); } };
+  window.solContinuity = {
+    resting: () => env.resting,
+    onReturn(fn) { returns.add(fn); return () => returns.delete(fn); },
+    visit() { const now = env.visits; return () => now === env.visits; }
+  };
   window.asRouted = (ctx) => {
     ctx.write = (url, options) => window.apiJson(url, options);
     env.ctx = addMoves(ctx);
@@ -329,6 +333,16 @@ async function boot(source, lists, responses, labels = null, options = {}) {
     page.visibility = visibility;
     for (const listener of listeners.visibilitychange || []) listener();
     await settle();
+  };
+  // `pin` is false for a device's own lock, which covers the page without asking for the PIN.
+  card.lock = function (pin = true) {
+    window.solDashboardLock = { covered: true };
+    routed.resting = true;
+    if (pin) routed.visits += 1;
+  };
+  card.unlock = async function () {
+    window.solDashboardLock.covered = routed.resting = false;
+    await routed.returned();
   };
   card.refresh = async function () {
     window.HomeOriginals.refresh();
@@ -1684,6 +1698,37 @@ async function groupRuns(source) {
     await settle(); await card.view('hidden');
     await card.view('visible'); await settle(); await settle();
     assert.deepStrictEqual([j.sent.length, j.reviews], [1, 1]);
+  }
+  // Locked while a request is out: what it asked for is counted, nothing goes
+  // out behind the lock or by itself after it, and the page says it stopped.
+  for (const act of ['group-delete', 'group-keep']) {
+    for (const out of ['the review', 'the change']) {
+      for (const lock of ['stays', 'is over first', 'is the device\'s own']) {
+        const name = `${act}, ${out} is out, the lock ${lock}`;
+        const j = standInJournal();
+        const reply = deferred();
+        const change = act === 'group-delete' ? 'approve' : 'decline';
+        const { group, [change]: make } = j.responses;
+        const later = answer => reply.promise.then(() => answer);
+        if (out === 'the change') j.responses[change] = options => later(make(options));
+        else j.responses.group = (url, options) => { const answer = group(url, options); return j.reviews === 2 ? later(answer) : answer; };
+        const card = await answerGroup(source, j, act);
+        const made = () => [act === 'group-delete' ? j.sent.length : j.kept.length, j.reviews];
+        const before = made();
+        card.lock(lock !== 'is the device\'s own');
+        if (lock === 'is over first') await card.unlock();
+        reply.resolve();
+        for (let turn = 0; turn < 6; turn += 1) await settle();
+        if (lock !== 'is over first') await card.unlock();
+        for (let turn = 0; turn < 6; turn += 1) await settle();
+        assert.deepStrictEqual(before, out === 'the change' ? [1, 1] : [1, 2], name);
+        assert.deepStrictEqual(made(), before, `${name}: nothing more goes out`);
+        assert(!going(card), `${name}: it is over`);
+        const text = runSection(card);
+        assert(text.includes('it stopped because this page was out of view.') && text.includes('4 originals are left.'), `${name}: and says so`);
+        assert(choices(card).every(item => !item.disabled), `${name}: the rest can be answered again`);
+      }
+    }
   }
   // Gone to another page: nothing more is sent, and coming back says so.
   for (const replay of [false, true]) {

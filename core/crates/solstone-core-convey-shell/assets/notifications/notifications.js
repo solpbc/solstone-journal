@@ -1092,6 +1092,13 @@
       publishSelection();
     }
 
+    // Asked at a press. Then answers whether the page has been locked since, also
+    // when that lock is over: nothing goes out behind it, or by itself after it.
+    function lockedSince() {
+      const still = pageWin.solContinuity.visit();
+      return () => !still() || notice.covered(doc, pageWin);
+    }
+
     // Whether the journal shows a change whose reply said nothing.
     async function landed(id, op, readFlag) {
       let response = null;
@@ -1125,6 +1132,7 @@
         skipAutoViewId = null;
       }
       const intent = { id: item.id, op, read: readFlag, at: Date.now() };
+      const locked = lockedSince();
       let ended;
       intent.over = new Promise((resolve) => { ended = resolve; });
       ownerIntent = intent;
@@ -1137,7 +1145,7 @@
           // The journal refuses a change that doesn't know of the one before it.
           await out.over;
           if (passed()) return;
-          if (closed || notice.covered(doc, pageWin)) {
+          if (closed || locked()) {
             say('unsent', item, intent);
             return;
           }
@@ -1482,8 +1490,13 @@
           attention_revision: row.attention_revision,
         }));
       if (!snapshot.length) return;
+      const locked = lockedSince();
       const joined = [];
       for (const row of snapshot) {
+        if (locked()) {
+          unsent = snapshot.slice(snapshot.indexOf(row));
+          break;
+        }
         const prevRev = typeof listRevision === 'number' ? listRevision : null;
         holdLocal(row.id);
         let result;
@@ -1529,7 +1542,12 @@
       const rows = Array.isArray(undoRows) ? undoRows.map(asSent) : [];
       if (!rows.length) return;
       undoRows = null;
+      const locked = lockedSince();
       for (const row of rows) {
+        if (locked()) {
+          undoRows = unsent = rows.slice(rows.indexOf(row));
+          break;
+        }
         const prevRev = typeof listRevision === 'number' ? listRevision : null;
         holdLocal(row.id);
         let result;
