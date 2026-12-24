@@ -772,14 +772,13 @@ mod tests {
         }
     }
 
-    /// Turning the hold off brings its name back to one of these lists.
     #[test]
-    fn neither_listing_names_a_held_source() {
+    fn both_listings_name_the_social_exports() {
         for listing in [importers(true), importers_human_for("en-US")] {
             let listing = listing.to_lowercase();
             assert!(listing.contains("facebook"));
             assert!(listing.contains("messenger"), "{listing}");
-            assert!(!listing.contains("linkedin"), "{listing}");
+            assert!(listing.contains("linkedin"), "{listing}");
         }
     }
 
