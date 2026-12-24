@@ -521,7 +521,7 @@ journal.window.entities.copy.faces.load.failed = wajah-wajah ini tidak dapat dim
 
 journal.window.entities.copy.faces.merge.reason = wajah dari rapat Anda menunjukkan bahwa keduanya mungkin orang yang sama.
 
-journal.window.entities.copy.faces.none = tidak satu pun
+journal.window.entities.copy.faces.none = bukan salah satunya
 
 journal.window.entities.copy.faces.not.them = bukan { $slot1 }
 
@@ -1029,7 +1029,7 @@ journal.window.entities.entity.delete.copy.facet.one.its.place.and.notes.in.face
 
 journal.window.entities.entity.delete.copy.facet.unknown.its.place.and.notes.in.each = posisinya dan catatannya di setiap faset tempat entitas itu berada
 
-journal.window.entities.entity.delete.copy.gone.it.s.no.longer.in.your = sudah tidak ada di jurnal Anda.
+journal.window.entities.entity.delete.copy.gone.it.s.no.longer.in.your = sudah tidak ada lagi di jurnal Anda.
 
 journal.window.entities.entity.delete.copy.last.facet.your.journal.needs.at.least.one = jurnal Anda memerlukan setidaknya satu faset yang tidak dijeda.
 
@@ -1041,9 +1041,9 @@ journal.window.entities.entity.delete.copy.move.to.trash.move.to.trash = pindahk
 
 journal.window.entities.entity.delete.copy.open.trash.open.trash = buka tong sampah
 
-journal.window.entities.entity.delete.copy.other.this.wasn.t.erased.try.again = tidak dihapus permanen. coba lagi.
+journal.window.entities.entity.delete.copy.other.this.wasn.t.erased.try.again = ini tidak dihapus permanen. coba lagi.
 
-journal.window.entities.entity.delete.copy.other.this.wasn.t.moved.try.again = tidak dipindahkan. coba lagi.
+journal.window.entities.entity.delete.copy.other.this.wasn.t.moved.try.again = ini tidak dipindahkan. coba lagi.
 
 journal.window.entities.entity.delete.copy.own.many.this.erases.each.one.s.own = ini menghapus permanen detail, riwayat versi, posisi dan catatan masing-masing di setiap faset, serta apa pun yang disimpan jurnal Anda tentang suaranya, jika ada.
 
@@ -1441,27 +1441,27 @@ journal.window.entities.merge.unmerged.pair.count = { $pairs_quantity ->
        *[other] { $pairs } pasangan lainnya keluar dari daftar tanpa digabungkan: masing-masing mencakup entitas yang sudah digabungkan di atas.
     }
 
-journal.window.entities.message.it.may.already.be.back.in = mungkin sudah kembali ke jurnal Anda. muat ulang untuk memeriksa.
+journal.window.entities.message.it.may.already.be.back.in = mungkin sudah kembali di jurnal Anda. muat ulang untuk memeriksa.
 
 journal.window.entities.message.it.may.already.be.erased.reload = mungkin sudah dihapus permanen. muat ulang untuk memeriksa.
 
 journal.window.entities.message.it.may.already.be.in.the = mungkin sudah ada di tong sampah. muat ulang untuk memeriksa.
 
-journal.window.entities.message.it.s.back.in.your.journal = sudah kembali ke jurnal Anda.
+journal.window.entities.message.it.s.back.in.your.journal = sudah kembali di jurnal Anda.
 
-journal.window.entities.message.it.s.in.the.trash.you = sudah ada di tong sampah. Anda dapat mencoba lagi dari sana.
+journal.window.entities.message.it.s.in.the.trash.you = ada di tong sampah. Anda dapat mencoba lagi dari sana.
 
 journal.window.entities.message.it.s.still.in.the.trash = masih ada di tong sampah. Anda dapat mencoba lagi dari sana.
 
 journal.window.entities.message.it.s.still.in.your.journal = masih ada di jurnal Anda.
 
-journal.window.entities.message.they.may.already.be.back.in = mungkin sudah kembali ke jurnal Anda. muat ulang untuk memeriksa.
+journal.window.entities.message.they.may.already.be.back.in = mungkin sudah kembali di jurnal Anda. muat ulang untuk memeriksa.
 
 journal.window.entities.message.they.may.already.be.erased.reload = mungkin sudah dihapus permanen. muat ulang untuk memeriksa.
 
 journal.window.entities.message.they.may.already.be.in.the = mungkin sudah ada di tong sampah. muat ulang untuk memeriksa.
 
-journal.window.entities.message.they.re.back.in.your.journal = sudah kembali ke jurnal Anda.
+journal.window.entities.message.they.re.back.in.your.journal = sudah kembali di jurnal Anda.
 
 journal.window.entities.message.they.re.still.in.the.trash = masih ada di tong sampah. Anda dapat mencoba lagi dari sana.
 
@@ -1529,7 +1529,7 @@ journal.window.entities.response.candidate.status.accept = tidak dapat menerima 
 
 journal.window.entities.response.candidate.status.dismiss = tidak dapat mengabaikan kandidat dengan status{ $slot1 }{ $status }
 
-journal.window.entities.response.candidate.status.preview = tidak dapat melihat pratinjau kandidat dengan status{ $slot1 }{ $status }
+journal.window.entities.response.candidate.status.preview = tidak dapat mempratinjau kandidat dengan status{ $slot1 }{ $status }
 
 journal.window.entities.response.delete.refusal.ambiguities.unreadable = item ambiguitas jurnal Anda tidak dapat dibaca
 
@@ -1683,7 +1683,7 @@ journal.window.entities.response.detail.limit.bounded.two.hundred = batas harus 
 
 journal.window.entities.response.detail.limit.is.required = batas wajib diisi
 
-journal.window.entities.response.detail.limit.must.be.an.integer = batas harus berupa bilangan bulat
+journal.window.entities.response.detail.limit.must.be.an.integer = limit harus berupa bilangan bulat
 
 journal.window.entities.response.detail.member.ids.is.required = { $slot1 } wajib diisi
 
@@ -1701,7 +1701,7 @@ journal.window.entities.response.detail.merge.commit.failed = commit penggabunga
 
 journal.window.entities.response.detail.merge.preview.failed = pratinjau penggabungan gagal
 
-journal.window.entities.response.detail.missing.name.key = { $slot1 } tidak ada
+journal.window.entities.response.detail.missing.name.key = Tidak ada { $slot1 }
 
 journal.window.entities.response.detail.name.is.required = nama wajib diisi
 
@@ -1889,7 +1889,7 @@ journal.window.entities.tidy.id.count = { $entities_quantity ->
 
 journal.window.entities.title.couldn.t.erase.those = tidak dapat menghapus permanen entitas itu
 
-journal.window.entities.title.couldn.t.move.that.to.the = tidak dapat memindahkan itu ke tong sampah
+journal.window.entities.title.couldn.t.move.that.to.the = tidak dapat memindahkannya ke tong sampah
 
 journal.window.entities.title.couldn.t.move.those.to.the = tidak dapat memindahkan entitas itu ke tong sampah
 
@@ -1901,7 +1901,7 @@ journal.window.entities.title.erase.this.entity.now = hapus permanen entitas ini
 
 journal.window.entities.title.moved.to.the.trash = dipindahkan ke tong sampah
 
-journal.window.entities.title.your.journal.didn.t.answer = jurnal Anda tidak merespons
+journal.window.entities.title.your.journal.didn.t.answer = jurnal Anda tidak menjawab
 
 journal.window.entities.tooltip.add.to.facet = Tambahkan ke faset
 
@@ -2193,7 +2193,7 @@ journal.window.entities.window.state.text.loading.this.entity = memuat entitas i
 
 journal.window.entities.window.state.text.next.page = halaman berikutnya
 
-journal.window.entities.window.state.text.not.set = belum diatur
+journal.window.entities.window.state.text.not.set = tidak diatur
 
 journal.window.entities.window.state.text.previous.page = halaman sebelumnya
 
@@ -2203,7 +2203,7 @@ journal.window.entities.window.state.text.try.again = coba lagi.
 
 journal.window.network.accessible.label.your.journal.not.set.up.yet = jurnal Anda, belum disiapkan
 
-journal.window.network.accessible.label.your.journal.s.mark.unavailable.right = tanda jurnal Anda, sedang tidak tersedia
+journal.window.network.accessible.label.your.journal.s.mark.unavailable.right = tanda jurnal Anda, tidak tersedia saat ini
 
 journal.window.network.accessible.name.close = tutup
 
@@ -2249,7 +2249,7 @@ journal.window.network.check.pairing.cta = periksa pemasangan
 
 journal.window.network.client.last.added.at = terakhir menambahkan data { $timestamp }
 
-journal.window.network.computer.linux.note = di Linux, Anda juga dapat menyimpan tautan sebagai { $filename } lalu menjalankan:
+journal.window.network.computer.linux.note = di linux, Anda juga dapat menyimpan tautan sebagai { $filename } lalu menjalankan:
 
 journal.window.network.computer.step.one = kirim tautan pemasangan di bawah ke komputer itu dan buka di sana
 
@@ -2364,9 +2364,9 @@ journal.window.network.device.security.body = aplikasi solstone di { $device } m
 journal.window.network.device.security.body.no.version = aplikasi solstone di { $device } belum memiliki perbaikan keamanan. perbarui ke { $fixed_in } atau lebih baru.
 
 journal.window.network.device.security.recovery = { $kind ->
-        [mac] perbarui aplikasi solstone di Mac itu untuk menghilangkan pemberitahuan ini.
-        [iphone] perbarui aplikasi solstone di iPhone itu untuk menghilangkan pemberitahuan ini.
-        [ipad] perbarui aplikasi solstone di iPad itu untuk menghilangkan pemberitahuan ini.
+        [mac] perbarui aplikasi solstone di mac itu untuk menghilangkan pemberitahuan ini.
+        [iphone] perbarui aplikasi solstone di iphone itu untuk menghilangkan pemberitahuan ini.
+        [ipad] perbarui aplikasi solstone di ipad itu untuk menghilangkan pemberitahuan ini.
         [phone] perbarui aplikasi solstone di ponsel itu untuk menghilangkan pemberitahuan ini.
         [tablet] perbarui aplikasi solstone di tablet itu untuk menghilangkan pemberitahuan ini.
         [computer] perbarui aplikasi solstone di komputer itu untuk menghilangkan pemberitahuan ini.
@@ -2534,11 +2534,11 @@ journal.window.network.local.network.close.cta = tutup untuk perangkat di jaring
 
 journal.window.network.local.network.failed = tidak dapat mengubah apakah jurnal Anda terbuka untuk perangkat di jaringan Anda. coba lagi.
 
-journal.window.network.local.network.firewall.blocked = Windows memblokir perangkat di jaringan Anda agar tidak dapat terhubung ke jurnal Anda.
+journal.window.network.local.network.firewall.blocked = windows memblokir perangkat di jaringan Anda agar tidak dapat terhubung ke jurnal Anda.
 
-journal.window.network.local.network.firewall.blocked.note = Windows memiliki aturan Block masuk untuk journal, yang dapat tersisa setelah memilih Batal. administrator perlu membuka { $windowsRules } dan menghapus aturan Block untuk { $executable } milik jurnal ini, lalu mengizinkan journal melewati firewall. setelah itu, muat ulang tampilan ini.
+journal.window.network.local.network.firewall.blocked.note = windows memiliki aturan Block masuk untuk journal, yang dapat tersisa setelah memilih Batal. administrator perlu membuka { $windowsRules } dan menghapus aturan Block untuk { $executable } milik jurnal ini, lalu mengizinkan journal melewati firewall. setelah itu, muat ulang tampilan ini.
 
-journal.window.network.local.network.firewall.note = jika Windows tidak bertanya dan perangkat tetap tidak dapat terhubung ke jurnal Anda, pilihan sebelumnya di Windows mungkin memblokir journal. administrator dapat mengizinkannya di { $windowsSecurity }, pada bagian { $windowsPath }.
+journal.window.network.local.network.firewall.note = jika windows tidak bertanya dan perangkat tetap tidak dapat terhubung ke jurnal Anda, pilihan sebelumnya di windows mungkin memblokir journal. administrator dapat mengizinkannya di { $windowsSecurity }, pada bagian { $windowsPath }.
 
 journal.window.network.local.network.not.reachable = perangkat tidak dapat terhubung ke jurnal Anda saat ini.
 
@@ -2558,7 +2558,7 @@ journal.window.network.local.network.this.pc = tertutup untuk perangkat di jarin
 
 journal.window.network.local.network.this.pc.note = aplikasi solstone di komputer ini tetap dapat dipasangkan dari "pasangkan perangkat", begitu pula perangkat lain setelah jaringan pribadi Anda aktif. untuk memasangkan ponsel atau komputer lain melalui jaringan Anda sendiri, buka akses jurnal Anda ke perangkat tersebut.
 
-journal.window.network.local.network.windows.asks.note = Windows kemudian mungkin bertanya apakah journal dapat menggunakan jaringan, dan pada akun standar administrator harus mengizinkannya.
+journal.window.network.local.network.windows.asks.note = windows kemudian mungkin bertanya apakah journal dapat menggunakan jaringan, dan pada akun standar administrator harus mengizinkannya.
 
 journal.window.network.modal.title = pasangkan perangkat
 
@@ -2802,11 +2802,11 @@ journal.window.network.success.remove.label = lepaskan pemasangan perangkat ini
 
 journal.window.network.success.removed = pemasangan dilepaskan. perangkat tidak dapat terhubung ke jurnal Anda sampai dipasangkan lagi.
 
-journal.window.network.success.verify.note = di perangkat itu, periksa apakah tanda yang ditampilkan sama, lalu tanggapi di sana. bukan Anda yang memasangkannya?
+journal.window.network.success.verify.note = di perangkat itu, pastikan tanda yang sama ditampilkan, lalu jawab di sana. bukan Anda yang memasangkannya?
 
-journal.window.network.success.verify.note.anywhere = di perangkat itu, periksa apakah tanda yang ditampilkan sama, lalu tanggapi di sana. perangkat itu dapat terhubung ke jurnal Anda dari mana saja. bukan Anda yang memasangkannya?
+journal.window.network.success.verify.note.anywhere = di perangkat itu, pastikan tanda yang sama ditampilkan, lalu jawab di sana. perangkat itu dapat terhubung ke jurnal Anda dari mana saja. bukan Anda yang memasangkannya?
 
-journal.window.network.success.verify.note.this.computer = jika aplikasi solstone bertanya, periksa apakah tanda yang ditampilkan sama, lalu tanggapi di sana. bukan Anda yang memasangkannya?
+journal.window.network.success.verify.note.this.computer = jika aplikasi solstone bertanya, pastikan tanda yang sama ditampilkan, lalu jawab di sana. bukan Anda yang memasangkannya?
 
 journal.window.network.text.loading.network = memuat jaringan…
 
@@ -3148,11 +3148,11 @@ journal.window.stored.body.summary.strava.conversion.waiting = sebagian olahraga
 
 journal.window.stored.body.summary.strava.facet.chosen = Anda memilih faset { $facet } untuk impor ini.
 
-journal.window.stored.body.summary.strava.facet.chosen.none = Anda memilih tanpa faset untuk impor ini: olahraga tanpa faset tidak tercantum di tampilan aktivitas, tidak ada orang atau hal yang diambil darinya, dan agen yang dibatasi ke beberapa faset tidak akan melihatnya. pencarian dan tampilan tubuh tetap menampilkannya.
+journal.window.stored.body.summary.strava.facet.chosen.none = Anda memilih tanpa faset untuk impor ini: olahraga tanpa faset tidak tercantum di tampilan aktivitas, tidak ada orang atau hal yang diambil darinya, dan agen yang dibatasi ke beberapa faset tidak akan melihatnya. pencarian dan tampilan data tubuh tetap menampilkannya.
 
 journal.window.stored.body.summary.strava.facet.default = olahraga baru dikelompokkan di faset { $facet }, yang Anda pilih untuk impor Strava.
 
-journal.window.stored.body.summary.strava.facet.unset = olahraga baru tidak memiliki faset, karena tidak ada yang dipilih untuk impor ini dan tidak ada yang diatur untuk impor Strava, atau yang diatur sedang dijeda atau sudah hilang: olahraga tanpa faset tidak tercantum di tampilan aktivitas, tidak ada orang atau hal yang diambil darinya, dan agen yang dibatasi ke beberapa faset tidak akan melihatnya. pencarian dan tampilan tubuh tetap menampilkannya.
+journal.window.stored.body.summary.strava.facet.unset = olahraga baru tidak memiliki faset, karena tidak ada yang dipilih untuk impor ini dan tidak ada yang diatur untuk impor Strava, atau yang diatur sedang dijeda atau sudah hilang: olahraga tanpa faset tidak tercantum di tampilan aktivitas, tidak ada orang atau hal yang diambil darinya, dan agen yang dibatasi ke beberapa faset tidak akan melihatnya. pencarian dan tampilan data tubuh tetap menampilkannya.
 
 journal.window.stored.body.summary.strava.filed = { $quantity ->
        *[other] { $count } olahraga kini dikelompokkan di { $facet }.
@@ -3334,7 +3334,7 @@ journal.window.stored.event.all.day.multi = { $quantity ->
 
 journal.window.stored.event.all.day.single = **{ $date }** (seharian)
 
-journal.window.stored.event.preview.all.day = seharian
+journal.window.stored.event.preview.all.day = sepanjang hari
 
 journal.window.stored.event.preview.days = { $quantity ->
        *[other] { $days } hari
@@ -3527,7 +3527,7 @@ journal.window.system.health.backlog.age.minute = { $quantity ->
 
 journal.window.system.health.backlog.day.a.chatgpt.usage.limit.was.reached.check.usage.and.app.limits.in.chatgpt = batas penggunaan ChatGPT tercapai. periksa penggunaan dan batas aplikasi di Pengaturan ChatGPT
 
-journal.window.system.health.backlog.day.a.processing.step.keeps.failing.try.again = langkah pemrosesan terus gagal. coba lagi
+journal.window.system.health.backlog.day.a.processing.step.keeps.failing.try.again = ada langkah pemrosesan yang terus gagal. coba lagi
 
 journal.window.system.health.backlog.day.a.setting.s.missing.check.your.journal.s.setup = ada pengaturan yang kurang. periksa penyiapan jurnal Anda
 
