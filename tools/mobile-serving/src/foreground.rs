@@ -6678,6 +6678,13 @@ mod processing_proofs {
             .remove("last_offload")
             .expect("the run saves how it ended");
         assert!(saved["time"].take().is_i64());
+        // The error itself, which names no file.
+        let error = saved.as_object_mut().unwrap().remove("error_text");
+        let shown = error.as_ref().and_then(Value::as_str);
+        assert!(
+            shown.is_some_and(|text| !text.is_empty() && !text.contains('/')),
+            "{error:?}"
+        );
         assert_eq!(
             saved,
             json!({
