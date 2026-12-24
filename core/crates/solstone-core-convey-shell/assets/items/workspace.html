@@ -2,17 +2,7 @@
 <script src="/static/vendor/marked/marked.min.js"></script>
 <script src="/static/vendor/dompurify/dompurify.min.js"></script>
 <style>
-  .items-page {
-    max-width: 1180px;
-    width: calc(100% - 32px);
-    margin: 16px auto;
-    padding: 24px 20px 40px;
-    color: var(--ink);
-    background: var(--panel);
-    border-radius: var(--radius, 14px);
-    box-sizing: border-box;
-    container-type: inline-size;
-  }
+  .items-page { container-type: inline-size; }
   .items-page *, .items-page *::before, .items-page *::after { box-sizing: border-box; }
   .items-head {
     display: flex;
@@ -29,14 +19,6 @@
     grid-template-columns: minmax(0, 1fr) auto;
     align-items: center;
     column-gap: 12px;
-  }
-  .items-title {
-    font-family: var(--font-display);
-    font-weight: var(--weight-display, 700);
-    font-size: 1.65rem;
-    line-height: 1.15;
-    margin: 0 0 4px;
-    color: var(--ink);
   }
   .items-lede {
     grid-column: 1 / -1;
@@ -634,7 +616,6 @@
     .items-tab-count { font-size: 0.75rem; padding: 1px 5px; }
   }
   @media (max-width: 820px) {
-    .items-page { margin: 8px auto; width: calc(100% - 16px); padding: 18px 14px 32px; }
     .items-split { grid-template-columns: 1fr; }
     .items-list-col { position: static; max-height: none; overflow-y: visible; padding-right: 0; }
     .items-split[data-has-selection="false"] .items-reader { display: none; }
@@ -654,5 +635,5 @@
     .items-gallery { grid-template-columns: repeat(auto-fill, minmax(145px, 1fr)); gap: 10px; }
   }
 </style>
-<main id="items-root" class="items-page" tabindex="-1" data-arrival-focus="main"></main>
+<main id="items-root" class="page-frame items-page" tabindex="-1" data-arrival-focus="main"></main>
 <script src="/app/items/static/items.js"></script>

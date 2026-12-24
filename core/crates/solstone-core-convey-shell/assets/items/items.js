@@ -571,7 +571,7 @@
 
     const head = el(doc, 'header', 'items-head');
     const copy = el(doc, 'div', 'items-head-copy');
-    copy.appendChild(el(doc, 'h1', 'items-title', t('journal.window.items.title')));
+    copy.appendChild(el(doc, 'h1', 'page-title', t('journal.window.items.title')));
     if (model.payload) {
       // Shown only where the view is narrow; the stylesheet decides.
       const on = model.state.scope !== 'all' || Boolean(model.state.q);

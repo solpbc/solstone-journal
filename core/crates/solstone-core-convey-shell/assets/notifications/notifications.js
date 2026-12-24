@@ -466,7 +466,7 @@
         ? text('journal.window.notifications.filter.unread', [['count', unreadCount]])
         : text('journal.window.notifications.unread');
       const busyAttr = batchBusy ? ' disabled aria-busy="true"' : '';
-      let html = '<h1>' + esc(text('journal.window.notifications.page.title')) + '</h1>'
+      let html = '<h1 class="page-title">' + esc(text('journal.window.notifications.page.title')) + '</h1>'
         + '<p class="notices-lede">' + esc(text('journal.window.notifications.page.lede')) + '</p>'
         + '<div class="notices-toolbar">'
         + '<div class="notices-filters">'

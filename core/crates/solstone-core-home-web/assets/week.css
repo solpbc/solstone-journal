@@ -19,7 +19,8 @@
 .week-header {
   margin-bottom: 0.5rem;
 }
-.week-title {
+/* Inside a notice the week is a part of the page, not the page itself. */
+h2.week-title {
   margin: 0 0 0.5rem;
   font-size: 1.75rem;
   font-weight: 600;

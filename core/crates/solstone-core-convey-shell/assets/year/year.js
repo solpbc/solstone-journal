@@ -267,7 +267,7 @@
 
   function drawHead(doc, root, payload, state, opts) {
     const head = el(doc, 'header', 'year-head');
-    const title = el(doc, 'h1', 'year-title', payload.year);
+    const title = el(doc, 'h1', 'page-title year-title', payload.year);
     head.appendChild(title);
 
     const years = payload.years || [];
@@ -594,7 +594,7 @@
     const shown = { year: payload.year, view: state.view, layer: state.layer };
     const years = payload.years || [];
     if (years.length === 0) {
-      root.appendChild(el(doc, 'h1', 'year-title', COPY.title));
+      root.appendChild(el(doc, 'h1', 'page-title year-title', COPY.title));
       const box = el(doc, 'div', 'year-state year-empty');
       box.appendChild(el(doc, 'p', 'year-empty-heading', COPY.empty));
       box.appendChild(el(doc, 'p', null, COPY.emptyDetail));
