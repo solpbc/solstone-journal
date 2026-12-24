@@ -20,8 +20,6 @@ use sha2::{Digest, Sha256};
 use crate::JournalRoot;
 
 mod activity_carrier;
-mod stage_creation;
-pub use stage_creation::MediaStageCreation;
 mod stage_retirement;
 #[cfg(target_os = "android")]
 pub(crate) use activity_carrier::android_process_name;
@@ -462,9 +460,54 @@ impl MediaStage {
         parent: Arc<MediaDirectory>,
         activity: StageLease,
     ) -> Result<Self, OwnedMediaFailure<Option<Self>>> {
-        let mut creation = MediaStageCreation::with_lease(parent, activity);
-        creation.create();
-        creation.into_result()
+        let mut stage = None;
+        match Self::create_into(&mut stage, parent, activity) {
+            Ok(()) => stage.ok_or_else(|| OwnedMediaFailure {
+                error: changed(),
+                owned: None,
+            }),
+            Err(error) => Err(OwnedMediaFailure {
+                error,
+                owned: stage,
+            }),
+        }
+    }
+
+    /// `created` holds the stage from just before its folder is made.
+    fn create_into(
+        created: &mut Option<Self>,
+        parent: Arc<MediaDirectory>,
+        activity: StageLease,
+    ) -> io::Result<()> {
+        platform::supported_mutation()?;
+        if !Arc::ptr_eq(parent.inner.journal_root(), activity.journal_root()) {
+            return Err(invalid("stage belongs to another activity root"));
+        }
+        activity
+            .revalidate()
+            .map_err(crate::activity::ActivityAdmissionError::into_io)?;
+        parent.revalidate()?;
+        let mut random = [0u8; 16];
+        getrandom::fill(&mut random).map_err(|error| io::Error::other(error.to_string()))?;
+        let stage = created.insert(Self {
+            parent,
+            activity,
+            name: OsString::from(format!(".tmp-offload-{:032x}", u128::from_le_bytes(random))),
+            directory: None,
+            leaf: None,
+            removed: false,
+            published: false,
+            #[cfg(windows)]
+            payload_delete_pending: None,
+            #[cfg(windows)]
+            directory_delete_pending: false,
+        });
+        stage.revalidate_activity()?;
+        let inner = platform::create_directory(&stage.parent.inner, &stage.name)?;
+        stage.directory = Some(Arc::new(MediaDirectory { inner }));
+        step(MediaPrimitive::StageCreated)?;
+        stage.directory.as_ref().ok_or_else(changed)?.revalidate()?;
+        stage.revalidate_activity()
     }
 
     pub fn diagnostic_path(&self) -> PathBuf {
