@@ -463,6 +463,11 @@ test('behind the PIN no change leaves the page, by any way, and nothing asks for
   page.lock();
   for (const [name, send] of Object.entries(way)) assert.strictEqual(await outcome(send), 'not_sent', name);
   assert.deepStrictEqual([page.journal.writes, page.stopped], [0, []]);
+  // Only entering the PIN goes. The settings that change it are changes like any other.
+  for (const leaf of ['set', 'change', 'disable', 'timeout', 'verify/more', '']) {
+    assert.strictEqual(await outcome(() => page.window.fetch(`/api/dashboard-lock/${leaf}`, { method: 'POST', body: '{"value":"pin"}' })), 'not_sent', leaf);
+  }
+  assert.strictEqual(page.journal.writes, 0);
   // Unlocking goes, and so does what is left of an upload.
   assert.strictEqual(await outcome(() => page.window.fetch('/api/dashboard-lock/verify', { method: 'POST', body: '{"value":"pin"}' })), 'sent');
   assert.strictEqual(await outcome(() => page.window.apiJson(ITEM, { method: 'PUT', body: '{"value":"piece"}', resumes: true })), 'sent');

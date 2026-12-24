@@ -735,7 +735,7 @@
     const lost = window.appEvents?.linkLost();
     if (!lost && !window.solDashboardLock?.pinNeeded) return null;
     const target = new URL(url, window.location.href);
-    if (target.origin !== window.location.origin || target.pathname.startsWith('/api/dashboard-lock')) return null;
+    if (target.origin !== window.location.origin || target.pathname === '/api/dashboard-lock/verify') return null;
     if (lost) window.solMoves.changeStopped();
     const error = new ApiError({
       status: 0,
