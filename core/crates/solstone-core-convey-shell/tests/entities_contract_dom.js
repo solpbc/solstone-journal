@@ -2099,7 +2099,10 @@ module.exports = async function entitiesContractCases(manifestDir) {
         return body;
       }
       if (u.pathname === '/app/entities/api/journal/entity/p3/observations') {
-        return observationsPayload();
+        const all = observationsPayload();
+        const facet = u.searchParams.get('facet');
+        if (facet) all.items = all.items.flatMap(({ copies, ...row }) => copies?.map((one) => ({ ...row, ...one })) || row).filter((one) => one.facet === facet);
+        return all;
       }
       if (opts?.method === 'PATCH' || opts?.method === 'POST') {
         if (failUrls.has(`${opts.method} ${u.pathname}`)) return undefined;

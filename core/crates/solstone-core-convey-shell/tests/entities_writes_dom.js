@@ -1927,16 +1927,19 @@ module.exports = async function entitiesWritesCases(manifestDir) {
     assert.ok(!editor(q), 'nothing typed late');
   });
 
-  // The journal's own fold: the first copy that shows names the row.
+  // The journal's own fold: the first copy that shows names the row. Asked for
+  // one facet, it answers with the copy there.
   const folded = (...facets) => (j) => {
     j.notes = facets.map((facet, i) => ({ id: i + 1, facet, entity: 'p1', content: 'runs planning' }));
     j.entities.get('p1').facets = facets.map((facet) => j.facetOf(facet));
-    j.get[`${ONE}/p1/observations`] = () => {
+    const [notesAt, inFacet] = j.reads.find(([address]) => address.test(`${ONE}/p1/observations`));
+    j.reads.unshift([notesAt, (id, query) => {
+      if (query.get('facet')) return inFacet(id, query);
       const all = j.notes.map((one) => ({ ...one, facet_title: one.facet, facet_color: '#2f6fdd', source_day: '20261101', edited: false }));
       const live = all.filter((one) => !one.hidden);
       const items = live.slice(0, 1).map((one) => ({ ...one, copies: live.map(({ id, facet, facet_title }) => ({ id, facet, facet_title })) }));
       return { total: items.length, all_count: items.length, offset: 0, limit: 200, has_more: false, items, hidden_items: all.filter((one) => one.hidden), hidden_count: all.length - live.length };
-    };
+    }]);
   };
   const keepPanel = (p) => noteRow(p)?.querySelector('.note-move-panel');
   const shownIn = (p) => p.j.notes.filter((one) => !one.hidden).map((one) => one.facet);
@@ -1958,6 +1961,131 @@ module.exports = async function entitiesWritesCases(manifestDir) {
     await settle();
     assert.ok(!keepPanel(p));
     assert.deepStrictEqual([shownIn(p), lastNotice(p)], [['home', 'garden'], 'no: missing_required_field']);
+  });
+
+  // `at` makes the first press's change, whose reply was lost, at one point of the
+  // second press, which keeps the note in the other facet.
+  const keepIn = (p, facet) => {
+    if (!keepPanel(p)) noteDo(p, 'keep');
+    const select = keepPanel(p).querySelector('select');
+    select.value = facet;
+    select.onchange();
+    keepPanel(p).querySelector('.btn-primary').click();
+  };
+  const hides = (p) => p.j.sent.filter((line) => /\/hide\b/.test(line)).map((line) => line.split('/')[4]);
+  const lostKeep = async (p, facet) => {
+    p.j.next = { late: true, reply: noAnswer };
+    keepIn(p, facet);
+    await settle();
+    for (let i = 0; i < 12 && keepPanel(p).querySelector('.error-message').hidden; i += 1) await pass(p, 60000);
+    p.j.next = null;
+    assert.strictEqual(keepPanel(p).querySelector('.error-message').textContent, unconfirmed(p));
+  };
+  for (const [when, at] of Object.entries({
+    'before the second press': (p, land) => land(),
+    'between its read and its request': (p, land) => {
+      // The journal has read both by then, and both still show.
+      const [notesAt, read] = p.j.reads[0];
+      let left = 2;
+      p.j.reads.unshift([notesAt, (id, query) => {
+        const answer = structuredClone(read(id, query));
+        if (query.get('facet') && (left -= 1) === 0) land();
+        return answer;
+      }]);
+    },
+    'after its request': () => {},
+  })) {
+    await test(`keeping a note in one facet, unconfirmed, then in another, and the first lands ${when}: it stays in the first`, async () => {
+      const p = await open('/app/entities/#p1', folded('home', 'work'));
+      await lostKeep(p, 'home');
+      const land = () => p.j.late.splice(0).forEach((commit) => commit());
+      at(p, land);
+      keepIn(p, 'work');
+      await settle();
+      land();
+      assert.deepStrictEqual([shownIn(p), hides(p)], [['home'], ['work']]);
+      // What the row offers is what there is, as soon as a read shows it.
+      if (keepPanel(p)) keepIn(p, 'work');
+      await pass(p, 1000);
+      assert.deepStrictEqual([shownIn(p), hides(p), Boolean(keepPanel(p)), Boolean(noteRow(p))], [['home'], ['work'], false, true]);
+      assert.strictEqual(noteRow(p).dataset.foldedCopies, undefined);
+    });
+  }
+
+  await test('keeping a note in one facet, unconfirmed: another isn\'t kept meanwhile, and the same one is, once', async () => {
+    const p = await open('/app/entities/#p1', folded('home', 'work'));
+    await lostKeep(p, 'home');
+    keepIn(p, 'work');
+    await settle();
+    assert.deepStrictEqual([hides(p), keepPanel(p).querySelector('.error-message').textContent], [['work'], unconfirmed(p)]);
+    keepIn(p, 'home');
+    await settle();
+    assert.deepStrictEqual([shownIn(p), hides(p), Boolean(keepPanel(p))], [['home'], ['work', 'work'], false]);
+  });
+
+  await test('keeping a note in one facet while keeping it in another is still out, also from a view that went: it stays in the first', async () => {
+    for (const between of [() => {}, async (p) => {
+      await goTo(p, '/app/entities/#p2');
+      await goTo(p, '/app/entities/#p1');
+    }]) {
+      const p = await open('/app/entities/#p1', folded('home', 'work'));
+      noteDo(p, 'keep');
+      const call = await pressed(p, () => keepIn(p, 'home'));
+      await between(p);
+      noteDo(p, 'keep');
+      keepIn(p, 'work');
+      await settle();
+      await answered(p, call);
+      assert.deepStrictEqual([shownIn(p), hides(p)], [['home'], ['work']]);
+    }
+  });
+
+  await test('keeping a note in one facet on a slow save, and the panel opened again meanwhile: it closes too', async () => {
+    const p = await open('/app/entities/#p1', folded('home', 'work'));
+    noteDo(p, 'keep');
+    const call = await pressed(p, () => keepIn(p, 'home'));
+    keepPanel(p).querySelectorAll('button').at(-1).click();
+    assert.ok(!keepPanel(p));
+    noteDo(p, 'keep');
+    await answered(p, call);
+    assert.deepStrictEqual([shownIn(p), Boolean(keepPanel(p)), Boolean(noteRow(p))], [['home'], false, true]);
+    assert.ok(!noteRow(p).querySelector('[data-note-action="keep"]'));
+  });
+
+  await test('keeping a note in one facet, saved while the read before another is on its way: it stays in the first', async () => {
+    const p = await open('/app/entities/#p1', folded('home', 'work'));
+    noteDo(p, 'keep');
+    const call = await pressed(p, () => keepIn(p, 'home'));
+    noteDo(p, 'keep');
+    const read = [];
+    p.holds.push((one) => one.method === 'GET' && one.url.includes('/observations?') && one.url.includes('facet=') && read.push([one, p.j.answers(one.url, { method: 'GET' })]));
+    keepIn(p, 'work');
+    await settle();
+    p.holds.length = 0;
+    assert.strictEqual(read.length, 2);
+    await answered(p, call);
+    read.forEach(([one, answer]) => one.answer(answer));
+    await settle();
+    assert.deepStrictEqual([shownIn(p), hides(p)], [['home'], ['work']]);
+  });
+
+  await test('keeping a note in one facet, hidden there meanwhile: nothing goes, and the row shows what is left', async () => {
+    const p = await open('/app/entities/#p1', folded('home', 'work', 'garden'));
+    noteDo(p, 'keep');
+    p.j.notes[0].hidden = true;
+    keepIn(p, 'home');
+    await settle();
+    assert.deepStrictEqual([shownIn(p), hides(p), Boolean(keepPanel(p)), lastNotice(p)], [['work', 'garden'], [], false, notSent(p)]);
+    assert.strictEqual(noteRow(p).dataset.foldedCopies, '2');
+  });
+
+  await test('keeping a note in one facet, one of the others hidden meanwhile: only the one that shows is hidden', async () => {
+    const p = await open('/app/entities/#p1', folded('home', 'garden', 'work'));
+    noteDo(p, 'keep');
+    p.j.notes[1].hidden = true;
+    keepIn(p, 'home');
+    await settle();
+    assert.deepStrictEqual([shownIn(p), hides(p), Boolean(keepPanel(p))], [['home'], ['work'], false]);
   });
 
   await test('attaching on a facet\'s page: what is typed while it is out goes on as the description', async () => {
