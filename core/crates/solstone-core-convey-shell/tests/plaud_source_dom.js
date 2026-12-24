@@ -807,6 +807,168 @@ module.exports = async function plaudSourceCases(manifestDir) {
     secret: 'code=c',
   });
 
+  // The app gets ready, and brings the address back, each when the case says so.
+  const inSteps = async () => {
+    const step = () => {
+      let go = null;
+      const wait = new Promise((resolve) => { go = resolve; });
+      return { wait, go };
+    };
+    const steps = { 'auth.prepare': step(), 'auth.authorize': step() };
+    const h = await plaudPage(manifestDir, NOTHING, {
+      journalHost: { ...nativeHost, async send(msg) { if (steps[msg.type]) await steps[msg.type].wait; return nativeHost.send(msg); } },
+    });
+    const kept = [];
+    const { setItem } = h.win.sessionStorage;
+    h.win.sessionStorage.setItem = (key, value) => { kept.push(value); setItem(key, value); };
+    h.getReady = async () => { steps['auth.prepare'].go(); await h.settle(); };
+    h.comeBack = async () => { steps['auth.authorize'].go(); await h.settle(); };
+    h.finishes = () => h.sent.filter((call) => call.url.endsWith('/finish')).map((call) => call.body.callback_url);
+    h.nowhere = () => assert.ok(!JSON.stringify([kept, h.notices, h.win.location.href, h.root.textContent,
+      h.root.querySelectorAll('input').map((input) => input.value)]).includes('code=c'));
+    act(h, 'sign-in').click();
+    await h.settle();
+    return h;
+  };
+  const APP_CALLBACK = 'http://127.0.0.1:49999/auth/callback?code=c&state=st-1';
+  const relock = async (h) => {
+    h.lock();
+    await h.settle();
+    h.unlock();
+    await h.settle();
+  };
+  const LOCKS = {
+    'a lock that stays': async (h, next) => { h.lock(); await h.settle(); await next(); h.unlock(); await h.settle(); },
+    'a lock that is over': async (h, next) => { await relock(h); await next(); },
+  };
+  for (const [lock, during] of Object.entries(LOCKS)) {
+    await test(`a sign-in in the app isn't started after ${lock}, until the owner presses again`, async () => {
+      const h = await inSteps();
+      await during(h, async () => {
+        await h.getReady();
+        assert.strictEqual(h.sent.length, 0);
+      });
+      assert.strictEqual(h.sent.length, 0);
+      assert.ok(h.root.textContent.includes(h.unsettled('not_sent')), h.root.textContent);
+      act(h, 'sign-in').click();
+      await h.settle();
+      assert.deepStrictEqual(h.sent.map((call) => call.url), [PLAUD_SIGNIN]);
+      h.dispose();
+    });
+
+    await test(`the address a sign-in in the app came back to goes after ${lock} only when the owner presses, and once`, async () => {
+      const h = await inSteps();
+      await h.getReady();
+      await during(h, async () => {
+        await h.comeBack();
+        assert.strictEqual(h.sent.length, 1);
+        h.nowhere();
+      });
+      await relock(h);
+      assert.strictEqual(h.sent.length, 1);
+      assert.ok(h.root.textContent.includes(h.unsettled('not_sent')), h.root.textContent);
+      h.nowhere();
+      act(h, 'paste-submit').click();
+      await h.settle();
+      assert.deepStrictEqual(h.finishes(), [APP_CALLBACK]);
+      assert.ok(signedIn(h), h.root.textContent);
+      h.nowhere();
+      h.dispose();
+    });
+  }
+
+  // There is no address to send.
+  const none = async (h) => {
+    const before = h.finishes().length;
+    h.mode = 'ok';
+    h.answers.push(true);
+    act(h, 'paste-submit').click();
+    await h.settle();
+    assert.strictEqual(h.finishes().length, before);
+    assert.ok(h.root.textContent.includes(h.t('journal.window.settings.plaud.signin.paste.empty')), h.root.textContent);
+    h.dispose();
+  };
+  await test('at a lock an address that couldn\'t be sent is held for the next press, and one that was sent is dropped', async () => {
+    for (const mode of ['unsent', 'never']) {
+      const h = await inSteps();
+      await h.getReady();
+      h.mode = mode;
+      await h.comeBack();
+      await h.advance(8000);
+      const field = () => h.root.querySelector('#plaudPasteUrlInput').value;
+      assert.strictEqual(field(), APP_CALLBACK);
+      await relock(h);
+      assert.strictEqual(field(), '');
+      if (mode === 'never') {
+        await none(h);
+        continue;
+      }
+      h.mode = 'ok';
+      act(h, 'paste-submit').click();
+      await h.settle();
+      assert.deepStrictEqual(h.finishes(), [APP_CALLBACK, APP_CALLBACK]);
+      assert.ok(signedIn(h), h.root.textContent);
+      h.dispose();
+    }
+  });
+
+  await test('an address that is held goes with its sign-in: sent, replaced, cancelled or left', async () => {
+    const held = async () => {
+      const h = await inSteps();
+      await h.getReady();
+      await relock(h);
+      await h.comeBack();
+      assert.ok(act(h, 'paste-submit'));
+      return h;
+    };
+    const sent = await held();
+    sent.mode = 'never';
+    act(sent, 'paste-submit').click();
+    await sent.advance(8000);
+    assert.deepStrictEqual(sent.finishes(), [APP_CALLBACK]);
+    sent.nowhere();
+    await none(sent);
+
+    const locked = await held();
+    locked.mode = 'slow';
+    act(locked, 'paste-submit').click();
+    await locked.settle();
+    await relock(locked);
+    assert.deepStrictEqual(locked.finishes(), [APP_CALLBACK]);
+    await none(locked);
+
+    const other = APP_CALLBACK.replace('code=c', 'code=other');
+    const replaced = await held();
+    paste(replaced, other);
+    await replaced.settle();
+    assert.deepStrictEqual(replaced.finishes(), [other]);
+    replaced.dispose();
+
+    const cancelled = await held();
+    act(cancelled, 'cancel-sign-in').click();
+    await cancelled.settle();
+    assert.ok(!waiting(cancelled));
+    cancelled.win.solstoneOAuthBroker = {
+      ...cancelled.win.solstoneOAuthBroker,
+      async run({ start, onPasteFallback, signal }) {
+        const { attemptId, authorizeUrl } = await start({ strategy: 'paste_url' });
+        return onPasteFallback({ attemptId, authorizeUrl, signal });
+      },
+    };
+    act(cancelled, 'sign-in').click();
+    await cancelled.settle();
+    assert.ok(waiting(cancelled));
+    await none(cancelled);
+
+    const left = await held();
+    left.dispose();
+    left.mount();
+    await left.settle();
+    left.nowhere();
+    assert.ok(waiting(left));
+    await none(left);
+  });
+
   await test('that address is gone with its sign-in', async () => {
     const h = await pasting();
     h.mode = 'never';
