@@ -761,12 +761,12 @@ const LEDGER: &[LedgerEntry] = &[
     ),
     entry!(
         "temporal_with_quoted_phrase",
-        MatchesReference,
+        Accepted,
         "\"release train\"",
         "\"release train\"",
-        Some("20260727"),
-        Some("20260802"),
-        "single quoted residual phrase is already canonical"
+        Some("20260726"),
+        Some("20260801"),
+        "single quoted residual phrase is already canonical; a week runs from Sunday to Saturday"
     ),
     entry!(
         "operator_after_quote",
