@@ -4644,6 +4644,44 @@ mod tests {
     }
 
     #[test]
+    fn talent_input_keeps_a_notes_original_and_says_when_its_metadata_is_unreadable() {
+        use solstone_core_format::agent_memory::{Origin, OriginKind, SourceKey};
+
+        let root = TempDir::new().unwrap();
+        let talents = segment(&root).join("talents");
+        fs::create_dir_all(&talents).unwrap();
+        let source_key = SourceKey::from_verified_id("source-a");
+        let origin = Origin {
+            kind: OriginKind::AgentMemory,
+            stream: format!("agent-memory-{}", source_key.component()),
+            source_key,
+            creation_label: "A".to_owned(),
+            created_at: "2026-07-31T09:00:00Z".parse().unwrap(),
+            segment: "090000_1".to_owned(),
+            key: None,
+        };
+        let original = solstone_core_format::content::ConsumedOriginal {
+            coordinate: origin.coordinate(DAY),
+            origin,
+        };
+        let sidecar = talents.join("activity.md.sources.json");
+        fs::write(talents.join("activity.md"), "Walked to the greenhouse.").unwrap();
+        fs::write(&sidecar, json!([original]).to_string()).unwrap();
+        let read =
+            || cluster_with_memory(root.path(), DAY, &sources(false, false, TalentSource::All));
+
+        let (transcript, _, memory) = read();
+        assert!(transcript.text.contains("Walked to the greenhouse."));
+        assert_eq!(memory.sources, [original]);
+        assert!(!memory.incomplete);
+
+        fs::write(&sidecar, "not-json").unwrap();
+        let (_, _, memory) = read();
+        assert!(memory.sources.is_empty());
+        assert!(memory.incomplete);
+    }
+
+    #[test]
     fn segment_talent_text_ignores_json_even_with_shape_sidecar() {
         let root = TempDir::new().unwrap();
         let segment = segment(&root);
@@ -4690,7 +4728,6 @@ mod tests {
             let projections = segment_talent_text(&segment, None).unwrap();
             let keys: Vec<&str> = projections.iter().map(|p| p.key.as_str()).collect();
             assert_eq!(keys, ["activity", "screen_text", "sense"]);
-            assert!(projections.iter().all(|p| p.source_suffix == ".md"));
             let sense = projections.iter().find(|p| p.key == "sense").unwrap();
             assert!(sense.text.contains("(role=attendee, source=transcript)"));
 

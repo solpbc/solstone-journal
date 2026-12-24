@@ -86,11 +86,7 @@ pub use projections::{
     render_raw_screen_text_for_locale,
 };
 pub use shape::{SHAPE_SIDECAR_BASENAME, parse_shape_name, resolve_content_shape};
-pub use talent_projections::{
-    ConsumedOriginal, TalentTextProjection, iter_talent_text_projections,
-    iter_talent_text_projections_for_locale, project_talent_markdown, project_talent_text,
-    talent_projection_map,
-};
+pub use talent_projections::{ConsumedOriginal, TalentTextProjection, project_talent_markdown};
 
 /// Private import provenance. This file is not a content input.
 pub const IMPORT_KIND_FILENAME: &str = "import_kind.json";

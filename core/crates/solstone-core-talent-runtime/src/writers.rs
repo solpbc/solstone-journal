@@ -796,7 +796,7 @@ mod tests {
     #[cfg(all(test, feature = "full-tests"))]
     use solstone_core_format::agent_memory::{Coordinate, Origin, OriginKind, SourceKey};
     #[cfg(all(test, feature = "full-tests"))]
-    use solstone_core_format::content::{ConsumedOriginal, iter_talent_text_projections};
+    use solstone_core_format::content::{ConsumedOriginal, project_talent_markdown};
     use solstone_core_journal_io::{MalformedPolicy, read_jsonl};
 
     use super::*;
@@ -1165,12 +1165,11 @@ mod tests {
 
         write_output_with_sources(
             talents.join("first.md"),
-            &format!("Body text claims {:?} was an original.", forged.coordinate),
+            &serde_json::to_string(std::slice::from_ref(&forged)).unwrap(),
             std::slice::from_ref(&original_a),
         )
         .unwrap();
-        let first_projections =
-            iter_talent_text_projections(&talents, "chronicle/20260102/talents", None).unwrap();
+        let first_projections = project_talent_markdown(&talents, None).unwrap();
         assert_eq!(first_projections.len(), 1);
         let first = first_projections
             .into_iter()
@@ -1186,7 +1185,7 @@ mod tests {
             &second_sources,
         )
         .unwrap();
-        let second = iter_talent_text_projections(&talents, "chronicle/20260102/talents", None)
+        let second = project_talent_markdown(&talents, None)
             .unwrap()
             .into_iter()
             .find(|projection| projection.stem == "second")
