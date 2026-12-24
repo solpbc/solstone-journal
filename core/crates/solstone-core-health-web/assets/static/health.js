@@ -3272,7 +3272,7 @@
           try {
             await readState();
           } catch (error) {
-            showIntegrityResult(null, window.JournalI18n.render('journal.window.health.integrity.action.failed'), true);
+            showIntegrityResult(null, window.SolWrites.unsettledText('not_sent'), true);
             return;
           }
         } while (String(listed()) !== String(named));
@@ -4911,7 +4911,11 @@
         action: { href: '#backup', label: window.JournalI18n.render('journal.window.health.label.view.backup.details') } };
     }
 
-    if (saved === null) return { key: 'HEALTH_GLANCE_WORK_UNAVAILABLE', vars: {} };
+    // So is work of a day, or set aside, that the journal couldn't read. A pass
+    // that only isn't finished is no such thing.
+    if (saved === null || saved?.work?.inventory?.unreadable?.length || saved?.work?.retry_errors?.length) {
+      return { key: 'HEALTH_GLANCE_WORK_UNAVAILABLE', vars: {} };
+    }
     // An answer can also say that it doesn't know. A new journal's answers do,
     // until its first pass, and that is no problem.
     if (saved && !saved.backlog?.not_yet) {
@@ -5040,7 +5044,9 @@
   }
 
   let healthInfoRead = false;
+  let infoAskedAt = null;
   function readInfo() {
+    infoAskedAt = Date.now();
     return readPart('brain', '/app/health/api/info', (info) => {
       healthInfoRead = true;
       state.localHost = info.hostname;
@@ -5056,6 +5062,14 @@
   // Since when thinking is being checked. The journal saying so once more is no
   // new check; a press is.
   let checkingSince = null;
+  // Nothing tells the page how a check ended, and the reply to a press still says
+  // what was known before it. So thinking is read again every ten seconds while
+  // it is being checked, and for half a minute after a press.
+  let checkAnsweredAt = null;
+  function followCheck() {
+    const pressed = checkAnsweredAt !== null && !isOld(checkAnsweredAt, 30000);
+    if ((pressed || reading('brain')?.state === 'checking') && isOld(infoAskedAt, 10000)) loadHealthInfo();
+  }
   drawnBy('brain', (brain) => {
     checkingSince = brain?.state === 'checking' ? checkingSince ?? Date.now() : null;
     if (!brain && !state.connected && !healthInfoRead) connectError = true;
@@ -5194,6 +5208,7 @@
       late: tell,
     });
     window.SolFocus.setBusy(button, false);
+    checkAnsweredAt = Date.now();
     tell(outcome);
   }
 
@@ -7880,7 +7895,9 @@
   // What is on the page gets old while it rests, too.
   const keepTime = () => {
     drawReadings();
-    if (!window.solContinuity.resting()) updateConnectionHealth();
+    if (window.solContinuity.resting()) return;
+    updateConnectionHealth();
+    followCheck();
   };
   let connectionHealthTimer = setInterval(keepTime, 5000);
 

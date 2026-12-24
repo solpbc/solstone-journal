@@ -6650,7 +6650,8 @@ const READABLE = {
     drawn: page => page.el('[data-storage-privacy-consent]').hidden,
   },
   'a check of thinking': {
-    route: '/app/health/api/brain/check', reply: { ok: true, brain: checkedBrain('second').brain },
+    // The check has only been asked for by then, so the reply says what was known before.
+    route: '/app/health/api/brain/check', reply: { ok: true, brain: checkedBrain('first').brain },
     before: { [INFO_READ]: checkedBrain('first') }, after: { [INFO_READ]: checkedBrain('second') },
     press: page => press(page, '#brainCheckBtn'),
     said: page => shownText(page, '[data-brain-check-note]'),
@@ -7161,6 +7162,61 @@ test('a check of thinking reads as one for thirty seconds, and then as unavailab
   page.answers[INFO_READ] = brainAs('ready', 'second');
   await page.back();
   assert.deepStrictEqual(headline(page), ['HEALTH_GLANCE_OK', false]);
+});
+
+test('how a check of thinking ended is read within thirty seconds, with nobody at the page', async () => {
+  const good = ['HEALTH_GLANCE_OK', false];
+  // Over soon after the page opened, or after a read that found one going on.
+  for (const opened of ['checking', 'ready']) {
+    const page = await openWell({ [INFO_READ]: brainAs(opened, 'first') });
+    if (opened === 'ready') {
+      page.answers[INFO_READ] = brainAs('checking', 'first');
+      await page.back();
+    }
+    assert.deepStrictEqual(headline(page), ['HEALTH_GLANCE_CHECKING', false], opened);
+    page.answers[INFO_READ] = brainAs('ready', 'second');
+    for (let at = 10; at <= 200; at += 10) {
+      await page.stay(10000);
+      const said = headline(page);
+      assert.ok(said[0] === good[0] || (at < 30 && said[0] === 'HEALTH_GLANCE_CHECKING'), `${opened}, ${at} s: ${said}`);
+    }
+  }
+
+  // Asked for by a press, whose reply says what was known before it.
+  const page = await openWell({ [INFO_READ]: brainAs('blocked', 'first') });
+  page.answers[CHECK_ROUTE] = { ok: true, brain: brainAs('blocked', 'first').brain };
+  await press(page, '#brainCheckBtn');
+  page.answers[INFO_READ] = brainAs('ready', 'second');
+  await page.stay(30000);
+  assert.deepStrictEqual([page.reading('brain').state, ...headline(page)], ['ready', ...good]);
+  // And then it is read no more often than before.
+  const asked = page.count(INFO_READ);
+  await page.stay(60000);
+  assert.ok(page.count(INFO_READ) <= asked + 1);
+
+  // One that takes longer is unavailable from the thirty seconds to its end.
+  const long = await openWell({ [INFO_READ]: brainAs('checking', 'first') });
+  await long.stay(60000);
+  assert.deepStrictEqual(headline(long), ['HEALTH_GLANCE_BRAIN_UNAVAILABLE', true]);
+  long.answers[INFO_READ] = brainAs('ready', 'second');
+  await long.stay(20000);
+  assert.deepStrictEqual(headline(long), good);
+});
+
+test('days or set-aside work the journal could not read never end in the good line, and an unfinished pass may', async () => {
+  const { inventory } = PAGE_READS[STATE_READ].work;
+  const unread = { ...inventory, complete: false, days_inspected: 3, days_total: 5 };
+  for (const [work, expected] of [
+    [{ inventory: { ...unread, unreadable: ['20260101: no', '20260102: no'] } }, ['HEALTH_GLANCE_WORK_UNAVAILABLE', true]],
+    [{ retry_errors: ['no'] }, ['HEALTH_GLANCE_WORK_UNAVAILABLE', true]],
+    [{ inventory: unread }, ['HEALTH_GLANCE_OK', false]],
+  ]) {
+    assert.deepStrictEqual(headline(await openWell({ [STATE_READ]: stateWith(workWith(work)) })), expected, JSON.stringify(work));
+  }
+  // What is known to be wrong still leads.
+  const text = 'search needs attention';
+  const page = await openWell({ [STATE_READ]: stateWith({ ...workWith({ retry_errors: ['no'] }), search_index: { state: 'failing', text } }) });
+  assert.strictEqual(page.el('#healthGlanceSentence').textContent, text);
 });
 
 // ========== The page is locked, and unlocked by the same owner ==========
@@ -7891,6 +7947,6 @@ test('recording every older missing original sends nothing when its list can\'t 
   const page = await openChange(change);
   page.answers[STATE_READ] = 500;
   await change.press(page);
-  assert.deepStrictEqual([page.count(change.route), change.said(page)], [0, word(page, 'journal.window.health.integrity.action.failed')]);
+  assert.deepStrictEqual([page.count(change.route), change.said(page)], [0, word(page, 'journal.window.shared.write.not.sent')]);
   assert.ok(page.free());
 });
