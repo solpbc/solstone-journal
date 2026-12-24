@@ -204,6 +204,11 @@
     get availability() { return hostState?.availability ?? null; },
     // The full page says how its view stands, as a promise of its state.
     describeView: fn => describeView(fn),
+    // An app that can restore access was asked before a refusal reaches the page
+    // (`restoreAccess`). When it couldn't, it has no link to the journal itself.
+    // So the page stays as it is and goes on asking. A load would be refused too,
+    // and take what is on the page with it.
+    get restoresAccess() { return Boolean(continuityHost()); },
     // A number for a request about to be sent, for `restoreAccess`.
     sending: () => ++requests,
     restoreAccess,
@@ -239,6 +244,7 @@
       window.dispatchEvent(new Event('sol-dashboard-policy'));
     }
     if (enabled && deviceActivity === null) cover();
+    if (enabled && !state.unlocked) needPin();
     render(); assess();
   }
   function deviceScreenLocked() {
@@ -250,6 +256,7 @@
     deviceActivity = null;
     supersede();
     if (!policy || policy.enabled || deviceEnabled) cover();
+    if (deviceEnabled) needPin();
     if (!policy) refresh();
     render(); assess();
   }
@@ -341,6 +348,7 @@
       clearTimeout(coldTimer);
       window.solDeferredDashboardEntry();
       delete window.solDeferredDashboardEntry;
+      window.solWatchCode(() => !!window.apiJson);
       const tag = document.querySelector('script[data-dashboard-boot]');
       const bootSrc = tag.dataset.dashboardBoot;
       const before = Array.from(document.querySelectorAll('script[data-dashboard-boot-before]'))
@@ -504,7 +512,7 @@
         // On the full page api.js has already asked a refused read once more.
         const reasked = again || (!options && window.recoverFromLoopbackRefusal);
         if (!reasked && await restoreAccess(sent)) return request(path, options, true);
-        if (!options) reloadForAccess();
+        if (!options && !continuityHost()) reloadForAccess();
       }
       const data = await response.json();
       // The phone's proxy answers for a journal it can't reach with a 502.
@@ -585,8 +593,9 @@
     window.dispatchEvent(new Event('sol-dashboard-lock-engaged'));
     needPin();
   }
-  // Nothing here may be seen until the PIN is entered: the page was locked, or
-  // its grant ran out. Said once each time, for this page's own code.
+  // Nothing here may be seen until the PIN is entered, or the device's own lock
+  // is opened: the page was locked, or its grant ran out. Said once each time,
+  // for this page's own code.
   function needPin() {
     if (pinNeeded || !covered()) return;
     pinNeeded = true;

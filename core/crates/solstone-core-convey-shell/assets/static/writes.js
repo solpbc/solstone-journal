@@ -3,7 +3,7 @@
 
 // What became of a change.
 //
-//     SolWrites.settle(ctx, { subject, intent, first, send, check, shown, refused, kind, repeatable, late })
+//     SolWrites.settle(ctx, { subject, intent, first, send, check, shown, refused, kind, repeatable, unasked, late })
 //
 // A change is sent once. Its reply can be lost after the journal has saved
 // it, and the journal can save it and then answer with an error, so a failed
@@ -29,6 +29,9 @@
 // is not. Every other change has a `kind`, a fixed word such as 'add'. A value
 // may have one too, and then it names that one setting and no other.
 //
+// `unasked` is for a change the page starts by itself. Where the owner would be
+// asked, it is `not_sent` instead, and no notice tells of it.
+//
 // The kind and the view's name are all that a reload or a lock leaves of a
 // change still open. Afterwards the first press of each change of that kind
 // asks: once for each setting, and for a setting with its own kind just once.
@@ -40,7 +43,8 @@
 // is answered. A `send` that reads by itself can't be stopped like that. Where
 // the read settles the question, `first` calls the function it is given with
 // the result, and nothing goes. If it throws, the change is `not_sent`, or
-// `denied`.
+// `denied`. It is given `{ asked }` too: true when the owner has just said to go on
+// although an earlier change is in doubt. A read can then show the earlier one.
 //
 // `check` reads the saved state and answers true when it shows this change.
 // Better, it answers with what it read and `shown` is asked about that, so a
@@ -184,7 +188,7 @@
       state = 'unconfirmed';
       sent.doubted = true;
     }
-    notice(unsettledText(state), `/app/${sent.view}/`);
+    if (!sent.unasked) notice(unsettledText(state), `/app/${sent.view}/`);
   }
 
   // Lets go of a change from before a lock once it can't land any more, unless
@@ -235,7 +239,7 @@
   }
 
   function settle(ctx, {
-    subject, intent, first = null, send, check, shown, refused = [], kind = '', repeatable = false, late = null,
+    subject, intent, first = null, send, check, shown, refused = [], kind = '', repeatable = false, unasked = false, late = null,
     answerMs = ANSWER_MS, limitMs = LIMIT_MS
   }) {
     if (intent === undefined) throw new TypeError(`no intent for ${subject}`);
@@ -258,6 +262,7 @@
     let change = null; // this change, or the same one sent by an earlier press
     let doubted = null; // the same change, sent earlier, that this press asks about
     let asked = null; // the change whose reply this act is waiting for
+    let insisted = false; // the owner said to go on although an earlier change is in doubt
     const ended = window.SolStore.createAbort();
     const timers = new Set();
     const act = {
@@ -362,10 +367,12 @@
 
     // Sends the change, once. What it leaves in `unsettled` outlives this act
     // and its view.
+    const say = (title) => { if (!unasked) notice(title, act.where); };
+
     function dispatch(loose, known) {
       const sent = {
-        view: ctx.view === 'page' ? act.where.split('/')[2] || 'home' : ctx.view,
-        mark, intent, shown, repeatable, loose, page, late,
+        view: ctx.view === 'page' ? String(act.where).split('/')[2] || 'home' : ctx.view,
+        mark, intent, shown, repeatable, unasked, loose, page, late,
         lostAt: null, doubted: false, answered: null, done: null, asking: new Set()
       };
       unsettled.set(key, sent);
@@ -391,7 +398,7 @@
         if (answer.state === 'unknown') {
           sent.lostAt = Date.now();
           if (untold && !sent.doubted && unsettled.get(key) === sent) {
-            notice(unsettledText('unconfirmed'), act.where);
+            say(unsettledText('unconfirmed'));
           }
         } else if (unsettled.get(key) === sent) {
           const tell = untold && sent.doubted ? sent.late : null;
@@ -404,8 +411,8 @@
           store();
           if (tell) tell(answer);
           else if (untold) {
-            notice(answer.state === 'refused' ? answer.error?.serverMessage
-              : answer.state === 'not_sent' ? unsettledText('not_sent') : '', act.where);
+            say(answer.state === 'refused' ? answer.error?.serverMessage
+              : answer.state === 'not_sent' ? unsettledText('not_sent') : '');
           }
         }
         return answer;
@@ -492,11 +499,16 @@
       }
       if (same && repeatable) return true;
       if (last && last.lostAt === null && !last.loose) return true;
+      if (unasked) {
+        act.end({ state: 'not_sent' });
+        return false;
+      }
       act.held = false;
       if (!(await acknowledged())) {
         held(last);
         return false;
       }
+      insisted = true;
       // It may have landed while the question was open.
       if (last && await landed(last) && same) act.end({ state: 'saved', earlier: true });
       // The owner has answered for it.
@@ -517,7 +529,7 @@
       waitUnsent();
       if (!open) return undefined;
       try {
-        return await first((result) => act.end(result));
+        return await first((result) => act.end(result), { asked: insisted });
       } catch (error) {
         act.end({ state: window.readOutcome(error) === 'denied' ? 'denied' : 'not_sent', error });
         return undefined;

@@ -169,7 +169,10 @@ function makePage({ policyAnswers = true, start = null, scripts = FULL, pin = fa
   if (pin) document.documentElement.setAttribute('data-dashboard-covered', '');
   if (grant) stored.set('solstone:dashboard-grant:one', JSON.stringify({ revision: 'r1', activity: 1_800_000_000_000 }));
   let booted = 0;
-  if (pin) window.solDeferredDashboardEntry = () => { booted += 1; };
+  if (pin) {
+    window.solDeferredDashboardEntry = () => { booted += 1; };
+    window.solWatchCode = () => {};
+  }
   const page = { turned: 0, clock, calls, sent, sources, reloads, assigned, document, window, policy, policyAnswers };
   const context = journalContext({
     window, document, location, fetch, localStorage: window.localStorage, sessionStorage: window.sessionStorage,
@@ -1008,29 +1011,81 @@ test('refusals: one sent before the last restore is asked again with no new ques
   assert.deepStrictEqual(page.reloads, []);
 });
 
-test('refusals: not restored, no answer in time, or refused again reloads once', async () => {
+test('refusals: what an app couldn\'t restore is a lost link, and never reloads the page', async () => {
   const ends = {
-    'not restored': [restoring(false), 0],
-    'no answer': [(message) => (message.type === contract.wake ? new Promise(() => {}) : null), 5000],
-    'refused again': [restoring(true), 0],
-    'no such app': [null, 0],
+    'not restored': () => restoring(false),
+    'no answer': () => (message) => (message.type === contract.wake ? new Promise(() => {}) : null),
+    'refused again': () => restoring(true),
   };
-  for (const [name, [reply, wait]] of Object.entries(ends)) {
-    const page = makePage(reply ? { start: state(1, 'visible'), reply } : {});
+  for (const [name, reply] of Object.entries(ends)) {
+    let answer = reply();
+    const page = makePage({ start: state(1, 'visible'), reply: (message) => answer(message) });
+    await page.clock.advance(0);
+    page.sources[0].open();
+    let returns = 0;
+    page.window.solContinuity.onReturn(() => { returns += 1; });
+    const read = settledState(page.window.apiJson('/app/x/api/a'));
+    page.sources[0].readyState = 2;
+    page.sources[0].onerror({});
+    const refuseAll = async () => {
+      await flush();
+      page.calls.filter((call) => !call.settled).forEach((call) => call.respond(403, '', REFUSED));
+      await flush();
+    };
+    for (let second = 0; second < 40; second += 1) { await refuseAll(); await page.clock.advance(1000); }
+    assert.deepStrictEqual([page.reloads, page.assigned], [[], []], name);
+    assert.strictEqual(page.window.readOutcome(read.error), 'transient', name);
+    assert.strictEqual(page.window.appEvents.linkLost(), true, name);
+    assert.strictEqual(returns, 0, name);
+
+    // The app has its link again: the same page goes on.
+    answer = restoring(true);
+    for (let second = 0; second < 40 && !returns; second += 1) {
+      await flush();
+      page.calls.filter((call) => !call.settled).forEach((call) => call.respond(200, '{"ok":1}'));
+      page.sources.at(-1).readyState === 0 && page.sources.at(-1).open();
+      await page.clock.advance(1000);
+    }
+    assert.deepStrictEqual([page.window.appEvents.linkLost(), returns, page.reloads, page.assigned], [false, 1, [], []], name);
+  }
+});
+
+test('refusals: an app that can\'t restore access gets one reload, as before', async () => {
+  for (const [name, start] of [['no such app', {}], ['an app from before this', { start: state(1, 'visible'), types: ['link.pair'] }]]) {
+    const page = makePage(start);
     await page.clock.advance(0);
     const read = settledState(page.window.apiJson('/app/x/api/a'));
     await flush();
     page.of('/app/x/api/a')[0].respond(403, '', REFUSED);
-    if (wait) {
-      await page.clock.advance(wait - 100);
-      assert.deepStrictEqual(page.reloads, [], name);
-    }
-    await page.clock.advance(100);
-    page.of('/app/x/api/a')[1]?.respond(403, '', REFUSED);
     await flush();
     assert.strictEqual(page.reloads.length, 1, name);
     assert.strictEqual(page.window.readOutcome(read.error), 'denied', name);
-    assert.strictEqual(page.of('/app/x/api/a').length, name === 'refused again' ? 2 : 1, name);
+    assert.strictEqual(page.of('/app/x/api/a').length, 1, name);
+  }
+});
+
+test('refusals: the journal\'s own refusal ends the page at once, whatever the app says of its link', async () => {
+  for (const status of [401, 403]) {
+    for (const by of ['a read', 'the stream']) {
+      for (const start of [{ start: state(1, 'visible'), reply: restoring(true) }, { start: state(1, 'visible'), reply: restoring(false) }, {}]) {
+        const page = makePage(start);
+        await page.clock.advance(0);
+        page.sources[0].open();
+        if (by === 'a read') settledState(page.window.apiJson('/app/x/api/a'));
+        else {
+          page.sources[0].readyState = 2;
+          page.sources[0].onerror({});
+          await page.clock.advance(1000);
+        }
+        await flush();
+        page.calls.filter((call) => !call.settled).forEach((call) => call.respond(status, '{"error":"access ended","reason_code":"pl_revoked"}'));
+        await flush();
+        const said = `${status}, ${by}, ${JSON.stringify(start.start)}`;
+        assert.ok(page.assigned.length >= 1, said);
+        assert.deepStrictEqual(page.wakes(), [], said);
+        assert.strictEqual(page.window.appEvents.linkLost(), false, said);
+      }
+    }
   }
 });
 
@@ -1077,15 +1132,15 @@ test('refusals: before the PIN the lock\'s own read follows the same rules', asy
   assert.deepStrictEqual(page.reloads, []);
   page.calls[before + 1].respond(403, '', REFUSED);
   await flush();
-  assert.strictEqual(page.reloads.length, 1);
-  // Refused for good: it doesn't reload again and again.
+  // Refused for good: the page stays, and stays covered.
   for (let i = 0; i < 4; i += 1) {
     page.window.solDashboardLock.refresh();
     await flush();
     page.calls.filter((call) => !call.settled).forEach((call) => call.respond(403, '', REFUSED));
     await flush();
   }
-  assert.strictEqual(page.reloads.length, 1);
+  assert.deepStrictEqual(page.reloads, []);
+  assert.strictEqual(page.window.solDashboardLock.covered, true);
 });
 
 test('refusals: on the full page the lock\'s read costs one question and two requests, like any other', async () => {
@@ -1100,7 +1155,7 @@ test('refusals: on the full page the lock\'s read costs one question and two req
   }
   assert.strictEqual(page.of('/api/dashboard-lock').length - before, 2);
   assert.strictEqual(page.wakes().length, 1);
-  assert.strictEqual(page.reloads.length, 1);
+  assert.deepStrictEqual(page.reloads, []);
 });
 
 test('refusals: a PIN the proxy refused is checked once access is back, with no second try by hand', async () => {
