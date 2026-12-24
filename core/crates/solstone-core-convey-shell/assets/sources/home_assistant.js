@@ -11,8 +11,6 @@
   const CHECK_POLL_MS = 5000;
   // How long the look right before a change may hold it up.
   const BEFORE_BOUNDS = { firstByteMs: 10000, stallMs: 10000 };
-  // The reply of a change that wasn't sent after all.
-  const UNSENT = {};
   const errors = new Set(['date', 'address', 'login', 'trust', 'changed', 'unsupported', 'history',
     'gap', 'selection', 'tracker', 'cancelled', 'busy', 'storage', 'response', 'large']);
   const known = code => code === 'offline' || errors.has(code);
@@ -95,7 +93,6 @@
       subject, kind, of, done, repeatable, limitMs, shown, compared = false, anew = false, read = readStatus,
       refused = [], already = [], final = false, made = () => {}, send = () => request(action, values),
     }) {
-      const where = global.location.pathname;
       let proves = null;
       const settle = () => {
         let before = null;
@@ -106,14 +103,14 @@
           // The journal's store can fail after the change was made.
           refused: error => refused.includes(error.reasonCode) || already.includes(error.reasonCode)
             || (final && error.reasonCode !== 'storage' && known(error.reasonCode)),
-          send: async () => {
+          ...(compared ? { first: async end => {
             // A doubt about an earlier one must not settle this one.
             unconfirmed.delete(subject);
-            if (compared) before = await readBefore();
-            if (compared && ended()) {
-              notify(global.SolWrites.unsettledText('not_sent'), of, where);
-              return UNSENT;
-            }
+            before = await readBefore();
+            if (ended()) end({ state: 'not_sent' });
+          } } : {}),
+          send: () => {
+            unconfirmed.delete(subject);
             return send().catch(error => {
               // The journal gives only a code. The helper tells this when nobody
               // waits for the refusal any more.
@@ -127,7 +124,6 @@
       };
       let result = await settle();
       if (anew && result.earlier && !ended()) result = await settle();
-      if (result.value === UNSENT) result = { state: 'not_sent' };
       const code = result.error?.reasonCode;
       let saved = result.state === 'saved';
       if (result.state === 'refused' && already.includes(code)) saved = await read().then(proves, () => false);
@@ -150,8 +146,8 @@
       throw error;
     }
     const reason = result => (result.state === 'denied' && result.error?.payload?.error) || words(result.error?.reasonCode);
-    function notify(title, of, action = global.location.pathname) {
-      global.AppServices?.notifications?.show({ icon: 'triangle-alert', title, message: of, action });
+    function notify(title, of) {
+      global.AppServices?.notifications?.show({ icon: 'triangle-alert', title, message: of, action: global.location.pathname });
     }
     // A change was made, and the owner has gone on since: only the list shows it.
     function passed(done, of) {

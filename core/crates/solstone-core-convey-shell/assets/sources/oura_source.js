@@ -12,8 +12,6 @@
   const FOLLOW_MS = 30000;
   // How long the look right before a change may hold it up.
   const BEFORE_BOUNDS = { firstByteMs: 10000, stallMs: 10000 };
-  // The reply of a change that wasn't sent after all.
-  const UNSENT = {};
   const codeOf = (error) => (error && error.payload && error.payload.error) || '';
 
   function mount(ctx, root, frame) {
@@ -83,8 +81,8 @@
     // drawn. It answers also when the page has gone, so the change can end.
     const readBefore = () => readStatus(true, global.SolWrites.page(),
       { scope: 'shell', bounds: BEFORE_BOUNDS, retry: false }).catch(() => null);
-    function notify(title, action = global.location.pathname) {
-      global.AppServices?.notifications?.show({ icon: 'triangle-alert', title, message: copy('name'), action });
+    function notify(title) {
+      global.AppServices?.notifications?.show({ icon: 'triangle-alert', title, message: copy('name'), action: global.location.pathname });
     }
     // A change has ended, and the owner has gone on since: what is open stays.
     // `text` tells it, unless the account is there to show it.
@@ -108,21 +106,20 @@
         request.headers = { 'Content-Type': 'application/json' };
         request.body = JSON.stringify(value);
       }
-      const where = global.location.pathname;
       let before = null;
       const proves = (read) => shown(read, before);
-      let result = await global.SolWrites.settle(ctx, {
+      const result = await global.SolWrites.settle(ctx, {
         subject, kind, repeatable,
         intent: JSON.stringify([method, value]),
         refused: (error) => refused.includes(codeOf(error)) || refused.includes(error.status),
-        send: async () => {
+        ...(compared ? { first: async (end) => {
           // A doubt about an earlier one must not settle this one.
           unconfirmed.delete(subject);
-          if (compared) before = await readBefore();
-          if (compared && ended()) {
-            notify(global.SolWrites.unsettledText('not_sent'), where);
-            return UNSENT;
-          }
+          before = await readBefore();
+          if (ended()) end({ state: 'not_sent' });
+        } } : {}),
+        send: () => {
+          unconfirmed.delete(subject);
           return ctx.read(api + path, request).catch((error) => {
             // The journal gives only a code. The helper tells this when nobody
             // waits for the refusal any more.
@@ -134,7 +131,6 @@
         shown: proves,
         late: (answer) => takeLate(subject, answer, made, done),
       });
-      if (result.value === UNSENT) result = { state: 'not_sent' };
       const code = codeOf(result.error);
       let saved = result.state === 'saved';
       // An attempt that is gone may have been used by the same change before.

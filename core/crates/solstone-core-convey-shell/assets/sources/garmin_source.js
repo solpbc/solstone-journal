@@ -21,8 +21,6 @@
   const POLL_SETUP_MS = 30000;
   // How long the look right before a change may hold it up.
   const BEFORE_BOUNDS = { firstByteMs: 10000, stallMs: 10000 };
-  // The reply of a change that wasn't sent after all.
-  const UNSENT = {};
   // What a key is refused with before anything is changed.
   const KEY_REFUSALS = ['unavailable_on_mobile', 'invalid_key', 'invalid_expiry', 'key', 'access', 'busy'];
   const JSON_TYPE = { 'Content-Type': 'application/json' };
@@ -297,7 +295,6 @@
         if (result.state === 'unconfirmed') schedulePollIfNeeded();
         else followUp();
       }
-      const where = global.location.pathname;
       const settle = () => {
         let before = null;
         shown = change.shown && ((data) => change.shown(data, before));
@@ -306,16 +303,14 @@
           intent: change.intent,
           kind: change.kind,
           refused: typeof change.refused === 'function' ? (error) => change.refused(error, before) : change.refused,
-          send: async () => {
+          ...(change.compared ? { first: async (end) => {
             // A doubt about an earlier one must not settle this one.
             unconfirmed.delete(subject);
-            if (change.compared) before = await readBefore();
-            if (change.compared && ended()) {
-              global.AppServices?.notifications?.show({
-                icon: 'triangle-alert', title: global.SolWrites.unsettledText('not_sent'), action: where,
-              });
-              return UNSENT;
-            }
+            before = await readBefore();
+            if (ended()) end({ state: 'not_sent' });
+          } } : {}),
+          send: () => {
+            unconfirmed.delete(subject);
             return ctx.read(change.url, { ...change.request, noAuthRedirect: true });
           },
           ...(shown ? { check: () => read(true), shown } : {}),
@@ -325,7 +320,6 @@
       let result = await settle();
       // The one before was made after all, and this press asks for one of its own.
       if (change.anew && result.earlier && !ended() && !state.data.syncing) result = await settle();
-      if (result.value === UNSENT) result = { state: 'not_sent' };
       if (ended()) return;
       state.busy = false;
       state.trashingRun = null;

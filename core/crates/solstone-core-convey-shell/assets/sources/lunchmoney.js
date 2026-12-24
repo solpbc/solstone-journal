@@ -11,8 +11,6 @@
   const SLOW_MS = 180000;
   // How long the look right before a change may hold it up.
   const BEFORE_BOUNDS = { firstByteMs: 10000, stallMs: 10000 };
-  // The reply of a change that wasn't sent after all.
-  const UNSENT = {};
   const KNOWN_ERRORS = ['token', 'selection', 'changed', 'limited', 'timeout', 'expired'];
   // Message names are written whole: the build reads them to know what this
   // view needs.
@@ -119,7 +117,6 @@
     async function change(command, params, {
       subject, kind, repeatable, limitMs, shown, compared = false, anew = null, refused = [], already = [], made = () => {}, arrived = () => {}, at = view, of, done,
     }) {
-      const where = global.location.pathname;
       const keep = reply => {
         unconfirmed.delete(subject);
         if (reply.budgets) take(reply);
@@ -133,14 +130,14 @@
           subject, kind, repeatable, limitMs, shown: proves,
           intent: JSON.stringify([command, params]),
           refused: [...refused, ...already],
-          send: async () => {
+          ...(compared ? { first: async end => {
             // A doubt about an earlier one must not settle this one.
             unconfirmed.delete(subject);
-            if (compared) before = await readBefore();
-            if (compared && ended()) {
-              notify(global.SolWrites.unsettledText('not_sent'), of, where);
-              return UNSENT;
-            }
+            before = await readBefore();
+            if (ended()) end({ state: 'not_sent' });
+          } } : {}),
+          send: async () => {
+            unconfirmed.delete(subject);
             const reply = await ctx.read(endpoint, post(command, params));
             if (!reply?.budgets && !reply?.attempt && !reply?.state) throw new Error('unreadable reply');
             arrived(reply);
@@ -153,7 +150,6 @@
       let result = await settle();
       // The one before was made after all, and this press asks for one of its own.
       if (anew && result.earlier && !ended() && !anew()) result = await settle();
-      if (result.value === UNSENT) result = { state: 'not_sent' };
       const code = result.error?.reasonCode;
       let saved = result.state === 'saved';
       if (result.state === 'refused' && already.includes(code)) saved = await readStatus().then(proves, () => false);
@@ -200,8 +196,8 @@
       notice.replaceChildren(make('span', null, text));
     }
 
-    function notify(title, of, action = global.location.pathname) {
-      global.AppServices?.notifications?.show({ icon: 'triangle-alert', title, message: of, action });
+    function notify(title, of) {
+      global.AppServices?.notifications?.show({ icon: 'triangle-alert', title, message: of, action: global.location.pathname });
     }
     // For a change that ended after the owner went to another screen.
     function tell(text, of) {
