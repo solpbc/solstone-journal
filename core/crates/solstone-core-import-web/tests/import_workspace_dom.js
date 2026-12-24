@@ -691,7 +691,7 @@ async function runAddZipToWaitingImport() {
     }
     vm.runInContext(`
       const RESUMABLE_STORAGE_PREFIX = 'test:', RESUMABLE_ITEM_INDEX_KEY = 'index';
-      const transferStripItems = new Map(), localBrowserUploads = new Map(), addedItems = new Map();
+      const transferStripItems = new Map(), localBrowserUploads = new Map(), addedItems = new Map(), addedIds = new Set();
       let pendingFileUploads = 0;
       resumableUploadConfig = {thresholdBytes: 131072, chunkBytes: 65536, maxFileBytes: 262144};
     `, context);
@@ -760,7 +760,7 @@ function addZipPage(journal) {
   }
   vm.runInContext(`
     const RESUMABLE_STORAGE_PREFIX = 'test:', RESUMABLE_ITEM_INDEX_KEY = 'index', RESUMABLE_RETRY_MS = [1, 1, 1, 1];
-    const transferStripItems = new Map(), localBrowserUploads = new Map(), addedItems = new Map();
+    const transferStripItems = new Map(), localBrowserUploads = new Map(), addedItems = new Map(), addedIds = new Set();
     let pendingFileUploads = 0;
     resumableUploadConfig = {thresholdBytes: 131072, chunkBytes: 65536, maxFileBytes: 262144};
   `, context);

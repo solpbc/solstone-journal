@@ -4928,5 +4928,307 @@ module.exports = async function importContractCases(crateDir) {
     }
   });
 
+  // A waiting Facebook export, on its own page, that can take another ZIP. The
+  // journal keeps every upload byte for byte, and answers a commit sent again
+  // with what became of the first.
+  const NEXT = '20261103_100500';
+  const facebook = (item) => ({ status: 'pending', saved_start: { state: 'eligible', active: false }, import_json: {
+    client_item_id: item, file_path: '/journal/imports/x/facebook.zip', source_hash: 'digest', file_size: 6, is_local_path: false,
+    source: 'archive', source_hint: 'facebook', original_filename: 'facebook.zip', confirmation_required: true,
+    preview: { token: 'waiting', size: { schema: 'solstone.import.size.v1', ready: true, entries: 4, days: 2, recordings: 0,
+      estimated_thoughts: 0, plan_digest: 'words', review_lines: [], bulk_choices: [], bulk_elsewhere: 7 } },
+  } });
+  async function adding() {
+    const chunk = 64 * 1024;
+    const j = keeping();
+    const waiting = facebook('first');
+    Object.assign(waiting.import_json, { import_id: SAVED, source_timestamp: SAVED });
+    j.rows.set(SAVED, waiting);
+    const got = { uploads: [], ended: new Map(), added: null, commits: 0, mode: 'ok' };
+    const at = (one) => ({ upload_id: one.id, next_offset: one.bytes.length, total_bytes: one.total, chunk_bytes: chunk });
+    const upload = (url) => got.uploads.find((one) => url.includes(`/uploads/${one.id}`));
+    const gone = () => new Answered(404, { error: 'gone', reason_code: 'upload_not_found' });
+    const commit = (url) => {
+      const one = upload(url);
+      if (!one) return got.ended.get(url)?.() || gone();
+      got.uploads.splice(got.uploads.indexOf(one), 1);
+      if (!j.rows.has(one.to)) {
+        got.ended.set(url, () => new Answered(409, { error: "that ZIP wasn't added", reason_code: 'add_not_waiting' }));
+        return got.ended.get(url)();
+      }
+      const next = facebook(one.item);
+      Object.assign(next.import_json, { import_id: NEXT, source_timestamp: NEXT, replaces: one.to, setting: j.rows.get(one.to).import_json.setting });
+      j.rows.delete(one.to);
+      j.rows.set(NEXT, next);
+      got.added = one.bytes;
+      got.ended.set(url, () => ({ status: 'staged', path: next.import_json.file_path, timestamp: NEXT, source_timestamp: NEXT, client_item_id: one.item }));
+      return got.ended.get(url)();
+    };
+    got.commit = commit;
+    j.answers['GET /app/import/api/sources'] = { ...sourcesAnswer(), resumable: { threshold_bytes: 1024, chunk_bytes: chunk, max_file_bytes: 1024 ** 3 } };
+    const plain = j.answer;
+    j.answer = (url, opts) => {
+      const path = new URL(url, ORIGIN).pathname;
+      const method = String(opts?.method || 'GET').toUpperCase();
+      if (!path.startsWith('/app/import/api/uploads')) return got.mode === 'away' && method === 'GET' ? LOST : plain(url, opts);
+      if (method === 'POST' && path.endsWith('/uploads')) {
+        if (got.mode === 'no-create') return LOST;
+        const { client_item_id: item, total_bytes: total, adds_to: to } = JSON.parse(opts.body);
+        if (!j.rows.has(to)) {
+          const made = [...j.rows].find(([, row]) => row.import_json?.client_item_id === item && row.import_json.replaces === to);
+          return made ? { status: 'already_staged', replay: true, save_response: { timestamp: made[0] } }
+            : new Answered(409, { error: "that ZIP wasn't added", reason_code: 'add_not_waiting' });
+        }
+        let one = got.uploads.find((open) => open.item === item);
+        if (!one) got.uploads.push(one = { id: `up-${got.uploads.length + got.ended.size + 1}`, item, to, total, bytes: Buffer.alloc(0) });
+        return at(one);
+      }
+      if (method === 'POST') {
+        got.commits += 1;
+        if (got.mode === 'gateway') return new Answered(504, {});
+        const reply = commit(path);
+        return got.mode === 'reply-lost' || got.mode === 'away' ? LOST : reply;
+      }
+      const one = upload(path);
+      if (!one) return gone();
+      if (method === 'PUT') one.bytes = Buffer.concat([one.bytes, Buffer.from(opts.body)]);
+      return method === 'PUT' && one.bytes.length === one.total && got.lastPieceLost ? LOST : at(one);
+    };
+    const localStore = new Map();
+    const p = await boot(env, `/app/import/${SAVED}`, { localStore, answers: (...args) => j.answer(...args) });
+    const zip = (bytes) => ({
+      name: 'pictures.zip', size: bytes.length, type: 'application/zip', lastModified: 1767225600000,
+      slice: (from = 0, to = bytes.length) => ({ size: to - from, arrayBuffer: async () => new Uint8Array(bytes.subarray(from, to)).buffer }),
+    });
+    const pick = async (bytes) => {
+      const picker = p.q('[data-add-zip-file]');
+      picker.files = [zip(bytes)];
+      p.doc.dispatch(picker, { type: 'change' });
+      await settle();
+    };
+    const pass = async () => { for (let i = 0; i < 16; i += 1) { await settle(); p.clock.advance(3000); } await settle(); };
+    return { j, p, got, localStore, pick, pass, at: () => p.window.location.pathname, error: () => p.q('[data-add-zip-error]')?.textContent || '' };
+  }
+  const zipBytes = () => require('crypto').randomBytes(100 * 1024);
+  const isShown = (id) => `/app/import/${id}`;
+  const expired = (p) => Boolean(p.q('.import-expired-card'));
+
+  await test('another ZIP for a waiting export: its bytes go once, and the page moves to the import that takes its place', async () => {
+    const add = await adding();
+    const bytes = zipBytes();
+    await add.pick(bytes);
+    await add.pass();
+    assert.deepStrictEqual([add.at(), add.got.commits, add.got.added.equals(bytes), said(add.p)], [isShown(NEXT), 1, true, []]);
+  });
+
+  await testLocked('a lock over the pieces of an added ZIP: they finish, nothing is added until a press, and then once', async () => {
+    for (const over of [false, true]) {
+      const add = await adding();
+      const bytes = zipBytes();
+      add.p.holds.push(isPiece);
+      await add.pick(bytes);
+      await lockedOver(add, isPiece, { over });
+      await add.pass();
+      if (!over) await add.p.unlock();
+      await add.pass();
+      assert.deepStrictEqual([add.got.commits, add.at(), add.error()], [0, isShown(SAVED), unsettled(add.p, 'not_sent')]);
+      assert.ok(add.j.rows.has(SAVED) && !expired(add.p), 'the waiting import is as it was');
+      await add.pick(bytes);
+      await add.pass();
+      assert.deepStrictEqual([add.got.commits, add.at(), add.got.added.equals(bytes)], [1, isShown(NEXT), true]);
+    }
+  });
+
+  await test('a ZIP with the name, size and time of one that did not go: only its own bytes are added', async () => {
+    const add = await adding();
+    add.p.holds.push(isPiece);
+    await add.pick(zipBytes());
+    await lockedOver(add, isPiece, { over: true });
+    await add.pass();
+    const other = zipBytes();
+    await add.pick(other);
+    await add.pass();
+    assert.deepStrictEqual([add.at(), add.got.added.equals(other)], [isShown(NEXT), true]);
+  });
+
+  await test('a page left while a ZIP is being added is not moved, whatever becomes of it', async () => {
+    const add = await adding();
+    add.p.holds.push(isCommit);
+    await add.pick(zipBytes());
+    await add.pass();
+    const call = add.p.held().find(isCommit);
+    add.p.leave();
+    add.p.holds.length = 0;
+    if (!call.settled) call.release();
+    await add.pass();
+    assert.strictEqual(add.at(), '/app/home/');
+  });
+
+  await test('an added ZIP whose commit only a gateway answered: nobody knows, and that is what is said', async () => {
+    const add = await adding();
+    add.got.mode = 'gateway';
+    await add.pick(zipBytes());
+    await add.pass();
+    assert.strictEqual(add.error(), unsettled(add.p));
+    assert.ok(add.j.rows.has(SAVED));
+  });
+
+  await test('an added ZIP the link never let begin: told in our own words', async () => {
+    const add = await adding();
+    add.got.mode = 'no-create';
+    await add.pick(zipBytes());
+    await add.pass();
+    assert.ok(add.error() && !/fetch|network|type ?error/i.test(add.error()), add.error());
+  });
+
+  await test('the same ZIP picked again after nobody could tell: found, and in the import only once', async () => {
+    const add = await adding();
+    const bytes = zipBytes();
+    add.got.mode = 'away';
+    await add.pick(bytes);
+    await add.pass();
+    add.got.mode = 'ok';
+    await add.pick(bytes);
+    await add.pass();
+    assert.deepStrictEqual([add.at(), [...add.j.rows.keys()].filter((id) => [SAVED, NEXT].includes(id)), add.got.added.equals(bytes), add.got.uploads.length], [isShown(NEXT), [NEXT], true, 0]);
+  });
+
+  await test('a page hidden while a ZIP is being added goes on with it, once', async () => {
+    const add = await adding();
+    const bytes = zipBytes();
+    add.p.holds.push(isPiece);
+    await add.pick(bytes);
+    add.p.hide(true);
+    add.p.holds.length = 0;
+    add.p.held().find(isPiece).release();
+    await add.pass();
+    add.p.hide(false);
+    await add.pass();
+    assert.deepStrictEqual([add.got.commits, add.got.added.equals(bytes), add.at()], [1, true, isShown(NEXT)]);
+  });
+
+
+  await testLocked("a lock between two tries of an added ZIP's commit: not sent again, and told as nobody knows", async () => {
+    for (const away of [false, true]) {
+      const add = await adding();
+      add.p.holds.push(isCommit);
+      await add.pick(zipBytes());
+      await add.pass();
+      const call = add.p.held().find(isCommit);
+      add.p.holds.length = 0;
+      if (away) call.answer({}, 503);
+      else call.fail();
+      await settle();
+      await add.p.lock();
+      await add.pass();
+      await add.p.unlock();
+      await add.pass();
+      assert.deepStrictEqual([add.p.writes().filter(isCommit).length, add.at(), add.error()], [1, isShown(SAVED), unsettled(add.p)]);
+    }
+  });
+
+  await test('a ZIP that differs from an earlier one only in its last piece is another ZIP, also when that piece had no answer', async () => {
+    const add = await adding();
+    const bytes = zipBytes();
+    add.got.lastPieceLost = true;
+    add.got.mode = 'reply-lost';
+    const plain = add.j.answer;
+    add.j.answer = (url, opts) => (url.includes('client_item_id=') ? LOST : plain(url, opts));
+    await add.pick(bytes);
+    await add.pass();
+    assert.deepStrictEqual([add.at(), add.got.added.equals(bytes), add.error()], [isShown(SAVED), true, unsettled(add.p)]);
+    add.j.answer = plain;
+    const other = Buffer.concat([bytes.subarray(0, 64 * 1024), zipBytes().subarray(64 * 1024)]);
+    await add.pick(other);
+    await add.pass();
+    assert.deepStrictEqual([add.at(), add.error()], [isShown(SAVED), "that ZIP wasn't added"], 'not told as added');
+  });
+
+  await testLocked('a commit of an added ZIP that landed, its reply lost to a lock: found, sent once, and never shown as expired', async () => {
+    for (const over of [false, true]) {
+      const add = await adding();
+      let wasExpired = false;
+      add.p.holds.push(isCommit);
+      await add.pick(zipBytes());
+      await add.pass();
+      await lockedOver(add, isCommit, { over, answer: (call) => { add.got.commit(new URL(call.url, ORIGIN).pathname); call.fail(); } });
+      await settle();
+      if (!over) await add.p.unlock();
+      wasExpired = expired(add.p);
+      await add.pass();
+      assert.deepStrictEqual([add.at(), wasExpired, said(add.p)], [isShown(NEXT), false, []]);
+    }
+  });
+
+  await test('an added ZIP that went in while nothing could be read: the next return finds the import that took its place', async () => {
+    const add = await adding();
+    add.got.mode = 'away';
+    await add.pick(zipBytes());
+    await add.pass();
+    assert.deepStrictEqual([add.at(), add.error()], [isShown(SAVED), unsettled(add.p)]);
+    add.got.mode = 'ok';
+    await add.p.lock();
+    await add.p.unlock();
+    await add.pass();
+    assert.deepStrictEqual([add.at(), expired(add.p)], [isShown(NEXT), false]);
+  });
+
+  await test('a ZIP picked while the review is being made is not added, and that is said', async () => {
+    const add = await adding();
+    const isPreview = (call) => call.url.endsWith('/preview');
+    const picker = add.p.q('[data-add-zip-file]');
+    const field = add.p.q('[data-review-context]');
+    add.p.holds.push(isPreview);
+    field.value = 'planning';
+    add.p.doc.dispatch(field, { type: 'input' });
+    add.p.doc.dispatch(field, { type: 'change' });
+    await settle();
+    picker.files = [{ name: 'pictures.zip', size: 10 }];
+    add.p.doc.dispatch(picker, { type: 'change' });
+    await settle();
+    add.p.holds.length = 0;
+    add.p.held().find(isPreview).release();
+    await add.pass();
+    assert.deepStrictEqual([add.got.commits, add.at(), add.error()], [0, isShown(SAVED), unsettled(add.p, 'not_sent')]);
+  });
+
+  await test('a discard or a choice pressed while a ZIP is being added waits: nothing goes for an import that may be gone', async () => {
+    const add = await adding();
+    add.p.holds.push(isCommit);
+    await add.pick(zipBytes());
+    await add.pass();
+    const writes = () => add.p.writes().filter((call) => /\/(discard|meta|start)$/.test(call.url)).length;
+    add.p.press(add.p.q('[data-saved-start-discard-trigger]'));
+    await settle();
+    const confirm = add.p.q('[data-discard-confirm]');
+    if (confirm) add.p.press(confirm);
+    await settle();
+    assert.strictEqual(writes(), 0, 'no discard');
+    add.p.press(add.p.q('[data-saved-start-action]'));
+    await settle();
+    assert.strictEqual(writes(), 0, 'no start');
+    const field = add.p.q('[data-review-context]');
+    assert.ok(add.p.q('[data-saved-start-options]').hasAttribute('inert') && field, 'no choice');
+    add.p.holds.length = 0;
+    add.p.held().find(isCommit).answer({ error: 'nothing in it matches', reason_code: 'add_none_wanted' }, 409);
+    await add.pass();
+    assert.strictEqual(add.error(), 'nothing in it matches');
+    assert.ok(!add.p.q('[data-saved-start-options]').hasAttribute('inert'), 'and it can be changed again');
+    add.p.press(add.p.q('[data-saved-start-discard-trigger]'));
+    add.p.press(add.p.q('[data-discard-confirm]'));
+    await settle();
+    assert.strictEqual(writes(), 1);
+  });
+
+  await test('nothing of an added ZIP is kept in the browser, also when it did not go', async () => {
+    const add = await adding();
+    add.p.holds.push(isPiece);
+    await add.pick(zipBytes());
+    await lockedOver(add, isPiece, { over: true });
+    await add.pass();
+    assert.strictEqual(add.error(), unsettled(add.p, 'not_sent'));
+    assert.deepStrictEqual([...add.localStore.keys()].filter((key) => key.includes('resumableUpload')), []);
+  });
+
   return cases;
 };

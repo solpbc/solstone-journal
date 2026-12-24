@@ -1331,7 +1331,12 @@
     }
 
     async function addAnother(file) {
-      if (!current() || flow.adding || flow.inFlight || !savedEligible(flow.data)) return;
+      if (!current() || flow.adding) return;
+      if (flow.inFlight || flow.discardInFlight || !savedEligible(flow.data)) {
+        flow.addError = window.SolWrites.unsettledText('not_sent');
+        draw();
+        return;
+      }
       flow.adding = true;
       flow.addError = '';
       flow.addStatus = strings.adding_zip;
@@ -1355,6 +1360,8 @@
     function renderOptionsBox() {
       const box = querySlot('[data-saved-start-options]');
       if (!box || typeof box.querySelector !== 'function') return;
+      // A choice made while a ZIP is being added may come too late for the import that takes its place.
+      writeAttr(box, 'inert', flow.adding ? '' : null);
       if (flow.phase === 'unknown' || !savedEligible(flow.data)) {
         if (flow.lastOptionsHtml) {
           box.innerHTML = '';
