@@ -24,7 +24,7 @@ journal.setup.name.error.path = masukkan nama, bukan jalur file.
 
 journal.setup.name.error.placeholder = masukkan nama panggilan atau nama yang biasa Anda pakai, bukan label umum. jurnal Anda menggunakannya untuk membedakan Anda dari orang lain.
 
-journal.setup.name.error.required = masukkan nama yang ingin dipakai jurnal Anda.
+journal.setup.name.error.required = masukkan nama yang ingin Anda pakai di jurnal Anda.
 
 journal.setup.name.help = jurnal Anda menggunakannya di ringkasan dan transkrip, serta untuk mengenali mana suara Anda. Anda dapat mengubahnya kapan saja di pengaturan.
 
@@ -118,7 +118,7 @@ journal.window.shell.error.that.view.can.t.be.pinned = tampilan itu tidak dapat 
 
 journal.window.shell.error.the.pins.request.could.not.be.read = permintaan pins tidak dapat dibaca
 
-journal.window.shell.error.unknown.view = tampilan tidak diketahui
+journal.window.shell.error.unknown.view = tampilan tidak dikenal
 
 journal.window.shell.error.view.must.be.a.string = view harus berupa string
 
@@ -170,7 +170,7 @@ journal.window.shell.pin.error.invalid = pengaturan itu tidak dapat disimpan kar
 
 journal.window.shell.pin.error.save = pengaturan Anda tidak dapat disimpan.
 
-journal.window.shell.presentation.banner = menampilkan presentasi · Shift+P untuk keluar
+journal.window.shell.presentation.banner = mode presentasi · Shift+P untuk keluar
 
 journal.window.shell.rail.group.keeps = jurnal Anda
 
@@ -212,7 +212,7 @@ journal.window.sources.bluesky.acct.details.summary = detail akun
 
 journal.window.sources.bluesky.acct.details.with.unsupported = detail akun · koleksi yang tidak dimasukkan ({ $count })
 
-journal.window.sources.bluesky.acct.did.note = mengikuti ID permanen ini meskipun Anda mengganti nama pengguna atau pindah host.
+journal.window.sources.bluesky.acct.did.note = jurnal mengikuti ID permanen ini meskipun Anda mengganti nama pengguna atau pindah server.
 
 journal.window.sources.bluesky.action.change = ubah apa yang masuk
 
@@ -228,7 +228,7 @@ journal.window.sources.bluesky.action.verify = verifikasi akun lagi
 
 journal.window.sources.bluesky.activity.article = { $account } menerbitkan "{ $title }".
 
-journal.window.sources.bluesky.activity.credited.article = { $account } menerbitkan "{ $title }", dengan kredit kepada { $writer }.
+journal.window.sources.bluesky.activity.credited.article = { $account } menerbitkan "{ $title }", dengan atribusi kepada { $writer }.
 
 journal.window.sources.bluesky.activity.like = { $account } menyukai postingan dari { $subject }.
 
@@ -236,7 +236,7 @@ journal.window.sources.bluesky.activity.repost = { $account } memposting ulang p
 
 journal.window.sources.bluesky.catalog.desc = postingan publik, balasan, reaksi dan artikel Standard.site dari akun Bluesky dan Atmosphere Anda
 
-journal.window.sources.bluesky.confirm.action.cancel = batal tanpa menambahkan
+journal.window.sources.bluesky.confirm.action.cancel = batal tanpa menambahkan akun
 
 journal.window.sources.bluesky.confirm.action.future = tambahkan akun dan mulai dari sekarang
 
@@ -255,7 +255,7 @@ journal.window.sources.bluesky.confirm.est.gloss = riwayat yang lebih lama dipro
 
 journal.window.sources.bluesky.confirm.est.gloss.before = riwayat yang lebih lama diproses dari yang terbaru dan memberi jalan bagi pekerjaan jurnal hari ini. Anda dapat menjedanya di
 
-journal.window.sources.bluesky.confirm.est.heading = yang akan diproses pilihan ini
+journal.window.sources.bluesky.confirm.est.heading = yang akan diproses dengan pilihan ini
 
 journal.window.sources.bluesky.confirm.est.segment.count =
 { $quantity ->
@@ -277,7 +277,7 @@ journal.window.sources.bluesky.confirm.fact.account = akun
 
 journal.window.sources.bluesky.confirm.fact.did = ID permanen
 
-journal.window.sources.bluesky.confirm.fact.host = host akun
+journal.window.sources.bluesky.confirm.fact.host = server akun
 
 journal.window.sources.bluesky.confirm.fact.signin = proses masuk
 
@@ -287,7 +287,7 @@ journal.window.sources.bluesky.confirm.group.reactions = reaksi Anda
 
 journal.window.sources.bluesky.confirm.group.writing = tulisan Anda
 
-journal.window.sources.bluesky.confirm.host.limit = host akun Anda hanya menyimpan apa yang ada sekarang. postingan yang dihapus sebelum pembacaan pertama, item yang tidak lagi disukai dan perubahan sebelumnya di antara pemeriksaan tidak dapat dipulihkan.
+journal.window.sources.bluesky.confirm.host.limit = server akun Anda hanya menyimpan apa yang ada sekarang. postingan yang dihapus sebelum pembacaan pertama, item yang tidak lagi disukai dan perubahan sebelumnya di antara pemeriksaan tidak dapat dipulihkan.
 
 journal.window.sources.bluesky.confirm.kinds.err = pilih setidaknya satu jenis untuk dimasukkan.
 
@@ -309,11 +309,11 @@ journal.window.sources.bluesky.confirm.verified.heading = akun terverifikasi
 
 journal.window.sources.bluesky.confirm.verified.note = belum ada yang ditambahkan ke jurnal Anda. pilih apa yang akan dimasukkan di bawah.
 
-journal.window.sources.bluesky.confirm.zero.note = jenis yang dicentang dengan 0 item saat ini tetap aktif untuk aktivitas mendatang.
+journal.window.sources.bluesky.confirm.zero.note = jenis yang dicentang dan saat ini memiliki 0 item tetap aktif untuk aktivitas mendatang.
 
 journal.window.sources.bluesky.connect.action = verifikasi akun di browser
 
-journal.window.sources.bluesky.connect.another.note = setiap akun yang terhubung menyimpan pilihan riwayat, status sinkronisasi dan kontrol jedanya sendiri.
+journal.window.sources.bluesky.connect.another.note = setiap akun yang terhubung memiliki pilihan riwayat, status sinkronisasi dan kontrol jeda sendiri.
 
 journal.window.sources.bluesky.connect.field.hint = berfungsi dengan nama pengguna Bluesky, domain kustom dan akun Atmosphere yang di-host sendiri (atau ID did:plc / did:web).
 
@@ -327,7 +327,7 @@ journal.window.sources.bluesky.connect.heading.first = hubungkan akun
 
 journal.window.sources.bluesky.disc.cancel = biarkan tetap terhubung
 
-journal.window.sources.bluesky.disc.changes = jurnal Anda akan berhenti memeriksa { $account } untuk postingan, artikel dan reaksi baru. berbagi pengalaman tetap terpisah dan tidak terpengaruh.
+journal.window.sources.bluesky.disc.changes = jurnal Anda akan berhenti memeriksa postingan, artikel dan reaksi baru dari { $account }. berbagi pengalaman tetap terpisah dan tidak terpengaruh.
 
 journal.window.sources.bluesky.disc.confirm = putuskan koneksi { $account }
 
@@ -351,19 +351,19 @@ journal.window.sources.bluesky.err.canceled = proses masuk dibatalkan. tidak ada
 
 journal.window.sources.bluesky.err.expired = upaya masuk itu kedaluwarsa. mulai lagi untuk memverifikasi akun.
 
-journal.window.sources.bluesky.err.identity = akun yang masuk tidak cocok dengan { $handle }. tidak ada yang ditambahkan ke jurnal Anda.
+journal.window.sources.bluesky.err.identity = akun yang digunakan untuk masuk tidak cocok dengan { $handle }. tidak ada yang ditambahkan ke jurnal Anda.
 
 journal.window.sources.bluesky.err.load = tidak dapat memuat akun Bluesky saat ini. coba lagi.
 
-journal.window.sources.bluesky.err.network = tidak dapat terhubung ke host akun saat ini. periksa koneksi Anda lalu coba lagi.
+journal.window.sources.bluesky.err.network = tidak dapat terhubung ke server akun saat ini. periksa koneksi Anda lalu coba lagi.
 
 journal.window.sources.bluesky.err.notfound = tidak dapat menemukan akun Atmosphere untuk { $handle }. periksa ejaannya atau coba domain lengkap Anda.
 
-journal.window.sources.bluesky.err.scope = proses masuk tidak mengembalikan izin identitas saja, jadi tidak ada yang ditambahkan ke jurnal Anda. coba lagi.
+journal.window.sources.bluesky.err.scope = proses masuk tidak memberikan izin khusus identitas, jadi tidak ada yang ditambahkan ke jurnal Anda. coba lagi.
 
 journal.window.sources.bluesky.err.storage = tidak dapat menyimpan ini di jurnal Anda. periksa apakah jurnal Anda memiliki ruang kosong lalu coba lagi.
 
-journal.window.sources.bluesky.err.unsupported = host akun itu tidak mendukung proses masuk Atmosphere standar.
+journal.window.sources.bluesky.err.unsupported = server akun itu tidak mendukung proses masuk Atmosphere standar.
 
 journal.window.sources.bluesky.fact.bringing = yang dimasukkan
 
@@ -384,9 +384,9 @@ journal.window.sources.bluesky.fact.removed.count =
 
 journal.window.sources.bluesky.fact.since = sejak { $date }
 
-journal.window.sources.bluesky.footer.edits = edit pada postingan atau artikel yang sudah ada di jurnal Anda akan memperbaruinya di sini. item yang dihapus atau dibatalkan di Bluesky atau host akun Anda tetap di jurnal Anda setelah dimasukkan.
+journal.window.sources.bluesky.footer.edits = edit pada postingan atau artikel yang sudah ada di jurnal Anda akan memperbaruinya di sini. item yang dihapus atau dibatalkan di Bluesky atau server akun Anda tetap di jurnal Anda setelah dimasukkan.
 
-journal.window.sources.bluesky.footer.trash = untuk menghapus postingan, artikel atau tindakan dari jurnal Anda, buka item tersebut pada tanggalnya di transkrip lalu pindahkan ke Tong Sampah. item yang dihapus tidak akan muncul kembali pada sinkronisasi berikutnya.
+journal.window.sources.bluesky.footer.trash = untuk menghapus postingan, artikel atau tindakan dari jurnal Anda, buka item tersebut pada tanggalnya di transkrip lalu pindahkan ke tong sampah. item yang dihapus tidak akan muncul kembali pada sinkronisasi berikutnya.
 
 journal.window.sources.bluesky.kind.article = artikel Standard.site
 
@@ -419,7 +419,7 @@ journal.window.sources.bluesky.prog.of.count =
 
 journal.window.sources.bluesky.prog.open = memasukkan item ({ $fetched } sejauh ini)
 
-journal.window.sources.bluesky.prog.separate = pengambilan berlangsung di sini; pemrosesan riwayat yang lebih lama berjalan terpisah dan dapat dijeda di { $status_start }status{ $status_end }. item baru dari hari ini tetap masuk selama pemrosesan yang lebih lama dijeda.
+journal.window.sources.bluesky.prog.separate = pengambilan berlangsung di sini; pemrosesan riwayat yang lebih lama berjalan terpisah dan dapat dijeda di { $status_start }status{ $status_end }. item baru dari hari ini tetap masuk selama pemrosesan riwayat yang lebih lama dijeda.
 
 journal.window.sources.bluesky.row.action.choose = pilih apa yang masuk
 
@@ -441,7 +441,7 @@ journal.window.sources.bluesky.row.paused = { $account } dijeda. item yang sudah
 
 journal.window.sources.bluesky.row.ready = hubungkan akun Bluesky atau Atmosphere untuk memasukkan postingan publik, artikel dan reaksi Anda.
 
-journal.window.sources.bluesky.row.retrying = { $account } menunggu host akun dan akan mencoba lagi secara otomatis.
+journal.window.sources.bluesky.row.retrying = { $account } menunggu server akun dan akan mencoba lagi secara otomatis.
 
 journal.window.sources.bluesky.row.setting.up = masuk sebagai { $account }. pilih apa yang masuk sebelum apa pun disimpan.
 
@@ -467,13 +467,13 @@ journal.window.sources.bluesky.row.syncing.of.count =
        *[other] { $account }: memasukkan { $done } dari { $total } item.
     }
 
-journal.window.sources.bluesky.state.attn.account = tidak dapat membaca item publik untuk { $account } dari host akun. periksa apakah akun aktif dan dapat dijangkau di host saat ini, atau verifikasi akun lagi. item yang sudah ada di jurnal Anda tetap tersimpan.
+journal.window.sources.bluesky.state.attn.account = tidak dapat membaca item publik untuk { $account } dari server akun. periksa apakah akun aktif dan dapat dijangkau di server akun saat ini, atau verifikasi akun lagi. item yang sudah ada di jurnal Anda tetap tersimpan.
 
-journal.window.sources.bluesky.state.attn.account.short = tidak dapat membaca item publik untuk { $account } dari host akun.
+journal.window.sources.bluesky.state.attn.account.short = tidak dapat membaca item publik untuk { $account } dari server akun.
 
-journal.window.sources.bluesky.state.attn.host = tidak dapat menjangkau { $pds } pada pemeriksaan terakhir. tidak ada hal baru yang masuk; item yang sudah ada di jurnal Anda tetap tersimpan.
+journal.window.sources.bluesky.state.attn.host = tidak dapat terhubung ke { $pds } pada beberapa pemeriksaan terakhir. tidak ada hal baru yang masuk; item yang sudah ada di jurnal Anda tetap tersimpan.
 
-journal.window.sources.bluesky.state.attn.host.short = tidak dapat menjangkau { $pds } pada pemeriksaan terakhir.
+journal.window.sources.bluesky.state.attn.host.short = tidak dapat terhubung ke { $pds } pada beberapa pemeriksaan terakhir.
 
 journal.window.sources.bluesky.state.attn.storage = jurnal Anda tidak dapat menyimpan item baru dari { $account }. periksa apakah jurnal Anda memiliki ruang kosong. item yang sudah ada di jurnal Anda tetap tersimpan.
 
@@ -483,7 +483,7 @@ journal.window.sources.bluesky.state.empty = terhubung dan terkini. akun ini mem
 
 journal.window.sources.bluesky.state.media.missing.count =
 { $quantity ->
-       *[other] { $count } lampiran media tidak dapat diambil dari host akun. postingannya tetap di jurnal Anda.
+       *[other] { $count } lampiran media tidak dapat diambil dari server akun. postingannya tetap di jurnal Anda.
     }
 
 journal.window.sources.bluesky.state.media.pending.count =
@@ -491,32 +491,32 @@ journal.window.sources.bluesky.state.media.pending.count =
        *[other] { $count } lampiran media masih masuk atau sedang diproses.
     }
 
-journal.window.sources.bluesky.state.offline = tidak dapat menjangkau { $pds } pada pemeriksaan terakhir. jurnal Anda akan mencoba lagi saat dapat dijangkau.
+journal.window.sources.bluesky.state.offline = tidak dapat menjangkau { $pds } pada pemeriksaan terakhir. jurnal Anda akan mencoba lagi saat server itu dapat dijangkau.
 
 journal.window.sources.bluesky.state.partial = sebagian riwayat belum selesai masuk. item yang sudah ada di jurnal Anda siap dibaca.
 
 journal.window.sources.bluesky.state.paused = akun ini dijeda. tidak ada hal baru yang masuk; item yang sudah ada di jurnal Anda tetap tersimpan.
 
-journal.window.sources.bluesky.state.ratelimit = host akun Anda meminta jurnal Anda memperlambat. proses akan berlanjut otomatis setelah { $when }.
+journal.window.sources.bluesky.state.ratelimit = server akun Anda meminta jurnal Anda untuk melambat. proses akan berlanjut otomatis setelah { $when }.
 
-journal.window.sources.bluesky.state.ratelimit.plain = host akun Anda meminta jurnal Anda memperlambat. proses akan berlanjut otomatis.
+journal.window.sources.bluesky.state.ratelimit.plain = server akun Anda meminta jurnal Anda untuk melambat. proses akan berlanjut otomatis.
 
 journal.window.sources.bluesky.state.unreadable.count =
 { $quantity ->
        *[other] { $count } item tidak dapat dibaca dan dilewati.
     }
 
-journal.window.sources.bluesky.trust.b1 = jurnal Anda hanya meminta masuk untuk memverifikasi identitas bahwa Anda mengendalikan akun; token masuk tidak disimpan untuk sinkronisasi.
+journal.window.sources.bluesky.trust.b1 = jurnal Anda hanya meminta proses masuk khusus identitas untuk memverifikasi bahwa Anda mengendalikan akun; token masuk tidak disimpan untuk sinkronisasi.
 
-journal.window.sources.bluesky.trust.b2 = tidak ada izin yang diminta untuk memposting, mengunggah, mengirim pesan langsung atau berbagi pengalaman. berbagi pengalaman tetap terpisah, dan memutuskan koneksi salah satunya membuat yang lain tetap berjalan.
+journal.window.sources.bluesky.trust.b2 = tidak ada izin yang diminta untuk memposting, mengunggah, mengirim pesan langsung, atau berbagi pengalaman. berbagi pengalaman tetap terpisah, dan memutuskan koneksi salah satunya membuat yang lain tetap berjalan.
 
-journal.window.sources.bluesky.trust.b3 = setelah terverifikasi, jurnal Anda membaca item publik langsung dari host akun Anda menggunakan ID permanen akun, sehingga pergantian nama pengguna atau perpindahan host membuat riwayat Anda tetap menyatu.
+journal.window.sources.bluesky.trust.b3 = setelah terverifikasi, jurnal Anda membaca item publik langsung dari server akun Anda menggunakan ID permanen akun, sehingga riwayat Anda tetap menyatu saat nama pengguna berganti atau akun pindah server.
 
-journal.window.sources.bluesky.trust.b4 = host akun Anda melihat permintaan publik yang dikirim jurnal Anda kepadanya. semua yang dimasukkan berada di jurnal Anda, dan jurnal Anda merangkumnya menggunakan model yang Anda pilih.
+journal.window.sources.bluesky.trust.b4 = server akun Anda melihat permintaan publik yang dikirim jurnal Anda kepadanya. semua yang dimasukkan berada di jurnal Anda, dan jurnal Anda merangkumnya menggunakan model yang Anda pilih.
 
 journal.window.sources.bluesky.trust.summary = cara kerjanya
 
-journal.window.sources.bluesky.trust.surface = masuk hanya membuktikan bahwa Anda mengendalikan akun ini. jurnal Anda membaca postingan publik, artikel dan tindakan langsung dari host akun Anda dan tidak pernah memposting, menyukai atau mengubah apa pun di akun Anda. sol pbc tidak terlibat dalam proses masuk dan sinkronisasi.
+journal.window.sources.bluesky.trust.surface = masuk hanya membuktikan bahwa Anda mengendalikan akun ini. jurnal Anda membaca postingan publik, artikel dan tindakan langsung dari server akun Anda dan tidak pernah memposting, menyukai atau mengubah apa pun di akun Anda. sol pbc tidak terlibat dalam proses masuk dan sinkronisasi.
 
 journal.window.sources.bluesky.waiting.body = selesaikan proses masuk untuk { $handle } di browser Anda, lalu kembali ke sini. tidak ada yang disimpan sampai Anda mengonfirmasi pilihan Anda.
 
@@ -528,7 +528,7 @@ journal.window.sources.bluesky.waiting.fallback.label = alamat web pengalihan
 
 journal.window.sources.bluesky.waiting.fallback.submit = selesaikan verifikasi
 
-journal.window.sources.bluesky.waiting.fallback.summary = proses masuk tidak kembali secara otomatis?
+journal.window.sources.bluesky.waiting.fallback.summary = tidak kembali otomatis setelah masuk?
 
 journal.window.sources.bluesky.waiting.heading = menunggu proses masuk
 
@@ -540,7 +540,7 @@ journal.window.sources.bluesky.waiting.title = Bluesky ({ $account })
 
 journal.window.sources.bluesky.widen.cancel = pertahankan pilihan saat ini
 
-journal.window.sources.bluesky.widen.intro = memperluas rentang atau mengaktifkan jenis akan memasukkan apa yang belum masuk. mempersempit atau menonaktifkan jenis hanya berlaku untuk aktivitas baru dan tetap menyimpan semua yang sudah ada di jurnal Anda.
+journal.window.sources.bluesky.widen.intro = memperluas rentang atau mengaktifkan jenis akan memasukkan apa yang belum masuk. mempersempit rentang atau menonaktifkan jenis hanya berlaku untuk aktivitas baru dan tetap menyimpan semua yang sudah ada di jurnal Anda.
 
 journal.window.sources.bluesky.widen.save = simpan perubahan
 
@@ -594,7 +594,7 @@ journal.window.sources.catalog.scope.all.apps = aplikasi solstone di semua peran
 
 journal.window.sources.catalog.scope.android = aplikasi solstone di android
 
-journal.window.sources.catalog.scope.desktop = aplikasi solstone di mac, windows dan linux
+journal.window.sources.catalog.scope.desktop = aplikasi solstone di mac, windows, dan linux
 
 journal.window.sources.catalog.scope.ios = aplikasi solstone di iphone dan ipad
 
@@ -602,11 +602,11 @@ journal.window.sources.catalog.scope.iphone.android = aplikasi solstone di iphon
 
 journal.window.sources.catalog.scope.mac.linux = aplikasi solstone di mac dan linux
 
-journal.window.sources.catalog.scope.mobile = aplikasi solstone di iphone, ipad dan android
+journal.window.sources.catalog.scope.mobile = aplikasi solstone di iphone, ipad, dan android
 
 journal.window.sources.catalog.sync.email.desc = pesan terkirim yang Anda pilih dari kotak surat Anda
 
-journal.window.sources.catalog.sync.garmin.desc = olahraga, tidur dan pengukuran tubuh dari Garmin
+journal.window.sources.catalog.sync.garmin.desc = olahraga, tidur, dan pengukuran tubuh dari Garmin
 
 journal.window.sources.catalog.sync.granola.desc = catatan rapat dan transkrip dari Granola
 
@@ -691,7 +691,7 @@ journal.window.sources.discovery.device.active = digunakan di { $devices }
 
 journal.window.sources.discovery.drop.action = lepaskan file
 
-journal.window.sources.discovery.drop.desc = Day One, Google Takeout, ChatGPT, PDF, audio atau gambar.
+journal.window.sources.discovery.drop.desc = Day One, Google Takeout, ChatGPT, PDF, audio, atau gambar.
 
 journal.window.sources.discovery.drop.title = lepaskan file atau tempel teks
 
@@ -701,9 +701,9 @@ journal.window.sources.discovery.fallback.import = impor file dari aplikasi lain
 
 journal.window.sources.discovery.group.devices = di perangkat Anda
 
-journal.window.sources.discovery.group.devices.note = aktifkan di aplikasi solstone di setiap perangkat, atau di ekstensi solstone untuk browser desktop.
+journal.window.sources.discovery.group.devices.note = aktifkan sumber ini di aplikasi solstone di setiap perangkat, atau di ekstensi solstone untuk browser desktop.
 
-journal.window.sources.discovery.group.importers = pengimpor sekali pakai
+journal.window.sources.discovery.group.importers = pengimpor satu kali
 
 journal.window.sources.discovery.group.syncs = sinkronisasi jurnal
 
@@ -713,7 +713,7 @@ journal.window.sources.discovery.importers.show.all = tampilkan semua pengimpor 
 
 journal.window.sources.discovery.importers.show.fewer = tampilkan pengimpor populer
 
-journal.window.sources.discovery.lede = hubungkan sinkronisasi jurnal, lepaskan file atau telusuri pengimpor sekali pakai.
+journal.window.sources.discovery.lede = hubungkan sinkronisasi jurnal, lepaskan file, atau telusuri pengimpor satu kali.
 
 journal.window.sources.discovery.load.failed = tidak dapat memuat katalog sumber lengkap saat ini.
 
@@ -721,7 +721,7 @@ journal.window.sources.discovery.reset = tampilkan semua
 
 journal.window.sources.discovery.search.aria = cari sumber untuk ditambahkan
 
-journal.window.sources.discovery.search.placeholder = cari sinkronisasi, pengimpor atau perangkat…
+journal.window.sources.discovery.search.placeholder = cari sinkronisasi, pengimpor, atau perangkat…
 
 journal.window.sources.email.attention.password.alert = Gmail berhenti menerima kata sandi khusus app ini. mengubah kata sandi Google Anda otomatis mencabut kata sandi khusus app. buat kata sandi khusus app baru di Google dan simpan di sini untuk melanjutkan sinkronisasi; pesan yang sudah ada di jurnal Anda tetap tersimpan.
 
@@ -740,15 +740,15 @@ journal.window.sources.email.choose.estimate.gloss1 = pesan yang dikirim berdeka
 
 journal.window.sources.email.choose.estimate.gloss2 = email yang lebih lama diproses dari yang terbaru, setelah aktivitas hari ini. Anda dapat menjeda atau melanjutkannya kapan saja di status.
 
-journal.window.sources.email.choose.estimate.zero = 0 segmen lama · 0 hari lalu · 0 pemikiran untuk mengejar ketertinggalan
+journal.window.sources.email.choose.estimate.zero = 0 segmen lama · 0 hari yang sudah lewat · 0 pemikiran untuk mengejar ketertinggalan
 
-journal.window.sources.email.choose.folder.cap = Gmail mengembalikan jumlah bulat pasti yang mungkin mencerminkan batas folder IMAP. periksa pengaturan Gmail di bawah Penerusan dan POP/IMAP jika email terkirim yang lebih lama tampak hilang.
+journal.window.sources.email.choose.folder.cap = Gmail melaporkan angka yang bulat persis yang mungkin mencerminkan batas folder IMAP. periksa pengaturan Gmail di bagian Penerusan dan POP/IMAP jika email terkirim yang lebih lama tampak hilang.
 
 journal.window.sources.email.choose.heading = pilih apa yang masuk
 
 journal.window.sources.email.choose.left.out.note = pesan ini dilewati otomatis, dan tidak ada isi pesan yang disimpan untuk pesan tersebut.
 
-journal.window.sources.email.choose.left.out.summary = { $count } tidak disertakan otomatis
+journal.window.sources.email.choose.left.out.summary = { $count } otomatis tidak disertakan
 
 journal.window.sources.email.choose.range.count =
 { $quantity ->
@@ -760,11 +760,11 @@ journal.window.sources.email.choose.range.delta =
        *[other] +{ $count } pesan lagi
     }
 
-journal.window.sources.email.choose.range.helper = pesan baru yang dikirim dari jenis yang Anda pilih masuk otomatis setelah Anda memulai. Anda dapat mengubahnya nanti.
+journal.window.sources.email.choose.range.helper = pesan terkirim baru dari jenis yang Anda pilih masuk otomatis setelah Anda memulai. Anda dapat mengubahnya nanti.
 
 journal.window.sources.email.choose.range.none.count = 0 pesan lama
 
-journal.window.sources.email.choose.summary = { $scanned } pesan di kotak surat Anda telah dipindai. { $eligible } pesan terkirim dari { $earliest } sampai hari ini dapat masuk, ditambah { $left_out } tidak disertakan.
+journal.window.sources.email.choose.summary = { $scanned } pesan di kotak surat Anda telah dipindai. { $eligible } pesan terkirim dari { $earliest } sampai hari ini dapat masuk, ditambah { $left_out } yang tidak disertakan.
 
 journal.window.sources.email.choose.summary.no.leftout = { $scanned } pesan di kotak surat Anda telah dipindai. { $eligible } pesan terkirim dari { $earliest } sampai hari ini dapat masuk.
 
@@ -780,11 +780,11 @@ journal.window.sources.email.connect.field.password = kata sandi khusus app
 
 journal.window.sources.email.connect.guide.heading = buat kata sandi khusus app Google
 
-journal.window.sources.email.connect.guide.step1.link = buka kata sandi khusus app Google
+journal.window.sources.email.connect.guide.step1.link = buka halaman kata sandi khusus app Google
 
-journal.window.sources.email.connect.guide.step1.sentence = { $link_start }buka kata sandi khusus app Google{ $link_end } dan masuk ke akun Google Anda.
+journal.window.sources.email.connect.guide.step1.sentence = { $link_start }buka halaman kata sandi khusus app Google{ $link_end } dan masuk ke akun Google Anda.
 
-journal.window.sources.email.connect.guide.step2 = masukkan nama seperti "solstone" lalu pilih buat.
+journal.window.sources.email.connect.guide.step2 = masukkan nama seperti "solstone" lalu pilih Buat.
 
 journal.window.sources.email.connect.guide.step3 = salin kata sandi 16 karakter lalu tempel di bawah. spasi tidak masalah.
 
@@ -798,7 +798,7 @@ journal.window.sources.email.connect.imap.advanced.summary = pengaturan server o
 
 journal.window.sources.email.connect.imap.cert.fingerprint = SHA-256 sertifikat: { $fingerprint }
 
-journal.window.sources.email.connect.imap.cert.notice = server IMAP lokal ini menunjukkan sertifikat yang tidak tepercaya secara default. periksa sidik jari SHA-256 di bawah terhadap bridge lokal atau server email Anda sebelum mempercayainya.
+journal.window.sources.email.connect.imap.cert.notice = server IMAP lokal ini menunjukkan sertifikat yang tidak tepercaya secara default. cocokkan sidik jari SHA-256 di bawah dengan yang ada di bridge lokal atau server email Anda sebelum memercayainya.
 
 journal.window.sources.email.connect.imap.cert.trust = percayai sertifikat lokal ini dan hubungkan
 
@@ -836,15 +836,15 @@ journal.window.sources.email.connect.imap.tls.starttls = STARTTLS (port 143)
 
 journal.window.sources.email.connect.imap.trust.bullet1 = jurnal Anda menggunakan perintah IMAP hanya baca untuk memindai header di folder email Anda terlebih dahulu, lalu hanya membaca pesan yang Anda pilih.
 
-journal.window.sources.email.connect.imap.trust.bullet2 = jurnal melewati folder draf, sampah dan spam secara otomatis. jurnal menyimpan kata-kata yang Anda tulis, pesan yang dibalas, teks pesan yang Anda teruskan (masing-masing hingga batas ukuran), dan nama lampiran, ditambah apa yang dibacanya dari file terlampir yang Anda pilih untuk dimasukkan (dan file asli hanya jika Anda mengaktifkannya).
+journal.window.sources.email.connect.imap.trust.bullet2 = jurnal melewati folder draf, sampah, dan spam secara otomatis. jurnal menyimpan kata-kata yang Anda tulis, pesan yang dibalas, teks pesan yang Anda teruskan (masing-masing hingga batas ukuran), dan nama lampiran, ditambah apa yang dibacanya dari file terlampir yang Anda pilih untuk dimasukkan (dan file asli hanya jika Anda mengaktifkannya).
 
 journal.window.sources.email.connect.imap.trust.bullet3 = jurnal Anda menyimpan indeks header lokal agar pemindaian tetap cepat. memutuskan koneksi menghentikan sinkronisasi dan menghapus kata sandi tersimpan serta indeks header; pesan yang sudah ada di jurnal Anda tetap tersimpan.
 
 journal.window.sources.email.connect.imap.trust.bullet4 = jika penyedia Anda mendukung kata sandi khusus app, buat satu khusus untuk jurnal Anda agar Anda dapat mencabutnya kapan saja di pengaturan akun penyedia email Anda.
 
-journal.window.sources.email.connect.imap.trust.surface = kata sandi IMAP atau kata sandi khusus app biasanya memberi akses penuh ke kotak surat Anda, termasuk mengirim dan menghapus email. jurnal Anda hanya membaca dan tidak pernah mengirim, menandai sebagai dibaca, memindahkan atau menghapus email. jurnal Anda terhubung langsung ke server email Anda, dengan sol pbc tidak terlibat dalam proses masuk dan sinkronisasi.
+journal.window.sources.email.connect.imap.trust.surface = kata sandi IMAP atau kata sandi khusus app biasanya memberi akses penuh ke kotak surat Anda, termasuk mengirim dan menghapus email. jurnal Anda hanya membaca dan tidak pernah mengirim, menandai sebagai dibaca, memindahkan, atau menghapus email. jurnal Anda terhubung langsung ke server email Anda, tanpa melibatkan sol pbc dalam proses masuk dan sinkronisasi.
 
-journal.window.sources.email.connect.lede = masukkan email yang Anda tulis dan pesan yang dijawab setiap balasan. jurnal Anda memindai kotak surat Anda terlebih dahulu, lalu membiarkan Anda memilih apa yang masuk sebelum apa pun disinkronkan.
+journal.window.sources.email.connect.lede = masukkan email yang Anda tulis dan pesan yang dijawab setiap balasan. jurnal Anda memindai kotak surat Anda terlebih dahulu, lalu Anda memilih apa yang masuk sebelum apa pun disinkronkan.
 
 journal.window.sources.email.connect.placeholder.email = you@gmail.com
 
@@ -854,7 +854,7 @@ journal.window.sources.email.connect.provider.label = penyedia email
 
 journal.window.sources.email.connect.provider.note = pilih Gmail untuk penyiapan Google terpandu, atau IMAP untuk penyedia mana pun yang mendukung IMAP dengan kata sandi atau kata sandi khusus app.
 
-journal.window.sources.email.connect.provider.note.microsoft = pilih Gmail, Outlook pribadi atau IMAP untuk penyedia mana pun yang mendukung IMAP dengan kata sandi atau kata sandi khusus app.
+journal.window.sources.email.connect.provider.note.microsoft = pilih Gmail, Outlook pribadi, atau IMAP untuk penyedia mana pun yang mendukung IMAP dengan kata sandi atau kata sandi khusus app.
 
 journal.window.sources.email.connect.reassurance = tidak ada yang disinkronkan selama pemindaian. Anda akan meninjau apa yang ditemukan sebelum pesan mana pun masuk.
 
@@ -864,7 +864,7 @@ journal.window.sources.email.connect.submitting = menghubungkan…
 
 journal.window.sources.email.connect.trust.bullet1 = jurnal Anda menggunakan perintah IMAP hanya baca untuk memindai header terlebih dahulu, lalu hanya membaca pesan yang Anda pilih.
 
-journal.window.sources.email.connect.trust.bullet2 = jurnal menyimpan kata-kata yang Anda tulis, pesan yang dibalas, teks pesan yang Anda teruskan (masing-masing hingga batas ukuran), dan nama lampiran, ditambah apa yang dibacanya dari file terlampir yang Anda pilih untuk dimasukkan (dan file asli hanya jika Anda mengaktifkannya). jurnal tidak menyimpan pesan mentah, header lengkap atau HTML.
+journal.window.sources.email.connect.trust.bullet2 = jurnal menyimpan kata-kata yang Anda tulis, pesan yang dibalas, teks pesan yang Anda teruskan (masing-masing hingga batas ukuran), dan nama lampiran, ditambah apa yang dibacanya dari file terlampir yang Anda pilih untuk dimasukkan (dan file asli hanya jika Anda mengaktifkannya). jurnal tidak menyimpan pesan mentah, header lengkap, atau HTML.
 
 journal.window.sources.email.connect.trust.bullet3 = jurnal Anda menyimpan indeks header lokal agar pemindaian tetap cepat. memutuskan koneksi menghentikan sinkronisasi dan menghapus kata sandi khusus app serta indeks header; pesan yang sudah ada di jurnal Anda tetap tersimpan.
 
@@ -872,7 +872,7 @@ journal.window.sources.email.connect.trust.bullet4 = Anda dapat mencabut kata sa
 
 journal.window.sources.email.connect.trust.summary = cara kerjanya dan cara mencabutnya
 
-journal.window.sources.email.connect.trust.surface = kata sandi khusus app Google juga dapat membuat aplikasi mengirim dan menghapus email. jurnal Anda hanya membaca dan tidak pernah mengirim, menandai sebagai dibaca, memberi label, memindahkan atau menghapus email. jurnal Anda terhubung langsung ke Google, dengan sol pbc tidak terlibat dalam proses masuk dan sinkronisasi.
+journal.window.sources.email.connect.trust.surface = kata sandi khusus app Google juga memungkinkan aplikasi mengirim dan menghapus email. jurnal Anda hanya membaca dan tidak pernah mengirim, menandai sebagai dibaca, memberi label, memindahkan, atau menghapus email. jurnal Anda terhubung langsung ke Google, tanpa melibatkan sol pbc dalam proses masuk dan sinkronisasi.
 
 journal.window.sources.email.connect.use.surface = jurnal Anda menggunakan email yang Anda masukkan untuk pencarian, serta menata dan merangkumnya dengan model yang Anda pilih. agen hanya dapat membacanya di tempat Anda memberi mereka akses. layanan opsional yang Anda aktifkan untuk seluruh jurnal Anda memperlakukan email sama seperti hal lain di dalamnya.
 
@@ -925,7 +925,7 @@ journal.window.sources.email.discover.hint.fastmail.plan = masuk langsung dengan
 
 journal.window.sources.email.discover.hint.forwardemail.paid = gunakan kata sandi IMAP yang dibuat di pengaturan alias ForwardEmail Anda.
 
-journal.window.sources.email.discover.hint.forwardemail.split = ForwardEmail menawarkan penerusan email gratis maupun kotak surat IMAP berbayar. pilih yang Anda gunakan.
+journal.window.sources.email.discover.hint.forwardemail.split = ForwardEmail menawarkan baik penerusan email gratis maupun kotak surat IMAP berbayar. pilih yang Anda gunakan.
 
 journal.window.sources.email.discover.hint.generic.app.pw = buat kata sandi khusus app untuk IMAP di pengaturan keamanan penyedia email Anda lalu tempel di bawah.
 
@@ -933,7 +933,7 @@ journal.window.sources.email.discover.hint.gmx.webde = aktifkan akses POP3 dan I
 
 journal.window.sources.email.discover.hint.icloud.app.password = buat kata sandi khusus app di pengaturan Akun Apple Anda di bawah Masuk & Keamanan, lalu tempel di bawah.
 
-journal.window.sources.email.discover.hint.icloud.custom.domain = domain kustom iCloud+ masuk ke IMAP dengan alamat @icloud.com utama Anda dan kata sandi khusus app Apple. masukkan alamat @icloud.com utama Anda di kolom nama login IMAP di bawah.
+journal.window.sources.email.discover.hint.icloud.custom.domain = untuk domain kustom iCloud+, masuk ke IMAP dengan alamat @icloud.com utama Anda dan kata sandi khusus app Apple. masukkan alamat @icloud.com utama Anda di kolom nama login IMAP di bawah.
 
 journal.window.sources.email.discover.hint.imap.toggle.app.pw = aktifkan IMAP di pengaturan webmail Anda dan gunakan kata sandi khusus app atau kode otorisasi sebagai pengganti kata sandi biasa Anda.
 
@@ -969,9 +969,9 @@ journal.window.sources.email.discover.primary.username.note = masukkan alamat @i
 
 journal.window.sources.email.discover.unsupported.hey = HEY tidak menawarkan akses IMAP, sehingga kotak surat ini tidak dapat terhubung secara langsung.
 
-journal.window.sources.email.discover.unsupported.microsoft = Microsoft sudah menghentikan kata sandi IMAP untuk kotak surat Outlook, Hotmail, Live dan Microsoft 365. proses masuk Microsoft belum tersedia di sini.
+journal.window.sources.email.discover.unsupported.microsoft = Microsoft sudah menghentikan kata sandi IMAP untuk kotak surat Outlook, Hotmail, Live, dan Microsoft 365. proses masuk Microsoft belum tersedia di sini.
 
-journal.window.sources.email.discover.unsupported.microsoft.work = kotak surat kerja dan sekolah Microsoft 365 belum didukung di sini. Microsoft sudah menghentikan kata sandi IMAP untuk kotak surat tersebut, dan proses masuk Outlook di sini hanya berfungsi dengan akun Outlook.com, Hotmail, Live dan MSN pribadi.
+journal.window.sources.email.discover.unsupported.microsoft.work = kotak surat kerja dan sekolah Microsoft 365 belum didukung di sini. Microsoft sudah menghentikan kata sandi IMAP untuk kotak surat tersebut, dan proses masuk Outlook di sini hanya berfungsi dengan akun Outlook.com, Hotmail, Live, dan MSN pribadi.
 
 journal.window.sources.email.discover.unsupported.rediffmail = kotak surat Rediffmail gratis tidak menyertakan akses IMAP. jika Anda memiliki Rediffmail Pro, masukkan pengaturan server Anda di bawah.
 
@@ -989,9 +989,9 @@ journal.window.sources.email.error.auth = Gmail tidak menerima email dan kata sa
 
 journal.window.sources.email.error.busy = pemindaian atau sinkronisasi email sudah berlangsung. tunggu sebentar lalu coba lagi.
 
-journal.window.sources.email.error.imap = tidak dapat membaca Semua Email melalui IMAP. di pengaturan Gmail di bawah Label, aktifkan "Tampilkan di IMAP" untuk Semua Email, atau periksa dengan admin Google Workspace Anda jika IMAP nonaktif, lalu coba lagi.
+journal.window.sources.email.error.imap = tidak dapat membaca Semua Email melalui IMAP. di pengaturan Gmail di tab Label, aktifkan "Tampilkan di IMAP" untuk Semua Email, atau tanyakan ke admin Google Workspace Anda jika IMAP nonaktif, lalu coba lagi.
 
-journal.window.sources.email.error.imap.auth = server email Anda tidak menerima proses masuk ini. periksa alamat, nama login dan kata sandi atau kata sandi khusus app Anda, lalu coba lagi.
+journal.window.sources.email.error.imap.auth = server email Anda tidak menerima proses masuk ini. periksa alamat, nama login, dan kata sandi atau kata sandi khusus app Anda, lalu coba lagi.
 
 journal.window.sources.email.error.imap.disabled = akses IMAP tampaknya dinonaktifkan untuk kotak surat ini. aktifkan IMAP di pengaturan penyedia email Anda, lalu coba lagi.
 
@@ -1001,7 +1001,7 @@ journal.window.sources.email.error.imap.missing.host = masukkan alamat server IM
 
 journal.window.sources.email.error.imap.missing.password = masukkan kata sandi IMAP atau kata sandi khusus app Anda.
 
-journal.window.sources.email.error.imap.unreachable = tidak dapat terhubung ke server email Anda saat ini. periksa alamat server, port dan koneksi internet, lalu coba lagi.
+journal.window.sources.email.error.imap.unreachable = tidak dapat terhubung ke server email Anda saat ini. periksa alamat server, port, dan koneksi internet, lalu coba lagi.
 
 journal.window.sources.email.error.invalid.input = periksa apa yang Anda masukkan lalu coba lagi.
 
@@ -1013,25 +1013,25 @@ journal.window.sources.email.error.missing.password = masukkan kata sandi khusus
 
 journal.window.sources.email.error.oauth.required = server email ini hanya menerima proses masuk OAuth dan tidak mengizinkan kata sandi IMAP.
 
-journal.window.sources.email.error.password.expired = kata sandi email Anda sudah kedaluwarsa. perbarui di penyedia email Anda, lalu masukkan kata sandi baru di sini.
+journal.window.sources.email.error.password.expired = kata sandi email Anda sudah kedaluwarsa. perbarui kata sandi tersebut di penyedia email Anda, lalu masukkan yang baru di sini.
 
 journal.window.sources.email.error.preview = tidak dapat memperbarui jumlah pesan. coba lagi.
 
-journal.window.sources.email.error.rate.limited = server email Anda meminta jurnal Anda memperlambat. tunggu beberapa menit lalu coba lagi.
+journal.window.sources.email.error.rate.limited = server email Anda meminta jurnal Anda melambat. tunggu beberapa menit lalu coba lagi.
 
 journal.window.sources.email.error.storage = jurnal Anda tidak dapat menyimpan apa yang datang dari email. periksa apakah jurnal Anda memiliki ruang kosong, lalu coba lagi. pesan yang sudah ada di jurnal Anda tetap tersimpan.
 
-journal.window.sources.email.error.sync.incomplete = sinkronisasi email terakhir Anda berhenti sebelum selesai. jurnal Anda terus mencoba sendiri, atau Anda dapat mencoba lagi sekarang; pesan yang sudah ada di jurnal Anda tetap tersimpan.
+journal.window.sources.email.error.sync.incomplete = beberapa sinkronisasi email terakhir Anda berhenti sebelum selesai. jurnal Anda terus mencoba sendiri, atau Anda dapat mencoba lagi sekarang; pesan yang sudah ada di jurnal Anda tetap tersimpan.
 
-journal.window.sources.email.error.tls.failed = tidak dapat membuat koneksi TLS yang aman ke server email ini. periksa alamat server, port dan keamanan koneksi, lalu coba lagi.
+journal.window.sources.email.error.tls.failed = tidak dapat membuat koneksi TLS yang aman ke server email ini. periksa alamat server, port, dan keamanan koneksi, lalu coba lagi.
 
-journal.window.sources.email.error.tls.untrusted = server email lokal Anda menunjukkan sertifikat yang berbeda dari yang Anda percayai. putuskan koneksi dan hubungkan kembali untuk meninjau dan mempercayai sidik jari baru.
+journal.window.sources.email.error.tls.untrusted = server email lokal Anda menunjukkan sertifikat yang berbeda dari yang Anda percayai. putuskan koneksi dan hubungkan kembali untuk meninjau dan memercayai sidik jari baru.
 
 journal.window.sources.email.error.unreachable = tidak dapat terhubung ke Gmail saat ini. periksa koneksi internet jurnal Anda lalu coba lagi.
 
 journal.window.sources.email.error.web.login.required = penyedia email Anda meminta Anda masuk di web sebelum mengizinkan akses IMAP. masuklah di sana, lalu coba lagi.
 
-journal.window.sources.email.fetch.explanation = jurnal Anda mengambil pesan yang dipilih dari yang terbaru, lalu memproses hari yang lebih lama setelah aktivitas hari ini.
+journal.window.sources.email.fetch.explanation = jurnal Anda mengambil pesan yang dipilih dari yang terbaru, lalu memproses hari-hari sebelumnya setelah aktivitas hari ini.
 
 journal.window.sources.email.fetch.heading = memasukkan pesan yang Anda pilih
 
@@ -1084,9 +1084,9 @@ journal.window.sources.email.files.estimate.files =
        *[other] ~{ $count } file
     }
 
-journal.window.sources.email.files.estimate.gloss = file disimpan saat sinkronisasi dan dibaca di latar belakang. foto dan gambar lainnya masing-masing dapat memerlukan satu pemikiran, terpisah dari pesan di atas. teks pada tangkapan layar dan halaman PDF hasil pindaian dibuat dapat dicari oleh jurnal Anda tanpa pemikiran.
+journal.window.sources.email.files.estimate.gloss = file disimpan saat sinkronisasi dan dibaca di latar belakang. foto dan gambar lainnya masing-masing dapat memerlukan satu pemikiran, terpisah dari pesan di atas. jurnal Anda membuat teks pada tangkapan layar dan halaman PDF hasil pindaian dapat dicari tanpa pemikiran.
 
-journal.window.sources.email.files.estimate.heading = yang akan ditambahkan file
+journal.window.sources.email.files.estimate.heading = tambahan dari file
 
 journal.window.sources.email.files.estimate.zero = tidak ada file baru untuk dibaca
 
@@ -1124,13 +1124,13 @@ journal.window.sources.email.files.option.sent = file pada email yang Anda kirim
 
 journal.window.sources.email.files.option.sent.desc = PDF, file teks dan gambar yang Anda lampirkan.
 
-journal.window.sources.email.files.originals.desc = jurnal Anda selalu menyimpan apa yang dibacanya dari setiap file. ini juga menyimpan file aslinya, alih-alih menghapus setiap salinan yang disimpan setelah jurnal Anda selesai memprosesnya.
+journal.window.sources.email.files.originals.desc = jurnal Anda selalu menyimpan apa yang dibacanya dari setiap file. opsi ini juga menyimpan file aslinya, alih-alih menghapus setiap salinan yang disimpan setelah jurnal Anda selesai memprosesnya.
 
 journal.window.sources.email.files.originals.label = simpan juga file aslinya
 
-journal.window.sources.email.files.originals.later = file yang sudah ada di jurnal Anda hanya menyimpan apa yang dibaca darinya.
+journal.window.sources.email.files.originals.later = untuk file yang sudah ada di jurnal Anda, yang tersimpan hanya apa yang sudah dibaca darinya.
 
-journal.window.sources.email.gmail.disconnect.modal.body = pesan yang sudah ada di jurnal Anda tetap tersimpan. memutuskan koneksi menghentikan sinkronisasi email di sini dan menghapus proses masuk Google tersimpan Anda. jurnal Anda juga menghapus indeks header dan pilihan tersimpan Anda, sehingga menghubungkan kembali nanti berarti memindai kotak surat Anda lagi dan memilih apa yang masuk.
+journal.window.sources.email.gmail.disconnect.modal.body = pesan yang sudah ada di jurnal Anda tetap tersimpan. memutuskan koneksi menghentikan sinkronisasi email di sini dan menghapus akses masuk Google tersimpan Anda. jurnal Anda juga menghapus indeks header dan pilihan tersimpan Anda, sehingga menghubungkan kembali nanti berarti memindai kotak surat Anda lagi dan memilih apa yang masuk.
 
 journal.window.sources.email.gmail.error.denied = tidak dapat menyelesaikan proses masuk dengan Google.
 
@@ -1140,23 +1140,23 @@ journal.window.sources.email.gmail.error.expired = upaya masuk Google itu kedalu
 
 journal.window.sources.email.gmail.error.network = jurnal Anda tidak dapat menyelesaikan pemeriksaan dengan Google. coba lagi nanti.
 
-journal.window.sources.email.gmail.error.scope = Google mengembalikan izin berbeda selain hanya lihat email, sehingga jurnal Anda tidak menyimpan proses masuk tersebut. coba lagi dan izinkan hanya lihat email, atau gunakan kata sandi khusus app Google di bawah.
+journal.window.sources.email.gmail.error.scope = Google memberikan izin yang berbeda dari izin hanya lihat email, sehingga jurnal Anda tidak menyimpan akses masuk tersebut. coba lagi dan izinkan hanya lihat email, atau gunakan kata sandi khusus app Google di bawah.
 
 journal.window.sources.email.gmail.error.unavailable = proses masuk Google tidak tersedia di sini. Anda dapat menggunakan kata sandi khusus app Google sebagai gantinya.
 
-journal.window.sources.email.gmail.fold.index = jurnal Anda menyimpan indeks header lokal agar pemindaian tetap cepat. menghapus email di Gmail akan menghapusnya dari jurnal Anda saat kotak surat Anda disinkronkan; jika Anda memutuskan koneksi atau proses masuk berhenti, pesan yang sudah ada di jurnal Anda tetap tersimpan. memutuskan koneksi juga menghapus indeks header.
+journal.window.sources.email.gmail.fold.index = jurnal Anda menyimpan indeks header lokal agar pemindaian tetap cepat. menghapus email di Gmail akan menghapusnya dari jurnal Anda saat kotak surat Anda disinkronkan; jika Anda memutuskan koneksi atau akses masuk berhenti berlaku, pesan yang sudah ada di jurnal Anda tetap tersimpan. memutuskan koneksi juga menghapus indeks header.
 
 journal.window.sources.email.gmail.fold.provider = jika Anda memilih penyedia model eksternal untuk jurnal Anda, ketentuan penyedia tersebut berlaku untuk apa yang dikirim jurnal Anda kepadanya.
 
-journal.window.sources.email.gmail.fold.revoke = memutuskan koneksi menghentikan sinkronisasi email dan menghapus proses masuk Google tersimpan Anda. jika memungkinkan, jurnal Anda meminta Google mencabut akses ke email Anda. Anda juga dapat menghapus akses solstone di akun Google Anda.
+journal.window.sources.email.gmail.fold.revoke = memutuskan koneksi menghentikan sinkronisasi email dan menghapus akses masuk Google tersimpan Anda. jika memungkinkan, jurnal Anda meminta Google mencabut akses ke email Anda. Anda juga dapat menghapus akses solstone di akun Google Anda.
 
 journal.window.sources.email.gmail.fold.scan = jurnal Anda memeriksa kotak surat Anda melalui antarmuka email Google untuk mengindeks header terlebih dahulu, dan hanya menyimpan pesan yang Anda pilih. tidak ada yang masuk ke jurnal Anda sampai Anda memilih.
 
-journal.window.sources.email.gmail.fold.storage.hardware = proses masuk Google Anda disegel dengan kunci bawaan komputer tempat jurnal Anda berjalan, sehingga hanya dapat dibuka di sana, dan tidak disertakan dalam cadangan. jika Anda memindahkan atau memulihkan jurnal Anda, Anda akan masuk lagi tanpa kehilangan email yang sudah ada di jurnal Anda.
+journal.window.sources.email.gmail.fold.storage.hardware = akses masuk Google Anda disegel dengan kunci bawaan komputer tempat jurnal Anda berjalan, sehingga hanya dapat dibuka di sana, dan tidak disertakan dalam cadangan. jika Anda memindahkan atau memulihkan jurnal Anda, Anda akan masuk lagi tanpa kehilangan email yang sudah ada di jurnal Anda.
 
-journal.window.sources.email.gmail.fold.storage.memory = Google memerlukan penyimpanan terlindungi. jurnal Anda menyimpan proses masuk ini di memori sampai dapat menyimpannya dengan aman atau jurnal Anda dimulai ulang.
+journal.window.sources.email.gmail.fold.storage.memory = Google memerlukan penyimpanan terlindungi. jurnal Anda menyimpan akses masuk ini di memori sampai dapat menyimpannya dengan aman atau jurnal Anda dimulai ulang.
 
-journal.window.sources.email.gmail.fold.storage.osstore = proses masuk Google Anda disimpan dengan perlindungan sistem operasi untuk akun Anda, dan tidak disertakan dalam cadangan. jika Anda memindahkan atau memulihkan jurnal Anda, Anda mungkin perlu masuk lagi; email yang sudah ada di jurnal Anda tetap tersimpan.
+journal.window.sources.email.gmail.fold.storage.osstore = akses masuk Google Anda disimpan dengan perlindungan sistem operasi untuk akun Anda, dan tidak disertakan dalam cadangan. jika Anda memindahkan atau memulihkan jurnal Anda, Anda mungkin perlu masuk lagi; email yang sudah ada di jurnal Anda tetap tersimpan.
 
 journal.window.sources.email.gmail.needed.alert = masuk dengan Google lagi untuk melanjutkan sinkronisasi. email yang sudah ada di jurnal Anda tetap tersimpan.
 
@@ -1182,7 +1182,7 @@ journal.window.sources.email.gmail.paste.placeholder = http://127.0.0.1:...
 
 journal.window.sources.email.gmail.reassure = membuka Google di browser Anda. tidak ada yang disinkronkan sampai Anda meninjau apa yang ditemukan dan memilih apa yang masuk.
 
-journal.window.sources.email.gmail.reconnect.error.account = Anda masuk ke { $actual }, bukan { $expected }. masuk dengan { $expected } untuk melanjutkan kotak surat ini, atau putuskan koneksi terlebih dahulu untuk menghubungkan kotak surat lain.
+journal.window.sources.email.gmail.reconnect.error.account = Anda masuk ke { $actual }, bukan { $expected }. masuk dengan { $expected } untuk melanjutkan sinkronisasi kotak surat ini, atau putuskan koneksi terlebih dahulu untuk menghubungkan kotak surat lain.
 
 journal.window.sources.email.gmail.recover.heading = atau hubungkan dengan kata sandi khusus app Google
 
@@ -1194,11 +1194,11 @@ journal.window.sources.email.gmail.recover.intro.nooffer = pesan dan pilihan And
 
 journal.window.sources.email.gmail.recover.saved = terhubung dengan kata sandi khusus app.
 
-journal.window.sources.email.gmail.recover.scope = kata sandi khusus app Google juga dapat membuat aplikasi mengirim dan menghapus email. jurnal Anda hanya membaca.
+journal.window.sources.email.gmail.recover.scope = kata sandi khusus app Google juga memungkinkan aplikasi mengirim dan menghapus email. jurnal Anda hanya membaca.
 
 journal.window.sources.email.gmail.recover.submit = hubungkan dengan kata sandi khusus app
 
-journal.window.sources.email.gmail.recover.warning = beralih ke kata sandi khusus app menghapus proses masuk Google tersimpan Anda.
+journal.window.sources.email.gmail.recover.warning = beralih ke kata sandi khusus app menghapus akses masuk Google tersimpan Anda.
 
 journal.window.sources.email.gmail.sign.in = masuk dengan Google
 
@@ -1206,19 +1206,19 @@ journal.window.sources.email.gmail.signin.starting = membuka proses masuk Google
 
 journal.window.sources.email.gmail.signout.warning = jika memungkinkan, jurnal Anda meminta Google mencabut akses solstone ke kotak surat ini.
 
-journal.window.sources.email.gmail.stopped.alert = proses masuk Google ini berhenti berfungsi. pesan yang sudah ada di jurnal Anda tetap tersimpan. masuk lagi untuk melanjutkan sinkronisasi.
+journal.window.sources.email.gmail.stopped.alert = akses masuk Google ini berhenti berfungsi. pesan yang sudah ada di jurnal Anda tetap tersimpan. masuk lagi untuk melanjutkan sinkronisasi.
 
-journal.window.sources.email.gmail.stopped.alert.nooffer = proses masuk Google ini berhenti berfungsi, sehingga tidak ada hal baru yang masuk. pesan yang sudah ada di jurnal Anda tetap tersimpan. hubungkan dengan kata sandi khusus app Google di bawah untuk melanjutkan sinkronisasi.
+journal.window.sources.email.gmail.stopped.alert.nooffer = akses masuk Google ini berhenti berfungsi, sehingga tidak ada hal baru yang masuk. pesan yang sudah ada di jurnal Anda tetap tersimpan. hubungkan dengan kata sandi khusus app Google di bawah untuk melanjutkan sinkronisasi.
 
-journal.window.sources.email.gmail.stopped.row = proses masuk Google ini berhenti berfungsi. tidak ada hal baru yang masuk; pesan yang sudah ada di jurnal Anda tetap tersimpan. masuk lagi atau gunakan kata sandi khusus app.
+journal.window.sources.email.gmail.stopped.row = akses masuk Google ini berhenti berfungsi. tidak ada hal baru yang masuk; pesan yang sudah ada di jurnal Anda tetap tersimpan. masuk lagi atau gunakan kata sandi khusus app.
 
-journal.window.sources.email.gmail.stopped.row.nooffer = proses masuk Google ini berhenti berfungsi. tidak ada hal baru yang masuk; pesan yang sudah ada di jurnal Anda tetap tersimpan. hubungkan dengan kata sandi khusus app.
+journal.window.sources.email.gmail.stopped.row.nooffer = akses masuk Google ini berhenti berfungsi. tidak ada hal baru yang masuk; pesan yang sudah ada di jurnal Anda tetap tersimpan. hubungkan dengan kata sandi khusus app.
 
 journal.window.sources.email.gmail.stopped.signin = masuk dengan Google lagi
 
 journal.window.sources.email.gmail.switch.action = beralih ke masuk dengan Google
 
-journal.window.sources.email.gmail.switch.body = alihkan { $account } dari kata sandi khusus app ke proses masuk Google hanya lihat. jurnal Anda menghapus kata sandi khusus app tersimpan, dan pesan yang sudah ada di jurnal Anda serta pilihan Anda saat ini tetap seperti semula.
+journal.window.sources.email.gmail.switch.body = alihkan { $account } dari kata sandi khusus app ke akses masuk Google hanya lihat. jurnal Anda menghapus kata sandi khusus app tersimpan, dan pesan yang sudah ada di jurnal Anda serta pilihan Anda saat ini tetap seperti semula.
 
 journal.window.sources.email.gmail.switch.error.account = Anda masuk ke { $actual }. masuk dengan { $expected } untuk mengalihkan kotak surat ini.
 
@@ -1230,9 +1230,9 @@ journal.window.sources.email.gmail.switch.error.scope = jurnal Anda memerlukan a
 
 journal.window.sources.email.gmail.switch.heading = beralih ke masuk dengan Google
 
-journal.window.sources.email.gmail.switch.receipt = beralih ke masuk dengan Google. kata sandi khusus app Anda telah dihapus dari jurnal Anda, dan email serta pilihan Anda tetap seperti semula. Anda dapat menghapus kata sandi khusus app lama di Google jika tidak lagi membutuhkannya.
+journal.window.sources.email.gmail.switch.receipt = sudah beralih ke masuk dengan Google. kata sandi khusus app Anda telah dihapus dari jurnal Anda, dan email serta pilihan Anda tetap seperti semula. Anda dapat menghapus kata sandi khusus app lama di Google jika tidak lagi membutuhkannya.
 
-journal.window.sources.email.gmail.trust.surface = jurnal Anda hanya meminta Google untuk melihat pesan email dan pengaturan Anda, dan tidak pernah mengirim, mengubah atau menghapus apa pun di Gmail. jurnal Anda terhubung langsung ke Google, dengan sol pbc tidak terlibat dalam proses masuk dan sinkronisasi.
+journal.window.sources.email.gmail.trust.surface = jurnal Anda hanya meminta izin kepada Google untuk melihat pesan email dan pengaturan Anda, dan tidak pernah mengirim, mengubah, atau menghapus apa pun di Gmail. jurnal Anda terhubung langsung ke Google, tanpa melibatkan sol pbc dalam proses masuk dan sinkronisasi.
 
 journal.window.sources.email.imap.attention.password.alert = server email Anda berhenti menerima kata sandi ini. perbarui atau buat kata sandi baru di pengaturan penyedia email Anda lalu simpan di sini untuk melanjutkan sinkronisasi; pesan yang sudah ada di jurnal Anda tetap tersimpan.
 
@@ -1259,7 +1259,7 @@ journal.window.sources.email.imap.row.attention.imap = server email Anda tidak m
 
 journal.window.sources.email.imap.row.attention.needed = masuk lagi untuk melanjutkan sinkronisasi.
 
-journal.window.sources.email.imap.row.attention.oauth = proses masuk email Anda perlu diperbarui. tidak ada hal baru yang masuk.
+journal.window.sources.email.imap.row.attention.oauth = akses masuk email Anda perlu diperbarui. tidak ada hal baru yang masuk.
 
 journal.window.sources.email.imap.row.attention.password = server email Anda berhenti menerima kata sandi ini. tidak ada hal baru yang masuk.
 
@@ -1267,14 +1267,14 @@ journal.window.sources.email.imap.row.attention.unreachable = tidak dapat terhub
 
 journal.window.sources.email.imap.runs.modal.body =
 { $quantity ->
-       *[other] tindakan ini memindahkan { $count } pesan email dari sinkronisasi { $date } ke Tong Sampah jurnal Anda. tidak ada yang berubah di server email Anda. pesan menunggu di Tong Sampah sampai dihapus permanen, dan Anda dapat memulihkannya sampai saat itu. pesan yang dihapus tidak kembali pada sinkronisasi berikutnya.
+       *[other] tindakan ini memindahkan { $count } pesan email dari sinkronisasi { $date } ke tong sampah jurnal Anda. tidak ada yang berubah di server email Anda. pesan menunggu di tong sampah sampai dihapus permanen, dan Anda dapat memulihkannya sampai saat itu. pesan yang dihapus tidak kembali pada sinkronisasi berikutnya.
     }
 
-journal.window.sources.email.imap.steady.boundary1 = menghapus email di server email Anda yang sudah ada di jurnal Anda akan menghapusnya saat kotak surat Anda disinkronkan tanpa melalui Tong Sampah jurnal. pulihkan di sana selama server Anda masih menyimpannya untuk mengembalikannya.
+journal.window.sources.email.imap.steady.boundary1 = jika Anda menghapus di server email Anda sebuah email yang sudah ada di jurnal Anda, email itu dihapus dari jurnal saat kotak surat Anda disinkronkan, tanpa melalui tong sampah jurnal. untuk mengembalikannya, pulihkan di sana selama server Anda masih menyimpannya.
 
-journal.window.sources.email.imap.steady.check.started = memeriksa kotak surat Anda untuk pesan baru.
+journal.window.sources.email.imap.steady.check.started = memeriksa pesan baru di kotak surat Anda.
 
-journal.window.sources.email.keyring.detail = buka kunci keyring di komputer { $system } yang menjalankan jurnal Anda. jurnal Anda akan menggunakan proses masuk tersimpan Anda untuk melanjutkan sinkronisasi secara otomatis.
+journal.window.sources.email.keyring.detail = buka kunci keyring di komputer { $system } yang menjalankan jurnal Anda. jurnal Anda akan menggunakan akses masuk tersimpan Anda untuk melanjutkan sinkronisasi secara otomatis.
 
 journal.window.sources.email.keyring.help = cara membuka kunci keyring
 
@@ -1311,7 +1311,7 @@ journal.window.sources.email.microsoft.code.waiting = menunggu proses masuk Micr
 
 journal.window.sources.email.microsoft.consent.manage.link = buka izin aplikasi Microsoft
 
-journal.window.sources.email.microsoft.disconnect.modal.body = tindakan ini menghapus proses masuk Microsoft tersimpan Anda dan menghentikan sinkronisasi email baru. pesan yang sudah ada di jurnal Anda tetap tersimpan. jurnal Anda juga menghapus indeks header dan pilihan tersimpan Anda, sehingga menghubungkan kembali nanti berarti memindai kotak surat Anda lagi dan memilih apa yang masuk. untuk menghapus izin solstone di Microsoft juga, buka izin aplikasi Microsoft Anda.
+journal.window.sources.email.microsoft.disconnect.modal.body = tindakan ini menghapus akses masuk Microsoft tersimpan Anda dan menghentikan sinkronisasi email baru. pesan yang sudah ada di jurnal Anda tetap tersimpan. jurnal Anda juga menghapus indeks header dan pilihan tersimpan Anda, sehingga menghubungkan kembali nanti berarti memindai kotak surat Anda lagi dan memilih apa yang masuk. untuk menghapus izin solstone di Microsoft juga, buka izin aplikasi Microsoft Anda.
 
 journal.window.sources.email.microsoft.disconnect.modal.title = putuskan koneksi Outlook?
 
@@ -1324,7 +1324,7 @@ journal.window.sources.email.microsoft.disconnected.note.none = koneksi Outlook 
 
 journal.window.sources.email.microsoft.disconnected.reconnect = hubungkan kembali Outlook
 
-journal.window.sources.email.microsoft.disconnected.revoke.note = proses masuk Microsoft tersimpan Anda sudah dihapus dari jurnal Anda. untuk mencabut izin di Microsoft juga, hapus solstone di izin aplikasi Microsoft Anda.
+journal.window.sources.email.microsoft.disconnected.revoke.note = akses masuk Microsoft tersimpan Anda sudah dihapus dari jurnal Anda. untuk mencabut izin di Microsoft juga, hapus solstone di izin aplikasi Microsoft Anda.
 
 journal.window.sources.email.microsoft.error.denied = proses masuk dibatalkan di Microsoft. coba lagi saat Anda siap.
 
@@ -1334,29 +1334,29 @@ journal.window.sources.email.microsoft.error.expired = upaya masuk Microsoft itu
 
 journal.window.sources.email.microsoft.error.network = tidak dapat terhubung ke Microsoft saat ini. periksa koneksi internet jurnal Anda lalu coba lagi.
 
-journal.window.sources.email.microsoft.error.no.mailbox = akun Microsoft ini tidak memiliki kotak surat Outlook.com. masuk dengan akun Outlook.com, Hotmail, Live atau MSN pribadi yang memiliki email.
+journal.window.sources.email.microsoft.error.no.mailbox = akun Microsoft ini tidak memiliki kotak surat Outlook.com. masuk dengan akun Outlook.com, Hotmail, Live, atau MSN pribadi yang memiliki email.
 
-journal.window.sources.email.microsoft.error.no.mailbox.account = { $account } tidak memiliki kotak surat Outlook.com. masuk dengan akun Outlook.com, Hotmail, Live atau MSN pribadi yang memiliki email.
+journal.window.sources.email.microsoft.error.no.mailbox.account = { $account } tidak memiliki kotak surat Outlook.com. masuk dengan akun Outlook.com, Hotmail, Live, atau MSN pribadi yang memiliki email.
 
-journal.window.sources.email.microsoft.error.scope = Microsoft mengembalikan izin berbeda selain hanya baca email, sehingga jurnal Anda tidak menyimpan proses masuk tersebut. coba lagi dan izinkan membaca email Anda.
+journal.window.sources.email.microsoft.error.scope = Microsoft memberikan izin yang berbeda dari izin hanya baca email, sehingga jurnal Anda tidak menyimpan akses masuk tersebut. coba lagi dan izinkan membaca email Anda.
 
-journal.window.sources.email.microsoft.error.unavailable = jurnal ini tidak menyimpan proses masuk Microsoft saat ini.
+journal.window.sources.email.microsoft.error.unavailable = jurnal ini tidak menyimpan akses masuk Microsoft saat ini.
 
 journal.window.sources.email.microsoft.error.unreachable = tidak dapat terhubung ke Outlook saat ini. periksa koneksi internet jurnal Anda lalu coba lagi.
 
-journal.window.sources.email.microsoft.fold.index = jurnal Anda menyimpan indeks header lokal agar pemindaian tetap cepat. menghapus email di Outlook akan menghapusnya dari jurnal Anda saat kotak surat Anda disinkronkan; jika Anda memutuskan koneksi atau proses masuk berhenti, pesan yang sudah ada di jurnal Anda tetap tersimpan. memutuskan koneksi juga menghapus indeks header.
+journal.window.sources.email.microsoft.fold.index = jurnal Anda menyimpan indeks header lokal agar pemindaian tetap cepat. menghapus email di Outlook akan menghapusnya dari jurnal Anda saat kotak surat Anda disinkronkan; jika Anda memutuskan koneksi atau akses masuk berhenti berlaku, pesan yang sudah ada di jurnal Anda tetap tersimpan. memutuskan koneksi juga menghapus indeks header.
 
 journal.window.sources.email.microsoft.fold.provider = jika Anda memilih penyedia model eksternal untuk jurnal Anda, ketentuan penyedia tersebut berlaku untuk apa yang dikirim jurnal Anda kepadanya.
 
-journal.window.sources.email.microsoft.fold.revoke = memutuskan koneksi menghapus proses masuk Microsoft tersimpan Anda dan menghentikan sinkronisasi. Anda juga dapat menghapus solstone kapan saja di izin aplikasi akun Microsoft Anda (account.live.com/consent/Manage).
+journal.window.sources.email.microsoft.fold.revoke = memutuskan koneksi menghapus akses masuk Microsoft tersimpan Anda dan menghentikan sinkronisasi. Anda juga dapat menghapus solstone kapan saja di izin aplikasi akun Microsoft Anda (account.live.com/consent/Manage).
 
 journal.window.sources.email.microsoft.fold.scan = jurnal Anda membaca header terlebih dahulu melalui antarmuka email Microsoft, lalu membaca dan menyimpan hanya pesan yang Anda pilih. tidak ada yang masuk ke jurnal Anda sampai Anda memilih.
 
 journal.window.sources.email.microsoft.fold.services = jika Anda mengaktifkan layanan opsional yang dioperasikan oleh sol pbc, email yang Anda masukkan mengikuti aturan masing-masing layanan. cadangan terenkripsi menyimpan salinan terenkripsi yang hanya dapat Anda baca. pemrosesan rahasia menggunakan perangkat keras rahasia yang dioperasikan sol pbc; layanan tersebut tidak menyimpan konten, tidak ada manusia yang meninjaunya, dan tidak ada yang digunakan untuk pelatihan. jaringan pribadi menghubungkan perangkat Anda dan jurnal Anda melalui relai yang tidak dapat membaca apa yang lewat. solstone.me adalah alamat dan relai yang tidak dapat membaca apa yang lewat untuk agen yang Anda beri akses di aplikasi agen.
 
-journal.window.sources.email.microsoft.fold.storage.hardware = proses masuk Microsoft Anda disegel dengan kunci bawaan komputer tempat jurnal Anda berjalan, sehingga hanya dapat dibuka di sana, dan tidak disertakan dalam cadangan. jika Anda memindahkan atau memulihkan jurnal Anda, Anda akan masuk lagi tanpa kehilangan email yang sudah ada di jurnal Anda.
+journal.window.sources.email.microsoft.fold.storage.hardware = akses masuk Microsoft Anda disegel dengan kunci bawaan komputer tempat jurnal Anda berjalan, sehingga hanya dapat dibuka di sana, dan tidak disertakan dalam cadangan. jika Anda memindahkan atau memulihkan jurnal Anda, Anda akan masuk lagi tanpa kehilangan email yang sudah ada di jurnal Anda.
 
-journal.window.sources.email.microsoft.fold.storage.osstore = proses masuk Microsoft Anda disimpan dengan perlindungan sistem operasi untuk akun Anda, dan tidak disertakan dalam cadangan. jika Anda memindahkan atau memulihkan jurnal Anda, Anda mungkin perlu masuk lagi; email yang sudah ada di jurnal Anda tetap tersimpan.
+journal.window.sources.email.microsoft.fold.storage.osstore = akses masuk Microsoft Anda disimpan dengan perlindungan sistem operasi untuk akun Anda, dan tidak disertakan dalam cadangan. jika Anda memindahkan atau memulihkan jurnal Anda, Anda mungkin perlu masuk lagi; email yang sudah ada di jurnal Anda tetap tersimpan.
 
 journal.window.sources.email.microsoft.needed.alert = masuk dengan Microsoft lagi untuk melanjutkan sinkronisasi. email yang sudah ada di jurnal Anda tetap tersimpan.
 
@@ -1368,9 +1368,9 @@ journal.window.sources.email.microsoft.needed.row.nooffer = sinkronisasi email d
 
 journal.window.sources.email.microsoft.paste.placeholder = http://localhost:.../auth/callback?...
 
-journal.window.sources.email.microsoft.reassure = untuk kotak surat Outlook.com, Hotmail, Live dan MSN pribadi. membuka Microsoft di browser Anda; tidak ada yang disinkronkan sampai Anda meninjau apa yang ditemukan dan memilih apa yang masuk.
+journal.window.sources.email.microsoft.reassure = untuk kotak surat Outlook.com, Hotmail, Live, dan MSN pribadi. membuka Microsoft di browser Anda; tidak ada yang disinkronkan sampai Anda meninjau apa yang ditemukan dan memilih apa yang masuk.
 
-journal.window.sources.email.microsoft.reconnect.error.account = Anda masuk ke { $actual }, bukan { $expected }. masuk dengan { $expected } untuk melanjutkan kotak surat ini, atau beralih kotak surat untuk menghubungkan yang lain.
+journal.window.sources.email.microsoft.reconnect.error.account = Anda masuk ke { $actual }, bukan { $expected }. masuk dengan { $expected } untuk melanjutkan sinkronisasi kotak surat ini, atau ganti kotak surat untuk menghubungkan yang lain.
 
 journal.window.sources.email.microsoft.row.attention.general = Outlook perlu perhatian sebelum sinkronisasi dapat dilanjutkan. tidak ada hal baru yang masuk.
 
@@ -1378,52 +1378,52 @@ journal.window.sources.email.microsoft.row.attention.unreachable = tidak dapat t
 
 journal.window.sources.email.microsoft.runs.modal.body =
 { $quantity ->
-       *[other] tindakan ini memindahkan { $count } pesan email dari sinkronisasi { $date } ke Tong Sampah jurnal Anda. tidak ada yang berubah di Outlook. pesan menunggu di Tong Sampah sampai dihapus permanen, dan Anda dapat memulihkannya sampai saat itu. pesan yang dihapus tidak kembali pada sinkronisasi berikutnya.
+       *[other] tindakan ini memindahkan { $count } pesan email dari sinkronisasi { $date } ke tong sampah jurnal Anda. tidak ada yang berubah di Outlook. pesan menunggu di tong sampah sampai dihapus permanen, dan Anda dapat memulihkannya sampai saat itu. pesan yang dihapus tidak kembali pada sinkronisasi berikutnya.
     }
 
 journal.window.sources.email.microsoft.sign.in = masuk dengan Microsoft
 
 journal.window.sources.email.microsoft.signin.starting = membuka proses masuk Microsoft...
 
-journal.window.sources.email.microsoft.steady.boundary1 = menghapus email di Outlook yang sudah ada di jurnal Anda akan menghapusnya saat kotak surat Anda disinkronkan tanpa melalui Tong Sampah jurnal. pulihkan di Outlook selama Outlook masih menyimpannya untuk mengembalikannya.
+journal.window.sources.email.microsoft.steady.boundary1 = menghapus email di Outlook yang sudah ada di jurnal Anda akan menghapusnya saat kotak surat Anda disinkronkan tanpa melalui tong sampah jurnal. untuk mengembalikannya, pulihkan di Outlook selama Outlook masih menyimpannya.
 
-journal.window.sources.email.microsoft.steady.check.started = memeriksa Outlook untuk pesan baru.
+journal.window.sources.email.microsoft.steady.check.started = memeriksa pesan baru di Outlook.
 
-journal.window.sources.email.microsoft.stopped.alert = Microsoft menghentikan proses masuk ini, sehingga tidak ada hal baru yang masuk. hal ini dapat terjadi jika Anda menghapus solstone di akun Microsoft Anda, mengubah kata sandi Microsoft Anda, atau jika Microsoft berhenti mengizinkan proses masuk untuk solstone. pesan yang sudah ada di jurnal Anda tetap tersimpan.
+journal.window.sources.email.microsoft.stopped.alert = Microsoft menghentikan akses masuk ini, sehingga tidak ada hal baru yang masuk. hal ini dapat terjadi jika Anda menghapus solstone di akun Microsoft Anda, mengubah kata sandi Microsoft Anda, atau jika Microsoft berhenti mengizinkan proses masuk untuk solstone. pesan yang sudah ada di jurnal Anda tetap tersimpan.
 
-journal.window.sources.email.microsoft.stopped.alert.nooffer = Microsoft menghentikan proses masuk ini, sehingga tidak ada hal baru yang masuk. pesan yang sudah ada di jurnal Anda tetap tersimpan. proses masuk Microsoft tidak tersedia di versi jurnal Anda ini; Anda dapat menyimpan apa yang ada di jurnal Anda atau memutuskan koneksi untuk menghubungkan kotak surat lain.
+journal.window.sources.email.microsoft.stopped.alert.nooffer = Microsoft menghentikan akses masuk ini, sehingga tidak ada hal baru yang masuk. pesan yang sudah ada di jurnal Anda tetap tersimpan. proses masuk Microsoft tidak tersedia di versi jurnal Anda ini; Anda dapat menyimpan apa yang ada di jurnal Anda atau memutuskan koneksi untuk menghubungkan kotak surat lain.
 
 journal.window.sources.email.microsoft.stopped.hint = pesan dan pilihan Anda tetap seperti semula setelah Anda masuk lagi.
 
-journal.window.sources.email.microsoft.stopped.row = Microsoft menghentikan proses masuk ini. tidak ada hal baru yang masuk; pesan yang sudah ada di jurnal Anda tetap tersimpan. masuk lagi.
+journal.window.sources.email.microsoft.stopped.row = Microsoft menghentikan akses masuk ini. tidak ada hal baru yang masuk; pesan yang sudah ada di jurnal Anda tetap tersimpan. masuk lagi.
 
-journal.window.sources.email.microsoft.stopped.row.nooffer = Microsoft menghentikan proses masuk ini. tidak ada hal baru yang masuk; pesan yang sudah ada di jurnal Anda tetap tersimpan.
+journal.window.sources.email.microsoft.stopped.row.nooffer = Microsoft menghentikan akses masuk ini. tidak ada hal baru yang masuk; pesan yang sudah ada di jurnal Anda tetap tersimpan.
 
 journal.window.sources.email.microsoft.stopped.signin = masuk dengan Microsoft lagi
 
 journal.window.sources.email.microsoft.switch.disconnected.note = pesan yang sudah ada di jurnal Anda tetap tersimpan. jika Anda menghubungkan kembali { $account } nanti, jurnal Anda memindainya lagi dan Anda memilih apa yang masuk.
 
-journal.window.sources.email.microsoft.switch.modal.change = jurnal Anda mengikuti satu kotak surat dalam satu waktu. menghubungkan Outlook menghentikan sinkronisasi { $current } dan menghapus proses masuk tersimpan, indeks header dan pilihan tersimpannya.
+journal.window.sources.email.microsoft.switch.modal.change = jurnal Anda mengikuti satu kotak surat dalam satu waktu. menghubungkan Outlook menghentikan sinkronisasi { $current } dan menghapus akses masuk tersimpan, indeks header, dan pilihan tersimpannya.
 
 journal.window.sources.email.microsoft.switch.modal.confirm = lanjutkan ke proses masuk Microsoft
 
 journal.window.sources.email.microsoft.switch.modal.keep = pesan yang sudah ada di jurnal Anda dari { $current } tetap tersimpan.
 
-journal.window.sources.email.microsoft.switch.modal.reverse = kembali ke { $current } nanti berarti menghubungkannya, memindai header dan memilih apa yang masuk lagi. jika Anda membatalkan proses masuk Microsoft, { $current } tetap seperti semula.
+journal.window.sources.email.microsoft.switch.modal.reverse = kembali ke { $current } nanti berarti menghubungkannya, memindai header, dan memilih apa yang masuk lagi. jika Anda membatalkan proses masuk Microsoft, { $current } tetap seperti semula.
 
 journal.window.sources.email.microsoft.switch.modal.title = beralih dari { $current } ke Outlook?
 
-journal.window.sources.email.microsoft.trust.surface = jurnal Anda hanya meminta Microsoft untuk membaca email Anda, dan tidak pernah mengirim, mengubah atau menghapus apa pun di Outlook. jurnal Anda terhubung langsung ke Microsoft, dengan sol pbc tidak terlibat dalam proses masuk dan sinkronisasi.
+journal.window.sources.email.microsoft.trust.surface = jurnal Anda hanya meminta izin kepada Microsoft untuk membaca email Anda, dan tidak pernah mengirim, mengubah, atau menghapus apa pun di Outlook. jurnal Anda terhubung langsung ke Microsoft, tanpa melibatkan sol pbc dalam proses masuk dan sinkronisasi.
 
 journal.window.sources.email.microsoft.waiting.code.switch = tidak diarahkan kembali? gunakan kode singkat sebagai gantinya
 
-journal.window.sources.email.oauth.attention.alert = proses masuk email Anda perlu diperbarui. masuk lagi untuk melanjutkan sinkronisasi; pesan yang sudah ada di jurnal Anda tetap tersimpan.
+journal.window.sources.email.oauth.attention.alert = akses masuk email Anda perlu diperbarui. masuk lagi untuk melanjutkan sinkronisasi; pesan yang sudah ada di jurnal Anda tetap tersimpan.
 
 journal.window.sources.email.oauth.attention.signin = masuk lagi
 
 journal.window.sources.email.oauth.cancel = batalkan proses masuk
 
-journal.window.sources.email.oauth.disconnect.modal.body = tindakan ini menghapus proses masuk tersimpan Anda dan menghentikan sinkronisasi email baru. pesan yang sudah ada di jurnal Anda tetap tersimpan. jurnal Anda juga menghapus indeks header dan pilihan tersimpan Anda, sehingga menghubungkan kembali nanti berarti memindai kotak surat Anda lagi dan memilih apa yang masuk.
+journal.window.sources.email.oauth.disconnect.modal.body = tindakan ini menghapus akses masuk tersimpan Anda dan menghentikan sinkronisasi email baru. pesan yang sudah ada di jurnal Anda tetap tersimpan. jurnal Anda juga menghapus indeks header dan pilihan tersimpan Anda, sehingga menghubungkan kembali nanti berarti memindai kotak surat Anda lagi dan memilih apa yang masuk.
 
 journal.window.sources.email.oauth.error.callback = alamat itu tidak cocok dengan upaya masuk ini. salin alamat lengkap dari browser Anda lalu coba lagi.
 
@@ -1451,7 +1451,7 @@ journal.window.sources.email.oauth.paste.submit = selesaikan proses masuk
 
 journal.window.sources.email.oauth.paste.summary = tidak diarahkan kembali? tempel alamat masuk
 
-journal.window.sources.email.oauth.scope.disclosure = izin masuk { $provider } mencakup membaca, mengirim dan mengelola email. jurnal Anda hanya membaca dan tidak pernah mengirim, menandai sebagai dibaca, memindahkan atau menghapus email. jurnal Anda terhubung langsung ke { $provider }, tanpa email atau token masuk yang melewati sol pbc.
+journal.window.sources.email.oauth.scope.disclosure = izin masuk { $provider } mencakup membaca, mengirim, dan mengelola email. jurnal Anda hanya membaca dan tidak pernah mengirim, menandai sebagai dibaca, memindahkan, atau menghapus email. jurnal Anda terhubung langsung ke { $provider }, tanpa email atau token masuk yang melewati sol pbc.
 
 journal.window.sources.email.oauth.signin = masuk dengan { $provider }
 
@@ -1485,7 +1485,7 @@ journal.window.sources.email.row.attention.general = Gmail perlu perhatian sebel
 
 journal.window.sources.email.row.attention.imap = Gmail tidak mengizinkan jurnal Anda membaca Semua Email melalui IMAP. tidak ada hal baru yang masuk.
 
-journal.window.sources.email.row.attention.incomplete = sinkronisasi email terakhir Anda tidak selesai. jurnal Anda terus mencoba.
+journal.window.sources.email.row.attention.incomplete = beberapa sinkronisasi email terakhir Anda tidak selesai. jurnal Anda terus mencoba.
 
 journal.window.sources.email.row.attention.password = Gmail berhenti menerima kata sandi khusus app ini. tidak ada hal baru yang masuk.
 
@@ -1535,30 +1535,30 @@ journal.window.sources.email.row.scanning.empty = memindai header. belum ada isi
 
 journal.window.sources.email.runs.modal.body =
 { $quantity ->
-       *[other] tindakan ini memindahkan { $count } pesan email dari sinkronisasi { $date } ke Tong Sampah jurnal Anda. tidak ada yang berubah di Gmail. pesan menunggu di Tong Sampah sampai dihapus permanen, dan Anda dapat memulihkannya sampai saat itu. pesan yang dihapus tidak kembali pada sinkronisasi berikutnya.
+       *[other] tindakan ini memindahkan { $count } pesan email dari sinkronisasi { $date } ke tong sampah jurnal Anda. tidak ada yang berubah di Gmail. pesan menunggu di tong sampah sampai dihapus permanen, dan Anda dapat memulihkannya sampai saat itu. pesan yang dihapus tidak kembali pada sinkronisasi berikutnya.
     }
 
 journal.window.sources.email.runs.modal.confirm =
 { $quantity ->
-       *[other] pindahkan { $count } pesan ke Tong Sampah
+       *[other] pindahkan { $count } pesan ke tong sampah
     }
 
-journal.window.sources.email.runs.modal.title = pindahkan pesan sinkronisasi ini ke Tong Sampah?
+journal.window.sources.email.runs.modal.title = pindahkan pesan sinkronisasi ini ke tong sampah?
 
-journal.window.sources.email.runs.move.to.trash = pindahkan ke Tong Sampah
+journal.window.sources.email.runs.move.to.trash = pindahkan ke tong sampah
 
 journal.window.sources.email.runs.receipt.moved =
 { $quantity ->
-       *[other] { $count } pesan dipindahkan ke Tong Sampah.
+       *[other] { $count } pesan dipindahkan ke tong sampah.
     }
 
-journal.window.sources.email.runs.receipt.open.trash = buka Tong Sampah
+journal.window.sources.email.runs.receipt.open.trash = buka tong sampah
 
 journal.window.sources.email.runs.receipt.recover = pulihkan
 
-journal.window.sources.email.runs.receipt.recover.failed = tidak dapat memulihkan pesan tersebut di sini. buka Tong Sampah untuk mencoba lagi.
+journal.window.sources.email.runs.receipt.recover.failed = tidak dapat memulihkan pesan tersebut di sini. buka tong sampah untuk mencoba lagi.
 
-journal.window.sources.email.runs.receipt.recovered = pesan dipulihkan dari Tong Sampah.
+journal.window.sources.email.runs.receipt.recovered = pesan dipulihkan dari tong sampah.
 
 journal.window.sources.email.runs.summary = sinkronisasi sebelumnya
 
@@ -1586,19 +1586,19 @@ journal.window.sources.email.steady.action.check = periksa sekarang
 
 journal.window.sources.email.steady.action.password = gunakan kata sandi baru
 
-journal.window.sources.email.steady.action.switch = beralih kotak surat
+journal.window.sources.email.steady.action.switch = ganti kotak surat
 
 journal.window.sources.email.steady.boundary.fold.body = jika Anda menghapus email yang Anda balas di kotak surat Anda, balasan Anda tetap tersimpan tanpa pesan yang dihapus. lampiran yang hanya milik email yang dihapus juga dihapus bersamanya.
 
 journal.window.sources.email.steady.boundary.fold.summary = apa yang terjadi pada balasan dan lampiran
 
-journal.window.sources.email.steady.boundary1 = menghapus email di Gmail yang sudah ada di jurnal Anda akan menghapusnya saat kotak surat Anda disinkronkan tanpa melalui Tong Sampah jurnal. pulihkan di Gmail selama Gmail masih menyimpannya untuk mengembalikannya.
+journal.window.sources.email.steady.boundary1 = menghapus email di Gmail yang sudah ada di jurnal Anda akan menghapusnya saat kotak surat Anda disinkronkan tanpa melalui Tong Sampah jurnal. untuk mengembalikannya, pulihkan di Gmail selama Gmail masih menyimpannya.
 
-journal.window.sources.email.steady.boundary2 = pesan yang Anda hapus di dalam jurnal Anda masuk ke Tong Sampah jurnal dan tidak kembali pada sinkronisasi berikutnya.
+journal.window.sources.email.steady.boundary2 = pesan yang Anda hapus di dalam jurnal Anda masuk ke tong sampah jurnal dan tidak kembali pada sinkronisasi berikutnya.
 
-journal.window.sources.email.steady.boundary3 = untuk memindahkan email ke Tong Sampah, buka di transkrip lalu hapus.
+journal.window.sources.email.steady.boundary3 = untuk memindahkan email ke Tong Sampah, buka email itu di transkrip lalu hapus.
 
-journal.window.sources.email.steady.check.started = memeriksa Gmail untuk pesan baru.
+journal.window.sources.email.steady.check.started = memeriksa pesan baru di Gmail.
 
 journal.window.sources.email.steady.fact.choice = pilihan
 
@@ -1642,21 +1642,21 @@ journal.window.sources.email.steady.fact.outside = di luar pilihan Anda
 
 journal.window.sources.email.steady.fact.outside.none = dari sebelum Anda memulai
 
-journal.window.sources.email.steady.fact.outside.one.year = lebih lama dari setahun terakhir
+journal.window.sources.email.steady.fact.outside.one.year = sebelum setahun terakhir
 
-journal.window.sources.email.steady.fact.outside.six.months = lebih lama dari 6 bulan terakhir
+journal.window.sources.email.steady.fact.outside.six.months = sebelum 6 bulan terakhir
 
-journal.window.sources.email.steady.fact.outside.thirty.days = lebih lama dari 30 hari terakhir
+journal.window.sources.email.steady.fact.outside.thirty.days = sebelum 30 hari terakhir
 
 journal.window.sources.email.steady.fact.sent = pesan terkirim ditemukan
 
 journal.window.sources.email.steady.fact.sent.span = { $earliest } sampai hari ini
 
-journal.window.sources.email.storage.current = jurnal Anda menyimpan proses masuk Google Anda di memori. jika jurnal Anda dimulai ulang sebelum dapat menyimpannya dengan aman, Anda perlu masuk lagi.
+journal.window.sources.email.storage.current = jurnal Anda menyimpan akses masuk Google Anda di memori. jika jurnal Anda dimulai ulang sebelum dapat menyimpannya dengan aman, Anda perlu masuk lagi.
 
-journal.window.sources.email.storage.details = cara proses masuk Anda disimpan
+journal.window.sources.email.storage.details = cara akses masuk Anda disimpan
 
-journal.window.sources.email.storage.file = jurnal Anda menyimpan proses masuk ini dalam file yang tidak terenkripsi di { $system }. administrator dan program yang berjalan di bawah akun jurnal Anda dapat membacanya. jurnal Anda tidak menyertakannya dalam cadangan.
+journal.window.sources.email.storage.file = jurnal Anda menyimpan akses masuk ini dalam file yang tidak terenkripsi di { $system }. administrator dan program yang berjalan di bawah akun jurnal Anda dapat membacanya. jurnal Anda tidak menyertakannya dalam cadangan.
 
 journal.window.sources.email.storage.google = penyimpanan terlindungi tidak tersedia di { $system }. jika jurnal Anda dimulai ulang sebelum dapat menyimpannya dengan aman, Anda perlu masuk lagi.
 
@@ -1900,7 +1900,7 @@ journal.window.sources.folders.photos.fact.range.since = { $start } sampai hari 
 
 journal.window.sources.folders.photos.fact.range.today = dari saat Anda memulai
 
-journal.window.sources.folders.photos.fact.trashed = dipindahkan ke Tong Sampah oleh Anda
+journal.window.sources.folders.photos.fact.trashed = dipindahkan ke tong sampah oleh Anda
 
 journal.window.sources.folders.photos.fact.trashed.value =
 { $quantity ->
@@ -2309,7 +2309,7 @@ journal.window.sources.ha.range = biarkan kosong untuk mulai dengan sepuluh hari
 
 journal.window.sources.ha.recent = momen terbaru
 
-journal.window.sources.ha.remove = memutuskan koneksi menghentikan pemeriksaan baru dan menyimpan momen yang sudah tersimpan. untuk mengeluarkan momen, buka harinya dan pindahkan ke Tong Sampah.
+journal.window.sources.ha.remove = memutuskan koneksi menghentikan pemeriksaan baru dan menyimpan momen yang sudah tersimpan. untuk mengeluarkan momen, buka harinya dan pindahkan ke tong sampah.
 
 journal.window.sources.ha.resume = lanjutkan
 
@@ -2646,7 +2646,7 @@ journal.window.sources.photos.fact.range.since = { $start } sampai hari ini
 
 journal.window.sources.photos.fact.range.today = dari saat Anda memulai
 
-journal.window.sources.photos.fact.trashed = dipindahkan ke Tong Sampah oleh Anda
+journal.window.sources.photos.fact.trashed = dipindahkan ke tong sampah oleh Anda
 
 journal.window.sources.photos.leftout.choose.summary =
 { $quantity ->
@@ -2701,11 +2701,11 @@ journal.window.sources.photos.paused.steady = tidak ada foto yang masuk dari per
 
 journal.window.sources.photos.picker.bar.clear = bersihkan
 
-journal.window.sources.photos.picker.bar.empty = pilih foto untuk memindahkannya ke Tong Sampah.
+journal.window.sources.photos.picker.bar.empty = pilih foto untuk memindahkannya ke tong sampah.
 
 journal.window.sources.photos.picker.bar.move =
 { $quantity ->
-       *[other] pindahkan { $count } foto ke Tong Sampah
+       *[other] pindahkan { $count } foto ke tong sampah
     }
 
 journal.window.sources.photos.picker.bar.selected = { $count } dipilih
@@ -2714,7 +2714,7 @@ journal.window.sources.photos.picker.empty = tidak ada foto pada bulan ini.
 
 journal.window.sources.photos.picker.heading = foto di jurnal Anda
 
-journal.window.sources.photos.picker.intro = pilih satu atau beberapa foto untuk memindahkannya ke Tong Sampah jurnal Anda. Anda juga dapat menghapus foto apa pun dari harinya di transkrip.
+journal.window.sources.photos.picker.intro = pilih satu atau beberapa foto untuk memindahkannya ke tong sampah jurnal Anda. Anda juga dapat menghapus foto apa pun dari harinya di transkrip.
 
 journal.window.sources.photos.picker.load.more = muat lainnya
 
@@ -2853,22 +2853,22 @@ journal.window.sources.photos.transfer.received = salinan yang diterima jurnal A
 
 journal.window.sources.photos.trash.modal.body =
 { $quantity ->
-       *[other] foto yang dipilih keluar dari jurnal Anda sekarang dan menunggu di Tong Sampah, lalu dihapus permanen. Anda dapat memulihkannya sampai saat itu. tindakan ini memindahkan setiap foto, analisisnya dan lokasinya jika ada. aktivitas yang dibuat darinya langsung mengeluarkannya, dan tulisan tentang hari dan minggunya keluar dari pencarian. jurnal Anda kemudian menulis ulang tulisan tersebut dari apa yang tersisa, dengan pemikiran yang Anda pilih. entitas yang Anda rawat tetap ada, dan apa yang ditulis jurnal Anda tentangnya mungkin masih menyebutkannya. tidak ada yang berubah di perpustakaan foto Anda. foto yang dihapus tidak kembali pada sinkronisasi berikutnya.
+       *[other] foto yang dipilih keluar dari jurnal Anda sekarang dan menunggu di tong sampah, lalu dihapus permanen. Anda dapat memulihkannya sampai saat itu. tindakan ini memindahkan setiap foto, analisisnya dan lokasinya jika ada. aktivitas yang dibuat darinya langsung mengeluarkannya, dan tulisan tentang hari dan minggunya keluar dari pencarian. jurnal Anda kemudian menulis ulang tulisan tersebut dari apa yang tersisa, dengan pemikiran yang Anda pilih. entitas yang Anda rawat tetap ada, dan apa yang ditulis jurnal Anda tentangnya mungkin masih menyebutkannya. tidak ada yang berubah di perpustakaan foto Anda. foto yang dihapus tidak kembali pada sinkronisasi berikutnya.
     }
 
-journal.window.sources.photos.trash.modal.confirm = pindahkan ke Tong Sampah
+journal.window.sources.photos.trash.modal.confirm = pindahkan ke tong sampah
 
 journal.window.sources.photos.trash.modal.title =
 { $quantity ->
-       *[other] pindahkan { $count } foto ke Tong Sampah?
+       *[other] pindahkan { $count } foto ke tong sampah?
     }
 
 journal.window.sources.photos.trash.receipt =
 { $quantity ->
-       *[other] { $count } foto dipindahkan ke Tong Sampah.
+       *[other] { $count } foto dipindahkan ke tong sampah.
     }
 
-journal.window.sources.photos.trash.receipt.open = buka Tong Sampah
+journal.window.sources.photos.trash.receipt.open = buka tong sampah
 
 journal.window.sources.photos.turnoff.modal.body = tindakan ini menghentikan sinkronisasi dari { $device } dan menghapus detail perpustakaan yang dipindai (waktu foto, tempat dan jumlah yang tidak disertakan). foto yang sudah ada di jurnal Anda tetap tersimpan, dan tidak ada yang berubah di perpustakaan foto Anda.
 
