@@ -10,6 +10,7 @@ license.workspace = true
 publish = false
 
 [features]
+email = ["dep:solstone-core-email"]
 glow-dev = [
     "dep:base64",
     "dep:solstone-core-entity",
@@ -33,6 +34,7 @@ sha2.workspace = true
 solstone-core-callosum = { workspace = true }
 solstone-core-convey-http = { workspace = true }
 solstone-core-doc-extract = { workspace = true }
+solstone-core-email = { workspace = true, optional = true }
 solstone-core-entity = { workspace = true, optional = true }
 solstone-core-facets = { workspace = true }
 solstone-core-import = { workspace = true }

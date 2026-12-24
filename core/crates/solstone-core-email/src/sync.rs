@@ -510,7 +510,7 @@ pub fn connect_and_verify_config_locked(
         // before the new credentials are saved, so a file that cannot be
         // removed leaves the previous mailbox connected with its choice and
         // decisions; if its index went, it scans again on its next run.
-        if let Err(err) = store::drop_mailbox_scan(root, false) {
+        if let Err(err) = store::remove_scan_files(root, true) {
             if let Some(choice) = &prior_choice {
                 store::write_choice(root, choice)?;
             }
@@ -770,9 +770,11 @@ fn drop_scan_locked(root: &Path) -> Result<()> {
     // The disconnected state is written even when the drop fails (or its lock
     // is busy), so the start-up sweep finishes the drop later.
     let recovered = landing::recover(root);
-    let dropped =
-        store::hold_choice_lock(root).and_then(|_choice_lock| store::drop_mailbox_scan(root, true));
-    let dropped = dropped.and(recovered);
+    let dropped = store::hold_choice_lock(root).and_then(|_choice_lock| {
+        let removed = store::remove_scan_files(root, false);
+        let pruned = recovered.and_then(|()| store::prune_unlanded_decisions(root));
+        removed.and(pruned).map(|_| ())
+    });
     let prior = store::read_state(root).unwrap_or_default();
     let state = SourceState {
         phase: "disconnected".to_owned(),
@@ -789,7 +791,11 @@ fn drop_scan_locked(root: &Path) -> Result<()> {
 /// disconnected (no saved credentials, phase `disconnected`) and something is
 /// left, and skips quietly when a scan or sync holds the lock.
 pub fn drop_scan_left_by_disconnect(root: &Path) -> Result<bool> {
-    if !store::mailbox_scan_present(root) {
+    if !store::mailbox_scan_present(root)
+        && !store::decisions_path(root)
+            .try_exists()
+            .map_err(|e| EmailError::Storage(e.to_string()))?
+    {
         return Ok(false);
     }
     let Ok(_lock) = store::try_hold_sync_lock(root) else {
@@ -797,12 +803,17 @@ pub fn drop_scan_left_by_disconnect(root: &Path) -> Result<bool> {
     };
     if store::read_credentials(root)?.is_some()
         || store::read_state_optional(root)?.is_none_or(|s| s.phase != "disconnected")
-        || !store::mailbox_scan_present(root)
     {
         return Ok(false);
     }
-    drop_scan_locked(root)?;
-    Ok(true)
+    if store::mailbox_scan_present(root) {
+        drop_scan_locked(root)?;
+        return Ok(true);
+    }
+    // Disconnect may have removed everything except the last decision write.
+    landing::recover(root)?;
+    let _choice_lock = store::hold_choice_lock(root)?;
+    store::prune_unlanded_decisions(root)
 }
 
 /// Run (or resume, or catch up) the read-only header-only scan into
@@ -841,15 +852,7 @@ pub fn run_header_scan_with_versions(
     } else {
         Some(store::hold_sync_lock(root)?)
     };
-    let out = run_header_scan_inner(
-        root,
-        source,
-        now,
-        zone,
-        true,
-        rules_version,
-        stale_before_version,
-    );
+    let out = run_header_scan_inner(root, source, now, zone, rules_version, stale_before_version);
     if let Err(err) = &out {
         let _ = record_sync_failure(root, err);
     }
@@ -868,15 +871,9 @@ fn run_header_scan_inner(
     source: &mut dyn ImapSource,
     now: Timestamp,
     zone: &TimeZone,
-    lock_held: bool,
     rules_version: u32,
     stale_before_version: u32,
 ) -> Result<HeaderScanOutput> {
-    let _lock = if lock_held {
-        None
-    } else {
-        Some(store::hold_sync_lock(root)?)
-    };
     landing::recover(root)?;
     // A scan or sync whose source opened before a disconnect finds no saved
     // credentials once it holds the lock, and must not rebuild the index.
@@ -1389,7 +1386,7 @@ pub fn run_sync(
     zone: &TimeZone,
     opts: SyncOptions,
 ) -> Result<SyncReport> {
-    run_sync_with_publisher(root, source, now, zone, opts, None)
+    run_sync_with_hooks(root, source, now, zone, opts, None, None)
 }
 
 /// Callback invoked after each landed batch of email segments so callers can
@@ -1403,20 +1400,6 @@ pub fn lock_runs(root: &Path) -> Result<solstone_core_journal_io::FileLock> {
     let lock = store::try_hold_sync_lock(root)?;
     landing::recover(root)?;
     Ok(lock)
-}
-
-/// Same as [`run_sync`], invoking `on_batch` after each landed batch so callers
-/// can publish newly created segments into the stream record, search indexer,
-/// and supervisor event bus while a long sync is still running.
-pub fn run_sync_with_publisher(
-    root: &Path,
-    source: &mut dyn ImapSource,
-    now: Timestamp,
-    zone: &TimeZone,
-    opts: SyncOptions,
-    on_batch: Option<BatchPublishHook<'_>>,
-) -> Result<SyncReport> {
-    run_sync_with_hooks(root, source, now, zone, opts, on_batch, None)
 }
 
 /// Run one sync under the source lock and record how it ended: a completed
@@ -1481,8 +1464,7 @@ fn run_sync_locked(
 
     landing::replay(root, on_batch)?;
     // Step 1: catch up headers + run re-reach over stale skips.
-    let scan_out =
-        run_header_scan_inner(root, source, now, zone, true, rules_version, stale_before)?;
+    let scan_out = run_header_scan_inner(root, source, now, zone, rules_version, stale_before)?;
     let scan = scan_out.report;
     let mut cached_headers = scan_out.headers;
     let mailboxes = scan_out.mailboxes;
@@ -2867,24 +2849,19 @@ impl MailboxConnection {
     }
 }
 
-pub fn sync_live_email(root: &Path, scheduled: bool, scan_only: bool) -> Result<SyncReport> {
-    sync_live_email_with_publisher(root, scheduled, scan_only, None)
-}
-
-/// Same as [`sync_live_email`], invoking `on_batch` after each landed batch.
-pub fn sync_live_email_with_publisher(
-    root: &Path,
-    scheduled: bool,
-    scan_only: bool,
-    on_batch: Option<BatchPublishHook<'_>>,
-) -> Result<SyncReport> {
-    sync_live_email_with_hooks(root, scheduled, scan_only, on_batch, None)
+pub fn open_live(root: &Path, cfg: &ImapConnectionConfig) -> Result<Reader> {
+    if cfg.auth_mode.is_gmail_api() {
+        crate::gmail::open_live(root, cfg)
+    } else if cfg.auth_mode.is_microsoft_graph() {
+        crate::microsoft::open_live(root, cfg)
+    } else {
+        crate::oauth::open_live_imap(root, cfg)
+    }
 }
 
 pub fn sync_live_email_with_hooks(
     root: &Path,
     scheduled: bool,
-    scan_only: bool,
     on_batch: Option<BatchPublishHook<'_>>,
     on_delete: Option<DeletionReconcileHook<'_>>,
 ) -> Result<SyncReport> {
@@ -2899,53 +2876,27 @@ pub fn sync_live_email_with_hooks(
     };
     let now = Timestamp::now();
     let zone = store::journal_timezone(root);
-    let open_source = |root: &std::path::Path, cfg: &ImapConnectionConfig| {
-        if cfg.auth_mode.is_gmail_api() {
-            crate::gmail::open_live(root, cfg)
-        } else if cfg.auth_mode.is_microsoft_graph() {
-            crate::microsoft::open_live(root, cfg)
-        } else {
-            crate::oauth::open_live_imap(root, cfg)
-        }
-    };
     cfg.run(
         root,
         None,
-        |cfg| open_source(root, cfg),
+        |cfg| open_live(root, cfg),
         DEFAULT_RECONNECT_BACKOFF,
         |err| {
             let _ = record_sync_failure(root, err);
         },
         |client| {
-            if scan_only {
-                let scan = run_header_scan(root, client, now, &zone, true)?;
-                Ok(SyncReport {
-                    run_id: None,
-                    scanned: scan.checked,
-                    landed_messages: 0,
-                    landed_segments: 0,
-                    skipped_already_landed: 0,
-                    missing_in_mailbox: 0,
-                    left_out_in_mailbox: 0,
-                    deleted_in_mailbox: 0,
-                    stripped_parents_in_mailbox: 0,
-                    wire: scan.wire,
-                    created_segments: Vec::new(),
-                })
-            } else {
-                run_sync_with_hooks(
-                    root,
-                    client,
-                    now,
-                    &zone,
-                    SyncOptions {
-                        lock_held: true,
-                        ..Default::default()
-                    },
-                    on_batch,
-                    on_delete,
-                )
-            }
+            run_sync_with_hooks(
+                root,
+                client,
+                now,
+                &zone,
+                SyncOptions {
+                    lock_held: true,
+                    ..Default::default()
+                },
+                on_batch,
+                on_delete,
+            )
         },
     )
 }

@@ -74,7 +74,6 @@ use solstone_core_email::oauth::{
     self as email_oauth, BeginEmailOAuthRequest, CallbackCopy, EmailOAuthAttempt,
     EmailOAuthAttemptState, EmailOAuthBeginError, EmailOAuthOutcome,
 };
-use solstone_core_email::reconcile::{AppliedMailboxDeletions, MailboxDeletionPlan};
 use solstone_core_email::sign_in::{MICROSOFT_SIGN_IN_REL, MICROSOFT_SIGN_IN_RENEWAL_REL};
 use solstone_core_email::store::{
     self, AuthMode, EMAIL_STREAM, ImapConnectionConfig, PROVIDER_GMAIL, PROVIDER_IMAP,
@@ -84,18 +83,15 @@ use solstone_core_email::sync::{
     self, CreatedEmailSegment, MailboxConnection, SyncOptions, find_run, is_valid_run_id,
     run_day_bounds, run_live_message_count, run_live_segments,
 };
-use solstone_core_import::email_delete::{
-    EditedSegmentUpdate, EmailDeletionBatch, StripReplyToEdit, WholeSegmentDelete,
-    apply_email_deletions,
-};
-use solstone_core_import::publish::{CreatedSegment, PublicationInput, PublicationStatus, publish};
 use solstone_core_indexer_store::RetentionIndex;
+use solstone_core_ingest::email::{
+    apply_mailbox_deletions, notify_relocated_raw_attachments, publish_email_batch,
+};
 use solstone_core_journal_io::whole_journal_restore::{TargetUse, TargetUseOwner};
 use solstone_core_oauth::oidc::JwksCache;
 use solstone_core_oauth::ssrf::{OAuthHttpClient, SsrfHttpsClient};
 use solstone_core_removals::{Action, Page, Surface, Unit};
 use solstone_core_retention::notify::IndexNotify;
-use solstone_core_segment::{ImportSource, Kind as SegmentKind, StreamHints};
 use solstone_core_sign_in_custody::{self as custody, Loaded};
 
 use crate::http::json_response;
@@ -181,15 +177,7 @@ impl EmailService {
 
     pub(crate) fn live_with_target_use(root: PathBuf, target_use: TargetUseOwner) -> Self {
         let opener_root = root.clone();
-        let opener: ImapOpener = Arc::new(move |cfg| {
-            if cfg.auth_mode.is_gmail_api() {
-                solstone_core_email::gmail::open_live(&opener_root, cfg)
-            } else if cfg.auth_mode.is_microsoft_graph() {
-                solstone_core_email::microsoft::open_live(&opener_root, cfg)
-            } else {
-                email_oauth::open_live_imap(&opener_root, cfg)
-            }
-        });
+        let opener: ImapOpener = Arc::new(move |cfg| sync::open_live(&opener_root, cfg));
         let discoverer: EmailDiscoverer = Arc::new(discovery::discover_email_with_options);
         Self {
             target_use,
@@ -2134,174 +2122,6 @@ fn map_email_error(err: &EmailError) -> Response {
     error_response(status, err.code(), &err.to_string())
 }
 
-fn notify_raw_attachments(root: &Path, day: &str, segment: &str, paths: &[PathBuf]) -> bool {
-    let mut files: Vec<String> = paths
-        .iter()
-        .filter_map(|p| p.file_name().and_then(|n| n.to_str()))
-        .filter(|n| {
-            solstone_core_format::content::segment_items::parse_raw_attachment_name(n).is_some()
-        })
-        .map(str::to_owned)
-        .collect();
-    files.sort();
-    files.dedup();
-    if files.is_empty() {
-        return true;
-    }
-    if let Err(err) = solstone_core_ingest::notify_ingested_files(
-        root,
-        "",
-        "email",
-        day,
-        EMAIL_STREAM,
-        segment,
-        &files,
-    ) {
-        log::warn!("email raw attachment notice failed for {day}/{segment}: {err}");
-        return false;
-    }
-    true
-}
-
-fn notify_relocated_raw_attachments(root: &Path, pending_raw_files: &[(String, String, PathBuf)]) {
-    if pending_raw_files.is_empty() {
-        return;
-    }
-    let mut by_seg: std::collections::BTreeMap<(&str, &str), Vec<PathBuf>> =
-        std::collections::BTreeMap::new();
-    for (day, seg, path) in pending_raw_files {
-        by_seg
-            .entry((day.as_str(), seg.as_str()))
-            .or_default()
-            .push(path.clone());
-    }
-    for ((day, seg), paths) in by_seg {
-        notify_raw_attachments(root, day, seg, &paths);
-    }
-}
-
-fn publish_email_batch(
-    root: &Path,
-    run_id: &str,
-    created: &[CreatedEmailSegment],
-) -> solstone_core_email::error::Result<bool> {
-    if created.is_empty() {
-        return Ok(true);
-    }
-    let newly_created: Vec<&CreatedEmailSegment> = created
-        .iter()
-        .filter(|seg| seg.transcript_created)
-        .collect();
-    if !newly_created.is_empty() {
-        let segments: Vec<CreatedSegment> = newly_created
-            .iter()
-            .map(|seg| CreatedSegment {
-                day: seg.day.clone(),
-                segment: seg.segment.clone(),
-                stream: EMAIL_STREAM.to_owned(),
-                hints: StreamHints {
-                    kind: Some(SegmentKind::Imported(ImportSource::Named("email".into()))),
-                    host: None,
-                    platform: None,
-                },
-            })
-            .collect();
-        // Pass only transcript files to `publish()` so `NotContent` raw `att_*` files
-        // are not counted in `thinking_file_count`.
-        let files: Vec<PathBuf> = newly_created.iter().map(|seg| seg.file.clone()).collect();
-        match publish(PublicationInput {
-            journal: root,
-            import_dir: None,
-            import_id: run_id,
-            importer: "email",
-            revision: None,
-            segments: &segments,
-            files_created: &files,
-            index_only: &[],
-            may_write_record: None,
-        }) {
-            Ok(record) if record.status == PublicationStatus::Success => {}
-            Ok(_) => {
-                return Err(solstone_core_email::error::EmailError::Storage(
-                    "email batch publication incomplete".into(),
-                ));
-            }
-            Err(err) => {
-                return Err(solstone_core_email::error::EmailError::Storage(
-                    err.to_string(),
-                ));
-            }
-        }
-    }
-    let mut notified = true;
-    for seg in created {
-        if !seg.attachment_files.is_empty() {
-            notified &= notify_raw_attachments(root, &seg.day, &seg.segment, &seg.attachment_files);
-        }
-    }
-    Ok(notified)
-}
-
-fn apply_mailbox_deletions(
-    root: &Path,
-    plan: &MailboxDeletionPlan,
-) -> solstone_core_email::error::Result<AppliedMailboxDeletions> {
-    let batch = EmailDeletionBatch {
-        whole_segments: plan
-            .whole_segments
-            .iter()
-            .map(|w| WholeSegmentDelete {
-                day: w.day.clone(),
-                segment: w.segment.clone(),
-                segment_rel: w.segment_rel.clone(),
-                sent_keys: w.sent_keys.clone(),
-                item_ids: w.item_ids.clone(),
-            })
-            .collect(),
-        edited_segments: plan
-            .edited_segments
-            .iter()
-            .map(|e| EditedSegmentUpdate {
-                day: e.day.clone(),
-                segment: e.segment.clone(),
-                segment_rel: e.segment_rel.clone(),
-                remove_sent_keys: e.remove_sent_keys.clone(),
-                strip_reply_to: e
-                    .strip_reply_to
-                    .iter()
-                    .map(|s| StripReplyToEdit {
-                        sent_key: s.sent_key.clone(),
-                        parent_key: s.parent_key.clone(),
-                    })
-                    .collect(),
-                remove_item_ids: e.remove_item_ids.clone(),
-                vacated_item_ids: e.vacated_item_ids.clone(),
-                refresh_digest: e.refresh_digest.clone(),
-            })
-            .collect(),
-        removed_before_restart: plan.removed_before_restart.clone(),
-        reindex_paths: plan.reindex_paths.clone(),
-    };
-    let applied = apply_email_deletions(
-        root,
-        &batch,
-        |root, day, segment, ids| {
-            solstone_core_email::attachment_sync::forget_removed_files(root, day, segment, ids)
-                .map_err(|e| e.to_string())
-        },
-        solstone_core_email::reconcile::confirm_whole,
-        solstone_core_email::reconcile::prepare_rewrite,
-    )
-    .map_err(EmailError::Storage)?;
-    notify_relocated_raw_attachments(root, &plan.pending_raw_files);
-    Ok(AppliedMailboxDeletions {
-        deleted_sent_keys: applied.deleted_sent_keys,
-        deleted_segments: applied.deleted_segments,
-        stripped_parent_links: applied.stripped_parent_links,
-        deleted_item_ids: applied.deleted_item_ids,
-    })
-}
-
 fn update_email_schedule(root: &Path, install: bool) -> Result<(), EmailError> {
     solstone_core_system::schedule::mutate_schedule_entries(
         &root.join("config/schedules.json"),
@@ -2450,9 +2270,6 @@ fn spawn_for_connection(
                     let publisher = |run_id: &str, batch: &[CreatedEmailSegment]| {
                         publish_email_batch(root, run_id, batch)
                     };
-                    let reconciler = |root: &Path, plan: &MailboxDeletionPlan| {
-                        apply_mailbox_deletions(root, plan)
-                    };
                     sync::run_sync_with_hooks(
                         root,
                         client,
@@ -2463,7 +2280,7 @@ fn spawn_for_connection(
                             ..Default::default()
                         },
                         Some(&publisher),
-                        Some(&reconciler),
+                        Some(&apply_mailbox_deletions),
                     )?;
                 }
                 Ok(())
@@ -5637,6 +5454,37 @@ mod tests {
     }
 
     #[tokio::test]
+    async fn mailbox_file_estimate_reports_unreadable_headers_on_first_and_changed_range() {
+        let mailbox = google_mailbox();
+        mailbox.connect_with_app_password().await;
+        let root = mailbox.path();
+        let token = store::read_account(root).unwrap().unwrap().connected_at;
+        let preview = |range: &str| {
+            mailbox.send(
+                Request::get(format!(
+                    "/app/sources/api/email/choice-preview?range={range}&connection={token}"
+                ))
+                .body(Body::empty())
+                .unwrap(),
+            )
+        };
+        let path = store::header_cache_path(root);
+        let saved = std::fs::read(&path).unwrap();
+        for range in ["all", "30d"] {
+            std::fs::write(&path, []).unwrap();
+            let (status, body) = preview(range).await;
+            assert_eq!(status, StatusCode::INTERNAL_SERVER_ERROR, "{body}");
+            assert_eq!(body["code"], "storage");
+            assert!(body.get("files").is_none());
+            assert_eq!(std::fs::metadata(&path).unwrap().len(), 0);
+            std::fs::write(&path, &saved).unwrap();
+            let (status, body) = preview(range).await;
+            assert_eq!(status, StatusCode::OK, "{body}");
+            assert!(body["selected_messages"].as_u64().unwrap() > 0);
+        }
+    }
+
+    #[tokio::test]
     async fn stale_dashboard_cannot_preview_save_or_schedule_a_replacement() {
         let mailbox = google_mailbox();
         mailbox.connect_with_app_password().await;
@@ -6456,7 +6304,7 @@ mod tests {
         assert!(!recover_sign_in(&mailbox.svc, false).unwrap());
         mailbox.shared.lock().unwrap().messages.push(reply);
         assert!(matches!(
-            sync::sync_live_email(mailbox.path(), true, false),
+            sync::sync_live_email_with_hooks(mailbox.path(), true, None, None),
             Err(EmailError::SignInStoreUnavailable)
         ));
         assert!(recover_sign_in(&mailbox.svc, false).unwrap());

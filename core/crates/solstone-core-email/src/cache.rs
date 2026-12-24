@@ -81,6 +81,18 @@ fn ensure_wal_mode(conn: &Connection) -> Result<()> {
 }
 
 impl HeaderCache {
+    pub(crate) fn open_for_preview(path: &Path) -> Result<Option<Self>> {
+        if !path
+            .try_exists()
+            .map_err(|e| EmailError::Storage(e.to_string()))?
+        {
+            return Ok(None);
+        }
+        let conn = Connection::open_with_flags(path, rusqlite::OpenFlags::SQLITE_OPEN_READ_ONLY)?;
+        conn.busy_timeout(SQLITE_BUSY_TIMEOUT)?;
+        Ok(Some(Self { conn }))
+    }
+
     pub fn open(path: &Path) -> Result<Self> {
         if let Some(parent) = path.parent() {
             std::fs::create_dir_all(parent).map_err(|e| EmailError::Storage(e.to_string()))?;

@@ -1473,6 +1473,11 @@ pub fn read_decisions(root: &Path) -> Result<Vec<Decision>> {
     Ok(out)
 }
 
+#[cfg(test)]
+thread_local! {
+    pub(crate) static FAIL_DECISION_WRITE: std::cell::Cell<bool> = const { std::cell::Cell::new(false) };
+}
+
 pub fn write_decisions(root: &Path, decisions: &[Decision]) -> Result<()> {
     let path = root.join(DECISIONS_REL);
     if let Some(parent) = path.parent() {
@@ -1483,6 +1488,10 @@ pub fn write_decisions(root: &Path, decisions: &[Decision]) -> Result<()> {
         let line = serde_json::to_string(d).map_err(storage)?;
         buf.extend_from_slice(line.as_bytes());
         buf.push(b'\n');
+    }
+    #[cfg(test)]
+    if FAIL_DECISION_WRITE.replace(false) {
+        return Err(storage("failed decision write"));
     }
     atomic_replace(&path, &buf, AtomicWriteOptions { mode: Some(0o600) }).map_err(storage)
 }
@@ -1616,21 +1625,11 @@ pub fn mailbox_scan_present(root: &Path) -> bool {
     mailbox_scan_paths(root).iter().any(|p| p.exists()) || root.join(CHOICE_REL).exists()
 }
 
-/// Remove what the journal learned from scanning the mailbox. With
-/// `keep_landed_decisions` (an owner's disconnect), `decisions.jsonl` keeps only
-/// the rows for messages already brought in, which carry identifiers and
-/// locators, never correspondents or subjects: they keep a reconnect from
-/// bringing a second copy in and let mailbox deletions still be honoured.
-/// Without it (switching to another account), the decisions go too.
-///
-/// What the owner brought in (`landed.jsonl`, `parent_links.jsonl`, `runs.json`,
-/// attachment bookkeeping and the landed segments) is never touched. The
-/// caller holds the sync lock and the choice lock. A file already gone counts
-/// as removed. The index files go first; on a switch, if any of them cannot be
-/// removed the error is returned before the saved choice and the decisions are
-/// touched, so the mailbox that stays connected keeps them. Any other failure
-/// is returned after trying every file.
-pub fn drop_mailbox_scan(root: &Path, keep_landed_decisions: bool) -> Result<()> {
+/// Remove the index first. On a switch, a failure there must leave the
+/// connected mailbox's choice and decisions intact. On disconnect, always
+/// try the choice too. Decisions then need a recovered landing ledger.
+/// The caller holds both the sync and choice locks.
+pub(crate) fn remove_scan_files(root: &Path, switching: bool) -> Result<()> {
     fn remove(path: &Path, failed: &mut Vec<String>) {
         match fs::remove_file(path) {
             Ok(()) => {}
@@ -1656,28 +1655,35 @@ pub fn drop_mailbox_scan(root: &Path, keep_landed_decisions: bool) -> Result<()>
     for path in mailbox_scan_paths(root) {
         remove(&path, &mut failed);
     }
-    // On a switch, a mailbox that stays connected keeps its choice and
-    // decisions. A disconnect removes them regardless, as the owner was told.
-    if !keep_landed_decisions {
+    if switching {
         report(&failed)?;
     }
     remove(&root.join(CHOICE_REL), &mut failed);
-    let decisions = root.join(DECISIONS_REL);
-    if keep_landed_decisions && decisions.is_file() {
-        let landed = current_landed_keys(root, &read_landed(root)?)?;
-        let kept: Vec<Decision> = read_decisions(root)?
-            .into_iter()
-            .filter(|d| landed.contains(&d.key))
-            .collect();
-        if kept.is_empty() {
-            remove(&decisions, &mut failed);
-        } else {
-            write_decisions(root, &kept)?;
-        }
-    } else {
-        remove(&decisions, &mut failed);
+    if switching {
+        remove(&root.join(DECISIONS_REL), &mut failed);
     }
     report(&failed)
+}
+
+/// Keep decisions for this mailbox's imports, even those put in Trash.
+/// The caller has recovered pending landings and holds both locks.
+pub(crate) fn prune_unlanded_decisions(root: &Path) -> Result<bool> {
+    let mut decisions = read_decisions(root)?;
+    if decisions.is_empty() {
+        return Ok(false);
+    }
+    let landed = current_landed_keys(root, &read_landed(root)?)?;
+    let before = decisions.len();
+    decisions.retain(|d| landed.contains(&d.key));
+    if decisions.len() == before {
+        return Ok(false);
+    }
+    if decisions.is_empty() {
+        fs::remove_file(decisions_path(root)).map_err(storage)?;
+    } else {
+        write_decisions(root, &decisions)?;
+    }
+    Ok(true)
 }
 
 /// Remove the transient fetched-bodies holding folder (`cache/email/bodies/`).

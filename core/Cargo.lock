@@ -6362,6 +6362,7 @@ dependencies = [
  "solstone-core-callosum",
  "solstone-core-convey-http",
  "solstone-core-doc-extract",
+ "solstone-core-email",
  "solstone-core-entity",
  "solstone-core-facets",
  "solstone-core-format",
