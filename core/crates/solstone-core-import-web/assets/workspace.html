@@ -891,13 +891,22 @@
 #importGuide,
 .import-list { overflow-anchor: none; }
 .import-list { margin-top: 2em; }
-/* The table scrolls sideways on its own, so the selection strip above it can stay in view. */
+/* Fixed shares, so a long file name wraps and every column stays on the page.
+   The file takes what the others leave. */
 .import-table-wrap { overflow-x: auto; }
+@media (min-width: 901px) {
+  .import-table { table-layout: fixed; }
+  .import-table .import-day-cell { width: 14%; }
+  .import-table .source-cell { width: 15%; }
+  .import-table .status-cell { width: 15%; }
+  .import-table .stats-cell { width: 12%; }
+  .import-table .import-at-cell { width: 15%; }
+  .import-table th, .import-table td { overflow-wrap: anywhere; white-space: normal; }
+}
 .import-list h2 { scroll-margin-top: 1rem; font-size: 1.15rem; font-weight: 600; margin: 0 0 0.75rem 0; color: var(--ink); }
 .import-table { width: 100%; border-collapse: collapse; }
 .import-table th { background: var(--hairline); text-align: left; padding: 8px; border-bottom: 1px solid var(--hairline); font-size: 0.9em; }
 .import-table td { padding: 12px 8px; border-bottom: 1px solid var(--hairline); vertical-align: top; }
-.import-table td.source-cell { overflow-wrap: anywhere; }
 .import-table tr { cursor: pointer; }
 @media (hover: hover) {
   .import-table tr:hover { background: var(--orange-wash); }
@@ -5338,12 +5347,12 @@ async function loadImports(after = null) {
     html += `<div class="import-table-wrap"><table class="import-table${importPick.on ? ' import-table--picking' : ''}">`;
     html += '<thead><tr>';
     if (importPick.on) html += importPickHeadHtml();
-    html += `<th>${window.JournalI18n.renderHtml('journal.window.import.column.heading.imported.to')}</th>`;
-    html += `<th>${window.JournalI18n.renderHtml('journal.window.import.column.heading.file')}</th>`;
-    html += `<th>${window.JournalI18n.renderHtml('journal.window.import.column.heading.source')}</th>`;
-    html += `<th>${window.JournalI18n.renderHtml('journal.window.import.column.heading.status')}</th>`;
-    html += `<th>${window.JournalI18n.renderHtml('journal.window.import.column.heading.entries')}</th>`;
-    html += `<th>${window.JournalI18n.renderHtml('journal.window.import.column.heading.imported.at')}</th>`;
+    html += `<th class="import-day-cell">${window.JournalI18n.renderHtml('journal.window.import.column.heading.imported.to')}</th>`;
+    html += `<th class="import-file-cell">${window.JournalI18n.renderHtml('journal.window.import.column.heading.file')}</th>`;
+    html += `<th class="source-cell">${window.JournalI18n.renderHtml('journal.window.import.column.heading.source')}</th>`;
+    html += `<th class="status-cell">${window.JournalI18n.renderHtml('journal.window.import.column.heading.status')}</th>`;
+    html += `<th class="stats-cell">${window.JournalI18n.renderHtml('journal.window.import.column.heading.entries')}</th>`;
+    html += `<th class="import-at-cell">${window.JournalI18n.renderHtml('journal.window.import.column.heading.imported.at')}</th>`;
     html += '</tr></thead><tbody>';
 
     imports.forEach(imp => {
