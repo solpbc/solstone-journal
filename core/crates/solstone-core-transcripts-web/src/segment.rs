@@ -5056,8 +5056,10 @@ mod tests {
         /// One recurring voice, confirmed as someone, heard on one line.
         fn pool_voice(root: &Path, confirmed_as: &str, line: i64) {
             fs::create_dir_all(root.join("awareness")).unwrap();
+            let path = root.join("awareness/speaker_candidates.json");
+            let before = fs::metadata(&path).map(|pool| pool.modified().unwrap());
             fs::write(
-                root.join("awareness/speaker_candidates.json"),
+                &path,
                 json!({"next_id":20,"candidates":[
                     {"cand_id":7,"centroid":[1.0],"status":"confirmed","confirmed_entity":confirmed_as,"source_segments":[
                         {"day":DAY,"stream_layout":"direct","stream":STREAM,"segment_key":KEY,"source":"audio","cluster_label":1,"sentence_ids":[line]}
@@ -5066,6 +5068,13 @@ mod tests {
                 .to_string(),
             )
             .unwrap();
+            // Pools of one length are told apart by their modified time, and two
+            // quick writes on Windows can share one.
+            if let Ok(before) = before {
+                let later = before + std::time::Duration::from_secs(1);
+                filetime::set_file_mtime(&path, filetime::FileTime::from_system_time(later))
+                    .unwrap();
+            }
         }
 
         /// The speaker part of the page: its label state, warning kinds, and
