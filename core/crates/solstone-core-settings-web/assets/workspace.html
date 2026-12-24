@@ -5,10 +5,6 @@
 .settings-wrap {
   display: flex;
   align-items: flex-start;
-  /* nav + gap + content + side padding, so the pair centres as one block */
-  max-width: calc(196px + 2em + 720px + 2em);
-  margin: 0 auto;
-  padding: 0.75em 1em;
   gap: 2em;
 }
 
@@ -22,7 +18,6 @@
 
 /* Left navigation */
 .settings-nav {
-  background: var(--panel);
   width: 196px;
   flex-shrink: 0;
   position: sticky;
@@ -31,7 +26,6 @@
   max-height: calc(100vh - 1.5em);
   overflow-y: auto;
   padding: 0.4rem 0.55rem 0.4rem 0.45rem;
-  border-radius: 12px;
 }
 
 .settings-nav-group {
@@ -114,15 +108,6 @@
   margin-bottom: 0.5em;
 }
 
-.settings-mobile-title {
-  margin: 0 0 0.5rem;
-  font-family: var(--font-display);
-  font-weight: var(--weight-display, 700);
-  font-size: 1.65rem;
-  line-height: 1.15;
-  color: var(--ink);
-}
-
 .settings-nav-mobile-label {
   display: block;
   margin-bottom: 0.35rem;
@@ -143,14 +128,10 @@
   cursor: pointer;
 }
 
-/* Right content panel */
+/* Right content column */
 .settings-content {
-  background: var(--panel);
   flex: 1;
   min-width: 0;
-  max-width: 720px;
-  padding: 1.25em 1.5em 2em;
-  border-radius: 12px;
 }
 
 .settings-section {
@@ -2117,14 +2098,8 @@ button:focus:not(:focus-visible) {
 }
 
 .facet-detail-page {
-  background: var(--paper);
-  border-radius: 12px;
-  box-sizing: border-box;
   flex: 1;
-  max-width: 720px;
-  margin: 0 auto;
   min-width: 0;
-  padding: 2rem 1rem;
   width: 100%;
 }
 
@@ -2851,11 +2826,6 @@ button:focus:not(:focus-visible) {
 @media (max-width: 960px) {
   .settings-wrap {
     gap: 1rem;
-    padding: 0.75rem;
-  }
-
-  .settings-content {
-    padding: 1.125rem 1.25rem 1.75rem;
   }
 }
 
@@ -2877,10 +2847,6 @@ button:focus:not(:focus-visible) {
 
   .settings-wrap.facet-detail-open .settings-nav-mobile {
     display: none;
-  }
-
-  .settings-content {
-    max-width: none;
   }
 }
 
@@ -3377,10 +3343,10 @@ label[for="retentionDontRetain"] { min-height: 44px; cursor: pointer; }
 <script src="/app/settings/static/settings.js"></script>
 
 <div id="settings-state-gate" class="settings-state-gate" aria-live="polite"></div>
-<div class="settings-wrap" id="settings-index-view" hidden>
+<div class="page-frame settings-wrap" id="settings-index-view" hidden>
   <!-- Mobile nav dropdown -->
   <div class="settings-nav-mobile">
-    <h1 class="settings-mobile-title">{{journal.window.view.settings.label}}</h1>
+    <h1 class="page-title">{{journal.window.view.settings.label}}</h1>
     <label class="settings-nav-mobile-label" for="navSelect">{{journal.window.settings.accessible.name.settings.section}}</label>
     <select class="settings-nav-select" id="navSelect" aria-label="{{journal.window.settings.accessible.name.settings.section}}">
       <optgroup label="{{journal.window.settings.group.label.overview}}">
