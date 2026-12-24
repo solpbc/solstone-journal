@@ -5173,5 +5173,24 @@ module.exports = async function importContractCases(crateDir) {
     assert.deepStrictEqual([add.at(), expired(add.p)], [isShown(NEXT), false]);
   });
 
+  await test('a ZIP picked while the review is being made is not added, and that is said', async () => {
+    const add = await adding();
+    const isPreview = (call) => call.url.endsWith('/preview');
+    const picker = add.p.q('[data-add-zip-file]');
+    const field = add.p.q('[data-review-context]');
+    add.p.holds.push(isPreview);
+    field.value = 'planning';
+    add.p.doc.dispatch(field, { type: 'input' });
+    add.p.doc.dispatch(field, { type: 'change' });
+    await settle();
+    picker.files = [{ name: 'pictures.zip', size: 10 }];
+    add.p.doc.dispatch(picker, { type: 'change' });
+    await settle();
+    add.p.holds.length = 0;
+    add.p.held().find(isPreview).release();
+    await add.pass();
+    assert.deepStrictEqual([add.got.commits, add.at(), add.error()], [0, isShown(SAVED), unsettled(add.p, 'not_sent')]);
+  });
+
   return cases;
 };
