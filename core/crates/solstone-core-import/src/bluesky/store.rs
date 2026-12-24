@@ -2,12 +2,13 @@
 // Copyright (c) 2026 sol pbc
 
 use super::repository::Kind;
-use rusqlite::{Connection, OptionalExtension, TransactionBehavior, params};
+use crate::source_database;
+use rusqlite::{Connection, OptionalExtension, params};
 use serde::{Deserialize, Serialize};
 use serde_json::{Value, json};
 use sha2::{Digest, Sha256};
 use solstone_core_oauth::atproto_client::ResolvedIdentity;
-use std::{collections::BTreeSet, path::Path, time::Duration};
+use std::{collections::BTreeSet, path::Path};
 
 pub type Result<T> = std::result::Result<T, Error>;
 
@@ -76,24 +77,12 @@ pub fn identity_key(uri: &str) -> String {
 
 const DIRECTORY: &str = "imports/bluesky-source";
 pub(crate) fn open(root: &Path) -> Result<Connection> {
-    let dir = root.join(DIRECTORY);
-    solstone_core_journal_io::create_directory_with_mode(&dir, 0o700)
-        .map_err(|_| Error::Storage)?;
-    let mut db = Connection::open(dir.join("state.sqlite3"))?;
-    db.busy_timeout(Duration::from_secs(5))?;
-    // PRAGMA foreign_keys is ignored inside a transaction; keep it outside.
-    db.execute_batch("PRAGMA foreign_keys=ON;")?;
-    let ready: i64 = db.query_row(
-        "SELECT COUNT(*) FROM sqlite_master
+    let db = source_database::open(
+        &root.join(DIRECTORY).join("state.sqlite3"),
+        "SELECT COUNT(*) = 13 FROM sqlite_master
          WHERE (type='table' AND name IN ('accounts','publications','pages','items','media','suppressed','unreadable','pending_setup'))
             OR (type='index' AND name IN ('account_state','account_pause','items_thread','items_account','media_item'))",
-        [],
-        |r| r.get(0),
-    )?;
-    if ready < 13 {
-        let tx = db.transaction_with_behavior(TransactionBehavior::Immediate)?;
-        tx.execute_batch(
-            "CREATE TABLE IF NOT EXISTS accounts(
+        "CREATE TABLE IF NOT EXISTS accounts(
                 did TEXT PRIMARY KEY, handle TEXT, connected INTEGER NOT NULL DEFAULT 1,
                 generation INTEGER NOT NULL DEFAULT 1, selection TEXT NOT NULL,
                 phase TEXT NOT NULL DEFAULT 'partial', active_kind TEXT,last_success TEXT, error TEXT,
@@ -127,9 +116,10 @@ pub(crate) fn open(root: &Path) -> Result<Connection> {
                 preview_done INTEGER NOT NULL DEFAULT 0,
                 verified_at TEXT NOT NULL
               );",
-        )?;
-        tx.commit()?;
-    }
+    )
+    .map_err(|_| Error::Storage)?;
+    // PRAGMA foreign_keys is ignored inside a transaction; keep it outside.
+    db.execute_batch("PRAGMA foreign_keys=ON;")?;
     Ok(db)
 }
 
@@ -345,23 +335,14 @@ pub fn confirm_pending(root: &Path, id: &str, selection: Selection) -> Result<Op
     Ok(Some(did))
 }
 
+// Reading needs only these, so a database from before `pending_setup` still reads.
 pub(crate) fn reader(root: &Path) -> Result<Option<Connection>> {
-    let path = root.join(DIRECTORY).join("state.sqlite3");
-    if !path.try_exists()? {
-        return Ok(None);
-    }
-    let db = Connection::open_with_flags(path, rusqlite::OpenFlags::SQLITE_OPEN_READ_ONLY)?;
-    db.busy_timeout(Duration::from_secs(5))?;
-    let ready: i64 = db.query_row(
-        "SELECT COUNT(*) FROM sqlite_master
+    source_database::open_read_only(
+        &root.join(DIRECTORY).join("state.sqlite3"),
+        "SELECT COUNT(*) = 4 FROM sqlite_master
          WHERE type='table' AND name IN ('accounts','items','media','unreadable')",
-        [],
-        |r| r.get(0),
-    )?;
-    if ready < 4 {
-        return Ok(None);
-    }
-    Ok(Some(db))
+    )
+    .map_err(|_| Error::Storage)
 }
 
 fn read_selection(db: &Connection, did: &str) -> Result<Selection> {
@@ -794,6 +775,32 @@ mod pending_tests {
         );
         assert_eq!(get_pending(root.path()).unwrap(), None);
         assert_eq!(catalog(root.path()).unwrap(), CatalogState::Disconnected);
+    }
+
+    #[test]
+    fn a_database_from_before_pending_setup_gains_the_table_and_keeps_its_rows() {
+        let root = tempfile::tempdir().unwrap();
+        {
+            let db = open(root.path()).unwrap();
+            db.execute_batch(
+                "DROP TABLE pending_setup;
+                 INSERT INTO accounts(did,selection) VALUES ('did:plc:older','{}');",
+            )
+            .unwrap();
+        }
+        let next = test_identity("did:plc:next", None);
+        save_pending(
+            root.path(),
+            "att-1",
+            &next,
+            &json!({}),
+            &Value::Null,
+            &Value::Null,
+            false,
+        )
+        .unwrap();
+        assert_eq!(get_pending(root.path()).unwrap().unwrap().identity, next);
+        assert_eq!(accounts(root.path()).unwrap(), ["did:plc:older"]);
     }
 
     #[test]

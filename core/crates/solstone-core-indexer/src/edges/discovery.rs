@@ -1,10 +1,10 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 // Copyright (c) 2026 sol pbc
 
-use std::collections::BTreeMap;
+use std::collections::{BTreeMap, HashMap};
 use std::path::{Path, PathBuf};
 
-use crate::discovery::{DiscoveryError, discover_from_root};
+use crate::discovery::{DiscoveryError, discover_from_root, in_deleted_segment_cached};
 use solstone_core_format::matcher::PatternRoot;
 use solstone_core_format::paths::CHRONICLE_DIR;
 
@@ -25,6 +25,9 @@ pub fn discover_edge_files(journal: &Path) -> Result<BTreeMap<String, PathBuf>, 
     for spec in patterns_for_root(PatternRoot::DayRooted) {
         discover_from_root(day_root, day_root, spec.pattern, &mut files)?;
     }
+    // A deleted segment connects no one, as it is found by no search.
+    let mut deleted = HashMap::new();
+    files.retain(|rel, _| !in_deleted_segment_cached(day_root, rel, &mut deleted));
     Ok(files)
 }
 

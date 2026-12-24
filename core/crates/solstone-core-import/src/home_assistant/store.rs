@@ -2,6 +2,7 @@
 // Copyright (c) 2026 sol pbc
 
 use super::*;
+use crate::source_database;
 use moments::{Moment, Person};
 use network::Home;
 use rusqlite::{Connection, OptionalExtension, TransactionBehavior, params};
@@ -10,7 +11,6 @@ use solstone_core_journal_io::{
 };
 use solstone_core_segment::{ImportSource, Kind, SegmentDir, StreamHints, output_attempt};
 use std::collections::BTreeMap;
-use std::time::Duration;
 
 pub(super) const DIR: &str = "imports/home-assistant";
 const DATABASE: &str = "imports/home-assistant/source.sqlite3";
@@ -44,51 +44,26 @@ pub(super) struct Source {
     pub reconcile: i64,
 }
 pub(super) fn open(root: &Path) -> Result<Connection> {
-    create_directory_with_mode(&root.join(DIR), 0o700).map_err(|_| Error::Storage)?;
-    let mut db = Connection::open(root.join(DATABASE))?;
-    db.busy_timeout(Duration::from_secs(5))?;
-    let ready: i64 = db.query_row(
-        "SELECT COUNT(*) FROM sqlite_master
+    source_database::open(
+        &root.join(DATABASE),
+        "SELECT COUNT(*) = 4 FROM sqlite_master
          WHERE (type='table' AND name IN ('sources','items','retired'))
             OR (type='index' AND name='recent')",
-        [],
-        |r| r.get(0),
-    )?;
-    if ready < 4 {
-        let tx = db.transaction_with_behavior(TransactionBehavior::Immediate)?;
-        tx.execute_batch(
-            "CREATE TABLE IF NOT EXISTS sources(id TEXT PRIMARY KEY, data TEXT NOT NULL);
+        "CREATE TABLE IF NOT EXISTS sources(id TEXT PRIMARY KEY, data TEXT NOT NULL);
               CREATE TABLE IF NOT EXISTS items(id TEXT PRIMARY KEY, source TEXT, day TEXT, segment TEXT, at INTEGER, state TEXT NOT NULL, pending TEXT,presence INTEGER);
               CREATE TABLE IF NOT EXISTS retired(grant TEXT PRIMARY KEY,home TEXT NOT NULL);
               CREATE INDEX IF NOT EXISTS recent ON items(source,state,at)",
-        )?;
-        tx.commit()?;
-    }
-    Ok(db)
+    )
+    .map_err(|_| Error::Storage)
 }
+// Reading needs only these. `configured` looks for `retired` itself.
 fn reader(root: &Path) -> Result<Option<Connection>> {
-    if !root
-        .join(DATABASE)
-        .try_exists()
-        .map_err(|_| Error::Storage)?
-    {
-        return Ok(None);
-    }
-    let db = Connection::open_with_flags(
-        root.join(DATABASE),
-        rusqlite::OpenFlags::SQLITE_OPEN_READ_ONLY,
-    )?;
-    db.busy_timeout(Duration::from_secs(5))?;
-    let ready: i64 = db.query_row(
-        "SELECT COUNT(*) FROM sqlite_master
+    source_database::open_read_only(
+        &root.join(DATABASE),
+        "SELECT COUNT(*) = 2 FROM sqlite_master
          WHERE type='table' AND name IN ('sources','items')",
-        [],
-        |r| r.get(0),
-    )?;
-    if ready < 2 {
-        return Ok(None);
-    }
-    Ok(Some(db))
+    )
+    .map_err(|_| Error::Storage)
 }
 pub(super) fn sources(db: &Connection) -> Result<Vec<Source>> {
     let mut q = db.prepare("SELECT data FROM sources ORDER BY id")?;

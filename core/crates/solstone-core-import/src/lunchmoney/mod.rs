@@ -9,10 +9,11 @@ mod landing;
 
 pub use api::AccountInfo;
 
+use crate::source_database;
 use rusqlite::{Connection, TransactionBehavior, params};
 use serde::{Deserialize, Serialize};
 use serde_json::{Value, json};
-use solstone_core_journal_io::{LockError, LockOptions, create_directory_with_mode, hold_lock};
+use solstone_core_journal_io::{LockError, LockOptions, hold_lock};
 use solstone_core_sign_in_custody as custody;
 use solstone_core_system::schedule::{ScheduleMutation, mutate_schedule_entries};
 use std::{
@@ -23,6 +24,8 @@ use std::{
 
 const DIR: &str = "imports/lunchmoney";
 const DATABASE: &str = "imports/lunchmoney/source.sqlite3";
+const READY: &str = "SELECT COUNT(*) = 4 FROM sqlite_master
+    WHERE type='table' AND name IN ('sources','places','moves','dirty')";
 const INTERACTIVE_LOCK_TIMEOUT: Duration = Duration::from_millis(250);
 const RECONNECT_LOCK_TIMEOUT: Duration = Duration::from_secs(35);
 
@@ -132,26 +135,15 @@ struct Source {
 }
 
 fn open(root: &Path) -> Result<Connection> {
-    create_directory_with_mode(&root.join(DIR), 0o700).map_err(|_| Error::Storage)?;
-    let mut db = Connection::open(root.join(DATABASE))?;
-    db.busy_timeout(Duration::from_secs(5))?;
-    let ready: i64 = db.query_row(
-        "SELECT COUNT(*) FROM sqlite_master
-         WHERE type='table' AND name IN ('sources','places','moves','dirty')",
-        [],
-        |r| r.get(0),
-    )?;
-    if ready < 4 {
-        let tx = db.transaction_with_behavior(TransactionBehavior::Immediate)?;
-        tx.execute_batch(
-            "CREATE TABLE IF NOT EXISTS sources(id INTEGER PRIMARY KEY, data TEXT NOT NULL);
+    source_database::open(
+        &root.join(DATABASE),
+        READY,
+        "CREATE TABLE IF NOT EXISTS sources(id INTEGER PRIMARY KEY, data TEXT NOT NULL);
             CREATE TABLE IF NOT EXISTS places(budget INTEGER, id INTEGER, day TEXT, segment TEXT, stamp TEXT, PRIMARY KEY(budget,id));
             CREATE TABLE IF NOT EXISTS moves(budget INTEGER,id INTEGER,day TEXT,segment TEXT,stamp TEXT,PRIMARY KEY(budget,id));
             CREATE TABLE IF NOT EXISTS dirty(budget INTEGER,day TEXT,segment TEXT,PRIMARY KEY(budget,day,segment))",
-        )?;
-        tx.commit()?;
-    }
-    Ok(db)
+    )
+    .map_err(|_| Error::Storage)
 }
 
 fn save(db: &Connection, s: &Source) -> Result<()> {
@@ -170,28 +162,7 @@ fn sources(db: &Connection) -> Result<Vec<Source>> {
 }
 
 fn read_only(root: &Path) -> Result<Option<Connection>> {
-    if !root
-        .join(DATABASE)
-        .try_exists()
-        .map_err(|_| Error::Storage)?
-    {
-        return Ok(None);
-    }
-    let db = Connection::open_with_flags(
-        root.join(DATABASE),
-        rusqlite::OpenFlags::SQLITE_OPEN_READ_ONLY,
-    )?;
-    db.busy_timeout(Duration::from_secs(5))?;
-    let ready: i64 = db.query_row(
-        "SELECT COUNT(*) FROM sqlite_master
-         WHERE type='table' AND name IN ('sources','places','moves','dirty')",
-        [],
-        |r| r.get(0),
-    )?;
-    if ready < 4 {
-        return Ok(None);
-    }
-    Ok(Some(db))
+    source_database::open_read_only(&root.join(DATABASE), READY).map_err(|_| Error::Storage)
 }
 
 fn configured(root: &Path) -> Result<Vec<Source>> {

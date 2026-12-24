@@ -444,7 +444,7 @@ pub fn encode_rows(rows: &[BodyRow]) -> String {
 
 /// Whether a window's file holds rows, every one of them `moved`: a window that
 /// stays on disk and reads as holding nothing. A line that isn't a row leaves the
-/// window there, so the damage shows.
+/// window there.
 #[must_use]
 pub fn only_moved_rows(text: &str) -> bool {
     let mut lines = text
@@ -774,8 +774,9 @@ pub fn filter_womens_health_summary(text: &str) -> String {
     }
 }
 
-/// One stored line as an agent reads it. A line that isn't a row reads as itself,
-/// so a damaged file shows the damage rather than hiding it.
+/// One stored line as text. A line that isn't a row reads as itself, so a
+/// damaged file shows the damage rather than hiding it. A reader with rules about
+/// which rows it may show leaves that line out instead.
 #[must_use]
 pub fn render_line(line: &str) -> String {
     serde_json::from_str::<BodyRow>(line).map_or_else(|_| line.to_owned(), |row| render_row(&row))

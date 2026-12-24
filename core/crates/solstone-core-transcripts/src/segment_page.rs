@@ -1280,10 +1280,11 @@ fn project_line(
         }
         ContentResolution::Indexed(Family::BodyRecords) => {
             if let Some(policy) = body_policy {
+                // A connection's rules need the row, so a line that isn't one has no text.
                 return serde_json::from_str::<solstone_core_format::content::body_records::BodyRow>(
                     line,
                 )
-                .map_or_else(|_| line.to_owned(), |row| (policy.render_row)(&row));
+                .map_or_else(|_| String::new(), |row| (policy.render_row)(&row));
             }
             solstone_core_format::content::format_file(
                 solstone_core_format::content::FileFormat::Content(Family::BodyRecords),

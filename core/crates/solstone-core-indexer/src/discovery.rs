@@ -128,7 +128,7 @@ pub fn in_deleted_segment(journal: &Path, rel: &str) -> bool {
     in_deleted_segment_cached(&day_root, rel, &mut HashMap::new())
 }
 
-fn in_deleted_segment_cached(
+pub(crate) fn in_deleted_segment_cached(
     day_root: &Path,
     rel: &str,
     cache: &mut HashMap<PathBuf, bool>,
@@ -445,7 +445,11 @@ pub fn discover_index_status_files(
         }
     }
 
-    files.retain(|rel, _| !solstone_core_format::content::transactions::is_purchase_sense(rel));
+    let mut deleted = HashMap::new();
+    files.retain(|rel, _| {
+        !solstone_core_format::content::transactions::is_purchase_sense(rel)
+            && !in_deleted_segment_cached(&day_root_scope, rel, &mut deleted)
+    });
     Ok(files)
 }
 
@@ -849,6 +853,46 @@ mod tests {
         assert!(!status.contains_key("20240101/default/123456_300/screen.jsonl"));
         assert!(!status.contains_key("entities/alice/entity.json"));
         fs::remove_dir_all(root).expect("cleanup");
+    }
+
+    #[test]
+    fn both_walks_leave_out_a_deleted_segment_in_either_layout() {
+        for (case, prefix) in [("chronicle", "chronicle/"), ("day-root", "")] {
+            let root = temp_root(&format!("deleted-both-walks-{case}"));
+            let day = |rel: &str| root.join(format!("{prefix}{rel}"));
+            // The last two keep their files a folder below an older `day/segment`.
+            let kept = [
+                "20240101/default/123456_300/talents/sense.json",
+                "20240102/133456_300/default/talents/sense.json",
+            ];
+            let deleted = [
+                "20240101/phone/123456_300/talents/sense.json",
+                "20240102/123456_300/default/talents/sense.json",
+            ];
+            for rel in kept.iter().chain(&deleted) {
+                write(&root, &format!("{prefix}{rel}"));
+            }
+            let expected = |rels: &[&str]| {
+                rels.iter()
+                    .map(|rel| ((*rel).to_owned(), day(rel)))
+                    .collect::<BTreeMap<_, _>>()
+            };
+            let all = [kept, deleted].concat();
+            assert_eq!(discover_indexable_files(&root).unwrap(), expected(&all));
+            assert_eq!(discover_index_status_files(&root).unwrap(), expected(&all));
+
+            write(
+                &root,
+                &format!("{prefix}20240101/phone/123456_300/tombstone.json"),
+            );
+            write(
+                &root,
+                &format!("{prefix}20240102/123456_300/tombstone.json"),
+            );
+            assert_eq!(discover_indexable_files(&root).unwrap(), expected(&kept));
+            assert_eq!(discover_index_status_files(&root).unwrap(), expected(&kept));
+            fs::remove_dir_all(root).unwrap();
+        }
     }
 
     #[test]

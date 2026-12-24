@@ -16,7 +16,7 @@ use rusqlite::{Connection, OpenFlags};
 use serde_json::json;
 use solstone_core_format::content::{ContentResolution, resolve_content_shape};
 use solstone_core_format::segment::day_of;
-use solstone_core_indexer::discovery::discover_index_status_files;
+use solstone_core_indexer::discovery::{discover_index_status_files, in_deleted_segment};
 
 use crate::StoreError;
 use crate::chunk_sources::chunk_path_lookup_ready;
@@ -515,12 +515,14 @@ pub fn inspect_index_in(journal: &Path, locale: &str) -> Result<IndexStatus, Sto
         }
     }
     // The scan's own removal rule: a light scan keeps an undiscovered row of
-    // a day with no discovered file only while too many days are gone at once.
+    // a day with no discovered file only while too many days are gone at once,
+    // and never one of a deleted segment.
     let days = files
         .keys()
         .filter_map(|rel| day_of(rel))
         .collect::<BTreeSet<_>>();
     let guarded = crate::scan::GoneDays::measure(
+        journal,
         stored
             .keys()
             .map(String::as_str)
@@ -532,7 +534,10 @@ pub fn inspect_index_in(journal: &Path, locale: &str) -> Result<IndexStatus, Sto
         if files.contains_key(rel) {
             continue;
         }
-        if !guarded || day_of(rel).is_none_or(|day| days.contains(day)) {
+        if !guarded
+            || day_of(rel).is_none_or(|day| days.contains(day))
+            || in_deleted_segment(journal, rel)
+        {
             status.orphaned.insert(rel.clone());
         } else {
             status.retained.insert(rel.clone());

@@ -4191,6 +4191,214 @@ fn garmin_workout_gps_coordinates_follow_places_precision_in_transcript_and_span
     }
 }
 
+/// The text of `row` as stored, with its last brace gone.
+fn cut_short(row: &BodyRow) -> String {
+    let line = encode_rows(std::slice::from_ref(row));
+    let line = line.trim_end().strip_suffix('}').unwrap().to_owned();
+    assert!(serde_json::from_str::<Value>(&line).is_err());
+    line
+}
+
+/// Every entry of the day's first listed Garmin window by its own reference, and
+/// of the day's span, with what each says it couldn't read.
+fn garmin_reads(root: &Path, kind: Option<&str>) -> [(String, Value); 2] {
+    let mut arguments = json!({"day": DAY, "source": "Garmin · imported"});
+    if let Some(kind) = kind {
+        arguments["kind"] = json!(kind);
+    }
+    let listed = call(root, "list_transcripts", arguments);
+    [
+        &listed["transcripts"][0]["reference"],
+        &listed["span_reference"],
+    ]
+    .map(|reference| {
+        let Some(reference) = reference.as_str() else {
+            return (String::new(), listed["unreadable"].clone());
+        };
+        let first = call(root, "get_transcript", json!({"reference": reference}));
+        let (entries, _) = every_entry(root, reference);
+        (entries.join("\n"), first["unreadable"].clone())
+    })
+}
+
+#[test]
+fn a_damaged_line_is_left_out_of_a_window_and_a_span() {
+    let mut run = BodyRow::new(
+        RowKind::Experience,
+        "g_run".into(),
+        "garmin",
+        "trail_running",
+        "trail running".into(),
+    );
+    run.experience = Some("workout".into());
+    run.start = Some("2026-10-10T07:00:00-06:00".into());
+    run.end = Some("2026-10-10T07:04:00-06:00".into());
+    run.fields.insert("startLatitude".into(), json!(40.01731));
+    let mut cycle = BodyRow::new(
+        RowKind::Dated,
+        "g_cycle".into(),
+        "garmin",
+        "menstrual_cycle_summary",
+        "menstrual cycle summary".into(),
+    );
+    cycle.date = Some("2026-10-10".into());
+    cycle
+        .fields
+        .insert("currentPhase".into(), json!("FOLLICULAR"));
+    let neighbor = reading("near", "2026-10-10 07:01:00 -0600", "val905");
+
+    for damaged in [&run, &cycle] {
+        let line = cut_short(damaged);
+        let journal = journal();
+        let root = journal.path();
+        fix_zone(root, "America/Denver");
+        fs::write(
+            root.join("imports/.garmin-zone.json"),
+            json!({"zone": "America/Denver"}).to_string(),
+        )
+        .unwrap();
+        stream_window(
+            root,
+            DAY,
+            "import.garmin",
+            "070000_300",
+            std::slice::from_ref(&neighbor),
+            None,
+        );
+        let path = root
+            .join("chronicle")
+            .join(DAY)
+            .join("import.garmin/070000_300/body.jsonl");
+        let readable = fs::read_to_string(&path).unwrap();
+        fs::write(&path, format!("{line}\n{readable}{line}\n")).unwrap();
+        for kinds in [
+            &["body"][..],
+            &["body", "places", "places_full", "womens_health"],
+        ] {
+            grant_kinds(root, kinds, ReadScope::WholeJournal);
+            for (text, unreadable) in garmin_reads(root, None) {
+                assert_eq!(text.matches("val905").count(), 1, "{text}");
+                for private in ["g_run", "g_cycle", "Latitude", "40.01731", "FOLLICULAR"] {
+                    assert!(!text.contains(private), "{kinds:?} {private}: {text}");
+                }
+                assert_eq!(unreadable, Value::Null);
+            }
+        }
+        let [_, (text, _)] = garmin_reads(root, Some("heart rate"));
+        assert!(text.contains("val905"), "{text}");
+        assert!(!text.contains("startLatitude"), "{text}");
+
+        // With no line left that reads, the span says the window can't be read.
+        fs::write(&path, format!("{line}\n{line}\n")).unwrap();
+        let [(own, _), (span, unreadable)] = garmin_reads(root, None);
+        assert_eq!((own.as_str(), span.as_str()), ("", ""));
+        assert_eq!(unreadable, json!(1));
+        let [_, (text, unreadable)] = garmin_reads(root, Some("heart rate"));
+        assert_eq!(text, "");
+        assert_eq!(unreadable, json!(1));
+    }
+}
+
+#[test]
+fn a_damaged_line_keeps_no_withheld_window_listed() {
+    let mut cycle = BodyRow::new(
+        RowKind::Dated,
+        "g_cycle".into(),
+        "garmin",
+        "menstrual_cycle_summary",
+        "menstrual cycle summary".into(),
+    );
+    cycle.date = Some("2026-10-10".into());
+    let journal = journal();
+    let root = journal.path();
+    fix_zone(root, "America/Denver");
+    fs::write(
+        root.join("imports/.garmin-zone.json"),
+        json!({"zone": "America/Denver"}).to_string(),
+    )
+    .unwrap();
+    stream_window(
+        root,
+        DAY,
+        "import.garmin",
+        "070000_300",
+        std::slice::from_ref(&cycle),
+        None,
+    );
+    let path = root
+        .join("chronicle")
+        .join(DAY)
+        .join("import.garmin/070000_300/body.jsonl");
+    let list = || {
+        [
+            json!({"day": DAY}),
+            json!({"day": DAY, "source": "Garmin · imported"}),
+        ]
+        .map(|arguments| call(root, "list_transcripts", arguments))
+    };
+
+    grant_kinds(root, &["body"], ReadScope::WholeJournal);
+    let undamaged = list();
+    assert!(undamaged[0].get("other_sources").is_none(), "{undamaged:?}");
+    assert_eq!(undamaged[1]["transcripts"], json!([]), "{undamaged:?}");
+    let text = fs::read_to_string(&path).unwrap() + &cut_short(&cycle) + "\n";
+    fs::write(&path, text).unwrap();
+    assert_eq!(list(), undamaged);
+
+    // A connection that may read the row finds the window, without the damage.
+    grant_kinds(root, &["body", "womens_health"], ReadScope::WholeJournal);
+    let [_, listed] = list();
+    assert_eq!(listed["transcripts"].as_array().unwrap().len(), 1);
+    for (text, unreadable) in garmin_reads(root, None) {
+        assert_eq!(text.matches("menstrual cycle summary").count(), 1, "{text}");
+        assert!(!text.contains("\"kind\""), "{text}");
+        assert_eq!(unreadable, Value::Null);
+    }
+}
+
+#[test]
+fn damaged_lines_never_reach_a_later_page() {
+    let journal = journal();
+    let root = journal.path();
+    grant_kinds(root, &["body"], ReadScope::WholeJournal);
+    fix_zone(root, "America/Denver");
+    let mut rows = many_readings("a", 7, 1, 130);
+    rows.extend(many_readings("b", 7, 5, 130));
+    window(root, DAY, "070000_3600", &rows, None);
+    let path = root
+        .join("chronicle")
+        .join(DAY)
+        .join(STREAM)
+        .join("070000_3600/body.jsonl");
+    let line = cut_short(&reading(
+        "cut",
+        "2026-10-10 07:04:00 -0600",
+        "PRIVATE-VALUE",
+    ));
+    let text = fs::read_to_string(&path)
+        .unwrap()
+        .lines()
+        .flat_map(|row| [row.to_owned(), line.clone()])
+        .collect::<Vec<_>>()
+        .join("\n");
+    fs::write(&path, format!("{text}\n")).unwrap();
+
+    let list = call(
+        root,
+        "list_transcripts",
+        json!({"day": DAY, "source": LABEL}),
+    );
+    for reference in [
+        &list["transcripts"][0]["reference"],
+        &list["span_reference"],
+    ] {
+        let (entries, pages) = every_entry(root, reference.as_str().unwrap());
+        assert!(pages.len() > 1, "{pages:?}");
+        assert_eq!(entries.len(), rows.len(), "{pages:?}");
+        assert!(!entries.join("\n").contains("PRIVATE-VALUE"));
+    }
+}
+
 #[test]
 fn group_by_hour_includes_body_activities_and_enforces_body_permission() {
     let journal = journal();

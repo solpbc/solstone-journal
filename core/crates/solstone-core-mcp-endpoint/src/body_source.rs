@@ -421,13 +421,12 @@ impl BodyHides {
             return Some(BTreeSet::new());
         };
         let mut rows = Vec::new();
-        let mut damaged = false;
         for line in text.lines().filter(|line| !line.trim().is_empty()) {
-            match serde_json::from_str::<BodyRow>(line) {
-                Ok(row) if row.kind == RowKind::Moved => {}
-                Ok(row) => rows.push(row),
-                // A line that isn't a row says nothing of a day: it reads as itself.
-                Err(_) => damaged = true,
+            // A line that isn't a row has nothing to read, so it keeps no window listed.
+            if let Ok(row) = serde_json::from_str::<BodyRow>(line)
+                && row.kind != RowKind::Moved
+            {
+                rows.push(row);
             }
         }
         let mut left_out = self.left_out(journal_root, day, stream, &rows);
@@ -439,7 +438,7 @@ impl BodyHides {
             }
         }
         let all_hidden = !rows.is_empty() && left_out.len() == rows.len();
-        (damaged || !all_hidden).then_some(left_out)
+        (!all_hidden).then_some(left_out)
     }
 }
 
@@ -2369,10 +2368,10 @@ fn ids_in_a_better_copy(
 
 /// A window's rows that belong to a read, each at its place in time order, which
 /// stays inside the window. A row before the window's start, such as a tile of an
-/// experience that began earlier, takes the window's start. A damaged line reads as
-/// itself, at the window's start, and only when no kind is asked for. Under a kind,
-/// a window with no line that reads as a row can't be read. From a window that ends
-/// before `from`, reached by looking back, only intervals that run into it belong.
+/// experience that began earlier, takes the window's start. A damaged line is left
+/// out, and a window with no line that reads as a row can't be read. From a window
+/// that ends before `from`, reached by looking back, only intervals that run into it
+/// belong.
 fn window_rows(
     window: &Window,
     clock: &Clock,
@@ -2389,11 +2388,7 @@ fn window_rows(
     let behind = i64::from(window.end_seconds) * 1000 <= from;
     let mut rows = Vec::new();
     let (mut good, mut damaged) = (0_u32, 0_u32);
-    for (index, line) in text
-        .lines()
-        .filter(|line| !line.trim().is_empty())
-        .enumerate()
-    {
+    for line in text.lines().filter(|line| !line.trim().is_empty()) {
         match serde_json::from_str::<BodyRow>(line) {
             Ok(row) => {
                 good += 1;
@@ -2420,12 +2415,6 @@ fn window_rows(
                     render_row_for_connection(&row, places_precision),
                 ));
             }
-            Err(_) if kind.is_none() && !behind => rows.push((
-                start,
-                window.name.clone(),
-                format!("~{index:08}"),
-                line.to_owned(),
-            )),
             Err(_) => damaged += 1,
         }
     }
