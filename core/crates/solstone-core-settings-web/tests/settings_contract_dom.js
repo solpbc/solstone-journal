@@ -5343,6 +5343,10 @@ module.exports = async function settingsContractCases(crateDir) {
   const kindRow = (p, name) => p.q(`.vision-kind[data-category="${name}"]`);
   const kindSends = (p) => p.writes().filter((c) => c.url === '/app/settings/api/vision').map((c) => JSON.parse(c.body).categories);
   const pick = (p, select, value) => { select.focus(); select.value = value; p.doc.dispatch(select, { type: 'change' }); };
+  const returned = async (p) => {
+    for (const state of ['hidden', 'visible']) { p.doc.visibilityState = state; p.doc.hidden = state === 'hidden'; p.doc.fire({ type: 'visibilitychange' }); }
+    for (let i = 0; i < 6; i += 1) await settle();
+  };
 
   await test("a kind of screen's menu saves its level with its own instruction, and the row and the focus stay where they are", async () => {
     const { answers, saved } = visionJournal();
@@ -5410,13 +5414,83 @@ module.exports = async function settingsContractCases(crateDir) {
     assert.strictEqual(it.text.value, 'words from\nthe phone');
     await it.leave();
     assert.strictEqual(it.sends().length, 1, 'shown with other line ends, it is no edit');
-    // Two in a row, the second made while the first is on its way.
-    pick(it.p, it.level, 'low');
-    pick(it.p, it.level, 'high');
-    await settle();
-    await settle();
-    assert.strictEqual(it.saved.categories.social.importance, 'high', 'the last choice counts');
     it.p.leave();
+    // Two in a row, the second made while the first is on its way.
+    it = await opened();
+    pick(it.p, it.level, 'high');
+    pick(it.p, it.level, 'normal');
+    await settle();
+    await settle();
+    assert.deepStrictEqual(it.saved.categories.social, { extraction: wrote.extraction }, 'the last level counts, and the words stay the phone\'s');
+    assert.deepStrictEqual([it.sends().length, it.text.value], [2, 'words from\nthe phone']);
+    it.p.leave();
+    // A return draws a row nobody touched as the journal has it, also with
+    // other line ends.
+    it = await opened();
+    await returned(it.p);
+    assert.deepStrictEqual([it.level.value, it.text.value], ['low', 'words from\nthe phone']);
+    it.saved.categories.social = { importance: 'low', extraction: 'the phone again' };
+    await returned(it.p);
+    assert.deepStrictEqual([it.text.value, it.sends()], ['the phone again', []]);
+    it.p.leave();
+    // Put back with Escape, it is the journal's text again.
+    it = await opened();
+    it.text.value = 'typed here';
+    it.p.key(it.text, 'Escape');
+    assert.strictEqual(it.text.value, 'words from\nthe phone');
+    await it.leave();
+    assert.deepStrictEqual([it.sends(), it.saved.categories.social], [[], wrote]);
+    it.p.leave();
+  });
+
+  await test("an instruction typed back to what the box showed at first is saved, whatever was sent in between", async () => {
+    const first = 'read each new thread';
+    const isPut = (c) => c.method === 'PUT' && c.url === '/app/settings/api/vision';
+    const opened = async () => {
+      const { answers, saved } = visionJournal();
+      saved.categories = { ...saved.categories, social: { extraction: first + ' here' } };
+      const p = await boot(env, '/app/settings/#vision', { answers });
+      const row = kindRow(p, 'social');
+      const [level, text, reset] = ['level', 'text', 'reset'].map((part) => row.querySelector(`.vision-kind-${part}`));
+      p.press(row.querySelector('.vision-kind-name'));
+      text.focus();
+      assert.ok(p.doc.activeElement === text, 'the box is open and has the focus');
+      const enter = async () => { p.key(text, 'Enter'); await settle(); };
+      const leave = async () => { p.doc.dispatch(text, { type: 'blur', bubbles: false }); p.doc.body.focus?.(); await settle(); await settle(); };
+      const held = () => { p.holds.push(isPut); };
+      const answer = async () => {
+        const [call] = p.held().filter(isPut);
+        p.holds.length = 0;
+        call.answer(answers('/app/settings/api/vision', { body: call.body }));
+        await settle();
+        await settle();
+      };
+      return { p, saved, level, text, reset, enter, leave, held, answer, was: text.value };
+    };
+    const ORDERS = {
+      'typed on while it was out': async (it) => { it.held(); it.text.value = 'A'; await it.enter(); it.text.value = 'AB'; await it.answer(); it.text.value = it.was; },
+      'typed back while it was out': async (it) => { it.held(); it.text.value = 'A'; await it.enter(); it.text.value = it.was; await it.answer(); },
+      'typed again while a reset was out': async (it) => { it.held(); it.p.press(it.reset); await settle(); it.text.focus(); it.text.value = it.was; await it.answer(); },
+      'refused, then changed on another device': async (it) => {
+        it.p.holds.push((c) => isPut(c) && (Promise.resolve().then(() => c.answer({ error: 'not that' }, 400)), true));
+        it.text.value = 'A';
+        await it.enter();
+        it.p.holds.length = 0;
+        assert.strictEqual(it.text.value, 'A');
+        it.saved.categories.social = { extraction: 'the phone' };
+        await returned(it.p);
+        assert.strictEqual(it.text.value, 'A', 'what was not saved stays in the box');
+        it.text.value = it.was;
+      },
+    };
+    for (const [name, order] of Object.entries(ORDERS)) for (const ends of ['leaving', 'a level picked']) {
+      const it = await opened();
+      await order(it);
+      if (ends === 'a level picked') { pick(it.p, it.level, 'low'); await settle(); await settle(); }
+      await it.leave();
+      assert.deepStrictEqual([it.text.value, it.saved.categories.social], [it.was, { ...(ends === 'a level picked' && { importance: 'low' }), extraction: it.was }], `${name}, ${ends}`);
+      it.p.leave();
+    }
   });
 
   await test("a kind of screen's instruction opens from its row, is saved once, survives a refusal, and goes back to the default with the focus kept in the row", async () => {
