@@ -22,7 +22,7 @@ journal.cli.backup.config.invalid.offload.shape = konfigurasi pemindahan ke cada
 
 journal.cli.backup.config.invalid.offload.status = status pemindahan ke cadangan harus { $ok_value }, { $skipped_value }, { $stalled_value }, atau { $error_value }
 
-journal.cli.backup.config.invalid.restore.counters = penghitung pemulihan cadangan harus berupa bilangan bulat non-negatif
+journal.cli.backup.config.invalid.restore.counters = penghitung pemulihan cadangan harus berupa bilangan bulat nonnegatif
 
 journal.cli.backup.config.invalid.restore.scope = cakupan pemulihan cadangan harus { $day_value }, { $all_value }, atau { $journal_value }
 
@@ -30,7 +30,7 @@ journal.cli.backup.config.invalid.restore.status = status pemulihan cadangan har
 
 journal.cli.backup.config.invalid.retention.shape = konfigurasi retensi cadangan harus mencakup { $hourly }, { $daily }, { $weekly }, { $monthly }
 
-journal.cli.backup.config.invalid.retention.value = nilai retensi cadangan harus berupa bilangan bulat non-negatif
+journal.cli.backup.config.invalid.retention.value = nilai retensi cadangan harus berupa bilangan bulat nonnegatif
 
 journal.cli.backup.config.invalid.verification.status = status verifikasi cadangan harus { $ok_value }, { $skipped_value }, atau { $error_value }
 
@@ -76,7 +76,7 @@ journal.cli.backup.destination.setup.failed = cadangan tidak dapat disiapkan di 
 
 journal.cli.backup.destination.switch.confirm = untuk beralih, jalankan lagi dengan { $confirm_new_repository_flag }.
 
-journal.cli.backup.destination.switch.lead = itu repositori yang berbeda. cadangan yang ada tetap di tempatnya tanpa diubah, dan jurnal Anda tidak akan mencadangkan ke sana atau memulihkan dari sana.
+journal.cli.backup.destination.switch.lead = itu repositori yang berbeda. cadangan yang ada tetap di tempatnya tanpa diubah, dan jurnal Anda tidak akan dicadangkan ke sana atau dipulihkan dari sana.
 
 journal.cli.backup.enable.complete = Pencadangan diaktifkan.
 
@@ -108,7 +108,7 @@ journal.cli.backup.error = Kesalahan: { $message }
 
 journal.cli.backup.existing.enable = pencadangan masih nonaktif. untuk menggunakan cadangan itu, jalankan { $command_enable } { $use_existing_backup_flag }.
 
-journal.cli.backup.existing.lead = jurnal Anda sudah memiliki cadangan di sana. jika digunakan, salinan baru akan ditambahkan ke salinan yang ada di dalamnya. jika salinan jurnal Anda di komputer lain juga mencadangkan ke sana, kedua komputer berbagi satu cadangan: menonaktifkan dan menghapus cadangan di salah satu komputer akan menghapusnya untuk keduanya.
+journal.cli.backup.existing.lead = jurnal Anda sudah memiliki cadangan di sana. jika digunakan, salinan baru akan ditambahkan ke salinan yang ada di dalamnya. jika salinan jurnal Anda di komputer lain juga dicadangkan ke sana, kedua komputer berbagi satu cadangan: menonaktifkan dan menghapus cadangan di salah satu komputer akan menghapusnya untuk keduanya.
 
 journal.cli.backup.existing.switch = tidak ada yang disimpan. untuk menggunakan cadangan itu, jalankan lagi dengan { $confirm_new_repository_flag } { $use_existing_backup_flag }.
 
@@ -164,7 +164,7 @@ journal.cli.backup.offload.restore.reason.ledger.degraded = catatan tentang apa 
 
 journal.cli.backup.offload.restore.reason.legacy.read.failed = salinan cadangan media yang dipindahkan oleh versi jurnal Anda sebelumnya tidak dapat dibaca, sehingga tidak dipulihkan
 
-journal.cli.backup.offload.restore.reason.legacy.review.held = media yang dipindahkan oleh versi jurnal Anda sebelumnya tidak dapat diperiksa terhadap cadangan Anda, sehingga tidak dipulihkan
+journal.cli.backup.offload.restore.reason.legacy.review.held = media yang dipindahkan oleh versi jurnal Anda sebelumnya tidak dapat dicocokkan dengan cadangan Anda, sehingga tidak dipulihkan
 
 journal.cli.backup.offload.restore.reason.legacy.verification.failed = salinan cadangan media yang dipindahkan oleh versi jurnal Anda sebelumnya tidak cocok dengan catatannya, sehingga tidak dipulihkan
 
@@ -186,7 +186,7 @@ journal.cli.backup.offload.restore.reason.restore.held = pemulihan file yang sud
 
 journal.cli.backup.offload.restore.reason.restore.not.published = setidaknya satu file tidak dapat dikembalikan ke jurnal Anda kali ini dan tidak ada yang ditempatkan sebagai gantinya, jadi coba lagi nanti
 
-journal.cli.backup.offload.restore.reason.segment.identity = salah satu rekaman jurnal Anda tidak lolos verifikasi terhadap catatan identitasnya sendiri
+journal.cli.backup.offload.restore.reason.segment.identity = salah satu rekaman jurnal Anda tidak dapat diverifikasi dengan catatan identitasnya sendiri
 
 journal.cli.backup.offload.restore.reason.segment.missing = lokasi jurnal tempat file ini berada sudah tidak ada di komputer ini
 
@@ -196,7 +196,7 @@ journal.cli.backup.offload.restore.reason.timeout = berjalan terlalu lama dan be
 
 journal.cli.backup.offload.restore.reason.unknown.code = berhenti tanpa alasan ({ $code })
 
-journal.cli.backup.offload.restore.reason.verification.failed = file yang dipulihkan tidak cocok dengan seharusnya, sehingga mungkin rusak
+journal.cli.backup.offload.restore.reason.verification.failed = file yang dipulihkan tidak cocok dengan yang seharusnya, sehingga mungkin rusak
 
 journal.cli.backup.offload.restore.unfinished = pemulihan tidak selesai dengan baik, jadi coba lagi nanti.
 
@@ -276,19 +276,19 @@ journal.cli.backup.prune.skipped = Pemangkasan dilewati (tidak diaktifkan atau t
 
 journal.cli.backup.recovery.key.missing = Tidak ada kunci pemulihan yang diatur.
 
-journal.cli.backup.restore.already.set.up = pemulihan tidak dapat dimulai: jurnal Anda sudah disiapkan, jadi tidak dapat dipulihkan menimpanya. untuk menggunakan cadangan, mulai jurnal baru dan pilih pemulihan saat penyiapan.
+journal.cli.backup.restore.already.set.up = pemulihan tidak dapat dimulai: jurnal Anda sudah disiapkan, jadi tidak dapat ditimpa dengan pemulihan. untuk menggunakan cadangan, mulai jurnal baru dan pilih pemulihan saat penyiapan.
 
 journal.cli.backup.restore.begun.backup.not.found = pemulihan gagal: pemulihan sebelumnya terhenti di tengah jalan, dan cadangan yang sedang disalinnya tidak ada di penyimpanan yang Anda masukkan. jika Anda memasukkan detail penyimpanan saat pertama kali, masukkan detail yang sama. jika tidak, jalankan `solstone journal recovery retry`. atau mulai jurnal baru dan pilih pemulihan saat penyiapan.
 
 journal.cli.backup.restore.complete = pemulihan selesai: { $counters }, { $integrity_field }{ $integrity }, { $resume_field }{ $resumable }.
 
-journal.cli.backup.restore.degraded.integrity.failed = pemulihan selesai dengan masalah: { $counters }; cadangan tidak lolos pemeriksaan integritas dan mungkin rusak, jadi jurnal Anda tidak diatur ke cadangan itu ({ $reason_field }{ $code }).
+journal.cli.backup.restore.degraded.integrity.failed = pemulihan selesai dengan masalah: { $counters }; cadangan tidak lolos pemeriksaan integritas dan mungkin rusak, jadi jurnal Anda tidak diatur untuk memakai cadangan itu ({ $reason_field }{ $code }).
 
-journal.cli.backup.restore.degraded.integrity.unverified = pemulihan selesai dengan masalah: { $counters }; pemeriksaan setelahnya tidak dapat memastikan bahwa cadangan utuh, jadi jurnal Anda tidak diatur ke cadangan itu ({ $reason_field }{ $code }).
+journal.cli.backup.restore.degraded.integrity.unverified = pemulihan selesai dengan masalah: { $counters }; pemeriksaan setelahnya tidak dapat memastikan bahwa cadangan utuh, jadi jurnal Anda tidak diatur untuk memakai cadangan itu ({ $reason_field }{ $code }).
 
 journal.cli.backup.restore.degraded.other = pemulihan selesai dengan masalah: { $counters }; pemulihan selesai dengan bukti yang terganggu ({ $reason_field }{ $code }).
 
-journal.cli.backup.restore.degraded.restore.summary.missing = pemulihan selesai dengan masalah: { $counters }; ringkasan pemulihan tidak ada atau format salah ({ $reason_field }{ $code }).
+journal.cli.backup.restore.degraded.restore.summary.missing = pemulihan selesai dengan masalah: { $counters }; ringkasan pemulihan tidak ada atau berformat salah ({ $reason_field }{ $code }).
 
 journal.cli.backup.restore.failed.counters = pemulihan gagal: { $counters }.
 
@@ -306,13 +306,13 @@ journal.cli.backup.restore.failure.insufficient.free.space = pemulihan gagal: ru
 
 journal.cli.backup.restore.failure.integrity.check.io.failed = pemulihan gagal: file yang dipulihkan tidak dapat diperiksa; { $counters }.
 
-journal.cli.backup.restore.failure.integrity.failed = pemulihan gagal: cadangan tidak lolos pemeriksaan integritas dan mungkin rusak, jadi jurnal Anda tidak diatur ke cadangan itu; { $counters }.
+journal.cli.backup.restore.failure.integrity.failed = pemulihan gagal: cadangan tidak lolos pemeriksaan integritas dan mungkin rusak, jadi jurnal Anda tidak diatur untuk memakai cadangan itu; { $counters }.
 
-journal.cli.backup.restore.failure.integrity.unverified = pemulihan gagal: pemeriksaan setelahnya tidak dapat memastikan bahwa cadangan utuh, jadi jurnal Anda belum siap digunakan; { $counters }. jalankan pemulihan yang sama lagi, atau mulai jurnal baru saja.
+journal.cli.backup.restore.failure.integrity.unverified = pemulihan gagal: pemeriksaan setelahnya tidak dapat memastikan bahwa cadangan utuh, jadi jurnal Anda belum siap digunakan; { $counters }. jalankan pemulihan yang sama lagi, atau mulai jurnal baru sebagai gantinya.
 
 journal.cli.backup.restore.failure.invalid.key = pemulihan gagal: kunci pemulihan yang dimasukkan tidak cocok dengan cadangan ini; { $counters }.
 
-journal.cli.backup.restore.failure.journal.already.set.up = pemulihan gagal: jurnal Anda sudah disiapkan, jadi tidak dapat dipulihkan menimpanya. untuk menggunakan cadangan, mulai jurnal baru dan pilih pemulihan saat penyiapan; { $counters }.
+journal.cli.backup.restore.failure.journal.already.set.up = pemulihan gagal: jurnal Anda sudah disiapkan, jadi tidak dapat ditimpa dengan pemulihan. untuk menggunakan cadangan, mulai jurnal baru dan pilih pemulihan saat penyiapan; { $counters }.
 
 journal.cli.backup.restore.failure.journal.snapshot.not.found = pemulihan gagal: tidak ditemukan cadangan jurnal Anda; { $counters }.
 
@@ -410,13 +410,13 @@ journal.cli.backup.restore.recording.failure.insufficient.free.space = Pencatata
 
 journal.cli.backup.restore.recording.failure.integrity.check.io.failed = Pencatatan hasil juga gagal: file yang dipulihkan tidak dapat diperiksa.
 
-journal.cli.backup.restore.recording.failure.integrity.failed = Pencatatan hasil juga gagal: cadangan tidak lolos pemeriksaan integritas dan mungkin rusak, jadi jurnal Anda tidak diatur ke cadangan itu.
+journal.cli.backup.restore.recording.failure.integrity.failed = Pencatatan hasil juga gagal: cadangan tidak lolos pemeriksaan integritas dan mungkin rusak, jadi jurnal Anda tidak diatur untuk memakai cadangan itu.
 
 journal.cli.backup.restore.recording.failure.integrity.unverified = Pencatatan hasil juga gagal: pemeriksaan setelahnya tidak dapat memastikan bahwa cadangan utuh, jadi jurnal Anda belum siap digunakan.
 
 journal.cli.backup.restore.recording.failure.invalid.key = Pencatatan hasil juga gagal: kunci pemulihan yang dimasukkan tidak cocok dengan cadangan ini.
 
-journal.cli.backup.restore.recording.failure.journal.already.set.up = Pencatatan hasil juga gagal: jurnal Anda sudah disiapkan, jadi tidak dapat dipulihkan menimpanya. untuk menggunakan cadangan, mulai jurnal baru dan pilih pemulihan saat penyiapan.
+journal.cli.backup.restore.recording.failure.journal.already.set.up = Pencatatan hasil juga gagal: jurnal Anda sudah disiapkan, jadi tidak dapat ditimpa dengan pemulihan. untuk menggunakan cadangan, mulai jurnal baru dan pilih pemulihan saat penyiapan.
 
 journal.cli.backup.restore.recording.failure.journal.snapshot.not.found = Pencatatan hasil juga gagal: tidak ditemukan cadangan jurnal Anda.
 
@@ -606,9 +606,9 @@ journal.cli.brain.heading.blocked = Pemikiran diblokir: { $reason }
 
 journal.cli.brain.heading.blocked.component = Pemikiran diblokir: { $reason } ({ $component })
 
-journal.cli.brain.heading.checking = Pemikiran sedang memeriksa: { $reason }
+journal.cli.brain.heading.checking = Pemikiran sedang diperiksa: { $reason }
 
-journal.cli.brain.heading.checking.component = Pemikiran sedang memeriksa: { $reason } ({ $component })
+journal.cli.brain.heading.checking.component = Pemikiran sedang diperiksa: { $reason } ({ $component })
 
 journal.cli.brain.heading.other = Pemikiran { $state }: { $reason }
 
@@ -716,7 +716,7 @@ journal.cli.brain.validation.is.required.when.status.is.ok = wajib diisi saat st
 
 journal.cli.brain.validation.missing.lane.applicable.evidence.without.higher.priority.cause = tidak ada bukti yang berlaku untuk opsi tersebut tanpa penyebab berprioritas lebih tinggi
 
-journal.cli.brain.validation.must.be.a.non.negative.integer = harus berupa bilangan bulat non-negatif
+journal.cli.brain.validation.must.be.a.non.negative.integer = harus berupa bilangan bulat nonnegatif
 
 journal.cli.brain.validation.must.be.a.sha256.hex.digest = harus berupa hash heksadesimal { $token_sha_256 }
 
@@ -862,11 +862,11 @@ journal.cli.brain.writer.validation.result.does.not.match.its.credential = hasil
 
 journal.cli.brain.writer.validation.result.is.not.an.object = hasil validasi bukan objek
 
-journal.cli.offload.guidance.changed.retry = pemindahan ke cadangan berhenti karena jurnal Anda berubah saat berjalan. tidak ada yang dihapus dari komputer ini. jalankan lagi.
+journal.cli.offload.guidance.changed.retry = pemindahan ke cadangan berhenti karena jurnal Anda berubah saat proses itu berjalan. tidak ada yang dihapus dari komputer ini. jalankan lagi.
 
-journal.cli.offload.guidance.changed.review = pemindahan ke cadangan berhenti karena jurnal Anda berubah saat berjalan. tidak ada yang dihapus dari komputer ini. simpan file pemulihan pemindahan ke cadangan dan tinjau dampak yang tercatat sebelum mencoba lagi.
+journal.cli.offload.guidance.changed.review = pemindahan ke cadangan berhenti karena jurnal Anda berubah saat proses itu berjalan. tidak ada yang dihapus dari komputer ini. simpan file pemulihan pemindahan ke cadangan dan tinjau dampak yang tercatat sebelum mencoba lagi.
 
-journal.cli.offload.guidance.clock = jam operasi tidak dapat dipastikan.
+journal.cli.offload.guidance.clock = jam yang dipakai operasi ini tidak dapat dipastikan.
 
 journal.cli.offload.guidance.journal = jurnal Anda tidak dapat dipastikan. simpan file pemulihan jurnal untuk ditinjau.
 
@@ -894,7 +894,7 @@ journal.cli.offload.stopped.archive.credentials.expired = pemindahan ke cadangan
 
 journal.cli.offload.stopped.archive.deadline.exceeded = pemindahan ke cadangan berhenti: batas waktu operasi arsip tercapai.
 
-journal.cli.offload.stopped.archive.invalid.credential.expiry = pemindahan ke cadangan berhenti: kedaluwarsa kredensial arsip tidak valid.
+journal.cli.offload.stopped.archive.invalid.credential.expiry = pemindahan ke cadangan berhenti: tanggal kedaluwarsa kredensial arsip tidak valid.
 
 journal.cli.offload.stopped.archive.invalid.selection = pemindahan ke cadangan berhenti: sumber arsip harus berupa pilihan jalur absolut yang tidak kosong.
 
@@ -926,17 +926,17 @@ journal.cli.offload.stopped.creation = pemindahan ke cadangan berhenti: pembuata
 
 journal.cli.offload.stopped.hosted.entitlement.inactive = pemindahan ke cadangan berhenti: { $company } tidak menjalankan pencadangan untuk Anda.
 
-journal.cli.offload.stopped.inputs.io = pemindahan ke cadangan berhenti: file di jurnal Anda tidak dapat dibuka atau dibaca.
+journal.cli.offload.stopped.inputs.io = pemindahan ke cadangan berhenti: ada file di jurnal Anda yang tidak dapat dibuka atau dibaca.
 
 journal.cli.offload.stopped.inputs.space = pemindahan ke cadangan berhenti: ruang kosong di komputer ini tidak cukup ({ $available } tersedia, { $required } diperlukan).
 
-journal.cli.offload.stopped.native.start = pemindahan ke cadangan berhenti: dimulainya arsip ditolak (status { $status }).
+journal.cli.offload.stopped.native.start = pemindahan ke cadangan berhenti: permintaan untuk memulai pengarsipan ditolak (status { $status }).
 
 journal.cli.offload.stopped.plan.incomplete = pemindahan ke cadangan berhenti: penyiapan usulan tidak selesai.
 
 journal.cli.offload.stopped.planning = pemindahan ke cadangan berhenti: pemindahan ke cadangan tidak dapat menyiapkan usulannya.
 
-journal.cli.offload.stopped.readback = pemindahan ke cadangan berhenti: pembacaan salinan kembali dari cadangan Anda gagal.
+journal.cli.offload.stopped.readback = pemindahan ke cadangan berhenti: pembacaan kembali salinan dari cadangan Anda gagal.
 
 journal.cli.offload.stopped.readback.credentials.unavailable = pemindahan ke cadangan berhenti: kredensial baca arsip tidak tersedia.
 
@@ -988,11 +988,11 @@ journal.cli.retention.recovery.activity.busy = jurnal Anda sedang sibuk dengan p
 
 journal.cli.retention.recovery.activity.hold = operasi jurnal lain perlu perhatian sebelum penghapusan ini dapat dilanjutkan
 
-journal.cli.retention.recovery.activity.reserved = lokasi ini dicadangkan untuk operasi jurnal dan tidak dapat dihapus
+journal.cli.retention.recovery.activity.reserved = lokasi ini direservasi untuk operasi jurnal dan tidak dapat dihapus
 
-journal.cli.retention.recovery.path.directory = ada folder di tempat rekaman diharapkan
+journal.cli.retention.recovery.path.directory = ada folder di tempat yang seharusnya berisi rekaman
 
-journal.cli.retention.recovery.path.invalid = lokasi tidak menyebutkan file di dalam jurnal Anda
+journal.cli.retention.recovery.path.invalid = lokasi tersebut tidak menunjuk ke file di dalam jurnal Anda
 
 journal.cli.retention.recovery.path.outside = ini tidak berada di dalam jurnal Anda, jadi dibiarkan apa adanya
 
@@ -1008,7 +1008,7 @@ journal.cli.retention.recovery.segment.busy = proses lain sedang memproses segme
 
 journal.cli.retention.recovery.segment.gone = segmen ini sudah dihapus
 
-journal.cli.retention.recovery.segment.live.occupied = ada data baru ditulis di tempat segmen ini sebelumnya, jadi segmen ini disisihkan dan tidak ditimpa
+journal.cli.retention.recovery.segment.live.occupied = ada data baru yang ditulis di tempat segmen ini sebelumnya, jadi segmen ini disisihkan dan tidak ditimpa
 
 journal.cli.retention.recovery.segment.missing = tidak ada segmen seperti itu di jurnal Anda
 
@@ -1070,7 +1070,7 @@ journal.cli.segment.check.marker.valid = { $stream_file } valid
 
 journal.cli.segment.check.next = segmen berikutnya { $path }
 
-journal.cli.segment.check.previous.missing = segmen sebelumnya tidak ada { $path }
+journal.cli.segment.check.previous.missing = segmen sebelumnya { $path } tidak ada
 
 journal.cli.segment.day.empty = Tidak ada segmen ditemukan untuk { $day }
 
@@ -1078,7 +1078,7 @@ journal.cli.segment.guard.activity = operasi jurnal lain perlu perhatian sebelum
 
 journal.cli.segment.guard.binding = jurnal tidak dapat diperiksa, jadi perubahan ini ditahan
 
-journal.cli.segment.guard.reserved = lokasi ini dicadangkan untuk operasi jurnal dan tidak dapat diubah
+journal.cli.segment.guard.reserved = lokasi ini direservasi untuk operasi jurnal dan tidak dapat diubah
 
 journal.cli.segment.help.inspect = usage: { $syntax }{ $break }{ $break }argumen posisional:{ $break }{ $option_3 }Jalur segmen: { $example_path } (mis.{ $break }{ $syntax_line_4 }{ $break }{ $break }opsi:{ $break }{ $option_7 }tampilkan pesan bantuan ini lalu keluar{ $break }{ $option_8 }Keluarkan sebagai { $json_format }
 
@@ -1090,7 +1090,7 @@ journal.cli.segment.help.top = usage: { $syntax }{ $break }{ $break }Periksa dan
 
 journal.cli.segment.help.verify = usage: { $syntax }{ $break }{ $syntax_line_1 }{ $break }{ $break }argumen posisional:{ $break }{ $option_4 }Jalur segmen: { $example_path }{ $break }{ $break }opsi:{ $break }{ $option_7 }tampilkan pesan bantuan ini lalu keluar{ $break }{ $option_8 }Verifikasi semua segmen untuk satu tanggal{ $break }{ $option_9 }Keluarkan sebagai { $json_format }
 
-journal.cli.segment.identity.default = daftar segmen ditolak: direktori aliran bernama "{ $default_stream }" tidak dapat dieja sebagai identitas item: { $path }
+journal.cli.segment.identity.default = daftar segmen ditolak: direktori aliran bernama "{ $default_stream }" tidak dapat ditulis sebagai identitas item: { $path }
 
 journal.cli.segment.identity.duplicate = daftar segmen ditolak: beberapa segmen berbagi aliran { $stream } kunci { $key }
 
@@ -1120,19 +1120,19 @@ journal.cli.segment.inspect.indexed = { $quantity ->
    *[other] Indeks: terindeks ({ $chunks } potongan)
 }
 
-journal.cli.segment.inspect.next = next: { $next }
+journal.cli.segment.inspect.next = berikutnya: { $next }
 
-journal.cli.segment.inspect.next.none = next: (tidak ada)
+journal.cli.segment.inspect.next.none = berikutnya: (tidak ada)
 
-journal.cli.segment.inspect.next.tail = next: (ujung)
+journal.cli.segment.inspect.next.tail = berikutnya: (ujung)
 
 journal.cli.segment.inspect.path = Segmen: { $path }
 
-journal.cli.segment.inspect.prev = prev: { $previous }
+journal.cli.segment.inspect.prev = sebelumnya: { $previous }
 
-journal.cli.segment.inspect.prev.missing = prev: { $path } [HILANG]
+journal.cli.segment.inspect.prev.missing = sebelumnya: { $path } [HILANG]
 
-journal.cli.segment.inspect.prev.none = prev: (tidak ada)
+journal.cli.segment.inspect.prev.none = sebelumnya: (tidak ada)
 
 journal.cli.segment.inspect.size = Ukuran: { $size }
 
@@ -1142,7 +1142,7 @@ journal.cli.segment.inspect.stream.seq = Aliran:  { $stream } (seq { $sequence }
 
 journal.cli.segment.inspect.talents = Modul ({ $count }):
 
-journal.cli.segment.inspect.time = Waktu:    { $range } ({ $seconds } dtk)
+journal.cli.segment.inspect.time = Waktu:   { $range } ({ $seconds } dtk)
 
 journal.cli.segment.list.heading.dur = DUR
 
@@ -1175,7 +1175,7 @@ journal.cli.segment.move.dry = [simulasi] Tidak ada perubahan yang dilakukan
 journal.cli.segment.move.events.none = tidak ada { $event_file } untuk ditulis ulang
 
 journal.cli.segment.move.events.rewritten = { $quantity ->
-   *[other] menulis ulang { $count } baris { $event_file } (tanggal: { $source_day }->{ $destination_day }, segmen: { $source }->{ $destination })
+   *[other] { $count } baris { $event_file } ditulis ulang (tanggal: { $source_day }->{ $destination_day }, segmen: { $source }->{ $destination })
 }
 
 journal.cli.segment.move.exists = Segmen { $segment } sudah ada di { $day }/{ $stream }. Gunakan { $to_time_flag } untuk menentukan waktu lain.
@@ -1186,7 +1186,7 @@ journal.cli.segment.move.fail.ambiguous = { $quantity ->
 
 journal.cli.segment.move.fail.events = langkah 2 penulisan ulang peristiwa tidak konsisten setelah pemindahan: { $detail }
 
-journal.cli.segment.move.fail.health.marker = langkah 6 sentuhan penanda kesehatan sistem tidak konsisten setelah pemindahan: { $detail }
+journal.cli.segment.move.fail.health.marker = langkah 6 pembaruan penanda kesehatan sistem tidak konsisten setelah pemindahan: { $detail }
 
 journal.cli.segment.move.fail.search = langkah 5 pembaruan pencarian tidak konsisten setelah pemindahan: pembaruan pencarian tidak dapat dimasukkan ke antrean: { $error }
 
@@ -1194,7 +1194,7 @@ journal.cli.segment.move.fail.successor = langkah 3 patch penerus tidak konsiste
 
 journal.cli.segment.move.fail.tail.locked = langkah 4 perbaikan ujung aliran tidak konsisten setelah pemindahan: tidak dapat mengunci catatan aliran
 
-journal.cli.segment.move.fail.tail.malformed = langkah 4 perbaikan ujung aliran tidak konsisten setelah pemindahan: catatan aliran format salah
+journal.cli.segment.move.fail.tail.malformed = langkah 4 perbaikan ujung aliran tidak konsisten setelah pemindahan: catatan aliran berformat salah
 
 journal.cli.segment.move.fail.tail.no.record = langkah 4 perbaikan ujung aliran tidak konsisten setelah pemindahan: tidak ada catatan aliran; identitas tidak ditulis ulang
 
@@ -1238,9 +1238,9 @@ journal.cli.segment.move.stream.rebuilt = status aliran dibangun ulang: { $strea
 
 journal.cli.segment.move.successor.none = tidak ada penerus untuk di-patch (ujung aliran)
 
-journal.cli.segment.move.successor.patched = penerus di-patch { $path }
+journal.cli.segment.move.successor.patched = penerus { $path } di-patch
 
-journal.cli.segment.move.talents = { $command } akan menjalankan ulang modul pemrosesan harian pada tanggal yang disentuh
+journal.cli.segment.move.talents = { $command } akan menjalankan ulang modul pemrosesan harian pada tanggal yang terdampak
 
 journal.cli.segment.move.time.format = Format { $to_time_flag } tidak valid: { $time } (diharapkan { $time_format })
 
@@ -1264,7 +1264,7 @@ journal.cli.segment.verify.result = { $quantity ->
    *[other] { $passed }/{ $total } pemeriksaan lolos
 }
 
-journal.cli.sol.call.activities.day.invalid = Kesalahan: tanggal tidak valid '{ $value }'
+journal.cli.sol.call.activities.day.invalid = Kesalahan: tanggal '{ $value }' tidak valid
 
 journal.cli.sol.call.activities.day.missing = Kesalahan: tanggal wajib diisi (berikan sebagai argumen atau atur { $literal_1 }).
 
@@ -1286,13 +1286,13 @@ journal.cli.sol.call.activities.participation.confidence = Kesalahan: { $literal
 
 journal.cli.sol.call.activities.participation.context = Kesalahan: { $literal_1 }[{ $index }] '{ $literal_2 }' harus berupa string
 
-journal.cli.sol.call.activities.participation.name = Kesalahan: { $literal_1 }[{ $index }] memerlukan string non-kosong '{ $literal_2 }'
+journal.cli.sol.call.activities.participation.name = Kesalahan: { $literal_1 }[{ $index }] memerlukan string '{ $literal_2 }' yang tidak kosong
 
 journal.cli.sol.call.activities.participation.object = Kesalahan: { $literal_1 }[{ $index }] harus berupa objek
 
-journal.cli.sol.call.activities.participation.role = Kesalahan: { $literal_1 }[{ $index }] memiliki peran tidak valid '{ $role }' (harus salah satu dari ['{ $literal_2 }', '{ $literal_3 }', '{ $literal_4 }', '{ $literal_5 }'])
+journal.cli.sol.call.activities.participation.role = Kesalahan: { $literal_1 }[{ $index }] memiliki peran '{ $role }' yang tidak valid (harus salah satu dari ['{ $literal_2 }', '{ $literal_3 }', '{ $literal_4 }', '{ $literal_5 }'])
 
-journal.cli.sol.call.activities.participation.source = Kesalahan: { $literal_1 }[{ $index }] memiliki sumber tidak valid '{ $source }' (harus salah satu dari ['{ $literal_2 }', '{ $literal_3 }', '{ $literal_4 }', '{ $literal_5 }', '{ $literal_6 }'])
+journal.cli.sol.call.activities.participation.source = Kesalahan: { $literal_1 }[{ $index }] memiliki sumber '{ $source }' yang tidak valid (harus salah satu dari ['{ $literal_2 }', '{ $literal_3 }', '{ $literal_4 }', '{ $literal_5 }', '{ $literal_6 }'])
 
 journal.cli.sol.call.activities.patch.disallowed = Kesalahan: kolom pembaruan tidak diizinkan: { $fields }
 
@@ -1302,7 +1302,7 @@ journal.cli.sol.call.activities.range.options = Kesalahan: { $literal_1 } tidak 
 
 journal.cli.sol.call.activities.range.reversed = Kesalahan: { $literal_1 } ({ $end_day }) tidak boleh sebelum { $literal_2 } ({ $start_day })
 
-journal.cli.sol.call.activities.segment.invalid = Kesalahan: { $literal_1 } tidak valid '{ $segment }' (diharapkan { $literal_2 })
+journal.cli.sol.call.activities.segment.invalid = Kesalahan: { $literal_1 } '{ $segment }' tidak valid (diharapkan { $literal_2 })
 
 journal.cli.sol.call.activities.source.create = Kesalahan: { $literal_1 } harus '{ $literal_2 }'.
 
@@ -1324,7 +1324,7 @@ journal.cli.sol.call.body.coverage = cakupan: { $start } sampai { $end }
 
 journal.cli.sol.call.body.day = tanggal: { $day }
 
-journal.cli.sol.call.body.days = tanggal: { $days }
+journal.cli.sol.call.body.days = jumlah hari: { $days }
 
 journal.cli.sol.call.body.entries = entri: { $count }
 
@@ -1334,7 +1334,7 @@ journal.cli.sol.call.body.range = rentang: { $start } sampai { $end }
 
 journal.cli.sol.call.body.sources = sumber: { $sources }
 
-journal.cli.sol.call.body.unreadable = respons dari aplikasi tubuh tidak dapat dibaca.
+journal.cli.sol.call.body.unreadable = respons dari aplikasi data tubuh tidak dapat dibaca.
 
 journal.cli.sol.call.facets.accepted = Kandidat faset '{ $name_key }' diterima sebagai '{ $facet }'.
 
@@ -1399,7 +1399,7 @@ journal.cli.sol.call.transcripts.month.empty = Tidak ada data untuk { $month }.
 journal.cli.sol.call.transcripts.none = (tidak ada)
 
 journal.cli.sol.call.transcripts.pending = { $count ->
-   *[other] { $indent }{ $start } - { $end } ({ $display_count } segmen menunggu di { $starts })
+   *[other] { $indent }{ $start } - { $end } ({ $display_count } segmen menunggu pada { $starts })
 }
 
 journal.cli.sol.call.transcripts.range.flags = Kesalahan: Tidak dapat menggabungkan { $literal_1 }, { $literal_2 }, dan { $literal_3 }/{ $literal_4 }.
@@ -1418,7 +1418,7 @@ journal.cli.sol.call.transcripts.total.days = { $count ->
    *[other] Total: { $display_count } hari berisi data
 }
 
-journal.cli.sol.call.transcripts.truncated = [dipotong: { $total } byte total, { $literal_1 } { $maximum }]
+journal.cli.sol.call.transcripts.truncated = [dipotong: total { $total } byte, { $literal_1 } { $maximum }]
 
 journal.cli.sol.call.transcripts.unknown.voice = suara tidak dikenal
 
@@ -1462,7 +1462,7 @@ journal.cli.sol.entities.attach.entity.attached = Entitas '{ $entity }' dikaitka
 
 journal.cli.sol.entities.busy = entitas itu tidak dapat diperbarui saat ini karena sedang sibuk. coba lagi sebentar lagi.
 
-journal.cli.sol.entities.delete.approval = Menghapus akan memindahkan entitas dan kaitan fasetnya ke tong sampah; { $option_erase } akan menghapusnya permanen untuk selamanya. Setelah pemilik menyetujui, jalankan lagi dengan { $option_yes }.
+journal.cli.sol.entities.delete.approval = Menghapus akan memindahkan entitas dan kaitan fasetnya ke tong sampah; { $option_erase } akan menghapusnya permanen. Setelah pemilik menyetujui, jalankan lagi dengan { $option_yes }.
 
 journal.cli.sol.entities.delete.entity.erased = '{ $entity_id }' dihapus permanen.
 
@@ -1492,7 +1492,7 @@ journal.cli.sol.entities.entity.error.error.entity.is.hidden = Kesalahan: Entita
 
 journal.cli.sol.entities.entity.error.error.entity.not.found = Kesalahan: Entitas '{ $name }' tidak ditemukan.
 
-journal.cli.sol.entities.entity.error.error.invalid.entity.type = Kesalahan: Jenis entitas tidak valid '{ $entity_type }'.
+journal.cli.sol.entities.entity.error.error.invalid.entity.type = Kesalahan: Jenis entitas '{ $entity_type }' tidak valid.
 
 journal.cli.sol.entities.entity.versions.merge = { $spacing_2 }merge={ $merge_id } ({ $description })
 
@@ -1562,7 +1562,7 @@ journal.cli.sol.entities.merge.preview.speaker.labels.updated.labels.corrections
 
 journal.cli.sol.entities.merge.preview.this.preview.covers.alias.and = { $spacing_2 }Pratinjau ini mencakup penambahan alias dan email; penggabungan juga dapat mengubah kaitan faset, catatan, label pembicara, dan sampel suara.
 
-journal.cli.sol.entities.merge.preview.voice.samples.moved.added.total = { $spacing_2 }sampel suara dipindahkan: { $added } ditambahkan, { $total } total
+journal.cli.sol.entities.merge.preview.voice.samples.moved.added.total = { $spacing_2 }sampel suara dipindahkan: { $added } ditambahkan, total { $total }
 
 journal.cli.sol.entities.move.entity.error.facet.from.does.not = Kesalahan: Faset '{ $from_facet }' ({ $option_from }) tidak ada.
 
@@ -1596,7 +1596,7 @@ journal.cli.sol.entities.network.seen.range.seen = seen={ $first }..{ $last }
 
 journal.cli.sol.entities.network.seen.seen = seen={ $day }
 
-journal.cli.sol.entities.observation.error.couldn.t.read.the.moments = tidak dapat membaca momen yang disimpan untuk '{ $name }': baris { $line_str } dari file tidak valid. tidak ada yang diubah.
+journal.cli.sol.entities.observation.error.couldn.t.read.the.moments = tidak dapat membaca momen yang disimpan untuk '{ $name }': baris { $line_str } dalam file itu tidak valid. tidak ada yang diubah.
 
 journal.cli.sol.entities.observations.newest.moments.for.in.newest.first = { $quantity ->
    *[other] { $total } momen untuk '{ $name }' di '{ $facet }', terbaru lebih dulu:
@@ -1620,7 +1620,7 @@ journal.cli.sol.entities.observe.your.journal.already.holds.that = jurnal Anda s
 
 journal.cli.sol.entities.overview.all.network.overview.edges.across.entities = { $quantity ->
    *[other] { $entities_quantity ->
-       *[other] Ikhtisar jaringan: { $edges } sisi di { $entities } entitas:
+       *[other] Ikhtisar jaringan: { $edges } sisi di antara { $entities } entitas:
     }
 }
 
@@ -1628,7 +1628,7 @@ journal.cli.sol.entities.overview.kinds = Jenis: { $kinds }
 
 journal.cli.sol.entities.overview.limited.network.overview.edges.across.entities = { $quantity ->
    *[other] { $entities_quantity ->
-       *[other] Ikhtisar jaringan: { $edges } sisi di { $entities } entitas (menampilkan { $shown }):
+       *[other] Ikhtisar jaringan: { $edges } sisi di antara { $entities } entitas (menampilkan { $shown }):
     }
 }
 
@@ -1640,19 +1640,19 @@ journal.cli.sol.entities.record.merge.candidate.merge.candidate.recorded = kandi
 
 journal.cli.sol.entities.record.merge.candidate.merge.candidate.updated.status = kandidat penggabungan diperbarui: { $source } -> { $target } (status: { $status })
 
-journal.cli.sol.entities.resolve.ambiguity.group.error.missing.required.option.member = Kesalahan: opsi wajib tidak ada { $option_member_id }
+journal.cli.sol.entities.resolve.ambiguity.group.error.missing.required.option.member = Kesalahan: opsi wajib { $option_member_id } tidak ada
 
-journal.cli.sol.entities.resolve.ambiguity.group.error.missing.required.option.revision = Kesalahan: opsi wajib tidak ada { $option_revision }
+journal.cli.sol.entities.resolve.ambiguity.group.error.missing.required.option.revision = Kesalahan: opsi wajib { $option_revision } tidak ada
 
 journal.cli.sol.entities.resolve.ambiguity.group.refusing.to.resolve.this.ambiguity = Menolak menyelesaikan kelompok ambiguitas ini tanpa { $option_yes }.
 
 journal.cli.sol.entities.resolve.ambiguity.group.resolved.ambiguities.to = { $quantity ->
-   *[other] { $count } ambiguitas diselesaikan ke { $entity_id }.
+   *[other] { $count } ambiguitas diselesaikan sebagai { $entity_id }.
 }
 
 journal.cli.sol.entities.resolve.ambiguity.refusing.to.resolve.this.ambiguity = Menolak menyelesaikan ambiguitas ini tanpa { $option_yes }.
 
-journal.cli.sol.entities.resolve.ambiguity.resolved.to.at = { $ambiguity_id } diselesaikan ke { $entity_id } pada { $resolved_at }.
+journal.cli.sol.entities.resolve.ambiguity.resolved.to.at = { $ambiguity_id } diselesaikan sebagai { $entity_id } pada { $resolved_at }.
 
 journal.cli.sol.entities.resolve.day.error.day.is.required.pass = Kesalahan: tanggal wajib diisi (berikan sebagai argumen atau atur { $literal_sol_day }).
 
@@ -1664,13 +1664,13 @@ journal.cli.sol.entities.resolve.error.error.entity.not.found.in = Kesalahan: En
 
 journal.cli.sol.entities.resolve.facet.error.facet.is.required.pass = Kesalahan: faset wajib diisi (berikan sebagai argumen atau atur { $literal_sol_facet }).
 
-journal.cli.sol.entities.restore.review.error.missing.required.option.ambiguity = Kesalahan: opsi wajib tidak ada { $option_ambiguity_id }
+journal.cli.sol.entities.restore.review.error.missing.required.option.ambiguity = Kesalahan: opsi wajib { $option_ambiguity_id } tidak ada
 
-journal.cli.sol.entities.restore.review.error.missing.required.option.facet = Kesalahan: opsi wajib tidak ada { $option_facet }
+journal.cli.sol.entities.restore.review.error.missing.required.option.facet = Kesalahan: opsi wajib { $option_facet } tidak ada
 
-journal.cli.sol.entities.restore.review.error.missing.required.option.source = Kesalahan: opsi wajib tidak ada { $option_source_slug }
+journal.cli.sol.entities.restore.review.error.missing.required.option.source = Kesalahan: opsi wajib { $option_source_slug } tidak ada
 
-journal.cli.sol.entities.restore.review.error.missing.required.option.target = Kesalahan: opsi wajib tidak ada { $option_target_slug }
+journal.cli.sol.entities.restore.review.error.missing.required.option.target = Kesalahan: opsi wajib { $option_target_slug } tidak ada
 
 journal.cli.sol.entities.restore.review.error.target.must.be.ambiguity = Kesalahan: { $literal_target } harus berupa ambiguity atau merge_candidate
 
@@ -1720,44 +1720,44 @@ journal.cli.sol.health.activities.with.participation = { $space_2 }{ $activities
 
 journal.cli.sol.health.activities.with.story = { $space_2 }{ $activities_with_story }: { $value }
 
-journal.cli.sol.health.argument.unexpected = Kesalahan: argumen tidak terduga { $token }.
+journal.cli.sol.health.argument.unexpected = Kesalahan: argumen { $token } tidak terduga.
 
 journal.cli.sol.health.backlog.days = { $days_quantity ->
-   *[other] { $space_3 }di { $days } hari
+   *[other] { $space_3 }pada { $days } hari
 }
 
 journal.cli.sol.health.backlog.days.incomplete = { $days_quantity ->
-   *[other] { $space_3 }di { $days } hari (status belum lengkap)
+   *[other] { $space_3 }pada { $days } hari (status belum lengkap)
 }
 
 journal.cli.sol.health.backlog.media.days = { $media_quantity ->
    *[other] { $days_quantity ->
-       *[other] { $space_2 }{ $media } segmen menunggu pemrosesan media di { $days } hari
+       *[other] { $space_2 }{ $media } segmen menunggu pemrosesan media pada { $days } hari
     }
 }
 
 journal.cli.sol.health.backlog.media.days.incomplete = { $media_quantity ->
    *[other] { $days_quantity ->
-       *[other] { $space_2 }setidaknya { $media } segmen menunggu pemrosesan media di { $days } hari (status belum lengkap)
+       *[other] { $space_2 }setidaknya { $media } segmen menunggu pemrosesan media pada { $days } hari (status belum lengkap)
     }
 }
 
 journal.cli.sol.health.backlog.thinking.days = { $thinking_quantity ->
    *[other] { $days_quantity ->
-       *[other] { $space_2 }{ $thinking } segmen menunggu pemikiran di { $days } hari
+       *[other] { $space_2 }{ $thinking } segmen menunggu pemikiran pada { $days } hari
     }
 }
 
 journal.cli.sol.health.backlog.thinking.days.incomplete = { $thinking_quantity ->
    *[other] { $days_quantity ->
-       *[other] { $space_2 }setidaknya { $thinking } segmen menunggu pemikiran di { $days } hari (status belum lengkap)
+       *[other] { $space_2 }setidaknya { $thinking } segmen menunggu pemikiran pada { $days } hari (status belum lengkap)
     }
 }
 
 journal.cli.sol.health.backlog.thinking.media.days = { $thinking_quantity ->
    *[other] { $media_quantity ->
        *[other] { $days_quantity ->
-           *[other] { $space_2 }{ $thinking } segmen menunggu pemikiran, { $media } segmen menunggu pemrosesan media di { $days } hari
+           *[other] { $space_2 }{ $thinking } segmen menunggu pemikiran, { $media } segmen menunggu pemrosesan media pada { $days } hari
         }
     }
 }
@@ -1765,7 +1765,7 @@ journal.cli.sol.health.backlog.thinking.media.days = { $thinking_quantity ->
 journal.cli.sol.health.backlog.thinking.media.days.incomplete = { $thinking_quantity ->
    *[other] { $media_quantity ->
        *[other] { $days_quantity ->
-           *[other] { $space_2 }setidaknya { $thinking } segmen menunggu pemikiran, setidaknya { $media } segmen menunggu pemrosesan media di { $days } hari (status belum lengkap)
+           *[other] { $space_2 }setidaknya { $thinking } segmen menunggu pemikiran, setidaknya { $media } segmen menunggu pemrosesan media pada { $days } hari (status belum lengkap)
         }
     }
 }
@@ -1784,7 +1784,7 @@ journal.cli.sol.health.hours.total = { $space_2 }{ $hours_total }: { $value }
 
 journal.cli.sol.health.hours.with.capture = { $space_2 }{ $hours_with_capture }: { $value }
 
-journal.cli.sol.health.index = { $space_2 }search_index: { $state } (usang { $stale }, tidak ada { $missing }, tanpa entri { $orphaned }, gagal { $failed })
+journal.cli.sol.health.index = { $space_2 }search_index: { $state } (usang { $stale }, belum terindeks { $missing }, entri tanpa file { $orphaned }, gagal { $failed })
 
 journal.cli.sol.health.index.activity.at = { $space_2 }{ $index_activity_at }: { $value }
 
@@ -1832,11 +1832,11 @@ journal.cli.sol.help.command.awareness.log.read = Baca entri dari log kesadaran 
 
 journal.cli.sol.help.command.awareness.status = Tampilkan status kesadaran konteks saat ini.
 
-journal.cli.sol.help.command.body.day = Tampilkan satu tanggal data tubuh yang diimpor.
+journal.cli.sol.help.command.body.day = Tampilkan data tubuh yang diimpor untuk satu hari.
 
 journal.cli.sol.help.command.body.status = Tampilkan status data tubuh yang diimpor.
 
-journal.cli.sol.help.command.body.window = Tampilkan data tubuh terkait untuk suatu rentang waktu.
+journal.cli.sol.help.command.body.window = Tampilkan data tubuh terkait yang diimpor untuk suatu rentang waktu.
 
 journal.cli.sol.help.command.entities.accept.merge.candidate = Pratinjau atau terima satu kandidat penggabungan entitas yang tercatat.
 
@@ -1900,7 +1900,7 @@ journal.cli.sol.help.command.health.for.range = Tampilkan laporan kepercayaan da
 
 journal.cli.sol.help.command.health.full = Tampilkan laporan kepercayaan data jurnal lengkap untuk satu tanggal.
 
-journal.cli.sol.help.command.health.pipeline = Wrapper tipis di sekitar { $pipeline_module }. Untuk pemeriksaan kepercayaan data jurnal, gunakan `{ $summary_verb }` / `{ $full_verb }` / `{ $for_range_verb }`.
+journal.cli.sol.help.command.health.pipeline = Wrapper tipis untuk { $pipeline_module }. Untuk pemeriksaan kepercayaan data jurnal, gunakan `{ $summary_verb }` / `{ $full_verb }` / `{ $for_range_verb }`.
 
 journal.cli.sol.help.command.health.summary = Ringkas sinyal kepercayaan data jurnal untuk satu tanggal.
 
@@ -1908,13 +1908,13 @@ journal.cli.sol.help.command.import.top.level = Impor media melalui jurnal
 
 journal.cli.sol.help.command.journal.agents = Daftar output agen yang tersedia untuk satu tanggal.
 
-journal.cli.sol.help.command.journal.facet.create = Buat faset baru.{ $line_break }{ $line_break }{ $consent_flag } mencatat di log audit faset bahwa pemilik menyetujui ini. Agen{ $line_break }meneruskannya setelah pemilik menyetujui perubahan yang diusulkan agen, bukan untuk{ $line_break }perubahan yang diminta pemilik. Ini tidak mengubah apa yang dibuat.
+journal.cli.sol.help.command.journal.facet.create = Buat faset baru.{ $line_break }{ $line_break }{ $consent_flag } mencatat di log audit faset bahwa pemilik menyetujui ini. Agen{ $line_break }menyertakannya setelah pemilik menyetujui perubahan yang diusulkan agen, bukan untuk{ $line_break }perubahan yang diminta pemilik. Ini tidak mengubah apa yang dibuat.
 
-journal.cli.sol.help.command.journal.facet.delete = Pindahkan faset dan semua isinya ke tong sampah, tempat faset dapat dipulihkan sampai dihapus permanen.{ $line_break }{ $line_break }{ $yes_flag } wajib diisi; tanpanya perintah menolak. Setiap penghapusan dicatat di{ $line_break }log tindakan jurnal sebagai disetujui pemilik, dan { $consent_flag } diterima tetapi tidak mengubah{ $line_break }apa pun.
+journal.cli.sol.help.command.journal.facet.delete = Pindahkan faset dan semua isinya ke tong sampah, tempat faset dapat dipulihkan sampai dihapus permanen.{ $line_break }{ $line_break }{ $yes_flag } wajib disertakan; tanpanya perintah menolak. Setiap penghapusan dicatat di{ $line_break }log tindakan jurnal sebagai disetujui pemilik, dan { $consent_flag } diterima tetapi tidak mengubah{ $line_break }apa pun.
 
 journal.cli.sol.help.command.journal.facet.mute = Jeda faset (sembunyikan dari daftar default).
 
-journal.cli.sol.help.command.journal.facet.rename = Ganti nama faset.{ $line_break }{ $line_break }{ $consent_flag } mencatat di log audit faset bahwa pemilik menyetujui ini. Agen{ $line_break }meneruskannya setelah pemilik menyetujui perubahan yang diusulkan agen, bukan untuk{ $line_break }perubahan yang diminta pemilik. Ini tidak mengubah penggantian nama.
+journal.cli.sol.help.command.journal.facet.rename = Ganti nama faset.{ $line_break }{ $line_break }{ $consent_flag } mencatat di log audit faset bahwa pemilik menyetujui ini. Agen{ $line_break }menyertakannya setelah pemilik menyetujui perubahan yang diusulkan agen, bukan untuk{ $line_break }perubahan yang diminta pemilik. Ini tidak mengubah penggantian nama.
 
 journal.cli.sol.help.command.journal.facet.show = Tampilkan ringkasan faset.
 
@@ -1934,7 +1934,7 @@ journal.cli.sol.help.command.journal.retention.config = Tampilkan atau perbarui 
 
 journal.cli.sol.help.command.journal.retention.list = Daftar media asli yang siap dihapus.
 
-journal.cli.sol.help.command.journal.search = Cari indeks pencarian jurnal.{ $line_break }{ $line_break }Gunakan 2-4 kata kunci alih-alih pertanyaan bahasa alami; kata tanya{ $line_break }seperti { $example_terms } menambah derau di indeks kata kunci/{ $bm25 } ini. Sintaks: { $or_operator } untuk{ $line_break }salah satu istilah, frasa kutipan untuk teks persis, dan { $wildcard } untuk kecocokan awalan.{ $line_break }{ $n_flag }/{ $limit_flag } adalah jumlah hasil maksimum per hari. Hasil dikelompokkan berdasarkan hari,{ $line_break }terbaru lebih dulu, hingga 20 hari per halaman. { $offset_flag } melewati hari. { $d_flag }/{ $day_flag } adalah satu{ $line_break }tanggal persis dan tidak dapat digabungkan dengan { $day_from_flag } atau { $day_to_flag }. Saat tidak ada yang{ $line_break }cocok dengan semua istilah dalam filter lain (faset, agen, aliran, kelompok{ $line_break }waktu) di seluruh jurnal, respons ditandai { $relaxed } dan hasil{ $line_break }tersebut adalah kecocokan yang lebih lemah; penilaian itu terjadi sebelum filter tanggal, sehingga{ $line_break }tanggal atau rentang yang kosong tidak berarti rentang tersebut tidak pernah menyebut istilah itu. Perluas{ $line_break }dengan menghapus istilah, lalu { $or_operator }, lalu { $wildcard }. { $json_flag } tidak mengubah output{ $line_break }karena output berupa { $json } apa pun pilihannya.{ $line_break }Baca satu hasil seperti terakhir diindeks dengan `{ $command }`. Salin ketiga kolom dari hasil yang sama; jangan gunakan ID tampilannya sebagai jalur file.
+journal.cli.sol.help.command.journal.search = Cari di indeks jurnal.{ $line_break }{ $line_break }Gunakan 2-4 kata kunci alih-alih pertanyaan bahasa alami; kata tanya{ $line_break }seperti { $example_terms } menambah derau di indeks kata kunci/{ $bm25 } ini. Sintaks: { $or_operator } untuk{ $line_break }salah satu istilah, frasa bertanda kutip untuk teks persis, dan { $wildcard } untuk kecocokan awalan.{ $line_break }{ $n_flag }/{ $limit_flag } adalah jumlah hasil maksimum per hari. Hasil dikelompokkan berdasarkan hari,{ $line_break }terbaru lebih dulu, hingga 20 hari per halaman. { $offset_flag } melewati hari. { $d_flag }/{ $day_flag } adalah satu{ $line_break }tanggal persis dan tidak dapat digabungkan dengan { $day_from_flag } atau { $day_to_flag }. Saat tidak ada yang{ $line_break }cocok dengan semua istilah dalam filter lain (faset, agen, aliran, kelompok{ $line_break }waktu) di seluruh jurnal, respons ditandai { $relaxed } dan hasil{ $line_break }tersebut adalah kecocokan yang lebih lemah; penilaian itu terjadi sebelum filter tanggal, sehingga{ $line_break }tanggal atau rentang yang kosong tidak berarti rentang tersebut tidak pernah menyebut istilah itu. Perluas{ $line_break }dengan menghapus istilah, lalu { $or_operator }, lalu { $wildcard }. { $json_flag } tidak mengubah output{ $line_break }karena output berupa { $json } apa pun pilihannya.{ $line_break }Baca satu hasil sebagaimana terakhir diindeks dengan `{ $command }`. Salin ketiga kolom dari hasil yang sama; jangan gunakan ID tampilannya sebagai jalur file.
 
 journal.cli.sol.help.command.journal.storage.summary = Tampilkan ringkasan penyimpanan jurnal.
 
@@ -1992,7 +1992,7 @@ journal.cli.sol.help.command.settings.keys.validate = Validasi semua kunci API y
 
 journal.cli.sol.help.command.settings.processing.set = Atur mode pemrosesan yang ditunda dan waktu untuk mengosongkan antrean.
 
-journal.cli.sol.help.command.settings.processing.show = Tampilkan pengaturan pemrosesan yang ditunda yang berlaku.
+journal.cli.sol.help.command.settings.processing.show = Tampilkan pengaturan yang berlaku untuk pemrosesan yang ditunda.
 
 journal.cli.sol.help.command.settings.show = Tampilkan ringkasan pengaturan jurnal.
 
@@ -2010,7 +2010,7 @@ journal.cli.sol.help.command.speakers.backfill.resume = Lanjutkan operasi pemros
 
 journal.cli.sol.help.command.speakers.backfill.status = Tampilkan status operasi pemrosesan yang tertinggal untuk atribusi pembicara.
 
-journal.cli.sol.help.command.speakers.bootstrap = Bootstrap sidik suara dari segmen satu pembicara.{ $line_break }{ $line_break }Memindai seluruh jurnal untuk segmen tempat { $speakers_file } mencantumkan tepat{ $line_break }satu pembicara. Di segmen tersebut, semua embedding bukan-pemilik milik pembicara{ $line_break }tersebut. Menyimpannya sebagai sidik suara menggunakan sentroid pemilik untuk{ $line_break }pengurangan suara pemilik.
+journal.cli.sol.help.command.speakers.bootstrap = Bootstrap sidik suara dari segmen satu pembicara.{ $line_break }{ $line_break }Memindai seluruh jurnal untuk segmen dengan { $speakers_file } yang mencantumkan tepat{ $line_break }satu pembicara. Di segmen tersebut, semua embedding bukan-pemilik milik pembicara{ $line_break }tersebut. Menyimpannya sebagai sidik suara menggunakan sentroid pemilik untuk{ $line_break }pengurangan suara pemilik.
 
 journal.cli.sol.help.command.speakers.build.from.tags = Bangun sentroid suara pemilik dari tag pemilik manual yang divalidasi.
 
@@ -2024,19 +2024,19 @@ journal.cli.sol.help.command.speakers.detect = Jalankan deteksi kandidat suara p
 
 journal.cli.sol.help.command.speakers.discover = Temukan pembicara tidak dikenal yang berulang di berbagai segmen.
 
-journal.cli.sol.help.command.speakers.dismiss.cluster = Abaikan kelompok penemuan saat ini dari permukaan daftar.
+journal.cli.sol.help.command.speakers.dismiss.cluster = Abaikan kelompok penemuan saat ini dari tampilan daftar.
 
 journal.cli.sol.help.command.speakers.dismissals = Daftar pengabaian kelompok pembicara yang digabungkan.
 
 journal.cli.sol.help.command.speakers.identify = Identifikasi kelompok pembicara tidak dikenal yang ditemukan.
 
-journal.cli.sol.help.command.speakers.identify.operation = Tampilkan satu operasi identifikasi pembicara yang disamarkan.
+journal.cli.sol.help.command.speakers.identify.operation = Tampilkan satu operasi identifikasi pembicara, dengan detail disamarkan.
 
-journal.cli.sol.help.command.speakers.identify.operations = Daftar operasi identifikasi pembicara yang disamarkan.
+journal.cli.sol.help.command.speakers.identify.operations = Daftar operasi identifikasi pembicara, dengan detail disamarkan.
 
 journal.cli.sol.help.command.speakers.identify.undo = Urungkan operasi identifikasi pembicara yang di-commit.
 
-journal.cli.sol.help.command.speakers.keep.separate.list = Daftar pernyataan pisahkan pembicara yang digabungkan.
+journal.cli.sol.help.command.speakers.keep.separate.list = Daftar pernyataan pemisahan pembicara yang digabungkan.
 
 journal.cli.sol.help.command.speakers.link.import = Kaitkan nama peserta impor sebagai alias (aka) pada entitas yang sudah ada.
 
@@ -2046,13 +2046,13 @@ journal.cli.sol.help.command.speakers.owner.ready = periksa apakah deteksi suara
 
 journal.cli.sol.help.command.speakers.presence = Tampilkan siapa yang berada di sekitar kelompok suara tidak dikenal yang ditemukan.
 
-journal.cli.sol.help.command.speakers.propagate.correction = Pratinjau atau terapkan penyebaran koreksi bercakupan.{ $line_break }{ $line_break }Pembalikan menggunakan perintah yang sama dengan dua ID pembicara ditukar.
+journal.cli.sol.help.command.speakers.propagate.correction = Pratinjau atau terapkan penyebaran koreksi dengan cakupan terbatas.{ $line_break }{ $line_break }Pembalikan menggunakan perintah yang sama dengan dua ID pembicara ditukar.
 
 journal.cli.sol.help.command.speakers.rebuild.owner = Bangun ulang sentroid suara pemilik dari tag pemilik manual saat ini.
 
 journal.cli.sol.help.command.speakers.reject.owner = Tolak generasi kandidat suara pemilik yang ditampilkan.
 
-journal.cli.sol.help.command.speakers.repair = Perbaiki kontaminasi suara pembicara non-{ $person_type } tanpa belajar ulang darinya.{ $line_break }{ $line_break }Memeriksa identitas dan sidik suara, menghapus kontaminasi sidik suara non-{ $person_type },{ $line_break }lalu memperbarui label segmen menggunakan atribusi baru di bawah status saat ini.
+journal.cli.sol.help.command.speakers.repair = Perbaiki kontaminasi suara pembicara non-{ $person_type } tanpa belajar ulang darinya.{ $line_break }{ $line_break }Memeriksa identitas dan sidik suara, menghapus kontaminasi sidik suara non-{ $person_type },{ $line_break }lalu memperbarui label segmen menggunakan atribusi baru berdasarkan status saat ini.
 
 journal.cli.sol.help.command.speakers.repair.resume = Lanjutkan operasi perbaikan pembicara yang terputus atau gagal.
 
@@ -2060,7 +2060,7 @@ journal.cli.sol.help.command.speakers.repair.status = Tampilkan status operasi p
 
 journal.cli.sol.help.command.speakers.resolve.names = Selesaikan varian nama pembicara menggunakan kemiripan sidik suara.{ $line_break }{ $line_break }Membandingkan sentroid sidik suara di antara semua entitas. Pasangan dengan kemiripan{ $line_break }kosinus > 0,90 ditandai sebagai orang yang sama. Varian yang tidak ambigu{ $line_break }(nama pendek adalah kata pertama dari nama lengkap) digabung otomatis dengan menambahkan{ $line_break }nama pendek sebagai alias (aka) pada entitas kanonis.
 
-journal.cli.sol.help.command.speakers.seed.from.imports = Isi awal sidik suara dari segmen impor dengan transkrip berlabel pembicara.{ $line_break }{ $line_break }Memindai aliran impor untuk segmen yang memiliki { $transcript_file }{ $line_break }(dengan label pembicara) dan representasi vektor audio. Memetakan setiap embedding ke pembicara{ $line_break }melalui penyelarasan berbasis waktu, mencocokkan pembicara dengan entitas yang sudah ada, dan menyimpan{ $line_break }embedding sebagai sidik suara dengan pengaman kontaminasi suara pemilik.
+journal.cli.sol.help.command.speakers.seed.from.imports = Isi awal sidik suara dari segmen impor dengan transkrip berlabel pembicara.{ $line_break }{ $line_break }Memindai aliran impor untuk segmen yang memiliki { $transcript_file }{ $line_break }(dengan label pembicara) dan embedding audio. Memetakan setiap embedding ke pembicara{ $line_break }melalui penyelarasan berbasis waktu, mencocokkan pembicara dengan entitas yang sudah ada, dan menyimpan{ $line_break }embedding sebagai sidik suara dengan pengaman kontaminasi suara pemilik.
 
 journal.cli.sol.help.command.speakers.sentences = Daftar ID kalimat untuk satu sumber tinjauan pembicara.
 
@@ -2090,7 +2090,7 @@ journal.cli.sol.help.command.thinking.keys.set = Atur kunci API di konfigurasi j
 
 journal.cli.sol.help.command.thinking.keys.show = Tampilkan status kunci API yang dikonfigurasi.
 
-journal.cli.sol.help.command.thinking.keys.validate = Validasi semua kunci API yang dikonfigurasi tanpa menyimpan hasilnya secara default.
+journal.cli.sol.help.command.thinking.keys.validate = Validasi kunci API yang dikonfigurasi.
 
 journal.cli.sol.help.command.thinking.local.availability = Tampilkan ketersediaan model lokal.
 
@@ -2150,45 +2150,45 @@ journal.cli.sol.help.operation = Operasi: { $operation }
 
 journal.cli.sol.help.parameter = { $shape ->
    *[count] { $syntax } [jumlah]
-    [multiple] { $syntax } [ganda]
-    [multiple_count] { $syntax } [ganda, jumlah]
+    [multiple] { $syntax } [berulang]
+    [multiple_count] { $syntax } [berulang, jumlah]
     [required] { $syntax } [wajib]
     [required_count] { $syntax } [wajib, jumlah]
-    [required_multiple] { $syntax } [wajib, ganda]
-    [required_multiple_count] { $syntax } [wajib, ganda, jumlah]
+    [required_multiple] { $syntax } [wajib, berulang]
+    [required_multiple_count] { $syntax } [wajib, berulang, jumlah]
 }
 
 journal.cli.sol.help.parameter.default = { $shape ->
    *[plain] { $syntax } [default: { $default_value }]
     [count] { $syntax } [default: { $default_value }, jumlah]
-    [multiple] { $syntax } [default: { $default_value }, ganda]
-    [multiple_count] { $syntax } [default: { $default_value }, ganda, jumlah]
+    [multiple] { $syntax } [default: { $default_value }, berulang]
+    [multiple_count] { $syntax } [default: { $default_value }, berulang, jumlah]
     [required] { $syntax } [wajib, default: { $default_value }]
     [required_count] { $syntax } [wajib, default: { $default_value }, jumlah]
-    [required_multiple] { $syntax } [wajib, default: { $default_value }, ganda]
-    [required_multiple_count] { $syntax } [wajib, default: { $default_value }, ganda, jumlah]
+    [required_multiple] { $syntax } [wajib, default: { $default_value }, berulang]
+    [required_multiple_count] { $syntax } [wajib, default: { $default_value }, berulang, jumlah]
 }
 
 journal.cli.sol.help.parameter.default.flag = { $shape ->
    *[plain] { $syntax } [default: { $default_value }, nilai flag: { $flag_value }]
     [count] { $syntax } [default: { $default_value }, nilai flag: { $flag_value }, jumlah]
-    [multiple] { $syntax } [default: { $default_value }, nilai flag: { $flag_value }, ganda]
-    [multiple_count] { $syntax } [default: { $default_value }, nilai flag: { $flag_value }, ganda, jumlah]
+    [multiple] { $syntax } [default: { $default_value }, nilai flag: { $flag_value }, berulang]
+    [multiple_count] { $syntax } [default: { $default_value }, nilai flag: { $flag_value }, berulang, jumlah]
     [required] { $syntax } [wajib, default: { $default_value }, nilai flag: { $flag_value }]
     [required_count] { $syntax } [wajib, default: { $default_value }, nilai flag: { $flag_value }, jumlah]
-    [required_multiple] { $syntax } [wajib, default: { $default_value }, nilai flag: { $flag_value }, ganda]
-    [required_multiple_count] { $syntax } [wajib, default: { $default_value }, nilai flag: { $flag_value }, ganda, jumlah]
+    [required_multiple] { $syntax } [wajib, default: { $default_value }, nilai flag: { $flag_value }, berulang]
+    [required_multiple_count] { $syntax } [wajib, default: { $default_value }, nilai flag: { $flag_value }, berulang, jumlah]
 }
 
 journal.cli.sol.help.parameter.flag = { $shape ->
    *[plain] { $syntax } [nilai flag: { $flag_value }]
     [count] { $syntax } [nilai flag: { $flag_value }, jumlah]
-    [multiple] { $syntax } [nilai flag: { $flag_value }, ganda]
-    [multiple_count] { $syntax } [nilai flag: { $flag_value }, ganda, jumlah]
+    [multiple] { $syntax } [nilai flag: { $flag_value }, berulang]
+    [multiple_count] { $syntax } [nilai flag: { $flag_value }, berulang, jumlah]
     [required] { $syntax } [wajib, nilai flag: { $flag_value }]
     [required_count] { $syntax } [wajib, nilai flag: { $flag_value }, jumlah]
-    [required_multiple] { $syntax } [wajib, nilai flag: { $flag_value }, ganda]
-    [required_multiple_count] { $syntax } [wajib, nilai flag: { $flag_value }, ganda, jumlah]
+    [required_multiple] { $syntax } [wajib, nilai flag: { $flag_value }, berulang]
+    [required_multiple_count] { $syntax } [wajib, nilai flag: { $flag_value }, berulang, jumlah]
 }
 
 journal.cli.sol.help.section.arguments = Argumen:
@@ -2237,7 +2237,7 @@ journal.cli.sol.import.host.guidance = `{ $auto } { $guidance }` memerlukan host
 
 journal.cli.sol.import.host.option = `{ $option }` memerlukan host jurnal. Jalankan ini di host jurnal dengan `{ $solstone_journal_importer }`.
 
-journal.cli.sol.import.journal.unreachable = { $solstone_import }: tidak dapat terhubung ke jurnal. Mulai dengan '{ $solstone_journal_up }' lalu coba lagi.{ $line_break }
+journal.cli.sol.import.journal.unreachable = { $solstone_import }: tidak dapat terhubung ke jurnal. Jalankan jurnal dengan '{ $solstone_journal_up }' lalu coba lagi.{ $line_break }
 
 journal.cli.sol.import.notice.failed = tidak dapat menampilkan pemberitahuan tanggal impor: { $error }
 
@@ -2250,7 +2250,7 @@ journal.cli.sol.import.size.failed = tidak dapat menampilkan ukuran impor: { $er
 journal.cli.sol.import.size.skipped = { $skipped } dilewati{ $line_break }
 
 journal.cli.sol.import.size.total = { $recordings_quantity ->
-   *[other] { $recordings } rekaman di { $days_quantity ->
+   *[other] { $recordings } rekaman pada { $days_quantity ->
        *[other] { $days } hari
     }
 }
@@ -2273,7 +2273,7 @@ journal.cli.sol.import.task.started = sudah dimulai sebagai tugas { $task_id }{ 
 
 journal.cli.sol.import.usage.error = usage: { $solstone_import_h_timestamp_ti }{ $line_break }{ $line_break }Impor media melalui jurnal{ $line_break }{ $solstone_import }: kesalahan: { $error }{ $line_break }
 
-journal.cli.sol.journal.facet.delete.yes = Kesalahan: { $yes } wajib diisi untuk menghapus faset.
+journal.cli.sol.journal.facet.delete.yes = Kesalahan: { $yes } wajib disertakan untuk menghapus faset.
 
 journal.cli.sol.launcher.cycle.mac = { $solstone_name }: siklus tautan simbolis peluncur native terdeteksi. Instal ulang aplikasi jurnal.
 
@@ -2331,23 +2331,23 @@ journal.cli.sol.link.confirm.done = tanda jurnal Anda sudah dikonfirmasi. tidak 
 
 journal.cli.sol.link.confirm.error = { $solstone_link_confirm }: kesalahan: { $error }{ $line_break }
 
-journal.cli.sol.link.confirm.help = usage: { $solstone_link_confirm_h_label_ }{ $line_break }{ $line_break }Konfirmasi tanda jurnal untuk tautan yang menunggunya.{ $line_break }{ $line_break }opsi:{ $line_break }{ $h_help }{ $space_5 }tampilkan pesan bantuan ini lalu keluar{ $line_break }{ $label_label }{ $space_2 }Label bundel tautan (default untuk satu-satunya tautan yang dipasangkan){ $line_break }{ $mark_mark }{ $space_4 }dua kata tanda yang ditampilkan tampilan jaringan jurnal Anda.{ $line_break }{ $space_17 }diperlukan saat tidak ada terminal untuk bertanya kepada Anda.{ $line_break }
+journal.cli.sol.link.confirm.help = usage: { $solstone_link_confirm_h_label_ }{ $line_break }{ $line_break }Konfirmasi tanda jurnal untuk tautan yang menunggunya.{ $line_break }{ $line_break }opsi:{ $line_break }{ $h_help }{ $space_5 }tampilkan pesan bantuan ini lalu keluar{ $line_break }{ $label_label }{ $space_2 }Label bundel tautan (default: satu-satunya tautan yang dipasangkan){ $line_break }{ $mark_mark }{ $space_4 }dua kata tanda yang ditampilkan tampilan jaringan jurnal Anda.{ $line_break }{ $space_17 }diperlukan saat tidak ada terminal untuk bertanya kepada Anda.{ $line_break }
 
 journal.cli.sol.link.confirm.success = dipasangkan.{ $line_break }
 
 journal.cli.sol.link.confirm.usage.error = usage: { $solstone_link_confirm_h_label_ }{ $line_break }{ $solstone_link_confirm }: kesalahan: { $error }{ $line_break }
 
-journal.cli.sol.link.held = menunggu Anda mengonfirmasi tanda jurnal Anda. tidak ada yang menunggu akan masuk ke jurnal Anda sampai Anda melakukannya.{ $line_break }saat siap, jalankan: { $solstone_link_confirm } { $label_1 } { $label }{ $line_break }
+journal.cli.sol.link.held = menunggu Anda mengonfirmasi tanda jurnal Anda. apa pun yang sedang menunggu tidak akan masuk ke jurnal Anda sampai Anda melakukannya.{ $line_break }saat siap, jalankan: { $solstone_link_confirm } { $label_1 } { $label }{ $line_break }
 
 journal.cli.sol.link.join.code.insecure = tautan ini menggunakan alamat relai tanpa HTTPS. dapatkan tautan pemasangan baru dari jurnal Anda.
 
 journal.cli.sol.link.join.code.invalid = Kode pemasangan tidak cocok dengan bentuk yang diterima. Gunakan tautan pemasangan seperti { $https_go_solstone_app_p }... dari '{ $solstone_call_link_pair }'.
 
-journal.cli.sol.link.join.code.malformed = Tautan pemasangan format salah. Gunakan nilai { $https_go_solstone_app_p }... lengkap dari output pemasangan.
+journal.cli.sol.link.join.code.malformed = Tautan pemasangan berformat salah. Gunakan nilai { $https_go_solstone_app_p }... lengkap dari output pemasangan.
 
 journal.cli.sol.link.join.code.nonlocal = Tautan pemasangan mengarah ke alamat di luar jaringan lokal yang akan dihubungi klien ini.
 
-journal.cli.sol.link.join.help = usage: { $solstone_link_join_h_home_home }{ $line_break }{ $label_label_mark_mark }{ $line_break }{ $line_break }opsi:{ $line_break }{ $h_help }{ $space_5 }tampilkan pesan bantuan ini lalu keluar{ $line_break }{ $home_home }{ $space_4 }Basis penerima { $url }{ $line_break }{ $code_code }{ $space_4 }tautan pemasangan { $url }{ $line_break }{ $as_as_role }{ $space_3 }Tag opsional untuk bergabung sebagai{ $line_break }{ $label_label }{ $space_2 }Label kredensial lokal (default ke nama host komputer ini){ $line_break }{ $mark_mark }{ $space_4 }dua kata tanda yang ditampilkan tampilan jaringan jurnal Anda.{ $line_break }{ $space_17 }diperlukan saat tidak ada terminal untuk bertanya kepada Anda.{ $line_break }
+journal.cli.sol.link.join.help = usage: { $solstone_link_join_h_home_home }{ $line_break }{ $label_label_mark_mark }{ $line_break }{ $line_break }opsi:{ $line_break }{ $h_help }{ $space_5 }tampilkan pesan bantuan ini lalu keluar{ $line_break }{ $home_home }{ $space_4 }{ $url } dasar penerima{ $line_break }{ $code_code }{ $space_4 }{ $url } tautan pemasangan{ $line_break }{ $as_as_role }{ $space_3 }Tag opsional untuk bergabung sebagai{ $line_break }{ $label_label }{ $space_2 }Label kredensial lokal (default ke nama host komputer ini){ $line_break }{ $mark_mark }{ $space_4 }dua kata tanda yang ditampilkan tampilan jaringan jurnal Anda.{ $line_break }{ $space_17 }diperlukan saat tidak ada terminal untuk bertanya kepada Anda.{ $line_break }
 
 journal.cli.sol.link.join.invalid.role = peran tidak valid; diharapkan salah satu dari: { $phone }, { $observer }{ $line_break }
 
@@ -2391,17 +2391,17 @@ journal.cli.sol.link.mark.confirm.mismatch = tidak dipasangkan.{ $line_break }An
 
 journal.cli.sol.link.mark.confirm.terminal = { $solstone_link_confirm } tidak dapat menanyakan tanda jurnal Anda di sini. jalankan di terminal, atau berikan dua kata tanda tersebut dengan { $mark_word_word }.{ $line_break }
 
-journal.cli.sol.link.mark.confirm.unavailable = komputer ini tidak dapat menentukan tanda jurnal, jadi kata-kata yang Anda berikan tidak dapat dicocokkan. menunggu Anda mengonfirmasi tanda jurnal Anda. tidak ada yang menunggu akan masuk ke jurnal Anda sampai Anda melakukannya. jalankan { $solstone_link_confirm } di terminal untuk memutuskan sendiri.{ $line_break }
+journal.cli.sol.link.mark.confirm.unavailable = komputer ini tidak dapat menentukan tanda jurnal, jadi kata-kata yang Anda berikan tidak dapat dicocokkan. menunggu Anda mengonfirmasi tanda jurnal Anda. apa pun yang sedang menunggu tidak akan masuk ke jurnal Anda sampai Anda melakukannya. jalankan { $solstone_link_confirm } di terminal untuk memutuskan sendiri.{ $line_break }
 
 journal.cli.sol.link.mark.confirm.wrong = tidak dipasangkan.{ $line_break }kata-kata tanda yang Anda berikan tidak cocok dengan tanda jurnal, jadi komputer ini tidak dipasangkan. periksa kata-kata tersebut, dapatkan tautan pemasangan baru dari jurnal Anda lalu jalankan { $solstone_link_join } lagi.{ $line_break }
 
-journal.cli.sol.link.mark.join.cancel = pemasangan dibatalkan. tidak ada yang disimpan komputer ini dikirim ke jurnal itu melalui tautan ini. dapatkan tautan pemasangan baru dari jurnal Anda lalu jalankan { $solstone_link_join } lagi saat siap.{ $line_break }
+journal.cli.sol.link.mark.join.cancel = pemasangan dibatalkan. tidak ada yang disimpan komputer ini yang dikirim ke jurnal itu melalui tautan ini. dapatkan tautan pemasangan baru dari jurnal Anda lalu jalankan { $solstone_link_join } lagi saat siap.{ $line_break }
 
-journal.cli.sol.link.mark.join.mismatch = tidak dipasangkan.{ $line_break }Anda mengatakan tanda ini tidak cocok dengan yang ditampilkan jurnal Anda, jadi komputer ini tidak dipasangkan, dan tidak ada yang disimpannya dikirim ke jurnal itu melalui tautan ini. Anda mungkin menempelkan tautan yang salah, atau ada yang tidak beres. dapatkan tautan pemasangan baru dari jurnal Anda lalu jalankan { $solstone_link_join } lagi, atau kirim email ke { $support_solstone_app } dan kami akan membantu.{ $line_break }
+journal.cli.sol.link.mark.join.mismatch = tidak dipasangkan.{ $line_break }Anda mengatakan tanda ini tidak cocok dengan yang ditampilkan jurnal Anda, jadi komputer ini tidak dipasangkan, dan tidak ada yang disimpannya yang dikirim ke jurnal itu melalui tautan ini. Anda mungkin menempelkan tautan yang salah, atau ada yang tidak beres. dapatkan tautan pemasangan baru dari jurnal Anda lalu jalankan { $solstone_link_join } lagi, atau kirim email ke { $support_solstone_app } dan kami akan membantu.{ $line_break }
 
-journal.cli.sol.link.mark.join.unverifiable = tidak dapat diverifikasi.{ $line_break }komputer ini tidak dapat menentukan tanda jurnal, jadi kata-kata yang Anda berikan tidak dapat dicocokkan. komputer ini tidak dipasangkan, dan tidak ada yang disimpannya dikirim ke jurnal itu melalui tautan ini. dapatkan tautan pemasangan baru dari jurnal Anda lalu jalankan { $solstone_link_join } di terminal untuk memutuskan sendiri.{ $line_break }
+journal.cli.sol.link.mark.join.unverifiable = tidak dapat diverifikasi.{ $line_break }komputer ini tidak dapat menentukan tanda jurnal, jadi kata-kata yang Anda berikan tidak dapat dicocokkan. komputer ini tidak dipasangkan, dan tidak ada yang disimpannya yang dikirim ke jurnal itu melalui tautan ini. dapatkan tautan pemasangan baru dari jurnal Anda lalu jalankan { $solstone_link_join } di terminal untuk memutuskan sendiri.{ $line_break }
 
-journal.cli.sol.link.mark.join.wrong = tidak dipasangkan.{ $line_break }kata-kata tanda yang Anda berikan tidak cocok dengan tanda jurnal, jadi komputer ini tidak dipasangkan, dan tidak ada yang disimpannya dikirim ke jurnal itu melalui tautan ini. periksa kata-kata tersebut, dapatkan tautan pemasangan baru dari jurnal Anda lalu jalankan { $solstone_link_join } lagi.{ $line_break }
+journal.cli.sol.link.mark.join.wrong = tidak dipasangkan.{ $line_break }kata-kata tanda yang Anda berikan tidak cocok dengan tanda jurnal, jadi komputer ini tidak dipasangkan, dan tidak ada yang disimpannya yang dikirim ke jurnal itu melalui tautan ini. periksa kata-kata tersebut, dapatkan tautan pemasangan baru dari jurnal Anda lalu jalankan { $solstone_link_join } lagi.{ $line_break }
 
 journal.cli.sol.link.mark.prompt.identified = satu langkah lagi: periksa tanda jurnal Anda.{ $line_break }{ $line_break }{ $space_2 }tanda jurnal Anda: { $spoken }{ $line_break }{ $line_break }jurnal Anda menampilkan tanda yang sama di tampilan jaringan. tanda harus cocok persis.{ $line_break }cocok dengan jurnal Anda? ketik { $yes } atau { $no }:{ $line_break }
 
@@ -2413,9 +2413,9 @@ journal.cli.sol.link.mark.usage = berikan dua kata tanda jurnal Anda, seperti { 
 
 journal.cli.sol.link.open.error = { $solstone_link_open }: kesalahan: { $error }{ $line_break }
 
-journal.cli.sol.link.open.failed = tidak dapat mendapatkan tautan browser dari { $solstone_link_serve }. coba lagi.{ $line_break }
+journal.cli.sol.link.open.failed = tidak dapat memperoleh tautan browser dari { $solstone_link_serve }. coba lagi.{ $line_break }
 
-journal.cli.sol.link.open.help = usage: { $solstone_link_open_usage }{ $line_break }{ $line_break }Buka jurnal yang disajikan di browser Anda.{ $line_break }{ $line_break }argumen posisional:{ $line_break }{ $path_arg }{ $space_13 }Halaman yang akan dibuka (default: { $slash }){ $line_break }{ $line_break }opsi:{ $line_break }{ $h_help }{ $space_5 }tampilkan pesan bantuan ini lalu keluar{ $line_break }{ $label_label }{ $space_2 }Label bundel tautan (default untuk satu-satunya tautan yang dipasangkan){ $line_break }
+journal.cli.sol.link.open.help = usage: { $solstone_link_open_usage }{ $line_break }{ $line_break }Buka jurnal yang disajikan di browser Anda.{ $line_break }{ $line_break }argumen posisional:{ $line_break }{ $path_arg }{ $space_13 }Halaman yang akan dibuka (default: { $slash }){ $line_break }{ $line_break }opsi:{ $line_break }{ $h_help }{ $space_5 }tampilkan pesan bantuan ini lalu keluar{ $line_break }{ $label_label }{ $space_2 }Label bundel tautan (default: satu-satunya tautan yang dipasangkan){ $line_break }
 
 journal.cli.sol.link.open.manual = buka tautan ini di browser Anda dalam 30 detik. tautan ini hanya berfungsi sekali:{ $line_break }{ $url }{ $line_break }
 
@@ -2427,7 +2427,7 @@ journal.cli.sol.link.open.opened = jurnal Anda berhasil dibuka di browser Anda.{
 
 journal.cli.sol.link.open.path.invalid = { $path } harus dimulai dengan { $slash }
 
-journal.cli.sol.link.open.stopped = tautan ini tidak sedang disajikan. mulai dengan { $solstone_link_serve }, lalu coba lagi.{ $line_break }
+journal.cli.sol.link.open.stopped = tautan ini tidak sedang disajikan. sajikan dengan { $solstone_link_serve }, lalu coba lagi.{ $line_break }
 
 journal.cli.sol.link.open.unverified = tidak dapat memastikan bahwa akun Anda yang menyajikan tautan ini, jadi tidak ada tautan browser yang diminta.{ $line_break }
 
@@ -2445,7 +2445,7 @@ journal.cli.sol.link.pair.rejected = Pemasangan gagal ({ $http } { $status }): w
 
 journal.cli.sol.link.relay.abnormal = Koneksi relai tertutup tidak normal. Coba lagi atau gunakan { $direct } di { $lan_vpn }.
 
-journal.cli.sol.link.relay.closed = Waktu pemasangan relai sudah habis. Jalankan ulang { $solstone_link_join } dari kode baru.
+journal.cli.sol.link.relay.closed = Waktu pemasangan relai sudah habis. Jalankan ulang { $solstone_link_join } dengan kode baru.
 
 journal.cli.sol.link.relay.offline = relai melaporkan jurnal Anda offline. mulai jurnal atau gunakan { $direct } di LAN/VPN.
 
@@ -2497,7 +2497,7 @@ journal.cli.sol.link.serve.forward.relay = meneruskan { $value_127_0_0_1 }{ $por
 
 journal.cli.sol.link.serve.forward.relay.unnamed = meneruskan { $value_127_0_0_1 }{ $port } -> jurnal Anda hanya melalui relai{ $line_break }
 
-journal.cli.sol.link.serve.help.access = usage: { $solstone_link_serve_h_label_la }{ $line_break }{ $relay_url_relay_url_direct_rel }{ $open_usage }{ $line_break }{ $line_break }opsi:{ $line_break }{ $h_help }{ $space_12 }tampilkan pesan bantuan ini lalu keluar{ $line_break }{ $label_label }{ $space_9 }Label bundel tautan{ $line_break }{ $port_port }{ $space_11 }Port loopback untuk menyajikan (default: 5015){ $line_break }{ $relay_url_relay_url }{ $line_break }{ $space_24 }Timpa { $url } relai{ $line_break }{ $direct }{ $space_14 }Langsung saja: jangkau jurnal melalui koneksi{ $line_break }{ $space_24 }langsung, bukan relai. gunakan saat jurnal Anda dapat{ $line_break }{ $space_24 }dijangkau langsung (jaringan/vpn yang sama) untuk menghindari{ $line_break }{ $space_24 }ketergantungan relai.{ $line_break }{ $relay_only }{ $space_10 }Hanya relai: jangkau jurnal melalui relai,{ $line_break }{ $space_24 }bukan koneksi langsung. gunakan saat koneksi langsung{ $line_break }{ $space_24 }tidak boleh dicoba, meskipun jurnal Anda dapat dijangkau{ $line_break }{ $space_24 }secara lokal.{ $line_break }{ $open }{ $space_16 }Akses terbuka: akun mana pun di komputer ini dapat menggunakan{ $line_break }{ $space_24 }port tersebut. tanpa itu, { $solstone_link_serve }{ $line_break }{ $space_24 }hanya menjawab akun Anda: perintah { $solstone }{ $line_break }{ $space_24 }melalui endpoint pribadi, dan browser Anda{ $line_break }{ $space_24 }melalui { $solstone_link_open }.{ $line_break }
+journal.cli.sol.link.serve.help.access = usage: { $solstone_link_serve_h_label_la }{ $line_break }{ $relay_url_relay_url_direct_rel }{ $open_usage }{ $line_break }{ $line_break }opsi:{ $line_break }{ $h_help }{ $space_12 }tampilkan pesan bantuan ini lalu keluar{ $line_break }{ $label_label }{ $space_9 }Label bundel tautan{ $line_break }{ $port_port }{ $space_11 }Port loopback untuk menyajikan (default: 5015){ $line_break }{ $relay_url_relay_url }{ $line_break }{ $space_24 }Timpa { $url } relai{ $line_break }{ $direct }{ $space_14 }Hanya langsung: jangkau jurnal melalui koneksi{ $line_break }{ $space_24 }langsung, bukan relai. gunakan saat jurnal Anda dapat{ $line_break }{ $space_24 }dijangkau langsung (jaringan/vpn yang sama) untuk menghindari{ $line_break }{ $space_24 }ketergantungan relai.{ $line_break }{ $relay_only }{ $space_10 }Hanya relai: jangkau jurnal melalui relai,{ $line_break }{ $space_24 }bukan koneksi langsung. gunakan saat koneksi langsung{ $line_break }{ $space_24 }tidak boleh dicoba, meskipun jurnal Anda dapat dijangkau{ $line_break }{ $space_24 }secara lokal.{ $line_break }{ $open }{ $space_16 }Akses terbuka: akun mana pun di komputer ini dapat menggunakan{ $line_break }{ $space_24 }port tersebut. tanpa itu, { $solstone_link_serve }{ $line_break }{ $space_24 }hanya menjawab akun Anda: perintah { $solstone }{ $line_break }{ $space_24 }melalui endpoint pribadi, dan browser Anda{ $line_break }{ $space_24 }melalui { $solstone_link_open }.{ $line_break }
 
 journal.cli.sol.link.serve.mark.unnamed = bundel tautan ini tidak memiliki ID jurnal, jadi tidak dapat dinamai. jalankan ulang { $solstone_link_join }.{ $line_break }
 
@@ -2509,13 +2509,13 @@ journal.cli.sol.link.serve.port.range = { $port } harus antara 1 dan 65535
 
 journal.cli.sol.link.serve.private = port ini hanya menjawab akun Anda. untuk membuka jurnal Anda di browser, jalankan { $solstone_link_open }.
 
-journal.cli.sol.link.serve.runtime.unavailable = Runtime link native tidak tersedia. Instal ulang { $solstone_core } lalu coba lagi.
+journal.cli.sol.link.serve.runtime.unavailable = Runtime tautan native tidak tersedia. Instal ulang { $solstone_core } lalu coba lagi.
 
 journal.cli.sol.link.serve.unavailable = Titik integrasi penyajian tautan tidak tersedia.{ $line_break }
 
 journal.cli.sol.link.serve.usage.error = usage: { $solstone_link_serve_h_label_la }{ $line_break }{ $relay_url_relay_url_direct_rel }{ $line_break }{ $solstone_link_serve }: kesalahan: { $error }{ $line_break }
 
-journal.cli.sol.link.serve.warning = peringatan: penggunaan pengembangan hanya pada sistem tepercaya.{ $line_break }jembatan ini memberi pemanggil lokal otoritas { $api } jurnal penuh milik pemilik yang dipasangkan.{ $line_break }jalankan hanya di tempat Anda memercayai semua perangkat lunak yang berjalan di sistem ini.
+journal.cli.sol.link.serve.warning = peringatan: hanya untuk pengembangan pada sistem tepercaya.{ $line_break }jembatan ini memberi pemanggil lokal otoritas { $api } jurnal penuh milik pemilik yang dipasangkan.{ $line_break }jalankan hanya di tempat Anda memercayai semua perangkat lunak yang berjalan di sistem ini.
 
 journal.cli.sol.link.sighting.certainty = { $line_break }{ $line_break }ini kurang pasti dibandingkan koneksi langsung.
 
@@ -2539,7 +2539,7 @@ journal.cli.sol.link.status.access.private = Akses: hanya akun Anda, di { $endpo
 
 journal.cli.sol.link.status.error = { $solstone_link_status }: kesalahan: { $error }{ $line_break }
 
-journal.cli.sol.link.status.help = usage: { $solstone_link_status_h_label_l }{ $line_break }{ $line_break }Tampilkan status tautan dan versi jurnal jarak jauh yang terdeteksi.{ $line_break }{ $line_break }opsi:{ $line_break }{ $h_help }{ $space_5 }tampilkan pesan bantuan ini lalu keluar{ $line_break }{ $label_label }{ $space_2 }Label bundel tautan (default untuk satu-satunya tautan yang dipasangkan){ $line_break }
+journal.cli.sol.link.status.help = usage: { $solstone_link_status_h_label_l }{ $line_break }{ $line_break }Tampilkan status tautan dan versi jurnal jarak jauh yang terdeteksi.{ $line_break }{ $line_break }opsi:{ $line_break }{ $h_help }{ $space_5 }tampilkan pesan bantuan ini lalu keluar{ $line_break }{ $label_label }{ $space_2 }Label bundel tautan (default: satu-satunya tautan yang dipasangkan){ $line_break }
 
 journal.cli.sol.link.status.label = Label: { $label }{ $line_break }
 
@@ -2571,7 +2571,7 @@ journal.cli.sol.link.transport.http = Respons jurnal melalui tautan tidak dapat 
 
 journal.cli.sol.link.transport.io = I/O transport tautan gagal saat menyajikan. Periksa apakah jurnal dapat dijangkau di { $lan_vpn } atau relai, lalu coba lagi.
 
-journal.cli.sol.link.transport.json = Relai atau bridge { $json } tidak dapat diurai. Periksa { $url } relai lalu coba lagi.
+journal.cli.sol.link.transport.json = { $json } relai atau jembatan tidak dapat diurai. Periksa { $url } relai lalu coba lagi.
 
 journal.cli.sol.link.transport.no.endpoint = Tidak ada endpoint jurnal yang tersedia. Jalankan ulang { $solstone_link_join } atau berikan { $relay_url } kecuali sengaja menggunakan { $direct }.
 
@@ -2635,11 +2635,11 @@ journal.cli.sol.root.inspect = resolusi root proyek { $solstone_name } native ga
 
 journal.cli.sol.root.package = resolusi root proyek { $solstone_name } native gagal: tidak dapat menemukan checkout Git kode sumber atau paket { $solstone_name } yang terinstal dari { $path }
 
-journal.cli.sol.skills.agent.invalid = { $skill_command }: kesalahan: { $agent_flag } tidak didukung { $agent }
+journal.cli.sol.skills.agent.invalid = { $skill_command }: kesalahan: { $agent_flag } { $agent } tidak didukung
 
 journal.cli.sol.skills.agent.required = { $skill_command }: kesalahan: { $agent_flag } memerlukan nilai
 
-journal.cli.sol.skills.argument.invalid = { $skill_command }: kesalahan: argumen tidak dikenal { $argument }
+journal.cli.sol.skills.argument.invalid = { $skill_command }: kesalahan: argumen { $argument } tidak dikenal
 
 journal.cli.sol.skills.bundle.linked = bundel skill berisi entri tertaut atau khusus
 
@@ -2769,7 +2769,7 @@ journal.cli.sol.skills.status.header = agen       skill                status
 
 journal.cli.sol.skills.status.installed = { $agent } { $skill } terinstal
 
-journal.cli.sol.skills.subcommand.invalid = { $skill_command }: kesalahan: subperintah tidak dikenal { $command_name }
+journal.cli.sol.skills.subcommand.invalid = { $skill_command }: kesalahan: subperintah { $command_name } tidak dikenal
 
 journal.cli.sol.skills.subcommand.missing = { $skill_command }: kesalahan: subperintah tidak ada
 
@@ -2815,25 +2815,25 @@ journal.cli.sol.speakers.attribute.segment.unmatched = Tidak cocok: { $count }
 
 journal.cli.sol.speakers.attribute.segment.wrote = { $line_break }Ditulis: { $path }
 
-journal.cli.sol.speakers.backfill.completed.count = Jumlah selesai:{ $spacing_11 }{ $count }
+journal.cli.sol.speakers.backfill.completed.count = Jumlah selesai:       { $spacing_11 }{ $count }
 
 journal.cli.sol.speakers.backfill.elapsed.s = Waktu berlalu:{ $spacing_19 }{ $elapsed } dtk
 
-journal.cli.sol.speakers.backfill.error.count = Jumlah kesalahan:{ $spacing_15 }{ $count }
+journal.cli.sol.speakers.backfill.error.count = Jumlah kesalahan: { $spacing_15 }{ $count }
 
 journal.cli.sol.speakers.backfill.errors.and.more = { $spacing_2 }... dan { $count } lagi
 
-journal.cli.sol.speakers.backfill.failure.detail = Detail kegagalan:{ $spacing_12 }{ $detail }
+journal.cli.sol.speakers.backfill.failure.detail = Detail kegagalan:    { $spacing_12 }{ $detail }
 
-journal.cli.sol.speakers.backfill.failure.stage = Tahap kegagalan:{ $spacing_13 }{ $stage }
+journal.cli.sol.speakers.backfill.failure.stage = Tahap kegagalan:    { $spacing_13 }{ $stage }
 
 journal.cli.sol.speakers.backfill.last.seen.entities.seen = Entitas terlihat:{ $spacing_12 }{ $count }
 
 journal.cli.sol.speakers.backfill.last.seen.pending.by.entity = { $line_break }Menunggu per entitas:
 
-journal.cli.sol.speakers.backfill.last.seen.rows.pending = Baris menunggu:{ $spacing_13 }{ $count }
+journal.cli.sol.speakers.backfill.last.seen.rows.pending = Baris menunggu: { $spacing_13 }{ $count }
 
-journal.cli.sol.speakers.backfill.last.seen.rows.written = Baris ditulis:{ $spacing_13 }{ $count }
+journal.cli.sol.speakers.backfill.last.seen.rows.written = Baris ditulis:  { $spacing_13 }{ $count }
 
 journal.cli.sol.speakers.backfill.last.seen.speaker.label.files.read = File label pembicara dibaca: { $count }
 
@@ -2841,21 +2841,21 @@ journal.cli.sol.speakers.backfill.last.seen.voiceprint.rows.scanned = Baris sidi
 
 journal.cli.sol.speakers.backfill.note.backfill.operation.has.immutable = Catatan: operasi pemrosesan yang tertinggal { $id } memiliki flag yang tidak dapat diubah.{ $line_break }Untuk melanjutkan dengan pengaturan yang kompatibel, coba:{ $line_break }{ $spacing_2 }{ $command } { $option_operation_id } { $id } { $option_commit }{ $line_break }
 
-journal.cli.sol.speakers.backfill.operation.id = ID operasi:{ $spacing_14 }{ $op_id }
+journal.cli.sol.speakers.backfill.operation.id = ID operasi:        { $spacing_14 }{ $op_id }
 
-journal.cli.sol.speakers.backfill.pending.count = Jumlah menunggu:{ $spacing_13 }{ $count }
+journal.cli.sol.speakers.backfill.pending.count = Jumlah menunggu:    { $spacing_13 }{ $count }
 
-journal.cli.sol.speakers.backfill.protected.skipped = Dilindungi (dilewati):{ $spacing_7 }{ $count }
+journal.cli.sol.speakers.backfill.protected.skipped = Dilindungi (dilewati):    { $spacing_7 }{ $count }
 
-journal.cli.sol.speakers.backfill.selected.for.backfill = Dipilih untuk pemrosesan yang tertinggal:{ $spacing_5 }{ $count }
+journal.cli.sol.speakers.backfill.selected.for.backfill = Dipilih (yang tertinggal):  { $spacing_5 }{ $count }
 
 journal.cli.sol.speakers.backfill.starting.speaker.attribution.backfill = Memulai pemrosesan yang tertinggal untuk atribusi pembicara...
 
-journal.cli.sol.speakers.backfill.status = Status:{ $spacing_20 }{ $status }
+journal.cli.sol.speakers.backfill.status = Status:      { $spacing_20 }{ $status }
 
-journal.cli.sol.speakers.backfill.total.planned.count = Total direncanakan:{ $spacing_7 }{ $count }
+journal.cli.sol.speakers.backfill.total.planned.count = Total direncanakan:       { $spacing_7 }{ $count }
 
-journal.cli.sol.speakers.backfill.total.segments.scanned = Total segmen dipindai:{ $spacing_4 }{ $count }
+journal.cli.sol.speakers.backfill.total.segments.scanned = Total segmen dipindai:       { $spacing_4 }{ $count }
 
 journal.cli.sol.speakers.bootstrap.bootstrapping.voiceprints.from.single.speaker = Melakukan bootstrap sidik suara dari segmen satu pembicara...
 
@@ -2993,7 +2993,7 @@ journal.cli.sol.speakers.rebuild.owner.guidance = Panduan: { $step }
 
 journal.cli.sol.speakers.rebuild.owner.next.step = Langkah berikutnya: { $next_step }
 
-journal.cli.sol.speakers.rebuild.owner.override.applied.true = Timpa diterapkan: true
+journal.cli.sol.speakers.rebuild.owner.override.applied.true = Opsi timpa diterapkan: true
 
 journal.cli.sol.speakers.rebuild.owner.owner.centroid.rebuild.did.not = Pembangunan ulang sentroid pemilik tidak menulis apa pun.
 
@@ -3005,13 +3005,13 @@ journal.cli.sol.speakers.reject.owner.error.version.is.required = Kesalahan: { $
 
 journal.cli.sol.speakers.repair.check.status.advice.to.check.status.solstone.call = { $line_break }Untuk memeriksa status:{ $line_break }{ $spacing_2 }{ $command } { $operation_id }{ $line_break }
 
-journal.cli.sol.speakers.repair.dry.run.complete = Selesai:{ $spacing_2 }{ $complete }
+journal.cli.sol.speakers.repair.dry.run.complete = Selesai:  { $spacing_2 }{ $complete }
 
 journal.cli.sol.speakers.repair.dry.run.entities.with.voiceprints.to.remove = { $line_break }Entitas dengan sidik suara yang akan dikeluarkan: { $entities }
 
 journal.cli.sol.speakers.repair.dry.run.gaps.detected = { $line_break }Bagian yang kosong terdeteksi ({ $gaps }):
 
-journal.cli.sol.speakers.repair.dry.run.mode.dry.run = Mode:{ $spacing_6 }simulasi
+journal.cli.sol.speakers.repair.dry.run.mode.dry.run = Mode: { $spacing_6 }simulasi
 
 journal.cli.sol.speakers.repair.dry.run.rows = { $quantity ->
    *[other] { $spacing_2 }- { $id } ({ $rows } baris)
@@ -3030,7 +3030,7 @@ journal.cli.sol.speakers.repair.status.clean = Bersih:{ $spacing_5 }{ $clean }
 journal.cli.sol.speakers.repair.status.last.failure = Kegagalan terakhir: { $stage } ({ $code })
 
 journal.cli.sol.speakers.repair.status.left.older.transcript = { $quantity ->
-   *[other] Dibiarkan apa adanya: { $count } segmen tempat jawaban Anda tentang siapa yang berbicara berasal dari transkrip sebelumnya
+   *[other] Dibiarkan apa adanya: { $count } segmen yang di dalamnya jawaban Anda tentang siapa yang berbicara berasal dari transkrip sebelumnya
 }
 
 journal.cli.sol.speakers.repair.status.left.recording.unusable = { $quantity ->
@@ -3045,11 +3045,11 @@ journal.cli.sol.speakers.repair.status.left.samples.unusable = { $quantity ->
 
 journal.cli.sol.speakers.repair.status.segments.repaired = Segmen diperbaiki: { $count }
 
-journal.cli.sol.speakers.repair.status.status = Status:{ $spacing_4 }{ $status }
+journal.cli.sol.speakers.repair.status.status = Status: { $spacing_4 }{ $status }
 
 journal.cli.sol.speakers.repair.stopped.advice.to.resume.solstone.call.speakers = { $line_break }Untuk melanjutkan:{ $line_break }{ $spacing_2 }{ $command } { $operation_id }{ $line_break }
 
-journal.cli.sol.speakers.report.only = HANYA LAPORAN — teruskan { $option_commit } untuk menyimpan.{ $line_break }
+journal.cli.sol.speakers.report.only = HANYA LAPORAN — sertakan { $option_commit } untuk menyimpan.{ $line_break }
 
 journal.cli.sol.speakers.resolve.names.ambiguous = { $line_break }Ambigu ({ $count }):
 
@@ -3081,7 +3081,7 @@ journal.cli.sol.speakers.tag.owner.owner.sentence.already.tagged = Kalimat pemil
 
 journal.cli.sol.speakers.tag.owner.tagged.owner.sentence = Kalimat pemilik ditandai: { $day }/{ $stream_layout }/{ $stream }/{ $segment } #{ $sentence_id }
 
-journal.cli.sol.speakers.tag.owner.voice.saved.updating = suara Anda sudah disimpan. jurnal Anda sedang memberi label ulang percakapan sebelumnya di semua bulan saat ini.
+journal.cli.sol.speakers.tag.owner.voice.saved.updating = suara Anda sudah disimpan. jurnal Anda saat ini sedang memberi label ulang percakapan sebelumnya dari semua bulan.
 
 journal.cli.sol.speakers.tag.owner.voice.saved.waiting = suara Anda sudah disimpan. percakapan sebelumnya akan diperbarui dalam satu hari.
 
@@ -3099,7 +3099,7 @@ journal.cli.sol.speakers.wipe.files.b = { $quantity ->
 
 journal.cli.sol.speakers.wipe.in.the.trash = di tong sampah
 
-journal.cli.sol.speakers.wipe.in.the.trash.erases = di tong sampah; dihapus permanen { $day }
+journal.cli.sol.speakers.wipe.in.the.trash.erases = di tong sampah; akan dihapus permanen { $day }
 
 journal.cli.sol.speakers.wipe.total.files.b = { $quantity ->
    *[other] total{ $spacing_14 }: { $files } file ({ $bytes } B)
@@ -3117,7 +3117,7 @@ journal.cli.sol.update.argument.lane.missing = { $lane_flag } memerlukan nilai
 
 journal.cli.sol.update.argument.lane.utf8 = { $lane_flag } harus berupa { $encoding } yang valid
 
-journal.cli.sol.update.argument.lane.value = opsi rilis tidak valid '{ $lane }'; pilih { $lane_values }
+journal.cli.sol.update.argument.lane.value = opsi rilis '{ $lane }' tidak valid; pilih { $lane_values }
 
 journal.cli.sol.update.argument.mode.conflict = pilih salah satu dari { $check_flag }, { $hold_flag }, { $unhold_flag }, atau { $rollback_flag }
 
@@ -3127,11 +3127,11 @@ journal.cli.sol.update.argument.utf8 = argumen harus berupa { $encoding } yang v
 
 journal.cli.sol.update.argument.version.conflict = { $version_flag } tidak dapat digabungkan dengan { $check_flag }, { $hold_flag }, atau { $unhold_flag }
 
-journal.cli.sol.update.argument.version.format = format versi tidak valid '{ $version }'; harus berupa { $version_format } atau { $revision_format }
+journal.cli.sol.update.argument.version.format = format versi '{ $version }' tidak valid; harus berupa { $version_format } atau { $revision_format }
 
 journal.cli.sol.update.argument.version.missing = { $version_flag } memerlukan nilai
 
-journal.cli.sol.update.argument.version.numeric = format versi tidak valid '{ $version }'; komponen harus berupa angka
+journal.cli.sol.update.argument.version.numeric = format versi '{ $version }' tidak valid; komponen harus berupa angka
 
 journal.cli.sol.update.argument.version.revision = revisi platform tidak valid dalam '{ $version }'; revisi harus berupa digit angka
 
@@ -3314,7 +3314,7 @@ journal.cli.sol.update.catalogue.key = kunci rilis dalam build ini tidak dapat d
 
 journal.cli.sol.update.catalogue.lane = opsi rilis tidak dikenal: { $lane }
 
-journal.cli.sol.update.catalogue.latest = penanda rilis terbaru format salah.
+journal.cli.sol.update.catalogue.latest = penanda rilis terbaru berformat salah.
 
 journal.cli.sol.update.catalogue.pin = katalog rilis menyebutkan kunci rilis yang berbeda.
 
@@ -3358,13 +3358,13 @@ journal.cli.sol.update.receipt.key.duplicate = kunci duplikat { $key }
 
 journal.cli.sol.update.receipt.key.outside = kunci di luar bagian
 
-journal.cli.sol.update.receipt.line.invalid = baris format salah: { $line }
+journal.cli.sol.update.receipt.line.invalid = baris berformat salah: { $line }
 
 journal.cli.sol.update.receipt.line.pair = bukan key=value
 
 journal.cli.sol.update.receipt.native.file = { $receipt_file } native bukan file biasa
 
-journal.cli.sol.update.receipt.native.malformed = { $receipt_file } native format salah: { $detail }
+journal.cli.sol.update.receipt.native.malformed = { $receipt_file } native berformat salah: { $detail }
 
 journal.cli.sol.update.receipt.native.route = rute bukti native harus berupa tree
 
@@ -3374,7 +3374,7 @@ journal.cli.sol.update.receipt.native.version = versi terinstal tidak cocok deng
 
 journal.cli.sol.update.receipt.package.file = { $config_file } paket bukan file biasa
 
-journal.cli.sol.update.receipt.package.malformed = { $config_file } paket format salah: { $detail }
+journal.cli.sol.update.receipt.package.malformed = { $config_file } paket berformat salah: { $detail }
 
 journal.cli.sol.update.receipt.section.duplicate = bagian duplikat [{ $section }]
 
@@ -3384,11 +3384,11 @@ journal.cli.sol.update.receipt.section.unclosed = header bagian belum ditutup
 
 journal.cli.sol.update.receipt.section.unknown = bagian tidak dikenali di { $config_file }: { $section }
 
-journal.cli.sol.update.receipt.unrecorded = jurnal ini diinstal dari paket tanpa penginstal { $brand }, jadi { $update_command } belum dapat memperbaruinya. jalankan { $install_command } sekali. perintah itu memeriksa file yang terinstal terhadap rilis yang ditandatangani, dan { $update_command } akan memperbaruinya setelah itu.
+journal.cli.sol.update.receipt.unrecorded = jurnal ini diinstal dari paket tanpa penginstal { $brand }, jadi { $update_command } belum dapat memperbaruinya. jalankan { $install_command } sekali. perintah itu mencocokkan file yang terinstal dengan rilis yang ditandatangani, dan { $update_command } akan memperbaruinya setelah itu.
 
 journal.cli.sol.update.receipt.user.file = { $config_file } tingkat pengguna bukan file biasa
 
-journal.cli.sol.update.receipt.user.malformed = { $config_file } tingkat pengguna format salah: { $detail }
+journal.cli.sol.update.receipt.user.malformed = { $config_file } tingkat pengguna berformat salah: { $detail }
 
 journal.cli.sol.update.report.available = pembaruan tersedia.
 
@@ -3450,7 +3450,7 @@ journal.cli.sol.update.rollback.link = tautan versi saat ini tidak ada atau tida
 
 journal.cli.sol.update.rollback.metadata = metadata rilis terinstal tidak dapat dibaca
 
-journal.cli.sol.update.rollback.no.older = tidak ada build lama yang memenuhi syarat dipertahankan. pilih versi platform dengan { $version_flag }, atau instal ulang rilis saat ini.
+journal.cli.sol.update.rollback.no.older = tidak ada build lama yang memenuhi syarat yang dipertahankan. pilih versi platform dengan { $version_flag }, atau instal ulang rilis saat ini.
 
 journal.cli.sol.update.rollback.policy = rilis saat ini tidak memiliki kebijakan retensi yang didukung
 
@@ -3534,7 +3534,7 @@ journal.cli.top.header.task = Tugas
 
 journal.cli.top.header.uptime = Waktu Aktif
 
-journal.cli.top.malformed.events = peristiwa format salah: { $count } ({ $reason })
+journal.cli.top.malformed.events = peristiwa berformat salah: { $count } ({ $reason })
 
 journal.cli.top.observe.describe = deskripsi
 
