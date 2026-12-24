@@ -5220,5 +5220,15 @@ module.exports = async function importContractCases(crateDir) {
     assert.strictEqual(writes(), 1);
   });
 
+  await test('nothing of an added ZIP is kept in the browser, also when it did not go', async () => {
+    const add = await adding();
+    add.p.holds.push(isPiece);
+    await add.pick(zipBytes());
+    await lockedOver(add, isPiece, { over: true });
+    await add.pass();
+    assert.strictEqual(add.error(), unsettled(add.p, 'not_sent'));
+    assert.deepStrictEqual([...add.localStore.keys()].filter((key) => key.includes('resumableUpload')), []);
+  });
+
   return cases;
 };
