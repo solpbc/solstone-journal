@@ -40,6 +40,15 @@
     }
   }
 
+  function openMenu(wrapper) {
+    const btn = wrapper.querySelector('.week-menu-btn');
+    const dropdown = wrapper.querySelector('.week-menu-dropdown');
+    btn.setAttribute('aria-expanded', 'true');
+    dropdown.hidden = false;
+    dropdown.style.display = 'block';
+    activeMenu = { btn, dropdown, wrapper };
+  }
+
   function onDocumentClick(e) {
     if (activeMenu && !activeMenu.wrapper.contains(e.target)) {
       closeOpenMenu();
@@ -316,12 +325,7 @@
         e.stopPropagation();
         const isOpen = btn.getAttribute('aria-expanded') === 'true';
         closeOpenMenu();
-        if (!isOpen) {
-          btn.setAttribute('aria-expanded', 'true');
-          dropdown.hidden = false;
-          dropdown.style.display = 'block';
-          activeMenu = { btn, dropdown, wrapper };
-        }
+        if (!isOpen) openMenu(wrapper);
       });
     });
 
@@ -357,6 +361,10 @@
     if (host) weekPage(host, container, model.day, { model, opts });
     else drawWeek(container, model, opts);
   }
+
+  // What can be read in a week, and how far down the window it is read.
+  const PLACES = '.week-header, [data-memory-key], .week-day-head, .week-day-exp, details[open] .week-day-activity-link';
+  const READING_LINE = 0.3;
 
   // One week on the page: what it shows, and what became of each change made
   // to it here. `given` is a week another surface has read and keeps current.
@@ -396,7 +404,8 @@
       });
     }
 
-    function draw(next) {
+    // `pressed` is the line this drawing answers a change of.
+    function draw(next, pressed) {
       const active = document.activeElement;
       const within = Boolean(active) && container.contains(active);
       const line = within ? active.closest('[data-memory-key]')?.getAttribute('data-memory-key') : null;
@@ -404,18 +413,24 @@
       const openDays = Array.from(container.querySelectorAll('details[open]')).map(function (days) {
         return days.closest('[data-week-day-entry]')?.getAttribute('data-week-day-entry');
       });
+      const menu = activeMenu && container.contains(activeMenu.wrapper)
+        ? activeMenu.wrapper.closest('[data-memory-key]')?.getAttribute('data-memory-key') : null;
       closeOpenMenu();
       model = next;
       drawings += 1;
-      drawWeek(container, model, given?.opts, change);
-      notes.forEach(function (note, key) {
-        if (rowForKey(model, key)?.left_out === note.out) notes.delete(key);
-      });
-      mark();
-      container.querySelectorAll('[data-week-day-entry]').forEach(function (day) {
-        const days = day.querySelector('details');
-        if (days && openDays.includes(day.getAttribute('data-week-day-entry'))) days.setAttribute('open', '');
-      });
+      still(function () {
+        drawWeek(container, model, given?.opts, change);
+        notes.forEach(function (note, key) {
+          if (rowForKey(model, key)?.left_out === note.out) notes.delete(key);
+        });
+        mark();
+        container.querySelectorAll('[data-week-day-entry]').forEach(function (day) {
+          const days = day.querySelector('details');
+          if (days && openDays.includes(day.getAttribute('data-week-day-entry'))) days.setAttribute('open', '');
+        });
+      }, pressed);
+      const wrapper = menu && rowOf(menu)?.querySelector('.week-menu-wrapper');
+      if (wrapper) openMenu(wrapper);
       if (!within) return;
       const same = href
         ? Array.from(container.querySelectorAll('a')).find(function (link) { return link.getAttribute('href') === href; })
@@ -463,7 +478,7 @@
       try {
         const next = await ctx.read(url, { fresh: true });
         if (ctx.disposed || from !== drawings || activeMenu || waiting.size) return;
-        above(() => container.querySelector('.surface-state-refresh-error')?.remove());
+        still(() => container.querySelector('.surface-state-refresh-error')?.remove());
         if (JSON.stringify(next) !== JSON.stringify(model)) draw(next);
       } catch (error) {
         if (ctx.disposed || from !== drawings || window.readOutcome(error) === 'transient') return;
@@ -471,21 +486,47 @@
         note.className = 'surface-state-refresh-error';
         note.innerHTML = failure(error);
         note.querySelector('.surface-state-retry')?.addEventListener('click', readAgain);
-        above(() => {
+        still(() => {
           container.querySelector('.surface-state-refresh-error')?.remove();
           container.prepend(note);
         });
       }
     }
 
-    // Changes what is above the week. Not every browser keeps what is being
-    // read where it is by itself.
-    function above(change) {
-      const week = container.lastElementChild;
-      const top = week?.getBoundingClientRect().top;
+    // Where each part of the week stands, by a name it keeps when it is drawn
+    // again. Two with one name name neither.
+    function places() {
+      const found = new Map();
+      container.querySelectorAll(PLACES).forEach(function (el) {
+        const { top, bottom } = el.getBoundingClientRect();
+        if (bottom <= top) return;
+        const name = [
+          el.closest('[data-week-day-entry]')?.getAttribute('data-week-day-entry'),
+          el.getAttribute('data-memory-key') ?? el.getAttribute('href') ?? el.className
+        ].join(' ');
+        found.set(name, found.has(name) ? null : { name, top, bottom });
+      });
+      return found;
+    }
+
+    // Changes the week or what is above it, and leaves what is being read where
+    // it is: the line just pressed while it is in view, or else what stands at
+    // the reading line. If that has gone, the nearest above it that is still
+    // there stands in. It is measured right before and right after, so the
+    // reader's own scroll until then counts, and so does what the browser has
+    // already put back by itself. At the very top nothing moves.
+    function still(change, pressed) {
+      const before = window.scrollY > 0 ? Array.from(places().values()).filter(Boolean) : [];
       change();
-      const moved = week?.isConnected ? week.getBoundingClientRect().top - top : 0;
-      if (moved && window.scrollY > 0) window.scrollBy(0, moved);
+      if (!before.length) return;
+      const line = window.innerHeight * READING_LINE;
+      const off = (place) => Math.max(place.top - line, line - place.bottom, 0);
+      const read = before.find((place) => place.name === ' ' + pressed && place.top >= 0 && place.top < window.innerHeight)
+        || before.reduce((nearest, place) => (off(place) < off(nearest) ? place : nearest));
+      const after = places();
+      const held = before.slice(0, before.indexOf(read) + 1).reverse().find((place) => after.get(place.name));
+      const moved = held ? after.get(held.name).top - held.top : 0;
+      if (Math.abs(moved) >= 1) window.scrollBy({ top: moved, left: 0, behavior: 'instant' });
     }
 
     // The journal can save a change and still answer with an error, or not at
@@ -508,7 +549,7 @@
         const active = document.activeElement;
         const stayed = !active || active === document.body || Boolean(rowOf(key)?.contains(active));
         if (result.state === 'saved') {
-          draw(await latest(result.value || seen, key, out, sent));
+          draw(await latest(result.value || seen, key, out, sent), key);
         } else {
           const text = result.state === 'refused'
             ? window.JournalI18n.render(out ? 'journal.window.home.week.leave.out.apply.failed' : 'journal.window.home.week.leave.out.undo.failed')

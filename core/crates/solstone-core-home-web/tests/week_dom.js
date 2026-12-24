@@ -420,6 +420,11 @@ class Element {
     return matchesSelector(this, selector);
   }
 
+  // Only a page that is laid out has places (laidOut).
+  getBoundingClientRect() {
+    return this.ownerDocument.place?.(this) ?? { top: 0, bottom: 0 };
+  }
+
   closest(selector) {
     let current = this;
     while (current) {
@@ -757,6 +762,55 @@ const failed = (status, more) => Object.assign(new Error(`HTTP ${status}`), { st
 const silent = () => Object.assign(new Error('no answer'), { outcome: 'transient' });
 const NOTHING_CHANGED = 'journal.window.home.week.leave.out.apply.failed';
 
+// A week long enough to scroll, on a page where a character is a pixel high and
+// a menu lies over it. It opens on its third day, whose top is at the reading line.
+const READ = '[data-week-day-entry="20260310"]';
+async function laidOut() {
+  const words = (name, times) => `${name} `.repeat(times);
+  const saved = Object.assign(JSON.parse(JSON.stringify(primaryModel)), {
+    rows: [0, 1, 2].map((n) => ({ key: `row-${n}`, day_label: `day ${n}`, text: words(`memory ${n}`, 30), menu_href: `/app/${n}`, left_out: false })),
+    week_days: [0, 1, 2, 3].map((n) => ({
+      day: String(20260308 + n), day_label: `day ${n}`, activities_href: `/app/activities/${n}`,
+      experiences: [0, 1].map((k) => ({ href: `/app/experiences/${n}-${k}`, title: `experience ${n}-${k}`, summary: words(`about ${n}-${k}`, 25) })),
+      activities: [0, 1].map((k) => ({ href: `/app/activities/${n}-${k}`, title: words(`activity ${n}-${k}`, 4) }))
+    })),
+    end_line: words('the end', 200)
+  });
+  const page = await openWeek({ saved });
+  const { win, doc, surface } = page;
+  const lay = (el) => {
+    let y = 0;
+    let box = { top: 0, bottom: 0 };
+    const walk = (node, shut) => {
+      const top = y;
+      if (node.nodeType === 3) y += node.textContent.length;
+      else if (!node.classList.contains('week-menu-dropdown') && !(shut && node.tagName !== 'SUMMARY')) node.children.forEach((child) => walk(child, node.tagName === 'DETAILS' && !node.open));
+      if (node === el && y > top) box = { top: top - win.scrollY, bottom: y - win.scrollY };
+    };
+    walk(doc.body, false);
+    return box;
+  };
+  Object.assign(win, { innerHeight: 800, scrollY: 0, scrollBy({ top }) { page.moves += 1; win.scrollY += top; } });
+  let drawn = surface.children[0];
+  let stood = null;
+  doc.place = (el) => {
+    if (page.holdsByItself && surface.children[0] !== drawn) {
+      drawn = surface.children[0];
+      win.scrollY += lay(surface.querySelector(READ)).top - stood;
+    }
+    const box = lay(el);
+    if (el === surface.querySelector(`${READ} .week-day-head`)) stood = box.top;
+    return box;
+  };
+  Object.assign(page, {
+    moves: 0,
+    top: (selector) => surface.querySelector(selector).getBoundingClientRect().top,
+    changed(change) { const next = JSON.parse(JSON.stringify(page.saved)); change(next); return next; }
+  });
+  win.scrollY = page.top(READ) - 240;
+  return page;
+}
+
 const weekCases = {
   async 'a line is left out, and brought back, and focus goes with it'() {
     const page = await openWeek();
@@ -915,19 +969,111 @@ const weekCases = {
     for (const key of [KEY, other]) assert.ok(page.surface.querySelector(`[data-memory-key="${key}"]`).classList.contains('week-row--left-out'), key);
   },
   async 'a failure said over the week, and taken away again, does not move what is being read'() {
-    const page = await openWeek();
-    // A browser that doesn't hold the page itself, where the failure is 40 high.
-    const said = () => page.surface.querySelectorAll('.surface-state-refresh-error').length;
-    page.win.scrollY = 600;
-    page.win.scrollBy = (_x, y) => { page.win.scrollY += y; };
-    const week = { isConnected: true, getBoundingClientRect: () => ({ top: 40 * said() - page.win.scrollY }) };
-    Object.defineProperty(page.surface, 'lastElementChild', { get: () => week });
+    const page = await laidOut();
     page.answer = () => { throw failed(500); };
     await page.back();
-    assert.deepStrictEqual([said(), page.win.scrollY], [1, 640]);
+    assert.strictEqual(page.surface.querySelectorAll('.surface-state-refresh-error').length, 1, 'control: it is said');
+    assert.deepStrictEqual([page.top(READ), page.moves], [240, 1]);
     page.answer = null;
     await page.back();
-    assert.deepStrictEqual([said(), page.win.scrollY], [0, 600]);
+    assert.ok(!page.surface.querySelector('.surface-state-refresh-error'), 'control: and gone');
+    assert.deepStrictEqual([page.top(READ), page.moves], [240, 2]);
+  },
+  async 'what is being read stays where it is when the week is drawn again on a return'() {
+    const longer = (week) => { week.rows[0].text = 'more words above '.repeat(20); };
+    const another = (week) => { week.week_days[0].experiences.unshift({ href: '/app/experiences/new', title: 'one more', summary: 'and what it was '.repeat(9) }); };
+    const day = (week) => week.week_days[2];
+    const changes = {
+      'added above': [(week) => { longer(week); another(week); }],
+      'removed above': [(week) => { week.rows[0].text = 'short'; week.rows.splice(1, 1); week.week_days[0].experiences.pop(); }],
+      'the day itself changed': [(week) => { longer(week); day(week).experiences[0].summary = 'other words '.repeat(30); day(week).day_label = 'a day'; }],
+      'the day itself gone': [(week) => { longer(week); week.week_days.splice(2, 1); }, '.week-day-exp[href="/app/experiences/1-1"]'],
+      'only something below changed': [(week) => { week.week_days[3].experiences.pop(); }, READ, 0],
+    };
+    for (const [name, [change, held = READ, moves = 1]] of Object.entries(changes)) {
+      const page = await laidOut();
+      const top = page.top(held);
+      const old = page.surface.querySelector(held);
+      page.saved = page.changed(change);
+      await page.back();
+      assert.notStrictEqual(page.surface.querySelector(held), old, `control: ${name}, drawn again`);
+      assert.deepStrictEqual([page.top(held), page.moves], [top, moves], name);
+    }
+
+    let page = await laidOut();
+    page.win.scrollY = 0;
+    page.saved = page.changed((week) => { week.prev_href = '/app/home/week/20260301'; week.prev_label = 'the week before '.repeat(9); });
+    await page.back();
+    assert.deepStrictEqual([page.win.scrollY, page.moves], [0, 0], 'nothing moves at the very top');
+
+    // Scrolled while the week was being read again: where they are now counts.
+    page = await laidOut();
+    let reply;
+    page.answer = () => new Promise((resolve) => { reply = () => resolve(page.saved); });
+    page.saved = page.changed(longer);
+    await page.back();
+    page.win.scrollY += 700;
+    const last = '[data-week-day-entry="20260311"]';
+    const now = page.top(last);
+    reply();
+    await settleMicrotasks();
+    assert.deepStrictEqual([page.top(last), page.moves], [now, 1], 'the reader scrolled meanwhile');
+
+    page = await laidOut();
+    page.holdsByItself = true;
+    page.saved = page.changed(longer);
+    await page.back();
+    assert.deepStrictEqual([page.top(READ), page.moves], [240, 0], 'a browser that has put it back by itself');
+
+    // Inside a day whose activities are open, with focus on one of them.
+    page = await laidOut();
+    page.surface.querySelectorAll('details').forEach((days) => days.setAttribute('open', ''));
+    const link = '.week-day-activity-link[href="/app/activities/2-1"]';
+    page.surface.querySelector(link).focus();
+    page.win.scrollY += page.top(link) - 240;
+    page.saved = page.changed((week) => {
+      longer(week);
+      day(week).activities.unshift({ href: '/app/activities/before', title: 'one more '.repeat(9) });
+      day(week).activities.push({ href: '/app/activities/after', title: 'and another '.repeat(9) });
+    });
+    await page.back();
+    assert.deepStrictEqual([page.top(link), page.moves], [240, 1], 'open activities');
+    assert.strictEqual(page.surface.querySelectorAll('details[open]').length, 4, 'and they stay open');
+    assert.strictEqual(page.doc.activeElement, page.surface.querySelector(link), 'and focus stays');
+  },
+  async 'a line left out, or brought back, stays where it was pressed, and an open menu stays open'() {
+    const row = '[data-memory-key="row-1"]';
+    const answering = (page) => {
+      page.answer = ({ post, body }) => {
+        if (post) page.saved = page.changed((week) => { week.rows[0].text += 'more words above '.repeat(5); week.rows[1].left_out = !body.undo; });
+        return page.saved;
+      };
+    };
+    let page = await laidOut();
+    answering(page);
+    page.win.scrollY += page.top(row) - 60;
+    for (const [press, out] of [[`${row} .week-leave-out-btn`, true], [`${row} .week-undo-btn`, false]]) {
+      await page.press(press);
+      assert.strictEqual(page.surface.querySelector(row).classList.contains('week-row--left-out'), out, 'control: it is made');
+      assert.strictEqual(page.top(row), 60);
+      assert.ok(page.surface.querySelector(row).contains(page.doc.activeElement));
+    }
+    // Pressed, and scrolled away from before the answer.
+    page = await laidOut();
+    page.win.scrollY += page.top(row) - 60;
+    let reply;
+    page.answer = ({ post }) => {
+      if (post) page.saved = page.changed((week) => { week.rows[1].left_out = true; });
+      return post ? new Promise((resolve) => { reply = () => resolve(page.saved); }) : page.saved;
+    };
+    await page.press(`${row} .week-leave-out-btn`);
+    page.win.scrollY += page.top(READ) - 240;
+    await page.press('[data-memory-key="row-2"] .week-menu-btn');
+    reply();
+    await settleMicrotasks();
+    assert.ok(page.surface.querySelector(row).classList.contains('week-row--left-out'), 'control: it is made');
+    assert.strictEqual(page.top(READ), 240, 'what is being read by then');
+    assert.strictEqual(page.surface.querySelector('[data-memory-key="row-2"] .week-menu-btn').getAttribute('aria-expanded'), 'true');
   },
   async 'a week that did not open can be tried again, by hand or on a return'() {
     for (const how of ['press', 'back']) {
