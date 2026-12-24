@@ -2467,6 +2467,11 @@ module.exports = async function entitiesWritesCases(manifestDir) {
       await settle();
       assert.ok(toastText(p).startsWith('couldn\'t hide them'), toastText(p));
     }
+    const p = await open('/app/entities/?folder=ids', withIds(2));
+    p.link(false);
+    await TIDY['hiding many'].press(p);
+    await settle();
+    assert.deepStrictEqual([p.j.sent.length, toastText(p)], [0, 'couldn\'t hide them.']);
   });
 
   await test('connections stay when more of them can\'t be read, and are read again on return', async () => {
