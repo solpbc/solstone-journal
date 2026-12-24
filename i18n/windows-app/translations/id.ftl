@@ -12,7 +12,7 @@ journal.windows.brand = solstone
 
 journal.windows.browser.failed = browser Anda tidak terbuka.
 
-journal.windows.browser.line = jendela ini lanjut saat Anda selesai.
+journal.windows.browser.line = jendela ini akan lanjut ke langkah berikutnya setelah Anda selesai.
 
 journal.windows.browser.title = selesaikan penyiapan di browser
 
@@ -70,7 +70,7 @@ journal.windows.display.stopped = berhenti
 
 journal.windows.display.stopping = menghentikan…
 
-journal.windows.download.solstone = unduh aplikasi solstone untuk Windows
+journal.windows.download.solstone = unduh aplikasi solstone untuk windows
 
 journal.windows.downloads.progress = { $done } dari { $total }
 
