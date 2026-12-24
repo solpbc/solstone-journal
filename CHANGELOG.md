@@ -226,6 +226,8 @@ Format adapted from [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 - on the status page, "trash erase" is now "erasing expired trash", because it only erases what has waited its full time in the trash.
 - in Spanish and Italian, links to the status page now say it's a page.
 - in languages other than English, fewer of your journal's own labels and lines are still in English: where you were during an activity, what an agent asked for, the details under an error, and what a screen reader says after you pick a range of days in the calendar.
+- on the agents view, when an agent looks for a person or topic by name, its activity now shows the name it asked for. before, the name was left out.
+- when an agent that can see your places searched for one you'd been to very recently, it could get the place and still be told nothing matched, and the agents view said the same. now neither does when it gets a place.
 - in languages other than English, a date in the middle of a sentence now reads right, such as the day something in the trash will be erased. weekdays and months keep their capitals in German, and in Italian the word before "8 marzo" or "11 marzo" is shortened, as in "dall'8 marzo".
 - in the trash, what will be erased today or tomorrow now stands out in every language, not only in English.
 - on the export view, a copy you prepared on an earlier day now shows the day, not only the time.

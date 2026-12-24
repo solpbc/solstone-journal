@@ -33315,6 +33315,19 @@ fn mcp_search_person_pushdown_list_entities_query_and_whole_journal_aka() {
     );
 }
 
+/// The owner's log of this connection's calls, newest first.
+fn recorded_calls(root: &Path) -> Vec<crate::activity::ActivityEntry> {
+    crate::activity::read_activity(
+        root,
+        &crate::activity::ActivityQuery {
+            limit: 50,
+            ..Default::default()
+        },
+    )
+    .unwrap()
+    .entries
+}
+
 #[test]
 fn two_folders_with_one_facet_id_are_both_out_of_a_chosen_grant() {
     let journal = base_activity_journal();
@@ -33408,6 +33421,230 @@ fn two_folders_with_one_facet_id_are_both_out_of_a_chosen_grant() {
     declare_beta(FACET_A);
     grant(ReadScope::WholeJournal);
     assert_eq!((listed().0, listed().1), (both(), both()));
+}
+
+#[test]
+fn the_log_keeps_the_name_an_agent_listed_people_by() {
+    let journal = base_activity_journal();
+    let root = journal.path();
+    for (id, name) in [("ada", "Ada Ward"), ("ben", "Ben Ward"), ("cy", "Cy Hill")] {
+        write_entity_fixture(root, "alpha", id, id, name, Some("Person"), None, None);
+    }
+    solstone_core_indexer_store::scan::scan_journal(root, true).unwrap();
+    let asked = |arguments: Value| {
+        let answer = probe(&journal, "list_entities", arguments).unwrap();
+        let entry = recorded_calls(root).remove(0);
+        (answer, entry.request.unwrap().arguments, entry.outcome)
+    };
+    use crate::activity::RecordedOutcome::{Empty, Served};
+
+    let (first, request, outcome) = asked(json!({"query": "  Ward ", "limit": 1}));
+    assert_eq!(first["entities"][0]["name"], "Ada Ward");
+    assert_eq!((&request["query"], outcome), (&json!("Ward"), Served));
+
+    let cursor = first["next_cursor"].clone();
+    let (second, request, outcome) =
+        asked(json!({"query": "Ward", "limit": 1, "cursor": cursor.clone()}));
+    assert_eq!(second["entities"][0]["name"], "Ben Ward");
+    assert_eq!((&request["query"], outcome), (&json!("Ward"), Served));
+    assert_eq!(
+        request["cursor"],
+        crate::dispatch::reference_fingerprint(cursor.as_str().unwrap())
+    );
+
+    let (_, request, outcome) = asked(json!({"query": "Nobody"}));
+    assert_eq!((&request["query"], outcome), (&json!("Nobody"), Empty));
+
+    let (_, request, outcome) = asked(json!({}));
+    assert_eq!((request.get("query"), outcome), (None, Served));
+}
+
+#[test]
+fn places_an_answer_carries_count_before_their_day_is_indexed() {
+    use crate::activity::RecordedOutcome::{Empty, Served};
+    use solstone_core_location::places::{Place, PlaceStore};
+
+    let journal = base_activity_journal();
+    let root = journal.path();
+    write_activity_line(
+        root,
+        "alpha",
+        "20260307",
+        "act_notes",
+        "Reading notes",
+        100,
+        Some("work"),
+        Some(&["090000_300"]),
+        None,
+        None,
+        None,
+        None,
+        None,
+    );
+    solstone_core_indexer_store::scan::scan_journal(root, true).unwrap();
+
+    let places = [
+        ("Carter Cafe", 51.5150, false),
+        ("Carter Hideout", 52.1939, true),
+        ("Station Hall", 51.5924, false),
+    ];
+    for day in ["20260308", "20260309"] {
+        for (hour, (_, latitude, _)) in (15..).zip(places) {
+            let dir = root.join(format!("chronicle/{day}/phone_location/{hour}0000_300"));
+            fs::create_dir_all(&dir).unwrap();
+            let header = json!({"accuracy": "full", "fix_count": 0, "gap": false,
+                "kind": "location", "platform": "ios", "schema": "solstone.location.segment/1",
+                "source": "location", "tier": "balanced"});
+            let date = format!("{}-{}-{}", &day[..4], &day[4..6], &day[6..]);
+            let visit = json!({"arrival": format!("{date}T{hour}:00:00Z"),
+                "departure": format!("{date}T{hour}:45:00Z"), "h_acc": 12, "lat": latitude,
+                "lon": -0.0815, "schema": "solstone.location.visit/1"});
+            fs::write(dir.join("location.jsonl"), format!("{header}\n{visit}\n")).unwrap();
+        }
+    }
+    PlaceStore {
+        version: 1,
+        places: places
+            .map(|(name, latitude, hidden)| Place {
+                id: name.to_owned(),
+                latitude,
+                longitude: -0.0815,
+                name: Some(name.to_owned()),
+                alias: None,
+                hidden,
+                days: Vec::new(),
+                dormant: false,
+            })
+            .into(),
+    }
+    .write(root)
+    .unwrap();
+    solstone_core_location::reconcile_journal(
+        root,
+        &mut solstone_core_location::Reconciler::default(),
+    )
+    .unwrap();
+    PermissionStore::open(root)
+        .set_permission(
+            CONNECTION,
+            ReadPermission {
+                categories: ["facets", "places", "places_full"].map(Into::into).into(),
+                scope: ReadScope::WholeJournal,
+            },
+        )
+        .unwrap();
+    let count = |rows: &Value| rows.as_array().unwrap().len();
+    let recorded = || {
+        let entry = recorded_calls(root).remove(0);
+        (entry.outcome, entry.result.unwrap().count)
+    };
+
+    let alone = dispatch_output(
+        &journal,
+        "search",
+        json!({"query": "Carter", "kind": "places"}),
+    );
+    assert_eq!(alone.value["results"], json!([]));
+    assert_eq!(count(&alone.value["places"]), 1, "{}", alone.value);
+    assert!(alone.value["places"].to_string().contains("Carter Cafe"));
+    assert_eq!(alone.value["returned"], 0);
+    assert_eq!(alone.value["days_returned"], 0);
+    assert!(alone.empty_note.is_none());
+    assert_eq!(recorded(), (Served, 1));
+
+    let missed = dispatch_output(
+        &journal,
+        "search",
+        json!({"query": "Bakery", "kind": "places"}),
+    );
+    assert_eq!(missed.value["places"], json!([]));
+    assert!(missed.empty_note.is_some());
+    assert_eq!(recorded(), (Empty, 0));
+
+    solstone_core_indexer_store::scan::scan_journal(root, false).unwrap();
+    let mixed = probe(&journal, "search", json!({"kind": "places", "limit": 1})).unwrap();
+    assert_eq!((count(&mixed["results"]), count(&mixed["places"])), (1, 2));
+    assert_eq!(mixed["returned"], 1);
+    assert_eq!(recorded(), (Served, 3));
+    let next = json!({"kind": "places", "limit": 1, "cursor": mixed["next_cursor"]});
+    let next = probe(&journal, "search", next).unwrap();
+    assert_eq!(count(&next["results"]), 1);
+    assert!(next.get("places").is_none());
+    assert_eq!(recorded(), (Served, 1));
+}
+
+#[test]
+fn reading_an_attachment_again_records_the_same_content_until_it_changes() {
+    let journal = base_activity_journal();
+    let root = journal.path();
+    let id = "a".repeat(64);
+    let write = |stream: &str, name: &str, body: String| {
+        write_segment_file(root, DAY, stream, SEGMENT, "alpha", name, &body);
+    };
+    let row = json!({"start": "09:00:00", "speaker": "Ada", "text": "see the plan",
+        "email": {"key": "gm:1"}, "attachments": [{"name": "plan.pdf", "item_ref": id}]});
+    let header = json!({"source": "email", "email_schema": 1});
+    write(
+        "import.email",
+        "conversation_transcript.jsonl",
+        format!("{header}\n{row}\n"),
+    );
+    write(
+        "import.facebook",
+        "social_transcript.md",
+        "**12:00 · post**\n\nat the lake".into(),
+    );
+    write(
+        "import.facebook",
+        "social.json",
+        r#"{"records":[{}]}"#.into(),
+    );
+    let listed = json!({"pictures": [{"attachment_id": id, "name": "lake", "mime": "image/jpeg",
+        "sender": "Ada", "post": 0}]});
+    write("import.facebook", "pictures.json", listed.to_string());
+    PermissionStore::open(root)
+        .set_permission(
+            CONNECTION,
+            ReadPermission {
+                categories: ["messages", "documents", "social"].map(Into::into).into(),
+                scope: ReadScope::WholeJournal,
+            },
+        )
+        .unwrap();
+
+    for (stream, name) in [
+        ("import.email", "document_transcript.md"),
+        ("import.facebook", "image_transcript.md"),
+    ] {
+        let item = root
+            .join("chronicle")
+            .join(DAY)
+            .join(stream)
+            .join(SEGMENT)
+            .join("items")
+            .join(&id);
+        fs::create_dir_all(&item).unwrap();
+        let read_twice = |words: &str| {
+            fs::write(item.join(name), words).unwrap();
+            solstone_core_indexer_store::scan::scan_journal(root, true).unwrap();
+            let word = words.split(' ').next_back().unwrap();
+            let found = probe(&journal, "search", json!({"query": word})).unwrap();
+            let reads = [(); 2].map(|()| {
+                let args = json!({"reference": found["results"][0]["reference"]});
+                let read = probe(&journal, "fetch", args).unwrap();
+                assert!(read["text"].as_str().unwrap().contains(words), "{read}");
+                let link = read["message_reference"].as_str().unwrap().to_owned();
+                (link, recorded_calls(root).remove(0).result.unwrap().digest)
+            });
+            assert_ne!(reads[0].0, reads[1].0, "each read gives a fresh link");
+            assert_eq!(reads[0].1, reads[1].1, "{stream}");
+            reads[0].1.clone()
+        };
+        assert_ne!(
+            read_twice("first draftneedle"),
+            read_twice("a longer second copyneedle")
+        );
+    }
 }
 
 #[cfg(feature = "glow-dev")]

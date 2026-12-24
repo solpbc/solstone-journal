@@ -907,6 +907,7 @@ fn recorded_arguments(validated: &ValidatedTool) -> Map<String, Value> {
             }
         }
         ValidatedTool::ListEntities(request) => {
+            insert_present(&mut arguments, "query", request.query.as_deref());
             arguments.insert("limit".to_owned(), request.limit.into());
             insert_present(&mut arguments, "facet", request.facet_id.as_deref());
             insert_present(&mut arguments, "day_to", request.day_to.as_deref());
@@ -4078,7 +4079,7 @@ fn search(
     } else {
         resolution.cards.len()
     };
-    let count = results.len() + card_count;
+    let mut count = results.len() + card_count;
     if !request.compact {
         for card in &resolution.cards {
             targets.push(format!("facet:{}/entity:{}", card.facet_id, card.entity_id));
@@ -4167,6 +4168,7 @@ fn search(
             query_filter,
             request.place.as_deref(),
         ) {
+            count += roster.items.len();
             response_val["places"] = Value::Array(roster.items);
             if roster.truncated {
                 response_val["places_truncated"] = Value::Bool(true);
@@ -9052,13 +9054,13 @@ pub(crate) fn digest(value: &str) -> String {
 /// journal changed, always.
 ///
 /// ✅ So the digest covers what was served — titles, dates, snippets, text,
-/// names, coverage — with every sealed token (`reference`, `next_cursor`,
-/// `span_reference`, `next_reference`, `continuation`, and journal `link`) and
-/// classification label (`content_kind`, `content_kinds`) excluded, and object
-/// keys sorted so a later field reordering does not silently invalidate every
-/// record already written. ⚠ It is therefore a digest of the **content**, not
-/// a fingerprint of the exact bytes on the wire; the targets beside it say
-/// which records that content came from.
+/// names, coverage — with every sealed token (`reference`, `message_reference`,
+/// `next_cursor`, `span_reference`, `next_reference`, `continuation`, and
+/// journal `link`) and classification label (`content_kind`, `content_kinds`)
+/// excluded, and object keys sorted so a later field reordering does not
+/// silently invalidate every record already written. ⚠ It is therefore a
+/// digest of the **content**, not a fingerprint of the exact bytes on the wire;
+/// the targets beside it say which records that content came from.
 pub(crate) fn content_digest(value: &Value) -> String {
     digest(&canonical_content(value).to_string())
 }
@@ -9074,6 +9076,7 @@ pub(crate) fn canonical_content(value: &Value) -> Value {
                         *key,
                         "reference"
                             | "activity_reference"
+                            | "message_reference"
                             | "resource_uri"
                             | "link"
                             | "next_cursor"
