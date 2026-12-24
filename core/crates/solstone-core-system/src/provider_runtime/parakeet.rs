@@ -11,7 +11,7 @@
 use std::path::PathBuf;
 #[cfg(target_os = "linux")]
 use std::process::{Child, Command};
-use std::sync::{Arc, Condvar, Mutex};
+use std::sync::{Arc, Mutex};
 use std::thread;
 use std::time::{Duration, Instant};
 
@@ -43,11 +43,12 @@ use crate::process::{
 
 use super::model::{
     LaunchOutcomeStatus, ManagedProcess, ProviderFence, ProviderLaunchOutcome,
-    ProviderProbeOutcome, ProviderRuntimeState, ProviderStopCleanupOutcome,
-    ProviderTruthObservation, ReasonCode, StopCleanupStatus,
+    ProviderProbeOutcome, ProviderRuntimeState, ProviderStopCleanupOutcome, ReasonCode,
+    StopCleanupStatus,
 };
 #[cfg(windows)]
 use super::parakeet_truth_seam::parakeet_cpu_environment;
+use super::results::ProviderResults;
 use super::seams::{LifecycleSeam, ProbeSeam};
 #[cfg(any(target_os = "linux", windows))]
 use super::store::insert_ready_tuple;
@@ -97,35 +98,45 @@ impl ParakeetPlacement {
     }
 }
 
-#[derive(Debug, Default)]
-struct ParakeetRuntimeResults {
-    truth: BTreeMap<FenceKey, ProviderTruthObservation>,
-    launch: BTreeMap<FenceKey, ProviderLaunchOutcome>,
-    stop_cleanup: BTreeMap<FenceKey, ProviderStopCleanupOutcome>,
-    probe: BTreeMap<FenceKey, ProviderProbeOutcome>,
-}
-
-/// Parakeet's own in-memory seam-to-reconcile bus -- structurally identical
-/// to `LocalRuntimeShared` (fence-keyed result channels, ready-process
-/// tracking, retained child handles) but a distinct type because its
-/// launch-config staging is typed to `ParakeetLaunchConfig`, not
-/// `LocalLaunchConfig`. `FileRuntimeStore` (the durable record) only needs
-/// the `ReadyProcessLookup` slice of this, which is why the store did not
-/// need to duplicate to gain a second provider.
-#[derive(Debug, Default)]
+/// Parakeet's own in-memory seam-to-reconcile bus. It tracks ready processes
+/// and retained child handles as `LocalRuntimeShared` does, and holds its own
+/// `ProviderResults`, but is a distinct type because its launch-config staging
+/// is typed to `ParakeetLaunchConfig`, not `LocalLaunchConfig`.
+/// `FileRuntimeStore` (the durable record) only needs the `ReadyProcessLookup`
+/// slice of this, which is why the store did not need to duplicate to gain a
+/// second provider.
+#[derive(Debug)]
 pub struct ParakeetRuntimeShared {
     ready_processes: Mutex<BTreeMap<FenceKey, ReadyProcess>>,
     started_at: Mutex<BTreeMap<FenceKey, Instant>>,
     launch_requests: Mutex<BTreeMap<Option<String>, ParakeetLaunchConfig>>,
-    results: Mutex<ParakeetRuntimeResults>,
-    result_available: Condvar,
+    results: ProviderResults,
     #[cfg(any(unix, windows))]
     ready_children: Mutex<BTreeMap<FenceKey, ReadyChild>>,
     #[cfg(any(unix, windows))]
     children: Mutex<BTreeMap<String, LaunchAuthority>>,
 }
 
+impl Default for ParakeetRuntimeShared {
+    fn default() -> Self {
+        Self {
+            ready_processes: Mutex::default(),
+            started_at: Mutex::default(),
+            launch_requests: Mutex::default(),
+            results: ProviderResults::new("parakeet runtime shared lock"),
+            #[cfg(any(unix, windows))]
+            ready_children: Mutex::default(),
+            #[cfg(any(unix, windows))]
+            children: Mutex::default(),
+        }
+    }
+}
+
 impl ParakeetRuntimeShared {
+    pub fn results(&self) -> &ProviderResults {
+        &self.results
+    }
+
     pub fn observe_exited_current_process(
         &self,
         processes: &[ManagedProcess],
@@ -175,140 +186,6 @@ impl ParakeetRuntimeShared {
             .expect("parakeet runtime shared lock")
             .get(desired_fingerprint)
             .cloned()
-    }
-
-    pub fn record_truth_result(&self, fence: &ProviderFence, result: ProviderTruthObservation) {
-        self.results
-            .lock()
-            .expect("parakeet runtime shared lock")
-            .truth
-            .insert(FenceKey::from(fence), result);
-        self.result_available.notify_all();
-    }
-
-    pub fn take_truth_result(&self, fence: &ProviderFence) -> Option<ProviderTruthObservation> {
-        self.results
-            .lock()
-            .expect("parakeet runtime shared lock")
-            .truth
-            .remove(&FenceKey::from(fence))
-    }
-
-    pub fn wait_for_truth_result(&self, fence: &ProviderFence) -> ProviderTruthObservation {
-        let key = FenceKey::from(fence);
-        let mut results = self.results.lock().expect("parakeet runtime shared lock");
-        loop {
-            if let Some(result) = results.truth.remove(&key) {
-                return result;
-            }
-            results = self
-                .result_available
-                .wait(results)
-                .expect("parakeet runtime shared lock");
-        }
-    }
-
-    pub fn record_launch_result(&self, fence: &ProviderFence, result: ProviderLaunchOutcome) {
-        self.results
-            .lock()
-            .expect("parakeet runtime shared lock")
-            .launch
-            .insert(FenceKey::from(fence), result);
-        self.result_available.notify_all();
-    }
-
-    pub fn take_launch_result(&self, fence: &ProviderFence) -> Option<ProviderLaunchOutcome> {
-        self.results
-            .lock()
-            .expect("parakeet runtime shared lock")
-            .launch
-            .remove(&FenceKey::from(fence))
-    }
-
-    pub fn wait_for_launch_result(&self, fence: &ProviderFence) -> ProviderLaunchOutcome {
-        let key = FenceKey::from(fence);
-        let mut results = self.results.lock().expect("parakeet runtime shared lock");
-        loop {
-            if let Some(result) = results.launch.remove(&key) {
-                return result;
-            }
-            results = self
-                .result_available
-                .wait(results)
-                .expect("parakeet runtime shared lock");
-        }
-    }
-
-    pub fn record_stop_cleanup_result(
-        &self,
-        fence: &ProviderFence,
-        result: ProviderStopCleanupOutcome,
-    ) {
-        self.results
-            .lock()
-            .expect("parakeet runtime shared lock")
-            .stop_cleanup
-            .insert(FenceKey::from(fence), result);
-        self.result_available.notify_all();
-    }
-
-    pub fn take_stop_cleanup_result(
-        &self,
-        fence: &ProviderFence,
-    ) -> Option<ProviderStopCleanupOutcome> {
-        self.results
-            .lock()
-            .expect("parakeet runtime shared lock")
-            .stop_cleanup
-            .remove(&FenceKey::from(fence))
-    }
-
-    pub fn wait_for_stop_cleanup_result(
-        &self,
-        fence: &ProviderFence,
-    ) -> ProviderStopCleanupOutcome {
-        let key = FenceKey::from(fence);
-        let mut results = self.results.lock().expect("parakeet runtime shared lock");
-        loop {
-            if let Some(result) = results.stop_cleanup.remove(&key) {
-                return result;
-            }
-            results = self
-                .result_available
-                .wait(results)
-                .expect("parakeet runtime shared lock");
-        }
-    }
-
-    pub fn record_probe_result(&self, fence: &ProviderFence, result: ProviderProbeOutcome) {
-        self.results
-            .lock()
-            .expect("parakeet runtime shared lock")
-            .probe
-            .insert(FenceKey::from(fence), result);
-        self.result_available.notify_all();
-    }
-
-    pub fn take_probe_result(&self, fence: &ProviderFence) -> Option<ProviderProbeOutcome> {
-        self.results
-            .lock()
-            .expect("parakeet runtime shared lock")
-            .probe
-            .remove(&FenceKey::from(fence))
-    }
-
-    pub fn wait_for_probe_result(&self, fence: &ProviderFence) -> ProviderProbeOutcome {
-        let key = FenceKey::from(fence);
-        let mut results = self.results.lock().expect("parakeet runtime shared lock");
-        loop {
-            if let Some(result) = results.probe.remove(&key) {
-                return result;
-            }
-            results = self
-                .result_available
-                .wait(results)
-                .expect("parakeet runtime shared lock");
-        }
     }
 
     pub fn record_ready_process(&self, fence: &ProviderFence, process: ReadyProcess) {
@@ -629,7 +506,7 @@ impl LifecycleSeam for ParakeetLifecycleSeam {
             let hold_pid = outcome.managed.as_ref().map(|managed| managed.pid);
             #[cfg(not(target_os = "linux"))]
             let _hold_pid: Option<u32> = None;
-            shared.record_launch_result(&fence, outcome);
+            shared.results().record_launch(&fence, outcome);
             #[cfg(target_os = "linux")]
             if let Some(pid) = hold_pid {
                 crate::process::hold_while_instance_live(pid);
@@ -652,7 +529,7 @@ impl LifecycleSeam for ParakeetLifecycleSeam {
                 journal_path.as_deref(),
                 termination_timeout,
             );
-            shared.record_stop_cleanup_result(&fence, outcome);
+            shared.results().record_stop_cleanup(&fence, outcome);
         });
     }
 }
@@ -688,7 +565,7 @@ impl ProbeSeam for ParakeetProbeSeam {
                 }
                 None => probe_unavailable(),
             };
-            shared.record_probe_result(&fence, outcome);
+            shared.results().record_probe(&fence, outcome);
         });
     }
 }
@@ -928,68 +805,18 @@ fn start_parakeet(
             }),
         )
     };
-    let mut authority = match authority_res {
+    let authority = match authority_res {
         Ok(authority) => authority,
         Err(_) => return launch_failed(),
     };
-    let started_at = Instant::now();
-    let process_id = format!("parakeet:{}", authority.pid());
-    let pid = authority.pid();
-    let deadline = std::time::Instant::now() + warmup_timeout;
-    loop {
-        if let Ok(Some(_)) = authority.poll() {
-            return ProviderLaunchOutcome {
-                status: LaunchOutcomeStatus::Exited,
-                reason_code: ReasonCode::known("process-exited"),
-                managed: None,
-            };
-        }
-        if matches!(
-            probe_health_ipc(journal_path, HEALTH_PROBE_TIMEOUT),
-            Ok(resp) if resp.status == HealthStatus::Ready && resp.pid == pid
-        ) {
-            let managed = ManagedProcess {
-                id: process_id.clone(),
-                pid,
-                name: PARAKEET_SERVER_PROCESS_NAME.into(),
-                running: true,
-                fence: Some(fence.clone()),
-            };
-            shared.register_ready_process(
-                fence,
-                authority,
-                ReadyProcess {
-                    process_id,
-                    process_name: PARAKEET_SERVER_PROCESS_NAME.into(),
-                    pid,
-                    // Schema retains numeric `port` (0 = socket/pipe IPC, no TCP port) until cleanup.
-                    port: 0,
-                },
-                started_at,
-            );
-            return ProviderLaunchOutcome {
-                status: LaunchOutcomeStatus::Ready,
-                reason_code: ReasonCode::known("probe-ready"),
-                managed: Some(managed),
-            };
-        }
-        if std::time::Instant::now() >= deadline {
-            let managed = ManagedProcess {
-                id: process_id.clone(),
-                pid,
-                name: PARAKEET_SERVER_PROCESS_NAME.into(),
-                running: true,
-                fence: None,
-            };
-            shared.retain_child(process_id, authority);
-            return ProviderLaunchOutcome {
-                status: LaunchOutcomeStatus::WarmupTimeout,
-                reason_code: ReasonCode::known("warmup-timeout"),
-                managed: Some(managed),
-            };
-        }
-        thread::sleep(warmup_poll_interval);
-    }
+    warm_up_parakeet(
+        shared,
+        authority,
+        fence,
+        journal_path,
+        warmup_timeout,
+        warmup_poll_interval,
+    )
 }
 
 #[cfg(windows)]
@@ -1015,7 +842,7 @@ fn start_parakeet(
     };
     let arguments =
         controlled_windows_arguments(effective_journal, &launch.model_path, launch.threads);
-    let mut authority = match launch_independent_provider(IndependentProviderRequest {
+    let authority = match launch_independent_provider(IndependentProviderRequest {
         package_root: package_root.clone(),
         executable: launch.binary_path.clone(),
         current_directory: current_directory.to_path_buf(),
@@ -1037,12 +864,43 @@ fn start_parakeet(
         Ok(authority) => authority,
         Err(_) => return launch_failed(),
     };
+    warm_up_parakeet(
+        shared,
+        authority,
+        fence,
+        effective_journal,
+        warmup_timeout,
+        warmup_poll_interval,
+    )
+}
+
+/// Wait for the helper just launched to answer as itself, then hand it over.
+/// Only a Ready answer from the launched process counts, so one left over from
+/// an earlier launch can't stand in for it. A helper still loading at the
+/// deadline is kept, without a fence, for a later stop to end.
+#[cfg(any(target_os = "linux", windows))]
+fn warm_up_parakeet(
+    shared: &ParakeetRuntimeShared,
+    mut authority: LaunchAuthority,
+    fence: &ProviderFence,
+    journal_path: &std::path::Path,
+    warmup_timeout: Duration,
+    warmup_poll_interval: Duration,
+) -> ProviderLaunchOutcome {
     let started_at = Instant::now();
-    let process_id = format!("parakeet:{}", authority.pid());
     let pid = authority.pid();
+    let process_id = format!("parakeet:{pid}");
     let deadline = Instant::now() + warmup_timeout;
+    let managed = |fence| ManagedProcess {
+        id: process_id.clone(),
+        pid,
+        name: PARAKEET_SERVER_PROCESS_NAME.into(),
+        running: true,
+        fence,
+    };
     loop {
         if let Ok(Some(_)) = authority.poll() {
+            #[cfg(windows)]
             let _ = authority.cleanup_until(Instant::now() + crate::process::DRAIN_JOIN_TIMEOUT);
             return ProviderLaunchOutcome {
                 status: LaunchOutcomeStatus::Exited,
@@ -1051,16 +909,10 @@ fn start_parakeet(
             };
         }
         if matches!(
-            probe_health_ipc(effective_journal, HEALTH_PROBE_TIMEOUT),
+            probe_health_ipc(journal_path, HEALTH_PROBE_TIMEOUT),
             Ok(resp) if resp.status == HealthStatus::Ready && resp.pid == pid
         ) {
-            let managed = ManagedProcess {
-                id: process_id.clone(),
-                pid,
-                name: PARAKEET_SERVER_PROCESS_NAME.into(),
-                running: true,
-                fence: Some(fence.clone()),
-            };
+            let managed = managed(Some(fence.clone()));
             shared.register_ready_process(
                 fence,
                 authority,
@@ -1068,7 +920,7 @@ fn start_parakeet(
                     process_id,
                     process_name: PARAKEET_SERVER_PROCESS_NAME.into(),
                     pid,
-                    // Schema retains numeric `port` (0 = private named pipe, no TCP port) until cleanup.
+                    // Schema retains numeric `port` (0 = socket or pipe IPC, no TCP port) until cleanup.
                     port: 0,
                 },
                 started_at,
@@ -1080,13 +932,7 @@ fn start_parakeet(
             };
         }
         if Instant::now() >= deadline {
-            let managed = ManagedProcess {
-                id: process_id.clone(),
-                pid,
-                name: PARAKEET_SERVER_PROCESS_NAME.into(),
-                running: true,
-                fence: None,
-            };
+            let managed = managed(None);
             shared.retain_child(process_id, authority);
             return ProviderLaunchOutcome {
                 status: LaunchOutcomeStatus::WarmupTimeout,
@@ -1622,6 +1468,66 @@ mod tests {
         assert!(request_graceful_shutdown_if_pid_matches(
             journal.path(),
             real_pid,
+            Duration::from_secs(1),
+        ));
+        server.join().unwrap();
+    }
+
+    #[cfg(all(target_os = "linux", feature = "full-tests"))]
+    #[test]
+    fn warmup_checks_for_exit_then_readiness_then_the_deadline() {
+        let journal = tempfile::tempdir().unwrap();
+        let model = journal.path().join("model.gguf");
+        std::fs::write(&model, "test-ready").unwrap();
+        let (j_server, m_server) = (journal.path().to_path_buf(), model.clone());
+        let server = thread::spawn(move || {
+            let _ = run_parakeet_test_child_ipc_server(&j_server, &m_server, "cpu");
+        });
+        let deadline = Instant::now() + Duration::from_secs(5);
+        while probe_parakeet_cpp_server(journal.path(), Duration::from_millis(100)).is_err() {
+            assert!(Instant::now() < deadline, "IPC fixture server is not up");
+            thread::sleep(Duration::from_millis(20));
+        }
+
+        let answering_pid = std::process::id();
+        let fence = ProviderFence {
+            incarnation: "inc".to_owned(),
+            generation: 1,
+            fingerprint: Some("fp".to_owned()),
+            attempt: 1,
+        };
+        // The warmup time is already spent, so only the order decides.
+        let warm_up = |shared: &ParakeetRuntimeShared, exit_code| {
+            warm_up_parakeet(
+                shared,
+                LaunchAuthority::scripted(answering_pid, move || Ok(exit_code), |_| Ok(())),
+                &fence,
+                journal.path(),
+                Duration::ZERO,
+                Duration::from_millis(1),
+            )
+        };
+
+        let shared = ParakeetRuntimeShared::default();
+        let exited = warm_up(&shared, Some(1));
+        assert_eq!(exited.status, LaunchOutcomeStatus::Exited);
+        assert_eq!(exited.managed, None);
+        assert_eq!(shared.ready_process_for_fence(&fence), None);
+
+        let ready = warm_up(&shared, None);
+        assert_eq!(ready.status, LaunchOutcomeStatus::Ready);
+        let managed = ready.managed.expect("ready helper");
+        assert_eq!(managed.fence.as_ref(), Some(&fence));
+        assert_eq!(managed.pid, answering_pid);
+        assert_eq!(
+            shared.ready_process_for_fence(&fence).unwrap().pid,
+            answering_pid
+        );
+        assert!(shared.take_ready_child(&fence).is_some());
+
+        assert!(request_graceful_shutdown_if_pid_matches(
+            journal.path(),
+            answering_pid,
             Duration::from_secs(1),
         ));
         server.join().unwrap();

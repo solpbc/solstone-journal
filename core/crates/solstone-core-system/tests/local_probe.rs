@@ -80,7 +80,7 @@ fn probe(
     shared.record_launch_request(state.desired_fingerprint.clone(), probe_config());
     let mut seam = LocalProbeSeam::new(shared.clone(), journal);
     seam.dispatch_probe(&state, probe_fence);
-    shared.wait_for_probe_result(probe_fence)
+    shared.results().wait_for_probe(probe_fence)
 }
 
 #[test]

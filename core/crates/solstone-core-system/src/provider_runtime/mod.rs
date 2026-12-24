@@ -19,6 +19,7 @@ mod parakeet_truth_seam;
 mod placement;
 mod readiness;
 mod reconcile;
+mod results;
 mod retry;
 mod seams;
 mod stop;
@@ -66,6 +67,7 @@ pub use readiness::{
     probe_parakeet_cpp_binary,
 };
 pub use reconcile::{ProviderRuntimeCoordinator, ReconcileContext};
+pub use results::ProviderResults;
 pub use retry::{schedule_cleanup_retry, schedule_launch_retry};
 pub use seams::{
     InMemoryRuntimeStore, LifecycleSeam, NoopWorkers, ProbeSeam, RetryToken, RuntimeStore,

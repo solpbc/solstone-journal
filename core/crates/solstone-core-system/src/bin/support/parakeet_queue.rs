@@ -6,7 +6,9 @@
 use std::collections::BTreeMap;
 use std::ffi::OsString;
 use std::io::Write;
+use std::os::windows::io::{AsRawHandle, FromRawHandle, OwnedHandle};
 use std::path::{Path, PathBuf};
+use std::process::Stdio;
 use std::sync::{Arc, Mutex};
 use std::time::{Duration, Instant};
 
@@ -297,17 +299,17 @@ pub fn run_e2e(mut args: impl Iterator<Item = String>) {
         if let Some(in_flight) = state.start.as_mut()
             && in_flight.result.is_none()
         {
-            in_flight.result = Some(shared.wait_for_launch_result(&in_flight.fence));
+            in_flight.result = Some(shared.results().wait_for_launch(&in_flight.fence));
         }
         if let Some(in_flight) = state.stop_cleanup.as_mut()
             && in_flight.result.is_none()
         {
-            in_flight.result = Some(shared.wait_for_stop_cleanup_result(&in_flight.fence));
+            in_flight.result = Some(shared.results().wait_for_stop_cleanup(&in_flight.fence));
         }
         if let Some(in_flight) = state.probe.as_mut()
             && in_flight.result.is_none()
         {
-            in_flight.result = Some(shared.wait_for_probe_result(&in_flight.fence));
+            in_flight.result = Some(shared.results().wait_for_probe(&in_flight.fence));
         }
         coordinator.reconcile(now, state, processes, context);
     };
@@ -363,6 +365,176 @@ pub fn run_e2e(mut args: impl Iterator<Item = String>) {
     assert!(processes.is_empty());
     assert!(!port_path.exists());
     println!("PARAKEET_E2E_WINDOWS_PROOF=pass");
+}
+
+/// Ends the process when the proof does, however it ends. Left running, it
+/// would hold this driver's output open and the caller would never return.
+struct Helper(std::process::Child);
+
+impl Drop for Helper {
+    fn drop(&mut self) {
+        let _ = self.0.kill();
+        let _ = self.0.wait();
+    }
+}
+
+/// A running process, held open so Windows itself says when it has ended. A
+/// lookup by process ID can't tell on Windows.
+struct WatchedProcess(OwnedHandle);
+
+impl WatchedProcess {
+    fn open(pid: u32) -> Self {
+        use windows_sys::Win32::System::Threading::{OpenProcess, PROCESS_SYNCHRONIZE};
+
+        // SAFETY: OpenProcess takes plain integer arguments.
+        #[allow(unsafe_code)]
+        let raw = unsafe { OpenProcess(PROCESS_SYNCHRONIZE, 0, pid) };
+        assert!(
+            !raw.is_null(),
+            "open process {pid}: {}",
+            std::io::Error::last_os_error()
+        );
+        // SAFETY: the handle was just opened and nothing else owns it.
+        #[allow(unsafe_code)]
+        Self(unsafe { OwnedHandle::from_raw_handle(raw) })
+    }
+
+    fn has_ended(&self) -> bool {
+        use windows_sys::Win32::Foundation::{WAIT_OBJECT_0, WAIT_TIMEOUT};
+        use windows_sys::Win32::System::Threading::WaitForSingleObject;
+
+        // SAFETY: `self` owns a live SYNCHRONIZE handle for this wait.
+        #[allow(unsafe_code)]
+        match unsafe { WaitForSingleObject(self.0.as_raw_handle(), 0) } {
+            WAIT_OBJECT_0 => true,
+            WAIT_TIMEOUT => false,
+            other => panic!("process state is unreadable: 0x{other:08x}"),
+        }
+    }
+}
+
+/// A start reports an early exit, never takes another process's answer for the
+/// launched helper's, and keeps a slow helper for a later stop to end.
+pub fn run_start_outcomes(mut args: impl Iterator<Item = String>) {
+    let journal = PathBuf::from(args.next().expect("start journal"));
+    let package = PathBuf::from(args.next().expect("start package"));
+    let binary = package.join("bin/solstone-core-parakeet-serve.exe");
+    std::fs::create_dir_all(journal.join("health")).expect("health directory");
+    std::fs::create_dir_all(package.join("models")).expect("models directory");
+    bind_fixture_installation(&package, &journal);
+    let shared = Arc::new(ParakeetRuntimeShared::default());
+    let mut lifecycle = ParakeetLifecycleSeam::with_timeouts(
+        Arc::clone(&shared),
+        Arc::new(SystemRuntimeClock::default()),
+        Duration::from_secs(3),
+        Duration::from_millis(10),
+        Duration::from_secs(5),
+    )
+    .with_journal(&journal);
+    let start = |lifecycle: &mut ParakeetLifecycleSeam, generation, mode: &str| {
+        let model = package.join("models").join(mode);
+        std::fs::write(&model, mode).expect("fixture model marker");
+        let mut state = ProviderRuntimeState::new(ProviderName::Parakeet);
+        state.desired_fingerprint = Some(mode.to_owned());
+        shared.record_launch_request(
+            state.desired_fingerprint.clone(),
+            ParakeetLaunchConfig {
+                binary_backend: "cpu".into(),
+                env_updates: BTreeMap::from([
+                    ("PARAKEET_ATT_CONTEXT".into(), "128".into()),
+                    ("PARAKEET_DEVICE".into(), "cpu".into()),
+                    ("PARAKEET_SUBSAMPLING_TILE".into(), "256".into()),
+                ]),
+                gpu_index: None,
+                binary_path: binary.clone(),
+                model_path: model,
+                package_root: Some(package.clone()),
+                journal_path: journal.clone(),
+                threads: 4,
+                desired_fingerprint_json: "{}".into(),
+                desired_fingerprint_sha256: mode.to_owned(),
+                placement: ParakeetPlacement::Cpu,
+            },
+        );
+        let fence = ProviderFence {
+            incarnation: "start-outcomes".into(),
+            generation,
+            fingerprint: Some(mode.to_owned()),
+            attempt: 1,
+        };
+        lifecycle.dispatch_start(&state, &fence);
+        shared.results().wait_for_launch(&fence)
+    };
+
+    let stop = |lifecycle: &mut ParakeetLifecycleSeam, generation, managed: ManagedProcess| {
+        let helper = WatchedProcess::open(managed.pid);
+        assert!(!helper.has_ended(), "a helper runs until it is stopped");
+        let mut state = ProviderRuntimeState::new(ProviderName::Parakeet);
+        state.pending_stop_request = Some(ProviderStopCleanupRequest {
+            managed,
+            reason_code: ReasonCode::known("cleanup-succeeded"),
+            target_phase: RuntimePhase::Stopped,
+            target_reason_code: None,
+            admission_exclusive: false,
+            orphaned_start_outcome: false,
+        });
+        let fence = ProviderFence {
+            incarnation: "start-outcomes".into(),
+            generation,
+            fingerprint: None,
+            attempt: 1,
+        };
+        lifecycle.dispatch_stop(&state, &fence);
+        assert_eq!(
+            shared.results().wait_for_stop_cleanup(&fence).status,
+            StopCleanupStatus::Stopped
+        );
+        assert!(helper.has_ended(), "stop ended the helper");
+    };
+
+    let exited = start(&mut lifecycle, 1, "exit-early");
+    assert_eq!(exited.status, LaunchOutcomeStatus::Exited);
+    assert_eq!(exited.managed, None);
+
+    let ready = package.join("models/test-ready");
+    std::fs::write(&ready, "test-ready").expect("fixture model marker");
+    let other = Helper(
+        std::process::Command::new(&binary)
+            .args(["serve", "--backend", "cpu", "--journal"])
+            .arg(&journal)
+            .arg("--model")
+            .arg(&ready)
+            .stdin(Stdio::null())
+            .stdout(Stdio::null())
+            .stderr(Stdio::null())
+            .spawn()
+            .expect("spawn the other helper"),
+    );
+    let answers = || probe_parakeet_cpp_server(&journal, Duration::from_secs(1)).is_ok();
+    let deadline = Instant::now() + Duration::from_secs(10);
+    while !answers() {
+        assert!(Instant::now() < deadline, "the other helper is not ready");
+        std::thread::sleep(Duration::from_millis(20));
+    }
+
+    let kept = start(&mut lifecycle, 2, "test-hold");
+    assert_eq!(kept.status, LaunchOutcomeStatus::WarmupTimeout);
+    let managed = kept.managed.expect("warmup timeout keeps the helper");
+    assert_eq!(managed.fence, None);
+    assert_ne!(managed.pid, other.0.id());
+    stop(&mut lifecycle, 3, managed);
+    assert!(answers(), "the other helper was never asked to stop");
+    drop(other);
+
+    let ready = start(&mut lifecycle, 4, "test-ready");
+    assert_eq!(ready.status, LaunchOutcomeStatus::Ready);
+    let managed = ready.managed.expect("ready helper");
+    assert_eq!(
+        managed.fence.as_ref().map(|fence| fence.generation),
+        Some(4)
+    );
+    stop(&mut lifecycle, 5, managed);
+    println!("PARAKEET_START_WINDOWS_PROOF=pass");
 }
 
 pub fn run(mut args: impl Iterator<Item = String>) {
@@ -439,7 +611,7 @@ pub fn run(mut args: impl Iterator<Item = String>) {
             });
             lifecycle.dispatch_stop(&state, &prev_fence);
             assert_eq!(
-                shared.wait_for_stop_cleanup_result(&prev_fence).status,
+                shared.results().wait_for_stop_cleanup(&prev_fence).status,
                 StopCleanupStatus::Stopped
             );
         }
@@ -473,7 +645,8 @@ pub fn run(mut args: impl Iterator<Item = String>) {
         };
         lifecycle.dispatch_start(&state, &fence);
         let managed = shared
-            .wait_for_launch_result(&fence)
+            .results()
+            .wait_for_launch(&fence)
             .managed
             .expect("ready native provider");
         queue.set_ready();
@@ -522,7 +695,7 @@ pub fn run(mut args: impl Iterator<Item = String>) {
         });
         lifecycle.dispatch_stop(&state, &fence);
         assert_eq!(
-            shared.wait_for_stop_cleanup_result(&fence).status,
+            shared.results().wait_for_stop_cleanup(&fence).status,
             StopCleanupStatus::Stopped
         );
     }

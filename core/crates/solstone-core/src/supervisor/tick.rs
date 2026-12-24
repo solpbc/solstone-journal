@@ -870,33 +870,11 @@ pub(crate) fn reconcile_providers(state: &mut SupervisorState) {
     let now = ProviderRuntimeNow {
         monotonic_seconds: state.started.elapsed().as_secs_f64(),
     };
-    if let Some(in_flight) = state.local.state.truth.as_mut()
-        && in_flight.result.is_none()
-        && let Some(result) = state.local.shared.take_truth_result(&in_flight.fence)
-    {
-        in_flight.result = Some(result);
-    }
-    if let Some(in_flight) = state.local.state.start.as_mut()
-        && in_flight.result.is_none()
-        && let Some(result) = state.local.shared.take_launch_result(&in_flight.fence)
-    {
-        in_flight.result = Some(result);
-    }
-    if let Some(in_flight) = state.local.state.stop_cleanup.as_mut()
-        && in_flight.result.is_none()
-        && let Some(result) = state
-            .local
-            .shared
-            .take_stop_cleanup_result(&in_flight.fence)
-    {
-        in_flight.result = Some(result);
-    }
-    if let Some(in_flight) = state.local.state.probe.as_mut()
-        && in_flight.result.is_none()
-        && let Some(result) = state.local.shared.take_probe_result(&in_flight.fence)
-    {
-        in_flight.result = Some(result);
-    }
+    state
+        .local
+        .shared
+        .results()
+        .collect_into(&mut state.local.state);
     let mut local_sink = SupervisorProviderSink(state.server.clone());
     if let Some(exited) = state
         .local
@@ -950,33 +928,11 @@ pub(crate) fn reconcile_providers(state: &mut SupervisorState) {
     for effect in state.local.store.take_ready_side_effects() {
         submit_local_ready_side_effect(&state.queue, effect);
     }
-    if let Some(in_flight) = state.parakeet.state.truth.as_mut()
-        && in_flight.result.is_none()
-        && let Some(result) = state.parakeet.shared.take_truth_result(&in_flight.fence)
-    {
-        in_flight.result = Some(result);
-    }
-    if let Some(in_flight) = state.parakeet.state.start.as_mut()
-        && in_flight.result.is_none()
-        && let Some(result) = state.parakeet.shared.take_launch_result(&in_flight.fence)
-    {
-        in_flight.result = Some(result);
-    }
-    if let Some(in_flight) = state.parakeet.state.stop_cleanup.as_mut()
-        && in_flight.result.is_none()
-        && let Some(result) = state
-            .parakeet
-            .shared
-            .take_stop_cleanup_result(&in_flight.fence)
-    {
-        in_flight.result = Some(result);
-    }
-    if let Some(in_flight) = state.parakeet.state.probe.as_mut()
-        && in_flight.result.is_none()
-        && let Some(result) = state.parakeet.shared.take_probe_result(&in_flight.fence)
-    {
-        in_flight.result = Some(result);
-    }
+    state
+        .parakeet
+        .shared
+        .results()
+        .collect_into(&mut state.parakeet.state);
     let mut parakeet_sink = SupervisorProviderSink(state.server.clone());
     if let Some(exited) = state
         .parakeet
@@ -1978,6 +1934,58 @@ mod tests {
             state.local.store.take_ready_side_effects().is_empty(),
             "the request is consumed, so a later reconcile cannot submit it again"
         );
+    }
+
+    #[cfg(all(test, feature = "full-tests"))]
+    #[cfg(unix)]
+    #[tokio::test(flavor = "multi_thread")]
+    async fn each_engine_collects_only_its_own_result_under_an_equal_fence() {
+        use solstone_core_system::provider_runtime::{
+            InFlight, LaunchOutcomeStatus, ProviderFence, ProviderLaunchOutcome,
+        };
+
+        let fence = ProviderFence {
+            incarnation: "incarnation".to_owned(),
+            generation: 0,
+            fingerprint: None,
+            attempt: 0,
+        };
+        for finished in [ProviderName::Local, ProviderName::Parakeet] {
+            let journal = TempDir::new().expect("temporary journal");
+            let mut state = queue_only_state(journal.path()).await;
+            for engine in [&mut state.local.state, &mut state.parakeet.state] {
+                engine.next_truth_at = f64::MAX;
+                engine.start = Some(InFlight {
+                    fence: fence.clone(),
+                    result: None,
+                });
+            }
+            let results = match finished {
+                ProviderName::Local => state.local.shared.results(),
+                ProviderName::Parakeet => state.parakeet.shared.results(),
+            };
+            results.record_launch(
+                &fence,
+                ProviderLaunchOutcome {
+                    status: LaunchOutcomeStatus::Exited,
+                    reason_code: ReasonCode::known("process-exited"),
+                    managed: None,
+                },
+            );
+
+            reconcile_providers(&mut state);
+            assert_eq!(
+                (
+                    state.local.state.start.is_none(),
+                    state.parakeet.state.start.is_none()
+                ),
+                (
+                    finished == ProviderName::Local,
+                    finished == ProviderName::Parakeet
+                ),
+                "only {finished:?} had finished"
+            );
+        }
     }
 
     #[test]

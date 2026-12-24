@@ -118,30 +118,7 @@ fn request_shutdown(state: &mut ProviderRuntimeState, processes: &[ManagedProces
 }
 
 fn harvest(shared: &LocalRuntimeShared, state: &mut ProviderRuntimeState) {
-    if let Some(work) = state.truth.as_mut()
-        && work.result.is_none()
-        && let Some(result) = shared.take_truth_result(&work.fence)
-    {
-        work.result = Some(result);
-    }
-    if let Some(work) = state.start.as_mut()
-        && work.result.is_none()
-        && let Some(result) = shared.take_launch_result(&work.fence)
-    {
-        work.result = Some(result);
-    }
-    if let Some(work) = state.stop_cleanup.as_mut()
-        && work.result.is_none()
-        && let Some(result) = shared.take_stop_cleanup_result(&work.fence)
-    {
-        work.result = Some(result);
-    }
-    if let Some(work) = state.probe.as_mut()
-        && work.result.is_none()
-        && let Some(result) = shared.take_probe_result(&work.fence)
-    {
-        work.result = Some(result);
-    }
+    shared.results().collect_into(state);
     // The coordinator deliberately ignores truth/probe after shutdown. Retire
     // those completed observations here, while still awaiting an actual result.
     if state.shutdown_requested {
@@ -336,7 +313,11 @@ async fn run(owner: Arc<Owner>, mut stop: watch::Receiver<bool>) {
 #[cfg(all(test, feature = "full-tests"))]
 mod tests {
     use super::*;
-    use solstone_core_system::provider_runtime::{ProviderFence, ReadyProcessLookup};
+    use solstone_core_system::provider_runtime::{
+        InFlight, LaunchOutcomeStatus, ProbeStatus, ProviderFence, ProviderLaunchOutcome,
+        ProviderProbeOutcome, ProviderStopCleanupOutcome, ProviderTruthObservation,
+        ReadyProcessLookup, StopCleanupStatus,
+    };
 
     fn publish(shared: &LocalRuntimeShared, generation: u64, port: u16, token: &[u8]) {
         let fence = ProviderFence {
@@ -347,6 +328,84 @@ mod tests {
         };
         shared.stage_launch_credentials(&fence, port, token.to_vec());
         shared.accept_ready(&fence);
+    }
+
+    #[test]
+    fn shutdown_retires_finished_observations_and_still_awaits_the_rest() {
+        fn work<T>(fence: &ProviderFence) -> Option<InFlight<T>> {
+            Some(InFlight {
+                fence: fence.clone(),
+                result: None,
+            })
+        }
+        let fence = ProviderFence {
+            incarnation: "harvest".into(),
+            generation: 1,
+            fingerprint: None,
+            attempt: 0,
+        };
+        let shared = LocalRuntimeShared::default();
+        let mut state = ProviderRuntimeState::new(ProviderName::Local);
+        state.truth = work(&fence);
+        state.start = work(&fence);
+        state.stop_cleanup = work(&fence);
+        state.probe = work(&fence);
+        let record_probe = || {
+            shared.results().record_probe(
+                &fence,
+                ProviderProbeOutcome {
+                    status: ProbeStatus::Ready,
+                    reason_code: ReasonCode::known("probe-ready"),
+                },
+            );
+        };
+        record_probe();
+        shared.results().record_truth(
+            &fence,
+            ProviderTruthObservation {
+                provider: ProviderName::Local,
+                phase: RuntimePhase::Starting,
+                reason_code: None,
+                desired_fingerprint: None,
+                has_plan: true,
+                boot_required: false,
+                detail: None,
+            },
+        );
+        harvest(&shared, &mut state);
+        assert!(state.truth.as_ref().unwrap().result.is_some());
+        assert!(state.probe.as_ref().unwrap().result.is_some());
+
+        state.shutdown_requested = true;
+        harvest(&shared, &mut state);
+        assert!(state.truth.is_none(), "a finished truth is retired");
+        assert!(state.probe.is_none(), "a finished probe is retired");
+
+        state.probe = work(&fence);
+        harvest(&shared, &mut state);
+        assert!(state.probe.is_some(), "an unfinished probe is awaited");
+
+        record_probe();
+        shared.results().record_launch(
+            &fence,
+            ProviderLaunchOutcome {
+                status: LaunchOutcomeStatus::Exited,
+                reason_code: ReasonCode::known("process-exited"),
+                managed: None,
+            },
+        );
+        shared.results().record_stop_cleanup(
+            &fence,
+            ProviderStopCleanupOutcome {
+                status: StopCleanupStatus::Stopped,
+                reason_code: ReasonCode::known("cleanup-succeeded"),
+                managed: None,
+            },
+        );
+        harvest(&shared, &mut state);
+        assert!(state.probe.is_none());
+        assert!(state.start.unwrap().result.is_some());
+        assert!(state.stop_cleanup.unwrap().result.is_some());
     }
 
     #[test]

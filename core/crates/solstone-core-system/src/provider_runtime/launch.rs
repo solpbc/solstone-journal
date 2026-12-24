@@ -361,7 +361,7 @@ impl LifecycleSeam for LocalLifecycleSeam {
                 .flatten();
             #[cfg(not(target_os = "linux"))]
             let _hold_pid: Option<u32> = None;
-            shared.record_launch_result(&fence, outcome);
+            shared.results().record_launch(&fence, outcome);
             #[cfg(target_os = "linux")]
             if let Some(pid) = hold_pid {
                 crate::process::hold_while_instance_live(pid);
@@ -388,7 +388,7 @@ impl LifecycleSeam for LocalLifecycleSeam {
                 stop_cancelled,
                 termination_timeout,
             );
-            shared.record_stop_cleanup_result(&fence, outcome);
+            shared.results().record_stop_cleanup(&fence, outcome);
         });
         self.shared.retain_worker(worker);
     }
@@ -426,7 +426,7 @@ impl ProbeSeam for LocalProbeSeam {
             let outcome = launch
                 .map(|launch| probe_local(&journal_path, &launch, &shared))
                 .unwrap_or_else(probe_unavailable);
-            shared.record_probe_result(&fence, outcome);
+            shared.results().record_probe(&fence, outcome);
         });
         self.shared.retain_worker(worker);
     }
@@ -638,7 +638,7 @@ impl TruthObservationSeam for LocalTruthSeam {
                 standby.as_ref(),
                 || mlx_candidate::inspect_present_default(&config.journal_path),
             );
-            shared.record_truth_result(&fence, outcome);
+            shared.results().record_truth(&fence, outcome);
         });
         self.shared.retain_worker(worker);
     }
