@@ -4022,21 +4022,30 @@ body.presentation-mode .entity-desc { color: var(--ink-soft); }
     }));
   }
 
-  // The changes to a filled field that the journal hadn't answered when their
-  // view went, by subject. The next view may have been drawn before they were
-  // made, and an editor there starts from that. `answered` once the journal has
-  // said how one ended; without that it can still land. `end` is when it's no
-  // longer on its way.
-  const changesLeftOut = new Map();
+  // The last change to each filled field, by subject. One is left out once the
+  // entity it was made on isn't open any more, or its view has gone: what is
+  // drawn next may be from before it was made, and an editor there starts from
+  // that. `answered` once the journal has said how it ended; without that it can
+  // still land, and `older` is one like that from before it. `end` is when it's
+  // no longer on its way.
+  const lastChanges = new Map();
 
-  function followLeftOut(ctx, key, request, refusals) {
-    const left = { answered: false };
-    ctx.onDispose(() => { if (!left.answered) changesLeftOut.set(key, left); });
+  function followChanged(ctx, key, request, refusals, there) {
+    const before = lastChanges.get(key);
+    const older = before?.answered ? before.older : before;
+    const change = { answered: false, there, older };
+    lastChanges.set(key, change);
+    // It outlives its view, and must not keep it.
+    ctx.onDispose(() => { change.there = null; });
     const ended = (answered) => {
-      left.answered = answered;
+      change.answered = answered;
       if (ctx.disposed) entitiesHooks?.again();
+      else if (answered && there() && lastChanges.get(key) === change) {
+        if (older) lastChanges.set(key, older);
+        else lastChanges.delete(key);
+      }
     };
-    left.end = request.then(() => ended(true), (error) => ended(window.writeOutcome(error, { refused: refusals }) === 'refused'));
+    change.end = request.then(() => ended(true), (error) => ended(window.writeOutcome(error, { refused: refusals }) === 'refused'));
   }
 
   // A change, sent once through the shared write helper, which reads the saved
@@ -4050,28 +4059,29 @@ body.presentation-mode .entity-desc { color: var(--ink-soft); }
   // `now(read)` the same of a read. If they differ after a change left out, the
   // press isn't sent and ends with `replaced`, what the journal has instead. An
   // owner who has just said to go on although that one is in doubt isn't asked
-  // again, but it goes only while `same()`: the fields still hold what was pressed.
+  // again. Once it was read, it goes only while `same()`: the fields still hold
+  // what was pressed. `there()` says that the entity is still open since.
   async function settleEntitiesChange(ctx, { url, method = 'POST', payload, basis = null, refused = [], already = [], from, before, first, going, shown, late, over, ...what }) {
     const { subject } = what;
     const key = `${ctx.view}\u0000${subject}`;
     const start = before ? async () => { was = await before(entitiesFirst); } : first;
-    let compared = null;
+    let ended = false;
     const unlessReplaced = async (end, how) => {
-      const left = changesLeftOut.get(key);
-      if (left) {
+      const last = lastChanges.get(key);
+      if (last && !last.there?.()) {
         // Behind it, or not at all: the wait has the limit of any other.
-        await left.end;
+        await last.end;
+        if (ended) return undefined;
         const read = await what.check();
         const now = over.now(read);
         // Only a read that has it can say that nothing took its place.
-        const goes = how?.asked ? now !== undefined && over.same() : now === over.drew || (now !== undefined && shown(read));
+        const goes = over.same() && (how?.asked ? now !== undefined : now === over.drew || (now !== undefined && shown(read)));
         if (!goes) {
           end({ state: 'not_sent', replaced: how?.asked ? undefined : now });
           return undefined;
         }
-        compared = left;
       }
-      return start?.(end, how);
+      return ended ? undefined : start?.(end, how);
     };
     const doubt = entityDoubts.get(key);
     entityDoubts.delete(key);
@@ -4085,20 +4095,20 @@ body.presentation-mode .entity-desc { color: var(--ink-soft); }
       first: over ? unlessReplaced : start,
       send: () => {
         sent = true;
-        if (compared?.answered && changesLeftOut.get(key) === compared) changesLeftOut.delete(key);
         const request = ctx.read(url, {
           method,
           noAuthRedirect: true,
           ...(payload === undefined ? {} : { headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(payload) }),
         });
         going?.(request);
-        if (over) followLeftOut(ctx, key, request, refusals);
+        if (over) followChanged(ctx, key, request, refusals, over.there);
         return request;
       },
       shown: seen,
       refused: (error) => [error.status, error.reasonCode, error.payload?.reason].some((code) => refusals.includes(code)),
       late: late && ((ending) => { entityDoubts.delete(key); late(ending); }),
     });
+    ended = true;
     // Unsent, it leaves the one before it as open as it was.
     if (sent && result.state === 'unconfirmed') {
       const open = { view: ctx.view, subject, from, seen, check: what.check, late, since: entityPageReads };
@@ -4277,7 +4287,7 @@ body.presentation-mode .entity-desc { color: var(--ink-soft); }
   // Changes a note of an entity's in one facet: its words, or whether it's hidden.
   // `keep` is the copy that stays in place of this one, so this one is hidden only
   // if a read right before shows that one, and nothing open here can hide it.
-  function changeEntityNote(ctx, entityId, note, { content, drew, same, hide, keep }, late) {
+  function changeEntityNote(ctx, entityId, note, { content, over, hide, keep }, late) {
     const subject = noteSubject(entityId, note);
     const refused = ['missing_required_field'];
     const url = `/app/entities/api/${encodeURIComponent(note.facet)}/entity/${encodeURIComponent(entityId)}/observations/${encodeURIComponent(note.id)}`;
@@ -4308,7 +4318,7 @@ body.presentation-mode .entity-desc { color: var(--ink-soft); }
         const now = notes.get(note.id);
         return Boolean(now) && (content === undefined ? now.hidden === hide : now.content === content);
       },
-      over: content === undefined ? undefined : { drew, same, now: (notes) => notes.get(note.id)?.content },
+      over: over && { ...over, now: (notes) => notes.get(note.id)?.content },
       late,
     });
   }
@@ -4316,12 +4326,10 @@ body.presentation-mode .entity-desc { color: var(--ink-soft); }
   // One press for every copy of a note goes one copy at a time, and stops at
   // the first that isn't saved. `done` are those that are, and `made` those of
   // them that weren't like that before. Saved late, a copy leaves the ones after
-  // it unsent.
-  async function changeNoteCopies(copies, change, late) {
-    const done = [];
-    const made = [];
+  // it unsent. Pressed on with after a question, those saved before it stay out.
+  async function changeNoteCopies(copies, change, late, { done = [], made = [] } = {}) {
     const still = window.solContinuity.visit();
-    for (const copy of copies) {
+    for (const copy of copies.filter((one) => !done.includes(one))) {
       if (!still()) return { state: 'not_sent', done, made };
       const result = await change(copy, (ending) => {
         if (ending.state === 'saved') {
@@ -4639,13 +4647,16 @@ body.presentation-mode .entity-desc { color: var(--ink-soft); }
     };
     const still = window.solContinuity.visit();
     const asked = async (result) => {
-      if (result.replaced === undefined || ctx.disposed || !still() || !same()) return result;
-      const yes = await window.SolQuestion.ask({
+      if (result.replaced === undefined || ctx.disposed || !still()) return result;
+      const yes = same() && await window.SolQuestion.ask({
         message: window.JournalI18n.render('journal.window.shared.write.again.question'),
         action: window.JournalI18n.render('journal.window.shared.write.again.action'),
         signal: ctx.signal,
       });
-      return yes && !ctx.disposed && still() && same() ? asked(await start(draw, result.replaced)) : result;
+      if (yes && !ctx.disposed && still()) return asked(await start(draw, result.replaced, result));
+      // It wasn't known here, and the owner should see what was in the way.
+      if (!ctx.disposed) readAgain();
+      return result;
     };
     return holdReturn(async () => draw(await asked(await start(draw))));
   }
@@ -5191,6 +5202,12 @@ function beginDetailObservationOpen() {
   partsDrawn.clear();
   connectionsLimit = undefined;
   return detailObservationOpenToken;
+}
+
+// True until an entity is opened anew, this one or another.
+function entityStaysOpen() {
+  const { token } = detailObservationState;
+  return () => detailObservationState.token === token;
 }
 
 function detailObservationTokenCurrent(token) {
@@ -5749,6 +5766,7 @@ function renderObservationItem(obs, { facet = false, curatable = false, entity =
       const textarea = document.createElement('textarea');
       textarea.rows = 3;
       textarea.value = row.content || '';
+      let filled = textarea.value;
       const helper = document.createElement('p');
       helper.className = 'note-edit-helper';
       helper.textContent = isFolded
@@ -5776,12 +5794,14 @@ function renderObservationItem(obs, { facet = false, curatable = false, entity =
         saveBtn.disabled = true;
         errBox.hidden = true;
         const close = closesSaved(editorSlot, [textarea], saveBtn, () => editorSlot.replaceChildren(), errBox);
+        const there = entityStaysOpen();
         const same = () => textarea.isConnected && textarea.value.trim() === nextText;
-        await holdNote(ctx, subjects, () => followChange((late, drew = row.content || '') => changeNoteCopies(copies, (copy, ending) => changeEntityNote(ctx, entity.id, copy, { content: nextText, drew, same }, ending), late), {
+        await holdNote(ctx, subjects, () => followChange((late, drew = filled, before) => changeNoteCopies(copies, (copy, ending) => changeEntityNote(ctx, entity.id, copy, { content: nextText, over: { drew, same, there } }, ending), late, before), {
           item: nextText,
           fallback: window.JournalI18n.render('journal.window.entities.curation.notes.error.save'),
           same,
           done: () => {
+            filled = nextText;
             close();
             tray.drawOut();
             return notifyMutated({ kind: 'edit', row });
@@ -8562,9 +8582,12 @@ function renderJournalDetailView(entity, { initialFilterFacet = 'all', before = 
             errBox.hidden = true;
             const description = textarea.value.trim();
             const close = closesSaved(inlineSlot, [textarea], saveBtn, () => inlineSlot.replaceChildren(), errBox);
-            await followChange((late) => changeEntityDescription(entity, facet.name, description, late), {
+            const there = entityStaysOpen();
+            const same = () => textarea.isConnected && textarea.value.trim() === description;
+            await followChange((late, drew = facet.description || '') => changeEntityDescription(entity, facet.name, description, { drew, same, there }, late), {
               item: description || entity.name,
               fallback: window.JournalI18n.render('journal.window.entities.response.detail.entity.update.failed'),
+              same,
               done: () => {
                 close();
                 reloadCurrentJournalEntity();
@@ -9017,24 +9040,8 @@ function renderJournalDetailView(entity, { initialFilterFacet = 'all', before = 
   } else renderJournalTrustControls(entity);
 
   // Edit form — opened only now that there is a record behind it (G2-B01).
-  // A field the owner has changed keeps what they put in it.
   setJournalEditReady();
-  const nameInput = document.getElementById('journal-detail-edit-name');
-  const typeSelect = document.getElementById('journal-detail-edit-type');
-  const akasInput = document.getElementById('journal-detail-edit-akas');
-  const akasText = (record) => (record.aka || []).join(', ');
-  if (!before || nameInput.value === (before.name || '')) {
-    nameInput.value = entity.name || '';
-    journalEditDrew.name = entity.name;
-  }
-  if (!before || typeSelect.value === before.type) {
-    setJournalEditType(entity.type);
-    journalEditDrew.type = entity.type;
-  }
-  if (!before || akasInput.value === akasText(before)) {
-    akasInput.value = akasText(entity);
-    journalEditDrew.aka = entity.aka;
-  }
+  fillJournalEdit(entity, before);
   if (!before) document.getElementById('journal-detail-edit-error').style.display = 'none';
 
   selectJournalDetailTab(tab);
@@ -9650,9 +9657,29 @@ editTypeSelect.addEventListener('change', () => {
   window.SolFocus.keepAfterPick(editTypeSelect, ctx);
 });
 
-// What each field of the form was last filled from. One the owner has changed
-// keeps what it had then, also when the page is read again.
+// What each field of the form was last filled from.
 const journalEditDrew = {};
+
+// Fills the form. When what it was filled from is read again, a field the owner
+// has changed keeps what they put in it, and what it was filled from.
+function fillJournalEdit(entity, before) {
+  const nameInput = document.getElementById('journal-detail-edit-name');
+  const typeSelect = document.getElementById('journal-detail-edit-type');
+  const akasInput = document.getElementById('journal-detail-edit-akas');
+  const akasText = (record) => (record.aka || []).join(', ');
+  if (!before || nameInput.value === (before.name || '')) {
+    nameInput.value = entity.name || '';
+    journalEditDrew.name = entity.name;
+  }
+  if (!before || typeSelect.value === before.type) {
+    setJournalEditType(entity.type);
+    journalEditDrew.type = entity.type;
+  }
+  if (!before || akasInput.value === akasText(before)) {
+    akasInput.value = akasText(entity);
+    journalEditDrew.aka = entity.aka;
+  }
+}
 
 document.getElementById('journal-detail-edit-form').addEventListener('submit', function(e) {
   e.preventDefault();
@@ -9679,6 +9706,7 @@ document.getElementById('journal-detail-edit-form').addEventListener('submit', f
 
   const identity = (record) => JSON.stringify([record.name, record.type, record.aka || []]);
   const filled = identity(journalEditDrew);
+  const there = entityStaysOpen();
   const same = () => currentDetailEntity?.id === entityId
     && document.getElementById('journal-detail-edit-name').value.trim() === name
     && document.getElementById('journal-detail-edit-type').value === type
@@ -9687,7 +9715,7 @@ document.getElementById('journal-detail-edit-form').addEventListener('submit', f
     url: `/app/entities/api/journal/entity/${encodeURIComponent(entityId)}`,
     method: 'PUT',
     payload: { name, type, aka },
-    over: { drew, same, now: (read) => (read ? identity(read) : undefined) },
+    over: { drew, same, there, now: (read) => (read ? identity(read) : undefined) },
     from: journalEntityUrl(entityId),
     subject: `identity:${entityId}`,
     repeatable: true,
@@ -9700,11 +9728,13 @@ document.getElementById('journal-detail-edit-form').addEventListener('submit', f
     fallback: window.JournalI18n.render('journal.window.entities.visible.text.failed.to.save.changes'),
     same,
     done: ({ value }) => {
-      const saved = value?.entity || { name, type, aka };
-      currentDetailEntity.name = saved.name;
-      currentDetailEntity.type = saved.type;
-      currentDetailEntity.aka = saved.aka;
-      Object.assign(journalEditDrew, { name: saved.name, type: saved.type, aka: saved.aka });
+      const record = value?.entity || { name, type, aka };
+      const saved = { name: record.name, type: record.type, aka: record.aka };
+      const before = { ...currentDetailEntity };
+      Object.assign(currentDetailEntity, saved);
+      // Opened anew since, the form was filled from before this was saved.
+      if (there()) Object.assign(journalEditDrew, saved);
+      else fillJournalEdit(saved, before);
       document.getElementById('journal-detail-name').textContent = saved.name;
       document.getElementById('journal-detail-type').textContent = saved.type;
       renderEntityOtherNames('journal-detail-aka', saved.aka);
@@ -11353,6 +11383,7 @@ function renderDescriptionSection(entity) {
 function startDescriptionEdit(entity, text = entity.description || '') {
   const container = document.getElementById('detail-description-container');
   container.innerHTML = '';
+  const filled = entity.description || '';
 
   const editContainer = document.createElement('div');
   editContainer.className = 'entity-desc-edit-container';
@@ -11387,7 +11418,7 @@ function startDescriptionEdit(entity, text = entity.description || '') {
   textarea.focus();
 
   // Event handlers
-  saveBtn.onclick = () => saveDescription(entity, textarea, saveBtn);
+  saveBtn.onclick = () => saveDescription(entity, textarea, saveBtn, filled);
   cancelBtn.onclick = () => renderDescriptionSection(currentDetailEntity);
 
   textarea.onkeydown = (e) => {
@@ -11398,7 +11429,7 @@ function startDescriptionEdit(entity, text = entity.description || '') {
   };
 }
 
-function changeEntityDescription(entity, facet, description, late) {
+function changeEntityDescription(entity, facet, description, over, late) {
   return settleChange({
     url: `/app/entities/api/${encodeURIComponent(facet)}/entity/${encodeURIComponent(entity.id)}/description`,
     method: 'PUT',
@@ -11409,17 +11440,27 @@ function changeEntityDescription(entity, facet, description, late) {
     refused: ['missing_request_body'],
     check: () => readEntitiesRecord(ctx, entity.id),
     shown: (read) => (read?.facets || []).some((link) => link.name === facet && (link.description || '') === description),
+    over: {
+      ...over,
+      now: (read) => {
+        const link = (read?.facets || []).find((one) => one.name === facet);
+        return link && (link.description || '');
+      },
+    },
     late,
   });
 }
 
-function saveDescription(entity, field, button) {
+function saveDescription(entity, field, button, filled) {
   const newDescription = field.value.trim();
   const box = document.getElementById('detail-description-container');
   const close = closesSaved(box, [field], button, () => renderDescriptionSection(currentDetailEntity));
   button.disabled = true;
-  return followChange((late) => changeEntityDescription(entity, currentFacet, newDescription, late), {
+  const there = entityStaysOpen();
+  const same = () => field.isConnected && field.value.trim() === newDescription;
+  return followChange((late, drew = filled) => changeEntityDescription(entity, currentFacet, newDescription, { drew, same, there }, late), {
     item: newDescription || entity.name,
+    same,
     fallback: window.JournalI18n.render('journal.window.entities.window.state.text.couldn.t.save.description'),
     done: () => {
       currentDetailEntity.description = newDescription;
