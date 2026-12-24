@@ -150,25 +150,28 @@ pub struct ReconcileOutcome {
 pub(crate) fn ensure_parent_links_backfilled(
     root: &Path,
     decisions: &[Decision],
-    landed: &[LandedRecord],
+    landed: &[&LandedRecord],
     cache: &HeaderCache,
 ) -> Result<Vec<ParentLinkRecord>> {
     let mut links = store::read_parent_links(root)?;
-    let existing_sent: HashSet<String> = links.iter().map(|l| l.sent_key.clone()).collect();
+    let existing_sent: HashSet<_> = links
+        .iter()
+        .map(|l| (l.segment_rel.clone(), l.sent_key.clone()))
+        .collect();
     let landed_by_key: HashMap<&str, &LandedRecord> =
-        landed.iter().map(|r| (r.key.as_str(), r)).collect();
+        landed.iter().map(|&r| (r.key.as_str(), r)).collect();
     let mut added = false;
 
     for d in decisions {
         let Some(parent_key) = d.parent.parent_key.as_deref() else {
             continue;
         };
-        if existing_sent.contains(&d.key) {
-            continue;
-        }
         let Some(rec) = landed_by_key.get(d.key.as_str()) else {
             continue;
         };
+        if existing_sent.contains(&(rec.segment_rel.clone(), d.key.clone())) {
+            continue;
+        }
         let parent_hdr = cache.get(parent_key).ok().flatten();
         let parent_gm_msgid = parent_hdr
             .as_ref()
@@ -222,29 +225,36 @@ pub(crate) fn reconcile_mailbox_deletions(
         return Ok(ReconcileOutcome::default());
     }
 
-    let live_map = store::live_landed_map(root, landed);
-    // Restrict deletion reconciliation strictly to segments landed from the
-    // currently connected email account: switching accounts keeps earlier
-    // accounts' landed history in the journal, and another mailbox must never
-    // be treated as authoritative over a different account's messages.
-    let mut seg_owner_match: HashMap<&str, bool> = HashMap::new();
+    // Keys are unique within a mailbox. A retained record and the
+    // transcript it names must agree before the server can speak for it.
+    let mailbox_id = identity.storage_key();
+    // A whole segment can be removed at once. Exclude it entirely when
+    // its ledger entries disagree about who can authorize that removal.
+    let mut seg_owner_match: HashMap<&str, bool> = landed
+        .iter()
+        .filter(|r| match &r.mailbox_id {
+            Some(id) => id != &mailbox_id,
+            None => identity.imap_id.is_some(),
+        })
+        .map(|r| (r.segment_rel.as_str(), false))
+        .collect();
     let live_landed: Vec<&LandedRecord> = landed
         .iter()
-        .filter(|r| {
-            if !live_map.get(&r.key).copied().unwrap_or(false) {
-                return false;
-            }
-            *seg_owner_match
-                .entry(r.segment_rel.as_str())
-                .or_insert_with(|| segment_belongs_to_account(root, &r.segment_rel, identity))
+        .zip(store::landed_liveness(root, landed))
+        .filter(|(r, live)| {
+            *live
+                && *seg_owner_match
+                    .entry(r.segment_rel.as_str())
+                    .or_insert_with(|| segment_belongs_to_account(root, &r.segment_rel, identity))
         })
+        .map(|(r, _)| r)
         .collect();
     if live_landed.is_empty() {
         return Ok(ReconcileOutcome::default());
     }
 
     let mut cache = HeaderCache::open(&store::header_cache_path(root))?;
-    let mut parent_links = ensure_parent_links_backfilled(root, decisions, landed, &cache)?;
+    let mut parent_links = ensure_parent_links_backfilled(root, decisions, &live_landed, &cache)?;
     let decision_by_key: HashMap<&str, &Decision> =
         decisions.iter().map(|d| (d.key.as_str(), d)).collect();
     let fallback_mailbox = mailboxes
@@ -254,7 +264,11 @@ pub(crate) fn reconcile_mailbox_deletions(
 
     // Collect tracked messages for all live sent exchanges AND all live answered parents.
     let mut tracked_by_key: BTreeMap<String, TrackedMessage> = BTreeMap::new();
-    let live_sent_set: HashSet<&str> = live_landed.iter().map(|r| r.key.as_str()).collect();
+    let live_sent: HashMap<String, String> = live_landed
+        .iter()
+        .map(|r| (r.key.clone(), r.segment_rel.clone()))
+        .collect();
+    let current_link = |l: &ParentLinkRecord| live_sent.get(&l.sent_key) == Some(&l.segment_rel);
 
     for rec in &live_landed {
         let cached = cache.get(&rec.key).ok().flatten();
@@ -300,7 +314,7 @@ pub(crate) fn reconcile_mailbox_deletions(
     }
 
     for link in &parent_links {
-        if !live_sent_set.contains(link.sent_key.as_str()) {
+        if !current_link(link) {
             continue;
         }
         if tracked_by_key.contains_key(&link.parent_key) {
@@ -406,7 +420,7 @@ pub(crate) fn reconcile_mailbox_deletions(
     let deleting_parent_keys: HashSet<String> = parent_links
         .iter()
         .filter(|l| {
-            live_sent_set.contains(l.sent_key.as_str())
+            current_link(l)
                 && !deleting_sent_keys.contains(&l.sent_key)
                 && deleted_keys.contains(&l.parent_key)
         })
@@ -446,11 +460,16 @@ pub(crate) fn reconcile_mailbox_deletions(
     // turns), relocate any shared parent attachments hosted inside it that are
     // still referenced by surviving replies in another segment (whose parent is
     // NOT deleted).
+    let stripping_replies = parent_links
+        .iter()
+        .filter(|l| current_link(l) && deleting_parent_keys.contains(&l.parent_key))
+        .map(|l| (l.segment_rel.clone(), l.sent_key.clone()))
+        .collect();
     let relocation = attachment_sync::relocate_shared_items_before_removal(
         root,
         &losing_coords,
         &deleting_sent_keys,
-        &deleting_parent_keys,
+        &stripping_replies,
     )?;
     let reindex_paths = relocation.reindex_paths;
     let pending_raw_files = relocation.pending_raw_files;
@@ -654,8 +673,11 @@ pub(crate) fn reconcile_mailbox_deletions(
         .collect();
 
     if !applied_sent.is_empty() {
-        landed
-            .retain(|r| !applied_sent.contains(r.key.as_str()) || !removed(&r.key, &r.segment_rel));
+        landed.retain(|r| {
+            live_sent.get(&r.key) != Some(&r.segment_rel)
+                || !applied_sent.contains(r.key.as_str())
+                || !removed(&r.key, &r.segment_rel)
+        });
 
         decisions.retain(|d| !applied_sent.contains(d.key.as_str()));
         let mut runs = store::read_runs(root)?;
@@ -681,21 +703,26 @@ pub(crate) fn reconcile_mailbox_deletions(
         store::write_decisions(root, decisions)?;
 
         parent_links.retain(|l| {
-            !(applied_sent.contains(l.sent_key.as_str()) && removed(&l.sent_key, &l.segment_rel)
-                || applied_parent_pairs.contains(&(l.parent_key.as_str(), l.sent_key.as_str()))
-                    && plan.edited_segments.iter().any(|e| {
-                        e.segment_rel == l.segment_rel
-                            && e.strip_reply_to
-                                .iter()
-                                .any(|p| p.sent_key == l.sent_key && p.parent_key == l.parent_key)
-                    }))
+            !current_link(l)
+                || !(applied_sent.contains(l.sent_key.as_str())
+                    && removed(&l.sent_key, &l.segment_rel)
+                    || applied_parent_pairs.contains(&(l.parent_key.as_str(), l.sent_key.as_str()))
+                        && plan.edited_segments.iter().any(|e| {
+                            e.segment_rel == l.segment_rel
+                                && e.strip_reply_to.iter().any(|p| {
+                                    p.sent_key == l.sent_key && p.parent_key == l.parent_key
+                                })
+                        }))
         });
         store::write_parent_links(root, &parent_links)?;
 
         let mut cache_delete: Vec<String> = applied.deleted_sent_keys.clone();
         // Drop a deleted parent from headers.sqlite only when no live reply still links to it.
-        let still_linked_parents: HashSet<&str> =
-            parent_links.iter().map(|l| l.parent_key.as_str()).collect();
+        let still_linked_parents: HashSet<&str> = parent_links
+            .iter()
+            .filter(|l| current_link(l))
+            .map(|l| l.parent_key.as_str())
+            .collect();
         let mut deleted_parent_list: Vec<String> = Vec::new();
         for pk in applied_parents {
             if !still_linked_parents.contains(pk) {

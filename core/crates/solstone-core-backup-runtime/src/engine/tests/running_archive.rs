@@ -15,6 +15,8 @@ use super::*;
 
 #[cfg(any(target_os = "linux", target_os = "macos"))]
 mod scripted;
+#[cfg(windows)]
+mod stand_in;
 
 const REPOSITORY_ID: &str = "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa";
 const NO_RESTIC: &str = "/absent/restic";

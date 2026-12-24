@@ -209,3 +209,52 @@ fn a_cut_line_in_the_record_does_not_stop_a_restore() {
         );
     }
 }
+
+/// Refused before any file is read, with the reasons the owner has words for.
+#[cfg(all(target_os = "linux", feature = "full-tests"))]
+#[test]
+fn a_restore_refused_at_the_start_says_why() {
+    use crate::run::tests::{CURRENT_NOW, CURRENT_REPO, CurrentFixture, TestClock, scripted};
+    use solstone_core_backup::archive_activity::OwnedPreparedArchiveOperation;
+    use solstone_core_journal_io::paths::SegmentLayout;
+
+    for (code, reason) in [
+        (1, "destination_admission_failed"),
+        (3, "destination_admission_failed"),
+        (10, "repo_missing"),
+        (11, "locked"),
+        (12, "auth_failed"),
+        (124, "timeout"),
+    ] {
+        for repository_known in [false, true] {
+            let fixture = CurrentFixture::new(SegmentLayout::Direct);
+            let archive = scripted::Archive::new();
+            let restic = &archive.restic;
+            restic.during("cat", 1, &format!("exit {code}")).unwrap();
+            let clock: Arc<dyn Clock + Send + Sync> = Arc::new(TestClock { now: CURRENT_NOW });
+            let budget = ArchiveBudget::new(clock.as_ref()).unwrap();
+            let prepared =
+                OwnedPreparedArchiveOperation::prepare(Arc::clone(&fixture.root), budget, clock)
+                    .unwrap_or_else(|failure| panic!("preparation: {:?}", failure.reason()));
+            let admitted = if repository_known {
+                admit_prepared_archive_owned_read_installed(
+                    prepared,
+                    CURRENT_REPO.into(),
+                    restic.program(),
+                    "test",
+                    &UreqHttpTransport,
+                )
+            } else {
+                admit_prepared_archive_owned_current_read_installed(
+                    prepared,
+                    restic.program(),
+                    "test",
+                    &UreqHttpTransport,
+                )
+            };
+            let error = admitted.err().unwrap().error();
+            assert_eq!(archive_reason(&error), reason, "{code}");
+            assert_eq!(error.to_string(), "the archive read command failed");
+        }
+    }
+}

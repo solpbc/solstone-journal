@@ -12,15 +12,16 @@ use jiff::Timestamp;
 use jiff::tz::Offset;
 use solstone_core_backup::archive_activity::{
     ArchivePreparationCustody, OwnedArchivePreparationFailure, OwnedArchivePreparationInput,
-    OwnedPreparedArchiveHold,
+    OwnedPreparedArchiveHold, OwnedPreparedArchiveOperation,
 };
 use solstone_core_backup::archive_admission::{
     AdmissionError, ArchiveBudget, ArchiveConfiguration, Clock,
 };
+use solstone_core_backup::archive_readback::ReadbackError;
 use solstone_core_backup_runtime::{
-    ClosedToolError, DirectReadFinishOwner, DirectReadFinishState, OwnedArchiveAdmissionFailure,
-    OwnedDirectReadFinish, UreqHttpTransport, admit_prepared_archive_owned_creator_installed,
-    resolve_rclone_member, resolve_restic_member,
+    ArchiveError, ClosedToolError, DirectReadFinishOwner, DirectReadFinishState,
+    OwnedArchiveAdmissionFailure, OwnedDirectReadFinish, UreqHttpTransport,
+    admit_prepared_archive_owned_creator_installed, resolve_rclone_member, resolve_restic_member,
 };
 use solstone_core_journal_io::activity::ActivityLease;
 use solstone_core_journal_io::{JournalRoot, JournalRootError};
@@ -28,9 +29,10 @@ use solstone_core_retention::remove_marked::recover_interrupted_removals;
 use solstone_core_retention::restore_intent::recover_abandoned_restores;
 
 use crate::run::{
-    OFFLOAD_STALL_ARCHIVE_FAILED, OFFLOAD_STALL_UNEXPECTED_ERROR, OwnedOffloadPlanFinish,
-    OwnedOffloadPlanHold, OwnedOffloadPlanInputFailure, OwnedOffloadPlanInputs,
-    SettledOffloadPlanReport, create_owned_planned_offload_offers, prepare_owned_offload_plan,
+    OFFLOAD_STALL_ARCHIVE_FAILED, OFFLOAD_STALL_LOCKED, OFFLOAD_STALL_UNEXPECTED_ERROR,
+    OwnedOffloadPlanFinish, OwnedOffloadPlanHold, OwnedOffloadPlanInputFailure,
+    OwnedOffloadPlanInputs, SettledOffloadPlanReport, create_owned_planned_offload_offers,
+    prepare_owned_offload_plan,
 };
 use crate::run_record::{
     RunEnd, RunRecord, record_earlier_runs, refused_admission, refused_by_archive, refused_plan,
@@ -260,8 +262,24 @@ impl OwnedOffloadCliRun {
         }
     }
 
+    /// Whether this run stopped because the backup was locked.
+    fn met_a_lock(&self) -> bool {
+        let stopped_by = match &self.custody {
+            Custody::AdmissionFailure { failure, .. } => match failure.error() {
+                ArchiveError::Readback(error) => Some(error),
+                _ => None,
+            },
+            Custody::PlanHold { plan, .. } => plan.readback_error(),
+            _ => None,
+        };
+        stopped_by == Some(ReadbackError::ToolRefused { reason: "locked" })
+    }
+
     /// How the run ended, if this was its last batch.
     fn end(&self, record: &RunRecord) -> RunEnd {
+        if self.met_a_lock() {
+            return RunEnd::Stalled(OFFLOAD_STALL_LOCKED);
+        }
         match &self.custody {
             Custody::Prelaunch { refusal, .. } => match refusal {
                 CliPrelaunchRefusal::DryRun
@@ -613,12 +631,31 @@ fn run_cli_offload_batch(
             observed,
         );
     }
+    run_prepared_batch(
+        prepared,
+        readiness,
+        custody,
+        observed,
+        &restic,
+        rclone.as_deref(),
+    )
+}
+
+/// Everything a batch does with the backup, once the tools are found.
+fn run_prepared_batch(
+    prepared: OwnedPreparedArchiveOperation,
+    readiness: OwnedOffloadPlanInputs,
+    custody: ArchivePreparationCustody,
+    observed: CliObservedEffects,
+    restic: &Path,
+    rclone: Option<&Path>,
+) -> (Custody, CliObservedEffects) {
     let creator = match catch_unwind(AssertUnwindSafe(|| {
         test_cut(CliUnwindPhase::Admission);
         admit_prepared_archive_owned_creator_installed(
             prepared,
-            &restic,
-            rclone.as_deref(),
+            restic,
+            rclone,
             env!("CARGO_PKG_VERSION"),
             &UreqHttpTransport,
         )

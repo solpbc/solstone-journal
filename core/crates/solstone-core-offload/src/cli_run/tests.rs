@@ -4,6 +4,9 @@
 use super::*;
 use std::sync::atomic::{AtomicUsize, Ordering};
 
+#[cfg(all(target_os = "linux", feature = "full-tests"))]
+mod refused;
+
 struct CountClock(AtomicUsize);
 impl Clock for CountClock {
     fn now_unix(&self) -> i64 {

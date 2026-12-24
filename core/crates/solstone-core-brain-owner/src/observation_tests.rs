@@ -435,3 +435,48 @@ fn uncertain_publication_is_never_reported_definitely_unpublished() {
     );
     assert!(!rows.iter().any(|r| r["outcome"] == "published"));
 }
+
+struct RefusedSpp(&'static str);
+impl OwnerSppPrerequisite for RefusedSpp {
+    fn assess(&self, _: &Path, _: &Map<String, Value>, now: Timestamp) -> Value {
+        component_for_reason(
+            "lane_prerequisites",
+            valid_spp_reason(self.0),
+            spp_reason_diagnostic(self.0),
+            now,
+        )
+    }
+}
+
+#[test]
+fn a_proof_that_never_arrived_reads_as_a_service_out_of_reach() {
+    let checked = |raw: &'static str| {
+        let temp = spp_journal();
+        let outcome = refresh_observed(
+            temp.path(),
+            &refresh_options(),
+            &probe(),
+            &RefusedSpp(raw),
+            &|| false,
+            None,
+        );
+        let OwnerRefreshOutcome::PersistedNonReady { view, .. } = outcome else {
+            panic!("{raw} was not refused");
+        };
+        view
+    };
+    let words = |reason| solstone_core_brain::brain_reason_text(Some(reason));
+    let late = checked("proof_http_timeout");
+    let refused = checked("certificate_invalid");
+
+    assert!(human_text(&late).contains(&words("attestation_not_verified")));
+    assert!(!human_text(&late).contains(&words("attestation_rejected")));
+    assert!(human_text(&refused).contains(&words("attestation_rejected")));
+
+    // Only the words differ. What is recorded and returned doesn't.
+    assert_eq!(late.reason_code.as_deref(), Some("attestation_rejected"));
+    assert_eq!(late.reason_code, refused.reason_code);
+    assert_eq!(late.aggregate_state, refused.aggregate_state);
+    assert_eq!(owner_exit_code(&late), owner_exit_code(&refused));
+    assert!(json_text(&late).contains("\"reason_code\":\"attestation_rejected\""));
+}

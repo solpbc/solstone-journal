@@ -876,10 +876,9 @@ fn run_header_scan_inner(
     landing::recover(root)?;
     // A scan or sync whose source opened before a disconnect finds no saved
     // credentials once it holds the lock, and must not rebuild the index.
-    if store::read_credentials(root)?.is_none() {
-        return Err(EmailError::NotConnected);
-    }
+    let credentials = store::read_credentials(root)?.ok_or(EmailError::NotConnected)?;
     let mut account = store::read_account(root)?.ok_or(EmailError::NotConnected)?;
+    ImapConnectionConfig::from_credentials(&credentials, Some(&account))?;
     store::clear_cancel(root);
 
     let mailboxes = match source.list_mailboxes() {
@@ -1130,7 +1129,7 @@ fn run_header_scan_inner(
     let existing_decisions = store::read_decisions(root)?;
     let existing_map = store::decision_map(&existing_decisions);
     let landed = store::read_landed(root)?;
-    let landed_keys = store::landed_key_set(&landed);
+    let landed_keys = store::current_landed_keys(root, &landed)?;
 
     let decisions = evaluate_decisions(
         &account.account,
@@ -1272,7 +1271,7 @@ impl<'a> ChoiceSession<'a> {
 
         let decisions = store::read_decisions(root)?;
         let landed = store::read_landed(root)?;
-        let landed_keys = store::landed_key_set(&landed);
+        let landed_keys = store::current_landed_keys(root, &landed)?;
         let state = store::read_state(root)?;
         let preview = preview_choice(
             &decisions,
@@ -1314,7 +1313,7 @@ pub fn choice_preview_with_earliest(
     let choice = Choice::candidate(previous.as_ref(), range, types.to_vec(), now, zone);
     let decisions = store::read_decisions(root)?;
     let landed = store::read_landed(root)?;
-    let landed_keys = store::landed_key_set(&landed);
+    let landed_keys = store::current_landed_keys(root, &landed)?;
     let state = store::read_state(root)?;
     let earliest = state
         .scan_earliest_month
@@ -1485,7 +1484,9 @@ fn run_sync_locked(
         cached_headers = None;
     }
 
-    let mut landed_keys = store::landed_key_set(&landed);
+    let mut landed_keys = identity.landed_keys(&landed);
+    let mailbox_id = identity.storage_key();
+    let mut reserved_segments: HashSet<_> = landed.iter().map(|r| r.segment_rel.clone()).collect();
 
     let skipped_already_landed = decisions
         .iter()
@@ -1494,6 +1495,9 @@ fn run_sync_locked(
 
     let mut runs = store::read_runs(root)?;
     let mut parent_links = store::read_parent_links(root)?;
+    reserved_segments.extend(parent_links.iter().map(|l| l.segment_rel.clone()));
+    // An interrupted removal may leave only the run's Trash target.
+    reserved_segments.extend(runs.iter().flat_map(|run| run.segments.iter().cloned()));
     let mut loaded_headers: Option<Vec<Header>> = cached_headers;
     let mut run_id: Option<String> = None;
     let mut run_record: Option<SyncRunRecord> = None;
@@ -1568,8 +1572,11 @@ fn run_sync_locked(
             let choice_changed = store::read_choice(root)?
                 .as_ref()
                 .is_some_and(|c| choice_fingerprint(c) != choice_before);
-            let new_requests =
-                crate::attachment_sync::has_unattempted_requests(root, &attempted_requests)?;
+            let new_requests = crate::attachment_sync::has_unattempted_requests(
+                root,
+                &mailbox_id,
+                &attempted_requests,
+            )?;
             if choice_changed || new_requests {
                 continue;
             }
@@ -1588,7 +1595,7 @@ fn run_sync_locked(
         }
 
         let active_run_id = run_id
-            .get_or_insert_with(|| make_run_id(&account.account, now, pending.len()))
+            .get_or_insert_with(|| make_run_id(&mailbox_id, now, pending.len()))
             .clone();
         let active_run = run_record.get_or_insert_with(|| SyncRunRecord {
             id: active_run_id.clone(),
@@ -1836,10 +1843,9 @@ fn run_sync_locked(
         let landed_before_batch = landed.len();
         let links_before_batch = parent_links.len();
         let mut transcripts = Vec::new();
-        let mut reserved = HashSet::new();
         let mut batch_created_segments: Vec<CreatedEmailSegment> = Vec::new();
         for (day, base_hms, start_ts, exchanges) in windows {
-            let seg_key = allocate_fresh_segment_key(root, &day, &base_hms, &mut reserved);
+            let seg_key = allocate_fresh_segment_key(root, &day, &base_hms, &mut reserved_segments);
             let seg_rel = format!("{day}/{EMAIL_STREAM}/{seg_key}");
             let seg_dir = root.join("chronicle").join(&seg_rel);
 
@@ -1864,6 +1870,9 @@ fn run_sync_locked(
             }
             let mut email_meta = Map::new();
             email_meta.insert("account".into(), Value::String(account.account.clone()));
+            if let Some(id) = &identity.imap_id {
+                email_meta.insert("mailbox_id".into(), Value::String(id.clone()));
+            }
             if let Some(sub) = &account.account_subject {
                 email_meta.insert("account_subject".into(), Value::String(sub.clone()));
             }
@@ -1901,6 +1910,7 @@ fn run_sync_locked(
                 jsonl.push_str(&row_str);
                 jsonl.push('\n');
                 batch_landed.push(LandedRecord {
+                    mailbox_id: Some(mailbox_id.clone()),
                     key: ex.decision.key.clone(),
                     run_id: active_run_id.clone(),
                     day: day.clone(),
@@ -1945,10 +1955,11 @@ fn run_sync_locked(
                 active_run.messages += 1;
             }
             for link in batch_parent_links {
-                if !parent_links
-                    .iter()
-                    .any(|l| l.parent_key == link.parent_key && l.sent_key == link.sent_key)
-                {
+                if !parent_links.iter().any(|l| {
+                    l.segment_rel == link.segment_rel
+                        && l.parent_key == link.parent_key
+                        && l.sent_key == link.sent_key
+                }) {
                     parent_links.push(link);
                 }
             }
@@ -2064,7 +2075,16 @@ pub fn status_snapshot_with_activity(
     let state = store::read_state(root)?;
     let decisions = store::read_decisions(root)?;
     let landed = store::read_landed(root)?;
-    let live_map = store::live_landed_map(root, &landed);
+    let live_rows = store::landed_liveness(root, &landed);
+    let current = account
+        .as_ref()
+        .map(|meta| AccountIdentity::from_meta(meta).storage_key());
+    let live_map: BTreeMap<String, bool> = landed
+        .iter()
+        .zip(&live_rows)
+        .filter(|(r, _)| r.mailbox_id.is_none() || r.mailbox_id == current)
+        .map(|(r, live)| (r.key.clone(), *live))
+        .collect();
     let runs = store::read_runs(root)?;
 
     let accounting = compute_accounting(&decisions, &live_map, choice.as_ref());
@@ -2135,8 +2155,8 @@ pub fn status_snapshot_with_activity(
     // Build per-run summaries with live segment / message counts so already-trashed
     // runs reflect their current Trash status immediately.
     let mut run_live_msgs: HashMap<&str, usize> = HashMap::new();
-    for rec in &landed {
-        if live_map.get(&rec.key).copied().unwrap_or(false) {
+    for (rec, live) in landed.iter().zip(live_rows) {
+        if live {
             *run_live_msgs.entry(rec.run_id.as_str()).or_default() += 1;
         }
     }
@@ -2533,14 +2553,14 @@ fn allocate_fresh_segment_key(
     root: &Path,
     day: &str,
     hms: &str,
-    reserved: &mut HashSet<(String, String)>,
+    reserved: &mut HashSet<String>,
 ) -> String {
     let stream_dir = root.join("chronicle").join(day).join(EMAIL_STREAM);
     let mut duration = 300u32;
     loop {
         let candidate = format!("{hms}_{duration}");
         if !stream_dir.join(&candidate).exists()
-            && reserved.insert((day.to_owned(), candidate.clone()))
+            && reserved.insert(format!("{day}/{EMAIL_STREAM}/{candidate}"))
         {
             return candidate;
         }
@@ -2859,10 +2879,10 @@ pub fn run_day_bounds(segments: &[String]) -> Option<(String, String)> {
 /// Count live messages belonging to `run_id` using `config/email/landed.jsonl`.
 pub fn run_live_message_count(root: &Path, run_id: &str) -> Result<usize> {
     let landed = store::read_landed(root)?;
-    let live: BTreeMap<String, bool> = store::live_landed_map(root, &landed);
     Ok(landed
         .iter()
-        .filter(|r| r.run_id == run_id && live.get(&r.key).copied().unwrap_or(false))
+        .zip(store::landed_liveness(root, &landed))
+        .filter(|(r, live)| r.run_id == run_id && *live)
         .count())
 }
 

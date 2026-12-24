@@ -3084,9 +3084,21 @@ fn attachment_choice_enriches_existing_exchanges_and_retries_one_occurrence() {
             &mut seen,
         )
         .unwrap();
-        assert!(!crate::attachment_sync::has_unattempted_requests(root, &seen).unwrap());
         assert!(
-            crate::attachment_sync::has_unattempted_requests(root, &Default::default()).unwrap()
+            !crate::attachment_sync::has_unattempted_requests(
+                root,
+                &store::AccountIdentity::from_account("maya@example.com").storage_key(),
+                &seen
+            )
+            .unwrap()
+        );
+        assert!(
+            crate::attachment_sync::has_unattempted_requests(
+                root,
+                &store::AccountIdentity::from_account("maya@example.com").storage_key(),
+                &Default::default()
+            )
+            .unwrap()
         );
         assert_eq!(mail.downloads.len(), before);
     }
@@ -6065,9 +6077,21 @@ fn scope_e_fetch_outcomes_manual_retry_shared_host_tombstone_and_phase1_upgrade(
             &mut seen,
         )
         .unwrap();
-        assert!(!crate::attachment_sync::has_unattempted_requests(root, &seen).unwrap());
         assert!(
-            crate::attachment_sync::has_unattempted_requests(root, &Default::default()).unwrap()
+            !crate::attachment_sync::has_unattempted_requests(
+                root,
+                &store::AccountIdentity::from_account("maya@example.com").storage_key(),
+                &seen
+            )
+            .unwrap()
+        );
+        assert!(
+            crate::attachment_sync::has_unattempted_requests(
+                root,
+                &store::AccountIdentity::from_account("maya@example.com").storage_key(),
+                &Default::default()
+            )
+            .unwrap()
         );
         assert_eq!(mail.downloads.len(), before);
     }
@@ -6640,6 +6664,11 @@ fn outlook_quote_boundary_requires_the_whole_parent() {
 
 #[test]
 fn interrupted_rewrite_stays_with_the_installation() {
+    check_rewrite_after_change(false);
+    check_rewrite_after_change(true);
+}
+
+fn check_rewrite_after_change(change_host: bool) {
     let dir = TempDir::new().unwrap();
     let root = dir.path();
     let msgs = sample_mailbox_messages();
@@ -6741,7 +6770,11 @@ fn interrupted_rewrite_stays_with_the_installation() {
     )
     .unwrap();
     let mut account = store::read_account(root).unwrap().unwrap();
-    account.connected_at = (now + jiff::SignedDuration::from_secs(5)).to_string();
+    if change_host {
+        account.host = Some("replacement.example.test".into());
+    } else {
+        account.connected_at = (now + jiff::SignedDuration::from_secs(5)).to_string();
+    }
     store::write_account(root, &account).unwrap();
     let identity = store::AccountIdentity::from_meta(&account);
     let mut decisions = store::read_decisions(root).unwrap();
@@ -6749,8 +6782,8 @@ fn interrupted_rewrite_stays_with_the_installation() {
     let db = rusqlite::Connection::open(store::config_dir(root).join("attachment-state.sqlite"))
         .unwrap();
     db.execute(
-        "INSERT INTO requests(id,source_key) VALUES ('test',?1)",
-        [&rec.key],
+        "INSERT INTO requests(id,source_key,account) VALUES ('test',?1,?2)",
+        rusqlite::params![rec.key, identity.storage_key()],
     )
     .unwrap();
     for pass in 0..2 {

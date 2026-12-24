@@ -343,6 +343,12 @@ impl ImapConnectionConfig {
         if let Some(meta) = meta
             && (!meta.account.eq_ignore_ascii_case(&creds.account)
                 || !meta.provider.eq_ignore_ascii_case(&creds.provider)
+                || (meta.provider.eq_ignore_ascii_case(PROVIDER_IMAP)
+                    && !meta
+                        .host
+                        .as_deref()
+                        .zip(creds.host.as_deref())
+                        .is_some_and(|(a, b)| !a.is_empty() && a.eq_ignore_ascii_case(b)))
                 || (creds.account_subject.is_some()
                     && meta.account_subject.is_some()
                     && creds.account_subject != meta.account_subject))
@@ -590,6 +596,7 @@ pub struct AccountMeta {
 /// current display address and `owner_aliases` retains prior aliases.
 #[derive(Clone, Debug, Default, PartialEq, Eq)]
 pub struct AccountIdentity {
+    pub(crate) imap_id: Option<String>,
     pub account: String,
     pub account_subject: Option<String>,
     pub owner_aliases: Vec<String>,
@@ -599,6 +606,17 @@ impl AccountIdentity {
     #[must_use]
     pub fn from_meta(meta: &AccountMeta) -> Self {
         Self {
+            imap_id: meta.provider.eq_ignore_ascii_case(PROVIDER_IMAP).then(|| {
+                let input = format!(
+                    "imap\0{}\0{}",
+                    meta.account.to_ascii_lowercase(),
+                    meta.host
+                        .as_deref()
+                        .unwrap_or_default()
+                        .to_ascii_lowercase()
+                );
+                format!("imap:{:x}", Sha256::digest(input.as_bytes()))
+            }),
             account: meta.account.clone(),
             account_subject: meta.account_subject.clone(),
             owner_aliases: meta.owner_aliases.clone(),
@@ -608,6 +626,7 @@ impl AccountIdentity {
     #[must_use]
     pub fn from_account(account: &str) -> Self {
         Self {
+            imap_id: None,
             account: account.to_owned(),
             account_subject: None,
             owner_aliases: Vec::new(),
@@ -615,10 +634,13 @@ impl AccountIdentity {
     }
 
     /// Stable key for SQLite attachment bookkeeping (`checked`, `reports`,
-    /// `forecast_images`, `occurrence_id`). Unchanged (`account`) for Gmail/IMAP;
+    /// `forecast_images`, `occurrence_id`). Host-specific for IMAP, unchanged for Gmail,
     /// alias-stable (`ms:<short_sha256(sub)>`) when `account_subject` is present.
     #[must_use]
     pub fn storage_key(&self) -> String {
+        if let Some(id) = &self.imap_id {
+            return id.clone();
+        }
         if let Some(sub) = self
             .account_subject
             .as_deref()
@@ -636,6 +658,17 @@ impl AccountIdentity {
         } else {
             self.account.clone()
         }
+    }
+
+    /// An older unscoped import still suppresses duplicates, including after
+    /// the owner removes its transcript. Suppression grants no remote authority.
+    pub(crate) fn landed_keys(&self, landed: &[LandedRecord]) -> BTreeSet<String> {
+        let id = self.storage_key();
+        landed
+            .iter()
+            .filter(|r| r.mailbox_id.as_ref().is_none_or(|v| v == &id))
+            .map(|r| r.key.clone())
+            .collect()
     }
 
     /// True iff `decision_account` (from `decisions.jsonl`) belongs to this mailbox.
@@ -657,6 +690,19 @@ impl AccountIdentity {
     /// to this mailbox. Fails closed when subject ownership disagrees.
     #[must_use]
     pub fn owns_transcript_header(&self, header_line: &Value) -> bool {
+        let provider = header_line.get("provider").and_then(Value::as_str);
+        if let Some(id) = &self.imap_id {
+            if provider != Some(PROVIDER_IMAP)
+                || header_line
+                    .pointer("/email/mailbox_id")
+                    .and_then(Value::as_str)
+                    != Some(id.as_str())
+            {
+                return false;
+            }
+        } else if self.account_subject.is_none() && provider != Some(PROVIDER_GMAIL) {
+            return false;
+        }
         let header_sub = header_line
             .pointer("/email/account_subject")
             .and_then(Value::as_str)
@@ -735,6 +781,8 @@ fn is_zero_u32(v: &u32) -> bool {
 /// the owner deletes a message in `transcripts` or via per-run Trash (AC 17).
 #[derive(Clone, Debug, Serialize, Deserialize, PartialEq, Eq)]
 pub struct LandedRecord {
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub mailbox_id: Option<String>,
     pub key: String,
     pub run_id: String,
     pub day: String,
@@ -1565,7 +1613,7 @@ pub fn drop_mailbox_scan(root: &Path, keep_landed_decisions: bool) -> Result<()>
     remove(&root.join(CHOICE_REL), &mut failed);
     let decisions = root.join(DECISIONS_REL);
     if keep_landed_decisions && decisions.is_file() {
-        let landed = landed_key_set(&read_landed(root)?);
+        let landed = current_landed_keys(root, &read_landed(root)?)?;
         let kept: Vec<Decision> = read_decisions(root)?
             .into_iter()
             .filter(|d| landed.contains(&d.key))
@@ -1589,17 +1637,35 @@ pub fn clear_transient_bodies(root: &Path) {
     }
 }
 
+pub(crate) fn current_landed_keys(
+    root: &Path,
+    landed: &[LandedRecord],
+) -> Result<BTreeSet<String>> {
+    Ok(read_account(root)?.map_or_else(
+        || landed_key_set(landed),
+        |meta| AccountIdentity::from_meta(&meta).landed_keys(landed),
+    ))
+}
+
 /// Map every landed `email_key` to whether its exchange is currently live in
 /// the journal (transcript file exists, segment is not tombstoned, and when a
 /// segment carries multiple landed records, the exchange row itself is present).
 #[must_use]
 pub fn live_landed_map(root: &Path, landed: &[LandedRecord]) -> BTreeMap<String, bool> {
+    landed
+        .iter()
+        .zip(landed_liveness(root, landed))
+        .map(|(r, live)| (r.key.clone(), live))
+        .collect()
+}
+
+pub(crate) fn landed_liveness(root: &Path, landed: &[LandedRecord]) -> Vec<bool> {
     let mut counts_by_seg: HashMap<&str, usize> = HashMap::new();
     for rec in landed {
         *counts_by_seg.entry(rec.segment_rel.as_str()).or_insert(0) += 1;
     }
     let mut segment_keys: HashMap<&str, Option<BTreeSet<String>>> = HashMap::new();
-    let mut out = BTreeMap::new();
+    let mut out = Vec::with_capacity(landed.len());
     for rec in landed {
         let seg_dir = root.join("chronicle").join(&rec.segment_rel);
         let transcript = seg_dir.join("conversation_transcript.jsonl");
@@ -1630,7 +1696,7 @@ pub fn live_landed_map(root: &Path, landed: &[LandedRecord]) -> BTreeMap<String,
         } else {
             true
         };
-        out.insert(rec.key.clone(), live);
+        out.push(live);
     }
     out
 }

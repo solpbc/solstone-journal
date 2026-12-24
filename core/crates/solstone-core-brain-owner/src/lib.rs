@@ -48,6 +48,8 @@ pub struct OwnerRefreshOptions {
 pub struct OwnerView {
     pub aggregate_state: String,
     pub reason_code: Option<String>,
+    /// The reason the terminal words, when it isn't `reason_code`.
+    pub worded_reason: Option<String>,
     pub lane: Option<String>,
     pub provider: Option<String>,
     pub model: Option<String>,
@@ -1642,9 +1644,14 @@ pub fn owner_view(journal: &Path, config: &Map<String, Value>, now: Timestamp) -
         .as_deref()
         .and_then(|value| parse_rfc3339(value).ok())
         .map(|value| age(now, value.timestamp()));
+    let reason = inspection.projection.reason_code.as_deref();
+    let worded_reason = solstone_core_brain::worded_reason(reason, inspection.record.as_ref())
+        .filter(|worded| Some(*worded) != reason)
+        .map(str::to_owned);
     OwnerView {
         aggregate_state: inspection.projection.aggregate_state,
         reason_code: inspection.projection.reason_code,
+        worded_reason,
         model: solstone_core_brain::owner_identity_model(
             config,
             inspection.projection.active_lane.as_deref(),
@@ -1696,6 +1703,7 @@ fn empty_view() -> OwnerView {
     OwnerView {
         aggregate_state: "unknown".to_owned(),
         reason_code: None,
+        worded_reason: None,
         lane: None,
         provider: None,
         model: None,
@@ -1718,6 +1726,7 @@ fn transient_view(reason: &'static str, previous: &OwnerView) -> OwnerView {
         }
         .to_owned(),
         reason_code: Some(reason.to_owned()),
+        worded_reason: None,
         lane: previous.lane.clone(),
         provider: previous.provider.clone(),
         model: previous.model.clone(),
@@ -1884,6 +1893,7 @@ mod tests {
         OwnerView {
             aggregate_state: state.to_owned(),
             reason_code: reason.map(str::to_owned),
+            worded_reason: None,
             lane: None,
             provider: None,
             model: None,

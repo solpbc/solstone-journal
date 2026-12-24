@@ -100,7 +100,9 @@ pub(super) fn stopped_readback(locale: &str, error: ReadbackError) -> String {
         ReadbackError::IncompleteDiscovery | ReadbackError::IncompleteDiscoveryAt(_) => {
             "journal.cli.offload.stopped.readback.incomplete.discovery"
         }
-        ReadbackError::ToolFailed => "journal.cli.offload.stopped.readback.tool.failed",
+        ReadbackError::ToolFailed | ReadbackError::ToolRefused { .. } => {
+            "journal.cli.offload.stopped.readback.tool.failed"
+        }
         ReadbackError::NativeFailure => "journal.cli.offload.stopped.readback.native.failure",
         ReadbackError::TargetRootChanged => {
             "journal.cli.offload.stopped.readback.target.root.changed"

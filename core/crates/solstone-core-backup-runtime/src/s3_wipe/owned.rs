@@ -210,6 +210,24 @@ pub(crate) fn no_snapshots(
     Ok(page.keys.is_empty() && page.next.is_none())
 }
 
+/// When a wipe deletes an object. One that is cut short leaves a backup that can
+/// be looked in and backed up to again:
+/// - snapshots first, so none is left whose files are gone;
+/// - the index before the data, because a backup leaves out what the index lists,
+///   and would leave out data that is gone;
+/// - what opens the repository last.
+fn wipe_step(prefix: &str, key: &str) -> u8 {
+    let name = key.strip_prefix(prefix).unwrap_or(key);
+    let name = name.trim_start_matches('/');
+    match name.split_once('/') {
+        Some(("snapshots", _)) => 0,
+        Some(("index", _)) => 1,
+        Some(("keys", _)) => 3,
+        None if name == "config" => 3,
+        _ => 2,
+    }
+}
+
 pub(crate) fn wipe(
     operation: &mut TeardownOperation,
     admission: &CarrierTeardownAdmission,
@@ -226,16 +244,13 @@ pub(crate) fn wipe(
     };
     client.operation.report_mut().phase = RemoteTeardownPhase::Inventory;
     let prefix = binding_prefix(admission)?;
-    // What opens the repository goes last, once all the rest is gone, so that
-    // what a wipe left when it was cut short can still be looked in.
-    let (opens, rest): (Vec<_>, Vec<_>) = client.objects()?.into_iter().partition(|key| {
-        key.strip_prefix(prefix)
-            .map(|name| name.trim_start_matches('/'))
-            .is_some_and(|name| name == "config" || name.starts_with("keys/"))
-    });
-    let batches = rest
-        .chunks(DELETE_OBJECT_BATCH_SIZE)
-        .chain(opens.chunks(DELETE_OBJECT_BATCH_SIZE));
+    let mut keys = client.objects()?;
+    keys.sort_by_key(|key| wipe_step(prefix, key));
+    // A step starts only once the one before it is confirmed gone, so no request
+    // holds two of them: storage may do part of a request, in any order.
+    let batches = keys
+        .chunk_by(|a, b| wipe_step(prefix, a) == wipe_step(prefix, b))
+        .flat_map(|step| step.chunks(DELETE_OBJECT_BATCH_SIZE));
     for batch in batches {
         let body = strict::delete_body(batch)?;
         let md5 = base64(&md5::compute(&body).0);
@@ -279,4 +294,98 @@ pub(crate) fn wipe(
     client.operation.report_mut().uploads_empty = true;
     client.before_delete()?;
     Ok(())
+}
+
+#[cfg(all(test, feature = "full-tests"))]
+mod native_tests {
+    use std::fs;
+    use std::path::{Path, PathBuf};
+    use std::process::Command;
+
+    use super::wipe_step;
+
+    /// Every object of the repository in `repo`, as a wipe names it.
+    fn objects(repo: &Path, folder: &Path, found: &mut Vec<String>) {
+        for entry in fs::read_dir(folder).unwrap().map(Result::unwrap) {
+            if entry.path().is_dir() {
+                objects(repo, &entry.path(), found);
+            } else {
+                let path = entry.path().strip_prefix(repo).unwrap().to_owned();
+                let parts = path.iter().map(|part| part.to_str().unwrap());
+                found.push(parts.collect::<Vec<_>>().join("/"));
+            }
+        }
+    }
+
+    /// Wherever a wipe is cut short, up to what opens the backup, the next backup
+    /// restores, and so does each snapshot that is left. That a backup leaves out
+    /// what the index lists is restic's doing, so only restic can show it.
+    #[test]
+    #[ignore = "requires a native restic executable; set SOLSTONE_NATIVE_RESTIC and run explicitly"]
+    fn a_backup_made_after_a_wipe_was_cut_short_restores() {
+        let restic = std::env::var_os("SOLSTONE_NATIVE_RESTIC").expect("SOLSTONE_NATIVE_RESTIC");
+        let temp = tempfile::tempdir().unwrap();
+        let journal = temp.path().join("journal");
+        fs::create_dir(&journal).unwrap();
+        let run = |repo: &Path, args: &[&str]| {
+            let output = Command::new(&restic)
+                .env_remove("RESTIC_REPOSITORY_FILE")
+                .env_remove("RESTIC_PASSWORD_FILE")
+                .env("RESTIC_PASSWORD", "made-up")
+                .args(["--no-cache", "-q", "-r"])
+                .arg(repo)
+                .args(args)
+                .output()
+                .unwrap();
+            let stderr = String::from_utf8_lossy(&output.stderr);
+            assert!(output.status.success(), "{args:?}: {stderr}");
+        };
+        let backup = |repo: &Path| run(repo, &["backup", journal.to_str().unwrap()]);
+        let whole = temp.path().join("whole");
+        run(&whole, &["init"]);
+        let recording = |seed: u32| {
+            let bytes = (0..100_000u32).flat_map(move |n| {
+                n.wrapping_add(seed)
+                    .wrapping_mul(2_654_435_761)
+                    .to_le_bytes()
+            });
+            bytes.collect::<Vec<_>>()
+        };
+        for seed in [1, 2] {
+            fs::write(journal.join(seed.to_string()), recording(seed * 1_000_000)).unwrap();
+            backup(&whole);
+        }
+        let mut order = Vec::new();
+        objects(&whole, &whole, &mut order);
+        order.sort();
+        order.sort_by_key(|key| wipe_step("", key));
+        let opens = order.iter().position(|key| wipe_step("", key) == 3);
+        for cut in 1..=opens.unwrap() {
+            let left = temp.path().join(format!("cut-{cut}"));
+            for key in &order[cut..] {
+                let to = left.join(key);
+                fs::create_dir_all(to.parent().unwrap()).unwrap();
+                fs::copy(whole.join(key), to).unwrap();
+            }
+            for folder in ["data", "index", "keys", "locks", "snapshots"] {
+                fs::create_dir_all(left.join(folder)).unwrap();
+            }
+            backup(&left);
+            run(&left, &["check", "--read-data"]);
+            let restored: PathBuf = temp.path().join(format!("restored-{cut}"));
+            let snapshot = format!("latest:{}", crate::restic_tree_path(&journal));
+            run(
+                &left,
+                &["restore", &snapshot, "--target", restored.to_str().unwrap()],
+            );
+            for seed in ["1", "2"] {
+                assert_eq!(
+                    fs::read(restored.join(seed)).unwrap(),
+                    fs::read(journal.join(seed)).unwrap(),
+                    "after {:?}",
+                    &order[..cut]
+                );
+            }
+        }
+    }
 }

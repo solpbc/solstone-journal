@@ -341,6 +341,7 @@ fn refused_by_readback(error: ReadbackError) -> RunEnd {
         | ReadbackError::UnsupportedToolVersion
         | ReadbackError::UnsupportedBackend
         | ReadbackError::ToolFailed
+        | ReadbackError::ToolRefused { .. }
         | ReadbackError::NativeFailure => OFFLOAD_STALL_CONFIRM_TOOL_FAILED,
         ReadbackError::CredentialsUnavailable
         | ReadbackError::InvalidSelection

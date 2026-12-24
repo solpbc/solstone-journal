@@ -59,7 +59,7 @@ pub fn present_brain_inspection_in(
             (Some("attestation_rejected"), Some(register)) => {
                 refused_register_text(register, locale)
             }
-            _ => brain_reason_text_in(reason, locale),
+            _ => brain_reason_text_in(worded_reason(reason, inspection.record.as_ref()), locale),
         },
         failing_component,
         evidence: BrainEvidencePresentation {
@@ -334,12 +334,30 @@ pub fn brain_reason_text_in(reason: Option<&str>, locale: &str) -> String {
 /// The one register a refused confidential service failed on, when the
 /// refusal named one.
 fn refused_register(record: Option<&Value>) -> Option<&str> {
+    prerequisite_diagnostic(record, "register")
+}
+
+fn prerequisite_diagnostic<'a>(record: Option<&'a Value>, name: &str) -> Option<&'a str> {
     record?
         .get("evidence")?
         .get("lane_prerequisites")?
         .get("diagnostic")?
-        .get("register")?
+        .get(name)?
         .as_str()
+}
+
+/// The reason whose words an owner reads. A service whose proof never arrived
+/// in time was not checked and found wanting, so it reads as one the journal
+/// couldn't reach. Only the words differ: the record, the state and everything
+/// that acts on them still treat it as a refusal.
+pub fn worded_reason<'a>(reason: Option<&'a str>, record: Option<&Value>) -> Option<&'a str> {
+    let late = reason == Some("attestation_rejected")
+        && prerequisite_diagnostic(record, "verification_reason") == Some("proof_http_timeout");
+    if late {
+        Some("attestation_not_verified")
+    } else {
+        reason
+    }
 }
 
 /// Owner words for a service refused on one register: what the journal

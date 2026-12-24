@@ -1,4 +1,4 @@
-journal.setup.fits.app = berjalan di setiap perangkat yang Anda pilih dan menerima apa yang Anda bagikan dengan aplikasi. semuanya masuk ke jurnal Anda.
+journal.setup.fits.app = berjalan di setiap perangkat yang Anda pilih dan menerima apa yang Anda bagikan dengannya. semuanya masuk ke jurnal Anda.
 
 journal.setup.fits.app.term = aplikasi { $platform_name }
 
@@ -6,7 +6,7 @@ journal.setup.fits.journal.computer = berada di komputer jurnal Anda dan menyimp
 
 journal.setup.fits.journal.phone = berada di ponsel ini dan menyimpan semua yang masuk ke dalamnya.
 
-journal.setup.fits.thinking = membantu jurnal Anda memahami apa yang disimpannya. pilih tempat pemrosesan berlangsung di bawah, atau nanti.
+journal.setup.fits.thinking = membantu jurnal Anda memahami apa yang disimpannya. pilih di bawah tempat pemikiran berlangsung, atau nanti.
 
 journal.setup.fits.thinking.term = pemikiran
 
@@ -16,7 +16,7 @@ journal.setup.footer.computer = jurnal Anda disimpan di komputer jurnal Anda. pe
 
 journal.setup.footer.phone = jurnal Anda disimpan di ponsel ini. pemikiran menggunakan opsi yang Anda pilih.
 
-journal.window.automatic.update.notice.paused.body = jurnal Anda tidak dapat menginstal pembaruan dua kali berturut-turut, sehingga berhenti mencoba. versi yang Anda miliki tetap berjalan.
+journal.window.automatic.update.notice.paused.body = jurnal Anda gagal menginstal pembaruan dua kali berturut-turut, sehingga berhenti mencoba. versi yang Anda miliki tetap berjalan.
 
 journal.window.automatic.update.notice.paused.title = pembaruan otomatis berhenti
 
@@ -152,7 +152,7 @@ journal.window.chrome.view.status.document.title = { $view ->
         [agents] agen - journal
         [activities] aktivitas - journal
         [backup] cadangan - journal
-        [body] tubuh - journal
+        [body] data tubuh - journal
         [curation] saran - journal
         [entities] entitas - journal
         [health] status - journal
@@ -351,7 +351,7 @@ journal.window.entities.copy.conn.kind.chip.words.mentioned = penyebutan
 
 journal.window.entities.copy.conn.kind.words.attended.with = acara
 
-journal.window.entities.copy.conn.kind.words.co.present = di sekitar bersama
+journal.window.entities.copy.conn.kind.words.co.present = hadir bersama
 
 journal.window.entities.copy.conn.kind.words.created = dibuat
 
@@ -425,7 +425,7 @@ journal.window.entities.copy.conn.summary.calendar = { $slot1 } hanya dari kalen
 
 journal.window.entities.copy.conn.with.you.eyebrow = bersama Anda
 
-journal.window.entities.copy.conn.with.you.failed = tidak dapat memeriksa riwayat Anda sendiri dengan entitas ini baru saja.
+journal.window.entities.copy.conn.with.you.failed = baru saja tidak dapat memeriksa riwayat Anda sendiri dengan entitas ini.
 
 journal.window.entities.copy.conn.with.you.summary = { $slot1 } momen bersama · terbaru: { $slot2 } ({ $slot3 })
 
@@ -445,7 +445,7 @@ journal.window.entities.copy.detach.reattach.action = kaitkan kembali →
 
 journal.window.entities.copy.detected.all.hidden = semua yang terdeteksi di sini belakangan ini tersembunyi.
 
-journal.window.entities.copy.detected.empty = belum ada apa-apa di sini. seiring Anda menambahkan ke jurnal Anda, orang, tempat, dan hal lain akan muncul di sini.
+journal.window.entities.copy.detected.empty = belum ada apa-apa di sini. seiring Anda menambahkan data ke jurnal Anda, orang, tempat, dan hal lain akan muncul di sini.
 
 journal.window.entities.copy.detected.hidden.badge = tersembunyi
 
@@ -537,7 +537,7 @@ journal.window.entities.copy.faces.retry = coba lagi
 
 journal.window.entities.copy.faces.see.others = pilih yang lain
 
-journal.window.entities.copy.faces.settings.link = aktifkan di Pengaturan
+journal.window.entities.copy.faces.settings.link = aktifkan saran di Pengaturan
 
 journal.window.entities.copy.faces.show.again = urungkan
 
@@ -589,7 +589,7 @@ journal.window.entities.copy.grid.unit.one = catatan
 
 journal.window.entities.copy.grid.unit.other = catatan
 
-journal.window.entities.copy.hide.pane.help = memindahkannya ke tersembunyi, tempat Anda dapat menampilkannya lagi. catatan dan deteksi entitas itu di fasetnya keluar dari pencarian, dan agen yang terhubung tidak dapat mengaksesnya.
+journal.window.entities.copy.hide.pane.help = memindahkannya ke bagian tersembunyi, tempat Anda dapat menampilkannya lagi. catatan dan deteksi entitas itu di fasetnya tidak lagi muncul di pencarian, dan agen yang terhubung tidak dapat mengaksesnya.
 
 journal.window.entities.copy.obs.disclosure = menampilkan { $slot1 } terbaru dari { $slot2 } momen
 
@@ -673,7 +673,7 @@ journal.window.entities.copy.voice.open = buka rekaman
 
 journal.window.entities.copy.voice.owner.notice = suara Anda dikelola di halaman pembicara, terpisah dari sampel suara orang lain.
 
-journal.window.entities.copy.voice.owner.open.speakers = buka pembicara
+journal.window.entities.copy.voice.owner.open.speakers = buka halaman pembicara
 
 journal.window.entities.copy.voice.remove = hapus
 
@@ -694,7 +694,7 @@ journal.window.entities.curation.browse.bridge.add = tambahkan petunjuk
 journal.window.entities.curation.browse.bridge.empty = belum ada nama di { $facet_name }.
 
 journal.window.entities.curation.browse.bridge.listed = { $quantity ->
-       *[other] { $count } nama ini adalah petunjuk yang membantu menempatkan momen di { $facet_name }.
+       *[other] { $count } dari nama-nama ini adalah petunjuk yang membantu menempatkan momen di { $facet_name }.
     }
 
 journal.window.entities.curation.browse.bridge.review = tinjau petunjuk
@@ -733,11 +733,11 @@ journal.window.entities.curation.facets.move = pindahkan ke…
 
 journal.window.entities.curation.facets.none.active = saat ini tidak ada di faset mana pun.
 
-journal.window.entities.curation.facets.subtitle = tempat { $entity_name } berada di jurnal Anda. jika faset menggunakan { $entity_name } sebagai salah satu dari 20 petunjuk teratasnya, itu ditandai di bawah.
+journal.window.entities.curation.facets.subtitle = tempat { $entity_name } berada di jurnal Anda. jika faset menggunakan { $entity_name } sebagai salah satu dari 20 petunjuk teratasnya, faset tersebut ditandai di bawah.
 
 journal.window.entities.curation.lifecycle.delete.button = hapus
 
-journal.window.entities.curation.lifecycle.delete.desc = memindahkan { $entity_name } dan catatan tersimpannya ke tong sampah, tempat Anda dapat memulihkannya sampai dihapus permanen. jika { $entity_name } muncul pada hari-hari mendatang, jurnal Anda dapat mendeteksinya lagi. gunakan sembunyikan sebagai gantinya untuk menjauhkannya dari jurnal Anda.
+journal.window.entities.curation.lifecycle.delete.desc = memindahkan { $entity_name } dan catatan tersimpannya ke tong sampah, tempat Anda dapat memulihkannya sampai dihapus permanen. jika { $entity_name } muncul pada hari-hari mendatang, jurnal Anda dapat mendeteksinya lagi. gunakan opsi sembunyikan sebagai gantinya untuk menjauhkannya dari jurnal Anda.
 
 journal.window.entities.curation.lifecycle.delete.hide.instead = sembunyikan saja
 
@@ -745,11 +745,11 @@ journal.window.entities.curation.lifecycle.delete.title = hapus ke tong sampah
 
 journal.window.entities.curation.lifecycle.heading = sembunyikan atau hapus
 
-journal.window.entities.curation.lifecycle.hidden.banner = { $entity_name } tersembunyi. catatan dan deteksinya di fasetnya tetap di luar pencarian, petunjuk, dan agen yang terhubung sampai Anda menampilkannya lagi.
+journal.window.entities.curation.lifecycle.hidden.banner = { $entity_name } tersembunyi. catatan dan deteksinya di fasetnya tetap dikecualikan dari pencarian, petunjuk, dan agen yang terhubung sampai Anda menampilkannya lagi.
 
 journal.window.entities.curation.lifecycle.hide.button = sembunyikan
 
-journal.window.entities.curation.lifecycle.hide.desc = mengeluarkan { $entity_name } dari semua faset dan petunjuk. catatan dan deteksinya di fasetnya keluar dari pencarian serta agen yang terhubung, dan jurnal Anda tidak akan mengembalikannya atau menampilkannya di faset tersebut. Anda dapat menampilkannya lagi kapan saja di bagian tersembunyi.
+journal.window.entities.curation.lifecycle.hide.desc = mengeluarkan { $entity_name } dari semua faset dan petunjuk. catatan dan deteksinya di fasetnya tidak lagi muncul di pencarian dan tidak lagi tersedia bagi agen yang terhubung, dan jurnal Anda tidak akan mengembalikannya atau menampilkannya di faset tersebut. Anda dapat menampilkannya lagi kapan saja di bagian tersembunyi.
 
 journal.window.entities.curation.lifecycle.hide.title = sembunyikan dari jurnal Anda
 
@@ -765,9 +765,9 @@ journal.window.entities.curation.notes.add.trigger = + tambahkan catatan
 
 journal.window.entities.curation.notes.edit.cancel = batal
 
-journal.window.entities.curation.notes.edit.helper = pembaruan harian tidak akan menimpa catatan yang Anda edit, dan membaca ulang hari-hari lama tidak akan mengembalikan kalimat sebelumnya.
+journal.window.entities.curation.notes.edit.helper = pembaruan harian tidak akan menimpa catatan yang Anda edit, dan membaca ulang hari-hari sebelumnya tidak akan mengembalikan kalimat lama.
 
-journal.window.entities.curation.notes.edit.helper.multi = memperbarui catatan ini di { $facets }. pembaruan harian tidak akan menimpa catatan yang Anda edit, dan membaca ulang hari-hari lama tidak akan mengembalikan kalimat sebelumnya.
+journal.window.entities.curation.notes.edit.helper.multi = memperbarui catatan ini di { $facets }. pembaruan harian tidak akan menimpa catatan yang Anda edit, dan membaca ulang hari-hari sebelumnya tidak akan mengembalikan kalimat lama.
 
 journal.window.entities.curation.notes.edit.save = simpan
 
@@ -947,7 +947,7 @@ journal.window.entities.detail.hero.duplicate.review = tinjau penggabungan
 
 journal.window.entities.detail.hero.duplicate.title = kemungkinan duplikat: { $other_name }
 
-journal.window.entities.detail.hero.hidden.body = catatan dan deteksinya di fasetnya tetap di luar pencarian, dan agen yang terhubung tidak dapat mengaksesnya. menampilkannya lagi akan mengembalikannya.
+journal.window.entities.detail.hero.hidden.body = catatan dan deteksinya di fasetnya tetap dikecualikan dari pencarian, dan agen yang terhubung tidak dapat mengaksesnya. menampilkannya lagi akan mengembalikannya.
 
 journal.window.entities.detail.hero.hidden.title = { $entity_name } tersembunyi
 
@@ -999,7 +999,7 @@ journal.window.entities.detected.page.range = { $total_quantity ->
 
 journal.window.entities.detected.unhide.failed = tidak dapat menampilkan lagi { $entity_name }. tidak ada yang berubah.
 
-journal.window.entities.edit.type.leave.person.warning = mengubah dari jenis orang menonaktifkan pencocokan pembicara otomatis dan pencocokan wajah untuk foto profil pada entri ini. sampel yang tersimpan tetap ada di jurnal Anda jika Anda beralih kembali.
+journal.window.entities.edit.type.leave.person.warning = mengganti jenis orang dengan jenis lain menonaktifkan pencocokan pembicara otomatis dan pencocokan wajah untuk foto profil pada entri ini. sampel yang tersimpan tetap ada di jurnal Anda jika Anda beralih kembali.
 
 journal.window.entities.entity.delete.copy.again.if.your.journal.finds.it.again = jika jurnal Anda menemukannya lagi nanti, entitas itu ditambahkan sebagai entitas baru.
 
@@ -1033,9 +1033,9 @@ journal.window.entities.entity.delete.copy.gone.it.s.no.longer.in.your = sudah t
 
 journal.window.entities.entity.delete.copy.last.facet.your.journal.needs.at.least.one = jurnal Anda memerlukan setidaknya satu faset yang tidak dijeda.
 
-journal.window.entities.entity.delete.copy.lead.this.erases.the.entity.s.own = ini menghapus permanen milik entitas ini:
+journal.window.entities.entity.delete.copy.lead.this.erases.the.entity.s.own = ini menghapus permanen hal-hal berikut milik entitas ini:
 
-journal.window.entities.entity.delete.copy.lead.this.moves.the.entity.s.own = ini memindahkan milik entitas ini:
+journal.window.entities.entity.delete.copy.lead.this.moves.the.entity.s.own = ini memindahkan hal-hal berikut milik entitas ini:
 
 journal.window.entities.entity.delete.copy.move.to.trash.move.to.trash = pindahkan ke tong sampah
 
@@ -1059,13 +1059,13 @@ journal.window.entities.entity.delete.copy.reach.many.they.leave.your.journal.no
 
 journal.window.entities.entity.delete.copy.reach.many.they.leave.your.journal.now.and.variant2 = entitas-entitas ini keluar dari jurnal Anda sekarang dan menunggu di tong sampah, lalu dihapus permanen. Anda dapat memulihkan masing-masing sampai saat itu.
 
-journal.window.entities.entity.delete.copy.record.damaged.your.journal.couldn.t.update.its = jurnal Anda tidak dapat memperbarui catatan entitasnya. tidak ada yang dipindahkan.
+journal.window.entities.entity.delete.copy.record.damaged.your.journal.couldn.t.update.its = jurnal Anda tidak dapat memperbarui daftar entitasnya. tidak ada yang dipindahkan.
 
-journal.window.entities.entity.delete.copy.record.damaged.your.journal.couldn.t.update.its.variant2 = jurnal Anda tidak dapat memperbarui catatan entitasnya. tidak ada yang dihapus permanen.
+journal.window.entities.entity.delete.copy.record.damaged.your.journal.couldn.t.update.its.variant2 = jurnal Anda tidak dapat memperbarui daftar entitasnya. tidak ada yang dihapus permanen.
 
-journal.window.entities.entity.delete.copy.record.damaged.your.journal.couldn.t.update.its.variant3 = jurnal Anda tidak dapat memperbarui catatan entitasnya, sehingga ini tidak dipindahkan.
+journal.window.entities.entity.delete.copy.record.damaged.your.journal.couldn.t.update.its.variant3 = jurnal Anda tidak dapat memperbarui daftar entitasnya, sehingga ini tidak dipindahkan.
 
-journal.window.entities.entity.delete.copy.record.damaged.your.journal.couldn.t.update.its.variant4 = jurnal Anda tidak dapat memperbarui catatan entitasnya, sehingga ini tidak dihapus permanen.
+journal.window.entities.entity.delete.copy.record.damaged.your.journal.couldn.t.update.its.variant4 = jurnal Anda tidak dapat memperbarui daftar entitasnya, sehingga ini tidak dihapus permanen.
 
 journal.window.entities.entity.delete.copy.recover.recover = pulihkan
 
@@ -1163,16 +1163,16 @@ journal.window.entities.faces.unconfirmed.alt = wajah dari rapat yang mungkin ad
 
 journal.window.entities.faces.unconfirmed.alt.photos = foto profil dari rapat atau foto yang mungkin adalah { $entity_name }, belum dikonfirmasi
 
-journal.window.entities.facet.detach.confirm = lepaskan kaitan { $entity_name } dari { $facet_name }? tetap ada di jurnal Anda dan dapat dikaitkan kembali kapan saja.
+journal.window.entities.facet.detach.confirm = lepaskan kaitan { $entity_name } dari { $facet_name }? entitas ini tetap ada di jurnal Anda dan dapat dikaitkan kembali kapan saja.
 
 journal.window.entities.facet.detach.confirm.many = { $total_quantity ->
-       *[other] lepaskan kaitan { $total } entitas dari { $facet_name }? tetap ada di jurnal Anda dan dapat dikaitkan kembali kapan saja.
+       *[other] lepaskan kaitan { $total } entitas dari { $facet_name }? entitas tersebut tetap ada di jurnal Anda dan dapat dikaitkan kembali kapan saja.
     }
 
 journal.window.entities.facet.detach.done = kaitan dilepaskan dari { $facet_name }. { $entity_name } masih ada di jurnal Anda.
 
 journal.window.entities.facet.detach.set.done = { $total_quantity ->
-       *[other] kaitan { $total } entitas dilepaskan dari { $facet_name }. masih ada di jurnal Anda.
+       *[other] kaitan { $total } entitas dilepaskan dari { $facet_name }. entitas tersebut masih ada di jurnal Anda.
     }
 
 journal.window.entities.facet.detach.set.none = tidak dapat melepaskan kaitan apa pun dari { $facet_name }.
@@ -1182,7 +1182,7 @@ journal.window.entities.facet.detach.set.part = { $total_quantity ->
     }
 
 journal.window.entities.facet.detach.set.still = { $remaining_quantity ->
-       *[other] { $remaining } tidak dapat dilepaskan kaitannya dan masih dipilih agar Anda dapat mencobanya lagi.
+       *[other] { $remaining } tidak dapat dilepaskan kaitannya dan masih terpilih agar Anda dapat mencobanya lagi.
     }
 
 journal.window.entities.facet.empty.heading = belum ada apa-apa di { $facet_name }.
@@ -1232,10 +1232,10 @@ journal.window.entities.heading.that.search.couldn.t.be.run = pencarian itu tida
 journal.window.entities.heading.this.entity.couldn.t.be.loaded = entitas ini tidak dapat dimuat
 
 journal.window.entities.hide.already.absent.count = { $existing_quantity ->
-       *[other] { $existing } sudah tersembunyi atau hilang.
+       *[other] { $existing } sudah tersembunyi atau sudah tidak ada.
     }
 
-journal.window.entities.hide.detail.action.help = { $action_start }sembunyikan{ $action_end } { $description_start }memindahkannya ke tersembunyi, tempat Anda dapat menampilkannya lagi. catatan dan deteksi entitas itu di fasetnya keluar dari pencarian, dan agen yang terhubung tidak dapat mengaksesnya.{ $description_end }
+journal.window.entities.hide.detail.action.help = { $action_start }sembunyikan{ $action_end } { $description_start }memindahkannya ke bagian tersembunyi, tempat Anda dapat menampilkannya lagi. catatan dan deteksi entitas itu di fasetnya tidak lagi muncul di pencarian, dan agen yang terhubung tidak dapat mengaksesnya.{ $description_end }
 
 journal.window.entities.hide.done.count = { $hidden_quantity ->
        *[other] { $hidden } entitas disembunyikan.
@@ -1276,7 +1276,7 @@ journal.window.entities.hide.undo.done = { $restored_quantity ->
     }
 
 journal.window.entities.hide.undo.help = { $hidden_quantity ->
-       *[other] urungkan mengembalikannya, termasuk fasetnya. entitas ini juga ada di bagian tersembunyi kapan pun Anda menginginkannya.
+       *[other] memilih urungkan akan mengembalikannya, termasuk fasetnya. entitas ini juga ada di bagian tersembunyi kapan pun Anda menginginkannya.
     }
 
 journal.window.entities.hide.undo.partial = { $failed_quantity ->
@@ -1294,15 +1294,15 @@ journal.window.entities.hide.undo.progress = { $restored_quantity ->
     }
 
 journal.window.entities.hide.undo.records.missing.one.entity = { $records_quantity ->
-       *[other] mungkin kembali tanpa semua fasetnya: { $records } item di jurnal Anda tidak dapat dibaca ({ $paths }).
+       *[other] entitas ini mungkin sudah kembali tanpa semua fasetnya: { $records } item di jurnal Anda tidak dapat dibaca ({ $paths }).
     }
 
 journal.window.entities.hide.undo.records.missing.several.entities = { $records_quantity ->
-       *[other] sebagian mungkin kembali tanpa semua fasetnya: { $records } item di jurnal Anda tidak dapat dibaca ({ $paths }).
+       *[other] sebagian mungkin sudah kembali tanpa semua fasetnya: { $records } item di jurnal Anda tidak dapat dibaca ({ $paths }).
     }
 
 journal.window.entities.hide.undo.stopped = { $restored_quantity ->
-       *[other] pengurungan berhenti setelah mengembalikan { $restored } dari { $total_quantity ->
+       *[other] proses urungkan berhenti setelah mengembalikan { $restored } dari { $total_quantity ->
        *[other] { $total }
     }. sisanya masih ada di bagian tersembunyi.
     }
@@ -1325,7 +1325,7 @@ journal.window.entities.linkedin.listed.one = LinkedIn mencantumkan { $value } p
 
 journal.window.entities.linkedin.not.them = bukan orangnya
 
-journal.window.entities.linkedin.open = buka hari Anda terhubung
+journal.window.entities.linkedin.open = buka hari saat Anda terhubung
 
 journal.window.entities.linkedin.removed = Anda menyatakan bahwa koneksi LinkedIn dengan nama ini adalah orang lain.
 
@@ -1489,14 +1489,14 @@ journal.window.entities.observation.grid.count = { $quantity ->
 
 journal.window.entities.observation.latest.day = hari terbaru: { $day }
 
-journal.window.entities.observation.none.with.entity = belum ada apa-apa dengan { $entity_name }.
+journal.window.entities.observation.none.with.entity = belum ada apa pun yang terkait dengan { $entity_name }.
 
 journal.window.entities.observation.none.with.entity.shared = belum ada catatan tentang { $entity_name } di sini. keterkaitan di atas berasal dari acara bersama.
 
 journal.window.entities.observation.range = { $start_day } – { $end_day }
 
 journal.window.entities.observation.show.all = { $observations_quantity ->
-       *[other] tampilkan { $observations } catatan
+       *[other] tampilkan semua { $observations } catatan
     }
 
 journal.window.entities.response.alias.conflict = Alias '{ $alias }' bentrok dengan entitas '{ $conflicting_name }'.
@@ -1519,7 +1519,7 @@ journal.window.entities.response.candidate.facet.facet.creation.failed = pembuat
 
 journal.window.entities.response.candidate.facet.facet.lookup.failed = pencarian faset gagal
 
-journal.window.entities.response.candidate.facet.slug.invalid = Nama faset tidak valid '{ $facet }': harus huruf kecil, diawali huruf, dan hanya berisi huruf, angka, tanda hubung, atau garis bawah
+journal.window.entities.response.candidate.facet.slug.invalid = Nama faset '{ $facet }' tidak valid: harus huruf kecil, diawali huruf, dan hanya berisi huruf, angka, tanda hubung, atau garis bawah
 
 journal.window.entities.response.candidate.not.found = kandidat tidak ditemukan
 
@@ -1545,7 +1545,7 @@ journal.window.entities.response.delete.refusal.link.unreadable = kaitan faset t
 
 journal.window.entities.response.delete.refusal.principal = Anda tidak dapat menghapus diri Anda sendiri
 
-journal.window.entities.response.delete.refusal.record.damaged = catatan entitas terhapus jurnal Anda tidak dapat diperbarui
+journal.window.entities.response.delete.refusal.record.damaged = daftar entitas terhapus di jurnal Anda tidak dapat diperbarui
 
 journal.window.entities.response.detail.access.denied = akses ditolak
 
@@ -1569,9 +1569,9 @@ journal.window.entities.response.detail.batch.block.failed = pemblokiran batch g
 
 journal.window.entities.response.detail.batch.unblock.failed = pembukaan blokir batch gagal
 
-journal.window.entities.response.detail.body.is.not.valid.json = body bukan { $slot1 } yang valid
+journal.window.entities.response.detail.body.is.not.valid.json = isi permintaan bukan { $slot1 } yang valid
 
-journal.window.entities.response.detail.body.must.be.a.json.object = body harus berupa objek { $slot1 }
+journal.window.entities.response.detail.body.must.be.a.json.object = isi permintaan harus berupa objek { $slot1 }
 
 journal.window.entities.response.detail.candidate.read.failed = pembacaan kandidat gagal
 
@@ -1595,7 +1595,7 @@ journal.window.entities.response.detail.detected.entity.update.failed = pembarua
 
 journal.window.entities.response.detail.detected.read.failed = pembacaan entitas terdeteksi gagal
 
-journal.window.entities.response.detail.detections.can.t.be.shown.here.which.names.are = deteksi tidak dapat ditampilkan di sini: nama yang disembunyikan tidak dapat dibaca
+journal.window.entities.response.detail.detections.can.t.be.shown.here.which.names.are = deteksi tidak dapat ditampilkan di sini: daftar nama yang disembunyikan tidak dapat dibaca
 
 journal.window.entities.response.detail.entity.alias.update.failed = pembaruan alias entitas gagal
 
@@ -1671,7 +1671,7 @@ journal.window.entities.response.detail.ids.is.required = ids wajib diisi
 
 journal.window.entities.response.detail.ids.must.be.an.array = ids harus berupa array
 
-journal.window.entities.response.detail.index.plate.task.failed = tugas pelat indeks gagal
+journal.window.entities.response.detail.index.plate.task.failed = tugas indeks gagal
 
 journal.window.entities.response.detail.invalid.detected.entity = entitas terdeteksi tidak valid
 
@@ -1725,7 +1725,7 @@ journal.window.entities.response.detail.recorded.entity.choice.is.absent.from.th
 
 journal.window.entities.response.detail.recorded.entity.choice.is.hidden = pilihan entitas yang tercatat tersembunyi
 
-journal.window.entities.response.detail.request.body.could.not.be.read = body permintaan tidak dapat dibaca
+journal.window.entities.response.detail.request.body.could.not.be.read = isi permintaan tidak dapat dibaca
 
 journal.window.entities.response.detail.resolution.task.failed = tugas resolusi gagal
 
@@ -1763,7 +1763,7 @@ journal.window.entities.response.detail.the.name.couldn.t.be.changed.so.nothing.
 
 journal.window.entities.response.detail.the.names.hidden.in.this.facet.can.t.be = nama yang tersembunyi di faset ini tidak dapat dibaca, sehingga tidak ada yang berubah
 
-journal.window.entities.response.detail.this.entity.is.hidden.so.its.names.can.t = entitas ini tersembunyi, sehingga namanya tidak dapat berubah sampai ditampilkan lagi
+journal.window.entities.response.detail.this.entity.is.hidden.so.its.names.can.t = entitas ini tersembunyi, sehingga namanya tidak dapat berubah sampai entitas ini ditampilkan lagi
 
 journal.window.entities.response.detail.this.entity.is.hidden.unhide.it.in.the.entities = Entitas ini tersembunyi. Tampilkan lagi di tampilan entitas terlebih dahulu.
 
@@ -1783,11 +1783,11 @@ journal.window.entities.response.entity.merged.permanent = '{ $merged_id }' tela
 
 journal.window.entities.response.entity.missing = Entitas '{ $entity_id }' tidak ditemukan
 
-journal.window.entities.response.entity.type.invalid = Jenis entitas tidak valid { $entity_type }
+journal.window.entities.response.entity.type.invalid = Jenis entitas { $entity_type } tidak valid
 
 journal.window.entities.response.entity.type.invalid.query = Jenis entitas tidak valid: { $entity_type }
 
-journal.window.entities.response.entity.type.invalid.write = Jenis entitas tidak valid '{ $entity_type }'
+journal.window.entities.response.entity.type.invalid.write = Jenis entitas '{ $entity_type }' tidak valid
 
 journal.window.entities.response.facet.entity.missing = '{ $entity_name }' tidak ada di faset ini. tambahkan ke sini terlebih dahulu, lalu tambahkan catatan tentang entitas itu.
 
@@ -1869,13 +1869,13 @@ journal.window.entities.state.edit.unavailable = tidak tersedia
 
 journal.window.entities.text.couldn.t.hide.them = tidak dapat menyembunyikannya.
 
-journal.window.entities.text.hiding.stopped.partway.undo.puts.back = penyembunyian berhenti di tengah proses. urungkan mengembalikan semua yang disembunyikan.
+journal.window.entities.text.hiding.stopped.partway.undo.puts.back = penyembunyian berhenti di tengah proses. memilih urungkan akan mengembalikan semua yang disembunyikan.
 
 journal.window.entities.text.loading = memuat…
 
 journal.window.entities.text.loading.entities = memuat entitas…
 
-journal.window.entities.text.undo.stopped.before.putting.any.back = pengurungan berhenti sebelum mengembalikan apa pun. semuanya masih ada di bagian tersembunyi.
+journal.window.entities.text.undo.stopped.before.putting.any.back = proses urungkan berhenti sebelum mengembalikan apa pun. semuanya masih ada di bagian tersembunyi.
 
 journal.window.entities.tidy.duplicate.count = { $pairs_quantity ->
        *[other] { $pairs } kemungkinan duplikat
@@ -2015,7 +2015,7 @@ journal.window.entities.visible.text.comma.separated.list.of.alternative.names =
 
 journal.window.entities.visible.text.connections = keterkaitan
 
-journal.window.entities.visible.text.couldn.t.load.that.page.of = tidak dapat memuat halaman entitas itu.
+journal.window.entities.visible.text.couldn.t.load.that.page.of = tidak dapat memuat halaman itu dari daftar entitas.
 
 journal.window.entities.visible.text.description = deskripsi
 
@@ -2025,7 +2025,7 @@ journal.window.entities.visible.text.detached = tidak lagi terkait
 
 journal.window.entities.visible.text.detected.entities = entitas terdeteksi
 
-journal.window.entities.visible.text.dots.are.the.facets.a.name = titik adalah faset tempat nama muncul.
+journal.window.entities.visible.text.dots.are.the.facets.a.name = titik menunjukkan faset tempat nama muncul.
 
 journal.window.entities.visible.text.each.pair.below.becomes.one.entity = setiap pasangan di bawah menjadi satu entitas. penggabungan tidak dapat diurungkan.
 
@@ -2037,7 +2037,7 @@ journal.window.entities.visible.text.facets = faset
 
 journal.window.entities.visible.text.failed.to.save.changes = gagal menyimpan perubahan
 
-journal.window.entities.visible.text.found.by.ai.in.the.last = ditemukan oleh AI dalam 30 hari terakhir. beri bintang untuk menambahkan ke jurnal Anda
+journal.window.entities.visible.text.found.by.ai.in.the.last = ditemukan oleh AI dalam 30 hari terakhir. beri bintang untuk menambahkannya ke jurnal Anda
 
 journal.window.entities.visible.text.has.voiceprint = Memiliki sidik suara
 
@@ -2055,7 +2055,7 @@ journal.window.entities.visible.text.loading.entities = memuat entitas…
 
 journal.window.entities.visible.text.loading.this.entity = memuat entitas ini…
 
-journal.window.entities.visible.text.more.about.hidden = selengkapnya tentang tersembunyi
+journal.window.entities.visible.text.more.about.hidden = selengkapnya tentang bagian tersembunyi
 
 journal.window.entities.visible.text.name.is.required = nama wajib diisi
 
@@ -2097,7 +2097,7 @@ journal.window.entities.visible.text.select.a.facet.to.add.entities = Pilih fase
 
 journal.window.entities.visible.text.still.working = masih diproses…
 
-journal.window.entities.visible.text.they.move.to.hidden.where.you = entitas ini dipindahkan ke tersembunyi, tempat Anda dapat menampilkannya lagi. agen yang terhubung tidak dapat mengaksesnya. entitas Anda sendiri tidak pernah ada di kelompok ini.
+journal.window.entities.visible.text.they.move.to.hidden.where.you = entitas ini dipindahkan ke bagian tersembunyi, tempat Anda dapat menampilkannya lagi. agen yang terhubung tidak dapat mengaksesnya. entitas Anda sendiri tidak pernah ada di kelompok ini.
 
 journal.window.entities.visible.text.try.again = coba lagi
 
@@ -2211,7 +2211,7 @@ journal.window.network.accessible.name.devices = perangkat
 
 journal.window.network.accessible.name.how.your.devices.reach.your.journal = cara perangkat Anda terhubung ke jurnal Anda
 
-journal.window.network.address.home.address.hostname.unsupported = ini memerlukan alamat IP. untuk terhubung ke jurnal Anda melalui nama dari mana saja, aktifkan jaringan pribadi Anda.
+journal.window.network.address.home.address.hostname.unsupported = ini memerlukan alamat IP. untuk terhubung ke jurnal Anda menggunakan nama dari mana saja, aktifkan jaringan pribadi Anda.
 
 journal.window.network.address.home.invalid.port = gunakan alamat tempat jurnal Anda dapat dijangkau, dengan port { $port }: alamat di jaringan Anda sendiri, seperti 192.168.1.44:{ $port }, atau alamat publik yang Anda siapkan.
 
@@ -2227,7 +2227,7 @@ journal.window.network.brandlock.line = jurnal Anda selalu pribadi, hanya milik 
 
 journal.window.network.button.label.cancel.edit = batal edit
 
-journal.window.network.button.label.clear.your.name = bersihkan nama Anda
+journal.window.network.button.label.clear.your.name = hapus nama yang Anda buat
 
 journal.window.network.button.label.forget = lupakan
 
@@ -2239,15 +2239,15 @@ journal.window.network.button.label.save.name = simpan nama
 
 journal.window.network.button.label.unpair = lepaskan pemasangan
 
-journal.window.network.ca.fp.label = sidik jari kunci
+journal.window.network.ca.fp.label = sidik jari
 
-journal.window.network.ca.fp.note = perangkat Anda memeriksa ini saat terhubung, agar tidak seorang pun di antaranya dapat berpura-pura menjadi jurnal Anda.
+journal.window.network.ca.fp.note = perangkat Anda memeriksa ini saat terhubung, agar tidak ada pihak di tengah yang dapat berpura-pura menjadi jurnal Anda.
 
 journal.window.network.check.again.label = periksa lagi
 
 journal.window.network.check.pairing.cta = periksa pemasangan
 
-journal.window.network.client.last.added.at = terakhir ditambahkan { $timestamp }
+journal.window.network.client.last.added.at = terakhir menambahkan data { $timestamp }
 
 journal.window.network.computer.linux.note = di Linux, Anda juga dapat menyimpan tautan sebagai { $filename } lalu menjalankan:
 
@@ -2259,27 +2259,27 @@ journal.window.network.connection.line.labels.connected.connected.now = terhubun
 
 journal.window.network.connection.line.labels.disconnected.not.connected.right.now = tidak terhubung saat ini
 
-journal.window.network.connection.line.labels.stale.connection.not.reporting = koneksi tidak melaporkan
+journal.window.network.connection.line.labels.stale.connection.not.reporting = koneksi tidak melaporkan status
 
-journal.window.network.delivery.adding = sedang menambahkan
+journal.window.network.delivery.adding = sedang menambahkan data
 
-journal.window.network.delivery.checkin.never = tidak pernah
+journal.window.network.delivery.checkin.never = belum pernah
 
 journal.window.network.delivery.connection.unavailable = koneksi tidak tersedia
 
-journal.window.network.delivery.earlier = ditambahkan sebelumnya
+journal.window.network.delivery.earlier = menambahkan data sebelumnya
 
 journal.window.network.delivery.failing = unggahan ditolak
 
-journal.window.network.delivery.group.labels.adding.adding.to.your.journal.now = sedang menambahkan ke jurnal Anda
+journal.window.network.delivery.group.labels.adding.adding.to.your.journal.now = sedang menambahkan data ke jurnal Anda
 
-journal.window.network.delivery.group.labels.failing.not.adding.right.now = tidak menambahkan saat ini
+journal.window.network.delivery.group.labels.failing.not.adding.right.now = tidak menambahkan data saat ini
 
 journal.window.network.delivery.group.labels.never.nothing.added.yet = belum ada yang ditambahkan
 
-journal.window.network.delivery.group.labels.quiet.quiet.for.a.while = senyap sementara waktu
+journal.window.network.delivery.group.labels.quiet.quiet.for.a.while = sudah beberapa waktu senyap
 
-journal.window.network.delivery.group.labels.recent.added.recently = baru ditambahkan
+journal.window.network.delivery.group.labels.recent.added.recently = baru saja menambahkan data
 
 journal.window.network.delivery.group.labels.unknown.delivery.unavailable = pengiriman tidak tersedia
 
@@ -2335,9 +2335,9 @@ journal.window.network.device.refusal.that.device.couldn.t.be.removed = perangka
 
 journal.window.network.device.remove.heading = keluarkan dari jurnal Anda
 
-journal.window.network.device.security.body = aplikasi solstone di { $device } menjalankan { $installed }, yang melewatkan perbaikan keamanan. perbarui ke { $fixed_in } atau lebih baru.
+journal.window.network.device.security.body = aplikasi solstone di { $device } menjalankan { $installed }, yang belum memiliki perbaikan keamanan. perbarui ke { $fixed_in } atau lebih baru.
 
-journal.window.network.device.security.body.no.version = aplikasi solstone di { $device } melewatkan perbaikan keamanan. perbarui ke { $fixed_in } atau lebih baru.
+journal.window.network.device.security.body.no.version = aplikasi solstone di { $device } belum memiliki perbaikan keamanan. perbarui ke { $fixed_in } atau lebih baru.
 
 journal.window.network.device.security.recovery = { $kind ->
         [mac] perbarui aplikasi solstone di Mac itu untuk menghilangkan pemberitahuan ini.
@@ -2360,11 +2360,11 @@ journal.window.network.disclosure.label.device.details = detail perangkat
 
 journal.window.network.error.access.basis.required = dasar akses wajib ada
 
-journal.window.network.error.authorization.ledger.duplicate.cid.authorized.client.ledger.contains.a = buku besar klien terotorisasi berisi pengenal klien duplikat
+journal.window.network.error.authorization.ledger.duplicate.cid.authorized.client.ledger.contains.a = daftar klien terotorisasi berisi pengenal klien duplikat
 
-journal.window.network.error.authorization.ledger.malformed.authorized.client.ledger.is.invalid = buku besar klien terotorisasi tidak valid
+journal.window.network.error.authorization.ledger.malformed.authorized.client.ledger.is.invalid = daftar klien terotorisasi tidak valid
 
-journal.window.network.error.authorization.ledger.unreadable.authorized.client.ledger.could.not = buku besar klien terotorisasi tidak dapat dibaca
+journal.window.network.error.authorization.ledger.unreadable.authorized.client.ledger.could.not = daftar klien terotorisasi tidak dapat dibaca
 
 journal.window.network.error.client.description.unreadable.client.description.store.could.not = penyimpanan deskripsi klien tidak dapat dibaca
 
@@ -2430,7 +2430,7 @@ journal.window.network.free.cancelled.headline = jaringan pribadi tidak diaktifk
 
 journal.window.network.free.contact.support = hubungi dukungan
 
-journal.window.network.free.detail.p1 = { $slot1 } mengoperasikan relai ini di { $slot2 } dan bertanggung jawab atasnya. relai meneruskan byte terenkripsi yang tidak dapat dibacanya. { $slot3 } dan { $slot4 } dapat melihat alamat jaringan, waktu, dan seberapa banyak data terenkripsi yang berpindah, serta tidak melihat apa pun di dalamnya. jaringan pribadi tidak meminta akses masuk.
+journal.window.network.free.detail.p1 = { $slot1 } mengoperasikan relai ini di { $slot2 } dan bertanggung jawab atasnya. relai meneruskan byte terenkripsi yang tidak dapat dibacanya. { $slot3 } dan { $slot4 } dapat melihat alamat jaringan, waktu, dan seberapa banyak data terenkripsi yang berpindah, serta tidak melihat apa pun di dalamnya. jaringan pribadi tidak meminta Anda masuk.
 
 journal.window.network.free.detail.p2 = komputer yang menjalankan jurnal Anda tetap perlu aktif agar perangkat dapat terhubung saat Anda bepergian.
 
@@ -2438,7 +2438,7 @@ journal.window.network.free.detail.p3 = jika layanan { $slot1 } tidak dapat dija
 
 journal.window.network.free.detail.p4 = menonaktifkan jaringan pribadi menghentikan akses jarak jauh dan menghentikan jurnal Anda memperpanjang akses relai.
 
-journal.window.network.free.detail.summary = cara ini dilindungi
+journal.window.network.free.detail.summary = bagaimana ini dilindungi
 
 journal.window.network.free.disable.confirm = nonaktifkan jaringan pribadi? jurnal Anda tetap aman, perangkat Anda tetap dipasangkan, dan masih dapat terhubung ke jurnal Anda melalui Wi-Fi atau VPN Anda sendiri. menonaktifkannya menghentikan akses dari mana saja, menutup koneksi relai aktif, dan menghentikan jurnal Anda memperpanjang akses relai. Anda dapat mengaktifkannya kembali kapan saja.
 
@@ -2472,9 +2472,9 @@ journal.window.network.free.pending.headline = menunggu untuk mengaktifkan jarin
 
 journal.window.network.free.relay.sees = { $company } melihat bahwa terjadi koneksi.
 
-journal.window.network.free.selector.hint = pilihan Anda, ganti kapan saja. keduanya sama-sama mengenkripsi koneksi antara perangkat Anda dan jurnal Anda secara ujung ke ujung; tidak ada di antaranya yang dapat membacanya.
+journal.window.network.free.selector.hint = pilihan Anda, ganti kapan saja. dengan pilihan mana pun, koneksi antara perangkat Anda dan jurnal Anda terenkripsi ujung ke ujung; tidak ada pihak di tengah yang dapat membacanya.
 
-journal.window.network.free.turning.on.detail = menghubungkan ke relai { $slot1 }. tidak perlu akses masuk.
+journal.window.network.free.turning.on.detail = menghubungkan ke relai { $slot1 }. tidak perlu masuk.
 
 journal.window.network.free.turning.on.status = mengaktifkan jaringan pribadi Anda...
 
@@ -2520,7 +2520,7 @@ journal.window.network.local.network.not.reachable = perangkat tidak dapat terhu
 
 journal.window.network.local.network.open = terbuka untuk perangkat di jaringan Anda
 
-journal.window.network.local.network.open.cta = terbuka untuk perangkat di jaringan Anda
+journal.window.network.local.network.open.cta = buka untuk perangkat di jaringan Anda
 
 journal.window.network.local.network.open.note = perangkat di jaringan yang sama dapat dipasangkan langsung dengan jurnal Anda.
 
@@ -2538,7 +2538,7 @@ journal.window.network.local.network.windows.asks.note = Windows kemudian mungki
 
 journal.window.network.modal.title = pasangkan perangkat
 
-journal.window.network.mode.byo.body.note = perangkat Anda terhubung langsung ke jurnal Anda. tidak ada yang lewat melalui { $company }.
+journal.window.network.mode.byo.body.note = perangkat Anda terhubung langsung ke jurnal Anda. tidak ada yang melewati { $company }.
 
 journal.window.network.mode.byo.name = milik Anda sendiri
 
@@ -2602,7 +2602,7 @@ journal.window.network.pair.older = pasangkan aplikasi lama
 
 journal.window.network.pair.public.address.expiry = tautan pemasangan ini menggunakan alamat publik Anda. kedaluwarsa dalam { $remaining_time }.
 
-journal.window.network.pair.relay.expiry = tautan ini memasangkan melalui jaringan pribadi Anda, sehingga perangkat dapat berada di mana saja. kedaluwarsa dalam { $remaining_time }.
+journal.window.network.pair.relay.expiry = tautan ini memasangkan perangkat melalui jaringan pribadi Anda, sehingga perangkat dapat berada di mana saja. kedaluwarsa dalam { $remaining_time }.
 
 journal.window.network.pair.removalunknown = tidak dapat memastikan apakah perangkat ini dikeluarkan. segarkan daftar sebelum mencoba lagi.
 
@@ -2620,7 +2620,7 @@ journal.window.network.pair.type.computer = komputer lain
 
 journal.window.network.pair.type.phone = ponsel
 
-journal.window.network.pair.type.prompt = apa yang bergabung?
+journal.window.network.pair.type.prompt = perangkat apa yang akan bergabung?
 
 journal.window.network.pair.update = perbarui aplikasi solstone di perangkat yang Anda pasangkan, lalu buka tautan baru.
 
@@ -2646,7 +2646,7 @@ journal.window.network.phone.step.one = buka aplikasi solstone di ponsel Anda da
 
 journal.window.network.phone.step.two = atau arahkan kamera ponsel Anda ke kode tersebut dan ketuk tautannya
 
-journal.window.network.private.link.disable.confirm = nonaktifkan jaringan pribadi Anda? perangkat Anda akan terhubung ke jurnal Anda hanya melalui Wi-Fi atau VPN Anda sendiri sampai Anda mengaktifkannya kembali. perangkat Anda tetap dipasangkan. menonaktifkan ini di sini tidak mengubah apa pun di portal layanan.
+journal.window.network.private.link.disable.confirm = nonaktifkan jaringan pribadi Anda? perangkat Anda hanya dapat terhubung ke jurnal Anda melalui Wi-Fi atau VPN Anda sendiri sampai Anda mengaktifkannya kembali. perangkat Anda tetap dipasangkan. menonaktifkan ini di sini tidak mengubah apa pun di portal layanan.
 
 journal.window.network.private.link.disable.confirm.closed = nonaktifkan jaringan pribadi Anda? perangkat Anda yang lain tidak akan dapat terhubung ke jurnal Anda sama sekali selama akses jaringan lokal nonaktif. perangkat Anda tetap dipasangkan, dan menonaktifkan ini di sini tidak mengubah apa pun di portal layanan.
 
@@ -2654,7 +2654,7 @@ journal.window.network.private.link.disable.cta = nonaktifkan jaringan pribadi
 
 journal.window.network.private.link.disable.failed = tidak dapat menonaktifkan jaringan pribadi Anda. jaringan pribadi masih aktif. coba lagi.
 
-journal.window.network.private.link.disable.keep = tetap aktifkan
+journal.window.network.private.link.disable.keep = biarkan tetap aktif
 
 journal.window.network.private.link.disable.success = jaringan pribadi nonaktif. perangkat tetap dapat terhubung melalui Wi-Fi atau VPN Anda.
 
@@ -2700,7 +2700,7 @@ journal.window.network.reach.home.address.unusable = alamat tersimpan ini tidak 
 
 journal.window.network.reach.home.candidates.label = pilih alamat untuk jurnal Anda
 
-journal.window.network.reach.home.candidates.refresh.fail = disimpan, tetapi tidak dapat menyegarkan. menampilkan alamat terakhir yang dikonfirmasi.
+journal.window.network.reach.home.candidates.refresh.fail = disimpan, tetapi tidak dapat menyegarkan alamat. menampilkan alamat terakhir yang dikonfirmasi.
 
 journal.window.network.reach.home.candidates.unavailable = tidak dapat memeriksa alamat jurnal Anda. Anda masih dapat mengetik alamat di bawah.
 
@@ -2712,13 +2712,13 @@ journal.window.network.reach.host.address.disclosure = gunakan alamat lain
 
 journal.window.network.reach.host.address.note = dapat berupa alamat di jaringan Anda sendiri, VPN Anda, atau alamat publik yang Anda siapkan sendiri, misalnya dengan meneruskan port di router Anda.
 
-journal.window.network.reach.selector.hint = pilihan Anda, ganti kapan saja. keduanya sama-sama dienkripsi ujung ke ujung dan hanya perangkat Anda yang dapat membacanya.
+journal.window.network.reach.selector.hint = pilihan Anda, ganti kapan saja. dengan pilihan mana pun, data yang disinkronkan dienkripsi ujung ke ujung dan hanya perangkat Anda yang dapat membacanya.
 
 journal.window.network.reach.selector.title = cara perangkat Anda terhubung ke jurnal Anda
 
 journal.window.network.reach.spl.active.body = perangkat Anda terhubung ke jurnal Anda melalui internet, di mana pun Anda berada.
 
-journal.window.network.reach.spl.connecting.note = jurnal Anda sedang menghubungkan. ini biasanya cepat.
+journal.window.network.reach.spl.connecting.note = jurnal Anda sedang berusaha terhubung. ini biasanya cepat.
 
 journal.window.network.reach.spl.manage.label = kelola jaringan pribadi Anda di portal layanan →
 
@@ -2786,7 +2786,7 @@ journal.window.network.success.verify.note.this.computer = jika aplikasi solston
 
 journal.window.network.text.loading.network = memuat jaringan…
 
-journal.window.network.this.computer.app.finds = jika aplikasi solstone di komputer ini belum dipasangkan, aplikasi dapat menemukan jurnal Anda sendiri: buka dan pilih "hubungkan ke jurnal Anda". untuk menggunakan tautan sebagai gantinya:
+journal.window.network.this.computer.app.finds = jika aplikasi solstone di komputer ini belum dipasangkan, aplikasi dapat menemukan sendiri jurnal Anda: buka aplikasinya lalu pilih "hubungkan ke jurnal Anda". untuk menggunakan tautan sebagai gantinya:
 
 journal.window.network.this.computer.step.one = salin tautan pemasangan di bawah dan buka di browser di komputer ini
 
@@ -2794,11 +2794,11 @@ journal.window.network.title.pair.qr = QR pemasangan
 
 journal.window.network.unpair.action = lepaskan pemasangan perangkat
 
-journal.window.network.unpair.body = perangkat ini langsung kehilangan akses, dan sinkronisasi perpustakaan foto atau notifikasi untuk perangkat ini berhenti sampai Anda memasangkannya lagi. apa pun di perangkat yang belum masuk ke jurnal Anda hanya tetap berada di perangkat itu. kenangan yang sudah ada di jurnal Anda tetap aman.
+journal.window.network.unpair.body = perangkat ini langsung kehilangan akses, dan sinkronisasi perpustakaan foto atau notifikasi untuk perangkat ini berhenti sampai Anda memasangkannya lagi. apa pun di perangkat yang belum masuk ke jurnal Anda tetap hanya ada di perangkat itu. kenangan yang sudah ada di jurnal Anda tetap aman.
 
-journal.window.network.unpair.body.named = { $device_name } langsung kehilangan akses, dan sinkronisasi perpustakaan foto atau notifikasi untuk perangkat ini berhenti sampai Anda memasangkannya lagi. apa pun di perangkat yang belum masuk ke jurnal Anda hanya tetap berada di perangkat itu. kenangan yang sudah ada di jurnal Anda tetap aman.
+journal.window.network.unpair.body.named = { $device_name } langsung kehilangan akses, dan sinkronisasi perpustakaan foto atau notifikasi untuk perangkat ini berhenti sampai Anda memasangkannya lagi. apa pun di perangkat yang belum masuk ke jurnal Anda tetap hanya ada di perangkat itu. kenangan yang sudah ada di jurnal Anda tetap aman.
 
-journal.window.network.unpair.cancel = tetap pasangkan
+journal.window.network.unpair.cancel = tetap dipasangkan
 
 journal.window.network.unpair.named.device = lepaskan pemasangan '{ $device_name }'?
 
@@ -2814,7 +2814,7 @@ journal.window.network.visible.text.device.id = ID perangkat
 
 journal.window.network.visible.text.journal = Anda
 
-journal.window.network.visible.text.last.added = terakhir ditambahkan
+journal.window.network.visible.text.last.added = terakhir menambahkan data
 
 journal.window.network.visible.text.last.check.in = kontak terakhir
 
@@ -2846,7 +2846,7 @@ journal.window.network.window.explanation.couldn.t.finish.that.request = tidak d
 
 journal.window.network.window.explanation.couldn.t.turn.off.your.private = tidak dapat menonaktifkan jaringan pribadi Anda.
 
-journal.window.network.window.explanation.link.pairing.link.clipboard.write.failed = link: penulisan papan klip tautan pemasangan gagal
+journal.window.network.window.explanation.link.pairing.link.clipboard.write.failed = link: penulisan tautan pemasangan ke papan klip gagal
 
 journal.window.network.window.explanation.private.network.isn.t.on.yet = jaringan pribadi belum aktif
 
@@ -2891,7 +2891,7 @@ journal.window.stored.body.summary.activities.no.facet = { $quantity ->
     }
 
 journal.window.stored.body.summary.activities.refreshed = { $quantity ->
-       *[other] { $count } olahraga, malam tidur, dan sesi kesadaran mengubah waktu atau jenisnya dalam impor ini, dan kini menampilkan yang baru.
+       *[other] { $count } olahraga, malam tidur, dan sesi kesadaran berubah waktu atau jenisnya dalam impor ini, dan kini menampilkan yang baru.
     }
 
 journal.window.stored.body.summary.activities.refused = Beberapa olahraga, malam tidur, atau sesi kesadaran tidak dapat ditampilkan di { $facets }. Impor berikutnya akan mencoba lagi.
@@ -2936,17 +2936,17 @@ journal.window.stored.body.summary.held.back.reading = { $quantity ->
        *[other] { $count } pengukuran tidak ditambahkan, karena bagian jurnal tempatnya berada tidak dapat dibaca.
     }
 
-journal.window.stored.body.summary.hole.converging = - { $endpoint }, { $place }: berubah di Oura sejak itu, dan jurnal belum selesai memindahkannya ke waktu barunya; impor yang meminta hari ini lagi akan menyelesaikannya
+journal.window.stored.body.summary.hole.converging = - { $endpoint }, { $place }: berubah di Oura sejak itu, dan jurnal belum selesai memindahkannya ke waktu barunya; impor yang meminta tanggal ini lagi akan menyelesaikannya
 
 journal.window.stored.body.summary.hole.deferred = - { $endpoint }, { $place }: Oura memindahkan ini melewati tengah malam; jurnal Anda mempertahankan waktu yang pertama kali disimpan
 
-journal.window.stored.body.summary.hole.held.back = - { $endpoint }, { $place }: belum ditambahkan: mungkin sudah ada di bagian jurnal yang tidak dapat dibaca; impor yang meminta hari ini lagi akan mencoba lagi
+journal.window.stored.body.summary.hole.held.back = - { $endpoint }, { $place }: belum ditambahkan: mungkin sudah ada di bagian jurnal yang tidak dapat dibaca; impor yang meminta tanggal ini lagi akan mencoba lagi
 
 journal.window.stored.body.summary.hole.moved.far = - { $endpoint }, { $place }: Oura memindahkan ini lebih dari satu hari; jurnal Anda mempertahankannya di tempat pertama kali disimpan
 
-journal.window.stored.body.summary.hole.record.refused = - { $endpoint }, { $place }: tidak dapat ditampilkan pada harinya; impor yang meminta hari ini lagi akan mencoba lagi
+journal.window.stored.body.summary.hole.record.refused = - { $endpoint }, { $place }: tidak dapat ditampilkan pada harinya; impor yang meminta tanggal ini lagi akan mencoba lagi
 
-journal.window.stored.body.summary.hole.unreadable = - { $endpoint }, { $place }: bagian jurnal tempat item ini berada tidak dapat dibaca; impor yang meminta hari ini lagi akan mencoba lagi
+journal.window.stored.body.summary.hole.unreadable = - { $endpoint }, { $place }: bagian jurnal tempat item ini berada tidak dapat dibaca; impor yang meminta tanggal ini lagi akan mencoba lagi
 
 journal.window.stored.body.summary.joined.hidden = { $quantity ->
        *[other] { $count } item bergabung dengan olahraga yang Anda sembunyikan, sehingga juga disembunyikan.
@@ -2963,19 +2963,19 @@ journal.window.stored.body.summary.listed.moved = { $quantity ->
     }
 
 journal.window.stored.body.summary.listed.over.none.none.shown = { $quantity ->
-       *[other] tidak ada item yang sudah tercantum yang dipindahkan: { $count } item akan dipindahkan, dan tidak ada yang ditampilkan kepada Anda.
+       *[other] tidak ada item yang sudah tercantum yang dipindahkan: { $count } item tadinya akan dipindahkan, dan tidak ada yang ditampilkan kepada Anda.
     }
 
 journal.window.stored.body.summary.listed.over.none.shown = { $quantity ->
-       *[other] tidak ada item yang sudah tercantum yang dipindahkan: { $count } item akan dipindahkan, dan { $shown } diberitahukan kepada Anda.
+       *[other] tidak ada item yang sudah tercantum yang dipindahkan: { $count } item tadinya akan dipindahkan, dan Anda diberi tahu { $shown }.
     }
 
 journal.window.stored.body.summary.listed.over.some.none.shown = { $quantity ->
-       *[other] sisa item yang sudah tercantum tetap di tempatnya: { $count } item akan dipindahkan seluruhnya, dan tidak ada yang ditampilkan kepada Anda.
+       *[other] sisa item yang sudah tercantum tetap di tempatnya: { $count } item tadinya akan dipindahkan seluruhnya, dan tidak ada yang ditampilkan kepada Anda.
     }
 
 journal.window.stored.body.summary.listed.over.some.shown = { $quantity ->
-       *[other] sisa item yang sudah tercantum tetap di tempatnya: { $count } item akan dipindahkan seluruhnya, dan { $shown } diberitahukan kepada Anda.
+       *[other] sisa item yang sudah tercantum tetap di tempatnya: { $count } item tadinya akan dipindahkan seluruhnya, dan Anda diberi tahu { $shown }.
     }
 
 journal.window.stored.body.summary.metric.daily.activity = aktivitas harian
@@ -3034,9 +3034,9 @@ journal.window.stored.body.summary.oura.read.heartrate = { $quantity ->
        *[other] - { $endpoint }: dibaca: { $count } pengukuran untuk { $days }
     }
 
-journal.window.stored.body.summary.oura.refusal.documented = ini memerlukan izin "{ $scope }"; untuk mengimpornya, hubungkan Oura lagi dan izinkan
+journal.window.stored.body.summary.oura.refusal.documented = ini memerlukan izin "{ $scope }"; untuk mengimpornya, hubungkan Oura lagi dan berikan izinnya
 
-journal.window.stored.body.summary.oura.refusal.named = Oura menyatakan ini memerlukan izin { $scopes }; untuk mengimpornya, hubungkan Oura lagi dan izinkan
+journal.window.stored.body.summary.oura.refusal.named = Oura menyatakan ini memerlukan izin { $scopes }; untuk mengimpornya, hubungkan Oura lagi dan berikan izinnya
 
 journal.window.stored.body.summary.oura.refusal.not.named = Oura tidak menyebutkan izin yang diperlukan
 
@@ -3113,14 +3113,14 @@ journal.window.stored.body.summary.strava.added.only = { $quantity ->
     }
 
 journal.window.stored.body.summary.strava.conversion.moves.open = { $quantity ->
-       *[other] { $count } item belum selesai dipindahkan. jurnal Anda akan mencoba lagi saat berikutnya dimulai, dan Anda dapat mengeditnya setelah itu.
+       *[other] { $count } item belum selesai dipindahkan. jurnal Anda akan mencoba lagi saat dimulai berikutnya, dan Anda dapat mengeditnya setelah itu.
     }
 
 journal.window.stored.body.summary.strava.conversion.no.workout = { $quantity ->
-       *[other] { $count } item sebelumnya tidak diubah karena jurnal Anda tidak dapat memastikan olahraga mana yang dimilikinya.
+       *[other] { $count } item sebelumnya tidak diubah karena jurnal Anda tidak dapat memastikan item tersebut milik olahraga yang mana.
     }
 
-journal.window.stored.body.summary.strava.conversion.waiting = sebagian olahraga sebelumnya belum dapat diperbarui. jurnal Anda akan mencoba lagi saat berikutnya dimulai.
+journal.window.stored.body.summary.strava.conversion.waiting = sebagian olahraga sebelumnya belum dapat diperbarui. jurnal Anda akan mencoba lagi saat dimulai berikutnya.
 
 journal.window.stored.body.summary.strava.facet.chosen = Anda memilih faset { $facet } untuk impor ini.
 
@@ -3161,11 +3161,11 @@ journal.window.stored.body.summary.strava.listed.moved = { $quantity ->
     }
 
 journal.window.stored.body.summary.strava.listed.over.none.shown = { $quantity ->
-       *[other] tidak ada yang sudah dikelompokkan yang dipindahkan: { $count } olahraga akan dipindahkan, dan tidak ada yang ditampilkan kepada Anda.
+       *[other] tidak ada yang sudah dikelompokkan yang dipindahkan: { $count } olahraga tadinya akan dipindahkan, dan tidak ada yang ditampilkan kepada Anda.
     }
 
 journal.window.stored.body.summary.strava.listed.over.shown = { $quantity ->
-       *[other] tidak ada yang sudah dikelompokkan yang dipindahkan: { $count } olahraga akan dipindahkan, dan { $shown } diberitahukan kepada Anda.
+       *[other] tidak ada yang sudah dikelompokkan yang dipindahkan: { $count } olahraga tadinya akan dipindahkan, dan Anda diberi tahu { $shown }.
     }
 
 journal.window.stored.body.summary.strava.names.cached = { $quantity ->
@@ -3199,7 +3199,7 @@ journal.window.stored.body.summary.strava.names.set.aside = { $quantity ->
 journal.window.stored.body.summary.strava.names.store.unavailable = jurnal Anda tidak dapat membuka atau menyimpan apa yang dicatatnya dari olahraga Anda, sehingga tidak semua orang atau perlengkapan di dalamnya dibaca atau ditambahkan kali ini. mengimpor lagi akan mencoba sekali lagi.
 
 journal.window.stored.body.summary.strava.names.waiting.lane = { $quantity ->
-       *[other] kata-kata dari { $count } olahraga tidak dibaca kali ini: tidak ada opsi pemikiran tersiapkan yang boleh membacanya, sehingga akan dibaca setelah disiapkan dan Anda mengimpor lagi.
+       *[other] kata-kata dari { $count } olahraga tidak dibaca kali ini: belum ada pemikiran disiapkan yang boleh membacanya, sehingga akan dibaca setelah pemikiran disiapkan dan Anda mengimpor lagi.
     }
 
 journal.window.stored.body.summary.strava.names.waiting.no.condition = { $quantity ->
@@ -3247,7 +3247,7 @@ journal.window.stored.body.summary.took.facet = { $quantity ->
     }
 
 journal.window.stored.body.summary.unsure.bullet = { $quantity ->
-       *[other] - { $endpoint }: { $count } tidak ditambahkan; jurnal tidak dapat memastikan apakah ada dalam yang Anda hapus dari { $days }
+       *[other] - { $endpoint }: { $count } tidak ditambahkan; jurnal tidak dapat memastikan apakah termasuk data yang Anda hapus dari { $days }
     }
 
 journal.window.stored.body.summary.windows.count = { $quantity ->
@@ -3278,7 +3278,7 @@ journal.window.stored.document.marker.image.description.raster = > [deskripsi ga
 
 journal.window.stored.document.marker.image.description.unavailable.no.raster = > [deskripsi gambar tidak tersedia — { $reason }; gambar halaman tidak dapat dibuat]
 
-journal.window.stored.document.marker.image.description.unavailable.raster = > [deskripsi gambar tidak tersedia — { $reason }; gambar halaman dipertahankan di { $path }]
+journal.window.stored.document.marker.image.description.unavailable.raster = > [deskripsi gambar tidak tersedia — { $reason }; gambar halaman disimpan di { $path }]
 
 journal.window.stored.document.marker.image.description.unavailable.stripped = > [deskripsi gambar tidak tersedia — { $reason }]
 
@@ -3288,7 +3288,7 @@ journal.window.stored.document.marker.model.extracted.raster = > [diekstrak mode
 
 journal.window.stored.document.marker.page.text.unavailable.no.raster = > [teks halaman tidak tersedia — { $reason }; gambar halaman tidak dapat dibuat]
 
-journal.window.stored.document.marker.page.text.unavailable.raster = > [teks halaman tidak tersedia — { $reason }; gambar halaman dipertahankan di { $path }]
+journal.window.stored.document.marker.page.text.unavailable.raster = > [teks halaman tidak tersedia — { $reason }; gambar halaman disimpan di { $path }]
 
 journal.window.stored.document.marker.page.text.unavailable.stripped = > [teks halaman tidak tersedia — { $reason }]
 
@@ -3388,12 +3388,12 @@ journal.window.stored.event.rrule.nth.sat = { $position ->
     }
 
 journal.window.stored.event.rrule.nth.sun = { $position ->
-        [first] Minggu pertama
-        [second] Minggu kedua
-        [third] Minggu ketiga
-        [fourth] Minggu keempat
-        [fifth] Minggu kelima
-       *[last] Minggu terakhir
+        [first] hari Minggu pertama
+        [second] hari Minggu kedua
+        [third] hari Minggu ketiga
+        [fourth] hari Minggu keempat
+        [fifth] hari Minggu kelima
+       *[last] hari Minggu terakhir
     }
 
 journal.window.stored.event.rrule.nth.thu = { $position ->
@@ -3501,7 +3501,7 @@ journal.window.system.health.backlog.age.minute = { $quantity ->
        *[other] { $count } menit
     }
 
-journal.window.system.health.backlog.day.a.chatgpt.usage.limit.was.reached.check.usage.and.app.limits.in.chatgpt = batas penggunaan ChatGPT tercapai. periksa batas penggunaan dan aplikasi di Pengaturan ChatGPT
+journal.window.system.health.backlog.day.a.chatgpt.usage.limit.was.reached.check.usage.and.app.limits.in.chatgpt = batas penggunaan ChatGPT tercapai. periksa penggunaan dan batas aplikasi di Pengaturan ChatGPT
 
 journal.window.system.health.backlog.day.a.processing.step.keeps.failing.try.again = langkah pemrosesan terus gagal. coba lagi
 
@@ -3519,7 +3519,7 @@ journal.window.system.health.backlog.day.repair.status.is.unclear.right.now = st
 
 journal.window.system.health.backlog.day.repairing.itself.check.back.soon = sedang memperbaiki diri. periksa kembali sebentar lagi
 
-journal.window.system.health.backlog.day.signed.out.of.chatgpt.sign.in.again.on.the.thinking.page = keluar dari ChatGPT. masuk lagi di halaman pemikiran
+journal.window.system.health.backlog.day.signed.out.of.chatgpt.sign.in.again.on.the.thinking.page = sudah keluar dari ChatGPT. masuk lagi di halaman pemikiran
 
 journal.window.system.health.backlog.day.the.ai.model.spent.its.whole.reply.thinking.try.another.model.on.the.th = model AI menghabiskan seluruh balasannya untuk berpikir. coba model lain di halaman pemikiran
 
@@ -3533,7 +3533,7 @@ journal.window.system.health.backlog.day.this.day.s.remaining.content.still.will
 
 journal.window.system.health.backlog.day.waiting.to.retry.automatically.no.action.needed.yet = menunggu untuk mencoba lagi secara otomatis. belum perlu tindakan
 
-journal.window.system.health.backlog.day.your.ai.provider.turned.down.your.key.check.it.on.the.thinking.page = penyedia AI Anda menolak kunci Anda. periksa di halaman pemikiran
+journal.window.system.health.backlog.day.your.ai.provider.turned.down.your.key.check.it.on.the.thinking.page = penyedia AI Anda menolak kunci Anda. periksa kunci itu di halaman pemikiran
 
 journal.window.system.health.backlog.verdict.age.unknown = tanpa waktu yang andal untuk pembaruan status terakhirnya, jurnal Anda tidak dapat memastikan apakah sudah terkini.
 
@@ -3573,7 +3573,7 @@ journal.window.system.health.index.behind.count = { $quantity ->
 
 journal.window.system.health.index.building = pencarian masih dibangun.
 
-journal.window.system.health.index.catching.up = pencarian sedang mengejar ketertinggalan dengan jurnal Anda.
+journal.window.system.health.index.catching.up = pencarian sedang mengejar ketertinggalan dari jurnal Anda.
 
 journal.window.system.health.index.check.overdue = pemeriksaan harian pencarian belum selesai selama lebih dari dua hari, sehingga sebagian perubahan mungkin tidak ada di pencarian.
 
@@ -3591,7 +3591,7 @@ journal.window.system.health.index.ok = pencarian sudah terkini dengan jurnal An
 
 journal.window.system.health.index.queued.unavailable = pencarian tidak dapat memeriksa pembaruan dalam antreannya saat ini.
 
-journal.window.system.health.index.repair = pencarian berhenti memperbarui dan perlu diperbaiki.
+journal.window.system.health.index.repair = pencarian berhenti diperbarui dan perlu diperbaiki.
 
 journal.window.system.health.index.repeated.rebuild = pencarian harus dibangun ulang lebih dari sekali minggu ini, yang dapat berarti disk mulai rusak.
 
@@ -3611,13 +3611,13 @@ journal.window.system.health.not.yet.engine.spp = jurnal Anda mulai mengejar ket
 
 journal.window.system.health.not.yet.first.night = Anda akan melihat apakah jurnal Anda sudah terkini setelah malam pertamanya.
 
-journal.window.system.health.not.yet.search = pencarian mengejar ketertinggalan semalaman.
+journal.window.system.health.not.yet.search = pencarian mengejar ketertinggalan pada malam hari.
 
-journal.window.system.health.unfinished.template.many.days = { $slot1 } aktivitas tidak dapat menyelesaikan pemrosesan. terlama: { $slot2 }
+journal.window.system.health.unfinished.template.many.days = { $slot1 } aktivitas tidak selesai diproses. terlama: { $slot2 }
 
-journal.window.system.health.unfinished.template.many.one.day = { $slot1 } aktivitas dari { $slot2 } tidak dapat menyelesaikan pemrosesan
+journal.window.system.health.unfinished.template.many.one.day = { $slot1 } aktivitas dari { $slot2 } tidak selesai diproses
 
-journal.window.system.health.unfinished.template.one = aktivitas dari { $slot1 } tidak dapat menyelesaikan pemrosesan
+journal.window.system.health.unfinished.template.one = aktivitas dari { $slot1 } tidak selesai diproses
 
 journal.window.time.duration.day.count = { $quantity ->
        *[other] { $count } hari

@@ -90,6 +90,22 @@ fn open_db(root: &Path) -> Result<Connection> {
         )?;
         tx.commit()?;
     }
+    // Old picks without mailbox provenance stay on disk. A new
+    // explicit pick can replace one after the transcript proves ownership.
+    let has_account = |conn: &Connection| {
+        conn.query_row(
+            "SELECT EXISTS(SELECT 1 FROM pragma_table_info('requests') WHERE name='account')",
+            [],
+            |row| row.get::<_, bool>(0),
+        )
+    };
+    if !has_account(&db)? {
+        let tx = db.transaction_with_behavior(TransactionBehavior::Immediate)?;
+        if !has_account(&tx)? {
+            tx.execute("ALTER TABLE requests ADD COLUMN account TEXT", [])?;
+        }
+        tx.commit()?;
+    }
     Ok(db)
 }
 
@@ -666,7 +682,7 @@ pub(crate) fn land_new_segments(
                     "INSERT OR REPLACE INTO checked(account, key, policy)
                      SELECT ?1, ?2, ?3
                      WHERE NOT EXISTS (
-                         SELECT 1 FROM requests WHERE source_key = ?2 OR (?4 != '' AND source_key = ?4)
+                         SELECT 1 FROM requests WHERE account = ?1 AND (source_key = ?2 OR (?4 != '' AND source_key = ?4))
                      )",
                     params![storage_key, key, policy, pkey],
                 )?;
@@ -679,13 +695,17 @@ pub(crate) fn land_new_segments(
 
 /// True when `attachment-state.sqlite` contains a pending manual request ID not yet
 /// attempted in the current sync loop.
-pub(crate) fn has_unattempted_requests(root: &Path, attempted: &HashSet<String>) -> Result<bool> {
+pub(crate) fn has_unattempted_requests(
+    root: &Path,
+    account: &str,
+    attempted: &HashSet<String>,
+) -> Result<bool> {
     if !db_path(root).is_file() {
         return Ok(false);
     }
     let db = open_db(root)?;
-    let mut stmt = db.prepare("SELECT id FROM requests")?;
-    let rows = stmt.query_map([], |r| r.get::<_, String>(0))?;
+    let mut stmt = db.prepare("SELECT id FROM requests WHERE account=?1")?;
+    let rows = stmt.query_map([account], |r| r.get::<_, String>(0))?;
     for row in rows {
         if !attempted.contains(&row?) {
             return Ok(true);
@@ -716,8 +736,8 @@ pub(crate) fn enrich(
     // Count even a request whose last eligible reply disappeared. Snapshot
     // before checked so a concurrent queue invalidation gets another pass.
     let requested: HashSet<String> = db
-        .prepare("SELECT id FROM requests")?
-        .query_map([], |r| r.get::<_, String>(0))?
+        .prepare("SELECT id FROM requests WHERE account=?1")?
+        .query_map([&storage_key], |r| r.get::<_, String>(0))?
         .collect::<rusqlite::Result<_>>()?;
     attempted_requests.extend(requested.iter().cloned());
 
@@ -742,6 +762,11 @@ pub(crate) fn enrich(
     let mut history_total = 0usize;
     let mut history_done = 0usize;
     for rec in landed {
+        if rec.mailbox_id.as_ref().is_some_and(|id| id != &storage_key)
+            || (identity.imap_id.is_some() && rec.mailbox_id.is_none())
+        {
+            continue;
+        }
         if let Some(&d) = selected.get(rec.key.as_str()) {
             eligible += 1;
             let historical = rec.day < today;
@@ -887,7 +912,10 @@ pub(crate) fn enrich(
         //    concurrently queued sibling request.
         for id in completed_requested {
             worker.requested.remove(&id);
-            tx.execute("DELETE FROM requests WHERE id=?1", [id])?;
+            tx.execute(
+                "DELETE FROM requests WHERE id=?1 AND account=?2",
+                params![id, storage_key],
+            )?;
         }
         // 2. THEN conditionally insert `checked` guarded against any still-pending
         //    request (including a concurrent `queue_item` arriving during this pass).
@@ -898,7 +926,7 @@ pub(crate) fn enrich(
                 "INSERT OR REPLACE INTO checked(account, key, policy)
                  SELECT ?1, ?2, ?3
                  WHERE NOT EXISTS (
-                     SELECT 1 FROM requests WHERE source_key = ?2 OR (?4 != '' AND source_key = ?4)
+                     SELECT 1 FROM requests WHERE account = ?1 AND (source_key = ?2 OR (?4 != '' AND source_key = ?4))
                  )",
                 params![storage_key, key, policy, pkey],
             )?;
@@ -1001,14 +1029,23 @@ pub(crate) fn forget_deleted_state(
             "DELETE FROM checked WHERE account=?1 AND key=?2",
             params![account, key],
         )?;
-        tx.execute("DELETE FROM requests WHERE source_key=?1", params![key])?;
+        tx.execute(
+            "DELETE FROM requests WHERE source_key=?1 AND account=?2",
+            params![key, account],
+        )?;
     }
     for key in deleted_parent_keys {
-        tx.execute("DELETE FROM requests WHERE source_key=?1", params![key])?;
+        tx.execute(
+            "DELETE FROM requests WHERE source_key=?1 AND account=?2",
+            params![key, account],
+        )?;
     }
     for id in deleted_item_ids {
         tx.execute("DELETE FROM items WHERE id=?1", params![id])?;
-        tx.execute("DELETE FROM requests WHERE id=?1", params![id])?;
+        tx.execute(
+            "DELETE FROM requests WHERE id=?1 AND account=?2",
+            params![id, account],
+        )?;
     }
     tx.commit()?;
     Ok(())
@@ -1173,8 +1210,8 @@ pub struct RelocationOutcome {
 }
 
 /// Relocate any shared parent attachment hosted inside `removing_segments` that is
-/// still referenced by surviving live exchanges in other segments (for parents not in
-/// `deleting_parent_keys`).
+/// still referenced by surviving live exchanges in other segments (excluding exchanges in
+/// `stripping_replies`, identified by segment path and sent key).
 ///
 /// Supports immutable `attachment_id`-only rows, upgraded Phase 1 `items/index.json`
 /// rows, and legacy `item_ref` rows without rewriting `conversation_transcript.jsonl`.
@@ -1184,7 +1221,7 @@ pub fn relocate_shared_items_before_removal(
     root: &Path,
     removing_segments: &[(String, String)],
     removing_sent_keys: &HashSet<String>,
-    deleting_parent_keys: &HashSet<String>,
+    stripping_replies: &HashSet<(String, String)>,
 ) -> Result<RelocationOutcome> {
     if removing_segments.is_empty() || !db_path(root).is_file() {
         return Ok(RelocationOutcome::default());
@@ -1247,7 +1284,7 @@ pub fn relocate_shared_items_before_removal(
         root,
         removing_segments,
         removing_sent_keys,
-        deleting_parent_keys,
+        stripping_replies,
     )?;
     pending.reindex_paths.extend(moved.reindex_paths);
     pending.pending_raw_files.extend(moved.pending_raw_files);
@@ -1282,7 +1319,7 @@ fn move_shared_items(
     root: &Path,
     removing_segments: &[(String, String)],
     removing_sent_keys: &HashSet<String>,
-    deleting_parent_keys: &HashSet<String>,
+    stripping_replies: &HashSet<(String, String)>,
 ) -> Result<RelocationOutcome> {
     if removing_segments.is_empty() || !db_path(root).is_file() {
         return Ok(RelocationOutcome::default());
@@ -1314,26 +1351,12 @@ fn move_shared_items(
         return Ok(RelocationOutcome::default());
     }
 
-    let mut parent_by_sent: HashMap<String, String> = HashMap::new();
-    if let Ok(decisions) = store::read_decisions(root) {
-        for d in decisions {
-            if let Some(pk) = d.parent.parent_key {
-                parent_by_sent.insert(d.key, pk);
-            }
-        }
-    }
-    if let Ok(links) = store::read_parent_links(root) {
-        for link in links {
-            parent_by_sent.insert(link.sent_key, link.parent_key);
-        }
-    }
-
     let landed = store::read_landed(root)?;
-    let mut surviving_segs: BTreeMap<(String, String), ()> = BTreeMap::new();
+    let mut surviving_segs: BTreeMap<(String, String), &str> = BTreeMap::new();
     let mut kept_in_own_host: HashSet<String> = HashSet::new();
     for rec in &landed {
         if segment_dir(root, &rec.day, &rec.segment).is_some_and(|d| live(&d)) {
-            surviving_segs.insert((rec.day.clone(), rec.segment.clone()), ());
+            surviving_segs.insert((rec.day.clone(), rec.segment.clone()), &rec.segment_rel);
         }
     }
     if surviving_segs.is_empty() {
@@ -1341,7 +1364,7 @@ fn move_shared_items(
     }
 
     let mut refs_by_item: BTreeMap<String, Vec<(String, String)>> = BTreeMap::new();
-    for (day, seg) in surviving_segs.keys() {
+    for ((day, seg), &segment_rel) in &surviving_segs {
         let Some(dir) = segment_dir(root, day, seg) else {
             continue;
         };
@@ -1357,14 +1380,13 @@ fn move_shared_items(
             let Some(sent_key) = row.pointer("/email/key").and_then(Value::as_str) else {
                 continue;
             };
-            if removing_sent_keys.contains(sent_key) {
+            let losing = removing_set.contains(&(day.as_str(), seg.as_str()));
+            if losing && removing_sent_keys.contains(sent_key) {
                 continue;
             }
-            let parent_key = row
-                .pointer("/reply_to/key")
-                .and_then(Value::as_str)
-                .or_else(|| parent_by_sent.get(sent_key).map(String::as_str));
-            if parent_key.is_some_and(|pk| deleting_parent_keys.contains(pk)) {
+            if !stripping_replies.is_empty()
+                && stripping_replies.contains(&(segment_rel.to_owned(), sent_key.to_owned()))
+            {
                 continue;
             }
             if let Some(atts) = row
@@ -1479,6 +1501,38 @@ mod init_race_tests {
     use crate::model::{Location, MessageType, Part, RangePreset, Reference};
     use crate::select::{ParentOutcome, RULES_VERSION};
     use crate::store::{AccountMeta, AuthMode, PROVIDER_GMAIL};
+
+    #[test]
+    fn unscoped_file_picks_survive_upgrade_without_becoming_current() {
+        let dir = tempfile::tempdir().unwrap();
+        let root = dir.path();
+        store::ensure_private_dir(&store::config_dir(root)).unwrap();
+        Connection::open(db_path(root))
+            .unwrap()
+            .execute_batch(
+                "CREATE TABLE requests (id TEXT PRIMARY KEY, source_key TEXT NOT NULL);
+             INSERT INTO requests VALUES ('old', 'oid:shared');",
+            )
+            .unwrap();
+        let db = open_db(root).unwrap();
+        assert!(!has_unattempted_requests(root, "current", &HashSet::new()).unwrap());
+        db.execute(
+            "INSERT INTO requests(id, source_key, account) VALUES ('new', 'oid:shared', 'current')",
+            [],
+        )
+        .unwrap();
+        assert!(has_unattempted_requests(root, "current", &HashSet::new()).unwrap());
+        forget_deleted_state(root, "current", &["oid:shared".to_owned()], &[], &[]).unwrap();
+        assert!(!has_unattempted_requests(root, "current", &HashSet::new()).unwrap());
+        assert!(
+            db.query_row(
+                "SELECT account IS NULL FROM requests WHERE id='old'",
+                [],
+                |r| r.get::<_, bool>(0)
+            )
+            .unwrap()
+        );
+    }
 
     fn seed_preview_fixture(root: &Path) -> (Choice, Vec<Decision>, String) {
         let account = "owner@example.test";

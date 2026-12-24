@@ -1139,7 +1139,7 @@ impl OwnedArchiveCreator {
         self.read.read.check_repository()?;
         self.revalidate_sources(sources)?;
         if !output.successful() {
-            return Err(ReadbackError::ToolFailed);
+            return Err(ReadbackError::from_exit(output.returncode));
         }
         let snapshot_id = snapshot.ok_or(ReadbackError::SnapshotNodeUnavailable)?;
         if let Some(custody) = self.read.read.execution.borrow_mut().predecessor.as_mut() {
@@ -1321,7 +1321,7 @@ impl OwnedArchiveCreator {
                     custody.note_finished(finished);
                 }
             }
-            return Err(ReadbackError::ToolFailed);
+            return Err(ReadbackError::from_exit(child.output().returncode));
         }
         let snapshot_id = snapshot.ok_or(ReadbackError::SnapshotNodeUnavailable)?;
         #[cfg(target_os = "android")]

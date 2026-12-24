@@ -49,6 +49,7 @@ Format adapted from [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 - after your journal is updated to a new version, opening another view could reload the page and lose what you'd typed. now you're usually asked first.
 - when a device retried part of a photo scan, your journal could count the same photos twice in the scan progress.
 - if you imported two different photos taken in the same second, erasing the first import could undo your choice of activity for the second photo. a damaged photo record could also keep you from erasing a recording.
+- if you changed mail servers and kept the same email address, your journal could erase mail you'd saved from the old server. it now keeps that mail when it syncs with the new server.
 - if a sync stopped partway through, your journal could show a message twice or leave you without a way to move that batch to the trash.
 - if a message moved during a download, your journal could save only part of an attachment. a temporary error from your mail server could also cause your journal to skip a message.
 - if you removed a message from your mailbox, a file attached to it could stay in your journal. choosing retry for a picture attached to an email sometimes did nothing.
@@ -104,6 +105,7 @@ Format adapted from [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 - if another computer stopped suddenly while it was checking or cleaning up your backup, restoring from that backup said the destination was busy, however often you tried again. now you can restore 30 minutes after it stopped. and if another computer was still backing up during a restore, your journal was copied but the restore ended with an error. now it waits up to 30 minutes for that backup to finish.
 - on the backup view, turning on encrypted backup, operated by sol pbc, could keep going for a long time if the backup's storage stopped answering. now it stops and says the destination took too long to respond.
 - if your connection dropped while your journal was checking a backup, it could say the backup may be damaged. during a restore onto a new computer, it told you to start a new journal instead. now it says the backup may be damaged only when the check finds damage. if a restore's check can't tell, it says so, and you can try again. a warning from before this update clears the next time a check passes.
+- in the terminal, when `solstone journal backup offload restore` couldn't open your backup, it said the destination couldn't be reached even when that wasn't why. now it tells you when the backup is locked, when there's no backup there, or when opening it took too long.
 - media offload no longer stops when a check of your backup can't tell whether it's intact. it keeps preparing files for your approval for up to 14 days after the last check that passed.
 - in French, on the backup view, the text about media offload now says nothing is removed from your journal's computer until you approve it. before, it said nothing left that computer until you agreed, but your encrypted backup already holds a copy by then.
 - in French, on the settings view, the line about face details now says they're never sent to agents you connect, and that only a profile pic is. before, it read as if a profile pic was all those agents could ever receive.
@@ -135,6 +137,7 @@ Format adapted from [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 - in the terminal, bringing in a folder of recordings now says in words why any were left out, and says nothing when none were.
 - during setup, if you were restoring from encrypted backup, operated by sol pbc, and chose "start a new journal instead" right after you approved the restore, your newest backup could be restored anyway. now nothing is restored unless you choose a backup.
 - with confidential processing, a connection that kept stalling could hold up your journal's thinking and speech transcription for a long time. now your journal stops waiting for it after about two minutes and goes on with other work. speech it couldn't transcribe is tried again later.
+- with confidential processing, if the service took too long to answer your journal's check, your journal said the service didn't pass verification. now it says it couldn't reach the service to verify it. either way, nothing is sent.
 - on some linux computers, Fedora included, installing or updating your journal could stop with "journal version mismatch" if `LC_ALL` in your terminal named a language the computer doesn't have installed. now it finishes.
 
 ## [2.0.119] - 2026-12-23

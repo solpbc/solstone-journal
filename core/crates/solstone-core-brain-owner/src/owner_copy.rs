@@ -33,7 +33,11 @@ pub fn human_text_in(view: &OwnerView, locale: &str) -> String {
         return ready(view, locale);
     }
     let state = view.aggregate_state.as_str();
-    let reason = solstone_core_brain::brain_reason_text_in(view.reason_code.as_deref(), locale);
+    let reason = view
+        .worded_reason
+        .as_deref()
+        .or(view.reason_code.as_deref());
+    let reason = solstone_core_brain::brain_reason_text_in(reason, locale);
     let mut args = vec![("reason", copy::Value::String(&reason))];
     if let Some(component) = &view.failing_component {
         args.push(("component", copy::Value::String(component)));

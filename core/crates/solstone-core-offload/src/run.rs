@@ -993,7 +993,7 @@ mod current {
 }
 
 #[cfg(test)]
-mod tests {
+pub(crate) mod tests {
     use super::*;
     #[cfg(unix)]
     use std::cell::RefCell;
@@ -1039,7 +1039,7 @@ mod tests {
     #[cfg(all(test, target_os = "linux", feature = "full-tests"))]
     mod planner_runs;
     #[cfg(all(test, target_os = "linux", feature = "full-tests"))]
-    pub(super) mod scripted;
+    pub(crate) mod scripted;
 
     #[test]
     fn prerequisites_refuse_missing_malformed_future_and_expired_observations() {
@@ -1114,8 +1114,8 @@ mod tests {
     }
 
     #[cfg(any(unix, windows))]
-    struct TestClock {
-        now: i64,
+    pub(crate) struct TestClock {
+        pub(crate) now: i64,
     }
     #[cfg(any(unix, windows))]
     impl Clock for TestClock {
@@ -1259,22 +1259,23 @@ mod tests {
     }
 
     #[cfg(unix)]
-    const CURRENT_NOW: i64 = 1_767_355_200;
+    pub(crate) const CURRENT_NOW: i64 = 1_767_355_200;
     #[cfg(unix)]
-    const CURRENT_REPO: &str = "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa";
+    pub(crate) const CURRENT_REPO: &str =
+        "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa";
 
     #[cfg(unix)]
-    struct CurrentFixture {
-        journal: tempfile::TempDir,
-        root: std::sync::Arc<JournalRoot>,
+    pub(crate) struct CurrentFixture {
+        pub(crate) journal: tempfile::TempDir,
+        pub(crate) root: std::sync::Arc<JournalRoot>,
         marks: Vec<solstone_core_retention::marks::Mark>,
-        segment: PathBuf,
-        ledger: PathBuf,
+        pub(crate) segment: PathBuf,
+        pub(crate) ledger: PathBuf,
     }
 
     #[cfg(unix)]
     impl CurrentFixture {
-        fn new(layout: solstone_core_journal_io::paths::SegmentLayout) -> Self {
+        pub(crate) fn new(layout: solstone_core_journal_io::paths::SegmentLayout) -> Self {
             use solstone_core_retention::archive_proof::{
                 ArchiveFileProof, OffloadOffer, OffloadProof,
             };
@@ -1396,7 +1397,7 @@ mod tests {
             fixture.save(&fixture.marks);
             fixture
         }
-        fn save(&self, marks: &[solstone_core_retention::marks::Mark]) {
+        pub(crate) fn save(&self, marks: &[solstone_core_retention::marks::Mark]) {
             let register = solstone_core_retention::marks::Register {
                 version: if marks.iter().any(|mark| mark.offload.is_some()) {
                     2
@@ -1415,7 +1416,7 @@ mod tests {
             )
             .unwrap();
         }
-        fn change_config(&self, change: impl FnOnce(&mut Value)) {
+        pub(crate) fn change_config(&self, change: impl FnOnce(&mut Value)) {
             let path = self.journal.path().join("config/journal.json");
             let mut config: Value = serde_json::from_slice(&fs::read(&path).unwrap()).unwrap();
             change(&mut config);

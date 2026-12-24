@@ -25,7 +25,7 @@ use crate::run::{
     OwnedOffloadPlan, create_owned_planned_offload_offers, prepare_owned_offload_plan,
 };
 
-pub(in crate::run) struct Archive {
+pub(crate) struct Archive {
     pub restic: ScriptedRestic,
     _folder: tempfile::TempDir,
 }

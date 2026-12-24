@@ -142,11 +142,24 @@ impl Archive {
     /// Do `action` in this process while `command` runs for the `nth` time.
     /// The command answers only once it is done.
     fn at(&self, command: &str, nth: usize, action: impl FnOnce() + Send + 'static) -> Cut {
+        self.at_then(command, nth, action, "")
+    }
+
+    /// The same, and the command then ends as `end` says.
+    fn at_then(
+        &self,
+        command: &str,
+        nth: usize,
+        action: impl FnOnce() + Send + 'static,
+        end: &str,
+    ) -> Cut {
         self.restic
             .during(
                 command,
                 nth,
-                ": > \"$here/cut\"\nwhile [ ! -e \"$here/cut-done\" ]; do sleep 0.01; done\n",
+                &format!(
+                    ": > \"$here/cut\"\nwhile [ ! -e \"$here/cut-done\" ]; do sleep 0.01; done\n{end}"
+                ),
             )
             .unwrap();
         let folder = self.restic.program().parent().unwrap().to_owned();
@@ -350,6 +363,30 @@ fn stopped(reason: AdmissionError) -> ArchiveError {
     ArchiveError::Readback(ReadbackError::Admission(reason))
 }
 
+fn refused(reason: &'static str) -> ReadbackError {
+    ReadbackError::ToolRefused { reason }
+}
+
+/// What each way restic can end is kept as.
+const ENDS: [(i32, ReadbackError); 6] = [
+    (1, ReadbackError::ToolFailed),
+    (3, ReadbackError::ToolFailed),
+    (
+        10,
+        ReadbackError::ToolRefused {
+            reason: "repo_missing",
+        },
+    ),
+    (11, ReadbackError::ToolRefused { reason: "locked" }),
+    (
+        12,
+        ReadbackError::ToolRefused {
+            reason: "auth_failed",
+        },
+    ),
+    (124, ReadbackError::ToolRefused { reason: "timeout" }),
+];
+
 /// What a script says when it is asked for the repository id.
 fn answer(text: &str) -> String {
     format!("printf '%s\\n' '{text}'\nexit 0\n")
@@ -465,7 +502,7 @@ fn a_repository_is_known_only_by_one_full_id() {
 
 #[test]
 fn a_failed_admission_read_never_repeats_what_restic_said() {
-    for code in [1, 3, 10, 12, 124] {
+    for (code, reason) in ENDS {
         for entry in Entry::BOTH {
             let archive = Archive::new();
             archive
@@ -477,11 +514,7 @@ fn a_failed_admission_read_never_repeats_what_restic_said() {
                 )
                 .unwrap();
             let error = archive.refusal(entry).error();
-            assert_eq!(
-                error,
-                ArchiveError::Readback(ReadbackError::ToolFailed),
-                "{code}"
-            );
+            assert_eq!(error, ArchiveError::Readback(reason), "{code}");
             assert!(!format!("{error:?} {error}").contains("secret"));
         }
     }
@@ -596,10 +629,7 @@ fn a_waiting_repository_read_ends_with_the_operations_time() {
                 Entry::Read => archive.read_from(operation).err(),
             }
             .unwrap_or_else(|| panic!("{entry:?} outlived its time"));
-            assert_eq!(
-                failure.error(),
-                ArchiveError::Readback(ReadbackError::ToolFailed)
-            );
+            assert_eq!(failure.error(), ArchiveError::Readback(refused("timeout")));
             assert!(started.elapsed() < Duration::from_secs(25));
             assert_eq!(archive.restic.ran("cat"), nth);
         }
@@ -931,6 +961,58 @@ fn stored_file() -> ExactArchiveFile {
             .unwrap()
             .sha256,
     }
+}
+
+/// A listing and a file read each keep why restic refused.
+#[test]
+fn a_refused_listing_or_file_read_keeps_why() {
+    for (code, reason) in ENDS {
+        for command in ["ls", "dump"] {
+            let archive = Archive::new();
+            archive
+                .restic
+                .store(STORED, &[("/uploaded/audio.flac", ORIGINAL)])
+                .unwrap();
+            archive
+                .restic
+                .during(command, 1, &format!("exit {code}"))
+                .unwrap();
+            let (mut read, _finish) = archive.reading();
+            let (mut media, _) = archive.staged(read.activity());
+            let kept = if command == "ls" {
+                let source = media.archive_source().unwrap();
+                read.discover_owned_snapshot(STORED, &source).err()
+            } else {
+                let target = archive.target(read.activity());
+                let failure = read.read_exact(&stored_file(), target).err();
+                failure.map(|failure| failure.reason())
+            };
+            assert_eq!(kept, Some(reason), "{command} {code}");
+            assert_eq!(archive.restic.ran(command), 1);
+        }
+    }
+}
+
+/// Restic is given what is left of the operation's time, so one ended at its
+/// limit has used it up. That is why it stopped, not a slow answer.
+#[test]
+fn a_file_read_that_used_up_the_time_says_so() {
+    let archive = Archive::new();
+    archive
+        .restic
+        .store(STORED, &[("/uploaded/audio.flac", ORIGINAL)])
+        .unwrap();
+    let (mut read, _finish) = archive.reading();
+    let _staged = archive.staged(read.activity());
+    let target = archive.target(read.activity());
+    let clock = Arc::clone(&archive.clock);
+    let cut = archive.at_then("dump", 1, move || clock.set(DEADLINE), "exit 124");
+    let failure = read.read_exact(&stored_file(), target).err().unwrap();
+    cut.assert_happened();
+    assert_eq!(
+        failure.reason(),
+        ReadbackError::Admission(AdmissionError::DeadlineExceeded)
+    );
 }
 
 /// Another writer may still hold a target that was handed to one, so nothing is
@@ -1338,6 +1420,59 @@ mod uploads {
         }
     }
 
+    /// The look at the repository after an upload comes first. When that is
+    /// refused too, its reason is the one kept.
+    #[test]
+    fn a_refused_upload_keeps_why() {
+        let look = |code: i32| (code != 0).then(|| format!("exit {code}"));
+        for (upload, after, reason) in ENDS
+            .map(|(code, reason)| (code, 0, reason))
+            .into_iter()
+            .chain([
+                (1, 11, refused("locked")),
+                (12, 11, refused("locked")),
+                (11, 1, ReadbackError::ToolFailed),
+            ])
+        {
+            let archive = Archive::new();
+            let mut admitted = archive.admitted();
+            let (mut media, _) = archive.staged(admitted.activity());
+            archive
+                .restic
+                .during("backup", 1, &format!("exit {upload}"))
+                .unwrap();
+            if let Some(end) = look(after) {
+                archive.restic.during("cat", 5, &end).unwrap();
+            }
+            let failure = admitted
+                .archive_owned(&[media.archive_source().unwrap()])
+                .unwrap_err();
+            assert_eq!(
+                (failure.error, failure.remote_effects),
+                (
+                    ArchiveError::Readback(reason),
+                    attempted(Some(upload), None)
+                ),
+                "{upload} {after}"
+            );
+        }
+    }
+
+    #[test]
+    fn an_upload_that_used_up_the_time_says_so() {
+        let archive = Archive::new();
+        let mut admitted = archive.admitted();
+        let (mut media, _) = archive.staged(admitted.activity());
+        let clock = Arc::clone(&archive.clock);
+        let cut = archive.at_then("backup", 1, move || clock.set(DEADLINE), "exit 124");
+        let failure = admitted
+            .archive_owned(&[media.archive_source().unwrap()])
+            .unwrap_err();
+        cut.assert_happened();
+        assert_eq!(failure.error, ArchiveError::DeadlineExceeded);
+        assert_eq!(failure.remote_effects, attempted(Some(124), None));
+    }
+
     /// With one second left a waiting upload is ended then, and counts as
     /// attempted.
     #[test]
@@ -1357,10 +1492,7 @@ mod uploads {
                 .archive_owned(&[media.archive_source().unwrap()])
                 .unwrap_err();
             assert!(started.elapsed() < Duration::from_secs(25));
-            assert_eq!(
-                failure.error,
-                ArchiveError::Readback(ReadbackError::ToolFailed)
-            );
+            assert_eq!(failure.error, ArchiveError::Readback(refused("timeout")));
             assert_eq!(failure.remote_effects, effects, "{command} {nth}");
         }
     }
