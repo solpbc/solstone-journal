@@ -5802,6 +5802,9 @@ function renderObservationItem(obs, { facet = false, curatable = false, entity =
           same,
           done: () => {
             filled = nextText;
+            // The next edit starts from here, also before the page has read it.
+            [row, ...copies].forEach((one) => { one.content = nextText; });
+            content.textContent = nextText;
             close();
             tray.drawOut();
             return notifyMutated({ kind: 'edit', row });
@@ -8531,12 +8534,14 @@ function renderJournalDetailView(entity, { initialFilterFacet = 'all', before = 
 
       info.appendChild(header);
 
-      if (facet.description) {
-        const desc = document.createElement('div');
-        desc.className = 'facet-rel-description';
-        desc.textContent = facet.description;
-        info.appendChild(desc);
-      }
+      const desc = document.createElement('div');
+      desc.className = 'facet-rel-description';
+      const drawDescription = () => {
+        desc.textContent = facet.description || '';
+        desc.hidden = !facet.description;
+      };
+      drawDescription();
+      info.appendChild(desc);
 
       const inlineSlot = journalEditorSlot(`facet:${facet.name}`);
 
@@ -8589,6 +8594,9 @@ function renderJournalDetailView(entity, { initialFilterFacet = 'all', before = 
               fallback: window.JournalI18n.render('journal.window.entities.response.detail.entity.update.failed'),
               same,
               done: () => {
+                // The next edit starts from here, also before the page has read it.
+                facet.description = description;
+                drawDescription();
                 close();
                 reloadCurrentJournalEntity();
               },

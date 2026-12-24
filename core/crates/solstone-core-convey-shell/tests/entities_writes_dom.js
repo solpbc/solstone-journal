@@ -1220,6 +1220,32 @@ module.exports = async function entitiesWritesCases(manifestDir) {
     });
   }
 
+  // The page is read again after a save, and on a slow link that takes a while.
+  for (const [what, edit, field, kept] of [
+    ['a note', (p) => noteDo(p, 'edit'), (p) => noteRow(p).querySelector('textarea'), (p) => p.j.notes[0].content],
+    ['what someone is to a facet', (p) => facetDo(p, 'context'), (p) => ONLY(p, '.facet-rel-inline-edit textarea', facetsBox(p)), (p) => facetNamed(p, 'p1', 'work').description],
+  ]) {
+    await test(`${what}, edited and at once edited again: the second edit starts from the first`, async () => {
+      const p = await open('/app/entities/#p1', withNote);
+      const save = async (text) => {
+        field(p).value = text;
+        const sent = await pressed(p, () => field(p).parentNode.querySelector('.btn-primary').click());
+        p.holds.push((call) => call.method === 'GET');
+        await answered(p, sent);
+      };
+      edit(p);
+      await save('first words');
+      assert.strictEqual(kept(p), 'first words');
+      edit(p);
+      field(p).value += ', and more';
+      p.holds.length = 0;
+      for (const call of p.calls.filter((one) => !one.settled)) await answered(p, call);
+      await save(field(p).value);
+      assert.strictEqual(kept(p), 'first words, and more');
+      p.leave();
+    });
+  }
+
   await test('a lock over an entity\'s page: what is half written, the open dialog and the place stay', async () => {
     const p = await open('/app/entities/#p1', withNote);
     p.byId('journal-tab-manage').click();
