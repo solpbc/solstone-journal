@@ -50,12 +50,12 @@ use solstone_core_segment::{PHOTOS_SOURCE, SegmentDir};
 
 mod corroboration;
 mod sense;
-#[cfg(test)]
-pub(crate) use sense::process_with;
 pub use sense::{
     process_raw_photo, process_raw_photo_batch, process_raw_photo_batch_with,
     process_raw_photo_batch_with_admission, process_raw_photo_with,
 };
+#[cfg(test)]
+pub(crate) use sense::{process_with, restore_direct_preview};
 
 const FILE_MODE: AtomicWriteOptions = AtomicWriteOptions { mode: Some(0o600) };
 const MAX_JPEG_BYTES: u64 = PREVIEW_512_MAX_BYTES;
@@ -115,6 +115,7 @@ pub enum CollectionPhotoReceiptOutcome {
         rendition: RenditionIdentity,
         duplicate: bool,
         linked_existing: bool,
+        written_filename: String,
     },
     /// Already received or linked onto an existing live observation (one retained
     /// rendition, zero second processing job).
@@ -2316,30 +2317,26 @@ pub fn persisted_default_apple_photo_digests(
 
 // Turning a folder off clears its delivery history but a direct upload
 // can still own the base alias. A different payload needs a revision alias.
-pub(crate) fn changed_direct_original(
+fn changed_direct_original(
     journal: &Path,
     alias: &ReceiptAliasKey,
-    bytes: &[u8],
-) -> Result<Option<String>, String> {
+    incoming: &str,
+) -> Result<bool, String> {
     let store = JournalPhotoReceiptStore::new(journal);
     let Some(rec) = store.lookup_raw_alias(alias).map_err(|e| e.to_string())? else {
-        return Ok(None);
+        return Ok(false);
     };
     if rec.owner_suppressed || rec.stream != PHOTOS_SOURCE {
-        return Ok(None);
+        return Ok(false);
     }
     let Some(original) = rec.verified_original_sha256() else {
-        return Ok(None);
+        return Ok(false);
     };
     if !has_explicit_import_attachment(journal, &PhotoReceipt::from(&rec))? {
-        return Ok(None);
+        return Ok(false);
     }
-    let incoming = format!("{:x}", Sha256::digest(bytes));
     let preview = rec.digests.as_ref().and_then(|d| d.preview.as_ref());
-    Ok(
-        (incoming != original && !preview.is_some_and(|p| p.sha256 == incoming))
-            .then_some(incoming),
-    )
+    Ok(incoming != original && !preview.is_some_and(|p| p.sha256 == incoming))
 }
 
 // A watched folder can be asked for the original again after a direct
@@ -2953,6 +2950,46 @@ pub(crate) fn receive_scoped_photo(
     store: &dyn PhotoReceiptStore,
     import: Option<ReceiptAliasKey>,
 ) -> Result<CollectionPhotoReceiptOutcome, PhotoCopyError> {
+    let source = import.map_or(ScopedSource::Collection, ScopedSource::Import);
+    Ok(receive_scoped_upload(journal, req.clone(), metadata, store, source)?.outcome)
+}
+
+pub(crate) enum ScopedSource {
+    Collection,
+    Import(ReceiptAliasKey),
+    CheckDirectOriginal {
+        alias: ReceiptAliasKey,
+        candidate_revision: Option<String>,
+    },
+}
+
+pub(crate) struct ScopedUpload {
+    pub outcome: CollectionPhotoReceiptOutcome,
+    pub primary_alias: ReceiptAliasKey,
+    pub payload_sha256: String,
+}
+
+pub(crate) fn receive_scoped_upload(
+    journal: &Path,
+    mut req: CollectionCopyRequest<'_>,
+    metadata: &CollectionPhotoMetadata,
+    store: &dyn PhotoReceiptStore,
+    source: ScopedSource,
+) -> Result<ScopedUpload, PhotoCopyError> {
+    let payload_sha256 = format!("{:x}", Sha256::digest(req.bytes));
+    if let ScopedSource::CheckDirectOriginal {
+        alias,
+        candidate_revision,
+    } = &source
+        && changed_direct_original(journal, alias, &payload_sha256)
+            .map_err(PhotoCopyError::Retry)?
+    {
+        req.rendition.revision = Some(
+            candidate_revision
+                .clone()
+                .unwrap_or_else(|| payload_sha256.clone()),
+        );
+    }
     req.collection
         .validate()
         .map_err(|e| PhotoCopyError::Invalid(e.to_string()))?;
@@ -2976,9 +3013,7 @@ pub(crate) fn receive_scoped_photo(
         ));
     }
 
-    let payload_sha256 = format!("{:x}", Sha256::digest(req.bytes));
-    let payload_bytes = req.bytes.len() as u64;
-    let identity = if let Some(alias) = import {
+    let identity = if let ScopedSource::Import(alias) = source {
         CollectionReceiptIdentity {
             base_alias: alias.clone(),
             primary_alias: alias,
@@ -2987,8 +3022,26 @@ pub(crate) fn receive_scoped_photo(
             is_default_apple_library: false,
         }
     } else {
-        derive_collection_receipt_identity(req, Some(&payload_sha256))?
+        derive_collection_receipt_identity(&req, Some(&payload_sha256))?
     };
+    let primary_alias = identity.primary_alias.clone();
+    let outcome = store_scoped_photo(journal, &req, metadata, store, identity, &payload_sha256)?;
+    Ok(ScopedUpload {
+        outcome,
+        primary_alias,
+        payload_sha256,
+    })
+}
+
+fn store_scoped_photo(
+    journal: &Path,
+    req: &CollectionCopyRequest<'_>,
+    metadata: &CollectionPhotoMetadata,
+    store: &dyn PhotoReceiptStore,
+    identity: CollectionReceiptIdentity,
+    payload_sha256: &str,
+) -> Result<CollectionPhotoReceiptOutcome, PhotoCopyError> {
+    let payload_bytes = req.bytes.len() as u64;
     let CollectionReceiptIdentity {
         primary_alias,
         additional_aliases,
@@ -3026,7 +3079,7 @@ pub(crate) fn receive_scoped_photo(
                 RenditionKind::ProviderTransformed => DigestEvidence {
                     original: None,
                     rendition: Some(TypedDigest {
-                        sha256: payload_sha256.clone(),
+                        sha256: payload_sha256.to_owned(),
                         bytes: Some(payload_bytes),
                         trust: DigestTrust::JournalVerifiedTransformedPayload,
                     }),
@@ -3042,12 +3095,12 @@ pub(crate) fn receive_scoped_photo(
                         None
                     },
                     rendition: Some(TypedDigest {
-                        sha256: payload_sha256.clone(),
+                        sha256: payload_sha256.to_owned(),
                         bytes: Some(payload_bytes),
                         trust: DigestTrust::JournalVerifiedRendition,
                     }),
                     preview: Some(TypedDigest {
-                        sha256: payload_sha256.clone(),
+                        sha256: payload_sha256.to_owned(),
                         bytes: Some(payload_bytes),
                         trust: DigestTrust::JournalVerifiedPreview,
                     }),
@@ -3057,7 +3110,7 @@ pub(crate) fn receive_scoped_photo(
                     original: sender_digest(),
                     rendition: None,
                     preview: Some(TypedDigest {
-                        sha256: payload_sha256.clone(),
+                        sha256: payload_sha256.to_owned(),
                         bytes: Some(payload_bytes),
                         trust: DigestTrust::JournalVerifiedPreview,
                     }),
@@ -3066,7 +3119,7 @@ pub(crate) fn receive_scoped_photo(
             };
             (
                 req.bytes.to_vec(),
-                payload_sha256.clone(),
+                payload_sha256.to_owned(),
                 payload_bytes,
                 None,
                 digests,
@@ -3104,7 +3157,7 @@ pub(crate) fn receive_scoped_photo(
                     }
                     DigestEvidence {
                         original: Some(OriginalDigest {
-                            sha256: payload_sha256.clone(),
+                            sha256: payload_sha256.to_owned(),
                             bytes: Some(payload_bytes),
                             trust: OriginalDigestTrust::JournalVerifiedOriginal,
                         }),
@@ -3120,7 +3173,7 @@ pub(crate) fn receive_scoped_photo(
                 RenditionKind::Edited => DigestEvidence {
                     original: None,
                     rendition: Some(TypedDigest {
-                        sha256: payload_sha256.clone(),
+                        sha256: payload_sha256.to_owned(),
                         bytes: Some(payload_bytes),
                         trust: DigestTrust::JournalVerifiedRendition,
                     }),
@@ -3134,7 +3187,7 @@ pub(crate) fn receive_scoped_photo(
                 RenditionKind::ProviderTransformed => DigestEvidence {
                     original: None,
                     rendition: Some(TypedDigest {
-                        sha256: payload_sha256.clone(),
+                        sha256: payload_sha256.to_owned(),
                         bytes: Some(payload_bytes),
                         trust: DigestTrust::JournalVerifiedTransformedPayload,
                     }),
@@ -3149,7 +3202,7 @@ pub(crate) fn receive_scoped_photo(
                 preview_len,
                 Some((
                     format!("library_photo_original{ext}"),
-                    payload_sha256.clone(),
+                    payload_sha256.to_owned(),
                     payload_bytes,
                 )),
                 digests,
@@ -3513,6 +3566,9 @@ pub(crate) fn receive_scoped_photo(
                     rendition: req.rendition.clone(),
                     duplicate: false,
                     linked_existing: false,
+                    written_filename: retained_original
+                        .as_ref()
+                        .map_or_else(|| LIBRARY_PHOTO_RAW.to_owned(), |(file, _, _)| file.clone()),
                 });
             }
             Ok(PhotoReceiptOutcome::LinkedExisting { record, .. }) => {

@@ -73,12 +73,12 @@ use crate::keep::CopyMetadataOverride;
 use crate::raw::{
     CollectionCopyRequest as RawCollectionCopyRequest, CollectionPhotoMetadata,
     CollectionPhotoReceiptOutcome as RawCollectionPhotoReceiptOutcome, FolderReceiptLookupState,
-    PhotoCopyError, base_alias_for_collection,
-    cancel_collection_revision as raw_cancel_collection_revision,
-    derive_collection_receipt_identity, lookup_folder_receipt_state, receive_collection_photo,
-    revision_alias_for_collection,
+    PhotoCopyError, ScopedSource, ScopedUpload, base_alias_for_collection,
+    cancel_collection_revision as raw_cancel_collection_revision, lookup_folder_receipt_state,
+    receive_scoped_upload, revision_alias_for_collection,
 };
 use crate::received::{PhotoReceipt, is_segment_live};
+use crate::scan::{ScanOwner, require_finished_scan_batches, require_scan_owner};
 use crate::selection::{
     PhotoDecision, PhotoSelectionOutput, aggregate_left_out_buckets, canonical_sha256,
     left_out_bucket,
@@ -94,7 +94,6 @@ const PRIVATE_DIR_MODE: u32 = 0o700;
 const PRIVATE_FILE: AtomicWriteOptions = AtomicWriteOptions { mode: Some(0o600) };
 const LOCK_TIMEOUT: Duration = Duration::from_secs(15);
 const DEFAULT_LEASE_SECONDS: i64 = 300;
-const SCAN_LEASE_SECONDS: i64 = 300;
 pub const MAX_FOLDER_BATCH_CANDIDATES: usize = 5_000;
 const MAX_WANTED_LIMIT: usize = 100;
 
@@ -666,21 +665,6 @@ pub fn record_has_live_or_pending_custody(journal: &Path, rec: &PhotoReceiptReco
 // ---------------------------------------------------------------------------
 
 #[derive(Clone, Debug, Deserialize, Serialize)]
-struct CollectionScanOwner {
-    cid: String,
-    scan_id: Option<String>,
-    last_batch_at: String,
-}
-
-impl CollectionScanOwner {
-    fn active(&self, now: Timestamp) -> bool {
-        self.last_batch_at
-            .parse::<Timestamp>()
-            .is_ok_and(|at| now.duration_since(at).as_secs() < SCAN_LEASE_SECONDS)
-    }
-}
-
-#[derive(Clone, Debug, Deserialize, Serialize)]
 struct CollectionState {
     schema: u32,
     collection: PhotoCollectionRef,
@@ -706,7 +690,7 @@ struct CollectionState {
     #[serde(default)]
     scan_active: bool,
     #[serde(default, skip_serializing_if = "Option::is_none")]
-    scan_owner: Option<CollectionScanOwner>,
+    scan_owner: Option<ScanOwner>,
     #[serde(default)]
     scan_complete: bool,
     #[serde(default)]
@@ -787,32 +771,6 @@ impl CollectionState {
             prospective_original_ids: BTreeSet::new(),
             upgraded_from_existing_folder: false,
             updated_at: None,
-        }
-    }
-
-    fn require_scan_owner(
-        &mut self,
-        cid: &str,
-        scan_id: Option<&str>,
-    ) -> Result<&mut CollectionScanOwner, String> {
-        self.scan_owner
-            .as_mut()
-            .filter(|o| self.scan_active && o.cid == cid && o.scan_id.as_deref() == scan_id)
-            .ok_or_else(|| SCAN_RESTART.to_owned())
-    }
-
-    fn require_finished_scan_batches(&self) -> Result<(), String> {
-        if !self.scan_active {
-            return Ok(());
-        }
-        if self
-            .scan_owner
-            .as_ref()
-            .is_some_and(|o| o.active(Timestamp::now()))
-        {
-            Err(SCAN_BUSY.to_owned())
-        } else {
-            Err(SCAN_RESTART.to_owned())
         }
     }
 
@@ -1264,6 +1222,7 @@ pub struct CollectionPhotoCopyOutcome {
     pub digests: DigestEvidence,
     pub delivery_mode: DeliveryMode,
     pub written_filename: String,
+    pub payload_sha256: String,
 }
 
 // ---------------------------------------------------------------------------
@@ -2019,11 +1978,7 @@ pub fn folder_scan_start(
     dev.last_seen_at = Some(now_iso.clone());
     save_collection_devices(journal, &collection, &devices)?;
 
-    state.scan_owner = Some(CollectionScanOwner {
-        cid: cid.to_owned(),
-        scan_id: req.scan_id,
-        last_batch_at: now_iso.clone(),
-    });
+    state.scan_owner = Some(ScanOwner::new(cid, req.scan_id, &now_iso));
     state.scan_earliest_item_at = None;
     state.scan_paused = false;
     state.scan_items_checked = 0;
@@ -2067,14 +2022,21 @@ pub fn folder_scan_batch(
     let mut state =
         load_collection_state(journal, &collection)?.ok_or_else(|| SCAN_RESTART.to_owned())?;
     let now_iso = solstone_core_time::utc_rfc3339(Timestamp::now());
-    state.require_scan_owner(cid, scan_id)?.last_batch_at = now_iso.clone();
+    let owner = require_scan_owner(state.scan_active, &mut state.scan_owner, cid, scan_id)?;
 
     let filtered: Vec<FolderPhotoCandidate> =
         candidates.into_iter().filter(|c| !c.hidden).collect();
     let accepted = filtered.len();
     let root = ensure_collection_dirs(journal, &collection)?;
+    let batch_path = root.join(format!("scan/batch-{batch_index:06}.json"));
+    if owner.seed_legacy_batch(batch_index, || {
+        Ok(read_json_optional::<FolderScanBatchFile>(&batch_path)?
+            .map(|batch| batch.candidates.iter().filter(|r| !r.hidden).count()))
+    }) {
+        save_collection_state(journal, &collection, &state)?;
+    }
     write_json_compact_private(
-        &root.join(format!("scan/batch-{batch_index:06}.json")),
+        &batch_path,
         &FolderScanBatchFile {
             batch_index,
             candidates: filtered,
@@ -2082,7 +2044,15 @@ pub fn folder_scan_batch(
     )?;
 
     state.scan_paused = false;
-    state.scan_items_checked = items_checked.unwrap_or(state.scan_items_checked + accepted);
+    let checked = require_scan_owner(state.scan_active, &mut state.scan_owner, cid, scan_id)?
+        .record_batch(
+            batch_index,
+            accepted,
+            state.scan_items_checked,
+            items_checked,
+            &now_iso,
+        );
+    state.scan_items_checked = checked;
     if state.scan_items_total < state.scan_items_checked {
         state.scan_items_total = state.scan_items_checked;
     }
@@ -2125,7 +2095,7 @@ pub fn folder_scan_finish(
     }
     let mut state =
         load_collection_state(journal, &collection)?.ok_or_else(|| SCAN_RESTART.to_owned())?;
-    state.require_scan_owner(cid, scan_id)?;
+    require_scan_owner(state.scan_active, &mut state.scan_owner, cid, scan_id)?;
 
     let now_ts = Timestamp::now();
     let now_iso = solstone_core_time::utc_rfc3339(now_ts);
@@ -2227,7 +2197,7 @@ pub fn folder_scan_changes(
     }
     let mut state =
         load_collection_state(journal, &collection)?.ok_or_else(|| SCAN_RESTART.to_owned())?;
-    state.require_finished_scan_batches()?;
+    require_finished_scan_batches(state.scan_active, state.scan_owner.as_ref())?;
     if !state.scan_complete {
         return Err(SCAN_RESTART.to_owned());
     }
@@ -3815,6 +3785,7 @@ pub fn receive_collection_photo_copy(
     let is_edited_new_rev =
         wanted.is_edited_new_revision(candidate_id, candidate_revision.as_deref());
     let mut effective_rendition = req.rendition.clone();
+    let mut source = ScopedSource::Collection;
 
     if let PhotoCollectionRef::Folder {
         device_cid,
@@ -3878,18 +3849,15 @@ pub fn receive_collection_photo_copy(
         if delivered_alias.is_none()
             && effective_rendition.revision.is_none()
             && effective_rendition.edit_id.is_none()
-            && let Some(digest) = crate::raw::changed_direct_original(
-                journal,
-                &ReceiptAliasKey::FolderItem {
+        {
+            source = ScopedSource::CheckDirectOriginal {
+                alias: ReceiptAliasKey::FolderItem {
                     device_cid: device_cid.clone(),
                     folder_id: folder_id.clone(),
                     item_id: base_local_id.clone(),
                 },
-                req.bytes,
-            )
-            .map_err(PhotoCopyError::Retry)?
-        {
-            effective_rendition.revision = Some(candidate_revision.clone().unwrap_or(digest));
+                candidate_revision: candidate_revision.clone(),
+            };
         }
         if (is_edited_new_rev
             || matches!(
@@ -3912,7 +3880,7 @@ pub fn receive_collection_photo_copy(
     });
 
     // 4. Delegate pixel validation, staging, publication, and durable receipt
-    //    recording directly to `crate::raw::receive_collection_photo`.
+    //    recording to `crate::raw::receive_scoped_upload`.
     let raw_req = RawCollectionCopyRequest {
         collection: req.collection,
         submitter_cid: req.submitter_cid,
@@ -3930,12 +3898,11 @@ pub fn receive_collection_photo_copy(
         bytes: req.bytes,
         submitted_filename: req.submitted_filename,
     };
-    let payload_sha256 = sha256_hex(req.bytes);
-    let resolved_primary_alias =
-        derive_collection_receipt_identity(&raw_req, Some(&payload_sha256))
-            .ok()
-            .map(|id| id.primary_alias);
-    let raw_outcome = receive_collection_photo(journal, &raw_req, &metadata, store)?;
+    let ScopedUpload {
+        outcome: raw_outcome,
+        primary_alias,
+        payload_sha256,
+    } = receive_scoped_upload(journal, raw_req, &metadata, store, source)?;
     let now_iso = solstone_core_time::utc_rfc3339(Timestamp::now());
 
     match raw_outcome {
@@ -3945,6 +3912,7 @@ pub fn receive_collection_photo_copy(
             digests,
             rendition,
             duplicate,
+            written_filename,
             ..
         } => {
             if let Some(ref rev) = candidate_revision {
@@ -3952,11 +3920,9 @@ pub fn receive_collection_photo_copy(
                     .delivered_revisions
                     .insert(candidate_id.to_owned(), rev.clone());
             }
-            if let Some(ref alias) = resolved_primary_alias {
-                wanted
-                    .delivered_aliases
-                    .insert(candidate_id.to_owned(), alias.clone());
-            }
+            wanted
+                .delivered_aliases
+                .insert(candidate_id.to_owned(), primary_alias.clone());
             wanted.items.insert(
                 candidate_id.to_owned(),
                 CollectionWantedEntry::Received {
@@ -3973,7 +3939,7 @@ pub fn receive_collection_photo_copy(
                     cloud_id: resolved_cloud_id.clone(),
                     conditional: conditional || req.conditional_face_check,
                     candidate_revision,
-                    primary_alias: resolved_primary_alias,
+                    primary_alias: Some(primary_alias),
                     duplicate: false,
                 },
             );
@@ -3994,7 +3960,8 @@ pub fn receive_collection_photo_copy(
                 rendition,
                 digests,
                 delivery_mode: req.delivery_mode,
-                written_filename: req.submitted_filename.to_owned(),
+                written_filename,
+                payload_sha256,
             })
         }
         RawCollectionPhotoReceiptOutcome::AlreadyReceived {
@@ -4007,23 +3974,14 @@ pub fn receive_collection_photo_copy(
             let resolved_receipt_id =
                 receipt_id.unwrap_or_else(|| format!("rcpt-{}", &payload_sha256[..16]));
             let is_true_duplicate = if linked_existing {
-                let own_hash = resolved_primary_alias
-                    .as_ref()
-                    .map(ReceiptAliasKey::alias_key_hash);
-                let receipt_check = resolved_primary_alias.as_ref().and_then(|alias| {
-                    let lookup = PhotoReceiptLookup {
-                        aliases: vec![alias.clone()],
-                        original_digest: None,
-                        preview_sha256: None,
-                    };
-                    match store.lookup_photo_receipt(&lookup, &pending_check).ok()? {
-                        PhotoReceiptMatch::Live { record, .. } => Some(record),
-                        _ => None,
-                    }
-                });
-                receipt_check.is_some_and(|rec| {
-                    record_is_duplicate_for_collection(&rec, req.collection, own_hash.as_deref())
-                })
+                let lookup = PhotoReceiptLookup {
+                    aliases: vec![primary_alias.clone()],
+                    original_digest: None,
+                    preview_sha256: None,
+                };
+                matches!(store.lookup_photo_receipt(&lookup, &pending_check),
+                    Ok(PhotoReceiptMatch::Live { record, .. })
+                    if record_is_duplicate_for_collection(&record, req.collection, Some(&primary_alias.alias_key_hash())))
             } else {
                 false
             };
@@ -4036,12 +3994,10 @@ pub fn receive_collection_photo_copy(
                     .insert(candidate_id.to_owned(), rev.clone());
                 dirty = true;
             }
-            if let Some(ref alias) = resolved_primary_alias
-                && wanted.delivered_aliases.get(candidate_id) != Some(alias)
-            {
+            if wanted.delivered_aliases.get(candidate_id) != Some(&primary_alias) {
                 wanted
                     .delivered_aliases
-                    .insert(candidate_id.to_owned(), alias.clone());
+                    .insert(candidate_id.to_owned(), primary_alias.clone());
                 dirty = true;
             }
             let needs_received_entry = !matches!(
@@ -4071,7 +4027,7 @@ pub fn receive_collection_photo_copy(
                         cloud_id: resolved_cloud_id,
                         conditional: conditional || req.conditional_face_check,
                         candidate_revision,
-                        primary_alias: resolved_primary_alias,
+                        primary_alias: Some(primary_alias),
                         duplicate: is_true_duplicate,
                     },
                 );
@@ -4097,6 +4053,7 @@ pub fn receive_collection_photo_copy(
                 digests,
                 delivery_mode: req.delivery_mode,
                 written_filename: req.submitted_filename.to_owned(),
+                payload_sha256,
             })
         }
         RawCollectionPhotoReceiptOutcome::SuppressedByOwner { .. } => Err(
@@ -5329,11 +5286,7 @@ pub fn library_collection_scan_start(
     dev.client_platform = opts.client_platform.clone();
     save_collection_devices(journal, collection, &devices)?;
 
-    state.scan_owner = Some(CollectionScanOwner {
-        cid: cid.to_owned(),
-        scan_id: scan_id.map(str::to_owned),
-        last_batch_at: now_iso.clone(),
-    });
+    state.scan_owner = Some(ScanOwner::new(cid, scan_id.map(str::to_owned), &now_iso));
     state.scan_os_major = opts.os_major;
     state.scan_client_platform = opts.client_platform;
     state.scan_earliest_item_at = None;
@@ -5371,18 +5324,33 @@ pub fn library_collection_scan_batch(
     let mut state =
         load_collection_state(journal, collection)?.ok_or_else(|| SCAN_RESTART.to_owned())?;
     let now_iso = solstone_core_time::utc_rfc3339(Timestamp::now());
-    state.require_scan_owner(cid, scan_id)?.last_batch_at = now_iso.clone();
+    let owner = require_scan_owner(state.scan_active, &mut state.scan_owner, cid, scan_id)?;
     let filtered: Vec<ScanAssetRow> = rows.into_iter().filter(|r| !is_hidden_asset(r)).collect();
     let accepted = filtered.len();
     let root = ensure_collection_dirs(journal, collection)?;
+    let batch_path = root.join(format!("scan/batch-{batch_index:06}.json"));
+    if owner.seed_legacy_batch(batch_index, || {
+        Ok(read_json_optional::<LibraryScanBatchFile>(&batch_path)?
+            .map(|batch| batch.rows.iter().filter(|r| !is_hidden_asset(r)).count()))
+    }) {
+        save_collection_state(journal, collection, &state)?;
+    }
     write_json_compact_private(
-        &root.join(format!("scan/batch-{batch_index:06}.json")),
+        &batch_path,
         &LibraryScanBatchFile {
             batch_index,
             rows: filtered,
         },
     )?;
-    state.scan_items_checked = items_checked.unwrap_or(state.scan_items_checked + accepted);
+    let checked = require_scan_owner(state.scan_active, &mut state.scan_owner, cid, scan_id)?
+        .record_batch(
+            batch_index,
+            accepted,
+            state.scan_items_checked,
+            items_checked,
+            &now_iso,
+        );
+    state.scan_items_checked = checked;
     if state.scan_items_total < state.scan_items_checked {
         state.scan_items_total = state.scan_items_checked;
     }
@@ -5410,7 +5378,7 @@ pub fn library_collection_scan_finish(
     }
     let mut state =
         load_collection_state(journal, collection)?.ok_or_else(|| SCAN_RESTART.to_owned())?;
-    state.require_scan_owner(cid, scan_id)?;
+    require_scan_owner(state.scan_active, &mut state.scan_owner, cid, scan_id)?;
     let now_iso = solstone_core_time::utc_rfc3339(Timestamp::now());
     let rows = load_library_scan_rows(journal, collection)?;
     let catalog = load_library_smart_catalog(journal, collection)?;
@@ -5501,7 +5469,7 @@ pub fn library_collection_scan_changes(
     }
     let mut state =
         load_collection_state(journal, collection)?.ok_or_else(|| SCAN_RESTART.to_owned())?;
-    state.require_finished_scan_batches()?;
+    require_finished_scan_batches(state.scan_active, state.scan_owner.as_ref())?;
     let authorized = read_authorized_client_cids(journal);
     let other_mode = state
         .last_valid_scan_cid

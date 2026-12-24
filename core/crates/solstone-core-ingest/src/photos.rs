@@ -576,7 +576,7 @@ fn write_scoped_default_apple_photo(
         collection,
         &answer,
         bytes,
-        &photo.submitted_filename,
+        None,
         receipt_id,
         Some(photo.effective_rendition()),
         persisted_digests,
@@ -617,7 +617,7 @@ fn write_scoped_collection_photo(
     };
     let res =
         receive_collection_photo_copy(&state.journal_root, &req, state.photo_receipts.as_ref());
-    let (answer, receipt_id, rendition, digests, written_name) = match res {
+    let (answer, receipt_id, rendition, digests, written) = match res {
         Ok(outcome) => {
             let at = segment(outcome.coordinate.day, outcome.coordinate.segment);
             let answer = if outcome.duplicate {
@@ -630,16 +630,10 @@ fn write_scoped_collection_photo(
                 Some(outcome.receipt_id),
                 Some(outcome.rendition),
                 Some(outcome.digests),
-                outcome.written_filename,
+                Some((outcome.written_filename, outcome.payload_sha256)),
             )
         }
-        Err(err) => (
-            photos_answer(Err(err)),
-            None,
-            None,
-            None,
-            photo.submitted_filename.clone(),
-        ),
+        Err(err) => (photos_answer(Err(err)), None, None, None, None),
     };
     if answer.notify
         && let PhotosRow::Ok(at) | PhotosRow::DuplicateExisting(at) = &answer.row
@@ -647,14 +641,7 @@ fn write_scoped_collection_photo(
         notify(state, cid, at);
     }
     let response = respond_scoped(
-        photo,
-        collection,
-        &answer,
-        bytes,
-        &written_name,
-        receipt_id,
-        rendition,
-        digests,
+        photo, collection, &answer, bytes, written, receipt_id, rendition, digests,
     );
     finish_photo_activity(state, cid, answer.device_activity, response)
 }
@@ -759,7 +746,7 @@ fn respond_scoped(
     collection: &PhotoCollectionRef,
     answer: &PhotosAnswer,
     bytes: &[u8],
-    written_name: &str,
+    written: Option<(String, String)>,
     receipt_id: Option<String>,
     rendition: Option<RenditionIdentity>,
     digests: Option<DigestEvidence>,
@@ -780,6 +767,12 @@ fn respond_scoped(
                 rendition,
                 digests,
             );
+            let (written_name, sha256) = written.unwrap_or_else(|| {
+                (
+                    photo.submitted_filename.clone(),
+                    format!("{:x}", Sha256::digest(bytes)),
+                )
+            });
             Json(json!({
                 "status": "ok",
                 "day": at.day,
@@ -789,7 +782,7 @@ fn respond_scoped(
                     "written": written_name,
                     "disposition": "written",
                     "size": bytes.len() as u64,
-                    "sha256": format!("{:x}", Sha256::digest(bytes)),
+                    "sha256": sha256,
                 }],
                 "pixel_receipt_ack": ack,
             }))

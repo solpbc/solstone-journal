@@ -30,7 +30,7 @@ journal.setup.identity.no.candidate = tidak ada kandidat identitas tautan yang d
 
 journal.setup.identity.program.folder = Menginstal ulang atau mencopot aplikasi akan menghapus folder program ini. Pilih lokasi jurnal di luar folder tersebut. Jika jurnal Anda sudah berada di sana, tutup aplikasi jurnal. Jika penyiapan sudah selesai, jalankan `solstone journal service stop`, lalu `solstone journal service uninstall` dan tunggu hingga berhasil. Pindahkan seluruh folder jurnal ke luar folder program sebelum menginstal ulang atau mencopot aplikasi, lalu pilih lokasi barunya dengan `solstone journal setup --accept-existing-journal --journal "D:\journal"`, dan ganti D:\journal dengan lokasi barunya.
 
-journal.setup.identity.recover = instalasi ini tidak dapat diverifikasi.{ $paragraph }detail: { $error }{ $paragraph }untuk memulihkan, hentikan layanan, keluarkan artefak penyiapan instalasi ini, lalu jalankan `{ $setup }` lagi:{ $stop_service }{ $steps }{ $paragraph }jurnal Anda sendiri tidak disentuh. tidak satu pun dari ini menyimpan kenangan Anda.
+journal.setup.identity.recover = instalasi ini tidak dapat diverifikasi.{ $paragraph }detail: { $error }{ $paragraph }untuk memulihkan, hentikan layanan, hapus artefak penyiapan instalasi ini, lalu jalankan `{ $setup }` lagi:{ $stop_service }{ $steps }{ $paragraph }jurnal Anda sendiri tidak disentuh. tidak satu pun dari ini menyimpan kenangan Anda.
 
 journal.setup.identity.spki.invalid = SPKI jurnal tidak valid: { $detail }
 
@@ -50,7 +50,7 @@ journal.setup.identity.state.identity.directory = status tautan lokal tidak vali
 
 journal.setup.identity.state.private.pem = status tautan lokal tidak valid: { $key_file }: { $error }
 
-journal.setup.identity.state.state.instance.id.does.not.match.the.ca.public.key = status tautan lokal tidak valid: { $identity_key } status tidak cocok dengan kunci publik CA
+journal.setup.identity.state.state.instance.id.does.not.match.the.ca.public.key = status tautan lokal tidak valid: { $identity_key } pada status tidak cocok dengan kunci publik CA
 
 journal.setup.identity.state.state.json = status tautan lokal tidak valid: { $state_file }: { $error }
 
@@ -98,7 +98,7 @@ journal.window.dashboard.lock.now.hint = kunci dasbor sekarang
 
 journal.window.dashboard.lock.prompt = masukkan PIN jurnal Anda
 
-journal.window.dashboard.lock.recover = di perangkat tempat jurnal berada, pilih 'clear dashboard PIN' di aplikasi jurnal. jika jurnal Anda berada di komputer, Anda dapat menjalankan perintah ini di sana.
+journal.window.dashboard.lock.recover = di perangkat tempat jurnal berada, pilih 'bersihkan PIN dasbor' di aplikasi jurnal. jika jurnal Anda berada di komputer, Anda dapat menjalankan perintah ini di sana.
 
 journal.window.dashboard.lock.retry = coba lagi
 
@@ -128,7 +128,7 @@ journal.window.map.accessible.name.map.of.the.records.listed.here = peta item ya
 
 journal.window.map.accessible.name.more.of.your.location = lebih banyak tentang lokasi Anda
 
-journal.window.map.accessible.name.other.weeks.and.this.month = minggu lain dan bulan ini
+journal.window.map.accessible.name.other.weeks.and.this.month = minggu lain dan bulan tersebut
 
 journal.window.map.accessible.name.the.day.in.order = tanggal ini, secara berurutan
 
@@ -144,7 +144,7 @@ journal.window.map.accessible.name.zoom.out = perkecil
 
 journal.window.map.accuracy.download.button = unduh { $size }
 
-journal.window.map.accuracy.download.explanation = ukurannya{ $slot1 }{ $size }{ $slot2 }dari { $slot3 }, unduhan yang sama untuk semua orang, jadi mengunduhnya tidak mengungkapkan tempat yang pernah Anda kunjungi. nama dicari di komputer Anda.
+journal.window.map.accuracy.download.explanation = ukurannya{ $slot1 }{ $size }{ $slot2 }dari { $slot3 }, unduhan yang sama untuk semua orang, jadi mengunduhnya tidak mengungkapkan apa pun tentang tempat yang pernah Anda datangi. nama dicari di komputer Anda.
 
 journal.window.map.accuracy.download.progress = mengunduh akurasi lokasi:{ $slot1 }{ $received }{ $slot2 }dari{ $slot3 }{ $total }. Anda dapat tetap memakai jurnal saat pengunduhan berlangsung.
 
@@ -162,7 +162,7 @@ journal.window.map.accuracy.status.verification.unavailable = paket akurasi yang
 
 journal.window.map.accuracy.storage.insufficient = ruang kosong tidak cukup: akurasi lokasi perlu { $required_storage } ruang kosong, ditambah sedikit ruang ekstra.
 
-journal.window.map.accuracy.update.available = akurasi lokasi aktif. unduhan yang lebih baru siap dari updates.solstone.app: { $size }.
+journal.window.map.accuracy.update.available = akurasi lokasi aktif. unduhan yang lebih baru tersedia dari updates.solstone.app: { $size }.
 
 journal.window.map.area.label.at.place = di{ $slot1 }{ $name }
 
@@ -192,7 +192,7 @@ journal.window.map.button.label.download.again = unduh lagi
 
 journal.window.map.button.label.fit = sesuaikan
 
-journal.window.map.button.label.remove.location.accuracy = keluarkan akurasi lokasi
+journal.window.map.button.label.remove.location.accuracy = hapus akurasi lokasi
 
 journal.window.map.button.label.save = simpan
 
@@ -287,26 +287,26 @@ journal.window.map.device.detail.tier.light = tingkat detail di aplikasi solston
 
 journal.window.map.device.from = dari{ $slot1 }{ $device }
 
-journal.window.map.device.from.android.phone = dari ponsel android Anda
+journal.window.map.device.from.android.phone = dari ponsel Android Anda
 
-journal.window.map.device.from.android.phone.named = dari ponsel android Anda ({ $device_name })
+journal.window.map.device.from.android.phone.named = dari ponsel Android Anda ({ $device_name })
 
-journal.window.map.device.from.android.tablet = dari tablet android Anda
+journal.window.map.device.from.android.tablet = dari tablet Android Anda
 
-journal.window.map.device.from.android.tablet.named = dari tablet android Anda ({ $device_name })
+journal.window.map.device.from.android.tablet.named = dari tablet Android Anda ({ $device_name })
 
 journal.window.map.device.from.checkin =
     { $quantity ->
        *[other] dari check-in Anda
     }
 
-journal.window.map.device.from.ipad = dari ipad Anda
+journal.window.map.device.from.ipad = dari iPad Anda
 
-journal.window.map.device.from.ipad.named = dari ipad Anda ({ $device_name })
+journal.window.map.device.from.ipad.named = dari iPad Anda ({ $device_name })
 
-journal.window.map.device.from.iphone = dari iphone Anda
+journal.window.map.device.from.iphone = dari iPhone Anda
 
-journal.window.map.device.from.iphone.named = dari iphone Anda ({ $device_name })
+journal.window.map.device.from.iphone.named = dari iPhone Anda ({ $device_name })
 
 journal.window.map.device.from.phone = dari ponsel Anda
 
@@ -327,31 +327,31 @@ journal.window.map.device.from.watch.named = dari jam tangan Anda ({ $device_nam
 
 journal.window.map.device.interrupted.android.phone =
     { $quantity ->
-       *[other] ponsel android Anda melaporkan lokasi terputus { $count } kali pada tanggal ini.
+       *[other] ponsel Android Anda melaporkan lokasi terputus { $count } kali pada tanggal ini.
     }
 
-journal.window.map.device.interrupted.android.phone.twice = ponsel android Anda melaporkan lokasi terputus dua kali pada tanggal ini.
+journal.window.map.device.interrupted.android.phone.twice = ponsel Android Anda melaporkan lokasi terputus dua kali pada tanggal ini.
 
 journal.window.map.device.interrupted.android.tablet =
     { $quantity ->
-       *[other] tablet android Anda melaporkan lokasi terputus { $count } kali pada tanggal ini.
+       *[other] tablet Android Anda melaporkan lokasi terputus { $count } kali pada tanggal ini.
     }
 
-journal.window.map.device.interrupted.android.tablet.twice = tablet android Anda melaporkan lokasi terputus dua kali pada tanggal ini.
+journal.window.map.device.interrupted.android.tablet.twice = tablet Android Anda melaporkan lokasi terputus dua kali pada tanggal ini.
 
 journal.window.map.device.interrupted.ipad =
     { $quantity ->
-       *[other] ipad Anda melaporkan lokasi terputus { $count } kali pada tanggal ini.
+       *[other] iPad Anda melaporkan lokasi terputus { $count } kali pada tanggal ini.
     }
 
-journal.window.map.device.interrupted.ipad.twice = ipad Anda melaporkan lokasi terputus dua kali pada tanggal ini.
+journal.window.map.device.interrupted.ipad.twice = iPad Anda melaporkan lokasi terputus dua kali pada tanggal ini.
 
 journal.window.map.device.interrupted.iphone =
     { $quantity ->
-       *[other] iphone Anda melaporkan lokasi terputus { $count } kali pada tanggal ini.
+       *[other] iPhone Anda melaporkan lokasi terputus { $count } kali pada tanggal ini.
     }
 
-journal.window.map.device.interrupted.iphone.twice = iphone Anda melaporkan lokasi terputus dua kali pada tanggal ini.
+journal.window.map.device.interrupted.iphone.twice = iPhone Anda melaporkan lokasi terputus dua kali pada tanggal ini.
 
 journal.window.map.device.interrupted.phone =
     { $quantity ->
@@ -389,13 +389,13 @@ journal.window.map.device.possessive.named = { $device }{ $slot1 }Anda{ $slot2 }
 
 journal.window.map.device.precision.off = lokasi persis nonaktif untuk solstone di { $device } Anda, jadi pembacaan lokasinya menyebut kota, bukan gedung.
 
-journal.window.map.device.precision.off.android.phone = lokasi persis nonaktif untuk solstone di ponsel android Anda, jadi pembacaan lokasinya menyebut kota, bukan gedung.
+journal.window.map.device.precision.off.android.phone = lokasi persis nonaktif untuk solstone di ponsel Android Anda, jadi pembacaan lokasinya menyebut kota, bukan gedung.
 
-journal.window.map.device.precision.off.android.tablet = lokasi persis nonaktif untuk solstone di tablet android Anda, jadi pembacaan lokasinya menyebut kota, bukan gedung.
+journal.window.map.device.precision.off.android.tablet = lokasi persis nonaktif untuk solstone di tablet Android Anda, jadi pembacaan lokasinya menyebut kota, bukan gedung.
 
-journal.window.map.device.precision.off.ipad = lokasi persis nonaktif untuk solstone di ipad Anda, jadi pembacaan lokasinya menyebut kota, bukan gedung.
+journal.window.map.device.precision.off.ipad = lokasi persis nonaktif untuk solstone di iPad Anda, jadi pembacaan lokasinya menyebut kota, bukan gedung.
 
-journal.window.map.device.precision.off.iphone = lokasi persis nonaktif untuk solstone di iphone Anda, jadi pembacaan lokasinya menyebut kota, bukan gedung.
+journal.window.map.device.precision.off.iphone = lokasi persis nonaktif untuk solstone di iPhone Anda, jadi pembacaan lokasinya menyebut kota, bukan gedung.
 
 journal.window.map.device.precision.off.phone = lokasi persis nonaktif untuk solstone di ponsel Anda, jadi pembacaan lokasinya menyebut kota, bukan gedung.
 
@@ -403,21 +403,21 @@ journal.window.map.device.precision.off.tablet = lokasi persis nonaktif untuk so
 
 journal.window.map.device.precision.off.watch = lokasi persis nonaktif untuk solstone di jam tangan Anda, jadi pembacaan lokasinya menyebut kota, bukan gedung.
 
-journal.window.map.device.stay.android.phone = persinggahan yang dihitung jurnal Anda dari pembacaan lokasi ponsel android Anda
+journal.window.map.device.stay.android.phone = persinggahan yang dihitung jurnal Anda dari pembacaan lokasi ponsel Android Anda
 
-journal.window.map.device.stay.android.phone.named = persinggahan yang dihitung jurnal Anda dari pembacaan lokasi ponsel android Anda ({ $device_name })
+journal.window.map.device.stay.android.phone.named = persinggahan yang dihitung jurnal Anda dari pembacaan lokasi ponsel Android Anda ({ $device_name })
 
-journal.window.map.device.stay.android.tablet = persinggahan yang dihitung jurnal Anda dari pembacaan lokasi tablet android Anda
+journal.window.map.device.stay.android.tablet = persinggahan yang dihitung jurnal Anda dari pembacaan lokasi tablet Android Anda
 
-journal.window.map.device.stay.android.tablet.named = persinggahan yang dihitung jurnal Anda dari pembacaan lokasi tablet android Anda ({ $device_name })
+journal.window.map.device.stay.android.tablet.named = persinggahan yang dihitung jurnal Anda dari pembacaan lokasi tablet Android Anda ({ $device_name })
 
-journal.window.map.device.stay.ipad = persinggahan yang dihitung jurnal Anda dari pembacaan lokasi ipad Anda
+journal.window.map.device.stay.ipad = persinggahan yang dihitung jurnal Anda dari pembacaan lokasi iPad Anda
 
-journal.window.map.device.stay.ipad.named = persinggahan yang dihitung jurnal Anda dari pembacaan lokasi ipad Anda ({ $device_name })
+journal.window.map.device.stay.ipad.named = persinggahan yang dihitung jurnal Anda dari pembacaan lokasi iPad Anda ({ $device_name })
 
-journal.window.map.device.stay.iphone = persinggahan yang dihitung jurnal Anda dari pembacaan lokasi iphone Anda
+journal.window.map.device.stay.iphone = persinggahan yang dihitung jurnal Anda dari pembacaan lokasi iPhone Anda
 
-journal.window.map.device.stay.iphone.named = persinggahan yang dihitung jurnal Anda dari pembacaan lokasi iphone Anda ({ $device_name })
+journal.window.map.device.stay.iphone.named = persinggahan yang dihitung jurnal Anda dari pembacaan lokasi iPhone Anda ({ $device_name })
 
 journal.window.map.device.stay.phone = persinggahan yang dihitung jurnal Anda dari pembacaan lokasi ponsel Anda
 
@@ -433,21 +433,21 @@ journal.window.map.device.stay.watch.named = persinggahan yang dihitung jurnal A
 
 journal.window.map.device.tablet = tablet
 
-journal.window.map.device.visit.android.phone = kunjungan yang dilaporkan ponsel android Anda
+journal.window.map.device.visit.android.phone = kunjungan yang dilaporkan ponsel Android Anda
 
-journal.window.map.device.visit.android.phone.named = kunjungan yang dilaporkan ponsel android Anda ({ $device_name })
+journal.window.map.device.visit.android.phone.named = kunjungan yang dilaporkan ponsel Android Anda ({ $device_name })
 
-journal.window.map.device.visit.android.tablet = kunjungan yang dilaporkan tablet android Anda
+journal.window.map.device.visit.android.tablet = kunjungan yang dilaporkan tablet Android Anda
 
-journal.window.map.device.visit.android.tablet.named = kunjungan yang dilaporkan tablet android Anda ({ $device_name })
+journal.window.map.device.visit.android.tablet.named = kunjungan yang dilaporkan tablet Android Anda ({ $device_name })
 
-journal.window.map.device.visit.ipad = kunjungan yang dilaporkan ipad Anda
+journal.window.map.device.visit.ipad = kunjungan yang dilaporkan iPad Anda
 
-journal.window.map.device.visit.ipad.named = kunjungan yang dilaporkan ipad Anda ({ $device_name })
+journal.window.map.device.visit.ipad.named = kunjungan yang dilaporkan iPad Anda ({ $device_name })
 
-journal.window.map.device.visit.iphone = kunjungan yang dilaporkan iphone Anda
+journal.window.map.device.visit.iphone = kunjungan yang dilaporkan iPhone Anda
 
-journal.window.map.device.visit.iphone.named = kunjungan yang dilaporkan iphone Anda ({ $device_name })
+journal.window.map.device.visit.iphone.named = kunjungan yang dilaporkan iPhone Anda ({ $device_name })
 
 journal.window.map.device.visit.phone = kunjungan yang dilaporkan ponsel Anda
 
@@ -481,7 +481,7 @@ journal.window.map.entry.checkin.margin.near.place = { $place } berjarak { $dist
 
 journal.window.map.entry.checkin.margin.near.place.category = { $place } ({ $category }) berjarak { $distance_meters } m; lokasi check-in dalam rentang { $margin_meters } m.
 
-journal.window.map.entry.checkin.margin.too.wide = tempat check-in ini dapat berupa satu kota atau area luas, terlalu lebar untuk menyebut gedung atau tempat di dekatnya.
+journal.window.map.entry.checkin.margin.too.wide = tempat check-in ini dapat berupa satu kota atau area luas, terlalu luas untuk menyebut gedung atau tempat di dekatnya.
 
 journal.window.map.entry.checkin.within = lokasi check-in, beserta batas kesalahannya, berada di dalam { $area }.
 
@@ -502,7 +502,7 @@ journal.window.map.entry.photo.margin.near.place = { $place } berjarak { $distan
 
 journal.window.map.entry.photo.margin.near.place.category = { $place } ({ $category }) berjarak { $distance_meters } m; lokasi foto dalam rentang { $margin_meters } m.
 
-journal.window.map.entry.photo.margin.too.wide = lokasi foto dalam rentang { $margin_meters } m, terlalu lebar untuk menyebut gedung atau tempat di dekatnya.
+journal.window.map.entry.photo.margin.too.wide = lokasi foto dalam rentang { $margin_meters } m, terlalu luas untuk menyebut gedung atau tempat di dekatnya.
 
 journal.window.map.entry.photo.within = lokasi foto, beserta batas kesalahannya, berada di dalam { $area }.
 
@@ -546,7 +546,7 @@ journal.window.map.entry.visit.margin.near.place = { $place } berjarak { $distan
 
 journal.window.map.entry.visit.margin.near.place.category = { $place } ({ $category }) berjarak { $distance_meters } m; perangkat Anda menempatkan Anda dalam rentang { $margin_meters } m.
 
-journal.window.map.entry.visit.margin.too.wide = perangkat Anda menempatkan Anda dalam rentang { $margin_meters } m, terlalu lebar untuk menyebut gedung atau tempat di dekatnya.
+journal.window.map.entry.visit.margin.too.wide = perangkat Anda menempatkan Anda dalam rentang { $margin_meters } m, terlalu luas untuk menyebut gedung atau tempat di dekatnya.
 
 journal.window.map.entry.visit.within = posisi perangkat Anda, beserta batas kesalahannya, berada di dalam { $area }.
 
@@ -586,9 +586,9 @@ journal.window.map.link.label.the.week.after = minggu sesudahnya
 
 journal.window.map.link.label.the.week.before = minggu sebelumnya
 
-journal.window.map.link.label.this.month = bulan ini
+journal.window.map.link.label.this.month = bulan tersebut
 
-journal.window.map.link.label.this.week = minggu ini
+journal.window.map.link.label.this.week = minggu tersebut
 
 journal.window.map.list.conjunction = { $leading }{ $slot1 }dan{ $slot2 }{ $last }
 
@@ -598,7 +598,7 @@ journal.window.map.month.area.clipped = hanya bagian di dalam { $month } yang di
 
 journal.window.map.month.area.days.in.month =
     { $quantity ->
-       *[other] { $count } hari bulan ini
+       *[other] { $count } hari pada bulan tersebut
     }
 
 journal.window.map.month.area.days.ratio = { $days_with_stops } dari { $days_in_month }
@@ -622,31 +622,31 @@ journal.window.map.month.area.distance.first =
 
 journal.window.map.month.area.distance.month =
     { $direction ->
-       *[east] { $distance } km di timur area dengan persinggahan terbanyak
-        [north-east] { $distance } km di timur laut area dengan persinggahan terbanyak
-        [north] { $distance } km di utara area dengan persinggahan terbanyak
-        [north-west] { $distance } km di barat laut area dengan persinggahan terbanyak
-        [west] { $distance } km di barat area dengan persinggahan terbanyak
-        [south-west] { $distance } km di barat daya area dengan persinggahan terbanyak
-        [south] { $distance } km di selatan area dengan persinggahan terbanyak
-        [south-east] { $distance } km di tenggara area dengan persinggahan terbanyak
+       *[east] { $distance } km di timur area teramai
+        [north-east] { $distance } km di timur laut area teramai
+        [north] { $distance } km di utara area teramai
+        [north-west] { $distance } km di barat laut area teramai
+        [west] { $distance } km di barat area teramai
+        [south-west] { $distance } km di barat daya area teramai
+        [south] { $distance } km di selatan area teramai
+        [south-east] { $distance } km di tenggara area teramai
     }
 
 journal.window.map.month.area.distance.trip =
     { $direction ->
-       *[east] { $distance } km di timur area dengan persinggahan terbanyak pada perjalanan ini
-        [north-east] { $distance } km di timur laut area dengan persinggahan terbanyak pada perjalanan ini
-        [north] { $distance } km di utara area dengan persinggahan terbanyak pada perjalanan ini
-        [north-west] { $distance } km di barat laut area dengan persinggahan terbanyak pada perjalanan ini
-        [west] { $distance } km di barat area dengan persinggahan terbanyak pada perjalanan ini
-        [south-west] { $distance } km di barat daya area dengan persinggahan terbanyak pada perjalanan ini
-        [south] { $distance } km di selatan area dengan persinggahan terbanyak pada perjalanan ini
-        [south-east] { $distance } km di tenggara area dengan persinggahan terbanyak pada perjalanan ini
+       *[east] { $distance } km di timur area teramai pada perjalanan ini
+        [north-east] { $distance } km di timur laut area teramai pada perjalanan ini
+        [north] { $distance } km di utara area teramai pada perjalanan ini
+        [north-west] { $distance } km di barat laut area teramai pada perjalanan ini
+        [west] { $distance } km di barat area teramai pada perjalanan ini
+        [south-west] { $distance } km di barat daya area teramai pada perjalanan ini
+        [south] { $distance } km di selatan area teramai pada perjalanan ini
+        [south-east] { $distance } km di tenggara area teramai pada perjalanan ini
     }
 
 journal.window.map.month.area.live.days =
     { $quantity ->
-       *[other] { $name }, { $count } hari bulan ini
+       *[other] { $name }, { $count } hari pada bulan tersebut
     }
 
 journal.window.map.month.area.open.stops =
@@ -742,25 +742,25 @@ journal.window.map.month.location.gaps =
 
 journal.window.map.month.map.area.summary =
     { $shaded_quantity ->
-       *[other] peta { $area }: { $shaded_areas } area berarsir, masing-masing selebar { $size }. area yang sama tercantum di bagian area bulan ini.
+       *[other] peta { $area }: { $shaded_areas } area berarsir, tiap area selebar { $size }. area yang sama tercantum di bagian area bulan tersebut.
     }
 
 journal.window.map.month.map.area.summary.home =
     { $shaded_quantity ->
-       *[other] peta area di sekitar { $area }: { $shaded_areas } area berarsir, masing-masing selebar { $size }. area yang sama tercantum di bagian area bulan ini.
+       *[other] peta area di sekitar { $area }: { $shaded_areas } area berarsir, tiap area selebar { $size }. area yang sama tercantum di bagian area bulan tersebut.
     }
 
 journal.window.map.month.map.group.summary =
     { $shaded_quantity ->
        *[other] { $area_quantity ->
-           *[other] peta { $area }: { $shaded_areas } area berarsir, masing-masing selebar { $size }, memuat { $areas } area yang tercantum di bagian area bulan ini.
+           *[other] peta { $area }: { $shaded_areas } area berarsir, tiap area selebar { $size }, memuat { $areas } area yang tercantum di bagian area bulan tersebut.
         }
     }
 
 journal.window.map.month.map.group.summary.home =
     { $shaded_quantity ->
        *[other] { $area_quantity ->
-           *[other] peta area di sekitar { $area }: { $shaded_areas } area berarsir, masing-masing selebar { $size }, memuat { $areas } area yang tercantum di bagian area bulan ini.
+           *[other] peta area di sekitar { $area }: { $shaded_areas } area berarsir, tiap area selebar { $size }, memuat { $areas } area yang tercantum di bagian area bulan tersebut.
         }
     }
 
@@ -871,7 +871,7 @@ journal.window.map.response.accuracy.not.offered = versi jurnal Anda ini tidak m
 
 journal.window.map.response.accuracy.not.offered.detail = Tidak ada yang ditawarkan
 
-journal.window.map.response.accuracy.remove.failed = akurasi lokasi tidak dapat dikeluarkan.
+journal.window.map.response.accuracy.remove.failed = akurasi lokasi tidak dapat dihapus.
 
 journal.window.map.response.area.unavailable = nama tempat yang menyertai jurnal Anda tidak dapat dibaca.
 
@@ -899,11 +899,11 @@ journal.window.map.response.place.unknown = tempat itu tidak ada di jurnal Anda.
 
 journal.window.map.response.place.unknown.detail = Tempat tidak ditemukan
 
-journal.window.map.section.heading.areas.this.month = area bulan ini
+journal.window.map.section.heading.areas.this.month = area bulan tersebut
 
 journal.window.map.section.heading.day.by.day = hari demi hari
 
-journal.window.map.section.heading.deleting.any.of.this = menghapus bagian ini
+journal.window.map.section.heading.deleting.any.of.this = menghapus sebagian dari data ini
 
 journal.window.map.section.heading.edit.this.place = edit tempat ini
 
@@ -913,11 +913,11 @@ journal.window.map.section.heading.the.day.in.order = tanggal ini, secara beruru
 
 journal.window.map.section.heading.the.map = peta
 
-journal.window.map.section.heading.the.month.at.a.glance = ikhtisar bulan ini
+journal.window.map.section.heading.the.month.at.a.glance = ikhtisar bulan tersebut
 
 journal.window.map.section.heading.visits.and.stays.here = kunjungan dan persinggahan di sini
 
-journal.window.map.status.text.couldn.t.open.this.month.s = tidak dapat membuka lokasi bulan ini.
+journal.window.map.status.text.couldn.t.open.this.month.s = tidak dapat membuka lokasi bulan tersebut.
 
 journal.window.map.text.loading = memuat…
 
@@ -941,7 +941,7 @@ journal.window.map.visible.text.a.place.is.a.spot.your = tempat adalah titik tem
 
 journal.window.map.visible.text.a.place.lasts.as.long.as = sebuah tempat bertahan selama segmen asalnya masih ada. hapus segmen itu di transkrip, maka tempat itu beserta namanya ikut terhapus.
 
-journal.window.map.visible.text.a.place.starts.from.visits.or = tempat bermula dari kunjungan atau persinggahan pada dua tanggal atau lebih, seluruhnya dalam jarak 50 m satu sama lain dan lebih dari 100 m dari tempat lain. kunjungan atau persinggahan berikutnya dalam jarak 50 m bergabung dengannya. persinggahan atau kunjungan dengan batas kesalahan di atas 50 m tidak pernah membuat atau bergabung ke tempat.
+journal.window.map.visible.text.a.place.starts.from.visits.or = tempat bermula dari kunjungan atau persinggahan pada dua tanggal atau lebih, seluruhnya dalam jarak 50 m satu sama lain dan lebih dari 100 m dari tempat lain. kunjungan atau persinggahan berikutnya dalam jarak 50 m bergabung dengannya. persinggahan atau kunjungan dengan batas kesalahan di atas 50 m tidak pernah membentuk tempat atau bergabung dengannya.
 
 journal.window.map.visible.text.a.place.you.hid.isn.t = tempat yang Anda sembunyikan tidak digambar. kunjungannya tetap tampil pada daftar setiap tanggal.
 
@@ -985,11 +985,11 @@ journal.window.map.visible.text.nights = malam
 
 journal.window.map.visible.text.no.location.kept.for.this.day = tidak ada lokasi yang disimpan untuk tanggal ini.
 
-journal.window.map.visible.text.no.location.kept.for.this.month = tidak ada lokasi yang disimpan untuk bulan ini.
+journal.window.map.visible.text.no.location.kept.for.this.month = tidak ada lokasi yang disimpan untuk bulan tersebut.
 
 journal.window.map.visible.text.no.places.yet = belum ada tempat.
 
-journal.window.map.visible.text.no.stops.to.draw.this.month = tidak ada pemberhentian untuk digambar bulan ini.
+journal.window.map.visible.text.no.stops.to.draw.this.month = tidak ada pemberhentian untuk digambar bulan tersebut.
 
 journal.window.map.visible.text.not.drawn.here = tidak digambar di sini:
 
@@ -1001,7 +1001,7 @@ journal.window.map.visible.text.one.stop.one.row = saat lebih dari satu perangka
 
 journal.window.map.visible.text.saved = disimpan.
 
-journal.window.map.visible.text.shades.run.from.day.lightest.through = gradasi warna berkisar dari 1 hari, paling terang, melalui 2 sampai 3, 4 sampai 7, dan 8 sampai 14, hingga 15 hari atau lebih, paling gelap.
+journal.window.map.visible.text.shades.run.from.day.lightest.through = gradasi warna dimulai dari 1 hari, paling terang, lalu 2 sampai 3, 4 sampai 7, dan 8 sampai 14, hingga 15 hari atau lebih, paling gelap.
 
 journal.window.map.visible.text.show.fewer = tampilkan lebih sedikit
 
@@ -1013,13 +1013,13 @@ journal.window.map.visible.text.that.change.couldn.t.be.saved = perubahan itu ti
 
 journal.window.map.visible.text.the.shade.counts.days.not.hours = gradasi warna menghitung hari, bukan jam. satu hari dihitung sekali dalam satu area, berapa pun jumlah laporannya, dan satu kunjungan dihitung untuk tanggalnya meskipun waktu tiba atau keberangkatannya tidak diketahui.
 
-journal.window.map.visible.text.the.stops.your.journal.holds.for = pemberhentian yang disimpan jurnal Anda untuk bulan ini. setiap area diberi warna sesuai jumlah hari dengan pemberhentian di dalamnya.
+journal.window.map.visible.text.the.stops.your.journal.holds.for = pemberhentian yang disimpan jurnal Anda untuk bulan tersebut. setiap area diberi warna sesuai jumlah hari dengan pemberhentian di dalamnya.
 
 journal.window.map.visible.text.there.s.no.street.map.a = tidak ada peta jalan. peta jalan dimuat sebagian demi sebagian dari layanan peta, dan meminta bagian tertentu akan memberi tahu layanan itu tempat Anda pernah berada.
 
 journal.window.map.visible.text.there.s.no.street.map.the = tidak ada peta jalan. nama yang tampil adalah nama yang menyertai jurnal Anda atau yang Anda unduh, dan tidak ada layanan peta yang dimintai apa pun.
 
-journal.window.map.visible.text.to.remove.a.visit.or.stay = untuk mengeluarkan kunjungan atau persinggahan, buka tanggalnya lalu hapus entrinya di transkrip. tempat bertahan selama masih ada kunjungan atau persinggahan di sana.
+journal.window.map.visible.text.to.remove.a.visit.or.stay = untuk menghapus kunjungan atau persinggahan, buka tanggalnya lalu hapus entrinya di transkrip. tempat bertahan selama masih ada kunjungan atau persinggahan di sana.
 
 journal.window.map.visible.text.what.you.call.a.place.a = sebutan yang Anda berikan untuk tempat, baik nama, rumah, maupun kantor, dipakai dalam pencarian dan oleh pemikiran jurnal Anda sendiri, dan agen yang boleh melihat transkrip di seluruh jurnal Anda dapat membacanya.
 
@@ -1043,7 +1043,7 @@ journal.window.map.visible.text.your.journal.draws.this.from.the = jurnal Anda m
 
 journal.window.map.visible.text.your.phone.often.reports.an.arrival = ponsel Anda sering melaporkan kedatangan lebih dahulu dan keseluruhan kunjungan sesudahnya. kedua laporan itu adalah satu kunjungan.
 
-journal.window.map.week.heading = minggu pada{ $slot1 }{ $date }
+journal.window.map.week.heading = minggu mulai{ $slot1 }{ $date }
 
 journal.window.map.week.readings.without.stops =
     { $quantity ->
@@ -1094,9 +1094,9 @@ journal.window.map.window.explanation.no.named.town.nearby = tidak ada kota bern
 
 journal.window.map.window.explanation.open.it.in.transcripts.to.see = buka di transkrip untuk melihat atau menghapusnya
 
-journal.window.map.window.explanation.the.area.with.the.most.days = area dengan persinggahan terbanyak
+journal.window.map.window.explanation.the.area.with.the.most.days = area dengan hari terbanyak
 
-journal.window.map.window.explanation.this.trip.s.busiest.area = area dengan persinggahan terbanyak pada perjalanan ini
+journal.window.map.window.explanation.this.trip.s.busiest.area = area teramai pada perjalanan ini
 
 journal.window.map.window.explanation.this.version.of.your.journal.has = versi jurnal Anda ini tidak memiliki unduhan akurasi lokasi.
 
@@ -1146,9 +1146,9 @@ journal.window.oauth.connect.button = hubungkan { $client_name }
 
 journal.window.oauth.connect.heading = { $client_name } ingin terhubung ke jurnal Anda.
 
-journal.window.oauth.connect.return = setelah selesai, proses kembali ke { $return_host }.
+journal.window.oauth.connect.return = setelah selesai, Anda akan dibawa kembali ke { $return_host }.
 
-journal.window.oauth.connect.return.and.scope = setelah selesai, proses kembali ke { $return_host }. agen ini dapat menyimpan dan menemukan lagi catatannya sendiri. pembacaan jurnal lainnya tetap sesuai pilihan Anda.
+journal.window.oauth.connect.return.and.scope = setelah selesai, Anda akan dibawa kembali ke { $return_host }. agen ini dapat menyimpan dan menemukan lagi catatannya sendiri. pembacaan jurnal lainnya tetap sesuai pilihan Anda.
 
 journal.window.oauth.connect.with.everyday = hubungkan { $client_name } dengan akses sehari-hari
 
@@ -1324,7 +1324,7 @@ journal.window.search.agent.event.transcript = transkrip acara
 
 journal.window.search.agent.flow = alur
 
-journal.window.search.agent.granola = granola
+journal.window.search.agent.granola = Granola
 
 journal.window.search.agent.image.transcript = transkrip gambar
 
@@ -1373,7 +1373,7 @@ journal.window.search.banner.absent.waiting =
        *[other] jurnal Anda belum membangun indeks pencariannya ({ $waiting } entri menunggu).
     }
 
-journal.window.search.banner.behind = pencarian belum terkini dengan jurnal Anda, sehingga beberapa hasil mungkin usang.
+journal.window.search.banner.behind = pencarian belum selaras dengan jurnal Anda, sehingga beberapa hasil mungkin usang.
 
 journal.window.search.banner.behind.changes =
     { $changes_quantity ->
@@ -1471,7 +1471,7 @@ journal.window.search.message.assistant = Asisten
 
 journal.window.search.message.everyone = semua orang
 
-journal.window.search.message.meta = { $sender } ke { $recipients }
+journal.window.search.message.meta = { $sender } kepada { $recipients }
 
 journal.window.search.message.meta.subject = { $base } · { $subject }
 
@@ -1489,7 +1489,7 @@ journal.window.search.paging.first = kembali ke hasil pertama
 
 journal.window.search.paging.newer = hari cocok yang lebih baru
 
-journal.window.search.paging.older = hari cocok yang lebih lama
+journal.window.search.paging.older = hari-hari sebelumnya yang cocok
 
 journal.window.search.query.label = kata atau frasa
 
@@ -1601,7 +1601,7 @@ journal.window.transcripts.accessible.label.current.time = waktu saat ini
 
 journal.window.transcripts.accessible.label.screenshot.viewer = penampil tangkapan layar
 
-journal.window.transcripts.accessible.name.body.context.events = acara konteks data tubuh
+journal.window.transcripts.accessible.name.body.context.events = peristiwa konteks data tubuh
 
 journal.window.transcripts.accessible.name.close = tutup
 
@@ -1631,25 +1631,25 @@ journal.window.transcripts.analysis.failed.other = { $modality } · analisis gag
 
 journal.window.transcripts.analysis.failed.screen = layar · analisis gagal
 
-journal.window.transcripts.analysis.pending.audio = audio · analisis menunggu
+journal.window.transcripts.analysis.pending.audio = audio · menunggu analisis
 
-journal.window.transcripts.analysis.pending.image = foto · analisis menunggu
+journal.window.transcripts.analysis.pending.image = foto · menunggu analisis
 
-journal.window.transcripts.analysis.pending.other = { $modality } · analisis menunggu
+journal.window.transcripts.analysis.pending.other = { $modality } · menunggu analisis
 
-journal.window.transcripts.analysis.pending.screen = layar · analisis menunggu
+journal.window.transcripts.analysis.pending.screen = layar · menunggu analisis
 
 journal.window.transcripts.analysis.request.failed = permintaan analisis gagal
 
 journal.window.transcripts.analysis.state.analyzing = menganalisis
 
-journal.window.transcripts.analysis.state.empty.image = tidak ada detail foto ditemukan
+journal.window.transcripts.analysis.state.empty.image = tidak ada detail foto yang ditemukan
 
-journal.window.transcripts.analysis.state.empty.no.audio = rekaman kosong · tidak ada audio ditemukan
+journal.window.transcripts.analysis.state.empty.no.audio = rekaman kosong · tidak ada audio yang ditemukan
 
-journal.window.transcripts.analysis.state.empty.no.frames = media layar kosong · tidak ada frame ditemukan
+journal.window.transcripts.analysis.state.empty.no.frames = media layar kosong · tidak ada frame yang ditemukan
 
-journal.window.transcripts.analysis.state.empty.no.speech = tidak ada ucapan terdeteksi
+journal.window.transcripts.analysis.state.empty.no.speech = tidak ada ucapan yang terdeteksi
 
 journal.window.transcripts.analysis.state.empty.other = tidak ada yang ditemukan
 
@@ -1713,7 +1713,7 @@ journal.window.transcripts.body.panel.more.count =
 
 journal.window.transcripts.body.section.brief = ringkasan
 
-journal.window.transcripts.body.section.events = acara
+journal.window.transcripts.body.section.events = peristiwa
 
 journal.window.transcripts.body.section.sources = sumber
 
@@ -1724,7 +1724,7 @@ journal.window.transcripts.body.sleep.count =
 
 journal.window.transcripts.body.workout.count =
     { $workouts_quantity ->
-       *[other] { $workouts } olahraga
+       *[other] { $workouts } sesi olahraga
     }
 
 journal.window.transcripts.browse.after = baris berikutnya
@@ -1743,7 +1743,7 @@ journal.window.transcripts.browse.choose = pilih waktu
 
 journal.window.transcripts.browse.close = tutup
 
-journal.window.transcripts.browse.compareerror = tidak dapat membandingkan tanggal ini
+journal.window.transcripts.browse.compareerror = tidak dapat membandingkan hari-hari tersebut
 
 journal.window.transcripts.browse.day = sehari penuh
 
@@ -1756,7 +1756,7 @@ journal.window.transcripts.browse.entries.count =
        *[other] { $count } entri
     }
 
-journal.window.transcripts.browse.filtered = tidak ada dari sumber ini di sini
+journal.window.transcripts.browse.filtered = tidak ada apa pun dari sumber ini di sini
 
 journal.window.transcripts.browse.four = 4 jam
 
@@ -1872,7 +1872,7 @@ journal.window.transcripts.consent.stretch.copy.madebody.activities.summaries.an
 
 journal.window.transcripts.consent.stretch.copy.madebody.activities.summaries.and.entities.made.from.variant2 = aktivitas, ringkasan, dan entitas yang dibuat darinya, yang tidak dihapus permanen dan mungkin masih menyebutkannya
 
-journal.window.transcripts.consent.stretch.copy.madechanges.activities.made.from.it.drop.it = aktivitas yang dibuat darinya menghapus referensinya sekarang, dan tulisan tentang hari dan minggunya keluar dari pencarian. jurnal Anda lalu menulis ulang dari yang tersisa, dengan pemikiran yang Anda pilih. entitas yang terdeteksi juga menghapus referensinya, dan sampel suara apa pun darinya keluar dari daftar suara yang Anda kenal.
+journal.window.transcripts.consent.stretch.copy.madechanges.activities.made.from.it.drop.it = aktivitas yang dibuat darinya menghapus referensinya sekarang, dan tulisan tentang hari dan minggunya keluar dari pencarian. jurnal Anda lalu menulis ulang tulisan itu dari yang tersisa, dengan pemikiran yang Anda pilih. entitas yang terdeteksi juga menghapus referensinya, dan sampel suara apa pun darinya keluar dari daftar suara yang Anda kenal.
 
 journal.window.transcripts.consent.stretch.copy.memories.memories.your.agents.saved.about.that = kenangan yang disimpan agen Anda tentang waktu itu
 
@@ -1912,21 +1912,21 @@ journal.window.transcripts.consent.trash.copy.erase.if.these.include.the.last.se
 
 journal.window.transcripts.consent.trash.copy.erasefound.detected.entities.drop.them.too.and = entitas yang terdeteksi juga menghapus referensinya, dan sampel suara apa pun darinya keluar dari daftar suara yang Anda kenal. entitas yang sedang Anda rawat tidak dihapus permanen, dan apa yang ditulis jurnal Anda tentang entitas tersebut mungkin masih menyebutkannya.
 
-journal.window.transcripts.consent.trash.copy.eraselead.this.erases.each.segment.s.own = ini menghapus permanen milik setiap segmen:
+journal.window.transcripts.consent.trash.copy.eraselead.this.erases.each.segment.s.own = ini menghapus permanen data milik setiap segmen:
 
 journal.window.transcripts.consent.trash.copy.erasenow.erase.now = hapus permanen sekarang
 
-journal.window.transcripts.consent.trash.copy.erasereach.they.leave.your.journal.now.and = keluar dari jurnal Anda sekarang dan tidak dapat dipulihkan.
+journal.window.transcripts.consent.trash.copy.erasereach.they.leave.your.journal.now.and = segmen-segmen ini keluar dari jurnal Anda sekarang dan tidak dapat dipulihkan.
 
-journal.window.transcripts.consent.trash.copy.erasestays.activities.made.from.them.drop.them = aktivitas yang dibuat darinya menghapus referensinya sekarang, dan tulisan tentang hari dan minggunya keluar dari pencarian. jurnal Anda lalu menulis ulang dari yang tersisa, dengan pemikiran yang Anda pilih.
+journal.window.transcripts.consent.trash.copy.erasestays.activities.made.from.them.drop.them = aktivitas yang dibuat darinya menghapus referensinya sekarang, dan tulisan tentang hari dan minggunya keluar dari pencarian. jurnal Anda lalu menulis ulang tulisan itu dari yang tersisa, dengan pemikiran yang Anda pilih.
 
 journal.window.transcripts.consent.trash.copy.found.detected.entities.drop.it.too.and = entitas yang terdeteksi juga menghapus referensinya, dan sampel suara apa pun darinya keluar dari daftar suara yang Anda kenal. entitas yang sedang Anda rawat tetap ada, dan apa yang ditulis jurnal Anda tentang entitas tersebut mungkin masih menyebutkannya.
 
 journal.window.transcripts.consent.trash.copy.found.detected.entities.drop.it.too.and.variant2 = entitas yang terdeteksi juga menghapus referensinya, dan sampel suara apa pun darinya keluar dari daftar suara yang Anda kenal. entitas yang sedang Anda rawat tidak dihapus permanen, dan apa yang ditulis jurnal Anda tentang entitas tersebut mungkin masih menyebutkannya.
 
-journal.window.transcripts.consent.trash.copy.lead.this.erases.the.segment.s.own = ini menghapus permanen milik segmen:
+journal.window.transcripts.consent.trash.copy.lead.this.erases.the.segment.s.own = ini menghapus permanen data milik segmen:
 
-journal.window.transcripts.consent.trash.copy.lead.this.moves.the.segment.s.own = ini memindahkan milik segmen:
+journal.window.transcripts.consent.trash.copy.lead.this.moves.the.segment.s.own = ini memindahkan data milik segmen:
 
 journal.window.transcripts.consent.trash.copy.location.location = lokasi
 
@@ -1946,11 +1946,11 @@ journal.window.transcripts.consent.trash.copy.move.if.these.include.the.last.seg
 
 journal.window.transcripts.consent.trash.copy.movefound.detected.entities.drop.them.too.and = entitas yang terdeteksi juga menghapus referensinya, dan sampel suara apa pun darinya keluar dari daftar suara yang Anda kenal. entitas yang sedang Anda rawat tetap ada, dan apa yang ditulis jurnal Anda tentang entitas tersebut mungkin masih menyebutkannya.
 
-journal.window.transcripts.consent.trash.copy.movelead.this.moves.each.segment.s.own = ini memindahkan milik setiap segmen:
+journal.window.transcripts.consent.trash.copy.movelead.this.moves.each.segment.s.own = ini memindahkan data milik setiap segmen:
 
-journal.window.transcripts.consent.trash.copy.movereach.they.leave.your.journal.now.and = keluar dari jurnal Anda sekarang dan menunggu di tong sampah, lalu dihapus permanen. Anda dapat memulihkan masing-masing sampai saat itu.
+journal.window.transcripts.consent.trash.copy.movereach.they.leave.your.journal.now.and = segmen-segmen ini keluar dari jurnal Anda sekarang dan menunggu di tong sampah, lalu dihapus permanen. Anda dapat memulihkan masing-masing sampai saat itu.
 
-journal.window.transcripts.consent.trash.copy.movestays.activities.made.from.them.drop.them = aktivitas yang dibuat darinya menghapus referensinya sekarang, dan tulisan tentang hari dan minggunya keluar dari pencarian. jurnal Anda lalu menulis ulang dari yang tersisa, dengan pemikiran yang Anda pilih.
+journal.window.transcripts.consent.trash.copy.movestays.activities.made.from.them.drop.them = aktivitas yang dibuat darinya menghapus referensinya sekarang, dan tulisan tentang hari dan minggunya keluar dari pencarian. jurnal Anda lalu menulis ulang tulisan itu dari yang tersisa, dengan pemikiran yang Anda pilih.
 
 journal.window.transcripts.consent.trash.copy.movetotrash.move.to.trash = pindahkan ke tong sampah
 
@@ -1984,15 +1984,15 @@ journal.window.transcripts.consent.trash.copy.openimport.open.the.import = buka 
 
 journal.window.transcripts.consent.trash.copy.photo.photo = foto
 
-journal.window.transcripts.consent.trash.copy.reach.it.leaves.your.journal.now.and = keluar dari jurnal Anda sekarang dan tidak dapat dipulihkan.
+journal.window.transcripts.consent.trash.copy.reach.it.leaves.your.journal.now.and = segmen ini keluar dari jurnal Anda sekarang dan tidak dapat dipulihkan.
 
-journal.window.transcripts.consent.trash.copy.reach.it.leaves.your.journal.now.and.variant2 = keluar dari jurnal Anda sekarang dan menunggu di tong sampah, lalu dihapus permanen. Anda dapat memulihkannya sampai saat itu.
+journal.window.transcripts.consent.trash.copy.reach.it.leaves.your.journal.now.and.variant2 = segmen ini keluar dari jurnal Anda sekarang dan menunggu di tong sampah, lalu dihapus permanen. Anda dapat memulihkannya sampai saat itu.
 
 journal.window.transcripts.consent.trash.copy.screen.screen.frames = gambar layar
 
 journal.window.transcripts.consent.trash.copy.screenshot.screenshot = tangkapan layar
 
-journal.window.transcripts.consent.trash.copy.stays.activities.made.from.it.drop.it = aktivitas yang dibuat darinya menghapus referensinya sekarang, dan tulisan tentang hari dan minggunya keluar dari pencarian. jurnal Anda lalu menulis ulang dari yang tersisa, dengan pemikiran yang Anda pilih.
+journal.window.transcripts.consent.trash.copy.stays.activities.made.from.it.drop.it = aktivitas yang dibuat darinya menghapus referensinya sekarang, dan tulisan tentang hari dan minggunya keluar dari pencarian. jurnal Anda lalu menulis ulang tulisan itu dari yang tersisa, dengan pemikiran yang Anda pilih.
 
 journal.window.transcripts.consent.trash.copy.title.delete.segment = hapus segmen?
 
@@ -2331,7 +2331,7 @@ journal.window.transcripts.glow.tapped.label = diketuk
 
 journal.window.transcripts.glow.typed.label = diketik
 
-journal.window.transcripts.glow.voice.empty = tidak ada ucapan terdeteksi dalam klip ini
+journal.window.transcripts.glow.voice.empty = tidak ada ucapan yang terdeteksi dalam klip ini
 
 journal.window.transcripts.glow.voice.failed = tidak dapat mentranskripsikan klip ini
 
@@ -2413,9 +2413,9 @@ journal.window.transcripts.media.pending.raw.media = media mentah{ $slot1 }{ $va
 
 journal.window.transcripts.media.removal.import = rekaman tidak disimpan saat Anda mengimpornya
 
-journal.window.transcripts.media.removal.missing.unrecorded.audio = audio asli segmen ini tidak ada tanpa catatan penghapusan.
+journal.window.transcripts.media.removal.missing.unrecorded.audio = audio asli segmen ini hilang, tanpa catatan penghapusan.
 
-journal.window.transcripts.media.removal.missing.unrecorded.screen = media layar asli segmen ini tidak ada tanpa catatan penghapusan.
+journal.window.transcripts.media.removal.missing.unrecorded.screen = media layar asli segmen ini hilang, tanpa catatan penghapusan.
 
 journal.window.transcripts.media.removal.offload = Anda menghapus{ $slot1 }{ $what }{ $slot2 }setelah cadangan menyalinnya
 
@@ -2445,7 +2445,7 @@ journal.window.transcripts.media.video.error.code = kode{ $slot1 }{ $code }
 
 journal.window.transcripts.message.assistant = Asisten
 
-journal.window.transcripts.message.attached = dilampirkan { $name }
+journal.window.transcripts.message.attached = lampiran { $name }
 
 journal.window.transcripts.message.cc.only = cc { $cc }
 
@@ -2463,13 +2463,13 @@ journal.window.transcripts.message.reply.to.undated = membalas { $author }
 
 journal.window.transcripts.message.show.from.start = tampilkan dari awal
 
-journal.window.transcripts.message.to = ke { $recipients }
+journal.window.transcripts.message.to = kepada { $recipients }
 
-journal.window.transcripts.message.to.cc = ke { $recipients } · cc { $cc }
+journal.window.transcripts.message.to.cc = kepada { $recipients } · cc { $cc }
 
-journal.window.transcripts.message.to.everyone = ke semua orang
+journal.window.transcripts.message.to.everyone = kepada semua orang
 
-journal.window.transcripts.message.to.only = hanya ke { $recipient }
+journal.window.transcripts.message.to.only = hanya kepada { $recipient }
 
 journal.window.transcripts.message.truncated = sisa pesan ini tidak disimpan.
 
@@ -2600,7 +2600,7 @@ journal.window.transcripts.response.detail.failed.to.start.analysis.detail = Gag
 
 journal.window.transcripts.response.detail.file.not.found = File tidak ditemukan
 
-journal.window.transcripts.response.detail.invalid.day.format = Format hari tidak valid
+journal.window.transcripts.response.detail.invalid.day.format = Format tanggal tidak valid
 
 journal.window.transcripts.response.detail.invalid.delete.body = Isi permintaan penghapusan tidak valid
 
@@ -2648,7 +2648,7 @@ journal.window.transcripts.response.error.analysis.couldn.t.run.because.the = an
 
 journal.window.transcripts.response.error.choose.days.or.less = pilih maksimal 31 hari.
 
-journal.window.transcripts.response.error.nothing.from.that.time.could.go = tidak ada dari waktu itu yang dapat dipindahkan ke tong sampah.
+journal.window.transcripts.response.error.nothing.from.that.time.could.go = tidak ada apa pun dari waktu itu yang dapat dipindahkan ke tong sampah.
 
 journal.window.transcripts.response.error.one.of.those.values.couldn.t = salah satu nilai itu tidak dapat dipakai.
 
@@ -2684,9 +2684,9 @@ journal.window.transcripts.response.error.who.said.that.line.couldn.t = identita
 
 journal.window.transcripts.response.error.your.journal.couldn.t.finish.that = jurnal Anda tidak dapat menyelesaikan penghapusan itu. muat ulang untuk memeriksa.
 
-journal.window.transcripts.response.error.your.journal.couldn.t.move.that = jurnal Anda tidak dapat memindahkan itu ke tong sampah, jadi tidak ada yang dihapus.
+journal.window.transcripts.response.error.your.journal.couldn.t.move.that = jurnal Anda tidak dapat memindahkannya ke tong sampah, jadi tidak ada yang dihapus.
 
-journal.window.transcripts.response.error.your.journal.couldn.t.move.that.variant2 = jurnal Anda tidak dapat memindahkan itu ke tong sampah.
+journal.window.transcripts.response.error.your.journal.couldn.t.move.that.variant2 = jurnal Anda tidak dapat memindahkannya ke tong sampah.
 
 journal.window.transcripts.response.error.your.journal.couldn.t.read.what = jurnal Anda tidak dapat membaca apa yang akan terpengaruh oleh penghapusan itu.
 
@@ -2706,9 +2706,9 @@ journal.window.transcripts.screenshot.copy.j5.screenshot = tangkapan layar
 
 journal.window.transcripts.screenshot.copy.j6.action.set.up.thinking = siapkan pemikiran
 
-journal.window.transcripts.screenshot.copy.j6.thinking.isn.t.set.up.yet = pemikiran belum disiapkan, sehingga teks di tangkapan layar ini tidak dapat dibuat dapat dicari.
+journal.window.transcripts.screenshot.copy.j6.thinking.isn.t.set.up.yet = pemikiran belum disiapkan, sehingga teks di tangkapan layar ini tidak dapat disiapkan untuk pencarian.
 
-journal.window.transcripts.screenshot.copy.j7.the.text.in.this.screenshot.couldn = teks di tangkapan layar ini tidak dapat dibuat dapat dicari. tangkapan layar tetap berada di jurnal Anda.
+journal.window.transcripts.screenshot.copy.j7.the.text.in.this.screenshot.couldn = teks di tangkapan layar ini tidak dapat disiapkan untuk pencarian. tangkapan layar tetap berada di jurnal Anda.
 
 journal.window.transcripts.section.heading.body.context = data tubuh terkait
 
@@ -2872,9 +2872,9 @@ journal.window.transcripts.social.target.unavailable = postingan yang dirujuk ti
 
 journal.window.transcripts.social.thread.heading = utas ({ $count } postingan di jurnal Anda)
 
-journal.window.transcripts.social.trash.note = tidak ada yang berubah di Bluesky atau akun Anda. item yang dikeluarkan tidak akan kembali pada sinkronisasi berikutnya, bahkan setelah dihapus permanen.
+journal.window.transcripts.social.trash.note = tidak ada yang berubah di Bluesky atau akun Anda. item yang dihapus tidak akan kembali pada sinkronisasi berikutnya, bahkan setelah dihapus permanen.
 
-journal.window.transcripts.social.unliked.upstream = suka kemudian dibatalkan di Bluesky; jurnal Anda menyimpan item ini.
+journal.window.transcripts.social.unliked.upstream = tanda suka kemudian dibatalkan di Bluesky; jurnal Anda menyimpan item ini.
 
 journal.window.transcripts.social.unreposted.upstream = posting ulang kemudian dihapus di Bluesky; jurnal Anda menyimpan item ini.
 
@@ -2914,7 +2914,7 @@ journal.window.transcripts.speaker.copy.line.changed = baris ini sudah berubah s
 
 journal.window.transcripts.speaker.copy.line.only = hanya baris ini
 
-journal.window.transcripts.speaker.copy.line.only.body = jawaban Anda hanya untuk baris ini, bukan suaranya. untuk mengajarkan suara kepada jurnal Anda, atau merapikan suara yang dikenalnya, buka { $slot1 }.
+journal.window.transcripts.speaker.copy.line.only.body = jawaban Anda hanya untuk baris ini, bukan suaranya. untuk mengajarkan suara kepada jurnal Anda, atau merapikan suara yang dikenalnya, buka halaman { $slot1 }.
 
 journal.window.transcripts.speaker.copy.line.only.link = pembicara
 
@@ -2928,9 +2928,9 @@ journal.window.transcripts.speaker.copy.line.source = baris ini tidak dapat mene
 
 journal.window.transcripts.speaker.copy.line.unreadable = jawaban Anda sebelumnya tentang siapa yang berbicara di sini tidak dapat dibaca, jadi jawaban ini tidak disimpan
 
-journal.window.transcripts.speaker.copy.margin.acoustic = kecocokan suara berdekatan
+journal.window.transcripts.speaker.copy.margin.acoustic = selisih kecocokan suara tipis
 
-journal.window.transcripts.speaker.copy.margin.owner = kecocokan dekat dengan suara Anda
+journal.window.transcripts.speaker.copy.margin.owner = selisih tipis dengan suara Anda
 
 journal.window.transcripts.speaker.copy.no.embedding = sampel suara tidak tersedia
 
@@ -2978,7 +2978,7 @@ journal.window.transcripts.speaker.copy.voice.scope = di mana pun suara ini munc
 
 journal.window.transcripts.speaker.copy.voice.scope.note = tidak dapat diurungkan
 
-journal.window.transcripts.speaker.line.only.help = jawaban Anda hanya untuk baris ini, bukan suaranya. untuk mengajarkan suara kepada jurnal Anda, atau merapikan suara yang dikenalnya, buka { $link_start }pembicara{ $link_end }.
+journal.window.transcripts.speaker.line.only.help = jawaban Anda hanya untuk baris ini, bukan suaranya. untuk mengajarkan suara kepada jurnal Anda, atau merapikan suara yang dikenalnya, buka halaman { $link_start }pembicara{ $link_end }.
 
 journal.window.transcripts.speaker.named.sentences =
     { $sentences_quantity ->
@@ -3004,7 +3004,7 @@ journal.window.transcripts.speaker.offer.dismiss = hanya baris ini
 
 journal.window.transcripts.speaker.offer.fold.body = tulisan aktivitas dari hari ini dan 7 hari terakhir diperbarui agar cocok; tulisan yang lebih lama tetap seperti tertulis.
 
-journal.window.transcripts.speaker.offer.fold.summary = yang terjadi pada tulisan aktivitas
+journal.window.transcripts.speaker.offer.fold.summary = apa yang terjadi pada tulisan aktivitas
 
 journal.window.transcripts.speaker.offer.title = baris ini diberi label "{ $person_name }"
 
@@ -3033,7 +3033,7 @@ journal.window.transcripts.speaker.voice.only.cancel = batal
 
 journal.window.transcripts.speaker.voice.only.title.counted =
     { $quantity ->
-       *[other] beri nama semua { $count } baris yang cocok sebagai "{ $person_name }"?
+       *[other] beri nama { $count } baris yang cocok sebagai "{ $person_name }"?
     }
 
 journal.window.transcripts.speaker.voice.only.title.uncounted = beri nama baris yang cocok sebagai "{ $person_name }"?
@@ -3104,17 +3104,17 @@ journal.window.transcripts.speech.wait.downloading.preparing = komputer jurnal A
 
 journal.window.transcripts.speech.wait.downloading.received.only = komputer jurnal Anda sedang mengunduh file ucapan { $language } ({ $received } diunduh). rekaman Anda dapat diputar di atas dan akan ditranskripsikan otomatis saat siap.
 
-journal.window.transcripts.speech.wait.failed.body = ada yang menghentikan penyiapan { $language } di komputer jurnal Anda. buka pengaturan transkripsi untuk mencoba lagi.
+journal.window.transcripts.speech.wait.failed.body = penyiapan { $language } di komputer jurnal Anda terhenti. buka pengaturan transkripsi untuk mencoba lagi.
 
 journal.window.transcripts.speech.wait.failed.heading = tidak dapat menyiapkan file ucapan { $language }
 
-journal.window.transcripts.speech.wait.hosted.unavailable.body.can.local = pemrosesan rahasia tidak mentranskripsikan { $language }, jadi rekaman ini tetap berada di jurnal Anda dan tidak dikirim ke luar. alihkan transkripsi audio ke komputer jurnal Anda di pemikiran untuk mencoba uji coba { $language } lokal.
+journal.window.transcripts.speech.wait.hosted.unavailable.body.can.local = pemrosesan rahasia tidak mentranskripsikan { $language }, jadi rekaman ini tetap berada di jurnal Anda dan tidak dikirim ke luar. alihkan transkripsi audio ke komputer jurnal Anda di halaman pemikiran untuk menguji coba { $language } lokal.
 
 journal.window.transcripts.speech.wait.hosted.unavailable.body.no.local = pemrosesan rahasia tidak dapat mentranskripsikan { $language }, jadi rekaman ini tetap berada di jurnal Anda dan tidak dikirim ke luar.
 
 journal.window.transcripts.speech.wait.hosted.unavailable.heading = pemrosesan rahasia tidak mentranskripsikan { $language }
 
-journal.window.transcripts.speech.wait.lane.disabled.body = rekaman ini tetap berada di jurnal Anda. periksa pengaturan transkripsi atau pemikiran untuk memilih cara audio ditranskripsikan.
+journal.window.transcripts.speech.wait.lane.disabled.body = rekaman ini tetap berada di jurnal Anda. periksa pengaturan transkripsi atau halaman pemikiran untuk memilih cara audio ditranskripsikan.
 
 journal.window.transcripts.speech.wait.lane.disabled.heading = transkripsi ucapan tidak aktif
 
@@ -3166,7 +3166,7 @@ journal.window.transcripts.speech.wait.verifying.heading = memeriksa file ucapan
 
 journal.window.transcripts.state.action.move.to.trash = pindahkan segmen ke tong sampah
 
-journal.window.transcripts.state.action.open.backup = buka status cadangan
+journal.window.transcripts.state.action.open.backup = buka status pencadangan
 
 journal.window.transcripts.state.empty.image.desc = jurnal Anda memeriksa foto ini dan tidak menemukan detail untuk ditambahkan.
 
@@ -3204,7 +3204,7 @@ journal.window.transcripts.stretch.copy.button.delete.a.stretch.of.time = hapus 
 
 journal.window.transcripts.stretch.copy.checking.checking.what.s.in.your.journal = memeriksa isi jurnal Anda dari waktu itu…
 
-journal.window.transcripts.stretch.copy.emptyleft.nothing.from.that.time.can.go = tidak ada dari waktu itu yang dapat dipindahkan ke tong sampah.
+journal.window.transcripts.stretch.copy.emptyleft.nothing.from.that.time.can.go = tidak ada apa pun dari waktu itu yang dapat dipindahkan ke tong sampah.
 
 journal.window.transcripts.stretch.copy.emptynone.your.journal.has.nothing.from.that = jurnal Anda tidak memiliki apa pun dari waktu itu.
 
@@ -3218,7 +3218,7 @@ journal.window.transcripts.stretch.copy.message.it.s.back.in.your.journal = suda
 
 journal.window.transcripts.stretch.copy.message.it.s.still.moving.into.the = masih dalam proses dipindahkan ke tong sampah. coba lagi dari sana setelah selesai.
 
-journal.window.transcripts.stretch.copy.message.nothing.from.that.time.could.go = tidak ada dari waktu itu yang dapat dipindahkan ke tong sampah.
+journal.window.transcripts.stretch.copy.message.nothing.from.that.time.could.go = tidak ada apa pun dari waktu itu yang dapat dipindahkan ke tong sampah.
 
 journal.window.transcripts.stretch.copy.message.part.of.it.comes.from.an = sebagian berasal dari impor yang berada di tong sampah. pulihkan itu terlebih dahulu.
 
@@ -3260,9 +3260,9 @@ journal.window.transcripts.stretch.removed.erase.when =
 
 journal.window.transcripts.stretch.removed.range.and.when =
     { $when ->
-        [today] keluar bersama semua item dari { $date_range }, dan hanya kembali bersama semuanya. dihapus permanen hari ini kecuali Anda pulihkan.
-        [tomorrow] keluar bersama semua item dari { $date_range }, dan hanya kembali bersama semuanya. dihapus permanen besok kecuali Anda pulihkan.
-       *[date] keluar bersama semua item dari { $date_range }, dan hanya kembali bersama semuanya. dihapus permanen pada { $erase_day } kecuali Anda pulihkan.
+        [today] segmen ini ikut dipindahkan bersama semua item dari { $date_range }, dan hanya kembali bersama semuanya. dihapus permanen hari ini kecuali Anda pulihkan.
+        [tomorrow] segmen ini ikut dipindahkan bersama semua item dari { $date_range }, dan hanya kembali bersama semuanya. dihapus permanen besok kecuali Anda pulihkan.
+       *[date] segmen ini ikut dipindahkan bersama semua item dari { $date_range }, dan hanya kembali bersama semuanya. dihapus permanen pada { $erase_day } kecuali Anda pulihkan.
     }
 
 journal.window.transcripts.tab.names = nama
@@ -3324,7 +3324,7 @@ journal.window.transcripts.transaction.waiting = jurnal Anda belum meringkas tra
 
 journal.window.transcripts.trash.copy.back.back = kembali
 
-journal.window.transcripts.trash.copy.busy.this.is.already.being.moved.or = ini sudah sedang dipindahkan atau dihapus permanen. muat ulang dalam satu menit untuk memeriksa.
+journal.window.transcripts.trash.copy.busy.this.is.already.being.moved.or = ini sudah sedang dipindahkan atau dihapus permanen. muat ulang satu menit lagi untuk memeriksa.
 
 journal.window.transcripts.trash.copy.cancel.cancel = batal
 
@@ -3506,7 +3506,7 @@ journal.window.transcripts.visible.text.location.for.this.day.couldn.t = lokasi 
 
 journal.window.transcripts.visible.text.no.body.context.in.this.window = tidak ada data tubuh terkait pada rentang waktu ini.
 
-journal.window.transcripts.visible.text.nothing.in.this.range = tidak ada dalam rentang ini
+journal.window.transcripts.visible.text.nothing.in.this.range = tidak ada apa pun dalam rentang ini
 
 journal.window.transcripts.visible.text.now = sekarang
 
@@ -3551,7 +3551,7 @@ journal.window.transcripts.warning.time.unknown = waktu tidak diketahui
 
 journal.window.transcripts.window.explanation.audio.may.be.incomplete.for.this = audio mungkin tidak lengkap untuk segmen ini.
 
-journal.window.transcripts.window.explanation.body.context.unavailable.for.this.day = data tubuh terkait tidak tersedia untuk rentang hari ini.
+journal.window.transcripts.window.explanation.body.context.unavailable.for.this.day = data tubuh terkait tidak tersedia untuk rentang waktu pada tanggal ini.
 
 journal.window.transcripts.window.explanation.body.data.present.for.this.day = data tubuh tersedia untuk tanggal ini.
 
@@ -3561,7 +3561,7 @@ journal.window.transcripts.window.explanation.body.during.this.segment = data tu
 
 journal.window.transcripts.window.explanation.failed.to.fetch.ranges = Gagal mengambil rentang
 
-journal.window.transcripts.window.explanation.no.compact.body.context.in.this = tidak ada data tubuh terkait yang ringkas pada rentang hari ini.
+journal.window.transcripts.window.explanation.no.compact.body.context.in.this = tidak ada data tubuh terkait yang ringkas pada rentang waktu tanggal ini.
 
 journal.window.transcripts.window.explanation.photos.and.button.presses = foto dan penekanan tombol
 

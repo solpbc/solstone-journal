@@ -491,7 +491,7 @@ journal.window.sources.bluesky.state.media.pending.count =
        *[other] { $count } lampiran media masih masuk atau sedang diproses.
     }
 
-journal.window.sources.bluesky.state.offline = tidak dapat menjangkau { $pds } pada pemeriksaan terakhir. jurnal Anda akan mencoba lagi saat server itu dapat dijangkau.
+journal.window.sources.bluesky.state.offline = tidak dapat terhubung ke { $pds } pada pemeriksaan terakhir. jurnal Anda akan mencoba lagi saat server itu dapat dijangkau.
 
 journal.window.sources.bluesky.state.partial = sebagian riwayat belum selesai masuk. item yang sudah ada di jurnal Anda siap dibaca.
 
@@ -723,13 +723,13 @@ journal.window.sources.discovery.search.aria = cari sumber untuk ditambahkan
 
 journal.window.sources.discovery.search.placeholder = cari sinkronisasi, pengimpor, atau perangkat…
 
-journal.window.sources.email.attention.password.alert = Gmail berhenti menerima kata sandi khusus app ini. mengubah kata sandi Google Anda otomatis mencabut kata sandi khusus app. buat kata sandi khusus app baru di Google dan simpan di sini untuk melanjutkan sinkronisasi; pesan yang sudah ada di jurnal Anda tetap tersimpan.
+journal.window.sources.email.attention.password.alert = Gmail berhenti menerima sandi aplikasi ini. mengubah kata sandi Google Anda otomatis mencabut sandi aplikasi. buat sandi aplikasi baru di Google dan simpan di sini untuk melanjutkan sinkronisasi; pesan yang sudah ada di jurnal Anda tetap tersimpan.
 
-journal.window.sources.email.attention.password.field = kata sandi khusus app baru
+journal.window.sources.email.attention.password.field = sandi aplikasi baru
 
 journal.window.sources.email.attention.password.save = simpan kata sandi baru
 
-journal.window.sources.email.attention.password.saved = kata sandi khusus app baru disimpan.
+journal.window.sources.email.attention.password.saved = sandi aplikasi baru disimpan.
 
 journal.window.sources.email.choose.confirm =
 { $quantity ->
@@ -776,23 +776,23 @@ journal.window.sources.email.choose.types.validation = pilih setidaknya satu jen
 
 journal.window.sources.email.connect.field.email = alamat Gmail
 
-journal.window.sources.email.connect.field.password = kata sandi khusus app
+journal.window.sources.email.connect.field.password = sandi aplikasi
 
-journal.window.sources.email.connect.guide.heading = buat kata sandi khusus app Google
+journal.window.sources.email.connect.guide.heading = buat sandi aplikasi Google
 
-journal.window.sources.email.connect.guide.step1.link = buka halaman kata sandi khusus app Google
+journal.window.sources.email.connect.guide.step1.link = buka halaman sandi aplikasi Google
 
-journal.window.sources.email.connect.guide.step1.sentence = { $link_start }buka halaman kata sandi khusus app Google{ $link_end } dan masuk ke akun Google Anda.
+journal.window.sources.email.connect.guide.step1.sentence = { $link_start }buka halaman sandi aplikasi Google{ $link_end } dan masuk ke akun Google Anda.
 
 journal.window.sources.email.connect.guide.step2 = masukkan nama seperti "solstone" lalu pilih Buat.
 
 journal.window.sources.email.connect.guide.step3 = salin kata sandi 16 karakter lalu tempel di bawah. spasi tidak masalah.
 
-journal.window.sources.email.connect.help.body = Google mengharuskan Verifikasi 2 Langkah sebelum Anda dapat membuat kata sandi khusus app. Google juga menonaktifkan kata sandi khusus app untuk akun yang hanya menggunakan kunci keamanan, akun yang terdaftar di Perlindungan Lanjutan, dan sebagian akun kerja atau sekolah yang dikelola Google Workspace. menghubungkan Gmail melalui IMAP memerlukan kata sandi khusus app.
+journal.window.sources.email.connect.help.body = Google mengharuskan Verifikasi 2 Langkah sebelum Anda dapat membuat sandi aplikasi. Google juga menonaktifkan sandi aplikasi untuk akun yang hanya menggunakan kunci keamanan, akun yang terdaftar di Perlindungan Lanjutan, dan sebagian akun kerja atau sekolah yang dikelola Google Workspace. menghubungkan Gmail melalui IMAP memerlukan sandi aplikasi.
 
-journal.window.sources.email.connect.help.body.offer = Google mengharuskan Verifikasi 2 Langkah sebelum Anda dapat membuat kata sandi khusus app. Google juga menonaktifkan kata sandi khusus app untuk akun yang hanya menggunakan kunci keamanan, akun yang terdaftar di Perlindungan Lanjutan, dan sebagian akun kerja atau sekolah yang dikelola Google Workspace. menghubungkan melalui IMAP memerlukan kata sandi khusus app; coba masuk dengan Google di atas sebagai gantinya (Perlindungan Lanjutan dan sebagian akun Google Workspace mungkin tetap memblokir aplikasi pihak ketiga).
+journal.window.sources.email.connect.help.body.offer = Google mengharuskan Verifikasi 2 Langkah sebelum Anda dapat membuat sandi aplikasi. Google juga menonaktifkan sandi aplikasi untuk akun yang hanya menggunakan kunci keamanan, akun yang terdaftar di Perlindungan Lanjutan, dan sebagian akun kerja atau sekolah yang dikelola Google Workspace. menghubungkan melalui IMAP memerlukan sandi aplikasi; coba masuk dengan Google di atas sebagai gantinya (Perlindungan Lanjutan dan sebagian akun Google Workspace mungkin tetap memblokir aplikasi pihak ketiga).
 
-journal.window.sources.email.connect.help.summary = tidak melihat kata sandi khusus app di Google?
+journal.window.sources.email.connect.help.summary = tidak melihat sandi aplikasi di Google?
 
 journal.window.sources.email.connect.imap.advanced.summary = pengaturan server opsional
 
@@ -866,17 +866,17 @@ journal.window.sources.email.connect.trust.bullet1 = jurnal Anda menggunakan per
 
 journal.window.sources.email.connect.trust.bullet2 = jurnal menyimpan kata-kata yang Anda tulis, pesan yang dibalas, teks pesan yang Anda teruskan (masing-masing hingga batas ukuran), dan nama lampiran, ditambah apa yang dibacanya dari file terlampir yang Anda pilih untuk dimasukkan (dan file asli hanya jika Anda mengaktifkannya). jurnal tidak menyimpan pesan mentah, header lengkap, atau HTML.
 
-journal.window.sources.email.connect.trust.bullet3 = jurnal Anda menyimpan indeks header lokal agar pemindaian tetap cepat. memutuskan koneksi menghentikan sinkronisasi dan menghapus kata sandi khusus app serta indeks header; pesan yang sudah ada di jurnal Anda tetap tersimpan.
+journal.window.sources.email.connect.trust.bullet3 = jurnal Anda menyimpan indeks header lokal agar pemindaian tetap cepat. memutuskan koneksi menghentikan sinkronisasi dan menghapus sandi aplikasi serta indeks header; pesan yang sudah ada di jurnal Anda tetap tersimpan.
 
-journal.window.sources.email.connect.trust.bullet4 = Anda dapat mencabut kata sandi khusus app ini kapan saja di akun Google Anda. mengubah kata sandi Google Anda otomatis mencabut semua kata sandi khusus app.
+journal.window.sources.email.connect.trust.bullet4 = Anda dapat mencabut sandi aplikasi ini kapan saja di akun Google Anda. mengubah kata sandi Google Anda otomatis mencabut semua sandi aplikasi.
 
 journal.window.sources.email.connect.trust.summary = cara kerjanya dan cara mencabutnya
 
-journal.window.sources.email.connect.trust.surface = kata sandi khusus app Google juga memungkinkan aplikasi mengirim dan menghapus email. jurnal Anda hanya membaca dan tidak pernah mengirim, menandai sebagai dibaca, memberi label, memindahkan, atau menghapus email. jurnal Anda terhubung langsung ke Google, tanpa melibatkan sol pbc dalam proses masuk dan sinkronisasi.
+journal.window.sources.email.connect.trust.surface = sandi aplikasi Google juga memungkinkan aplikasi mengirim dan menghapus email. jurnal Anda hanya membaca dan tidak pernah mengirim, menandai sebagai dibaca, memberi label, memindahkan, atau menghapus email. jurnal Anda terhubung langsung ke Google, tanpa melibatkan sol pbc dalam proses masuk dan sinkronisasi.
 
 journal.window.sources.email.connect.use.surface = jurnal Anda menggunakan email yang Anda masukkan untuk pencarian, serta menata dan merangkumnya dengan model yang Anda pilih. agen hanya dapat membacanya di tempat Anda memberi mereka akses. layanan opsional yang Anda aktifkan untuk seluruh jurnal Anda memperlakukan email sama seperti hal lain di dalamnya.
 
-journal.window.sources.email.disconnect.modal.body = tindakan ini menghapus kata sandi khusus app Anda dan menghentikan sinkronisasi email baru. pesan yang sudah ada di jurnal Anda tetap tersimpan. jurnal Anda juga menghapus indeks header dan pilihan tersimpan Anda, sehingga menghubungkan kembali nanti berarti memindai kotak surat Anda lagi dan memilih apa yang masuk.
+journal.window.sources.email.disconnect.modal.body = tindakan ini menghapus sandi aplikasi Anda dan menghentikan sinkronisasi email baru. pesan yang sudah ada di jurnal Anda tetap tersimpan. jurnal Anda juga menghapus indeks header dan pilihan tersimpan Anda, sehingga menghubungkan kembali nanti berarti memindai kotak surat Anda lagi dan memilih apa yang masuk.
 
 journal.window.sources.email.disconnect.modal.title = putuskan koneksi Gmail?
 
@@ -985,7 +985,7 @@ journal.window.sources.email.error.action = tidak dapat menyelesaikan itu saat i
 
 journal.window.sources.email.error.app.password.required = penyedia ini memerlukan kata sandi khusus app untuk IMAP, bukan kata sandi akun biasa Anda. buat satu di pengaturan penyedia email Anda lalu coba lagi.
 
-journal.window.sources.email.error.auth = Gmail tidak menerima email dan kata sandi khusus app ini. periksa apakah Anda menggunakan kata sandi khusus app 16 karakter, bukan kata sandi Google biasa Anda, lalu coba lagi.
+journal.window.sources.email.error.auth = Gmail tidak menerima email dan sandi aplikasi ini. periksa apakah Anda menggunakan sandi aplikasi 16 karakter, bukan kata sandi Google biasa Anda, lalu coba lagi.
 
 journal.window.sources.email.error.busy = pemindaian atau sinkronisasi email sudah berlangsung. tunggu sebentar lalu coba lagi.
 
@@ -1009,7 +1009,7 @@ journal.window.sources.email.error.load = tidak dapat memuat status email. coba 
 
 journal.window.sources.email.error.missing.email = masukkan alamat Gmail Anda.
 
-journal.window.sources.email.error.missing.password = masukkan kata sandi khusus app Google 16 karakter Anda.
+journal.window.sources.email.error.missing.password = masukkan sandi aplikasi Google 16 karakter Anda.
 
 journal.window.sources.email.error.oauth.required = server email ini hanya menerima proses masuk OAuth dan tidak mengizinkan kata sandi IMAP.
 
@@ -1140,9 +1140,9 @@ journal.window.sources.email.gmail.error.expired = upaya masuk Google itu kedalu
 
 journal.window.sources.email.gmail.error.network = jurnal Anda tidak dapat menyelesaikan pemeriksaan dengan Google. coba lagi nanti.
 
-journal.window.sources.email.gmail.error.scope = Google memberikan izin yang berbeda dari izin hanya lihat email, sehingga jurnal Anda tidak menyimpan akses masuk tersebut. coba lagi dan izinkan hanya lihat email, atau gunakan kata sandi khusus app Google di bawah.
+journal.window.sources.email.gmail.error.scope = Google memberikan izin yang berbeda dari izin hanya lihat email, sehingga jurnal Anda tidak menyimpan akses masuk tersebut. coba lagi dan izinkan hanya lihat email, atau gunakan sandi aplikasi Google di bawah.
 
-journal.window.sources.email.gmail.error.unavailable = proses masuk Google tidak tersedia di sini. Anda dapat menggunakan kata sandi khusus app Google sebagai gantinya.
+journal.window.sources.email.gmail.error.unavailable = proses masuk Google tidak tersedia di sini. Anda dapat menggunakan sandi aplikasi Google sebagai gantinya.
 
 journal.window.sources.email.gmail.fold.index = jurnal Anda menyimpan indeks header lokal agar pemindaian tetap cepat. menghapus email di Gmail akan menghapusnya dari jurnal Anda saat kotak surat Anda disinkronkan; jika Anda memutuskan koneksi atau akses masuk berhenti berlaku, pesan yang sudah ada di jurnal Anda tetap tersimpan. memutuskan koneksi juga menghapus indeks header.
 
@@ -1160,23 +1160,23 @@ journal.window.sources.email.gmail.fold.storage.osstore = akses masuk Google And
 
 journal.window.sources.email.gmail.needed.alert = masuk dengan Google lagi untuk melanjutkan sinkronisasi. email yang sudah ada di jurnal Anda tetap tersimpan.
 
-journal.window.sources.email.gmail.needed.alert.nooffer = hubungkan dengan kata sandi khusus app Google untuk melanjutkan sinkronisasi. email yang sudah ada di jurnal Anda tetap tersimpan.
+journal.window.sources.email.gmail.needed.alert.nooffer = hubungkan dengan sandi aplikasi Google untuk melanjutkan sinkronisasi. email yang sudah ada di jurnal Anda tetap tersimpan.
 
-journal.window.sources.email.gmail.needed.memory.password.intro = kata sandi khusus app disimpan di pengaturan jurnal Anda, sehingga tetap berfungsi setelah mulai ulang. pesan dan pilihan Anda tetap seperti semula.
+journal.window.sources.email.gmail.needed.memory.password.intro = sandi aplikasi disimpan di pengaturan jurnal Anda, sehingga tetap berfungsi setelah mulai ulang. pesan dan pilihan Anda tetap seperti semula.
 
 journal.window.sources.email.gmail.needed.row = masuk dengan Google lagi untuk melanjutkan sinkronisasi.
 
-journal.window.sources.email.gmail.needed.row.nooffer = hubungkan dengan kata sandi khusus app Google untuk melanjutkan sinkronisasi.
+journal.window.sources.email.gmail.needed.row.nooffer = hubungkan dengan sandi aplikasi Google untuk melanjutkan sinkronisasi.
 
-journal.window.sources.email.gmail.password.fold.index = jurnal Anda menyimpan indeks header lokal agar pemindaian tetap cepat. menghapus email di Gmail akan menghapusnya dari jurnal Anda saat kotak surat Anda disinkronkan; jika Anda memutuskan koneksi atau kata sandi khusus app berhenti berfungsi, pesan yang sudah ada di jurnal Anda tetap tersimpan. memutuskan koneksi juga menghapus indeks header.
+journal.window.sources.email.gmail.password.fold.index = jurnal Anda menyimpan indeks header lokal agar pemindaian tetap cepat. menghapus email di Gmail akan menghapusnya dari jurnal Anda saat kotak surat Anda disinkronkan; jika Anda memutuskan koneksi atau sandi aplikasi berhenti berfungsi, pesan yang sudah ada di jurnal Anda tetap tersimpan. memutuskan koneksi juga menghapus indeks header.
 
-journal.window.sources.email.gmail.password.fold.revoke = memutuskan koneksi menghapus kata sandi khusus app Anda dan menghentikan sinkronisasi. Anda juga dapat mencabut kata sandi khusus app ini kapan saja di akun Google Anda; mengubah kata sandi Google Anda otomatis mencabut semua kata sandi khusus app.
+journal.window.sources.email.gmail.password.fold.revoke = memutuskan koneksi menghapus sandi aplikasi Anda dan menghentikan sinkronisasi. Anda juga dapat mencabut sandi aplikasi ini kapan saja di akun Google Anda; mengubah kata sandi Google Anda otomatis mencabut semua sandi aplikasi.
 
 journal.window.sources.email.gmail.password.fold.scan = jurnal Anda menggunakan perintah IMAP hanya baca untuk memindai header terlebih dahulu, lalu hanya membaca pesan yang Anda pilih.
 
-journal.window.sources.email.gmail.password.fold.summary = cara kerja kata sandi khusus app dan cara mencabutnya
+journal.window.sources.email.gmail.password.fold.summary = cara kerja sandi aplikasi dan cara mencabutnya
 
-journal.window.sources.email.gmail.password.route = gunakan kata sandi khusus app Google sebagai gantinya
+journal.window.sources.email.gmail.password.route = gunakan sandi aplikasi Google sebagai gantinya
 
 journal.window.sources.email.gmail.paste.placeholder = http://127.0.0.1:...
 
@@ -1184,21 +1184,21 @@ journal.window.sources.email.gmail.reassure = membuka Google di browser Anda. ti
 
 journal.window.sources.email.gmail.reconnect.error.account = Anda masuk ke { $actual }, bukan { $expected }. masuk dengan { $expected } untuk melanjutkan sinkronisasi kotak surat ini, atau putuskan koneksi terlebih dahulu untuk menghubungkan kotak surat lain.
 
-journal.window.sources.email.gmail.recover.heading = atau hubungkan dengan kata sandi khusus app Google
+journal.window.sources.email.gmail.recover.heading = atau hubungkan dengan sandi aplikasi Google
 
-journal.window.sources.email.gmail.recover.heading.nooffer = hubungkan dengan kata sandi khusus app Google
+journal.window.sources.email.gmail.recover.heading.nooffer = hubungkan dengan sandi aplikasi Google
 
-journal.window.sources.email.gmail.recover.intro = jika Google tidak mengizinkan Anda masuk, Anda dapat melanjutkan sinkronisasi dengan kata sandi khusus app. pesan dan pilihan Anda tetap seperti semula.
+journal.window.sources.email.gmail.recover.intro = jika Google tidak mengizinkan Anda masuk, Anda dapat melanjutkan sinkronisasi dengan sandi aplikasi. pesan dan pilihan Anda tetap seperti semula.
 
 journal.window.sources.email.gmail.recover.intro.nooffer = pesan dan pilihan Anda tetap seperti semula.
 
-journal.window.sources.email.gmail.recover.saved = terhubung dengan kata sandi khusus app.
+journal.window.sources.email.gmail.recover.saved = terhubung dengan sandi aplikasi.
 
-journal.window.sources.email.gmail.recover.scope = kata sandi khusus app Google juga memungkinkan aplikasi mengirim dan menghapus email. jurnal Anda hanya membaca.
+journal.window.sources.email.gmail.recover.scope = sandi aplikasi Google juga memungkinkan aplikasi mengirim dan menghapus email. jurnal Anda hanya membaca.
 
-journal.window.sources.email.gmail.recover.submit = hubungkan dengan kata sandi khusus app
+journal.window.sources.email.gmail.recover.submit = hubungkan dengan sandi aplikasi
 
-journal.window.sources.email.gmail.recover.warning = beralih ke kata sandi khusus app menghapus akses masuk Google tersimpan Anda.
+journal.window.sources.email.gmail.recover.warning = beralih ke sandi aplikasi menghapus akses masuk Google tersimpan Anda.
 
 journal.window.sources.email.gmail.sign.in = masuk dengan Google
 
@@ -1208,17 +1208,17 @@ journal.window.sources.email.gmail.signout.warning = jika memungkinkan, jurnal A
 
 journal.window.sources.email.gmail.stopped.alert = akses masuk Google ini berhenti berfungsi. pesan yang sudah ada di jurnal Anda tetap tersimpan. masuk lagi untuk melanjutkan sinkronisasi.
 
-journal.window.sources.email.gmail.stopped.alert.nooffer = akses masuk Google ini berhenti berfungsi, sehingga tidak ada hal baru yang masuk. pesan yang sudah ada di jurnal Anda tetap tersimpan. hubungkan dengan kata sandi khusus app Google di bawah untuk melanjutkan sinkronisasi.
+journal.window.sources.email.gmail.stopped.alert.nooffer = akses masuk Google ini berhenti berfungsi, sehingga tidak ada hal baru yang masuk. pesan yang sudah ada di jurnal Anda tetap tersimpan. hubungkan dengan sandi aplikasi Google di bawah untuk melanjutkan sinkronisasi.
 
-journal.window.sources.email.gmail.stopped.row = akses masuk Google ini berhenti berfungsi. tidak ada hal baru yang masuk; pesan yang sudah ada di jurnal Anda tetap tersimpan. masuk lagi atau gunakan kata sandi khusus app.
+journal.window.sources.email.gmail.stopped.row = akses masuk Google ini berhenti berfungsi. tidak ada hal baru yang masuk; pesan yang sudah ada di jurnal Anda tetap tersimpan. masuk lagi atau gunakan sandi aplikasi.
 
-journal.window.sources.email.gmail.stopped.row.nooffer = akses masuk Google ini berhenti berfungsi. tidak ada hal baru yang masuk; pesan yang sudah ada di jurnal Anda tetap tersimpan. hubungkan dengan kata sandi khusus app.
+journal.window.sources.email.gmail.stopped.row.nooffer = akses masuk Google ini berhenti berfungsi. tidak ada hal baru yang masuk; pesan yang sudah ada di jurnal Anda tetap tersimpan. hubungkan dengan sandi aplikasi.
 
 journal.window.sources.email.gmail.stopped.signin = masuk dengan Google lagi
 
 journal.window.sources.email.gmail.switch.action = beralih ke masuk dengan Google
 
-journal.window.sources.email.gmail.switch.body = alihkan { $account } dari kata sandi khusus app ke akses masuk Google hanya lihat. jurnal Anda menghapus kata sandi khusus app tersimpan, dan pesan yang sudah ada di jurnal Anda serta pilihan Anda saat ini tetap seperti semula.
+journal.window.sources.email.gmail.switch.body = alihkan { $account } dari sandi aplikasi ke akses masuk Google hanya lihat. jurnal Anda menghapus sandi aplikasi tersimpan, dan pesan yang sudah ada di jurnal Anda serta pilihan Anda saat ini tetap seperti semula.
 
 journal.window.sources.email.gmail.switch.error.account = Anda masuk ke { $actual }. masuk dengan { $expected } untuk mengalihkan kotak surat ini.
 
@@ -1230,7 +1230,7 @@ journal.window.sources.email.gmail.switch.error.scope = jurnal Anda memerlukan a
 
 journal.window.sources.email.gmail.switch.heading = beralih ke masuk dengan Google
 
-journal.window.sources.email.gmail.switch.receipt = sudah beralih ke masuk dengan Google. kata sandi khusus app Anda telah dihapus dari jurnal Anda, dan email serta pilihan Anda tetap seperti semula. Anda dapat menghapus kata sandi khusus app lama di Google jika tidak lagi membutuhkannya.
+journal.window.sources.email.gmail.switch.receipt = sudah beralih ke masuk dengan Google. sandi aplikasi Anda telah dihapus dari jurnal Anda, dan email serta pilihan Anda tetap seperti semula. Anda dapat menghapus sandi aplikasi lama di Google jika tidak lagi membutuhkannya.
 
 journal.window.sources.email.gmail.trust.surface = jurnal Anda hanya meminta izin kepada Google untuk melihat pesan email dan pengaturan Anda, dan tidak pernah mengirim, mengubah, atau menghapus apa pun di Gmail. jurnal Anda terhubung langsung ke Google, tanpa melibatkan sol pbc dalam proses masuk dan sinkronisasi.
 
@@ -1459,9 +1459,9 @@ journal.window.sources.email.oauth.signin.starting = membuka proses masuk...
 
 journal.window.sources.email.oauth.waiting = selesaikan proses masuk dengan { $provider } di browser Anda, lalu kembali ke sini.
 
-journal.window.sources.email.provider.auth.kind = kata sandi khusus app
+journal.window.sources.email.provider.auth.kind = sandi aplikasi
 
-journal.window.sources.email.provider.auth.kind.offer = proses masuk Google atau kata sandi khusus app
+journal.window.sources.email.provider.auth.kind.offer = proses masuk Google atau sandi aplikasi
 
 journal.window.sources.email.provider.gmail = Gmail
 
@@ -1487,7 +1487,7 @@ journal.window.sources.email.row.attention.imap = Gmail tidak mengizinkan jurnal
 
 journal.window.sources.email.row.attention.incomplete = beberapa sinkronisasi email terakhir Anda tidak selesai. jurnal Anda terus mencoba.
 
-journal.window.sources.email.row.attention.password = Gmail berhenti menerima kata sandi khusus app ini. tidak ada hal baru yang masuk.
+journal.window.sources.email.row.attention.password = Gmail berhenti menerima sandi aplikasi ini. tidak ada hal baru yang masuk.
 
 journal.window.sources.email.row.attention.storage = tidak dapat menyimpan email baru. periksa apakah jurnal Anda memiliki ruang kosong.
 
@@ -1612,9 +1612,9 @@ journal.window.sources.email.steady.fact.connected.microsoft = masuk dengan Micr
 
 journal.window.sources.email.steady.fact.connected.microsoft.sub = izin hanya baca email
 
-journal.window.sources.email.steady.fact.connected.password = kata sandi khusus app
+journal.window.sources.email.steady.fact.connected.password = sandi aplikasi
 
-journal.window.sources.email.steady.fact.connected.password.sub = jurnal Anda hanya membaca, meskipun kata sandi khusus app juga mengizinkan pengiriman dan penghapusan email
+journal.window.sources.email.steady.fact.connected.password.sub = jurnal Anda hanya membaca, meskipun sandi aplikasi juga mengizinkan pengiriman dan penghapusan email
 
 journal.window.sources.email.steady.fact.deleted = dihapus oleh Anda
 
@@ -1936,7 +1936,7 @@ journal.window.sources.folders.photos.kind.modal.to.personal = beralih ke koleks
 
 journal.window.sources.folders.photos.kind.modal.to.personal.nodevice = beralih ke koleksi foto pribadi akan menyertakan lebih banyak foto bertanggal dalam rentang yang Anda pilih, dan mungkin memasukkan foto tambahan dari perangkat Anda. foto yang sudah ada di jurnal Anda tetap tersimpan.
 
-journal.window.sources.folders.photos.kind.personal.desc = sebagian besar foto Anda sendiri, seperti cadangan kamera atau folder perjalanan. foto bertanggal masuk, sedangkan tangkapan layar, video, dan hampir duplikat tetap tidak disertakan.
+journal.window.sources.folders.photos.kind.personal.desc = sebagian besar foto Anda sendiri, seperti cadangan kamera atau folder perjalanan. foto bertanggal masuk, sedangkan tangkapan layar, video, dan foto yang nyaris sama tetap tidak disertakan.
 
 journal.window.sources.folders.photos.kind.personal.title = koleksi foto pribadi
 
@@ -1997,7 +1997,7 @@ journal.window.sources.folders.photos.ready.upgraded.nodevice = folder ini sudah
 
 journal.window.sources.folders.photos.reason.busy.moments = bidikan tambahan pada momen ramai
 
-journal.window.sources.folders.photos.reason.near.duplicates = hampir duplikat
+journal.window.sources.folders.photos.reason.near.duplicates = foto yang nyaris sama
 
 journal.window.sources.folders.photos.reason.noise = tidak disertakan karena derau
 
@@ -2658,9 +2658,9 @@ journal.window.sources.photos.leftout.choose.summary.all =
        *[other] { $count } item tidak disertakan di seluruh perpustakaan Anda
     }
 
-journal.window.sources.photos.leftout.none.body.faces = ini otomatis tetap tidak disertakan: video, tangkapan layar, hampir duplikat, bidikan tambahan pada momen ramai, dan gambar yang disimpan atau dibagikan yang tidak ditandai oleh Anda dan tidak menampilkan orang yang dikenali jurnal Anda dari rapat di dekat momen Anda.
+journal.window.sources.photos.leftout.none.body.faces = ini otomatis tetap tidak disertakan: video, tangkapan layar, foto yang nyaris sama, bidikan tambahan pada momen ramai, dan gambar yang disimpan atau dibagikan yang tidak ditandai oleh Anda dan tidak menampilkan orang yang dikenali jurnal Anda dari rapat di dekat momen Anda.
 
-journal.window.sources.photos.leftout.none.body.nofaces = ini otomatis tetap tidak disertakan: video, tangkapan layar, hampir duplikat, bidikan tambahan pada momen ramai, dan gambar yang disimpan atau dibagikan yang tidak ditandai oleh Anda.
+journal.window.sources.photos.leftout.none.body.nofaces = ini otomatis tetap tidak disertakan: video, tangkapan layar, foto yang nyaris sama, bidikan tambahan pada momen ramai, dan gambar yang disimpan atau dibagikan yang tidak ditandai oleh Anda.
 
 journal.window.sources.photos.leftout.none.footer = foto tersembunyi tidak pernah dibaca. tidak ada isi foto yang disimpan untuk apa pun yang tidak disertakan.
 
@@ -2710,7 +2710,7 @@ journal.window.sources.photos.picker.bar.move =
 
 journal.window.sources.photos.picker.bar.selected = { $count } dipilih
 
-journal.window.sources.photos.picker.empty = tidak ada foto pada bulan ini.
+journal.window.sources.photos.picker.empty = tidak ada foto pada bulan tersebut.
 
 journal.window.sources.photos.picker.heading = foto di jurnal Anda
 
@@ -2734,7 +2734,7 @@ journal.window.sources.photos.ready.note = file asli tetap di perpustakaan foto 
 
 journal.window.sources.photos.reason.busy.moments = bidikan tambahan pada momen ramai
 
-journal.window.sources.photos.reason.near.duplicates = hampir duplikat
+journal.window.sources.photos.reason.near.duplicates = foto yang nyaris sama
 
 journal.window.sources.photos.reason.noise = tidak disertakan karena derau
 
@@ -2940,7 +2940,7 @@ journal.window.sources.selective.estimate.days =
 
 journal.window.sources.selective.estimate.delta.heading = yang akan diproses pilihan tambahan
 
-journal.window.sources.selective.estimate.heading = yang akan diproses pilihan ini
+journal.window.sources.selective.estimate.heading = yang akan diproses dengan pilihan ini
 
 journal.window.sources.selective.estimate.more.days =
 { $quantity ->
