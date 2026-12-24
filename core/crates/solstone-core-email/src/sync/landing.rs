@@ -289,6 +289,7 @@ mod tests {
             segments: vec![rel.clone()],
         };
         let rec = LandedRecord {
+            copy_digest: None,
             mailbox_id: None,
             key: "one".into(),
             run_id: run.id.clone(),

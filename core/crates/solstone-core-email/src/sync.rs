@@ -7,7 +7,7 @@
 
 mod landing;
 
-use std::collections::{BTreeMap, BTreeSet, HashMap, HashSet};
+use std::collections::{BTreeSet, HashMap, HashSet};
 use std::path::{Path, PathBuf};
 
 use jiff::Timestamp;
@@ -1310,9 +1310,7 @@ impl<'a> ChoiceSession<'a> {
         }
         store::write_choice(root, &choice)?;
 
-        let decisions = store::read_decisions(root)?;
-        let landed = store::read_landed(root)?;
-        let landed_keys = store::current_landed_keys(root, &landed)?;
+        let (decisions, landed_keys) = preview_decisions(root)?;
         let state = store::read_state(root)?;
         let preview = preview_choice(
             &decisions,
@@ -1326,6 +1324,13 @@ impl<'a> ChoiceSession<'a> {
 
         Ok((choice, preview))
     }
+}
+
+fn preview_decisions(root: &Path) -> Result<(Vec<Decision>, BTreeSet<String>)> {
+    let mut decisions = store::read_decisions(root)?;
+    let keys = store::preview_keys(root, &decisions)?;
+    decisions.retain(|d| !keys.copies.contains_key(&d.key));
+    Ok((decisions, keys.landed))
 }
 
 /// Preview a candidate `(range, types)` selection directly from persisted
@@ -1352,14 +1357,9 @@ pub fn choice_preview_with_earliest(
 ) -> Result<(ChoicePreview, Option<String>, Choice, Option<RangePreset>)> {
     let previous = store::read_choice(root)?;
     let choice = Choice::candidate(previous.as_ref(), range, types.to_vec(), now, zone);
-    let decisions = store::read_decisions(root)?;
-    let landed = store::read_landed(root)?;
-    let landed_keys = store::current_landed_keys(root, &landed)?;
+    let (decisions, landed_keys) = preview_decisions(root)?;
     let state = store::read_state(root)?;
-    let earliest = state
-        .scan_earliest_month
-        .clone()
-        .or_else(|| earliest_sent_month(&decisions, zone));
+    let earliest = earliest_sent_month(&decisions, zone);
     let preview = preview_choice(
         &decisions,
         &landed_keys,
@@ -1526,6 +1526,11 @@ fn run_sync_locked(
     }
 
     let mut landed_keys = identity.landed_keys(&landed);
+    landed_keys.extend(
+        identity
+            .copied_messages(&landed, &decisions, None)
+            .into_keys(),
+    );
     let mailbox_id = identity.storage_key();
     let mut reserved_segments: HashSet<_> = landed.iter().map(|r| r.segment_rel.clone()).collect();
 
@@ -1951,6 +1956,7 @@ fn run_sync_locked(
                 jsonl.push_str(&row_str);
                 jsonl.push('\n');
                 batch_landed.push(LandedRecord {
+                    copy_digest: identity.copy_digest(ex.owner_hdr.message_id.as_deref()),
                     mailbox_id: Some(mailbox_id.clone()),
                     key: ex.decision.key.clone(),
                     run_id: active_run_id.clone(),
@@ -2114,18 +2120,23 @@ pub fn status_snapshot_with_activity(
     let account = store::read_account(root)?;
     let choice = store::read_choice(root)?;
     let state = store::read_state(root)?;
-    let decisions = store::read_decisions(root)?;
+    let mut decisions = store::read_decisions(root)?;
     let landed = store::read_landed(root)?;
     let live_rows = store::landed_liveness(root, &landed);
-    let current = account
+    let identity = account.as_ref().map(AccountIdentity::from_meta);
+    let current = identity.as_ref().map(AccountIdentity::storage_key);
+    let copies = identity
         .as_ref()
-        .map(|meta| AccountIdentity::from_meta(meta).storage_key());
-    let live_map: BTreeMap<String, bool> = landed
-        .iter()
-        .zip(&live_rows)
-        .filter(|(r, _)| r.mailbox_id.is_none() || r.mailbox_id == current)
-        .map(|(r, live)| (r.key.clone(), *live))
-        .collect();
+        .map(|id| id.copied_messages(&landed, &decisions, Some(&live_rows)))
+        .unwrap_or_default();
+    let mut live_map = copies.clone();
+    live_map.extend(
+        landed
+            .iter()
+            .zip(&live_rows)
+            .filter(|(r, _)| r.mailbox_id.is_none() || r.mailbox_id == current)
+            .map(|(r, live)| (r.key.clone(), *live)),
+    );
     let runs = store::read_runs(root)?;
 
     let accounting = compute_accounting(&decisions, &live_map, choice.as_ref());
@@ -2182,10 +2193,17 @@ pub fn status_snapshot_with_activity(
         _ => "ready_to_set_up",
     };
 
-    let earliest = state
-        .scan_earliest_month
-        .clone()
-        .or_else(|| earliest_sent_month(&decisions, zone));
+    // Keep the full mailbox tally above. Setup describes only mail that can come in.
+    let omit_copies = choice.is_none() && !copies.is_empty();
+    let earliest = if omit_copies {
+        decisions.retain(|d| !copies.contains_key(&d.key));
+        earliest_sent_month(&decisions, zone)
+    } else {
+        state
+            .scan_earliest_month
+            .clone()
+            .or_else(|| earliest_sent_month(&decisions, zone))
+    };
     let eligible_sent = decisions.iter().filter(|d| d.outcome == "selected").count();
     let sent_found = if accounting.sent_total > 0 {
         accounting.sent_total
@@ -2293,7 +2311,7 @@ pub fn status_snapshot_with_activity(
             checked: state.scan_checked,
             total: state.scan_total,
             sent_found,
-            eligible_sent: if eligible_sent > 0 {
+            eligible_sent: if omit_copies || eligible_sent > 0 {
                 eligible_sent
             } else {
                 state.scan_eligible_sent

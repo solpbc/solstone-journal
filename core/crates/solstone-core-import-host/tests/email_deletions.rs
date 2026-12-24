@@ -1880,7 +1880,7 @@ impl ImapSource for MultiFolderFakeMailbox {
     }
 }
 
-fn setup_connected_imap(
+fn scan_imap(
     root: &Path,
     account: &str,
     mb: &mut MultiFolderFakeMailbox,
@@ -1907,6 +1907,16 @@ fn setup_connected_imap(
     };
     sync::connect_and_verify_config(root, &cfg, mb, now).unwrap();
     sync::run_header_scan(root, mb, now, tz, false).unwrap();
+}
+
+fn setup_connected_imap(
+    root: &Path,
+    account: &str,
+    mb: &mut MultiFolderFakeMailbox,
+    now: Timestamp,
+    tz: &TimeZone,
+) {
+    scan_imap(root, account, mb, now, tz);
     sync::save_choice_with_files(
         root,
         RangePreset::All,
@@ -3306,6 +3316,213 @@ fn retained_picture_retry_reads_once_without_another_download() {
     );
     scan_journal(root, true).unwrap();
     assert!(!query_hits(root, "cedartrail").is_empty());
+}
+
+#[test]
+fn copied_mail_alone_finishes_without_import_or_transfer_of_ownership() {
+    let tz = TimeZone::UTC;
+    let now: Timestamp = "2026-11-25T12:00:00Z".parse().unwrap();
+    let me = "maya@example.test";
+    for server_ids in [true, false] {
+        let dir = TempDir::new().unwrap();
+        let root = dir.path();
+        init_journal(root);
+        let mut a = switching_box("a.example.test", "first", "old", now);
+        let mut b = switching_box("b.example.test", "second", "new", now);
+        for mb in [&mut a, &mut b] {
+            let reply = &mut mb.folders[1].messages[0].header;
+            reply.message_id = Some("<reply@origin.test>".into());
+            if !server_ids {
+                reply.email_id = None;
+                reply.key = reply.compute_stable_key();
+                assert!(reply.key.starts_with("mid:"));
+            }
+        }
+        setup_connected_imap(root, me, &mut a, now, &tz);
+        assert_eq!(
+            run_full_sync_source(root, &mut a, now, &tz).landed_messages,
+            1
+        );
+        let original = store::read_landed(root).unwrap();
+        let path = root
+            .join("chronicle")
+            .join(&original[0].segment_rel)
+            .join("conversation_transcript.jsonl");
+        let before = fs::read(&path).unwrap();
+        scan_imap(root, me, &mut b, now, &tz);
+        let (preview, _, _, previous) =
+            sync::choice_preview_with_earliest(root, RangePreset::All, &MessageType::ALL, now, &tz)
+                .unwrap();
+        assert!(previous.is_none());
+        assert_eq!(preview.selected_messages, 0);
+        let scan = sync::status_snapshot(root, &tz).unwrap().scan;
+        assert!(scan.checked > 0);
+        assert_eq!(scan.sent_found, 1);
+        assert_eq!(scan.eligible_sent, 0);
+        assert_eq!(preview.estimate.segments, 0);
+        let (_, saved) =
+            sync::save_choice(root, RangePreset::All, MessageType::ALL.to_vec(), now, &tz).unwrap();
+        assert_eq!(saved.delta_messages, 0);
+        assert_eq!(
+            run_full_sync_source(root, &mut b, now, &tz).landed_messages,
+            0
+        );
+        let status = sync::status_snapshot(root, &tz).unwrap();
+        assert_eq!(status.phase, "steady");
+        assert_eq!(status.state, "on");
+        assert_eq!(status.accounting.sent_total, 1);
+        assert_eq!(status.accounting.in_journal, 1);
+        assert_eq!(status.accounting.removed_by_owner, 0);
+        assert_eq!(store::read_landed(root).unwrap(), original);
+        assert_eq!(status.accounting.pending_in_choice, 0);
+        b.trash.push(b.folders[1].messages.pop().unwrap());
+        assert_eq!(
+            run_full_sync_source(root, &mut b, now, &tz).deleted_in_mailbox,
+            0
+        );
+        assert!(b.verified.is_empty());
+        assert_eq!(store::read_landed(root).unwrap(), original);
+        assert_eq!(fs::read(path).unwrap(), before);
+    }
+}
+
+#[test]
+fn copied_mail_preview_and_status_distinguish_new_saved_and_removed() {
+    let dir = TempDir::new().unwrap();
+    let root = dir.path();
+    init_journal(root);
+    let tz = TimeZone::UTC;
+    let now: Timestamp = "2026-11-25T12:00:00Z".parse().unwrap();
+    let me = "maya@example.test";
+    let mut a = FakeMailbox::new();
+    for (n, id) in ["301", "302", "303"].into_iter().enumerate() {
+        a.push_msg(
+            id,
+            me,
+            "sam@example.test",
+            "Proposal",
+            now.as_millisecond() - (n as i64 + 1) * 600_000,
+            &["\\Sent"],
+            None,
+            "Notes.",
+            &[("2", "application/pdf", "notes.pdf", b"Document contents.")],
+        );
+    }
+    setup_connected(root, me, &mut a, now, &tz);
+    assert_eq!(run_full_sync(root, &mut a, now, &tz).landed_messages, 3);
+    let ledger = store::read_landed(root).unwrap();
+    let removed = ledger.iter().find(|r| r.key == "gm:302").unwrap();
+    fs::write(
+        root.join("chronicle")
+            .join(&removed.segment_rel)
+            .join("tombstone.json"),
+        b"{}",
+    )
+    .unwrap();
+    a.move_to_trash("gm:303");
+    assert_eq!(run_full_sync(root, &mut a, now, &tz).deleted_in_mailbox, 1);
+    let mut b = switching_box("b.example.test", "parent", "saved", now);
+    let mut copied = b.folders[1].messages.pop().unwrap();
+    copied.header.message_id = Some("301@EXAMPLE.TEST".into());
+    copied.header.date_ms = Some(now.as_millisecond() - 60 * 86_400_000);
+    copied.header.tree = a.all_mail[0].header.tree.clone();
+    copied.part_bytes = a.all_mail[0].part_bytes.clone();
+    b.folders[0].messages[0].header.tree = copied.header.tree.clone();
+    b.folders[0].messages[0].part_bytes = copied.part_bytes.clone();
+    b.folders[1].messages.push(copied);
+    for id in ["302", "303"] {
+        b.push_msg(
+            "Sent",
+            id,
+            me,
+            "sam@example.test",
+            "Re: Proposal",
+            now.as_millisecond() - 60_000,
+            "Notes.",
+        );
+        let h = &mut b.folders[1].messages.last_mut().unwrap().header;
+        h.message_id = Some(format!("<{id}@example.test>"));
+        h.in_reply_to = vec!["<parent@b.example.test>".into()];
+        h.references = h.in_reply_to.clone();
+    }
+    scan_imap(root, me, &mut b, now, &tz);
+    let (preview, earliest, choice, _) =
+        sync::choice_preview_with_earliest(root, RangePreset::All, &MessageType::ALL, now, &tz)
+            .unwrap();
+    let files = solstone_core_email::attachment_sync::preview(
+        root,
+        &choice,
+        &store::read_decisions(root).unwrap(),
+    )
+    .unwrap();
+    assert_eq!(files.sent.files, 0);
+    let scan = sync::status_snapshot(root, &tz).unwrap().scan;
+    assert_eq!(scan.sent_found, 3);
+    assert_eq!(scan.eligible_sent, 1);
+    assert_eq!(earliest.as_deref(), Some("november 2026"));
+    assert_eq!(scan.earliest_month, earliest);
+    assert_eq!(files.answered.remaining_files, 1);
+    assert_eq!(preview.selected_messages, 1);
+    assert_eq!(preview.delta_messages, 1);
+    assert_eq!(preview.range_deltas.all, 1);
+    let (_, saved) =
+        sync::save_choice(root, RangePreset::All, MessageType::ALL.to_vec(), now, &tz).unwrap();
+    assert_eq!(saved.selected_messages, 1);
+    assert_eq!(saved.delta_messages, 1);
+    assert_eq!(
+        run_full_sync_source(root, &mut b, now, &tz).landed_messages,
+        1
+    );
+    assert!(
+        store::read_landed(root)
+            .unwrap()
+            .iter()
+            .any(|r| r.key == "oid:303")
+    );
+    let counts = sync::status_snapshot(root, &tz).unwrap().accounting;
+    assert_eq!(counts.sent_total, 3);
+    assert_eq!(counts.in_journal, 2);
+    assert_eq!(counts.removed_by_owner, 1);
+    assert_eq!(counts.pending_in_choice, 0);
+}
+
+#[test]
+fn copied_mail_requires_the_same_account_and_nonempty_primary_id() {
+    let dir = TempDir::new().unwrap();
+    let root = dir.path();
+    init_journal(root);
+    let tz = TimeZone::UTC;
+    let now: Timestamp = "2026-11-25T12:00:00Z".parse().unwrap();
+    for (host, me, expected) in [
+        ("a.test", "maya@example.test", 3),
+        ("b.test", "other@example.test", 3),
+        ("c.test", "maya@example.test", 2),
+    ] {
+        let mut mb = switching_box(host, "parent", "answer", now);
+        let reply = &mut mb.folders[1].messages[0].header;
+        reply.from[0].address = Some(me.to_owned());
+        reply.message_id = Some("<original@sender.test>".into());
+        for id in ["missing", "different"] {
+            mb.push_msg(
+                "Sent",
+                id,
+                me,
+                "sam@example.test",
+                "Notes",
+                now.as_millisecond(),
+                "Notes.",
+            );
+            let h = &mut mb.folders[1].messages.last_mut().unwrap().header;
+            h.message_id = (id == "different").then(|| format!("<different@{host}>"));
+            h.alternate_message_ids = vec!["<original@sender.test>".into()];
+        }
+        setup_connected_imap(root, me, &mut mb, now, &tz);
+        assert_eq!(
+            run_full_sync_source(root, &mut mb, now, &tz).landed_messages,
+            expected,
+            "{host}"
+        );
+    }
 }
 fn switching_box(host: &str, parent: &str, sent: &str, now: Timestamp) -> MultiFolderFakeMailbox {
     let mut mb = MultiFolderFakeMailbox::new();

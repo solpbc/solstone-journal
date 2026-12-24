@@ -54,6 +54,7 @@ Format adapted from [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 - when a device retried part of a photo scan, your journal could count the same photos twice in the scan progress.
 - if you imported two different photos taken in the same second, erasing the first import could undo your choice of activity for the second photo. a damaged photo record could also keep you from erasing a recording.
 - if you changed mail servers and kept the same email address, your journal could erase mail you'd saved from the old server. it now keeps that mail when it syncs with the new server.
+- if you copy mail to a new provider and keep the same address, your journal now skips second copies of messages it first saved after this update when their message IDs match. deleting a copy at the new provider leaves the original in your journal.
 - if a sync stopped partway through, your journal could show a message twice or leave you without a way to move that batch to the trash.
 - if a message moved during a download, your journal could save only part of an attachment. a temporary error from your mail server could also cause your journal to skip a message.
 - if you removed a message from your mailbox, a file attached to it could stay in your journal. choosing retry for a picture attached to an email sometimes did nothing.
