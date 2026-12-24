@@ -3699,11 +3699,11 @@ journal.cli.backup.restore.begun.backup.not.found = రీస్టోర్ వ
 
 journal.cli.backup.skipped.turning.off = మీ బ్యాకప్ ఆఫ్ అయి తొలగించబడుతోంది, కాబట్టి ఇది నడవలేదు.
 
-journal.cli.backup.destination.refused.setup.cut.short = అక్కడ మునుపటి సెటప్ మధ్యలోనే ఆగిపోయింది, పూర్తి చేయలేము. మీ bucket లో ఖాళీ ఫోల్డర్‌ను వాడండి. ఏదీ సేవ్ కాలేదు.
+journal.cli.backup.destination.refused.setup.cut.short = అక్కడ మునుపటి సెటప్ మధ్యలోనే ఆగిపోయింది, పూర్తి చేయడం సాధ్యం కాదు. మీ bucket‌లో ఖాళీ ఫోల్డర్‌ను వాడండి. ఏదీ సేవ్ కాలేదు.
 
 journal.cli.backup.enable.refused.auth.failed = గమ్యం క్రెడెన్షియల్స్‌ను తిరస్కరించింది. ఏదీ ఆన్ కాలేదు.
 
-journal.cli.backup.enable.refused.bucket.not.found = ఈ క్రెడెన్షియల్స్ ఆ పేరుతో ఉన్న bucket ను తెరవలేవు. రిపోజిటరీలో bucket పేరు సరిచూడండి. ఏదీ ఆన్ కాలేదు.
+journal.cli.backup.enable.refused.bucket.not.found = ఈ క్రెడెన్షియల్స్ ఆ పేరుతో ఉన్న bucket‌ను తెరవలేవు. రిపోజిటరీలో bucket పేరు సరిచూడండి. ఏదీ ఆన్ కాలేదు.
 
 journal.cli.backup.enable.refused.locked = అక్కడి బ్యాకప్ బిజీగా ఉంది. కొద్ది సేపట్లో మళ్ళీ ప్రయత్నించండి. ఏదీ ఆన్ కాలేదు.
 
@@ -3711,7 +3711,7 @@ journal.cli.backup.enable.refused.other = గమ్యం తెరవలేక�
 
 journal.cli.backup.enable.refused.repository.key.refused = అక్కడ ఇప్పటికే మీ రికవరీ కీతో తెరవలేని బ్యాకప్ ఉంది. వేరే గమ్యం ఎంచుకోండి. ఏదీ ఆన్ కాలేదు.
 
-journal.cli.backup.enable.refused.setup.cut.short = అక్కడ మునుపటి సెటప్ మధ్యలోనే ఆగిపోయింది, పూర్తి చేయలేము. మీ bucket లో ఖాళీ ఫోల్డర్‌ను వాడండి. ఏదీ ఆన్ కాలేదు.
+journal.cli.backup.enable.refused.setup.cut.short = అక్కడ మునుపటి సెటప్ మధ్యలోనే ఆగిపోయింది, పూర్తి చేయడం సాధ్యం కాదు. మీ bucket‌లో ఖాళీ ఫోల్డర్‌ను వాడండి. ఏదీ ఆన్ కాలేదు.
 
 journal.cli.backup.enable.refused.timeout = గమ్యం సమయానికి స్పందించలేదు. రిపోజిటరీ, క్రెడెన్షియల్స్ సరిచూసి మళ్ళీ ప్రయత్నించండి. ఏదీ ఆన్ కాలేదు.
 
@@ -3756,7 +3756,7 @@ journal.cli.backup.teardown.question.command = మీ బ్యాకప్ ఆ�
 
 journal.cli.importer.audio.archive.complete.run = { $operation ->
     [new] కొత్త ఆడియో ఆర్కైవ్ రన్: { $run_id }
-    [resume] ఆడియో ఆర్కైవ్ రన్ మళ్ళీ మొదలైంది: { $run_id }
+    [resume] ఆడియో ఆర్కైవ్ రన్ మళ్ళీ కొనసాగింది: { $run_id }
    *[unchanged] ఆడియో ఆర్కైవ్ రన్, సేవ్ చేయడానికి ఏమీ మిగలలేదు: { $run_id }
 }
 

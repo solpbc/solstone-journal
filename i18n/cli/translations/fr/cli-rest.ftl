@@ -3265,7 +3265,7 @@ journal.cli.top.waiting.status = (en attente de l’état)
 
 journal.cli.top.waiting.think = (en attente de la réflexion)
 
-journal.cli.maintenance.backup.prune.skipped.reason = purge de la sauvegarde : ignorée { $reason_field }{ $reason }
+journal.cli.maintenance.backup.prune.skipped.reason = élagage de la sauvegarde : ignoré { $reason_field }{ $reason }
 
 journal.cli.maintenance.backup.taken.over = sauvegarde : une autre copie de ton journal a pris en charge la sauvegarde chiffrée, elle est donc désactivée ici. demande de l’aide avant de reconfigurer la sauvegarde : { $support_link }
 

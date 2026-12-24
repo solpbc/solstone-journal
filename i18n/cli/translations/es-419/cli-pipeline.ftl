@@ -3862,7 +3862,7 @@ journal.cli.backup.enable.refused.timeout = el destino no respondió a tiempo. r
 
 journal.cli.backup.existing.enable = la copia de seguridad sigue desactivada. para usar esa copia, ejecuta { $command_enable } { $use_existing_backup_flag }.
 
-journal.cli.backup.existing.lead = tu diario ya tiene una copia de seguridad ahí. si la usas, las copias nuevas se agregan a las que ya contiene. si una copia de tu diario en otra computadora también guarda copias ahí, ambas comparten una sola copia de seguridad: desactivarla y eliminarla en cualquiera de las dos la elimina para ambas.
+journal.cli.backup.existing.lead = tu diario ya tiene una copia de seguridad ahí. si la usas, las copias nuevas se agregan a las que ya contiene. si una copia de tu diario en otra computadora también guarda copias ahí, las dos computadoras comparten una sola copia de seguridad: desactivarla y eliminarla en cualquiera de las dos la elimina para ambas.
 
 journal.cli.backup.existing.switch = no se guardó nada. para usar esa copia, ejecuta de nuevo con { $confirm_new_repository_flag } { $use_existing_backup_flag }.
 
@@ -3890,7 +3890,7 @@ journal.cli.backup.step.find.storage = revisa que tu bucket y carpeta sigan ahí
 
 journal.cli.backup.step.if.this.stays = si sigue igual, busca ayuda.
 
-journal.cli.backup.step.link.again = en tu diario, elige "configurar la copia de seguridad" para volver a vincularla. si sol pbc ya no guarda tu copia anterior, esto inicia una nueva. si el enlace se rechaza de nuevo, busca ayuda.
+journal.cli.backup.step.link.again = en tu diario, elige "configurar la copia de seguridad" para volver a enlazarla. si sol pbc ya no guarda tu copia anterior, esto inicia una nueva. si el enlace se rechaza de nuevo, busca ayuda.
 
 journal.cli.backup.step.support = busca ayuda: { $support_link }
 

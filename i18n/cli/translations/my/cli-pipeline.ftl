@@ -3635,7 +3635,7 @@ journal.cli.backup.enable.refused.timeout = သိမ်းရာနေရာက
 
 journal.cli.backup.existing.enable = အရန်သိမ်းမှု ပိတ်ထားဆဲ ဖြစ်သည်။ ထိုအရန်မိတ္တူကို သုံးရန် { $command_enable } { $use_existing_backup_flag } ကို လုပ်ဆောင်ပါ။
 
-journal.cli.backup.existing.lead = ထိုနေရာတွင် သင့်ဂျာနယ်၏ အရန်မိတ္တူ ရှိနှင့်ပြီးဖြစ်သည်။ ၎င်းကို သုံးလျှင် မိတ္တူအသစ်များကို ထိုထဲရှိ မိတ္တူများတွင် ထပ်ထည့်မည်။ အခြား ကွန်ပျူတာပေါ်ရှိ သင့်ဂျာနယ် မိတ္တူတစ်ခုကလည်း ထိုနေရာသို့ အရန်သိမ်းနေပါက ကွန်ပျူတာနှစ်လုံးလုံးသည် အရန်မိတ္တူ တစ်ခုတည်းကို မျှသုံးနေသည်: တစ်လုံးတွင် အရန်သိမ်းမှုကို ပိတ်ပြီး ဖျက်လိုက်လျှင် နှစ်လုံးလုံးအတွက် ပျက်သွားမည်။
+journal.cli.backup.existing.lead = ထိုနေရာတွင် သင့်ဂျာနယ်၏ အရန်မိတ္တူ ရှိနှင့်ပြီးဖြစ်သည်။ ၎င်းကို သုံးလျှင် မိတ္တူအသစ်များကို ထိုထဲရှိ မိတ္တူများတွင် ထပ်ထည့်မည်။ အခြား ကွန်ပျူတာပေါ်ရှိ သင့်ဂျာနယ် မိတ္တူတစ်ခုကလည်း ထိုနေရာသို့ အရန်သိမ်းနေပါက ကွန်ပျူတာနှစ်လုံးလုံးသည် အရန်မိတ္တူ တစ်ခုတည်းကို မျှသုံးနေသည်: တစ်လုံးတွင် အရန်သိမ်းမှုကို ပိတ်ပြီး ဖျက်လိုက်လျှင် နှစ်လုံးလုံးအတွက် ဖျက်မည်။
 
 journal.cli.backup.existing.switch = မည်သည့်အရာမျှ မသိမ်းခဲ့ပါ။ ထိုအရန်မိတ္တူကို သုံးရန် { $confirm_new_repository_flag } { $use_existing_backup_flag } ဖြင့် ထပ်မံ လုပ်ဆောင်ပါ။
 
@@ -3697,7 +3697,7 @@ journal.cli.importer.audio.archive.left.out.reason = { $reason ->
 
 journal.cli.importer.audio.archive.members.included = ပါဝင်သည်
 
-journal.cli.importer.audio.archive.members.row = { $name } ({ $bytes } bytes, { $duration } ms): { $state }
+journal.cli.importer.audio.archive.members.row = { $name } ({ $bytes } ဘိုက်, { $duration } ms): { $state }
 
 journal.cli.transcribe.claim.lock.entry.wrong.kind = { $kind ->
     [directory] အမြဲတမ်း သော့ခတ်ဖိုင်သည် သာမန်ဖိုင် ဖြစ်ရမည်ဖြစ်သော်လည်း ဖိုင်လမ်းညွှန် ဖြစ်နေသည်: { $path }

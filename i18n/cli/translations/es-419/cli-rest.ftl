@@ -3271,7 +3271,7 @@ journal.cli.maintenance.backup.taken.over = copia de seguridad: otra copia de tu
 
 journal.cli.offload.stopped.binding.invalid = el traslado se detuvo: la configuración de copia de seguridad de tu diario ya no es válida.
 
-journal.cli.offload.stopped.binding.superseded = el traslado se detuvo: una configuración de copia más reciente reemplazó esta.
+journal.cli.offload.stopped.binding.superseded = el traslado se detuvo: una configuración de copia de seguridad más reciente reemplazó esta.
 
 journal.cli.offload.stopped.broker.error = el traslado se detuvo: el servicio de copia de seguridad que opera { $company } no pudo completar la solicitud.
 

@@ -545,15 +545,15 @@ journal.cli.doctor.durability.clean.outstanding = { $quantity ->
 }
 
 journal.cli.doctor.durability.closed = { $quantity ->
-    [one] a geração { $generation } foi encerrada pela inicialização que se tornou a geração { $successor } ({ $time }): { $total } admissão, já encerrados: { $exited }, parados pelo diário: { $retired }, nunca admitidos: { $never }
-    [many] a geração { $generation } foi encerrada pela inicialização que se tornou a geração { $successor } ({ $time }): { $total } de admissões, já encerrados: { $exited }, parados pelo diário: { $retired }, nunca admitidos: { $never }
-   *[other] a geração { $generation } foi encerrada pela inicialização que se tornou a geração { $successor } ({ $time }): { $total } admissões, já encerrados: { $exited }, parados pelo diário: { $retired }, nunca admitidos: { $never }
+    [one] a geração { $generation } foi encerrada pela inicialização que se tornou a geração { $successor } ({ $time }): { $total } admissão, já encerradas: { $exited }, paradas pelo diário: { $retired }, nunca admitidas: { $never }
+    [many] a geração { $generation } foi encerrada pela inicialização que se tornou a geração { $successor } ({ $time }): { $total } de admissões, já encerradas: { $exited }, paradas pelo diário: { $retired }, nunca admitidas: { $never }
+   *[other] a geração { $generation } foi encerrada pela inicialização que se tornou a geração { $successor } ({ $time }): { $total } admissões, já encerradas: { $exited }, paradas pelo diário: { $retired }, nunca admitidas: { $never }
 }
 
 journal.cli.doctor.durability.closed.restarted = { $quantity ->
-    [one] a geração { $generation } foi encerrada pela inicialização que se tornou a geração { $successor } ({ $time }): { $total } admissão, já encerrados: { $exited }, parados pelo diário: { $retired }, nunca admitidos: { $never }; o computador foi reiniciado desde então
-    [many] a geração { $generation } foi encerrada pela inicialização que se tornou a geração { $successor } ({ $time }): { $total } de admissões, já encerrados: { $exited }, parados pelo diário: { $retired }, nunca admitidos: { $never }; o computador foi reiniciado desde então
-   *[other] a geração { $generation } foi encerrada pela inicialização que se tornou a geração { $successor } ({ $time }): { $total } admissões, já encerrados: { $exited }, parados pelo diário: { $retired }, nunca admitidos: { $never }; o computador foi reiniciado desde então
+    [one] a geração { $generation } foi encerrada pela inicialização que se tornou a geração { $successor } ({ $time }): { $total } admissão, já encerradas: { $exited }, paradas pelo diário: { $retired }, nunca admitidas: { $never }; o computador foi reiniciado desde então
+    [many] a geração { $generation } foi encerrada pela inicialização que se tornou a geração { $successor } ({ $time }): { $total } de admissões, já encerradas: { $exited }, paradas pelo diário: { $retired }, nunca admitidas: { $never }; o computador foi reiniciado desde então
+   *[other] a geração { $generation } foi encerrada pela inicialização que se tornou a geração { $successor } ({ $time }): { $total } admissões, já encerradas: { $exited }, paradas pelo diário: { $retired }, nunca admitidas: { $never }; o computador foi reiniciado desde então
 }
 
 journal.cli.doctor.durability.heading.aside = arquivos internos separados ({ $count }):
@@ -2467,9 +2467,9 @@ journal.cli.maintenance.description.speakers.backfill.labels = nomear os falante
 
 journal.cli.maintenance.description.speakers.backfill.pool = pôr em dia a lista de vozes com o áudio já transcrito e depois procurar a sua voz.
 
-journal.cli.maintenance.description.speakers.candidate.pair.suggestions = Encontrar pares de vozes que podem ser a mesma pessoa, para a página de sugestões.
+journal.cli.maintenance.description.speakers.candidate.pair.suggestions = encontrar pares de vozes que podem ser a mesma pessoa, para a página de sugestões.
 
-journal.cli.maintenance.description.speakers.consolidate.pool = Mesclar vozes sem nome que parecem ser da mesma pessoa.
+journal.cli.maintenance.description.speakers.consolidate.pool = mesclar vozes sem nome que parecem ser da mesma pessoa.
 
 journal.cli.maintenance.description.speakers.discover.voices = Atualizar o cache de descoberta de vozes recorrentes.
 
@@ -4161,14 +4161,14 @@ journal.cli.think.wait.failed = falha na espera: { $error }
 
 journal.cli.doctor.backup.check.failed = { $found ->
     [damage] backup ativado; última verificação por amostra registrada: falha em { $date }; danos encontrados
-    [refused] backup ativado; última verificação por amostra registrada: falha em { $date }; chave do backup recusada
+    [refused] backup ativado; última verificação por amostra registrada: falha em { $date }; chave de backup recusada
     [missing] backup ativado; última verificação por amostra registrada: falha em { $date }; nenhum backup no destino
    *[unrecorded] backup ativado; última verificação por amostra registrada: falha em { $date }
 }
 
 journal.cli.doctor.backup.check.failed.elsewhere = { $found ->
     [damage] backup ativado; última verificação por amostra registrada: falha em { $date }; danos encontrados; configuração substituída, que pode ter guardado a única cópia de mídia liberada
-    [refused] backup ativado; última verificação por amostra registrada: falha em { $date }; chave do backup recusada; configuração substituída, que pode ter guardado a única cópia de mídia liberada
+    [refused] backup ativado; última verificação por amostra registrada: falha em { $date }; chave de backup recusada; configuração substituída, que pode ter guardado a única cópia de mídia liberada
    *[missing] backup ativado; última verificação por amostra registrada: falha em { $date }; nenhum backup no destino; configuração substituída, que pode ter guardado a única cópia de mídia liberada
 }
 

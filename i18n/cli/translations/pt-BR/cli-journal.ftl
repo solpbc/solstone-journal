@@ -1012,7 +1012,7 @@ journal.cli.journal.archive.import.log = falha ao gravar o registro de decisões
 
 journal.cli.journal.archive.import.magic = número mágico de arquivo compactado não reconhecido
 
-journal.cli.journal.archive.import.marker = o conteúdo do arquivo compactado está no diário, mas falha ao atualizar os registros do diário depois: { $detail }
+journal.cli.journal.archive.import.marker = o conteúdo do arquivo compactado está no diário, mas a atualização posterior dos registros do diário falhou: { $detail }
 
 journal.cli.journal.archive.import.marker.day = { $day }: { $detail }
 

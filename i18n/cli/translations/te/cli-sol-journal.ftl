@@ -1918,7 +1918,7 @@ journal.cli.journal.indexer.query.unreadable = జర్నల్ ఇండె�
 
 journal.cli.journal.indexer.receipt.absent = చివరి స్కాన్: నమోదు కాలేదు
 
-journal.cli.journal.indexer.receipt.full.finished = చివరి స్కాన్: { $time } వద్ద పూర్తి, ఇండెక్స్ అయినవి { $indexed }, తీసివేసినవి { $removed }, విఫలమైనవి { $failed }
+journal.cli.journal.indexer.receipt.full.finished = చివరి స్కాన్: { $time } వద్ద పూర్తి స్కాన్, ఇండెక్స్ అయినవి { $indexed }, తీసివేసినవి { $removed }, విఫలమైనవి { $failed }
 
 journal.cli.journal.indexer.receipt.full.stopped = చివరి స్కాన్: పూర్తి స్కాన్ ({ $time }) ఆగింది: { $error }
 

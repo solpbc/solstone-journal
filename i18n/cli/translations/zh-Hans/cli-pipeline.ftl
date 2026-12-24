@@ -3616,19 +3616,19 @@ journal.cli.backup.skipped.turning.off = 你的备份正在关闭并删除，因
 
 journal.cli.backup.destination.refused.setup.cut.short = 那里之前的设置中途中断，无法完成。改用存储桶里的空文件夹。没有保存任何内容。
 
-journal.cli.backup.enable.refused.auth.failed = 目的地拒绝了凭据。没有开启任何内容。
+journal.cli.backup.enable.refused.auth.failed = 目的地拒绝了凭据。什么都没有开启。
 
-journal.cli.backup.enable.refused.bucket.not.found = 这些凭据无法按该名称打开存储桶。检查备份库中的存储桶名称。没有开启任何内容。
+journal.cli.backup.enable.refused.bucket.not.found = 这些凭据无法按该名称打开存储桶。检查备份库中的存储桶名称。什么都没有开启。
 
-journal.cli.backup.enable.refused.locked = 那里的备份正忙。稍后重试。没有开启任何内容。
+journal.cli.backup.enable.refused.locked = 那里的备份正忙。稍后重试。什么都没有开启。
 
-journal.cli.backup.enable.refused.other = 无法打开目的地。检查备份库和凭据，然后重试。没有开启任何内容。
+journal.cli.backup.enable.refused.other = 无法打开目的地。检查备份库和凭据，然后重试。什么都没有开启。
 
-journal.cli.backup.enable.refused.repository.key.refused = 那里已经有备份，你的恢复密钥无法打开它。选择另一个目的地。没有开启任何内容。
+journal.cli.backup.enable.refused.repository.key.refused = 那里已经有备份，你的恢复密钥无法打开它。选择另一个目的地。什么都没有开启。
 
-journal.cli.backup.enable.refused.setup.cut.short = 那里之前的设置中途中断，无法完成。改用存储桶里的空文件夹。没有开启任何内容。
+journal.cli.backup.enable.refused.setup.cut.short = 那里之前的设置中途中断，无法完成。改用存储桶里的空文件夹。什么都没有开启。
 
-journal.cli.backup.enable.refused.timeout = 目的地没有及时响应。检查备份库和凭据，然后重试。没有开启任何内容。
+journal.cli.backup.enable.refused.timeout = 目的地没有及时响应。检查备份库和凭据，然后重试。什么都没有开启。
 
 journal.cli.backup.existing.enable = 备份仍处于关闭状态。要使用那份备份，运行 { $command_enable } { $use_existing_backup_flag }。
 

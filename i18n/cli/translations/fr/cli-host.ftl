@@ -3673,4 +3673,4 @@ journal.cli.doctor.backup.see.status = exécute `{ $command_status }` pour voir 
 
 journal.cli.doctor.backup.status.taken.over = sauvegarde désactivée ; une autre copie de ton journal a pris en charge la sauvegarde chiffrée
 
-journal.cli.host.install.models.parakeet.ready.parakeet.cpp.check.failed.record = échec de la vérification { $literal_1 } : le reçu d’installation du modèle vocal est manquant, illisible ou ne correspond pas au fichier { $path }. exécute `{ $install_command }` pour le réparer.
+journal.cli.host.install.models.parakeet.ready.parakeet.cpp.check.failed.record = échec de la vérification de { $literal_1 } : le reçu d’installation du modèle vocal est manquant, illisible ou ne correspond pas au fichier { $path }. exécute `{ $install_command }` pour le réparer.

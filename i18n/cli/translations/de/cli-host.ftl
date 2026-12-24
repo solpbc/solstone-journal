@@ -3536,4 +3536,4 @@ journal.cli.doctor.backup.see.status = führe `{ $command_status }` aus, um den 
 
 journal.cli.doctor.backup.status.taken.over = Sicherung aus; eine andere Kopie deines Journals hat die verschlüsselte Sicherung übernommen
 
-journal.cli.host.install.models.parakeet.ready.parakeet.cpp.check.failed.record = Prüfung von { $literal_1 } fehlgeschlagen: der Installationsbeleg des Sprachmodells fehlt, ist nicht lesbar oder passt nicht zur Datei unter { $path }. führe `{ $install_command }` aus, um ihn zu reparieren.
+journal.cli.host.install.models.parakeet.ready.parakeet.cpp.check.failed.record = Prüfung von { $literal_1 } fehlgeschlagen: der Installationsbeleg des Spracherkennungsmodells fehlt, ist nicht lesbar oder passt nicht zur Datei unter { $path }. führe `{ $install_command }` aus, um ihn zu reparieren.

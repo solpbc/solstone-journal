@@ -810,13 +810,13 @@ journal.cli.doctor.durability.clean.outstanding = { $quantity ->
 }
 
 journal.cli.doctor.durability.closed = { $quantity ->
-    [one] జనరేషన్ { $generation } దశను, జనరేషన్ { $successor } అయిన స్టార్ట్ మూసివేసింది ({ $time }): { $total } అంగీకారం, ఇప్పటికే ఎగ్జిట్ అయినవి { $exited }, జర్నల్ ఆపినవి { $retired }, ఎప్పుడూ అంగీకరించనివి { $never }
-   *[other] జనరేషన్ { $generation } దశను, జనరేషన్ { $successor } అయిన స్టార్ట్ మూసివేసింది ({ $time }): { $total } అంగీకారాలు, ఇప్పటికే ఎగ్జిట్ అయినవి { $exited }, జర్నల్ ఆపినవి { $retired }, ఎప్పుడూ అంగీకరించనివి { $never }
+    [one] { $generation } జనరేషన్‌ను, జనరేషన్ { $successor } అయిన స్టార్ట్ మూసివేసింది ({ $time }): { $total } అంగీకారం, ఇప్పటికే ఎగ్జిట్ అయినవి { $exited }, జర్నల్ ఆపినవి { $retired }, ఎప్పుడూ అంగీకరించనివి { $never }
+   *[other] { $generation } జనరేషన్‌ను, జనరేషన్ { $successor } అయిన స్టార్ట్ మూసివేసింది ({ $time }): { $total } అంగీకారాలు, ఇప్పటికే ఎగ్జిట్ అయినవి { $exited }, జర్నల్ ఆపినవి { $retired }, ఎప్పుడూ అంగీకరించనివి { $never }
 }
 
 journal.cli.doctor.durability.closed.restarted = { $quantity ->
-    [one] జనరేషన్ { $generation } దశను, జనరేషన్ { $successor } అయిన స్టార్ట్ మూసివేసింది ({ $time }): { $total } అంగీకారం, ఇప్పటికే ఎగ్జిట్ అయినవి { $exited }, జర్నల్ ఆపినవి { $retired }, ఎప్పుడూ అంగీకరించనివి { $never }; అప్పటి నుండి కంప్యూటర్ రీస్టార్ట్ అయింది
-   *[other] జనరేషన్ { $generation } దశను, జనరేషన్ { $successor } అయిన స్టార్ట్ మూసివేసింది ({ $time }): { $total } అంగీకారాలు, ఇప్పటికే ఎగ్జిట్ అయినవి { $exited }, జర్నల్ ఆపినవి { $retired }, ఎప్పుడూ అంగీకరించనివి { $never }; అప్పటి నుండి కంప్యూటర్ రీస్టార్ట్ అయింది
+    [one] { $generation } జనరేషన్‌ను, జనరేషన్ { $successor } అయిన స్టార్ట్ మూసివేసింది ({ $time }): { $total } అంగీకారం, ఇప్పటికే ఎగ్జిట్ అయినవి { $exited }, జర్నల్ ఆపినవి { $retired }, ఎప్పుడూ అంగీకరించనివి { $never }; అప్పటి నుండి కంప్యూటర్ రీస్టార్ట్ అయింది
+   *[other] { $generation } జనరేషన్‌ను, జనరేషన్ { $successor } అయిన స్టార్ట్ మూసివేసింది ({ $time }): { $total } అంగీకారాలు, ఇప్పటికే ఎగ్జిట్ అయినవి { $exited }, జర్నల్ ఆపినవి { $retired }, ఎప్పుడూ అంగీకరించనివి { $never }; అప్పటి నుండి కంప్యూటర్ రీస్టార్ట్ అయింది
 }
 
 journal.cli.doctor.durability.heading.aside = పక్కన పెట్టిన అంతర్గత ఫైల్‌లు ({ $count }):

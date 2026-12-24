@@ -214,7 +214,7 @@ journal.cli.backup.prune.detail.failure.restic.unavailable = Falha ao excluir in
 
 journal.cli.backup.prune.failure.access = Falha ao excluir instantâneos antigos: o destino negou permissão para esta gravação.
 
-journal.cli.backup.prune.failure.auth.failed = Falha ao excluir instantâneos antigos: a chave do backup não conseguiu abrir o destino.
+journal.cli.backup.prune.failure.auth.failed = Falha ao excluir instantâneos antigos: a chave de backup não conseguiu abrir o destino.
 
 journal.cli.backup.prune.failure.binding.invalid = Falha ao excluir instantâneos antigos: as configurações de backup do seu diário não são mais válidas.
 
@@ -470,7 +470,7 @@ journal.cli.backup.run.complete = Backup concluído (instantâneo { $snapshot })
 
 journal.cli.backup.run.failure.access = Falha no backup: o destino negou permissão para esta gravação.
 
-journal.cli.backup.run.failure.auth.failed = Falha no backup: a chave do backup não conseguiu abrir o destino.
+journal.cli.backup.run.failure.auth.failed = Falha no backup: a chave de backup não conseguiu abrir o destino.
 
 journal.cli.backup.run.failure.binding.invalid = Falha no backup: o vínculo deste computador com o backup criptografado foi recusado.
 

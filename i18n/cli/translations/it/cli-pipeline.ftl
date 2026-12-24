@@ -3880,12 +3880,12 @@ journal.cli.importer.audio.archive.members.included = inclusa
 journal.cli.importer.audio.archive.members.row = { $name } ({ $bytes } byte, { $duration } ms): { $state }
 
 journal.cli.transcribe.claim.lock.entry.wrong.kind = { $kind ->
-    [directory] la voce del blocco persistente deve essere un file normale, ma è una directory: { $path }
-    [symlink] la voce del blocco persistente deve essere un file normale, ma è un collegamento simbolico: { $path }
-    [fifo] la voce del blocco persistente deve essere un file normale, ma è una pipe con nome: { $path }
-    [socket] la voce del blocco persistente deve essere un file normale, ma è un socket: { $path }
-    [reparse_point] la voce del blocco persistente deve essere un file normale, ma è un reparse point: { $path }
-   *[other] la voce del blocco persistente non è un file normale: { $path }
+    [directory] l'elemento del blocco persistente deve essere un file normale, ma è una directory: { $path }
+    [symlink] l'elemento del blocco persistente deve essere un file normale, ma è un collegamento simbolico: { $path }
+    [fifo] l'elemento del blocco persistente deve essere un file normale, ma è una pipe con nome: { $path }
+    [socket] l'elemento del blocco persistente deve essere un file normale, ma è un socket: { $path }
+    [reparse_point] l'elemento del blocco persistente deve essere un file normale, ma è un reparse point: { $path }
+   *[other] l'elemento del blocco persistente non è un file normale: { $path }
 }
 
 journal.cli.transcribe.claim.lock.parent.wrong.kind = { $kind ->
