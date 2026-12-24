@@ -1,0 +1,30 @@
+{
+  "description": "At the top of the import view: how many imports the history holds. Pressing it moves to the history.",
+  "context": "Journal window, import view. At the top of the import view: how many imports the history holds. Pressing it moves to the history.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [
+    {
+      "name": "import_quantity",
+      "type": "cardinal",
+      "numeric_style": "ungrouped"
+    },
+    {
+      "name": "imports",
+      "type": "string"
+    }
+  ],
+  "format_intent": "cardinal",
+  "source_revision": "0000000000000000000000000000000000000000000000000000000000000000",
+  "max_length": 1000,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ],
+  "selector": {
+    "name": "import_quantity",
+    "type": "cardinal"
+  }
+}

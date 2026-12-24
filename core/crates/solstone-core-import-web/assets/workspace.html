@@ -454,6 +454,20 @@
   max-width: 52rem;
 }
 
+.import-history-jump {
+  align-self: flex-start;
+  min-height: 44px;
+  padding: 0;
+  border: 0;
+  background: none;
+  font: inherit;
+  font-weight: 600;
+  color: var(--orange-text-aa);
+  cursor: pointer;
+}
+.import-history-jump[hidden] { display: none; }
+.import-history-jump:hover { text-decoration: underline; }
+
 .import-step {
   border-top: 1px solid var(--hairline);
   padding-top: 1rem;
@@ -483,6 +497,15 @@
 .import-guide-subtitle {
   margin: 0 0 1rem 0;
   color: var(--ink-soft);
+}
+
+/* What a compact row leaves out of its card, shown where its press leads. */
+#guideSteps { container-type: inline-size; }
+.import-guide-more { display: none; margin: 0 0 1rem; }
+.import-guide-more .import-blog-guides { padding: 0; }
+.import-guide-more .import-source-card-family { margin: 0; }
+@container (max-width: 480px) {
+  .import-guide-more { display: block; }
 }
 
 .import-guide-content {
@@ -870,7 +893,7 @@
 .import-list { margin-top: 2em; }
 /* The table scrolls sideways on its own, so the selection strip above it can stay in view. */
 .import-table-wrap { overflow-x: auto; }
-.import-list h2 { font-size: 1.15rem; font-weight: 600; margin: 0 0 0.75rem 0; color: var(--ink); }
+.import-list h2 { scroll-margin-top: 1rem; font-size: 1.15rem; font-weight: 600; margin: 0 0 0.75rem 0; color: var(--ink); }
 .import-table { width: 100%; border-collapse: collapse; }
 .import-table th { background: var(--hairline); text-align: left; padding: 8px; border-bottom: 1px solid var(--hairline); font-size: 0.9em; }
 .import-table td { padding: 12px 8px; border-bottom: 1px solid var(--hairline); vertical-align: top; }
@@ -1846,6 +1869,36 @@
 .import-catalog-empty button {
   min-height: 44px;
 }
+/* With room for one card across, each source is one row: icon, name, file type.
+   The rest of its card shows once it is open. */
+.import-source-frame { container-type: inline-size; }
+@container (max-width: 480px) {
+  .import-source-grid { grid-template-columns: minmax(0, 1fr); gap: 0; margin-bottom: 2rem; }
+  .import-source-card,
+  .import-blog-card .import-source-card {
+    flex-direction: row;
+    align-items: center;
+    gap: 0.75rem;
+    min-height: 52px;
+    padding: 0.35rem 0.25rem;
+    border: 0;
+    border-bottom: 1px solid var(--hairline);
+    border-radius: 0;
+    box-shadow: none;
+    background: none;
+  }
+  .import-source-card:hover { transform: none; box-shadow: none; }
+  .import-source-card:active { background: var(--hairline); }
+  .import-source-card:focus-visible { outline-offset: -2px; }
+  .import-blog-card { border: 0; background: none; }
+  .import-source-card-top { display: contents; }
+  .import-source-card-icon { width: 2rem; height: 2rem; font-size: 1.5em; }
+  .import-source-card-name { flex: 1 1 auto; min-width: 0; font-size: 1rem; overflow-wrap: anywhere; }
+  .import-source-card .import-source-scope { order: 1; flex: 0 1 auto; max-width: 50%; padding: 0; border: 0; background: none; text-align: right; }
+  .import-source-card-desc,
+  .import-source-card .import-source-card-family,
+  .import-blog-card .import-blog-guides { display: none; }
+}
 @media (max-width: 720px) {
   .import-dropzone { padding: 16px; }
   .import-catalog-search-wrap { max-width: none; width: 100%; }
@@ -1863,6 +1916,7 @@
       </nav>
     </div>
     <p class="intake-switcher-lede">{{journal.window.import.switcher.lede}}</p>
+    <button type="button" id="importHistoryJump" class="import-history-jump" aria-describedby="importHistoryHeading" hidden><span id="importHistoryJumpCount"></span> <span aria-hidden="true">&darr;</span></button>
   </header>
   <section id="importTransferStrip" class="import-transfer-strip" hidden aria-live="polite"></section>
   <section id="importWaitingStrip" class="import-waiting-strip" hidden aria-live="polite"></section>
@@ -1892,7 +1946,7 @@
     </div>
     <div id="importCatalogFacets" class="import-catalog-facets" role="group" aria-label="{{journal.window.import.catalog.facets.aria}}"></div>
   </section>
-  <div id="importGrid" class="import-source-grid"></div>
+  <div class="import-source-frame"><div id="importGrid" class="import-source-grid"></div></div>
 
   <div id="importGuide" class="import-guided-flow" style="display:none">
     <a href="#" class="import-back-link" data-import-show-grid>{{journal.window.import.link.label.back.to.imports}}</a>
@@ -1902,7 +1956,7 @@
   <section id="takeoutPhotosReview" class="import-guided-flow tp-review-root" hidden aria-live="polite"></section>
 
   <div class="import-list">
-    <h2>{{journal.window.import.section.heading.import.history}}</h2>
+    <h2 id="importHistoryHeading">{{journal.window.import.section.heading.import.history}}</h2>
     <div id="importListContent">
       <div class="surface-state surface-state--loading" role="status" aria-busy="true">
         <div class="surface-state-spinner" aria-hidden="true"></div>
@@ -3126,6 +3180,28 @@ function sourceMatchesCatalogQuery(source, terms) {
   return terms.every(term => haystack.includes(term));
 }
 
+function sourceScopeHtml(source) {
+  return source.scope_label ? `<span class="import-source-scope">${escapeHtml(source.scope_label)}</span>` : '';
+}
+
+function sourceFamilyHtml(source) {
+  return source.name !== 'old_blogs' && Array.isArray(source.family) && source.family.length
+    ? `<div class="import-source-card-family">${source.family.map(item => `<span class="import-family-badge">${escapeHtml(item)}</span>`).join('')}</div>`
+    : '';
+}
+
+function blogGuidesHtml(source) {
+  if (source.name !== 'old_blogs') return '';
+  const guides = [
+    ['WordPress', 'https://support.solstone.app/kb/export-your-wordpress-blog'],
+    ['Blogger', 'https://support.solstone.app/kb/export-your-blogger-blog'],
+    ['Tumblr', 'https://support.solstone.app/kb/export-your-tumblr-blog'],
+    ['LiveJournal', 'https://support.solstone.app/kb/export-your-livejournal'],
+    ['Dreamwidth', 'https://support.solstone.app/kb/export-your-dreamwidth-journal'],
+  ].map(([platform, url]) => `<a href="${url}" target="_blank" rel="noopener noreferrer">${platform}</a>`).join('');
+  return `<div class="import-blog-guides">${guides}</div>`;
+}
+
 function renderSourceGridCards() {
   const grid = document.getElementById('importGrid');
   if (!grid) return;
@@ -3162,32 +3238,19 @@ function renderSourceGridCards() {
   // The card carries the source name in a data attribute and the delegated
   // listener reads it, the same way the repeat button does.
   drawMarkup(grid, visible.map(source => {
-    const scopeChip = source.scope_label
-      ? `<span class="import-source-scope">${escapeHtml(source.scope_label)}</span>`
-      : '';
-    const familyBadges = source.name !== 'old_blogs' && Array.isArray(source.family) && source.family.length
-      ? `<div class="import-source-card-family">${source.family.map(item => `<span class="import-family-badge">${escapeHtml(item)}</span>`).join('')}</div>`
-      : '';
     const button = `
       <button type="button" class="import-source-card" data-import-source="${escapeHtml(source.name)}">
         <div class="import-source-card-top">
           <div class="import-source-card-icon" aria-hidden="true">${source.icon_svg || ''}</div>
-          ${scopeChip}
+          ${sourceScopeHtml(source)}
         </div>
         <div class="import-source-card-name">${escapeHtml(source.display_name)}</div>
         <div class="import-source-card-desc">${escapeHtml(source.description || '')}</div>
-        ${familyBadges}
+        ${sourceFamilyHtml(source)}
       </button>
     `;
-    if (source.name !== 'old_blogs') return button;
-    const guides = [
-      ['WordPress', 'https://support.solstone.app/kb/export-your-wordpress-blog'],
-      ['Blogger', 'https://support.solstone.app/kb/export-your-blogger-blog'],
-      ['Tumblr', 'https://support.solstone.app/kb/export-your-tumblr-blog'],
-      ['LiveJournal', 'https://support.solstone.app/kb/export-your-livejournal'],
-      ['Dreamwidth', 'https://support.solstone.app/kb/export-your-dreamwidth-journal'],
-    ].map(([platform, url]) => `<a href="${url}" target="_blank" rel="noopener noreferrer">${platform}</a>`).join('');
-    return `<article class="import-blog-card">${button}<div class="import-blog-guides">${guides}</div></article>`;
+    const guides = blogGuidesHtml(source);
+    return guides ? `<article class="import-blog-card">${button}${guides}</article>` : button;
   }).join(''));
 }
 
@@ -5121,6 +5184,27 @@ function scrollToGrid() {
   }
 }
 
+// The line at the top that says how many imports there are, and leads to them.
+function drawHistoryJump(count) {
+  const jump = document.getElementById('importHistoryJump');
+  if (!jump) return;
+  const any = Number.isInteger(count) && count > 0;
+  if (any) {
+    writeText(document.getElementById('importHistoryJumpCount'), window.JournalI18n.render('journal.window.import.history.count.imports',
+      quantityArgs(count, 'imports', 'import_quantity', count.toLocaleString())));
+  }
+  if (jump.hidden === any) jump.hidden = !any;
+}
+
+// It moves within the page, so it writes no address: Back leaves as before.
+function scrollToHistory() {
+  const heading = importHistoryHeading();
+  if (!heading) return;
+  const still = window.matchMedia?.('(prefers-reduced-motion: reduce)')?.matches;
+  heading.scrollIntoView({ behavior: still ? 'auto' : 'smooth', block: 'start' });
+  heading.focus({ preventScroll: true });
+}
+
 // Whether the last read of the list was drawn.
 let isListRead = false;
 // `after`: what became of a change, when that is why.
@@ -5159,6 +5243,7 @@ async function loadImports(after = null) {
     importSourceOptions = data.source_options;
     pruneImportGenerationFloor();
     totalImports = data.total;
+    drawHistoryJump(data.history_total);
     const container = document.getElementById('importListContent');
     clearImportListErrors();
     if (typeof syncTransferStripFromList === 'function') {
@@ -5679,6 +5764,7 @@ async function loadGuidedFlow(sourceName) {
     <div>
       <h2 class="import-guide-title">${escapeHtml(source.display_name)}</h2>
       <p class="import-guide-subtitle">${escapeHtml(source.description || '')}</p>
+      <div class="import-guide-more">${sourceScopeHtml(source)}${sourceFamilyHtml(source)}${blogGuidesHtml(source)}</div>
     </div>
     <form id="guidedImportForm" onsubmit="return false;"><ol class="import-steps-list">
     ${guideHtml}
@@ -9056,6 +9142,10 @@ ctx.on(importMain, 'click', event => {
   if (scrollGridLink) {
     event.preventDefault();
     scrollToGrid();
+    return;
+  }
+  if (event.target.closest('#importHistoryJump')) {
+    scrollToHistory();
     return;
   }
   if (event.target.closest('[data-import-detect-close]')) {

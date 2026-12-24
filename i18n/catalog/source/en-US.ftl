@@ -4262,6 +4262,11 @@ journal.window.import.history.count.entries.unknown = { $import_quantity ->
    *[other] { $imports } imports, count unavailable.
 }
 
+journal.window.import.history.count.imports = { $import_quantity ->
+    [one] { $imports } import
+   *[other] { $imports } imports
+}
+
 journal.window.import.history.count.summary = { $import_quantity ->
     [one] { $entry_quantity ->
         [one] { $imports } import, { $entries } entry.

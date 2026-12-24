@@ -1019,12 +1019,14 @@ pub(crate) async fn list(
     let Ok(entries) = fs::read_dir(&imports_dir) else {
         return json_response(
             StatusCode::OK,
-            json!({"imports": [], "active_uploads": active_uploads, "source_options": [], "total": 0, "page": 1, "per_page": 25, "pages": 0, "total_entries_written": 0, "total_entities_seeded": 0}),
+            json!({"imports": [], "active_uploads": active_uploads, "source_options": [], "history_total": 0, "total": 0, "page": 1, "per_page": 25, "pages": 0, "total_entries_written": 0, "total_entities_seeded": 0}),
         );
     };
     let mut rows = Vec::new();
     let waiting = solstone_core_import::segment_trash::waiting_by_import(&state.root);
     let mut source_options = BTreeSet::new();
+    // Every import in the history, whatever this read asks for.
+    let mut history_total = 0_usize;
     let apple = crate::body_state::apple_imports(&state.root);
     let sync_made = solstone_core_import::sync_state::SyncMadeImports::read(&state.root);
     for entry in entries.flatten() {
@@ -1037,18 +1039,16 @@ pub(crate) async fn list(
         };
         // Keep the selected-source row for reference recovery, and show its
         // indexed run once in ordinary history after native admission.
-        if client_item.is_none()
-            && info
-                .values
-                .get("archive_run_id")
-                .and_then(Value::as_str)
-                .is_some()
-        {
-            continue;
-        }
         // A sync's runs are not imports: Plaud's recordings and the audio
         // folder's files stay out of history, where they are set up instead.
-        if client_item.is_none() && sync_made.contains(&state.root, &timestamp) {
+        let in_history = info
+            .values
+            .get("archive_run_id")
+            .and_then(Value::as_str)
+            .is_none()
+            && !sync_made.contains(&state.root, &timestamp);
+        history_total += usize::from(in_history);
+        if client_item.is_none() && !in_history {
             continue;
         }
         // An Apple Health row is named and read as one before anything below
@@ -1148,7 +1148,7 @@ pub(crate) async fn list(
         .collect();
     json_response(
         StatusCode::OK,
-        json!({"imports": page_rows, "active_uploads": active_uploads, "source_options": source_options, "total": total, "page": page, "per_page": per_page, "pages": if total == 0 { 0 } else { total.div_ceil(per_page) }, "total_entries_written": total_entries_written, "total_entities_seeded": total_entities_seeded}),
+        json!({"imports": page_rows, "active_uploads": active_uploads, "source_options": source_options, "history_total": history_total, "total": total, "page": page, "per_page": per_page, "pages": if total == 0 { 0 } else { total.div_ceil(per_page) }, "total_entries_written": total_entries_written, "total_entities_seeded": total_entities_seeded}),
     )
 }
 
@@ -1797,6 +1797,7 @@ mod tests {
             let body: Value = serde_json::from_slice(&bytes).unwrap();
             assert_eq!(body["source_options"], json!(["image", "text"]));
             assert_eq!(body["total"], expected_total);
+            assert_eq!(body["history_total"], 3, "the whole history, unfiltered");
             assert_eq!(body["pages"], expected_total);
             assert_eq!(body["imports"].as_array().unwrap().len(), 1);
             assert_eq!(body["imports"][0]["source_type"], expected_source);

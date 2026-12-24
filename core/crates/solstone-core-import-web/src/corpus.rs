@@ -228,6 +228,8 @@ pub(crate) mod tests {
                         } else {
                             json!([])
                         };
+                        // Nothing here is filtered, so the history is its total.
+                        expected["history_total"] = expected["total"].clone();
                         // Each row says whether it can be deleted as a whole:
                         // not while it runs.
                         if let Some(rows) = expected["imports"].as_array_mut() {

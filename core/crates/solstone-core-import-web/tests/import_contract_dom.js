@@ -566,7 +566,7 @@ function importRow(timestamp, status, extra = {}) {
 }
 
 function listAnswer(rows = [importRow(DONE, 'success'), importRow(RUNNING, 'running')]) {
-  return { imports: rows, source_options: ['chatgpt'], total: rows.length, page: 1, pages: 1, total_entries_written: 5 };
+  return { imports: rows, source_options: ['chatgpt'], history_total: rows.length, total: rows.length, page: 1, pages: 1, total_entries_written: 5 };
 }
 
 function sourcesAnswer() {
@@ -1818,6 +1818,64 @@ module.exports = async function importContractCases(crateDir) {
     same(p.doc.activeElement, panel, 'and focused');
   });
 
+  await test('a line at the top says how many imports there are, and leads to them', async () => {
+    const rows = [
+      importRow('20261101_101500', 'success'),
+      importRow('20261102_110000', 'success', { source_type: 'day_one', source_display: 'Day One' }),
+      importRow('20261103_120000', 'success'),
+    ];
+    const says = (n) => JournalI18n.render('journal.window.import.history.count.imports',
+      [['import_quantity', JournalI18n.cardinalQuantity(n)], ['imports', n.toLocaleString()]]);
+    const state = { rows };
+    const p = await boot(env, '/app/import/', { answers: journal({
+      'GET /app/import/api/list': (u) => {
+        const source = u.searchParams.get('source');
+        const shown = source ? state.rows.filter((row) => row.source_type === source) : state.rows;
+        return { ...listAnswer(shown), source_options: ['chatgpt', 'day_one'], history_total: state.rows.length };
+      },
+    }) });
+    const jump = p.byId('importHistoryJump');
+    const count = p.byId('importHistoryJumpCount');
+    assert.strictEqual(jump.hidden, false);
+    assert.strictEqual(count.textContent, says(3));
+    const entries = p.entries.length;
+    p.press(jump);
+    assert.strictEqual(p.doc.scrolledTo, 'importHistoryHeading', 'the history comes into view');
+    same(p.doc.activeElement, p.byId('importHistoryHeading'), 'and focus is there');
+    assert.ok(p.entries.length === entries && p.window.location.hash === '', 'Back is as it was');
+    // A filter narrows the list, not how many there are.
+    const filter = p.byId('importSourceFilter');
+    filter.value = 'day_one';
+    filter.onchange({ target: filter });
+    await settle();
+    assert.strictEqual(p.qa('tr[data-import-id]').length, 1);
+    assert.strictEqual(count.textContent, says(3), 'unfiltered');
+    state.rows = rows.slice(0, 1);
+    filter.value = '';
+    filter.onchange({ target: filter });
+    await settle();
+    assert.strictEqual(count.textContent, says(1), 'one is one import');
+    state.rows = [];
+    filter.onchange({ target: filter });
+    await settle();
+    assert.strictEqual(jump.hidden, true, 'none has no line');
+    const unread = await boot(env, '/app/import/', { answers: journal({ 'GET /app/import/api/list': () => new Answered(500, { error: 'no' }) }) });
+    assert.strictEqual(unread.byId('importHistoryJump').hidden, true, 'nor does a history that was not read');
+  });
+
+  await test("a source's page says what its compact row leaves out", async () => {
+    const sources = sourcesAnswer();
+    Object.assign(sources.items[0], { scope_label: 'a file type', family: ['a cousin'] });
+    sources.items.push({ ...sources.items[1], name: 'old_blogs', display_name: 'old blogs', catalog_rank: 3 });
+    const answers = journal({ 'GET /app/import/api/sources': sources });
+    const guide = await boot(env, '/app/import/#guide/chatgpt', { answers });
+    const more = guide.q('#guideSteps .import-guide-more');
+    assert.ok(more.textContent.includes('a file type') && more.textContent.includes('a cousin'));
+    assert.ok(guide.q('#guideSteps').textContent.includes('your chats'), 'and its description');
+    const blogs = await boot(env, '/app/import/#guide/old_blogs', { answers });
+    assert.ok(blogs.qa('#guideSteps .import-guide-more a').length > 1, "and each platform's own guide");
+  });
+
   await test("an import's page and its browser tab are named for the file, or its source, or else its day", async () => {
     const state = { extra: {} };
     const p = await bootList(`/app/import/${DONE}`, { [`GET /app/import/api/${DONE}`]: () => detailAnswer(DONE, state.extra) });
@@ -2083,7 +2141,7 @@ module.exports = async function importContractCases(crateDir) {
     p.state.list.total = 0;
     p.press(p.byId('importDeleteModalConfirm'));
     await settle();
-    assert.ok(focusOn(p) === 'H2:import history', `the list's heading (${focusOn(p)})`);
+    assert.ok(focusOn(p) === 'H2#importHistoryHeading', `the list's heading (${focusOn(p)})`);
   });
 
   await test("an import's own delete: focus back on its busy delete while out", async () => {

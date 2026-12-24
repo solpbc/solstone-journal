@@ -2974,6 +2974,7 @@ async function runSourceListFailureEndsInTheHistoryErrorState() {
   vm.runInContext(`let currentPage = 1, historyRequestGeneration = 0, loadingMoreGeneration = null;
     let historyLoading = false, currentSourceFilter = '';
     const reportImportReady = window.createViewReady('import');`, context);
+  context.drawHistoryJump = () => {};
   vm.runInContext(functionSource(workspace, 'loadImports'), context);
   await context.loadImports();
   assert.strictEqual(replaced.length, 1, 'the loading state is replaced');
@@ -3881,7 +3882,7 @@ async function runSourceCardsCarryNoInlineHandler() {
   context.renderCatalogFacets = () => {};
   installRealEscapeHtml(context);
   assertEscaperIsReal(context);
-  for (const name of ['isGenericCatchallSource', 'brandCatalogSources', 'sourceMatchesCatalogQuery', 'renderSourceGridCards', 'loadSourceGrid']) {
+  for (const name of ['isGenericCatchallSource', 'brandCatalogSources', 'sourceMatchesCatalogQuery', 'sourceScopeHtml', 'sourceFamilyHtml', 'blogGuidesHtml', 'renderSourceGridCards', 'loadSourceGrid']) {
     vm.runInContext(functionSource(workspace, name), context);
   }
   await vm.runInContext('loadSourceGrid()', context);
@@ -4455,6 +4456,7 @@ async function runHistoryReadStartsBesideTheSourceList() {
   vm.runInContext(`let currentPage = 1, historyRequestGeneration = 0, loadingMoreGeneration = null;
     let historyLoading = false, currentSourceFilter = '', importsCache = [], importSourceOptions = [], totalImports = 0;
 `, context);
+  context.drawHistoryJump = () => {};
   vm.runInContext(functionSource(workspace, 'loadImports'), context);
   const loading = context.loadImports();
   await new Promise(resolve => setImmediate(resolve));
@@ -4484,7 +4486,7 @@ async function runHistoryFilterPaginationRaces() {
       SurfaceState: { replaceLoading() { throw new Error('unexpected read error'); }, error: x => x, serverMessageFrom: () => '' },
       CONVEY_COPY: {},
     },
-    loadSourceGrid: async () => {}, clearImportListErrors() {}, pruneImportGenerationFloor() {},
+    loadSourceGrid: async () => {}, clearImportListErrors() {}, pruneImportGenerationFloor() {}, drawHistoryJump() {},
     buildHistoryHeader: () => '', renderImportRow: () => '', sourceFilterOptionsHtml: () => '',
     trackPendingImport() {}, clearPendingImport() {}, renderLoadMoreError() { throw new Error('unexpected paging error'); },
     importPick: { on: false, ids: new Set(), notes: new Map() }, importPickHeadHtml: () => '', paintImportPick() {},
@@ -4545,7 +4547,7 @@ async function runFileAndFolderChoicesUseTheSameSourceCard() {
     });
     installRealEscapeHtml(context);
     vm.runInContext(functionSource(workspace,'folderControls'),context);
-    vm.runInContext(functionSource(workspace,'loadGuidedFlow'),context);
+    for (const name of ['sourceScopeHtml','sourceFamilyHtml','blogGuidesHtml','loadGuidedFlow']) vm.runInContext(functionSource(workspace,name),context);
     await vm.runInContext(`loadGuidedFlow('${source}')`,context);
     assert.ok(nodes.guidedFileInput,'existing file entry stays available');
     assert.deepEqual(originals,[[nodes.guidedOriginals,source]],'file and folder starts use the same originals choice');
@@ -4684,7 +4686,7 @@ async function runNativeFolderBusyStateSurvivesGuideRemount() {
       : {import_json:{client_item_id:reference,source_hint:'gemini',file_path:'saved/tree',original_filename:'export'}}};};
     installRealEscapeHtml(h.context);
     h.context.showImportOriginals = () => {};
-    vm.runInContext(functionSource(workspace,'loadGuidedFlow'),h.context);
+    for (const name of ['sourceScopeHtml','sourceFamilyHtml','blogGuidesHtml','loadGuidedFlow']) vm.runInContext(functionSource(workspace,name),h.context);
     await h.run(`loadGuidedFlow('${nextSource}')`);
     assert.equal(h.run('guidedFolderBusy'),true);
     assert.equal(h.fields.guidedFileInput.disabled,true,'replacement view inherits actual native ownership');
