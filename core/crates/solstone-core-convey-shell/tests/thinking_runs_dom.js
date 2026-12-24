@@ -3723,7 +3723,7 @@ async function main() {
       actions: {off: 'SENTINEL_TURN_ON', enabled: 'SENTINEL_TURN_OFF', recheck: 'SENTINEL_RECHECK'},
       lane_detail: {early_access: sentinelEarlyAccess},
       setup: {trust_beats: {egress_audio_on: 'AUDIO_EGRESS_ON', egress_audio_off: 'AUDIO_EGRESS_OFF'}},
-      audio: {on: 'AUDIO_ON', off: 'AUDIO_OFF'},
+      audio: {on: 'AUDIO_ON', off: 'AUDIO_OFF', deferral: 'AUDIO_WAITING'},
       operation_states: {
         subscribing: sentinelSubscribing,
         journal_limit: sentinelJournalLimit,
@@ -3746,6 +3746,7 @@ async function main() {
     'confidentialAudioRow',
     'confidentialAudioToggle',
     'confidentialAudioDescription',
+    'confidentialAudioDeferral',
     'confidentialTrustEgress',
     'confidentialTrustEarlyAccess',
     'confidentialLaneOperation',
@@ -3900,6 +3901,37 @@ async function main() {
     olderAudioRead.resolve(audioProviders('parakeet', false));
     assert.strictEqual(await readingOlderAudio, false);
     assert.strictEqual(nodes.get('confidentialAudioToggle').checked, true);
+    thinking.state.providers = previousProviders;
+  }
+  {
+    // A refusal says audio is waiting. A pass that only ran out refused nothing:
+    // it asks for another check and says nothing about audio.
+    const previousProviders = thinking.state.providers;
+    const observed_at = '2026-03-01T12:00:00Z';
+    const expires_at = '2026-03-01T12:10:00Z';
+    const drawnFor = (attestation, audio) => {
+      const providers = confidentialProviders(true, attestation);
+      providers.active_lane.confidential_audio = audio;
+      providers.brain = {identity: {lane: 'spp'}};
+      thinking.state.providers = providers;
+      thinking.renderConfidentialSetup();
+      const line = nodes.get('confidentialAudioDeferral');
+      return {
+        waiting: !line.hidden && line.textContent === 'AUDIO_WAITING',
+        recheck: !nodes.get('confidentialRecheck').hidden,
+      };
+    };
+    for (const [attestation, waiting, recheck] of [
+      [{state: 'failed', reason: 'attestation_rejected', observed_at, expires_at: null}, true, true],
+      [{state: 'unreachable', reason: 'attestation_not_verified', observed_at, expires_at: null}, true, true],
+      [{state: 'stale', reason: 'attestation_expired', observed_at, expires_at: null}, true, true],
+      [{state: 'stale', reason: 'brain_record_stale', observed_at, expires_at}, false, true],
+      [{state: 'verified', reason: null, observed_at, expires_at}, false, false],
+    ]) {
+      const which = `${attestation.state} (${attestation.reason})`;
+      assert.deepStrictEqual(drawnFor(attestation, true), {waiting, recheck}, `${which} with audio on`);
+      assert.deepStrictEqual(drawnFor(attestation, false), {waiting: false, recheck}, `${which} with audio off`);
+    }
     thinking.state.providers = previousProviders;
   }
   for (const configured of [false, true]) {

@@ -51,8 +51,8 @@ pub use presentation::{
 };
 pub use record::{
     BrainStateRecord, CredentialRejectionHold, ValidationError, evidence_component_for_reason,
-    is_valid_evidence_reason, spp_reason_diagnostic, valid_spp_reason, validate_brain_state_record,
-    validate_refresh_probe_outcome,
+    is_valid_evidence_reason, saved_check_at, spp_reason_diagnostic, valid_spp_reason,
+    validate_brain_state_record, validate_refresh_probe_outcome,
 };
 pub use runtime_health::{
     RuntimeRecordInspection, RuntimeRetryError, RuntimeRetryRecord, RuntimeRetryTransaction,

@@ -53,7 +53,7 @@ use crate::inspect::{
 use crate::record::{
     BrainStateRecord, CredentialObservation, CredentialRejectionHold, ValidationError,
     component_status_for_reason, parse_component, parse_evidence, parse_runtime_failure_marker,
-    reduce_evidence_with_runtime, spp_reason_diagnostic, valid_spp_reason,
+    reduce_evidence_with_runtime, skipped_generate_reason, spp_reason_diagnostic, valid_spp_reason,
     validate_brain_state_record,
 };
 
@@ -2860,6 +2860,22 @@ struct RuntimeFailureObservation<'a> {
     bundled_runtime_fingerprint_sha256: Option<String>,
 }
 
+/// Keep a skipped answer check in step with the check that stopped it. An
+/// answer check that ran is evidence of its own and is never touched.
+fn follow_skipped_generate_reason(evidence: &mut Map<String, Value>) {
+    let Some(reason) = skipped_generate_reason(evidence).map(str::to_owned) else {
+        return;
+    };
+    if let Some(generate) = evidence.get_mut("generate").and_then(Value::as_object_mut)
+        && generate.get("status").and_then(Value::as_str) == Some("not_attempted")
+        && generate.get("reason_code").and_then(Value::as_str) != Some(reason.as_str())
+    {
+        // Details are only valid beside the reason they describe.
+        generate.remove("diagnostic");
+        generate.insert("reason_code".to_owned(), Value::String(reason));
+    }
+}
+
 fn record_runtime_failure_locked(
     root: &BrainWriteRoot,
     lock: &BoundParentLock,
@@ -2923,6 +2939,7 @@ fn record_runtime_failure_locked(
         component.to_owned(),
         component_for_reason_in(component, reason_code, diagnostic.clone(), now)?,
     );
+    follow_skipped_generate_reason(&mut evidence);
     let marker = json!({
         "marker_id": random_id()?,
         "revision": revision,
@@ -6757,6 +6774,217 @@ mod tests {
             insp3.record.as_ref().unwrap()["evidence"]["lane_prerequisites"]["reason_code"],
             "attestation_rejected"
         );
+    }
+
+    fn passed_for(now: Timestamp, hours: i64) -> Value {
+        json!({
+            "status": "ok",
+            "observed_at": iso(now),
+            "expires_at": iso(now + SignedDuration::from_hours(hours)),
+        })
+    }
+
+    /// Finish a full check of the confidential lane a minute ago.
+    fn finish_spp_check(journal: &TestJournal, service: Value, generate: Value) -> Value {
+        journal.write_config("lane_spp");
+        generate_fingerprint_key(journal.path()).unwrap();
+        let now = a_minute_ago();
+        let permit = begin_refresh(journal.path(), now, None, None, false, None)
+            .unwrap()
+            .unwrap();
+        finish_refresh(
+            journal.path(),
+            permit,
+            json!({
+                "configuration": passed_for(now, 26),
+                "lane_prerequisites": service,
+                "generate": generate,
+            }),
+            now,
+            None,
+        )
+        .unwrap()
+    }
+
+    fn a_minute_ago() -> Timestamp {
+        Timestamp::now() - SignedDuration::from_mins(1)
+    }
+
+    /// A full check the service stopped, so the answer check was skipped.
+    fn stopped_at_the_service(journal: &TestJournal, reason: &str) -> Value {
+        let now = a_minute_ago();
+        finish_spp_check(
+            journal,
+            component_for_reason_in("lane_prerequisites", reason, Map::new(), now).unwrap(),
+            json!({"status": "not_attempted", "observed_at": iso(now), "reason_code": reason}),
+        )
+    }
+
+    fn saved_config(journal: &TestJournal) -> Map<String, Value> {
+        solstone_core_journal_config::read_journal_config(journal.path())
+            .unwrap()
+            .config
+            .unwrap()
+    }
+
+    /// Refuse with `raw_reason`, then read the record back from disk.
+    fn refused(journal: &TestJournal, raw_reason: &str) -> Value {
+        record_confidential_attestation_refusal(journal.path(), &saved_config(journal), raw_reason);
+        serde_json::from_slice(&record_bytes(journal)).unwrap()
+    }
+
+    #[test]
+    fn a_changed_refusal_after_a_stopped_check_is_saved_once() {
+        let journal = TestJournal::new();
+        let stopped = stopped_at_the_service(&journal, "attestation_not_verified");
+        let revision = stopped["revision"].as_u64().unwrap();
+
+        for (step, raw, reason) in [
+            (1, "certificate_invalid", "attestation_rejected"),
+            (2, "nvattest_unavailable", "nvattest_unavailable"),
+            (3, "gateway_unreachable", "attestation_not_verified"),
+        ] {
+            let saved = refused(&journal, raw);
+            assert_eq!(saved["revision"], revision + step, "{raw}");
+            assert_eq!(saved["reason_code"], reason, "{raw}");
+            let evidence = &saved["evidence"];
+            assert_eq!(evidence["lane_prerequisites"]["reason_code"], reason);
+            assert_eq!(
+                evidence["generate"],
+                json!({
+                    "status": "not_attempted",
+                    "observed_at": stopped["evidence"]["generate"]["observed_at"],
+                    "reason_code": reason,
+                }),
+                "{raw}"
+            );
+            assert_eq!(
+                evidence["configuration"],
+                stopped["evidence"]["configuration"]
+            );
+            let inspection = inspect_brain_state(
+                journal.path(),
+                &saved_config(&journal),
+                Timestamp::now() + SignedDuration::from_secs(1),
+            );
+            assert_eq!(inspection.projection.reason_code.as_deref(), Some(reason));
+
+            let before = record_bytes(&journal);
+            refused(&journal, raw);
+            assert_eq!(record_bytes(&journal), before, "{raw} again");
+        }
+    }
+
+    #[test]
+    fn a_skipped_answer_check_drops_details_of_the_reason_it_no_longer_gives() {
+        let journal = TestJournal::new();
+        let mut stopped = stopped_at_the_service(&journal, "attestation_rejected");
+        stopped["evidence"]["generate"]["diagnostic"] = json!({"register": "9"});
+        validate_brain_state_record(&stopped, Timestamp::now()).unwrap();
+        journal.seed_value(&stopped);
+
+        let saved = refused(&journal, "gateway_unreachable");
+        assert_eq!(saved["reason_code"], "attestation_not_verified");
+        assert!(saved["evidence"]["generate"].get("diagnostic").is_none());
+    }
+
+    #[test]
+    fn a_skipped_answer_check_keeps_the_configuration_reason_that_stopped_it() {
+        let journal = TestJournal::new();
+        let mut stopped = stopped_at_the_service(&journal, "attestation_not_verified");
+        let reason = "endpoint_configuration_incomplete";
+        stopped["evidence"]["configuration"] =
+            component_for_reason_in("configuration", reason, Map::new(), a_minute_ago()).unwrap();
+        stopped["evidence"]["generate"]["reason_code"] = json!(reason);
+        stopped["reason_code"] = json!(reason);
+        validate_brain_state_record(&stopped, Timestamp::now()).unwrap();
+        journal.seed_value(&stopped);
+
+        let saved = refused(&journal, "certificate_invalid");
+        assert_eq!(saved["reason_code"], "attestation_rejected");
+        assert_eq!(
+            saved["evidence"]["generate"],
+            stopped["evidence"]["generate"]
+        );
+    }
+
+    #[test]
+    fn an_answer_check_that_ran_is_not_rewritten_by_a_refusal() {
+        let now = a_minute_ago();
+        for answer in [
+            passed_for(now, 26),
+            component_for_reason_in("generate", "provider_unavailable", Map::new(), now).unwrap(),
+        ] {
+            let journal = TestJournal::new();
+            finish_spp_check(&journal, passed_for(now, 1), answer.clone());
+            let saved = refused(&journal, "certificate_invalid");
+            assert_eq!(
+                saved["evidence"]["lane_prerequisites"]["reason_code"],
+                "attestation_rejected"
+            );
+            assert_eq!(saved["evidence"]["generate"], answer);
+        }
+    }
+
+    #[test]
+    fn an_answer_failure_replaces_a_skipped_answer_check() {
+        let journal = TestJournal::new();
+        let stopped = stopped_at_the_service(&journal, "attestation_not_verified");
+        let result = record_runtime_failure(
+            journal.path(),
+            "provider_unavailable",
+            "generate",
+            stopped["fingerprint_sha256"].as_str().unwrap(),
+            Map::new(),
+            Timestamp::now(),
+            None,
+        );
+        let evidence = &result.record.expect("saved")["evidence"];
+        assert_eq!(evidence["generate"]["reason_code"], "provider_unavailable");
+        assert_ne!(evidence["generate"]["status"], "not_attempted");
+        assert_eq!(
+            evidence["lane_prerequisites"],
+            stopped["evidence"]["lane_prerequisites"]
+        );
+    }
+
+    #[test]
+    fn a_refusal_takes_nothing_from_a_record_it_cannot_use() {
+        // Held for a service that is no longer the one selected.
+        let journal = TestJournal::new();
+        let stopped = stopped_at_the_service(&journal, "attestation_not_verified");
+        let before = record_bytes(&journal);
+        let mut held = saved_config(&journal);
+        held["providers"]["local"]["endpoint_url"] = json!("https://other.example/v1");
+        record_confidential_attestation_refusal(journal.path(), &held, "certificate_invalid");
+        assert_eq!(record_bytes(&journal), before);
+
+        let assert_alone = |saved: &Value| {
+            assert_eq!(saved["reason_code"], "attestation_rejected");
+            assert!(saved["evidence"]["configuration"].is_null());
+            assert!(saved["evidence"]["generate"].is_null());
+        };
+
+        // Saved for another configuration.
+        let mut other = stopped.clone();
+        other["fingerprint_sha256"] = json!("a".repeat(64));
+        journal.seed_value(&other);
+        assert_alone(&refused(&journal, "certificate_invalid"));
+
+        // JSON, but not a valid record.
+        let mut invalid = stopped.clone();
+        invalid["evidence"]["lane_prerequisites"]["reason_code"] = json!("retired_reason");
+        journal.seed_value(&invalid);
+        assert_alone(&refused(&journal, "certificate_invalid"));
+
+        // Not JSON. It may name rejected credentials, so it is left as it is.
+        fs::write(brain_state_path(journal.path()), "{").unwrap();
+        record_confidential_attestation_refusal(
+            journal.path(),
+            &saved_config(&journal),
+            "certificate_invalid",
+        );
+        assert_eq!(record_bytes(&journal), b"{");
     }
 
     #[test]

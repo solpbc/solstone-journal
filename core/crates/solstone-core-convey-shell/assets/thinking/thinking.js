@@ -1086,6 +1086,9 @@ window.SolViews.register('thinking', (() => {
   function confidentialAudioDeferralLine(activeLane, attestation, text) {
     const stateName = attestation?.state || 'off';
     if (!confidentialAudioSetting(activeLane)) return '';
+    // A pass that only ran out refused nothing: the next request checks the
+    // service itself, so nothing is known to be waiting.
+    if (attestation?.reason === 'brain_record_stale') return '';
     if (
       stateName !== 'verifying' &&
       stateName !== 'failed' &&
