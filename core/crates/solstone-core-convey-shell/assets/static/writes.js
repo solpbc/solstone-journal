@@ -89,9 +89,12 @@
   // The views and kinds of change that a reload left with one nobody can speak
   // for. Never what the change was.
   const OPEN_KEY = 'solstone.openWrites';
-  // All that is stored during a lock: there is one, not where or of which kind.
-  // A page loaded behind the lock can't tell which it was, so each change asks once.
-  const ANY = '*';
+  // As a number, so that what is stored, also during a lock, names neither.
+  const markOf = (view, kind) => {
+    let mark = 5381;
+    for (const letter of `${view} ${kind}`) mark = ((mark * 33) ^ letter.charCodeAt(0)) >>> 0;
+    return mark.toString(36);
+  };
 
   // The views with a question open, by their context.
   const pages = new Map();
@@ -128,12 +131,12 @@
   const behind = new Set();
 
   const marksOf = (list) => Array.from(list).filter((sent) => !sent.done).map((sent) => sent.mark);
-  const guarded = (mark) => carried.has(ANY) || carried.has(mark) || marksOf(sealed).includes(mark);
+  const guarded = (mark) => carried.has(mark) || marksOf(sealed).includes(mark);
 
   function store() {
     const open = new Set([...carried, ...marksOf(sealed), ...marksOf(unsettled.values())]);
     try {
-      if (open.size) window.sessionStorage.setItem(OPEN_KEY, JSON.stringify(locked ? [ANY] : Array.from(open)));
+      if (open.size) window.sessionStorage.setItem(OPEN_KEY, JSON.stringify(Array.from(open)));
       else window.sessionStorage.removeItem(OPEN_KEY);
     } catch { /* A page without storage only forgets on a reload. */ }
   }
@@ -254,7 +257,7 @@
     if (before && before.intent === intent) return before.result;
 
     const key = keyOf(ctx, subject);
-    const mark = `${ctx.view} ${kind || 'value'}`;
+    const mark = markOf(ctx.view, kind || 'value');
     const voucher = repeatable ? key : `${key}\u0000${intent}`;
     let finish;
     let open = true;
@@ -519,12 +522,10 @@
       // The owner has answered for it.
       if (!open) return false;
       vouch = () => {
-        if (last) return;
-        if (repeatable && kind) {
+        if (!last && repeatable && kind) {
           carried.delete(mark);
           sealed.forEach((sent) => { if (sent.mark === mark) sealed.delete(sent); });
-        }
-        if (!(repeatable && kind) || carried.has(ANY)) vouched.add(voucher);
+        } else if (!last) vouched.add(voucher);
       };
       return true;
     }
@@ -655,8 +656,8 @@
 
     // The page is covered, and may be uncovered by the same owner. Nothing open
     // may draw any more and nothing keeps what the changes were, here or in
-    // storage. In this document it still knows where one is open, and after a
-    // reload that there is one.
+    // storage. It still knows where one is open and of what kind, also after a
+    // reload.
     lock() {
       locked = true;
       pages.forEach(close);

@@ -629,7 +629,8 @@
     const time = now();
     if (lockOpen(time) || (suspended && time >= leftAt && time - leftAt < 1000)) return false;
     if (!covered()) assess();
-    else if (!movesAsking) needPin();
+    // Whether the new policy asks for the PIN is for its answer to say.
+    else if (!movesAsking && !outdated) needPin();
     return covered();
   }
   function lock() {
@@ -743,7 +744,7 @@
     // A native veil can hide the WebView before the first policy read finishes.
     // Complete discovery behind that veil; reveal() still requires visibility.
     if (deviceHost() && !policy) refresh();
-    if (deviceEnabled) { deviceLeft = deviceActivity; deviceActivity = null; cover(); return; }
+    if (deviceEnabled) { deviceLeft = deviceActivity ?? deviceLeft; deviceActivity = null; cover(); return; }
     if (!policy?.enabled && !covered()) return;
     if (policy?.enabled && policy.timeout_seconds === 0 && !covered()) {
       const value = grant();
@@ -858,7 +859,11 @@
       }
       if (revision === 'off' && !policy && !covered() && !deviceHost()) return;
       if (typeof revision !== 'string' || revision !== policy?.revision || offline) {
-        if (typeof revision === 'string' && revision !== policy?.revision) outdated = true;
+        // A read that is already out may still answer with the old one.
+        if (policy && !outdated && typeof revision === 'string' && revision !== policy.revision) {
+          outdated = true;
+          supersede();
+        }
         if (policy?.enabled || (revision && revision !== 'off')) cover();
         refresh(); return;
       }

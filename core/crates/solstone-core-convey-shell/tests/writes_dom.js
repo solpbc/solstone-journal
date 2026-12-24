@@ -1343,7 +1343,7 @@ test('a press ended after the owner\'s yes, before its last look is back, sends 
   page.lock();
   await flush();
   assert.strictEqual(page.journal.writes, 1);
-  assert.deepStrictEqual([...page.storage.values()], ['["*"]'], 'the first one is still open');
+  assert.match(storedIn(page), UNREADABLE, 'the first one is still open');
 });
 
 for (const bad of ['5', '{"a":1}', 'null', '"things add"', '[1,null,{}]', 'not json']) {
@@ -1357,14 +1357,16 @@ for (const bad of ['5', '{"a":1}', 'null', '"things add"', '[1,null,{}]', 'not j
   });
 }
 
+// All that is ever stored: a number for the view and the kind of change.
+const UNREADABLE = /^\["[0-9a-z]{1,7}"\]$/;
+const storedIn = (page) => Array.from(page.storage.values()).join();
+
 test('a reload keeps only where one is open and of what kind', async () => {
   const page = await makePage();
   page.journal.next = 'no-answer';
   page.add('private words', { subject: 'add:private-id' });
   await flush();
-  const kept = Array.from(page.storage.values()).join();
-  assert.strictEqual(kept, '["things add"]');
-  assert.ok(!kept.includes('private'));
+  assert.match(storedIn(page), UNREADABLE);
 });
 
 test('after a reload each change of that kind asks once, and one answer speaks only for its own', async () => {
@@ -1410,7 +1412,7 @@ test('after a reload with a value open, each setting asks once and then no more'
   before.journal.next = 'late-lost';
   before.press('private words', { subject: 'private-id' });
   await flush();
-  assert.strictEqual(Array.from(before.storage.values()).join(), '["things value"]');
+  assert.match(storedIn(before), UNREADABLE);
   const page = await makePage(before);
   page.journal.next = 'ok';
   page.answers.push(true, true);
@@ -1457,33 +1459,29 @@ test('after a reload a value with its own kind asks once, and no other setting d
   assert.strictEqual(later.questions.length, 0);
 });
 
-test('a page loaded behind the lock knows that a change is open, and asks once before each it could double', async () => {
+test('a page loaded behind the lock still asks about a change of the kind that is open, and of no other', async () => {
   for (const reply of ['no-answer', 'late-lost']) {
     const page = await makePage();
     page.journal.next = reply;
     page.add('private words', { subject: 'add:private-id' });
     await flush();
+    const kept = storedIn(page);
+    assert.match(kept, UNREADABLE);
     page.lock();
-    assert.deepStrictEqual([...page.storage.values()], ['["*"]'], reply);
+    assert.strictEqual(storedIn(page), kept, reply);
     // The reload, and one more behind the same lock.
     let later = await makePage(page);
     later.lock();
     later = await makePage(later);
     later.journal.next = 'ok';
-    later.answers.push(false, true, true);
+    later.answers.push(false, true);
     later.add('private words', { subject: 'add:private-id' });
     await flush();
     assert.deepStrictEqual([later.questions.length, later.journal.writes], [1, 1], 'a no sends nothing');
     later.add('private words', { subject: 'add:private-id' });
+    later.press('green', { subject: 'colour', kind: 'colour' });
     await flush();
-    assert.deepStrictEqual([later.questions.length, later.journal.writes], [2, 2]);
-    // A value of its own kind asks once too, and then no more.
-    for (const [value, questions] of [['green', 3], ['blue', 3]]) {
-      later.press(value, { subject: 'colour', kind: 'colour' });
-      await flush();
-      assert.strictEqual(later.questions.length, questions, value);
-    }
-    assert.deepStrictEqual([...later.storage.values()], ['["*"]'], 'which one it was is still not known');
+    assert.deepStrictEqual([later.questions.length, later.journal.writes], [2, 3], 'one question for the add, none for the colour');
   }
   // With nothing open a lock leaves nothing.
   const none = await makePage();
@@ -1512,7 +1510,7 @@ for (const [name, press] of [['add', 'add'], ['value', 'press']]) {
     await flush();
     assert.strictEqual(page.storage.size, 1);
     page.lock();
-    assert.deepStrictEqual([...page.storage.values()], ['["*"]'], 'that one is open, and nothing of it');
+    assert.match(storedIn(page), UNREADABLE, 'that one is open, and nothing of it');
     kept = 0;
     page.unlock();
     assert.strictEqual(page.storage.size, 1, 'in use again, a reload would keep it');
@@ -1525,7 +1523,7 @@ for (const [name, press] of [['add', 'add'], ['value', 'press']]) {
     assert.strictEqual(page.storage.size, 1);
   });
 
-  test(`a lock stores only that one is open while it lasts, and one ${name} answered behind it may be asked about again`, async () => {
+  test(`a lock stores no more than before while it lasts, and one ${name} answered behind it may be asked about again`, async () => {
     const page = await makePage();
     page.journal.next = 'hold';
     page[press]('new');
@@ -1533,7 +1531,7 @@ for (const [name, press] of [['add', 'add'], ['value', 'press']]) {
     page.lock();
     page.journal.waiting.shift()('ok');
     await flush();
-    assert.deepStrictEqual([...page.storage.values()], ['["*"]']);
+    assert.match(storedIn(page), UNREADABLE);
     page.unlock();
     page.journal.next = 'ok';
     page.answers.push(true);
@@ -1554,7 +1552,7 @@ for (const [name, press] of [['add', 'add'], ['value', 'press']]) {
     page.lock();
     page.journal.waiting.shift()('ok');
     await flush();
-    assert.deepStrictEqual([...page.storage.values()], ['["*"]']);
+    assert.match(storedIn(page), UNREADABLE);
   });
 
   test(`a reply lost behind a lock leaves the ${name} open`, async () => {
@@ -1565,7 +1563,7 @@ for (const [name, press] of [['add', 'add'], ['value', 'press']]) {
     page.lock();
     page.journal.waiting.shift()('no-answer');
     await flush();
-    assert.deepStrictEqual([...page.storage.values()], ['["*"]']);
+    assert.match(storedIn(page), UNREADABLE);
     page.unlock();
     page[press]('other');
     await flush();
@@ -2237,7 +2235,7 @@ test('a value sent twice: the second one\'s answer behind the lock doesn\'t spea
   await flush();
   // A read of the view's own that was out ends behind the lock.
   page.window.SolWrites.settled(page.ctx, 'one');
-  assert.deepStrictEqual([...page.storage.values()], ['["*"]'], 'only that one is open');
+  assert.match(storedIn(page), UNREADABLE, 'only that one is open');
   page.unlock();
   page.press('other');
   await flush();
