@@ -5192,5 +5192,33 @@ module.exports = async function importContractCases(crateDir) {
     assert.deepStrictEqual([add.got.commits, add.at(), add.error()], [0, isShown(SAVED), unsettled(add.p, 'not_sent')]);
   });
 
+  await test('a discard or a choice pressed while a ZIP is being added waits: nothing goes for an import that may be gone', async () => {
+    const add = await adding();
+    add.p.holds.push(isCommit);
+    await add.pick(zipBytes());
+    await add.pass();
+    const writes = () => add.p.writes().filter((call) => /\/(discard|meta|start)$/.test(call.url)).length;
+    add.p.press(add.p.q('[data-saved-start-discard-trigger]'));
+    await settle();
+    const confirm = add.p.q('[data-discard-confirm]');
+    if (confirm) add.p.press(confirm);
+    await settle();
+    assert.strictEqual(writes(), 0, 'no discard');
+    add.p.press(add.p.q('[data-saved-start-action]'));
+    await settle();
+    assert.strictEqual(writes(), 0, 'no start');
+    const field = add.p.q('[data-review-context]');
+    assert.ok(add.p.q('[data-saved-start-options]').hasAttribute('inert') && field, 'no choice');
+    add.p.holds.length = 0;
+    add.p.held().find(isCommit).answer({ error: 'nothing in it matches', reason_code: 'add_none_wanted' }, 409);
+    await add.pass();
+    assert.strictEqual(add.error(), 'nothing in it matches');
+    assert.ok(!add.p.q('[data-saved-start-options]').hasAttribute('inert'), 'and it can be changed again');
+    add.p.press(add.p.q('[data-saved-start-discard-trigger]'));
+    add.p.press(add.p.q('[data-discard-confirm]'));
+    await settle();
+    assert.strictEqual(writes(), 1);
+  });
+
   return cases;
 };

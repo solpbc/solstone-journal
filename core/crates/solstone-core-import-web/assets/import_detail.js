@@ -1360,6 +1360,8 @@
     function renderOptionsBox() {
       const box = querySlot('[data-saved-start-options]');
       if (!box || typeof box.querySelector !== 'function') return;
+      // A choice made while a ZIP is being added may come too late for the import that takes its place.
+      writeAttr(box, 'inert', flow.adding ? '' : null);
       if (flow.phase === 'unknown' || !savedEligible(flow.data)) {
         if (flow.lastOptionsHtml) {
           box.innerHTML = '';
