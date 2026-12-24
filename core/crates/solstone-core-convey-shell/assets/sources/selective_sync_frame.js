@@ -677,7 +677,8 @@
     //
     // `first` is for what is done anew each time, such as a check. It reads what
     // is there right before the change goes, for `shown` to compare with, and is
-    // answered also when the view has gone. Without that nothing goes. With
+    // answered also when the view has gone. Without that nothing goes. It is told
+    // whether the owner had to be `asked` before this change could go. With
     // `again` a press goes also when the one before it was made after all.
     // `intent` stands for a body that mustn't be kept.
     async function send({
@@ -702,6 +703,7 @@
 
       let before = null;
       let unsent = false;
+      let asked = false;
       const holds = shown && ((now) => (!first || before !== null) && shown(now, before));
       let read = null;
       const look = async () => {
@@ -776,10 +778,11 @@
         refused: (error) => unsent || global.writeOutcome(error, { refused }) === 'refused',
         limitMs,
         ...(shown ? { check: look, shown: holds } : {}),
+        ...(first ? { first: async (_, how) => { asked = Boolean(how && how.asked); } } : {}),
         send: async () => {
           if (first) {
             unsent = true;
-            const found = await first().catch(() => null);
+            const found = await first({ asked }).catch(() => null);
             if (!found || over || ctx.disposed || global.solDashboardLock?.covered) {
               throw new global.ApiError({
                 status: 0, url, reasonCode: 'not_sent', serverMessage: global.SolWrites.unsettledText('not_sent'),

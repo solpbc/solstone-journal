@@ -566,6 +566,7 @@ function liveStream(p) {
     return baseFetch(url, opts);
   };
   p.win.EventSource = FakeEventSource;
+  p.win.isGatewayFailure = (response) => [502, 503, 504].includes(response?.status);
   p.run('Object.assign(window, { EventSource: window.EventSource, fetch: window.fetch, setTimeout, clearTimeout, setInterval, clearInterval }); globalThis.EventSource = window.EventSource; globalThis.fetch = window.fetch;');
   p.run(fs.readFileSync(path.join(staticDir, 'websocket.js'), 'utf8'));
   return { sources, probeResolvers };

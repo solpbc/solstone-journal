@@ -6417,6 +6417,105 @@ module.exports = async function emailSourceDomCases(manifestDir) {
     }
   });
 
+  await test('a password the owner was asked about, also after a reload, is called saved only by its own reply', async () => {
+    for (const [name, field, button, landed] of [
+      ['connect', '#email-app-password', 'connect', { ...STEADY, account: 'maya@example.com' }],
+      ['recoverPassword', '#email-new-password', 'save-password', STEADY],
+    ]) {
+      // The first time it is turned away before the journal sees it, and the
+      // second press isn't asked about any more.
+      for (const barred of [false, true]) {
+        kept.clear();
+        const gone = await open(MADE[name].snap, null, { sessionStorage: storage });
+        gone.j.fate = 'gone';
+        await MADE[name].press(gone.h);
+        assert.ok(says(gone.h, UNSURE), name);
+
+        const { h, j } = await open(MADE[name].snap, null, { sessionStorage: storage });
+        h.shell.say(true);
+        if (name === 'connect') h.root.querySelector('#email-address').input('Maya@example.com');
+        h.root.querySelector(field).input('newer pass word');
+        if (barred) {
+          j.fate = 'barred';
+          await act(h, button);
+          assert.ok(says(h, NOT_SENT), name);
+        }
+        let drop = null;
+        j.fate = new Promise((resolve) => { drop = resolve; });
+        await act(h, button);
+        j.snap = landed;
+        drop(LOST);
+        await settle();
+        assert.deepStrictEqual([j.sent.length, h.shell.questions.length], [1, 1], name);
+        assert.ok(says(h, UNSURE) && !says(h, 'journal.window.sources.email.gmail.recover.saved'), name);
+        h.handle.dispose();
+        gone.h.handle.dispose();
+      }
+
+      // Its own reply proves it.
+      kept.clear();
+      const gone = await open(MADE[name].snap, null, { sessionStorage: storage });
+      gone.j.fate = 'gone';
+      await MADE[name].press(gone.h);
+      const { h, j } = await open(MADE[name].snap, null, { sessionStorage: storage });
+      h.shell.say(true);
+      await MADE[name].press(h);
+      assert.deepStrictEqual([j.sent.length, h.shell.questions.length], [1, 1], name);
+      assert.ok(MADE[name].made(h) && !says(h, UNSURE), name);
+      h.handle.dispose();
+      gone.h.handle.dispose();
+
+      // The same one again, in the same visit, after the question.
+      const same = await open(MADE[name].snap);
+      same.j.fate = 'gone';
+      await MADE[name].press(same.h);
+      same.h.shell.say(true);
+      same.j.fate = 'silent';
+      await act(same.h, button);
+      assert.deepStrictEqual([same.j.sent.length, same.h.shell.questions.length], [2, 1], name);
+      assert.ok(says(same.h, UNSURE), name);
+      same.h.handle.dispose();
+
+      // Without a question a read does.
+      const plain = await open(MADE[name].snap);
+      plain.j.fate = 'silent';
+      await MADE[name].press(plain.h);
+      assert.ok(MADE[name].made(plain.h) && !says(plain.h, UNSURE), name);
+      assert.strictEqual(plain.h.shell.questions.length, 0, name);
+      plain.h.handle.dispose();
+    }
+  });
+
+  await test('the same password for another server isn’t called connected for the first one, which lands late', async () => {
+    const send = async (h) => {
+      const form = h.root.querySelector('form');
+      form.fire({ type: 'submit', target: form, preventDefault() {} });
+      await settle();
+    };
+    for (const barred of [false, true]) {
+      const { h, j } = await open(NONE);
+      j.fate = 'late';
+      await connectImap(h);
+      assert.ok(says(h, UNSURE));
+      h.root.querySelector('#email-imap-host').input('mail.example.org');
+      h.shell.say(true);
+      if (barred) {
+        j.fate = 'barred';
+        await send(h);
+        assert.ok(says(h, NOT_SENT));
+      }
+      let drop = null;
+      j.fate = new Promise((resolve) => { drop = resolve; });
+      await send(h);
+      j.land();
+      drop(LOST);
+      await settle();
+      assert.deepStrictEqual([j.sent.length, h.shell.questions.length, j.bodies.pop().host], [2, 1, 'mail.example.org']);
+      assert.ok(says(h, UNSURE));
+      h.handle.dispose();
+    }
+  });
+
   await test('a password that was refused leaves no doubt about the next one', async () => {
     const { h, j } = await open(NONE);
     j.fate = { status: 400, body: { error: 'x', code: 'auth_failed' } };

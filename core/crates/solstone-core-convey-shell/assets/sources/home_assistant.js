@@ -38,7 +38,8 @@
     let draft = null, picks = null;
     // The address a sign-in came back to, and the field it is drawn in. It
     // works once, so it is kept nowhere but here, and only with its attempt.
-    // One the app `handed` over, which the owner never typed, goes with a lock.
+    // One the app `handed` over, which the owner never typed, goes with a lock. If
+    // it is `unsent` it is `held` instead: not drawn, and sent at the next press.
     let returned = null, returnField = null;
     // Changes nothing has confirmed yet, by subject. A later status can.
     const unconfirmed = new Map();
@@ -88,10 +89,11 @@
     // takes over what the change is known to have made. With `anew` each press
     // is a change of its own, also after an unconfirmed one that was made. `of`
     // is the address it is about, and `done` says that it was made, both for an
-    // owner who has gone on to another screen.
+    // owner who has gone on to another screen. `still` is false once the PIN was
+    // needed after the owner's press: then nothing goes.
     async function change(action, values, {
       subject, kind, of, done, repeatable, limitMs, shown, compared = false, anew = false, read = readStatus,
-      refused = [], already = [], final = false, made = () => {}, send = () => request(action, values),
+      refused = [], already = [], final = false, made = () => {}, still, send = () => request(action, values),
     }) {
       let proves = null;
       const settle = () => {
@@ -103,10 +105,11 @@
           // The journal's store can fail after the change was made.
           refused: error => refused.includes(error.reasonCode) || already.includes(error.reasonCode)
             || (final && error.reasonCode !== 'storage' && known(error.reasonCode)),
-          ...(compared ? { first: async end => {
+          ...(compared || still ? { first: async end => {
             // A doubt about an earlier one must not settle this one.
             unconfirmed.delete(subject);
-            before = await readBefore();
+            if (still && !still()) end({ state: 'not_sent' });
+            else if (compared) before = await readBefore();
             if (ended()) end({ state: 'not_sent' });
           } } : {}),
           send: () => {
@@ -401,12 +404,12 @@
       p.appendChild(make('code', null, data.redirect));
       const address = field(p, 'paste', 'url');
       if (returned?.attempt !== attempt) returned = { attempt, value: '' };
-      address.value = returned.value;
+      address.value = returned.held ? '' : returned.value;
       address.addEventListener('input', () => { returned = { attempt: data.attempt, value: address.value }; });
       returnField = address;
       const row = p.appendChild(make('div', 'ss-act-row'));
       button(row, 'finish', async () => {
-        await giveBack(data.attempt, address.value.trim());
+        await giveBack(data.attempt, returned?.held ? returned.value : address.value.trim());
         await progress();
       });
       cancel(row);
@@ -435,27 +438,34 @@
       if (returnField) returnField.value = '';
     }
     // Hands over the address a sign-in came back to.
-    async function giveBack(id, callback) {
+    async function giveBack(id, callback, still) {
+      const address = returned || {};
       try {
         await change('return', { attempt: id, callback }, {
+          still,
+          send: () => {
+            address.unsent = false;
+            return request('return', { attempt: id, callback });
+          },
           subject: 'home-assistant return ' + id, kind: 'home-assistant-return',
           already: ['busy'], final: true, of: addressOf(id),
           read: () => askProgress(id), shown: read => read.state === 'choose', made: forgetReturn,
         });
       } catch (err) {
-        if (err.message === 'denied') forgetReturn();
+        address.unsent = err.message === 'not_sent';
+        if (err.message === 'denied' || (returned === address && address.held && !address.unsent)) forgetReturn();
         throw err;
       }
     }
     // Of one that was cancelled: the same pressed again is the same one.
     const unwanted = asks => starting?.asks !== asks || starting.signal.aborted;
     // Starts a sign-in. The status lists it, unless it comes back in the app.
-    async function start(values, press) {
+    async function start(values, press, still) {
       const asks = press.asks = JSON.stringify(values);
       let waited = true;
       try {
         const reply = await change('start', values, {
-          subject: 'home-assistant start', kind: 'home-assistant-start', of: values.address,
+          subject: 'home-assistant start', kind: 'home-assistant-start', of: values.address, still,
           final: true, compared: !values.redirect,
           shown: values.redirect ? null
             : (data, before) => Boolean(data.pending_setup) && data.pending_setup.attempt !== before.pending_setup?.attempt,
@@ -499,7 +509,9 @@
         const params = { address: origin, trusted: trust.checked, ...(existing ? { id: existing.id } : {}) };
         const broker = global.solstoneOAuthBroker;
         const controller = new AbortController();
+        const still = global.solContinuity.visit();
         starting = controller;
+        returned = null;
         try {
           if (/^https:\/\//i.test(origin) && broker?.supportsNativeBroker?.()) {
             let started = null, failure = null;
@@ -509,7 +521,7 @@
                   { mode: 'custom_scheme', uri: 'solstone://oauth/callback' }],
                 signal: controller.signal, allowJournalLoopback: false,
                 start: async ({ redirectUri }) => {
-                  started = await start({ ...params, redirect: redirectUri }, controller);
+                  started = await start({ ...params, redirect: redirectUri }, controller, still);
                   if (controller.signal.aborted) {
                     if (unwanted(controller.asks)) await drop(started.attempt);
                     throw new Error('cancelled');
@@ -519,8 +531,9 @@
                   return { authorizeUrl: started.url, expectedState: started.expectedState, attemptId: attempt };
                 },
                 finish: async ({ attemptId, callbackUrl }) => {
-                  returned = { attempt: attemptId, value: callbackUrl, handed: true };
-                  try { await giveBack(attemptId, callbackUrl); }
+                  if (ended() || controller.signal.aborted) return {};
+                  returned = { attempt: attemptId, value: callbackUrl, handed: true, unsent: true, held: !still() };
+                  try { await giveBack(attemptId, callbackUrl, still); }
                   catch (err) {
                     if (err.message !== 'unconfirmed' && err.message !== 'not_sent') throw err;
                     failure = err;
@@ -537,14 +550,14 @@
               }
               if (attempt) {
                 nativeAttempt = null;
-                await drop(attempt).catch(() => {});
+                if (still()) await drop(attempt).catch(() => {});
                 attempt = null;
                 returned = null;
               }
               if (result.outcome === 'cancelled' || controller.signal.aborted) return;
             } finally { nativeAttempt = null; }
           }
-          const data = await start(params, controller);
+          const data = await start(params, controller, still);
           if (ended()) return;
           if (!controller.signal.aborted) wait(data, existing);
           else if (unwanted(controller.asks)) await drop(data.attempt).catch(() => {});
@@ -705,7 +718,14 @@
     }
     // A poll reads on return by itself.
     ctx.onReturn(() => (stopPoll ? undefined : readAgain()));
-    ctx.on(global, 'sol-dashboard-pin-needed', () => { if (returned?.handed) forgetReturn(); });
+    ctx.on(global, 'sol-dashboard-pin-needed', () => {
+      if (!returned?.handed) return;
+      if (!returned.unsent) forgetReturn();
+      else {
+        returned.held = true;
+        if (returnField) returnField.value = '';
+      }
+    });
     load();
     return { dispose() {
       disposed = true;
