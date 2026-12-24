@@ -123,6 +123,7 @@ Format adapted from [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 - on the memories view, a photo from today that you have open no longer closes each time something new comes into your journal. what's new appears when you close the photo.
 - on the memories view, previews of text from your screen now start at words, not at symbols.
 - on the body view, the note that Apple Health, Oura and Garmin need a journal on a computer now shows only when your journal isn't on one.
+- in rare cases, something you'd edited or deleted could still come up in search by its old words. this could happen if you'd imported a calendar again after one of its events was cancelled. now the old words leave search when you edit or delete something. to clear old words from before this update, run `solstone journal indexer --reset --rescan-full`. it builds search again from your journal.
 - search now finds words in Chinese, Thai and Burmese text written without spaces between words.
 - in a large journal, after you removed a lot, search could take hours to catch up, and daily thinking could take about an hour longer. now search catches up much sooner.
 

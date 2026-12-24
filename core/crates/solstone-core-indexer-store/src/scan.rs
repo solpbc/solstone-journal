@@ -4228,6 +4228,11 @@ mod tests {
             crate::db::statement_log::whole_reads(&conn, &log, &["chunk_sources"])
         };
         let unchanged = whole(0);
+        // Nor does an unchanged scan read every mapping.
+        assert!(
+            !unchanged.iter().any(|sql| sql.contains("chunk_sources")),
+            "{unchanged:?}"
+        );
         write(
             &root,
             "chronicle/20260711/talents/note.md",
@@ -11471,6 +11476,12 @@ not json
                 "{rel}"
             );
         }
+        // Unlike the list of files waiting for search, this takes a relative
+        // `chronicle/` name as it is, and no saved file is known by one.
+        assert!(!publication_path_is_indexable(
+            &root,
+            Path::new("chronicle/20260501/desk/120000_300/talents/note.md")
+        ));
         fs::remove_dir_all(&outside).expect("cleanup outside root");
         fs::remove_dir_all(&root).expect("cleanup inside root");
     }

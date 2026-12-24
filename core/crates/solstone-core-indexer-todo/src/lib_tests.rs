@@ -91,9 +91,11 @@ fn a_deleted_or_unmade_file_under_a_linked_journal_still_keys() {
     assert_eq!(path_key(link, &resolved).unwrap(), key);
     fs::remove_file(&resolved).unwrap();
     assert_eq!(path_key(link, &resolved).unwrap(), key);
-    // A link that leads out of the journal is still outside it, by either name.
+    // A file in another folder is outside the journal, linked or not.
     let outside = scratch("deleted-outside");
-    assert!(path_key(link, &outside.0.join(note)).is_err());
+    for journal in [link, real.0.as_path()] {
+        assert!(path_key(journal, &outside.0.join(note)).is_err());
+    }
 }
 
 #[test]
