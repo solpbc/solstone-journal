@@ -2874,6 +2874,10 @@ function runDay(ctx, page) {
     ownerBanner.appendChild(panel);
   }
 
+  // Voices named here stay out of the journal's list, as on the overview.
+  let namedHere = [];
+  const unnamedClusters = (data) => discoveryClusters(data).filter((cluster) => !namedHere.some((voice) => voice.lines.length && window.SpeakersWhoIsThis.isVoice(voice, cluster)));
+
   function removeDiscoveryCluster(voice) {
     dayDiscoveryClusters = dayDiscoveryClusters.filter((cluster) => !window.SpeakersWhoIsThis.isVoice(voice, cluster));
     renderDayDiscoveryBanner();
@@ -2917,6 +2921,7 @@ function runDay(ctx, page) {
         navigateToOwnerHelp();
       },
       onIdentified: (voice) => {
+        namedHere.push(voice);
         removeDiscoveryCluster(voice);
         loadSegments();
         if (selectedSegment && selectedSource) {
@@ -2925,7 +2930,8 @@ function runDay(ctx, page) {
       },
       onDismissed: removeDiscoveryCluster,
       onDoubt: () => { if (!ctx.due('discovery')) checkDiscovery(); },
-      onFullyRestoredUndo: async () => {
+      onFullyRestoredUndo: async ({ lines }) => {
+        namedHere = namedHere.filter((voice) => !voice.lines.some((line) => lines.includes(line)));
         await refreshWhoIsThisDayContext();
       },
     });
@@ -4125,7 +4131,7 @@ function runDay(ctx, page) {
         if (requestSeq !== dayDiscoveryRequestSeq) return false;
         whoIsThisSheet?.listed(discoveryClusters(data));
         if (options?.again && dayDiscoveryRead && !dayDiscoveryNotice && data?.status === dayDiscoveryStatus
-          && JSON.stringify(discoveryClusters(data)) === JSON.stringify(dayDiscoveryClusters)) return true;
+          && JSON.stringify(unnamedClusters(data)) === JSON.stringify(dayDiscoveryClusters)) return true;
         renderDiscoveryPayload(data);
         return true;
       })
@@ -4144,7 +4150,7 @@ function runDay(ctx, page) {
   }
 
   function renderDiscoveryPayload(data) {
-    dayDiscoveryClusters = discoveryClusters(data);
+    dayDiscoveryClusters = unnamedClusters(data);
     // The cache reports its own absence, and it is not the same answer as an
     // empty one: no look has run against this journal yet.
     dayDiscoveryStatus = typeof data?.status === 'string' ? data.status : '';
@@ -6929,6 +6935,7 @@ function runOverview(ctx, page) {
         focusOverviewYourVoiceSection();
       },
       onIdentified: (voice) => {
+        namedHere.push(voice);
         removeOverviewDiscoveryCluster(voice);
         loadKnown();
         loadQuality();
@@ -6938,7 +6945,8 @@ function runOverview(ctx, page) {
       onClosed: () => {
         clearOverviewHandoff();
       },
-      onFullyRestoredUndo: async () => {
+      onFullyRestoredUndo: async ({ lines }) => {
+        namedHere = namedHere.filter((voice) => !voice.lines.some((line) => lines.includes(line)));
         await refreshOverviewWhoIsThisContext();
       },
     });
@@ -7065,10 +7073,15 @@ function runOverview(ctx, page) {
     });
   }
 
+  // The voices named here, which the journal's list keeps until it next looks for
+  // voices. Told by their lines: by then a number can be another voice's.
+  let namedHere = [];
+  const isNamedHere = (cluster) => namedHere.some((voice) => voice.lines.length && window.SpeakersWhoIsThis.isVoice(voice, cluster));
+
   let discoveryDrawn = '';
   function renderDiscovery(data) {
     discoveryDrawn = JSON.stringify(data);
-    const clusters = discoveryClusters(data);
+    const clusters = discoveryClusters(data).filter((cluster) => !isNamedHere(cluster));
     hideStatementHandoffNotice();
     renderOverviewDiscoveryNotice();
     discoveryClustersById = new Map(clusters.map((cluster) => [String(cluster.cluster_id), cluster]));

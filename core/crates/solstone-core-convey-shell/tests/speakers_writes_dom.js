@@ -2030,6 +2030,16 @@ module.exports = async function speakersWritesCases(manifestDir) {
     assert.deepStrictEqual([p.j.sent, p.notices.map((notice) => [notice.title, notice.message])], [[], [[changed(p), title]]]);
   });
 
+  // The view left and opened again: what was named before is listed there as long
+  // as the journal lists it.
+  const returned = async (p) => {
+    p.leave();
+    p.window.history.pushState({ solRoute: { id: 'again', owner: 'router' } }, '', '/app/speakers/');
+    p.place();
+    await p.mount();
+    for (let i = 0; i < 3; i += 1) await pass(p);
+  };
+
   await test('a voice that was named and is still listed, opened again and another picked: the first name\'s receipt, with undo', async () => {
     const p = await open('/app/speakers/');
     p.j.listsNamed = true;
@@ -2039,9 +2049,7 @@ module.exports = async function speakersWritesCases(manifestDir) {
     await settle();
     assert.ok(p.q('.spk-who-undo'));
     await closeSheet(p);
-    p.link(false);
-    p.link(true);
-    for (let i = 0; i < 3; i += 1) await pass(p);
+    await returned(p);
     await openVoice(p, 'c1');
     await pickFound(p);
     p.q('.spk-who-confirm').click();
@@ -2049,6 +2057,29 @@ module.exports = async function speakersWritesCases(manifestDir) {
     assert.deepStrictEqual(named(p), ['c1 is near-c1']);
     assert.ok(p.q('.spk-who-undo') && sheet(p).textContent.includes('Near c1'), sheet(p).textContent);
   });
+
+  for (const where of ['/app/speakers/', `/app/speakers/${DAY}`]) {
+    await test(`a voice named here, and the page back (${where}): it stays out of a list that still has it, by its lines and not its number`, async () => {
+      const p = await open(where);
+      p.j.listsNamed = true;
+      const back = async () => {
+        const read = p.reads(`${API}/discovery/cache`).length;
+        p.link(false);
+        p.link(true);
+        for (let i = 0; i < 3; i += 1) await pass(p);
+        assert.ok(p.reads(`${API}/discovery/cache`).length > read);
+        return ['c1', 'c2'].map((id) => Boolean(card(p, id)));
+      };
+      await openVoice(p, 'c1');
+      await pickPerson(p);
+      p.q('.spk-who-confirm').click();
+      await settle();
+      await closeSheet(p);
+      assert.deepStrictEqual(await back(), [false, true]);
+      renumber(p.j);
+      assert.deepStrictEqual(await back(), [true, false]);
+    });
+  }
 
   await test('the list read before a name is answered behind a lock: nothing is sent there', async () => {
     const p = await open('/app/speakers/');
@@ -2257,7 +2288,7 @@ module.exports = async function speakersWritesCases(manifestDir) {
     await closeSheet(p);
     await answer(p, p.writes()[0]);
     assert.ok(!card(p, 'c1'));
-    await locked(p);
+    await returned(p);
     await openVoice(p, 'c1');
     await pickFound(p);
     p.yes = true;
@@ -2351,7 +2382,7 @@ module.exports = async function speakersWritesCases(manifestDir) {
     p.q('.spk-who-confirm').click();
     await settle();
     await closeSheet(p);
-    await locked(p);
+    await returned(p);
     await openVoice(p, 'c1');
     await pickFound(p);
     const second = p.q('.spk-who-title').textContent;
