@@ -28,18 +28,14 @@ fn main() {
     );
     fs::write(&memories, fragment).expect("memories workspace");
     let generated = format!(
-        "const WORKSPACE: EmbeddedAsset = EmbeddedAsset {{ content_type: \"text/html; charset=utf-8\", bytes: include_bytes!({:?}) }};\n\
-         const SCRIPT: EmbeddedAsset = EmbeddedAsset {{ content_type: \"text/javascript; charset=utf-8\", bytes: include_bytes!({:?}) }};\n",
-        workspace, script,
+        "const SCRIPT: EmbeddedAsset = EmbeddedAsset {{ content_type: \"text/javascript; charset=utf-8\", bytes: include_bytes!({:?}) }};\n",
+        script,
     );
     fs::write(out.join("transcripts_assets.rs"), generated).expect("generated assets write");
     // What this crate serves to the dashboard, for the shell to hash and rewrite.
     AssetRecords::new()
-        .file(
-            "/app/transcripts/workspace",
-            "assets/transcripts/workspace.html",
-        )
         .built_file("/app/memories/workspace", &memories)
+        .built_file("/app/transcripts/workspace", &memories)
         .tree(
             "/app/transcripts/static",
             "assets/transcripts",

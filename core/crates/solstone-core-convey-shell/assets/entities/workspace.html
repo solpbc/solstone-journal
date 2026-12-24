@@ -5221,7 +5221,7 @@ const RECORDING_KEY = /^\d{6}_\d+(?:_[A-Za-z0-9-]+)*$/;
 /// the transcripts page reads (`?stream=S#SEGMENT`). `_default` is the stream
 /// of a recording made into the day itself.
 function transcriptsHref(day, recording = null) {
-  const base = `/app/transcripts/${encodeURIComponent(day)}`;
+  const base = `/app/memories/${encodeURIComponent(day)}`;
   const stream = String(recording?.stream || '');
   const segment = String(recording?.segment || '');
   if (!stream || stream.includes('/') || !RECORDING_KEY.test(segment)) return base;

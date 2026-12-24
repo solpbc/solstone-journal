@@ -31,7 +31,7 @@
  function isTransaction(hit){return /\/transaction_(rows\.jsonl|summary\.md|transcript\.md)$/.test(hit.path||'');}
  function hasSearch(state){return Boolean(state.q.trim()||state.transactions);}
  function node(tag,cls,text){const e=document.createElement(tag);e.className=cls||'';if(text!==undefined)e.textContent=text;return e;}
- function dayLink(day){const a=node('a','',window.JournalFormat.day(day));a.href='/app/transcripts/'+encodeURIComponent(day);return a;}
+ function dayLink(day){const a=node('a','',window.JournalFormat.day(day));a.href='/app/memories/'+encodeURIComponent(day);return a;}
  // G2-53: a whole-journal search rendered data.days in whatever order the
  // API returned it, which put every future-dated day (G2-52: a clock error
  // or imported content, not a defect on its own) above today — the answer
@@ -84,7 +84,7 @@
   return k==='repost'||k==='like';
  }
  function isGlowHit(hit){
-  return Boolean(hit&&typeof hit.glow_url==='string'&&hit.glow_url.startsWith('/app/transcripts/'));
+  return Boolean(hit&&typeof hit.glow_url==='string'&&hit.glow_url.startsWith('/app/memories/'));
  }
  function glowModalityKey(modality){
   switch(String(modality||'')){
@@ -107,13 +107,13 @@
   const path=String(hit.path||'');
   if(path.startsWith('entity_search:'))return '/app/entities/#'+encodeURIComponent(path.slice('entity_search:'.length));
   const purchase=/^(?:chronicle\/)?(\d{8})\/([^/]+)\/([^/]+)\/transaction_(?:rows\.jsonl|summary\.md)$/.exec(path);
-  if(purchase)return '/app/transcripts/'+purchase[1]+'?stream='+encodeURIComponent(purchase[2])+'#'+encodeURIComponent(purchase[3])+'/transcript';
+  if(purchase)return '/app/memories/'+purchase[1]+'?stream='+encodeURIComponent(purchase[2])+'#'+encodeURIComponent(purchase[3])+'/transcript';
   const social=/^(?:chronicle\/)?(\d{8})\/(import\.bluesky\.[^/]+)\/([^/]+)\/(?:social_transcript\.md|items\/[^/]+\/[^/]+|social_[^/]+\.jsonl)$/.exec(path);
-  if(social)return '/app/transcripts/'+social[1]+'?stream='+encodeURIComponent(social[2])+'#'+encodeURIComponent(social[3])+'/transcript';
+  if(social)return '/app/memories/'+social[1]+'?stream='+encodeURIComponent(social[2])+'#'+encodeURIComponent(social[3])+'/transcript';
   const screen=/^(?:chronicle\/)?(\d{8})\/([^/]+)\/([^/]+)\/talents\/screen_text\.md$/.exec(path);
-  if(screen)return '/app/transcripts/'+screen[1]+'?stream='+encodeURIComponent(screen[2])+'#'+encodeURIComponent(screen[3]);
+  if(screen)return '/app/memories/'+screen[1]+'?stream='+encodeURIComponent(screen[2])+'#'+encodeURIComponent(screen[3]);
   const segment=/^(?:chronicle\/)?(\d{8})\/(?:(?<stream>[^/]+)\/)?([^/]+)\/(?:audio|screen|[^/]+_(?:audio|screen))\.jsonl/.exec(path);
-  if(segment)return '/app/transcripts/'+segment[1]+(segment.groups.stream?'?stream='+encodeURIComponent(segment.groups.stream):'')+'#'+encodeURIComponent(segment[3]);
+  if(segment)return '/app/memories/'+segment[1]+(segment.groups.stream?'?stream='+encodeURIComponent(segment.groups.stream):'')+'#'+encodeURIComponent(segment[3]);
   const memory=memoryPath(path);
   if(memory)return '/app/agents/#memories/'+memory.source+'/'+memory.day+'/'+encodeURIComponent(memory.segment);
   const location=/^(?:chronicle\/)?(\d{8})\/location\.md$/.exec(path);
@@ -187,7 +187,7 @@
   if(!where||!message||!message.turn_id)return null;
   const params=new URLSearchParams({stream:where.stream,turn:String(message.turn_id)});
   if(Number.isInteger(message.offset)&&message.offset>=0)params.set('at',String(message.offset));
-  return '/app/transcripts/'+where.day+'?'+params.toString()+'#'+encodeURIComponent(where.segment)+'/transcript';
+  return '/app/memories/'+where.day+'?'+params.toString()+'#'+encodeURIComponent(where.segment)+'/transcript';
  }
  // Who wrote a message and who it went to, as far as the source said.
  function messageMeta(message){
@@ -314,7 +314,7 @@
   // goes, so on a page of five results per day it was the same link a hundred
   // times over, teaching the eye to skip the one control the card has. Offer
   // it only when the day heading is not already carrying it.
-  else if(hit.day){const href='/app/transcripts/'+encodeURIComponent(hit.day);if(href!==dayHref){const a=node('a','search-link',window.JournalI18n.render('journal.window.search.link.day'));a.href=href;actions.append(a);}}
+  else if(hit.day){const href='/app/memories/'+encodeURIComponent(hit.day);if(href!==dayHref){const a=node('a','search-link',window.JournalI18n.render('journal.window.search.link.day'));a.href=href;actions.append(a);}}
   const socialHref=social?safeHttpsUrl(social.source_url):null;
   if(socialHref){
    const k=String(social.item_kind||'post');
@@ -647,7 +647,7 @@
      if(hasSocial&&socialFilter!=='all'&&visibleHits.length===0)continue;
      const section=node('section','search-day');const heading=node('h2');heading.append(dayLink(day.day));section.append(heading);
      if(day.total>day.showing)section.append(node('p','search-meta',shownResults(day.showing,day.total)));
-     const dayHref='/app/transcripts/'+encodeURIComponent(day.day);
+     const dayHref='/app/memories/'+encodeURIComponent(day.day);
      for(const hit of visibleHits)section.append(renderHit(hit,dayHref));
      if(day.total>day.showing&&!state.exactDay){const a=node('a','search-link',window.JournalI18n.render('journal.window.search.paging.day'));const date=day.day.replace(/(\d{4})(\d{2})(\d{2})/,'$1-$2-$3');a.href=pageUrl(state,{from:date,to:date});section.append(a);}
      else if(day.total>day.showing)section.append(node('p','search-meta',window.JournalI18n.render('journal.window.search.status.narrow')));

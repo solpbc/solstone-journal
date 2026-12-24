@@ -1015,7 +1015,7 @@ async function test(name, body) {
     lacks(view, '>get_transcript<');
     lacks(view, 'used get_transcript');
     await click({activityIndex: '0'});
-    has(view, 'href="/app/transcripts/20260308?stream=room#120000_1"');
+    has(view, 'href="/app/memories/20260308?stream=room#120000_1"');
     await click({activityIndex: '1'});
     has(view, 'href="/app/home/week/20260308"');
   });
@@ -1035,8 +1035,8 @@ async function test(name, body) {
     const render = (id, args) => journalContext({}).JournalI18n.renderEnglish(id, args);
     has(view, render('journal.window.agents.activity.released.count', [['count', '4'], ['quantity', 4]]), 'the count is the recorded one, though two parts of one recording share a line');
     has(view, render('journal.window.agents.activity.item.summary'));
-    const first = page.indexOf('href="/app/transcripts/20260308?stream=room#120000_1"');
-    const second = page.indexOf('href="/app/transcripts/20260309?stream=desk#091500_60"');
+    const first = page.indexOf('href="/app/memories/20260308?stream=room#120000_1"');
+    const second = page.indexOf('href="/app/memories/20260309?stream=desk#091500_60"');
     assert(first > 0 && second > first, 'released items read in time order');
     assert.strictEqual(page.split('stream=room#120000_1"').length, 2, 'one recording is one line');
     assert(page.indexOf('chronicle/20260309') > page.lastIndexOf('<details'), 'coordinates stay under technical details');

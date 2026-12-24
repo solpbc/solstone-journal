@@ -187,7 +187,7 @@
           "body_sha256_basis": "raw-body",
           "method": "GET",
           "normalized_fields": [],
-          "path": "/app/transcripts/20260731",
+          "path": "/app/memories/20260731",
           "phase": "established",
           "request_headers": {},
           "response_headers": {
@@ -2317,7 +2317,7 @@
           "body_sha256_basis": "raw-body",
           "method": "GET",
           "normalized_fields": [],
-          "path": "/app/transcripts/",
+          "path": "/app/memories/",
           "phase": "populated",
           "request_headers": {},
           "response_headers": {
@@ -2336,7 +2336,7 @@
           "body_sha256_basis": "raw-body",
           "method": "GET",
           "normalized_fields": [],
-          "path": "/app/transcripts/20260731",
+          "path": "/app/memories/20260731",
           "phase": "populated",
           "request_headers": {},
           "response_headers": {
@@ -2359,7 +2359,7 @@
           },
           "method": "GET",
           "normalized_fields": [],
-          "path": "/app/transcripts/notaday",
+          "path": "/app/memories/notaday",
           "phase": "populated",
           "request_headers": {},
           "response_headers": {

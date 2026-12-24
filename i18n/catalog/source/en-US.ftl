@@ -3855,7 +3855,7 @@ journal.window.home.originals.row.nothing.else.goes = { $quantity ->
    *[other] nothing else goes with them.
     }
 
-journal.window.home.originals.row.open.transcripts = open in transcripts
+journal.window.home.originals.row.open.transcripts = open in memories
 
 journal.window.home.originals.row.says.described = description: { $words }
 
@@ -4954,8 +4954,8 @@ journal.window.map.entry.stay.recorded.device = a stay your journal worked out f
 journal.window.map.entry.stay.within = these readings, with their margins, all fall inside { $area }.
 
 journal.window.map.entry.transcripts.segments = { $quantity ->
-    [one] open in transcripts: { $count } segment
-   *[other] open in transcripts: { $count } segments
+    [one] open in memories: { $count } segment
+   *[other] open in memories: { $count } segments
 }
 
 journal.window.map.entry.visit.margin.inside.place = your device placed you within { $margin_meters } m, and all of that is inside { $place }.
@@ -5480,10 +5480,10 @@ journal.window.settings.removal.history.action.backup.erase = { $presentation ->
         [none-erasing] removed from your backups, erasing what was in the way
         [none-except] removed from your backups, except notes in facets no longer in your journal
         [none-both] removed from your backups, erasing what was in the way, except notes in facets no longer in your journal
-        [transcripts-plain] removed from your backups in transcripts
-        [transcripts-erasing] removed from your backups in transcripts, erasing what was in the way
-        [transcripts-except] removed from your backups in transcripts, except notes in facets no longer in your journal
-        [transcripts-both] removed from your backups in transcripts, erasing what was in the way, except notes in facets no longer in your journal
+        [transcripts-plain] removed from your backups in the memories view
+        [transcripts-erasing] removed from your backups in the memories view, erasing what was in the way
+        [transcripts-except] removed from your backups in the memories view, except notes in facets no longer in your journal
+        [transcripts-both] removed from your backups in the memories view, erasing what was in the way, except notes in facets no longer in your journal
         [body-plain] removed from your backups in body
         [body-erasing] removed from your backups in body, erasing what was in the way
         [body-except] removed from your backups in body, except notes in facets no longer in your journal
@@ -5531,10 +5531,10 @@ journal.window.settings.removal.history.action.backup.erase.partly = { $presenta
         [none-erasing] removed from your backups, except some older ones that still hold it, erasing what was in the way
         [none-except] removed from your backups, except some older ones that still hold it, except notes in facets no longer in your journal
         [none-both] removed from your backups, except some older ones that still hold it, erasing what was in the way, except notes in facets no longer in your journal
-        [transcripts-plain] removed from your backups, except some older ones that still hold it in transcripts
-        [transcripts-erasing] removed from your backups, except some older ones that still hold it in transcripts, erasing what was in the way
-        [transcripts-except] removed from your backups, except some older ones that still hold it in transcripts, except notes in facets no longer in your journal
-        [transcripts-both] removed from your backups, except some older ones that still hold it in transcripts, erasing what was in the way, except notes in facets no longer in your journal
+        [transcripts-plain] removed from your backups, except some older ones that still hold it in the memories view
+        [transcripts-erasing] removed from your backups, except some older ones that still hold it in the memories view, erasing what was in the way
+        [transcripts-except] removed from your backups, except some older ones that still hold it in the memories view, except notes in facets no longer in your journal
+        [transcripts-both] removed from your backups, except some older ones that still hold it in the memories view, erasing what was in the way, except notes in facets no longer in your journal
         [body-plain] removed from your backups, except some older ones that still hold it in body
         [body-erasing] removed from your backups, except some older ones that still hold it in body, erasing what was in the way
         [body-except] removed from your backups, except some older ones that still hold it in body, except notes in facets no longer in your journal
@@ -5582,10 +5582,10 @@ journal.window.settings.removal.history.action.backup.erase.shared = { $presenta
         [none-erasing] removed from your backups, erasing what was in the way · a part identical to something you kept stays, as part of what you kept
         [none-except] removed from your backups, except notes in facets no longer in your journal · a part identical to something you kept stays, as part of what you kept
         [none-both] removed from your backups, erasing what was in the way, except notes in facets no longer in your journal · a part identical to something you kept stays, as part of what you kept
-        [transcripts-plain] removed from your backups in transcripts · a part identical to something you kept stays, as part of what you kept
-        [transcripts-erasing] removed from your backups in transcripts, erasing what was in the way · a part identical to something you kept stays, as part of what you kept
-        [transcripts-except] removed from your backups in transcripts, except notes in facets no longer in your journal · a part identical to something you kept stays, as part of what you kept
-        [transcripts-both] removed from your backups in transcripts, erasing what was in the way, except notes in facets no longer in your journal · a part identical to something you kept stays, as part of what you kept
+        [transcripts-plain] removed from your backups in the memories view · a part identical to something you kept stays, as part of what you kept
+        [transcripts-erasing] removed from your backups in the memories view, erasing what was in the way · a part identical to something you kept stays, as part of what you kept
+        [transcripts-except] removed from your backups in the memories view, except notes in facets no longer in your journal · a part identical to something you kept stays, as part of what you kept
+        [transcripts-both] removed from your backups in the memories view, erasing what was in the way, except notes in facets no longer in your journal · a part identical to something you kept stays, as part of what you kept
         [body-plain] removed from your backups in body · a part identical to something you kept stays, as part of what you kept
         [body-erasing] removed from your backups in body, erasing what was in the way · a part identical to something you kept stays, as part of what you kept
         [body-except] removed from your backups in body, except notes in facets no longer in your journal · a part identical to something you kept stays, as part of what you kept
@@ -5633,10 +5633,10 @@ journal.window.settings.removal.history.action.backup.erase.stays = { $presentat
         [none-erasing] removed from your backups, but copies may stay in storage, erasing what was in the way
         [none-except] removed from your backups, but copies may stay in storage, except notes in facets no longer in your journal
         [none-both] removed from your backups, but copies may stay in storage, erasing what was in the way, except notes in facets no longer in your journal
-        [transcripts-plain] removed from your backups, but copies may stay in storage in transcripts
-        [transcripts-erasing] removed from your backups, but copies may stay in storage in transcripts, erasing what was in the way
-        [transcripts-except] removed from your backups, but copies may stay in storage in transcripts, except notes in facets no longer in your journal
-        [transcripts-both] removed from your backups, but copies may stay in storage in transcripts, erasing what was in the way, except notes in facets no longer in your journal
+        [transcripts-plain] removed from your backups, but copies may stay in storage in the memories view
+        [transcripts-erasing] removed from your backups, but copies may stay in storage in the memories view, erasing what was in the way
+        [transcripts-except] removed from your backups, but copies may stay in storage in the memories view, except notes in facets no longer in your journal
+        [transcripts-both] removed from your backups, but copies may stay in storage in the memories view, erasing what was in the way, except notes in facets no longer in your journal
         [body-plain] removed from your backups, but copies may stay in storage in body
         [body-erasing] removed from your backups, but copies may stay in storage in body, erasing what was in the way
         [body-except] removed from your backups, but copies may stay in storage in body, except notes in facets no longer in your journal
@@ -5684,10 +5684,10 @@ journal.window.settings.removal.history.action.backup.off = { $presentation ->
         [none-erasing] deleted when you turned off backup, erasing what was in the way
         [none-except] deleted when you turned off backup, except notes in facets no longer in your journal
         [none-both] deleted when you turned off backup, erasing what was in the way, except notes in facets no longer in your journal
-        [transcripts-plain] deleted when you turned off backup in transcripts
-        [transcripts-erasing] deleted when you turned off backup in transcripts, erasing what was in the way
-        [transcripts-except] deleted when you turned off backup in transcripts, except notes in facets no longer in your journal
-        [transcripts-both] deleted when you turned off backup in transcripts, erasing what was in the way, except notes in facets no longer in your journal
+        [transcripts-plain] deleted when you turned off backup in the memories view
+        [transcripts-erasing] deleted when you turned off backup in the memories view, erasing what was in the way
+        [transcripts-except] deleted when you turned off backup in the memories view, except notes in facets no longer in your journal
+        [transcripts-both] deleted when you turned off backup in the memories view, erasing what was in the way, except notes in facets no longer in your journal
         [body-plain] deleted when you turned off backup in body
         [body-erasing] deleted when you turned off backup in body, erasing what was in the way
         [body-except] deleted when you turned off backup in body, except notes in facets no longer in your journal
@@ -5735,10 +5735,10 @@ journal.window.settings.removal.history.action.facet.merge = { $presentation ->
         [none-erasing] merged into another facet, erasing what was in the way
         [none-except] merged into another facet, except notes in facets no longer in your journal
         [none-both] merged into another facet, erasing what was in the way, except notes in facets no longer in your journal
-        [transcripts-plain] merged into another facet in transcripts
-        [transcripts-erasing] merged into another facet in transcripts, erasing what was in the way
-        [transcripts-except] merged into another facet in transcripts, except notes in facets no longer in your journal
-        [transcripts-both] merged into another facet in transcripts, erasing what was in the way, except notes in facets no longer in your journal
+        [transcripts-plain] merged into another facet in the memories view
+        [transcripts-erasing] merged into another facet in the memories view, erasing what was in the way
+        [transcripts-except] merged into another facet in the memories view, except notes in facets no longer in your journal
+        [transcripts-both] merged into another facet in the memories view, erasing what was in the way, except notes in facets no longer in your journal
         [body-plain] merged into another facet in body
         [body-erasing] merged into another facet in body, erasing what was in the way
         [body-except] merged into another facet in body, except notes in facets no longer in your journal
@@ -5786,10 +5786,10 @@ journal.window.settings.removal.history.action.finish.stopped = { $presentation 
         [none-erasing] finished deleting, erasing what was in the way
         [none-except] finished deleting, except notes in facets no longer in your journal
         [none-both] finished deleting, erasing what was in the way, except notes in facets no longer in your journal
-        [transcripts-plain] finished deleting in transcripts
-        [transcripts-erasing] finished deleting in transcripts, erasing what was in the way
-        [transcripts-except] finished deleting in transcripts, except notes in facets no longer in your journal
-        [transcripts-both] finished deleting in transcripts, erasing what was in the way, except notes in facets no longer in your journal
+        [transcripts-plain] finished deleting in the memories view
+        [transcripts-erasing] finished deleting in the memories view, erasing what was in the way
+        [transcripts-except] finished deleting in the memories view, except notes in facets no longer in your journal
+        [transcripts-both] finished deleting in the memories view, erasing what was in the way, except notes in facets no longer in your journal
         [body-plain] finished deleting in body
         [body-erasing] finished deleting in body, erasing what was in the way
         [body-except] finished deleting in body, except notes in facets no longer in your journal
@@ -5837,10 +5837,10 @@ journal.window.settings.removal.history.action.originals.release = { $presentati
         [none-erasing] removed after you approved it, erasing what was in the way
         [none-except] removed after you approved it, except notes in facets no longer in your journal
         [none-both] removed after you approved it, erasing what was in the way, except notes in facets no longer in your journal
-        [transcripts-plain] removed after you approved it in transcripts
-        [transcripts-erasing] removed after you approved it in transcripts, erasing what was in the way
-        [transcripts-except] removed after you approved it in transcripts, except notes in facets no longer in your journal
-        [transcripts-both] removed after you approved it in transcripts, erasing what was in the way, except notes in facets no longer in your journal
+        [transcripts-plain] removed after you approved it in the memories view
+        [transcripts-erasing] removed after you approved it in the memories view, erasing what was in the way
+        [transcripts-except] removed after you approved it in the memories view, except notes in facets no longer in your journal
+        [transcripts-both] removed after you approved it in the memories view, erasing what was in the way, except notes in facets no longer in your journal
         [body-plain] removed after you approved it in body
         [body-erasing] removed after you approved it in body, erasing what was in the way
         [body-except] removed after you approved it in body, except notes in facets no longer in your journal
@@ -5888,10 +5888,10 @@ journal.window.settings.removal.history.action.other = { $presentation ->
         [none-erasing] removed, erasing what was in the way
         [none-except] removed, except notes in facets no longer in your journal
         [none-both] removed, erasing what was in the way, except notes in facets no longer in your journal
-        [transcripts-plain] removed in transcripts
-        [transcripts-erasing] removed in transcripts, erasing what was in the way
-        [transcripts-except] removed in transcripts, except notes in facets no longer in your journal
-        [transcripts-both] removed in transcripts, erasing what was in the way, except notes in facets no longer in your journal
+        [transcripts-plain] removed in the memories view
+        [transcripts-erasing] removed in the memories view, erasing what was in the way
+        [transcripts-except] removed in the memories view, except notes in facets no longer in your journal
+        [transcripts-both] removed in the memories view, erasing what was in the way, except notes in facets no longer in your journal
         [body-plain] removed in body
         [body-erasing] removed in body, erasing what was in the way
         [body-except] removed in body, except notes in facets no longer in your journal
@@ -5939,10 +5939,10 @@ journal.window.settings.removal.history.action.segment.delete = { $presentation 
         [none-erasing] deleted, erasing what was in the way
         [none-except] deleted, except notes in facets no longer in your journal
         [none-both] deleted, erasing what was in the way, except notes in facets no longer in your journal
-        [transcripts-plain] deleted in transcripts
-        [transcripts-erasing] deleted in transcripts, erasing what was in the way
-        [transcripts-except] deleted in transcripts, except notes in facets no longer in your journal
-        [transcripts-both] deleted in transcripts, erasing what was in the way, except notes in facets no longer in your journal
+        [transcripts-plain] deleted in the memories view
+        [transcripts-erasing] deleted in the memories view, erasing what was in the way
+        [transcripts-except] deleted in the memories view, except notes in facets no longer in your journal
+        [transcripts-both] deleted in the memories view, erasing what was in the way, except notes in facets no longer in your journal
         [body-plain] deleted in body
         [body-erasing] deleted in body, erasing what was in the way
         [body-except] deleted in body, except notes in facets no longer in your journal
@@ -5990,10 +5990,10 @@ journal.window.settings.removal.history.action.speakers.wipe = { $presentation -
         [none-erasing] cleared, erasing what was in the way
         [none-except] cleared, except notes in facets no longer in your journal
         [none-both] cleared, erasing what was in the way, except notes in facets no longer in your journal
-        [transcripts-plain] cleared in transcripts
-        [transcripts-erasing] cleared in transcripts, erasing what was in the way
-        [transcripts-except] cleared in transcripts, except notes in facets no longer in your journal
-        [transcripts-both] cleared in transcripts, erasing what was in the way, except notes in facets no longer in your journal
+        [transcripts-plain] cleared in the memories view
+        [transcripts-erasing] cleared in the memories view, erasing what was in the way
+        [transcripts-except] cleared in the memories view, except notes in facets no longer in your journal
+        [transcripts-both] cleared in the memories view, erasing what was in the way, except notes in facets no longer in your journal
         [body-plain] cleared in body
         [body-erasing] cleared in body, erasing what was in the way
         [body-except] cleared in body, except notes in facets no longer in your journal
@@ -6041,10 +6041,10 @@ journal.window.settings.removal.history.action.voice.only.release = { $presentat
         [none-erasing] removed because "leave out other voices" was on, erasing what was in the way
         [none-except] removed because "leave out other voices" was on, except notes in facets no longer in your journal
         [none-both] removed because "leave out other voices" was on, erasing what was in the way, except notes in facets no longer in your journal
-        [transcripts-plain] removed because "leave out other voices" was on in transcripts
-        [transcripts-erasing] removed because "leave out other voices" was on in transcripts, erasing what was in the way
-        [transcripts-except] removed because "leave out other voices" was on in transcripts, except notes in facets no longer in your journal
-        [transcripts-both] removed because "leave out other voices" was on in transcripts, erasing what was in the way, except notes in facets no longer in your journal
+        [transcripts-plain] removed because "leave out other voices" was on in the memories view
+        [transcripts-erasing] removed because "leave out other voices" was on in the memories view, erasing what was in the way
+        [transcripts-except] removed because "leave out other voices" was on in the memories view, except notes in facets no longer in your journal
+        [transcripts-both] removed because "leave out other voices" was on in the memories view, erasing what was in the way, except notes in facets no longer in your journal
         [body-plain] removed because "leave out other voices" was on in body
         [body-erasing] removed because "leave out other voices" was on in body, erasing what was in the way
         [body-except] removed because "leave out other voices" was on in body, except notes in facets no longer in your journal
@@ -6092,10 +6092,10 @@ journal.window.settings.removal.history.event.erased = { $presentation ->
         [none-erasing] erased, erasing what was in the way
         [none-except] erased, except notes in facets no longer in your journal
         [none-both] erased, erasing what was in the way, except notes in facets no longer in your journal
-        [transcripts-plain] erased in transcripts
-        [transcripts-erasing] erased in transcripts, erasing what was in the way
-        [transcripts-except] erased in transcripts, except notes in facets no longer in your journal
-        [transcripts-both] erased in transcripts, erasing what was in the way, except notes in facets no longer in your journal
+        [transcripts-plain] erased in the memories view
+        [transcripts-erasing] erased in the memories view, erasing what was in the way
+        [transcripts-except] erased in the memories view, except notes in facets no longer in your journal
+        [transcripts-both] erased in the memories view, erasing what was in the way, except notes in facets no longer in your journal
         [body-plain] erased in body
         [body-erasing] erased in body, erasing what was in the way
         [body-except] erased in body, except notes in facets no longer in your journal
@@ -6143,10 +6143,10 @@ journal.window.settings.removal.history.event.erased.on.date = { $presentation -
         [none-erasing] erased on its date, erasing what was in the way
         [none-except] erased on its date, except notes in facets no longer in your journal
         [none-both] erased on its date, erasing what was in the way, except notes in facets no longer in your journal
-        [transcripts-plain] erased on its date in transcripts
-        [transcripts-erasing] erased on its date in transcripts, erasing what was in the way
-        [transcripts-except] erased on its date in transcripts, except notes in facets no longer in your journal
-        [transcripts-both] erased on its date in transcripts, erasing what was in the way, except notes in facets no longer in your journal
+        [transcripts-plain] erased on its date in the memories view
+        [transcripts-erasing] erased on its date in the memories view, erasing what was in the way
+        [transcripts-except] erased on its date in the memories view, except notes in facets no longer in your journal
+        [transcripts-both] erased on its date in the memories view, erasing what was in the way, except notes in facets no longer in your journal
         [body-plain] erased on its date in body
         [body-erasing] erased on its date in body, erasing what was in the way
         [body-except] erased on its date in body, except notes in facets no longer in your journal
@@ -6194,10 +6194,10 @@ journal.window.settings.removal.history.event.recovered = { $presentation ->
         [none-erasing] recovered, erasing what was in the way
         [none-except] recovered, except notes in facets no longer in your journal
         [none-both] recovered, erasing what was in the way, except notes in facets no longer in your journal
-        [transcripts-plain] recovered in transcripts
-        [transcripts-erasing] recovered in transcripts, erasing what was in the way
-        [transcripts-except] recovered in transcripts, except notes in facets no longer in your journal
-        [transcripts-both] recovered in transcripts, erasing what was in the way, except notes in facets no longer in your journal
+        [transcripts-plain] recovered in the memories view
+        [transcripts-erasing] recovered in the memories view, erasing what was in the way
+        [transcripts-except] recovered in the memories view, except notes in facets no longer in your journal
+        [transcripts-both] recovered in the memories view, erasing what was in the way, except notes in facets no longer in your journal
         [body-plain] recovered in body
         [body-erasing] recovered in body, erasing what was in the way
         [body-except] recovered in body, except notes in facets no longer in your journal
@@ -6245,10 +6245,10 @@ journal.window.settings.removal.history.event.trashed = { $presentation ->
         [none-erasing] moved to the trash, erasing what was in the way
         [none-except] moved to the trash, except notes in facets no longer in your journal
         [none-both] moved to the trash, erasing what was in the way, except notes in facets no longer in your journal
-        [transcripts-plain] moved to the trash in transcripts
-        [transcripts-erasing] moved to the trash in transcripts, erasing what was in the way
-        [transcripts-except] moved to the trash in transcripts, except notes in facets no longer in your journal
-        [transcripts-both] moved to the trash in transcripts, erasing what was in the way, except notes in facets no longer in your journal
+        [transcripts-plain] moved to the trash in the memories view
+        [transcripts-erasing] moved to the trash in the memories view, erasing what was in the way
+        [transcripts-except] moved to the trash in the memories view, except notes in facets no longer in your journal
+        [transcripts-both] moved to the trash in the memories view, erasing what was in the way, except notes in facets no longer in your journal
         [body-plain] moved to the trash in body
         [body-erasing] moved to the trash in body, erasing what was in the way
         [body-except] moved to the trash in body, except notes in facets no longer in your journal
@@ -10495,7 +10495,7 @@ journal.window.facets.activities.copy.empty.facet.show.all = show all facets
 
 journal.window.facets.activities.copy.empty.today.heading = nothing yet today
 
-journal.window.facets.activities.copy.evidence.open = open in transcripts ›
+journal.window.facets.activities.copy.evidence.open = open in memories ›
 
 journal.window.facets.activities.copy.evidence.open.narrow = open ›
 
@@ -12524,7 +12524,7 @@ journal.window.map.leaflet.zoom.out = Zoom out
 
 journal.window.map.link.label.next.month = next month
 
-journal.window.map.link.label.open.in.transcripts = open in transcripts
+journal.window.map.link.label.open.in.transcripts = open in memories
 
 journal.window.map.link.label.open.the.day = open the day
 
@@ -12684,7 +12684,7 @@ journal.window.map.visible.text.a.night.counts = a night counts when a visit or 
 
 journal.window.map.visible.text.a.place.is.a.spot.your = a place is a spot your phone reported a visit at, or stayed at, on two different dates, close enough to be one spot. approximate location never makes a place.
 
-journal.window.map.visible.text.a.place.lasts.as.long.as = a place lasts as long as a segment it came from does. delete those segments in transcripts and the place, and its name, go too.
+journal.window.map.visible.text.a.place.lasts.as.long.as = a place lasts as long as a segment it came from does. delete those segments in the memories view, and the place and its name go too.
 
 journal.window.map.visible.text.a.place.starts.from.visits.or = a place starts from visits or stays on two or more dates, all within 50 m of each other and more than 100 m from any other place. later ones within 50 m of it join it. a stay or visit with a margin of error over 50 m never makes or joins one.
 
@@ -12704,7 +12704,7 @@ journal.window.map.visible.text.days.with.a.stop = days with a stop
 
 journal.window.map.visible.text.each.area.is.about.km.across = each area is about 1 km across and holds the stops in it: the visits your phone reported, and any stays your journal worked out.
 
-journal.window.map.visible.text.every.record.above.opens.in.transcripts = every record above opens in transcripts, where you delete its segments the same way as any other. a deleted segment leaves this view and search.
+journal.window.map.visible.text.every.record.above.opens.in.transcripts = every record above opens in the memories view, where you delete its segments the same way as any other. a deleted segment leaves the map view and search.
 
 journal.window.map.visible.text.filled.bars.are.visits.your.phone = filled bars are visits your phone reported; outlined bars are stays your journal worked out. every reading is on each day's page.
 
@@ -12764,7 +12764,7 @@ journal.window.map.visible.text.there.s.no.street.map.a = there's no street map.
 
 journal.window.map.visible.text.there.s.no.street.map.the = there's no street map. the names are the ones that came with your journal or that you downloaded, and no map service is asked for anything.
 
-journal.window.map.visible.text.to.remove.a.visit.or.stay = to remove a visit or stay, open its day and delete its entries in transcripts. a place lasts as long as a visit or stay at it does.
+journal.window.map.visible.text.to.remove.a.visit.or.stay = to remove a visit or stay, open its day and delete its entries in the memories view. a place lasts as long as a visit or stay at it does.
 
 journal.window.map.visible.text.what.you.call.a.place.a = what you call a place, a name or home or work, is used in search and by your journal's own thinking, and an agent that may see transcripts across your whole journal can read it.
 
@@ -12826,7 +12826,7 @@ journal.window.map.window.explanation.margin.of.error.over.m.or = margin of erro
 
 journal.window.map.window.explanation.no.named.town.nearby = no named town nearby
 
-journal.window.map.window.explanation.open.it.in.transcripts.to.see = open it in transcripts to see or delete it
+journal.window.map.window.explanation.open.it.in.transcripts.to.see = open it in the memories view to see or delete it
 
 journal.window.map.window.explanation.the.area.with.the.most.days = the area with the most days
 
@@ -25089,7 +25089,7 @@ journal.window.home.status.device.awaiting = { $device } · nothing added yet
 
 journal.window.home.status.device.turned.away = { $device } · uploads turned away
 
-journal.window.home.status.transcripts.today = see today's transcripts
+journal.window.home.status.transcripts.today = see today in memories
 
 journal.window.home.status.service.stopped = { $service } stopped and didn't restart on its own.
 
@@ -25137,7 +25137,7 @@ journal.window.health.backlog.media.error = couldn't check waiting media right n
 
 journal.window.health.importer.open.import = open import
 
-journal.window.health.work.hold.open.transcripts = open in transcripts
+journal.window.health.work.hold.open.transcripts = open in memories
 
 journal.window.health.work.hold.see.what.went.wrong = see what went wrong →
 
@@ -25973,7 +25973,7 @@ journal.window.facets.experiences.action.open.in.activities = open in activities
 
 journal.window.facets.experiences.action.open.photo = open photo
 
-journal.window.facets.experiences.action.open.transcripts = open in transcripts
+journal.window.facets.experiences.action.open.transcripts = open in memories
 
 journal.window.facets.experiences.action.remove = remove
 
@@ -27382,7 +27382,7 @@ journal.window.sources.email.steady.boundary1 = deleting an email in Gmail that'
 
 journal.window.sources.email.steady.boundary2 = messages you delete inside your journal go to journal trash and do not come back on a later sync.
 
-journal.window.sources.email.steady.boundary3 = to move an email to trash, open it in transcripts and delete it.
+journal.window.sources.email.steady.boundary3 = to move an email to trash, open it in the memories view and delete it.
 
 journal.window.sources.email.steady.action.change = change what comes in
 
@@ -28018,7 +28018,7 @@ journal.window.sources.photos.widen.confirm = { $quantity ->
 
 journal.window.sources.photos.picker.heading = photos in your journal
 
-journal.window.sources.photos.picker.intro = select one or more photos to move them to your journal's trash. you can also delete any photo from its day in transcripts.
+journal.window.sources.photos.picker.intro = select one or more photos to move them to your journal's trash. you can also delete any photo from its day in the memories view.
 
 journal.window.sources.photos.picker.month.label = month
 
@@ -29631,7 +29631,7 @@ journal.window.items.loading.detail = loading item…
 
 journal.window.items.show.more = show more ({ $remaining } left)
 
-journal.window.items.reader.open.day = open in transcripts
+journal.window.items.reader.open.day = open in memories
 
 journal.window.items.reader.jump.to = jump to
 
@@ -29643,7 +29643,7 @@ journal.window.items.reader.screen.text = text in this screenshot
 
 journal.window.items.reader.no.description = no description saved for this image yet.
 
-journal.window.items.reader.truncated = this item is large, so only the first part is shown here. open it in transcripts to see the rest.
+journal.window.items.reader.truncated = this item is large, so only the first part is shown here. open it in the memories view to see the rest.
 
 journal.window.items.reader.merged.fallback = multiple items from this entry couldn't be split apart, so they're shown together here.
 
@@ -31567,7 +31567,7 @@ journal.window.health.speech.packs.explanation.metered = automatic downloads pau
 
 journal.window.health.speech.packs.explanation.manual = automatic speech pack downloads are off for this journal. install { $language } in transcription settings.
 
-journal.window.health.speech.packs.explanation.suppressed = { $language } was removed or cancelled for this journal. install it in transcription settings, or change the language of waiting recordings in transcripts.
+journal.window.health.speech.packs.explanation.suppressed = { $language } was removed or cancelled for this journal. install it in transcription settings, or change the language of waiting recordings in the memories view.
 
 journal.window.health.speech.packs.explanation.low.disk = needs about { $required } free on your journal's computer ({ $free } free right now). free up space there, then retry in transcription settings.
 
@@ -31592,7 +31592,7 @@ journal.window.health.speech.packs.waiting = { $count ->
    *[other] { $count } recordings waiting
 }
 
-journal.window.health.speech.packs.open.transcripts = view in transcripts
+journal.window.health.speech.packs.open.transcripts = view in memories
 
 journal.window.health.speech.packs.open.settings = open transcription settings
 
@@ -32136,7 +32136,7 @@ journal.window.sources.bluesky.widen.intro = widening the range or turning on a 
 journal.window.sources.bluesky.widen.save = save changes
 journal.window.sources.bluesky.widen.cancel = keep current choice
 journal.window.sources.bluesky.footer.edits = edits to a post or article already in your journal update it here. items deleted or undone on Bluesky or your account host stay in your journal once brought in.
-journal.window.sources.bluesky.footer.trash = to delete a post, article or action from your journal, open it on its day in transcripts and move it to the trash. deleted items won't come back on a later sync.
+journal.window.sources.bluesky.footer.trash = to delete a post, article or action from your journal, open it on its day in the memories view and move it to the trash. deleted items won't come back on a later sync.
 journal.window.sources.bluesky.disc.title = disconnect { $account }?
 journal.window.sources.bluesky.disc.safe.one = everything already brought in from { $account } stays in your journal.
 journal.window.sources.bluesky.disc.safe.many = everything already brought in from { $account } stays in your journal, and your other connected accounts aren't affected.

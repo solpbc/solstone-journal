@@ -2952,7 +2952,7 @@
       shown.forEach(seg => {
         const key = seg.key || '';
         const stream = seg.stream || null;
-        const href = stream ? `/app/transcripts/${state.day}?stream=${encodeURIComponent(stream)}#${encodeURIComponent(key)}` : `/app/transcripts/${state.day}#${encodeURIComponent(key)}`;
+        const href = stream ? `/app/memories/${state.day}?stream=${encodeURIComponent(stream)}#${encodeURIComponent(key)}` : `/app/memories/${state.day}#${encodeURIComponent(key)}`;
         let parts = [];
         if (seg.start) parts.push(formatClock(seg.start));
         if (seg.seconds != null) {

@@ -1201,7 +1201,7 @@
           ['count', window.JournalI18n.cardinalQuantity(waitingCount)],
         ]);
         row.appendChild(waitP);
-        links.push({ href: '/app/transcripts/', id: 'journal.window.health.speech.packs.open.transcripts', role: 'open-transcripts' });
+        links.push({ href: '/app/memories/', id: 'journal.window.health.speech.packs.open.transcripts', role: 'open-transcripts' });
       }
 
       if (links.length > 0) {
@@ -2437,7 +2437,7 @@
 
   function integritySegmentHref(day, stream, segment) {
     if (typeof day !== 'string' || !/^\d{8}$/.test(day)) return null;
-    const base = `/app/transcripts/${encodeURIComponent(day)}`;
+    const base = `/app/memories/${encodeURIComponent(day)}`;
     if (typeof stream === 'string' && stream && typeof segment === 'string' && segment) {
       return `${base}?stream=${encodeURIComponent(stream)}#${encodeURIComponent(segment)}`;
     }

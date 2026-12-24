@@ -33,8 +33,9 @@ chrome reads:
 `GET /api/shell` is the per-request part: `app_names` (the apps this router
 serves, in order, so the agents app appears only where its routes are
 mounted), `version`, `clock`, `pinned` (the resolved `convey.pinned_views` list
-from `config/journal.json`, defaulting to `transcripts`, `entities`,
-`activities`, and `curation`), and `pin_offers_seen` (`convey.pin_offers_seen`).
+from `config/journal.json`, defaulting to `memories`, `entities`,
+`activities`, and `curation`; see `pinned.rs` for how a list saved before
+Memories took the place of Transcripts reads), and `pin_offers_seen` (`convey.pin_offers_seen`).
 The desktop side rail groups `home` (displayed as `today`; `/app/today` and `/app/today/` redirect permanently to `/app/home/`) and pinned `keeps` views under `your
 journal`, pinned `shape` views and `more` under `shaping`, and pinned `runs`
 views plus the fixed management rail (`sources`, `import`, `agents` when agent

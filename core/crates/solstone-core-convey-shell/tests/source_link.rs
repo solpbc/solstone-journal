@@ -941,7 +941,7 @@ async fn a_body_window_never_answers_an_activity_source_link() {
             location.as_deref(),
             Some(
                 format!(
-                    "/app/transcripts/20260901?stream={}#100000_300",
+                    "/app/memories/20260901?stream={}#100000_300",
                     twins.capture_stream
                 )
                 .as_str()

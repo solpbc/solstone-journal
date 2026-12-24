@@ -11,7 +11,7 @@ dashboard (`i18n/catalog/`), all `APP_REGISTRY` views, `agents`, and `/init`.
 (b) Stages a throwaway en-XA copy of `i18n/generated/window/` (classic `api.js`
     strictly ASCII + raw-deflate `en-US.ftl.deflate` + `en-US.ftl`).
 (c) Runs `core/crates/solstone-core-convey-shell/tests/pseudo_locale_web_dom.mjs`
-    via Node across shell chrome, copy tables, all 27 `APP_REGISTRY` views,
+    via Node across shell chrome, copy tables, all 26 `APP_REGISTRY` views,
     `agents`, `/init`, non-default Fluent select branches, and dynamic JS state
     probes (failing on `unhandledRejection`).
 (d) Unless `--skip-rust`, builds and runs the dev/test-only release-guarded
@@ -43,7 +43,7 @@ import pseudo_locale_cli_win as shared  # noqa: E402
 ROOT = SCRIPT_DIR.parent
 
 MIN_CATALOG_COUNT = 13500
-MIN_VIEWS_COVERED = 29  # 27 APP_REGISTRY + agents + init
+MIN_VIEWS_COVERED = 28  # 26 APP_REGISTRY + agents + init
 MIN_DOM_ENTRIES = 400
 MIN_DOM_SCENARIOS = 40
 
@@ -612,7 +612,7 @@ def run_check(args: argparse.Namespace) -> int:
             ROOT, stage_dir
         )
 
-        # (c) Run Node DOM sweep over shell, copy tables, all 27 registry views + agents + /init.
+        # (c) Run Node DOM sweep over shell, copy tables, all 26 registry views + agents + /init.
         dom_report_path = stage_dir / "dom-report.json"
         dom_script = ROOT / "core/crates/solstone-core-convey-shell/tests/pseudo_locale_web_dom.mjs"
         dom_proc = subprocess.run(

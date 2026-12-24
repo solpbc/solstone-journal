@@ -727,7 +727,7 @@ mod tests {
             ),
             (
                 "transcripts day page",
-                "/app/transcripts/20260101".into(),
+                "/app/memories/20260101".into(),
                 StatusCode::OK,
                 "no-cache",
             ),
@@ -937,8 +937,8 @@ mod tests {
         for path in [
             "/",
             "/app/home/",
-            "/app/transcripts/20260101",
-            "/app/transcripts/workspace",
+            "/app/memories/20260101",
+            "/app/memories/workspace",
             "/app/health/workspace",
             "/static/app.js",
         ] {
@@ -970,6 +970,20 @@ mod tests {
             assert_eq!(status, StatusCode::OK, "{path}");
             assert!(!body.is_empty(), "{path}");
         }
+    }
+
+    // A page open since before Memories took this address asks for the old
+    // view's markup. It knows another build by the hash in a script's address.
+    #[tokio::test]
+    async fn the_old_transcripts_markup_address_answers_with_this_builds_memories() {
+        let journal = established_journal();
+        let app = crate::router(journal.path().to_owned());
+        let (status, _, old) = fetch(&app, "/app/transcripts/workspace", None).await;
+        assert_eq!(status, StatusCode::OK);
+        let (_, _, memories) = fetch(&app, "/app/memories/workspace", None).await;
+        assert!(old == memories);
+        let script = hashed("/app/transcripts/static/transcripts.js");
+        assert!(String::from_utf8_lossy(&old).contains(script));
     }
 
     // A caller the gates turn away gets the gates' answer, not a verdict on the hash.

@@ -500,7 +500,7 @@ fn resolve_segment(
                 Some(st) => st,
             };
             let location = format!(
-                "/app/transcripts/{}?stream={}#{}",
+                "/app/memories/{}?stream={}#{}",
                 encode_path_component(day),
                 encode_path_component(stream_param),
                 encode_path_component(segment_key)
@@ -639,7 +639,7 @@ fn resolve_activity(
         let seg = matching_day_segs[0];
         let stream_param = if seg.direct { "_default" } else { &seg.stream };
         let location = format!(
-            "/app/transcripts/{}?stream={}#{}",
+            "/app/memories/{}?stream={}#{}",
             encode_path_component(day),
             encode_path_component(stream_param),
             encode_path_component(&seg.key)

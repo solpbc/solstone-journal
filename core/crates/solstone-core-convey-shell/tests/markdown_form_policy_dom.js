@@ -33,7 +33,7 @@ function harness() {
   const sanitized = [];
   const hooks = {};
   const window = {
-    location: { href: 'http://localhost:5015/app/transcripts/', origin: 'http://localhost:5015', protocol: 'http:' },
+    location: { href: 'http://localhost:5015/app/memories/', origin: 'http://localhost:5015', protocol: 'http:' },
     ConveyIcons: { svg() { return ''; } },
     convey: {},
   };

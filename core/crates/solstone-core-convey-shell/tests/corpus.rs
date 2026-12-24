@@ -680,6 +680,23 @@ fn strip_permanent_memories_addition_from_actual(actual: &mut Value) {
     apps.retain(|app| app["name"] != "memories");
 }
 
+/// Permanent documented divergence, introduced 2026-12-24, with no expiry
+/// condition: `memories` took the place of `transcripts`, which the frozen
+/// corpus still lists. This removes exactly that element.
+fn apply_permanent_transcripts_removal_divergence(expected: &mut Value) {
+    let apps = expected["apps"]
+        .as_array_mut()
+        .expect("corpus apps are an array");
+    assert_eq!(
+        apps.iter()
+            .filter(|app| app["name"] == "transcripts")
+            .count(),
+        1,
+        "the corpus contains exactly one transcripts app"
+    );
+    apps.retain(|app| app["name"] != "transcripts");
+}
+
 /// Permanent documented divergence, introduced 2026-11-25, with no expiry
 /// condition: `experiences` is served with the shell and is not in the frozen
 /// corpus. As with `year`, this is keyed to that one name and removes
@@ -1261,6 +1278,7 @@ async fn corpus_gate_and_converted_surface_match_all_non_deferred_cases() {
                     strip_permanent_sources_addition_from_actual(&mut actual);
                     strip_permanent_year_addition_from_actual(&mut actual);
                     strip_permanent_memories_addition_from_actual(&mut actual);
+                    apply_permanent_transcripts_removal_divergence(&mut expected);
                     strip_permanent_experiences_addition_from_actual(&mut actual);
                     strip_permanent_export_addition_from_actual(&mut actual);
                     strip_permanent_items_addition_from_actual(&mut actual);
@@ -1419,7 +1437,7 @@ async fn registry_contract_is_stable() {
     assert!(shell.get("chat_bar").is_none());
     // `/api/shell` names the served apps; their definitions ship with the code.
     let names = shell["app_names"].as_array().expect("app names");
-    assert_eq!(names.len(), 25);
+    assert_eq!(names.len(), 24);
     let apps = solstone_core_convey_shell::registry::shell_payload().apps;
     assert_eq!(
         names

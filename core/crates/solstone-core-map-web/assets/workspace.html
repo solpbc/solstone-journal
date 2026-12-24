@@ -1616,7 +1616,7 @@ button.map-month-row:hover { background: var(--cream); }
       const matches = asArray(entry.segments).some((segment) => {
         if (segment.segment !== key) return false;
         const link = new URL(segment.url, window.location.origin);
-        return link.origin === window.location.origin && link.pathname === `/app/transcripts/${day}` &&
+        return link.origin === window.location.origin && link.pathname === `/app/memories/${day}` &&
           link.searchParams.get("stream") === stream && link.hash === `#${key}`;
       });
       if (matches) found.push(index);

@@ -190,7 +190,7 @@ function seededSearch() {
 }
 
 function metaSpans(env, hit) {
-  const card = env.window.renderHit({ text: 'synthetic text', ts: 1775199600000, ...hit }, '/app/transcripts/20260403');
+  const card = env.window.renderHit({ text: 'synthetic text', ts: 1775199600000, ...hit }, '/app/memories/20260403');
   return card.querySelector('.search-meta').querySelectorAll('span');
 }
 
@@ -226,10 +226,10 @@ test('a filed note replaces file-derived metadata and keeps the matched entry ac
     agent_label: 'FILE-LABEL', segment: '090000_300', time: '09:00:00',
     text: 'filed text', ts: 1775199600000, entry_id: 21, idx: 0,
   };
-  const reading = env.window.renderHit(hit, '/app/transcripts/20260403');
+  const reading = env.window.renderHit(hit, '/app/memories/20260403');
   const baseline = metaSpans(env, hit).map((span) => span.textContent);
   const item = { kind: 'notes', source: 'imported' };
-  const note = env.window.renderHit({ ...hit, item }, '/app/transcripts/20260403');
+  const note = env.window.renderHit({ ...hit, item }, '/app/memories/20260403');
   const metadata = note.querySelector('.search-meta').querySelectorAll('span').map((span) => span.textContent);
   assert.ok(baseline.includes(hit.agent_label));
   // One time, however many the hit carries, and never the stored one.
@@ -270,29 +270,29 @@ test('screen-text continuation hits retain their segment citation and direct lin
       path: prefix + '20260403/ja1r/090000_300/talents/screen_text.md',
       stream: 'ja1r', segment: '090000_300', minute: '02:05', time: '09:02:05',
       text: 'a continuation chunk without its original heading',
-    }, '/app/transcripts/20260403');
+    }, '/app/memories/20260403');
     // The citation is the time the server names, on the page's clock.
     assert.strictEqual(card.querySelector('.search-citation').textContent, env.window.JournalFormat.segmentTimeOfDay('090205'));
     assert.ok(!card.querySelector('.search-meta').textContent.includes('09:02:05'));
     assert.ok(!card.textContent.includes('090000_300'));
     const links = card.querySelectorAll('a');
     assert.strictEqual(links.length, 1);
-    assert.strictEqual(links[0].href, '/app/transcripts/20260403?stream=ja1r#090000_300');
+    assert.strictEqual(links[0].href, '/app/memories/20260403?stream=ja1r#090000_300');
   }
   const ordinary = env.window.renderHit({
     path: '20260403/ja1r/090000_300/screen.jsonl', stream: 'ja1r', text: 'ordinary',
-  }, '/app/transcripts/20260403');
+  }, '/app/memories/20260403');
   assert.strictEqual(ordinary.querySelectorAll('.search-citation').length, 0);
-  assert.strictEqual(ordinary.querySelectorAll('a')[0].href, '/app/transcripts/20260403?stream=ja1r#090000_300');
+  assert.strictEqual(ordinary.querySelectorAll('a')[0].href, '/app/memories/20260403?stream=ja1r#090000_300');
 });
 
 test('an extracted email file opens its own occurrence inside the exchange', () => {
   const env = seededSearch();
-  const url = '/app/transcripts/20261118?stream=import.email&item=' + 'e'.repeat(64) + '#101600_0/transcript';
+  const url = '/app/memories/20261118?stream=import.email&item=' + 'e'.repeat(64) + '#101600_0/transcript';
   const card = env.window.renderHit({
     day: '20261118', stream: 'import.email', agent_label: 'document', text: 'Room seven', attachment_url: url,
     path: '20261118/import.email/101600_0/items/' + 'e'.repeat(64) + '/document_transcript.md',
-  }, '/app/transcripts/20261118');
+  }, '/app/memories/20261118');
   assert.ok(card.querySelectorAll('a').some(link => link.href === url));
 });
 
@@ -305,7 +305,7 @@ test('a message hit names its item, who wrote it and to whom, and opens the read
     path: '20261117/import.chatgpt/184400_300/conversation_transcript.jsonl', idx: 0, entry_id: 2,
     text: 'the <strong>shelves</strong> arrive', ts: null, conversation_item: conversation,
     message: { file: 'conversation_transcript.jsonl', turn_id: turn, sent_at: '2026-11-18T01:44:00Z', is_owner: true, role: 'user', offset: 10109 },
-  }, '/app/transcripts/20261117');
+  }, '/app/memories/20261117');
   const meta = card.querySelector('.search-meta').querySelectorAll('span').map((span) => span.textContent);
   assert.ok(meta.includes(env.window.JournalFormat.conversationItem(conversation)), meta.join(' | '));
   assert.ok(meta.includes(env.window.JournalFormat.time('2026-11-18T01:44:00Z')), meta.join(' | '));
@@ -315,7 +315,7 @@ test('a message hit names its item, who wrote it and to whom, and opens the read
   assert.strictEqual(links.length, 1);
   assert.strictEqual(links[0].textContent, env.window.JournalI18n.render('journal.window.search.entry.open'));
   const href = new URL(links[0].href, 'https://journal.example');
-  assert.strictEqual(href.pathname, '/app/transcripts/20261117');
+  assert.strictEqual(href.pathname, '/app/memories/20261117');
   assert.strictEqual(href.searchParams.get('stream'), 'import.chatgpt');
   assert.strictEqual(href.searchParams.get('turn'), turn);
   assert.strictEqual(href.searchParams.get('at'), '10109');
@@ -330,7 +330,7 @@ test('a clock-only message hit reads by date, names recipients, and promises no 
     day: '20261117', stream: 'import.text', path: '20261117/import.text/100200_300/conversation_transcript.jsonl', idx: 1, entry_id: 5,
     text: 'check the <strong>vent</strong>', ts: null, conversation_item: conversation, item: { kind: 'transcripts', source: 'imported' },
     message: { file: 'conversation_transcript.jsonl', turn_id: 't1', author: 'Mira Alder', to: ['Everyone'] },
-  }, '/app/transcripts/20261117');
+  }, '/app/memories/20261117');
   const meta = card.querySelector('.search-meta').querySelectorAll('span').map((span) => span.textContent);
   assert.ok(meta.includes(env.window.JournalFormat.filedDay('20261117')), meta.join(' | '));
   assert.ok(meta.includes(env.window.JournalI18n.render('journal.window.search.message.meta', [
@@ -347,7 +347,7 @@ test('a conversation the journal cannot place is labelled so and keeps the store
   const card = env.window.renderHit({
     day: '20261117', stream: 'import.text', path: '20261117/import.text/130400_300/conversation_transcript.jsonl', idx: 0, entry_id: 9,
     text: '**Mira Alder:** who has the <strong>cart</strong>', ts: null, conversation_item: conversation, item: { kind: 'transcripts', source: 'imported' },
-  }, '/app/transcripts/20261117');
+  }, '/app/memories/20261117');
   const meta = card.querySelector('.search-meta').querySelectorAll('span').map((span) => span.textContent);
   assert.ok(meta.includes(env.window.JournalFormat.conversationItem(conversation)), meta.join(' | '));
   assert.strictEqual(card.querySelectorAll('button').length, 1);
@@ -356,7 +356,7 @@ test('a conversation the journal cannot place is labelled so and keeps the store
 
 test('a spoken hit names its speaker, never stored Markdown or caption voice markup', () => {
   const env = seededSearch();
-  const card = (text) => env.window.renderHit({ day: '20261117', stream: 'import.text', path: '20261117/import.text/100000_300/conversation_transcript.jsonl', text }, '/app/transcripts/20261117');
+  const card = (text) => env.window.renderHit({ day: '20261117', stream: 'import.text', path: '20261117/import.text/100000_300/conversation_transcript.jsonl', text }, '/app/memories/20261117');
   // This harness's parser keeps no text nodes, so the speaker element and the
   // excerpt's remaining source are what it can see.
   for (const text of ['**Mira Alder:** The kiln <strong>shelves</strong> arrive', '&lt;v Mira Alder&gt;The kiln <strong>shelves</strong> arrive&lt;/v&gt;']) {
@@ -374,7 +374,7 @@ test('fallback assistant and unknown message roles localize while real author na
     day: '20261117', stream: 'import.claude', path: '20261117/import.claude/100000_300/conversation_transcript.jsonl',
     text: 'hello <strong>world</strong>', conversation_item: conversation,
     message: { file: 'conversation_transcript.jsonl', turn_id: 't1', author: 'Assistant', role: 'assistant', is_owner: false },
-  }, '/app/transcripts/20261117');
+  }, '/app/memories/20261117');
   const assistantMeta = assistantCard.querySelector('.search-meta').querySelectorAll('span').map((span) => span.textContent);
   assert.ok(assistantMeta.includes(env.window.JournalI18n.render('journal.window.search.message.assistant')), assistantMeta.join(' | '));
 
@@ -382,7 +382,7 @@ test('fallback assistant and unknown message roles localize while real author na
     day: '20261117', stream: 'import.claude', path: '20261117/import.claude/100000_300/conversation_transcript.jsonl',
     text: 'hello <strong>world</strong>', conversation_item: conversation,
     message: { file: 'conversation_transcript.jsonl', turn_id: 't2', author: 'Unknown', role: 'unknown' },
-  }, '/app/transcripts/20261117');
+  }, '/app/memories/20261117');
   const unknownMeta = unknownCard.querySelector('.search-meta').querySelectorAll('span').map((span) => span.textContent);
   assert.ok(unknownMeta.includes(env.window.JournalI18n.render('journal.window.search.message.unknown')), unknownMeta.join(' | '));
 
@@ -390,7 +390,7 @@ test('fallback assistant and unknown message roles localize while real author na
     day: '20261117', stream: 'import.text', path: '20261117/import.text/100000_300/conversation_transcript.jsonl',
     text: 'hello <strong>world</strong>', conversation_item: conversation,
     message: { file: 'conversation_transcript.jsonl', turn_id: 't3', author: 'Assistant' },
-  }, '/app/transcripts/20261117');
+  }, '/app/memories/20261117');
   const literalMeta = literalCard.querySelector('.search-meta').querySelectorAll('span').map((span) => span.textContent);
   assert.ok(literalMeta.includes('Assistant'), literalMeta.join(' | '));
 });
@@ -425,7 +425,7 @@ test('a selected email hit shows singular message · email, recipients with subj
       subject: 'Thursday meeting',
       offset: 27,
     },
-  }, '/app/transcripts/20261118');
+  }, '/app/memories/20261118');
   const meta = card.querySelector('.search-meta').querySelectorAll('span').map((span) => span.textContent);
   assert.ok(meta.includes(env.window.JournalFormat.conversationItem(conversation)), meta.join(' | '));
   assert.ok(meta.includes('message · email'), meta.join(' | '));
@@ -456,7 +456,7 @@ test('Bluesky and Atmosphere social hits show attribution, open transcripts dire
       published_at: '2026-12-09T14:00:00Z',
       uri: 'at://did:plc:pub/site.standard.document/abc',
     },
-  }, '/app/transcripts/20261209');
+  }, '/app/memories/20261209');
   assert.strictEqual(articleCard.getAttribute('data-social-kind'), 'article');
   assert.strictEqual(articleCard.querySelector('.search-social-badge').textContent, i18n.render('journal.window.transcripts.social.kind.article'));
   assert.strictEqual(articleCard.querySelector('.search-social-title').textContent, 'Local-first journals');
@@ -464,7 +464,7 @@ test('Bluesky and Atmosphere social hits show attribution, open transcripts dire
   assert.strictEqual(articleLinks.length, 2);
   assert.strictEqual(
     articleLinks[0].href,
-    '/app/transcripts/20261209?stream=import.bluesky.aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa#140000_0/transcript',
+    '/app/memories/20261209?stream=import.bluesky.aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa#140000_0/transcript',
   );
   assert.strictEqual(articleLinks[1].href, 'https://pub.example/local-first');
   assert.strictEqual(articleLinks[1].getAttribute('rel'), 'noopener noreferrer');
@@ -485,7 +485,7 @@ test('Bluesky and Atmosphere social hits show attribution, open transcripts dire
       published_at: '2026-12-10T15:00:00Z',
       uri: 'at://did:plc:alice/app.bsky.feed.repost/xyz',
     },
-  }, '/app/transcripts/20261210');
+  }, '/app/memories/20261210');
   const repostMeta = repostCard.querySelector('.search-meta').textContent;
   assert.ok(repostMeta.includes(i18n.render('journal.window.transcripts.social.reposted.by', [['account', '@alice.bsky.social']])));
   assert.ok(!repostMeta.includes('did:'), 'an account code never shows');
@@ -523,10 +523,10 @@ test('glow search hits render modality-appropriate meta, speaker prefix only on 
     modality: 'voice',
     time: '09:14:22',
     at_ms: 0,
-    glow_url: '/app/transcripts/20261212?stream=glow_dev_1#091422_38',
+    glow_url: '/app/memories/20261212?stream=glow_dev_1#091422_38',
     text: 'the <strong>porch</strong> light is on',
     record: null,
-  }, '/app/transcripts/20261212');
+  }, '/app/memories/20261212');
   assert.strictEqual(voiceCard.getAttribute('data-glow-modality'), 'voice');
   const voiceSpans = voiceCard.querySelector('.search-meta').querySelectorAll('span');
   const voiceMeta = voiceSpans.map((s) => s.textContent);
@@ -541,7 +541,7 @@ test('glow search hits render modality-appropriate meta, speaker prefix only on 
   assert.strictEqual(voiceSpeakers[0].textContent, i18n.render('journal.window.search.message.you') + ':');
   const voiceLinks = voiceCard.querySelectorAll('a');
   assert.strictEqual(voiceLinks.length, 1);
-  assert.strictEqual(voiceLinks[0].href, '/app/transcripts/20261212?stream=glow_dev_1#091422_38');
+  assert.strictEqual(voiceLinks[0].href, '/app/memories/20261212?stream=glow_dev_1#091422_38');
   assert.strictEqual(voiceLinks[0].textContent, i18n.render('journal.window.search.glow.open'));
   assert.strictEqual(voiceCard.querySelectorAll('button').length, 0);
   assert.strictEqual(voiceCard.querySelectorAll('.search-source').length, 0);
@@ -559,10 +559,10 @@ test('glow search hits render modality-appropriate meta, speaker prefix only on 
     modality: 'typed',
     time: '09:15:04',
     at_ms: 42000,
-    glow_url: '/app/transcripts/20261212?stream=glow_dev_2#091422_38',
+    glow_url: '/app/memories/20261212?stream=glow_dev_2#091422_38',
     text: '**note:** buy <strong>tea</strong>',
     record: null,
-  }, '/app/transcripts/20261212');
+  }, '/app/memories/20261212');
   assert.strictEqual(typedCard.getAttribute('data-glow-modality'), 'typed');
   const typedMeta = typedCard.querySelector('.search-meta').querySelectorAll('span').map((s) => s.textContent);
   assert.deepStrictEqual(typedMeta, [
@@ -590,10 +590,10 @@ test('glow search hits render modality-appropriate meta, speaker prefix only on 
       modality,
       time: '09:15:30',
       at_ms: 68000,
-      glow_url: '/app/transcripts/20261212?stream=glow_dev_2#091422_38',
+      glow_url: '/app/memories/20261212?stream=glow_dev_2#091422_38',
       text: '**scene:** <strong>cedar</strong> table',
       record: null,
-    }, '/app/transcripts/20261212');
+    }, '/app/memories/20261212');
     assert.strictEqual(frameCard.getAttribute('data-glow-modality'), modality);
     const frameMeta = frameCard.querySelector('.search-meta').querySelectorAll('span').map((s) => s.textContent);
     assert.ok(frameMeta.includes(i18n.render(key)), frameMeta.join(' | '));
@@ -608,7 +608,7 @@ test('glow search hits render modality-appropriate meta, speaker prefix only on 
     idx: 0,
     entry_id: 99,
     text: 'ordinary <strong>audio</strong> hit',
-  }, '/app/transcripts/20261212');
+  }, '/app/memories/20261212');
   assert.strictEqual(regularCard.querySelectorAll('button').length, 1);
   assert.strictEqual(regularCard.querySelectorAll('.search-source').length, 1);
 });
@@ -636,7 +636,7 @@ test('every DashboardImportItem emitted by kinds.rs renders cleanly in search wi
       entry_id: 7,
       idx: 0,
       item,
-    }, '/app/transcripts/20261215');
+    }, '/app/memories/20261215');
     const metadata = card.querySelector('.search-meta').querySelectorAll('span').map((s) => s.textContent);
     assert.ok(metadata.includes(label), `expected ${label} in search metadata for ${JSON.stringify(item)}: ${metadata.join(' | ')}`);
     // Extract the source portion after the middle-dot separator (or full label) so distinct sources must differ.
@@ -662,7 +662,7 @@ test('every DashboardImportItem emitted by kinds.rs renders cleanly in search wi
       text: 'fallback <strong>hit</strong>',
       ts: 1775199600000,
       item: { kind: 'notes', source: bad },
-    }, '/app/transcripts/20261215');
+    }, '/app/memories/20261215');
     const metadata = card.querySelector('.search-meta').querySelectorAll('span').map((s) => s.textContent);
     assert.ok(metadata.includes('LABEL-THREE'), `expected stream label fallback for ${bad}: ${metadata.join(' | ')}`);
   }

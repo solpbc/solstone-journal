@@ -110,7 +110,7 @@ async fn a_day_lists_its_records_and_draws_the_same_ones() {
     assert_eq!(entries[0]["readings"], 1);
     assert_eq!(
         entries[0]["segments"][0]["url"],
-        "/app/transcripts/20261003?stream=phone_location#090000_300"
+        "/app/memories/20261003?stream=phone_location#090000_300"
     );
     let map = &day["map"];
     assert!(

@@ -6,9 +6,9 @@ use std::sync::Arc;
 use axum::Extension;
 use axum::Json;
 use axum::body::HttpBody;
-use axum::extract::{Path as RoutePath, Query, State};
+use axum::extract::{Path as RoutePath, Query, RawQuery, State};
 use axum::http::{HeaderValue, header};
-use axum::response::{IntoResponse, Response};
+use axum::response::{IntoResponse, Redirect, Response};
 use jiff::Timestamp;
 use serde_json::json;
 use solstone_core_convey_http::{coalesce::ResponseLocale, window_catalog::response_locale};
@@ -100,8 +100,28 @@ pub(crate) async fn day(
         page(&state)
     }
 }
-pub(crate) async fn workspace() -> Response {
-    workspace_response(crate::WORKSPACE.bytes)
+
+/// Memories took the place of Transcripts. A saved link names the same day and
+/// entry there. The answer isn't permanent, so no browser keeps it for good.
+pub(crate) async fn transcripts_root(RawQuery(query): RawQuery) -> Response {
+    to_memories("", query)
+}
+
+pub(crate) async fn transcripts_day(
+    selected_locale: Option<Extension<ResponseLocale>>,
+    RoutePath(day): RoutePath<String>,
+    RawQuery(query): RawQuery,
+) -> Response {
+    if !valid_day(&day) {
+        return invalid_day(response_locale(selected_locale));
+    }
+    to_memories(&day, query)
+}
+
+fn to_memories(day: &str, query: Option<String>) -> Response {
+    let query = query.filter(|query| !query.is_empty());
+    let query = query.map(|query| format!("?{query}")).unwrap_or_default();
+    Redirect::temporary(&format!("/app/memories/{day}{query}")).into_response()
 }
 
 pub(crate) async fn memories_workspace() -> Response {

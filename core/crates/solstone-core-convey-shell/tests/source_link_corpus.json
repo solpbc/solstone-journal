@@ -258,25 +258,25 @@
       "id": "segment-named-valid",
       "ref": "sol://20200115/room/114500_300",
       "status": 302,
-      "location": "/app/transcripts/20200115?stream=room#114500_300"
+      "location": "/app/memories/20200115?stream=room#114500_300"
     },
     {
       "id": "segment-direct-valid",
       "ref": "sol://20200115/114500_300",
       "status": 302,
-      "location": "/app/transcripts/20200115?stream=_default#114500_300"
+      "location": "/app/memories/20200115?stream=_default#114500_300"
     },
     {
       "id": "segment-named-literal-default",
       "ref": "sol://20260901/default/100000_300",
       "status": 302,
-      "location": "/app/transcripts/20260901?stream=default#100000_300"
+      "location": "/app/memories/20260901?stream=default#100000_300"
     },
     {
       "id": "segment-stream-dots",
       "ref": "sol://20260901/import.chatgpt/100000_300",
       "status": 302,
-      "location": "/app/transcripts/20260901?stream=import.chatgpt#100000_300"
+      "location": "/app/memories/20260901?stream=import.chatgpt#100000_300"
     },
     {
       "id": "segment-deleted-key",
@@ -361,19 +361,19 @@
       "id": "activity-valid-single-segment",
       "ref": "sol://facets/work/activities/20260901#act_sync",
       "status": 302,
-      "location": "/app/transcripts/20260901?stream=room#100000_300"
+      "location": "/app/memories/20260901?stream=room#100000_300"
     },
     {
       "id": "activity-multi-segment-first-match",
       "ref": "sol://facets/work/activities/20260901#act_multi",
       "status": 302,
-      "location": "/app/transcripts/20260901?stream=room#100500_300"
+      "location": "/app/memories/20260901?stream=room#100500_300"
     },
     {
       "id": "activity-renamed-facet",
       "ref": "sol://facets/oldwork/activities/20260901#act_sync",
       "status": 302,
-      "location": "/app/transcripts/20260901?stream=room#100000_300"
+      "location": "/app/memories/20260901?stream=room#100000_300"
     },
     {
       "id": "activity-missing-id",

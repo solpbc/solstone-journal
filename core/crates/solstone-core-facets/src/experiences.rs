@@ -720,9 +720,9 @@ pub fn nearby_candidate_activities(
 
 fn transcript_segment_url(day: &str, stream: &str, segment: &str) -> String {
     if stream.is_empty() {
-        format!("/app/transcripts/{day}#{segment}")
+        format!("/app/memories/{day}#{segment}")
     } else {
-        format!("/app/transcripts/{day}?stream={stream}#{segment}")
+        format!("/app/memories/{day}?stream={stream}#{segment}")
     }
 }
 

@@ -2103,13 +2103,13 @@ fn serve_file_url(day: &str, stream: &str, seg_key: &str, filename: &str) -> Str
 fn day_href_for(day: &str, stream: &str, seg_key: &str, tab: Option<&str>) -> String {
     let stream_q = format!("?stream={}", percent_encode_query_value(stream));
     match tab {
-        Some(tab_id) => format!("/app/transcripts/{day}{stream_q}#{seg_key}/{tab_id}"),
-        None => format!("/app/transcripts/{day}{stream_q}#{seg_key}"),
+        Some(tab_id) => format!("/app/memories/{day}{stream_q}#{seg_key}/{tab_id}"),
+        None => format!("/app/memories/{day}{stream_q}#{seg_key}"),
     }
 }
 
 fn email_item_day_href(day: &str, stream: &str, seg_key: &str, item_id: &str) -> String {
-    format!("/app/transcripts/{day}?stream={stream}&item={item_id}#{seg_key}/transcript")
+    format!("/app/memories/{day}?stream={stream}&item={item_id}#{seg_key}/transcript")
 }
 
 fn email_item_preview_url(day: &str, stream: &str, seg_key: &str, item_id: &str) -> String {
@@ -4611,7 +4611,7 @@ fn extract_device_photo_items(
     let facet = row_facet(facets, root, seg_dir, None, detail);
     let time = segment_time_hm(seg_key);
     let source_label = crate::window_catalog::text(locale, "journal.window.items.source.photos");
-    // Standalone photo segments hide tabs in /app/transcripts/{day}.
+    // Standalone photo segments hide tabs in /app/memories/{day}.
     let standalone = detail == RowDetail::Keys
         || (find_audio_file(seg_dir, day, stream, seg_key).is_none()
             && !is_regular_file(&seg_dir.join("screen.jsonl"))
@@ -5438,7 +5438,7 @@ mod tests {
         assert_eq!(p_status, StatusCode::OK);
         assert_eq!(
             photos_body["items"][0]["day_href"],
-            "/app/transcripts/20261201?stream=laptop_dl#140000_300/image"
+            "/app/memories/20261201?stream=laptop_dl#140000_300/image"
         );
     }
 
@@ -5555,7 +5555,7 @@ mod tests {
         // Standalone photo segment omits /image tab suffix.
         assert_eq!(
             items[0]["day_href"],
-            "/app/transcripts/20261201?stream=phone_photos#130000_300"
+            "/app/memories/20261201?stream=phone_photos#130000_300"
         );
 
         // Direct item reads on excluded segments return 404.
@@ -5991,7 +5991,7 @@ mod tests {
         );
         assert_eq!(
             direct_row["day_href"],
-            "/app/transcripts/20261201?stream=_default#090000_300/transcript"
+            "/app/memories/20261201?stream=_default#090000_300/transcript"
         );
         assert!(trs.iter().any(|r| r["source_label"] == "Granola"));
 
@@ -6036,7 +6036,7 @@ mod tests {
         assert_eq!(
             email_photo["day_href"],
             format!(
-                "/app/transcripts/20261201?stream=import.email&item={email_item_id}#120000_300/transcript"
+                "/app/memories/20261201?stream=import.email&item={email_item_id}#120000_300/transcript"
             )
         );
     }

@@ -489,7 +489,7 @@ module.exports = async function emailSourceDomCases(manifestDir) {
     assert.ok(h.root.textContent.includes('shown march 2011'));
     assert.ok(h.root.textContent.includes('1,740'), 'in journal');
     assert.ok(h.root.textContent.includes('14,670'), 'outside choice');
-    assert.ok(h.root.textContent.includes('to move an email to trash, open it in transcripts and delete it.'));
+    assert.ok(h.root.textContent.includes(journalContext({}).JournalI18n.render('journal.window.sources.email.steady.boundary3')));
 
     // Open widen mode -> covered ranges + delta + untick note
     h.root.querySelector('[data-email-action="open-widen"]').click();

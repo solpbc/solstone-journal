@@ -184,6 +184,7 @@ fn words(obj: &mut Value, field: &str, value: &str, max_chars: usize, max_bytes:
     let value = value.trim();
     if !value.is_empty()
         && !value.contains("/app/transcripts/")
+        && !value.contains("/app/memories/")
         && !value.starts_with("exp_")
         && let Some(clean) = truncate_text(value, max_chars, max_bytes)
     {
@@ -436,6 +437,26 @@ where
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn words_that_hold_a_link_into_the_journal_are_not_shared() {
+        for (text, shared) in [
+            ("Lunch with Alex", true),
+            (
+                "See [desk](/app/memories/20261031?stream=desk#120000_60)",
+                false,
+            ),
+            (
+                "See [desk](/app/transcripts/20261031?stream=desk#120000_60)",
+                false,
+            ),
+        ] {
+            let mut record = json!({});
+            words(&mut record, "summary", text, 200, 800);
+            assert_eq!(record.get("summary").is_some(), shared, "{text}");
+        }
+    }
+
     #[test]
     fn full_projection_respects_local_selection_and_text_rewrites() {
         let journal = tempfile::tempdir().unwrap();

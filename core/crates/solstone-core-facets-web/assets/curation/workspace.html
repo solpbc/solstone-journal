@@ -632,7 +632,7 @@ window.CUR_COPY = CUR_COPY;
       .sort()
       .reverse();
     if (!days.length) return '';
-    return `<div class="curation-source-dates">${days.map(day => `<a href="/app/transcripts/${day}">${escapeHtml(window.JournalFormat.day(day))}</a>`).join('')}</div>`;
+    return `<div class="curation-source-dates">${days.map(day => `<a href="/app/memories/${day}">${escapeHtml(window.JournalFormat.day(day))}</a>`).join('')}</div>`;
   }
 
   function formatFacetList(facets) {

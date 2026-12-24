@@ -2181,13 +2181,13 @@
         const time = window.JournalFormat?.segmentTimeOfDay?.(segment, { omitMissing: true });
         const when = [askedDay(day), time].filter(Boolean).join(', ');
         return {
-          href: `/app/transcripts/${day}?stream=${encodeURIComponent(stream)}#${encodeURIComponent(segment)}`,
+          href: `/app/memories/${day}?stream=${encodeURIComponent(stream)}#${encodeURIComponent(segment)}`,
           order: day + segment,
           label: `${when} · ${window.JournalI18n.render(RELEASED_KINDS[releasedKind(leaf, tool)])}`,
         };
       }
       const day = coordinate.match(/(?:^|\/)(\d{8})(?=[/.]|$)/)?.[1];
-      if (day) return { href: `/app/transcripts/${day}`, order: day, label: `${askedDay(day)} · ${window.JournalI18n.render(RELEASED_KINDS[releasedKind(coordinate.split(`${day}/`)[1] || '', tool)])}` };
+      if (day) return { href: `/app/memories/${day}`, order: day, label: `${askedDay(day)} · ${window.JournalI18n.render(RELEASED_KINDS[releasedKind(coordinate.split(`${day}/`)[1] || '', tool)])}` };
       return { href: '/app/search/', label: text('other') };
     }
     // Each item once, in time order; several parts of one recording that read

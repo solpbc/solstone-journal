@@ -203,8 +203,12 @@ fn router_with_dependencies_and_speech(
         .route("/app/memories/", get(shell::root))
         .route("/app/memories/workspace", get(shell::memories_workspace))
         .route("/app/memories/{day}", get(shell::day))
-        .route("/app/transcripts/", get(shell::root))
-        .route("/app/transcripts/workspace", get(shell::workspace))
+        .route("/app/transcripts", get(shell::transcripts_root))
+        .route("/app/transcripts/", get(shell::transcripts_root))
+        // Only a page open since before Memories took this address asks for it.
+        // This markup's scripts are from another build, so that page loads the
+        // whole address, which redirects. A redirect here would lose the day.
+        .route("/app/transcripts/workspace", get(shell::memories_workspace))
         .route("/app/transcripts/static/transcripts.js", get(shell::script))
         .route(
             "/app/transcripts/static/day-browser.js",
@@ -217,7 +221,7 @@ fn router_with_dependencies_and_speech(
                     .expect("day browser response builds")
             }),
         )
-        .route("/app/transcripts/{day}", get(shell::day))
+        .route("/app/transcripts/{day}", get(shell::transcripts_day))
         .route("/app/transcripts/api/open-day", get(shell::open_day))
         .route("/app/transcripts/api/index", get(calendar::index))
         .route("/app/transcripts/api/stats/{month}", get(calendar::stats))
@@ -385,7 +389,7 @@ impl TranscriptError {
 
 fn workspace_response(bytes: &'static [u8]) -> Response {
     Response::builder()
-        .header(header::CONTENT_TYPE, WORKSPACE.content_type)
+        .header(header::CONTENT_TYPE, "text/html; charset=utf-8")
         .body(Body::from(bytes))
         .expect("workspace response builds")
 }

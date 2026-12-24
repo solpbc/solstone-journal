@@ -88,12 +88,15 @@ fn is_exempt_with_agents(path: &str, include_agents: bool) -> bool {
                         // `/app/devices` left the registry; leftover ingest
                         // routes and the permanent redirects must stay gated.
                         // Leftover news paths stay gated.
+                        // `/app/transcripts` left the registry; Memories reads
+                        // and deletes through its routes.
                         // `/app/open` is the journal-link route, not an app:
                         // a link opens nothing before setup or during a restore.
                         name != "link"
                             && name != "open"
                             && name != "devices"
                             && name != "news"
+                            && name != "transcripts"
                             && name != "agents"
                             && name != "status"
                             && name != "today"
@@ -720,6 +723,10 @@ mod tests {
         assert!(!is_exempt("/app/news"));
         assert!(!is_exempt("/app/news/"));
         assert!(!is_exempt("/app/news/workspace"));
+        assert!(!is_exempt("/app/transcripts"));
+        assert!(!is_exempt("/app/transcripts/20260804"));
+        assert!(!is_exempt("/app/transcripts/api/index"));
+        assert!(!is_exempt("/app/transcripts/api/segments/delete"));
         assert!(!is_exempt("/app/status"));
         assert!(!is_exempt("/app/status/"));
         assert!(!is_exempt("/app/today"));

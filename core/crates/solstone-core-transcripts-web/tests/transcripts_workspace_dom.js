@@ -3429,7 +3429,7 @@ function assertReceipt(notice, kind, { settled, buttons = [], date = null }) {
   const copy = TRASH_COPY.receipt[kind];
   const fill = (message) => typeof message === 'function' ? message({ date }) : message;
   assert.ok(notice, `a ${kind} receipt is shown`);
-  assert.strictEqual(notice.app, 'transcripts');
+  assert.strictEqual(notice.app, 'memories');
   assert.strictEqual(notice.title, fill(copy.title), kind);
   assert.strictEqual(notice.message, copy.message ? fill(copy.message) : undefined, kind);
   assert.strictEqual(notice.autoDismiss, settled ? 10000 : undefined, `${kind}: only a settled receipt dismisses itself`);

@@ -685,7 +685,7 @@ async function runTests() {
         devices: [],
         first_segment: {
           start_at: '2026-10-10T12:00:00Z',
-          href: '/app/transcripts/20261010?stream=phone#120000_300',
+          href: '/app/memories/20261010?stream=phone#120000_300',
           thinking: th,
         },
         checks: { phone: false, thinking: true },
@@ -696,7 +696,7 @@ async function runTests() {
     renderPulse(welcomePulse);
     const segEl = surface.querySelector(`[data-segment-thinking="${th}"]`);
     assert(segEl, `segment thinking ${th} rendered with [data-segment-thinking="${th}"]`);
-    assert(segEl.querySelector('a[href="/app/transcripts/20261010?stream=phone#120000_300"]'), 'segment links to payload href');
+    assert(segEl.querySelector('a[href="/app/memories/20261010?stream=phone#120000_300"]'), 'segment links to payload href');
   }
 
   // first_segment null: no segment element
@@ -1737,7 +1737,7 @@ async function runTests() {
     const proofObj = {
       state: st,
       start_at: '2026-10-10T12:00:00Z',
-      href: st === 'failed' ? '/app/health/' : (st === 'heard' ? '/app/transcripts/20261010?stream=phone#120000_300' : undefined),
+      href: st === 'failed' ? '/app/health/' : (st === 'heard' ? '/app/memories/20261010?stream=phone#120000_300' : undefined),
       text: st === 'heard' ? 'hello test speech' : undefined,
       fresh: st === 'heard' ? true : undefined,
     };
@@ -1748,7 +1748,7 @@ async function runTests() {
         devices: [],
         first_segment: {
           start_at: '2026-10-10T12:00:00Z',
-          href: '/app/transcripts/20261010?stream=phone#120000_300',
+          href: '/app/memories/20261010?stream=phone#120000_300',
           thinking: 'read',
         },
         checks: { phone: false, thinking: true, heard: false },
@@ -1800,7 +1800,7 @@ async function runTests() {
       proof: {
         state: 'heard',
         start_at: '2026-10-10T12:00:00Z',
-        href: '/app/transcripts/test',
+        href: '/app/memories/test',
         text: '<img src=x onerror=alert(1)>',
         fresh: true,
       },
@@ -1827,7 +1827,7 @@ async function runTests() {
       proof: {
         state: 'heard',
         start_at: '2026-10-10T12:00:00Z',
-        href: '/app/transcripts/test',
+        href: '/app/memories/test',
         text: 'stale speech',
         fresh: false,
       },
@@ -1979,7 +1979,7 @@ async function runTests() {
         proof: {
           state: 'heard',
           start_at: '2026-10-10T12:00:00Z',
-          href: '/app/transcripts/test',
+          href: '/app/memories/test',
           text: 'fresh text',
           fresh: true,
         },
@@ -2001,7 +2001,7 @@ async function runTests() {
         proof: {
           state: 'heard',
           start_at: '2026-10-10T12:00:00Z',
-          href: '/app/transcripts/test',
+          href: '/app/memories/test',
           text: 'stale text',
           fresh: false,
         },

@@ -27,7 +27,7 @@ rail groups `home` (displayed as `today`) and pinned `keeps` views under `your j
 `shape` views and `more` (`/app/more/`) under `shaping`, and pinned `runs`
 views plus `rail_group` `management` (`sources`, `import`, `agents`, `network`,
 `settings` by `rail_rank`) under `running`. `/app/more/` lists every served
-view except more. Pins (`convey.pinned_views`, defaulting to `transcripts`,
+view except more. Pins (`convey.pinned_views`, defaulting to `memories`,
 `entities`, `activities`, `curation`) and seen one-time pin offers
 (`convey.pin_offers_seen`) live in `config/journal.json` and are inserted on
 each `/api/shell` request the same way `clock` is. `PUT /api/shell/pins`

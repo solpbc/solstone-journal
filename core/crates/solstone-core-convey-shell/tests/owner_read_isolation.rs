@@ -190,20 +190,17 @@ fn owner_read_role_classification_table_exhaustiveness() {
             "/app/speakers/api/discovery/identify/operations/{operation_id}",
             RouteClassification::Moved(OwnerReadRole::SpeakersIdentifyOperation),
         ),
-        // Transcripts (17 live GET paths in transcripts-web lib.rs)
-        ("/app/transcripts/", RouteClassification::NoQualifyingWork),
+        // Memories, and the reads it keeps under `/app/transcripts/api/`
+        ("/app/memories/", RouteClassification::NoQualifyingWork),
         (
             "/app/transcripts/api/open-day",
             RouteClassification::Moved(OwnerReadRole::TranscriptsRoot),
         ),
         (
-            "/app/transcripts/workspace",
+            "/app/memories/workspace",
             RouteClassification::NoQualifyingWork,
         ),
-        (
-            "/app/transcripts/{day}",
-            RouteClassification::NoQualifyingWork,
-        ),
+        ("/app/memories/{day}", RouteClassification::NoQualifyingWork),
         (
             "/app/transcripts/api/index",
             RouteClassification::Moved(OwnerReadRole::TranscriptsIndex),

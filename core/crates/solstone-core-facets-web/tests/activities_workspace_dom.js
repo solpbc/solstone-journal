@@ -1596,7 +1596,7 @@ test('activity media strip renders, removes with owner header and undo, moves, r
     origin: 'auto_talent',
     rank: 1,
     serve_url: `/app/transcripts/api/serve_file/${DAY}/photos/101500_1/original.jpg`,
-    transcript_href: `/app/transcripts/${DAY}?stream=photos#101500_1`,
+    transcript_href: `/app/memories/${DAY}?stream=photos#101500_1`,
     captured_at_utc: null,
     captured_at_iso: null,
     clock_trusted: false,
