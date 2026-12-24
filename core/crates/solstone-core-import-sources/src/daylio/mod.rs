@@ -426,29 +426,58 @@ pub fn occurrence_file_stem(id: &str) -> Result<String, String> {
     Ok(format!("{fingerprint}_{ordinal}"))
 }
 
+/// The stored entries, passing over what can't be read; with `every`, that is
+/// an error instead.
+fn stored_entries(dir: &std::path::Path, every: bool) -> Result<Vec<StoredOccurrence>, String> {
+    let failed = |path: &std::path::Path, error: &dyn std::fmt::Display| {
+        format!("{}: {error}", path.display())
+    };
+    let listing = match std::fs::read_dir(dir) {
+        Ok(listing) => listing,
+        Err(error) if every => return Err(failed(dir, &error)),
+        Err(_) => return Ok(Vec::new()),
+    };
+    let mut entries = Vec::new();
+    for entry in listing {
+        let read = entry
+            .map_err(|error| failed(dir, &error))
+            .and_then(|entry| {
+                let path = entry.path();
+                // `operation.json` is an import's own marker, not an entry.
+                if path.extension().is_none_or(|ext| ext != "json")
+                    || path.file_stem().is_some_and(|stem| stem == "operation")
+                {
+                    return Ok(None);
+                }
+                let bytes = std::fs::read(&path).map_err(|error| failed(&path, &error))?;
+                serde_json::from_slice(&bytes)
+                    .map(Some)
+                    .map_err(|error| failed(&path, &error))
+            });
+        match read {
+            Ok(entry) => entries.extend(entry),
+            Err(error) if every => return Err(error),
+            Err(_) => {}
+        }
+    }
+    Ok(entries)
+}
+
 /// Recompose journal chronicle files for Daylio segments from remaining occurrence files.
+/// With `every`, an entry that can't be read stops it before any note changes.
 pub fn recompose_daylio_segments(
     journal: &std::path::Path,
     segments: &[String],
+    every: bool,
 ) -> Result<(), String> {
     use std::fs;
     let entries_dir = journal.join("config/daylio-imports/entries");
     let mut occs_by_seg: BTreeMap<(String, String), Vec<Occurrence>> = BTreeMap::new();
-    if let Ok(listing) = fs::read_dir(&entries_dir) {
-        for entry in listing.flatten() {
-            let path = entry.path();
-            if path.extension().and_then(|ext| ext.to_str()) != Some("json") {
-                continue;
-            }
-            if let Ok(bytes) = fs::read(&path)
-                && let Ok(stored) = serde_json::from_slice::<StoredOccurrence>(&bytes)
-            {
-                occs_by_seg
-                    .entry((stored.day, stored.segment))
-                    .or_default()
-                    .push(stored.occurrence);
-            }
-        }
+    for stored in stored_entries(&entries_dir, every)? {
+        occs_by_seg
+            .entry((stored.day, stored.segment))
+            .or_default()
+            .push(stored.occurrence);
     }
 
     for segment_path in segments {

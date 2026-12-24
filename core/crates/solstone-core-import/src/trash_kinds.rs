@@ -31,17 +31,30 @@ pub fn with_kinds<T>(journal: &Path, act: impl FnOnce(&[&dyn Kind]) -> T) -> T {
 /// [`with_kinds`], also saying whether search is up to date for what was made
 /// from the recordings it moved, or queued.
 pub fn with_kinds_search<T>(journal: &Path, act: impl FnOnce(&[&dyn Kind]) -> T) -> (T, SearchNow) {
+    with_kinds_as(journal, false, act)
+}
+
+fn with_kinds_as<T>(
+    journal: &Path,
+    timer: bool,
+    act: impl FnOnce(&[&dyn Kind]) -> T,
+) -> (T, SearchNow) {
     let made = MadeFromIt::new();
-    let result = with_made(journal, &made, act);
+    let result = with_made(journal, &made, timer, act);
     // The trash's holds are released: search may wait for its writer now.
     (result, made.refresh_search(journal))
 }
 
-fn with_made<T>(journal: &Path, made: &MadeFromIt, act: impl FnOnce(&[&dyn Kind]) -> T) -> T {
+fn with_made<T>(
+    journal: &Path,
+    made: &MadeFromIt,
+    timer: bool,
+    act: impl FnOnce(&[&dyn Kind]) -> T,
+) -> T {
     let index = RetentionIndex::new(journal);
     let segments = ImportSegments::new(&index, made);
     let recordings = Recordings::new(&index, made);
-    let imports = Imports::new(&index, made);
+    let imports = Imports::new(&index, made).on_timer(timer);
     let speakers = Speakers::new(&index);
     let facets = Facets::new(&index);
     let drops = FacetDrops::new(&index);
@@ -67,7 +80,7 @@ fn with_made<T>(journal: &Path, made: &MadeFromIt, act: impl FnOnce(&[&dyn Kind]
 /// Erasing an archive leaves its rows in the shared claims database, and those
 /// go here too: a run neither in the journal nor in the trash is gone for good.
 pub fn sweep(journal: &Path, now: Timestamp) -> Swept {
-    let mut swept = with_kinds(journal, |kinds| {
+    let (mut swept, _) = with_kinds_as(journal, true, |kinds| {
         solstone_core_trash::sweep(journal, kinds, now)
     });
     // Read afresh for each run it asks about; a trash that can't be read never

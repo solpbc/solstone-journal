@@ -595,6 +595,8 @@ fn run_service(outcome: ServiceParseOutcome) -> ExitCode {
 fn main() -> ExitCode {
     #[cfg(unix)]
     solstone_core_system::storage_privacy::set_private_umask();
+    // Whichever command finishes a Daylio delete or recovery writes its notes again.
+    solstone_core_import_sources::daylio::ensure_daylio_recomposer_registered();
     let args: Vec<_> = env::args_os().skip(1).collect();
     #[cfg(any(target_os = "linux", target_os = "macos"))]
     if let Some(code) = solstone_core_backup::owned_dns::dispatch(&args) {

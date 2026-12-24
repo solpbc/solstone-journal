@@ -13,6 +13,7 @@ use std::thread;
 use std::time::Duration;
 
 use serde_json::Value;
+use solstone_core_removals::{Action, Surface};
 use solstone_core_segment::SUPERVISOR_MESSAGE;
 use tempfile::TempDir;
 use zip::write::SimpleFileOptions;
@@ -800,6 +801,135 @@ fn text_sources_save_content_the_journal_can_find() {
             "{source}"
         );
     }
+}
+
+/// Import one Daylio entry through the program.
+fn import_daylio(journal: &TempDir, stamp: &str, day: &str, time: &str, words: &str) {
+    let input = journal.path().join(format!("{stamp}.csv"));
+    let header = "full_date,date,weekday,time,mood,activities,note_title,note";
+    let row = format!("2026-04-{day},April {day},Tuesday,{time},good,work,Title,{words}");
+    fs::write(&input, format!("{header}\n{row}\n")).expect("export");
+    let output = run(
+        &["--source", "daylio", "--timestamp", stamp, &path(&input)],
+        journal,
+    );
+    let error = String::from_utf8_lossy(&output.stderr);
+    assert_eq!(output.status.code(), Some(0), "{error}");
+}
+
+/// Run the hourly trash timer through the program, and say how it exited.
+fn trash_timer(journal: &TempDir) -> (Option<i32>, String) {
+    let mut command = Command::new(env!("CARGO_BIN_EXE_solstone-core"));
+    command
+        .args(["maintenance", "run", "trash:erase"])
+        .env("SOLSTONE_JOURNAL", journal.path());
+    SupervisorColumn::GatePassed.configure(&mut command);
+    let output = command.output().expect("run the trash timer");
+    let error = String::from_utf8_lossy(&output.stderr).into_owned();
+    (output.status.code(), error)
+}
+
+/// What an entry's file can hold that can't be read as an entry: no JSON, and
+/// its place without its words.
+const DAMAGED_ENTRIES: [&str; 2] = [
+    "{",
+    r#"{"day":"20260407","segment":"091500_300","import_id":"20260407_110000"}"#,
+];
+
+#[test]
+fn a_daylio_recovery_that_stopped_is_finished_by_the_trash_timer() {
+    let journal = TempDir::new().expect("journal");
+    let root = journal.path();
+    import_daylio(&journal, "20260407_100000", "07", "09:15", "First");
+    let note = find_named_file(&root.join("chronicle"), "note_transcript.md").expect("note");
+    let written = fs::read(&note).expect("note");
+
+    let imports = solstone_core_import::import_trash::Imports::new(
+        &solstone_core_retention::NoIndex,
+        &solstone_core_retention::made_from::NothingMade,
+    );
+    let item = imports
+        .trash(root, "20260407_100000", Action::ImportDelete, Surface::Cli)
+        .expect("delete");
+    assert!(!note.exists());
+    // Nothing in this process can write Daylio's notes, so its recovery stops part way.
+    solstone_core_trash::attach(root, &[&imports], &item.id, Action::Recover, Surface::Cli)
+        .expect_err("a recovery that stops");
+    let state = || {
+        solstone_core_trash::item(root, &item.id)
+            .expect("trash")
+            .map(|item| item.state)
+    };
+    assert_eq!(state(), Some(solstone_core_trash::State::Attaching));
+
+    // An entry that can't be read still holds it where it is.
+    let damaged = root.join("config/daylio-imports/entries/damaged.json");
+    for damage in DAMAGED_ENTRIES {
+        fs::write(&damaged, damage).expect("damaged entry");
+        let (exit, error) = trash_timer(&journal);
+        assert_eq!(exit, Some(1), "{damage}: {error}");
+        assert_eq!(state(), Some(solstone_core_trash::State::Attaching));
+        assert_eq!(fs::read(&note).expect("note"), written);
+    }
+    fs::remove_file(&damaged).expect("damaged entry");
+
+    let (exit, error) = trash_timer(&journal);
+    assert_eq!(exit, Some(0), "{error}");
+    assert_eq!(state(), None);
+    assert_eq!(fs::read(&note).expect("note"), written);
+    import_daylio(&journal, "20260408_100000", "08", "09:15", "Next");
+}
+
+#[test]
+fn a_daylio_delete_that_stopped_keeps_the_words_of_an_entry_it_cannot_read() {
+    let journal = TempDir::new().expect("journal");
+    let root = journal.path();
+    // Two imports with an entry each in the same five minutes, so in one note.
+    import_daylio(&journal, "20260407_100000", "07", "09:15", "First");
+    import_daylio(&journal, "20260407_110000", "07", "09:18", "Second");
+    let note = find_named_file(&root.join("chronicle"), "note_transcript.md").expect("note");
+    let words = || {
+        let note = fs::read_to_string(&note).expect("note");
+        ["First", "Second"].map(|words| note.contains(words))
+    };
+    assert_eq!(words(), [true, true]);
+
+    // Nothing in this process can write Daylio's notes, so its delete stops part way.
+    solstone_core_import::import_trash::Imports::new(
+        &solstone_core_retention::NoIndex,
+        &solstone_core_retention::made_from::NothingMade,
+    )
+    .trash(root, "20260407_100000", Action::ImportDelete, Surface::Cli)
+    .expect_err("a delete that stops");
+    let moving = || solstone_core_trash::moving(root).expect("trash").len();
+    assert_eq!((moving(), words()), (1, [true, true]));
+
+    let entries = root.join("config/daylio-imports/entries");
+    let second = fs::read_dir(&entries)
+        .expect("entries")
+        .map(|entry| entry.expect("entry").path())
+        .find(|path| fs::read_to_string(path).is_ok_and(|entry| entry.contains("Second")))
+        .expect("the second import's entry");
+    let whole = fs::read(&second).expect("entry");
+    for damage in DAMAGED_ENTRIES {
+        fs::write(&second, damage).expect("damaged entry");
+        let (exit, error) = trash_timer(&journal);
+        assert_eq!(exit, Some(1), "{damage}: {error}");
+        assert_eq!((moving(), words()), (1, [true, true]), "{damage}");
+    }
+    fs::write(&second, whole).expect("entry");
+
+    // Nor is a folder that isn't there one with no entries.
+    let away = root.join("entries-away");
+    fs::rename(&entries, &away).expect("entries");
+    let (exit, error) = trash_timer(&journal);
+    assert_eq!(exit, Some(1), "{error}");
+    assert_eq!((moving(), words()), (1, [true, true]));
+    fs::rename(&away, &entries).expect("entries");
+
+    let (exit, error) = trash_timer(&journal);
+    assert_eq!(exit, Some(0), "{error}");
+    assert_eq!((moving(), words()), (0, [false, true]));
 }
 
 fn search_streams(journal: &TempDir, query: &str) -> Vec<String> {

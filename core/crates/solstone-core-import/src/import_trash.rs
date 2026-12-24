@@ -362,7 +362,9 @@ pub fn import_things(journal: &Path, id: &str) -> Option<ImportThings> {
     Some(things)
 }
 
-pub type DaylioRecomposeFn = fn(&Path, &[String]) -> Result<(), String>;
+/// Write the notes of these segments again. When told that every entry must be
+/// read, one that can't be stops it before any note changes.
+pub type DaylioRecomposeFn = fn(&Path, &[String], bool) -> Result<(), String>;
 
 static DAYLIO_RECOMPOSE: std::sync::RwLock<Option<DaylioRecomposeFn>> =
     std::sync::RwLock::new(None);
@@ -373,14 +375,14 @@ pub fn set_daylio_recomposer(f: DaylioRecomposeFn) {
     }
 }
 
-pub fn recompose_daylio(journal: &Path, segments: &[String]) -> Result<(), String> {
+fn recompose_daylio(journal: &Path, segments: &[String], every: bool) -> Result<(), String> {
     if segments.is_empty() {
         return Ok(());
     }
     if let Ok(lock) = DAYLIO_RECOMPOSE.read()
         && let Some(hook) = *lock
     {
-        hook(journal, segments)
+        hook(journal, segments, every)
     } else {
         Err("daylio recomposition hook is not registered".to_owned())
     }
@@ -868,6 +870,8 @@ pub struct Imports<'a> {
     made: &'a dyn solstone_core_retention::made_from::MadeFrom,
     /// What `current_paths` just read, for the `refs` the engine asks next.
     read: std::cell::RefCell<Option<(String, ImportThings)>>,
+    /// Run by the trash's timer, with no one there to see a note lose words.
+    timer: bool,
 }
 
 impl<'a> Imports<'a> {
@@ -879,7 +883,13 @@ impl<'a> Imports<'a> {
             index,
             made,
             read: std::cell::RefCell::new(None),
+            timer: false,
         }
+    }
+
+    /// The same, for the trash's timer.
+    pub(crate) fn on_timer(self, timer: bool) -> Self {
+        Self { timer, ..self }
     }
 
     /// Move import `id` to the trash, as the owner's `action` from `surface`.
@@ -1261,7 +1271,7 @@ impl Kind for Imports<'_> {
                     && source == "daylio"
                     && !item.refs.is_empty()
                 {
-                    recompose_daylio(journal, &item.refs)?;
+                    recompose_daylio(journal, &item.refs, self.timer)?;
                     for seg in &item.refs {
                         changed.push(format!("{seg}/note_transcript.md"));
                     }
@@ -1317,7 +1327,7 @@ impl Kind for Imports<'_> {
                         }
                     }
                     if !segs.is_empty() {
-                        recompose_daylio(journal, &segs)?;
+                        recompose_daylio(journal, &segs, self.timer)?;
                         for seg in &segs {
                             changed.push(format!("{seg}/note_transcript.md"));
                         }
