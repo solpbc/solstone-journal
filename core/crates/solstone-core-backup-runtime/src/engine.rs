@@ -3223,6 +3223,20 @@ impl OwnedDirectReadFinish {
                 && retirement.receipt.confirmation() == Confirmation::Confirmed
                 && retirement.receipt.failures().is_empty())
     }
+    /// What kept it from ending well. Being asked to stop is nothing that went
+    /// wrong.
+    pub fn said(&self) -> Option<String> {
+        if self.state() == DirectReadFinishState::Completed || self.released() {
+            return None;
+        }
+        let failures = self
+            .retirement()
+            .map(|retirement| retirement.receipt.failures());
+        solstone_core_backup::system_error(&failures).or_else(|| {
+            let stopped = ReadbackError::Admission(AdmissionError::Cancelled);
+            Some(self.reason().filter(|error| *error != stopped)?.to_string())
+        })
+    }
     pub fn reason(&self) -> Option<ReadbackError> {
         match &*self.inner {
             OwnedDirectReadFinishInner::BeforeRelease { reason, .. } => Some(*reason),

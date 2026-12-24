@@ -40,6 +40,8 @@ struct LegacyRestoreRefusal {
     only_this_upload: bool,
     /// The file of it that was being read.
     file: Option<String>,
+    /// What the system said about the folder it's checked in.
+    said: Option<String>,
 }
 fn refuse(reason: &'static str) -> LegacyRestoreRefusal {
     LegacyRestoreRefusal {
@@ -47,6 +49,7 @@ fn refuse(reason: &'static str) -> LegacyRestoreRefusal {
         readback: None,
         only_this_upload: false,
         file: None,
+        said: None,
     }
 }
 fn read_refusal(error: ReadbackError) -> LegacyRestoreRefusal {
@@ -55,6 +58,7 @@ fn read_refusal(error: ReadbackError) -> LegacyRestoreRefusal {
         readback: Some(error),
         only_this_upload: error.only_what_was_asked(),
         file: None,
+        said: None,
     }
 }
 
@@ -85,6 +89,18 @@ enum ProbeOwner {
     Readback(ReadbackFailure),
     Prepared(PreparedMedia),
     ReadyTarget(OwnedMediaTarget),
+}
+impl ProbeOwner {
+    /// Why its folder is still there, or was never made.
+    fn error(&self) -> Option<&io::Error> {
+        match self {
+            Self::Creation(failure) => Some(&failure.error),
+            Self::Target(failure) => Some(&failure.error),
+            Self::Stage(stage) => stage.cleanup_error(),
+            Self::Prepared(media) => media.cleanup_error(),
+            Self::Readback(_) | Self::ReadyTarget(_) => None,
+        }
+    }
 }
 /// A refused review removes its own scratch probe by identity once no writer can
 /// still be using it: never launched, or a qualified dump that simply did not

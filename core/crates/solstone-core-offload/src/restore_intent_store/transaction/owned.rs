@@ -136,6 +136,50 @@ impl DetachedTransaction {
             .map_or(RestoreDisposition::Unattempted, |file| file.disposition)
     }
 
+    /// What it stopped for: the system's error if there was one, or else what
+    /// it's called here. Being asked to stop is nothing that went wrong.
+    pub(crate) fn said(&self, unsettled: Option<&SettlementFailure>) -> Option<String> {
+        let receipts = &self.receipts;
+        if matches!(&receipts.hold, Some(Hold::Admission(error)) if *error == AdmissionError::Cancelled.to_string())
+        {
+            return None;
+        }
+        #[cfg(unix)]
+        let marker = (&receipts.marker, &receipts.marker_ancestor_sync);
+        #[cfg(not(unix))]
+        let marker = ();
+        let write = self.record.as_ref().and_then(|record| record.writes.last());
+        let removal = self.retirement.as_ref().map(|facts| {
+            let folder = match &facts.native {
+                retirement::NativeRetirement::StageFailure(failure) => Some(&failure.error),
+                _ => None,
+            };
+            let removal = match &facts.native {
+                retirement::NativeRetirement::Removal(removal) => Some(removal.receipt()),
+                _ => None,
+            };
+            (folder, removal, &facts.failures)
+        });
+        solstone_core_backup::system_error(&(
+            &receipts.hold,
+            self.store_failure
+                .as_ref()
+                .map(|failure| (&failure.problem, &failure.owner.preparation)),
+            write,
+            &receipts.publication,
+            marker,
+            &receipts.ledger,
+            &receipts.register,
+            &receipts.no_effect_cleanup,
+            &receipts.settlement_cleanup,
+            removal,
+            self.owner.media.as_ref().map(PreparedMedia::cleanup_error),
+            unsettled.map(|failure| &failure.source),
+        ))
+        .or_else(|| receipts.hold.as_ref()?.said())
+        .or_else(|| Some(unsettled?.reason.into()))
+    }
+
     pub(crate) fn facts(&self) -> TransactionFacts<'_> {
         let retirement = self.retirement.as_ref().map(|facts| RetirementFacts {
             removal: match &facts.native {
@@ -363,8 +407,9 @@ impl StagingFailure {
                 (failure.reason() != ReadbackError::Admission(stopped)).then(|| failure.to_string())
             }
             (_, Hold::Admission(error)) if *error == stopped.to_string() => None,
-            (_, Hold::Admission(error)) => solstone_core_backup::without_a_path(error),
-            _ => None,
+            // Its reason says all there is to know.
+            (_, Hold::Space) => None,
+            (_, hold) => hold.said(),
         }
     }
 

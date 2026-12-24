@@ -1447,6 +1447,7 @@ pub(super) mod tests {
                 PublicationEffect::AlreadyPresent => Some(identity(90)),
                 _ => None,
             },
+            parent_error: None,
             error: (confirmation == Confirmation::Unverified)
                 .then(|| io::Error::other("cut after native effect")),
         }

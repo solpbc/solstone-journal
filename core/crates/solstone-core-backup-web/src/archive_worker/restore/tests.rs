@@ -17,7 +17,6 @@ use solstone_core_journal_io::activity::ActivityLease;
 #[cfg(any(target_os = "linux", target_os = "macos"))]
 use solstone_core_journal_io::activity::{ActivityAdmissionError, TeardownLease};
 use solstone_core_journal_io::journal_root::JournalRoot;
-#[cfg(any(target_os = "linux", target_os = "macos"))]
 use solstone_core_journal_io::media::{MediaPrimitive, run_with_nth_media_hook};
 use solstone_core_journal_io::paths::SegmentLayout;
 use solstone_core_retention::archive_catalog::{codec, read_complete_catalog};
@@ -36,7 +35,20 @@ use crate::archive_worker::prepare_read;
 pub(super) struct DispatchControl {
     pause: Option<(std::sync::mpsc::Sender<()>, std::sync::mpsc::Receiver<()>)>,
     resolver_panic: bool,
+    cut: Option<Cut>,
+    /// Stands in for the installed restic.
+    restic: Option<PathBuf>,
+    fault: Option<Fault>,
+    /// Runs in the worker right before it brings anything back.
+    opened: Option<Opened>,
 }
+/// Runs in the worker the `nth` time it reaches the primitive.
+type Fault = (
+    MediaPrimitive,
+    usize,
+    Box<dyn FnOnce() -> std::io::Result<()> + Send>,
+);
+type Opened = Box<dyn FnOnce(&SharedOperationSlot) + Send>;
 thread_local! {
     static DISPATCH: RefCell<DispatchControl> = RefCell::new(DispatchControl::default());
     static RESPONSE_PANIC: Cell<bool> = const { Cell::new(false) };
@@ -44,8 +56,17 @@ thread_local! {
 pub(super) fn take_dispatch() -> DispatchControl {
     DISPATCH.with(|control| std::mem::take(&mut *control.borrow_mut()))
 }
-pub(super) fn install_dispatch(control: DispatchControl) {
+pub(super) fn dispatched(mut control: DispatchControl, run: impl FnOnce()) {
+    CONTROL.set(control.cut);
+    let fault = control.fault.take();
     DISPATCH.with(|current| *current.borrow_mut() = control);
+    match fault {
+        Some((primitive, nth, fault)) => {
+            let ((), happened) = run_with_nth_media_hook(primitive, nth, fault, run);
+            assert!(happened, "{primitive:?} was not reached {nth} times");
+        }
+        None => run(),
+    }
 }
 pub(super) fn before_pending() {
     let pause = DISPATCH.with(|control| control.borrow_mut().pause.take());
@@ -54,9 +75,19 @@ pub(super) fn before_pending() {
         resume.recv().unwrap();
     }
 }
-pub(super) fn before_resolver() {
-    if DISPATCH.with(|control| control.borrow().resolver_panic) {
-        panic!("restore resolver unwind with original input outside");
+pub(super) fn before_resolver() -> Option<PathBuf> {
+    DISPATCH.with(|control| {
+        let mut control = control.borrow_mut();
+        assert!(
+            !control.resolver_panic,
+            "restore resolver unwind with original input outside"
+        );
+        control.restic.take()
+    })
+}
+pub(super) fn before_entry(slot: &SharedOperationSlot) {
+    if let Some(opened) = DISPATCH.with(|control| control.borrow_mut().opened.take()) {
+        opened(slot);
     }
 }
 pub(super) fn before_response() {
@@ -74,7 +105,10 @@ fn join_pending(slot: &SharedOperationSlot) {
         .worker
         .take();
     if let Some(worker) = worker {
-        worker.join().unwrap();
+        let ended = worker.join();
+        let state = slot.lock().unwrap_or_else(|error| error.into_inner());
+        let shown = state.current.as_ref().map(|current| &current.view);
+        assert!(ended.is_ok(), "{shown:?}");
     }
 }
 
@@ -760,6 +794,7 @@ fn pending_restore_preserves_original_input_and_matching_response_authority() {
             *control.borrow_mut() = DispatchControl {
                 pause: (cut != "spawn").then_some((entered, continued)),
                 resolver_panic: cut == "resolver",
+                ..Default::default()
             }
         });
         if cut == "spawn" {
@@ -928,3 +963,6 @@ async fn packaged_public_bound_restore() {
     assert!(operation::begin(&deps.operations, "backup", None, None, None).is_ok());
     println!("PUBLIC_BOUND_RESTORE {}", value);
 }
+
+#[cfg(any(target_os = "linux", target_os = "macos"))]
+mod let_go;

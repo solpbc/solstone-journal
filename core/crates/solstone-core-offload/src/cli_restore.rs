@@ -174,6 +174,7 @@ fn with_settlement_detail(
     mut result: RestoreResult,
     refusal: RestoreFinishRefusal<'_>,
 ) -> RestoreResult {
+    result.error_text = result.error_text.or_else(|| refusal.said());
     let detail = match refusal {
         RestoreFinishRefusal::Native {
             file,
@@ -205,6 +206,20 @@ fn tool_reason(error: &ClosedToolError) -> &'static str {
         .into_iter()
         .find(|known| *known == code)
         .unwrap_or("restic_unavailable")
+}
+
+/// The backup tool that came with this command.
+fn installed_restic() -> Result<std::path::PathBuf, ClosedToolError> {
+    #[cfg(all(test, feature = "full-tests"))]
+    if let Some(scripted) = tests::RESTIC.take() {
+        return Ok(scripted);
+    }
+    std::env::current_exe()
+        .map_err(|error| ClosedToolError::ResticUnavailable {
+            detail: error.to_string(),
+            guidance: error.to_string(),
+        })
+        .and_then(|executable| resolve_restic_member(&executable))
 }
 
 /// Restore offloaded media for one day, or everything, owning the whole run.
@@ -509,13 +524,7 @@ fn run_read(
         Ok(Err(failure)) => return preparation_refused(failure, Some(custody)),
         Err(_) => return unknown(Some(custody), None, None, base("error", "failed", day)),
     };
-    let restic = match std::env::current_exe()
-        .map_err(|error| ClosedToolError::ResticUnavailable {
-            detail: error.to_string(),
-            guidance: error.to_string(),
-        })
-        .and_then(|executable| resolve_restic_member(&executable))
-    {
+    let restic = match installed_restic() {
         Ok(restic) => restic,
         Err(error) => {
             let result = with_detail(
@@ -569,6 +578,7 @@ fn run_read(
     let (read, outside) = installed.into_parts();
     // The outside owner never enters the actor's unwind boundary.
     let mut projected = base("error", "failed", day);
+    let mut refused = None;
     let actor = catch_unwind(AssertUnwindSafe(|| {
         let native = match day {
             Some(day) => restore_owned_day(read, day, now),
@@ -579,8 +589,9 @@ fn run_read(
             Ok((settled, report)) => Ok(Ok((settled, report))),
             Err(held) => {
                 projected = held.report().clone();
+                refused = held.refusal().said();
                 match (*held).release_refused() {
-                    Ok((refused, report)) => Ok(Err((refused, report))),
+                    Ok((read, report)) => Ok(Err((read, report))),
                     Err(held) => Err(held),
                 }
             }
@@ -588,23 +599,27 @@ fn run_read(
     }));
     match actor {
         Ok(Ok(Ok((settled, report)))) => {
-            let result = report.report().clone();
+            let mut result = report.report().clone();
             match catch_unwind(AssertUnwindSafe(|| outside.finish_owned(settled))) {
-                Ok(runtime) => OwnedRestoreCliRun::new(
-                    Custody::Finished {
-                        _report: Box::new(report),
-                        runtime,
-                        _custody: custody,
-                    },
-                    CliRestoreSettlement::Settled,
-                    result,
-                ),
+                Ok(runtime) => {
+                    result.error_text = result.error_text.or_else(|| runtime.said());
+                    OwnedRestoreCliRun::new(
+                        Custody::Finished {
+                            _report: Box::new(report),
+                            runtime,
+                            _custody: custody,
+                        },
+                        CliRestoreSettlement::Settled,
+                        result,
+                    )
+                }
                 Err(_) => unknown(Some(custody), None, Some(Box::new(report)), result),
             }
         }
-        Ok(Ok(Err((refused, report)))) => {
-            let result = report.report().clone();
-            match catch_unwind(AssertUnwindSafe(|| outside.finish_refused(refused))) {
+        Ok(Ok(Err((read, report)))) => {
+            let mut result = report.report().clone();
+            result.error_text = result.error_text.or(refused);
+            match catch_unwind(AssertUnwindSafe(|| outside.finish_refused(read))) {
                 Ok(runtime) => OwnedRestoreCliRun::new(
                     Custody::Finished {
                         _report: Box::new(report),
@@ -637,7 +652,7 @@ fn run_read(
 }
 
 #[cfg(test)]
-mod tests;
+pub(crate) mod tests;
 
 #[cfg(all(test, feature = "full-tests"))]
 #[cfg(any(target_os = "linux", target_os = "macos"))]

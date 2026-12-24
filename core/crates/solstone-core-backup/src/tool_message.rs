@@ -26,6 +26,15 @@ pub fn without_a_path(error: impl ToString) -> Option<String> {
     Some(std::io::Error::from_raw_os_error(code).to_string())
 }
 
+/// The first error of the system's in what a step that failed kept, by the name
+/// the system has for it.
+pub fn system_error(kept: &impl std::fmt::Debug) -> Option<String> {
+    let kept = format!("{kept:?}");
+    let code = Regex::new(r"(?:Os \{ code: |\(os error )(-?[0-9]+)").ok()?;
+    let code = code.captures(&kept)?.get(1)?.as_str().parse().ok()?;
+    Some(std::io::Error::from_raw_os_error(code).to_string())
+}
+
 /// The message in what the tool wrote to stderr, without any of `secrets`.
 /// `None` when it said nothing, or when `repository` could hold a key itself.
 pub fn tool_message(stderr: &str, secrets: &[String], repository: &str) -> Option<String> {

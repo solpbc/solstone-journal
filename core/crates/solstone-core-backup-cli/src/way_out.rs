@@ -83,6 +83,7 @@ pub(super) fn restore_step_text(step: RestoreStep) -> String {
         RestoreStep::Keep => "offload.restore.step.keep",
         RestoreStep::Online => "offload.restore.step.online",
         RestoreStep::Portal => "offload.restore.step.portal",
+        RestoreStep::Space => "offload.restore.step.space",
     };
     window::text(copy::cli_locale(), &format!("journal.window.backup.{name}"))
 }

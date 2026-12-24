@@ -301,18 +301,21 @@ impl ArchivePayload {
         }
     }
 
-    /// Whether an approval that ended uncertain may let go: no thread or child
-    /// of it is running, so nothing it owns can still change the journal. A
-    /// restart leaves no more than dropping it does, and the next job clears or
-    /// refuses what it finds. An unwound actor proves nothing, so it holds.
-    fn approval_at_rest(&self) -> bool {
+    /// Whether an approval or a bring-back that ended uncertain may let go: no
+    /// thread or child of it is running, so nothing it owns can still change the
+    /// journal. A restart leaves no more than dropping it does, and the next job
+    /// clears or refuses what it finds. An unwound actor proves nothing, so it
+    /// holds.
+    fn at_rest(&self) -> bool {
         match self {
             Self::ProofHeld { proof, .. } => proof.quiescent(),
+            Self::NativeHeld { native, .. } => native.quiescent(),
             Self::ReadHeld { read, .. } => read.quiescent(),
             Self::AdmissionFailure(failure) => failure.quiescent(),
             // Only a read whose every child was reaped reaches a finish; what
             // is left is the local carrier.
             Self::ProofFinished { runtime, .. }
+            | Self::NativeFinished { runtime, .. }
             | Self::Unknown {
                 runtime,
                 report: None,
@@ -621,22 +624,24 @@ pub fn handoff(
         let phase = current.view.phase.clone();
         operation::apply_terminal(current, returned.terminal.clone());
         current.view.phase = phase;
-        state.archive.retained.push(*returned);
+        retain(&mut state, *returned);
     }
     Ok(())
 }
 
-/// End an approval's own uncertain return once nothing of it runs. Its answer
-/// stays what it was. The caller drops the return, and the journal with it,
-/// under this same mutex. One whose lock isn't the one it took still holds.
+/// End an approval's or a bring-back's own uncertain return once nothing of it
+/// runs. Its answer stays what it was. The caller drops the return, and the
+/// journal with it, under this same mutex. One whose lock isn't the one it took
+/// still holds.
 fn let_go(state: &mut operation::OperationState, returned: &RejectedArchiveReturn) -> bool {
-    if state.archive.approval.generation != Some(returned.generation())
+    let approval = state.archive.approval.generation == Some(returned.generation());
+    if !(approval || state.archive.restore.is_of(&returned.ticket))
         || !state.archive.matches(&returned.ticket)
         || returned
             .custody
             .as_ref()
             .is_some_and(|custody| custody.revalidate().is_err())
-        || !returned.payload.approval_at_rest()
+        || !returned.payload.at_rest()
     {
         return false;
     }
@@ -648,19 +653,37 @@ fn let_go(state: &mut operation::OperationState, returned: &RejectedArchiveRetur
         return false;
     };
     current.worker_active = false;
-    let mut terminal = returned.terminal.clone();
-    // Everything may have been removed, but how it ended isn't certain.
-    if terminal.phase == "done" {
-        terminal.phase = "degraded".into();
-        terminal.reason_code = Some("failed".into());
+    // Everything may have been done, but how it ended isn't certain. A
+    // bring-back has said so by now.
+    operation::apply_terminal(current, uncertain(&returned.terminal, "degraded"));
+    if approval {
+        state
+            .archive
+            .approval
+            .let_go(removal::state_of(&returned.payload));
     }
-    operation::apply_terminal(current, terminal);
-    state
-        .archive
-        .approval
-        .let_go(removal::state_of(&returned.payload));
     state.archive.reservation = None;
     true
+}
+
+/// What a return that never completed shows, which is never "done".
+fn uncertain(terminal: &Terminal, phase: &str) -> Terminal {
+    let mut terminal = terminal.clone();
+    if terminal.phase == "done" {
+        terminal.phase = phase.into();
+        terminal.reason_code = Some("failed".into());
+    }
+    terminal
+}
+
+/// Keep a return that can't let go. The page says that only a restart ends it.
+fn retain(state: &mut operation::OperationState, returned: RejectedArchiveReturn) {
+    if let Some(current) = state.current.as_mut()
+        && current.generation == returned.generation()
+    {
+        current.view.journal_held = true;
+    }
+    state.archive.retained.push(returned);
 }
 
 /// Stands in for `removal::start`, which only takes a reviewed selection.
@@ -683,9 +706,10 @@ fn discharge_released(state: &mut operation::OperationState, returned: &Rejected
         && (current.worker_active || !operation::is_terminal(&current.view.phase))
     {
         current.worker_active = false;
-        operation::apply_terminal(current, returned.terminal.clone());
+        let terminal = uncertain(&returned.terminal, "error");
+        operation::apply_terminal(current, terminal.clone());
         if state.archive.approval.generation == Some(returned.generation()) {
-            state.archive.approval.discharge(&returned.terminal);
+            state.archive.approval.discharge(&terminal);
         }
     }
 }
@@ -808,7 +832,7 @@ pub fn park_rejected(slot: &SharedOperationSlot, rejected: Box<RejectedArchiveRe
             operation::apply_terminal(current, visible);
         }
     }
-    state.archive.retained.push(*rejected);
+    retain(&mut state, *rejected);
 }
 
 pub(super) fn entry(
@@ -893,10 +917,7 @@ pub(super) fn return_owned(
     // Release while the original lease custody still excludes a successor.
     let payload = match payload.release() {
         Ok(()) => {
-            if terminal.phase == "done" {
-                terminal.phase = "error".into();
-                terminal.reason_code = Some("failed".into());
-            }
+            terminal = uncertain(&terminal, "error");
             ArchivePayload::Released
         }
         Err(payload) => payload,

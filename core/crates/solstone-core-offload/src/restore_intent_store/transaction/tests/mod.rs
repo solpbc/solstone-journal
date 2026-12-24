@@ -1463,3 +1463,29 @@ fn actual_stage_capacity_query_failure_preserves_empty_stage_before_target_issua
     assert_eq!(directory.identity(), observed.directory_identity);
     assert!(directory.entries(8).unwrap().unwrap().is_empty());
 }
+
+/// The owner is shown it, and it goes with a report.
+#[test]
+fn what_stopped_a_file_is_said_without_a_path() {
+    let store = |text: &str| Hold::Store(StoreProblem::Io(text.into()));
+    let full = std::io::Error::from_raw_os_error(28).to_string();
+    let cases = [
+        (
+            Hold::Admission("the time is over".into()),
+            Some("the time is over".into()),
+        ),
+        (Hold::Admission("/home/sam/journal is a link".into()), None),
+        (
+            store("/home/sam/journal is a link"),
+            Some("Store Io".into()),
+        ),
+        (
+            store(&format!("/home/sam/journal: {full}")),
+            Some(full.clone()),
+        ),
+        (Hold::Ledger, Some("Ledger".into())),
+    ];
+    for (hold, said) in cases {
+        assert_eq!(hold.said(), said, "{hold:?}");
+    }
+}

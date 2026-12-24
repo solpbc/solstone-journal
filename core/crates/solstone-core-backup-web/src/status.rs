@@ -551,6 +551,7 @@ mod tests {
             recording_failure: None,
             report: None,
             portal_url: None,
+            journal_held: false,
         }
     }
 

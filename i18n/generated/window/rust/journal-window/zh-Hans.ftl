@@ -3264,7 +3264,7 @@ m6a6f75726e616c2e77696e646f772e6261636b75702e6f66666c6f61642e726573746f72652e656
    *[other] 恢复的文件：{ $files } · 添加到这台电脑：{ $size }
 }
 
-m6a6f75726e616c2e77696e646f772e6261636b75702e6f66666c6f61642e726573746f72652e737465702e616761696e = nothing was removed from your backup. restart your journal, then try again. if this happens again, get help.
+m6a6f75726e616c2e77696e646f772e6261636b75702e6f66666c6f61642e726573746f72652e737465702e616761696e = nothing was removed from your backup. try again, and if this happens again, get help.
 
 m6a6f75726e616c2e77696e646f772e6261636b75702e6f66666c6f61642e726573746f72652e737465702e636f6e666c696374 = if the file in your journal isn't the one you want, get help. until then, leave your backup as it is.
 
@@ -3273,6 +3273,10 @@ m6a6f75726e616c2e77696e646f772e6261636b75702e6f66666c6f61642e726573746f72652e737
 m6a6f75726e616c2e77696e646f772e6261636b75702e6f66666c6f61642e726573746f72652e737465702e6f6e6c696e65 = nothing was removed from your backup. check that your journal's computer is online, then try again. if this happens again, get help.
 
 m6a6f75726e616c2e77696e646f772e6261636b75702e6f66666c6f61642e726573746f72652e737465702e706f7274616c = turn it on there, then try again. 30 days after encrypted backup stopped, sol pbc deletes the backup it holds.
+
+m6a6f75726e616c2e77696e646f772e6261636b75702e6f66666c6f61642e726573746f72652e737465702e72657374617274 = nothing was removed from your backup. restart your journal, then try again. if this happens again, get help.
+
+m6a6f75726e616c2e77696e646f772e6261636b75702e6f66666c6f61642e726573746f72652e737465702e7370616365 = nothing was removed from your backup. free up some space on your journal's computer, then try again. if this happens again, get help.
 
 m6a6f75726e616c2e77696e646f772e6261636b75702e6f66666c6f61642e726573746f72652e756e7265616461626c652e66696c65 = 无法从你的备份读取
 

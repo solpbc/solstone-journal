@@ -979,7 +979,7 @@ journal.window.backup.offload.restore.effects = { $files_quantity ->
        *[other] files restored: { $files } · added to this computer: { $size }
     }
 
-journal.window.backup.offload.restore.step.again = nothing was removed from your backup. restart your journal, then try again. if this happens again, get help.
+journal.window.backup.offload.restore.step.again = nothing was removed from your backup. try again, and if this happens again, get help.
 
 journal.window.backup.offload.restore.step.conflict = if the file in your journal isn't the one you want, get help. until then, leave your backup as it is.
 
@@ -988,6 +988,10 @@ journal.window.backup.offload.restore.step.keep = get help with this one. until 
 journal.window.backup.offload.restore.step.online = nothing was removed from your backup. check that your journal's computer is online, then try again. if this happens again, get help.
 
 journal.window.backup.offload.restore.step.portal = turn it on there, then try again. 30 days after encrypted backup stopped, sol pbc deletes the backup it holds.
+
+journal.window.backup.offload.restore.step.restart = nothing was removed from your backup. restart your journal, then try again. if this happens again, get help.
+
+journal.window.backup.offload.restore.step.space = nothing was removed from your backup. free up some space on your journal's computer, then try again. if this happens again, get help.
 
 journal.window.backup.offload.restore.unreadable.file = couldn't be read from your backup
 

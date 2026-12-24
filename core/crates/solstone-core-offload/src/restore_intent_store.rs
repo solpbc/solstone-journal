@@ -77,7 +77,7 @@ struct StoreWrite {
     receipt: StoreWriteReceipt,
 }
 
-#[derive(Default)]
+#[derive(Debug, Default)]
 struct StoreWriteReceipt {
     #[cfg(any(unix, windows))]
     native: Option<native::NativePublication>,
@@ -208,6 +208,7 @@ mod native {
         pub(super) media: Option<Arc<MediaDirectory>>,
     }
 
+    #[derive(Debug)]
     pub(super) enum NativePublication {
         Create(Result<ExclusivePublication, DetailedAtomicError>),
         #[cfg(unix)]

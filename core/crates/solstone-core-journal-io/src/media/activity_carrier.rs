@@ -378,6 +378,7 @@ impl RootTeardownCarrier {
             leaf: None,
             removed: false,
             published: false,
+            cleanup_error: None,
             #[cfg(windows)]
             payload_delete_pending: None,
             #[cfg(windows)]

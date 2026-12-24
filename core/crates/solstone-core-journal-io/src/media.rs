@@ -448,8 +448,10 @@ pub struct MediaStage {
     // A successful no-replace rename consumed the private leaf name. The open
     // file then owns live destination content and cleanup must never unlink it.
     published: bool,
+    /// Why its last clean-up failed.
+    cleanup_error: Option<io::Error>,
     #[cfg(windows)]
-    payload_delete_pending: Option<OsString>,
+    payload_delete_pending: Option<Box<OsStr>>,
     #[cfg(windows)]
     directory_delete_pending: bool,
     // Native close can complete a pending deletion; release exclusion last.
@@ -508,6 +510,7 @@ impl MediaStage {
             leaf: None,
             removed: false,
             published: false,
+            cleanup_error: None,
             #[cfg(windows)]
             payload_delete_pending: None,
             #[cfg(windows)]
@@ -587,11 +590,17 @@ impl MediaStage {
 
     /// Cleanup of an unlaunched stage only; launched targets hide this stage.
     pub fn cleanup(&mut self) -> Cleanup {
-        match self.cleanup_exact() {
-            Ok(()) => Cleanup::Complete,
-            Err(error) if error.kind() == io::ErrorKind::InvalidData => Cleanup::Refused,
-            Err(_) => Cleanup::Pending,
+        self.cleanup_error = self.cleanup_exact().err();
+        match &self.cleanup_error {
+            None => Cleanup::Complete,
+            Some(error) if error.kind() == io::ErrorKind::InvalidData => Cleanup::Refused,
+            Some(_) => Cleanup::Pending,
         }
+    }
+
+    /// Why its last clean-up failed, if it did.
+    pub fn cleanup_error(&self) -> Option<&io::Error> {
+        self.cleanup_error.as_ref()
     }
 
     #[cfg(unix)]
@@ -653,7 +662,7 @@ impl MediaStage {
                     .map_err(crate::activity::ActivityAdmissionError::into_io)?;
                 platform::check_leaf(&directory.inner, &leaf.name, identity)?;
                 platform::mark_delete(&leaf.file)?;
-                self.payload_delete_pending = Some(leaf.name.clone());
+                self.payload_delete_pending = Some(leaf.name.as_os_str().into());
                 self.leaf = None; // Close our owned handle before confirming absence.
             }
             if let Some(name) = &self.payload_delete_pending {
@@ -1005,6 +1014,8 @@ pub struct PublicationReceipt {
     pub parent_durability: Durability,
     pub cleanup: Cleanup,
     pub identity: Option<MediaIdentity>,
+    /// Why its folder couldn't be synced. The file is there all the same.
+    pub parent_error: Option<io::Error>,
     pub error: Option<io::Error>,
 }
 
@@ -1064,6 +1075,9 @@ impl PreparedMedia {
     pub fn cleanup(&mut self) -> Cleanup {
         self.target.stage.cleanup()
     }
+    pub fn cleanup_error(&self) -> Option<&io::Error> {
+        self.target.stage.cleanup_error()
+    }
 
     /// Close the file once it's published. Only Windows and Android still hold
     /// it open then, and on Windows no other program can open it while they do.
@@ -1110,6 +1124,7 @@ impl PreparedMedia {
             parent_durability: Durability::Unproven,
             cleanup: Cleanup::Pending,
             identity: None,
+            parent_error: None,
             error: None,
         };
         let result = (|| {
@@ -1211,11 +1226,9 @@ impl PreparedMedia {
             }
             destination.revalidate()?;
             receipt.confirmation = Confirmation::Confirmed;
-            if step(MediaPrimitive::ParentSync)
-                .and_then(|()| destination.inner.sync())
-                .is_ok()
-            {
-                receipt.parent_durability = Durability::Synced
+            match step(MediaPrimitive::ParentSync).and_then(|()| destination.inner.sync()) {
+                Ok(()) => receipt.parent_durability = Durability::Synced,
+                Err(error) => receipt.parent_error = Some(error),
             }
             receipt.cleanup = self.cleanup();
             // Cleanup/sync are separate effects; confirm again at completion.

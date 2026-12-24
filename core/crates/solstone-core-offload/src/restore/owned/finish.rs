@@ -20,6 +20,23 @@ pub enum RestoreFinishRefusal<'a> {
     Lower(ReadbackError),
 }
 
+impl RestoreFinishRefusal<'_> {
+    /// What kept the run from ending well when it wasn't a file, which says so
+    /// itself. Being asked to stop is nothing that went wrong.
+    pub fn said(&self) -> Option<String> {
+        let error = match self {
+            Self::Native { file: Some(_), .. } => return None,
+            Self::Native {
+                source: Some(source),
+                ..
+            } => return solstone_core_backup::without_a_path(source),
+            Self::Native { readback, .. } => (*readback)?,
+            Self::Lower(error) => *error,
+        };
+        (error != ReadbackError::Admission(AdmissionError::Cancelled)).then(|| error.to_string())
+    }
+}
+
 struct NativeRefusal {
     file: Option<usize>,
     failure: SettlementFailure,
@@ -164,6 +181,15 @@ impl OwnedRestoreFinishHold {
         match &self.read {
             OwnedRead::Native { read, .. } => read.carrier(),
             OwnedRead::Lower(read) => read.carrier(),
+        }
+    }
+
+    /// Every child its read launched was reaped, so nothing of it is running.
+    /// This only observes; it ends and releases nothing.
+    pub fn quiescent(&self) -> bool {
+        match &self.read {
+            OwnedRead::Native { read, .. } => read.quiescent(),
+            OwnedRead::Lower(read) => read.quiescent(),
         }
     }
 

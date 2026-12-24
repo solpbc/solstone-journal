@@ -229,6 +229,7 @@ fn the_page_has_the_step_for_every_reason_a_bring_back_stops_with() {
             Some(RestoreStep::GetHelp) => Some("help"),
             Some(RestoreStep::Online) => Some("online"),
             Some(RestoreStep::Portal) => Some("portal"),
+            Some(RestoreStep::Space) => Some("space"),
             _ => None,
         };
         let entry = named.map(|name| format!("{reason}: '{name}'"));

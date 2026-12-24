@@ -417,8 +417,13 @@ fn binding_rejected_projection_preserves_facts_and_other_handoff_views() {
                 current.pending_handoff_terminal.clone(),
             )
         });
+        // The same journal is held in each case, but one view is of another job.
+        let mut expected = before;
+        if let Some(expected) = expected.as_mut() {
+            expected.0.journal_held = case != "stale";
+        }
         if case == "current" {
-            let mut expected = before.unwrap();
+            let mut expected = expected.unwrap();
             expected.0.phase = "error".into();
             expected.0.reason_code = Some("failed".into());
             expected.0.detail = terminal().detail;
@@ -429,7 +434,7 @@ fn binding_rejected_projection_preserves_facts_and_other_handoff_views() {
             expected.1 = false;
             assert_eq!(after, Some(expected));
         } else {
-            assert_eq!(after, before, "{case}");
+            assert_eq!(after, expected, "{case}");
         }
         if case == "poll" {
             state

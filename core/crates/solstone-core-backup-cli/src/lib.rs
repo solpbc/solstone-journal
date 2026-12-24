@@ -3663,6 +3663,7 @@ mod tests {
         let support = copy::text("journal.cli.backup.step.support");
         let again = way_out::restore_step_text(solstone_core_offload::restore::RestoreStep::Again);
         let keep = way_out::restore_step_text(solstone_core_offload::restore::RestoreStep::Keep);
+        let room = way_out::restore_step_text(solstone_core_offload::restore::RestoreStep::Space);
         let six = "6 files couldn't be read from your backup";
         let mut some = offload_result("degraded", Some("file_unreadable"));
         some.error_text = Some(said.into());
@@ -3673,7 +3674,7 @@ mod tests {
             ("legacy_read_failed", 6, vec![said, &step, &support]),
             ("restore_held", 0, vec![said, &again, &support]),
             ("auth_failed", 0, vec![said, &keep, &support]),
-            ("insufficient_free_space", 0, vec![said, &again, &support]),
+            ("insufficient_free_space", 0, vec![said, &room, &support]),
             ("locked", 0, vec![said, &support]),
         ] {
             some.reason = Some(reason.into());

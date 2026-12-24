@@ -221,3 +221,50 @@ pub(crate) fn join_executor() -> &'static tokio::runtime::Handle {
         })
         .handle()
 }
+
+/// The next job takes the lock and looks for what an ended one left before it
+/// creates anything. All of it goes the first time, and nothing is left that
+/// would refuse a job.
+#[cfg(all(feature = "full-tests", any(target_os = "linux", target_os = "macos")))]
+pub(crate) fn assert_next_job_clears_up(
+    root: &std::sync::Arc<solstone_core_journal_io::JournalRoot>,
+) {
+    use solstone_core_journal_io::activity::ActivityLease;
+    use solstone_core_journal_io::activity_obligations::observe_obligations;
+    use solstone_core_journal_io::media::retire_orphan_root_carriers;
+    use solstone_core_retention::remove_marked::recover_interrupted_removals;
+    use solstone_core_retention::restore_intent::recover_abandoned_restores;
+    for again in [false, true] {
+        let lease = ActivityLease::try_acquire(std::sync::Arc::clone(root)).unwrap();
+        let removals = recover_interrupted_removals(&lease).unwrap();
+        assert!(
+            removals.iter().all(|removal| removal.outcome.is_ok()),
+            "{removals:?}"
+        );
+        let restores = recover_abandoned_restores(&lease).unwrap();
+        assert!(
+            restores.iter().all(|restore| restore.outcome.is_ok()),
+            "{restores:?}"
+        );
+        let folders = retire_orphan_root_carriers(&lease).unwrap();
+        let left = observe_obligations(root).unwrap();
+        assert!(left.entries().is_empty(), "{left:?}");
+        if again {
+            assert_eq!((removals.len(), restores.len(), folders), (0, 0, 0));
+        }
+    }
+}
+
+/// Another file takes the place of the journal's lock, and the step fails.
+#[cfg(all(feature = "full-tests", any(target_os = "linux", target_os = "macos")))]
+pub(crate) fn displace_lock(journal: &Path) -> impl FnOnce() -> std::io::Result<()> + Send + use<> {
+    let journal = journal.to_owned();
+    move || {
+        fs::rename(
+            journal.join("backup-activity.lock"),
+            journal.join("taken-away"),
+        )
+        .unwrap();
+        Err(std::io::Error::from_raw_os_error(5))
+    }
+}

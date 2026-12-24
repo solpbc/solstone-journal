@@ -802,6 +802,11 @@ mod unix {
         LedgerWriteRefusal::Io(error.to_string())
     }
 
+    /// By the system's own name for it, as every other error here.
+    fn call_refusal(error: nix::errno::Errno) -> LedgerWriteRefusal {
+        io_refusal(std::io::Error::from(error))
+    }
+
     fn native_identifier(value: impl TryInto<u64>) -> Result<u64, LedgerWriteRefusal> {
         value.try_into().map_err(|_| LedgerWriteRefusal::Changed)
     }
@@ -889,8 +894,8 @@ mod unix {
             bound: &BoundLedger<'_>,
             name: &OsStr,
         ) -> Result<(), LedgerWriteRefusal> {
-            let current =
-                fstatat(&bound.offload, name, AtFlags::AT_SYMLINK_NOFOLLOW).map_err(io_refusal)?;
+            let current = fstatat(&bound.offload, name, AtFlags::AT_SYMLINK_NOFOLLOW)
+                .map_err(call_refusal)?;
             if native_identifier(current.st_dev)? != self.dev
                 || native_identifier(current.st_ino)? != self.ino
                 || current.st_nlink != 1
@@ -1007,7 +1012,7 @@ mod unix {
                 | OFlag::O_NONBLOCK,
             Mode::empty(),
         )
-        .map_err(io_refusal)?;
+        .map_err(call_refusal)?;
         let mut file = File::from(fd);
         let (stamp, bytes) = observed(&mut file, &bound, name)?;
         let Some(start) = plan::unfinished(day, &bytes) else {
@@ -1087,7 +1092,7 @@ mod unix {
                 | OFlag::O_NONBLOCK,
             Mode::from_bits_truncate(0o600),
         )
-        .map_err(io_refusal)?;
+        .map_err(call_refusal)?;
         let mut file = File::from(fd);
         let (stamp, bytes) = observed(&mut file, &bound, name)?;
         let baseline =

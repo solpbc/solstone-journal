@@ -1,13 +1,13 @@
 {
-  "description": "What to do when trying again can help.",
-  "context": "Journal window, backup view, and the journal command line. Right after why bringing recordings back from the backup stopped. Leaving out or softening the warning can cost someone their only copy.",
+  "description": "Follows the reason why bringing recordings back from the backup stopped, on the Backup page and in the terminal. Trying again can help.",
+  "context": "Follows the reason why bringing recordings back from the backup stopped, on the Backup page and in the terminal. Trying again can help.",
   "bundles": [
     "journal-window"
   ],
   "arguments": [],
   "format_intent": "text",
-  "source_revision": "ff093e2fc00a73a6a88c1ce416517cb62cad03a0ab1a6c1ffee97f62c4fc325c",
-  "max_length": 172,
+  "source_revision": "a35404febafa751be84a149407155f89e17e4cdaf983165088b74aba996f5f67",
+  "max_length": 136,
   "risk": "routine",
   "auto_merge": true,
   "surfaces": [

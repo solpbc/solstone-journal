@@ -94,6 +94,7 @@ fn dispositions_order_duplicate_names_and_large_effects_are_preserved() {
         parent_durability: Durability::Unproven,
         cleanup: Cleanup::Pending,
         identity: None,
+        parent_error: None,
         error: Some(io::Error::other(PRIVATE)),
     };
     let dispositions = [
@@ -385,6 +386,7 @@ fn typed_register_refusals_preserve_publication_and_hide_private_diagnostics() {
             parent_durability: Durability::Unproven,
             cleanup: Cleanup::Pending,
             identity: None,
+            parent_error: None,
             error: None,
         };
         let mut facts = transaction();

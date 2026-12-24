@@ -21,8 +21,11 @@ pub(super) fn prepare(
         binding_write: None,
         refusal: None,
     };
-    if let Err(error) = outcome.prepare() {
-        outcome.refusal = Some(error);
+    if let Err(mut refusal) = outcome.prepare() {
+        // Before it goes, and what it met with it.
+        let met = outcome.probe_owner.as_ref().and_then(ProbeOwner::error);
+        refusal.said = met.and_then(solstone_core_backup::system_error);
+        outcome.refusal = Some(refusal);
         release_probe(&mut outcome.probe_owner, &mut outcome.probes);
     }
     outcome

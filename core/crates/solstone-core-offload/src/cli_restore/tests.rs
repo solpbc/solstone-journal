@@ -13,6 +13,13 @@ impl Clock for FixedClock {
     }
 }
 
+#[cfg(feature = "full-tests")]
+thread_local! {
+    /// Stands in for the installed backup tool, once.
+    pub(crate) static RESTIC: std::cell::Cell<Option<std::path::PathBuf>> =
+        const { std::cell::Cell::new(None) };
+}
+
 #[test]
 fn whole_cli_restore_result_is_send_static() {
     fn closed<T: Send + 'static>() {}
@@ -296,9 +303,8 @@ fn what_passes_by_itself_is_never_the_step_that_needs_help_first() {
         assert_eq!(why_unopened(&error), reason, "{error}");
         assert_eq!(restore_step(reason), step, "{reason}");
     }
-    // It stays held until the journal restarts.
     assert_eq!(
         restore_step("insufficient_free_space"),
-        Some(RestoreStep::Again)
+        Some(RestoreStep::Space)
     );
 }

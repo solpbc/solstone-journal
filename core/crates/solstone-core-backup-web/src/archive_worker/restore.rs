@@ -33,7 +33,7 @@ use solstone_core_offload::restore::owned::{self, RestoreFinishRefusal, SettledR
 use solstone_core_offload::restore::{RestoreResult, why_unopened};
 use solstone_core_offload::run_record::record_bring_back;
 
-use super::{ArchivePayload, PreparedArchiveWorker, entry, return_owned, runtime_facts};
+use super::{ArchivePayload, PreparedArchiveWorker, entry, return_owned, runtime_facts, uncertain};
 use crate::operation::{SharedOperationSlot, Terminal};
 use crate::restore_report;
 
@@ -150,6 +150,31 @@ pub(super) struct Custody {
 }
 
 impl Custody {
+    /// Whether this is the return of the bring-back that was started last.
+    pub(super) fn is_of(&self, ticket: &ArchiveTicket) -> bool {
+        #[cfg(any(
+            target_os = "linux",
+            target_os = "macos",
+            target_os = "windows",
+            target_os = "ios",
+            target_os = "android"
+        ))]
+        {
+            let started = self.ticket.as_ref();
+            started.is_some_and(|started| Arc::ptr_eq(&started.0, &ticket.0))
+        }
+        #[cfg(not(any(
+            target_os = "linux",
+            target_os = "macos",
+            target_os = "windows",
+            target_os = "ios",
+            target_os = "android"
+        )))]
+        {
+            let _ = ticket;
+            false
+        }
+    }
     pub(super) fn needs_settlement(&self) -> bool {
         #[cfg(any(
             target_os = "linux",
@@ -305,9 +330,10 @@ pub(crate) fn start(
     #[cfg(all(test, feature = "full-tests"))]
     let control = tests::take_dispatch();
     match operation::spawn_thread(move || {
+        let run = || run_pending(&slot, &ticket);
         #[cfg(all(test, feature = "full-tests"))]
-        tests::install_dispatch(control);
-        run_pending(&slot, &ticket);
+        let run = || tests::dispatched(control, run);
+        run();
     }) {
         Ok(worker) => state.archive.restore.worker = Some(worker),
         Err(_) => {
@@ -410,7 +436,9 @@ fn run_pending(slot: &SharedOperationSlot, ticket: &ArchiveTicket) {
             .remaining(input.begin.ticket.0.clock.as_ref())
             .map_err(UnusedRefusal::Budget)?;
         #[cfg(all(test, feature = "full-tests"))]
-        tests::before_resolver();
+        if let Some(restic) = tests::before_resolver() {
+            return Ok(restic.into());
+        }
         super::resolve_read_invocation(&input.begin.ticket.0.root, &input.executable)
             .map_err(UnusedRefusal::Tools)
     }));
@@ -611,6 +639,8 @@ pub fn all(slot: &SharedOperationSlot, worker: PreparedArchiveWorker, now: u64) 
 }
 
 fn run(slot: &SharedOperationSlot, worker: PreparedArchiveWorker, day: Option<&str>, now: u64) {
+    #[cfg(all(test, feature = "full-tests"))]
+    tests::before_entry(slot);
     // The outside owner never enters the actor's unwind boundary.
     let PreparedArchiveWorker {
         ticket,
@@ -632,6 +662,7 @@ fn run(slot: &SharedOperationSlot, worker: PreparedArchiveWorker, day: Option<&s
     }
     let mut terminal = Terminal::error("failed");
     let mut ended = None;
+    let mut met = None;
     let clock = Arc::clone(&ticket.0.clock);
     let root = Arc::clone(&ticket.0.root);
     let actor = catch_unwind(AssertUnwindSafe(|| {
@@ -655,16 +686,12 @@ fn run(slot: &SharedOperationSlot, worker: PreparedArchiveWorker, day: Option<&s
                     native.report(),
                     restore_report::held(&native),
                 );
+                met = native.refusal().said();
                 let refusal = native_refusal(native.refusal());
                 // A refused restore ends here once no stage of its own remains
                 // and its children were reaped; anything else stays held.
                 let native = match native.release_refused() {
                     Ok((read, report)) => {
-                        // An unqualified read never presents as done.
-                        if terminal.phase == "done" {
-                            terminal.phase = "error".into();
-                            terminal.reason_code = Some("failed".into());
-                        }
                         if let Some(view) = terminal.report.as_mut() {
                             view["settlement"] = json!({"state":"refused", "refusal":refusal});
                         }
@@ -758,18 +785,19 @@ fn run(slot: &SharedOperationSlot, worker: PreparedArchiveWorker, day: Option<&s
             }
         }
     };
+    let finished = payload.completed();
+    // One that isn't known to have ended well never presents as done.
+    if !finished {
+        terminal = uncertain(&terminal, "error");
+    }
+    // What the backup tool or a file said comes first.
+    if let ArchivePayload::NativeFinished { runtime, .. } = &payload {
+        met = met.or_else(|| runtime.said());
+    }
+    terminal.error_text = terminal.error_text.or(met);
     // Before the page is told it ended, so that what it reads next has this.
     if let Some(mut ended) = ended {
-        if terminal.phase == "error" {
-            ended.status = "error".into();
-            ended.reason.clone_from(&terminal.reason_code);
-        }
-        let finished = matches!(
-            &payload,
-            ArchivePayload::NativeFinished { runtime, .. }
-                if runtime.state()
-                    == solstone_core_backup_runtime::DirectReadFinishState::Completed
-        );
+        ended.error_text.clone_from(&terminal.error_text);
         record_bring_back(root.canonical_path(), clock.now_unix(), &ended, finished);
     }
     return_owned(slot, ticket, Some(custody), payload, terminal);

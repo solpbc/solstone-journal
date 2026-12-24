@@ -13,6 +13,7 @@ use solstone_core_backup_runtime::{
     DirectReadFinishOwner, UreqHttpTransport, admit_prepared_archive_owned_read_installed,
 };
 use solstone_core_journal_io::activity::ActivityLease;
+use solstone_core_journal_io::locking::{LockOptions, hold_lock};
 use solstone_core_journal_io::media::{
     MediaPrimitive, run_with_media_hook, run_with_nth_media_hook,
 };
@@ -166,6 +167,14 @@ impl OnlyInBackup {
     }
 
     fn bring_back(&self) -> (OwnedRestoreRunOutcome, DirectReadFinishOwner) {
+        self.bring_back_after(|| {})
+    }
+
+    /// With the backup open and nothing read yet, `before` comes first.
+    fn bring_back_after(
+        &self,
+        before: impl FnOnce(),
+    ) -> (OwnedRestoreRunOutcome, DirectReadFinishOwner) {
         let budget =
             ArchiveBudget::new_cancellable(self.clock.as_ref(), self.cancel.clone()).unwrap();
         let prepared = OwnedPreparedArchiveOperation::prepare(
@@ -184,6 +193,7 @@ impl OnlyInBackup {
         .unwrap_or_else(|failure| panic!("admission: {:?}", failure.error()))
         .into_parts();
         let now = u64::try_from(CURRENT_NOW).unwrap();
+        before();
         (restore_owned_all(read, now), outside)
     }
 
@@ -711,6 +721,123 @@ fn what_is_left_of_a_recording_decides_whether_the_run_lets_go() {
             assert!(!backup.another_may_start(), "{case}");
         }
     }
+}
+
+#[test]
+fn an_old_upload_whose_line_cannot_be_written_says_why() {
+    let backup = OnlyInBackup::new(0, 1);
+    let records = backup.fixture.journal.path().join("health/offload");
+    let busy = hold_lock(records.join("ledger"), LockOptions::default()).unwrap();
+    let (outcome, _outside) = backup.bring_back();
+    drop(busy);
+    let told = outcome.report();
+    assert_eq!(told.files_restored, 0, "{told:?}");
+    let detail = told.reason_detail.as_deref();
+    let text = told.error_text.as_deref().unwrap_or_default();
+    assert!(text.ends_with(detail.unwrap()), "{told:?}");
+}
+
+/// The folder it's read back into can't be made, so it was never read.
+#[test]
+fn an_old_upload_without_room_for_its_folder_says_why() {
+    let backup = OnlyInBackup::new(0, 1);
+    // The first one is the run's own.
+    let ((outcome, _outside), happened) = run_with_nth_media_hook(
+        MediaPrimitive::StageCreated,
+        2,
+        || Err(std::io::Error::from_raw_os_error(28)),
+        || backup.bring_back(),
+    );
+    assert!(happened);
+    let told = outcome.report();
+    let text = told.error_text.as_deref().unwrap_or_default();
+    let expected = std::io::Error::from_raw_os_error(28).to_string();
+    assert!(text.ends_with(&expected), "{told:?}");
+}
+
+/// Everything is back, and then the run can't end as it should. The terminal
+/// says why, and never that it's done.
+#[test]
+fn the_terminal_says_why_a_run_that_brought_all_back_did_not_end_well() {
+    type Stop = fn(&OnlyInBackup) -> std::io::Result<()>;
+    // Each recording's folder is synced once with the file there, and once to
+    // settle it. The run's own folder goes last.
+    let settled = (MediaPrimitive::ParentSync, 4);
+    let last = (MediaPrimitive::CarrierRetirementRootSync, 1);
+    let full = std::io::Error::from_raw_os_error(28).to_string();
+    let cases: [(_, Stop, Option<&str>); 3] = [
+        (
+            settled,
+            |backup| {
+                backup.clock.left.store(0, Ordering::SeqCst);
+                Ok(())
+            },
+            Some("the archive operation deadline was reached"),
+        ),
+        (
+            settled,
+            |backup| {
+                backup.cancel.cancel();
+                Ok(())
+            },
+            None,
+        ),
+        (
+            last,
+            |_| Err(std::io::Error::from_raw_os_error(28)),
+            Some(&full),
+        ),
+    ];
+    for ((primitive, nth), stop, expected) in cases {
+        let backup = Arc::new(OnlyInBackup::new(2, 0));
+        crate::cli_restore::tests::RESTIC.set(Some(backup.archive.restic.program().to_owned()));
+        let there = Arc::clone(&backup);
+        let (run, happened) = run_with_nth_media_hook(
+            primitive,
+            nth,
+            move || stop(&there),
+            || {
+                crate::cli_restore::run_cli_restore_with_cancellation(
+                    backup.fixture.journal.path(),
+                    backup.clock.clone(),
+                    None,
+                    backup.cancel.clone(),
+                )
+            },
+        );
+        assert!(happened, "{expected:?}");
+        assert_eq!(backup.here(), [1, 2], "{expected:?}");
+        assert!(!run.completed(), "{expected:?}");
+        assert_eq!(run.result().error_text.as_deref(), expected);
+    }
+}
+
+/// Not even when nothing was read yet.
+#[test]
+fn being_asked_to_stop_is_no_error() {
+    let backup = OnlyInBackup::new(1, 1);
+    let (outcome, _outside) = backup.bring_back_after(|| backup.cancel.cancel());
+    let told = outcome.report();
+    assert_eq!((told.files_restored, told.error_text.as_deref()), (0, None));
+    assert_ne!(told.status, "ok", "{told:?}");
+}
+
+/// The newer upload never starts, and the older one has nothing to add.
+#[test]
+fn settings_that_cannot_be_read_are_named_with_an_old_upload_too() {
+    let backup = OnlyInBackup::new(1, 1);
+    std::fs::remove_dir_all(backup.recording(2)).unwrap();
+    let settings = backup.fixture.journal.path().join("config/journal.json");
+    let mut without: serde_json::Value =
+        serde_json::from_slice(&std::fs::read(&settings).unwrap()).unwrap();
+    without["backup"]["offload"] = serde_json::json!({"enabled":true});
+    std::fs::write(&settings, serde_json::to_vec(&without).unwrap()).unwrap();
+    let (outcome, _outside) = backup.bring_back();
+    let told = outcome.report();
+    assert_eq!((told.files_restored, backup.here().len()), (0, 0));
+    let text = told.error_text.as_deref();
+    let expected = "archive configuration could not be read";
+    assert_eq!(text, Some(expected), "{told:?}");
 }
 
 #[test]

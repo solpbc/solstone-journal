@@ -5507,7 +5507,7 @@ asyncCase('a bring-back that passed over files says how many and what to do, whi
 asyncCase('each reason a restore of media stops for has words, and a step that fits it', async () => {
   const labels = 'journal.window.backup.copy.offload.restore.reason.labels.';
   const steps = {
-    again: ['failed', 'file_unreadable', 'insufficient_free_space', 'restore_held', 'stream_marker_failed', 'something_new'],
+    again: ['failed', 'file_unreadable', 'restore_held', 'stream_marker_failed', 'something_new'],
     conflict: ['restore_conflict'],
     keep: ['archive_unbound', 'auth_failed', 'ledger_degraded', 'legacy_read_failed', 'legacy_review_held',
       'legacy_verification_failed', 'missing_file_after_restore', 'repo_missing', 'segment_identity', 'segment_missing', 'verification_failed'],
@@ -5515,6 +5515,7 @@ asyncCase('each reason a restore of media stops for has words, and a step that f
     help: ['backup_not_ready', 'rclone_unavailable', 'restic_unavailable'],
     none: ['locked', 'restore_not_published'],
     portal: ['hosted_entitlement_inactive'],
+    space: ['insufficient_free_space'],
   };
   for (const [step, reasons] of Object.entries(steps)) {
     for (const reason of reasons) {
@@ -5538,6 +5539,33 @@ asyncCase('each reason a restore of media stops for has words, and a step that f
       assert.strictEqual(block.children[0].hidden, wanted === '');
       assert.strictEqual(block.querySelector('pre').textContent, said);
     }
+  }
+});
+
+asyncCase('a restore of media asks for a restart only while the journal is still held', async () => {
+  const shown = async (operation) => {
+    const harness = createHarness({ respond(call) {
+      if (call.url === '/app/backup/status') return response({ ...finishedBackup(600), next: null, operation: { kind: 'offload_restore', ...operation } });
+      if (call.url === '/app/backup/offload/status') return response({ success: true, offload: { enabled: true }, days: [], last_restore: null });
+    } });
+    await ready(harness);
+    const step = (name) => messageOf(harness, `journal.window.backup.offload.restore.step.${name}`);
+    return [harness.root.querySelector('[data-operation-error]').textContent, step];
+  };
+  const ended = { phase: 'error', standing: 'trouble', reason_code: 'failed' };
+  const running = { phase: 'restoring', standing: 'running', reason_code: 'failed' };
+  for (const [operation, wanted] of [
+    [ended, 'again'],
+    [{ ...ended, reason_code: 'insufficient_free_space' }, 'space'],
+    [{ ...ended, journal_held: true }, 'restart'],
+    [{ ...running, journal_held: true }, 'restart'],
+    [{ ...running, reason_code: 'timeout', journal_held: true }, 'restart'],
+    // These don't end in trying again.
+    [{ ...ended, reason_code: 'verification_failed', journal_held: true }, 'keep'],
+    [{ ...ended, reason_code: 'restore_conflict', journal_held: true }, 'conflict'],
+  ]) {
+    const [line, step] = await shown(operation);
+    assert.ok(line.endsWith(step(wanted)), `${JSON.stringify(operation)}: ${line}`);
   }
 });
 

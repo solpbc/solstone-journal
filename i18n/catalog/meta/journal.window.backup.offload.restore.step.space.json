@@ -1,0 +1,16 @@
+{
+  "description": "Follows the reason that the journal's computer didn't have enough free space to bring recordings back from the backup, on the Backup page and in the terminal.",
+  "context": "Follows the reason that the journal's computer didn't have enough free space to bring recordings back from the backup, on the Backup page and in the terminal.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "9716bd563600fbcd89e9c2721faa220f1c006aab95457e7f02af5f358de88d97",
+  "max_length": 212,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

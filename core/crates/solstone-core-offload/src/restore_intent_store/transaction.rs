@@ -58,6 +58,20 @@ pub(super) enum Hold {
     Retirement,
 }
 
+impl Hold {
+    /// The error it keeps, or else what it's called here, and never a path.
+    fn said(&self) -> Option<String> {
+        if let Self::Admission(error) = self {
+            return solstone_core_backup::without_a_path(error);
+        }
+        let kept = format!("{self:?}");
+        solstone_core_backup::system_error(self)
+            .or_else(|| solstone_core_backup::without_a_path(&kept))
+            // Up to the text it keeps, which names a path.
+            .or_else(|| Some(kept.split_once('"')?.0.replace('(', " ").trim().into()))
+    }
+}
+
 mod observation;
 use observation::observe_restore_obligations;
 
@@ -513,6 +527,7 @@ struct Record {
     writes: Vec<StoreWriteReceipt>,
 }
 
+#[derive(Debug)]
 struct NoEffectCleanup {
     cleanup: Cleanup,
     parent_sync: Option<std::io::Result<()>>,

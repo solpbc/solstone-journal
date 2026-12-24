@@ -8,12 +8,9 @@ use serde_json::{Value, json};
 use solstone_core_backup::archive_readback::scripted::{REPOSITORY_ID, ScriptedRestic};
 use solstone_core_backup::bounded_child::lose_next_child;
 use solstone_core_backup::{Destination, generate_and_store_keys, set_destination, set_enabled};
-use solstone_core_journal_io::activity_obligations::observe_obligations;
-use solstone_core_journal_io::media::retire_orphan_root_carriers;
-use solstone_core_retention::remove_marked::recover_interrupted_removals;
-use solstone_core_retention::restore_intent::recover_abandoned_restores;
 
 use super::*;
+use crate::test_support::{assert_next_job_clears_up, displace_lock};
 
 const RAW: &[u8] = b"synthetic original";
 
@@ -114,7 +111,7 @@ impl Approving {
         let ended = self.ended(generation);
         assert_eq!(running(slot), None, "{ended:?}");
         assert!(!operation::is_busy(slot), "{ended:?}");
-        self.assert_next_job_clears_up();
+        assert_next_job_clears_up(&self.root);
         assert!(TeardownLease::try_acquire(Arc::clone(&self.root)).is_ok());
         assert!(response(slot, generation).unwrap().status().is_success());
         assert!(cancel_response(slot, generation).is_err());
@@ -122,31 +119,6 @@ impl Approving {
         assert_eq!((again.state, again.report), (ended.state, ended.report));
         assert!(operation::begin(slot, "enable", None, None, None).is_ok());
         assert!(status(slot, generation).is_err());
-    }
-
-    /// The next job takes the lock and looks for what an ended one left before
-    /// it creates anything. All of it goes the first time, and nothing is left
-    /// that would refuse a job.
-    fn assert_next_job_clears_up(&self) {
-        for again in [false, true] {
-            let lease = ActivityLease::try_acquire(Arc::clone(&self.root)).unwrap();
-            let removals = recover_interrupted_removals(&lease).unwrap();
-            assert!(
-                removals.iter().all(|removal| removal.outcome.is_ok()),
-                "{removals:?}"
-            );
-            let restores = recover_abandoned_restores(&lease).unwrap();
-            assert!(
-                restores.iter().all(|restore| restore.outcome.is_ok()),
-                "{restores:?}"
-            );
-            let folders = retire_orphan_root_carriers(&lease).unwrap();
-            let left = observe_obligations(&self.root).unwrap();
-            assert!(left.entries().is_empty(), "{left:?}");
-            if again {
-                assert_eq!((removals.len(), restores.len(), folders), (0, 0, 0));
-            }
-        }
     }
 
     /// Nothing else gets the journal, and a page that opens now has to know.
@@ -450,18 +422,6 @@ fn an_approval_that_may_still_be_at_work_keeps_the_journal() {
     assert!(!ended.let_go);
     assert_eq!(running(&deps.operations), Some(generation));
     assert!(operation::is_busy(&deps.operations));
-}
-
-fn displace_lock(journal: &std::path::Path) -> impl FnOnce() -> std::io::Result<()> + use<> {
-    let journal = journal.to_owned();
-    move || {
-        fs::rename(
-            journal.join("backup-activity.lock"),
-            journal.join("taken-away"),
-        )
-        .unwrap();
-        refused()
-    }
 }
 
 /// A return nobody waits for any more is kept, and says nothing for its

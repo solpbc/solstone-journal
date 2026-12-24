@@ -50,6 +50,10 @@ pub struct Operation {
     #[serde(skip_serializing_if = "Option::is_none")]
     pub report: Option<serde_json::Value>,
     pub portal_url: Option<String>,
+    /// It ended, but not in a way that lets the journal take another job before
+    /// it restarts.
+    #[serde(skip_serializing_if = "std::ops::Not::not")]
+    pub journal_held: bool,
 }
 
 /// What an operation means to the owner, on Home and in the status summary.
@@ -129,6 +133,7 @@ pub(crate) fn apply_terminal(current: &mut Slot, terminal: Terminal) {
     current.view.recording_failure = terminal.recording_failure;
     current.view.report = terminal.report;
     current.view.portal_url = None;
+    current.view.journal_held = false;
     current.nonce = None;
     current.restore_key = None;
     current.pending_handoff_terminal = None;
@@ -743,6 +748,7 @@ pub(crate) fn install_slot(
         recording_failure: None,
         report: None,
         portal_url,
+        journal_held: false,
     };
     *current = Some(Slot {
         view,
@@ -1360,6 +1366,7 @@ mod terminal_tests {
                 recording_failure: None,
                 report: None,
                 portal_url,
+                journal_held: false,
             },
             nonce,
             restore_key,

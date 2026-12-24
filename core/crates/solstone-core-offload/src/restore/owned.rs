@@ -10,6 +10,7 @@ use solstone_core_journal_io::paths::SegmentLayout;
 use std::sync::Arc;
 use std::time::Duration;
 
+use solstone_core_backup::archive_admission::AdmissionError;
 use solstone_core_backup::archive_readback::{OwnedReadOperation, ReadbackError};
 use solstone_core_journal_io::media::{
     Cleanup, Durability, PublicationReceipt, RemovalReceipt, RootActivityCarrier,
@@ -155,7 +156,8 @@ pub struct RestoreFileFacts<'a> {
     pub reason: Option<&'a str>,
     pub files_restored: u64,
     pub bytes_restored: u64,
-    /// What the backup tool said about a file it couldn't read.
+    /// What the backup tool said about a file it couldn't read, or the error a
+    /// run stopped for.
     pub said: Option<&'a str>,
     pub evidence: FileEvidence<'a>,
 }
@@ -240,6 +242,9 @@ impl FileRecord {
         self.owner = FileOwner::Transaction(Box::new(outcome));
         let stopped = !self.settle(carrier);
         self.reason = if stopped {
+            if let FileOwner::Transaction(outcome) = &self.owner {
+                self.said = outcome.said(self.unsettled.as_ref());
+            }
             Some("restore_held")
         } else {
             match self.disposition {
@@ -356,14 +361,12 @@ fn run(
             legacy: Vec::new(),
         };
     };
-    let required = metadata_allowance()
-        .ok_or_else(|| "metadata allowance overflow".into())
-        .and_then(|metadata| {
-            operation
-                .as_read()
-                .offload_required_bytes(largest, metadata)
-                .map_err(|error| error.to_string())
-        });
+    let required = metadata_allowance().ok_or(None).and_then(|metadata| {
+        let operation = operation.as_read();
+        operation
+            .offload_required_bytes(largest, metadata)
+            .map_err(Some)
+    });
     match required {
         Ok(required) => execute(operation, report, files, time, required),
         Err(error) => {
@@ -371,7 +374,14 @@ fn run(
                 file.reason.get_or_insert("restore_held");
             }
             summarize(&mut report, &files);
-            report.reason_detail = Some(error);
+            // Being asked to stop is nothing that went wrong.
+            let asked = ReadbackError::Admission(AdmissionError::Cancelled);
+            let met = error.filter(|error| *error != asked);
+            report.error_text = met.map(|error| error.to_string());
+            report.reason_detail = Some(error.map_or_else(
+                || "metadata allowance overflow".into(),
+                |error| error.to_string(),
+            ));
             OwnedRestoreRunOutcome {
                 report,
                 _operation: operation,
@@ -513,7 +523,8 @@ fn destination<'a>(
 /// As many as fit in what an owner sends.
 const NAMED_FILES: usize = 20;
 
-/// The files that couldn't be read, each with what the backup tool said.
+/// The files that couldn't be read, and the one a run stopped at, each with what
+/// was said about it.
 fn what_was_said(files: &[FileRecord]) -> Option<String> {
     let mut lines = files.iter().filter_map(|file| {
         let said = file.said.as_deref()?;

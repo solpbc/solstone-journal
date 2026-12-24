@@ -1190,13 +1190,18 @@
     'legacy_review_held', 'legacy_verification_failed', 'missing_file_after_restore', 'repo_missing', 'segment_identity',
     'segment_missing', 'verification_failed'];
   const RESTORE_STEPS = { __proto__: null, backup_not_ready: 'help', rclone_unavailable: 'help', restic_unavailable: 'help',
-    destination_admission_failed: 'online', hosted_entitlement_inactive: 'portal', restore_conflict: 'conflict', timeout: 'online' };
-  function restoreStep({ scope, reason, files_unreadable: count }) {
+    destination_admission_failed: 'online', hosted_entitlement_inactive: 'portal', insufficient_free_space: 'space',
+    restore_conflict: 'conflict', timeout: 'online' };
+  // Steps that don't end in trying again, so they fit also while only a restart
+  // lets the journal go. The terminal's own bring-back always lets go.
+  const RESTORE_WAITS = ['conflict', 'help', 'keep'];
+  function restoreStep({ scope, reason, files_unreadable: count, held }) {
     // Nothing about bringing media back again fits a restore of the whole journal.
     if (scope === 'journal') return window.JournalI18n.render('journal.window.backup.status.step.get.help');
     if (count > 0) return unreadableText('step');
     if (!reason || RESTORE_PLAIN.includes(reason)) return '';
-    const step = RESTORE_KEEP.includes(reason) ? 'keep' : RESTORE_STEPS[reason] || 'again';
+    const fits = RESTORE_KEEP.includes(reason) ? 'keep' : RESTORE_STEPS[reason] || 'again';
+    const step = held && !RESTORE_WAITS.includes(fits) ? 'restart' : fits;
     return window.JournalI18n.render(step === 'help' ? 'journal.window.backup.status.step.get.help'
       : `journal.window.backup.offload.restore.step.${step}`);
   }
@@ -2020,7 +2025,7 @@
       : passedOver ? `${restoreReasonText(report)} ${unreadableText('step')}`
       : !operation.reason_code ? ''
       : operation.kind !== 'offload_restore' ? operationWords(operation)
-      : [operationWords(operation), restoreStep({ reason: operation.reason_code })].filter(Boolean).join(' ');
+      : [operationWords(operation), restoreStep({ reason: operation.reason_code, held: operation.journal_held })].filter(Boolean).join(' ');
     setText('[data-operation-error]', errorLabel);
   }
 

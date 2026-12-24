@@ -61,6 +61,7 @@ pub enum RestoreStep {
     Online,
     /// Turn encrypted backup on again, before its backup is deleted.
     Portal,
+    Space,
 }
 
 /// None where the reason says all there is to do.
@@ -81,6 +82,7 @@ pub fn restore_step(reason: &str) -> Option<RestoreStep> {
         | "verification_failed" => RestoreStep::Keep,
         "backup_not_ready" | "rclone_unavailable" | "restic_unavailable" => RestoreStep::GetHelp,
         "restore_conflict" => RestoreStep::Conflict,
+        "insufficient_free_space" => RestoreStep::Space,
         // Storage or a service out of reach ends here, and passes by itself.
         "destination_admission_failed" | "timeout" => RestoreStep::Online,
         _ => RestoreStep::Again,

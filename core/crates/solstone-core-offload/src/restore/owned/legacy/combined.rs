@@ -198,7 +198,14 @@ pub(in crate::restore::owned) fn continue_with_legacy(
         stopped = left_over || met.is_some() && !passed_over;
         // Being asked to stop is nothing that went wrong.
         let asked = ReadbackError::Admission(AdmissionError::Cancelled);
-        let said = said.or_else(|| Some(met.filter(|error| *error != asked)?.to_string()));
+        let said = said
+            .or_else(|| Some(met.filter(|error| *error != asked)?.to_string()))
+            .or_else(|| refusal.said.clone())
+            .or_else(|| {
+                let probe = probe_owner.as_ref().and_then(ProbeOwner::error);
+                solstone_core_backup::system_error(&(probe, &binding_write))
+            })
+            .or_else(|| left_over.then(|| refusal.reason.into()));
         let stopped_by = met.and_then(|error| refused_by_read(&error));
         // An upload is read whole, so one file of it holds back the others.
         let failed = |file: &FileRecord| {
@@ -235,7 +242,10 @@ pub(in crate::restore::owned) fn continue_with_legacy(
             }));
         }
     }
+    // Why nothing newer could start still counts when no upload here says more.
+    let before = report.error_text.take();
     summarize(&mut report, &files);
+    report.error_text = report.error_text.or(before);
     OwnedRestoreRunOutcome {
         report,
         _operation: operation,

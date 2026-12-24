@@ -291,3 +291,16 @@ fn an_error_that_could_name_a_file_is_not_shown() {
         assert_eq!(without_a_path(named), None, "{named}");
     }
 }
+
+#[test]
+fn the_systems_error_is_found_in_what_a_failed_step_kept() {
+    let full = std::io::Error::from_raw_os_error(28);
+    let name = full.to_string();
+    let wrapped = std::io::Error::other(format!("/home/someone/journal: {name}"));
+    assert_eq!(system_error(&full).as_ref(), Some(&name));
+    assert_eq!(system_error(&(None::<u8>, Some(&wrapped), 5)), Some(name));
+    // One that never came from the system has no name to give.
+    let refused = std::io::Error::other("/home/someone/journal: refused");
+    assert_eq!(system_error(&refused), None);
+    assert_eq!(system_error(&"code: 28"), None);
+}

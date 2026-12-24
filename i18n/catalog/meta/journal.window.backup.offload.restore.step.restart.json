@@ -1,0 +1,16 @@
+{
+  "description": "Follows the reason why bringing recordings back from the backup stopped, on the Backup page. Until it's restarted, the journal refuses to try again.",
+  "context": "Follows the reason why bringing recordings back from the backup stopped, on the Backup page. Until it's restarted, the journal refuses to try again.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "ff093e2fc00a73a6a88c1ce416517cb62cad03a0ab1a6c1ffee97f62c4fc325c",
+  "max_length": 172,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}
