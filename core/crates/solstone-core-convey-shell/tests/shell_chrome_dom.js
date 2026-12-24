@@ -3664,6 +3664,7 @@ asyncCase('a device\'s own lock counts as a lock, also one that is soon opened, 
   said.length = 0;
   h.document.hidden = true;
   h.state(true, true);
+  assert.strictEqual(h.gate.pinNeeded, false);
   h.document.hidden = false;
   h.state(true, true);
   assert.deepStrictEqual([h.gate.covered, h.gate.pinNeeded, said.includes('pin-needed')], [false, false, false]);

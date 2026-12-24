@@ -1146,7 +1146,7 @@ test('locks: a page that is back in time sends as before', async () => {
   assert.deepStrictEqual([await outcomeOf(page), still()], ['sent', true]);
 });
 
-test('locks: a device\'s lock counts while the page is hidden, and until the app says it is open', async () => {
+test('locks: a screen lock counts while the page is hidden, a device\'s own lock once its time has run out', async () => {
   const pin = makePage({ pin: true, grant: true, types: DEVICE_LOCK });
   await pin.clock.advance(0);
   const lock = pin.window.solDashboardLock;
@@ -1163,8 +1163,19 @@ test('locks: a device\'s lock counts while the page is hidden, and until the app
   await flush();
   const still = page.window.solContinuity.visit();
   assert.strictEqual(await outcomeOf(page), 'sent');
+  // Back in time, the app keeps it open, and says so only then.
   hide(page, true);
   await page.clock.advance(5000);
+  assert.strictEqual(await outcomeOf(page), 'sent', 'away for five seconds');
+  hide(page, false);
+  await flush();
+  assert.deepStrictEqual([await outcomeOf(page), still()], ['sent', true], 'the app hasn\'t said yet');
+  say(true);
+  await flush();
+  assert.deepStrictEqual([page.window.solDashboardLock.covered, still()], [false, true]);
+  hide(page, true);
+  await page.clock.advance(300000);
+  assert.strictEqual(await outcomeOf(page), 'not_sent', 'the time has run out');
   hide(page, false);
   await flush();
   assert.strictEqual(await outcomeOf(page), 'not_sent', 'the app hasn\'t said');
@@ -1173,6 +1184,63 @@ test('locks: a device\'s lock counts while the page is hidden, and until the app
   await flush();
   assert.deepStrictEqual([await outcomeOf(page), still(), behind(), page.window.solContinuity.visit()()], ['sent', false, false, true],
     'work from before the lock, or begun behind it, doesn\'t go on after it');
+});
+
+test('locks: the app\'s own word locks at once, and so does being away when no time is allowed', async () => {
+  for (const [name, timeout, away] of [
+    ['the app says locked', 300, (page) => page.window.solDashboardLock.deviceState({ version: 1, supported: true, enabled: true, unlocked: false })],
+    ['the screen was locked', 300, (page) => page.window.solDashboardLock.deviceScreenLocked()],
+    ['no time allowed', 0, () => {}],
+  ]) {
+    const page = makePage({ timeout, types: DEVICE_LOCK });
+    page.policy.timeout_seconds = timeout;
+    await page.clock.advance(0);
+    page.window.solDashboardLock.deviceState({ version: 1, supported: true, enabled: true, unlocked: true });
+    await flush();
+    page.window.solDashboardLock.refresh();
+    await flush();
+    assert.strictEqual(await outcomeOf(page), 'sent', name);
+    hide(page, true);
+    away(page);
+    await page.clock.advance(1000);
+    assert.strictEqual(await outcomeOf(page), 'not_sent', name);
+  }
+});
+
+test('locks: once the policy is known to have changed, no change goes until the new one is read', async () => {
+  for (const pin of [false, true]) {
+    for (const answer of [200, 500]) {
+      const name = `${pin ? 'another PIN' : 'a first PIN'}, ${answer}`;
+      const page = makePage({ pin, grant: pin });
+      await page.clock.advance(0);
+      const still = page.window.solContinuity.visit();
+      assert.strictEqual(await outcomeOf(page), 'sent', name);
+      page.policyAnswers = false;
+      page.window.solDashboardLock.heartbeat('r2');
+      await flush();
+      assert.deepStrictEqual([await outcomeOf(page), still()], ['not_sent', false], name);
+      Object.assign(page.policy, { enabled: true, journal_id: 'one', revision: 'r2', timeout_seconds: 300 });
+      page.of('/api/dashboard-lock').filter((call) => !call.settled).forEach((call) => call.respond(answer, answer === 200 ? JSON.stringify(page.policy) : '{}'));
+      await flush();
+      assert.strictEqual(await outcomeOf(page), 'not_sent', `${name}: read`);
+    }
+  }
+  // The time is still what counts once the answer is there.
+  const same = makePage({ pin: true, grant: true });
+  await same.clock.advance(0);
+  same.window.solDashboardLock.heartbeat('r2');
+  await flush();
+  assert.strictEqual(same.window.solDashboardLock.covered, false);
+  hide(same, true);
+  await same.clock.advance(60000);
+  assert.strictEqual(await outcomeOf(same), 'sent');
+  // Turned off elsewhere: open again with the answer.
+  const page = makePage({ pin: true, grant: true });
+  await page.clock.advance(0);
+  Object.assign(page.policy, { enabled: false, revision: 'off' });
+  page.window.solDashboardLock.heartbeat('off');
+  await flush();
+  assert.strictEqual(await outcomeOf(page), 'sent');
 });
 
 test('refusals: a change alone asks the app, and never reloads what was typed', async () => {
