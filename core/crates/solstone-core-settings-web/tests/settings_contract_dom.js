@@ -5910,6 +5910,24 @@ module.exports = async function settingsContractCases(crateDir) {
     p.leave();
   });
 
+  await test('two rules typed one after the other are two rules, though the first isn\'t answered yet', async () => {
+    const p = await keptPage('/app/settings/#vision');
+    const box = p.byId('redactAddInput');
+    const add = (text) => { for (const key of text) box.value += key; p.key(box, 'Enter'); };
+    const before = [...p.journal.kept.vision.redact];
+    p.journal.mode = 'late';
+    add('salary');
+    await settle();
+    add('health');
+    await settle();
+    assert.strictEqual(p.journal.sent.length, 1, 'neither is answered');
+    p.journal.mode = null;
+    p.journal.late.forEach((answer) => answer());
+    await settle();
+    assert.deepStrictEqual([p.journal.kept.vision.redact, p.qa('.redact-text').map((el) => el.textContent), box.value], [[...before, 'salary', 'health'], [...before, 'salary', 'health'], '']);
+    p.leave();
+  });
+
   await test('two presses on a control whose save is out send one', async () => {
     for (const name of ['audio with no speech', 'local access', 'the PIN', 'a rule added', 'the daily time', 'a facet added', "a facet's mute", 'an activity added', 'an activity taken out', 'an activity of their own', 'logs deleted now', 'a notice paused']) {
       const p = await keptPage(`/app/settings/${CHANGES[name].at}`);

@@ -13352,14 +13352,13 @@ async function addRedactRule() {
     return;
   }
 
-  const button = document.getElementById('redactAddBtn');
-  if (button.getAttribute('aria-busy') === 'true') return;
-  window.SolFocus.setBusy(button, true);
-  // What was typed goes only once the journal has it.
-  const added = () => { if (input.value.trim() === value) input.value = ''; };
-  const saved = await changeRedactRules(rules => [...rules, value], null, undefined, added);
-  window.SolFocus.setBusy(button, false);
-  if (saved) added();
+  // The next rule can be typed while this one is saved, and is saved behind it.
+  // What the journal didn't take comes back, unless something else is there.
+  input.value = '';
+  const saved = await changeRedactRules(rules => [...rules, value], null, undefined, () => {
+    if (input.value.trim() === value) input.value = '';
+  });
+  if (!saved && !input.value) input.value = value;
 }
 
 // ========== ACTIVITIES ==========
