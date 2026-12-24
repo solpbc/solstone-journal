@@ -9727,6 +9727,7 @@ function loadImportDetail(keepSavedStart = false) {
       reportImportReady('content');
       const overview = document.getElementById('overviewContent');
       const restoreFocus = Boolean(overview.querySelector('[data-saved-start-slot]')?.contains(document.activeElement));
+      titleImportDetail(data);
       // A re-read that says nothing new leaves the page as it is.
       const metaDrawn = drawMarkup(document.getElementById('importMeta'), window.ImportDetail.renderMeta(data));
       const stage = typeof detailLiveStage !== 'undefined' ? detailLiveStage : null;
@@ -9791,6 +9792,18 @@ function loadImportDetail(keepSavedStart = false) {
     });
 }
 
+// The page's heading, and the browser tab's title with it: the file or the
+// source once the import is read, and the day it's for when neither is known.
+function titleImportDetail(data = null) {
+  const title = (data && window.ImportDetail.titleOf(data, importSourceName(data.source_type, data.source_display)))
+    || window.JournalI18n.render('journal.window.import.detail.heading.timestamp', [
+      ['date', String(window.JournalFormat.day(importDetailTimestamp.slice(0, 8)))],
+      ['clock_time', String(window.JournalFormat.segmentTimeOfDay(importDetailTimestamp.slice(9)))],
+    ]);
+  writeText(document.getElementById('importDetailHeading'), title);
+  ctx.title(window.JournalI18n.render('journal.window.chrome.view.status.document.title', [['view', ''], ['fallback_label', title]]));
+}
+
 function initImportDetail() {
   const listView = document.getElementById('importListView');
   if (listView) listView.style.display = 'none';
@@ -9798,8 +9811,7 @@ function initImportDetail() {
   const detailView = document.getElementById('importDetailView');
   if (detailView) detailView.style.display = '';
 
-  const heading = document.getElementById('importDetailHeading');
-  if (heading) heading.textContent = window.JournalI18n.render('journal.window.import.detail.heading.timestamp', [['date', String(window.JournalFormat.day(importDetailTimestamp.slice(0, 8)))], ['clock_time', String(window.JournalFormat.segmentTime(importDetailTimestamp.slice(9)))]]);
+  titleImportDetail();
 
   loadImportDetail();
   returnReads.add(() => loadImportDetail());
@@ -9920,6 +9932,7 @@ else initImportWorkspace();
 .back-link:hover { text-decoration: underline; }
 .back-link:active { color: var(--ink); }
 .import-header { margin-bottom: 2em; }
+.import-header .page-title { overflow-wrap: anywhere; }
 .import-meta { color: var(--ink-soft); font-size: 0.9em; }
 
 /* Tabs */
@@ -10107,14 +10120,16 @@ else initImportWorkspace();
 .import-outcome-next { margin: 0 0 0.95rem; font-size: 0.92rem; color: var(--ink-soft); }
 
 .import-leads-card { border: 1px solid var(--hairline); border-radius: 6px; padding: 1rem; margin-bottom: 1rem; background: var(--paper); }
-.import-leads-card h2 { margin: 0 0 0.6rem; font-size: 1rem; }
-.import-leads-facts { display: flex; flex-wrap: wrap; gap: 0.4rem 0.75rem; color: var(--ink-soft); font-size: 0.92rem; }
-.import-leads-links { display: flex; flex-wrap: wrap; gap: 0.75rem; margin-top: 0.75rem; }
-.import-leads-links a { color: var(--facet-color, var(--orange-text-aa)); text-decoration: none; font-weight: 600; }
+.import-leads-links { display: flex; flex-wrap: wrap; gap: 0 1.25rem; }
+.import-leads-notice + .import-leads-links { margin-top: 0.5rem; }
+.import-leads-links a { display: inline-flex; align-items: center; min-height: 44px; color: var(--facet-color, var(--orange-text-aa)); text-decoration: none; font-weight: 600; }
 .import-leads-links a:hover { text-decoration: underline; }
-.import-leads-notice { margin: 0.75rem 0 0; color: var(--ink-soft); font-size: 0.92rem; white-space: pre-line; }
+.import-leads-notice { margin: 0; color: var(--ink-soft); font-size: 0.92rem; white-space: pre-line; }
 .import-leads-notice a { color: var(--facet-color, var(--orange-text-aa)); font-weight: 600; }
+.import-leads-notice + .import-leads-notice { margin-top: 0.75rem; }
+.import-status-note { margin: 0 0 1rem; color: var(--ink-soft); }
 .import-drawer-section { margin-top: 1rem; }
+.import-detail-lead > .import-drawer-section { margin: 0 0 1rem; }
 .import-drawer-section h3 { margin: 0 0 0.45rem; font-size: 0.95rem; }
 .import-collision-callout { margin-bottom: 1rem; padding: 0.9rem 1rem; border-left: 4px solid var(--warn); background: var(--warn-wash); border-radius: 6px; }
 .import-collision-callout h3 { margin: 0 0 0.35rem; font-size: 0.98rem; color: var(--warn-ink); }

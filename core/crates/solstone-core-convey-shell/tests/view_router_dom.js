@@ -785,6 +785,7 @@ const VIEW_CODE = {
         ctx.observe(new window.FakeObserver());
         ctx.global('homeGlobal', () => {});
         ctx.bodyClass('home-open', true);
+        if (window.__views.home.title) ctx.title(window.__views.home.title);
         if (window.__views.home.throwAfterAdding) throw new Error('home failed part-way');
         if (window.__views.home.drawHeading) {
           const heading = document.createElement('h2');
@@ -1511,6 +1512,28 @@ asyncCase('router: a link between pilot views swaps <main> and keeps the rail, s
   assert.strictEqual(page.connectionCount(), 1, 'the page keeps its own connection watch; home took its own with it');
   assert.deepStrictEqual(page.record.assigned, [], 'no page load');
   assert.deepStrictEqual(page.record.reloads, []);
+});
+
+asyncCase('router: a view that names what it shows keeps its title, and gives it up when it goes', async () => {
+  const page = makePage({ pathname: '/app/transcripts/20260101' });
+  page.answerAll();
+  answerDays(page);
+  await page.boot('transcripts');
+  const plain = (view) => page.window.JournalI18n.render('journal.window.chrome.view.status.document.title', [['view', view], ['fallback_label', view]]);
+  const goTo = async (path) => {
+    page.window.solRouter.navigate(path);
+    await page.clock.advance(400);
+  };
+  page.window.__views.home.title = 'notes.txt';
+  await goTo('/app/home/');
+  assert.ok(page.view('home'));
+  assert.strictEqual(page.document.title, 'notes.txt', 'the title it set as it was drawn stays');
+  await goTo('/app/more/');
+  assert.ok(page.view('more'));
+  assert.strictEqual(page.document.title, plain('more'), 'the next view has its own');
+  page.window.__views.home.title = null;
+  await goTo('/app/home/');
+  assert.strictEqual(page.document.title, plain('home'));
 });
 
 asyncCase('router: to or from another view is a page load, health included', async () => {

@@ -756,7 +756,7 @@ function makePage(env, address = '/app/import/', { answers, folders = false, loc
   window.JournalFormat = {
     eraseArgs: (key) => [['when', 'date'], ['erase_day', `day ${key}`]],
     day: (key) => `day ${key}`, dayFull: (key) => `day ${key}`, timestamp: (ms) => `at ${ms}`,
-    segmentTime: (key) => `time ${key}`,
+    segmentTimeOfDay: (key) => `time ${key}`,
   };
   window.JournalClock = { today: () => '20261116', dayKey: () => '20261201', placeNote() {} };
   window.ConveyIcons = { svg: (name) => `<i>${name}</i>` };
@@ -767,8 +767,8 @@ function makePage(env, address = '/app/import/', { answers, folders = false, loc
     replaceLoading(id, html) { const node = doc.getElementById(id); if (node) node.innerHTML = html; },
     serverMessageFrom: (error) => error?.serverMessage || '',
   };
-  // As the shell's: a disclosure, open when the import's state asks for it.
-  window.Drawer = { render: (options) => `<details class="drawer"${options.open ? ' open' : ''}><summary><p class="drawer-line">${options.line}</p></summary>${options.bodyHtml}</details>` };
+  // As the shell's: a disclosure.
+  window.Drawer = { render: (options) => `<details class="drawer"${options.open ? ' open' : ''}><summary>${options.label}</summary>${options.bodyHtml}</details>` };
   window.logError = (error, context) => { errors.push({ error, context }); };
   window.showError = (message) => { errors.push({ error: new Error(String(message)), context: 'showError' }); };
   window.ConveyModalLayer = { reconciles: 0, reconcile() { this.reconciles += 1; } };
@@ -1149,7 +1149,7 @@ module.exports = async function importContractCases(crateDir) {
     assert.ok(p.calls.filter(isDetail()).length === 1 && p.calls.filter(isDetail())[0].kind === 'api', 'the import read once, through the store');
     assert.ok(p.byId('importListView').style.display === 'none', 'the list is hidden');
     assert.ok(p.byId('importDetailView').style.display === '', 'its page shows');
-    assert.ok(p.byId('importDetailHeading').textContent.includes('day 20261101'), 'its heading');
+    assert.ok(p.byId('importDetailHeading').textContent.includes('ChatGPT'), 'its heading');
     assert.ok(p.qa('[data-import-delete]').length === 1, 'its delete button is drawn');
     assert.ok(p.streams.filter((s) => s.kind === 'listen' && !s.stopped).length === 1, 'its stream');
     assert.ok(p.calls.filter(isList).length === 0, 'the list is not read on an import\'s page');
@@ -1818,6 +1818,24 @@ module.exports = async function importContractCases(crateDir) {
     same(p.doc.activeElement, panel, 'and focused');
   });
 
+  await test("an import's page and its browser tab are named for the file, or its source, or else its day", async () => {
+    const state = { extra: {} };
+    const p = await bootList(`/app/import/${DONE}`, { [`GET /app/import/api/${DONE}`]: () => detailAnswer(DONE, state.extra) });
+    const named = (page, name) => {
+      assert.ok(page.byId('importDetailHeading').textContent.includes(name), `the heading has ${name}`);
+      assert.ok(page.doc.title.includes(page.byId('importDetailHeading').textContent), 'and the tab says the same');
+    };
+    named(p, 'ChatGPT');
+    state.extra = { import_json: { original_filename: 'talks.zip' } };
+    listen(p).fn({ event: 'status', import_id: DONE });
+    await settle();
+    named(p, 'talks.zip');
+    p.leave();
+    assert.ok(!p.doc.title.includes('talks.zip'), 'the tab gives the name up with the page');
+    const missing = await bootList(`/app/import/${DONE}`, { [`GET /app/import/api/${DONE}`]: () => new Answered(404, { error: 'gone' }) });
+    named(missing, 'day 20261101');
+  });
+
   await test("an import's page: an event with nothing new writes nothing, a changed one keeps its delete and the saved start's slot", async () => {
     const state = { extra: {} };
     const p = await bootList(`/app/import/${DONE}`, { [`GET /app/import/api/${DONE}`]: () => detailAnswer(DONE, state.extra) });
@@ -1841,17 +1859,24 @@ module.exports = async function importContractCases(crateDir) {
     same(p.q('details.drawer'), drawer, 'the drawer is kept');
     assert.ok(drawer.open, 'and stays open');
     assert.ok(under(p, '#importDetailView', mark) === 0, `an open drawer: nothing new wrote ${mutationsSeen(p.q('#importDetailView'), mark)}`);
-    // And a state that opens it in the markup opens a kept, closed one: a
-    // running import that fails.
-    const run = { extra: { status: 'running' } };
-    const r = await bootList(`/app/import/${RUNNING}`, { [`GET /app/import/api/${RUNNING}`]: () => detailAnswer(RUNNING, run.extra) });
-    const closed = r.q('details.drawer');
-    assert.ok(closed && !closed.open, 'a running import draws its drawer closed');
-    run.extra = { status: 'failed', error: 'it stopped' };
-    listen(r).fn({ event: 'status', import_id: RUNNING });
-    await settle();
-    same(r.q('details.drawer'), closed, 'the drawer is kept');
-    assert.ok(closed.open, 'and the failure opens it, as the base drew it');
+    // And as the owner left it through every state, whatever comes and goes above it.
+    for (const open of [false, true]) {
+      const run = { extra: { status: 'running' } };
+      const r = await bootList(`/app/import/${RUNNING}`, { [`GET /app/import/api/${RUNNING}`]: () => detailAnswer(RUNNING, run.extra) });
+      const details = r.q('details.drawer');
+      assert.ok(details && !details.open, 'a running import draws its details closed');
+      details.open = open;
+      for (const extra of [
+        { status: 'unconfirmed' }, { status: 'failed', error: 'it stopped' }, { status: 'running' },
+        { status: 'success', entries_written: 3, target_day: '20261101', has_gaps: true }, { status: 'success', entries_written: 3 },
+      ]) {
+        run.extra = extra;
+        listen(r).fn({ event: 'status', import_id: RUNNING });
+        await settle();
+        same(r.q('details.drawer'), details, `${extra.status}: the details are kept`);
+        assert.strictEqual(details.open, open, `${extra.status}: and stay as they were`);
+      }
+    }
     // A saved start's slot is the flow's: a redraw of the overview leaves it.
     const saved = { timestamp: SAVED, status: 'pending', saved_start: { state: 'eligible', active: false },
       import_json: { import_id: SAVED, file_path: '/journal/imports/x/n.txt', source_timestamp: SAVED, file_size: 6, is_local_path: false, source_hint: 'chatgpt' } };

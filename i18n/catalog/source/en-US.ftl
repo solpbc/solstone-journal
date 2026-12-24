@@ -4077,6 +4077,8 @@ journal.window.import.detail.count.files = { $quantity ->
    *[other] { $count } files
 }
 
+journal.window.import.detail.details.label = details
+
 journal.window.import.detail.duration.completed.day = { $quantity ->
     [one] completed in { $count } day
    *[other] completed in { $count } days
@@ -21214,8 +21216,6 @@ journal.window.import.strings.delete.import.delete.this.import = delete this imp
 
 journal.window.import.strings.detected.time.detected.time = detected time
 
-journal.window.import.strings.drawer.label.bookkeeping = bookkeeping
-
 journal.window.import.strings.drawer.unavailable.drawer.renderer.unavailable = drawer renderer unavailable
 
 journal.window.import.strings.entities.entities = entities
@@ -21244,15 +21244,11 @@ journal.window.import.strings.files.files = files
 
 journal.window.import.strings.has.gaps.contains.gaps = contains gaps
 
-journal.window.import.strings.identity.differs.identity.differs = identity differs
-
 journal.window.import.strings.image.description.gap.detail.image.saved.without.visual.description = image saved without visual description
 
 journal.window.import.strings.import.time.import.time = import time
 
 journal.window.import.strings.imports.imports = imports
-
-journal.window.import.strings.leads.title.where.this.landed = where this landed
 
 journal.window.import.strings.merge.highlights.merge.highlights = merge highlights
 
@@ -21265,8 +21261,6 @@ journal.window.import.strings.not.started.not.started = not started
 journal.window.import.strings.nothing.to.import.nothing.to.import = nothing to import
 
 journal.window.import.strings.original.file.original.file = original file
-
-journal.window.import.strings.owner.identity.differs.owner.identity.differs = owner identity differs
 
 journal.window.import.strings.pending.pending = pending
 
@@ -21312,15 +21306,11 @@ journal.window.import.strings.starting.starting = starting…
 
 journal.window.import.strings.status.failed.couldn.t.load.the.import.s = couldn't load the import's status. check again.
 
-journal.window.import.strings.status.status = status
-
 journal.window.import.strings.status.unavailable.import.status.unavailable = import status unavailable
 
 journal.window.import.strings.summary.errors.summary.errors = summary errors
 
 journal.window.import.strings.target.day.target.day = target day
-
-journal.window.import.strings.unavailable.description.unavailable.description = unavailable description
 
 journal.window.import.strings.unavailable.pages.unavailable.pages = unavailable pages
 

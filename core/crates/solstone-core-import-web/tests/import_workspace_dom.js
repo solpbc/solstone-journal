@@ -234,9 +234,13 @@ function detailSource() {
 function loadImportDetailModule() {
   const context = makeContext({ console });
   context.window = {
-    JournalFormat: { day: (value) => String(value), eraseArgs: (value) => [['when', 'date'], ['erase_day', String(value)]] },
+    JournalFormat: {
+      day: (value) => String(value), timestamp: (value) => `at ${new Date(value).toISOString()}`,
+      eraseArgs: (value) => [['when', 'date'], ['erase_day', String(value)]],
+    },
+    JournalClock: { now: () => new Date(0), parts: () => ({ year: 2026 }) },
     Drawer: {
-      render: (options) => `<div class="drawer"><p class="drawer-line">${options.line}</p>${options.bodyHtml}</div>`,
+      render: (options) => `<div class="drawer" data-open="${Boolean(options.open)}">${options.bodyHtml}</div>`,
     },
   };
   vm.runInContext(detailSource(), context);
@@ -3358,6 +3362,11 @@ function runEveryOwnerSinkEscapes() {
   cases += 1;
 }
 
+// What a detail page says under a label of its details, and what it shows
+// before them.
+const factOf = (html, label) => (new RegExp(`<dt>${label}</dt><dd[^>]*>([^<]*)</dd>`).exec(html) || [])[1];
+const aboveDetails = (html) => html.slice(0, html.indexOf('class="drawer"'));
+
 // A clean success owes the owner nothing about failures. kvRow rendered a dash
 // for every absent key, so a finished import listed "failed at -", "error -" and
 // five more lines of things that had not happened.
@@ -3387,8 +3396,8 @@ function runDetailDropsFactsThatDoNotApply() {
     duration_ms: 600000,
   };
   const successHtml = ImportDetail.renderDetail(cleanSuccess);
-  assert.ok(successHtml.includes('<h2>where this landed</h2>'), 'a completed import says where it landed');
-  assert.ok(successHtml.includes('href="#content"'), 'a completed import can lead to its imported content');
+  assert.ok(aboveDetails(successHtml).includes('href="#content"'), 'a completed import can lead to its imported content');
+  assert.ok(aboveDetails(successHtml).includes('href="/app/transcripts/20260706"'), 'and to its day');
   assert.ok(!successHtml.includes('no turn times found'), 'an import not marked untimed says nothing about times');
   const untimedHtml = ImportDetail.renderDetail({ ...cleanSuccess, untimed_transcript: true });
   assert.ok(
@@ -3402,13 +3411,10 @@ function runDetailDropsFactsThatDoNotApply() {
   assert.ok(!successHtml.includes('<dd>—</dd>'), 'a clean success renders no dashes at all');
   assert.ok(successHtml.includes('<dt>entries</dt><dd>60 entries</dd>'), 'the facts it does have are still rendered');
   assert.ok(
-    /<dt>completed at<\/dt><dd[^>]*>2026-07-06 12:19:03<\/dd>/.test(successHtml),
-    'a completed import says when it finished, from the time the route sends'
+    factOf(successHtml, 'completed at').includes('12:19') && !successHtml.includes('12:19:03'),
+    'a completed import says when it finished, from the time the route sends, without its seconds'
   );
-  assert.ok(
-    ImportDetail.composeDrawerLine(cleanSuccess).includes('10 minutes'),
-    'the drawer line takes the duration from the route'
-  );
+  assert.ok(successHtml.includes('10 minutes'), 'and how long it took');
 
   const canonicalSourceHtml = ImportDetail.renderDetail({
     ...cleanSuccess,
@@ -3433,15 +3439,11 @@ function runDetailDropsFactsThatDoNotApply() {
     merge_summary: { segments_copied: 4, segments_skipped: 1, entities_created: 2 },
   });
   assert.ok(
-    collisionHtml.includes('<h2>where this landed</h2>'),
-    'a completed import with an identity warning still says where it landed'
-  );
-  assert.ok(
-    collisionHtml.includes('import-collision-callout') && collisionHtml.includes('Ada Lovelace'),
+    aboveDetails(collisionHtml).includes('import-collision-callout') && aboveDetails(collisionHtml).includes('Ada Lovelace'),
     'a journal archive that names a different owner shows the identity warning'
   );
   assert.ok(
-    collisionHtml.includes('4 copied'),
+    aboveDetails(collisionHtml).includes('4 copied'),
     'a journal archive merge shows what it copied'
   );
   assert.ok(
@@ -3500,8 +3502,7 @@ function runDetailDropsFactsThatDoNotApply() {
       import_json: {},
       imported_json: { target_day: '20260706' },
     });
-    assert.ok(html.includes('<div class="drawer">'), `${status} still renders its bookkeeping drawer`);
-    assert.ok(!html.includes('<h2>where this landed</h2>'), `${status} does not claim a settled landing`);
+    assert.ok(html.includes('class="drawer" data-open="false"'), `${status} has its details, closed`);
     assert.ok(!html.includes('href="#content"'), `${status} does not link to unsettled imported content`);
   }
 
@@ -3539,11 +3540,12 @@ function runDetailDropsFactsThatDoNotApply() {
   };
   assert.strictEqual(ImportDetail.deriveStatus(older).status, '', 'no status is made up for it');
   assert.ok(!ImportDetail.renderMeta(older).includes('status-badge'), 'its page has no status badge');
-  assert.strictEqual(ImportDetail.composeDrawerLine(older), '', 'and no line about one');
   const olderHtml = ImportDetail.renderDetail(older);
+  assert.ok(!olderHtml.includes('data-import-status-note'), 'and no line about one');
+  assert.ok(ImportDetail.renderMeta(older).includes('3 entries'), 'what came in is still said');
   assert.ok(!olderHtml.includes('data-import-outcome-card'), 'its page has no warning');
   assert.ok(!olderHtml.includes('data-saved-start-slot'), 'and offers no start');
-  assert.ok(olderHtml.includes('2025-11-21 15:53:10'), 'its page still says when it finished');
+  assert.ok(/<p class="drawer-provenance"[^>]*>processed [^<]*3:53/.test(olderHtml), 'its page still says when it finished');
   assert.ok(olderHtml.includes('data-import-delete="20251121_155204"'), 'and it can be deleted');
 
   // The provenance line names only what the record proves. It used to close every
@@ -3559,10 +3561,7 @@ function runDetailDropsFactsThatDoNotApply() {
   ]) {
     assert.ok(!html.includes('left this machine'), `${name} makes no claim about where the data went`);
   }
-  assert.ok(
-    /<p class="drawer-provenance"[^>]*>processed /.test(successHtml),
-    'the provenance line still says when the import was processed'
-  );
+  assert.ok(!/>processed /.test(successHtml), 'a finish that has its own row is not said again');
   assert.ok(
     !unavailableHtml.includes('drawer-provenance'),
     'a record with no time and no source renders no empty provenance line'
@@ -3574,7 +3573,7 @@ function runDetailDropsFactsThatDoNotApply() {
   const failedAtHtml = ImportDetail.renderDetail({
     status: 'failed', import_json: {}, imported_json: {}, error: 'disk full', finished_at: '2026-07-06T12:19:03',
   });
-  assert.ok(/<dt>failed at<\/dt><dd[^>]*>2026-07-06 12:19:03<\/dd>/.test(failedAtHtml), 'a failure says when it failed');
+  assert.ok(factOf(failedAtHtml, 'failed at').includes('12:19'), 'a failure says when it failed');
   assert.ok(!failedAtHtml.includes('<dt>completed at</dt>'), 'and never that it completed');
   assert.ok(failedHtml.includes('<dt>error</dt><dd>disk full</dd>'), 'a failure names its error');
   assert.ok(/<dt>failed at<\/dt><dd[^>]*>—<\/dd>/.test(failedHtml), 'and owes the owner the time, even unknown');
@@ -3663,6 +3662,7 @@ function runLoadErrorsAreShown() {
   context.importDetailTimestamp = 'import-1';
   context.importDetailRequest = 0;
   context.showImportOriginals = () => {};
+  context.titleImportDetail = () => {};
   installRealEscapeHtml(context);
   assertEscaperIsReal(context);
   vm.runInContext(functionSource(workspace, 'renderLoadMoreError'), context);
@@ -3717,6 +3717,61 @@ function runLoadErrorsAreShown() {
   });
 }
 
+// The page is about the file: its name, or its source's when the name is made
+// up, then when it came in and how much, as far as that is known.
+function runDetailLeadsWithTheFileAndWhatCameIn() {
+  const ImportDetail = loadImportDetailModule();
+  const named = (name, extra = {}) => ImportDetail.titleOf({ import_json: { original_filename: name }, ...extra }, 'SOURCE');
+  assert.strictEqual(named('notes.txt'), 'notes.txt');
+  assert.strictEqual(named('two words'), 'two words', 'a folder has no ending');
+  for (const made of ['', null, 'paste.txt', '20260706_120903.txt', '6f9619ff-8b86-d011-b42d-00c04fc964ff.jpg']) {
+    assert.strictEqual(named(made), 'SOURCE', `${made} says nothing about the file`);
+  }
+  assert.strictEqual(named(null, { imported_json: { source_display: 'older.pdf' } }), 'older.pdf', 'where an older import kept it');
+  assert.strictEqual(ImportDetail.titleOf({ import_json: null }), '', 'neither is known');
+
+  const base = { imported_at: 1783354143.5, import_json: { original_filename: 'notes.txt', file_size: 2048 }, imported_json: {} };
+  const line = (extra) => ImportDetail.renderMeta({ ...base, ...extra });
+  const finished = line({ status: 'success', entries_written: 1200, entities_seeded: 0, total_files_created: 7 });
+  assert.ok(finished.includes(`at ${new Date(1783354143500).toISOString()}`), 'the time its row in the history has');
+  assert.ok(finished.includes('1,200 entries'));
+  assert.ok(!finished.includes('entities') && !finished.includes('7 files'), 'none, and the files the entries are in, are left out');
+  assert.ok(!finished.includes('notes.txt') && !finished.includes('KB'), 'the title has the name, the details the size');
+  assert.ok(line({ status: 'success', total_files_created: 1 }).includes('1 file'), 'files when entries are not known');
+  assert.ok(line({ status: 'success', entries_written: 0 }).includes('0 entries'), 'a finished import that brought nothing says so');
+  assert.ok(line({ status: 'success', saved: 4 }).includes('4 parts saved'));
+  for (const status of ['pending', 'running', 'failed', 'unconfirmed', 'unavailable']) {
+    const html = line({ status, entries_written: status === 'failed' ? 0 : null, entities_seeded: 0, total_files_created: null });
+    assert.ok(!/\d (?:entries|entities|files)/.test(html), `${status}: what is not known is not said to be none`);
+  }
+
+  // The details: sizes as other views write them, and one moment once.
+  const page = (importJson, extra = {}) => ImportDetail.renderDetail({ ...base, ...extra, status: 'success', import_json: { ...base.import_json, ...importJson } });
+  assert.strictEqual(factOf(page({}), 'file size'), '2 KB');
+  assert.strictEqual(factOf(page({ file_size: 0 }), 'file size'), '0 B');
+  assert.strictEqual(factOf(page({ file_size: 5_300_000 }), 'file size'), '5.3 MB');
+  assert.strictEqual(factOf(page({ file_size: 2_500_000_000 }), 'file size'), '2.5 GB');
+  assert.strictEqual(factOf(page({}), 'original file'), undefined, 'the title has it');
+  assert.strictEqual(factOf(page({ original_filename: 'paste.txt' }), 'original file'), 'paste.txt', 'unless it is made up');
+  const labels = ['uploaded at', 'detected time', 'import time'];
+  const same = { detected_timestamp: '20260706_120903', user_timestamp: '20260706_120955' };
+  const shown = (html) => labels.filter((label) => factOf(html, label) !== undefined);
+  assert.deepStrictEqual(shown(page({ upload_datetime: '2026-07-06T12:09:03', ...same }, { imported_at: null })), [], 'the line has it');
+  assert.deepStrictEqual(shown(page({ upload_datetime: '2026-07-06T12:09:03', ...same })), ['uploaded at'], 'one label for one moment');
+  assert.deepStrictEqual(shown(page({ upload_datetime: '2026-07-06T12:09:03', detected_timestamp: '20250101_080000', user_timestamp: '20240101_080000' })), labels);
+  assert.ok(factOf(page({ detected_timestamp: '20250101_080500' }), 'detected time').includes('2025'), 'another year is said');
+
+  // What the owner must know is never inside the closed part.
+  const above = (data) => aboveDetails(ImportDetail.renderDetail({ ...base, ...data }));
+  assert.ok(above({ status: 'failed', error: 'disk full' }).includes('disk full'));
+  assert.ok(above({ status: 'pending', saved_start: { state: 'unknown', active: false } }).includes('data-import-status-note'));
+  assert.ok(above({ status: 'success', summary_errors: ['one segment was left out'] }).includes('one segment was left out'));
+  assert.ok(above({ status: 'success', has_gaps: true }).includes('data-import-gap'));
+  assert.strictEqual(above({ status: 'success', has_gaps: true, unavailable_pages: 2 }).split('data-import-gap').length, 2, 'the gap is said once');
+  assert.ok(!above({ status: 'success' }).includes('import-leads-card'), 'nothing to say draws no empty card');
+  cases += 1;
+}
+
 // One page is a page, not "1 pages".
 function runDetailPageCountMatchesItsNumber() {
   const ImportDetail = loadImportDetailModule();
@@ -3725,7 +3780,7 @@ function runDetailPageCountMatchesItsNumber() {
     status: 'success', import_json: {}, imported_json: {}, unavailable_pages: 1,
   });
   assert.ok(
-    oneHtml.includes('<dd>1 page could not be extracted</dd>'),
+    aboveDetails(oneHtml).includes('>1 page could not be extracted<'),
     'a single unavailable page reads as one page'
   );
   assert.ok(!oneHtml.includes('1 pages'), '"1 pages" is gone');
@@ -3734,7 +3789,7 @@ function runDetailPageCountMatchesItsNumber() {
     status: 'success', import_json: {}, imported_json: {}, unavailable_pages: 4,
   });
   assert.ok(
-    manyHtml.includes('<dd>4 pages could not be extracted</dd>'),
+    aboveDetails(manyHtml).includes('>4 pages could not be extracted<'),
     'more than one reads as pages'
   );
 
@@ -5433,7 +5488,7 @@ function runAppleImportEndsInItsOwnWords() {
   const stoppedHtml = ImportDetail.renderDetail(stopped);
   assert.ok(stoppedHtml.includes('stopped') && !stoppedHtml.includes('start status unknown'), stoppedHtml);
   assert.ok(!stoppedHtml.includes('import failed'), 'the row words say why, not a bare failure: ' + stoppedHtml);
-  assert.strictEqual(ImportDetail.composeDrawerLine(stopped), stopped.body_words);
+  assert.ok(new RegExp('data-import-status-note>[^<]').test(aboveDetails(stoppedHtml)), 'and why it stopped, before the details');
   done({ body_state: 'saved', entries_written: 0, duration_ms: 1000 });
   assert.ok(guideSteps.innerHTML.includes('nothing new'), 'the same export again: ' + guideSteps.innerHTML);
   done({ body_state: 'saved', entries_written: 0, duration_ms: 400 });
@@ -5700,8 +5755,6 @@ function runOutcomeStagesAndDetailCards() {
     const html = ImportDetail.renderDetail({
       timestamp: '20261213_100001', status, error_stage: 'publication', import_json: {}, imported_json: {},
     });
-    const drawerLine = ImportDetail.composeDrawerLine({ status, error_stage: 'publication', import_json: {}, imported_json: {} });
-    assert.strictEqual(drawerLine, copy.render('journal.window.import.status.unconfirmed.line.publication'));
     assert.ok(html.includes(`<dt>${esc(copy.render('journal.window.import.strings.stage.stage'))}</dt>`), `${status} uses neutral stage label`);
     assert.ok(!html.includes(`<dt>${esc(copy.render('journal.window.import.strings.failed.stage.failed.stage'))}</dt>`), `${status} omits failed stage label`);
     assert.ok(html.includes(esc(copy.render('journal.window.import.detail.unconfirmed.lead.publication'))), `${status} uses unconfirmed publication lead`);
@@ -6033,6 +6086,7 @@ Promise.resolve()
   .then(runGenerationFloorIsRaisedByEveryEvent)
   .then(runEveryOwnerSinkEscapes)
   .then(runDetailDropsFactsThatDoNotApply)
+  .then(runDetailLeadsWithTheFileAndWhatCameIn)
   .then(runDetailPageCountMatchesItsNumber)
   .then(runLoadErrorsAreShown)
   .then(runUnavailablePanelNeverEchoesTheServer)

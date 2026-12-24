@@ -880,13 +880,15 @@
       // The owner took something in hand while the new day was being read.
       if (!move.asked && inHand()) return;
       onPlace(() => window.installEarly(early));
-      if (move.commit()) await view.place();
+      if (!move.commit()) return;
+      // Before the view draws: one that names what it shows sets its own.
+      document.title = window.JournalI18n.render('journal.window.chrome.view.status.document.title', [
+        ['view', String(app.name || '')], ['fallback_label', String(app.label)]
+      ]);
+      await view.place();
     });
     if (!move.committed || move.signal.aborted) return;
     window.solShellChrome?.markCurrent?.(name);
-    document.title = window.JournalI18n.render('journal.window.chrome.view.status.document.title', [
-      ['view', String(app.name || '')], ['fallback_label', String(app.label)]
-    ]);
     settleAfterMove(mode, app.label);
   }
 

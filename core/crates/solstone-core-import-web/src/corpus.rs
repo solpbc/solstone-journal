@@ -242,6 +242,7 @@ pub(crate) mod tests {
                         expected["saved_start"] = json!({"state": "unknown", "active": false});
                         // Whether the page offers deleting it whole. None runs.
                         expected["deletable"] = json!(true);
+                        expected["imported_at"] = json!("<DIR_CTIME>");
                     }
                     // The Apple Health card's too-large words name this
                     // platform's place to type the command, so no one

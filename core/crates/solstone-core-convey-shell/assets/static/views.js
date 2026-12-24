@@ -73,7 +73,7 @@
     const undo = [];
     const bodyClasses = new Set();
     const titleBefore = typeof document !== 'undefined' ? document.title : '';
-    let titleSet = false;
+    let titleSet = null;
     let disposed = false;
 
     const ctx = {
@@ -198,8 +198,8 @@
 
       title(text) {
         if (disposed) return;
-        titleSet = true;
-        document.title = text;
+        titleSet = String(text);
+        document.title = titleSet;
       },
 
       bodyClass(className, on = true) {
@@ -300,7 +300,8 @@
         observers.clear();
         bodyClasses.forEach((className) => document.body?.classList?.remove(className));
         bodyClasses.clear();
-        if (titleSet && typeof document !== 'undefined') document.title = titleBefore;
+        // The next view's title is already there when a move put it.
+        if (titleSet !== null && document.title === titleSet) document.title = titleBefore;
       }
     };
     return ctx;

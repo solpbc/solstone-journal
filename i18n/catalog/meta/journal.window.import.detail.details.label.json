@@ -1,0 +1,16 @@
+{
+  "description": "On an import's page: the summary of the closed part that holds the facts about its file and how it ran.",
+  "context": "Journal window, import view. On an import's page: the summary of the closed part that holds the facts about its file and how it ran.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "0000000000000000000000000000000000000000000000000000000000000000",
+  "max_length": 60,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

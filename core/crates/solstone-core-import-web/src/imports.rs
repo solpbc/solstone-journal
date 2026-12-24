@@ -1598,6 +1598,14 @@ fn detail_sync(state: AppState, timestamp: String, locale: &str) -> Response {
     {
         body.insert("finish".into(), finish.clone());
     }
+    // When it was brought in, as its row says it.
+    body.insert(
+        "imported_at".into(),
+        info.values
+            .get("imported_at")
+            .cloned()
+            .unwrap_or(Value::Null),
+    );
     // `null` for an older import that says when it finished and not how.
     body.insert(
         "status".into(),

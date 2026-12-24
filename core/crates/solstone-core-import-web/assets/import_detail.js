@@ -32,8 +32,7 @@
   // --- owner-facing strings ---
   const strings = Object.freeze({
     unknown: '—',
-    drawer_label: window.JournalI18n.render('journal.window.import.strings.drawer.label.bookkeeping'),
-    leads_title: window.JournalI18n.render('journal.window.import.strings.leads.title.where.this.landed'),
+details_label: window.JournalI18n.render('journal.window.import.detail.details.label'),
     activities: window.JournalI18n.render('journal.window.import.strings.activities.activities'),
     view_day: window.JournalI18n.render('journal.window.import.strings.view.day.view.that.day'),
     upload_facts: window.JournalI18n.render('journal.window.import.strings.upload.facts.upload.facts'),
@@ -55,7 +54,6 @@
     photo_fallback_notice: window.JournalI18n.render('journal.window.import.strings.photo.fallback.notice.no.date.in.photo.placed.at'),
     facets: window.JournalI18n.render('journal.window.import.strings.facets.facets'),
     setting: window.JournalI18n.render('journal.window.import.strings.setting.setting'),
-    status: window.JournalI18n.render('journal.window.import.strings.status.status'),
     source: window.JournalI18n.render('journal.window.import.strings.source.source'),
     target_day: window.JournalI18n.render('journal.window.import.strings.target.day.target.day'),
     date_range: window.JournalI18n.render('journal.window.import.strings.date.range.date.range'),
@@ -104,13 +102,9 @@
     preview_failed: window.JournalI18n.render('journal.window.import.strings.preview.failed.couldn.t.prepare.a.preview.try'),
     status_failed: window.JournalI18n.render('journal.window.import.strings.status.failed.couldn.t.load.the.import.s'),
     start_unconfirmed: window.JournalI18n.render('journal.window.import.strings.start.unconfirmed.couldn.t.confirm.whether.the.import'),
-    failed_line: window.JournalI18n.render('journal.window.import.strings.failed.line.failed.while.processing'),
     files_created: window.JournalI18n.render('journal.window.import.strings.files.created.files.created'),
-    owner_identity_differs: window.JournalI18n.render('journal.window.import.strings.owner.identity.differs.owner.identity.differs'),
-    identity_differs: window.JournalI18n.render('journal.window.import.strings.identity.differs.identity.differs'),
     profile_link: window.JournalI18n.render('journal.window.import.strings.profile.link.review.profile.settings'),
     collision_title: window.JournalI18n.render('journal.window.import.strings.collision.title.owner.identity.differs.between.journals'),
-    unavailable_description: window.JournalI18n.render('journal.window.import.strings.unavailable.description.unavailable.description'),
     unavailable_pages: window.JournalI18n.render('journal.window.import.strings.unavailable.pages.unavailable.pages'),
     has_gaps: window.JournalI18n.render('journal.window.import.strings.has.gaps.contains.gaps'),
     delete_import: window.JournalI18n.render('journal.window.import.strings.delete.import.delete.this.import'),
@@ -139,8 +133,7 @@
     expired_badge: window.JournalI18n.render('journal.window.import.ox.detail.expired.badge'),
     expired_body: window.JournalI18n.render('journal.window.import.ox.detail.expired.body'),
     expired_recovery: window.JournalI18n.render('journal.window.import.ox.detail.expired.recovery'),
-    back_to_imports: window.JournalI18n.render('journal.window.import.ox.detail.back.to.imports'),
-    file_size_units: Object.freeze(['b', 'kb', 'mb', 'gb'])
+    back_to_imports: window.JournalI18n.render('journal.window.import.ox.detail.back.to.imports')
   });
   // --- end owner-facing strings ---
 
@@ -188,41 +181,55 @@
     return String(path ?? '').split('/').filter(Boolean).pop() || String(path ?? '');
   }
 
+  // As the items view says a size.
   function formatFileSize(bytes) {
     const size = numberValue(bytes);
     if (size === null) return null;
-    const units = strings.file_size_units;
-    if (size === 0) return `0 ${units[0]}`;
-    const index = Math.min(units.length - 1, Math.floor(Math.log10(size) / 3));
-    return `${Number((size / Math.pow(1000, index)).toFixed(1))} ${units[index]}`;
+    if (size >= 1e9) return `${(size / 1e9).toFixed(1)} GB`;
+    if (size >= 1e6) return `${(size / 1e6).toFixed(1)} MB`;
+    if (size >= 1000) return `${Math.round(size / 1000)} KB`;
+    return `${size} B`;
   }
 
-  function formatTimestamp(timestamp) {
-    if (!hasValue(timestamp)) return null;
-    const value = String(timestamp);
-    const match = value.match(/^(\d{4})(\d{2})(\d{2})_(\d{2})(\d{2})(\d{2})$/);
-    if (!match) return value;
-    const [, year, month, day, hour, minute, sec] = match;
-    return `${year}-${month}-${day} ${hour}:${minute}:${sec}`;
-  }
-
-  function formatDateTime(value) {
+  // What a recorded time says: a true instant, one that carries its offset, or a
+  // time already on the journal's own clock, as its parts.
+  function readTime(value) {
     if (!hasValue(value)) return null;
-    const text = String(value);
-    // Only a real instant (one carrying its offset) goes onto the journal's
-    // clock. A bare wall time is already the journal's own and shows as sent.
-    const isInstant = /(?:[zZ]|[+-]\d{2}:?\d{2})$/.test(text);
-    if (isInstant && window.JournalClock?.formatInstant) {
-      const probe = new Date(text);
-      if (!Number.isNaN(probe.getTime())) return window.JournalClock.formatInstant(probe);
+    if (typeof value === 'number') return { instant: new Date(value) };
+    const text = String(value).trim();
+    if (/(?:[zZ]|[+-]\d{2}:?\d{2})$/.test(text)) {
+      const instant = new Date(text);
+      if (!Number.isNaN(instant.getTime())) return { instant };
     }
-    const isoMatch = text.match(/^(\d{4}-\d{2}-\d{2})[tT ](\d{2}:\d{2})(?::(\d{2}))?/);
-    if (isoMatch) {
-      return `${isoMatch[1]} ${isoMatch[2]}${isoMatch[3] ? `:${isoMatch[3]}` : ''}`;
-    }
-    const date = new Date(text);
-    if (Number.isNaN(date.getTime())) return text;
-    return date.toISOString().slice(0, 19).replace('T', ' ');
+    const wall = text.match(/^(\d{4})(\d{2})(\d{2})_(\d{2})(\d{2})\d{2}$/)
+      || text.match(/^(\d{4})-(\d{2})-(\d{2})[tT ](\d{2}):(\d{2})/);
+    return wall ? { wall: wall.slice(1, 6) } : null;
+  }
+
+  // A day and a time as every view writes one: no seconds, and the year only
+  // when it isn't this one. `JournalFormat` moves an instant onto the journal's
+  // clock; one already on it goes in and out as UTC, so that nothing moves it.
+  function formatMoment(value) {
+    const read = readTime(value);
+    if (!read) return hasValue(value) ? String(value) : null;
+    if (read.instant) return window.JournalFormat.timestamp(read.instant);
+    const [year, month, day, hour, minute] = read.wall.map(Number);
+    const thisYear = window.JournalClock ? window.JournalClock.parts(window.JournalClock.now()).year : new Date().getFullYear();
+    return new Date(Date.UTC(year, month - 1, day, hour, minute)).toLocaleString(window.JournalI18n.formatLocale, {
+      year: year === thisYear ? undefined : 'numeric',
+      month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit', timeZone: 'UTC',
+    });
+  }
+
+  // Two of them that read the same are the same moment.
+  function momentsOnce(shown) {
+    const seen = new Set(shown.map(formatMoment));
+    return (value) => {
+      const moment = formatMoment(value);
+      if (moment === null || seen.has(moment)) return null;
+      seen.add(moment);
+      return moment;
+    };
   }
 
   function formatDayKey(value) {
@@ -248,7 +255,8 @@
 
   function formatCount(value, message) {
     const count = numberValue(value);
-    return count === null ? null : window.JournalI18n.render(message, quantityArgs(count));
+    return count === null ? null : window.JournalI18n.render(message,
+      quantityArgs(count, 'count', 'quantity', count.toLocaleString(window.JournalI18n.formatLocale)));
   }
 
   function formatUnavailablePages(value) {
@@ -296,7 +304,6 @@
   }
 
   function deriveStatus(data) {
-    const principalCollision = asObject(data?.principal_collision);
     const canonicalStatus = data?.status;
     // An Apple Health import that didn't save everything reads as its row does.
     const bodyLabel = {
@@ -306,67 +313,26 @@
       didnt_start: strings.body_didnt_start,
     }[data?.body_state];
     if (bodyLabel) {
-      const warn = data.body_state === 'partly_saved' || data.body_state === 'stopped';
-      return { code: data.body_state === 'failed' ? 'body_failed' : data.body_state, status: bodyLabel, chipText: bodyLabel, chipTone: warn ? 'warn' : 'danger', open: true, body: true };
+      return { code: data.body_state === 'failed' ? 'body_failed' : data.body_state, status: bodyLabel, body: true };
     }
 
-    if (canonicalStatus === 'failed') {
-      return {
-        code: 'failed', status: strings.failed,
-        chipText: strings.failed,
-        chipTone: 'danger',
-        open: true
-      };
-    }
-    if (canonicalStatus === 'unconfirmed') {
-      return {
-        code: 'unconfirmed', status: strings.unconfirmed,
-        chipText: strings.unconfirmed,
-        chipTone: 'warn',
-        open: true
-      };
-    }
-    if (canonicalStatus === 'unavailable') {
-      return {
-        code: 'unavailable', status: strings.status_unavailable,
-        chipText: '',
-        chipTone: 'warn',
-        open: true
-      };
-    }
-    if (canonicalStatus === 'success') {
-      if (principalCollision) {
-        return {
-          code: 'success', status: strings.completed,
-          chipText: strings.identity_differs,
-          chipTone: 'warn',
-          open: true
-        };
-      }
-      return { code: 'success', status: strings.completed, chipText: '', chipTone: '', open: false };
-    }
+    if (canonicalStatus === 'failed') return { code: 'failed', status: strings.failed };
+    if (canonicalStatus === 'unconfirmed') return { code: 'unconfirmed', status: strings.unconfirmed };
+    if (canonicalStatus === 'unavailable') return { code: 'unavailable', status: strings.status_unavailable };
+    if (canonicalStatus === 'success') return { code: 'success', status: strings.completed };
     // An older import that says when it finished and not how has no status.
-    if (canonicalStatus === null) {
-      return { code: 'unrecorded', status: '', chipText: '', chipTone: '', open: true };
-    }
-    if (canonicalStatus === 'running') {
-      return { code: 'running', status: strings.running, chipText: '', chipTone: '', open: false };
-    }
+    if (canonicalStatus === null) return { code: 'unrecorded', status: '' };
+    if (canonicalStatus === 'running') return { code: 'running', status: strings.running };
     if (data?.saved_start?.state === 'eligible' && !savedFlows.get(data?.timestamp)?.revoked) {
       const m = data.import_json;
       if (m?.confirmation_required && !m.preview?.token && !savedFlows.get(data.timestamp)?.preview) {
-        const status = m.bulk_check_error ? strings.preview_failed : strings.preparing_preview;
-        return { code: 'review', status, chipText: status, chipTone: m.bulk_check_error ? 'warn' : '', open: false };
+        return { code: 'review', status: m.bulk_check_error ? strings.preview_failed : strings.preparing_preview };
       }
-      return { code: 'review', status: strings.ready_to_review, chipText: strings.ready_to_review, chipTone: '', open: false };
+      return { code: 'review', status: strings.ready_to_review };
     }
-    if (data?.saved_start?.active === true) {
-      return { code: 'running', status: strings.running, chipText: strings.starting, chipTone: '', open: false };
-    }
-    if (data?.saved_start) {
-      return { code: 'start_unknown', status: strings.start_unknown, chipText: strings.start_unknown, chipTone: 'warn', open: true };
-    }
-    return { code: 'pending', status: strings.pending, chipText: '', chipTone: '', open: false };
+    if (data?.saved_start?.active === true) return { code: 'running', status: strings.running };
+    if (data?.saved_start) return { code: 'start_unknown', status: strings.start_unknown };
+    return { code: 'pending', status: strings.pending };
   }
 
   function normalizeStageKey(stage) {
@@ -411,34 +377,6 @@
       genericSentinels.add(window.JournalI18n.render('journal.window.import.import.view.import.failed').trim().toLowerCase());
     }
     return genericSentinels.has(trimmed);
-  }
-
-  function outcomeSummaryLine(code, stage) {
-    const key = normalizeStageKey(stage);
-    if (code === 'failed') {
-      const msgKey = {
-        execution: 'journal.window.import.status.failed.line.execution',
-        publication: 'journal.window.import.status.failed.line.publication',
-        finalization: 'journal.window.import.status.unconfirmed.line.finalization',
-        timeout: 'journal.window.import.status.failed.line.timeout',
-        interrupted: 'journal.window.import.status.unconfirmed.line.interrupted',
-        storage: 'journal.window.import.status.unavailable.line.storage',
-        detect: 'journal.window.import.status.failed.line.detect',
-      }[key];
-      return msgKey ? window.JournalI18n.render(msgKey) : strings.failed_line;
-    }
-    if (code === 'unconfirmed' || code === 'unavailable') {
-      const msgKey = {
-        publication: 'journal.window.import.status.unconfirmed.line.publication',
-        finalization: 'journal.window.import.status.unconfirmed.line.finalization',
-        timeout: 'journal.window.import.status.unconfirmed.line.timeout',
-        interrupted: 'journal.window.import.status.unconfirmed.line.interrupted',
-        storage: 'journal.window.import.status.unavailable.line.storage',
-      }[key];
-      if (msgKey) return window.JournalI18n.render(msgKey);
-      return code === 'unconfirmed' ? strings.unconfirmed_explanation : strings.status_unavailable;
-    }
-    return '';
   }
 
   function outcomeLeadText(code, stage) {
@@ -517,40 +455,19 @@
       + `</section>`;
   }
 
-  function composeDrawerLine(data) {
-    const importJson = asObject(data?.import_json) || {};
-    const derived = deriveStatus(data);
-
-    if (derived.body) return data?.body_words || derived.status;
-    if (derived.code === 'unrecorded') return '';
-    if (derived.code === 'review') return derived.status;
-    if (derived.code === 'saved') return strings.ready_to_review;
-    if (derived.code === 'start_unknown') return strings.start_unknown_detail;
-    if (data?.saved_start?.active === true && data?.status !== 'running') return strings.starting;
-
-    if (derived.code === 'failed') return outcomeSummaryLine('failed', data?.error_stage);
-    if (derived.code === 'unconfirmed') return outcomeSummaryLine('unconfirmed', data?.error_stage);
-    if (derived.code === 'unavailable') return outcomeSummaryLine('unavailable', data?.error_stage);
-    if (derived.code === 'running' || derived.code === 'pending') {
-      return strings.processing;
-    }
-
-    // The card above already states the entry and file counts; restating them on
-    // the drawer summary made a nine-line page spend two lines on a repeat
-    // (G3-218). The drawer line carries only what the card does not.
-    const clauses = [];
+  // How long an import took, when it says.
+  function completedIn(data) {
     const durationMs = numberValue(data?.duration_ms);
-    const completedIn = durationMs !== null
+    return durationMs !== null
       ? formatSeconds(durationMs / 1000, 'completed')
-      : formatDuration(importJson.upload_datetime, data?.finished_at, 'completed');
-    if (completedIn) clauses.push(completedIn);
-    if (!clauses.length) {
-      clauses.push(strings.completed);
-    }
-    if (asObject(data?.principal_collision)) {
-      clauses.push(strings.owner_identity_differs);
-    }
-    return clauses.join(' · ');
+      : formatDuration(asObject(data?.import_json)?.upload_datetime, data?.finished_at, 'completed');
+  }
+
+  // What the status by itself doesn't say. A failure has its own card.
+  function statusNote(data) {
+    const derived = deriveStatus(data);
+    if (derived.body) return data?.body_words || '';
+    return derived.code === 'start_unknown' ? strings.start_unknown_detail : '';
   }
 
   function resolveDay(data) {
@@ -588,26 +505,63 @@
     return `<section class="import-drawer-section"><h3>${escapeHtml(title)}</h3><dl class="drawer-kv">${kept.join('')}</dl></section>`;
   }
 
-  function renderMeta(data) {
-    const importJson = asObject(data?.import_json) || {};
-    const importedJson = asObject(data?.imported_json) || {};
-    const derived = deriveStatus(data);
-    const fileName = hasValue(importJson.original_filename)
-      ? String(importJson.original_filename)
-      : (importedJson.source_type || data?.source_type) === 'generic'
-        ? strings.file
-        : (data?.original_filename ? String(data.original_filename) : strings.unknown);
-    const fileSize = formatFileSize(importJson.file_size || data?.file_size);
-    const uploadTime = formatDateTime(importJson.upload_datetime || data?.upload_datetime);
-    const fileText = fileSize ? `${fileName} (${fileSize})` : fileName;
-    const uploadHtml = uploadTime
-      ? ` · <span data-wall-time>${escapeHtml(strings.uploaded_at)}: ${escapeHtml(uploadTime)}</span>`
-      : '';
+  // A name the journal or a device made up says nothing about the file.
+  function madeUpName(name) {
+    const stem = name.replace(/\.[^.]*$/, '');
+    return name === 'paste.txt' || /^\d{8}_\d{6}$/.test(stem)
+      || /^[0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12}$/i.test(stem);
+  }
 
+  function fileNameOf(data) {
+    const recorded = [asObject(data?.import_json)?.original_filename, data?.original_filename]
+      .find((name) => typeof name === 'string' && name.trim());
+    // Older imports kept the file's name as their source's.
+    const shown = [data?.source_display, asObject(data?.imported_json)?.source_display]
+      .find((name) => typeof name === 'string' && /\.[a-z0-9]{2,5}$/i.test(name.trim()));
+    return String(recorded || shown || '').trim();
+  }
+
+  // What the page is about: the file, or its source by the name the page gives
+  // it (`sourceName`). Empty when neither is known.
+  function titleOf(data, sourceName = '') {
+    const name = fileNameOf(data);
+    return name && !madeUpName(name) ? name : sourceName;
+  }
+
+  // When it was imported, as its row in the history says it.
+  function madeAt(data) {
+    const seconds = numberValue(data?.imported_at);
+    return seconds !== null ? seconds * 1000 : asObject(data?.import_json)?.upload_datetime;
+  }
+
+  // How much came in, as far as it is known: a count nothing recorded is left
+  // out, and none of something is said only of an import that finished.
+  function cameIn(data) {
+    const importedJson = asObject(data?.imported_json) || {};
+    const { code } = deriveStatus(data);
+    const known = (value, message, none = false) => (numberValue(value) > 0 || (none && numberValue(value) === 0)
+      ? formatCount(value, message) : null);
+    const entries = known(importedJson.entries_written ?? data?.entries_written,
+      'journal.window.import.detail.count.entries', code === 'success' || code === 'unrecorded');
+    return [
+      known(data?.saved, 'journal.window.import.history.archive.saved'),
+      entries,
+      known(importedJson.entities_seeded ?? data?.entities_seeded, 'journal.window.import.detail.count.entities'),
+      entries ? null : known(importedJson.total_files_created ?? data?.total_files_created, 'journal.window.import.detail.count.files'),
+    ].filter(Boolean);
+  }
+
+  function renderMeta(data) {
+    const derived = deriveStatus(data);
+    const when = formatMoment(madeAt(data));
+    const parts = [
+      when ? `<span data-wall-time>${escapeHtml(when)}</span>` : '',
+      ...cameIn(data).map((fact) => `<span>${escapeHtml(fact)}</span>`),
+    ].filter(Boolean);
     const badge = derived.status
       ? ` <span class="status-badge ${statusClass(derived.code)}">${escapeHtml(derived.status)}</span>`
       : '';
-    return `<span>${escapeHtml(fileText)}</span>${uploadHtml}${badge}`;
+    return `${parts.join(' · ')}${badge}`;
   }
 
   function knownSourceLabel(type) {
@@ -652,46 +606,44 @@
     return rawType !== '' && !ITEMS_EXCLUDED_IMPORT_SOURCES.has(rawType);
   }
 
+  // Something of the file isn't here.
+  function gapNotes(data) {
+    const pages = data?.unavailable_pages;
+    const notes = [
+      data?.unavailable_description ? strings.image_description_gap_detail : '',
+      typeof pages === 'number' && pages > 0
+        ? window.JournalI18n.render('journal.window.import.detail.preview.pages.unavailable', quantityArgs(pages))
+        : '',
+    ].filter(Boolean);
+    return notes.length || !data?.has_gaps ? notes : [strings.has_gaps];
+  }
+
+  // What came in, and what to know about it. Only an import that finished says so.
   function renderLeadsCard(data) {
     const importedJson = asObject(data?.imported_json) || {};
     const importJson = asObject(data?.import_json) || {};
     const derived = deriveStatus(data);
+    const finished = derived.code === 'success';
+    const notice = (html, attr = '') => `<p class="import-leads-notice"${attr}>${html}</p>`;
+    const notices = [];
+    if (finished && typeof data?.finish === 'string' && data.finish.trim()) notices.push(notice(escapeHtml(data.finish)));
+    if (finished && data?.untimed_transcript === true) notices.push(notice(untimedNoticeHtml()));
+    if (finished && photoDateSource(importJson) === 'date_source_fallback') {
+      notices.push(notice(escapeHtml(strings.photo_fallback_notice), ' data-photo-date-source="upload_fallback"'));
+    }
+    gapNotes(data).forEach((note) => notices.push(notice(escapeHtml(note), ' data-import-gap')));
+
+    const links = [];
     const day = resolveDay(data);
-    const source = displaySource(data, importedJson);
-    const facts = [
-      derived.status,
-      source,
-      day ? window.JournalFormat.day(day) : '',
-      formatCount(importedJson.entries_written ?? data?.entries_written, 'journal.window.import.detail.count.entries'),
-      formatCount((importedJson.entities_seeded ?? data?.entities_seeded) ?? null, 'journal.window.import.detail.count.entities'),
-      formatCount(importedJson.total_files_created ?? data?.total_files_created, 'journal.window.import.detail.count.files')
-    ].filter(hasValue);
-    const encodedDay = day ? encodeURIComponent(day) : '';
-    const linkParts = [];
-    if (day) {
-      linkParts.push(`<a href="#content">${window.JournalI18n.renderHtml('journal.window.import.link.label.view.imported.content')}</a>`);
-      linkParts.push(`<a href="/app/transcripts/${escapeHtml(encodedDay)}">${escapeHtml(strings.view_day)}</a>`);
+    if (day && (finished || derived.code === 'unrecorded')) {
+      links.push(`<a href="#content">${window.JournalI18n.renderHtml('journal.window.import.link.label.view.imported.content')}</a>`);
+      links.push(`<a href="/app/transcripts/${escapeHtml(encodeURIComponent(day))}">${escapeHtml(strings.view_day)}</a>`);
     }
     if (canBrowseImportByKind(data, importedJson, importJson, derived)) {
-      const encodedTs = encodeURIComponent(String(data.timestamp));
-      linkParts.push(`<a href="/app/items/?scope=import:${escapeHtml(encodedTs)}">${window.JournalI18n.renderHtml('journal.window.import.link.label.browse.by.kind')}</a>`);
+      links.push(`<a href="/app/items/?scope=import:${escapeHtml(encodeURIComponent(String(data.timestamp)))}">${window.JournalI18n.renderHtml('journal.window.import.link.label.browse.by.kind')}</a>`);
     }
-    const links = linkParts.length > 0
-      ? `<div class="import-leads-links">${linkParts.join('')}</div>`
-      : '';
-
-    const untimed = data?.untimed_transcript === true
-      ? `<p class="import-leads-notice">${untimedNoticeHtml()}</p>`
-      : '';
-    const photoFallback = photoDateSource(importJson) === 'date_source_fallback'
-      ? `<p class="import-leads-notice" data-photo-date-source="upload_fallback">${escapeHtml(strings.photo_fallback_notice)}</p>`
-      : '';
-
-    const receipt = derived.code === 'success' && typeof data?.finish === 'string' && data.finish.trim()
-      ? `<p class="import-leads-notice">${escapeHtml(data.finish)}</p>`
-      : '';
-
-    return `<section class="import-leads-card"><h2>${escapeHtml(strings.leads_title)}</h2><div class="import-leads-facts">${facts.map((fact) => `<span>${escapeHtml(fact)}</span>`).join('')}</div>${receipt}${untimed}${photoFallback}${links}</section>`;
+    if (!notices.length && !links.length) return '';
+    return `<section class="import-leads-card">${notices.join('')}${links.length ? `<div class="import-leads-links">${links.join('')}</div>` : ''}</section>`;
   }
 
   function photoDateSource(importJson) {
@@ -703,14 +655,16 @@
     return null;
   }
 
-  function uploadFacts(importJson) {
+  function uploadFacts(data) {
+    const importJson = asObject(data?.import_json) || {};
+    const once = momentsOnce([madeAt(data)]);
     return sectionHtml(strings.upload_facts, [
-      kvRow(strings.original_file, importJson.original_filename),
+      kvRow(strings.original_file, titleOf(data) ? null : importJson.original_filename),
       kvRow(strings.file_size, formatFileSize(importJson.file_size)),
       kvRow(strings.mime_type, importJson.mime_type),
-      kvRow(strings.uploaded_at, formatDateTime(importJson.upload_datetime), { wall: true }),
-      kvRow(strings.detected_time, formatTimestamp(importJson.detected_timestamp)),
-      kvRow(strings.import_time, formatTimestamp(importJson.user_timestamp)),
+      kvRow(strings.uploaded_at, once(importJson.upload_datetime), { wall: true }),
+      kvRow(strings.detected_time, once(importJson.detected_timestamp)),
+      kvRow(strings.import_time, once(importJson.user_timestamp)),
       kvRow(strings.date_source, strings[photoDateSource(importJson)]),
       kvRow(strings.setting, importJson.setting)
     ]);
@@ -719,15 +673,8 @@
   function processingFacts(data) {
     const importedJson = asObject(data?.imported_json) || {};
     const derived = deriveStatus(data);
-    const source = displaySource(data, importedJson);
-    const unavailPages = typeof data?.unavailable_pages === 'number'
-      ? (data.unavailable_pages > 0
-          ? window.JournalI18n.render('journal.window.import.detail.preview.pages.unavailable', quantityArgs(data.unavailable_pages))
-          : null)
-      : formatUnavailablePages(data?.unavailable_pages);
-    const unavailDesc = data?.unavailable_description
-      ? strings.image_description_gap_detail
-      : null;
+    // A count of pages is said above.
+    const unavailPages = typeof data?.unavailable_pages === 'number' ? null : formatUnavailablePages(data?.unavailable_pages);
     // An import that reached an end state should be able to say what it wrote,
     // even if the answer is "we don't know" -- so the counts carry a dash. The
     // failure keys belong to a failure and the completion time to a completion;
@@ -741,18 +688,15 @@
     const duplicateStatusError = typeof errorText === 'string'
       && errorText.trim().toLowerCase() === String(derived.status || '').trim().toLowerCase();
     return sectionHtml(strings.processing_facts, [
-      derived.code === 'unavailable' ? '' : kvRow(strings.status, derived.status),
-      kvRow(strings.source, source),
+      kvRow(strings.source, displaySource(data, importedJson)),
       kvRow(strings.target_day, formatDayKey(importedJson.target_day || data?.target_day)),
       kvRow(strings.date_range, formatDateRange(importedJson.date_range || data?.date_range)),
       kvRow(strings.entries, formatCount(importedJson.entries_written ?? data?.entries_written, 'journal.window.import.detail.count.entries'), { always: countsApply }),
       kvRow(strings.entities, formatCount((importedJson.entities_seeded ?? data?.entities_seeded) ?? null, 'journal.window.import.detail.count.entities'), { always: countsApply }),
       kvRow(strings.files, formatCount(importedJson.total_files_created ?? data?.total_files_created, 'journal.window.import.detail.count.files'), { always: countsApply }),
-      kvRow(strings.unavailable_description, unavailDesc),
       kvRow(strings.unavailable_pages, unavailPages),
-      data?.has_gaps ? kvRow(strings.has_gaps, window.JournalI18n.render('journal.window.import.answer.yes')) : '',
-      finished ? kvRow(strings.completed_at, formatDateTime(data?.finished_at), { always: true, wall: true }) : '',
-      didFail ? kvRow(strings.failed_at, formatDateTime(data?.finished_at), { always: true, wall: true }) : '',
+      finished ? kvRow(strings.completed_at, formatMoment(data?.finished_at), { always: true, wall: true }) : '',
+      didFail ? kvRow(strings.failed_at, formatMoment(data?.finished_at), { always: true, wall: true }) : '',
       kvRow(didFail ? strings.failed_stage : strings.stage_label, derived.body ? null : formatErrorStage(data?.error_stage), { always: didFail }),
       kvRow(strings.error, duplicateStatusError ? null : errorText, { always: didFail })
     ]);
@@ -847,12 +791,10 @@
     return `<section class="import-drawer-section"><h3>${escapeHtml(title)}</h3><ul class="drawer-evidence">${kept.join('')}</ul></section>`;
   }
 
-  function renderMergeHighlights(data) {
+  function renderStagedEntities(data) {
     const stagedObj = asObject(data?.staged_entities);
-    const stagedRows = asArray(stagedObj?.rows);
     const omittedCount = numberValue(stagedObj?.omitted) || 0;
-    const sections = [];
-    const staged = stagedRows.map((item) => {
+    const staged = asArray(stagedObj?.rows).map((item) => {
       const source = item?.source_name || '';
       const path = item?.staging_path || '';
       return `<li class="drawer-evidence-row"><span class="drawer-evidence-title">${escapeHtml(source)}</span><span class="ev-meta"><code>${escapeHtml(path)}</code></span></li>`;
@@ -860,13 +802,13 @@
     if (omittedCount > 0) {
       staged.push(`<li class="drawer-evidence-row drawer-evidence-omitted" data-omitted="${escapeHtml(String(omittedCount))}"><span class="drawer-evidence-title">${window.JournalI18n.renderHtml('journal.window.import.detail.merge.staged.omitted', quantityArgs(omittedCount))}</span></li>`);
     }
-    const summaryErrors = asArray(data?.summary_errors).map((item) => (
-      `<li class="drawer-evidence-row"><span class="drawer-evidence-title">${escapeHtml(item || '')}</span></li>`
-    ));
+    return evidenceSection(strings.staged_entities, staged);
+  }
 
-    sections.push(evidenceSection(strings.staged_entities, staged));
-    sections.push(evidenceSection(strings.summary_errors, summaryErrors));
-    return sections.join('');
+  function renderSummaryErrors(data) {
+    return evidenceSection(strings.summary_errors, asArray(data?.summary_errors).map((item) => (
+      `<li class="drawer-evidence-row"><span class="drawer-evidence-title">${escapeHtml(item || '')}</span></li>`
+    )));
   }
 
   function renderArtifactPaths(data) {
@@ -893,9 +835,12 @@
   }
 
   function renderProvenance(data, importedJson) {
-    const processedAt = formatDateTime(data?.finished_at);
+    // A finish and a failure have their own row for when.
+    const { code } = deriveStatus(data);
+    const processedAt = ['success', 'failed'].includes(code) ? null : formatMoment(data?.finished_at);
     const clauses = [];
     if (processedAt) clauses.push(window.JournalI18n.render('journal.window.import.detail.provenance.processed', [['finished_at', String(processedAt)]]));
+    if (code === 'success' && completedIn(data)) clauses.push(completedIn(data));
     if (hasValue(importedJson?.source_type)) {
       clauses.push(window.JournalI18n.render('journal.window.import.detail.provenance.importer', [['source_type', String(importedJson.source_type)]]));
     }
@@ -950,14 +895,11 @@
   }
 
   function renderDrawerBody(data) {
-    const importJson = asObject(data?.import_json) || {};
     const importedJson = asObject(data?.imported_json) || {};
     return [
-      renderCollisionCallout(data),
-      uploadFacts(importJson),
+      uploadFacts(data),
       processingFacts(data),
-      renderMergeSummary(data),
-      renderMergeHighlights(data),
+      renderStagedEntities(data),
       renderArtifactPaths(data),
       renderCreatedFiles(importedJson),
       renderProvenance(data, importedJson),
@@ -2086,22 +2028,29 @@
     }
     const derived = deriveStatus(data);
     const drawer = window.Drawer.render({
-      id: 'import-detail-bookkeeping',
-      label: strings.drawer_label,
-      line: composeDrawerLine(data),
-      chipText: derived.chipText,
-      chipTone: derived.chipTone,
-      open: derived.open,
+      id: 'import-detail-details',
+      label: strings.details_label,
       bodyHtml: renderDrawerBody(data)
     });
     const offerSlot = Boolean(bodyPinOfferMessage(data))
       ? '<div data-body-pin-offer-slot hidden></div>'
       : '';
-    const leads = derived.code === 'success' ? renderLeadsCard(data) : '';
-    const outcome = renderOutcomeCard(data);
     const running = `<div class="import-running-slot" data-running-progress-slot>${derived.code === 'running' ? renderRunningProgress(data, liveStage) : ''}</div>`;
     const continuation = hasSavedFlow(data) ? '<div data-saved-start-slot></div>' : '';
-    return continuation + running + offerSlot + leads + outcome + drawer + renderImportDelete(data);
+    const note = statusNote(data);
+    // What comes and goes as an import runs stays in one part, so that a redraw
+    // finds the details below it where they were, and leaves them open.
+    return '<div class="import-detail-lead">'
+      + continuation + running
+      + renderOutcomeCard(data)
+      + (note ? `<p class="import-status-note" data-import-status-note>${escapeHtml(note)}</p>` : '')
+      + renderCollisionCallout(data)
+      + offerSlot
+      + renderLeadsCard(data)
+      + renderMergeSummary(data)
+      + renderSummaryErrors(data)
+      + '</div>'
+      + drawer + renderImportDelete(data);
   }
 
   window.ImportDetail = Object.freeze({
@@ -2118,7 +2067,7 @@
     deriveStatus,
     previewSummary,
     formatDuration,
-    composeDrawerLine,
+    titleOf,
     resolveDay,
     createdFileHref,
     hasValue,
