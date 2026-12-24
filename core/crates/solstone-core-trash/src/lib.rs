@@ -355,8 +355,10 @@ pub trait Kind {
         unit.clone()
     }
 
-    /// Preserve information needed to honor the erasure on future arrivals.
-    /// Unlike cleanup of derived artifacts, this must succeed before unlink.
+    /// What must be done before anything is unlinked: keep what honors the
+    /// erasure when the thing arrives again, and take its own copies elsewhere in
+    /// the journal into the item ([`set_aside`]). Unlike [`Kind::erasing`], a
+    /// failure leaves the item erasing, and a sweep tries again.
     fn prepare_erase(&self, _journal: &Path, _item: &Item) -> Result<(), String> {
         Ok(())
     }
@@ -1410,11 +1412,12 @@ pub fn held_file(journal: &Path, id: &str, path: &str) -> Result<PathBuf, TrashE
     trash_entry(journal, &files_rel(id, path))
 }
 
-/// Set aside a live journal path into item `id`, as recovering it replaces
-/// what is there: for a kind that puts its things back itself, inside its own
-/// [`Kind::references`]. The item's removal takes it, and the recover records
-/// it erased. Nothing at `path` is a no-op, so a resumed recovery can ask
-/// again; something at `path` that was already set aside once is an error.
+/// Set aside a live journal path into item `id`, whose removal takes it. For a
+/// kind whose recover replaces what is there, inside its own
+/// [`Kind::references`], and then the recover records it erased. Or for one
+/// whose erase takes more than its files, inside its own
+/// [`Kind::prepare_erase`]. Nothing at `path` is a no-op, so a resumed call can
+/// ask again; something at `path` that was already set aside once is an error.
 pub fn set_aside(journal: &Path, item: &Item, path: &str) -> Result<(), TrashError> {
     let live = journal_entry(journal, path)?;
     if !path_lexists(&live)? {
@@ -1430,8 +1433,10 @@ pub fn set_aside(journal: &Path, item: &Item, path: &str) -> Result<(), TrashErr
         )));
     }
     // Recorded before it moves, so a stop between the two leaves no erase
-    // unrecorded.
-    record_pending(journal, item, Event::Erased);
+    // unrecorded. One that is being erased always finishes, and is recorded then.
+    if item.state != State::Erasing {
+        record_pending(journal, item, Event::Erased);
+    }
     move_entry(&live, &aside)?;
     sync_parent(journal, path);
     Ok(())
@@ -2546,7 +2551,10 @@ fn finish_erase(journal: &Path, kinds: &[&dyn Kind], item: &Item) -> Result<(), 
     if erasure_epoch::read_erasure_epoch(journal)?.epoch == 0 {
         erasure_epoch::begin_erasure(journal)?;
     }
-    let files = trash_root(journal).join(&item.id).join(FILES_DIR);
+    // What the kind set aside is erased with it, so it goes before the history
+    // says so.
+    let held = trash_root(journal).join(&item.id);
+    let (files, displaced) = (held.join(FILES_DIR), held.join(DISPLACED_DIR));
     removal(
         journal,
         item,
@@ -2556,6 +2564,7 @@ fn finish_erase(journal: &Path, kinds: &[&dyn Kind], item: &Item) -> Result<(), 
         pending.surface,
     )
     .commit_event(Event::Erased, item.unit.clone(), |io| {
+        io.remove_contained_tree(&displaced)?;
         io.remove_contained_tree(&files)
     })
     .map_err(|error| TrashError::Io(error.to_string()))?;

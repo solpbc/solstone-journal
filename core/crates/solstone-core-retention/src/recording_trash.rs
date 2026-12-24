@@ -170,6 +170,10 @@ impl Kind for Recordings<'_> {
         Ok(companions)
     }
 
+    fn prepare_erase(&self, journal: &Path, item: &Item) -> Result<(), String> {
+        crate::restore_intent::erase_set_aside(journal, item)
+    }
+
     fn erasing(&self, journal: &Path, item: &Item) -> Result<(), String> {
         let Some(target) = target_of(item) else {
             return Ok(());

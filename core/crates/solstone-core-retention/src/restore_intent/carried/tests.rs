@@ -3,6 +3,7 @@
 
 use std::panic::{AssertUnwindSafe, catch_unwind};
 use std::time::Duration;
+use std::time::UNIX_EPOCH;
 
 use solstone_core_journal_io::JournalRoot;
 use solstone_core_journal_io::durability::SET_ASIDE_MARKER;

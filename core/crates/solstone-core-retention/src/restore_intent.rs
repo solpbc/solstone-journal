@@ -45,6 +45,8 @@ pub use abandoned::{
     target_os = "android"
 ))]
 pub use carried::{CarriedLeftover, CarriedOutcome, leftovers_here, settle_carried_leftovers};
+mod kept;
+pub use kept::erase_set_aside;
 
 const INTENT_VERSION: u32 = 1;
 

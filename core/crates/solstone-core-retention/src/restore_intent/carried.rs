@@ -16,10 +16,9 @@ use std::cell::OnceCell;
 use std::collections::{BTreeMap, BTreeSet};
 use std::ffi::OsStr;
 use std::fs;
-use std::io::{self, BufRead as _};
+use std::io;
 use std::path::{Component, Path, PathBuf};
 use std::sync::Arc;
-use std::time::UNIX_EPOCH;
 
 use solstone_core_journal_io::activity::ActivityLease;
 use solstone_core_journal_io::activity_obligations::{
@@ -37,18 +36,17 @@ use solstone_core_journal_io::media::{
 };
 use solstone_core_journal_io::paths::{PathOrDay, day_dirs, read_day_segments};
 use solstone_core_removals::{Action, Entry, Event, Unit, history};
-use solstone_core_segment::{OwnerDeletionState, owner_deletion_state};
 use solstone_core_trash::{Item, State, claimed_paths, held_file, holding};
 
 use super::abandoned::local::{Leaf, download_stage_location, finish_recorded_restore};
 use super::abandoned::{local::remove_intent, platform_miss};
+use super::kept::{OFFLOAD, Recording, begins, modified_ms, recording, within};
 use super::{RESTORE_DOWNLOAD_LEAF, RestoreIntent, selected_name};
 use crate::archive_approval::READBACK_DOWNLOAD_LEAF;
 use crate::archive_catalog::{ArchiveWitness, JournalCatalog, read_complete_catalog};
 use crate::door::settled_census;
 use crate::layout::parse_segment_rel;
 
-const OFFLOAD: &str = "health/offload";
 const NOWHERE: &str = "no recording and nothing in the trash holds the same file";
 
 /// What became of one leftover.
@@ -118,13 +116,6 @@ struct Trash {
     waiting: Vec<Item>,
     /// Every path any item claims, whatever its state.
     claimed: BTreeSet<String>,
-}
-
-enum Recording {
-    Live,
-    Gone,
-    /// It can't be told, so nothing may depend on it.
-    Unclear,
 }
 
 /// One folder holding a single file that may be a spare copy.
@@ -731,11 +722,9 @@ impl Settling<'_> {
             .into_iter()
             .map(|copy| {
                 let file = self.journal.join(&copy.relative).join(&copy.leaf);
-                let found = copy
-                    .spare
-                    .names()
-                    .iter()
-                    .any(|name| self.any_waits_in_trash(name, |path| begins(path, &file)));
+                let found = copy.spare.names().iter().any(|name| {
+                    self.any_waits_in_trash(name, |path| begins(path, &file).unwrap_or(false))
+                });
                 (copy, file, found)
             })
             .collect();
@@ -747,7 +736,7 @@ impl Settling<'_> {
                             .spare
                             .names()
                             .iter()
-                            .any(|name| begins(&folder.join(name), file));
+                            .any(|name| begins(&folder.join(name), file).unwrap_or(false));
                 }
             });
         }
@@ -882,17 +871,6 @@ fn segments(
     catalog.days.iter().flat_map(|day| &day.segments)
 }
 
-fn recording(folder: &Path) -> Recording {
-    match (fs::symlink_metadata(folder), owner_deletion_state(folder)) {
-        (_, Ok(OwnerDeletionState::Deleted | OwnerDeletionState::Staged)) => Recording::Gone,
-        (Ok(found), Ok(OwnerDeletionState::Live)) if found.is_dir() => Recording::Live,
-        (Err(error), Ok(OwnerDeletionState::Live)) if error.kind() == io::ErrorKind::NotFound => {
-            Recording::Gone
-        }
-        _ => Recording::Unclear,
-    }
-}
-
 /// The day a folder is in, when it is under one.
 fn day_of(relative: &Path) -> Option<&str> {
     relative
@@ -920,12 +898,6 @@ fn kept_as(relative: &Path) -> String {
         .join(".")
 }
 
-/// Whether `path` is `held` or something in it.
-fn within(path: &str, held: &str) -> bool {
-    path.strip_prefix(held)
-        .is_some_and(|rest| rest.is_empty() || rest.starts_with('/'))
-}
-
 fn slashed(relative: &Path) -> Option<String> {
     relative
         .components()
@@ -947,46 +919,6 @@ fn digest_of(path: &Path, size: impl Fn(u64) -> bool) -> Option<MediaDigest> {
 
 fn holds(path: &Path, contents: &MediaDigest) -> bool {
     digest_of(path, |size| size == contents.size).is_some_and(|digest| digest == *contents)
-}
-
-/// Whether `whole` starts with all of `part`. Two files that differ are told
-/// apart at the first block that does.
-fn begins(whole: &Path, part: &Path) -> bool {
-    let open = |path: &Path| -> io::Result<fs::File> {
-        if fs::symlink_metadata(path)?.is_file() {
-            fs::File::open(path)
-        } else {
-            Err(io::Error::other("not a file"))
-        }
-    };
-    let same = || -> io::Result<bool> {
-        let mut whole = io::BufReader::new(open(whole)?);
-        let mut part = io::BufReader::new(open(part)?);
-        loop {
-            let ours = part.fill_buf()?;
-            if ours.is_empty() {
-                return Ok(true);
-            }
-            let theirs = whole.fill_buf()?;
-            let read = ours.len().min(theirs.len());
-            if read == 0 || ours.iter().zip(theirs).any(|(ours, theirs)| ours != theirs) {
-                return Ok(false);
-            }
-            part.consume(read);
-            whole.consume(read);
-        }
-    };
-    same().unwrap_or(false)
-}
-
-fn modified_ms(path: &Path) -> Option<i64> {
-    let since = fs::symlink_metadata(path)
-        .ok()?
-        .modified()
-        .ok()?
-        .duration_since(UNIX_EPOCH)
-        .ok()?;
-    i64::try_from(since.as_millis()).ok()
 }
 
 #[cfg(all(test, feature = "full-tests"))]
