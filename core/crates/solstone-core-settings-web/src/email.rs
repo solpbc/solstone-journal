@@ -4089,6 +4089,8 @@ mod tests {
                 root.to_owned(),
                 Arc::new(|_| panic!("local trash only")),
             );
+            // A directory where the folder's lock belongs, so nothing can take it.
+            std::fs::create_dir_all(root.join("streams/.source-folder.mutation.lock")).unwrap();
             let id = "email-test";
             let mut records = Vec::new();
             for i in 0..2 {
@@ -4099,8 +4101,10 @@ mod tests {
                 std::fs::create_dir_all(&dir).unwrap();
                 std::fs::write(dir.join("conversation_transcript.jsonl"), "{}\n").unwrap();
                 if i < blocked {
-                    // The segment guard cannot inspect a file as a talents directory.
-                    std::fs::write(dir.join("talents"), "blocked").unwrap();
+                    // Moving a segment that holds this waits for the folder's lock.
+                    let talents = dir.join("talents");
+                    std::fs::create_dir(&talents).unwrap();
+                    std::fs::write(talents.join("folder_activity.json"), "{}").unwrap();
                 }
                 records.push(store::LandedRecord {
                     copy_digest: None,
