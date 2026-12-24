@@ -1,0 +1,16 @@
+{
+  "description": "Memories, when the whole day could not be read. A try again button follows.",
+  "context": "Journal window, the memories view.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "14c6be628115c0394084d0c94d478ad3633336663909e888185d918158efb996",
+  "max_length": 240,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

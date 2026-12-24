@@ -1,0 +1,16 @@
+{
+  "description": "Memories, while an entry a link names is looked up.",
+  "context": "Journal window, the memories view.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "09b47960c92beb7d1fcde8a92b76bb85776a1185fa291082e43599eb90b766fd",
+  "max_length": 240,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

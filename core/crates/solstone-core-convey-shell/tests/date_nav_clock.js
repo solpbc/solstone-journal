@@ -536,6 +536,7 @@ async function run() {
     window: windowObj,
     document: documentObj,
     Intl,
+    URLSearchParams,
     Date,
     console,
     AbortController,
@@ -971,6 +972,18 @@ async function run() {
   const todayBtnSearch = documentObj.querySelector('[data-date-nav-today]');
   todayBtnSearch.click();
   assert.ok(locationObj.href.endsWith('20261001?facet=work'), `href preserves search: ${locationObj.href}`);
+
+  // A picked date drops where the owner was in the day, when the view names it.
+  // The arrows keep it.
+  navHost.setAttribute('data-date-nav-window', 'view from');
+  locationObj.search = '?view=list&from=540&source=room';
+  todayBtnSearch.click();
+  assert.ok(locationObj.href.endsWith('20261001?source=room'), locationObj.href);
+  documentObj.dispatchEvent({ type: 'keydown', key: 'ArrowRight', target: navHost, preventDefault: () => {} });
+  assert.ok(locationObj.href.endsWith('20261002?view=list&from=540&source=room'), locationObj.href);
+  navHost.removeAttribute('data-date-nav-window');
+  locationObj.search = '?facet=work';
+  todayBtnSearch.click();
 
   // Test defaultPrevented guard on keydown
   const prevHref = locationObj.href;

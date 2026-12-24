@@ -1,0 +1,16 @@
+{
+  "description": "Memories calendar: said of a day that has something in it, after the date. Not a count.",
+  "context": "Journal window, the memories view.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "264e10a9ab1501ea00db66fa89b4edaf0509432a9dbd05de2e4ab832b5534336",
+  "max_length": 240,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

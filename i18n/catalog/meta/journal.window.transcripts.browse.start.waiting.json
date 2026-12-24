@@ -1,0 +1,16 @@
+{
+  "description": "Memories, under the heading nothing here yet, when a device is paired and nothing has arrived.",
+  "context": "Journal window, the memories view.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "7f0ee87164e676aa9c94376ae0d4bc3e9a3d9b97dee74ae0e4cc5f2aaf0dc2fd",
+  "max_length": 240,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

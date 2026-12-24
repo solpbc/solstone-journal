@@ -19613,6 +19613,8 @@ journal.window.transcripts.consent.trash.copy.openimport.open.the.import = open 
 
 journal.window.transcripts.consent.trash.copy.photo.photo = photo
 
+journal.window.transcripts.consent.trash.copy.imported.content = imported content
+
 journal.window.transcripts.consent.trash.copy.reach.it.leaves.your.journal.now.and = it leaves your journal now and can't be recovered.
 
 journal.window.transcripts.consent.trash.copy.reach.it.leaves.your.journal.now.and.variant2 = it leaves your journal now and waits in the trash, then it's erased. you can recover it until then.
@@ -33277,6 +33279,22 @@ journal.window.view.memories.description = photos, conversations and places from
 journal.window.view.memories.source = from your devices and imports
 
 journal.window.loading.memories = loading memories…
+
+journal.window.transcripts.browse.dayerror = couldn't load this day.
+
+journal.window.transcripts.browse.entry.loading = loading entry…
+
+journal.window.transcripts.browse.entry.error = couldn't load this entry.
+
+journal.window.transcripts.browse.entry.absent = the entry this link points to isn't in your journal.
+
+journal.window.transcripts.browse.start.heading = nothing here yet.
+
+journal.window.transcripts.browse.start.invite = set up the solstone app on a device and it takes in what you share with it. all of it goes into your journal.
+
+journal.window.transcripts.browse.start.waiting = the solstone app is paired. what it takes in goes into your journal, and you'll see it here.
+
+journal.window.view.memories.date.holds = has entries
 
 journal.window.transcripts.browse.position = entry { $current } of { $total }
 

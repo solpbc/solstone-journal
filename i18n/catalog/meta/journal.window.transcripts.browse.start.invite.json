@@ -1,0 +1,16 @@
+{
+  "description": "Memories, under the heading nothing here yet, when no device is paired.",
+  "context": "Journal window, the memories view.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "12918ffeba4231c6c08ea453f35f911029692d76ddc959e49ab64b7b0976946d",
+  "max_length": 240,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

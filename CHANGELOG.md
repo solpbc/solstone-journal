@@ -14,6 +14,7 @@ Format adapted from [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 - when Facebook gives you your export as several ZIPs, you can now bring in small copies of the pictures from the ones that have only pictures and videos. on the imports view, start with the ZIP that has your posts or chats. if pictures you chose to bring in may be in another ZIP, the review has an "add another ZIP" button. there, add the ZIPs with only pictures and videos, one at a time, then start the import. posts you already brought in don't get pictures this way. before, a ZIP with only pictures was refused. videos still don't come in.
 - if your journal has a folder of activities it couldn't file, the status view now lists them and lets you move the ones you choose to a facet.
 - when you bring a Facebook export into your journal, pictures that are only in your albums now come in too, as small copies. each one goes on the day it was added to Facebook, which can be later than the day it was taken. if you've already imported an export, importing its ZIP again, or a newer export, adds the album pictures without repeating anything you already have.
+- on the memories view, you can now delete entries. open one to delete it, or choose "select" under the list to delete several at once. to delete everything in a stretch of time, press the time above the list and choose "delete a stretch of time".
 
 ### Changed
 
@@ -36,6 +37,8 @@ Format adapted from [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 - on the settings view, the computer your journal lives on is now called "your journal's computer", so it's clear from any device.
 - on the memories and transcripts views, times now use the same clock as the rest of your journal, 12 or 24 hours. a photo entry opens on its photos, and a terminal entry opens on what was in the terminal, with the rest under "technical details".
 - on the memories view, picking a source takes you to its nearest entry. each entry counts once, in the hour it starts, and places show their names without opening the hour.
+- on the memories view, a day you pick from the calendar now opens on its hours, so you see the whole day first. today opens on the current hour, and a line marks the time now.
+- if there's nothing in your journal yet, the memories view now says so, and links to the sources view if no device is paired.
 - on the status view, the top line now waits for every check before it says "everything's working", the same words the today view uses.
 - on the status view, what you can try again comes first in the set-aside list, and most technical detail is in one section you can open at the foot of the page.
 - on the status view, folders your journal made when it couldn't file an activity are now listed as leftover folders, not as facets missing from your settings.
@@ -105,6 +108,7 @@ Format adapted from [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 - on the entities view, a facet with no entities in it yet now shows the names your journal found there lately, so you can star the ones you want. before, it said there was nothing there. you can also add a name yourself from that page.
 - on the memories view, the side rail no longer covers part of the date picker.
 - some dates didn't fit their sentence, such as "you paused backup on today" or "your Garmin Personal API key expires on tomorrow". those lines now give the date.
+- on the memories view, a photo from today that you have open no longer closes each time something new comes into your journal. what's new appears when you close the photo.
 - on the memories view, previews of text from your screen now start at words, not at symbols.
 - on the body view, the note that Apple Health, Oura and Garmin need a journal on a computer now shows only when your journal isn't on one.
 - search now finds words in Chinese, Thai and Burmese text written without spaces between words.

@@ -1,0 +1,16 @@
+{
+  "description": "Memories, opened from a link to an entry that is not in the journal, nor in its trash.",
+  "context": "Journal window, the memories view.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "8c97869e38cb63a4d134e175d58ceea67a6245393b21f67045d226ff2355bf42",
+  "max_length": 240,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

@@ -1,0 +1,16 @@
+{
+  "description": "One line of the list of what a delete takes from a segment, beside audio, photo and location: words or transactions that came from an import or a connected service, not from a recording.",
+  "context": "Journal window, the delete dialog in the memories view.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "0e2577dfd8a4cfb493163c0b0715778978328bebeed836e25a7a8c40bbb57eef",
+  "max_length": 60,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

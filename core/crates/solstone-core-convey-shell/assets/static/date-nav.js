@@ -313,6 +313,7 @@
     const normalized = coerceCount(count);
     const noun = unit || {};
     if (normalized <= 0) return noun.none || '';
+    if (noun.holdsMessage) return window.JournalI18n.render(noun.holdsMessage);
     if (noun.countMessage) {
       return window.JournalI18n.render(noun.countMessage, [
         ['quantity', window.JournalI18n.cardinalQuantity(normalized)], ['count', String(normalized)]
@@ -632,11 +633,13 @@
     ['map', 'journal.window.view.map.date.count'],
     ['speakers', 'journal.window.view.speakers.date.count'],
     ['transcripts', 'journal.window.view.transcripts.date.count'],
-    ['memories', 'journal.window.view.transcripts.date.count'],
   ]);
 
+  // The day counts Memories shades its calendar by are of stretches, not of the
+  // entries it lists, so a day says that it has entries and not how many.
   function selectedUnit() {
-    return { ...state.config?.unit, countMessage: calendarCountMessages.get(state.appName) };
+    return { ...state.config?.unit, countMessage: calendarCountMessages.get(state.appName),
+      holdsMessage: state.appName === 'memories' ? 'journal.window.view.memories.date.holds' : null };
   }
 
   function allowFutureDates() {
@@ -891,11 +894,28 @@
     }
   }
 
-  function navigateTo(day) {
-    const normalized = parseDayString(day);
-    if (!normalized || !state.appName) return;
+  // The arrows keep where the owner is in the day. A day picked from the
+  // calendar is a date alone, so it drops what `data-date-nav-window` names.
+  function daySearch(picked) {
     const keepSearch = Boolean(state.host && state.host.hasAttribute('data-date-nav-keep-search'));
     const search = keepSearch && window.location.search ? window.location.search : '';
+    const names = picked && search && state.host.getAttribute('data-date-nav-window');
+    if (!names) return search;
+    const params = new URLSearchParams(search);
+    let dropped = false;
+    for (const name of names.split(' ')) {
+      dropped ||= params.has(name);
+      params.delete(name);
+    }
+    if (!dropped) return search;
+    const left = params.toString();
+    return left && `?${left}`;
+  }
+
+  function navigateTo(day, picked = false) {
+    const normalized = parseDayString(day);
+    if (!normalized || !state.appName) return;
+    const search = daySearch(picked);
     const href = `/app/${state.appName}/${normalized}${search}`;
     // A view that takes a new day in place does so inside the page; every
     // other view loads the day's page.
@@ -1397,7 +1417,7 @@
       return;
     }
     if (event.target.closest('[data-date-nav-today]')) {
-      navigateTo(window.JournalClock ? window.JournalClock.today() : dayString(new Date()));
+      navigateTo(window.JournalClock ? window.JournalClock.today() : dayString(new Date()), true);
       return;
     }
     if (event.target.closest('[data-date-nav-title]')) {
@@ -1432,7 +1452,7 @@
       return;
     }
     if (cell.dataset.dateNavCell === 'day') {
-      navigateTo(value);
+      navigateTo(value, true);
     }
   }
 
@@ -1462,7 +1482,7 @@
     }
     if (event.key === 't' || event.key === 'T') {
       event.preventDefault();
-      navigateTo(window.JournalClock ? window.JournalClock.today() : dayString(new Date()));
+      navigateTo(window.JournalClock ? window.JournalClock.today() : dayString(new Date()), true);
     }
   }
 

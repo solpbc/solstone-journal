@@ -48,7 +48,7 @@
     const el = element('span', 'glyph');
     const path = paths[kind];
     const key = { audio: 'audio-lines', screen: 'monitor', both: 'monitor', glow: 'sparkles',
-      body: 'activity', screenshots: 'monitor' }[kind] || 'file-text';
+      body: 'activity', screenshots: 'monitor', trash: 'trash-2', clock: 'clock' }[kind] || 'file-text';
     el.innerHTML = path ? '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="' + path + '"/></svg>'
       : window.ConveyIcons.svg(key);
     el.setAttribute('aria-hidden', 'true');
@@ -66,6 +66,8 @@
   }
 
   const batchLimit = 24;
+  // The most the journal deletes under one confirmation.
+  const pickLimit = 500;
   function provenance(cue) {
     // A folder's file that came in without its contents. A place or a meeting
     // title is metadata too, and has nothing missing to name.
@@ -204,13 +206,21 @@
     let weekRead;
     let retriedRevision = '';
     const preview = new Map();
+    // Previews still shown after the day changed, until they are read again.
+    const stale = new Set();
     const failures = new Set();
     let uncompared = false;
     const slots = new Map();
     let observer, controller, batchTimer;
     const choice = r => r && current && r.id === current.id;
+    // Entries being chosen, to delete several at once. What the list shows is
+    // all there is to choose from.
+    let picking = false, listed = [];
+    // An empty journal's own words, for the day they were read for.
+    let blank = null;
     const pool = () => rows.filter(r => !lane || r.source === lane);
     const timed = () => pool().filter(r => r.start !== null);
+    const counted = list => list.some(r => r.seg) ? list.filter(r => r.seg) : list;
     const entryCount = count => window.JournalI18n.render('journal.window.transcripts.browse.entries.count', [
       ['quantity', window.JournalI18n.cardinalQuantity(count)], ['count', String(count)],
     ]);
@@ -384,12 +394,33 @@
       (previous || root.querySelector('.tr-b-time') || root.querySelector('.tr-b-sources'))?.focus({ preventScroll: true });
     }
 
+    function focusFirst(...selectors) {
+      const target = selectors.map(selector => root.querySelector(selector)).find(Boolean);
+      (target || root.querySelector('.tr-b-sources'))?.focus({ preventScroll: true });
+    }
+    const focusTime = () => focusFirst('.tr-b-time');
+    const focusFoot = () => focusFirst('.tr-b-select', '.tr-b-time');
+
+    // The open entry was deleted. The day takes its place in the address, so
+    // Back does not lead to it.
+    function gone() {
+      reading = false;
+      current = returnWindow = null;
+      writeAddress(false, true);
+      sync('refresh');
+      focusTime();
+    }
+
     function showDialog(name, ...nodes) {
       heading.textContent = render(name);
       detail.replaceChildren(...nodes);
       dialog.showModal();
     }
-    dialog.addEventListener('close', () => { if (!dialog.open) weekRead?.abort(); });
+    dialog.addEventListener('close', () => {
+      if (dialog.open) return;
+      weekRead?.abort();
+      host.settleDay();
+    });
     const KIND_ORDER = ['audio', 'screen', 'screenshots', 'image', 'location', 'browser', 'social', 'glow', 'folder', 'markdown', 'body'];
     function sourcePresentation(source, group) {
       if (!source) return { name: render('all'), kind: 'list' };
@@ -442,7 +473,7 @@
           filterChanged(toNearest());
         }, 'option');
         b.dataset.kind = kind;
-        b.append(glyph(kind), element('span', 'name', name), element('b', 'count', group.length));
+        b.append(glyph(kind), element('span', 'name', name), element('b', 'count', source ? group.length : counted(group).length));
         return pressed(b, lane === source);
       });
       showDialog('sources', ...options);
@@ -468,7 +499,15 @@
         pressed(button(render(['quarter', 'half', 'hour', 'four', 'day'][i]), () => {
           dialog.close();
           move(cursor, length);
-        }, 'option'), length === span)));
+        }, 'option'), length === span)), ...(rows.length ? [stretchRow()] : []));
+    }
+    function stretchRow() {
+      const row = button(host.stretch.label(), () => {
+        dialog.close();
+        host.stretch.open(at, at + span);
+      }, 'option tr-b-stretch', '');
+      row.append(glyph('trash'), element('span', 'name', host.stretch.label()));
+      return row;
     }
 
     function coverage(data) {
@@ -531,10 +570,38 @@
       const cursorMark = element('span', 'cursor');
       cursorMark.style.left = cursor / 14.4 + '%';
       marks.append(region, grip, cursorMark);
+      if (host.now() !== null) marks.append(element('span', 'nowline'));
       const ticks = box('bar', ...['00', '04', '08', '12', '16', '20', '24'].map(t => element('span', '', shortClock(t * 60, t))));
       ticks.dir = 'ltr';
       slider.dir = 'ltr';
       return box('coverage', marks, box('scrub', slider), tip, ticks);
+    }
+
+    // Where now is, on today: on the strip, in its hour, and in the list when
+    // the open window holds it. The minute's tick moves it and nothing else.
+    const nowText = () => window.JournalI18n.render('journal.window.transcripts.visible.text.now');
+    function placeNow() {
+      const now = host.now();
+      const line = root.querySelector('.tr-b-nowline');
+      if (line && now === null) line.remove();
+      else if (line) line.style.left = now / 14.4 + '%';
+      for (const cell of wrap.querySelectorAll('.tr-b-hour')) {
+        const tag = cell.querySelector('.tr-b-nowtag');
+        const here = now !== null && Number(cell.dataset.hour) === Math.floor(now / 60);
+        if (tag && !here) tag.remove();
+        else if (here && !tag) cell.querySelector('time').after(element('span', 'nowtag', nowText()));
+      }
+      const list = root.querySelector('.tr-b-list');
+      let mark = list?.querySelector('.tr-b-now');
+      if (!list || picking || now === null || now < at || now >= at + span) {
+        mark?.remove();
+        return;
+      }
+      mark ||= element('div', 'now', nowText());
+      const next = [...list.children].find(el => el !== mark && el.dataset.start !== undefined && +el.dataset.start > now);
+      if (next) {
+        if (mark.nextElementSibling !== next) next.before(mark);
+      } else if (list.lastElementChild !== mark) list.append(mark);
     }
 
     function cueFor(r) {
@@ -563,13 +630,24 @@
       stills.observe(img);
     }
     function tile(r, style, keep = false) {
-      const b = button('', () => open(r, keep, style === 'thumb'), style);
+      const choosing = picking && listed.includes(r);
+      const b = button('', () => {
+        if (choosing) {
+          const on = !host.pick.has(r.seg);
+          if (!on || host.pick.size() < pickLimit) host.pick.set([r.seg], on);
+          paintPicks();
+        } else open(r, keep, style === 'thumb');
+      }, style);
+      if (choosing) b.setAttribute('role', 'checkbox');
+      // A body row holds nothing to choose.
+      else b.disabled = picking;
       if (choice(r)) b.setAttribute('aria-current', 'true');
       b.dataset.kind = r.kind;
       b.dataset.row = r.id;
       const media = element('span', 'media');
       thumbnail(media, r);
-      const group = r.photo && (style === 'card' || style === 'thumb') && burst(r.seg);
+      // While choosing, a card stands for its own entry alone.
+      const group = !choosing && r.photo && (style === 'card' || style === 'thumb') && burst(r.seg);
       // Keep every frame reachable. Only the leading card of a group
       // identified by the journal offers a contact sheet.
       const first = group && identity(group[0]) === r.id;
@@ -618,11 +696,15 @@
         if (style === 'thumb') b.replaceChildren(media, time);
         else if (style === 'card') b.replaceChildren(box('lead', icon, time), media, words, label);
         else if (r.start === null) b.replaceChildren(media, box('copy', label, words));
-        else b.replaceChildren(time, media, box('copy', label, words), glyph('right'));
+        else b.replaceChildren(time, media, box('copy', label, words), choosing ? '' : glyph('right'));
+        if (choosing) {
+          b.prepend(element('span', 'check'));
+          paintPick(b, r);
+        }
       }
       paint();
       if (r.seg && style !== 'thumb') slots.set(b, { r, paint });
-      if (r.seg?.locationRow) {
+      if (r.seg?.locationRow && !choosing) {
         const link = element('a', 'map-link', window.JournalI18n.render('journal.window.transcripts.link.label.open.in.map'));
         link.href = host.locationMapHref(r.seg);
         link.setAttribute('aria-label', link.textContent);
@@ -631,6 +713,46 @@
         return box('location', b, link);
       }
       return b;
+    }
+
+    function paintPick(b, r) {
+      b.setAttribute('aria-checked', String(host.pick.has(r.seg)));
+      const note = host.pick.note(r.seg);
+      b.querySelector('.tr-b-note')?.remove();
+      if (note) b.append(element('span', 'note', note));
+    }
+    function paintPicks() {
+      const byId = new Map(listed.map(r => [r.id, r]));
+      for (const b of root.querySelectorAll('.tr-b-scroll [role="checkbox"]')) paintPick(b, byId.get(b.dataset.row));
+      const bar = root.querySelector('.tr-b-picks');
+      if (!bar) return;
+      const { words } = host.pick;
+      const count = host.pick.size();
+      const on = bar.contains(document.activeElement);
+      const done = button(words.done, () => {
+        host.pick.stop();
+        focusFoot();
+      }, 'done');
+      const all = button(words.selectAll, () => {
+        const more = listed.filter(r => !host.pick.has(r.seg)).slice(0, pickLimit - host.pick.size());
+        host.pick.set(more.map(r => r.seg), true);
+        paintPicks();
+      }, 'all');
+      const remove = button(words.delete, () => host.pick.remove(), 'remove');
+      const most = count >= Math.min(listed.length, pickLimit);
+      bar.replaceChildren(...(most ? [] : [all]), ...(count ? [element('span', '', host.pick.count(count)), remove] : []), done);
+      // A press swaps the buttons under it.
+      if (on) (count ? remove : bar).focus({ preventScroll: true });
+    }
+    function startPicks() {
+      if (current) {
+        host.clear();
+        current = returnWindow = null;
+        reading = false;
+        writeAddress(true, true);
+      }
+      host.pick.start();
+      root.querySelector('.tr-b-picks')?.focus({ preventScroll: true });
     }
 
     function lineControls() {
@@ -685,7 +807,7 @@
       };
       async function flush() {
         if (busy || signal.aborted) return;
-        const needed = [...new Set(pending.values())].filter(r => !preview.has(r.id) && !failures.has(r.id));
+        const needed = [...new Set(pending.values())].filter(r => (!preview.has(r.id) || stale.has(r.id)) && !failures.has(r.id));
         if (!needed.length) return;
         const request = needed.slice(0, batchLimit);
         busy = true;
@@ -702,6 +824,7 @@
             for (const r of request) failures.add(r.id);
           } else {
             for (const r of request) {
+              stale.delete(r.id);
               if (result.has(r.id)) preview.set(r.id, result.get(r.id));
               else failures.add(r.id);
             }
@@ -729,7 +852,7 @@
         ctx.clearTimeout(batchTimer);
         batchTimer = ctx.setTimeout(flush, 60);
       }, { rootMargin: '80px' });
-      for (const [el, { r }] of slots) if (!preview.has(r.id)) observer.observe(el);
+      for (const [el, { r }] of slots) if (!preview.has(r.id) || stale.has(r.id)) observer.observe(el);
       syncError();
       lineControls();
     }
@@ -739,6 +862,7 @@
         const m = hour * 60;
         const set = data.filter(r => inWindow(r, m, m + 60));
         const cell = button('', () => move(m, 60), 'hour');
+        cell.dataset.hour = hour;
         // An entry counts once, in the hour it starts, though every hour it
         // runs into shows it.
         const starts = data.filter(r => Math.floor(r.start / 60) === hour).length;
@@ -777,15 +901,18 @@
       const gap = (from, to) => element('div', 'break', clock(from) + ' – ' + clock(to));
       for (const r of shown) {
         if (r.start - end >= 10 && !incomplete) list.append(gap(end, r.start));
-        list.append(tile(r, mode === 'list' ? 'row' : 'card'));
+        const entry = tile(r, mode === 'list' ? 'row' : 'card');
+        entry.dataset.start = r.start;
+        list.append(entry);
         end = Math.max(end, r.end);
       }
       if (!shown.length && !incomplete) {
         const before = data.filter(r => r.start < at).at(-1);
         const after = data.find(r => r.start >= at + span);
         const blank = box('blank', element('p', '', render(!lane ? 'gap' : pool().length ? 'filtered' : 'absent')));
-        if (before) blank.append(button(render('past', { time: segmentClock(before) }), () => open(before)));
-        if (after) blank.append(button(render('future', { time: segmentClock(after) }), () => open(after)));
+        const go = r => picking ? seek(r.start) : open(r);
+        if (before) blank.append(button(render('past', { time: segmentClock(before) }), () => go(before)));
+        if (after) blank.append(button(render('future', { time: segmentClock(after) }), () => go(after)));
         if (lane) blank.append(button(render('all'), () => { lane = ''; filterChanged(); }));
         list.append(blank);
       }
@@ -839,6 +966,7 @@
     }
 
     function step(delta) {
+      if (picking) return;
       const list = pool().filter(r => r.seg);
       const i = current ? list.findIndex(choice) : delta < 0 ? list.length : -1;
       if (list[i + delta]) open(list[i + delta]);
@@ -937,9 +1065,67 @@
       if (strip && strip.clientWidth) stripLeft = strip.scrollLeft;
     }
 
+    // Only a day that lists nothing asks, and only once.
+    function readEmptiness() {
+      if (rows.length || blank?.day === displayDay) return;
+      const asked = blank = { day: displayDay, is: null };
+      host.emptiness().then(is => {
+        if (blank !== asked || !is || rows.length || host.state().dayLoad !== 'ready') return;
+        asked.is = is;
+        draw();
+      }, err => {
+        if (err?.name !== 'AbortError') console.warn('transcripts: whether the journal is empty was not read:', err);
+      });
+    }
+    function firstEntryInvite({ waiting }) {
+      const invite = box('start', glyph('clock'), element('h2', '', render('start.heading')),
+        element('p', '', render(waiting ? 'start.waiting' : 'start.invite')));
+      if (!waiting) {
+        const link = element('a', '', window.JournalI18n.render('journal.window.year.copy.empty.action.see.your.sources'));
+        link.href = '/app/sources/';
+        invite.append(link);
+      }
+      return invite;
+    }
+
+    // A redraw replaces every control. The one holding the focus is found again
+    // by what it stands for, or the nearest one that is left.
+    function focusHeld() {
+      const el = document.activeElement;
+      if (!el || !root.contains(el)) return null;
+      const name = el.className.split(' ').find(cls => cls.startsWith('tr-b-'));
+      const label = el.getAttribute('aria-label');
+      const { row, hour } = el.dataset;
+      const href = el.getAttribute('href');
+      return () => {
+        const same = (name || label) && Array.from(root.querySelectorAll(name ? '.' + name : 'button')).find(b => b.dataset.row === row
+          && b.dataset.hour === hour && b.getAttribute('href') === href && (row || b.getAttribute('aria-label') === label));
+        if (same && !same.disabled) same.focus({ preventScroll: true });
+        else focusFirst('.tr-b-picks', '.tr-b-time');
+      };
+    }
+    // What the owner is looking at stays where it is when rows come or go above
+    // it: the first row in view that is still listed keeps its place.
+    function placeHeld() {
+      const list = root.querySelector('.tr-b-scroll');
+      // At its top the list shows what's new there, unless entries are being chosen.
+      if (!list?.clientHeight || !(picking || list.scrollTop)) return null;
+      const { top } = list.getBoundingClientRect();
+      const seen = Array.from(list.querySelectorAll('[data-row]'), el => {
+        const at = el.getBoundingClientRect();
+        return { id: el.dataset.row, from: at.top - top, to: at.bottom - top };
+      }).filter(el => el.to > 0 && el.from < list.clientHeight);
+      return next => {
+        const now = new Map(Array.from(next.querySelectorAll('[data-row]')).map(el => [el.dataset.row, el]));
+        const kept = seen.find(el => now.has(el.id));
+        if (kept) next.scrollTop += now.get(kept.id).getBoundingClientRect().top - next.getBoundingClientRect().top - kept.from;
+      };
+    }
     function draw(reset = false, reveal = false) {
       const state = host.state();
-      const restoreSlider = !reset && document.activeElement?.classList.contains('tr-b-slider');
+      picking = state.picking;
+      const refocus = !reset && focusHeld();
+      const keepPlace = !reset && !reveal && placeHeld();
       const expanded = !reset && root.querySelector('.tr-b-untimed')?.open;
       if (!reset) remember();
       cancelPreviews();
@@ -953,12 +1139,26 @@
         nav.hidden = nearby.hidden = true;
         return;
       }
+      const invited = !rows.length && blank?.day === displayDay && blank.is;
+      wrap.classList.toggle('tr-b-empty', Boolean(invited));
+      if (invited) {
+        nav.hidden = nearby.hidden = true;
+        wrap.classList.remove('tr-b-map', 'tr-has-entry', 'tr-reading');
+        root.append(firstEntryInvite(invited));
+        return;
+      }
       const data = timed();
       const untimed = pool().filter(r => r.start === null);
       const onlyDates = !data.length && untimed.length > 0;
       shown = data.filter(r => inWindow(r, at, at + span));
+      listed = (onlyDates ? untimed : shown).filter(r => r.seg);
+      if (picking) {
+        if (mode === 'hours') mode = 'list';
+        host.pick.keep(listed.map(r => r.seg));
+      }
       const views = box('views');
       for (const name of modes) {
+        if (picking && name === 'hours') continue;
         const b = pressed(button(render(name), () => {
           mode = name;
           scroll = 0;
@@ -972,7 +1172,7 @@
       }
       const source = button('', pickSource, 'sources');
       const { name } = sourcePresentation(lane, pool());
-      source.append(glyph('filter'), element('span', 'count', entryCount(pool().length)), element('span', 'source', name));
+      source.append(glyph('filter'), element('span', 'count', entryCount(counted(pool()).length)), element('span', 'source', name));
       pressed(filter, !!lane);
       const toolbar = box('bar', pressed(source, !!lane));
       if (!onlyDates) toolbar.append(views);
@@ -981,7 +1181,7 @@
 
       if (mode === 'list') {
         const photos = data.filter(r => r.photo);
-        if (photos.length) {
+        if (photos.length && !picking) {
           const strip = box('strip');
           strip.setAttribute('aria-label', render('photos'));
           for (const r of photos) strip.append(tile(r, 'thumb'));
@@ -1021,7 +1221,7 @@
       }
       const absent = lane && !pool().length;
       if (!onlyDates) list.append(mode === 'hours' && !absent ? hours(data) : ledger(data, incomplete));
-      if (untimed.length) {
+      if (untimed.length && (!picking || onlyDates)) {
         const group = element('details', 'untimed');
         group.open = Boolean(expanded) || untimed.some(choice) || !data.length;
         group.append(element('summary', '', render('untimed') + ' (' + untimed.length + ')'));
@@ -1034,15 +1234,27 @@
       // The other days are asked for by one stream, so a source of several has
       // no such comparison.
       const comparable = !lane || (pool().length ? pool().every(r => r.seg?.stream === lane) : !lane.startsWith('import.') && lane !== '@body');
-      if (!onlyDates && comparable) root.append(button(render('week'), compare, 'week'));
+      if (picking) {
+        const bar = box('picks');
+        bar.tabIndex = -1;
+        root.append(bar);
+        paintPicks();
+      } else {
+        const foot = box('foot');
+        if (!onlyDates && comparable) foot.append(button(render('week'), compare, 'week'));
+        if (listed.length && (onlyDates || mode !== 'hours')) foot.append(button(host.pick.words.select, startPicks, 'select'));
+        if (foot.children.length) root.append(foot);
+      }
       root.dataset.mode = mode;
       const map = !onlyDates && !current && mode !== 'hours';
       wrap.classList.toggle('tr-b-map', map);
       if (map) {
         overview.append(element('p', '', render('prompt')), hours(data, true));
       }
+      placeNow();
       readerControls();
       list.scrollTop = scroll;
+      if (keepPlace) keepPlace(list);
       const activeTile = list.querySelector('[aria-current="true"]');
       if (reveal && list.clientHeight && mode !== 'hours') {
         if (activeTile) {
@@ -1060,7 +1272,19 @@
       const thumb = root.querySelector('.tr-b-thumb[aria-current="true"]');
       if (thumb && reveal && thumb.clientWidth) thumb.parentNode.scrollLeft = thumb.offsetLeft - thumb.parentNode.clientWidth / 2 + thumb.clientWidth / 2;
       watchTiles();
-      if (restoreSlider) root.querySelector('.tr-b-slider')?.focus({ preventScroll: true });
+      if (refocus) refocus();
+    }
+    // Where a day opens when its address gives no time: at a linked entry's own
+    // time, today at the current hour, and any other day on its hours.
+    function openDay(data) {
+      const q = new URLSearchParams(window.location.search);
+      if (q.has('from')) return;
+      const placed = timed();
+      const first = placed.find(r => !r.seg?.locationRow) || placed[0];
+      const linked = host.linkedMinute();
+      position(linked ?? host.now() ?? first?.start ?? data.range.start);
+      if (linked === null && !data.today && placed.length && !q.has('view') && !q.has('minute')) mode = 'hours';
+      writeAddress();
     }
     function sync(reason) {
       const data = host.state();
@@ -1074,6 +1298,7 @@
         displayDay = data.day;
         if (changed) {
           preview.clear();
+          stale.clear();
           failures.clear();
           retriedRevision = '';
           scroll = stripLeft = 0;
@@ -1086,11 +1311,12 @@
       lane = sourceMembers.get(lane) || lane;
       if (reason === 'pending' || reason === 'ready' || reason === 'receipt') {
         preview.clear();
+        stale.clear();
         failures.clear();
       }
       if (reason === 'refresh') {
         detail.replaceChildren();
-        preview.clear();
+        for (const id of preview.keys()) stale.add(id);
         failures.clear();
         if (data.selected && !current) {
           host.clear();
@@ -1105,20 +1331,18 @@
         }
         reading = true;
       } else reading = false;
-      if (reason === 'ready' && !current && !new URLSearchParams(window.location.search).has('from')) {
-        const first = timed()[0];
-        position(data.today ? data.range.start : first?.start ?? data.range.start);
-        writeAddress();
-      }
+      if (reason === 'ready' && !current) openDay(data);
       if (reason === 'receipt') scroll = 0;
       draw(changed || reason === 'receipt' || reason === 'selection', changed || reason === 'selection' || reason === 'history' || reason === 'ready');
+      if (data.dayLoad === 'ready') readEmptiness();
     }
     ctx.onDispose(() => {
       cancelPreviews();
       weekRead?.abort();
       dialog.close();
     });
-    return { sync, again, resetFilm, placeFilm, back, indexMinutes, revealMoment, scrollToEntry, burst, step };
+    return { sync, again, resetFilm, placeFilm, back, gone, indexMinutes, revealMoment, scrollToEntry, burst, step,
+      placeNow, focusTime, focusFoot, busy: () => dialog.open };
   }
 
   window.TranscriptBrowser = { mount };

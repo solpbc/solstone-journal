@@ -304,7 +304,10 @@ class Element {
   }
 
   append(...children) {
-    children.forEach((child) => this.appendChild(typeof child === 'string' ? this.ownerDocument.createTextNode(child) : child));
+    children.forEach((child) => {
+      if (this.children.includes(child)) child.remove();
+      this.appendChild(typeof child === 'string' ? this.ownerDocument.createTextNode(child) : child);
+    });
   }
 
   prepend(child) { this.insertBefore(child, this.children[0]); }
@@ -357,6 +360,17 @@ class Element {
       this.parentElement = null;
     }
   }
+
+  after(node) { this.insertAdjacentElement('afterend', node); }
+  before(node) {
+    node.remove();
+    this.parentElement.insertBefore(node, this);
+  }
+  get nextElementSibling() {
+    const siblings = this.parentElement?.children || [];
+    return siblings[siblings.indexOf(this) + 1] || null;
+  }
+  get lastElementChild() { return this.children[this.children.length - 1] || null; }
 
   querySelector(selector) { return queryAll(this, selector)[0] || null; }
   querySelectorAll(selector) { return queryAll(this, selector); }
@@ -1210,10 +1224,11 @@ async function createEnvironment(
       return promise;
     }
 
+    const answer = options.answers?.[urlStr];
     return Promise.resolve({
-      ok: true,
-      status: 200,
-      json: async () => ({}),
+      ok: answer !== 'failed',
+      status: answer === 'failed' ? 500 : 200,
+      json: async () => answer ?? {},
     });
   };
 
@@ -4501,13 +4516,13 @@ process.on('beforeExit', () => {
 
 // The router's step for a view that holds its day: the view reads the next one
 // and commits, and only then is the address written.
-function stepDay(env, day) {
+function stepDay(env, day, path = `/app/transcripts/${day}`) {
   env.router ??= addMoves({
     read: (url, options) => env.window.apiJson(url, options),
     history: { push: (url) => env.window.history.pushState(null, '', url) },
   });
   env.cancelMove = env.router.cancelMove;
-  return env.router.move(`/app/transcripts/${day}`, { mode: 'push' }, (move) => env.view.handle.update({ day }, move));
+  return env.router.move(path, { mode: 'push' }, (move) => env.view.handle.update({ day }, move));
 }
 
 test('a day step keeps the day on the page until the next is read, then draws only that', async () => {
@@ -5390,7 +5405,7 @@ test('each dashboard route reads only its own inventory, including a location-on
   const classic = await createEnvironment('https://journal.example/app/transcripts/20200115?view=list');
   assert.ok(classic.requested.some(s => s.includes('/api/day/')));
   assert.ok(!classic.requested.some(s => s.includes('/api/browser/')));
-  const env = await createEnvironment('https://journal.example/app/memories/20200115', 'analyzed', false,
+  const env = await createEnvironment('https://journal.example/app/memories/20200115?view=list', 'analyzed', false,
     [{ stream: 'phone', key: '092500_0', start: '09:25', end: '09:25', types: [], timing: 'moment', location_only: true, location_readings: 8 }]);
   assert.strictEqual(env.requested.filter(s => s.includes('/api/browser/day/')).length, 1);
   assert.ok(!env.requested.some(s => s.includes('/api/day/') || s.includes('/api/location/')));
@@ -5405,7 +5420,7 @@ test('each dashboard route reads only its own inventory, including a location-on
   assert.strictEqual(env.window.location.pathname, '/app/memories/20200115');
 });
 
-test('browser suppresses trash on a failed recording, even after reopening that same recording while loading', async () => {
+test('Memories offers the trash on a failed recording, even after reopening that same recording while loading', async () => {
   const env = await createEnvironment('https://journal.example/app/memories/20200115?view=list&from=660');
   const open = () => env.doc.querySelector('.tr-b-row').dispatchEvent({ type: 'click' });
   open();
@@ -5418,9 +5433,9 @@ test('browser suppresses trash on a failed recording, even after reopening that 
   });
   await new Promise(r => setTimeout(r, 15));
   assert.ok(env.doc.querySelector('#trPanel a[href="/app/health/#backup"]'));
-  assert.strictEqual(env.doc.querySelector('#trPanel .tr-trash-segment-action'), null);
+  assert.ok(env.doc.querySelector('#trPanel .tr-trash-segment-action'));
   env.doc.getElementById('trDeleteBtn').dispatchEvent({ type: 'click' });
-  assert.strictEqual(env.doc.getElementById('trDeleteSegmentModal').style.display, 'none');
+  assert.notStrictEqual(env.doc.getElementById('trDeleteSegmentModal').style.display, 'none');
 });
 
 test('browser steps an unaligned window, and ignores delayed previews on either outcome', async () => {
@@ -5542,7 +5557,7 @@ test('changing view while the original day body is arriving discards both outcom
     });
     assert.ok(finish);
     env.window.SolViews.dispose();
-    env.window.history.replaceState({}, '', '/app/memories/20200115');
+    env.window.history.replaceState({}, '', '/app/memories/20200115?view=list');
     await env.window.SolViews.mount('memories');
     await env.flushHashchanges();
     const before = env.doc.querySelectorAll('.tr-b-row').length;
@@ -5845,7 +5860,7 @@ test('a failed receipt lookup offers a retry instead of claiming the entry is ab
   env.segmentGetRequests[1].resolveStatus(404, {});
   await env.flushHashchanges();
   assert.ok(!notice().querySelector('[role="status"] button'));
-  assert.ok(notice().textContent.includes('Segment not found'));
+  assert.ok(notice().textContent.includes(env.window.JournalI18n.render('journal.window.transcripts.browse.entry.absent')));
 });
 
 test('a trash receipt on first read or a later poll replaces the entry and clears its actions', async () => {
@@ -10170,4 +10185,420 @@ test('a location entry has its place before its hour is opened, and only its kin
   classic.doc.querySelector('.tr-location-toggle').dispatchEvent({ type: 'click' });
   const rows = classic.doc.querySelectorAll('.tr-location-row').map((row) => row.textContent);
   assert.ok(rows[0].endsWith('North Pier') && rows[1].endsWith(location), rows.join(';'));
+});
+
+// ----- Deleting, today and an empty journal in Memories -----
+const memoryRows = (env) => env.doc.querySelectorAll('#trBrowse .tr-b-scroll .tr-b-row');
+const placeOf = (env) => new URL(env.window.location.href).searchParams;
+const recordingAt = (key, start, end, more = {}) => ({ stream: 'room', key, start, end, types: ['audio'], data_state: { audio: 'analyzed' }, ...more });
+const PLACE = { stream: 'phone', key: '092500_0', start: '09:25', end: '09:25', types: [], timing: 'moment', location_only: true, location_readings: 8 };
+const clockAtTime = (hour, minute) => {
+  const clock = seededJournalClock('UTC');
+  clock.setNow(() => Date.UTC(2020, 0, 15, hour, minute));
+  return clock;
+};
+// A day that answers with whatever `live` holds when it is read.
+async function memoriesOf(live, query = '', options = {}) {
+  const env = await createEnvironment(MEMORIES + query, 'analyzed', false, null, {
+    dayAnswer: () => Promise.resolve({ ok: true, status: 200, json: async () => JSON.parse(JSON.stringify(live)) }),
+    ...options,
+  });
+  env.tick = async () => {
+    for (const callback of [...env.intervals.values()]) callback();
+    await settle();
+  };
+  env.press = (selector) => click(env.doc.querySelector('#trBrowse ' + selector));
+  env.closeDialog = () => {
+    const dialog = env.doc.querySelector('.tr-b-dialog');
+    dialog.close();
+    dialog.dispatchEvent({ type: 'close' });
+  };
+  return env;
+}
+
+test('Memories deletes the open entry, and Back does not lead to it', async () => {
+  const other = recordingAt('094000_300', '09:40', '09:45');
+  for (const seg of [recordingAt('091000_300', '09:10', '09:15'), PLACE]) {
+    const live = { segments: [seg, other] };
+    const env = await memoriesOf(live, '?view=list&from=540');
+    click(memoryRows(env)[0]);
+    await env.releasePendingSegmentGets('analyzed');
+    assert.ok(env.window.location.hash.includes(seg.key));
+    assert.ok(isDeleteBtnVisible(env.doc));
+    click(env.doc.getElementById('trDeleteBtn'));
+    live.segments = [other];
+    pressDialog(env);
+    await settle();
+    assert.deepStrictEqual(env.deletes.map((d) => d.url), [`/app/transcripts/api/segment/20200115/${seg.stream}/${seg.key}`]);
+    assert.strictEqual(memoryRows(env).length, 1, seg.key);
+    assert.ok(!env.window.location.hash);
+    assert.ok(env.doc.getElementById('trBrowseNav').hidden);
+    env.history.back();
+    await env.flushHashchanges();
+    assert.ok(!env.window.location.hash, 'the entry is not the address before this one');
+  }
+});
+
+test('an entry Memories could not delete stays listed and open', async () => {
+  for (const reply of [{ status: 400, body: { error: 'no', reason_code: 'synthetic_failure' } }, 'unanswered']) {
+    const env = await memoriesOf({ segments: [recordingAt('091000_300', '09:10', '09:15')] }, '?view=list&from=540', { deleteResponse: () => reply });
+    click(memoryRows(env)[0]);
+    await env.releasePendingSegmentGets('analyzed');
+    click(env.doc.getElementById('trDeleteBtn'));
+    pressDialog(env);
+    await settle();
+    assert.strictEqual(memoryRows(env).length, 1);
+    assert.ok(env.window.location.hash.includes('091000_300'));
+  }
+});
+
+// Entries outside the hours the old rails would show, one with no time and one
+// body row.
+const pickDay = () => ({
+  audio: [{ start: '20:00', end: '21:00', streams: ['room'], state: 'analyzed' }], screen: [],
+  segments: [
+    recordingAt('091000_300', '09:10', '09:15'), PLACE,
+    recordingAt('094000_300', '09:40', '09:45', { stream: 'desk' }),
+    recordingAt('100500_300', '10:05', '10:10'),
+    { key: '120000_300', stream: 'lunchmoney.1', start: '12:00', end: '12:05', timing: 'date_only', types: ['transaction'], data_state: { transaction: 'analyzed' } },
+  ],
+});
+const PICK_BODY = { bodyWindow: { has_data: true, events: [{ kind: 'sleep', start: '2020-01-15T09:00:00', end: '2020-01-15T09:30:00' }] } };
+const chosenRows = (env) => memoryRows(env).filter((row) => row.getAttribute('aria-checked') === 'true');
+
+test('choosing in Memories takes what is listed and nothing else', async () => {
+  const live = pickDay();
+  const env = await memoriesOf(live, '?view=list&from=540', { ...PICK_BODY, postResponse: (record) => madeSet(record) });
+  env.press('.tr-b-select');
+  const boxes = memoryRows(env).filter((row) => row.getAttribute('role') === 'checkbox');
+  assert.strictEqual(boxes.length, 3);
+  assert.ok(memoryRows(env).filter((row) => !boxes.includes(row)).every((row) => row.disabled), 'a body row holds nothing to choose');
+  assert.ok(!env.doc.querySelector('.tr-b-untimed'));
+  env.press('.tr-b-all');
+  assert.strictEqual(chosenRows(env).length, 3);
+  env.press('.tr-b-remove');
+  live.segments = live.segments.slice(3);
+  const parts = env.doc.querySelector('.tr-delete-segment-list').textContent;
+  assert.ok(parts.includes(TRASH_COPY.parts.location), parts);
+  assert.ok(!parts.includes(TRASH_COPY.parts.screen), parts);
+  pressDialog(env);
+  await settle();
+  assert.ok(env.doc.activeElement === env.doc.querySelector('.tr-b-time'), 'nothing is left to select, so focus goes to the time');
+  const sent = env.posts.filter((post) => post.url.endsWith('/segments/delete'));
+  assert.deepStrictEqual(sent.map((post) => post.body.segments.map((seg) => seg.key)), [['091000_300', '092500_0', '094000_300']]);
+  assert.strictEqual(memoryRows(env).filter((row) => row.dataset.start === undefined || !row.disabled).filter((row) => row.getAttribute('role') === 'checkbox').length, 0);
+});
+
+test('one chosen entry is one delete, and what could not be deleted stays chosen and says why', async () => {
+  const one = await memoriesOf(pickDay(), '?view=list&from=540');
+  one.press('.tr-b-select');
+  click(memoryRows(one)[0]);
+  one.press('.tr-b-remove');
+  pressDialog(one);
+  await settle();
+  assert.strictEqual(one.deletes.length, 1);
+  assert.ok(!one.posts.some((post) => post.url.endsWith('/segments/delete')));
+
+  const live = pickDay();
+  const env = await memoriesOf(live, '?view=list&from=540', { postResponse: (record) => {
+    const [first, second] = record.body.segments;
+    return { status: 200, body: { done: [{ segment: first, trash: { id: 's0', erase_at: '2020-01-22T09:00:00Z' } }], failed: [{ segment: second, key: 'busy' }] } };
+  } });
+  env.press('.tr-b-select');
+  click(memoryRows(env)[0]);
+  click(memoryRows(env)[2]);
+  env.press('.tr-b-remove');
+  live.segments.shift();
+  pressDialog(env);
+  await settle();
+  assert.strictEqual(chosenRows(env).length, 1);
+  assert.strictEqual(chosenRows(env)[0].querySelector('.tr-b-note').textContent, TRASH_COPY.notes.busy);
+});
+
+test('an entry that is no longer listed is no longer chosen', async () => {
+  for (const leave of [
+    (env) => env.press('.tr-b-arrow'),
+    (env) => { env.press('.tr-b-sources'); click(env.doc.querySelectorAll('.tr-b-dialog .tr-b-option').find((row) => row.textContent.includes('desk'))); },
+  ]) {
+    const env = await memoriesOf(pickDay(), '?view=list&from=540');
+    env.press('.tr-b-select');
+    click(memoryRows(env)[0]);
+    assert.strictEqual(chosenRows(env).length, 1);
+    leave(env);
+    await settle();
+    assert.strictEqual(chosenRows(env).length, 0);
+    assert.ok(!env.doc.querySelector('.tr-b-remove'));
+  }
+  const back = await memoriesOf(pickDay(), '?view=list&from=540');
+  back.press('.tr-b-arrow');
+  back.history.back();
+  await back.flushHashchanges();
+  back.press('.tr-b-select');
+  click(memoryRows(back)[0]);
+  back.history.forward?.();
+  back.history.back();
+  await back.flushHashchanges();
+  assert.strictEqual(chosenRows(back).length, 0);
+});
+
+test('a day of undated entries can still be chosen from', async () => {
+  const env = await memoriesOf({ segments: pickDay().segments.slice(4) }, '?view=list');
+  env.press('.tr-b-select');
+  env.press('.tr-b-all');
+  assert.strictEqual(chosenRows(env).length, 1);
+  env.press('.tr-b-remove');
+  const parts = env.doc.querySelector('.tr-delete-segment-list').textContent;
+  for (const absent of ['audio', 'screen', 'transcript']) assert.ok(!parts.includes(TRASH_COPY.parts[absent]), parts);
+  assert.ok(parts.includes(env.window.JournalI18n.render('journal.window.transcripts.consent.trash.copy.imported.content')), parts);
+});
+
+test('Back with the delete dialog open closes it and deletes nothing', async () => {
+  const env = await memoriesOf(pickDay(), '?view=list&from=600');
+  env.press('.tr-b-arrow');
+  env.press('.tr-b-select');
+  env.press('.tr-b-all');
+  assert.ok(chosenRows(env).length > 1);
+  env.press('.tr-b-remove');
+  const dialog = env.doc.getElementById('trDeleteSegmentModal');
+  assert.notStrictEqual(dialog.style.display, 'none');
+  env.history.back();
+  await env.flushHashchanges();
+  assert.strictEqual(dialog.style.display, 'none');
+  pressDialog(env);
+  await settle();
+  assert.strictEqual(env.deletes.length, 0);
+  assert.ok(!env.posts.some((post) => post.url.endsWith('/segments/delete')));
+});
+
+test('an empty window met while choosing leads to other entries without opening one', async () => {
+  const env = await memoriesOf(pickDay(), '?view=list&from=540');
+  env.press('.tr-b-select');
+  env.press('.tr-b-arrow');
+  assert.ok(env.doc.querySelector('.tr-b-blank button'));
+  env.press('.tr-b-blank button');
+  assert.strictEqual(env.window.location.hash, '');
+  assert.strictEqual(memoryRows(env).filter((row) => row.getAttribute('role') === 'checkbox').length, 3);
+});
+
+test('a stretch leaves the open entry open unless it took it, and takes its address when it did', async () => {
+  const [first, second] = [recordingAt('091000_300', '09:10', '09:15'), recordingAt('094000_300', '09:40', '09:45')];
+  for (const [left, open] of [[[first], true], [[second], false]]) {
+    const live = { segments: [first, second] };
+    const env = await memoriesOf(live, '?view=list&from=540', {
+      postResponse: (record) => ({ status: 200, body: record.url.endsWith('/preview')
+        ? { ...record.body, empty: false, kinds: ['audio'], left_out: [], imports: [] }
+        : { success: true, stretch: { id: 't0', from: record.body.from, to: record.body.to }, moved: 1, refused: [], erase_at: '2020-01-22T09:00:00Z' } }),
+    });
+    click(memoryRows(env)[0]);
+    await env.releasePendingSegmentGets('analyzed');
+    env.press('.tr-b-time');
+    click(env.doc.querySelector('.tr-b-dialog .tr-b-stretch'));
+    const confirm = env.doc.getElementById('trDeleteSegmentModalConfirm');
+    for (let i = 0; i < 100 && (confirm.disabled || !env.posts.length); i++) await settle();
+    live.segments = left;
+    confirm.focus();
+    pressDialog(env);
+    await settle();
+    await settle();
+    assert.ok(env.posts.some((post) => post.url.endsWith('/stretch/delete')));
+    assert.strictEqual(memoryRows(env).length, 1);
+    assert.strictEqual(env.window.location.hash.includes(first.key), open);
+    assert.ok(env.doc.activeElement === env.doc.querySelector('.tr-b-time'));
+  }
+});
+
+test('the time window opens a stretch over itself, and one that ends at midnight ends the next day', async () => {
+  for (const [from, start, end] of [[540, '2020-01-15T09:00', '2020-01-15T10:00'], [1380, '2020-01-15T23:00', '2020-01-16T00:00']]) {
+    const env = await memoriesOf(pickDay(), `?view=list&from=${from}`, {
+      postResponse: (record) => ({ status: 200, body: { ...record.body, empty: false, kinds: ['audio'], left_out: [], imports: [] } }),
+    });
+    env.press('.tr-b-time');
+    click(env.doc.querySelector('.tr-b-dialog .tr-b-stretch'));
+    const plan = () => env.posts.find((post) => post.url.endsWith('/stretch/preview'));
+    for (let i = 0; i < 100 && !plan(); i++) await settle();
+    assert.ok(!env.doc.querySelector('.tr-b-dialog').open);
+    const { body } = plan();
+    assert.deepStrictEqual([body.from, body.to], [start, end]);
+  }
+});
+
+test('a read that began before a delete does not list the entry again, and a recovered one is listed', async () => {
+  const seg = recordingAt('121000_300', '12:10', '12:15');
+  const other = recordingAt('122000_300', '12:20', '12:25');
+  const live = { segments: [seg, other] };
+  let slow = null;
+  const env = await memoriesOf(live, '?view=list', {
+    journalClock: clockAt(),
+    dayAnswer: () => {
+      const answer = { ok: true, status: 200, json: async () => body };
+      const body = JSON.parse(JSON.stringify(live));
+      if (slow !== 'hold') return Promise.resolve(answer);
+      return new Promise((resolve) => { slow = () => resolve(answer); });
+    },
+    postResponse: (record) => ({ status: 200, body: { done: record.body.ids, failed: [] } }),
+  });
+  click(memoryRows(env)[0]);
+  await env.releasePendingSegmentGets('analyzed');
+  slow = 'hold';
+  await env.tick();
+  const early = slow;
+  assert.strictEqual(typeof early, 'function');
+  slow = null;
+  click(env.doc.getElementById('trDeleteBtn'));
+  live.segments = [other];
+  pressDialog(env);
+  await settle();
+  assert.strictEqual(memoryRows(env).length, 1);
+  early();
+  await settle();
+  assert.strictEqual(memoryRows(env).length, 1);
+  live.segments = [seg, other];
+  const recover = env.notifications.at(-1).buttons?.[0] || env.notifications.at(-1);
+  await (recover.onClick || recover.action)?.();
+  await settle();
+  assert.strictEqual(memoryRows(env).length, 2);
+});
+
+test('today opens at the current hour, and now moves without drawing the list again', async () => {
+  for (const [hour, minute] of [[15, 5], [15, 55]]) {
+    const env = await memoriesOf({ segments: [recordingAt('150100_60', '15:01', '15:02')] }, '', { journalClock: clockAtTime(hour, minute) });
+    assert.strictEqual(placeOf(env).get('from'), '900');
+    assert.strictEqual(placeOf(env).get('view'), 'list');
+  }
+  let now = 1;
+  const clock = seededJournalClock('UTC');
+  clock.setNow(() => Date.UTC(2020, 0, 15, 15, now));
+  const env = await memoriesOf({ segments: [recordingAt('150100_60', '15:02', '15:03'), recordingAt('153000_60', '15:30', '15:31')] }, '', { journalClock: clock });
+  const rows = memoryRows(env);
+  const order = () => env.doc.querySelector('.tr-b-list').children.map((el) => el.dataset.start || (el.matches('.tr-b-now') ? 'now' : 'gap')).join(' ');
+  assert.strictEqual(order(), 'now 902 gap 930');
+  now = 10;
+  await env.tick();
+  assert.strictEqual(order(), '902 gap now 930');
+  now = 40;
+  await env.tick();
+  assert.strictEqual(order(), '902 gap 930 now');
+  assert.ok(memoryRows(env).every((row, i) => row === rows[i]));
+  const past = await memoriesOf(pickDay(), '?view=list&from=540');
+  assert.ok(!past.doc.querySelector('.tr-b-now') && !past.doc.querySelector('.tr-b-nowline'));
+});
+
+test('what changes on today waits for the owner to finish, unless it is what they have open', async () => {
+  const shot = { ...SHOT_SEGMENTS[0] };
+  const late = recordingAt('115000_60', '11:50', '11:51');
+  const open = async () => {
+    const live = { segments: [shot] };
+    const env = await memoriesOf(live, '?view=list&from=660', { journalClock: clockAt(), journalFormat: shotFormat() });
+    click(memoryRows(env)[0]);
+    await env.releasePendingSegmentGets('analyzed', {
+      data_state: { screen: 'analyzed' }, chunks: [shotChunk('searchable', 'frame')],
+      image_files: { 'screenshot_screen.png': '/app/transcripts/api/media/shot.png' },
+    });
+    env.doc.querySelector('.tr-entry-shot-open').dispatchEvent({ type: 'click', stopPropagation() {} });
+    assert.ok(env.doc.getElementById('trImageModal'));
+    return { env, live };
+  };
+  const { env, live } = await open();
+  live.segments = [shot, late];
+  await env.tick();
+  assert.ok(env.doc.getElementById('trImageModal'));
+  assert.strictEqual(memoryRows(env).length, 1);
+  click(env.doc.querySelector('.tr-modal-close'));
+  await settle();
+  assert.strictEqual(memoryRows(env).length, 2);
+  for (const change of [[late], [{ ...shot, data_state: { screen: 'failed' } }, late]]) {
+    const it = await open();
+    it.live.segments = change;
+    await it.env.tick();
+    assert.ok(!it.env.doc.getElementById('trImageModal'));
+    assert.strictEqual(memoryRows(it.env).length, change.length);
+  }
+  const busy = { segments: [late] };
+  const dialog = await memoriesOf(busy, '?view=list&from=660', { journalClock: clockAt() });
+  dialog.press('.tr-b-time');
+  busy.segments = [late, recordingAt('115500_60', '11:55', '11:56')];
+  await dialog.tick();
+  assert.ok(dialog.doc.querySelector('.tr-b-dialog').open);
+  assert.strictEqual(memoryRows(dialog).length, 1);
+  dialog.closeDialog();
+  await settle();
+  assert.strictEqual(memoryRows(dialog).length, 2);
+});
+
+test('choosing does not hold the day, and a picture that is gone never waits', async () => {
+  const early = recordingAt('110500_60', '11:05', '11:06');
+  const shot = { ...SHOT_SEGMENTS[0], visual: { kind: 'screenshot', thumb_url: '/app/transcripts/api/browser/thumb/20200115/shots/115000_60' } };
+  const live = { segments: [early] };
+  const env = await memoriesOf(live, '?view=list&from=660', { journalClock: clockAt() });
+  env.press('.tr-b-select');
+  click(memoryRows(env)[0]);
+  live.segments = [early, recordingAt('115500_60', '11:55', '11:56')];
+  await env.tick();
+  assert.strictEqual(memoryRows(env).length, 2);
+  assert.strictEqual(chosenRows(env).length, 1);
+  const pictured = { segments: [early, shot] };
+  const held = await memoriesOf(pictured, '?view=list&from=660', { journalClock: clockAt(), journalFormat: shotFormat() });
+  held.press('.tr-b-time');
+  const { visual, ...plain } = shot;
+  pictured.segments = [early, plain];
+  assert.ok(visual && held.doc.querySelector('#trBrowse img'));
+  await held.tick();
+  assert.ok(!held.doc.querySelector('#trBrowse img'));
+});
+
+test('a change that waited on one day is not drawn on the next', async () => {
+  const live = { segments: [recordingAt('115000_60', '11:50', '11:51')] };
+  const env = await memoriesOf(live, '?view=list&from=660', { journalClock: clockAt() });
+  env.press('.tr-b-time');
+  live.segments = [...live.segments, recordingAt('115500_60', '11:55', '11:56')];
+  await env.tick();
+  const reads = env.requested.length;
+  live.segments = [recordingAt('110000_60', '11:00', '11:01')];
+  await stepDay(env, '20200114', '/app/memories/20200114?view=list&from=660');
+  await settle();
+  env.press('.tr-b-time');
+  env.closeDialog();
+  await settle();
+  assert.ok(env.requested.slice(reads).filter((url) => url.includes('/api/browser/day/')).every((url) => url.includes('20200114')));
+  assert.strictEqual(memoryRows(env).length, 1);
+});
+
+const shownView = (env) => ['list', 'previews', 'hours'][env.doc.querySelectorAll('.tr-b-views button').findIndex((view) => view.getAttribute('aria-pressed') === 'true')];
+
+test('a past day opens on its hours, and an address that says more is followed', async () => {
+  for (const [query, view] of [['', 'hours'], ['?from=540', 'list'], ['?view=list', 'list'], ['?view=previews', 'previews'],
+    ['?stream=room#094000_300', 'list']]) {
+    const env = await memoriesOf({ segments: [recordingAt('091000_300', '09:10', '09:15'), recordingAt('094000_300', '09:40', '09:45')] }, query);
+    assert.strictEqual(shownView(env), view, query);
+  }
+  const gone = await memoriesOf({ segments: [recordingAt('091000_300', '09:10', '09:15')] }, '?stream=room#164000_300');
+  assert.strictEqual(placeOf(gone).get('from'), '960', 'a link to an entry that is gone opens its hour');
+});
+
+test('an empty journal says how to begin, and only when it is known to be empty', async () => {
+  const [newest, body, start] = ['/app/transcripts/api/open-day?view=memories', '/app/body/api/index', '/app/home/api/first-minutes'];
+  const empty = { [newest]: { day: '20200115' }, [body]: { coverage: null, months: {} }, [start]: { devices_known: true, devices: [] } };
+  for (const [answers, invite, link] of [
+    [empty, true, true],
+    [{ ...empty, [start]: { devices_known: true, devices: [{ id: 'synthetic' }] } }, true, false],
+    [{ ...empty, [start]: { devices_known: false, devices: [] } }, false],
+    [{ ...empty, [newest]: { day: '20200110' } }, false],
+    [{ ...empty, [body]: { coverage: { start: '20190101', end: '20190201' } } }, false],
+    [{ ...empty, [newest]: 'failed' }, false], [{ ...empty, [body]: 'failed' }, false], [{ ...empty, [start]: 'failed' }, false],
+  ]) {
+    const env = await memoriesOf({ segments: [] }, '', { journalClock: clockAt(), answers });
+    await settle();
+    assert.strictEqual(Boolean(env.doc.querySelector('.tr-b-start')), invite, JSON.stringify(answers));
+    assert.strictEqual(Boolean(env.doc.querySelector('.tr-b-start a')), Boolean(link), JSON.stringify(answers));
+    assert.strictEqual(Boolean(env.doc.querySelector('.tr-b-hours')), !invite);
+  }
+});
+
+test('the day counts what the reader can step through', async () => {
+  const env = await memoriesOf(pickDay(), '?view=list&from=540', PICK_BODY);
+  click(memoryRows(env).find((row) => !row.textContent.includes(env.window.JournalI18n.render('journal.window.transcripts.browse.body'))));
+  await env.releasePendingSegmentGets('analyzed');
+  const total = env.window.JournalFormat.number?.(5) || '5';
+  assert.ok(env.doc.querySelector('#trBrowse .tr-b-sources').textContent.includes(total));
+  assert.ok(env.doc.querySelector('.tr-b-position').textContent.includes(total));
 });
