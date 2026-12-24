@@ -331,7 +331,6 @@
       checkingId: null,
       busyKeys: new Set(),
       receipt: null,
-      cardReceipts: new Map(), // { tone: 'ok'|'calm'|'err', key, text }
       copiedPrompt: -1,
       modal: null, // null | { kind: 'placeholder', tileId, variant } | { kind: 'add', tab, pin, address, file, busy, error, about, duplicateId } | { kind: 'remove', tileId, busy }
       pendingUpdateFileTileId: null,
@@ -613,7 +612,6 @@
         ? !Array.isArray(list.offers) || list.offers.some((offer) => offer.id === id)
         : list.suggested.some((tile) => tile.tile_id === id));
       await runBusy(key, async () => {
-        state.cardReceipts.delete(id);
         const what = { subject: key, kind: 'choose', intent: JSON.stringify(body) };
         await change(what, path, { method: 'POST', headers: JSON_HEADERS, body: what.intent }, {
           shown: (list) => {
@@ -621,7 +619,6 @@
             return !stillListed(list) && (action === 'add' ? Boolean(held) && (!pin || isPinned(held)) : !held);
           },
           receipt: (answer) => {
-            state.cardReceipts.delete(id);
             if (action === 'dismiss') {
               setCommittedReceipt(answer, 'calm', isOffer
                 ? 'journal.window.tiles.offers.dismissed'
@@ -632,10 +629,7 @@
                 : 'journal.window.tiles.suggested.receipt.added', [['name', pkg.name]]);
             }
           },
-          failed: (text, error, doubt) => {
-            state.cardReceipts.set(id, text);
-            failedReceipt(text, error, doubt);
-          },
+          failed: failedReceipt,
           name: pkg.name,
         });
       });
@@ -1088,12 +1082,6 @@
           onClick: () => chooseSuggestion(tile, isOffer, 'dismiss'),
         }));
         item.appendChild(actions);
-        const cardErr = state.cardReceipts.get(id);
-        if (cardErr) {
-          const errEl = el(doc, 'p', 'tiles-card-receipt', cardErr);
-          errEl.setAttribute('data-tiles-card-receipt', id);
-          item.appendChild(errEl);
-        }
         list.appendChild(item);
       });
       sec.appendChild(list);
@@ -1838,7 +1826,6 @@
         band.appendChild(words);
         band.appendChild(closeButton(() => {
           state.receipt = null;
-          state.cardReceipts.clear();
         }));
         notices.appendChild(band);
       }
@@ -1854,7 +1841,6 @@
         band.appendChild(words);
         band.appendChild(closeButton(() => {
           doubt.band = false;
-          state.cardReceipts.clear();
         }));
         notices.appendChild(band);
       });
