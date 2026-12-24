@@ -688,7 +688,7 @@ journal.cli.doctor.parakeet.cpp.stt.ready.runtime.install = instal runtime { $op
 
 journal.cli.doctor.parakeet.cpp.stt.ready.runtime.unavailable = { $backend_name } tidak dapat dimulai: runtime { $openmp } tidak tersedia ({ $runtime_file })
 
-journal.cli.doctor.parakeet.cpp.stt.ready.unsupported = { $backend_name } hanya didukung di Linux dan Windows
+journal.cli.doctor.parakeet.cpp.stt.ready.unsupported = { $backend_name } hanya didukung di linux dan windows
 
 journal.cli.doctor.parakeet.helper.missing = helper { $parakeet } tidak dapat dijangkau: jurnal Anda sedang berjalan, tetapi helper tidak berjalan
 
@@ -754,7 +754,7 @@ journal.cli.doctor.sense.dispatch.unreachable = { $cause ->
 
 journal.cli.doctor.service.absent = tidak ada layanan jurnal lokal
 
-journal.cli.doctor.service.conflict.warning = selesaikan peringatan konflik supervisor macOS sebelum mengubah jurnal Anda
+journal.cli.doctor.service.conflict.warning = selesaikan peringatan konflik supervisor macos sebelum mengubah jurnal Anda
 
 journal.cli.doctor.service.crash.list = berhenti mendadak berulang kali: { $services }
 
@@ -886,7 +886,7 @@ journal.cli.doctor.supervisor.conflict.resolve = { $quantity ->
    *[other] selesaikan konflik supervisor macOS terlebih dahulu: hapus peluncur pihak lain yang menargetkan { $app_path }: { $commands }; lalu jalankan ulang { $doctor_command }
 }
 
-journal.cli.doctor.supervisor.conflict.unsupported = tidak didukung di Windows
+journal.cli.doctor.supervisor.conflict.unsupported = tidak didukung di windows
 
 journal.cli.doctor.sync.directory.required = turunan direktori datar bukan direktori: { $path }
 
@@ -962,7 +962,7 @@ journal.cli.doctor.task.pace.about.cap = ada pekerjaan yang berjalan lama; peker
 
 journal.cli.doctor.task.pace.healthy = tugas sesuai laju
 
-journal.cli.doctor.task.pace.retry.wait = pemikiran beberapa kali gagal. jurnal Anda menunggu beberapa menit sebelum mencoba lagi.
+journal.cli.doctor.task.pace.retry.wait = pemikiran gagal beberapa kali. jurnal Anda menunggu beberapa menit sebelum mencoba lagi.
 
 journal.cli.doctor.task.pace.status.unavailable = status supervisor tidak tersedia
 
@@ -1148,7 +1148,7 @@ journal.cli.importer.audio.archive.span.line = rentang: { $span }
 
 journal.cli.importer.audio.archive.span.none = tidak ada
 
-journal.cli.importer.audio.archive.span.range = { $first } hingga { $last }
+journal.cli.importer.audio.archive.span.range = { $first } sampai { $last }
 
 journal.cli.importer.audio.archive.status.failed = gagal memeriksa status koleksi audio: { $error }
 
@@ -1160,7 +1160,7 @@ journal.cli.importer.audio.complete = Impor audio umum selesai: { $outcome }
 
 journal.cli.importer.audio.dropped.notice = sebagian dari rekaman ini tidak dapat diimpor: { $ranges } dari awal rekaman. bagian lainnya sudah ada di jurnal Anda, dan mengimpor file ini lagi akan menambahkannya untuk kedua kalinya.
 
-journal.cli.importer.audio.dropped.range = { $start } hingga { $end }
+journal.cli.importer.audio.dropped.range = { $start } sampai { $end }
 
 journal.cli.importer.audio.failed = impor audio gagal: { $error }
 
@@ -1188,7 +1188,7 @@ journal.cli.importer.blog.current.mood = suasana hati yang tercatat: { $value }
 
 journal.cli.importer.blog.current.music = musik: { $value }
 
-journal.cli.importer.blog.description = impor postingan dan komentar dari blog lama ke jurnal Anda
+journal.cli.importer.blog.description = masukkan postingan dan komentar dari blog lama ke jurnal Anda
 
 journal.cli.importer.blog.dreamwidth = Dreamwidth
 
@@ -1204,7 +1204,7 @@ journal.cli.importer.blog.links = referensi media yang disimpan sebagai tautan: 
 
 journal.cli.importer.blog.livejournal = LiveJournal
 
-journal.cli.importer.blog.missingdate = entri tanpa tanggal yang dapat digunakan
+journal.cli.importer.blog.missingdate = entri tanpa tanggal yang dapat dipakai
 
 journal.cli.importer.blog.missingid = entri tanpa ID
 
@@ -1311,10 +1311,10 @@ journal.cli.importer.body.oura.window.conflict = gunakan --window-days atau tang
 journal.cli.importer.body.oura.window.zero = --window-days memerlukan minimal satu hari. tidak ada yang dibaca.
 
 journal.cli.importer.body.zones.hours = { $quantity ->
-   *[other] { $count } jam data { $source } mungkin tampil pada waktu yang salah: data tersebut disimpan dalam zona waktu yang berbeda dari zona waktu yang disimpan jurnal ini untuk { $source }.
+   *[other] { $count } jam data { $source } mungkin tampil pada waktu yang salah: disimpan di zona waktu berbeda dari yang disimpan jurnal ini untuk { $source }.
 }
 
-journal.cli.importer.body.zones.under.hour = kurang dari satu jam data { $source } mungkin tampil pada waktu yang salah: data tersebut disimpan dalam zona waktu yang berbeda dari zona waktu yang disimpan jurnal ini untuk { $source }.
+journal.cli.importer.body.zones.under.hour = kurang dari satu jam data { $source } mungkin tampil pada waktu yang salah: disimpan di zona waktu berbeda dari yang disimpan jurnal ini untuk { $source }.
 
 journal.cli.importer.connect.available = Layanan yang dapat dihubungkan: oura, plaud
 
@@ -2438,7 +2438,7 @@ journal.cli.maintenance.trash.usage = usage: { $id } tidak menerima argumen.
 
 journal.cli.maintenance.usage.face = usage: { $syntax }{ $line_break }{ $command }: kesalahan: argumen tidak dikenali: argumen rekonsiliasi wajah tidak terduga
 
-journal.cli.maintenance.usage.unknown = usage: { $syntax }{ $line_break }{ $command }: kesalahan: argumen tidak dikenali: { $arguments }
+journal.cli.maintenance.usage.unknown = usage: { $syntax }{ $line_break }{ $command }: kesalahan: argumen tidak dikenal: { $arguments }
 
 journal.cli.reprocess.empty.range = tidak ada data untuk hari { $day } hingga { $through }
 
@@ -2524,7 +2524,7 @@ journal.cli.reprocess.retry.not.daily = bukan pekerjaan harian
 
 journal.cli.reprocess.retry.state = unit harian ini tidak dapat dicoba ulang tanpa menyelesaikan statusnya saat ini
 
-journal.cli.reprocess.schedule.lookback = rentang hari ke belakang jadwal harian di luar { $range }
+journal.cli.reprocess.schedule.lookback = jumlah hari ke belakang untuk jadwal harian di luar { $range }
 
 journal.cli.reprocess.schema.missing = jalur prompt skema tidak ada
 
@@ -3002,11 +3002,11 @@ journal.cli.speakers.backfill.error.scan = pemindaian pengisian tertinggal gagal
 
 journal.cli.speakers.owner.voice.error.identity.invalid = identitas pemilik yang dikonfigurasi tidak lolos admisi
 
-journal.cli.speakers.owner.voice.error.no.candidate = Tidak ada kandidat tersedia
+journal.cli.speakers.owner.voice.error.no.candidate = Tidak ada kandidat yang tersedia
 
-journal.cli.speakers.owner.voice.error.no.saved.voice = Tidak ada suara pemilik yang disimpan
+journal.cli.speakers.owner.voice.error.no.saved.voice = Tidak ada suara pemilik yang tersimpan
 
-journal.cli.speakers.owner.voice.error.stale.candidate = Ketidakcocokan versi kandidat atau generasi usang
+journal.cli.speakers.owner.voice.error.stale.candidate = Versi kandidat tidak cocok atau generasi usang
 
 journal.cli.speakers.pool.error.centroid.width = ketidakcocokan lebar sentroid kumpulan kemungkinan pembicara
 
