@@ -1345,18 +1345,26 @@
       renderOAuthWaitingPanel(parent, state.oauthKind, state.oauthKind === 'microsoft' ? state.microsoftPurpose : state.gmailPurpose);
     }
 
-    // Without `shows` no read can tell whether it was made, only the reply.
-    async function passwordStep({ later, shows = true, ...step }) {
+    // `inUse` tells whether a mailbox is signed in to with such a password. No read
+    // tells which one it is, so one that takes another's place is known only by its
+    // reply. An earlier one can have landed since the press.
+    async function passwordStep({ later, inUse, ...step }) {
       const at = typed;
+      let replacing = false;
       const res = await sendStep({
         // These, too, come before a password is saved.
         refused: (error) => notBegun(error)
           || refusedFor(['unreachable', 'protocol', 'sign_in_store_unavailable'])(error),
         limitMs: SIGN_IN_LIMIT_MS,
+        first: async () => {
+          replacing = inUse(state.status);
+          return state.status;
+        },
+        shown: (snap) => !replacing && inUse(snap),
         later({ newest, stands }) {
           if (newest) state.errorMsg = '';
           // What was typed since stays.
-          if ((stands || !shows) && typed === at) later();
+          if ((stands || replacing) && typed === at) later();
           repaint();
         },
         ...step,
@@ -1376,7 +1384,7 @@
         url: CONNECT_API,
         body: payload,
         intent: JSON.stringify({ ...payload, [secret]: typed }),
-        shown: connected,
+        inUse: connected,
         refusedLater,
         later() {
           state.passwordInput = '';
@@ -1386,9 +1394,6 @@
     }
 
     function newPasswordStep(payload, refusedLater) {
-      // The status shows that a password is in use, never which one, so a new one
-      // for the same sign-in stays in doubt.
-      const replacing = isPasswordAuth(state.status);
       return passwordStep({
         subject: 'email password ' + mailboxOf(state.status),
         kind: 'email-password',
@@ -1396,8 +1401,7 @@
         method: 'PUT',
         body: payload,
         intent: 'password ' + typed,
-        shows: !replacing,
-        shown: (snap) => !replacing && isPasswordAuth(snap),
+        inUse: isPasswordAuth,
         refusedLater,
         later() {
           state.newPasswordInput = '';
@@ -2319,6 +2323,20 @@
       });
     }
 
+    // What a connect is sent from. The reason it is given is about that.
+    const connectForm = () => [mailboxOf(state.status), state.selectedProvider, state.emailInput.trim(),
+      state.hostInput.trim(), state.portInput, state.tlsModeInput].join('\n');
+
+    // The reason for a mailbox that the page isn't about any more.
+    function tellAside(text, account) {
+      if (state.errorMsg === unsureText()) state.errorMsg = '';
+      global.AppServices?.notifications?.show({
+        icon: 'triangle-alert', title: text, message: account, action: global.location.pathname,
+      });
+      repaint();
+      schedulePollIfNeeded();
+    }
+
     async function submitConnect(pinnedFingerprint) {
       if (state.switchMode) return;
       const imapMode = state.selectedProvider === 'imap';
@@ -2389,7 +2407,14 @@
       state.errorFocusPw = false;
       if (!pinnedFingerprint) state.pendingCertFingerprint = '';
       paint();
-      const res = await connectStep(payload, imapMode, (answer) => connectFailed(answer, imapMode, repaint));
+      const form = connectForm();
+      const failed = (answer, draw) => {
+        const code = codeOf(answer.body);
+        if (!code || form === connectForm()) connectFailed(answer, imapMode, draw);
+        // Only the form it is for can ask about a certificate.
+        else tellAside(mapErrorCode(code === 'tls_untrusted_cert' ? '' : code, imapMode), email);
+      };
+      const res = await connectStep(payload, imapMode, (answer) => failed(answer, repaint));
       if (ended() || !res) return;
       state.busy = '';
       if (res.ok && res.body && res.body.status) {
@@ -2403,7 +2428,7 @@
         applyStatus(res.body.status, false);
         return;
       }
-      connectFailed(res, imapMode);
+      failed(res);
     }
 
     function connectFailed(res, imapMode, draw = paint) {
@@ -2535,8 +2560,14 @@
       paint();
       const payload = imapMode ? { password: pw } : { app_password: pw };
       const at = typed;
+      const { account } = state.status;
+      const mailbox = mailboxOf(state.status);
       const reason = ({ body }) => (body && body.unanswered) || mapErrorCode(codeOf(body), imapMode);
       const res = await newPasswordStep(payload, (answer) => {
+        if (mailboxOf(state.status) !== mailbox) {
+          tellAside(reason(answer), account);
+          return;
+        }
         state.errorMsg = reason(answer);
         repaint();
       });
@@ -5418,6 +5449,11 @@
         disposed = true;
         clearPoll();
         cancelEmailOAuth(true);
+        // A change in doubt keeps hold of the page, and no secret may stay with it.
+        state.passwordInput = '';
+        state.newPasswordInput = '';
+        root.querySelectorAll('#email-app-password, #email-new-password, #email-oauth-callback-url')
+          .forEach((field) => { field.value = ''; });
         closeModal();
       },
     };
