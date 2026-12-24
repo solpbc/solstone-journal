@@ -669,6 +669,8 @@ pub fn backups_view(journal_root: &Path) -> Result<Value, String> {
         "setting": setting,
         "state": status.state,
         "reason": status.reason,
+        "error_code": status.error_code,
+        "error_text": status.error_text,
         "pending": status.pending,
         "staying": status.staying,
         "partly": status.partly,

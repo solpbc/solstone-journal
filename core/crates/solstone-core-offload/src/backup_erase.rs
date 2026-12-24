@@ -61,6 +61,13 @@ pub struct Status {
     /// `uploaded_zip`, `ledger`, `missed`, `error`.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub reason: Option<String>,
+    /// What stopped the run, in the backup page's own code, and what the tool or
+    /// the service said when it could only be about the storage. It never names
+    /// what was erased.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub error_code: Option<String>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub error_text: Option<String>,
     /// Erased things still to leave the backups.
     pub pending: usize,
     /// Erased things whose copies stay in storage (`stays`).
@@ -83,6 +90,22 @@ pub struct Status {
     #[serde(default, skip_serializing_if = "BTreeMap::is_empty")]
     pub held: BTreeMap<String, Held>,
 }
+
+impl Status {
+    fn failed_on(&mut self, unreached: erase_paths::Unreached) {
+        self.error_code = Some(unreached.reason);
+        self.error_text = unreached.error_text;
+    }
+}
+
+/// What the storage answers when it was reached and wouldn't be used.
+const STORAGE_REFUSALS: [&str; 5] = [
+    "credentials_refused",
+    "access",
+    "auth_failed",
+    "repo_missing",
+    "bucket_not_found",
+];
 
 /// One entry waiting on its own.
 #[derive(Clone, Debug, Default, Deserialize, Eq, PartialEq, Serialize)]
@@ -112,6 +135,7 @@ pub fn status(journal: &Path) -> Status {
     if status.state.is_empty() || (pending == 0 && status.state != "stays") {
         status.state = "idle".into();
         status.reason = None;
+        (status.error_code, status.error_text) = (None, None);
     }
     status
 }
@@ -351,6 +375,8 @@ pub fn outcome(
     answered: bool,
 ) -> (&'static str, &'static str, bool) {
     match (answered, ok, reason) {
+        // The storage refused every try until the time was up.
+        (false, _, Some("open")) => ("waiting", "offline", true),
         // No answer at all: killed, timed out, or stopped part way. The saved
         // list and the helper's own recovery take it up again.
         (false, _, _) => ("stopped", "stopped", true),
@@ -359,6 +385,9 @@ pub fn outcome(
         (true, false, Some("lock")) => ("waiting", "busy", false),
         (true, false, Some("open")) => ("waiting", "offline", true),
         (true, false, Some("stopped")) => ("stopped", "stopped", true),
+        // The storage refused before every backup let go of it, so some can
+        // still restore it. It stays only once none can.
+        (true, false, Some(erase_paths::FORGET_REFUSED)) => ("failed", "refused", true),
         (true, false, Some("delete_refused")) => ("stays", "refused", true),
         (true, false, Some("residue")) => ("stays", "residue", true),
         (true, false, _) => ("failed", "error", true),
@@ -389,13 +418,14 @@ enum AfterRun {
     Quiet,
     /// These were: their new backups may hold what the run removed.
     Late(Vec<String>),
-    /// The listing couldn't be read.
-    Unread,
+    /// The listing couldn't be read, and why.
+    Unread(String),
 }
 
 fn after_run(sent: &[erase_paths::Origin], listing: Result<Vec<Value>, String>) -> AfterRun {
-    let Ok(listing) = listing else {
-        return AfterRun::Unread;
+    let listing = match listing {
+        Ok(listing) => listing,
+        Err(reason) => return AfterRun::Unread(reason),
     };
     let quiet = erase_paths::quiet_origins(sent, &listing);
     let late: Vec<String> = sent
@@ -595,7 +625,8 @@ pub fn run(journal: &Path, services: &BackupServices<'_>) -> Report {
             );
             return report;
         }
-        Err(_) => {
+        Err(unreached) => {
+            status.failed_on(unreached);
             finish(
                 journal,
                 status,
@@ -700,16 +731,20 @@ pub fn run(journal: &Path, services: &BackupServices<'_>) -> Report {
         .collect();
     let mut sent: Vec<erase_paths::Origin> = Vec::new();
     if !recorded.is_empty() {
-        let Ok(listing) = destination.snapshots(services) else {
-            finish(
-                journal,
-                status,
-                "waiting",
-                Some("offline"),
-                true,
-                &mut report,
-            );
-            return report;
+        let listing = match destination.snapshots(services) {
+            Ok(listing) => listing,
+            Err(reason) => {
+                status.failed_on(reason.into());
+                finish(
+                    journal,
+                    status,
+                    "waiting",
+                    Some("offline"),
+                    true,
+                    &mut report,
+                );
+                return report;
+            }
         };
         let quiet = erase_paths::quiet_origins(&recorded, &listing);
         for origin in recorded {
@@ -752,7 +787,7 @@ pub fn run(journal: &Path, services: &BackupServices<'_>) -> Report {
         });
         let request_path = dir(journal).join(REQUEST_FILE);
         if std::fs::write(&request_path, request.to_string()).is_err() {
-            return Err(("failed", "error", true));
+            return Err((("failed", "error", true), None));
         }
         let erased = destination.erase(
             services,
@@ -771,12 +806,15 @@ pub fn run(journal: &Path, services: &BackupServices<'_>) -> Report {
             {
                 Ok(erased.result)
             }
-            Ok(erased) => Err(outcome(
-                false,
-                erased.result.get("reason").and_then(Value::as_str),
-                true,
-            )),
-            Err(_) => Err(outcome(false, None, false)),
+            Ok(erased) => {
+                let reason = erased.result.get("reason").and_then(Value::as_str);
+                Err((outcome(false, reason, true), erased.stopped_by))
+            }
+            Err(unreached) => {
+                let refused = STORAGE_REFUSALS.contains(&unreached.reason.as_str());
+                let ended = outcome(false, refused.then_some("open"), false);
+                Err((ended, Some(unreached)))
+            }
         }
     };
     let field = |result: &Value, entry: &Entry, key: &str| {
@@ -806,7 +844,10 @@ pub fn run(journal: &Path, services: &BackupServices<'_>) -> Report {
     let result = loop {
         let result = match ask(&targets, &snapshot_paths) {
             Ok(result) => result,
-            Err((state, word, retry)) => {
+            Err(((state, word, retry), stopped_by)) => {
+                if let Some(stopped_by) = stopped_by {
+                    status.failed_on(stopped_by);
+                }
                 if state == "stays" {
                     report.staying = runnable.len();
                     status.staying = runnable.len();
@@ -928,10 +969,11 @@ pub fn run(journal: &Path, services: &BackupServices<'_>) -> Report {
         }
         // Not known is not quiet, and not late either: every entry waits for
         // the next run, which re-runs the helper and checks again.
-        AfterRun::Unread => {
+        AfterRun::Unread(reason) => {
             for entry in &runnable {
                 hold(&mut status, &entry.id, "offline");
             }
+            status.failed_on(reason.as_str().into());
             finish(
                 journal,
                 status,
@@ -1295,6 +1337,10 @@ mod tests {
     #[test]
     fn every_way_the_helper_ends_has_a_state_and_a_pace() {
         assert_eq!(outcome(false, None, false), ("stopped", "stopped", true));
+        assert_eq!(
+            outcome(false, Some("open"), false),
+            ("waiting", "offline", true)
+        );
         assert_eq!(outcome(true, None, true), ("done", "", false));
         assert_eq!(
             outcome(false, Some("lock"), true),
@@ -1315,6 +1361,10 @@ mod tests {
         assert_eq!(
             outcome(false, Some("residue"), true),
             ("stays", "residue", true)
+        );
+        assert_eq!(
+            outcome(false, Some(erase_paths::FORGET_REFUSED), true),
+            ("failed", "refused", true)
         );
         for other in [
             None,
@@ -1367,7 +1417,10 @@ mod tests {
             after_run(&sent, Ok(during.as_array().unwrap().clone())),
             AfterRun::Late(vec!["/home/old/journal".into()])
         );
-        assert_eq!(after_run(&sent, Err("offline".into())), AfterRun::Unread);
+        assert_eq!(
+            after_run(&sent, Err("access".into())),
+            AfterRun::Unread("access".into())
+        );
         // An empty listing proves nothing quiet.
         assert_eq!(
             after_run(&sent, Ok(Vec::new())),

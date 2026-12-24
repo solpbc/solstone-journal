@@ -170,6 +170,12 @@ impl OwnedArchiveApproval {
     pub(crate) fn reason(&self) -> Option<&ArchiveApprovalError> {
         self.reason.as_ref()
     }
+    pub(crate) fn last_words(&self) -> Option<&str> {
+        match &self.read {
+            ClosedApprovalRead::Read(read) => read.last_words(),
+            ClosedApprovalRead::Held(read) => read.last_words(),
+        }
+    }
     pub(crate) fn expected_marks(&self) -> &[Mark] {
         &self.expected
     }

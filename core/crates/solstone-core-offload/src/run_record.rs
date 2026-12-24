@@ -58,6 +58,8 @@ pub enum RunEnd {
 #[derive(Debug, Default)]
 pub struct RunRecord {
     marked: Vec<Marked>,
+    /// What stopped it, as the backup tool or the system said it.
+    said: Option<String>,
 }
 
 #[derive(Debug)]
@@ -83,6 +85,20 @@ impl RunRecord {
         } else if let Some(creation) = plan.creation() {
             self.held_creation(creation);
         }
+        self.said = plan
+            .last_words()
+            .or_else(|| plan.readback_error().and_then(readback_words))
+            .or_else(|| plan.reason().and_then(own_words));
+    }
+
+    /// The backup, or what this computer needs to use it, refused the run.
+    pub fn refused(&mut self, error: ArchiveError, said: Option<&str>) {
+        self.said = said.map(str::to_owned).or_else(|| archive_words(error));
+    }
+
+    /// Nothing was asked of the backup yet.
+    pub fn unplanned(&mut self, reason: &OffloadCreationRefusal) {
+        self.said = own_words(reason);
     }
 
     fn held_creation(&mut self, creation: &OwnedOffloadCreationHold) {
@@ -153,6 +169,7 @@ impl RunRecord {
                 json!(bytes),
                 json!(ran_out),
                 earlier,
+                self.said.as_deref(),
             )
         {
             failures.push(error.to_string());
@@ -329,6 +346,48 @@ pub fn refused_by_archive(error: ArchiveError) -> RunEnd {
     })
 }
 
+/// The cause in our own words, when no tool or system said anything. A tool that
+/// failed without a word leaves none: that it failed is in the reason already.
+fn archive_words(error: ArchiveError) -> Option<String> {
+    match error {
+        ArchiveError::ToolFailed { .. } => None,
+        ArchiveError::Readback(error) => readback_words(error),
+        error => Some(error.to_string()),
+    }
+}
+
+fn readback_words(error: ReadbackError) -> Option<String> {
+    match error {
+        ReadbackError::ToolFailed | ReadbackError::ToolRefused { .. } => None,
+        error => Some(error.to_string()),
+    }
+}
+
+fn own_words(reason: &OffloadCreationRefusal) -> Option<String> {
+    match reason {
+        OffloadCreationRefusal::Archive(error) => archive_words(*error),
+        OffloadCreationRefusal::Readback(error)
+        | OffloadCreationRefusal::Inputs(OffloadOfferRefusal::Readback(error)) => {
+            readback_words(*error)
+        }
+        OffloadCreationRefusal::Inputs(OffloadOfferRefusal::Admission(error)) => {
+            archive_words((*error).into())
+        }
+        OffloadCreationRefusal::Inputs(OffloadOfferRefusal::Io(error)) => Some(error.to_string()),
+        OffloadCreationRefusal::Inputs(OffloadOfferRefusal::InsufficientSpace {
+            available,
+            required,
+        }) => Some(format!(
+            "not enough free space: {required} bytes needed, {available} available"
+        )),
+        OffloadCreationRefusal::Inputs(OffloadOfferRefusal::Catalog(said))
+        | OffloadCreationRefusal::Planning(OffloadPlanningRefusal::Local(said)) => {
+            Some(said.clone())
+        }
+        _ => None,
+    }
+}
+
 pub fn refused_admission(error: AdmissionError) -> RunEnd {
     refused_by_archive(error.into())
 }
@@ -343,9 +402,10 @@ fn refused_by_readback(error: ReadbackError) -> RunEnd {
         | ReadbackError::UnsupportedToolVersion
         | ReadbackError::UnsupportedBackend
         | ReadbackError::ToolFailed
-        | ReadbackError::ToolRefused { .. }
-        | ReadbackError::NativeFailure => OFFLOAD_STALL_CONFIRM_TOOL_FAILED,
-        ReadbackError::CredentialsUnavailable
+        | ReadbackError::ToolRefused { .. } => OFFLOAD_STALL_CONFIRM_TOOL_FAILED,
+        // It was read, and it wasn't what was uploaded.
+        ReadbackError::NativeFailure
+        | ReadbackError::CredentialsUnavailable
         | ReadbackError::InvalidSelection
         | ReadbackError::RepositoryIdentityChanged
         | ReadbackError::InvalidRepositoryIdentity
@@ -356,7 +416,25 @@ fn refused_by_readback(error: ReadbackError) -> RunEnd {
     })
 }
 
-/// How a run whose plan was refused or held ended.
+/// How a run whose plan was held ended. What a read of the backup met is kept
+/// with the offers, where the plan's own reason only says that they failed.
+pub fn held_plan(plan: &OwnedOffloadPlanHold) -> RunEnd {
+    let mut uploads = plan.creation().into_iter().flat_map(|made| made.archives());
+    if let Some(failed) = uploads.find_map(|upload| upload.as_ref().err()) {
+        return match refused_by_archive(failed.error) {
+            RunEnd::Stalled(OFFLOAD_STALL_CONFIRM_TOOL_FAILED) => {
+                RunEnd::Stalled(OFFLOAD_STALL_ARCHIVE_FAILED)
+            }
+            ended => ended,
+        };
+    }
+    match plan.readback_error() {
+        Some(error) => refused_by_readback(error),
+        None => refused_plan(plan.reason(), plan.planning()),
+    }
+}
+
+/// How a run whose plan was refused ended.
 pub fn refused_plan(reason: Option<&OffloadCreationRefusal>, planning: &OffloadPlanning) -> RunEnd {
     match reason {
         Some(OffloadCreationRefusal::Planning(OffloadPlanningRefusal::Disabled)) => RunEnd::NotRun,

@@ -361,18 +361,6 @@
             </p>
             <p class="muted">{{journal.window.backup.visible.text.older.files.moved.off.this.computer}}</p>
           </section>
-          <section data-offload-plan-proposed>
-            <h3 data-copy="offload.labels.proposed"></h3>
-            <p data-offload-proposed-bytes data-copy="management.status_labels.not_available"></p>
-          </section>
-          <section data-offload-plan-eligible>
-            <h3 data-copy="offload.labels.eligible"></h3>
-            <p data-offload-eligible-bytes data-copy="management.status_labels.not_available"></p>
-          </section>
-          <section data-offload-plan-projected>
-            <h3 data-copy="offload.labels.projected"></h3>
-            <p data-offload-projected-bytes data-copy="management.status_labels.not_available"></p>
-          </section>
           <section>
             <h3 data-copy="offload.labels.device_free"></h3>
             <p data-offload-device-free data-copy="management.status_labels.not_available"></p>
@@ -393,6 +381,7 @@
           <section>
             <h3 data-copy="offload.labels.last_offload"></h3>
             <p data-offload-last-run data-copy="management.status_labels.not_yet"></p>
+            <div class="backup-way-out" data-offload-last-run-why hidden></div>
             <p class="backup-note" data-offload-run-history hidden>
               <span data-copy="offload.labels.last_completed"></span>:
               <span data-offload-success-time></span>

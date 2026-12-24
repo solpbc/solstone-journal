@@ -539,10 +539,6 @@ journal.cli.backup.teardown.backup.only.held = ta sauvegarde contient la seule c
 
 journal.cli.backup.teardown.confirm = Refus de désactiver et de supprimer la sauvegarde sans { $yes_flag }. Cette opération oublie tous les instantanés.
 
-journal.cli.backup.teardown.not.started = impossible de lancer la désactivation et la suppression de ta sauvegarde. aucun changement n’a été apporté à la sauvegarde.
-
-journal.cli.backup.teardown.partial = la désactivation et la suppression de la sauvegarde ne sont pas terminées. conserve les fichiers de récupération et vérifie les effets consignés avant de réessayer.
-
 journal.cli.backup.teardown.prelaunch.held = désactiver et supprimer ta sauvegarde n’est pas disponible ici. aucun changement n’a été apporté à la sauvegarde.
 
 journal.cli.backup.usage.destination = { $command } : erreur : arguments non reconnus : { $arguments }
@@ -572,8 +568,6 @@ journal.cli.client.erase.backups.missing = Erreur : la sauvegarde n’est pas c
 journal.cli.client.erase.backups.next = Prochaine étape : retrait de cet élément de tes sauvegardes.
 
 journal.cli.client.erase.backups.resume = Retrait de cet élément de tes sauvegardes à la reprise de la sauvegarde.
-
-journal.cli.client.erase.backups.unavailable = Erreur : ce journal ne peut pas encore retirer d’éléments de tes sauvegardes.
 
 journal.cli.client.erase.backups.unchecked = Erreur : ton journal n’a pas pu vérifier tes sauvegardes à l’instant. Réessaie, ou passe { $skip_backups } pour effacer cet élément sans le retirer de tes sauvegardes.
 

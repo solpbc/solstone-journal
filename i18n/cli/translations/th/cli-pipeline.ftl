@@ -531,10 +531,6 @@ journal.cli.backup.teardown.backup.only.held = ข้อมูลสำรอง
 
 journal.cli.backup.teardown.confirm = ต้องระบุ { $yes_flag } เพื่อปิดและลบข้อมูลสำรอง การดำเนินการนี้จะนำสแนปช็อตทั้งหมดออกจากรายการ
 
-journal.cli.backup.teardown.not.started = เริ่มปิดและลบข้อมูลสำรองของคุณไม่ได้ ไม่มีการเปลี่ยนแปลงข้อมูลสำรอง
-
-journal.cli.backup.teardown.partial = การปิดและลบข้อมูลสำรองยังไม่เสร็จสิ้น เก็บไฟล์กู้คืนไว้และตรวจสอบผลที่บันทึกไว้ก่อนลองอีกครั้ง
-
 journal.cli.backup.teardown.prelaunch.held = ปิดและลบข้อมูลสำรองของคุณจากที่นี่ไม่ได้ ไม่มีการเปลี่ยนแปลงข้อมูลสำรอง
 
 journal.cli.backup.usage.destination = { $command }: ข้อผิดพลาด: ไม่รู้จักอาร์กิวเมนต์: { $arguments }
@@ -564,8 +560,6 @@ journal.cli.client.erase.backups.missing = ข้อผิดพลาด: ย�
 journal.cli.client.erase.backups.next = ขั้นต่อไปจะลบรายการนี้ออกจากข้อมูลสำรองของคุณ
 
 journal.cli.client.erase.backups.resume = ระบบจะลบรายการนี้ออกจากข้อมูลสำรองเมื่อคุณกลับมาสำรองข้อมูล
-
-journal.cli.client.erase.backups.unavailable = ข้อผิดพลาด: journal นี้ยังลบรายการออกจากข้อมูลสำรองของคุณไม่ได้
 
 journal.cli.client.erase.backups.unchecked = ข้อผิดพลาด: เมื่อครู่ journal ของคุณตรวจข้อมูลสำรองไม่ได้ ลองอีกครั้ง หรือระบุ { $skip_backups } เพื่อลบโดยไม่ลบจากข้อมูลสำรองของคุณ
 

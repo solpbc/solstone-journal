@@ -535,10 +535,6 @@ journal.cli.backup.teardown.backup.only.held = आपके कुछ मीड�
 
 journal.cli.backup.teardown.confirm = { $yes_flag } के बिना बैकअप हटाया नहीं जाएगा। इससे सभी स्नैपशॉट हट जाते हैं।
 
-journal.cli.backup.teardown.not.started = आपका बैकअप बंद करके हटाने का काम शुरू नहीं हो सका। बैकअप में कोई बदलाव नहीं हुआ।
-
-journal.cli.backup.teardown.partial = बैकअप हटाने का काम पूरा नहीं हुआ। फिर कोशिश करने से पहले रिकवरी फ़ाइलें रखें और दर्ज हुए बदलावों की समीक्षा करें।
-
 journal.cli.backup.teardown.prelaunch.held = यहाँ आपका बैकअप बंद करके हटाने की सुविधा उपलब्ध नहीं है। बैकअप में कोई बदलाव नहीं हुआ।
 
 journal.cli.backup.usage.destination = { $command }: त्रुटि: ये आर्ग्युमेंट पहचाने नहीं गए: { $arguments }
@@ -568,8 +564,6 @@ journal.cli.client.erase.backups.missing = त्रुटि: बैकअप �
 journal.cli.client.erase.backups.next = अब इसे आपके बैकअप से हटाया जा रहा है।
 
 journal.cli.client.erase.backups.resume = आपके बैकअप फिर चालू करने पर इसे उनसे हटाया जाएगा।
-
-journal.cli.client.erase.backups.unavailable = त्रुटि: यह जर्नल अभी आपके बैकअप से चीज़ें नहीं हटा सकता।
 
 journal.cli.client.erase.backups.unchecked = त्रुटि: आपका जर्नल अभी आपके बैकअप की जाँच नहीं कर सका। फिर कोशिश करें या अपने बैकअप से हटाए बिना मिटाने के लिए { $skip_backups } दें।
 

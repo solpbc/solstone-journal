@@ -29,6 +29,21 @@ pub fn tool_message(stderr: &str, secrets: &[String], repository: &str) -> Optio
     (!text.is_empty()).then(|| shortened(text))
 }
 
+/// The hosted transport's fixed settings. Taking them for keys refuses any path
+/// with "s3" in it, corrupts JSON booleans and blanks words in a message.
+/// Unknown names and unexpected values stay protected.
+pub fn public_setting(name: &str, value: &str) -> bool {
+    matches!(
+        (name, value),
+        ("RCLONE_CONFIG_SPB_TYPE", "s3")
+            | ("RCLONE_CONFIG_SPB_PROVIDER", "Cloudflare")
+            | ("RCLONE_CONFIG_SPB_ENV_AUTH", "false")
+            | ("RCLONE_CONFIG_SPB_REGION", "auto")
+            | ("RCLONE_CONFIG_SPB_NO_CHECK_BUCKET", "true")
+            | ("TZ", "UTC")
+    )
+}
+
 /// A host, a bucket and a folder, and nothing a typed key could hide in.
 fn plain_address(repository: &str) -> bool {
     Regex::new(

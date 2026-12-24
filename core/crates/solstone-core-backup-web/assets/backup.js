@@ -216,9 +216,6 @@
         "budget_short": window.JournalI18n.render('journal.window.backup.copy.offload.labels.budget.short'),
         "floor_short": window.JournalI18n.render('journal.window.backup.copy.offload.labels.floor.short'),
         "raw_media": window.JournalI18n.render('journal.window.backup.copy.offload.labels.raw.media'),
-        "proposed": window.JournalI18n.render('journal.window.backup.copy.offload.labels.proposed'),
-        "eligible": window.JournalI18n.render('journal.window.backup.copy.offload.labels.eligible'),
-        "projected": window.JournalI18n.render('journal.window.backup.copy.offload.labels.projected'),
         "known": window.JournalI18n.render('journal.window.backup.copy.offload.labels.known'),
         "device_free": window.JournalI18n.render('journal.window.backup.copy.offload.labels.device.free'),
         "device_total": window.JournalI18n.render('journal.window.backup.copy.offload.labels.device.total'),
@@ -271,6 +268,7 @@
         "archive_failed": window.JournalI18n.render('journal.window.backup.copy.offload.stall.reason.labels.archive.failed'),
         "confirm_failed": window.JournalI18n.render('journal.window.backup.copy.offload.stall.reason.labels.confirm.failed'),
         "confirm_tool_failed": window.JournalI18n.render('journal.window.backup.copy.offload.stall.reason.labels.confirm.tool.failed'),
+        "segment_identity": window.JournalI18n.render('journal.window.backup.copy.offload.stall.reason.labels.unexpected.error'),
         "unexpected_error": window.JournalI18n.render('journal.window.backup.copy.offload.stall.reason.labels.unexpected.error')
       },
       "restore_reason_labels": {
@@ -401,7 +399,7 @@
   let backupStatusCame = 0;
   let offloadState = { status: 'loading', payload: null };
   const preparationPath = '/api/journal/maintenance/backup:offload';
-  let preparation = { loaded: false, request: null, busy: false, error: false };
+  let preparation = { loaded: false, request: null, busy: false, error: null };
   let preparationRead = null;
   let currentRecoveryDisplay = '';
   let offloadDaysExpanded = false;
@@ -692,10 +690,15 @@
 
   const refusals = new WeakMap();
 
+  // What a request that never answered, or an answer that can't be read, left.
+  function unread({ payload, reasonCode, serverMessage, message }) {
+    return { reason_code: payload?.reason_code || reasonCode, error_text: payload?.error_text || serverMessage || message };
+  }
+
   // Under the line that says what went wrong, and gone with it. `heading` is for a
   // line whose text changes by itself, as one with a relative time does.
   function drawRefusal(line, error, heading = line.textContent) {
-    const failed = error?.unsettled ? error.failed : error;
+    const failed = error?.unsettled ? error.failed : error instanceof Error ? unread(error) : error;
     const code = failed?.reason_code;
     const plain = !failed || failed.dropped || failed.plain || plainReasons.has(code);
     const found = plain ? null : { code, message: failed.error_text };
@@ -740,6 +743,10 @@
   function operationWords({ kind, reason_code: reason, detail }) {
     if (kind === 'offload_restore') return offloadRestoreReasonLabel(reason);
     if (kind === 'rotate') return rotationWords(reason, detail);
+    // It stays held until the journal restarts, so trying again now can't work.
+    if (kind === 'teardown' && reason === 'unknown') {
+      return window.JournalI18n.render('journal.window.backup.copy.operation.reason.labels.teardown.unknown');
+    }
     const restoring = kind.startsWith('restore');
     // Moving media ends with this code too, and nothing was restored there.
     if (restoring && reason === 'configuration_unconfirmed') {
@@ -1115,6 +1122,34 @@
     }
   }
 
+  // The words for these are the whole cause, and it passes by itself.
+  const OFFLOAD_WAITS = ['backup_failing', 'backup_not_ready', 'locked', 'verification_failed',
+    'verification_missing', 'verification_overdue'];
+
+  // Why the last run stopped, under its line, and what to do about it. The time
+  // in that line moves on by itself, and a new drawing closes the details, so
+  // this is drawn again only when it says something else.
+  let drawnOffloadWhy = '';
+  function renderOffloadWhy(result, again) {
+    const block = root.querySelector('[data-offload-last-run-why]');
+    if (!block) return;
+    const { time, reason: code, error_text: message } = result || {};
+    const stopped = ['stalled', 'error'].includes(result?.status) && !OFFLOAD_WAITS.includes(code);
+    const why = stopped ? JSON.stringify([time, code, message, again]) : '';
+    if (why === drawnOffloadWhy) return;
+    drawnOffloadWhy = why;
+    block.hidden = !why;
+    if (!why) return block.replaceChildren();
+    const step = document.createElement('p');
+    step.textContent = window.JournalI18n.render(again
+      ? 'journal.window.backup.offload.stopped.step.daily' : 'journal.window.backup.offload.stopped.step.once');
+    block.replaceChildren(
+      step,
+      BackupStatus.helpAction({ code, message }, offloadStallReasonLabel(code)),
+      BackupStatus.errorDetails([{ label: code, message }]),
+    );
+  }
+
   function formatRestoreResultDisplay(result) {
     if (!result || !result.status) return { text: statusLabels.not_yet || '', title: '' };
     const display = timestampDisplay(result.time);
@@ -1321,6 +1356,7 @@
   function renderTeardownGate(totals) {
     const stakes = root.querySelector('[data-teardown-stakes]');
     if (!stakes) return;
+    if (totals !== null) drawRefusal(stakes, null);
     const gate = root.querySelector('[data-teardown-gate]');
     const confirmField = root.querySelector('[data-teardown-confirm-field]');
     const hosted = state.mode === 'operated';
@@ -1431,6 +1467,7 @@
   // These metadata totals explain the confirmation. The server owns teardown
   // admission and fresh checks; this page does not grant deletion authority.
   async function openTeardownGate() {
+    let missed = null;
     try {
       await refreshOffloadStatus();
       const totals = backupOnlyTotalsForTeardown();
@@ -1441,7 +1478,10 @@
       }
       offloadMissed(err);
       renderTeardownGate(null);
+      missed = err;
     }
+    const stakes = root.querySelector('[data-teardown-stakes]');
+    if (stakes) drawRefusal(stakes, missed);
     showTeardownGate();
   }
 
@@ -1577,7 +1617,10 @@
     const loadingElement = root.querySelector('[data-offload-loading]');
     if (loadingElement) loadingElement.hidden = !loading;
     const unavailableElement = root.querySelector('[data-offload-unavailable]');
-    if (unavailableElement) unavailableElement.hidden = !unavailable;
+    if (unavailableElement) {
+      unavailableElement.hidden = !unavailable;
+      drawRefusal(unavailableElement, unavailable ? offloadState.error : null);
+    }
     const unsupportedElement = root.querySelector('[data-offload-unsupported]');
     if (unsupportedElement) unsupportedElement.hidden = supported || unavailable || loading;
 
@@ -1649,16 +1692,8 @@
 
     const rawMedia = payload.raw_media || {};
     const backupOnly = payload.backup_only || {};
-    const proposed = payload.proposed_release || {};
-    const showPlanEstimates = enabled || hasBackupOnlyMedia || proposed.available === true;
-    for (const sel of ['[data-offload-plan-proposed]', '[data-offload-plan-eligible]', '[data-offload-plan-projected]']) {
-      setElementHidden(sel, !showPlanEstimates);
-    }
     setText('[data-offload-raw-bytes]', formatBytes(rawMedia.complete === true ? rawMedia.total_bytes : null));
     setText('[data-offload-backup-only-bytes]', formatBytes(backupOnly.complete === true ? backupOnly.total_bytes : null));
-    setText('[data-offload-proposed-bytes]', formatBytes(proposed.structural_bytes));
-    setText('[data-offload-eligible-bytes]', formatBytes(proposed.available === true ? proposed.eligible_bytes : null));
-    setText('[data-offload-projected-bytes]', formatBytes(proposed.available === true && rawMedia.complete === true ? proposed.projected_local_bytes : null));
     for (const [name, population] of [['raw', rawMedia], ['backup-only', backupOnly]]) {
       const showKnown = population.complete === false && Number.isFinite(population.known_bytes);
       setElementHidden('[data-offload-' + name + '-known-row]', !showKnown);
@@ -1679,6 +1714,7 @@
       '[data-offload-last-run]',
       '[data-offload-run-history]', payload.last_offload, offloadStallReasonLabel,
     );
+    renderOffloadWhy(payload.last_offload, enabled && !paused);
     renderWorkingProof('[data-offload-last-verify]', '[data-offload-verify-history]', payload.last_verification, workingVerificationReasonLabel);
     setTextWithTitle('[data-offload-last-restore]', formatRestoreResultDisplay(payload.last_restore));
     renderRestoreWhy(payload.last_restore);
@@ -1727,6 +1763,8 @@
       : pending ? labels.pending
       : request ? request.exit_code === 0 ? labels.finished : labels.failed : '';
     setText('[data-offload-prepare-status]', message);
+    const line = root.querySelector('[data-offload-prepare-status]');
+    if (line && !preparation.busy) drawRefusal(line, preparation.error);
   }
 
   function refreshPreparation() {
@@ -1747,9 +1785,9 @@
         if (!workspaceCurrent()) return;
         preparation.request = value;
         preparation.loaded = true;
-        preparation.error = false;
-      } catch (_) {
-        if (workspaceCurrent()) preparation.error = true;
+        preparation.error = null;
+      } catch (error) {
+        if (workspaceCurrent()) preparation.error = error;
       } finally {
         preparationRead = null;
         preparation.busy = false;
@@ -1765,7 +1803,7 @@
     // Retain this identity before dispatch. An uncertain reply only offers a
     // read of this receipt; it never automatically sends another mutation.
     if (typeof window.crypto?.getRandomValues !== 'function') {
-      preparation.error = true;
+      preparation.error = new Error('secure random values unavailable');
       renderPreparation();
       return;
     }
@@ -1778,8 +1816,8 @@
       const value = preparationRequest(await postJson(preparationPath, { request_id: id }));
       if (value.request_id !== id) throw new Error('preparation identity changed');
       if (workspaceCurrent()) preparation.request = value;
-    } catch (_) {
-      if (workspaceCurrent()) preparation.error = true;
+    } catch (error) {
+      if (workspaceCurrent()) preparation.error = error;
     } finally {
       preparation.busy = false;
       if (workspaceCurrent()) renderPreparation();
@@ -2424,7 +2462,7 @@
       } else if (window.console && window.console.error) {
         window.console.error(error);
       }
-      renderOffloadUnavailable();
+      renderOffloadUnavailable(error);
       return false;
     }
     const next = Object.assign({}, payload || {});
@@ -2484,11 +2522,11 @@
   // What is drawn stays through a read that got no answer.
   function offloadMissed(error) {
     if (offloadState.status === 'ready' && window.readOutcome(error) === 'transient') offloadOwed = true;
-    else renderOffloadUnavailable();
+    else renderOffloadUnavailable(error);
   }
 
-  function renderOffloadUnavailable() {
-    offloadState = { status: 'unavailable', payload: null };
+  function renderOffloadUnavailable(error) {
+    offloadState = { status: 'unavailable', payload: null, error };
     renderOffload();
   }
 
@@ -3194,6 +3232,12 @@
     });
   }
 
+  function showOffload(selector, err, done) {
+    showMessage(selector, err === null ? done : offloadActionError(err));
+    const line = root.querySelector(selector);
+    if (line) drawRefusal(line, err);
+  }
+
   // Where each control's errors are said.
   function tellAction(button, action, err, limits) {
     if (err?.dropped) return;
@@ -3202,9 +3246,9 @@
     } else if (action.startsWith('teardown-')) {
       showError('[data-teardown-status]', err);
     } else if (action === 'offload-restore-day' || action === 'switch-restore-first') {
-      showMessage('[data-offload-restore-status]', err === null ? '' : offloadActionError(err));
+      showOffload('[data-offload-restore-status]', err, '');
     } else if (action.startsWith('offload-')) {
-      showMessage('[data-offload-config-status]', err === null ? limits.held() && offloadMessages.saved : offloadActionError(err));
+      showOffload('[data-offload-config-status]', err, limits.held() && offloadMessages.saved);
     } else if (['enable-backup', 'existing-confirm'].includes(action)) {
       destinationMessage(errorText(err), 'refused', err);
     } else {

@@ -624,3 +624,54 @@ fn a_file_that_reads_back_changed_is_never_recorded_or_offered() {
         b"four"
     );
 }
+
+#[test]
+fn a_run_that_stopped_keeps_what_was_said_for_the_owner() {
+    use crate::run_record::{RunEnd, RunRecord, held_plan};
+    let last = |fail: Option<&str>| {
+        let fixture = CurrentFixture::new(SegmentLayout::Direct);
+        fixture.save(&[]);
+        fs::write(&fixture.ledger, b"").unwrap();
+        budget(&fixture, json!(16));
+        let archive = Archive::new();
+        match fail {
+            Some(command) => archive.restic.fail(command).unwrap(),
+            None => archive.restic.change_what_is_read_back().unwrap(),
+        }
+        let (plan, _outside) = archive.plan(prepare_owned(&fixture.root, CURRENT_NOW), at());
+        let OwnedOffloadPlanFinish::Held(held) = plan.finish() else {
+            panic!("a refused run settled")
+        };
+        let mut record = RunRecord::default();
+        record.held(&held);
+        let journal = fixture.root.canonical_path();
+        let failures = record.write(journal, || CURRENT_NOW, held_plan(&held));
+        assert!(failures.is_empty(), "{failures:?}");
+        let last =
+            solstone_core_backup::get_backup_config(journal).unwrap()["last_offload"].clone();
+        // The next run that ends well leaves nothing of it.
+        let ok = RunEnd::Done {
+            reason: None,
+            ran_out: false,
+        };
+        RunRecord::default().write(journal, || CURRENT_NOW, ok);
+        let after =
+            solstone_core_backup::get_backup_config(journal).unwrap()["last_offload"].clone();
+        assert!(after.get("error_text").is_none(), "{after}");
+        (last["reason"].clone(), last["error_text"].clone())
+    };
+    let said = json!("scripted failure");
+    assert_eq!(
+        last(Some("backup")),
+        (json!("archive_failed"), said.clone())
+    );
+    assert_eq!(
+        last(Some("ls")),
+        (json!("confirm_tool_failed"), said.clone())
+    );
+    assert_eq!(last(Some("dump")), (json!("confirm_tool_failed"), said));
+    // Here the tool did as it was told, and what it brought back is wrong.
+    let (reason, said) = last(None);
+    assert_eq!(reason, "confirm_failed");
+    assert!(said.as_str().is_some_and(|said| !said.is_empty()), "{said}");
+}

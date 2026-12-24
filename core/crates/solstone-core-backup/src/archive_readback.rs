@@ -536,6 +536,26 @@ impl From<CompletedChild> for QueryCompletion {
     }
 }
 
+/// What the tool wrote to stderr, without any key it was run with. `None` when it
+/// said nothing, or when a key can't be told from the rest.
+#[cfg(any(unix, windows))]
+fn said_with(
+    environment: &std::collections::BTreeMap<std::ffi::OsString, std::ffi::OsString>,
+    stderr: &[u8],
+) -> Option<String> {
+    let mut address = None;
+    let mut secrets = Vec::new();
+    for (name, value) in environment {
+        let (name, value) = (name.to_str()?, value.to_str()?);
+        if name == "RESTIC_REPOSITORY" {
+            address = Some(value);
+        } else if !crate::public_setting(name, value) {
+            secrets.push(value.to_owned());
+        }
+    }
+    crate::tool_message(&String::from_utf8_lossy(stderr), &secrets, address?)
+}
+
 #[derive(Default)]
 struct DirectExecution {
     predecessor: Option<ArchivePredecessorCustody>,
@@ -731,6 +751,11 @@ impl OwnedDirectReadHold {
         self.operation.owned_clock()
     }
 
+    /// What the backup tool said when its last command here failed, without any key.
+    pub fn last_words(&self) -> Option<&str> {
+        self._execution.said.as_deref()
+    }
+
     /// End a refused read once every child it launched was reaped and the
     /// pinned tool is unchanged. The caller must already have removed every
     /// stage it created. This releases the activity, never the carrier.
@@ -871,6 +896,9 @@ impl OwnedHeldDirectRead {
     pub fn reason(&self) -> ReadbackError {
         self.reason
     }
+    pub fn last_words(&self) -> Option<&str> {
+        self.read.last_words()
+    }
     pub fn carrier(&self) -> &Arc<RootActivityCarrier> {
         self.read.carrier()
     }
@@ -916,6 +944,12 @@ pub struct OwnedReadbackAdmissionError {
 impl OwnedReadbackAdmissionError {
     pub fn reason(&self) -> ReadbackError {
         self.reason
+    }
+    pub fn last_words(&self) -> Option<&str> {
+        match &self.owned {
+            ClosedAdmissionOwner::Input(_) => None,
+            ClosedAdmissionOwner::Admitted(read) => read.last_words(),
+        }
     }
     pub fn carrier(&self) -> &Arc<RootActivityCarrier> {
         match &self.owned {
@@ -2141,21 +2175,7 @@ impl ReadOperation {
 
     #[cfg(any(windows, all(unix, not(target_os = "ios"))))]
     fn keep_words(&self, stderr: &[u8]) {
-        let repository = std::ffi::OsStr::new("RESTIC_REPOSITORY");
-        // Everything else in this environment is a key.
-        let secrets: Option<Vec<String>> = self
-            .env
-            .iter()
-            .filter(|(name, _)| name.as_os_str() != repository)
-            .map(|(_, value)| value.to_str().map(str::to_owned))
-            .collect();
-        let address = self
-            .env
-            .get(repository)
-            .and_then(|address| address.to_str());
-        self.execution.borrow_mut().said = secrets.zip(address).and_then(|(secrets, address)| {
-            crate::tool_message(&String::from_utf8_lossy(stderr), &secrets, address)
-        });
+        self.execution.borrow_mut().said = said_with(&self.env, stderr);
     }
 
     fn read_exact_inner(

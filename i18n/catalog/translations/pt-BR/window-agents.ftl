@@ -1720,82 +1720,6 @@ journal.window.backup.age.backup.failed.week = { $quantity ->
        *[other] a tentativa de backup falhou há { $count } semanas
     }
 
-journal.window.backup.age.check.failed.clock = a verificação por amostra falhou · { $recorded_at }
-
-journal.window.backup.age.check.failed.day = { $quantity ->
-        [one] a verificação por amostra falhou há { $count } dia
-        [many] a verificação por amostra falhou há { $count } de dias
-       *[other] a verificação por amostra falhou há { $count } dias
-    }
-
-journal.window.backup.age.check.failed.hour = { $quantity ->
-        [one] a verificação por amostra falhou há { $count } hora
-        [many] a verificação por amostra falhou há { $count } de horas
-       *[other] a verificação por amostra falhou há { $count } horas
-    }
-
-journal.window.backup.age.check.failed.minute = { $quantity ->
-        [one] a verificação por amostra falhou há { $count } minuto
-        [many] a verificação por amostra falhou há { $count } de minutos
-       *[other] a verificação por amostra falhou há { $count } minutos
-    }
-
-journal.window.backup.age.check.failed.month = { $quantity ->
-        [one] a verificação por amostra falhou há { $count } mês
-        [many] a verificação por amostra falhou há { $count } de meses
-       *[other] a verificação por amostra falhou há { $count } meses
-    }
-
-journal.window.backup.age.check.failed.second = { $quantity ->
-        [one] a verificação por amostra falhou há { $count } segundo
-        [many] a verificação por amostra falhou há { $count } de segundos
-       *[other] a verificação por amostra falhou há { $count } segundos
-    }
-
-journal.window.backup.age.check.failed.week = { $quantity ->
-        [one] a verificação por amostra falhou há { $count } semana
-        [many] a verificação por amostra falhou há { $count } de semanas
-       *[other] a verificação por amostra falhou há { $count } semanas
-    }
-
-journal.window.backup.age.check.skipped.clock = não foi possível executar a verificação por amostra · { $recorded_at }
-
-journal.window.backup.age.check.skipped.day = { $quantity ->
-        [one] não foi possível executar a verificação por amostra há { $count } dia
-        [many] não foi possível executar a verificação por amostra há { $count } de dias
-       *[other] não foi possível executar a verificação por amostra há { $count } dias
-    }
-
-journal.window.backup.age.check.skipped.hour = { $quantity ->
-        [one] não foi possível executar a verificação por amostra há { $count } hora
-        [many] não foi possível executar a verificação por amostra há { $count } de horas
-       *[other] não foi possível executar a verificação por amostra há { $count } horas
-    }
-
-journal.window.backup.age.check.skipped.minute = { $quantity ->
-        [one] não foi possível executar a verificação por amostra há { $count } minuto
-        [many] não foi possível executar a verificação por amostra há { $count } de minutos
-       *[other] não foi possível executar a verificação por amostra há { $count } minutos
-    }
-
-journal.window.backup.age.check.skipped.month = { $quantity ->
-        [one] não foi possível executar a verificação por amostra há { $count } mês
-        [many] não foi possível executar a verificação por amostra há { $count } de meses
-       *[other] não foi possível executar a verificação por amostra há { $count } meses
-    }
-
-journal.window.backup.age.check.skipped.second = { $quantity ->
-        [one] não foi possível executar a verificação por amostra há { $count } segundo
-        [many] não foi possível executar a verificação por amostra há { $count } de segundos
-       *[other] não foi possível executar a verificação por amostra há { $count } segundos
-    }
-
-journal.window.backup.age.check.skipped.week = { $quantity ->
-        [one] não foi possível executar a verificação por amostra há { $count } semana
-        [many] não foi possível executar a verificação por amostra há { $count } de semanas
-       *[other] não foi possível executar a verificação por amostra há { $count } semanas
-    }
-
 journal.window.backup.age.elapsed.clock = { $recorded_at }
 
 journal.window.backup.age.elapsed.day = { $quantity ->
@@ -2162,8 +2086,6 @@ journal.window.backup.copy.offload.labels.device.free = espaço livre
 
 journal.window.backup.copy.offload.labels.device.total = espaço total
 
-journal.window.backup.copy.offload.labels.eligible = pronto para sair do computador do seu diário
-
 journal.window.backup.copy.offload.labels.floor.gb = piso de espaço livre
 
 journal.window.backup.copy.offload.labels.floor.short = piso
@@ -2177,10 +2099,6 @@ journal.window.backup.copy.offload.labels.last.offload = última liberação de 
 journal.window.backup.copy.offload.labels.last.restore = última restauração
 
 journal.window.backup.copy.offload.labels.last.verify = última verificação por amostra
-
-journal.window.backup.copy.offload.labels.projected = no computador do seu diário após a remoção
-
-journal.window.backup.copy.offload.labels.proposed = proposto para sair do computador do seu diário
 
 journal.window.backup.copy.offload.labels.raw.media = mídia original no computador do seu diário
 

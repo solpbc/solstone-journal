@@ -98,7 +98,7 @@ pub use state::{
 };
 pub use step::{Scheduled, Step, WayOut, way_out, way_out_after_try};
 pub use teardown_recovery::{TEARDOWN_RECOVERY_VERSION, teardown_recovery_path};
-pub use tool_message::{shortened, tool_message};
+pub use tool_message::{public_setting, shortened, tool_message};
 
 pub(crate) const OFFLOAD_STATUSES: [&str; 4] = ["ok", "skipped", "stalled", "error"];
 pub(crate) const VERIFICATION_STATUSES: [&str; 3] = ["ok", "skipped", "error"];

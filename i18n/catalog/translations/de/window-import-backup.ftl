@@ -30,70 +30,6 @@ journal.window.backup.age.backup.failed.week = { $quantity ->
        *[other] Sicherungsversuch ist vor { $count } Wochen nicht gelungen
     }
 
-journal.window.backup.age.check.failed.clock = Stichprobe ist nicht gelungen · { $recorded_at }
-
-journal.window.backup.age.check.failed.day = { $quantity ->
-        [one] Stichprobe ist vor { $count } Tag nicht gelungen
-       *[other] Stichprobe ist vor { $count } Tagen nicht gelungen
-    }
-
-journal.window.backup.age.check.failed.hour = { $quantity ->
-        [one] Stichprobe ist vor { $count } Stunde nicht gelungen
-       *[other] Stichprobe ist vor { $count } Stunden nicht gelungen
-    }
-
-journal.window.backup.age.check.failed.minute = { $quantity ->
-        [one] Stichprobe ist vor { $count } Minute nicht gelungen
-       *[other] Stichprobe ist vor { $count } Minuten nicht gelungen
-    }
-
-journal.window.backup.age.check.failed.month = { $quantity ->
-        [one] Stichprobe ist vor { $count } Monat nicht gelungen
-       *[other] Stichprobe ist vor { $count } Monaten nicht gelungen
-    }
-
-journal.window.backup.age.check.failed.second = { $quantity ->
-        [one] Stichprobe ist vor { $count } Sekunde nicht gelungen
-       *[other] Stichprobe ist vor { $count } Sekunden nicht gelungen
-    }
-
-journal.window.backup.age.check.failed.week = { $quantity ->
-        [one] Stichprobe ist vor { $count } Woche nicht gelungen
-       *[other] Stichprobe ist vor { $count } Wochen nicht gelungen
-    }
-
-journal.window.backup.age.check.skipped.clock = Stichprobe ließ sich nicht ausführen · { $recorded_at }
-
-journal.window.backup.age.check.skipped.day = { $quantity ->
-        [one] Stichprobe ließ sich vor { $count } Tag nicht ausführen
-       *[other] Stichprobe ließ sich vor { $count } Tagen nicht ausführen
-    }
-
-journal.window.backup.age.check.skipped.hour = { $quantity ->
-        [one] Stichprobe ließ sich vor { $count } Stunde nicht ausführen
-       *[other] Stichprobe ließ sich vor { $count } Stunden nicht ausführen
-    }
-
-journal.window.backup.age.check.skipped.minute = { $quantity ->
-        [one] Stichprobe ließ sich vor { $count } Minute nicht ausführen
-       *[other] Stichprobe ließ sich vor { $count } Minuten nicht ausführen
-    }
-
-journal.window.backup.age.check.skipped.month = { $quantity ->
-        [one] Stichprobe ließ sich vor { $count } Monat nicht ausführen
-       *[other] Stichprobe ließ sich vor { $count } Monaten nicht ausführen
-    }
-
-journal.window.backup.age.check.skipped.second = { $quantity ->
-        [one] Stichprobe ließ sich vor { $count } Sekunde nicht ausführen
-       *[other] Stichprobe ließ sich vor { $count } Sekunden nicht ausführen
-    }
-
-journal.window.backup.age.check.skipped.week = { $quantity ->
-        [one] Stichprobe ließ sich vor { $count } Woche nicht ausführen
-       *[other] Stichprobe ließ sich vor { $count } Wochen nicht ausführen
-    }
-
 journal.window.backup.age.elapsed.clock = { $recorded_at }
 
 journal.window.backup.age.elapsed.day = { $quantity ->
@@ -452,8 +388,6 @@ journal.window.backup.copy.offload.labels.device.free = freier Speicherplatz
 
 journal.window.backup.copy.offload.labels.device.total = gesamter Speicherplatz
 
-journal.window.backup.copy.offload.labels.eligible = bereit, den Computer deines Journals zu verlassen
-
 journal.window.backup.copy.offload.labels.floor.gb = Untergrenze für freien Speicherplatz
 
 journal.window.backup.copy.offload.labels.floor.short = Untergrenze
@@ -467,10 +401,6 @@ journal.window.backup.copy.offload.labels.last.offload = letzte Auslagerung
 journal.window.backup.copy.offload.labels.last.restore = letzte Wiederherstellung
 
 journal.window.backup.copy.offload.labels.last.verify = letzte Stichprobe
-
-journal.window.backup.copy.offload.labels.projected = auf dem Computer deines Journals nach dem Entfernen
-
-journal.window.backup.copy.offload.labels.proposed = zum Entfernen vom Computer deines Journals vorgeschlagen
 
 journal.window.backup.copy.offload.labels.raw.media = Originalmedien auf dem Computer deines Journals
 

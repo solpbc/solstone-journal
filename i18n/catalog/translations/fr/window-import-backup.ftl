@@ -36,82 +36,6 @@ journal.window.backup.age.backup.failed.week = { $quantity ->
     *[other] échec de la tentative de sauvegarde il y a { $count } semaines
     }
 
-journal.window.backup.age.check.failed.clock = échec de la vérification par échantillonnage · { $recorded_at }
-
-journal.window.backup.age.check.failed.day = { $quantity ->
-    [one] échec de la vérification par échantillonnage il y a { $count } jour
-    [many] échec de la vérification par échantillonnage il y a { $count } de jours
-    *[other] échec de la vérification par échantillonnage il y a { $count } jours
-    }
-
-journal.window.backup.age.check.failed.hour = { $quantity ->
-    [one] échec de la vérification par échantillonnage il y a { $count } heure
-    [many] échec de la vérification par échantillonnage il y a { $count } d’heures
-    *[other] échec de la vérification par échantillonnage il y a { $count } heures
-    }
-
-journal.window.backup.age.check.failed.minute = { $quantity ->
-    [one] échec de la vérification par échantillonnage il y a { $count } minute
-    [many] échec de la vérification par échantillonnage il y a { $count } de minutes
-    *[other] échec de la vérification par échantillonnage il y a { $count } minutes
-    }
-
-journal.window.backup.age.check.failed.month = { $quantity ->
-    [one] échec de la vérification par échantillonnage il y a { $count } mois
-    [many] échec de la vérification par échantillonnage il y a { $count } de mois
-    *[other] échec de la vérification par échantillonnage il y a { $count } mois
-    }
-
-journal.window.backup.age.check.failed.second = { $quantity ->
-    [one] échec de la vérification par échantillonnage il y a { $count } seconde
-    [many] échec de la vérification par échantillonnage il y a { $count } de secondes
-    *[other] échec de la vérification par échantillonnage il y a { $count } secondes
-    }
-
-journal.window.backup.age.check.failed.week = { $quantity ->
-    [one] échec de la vérification par échantillonnage il y a { $count } semaine
-    [many] échec de la vérification par échantillonnage il y a { $count } de semaines
-    *[other] échec de la vérification par échantillonnage il y a { $count } semaines
-    }
-
-journal.window.backup.age.check.skipped.clock = vérification par échantillonnage impossible · { $recorded_at }
-
-journal.window.backup.age.check.skipped.day = { $quantity ->
-    [one] vérification par échantillonnage impossible il y a { $count } jour
-    [many] vérification par échantillonnage impossible il y a { $count } de jours
-    *[other] vérification par échantillonnage impossible il y a { $count } jours
-    }
-
-journal.window.backup.age.check.skipped.hour = { $quantity ->
-    [one] vérification par échantillonnage impossible il y a { $count } heure
-    [many] vérification par échantillonnage impossible il y a { $count } d’heures
-    *[other] vérification par échantillonnage impossible il y a { $count } heures
-    }
-
-journal.window.backup.age.check.skipped.minute = { $quantity ->
-    [one] vérification par échantillonnage impossible il y a { $count } minute
-    [many] vérification par échantillonnage impossible il y a { $count } de minutes
-    *[other] vérification par échantillonnage impossible il y a { $count } minutes
-    }
-
-journal.window.backup.age.check.skipped.month = { $quantity ->
-    [one] vérification par échantillonnage impossible il y a { $count } mois
-    [many] vérification par échantillonnage impossible il y a { $count } de mois
-    *[other] vérification par échantillonnage impossible il y a { $count } mois
-    }
-
-journal.window.backup.age.check.skipped.second = { $quantity ->
-    [one] vérification par échantillonnage impossible il y a { $count } seconde
-    [many] vérification par échantillonnage impossible il y a { $count } de secondes
-    *[other] vérification par échantillonnage impossible il y a { $count } secondes
-    }
-
-journal.window.backup.age.check.skipped.week = { $quantity ->
-    [one] vérification par échantillonnage impossible il y a { $count } semaine
-    [many] vérification par échantillonnage impossible il y a { $count } de semaines
-    *[other] vérification par échantillonnage impossible il y a { $count } semaines
-    }
-
 journal.window.backup.age.elapsed.clock = { $recorded_at }
 
 journal.window.backup.age.elapsed.day = { $quantity ->
@@ -478,8 +402,6 @@ journal.window.backup.copy.offload.labels.device.free = espace libre
 
 journal.window.backup.copy.offload.labels.device.total = espace total
 
-journal.window.backup.copy.offload.labels.eligible = prêt à quitter l’ordinateur de ton journal
-
 journal.window.backup.copy.offload.labels.floor.gb = espace libre minimal
 
 journal.window.backup.copy.offload.labels.floor.short = minimum
@@ -493,10 +415,6 @@ journal.window.backup.copy.offload.labels.last.offload = dernière libération d
 journal.window.backup.copy.offload.labels.last.restore = dernière restauration
 
 journal.window.backup.copy.offload.labels.last.verify = dernière vérification ponctuelle
-
-journal.window.backup.copy.offload.labels.projected = sur l’ordinateur de ton journal après le retrait
-
-journal.window.backup.copy.offload.labels.proposed = retrait proposé sur l’ordinateur de ton journal
 
 journal.window.backup.copy.offload.labels.raw.media = médias d’origine sur l’ordinateur de ton journal
 

@@ -24,58 +24,6 @@ journal.window.backup.age.backup.failed.week = { $quantity ->
        *[other] พยายามสำรองข้อมูลไม่สำเร็จเมื่อ { $count } สัปดาห์ที่แล้ว
     }
 
-journal.window.backup.age.check.failed.clock = สุ่มตรวจไม่สำเร็จ · { $recorded_at }
-
-journal.window.backup.age.check.failed.day = { $quantity ->
-       *[other] สุ่มตรวจไม่สำเร็จเมื่อ { $count } วันที่แล้ว
-    }
-
-journal.window.backup.age.check.failed.hour = { $quantity ->
-       *[other] สุ่มตรวจไม่สำเร็จเมื่อ { $count } ชั่วโมงที่แล้ว
-    }
-
-journal.window.backup.age.check.failed.minute = { $quantity ->
-       *[other] สุ่มตรวจไม่สำเร็จเมื่อ { $count } นาทีที่แล้ว
-    }
-
-journal.window.backup.age.check.failed.month = { $quantity ->
-       *[other] สุ่มตรวจไม่สำเร็จเมื่อ { $count } เดือนที่แล้ว
-    }
-
-journal.window.backup.age.check.failed.second = { $quantity ->
-       *[other] สุ่มตรวจไม่สำเร็จเมื่อ { $count } วินาทีที่แล้ว
-    }
-
-journal.window.backup.age.check.failed.week = { $quantity ->
-       *[other] สุ่มตรวจไม่สำเร็จเมื่อ { $count } สัปดาห์ที่แล้ว
-    }
-
-journal.window.backup.age.check.skipped.clock = สุ่มตรวจไม่ได้ · { $recorded_at }
-
-journal.window.backup.age.check.skipped.day = { $quantity ->
-       *[other] สุ่มตรวจไม่ได้เมื่อ { $count } วันที่แล้ว
-    }
-
-journal.window.backup.age.check.skipped.hour = { $quantity ->
-       *[other] สุ่มตรวจไม่ได้เมื่อ { $count } ชั่วโมงที่แล้ว
-    }
-
-journal.window.backup.age.check.skipped.minute = { $quantity ->
-       *[other] สุ่มตรวจไม่ได้เมื่อ { $count } นาทีที่แล้ว
-    }
-
-journal.window.backup.age.check.skipped.month = { $quantity ->
-       *[other] สุ่มตรวจไม่ได้เมื่อ { $count } เดือนที่แล้ว
-    }
-
-journal.window.backup.age.check.skipped.second = { $quantity ->
-       *[other] สุ่มตรวจไม่ได้เมื่อ { $count } วินาทีที่แล้ว
-    }
-
-journal.window.backup.age.check.skipped.week = { $quantity ->
-       *[other] สุ่มตรวจไม่ได้เมื่อ { $count } สัปดาห์ที่แล้ว
-    }
-
 journal.window.backup.age.elapsed.clock = { $recorded_at }
 
 journal.window.backup.age.elapsed.day = { $quantity ->
@@ -424,8 +372,6 @@ journal.window.backup.copy.offload.labels.device.free = พื้นที่ว
 
 journal.window.backup.copy.offload.labels.device.total = พื้นที่ทั้งหมด
 
-journal.window.backup.copy.offload.labels.eligible = พร้อมย้ายออกจากคอมพิวเตอร์ของ journal คุณ
-
 journal.window.backup.copy.offload.labels.floor.gb = พื้นที่ว่างขั้นต่ำ
 
 journal.window.backup.copy.offload.labels.floor.short = ขั้นต่ำ
@@ -439,10 +385,6 @@ journal.window.backup.copy.offload.labels.last.offload = ย้ายออก�
 journal.window.backup.copy.offload.labels.last.restore = กู้คืนครั้งล่าสุด
 
 journal.window.backup.copy.offload.labels.last.verify = สุ่มตรวจล่าสุด
-
-journal.window.backup.copy.offload.labels.projected = บนคอมพิวเตอร์ของ journal คุณหลังนำออก
-
-journal.window.backup.copy.offload.labels.proposed = เสนอให้นำออกจากคอมพิวเตอร์ของ journal คุณ
 
 journal.window.backup.copy.offload.labels.raw.media = สื่อต้นฉบับบนคอมพิวเตอร์ของ journal คุณ
 

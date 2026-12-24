@@ -884,7 +884,8 @@ pub struct EarlierOffload {
 }
 
 /// Record how an offload run ended. `earlier` keeps a run that listed nothing
-/// from saying that none ever did. Nothing is written once backup is off.
+/// from saying that none ever did. `error_text` is what stopped a run that did.
+/// Nothing is written once backup is off.
 #[allow(clippy::too_many_arguments)]
 pub fn record_offload_result(
     journal: &Path,
@@ -895,6 +896,7 @@ pub fn record_offload_result(
     bytes_marked: Value,
     ran_out_of_markable_media: Value,
     earlier: Option<EarlierOffload>,
+    error_text: Option<&str>,
 ) -> Result<(), BackupError> {
     if !OFFLOAD_STATUSES.contains(&status) {
         return Err(BackupError::InvalidOffloadStatus);
@@ -920,23 +922,23 @@ pub fn record_offload_result(
                 time => time,
             }
         };
-        set_value(
-            backup,
-            "last_offload",
-            Value::Object(Map::from_iter([
-                ("time".into(), time),
-                ("status".into(), Value::String(status.into())),
-                ("reason".into(), reason),
-                ("last_ok_time".into(), last_ok),
-                ("last_marked_time".into(), last_marked),
-                ("files_marked".into(), files_marked),
-                ("bytes_marked".into(), bytes_marked),
-                (
-                    "ran_out_of_markable_media".into(),
-                    ran_out_of_markable_media,
-                ),
-            ])),
-        )
+        let mut result = Map::from_iter([
+            ("time".into(), time),
+            ("status".into(), Value::String(status.into())),
+            ("reason".into(), reason),
+            ("last_ok_time".into(), last_ok),
+            ("last_marked_time".into(), last_marked),
+            ("files_marked".into(), files_marked),
+            ("bytes_marked".into(), bytes_marked),
+            (
+                "ran_out_of_markable_media".into(),
+                ran_out_of_markable_media,
+            ),
+        ]);
+        if let Some(said) = error_text.filter(|_| status != "ok") {
+            result.insert(ERROR_TEXT.into(), said.into());
+        }
+        set_value(backup, "last_offload", Value::Object(result))
     })
 }
 
@@ -1601,6 +1603,7 @@ mod tests {
                 json!(2),
                 json!(false),
                 None,
+                None,
             )
         });
     }
@@ -1771,6 +1774,7 @@ mod tests {
             json!(-1),
             json!("not-bool"),
             None,
+            None,
         )
         .unwrap();
         let config = get_backup_config(journal.path()).unwrap();
@@ -1790,6 +1794,7 @@ mod tests {
             json!(0),
             json!(false),
             None,
+            None,
         )
         .unwrap();
         assert_eq!(
@@ -1805,6 +1810,7 @@ mod tests {
             json!(0),
             json!(false),
             None,
+            None,
         )
         .unwrap();
         record_offload_result(
@@ -1816,8 +1822,11 @@ mod tests {
             json!(0),
             json!(false),
             None,
+            Some("said by the tool"),
         )
         .unwrap();
+        let last = || get_backup_config(journal.path()).unwrap()["last_offload"].clone();
+        assert_eq!(last()[ERROR_TEXT], "said by the tool");
         assert_eq!(
             get_backup_config(journal.path()).unwrap()["last_offload"]["last_ok_time"],
             7

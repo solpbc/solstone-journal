@@ -834,19 +834,7 @@ pub fn child_env(
         for (key, value) in backend_env {
             if let Some(value) = value {
                 env.insert(key.into(), value.into());
-                // These exact hosted transport constants are public settings. Treating
-                // them as secrets rejects paths containing "s3" and corrupts JSON booleans.
-                // Unknown keys and unexpected values remain protected by default.
-                let public_setting = matches!(
-                    (key.as_str(), value.as_str()),
-                    ("RCLONE_CONFIG_SPB_TYPE", "s3")
-                        | ("RCLONE_CONFIG_SPB_PROVIDER", "Cloudflare")
-                        | ("RCLONE_CONFIG_SPB_ENV_AUTH", "false")
-                        | ("RCLONE_CONFIG_SPB_REGION", "auto")
-                        | ("RCLONE_CONFIG_SPB_NO_CHECK_BUCKET", "true")
-                        | ("TZ", "UTC")
-                );
-                if !value.is_empty() && !public_setting {
+                if !value.is_empty() && !solstone_core_backup::public_setting(key, value) {
                     secrets.push(value.clone());
                 }
             }

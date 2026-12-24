@@ -1,0 +1,16 @@
+{
+  "description": "Shown when turning off and deleting a backup ended in a way the journal couldn't record. Turning off stays held until the journal restarts.",
+  "context": "Shown when turning off and deleting a backup ended in a way the journal couldn't record. Turning off stays held until the journal restarts.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "9fdb109eb0d0d59d35d536531d867acabeb4ef7d0a10a4c917bac5b7e253c361",
+  "max_length": 294,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

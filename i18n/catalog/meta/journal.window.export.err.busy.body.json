@@ -1,0 +1,16 @@
+{
+  "description": "Card on the export view when a copy can't be prepared because another one is being prepared or downloaded.",
+  "context": "Card on the export view when a copy can't be prepared because another one is being prepared or downloaded.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "5ba1eb79fe27089b39e3c3a5639d1b4627bb15d52c9b78aff4fc9e1ae3b0386a",
+  "max_length": 129,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

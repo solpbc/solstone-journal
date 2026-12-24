@@ -13,9 +13,9 @@ use solstone_core_retention::marks::MarkId;
 use super::*;
 use crate::restore::RestoreResult;
 use crate::restore::owned::restore_owned_all;
-use crate::run::OFFLOAD_STALL_CONFIRM_TOOL_FAILED;
 use crate::run::tests::scripted::Archive;
 use crate::run::tests::{CURRENT_NOW, CURRENT_REPO, CurrentFixture, TestClock};
+use crate::run::{OFFLOAD_STALL_CONFIRM_FAILED, OFFLOAD_STALL_CONFIRM_TOOL_FAILED};
 
 /// Each file, and what is in it.
 const FILES: [(&str, &[u8]); 2] = [("first.webm", b"one"), ("second.webm", b"four")];
@@ -152,21 +152,17 @@ const UPLOADS: [&str; 5] = ["cat", "cat", "backup", "cat", "cat"];
 const FINDS_A_FILE: [&str; 2] = ["cat", "ls"];
 const READS_A_FILE_BACK: [&str; 4] = ["cat", "ls", "dump", "cat"];
 
-/// The page has words for a lock and for no other refusal here, so a lock is
-/// the only one whose reason is told apart.
+/// The page says whether it was adding to the backup or reading it, and a lock
+/// is the only refusal of either that it tells apart.
 #[test]
 fn a_lock_met_anywhere_in_a_run_is_what_it_is_recorded_as() {
     let good = Offloading::new();
     assert_eq!(good.run().phase(), CliRunPhase::Finished);
     assert_eq!(good.offered().len(), 1);
-    let before_reading_back = [
+    let commands = [
         &OPENS[..],
         &UPLOADS[..],
         &FINDS_A_FILE.repeat(FILES.len())[..],
-    ]
-    .concat();
-    let commands = [
-        &before_reading_back[..],
         &READS_A_FILE_BACK.repeat(FILES.len())[..],
     ]
     .concat();
@@ -177,10 +173,10 @@ fn a_lock_met_anywhere_in_a_run_is_what_it_is_recorded_as() {
             .iter()
             .filter(|earlier| **earlier == command)
             .count();
-        let unnamed = if index < before_reading_back.len() {
-            OFFLOAD_STALL_CONFIRM_TOOL_FAILED
+        let unnamed = if (OPENS.len()..OPENS.len() + UPLOADS.len()).contains(&index) {
+            OFFLOAD_STALL_ARCHIVE_FAILED
         } else {
-            OFFLOAD_STALL_UNEXPECTED_ERROR
+            OFFLOAD_STALL_CONFIRM_TOOL_FAILED
         };
         let mut said = Vec::new();
         for (code, reason) in [
@@ -211,6 +207,26 @@ fn a_lock_met_anywhere_in_a_run_is_what_it_is_recorded_as() {
     }
 }
 
+/// The storage was away before anything was moved, and the owner can open what
+/// restic said about it.
+#[test]
+fn a_run_that_could_not_open_the_backup_keeps_what_was_said() {
+    let offloading = Offloading::new();
+    let away = "echo 'dial tcp: connect: no route to host' >&2; exit 1";
+    offloading.archive.restic.during("cat", 1, away).unwrap();
+    let run = offloading.run();
+    let mut record = RunRecord::default();
+    run.listed(&mut record);
+    let journal = offloading.fixture.root.canonical_path();
+    let failures = record.write(journal, || CURRENT_NOW, run.end(&record));
+    assert!(failures.is_empty(), "{failures:?}");
+    let last = solstone_core_backup::get_backup_config(journal).unwrap()["last_offload"].clone();
+    assert_eq!(last["reason"], OFFLOAD_STALL_CONFIRM_TOOL_FAILED);
+    let said = last["error_text"].as_str().unwrap();
+    assert!(said.contains("no route to host"), "{said}");
+    assert_eq!(offloading.on_disk(), FILES.len());
+}
+
 /// What was read back isn't what was uploaded, so no refusal is behind it.
 #[test]
 fn a_file_that_reads_back_changed_is_not_a_lock() {
@@ -222,7 +238,7 @@ fn a_file_that_reads_back_changed_is_not_a_lock() {
         .unwrap();
     assert_eq!(
         ended(&offloading.run()),
-        RunEnd::Stalled(OFFLOAD_STALL_UNEXPECTED_ERROR)
+        RunEnd::Stalled(OFFLOAD_STALL_CONFIRM_FAILED)
     );
     assert!(offloading.offered().is_empty());
     assert_eq!(offloading.on_disk(), FILES.len());

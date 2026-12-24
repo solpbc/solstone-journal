@@ -360,6 +360,7 @@ fn never_offloaded(tags: &serde_json::Value) -> OwnStorage {
         json!(0),
         json!(false),
         None,
+        None,
     )
     .unwrap();
     let mut settings: serde_json::Value = serde_json::from_slice(&journal.settings()).unwrap();
@@ -881,6 +882,15 @@ fn a_last_look_that_fails_is_not_a_backup_that_is_gone() {
     }
 }
 
+/// Its sentence says only that it stopped, so the error is behind it. Support
+/// gets that, and a folder there would name whose journal it is.
+fn says_where_it_stopped(journal: &OwnStorage, outcome: &OwnedTeardownOutcome) {
+    let cause = crate::teardown::cause(outcome).unwrap();
+    assert!(!cause.code.is_empty());
+    let said = cause.said.unwrap_or_default();
+    assert!(!said.contains(journal.path().to_str().unwrap()), "{said}");
+}
+
 #[test]
 fn a_prune_that_could_not_delete_the_data_is_not_believed() {
     let journal = OwnStorage::new(Storage::holding(2));
@@ -920,6 +930,7 @@ fn a_turn_off_stopped_between_the_delete_and_the_settings_says_it_stopped_partwa
     });
     let outcome = journal.turn_off();
     assert_eq!(held_reason(&outcome), Some("teardown_partial"));
+    says_where_it_stopped(&journal, &outcome);
     assert!(
         solstone_core_backup::get_destination(journal.path())
             .unwrap()
@@ -961,5 +972,6 @@ fn a_turn_off_stopped_after_the_settings_are_cleared_says_it_stopped_partway() {
     );
     assert!(matches!(outcome, OwnedTeardownOutcome::Held(_)));
     assert_eq!(held_reason(&outcome), Some("teardown_partial"));
+    says_where_it_stopped(&journal, &outcome);
     assert_eq!(journal.deletions_recorded(), 0);
 }

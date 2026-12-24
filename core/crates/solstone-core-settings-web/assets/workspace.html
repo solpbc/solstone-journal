@@ -1,5 +1,6 @@
 <!-- first-read: /app/settings/ -> /app/settings/api/state -->
 <!-- view-contract -->
+<link rel="stylesheet" href="/app/backup/static/backup-status.css">
 <style>
 /* Settings app - vertical nav layout */
 .settings-wrap {
@@ -1988,6 +1989,7 @@ button:focus:not(:focus-visible) {
 
 .trash-backups-line { margin: 0; padding: .6em 1em; border-top: 1px solid var(--hairline); color: var(--ink-soft); font-size: .9em; }
 .trash-backups-line[hidden] { display: none; }
+.trash-backups-way-out { margin: 0; padding: 0 1em .4em; font-size: .9em; }
 .trash-backups-line.trash-backups-warn { color: var(--warn-ink); background: var(--warn-wash); box-shadow: inset 3px 0 0 var(--warn); border-radius: 0 0 8px 8px; }
 .trash-backups-link { color: var(--orange-text-aa); font-weight: 600; text-decoration: none; }
 .trash-backups-link:hover { text-decoration: underline; }
@@ -3340,6 +3342,7 @@ label[for="retentionDontRetain"] { min-height: 44px; cursor: pointer; }
 @media (max-width: 480px) { .trash-row, .trash-all { min-height: 44px; } .trash-bar-actions button, .trash-confirm-actions button { min-height: 44px; } .trash-row input, .trash-all input { width: 20px; height: 20px; } }
 </style>
 
+<script src="/app/backup/static/backup-status.js"></script>
 <script src="/app/settings/static/settings.js"></script>
 
 <div id="settings-state-gate" class="settings-state-gate" aria-live="polite"></div>
@@ -4018,6 +4021,7 @@ label[for="retentionDontRetain"] { min-height: 44px; cursor: pointer; }
         <div class="trash-result" id="trashResult" role="status" aria-live="polite" tabindex="-1" hidden></div>
         <div class="log-entries" id="trashList"><div class="log-empty">{{journal.window.settings.visible.text.loading}}</div></div>
         <div class="trash-backups-line" id="trashBackupsLine" role="status" hidden></div>
+        <div class="backup-way-out trash-backups-way-out" id="trashBackupsWayOut" hidden></div>
       </div>
 
       <div class="settings-field trash-setting" id="trashSettingField">
@@ -15833,6 +15837,9 @@ const TRASH_COPY = {
     waitPaused: window.JournalI18n.render('journal.window.settings.consent.trash.copy.waitpaused.backup.is.paused.so.this.happens'),
     backupLink: window.JournalI18n.render('journal.window.settings.consent.trash.copy.backuplink.backup'),
     waitOffline: window.JournalI18n.render('journal.window.settings.consent.trash.copy.waitoffline.your.journal.can.t.reach.your'),
+    waitRefused: window.JournalI18n.render('journal.window.settings.consent.trash.copy.waitrefused.backup.cant.be.used.now'),
+    waitError: window.JournalI18n.render('journal.window.settings.consent.trash.copy.waiterror.couldnt.read.what.it.needs'),
+    partHelp: window.JournalI18n.render('journal.window.settings.consent.trash.copy.part.get.help.with.older.backups'),
     waitBusy: window.JournalI18n.render('journal.window.settings.consent.trash.copy.waitbusy.this.starts.when.the.backup.that'),
     stopped: window.JournalI18n.render('journal.window.settings.consent.trash.copy.stopped.removing.erased.things.from.your.backups'),
     why: window.JournalI18n.render('journal.window.settings.consent.trash.copy.why.why.and.what.you.can.do'),
@@ -16379,6 +16386,38 @@ function renderTrashBackups(backups) {
   // Can't finish is the one state that warns: it stays until it's true no longer.
   line.classList.toggle('trash-backups-warn', Boolean(sentence) && backups.state === 'stays');
   if (sentence) line.append(...sentence);
+  renderTrashBackupsWayOut(line, backups);
+}
+
+// No answer at all, as the backup view names it. Any other code is an answer.
+const BACKUP_UNREACHED = ['timeout', 'unreachable', 'broker_unreachable'];
+
+// Get help and the error itself, under a line that says something went wrong.
+// What waits its turn, and what the storage keeps by its own rules, has none.
+function trashBackupsError(backups) {
+  if (!backups || backups.set_up !== true || backups.available !== true) return null;
+  const { state, reason } = backups;
+  const wrong = state === 'failed' || state === 'stopped'
+    || (state === 'stays' && (reason === 'refused' || reason === 'residue'))
+    || (state === 'waiting' && backups.paused !== true && (reason === 'offline' || reason === 'error'));
+  return wrong ? { code: backups.error_code || reason, message: backups.error_text } : null;
+}
+
+// Drawn again only when the error changes, so an open one stays open.
+function renderTrashBackupsWayOut(line, backups) {
+  const block = document.getElementById('trashBackupsWayOut');
+  const error = line.hidden ? null : trashBackupsError(backups);
+  const drawn = error ? JSON.stringify([backups.state, error.code, error.message]) : '';
+  block.hidden = !error;
+  if (block.__drawn === drawn) return;
+  block.__drawn = drawn;
+  block.replaceChildren();
+  if (!error) return;
+  const heading = line.textContent;
+  block.append(
+    window.BackupStatus.helpAction({ code: error.code, message: error.message || heading }, heading),
+    window.BackupStatus.errorDetails([error]),
+  );
 }
 
 function trashCountMessage(id, name, count) {
@@ -16407,12 +16446,14 @@ function trashBackupsSentence(backups) {
     details.append(removalEl('summary', '', summary), removalEl('p', '', body));
     return details;
   };
+  // Only an owner's own storage has a key they can change.
+  const storageStep = (id) => (backups.operated === true ? '' : window.JournalI18n.render(id) + ' ');
   switch (backups.state) {
     case 'stays': {
       const count = staying || n || 1;
       const reason = backups.reason;
       if (reason === 'refused' || reason === 'residue') {
-        return [text(trashCountMessage('journal.window.settings.trash.backup.refused.count', 'remaining', count) + ' '), why(window.JournalI18n.render('journal.window.settings.trash.backup.storage.refused') + ' ' + trashBackupRetry(backups.next_try))];
+        return [text(trashCountMessage('journal.window.settings.trash.backup.refused.count', 'remaining', count) + ' '), text(storageStep('journal.window.settings.trash.backup.storage.refused') + trashBackupRetry(backups.next_try))];
       }
       if (reason === 'unknown') return [text(trashCountMessage('journal.window.settings.trash.backup.unknown.count', 'remaining', count) + ' '), why(B.own.unknown)];
       // Some backups can still restore it: never "no backup can restore".
@@ -16420,7 +16461,7 @@ function trashBackupsSentence(backups) {
         // `partly` counts only what an older backup still holds; the rest of
         // `staying` is what the storage keeps (`keeps`), said in its own words.
         const partly = Number.isInteger(backups.partly) ? backups.partly : count;
-        const said = [text(trashCountMessage('journal.window.settings.trash.backup.partly.erased.count', 'erased', partly || count) + ' '), why(B.part[reason], B.whyOnly)];
+        const said = [text(trashCountMessage('journal.window.settings.trash.backup.partly.erased.count', 'erased', partly || count) + ' '), why(`${B.part[reason]} ${B.partHelp}`, B.whyOnly)];
         const rest = Number.isInteger(backups.partly) ? count - partly : 0;
         if (rest > 0 && backups.keeps === 'unknown') said.push(text(trashCountMessage('journal.window.settings.trash.backup.unknown.count', 'remaining', rest) + ' '), why(B.own.unknown));
         else if (rest > 0 && B.own[backups.keeps]) said.push(text(trashCountMessage('journal.window.settings.trash.backup.stays.count', 'remaining', rest) + ' '), why(B.own[backups.keeps]));
@@ -16429,8 +16470,11 @@ function trashBackupsSentence(backups) {
       if (B.own[reason]) return [text(trashCountMessage('journal.window.settings.trash.backup.stays.count', 'remaining', count) + ' '), why(B.own[reason])];
       return [text(trashCountMessage('journal.window.settings.trash.backup.unknown.count', 'remaining', count))];
     }
-    case 'failed':
-      return [text(trashCountMessage('journal.window.settings.trash.backup.failed.count', 'erased', n) + ' ' + trashBackupRetry(backups.next_try))];
+    case 'failed': {
+      // Refused here, some backups can still restore it: never "no backup can restore".
+      const refused = backups.reason === 'refused' ? storageStep('journal.window.settings.trash.backup.delete.refused') : '';
+      return [text(trashCountMessage('journal.window.settings.trash.backup.failed.count', 'erased', n) + ' ' + refused + trashBackupRetry(backups.next_try))];
+    }
     case 'stopped':
       return [text(B.stopped)];
     case 'running':
@@ -16440,12 +16484,17 @@ function trashBackupsSentence(backups) {
     case 'waiting': {
       if (n === 0) return null;
       const waiting = trashCountMessage('journal.window.settings.trash.backup.waiting.count', 'waiting', n);
-      if (backups.reason === 'paused' || backups.paused === true) {
+      const withLink = (said) => {
         const link = removalEl('a', 'trash-backups-link', B.backupLink);
         link.href = '/app/backup';
-        return [text(`${waiting} ${B.waitPaused} `), link];
+        return [text(`${waiting} ${said} `), link];
+      };
+      if (backups.reason === 'paused' || backups.paused === true) return withLink(B.waitPaused);
+      if (backups.reason === 'offline') {
+        return backups.error_code && !BACKUP_UNREACHED.includes(backups.error_code)
+          ? withLink(B.waitRefused) : [text(`${waiting} ${B.waitOffline}`)];
       }
-      if (backups.reason === 'offline') return [text(`${waiting} ${B.waitOffline}`)];
+      if (backups.reason === 'error') return [text(`${waiting} ${B.waitError} ${trashBackupRetry(backups.next_try)}`)];
       if (backups.reason === 'busy') return [text(`${waiting} ${B.waitBusy}`)];
       return [text(waiting)];
     }

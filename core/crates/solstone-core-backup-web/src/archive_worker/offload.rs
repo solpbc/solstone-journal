@@ -23,7 +23,7 @@ use solstone_core_offload::run::{
     OwnedOffloadPlanInputs, SettledOffloadPlanReport,
 };
 use solstone_core_offload::run_record::{
-    RunEnd, RunRecord, refused_admission, refused_by_archive, refused_plan,
+    RunEnd, RunRecord, held_plan, refused_admission, refused_by_archive, refused_plan,
 };
 
 use super::{
@@ -316,6 +316,7 @@ fn execute(
         Ok(pair) => pair,
         Err(failure) => {
             planned.end = refused_admission(failure.reason());
+            planned.record.refused(failure.reason().into(), None);
             let mut terminal = Terminal::error("failed");
             terminal.report = Some(super::preparation_refused_report(&failure));
             return return_owned(
@@ -333,6 +334,7 @@ fn execute(
     let admitted = catch_unwind(AssertUnwindSafe(|| {
         let prepared = input.prepare().map_err(|failure| {
             planned.end = refused_admission(failure.reason());
+            planned.record.refused(failure.reason().into(), None);
             terminal.report = Some(super::preparation_refused_report(&failure));
             ArchivePayload::PreparationFailure(Box::new(failure))
         })?;
@@ -343,6 +345,7 @@ fn execute(
             Ok(ready) => Box::new(ready),
             Err(failure) => {
                 planned.end = refused_plan(Some(failure.reason()), failure.planning());
+                planned.record.unplanned(failure.reason());
                 terminal.report = Some(offload_report::planned_input_failure(&failure));
                 return Err(ArchivePayload::Offload(Box::new(OffloadReturn {
                     state: ReturnState::Preflight {
@@ -375,6 +378,9 @@ fn execute(
             Ok(installed) => Ok((ready, installed)),
             Err(failure) => {
                 planned.end = refused_by_archive(failure.error());
+                planned
+                    .record
+                    .refused(failure.error(), failure.last_words());
                 if let Some(report) = terminal.report.as_mut() {
                     report["admission"] = offload_report::admission_failure(&failure);
                 }
@@ -445,7 +451,7 @@ fn execute(
         match actor.finish() {
             OwnedOffloadPlanFinish::Held(hold) => {
                 planned.record.held(&hold);
-                planned.end = refused_plan(hold.reason(), hold.planning());
+                planned.end = held_plan(&hold);
                 terminal.report = Some(offload_report::plan_hold(&hold));
                 Err(hold)
             }

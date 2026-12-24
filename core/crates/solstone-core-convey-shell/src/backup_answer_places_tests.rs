@@ -880,10 +880,7 @@ async fn every_place_reads_the_same_recorded_backup() {
                 "step": says.step,
                 "last_backup": says.last_backup,
                 "last_check": says.last_check,
-                "health_last_check": match says.last_check {
-                    NEVER_CHECKED => "status.outcome.unknown",
-                    said => said,
-                },
+                "health_last_check": says.last_check,
                 "offload_last_check": says.offload_check,
                 "reconnect": says.reconnect,
             }),

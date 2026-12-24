@@ -18,8 +18,6 @@ journal.cli.client.erase.backups.next = Em seguida, isso será removido dos seus
 
 journal.cli.client.erase.backups.resume = Isso será removido dos seus backups quando você retomar o backup.
 
-journal.cli.client.erase.backups.unavailable = Erro: este diário ainda não consegue remover itens dos seus backups.
-
 journal.cli.client.erase.backups.unchecked = Erro: seu diário não conseguiu verificar seus backups agora. Tente novamente ou passe { $skip_backups } para apagar sem remover isto dos seus backups.
 
 journal.cli.client.error.detail = Erro: { $detail }

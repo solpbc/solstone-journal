@@ -9446,6 +9446,24 @@
       "selector": null
     },
     {
+      "id": "journal.cli.client.erase.backups.unavailable.here",
+      "resource": "m6a6f75726e616c2e636c692e636c69656e742e65726173652e6261636b7570732e756e617661696c61626c652e68657265",
+      "namespace": "journal.cli.client.erase.backups.unavailable",
+      "owner": "journal",
+      "tombstone": false,
+      "replacement": null,
+      "format_intent": "text",
+      "arguments": [],
+      "protected_slots": [
+        {
+          "name": "skip_backups",
+          "kind": "flag",
+          "value": "--not-from-backups"
+        }
+      ],
+      "selector": null
+    },
+    {
       "id": "journal.cli.client.erase.backups.unchecked",
       "resource": "m6a6f75726e616c2e636c692e636c69656e742e65726173652e6261636b7570732e756e636865636b6564",
       "namespace": "journal.cli.client.erase.backups",
@@ -72192,6 +72210,18 @@
       "id": "journal.cli.journal.archive.space.platform",
       "resource": "m6a6f75726e616c2e636c692e6a6f75726e616c2e617263686976652e73706163652e706c6174666f726d",
       "namespace": "journal.cli.journal.archive.space",
+      "owner": "journal",
+      "tombstone": false,
+      "replacement": null,
+      "format_intent": "text",
+      "arguments": [],
+      "protected_slots": [],
+      "selector": null
+    },
+    {
+      "id": "journal.cli.journal.archive.stopped.try.again",
+      "resource": "m6a6f75726e616c2e636c692e6a6f75726e616c2e617263686976652e73746f707065642e7472792e616761696e",
+      "namespace": "journal.cli.journal.archive.stopped.try",
       "owner": "journal",
       "tombstone": false,
       "replacement": null,

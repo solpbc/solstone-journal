@@ -7,6 +7,7 @@ use std::{path::Path, sync::Arc};
 
 use axum::{http::StatusCode, response::Response};
 use serde_json::{Map, Value, json};
+use solstone_core_backup::{BackupError, settings_error};
 use solstone_core_journal_config::read_journal_config_in_directory;
 use solstone_core_journal_config_write::{
     BoundConfigOutcome, BoundConfigRefusal, JournalConfigMutation, LockOptions,
@@ -17,6 +18,36 @@ use solstone_core_journal_io::{JournalRoot, media::MediaDirectory, whole_journal
 
 use crate::{AdmitWrite, BackupWebDeps, admit_write, config, keys, measurement, response};
 
+const UNREAD: &str = "the settings file wasn't read";
+const NO_CHECK: &str = "the first check of the backup couldn't be started";
+pub(crate) const NO_STATE: &str = "the state of your older originals wasn't read";
+
+/// Never the path, which the refusal can carry.
+fn unsaved(refusal: &BoundConfigRefusal) -> String {
+    match refusal {
+        BoundConfigRefusal::Write(error) => {
+            format!("the settings file wasn't saved: {}", error.source.kind())
+        }
+        refusal => format!("the settings file wasn't saved: {refusal}"),
+    }
+}
+
+/// What the journal can't tell about a change that was written.
+fn unconfirmed(outcome: &BoundConfigOutcome) -> String {
+    let doubt = match outcome {
+        BoundConfigOutcome::Unchanged => None,
+        BoundConfigOutcome::Published(published) => published
+            .durability_uncertainty
+            .as_ref()
+            .or(published.observation_uncertainty.as_ref()),
+    };
+    let said = "the settings file was written but couldn't be confirmed";
+    doubt.map_or_else(
+        || said.to_owned(),
+        |error| format!("{said}: {}", error.kind()),
+    )
+}
+
 struct EnableSnapshot {
     root: Arc<JournalRoot>,
     directory: Arc<MediaDirectory>,
@@ -25,13 +56,15 @@ struct EnableSnapshot {
 }
 
 impl EnableSnapshot {
-    fn read(root: Arc<JournalRoot>) -> Result<Self, ()> {
-        let directory =
-            MediaDirectory::open(Arc::clone(&root), Path::new("config")).map_err(|_| ())?;
-        let read =
-            read_journal_config_in_directory(&directory, MAX_BOUND_CONFIG_BYTES).map_err(|_| ())?;
-        let sha256 = read.sha256.ok_or(())?;
-        let backup = config::backup_from_map(&read.config.ok_or(())?).map_err(|_| ())?;
+    fn read(root: Arc<JournalRoot>) -> Result<Self, String> {
+        let directory = MediaDirectory::open(Arc::clone(&root), Path::new("config"))
+            .map_err(|error| format!("{UNREAD}: {}", error.kind()))?;
+        let read = read_journal_config_in_directory(&directory, MAX_BOUND_CONFIG_BYTES)
+            .map_err(|error| settings_error(&BackupError::ConfigLoad(error)))?;
+        let (Some(sha256), Some(settings)) = (read.sha256, read.config) else {
+            return Err(UNREAD.to_owned());
+        };
+        let backup = config::backup_from_map(&settings).map_err(|_| UNREAD.to_owned())?;
         Ok(Self {
             root,
             directory,
@@ -90,12 +123,13 @@ fn publication(outcome: &BoundConfigOutcome) -> Value {
     }
 }
 
-fn partial(reason: &str, publication: Value, verification: Value) -> Response {
+fn partial(reason: &str, said: &str, publication: Value, verification: Value) -> Response {
     response::payload(
         StatusCode::SERVICE_UNAVAILABLE,
         json!({
             "error": "journal.window.backup.response.offload.change.partial",
             "reason_code": reason,
+            "error_text": said,
             "configuration_publication": publication,
             "verification_request": verification,
         }),
@@ -164,8 +198,9 @@ fn enable(
     if checkpoint().is_err() {
         return crate::invalid_operation_response();
     }
-    let Ok(snapshot) = EnableSnapshot::read(Arc::clone(&root)) else {
-        return response::invalid_config("".into());
+    let snapshot = match EnableSnapshot::read(Arc::clone(&root)) {
+        Ok(snapshot) => snapshot,
+        Err(said) => return crate::internal_error(said),
     };
     if snapshot.backup.get("enabled") != Some(&Value::Bool(true)) {
         return response::error(
@@ -220,7 +255,7 @@ fn enable(
     }
     let outcome = match snapshot.commit(&measurement::snapshot(&deps.cache), &checkpoint) {
         Ok(outcome) => outcome,
-        Err(_) => return response::invalid_config("".into()),
+        Err(refusal) => return crate::internal_error(unsaved(&refusal)),
     };
     let published = publication(&outcome);
     // End the configuration write reservation before the queue can dispatch
@@ -230,6 +265,7 @@ fn enable(
     if published["confirmed"] != true || checkpoint().is_err() {
         return partial(
             "configuration_unconfirmed",
+            &unconfirmed(&outcome),
             published,
             json!({"state":"not_submitted"}),
         );
@@ -238,8 +274,9 @@ fn enable(
         match &deps.verification_submitter {
             Some(submit) => match submit() {
                 Ok(reference) => json!({"state":"accepted","ref":reference}),
-                Err(_) => {
-                    return partial("backup_unavailable", published, json!({"state":"refused"}));
+                Err(said) => {
+                    let refused = json!({"state":"refused"});
+                    return partial("backup_unavailable", said, published, refused);
                 }
             },
             None if !cfg!(any(target_os = "ios", target_os = "android")) => {
@@ -251,19 +288,22 @@ fn enable(
                     json!({"state":"refused"})
                 }
             }
-            None => return partial("backup_unavailable", published, json!({"state":"refused"})),
+            None => {
+                let refused = json!({"state":"refused"});
+                return partial("backup_unavailable", NO_CHECK, published, refused);
+            }
         }
     } else {
         json!({"state":"not_needed"})
     };
-    if checkpoint().is_err() {
-        return partial("backup_unavailable", published, verification);
+    if let Err(said) = checkpoint() {
+        return partial("backup_unavailable", &said, published, verification);
     }
     let Ok(mut status) = crate::offload_value(&deps) else {
-        return partial("backup_unavailable", published, verification);
+        return partial("backup_unavailable", NO_STATE, published, verification);
     };
-    if checkpoint().is_err() {
-        return partial("backup_unavailable", published, verification);
+    if let Err(said) = checkpoint() {
+        return partial("backup_unavailable", &said, published, verification);
     }
     status["configuration_publication"] = published;
     status["verification_request"] = verification;
@@ -312,17 +352,19 @@ fn update_preferences(
         },
     ) {
         Ok(updated) if updated.value.is_ok() => updated,
-        _ => return response::invalid_config("".into()),
+        Ok(_) => return crate::internal_error(UNREAD),
+        Err(refusal) => return crate::internal_error(unsaved(&refusal)),
     };
     let published = publication(&updated.outcome);
     drop(guard);
     measurement::invalidate(&deps.cache);
     let verification = json!({"state":"not_needed"});
     if published["confirmed"] != true || checkpoint(&deps, &root).is_err() {
-        return partial("configuration_unconfirmed", published, verification);
+        let said = unconfirmed(&updated.outcome);
+        return partial("configuration_unconfirmed", &said, published, verification);
     }
     let Ok(mut status) = crate::offload_value(&deps) else {
-        return partial("backup_unavailable", published, verification);
+        return partial("backup_unavailable", NO_STATE, published, verification);
     };
     status["configuration_publication"] = published;
     status["verification_request"] = verification;

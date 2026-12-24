@@ -11,10 +11,10 @@ use serde_json::{Map, Value};
 use solstone_core_backup::teardown_configuration::TeardownConfiguration;
 use solstone_core_backup_runtime::TeardownReaderRefusal;
 use solstone_core_backup_runtime::teardown::owned::Cause;
-use solstone_core_journal_io::JournalRoot;
 use solstone_core_journal_io::activity_obligations::{observe_obligations, observe_with_carrier};
 use solstone_core_journal_io::media::RootCarrierObservation;
 use solstone_core_journal_io::paths::{Segment, SegmentLayout};
+use solstone_core_journal_io::{JournalRoot, JournalRootError};
 use solstone_core_retention::archive_catalog::{JournalCatalog, read_complete_catalog};
 use solstone_core_retention::brought_back::discover;
 use solstone_core_segment::{OwnerDeletionState, owner_deletion_state};
@@ -161,8 +161,9 @@ pub fn held_reason(outcome: &OwnedTeardownOutcome) -> Option<&'static str> {
 }
 
 /// What is behind the sentence a stopped turn-off ends with, for the owner to
-/// open: why the backup couldn't be used, or what changed. `None` when that
-/// sentence says it all. Support reads it too, so it's in English on every page.
+/// open: why the backup couldn't be used, what changed, or where it stopped.
+/// `None` when that sentence says it all. Support reads it too, so it's in
+/// English on every page.
 pub fn cause(outcome: &OwnedTeardownOutcome) -> Option<Cause> {
     use solstone_core_backup_runtime::teardown::owned::TeardownRemoteRefusal;
     if let Some(change) = change(outcome) {
@@ -176,8 +177,65 @@ pub fn cause(outcome: &OwnedTeardownOutcome) -> Option<Cause> {
         TeardownRunRefusal::BackupUnread(cause) => Some(cause.clone()),
         TeardownRunRefusal::Remote(TeardownRemoteRefusal::Admission(_)) => None,
         TeardownRunRefusal::Remote(refusal) => Some(refusal.cause()),
+        // Words of their own would name it. These only say how far it got, or send
+        // the owner to support.
+        refusal
+            if matches!(
+                held_reason(outcome),
+                None | Some("teardown_partial" | "destination_unsupported")
+            ) =>
+        {
+            Some(Cause {
+                code: refusal_code(refusal),
+                said: stopped_by(refusal),
+            })
+        }
         _ => None,
     }
+}
+
+/// Where a turn-off stopped, in a word.
+pub fn refusal_code(refusal: &TeardownRunRefusal) -> &'static str {
+    match refusal {
+        TeardownRunRefusal::UnsupportedPlatform => "platform_unavailable",
+        TeardownRunRefusal::UnsupportedDestination => "destination_unavailable",
+        TeardownRunRefusal::ToolUnavailable => "restic_unavailable",
+        TeardownRunRefusal::Root(_) => "journal_unavailable",
+        TeardownRunRefusal::BackupRunning => "backup_running",
+        TeardownRunRefusal::BackupUseUnknown => "backup_use_unknown",
+        TeardownRunRefusal::Budget(_) => "deadline_unavailable",
+        TeardownRunRefusal::Admission(_) => "admission_refused",
+        TeardownRunRefusal::CarrierPreparation => "preparation_refused",
+        TeardownRunRefusal::Remote(_) => "remote_refused",
+        TeardownRunRefusal::Question(_) => "backup_unaccounted",
+        TeardownRunRefusal::BackupUnread(_) => "backup_unread",
+        TeardownRunRefusal::Clear => "configuration_refused",
+        TeardownRunRefusal::Binding => "binding_refused",
+        #[cfg(any(unix, windows))]
+        TeardownRunRefusal::Finish(_) => "finish_refused",
+        TeardownRunRefusal::CarrierShared => "carrier_shared",
+        TeardownRunRefusal::RetirementUncertain => "retirement_uncertain",
+    }
+}
+
+/// What more is known about it, and never a path.
+fn stopped_by(refusal: &TeardownRunRefusal) -> Option<String> {
+    Some(match refusal {
+        TeardownRunRefusal::Root(JournalRootError::Io {
+            operation, source, ..
+        }) => format!("{operation}: {}", source.kind()),
+        TeardownRunRefusal::Root(
+            JournalRootError::Invalid { reason, .. } | JournalRootError::Unsupported { reason, .. },
+        ) => (*reason).to_owned(),
+        TeardownRunRefusal::Root(JournalRootError::Changed) => {
+            "the journal folder changed".to_owned()
+        }
+        TeardownRunRefusal::Budget(error) => error.to_string(),
+        TeardownRunRefusal::Admission(refusal) => format!("{refusal:?}"),
+        #[cfg(any(unix, windows))]
+        TeardownRunRefusal::Finish(refusal) => format!("{refusal:?}"),
+        _ => return None,
+    })
 }
 
 /// What changed between the look and the delete, for `backup_changed`: which side,

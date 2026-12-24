@@ -439,10 +439,6 @@ journal.cli.backup.teardown.backup.only.held = tu copia de seguridad guarda la �
 
 journal.cli.backup.teardown.confirm = Para desactivar y eliminar la copia, debes usar { $yes_flag }. Se quitarán todas las instantáneas.
 
-journal.cli.backup.teardown.not.started = no se pudo empezar a desactivar y eliminar tu copia de seguridad. no hubo cambios en la copia de seguridad.
-
-journal.cli.backup.teardown.partial = la eliminación de la copia no terminó. conserva los archivos de recuperación y revisa los efectos registrados antes de reintentar.
-
 journal.cli.backup.teardown.prelaunch.held = desactivar y eliminar tu copia de seguridad no está disponible aquí. no hubo cambios en la copia de seguridad.
 
 journal.cli.backup.usage.destination = { $command }: error: argumentos no reconocidos: { $arguments }
@@ -2201,8 +2197,6 @@ journal.cli.client.erase.backups.missing = Error: la copia de seguridad no está
 journal.cli.client.erase.backups.next = Se quitará de tus copias de seguridad a continuación.
 
 journal.cli.client.erase.backups.resume = Se quitará de tus copias de seguridad cuando reanudes la copia de seguridad.
-
-journal.cli.client.erase.backups.unavailable = Error: este diario todavía no puede quitar cosas de tus copias de seguridad.
 
 journal.cli.client.erase.backups.unchecked = Error: tu diario no pudo revisar tus copias de seguridad justo ahora. Vuelve a intentarlo o usa { $skip_backups } para borrar sin quitarlo de tus copias de seguridad.
 

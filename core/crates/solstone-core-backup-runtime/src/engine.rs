@@ -226,10 +226,11 @@ impl VerificationResult {
     }
 }
 
-/// Why there is no storage to use, and what its service said.
-struct Unreached {
-    reason: String,
-    error_text: Option<String>,
+/// Why there is no storage to use, and what it or its service said.
+#[derive(Clone, Debug, Eq, PartialEq)]
+pub struct Unreached {
+    pub reason: String,
+    pub error_text: Option<String>,
 }
 
 impl From<String> for Unreached {
@@ -540,19 +541,9 @@ pub(crate) fn value_env(destination: &Destination) -> Option<BTreeMap<String, Op
     })
 }
 
-pub(crate) fn runtime(
-    journal: &Path,
-    services: &BackupServices<'_>,
-    scope: &str,
-) -> Result<Option<Runtime>, String> {
-    runtime_and_storage(journal, services, scope)
-        .0
-        .map_err(|unreached| unreached.reason)
-}
-
 /// The runtime, and the name of the storage it is for, from one read of the
 /// settings. The name is there also when that storage can't be reached.
-fn runtime_and_storage(
+pub(crate) fn runtime_and_storage(
     journal: &Path,
     services: &BackupServices<'_>,
     scope: &str,
@@ -2491,6 +2482,13 @@ impl OwnedArchiveAdmissionFailure {
 
     pub fn error(&self) -> ArchiveError {
         self.inner.error
+    }
+    /// What the backup tool said, when it was the one that refused.
+    pub fn last_words(&self) -> Option<&str> {
+        match &self.inner.owned {
+            ClosedArchiveAdmissionOwner::Readback(readback) => readback.last_words(),
+            _ => None,
+        }
     }
     pub fn effects(&self) -> &ArchiveAdmissionEffects {
         &self.inner.effects
@@ -6612,6 +6610,76 @@ mod tests {
         let to_own = services(&PanicRunner, &Http, &FixedClock, &Maintenance);
         let opened = crate::erase_paths::open(own.path(), &to_own).unwrap();
         assert!(opened.is_some());
+    }
+
+    /// Anywhere but at the storage, what the helper says can name what was erased.
+    #[test]
+    fn an_erase_keeps_what_the_storage_said_and_nothing_that_can_name_a_file() {
+        const FORGETTING: &str =
+            "snapshot 0a1b2c3d: forgetting a replaced one: client.RemoveObject: Access Denied";
+        struct Helper(i32, &'static str, &'static str);
+        impl ToolRunner for Helper {
+            fn run(&self, _: &ToolRequest<'_>) -> io::Result<ToolOutput> {
+                Ok(ToolOutput {
+                    returncode: self.0,
+                    stdout: self.1.as_bytes().to_vec(),
+                    stderr: self.2.as_bytes().to_vec(),
+                })
+            }
+        }
+        let journal = configured_journal();
+        let nowhere = Path::new("/nowhere");
+        let erase = |code, answer, said| {
+            let runner = Helper(code, answer, said);
+            let services = services(&runner, &Http, &FixedClock, &Maintenance);
+            let backup = crate::erase_paths::open(journal.path(), &services).unwrap();
+            let erased = backup.unwrap().erase(&services, nowhere, nowhere, nowhere);
+            match erased {
+                Ok(erased) => erased.stopped_by,
+                Err(unreached) => Some(unreached),
+            }
+        };
+        let kept = |reason: &str, said: Option<&str>| {
+            Some(crate::erase_paths::Unreached {
+                reason: reason.to_owned(),
+                error_text: said.map(str::to_owned),
+            })
+        };
+        let said = "Fatal: 20260101/_default/110000_001/audio.flac: Access Denied";
+        for phase in ["open", "delete_refused", "residue"] {
+            let answer: &'static str = format!(r#"{{"ok":false,"reason":"{phase}"}}"#).leak();
+            assert_eq!(
+                erase(1, answer, said),
+                kept("access", Some(said)),
+                "{phase}"
+            );
+        }
+        for phase in ["find", "rewrite", "list", "lock", "something new"] {
+            let answer: &'static str = format!(r#"{{"ok":false,"reason":"{phase}"}}"#).leak();
+            assert_eq!(erase(1, answer, said), kept("access", None), "{phase}");
+        }
+        // Refused while it lets go of a backup it replaced: that one is still there.
+        let runner = Helper(1, r#"{"ok":false,"reason":"rewrite"}"#, FORGETTING);
+        let services = services(&runner, &Http, &FixedClock, &Maintenance);
+        let backup = crate::erase_paths::open(journal.path(), &services).unwrap();
+        let erased = backup
+            .unwrap()
+            .erase(&services, nowhere, nowhere, nowhere)
+            .unwrap();
+        assert_eq!(erased.result["reason"], crate::erase_paths::FORGET_REFUSED);
+        assert_eq!(erased.stopped_by, kept("access", Some(FORGETTING)));
+        // Storage it never reached isn't storage that can't be used.
+        let away = "Fatal: unable to open config file: dial tcp: connect: no route to host";
+        let open = r#"{"ok":false,"reason":"open"}"#;
+        assert_eq!(erase(1, open, away), kept("unreachable", Some(away)));
+        assert_eq!(
+            erase(12, open, "wrong password"),
+            kept("auth_failed", Some("wrong password"))
+        );
+        assert_eq!(erase(0, r#"{"ok":true}"#, "a warning"), None);
+        // It never said where it was.
+        assert_eq!(erase(1, "", said), kept("access", None));
+        assert_eq!(erase(124, "", ""), kept("timeout", None));
     }
 
     #[test]

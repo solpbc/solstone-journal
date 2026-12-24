@@ -475,10 +475,6 @@ journal.cli.backup.teardown.backup.only.held = မီဒီယာအချို
 
 journal.cli.backup.teardown.confirm = { $yes_flag } မပါဘဲ အရန်သိမ်းခြင်းကို ပိတ်၍ မဖျက်ပါ။ ဤလုပ်ဆောင်ချက်က အခြေအနေမိတ္တူအားလုံးကို ဖျက်ပစ်မည်။
 
-journal.cli.backup.teardown.not.started = အရန်သိမ်းခြင်းကို ပိတ်ပြီး အရန်မိတ္တူကို ဖျက်ရန် မစနိုင်ပါ။ အရန်သိမ်းမှုကို မပြောင်းလဲခဲ့ပါ။
-
-journal.cli.backup.teardown.partial = အရန်သိမ်းခြင်းကို ပိတ်ပြီး ဖျက်သည့် အလုပ် မပြီးပါ။ ပြန်လည်ရယူရန် ဖိုင်များကို သိမ်းထားပြီး မှတ်တမ်းတင်ထားသည့် သက်ရောက်မှုများကို ပြန်စစ်ပြီးမှ ထပ်စမ်းပါ။
-
 journal.cli.backup.teardown.prelaunch.held = ဤနေရာမှ အရန်သိမ်းခြင်းကို ပိတ်ပြီး အရန်မိတ္တူကို ဖျက်၍မရပါ။ အရန်သိမ်းမှုကို မပြောင်းလဲခဲ့ပါ။
 
 journal.cli.backup.usage.destination = { $command }: အမှား: မသိသော ပေးသွင်းတန်ဖိုးများ: { $arguments }
@@ -508,8 +504,6 @@ journal.cli.client.erase.backups.missing = အမှား: အရန်သိ�
 journal.cli.client.erase.backups.next = အရန်မိတ္တူများမှ ဆက်၍ ဖယ်ရှားမည်။
 
 journal.cli.client.erase.backups.resume = အရန်သိမ်းခြင်း ဆက်လုပ်သည့်အခါ အရန်မိတ္တူများမှ ဖယ်ရှားမည်။
-
-journal.cli.client.erase.backups.unavailable = အမှား: ဤဂျာနယ်က အရန်မိတ္တူများမှ ဖယ်ရှား၍ မရသေးပါ။
 
 journal.cli.client.erase.backups.unchecked = အမှား: ဂျာနယ်က အရန်မိတ္တူများကို ယခု စစ်၍မရပါ။ ထပ်စမ်းပါ သို့မဟုတ် အရန်မိတ္တူများမှ မဖယ်ရှားဘဲ ဖျက်ရန် { $skip_backups } ထည့်ပါ။
 

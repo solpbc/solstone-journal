@@ -220,7 +220,7 @@
   const SUPPORT_URL = 'https://support.solstone.app/';
   // Our words are the whole cause of these, so no message is missing.
   const explained = ['hosted_entitlement_inactive', 'binding_superseded', 'repository_unsupported',
-    'backup_only_held', 'backup_only_unplaced', 'backup_running', 'backup_busy', 'destination_unsupported'];
+    'backup_only_held', 'backup_only_unplaced', 'backup_running', 'backup_busy'];
 
   const stepText = step => window.JournalI18n.render(`journal.window.backup.status.step.${step.replaceAll('_', '.')}`);
 
@@ -371,7 +371,8 @@
   // One check that couldn't finish is made up for by the next, while there is one.
   function checkText(snapshot) {
     const check = snapshot.last_verification;
-    if (check?.status !== 'error' || check.finished !== false || !snapshot.enabled
+    if (check?.status == null) return window.JournalI18n.render('journal.window.backup.copy.management.status.labels.not.yet');
+    if (check.status !== 'error' || check.finished !== false || !snapshot.enabled
         || Number.isInteger(snapshot.paused_at) || snapshot.checks_scheduled !== true) return resultText(check, true);
     const at = date(check.time);
     return window.JournalI18n.render(`journal.window.backup.status.check.unfinished.weekly.date.${at ? 'known' : 'unknown'}`,

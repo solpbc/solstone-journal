@@ -686,10 +686,6 @@ m6a6f75726e616c2e636c692e6261636b75702e74656172646f776e2e6261636b75702e6f6e6c792
 
 m6a6f75726e616c2e636c692e6261636b75702e74656172646f776e2e636f6e6669726d = Para desactivar y eliminar la copia, debes usar { "--yes" }. Se quitarán todas las instantáneas.
 
-m6a6f75726e616c2e636c692e6261636b75702e74656172646f776e2e6e6f742e73746172746564 = no se pudo empezar a desactivar y eliminar tu copia de seguridad. no hubo cambios en la copia de seguridad.
-
-m6a6f75726e616c2e636c692e6261636b75702e74656172646f776e2e7061727469616c = la eliminación de la copia no terminó. conserva los archivos de recuperación y revisa los efectos registrados antes de reintentar.
-
 m6a6f75726e616c2e636c692e6261636b75702e74656172646f776e2e7072656c61756e63682e68656c64 = desactivar y eliminar tu copia de seguridad no está disponible aquí. no hubo cambios en la copia de seguridad.
 
 m6a6f75726e616c2e636c692e6261636b75702e74656172646f776e2e7175657374696f6e2e636f6d6d616e64 = para desactivar tu copia de seguridad y eliminar todo esto también, ejecuta: { $command }
@@ -1098,7 +1094,7 @@ m6a6f75726e616c2e636c692e636c69656e742e65726173652e6261636b7570732e6e657874 = Se
 
 m6a6f75726e616c2e636c692e636c69656e742e65726173652e6261636b7570732e726573756d65 = Se quitará de tus copias de seguridad cuando reanudes la copia de seguridad.
 
-m6a6f75726e616c2e636c692e636c69656e742e65726173652e6261636b7570732e756e617661696c61626c65 = Error: este diario todavía no puede quitar cosas de tus copias de seguridad.
+m6a6f75726e616c2e636c692e636c69656e742e65726173652e6261636b7570732e756e617661696c61626c652e68657265 = Error: your journal can't remove things from your backups. Pass { "--not-from-backups" } to erase from your journal only.
 
 m6a6f75726e616c2e636c692e636c69656e742e65726173652e6261636b7570732e756e636865636b6564 = Error: tu diario no pudo revisar tus copias de seguridad justo ahora. Vuelve a intentarlo o usa { "--not-from-backups" } para borrar sin quitarlo de tus copias de seguridad.
 
@@ -7116,12 +7112,11 @@ m6a6f75726e616c2e636c692e6a6f75726e616c2e617263686976652e6e656761746976652e69646
 
 m6a6f75726e616c2e636c692e6a6f75726e616c2e617263686976652e6e656761746976652e73697a65 = el tamaño del archivo regular es negativo
 
-m6a6f75726e616c2e636c692e6a6f75726e616c2e617263686976652e6f66666c6f61642e6465677261646564 = aviso: no se pudo leer el registro completo de traslado. es posible que algunas grabaciones anteriores estén solo en tu copia de seguridad y no estén en este { "ZIP" }.
+m6a6f75726e616c2e636c692e6a6f75726e616c2e617263686976652e6f66666c6f61642e6465677261646564 = warning: couldn't read the full record of what media offload moved. some older recordings may be only in your backup and not in this { "ZIP" }. keep your backup, and get help before you retire this journal.
 
 m6a6f75726e616c2e636c692e6a6f75726e616c2e617263686976652e6f66666c6f61642e6e6f7465 = { $i18nCategory ->
-    [one] nota: { NUMBER($days, useGrouping: 0) } día ({ $size }) de grabaciones anteriores se conserva solo en tu copia de seguridad y queda fuera de este { "ZIP" }.
-    [many] nota: { NUMBER($days, useGrouping: 0) } días ({ $size }) de grabaciones anteriores se conservan solo en tu copia de seguridad y quedan fuera de este { "ZIP" }.
-   *[other] nota: { NUMBER($days, useGrouping: 0) } días ({ $size }) de grabaciones anteriores se conservan solo en tu copia de seguridad y quedan fuera de este { "ZIP" }.
+    [one] note: { NUMBER($days, useGrouping: 0) } day ({ $size }) of older recordings was moved to your backup and isn't in this { "ZIP" }. open backup in your journal to check on it or restore it.
+   *[other] note: { NUMBER($days, useGrouping: 0) } days ({ $size }) of older recordings were moved to your backup and aren't in this { "ZIP" }. open backup in your journal to check on them or restore them.
 }
 
 m6a6f75726e616c2e636c692e6a6f75726e616c2e617263686976652e6f6d69747465642e6d65646961 = { $i18nCategory ->
@@ -7329,6 +7324,8 @@ m6a6f75726e616c2e636c692e6a6f75726e616c2e617263686976652e736f757263652e77696e646
 m6a6f75726e616c2e636c692e6a6f75726e616c2e617263686976652e73706163652e6f766572666c6f77 = desbordamiento al calcular el espacio disponible en disco
 
 m6a6f75726e616c2e636c692e6a6f75726e616c2e617263686976652e73706163652e706c6174666f726d = esta plataforma no admite revisar el espacio en disco
+
+m6a6f75726e616c2e636c692e6a6f75726e616c2e617263686976652e73746f707065642e7472792e616761696e = try again, and if it stops again, get help.
 
 m6a6f75726e616c2e636c692e6a6f75726e616c2e617263686976652e73756d6d617279 = Fusión del archivo comprimido: { $committed } aplicados, { $skipped } omitidos, { $failed } fallidos.
 
@@ -8894,11 +8891,11 @@ m6a6f75726e616c2e636c692e6f617574682e6f7572612e63616c6c6261636b2e72656a656374656
 
 m6a6f75726e616c2e636c692e6f66666c6f61642e67756964616e63652e6368616e6765642e7265747279 = el traslado se detuvo porque tu diario cambió mientras se ejecutaba. no se quitó nada de esta computadora. vuelve a ejecutarlo.
 
-m6a6f75726e616c2e636c692e6f66666c6f61642e67756964616e63652e6368616e6765642e726576696577 = el traslado se detuvo porque tu diario cambió mientras se ejecutaba. no se quitó nada de esta computadora. conserva sus archivos de recuperación y revisa los efectos registrados antes de volver a intentarlo.
+m6a6f75726e616c2e636c692e6f66666c6f61642e67756964616e63652e6368616e6765642e726576696577 = offload stopped because your journal changed while it was running. nothing was removed from this computer. get help with this one.
 
 m6a6f75726e616c2e636c692e6f66666c6f61642e67756964616e63652e636c6f636b = no se pudo confirmar la hora de la operación.
 
-m6a6f75726e616c2e636c692e6f66666c6f61642e67756964616e63652e6a6f75726e616c = no se pudo confirmar tu diario. conserva sus archivos de recuperación para revisión.
+m6a6f75726e616c2e636c692e6f66666c6f61642e67756964616e63652e6a6f75726e616c = your journal's folder couldn't be confirmed, so offload stopped. run it again, and if it stops again, get help.
 
 m6a6f75726e616c2e636c692e6f66666c6f61642e67756964616e63652e706c6174666f726d = la ejecución del traslado no está disponible en esta plataforma.
 
@@ -8906,7 +8903,7 @@ m6a6f75726e616c2e636c692e6f66666c6f61642e67756964616e63652e7374617274 = el trasl
 
 m6a6f75726e616c2e636c692e6f66666c6f61642e67756964616e63652e746f6f6c = usa el comando { "solstone" } instalado con su herramienta de copia de seguridad empaquetada.
 
-m6a6f75726e616c2e636c692e6f66666c6f61642e67756964616e63652e756e66696e6973686564 = el traslado no terminó. conserva sus archivos de recuperación y revisa los efectos registrados antes de volver a intentarlo.
+m6a6f75726e616c2e636c692e6f66666c6f61642e67756964616e63652e756e66696e6973686564 = offload stopped before it finished. it won't remove an original until its copy in your backup has been checked. run it again, and if it stops again, get help.
 
 m6a6f75726e616c2e636c692e6f66666c6f61642e73746f707065642e617263686976652e61637469766974792e62757379 = se detuvo el traslado: ya hay una copia de seguridad o restauración en curso.
 

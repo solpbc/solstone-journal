@@ -134,6 +134,10 @@ fn failed_archive_stderr_reaches_report_bounded_and_redacted_without_settling_ef
     use std::{collections::BTreeMap, ffi::OsString};
     let environment = BTreeMap::from([
         (
+            OsString::from("RESTIC_REPOSITORY"),
+            OsString::from("s3:host/bucket/place"),
+        ),
+        (
             OsString::from("RESTIC_PASSWORD"),
             OsString::from("fixture-password"),
         ),
@@ -166,14 +170,13 @@ fn failed_archive_stderr_reaches_report_bounded_and_redacted_without_settling_ef
     };
     let report = archives(&[Err(ArchiveFailure::from(direct))]);
     let message = report[0]["diagnostic"]["stderr"].as_str().unwrap();
-    assert!(message.starts_with("Fatal: s3 command refused <redacted> <redacted> <redacted>"));
-    assert!(message.len() <= 4096);
+    assert!(message.starts_with("Fatal: s3 command refused [redacted] [redacted] [redacted]"));
+    assert!(message.chars().count() <= 4_000);
     assert!(
         !message.contains("fixture-password")
             && !message.contains("fixture-secret")
             && !message.contains("fixture-session")
     );
-    assert_eq!(report[0]["diagnostic"]["truncated"], true);
     assert_eq!(
         report[0]["remote_effects"],
         json!({"state":"attempted","returncode":1,"observed_snapshot_id":null})
@@ -185,4 +188,16 @@ fn failed_archive_stderr_reaches_report_bounded_and_redacted_without_settling_ef
     };
     assert!(archives(&[Err(ArchiveFailure::from(missing))])[0]["diagnostic"].is_null());
     assert!(ArchiveCommandDiagnostic::from_stderr(b"", &environment).is_none());
+}
+
+/// The page falls back to its general words for a reason it doesn't know, so
+/// each one a run can end with is looked for here.
+#[test]
+fn the_page_has_words_for_every_reason_a_run_stops_with() {
+    let page = include_str!("../../assets/backup.js");
+    let labels = page.split("\"stall_reason_labels\": {").nth(1).unwrap();
+    let labels = labels.split('}').next().unwrap();
+    for reason in solstone_core_offload::run::OFFLOAD_STALL_REASONS {
+        assert!(labels.contains(&format!("\"{reason}\": ")), "{reason}");
+    }
 }

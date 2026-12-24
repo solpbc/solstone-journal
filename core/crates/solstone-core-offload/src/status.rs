@@ -178,6 +178,13 @@ fn add_count(total: &mut u64, value: u64) -> Result<(), OffloadStatusError> {
     Ok(())
 }
 
+/// Whether the owner erased the recording in this folder. Its files may still be
+/// in the backup, but the journal no longer has them to bring back.
+pub fn recording_erased(segment_dir: &Path) -> bool {
+    solstone_core_segment::owner_deletion_state(segment_dir)
+        .is_ok_and(|state| state == solstone_core_segment::OwnerDeletionState::Deleted)
+}
+
 /// Reconcile bound catalog observations with on-disk segment state:
 /// - Owner-deleted segments (`OwnerDeletionState::Deleted`, regular `tombstone.json`)
 ///   are neither restorable nor held by teardown, so drop them from observations.

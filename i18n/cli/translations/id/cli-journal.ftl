@@ -18,8 +18,6 @@ journal.cli.client.erase.backups.next = Selanjutnya, item akan dikeluarkan dari 
 
 journal.cli.client.erase.backups.resume = Item akan dikeluarkan dari cadangan Anda setelah Anda melanjutkan pencadangan.
 
-journal.cli.client.erase.backups.unavailable = Kesalahan: jurnal ini belum dapat mengeluarkan item dari cadangan Anda.
-
 journal.cli.client.erase.backups.unchecked = Kesalahan: jurnal Anda baru saja tidak dapat memeriksa cadangan Anda. Coba lagi, atau berikan { $skip_backups } untuk menghapus permanen tanpa mengeluarkannya dari cadangan Anda.
 
 journal.cli.client.error.detail = Kesalahan: { $detail }

@@ -1,0 +1,16 @@
+{
+  "description": "The last line of why some older backups still hold erased things, in Settings, trash.",
+  "context": "The last line of why some older backups still hold erased things, in Settings, trash.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "9827125b381222f63f13f64645b05b5033e40e8b5543a5a53b23e33c05ded9dd",
+  "max_length": 62,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

@@ -2322,10 +2322,6 @@ journal.cli.backup.teardown.confirm = Refusing to tear down backup without { $ye
 
 journal.cli.backup.teardown.already.off = backup is already off, so there's nothing to turn off.
 
-journal.cli.backup.teardown.not.started = turning off and deleting your backup couldn't start. no backup changes were made.
-
-journal.cli.backup.teardown.partial = backup teardown did not finish. keep recovery files and review the recorded effects before retrying.
-
 journal.cli.backup.teardown.prelaunch.held = turning off and deleting your backup isn't available here. no backup changes were made.
 
 journal.cli.backup.teardown.question.command = to turn off your backup and delete all of this too, run: { $command }
@@ -2408,11 +2404,11 @@ journal.cli.backup.offload.media.file.overflow = media file total overflow
 
 journal.cli.offload.guidance.changed.retry = offload stopped because your journal changed while it was running. nothing was removed from this computer. run it again.
 
-journal.cli.offload.guidance.changed.review = offload stopped because your journal changed while it was running. nothing was removed from this computer. keep offload's recovery files and review the recorded effects before retrying.
+journal.cli.offload.guidance.changed.review = offload stopped because your journal changed while it was running. nothing was removed from this computer. get help with this one.
 
 journal.cli.offload.guidance.clock = the operation clock could not be confirmed.
 
-journal.cli.offload.guidance.journal = your journal could not be confirmed. keep its recovery files for review.
+journal.cli.offload.guidance.journal = your journal's folder couldn't be confirmed, so offload stopped. run it again, and if it stops again, get help.
 
 journal.cli.offload.guidance.platform = offload execution is unavailable on this platform.
 
@@ -2420,7 +2416,7 @@ journal.cli.offload.guidance.start = offload did not start.
 
 journal.cli.offload.guidance.tool = use the installed { $solstone } command with its packaged backup tool.
 
-journal.cli.offload.guidance.unfinished = offload did not finish. keep its recovery files and review the recorded effects before retrying.
+journal.cli.offload.guidance.unfinished = offload stopped before it finished. it won't remove an original until its copy in your backup has been checked. run it again, and if it stops again, get help.
 
 journal.cli.offload.stopped.archive.activity.busy = offload stopped: another backup or restore operation is already running.
 
@@ -8243,7 +8239,7 @@ journal.cli.client.erase.backups.next = Removing it from your backups next.
 
 journal.cli.client.erase.backups.resume = Removing it from your backups once you resume backup.
 
-journal.cli.client.erase.backups.unavailable = Error: this journal can't remove things from your backups yet.
+journal.cli.client.erase.backups.unavailable.here = Error: your journal can't remove things from your backups. Pass { $skip_backups } to erase from your journal only.
 
 journal.cli.client.erase.backups.unchecked = Error: your journal couldn't check your backups just now. Try again, or pass { $skip_backups } to erase without removing it from your backups.
 
@@ -13640,11 +13636,13 @@ journal.cli.journal.archive.export.help.v2 = Usage: { $syntax }{ $line_break }{ 
 
 journal.cli.journal.archive.offload.note =
     { $days ->
-        [one] note: { $days } day ({ $size }) of older recordings lives only in your backup and is not in this { $token_zip }.
-       *[other] note: { $days } days ({ $size }) of older recordings live only in your backup and are not in this { $token_zip }.
+        [one] note: { $days } day ({ $size }) of older recordings was moved to your backup and isn't in this { $token_zip }. open backup in your journal to check on it or restore it.
+       *[other] note: { $days } days ({ $size }) of older recordings were moved to your backup and aren't in this { $token_zip }. open backup in your journal to check on them or restore them.
     }
 
-journal.cli.journal.archive.offload.degraded = warning: couldn't read the full offload record; some older recordings may live only in your backup and may not be in this { $token_zip }.
+journal.cli.journal.archive.offload.degraded = warning: couldn't read the full record of what media offload moved. some older recordings may be only in your backup and not in this { $token_zip }. keep your backup, and get help before you retire this journal.
+
+journal.cli.journal.archive.stopped.try.again = try again, and if it stops again, get help.
 
 journal.cli.journal.archive.omitted.media =
     { $files ->

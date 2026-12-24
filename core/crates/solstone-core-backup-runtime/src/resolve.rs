@@ -10,6 +10,8 @@ use solstone_core_backup::get_backup_config;
 use crate::engine::run_backup_tool_resolution_started_hook;
 use crate::engine::{AdmittedBackupMode, AdmittedCapability, ClosedToolError};
 use crate::runner::ToolRunner;
+#[cfg(windows)]
+use solstone_core_installed_payload::guidance::PACKAGE_MISMATCH;
 
 use solstone_core_spp_attest::android_service_tools::{
     AndroidServiceToolRole, AndroidServiceToolsRefusal, resolve_admitted_android_service_tool,
@@ -337,24 +339,18 @@ fn resolve_tools_windows(
     let restic_path = crate::windows_tool::verify_package_and_get_tool(
         solstone_core_installed_payload::windows_payload::WINDOWS_RESTIC_WORKER,
     )
-    .map_err(|err| {
-        let msg = err.to_string();
-        ClosedToolError::ResticUnavailable {
-            detail: msg.clone(),
-            guidance: msg,
-        }
+    .map_err(|err| ClosedToolError::ResticUnavailable {
+        detail: err.to_string(),
+        guidance: PACKAGE_MISMATCH.to_owned(),
     })?;
     let rclone_path = if needs_rclone {
         Some(
             crate::windows_tool::verify_package_and_get_tool(
                 solstone_core_installed_payload::windows_payload::WINDOWS_RCLONE_WORKER,
             )
-            .map_err(|err| {
-                let msg = err.to_string();
-                ClosedToolError::RcloneUnavailable {
-                    detail: msg.clone(),
-                    guidance: msg,
-                }
+            .map_err(|err| ClosedToolError::RcloneUnavailable {
+                detail: err.to_string(),
+                guidance: PACKAGE_MISMATCH.to_owned(),
             })?,
         )
     } else {
@@ -445,24 +441,18 @@ fn resolve_operational_tools_windows(
     let restic_path = crate::windows_tool::verify_package_and_get_tool(
         solstone_core_installed_payload::windows_payload::WINDOWS_RESTIC_WORKER,
     )
-    .map_err(|err| {
-        let msg = err.to_string();
-        ClosedToolError::ResticUnavailable {
-            detail: msg.clone(),
-            guidance: msg,
-        }
+    .map_err(|err| ClosedToolError::ResticUnavailable {
+        detail: err.to_string(),
+        guidance: PACKAGE_MISMATCH.to_owned(),
     })?;
     let rclone_path = if needs_rclone {
         Some(
             crate::windows_tool::verify_package_and_get_tool(
                 solstone_core_installed_payload::windows_payload::WINDOWS_RCLONE_WORKER,
             )
-            .map_err(|err| {
-                let msg = err.to_string();
-                ClosedToolError::RcloneUnavailable {
-                    detail: msg.clone(),
-                    guidance: msg,
-                }
+            .map_err(|err| ClosedToolError::RcloneUnavailable {
+                detail: err.to_string(),
+                guidance: PACKAGE_MISMATCH.to_owned(),
             })?,
         )
     } else {
@@ -487,12 +477,9 @@ pub fn resolve_restic_member(executable: &Path) -> Result<PathBuf, ClosedToolErr
         crate::windows_tool::verify_package_and_get_tool(
             solstone_core_installed_payload::windows_payload::WINDOWS_RESTIC_WORKER,
         )
-        .map_err(|err| {
-            let msg = err.to_string();
-            ClosedToolError::ResticUnavailable {
-                detail: msg.clone(),
-                guidance: msg,
-            }
+        .map_err(|err| ClosedToolError::ResticUnavailable {
+            detail: err.to_string(),
+            guidance: PACKAGE_MISMATCH.to_owned(),
         })
     }
 }
@@ -510,12 +497,9 @@ pub fn resolve_rclone_member(executable: &Path) -> Result<PathBuf, ClosedToolErr
         crate::windows_tool::verify_package_and_get_tool(
             solstone_core_installed_payload::windows_payload::WINDOWS_RCLONE_WORKER,
         )
-        .map_err(|err| {
-            let msg = err.to_string();
-            ClosedToolError::RcloneUnavailable {
-                detail: msg.clone(),
-                guidance: msg,
-            }
+        .map_err(|err| ClosedToolError::RcloneUnavailable {
+            detail: err.to_string(),
+            guidance: PACKAGE_MISMATCH.to_owned(),
         })
     }
 }

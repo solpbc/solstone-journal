@@ -1700,58 +1700,6 @@ journal.window.backup.age.backup.failed.week = { $quantity ->
        *[other] upaya pencadangan gagal { $count } minggu yang lalu
     }
 
-journal.window.backup.age.check.failed.clock = pemeriksaan acak gagal · { $recorded_at }
-
-journal.window.backup.age.check.failed.day = { $quantity ->
-       *[other] pemeriksaan acak gagal { $count } hari yang lalu
-    }
-
-journal.window.backup.age.check.failed.hour = { $quantity ->
-       *[other] pemeriksaan acak gagal { $count } jam yang lalu
-    }
-
-journal.window.backup.age.check.failed.minute = { $quantity ->
-       *[other] pemeriksaan acak gagal { $count } menit yang lalu
-    }
-
-journal.window.backup.age.check.failed.month = { $quantity ->
-       *[other] pemeriksaan acak gagal { $count } bulan yang lalu
-    }
-
-journal.window.backup.age.check.failed.second = { $quantity ->
-       *[other] pemeriksaan acak gagal { $count } detik yang lalu
-    }
-
-journal.window.backup.age.check.failed.week = { $quantity ->
-       *[other] pemeriksaan acak gagal { $count } minggu yang lalu
-    }
-
-journal.window.backup.age.check.skipped.clock = pemeriksaan acak tidak dapat dijalankan · { $recorded_at }
-
-journal.window.backup.age.check.skipped.day = { $quantity ->
-       *[other] pemeriksaan acak tidak dapat dijalankan { $count } hari yang lalu
-    }
-
-journal.window.backup.age.check.skipped.hour = { $quantity ->
-       *[other] pemeriksaan acak tidak dapat dijalankan { $count } jam yang lalu
-    }
-
-journal.window.backup.age.check.skipped.minute = { $quantity ->
-       *[other] pemeriksaan acak tidak dapat dijalankan { $count } menit yang lalu
-    }
-
-journal.window.backup.age.check.skipped.month = { $quantity ->
-       *[other] pemeriksaan acak tidak dapat dijalankan { $count } bulan yang lalu
-    }
-
-journal.window.backup.age.check.skipped.second = { $quantity ->
-       *[other] pemeriksaan acak tidak dapat dijalankan { $count } detik yang lalu
-    }
-
-journal.window.backup.age.check.skipped.week = { $quantity ->
-       *[other] pemeriksaan acak tidak dapat dijalankan { $count } minggu yang lalu
-    }
-
 journal.window.backup.age.elapsed.clock = { $recorded_at }
 
 journal.window.backup.age.elapsed.day = { $quantity ->
@@ -2124,8 +2072,6 @@ journal.window.backup.copy.offload.labels.device.free = ruang kosong
 
 journal.window.backup.copy.offload.labels.device.total = total ruang
 
-journal.window.backup.copy.offload.labels.eligible = siap keluar dari komputer jurnal Anda
-
 journal.window.backup.copy.offload.labels.floor.gb = batas minimum ruang kosong
 
 journal.window.backup.copy.offload.labels.floor.short = batas minimum
@@ -2139,10 +2085,6 @@ journal.window.backup.copy.offload.labels.last.offload = pemindahan terakhir
 journal.window.backup.copy.offload.labels.last.restore = pemulihan terakhir
 
 journal.window.backup.copy.offload.labels.last.verify = pemeriksaan acak terakhir
-
-journal.window.backup.copy.offload.labels.projected = di komputer jurnal Anda setelah penghapusan
-
-journal.window.backup.copy.offload.labels.proposed = diusulkan untuk keluar dari komputer jurnal Anda
 
 journal.window.backup.copy.offload.labels.raw.media = media asli di komputer jurnal Anda
 

@@ -535,10 +535,6 @@ journal.cli.backup.teardown.backup.only.held = deine Sicherung hält die einzige
 
 journal.cli.backup.teardown.confirm = Ausschalten und Löschen der Sicherung ohne { $yes_flag } verweigert. Dieser Vorgang entfernt alle Abbilder.
 
-journal.cli.backup.teardown.not.started = das Ausschalten und Löschen deiner Sicherung konnte nicht gestartet werden. es wurden keine Sicherungsänderungen vorgenommen.
-
-journal.cli.backup.teardown.partial = Ausschalten und Löschen der Sicherung wurde nicht abgeschlossen. behalte die Wiederherstellungsdateien und prüfe die festgehaltenen Auswirkungen, bevor du es erneut versuchst.
-
 journal.cli.backup.teardown.prelaunch.held = das Ausschalten und Löschen deiner Sicherung ist hier nicht verfügbar. es wurden keine Sicherungsänderungen vorgenommen.
 
 journal.cli.backup.usage.destination = { $command }: Fehler: unbekannte Argumente: { $arguments }
@@ -568,8 +564,6 @@ journal.cli.client.erase.backups.missing = Fehler: die Sicherung ist nicht einge
 journal.cli.client.erase.backups.next = Wird als Nächstes aus deinen Sicherungen entfernt.
 
 journal.cli.client.erase.backups.resume = Wird aus deinen Sicherungen entfernt, sobald du die Sicherung fortsetzt.
-
-journal.cli.client.erase.backups.unavailable = Fehler: dieses Journal kann noch nichts aus deinen Sicherungen entfernen.
 
 journal.cli.client.erase.backups.unchecked = Fehler: dein Journal konnte deine Sicherungen gerade nicht prüfen. Versuch es noch einmal oder übergib { $skip_backups }, um es endgültig zu löschen, ohne es aus deinen Sicherungen zu entfernen.
 

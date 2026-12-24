@@ -1039,10 +1039,10 @@ impl ExportService {
 
         let file = match tokio::fs::File::open(&zip_path).await {
             Ok(file) => file,
-            Err(_) => {
+            Err(error) => {
                 drop(guard);
-                return (StatusCode::GONE, Json(json!({ "code": "export_missing" })))
-                    .into_response();
+                let gone = json!({ "code": "export_missing", "detail": error.to_string() });
+                return (StatusCode::GONE, Json(gone)).into_response();
             }
         };
 
@@ -1055,12 +1055,9 @@ impl ExportService {
         .await
         {
             Ok(stream) => stream,
-            Err(_) => {
-                return (
-                    StatusCode::INTERNAL_SERVER_ERROR,
-                    Json(json!({ "code": "export_read_failed" })),
-                )
-                    .into_response();
+            Err(error) => {
+                let unread = json!({ "code": "export_read_failed", "detail": error.to_string() });
+                return (StatusCode::INTERNAL_SERVER_ERROR, Json(unread)).into_response();
             }
         };
 
@@ -1266,7 +1263,8 @@ fn run_prepare_worker(
                     None,
                 );
             } else if matches!(error, ArchiveError::SourceChanged { .. }) {
-                finish_with_error("failed", "source_changed", None, None, None);
+                let which = Some(error.to_string());
+                finish_with_error("failed", "source_changed", which, None, None);
             } else {
                 finish_with_error(
                     "failed",
@@ -1467,8 +1465,9 @@ fn run_prepare_worker(
                 };
                 finish_with_error("failed", "insufficient_journal_space", None, req, avail);
             }
-            EncodeArchiveError::Source(ArchiveError::SourceChanged { .. }) => {
-                finish_with_error("failed", "source_changed", None, None, None);
+            EncodeArchiveError::Source(ref error @ ArchiveError::SourceChanged { .. }) => {
+                let which = Some(error.to_string());
+                finish_with_error("failed", "source_changed", which, None, None);
             }
             EncodeArchiveError::ArchiveWrite { ref source, .. }
             | EncodeArchiveError::ArchiveFinish { ref source, .. }

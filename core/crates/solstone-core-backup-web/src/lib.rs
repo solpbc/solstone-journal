@@ -398,7 +398,7 @@ fn status_response(deps: &BackupWebDeps) -> axum::response::Response {
 fn offload_response(deps: &BackupWebDeps) -> axum::response::Response {
     offload_value(deps)
         .map(response::success)
-        .unwrap_or_else(|()| internal_error("the state of your older originals wasn't read"))
+        .unwrap_or_else(|()| internal_error(offload_enable::NO_STATE))
 }
 
 fn offload_value(deps: &BackupWebDeps) -> Result<Value, ()> {

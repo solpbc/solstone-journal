@@ -2544,70 +2544,6 @@ m6a6f75726e616c2e77696e646f772e6261636b75702e6167652e6261636b75702e6661696c65642
    *[other] Sicherungsversuch ist vor { $count } Wochen nicht gelungen
 }
 
-m6a6f75726e616c2e77696e646f772e6261636b75702e6167652e636865636b2e6661696c65642e636c6f636b = Stichprobe ist nicht gelungen · { $recorded_at }
-
-m6a6f75726e616c2e77696e646f772e6261636b75702e6167652e636865636b2e6661696c65642e646179 = { $i18nCategory ->
-    [one] Stichprobe ist vor { $count } Tag nicht gelungen
-   *[other] Stichprobe ist vor { $count } Tagen nicht gelungen
-}
-
-m6a6f75726e616c2e77696e646f772e6261636b75702e6167652e636865636b2e6661696c65642e686f7572 = { $i18nCategory ->
-    [one] Stichprobe ist vor { $count } Stunde nicht gelungen
-   *[other] Stichprobe ist vor { $count } Stunden nicht gelungen
-}
-
-m6a6f75726e616c2e77696e646f772e6261636b75702e6167652e636865636b2e6661696c65642e6d696e757465 = { $i18nCategory ->
-    [one] Stichprobe ist vor { $count } Minute nicht gelungen
-   *[other] Stichprobe ist vor { $count } Minuten nicht gelungen
-}
-
-m6a6f75726e616c2e77696e646f772e6261636b75702e6167652e636865636b2e6661696c65642e6d6f6e7468 = { $i18nCategory ->
-    [one] Stichprobe ist vor { $count } Monat nicht gelungen
-   *[other] Stichprobe ist vor { $count } Monaten nicht gelungen
-}
-
-m6a6f75726e616c2e77696e646f772e6261636b75702e6167652e636865636b2e6661696c65642e7365636f6e64 = { $i18nCategory ->
-    [one] Stichprobe ist vor { $count } Sekunde nicht gelungen
-   *[other] Stichprobe ist vor { $count } Sekunden nicht gelungen
-}
-
-m6a6f75726e616c2e77696e646f772e6261636b75702e6167652e636865636b2e6661696c65642e7765656b = { $i18nCategory ->
-    [one] Stichprobe ist vor { $count } Woche nicht gelungen
-   *[other] Stichprobe ist vor { $count } Wochen nicht gelungen
-}
-
-m6a6f75726e616c2e77696e646f772e6261636b75702e6167652e636865636b2e736b69707065642e636c6f636b = Stichprobe ließ sich nicht ausführen · { $recorded_at }
-
-m6a6f75726e616c2e77696e646f772e6261636b75702e6167652e636865636b2e736b69707065642e646179 = { $i18nCategory ->
-    [one] Stichprobe ließ sich vor { $count } Tag nicht ausführen
-   *[other] Stichprobe ließ sich vor { $count } Tagen nicht ausführen
-}
-
-m6a6f75726e616c2e77696e646f772e6261636b75702e6167652e636865636b2e736b69707065642e686f7572 = { $i18nCategory ->
-    [one] Stichprobe ließ sich vor { $count } Stunde nicht ausführen
-   *[other] Stichprobe ließ sich vor { $count } Stunden nicht ausführen
-}
-
-m6a6f75726e616c2e77696e646f772e6261636b75702e6167652e636865636b2e736b69707065642e6d696e757465 = { $i18nCategory ->
-    [one] Stichprobe ließ sich vor { $count } Minute nicht ausführen
-   *[other] Stichprobe ließ sich vor { $count } Minuten nicht ausführen
-}
-
-m6a6f75726e616c2e77696e646f772e6261636b75702e6167652e636865636b2e736b69707065642e6d6f6e7468 = { $i18nCategory ->
-    [one] Stichprobe ließ sich vor { $count } Monat nicht ausführen
-   *[other] Stichprobe ließ sich vor { $count } Monaten nicht ausführen
-}
-
-m6a6f75726e616c2e77696e646f772e6261636b75702e6167652e636865636b2e736b69707065642e7365636f6e64 = { $i18nCategory ->
-    [one] Stichprobe ließ sich vor { $count } Sekunde nicht ausführen
-   *[other] Stichprobe ließ sich vor { $count } Sekunden nicht ausführen
-}
-
-m6a6f75726e616c2e77696e646f772e6261636b75702e6167652e636865636b2e736b69707065642e7765656b = { $i18nCategory ->
-    [one] Stichprobe ließ sich vor { $count } Woche nicht ausführen
-   *[other] Stichprobe ließ sich vor { $count } Wochen nicht ausführen
-}
-
 m6a6f75726e616c2e77696e646f772e6261636b75702e6167652e656c61707365642e636c6f636b = { $recorded_at }
 
 m6a6f75726e616c2e77696e646f772e6261636b75702e6167652e656c61707365642e646179 = { $i18nCategory ->
@@ -2967,7 +2903,7 @@ m6a6f75726e616c2e77696e646f772e6261636b75702e636f70792e6d616e6167656d656e742e746
 
 m6a6f75726e616c2e77696e646f772e6261636b75702e636f70792e6d616e6167656d656e742e74656172646f776e2e726573746f72652e66697273742e616374696f6e = zuerst ältere Originale wiederherstellen
 
-m6a6f75726e616c2e77696e646f772e6261636b75702e636f70792e6f66666c6f61642e616374696f6e2e6572726f72 = die Medienauslagerung konnte nicht abgeschlossen werden. prüfe die Sicherungseinrichtung, dann versuch es noch einmal.
+m6a6f75726e616c2e77696e646f772e6261636b75702e636f70792e6f66666c6f61642e616374696f6e2e6572726f72 = media offload couldn't finish that. try again, and get help if it happens again.
 
 m6a6f75726e616c2e77696e646f772e6261636b75702e636f70792e6f66666c6f61642e616374696f6e732e636865636b2e7072657061726174696f6e = Vorbereitung prüfen
 
@@ -3005,8 +2941,6 @@ m6a6f75726e616c2e77696e646f772e6261636b75702e636f70792e6f66666c6f61642e6c6162656
 
 m6a6f75726e616c2e77696e646f772e6261636b75702e636f70792e6f66666c6f61642e6c6162656c732e6465766963652e746f74616c = gesamter Speicherplatz
 
-m6a6f75726e616c2e77696e646f772e6261636b75702e636f70792e6f66666c6f61642e6c6162656c732e656c696769626c65 = bereit, den Computer deines Journals zu verlassen
-
 m6a6f75726e616c2e77696e646f772e6261636b75702e636f70792e6f66666c6f61642e6c6162656c732e666c6f6f722e6762 = Untergrenze für freien Speicherplatz
 
 m6a6f75726e616c2e77696e646f772e6261636b75702e636f70792e6f66666c6f61642e6c6162656c732e666c6f6f722e73686f7274 = Untergrenze
@@ -3020,10 +2954,6 @@ m6a6f75726e616c2e77696e646f772e6261636b75702e636f70792e6f66666c6f61642e6c6162656
 m6a6f75726e616c2e77696e646f772e6261636b75702e636f70792e6f66666c6f61642e6c6162656c732e6c6173742e726573746f7265 = letzte Wiederherstellung
 
 m6a6f75726e616c2e77696e646f772e6261636b75702e636f70792e6f66666c6f61642e6c6162656c732e6c6173742e766572696679 = letzte Stichprobe
-
-m6a6f75726e616c2e77696e646f772e6261636b75702e636f70792e6f66666c6f61642e6c6162656c732e70726f6a6563746564 = auf dem Computer deines Journals nach dem Entfernen
-
-m6a6f75726e616c2e77696e646f772e6261636b75702e636f70792e6f66666c6f61642e6c6162656c732e70726f706f736564 = zum Entfernen vom Computer deines Journals vorgeschlagen
 
 m6a6f75726e616c2e77696e646f772e6261636b75702e636f70792e6f66666c6f61642e6c6162656c732e7261772e6d65646961 = Originalmedien auf dem Computer deines Journals
 
@@ -3127,19 +3057,19 @@ m6a6f75726e616c2e77696e646f772e6261636b75702e636f70792e6f66666c6f61642e7374616b6
 
 m6a6f75726e616c2e77696e646f772e6261636b75702e636f70792e6f66666c6f61642e7374616b65732e7632 = die Medienauslagerung listet dann ältere Originale in der Ansicht Originale auf. vom Computer deines Journals wird nichts entfernt, bis du es dort genehmigst. danach hält deine verschlüsselte Sicherung die einzige Kopie, und nur dein Wiederherstellungsschlüssel kann sie öffnen.
 
-m6a6f75726e616c2e77696e646f772e6261636b75702e636f70792e6f66666c6f61642e7374616c6c2e726561736f6e2e6c6162656c732e617263686976652e6661696c6564 = die Medienauslagerung konnte ältere Medien nicht zur verschlüsselten Sicherung hinzufügen.
+m6a6f75726e616c2e77696e646f772e6261636b75702e636f70792e6f66666c6f61642e7374616c6c2e726561736f6e2e6c6162656c732e617263686976652e6661696c6564 = media offload couldn't add older originals to your backup.
 
 m6a6f75726e616c2e77696e646f772e6261636b75702e636f70792e6f66666c6f61642e7374616c6c2e726561736f6e2e6c6162656c732e6261636b75702e6661696c696e67 = für die Medienauslagerung ist eine aktuelle, erfolgreiche verschlüsselte Sicherung nötig.
 
 m6a6f75726e616c2e77696e646f772e6261636b75702e636f70792e6f66666c6f61642e7374616c6c2e726561736f6e2e6c6162656c732e6261636b75702e6e6f742e7265616479 = verschlüsselte Sicherung muss die Einrichtung beenden, bevor die Medienauslagerung laufen kann.
 
-m6a6f75726e616c2e77696e646f772e6261636b75702e636f70792e6f66666c6f61642e7374616c6c2e726561736f6e2e6c6162656c732e636f6e6669726d2e6661696c6564 = die Medienauslagerung konnte die gesicherten Medien nicht überprüfen.
+m6a6f75726e616c2e77696e646f772e6261636b75702e636f70792e6f66666c6f61642e7374616c6c2e726561736f6e2e6c6162656c732e636f6e6669726d2e6661696c6564 = media offload couldn't confirm what's in your backup.
 
-m6a6f75726e616c2e77696e646f772e6261636b75702e636f70792e6f66666c6f61642e7374616c6c2e726561736f6e2e6c6162656c732e636f6e6669726d2e746f6f6c2e6661696c6564 = die Medienauslagerung konnte das Werkzeug zur Überprüfung nicht ausführen.
+m6a6f75726e616c2e77696e646f772e6261636b75702e636f70792e6f66666c6f61642e7374616c6c2e726561736f6e2e6c6162656c732e636f6e6669726d2e746f6f6c2e6661696c6564 = media offload couldn't read your backup.
 
 m6a6f75726e616c2e77696e646f772e6261636b75702e636f70792e6f66666c6f61642e7374616c6c2e726561736f6e2e6c6162656c732e6c6f636b6564 = die Medienauslagerung wartet, bis die Sicherungswartung fertig ist.
 
-m6a6f75726e616c2e77696e646f772e6261636b75702e636f70792e6f66666c6f61642e7374616c6c2e726561736f6e2e6c6162656c732e756e65787065637465642e6572726f72 = Medienauslagerung ist unerwartet gestoppt. versuch es nach der Sicherungswartung noch einmal.
+m6a6f75726e616c2e77696e646f772e6261636b75702e636f70792e6f66666c6f61642e7374616c6c2e726561736f6e2e6c6162656c732e756e65787065637465642e6572726f72 = something unexpected stopped media offload.
 
 m6a6f75726e616c2e77696e646f772e6261636b75702e636f70792e6f66666c6f61642e7374616c6c2e726561736f6e2e6c6162656c732e766572696669636174696f6e2e6661696c6564 = die letzte Sicherungsstichprobe ist fehlgeschlagen. die Medienauslagerung wartet auf eine bestandene.
 
@@ -3191,7 +3121,7 @@ m6a6f75726e616c2e77696e646f772e6261636b75702e636f70792e6f7065726174696f6e2e72656
 
 m6a6f75726e616c2e77696e646f772e6261636b75702e636f70792e6f7065726174696f6e2e726561736f6e2e6c6162656c732e64657374696e6174696f6e2e6368616e676564 = your backup's settings changed while this was running, so it stopped. try again.
 
-m6a6f75726e616c2e77696e646f772e6261636b75702e636f70792e6f7065726174696f6e2e726561736f6e2e6c6162656c732e64657374696e6174696f6e2e756e737570706f72746564 = deine Sicherungseinstellungen sind unvollständig, so erreicht dein Journal die Sicherung nicht, und an der Sicherung wurde nichts geändert.
+m6a6f75726e616c2e77696e646f772e6261636b75702e636f70792e6f7065726174696f6e2e726561736f6e2e6c6162656c732e64657374696e6174696f6e2e756e737570706f72746564 = your backup's settings are incomplete, so your journal can't reach it, and no backup changes were made. get help with this one.
 
 m6a6f75726e616c2e77696e646f772e6261636b75702e636f70792e6f7065726174696f6e2e726561736f6e2e6c6162656c732e65787069726564 = die Freigabe hat zu lange gedauert. versuch es noch einmal.
 
@@ -3247,11 +3177,13 @@ m6a6f75726e616c2e77696e646f772e6261636b75702e636f70792e6f7065726174696f6e2e72656
 
 m6a6f75726e616c2e77696e646f772e6261636b75702e636f70792e6f7065726174696f6e2e726561736f6e2e6c6162656c732e73746f726167652e756e72656163686564 = das Ausschalten und Löschen deiner Sicherung wurde gestoppt, und dieser Versuch hat nichts gelöscht. versuch es noch einmal. falls es weiter stoppt, prüfe deine Verbindung und den Speicher deiner Sicherung.
 
-m6a6f75726e616c2e77696e646f772e6261636b75702e636f70792e6f7065726174696f6e2e726561736f6e2e6c6162656c732e74656172646f776e2e6e6f742e73746172746564 = das Ausschalten und Löschen deiner Sicherung konnte nicht starten. an der Sicherung wurden keine Änderungen vorgenommen.
+m6a6f75726e616c2e77696e646f772e6261636b75702e636f70792e6f7065726174696f6e2e726561736f6e2e6c6162656c732e74656172646f776e2e6e6f742e73746172746564 = turning off and deleting your backup couldn't start. no backup changes were made. try again, and if it still can't start, get help.
 
-m6a6f75726e616c2e77696e646f772e6261636b75702e636f70792e6f7065726174696f6e2e726561736f6e2e6c6162656c732e74656172646f776e2e7061727469616c = das Ausschalten und Löschen deiner Sicherung hat unterwegs gestoppt, daher kann ein Teil oder alles davon gelöscht sein. falls die Sicherung noch an ist, versuch es noch einmal, um abzuschließen.
+m6a6f75726e616c2e77696e646f772e6261636b75702e636f70792e6f7065726174696f6e2e726561736f6e2e6c6162656c732e74656172646f776e2e7061727469616c = turning off and deleting your backup stopped partway, so some or all of it may be deleted. if backup is still on, try again to finish. if it stops again, get help.
 
-m6a6f75726e616c2e77696e646f772e6261636b75702e636f70792e6f7065726174696f6e2e726561736f6e2e6c6162656c732e74656172646f776e2e746f6f6c2e756e617661696c61626c65 = das Sicherungsprogramm, das zu deinem Journal gehört, fehlt, deshalb wurde an der Sicherung nichts geändert.
+m6a6f75726e616c2e77696e646f772e6261636b75702e636f70792e6f7065726174696f6e2e726561736f6e2e6c6162656c732e74656172646f776e2e746f6f6c2e756e617661696c61626c65 = the backup program that comes with your journal can't be used, so no backup changes were made. restart your journal's computer, then try again. if that doesn't help, reinstall your journal.
+
+m6a6f75726e616c2e77696e646f772e6261636b75702e636f70792e6f7065726174696f6e2e726561736f6e2e6c6162656c732e74656172646f776e2e756e6b6e6f776e = your journal can't tell how far turning off got, so some or all of your backup may be deleted. restart your journal, then open backup again. if backup is still on, try again to finish.
 
 m6a6f75726e616c2e77696e646f772e6261636b75702e636f70792e6f7065726174696f6e2e726561736f6e2e6c6162656c732e74696d656f7574 = das Ziel hat zu lange gebraucht, um zu antworten. versuch es gleich noch einmal.
 
@@ -3391,6 +3323,10 @@ m6a6f75726e616c2e77696e646f772e6261636b75702e6f66666c6f61642e726573746f72652e756
 m6a6f75726e616c2e77696e646f772e6261636b75702e6f66666c6f61642e726573746f72652e756e7265616461626c652e68656164696e67 = es konnte nicht alles wiederhergestellt werden
 
 m6a6f75726e616c2e77696e646f772e6261636b75702e6f66666c6f61642e726573746f72652e756e7265616461626c652e73746570 = wähle "diesen Tag wiederherstellen", um es erneut zu versuchen. falls nicht alles zurückkommt, hol dir Hilfe. lass deine Sicherung unverändert, bis alles zurück ist: schalte sie nicht aus und ändere das Ziel nicht. sie enthält möglicherweise die einzige Kopie dessen, was nicht zurückkam.
+
+m6a6f75726e616c2e77696e646f772e6261636b75702e6f66666c6f61642e73746f707065642e737465702e6461696c79 = it won't remove an original until its copy in your backup has been checked. it tries again every day. if this stays, get help.
+
+m6a6f75726e616c2e77696e646f772e6261636b75702e6f66666c6f61642e73746f707065642e737465702e6f6e6365 = it won't remove an original until its copy in your backup has been checked. get help if this happens again.
 
 m6a6f75726e616c2e77696e646f772e6261636b75702e726573706f6e73652e6261636b75702e7265667573616c2e612e6261636b75702e63616e2e742e73746172742e62656361757365 = a backup can't start because your journal's background service isn't running. restart your journal's computer, then try again. if this stays, get help.
 
@@ -7631,6 +7567,10 @@ m6a6f75726e616c2e77696e646f772e6578706f72742e64726976652e6c6162656c2e74656d70 = 
 
 m6a6f75726e616c2e77696e646f772e6578706f72742e64726976652e74656d70 = dem temporären Laufwerk deines Journals
 
+m6a6f75726e616c2e77696e646f772e6578706f72742e6572722e627573792e626f6479 = another copy is already being prepared or downloaded. try again once it finishes.
+
+m6a6f75726e616c2e77696e646f772e6578706f72742e6572722e627573792e7469746c65 = another copy is in progress
+
 m6a6f75726e616c2e77696e646f772e6578706f72742e6572722e636865636b73756d2e616374696f6e = erneut speichern
 
 m6a6f75726e616c2e77696e646f772e6578706f72742e6572722e636865636b73756d2e626f6479 = die heruntergeladene Datei hat die Prüfung nicht bestanden. Eine vorhandene Datei an diesem Ort blieb unverändert. Versuch, erneut zu speichern.
@@ -7647,6 +7587,10 @@ m6a6f75726e616c2e77696e646f772e6578706f72742e6572722e646573742e77726974652e626f6
 
 m6a6f75726e616c2e77696e646f772e6578706f72742e6572722e646573742e77726974652e7469746c65 = Schreiben auf das gewählte Laufwerk nicht abgeschlossen
 
+m6a6f75726e616c2e77696e646f772e6578706f72742e6572722e646f776e6c6f61642e626f6479 = the prepared ZIP is gone or can't be read. prepare a new copy, and if this happens again, get help.
+
+m6a6f75726e616c2e77696e646f772e6578706f72742e6572722e646f776e6c6f61642e7469746c65 = couldn't download this copy
+
 m6a6f75726e616c2e77696e646f772e6578706f72742e6572722e6572617365642e626f6479 = Elemente wurden endgültig aus dem Papierkorb gelöscht. Deshalb wurde auch die zuvor vorbereitete Kopie entfernt. Bereite eine neue Kopie vor, wenn du bereit bist.
 
 m6a6f75726e616c2e77696e646f772e6578706f72742e6572722e6572617365642e7469746c65 = vorbereitete Kopie nach endgültiger Löschung aus dem Papierkorb entfernt
@@ -7657,7 +7601,7 @@ m6a6f75726e616c2e77696e646f772e6578706f72742e6572722e657870697265642e626f6479 = 
 
 m6a6f75726e616c2e77696e646f772e6578706f72742e6572722e657870697265642e7469746c65 = vorbereitete Kopie abgelaufen
 
-m6a6f75726e616c2e77696e646f772e6578706f72742e6572722e67656e657269632e626f6479 = die Vorbereitung wurde unterbrochen. Es wurde kein unvollständiges ZIP behalten. Versuche erneut, die Kopie vorzubereiten.
+m6a6f75726e616c2e77696e646f772e6578706f72742e6572722e67656e657269632e626f6479 = something interrupted preparation, so no partial ZIP was kept. try again, and if it stops again, get help.
 
 m6a6f75726e616c2e77696e646f772e6578706f72742e6572722e67656e657269632e7469746c65 = diese Kopie konnte nicht vorbereitet werden
 
@@ -7723,9 +7667,9 @@ m6a6f75726e616c2e77696e646f772e6578706f72742e6d6f76652e7374657034 = sobald das n
 
 m6a6f75726e616c2e77696e646f772e6578706f72742e6d6f76652e73756d6d617279 = ziehst du mit deinem Journal auf einen neuen Computer um?
 
-m6a6f75726e616c2e77696e646f772e6578706f72742e6f66666c6f61642e64656772616465642e626f6479 = einige ältere Aufnahmen könnten nur in deiner Sicherung liegen und damit in diesem ZIP fehlen. Prüfe die Sicherung, bevor du dieses Journal umziehst oder außer Betrieb nimmst.
+m6a6f75726e616c2e77696e646f772e6578706f72742e6f66666c6f61642e64656772616465642e626f6479 = some older recordings may be only in your backup and not in this ZIP. keep your backup, and get help before you retire this journal.
 
-m6a6f75726e616c2e77696e646f772e6578706f72742e6f66666c6f61642e64656772616465642e7469746c65 = das Auslagerungsprotokoll konnte nicht vollständig gelesen werden
+m6a6f75726e616c2e77696e646f772e6578706f72742e6f66666c6f61642e64656772616465642e7469746c65 = couldn't read the full record of what media offload moved
 
 m6a6f75726e616c2e77696e646f772e6578706f72742e6f66666c6f61642e6865616c7468792e626f6479 = { $size } an ausgelagerten Aufnahmen liegen weder in diesem Journal noch in diesem ZIP. Die Sicherungseinstellungen und das Auslagerungsprotokoll sind enthalten. Ein wiederhergestelltes Journal kann diese Tage zurückholen, wenn du die Sicherung und den Wiederherstellungsschlüssel hast.
 
@@ -20068,6 +20012,8 @@ m6a6f75726e616c2e77696e646f772e73657474696e67732e636f6e73656e742e74726173682e636
 
 m6a6f75726e616c2e77696e646f772e73657474696e67732e636f6e73656e742e74726173682e636f70792e6f746865722e6f746865722e7468696e67732e696e2e796f75722e6a6f75726e616c = andere Dinge in deinem Journal
 
+m6a6f75726e616c2e77696e646f772e73657474696e67732e636f6e73656e742e74726173682e636f70792e706172742e6765742e68656c702e776974682e6f6c6465722e6261636b757073 = get help if you need those removed too.
+
 m6a6f75726e616c2e77696e646f772e73657474696e67732e636f6e73656e742e74726173682e636f70792e72616e67652e63686f6f73652e612e6e756d6265722e66726f6d2e746f = wähle eine Zahl von 1 bis 30.
 
 m6a6f75726e616c2e77696e646f772e73657474696e67732e636f6e73656e742e74726173682e636f70792e7265636f7264696e67696e74726173682e7265636f7665722e6974732e7365676d656e742e66726f6d2e7468652e7472617368 = stelle zuerst sein Segment aus dem Papierkorb wieder her, dann das.
@@ -20160,6 +20106,8 @@ m6a6f75726e616c2e77696e646f772e73657474696e67732e636f6e73656e742e74726173682e636
 
 m6a6f75726e616c2e77696e646f772e73657474696e67732e636f6e73656e742e74726173682e636f70792e77616974627573792e746869732e7374617274732e7768656e2e7468652e6261636b75702e74686174 = das beginnt, wenn die Sicherung fertig ist, die jetzt läuft.
 
+m6a6f75726e616c2e77696e646f772e73657474696e67732e636f6e73656e742e74726173682e636f70792e776169746572726f722e636f756c646e742e726561642e776861742e69742e6e65656473 = your journal couldn't read what's needed to remove them.
+
 m6a6f75726e616c2e77696e646f772e73657474696e67732e636f6e73656e742e74726173682e636f70792e77616974696e676f776e6d616e796f6e652e7468652e7365676d656e742e66726f6d2e7468656d2e746861742e7761697473 = das Segment von ihnen, das für sich im Papierkorb wartet, wird mit ihnen zusammen endgültig gelöscht.
 
 m6a6f75726e616c2e77696e646f772e73657474696e67732e636f6e73656e742e74726173682e636f70792e77616974696e676f776e6f6e656f6e652e7468652e7365676d656e742e66726f6d2e69742e746861742e7761697473 = das Segment davon, das für sich im Papierkorb wartet, wird mit ihm zusammen endgültig gelöscht.
@@ -20167,6 +20115,8 @@ m6a6f75726e616c2e77696e646f772e73657474696e67732e636f6e73656e742e74726173682e636
 m6a6f75726e616c2e77696e646f772e73657474696e67732e636f6e73656e742e74726173682e636f70792e776169746f66666c696e652e796f75722e6a6f75726e616c2e63616e2e742e72656163682e796f7572 = dein Journal kann deinen Sicherungsspeicher gerade nicht erreichen. es versucht es weiter.
 
 m6a6f75726e616c2e77696e646f772e73657474696e67732e636f6e73656e742e74726173682e636f70792e776169747061757365642e6261636b75702e69732e7061757365642e736f2e746869732e68617070656e73 = die Sicherung ist pausiert, also passiert das, sobald du sie fortsetzt.
+
+m6a6f75726e616c2e77696e646f772e73657474696e67732e636f6e73656e742e74726173682e636f70792e77616974726566757365642e6261636b75702e63616e742e62652e757365642e6e6f77 = your journal can't use your backup right now. open backup to check it.
 
 m6a6f75726e616c2e77696e646f772e73657474696e67732e636f6e73656e742e74726173682e636f70792e7761697473626f74682e7265636f7665722e7468652e7365676d656e74732e616e642e696d706f7274732e6974 = stelle zuerst die Segmente und Importe wieder her, aus denen die Stimmendaten entfernt wurden. sie sind im Papierkorb.
 
@@ -23689,6 +23639,8 @@ m6a6f75726e616c2e77696e646f772e73657474696e67732e7472616e7363726962652e72756e746
 
 m6a6f75726e616c2e77696e646f772e73657474696e67732e7472616e7363726962652e72756e74696d652e77696e646f77732e706172616b6565742e637070 = { "Windows" } { "parakeet.cpp" }
 
+m6a6f75726e616c2e77696e646f772e73657474696e67732e74726173682e6261636b75702e64656c6574652e72656675736564 = your storage said no. if the storage key your journal uses can't delete files, give it that permission.
+
 m6a6f75726e616c2e77696e646f772e73657474696e67732e74726173682e6261636b75702e6661696c65642e636f756e74 = { $i18nCategory ->
     [one] 1 endgültig gelöschter Eintrag konnte diesmal nicht aus deinen Sicherungen entfernt werden.
    *[other] { $erased } endgültig gelöschte Einträge konnten diesmal nicht aus deinen Sicherungen entfernt werden.
@@ -23718,7 +23670,7 @@ m6a6f75726e616c2e77696e646f772e73657474696e67732e74726173682e6261636b75702e73746
    *[other] keine Sicherung kann { $remaining } endgültig gelöschte Einträge wiederherstellen, aber Kopien davon bleiben in deinem Bucket.
 }
 
-m6a6f75726e616c2e77696e646f772e73657474696e67732e74726173682e6261636b75702e73746f726167652e72656675736564 = dein Speicher hat nein gesagt oder ja gesagt und sie behalten. wenn der Schlüssel, den dein Journal verwendet, keine Dateien löschen kann, gib ihm diese Berechtigung.
+m6a6f75726e616c2e77696e646f772e73657474696e67732e74726173682e6261636b75702e73746f726167652e72656675736564 = your storage said no, or said yes and kept them. if the storage key your journal uses can't delete files, give it that permission.
 
 m6a6f75726e616c2e77696e646f772e73657474696e67732e74726173682e6261636b75702e756e6b6e6f776e2e636f756e74 = { $i18nCategory ->
     [one] keine Sicherung kann 1 endgültig gelöschten Eintrag wiederherstellen. dein Journal konnte nicht bestätigen, dass die Kopien aus deinem Bucket entfernt wurden.
@@ -24610,7 +24562,9 @@ m6a6f75726e616c2e77696e646f772e7368617265642e6170702e77696e646f772e6578706c616e6
 
 m6a6f75726e616c2e77696e646f772e7368617265642e6170702e77696e646f772e6578706c616e6174696f6e2e7468656e2e726573746f72696e672e796f75722e6a6f75726e616c2e66726f6d2e612e76617269616e7432 = dann kann das Wiederherstellen deines Journals aus einer Sicherung sie nicht zurückbringen. deine Sicherungen bleiben, mit allem anderen darin.
 
-m6a6f75726e616c2e77696e646f772e7368617265642e6170702e77696e646f772e6578706c616e6174696f6e2e796f75722e6a6f75726e616c2e636f756c646e2e742e636865636b2e796f7572 = dein Journal konnte deine Sicherungen gerade nicht prüfen. deshalb bleiben sie unverändert.
+m6a6f75726e616c2e77696e646f772e7368617265642e6170702e77696e646f772e6578706c616e6174696f6e2e796f75722e6a6f75726e616c2e636f756c646e2e742e636865636b2e796f7572 = your journal couldn't check your backups just now, so this leaves them as they are. to remove it from your backups too, wait and erase it later.
+
+m6a6f75726e616c2e77696e646f772e7368617265642e6170702e77696e646f772e6578706c616e6174696f6e2e796f75722e6a6f75726e616c2e636f756c646e2e742e636865636b2e796f75722e6d616e79 = your journal couldn't check your backups just now, so this leaves them as they are. to remove these from your backups too, wait and erase them later.
 
 m6a6f75726e616c2e77696e646f772e7368617265642e6368616e67652e6e6f742e7361766564 = das hat nicht geklappt. mach es noch einmal, sobald dein Journal verbunden ist.
 

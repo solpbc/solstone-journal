@@ -539,10 +539,6 @@ journal.cli.backup.teardown.backup.only.held = il tuo backup tiene l'unica copia
 
 journal.cli.backup.teardown.confirm = Per disattivare ed eliminare il backup usa { $yes_flag }. Verranno rimosse tutte le istantanee.
 
-journal.cli.backup.teardown.not.started = non è stato possibile avviare la disattivazione e l'eliminazione del tuo backup. non è stata fatta nessuna modifica al backup.
-
-journal.cli.backup.teardown.partial = disattivazione ed eliminazione del backup interrotte. conserva i file di ripristino e verifica gli effetti registrati prima di riprovare.
-
 journal.cli.backup.teardown.prelaunch.held = disattivare ed eliminare il tuo backup non è disponibile qui. non è stata fatta nessuna modifica al backup.
 
 journal.cli.backup.usage.destination = { $command }: errore: argomenti non riconosciuti: { $arguments }
@@ -572,8 +568,6 @@ journal.cli.client.erase.backups.missing = Errore: il backup non è configurato,
 journal.cli.client.erase.backups.next = La rimozione dai tuoi backup è il prossimo passo.
 
 journal.cli.client.erase.backups.resume = Verrà rimosso dai tuoi backup quando riprenderai il backup.
-
-journal.cli.client.erase.backups.unavailable = Errore: questo diario non può ancora rimuovere cose dai tuoi backup.
 
 journal.cli.client.erase.backups.unchecked = Errore: non è stato possibile controllare i tuoi backup proprio ora. Riprova, oppure passa { $skip_backups } per cancellare senza rimuoverlo dai tuoi backup.
 

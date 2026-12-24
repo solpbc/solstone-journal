@@ -517,6 +517,7 @@ fn a_run_from_the_terminal_records_earlier_runs_and_its_own_end() {
                 last["reason"], OFFLOAD_STALL_ARCHIVE_FAILED,
                 "a test has no tools"
             );
+            assert!(last["error_text"].is_string(), "{last}");
         } else {
             assert_eq!(last["time"], 7);
         }

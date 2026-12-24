@@ -1,0 +1,16 @@
+{
+  "description": "Backup page, under the line about the last media offload when it stopped with an error. 'It' is media offload, named in the line above. Media offload is off or backup is paused, so nothing runs by itself. A 'get help' button follows.",
+  "context": "Backup page, under the line about the last media offload when it stopped with an error. 'It' is media offload, named in the line above. Media offload is off or backup is paused, so nothing runs by itself. A 'get help' button follows.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "26484737535f0487486cda0351cb85c8a1cce6abf61746222a75463d5bc369cd",
+  "max_length": 171,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

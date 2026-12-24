@@ -539,10 +539,6 @@ journal.cli.backup.teardown.backup.only.held = seu backup guarda a única cópia
 
 journal.cli.backup.teardown.confirm = Recusando excluir o backup sem { $yes_flag }. Isso faz o backup esquecer todos os instantâneos.
 
-journal.cli.backup.teardown.not.started = não foi possível começar a desativar e excluir seu backup. nenhuma alteração foi feita no backup.
-
-journal.cli.backup.teardown.partial = a exclusão do backup não terminou. guarde os arquivos de recuperação e revise os efeitos registrados antes de tentar novamente.
-
 journal.cli.backup.teardown.prelaunch.held = não é possível desativar e excluir seu backup por aqui. nenhuma alteração foi feita no backup.
 
 journal.cli.backup.usage.destination = { $command }: erro: argumentos não reconhecidos: { $arguments }

@@ -437,10 +437,6 @@ journal.cli.backup.teardown.backup.only.held = మీ మీడియాలో �
 
 journal.cli.backup.teardown.confirm = { $yes_flag } లేకుండా బ్యాకప్‌ను ఆఫ్ చేసి తొలగించడం సాధ్యం కాదు. ఈ చర్య అన్ని స్నాప్‌షాట్‌లను తీసివేస్తుంది.
 
-journal.cli.backup.teardown.not.started = మీ బ్యాకప్‌ను ఆఫ్ చేసి తొలగించడం స్టార్ట్ చేయలేకపోయింది. బ్యాకప్ మార్పులు ఏవీ చేయలేదు.
-
-journal.cli.backup.teardown.partial = బ్యాకప్‌ను ఆఫ్ చేసి తొలగించే ప్రక్రియ పూర్తి కాలేదు. రికవరీ ఫైల్‌లను ఉంచుకోండి. మళ్ళీ ప్రయత్నించే ముందు నమోదైన ప్రభావాలను సమీక్షించండి.
-
 journal.cli.backup.teardown.prelaunch.held = మీ బ్యాకప్‌ను ఆఫ్ చేసి తొలగించడం ఇక్కడ అందుబాటులో లేదు. బ్యాకప్ మార్పులు ఏవీ చేయలేదు.
 
 journal.cli.backup.usage.destination = { $command }: లోపం: గుర్తించని ఆర్గ్యుమెంట్‌లు: { $arguments }
@@ -2131,8 +2127,6 @@ journal.cli.client.erase.backups.missing = లోపం: బ్యాకప్ �
 journal.cli.client.erase.backups.next = తర్వాత దాన్ని మీ బ్యాకప్‌ల నుంచి తీసివేస్తుంది.
 
 journal.cli.client.erase.backups.resume = మీరు బ్యాకప్‌ను కొనసాగించిన తర్వాత దాన్ని మీ బ్యాకప్‌ల నుంచి తీసివేస్తుంది.
-
-journal.cli.client.erase.backups.unavailable = లోపం: ఈ జర్నల్ ఇంకా మీ బ్యాకప్‌ల నుండి వాటిని తీసివేయలేకపోతోంది.
 
 journal.cli.client.erase.backups.unchecked = లోపం: మీ జర్నల్ ఇప్పుడే మీ బ్యాకప్‌లను తనిఖీ చేయలేకపోయింది. మళ్ళీ ప్రయత్నించండి, లేదా మీ బ్యాకప్‌ల నుండి తీసివేయకుండా తుడిచివేయడానికి { $skip_backups } పాస్ చేయండి.
 

@@ -42,94 +42,6 @@ journal.window.backup.age.backup.failed.week =
        *[other] el intento de copia de seguridad falló hace { $count } semanas
     }
 
-journal.window.backup.age.check.failed.clock = la revisión por muestreo falló · { $recorded_at }
-
-journal.window.backup.age.check.failed.day =
-    { $quantity ->
-        [one] la revisión por muestreo falló hace { $count } día
-        [many] la revisión por muestreo falló hace { $count } días
-       *[other] la revisión por muestreo falló hace { $count } días
-    }
-
-journal.window.backup.age.check.failed.hour =
-    { $quantity ->
-        [one] la revisión por muestreo falló hace { $count } hora
-        [many] la revisión por muestreo falló hace { $count } horas
-       *[other] la revisión por muestreo falló hace { $count } horas
-    }
-
-journal.window.backup.age.check.failed.minute =
-    { $quantity ->
-        [one] la revisión por muestreo falló hace { $count } minuto
-        [many] la revisión por muestreo falló hace { $count } minutos
-       *[other] la revisión por muestreo falló hace { $count } minutos
-    }
-
-journal.window.backup.age.check.failed.month =
-    { $quantity ->
-        [one] la revisión por muestreo falló hace { $count } mes
-        [many] la revisión por muestreo falló hace { $count } meses
-       *[other] la revisión por muestreo falló hace { $count } meses
-    }
-
-journal.window.backup.age.check.failed.second =
-    { $quantity ->
-        [one] la revisión por muestreo falló hace { $count } segundo
-        [many] la revisión por muestreo falló hace { $count } segundos
-       *[other] la revisión por muestreo falló hace { $count } segundos
-    }
-
-journal.window.backup.age.check.failed.week =
-    { $quantity ->
-        [one] la revisión por muestreo falló hace { $count } semana
-        [many] la revisión por muestreo falló hace { $count } semanas
-       *[other] la revisión por muestreo falló hace { $count } semanas
-    }
-
-journal.window.backup.age.check.skipped.clock = no se pudo hacer la revisión por muestreo · { $recorded_at }
-
-journal.window.backup.age.check.skipped.day =
-    { $quantity ->
-        [one] no se pudo hacer la revisión por muestreo hace { $count } día
-        [many] no se pudo hacer la revisión por muestreo hace { $count } días
-       *[other] no se pudo hacer la revisión por muestreo hace { $count } días
-    }
-
-journal.window.backup.age.check.skipped.hour =
-    { $quantity ->
-        [one] no se pudo hacer la revisión por muestreo hace { $count } hora
-        [many] no se pudo hacer la revisión por muestreo hace { $count } horas
-       *[other] no se pudo hacer la revisión por muestreo hace { $count } horas
-    }
-
-journal.window.backup.age.check.skipped.minute =
-    { $quantity ->
-        [one] no se pudo hacer la revisión por muestreo hace { $count } minuto
-        [many] no se pudo hacer la revisión por muestreo hace { $count } minutos
-       *[other] no se pudo hacer la revisión por muestreo hace { $count } minutos
-    }
-
-journal.window.backup.age.check.skipped.month =
-    { $quantity ->
-        [one] no se pudo hacer la revisión por muestreo hace { $count } mes
-        [many] no se pudo hacer la revisión por muestreo hace { $count } meses
-       *[other] no se pudo hacer la revisión por muestreo hace { $count } meses
-    }
-
-journal.window.backup.age.check.skipped.second =
-    { $quantity ->
-        [one] no se pudo hacer la revisión por muestreo hace { $count } segundo
-        [many] no se pudo hacer la revisión por muestreo hace { $count } segundos
-       *[other] no se pudo hacer la revisión por muestreo hace { $count } segundos
-    }
-
-journal.window.backup.age.check.skipped.week =
-    { $quantity ->
-        [one] no se pudo hacer la revisión por muestreo hace { $count } semana
-        [many] no se pudo hacer la revisión por muestreo hace { $count } semanas
-       *[other] no se pudo hacer la revisión por muestreo hace { $count } semanas
-    }
-
 journal.window.backup.age.elapsed.clock = { $recorded_at }
 
 journal.window.backup.age.elapsed.day =
@@ -1646,8 +1558,6 @@ journal.window.backup.copy.offload.labels.device.free = espacio libre
 
 journal.window.backup.copy.offload.labels.device.total = espacio total
 
-journal.window.backup.copy.offload.labels.eligible = listo para salir de la computadora de tu diario
-
 journal.window.backup.copy.offload.labels.floor.gb = mínimo de espacio libre
 
 journal.window.backup.copy.offload.labels.floor.short = mínimo
@@ -1661,10 +1571,6 @@ journal.window.backup.copy.offload.labels.last.offload = último traslado
 journal.window.backup.copy.offload.labels.last.restore = última restauración
 
 journal.window.backup.copy.offload.labels.last.verify = última revisión por muestreo
-
-journal.window.backup.copy.offload.labels.projected = en la computadora de tu diario después de quitarlo
-
-journal.window.backup.copy.offload.labels.proposed = propuesto para salir de la computadora de tu diario
 
 journal.window.backup.copy.offload.labels.raw.media = contenido multimedia original en la computadora de tu diario
 

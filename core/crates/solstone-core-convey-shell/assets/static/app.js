@@ -2334,7 +2334,8 @@ window.BackupErase = {
     nextMany: window.JournalI18n.render('journal.window.shared.app.window.explanation.removing.them.from.your.backups.next'),
     pausedOne: window.JournalI18n.render('journal.window.shared.app.window.explanation.removing.it.from.your.backups.once'),
     pausedMany: window.JournalI18n.render('journal.window.shared.app.window.explanation.removing.them.from.your.backups.once'),
-    unchecked: window.JournalI18n.render('journal.window.shared.app.window.explanation.your.journal.couldn.t.check.your'),
+    uncheckedOne: window.JournalI18n.render('journal.window.shared.app.window.explanation.your.journal.couldn.t.check.your'),
+    uncheckedMany: window.JournalI18n.render('journal.window.shared.app.window.explanation.your.journal.couldn.t.check.your.many'),
   },
   _state: null,
   _at: 0,
@@ -2367,7 +2368,7 @@ window.BackupErase = {
     if (!state && this._failed) {
       const note = document.createElement('p');
       note.className = 'backup-erase-choice-hint backup-erase-unchecked';
-      note.textContent = this.COPY.unchecked;
+      note.textContent = count !== 1 ? this.COPY.uncheckedMany : this.COPY.uncheckedOne;
       return note;
     }
     if (!state || state.set_up !== true || state.available !== true) return null;

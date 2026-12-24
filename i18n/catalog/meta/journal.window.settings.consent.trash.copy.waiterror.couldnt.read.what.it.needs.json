@@ -1,0 +1,16 @@
+{
+  "description": "Shown in Settings, trash, after how many erased things are waiting to be removed from the backups. When the journal tries again follows it.",
+  "context": "Shown in Settings, trash, after how many erased things are waiting to be removed from the backups. When the journal tries again follows it.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "805e1e6e162b86c9abbdfbab449e1b6723ae1e44965e1718b32cab4f20c4c2d7",
+  "max_length": 89,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

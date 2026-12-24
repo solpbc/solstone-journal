@@ -30,70 +30,6 @@ journal.window.backup.age.backup.failed.week = { $quantity ->
    *[other] { $count } हफ़्ते पहले बैकअप लेने की कोशिश विफल रही
     }
 
-journal.window.backup.age.check.failed.clock = नमूना जाँच विफल रही · { $recorded_at }
-
-journal.window.backup.age.check.failed.day = { $quantity ->
-    [one] { $count } दिन पहले नमूना जाँच विफल रही
-   *[other] { $count } दिन पहले नमूना जाँच विफल रही
-    }
-
-journal.window.backup.age.check.failed.hour = { $quantity ->
-    [one] { $count } घंटे पहले नमूना जाँच विफल रही
-   *[other] { $count } घंटे पहले नमूना जाँच विफल रही
-    }
-
-journal.window.backup.age.check.failed.minute = { $quantity ->
-    [one] { $count } मिनट पहले नमूना जाँच विफल रही
-   *[other] { $count } मिनट पहले नमूना जाँच विफल रही
-    }
-
-journal.window.backup.age.check.failed.month = { $quantity ->
-    [one] { $count } महीने पहले नमूना जाँच विफल रही
-   *[other] { $count } महीने पहले नमूना जाँच विफल रही
-    }
-
-journal.window.backup.age.check.failed.second = { $quantity ->
-    [one] { $count } सेकंड पहले नमूना जाँच विफल रही
-   *[other] { $count } सेकंड पहले नमूना जाँच विफल रही
-    }
-
-journal.window.backup.age.check.failed.week = { $quantity ->
-    [one] { $count } हफ़्ते पहले नमूना जाँच विफल रही
-   *[other] { $count } हफ़्ते पहले नमूना जाँच विफल रही
-    }
-
-journal.window.backup.age.check.skipped.clock = नमूना जाँच नहीं हो सकी · { $recorded_at }
-
-journal.window.backup.age.check.skipped.day = { $quantity ->
-    [one] { $count } दिन पहले नमूना जाँच नहीं हो सकी
-   *[other] { $count } दिन पहले नमूना जाँच नहीं हो सकी
-    }
-
-journal.window.backup.age.check.skipped.hour = { $quantity ->
-    [one] { $count } घंटे पहले नमूना जाँच नहीं हो सकी
-   *[other] { $count } घंटे पहले नमूना जाँच नहीं हो सकी
-    }
-
-journal.window.backup.age.check.skipped.minute = { $quantity ->
-    [one] { $count } मिनट पहले नमूना जाँच नहीं हो सकी
-   *[other] { $count } मिनट पहले नमूना जाँच नहीं हो सकी
-    }
-
-journal.window.backup.age.check.skipped.month = { $quantity ->
-    [one] { $count } महीने पहले नमूना जाँच नहीं हो सकी
-   *[other] { $count } महीने पहले नमूना जाँच नहीं हो सकी
-    }
-
-journal.window.backup.age.check.skipped.second = { $quantity ->
-    [one] { $count } सेकंड पहले नमूना जाँच नहीं हो सकी
-   *[other] { $count } सेकंड पहले नमूना जाँच नहीं हो सकी
-    }
-
-journal.window.backup.age.check.skipped.week = { $quantity ->
-    [one] { $count } हफ़्ते पहले नमूना जाँच नहीं हो सकी
-   *[other] { $count } हफ़्ते पहले नमूना जाँच नहीं हो सकी
-    }
-
 journal.window.backup.age.elapsed.clock = { $recorded_at }
 
 journal.window.backup.age.elapsed.day = { $quantity ->
@@ -452,8 +388,6 @@ journal.window.backup.copy.offload.labels.device.free = खाली जगह
 
 journal.window.backup.copy.offload.labels.device.total = कुल जगह
 
-journal.window.backup.copy.offload.labels.eligible = आपके जर्नल के कंप्यूटर से दूसरी जगह ले जाने के लिए तैयार
-
 journal.window.backup.copy.offload.labels.floor.gb = कम से कम इतनी जगह खाली रखें
 
 journal.window.backup.copy.offload.labels.floor.short = न्यूनतम
@@ -467,10 +401,6 @@ journal.window.backup.copy.offload.labels.last.offload = आखिरी बा�
 journal.window.backup.copy.offload.labels.last.restore = आखिरी रीस्टोर
 
 journal.window.backup.copy.offload.labels.last.verify = आखिरी नमूना जाँच
-
-journal.window.backup.copy.offload.labels.projected = हटाने के बाद आपके जर्नल के कंप्यूटर पर
-
-journal.window.backup.copy.offload.labels.proposed = इन्हें आपके जर्नल के कंप्यूटर से दूसरी जगह ले जाने का प्रस्ताव है
 
 journal.window.backup.copy.offload.labels.raw.media = आपके जर्नल के कंप्यूटर पर मूल मीडिया
 

@@ -24,58 +24,6 @@ journal.window.backup.age.backup.failed.week = { $quantity ->
     *[other] { $count } ပတ်က အရန်သိမ်းရန် ကြိုးစားမှု မအောင်မြင်ပါ
 }
 
-journal.window.backup.age.check.failed.clock = နမူနာရွေးစစ်မှု မအောင်မြင်ပါ · { $recorded_at }
-
-journal.window.backup.age.check.failed.day = { $quantity ->
-    *[other] { $count } ရက်က နမူနာရွေးစစ်မှု မအောင်မြင်ပါ
-}
-
-journal.window.backup.age.check.failed.hour = { $quantity ->
-    *[other] { $count } နာရီက နမူနာရွေးစစ်မှု မအောင်မြင်ပါ
-}
-
-journal.window.backup.age.check.failed.minute = { $quantity ->
-    *[other] { $count } မိနစ်က နမူနာရွေးစစ်မှု မအောင်မြင်ပါ
-}
-
-journal.window.backup.age.check.failed.month = { $quantity ->
-    *[other] { $count } လက နမူနာရွေးစစ်မှု မအောင်မြင်ပါ
-}
-
-journal.window.backup.age.check.failed.second = { $quantity ->
-    *[other] { $count } စက္ကန့်က နမူနာရွေးစစ်မှု မအောင်မြင်ပါ
-}
-
-journal.window.backup.age.check.failed.week = { $quantity ->
-    *[other] { $count } ပတ်က နမူနာရွေးစစ်မှု မအောင်မြင်ပါ
-}
-
-journal.window.backup.age.check.skipped.clock = နမူနာရွေးမစစ်နိုင်ခဲ့ပါ · { $recorded_at }
-
-journal.window.backup.age.check.skipped.day = { $quantity ->
-    *[other] { $count } ရက်က နမူနာရွေးမစစ်နိုင်ခဲ့ပါ
-}
-
-journal.window.backup.age.check.skipped.hour = { $quantity ->
-    *[other] { $count } နာရီက နမူနာရွေးမစစ်နိုင်ခဲ့ပါ
-}
-
-journal.window.backup.age.check.skipped.minute = { $quantity ->
-    *[other] { $count } မိနစ်က နမူနာရွေးမစစ်နိုင်ခဲ့ပါ
-}
-
-journal.window.backup.age.check.skipped.month = { $quantity ->
-    *[other] { $count } လက နမူနာရွေးမစစ်နိုင်ခဲ့ပါ
-}
-
-journal.window.backup.age.check.skipped.second = { $quantity ->
-    *[other] { $count } စက္ကန့်က နမူနာရွေးမစစ်နိုင်ခဲ့ပါ
-}
-
-journal.window.backup.age.check.skipped.week = { $quantity ->
-    *[other] { $count } ပတ်က နမူနာရွေးမစစ်နိုင်ခဲ့ပါ
-}
-
 journal.window.backup.age.elapsed.clock = { $recorded_at }
 
 journal.window.backup.age.elapsed.day = { $quantity ->
@@ -424,8 +372,6 @@ journal.window.backup.copy.offload.labels.device.free = နေရာလွတ်
 
 journal.window.backup.copy.offload.labels.device.total = စုစုပေါင်း နေရာ
 
-journal.window.backup.copy.offload.labels.eligible = သင့်ဂျာနယ်၏ ကွန်ပျူတာမှ ရွှေ့နိုင်ပြီ
-
 journal.window.backup.copy.offload.labels.floor.gb = အနည်းဆုံး ချန်မည့်နေရာလွတ်
 
 journal.window.backup.copy.offload.labels.floor.short = အနည်းဆုံးပမာဏ
@@ -439,10 +385,6 @@ journal.window.backup.copy.offload.labels.last.offload = နောက်ဆု�
 journal.window.backup.copy.offload.labels.last.restore = နောက်ဆုံး ပြန်ယူမှု
 
 journal.window.backup.copy.offload.labels.last.verify = နောက်ဆုံး နမူနာရွေးစစ်မှု
-
-journal.window.backup.copy.offload.labels.projected = ဖယ်ရှားပြီးနောက် သင့်ဂျာနယ်၏ ကွန်ပျူတာတွင်
-
-journal.window.backup.copy.offload.labels.proposed = သင့်ဂျာနယ်၏ ကွန်ပျူတာမှ ရွှေ့ရန် အကြံပြုထားသည်
 
 journal.window.backup.copy.offload.labels.raw.media = သင့်ဂျာနယ်၏ ကွန်ပျူတာရှိ မူရင်း မီဒီယာဖိုင်များ
 

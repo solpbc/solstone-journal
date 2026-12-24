@@ -559,11 +559,11 @@ fn a_run_that_offered_lets_go_only_when_all_of_it_settled() {
 /// A phone's run stopped after its upload keeps the journal until the app
 /// starts again, so a lock isn't what it waits for and isn't named.
 #[test]
-fn a_refused_run_here_keeps_the_reason_it_had() {
+fn a_refused_run_here_says_what_failed_and_never_a_lock() {
     for (command, nth, reason) in [
         ("cat", 1, run::OFFLOAD_STALL_CONFIRM_TOOL_FAILED),
-        ("backup", 1, run::OFFLOAD_STALL_CONFIRM_TOOL_FAILED),
-        ("dump", 1, run::OFFLOAD_STALL_UNEXPECTED_ERROR),
+        ("backup", 1, run::OFFLOAD_STALL_ARCHIVE_FAILED),
+        ("dump", 1, run::OFFLOAD_STALL_CONFIRM_TOOL_FAILED),
     ] {
         for code in [1, 10, 11, 12] {
             let dir = tempfile::tempdir().unwrap();

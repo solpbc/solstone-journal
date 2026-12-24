@@ -36,82 +36,6 @@ journal.window.backup.age.backup.failed.week =
        *[other] బ్యాకప్ ప్రయత్నం { $count } వారాల క్రితం విఫలమైంది
     }
 
-journal.window.backup.age.check.failed.clock = నమూనా తనిఖీ విఫలమైంది · { $recorded_at }
-
-journal.window.backup.age.check.failed.day =
-    { $quantity ->
-        [one] నమూనా తనిఖీ { $count } రోజు క్రితం విఫలమైంది
-       *[other] నమూనా తనిఖీ { $count } రోజుల క్రితం విఫలమైంది
-    }
-
-journal.window.backup.age.check.failed.hour =
-    { $quantity ->
-        [one] నమూనా తనిఖీ { $count } గంట క్రితం విఫలమైంది
-       *[other] నమూనా తనిఖీ { $count } గంటల క్రితం విఫలమైంది
-    }
-
-journal.window.backup.age.check.failed.minute =
-    { $quantity ->
-        [one] నమూనా తనిఖీ { $count } నిమిషం క్రితం విఫలమైంది
-       *[other] నమూనా తనిఖీ { $count } నిమిషాల క్రితం విఫలమైంది
-    }
-
-journal.window.backup.age.check.failed.month =
-    { $quantity ->
-        [one] నమూనా తనిఖీ { $count } నెల క్రితం విఫలమైంది
-       *[other] నమూనా తనిఖీ { $count } నెలల క్రితం విఫలమైంది
-    }
-
-journal.window.backup.age.check.failed.second =
-    { $quantity ->
-        [one] నమూనా తనిఖీ { $count } సెకను క్రితం విఫలమైంది
-       *[other] నమూనా తనిఖీ { $count } సెకన్ల క్రితం విఫలమైంది
-    }
-
-journal.window.backup.age.check.failed.week =
-    { $quantity ->
-        [one] నమూనా తనిఖీ { $count } వారం క్రితం విఫలమైంది
-       *[other] నమూనా తనిఖీ { $count } వారాల క్రితం విఫలమైంది
-    }
-
-journal.window.backup.age.check.skipped.clock = నమూనా తనిఖీ నడవలేకపోయింది · { $recorded_at }
-
-journal.window.backup.age.check.skipped.day =
-    { $quantity ->
-        [one] నమూనా తనిఖీ { $count } రోజు క్రితం నడవలేదు
-       *[other] నమూనా తనిఖీ { $count } రోజుల క్రితం నడవలేదు
-    }
-
-journal.window.backup.age.check.skipped.hour =
-    { $quantity ->
-        [one] నమూనా తనిఖీ { $count } గంట క్రితం నడవలేదు
-       *[other] నమూనా తనిఖీ { $count } గంటల క్రితం నడవలేదు
-    }
-
-journal.window.backup.age.check.skipped.minute =
-    { $quantity ->
-        [one] నమూనా తనిఖీ { $count } నిమిషం క్రితం నడవలేదు
-       *[other] నమూనా తనిఖీ { $count } నిమిషాల క్రితం నడవలేదు
-    }
-
-journal.window.backup.age.check.skipped.month =
-    { $quantity ->
-        [one] నమూనా తనిఖీ { $count } నెల క్రితం నడవలేదు
-       *[other] నమూనా తనిఖీ { $count } నెలల క్రితం నడవలేదు
-    }
-
-journal.window.backup.age.check.skipped.second =
-    { $quantity ->
-        [one] నమూనా తనిఖీ { $count } సెకను క్రితం నడవలేదు
-       *[other] నమూనా తనిఖీ { $count } సెకన్ల క్రితం నడవలేదు
-    }
-
-journal.window.backup.age.check.skipped.week =
-    { $quantity ->
-        [one] నమూనా తనిఖీ { $count } వారం క్రితం నడవలేదు
-       *[other] నమూనా తనిఖీ { $count } వారాల క్రితం నడవలేదు
-    }
-
 journal.window.backup.age.elapsed.clock = { $recorded_at }
 
 journal.window.backup.age.elapsed.day = { $quantity ->
@@ -470,8 +394,6 @@ journal.window.backup.copy.offload.labels.device.free = ఖాళీ చోట�
 
 journal.window.backup.copy.offload.labels.device.total = మొత్తం చోటు
 
-journal.window.backup.copy.offload.labels.eligible = మీ జర్నల్ కంప్యూటర్ నుండి వెళ్ళడానికి సిద్ధం
-
 journal.window.backup.copy.offload.labels.floor.gb = కనిష్ఠ ఖాళీ చోటు
 
 journal.window.backup.copy.offload.labels.floor.short = కనిష్ఠం
@@ -485,10 +407,6 @@ journal.window.backup.copy.offload.labels.last.offload = చివరి బయ�
 journal.window.backup.copy.offload.labels.last.restore = చివరి రీస్టోర్
 
 journal.window.backup.copy.offload.labels.last.verify = చివరి నమూనా తనిఖీ
-
-journal.window.backup.copy.offload.labels.projected = తీసివేసిన తర్వాత మీ జర్నల్ కంప్యూటర్‌లో
-
-journal.window.backup.copy.offload.labels.proposed = మీ జర్నల్ కంప్యూటర్ నుంచి తీసివేయడానికి సూచించినవి
 
 journal.window.backup.copy.offload.labels.raw.media = మీ జర్నల్ ఉన్న కంప్యూటర్‌లోని అసలు మీడియా
 

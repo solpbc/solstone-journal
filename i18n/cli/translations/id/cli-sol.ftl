@@ -557,10 +557,6 @@ journal.cli.backup.teardown.backup.only.held = cadangan Anda menyimpan satu-satu
 
 journal.cli.backup.teardown.confirm = Menolak menonaktifkan dan menghapus cadangan tanpa { $yes_flag }. Tindakan ini melupakan semua snapshot.
 
-journal.cli.backup.teardown.not.started = penonaktifan dan penghapusan cadangan Anda tidak dapat dimulai. tidak ada perubahan cadangan yang dilakukan.
-
-journal.cli.backup.teardown.partial = penonaktifan dan penghapusan cadangan tidak selesai. simpan file pemulihan dan tinjau dampak yang tercatat sebelum mencoba lagi.
-
 journal.cli.backup.teardown.prelaunch.held = penonaktifan dan penghapusan cadangan Anda tidak tersedia di sini. tidak ada perubahan cadangan yang dilakukan.
 
 journal.cli.backup.teardown.question.command = untuk menonaktifkan cadangan Anda dan juga menghapus semua ini, jalankan: { $command }

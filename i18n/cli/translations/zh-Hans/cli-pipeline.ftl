@@ -531,10 +531,6 @@ journal.cli.backup.teardown.backup.only.held = 你的备份留着你的部分媒
 
 journal.cli.backup.teardown.confirm = 拒绝在没有 { $yes_flag } 的情况下删除备份。这会删除所有数据快照。
 
-journal.cli.backup.teardown.not.started = 无法开始关闭并删除你的备份。没有对备份做任何更改。
-
-journal.cli.backup.teardown.partial = 备份删除没有完成。重试前保留恢复文件，并检查已记下的影响。
-
 journal.cli.backup.teardown.prelaunch.held = 关闭并删除你的备份在这里不可用。没有对备份做任何更改。
 
 journal.cli.backup.usage.destination = { $command }: error: 无法识别的参数：{ $arguments }
@@ -564,8 +560,6 @@ journal.cli.client.erase.backups.missing = 错误：还没有设置备份，所�
 journal.cli.client.erase.backups.next = 接下来会从你的备份中移除它。
 
 journal.cli.client.erase.backups.resume = 继续备份后，会从你的备份中移除它。
-
-journal.cli.client.erase.backups.unavailable = 错误：这个 journal 还不能从你的备份中移除内容。
 
 journal.cli.client.erase.backups.unchecked = 错误：你的 journal 刚刚无法检查你的备份。重试，或传入 { $skip_backups } 来抹掉，同时不从你的备份中移除它。
 

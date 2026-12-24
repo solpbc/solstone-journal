@@ -321,6 +321,19 @@ impl OwnedOffloadPlanHold {
             })
             .or_else(|| self.creation().and_then(OwnedOffloadCreationHold::reason))
     }
+    /// What stopped it, in the words of whatever did, wherever they were kept.
+    pub fn last_words(&self) -> Option<String> {
+        if let Some(creation) = self.creation() {
+            return creation.last_words();
+        }
+        let settling = || self.settlement_failure()?.last_words();
+        self.read()
+            .and_then(OwnedDirectReadHold::last_words)
+            .or_else(settling)
+            .or_else(|| self.admission_failure()?.last_words())
+            .map(str::to_owned)
+    }
+
     /// Why reading or writing the backup stopped this plan, wherever it was kept.
     pub fn readback_error(&self) -> Option<ReadbackError> {
         match self.reason()? {

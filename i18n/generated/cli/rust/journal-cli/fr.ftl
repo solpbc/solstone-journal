@@ -686,10 +686,6 @@ m6a6f75726e616c2e636c692e6261636b75702e74656172646f776e2e6261636b75702e6f6e6c792
 
 m6a6f75726e616c2e636c692e6261636b75702e74656172646f776e2e636f6e6669726d = Refus de désactiver et de supprimer la sauvegarde sans { "--yes" }. Cette opération oublie tous les instantanés.
 
-m6a6f75726e616c2e636c692e6261636b75702e74656172646f776e2e6e6f742e73746172746564 = impossible de lancer la désactivation et la suppression de ta sauvegarde. aucun changement n’a été apporté à la sauvegarde.
-
-m6a6f75726e616c2e636c692e6261636b75702e74656172646f776e2e7061727469616c = la désactivation et la suppression de la sauvegarde ne sont pas terminées. conserve les fichiers de récupération et vérifie les effets consignés avant de réessayer.
-
 m6a6f75726e616c2e636c692e6261636b75702e74656172646f776e2e7072656c61756e63682e68656c64 = désactiver et supprimer ta sauvegarde n’est pas disponible ici. aucun changement n’a été apporté à la sauvegarde.
 
 m6a6f75726e616c2e636c692e6261636b75702e74656172646f776e2e7175657374696f6e2e636f6d6d616e64 = pour désactiver ta sauvegarde et supprimer tout ceci également, exécute : { $command }
@@ -1098,7 +1094,7 @@ m6a6f75726e616c2e636c692e636c69656e742e65726173652e6261636b7570732e6e657874 = Pr
 
 m6a6f75726e616c2e636c692e636c69656e742e65726173652e6261636b7570732e726573756d65 = Retrait de cet élément de tes sauvegardes à la reprise de la sauvegarde.
 
-m6a6f75726e616c2e636c692e636c69656e742e65726173652e6261636b7570732e756e617661696c61626c65 = Erreur : ce journal ne peut pas encore retirer d’éléments de tes sauvegardes.
+m6a6f75726e616c2e636c692e636c69656e742e65726173652e6261636b7570732e756e617661696c61626c652e68657265 = Error: your journal can't remove things from your backups. Pass { "--not-from-backups" } to erase from your journal only.
 
 m6a6f75726e616c2e636c692e636c69656e742e65726173652e6261636b7570732e756e636865636b6564 = Erreur : ton journal n’a pas pu vérifier tes sauvegardes à l’instant. Réessaie, ou passe { "--not-from-backups" } pour effacer cet élément sans le retirer de tes sauvegardes.
 
@@ -7116,12 +7112,11 @@ m6a6f75726e616c2e636c692e6a6f75726e616c2e617263686976652e6e656761746976652e69646
 
 m6a6f75726e616c2e636c692e6a6f75726e616c2e617263686976652e6e656761746976652e73697a65 = la taille du fichier ordinaire est négative
 
-m6a6f75726e616c2e636c692e6a6f75726e616c2e617263686976652e6f66666c6f61642e6465677261646564 = avertissement : impossible de lire le registre complet des libérations d’espace. certains enregistrements anciens ne se trouvent peut-être que dans ta sauvegarde et peuvent manquer dans cette archive { "ZIP" }.
+m6a6f75726e616c2e636c692e6a6f75726e616c2e617263686976652e6f66666c6f61642e6465677261646564 = warning: couldn't read the full record of what media offload moved. some older recordings may be only in your backup and not in this { "ZIP" }. keep your backup, and get help before you retire this journal.
 
 m6a6f75726e616c2e636c692e6a6f75726e616c2e617263686976652e6f66666c6f61642e6e6f7465 = { $i18nCategory ->
-    [one] à noter : { NUMBER($days, useGrouping: 0) } jour ({ $size }) d’enregistrements anciens se trouve uniquement dans ta sauvegarde et ne figure pas dans cette archive { "ZIP" }.
-    [many] à noter : { NUMBER($days, useGrouping: 0) } de jours ({ $size }) d’enregistrements anciens se trouvent uniquement dans ta sauvegarde et ne figurent pas dans cette archive { "ZIP" }.
-   *[other] à noter : { NUMBER($days, useGrouping: 0) } jours ({ $size }) d’enregistrements anciens se trouvent uniquement dans ta sauvegarde et ne figurent pas dans cette archive { "ZIP" }.
+    [one] note: { NUMBER($days, useGrouping: 0) } day ({ $size }) of older recordings was moved to your backup and isn't in this { "ZIP" }. open backup in your journal to check on it or restore it.
+   *[other] note: { NUMBER($days, useGrouping: 0) } days ({ $size }) of older recordings were moved to your backup and aren't in this { "ZIP" }. open backup in your journal to check on them or restore them.
 }
 
 m6a6f75726e616c2e636c692e6a6f75726e616c2e617263686976652e6f6d69747465642e6d65646961 = { $i18nCategory ->
@@ -7329,6 +7324,8 @@ m6a6f75726e616c2e636c692e6a6f75726e616c2e617263686976652e736f757263652e77696e646
 m6a6f75726e616c2e636c692e6a6f75726e616c2e617263686976652e73706163652e6f766572666c6f77 = dépassement lors du calcul de l’espace disque libre
 
 m6a6f75726e616c2e636c692e6a6f75726e616c2e617263686976652e73706163652e706c6174666f726d = la vérification de l’espace disque n’est pas prise en charge sur cette plateforme
+
+m6a6f75726e616c2e636c692e6a6f75726e616c2e617263686976652e73746f707065642e7472792e616761696e = try again, and if it stops again, get help.
 
 m6a6f75726e616c2e636c692e6a6f75726e616c2e617263686976652e73756d6d617279 = Fusion d’archive : { $committed } intégrés, { $skipped } éléments ignorés, { $failed } échecs.
 
@@ -8894,11 +8891,11 @@ m6a6f75726e616c2e636c692e6f617574682e6f7572612e63616c6c6261636b2e72656a656374656
 
 m6a6f75726e616c2e636c692e6f66666c6f61642e67756964616e63652e6368616e6765642e7265747279 = la libération d’espace s’est arrêtée parce que ton journal a changé en cours d’opération. rien n’a été supprimé de cet ordinateur. relance l’opération.
 
-m6a6f75726e616c2e636c692e6f66666c6f61642e67756964616e63652e6368616e6765642e726576696577 = la libération d’espace s’est arrêtée parce que ton journal a changé en cours d’opération. rien n’a été supprimé de cet ordinateur. garde les fichiers de récupération et vérifie les effets consignés avant de réessayer.
+m6a6f75726e616c2e636c692e6f66666c6f61642e67756964616e63652e6368616e6765642e726576696577 = offload stopped because your journal changed while it was running. nothing was removed from this computer. get help with this one.
 
 m6a6f75726e616c2e636c692e6f66666c6f61642e67756964616e63652e636c6f636b = impossible de confirmer l’horloge de l’opération.
 
-m6a6f75726e616c2e636c692e6f66666c6f61642e67756964616e63652e6a6f75726e616c = impossible de confirmer ton journal. garde ses fichiers de récupération pour pouvoir les examiner.
+m6a6f75726e616c2e636c692e6f66666c6f61642e67756964616e63652e6a6f75726e616c = your journal's folder couldn't be confirmed, so offload stopped. run it again, and if it stops again, get help.
 
 m6a6f75726e616c2e636c692e6f66666c6f61642e67756964616e63652e706c6174666f726d = la libération d’espace est indisponible sur cette plateforme.
 
@@ -8906,7 +8903,7 @@ m6a6f75726e616c2e636c692e6f66666c6f61642e67756964616e63652e7374617274 = la libé
 
 m6a6f75726e616c2e636c692e6f66666c6f61642e67756964616e63652e746f6f6c = utilise la commande { "solstone" } installée avec l’outil de sauvegarde fourni.
 
-m6a6f75726e616c2e636c692e6f66666c6f61642e67756964616e63652e756e66696e6973686564 = la libération d’espace n’a pas abouti. garde les fichiers de récupération et vérifie les effets consignés avant de réessayer.
+m6a6f75726e616c2e636c692e6f66666c6f61642e67756964616e63652e756e66696e6973686564 = offload stopped before it finished. it won't remove an original until its copy in your backup has been checked. run it again, and if it stops again, get help.
 
 m6a6f75726e616c2e636c692e6f66666c6f61642e73746f707065642e617263686976652e61637469766974792e62757379 = libération d’espace interrompue : une sauvegarde ou une restauration est déjà en cours.
 

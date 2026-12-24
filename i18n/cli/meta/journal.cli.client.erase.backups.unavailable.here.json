@@ -1,0 +1,23 @@
+{
+  "description": "Printed when an erase was asked to remove the thing from the backups too, and this build of the journal has no way to.",
+  "context": "Printed when an erase was asked to remove the thing from the backups too, and this build of the journal has no way to.",
+  "bundles": [
+    "journal-cli"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "4491b36340a8b9a769a779c51410a27154e0dabfdee66fbd82ff797585646fca",
+  "max_length": 182,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-cli"
+  ],
+  "protected_slots": [
+    {
+      "name": "skip_backups",
+      "kind": "flag",
+      "value": "--not-from-backups"
+    }
+  ]
+}

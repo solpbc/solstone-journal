@@ -24,58 +24,6 @@ journal.window.backup.age.backup.failed.week = { $quantity ->
        *[other] 备份尝试在 { $count } 周前失败
     }
 
-journal.window.backup.age.check.failed.clock = 抽查失败 · { $recorded_at }
-
-journal.window.backup.age.check.failed.day = { $quantity ->
-       *[other] 抽查在 { $count } 天前失败
-    }
-
-journal.window.backup.age.check.failed.hour = { $quantity ->
-       *[other] 抽查在 { $count } 小时前失败
-    }
-
-journal.window.backup.age.check.failed.minute = { $quantity ->
-       *[other] 抽查在 { $count } 分钟前失败
-    }
-
-journal.window.backup.age.check.failed.month = { $quantity ->
-       *[other] 抽查在 { $count } 个月前失败
-    }
-
-journal.window.backup.age.check.failed.second = { $quantity ->
-       *[other] 抽查在 { $count } 秒前失败
-    }
-
-journal.window.backup.age.check.failed.week = { $quantity ->
-       *[other] 抽查在 { $count } 周前失败
-    }
-
-journal.window.backup.age.check.skipped.clock = 抽查未能运行 · { $recorded_at }
-
-journal.window.backup.age.check.skipped.day = { $quantity ->
-       *[other] 抽查在 { $count } 天前未能运行
-    }
-
-journal.window.backup.age.check.skipped.hour = { $quantity ->
-       *[other] 抽查在 { $count } 小时前未能运行
-    }
-
-journal.window.backup.age.check.skipped.minute = { $quantity ->
-       *[other] 抽查在 { $count } 分钟前未能运行
-    }
-
-journal.window.backup.age.check.skipped.month = { $quantity ->
-       *[other] 抽查在 { $count } 个月前未能运行
-    }
-
-journal.window.backup.age.check.skipped.second = { $quantity ->
-       *[other] 抽查在 { $count } 秒前未能运行
-    }
-
-journal.window.backup.age.check.skipped.week = { $quantity ->
-       *[other] 抽查在 { $count } 周前未能运行
-    }
-
 journal.window.backup.age.elapsed.clock = { $recorded_at }
 
 journal.window.backup.age.elapsed.day = { $quantity ->
@@ -424,8 +372,6 @@ journal.window.backup.copy.offload.labels.device.free = 可用空间
 
 journal.window.backup.copy.offload.labels.device.total = 总空间
 
-journal.window.backup.copy.offload.labels.eligible = 可以从你的 journal 所在电脑移出
-
 journal.window.backup.copy.offload.labels.floor.gb = 可用空间下限
 
 journal.window.backup.copy.offload.labels.floor.short = 下限
@@ -439,10 +385,6 @@ journal.window.backup.copy.offload.labels.last.offload = 上次移出本机
 journal.window.backup.copy.offload.labels.last.restore = 上次恢复
 
 journal.window.backup.copy.offload.labels.last.verify = 上次抽查
-
-journal.window.backup.copy.offload.labels.projected = 移除后你的 journal 所在电脑上的用量
-
-journal.window.backup.copy.offload.labels.proposed = 建议从你的 journal 所在电脑移出
 
 journal.window.backup.copy.offload.labels.raw.media = 你的 journal 所在电脑上的原始媒体
 

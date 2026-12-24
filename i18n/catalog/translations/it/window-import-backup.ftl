@@ -36,82 +36,6 @@ journal.window.backup.age.backup.failed.week = { $quantity ->
    *[other] tentativo di backup non riuscito { $count } settimane fa
 }
 
-journal.window.backup.age.check.failed.clock = controllo a campione non riuscito · { $recorded_at }
-
-journal.window.backup.age.check.failed.day = { $quantity ->
-    [one] controllo a campione non riuscito { $count } giorno fa
-    [many] controllo a campione non riuscito { $count } di giorni fa
-   *[other] controllo a campione non riuscito { $count } giorni fa
-}
-
-journal.window.backup.age.check.failed.hour = { $quantity ->
-    [one] controllo a campione non riuscito { $count } ora fa
-    [many] controllo a campione non riuscito { $count } di ore fa
-   *[other] controllo a campione non riuscito { $count } ore fa
-}
-
-journal.window.backup.age.check.failed.minute = { $quantity ->
-    [one] controllo a campione non riuscito { $count } minuto fa
-    [many] controllo a campione non riuscito { $count } di minuti fa
-   *[other] controllo a campione non riuscito { $count } minuti fa
-}
-
-journal.window.backup.age.check.failed.month = { $quantity ->
-    [one] controllo a campione non riuscito { $count } mese fa
-    [many] controllo a campione non riuscito { $count } di mesi fa
-   *[other] controllo a campione non riuscito { $count } mesi fa
-}
-
-journal.window.backup.age.check.failed.second = { $quantity ->
-    [one] controllo a campione non riuscito { $count } secondo fa
-    [many] controllo a campione non riuscito { $count } di secondi fa
-   *[other] controllo a campione non riuscito { $count } secondi fa
-}
-
-journal.window.backup.age.check.failed.week = { $quantity ->
-    [one] controllo a campione non riuscito { $count } settimana fa
-    [many] controllo a campione non riuscito { $count } di settimane fa
-   *[other] controllo a campione non riuscito { $count } settimane fa
-}
-
-journal.window.backup.age.check.skipped.clock = non è stato possibile eseguire il controllo a campione · { $recorded_at }
-
-journal.window.backup.age.check.skipped.day = { $quantity ->
-    [one] non è stato possibile eseguire il controllo a campione { $count } giorno fa
-    [many] non è stato possibile eseguire il controllo a campione { $count } di giorni fa
-   *[other] non è stato possibile eseguire il controllo a campione { $count } giorni fa
-}
-
-journal.window.backup.age.check.skipped.hour = { $quantity ->
-    [one] non è stato possibile eseguire il controllo a campione { $count } ora fa
-    [many] non è stato possibile eseguire il controllo a campione { $count } di ore fa
-   *[other] non è stato possibile eseguire il controllo a campione { $count } ore fa
-}
-
-journal.window.backup.age.check.skipped.minute = { $quantity ->
-    [one] non è stato possibile eseguire il controllo a campione { $count } minuto fa
-    [many] non è stato possibile eseguire il controllo a campione { $count } di minuti fa
-   *[other] non è stato possibile eseguire il controllo a campione { $count } minuti fa
-}
-
-journal.window.backup.age.check.skipped.month = { $quantity ->
-    [one] non è stato possibile eseguire il controllo a campione { $count } mese fa
-    [many] non è stato possibile eseguire il controllo a campione { $count } di mesi fa
-   *[other] non è stato possibile eseguire il controllo a campione { $count } mesi fa
-}
-
-journal.window.backup.age.check.skipped.second = { $quantity ->
-    [one] non è stato possibile eseguire il controllo a campione { $count } secondo fa
-    [many] non è stato possibile eseguire il controllo a campione { $count } di secondi fa
-   *[other] non è stato possibile eseguire il controllo a campione { $count } secondi fa
-}
-
-journal.window.backup.age.check.skipped.week = { $quantity ->
-    [one] non è stato possibile eseguire il controllo a campione { $count } settimana fa
-    [many] non è stato possibile eseguire il controllo a campione { $count } di settimane fa
-   *[other] non è stato possibile eseguire il controllo a campione { $count } settimane fa
-}
-
 journal.window.backup.age.elapsed.clock = { $recorded_at }
 
 journal.window.backup.age.elapsed.day = { $quantity ->
@@ -450,8 +374,6 @@ journal.window.backup.copy.offload.labels.device.free = spazio libero
 
 journal.window.backup.copy.offload.labels.device.total = spazio totale
 
-journal.window.backup.copy.offload.labels.eligible = pronti a lasciare il computer del tuo diario
-
 journal.window.backup.copy.offload.labels.floor.gb = minimo di spazio libero
 
 journal.window.backup.copy.offload.labels.floor.short = minimo
@@ -465,10 +387,6 @@ journal.window.backup.copy.offload.labels.last.offload = ultimo trasferimento
 journal.window.backup.copy.offload.labels.last.restore = ultimo ripristino
 
 journal.window.backup.copy.offload.labels.last.verify = ultimo controllo a campione
-
-journal.window.backup.copy.offload.labels.projected = sul computer del tuo diario dopo la rimozione
-
-journal.window.backup.copy.offload.labels.proposed = proposta di rimozione dal computer del tuo diario
 
 journal.window.backup.copy.offload.labels.raw.media = contenuti multimediali originali sul computer del tuo diario
 

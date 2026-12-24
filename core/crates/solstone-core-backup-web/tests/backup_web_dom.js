@@ -392,6 +392,7 @@ function fixture(document) {
   add(day, 'button', { 'data-action': 'offload-restore-day', 'data-offload-day-restore': '' });
   const offloadProof = add(offload, 'div', { 'data-offload-proof': '', hidden: '' });
   const lastOffload = add(offloadProof, 'p', { 'data-offload-last-run': '' });
+  add(offloadProof, 'div', { 'data-offload-last-run-why': '', hidden: true });
   const lastVerify = add(offloadProof, 'p', { 'data-offload-last-verify': '' });
   add(offloadProof, 'p', { 'data-offload-last-restore': '' });
   add(offloadProof, 'div', { 'data-offload-last-restore-why': '', hidden: '' });
@@ -480,6 +481,8 @@ async function pageAnswers(recordings) {
     await settle(32);
     const summary = harness.root.querySelector('[data-backup-summary]');
     const text = (selector) => harness.document.querySelector(selector).textContent;
+    const facts = harness.document.createElement('div');
+    harness.window.BackupStatus.renderFacts(facts, recorded);
     answers.push({
       summary: summary.textContent,
       tone: summary.dataset.tone,
@@ -487,7 +490,7 @@ async function pageAnswers(recordings) {
         : [text('[data-last-backup]'), text('[data-last-backup-reason]')].filter(Boolean).join(' '),
       step: harness.root.querySelector('[data-backup-way-out] p')?.textContent.split('status.step.')[1] ?? '',
       last_check: text('[data-last-verification]'),
-      health_last_check: harness.window.BackupStatus.resultText(recorded.last_verification, true),
+      health_last_check: facts.children[0].children.find(({ children: [name] }) => name.textContent.endsWith('fact.last.check')).children[1].textContent,
       // The result and its reason. The date between them depends on the clock.
       offload_last_check: harness.offloadProof.hidden ? ''
         : harness.lastVerify.textContent.split(' \u00b7 ').filter((_, index) => index !== 1).join(' '),
@@ -938,7 +941,6 @@ asyncCase('checked accounting forwards distinct totals and clears incomplete obs
     days: [{ day: '20260101', raw_media_bytes: 23 * MiB, raw_media_complete: true, backup_only_bytes: 3 * MiB, backup_only_segments: 1, backup_only_complete: true }],
     raw_media: { total_bytes: 23 * MiB, known_bytes: 23 * MiB, complete: true },
     backup_only: { total_bytes: 3 * MiB, complete: true, degraded: false },
-    proposed_release: { structural_bytes: 11 * MiB, eligible_bytes: 7 * MiB, projected_local_bytes: 16 * MiB, available: true },
     device: { free_bytes: 31 * MiB, total_bytes: 100 * MiB },
   };
   const harness = createHarness({ respond(call) {
@@ -951,7 +953,7 @@ asyncCase('checked accounting forwards distinct totals and clears incomplete obs
     click(harness.saveOffload.disabled ? harness.root.querySelector('[data-action="offload-enable"]') : harness.saveOffload);
     await settle();
   };
-  for (const [name, amount] of [['raw-bytes', 23], ['backup-only-bytes', 3], ['proposed-bytes', 11], ['eligible-bytes', 7], ['projected-bytes', 16], ['device-free', 31], ['device-total', 100]]) {
+  for (const [name, amount] of [['raw-bytes', 23], ['backup-only-bytes', 3], ['device-free', 31], ['device-total', 100]]) {
     assert.strictEqual(get(name).textContent, amount + ' MB');
   }
   const boundDay = get('days').querySelector('.backup-offload-day');
@@ -960,30 +962,24 @@ asyncCase('checked accounting forwards distinct totals and clears incomplete obs
   assert.ok(!boundDay.querySelector('[data-offload-day-restore]').disabled);
   assert.ok(!boundDay.querySelector('.backup-warning'));
   assert.ok(get('coverage-note').hidden && get('raw-known-row').hidden);
-  payload.proposed_release.available = false;
   payload.days = [];
   click(harness.saveOffload); await settle();
   const completeEmpty = get('days').children[0].textContent;
-  const unavailable = get('eligible-bytes').textContent;
-  assert.ok(unavailable && unavailable !== '7 MB');
-  assert.strictEqual(get('projected-bytes').textContent, unavailable);
-  assert.strictEqual(get('proposed-bytes').textContent, '11 MB');
 
   payload.backup_only = { total_bytes: null, known_bytes: 2 * MiB, complete: false, degraded: true };
   click(harness.saveOffload); await settle();
   assert.strictEqual(get('raw-bytes').textContent, '23 MB');
-  assert.strictEqual(get('backup-only-bytes').textContent, unavailable);
+  const unavailable = get('backup-only-bytes').textContent;
+  assert.ok(unavailable && !/\d/.test(unavailable), unavailable);
   assert.ok(!get('coverage-note').hidden);
 
   payload.raw_media = { total_bytes: null, known_bytes: 5 * MiB, complete: false };
   payload.backup_only = { total_bytes: null, known_bytes: 2 * MiB, complete: false, unbound_files: 1, degraded: false };
-  payload.proposed_release.available = true;
   payload.offload.enabled = false;
   payload.days = [{ day: '20260101', raw_media_bytes: null, raw_media_complete: false, backup_only_bytes: null, backup_only_segments: null, backup_only_complete: false, unbound_files: 1 }];
   click(harness.saveOffload); await settle();
   assert.strictEqual(get('raw-bytes').textContent, unavailable);
   assert.strictEqual(get('backup-only-bytes').textContent, unavailable);
-  assert.strictEqual(get('projected-bytes').textContent, unavailable);
   assert.ok(!get('raw-known-row').hidden && !get('backup-only-known-row').hidden);
   assert.strictEqual(get('raw-known-bytes').textContent, '5 MB');
   assert.strictEqual(get('backup-only-known-bytes').textContent, '2 MB');
@@ -1003,10 +999,9 @@ asyncCase('checked accounting forwards distinct totals and clears incomplete obs
 
   payload.raw_media = { total_bytes: 0, complete: true };
   payload.backup_only = { total_bytes: 0, complete: true, degraded: false };
-  payload.proposed_release = { structural_bytes: 0, eligible_bytes: 0, projected_local_bytes: 0, available: true };
   payload.offload.enabled = true;
   await refresh();
-  for (const name of ['raw-bytes', 'backup-only-bytes', 'proposed-bytes', 'eligible-bytes', 'projected-bytes']) assert.strictEqual(get(name).textContent, '0 GB');
+  for (const name of ['raw-bytes', 'backup-only-bytes']) assert.strictEqual(get(name).textContent, '0 GB');
   for (const name of ['raw', 'backup-only']) {
     assert.ok(get(name + '-known-row').hidden);
     assert.strictEqual(get(name + '-known-bytes').textContent, '');
@@ -1182,7 +1177,7 @@ asyncCase('unavailable restore counts and malformed rows never become zero or su
   const harness = createHarness({ statusQueue: [status(offloadRestoreOperation({ files_restored: null, bytes_restored: Number.MAX_SAFE_INTEGER + 1, files }))] });
   await ready(harness);
   const { summary, rows } = restoreReportNodes(harness);
-  const unavailable = harness.root.querySelector('[data-offload-proposed-bytes]').textContent;
+  const unavailable = harness.root.querySelector('[data-offload-raw-bytes]').textContent;
   assert.ok(unavailable.length > 0);
   assert.strictEqual(summary.textContent.split(unavailable).length - 1, 2);
   for (let index = 0; index < invalid.length; index += 1) {
@@ -5730,6 +5725,85 @@ asyncCase('a cleanup that failed says it didn\'t finish and why, and one that wo
     last_prune: { time, status: 'error', error_reason: 'hosted_entitlement_inactive' } }] });
   await ready(unpaid);
   assert.match(unpaid.root.querySelector('[data-last-prune]').textContent, /labels\.hosted\.entitlement\.inactive$/);
+});
+
+asyncCase('a move that stopped has what to do and the error under it, and keeps them open while its time moves on', async () => {
+  let offload = { enabled: true };
+  let paused;
+  let last;
+  const harness = createHarness({ ids: true, realtime: true, respond(call) {
+    if (call.url === '/app/backup/status') return response({ ...finishedBackup(600), next: null, recovery_key_confirmed: true, paused_at: paused });
+    if (call.url !== '/app/backup/offload/status') return undefined;
+    return response({ success: true, offload, days: [], last_offload: last });
+  } });
+  const read = async (next) => {
+    last = next;
+    harness.connection(false); harness.connection(true); await settle(32);
+  };
+  await ready(harness);
+  const block = harness.root.querySelector('[data-offload-last-run-why]');
+  const line = harness.root.querySelector('[data-offload-last-run]');
+  const parts = () => [block.children[0].textContent.replace('offload.stopped.', ''), blockParts(block).at(-1).at(-1)];
+  assert.ok(block.hidden, 'nothing ran yet');
+  const words = new Set();
+  for (const reason of ['archive_failed', 'confirm_failed', 'confirm_tool_failed', 'unexpected_error', 'segment_identity']) {
+    await read({ status: 'stalled', time: nowSeconds() - 60, reason, error_text: 'said by the tool' });
+    assert.ok(!block.hidden, reason);
+    assert.deepStrictEqual(parts(), ['step.daily', 'PRE said by the tool'], reason);
+    assert.ok(line.textContent.includes('stall.reason.labels.'), line.textContent);
+    words.add(line.textContent.split(' · ').at(-1));
+  }
+  assert.strictEqual(words.size, 4);
+  // These say what it waits for, and it passes.
+  for (const reason of ['backup_failing', 'backup_not_ready', 'locked', 'verification_failed', 'verification_missing', 'verification_overdue']) {
+    await read({ status: 'stalled', time: nowSeconds() - 60, reason });
+    assert.ok(block.hidden && !block.children.length, reason);
+    assert.ok(line.textContent.includes('stall.reason.labels.'), line.textContent);
+  }
+  // One saved by an earlier version.
+  const older = { status: 'stalled', time: nowSeconds() - 60, reason: 'archive_failed' };
+  await read(older);
+  assert.deepStrictEqual(parts(), ['step.daily', 'P status.no.message']);
+  const details = block.querySelector('details');
+  details.open = true;
+  harness.advance(2 * 3600 * 1000);
+  await read(older);
+  assert.ok(block.querySelector('details') === details && details.open);
+  // Nothing runs by itself now, so nobody is told that it does.
+  paused = nowSeconds();
+  await read({ ...older, error_text: 'said' });
+  assert.deepStrictEqual(parts(), ['step.once', 'PRE said']);
+  paused = undefined;
+  offload = { enabled: false };
+  await read({ ...older, error_text: 'said', time: older.time + 1 });
+  if (!harness.root.querySelector('[data-offload-proof]').hidden) assert.deepStrictEqual(parts(), ['step.once', 'PRE said']);
+  await read({ status: 'ok', time: nowSeconds() });
+  assert.ok(block.hidden);
+});
+
+asyncCase('a state of older originals that can\'t be read, and limits that weren\'t saved, have the error', async () => {
+  let failed = true;
+  const state = () => ({ success: true, offload: { enabled: true, budget_bytes: 5e9, floor_bytes: 5e9 }, days: [] });
+  const harness = createHarness({ ids: true, realtime: true, respond(call) {
+    if (call.url === '/app/backup/status') return response({ ...finishedBackup(600), next: null, recovery_key_confirmed: true });
+    if (call.url === '/app/backup/offload/status') {
+      return failed ? response({ reason_code: 'internal_error', error: 'x', error_text: 'the records weren\'t read' }, 500) : response(state());
+    }
+    if (call.url.includes('/offload/')) return response({ reason_code: 'internal_error', error: 'x', error_text: 'the settings file wasn\'t saved' }, 500);
+  } });
+  add(harness.root.querySelector('[data-offload-section]'), 'p', { 'data-offload-unavailable': '', hidden: '' });
+  add(harness.root.querySelector('[data-offload-enable-form]'), 'p', { 'data-offload-config-status': '' });
+  await ready(harness); await settle(32);
+  const unavailable = harness.root.querySelector('[data-offload-unavailable]');
+  assert.ok(!unavailable.hidden);
+  assert.deepStrictEqual(refusalUnder(unavailable)?.at(-1), ['PRE the records weren\'t read']);
+  failed = false;
+  harness.connection(false); harness.connection(true); await settle(32);
+  assert.ok(unavailable.hidden);
+  assert.strictEqual(refusalUnder(unavailable), null);
+  harness.root.querySelector('[data-offload-budget-input]').value = '7';
+  click(harness.root.querySelector('[data-action="offload-save"]')); await settle(32);
+  assert.deepStrictEqual(refusalUnder(harness.root.querySelector('[data-offload-config-status]'))?.at(-1), ['PRE the settings file wasn\'t saved']);
 });
 
 testCase('every operation the journal can send is one the summary knows', () => {

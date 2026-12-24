@@ -103,52 +103,20 @@ pub struct DirectArchiveFailure {
     pub diagnostic: Option<ArchiveCommandDiagnostic>,
 }
 
-/// Bounded display data from an actual failed archive child, never completion
-/// or settlement authority. Known command credentials are removed before clipping.
+/// What a failed archive command said, to show and never to settle anything by.
 #[derive(Clone, Debug, Eq, PartialEq, serde::Serialize)]
 pub struct ArchiveCommandDiagnostic {
     stderr: String,
-    truncated: bool,
 }
 
 impl ArchiveCommandDiagnostic {
+    #[cfg(any(unix, windows))]
     pub fn from_stderr(stderr: &[u8], environment: &BTreeMap<OsString, OsString>) -> Option<Self> {
-        let mut text = String::from_utf8_lossy(stderr).into_owned();
-        if text.trim().is_empty() {
-            return None;
-        }
-        let secret_keys = [
-            "RESTIC_REPOSITORY",
-            "RESTIC_PASSWORD",
-            "AWS_ACCESS_KEY_ID",
-            "AWS_SECRET_ACCESS_KEY",
-            "AWS_SESSION_TOKEN",
-            "B2_ACCOUNT_ID",
-            "B2_ACCOUNT_KEY",
-            "RCLONE_CONFIG_SPB_ACCESS_KEY_ID",
-            "RCLONE_CONFIG_SPB_SECRET_ACCESS_KEY",
-            "RCLONE_CONFIG_SPB_SESSION_TOKEN",
-        ];
-        let mut secrets: Vec<_> = secret_keys
-            .iter()
-            .filter_map(|key| environment.get(std::ffi::OsStr::new(key)))
-            .filter_map(|value| value.to_str())
-            .filter(|value| !value.is_empty())
-            .collect();
-        secrets.sort_by_key(|value| std::cmp::Reverse(value.len()));
-        for secret in secrets {
-            text = text.replace(secret, "<redacted>");
-        }
-        let truncated = text.len() > 4096;
-        let mut end = text.len().min(4096);
-        while !text.is_char_boundary(end) {
-            end -= 1;
-        }
-        text.truncate(end);
-        Some(Self {
-            stderr: text,
-            truncated,
-        })
+        said_with(environment, stderr).map(|stderr| Self { stderr })
+    }
+
+    pub fn text(&self) -> &str {
+        &self.stderr
     }
 }
 

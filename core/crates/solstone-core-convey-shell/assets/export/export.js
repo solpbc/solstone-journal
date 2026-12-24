@@ -10,6 +10,7 @@
   const API_JOBS = '/app/export/api/jobs';
 
   const POLL_FAST_MS = 1000;
+  const DOWNLOAD_ANSWER_MS = 8000;
   const POLL_READY_MS = 15000;
 
   function t(id, args) {
@@ -185,6 +186,44 @@
     return details;
   }
 
+  const SUPPORT_URL = 'https://support.solstone.app/';
+
+  // As on the backup view: the report box with the error in it, or the support site.
+  function createHelp(doc, heading, code, message) {
+    const label = t('journal.window.health.link.label.get.help');
+    if (global.CONVEY_SETTINGS?.reportingEnabled !== false && global.convey?.reportError) {
+      return createButton(doc, {
+        focusKey: 'get-help',
+        variant: 'is-small',
+        label,
+        onClick: () => global.convey.reportError({
+          app: 'export', heading, apiError: { reasonCode: code, message: message || heading },
+        }),
+      });
+    }
+    const link = el(doc, 'a', 'export-inline-link', label);
+    link.setAttribute('href', SUPPORT_URL);
+    link.setAttribute('target', '_blank');
+    link.setAttribute('rel', 'noopener noreferrer');
+    link.setAttribute('data-solstone-outside', '');
+    return link;
+  }
+
+  // The code and the error itself, as the journal said it.
+  function createErrorFold(doc, code, detail, openMap) {
+    return createDetails(doc, `error:${code}`, t('journal.window.backup.status.visible.text.technical.details'), false, openMap, (body) => {
+      body.appendChild(el(doc, 'p', null, code));
+      if (!detail) {
+        body.appendChild(el(doc, 'p', null, t('journal.window.backup.status.no.message')));
+        return;
+      }
+      const said = el(doc, 'pre', 'export-error-said', detail);
+      said.setAttribute('dir', 'ltr');
+      said.setAttribute('lang', 'en');
+      body.appendChild(said);
+    });
+  }
+
   function createMoveGuide(doc, openMap) {
     return createDetails(
       doc,
@@ -253,9 +292,7 @@
       band.appendChild(el(doc, 'span', 'export-band-title', t('journal.window.export.offload.degraded.title')));
       band.appendChild(el(doc, 'p', null, t('journal.window.export.offload.degraded.body')));
       const actions = el(doc, 'div', 'export-band-actions');
-      const link = el(doc, 'a', 'export-inline-link', t('journal.window.export.open.backup'));
-      link.setAttribute('href', '/app/backup/');
-      actions.appendChild(link);
+      actions.appendChild(createHelp(doc, t('journal.window.export.offload.degraded.title'), 'offload_record_unavailable'));
       band.appendChild(actions);
       return band;
     }
@@ -493,7 +530,10 @@
     return row;
   }
 
-  function renderErrorCard(doc, errInfo, estimate, actions) {
+  // A download the journal can't serve. A browser shows it as a failed file.
+  const DOWNLOAD_FAILED = ['export_missing', 'export_read_failed', 'export_not_found'];
+
+  function renderErrorCard(doc, errInfo, estimate, openMap, actions) {
     const isMac = estimate && estimate.journal_host_os === 'macos';
     const code = errInfo.code || 'prepare_failed';
     let tone = 'is-err';
@@ -501,8 +541,33 @@
     let body = t('journal.window.export.err.generic.body');
     let primaryBtn = null;
     let extraCli = null;
+    // Where our words don't name the cause: help, and the error itself.
+    let help = false;
+    let fold = false;
 
-    if (code === 'source_changed') {
+    if (code === 'export_busy' || code === 'active_download_in_progress') {
+      tone = 'is-calm';
+      title = t('journal.window.export.err.busy.title');
+      body = t('journal.window.export.err.busy.body');
+      primaryBtn = createButton(doc, {
+        focusKey: 'err-retry',
+        variant: 'is-primary',
+        label: t('journal.window.export.err.source.changed.action'),
+        onClick: () => actions.clearError(),
+      });
+    } else if (DOWNLOAD_FAILED.includes(code)) {
+      help = true;
+      fold = true;
+      title = t('journal.window.export.err.download.title');
+      body = t('journal.window.export.err.download.body');
+      primaryBtn = createButton(doc, {
+        focusKey: 'err-new',
+        variant: 'is-primary',
+        label: t('journal.window.export.err.expired.action'),
+        onClick: () => actions.dropFailedCopy(),
+      });
+    } else if (code === 'source_changed') {
+      fold = Boolean(errInfo.detail);
       tone = 'is-warn';
       title = t('journal.window.export.err.source.changed.title');
       body = t('journal.window.export.err.source.changed.body');
@@ -621,6 +686,8 @@
         onClick: () => actions.retryNativeSave(),
       });
     } else {
+      help = true;
+      fold = true;
       primaryBtn = createButton(doc, {
         focusKey: 'err-retry',
         variant: 'is-primary',
@@ -638,8 +705,10 @@
     if (primaryBtn) {
       const row = el(doc, 'div', 'export-band-actions');
       row.appendChild(primaryBtn);
+      if (help) row.appendChild(createHelp(doc, title, code, errInfo.detail));
       band.appendChild(row);
     }
+    if (fold) band.appendChild(createErrorFold(doc, code, errInfo.detail, openMap));
     return band;
   }
 
@@ -1087,9 +1156,13 @@
               available_bytes: nativeState.available_bytes,
             },
             estimate,
+            ui.openFolds,
             actions
           )
         );
+      }
+      if (ui.startError) {
+        root.appendChild(renderErrorCard(doc, Object.assign({ mode: ready.mode }, ui.startError), estimate, ui.openFolds, actions));
       }
 
       // Credentials & 24h rolling retention surface + check what's in this copy.
@@ -1195,7 +1268,7 @@
         dl.setAttribute('data-export-focus', 'download-copy');
         dl.setAttribute('href', downloadHref);
         dl.setAttribute('download', ready.filename || 'solstone-journal.zip');
-        dl.addEventListener('click', () => actions.markBrowserDownloadStarted());
+        dl.addEventListener('click', (event) => actions.startBrowserDownload(dl, event));
         row.appendChild(dl);
       }
       row.appendChild(
@@ -1319,9 +1392,10 @@
               ? 'export_staging_unavailable'
               : 'prepare_failed');
       const errMode = (state.active_job && state.active_job.mode) || ui.mode;
-      root.appendChild(renderErrorCard(doc, { code, mode: errMode }, estimate, actions));
+      const detail = (state.active_job && state.active_job.error_detail) || state.error_detail;
+      root.appendChild(renderErrorCard(doc, { code, detail, mode: errMode }, estimate, ui.openFolds, actions));
     } else if (ui.startError) {
-      root.appendChild(renderErrorCard(doc, Object.assign({ mode: ui.mode }, ui.startError), estimate, actions));
+      root.appendChild(renderErrorCard(doc, Object.assign({ mode: ui.mode }, ui.startError), estimate, ui.openFolds, actions));
     }
     appendNotice(doc, root, ui);
 
@@ -1770,6 +1844,7 @@
           if (data.status !== 'preparing' || newJob) ui.cancellingPrep = false;
           if (prevStatus !== data.status || prevReadyId !== nextReadyId || newJob) {
             ui.notice = '';
+            ui.startError = null;
             ui.dismissedTerminal = false;
             ui.confirmDiscard = false;
             ui.discardConflict = false;
@@ -1945,7 +2020,7 @@
             const again = ['saved', 'refused'].includes(result.state) && !result.there;
             const readAgain = again && await loadState({ authoritative: true });
             // The browser can send it twice, and the second is refused for the first's sake.
-            if (result.state === 'refused' && !(readAgain && shown(ui.state))) ui.startError = { code: result.error.payload.code };
+            if (result.state === 'refused' && !(readAgain && shown(ui.state))) ui.startError = { code: result.error.payload.code, detail: result.error.payload.detail };
             await reload();
           },
         });
@@ -2053,9 +2128,55 @@
         ui.dismissedSavedCleanup = true;
         draw();
       },
-      markBrowserDownloadStarted() {
-        ui.browserStarted = true;
-        draw();
+      // A browser shows a download that failed as a failed file, never our words.
+      // So the journal is asked for the first byte before the browser asks for all.
+      async startBrowserDownload(link, event) {
+        const asked = link === ui.downloadAsked;
+        ui.downloadAsked = null;
+        const plain = !(event.button || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey);
+        // An older app follows only the press itself.
+        if (asked || !plain || actions.isOlderPairedHost()) {
+          ui.browserStarted = true;
+          draw();
+          return;
+        }
+        event.preventDefault();
+        if (ui.askingDownload) return;
+        ui.askingDownload = true;
+        const copyId = ui.state?.ready?.export_id;
+        // No answer in time says nothing about the copy: the browser asks for it itself.
+        const asking = new AbortController();
+        const limit = ctx.setTimeout(() => asking.abort(), DOWNLOAD_ANSWER_MS);
+        const said = await global.fetch(link.getAttribute('href'), { headers: { Range: 'bytes=0-0' }, cache: 'no-store', signal: asking.signal })
+          .then((response) => {
+            if (!response.ok) return response.json();
+            response.body?.cancel();
+            return null;
+          })
+          .catch(() => null);
+        ctx.clearTimeout(limit);
+        ui.askingDownload = false;
+        if (ctx.disposed) return;
+        if (typeof said?.code !== 'string') {
+          ui.startError = null;
+          ui.downloadAsked = link;
+          link.click();
+          return;
+        }
+        await loadState({ authoritative: true });
+        ui.browserStarted = false;
+        ui.startError = { code: said.code, detail: said.detail, copyId };
+        await reload();
+      },
+      dropFailedCopy() {
+        const failed = ui.startError?.copyId;
+        ui.startError = null;
+        const ready = ui.state?.ready;
+        if (ready && ready.export_id === failed) return actions.confirmDiscardNow(failed);
+        // Another copy took its place, and nothing is wrong with that one.
+        if (ready) return draw();
+        ui.dismissedTerminal = true;
+        return draw();
       },
       copyChecksum(sha) {
         if (global.navigator && global.navigator.clipboard && typeof global.navigator.clipboard.writeText === 'function') {

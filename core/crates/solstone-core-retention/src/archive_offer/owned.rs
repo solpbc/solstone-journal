@@ -210,6 +210,13 @@ impl OwnedOffloadOffersHold {
             ClosedOfferOwner::Approval(approval) => approval.reason(),
         }
     }
+    /// What the backup tool said when its last command here failed, without any key.
+    pub fn last_words(&self) -> Option<&str> {
+        match &self.owner {
+            ClosedOfferOwner::Pending(read) => read.last_words(),
+            ClosedOfferOwner::Approval(approval) => approval.last_words(),
+        }
+    }
     pub fn readback_error(&self) -> Option<ReadbackError> {
         if let Some(ArchiveApprovalError::Readback(error)) = self.approval_reason() {
             return Some(*error);
