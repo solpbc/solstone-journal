@@ -1964,6 +1964,137 @@ module.exports = async function blueskySourceCases(manifestDir) {
     env.shell.dispose();
   });
 
+  // A sign-in in the app: it gets ready, and brings back the address the sign-in
+  // page ended on, each when the test says so.
+  const appSignIn = async () => {
+    const env = makeEnv(manifestDir);
+    const j = journal(env, { accounts: [] });
+    const url = 'app.solstone:/callback?code=zq7';
+    const stored = [];
+    const kept = new Map();
+    env.win.sessionStorage = {
+      getItem: (key) => kept.get(key) ?? null,
+      setItem(key, value) { stored.push(value); kept.set(key, value); },
+      removeItem: (key) => { kept.delete(key); },
+    };
+    const step = () => {
+      let done;
+      const wait = new Promise((resolve) => { done = resolve; });
+      return { wait, async done() { done(); await env.settle(); } };
+    };
+    const ready = step();
+    const back = step();
+    env.win.solstoneOAuthBroker = {
+      supportsNativeBroker: () => true,
+      async run({ start, finish }) {
+        await ready.wait;
+        await start({ redirectUri: 'app.solstone:/callback' });
+        await back.wait;
+        return { ok: true, result: await finish({ callbackUrl: url }) };
+      },
+    };
+    env.mount();
+    await env.settle();
+    await CHANGES.signIn.press(env);
+    const sent = (to) => j.sent.filter((one) => one.url === API + to).map((one) => one.body);
+    // The address is nowhere but in the page's memory.
+    const hidden = () => !env.root.textContent.includes('zq7') && !env.win.location.href.includes('zq7') && !stored.join().includes('zq7')
+      && !env.root.querySelectorAll('input').some((input) => String(input.value).includes('zq7'));
+    return { env, j, url, ready: ready.done, back: back.done, sent, hidden };
+  };
+  const unsent = (env) => says(env, 'journal.window.shared.write.not.sent');
+  const LOCKS = {
+    'a lock that stays': async (env, next) => { await env.shell.lock(); await next(); await env.shell.unlock(); },
+    'a lock that is over': async (env, next) => { await env.shell.lock(); await env.shell.unlock(); await next(); },
+  };
+  for (const [lock, during] of Object.entries(LOCKS)) {
+    await test(`a sign-in in the app isn’t begun after ${lock}, until the owner presses again`, async () => {
+      const { env, ready, sent } = await appSignIn();
+      await during(env, async () => {
+        await ready();
+        assert.strictEqual(sent('/signin').length, 0);
+      });
+      assert.strictEqual(sent('/signin').length, 0);
+      assert.ok(unsent(env) && CHANGES.signIn.kept(env));
+      await press(env, 'start-signin');
+      assert.strictEqual(sent('/signin').length, 1);
+      assert.ok(CHANGES.signIn.made(env));
+      env.shell.dispose();
+    });
+
+    await test(`the address a sign-in in the app came back with goes after ${lock} only when the owner presses, and once`, async () => {
+      const { env, url, ready, back, sent, hidden } = await appSignIn();
+      await ready();
+      await during(env, async () => {
+        await back();
+        assert.ok(hidden());
+        assert.strictEqual(sent('/callback').length, 0);
+      });
+      assert.strictEqual(sent('/callback').length, 0);
+      assert.ok(unsent(env) && hidden());
+      await env.shell.lock();
+      await env.shell.unlock();
+      assert.strictEqual(sent('/callback').length, 0);
+      await press(env, 'submit-callback');
+      assert.deepStrictEqual(sent('/callback').map((body) => body.callback_url), [url]);
+      assert.ok(CHANGES.callback.made(env) && hidden());
+      env.shell.dispose();
+    });
+  }
+
+  await test('an address that was held goes with its sign-in: sent, called off, or left', async () => {
+    const held = async () => {
+      const page = await appSignIn();
+      await page.ready();
+      await page.env.shell.lock();
+      await page.env.shell.unlock();
+      await page.back();
+      assert.ok(unsent(page.env));
+      return page;
+    };
+    // There is no address to send.
+    const none = async ({ env, sent }) => {
+      const before = sent('/callback').length;
+      await press(env, 'submit-callback');
+      assert.strictEqual(sent('/callback').length, before);
+      assert.ok(says(env, 'journal.window.sources.bluesky.err.callback'));
+      env.shell.dispose();
+    };
+    const again = async (page) => {
+      page.j.fate = null;
+      page.env.win.solstoneOAuthBroker = null;
+      await CHANGES.signIn.press(page.env);
+      assert.ok(CHANGES.signIn.made(page.env));
+      await none(page);
+    };
+    const refused = await held();
+    refused.j.fate = { status: 400, body: { error: 'callback', error_code: 'callback' } };
+    await press(refused.env, 'submit-callback');
+    assert.strictEqual(refused.sent('/callback').length, 1);
+    await none(refused);
+
+    // Sent, and locked before it was answered.
+    const out = await held();
+    out.j.fate = 'slow';
+    await press(out.env, 'submit-callback');
+    await out.env.shell.lock();
+    await out.env.shell.unlock();
+    assert.strictEqual(out.sent('/callback').length, 1);
+    await none(out);
+
+    const cancelled = await held();
+    await press(cancelled.env, 'cancel-signin');
+    await again(cancelled);
+
+    const left = await held();
+    left.env.shell.dispose();
+    left.env.mount();
+    await left.env.settle();
+    assert.ok(left.hidden());
+    if (left.env.root.querySelector('[data-action="submit-callback"]')) await none(left);
+    else await again(left);
+  });
+
   await test('what a read has shown leaves no doubt behind', async () => {
     const { env, j } = await open(CHANGES.callback);
     const kept = new Map();
