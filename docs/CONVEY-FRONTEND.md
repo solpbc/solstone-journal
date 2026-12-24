@@ -176,11 +176,11 @@ same answers from their own reads of the same addresses, so nothing is asked twi
 - `read(url, { usable: [404] })` counts a listed refusal as an answer, such as a
   `404` for a day that isn't there.
 - `route` is the address being opened. `route.entry` is the id of its history
-  entry, so a view that still holds what that entry showed can skip the read.
+  entry, or `null` for a new one, so a view that still holds what that entry showed can skip the read.
 - A view that needs nothing registers a `needs` that reads nothing. One without
   `needs` waits for its declared first reads. Those are a hint for speed, so
   list in `needs` what the view must have.
-- With `staged: true`, `update(params, move)` reads a new day itself with
+- Registered with `staged: true`, beside `mount`, `update(params, move)` reads a new day itself with
   `move.read` and draws once `move.commit()` returns true.
 
 **Everything a view adds outside its own markup goes through `ctx`**, and is
@@ -512,7 +512,8 @@ change wants to go, not when the policy was last read: its time can run out on a
 that is hidden. The device's own lock has the same time, from when it was last known open;
 the app's word that it is locked counts at once. Once the page knows that the policy
 has changed, nothing goes until the new one is read. What a view saves as the page is being hidden still goes.
-Behind the PIN only `POST /api/dashboard-lock/verify` leaves the page. For a lost link the shell tells the owner
+Behind the PIN only `POST /api/dashboard-lock/verify` leaves the page, and what is
+sent with `resumes: true`. For a lost link the shell tells the owner
 that it wasn't saved. `resumes: true` is only for a sender that finds its own place
 again: the pieces of an upload that has started, never its commit, and the notices'
 seen marks, which wait by themselves until the notice is on screen.
@@ -540,7 +541,7 @@ return.
 **The phone or desktop app around the page can say whether it is on screen**
 (`window.solDashboardHost` in `static/dashboard-lock.js`, contract in
 `contracts/journal-web-host/continuity.json`). It is in the lock's file because
-only that one and the contract's own words run before the PIN. What the app says
+only that one and `static/journal-web-host.js` run before the PIN. What the app says
 is a hint, and never unlocks or uncovers the page. In a browser, or an app that
 says nothing, `onScreen` is always true and none of the states below occurs.
 - **Hidden:** the stream closes, polls stop and open reads end. Those reads, and
@@ -589,14 +590,16 @@ runtime in `tools/mobile-serving` and `tools/journal_device_sim` read it too.
   loads the whole page.
 - Every 5 s: `event: heartbeat` with
   `data: {"at":<unix ms>,"dashboard_lock_revision":<string or null>}`, in the same
-  frame as a `: heartbeat` comment. The 15 s keep-alive comment also stays.
+  frame as a `: heartbeat` comment. The revision is `"off"` when no PIN is set, and
+  `null` when the policy can't be read. The 15 s keep-alive comment also stays.
 - No `id:`. The stream has no replay, so it doesn't promise a resume.
 
 **The client heals the stream** (`websocket.js`). After 15 s with no event it
 closes the stream and asks `/api/system/about` at once:
 - an OK answer opens a new stream;
 - a `401` or `403` takes the sign-in path, without a reconnect loop (a `403`
-  carrying the phone proxy's refusal marker reloads the page once instead);
+  carrying the phone proxy's refusal marker is a lost link in an app that can
+  restore access, and reloads the page once in any other);
 - no answer, or any other answer, asks again on a backoff that grows to every
   15 s, with jitter. A new stream that fails after an OK answer also waits on
   that backoff, so the client never loops.
