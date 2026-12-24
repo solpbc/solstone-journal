@@ -408,12 +408,6 @@ journal.window.health.history.caught.up.since = ประมวลผลปร�
 
 journal.window.health.history.cost.consent = การประมวลผลช่วงเก่า { $recordings } ช่วง ผลลัพธ์รายวัน { $day_outputs } รายการ และกิจกรรม { $activities } รายการให้เสร็จ จะใช้โมเดลที่คุณเลือก และผู้ให้บริการของคุณอาจคิดค่าใช้จ่ายเพิ่ม งานของวันนี้จะทำก่อน
 
-journal.window.health.history.counts = { $recording_quantity ->
-       *[other] เหลือช่วงอีก { $recordings } ช่วง และ { $output_quantity ->
-           *[other] ผลลัพธ์รายวันอีก { $outputs } รายการ (ไม่รวมรายการที่พักไว้และการนำเข้า)
-        }
-    }
-
 
 journal.window.health.history.rate.hourly = ประมาณ { $rate } ต่อชั่วโมง
 
@@ -876,20 +870,6 @@ journal.window.health.schedule.summary.idle = { $quantity ->
 journal.window.health.schedule.summary.next = { $quantity ->
        *[other] กำหนดไว้ { $count } รายการ · ถัดไป { $when }
     }
-
-journal.window.health.search.last.check.elapsed = { $hour_quantity ->
-   *[other] ตรวจสอบการค้นหาล่าสุดเมื่อ { $hours } ชั่วโมงก่อน: { $updated_quantity ->
-       *[other] อัปเดตแล้ว { $updated } รายการ
-    } { $removed_quantity ->
-       *[other] นำออกแล้ว { $removed } รายการ
-    }
-}
-
-journal.window.health.search.last.check.recent = { $updated_quantity ->
-   *[other] ตรวจสอบการค้นหาล่าสุดเมื่อไม่ถึงหนึ่งชั่วโมงก่อน: อัปเดตแล้ว { $updated } รายการ { $removed_quantity ->
-       *[other] นำออกแล้ว { $removed } รายการ
-    }
-}
 
 journal.window.health.search.queued = { $quantity ->
        *[other] รออัปเดต { $count } รายการ

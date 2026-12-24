@@ -4185,10 +4185,6 @@ journal.window.shared.status.pane.visible.text.no.notifications.yet = aucune not
 
 journal.window.shared.status.pane.visible.text.nothing.held.back.nothing.new = rien n’est mis de côté, rien de nouveau
 
-journal.window.shared.status.pane.visible.text.notifications = notifications
-
-journal.window.shared.status.pane.visible.text.quiet.notifications = notifications silencieuses
-
 journal.window.shared.status.pane.visible.text.show.details = afficher les détails
 
 journal.window.shared.status.pane.visible.text.solstone.app.install.linux.packages = solstone.app/install#linux-packages

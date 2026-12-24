@@ -4004,10 +4004,6 @@ journal.window.shared.status.pane.visible.text.no.notifications.yet = 还没有�
 
 journal.window.shared.status.pane.visible.text.nothing.held.back.nothing.new = 没有暂留的，也没有新的
 
-journal.window.shared.status.pane.visible.text.notifications = 通知
-
-journal.window.shared.status.pane.visible.text.quiet.notifications = 静默通知
-
 journal.window.shared.status.pane.visible.text.show.details = 显示详细信息
 
 journal.window.shared.status.pane.visible.text.solstone.app.install.linux.packages = solstone.app/install#linux-packages

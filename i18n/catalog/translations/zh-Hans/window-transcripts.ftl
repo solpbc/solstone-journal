@@ -408,12 +408,6 @@ journal.window.health.history.caught.up.since = 从{ $day }起的历史记录已
 
 journal.window.health.history.cost.consent = 处理较早的 { $recordings } 段、{ $day_outputs } 项每日产出和 { $activities } 项活动会使用你选定的模型，提供商可能会因此额外收费。今天的工作优先。
 
-journal.window.health.history.counts = { $recording_quantity ->
-    *[other] 还剩 { $recordings } 段和 { $output_quantity ->
-        *[other] { $outputs } 个每日产出（不含暂放的项和导入）
-    }
-}
-
 
 journal.window.health.history.rate.hourly = 大约每小时 { $rate }
 
@@ -875,20 +869,6 @@ journal.window.health.schedule.summary.idle = { $quantity ->
 
 journal.window.health.schedule.summary.next = { $quantity ->
     *[other] 已安排 { $count } 项 · 下次 { $when }
-}
-
-journal.window.health.search.last.check.elapsed = { $hour_quantity ->
-    *[other] 上次搜索检查在 { $hours } 小时前：{ $updated_quantity ->
-        *[other] 已更新 { $updated } 项
-    }，{ $removed_quantity ->
-        *[other] 已移除 { $removed } 项
-    }
-}
-
-journal.window.health.search.last.check.recent = { $updated_quantity ->
-    *[other] 上次搜索检查不到 1 小时前：已更新 { $updated } 项，{ $removed_quantity ->
-        *[other] 已移除 { $removed } 项
-}
 }
 
 journal.window.health.search.queued = { $quantity ->

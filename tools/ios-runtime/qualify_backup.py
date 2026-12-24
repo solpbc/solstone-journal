@@ -21,6 +21,7 @@ from qualify_audio import multipart
 from qualify_serving import Client, Phone, native, provenance, body_for, reconcile, record_uri, RECORDS, SOURCE, DAY
 
 ROUTE = '/app/backup'
+SETUP_RESTORE = '/init/api/restore'
 
 
 def owner_raw(phone, method, uri, body=None):
@@ -224,27 +225,31 @@ def wait_backup(phone, previous_time, seconds=900):
 
 
 def restore_phase(args, phone, restic, repository, storage, canonical, wrong, snapshots, expected, check):
-    """A7: restore the latest snapshot into a separate fresh journal on the same phone."""
+    """A7 and A8: setup on a separate fresh journal refuses a wrong key, then restores the latest snapshot.
+
+    Only setup restores a whole journal, so this one is never finished first. It
+    comes back set up, with the backup's own settings.
+    """
     source_identity = owner(phone, 'GET', '/app/network/api/identity')
     phone.control('serve-stop')
     args.suite = args.restore_suite
     phone.launch()
-    mark = owner(phone, 'GET', '/init/mark')
-    owner(phone, 'POST', '/init/mark/lock', {'proposal_id': mark['proposal_id']})
-    owner(phone, 'POST', '/init/finalize', {'name': 'Synthetic iOS restore', 'timezone': 'America/Denver'})
-    fresh_identity = owner(phone, 'GET', '/app/network/api/identity')
     credentials = {'access_key_id': storage['access_key_id'], 'secret_access_key': storage['secret_access_key']}
     body = {'repository': repository, 'backend': 's3', 'credentials': credentials}
-    refused = operate(phone, '/restore', {**body, 'recovery_key': wrong}, kind='restore')
-    absent = owner_raw(phone, 'GET', record_uri('backuporiginal'))
-    assert refused.get('operation', {}).get('phase') != 'done', refused
-    assert absent[0] == 404, absent
-    restored = operate(phone, '/restore', {**body, 'recovery_key': canonical}, kind='restore', seconds=1800)
+    refused = owner_raw(phone, 'POST', SETUP_RESTORE + '/find', {**body, 'recovery_key': wrong})
+    check('A8_restore_wrong_key', {'http': refused[0], 'body': refused[1]})
+    assert refused[0] == 409 and refused[1].get('reason_code') == 'auth_failed', refused
+    found = owner(phone, 'POST', SETUP_RESTORE + '/find', {**body, 'recovery_key': canonical})['backups']
+    latest = max(snapshots, key=lambda row: row['time'])['id']
+    chosen = next(row for row in found if row['id'] == latest)
+    # Setup answers when the restore ends. The phone control waits about five minutes.
+    restored = owner_raw(phone, 'POST', SETUP_RESTORE + '/start', {
+        **body, 'recovery_key': canonical, 'snapshot_id': chosen['id'], 'subtree': chosen['subtree']})
+    assert restored[0] == 200, restored
     status = owner(phone, 'GET', ROUTE + '/status')
-    check('A7_restore', {'wrong_key': refused, 'wrong_key_record_status': absent[0], 'restore': restored,
+    check('A7_restore', {'restore': restored[1], 'chosen': chosen,
                          'last_restore': status.get('last_restore'), 'source_identity': source_identity,
-                         'fresh_identity': fresh_identity, 'snapshots': [s['id'] for s in snapshots]})
-    assert restored.get('operation', {}).get('phase') == 'done', restored
+                         'snapshots': [s['id'] for s in snapshots]})
     assert status['last_restore'].get('status') == 'ok', status['last_restore']
     for anchor, body_value in expected.items():
         reconcile(owner(phone, 'GET', record_uri(anchor)), body_value)
@@ -335,12 +340,6 @@ def main():
         wrong_read = restic.run('config-wrong', wrong, 'cat', 'config', '--no-lock', check=False)
         check('A4_wrong_key', {'restic_exit': wrong_read.returncode})
         assert wrong_read.returncode != 0
-        restore_wrong = operate(phone, '/restore', {
-            'repository': repository, 'backend': 's3', 'recovery_key': wrong,
-            'credentials': {'access_key_id': storage['access_key_id'],
-                            'secret_access_key': storage['secret_access_key']}}, kind='restore')
-        check('A8_restore_wrong_key', restore_wrong)
-        assert restore_wrong.get('operation', {}).get('phase') != 'done', restore_wrong
 
         # A3: original and changed snapshots, read back independently.
         suite_root = next(row['value']['reply']['root'] for row in phone.rows if row['event'] == 'serve.open')

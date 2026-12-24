@@ -198,8 +198,6 @@ journal.window.backup.copy.action.labels.finishing.task = పని ఆగుత
 
 journal.window.backup.copy.action.labels.pause = బ్యాకప్ పాజ్ చేయండి
 
-journal.window.backup.copy.action.labels.restore = రీస్టోర్ చేయండి
-
 journal.window.backup.copy.action.labels.resume = బ్యాకప్ కొనసాగించండి
 
 journal.window.backup.copy.action.labels.rotate.key = రికవరీ కీని మార్చండి
@@ -734,19 +732,11 @@ journal.window.backup.copy.restore.hosted.key.label = మీ రికవరీ 
 
 journal.window.backup.copy.restore.hosted.key.reassurance = ఈ జర్నల్ మీ కీని వాడుతుంది, దాన్ని { $slot1 } కు ఎప్పుడూ పంపదు.
 
-journal.window.backup.copy.restore.hosted.key.required = కొనసాగించడానికి ముందు మీ రికవరీ కీని ఇవ్వండి.
-
-journal.window.backup.copy.restore.hosted.lane.intro = మీ రికవరీ కీ ఇవ్వండి, తర్వాత సేవల పోర్టల్‌లో సైన్ ఇన్ చేసి రీస్టోర్ నిర్ధారించండి.
-
-journal.window.backup.copy.restore.hosted.lane.title = { $slot1 } నుండి రీస్టోర్ చేయండి
-
 journal.window.backup.copy.restore.hosted.operated.desc = సేవల పోర్టల్ ద్వారా { $slot1 } నిర్వహించే నిల్వకు కనెక్ట్ అవుతుంది.
 
 journal.window.backup.copy.restore.hosted.popup.preflight.failed = సైన్-ఇన్ విండో తెరవలేదు. మళ్ళీ ప్రయత్నించండి, మీ బ్రౌజర్ దాన్ని అడ్డుకుందో లేదో సరిచూడండి.
 
 journal.window.backup.copy.restore.hosted.primary = రీస్టోర్ చేయడానికి సైన్ ఇన్ చేయండి →
-
-journal.window.backup.copy.restore.hosted.reopen = సైన్-ఇన్ మళ్ళీ తెరవండి
 
 journal.window.backup.copy.restore.hosted.state.b = సేవల పోర్టల్‌లో మీరు రీస్టోర్ ఆమోదించడానికి వేచి ఉంది…
 
@@ -868,8 +858,6 @@ journal.window.backup.response.backup.refusal.detail.repository.must.start.with.
 
 journal.window.backup.response.backup.refusal.detail.unsupported.backend = ఈ backendకు మద్దతు లేదు
 
-journal.window.backup.response.backup.refusal.detail.use.the.hosted.restore.prepare.flow = హోస్ట్ చేసిన రీస్టోర్ సిద్ధం చేసే ఫ్లోను ఉపయోగించండి
-
 journal.window.backup.response.backup.refusal.one.of.those.values.couldn.t = ఆ విలువల్లో ఒకదాన్ని ఉపయోగించలేకపోయింది.
 
 journal.window.backup.response.backup.refusal.restore.couldn.t.start = రీస్టోర్ స్టార్ట్ కాలేదు.
@@ -893,8 +881,6 @@ journal.window.backup.response.backup.refusal.the.restore.from.encrypted.backup.
 journal.window.backup.response.backup.refusal.the.restore.from.encrypted.backup.didn = ఎన్‌క్రిప్ట్ చేసిన బ్యాకప్ నుండి రీస్టోర్ పూర్తి కాలేదు.
 
 journal.window.backup.response.backup.refusal.this.journal.already.has.a.hosted = ఈ జర్నల్ ఇప్పటికే sol pbc నిర్వహించే ఎన్‌క్రిప్ట్ చేసిన బ్యాకప్‌కు లింక్ అయి ఉంది.
-
-journal.window.backup.response.backup.refusal.this.journal.must.start.its.hosted = ఈ జర్నల్ ముందు తన హోస్ట్ చేసిన రీస్టోర్ హ్యాండాఫ్ స్టార్ట్ చేయాలి.
 
 journal.window.backup.response.destination.result.message.a.backup.there.doesn.t.open = అక్కడి బ్యాకప్ ఈ జర్నల్ కీతో తెరవదు
 
@@ -1181,8 +1167,6 @@ journal.window.backup.status.fact.latest.attempt = ఇటీవలి ప్ర�
 
 journal.window.backup.status.fact.name = బ్యాకప్
 
-journal.window.backup.status.fact.none.reported = ఏదీ నివేదించబడలేదు
-
 journal.window.backup.status.fact.off = ఆఫ్
 
 journal.window.backup.status.fact.on = ఆన్
@@ -1330,8 +1314,6 @@ journal.window.export.breakdown.unprocessed.title = ప్రాసెస్ క
 
 journal.window.export.browser.hint = ఈ కాపీని ఎక్కడ సేవ్ చేసినా సుమారు { $size } ఖాళీ కావాలి.
 
-journal.window.export.browser.hint.measuring = ఈ కాపీని ఎక్కడ సేవ్ చేసినా దాని పరిమాణమంత ఖాళీ కావాలి.
-
 journal.window.export.browser.started.body = ఫైల్ ఎక్కడ సేవ్ అవుతుంది, ఎప్పుడు పూర్తవుతుంది అనేది మీ బ్రౌజర్ లేదా యాప్ చూసుకుంటుంది. ఆగిపోతే అక్కడే కొనసాగించండి లేదా ఈ కాపీ సిద్ధంగా ఉన్నప్పుడే "కాపీని డౌన్‌లోడ్ చేయండి" మళ్ళీ ఎంచుకోండి.
 
 journal.window.export.browser.started.title = డౌన్‌లోడ్ స్టార్ట్ అయింది
@@ -1436,8 +1418,6 @@ journal.window.export.files.formatted = { $quantity ->
 
 journal.window.export.measuring.initial = మీ జర్నల్ పరిమాణాన్ని కొలుస్తోంది…
 
-journal.window.export.measuring.partial = మీ జర్నల్ పరిమాణాన్ని కొలుస్తోంది: ఇప్పటివరకు { $days }లో { $size } లెక్కించింది…
-
 journal.window.export.mode.full.label = పూర్తి కాపీ
 
 journal.window.export.mode.full.restore = ఈ కాపీని రీస్టోర్ చేస్తే మీ జర్నల్ ప్రస్తుతం ఉన్నట్టే తిరిగి వస్తుంది. ఈ జర్నల్‌లోని రికార్డింగ్‌ల ప్లేబ్యాక్, మళ్ళీ ప్రాసెస్ చేసే సదుపాయం కూడా వస్తాయి.
@@ -1451,10 +1431,6 @@ journal.window.export.mode.light.label = ప్రాసెస్ అయిన �
 journal.window.export.mode.light.restore = మినహాయించిన ఆడియో, వీడియో మీ బ్యాకప్‌లో కూడా ఉంటే తప్ప వాటిని ప్లే చేయలేరు లేదా మళ్ళీ ప్రాసెస్ చేయలేరు.
 
 journal.window.export.mode.light.summary = ప్రతి ట్రాన్స్క్రిప్ట్, సారాంశం, ఎంటిటీ, ఫాసెట్, ఫోటో, ఉంచిన దిగుమతి అసలు ప్రతి, మీడియా కాని దిగుమతి, ప్రాసెస్ కాని లేదా విఫలమైన రికార్డింగ్, మీ సెట్టింగ్‌లు, క్రెడెన్షియల్స్ ఉంచుతుంది.
-
-journal.window.export.mode.measuring = కొలుస్తోంది…
-
-journal.window.export.mode.measuring.plus = ఇప్పటివరకు { $size } లెక్కించింది…
 
 journal.window.export.mode.needs.space = ఇంకా చోటు కావాలి
 
@@ -1541,10 +1517,6 @@ journal.window.export.ready.meta = { $mode } · { $size } · సిద్ధం 
 journal.window.export.ready.save = కాపీని సేవ్ చేయండి…
 
 journal.window.export.ready.title = కాపీ సిద్ధంగా ఉంది
-
-journal.window.export.sized.ago = { $minutes } ని క్రితం పరిమాణం లెక్కించింది · { $days } · { $files }
-
-journal.window.export.sized.just.now = ఇప్పుడే పరిమాణం లెక్కించింది · { $days } · { $files }
 
 journal.window.export.space.both.macos = { $drive }లో { $free } ఖాళీ ఉంది. చిన్న కాపీ సిద్ధం చేయడానికి కూడా సుమారు { $light } కావాలి. { $drive }లో చోటు ఖాళీ చేయండి లేదా మీ macలో journal యాప్ అడ్మిన్ టర్మినల్ నుండి నేరుగా ఎక్స్‌టర్నల్ డ్రైవ్‌కు ఎగుమతి చేయండి.
 

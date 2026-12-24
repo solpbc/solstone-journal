@@ -352,6 +352,7 @@
       attention_revision: env.attention_revision,
     };
     if (env.op === 'read') body.read = env.read;
+    if (env.op === 'view' && outOfSight(env.document || global.document)) return { status: 0, body: null, request: body, uncertain: true };
     const path = '/api/notifications/' + env.id + (env.op === 'delete' ? '' : '/' + env.op);
     const method = env.op === 'delete' ? 'DELETE' : 'POST';
     try {
@@ -394,9 +395,13 @@
     return Boolean(root.solstoneOutside && typeof root.solstoneOutside.capableHost === 'function' && root.solstoneOutside.capableHost());
   }
 
+  // Hidden, prepared out of sight by the app, or behind the PIN screen.
+  function outOfSight(doc, scope) {
+    return !doc || doc.hidden || (scope || global).solDashboardHost?.onScreen === false || covered(doc, scope);
+  }
+
   function viewAllowed(doc, host, scope) {
-    if (!doc || doc.hidden || (scope || global).solDashboardHost?.onScreen === false) return false;
-    if (covered(doc, scope)) return false;
+    if (outOfSight(doc, scope)) return false;
     if (embeddedHost(scope)) return Boolean(host && host.visible === true);
     if (host && (host.visible === undefined || host.visible === null || host.visible === false)) return false;
     return true;
@@ -450,6 +455,11 @@
         revision: row.revision,
         attention_revision: row.attention_revision,
       };
+      // Nobody has been shown it. It is kept, and goes when it is on screen again.
+      if (outOfSight(env.document || global.document, env.global)) {
+        setPending({ ...body, id: row.id, op: 'view' });
+        return { kept: true };
+      }
       let response;
       try {
         response = await fetchImpl('/api/notifications/' + row.id + '/view', {

@@ -187,6 +187,143 @@ fn local_backend_defaults_to_mlx_on_apple_silicon() {
 }
 
 #[test]
+#[cfg(feature = "full-tests")]
+fn managed_mlx_member_damage_is_repairable_but_never_ready() {
+    let temp = tempfile::tempdir().unwrap();
+    let journal = temp.path();
+    let _helper = super::mlx_candidate::MlxHelperTestGuard::new();
+    let directory = pins::mlx_model_directory(journal);
+    fs::create_dir_all(&directory).unwrap();
+    for pin in pins::MLX_QWEN_PINS.iter() {
+        fs::File::create(directory.join(pin.name))
+            .unwrap()
+            .set_len(pin.size)
+            .unwrap();
+    }
+    let inspect = || super::mlx_candidate::inspect_present_default(journal);
+    let seal = directory.join(".generation.json");
+    fs::write(
+        &seal,
+        serde_json::to_vec(&pins::mlx_model_generation()).unwrap(),
+    )
+    .unwrap();
+    assert_eq!(inspect()["ready"], true);
+    let member = &pins::MLX_QWEN_PINS[0];
+    let file = directory.join(member.name);
+    fs::remove_file(&file).unwrap();
+    for short in [false, true] {
+        if short {
+            fs::File::create(&file)
+                .unwrap()
+                .set_len(member.size - 1)
+                .unwrap();
+        }
+        let repair = inspect();
+        assert_eq!(repair["status"], "missing-or-mismatched");
+        assert_eq!(repair["ready"], false);
+        assert_eq!(repair["artifacts"]["binary_installed"], true);
+        assert_eq!(repair["artifacts"]["model_installed"], false);
+        assert_ne!(repair["proof"]["model"]["reason_code"], "manifest_missing");
+    }
+    let extra = directory.join("unexpected");
+    fs::write(&extra, b"retain").unwrap();
+    assert_eq!(inspect()["status"], "proof-unavailable");
+    fs::remove_file(extra).unwrap();
+    fs::write(&seal, b"invalid").unwrap();
+    assert_eq!(inspect()["status"], "proof-unavailable");
+}
+
+#[test]
+#[cfg(feature = "full-tests")]
+fn interrupted_publication_retries_with_exact_inventory() {
+    use solstone_core_artifact_download::generation::{Generation, Member, hold_write};
+    for unit in ["local-model", "local-model-mlx"] {
+        let temp = tempfile::tempdir().unwrap();
+        let generation = Generation::new(
+            unit,
+            vec![Member {
+                file: "model".into(),
+                size_bytes: 4,
+                sha256: fingerprint::sha256("data"),
+            }],
+        )
+        .unwrap();
+        let root = generation.directory(temp.path());
+        fs::create_dir_all(&root).unwrap();
+        let _hold = hold_write(&root).unwrap();
+        fs::write(root.join("model"), "data").unwrap();
+        let seal = || manifest::seal_model(&generation, &root, None);
+        seal().unwrap();
+        let interrupted = if unit == "local-model" {
+            let path = manifest::artifact_manifest_path(&root);
+            let built = manifest::build_manifest(
+                "local",
+                unit,
+                &"b".repeat(64),
+                json!({"pin_identity":generation.identity}),
+                manifest::inventory_for_members(&root, &["model"], "model").unwrap(),
+                None,
+                Some(&"a".repeat(32)),
+            )
+            .unwrap();
+            fs::create_dir(&path).unwrap();
+            assert!(manifest::write_manifest(&path, &built).is_err());
+            fs::remove_dir(&path).unwrap();
+            root.join(manifest::manifest_temp_name(path.file_name().unwrap()))
+        } else {
+            fs::remove_file(root.join(".generation.json")).unwrap();
+            let path = root.join("_tmp_123_1798053660000000000_42.tmp");
+            fs::write(&path, &serde_json::to_vec(&generation).unwrap()[..24]).unwrap();
+            path
+        };
+        let bytes = fs::read(&interrupted).unwrap();
+        assert!(!generation.is_sealed(&root));
+        let unknown = root.join("unknown");
+        fs::write(&unknown, b"keep").unwrap();
+        assert!(seal().is_err());
+        assert_eq!(fs::read(&unknown).unwrap(), b"keep");
+        assert_eq!(fs::read(&interrupted).unwrap(), bytes);
+        fs::remove_file(unknown).unwrap();
+        #[cfg(unix)]
+        {
+            let outside = temp.path().join("owner");
+            fs::rename(&interrupted, &outside).unwrap();
+            std::os::unix::fs::symlink(&outside, &interrupted).unwrap();
+            assert!(seal().is_err());
+            assert_eq!(fs::read(&outside).unwrap(), bytes);
+            fs::remove_file(&interrupted).unwrap();
+        }
+        fs::write(&interrupted, b"invalid").unwrap();
+        assert!(seal().is_err());
+        assert_eq!(fs::read(&interrupted).unwrap(), b"invalid");
+        fs::write(&interrupted, &bytes).unwrap();
+        assert!(manifest::seal_model(&generation, &root, Some(&|| true)).is_err());
+        assert_eq!(fs::read(&interrupted).unwrap(), bytes);
+        seal().unwrap();
+        assert!(generation.is_sealed(&root));
+        assert_eq!(fs::read(root.join("model")).unwrap(), b"data");
+        let retained = fs::read_dir(root.parent().unwrap())
+            .unwrap()
+            .flatten()
+            .map(|entry| entry.path())
+            .find(|entry| entry.join(interrupted.file_name().unwrap()).exists())
+            .unwrap();
+        assert_eq!(
+            fs::read(retained.join(interrupted.file_name().unwrap())).unwrap(),
+            bytes
+        );
+        #[cfg(unix)]
+        {
+            use std::os::unix::fs::PermissionsExt;
+            assert_eq!(
+                fs::metadata(retained).unwrap().permissions().mode() & 0o777,
+                0o700
+            );
+        }
+    }
+}
+
+#[test]
 fn local_thinking_present_reads_the_mlx_model_on_apple_silicon() {
     let journal = temp("thinking-present-mlx");
     let _helper = super::mlx_candidate::MlxHelperTestGuard::new();
@@ -202,6 +339,15 @@ fn local_thinking_present_reads_the_mlx_model_on_apple_silicon() {
             .set_len(pin.size)
             .unwrap();
     }
+    assert!(!super::local_thinking_present_for_key(
+        &journal,
+        "aarch64-apple-darwin"
+    ));
+    fs::write(
+        directory.join(".generation.json"),
+        serde_json::to_vec(&pins::mlx_model_generation()).unwrap(),
+    )
+    .unwrap();
     assert!(super::local_thinking_present_for_key(
         &journal,
         "aarch64-apple-darwin"

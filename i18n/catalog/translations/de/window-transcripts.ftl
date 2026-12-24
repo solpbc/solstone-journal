@@ -444,17 +444,6 @@ journal.window.health.history.caught.up.since = Verlauf auf dem neuesten Stand, 
 
 journal.window.health.history.cost.consent = für { $recordings } ältere Segmente, { $day_outputs } Tagesergebnisse und { $activities } Aktivitäten wird dein gewähltes Modell verwendet. dabei können Kosten bei deinem Anbieter anfallen. die Arbeit von heute hat Vorrang.
 
-journal.window.health.history.counts = { $recording_quantity ->
-        [one] { $recordings } Segment und { $output_quantity ->
-            [one] { $outputs } Tagesergebnis übrig (ohne zurückgestellte Elemente und Importe)
-           *[other] { $outputs } Tagesergebnisse übrig (ohne zurückgestellte Elemente und Importe)
-        }
-       *[other] { $recordings } Segmente und { $output_quantity ->
-            [one] { $outputs } Tagesergebnis übrig (ohne zurückgestellte Elemente und Importe)
-           *[other] { $outputs } Tagesergebnisse übrig (ohne zurückgestellte Elemente und Importe)
-        }
-    }
-
 
 journal.window.health.history.rate.hourly = etwa { $rate } pro Stunde
 
@@ -997,34 +986,6 @@ journal.window.health.schedule.summary.idle = { $quantity ->
 journal.window.health.schedule.summary.next = { $quantity ->
         [one] { $count } geplant · als Nächstes { $when }
        *[other] { $count } geplant · als Nächstes { $when }
-    }
-
-journal.window.health.search.last.check.elapsed = { $hour_quantity ->
-        [one] letzte Suchprüfung vor { $hours } Stunde: { $updated_quantity ->
-            [one] { $updated } aktualisiert
-           *[other] { $updated } aktualisiert
-        }, { $removed_quantity ->
-            [one] { $removed } entfernt
-           *[other] { $removed } entfernt
-        }
-       *[other] letzte Suchprüfung vor { $hours } Stunden: { $updated_quantity ->
-            [one] { $updated } aktualisiert
-           *[other] { $updated } aktualisiert
-        }, { $removed_quantity ->
-            [one] { $removed } entfernt
-           *[other] { $removed } entfernt
-        }
-    }
-
-journal.window.health.search.last.check.recent = { $updated_quantity ->
-        [one] letzte Suchprüfung vor weniger als einer Stunde: { $updated } aktualisiert, { $removed_quantity ->
-            [one] { $removed } entfernt
-           *[other] { $removed } entfernt
-        }
-       *[other] letzte Suchprüfung vor weniger als einer Stunde: { $updated } aktualisiert, { $removed_quantity ->
-            [one] { $removed } entfernt
-           *[other] { $removed } entfernt
-        }
     }
 
 journal.window.health.search.queued = { $quantity ->

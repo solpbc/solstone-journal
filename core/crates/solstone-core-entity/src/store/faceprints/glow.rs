@@ -77,6 +77,13 @@ pub fn taught_face(dir: &Path, g: &Glow) -> bool {
     samples(dir, g).next().is_some()
 }
 
+/// Whether at least one live (non-trashed) Glow currently supplies a valid
+/// single-face front-camera owner faceprint matching `encoder`.
+pub fn owner_faceprint_active(journal: &Path, encoder: &Encoder) -> bool {
+    let mut expected = Some(encoder.clone());
+    with_glows(journal, &mut expected, None).is_some()
+}
+
 pub(super) fn with_glows(
     journal: &Path,
     encoder: &mut Option<Encoder>,
@@ -133,4 +140,190 @@ fn glow_only_trains_one_selfie() {
     assert!(selfie(false, std::slice::from_ref(&face)).is_none());
     assert!(selfie(true, &[]).is_none());
     assert!(selfie(true, &[face.clone(), face]).is_none());
+}
+
+#[cfg(all(test, feature = "full-tests"))]
+#[allow(clippy::disallowed_methods, clippy::unwrap_used)]
+mod disk_tests {
+    use super::*;
+    use sha2::{Digest, Sha256};
+    use std::fs;
+
+    fn test_encoder(id: &str) -> Encoder {
+        Encoder {
+            id: id.into(),
+            sha256: "a".repeat(64),
+            width: WIDTH,
+        }
+    }
+
+    fn test_candidate(dim: usize) -> PhotoFaceCandidate {
+        let mut embedding = vec![0.0_f32; WIDTH];
+        embedding[dim] = 1.0;
+        PhotoFaceCandidate {
+            face_idx: 0,
+            bbox: [0.0, 0.0, 64.0, 64.0],
+            det_score: 0.95,
+            sharpness: 200.0,
+            quality: 0.9,
+            embedding,
+            crop_jpeg: None,
+        }
+    }
+
+    fn write_published_glow(
+        root: &Path,
+        id: &str,
+        key: &str,
+        frames: &[(&str, u64, &[u8])],
+    ) -> std::path::PathBuf {
+        use serde_json::json;
+        let hash = |bytes: &[u8]| format!("{:x}", Sha256::digest(bytes));
+        let day = "20260102";
+        let stream = "phone_glow_2";
+        let dir = root.join("chronicle").join(day).join(stream).join(key);
+        let receipts = root.join("config/glow/received");
+        fs::create_dir_all(&dir).unwrap();
+        fs::create_dir_all(&receipts).unwrap();
+        let mut files = Vec::new();
+        let mut media = Vec::new();
+        for (i, (kind, at_ms, bytes)) in frames.iter().enumerate() {
+            let name = format!("glow-{i}.gframe");
+            fs::write(dir.join(&name), bytes).unwrap();
+            media.push(json!({"file": name, "kind": kind, "at_ms": at_ms}));
+            files.push(json!({"written": name, "size": bytes.len(), "sha256": hash(bytes)}));
+        }
+        let manifest = json!({
+            "id": id,
+            "source": "glow",
+            "owner": true,
+            "opened_at": "2026-01-02T12:00:00Z",
+            "duration_ms": 60_000,
+            "text": "",
+            "typing_ms": [],
+            "media": media
+        })
+        .to_string();
+        files.push(json!({
+            "written": "glow.json",
+            "size": manifest.len(),
+            "sha256": hash(manifest.as_bytes())
+        }));
+        fs::write(dir.join("glow.json"), &manifest).unwrap();
+        let event = json!({
+            "record_type": "device_ingest",
+            "source": "glow",
+            "stream": stream,
+            "segment": key,
+            "day": day,
+            "cid": "phone",
+            "files": files
+        });
+        fs::write(dir.join("events.jsonl"), format!("{event}\n")).unwrap();
+        fs::write(
+            receipts.join(id),
+            json!({"done": true, "day": day, "stream": stream, "key": key, "cid": "phone"})
+                .to_string(),
+        )
+        .unwrap();
+        dir
+    }
+
+    #[test]
+    fn owner_faceprint_active_tracks_live_glow_encoder_and_feature_gate() {
+        let temp = tempfile::tempdir().unwrap();
+        let root = temp.path();
+        let enc = test_encoder("sface-v1");
+        let other_enc = test_encoder("sface-other");
+
+        // No Glow yet -> always false.
+        assert!(!owner_faceprint_active(root, &enc));
+
+        // Glow with corrupt, mismatched-encoder, rear-only, and 2-face front frames -> false.
+        let bad_dir = write_published_glow(
+            root,
+            "00000000-0000-4000-8000-000000000010",
+            "100000_60",
+            &[
+                ("front", 100, b"frame-corrupt"),
+                ("front", 200, b"frame-mismatch"),
+                ("front", 300, b"frame-two-faces"),
+                ("rear", 400, b"frame-rear"),
+            ],
+        );
+        fs::write(bad_dir.join("glow-0.gfaces"), b"{not json").unwrap();
+        record(
+            root,
+            &bad_dir.join("glow-1.gframe"),
+            true,
+            other_enc.clone(),
+            &[test_candidate(0)],
+        )
+        .unwrap();
+        record(
+            root,
+            &bad_dir.join("glow-2.gframe"),
+            true,
+            enc.clone(),
+            &[test_candidate(0), test_candidate(1)],
+        )
+        .unwrap();
+        record(
+            root,
+            &bad_dir.join("glow-3.gframe"),
+            false,
+            enc.clone(),
+            &[test_candidate(0)],
+        )
+        .unwrap();
+        assert!(!owner_faceprint_active(root, &enc));
+
+        // Add a second live Glow with a valid single-face front-camera .gfaces matching `enc`.
+        let good_dir = write_published_glow(
+            root,
+            "00000000-0000-4000-8000-000000000011",
+            "110000_60",
+            &[("front", 100, b"frame-valid")],
+        );
+        record(
+            root,
+            &good_dir.join("glow-0.gframe"),
+            true,
+            enc.clone(),
+            &[test_candidate(0)],
+        )
+        .unwrap();
+
+        if !solstone_core_segment::glow::ENABLED {
+            // Without `glow-dev`, owner_faceprint_active always fails closed.
+            assert!(!owner_faceprint_active(root, &enc));
+            return;
+        }
+
+        // Valid live Glow alongside the corrupt/mismatched Glow -> true for `enc`, false for `other_enc`.
+        assert!(owner_faceprint_active(root, &enc));
+        assert!(!owner_faceprint_active(root, &test_encoder("sface-unused")));
+
+        // Turning faces off disables Glow faceprint activation.
+        fs::create_dir_all(root.join("config")).unwrap();
+        fs::write(
+            root.join("config/journal.json"),
+            br#"{"faces":{"enabled":false}}"#,
+        )
+        .unwrap();
+        assert!(!owner_faceprint_active(root, &enc));
+        fs::write(
+            root.join("config/journal.json"),
+            br#"{"faces":{"enabled":true}}"#,
+        )
+        .unwrap();
+        assert!(owner_faceprint_active(root, &enc));
+
+        // Trashing/removing the valid Glow immediately deactivates it; restoring re-activates it.
+        let moved = root.join("trashed-glow");
+        fs::rename(&good_dir, &moved).unwrap();
+        assert!(!owner_faceprint_active(root, &enc));
+        fs::rename(&moved, &good_dir).unwrap();
+        assert!(owner_faceprint_active(root, &enc));
+    }
 }

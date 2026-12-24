@@ -3402,7 +3402,7 @@ mod tests {
     use crate::hosted_runtime::{HttpError, HttpRequest, HttpResponse};
     use crate::runner::{ToolOutput, ToolRequest};
     use std::cell::{Cell, RefCell};
-    #[cfg(any(unix, feature = "full-tests"))]
+    #[cfg(unix)]
     use std::collections::BTreeMap;
     use std::collections::VecDeque;
     use std::io;
@@ -3494,7 +3494,7 @@ mod tests {
     }
     struct ObservedRequest {
         argv: Vec<String>,
-        #[cfg(any(unix, feature = "full-tests"))]
+        #[cfg(unix)]
         env: BTreeMap<String, String>,
         timeout: Option<Duration>,
     }
@@ -3510,7 +3510,7 @@ mod tests {
                     .iter()
                     .map(|value| value.to_string_lossy().into_owned())
                     .collect(),
-                #[cfg(any(unix, feature = "full-tests"))]
+                #[cfg(unix)]
                 env: request
                     .env
                     .iter()

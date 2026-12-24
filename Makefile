@@ -957,6 +957,9 @@ check-rust-glow-variants:
 		-p solstone-core-mcp-endpoint --features full-tests,test-hooks --lib \
 		-- tile_reads::contract_tests::glows_discovery_matches_dispatch
 	scripts/cargo-test-floor.sh --manifest-path $(RUST_MANIFEST) --locked --offline \
+		-p solstone-core-entity --features full-tests --lib \
+		-- faceprints::glow::disk_tests::owner_faceprint_active_tracks_live_glow_encoder_and_feature_gate
+	scripts/cargo-test-floor.sh --manifest-path $(RUST_MANIFEST) --locked --offline \
 		-p solstone-core-convey-shell --features glow-dev --test convey_speaker_contracts \
 		-- speaker_evidence_regression_known_and_status_follow_current_labels
 

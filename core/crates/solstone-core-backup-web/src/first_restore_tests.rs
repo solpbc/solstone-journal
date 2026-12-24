@@ -17,14 +17,11 @@ use std::sync::mpsc;
 
 // libtest and Convey's dependency use separate instances of this crate.
 // Bridge those test traits to the same concrete production phase owner.
-struct Lifecycle;
 struct Phase(PausedRecovery);
 
-impl crate::EmbeddedRestoreLifecycle for Lifecycle {
-    fn drain(&self, root: &Arc<JournalRoot>) -> Result<Box<dyn crate::PausedRestore>, String> {
-        pause_admitted_work(root.clone())
-            .map(|phase| Box::new(Phase(phase)) as Box<dyn crate::PausedRestore>)
-    }
+fn pause(root: &Arc<JournalRoot>) -> Result<Box<dyn crate::PausedRestore>, String> {
+    pause_admitted_work(root.clone())
+        .map(|phase| Box::new(Phase(phase)) as Box<dyn crate::PausedRestore>)
 }
 
 impl crate::PausedRestore for Phase {
@@ -33,16 +30,7 @@ impl crate::PausedRestore for Phase {
     }
 }
 
-struct ReceivingLifecycle(Option<(PathBuf, PathBuf)>);
 struct ReceivingPhase(PausedRecovery, Option<(PathBuf, PathBuf)>);
-
-impl crate::EmbeddedRestoreLifecycle for ReceivingLifecycle {
-    fn drain(&self, root: &Arc<JournalRoot>) -> Result<Box<dyn crate::PausedRestore>, String> {
-        pause_admitted_work(root.clone()).map(|phase| {
-            Box::new(ReceivingPhase(phase, self.0.clone())) as Box<dyn crate::PausedRestore>
-        })
-    }
-}
 
 impl crate::PausedRestore for ReceivingPhase {
     fn resume(self: Box<Self>, cancelled: &dyn Fn() -> bool) -> Result<(), String> {
@@ -55,6 +43,84 @@ impl crate::PausedRestore for ReceivingPhase {
         }
         Ok(())
     }
+}
+
+/// The drain setup uses: it holds the journal until the paused attempt resumes.
+fn setup_drain(retained: &Arc<JournalRoot>) -> crate::init_restore::Drain {
+    let retained = retained.clone();
+    Box::new(move || pause(&retained))
+}
+
+/// Restore the chosen backup. Setup answers when the restore ends.
+async fn start(fixture: &Fixture) -> (u16, Value) {
+    let drain = setup_drain(&fixture.retained);
+    setup(&fixture.deps, "start", chosen_backup(), drain).await
+}
+
+/// Start the restore and leave it running.
+fn start_running(fixture: &Fixture) -> tokio::task::JoinHandle<(u16, Value)> {
+    running(fixture, "start", chosen_backup())
+}
+
+fn running(
+    fixture: &Fixture,
+    op: &'static str,
+    body: Value,
+) -> tokio::task::JoinHandle<(u16, Value)> {
+    let deps = fixture.deps.clone();
+    let drain = setup_drain(&fixture.retained);
+    tokio::spawn(async move { setup(&deps, op, body, drain).await })
+}
+
+/// One of setup's restore steps, answered as the page would read it.
+async fn setup(
+    deps: &crate::BackupWebDeps,
+    op: &str,
+    body: Value,
+    drain: crate::init_restore::Drain,
+) -> (u16, Value) {
+    let body = serde_json::to_vec(&body).unwrap().into();
+    let response = crate::init_restore::api(deps.clone(), op.into(), body, drain).await;
+    let status = response.status().as_u16();
+    let bytes = axum::body::to_bytes(response.into_body(), usize::MAX)
+        .await
+        .unwrap();
+    (status, serde_json::from_slice(&bytes).unwrap())
+}
+
+/// The operation's view once no worker holds it.
+async fn settled_view(deps: &crate::BackupWebDeps) -> crate::operation::Operation {
+    let deadline = tokio::time::Instant::now() + FIXTURE_WAIT;
+    loop {
+        let view = {
+            let guard = deps.operations.lock().unwrap();
+            guard
+                .current
+                .as_ref()
+                .filter(|slot| {
+                    !slot.worker_active && crate::operation::is_terminal(&slot.view.phase)
+                })
+                .map(|slot| slot.view.clone())
+        };
+        if let Some(view) = view {
+            return view;
+        }
+        fixture_tick(deadline).await.unwrap();
+    }
+}
+
+/// An approved sign-in for a hosted restore, handed to its worker.
+async fn approve_hosted_restore(
+    deps: &crate::BackupWebDeps,
+    binding: solstone_core_backup::HostedBinding,
+) -> crate::operation::Operation {
+    let key = Some(crate::test_support::RECOVERY_KEY.to_owned());
+    let kind = "restore_hosted";
+    let generation = crate::operation::begin(&deps.operations, kind, None, None, key.clone())
+        .unwrap()
+        .generation;
+    crate::persist_and_consume_hosted(deps, generation, kind.into(), binding, key);
+    settled_view(deps).await
 }
 
 struct Worker {
@@ -75,6 +141,7 @@ struct CopyRunner {
     catalogs: Mutex<std::collections::VecDeque<String>>,
     root: PathBuf,
     copies: AtomicUsize,
+    listings: AtomicUsize,
     saw_record: AtomicBool,
     partial_once: AtomicBool,
     wrong_key: bool,
@@ -134,19 +201,25 @@ impl ToolRunner for CopyRunner {
             return Ok(report);
         }
         match request.argv.first().and_then(|s| s.to_str()) {
-            Some("snapshots") => Ok(if self.wrong_key {
-                output(12, "")
-            } else {
-                output(
-                    0,
-                    self.catalogs
-                        .lock()
-                        .unwrap()
-                        .pop_front()
-                        .as_deref()
-                        .unwrap_or(journal_catalog()),
-                )
-            }),
+            Some("snapshots") => {
+                self.listings.fetch_add(1, Ordering::SeqCst);
+                if let Some(hold) = self.tls_hold.lock().unwrap().take() {
+                    NATIVE_TLS.with(|slot| *slot.borrow_mut() = Some(hold));
+                }
+                Ok(if self.wrong_key {
+                    output(12, "")
+                } else {
+                    output(
+                        0,
+                        self.catalogs
+                            .lock()
+                            .unwrap()
+                            .pop_front()
+                            .as_deref()
+                            .unwrap_or(journal_catalog()),
+                    )
+                })
+            }
             Some("restore") => {
                 self.copies.fetch_add(1, Ordering::SeqCst);
                 self.saw_record.store(
@@ -196,11 +269,6 @@ impl ToolRunner for CopyRunner {
         if let Some(report) = solstone_core_backup_runtime::test_support::dry_run_report(request) {
             return Ok(report);
         }
-        if request.argv.first().is_some_and(|arg| arg == "restore")
-            && let Some(hold) = self.tls_hold.lock().unwrap().take()
-        {
-            NATIVE_TLS.with(|slot| *slot.borrow_mut() = Some(hold));
-        }
         if cancellation.is_cancelled() {
             return Err(io::Error::new(
                 io::ErrorKind::Interrupted,
@@ -244,7 +312,7 @@ impl ToolRunner for CopyRunner {
 
 struct Fixture {
     worker: Arc<Mutex<Option<Worker>>>,
-    _hooks: RecoveryHooks,
+    _hooks: Option<RecoveryHooks>,
     root: tempfile::TempDir,
     retained: Arc<JournalRoot>,
     package: tempfile::TempDir,
@@ -322,6 +390,7 @@ impl Fixture {
             catalogs: Default::default(),
             root: root.path().to_owned(),
             copies: AtomicUsize::new(0),
+            listings: AtomicUsize::new(0),
             saw_record: AtomicBool::new(false),
             partial_once: AtomicBool::new(partial),
             wrong_key,
@@ -335,10 +404,9 @@ impl Fixture {
         deps.executable = prepared.executable;
         deps.clock = prepared.clock;
         deps.journal_maintenance = Arc::new(OkMaintenance);
-        deps.install_restore_lifecycle(Arc::new(Lifecycle));
         Self {
             worker,
-            _hooks: hooks,
+            _hooks: Some(hooks),
             root,
             retained,
             package,
@@ -366,16 +434,12 @@ impl Fixture {
 }
 
 #[tokio::test]
-async fn initial_route_records_then_drains_actual_consumer_before_copy_and_resume() {
+async fn setup_restore_records_then_drains_actual_consumer_before_copy_and_resume() {
     let fixture = Fixture::new(false, false, 0);
-    assert_eq!(
-        post_json(&fixture.deps, "/app/backup/restore", Some(restore_body()))
-            .await
-            .0,
-        200
-    );
+    let (status, answer) = start(&fixture).await;
     let done = wait_terminal(&fixture.deps).await;
     fixture.stop().await;
+    assert_eq!(status, 200, "{answer}");
     assert_eq!(done["operation"]["phase"], "done", "{done}");
     assert!(fixture.runner.saw_record.load(Ordering::SeqCst));
     assert_eq!(fixture.runner.copies.load(Ordering::SeqCst), 1);
@@ -389,6 +453,21 @@ async fn initial_route_records_then_drains_actual_consumer_before_copy_and_resum
         read_whole_journal_restore(fixture.root.path()),
         WholeJournalRestoreReadiness::Absent
     ));
+}
+
+/// Setup's pause refuses when nothing can stop the work using the journal.
+#[tokio::test]
+async fn setup_restore_cannot_copy_while_the_journal_is_still_in_use() {
+    let mut fixture = Fixture::new(false, false, 0);
+    fixture._hooks = None;
+    let (status, answer) = start(&fixture).await;
+    assert_eq!(status, 409, "{answer}");
+    let done = wait_terminal(&fixture.deps).await;
+    assert_eq!(done["operation"]["phase"], "error", "{done}");
+    assert_eq!(fixture.runner.copies.load(Ordering::SeqCst), 0);
+    assert_eq!(fixture.resumes.load(Ordering::SeqCst), 0);
+    assert!(!fixture.root.path().join("restored-original").exists());
+    fixture.stop().await;
 }
 
 struct LateCreatorStage(bool);
@@ -408,12 +487,8 @@ async fn completed_copy_with_creator_stage_keeps_restore_and_every_resume_fenced
     for unresolved in [false, true] {
         let mut fixture = Fixture::new(false, false, 0);
         fixture.deps.journal_maintenance = Arc::new(LateCreatorStage(unresolved));
-        assert_eq!(
-            post_json(&fixture.deps, "/app/backup/restore", Some(restore_body()))
-                .await
-                .0,
-            200
-        );
+        let (status, answer) = start(&fixture).await;
+        assert_eq!(status, if unresolved { 409 } else { 200 }, "{answer}");
         let done = wait_terminal(&fixture.deps).await;
         assert_eq!(fixture.runner.copies.load(Ordering::SeqCst), 1);
         assert_eq!(fixture.pauses.load(Ordering::SeqCst), 1);
@@ -468,12 +543,12 @@ async fn completed_copy_with_creator_stage_keeps_restore_and_every_resume_fenced
 async fn wrong_key_cannot_publish_selection_pause_consumer_or_copy() {
     let fixture = Fixture::new(false, true, 0);
     let ca = fs::read(fixture.root.path().join("link/ca/cert.pem")).unwrap();
-    assert_eq!(
-        post_json(&fixture.deps, "/app/backup/restore", Some(restore_body()))
-            .await
-            .0,
-        200
-    );
+    for op in ["find", "start"] {
+        let drain = setup_drain(&fixture.retained);
+        let (status, answer) = setup(&fixture.deps, op, chosen_backup(), drain).await;
+        assert_eq!(status, 409, "{op}: {answer}");
+        assert_eq!(answer["reason_code"], "auth_failed", "{op}: {answer}");
+    }
     let done = wait_terminal(&fixture.deps).await;
     fixture.stop().await;
     assert_eq!(done["operation"]["reason_code"], "auth_failed", "{done}");
@@ -493,12 +568,7 @@ async fn wrong_key_cannot_publish_selection_pause_consumer_or_copy() {
 #[tokio::test]
 async fn partial_initial_copy_is_recorded_and_reconstructed_retry_resumes_after_completion() {
     let fixture = Fixture::new(true, false, 0);
-    assert_eq!(
-        post_json(&fixture.deps, "/app/backup/restore", Some(restore_body()))
-            .await
-            .0,
-        200
-    );
+    assert_eq!(start(&fixture).await.0, 409);
     let failed = wait_terminal(&fixture.deps).await;
     fixture.stop().await;
     assert_eq!(failed["operation"]["phase"], "error");
@@ -517,13 +587,10 @@ async fn partial_initial_copy_is_recorded_and_reconstructed_retry_resumes_after_
     retry.runner = fixture.runner.clone();
     retry.executable = fixture.package.path().join("bin/solstone");
     retry.journal_maintenance = Arc::new(OkMaintenance);
-    let lifecycle = Lifecycle;
     let retained = retry.retained_root().unwrap();
     let body = serde_json::to_vec(&restore_body()).unwrap();
     let result = tokio::task::spawn_blocking(move || {
-        crate::recover_recorded_journal_with(&retry, &body, &mut || {
-            crate::EmbeddedRestoreLifecycle::drain(&lifecycle, &retained)
-        })
+        crate::recover_recorded_journal_with(&retry, &body, &mut || pause(&retained))
     })
     .await
     .unwrap();
@@ -545,12 +612,7 @@ async fn partial_initial_copy_is_recorded_and_reconstructed_retry_resumes_after_
 #[tokio::test]
 async fn failed_integrity_does_not_publish_mobile_readiness_or_resume() {
     let fixture = Fixture::new(false, false, 1);
-    assert_eq!(
-        post_json(&fixture.deps, "/app/backup/restore", Some(restore_body()))
-            .await
-            .0,
-        200
-    );
+    assert_eq!(start(&fixture).await.0, 409);
     let done = wait_terminal(&fixture.deps).await;
     fixture.stop().await;
     assert_eq!(done["operation"]["phase"], "error", "{done}");
@@ -563,7 +625,16 @@ async fn failed_integrity_does_not_publish_mobile_readiness_or_resume() {
 
 #[tokio::test]
 async fn first_copy_stop_and_active_own_the_actual_generation_until_native_return() {
-    let fixture = Fixture::new(false, false, 0);
+    first_copy_stop_and_active_own_the_copy(false).await;
+    first_copy_stop_and_active_own_the_copy(true).await;
+}
+
+/// Through setup's `hosted/choose`, or its `start` for the owner's own storage.
+async fn first_copy_stop_and_active_own_the_copy(hosted: bool) {
+    let mut fixture = Fixture::new(false, false, 0);
+    if hosted {
+        hold_a_hosted_choice(&mut fixture);
+    }
     let (entered, observing) = tokio::sync::oneshot::channel();
     let (cancelled, observed_cancel) = tokio::sync::oneshot::channel();
     let (release, released) = mpsc::channel();
@@ -572,12 +643,12 @@ async fn first_copy_stop_and_active_own_the_actual_generation_until_native_retur
         cancelled,
         release: released,
     });
-    assert_eq!(
-        post_json(&fixture.deps, "/app/backup/restore", Some(restore_body()))
-            .await
-            .0,
-        200
-    );
+    let restoring = if hosted {
+        let chosen = json!({"snapshot_id": JOURNAL_SNAPSHOT_ID});
+        running(&fixture, "hosted/choose", chosen)
+    } else {
+        start_running(&fixture)
+    };
     tokio::time::timeout(FIXTURE_WAIT, observing)
         .await
         .unwrap()
@@ -608,10 +679,11 @@ async fn first_copy_stop_and_active_own_the_actual_generation_until_native_retur
             .unwrap()
             .unwrap(),
     };
+    assert_eq!(restoring.await.unwrap().0, 409);
     let done = wait_terminal(&fixture.deps).await;
     fixture.stop().await;
     eprintln!(
-        "first_stop active_before={active_before} returned_early={returned_early} terminal={done}"
+        "first_stop hosted={hosted} active_before={active_before} returned_early={returned_early} terminal={done}"
     );
     assert!(
         active_before && !returned_early,
@@ -627,8 +699,10 @@ async fn first_copy_stop_and_active_own_the_actual_generation_until_native_retur
 }
 
 #[tokio::test]
-async fn recovery_stop_waits_for_initial_worker_native_tls_cleanup() {
-    let fixture = Fixture::new(false, false, 0);
+async fn recovery_stop_waits_for_the_hosted_listing_threads_native_tls_cleanup() {
+    let mut fixture = Fixture::new(false, false, 0);
+    drop(fixture.worker.lock().unwrap().take());
+    fixture.deps.http = Arc::new(approved(&crate::test_support::hosted_binding()));
     let (entered, observing) = tokio::sync::oneshot::channel();
     let (release, released) = mpsc::channel();
     *fixture.runner.tls_hold.lock().unwrap() = Some(TlsHold {
@@ -636,12 +710,7 @@ async fn recovery_stop_waits_for_initial_worker_native_tls_cleanup() {
         entered,
         release: released,
     });
-    assert_eq!(
-        post_json(&fixture.deps, "/app/backup/restore", Some(restore_body()))
-            .await
-            .0,
-        200
-    );
+    sign_in(&fixture.deps).await;
     tokio::time::timeout(FIXTURE_WAIT, observing)
         .await
         .unwrap()
@@ -688,7 +757,7 @@ async fn recovery_stop_waits_for_initial_worker_native_tls_cleanup() {
         .cancellation
         .is_cancelled();
     fixture.stop().await;
-    eprintln!("initial_tls stop_returned_before_cleanup={returned_early}");
+    eprintln!("listing_tls stop_returned_before_cleanup={returned_early}");
     assert!(
         !returned_early && !duplicate_returned_early,
         "Stop returned before actual native thread join"
@@ -705,12 +774,7 @@ async fn recovery_stop_waits_for_initial_worker_native_tls_cleanup() {
 #[tokio::test]
 async fn recorded_retry_frame_stays_active_until_actual_resume_returns() {
     let fixture = Fixture::new(true, false, 0);
-    assert_eq!(
-        post_json(&fixture.deps, "/app/backup/restore", Some(restore_body()))
-            .await
-            .0,
-        200
-    );
+    assert_eq!(start(&fixture).await.0, 409);
     assert_eq!(
         wait_terminal(&fixture.deps).await["operation"]["phase"],
         "error"
@@ -730,9 +794,7 @@ async fn recorded_retry_frame_stays_active_until_actual_resume_returns() {
     let root = retry.retained_root().unwrap();
     let body = serde_json::to_vec(&restore_body()).unwrap();
     let retry_task = tokio::task::spawn_blocking(move || {
-        crate::recover_recorded_journal_with(&work, &body, &mut || {
-            crate::EmbeddedRestoreLifecycle::drain(&Lifecycle, &root)
-        })
+        crate::recover_recorded_journal_with(&work, &body, &mut || pause(&root))
     });
     tokio::time::timeout(FIXTURE_WAIT, observing)
         .await
@@ -779,46 +841,32 @@ async fn hosted_restore_receiving_mode_write_cannot_touch_a_replacement_root() {
     let mut observations = Vec::new();
     for replace_root in [false, true] {
         let mut fixture = Fixture::new(false, false, 0);
-        fixture.deps.http = Arc::new(HttpScript::with_responses(vec![Ok(credentials_response())]));
+        fixture.deps.http = Arc::new(HttpScript::with_responses(vec![
+            Ok(credentials_response()),
+            Ok(credentials_response()),
+        ]));
+        solstone_core_backup_runtime::restore_sweep::mark_init_restore(fixture.root.path())
+            .unwrap();
+        let listed =
+            approve_hosted_restore(&fixture.deps, crate::test_support::hosted_binding()).await;
+        assert_eq!(listed.phase, "choose_backup");
         let retired = fixture.package.path().join("completed-original");
-        fixture
-            .deps
-            .install_restore_lifecycle(Arc::new(ReceivingLifecycle(
-                replace_root.then(|| (fixture.root.path().to_owned(), retired.clone())),
-            )));
-        let generation = crate::operation::begin(
-            &fixture.deps.operations,
-            "restore_hosted",
-            None,
-            None,
-            Some(crate::test_support::RECOVERY_KEY.into()),
-        )
-        .unwrap()
-        .generation;
-        crate::persist_and_consume_hosted(
+        let replace = replace_root.then(|| (fixture.root.path().to_owned(), retired.clone()));
+        let retained = fixture.retained.clone();
+        let (status, answer) = setup(
             &fixture.deps,
-            generation,
-            "restore_hosted".into(),
-            crate::test_support::hosted_binding(),
-            Some(crate::test_support::RECOVERY_KEY.into()),
-        );
-        let deadline = tokio::time::Instant::now() + FIXTURE_WAIT;
-        let terminal = loop {
-            let view = {
-                let guard = fixture.deps.operations.lock().unwrap();
-                guard
-                    .current
-                    .as_ref()
-                    .filter(|slot| {
-                        !slot.worker_active && crate::operation::is_terminal(&slot.view.phase)
-                    })
-                    .map(|slot| slot.view.clone())
-            };
-            if let Some(view) = view {
-                break view;
-            }
-            fixture_tick(deadline).await.unwrap();
-        };
+            "hosted/choose",
+            json!({"snapshot_id": JOURNAL_SNAPSHOT_ID}),
+            Box::new(move || {
+                pause_admitted_work(retained.clone()).map(|phase| {
+                    Box::new(ReceivingPhase(phase, replace.clone()))
+                        as Box<dyn crate::PausedRestore>
+                })
+            }),
+        )
+        .await;
+        assert_eq!(status, if replace_root { 409 } else { 200 }, "{answer}");
+        let terminal = settled_view(&fixture.deps).await;
         fixture.stop().await;
         let replacement_entries = if replace_root {
             assert_eq!(
@@ -853,9 +901,46 @@ async fn hosted_restore_receiving_mode_write_cannot_touch_a_replacement_root() {
     );
 }
 
-#[tokio::test]
-async fn setup_hosted_restore_publishes_operated_mode_once_the_journal_resumes() {
-    let mut fixture = Fixture::new(false, false, 0);
+/// A sign-in answered for `binding`, then its storage credentials.
+fn approved(binding: &solstone_core_backup::HostedBinding) -> HttpScript {
+    let body = json!({
+        "status": "approved",
+        "broker_endpoint": binding.broker_endpoint,
+        "account_id": binding.account_id,
+        "instance_id": binding.instance_id,
+        "bucket": binding.bucket,
+        "prefix": binding.prefix,
+        "broker_token": binding.broker_token,
+    });
+    HttpScript::with_responses(vec![Ok(credentials_response())]).with_poll_responses(vec![Ok(
+        solstone_core_backup_runtime::hosted_runtime::HttpResponse {
+            status: 200,
+            headers: vec![],
+            body: serde_json::to_vec(&body).unwrap(),
+        },
+    )])
+}
+
+/// Setup's steps up to the owner's approval in the portal.
+async fn sign_in(deps: &crate::BackupWebDeps) -> Value {
+    let (status, body) = init_api(deps, "hosted/prepare", json!({})).await;
+    assert_eq!(status, 200, "{body}");
+    let capability = json!({"capability": body["capability"]});
+    let mut keyed = capability.clone();
+    keyed["recovery_key"] = json!(crate::test_support::RECOVERY_KEY);
+    for (op, body) in [
+        ("hosted/key", &keyed),
+        ("hosted/arm", &capability),
+        ("hosted/activate", &capability),
+    ] {
+        let (status, answer) = init_api(deps, op, body.clone()).await;
+        assert_eq!(status, 200, "{op}: {answer}");
+    }
+    capability
+}
+
+/// The owner signed in and is choosing among the backups found.
+fn hold_a_hosted_choice(fixture: &mut Fixture) {
     fixture.deps.http = Arc::new(HttpScript::with_responses(vec![Ok(credentials_response())]));
     solstone_core_backup_runtime::restore_sweep::mark_init_restore(fixture.root.path()).unwrap();
     *fixture.deps.init_hosted_choice.lock().unwrap() = Some(crate::init_restore::HostedChoice {
@@ -867,6 +952,213 @@ async fn setup_hosted_restore_publishes_operated_mode_once_the_journal_resumes()
             subtree: "/original".into(),
         }],
     });
+}
+
+/// A restore grant, and a binding the sign-in saves.
+fn both_kinds_of_binding() -> [solstone_core_backup::HostedBinding; 2] {
+    let saved = crate::test_support::hosted_binding();
+    let grant = solstone_core_backup::HostedBinding {
+        broker_token: "restore1.test-grant".into(),
+        ..saved.clone()
+    };
+    assert!(grant.is_restore_grant() && !saved.is_restore_grant());
+    [grant, saved]
+}
+
+#[tokio::test]
+async fn going_back_while_hosted_storage_credentials_are_on_their_way_restores_nothing() {
+    use solstone_core_backup_runtime::restore_sweep::is_init_restore;
+    for binding in both_kinds_of_binding() {
+        let mut fixture = Fixture::new(false, false, 0);
+        // Setup has nothing of its own running in the journal.
+        drop(fixture.worker.lock().unwrap().take());
+        let hold = Hold::new();
+        fixture.deps.http = Arc::new(approved(&binding).with_hold_after(1, hold.clone()));
+        let deps = &fixture.deps;
+
+        let capability = sign_in(deps).await;
+        wait_started_or_terminal(&hold, deps, fixture_generation(deps).await)
+            .await
+            .expect("the credentials were asked for");
+
+        // Back: the page ignores the refused cancel and abandons.
+        let (status, refused) = init_api(deps, "hosted/cancel", capability).await;
+        assert_eq!(status, 400, "{refused}");
+        assert_eq!(refused["reason_code"], "backup_busy");
+        assert!(is_init_restore(fixture.root.path()));
+        let (status, abandoned) = init_api(deps, "abandon", json!({})).await;
+        assert_eq!(status, 200, "{abandoned}");
+        assert!(!is_init_restore(fixture.root.path()));
+
+        hold.release().await;
+        let done = wait_terminal(deps).await;
+        assert_eq!(
+            fixture.runner.copies.load(Ordering::SeqCst),
+            0,
+            "a backup nobody chose was restored: {done}"
+        );
+        assert_eq!(fixture.runner.listings.load(Ordering::SeqCst), 0);
+        assert_eq!(done["operation"]["phase"], "error", "{done}");
+        assert_eq!(done["operation"]["reason_code"], "cancelled", "{done}");
+        assert_eq!(fixture.pauses.load(Ordering::SeqCst), 0);
+        assert!(!fixture.root.path().join("restored-original").exists());
+        assert!(matches!(
+            read_whole_journal_restore(fixture.root.path()),
+            WholeJournalRestoreReadiness::Absent
+        ));
+
+        // Nothing is left that would refuse the next try.
+        assert!(solstone_core_backup::load_hosted_binding(fixture.root.path()).is_none());
+        let (status, again) = init_api(deps, "hosted/prepare", json!({})).await;
+        assert_eq!(status, 200, "{again}");
+        fixture.stop().await;
+    }
+}
+
+#[tokio::test]
+async fn an_approved_hosted_sign_in_lists_only_for_setup_or_a_recorded_restore() {
+    use solstone_core_backup_runtime::restore_sweep::mark_init_restore;
+    use solstone_core_journal_io::whole_journal_restore::{
+        WholeJournalRestoreSource, publish_whole_journal_restore,
+    };
+    for binding in both_kinds_of_binding() {
+        for (marked, recorded) in [(true, false), (false, true), (false, false)] {
+            let mut fixture = Fixture::new(false, false, 0);
+            fixture.deps.http =
+                Arc::new(HttpScript::with_responses(vec![Ok(credentials_response())]));
+            if marked {
+                mark_init_restore(fixture.root.path()).unwrap();
+            }
+            if recorded {
+                publish_whole_journal_restore(
+                    fixture.root.path(),
+                    &WholeJournalRestoreSource::Hosted {
+                        account_id: binding.account_id.clone(),
+                        instance_id: binding.instance_id.clone(),
+                        bucket: binding.bucket.clone(),
+                        prefix: binding.prefix.clone(),
+                    },
+                    JOURNAL_SNAPSHOT_ID,
+                    "/original",
+                )
+                .unwrap();
+            }
+            let deps = fixture.deps.clone();
+            let approved = binding.clone();
+            let terminal = tokio::task::spawn_blocking(move || {
+                crate::consume_hosted(
+                    &deps,
+                    "restore_hosted".into(),
+                    approved,
+                    Some(crate::test_support::RECOVERY_KEY.into()),
+                )
+            })
+            .await
+            .unwrap();
+            let state = format!("marked={marked} recorded={recorded}");
+            let held = fixture.deps.init_hosted_choice.lock().unwrap().is_some();
+            if marked || recorded {
+                assert_eq!(terminal.phase, "choose_backup", "{state}");
+                assert!(held, "{state}");
+            } else {
+                assert_eq!(terminal.phase, "error", "{state}");
+                assert_eq!(
+                    terminal.reason_code.as_deref(),
+                    Some("cancelled"),
+                    "{state}"
+                );
+                assert!(!held, "{state}");
+            }
+            assert_eq!(fixture.runner.copies.load(Ordering::SeqCst), 0, "{state}");
+            assert_eq!(
+                fixture.runner.listings.load(Ordering::SeqCst),
+                usize::from(marked || recorded),
+                "{state}"
+            );
+            fixture.stop().await;
+        }
+    }
+}
+
+#[tokio::test]
+async fn a_refused_hosted_restore_leaves_no_saved_sign_in_of_its_own() {
+    let mut fixture = Fixture::new(false, false, 0);
+    let credentials = || Ok(credentials_response());
+    fixture.deps.http = Arc::new(HttpScript::with_responses(vec![
+        credentials(),
+        credentials(),
+    ]));
+    // Back was pressed before the worker saved the sign-in it was given.
+    let [_, saved] = both_kinds_of_binding();
+    let view = approve_hosted_restore(&fixture.deps, saved.clone()).await;
+    assert_eq!(view.reason_code.as_deref(), Some("cancelled"));
+    assert!(solstone_core_backup::load_hosted_binding(fixture.root.path()).is_none());
+    let (status, prepared) = init_api(&fixture.deps, "hosted/prepare", json!({})).await;
+    assert_eq!(status, 200, "{prepared}");
+
+    // A sign-in saved by anything else is not this restore's to remove.
+    solstone_core_backup_runtime::restore_sweep::abandon_init_restore(fixture.root.path()).unwrap();
+    let other = solstone_core_backup::HostedBinding {
+        account_id: "another-account".into(),
+        ..saved.clone()
+    };
+    crate::save_hosted_binding(fixture.root.path(), &other).unwrap();
+    let deps = fixture.deps.clone();
+    let terminal = tokio::task::spawn_blocking(move || {
+        let key = Some(crate::test_support::RECOVERY_KEY.into());
+        crate::consume_hosted(&deps, "restore_hosted".into(), saved, key)
+    })
+    .await
+    .unwrap();
+    assert_eq!(terminal.reason_code.as_deref(), Some("cancelled"));
+    assert!(solstone_core_backup::load_hosted_binding(fixture.root.path()) == Some(other));
+    assert_eq!(fixture.runner.copies.load(Ordering::SeqCst), 0);
+    fixture.stop().await;
+}
+
+#[tokio::test]
+async fn a_lapsed_plan_refuses_a_hosted_setup_restore() {
+    let mut fixture = Fixture::new(false, false, 0);
+    fixture.deps.http = Arc::new(HttpScript::with_responses(vec![Ok(HttpResponse {
+        status: 402,
+        headers: vec![],
+        body: vec![],
+    })]));
+    solstone_core_backup_runtime::restore_sweep::mark_init_restore(fixture.root.path()).unwrap();
+    let [grant, _] = both_kinds_of_binding();
+    let view = approve_hosted_restore(&fixture.deps, grant).await;
+    assert_eq!(view.phase, "error");
+    assert_eq!(
+        view.reason_code.as_deref(),
+        Some("hosted_entitlement_inactive")
+    );
+    fixture.stop().await;
+}
+
+#[tokio::test]
+async fn a_replaced_journal_folder_is_refused_before_the_credentials_are_asked_for() {
+    let mut fixture = Fixture::new(false, false, 0);
+    let http = Arc::new(HttpScript::with_responses(vec![Ok(credentials_response())]));
+    fixture.deps.http = http.clone();
+    solstone_core_backup_runtime::restore_sweep::mark_init_restore(fixture.root.path()).unwrap();
+    let retired = fixture.package.path().join("retired");
+    fs::rename(fixture.root.path(), &retired).unwrap();
+    fs::create_dir(fixture.root.path()).unwrap();
+    let [grant, _] = both_kinds_of_binding();
+    let view = approve_hosted_restore(&fixture.deps, grant).await;
+    assert_eq!(
+        view.reason_code.as_deref(),
+        Some("destination_admission_failed")
+    );
+    assert_eq!(http.request_count(), 0);
+    assert_eq!(fs::read_dir(fixture.root.path()).unwrap().count(), 0);
+    fixture.stop().await;
+}
+
+#[tokio::test]
+async fn setup_hosted_restore_publishes_operated_mode_once_the_journal_resumes() {
+    let mut fixture = Fixture::new(false, false, 0);
+    hold_a_hosted_choice(&mut fixture);
     // The drain setup uses on every desktop: it holds the journal for the
     // restore until the paused attempt resumes.
     let retained = fixture.retained.clone();
@@ -1091,9 +1383,7 @@ async fn choosing_a_provisional_hosted_backup_confirms_only_after_integrity_and_
 #[tokio::test]
 async fn desktop_hosted_restore_can_retry_a_lost_confirmation_response() {
     let mut fixture = Fixture::new(false, false, 0);
-    fixture
-        .deps
-        .install_desktop_restore_lifecycle(Arc::new(Lifecycle));
+    solstone_core_backup_runtime::restore_sweep::mark_init_restore(fixture.root.path()).unwrap();
     let grant = solstone_core_backup::HostedBinding {
         instance_id: super::write_test_committed_identity(fixture.root.path()),
         broker_token: "restore1.test-grant".into(),
@@ -1122,6 +1412,7 @@ async fn desktop_hosted_restore_can_retry_a_lost_confirmation_response() {
     let key = crate::test_support::RECOVERY_KEY;
     let script = Arc::new(HttpScript::with_responses(vec![
         Ok(credentials_response()),
+        Ok(credentials_response()),
         Err(solstone_core_backup_runtime::hosted_runtime::HttpError::Timeout),
         Ok(credentials_response()),
         Ok(credentials_response()),
@@ -1133,13 +1424,18 @@ async fn desktop_hosted_restore_can_retry_a_lost_confirmation_response() {
         Ok(credentials_response()),
     ]));
     fixture.deps.http = script;
-    let deps = fixture.deps.clone();
-    let first = tokio::task::spawn_blocking(move || {
-        crate::consume_hosted(&deps, "restore_hosted".into(), grant, Some(key.into()))
-    })
-    .await
-    .unwrap();
-    assert_eq!(first.phase, "error");
+    let listed = approve_hosted_restore(&fixture.deps, grant).await;
+    assert_eq!(listed.phase, "choose_backup");
+    let (status, answer) = setup(
+        &fixture.deps,
+        "hosted/choose",
+        json!({"snapshot_id": JOURNAL_SNAPSHOT_ID}),
+        setup_drain(&fixture.retained),
+    )
+    .await;
+    assert_eq!(status, 409, "{answer}");
+    assert_eq!(settled_view(&fixture.deps).await.phase, "error");
+    assert_eq!(fixture.runner.copies.load(Ordering::SeqCst), 1);
     assert_eq!(fixture.resumes.load(Ordering::SeqCst), 0);
     assert!(
         crate::hosted_transfer::pending(fixture.retained.clone())
@@ -1152,9 +1448,7 @@ async fn desktop_hosted_restore_can_retry_a_lost_confirmation_response() {
     let retained = fixture.retained.clone();
     let result = tokio::task::spawn_blocking(move || {
         let body = serde_json::to_vec(&json!({"recovery_key": key})).unwrap();
-        crate::recover_recorded_journal_with(&deps, &body, &mut || {
-            crate::EmbeddedRestoreLifecycle::drain(&Lifecycle, &retained)
-        })
+        crate::recover_recorded_journal_with(&deps, &body, &mut || pause(&retained))
     })
     .await
     .unwrap();
@@ -1169,9 +1463,7 @@ async fn desktop_hosted_restore_can_retry_a_lost_confirmation_response() {
     let retained = fixture.retained.clone();
     let result = tokio::task::spawn_blocking(move || {
         let body = serde_json::to_vec(&json!({"recovery_key": key})).unwrap();
-        crate::recover_recorded_journal_with(&deps, &body, &mut || {
-            crate::EmbeddedRestoreLifecycle::drain(&Lifecycle, &retained)
-        })
+        crate::recover_recorded_journal_with(&deps, &body, &mut || pause(&retained))
     })
     .await
     .unwrap();
@@ -1186,26 +1478,14 @@ async fn desktop_hosted_restore_can_retry_a_lost_confirmation_response() {
     fixture.stop().await;
 }
 
-#[test]
-fn mode_receiving_preserves_real_restore_and_published_uncertainty() {
-    use solstone_core_backup_runtime::restore::MobileRestoreIdentity;
+#[tokio::test]
+async fn mode_receiving_preserves_real_restore_and_published_uncertainty() {
     use solstone_core_journal_config_write::BoundConfigOutcome;
     use solstone_core_journal_io::{BoundPublicationPrimitive, run_with_bound_publication_faults};
     let fixture = Fixture::new(false, false, 0);
-    let tools = crate::resolve_tools(&fixture.deps).unwrap();
-    let runner = crate::lifetime_runner(&fixture.deps);
-    let configured = crate::test_support::root("healthy");
-    let destination = solstone_core_backup::get_destination(configured.path())
-        .unwrap()
-        .unwrap();
-    let terminal = crate::first_restore::run(
-        &fixture.deps,
-        &crate::services(&fixture.deps, &runner, &tools),
-        destination,
-        crate::test_support::RECOVERY_KEY,
-        MobileRestoreIdentity::Byo,
-    );
-    assert_eq!(terminal.phase, "done");
+    let (status, answer) = start(&fixture).await;
+    assert_eq!(status, 200, "{answer}");
+    let terminal = crate::operation::Terminal::restore("done", None, None);
     assert_eq!(fixture.runner.copies.load(Ordering::SeqCst), 1);
     let before = solstone_core_journal_config::read_journal_config(fixture.root.path())
         .unwrap()

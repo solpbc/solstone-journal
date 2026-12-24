@@ -116,9 +116,28 @@ pub fn save_hosted_binding(journal: &Path, binding: &HostedBinding) -> Result<()
 }
 
 pub fn delete_hosted_binding(journal: &Path) -> Result<(), BackupError> {
+    delete_binding(journal, None)
+}
+
+/// Delete the saved binding if it's still `binding`. Any other is left alone.
+pub fn delete_hosted_binding_if(
+    journal: &Path,
+    binding: &HostedBinding,
+) -> Result<(), BackupError> {
+    let result = delete_binding(journal, Some(binding));
+    if let Err(error) = &result {
+        log::warn!("the saved backup sign-in wasn't removed: {error:?}");
+    }
+    result
+}
+
+fn delete_binding(journal: &Path, only: Option<&HostedBinding>) -> Result<(), BackupError> {
     let path = hosted_binding_path(journal).map_err(|_| BackupError::HostedDelete)?;
     let _guard = hold_lock(&path, binding_lock_options()).map_err(|_| BackupError::HostedDelete)?;
     crate::state::admit_backup_task().map_err(|_| BackupError::HostedDelete)?;
+    if only.is_some_and(|only| load_hosted_binding(journal).as_ref() != Some(only)) {
+        return Ok(());
+    }
     match fs::remove_file(path) {
         Ok(()) => Ok(()),
         Err(error) if error.kind() == std::io::ErrorKind::NotFound => Ok(()),
@@ -289,6 +308,22 @@ mod tests {
         let unlink_failure = temp();
         fs::create_dir_all(unlink_failure.path().join("backup/hosted/binding.json")).unwrap();
         assert!(delete_hosted_binding(unlink_failure.path()).is_err());
+    }
+
+    #[test]
+    fn deleting_one_binding_leaves_any_other_alone() {
+        let journal = temp();
+        let refused = binding();
+        let newer = HostedBinding {
+            broker_token: "a-newer-sign-in".into(),
+            ..binding()
+        };
+        save_hosted_binding(journal.path(), &newer).unwrap();
+        delete_hosted_binding_if(journal.path(), &refused).unwrap();
+        assert_eq!(load_hosted_binding(journal.path()), Some(newer.clone()));
+        delete_hosted_binding_if(journal.path(), &newer).unwrap();
+        assert_eq!(load_hosted_binding(journal.path()), None);
+        delete_hosted_binding_if(journal.path(), &newer).unwrap();
     }
 
     #[test]

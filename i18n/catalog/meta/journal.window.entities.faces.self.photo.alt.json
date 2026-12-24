@@ -1,0 +1,21 @@
+{
+  "description": "Entities view. Alt text for a candidate profile pic taken from a photo on the owner's own page.",
+  "context": "Journal window. Entities view. Owner's own page, image alt text.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [
+    {
+      "name": "day",
+      "type": "string"
+    }
+  ],
+  "format_intent": "text",
+  "source_revision": "8991e80b6d4214b2dbbb69589b8398e57ebff20c5baf10b54cdb9854bf9b6746",
+  "max_length": 200,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

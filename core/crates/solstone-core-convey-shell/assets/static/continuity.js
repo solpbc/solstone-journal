@@ -15,6 +15,9 @@
 // and no read is stacked on another.
 (function () {
   const subscribers = new Set();
+  // How often the PIN has been needed on this page.
+  let locks = 0;
+  window.addEventListener('sol-dashboard-pin-needed', () => { locks += 1; });
   // The page rested, and the return from it hasn't been told yet.
   let resting = false;
   // The question this return asks. Anything that ends the return, or starts
@@ -95,6 +98,16 @@
   window.solContinuity = {
     // What returns by itself waits now.
     resting: () => resting && (outOfUse() || covered()),
+
+    // For work that goes on over several requests. What it returns answers true
+    // until the PIN is needed, and never again after that, however short it was:
+    //
+    //     const still = solContinuity.visit();
+    //     for (const item of items) { if (!still()) break; await change(item); }
+    visit() {
+      const at = locks;
+      return () => at === locks;
+    },
 
     // Something that starts while the page may ask has just read what it
     // needs, so it is owed nothing until the page next rests.

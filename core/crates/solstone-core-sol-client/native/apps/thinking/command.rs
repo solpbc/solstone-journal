@@ -90,6 +90,9 @@ pub fn confidential_enable(ctx: CommandContext<'_>) -> CommandOutput {
         };
     let mut out = String::new();
     maybe_echo_portal(locale, &mut out, response.get("operation"));
+    if crate::command::streaming_stdout_is_tty() {
+        crate::command::flush_streaming_stdout(&mut out);
+    }
     let (state, phase, outcome) =
         match poll_confidential_until_terminal(locale, ctx, wait_seconds, poll_interval) {
             Ok(result) => result,
@@ -668,11 +671,12 @@ fn poll_confidential_until_terminal(
         if CONFIDENTIAL_TERMINAL_PHASES.contains(&phase.as_str()) {
             return Ok((state, Some(phase), "terminal"));
         }
-        if monotonic_seconds(ctx) >= deadline {
+        let left = deadline - monotonic_seconds(ctx);
+        if left <= 0.0 {
             return Ok((state, None, "timeout"));
         }
         if interval > 0.0 {
-            sleep(ctx, Duration::from_secs_f64(interval));
+            sleep(ctx, Duration::from_secs_f64(interval.min(left)));
         }
     }
 }
@@ -847,7 +851,9 @@ fn parse_float_option(locale: &str, value: Option<&str>, default: f64) -> Result
     match value {
         Some(value) => value
             .parse::<f64>()
-            .map_err(|_error| render_for(locale, "journal.cli.client.network.option.float", &[])),
+            .ok()
+            .filter(|seconds| Duration::try_from_secs_f64(seconds.abs()).is_ok())
+            .ok_or_else(|| render_for(locale, "journal.cli.client.network.option.float", &[])),
         None => Ok(default),
     }
 }
@@ -979,7 +985,10 @@ fn truthy(value: Option<&Value>) -> bool {
 fn monotonic_seconds(ctx: CommandContext<'_>) -> f64 {
     ctx.clock
         .map(|clock| clock.monotonic())
-        .unwrap_or(Duration::ZERO)
+        .unwrap_or_else(|| {
+            static START: std::sync::OnceLock<std::time::Instant> = std::sync::OnceLock::new();
+            START.get_or_init(std::time::Instant::now).elapsed()
+        })
         .as_secs_f64()
 }
 
@@ -1006,6 +1015,154 @@ mod tests {
             headers: vec![],
             body: serde_json::to_vec(&value).expect("json response"),
             policy,
+        }
+    }
+
+    fn scripted_call(method: HttpMethod, path: &str, reply: Value) -> ExpectedHttpCall {
+        ExpectedHttpCall::Request {
+            expected: ApiRequest {
+                method,
+                path: path.into(),
+                params: vec![],
+                json: None,
+                headers: vec![],
+                policy: TimeoutPolicy::Api,
+            },
+            result: Ok(json_response(reply, TimeoutPolicy::Api)),
+        }
+    }
+
+    fn pending_call() -> ExpectedHttpCall {
+        scripted_call(
+            HttpMethod::Get,
+            "/app/thinking/api/providers",
+            json!({"active_lane":{"confidential_operation":{"phase":"subscribing"}}}),
+        )
+    }
+
+    #[test]
+    fn approval_link_precedes_the_wait_only_on_a_terminal() {
+        use std::cell::RefCell;
+        use std::rc::Rc;
+        struct Output(Rc<ScriptedHttpTransport>, RefCell<Vec<(usize, String)>>);
+        impl crate::command::StdoutFlushSink for Output {
+            fn flush_stdout(&self, chunk: &str) {
+                self.1
+                    .borrow_mut()
+                    .push((self.0.recorded().len(), chunk.into()));
+            }
+        }
+        for tty in [true, false] {
+            let url = "https://approval.example/fixture";
+            let transport = Rc::new(ScriptedHttpTransport::new(vec![
+                scripted_call(
+                    HttpMethod::Post,
+                    "/app/thinking/api/confidential/enable",
+                    json!({"operation":{"portal_url":url}}),
+                ),
+                pending_call(),
+                scripted_call(
+                    HttpMethod::Get,
+                    "/app/thinking/api/providers",
+                    json!({"active_lane":{"confidential_operation":{"phase":"not_verified"}}}),
+                ),
+            ]));
+            let clock = FakeClock::at_unix(0);
+            let args = vec![];
+            let env = BTreeMap::new();
+            let sink = Rc::new(Output(transport.clone(), RefCell::new(vec![])));
+            let result = crate::command::with_stdout_flush_sink(tty, sink.clone(), || {
+                confidential_enable(CommandContext {
+                    args: &args,
+                    env: &env,
+                    stdin: "".into(),
+                    transport: transport.as_ref(),
+                    clock: Some(&clock),
+                    files: None,
+                    build_identity: None,
+                    client_item_ids: None,
+                    notification_sink: None,
+                    link_pairing: None,
+                    link_serve: None,
+                    link_status_probe: None,
+                })
+            });
+            assert_eq!(result.exit, 0);
+            assert_eq!(transport.recorded().len(), 3);
+            let chunks = sink.1.borrow();
+            assert_eq!(chunks.len(), usize::from(tty));
+            if tty {
+                assert_eq!(chunks[0].0, 1);
+                assert_eq!(chunks[0].1.matches(url).count(), 1);
+            }
+            assert_eq!(result.stdout.matches(url).count(), usize::from(!tty));
+            assert!(!result.stderr.contains(url));
+        }
+    }
+
+    #[cfg(feature = "full-tests")]
+    #[test]
+    fn positive_wait_expires_with_or_without_a_supplied_clock() {
+        let clock = FakeClock::at_unix(0);
+        let env = BTreeMap::new();
+        for injected in [false, true] {
+            let transport = ScriptedHttpTransport::new(vec![
+                pending_call(),
+                pending_call(),
+                pending_call(),
+                scripted_call(
+                    HttpMethod::Get,
+                    "/app/thinking/api/providers",
+                    json!({"active_lane":{}}),
+                ),
+            ]);
+            let mut ctx = CommandContext {
+                args: &[],
+                env: &env,
+                stdin: "".into(),
+                transport: &transport,
+                clock: None,
+                files: None,
+                build_identity: None,
+                client_item_ids: None,
+                notification_sink: None,
+                link_pairing: None,
+                link_serve: None,
+                link_status_probe: None,
+            };
+            if injected {
+                ctx.clock = Some(&clock);
+            }
+            assert_eq!(
+                poll_confidential_until_terminal("en-US", ctx, 0.01, 0.02)
+                    .unwrap()
+                    .2,
+                "timeout"
+            );
+            let transport = ScriptedHttpTransport::new(
+                ["verifying", "verified"]
+                    .into_iter()
+                    .map(|state| {
+                        scripted_call(
+                            HttpMethod::Get,
+                            "/app/thinking/api/providers",
+                            json!({"active_lane":{"confidential_attestation":{"state":state}}}),
+                        )
+                    })
+                    .collect(),
+            );
+            assert_eq!(
+                poll_confidential_recheck_until_complete(
+                    CommandContext {
+                        transport: &transport,
+                        ..ctx
+                    },
+                    None
+                )
+                .unwrap()
+                .1,
+                "completed"
+            );
         }
     }
 

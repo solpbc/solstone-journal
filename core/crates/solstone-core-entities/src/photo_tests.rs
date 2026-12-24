@@ -547,3 +547,327 @@ async fn photos_panel_exposes_photo_match_enabled_by_default_and_omits_when_off(
     let faces_off_panel: Value = serde_json::from_slice(&bytes).unwrap();
     assert!(faces_off_panel.get("photo_match_enabled").is_none());
 }
+
+#[cfg(feature = "glow-dev")]
+#[tokio::test]
+async fn glow_unlocked_owner_lifecycle_and_removal_through_routes_and_facets() {
+    let temp = tempfile::tempdir().unwrap();
+    let root = temp.path();
+    switch(root, true);
+
+    // Seed principal (`owner`) and non-principal (`peer`) entities, plus a facet link for `owner`.
+    write(
+        root,
+        "entities/owner/entity.json",
+        br#"{"id":"owner","name":"Owner Person","type":"Person","is_principal":true}"#,
+    );
+    write(
+        root,
+        "entities/peer/entity.json",
+        br#"{"id":"peer","name":"Peer Person","type":"Person","is_principal":false}"#,
+    );
+    write(
+        root,
+        "facets/work/facet.json",
+        br#"{"id":"work","name":"Work","type":"work"}"#,
+    );
+    write(
+        root,
+        "facets/work/entities/owner/entity.json",
+        br#"{"entity_id":"owner","role":"owner"}"#,
+    );
+
+    let enc = fp::Encoder {
+        id: "synthetic-glow".into(),
+        sha256: "b".repeat(64),
+        width: fp::WIDTH,
+    };
+    let make_photo = |entity: &str, idx: usize, seg: &str, bytes: &[u8]| -> fp::Face {
+        let mut embedding = vec![0.0_f32; fp::WIDTH];
+        embedding[0] = 0.8;
+        embedding[idx + 1] = 0.6;
+        let key = fp::FaceKey {
+            day: "20261110".into(),
+            stream: "photos".into(),
+            stream_layout: "named".into(),
+            segment_key: seg.into(),
+            source_name: "original.jpg".into(),
+            frame_id: 0,
+            face_idx: 0,
+        };
+        let crop = format!(
+            "{}-crops/0-0-{entity}-{idx}.jpg",
+            fp::accumulation::source_prefix("original.jpg")
+        );
+        let path = fp::crop_path(root, &key, &crop).unwrap();
+        fs::create_dir_all(path.parent().unwrap()).unwrap();
+        fs::write(&path, bytes).unwrap();
+        fp::Face {
+            embedding,
+            metadata: fp::Metadata {
+                schema_version: 1,
+                key,
+                activities: BTreeSet::from([json!(["work", "20261110", "photo-act"]).to_string()]),
+                source: fp::Source::Photo,
+                label_text: None,
+                quality: 0.9 - (idx as f32 * 0.1),
+                det_score: 0.98,
+                face_w: 96.0,
+                category: "photo".into(),
+                crop: Some(crop),
+                added_at: "2026-11-10T12:00:00Z".into(),
+                rejected: false,
+            },
+        }
+    };
+
+    let owner_a = make_photo("owner", 0, "100000_0", b"owner-crop-a");
+    let owner_b = make_photo("owner", 1, "110000_0", b"owner-crop-b");
+    let peer_a = make_photo("peer", 2, "120000_0", b"peer-crop-a");
+    let peer_b = make_photo("peer", 3, "130000_0", b"peer-crop-b");
+
+    for (seg, ent, face) in [
+        (
+            "chronicle/20261110/photos/100000_0",
+            "owner",
+            owner_a.clone(),
+        ),
+        (
+            "chronicle/20261110/photos/110000_0",
+            "owner",
+            owner_b.clone(),
+        ),
+        ("chronicle/20261110/photos/120000_0", "peer", peer_a.clone()),
+        ("chronicle/20261110/photos/130000_0", "peer", peer_b.clone()),
+    ] {
+        fp::record_photo_faces(root, seg, &enc, &BTreeMap::from([(ent.into(), vec![face])]))
+            .unwrap();
+    }
+
+    // Without Glow, both 0-meeting entities stay `none`.
+    let (st, _, bytes) = call(
+        root,
+        "GET",
+        "/app/entities/api/journal/entity/owner/faces",
+        Value::Null,
+    )
+    .await;
+    assert_eq!(st, 200);
+    assert_eq!(
+        serde_json::from_slice::<Value>(&bytes).unwrap()["state"],
+        "none"
+    );
+
+    // Publish a live Glow with a single-face front-camera `.gfaces` for `enc`.
+    let glow_frame = solstone_core_segment::glow::fixture_camera(root, "front", b"selfie-frame");
+    let mut selfie_emb = vec![0.0_f32; fp::WIDTH];
+    selfie_emb[0] = 1.0;
+    fp::glow::record(
+        root,
+        &glow_frame,
+        true,
+        enc.clone(),
+        &[fp::photo_match::PhotoFaceCandidate {
+            face_idx: 0,
+            bbox: [10.0, 10.0, 80.0, 80.0],
+            det_score: 0.96,
+            sharpness: 300.0,
+            quality: 0.9,
+            embedding: selfie_emb,
+            crop_jpeg: None,
+        }],
+    )
+    .unwrap();
+
+    // Principal journal detail & facet detail report `photo_state: "possible"`, `has_photo: false`.
+    let (st, _, bytes) = call(
+        root,
+        "GET",
+        "/app/entities/api/journal/entity/owner",
+        Value::Null,
+    )
+    .await;
+    assert_eq!(st, 200);
+    let owner_detail: Value = serde_json::from_slice(&bytes).unwrap();
+    assert_eq!(owner_detail["entity"]["photo_state"], "possible");
+    assert_eq!(owner_detail["entity"]["has_photo"], false);
+
+    let (st, _, bytes) = call(
+        root,
+        "GET",
+        "/app/entities/api/work/entity/owner",
+        Value::Null,
+    )
+    .await;
+    assert_eq!(st, 200);
+    let facet_detail: Value = serde_json::from_slice(&bytes).unwrap();
+    assert_eq!(facet_detail["entity"]["is_principal"], true);
+    assert_eq!(facet_detail["entity"]["photo_state"], "possible");
+
+    // Non-principal sibling in the same journal stays `none`.
+    let (st, _, bytes) = call(
+        root,
+        "GET",
+        "/app/entities/api/journal/entity/peer",
+        Value::Null,
+    )
+    .await;
+    assert_eq!(st, 200);
+    assert_eq!(
+        serde_json::from_slice::<Value>(&bytes).unwrap()["entity"]["photo_state"],
+        "none"
+    );
+    let (st, _, bytes) = call(
+        root,
+        "GET",
+        "/app/entities/api/journal/entity/peer/faces",
+        Value::Null,
+    )
+    .await;
+    assert_eq!(st, 200);
+    assert_eq!(
+        serde_json::from_slice::<Value>(&bytes).unwrap()["state"],
+        "none"
+    );
+
+    // Principal `/faces` exposes both photo candidates with `default: null`; `/photo` and MCP read stay empty.
+    let (st, _, bytes) = call(
+        root,
+        "GET",
+        "/app/entities/api/journal/entity/owner/faces",
+        Value::Null,
+    )
+    .await;
+    assert_eq!(st, 200);
+    let owner_panel: Value = serde_json::from_slice(&bytes).unwrap();
+    assert_eq!(owner_panel["state"], "possible");
+    assert!(owner_panel["default"].is_null());
+    assert_eq!(owner_panel["faces"].as_array().unwrap().len(), 2);
+    assert!(
+        owner_panel["faces"]
+            .as_array()
+            .unwrap()
+            .iter()
+            .all(|f| f["source"] == "photo")
+    );
+    assert_eq!(
+        call(
+            root,
+            "GET",
+            "/app/entities/api/journal/entity/owner/photo",
+            Value::Null
+        )
+        .await
+        .0,
+        404
+    );
+    let mcp_before = crate::photos::photo(root, "owner", Some("work")).unwrap();
+    assert_eq!(mcp_before.state, crate::photos::State::Possible);
+    assert!(mcp_before.jpeg.is_none());
+
+    let crop_a_url = format!(
+        "/app/entities/api/journal/entity/owner/faces/crop/{}",
+        crate::photos::encode_key(&owner_a.metadata.key)
+    );
+    let crop_b_url = format!(
+        "/app/entities/api/journal/entity/owner/faces/crop/{}",
+        crate::photos::encode_key(&owner_b.metadata.key)
+    );
+    let (st, _, crop_bytes) = call(root, "GET", &crop_a_url, Value::Null).await;
+    assert_eq!(st, 200);
+    assert_eq!(crop_bytes, b"owner-crop-a");
+
+    // Choose photo A -> Confirmed (`GET /photo` 200, `has_photo_in_dir == true`).
+    let (st, _, choose_bytes) = call(
+        root,
+        "POST",
+        "/app/entities/api/journal/entity/owner/faces/choose",
+        json!({"key": owner_a.metadata.key}),
+    )
+    .await;
+    assert_eq!(st, 200);
+    let choose_token = serde_json::from_slice::<Value>(&choose_bytes).unwrap()["token"]
+        .as_str()
+        .unwrap()
+        .to_owned();
+    let (st, headers, photo_bytes) = call(
+        root,
+        "GET",
+        "/app/entities/api/journal/entity/owner/photo",
+        Value::Null,
+    )
+    .await;
+    assert_eq!(st, 200);
+    assert_eq!(headers["x-photo-state"], "confirmed");
+    assert_eq!(photo_bytes, b"owner-crop-a");
+    assert!(crate::photos::has_photo_in_dir(root, "owner", true));
+
+    // Removing the Glow while Confirmed keeps photo A at 200, drops unconfirmed photo B from `/faces` and crop route (404).
+    let glow_dir = glow_frame.parent().unwrap().to_path_buf();
+    let moved_glow = root.join("trashed-glow");
+    fs::rename(&glow_dir, &moved_glow).unwrap();
+    let (st, _, confirmed_after_glow) = call(
+        root,
+        "GET",
+        "/app/entities/api/journal/entity/owner/photo",
+        Value::Null,
+    )
+    .await;
+    assert_eq!(st, 200);
+    assert_eq!(confirmed_after_glow, b"owner-crop-a");
+    let (st, _, panel_after_glow_bytes) = call(
+        root,
+        "GET",
+        "/app/entities/api/journal/entity/owner/faces",
+        Value::Null,
+    )
+    .await;
+    assert_eq!(st, 200);
+    let panel_after_glow: Value = serde_json::from_slice(&panel_after_glow_bytes).unwrap();
+    assert_eq!(panel_after_glow["state"], "confirmed");
+    assert!(panel_after_glow["faces"].as_array().unwrap().is_empty());
+    assert_eq!(call(root, "GET", &crop_b_url, Value::Null).await.0, 404);
+
+    // Restore Glow, undo `choose` -> returns to `possible` and removes `photo.jpg`.
+    fs::rename(&moved_glow, &glow_dir).unwrap();
+    assert_eq!(
+        call(
+            root,
+            "POST",
+            "/app/entities/api/journal/entity/owner/faces/undo",
+            json!({"token": choose_token}),
+        )
+        .await
+        .0,
+        200
+    );
+    assert!(!crate::photos::has_photo_in_dir(root, "owner", true));
+    let (st, _, bytes) = call(
+        root,
+        "GET",
+        "/app/entities/api/journal/entity/owner/faces",
+        Value::Null,
+    )
+    .await;
+    assert_eq!(st, 200);
+    assert_eq!(
+        serde_json::from_slice::<Value>(&bytes).unwrap()["state"],
+        "possible"
+    );
+
+    // Removing Glow while unconfirmed immediately hides `/faces` (`state: "none"`) and returns 404 on crops.
+    fs::rename(&glow_dir, &moved_glow).unwrap();
+    let (st, _, bytes) = call(
+        root,
+        "GET",
+        "/app/entities/api/journal/entity/owner/faces",
+        Value::Null,
+    )
+    .await;
+    assert_eq!(st, 200);
+    assert_eq!(
+        serde_json::from_slice::<Value>(&bytes).unwrap()["state"],
+        "none"
+    );
+    assert_eq!(call(root, "GET", &crop_a_url, Value::Null).await.0, 404);
+}

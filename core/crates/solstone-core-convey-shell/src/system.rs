@@ -1044,10 +1044,14 @@ mod tests {
                     .iter()
                     .any(|value| value == "photos_library_mac")
             );
+            let continuity: serde_json::Value = serde_json::from_str(include_str!(
+                "../../../../contracts/journal-web-host/continuity.json"
+            ))
+            .unwrap();
             for capability in [
+                continuity["statusCapability"].as_str().unwrap(),
                 "attached_note_import",
                 "calendar_notes",
-                "dashboard_continuity",
                 "agent_sessions_v1",
                 "agent_sessions_v2",
                 "obsidian_notes",

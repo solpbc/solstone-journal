@@ -1,0 +1,16 @@
+{
+  "description": "Entities view. Link on a facet page pointing the owner to choose their profile pic.",
+  "context": "Journal window. Entities view. Owner's own page inside a facet, photo hint link.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "7da0bd4cf79ed4f9d19f0908d58413bea3935038c58c62718a3f394d4a875be2",
+  "max_length": 80,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

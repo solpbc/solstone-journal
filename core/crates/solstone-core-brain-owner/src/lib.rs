@@ -298,13 +298,25 @@ fn refresh_inner(
     let bundled_runtime_fingerprint = probe.bundled_runtime_fingerprint(journal, &config);
     if let Some(expected) = options.expected_fingerprint.as_deref() {
         let actual = if options.expected_active_fingerprint {
-            before.fingerprint_sha256.as_deref()
+            // The record may describe a previous provider. Compare the
+            // planner's selection to current settings, as the writer will
+            // again under its lease. Never create a key during preflight.
+            load_existing_fingerprint_key(journal).and_then(|key| {
+                solstone_core_brain::build_active_brain_fingerprint(
+                    &config,
+                    &key,
+                    bundled_runtime_fingerprint.clone().map(Value::String),
+                    Some(journal),
+                )
+                .ok()
+                .flatten()
+            })
         } else {
             (initial_resolution.lane.as_deref() == Some("bundled"))
-                .then_some(bundled_runtime_fingerprint.as_deref())
+                .then(|| bundled_runtime_fingerprint.clone())
                 .flatten()
         };
-        if actual != Some(expected) {
+        if actual.as_deref() != Some(expected) {
             return OwnerRefreshOutcome::StaleExpectedFingerprint {
                 view: transient_view("stale_expected_fingerprint", &empty_view()),
             };

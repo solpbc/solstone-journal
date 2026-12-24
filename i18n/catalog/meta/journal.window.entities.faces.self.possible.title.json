@@ -1,0 +1,16 @@
+{
+  "description": "Entities view. Heading above candidate profile pics on the owner's own page.",
+  "context": "Journal window. Entities view. Owner's own page, possible profile pics heading.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "7da0bd4cf79ed4f9d19f0908d58413bea3935038c58c62718a3f394d4a875be2",
+  "max_length": 80,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

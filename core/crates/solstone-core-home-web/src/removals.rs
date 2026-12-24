@@ -137,17 +137,30 @@ pub async fn list(
 pub(crate) fn originals_total(journal_root: &Path) -> serde_json::Value {
     JournalRoot::open(journal_root)
         .ok()
-        .and_then(|root| load_at_root(&root).ok())
-        .map_or(serde_json::Value::Null, |register| {
-            json!(listed_marks(&register).len())
+        .and_then(|root| {
+            let register = load_at_root(&root).ok()?;
+            Some(json!(listed_marks(&root, &register).len()))
         })
+        .unwrap_or(serde_json::Value::Null)
 }
 
 /// The marks the owner is asked about, in no order.
-fn listed_marks(register: &Register) -> Vec<&retention::Mark> {
+///
+/// An offload offer records which journal folder it was made for. One made for
+/// another can't be approved or kept here, so it is no question for the owner,
+/// and the review context refuses every row it is asked for together with it.
+/// A restart alone can change that identity with nothing moved, so this is no
+/// reason to withdraw the offer: it stays in the register as it is.
+fn listed_marks<'r>(root: &JournalRoot, register: &'r Register) -> Vec<&'r retention::Mark> {
+    let here = root.identity().observation_id();
     register
         .marks
         .values()
+        .filter(|mark| {
+            mark.offload
+                .as_ref()
+                .is_none_or(|offer| offer.proof.journal_id == here)
+        })
         .filter(|mark| project_mark((*mark).clone()).is_some())
         .collect()
 }
@@ -180,7 +193,7 @@ fn rendered_review(
     let offset = query.offset;
     let root = JournalRoot::open(journal_root).map_err(|_| LIST_REGISTER_UNAVAILABLE)?;
     let register = load_at_root(&root).map_err(|_| LIST_REGISTER_UNAVAILABLE)?;
-    let mut marks = listed_marks(&register);
+    let mut marks = listed_marks(&root, &register);
     let groups = groups::groups(&marks);
     if let (Some(month), Some(device)) = (&query.month, &query.device) {
         marks.retain(|mark| groups::holds(month, device, mark));

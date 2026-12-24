@@ -722,14 +722,17 @@
   // A request under the read bounds, retried as above when it is a read.
   // `signals` abort it; the caller decides what an abort means.
   // While the link is known to be lost a change isn't tried at all: it could
-  // only fail, or arrive long after the owner stopped expecting it. It is not
-  // kept to send later either. The PIN has its own words for this, and a sender
-  // that `resumes` finds its own place again.
+  // only fail, or arrive long after the owner stopped expecting it. Nor is one
+  // that comes up behind the PIN screen: whoever is there now didn't ask for it.
+  // It is not kept to send later either. The PIN has its own words for this, and
+  // a sender that `resumes` finds its own place again.
   function stoppedChange(url, method, resumes) {
-    if (resumes || method === 'GET' || method === 'HEAD' || !window.appEvents?.linkLost()) return null;
+    if (resumes || method === 'GET' || method === 'HEAD') return null;
+    const lost = window.appEvents?.linkLost();
+    if (!lost && !window.solDashboardLock?.pinNeeded) return null;
     const target = new URL(url, window.location.href);
     if (target.origin !== window.location.origin || target.pathname.startsWith('/api/dashboard-lock')) return null;
-    window.solMoves.changeStopped();
+    if (lost) window.solMoves.changeStopped();
     const error = new ApiError({
       status: 0,
       statusText: '',
@@ -1088,6 +1091,10 @@
 
   function writeOutcome(error, { refused = [] } = {}) {
     if (error instanceof ApiError) {
+      // No endpoint's answer, whatever its status: the gate turned the page away.
+      // Closing local access ends the access of the page that asked for it, so a
+      // second copy of that very change is answered like this too.
+      if (error.reasonCode === GATE_CLOSED) return 'denied';
       const listed = typeof refused === 'function' ? refused(error) === true
         : refused.some((entry) => (typeof entry === 'number'
           ? entry === error.status && entry < 500
@@ -1097,10 +1104,12 @@
     return writeFailures.get(error) || 'unknown';
   }
 
+  // How a closed local port answers everything once the browser's access ends.
+  const GATE_CLOSED = 'local_access_closed';
+
   function statusOutcome(status, reasonCode) {
     if (status === 401 || status === 403) return 'denied';
-    // How a closed local port answers every read once the browser's access ends.
-    if (reasonCode === 'local_access_closed') return 'denied';
+    if (reasonCode === GATE_CLOSED) return 'denied';
     return status === 0 || GATEWAY_STATUSES.has(status) ? 'transient' : 'failed';
   }
 
@@ -1108,7 +1117,9 @@
   // on its way. The browser may then send it again by itself, and a refusal of the
   // second copy says nothing about the first. The change's name settles that for
   // the journal's own refusals, unless a restart, which loses the link, has made
-  // it forget the name. The phone's proxy knows no names.
+  // it forget the name. It doesn't for whoever decides on access before the names
+  // are looked at: that is `denied`, not a refusal of the change. And the phone's
+  // proxy knows no names.
   let cuts = null;
   function cutsSoFar() {
     if (!cuts) {

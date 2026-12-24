@@ -152,8 +152,6 @@ journal.window.backup.copy.action.labels.finishing.task = လုပ်ငန်�
 
 journal.window.backup.copy.action.labels.pause = အရန်သိမ်းခြင်း ခေတ္တရပ်
 
-journal.window.backup.copy.action.labels.restore = ပြန်ယူ
-
 journal.window.backup.copy.action.labels.resume = အရန်သိမ်းခြင်း ပြန်စ
 
 journal.window.backup.copy.action.labels.rotate.key = ပြန်ရယူကီး အစားထိုး
@@ -688,19 +686,11 @@ journal.window.backup.copy.restore.hosted.key.label = ပြန်ရယူက�
 
 journal.window.backup.copy.restore.hosted.key.reassurance = ဤဂျာနယ်က ကီးကို သုံးပြီး { $slot1 } သို့ လုံးဝ မပို့ပါ။
 
-journal.window.backup.copy.restore.hosted.key.required = ဆက်မလုပ်မီ ပြန်ရယူကီးကို ထည့်ပါ။
-
-journal.window.backup.copy.restore.hosted.lane.intro = ပြန်ရယူကီး ထည့်ပါ။ ဝန်ဆောင်မှုစာမျက်နှာသို့ ဝင်ပြီး ပြန်ယူရန် အတည်ပြုပါ။
-
-journal.window.backup.copy.restore.hosted.lane.title = { $slot1 } မှ ပြန်ယူ
-
 journal.window.backup.copy.restore.hosted.operated.desc = ဝန်ဆောင်မှုစာမျက်နှာမှတစ်ဆင့် { $slot1 } လည်ပတ်ပေးသည့် သိုလှောင်ရာသို့ ချိတ်ဆက်သည်။
 
 journal.window.backup.copy.restore.hosted.popup.preflight.failed = ဝင်ရောက်ရန် ဝင်းဒိုး မပွင့်ပါ။ ဘရောက်ဇာက ပိတ်ဆို့ထားခြင်း ရှိမရှိ စစ်ပြီး ထပ်စမ်းပါ။
 
 journal.window.backup.copy.restore.hosted.primary = ပြန်ယူရန် ဝင် →
-
-journal.window.backup.copy.restore.hosted.reopen = ဝင်ရောက်ရန် ဝင်းဒိုး ပြန်ဖွင့်
 
 journal.window.backup.copy.restore.hosted.state.b = ဝန်ဆောင်မှုစာမျက်နှာတွင် ပြန်ယူရန် အတည်ပြုမည့်အချိန်ကို စောင့်နေသည်…
 
@@ -814,8 +804,6 @@ journal.window.backup.response.backup.refusal.detail.repository.must.start.with.
 
 journal.window.backup.response.backup.refusal.detail.unsupported.backend = ဤအရန်သိမ်းရာ အမျိုးအစားကို မသုံးနိုင်ပါ
 
-journal.window.backup.response.backup.refusal.detail.use.the.hosted.restore.prepare.flow = ဝန်ဆောင်မှုပေါ်မှ ပြန်ယူရန် ပြင်ဆင်မှုကို သုံးပါ
-
 journal.window.backup.response.backup.refusal.one.of.those.values.couldn.t = ထိုတန်ဖိုးများထဲမှ တစ်ခုကို သုံး၍မရပါ။
 
 journal.window.backup.response.backup.refusal.restore.couldn.t.start = ပြန်ယူခြင်း မစနိုင်ခဲ့ပါ။
@@ -839,8 +827,6 @@ journal.window.backup.response.backup.refusal.the.restore.from.encrypted.backup.
 journal.window.backup.response.backup.refusal.the.restore.from.encrypted.backup.didn = ကုဒ်ဝှက်ထားသည့် အရန်မိတ္တူမှ ပြန်ယူခြင်း မပြီးခဲ့ပါ။
 
 journal.window.backup.response.backup.refusal.this.journal.already.has.a.hosted = ဤဂျာနယ်ကို sol pbc လည်ပတ်ပေးသော ကုဒ်ဝှက်ထားသည့် အရန်မိတ္တူနှင့် ချိတ်ထားပြီးဖြစ်သည်။
-
-journal.window.backup.response.backup.refusal.this.journal.must.start.its.hosted = ဤဂျာနယ်က ဝန်ဆောင်မှုပေါ်မှ ပြန်ယူရန် လွှဲပေးမှုကို ဦးစွာ စရမည်။
 
 journal.window.backup.response.destination.result.message.a.backup.there.doesn.t.open = ထိုနေရာရှိ အရန်မိတ္တူကို ဤဂျာနယ်၏ ကီးဖြင့် ဖွင့်မရပါ
 
@@ -1105,8 +1091,6 @@ journal.window.backup.status.fact.latest.attempt = နောက်ဆုံး �
 
 journal.window.backup.status.fact.name = အရန်မိတ္တူ
 
-journal.window.backup.status.fact.none.reported = ဖော်ပြထားသည် မရှိပါ
-
 journal.window.backup.status.fact.off = ပိတ်ထားသည်
 
 journal.window.backup.status.fact.on = ဖွင့်ထားသည်
@@ -1251,8 +1235,6 @@ journal.window.export.breakdown.unprocessed.title = မစီမံရသေး�
 
 journal.window.export.browser.hint = ဤမိတ္တူကို သိမ်းမည့်နေရာတွင် { $size } ခန့် လွတ်ရန် လိုသည်။
 
-journal.window.export.browser.hint.measuring = ဤမိတ္တူကို သိမ်းမည့်နေရာတွင် မိတ္တူပမာဏခန့် နေရာလွတ်ရန် လိုသည်။
-
 journal.window.export.browser.started.body = ဖိုင် သိမ်းမည့်နေရာနှင့် ပြီးချိန်ကို ဘရောက်ဇာ သို့မဟုတ် အက်ပ်က ကိုင်တွယ်သည်။ ရပ်သွားပါက ထိုနေရာတွင် ပြန်စပါ၊ သို့မဟုတ် မိတ္တူ အသင့်ရှိနေစဉ် "မိတ္တူ ဒေါင်းလုဒ်လုပ်" ကို ပြန်ရွေးပါ။
 
 journal.window.export.browser.started.title = ဒေါင်းလုဒ် စတင်ပြီး
@@ -1351,8 +1333,6 @@ journal.window.export.files.formatted = { $quantity ->
 
 journal.window.export.measuring.initial = ဂျာနယ်၏ ပမာဏကို တိုင်းနေသည်…
 
-journal.window.export.measuring.partial = ဂျာနယ်၏ ပမာဏကို တိုင်းနေသည်။ { $days } အတွက် ယခုထိ { $size } ရှိသည်…
-
 journal.window.export.mode.full.label = မိတ္တူအပြည့်
 
 journal.window.export.mode.full.restore = ဤမိတ္တူမှ ပြန်ယူလျှင် ဂျာနယ်ကို ယခုအတိုင်း ပြန်ရမည်။ ဤဂျာနယ်ထဲရှိ အသံဖိုင်များကို ဖွင့်ခြင်းနှင့် ပြန်စီမံလုပ်ဆောင်ခြင်းလည်း ပါသည်။
@@ -1366,10 +1346,6 @@ journal.window.export.mode.light.label = စီမံပြီး မီဒီ�
 journal.window.export.mode.light.restore = ချန်ထားသည့် အသံနှင့် ဗီဒီယိုများကို အရန်မိတ္တူတွင်ပါ သိမ်းထားမှ ဖွင့်နိုင်မည် သို့မဟုတ် ပြန်စီမံလုပ်ဆောင်နိုင်မည်။
 
 journal.window.export.mode.light.summary = အသံမှ ကူးထားသည့်စာ၊ အနှစ်ချုပ်၊ မှတ်သားထားသည့် အရာ၊ ကဏ္ဍ၊ ဓာတ်ပုံ၊ သိမ်းထားသည့် ထည့်သွင်းမှုမူရင်း၊ မီဒီယာမဟုတ်သည့် ထည့်သွင်းမှု၊ မစီမံရသေးသည့် သို့မဟုတ် မအောင်မြင်သည့် အသံဖိုင်၊ ဆက်တင်နှင့် အထောက်အထား အားလုံး ပါသည်။
-
-journal.window.export.mode.measuring = ပမာဏ တိုင်းနေသည်…
-
-journal.window.export.mode.measuring.plus = ယခုအထိ { $size } ရေတွက်ပြီး…
 
 journal.window.export.mode.needs.space = နေရာ ပိုလိုသည်
 
@@ -1456,10 +1432,6 @@ journal.window.export.ready.meta = { $mode } · { $size } · { $when } တွင
 journal.window.export.ready.save = မိတ္တူ သိမ်း…
 
 journal.window.export.ready.title = မိတ္တူ အသင့်ဖြစ်ပြီ
-
-journal.window.export.sized.ago = { $minutes } မိနစ်က တိုင်းထားသည် · { $days } · { $files }
-
-journal.window.export.sized.just.now = ခုနက တိုင်းထားသည် · { $days } · { $files }
 
 journal.window.export.space.both.macos = { $drive } တွင် { $free } လွတ်နေသည်။ မိတ္တူအသေးကို ပြင်ဆင်ရန်ပင် { $light } ခန့် လိုသည်။ { $drive } တွင် နေရာလွတ်အောင်လုပ်ပါ။ သို့မဟုတ် mac ရှိ ဂျာနယ်အက်ပ်၏ စီမံခန့်ခွဲရေး တာမီနယ်မှ ပြင်ပဒရိုက်ဗ်သို့ တိုက်ရိုက် ထုတ်ယူပါ။
 

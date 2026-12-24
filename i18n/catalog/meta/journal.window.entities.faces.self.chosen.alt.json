@@ -1,0 +1,16 @@
+{
+  "description": "Entities view. Alt text for the owner's confirmed profile pic on their own page.",
+  "context": "Journal window. Entities view. Owner's own page, image alt text.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "34d9274e3c71f858bb8e3e6b23cbdfb29463ef5aae2684924dd4e32aef0af21e",
+  "max_length": 80,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

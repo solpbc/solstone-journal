@@ -105,8 +105,7 @@ pub(super) fn protect_backup_routes(routes: Router) -> Router {
             "/app/backup/keys/generate"
             | "/app/backup/recovery-key/reveal"
             | "/app/backup/confirm"
-            | "/app/backup/recovery-key/rotate"
-            | "/app/backup/restore-hosted/key" => host_only(req, next).await,
+            | "/app/backup/recovery-key/rotate" => host_only(req, next).await,
             _ => next.run(req).await,
         }
     }))
@@ -305,7 +304,6 @@ mod tests {
             "recovery-key/reveal",
             "confirm",
             "recovery-key/rotate",
-            "restore-hosted/key",
         ] {
             let r = Request::builder()
                 .method("POST")
