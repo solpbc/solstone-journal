@@ -1,6 +1,6 @@
 {
   "description": "Where one of the owner's devices was during an activity. It links to the map.",
-  "context": "Journal window, activities view. $device_name is a whole phrase in the reader's language, like \"your iphone\", \"dein iphone\" or \"il tuo iphone\". Don't put a word like \"of\" or \"from\" before it: it can't change to fit. Make it the subject, or set it apart with a colon. $place is a phrase like \"near Golden, Colorado\" or \"in Golden, Colorado\", or only the name the owner gave a place.",
+  "context": "Journal window, activities view. $device_name is a whole phrase in the reader's language, like \"your iphone\", \"dein iphone\" or \"il tuo iphone\". Don't put a word like \"of\" or \"from\" before it: it can't change to fit. Make it the subject, or set it apart with a colon. $place usually brings its own word for near, in or at, like \"near Golden, Colorado\" or \"in Golden, Colorado\". But a place the owner named comes as only its name, like \"Home\", in every language except English, where it reads \"at Home\". So don't put a word like \"in\" or \"at\" before $place: it would double up with the first kind. A colon before it, or a verb that needs no such word, fits both.",
   "bundles": [
     "journal-window"
   ],

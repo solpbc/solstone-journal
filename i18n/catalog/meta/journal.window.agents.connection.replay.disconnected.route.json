@@ -1,6 +1,6 @@
 {
   "description": "Notice that an agent was disconnected for safety, by the way in it used.",
-  "context": "Journal window, agents view: a notice above the list of agents. $agent_name is the agent's own name, like \"Claude\". Each version names where the agent came in: this computer, the home network, solstone.me or the owner's own domain.",
+  "context": "Journal window, agents view: a notice above the list of agents. $agent_name is the agent's own name, like \"Claude\". Each version names where the agent came in: the computer the journal runs on, the home network, solstone.me or the owner's own domain. The reader may be on another device, so never say \"this computer\".",
   "bundles": [
     "journal-window"
   ],

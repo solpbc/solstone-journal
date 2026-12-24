@@ -1,6 +1,6 @@
 {
   "description": "Label for when the problem happened.",
-  "context": "Journal window, diagnostic console: a row label in the details of one entry; the time beside it reads like \"2:05 PM\".",
+  "context": "Journal window, diagnostic console: a row label in the details of one entry; the value beside it is always a date and a time, like \"12/24/2026, 2:05:09 PM\" or \"24.12.2026, 14:05:09\".",
   "bundles": [
     "journal-window"
   ],

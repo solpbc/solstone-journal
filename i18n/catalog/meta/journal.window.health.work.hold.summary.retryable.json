@@ -1,6 +1,6 @@
 {
   "description": "Status view, set-aside work. Summary count showing total items on hold and how many can be tried again.",
-  "context": "Journal window. Status view, set-aside work. Total items on hold across the journal and retryable count.",
+  "context": "Journal window. Status view, set-aside work. Total items on hold across the journal and retryable count. $retryable is a formatted number from 1 up to one less than $total, and the plural follows only $total, so word the part with $retryable to fit both 1 and larger numbers.",
   "bundles": [
     "journal-window"
   ],
