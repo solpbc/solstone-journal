@@ -31,6 +31,7 @@ Format adapted from [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 - on the stats view, what's still waiting to be written up is now one line under "processing details" instead of a separate card.
 - on the speakers view, each segment takes two lines and uses the same clock as the rest of your journal. voice quality is one sentence, with the rest under "details".
 - on the speakers view, voices without a name are now called "unnamed voices", and the calendar says it counts segments to review.
+- agents you connect are now told that a tile they suggest is saved in your journal. before, they weren't told, and an agent you'd asked not to save anything there could suggest a tile and tell you it hadn't written to your journal.
 - on the agents view, an agent's page no longer repeats in a paragraph what its checkboxes already say. refused and failed requests stand out in the activity counts.
 - on the settings view, each kind of screen under vision is now one line with a menu for how much it matters. select its name to see or change its instruction.
 - on the settings view, "redaction rules" are now called "what to leave out of screen descriptions", and say first that they don't remove text read from your screens. your rules work as before.
