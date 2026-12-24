@@ -2706,7 +2706,10 @@ async fn browser_compare_week_clamping_fallback_and_bounds() {
 
     // A Sunday starts its own week, and a Saturday ends the one before it.
     for (day, week) in [
-        ("20260301", vec!["20260301", "20260302", "20260303", "20260304"]),
+        (
+            "20260301",
+            vec!["20260301", "20260302", "20260303", "20260304"],
+        ),
         (
             "20260228",
             vec![
