@@ -7729,11 +7729,11 @@ async function uploadBrowserFileResumable(file, options = {}) {
         shaState: hasher.snapshot(),
         activeTabBeatAt: Date.now(),
       });
-      if (options.item) options.item.sent = hasher.snapshot();
     }
 
     updateLocalStrip(uploadId, file.size, 'checking');
     const finalSha256 = submission?.digest || hasher.finalizeHex();
+    if (options.item) options.item.digest = finalSha256;
     let commitResp = null;
     let unanswered = false;
     for (let attempt = 0; attempt < 4; attempt += 1) {
@@ -9608,16 +9608,16 @@ function navigateAfterDiscard() {
   leaveDetailFor('/app/import/');
 }
 
-// What was sent for an import, by the file. The same file picked again, after a
-// lock or without an answer, goes on as the same item, so the journal knows what
-// it has of it. The same name isn't enough: what was sent is compared.
+// The files that were up for an import, all of each. The same file picked again,
+// after a lock or without an answer, goes on as the same item, so the journal
+// knows what it has of it. Its name, size and date aren't enough for that: the
+// whole file is compared.
 const addedItems = new Map();
 async function addedItem(file, importId) {
   const picked = JSON.stringify([importId, file.name, file.size, file.lastModified]);
-  let item = addedItems.get(picked);
-  const sent = item?.sent && JsSha256.restore(item.sent);
-  const again = sent && await reconcileHasherToOffset(new JsSha256(), file, sent.totalBytes, resumableUploadConfig?.chunkBytes || 4 * 1024 * 1024);
-  if (!again || again.finalizeHex() !== sent.finalizeHex()) item = { id: crypto.randomUUID() };
+  const before = addedItems.get(picked);
+  const whole = before?.digest && await reconcileHasherToOffset(new JsSha256(), file, file.size, resumableUploadConfig?.chunkBytes || 4 * 1024 * 1024);
+  const item = whole && whole.finalizeHex() === before.digest ? before : { id: crypto.randomUUID() };
   addedItems.set(picked, item);
   return item;
 }

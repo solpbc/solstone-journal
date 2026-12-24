@@ -744,8 +744,8 @@ function addZipPage(journal) {
       const given = await journal[kind]?.(page, calls.filter(call => call.kind === kind).length, body);
       if (given) return given;
       if (kind === 'create') return Response.json({ upload_id: `up-${body.client_item_id}`, next_offset: 0, chunk_bytes: 65536 }, { status: 201 });
-      if (kind === 'part') return Response.json({ next_offset: 3 });
-      if (kind === 'resync') return Response.json({ next_offset: 3, chunk_bytes: 65536 });
+      if (kind === 'part') return Response.json({ next_offset: Number(new URL(url, 'http://journal.test').searchParams.get('offset')) + init.body.length });
+      if (kind === 'resync') return Response.json({ next_offset: context.file.size, chunk_bytes: 65536 });
       if (kind === 'commit') return Response.json({ timestamp: page.next });
       if (kind === 'look') return Response.json({ imports: [] });
       throw new Error(`unexpected ${url}`);
@@ -754,7 +754,7 @@ function addZipPage(journal) {
   vm.runInContext(workspace.slice(workspace.indexOf('const SHA256_K ='), workspace.indexOf('async function sha256HexForChunk')), context);
   for (const helper of ['addedItem', 'addZipToWaitingImport', 'refusedToAdd', 'resumableUploadError', 'importErrorMessage', 'sleepAbortable',
     'transferCopy', 'formatHandoffSize', 'formatTransferSize', 'uploadBrowserFileResumable', 'advanceHasherOverFileRange',
-    'reconcileHasherToOffset', 'sha256HexForChunk', 'readLocalResumeIndex', 'writeLocalResumeIndex',
+    'reconcileHasherToOffset', 'resyncBrowserUploadStatus', 'sha256HexForChunk', 'readLocalResumeIndex', 'writeLocalResumeIndex',
     'saveLocalResumeState', 'clearLocalResumeByClientItem', 'readLocalResumeState', 'markLocalResumePaused']) {
     vm.runInContext(functionSource(workspace, helper), context);
   }
@@ -841,6 +841,28 @@ async function runAddZipWithoutAnAnswer() {
     assert.strictEqual(other.of('part').length, 2);
   }
 
+  // The journal has the last part, but its answer was lost, and then every answer to the commit. A
+  // file that begins the same and ends otherwise is another item, and the file itself the same one.
+  const start = 'a'.repeat(65536);
+  for (const [content, ids] of [[`${start}end`, ['item-1', 'item-1']], [`${start}End`, ['item-1', 'item-2']]]) {
+    const ended = addZipPage({
+      part: (page, nth) => (nth === 2 ? lost() : null),
+      commit: (page, nth) => (nth <= 4 ? lost() : null),
+      resync: (page, nth) => (nth > 1 ? gone() : null),
+    });
+    await assert.rejects(ended.add(`${start}end`), /unsettled: unconfirmed/);
+    assert.deepStrictEqual([ended.of('part').length, ended.of('commit').length], [2, 4]);
+    await ended.add(content);
+    assert.deepStrictEqual(ended.of('create').map(call => call.body.client_item_id), ids);
+  }
+
+  // A lock between two tries of the commit: one was sent, so nobody knows, and no other goes.
+  for (const answer of [lost, away(503), away(504)]) {
+    const between = addZipPage({ commit: page => { page.still = false; return answer(); } });
+    await assert.rejects(between.add(), /unsettled: unconfirmed/);
+    assert.deepStrictEqual([between.of('commit').length, between.of('look').length], [1, 1]);
+  }
+
   // The lock comes while the commit is out: it isn't sent again, and nothing is looked for before the PIN.
   let open = null;
   const out = addZipPage({
@@ -856,7 +878,7 @@ async function runAddZipWithoutAnAnswer() {
   vm.runInContext('returnTold()', out.context);
   await adding;
   assert.deepStrictEqual([out.of('commit').length, out.of('look').length, open], [1, 1, out.next]);
-  cases += 6;
+  cases += 11;
 }
 
 async function runQuickSaveFailureReadsOnce() {
