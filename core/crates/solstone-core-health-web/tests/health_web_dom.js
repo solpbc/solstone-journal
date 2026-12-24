@@ -399,6 +399,7 @@ function loadShell(context) {
   window.clearTimeout ??= clearTimeout;
   window.addEventListener ??= () => {};
   window.location ??= {};
+  window.location.pathname ??= '/app/health/';
   window.crypto ??= webcrypto;
   window.SolQuestion ??= { ask: async () => null };
   window.appEvents = {
