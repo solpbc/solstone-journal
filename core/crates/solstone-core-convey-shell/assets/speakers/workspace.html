@@ -8,21 +8,25 @@
 <style>
 /* Speakers app styles - all classes prefixed with .spk- */
 
-.spk-date-host {
-  max-width: 1120px;
-  margin: 16px auto 0;
-  padding: 0 24px;
-  box-sizing: border-box;
+.spk-page-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px 16px;
 }
 
-@media (max-width: 600px) {
-  .spk-date-host { margin: 12px auto 0; padding: 0 12px; }
+.spk-page-head .page-title {
+  margin: 0;
 }
 
-.spk-wrap {
-  max-width: 1200px;
-  margin: 0 auto;
-  padding: 1.5rem 2rem 2rem;
+/* Where the title leaves no room beside it, the day button keeps its side. */
+.spk-page-head [data-date-nav] {
+  margin-left: auto;
+}
+
+#speakersDayView {
+  margin-top: 16px;
 }
 
 .spk-layout {
@@ -1219,9 +1223,6 @@ summary.spk-discovery-title {
 }
 
 @media (max-width: 768px) {
-  .spk-wrap {
-    padding: 12px 16px;
-  }
   .spk-layout {
     grid-template-columns: 1fr;
     gap: 0;
@@ -1250,9 +1251,6 @@ summary.spk-discovery-title {
 }
 
 @media (max-width: 480px) {
-  .spk-wrap {
-    padding: 8px 12px;
-  }
   .spk-segments-list {
     max-height: 35vh;
   }
@@ -1365,10 +1363,13 @@ summary.spk-discovery-title {
 }
 </style>
 
-<div class="spk-date-host" data-date-nav></div>
+<div class="page-frame">
+<header class="spk-page-head">
+  <h1 class="page-title">{{journal.window.view.speakers.label}}</h1>
+  <div data-date-nav></div>
+</header>
 
 <div id="speakersDayView" hidden>
-<div class="spk-wrap">
   <div id="spkPinOfferDay" hidden></div>
   <div id="spkOwnerBanner" class="spk-owner-banner" tabindex="-1"></div>
   <div id="spkDiscoveryBanner" class="spk-discovery-banner" aria-live="polite"></div>
@@ -1396,19 +1397,8 @@ summary.spk-discovery-title {
     </div>
   </div>
 </div>
-</div>
 
 <style>
-.spk-overview {
-  width: min(1120px, 100%);
-  min-width: 0;
-  box-sizing: border-box;
-  margin: 0 auto;
-  padding: 32px 16px 56px;
-  background: var(--panel);
-  color: var(--ink);
-}
-
 .spk-overview-section {
   padding: 28px 0;
   border-bottom: 1px solid var(--hairline);
@@ -1935,12 +1925,6 @@ summary.spk-discovery-title {
 }
 
 @media (max-width: 720px) {
-  .spk-overview {
-    width: min(1120px, 100%);
-    min-width: 0;
-    padding: 20px 12px 48px;
-  }
-
   .spk-overview-header {
     align-items: flex-start;
     flex-direction: column;
@@ -1985,7 +1969,6 @@ summary.spk-discovery-title {
 </style>
 
 <div id="speakersOverviewView" hidden>
-<div class="spk-overview" data-spk-overview>
   <div id="spkPinOfferOverview" hidden></div>
   <section class="spk-overview-section spk-day-grid-card" id="spkDayGridCard" hidden>
     <div class="spk-overview-header">

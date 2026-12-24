@@ -746,7 +746,7 @@ const FRAGMENTS = {
     + '<section><h2 id="devices" tabindex="-1">devices</h2></section><a href="/app/sources/">sources</a><a href="/app/settings/">settings</a></div></main>'
     + '<script>' + NETWORK_CODE + '</script>',
   '/app/health/workspace': '<div><h2>health</h2><a href="/app/network/#devices">devices</a></div>',
-  '/app/speakers/workspace': '<div data-date-nav></div><div id="speakersDayView" hidden><nav><h2 class="spk-segments-header">segments</h2></nav>'
+  '/app/speakers/workspace': '<header><h1>speakers</h1><div data-date-nav></div></header><div id="speakersDayView" hidden><nav><h2 class="spk-segments-header">segments</h2></nav>'
     + '<a href="/app/speakers/#spkNewVoicesSection">look for new voices</a><a href="/app/speakers/20260103">next day</a></div>'
     + '<div id="speakersOverviewView" hidden><section hidden><h2>grid</h2></section><a href="/app/speakers/20260102">a day</a>'
     + '<a href="/app/speakers/20260102#owner-teach">teach</a></div>'
@@ -3000,7 +3000,7 @@ asyncCase('router: a quick second move ends the first one\'s reads, and the seco
 
 // ---- speakers: two modes in one view, and a day step in the day
 
-asyncCase('speakers: to and from every other contract view in the page; the overview\'s arrival focus is the workspace, a day\'s its segments heading', async () => {
+asyncCase('speakers: to and from every other contract view in the page; its arrival focus is its title', async () => {
   const page = makePage();
   page.answerAll();
   answerDays(page);
@@ -3015,7 +3015,7 @@ asyncCase('speakers: to and from every other contract view in the page; the over
     page.click('/app/speakers/');
     await page.clock.advance(400);
     assert.ok(page.view('speakers'), `speakers in the page (before ${href})`);
-    assert.strictEqual(page.document.activeElement, page.main(), 'the hidden day\'s heading is passed over');
+    assert.strictEqual(page.document.activeElement, page.main().querySelector('h1'));
     assert.strictEqual(page.document.getElementById('view-announcer').textContent, 'speakers');
     page.click(href);
     await page.clock.advance(400);
@@ -3038,7 +3038,7 @@ asyncCase('speakers: the overview to a day and back are moves in the page; a day
   await page.clock.advance(400);
   const views = page.window.__views.speakers;
   assert.deepStrictEqual(views.modes, ['overview', 'day 20260102'], 'the day is mounted in its mode');
-  assert.strictEqual(page.document.activeElement.getAttribute('class'), 'spk-segments-header', 'a day arrival focuses its drawn heading');
+  assert.strictEqual(page.document.activeElement, page.main().querySelector('h1'), 'a day arrival focuses it too');
   page.click('/app/speakers/20260103');
   await page.clock.advance(400);
   assert.deepStrictEqual(views.updates, ['20260103'], 'a day step is an update');
