@@ -820,6 +820,32 @@ test('hidden: a page that has lost its link stops asking, and asks at once when 
   assert.deepStrictEqual(page.reloads, []);
 });
 
+// The stream still looks open. The page asks, and nothing answers.
+async function lostByQuestion(options) {
+  const page = makePage({ start: state(1, 'visible'), ...options });
+  await page.clock.advance(0);
+  page.sources[0].open();
+  await page.clock.advance(0);
+  const answer = page.window.appEvents.checkLink();
+  await flush();
+  page.of('/api/system/about').forEach((call) => call.fail());
+  assert.strictEqual(await answer, false);
+  return page;
+}
+
+test('link: one the page\'s own question found lost is asked for again at once when the app says it is available', async () => {
+  const page = await lostByQuestion();
+  const asked = page.of('/api/system/about').length;
+  page.says(state(2, 'visible', 'available'));
+  await flush();
+  assert.strictEqual(page.of('/api/system/about').length, asked * 2, 'one more round, now');
+  page.of('/api/system/about').filter((call) => !call.settled)[0].respond(200);
+  await flush();
+  assert.strictEqual(page.window.appEvents.linkLost(), false);
+  assert.strictEqual(page.sources.length, 2, 'and one new stream');
+  assert.deepStrictEqual(page.reloads, []);
+});
+
 test('hidden: a read cut off in its body is read again, unless the journal now answers otherwise', async () => {
   for (const [status, expected] of [[200, { n: 5 }], [404, undefined]]) {
     const page = makePage({ start: state(1, 'visible') });

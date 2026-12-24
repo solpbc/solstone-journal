@@ -1103,10 +1103,27 @@
       checking = null;
       if (visit !== visits) return null;
       if (response?.ok) answered();
-      else if (silent(response) && arrivals === before) setUnanswered(true);
+      else if (silent(response) && arrivals === before) {
+        setUnanswered(true);
+        giveUpStream();
+      }
       return !unanswered;
     })();
     return checking;
+  }
+
+  // This question found the link lost while the stream may still look open. It
+  // is given up like any lost one, so the same tries bring it back: on the
+  // backoff, on "try now", and when the browser or the app says it is back.
+  function giveUpStream() {
+    if (!eventSource || probing || probeTimer !== null) return;
+    eventSource.close();
+    streamLost();
+    if (outOfSight()) return;
+    // It was the first of those tries.
+    probeAttempt = Math.max(1, probeAttempt);
+    reconnectAttemptCount += 1;
+    scheduleProbe();
   }
 
   // The stream sends something every 5 s. One that is late says nothing by

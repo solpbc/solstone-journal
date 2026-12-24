@@ -2338,6 +2338,146 @@ asyncCase('link: a question asked after a read without an answer finds the loss,
   assert.strictEqual(hidden.window.appEvents.linkLost(), false);
 });
 
+// The stream still looks open. The page asks after a press, nothing answers,
+// and the press is held.
+async function lostByQuestion({ press = true } = {}) {
+  const page = reconnectModalPage();
+  openStream(page.eventSources[0]);
+  const answer = page.window.appEvents.checkLink();
+  await flush();
+  aboutCalls(page).forEach((call) => call.failTransport());
+  assert.strictEqual(await answer, false);
+  if (press) {
+    await page.press();
+    assert.ok(page.modal(), 'the press is held, and the dialog says so');
+  }
+  return page;
+}
+
+// The round that is out is answered, and a new stream opens: all is as before.
+async function backFrom(page, name) {
+  assert.ok(aboutCalls(page).some((call) => !call.settled), `${name}: a question is out`);
+  aboutCalls(page).filter((call) => !call.settled)[0].respond(200, '{}');
+  await flush();
+  assert.strictEqual(page.window.appEvents.linkLost(), false, name);
+  assert.strictEqual(page.modal(), null, name);
+  assert.strictEqual(page.eventSources.length, 2, `${name}: one new stream`);
+  openStream(page.eventSources[1]);
+  assert.strictEqual(page.window.appEvents.getMetrics().state, 'connected', name);
+  const asked = aboutCalls(page).length;
+  await page.clock.advance(5000);
+  beat(page.eventSources[1]);
+  await page.clock.advance(5000);
+  assert.strictEqual(aboutCalls(page).length, asked, `${name}: nothing more is asked`);
+  assert.strictEqual(page.eventSources.length, 2, name);
+}
+
+for (const [name, again] of Object.entries({
+  'try now': (page) => page.byClass('reconnect-modal-try-now').click(),
+  'the browser is online again': (page) => page.window.dispatchEvent({ type: 'online' }),
+})) {
+  asyncCase(`link: one the page's own question found lost is asked for again at once: ${name}`, async () => {
+    const page = await lostByQuestion();
+    const asked = aboutCalls(page).length;
+    again(page);
+    await flush();
+    assert.strictEqual(aboutCalls(page).length, asked + FANOUT, name);
+    await backFrom(page, name);
+  });
+}
+
+asyncCase('link: one the page\'s own question found lost is asked for again when the dialog says, and later each time', async () => {
+  const page = await lostByQuestion();
+  const waiting = (seconds, attempts) => page.t('journal.window.shared.websocket.modal.status.waiting',
+    [['quantity', attempts], ['seconds', String(seconds)], ['attempts', String(attempts)]]);
+  const said = () => page.byClass('reconnect-modal-status-text').textContent;
+  assert.strictEqual(page.window.appEvents.getMetrics().state, 'disconnected', 'the status says so too');
+  assert.strictEqual(page.eventSources[0].closed, true, 'its connection is free for the next question');
+  assert.strictEqual(said(), waiting(2, 1));
+  const asked = aboutCalls(page).length;
+  await page.clock.advance(1550);
+  assert.strictEqual(aboutCalls(page).length, asked);
+  await page.clock.advance(100);
+  assert.strictEqual(aboutCalls(page).length, asked + FANOUT, 'two seconds after the first');
+  aboutCalls(page).filter((call) => !call.settled).forEach((call) => call.failTransport());
+  await flush();
+  assert.strictEqual(said(), waiting(4, 2));
+  await page.clock.advance(3900);
+  assert.strictEqual(aboutCalls(page).length, asked + FANOUT);
+  await page.clock.advance(200);
+  assert.strictEqual(aboutCalls(page).length, asked + 2 * FANOUT, 'and four after that');
+  await backFrom(page, 'the timer');
+
+  // Nobody has to be waiting for it.
+  const quiet = await lostByQuestion({ press: false });
+  await quiet.clock.advance(2000);
+  await backFrom(quiet, 'nothing pressed');
+});
+
+asyncCase('link: a question that finds it lost joins the tries that are already out, and starts none for a page out of sight', async () => {
+  const page = reconnectModalPage();
+  openStream(page.eventSources[0]);
+  const answer = page.window.appEvents.checkLink();
+  page.eventSources[0].error(false);
+  await flush();
+  assert.strictEqual(probeRounds(page), 2, 'its own, and the stream\'s');
+  aboutCalls(page).forEach((call) => call.failTransport());
+  assert.strictEqual(await answer, false);
+  await flush();
+  await page.clock.advance(2000);
+  assert.strictEqual(probeRounds(page), 3, 'one next round');
+
+  // A try that is due already isn't put off.
+  const due = reconnectModalPage();
+  openStream(due.eventSources[0]);
+  due.eventSources[0].error(false);
+  await flush();
+  aboutCalls(due).forEach((call) => call.respond(500, '{}'));
+  await flush();
+  await due.clock.advance(1500);
+  const late = due.window.appEvents.checkLink();
+  await flush();
+  aboutCalls(due).filter((call) => !call.settled).forEach((call) => call.failTransport());
+  assert.strictEqual(await late, false);
+  assert.strictEqual(probeRounds(due), 2);
+  await due.clock.advance(500);
+  assert.strictEqual(probeRounds(due), 3, 'two seconds after the answer that scheduled it');
+
+  // An older app's proxy refused the page, which loads again. There is nothing
+  // to bring back.
+  const leaving = reconnectModalPage();
+  openStream(leaving.eventSources[0]);
+  const own = leaving.window.appEvents.checkLink();
+  await flush();
+  leaving.eventSources[0].error(false);
+  await flush();
+  aboutCalls(leaving).at(-1).respond(403, '', { 'X-SPL-Loopback-Refused': 'capability' });
+  await flush();
+  aboutCalls(leaving).slice(0, FANOUT).forEach((call) => call.failTransport());
+  assert.strictEqual(await own, false);
+  await leaving.clock.advance(60000);
+  assert.deepStrictEqual([probeRounds(leaving), leaving.eventSources.length], [2, 1]);
+
+  const hidden = reconnectModalPage();
+  openStream(hidden.eventSources[0]);
+  const see = (away) => {
+    hidden.document.hidden = away;
+    hidden.document.visibilityState = away ? 'hidden' : 'visible';
+    hidden.document.dispatchEvent({ type: 'visibilitychange' });
+  };
+  see(true);
+  const away = hidden.window.appEvents.checkLink();
+  await flush();
+  aboutCalls(hidden).forEach((call) => call.failTransport());
+  assert.strictEqual(await away, false);
+  await hidden.clock.advance(60000);
+  assert.strictEqual(probeRounds(hidden), 1);
+  see(false);
+  await flush();
+  assert.strictEqual(probeRounds(hidden), 2, 'it asks as soon as it is seen');
+  await backFrom(hidden, 'seen again');
+});
+
 asyncCase('link: a stream is late once its heartbeat is, or while it isn\'t open', async () => {
   const page = reconnectModalPage();
   const { heartbeatLate } = page.window.appEvents;
