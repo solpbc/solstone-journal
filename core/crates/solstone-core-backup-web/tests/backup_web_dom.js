@@ -627,14 +627,14 @@ function createHarness(options = {}) {
     // As the shell does it. "lock now" is told twice. When the PIN's time runs
     // out the page hears only that a PIN is needed; its own scripts rest anyway.
     async lock() {
-      window.solDashboardLock = { covered: true };
+      window.solDashboardLock = { covered: true, pinNeeded: true };
       fire('sol-dashboard-pin-needed');
       fire('sol-dashboard-lock-engaged', pinRanOut ? shellListeners : windowListeners);
       window.SolWrites.lock();
       await settle();
     },
     async unlock() {
-      window.solDashboardLock.covered = false;
+      window.solDashboardLock.covered = window.solDashboardLock.pinNeeded = false;
       fire('sol-dashboard-unlocked');
       await settle(40);
     },
@@ -4891,6 +4891,48 @@ asyncCase('a first destination saved while another is typed: only the line that 
   assert.ok(h.enableBackup.disabled, 'what is typed has to be saved first');
   assert.strictEqual(h.destinationForm.elements.secret_access_key.value, 'made-up-secret');
 });
+
+// The browser sent the first step twice, and the refusal of the second copy is
+// checked against the status, which a lock can cut in two.
+for (const [name, { from, path, next, make, start, says }] of [
+  ['limits saved on the way to turning media on', {
+    from: () => media(false), path: 'offload/config', next: 'offload/enable',
+    make(url, body, it) { it.saved = { ...it.saved, offload: { ...it.saved.offload, ...body } }; },
+    async start(h) {
+      add(h.offloadForm, 'p', { 'data-offload-config-status': '' });
+      h.root.querySelector('[data-offload-budget-input]').value = '64';
+      return () => h.press('offload-enable');
+    },
+    says: (h) => line('[data-offload-config-status]')(h) === messageOf(h, NOT_SENT) && h.offers('offload-enable'),
+  }],
+  ['a key confirmed on the way to turning on', {
+    from: () => ({ ...on({ recovery_key_confirmed: false }), enabled: false }), path: 'confirm', next: 'enable',
+    make(url, body, it) { it.saved = { ...it.saved, recovery_key_confirmed: true }; },
+    async start(h) { await toConfirm(h); return () => submit(h.confirmForm); },
+    says: (h) => h.panelShown() === 'destination' && !h.enableBackup.disabled,
+  }],
+]) {
+  lockCase(`${name}: after a lock the next step takes a press`, async () => {
+    const journal = backupJournal(from(), make);
+    const h = await openBackup(journal, { respond: (call) => {
+      const answer = journal.respond(call);
+      if (call.url !== `/app/backup/${path}`) return answer;
+      journal.slow = true;
+      return response({ error: 'x', reason_code: 'already_there' }, 409);
+    } });
+    h.offers = (action) => !h.button(action).disabled && !h.button(action).hidden;
+    const press = await start(h);
+    await press();
+    assert.ok(journal.answerRead && journal.sent(path) === 1, 'the status is asked');
+    journal.slow = false;
+    await h.lock();
+    await h.unlock();
+    journal.answerRead();
+    await settle(40);
+    assert.strictEqual(journal.sent(next), 0);
+    assert.ok(says(h) && !busy(h));
+  });
+}
 
 async function runAsyncCases() {
   for (const runCase of asyncCases) await runCase();

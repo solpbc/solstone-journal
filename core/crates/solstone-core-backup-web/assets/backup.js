@@ -2976,6 +2976,7 @@
   }
 
   async function act(action, day, tell) {
+    const still = window.solContinuity.visit();
     if (action === 'destination-edit') openDestinationEdit();
     if (action === 'destination-edit-cancel') closeDestinationEdit('');
     if (action === 'switch-cancel') hideSwitchGate();
@@ -3068,7 +3069,10 @@
         showMessage('[data-offload-config-status]', offloadCopy.invalid_limits || '');
         return;
       }
-      if (limits.bothPositive && !await saveOffloadLimits(tell)) return;
+      if (limits.bothPositive) {
+        if (!await saveOffloadLimits(tell)) return;
+        if (!still()) throw unsaved({ state: 'not_sent' });
+      }
       // This also starts the first check, so it isn't sent again unasked.
       if (await changeOffload('/app/backup/offload/enable', null, {
         kind: 'offload-on', shown: ({ offload }) => offload?.enabled === true, tell,
@@ -3113,6 +3117,7 @@
         const typed = markOf(input.value);
         // Once it has matched, the key has no more use here.
         const matched = () => { if (markOf(input.value) === typed) input.value = ''; };
+        const still = window.solContinuity.visit();
         await once(`confirm ${typed}`, root.querySelector('[data-confirm-submit]'), async function () {
           try {
             // Already confirmed, no read can say that this key matched.
@@ -3126,6 +3131,8 @@
             applyPayload(payload);
             showMessage('[data-confirm-error]', '');
             if (shownPanel() !== from) return;
+            // It matched. Turning on takes a press of its own after a lock.
+            if (!still()) { tell(null); return; }
             if (state.mode === 'operated' || (state.destination && state.destination.credentials_set)) {
               if (state.mode !== 'operated' && !state.enabled) await turnOn(undefined, tell);
               else showPanel('management');

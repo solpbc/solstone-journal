@@ -97,7 +97,7 @@ var importDraft = globalThis.importDraft || {
 // real ones over its small document.
 const SOL_FOCUS = require(path.resolve(crateDir, '../solstone-core-convey-shell/assets/static/focus.js'));
 // The mount's own helpers around a change, as they are in the page.
-const CHANGE_HELPERS = ['importTrash', 'importIsHere', 'importJson', 'importRefused', 'importUnsaved', 'importFailureText',
+const CHANGE_HELPERS = ['pinEntered', 'importTrash', 'importIsHere', 'importJson', 'importRefused', 'importUnsaved', 'importFailureText',
   'importOfItem', 'stagedImport', 'importHasStarted', 'importSameSetting', 'saveImportMeta', 'startSavedImport', 'importStartedLate', 'importStepError',
   'discardStagedImport', 'savedReply', 'savedUpload', 'answerBodyFacet'];
 const UNSETTLED = {
@@ -159,6 +159,8 @@ function makeContext(globals) {
       value.SolFocus ??= SOL_FOCUS;
       value.JournalI18n ??= copy;
       value.SolWrites ??= UNSETTLED;
+      // import_contract_dom.js runs the real one, and its locks.
+      value.solContinuity = { visit: () => () => true, ...value.solContinuity };
       value.readOutcome ??= () => 'failed';
       value.apiJson ??= async (url, options) => {
         const response = await context.fetch(url, options);
