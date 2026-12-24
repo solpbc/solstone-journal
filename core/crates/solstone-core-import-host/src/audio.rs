@@ -503,7 +503,7 @@ pub(crate) fn import_embedded_audio_sync(
 fn import_embedded_audio_with_seams<P, S>(
     request: AudioImportRequest,
     mut probe_fn: P,
-    mut slice_fn: S,
+    slice_fn: S,
 ) -> Result<Option<EmbeddedAudioInstall>, ImportError>
 where
     P: for<'path> FnMut(&'path Path) -> Result<AudioSourceProbe, AudioProbeError>,
@@ -519,230 +519,19 @@ where
     if probe.audio_codec.is_none() {
         return Ok(None);
     }
-    let duration = probe.duration_seconds;
-    if !duration.is_finite() || duration < 0.0 {
-        return Err(ImportError::AudioDurationUnavailable {
-            path: request.source_media.clone(),
-            detail: "duration probe returned a non-finite or negative value".to_owned(),
-        });
-    }
-
-    let count = chunk_count(duration);
-    let source_extension = request
-        .source_media
-        .extension()
-        .and_then(|extension| extension.to_str())
-        .ok_or_else(|| ImportError::AudioInputUnreadable {
-            path: request.source_media.clone(),
-            detail: "source media has no UTF-8 container extension".to_owned(),
-        })?;
-    let extension = chunk_extension(source_extension, probe.audio_codec).ok_or_else(|| {
-        ImportError::AudioInputUnreadable {
-            path: request.source_media.clone(),
-            detail: format!(
-                "its audio track ({:?}) has no audio-only container to copy into",
-                probe.audio_codec
-            ),
-        }
-    })?;
-    let extension = extension.as_str();
-
-    let mut created = Vec::new();
-    let mut files_created = Vec::new();
-    let mut dropped = Vec::new();
-    let mut observing = Vec::new();
-    let mut touched_days = BTreeSet::new();
-    let mut rollback = Vec::new();
-
-    for index in 0..count {
-        let start_offset_seconds = index as f64 * CHUNK_SECONDS;
-        let chunk_duration_seconds = if index + 1 == count {
-            duration - start_offset_seconds
-        } else {
-            CHUNK_SECONDS
-        };
-        if !solstone_core_import::work_continues() {
-            let notes = rollback_prior_segments(rollback, None);
-            return Err(append_rollback_notes(
-                ImportError::AudioSliceRejected {
-                    path: request.source_media.clone(),
-                    chunk_index: index,
-                    start_offset_seconds,
-                    duration_seconds: chunk_duration_seconds,
-                    detail: "import stopped".to_owned(),
-                },
-                &notes,
-            ));
-        }
-        let true_start = match chunk_start(&request, index) {
-            Ok(start) => start,
-            Err(error) => {
-                let notes = rollback_prior_segments(rollback, None);
-                return Err(append_rollback_notes(error, &notes));
-            }
-        };
-        let day = solstone_core_time::day_key(true_start.date());
-        let segment_parent = request
-            .journal_root
-            .join("chronicle")
-            .join(&day)
-            .join(&request.stream);
-        if let Err(error) = fs::create_dir_all(&segment_parent) {
-            let notes = rollback_prior_segments(rollback, None);
-            return Err(append_rollback_notes(
-                ImportError::AudioSegmentDirectory {
-                    path: segment_parent,
-                    message: error.to_string(),
-                },
-                &notes,
-            ));
-        }
-        let key_duration = chunk_duration_seconds.ceil().max(1.0) as u64;
-        let (segment, segment_dir, admitted, reclaimed) =
-            match allocate_segment_directory(&request, &segment_parent, true_start, key_duration) {
-                Ok(allocation) => allocation,
-                Err(error) => {
-                    let notes = rollback_prior_segments(rollback, None);
-                    return Err(append_rollback_notes(error, &notes));
-                }
-            };
-        let output = segment_dir.join(format!("imported_audio.{extension}"));
-
-        match slice_fn(
-            &request.source_media,
-            &output,
-            start_offset_seconds,
-            chunk_duration_seconds,
-        ) {
-            Ok(()) => {
-                #[cfg(unix)]
-                if let Err(error) = crate::audio_custody::publish(
-                    &admitted,
-                    &request.import_id,
-                    output.file_name().expect("allocated audio filename"),
-                ) {
-                    let mut notes = Vec::new();
-                    if let Err(cleanup_error) = remove_failed_audio_segment_with_options(
-                        &segment_dir,
-                        &admitted,
-                        reclaimed,
-                        rollback_lock_options(),
-                    ) {
-                        notes.push(format!(
-                            "cleanup left {}: {cleanup_error}",
-                            segment_dir.display()
-                        ));
-                    }
-                    notes.extend(rollback_prior_segments(rollback, None));
-                    return Err(append_rollback_notes(
-                        ImportError::AudioSegmentDirectory {
-                            path: segment_dir,
-                            message: error,
-                        },
-                        &notes,
-                    ));
-                }
-                let hints = StreamHints {
-                    kind: Some(Kind::Imported(ImportSource::Named("audio".to_owned()))),
-                    host: None,
-                    platform: None,
-                };
-                rollback.push(RollbackSegment::capture(
-                    &segment_dir,
-                    &output,
-                    &admitted,
-                    reclaimed,
-                    &request.import_id,
-                ));
-                created.push(CreatedSegment {
-                    day: day.clone(),
-                    segment: segment.clone(),
-                    stream: request.stream.clone(),
-                    hints,
-                });
-                dropped.extend(unread_tail(
-                    &request.source_media,
-                    &output,
-                    index,
-                    start_offset_seconds,
-                    chunk_duration_seconds,
-                ));
-                files_created.push(output);
-                touched_days.insert(day.clone());
-                observing.push(ObservingSegment {
-                    segment,
-                    day,
-                    files: vec![format!("imported_audio.{extension}")],
-                    meta: ObservingMeta {
-                        import_id: request.import_id.clone(),
-                        stream: request.stream.clone(),
-                        facet: request.facet.clone(),
-                        setting: request.setting.clone(),
-                    },
-                    stream: request.stream.clone(),
-                });
-            }
-            Err(error) if error.is_tolerated() => {
-                if let Err(remove_error) =
-                    remove_failed_audio_segment(&segment_dir, &admitted, reclaimed)
-                {
-                    let notes = rollback_prior_segments(rollback, None);
-                    return Err(append_rollback_notes(
-                        ImportError::AudioSegmentDirectory {
-                            path: segment_dir,
-                            message: remove_error.to_string(),
-                        },
-                        &notes,
-                    ));
-                }
-                dropped.push(DroppedAudioChunk {
-                    index,
-                    start_offset_seconds,
-                    duration_seconds: chunk_duration_seconds,
-                    reason: error.detail(),
-                });
-            }
-            Err(error) => {
-                let mut notes = Vec::new();
-                if let Err(cleanup_error) = remove_failed_audio_segment_with_options(
-                    &segment_dir,
-                    &admitted,
-                    reclaimed,
-                    rollback_lock_options(),
-                ) {
-                    notes.push(format!(
-                        "cleanup left {}: {cleanup_error}",
-                        segment_dir.display()
-                    ));
-                }
-                notes.extend(rollback_prior_segments(rollback, None));
-                return Err(append_rollback_notes(
-                    ImportError::AudioSliceRejected {
-                        path: request.source_media.clone(),
-                        chunk_index: index,
-                        start_offset_seconds,
-                        duration_seconds: chunk_duration_seconds,
-                        detail: error.detail(),
-                    },
-                    &notes,
-                ));
-            }
-        }
-    }
-
-    if created.is_empty() {
-        return Err(ImportError::NoAudioSegmentsCreated {
-            path: request.source_media.clone(),
-        });
-    }
-
-    keep_within_sound(&request.source_media, &mut dropped);
+    let extension = recording_extension(&request.source_media, &probe)?;
+    let cut = cut_recording(&request, probe.duration_seconds, &extension, slice_fn)
+        .map_err(|stopped| append_rollback_notes(stopped.error, &stopped.notes))?;
     Ok(Some(EmbeddedAudioInstall {
-        created,
-        files_created,
-        dropped,
-        touched_days,
-        observing,
+        touched_days: cut
+            .created
+            .iter()
+            .map(|segment| segment.day.clone())
+            .collect(),
+        created: cut.created,
+        files_created: cut.files_created,
+        dropped: cut.dropped,
+        observing: cut.observing,
     }))
 }
 
@@ -763,333 +552,41 @@ where
 {
     let probe = (seams.probe)(&request.source_media)
         .map_err(|error| probe_error(&request.source_media, error))?;
-    let duration = probe.duration_seconds;
-    if !duration.is_finite() || duration < 0.0 {
-        return Err(ImportError::AudioDurationUnavailable {
-            path: request.source_media.clone(),
-            detail: "duration probe returned a non-finite or negative value".to_owned(),
-        });
-    }
-
-    let count = chunk_count(duration);
-    let source_extension = request
-        .source_media
-        .extension()
-        .and_then(|extension| extension.to_str())
-        .ok_or_else(|| ImportError::AudioInputUnreadable {
-            path: request.source_media.clone(),
-            detail: "source media has no UTF-8 container extension".to_owned(),
-        })?;
-    let extension = chunk_extension(source_extension, probe.audio_codec).ok_or_else(|| {
-        ImportError::AudioInputUnreadable {
-            path: request.source_media.clone(),
-            detail: format!(
-                "its audio track ({:?}) has no audio-only container to copy into",
-                probe.audio_codec
-            ),
-        }
-    })?;
-    let extension = extension.as_str();
-    let mut created = Vec::new();
-    let mut created_records = Vec::new();
-    let mut files_created = Vec::new();
-    let mut dropped_chunks = Vec::new();
-    let mut observing = Vec::new();
-    let mut rollback = Vec::new();
-
-    for index in 0..count {
-        let start_offset_seconds = index as f64 * CHUNK_SECONDS;
-        let chunk_duration_seconds = if index + 1 == count {
-            duration - start_offset_seconds
-        } else {
-            CHUNK_SECONDS
-        };
-        if !solstone_core_import::work_continues() {
-            let error = ImportError::AudioSliceRejected {
-                path: request.source_media.clone(),
-                chunk_index: index,
-                start_offset_seconds,
-                duration_seconds: chunk_duration_seconds,
-                detail: "import stopped".to_owned(),
-            };
-            let notes = rollback_prior_segments(rollback, Some(&mut created_records));
-            record_aborted_audio_import(
-                &request,
-                created_records,
-                dropped_chunks,
-                AudioImportAbort {
-                    chunk_index: Some(index),
-                    start_offset_seconds: Some(start_offset_seconds),
-                    duration_seconds: Some(chunk_duration_seconds),
-                    reason: format_abort_reason(&error.to_string(), &notes),
-                },
-            );
+    let extension = recording_extension(&request.source_media, &probe)?;
+    let CutRecording {
+        created,
+        files_created,
+        observing,
+        chunks,
+        dropped: dropped_chunks,
+    } = match cut_recording(
+        &request,
+        probe.duration_seconds,
+        &extension,
+        &mut seams.slice,
+    ) {
+        Ok(cut) => cut,
+        Err(stopped) => {
+            let StoppedCut {
+                error,
+                abort,
+                remaining,
+                dropped,
+                ..
+            } = *stopped;
+            let every_chunk_tried = abort.chunk_index.is_none();
+            match write_aborted_audio_import_record(&request, remaining, dropped, abort) {
+                Err(record_error) if every_chunk_tried => return Err(record_error),
+                // What stopped the import matters more than its record.
+                Err(record_error) => log::warn!(
+                    "audio import {} could not persist abort record or stream marker: {record_error}",
+                    request.import_id
+                ),
+                Ok(()) => {}
+            }
             return Err(error);
         }
-        let true_start = match chunk_start(&request, index) {
-            Ok(start) => start,
-            Err(error) => {
-                let notes = rollback_prior_segments(rollback, Some(&mut created_records));
-                record_aborted_audio_import(
-                    &request,
-                    created_records,
-                    dropped_chunks,
-                    AudioImportAbort {
-                        chunk_index: Some(index),
-                        start_offset_seconds: Some(start_offset_seconds),
-                        duration_seconds: Some(chunk_duration_seconds),
-                        reason: format_abort_reason(&error.to_string(), &notes),
-                    },
-                );
-                return Err(error);
-            }
-        };
-        let day = solstone_core_time::day_key(true_start.date());
-        let segment_parent = request
-            .journal_root
-            .join("chronicle")
-            .join(&day)
-            .join(&request.stream);
-        if let Err(io_error) = fs::create_dir_all(&segment_parent) {
-            let error = ImportError::AudioSegmentDirectory {
-                path: segment_parent,
-                message: io_error.to_string(),
-            };
-            let notes = rollback_prior_segments(rollback, Some(&mut created_records));
-            record_aborted_audio_import(
-                &request,
-                created_records,
-                dropped_chunks,
-                AudioImportAbort {
-                    chunk_index: Some(index),
-                    start_offset_seconds: Some(start_offset_seconds),
-                    duration_seconds: Some(chunk_duration_seconds),
-                    reason: format_abort_reason(&error.to_string(), &notes),
-                },
-            );
-            return Err(error);
-        }
-        let key_duration = chunk_duration_seconds.ceil().max(1.0) as u64;
-        let (segment, segment_dir, admitted, reclaimed) =
-            match allocate_segment_directory(&request, &segment_parent, true_start, key_duration) {
-                Ok(allocation) => allocation,
-                Err(error) => {
-                    let notes = rollback_prior_segments(rollback, Some(&mut created_records));
-                    record_aborted_audio_import(
-                        &request,
-                        created_records,
-                        dropped_chunks,
-                        AudioImportAbort {
-                            chunk_index: Some(index),
-                            start_offset_seconds: Some(start_offset_seconds),
-                            duration_seconds: Some(chunk_duration_seconds),
-                            reason: format_abort_reason(&error.to_string(), &notes),
-                        },
-                    );
-                    return Err(error);
-                }
-            };
-        let output = segment_dir.join(format!("imported_audio.{extension}"));
-
-        match (seams.slice)(
-            &request.source_media,
-            &output,
-            start_offset_seconds,
-            chunk_duration_seconds,
-        ) {
-            Ok(()) => {
-                // The mobile shared worker admits these exact completed slice
-                // bytes, rather than fabricating a device-ingest receipt.
-                // Publish custody before recording this chunk as created so an
-                // abort cleans up both this chunk and all prior chunks.
-                #[cfg(unix)]
-                if let Err(error) = crate::audio_custody::publish(
-                    &admitted,
-                    &request.import_id,
-                    output.file_name().expect("allocated audio filename"),
-                ) {
-                    let mut notes = Vec::new();
-                    match cleanup_current_failed_chunk(&segment_dir, &admitted, reclaimed) {
-                        RollbackDisposition::RolledBack => {}
-                        RollbackDisposition::NotOursOrGone(note) => notes.push(note),
-                        RollbackDisposition::StillOursFailed(note) => {
-                            created_records.push(AudioImportRecordSegment {
-                                key: segment,
-                                day,
-                                stream: request.stream.clone(),
-                                chunk_index: index,
-                                start_offset_seconds,
-                                start_timestamp: true_start
-                                    .strftime("%Y-%m-%dT%H:%M:%S")
-                                    .to_string(),
-                                duration_seconds: chunk_duration_seconds,
-                                file_path: output,
-                                processing: AudioProcessingState::NotRequested,
-                            });
-                            notes.push(note);
-                        }
-                    }
-                    notes.extend(rollback_prior_segments(
-                        rollback,
-                        Some(&mut created_records),
-                    ));
-                    record_aborted_audio_import(
-                        &request,
-                        created_records,
-                        dropped_chunks,
-                        AudioImportAbort {
-                            chunk_index: Some(index),
-                            start_offset_seconds: Some(start_offset_seconds),
-                            duration_seconds: Some(chunk_duration_seconds),
-                            reason: format_abort_reason(&error, &notes),
-                        },
-                    );
-                    return Err(ImportError::AudioSegmentDirectory {
-                        path: segment_dir,
-                        message: error,
-                    });
-                }
-                let hints = StreamHints {
-                    kind: Some(Kind::Imported(ImportSource::Named("audio".to_owned()))),
-                    host: None,
-                    platform: None,
-                };
-                rollback.push(RollbackSegment::capture(
-                    &segment_dir,
-                    &output,
-                    &admitted,
-                    reclaimed,
-                    &request.import_id,
-                ));
-                created.push(CreatedSegment {
-                    day: day.clone(),
-                    segment: segment.clone(),
-                    stream: request.stream.clone(),
-                    hints,
-                });
-                files_created.push(output.clone());
-                dropped_chunks.extend(unread_tail(
-                    &request.source_media,
-                    &output,
-                    index,
-                    start_offset_seconds,
-                    chunk_duration_seconds,
-                ));
-                created_records.push(AudioImportRecordSegment {
-                    key: segment.clone(),
-                    day: day.clone(),
-                    stream: request.stream.clone(),
-                    chunk_index: index,
-                    start_offset_seconds,
-                    start_timestamp: true_start.strftime("%Y-%m-%dT%H:%M:%S").to_string(),
-                    duration_seconds: chunk_duration_seconds,
-                    file_path: output.clone(),
-                    processing: if request.wait_for_processing {
-                        AudioProcessingState::Pending
-                    } else {
-                        AudioProcessingState::NotRequested
-                    },
-                });
-                observing.push(ObservingSegment {
-                    segment,
-                    day: day.clone(),
-                    files: vec![format!("imported_audio.{extension}")],
-                    meta: ObservingMeta {
-                        import_id: request.import_id.clone(),
-                        stream: request.stream.clone(),
-                        facet: request.facet.clone(),
-                        setting: request.setting.clone(),
-                    },
-                    stream: request.stream.clone(),
-                });
-            }
-            Err(error) if error.is_tolerated() => {
-                if let Err(remove_error) =
-                    remove_failed_audio_segment(&segment_dir, &admitted, reclaimed)
-                {
-                    let error = ImportError::AudioSegmentDirectory {
-                        path: segment_dir,
-                        message: remove_error.to_string(),
-                    };
-                    let notes = rollback_prior_segments(rollback, Some(&mut created_records));
-                    record_aborted_audio_import(
-                        &request,
-                        created_records,
-                        dropped_chunks,
-                        AudioImportAbort {
-                            chunk_index: Some(index),
-                            start_offset_seconds: Some(start_offset_seconds),
-                            duration_seconds: Some(chunk_duration_seconds),
-                            reason: format_abort_reason(&error.to_string(), &notes),
-                        },
-                    );
-                    return Err(error);
-                }
-                dropped_chunks.push(DroppedAudioChunk {
-                    index,
-                    start_offset_seconds,
-                    duration_seconds: chunk_duration_seconds,
-                    reason: error.detail(),
-                });
-            }
-            Err(error) => {
-                let mut notes = Vec::new();
-                if let Err(cleanup_error) = remove_failed_audio_segment_with_options(
-                    &segment_dir,
-                    &admitted,
-                    reclaimed,
-                    rollback_lock_options(),
-                ) {
-                    notes.push(format!(
-                        "cleanup left {}: {cleanup_error}",
-                        segment_dir.display()
-                    ));
-                }
-                notes.extend(rollback_prior_segments(
-                    rollback,
-                    Some(&mut created_records),
-                ));
-                let error = ImportError::AudioSliceRejected {
-                    path: request.source_media.clone(),
-                    chunk_index: index,
-                    start_offset_seconds,
-                    duration_seconds: chunk_duration_seconds,
-                    detail: error.detail(),
-                };
-                record_aborted_audio_import(
-                    &request,
-                    created_records,
-                    dropped_chunks,
-                    AudioImportAbort {
-                        chunk_index: Some(index),
-                        start_offset_seconds: Some(start_offset_seconds),
-                        duration_seconds: Some(chunk_duration_seconds),
-                        reason: format_abort_reason(&error.to_string(), &notes),
-                    },
-                );
-                return Err(error);
-            }
-        }
-    }
-
-    if created.is_empty() {
-        let error = ImportError::NoAudioSegmentsCreated {
-            path: request.source_media.clone(),
-        };
-        write_aborted_audio_import_record(
-            &request,
-            created_records,
-            dropped_chunks,
-            AudioImportAbort {
-                chunk_index: None,
-                start_offset_seconds: None,
-                duration_seconds: None,
-                reason: error.to_string(),
-            },
-        )?;
-        return Err(error);
-    }
-    keep_within_sound(&request.source_media, &mut dropped_chunks);
+    };
 
     let mut record = AudioImportRecord {
         schema: AUDIO_RECORD_SCHEMA.to_owned(),
@@ -1097,8 +594,8 @@ where
         day: request.day.clone(),
         stream: request.stream.clone(),
         import_id: request.import_id.clone(),
-        earlier_segments: earlier_segments(&request, &created_records),
-        created_segments: created_records,
+        earlier_segments: earlier_segments(&request, &chunks),
+        created_segments: chunks,
         dropped_chunks: dropped_chunks.clone(),
         abort: None,
         wait: if request.wait_for_processing {
@@ -1160,6 +657,343 @@ where
             dropped_chunks,
         }))
     }
+}
+
+/// The container extension for a recording's chunks, once its length and audio can be cut.
+fn recording_extension(
+    source_media: &Path,
+    probe: &AudioSourceProbe,
+) -> Result<String, ImportError> {
+    if !probe.duration_seconds.is_finite() || probe.duration_seconds < 0.0 {
+        return Err(ImportError::AudioDurationUnavailable {
+            path: source_media.to_path_buf(),
+            detail: "duration probe returned a non-finite or negative value".to_owned(),
+        });
+    }
+    let source_extension = source_media
+        .extension()
+        .and_then(|extension| extension.to_str())
+        .ok_or_else(|| ImportError::AudioInputUnreadable {
+            path: source_media.to_path_buf(),
+            detail: "source media has no UTF-8 container extension".to_owned(),
+        })?;
+    chunk_extension(source_extension, probe.audio_codec).ok_or_else(|| {
+        ImportError::AudioInputUnreadable {
+            path: source_media.to_path_buf(),
+            detail: format!(
+                "its audio track ({:?}) has no audio-only container to copy into",
+                probe.audio_codec
+            ),
+        }
+    })
+}
+
+/// A recording cut into chunks, each its own segment.
+struct CutRecording {
+    created: Vec<CreatedSegment>,
+    files_created: Vec<PathBuf>,
+    observing: Vec<ObservingSegment>,
+    /// Each chunk's true place in the recording, for a record.
+    chunks: Vec<AudioImportRecordSegment>,
+    /// What couldn't be read, where the source has sound.
+    dropped: Vec<DroppedAudioChunk>,
+}
+
+/// A cut that made nothing to keep: it stopped and took its chunks back, or none came through.
+struct StoppedCut {
+    error: ImportError,
+    /// What couldn't be taken back, or was left because it isn't this import's any more.
+    notes: Vec<String>,
+    /// Where and why it stopped, notes included. It names no chunk when every one was tried.
+    abort: AudioImportAbort,
+    /// This import's chunks that are still in the journal.
+    remaining: Vec<AudioImportRecordSegment>,
+    dropped: Vec<DroppedAudioChunk>,
+}
+
+/// One chunk that stops the import, after its own cleanup.
+struct FailedChunk {
+    error: ImportError,
+    /// The abort record's words for it.
+    reason: String,
+    notes: Vec<String>,
+    /// The chunk itself, when its audio couldn't be taken back.
+    remaining: Option<AudioImportRecordSegment>,
+}
+
+impl From<ImportError> for Box<FailedChunk> {
+    fn from(error: ImportError) -> Self {
+        Self::new(FailedChunk {
+            reason: error.to_string(),
+            error,
+            notes: Vec::new(),
+            remaining: None,
+        })
+    }
+}
+
+/// What a cut has done so far.
+#[derive(Default)]
+struct CutProgress {
+    chunks: Vec<AudioImportRecordSegment>,
+    dropped: Vec<DroppedAudioChunk>,
+    rollback: Vec<RollbackSegment>,
+}
+
+/// Cut a recording into five-minute chunks, each its own segment. A chunk that can't be copied
+/// is dropped and the rest go on. Anything else takes back every chunk made so far, so trying
+/// again lands on the same keys.
+fn cut_recording<S>(
+    request: &AudioImportRequest,
+    duration: f64,
+    extension: &str,
+    mut slice: S,
+) -> Result<CutRecording, Box<StoppedCut>>
+where
+    S: FnMut(&Path, &Path, f64, f64) -> Result<(), AudioSliceError>,
+{
+    let count = chunk_count(duration);
+    let mut progress = CutProgress::default();
+    for index in 0..count {
+        let start_offset_seconds = index as f64 * CHUNK_SECONDS;
+        let duration_seconds = if index + 1 == count {
+            duration - start_offset_seconds
+        } else {
+            CHUNK_SECONDS
+        };
+        if let Err(failed) = cut_chunk(
+            request,
+            extension,
+            (index, start_offset_seconds, duration_seconds),
+            &mut slice,
+            &mut progress,
+        ) {
+            let FailedChunk {
+                error,
+                reason,
+                mut notes,
+                remaining: this_chunk,
+            } = *failed;
+            let CutProgress {
+                chunks: mut remaining,
+                dropped,
+                rollback,
+            } = progress;
+            notes.extend(rollback_prior_segments(rollback, &mut remaining));
+            remaining.extend(this_chunk);
+            return Err(Box::new(StoppedCut {
+                abort: AudioImportAbort {
+                    chunk_index: Some(index),
+                    start_offset_seconds: Some(start_offset_seconds),
+                    duration_seconds: Some(duration_seconds),
+                    reason: format_abort_reason(&reason, &notes),
+                },
+                error,
+                notes,
+                remaining,
+                dropped,
+            }));
+        }
+    }
+
+    let CutProgress {
+        chunks,
+        mut dropped,
+        ..
+    } = progress;
+    if chunks.is_empty() {
+        let error = ImportError::NoAudioSegmentsCreated {
+            path: request.source_media.clone(),
+        };
+        return Err(Box::new(StoppedCut {
+            abort: AudioImportAbort {
+                chunk_index: None,
+                start_offset_seconds: None,
+                duration_seconds: None,
+                reason: error.to_string(),
+            },
+            error,
+            notes: Vec::new(),
+            remaining: chunks,
+            dropped,
+        }));
+    }
+    keep_within_sound(&request.source_media, &mut dropped);
+    Ok(CutRecording {
+        created: chunks
+            .iter()
+            .map(|chunk| CreatedSegment {
+                day: chunk.day.clone(),
+                segment: chunk.key.clone(),
+                stream: chunk.stream.clone(),
+                hints: StreamHints {
+                    kind: Some(Kind::Imported(ImportSource::Named("audio".to_owned()))),
+                    host: None,
+                    platform: None,
+                },
+            })
+            .collect(),
+        files_created: chunks.iter().map(|chunk| chunk.file_path.clone()).collect(),
+        observing: chunks
+            .iter()
+            .map(|chunk| ObservingSegment {
+                segment: chunk.key.clone(),
+                day: chunk.day.clone(),
+                files: vec![format!("imported_audio.{extension}")],
+                meta: ObservingMeta {
+                    import_id: request.import_id.clone(),
+                    stream: request.stream.clone(),
+                    facet: request.facet.clone(),
+                    setting: request.setting.clone(),
+                },
+                stream: chunk.stream.clone(),
+            })
+            .collect(),
+        chunks,
+        dropped,
+    })
+}
+
+/// Cut one chunk into a segment of its own and add it to `progress`, or drop it. The segment's
+/// directory handle closes here, so a long recording holds one at a time.
+fn cut_chunk<S>(
+    request: &AudioImportRequest,
+    extension: &str,
+    (index, start_offset_seconds, duration_seconds): (u64, f64, f64),
+    slice: &mut S,
+    progress: &mut CutProgress,
+) -> Result<(), Box<FailedChunk>>
+where
+    S: FnMut(&Path, &Path, f64, f64) -> Result<(), AudioSliceError>,
+{
+    let rejected = |detail: String| ImportError::AudioSliceRejected {
+        path: request.source_media.clone(),
+        chunk_index: index,
+        start_offset_seconds,
+        duration_seconds,
+        detail,
+    };
+    if !solstone_core_import::work_continues() {
+        return Err(rejected("import stopped".to_owned()).into());
+    }
+    let true_start = chunk_start(request, index)?;
+    let day = solstone_core_time::day_key(true_start.date());
+    let segment_parent = request
+        .journal_root
+        .join("chronicle")
+        .join(&day)
+        .join(&request.stream);
+    fs::create_dir_all(&segment_parent).map_err(|error| ImportError::AudioSegmentDirectory {
+        path: segment_parent.clone(),
+        message: error.to_string(),
+    })?;
+    let key_duration = duration_seconds.ceil().max(1.0) as u64;
+    let (key, segment_dir, admitted, reclaimed) =
+        allocate_segment_directory(request, &segment_parent, true_start, key_duration)?;
+    let output = segment_dir.join(format!("imported_audio.{extension}"));
+
+    match slice(
+        &request.source_media,
+        &output,
+        start_offset_seconds,
+        duration_seconds,
+    ) {
+        Ok(()) => {}
+        Err(error) if error.is_tolerated() => {
+            remove_failed_audio_segment(&segment_dir, &admitted, reclaimed).map_err(|error| {
+                ImportError::AudioSegmentDirectory {
+                    path: segment_dir,
+                    message: error.to_string(),
+                }
+            })?;
+            progress.dropped.push(DroppedAudioChunk {
+                index,
+                start_offset_seconds,
+                duration_seconds,
+                reason: error.detail(),
+            });
+            return Ok(());
+        }
+        Err(error) => {
+            let mut failed = Box::<FailedChunk>::from(rejected(error.detail()));
+            if let Err(cleanup_error) = remove_failed_audio_segment_with_options(
+                &segment_dir,
+                &admitted,
+                reclaimed,
+                rollback_lock_options(),
+            ) {
+                failed.notes.push(format!(
+                    "cleanup left {}: {cleanup_error}",
+                    segment_dir.display()
+                ));
+            }
+            return Err(failed);
+        }
+    }
+
+    let chunk = AudioImportRecordSegment {
+        key,
+        day,
+        stream: request.stream.clone(),
+        chunk_index: index,
+        start_offset_seconds,
+        start_timestamp: true_start.strftime("%Y-%m-%dT%H:%M:%S").to_string(),
+        duration_seconds,
+        file_path: output.clone(),
+        processing: if request.wait_for_processing {
+            AudioProcessingState::Pending
+        } else {
+            AudioProcessingState::NotRequested
+        },
+    };
+    // The mobile shared worker admits these exact completed slice
+    // bytes, rather than fabricating a device-ingest receipt.
+    // Publish custody before recording this chunk as created so an
+    // abort cleans up both this chunk and all prior chunks.
+    #[cfg(unix)]
+    if let Err(message) = crate::audio_custody::publish(
+        &admitted,
+        &request.import_id,
+        output.file_name().expect("allocated audio filename"),
+    ) {
+        let (notes, remaining) =
+            match cleanup_current_failed_chunk(&segment_dir, &admitted, reclaimed) {
+                RollbackDisposition::RolledBack => (Vec::new(), None),
+                RollbackDisposition::NotOursOrGone(note) => (vec![note], None),
+                RollbackDisposition::StillOursFailed(note) => (
+                    vec![note],
+                    Some(AudioImportRecordSegment {
+                        processing: AudioProcessingState::NotRequested,
+                        ..chunk
+                    }),
+                ),
+            };
+        return Err(Box::new(FailedChunk {
+            error: ImportError::AudioSegmentDirectory {
+                path: segment_dir,
+                message: message.clone(),
+            },
+            reason: message,
+            notes,
+            remaining,
+        }));
+    }
+    progress.rollback.push(RollbackSegment::capture(
+        &segment_dir,
+        &output,
+        &admitted,
+        reclaimed,
+        &request.import_id,
+    ));
+    progress.dropped.extend(unread_tail(
+        &request.source_media,
+        &output,
+        index,
+        start_offset_seconds,
+        duration_seconds,
+    ));
+    progress.chunks.push(chunk);
+    Ok(())
 }
 
 /// Lightweight, FD-free rollback record for one audio segment created during an
@@ -1375,25 +1209,19 @@ fn rollback_one_segment(entry: &RollbackSegment) -> RollbackDisposition {
 /// (replaced/owner-deleted) or could not be removed.
 fn rollback_prior_segments(
     rollback: Vec<RollbackSegment>,
-    mut created_records: Option<&mut Vec<AudioImportRecordSegment>>,
+    created_records: &mut Vec<AudioImportRecordSegment>,
 ) -> Vec<String> {
     let mut notes = Vec::new();
     for entry in rollback.into_iter().rev() {
         match rollback_one_segment(&entry) {
             RollbackDisposition::RolledBack => {
-                if let Some(records) = created_records.as_deref_mut() {
-                    records.retain(|record| record.file_path != entry.file_path);
-                }
+                created_records.retain(|record| record.file_path != entry.file_path);
             }
             RollbackDisposition::NotOursOrGone(note) => {
-                if let Some(records) = created_records.as_deref_mut() {
-                    records.retain(|record| record.file_path != entry.file_path);
-                }
+                created_records.retain(|record| record.file_path != entry.file_path);
                 notes.push(note);
             }
-            RollbackDisposition::StillOursFailed(note) => {
-                notes.push(note);
-            }
+            RollbackDisposition::StillOursFailed(note) => notes.push(note),
         }
     }
     notes
@@ -1426,22 +1254,6 @@ fn append_rollback_notes(mut error: ImportError, notes: &[String]) -> ImportErro
         }
     }
     error
-}
-
-fn record_aborted_audio_import(
-    request: &AudioImportRequest,
-    created_segments: Vec<AudioImportRecordSegment>,
-    dropped_chunks: Vec<DroppedAudioChunk>,
-    abort: AudioImportAbort,
-) {
-    if let Err(record_error) =
-        write_aborted_audio_import_record(request, created_segments, dropped_chunks, abort)
-    {
-        log::warn!(
-            "audio import {} could not persist abort record or stream marker: {record_error}",
-            request.import_id
-        );
-    }
 }
 
 /// The segments this import's record already names and this run didn't make.
@@ -2930,6 +2742,248 @@ mod publication_tests {
                 "{name}: {parts:?}"
             );
         }
+    }
+
+    fn recording(root: &Path, start: &str) -> AudioImportRequest {
+        AudioImportRequest {
+            source_instant: None,
+            source_media: root.join("source.m4a"),
+            journal_root: root.join("journal"),
+            day: "20260811".to_owned(),
+            base_timestamp: DateTime::strptime("%Y-%m-%dT%H:%M:%S", start).unwrap(),
+            import_id: "20260811_120000".to_owned(),
+            stream: "import.audio".to_owned(),
+            facet: None,
+            setting: None,
+            wait_for_processing: false,
+            stall_timeout: Duration::from_secs(600),
+            stall_audio_factor: 0.0,
+            poll_interval: Duration::from_secs(1),
+        }
+    }
+
+    fn sound(
+        duration_seconds: f64,
+        audio_codec: Option<ffmpeg::codec::Id>,
+    ) -> impl FnMut(&Path) -> Result<AudioSourceProbe, AudioProbeError> {
+        move |_: &Path| {
+            Ok(AudioSourceProbe {
+                duration_seconds,
+                audio_codec,
+            })
+        }
+    }
+
+    /// Import a file by itself, not inside a larger import, and read back its record.
+    async fn on_its_own(
+        request: &AudioImportRequest,
+        probe: impl FnMut(&Path) -> Result<AudioSourceProbe, AudioProbeError>,
+        slice: impl FnMut(&Path, &Path, f64, f64) -> Result<(), AudioSliceError>,
+    ) -> (
+        Result<AudioImportOutcome, ImportError>,
+        Option<AudioImportRecord>,
+    ) {
+        let seams = AudioImportSeams {
+            probe,
+            slice,
+            emit_observing: |_: &ObservingSegment| {},
+            wait: native_processing_wait,
+        };
+        let outcome = import_audio_with_seams(request.clone(), seams).await;
+        let record = read_audio_import_record(&request.journal_root, &request.import_id);
+        (outcome, record.ok().flatten())
+    }
+
+    const AAC: Option<ffmpeg::codec::Id> = Some(ffmpeg::codec::Id::AAC);
+
+    fn unreadable_part() -> AudioSliceError {
+        AudioSliceError::Remux {
+            error: ffmpeg::Error::InvalidData,
+        }
+    }
+
+    /// Fifteen minutes from 23:55, with the part from midnight unreadable.
+    #[tokio::test]
+    async fn a_chunk_keeps_its_own_day_and_place_past_midnight_and_a_missing_part() {
+        let slice = |_: &Path, output: &Path, start: f64, _: f64| {
+            if start == 300.0 {
+                return Err(unreadable_part());
+            }
+            fs::write(output, b"audio").unwrap();
+            Ok(())
+        };
+        let made = [("20260811", "235500_300"), ("20260812", "000500_300")];
+
+        let temp = tempfile::tempdir().unwrap();
+        let request = recording(temp.path(), "2026-08-11T23:55:00");
+        let install = import_embedded_audio_with_seams(request, sound(900.0, AAC), slice)
+            .unwrap()
+            .unwrap();
+        let created: Vec<_> = install
+            .created
+            .iter()
+            .map(|part| (part.day.as_str(), part.segment.as_str()))
+            .collect();
+        assert_eq!(created, made);
+        assert!(install.touched_days.iter().eq(["20260811", "20260812"]));
+
+        let temp = tempfile::tempdir().unwrap();
+        let request = recording(temp.path(), "2026-08-11T23:55:00");
+        let (outcome, record) = on_its_own(&request, sound(900.0, AAC), slice).await;
+        assert!(matches!(outcome, Ok(AudioImportOutcome::Partial(_))));
+        let places: Vec<_> = record
+            .as_ref()
+            .unwrap()
+            .created_segments
+            .iter()
+            .map(|part| {
+                (
+                    (part.day.as_str(), part.key.as_str()),
+                    part.chunk_index,
+                    part.start_offset_seconds,
+                    part.start_timestamp.as_str(),
+                )
+            })
+            .collect();
+        assert_eq!(
+            places,
+            [
+                (made[0], 0, 0.0, "2026-08-11T23:55:00"),
+                (made[1], 2, 600.0, "2026-08-12T00:05:00"),
+            ]
+        );
+    }
+
+    /// Deleting the import takes only what its record names, so a chunk whose receipt failed and
+    /// that can't be removed is named beside the one before it.
+    #[cfg(all(unix, feature = "full-tests"))]
+    #[tokio::test]
+    async fn a_failed_receipt_names_every_chunk_that_stays_behind() {
+        let held = std::cell::RefCell::new(Vec::new());
+        let slice = |_: &Path, output: &Path, start: f64, _: f64| {
+            fs::write(output, b"audio").unwrap();
+            if start == 300.0 {
+                let segment = output.parent().unwrap();
+                fs::write(segment.join("imported-audio-custody.json"), b"{}").unwrap();
+                for held_segment in [&segment.with_file_name("120000_300"), segment] {
+                    held.borrow_mut().push(
+                        solstone_core_segment::output_attempt::SegmentMutation::acquire(
+                            held_segment,
+                            solstone_core_journal_io::LockOptions::default(),
+                        )
+                        .unwrap(),
+                    );
+                }
+            }
+            Ok(())
+        };
+
+        let temp = tempfile::tempdir().unwrap();
+        let request = recording(temp.path(), "2026-08-11T12:00:00");
+        let stopped = import_embedded_audio_with_seams(request, sound(600.0, AAC), slice);
+        let Err(ImportError::AudioSegmentDirectory { message, .. }) = stopped else {
+            panic!("{stopped:?}");
+        };
+        for left in ["120000_300", "120500_300"] {
+            assert!(message.contains(left), "{message}");
+        }
+
+        let temp = tempfile::tempdir().unwrap();
+        let mut request = recording(temp.path(), "2026-08-11T12:00:00");
+        request.wait_for_processing = true;
+        let (outcome, record) = on_its_own(&request, sound(600.0, AAC), slice).await;
+        assert!(matches!(
+            outcome,
+            Err(ImportError::AudioSegmentDirectory { .. })
+        ));
+        let left: Vec<_> = record
+            .as_ref()
+            .unwrap()
+            .created_segments
+            .iter()
+            .map(|part| (part.key.as_str(), &part.processing))
+            .collect();
+        assert_eq!(
+            left,
+            [
+                ("120000_300", &AudioProcessingState::Pending),
+                ("120500_300", &AudioProcessingState::NotRequested),
+            ]
+        );
+        let things = solstone_core_import::import_trash::import_things(
+            &request.journal_root,
+            &request.import_id,
+        )
+        .unwrap();
+        assert_eq!(things.segments.len(), 2, "{:?}", things.segments);
+    }
+
+    /// The clip's sound starts after its picture. A record of a failed import keeps the whole
+    /// range it tried, and losing that record is the error when there is nothing else to report.
+    #[tokio::test]
+    async fn a_recording_with_no_readable_part_fails_and_its_record_keeps_the_range() {
+        let source = Path::new(env!("CARGO_MANIFEST_DIR"))
+            .join("../../fixtures/missing_audio/late-sound.mov");
+        let slice = |_: &Path, _: &Path, _: f64, _: f64| Err(unreadable_part());
+        let clip = |root: &Path| AudioImportRequest {
+            source_media: source.clone(),
+            ..recording(root, "2026-08-11T12:00:00")
+        };
+
+        let temp = tempfile::tempdir().unwrap();
+        let stopped = import_embedded_audio_with_seams(clip(temp.path()), sound(15.0, AAC), slice);
+        assert!(matches!(
+            stopped,
+            Err(ImportError::NoAudioSegmentsCreated { .. })
+        ));
+
+        let temp = tempfile::tempdir().unwrap();
+        let (outcome, record) = on_its_own(&clip(temp.path()), sound(15.0, AAC), slice).await;
+        assert!(matches!(
+            outcome,
+            Err(ImportError::NoAudioSegmentsCreated { .. })
+        ));
+        let record = record.unwrap();
+        assert_eq!(record.abort.unwrap().chunk_index, None);
+        let [part] = &record.dropped_chunks[..] else {
+            panic!("{:?}", record.dropped_chunks);
+        };
+        assert_eq!(
+            (part.start_offset_seconds, part.duration_seconds),
+            (0.0, 15.0)
+        );
+
+        let temp = tempfile::tempdir().unwrap();
+        let request = clip(temp.path());
+        fs::create_dir_all(&request.journal_root).unwrap();
+        fs::write(request.journal_root.join("imports"), b"not a folder").unwrap();
+        let (outcome, _) = on_its_own(&request, sound(15.0, AAC), slice).await;
+        assert!(matches!(outcome, Err(ImportError::PathResolution { .. })));
+    }
+
+    /// A clip with no sound is nothing to a larger import, whatever its length says, and a
+    /// failure for a file brought in by itself.
+    #[tokio::test]
+    async fn a_recording_with_no_track_is_skipped_inside_an_import_and_fails_on_its_own() {
+        let slice = |_: &Path, _: &Path, _: f64, _: f64| Err(AudioSliceError::NoAudioStream);
+
+        let temp = tempfile::tempdir().unwrap();
+        let request = recording(temp.path(), "2026-08-11T12:00:00");
+        let skipped = import_embedded_audio_with_seams(request, sound(f64::NAN, None), slice);
+        assert!(matches!(skipped, Ok(None)), "{skipped:?}");
+        assert!(!temp.path().join("journal").exists());
+
+        let request = recording(temp.path(), "2026-08-11T12:00:00");
+        let (outcome, record) = on_its_own(&request, sound(600.0, None), slice).await;
+        assert!(matches!(
+            outcome,
+            Err(ImportError::AudioSliceRejected { chunk_index: 0, .. })
+        ));
+        let record = record.unwrap();
+        assert_eq!(record.abort.unwrap().chunk_index, Some(0));
+        assert!(record.created_segments.is_empty());
+        let segment = "journal/chronicle/20260811/import.audio/120000_300";
+        assert!(!temp.path().join(segment).exists());
     }
 
     #[test]
