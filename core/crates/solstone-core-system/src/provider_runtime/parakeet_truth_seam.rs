@@ -196,7 +196,7 @@ impl TruthObservationSeam for ParakeetTruthSeam {
                 helper_bin_dir.as_deref(),
                 &crate::memory_admission::available_physical_bytes,
             );
-            shared.record_truth_result(&fence, outcome);
+            shared.results().record_truth(&fence, outcome);
         });
     }
 }
@@ -1468,7 +1468,7 @@ mod tests {
         // result so this test does not depend on real host state.
         let first_fence = fence_of(0);
         seam.dispatch_truth(&state, &first_fence);
-        let first = shared.wait_for_truth_result(&first_fence);
+        let first = shared.results().wait_for_truth(&first_fence);
         assert_eq!(first.phase, RuntimePhase::NotDesired);
         assert_eq!(
             first.reason_code.as_ref().map(ReasonCode::as_str),
@@ -1477,7 +1477,7 @@ mod tests {
 
         let second_fence = fence_of(1);
         seam.dispatch_truth(&state, &second_fence);
-        let second = shared.wait_for_truth_result(&second_fence);
+        let second = shared.results().wait_for_truth(&second_fence);
         assert_eq!(second.phase, RuntimePhase::NotDesired);
         assert_eq!(
             second.reason_code.as_ref().map(ReasonCode::as_str),
@@ -1487,8 +1487,7 @@ mod tests {
         // Each cycle's result was recorded and retrieved independently under
         // its own fence -- proving the seam and its shared result channel
         // support re-firing, not a single one-shot dispatch.
-        assert!(shared.take_truth_result(&first_fence).is_none());
-        assert!(shared.take_truth_result(&second_fence).is_none());
+        assert!(shared.results().is_empty());
     }
 
     #[test]
@@ -1793,7 +1792,7 @@ mod composition_tests {
             attempt: 1,
         };
         seam.dispatch_truth(&state, &fence1);
-        let obs1 = shared.wait_for_truth_result(&fence1);
+        let obs1 = shared.results().wait_for_truth(&fence1);
         assert_eq!(called.load(Ordering::SeqCst), 1);
         assert_eq!(obs1.phase, RuntimePhase::ArtifactNotReady);
         assert_eq!(
@@ -1815,7 +1814,7 @@ mod composition_tests {
             attempt: 2,
         };
         seam.dispatch_truth(&state, &fence2);
-        let obs2 = shared.wait_for_truth_result(&fence2);
+        let obs2 = shared.results().wait_for_truth(&fence2);
         assert_eq!(obs2.phase, RuntimePhase::ArtifactNotReady);
         assert_eq!(
             obs2.reason_code.as_ref().map(ReasonCode::as_str),
@@ -1870,7 +1869,7 @@ mod composition_tests {
             attempt: 1,
         };
         seam.dispatch_truth(&state, &fence1);
-        let obs1 = shared.wait_for_truth_result(&fence1);
+        let obs1 = shared.results().wait_for_truth(&fence1);
         assert_eq!(obs1.phase, RuntimePhase::ArtifactNotReady);
         assert_eq!(
             obs1.reason_code.as_ref().map(ReasonCode::as_str),
@@ -1896,7 +1895,7 @@ mod composition_tests {
             attempt: 2,
         };
         seam.dispatch_truth(&state, &fence2);
-        let obs2 = shared.wait_for_truth_result(&fence2);
+        let obs2 = shared.results().wait_for_truth(&fence2);
         assert_eq!(obs2.phase, RuntimePhase::Starting);
         assert_eq!(
             obs2.reason_code.as_ref().map(ReasonCode::as_str),
@@ -1969,7 +1968,7 @@ mod composition_tests {
             attempt: 1,
         };
         seam.dispatch_truth(&state, &fence);
-        let obs = shared.wait_for_truth_result(&fence);
+        let obs = shared.results().wait_for_truth(&fence);
 
         assert_eq!(obs.phase, RuntimePhase::Starting);
         assert_eq!(
@@ -2035,7 +2034,7 @@ mod composition_tests {
             attempt: 1,
         };
         seam1.dispatch_truth(&state, &fence1);
-        let obs1 = shared1.wait_for_truth_result(&fence1);
+        let obs1 = shared1.results().wait_for_truth(&fence1);
         assert_eq!(obs1.phase, RuntimePhase::ArtifactNotReady);
         assert_eq!(
             obs1.reason_code.as_ref().map(ReasonCode::as_str),
@@ -2107,7 +2106,7 @@ mod composition_tests {
             attempt: 1,
         };
         seam2.dispatch_truth(&state, &fence2);
-        let obs2 = shared2.wait_for_truth_result(&fence2);
+        let obs2 = shared2.results().wait_for_truth(&fence2);
         assert_eq!(obs2.phase, RuntimePhase::ArtifactNotReady);
         assert_eq!(
             obs2.reason_code.as_ref().map(ReasonCode::as_str),
@@ -2161,7 +2160,7 @@ mod composition_tests {
             attempt: 1,
         };
         seam1.dispatch_truth(&state, &fence1);
-        let obs1 = shared1.wait_for_truth_result(&fence1);
+        let obs1 = shared1.results().wait_for_truth(&fence1);
         assert_eq!(
             obs1.detail
                 .as_ref()
@@ -2208,7 +2207,7 @@ mod composition_tests {
             attempt: 1,
         };
         seam2.dispatch_truth(&state, &fence2);
-        let obs2 = shared2.wait_for_truth_result(&fence2);
+        let obs2 = shared2.results().wait_for_truth(&fence2);
         assert_eq!(
             obs2.detail
                 .as_ref()
@@ -2822,7 +2821,7 @@ mod composition_tests {
         };
         let local_state = ProviderRuntimeState::new(ProviderName::Local);
         local_seam.dispatch_truth(&local_state, &fence);
-        let local_obs = local_shared.wait_for_truth_result(&fence);
+        let local_obs = local_shared.results().wait_for_truth(&fence);
         assert_eq!(local_obs.phase, RuntimePhase::NotDesired);
         assert_eq!(
             local_obs.reason_code.as_ref().map(ReasonCode::as_str),
@@ -2911,7 +2910,7 @@ mod composition_tests {
         };
         let local_state = ProviderRuntimeState::new(ProviderName::Local);
         local_seam.dispatch_truth(&local_state, &fence);
-        let local_obs = local_shared.wait_for_truth_result(&fence);
+        let local_obs = local_shared.results().wait_for_truth(&fence);
         assert_ne!(
             local_obs.reason_code.as_ref().map(ReasonCode::as_str),
             Some("launch-requested")

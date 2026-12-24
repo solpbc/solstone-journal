@@ -154,7 +154,7 @@ fn installed_vulkan(journal: &Path, model_marker: &str) -> LocalLaunchConfig {
         &ProviderRuntimeState::new(ProviderName::Local),
         &truth_fence,
     );
-    let observed = shared.wait_for_truth_result(&truth_fence);
+    let observed = shared.results().wait_for_truth(&truth_fence);
     assert_eq!(observed.phase, RuntimePhase::Starting);
     shared
         .launch_request_for(&observed.desired_fingerprint)
@@ -177,14 +177,14 @@ fn wait_launch(
     shared: &LocalRuntimeShared,
     fence: &ProviderFence,
 ) -> solstone_core_system::provider_runtime::ProviderLaunchOutcome {
-    shared.wait_for_launch_result(fence)
+    shared.results().wait_for_launch(fence)
 }
 
 fn wait_stop(
     shared: &LocalRuntimeShared,
     fence: &ProviderFence,
 ) -> solstone_core_system::provider_runtime::ProviderStopCleanupOutcome {
-    shared.wait_for_stop_cleanup_result(fence)
+    shared.results().wait_for_stop_cleanup(fence)
 }
 
 #[cfg(target_os = "linux")]

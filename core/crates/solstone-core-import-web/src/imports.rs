@@ -2498,10 +2498,8 @@ mod tests {
         );
     }
 
-    /// What the imports view shows, searches and explains. Turning the hold off
-    /// brings its name back here.
     #[tokio::test]
-    async fn nothing_offered_names_a_held_source() {
+    async fn every_list_offers_the_social_exports() {
         use crate::corpus::tests::json_request;
 
         let dir = crate::test_support::populated_root();
@@ -2510,19 +2508,15 @@ mod tests {
         let computer = super::catalog_importers("en-US", false);
 
         for rows in [listed["items"].as_array().unwrap(), &phone, &computer] {
-            let shown = json!(rows).to_string().to_lowercase();
-            assert!(!shown.contains("linkedin"));
             // The two lists call a source's name by different keys.
-            let facebook = rows
-                .iter()
-                .find(|row| row["name"] == "facebook" || row["slug"] == "facebook")
-                .expect("facebook is offered");
-            assert!(facebook.to_string().contains("chats"), "{facebook}");
+            for (name, holds) in [("facebook", "chats"), ("linkedin", "messages")] {
+                let source = rows
+                    .iter()
+                    .find(|row| row["name"] == name || row["slug"] == name)
+                    .unwrap_or_else(|| panic!("{name} is offered"));
+                assert!(source.to_string().contains(holds), "{source}");
+            }
         }
-
-        // An import already stored keeps its name and icon.
-        assert!(super::source("linkedin").is_some());
-        assert!(super::source_icon("linkedin").is_some());
     }
 
     #[tokio::test]

@@ -117,7 +117,7 @@ fn observe_with(
     let state = ProviderRuntimeState::new(ProviderName::Local);
     let fence = fence(attempt);
     seam.dispatch_truth(&state, &fence);
-    let observation = shared.wait_for_truth_result(&fence);
+    let observation = shared.results().wait_for_truth(&fence);
     (observation, shared, state)
 }
 
@@ -376,7 +376,7 @@ fn follow_launches(root: &Path, platform: LocalHost, observations: u32) -> Vec<P
     for attempt in 1..=observations {
         let fence = fence(attempt);
         seam.dispatch_truth(&state, &fence);
-        let observation = shared.wait_for_truth_result(&fence);
+        let observation = shared.results().wait_for_truth(&fence);
         assert_eq!(observation.phase, RuntimePhase::ArtifactNotReady);
     }
     launched.lock().unwrap().clone()
@@ -448,7 +448,7 @@ fn follow_launches_any_phase(root: &Path) -> Vec<PathBuf> {
     let state = ProviderRuntimeState::new(ProviderName::Local);
     let fence = fence(1);
     seam.dispatch_truth(&state, &fence);
-    let _ = shared.wait_for_truth_result(&fence);
+    let _ = shared.results().wait_for_truth(&fence);
     launched.lock().unwrap().clone()
 }
 
@@ -600,7 +600,7 @@ fn windows_follow_launches_once_when_the_model_pin_moves() {
         for attempt in 1..=2 {
             let fence = fence(attempt);
             seam.dispatch_truth(&state, &fence);
-            let obs = shared.wait_for_truth_result(&fence);
+            let obs = shared.results().wait_for_truth(&fence);
             assert_eq!(obs.phase, RuntimePhase::ArtifactNotReady);
             assert_eq!(
                 obs.reason_code.as_ref().map(ReasonCode::as_str),
@@ -655,7 +655,7 @@ fn windows_follow_launches_once_for_an_abandoned_install() {
     let state = ProviderRuntimeState::new(ProviderName::Local);
     let fence = fence(1);
     seam.dispatch_truth(&state, &fence);
-    let obs = shared.wait_for_truth_result(&fence);
+    let obs = shared.results().wait_for_truth(&fence);
     assert_eq!(obs.phase, RuntimePhase::ArtifactNotReady);
     // Nothing holds the lease, so the abandoned record is not reported as an
     // install in progress; the follow starts the one that will be.
@@ -705,7 +705,7 @@ fn windows_follow_does_not_launch() {
         let state = ProviderRuntimeState::new(ProviderName::Local);
         let fence = fence(1);
         seam.dispatch_truth(&state, &fence);
-        let _ = shared.wait_for_truth_result(&fence);
+        let _ = shared.results().wait_for_truth(&fence);
 
         let launches = launched.lock().unwrap().clone();
         assert!(

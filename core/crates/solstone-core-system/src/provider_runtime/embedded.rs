@@ -1109,14 +1109,20 @@ mod tests {
             &mut lifecycle,
             &mut store,
         );
-        let work = state.stop_cleanup.as_mut().unwrap();
         let deadline = Instant::now() + Duration::from_secs(2);
-        while work.result.is_none() && Instant::now() < deadline {
-            work.result = shared.take_stop_cleanup_result(&work.fence);
+        while state.stop_cleanup.as_ref().unwrap().result.is_none() && Instant::now() < deadline {
+            shared.results().collect_into(&mut state);
             std::thread::sleep(Duration::from_millis(1));
         }
         assert_eq!(
-            work.result.as_ref().unwrap().status,
+            state
+                .stop_cleanup
+                .as_ref()
+                .unwrap()
+                .result
+                .as_ref()
+                .unwrap()
+                .status,
             StopCleanupStatus::Stopped
         );
         reconcile(

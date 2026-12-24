@@ -57,22 +57,22 @@ fn pump(
     if let Some(f) = s.truth.as_mut()
         && f.result.is_none()
     {
-        f.result = Some(sh.wait_for_truth_result(&f.fence));
+        f.result = Some(sh.results().wait_for_truth(&f.fence));
     }
     if let Some(f) = s.start.as_mut()
         && f.result.is_none()
     {
-        f.result = Some(sh.wait_for_launch_result(&f.fence));
+        f.result = Some(sh.results().wait_for_launch(&f.fence));
     }
     if let Some(f) = s.stop_cleanup.as_mut()
         && f.result.is_none()
     {
-        f.result = Some(sh.wait_for_stop_cleanup_result(&f.fence));
+        f.result = Some(sh.results().wait_for_stop_cleanup(&f.fence));
     }
     if let Some(f) = s.probe.as_mut()
         && f.result.is_none()
     {
-        f.result = Some(sh.wait_for_probe_result(&f.fence));
+        f.result = Some(sh.results().wait_for_probe(&f.fence));
     }
     c.reconcile(n, s, p, x);
 }
@@ -133,7 +133,7 @@ fn ac18_real_coordinator_seams_and_store() {
         c.reconcile(n, &mut s, &mut ps, &mut x);
     }
     let f = s.truth.as_ref().unwrap().fence.clone();
-    s.truth.as_mut().unwrap().result = Some(shared.wait_for_truth_result(&f));
+    s.truth.as_mut().unwrap().result = Some(shared.results().wait_for_truth(&f));
     let fp = s
         .truth
         .as_ref()

@@ -83,17 +83,17 @@ fn pump(
     if let Some(in_flight) = state.start.as_mut()
         && in_flight.result.is_none()
     {
-        in_flight.result = Some(shared.wait_for_launch_result(&in_flight.fence));
+        in_flight.result = Some(shared.results().wait_for_launch(&in_flight.fence));
     }
     if let Some(in_flight) = state.stop_cleanup.as_mut()
         && in_flight.result.is_none()
     {
-        in_flight.result = Some(shared.wait_for_stop_cleanup_result(&in_flight.fence));
+        in_flight.result = Some(shared.results().wait_for_stop_cleanup(&in_flight.fence));
     }
     if let Some(in_flight) = state.probe.as_mut()
         && in_flight.result.is_none()
     {
-        in_flight.result = Some(shared.wait_for_probe_result(&in_flight.fence));
+        in_flight.result = Some(shared.results().wait_for_probe(&in_flight.fence));
     }
     coordinator.reconcile(now, state, processes, context);
 }
@@ -124,6 +124,31 @@ fn parakeet_launches_through_the_real_lifecycle_seam_and_reaches_ready() {
     );
     assert!(String::from_utf8_lossy(&output.stdout).contains("PARAKEET_E2E_WINDOWS_PROOF=pass"));
     let _ = std::fs::remove_dir_all(journal);
+}
+
+#[cfg(windows)]
+#[test]
+fn a_start_reports_exit_ignores_another_process_and_keeps_a_slow_helper_for_stop() {
+    let root = tempfile::tempdir().expect("start proof directory");
+    let package = root.path().join("package");
+    let bin = package.join("bin");
+    std::fs::create_dir_all(&bin).expect("fixture package bin");
+    for name in ["start-driver.exe", "solstone-core-parakeet-serve.exe"] {
+        std::fs::copy(crate::fixture_binary::path(), bin.join(name))
+            .expect("copy fixture into package bin");
+    }
+    let output = std::process::Command::new(bin.join("start-driver.exe"))
+        .arg("parakeet-start-driver")
+        .arg(root.path().join("journal"))
+        .arg(&package)
+        .output()
+        .expect("run windows parakeet start driver");
+    assert!(
+        output.status.success(),
+        "windows parakeet start driver failed: {}",
+        String::from_utf8_lossy(&output.stderr)
+    );
+    assert!(String::from_utf8_lossy(&output.stdout).contains("PARAKEET_START_WINDOWS_PROOF=pass"));
 }
 
 #[cfg(target_os = "linux")]

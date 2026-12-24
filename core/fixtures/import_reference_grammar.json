@@ -166,6 +166,14 @@
       "description": "bring in your posts, comments, events and Messenger chats from a Facebook export"
     },
     {
+      "name": "linkedin",
+      "display_name": "LinkedIn",
+      "file_patterns": [
+        "*.zip"
+      ],
+      "description": "bring in your posts, comments, connections, events and messages from a LinkedIn export"
+    },
+    {
       "name": "mem",
       "display_name": "Mem",
       "file_patterns": [

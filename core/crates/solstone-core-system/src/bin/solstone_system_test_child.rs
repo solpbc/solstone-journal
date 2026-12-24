@@ -47,6 +47,8 @@ fn main() {
         #[cfg(windows)]
         "parakeet-e2e-driver" => parakeet_queue::run_e2e(args),
         #[cfg(windows)]
+        "parakeet-start-driver" => parakeet_queue::run_start_outcomes(args),
+        #[cfg(windows)]
         "journal" if args.next().as_deref() == Some("think") => parakeet_queue::probe(args),
         // "-m" is llama-server's model flag; "--model" is legacy parakeet-server's.
         "-m" | "--model" => launch_stub(args),

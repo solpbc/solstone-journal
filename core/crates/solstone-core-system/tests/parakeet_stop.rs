@@ -8,11 +8,14 @@ use std::path::PathBuf;
 use std::sync::Arc;
 use std::time::Duration;
 
+use solstone_core_system::process::{
+    ExecutionState, InspectResult, ProcessInstanceSource, SystemProcessInstanceSource,
+};
 use solstone_core_system::provider_runtime::{
     LaunchOutcomeStatus, LifecycleSeam, ManagedProcess, PARAKEET_SERVER_PROCESS_NAME,
     ParakeetLaunchConfig, ParakeetLifecycleSeam, ParakeetPlacement, ParakeetRuntimeShared,
     ProviderFence, ProviderName, ProviderRuntimeState, ProviderStopCleanupRequest, ReasonCode,
-    RuntimeClock, RuntimePhase, StopCleanupStatus, SystemRuntimeClock,
+    RuntimeClock, RuntimePhase, StopCleanupStatus, SystemRuntimeClock, probe_parakeet_cpp_server,
 };
 
 fn fence(attempt: u32) -> ProviderFence {
@@ -73,7 +76,39 @@ fn start(
     state.desired_fingerprint = Some("desired".to_owned());
     shared.record_launch_request(state.desired_fingerprint.clone(), launch(model_path));
     lifecycle.dispatch_start(&state, start_fence);
-    shared.wait_for_launch_result(start_fence)
+    shared.results().wait_for_launch(start_fence)
+}
+
+#[cfg(target_os = "linux")]
+fn is_running(pid: u32) -> bool {
+    matches!(
+        SystemProcessInstanceSource.inspect(pid),
+        InspectResult::Present {
+            execution: ExecutionState::Running,
+            ..
+        }
+    )
+}
+
+#[cfg(target_os = "linux")]
+fn assert_ended(pid: u32) {
+    assert_eq!(
+        SystemProcessInstanceSource.inspect(pid),
+        InspectResult::Absent,
+        "stop ended the helper"
+    );
+}
+
+/// Ends the process when the test does, however it ends.
+#[cfg(target_os = "linux")]
+struct Helper(std::process::Child);
+
+#[cfg(target_os = "linux")]
+impl Drop for Helper {
+    fn drop(&mut self) {
+        let _ = self.0.kill();
+        let _ = self.0.wait();
+    }
 }
 
 fn stop_state(managed: ManagedProcess) -> ProviderRuntimeState {
@@ -106,12 +141,12 @@ fn stopping_the_same_managed_process_twice_is_idempotent() {
 
     let first_fence = fence(2);
     lifecycle.dispatch_stop(&stop_state(managed.clone()), &first_fence);
-    let first = shared.wait_for_stop_cleanup_result(&first_fence);
+    let first = shared.results().wait_for_stop_cleanup(&first_fence);
     assert_eq!(first.status, StopCleanupStatus::Stopped);
 
     let second_fence = fence(3);
     lifecycle.dispatch_stop(&stop_state(managed), &second_fence);
-    let second = shared.wait_for_stop_cleanup_result(&second_fence);
+    let second = shared.results().wait_for_stop_cleanup(&second_fence);
     assert_eq!(second.status, StopCleanupStatus::Stopped);
     assert_eq!(second.managed, None);
 }
@@ -133,12 +168,92 @@ fn dispatch_stop_reports_cleanup_failed_for_a_term_resistant_child() {
         seam(shared.clone(), Duration::from_secs(5), Duration::ZERO);
     let stop_fence = fence(2);
     failing.dispatch_stop(&stop_state(managed), &stop_fence);
-    let failed = shared.wait_for_stop_cleanup_result(&stop_fence);
+    let failed = shared.results().wait_for_stop_cleanup(&stop_fence);
     assert_eq!(failed.status, StopCleanupStatus::CleanupFailed);
     assert_eq!(
         failed.reason_code,
         ReasonCode::known("cleanup-attempt-failed")
     );
+}
+
+#[cfg(target_os = "linux")]
+#[test]
+fn a_ready_helper_is_found_and_ended_by_a_later_stop() {
+    let shared = Arc::new(ParakeetRuntimeShared::default());
+    let (mut lifecycle, _journal, _generation) = seam(
+        shared.clone(),
+        Duration::from_secs(30),
+        Duration::from_secs(2),
+    );
+    let started = start(&mut lifecycle, &shared, "test-ready", &fence(1));
+    assert_eq!(started.status, LaunchOutcomeStatus::Ready);
+    let managed = started.managed.expect("ready helper");
+    assert_eq!(managed.fence, Some(fence(1)));
+    let pid = managed.pid;
+    assert!(is_running(pid));
+
+    let stop_fence = fence(2);
+    lifecycle.dispatch_stop(&stop_state(managed), &stop_fence);
+    let stopped = shared.results().wait_for_stop_cleanup(&stop_fence);
+    assert_eq!(stopped.status, StopCleanupStatus::Stopped);
+    assert_ended(pid);
+}
+
+#[cfg(target_os = "linux")]
+#[test]
+fn a_helper_that_exits_during_warmup_leaves_no_process() {
+    let shared = Arc::new(ParakeetRuntimeShared::default());
+    let (mut lifecycle, _journal, _generation) = seam(
+        shared.clone(),
+        Duration::from_secs(30),
+        Duration::from_secs(1),
+    );
+    let started = start(&mut lifecycle, &shared, "exit-early", &fence(1));
+    assert_eq!(started.status, LaunchOutcomeStatus::Exited);
+    assert_eq!(started.reason_code, ReasonCode::known("process-exited"));
+    assert_eq!(started.managed, None);
+}
+
+#[cfg(target_os = "linux")]
+#[test]
+fn another_process_answering_ready_never_stands_in_for_the_launched_helper() {
+    let shared = Arc::new(ParakeetRuntimeShared::default());
+    let (mut lifecycle, journal, _generation) = seam(
+        shared.clone(),
+        Duration::from_millis(500),
+        Duration::from_secs(2),
+    );
+    let other = Helper(
+        std::process::Command::new(crate::fixture_binary::path())
+            .args(["serve", "--model", "test-ready", "--backend", "cpu"])
+            .arg("--journal")
+            .arg(journal.path())
+            .spawn()
+            .expect("spawn the other helper"),
+    );
+    let answers = || probe_parakeet_cpp_server(journal.path(), Duration::from_secs(1)).is_ok();
+    for _ in 0..200 {
+        if answers() {
+            break;
+        }
+        std::thread::sleep(Duration::from_millis(10));
+    }
+    assert!(answers(), "fixture precondition: the other helper is ready");
+
+    let started = start(&mut lifecycle, &shared, "test-hold", &fence(1));
+    assert_eq!(started.status, LaunchOutcomeStatus::WarmupTimeout);
+    let managed = started.managed.expect("warmup timeout keeps the helper");
+    assert_eq!(managed.fence, None);
+    assert_ne!(managed.pid, other.0.id());
+    assert!(is_running(managed.pid), "a slow helper is kept, not ended");
+
+    let launched_pid = managed.pid;
+    let stop_fence = fence(2);
+    lifecycle.dispatch_stop(&stop_state(managed), &stop_fence);
+    let stopped = shared.results().wait_for_stop_cleanup(&stop_fence);
+    assert_eq!(stopped.status, StopCleanupStatus::Stopped);
+    assert_ended(launched_pid);
+    assert!(answers(), "the other helper was never asked to stop");
 }
 
 #[test]
@@ -159,7 +274,7 @@ fn dispatch_stop_reports_cancelled_without_a_child() {
     cancelled.stop_cancelled = true;
     let stop_fence = fence(1);
     lifecycle.dispatch_stop(&cancelled, &stop_fence);
-    let outcome = shared.wait_for_stop_cleanup_result(&stop_fence);
+    let outcome = shared.results().wait_for_stop_cleanup(&stop_fence);
     assert_eq!(outcome.status, StopCleanupStatus::Cancelled);
 }
 

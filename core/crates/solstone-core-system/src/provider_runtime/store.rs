@@ -7,7 +7,7 @@ use std::collections::{BTreeMap, BTreeSet};
 use std::fs;
 use std::path::{Path, PathBuf};
 use std::sync::atomic::{AtomicU64, Ordering};
-use std::sync::{Arc, Condvar, Mutex};
+use std::sync::{Arc, Mutex};
 use std::time::{Duration, Instant};
 
 use serde_json::{Map, Value, json};
@@ -19,10 +19,9 @@ use crate::process::{ProcessObservation, ProcessObservationTuple, classify_proce
 use super::embedded::LocalAuthority;
 use super::launch::LocalLaunchConfig;
 use super::model::{
-    ManagedProcess, ProviderFence, ProviderLaunchOutcome, ProviderName, ProviderProbeOutcome,
-    ProviderRuntimeState, ProviderStopCleanupOutcome, ProviderTruthObservation, ReasonCode,
-    RuntimePhase,
+    ManagedProcess, ProviderFence, ProviderName, ProviderRuntimeState, ReasonCode, RuntimePhase,
 };
+use super::results::ProviderResults;
 use super::seams::{RetryToken, RuntimeStore, RuntimeStoreError};
 
 const FILE_MODE: u32 = 0o600;
@@ -195,13 +194,11 @@ pub(crate) fn resolve_current_process(
     }
 }
 
-#[derive(Default)]
 pub struct LocalRuntimeShared {
     ready_processes: Mutex<BTreeMap<FenceKey, ReadyProcess>>,
     started_at: Mutex<BTreeMap<FenceKey, Instant>>,
     launch_requests: Mutex<BTreeMap<Option<String>, LocalLaunchConfig>>,
-    results: Mutex<LocalRuntimeResults>,
-    result_available: Condvar,
+    results: ProviderResults,
     ready_children: Mutex<BTreeMap<FenceKey, ReadyChild<LocalAuthority>>>,
     children: Mutex<BTreeMap<String, LocalAuthority>>,
     launch_credentials: Mutex<LaunchCredentials>,
@@ -211,6 +208,24 @@ pub struct LocalRuntimeShared {
     // Declared after native/process authorities: an app's admitted root cannot
     // disappear while a detached lifecycle worker still retains this shared bus.
     bound_root: Mutex<Option<Arc<solstone_core_journal_io::JournalRoot>>>,
+}
+
+impl Default for LocalRuntimeShared {
+    fn default() -> Self {
+        Self {
+            ready_processes: Mutex::default(),
+            started_at: Mutex::default(),
+            launch_requests: Mutex::default(),
+            results: ProviderResults::new("local runtime shared lock"),
+            ready_children: Mutex::default(),
+            children: Mutex::default(),
+            launch_credentials: Mutex::default(),
+            ready_admission: Mutex::default(),
+            worker_threads: Mutex::default(),
+            worker_failures: Mutex::default(),
+            bound_root: Mutex::default(),
+        }
+    }
 }
 
 impl std::fmt::Debug for LocalRuntimeShared {
@@ -255,15 +270,11 @@ impl std::fmt::Debug for LaunchCredentials {
     }
 }
 
-#[derive(Debug, Default)]
-struct LocalRuntimeResults {
-    truth: BTreeMap<FenceKey, ProviderTruthObservation>,
-    launch: BTreeMap<FenceKey, ProviderLaunchOutcome>,
-    stop_cleanup: BTreeMap<FenceKey, ProviderStopCleanupOutcome>,
-    probe: BTreeMap<FenceKey, ProviderProbeOutcome>,
-}
-
 impl LocalRuntimeShared {
+    pub fn results(&self) -> &ProviderResults {
+        &self.results
+    }
+
     pub(super) fn launch_binding_valid(&self, journal: &Path) -> bool {
         self.bound_root
             .lock()
@@ -363,140 +374,6 @@ impl LocalRuntimeShared {
             .expect("local runtime shared lock")
             .get(desired_fingerprint)
             .cloned()
-    }
-
-    pub fn record_truth_result(&self, fence: &ProviderFence, result: ProviderTruthObservation) {
-        self.results
-            .lock()
-            .expect("local runtime shared lock")
-            .truth
-            .insert(FenceKey::from(fence), result);
-        self.result_available.notify_all();
-    }
-
-    pub fn take_truth_result(&self, fence: &ProviderFence) -> Option<ProviderTruthObservation> {
-        self.results
-            .lock()
-            .expect("local runtime shared lock")
-            .truth
-            .remove(&FenceKey::from(fence))
-    }
-
-    pub fn wait_for_truth_result(&self, fence: &ProviderFence) -> ProviderTruthObservation {
-        let key = FenceKey::from(fence);
-        let mut results = self.results.lock().expect("local runtime shared lock");
-        loop {
-            if let Some(result) = results.truth.remove(&key) {
-                return result;
-            }
-            results = self
-                .result_available
-                .wait(results)
-                .expect("local runtime shared lock");
-        }
-    }
-
-    pub fn record_launch_result(&self, fence: &ProviderFence, result: ProviderLaunchOutcome) {
-        self.results
-            .lock()
-            .expect("local runtime shared lock")
-            .launch
-            .insert(FenceKey::from(fence), result);
-        self.result_available.notify_all();
-    }
-
-    pub fn take_launch_result(&self, fence: &ProviderFence) -> Option<ProviderLaunchOutcome> {
-        self.results
-            .lock()
-            .expect("local runtime shared lock")
-            .launch
-            .remove(&FenceKey::from(fence))
-    }
-
-    pub fn wait_for_launch_result(&self, fence: &ProviderFence) -> ProviderLaunchOutcome {
-        let key = FenceKey::from(fence);
-        let mut results = self.results.lock().expect("local runtime shared lock");
-        loop {
-            if let Some(result) = results.launch.remove(&key) {
-                return result;
-            }
-            results = self
-                .result_available
-                .wait(results)
-                .expect("local runtime shared lock");
-        }
-    }
-
-    pub fn record_stop_cleanup_result(
-        &self,
-        fence: &ProviderFence,
-        result: ProviderStopCleanupOutcome,
-    ) {
-        self.results
-            .lock()
-            .expect("local runtime shared lock")
-            .stop_cleanup
-            .insert(FenceKey::from(fence), result);
-        self.result_available.notify_all();
-    }
-
-    pub fn take_stop_cleanup_result(
-        &self,
-        fence: &ProviderFence,
-    ) -> Option<ProviderStopCleanupOutcome> {
-        self.results
-            .lock()
-            .expect("local runtime shared lock")
-            .stop_cleanup
-            .remove(&FenceKey::from(fence))
-    }
-
-    pub fn wait_for_stop_cleanup_result(
-        &self,
-        fence: &ProviderFence,
-    ) -> ProviderStopCleanupOutcome {
-        let key = FenceKey::from(fence);
-        let mut results = self.results.lock().expect("local runtime shared lock");
-        loop {
-            if let Some(result) = results.stop_cleanup.remove(&key) {
-                return result;
-            }
-            results = self
-                .result_available
-                .wait(results)
-                .expect("local runtime shared lock");
-        }
-    }
-
-    pub fn record_probe_result(&self, fence: &ProviderFence, result: ProviderProbeOutcome) {
-        self.results
-            .lock()
-            .expect("local runtime shared lock")
-            .probe
-            .insert(FenceKey::from(fence), result);
-        self.result_available.notify_all();
-    }
-
-    pub fn take_probe_result(&self, fence: &ProviderFence) -> Option<ProviderProbeOutcome> {
-        self.results
-            .lock()
-            .expect("local runtime shared lock")
-            .probe
-            .remove(&FenceKey::from(fence))
-    }
-
-    pub fn wait_for_probe_result(&self, fence: &ProviderFence) -> ProviderProbeOutcome {
-        let key = FenceKey::from(fence);
-        let mut results = self.results.lock().expect("local runtime shared lock");
-        loop {
-            if let Some(result) = results.probe.remove(&key) {
-                return result;
-            }
-            results = self
-                .result_available
-                .wait(results)
-                .expect("local runtime shared lock");
-        }
     }
 
     pub fn record_ready_process(&self, fence: &ProviderFence, process: ReadyProcess) {
@@ -2236,27 +2113,6 @@ mod tests {
             },
         )
         .expect("retry record");
-    }
-
-    #[test]
-    fn shared_results_are_fence_keyed_and_drained_once() {
-        let shared = LocalRuntimeShared::default();
-        let first = fence(1);
-        let second = fence(2);
-        let result = ProviderTruthObservation {
-            provider: ProviderName::Local,
-            phase: RuntimePhase::Starting,
-            reason_code: Some(ReasonCode::known("launch-requested")),
-            desired_fingerprint: Some("fingerprint".to_owned()),
-            has_plan: true,
-            boot_required: false,
-            detail: None,
-        };
-
-        shared.record_truth_result(&first, result.clone());
-        assert_eq!(shared.take_truth_result(&second), None);
-        assert_eq!(shared.take_truth_result(&first), Some(result));
-        assert_eq!(shared.take_truth_result(&first), None);
     }
 
     #[test]

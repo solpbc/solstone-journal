@@ -4,8 +4,8 @@
 //! Imports that are built but not offered yet. Setting a switch to `false`
 //! offers that import in the journal window, the terminal and detection.
 
-/// LinkedIn exports, held until read against a real export.
-pub const LINKEDIN: bool = true;
+/// LinkedIn exports.
+pub const LINKEDIN: bool = false;
 
 /// The separate download of end-to-end encrypted Messenger chats, held until read
 /// against a real one. The chats in a Facebook export are offered. The import guide
