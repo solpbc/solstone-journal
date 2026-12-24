@@ -3706,6 +3706,38 @@ fn stage_facet_merge(
     destination_path: &Path,
     stage: &Path,
 ) -> Result<FacetTreeMergeReport, Outcome> {
+    // Special files and the entity link store are handled by their exact
+    // relative names. On a case-insensitive volume, never let an alias take
+    // the ordinary overlay path or bypass the ordered link publication.
+    for root in [source_path, destination_path] {
+        let names = fs::read_dir(root)
+            .and_then(|dir| {
+                dir.map(|e| e.map(|entry| entry.file_name()))
+                    .collect::<io::Result<BTreeSet<_>>>()
+            })
+            .map_err(|e| failure("facet merge", &e.to_string(), EXIT_IO))?;
+        for path in [
+            solstone_core_facets::facet_declaration_file(root),
+            root.join(solstone_core_facets::hidden_names::HIDDEN_NAMES_FILE),
+            root.join("entities"),
+        ] {
+            if !names.contains(path.file_name().expect("facet entry"))
+                && existing_path_kind(&path)
+                    .map_err(|e| failure("facet merge", &e, EXIT_IO))?
+                    .is_some()
+            {
+                return Err(failure(
+                    "facet merge",
+                    &cli_copy::display_for(
+                        crate::terminal_language(),
+                        "journal.cli.journal.facet.entry.unsafe",
+                        [("path", &path.display())],
+                    ),
+                    EXIT_DATA,
+                ));
+            }
+        }
+    }
     if let Err(error) = create_private_dir_exclusive(stage) {
         return Err(failure("facet merge", &error.to_string(), EXIT_IO));
     }
@@ -3851,6 +3883,43 @@ fn facet_merge_commit_locked(
     if let Err(error) = require_real_directory(&destination_path) {
         return Err(failure("facet merge", &error, EXIT_DATA));
     }
+    // The source is moved away at commit. Two spellings can name the
+    // same directory, in which case that would remove the destination.
+    if solstone_core_journal_io::same_directory(&source_path, &destination_path).map_err(|e| {
+        failure(
+            "facet merge",
+            &solstone_core_journal_io::cli_diagnostics::path_detail(crate::terminal_language(), &e),
+            EXIT_IO,
+        )
+    })? {
+        return Err(failure(
+            "facet merge",
+            &cli_copy::render_for(
+                crate::terminal_language(),
+                "journal.cli.journal.facet.merge.argument.invalid",
+                &[],
+            ),
+            EXIT_DATA,
+        ));
+    }
+    let names = solstone_core_facets::list_facet_directories(journal)
+        .map_err(|e| failure("facet merge", &facet_copy::store(&e), EXIT_IO))?;
+    if ![source, destination]
+        .iter()
+        .all(|name| names.iter().any(|dir| dir == *name))
+    {
+        return Err(failure(
+            "facet merge",
+            &cli_copy::render_for(
+                crate::terminal_language(),
+                "journal.cli.journal.facet.merge.argument.invalid",
+                &[],
+            ),
+            EXIT_DATA,
+        ));
+    }
+    let retired_before = solstone_core_facets::snapshot_retired_files(journal)
+        .map_err(|error| failure("facet merge", &facet_copy::write(&error), EXIT_IO))?;
     let admission = crate::facet_names::admit_facet_merge(
         journal,
         source,
@@ -3885,43 +3954,46 @@ fn facet_merge_commit_locked(
         let _ = fs::remove_dir_all(&stage);
         return Err(failure("facet merge", &facet_copy::hidden(&error), EXIT_IO));
     }
-    if let Err(error) = fs::rename(&destination_path, &backup) {
+    if let Err(error) = create_private_dir_exclusive(&backup) {
         let _ = fs::remove_dir_all(&stage);
         return Err(failure("facet merge", &error.to_string(), EXIT_IO));
     }
-    if let Err(error) = fs::rename(&stage, &destination_path) {
-        let _ = fs::rename(&backup, &destination_path);
-        return Err(failure("facet merge", &error.to_string(), EXIT_IO));
+    let mut changes = FacetPublication::default();
+    let publish = changes
+        .plan(&stage, &destination_path)
+        .and_then(|()| changes.install(&stage, &destination_path, &backup, &report))
+        .and_then(|()| publish_facet_entry(&source_path, &source_backup));
+    if let Err(error) = publish {
+        let rollback = changes
+            .undo()
+            .and_then(|()| remove_merge_scratch(journal, &[&stage, &backup]));
+        return Err(transaction_failure("facet merge", &error, rollback));
     }
-    if let Err(error) = fs::rename(&source_path, &source_backup) {
-        let _ = fs::rename(&destination_path, &stage);
-        let _ = fs::rename(&backup, &destination_path);
-        let _ = fs::remove_dir_all(&stage);
-        return Err(failure("facet merge", &error.to_string(), EXIT_IO));
-    }
-    // SOURCE's name now resolves to DEST and can never be given to another facet.
-    let retired_before = match solstone_core_facets::snapshot_retired_files(journal) {
-        Ok(snapshot) => snapshot,
-        Err(error) => {
-            let rollback =
-                rollback_facet_trees(&destination_path, &backup, &source_path, &source_backup);
-            return Err(transaction_failure(
-                "facet merge",
-                &facet_copy::write(&error),
-                rollback,
-            ));
+    // Attempt each independent restoration even if another failed. Leave
+    // scratch for recovery if the rollback itself cannot complete.
+    let rollback = |changes: FacetPublication| {
+        let source = publish_facet_entry(&source_backup, &source_path);
+        let trees = changes.undo();
+        let retired = solstone_core_facets::restore_retired_files(journal, &retired_before)
+            .map_err(|e| facet_copy::write(&e));
+        let errors: Vec<_> = [source, trees, retired]
+            .into_iter()
+            .filter_map(Result::err)
+            .collect();
+        if errors.is_empty() {
+            remove_merge_scratch(journal, &[&stage, &backup])
+        } else {
+            Err(errors.join(", "))
         }
     };
+    // SOURCE's name now resolves to DEST and can never be given to another facet.
     if let Err(error) =
         solstone_core_facets::record_retired_facet(journal, source, admission.retired_entry())
     {
-        let _ = solstone_core_facets::restore_retired_files(journal, &retired_before);
-        let rollback =
-            rollback_facet_trees(&destination_path, &backup, &source_path, &source_backup);
         return Err(transaction_failure(
             "facet merge",
             &facet_copy::write(&error),
-            rollback,
+            rollback(changes),
         ));
     }
     let mut params = json!({
@@ -3934,16 +4006,10 @@ fn facet_merge_commit_locked(
         params["consent"] = Value::Bool(true);
     }
     if let Err(error) = append_action_log(journal, None, "cli", "user", "facet_merge", params) {
-        let rollback =
-            rollback_facet_trees(&destination_path, &backup, &source_path, &source_backup)
-                .and_then(|()| {
-                    solstone_core_facets::restore_retired_files(journal, &retired_before)
-                        .map_err(|e| facet_copy::write(&e))
-                });
         return Err(transaction_failure(
             "facet merge",
             &error.to_string(),
-            rollback,
+            rollback(changes),
         ));
     }
     // The merge has committed. The source's copy of each file both facets
@@ -3971,7 +4037,7 @@ fn facet_merge_commit_locked(
             )),
         });
     }
-    if let Err(error) = remove_tree_pair(journal, &backup, &source_backup) {
+    if let Err(error) = remove_merge_scratch(journal, &[&stage, &backup, &source_backup]) {
         return Ok(FacetMergeCommit {
             report,
             source_removed: false,
@@ -4090,29 +4156,160 @@ fn existing_path_kind(path: &Path) -> Result<Option<ExistingPathKind>, String> {
 }
 
 #[cfg(not(target_os = "ios"))]
-fn rollback_facet_trees(
-    destination: &Path,
-    destination_backup: &Path,
-    source: &Path,
-    source_backup: &Path,
-) -> Result<(), String> {
-    if destination.exists() {
-        fs::remove_dir_all(destination).map_err(|error| error.to_string())?;
+#[derive(Default)]
+struct FacetPublication {
+    additions: Vec<(PathBuf, PathBuf)>,
+    undo: Vec<(PathBuf, PathBuf)>,
+}
+
+#[cfg(not(target_os = "ios"))]
+impl FacetPublication {
+    /// Plan against the complete stage before moving any entry out of it.
+    /// Keeping the root and its declaration in place makes the facet live
+    /// even if the process stops between any two renames, including undo.
+    fn plan(&mut self, stage: &Path, live: &Path) -> Result<(), String> {
+        let entries = |dir: &Path| {
+            fs::read_dir(dir)
+                .and_then(|it| it.collect::<io::Result<Vec<_>>>())
+                .map_err(|e| e.to_string())
+        };
+        // Reject an alias before touching the live tree. The undo plan and
+        // folded-folder exclusions both use exact relative paths.
+        let names: BTreeSet<_> = entries(live)?.into_iter().map(|e| e.file_name()).collect();
+        let mut incoming = entries(stage)?;
+        // Publish hides before detections and restore them last. In entities,
+        // install link directories before the loose day files.
+        incoming.sort_by_cached_key(|entry| {
+            let name = entry.file_name();
+            (
+                name != OsStr::new(solstone_core_facets::hidden_names::HIDDEN_NAMES_FILE),
+                entry.path().is_file(),
+                name,
+            )
+        });
+        for entry in incoming {
+            let from = entry.path();
+            let to = live.join(entry.file_name());
+            match (existing_path_kind(&from)?, existing_path_kind(&to)?) {
+                (Some(ExistingPathKind::Directory), Some(ExistingPathKind::Directory))
+                    if names.contains(&entry.file_name()) =>
+                {
+                    self.plan(&from, &to)?
+                }
+                (Some(ExistingPathKind::Directory | ExistingPathKind::RegularFile), None) => {
+                    self.additions.push((from, to))
+                }
+                (Some(ExistingPathKind::RegularFile), Some(ExistingPathKind::RegularFile)) => {
+                    if fs::read(&from).map_err(|e| e.to_string())?
+                        != fs::read(&to).map_err(|e| e.to_string())?
+                    {
+                        self.additions.push((from, to));
+                    }
+                }
+                _ => {
+                    return Err(cli_copy::display_for(
+                        crate::terminal_language(),
+                        "journal.cli.journal.facet.entry.unsafe",
+                        [("path", &to.display())],
+                    ));
+                }
+            }
+        }
+        Ok(())
     }
-    fs::rename(destination_backup, destination).map_err(|error| error.to_string())?;
-    fs::rename(source_backup, source).map_err(|error| error.to_string())?;
+
+    fn install(
+        &mut self,
+        stage: &Path,
+        live: &Path,
+        backup: &Path,
+        report: &FacetTreeMergeReport,
+    ) -> Result<(), String> {
+        let mut obsolete = Vec::new();
+        for rel in &report.folded_folders {
+            let from = live.join(rel);
+            if matches!(
+                existing_path_kind(&from)?,
+                Some(ExistingPathKind::Directory)
+            ) {
+                // Install a reused folder as a unit after moving the old one
+                // aside. Overlaying it would attach new notes to the old link.
+                self.additions.retain(|(_, to)| !to.starts_with(&from));
+                obsolete.push((from, backup.join(rel), stage.join(rel)));
+            }
+        }
+        // A replacement link may itself hide a name in an incoming day.
+        // Install every link before the loose day files, including on reuse.
+        let entities = live.join("entities");
+        let (days, other): (Vec<_>, Vec<_>) = std::mem::take(&mut self.additions)
+            .into_iter()
+            .partition(|(from, to)| to.parent() == Some(&entities) && from.is_file());
+        self.install_entries(live, backup, &other)?;
+        // Only a link fold can remove an existing folder. Remove just its
+        // former paths, after installing the canonical link and all notes.
+        for (from, to, replacement) in obsolete {
+            create_private_dir(to.parent().expect("backup folder")).map_err(|e| e.to_string())?;
+            publish_facet_entry(&from, &to)?;
+            self.undo.push((to, from.clone()));
+            if existing_path_kind(&replacement)?.is_some() {
+                publish_facet_entry(&replacement, &from)?;
+                self.undo.push((from, replacement));
+            }
+        }
+        self.install_entries(live, backup, &days)
+    }
+
+    fn install_entries(
+        &mut self,
+        live: &Path,
+        backup: &Path,
+        entries: &[(PathBuf, PathBuf)],
+    ) -> Result<(), String> {
+        // Keep original relative paths for recovery, without a declaration
+        // that could make the doctor mistake this for a redundant copy.
+        for (from, to) in entries {
+            let inverse = if matches!(existing_path_kind(to)?, Some(ExistingPathKind::RegularFile))
+            {
+                let original = backup.join(to.strip_prefix(live).expect("planned destination"));
+                create_private_dir(original.parent().expect("backup folder"))
+                    .map_err(|e| e.to_string())?;
+                fs::copy(to, &original).map_err(|e| e.to_string())?;
+                (original, to.clone())
+            } else {
+                (to.clone(), from.clone())
+            };
+            publish_facet_entry(from, to)?;
+            self.undo.push(inverse);
+        }
+        Ok(())
+    }
+
+    fn undo(&self) -> Result<(), String> {
+        for (from, to) in self.undo.iter().rev() {
+            publish_facet_entry(from, to)?;
+        }
+        Ok(())
+    }
+}
+
+#[cfg(not(target_os = "ios"))]
+fn publish_facet_entry(from: &Path, to: &Path) -> Result<(), String> {
+    fs::rename(from, to).map_err(|e| e.to_string())?;
+    #[cfg(test)]
+    facet_merge_tests::AFTER_RENAME.with_borrow_mut(|check| {
+        if let Some(check) = check {
+            check(from, to);
+        }
+    });
     Ok(())
 }
 
 #[cfg(not(target_os = "ios"))]
-/// Remove a committed merge's two scratch trees: the destination as it was,
-/// which the merged facet holds a copy of, and the source, once what it alone
-/// held is in the trash.
-fn remove_tree_pair(journal: &Path, first: &Path, second: &Path) -> Result<(), String> {
-    for tree in [first, second] {
+fn remove_merge_scratch(journal: &Path, trees: &[&Path]) -> Result<(), String> {
+    for &tree in trees {
         #[expect(
             clippy::disallowed_methods,
-            reason = "system internal: a committed facet merge's own scratch trees; the files only the source held are in the trash first"
+            reason = "system internal: facet merge scratch after rollback or commit, with source collisions trashed first"
         )]
         solstone_core_journal_io::removal::remove_contained_tree(journal, tree).map_err(
             |error| {
@@ -4494,14 +4691,14 @@ mod facet_merge_tests {
         write_link(
             &journal,
             "source",
-            "ada_lovelace",
+            "ada",
             r#"{"entity_id":"ada","attached_at":"2026-01-01"}"#,
             "{\"id\":1,\"content\":\"from source\",\"observed_at\":1}\n",
         );
         write_link(
             &journal,
             "destination",
-            "ada",
+            "ada_lovelace",
             r#"{"entity_id":"ada","attached_at":"2026-02-01","detached":true}"#,
             "{\"id\":1,\"content\":\"from destination\",\"observed_at\":2}\n",
         );
@@ -4536,6 +4733,95 @@ mod facet_merge_tests {
         .expect("link json");
         assert_eq!(link["attached_at"], "2026-01-01");
         assert_eq!(link.get("detached"), None, "a link still in a facet wins");
+    }
+
+    #[test]
+    fn facet_merge_keeps_notes_unlinked_when_a_folded_folder_is_reused() {
+        for (fail_log, folder) in [(true, "old"), (false, "old"), (false, "OLD")] {
+            let journal = TempJournal::new();
+            let root = journal.path();
+            write_link(
+                &journal,
+                "destination",
+                "old",
+                r#"{"entity_id":"ada"}"#,
+                "{\"id\":1,\"content\":\"linked\",\"observed_at\":1}\n",
+            );
+            write_link(
+                &journal,
+                "source",
+                "ada",
+                r#"{"entity_id":"ada"}"#,
+                "{\"id\":2,\"content\":\"also linked\",\"observed_at\":2}\n",
+            );
+            write_link(
+                &journal,
+                "source",
+                folder,
+                "",
+                "{\"id\":3,\"content\":\"unlinked\",\"observed_at\":3}\n",
+            );
+            if fail_log {
+                fs::write(root.join("config/actions"), b"block log").unwrap();
+            }
+            drop(hold_facet_trust_lock(root).unwrap());
+            let alias = folder == "OLD"
+                && root
+                    .join("facets/destination/entities/OLD/entity.json")
+                    .exists();
+            let before = tree_bytes(root);
+            let outcome = facet_merge_in_journal(root, "source", "destination", false);
+            if fail_log || alias {
+                assert!(matches!(outcome, Outcome::LocalFailure { .. }));
+                assert_eq!(tree_bytes(root), before);
+            } else {
+                assert!(matches!(outcome, Outcome::LocalSuccess { .. }));
+                assert!(
+                    root.join("facets/destination/entities/ada/entity.json")
+                        .is_file()
+                );
+                assert!(
+                    !root
+                        .join("facets/destination/entities/old/entity.json")
+                        .exists()
+                );
+                assert_eq!(notes_in(&journal, "destination", "ada").len(), 2);
+                let notes = notes_in(&journal, "destination", folder);
+                assert_eq!(notes.len(), 1);
+                assert_eq!(notes[0]["content"], "unlinked");
+            }
+        }
+    }
+
+    #[test]
+    fn facet_merge_refuses_an_alias_of_the_entity_store() {
+        let journal = TempJournal::new();
+        let root = journal.path();
+        let entities = root.join("facets/destination/Entities");
+        fs::create_dir_all(entities.join("old")).unwrap();
+        fs::write(entities.join("old/entity.json"), r#"{"entity_id":"ada"}"#).unwrap();
+        write_link(&journal, "source", "ada", r#"{"entity_id":"ada"}"#, "");
+        write_link(
+            &journal,
+            "source",
+            "old",
+            "",
+            "{\"id\":1,\"content\":\"unlinked\",\"observed_at\":1}\n",
+        );
+        let alias = root.join("facets/destination/entities").exists();
+        drop(hold_facet_trust_lock(root).unwrap());
+        let before = tree_bytes(root);
+        let outcome = facet_merge_in_journal(root, "source", "destination", false);
+        if alias {
+            assert!(matches!(outcome, Outcome::LocalFailure { .. }));
+            assert_eq!(tree_bytes(root), before);
+        } else {
+            assert!(matches!(outcome, Outcome::LocalSuccess { .. }));
+            assert_eq!(
+                notes_in(&journal, "destination", "old")[0]["content"],
+                "unlinked"
+            );
+        }
     }
 
     #[test]
@@ -4607,6 +4893,152 @@ mod facet_merge_tests {
         };
         assert!(stdout.ends_with("would lose:\nNothing.\n"), "{stdout}");
         assert!(journal.path().join("facets/source/source.txt").exists());
+    }
+
+    type RenameCheck = Box<dyn FnMut(&Path, &Path)>;
+    thread_local! {
+        pub(super) static AFTER_RENAME: std::cell::RefCell<Option<RenameCheck>> = const { std::cell::RefCell::new(None) };
+    }
+
+    #[test]
+    fn facet_merge_never_unpublishes_the_destination_even_during_rollback() {
+        use solstone_core_facets::hidden_names::{HiddenName, encode_hidden_names};
+        let journal = TempJournal::new();
+        let root = journal.path();
+        let dest = root.join("facets/destination");
+        let source = root.join("facets/source");
+        let declaration = fs::read(dest.join("facet.json")).unwrap();
+        for (dir, name) in [(&source, "Alice"), (&dest, "Bob")] {
+            fs::write(
+                dir.join("hidden-names.json"),
+                encode_hidden_names(&[HiddenName {
+                    name: name.into(),
+                    hidden_at: "2026-11-01T00:00:00Z".into(),
+                }]),
+            )
+            .unwrap();
+        }
+        // The destination link under "a" moves to "old" only after
+        // the previous "old" link has moved to "ada".
+        write_link(
+            &journal,
+            "destination",
+            "a",
+            r#"{"entity_id":"old","name":"Ghost Writer","detached":true,"detached_by":"hide"}"#,
+            "",
+        );
+        fs::write(
+            dest.join("entities/20261101.jsonl"),
+            "{\"type\":\"Person\",\"name\":\"Ghost Writer\"}\n",
+        )
+        .unwrap();
+        write_link(&journal, "destination", "old", r#"{"entity_id":"ada"}"#, "");
+        write_link(&journal, "source", "ada", r#"{"entity_id":"ada"}"#, "");
+        write_link(
+            &journal,
+            "source",
+            "old",
+            r#"{"entity_id":"old","name":"Ghost Writer","detached":true,"detached_by":"hide"}"#,
+            "",
+        );
+        fs::write(
+            source.join("entities/20261102.jsonl"),
+            "{\"type\":\"Person\",\"name\":\"Alice\"}\n{\"type\":\"Person\",\"name\":\"Ghost Writer\"}\n{\"type\":\"Person\",\"name\":\"Dana\"}\n",
+        )
+        .unwrap();
+        fs::write(root.join("config/actions"), b"block log").unwrap();
+        drop(hold_facet_trust_lock(root).unwrap());
+        let before = tree_bytes(root);
+        let steps = std::rc::Rc::new(std::cell::RefCell::new(Vec::new()));
+        let seen = steps.clone();
+        let path = root.to_owned();
+        AFTER_RENAME.set(Some(Box::new(move |_, _| {
+            let inventory = solstone_core_facets::observe_declared_facet_inventory(&path).unwrap();
+            assert!(inventory.enabled.iter().any(|f| f == "destination"));
+            assert_eq!(fs::read(dest.join("facet.json")).unwrap(), declaration);
+            let recent = solstone_core_facets::load_detected_entities_recent_at(
+                &path,
+                "destination",
+                7,
+                "2026-11-03T12:00:00Z".parse().unwrap(),
+            )
+            .unwrap();
+            let visible = recent
+                .detected
+                .iter()
+                .map(|r| r["name"].as_str().unwrap())
+                .collect::<Vec<_>>();
+            let installed = dest.join("entities/20261102.jsonl").exists();
+            assert_eq!(visible, if installed { vec!["Dana"] } else { vec![] });
+            seen.borrow_mut().push((source.exists(), installed));
+        })));
+        let outcome = facet_merge_in_journal(root, "source", "destination", false);
+        AFTER_RENAME.set(None);
+        assert!(matches!(outcome, Outcome::LocalFailure { .. }));
+        let steps = steps.borrow();
+        assert!(steps.contains(&(true, true)) && steps.contains(&(false, true)));
+        assert_eq!(steps.last(), Some(&(true, false)));
+        assert_eq!(tree_bytes(root), before);
+        assert!(merge_leftovers(root).is_empty());
+    }
+
+    #[test]
+    fn facet_merge_rejects_the_same_directory_before_moving_it() {
+        let journal = TempJournal::new();
+        let root = journal.path();
+        drop(hold_facet_trust_lock(root).unwrap());
+        let before = tree_bytes(root);
+        let name = if root.join("facets/Destination").exists() {
+            "Destination"
+        } else {
+            "destination"
+        };
+        let outcome = facet_merge_in_journal(root, name, "destination", false);
+        assert!(matches!(outcome, Outcome::LocalFailure { .. }));
+        assert_eq!(tree_bytes(root), before);
+        assert!(merge_leftovers(root).is_empty());
+    }
+
+    #[test]
+    fn facet_merge_keeps_recovery_bytes_if_publication_and_undo_both_fail() {
+        let journal = TempJournal::new();
+        let root = journal.path();
+        let dest = root.join("facets/destination");
+        let stage = root.join("facets/.facet-merge-test.stage");
+        let backup = root.join("facets/.facet-merge-test.dest");
+        fs::create_dir(&backup).unwrap();
+        super::copy_tree(&dest, &stage).unwrap();
+        fs::write(stage.join("destination.txt"), b"replacement").unwrap();
+        fs::write(stage.join("later"), b"new").unwrap();
+        let mut changes = super::FacetPublication::default();
+        changes.plan(&stage, &dest).unwrap();
+        fs::remove_file(stage.join("later")).unwrap();
+        assert!(
+            changes
+                .install(
+                    &stage,
+                    &dest,
+                    &backup,
+                    &super::FacetTreeMergeReport::default()
+                )
+                .is_err()
+        );
+        assert_eq!(
+            fs::read(dest.join("destination.txt")).unwrap(),
+            b"replacement"
+        );
+        fs::remove_file(dest.join("destination.txt")).unwrap();
+        fs::create_dir(dest.join("destination.txt")).unwrap();
+        assert!(changes.undo().is_err());
+        assert!(dest.join("facet.json").is_file());
+        assert_eq!(
+            fs::read(backup.join("destination.txt")).unwrap(),
+            b"destination"
+        );
+        let (_, unique) =
+            solstone_core_facets::facet_trash::sort_merge_leftovers(root, merge_leftovers(root))
+                .unwrap();
+        assert_eq!(unique, [".facet-merge-test.dest"]);
     }
 
     #[test]
@@ -5330,6 +5762,8 @@ struct FacetTreeMergeReport {
     entity_fields_superseded: Vec<(PathBuf, usize)>,
     /// Entity links that joined the destination's link to the same entity.
     links_combined: usize,
+    // Preserve fold order. A later link can reuse an earlier link’s path.
+    folded_folders: Vec<String>,
     /// Notes those links brought, and how many took a fresh id.
     link_notes_added: usize,
     link_notes_renumbered: usize,
@@ -5519,15 +5953,26 @@ fn merge_entity_links(
                 .map_err(|e| facet_copy::link(&e))?
                 .is_some();
         brought.insert(link.entity_id.clone());
+        let mut touched = Vec::new();
         let (into, rows) = staged
             .take_in(
                 &link.entity_id,
                 &incoming,
                 &dir,
                 LinkFieldPolicy::Merge,
-                &mut |_| Ok(()),
+                &mut |folder| {
+                    touched.push(folder.to_owned());
+                    Ok(())
+                },
             )
             .map_err(|e| facet_copy::link(&e))?;
+        // A later entry can reuse a removed name for unrelated notes.
+        // Remember the fold while that distinction is still observable.
+        for folder in touched {
+            if existing_path_kind(&destination.join(&folder))?.is_none() {
+                report.folded_folders.push(folder);
+            }
+        }
         if joined {
             report.links_combined += 1;
         }

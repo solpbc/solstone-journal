@@ -60,6 +60,7 @@ pub(crate) fn routes(journal_root: PathBuf) -> Router {
     let trash_orig_root = journal_root.clone();
     let dl_failed_root = journal_root.clone();
     let trash_failed_root = journal_root.clone();
+    let filing_root = journal_root.clone();
     let facet_add_root = journal_root.clone();
     let facet_discard_root = journal_root.clone();
     let search_update_root = journal_root.clone();
@@ -96,6 +97,10 @@ pub(crate) fn routes(journal_root: PathBuf) -> Router {
             post(move |headers, body| {
                 observer_failed_trash(trash_failed_root.clone(), headers, body)
             }),
+        )
+        .route(
+            "/app/health/api/integrity/facets/move-activities",
+            post(move |body| file_activities(filing_root.clone(), body)),
         )
         .route(
             "/app/health/api/integrity/facets/add",
@@ -1024,6 +1029,70 @@ struct FacetAddBody {
     title: Option<String>,
 }
 
+#[derive(Deserialize)]
+#[serde(deny_unknown_fields)]
+struct FilingRequest {
+    source: String,
+    destination: String,
+    destination_id: String,
+    confirm_sharing: bool,
+}
+
+async fn file_activities(
+    root: PathBuf,
+    body: Result<Json<FilingRequest>, axum::extract::rejection::JsonRejection>,
+) -> Response {
+    use solstone_core_convey_http::envelope::error_envelope;
+    use solstone_core_facets::{FilingDay, FilingError, move_unfiled_activities};
+    let Some(Json(req)) = body.ok().filter(|Json(req)| req.confirm_sharing) else {
+        return error_envelope(
+            "invalid_request",
+            "invalid request payload",
+            "",
+            StatusCode::BAD_REQUEST,
+        )
+        .into_response();
+    };
+    let result = tokio::task::spawn_blocking(move || {
+        let days =
+            move_unfiled_activities(&root, &req.source, &req.destination, &req.destination_id)?;
+        let complete = days
+            .values()
+            .all(|d| matches!(d, FilingDay::Filed { conflicts: 0, .. }));
+        let integrity = run_integrity_scan(&root, IntegrityScanOptions::default()).ok();
+        Ok(json!({
+            "status": if complete { "ok" } else { "partial" },
+            "source": req.source, "destination": req.destination,
+            "destination_id": req.destination_id, "days": days,
+            "refresh_failed": integrity.is_none(), "integrity": integrity,
+        }))
+    })
+    .await;
+    match result.unwrap_or(Err(FilingError::Unavailable)) {
+        Ok(body) => Json(body).into_response(),
+        Err(error) => {
+            let (status, code, message) = match error {
+                FilingError::InvalidSource => (
+                    StatusCode::CONFLICT,
+                    "invalid_source",
+                    "invalid source folder",
+                ),
+                FilingError::InvalidDestination => (
+                    StatusCode::CONFLICT,
+                    "invalid_destination",
+                    "invalid destination facet",
+                ),
+                FilingError::Unavailable => (
+                    StatusCode::INTERNAL_SERVER_ERROR,
+                    "unavailable",
+                    "filing result unavailable",
+                ),
+            };
+            error_envelope(code, message, "", status).into_response()
+        }
+    }
+}
+
 async fn facets_add(root: PathBuf, body: Option<Json<Value>>) -> Response {
     let Some(Json(raw_body)) = body else {
         return error_response(
@@ -1250,6 +1319,74 @@ mod tests {
         let bytes = to_bytes(resp.into_body(), usize::MAX).await.unwrap();
         let body: Value = serde_json::from_slice(&bytes).unwrap();
         (status, body)
+    }
+
+    #[tokio::test]
+    async fn unfiled_activities_need_confirmation_and_report_partial_results() {
+        let root = crate::test_support::root();
+        let dir = root.path().join("facets/__RUNTIME_FACETS__/activities");
+        fs::create_dir_all(&dir).unwrap();
+        let source = dir.join("20260308.jsonl");
+        let rows = "{\"id\":\"new\"}\n{\"id\":\"duplicate\"}\n{\"id\":\"duplicate\"}\n";
+        fs::write(&source, rows).unwrap();
+        solstone_core_facets::create_facet(
+            root.path(),
+            "work",
+            "Work",
+            "Test",
+            "#123456",
+            "",
+            None,
+        )
+        .unwrap();
+        let id = solstone_core_facets::admit_activity_destination(root.path(), "work").unwrap();
+        let app = crate::routes(root.path().to_path_buf());
+        let uri = "/app/health/api/integrity/facets/move-activities";
+        let malformed = app
+            .clone()
+            .oneshot(
+                Request::post(uri)
+                    .header("content-type", "application/json")
+                    .body(Body::from("{"))
+                    .unwrap(),
+            )
+            .await
+            .unwrap();
+        assert_eq!(malformed.status(), StatusCode::BAD_REQUEST);
+        let error: Value =
+            serde_json::from_slice(&to_bytes(malformed.into_body(), usize::MAX).await.unwrap())
+                .unwrap();
+        assert_eq!(error["reason_code"], "invalid_request");
+        assert!(error["detail"].is_string() && error["error"].is_string());
+        let mut req =
+            json!({"source":"__RUNTIME_FACETS__","destination":"work","destination_id":id});
+        let mut declined = req.clone();
+        declined["confirm_sharing"] = json!(false);
+        req["confirm_sharing"] = json!(true);
+        let mut stale = req.clone();
+        stale["destination_id"] = json!("stale");
+        let mut missing = req.clone();
+        missing.as_object_mut().unwrap().remove("confirm_sharing");
+        for (payload, expected, reason) in [
+            (missing, StatusCode::BAD_REQUEST, "invalid_request"),
+            (declined, StatusCode::BAD_REQUEST, "invalid_request"),
+            (stale, StatusCode::CONFLICT, "invalid_destination"),
+        ] {
+            let (status, error) = post_json(app.clone(), uri, payload).await;
+            assert_eq!(error["reason_code"], reason);
+            assert!(error["detail"].is_string() && error["error"].is_string());
+            assert_eq!(status, expected);
+            assert_eq!(fs::read_to_string(&source).unwrap(), rows);
+        }
+        let (status, body) = post_json(app, uri, req).await;
+        assert_eq!(status, StatusCode::OK);
+        assert_eq!(body["status"], "partial");
+        assert_eq!(
+            body["days"]["20260308"],
+            json!({"status":"filed","moved":1,"conflicts":2})
+        );
+        assert_eq!(body["refresh_failed"], false);
+        assert!(body["integrity"].is_object());
     }
 
     #[tokio::test]
