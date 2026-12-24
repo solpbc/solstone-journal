@@ -1409,6 +1409,19 @@ const places = {
     p.redrawn();
     assert.strictEqual(p.window.scrollY, 400);
   },
+  'two cards side by side stay when one gets shorter, though the browser kept to what is below them'() {
+    const p = placed();
+    const name = p.make('a name in the list', 230);
+    const below = p.make('the story below', 520);
+    p.row(130, false, name); p.set(name, below); p.fire('wheel'); p.rest();
+    const again = p.make('a name in the list', 230);
+    name.isConnected = false;
+    const row = p.row(130, false, again); p.set(again, below);
+    below.at -= 147;
+    p.window.scrollY -= 147;
+    p.redrawn();
+    assert.deepStrictEqual([p.top(row), p.top(below)], [130, 373]);
+  },
   'a card that grows under the line being read leaves the story below it where the browser kept it'() {
     for (const again of ['the night did not finish', 'last known: the night did not finish']) { // the same words, or changed ones
       for (const anchors of [true, false]) {

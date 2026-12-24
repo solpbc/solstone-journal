@@ -141,15 +141,15 @@
       drew = false;
       if (moving || restoring) return;
       if (!seen.length) { wait(); return; }
-      const ours = redrawn && Boolean(held || seen[0].list);
+      const ours = redrawn && Boolean(held || seen[0].list || seen[0].text === ROW);
       const now = window.scrollY || 0;
       const page = document.scrollingElement || document.documentElement;
       // Something else has moved the page since: the reader, a focus, or the
       // browser's own anchoring. That stands, so look again rather than undo it.
-      // When a list of names is drawn again it can only be the anchoring, which
-      // may have followed something the reader wasn't on: what is remembered says
-      // where they were. A line in a card has no such list. When the card grows
-      // below it, the anchoring keeps the story under the card in place.
+      // When a list of names, or the row it stands in, is drawn again it can only
+      // be the anchoring, which may have followed something the reader wasn't on:
+      // what is remembered says where they were. For any other line it stands:
+      // when the status card grows below one, it keeps the story in place.
       // A page that got too short for the place it was at is no one's move. The
       // end of a page can be part of a pixel past what its whole height says.
       if (!ours && Math.abs(now - at) > 1 && at <= page.scrollHeight - window.innerHeight + 1) { wait(); return; }
