@@ -326,6 +326,14 @@ pub fn sync_plaud_save(
                 stopped = true;
                 break;
             }
+            FiledPlaud::AlreadyImported => {
+                entry.insert("status".to_owned(), Value::String("skipped".to_owned()));
+                entry.insert(
+                    "skip_reason".to_owned(),
+                    Value::String("already_imported".to_owned()),
+                );
+                entry.remove("last_error");
+            }
             FiledPlaud::Imported(resolved) => {
                 let selected = resolved.timestamp.clone();
                 let imported_at = seams.preview.clock.now();
@@ -518,8 +526,24 @@ fn catalogue<M>(
 
 enum FiledPlaud {
     Imported(ResolvedImportTimestamp),
+    /// The same audio is already in the journal from another import.
+    AlreadyImported,
     Failed(PlaudFailureKind),
     Stopped,
+}
+
+/// The download an earlier sync kept in `import_id`, if it is still there, is
+/// this recording's, and hasn't put anything in the journal. An import that has
+/// keeps its record as it is, for its undo.
+fn kept_download(journal_root: &Path, import_id: &str, file_id: &str) -> Option<PathBuf> {
+    let directory = crate::staging::import_directory(journal_root, import_id).ok()?;
+    let metadata = crate::read_import_metadata(journal_root, import_id).ok()?;
+    let path = PathBuf::from(metadata.get("file_path")?.as_str()?);
+    (metadata.get("plaud_file_id")?.as_str() == Some(file_id)
+        && path.parent() == Some(directory.as_path())
+        && path.is_file()
+        && crate::import_trash::listed_segments(journal_root, import_id, "audio").is_empty())
+    .then_some(path)
 }
 
 fn import_file(
@@ -538,23 +562,17 @@ fn import_file(
     let Ok(semantic) = crate::validate_timestamp(&resolved.timestamp) else {
         return FiledPlaud::Failed(PlaudFailureKind::Pipeline);
     };
-    // The device time stays the source timestamp. The directory id is whatever
-    // the allocator can claim, so two recordings in one second do not share it.
-    let Ok(bound) = crate::bind_import_record(journal_root, &semantic, None) else {
-        return FiledPlaud::Failed(PlaudFailureKind::Download);
-    };
-    let selected = bound.import_id.as_str().to_owned();
-    let destination_dir = journal_root.join("imports").join(&selected);
-    let url = match seams.download.temporary_url(token, &file.id) {
-        Ok(url) => url,
-        Err(kind) => return FiledPlaud::Failed(kind),
-    };
-    let destination = match seams
-        .download
-        .download_for_file(&url, &destination_dir, file)
-    {
-        Ok(path) => path,
-        Err(kind) => return FiledPlaud::Failed(kind),
+    // One an earlier try downloaded is tried again where it is.
+    let kept = crate::allocate::slots(&semantic).find_map(|id| {
+        let path = kept_download(journal_root, id.as_str(), &file.id)?;
+        Some((id.as_str().to_owned(), path))
+    });
+    let (selected, destination) = match kept {
+        Some(kept) => kept,
+        None => match download_file(file, token, journal_root, &semantic, seams) {
+            Ok(downloaded) => downloaded,
+            Err(kind) => return FiledPlaud::Failed(kind),
+        },
     };
     let downloaded_bytes = std::fs::metadata(&destination).ok().map(|meta| meta.len());
     if destination.is_file() {
@@ -596,10 +614,57 @@ fn import_file(
             used_fallback: resolved.used_fallback,
             downloaded_bytes,
         }),
+        Ok(PipelineOutcome::Skipped { reason })
+            if reason == format!("{:?}", crate::SkipReason::AlreadyImported) =>
+        {
+            // Nothing from this copy went into the journal, and the import that
+            // has the recording keeps its own.
+            if let Err(error) = crate::discard_abandoned_import_records(journal_root, &selected) {
+                log::warn!("Plaud repeated download {selected}: {error}");
+            }
+            FiledPlaud::AlreadyImported
+        }
         Ok(PipelineOutcome::Skipped { .. })
         | Ok(PipelineOutcome::NoResult)
         | Ok(PipelineOutcome::Unrecognized)
         | Err(_) => FiledPlaud::Failed(PlaudFailureKind::Pipeline),
+    }
+}
+
+/// Download a recording into an import of its own. A recording that isn't ready,
+/// or doesn't arrive, leaves no import behind.
+fn download_file(
+    file: &PlaudFile,
+    token: &str,
+    journal_root: &Path,
+    semantic: &crate::Timestamp,
+    seams: &mut PlaudSaveSeams<'_>,
+) -> Result<(String, PathBuf), PlaudFailureKind> {
+    let url = seams.download.temporary_url(token, &file.id)?;
+    // The device time stays the source timestamp. The directory id is whatever
+    // the allocator can claim, so two recordings in one second do not share it.
+    let bound = match crate::bind_import_record(journal_root, semantic, None) {
+        Err(crate::ImportError::ImportIdExhausted { .. })
+            if crate::allocate::clear_empty_records(journal_root, semantic) =>
+        {
+            crate::bind_import_record(journal_root, semantic, None)
+        }
+        bound => bound,
+    }
+    .map_err(|_| PlaudFailureKind::Download)?;
+    let selected = bound.import_id.as_str().to_owned();
+    let destination_dir = journal_root.join("imports").join(&selected);
+    match seams
+        .download
+        .download_for_file(&url, &destination_dir, file)
+    {
+        Ok(destination) => Ok((selected, destination)),
+        Err(kind) => {
+            if let Err(error) = crate::discard_abandoned_import_records(journal_root, &selected) {
+                log::warn!("Plaud unfinished download {selected}: {error}");
+            }
+            Err(kind)
+        }
     }
 }
 

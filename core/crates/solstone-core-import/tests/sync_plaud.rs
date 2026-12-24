@@ -8,6 +8,7 @@ use std::rc::Rc;
 
 use jiff::tz::TimeZone;
 use jiff::{SignedDuration, Timestamp};
+use serde_json::{Value, json};
 use solstone_core_import::contract::{SyncPreviewRequest, SyncSaveRequest};
 use solstone_core_import::sync_plaud::{
     FilesystemPlaudStateWriter, ImportPipeline, PipelineAuto, PipelineImportRequest,
@@ -961,6 +962,229 @@ fn configure_utc(journal: &std::path::Path) {
         r#"{"identity":{"timezone":"UTC"}}"#,
     )
     .unwrap();
+}
+
+/// Plaud's side of a recording: not ready, then a download that breaks off,
+/// then the audio.
+struct Slow {
+    tries: usize,
+    downloads: usize,
+}
+impl PlaudDownload for Slow {
+    fn temporary_url(&mut self, _: &str, _: &str) -> Result<String, PlaudFailureKind> {
+        self.tries += 1;
+        if self.tries == 1 {
+            return Err(PlaudFailureKind::AudioNotReady);
+        }
+        Ok("https://example.invalid/audio.opus".to_owned())
+    }
+
+    fn download(&mut self, _: &str, destination: &Path) -> Result<(), PlaudFailureKind> {
+        if self.tries == 2 {
+            return Err(PlaudFailureKind::Download);
+        }
+        self.downloads += 1;
+        std::fs::write(destination, b"audio").map_err(|_| PlaudFailureKind::Download)
+    }
+}
+
+/// Fails once, then answers as told.
+struct SecondTime {
+    calls: Vec<String>,
+    answer: PipelineOutcome,
+}
+impl ImportPipeline for SecondTime {
+    fn import_one(
+        &mut self,
+        request: PipelineImportRequest<'_>,
+    ) -> Result<PipelineOutcome, String> {
+        self.calls.push(request.timestamp.unwrap().to_owned());
+        if self.calls.len() == 1 {
+            return Err("import failed".to_owned());
+        }
+        Ok(self.answer.clone())
+    }
+}
+
+/// Sync the recording `one`, and say how its entry stands.
+fn sync_one(
+    journal: &Path,
+    download: &mut dyn PlaudDownload,
+    pipeline: &mut dyn ImportPipeline,
+) -> Value {
+    let mut catalogue = Catalogue {
+        files: vec![file("one", 1_725_000_000_000.0, 60_000.0)],
+        fail: false,
+    };
+    let matches = Matches(BTreeMap::new());
+    let mut writer = Writer::default();
+    let mut seams = PlaudSaveSeams {
+        preview: PlaudPreviewSeams {
+            credential: &Credential,
+            catalogue: &mut catalogue,
+            manifests: &matches,
+            clock: &Clock,
+            state_writer: &mut writer,
+        },
+        download,
+        pipeline,
+    };
+    let request = PlaudSyncRequest::<SyncSaveRequest>::new(journal.to_path_buf());
+    let outcome = sync_plaud_save(&request, &mut seams).unwrap();
+    solstone_core_import::write_sync_state(journal, &outcome.state).unwrap();
+    outcome.state.root()["files"]["one"]["status"].clone()
+}
+
+/// Keep a download of the recording `one` at its moment, as a sync does.
+fn keep_download(journal: &Path) -> PathBuf {
+    let moment = solstone_core_import::validate_timestamp("20240830_064000").unwrap();
+    let id = solstone_core_import::bind_import_record(journal, &moment, None)
+        .unwrap()
+        .import_id;
+    let folder = journal.join("imports").join(id.as_str());
+    let audio = folder.join("one.opus");
+    std::fs::write(&audio, b"audio").unwrap();
+    let mut record = solstone_core_import::read_import_metadata(journal, id.as_str()).unwrap();
+    record.insert("source_hash".to_owned(), json!("hash"));
+    record.insert("file_path".to_owned(), json!(audio));
+    record.insert("plaud_file_id".to_owned(), json!("one"));
+    solstone_core_import::write_import_metadata(journal, id.as_str(), &record).unwrap();
+    folder
+}
+
+/// Earlier versions kept a copy for every sync of a recording that was already
+/// in the journal, until no more fit.
+#[test]
+fn a_moment_full_of_earlier_copies_of_a_recording_needs_no_download() {
+    let tree = TempDir::new().unwrap();
+    configure_utc(tree.path());
+    for _ in 0..60 {
+        keep_download(tree.path());
+    }
+    let mut download = Slow {
+        tries: 0,
+        downloads: 0,
+    };
+    let mut pipeline = SecondTime {
+        calls: Vec::new(),
+        answer: PipelineOutcome::Skipped {
+            reason: "AlreadyImported".to_owned(),
+        },
+    };
+    let said: Vec<Value> = (0..3)
+        .map(|_| sync_one(tree.path(), &mut download, &mut pipeline))
+        .collect();
+    assert_eq!(said, ["available", "skipped", "skipped"]);
+    assert_eq!((download.tries, pipeline.calls.len()), (0, 2));
+}
+
+/// An import that brought part of the recording in keeps its record, which its
+/// undo needs. The recording comes again in an import of its own.
+#[test]
+fn an_import_that_brought_something_in_is_neither_run_again_nor_dropped() {
+    let tree = TempDir::new().unwrap();
+    configure_utc(tree.path());
+    let folder = keep_download(tree.path());
+    let names = json!({"source_type": "audio", "segments": [
+        {"day": "20240830", "stream": "import.audio", "segment": "064000_300"}
+    ]});
+    std::fs::write(folder.join("imported.json"), names.to_string()).unwrap();
+    let mut download = Slow {
+        tries: 2,
+        downloads: 0,
+    };
+    let mut pipeline = SecondTime {
+        calls: Vec::new(),
+        answer: PipelineOutcome::Skipped {
+            reason: "AlreadyImported".to_owned(),
+        },
+    };
+    let said = [(); 2].map(|()| sync_one(tree.path(), &mut download, &mut pipeline));
+    assert_eq!(said, ["available", "skipped"]);
+    assert_eq!(download.downloads, 1);
+    let id = folder.file_name().unwrap().to_str().unwrap();
+    assert!(pipeline.calls.iter().all(|call| call != id));
+    let left = std::fs::read(folder.join("imported.json")).unwrap();
+    assert_eq!(left, names.to_string().into_bytes());
+    assert!(folder.join("import.json").is_file() && folder.join("one.opus").is_file());
+}
+
+#[test]
+fn trying_a_recording_again_leaves_one_import_and_one_download() {
+    for (answer, status, imports_left) in [
+        (PipelineOutcome::Imported, "imported", 1),
+        (
+            PipelineOutcome::Skipped {
+                reason: "AlreadyImported".to_owned(),
+            },
+            "skipped",
+            0,
+        ),
+    ] {
+        let tree = TempDir::new().unwrap();
+        configure_utc(tree.path());
+        let slots = || {
+            std::fs::read_dir(tree.path().join("imports")).map_or(0, |found| {
+                found
+                    .filter_map(Result::ok)
+                    .filter(|entry| entry.path().join("import.json").is_file())
+                    .count()
+            })
+        };
+        // Earlier versions left an empty import for every try, until none fit.
+        let taken = solstone_core_import::validate_timestamp("20240830_064000").unwrap();
+        let records: Vec<PathBuf> = (0..60)
+            .map(|_| {
+                let bound = solstone_core_import::bind_import_record(tree.path(), &taken, None);
+                let id = bound.unwrap().import_id.as_str().to_owned();
+                tree.path().join("imports").join(id).join("import.json")
+            })
+            .collect();
+        assert!(solstone_core_import::bind_import_record(tree.path(), &taken, None).is_err());
+        // Before 2.0.85 it held two ids and no more. One that says anything else is
+        // another import's.
+        let change = |at: usize, field: &str, value: Option<&str>| {
+            let bytes = std::fs::read(&records[at]).unwrap();
+            let mut record: Value = serde_json::from_slice(&bytes).unwrap();
+            let fields = record.as_object_mut().unwrap();
+            match value {
+                Some(value) => fields.insert(field.to_owned(), json!(value)),
+                None => fields.remove(field),
+            };
+            std::fs::write(&records[at], record.to_string()).unwrap();
+            record.to_string()
+        };
+        change(1, "originals_policy_v1", None);
+        let kept = [
+            (2, change(2, "setting", Some("speakers"))),
+            (3, change(3, "source_timestamp", Some("20240830_063959"))),
+            (4, change(4, "import_id", Some("20240830_063959"))),
+        ];
+
+        let mut download = Slow {
+            tries: 0,
+            downloads: 0,
+        };
+        let mut pipeline = SecondTime {
+            calls: Vec::new(),
+            answer,
+        };
+        let mut left = Vec::new();
+        let mut last = None;
+        for _ in 0..5 {
+            last = Some(sync_one(tree.path(), &mut download, &mut pipeline));
+            left.push(slots());
+        }
+        assert_eq!(last.unwrap(), status);
+        // Not ready, broken off, not imported, then done, then nothing to do.
+        assert_eq!(left, [60, 3, 4, 3 + imports_left, 3 + imports_left]);
+        for (at, record) in kept {
+            assert_eq!(std::fs::read_to_string(&records[at]).unwrap(), record);
+        }
+        assert_eq!(download.downloads, 1);
+        assert_eq!(pipeline.calls.len(), 2);
+        assert_eq!(pipeline.calls[0], pipeline.calls[1]);
+    }
 }
 
 struct StoppingPipeline {

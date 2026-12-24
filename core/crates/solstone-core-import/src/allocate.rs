@@ -260,6 +260,33 @@ pub fn bind_import_record_where(
     })
 }
 
+/// The records an import asked for at `requested` could have been given.
+pub(crate) fn slots(requested: &Timestamp) -> impl Iterator<Item = Timestamp> + '_ {
+    (0..IMPORT_ID_PROBE_LIMIT).filter_map(|offset| shift_timestamp(requested, offset).ok())
+}
+
+/// Remove the records in `requested`'s slots that are still exactly as an import
+/// begins: earlier tries whose recording never came. A record that holds anything
+/// else is kept. Returns whether one was removed.
+pub(crate) fn clear_empty_records(journal_root: &Path, requested: &Timestamp) -> bool {
+    let empty = |id: &Timestamp| {
+        let begun = identity_metadata(id, requested, None);
+        // Before the originals policy, an import began with its two ids.
+        let mut older = begun.clone();
+        older.remove(crate::originals::NEW_IMPORT);
+        let only_the_record = list_dir_entries(&journal_root.join("imports").join(id.as_str()))
+            .is_ok_and(|entries| entries.iter().all(|entry| entry.name == "import.json"));
+        only_the_record
+            && read_import_metadata(journal_root, id.as_str())
+                .is_ok_and(|metadata| metadata == begun || metadata == older)
+    };
+    slots(requested)
+        .filter(empty)
+        .filter(|id| crate::discard_abandoned_import_records(journal_root, id.as_str()).is_ok())
+        .count()
+        > 0
+}
+
 /// Bind exactly the import record `import_id`, as a page start names it: no other
 /// record is found or made. The whole-journal-restore guard and the saved-start
 /// revocation are the ones a normal binding takes.
