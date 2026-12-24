@@ -4187,6 +4187,24 @@ body.presentation-mode .entity-desc { color: var(--ink-soft); }
     return noteHides.get(subject);
   }
 
+  // The copies that a press on a note is still out for. Another press on one of them
+  // would end the first untold, and with it the words typed for the note. So until
+  // that has ended and is drawn its row sends no other, and an editor open on it
+  // stays. Words can be typed meanwhile.
+  const notesOut = new Set();
+  const noteOut = (subjects) => [...notesOut].some((held) => held.some((subject) => subjects.includes(subject)));
+  async function holdNote(subjects, press) {
+    const draw = () => document.querySelectorAll('.note-action-tray').forEach((tray) => tray.drawOut?.());
+    notesOut.add(subjects);
+    draw();
+    try {
+      await press();
+    } finally {
+      notesOut.delete(subjects);
+      draw();
+    }
+  }
+
   // Reads whether a note's copy shows: 'shown', 'hidden', or 'open' while a hide
   // of it from this page can still land. What another tab or another device sends
   // can land right after the read, and nothing here knows of it.
@@ -5614,6 +5632,10 @@ function renderObservationItem(obs, { facet = false, curatable = false, entity =
     const notifyMutated = async (info) => {
       if (typeof onMutated === 'function') await onMutated(info);
     };
+    const subjects = copies.map((copy) => noteSubject(entity.id, copy));
+    tray.drawOut = () => [...tray.querySelectorAll('button'), ...editorSlot.querySelectorAll('.btn-primary')].forEach((button) => {
+      if (button !== editBtn) button.disabled = noteOut(subjects);
+    });
     // What a press did to only some of the copies, or found changed, is read
     // again; the notice says the rest isn't done.
     const failedCopies = (button, errBox) => (text, { done, stale }) => {
@@ -5637,6 +5659,10 @@ function renderObservationItem(obs, { facet = false, curatable = false, entity =
     editBtn.dataset.noteAction = 'edit';
     editBtn.textContent = window.JournalI18n.render('journal.window.entities.curation.notes.menu.edit');
     editBtn.onclick = () => {
+      if (noteOut(subjects) && editorSlot.childNodes.length) {
+        editorSlot.querySelector('textarea, select')?.focus();
+        return;
+      }
       editorSlot.replaceChildren();
       const wrap = document.createElement('div');
       wrap.className = 'facet-rel-inline-edit';
@@ -5670,7 +5696,7 @@ function renderObservationItem(obs, { facet = false, curatable = false, entity =
         saveBtn.disabled = true;
         errBox.hidden = true;
         const close = closesSaved(editorSlot, [textarea], saveBtn, () => editorSlot.replaceChildren(), errBox);
-        await followChange((late) => changeNoteCopies(copies, (copy, ending) => changeEntityNote(ctx, entity.id, copy, { content: nextText }, ending), late), {
+        await holdNote(subjects, () => followChange((late) => changeNoteCopies(copies, (copy, ending) => changeEntityNote(ctx, entity.id, copy, { content: nextText }, ending), late), {
           item: nextText,
           fallback: window.JournalI18n.render('journal.window.entities.curation.notes.error.save'),
           done: () => {
@@ -5678,11 +5704,12 @@ function renderObservationItem(obs, { facet = false, curatable = false, entity =
             return notifyMutated({ kind: 'edit', row });
           },
           failed: failedCopies(saveBtn, errBox),
-        });
+        }));
       };
       actions.append(saveBtn, cancelBtn);
       wrap.append(textarea, helper, errBox, actions);
       editorSlot.appendChild(wrap);
+      if (noteOut(subjects)) tray.drawOut();
       textarea.focus();
     };
     tray.appendChild(editBtn);
@@ -5769,7 +5796,7 @@ function renderObservationItem(obs, { facet = false, curatable = false, entity =
               onClick: () => restoreCopies(made),
             }] : [],
           });
-          await followChange((late) => keepNoteCopy(ctx, entity.id, keepCopy, otherCopies, late), {
+          await holdNote(subjects, () => followChange((late) => keepNoteCopy(ctx, entity.id, keepCopy, otherCopies, late), {
             item: row.content,
             fallback: window.JournalI18n.render('journal.window.entities.curation.notes.error.hide'),
             done: () => {
@@ -5783,7 +5810,7 @@ function renderObservationItem(obs, { facet = false, curatable = false, entity =
               if (result.state !== 'refused' && result.made?.length) told(result);
               return failed(text, result);
             },
-          });
+          }));
         };
         actions.append(submitBtn, cancelBtn);
         panel.append(label, select, effect, errBox, actions);
@@ -5844,7 +5871,7 @@ function renderObservationItem(obs, { facet = false, curatable = false, entity =
             submitBtn.disabled = true;
             errBox.hidden = true;
             const close = closesSaved(editorSlot, [select], submitBtn, () => editorSlot.replaceChildren(), errBox);
-            await followChange((late) => settleChange({
+            await holdNote(subjects, () => followChange((late) => settleChange({
               url: `/app/entities/api/${encodeURIComponent(row.facet)}/entity/${encodeURIComponent(entity.id)}/observations/${encodeURIComponent(row.id)}/move`,
               payload: { to_facet: toFacet },
               subject: `note:${row.facet}:${entity.id}:${row.id}`,
@@ -5866,7 +5893,7 @@ function renderObservationItem(obs, { facet = false, curatable = false, entity =
                 return notifyMutated({ kind: 'move', row, toFacet });
               },
               failed: failIn(errBox, submitBtn),
-            });
+            }));
           };
           actions.append(submitBtn, cancelBtn);
           panel.append(label, select, effect, errBox, actions);
@@ -5883,7 +5910,7 @@ function renderObservationItem(obs, { facet = false, curatable = false, entity =
     hideBtn.textContent = window.JournalI18n.render('journal.window.entities.curation.notes.menu.hide');
     hideBtn.onclick = async () => {
       hideBtn.disabled = true;
-      await followChange((late) => changeNoteCopies(copies, (copy, ending) => changeEntityNote(ctx, entity.id, copy, { hide: true }, ending), late), {
+      await holdNote(subjects, () => followChange((late) => changeNoteCopies(copies, (copy, ending) => changeEntityNote(ctx, entity.id, copy, { hide: true }, ending), late), {
         item: row.content,
         fallback: window.JournalI18n.render('journal.window.entities.curation.notes.error.hide'),
         done: () => notifyMutated({ kind: 'hide', row }),
@@ -5904,9 +5931,10 @@ function renderObservationItem(obs, { facet = false, curatable = false, entity =
           }],
         }),
         failed: failedCopies(hideBtn),
-      });
+      }));
     };
     tray.appendChild(hideBtn);
+    if (noteOut(subjects)) tray.drawOut();
 
     menuBtn.onclick = () => {
       const opening = tray.hidden;
@@ -10648,8 +10676,10 @@ function detachChosenFromFacet() {
 }
 
 // One after another, stopping at the first that isn't detached: it stays
-// ticked with its reason, and so do the ones after it.
-async function detachFacetSet(items) {
+// ticked with its reason, and so do the ones after it. One that the owner has
+// changed again meanwhile is that change's to tell.
+async function detachFacetSet(asked) {
+  const items = [...asked];
   const facet = currentFacet;
   const facetName = String(facetTitle(facet));
   const couldnt = window.JournalI18n.render('journal.window.entities.window.state.text.couldn.t.detach.entity');
@@ -10673,12 +10703,14 @@ async function detachFacetSet(items) {
     unsaid = tell();
   };
   const still = window.solContinuity.visit();
-  for (const entity of items) {
-    result = still() ? await changeEntityLink(ctx, entity, facet, false, { late }) : { state: 'not_sent' };
-    if (result.state === 'dropped') return;
-    if (result.state !== 'saved') break;
-    done += 1;
+  while (done < items.length) {
+    result = still() ? await changeEntityLink(ctx, items[done], facet, false, { late }) : { state: 'not_sent' };
+    if (ctx.disposed) return;
+    if (result.state === 'dropped') items.splice(done, 1);
+    else if (result.state === 'saved') done += 1;
+    else break;
   }
+  if (!items.length) return;
   await askAfterRest(result);
   told = true;
   if (currentFacet === facet) {
@@ -10884,7 +10916,8 @@ function openFacetMoveModalForItems(fromFacet, items, opener, options = {}) {
 }
 
 async function executeFacetMove(state, toFacet) {
-  const { fromFacet, fromTitle, items, onDone, fromSelectBar } = state;
+  const { fromFacet, fromTitle, onDone, fromSelectBar } = state;
+  const items = [...state.items];
   const toTitle = String(facetTitle(toFacet));
   const couldnt = window.JournalI18n.render('journal.window.entities.response.detail.entity.move.failed');
   let done = 0;
@@ -10914,9 +10947,11 @@ async function executeFacetMove(state, toFacet) {
     window.AppServices.notifications.dismiss(unsaid);
     unsaid = tell();
   };
-  // One after another, stopping at the first that isn't moved.
+  // One after another, stopping at the first that isn't moved. One that the
+  // owner has changed again meanwhile is that change's to tell.
   const still = window.solContinuity.visit();
-  for (const item of items) {
+  while (done < items.length) {
+    const item = items[done];
     const id = item.id || item.entity_id;
     result = !still() ? { state: 'not_sent' } : await settleChange({
       url: '/app/entities/api/move',
@@ -10938,10 +10973,12 @@ async function executeFacetMove(state, toFacet) {
       shown: (read, was) => !linkedToFacet(was, toFacet) && linkedToFacet(read, toFacet) && !linkedToFacet(read, fromFacet),
       late,
     });
-    if (result.state === 'dropped') return;
-    if (result.state !== 'saved') break;
-    done += 1;
+    if (ctx.disposed) return;
+    if (result.state === 'dropped') items.splice(done, 1);
+    else if (result.state === 'saved') done += 1;
+    else break;
   }
+  if (!items.length) return;
   await askAfterRest(result);
   if (fromSelectBar && currentFacet === fromFacet) {
     const failed = items.slice(done);
@@ -13862,10 +13899,9 @@ async function finishDuplicateReport(report, { again = false } = {}) {
     f += 1;
     if (!status && !listed.has(key)) unsettled ||= window.SolWrites.unsettledText('unconfirmed');
   });
-  if (!again) {
-    tidyState.dupConfirm = null;
-    tidyState.dupSelected.clear();
-  }
+  if (!again) tidyState.dupConfirm = null;
+  // A pair that wasn't sent, or that nobody can speak for, stays picked.
+  report.statuses.forEach((status, key) => { if (status !== 'failed') tidyState.dupSelected.delete(key); });
   const text = report.kind === 'merge' ? mergeReportText(m, f, t) : keepReportText(m, f, t);
   // The one without an answer may still be merged, or kept.
   tidyState.dupStatus = [m || !unsettled ? text : '', unsettled].filter(Boolean).join(' ');

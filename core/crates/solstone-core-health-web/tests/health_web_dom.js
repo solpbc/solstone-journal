@@ -8020,8 +8020,46 @@ test('the result of trying all takes the answer of a step that its row sends aft
   assert.strictEqual(later.allSays(), `${counted(later, 0, 2)} ${doubt(later)} ${notSentText(later.context)}`);
   later.context.window.SolQuestion.ask = async () => true;
   await later.pressRow('v1');
+  assert.strictEqual(later.allSays(), `${counted(later, 0, 2)} ${doubt(later)}`, 'and says no more that it was not sent once it is on its way');
   await later.end('v1', TOOK.retry);
   assert.strictEqual(later.allSays(), `${counted(later, 1, 2)} ${doubt(later)}`);
+});
+
+test('trying all never sends a step again that its row saved while the question was open', async () => {
+  for (const [reply, says] of [[TOOK.retry, page => counted(page, 2, 2)], [500, page => `${counted(page, 1, 2)} ${doubt(page)}`]]) {
+    const page = await openRetries(u1, v1);
+    await press(page, '[data-held-retry-all-open]');
+    await page.pressRow('v1');
+    await page.end('v1', TOOK.retry);
+    await page.list(u1);
+    await press(page, '[data-held-retry-all-confirm-button]');
+    await page.end('u1', reply);
+    assert.deepStrictEqual([page.sent.join(), page.allSays()], ['v1,u1', says(page)]);
+  }
+});
+
+test('a row never sends a step again that trying all saved after the press', async () => {
+  const refused = () => new Response(JSON.stringify({ status: 'error', reason_code: 'reprocess_past_only', error: 'only past days' }), { status: 400 });
+  const u2 = unitHold('u2');
+  for (const left of [false, true]) {
+    const page = await openRetries(u1, u2, v1);
+    await all(page);
+    await page.end('u1', refused());
+    await page.pressRow('u1');
+    await page.end('u2', TOOK.retry);
+    // It may have run by then.
+    if (left) await page.list(u1, v1);
+    await page.end('u1', TOOK.retry);
+    assert.strictEqual(page.sent.join(), 'u1,u2,u1,v1', `left: ${left}`);
+    assert.strictEqual(page.rowSays('u1'), left ? TOOK.retry.message : counted(page, 2, 2));
+    await page.end('v1', TOOK.retry);
+    assert.strictEqual(page.allSays(), counted(page, 3, 3), `left: ${left}`);
+    // A later press asks for all of the row anew.
+    await page.pressRow('u1');
+    assert.strictEqual(page.sent.join(), 'u1,u2,u1,v1,u1');
+    await page.end('u1', TOOK.retry);
+    assert.strictEqual(page.sent.join(), `u1,u2,u1,v1,u1${left ? '' : ',u2'}`);
+  }
 });
 
 test('a row leaves a step to its own answer when trying all has sent it', async () => {
