@@ -513,6 +513,142 @@ fn apple_journal_preview_run_audio_image_and_trash_companions_round_trip() {
 }
 
 #[test]
+fn a_recording_that_could_not_be_read_is_said_and_comes_in_the_next_time() {
+    let journal = tempfile::tempdir().unwrap();
+    let uploads = tempfile::tempdir().unwrap();
+    write_utc_zone(journal.path());
+    let entry = r#"<html><body><div class="pageContainer">
+<div class="pageHeader">Wednesday, November 18, 2026</div>
+<div class="assetGrid">
+<div id="A" class="gridItem assetType_audio"><audio controls><source src="../Resources/GOOD.m4a" type="audio/mp4"></audio></div>
+<div id="B" class="gridItem assetType_audio"><audio controls><source src="../Resources/BAD.m4a" type="audio/mp4"></audio></div>
+<div id="C" class="gridItem assetType_photo"><img src="../Resources/PHOTO.png" /></div>
+</div>
+<div class="title">Morning Walk</div>
+<div class='bodyText'><p>Walked by the creek.</p></div>
+</div></body></html>"#;
+    let archive = uploads.path().join("AppleJournalEntries.zip");
+    let at = br#"{"date":816703380.0}"#;
+    // Each export of the same entries is a file of its own.
+    let import = |timestamp: &str| {
+        fs::write(
+            &archive,
+            build_stored_zip(&[
+                (
+                    "AppleJournalEntries/Entries/2026-11-18_Morning_Walk.html",
+                    entry.as_bytes(),
+                ),
+                (
+                    "AppleJournalEntries/Resources/GOOD.m4a",
+                    &decode_b64(TINY_M4A_B64),
+                ),
+                ("AppleJournalEntries/Resources/GOOD.json", at),
+                (
+                    "AppleJournalEntries/Resources/BAD.m4a",
+                    b"ftypM4A not a recording",
+                ),
+                ("AppleJournalEntries/Resources/BAD.json", at),
+                ("AppleJournalEntries/Resources/PHOTO.png", TINY_PNG),
+                ("AppleJournalEntries/Resources/PHOTO.json", at),
+                (
+                    "AppleJournalEntries/Resources/exported.txt",
+                    timestamp.as_bytes(),
+                ),
+            ]),
+        )
+        .unwrap();
+        let reindex = IndexScan {
+            journal: journal.path().to_path_buf(),
+        };
+        let (run, id) = run_with_seams(
+            RegistryDispatch {
+                media: archive.clone(),
+                source: RegistrySource::AppleJournal,
+                timestamp: timestamp.to_owned(),
+                dry_run: false,
+                json: true,
+                force: false,
+                owner_timestamp: None,
+                fallback_timestamp: None,
+                facet: ImportFacet::Unattended,
+                listed_moves_shown: None,
+                bulk_selection: Default::default(),
+            },
+            journal.path(),
+            &SourceSeams {
+                pdf: &NullPdfWorker,
+                model: &NullDocumentModelClient,
+                image: &DescribedImage,
+                reindex: &reindex,
+            },
+        );
+        assert_eq!(run.exit_code, 0, "{}", run.stderr);
+        let id = id.expect("import id");
+        let said = fs::read_to_string(journal.path().join("imports").join(&id).join("finish.txt"))
+            .unwrap();
+        (id, said)
+    };
+    let day = journal.path().join("chronicle/20261118");
+    let segments = |stream: &str| match fs::read_dir(day.join(stream)) {
+        Ok(found) => found
+            .filter_map(Result::ok)
+            .filter(|entry| entry.path().is_dir())
+            // A deleted segment leaves its folder, with only the mark of the delete.
+            .filter(|entry| !solstone_core_segment::owner_deleted(&entry.path()).unwrap())
+            .count(),
+        Err(_) => 0,
+    };
+
+    // Recordings have nowhere to go this time.
+    fs::create_dir_all(&day).unwrap();
+    fs::write(day.join("import.audio"), b"in the way").unwrap();
+    let (first, said) = import("20261202_000100");
+    assert!(
+        said.contains("1 attachment came in"),
+        "the photo alone: {said}"
+    );
+    assert!(
+        said.contains("attachments that could not be read · 2"),
+        "{said}"
+    );
+    fs::remove_file(day.join("import.audio")).unwrap();
+
+    // The next export brings only the recording that can be read.
+    let (second, said) = import("20261202_000200");
+    assert_ne!(first, second);
+    assert!(said.contains("1 attachment came in"), "{said}");
+    assert!(
+        said.contains("attachments that could not be read · 1"),
+        "{said}"
+    );
+    let counts = || ["import.apple_journal", "import.image", "import.audio"].map(segments);
+    assert_eq!(counts(), [1, 1, 1]);
+    let note = fs::read_dir(day.join("import.apple_journal"))
+        .unwrap()
+        .filter_map(Result::ok)
+        .find_map(|entry| fs::read_to_string(entry.path().join("note_transcript.md")).ok())
+        .unwrap();
+    assert_eq!(note.matches("Walked by the creek.").count(), 1);
+    let (_, said) = import("20261202_000300");
+    assert!(!said.contains("came in"), "{said}");
+    assert_eq!(counts(), [1, 1, 1]);
+
+    // An import that missed something is still deleted whole.
+    solstone_core_import::import_trash::Imports::new(
+        &NoIndex,
+        &solstone_core_retention::made_from::NothingMade,
+    )
+    .trash(
+        journal.path(),
+        &first,
+        Action::ImportDelete,
+        Surface::Web { page: Page::Import },
+    )
+    .expect("trash the first import");
+    assert_eq!(counts(), [0, 0, 1]);
+}
+
+#[test]
 fn day_one_registry_publishes_notes_and_reports_what_was_missing() {
     let journal = tempfile::tempdir().unwrap();
     let files = tempfile::tempdir().unwrap();

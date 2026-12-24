@@ -702,6 +702,7 @@ pub fn plan(
             skipped,
             heic_skipped: 0,
             updates: vec![],
+            counts: None,
         },
         updates,
         attachments: assets,

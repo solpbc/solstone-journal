@@ -92,6 +92,8 @@ pub struct PlannedAudio {
     pub owner_timestamp: String,
     pub source_instant: Timestamp,
     pub day: String,
+    /// The [`StoredEntry`] this recording belongs to.
+    pub record_key: String,
 }
 
 /// Read-only import plan. Nothing is written until the host executes and commits.
@@ -108,6 +110,71 @@ pub struct Plan {
     pub skipped: usize,
     pub heic_skipped: u64,
     pub updates: Vec<StoredEntry>,
+    pub(crate) counts: Option<FinishCounts>,
+}
+
+impl Plan {
+    /// Say what came in when some recordings didn't. An `unread` recording is
+    /// forgotten, so the next import of its entry tries it again. A `silent`
+    /// one has no audio track, so there is nothing to try.
+    pub fn leave_out_audio(&mut self, unread: &[PlannedAudio], silent: usize) {
+        for clip in unread {
+            let hash = hex_sha256(&clip.bytes);
+            for entry in &mut self.updates {
+                if entry.record_key == clip.record_key {
+                    entry.audio_hashes.retain(|kept| *kept != hash);
+                }
+            }
+        }
+        let left_out = unread.len() + silent;
+        if left_out == 0 {
+            return;
+        }
+        let locale = solstone_core_cli_copy::cli_locale();
+        let mut lines = Vec::new();
+        if let Some(counts) = &mut self.counts {
+            counts.attachments = counts
+                .attachments
+                .saturating_sub(u64::try_from(left_out).unwrap_or(u64::MAX));
+            lines.push(counts.render(locale));
+        }
+        lines.extend(heic_note(self.heic_skipped, locale));
+        for (count, key) in [
+            (
+                silent,
+                "journal.window.transcripts.state.failed.final.no.audio.stream.desc",
+            ),
+            (unread.len(), "journal.window.import.day.one.damaged"),
+        ] {
+            if count > 0 {
+                let words = solstone_core_window_catalog::text(locale, key);
+                lines.push(format!("{words} · {count}"));
+            }
+        }
+        lines.retain(|line| !line.is_empty());
+        self.summary = lines.join(" ");
+        self.finish_display = None;
+    }
+}
+
+/// How many photos were in a format the journal can't read.
+fn heic_note(skipped: u64, locale: &str) -> Option<String> {
+    let count = skipped.to_string();
+    (skipped > 0).then(|| {
+        solstone_core_window_catalog::render(
+            locale,
+            "journal.window.import.response.apple.journal.heic.skipped",
+            &[
+                ("count", solstone_core_window_catalog::Value::String(&count)),
+                (
+                    "quantity",
+                    solstone_core_window_catalog::Value::Cardinal(
+                        i64::try_from(skipped).unwrap_or(i64::MAX),
+                    ),
+                ),
+            ],
+        )
+    })
 }
 
 /// Produce a standard `solstone.import.size.v1` preview without writing anything or
@@ -218,6 +285,7 @@ fn refused(line: &str) -> Plan {
         skipped: 0,
         heic_skipped: 0,
         updates: Vec::new(),
+        counts: None,
     }
 }
 
@@ -553,25 +621,11 @@ fn decide(
     };
     let mut summary = counts.render(solstone_core_window_catalog::ENGLISH);
     let finish_display = if heic_skipped == 0 && !summary.is_empty() {
-        serde_json::to_vec(&FinishDisplay::new(counts, &summary)).ok()
+        serde_json::to_vec(&FinishDisplay::new(counts.clone(), &summary)).ok()
     } else {
         None
     };
-    if heic_skipped > 0 {
-        let count = heic_skipped.to_string();
-        let note = solstone_core_window_catalog::render(
-            solstone_core_window_catalog::ENGLISH,
-            "journal.window.import.response.apple.journal.heic.skipped",
-            &[
-                ("count", solstone_core_window_catalog::Value::String(&count)),
-                (
-                    "quantity",
-                    solstone_core_window_catalog::Value::Cardinal(
-                        i64::try_from(heic_skipped).unwrap_or(i64::MAX),
-                    ),
-                ),
-            ],
-        );
+    if let Some(note) = heic_note(heic_skipped, solstone_core_window_catalog::ENGLISH) {
         if summary.is_empty() {
             summary = note;
         } else {
@@ -594,6 +648,7 @@ fn decide(
         skipped,
         heic_skipped,
         updates,
+        counts: Some(counts),
     })
 }
 
@@ -646,6 +701,7 @@ fn collect_new_media(
             owner_timestamp,
             source_instant: ts,
             day,
+            record_key: stored.record_key.clone(),
         });
     }
 }

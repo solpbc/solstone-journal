@@ -1419,14 +1419,22 @@ fn run_entry_journal(
         Ok(success) => success,
         Err(e) => return fail(source_failed_text(name, &e)),
     };
-    let JournalAudio {
-        segments: audio_segments,
-        files: audio_files,
-        installs: mut audio_installs,
-        ..
-    } = install_journal_audio(journal, &import_id, &dispatch, &planned.audio);
-    attachment_segments.extend(audio_segments);
-    attachment_files.extend(audio_files);
+    let mut audio_installs = Vec::new();
+    let mut unread_audio = Vec::new();
+    let mut silent_audio = 0;
+    for clip in std::mem::take(&mut planned.audio) {
+        let placed =
+            install_journal_audio(journal, &import_id, &dispatch, std::slice::from_ref(&clip));
+        if placed.no_track {
+            silent_audio += 1;
+        } else if placed.segments.is_empty() {
+            unread_audio.push(clip);
+        }
+        attachment_segments.extend(placed.segments);
+        attachment_files.extend(placed.files);
+        audio_installs.extend(placed.installs);
+    }
+    planned.leave_out_audio(&unread_audio, silent_audio);
     if let Some(mut counts) = counts {
         let mut failed = std::collections::BTreeSet::new();
         let mut silent_videos = std::collections::BTreeSet::new();
@@ -1502,6 +1510,7 @@ fn run_entry_journal(
                                 owner_timestamp,
                                 source_instant: asset.stamp,
                                 day: when.strftime("%Y%m%d").to_string(),
+                                record_key: String::new(),
                             }],
                         );
                         if no_track && asset.kind == "video" {
