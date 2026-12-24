@@ -42,9 +42,10 @@ use solstone_core_segment::photo_observation::{
     is_safe_photo_selector, library_photo_is_private,
 };
 use solstone_core_segment::photo_receipt::{
-    FolderEventLink, JournalPhotoReceiptStore, PhotoReceiptError, PhotoReceiptLookup,
-    PhotoReceiptMatch, PhotoReceiptOutcome, PhotoReceiptRecord, PhotoReceiptRequest,
-    PhotoReceiptStore, PhotoSourceRef, ReceiptAliasKey, ReceiptMatchKind, collection_ref_hash,
+    FolderEventLink, JournalPhotoReceiptStore, PHOTO_RECEIPT_SCHEMA_V1, PhotoReceiptError,
+    PhotoReceiptLookup, PhotoReceiptMatch, PhotoReceiptOutcome, PhotoReceiptRecord,
+    PhotoReceiptRequest, PhotoReceiptStore, PhotoSourceRef, ReceiptAliasKey, ReceiptMatchKind,
+    collection_ref_hash,
 };
 use solstone_core_segment::{PHOTOS_SOURCE, SegmentDir};
 
@@ -648,12 +649,24 @@ fn supplied_by_cloud_peer(
         submitter_cid: cid.to_owned(),
         local_id: asset.to_owned(),
     };
-    let records = JournalPhotoReceiptStore::new(journal)
-        .lookup_segment_receipts(&PhotoSegmentCoordinate {
-            day: receipt.day.clone(),
-            stream: receipt.stream.clone(),
-            segment: receipt.segment.clone(),
-        })
+    let store = JournalPhotoReceiptStore::new(journal);
+    let coord = PhotoSegmentCoordinate {
+        day: receipt.day.clone(),
+        stream: receipt.stream.clone(),
+        segment: receipt.segment.clone(),
+    };
+    // Every writer that adds a source reference also indexes the segment under
+    // the same lock, so a schema 1 receipt without that entry has no evidence to
+    // find. The store would read every receipt to say so, once for each photo.
+    if receipt.schema <= PHOTO_RECEIPT_SCHEMA_V1
+        && !store
+            .has_segment_index(&coord)
+            .map_err(|e| RebuildError::Transient(e.to_string()))?
+    {
+        return Ok(false);
+    }
+    let records = store
+        .lookup_segment_receipts(&coord)
         .map_err(|e| RebuildError::Transient(e.to_string()))?;
     let scoped_hash = scoped.alias_key_hash();
     let mut refs = records

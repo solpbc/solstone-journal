@@ -4088,6 +4088,12 @@ fn apple_recovery_peer_retry_does_not_own_the_scanners_local_id() {
             let mut prior = proof();
             prior.as_object_mut().unwrap().remove("cloud_peer_supply");
             fs::write(&path, serde_json::to_vec(&prior).unwrap()).unwrap();
+            // An old copy of the receipt still finds the evidence of a peer.
+            let mut receipt = crate::received::lookup_cloud_only(root, "C")
+                .unwrap()
+                .unwrap();
+            receipt.schema = 1;
+            assert_eq!(crate::raw::receipt_owner_cid(root, &receipt), None);
         } else {
             fs::remove_file(&path).unwrap();
         }
@@ -4189,4 +4195,47 @@ fn apple_recovery_favorite_after_canonical_change() {
         assert!(wanted(), "delta {delta} cut {cut}");
         assert!(accepted_apple(root, peer, "favorite", Some("cloud-saved")).is_file());
     }
+}
+
+/// Receipts saved before the segment index existed name no sources, so asking
+/// who sent one must not read every other receipt. The status read asks once
+/// for each photo.
+#[test]
+fn an_old_photos_sender_is_known_without_reading_the_other_receipts() {
+    let tmp = tempfile::tempdir().unwrap();
+    let root = tmp.path();
+    let cid = "sha256:phone";
+    let receipt = kept_before_the_segment_index(root, cid);
+    let received = root.join("config/photos/received");
+    let other = received.join("ff");
+    fs::create_dir_all(&other).unwrap();
+    fs::write(other.join(format!("{}.json", "f".repeat(64))), "{").unwrap();
+
+    assert_eq!(
+        crate::raw::receipt_owner_cid(root, &receipt).as_deref(),
+        Some(cid)
+    );
+}
+
+/// One kept photo whose receipt is as it was before the segment index.
+fn kept_before_the_segment_index(root: &Path, cid: &str) -> crate::received::PhotoReceipt {
+    write_authorized_clients(root, &[cid]);
+    let detector = empty_detector(root);
+    scan_phone(root, cid, vec![apple_picture("x", "C")]);
+    choose_range(root, &RangeSpec::Preset("all".into())).unwrap();
+    let raw = accepted_apple(root, cid, "x", Some("C"));
+    assert!(
+        process_raw_photo_with(root, &raw, &SeqWire::new(vec![]), &detector, &|| false).unwrap()
+    );
+    let mut receipt = crate::received::lookup_cloud_only(root, "C")
+        .unwrap()
+        .unwrap();
+    receipt.schema = 1;
+    let received = root.join("config/photos/received");
+    fs::remove_dir_all(&received).unwrap();
+    solstone_core_segment::photo_receipt::JournalPhotoReceiptStore::new(root)
+        .upsert_legacy_library_receipt("x", Some("C"), &receipt.to_record())
+        .unwrap();
+    fs::remove_dir_all(received.join("idx")).unwrap();
+    receipt
 }

@@ -87,6 +87,7 @@ Format adapted from [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 - in search, when you filter Bluesky results, the "showing the top…" line under a day now counts only the results you see.
 - in languages other than English, a daily briefing written from part of your day is now translated in search, with the note that something was left out. before, it stayed in English.
 - `solstone call journal agents` and `solstone call journal read` now find what was written about a segment when you name it with `--segment`. before, they said there was nothing for most segments. if more than one segment matches, they list the folders. choose one with `--stream`, or read a file in one with `solstone call journal read --path`.
+- in 2.0.120, if your journal got thousands of photos from your iphone or ipad before you updated it to 2.0.104, the sources view could say "couldn't load status" for your photos. your journal could also keep its computer busy, and new photos could be slow to arrive. this is fixed.
 
 ## [2.0.120] - 2026-12-24
 

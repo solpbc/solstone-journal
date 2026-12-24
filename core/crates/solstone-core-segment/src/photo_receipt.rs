@@ -1528,6 +1528,8 @@ impl JournalPhotoReceiptStore {
 
     /// A positive hint for streams outside the photo writers. A missing
     /// index cannot rule out legacy receipts for a photo.
+    /// It does rule out source references on a schema 1 receipt, since every
+    /// writer that adds one also indexes its segment.
     pub fn has_segment_index(
         &self,
         coord: &PhotoSegmentCoordinate,
