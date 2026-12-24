@@ -388,7 +388,6 @@ journal.cli.backup.run.failure.bucket.not.found = La copia de seguridad falló: 
 
 journal.cli.backup.run.failure.failed = La copia de seguridad falló: no se dio un motivo.
 
-journal.cli.backup.run.failure.hosted.entitlement.inactive = La copia de seguridad falló: { $company } no opera tu copia de seguridad.
 
 journal.cli.backup.run.failure.journal.path.unresolved = La copia de seguridad falló: no se pudo encontrar tu diario.
 

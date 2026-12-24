@@ -488,7 +488,6 @@ journal.cli.backup.run.failure.bucket.not.found = 备份失败：你的凭据无
 
 journal.cli.backup.run.failure.failed = 备份失败：未给出原因
 
-journal.cli.backup.run.failure.hosted.entitlement.inactive = 备份失败：{ $company } 没有为你运营备份服务
 
 journal.cli.backup.run.failure.journal.path.unresolved = 备份失败：无法找到你的 journal
 

@@ -1,0 +1,35 @@
+{
+  "description": "Journal command-line text for a backup spot-check that failed at storage since replaced.",
+  "context": "Journal command-line text for a backup spot-check that failed at storage since replaced. That storage may still hold the only copy of recordings that were moved out of the journal.",
+  "bundles": [
+    "journal-cli"
+  ],
+  "arguments": [
+    {
+      "name": "found",
+      "type": "string"
+    },
+    {
+      "name": "date",
+      "type": "string"
+    }
+  ],
+  "format_intent": "enum",
+  "source_revision": "c2b4c6c5a90d95bf626c302adab7ac10f1e18592ad2c01112ce785e601817e58",
+  "max_length": 380,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-cli"
+  ],
+  "selector": {
+    "name": "found",
+    "type": "string",
+    "enum_values": [
+      "damage",
+      "refused",
+      "missing"
+    ],
+    "enum_default": "missing"
+  }
+}

@@ -805,6 +805,7 @@ async fn backup_native_cleanup_ownership() {
     assert_mutations_refused(&router, &config, &before).await;
     let current = crate::status::status(root.path(), &deps.operations).unwrap();
     assert_eq!(current["operation"]["phase"], "cleanup_pending");
+    assert_eq!(current["operation"]["standing"], "stuck");
     assert_eq!(current["cleanup_admission"], "pending");
     assert!(!current.to_string().contains("synthetic-cleanup"));
     let started = Instant::now();
@@ -827,6 +828,7 @@ async fn backup_native_cleanup_ownership() {
     assert_eq!(code, StatusCode::OK, "{value}");
     assert_eq!(value["cleanup_admission"], "ready");
     assert_eq!(value["operation"]["phase"], "error");
+    assert_eq!(value["operation"]["standing"], "trouble");
     assert_eq!(value["operation"]["reason_code"], "snapshot_list_io_failed");
     assert_eq!(owner.observe(), HelperCleanupStatus::Quiescent);
     assert!(weak_admitted.upgrade().is_none());
@@ -857,6 +859,7 @@ async fn backup_native_cleanup_ownership() {
     let (code, value) = post(&router, "/app/backup/api/cleanup/retry").await;
     assert_eq!(code, StatusCode::OK, "{value}");
     assert_eq!(value["operation"]["phase"], "done");
+    assert_eq!(value["operation"]["standing"], "done");
     assert_eq!(value["cleanup_admission"], "ready");
     assert_eq!(std::fs::read(&config).unwrap(), before);
     println!("BACKUP_CLEANUP_GLOBAL_RESULT_PRESERVED_PASS");

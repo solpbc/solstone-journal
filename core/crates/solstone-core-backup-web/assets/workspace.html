@@ -1,4 +1,5 @@
 <link rel="stylesheet" href="/app/backup/static/backup.css">
+<link rel="stylesheet" href="/app/backup/static/backup-status.css">
 
 <section class="page-frame backup-shell" data-backup-root data-state="empty">
   <header class="backup-header">
@@ -8,6 +9,7 @@
 
   <div class="backup-general-status">
     <p data-backup-summary role="status">{{journal.window.backup.visible.text.checking.backup.status}}</p>
+    <div class="backup-way-out" data-backup-way-out hidden></div>
     <p class="backup-note" data-backup-schedule-note hidden></p>
     <a class="backup-link" href="/app/health/#backup">{{journal.window.backup.link.label.backup.details.in.status}}</a>
     <p class="backup-note" style="margin-top: 0.5rem;">{{journal.window.backup.visible.text.need.a.one.time.portable.zip}} <a class="backup-link" href="/app/export/">{{journal.window.backup.link.label.open.export}}</a></p>

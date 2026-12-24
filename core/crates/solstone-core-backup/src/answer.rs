@@ -6,14 +6,11 @@
 //! Every place that tells the owner reads this and only chooses its words. What
 //! backup is doing right now isn't recorded, so it isn't here.
 
-use std::path::Path;
-
+use serde::Serialize;
 use serde_json::{Map, Value};
 
-use crate::{
-    FAILED_ATTEMPTS, FAILING_SINCE, VERIFICATION_INTEGRITY_REASONS, VERIFICATION_STATUSES,
-    backup_paused_at, backup_setup_fingerprint, load_hosted_binding,
-};
+use crate::check::weekly_check;
+use crate::{FAILED_ATTEMPTS, FAILING_SINCE, SetupInUse, WeeklyCheck, backup_paused_at};
 
 /// Failures that last until the owner acts.
 pub const PERSISTENT_BACKUP_REASONS: &[&str] = &[
@@ -40,24 +37,30 @@ const FAILING_SECONDS: i64 = 2 * 24 * 60 * 60;
 
 /// One state, for a place that says one thing. The order is the ranking: the
 /// first that fits is the answer.
-#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+#[derive(Clone, Copy, Debug, PartialEq, Eq, Serialize)]
+#[serde(rename_all = "snake_case")]
 pub enum BackupState {
     /// Off because another copy of this journal took the backup over.
     TakenOver,
     Off,
     Paused,
-    /// What is recorded can't be read, or can't be tied to this setup.
+    /// The latest try can't be read, or failed for a lasting reason at a setup
+    /// that can't be told.
     CannotTell,
     /// The latest try failed for a reason that lasts until the owner acts.
     NeedsOwner,
     /// The weekly check found the backup damaged, gone or impossible to open.
     CheckFailed,
     FailingForAWhile,
+    /// Nothing worse is recorded, but the pause or the check can't be read, or
+    /// the setup of a try that worked can't be told.
+    PartUnreadable,
     TryFailed,
     /// The latest try failed, and which setup it was at isn't known.
     TryFailedSomewhere,
     PartlyCopied,
-    CheckUnfinished,
+    /// No weekly check has finished here for longer than offload would wait.
+    CheckOverdue,
     /// The latest try was at a setup that has since been replaced.
     EarlierSetup,
     /// On, with no try on record since it was turned on.
@@ -90,89 +93,87 @@ pub enum TrySetup {
     Unknown,
 }
 
-/// The weekly check, as recorded.
-#[derive(Clone, Copy, Debug, PartialEq, Eq)]
-pub enum WeeklyCheck<'a> {
-    Clear,
-    Unfinished,
-    /// One of [`VERIFICATION_INTEGRITY_REASONS`].
-    Failed(&'a str),
-    Unreadable,
-}
-
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub struct BackupAnswer<'a> {
     pub state: BackupState,
+    /// What a line about the latest results says. It is the state, or what is
+    /// left to say when a part can't be read.
+    pub summary: BackupState,
     pub latest: LatestTry<'a>,
     pub setup: TrySetup,
     pub check: WeeklyCheck<'a>,
 }
 
-/// The fingerprint of the setup backup uses now, for merged settings.
-pub fn current_backup_setup(journal: &Path, config: &Map<String, Value>) -> Option<String> {
-    let binding = (config.get("mode").and_then(Value::as_str) == Some("operated"))
-        .then(|| load_hosted_binding(journal))
-        .flatten();
-    backup_setup_fingerprint(config, binding.as_ref())
-}
-
-/// Answer from merged settings. A switch that isn't on counts as off: a caller
-/// that must not take damage for a choice asks `damaged_backup_setting` first.
+/// Answer from merged settings, at `now` in unix seconds. A switch that isn't on
+/// counts as off: a caller that must not take damage for a choice asks
+/// `damaged_backup_setting` first.
 pub fn backup_answer<'a>(
     config: &'a Map<String, Value>,
-    current_setup: Option<&str>,
+    in_use: &SetupInUse,
+    now: i64,
 ) -> BackupAnswer<'a> {
+    let current = in_use.fingerprint.as_deref();
     let latest = latest_try(config.get("last_backup"));
-    let setup = try_setup(config.get("last_backup"), current_setup);
-    let check = weekly_check(config.get("last_verification"));
+    let setup = try_setup(config.get("last_backup"), current);
+    let check = weekly_check(config, in_use.storage.as_deref(), now);
+    let tried = tried(latest, setup);
+    let check_failed = matches!(check, WeeklyCheck::Failed { .. });
+    let recorded = if check == (WeeklyCheck::Unfinished { overdue: true }) && !failed(tried) {
+        BackupState::CheckOverdue
+    } else {
+        tried
+    };
+    let on = config.get("enabled") == Some(&Value::Bool(true));
+    let state = if !on && taken_over(config.get("last_backup")) {
+        BackupState::TakenOver
+    } else if !on {
+        BackupState::Off
+    } else if backup_paused_at(config).is_some() {
+        BackupState::Paused
+    } else if matches!(tried, BackupState::CannotTell | BackupState::NeedsOwner) {
+        tried
+    } else if check_failed {
+        BackupState::CheckFailed
+    } else if tried == BackupState::FailingForAWhile {
+        tried
+    } else if part_unreadable(config, current, latest, setup, check) {
+        BackupState::PartUnreadable
+    } else {
+        recorded
+    };
+    let summary = match (state, latest) {
+        (BackupState::CannotTell, LatestTry::Failed { .. }) => BackupState::TryFailedSomewhere,
+        (BackupState::CannotTell, _) if check_failed => BackupState::CheckFailed,
+        (BackupState::CannotTell | BackupState::PartUnreadable, _) => recorded,
+        _ => state,
+    };
     BackupAnswer {
-        state: state(config, current_setup, latest, setup, check),
+        state,
+        summary,
         latest,
         setup,
         check,
     }
 }
 
-fn state(
-    config: &Map<String, Value>,
-    current_setup: Option<&str>,
-    latest: LatestTry<'_>,
-    setup: TrySetup,
-    check: WeeklyCheck<'_>,
-) -> BackupState {
-    if config.get("enabled") != Some(&Value::Bool(true)) {
-        return if taken_over(config.get("last_backup")) {
-            BackupState::TakenOver
-        } else {
-            BackupState::Off
-        };
-    }
-    if backup_paused_at(config).is_some() {
-        return BackupState::Paused;
-    }
-    let lasting = matches!(latest, LatestTry::Failed { reason: Some(reason), .. }
-        if PERSISTENT_BACKUP_REASONS.contains(&reason));
-    let unreadable = config
-        .get("paused_at")
-        .is_some_and(|paused| !paused.is_null())
-        || latest == LatestTry::Unreadable
-        || check == WeeklyCheck::Unreadable;
-    if unreadable || (lasting && setup == TrySetup::Unknown) {
-        return BackupState::CannotTell;
-    }
-    if lasting && setup == TrySetup::Current {
-        return BackupState::NeedsOwner;
-    }
-    if matches!(check, WeeklyCheck::Failed(_)) {
-        return BackupState::CheckFailed;
-    }
-    // Hosted backup whose saved link is gone never runs and records nothing,
-    // so its last result says nothing about now.
-    let worked = matches!(latest, LatestTry::Worked | LatestTry::Partial);
-    if worked && (setup == TrySetup::Unknown || current_setup.is_none()) {
-        return BackupState::CannotTell;
-    }
+/// What the latest try says by itself.
+pub(crate) fn tried(latest: LatestTry<'_>, setup: TrySetup) -> BackupState {
     match (latest, setup) {
+        (LatestTry::Unreadable, _) => BackupState::CannotTell,
+        (
+            LatestTry::Failed {
+                reason: Some(reason),
+                ..
+            },
+            TrySetup::Current | TrySetup::Unknown,
+        ) if PERSISTENT_BACKUP_REASONS.contains(&reason) => {
+            if setup == TrySetup::Current {
+                BackupState::NeedsOwner
+            } else {
+                BackupState::CannotTell
+            }
+        }
+        (_, TrySetup::Earlier) => BackupState::EarlierSetup,
         (LatestTry::Failed { for_a_while, .. }, TrySetup::Current) => {
             if for_a_while {
                 BackupState::FailingForAWhile
@@ -180,15 +181,38 @@ fn state(
                 BackupState::TryFailed
             }
         }
-        (LatestTry::Failed { .. }, TrySetup::Unrecorded | TrySetup::Unknown) => {
-            BackupState::TryFailedSomewhere
-        }
-        (LatestTry::Partial, TrySetup::Current | TrySetup::Unrecorded) => BackupState::PartlyCopied,
-        _ if check == WeeklyCheck::Unfinished => BackupState::CheckUnfinished,
+        (LatestTry::Failed { .. }, _) => BackupState::TryFailedSomewhere,
+        (LatestTry::Partial, _) => BackupState::PartlyCopied,
         (LatestTry::Never, _) => BackupState::NeverRan,
-        (_, TrySetup::Earlier) => BackupState::EarlierSetup,
-        _ => BackupState::Working,
+        (LatestTry::Worked, _) => BackupState::Working,
     }
+}
+
+/// A try that failed or copied only a part says more than an overdue check.
+fn failed(tried: BackupState) -> bool {
+    matches!(
+        tried,
+        BackupState::FailingForAWhile
+            | BackupState::TryFailed
+            | BackupState::TryFailedSomewhere
+            | BackupState::PartlyCopied
+    )
+}
+
+fn part_unreadable(
+    config: &Map<String, Value>,
+    current: Option<&str>,
+    latest: LatestTry<'_>,
+    setup: TrySetup,
+    check: WeeklyCheck<'_>,
+) -> bool {
+    let pause = config.get("paused_at");
+    // Hosted backup whose saved link is gone never runs and records nothing,
+    // so its last result says nothing about now.
+    let worked = matches!(latest, LatestTry::Worked | LatestTry::Partial);
+    pause.is_some_and(|pause| !pause.is_null())
+        || check == WeeklyCheck::Unreadable
+        || (worked && (setup == TrySetup::Unknown || current.is_none()))
 }
 
 fn taken_over(last_backup: Option<&Value>) -> bool {
@@ -234,24 +258,6 @@ fn try_setup(last_backup: Option<&Value>, current: Option<&str>) -> TrySetup {
     }
 }
 
-fn weekly_check(last_verification: Option<&Value>) -> WeeklyCheck<'_> {
-    let Some(last) = last_verification.and_then(Value::as_object) else {
-        return WeeklyCheck::Unreadable;
-    };
-    match last.get("status") {
-        None | Some(Value::Null) => WeeklyCheck::Clear,
-        Some(status) => match status.as_str() {
-            Some("error") => last
-                .get("reason")
-                .and_then(Value::as_str)
-                .filter(|reason| VERIFICATION_INTEGRITY_REASONS.contains(reason))
-                .map_or(WeeklyCheck::Unfinished, WeeklyCheck::Failed),
-            Some(status) if VERIFICATION_STATUSES.contains(&status) => WeeklyCheck::Clear,
-            _ => WeeklyCheck::Unreadable,
-        },
-    }
-}
-
 fn persistently_failing(latest: &Map<String, Value>) -> bool {
     let count = latest.get(FAILED_ATTEMPTS).and_then(Value::as_u64);
     let since = latest.get(FAILING_SINCE).and_then(Value::as_i64);
@@ -274,9 +280,20 @@ mod tests {
     const HERE: &str = "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa";
     const BEFORE: &str = "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb";
 
-    fn state_of(backup: Value, current: Option<&str>) -> BackupState {
+    const NOW: i64 = 2_000_000;
+
+    fn answered(backup: Value, current: Option<&str>) -> (BackupState, BackupState) {
         let config = merge_backup_config(&Map::from_iter([("backup".to_owned(), backup)]));
-        backup_answer(&config, current).state
+        let in_use = SetupInUse {
+            fingerprint: current.map(str::to_owned),
+            storage: None,
+        };
+        let answer = backup_answer(&config, &in_use, NOW);
+        (answer.state, answer.summary)
+    }
+
+    fn state_of(backup: Value, current: Option<&str>) -> BackupState {
+        answered(backup, current).0
     }
 
     fn on(last_backup: Value, last_verification: Value) -> Value {
@@ -293,6 +310,11 @@ mod tests {
 
     fn check(reason: &str) -> Value {
         json!({"status": "error", "reason": reason, "time": 100})
+    }
+
+    /// A check that couldn't finish yesterday, after one that passed the day before.
+    fn unfinished() -> Value {
+        json!({"status": "error", "reason": "timeout", "time": NOW - 86_400, "last_ok_time": NOW - 172_800})
     }
 
     fn failing(count: u64, seconds: i64) -> Value {
@@ -355,7 +377,12 @@ mod tests {
                 json!({}),
                 CannotTell,
             ),
-            ("worked, damaged setup", worked("x"), json!({}), CannotTell),
+            (
+                "worked, damaged setup",
+                worked("x"),
+                json!({}),
+                PartUnreadable,
+            ),
             (
                 "unknown result",
                 json!({"status": "later"}),
@@ -363,12 +390,12 @@ mod tests {
                 CannotTell,
             ),
             ("result is text", json!("ok"), json!({}), CannotTell),
-            ("check is text", worked(HERE), json!("ok"), CannotTell),
+            ("check is text", worked(HERE), json!("ok"), PartUnreadable),
             (
                 "unknown check",
                 worked(HERE),
                 json!({"status": "later"}),
-                CannotTell,
+                PartUnreadable,
             ),
             ("partial", partial.clone(), json!({}), PartlyCopied),
             (
@@ -387,7 +414,7 @@ mod tests {
                 "taken over, then on again",
                 takeover.clone(),
                 json!({}),
-                NeverRan,
+                EarlierSetup,
             ),
             // Two at once.
             (
@@ -432,26 +459,27 @@ mod tests {
                 check("integrity_failed"),
                 NeedsOwner,
             ),
+            ("unfinished and worked", worked(HERE), unfinished(), Working),
             (
-                "unfinished and worked",
+                "overdue and worked",
                 worked(HERE),
                 check("timeout"),
-                CheckUnfinished,
+                CheckOverdue,
             ),
             (
-                "unfinished and earlier",
+                "overdue and earlier",
                 worked(BEFORE),
                 check("timeout"),
-                CheckUnfinished,
+                CheckOverdue,
             ),
             (
-                "unfinished and failed",
+                "overdue and failed",
                 failed("timeout", HERE),
                 check("timeout"),
                 TryFailed,
             ),
             (
-                "unfinished and partial",
+                "overdue and partial",
                 partial,
                 check("timeout"),
                 PartlyCopied,
@@ -468,8 +496,6 @@ mod tests {
         let mut paused = off.clone();
         paused["paused_at"] = json!(100);
         assert_eq!(state_of(paused.clone(), Some(HERE)), Paused);
-        paused["paused_at"] = json!("yesterday");
-        assert_eq!(state_of(paused.clone(), Some(HERE)), CannotTell);
         paused["enabled"] = json!(false);
         assert_eq!(state_of(paused, Some(HERE)), Off);
         off["enabled"] = json!("yes");
@@ -480,11 +506,82 @@ mod tests {
     }
 
     #[test]
+    fn what_cannot_be_read_hides_nothing_worse_and_the_summary_says_what_is_left() {
+        use BackupState::*;
+        let unreadable = json!({"status": "later"});
+        for (name, last_backup, last_verification, expected) in [
+            (
+                "fine under it",
+                worked(HERE),
+                json!({}),
+                (PartUnreadable, Working),
+            ),
+            (
+                "overdue under it",
+                worked(HERE),
+                check("timeout"),
+                (PartUnreadable, CheckOverdue),
+            ),
+            (
+                "one failed try",
+                failed("timeout", HERE),
+                json!({}),
+                (PartUnreadable, TryFailed),
+            ),
+            (
+                "a while",
+                failing(3, 172_800),
+                json!({}),
+                (FailingForAWhile, FailingForAWhile),
+            ),
+            (
+                "damage",
+                worked(HERE),
+                check("integrity_failed"),
+                (CheckFailed, CheckFailed),
+            ),
+            (
+                "lasting",
+                failed("auth_failed", HERE),
+                json!({}),
+                (NeedsOwner, NeedsOwner),
+            ),
+        ] {
+            let mut damaged_pause = on(last_backup, last_verification);
+            damaged_pause["paused_at"] = json!("yesterday");
+            assert_eq!(answered(damaged_pause, Some(HERE)), expected, "{name}");
+        }
+        for (name, last_backup, last_verification, expected) in [
+            ("nothing else", unreadable.clone(), json!({}), CannotTell),
+            (
+                "damage",
+                unreadable.clone(),
+                check("integrity_failed"),
+                CheckFailed,
+            ),
+            ("overdue", unreadable, check("timeout"), CheckOverdue),
+            (
+                "lasting somewhere",
+                failed("auth_failed", "x"),
+                json!({}),
+                TryFailedSomewhere,
+            ),
+        ] {
+            let backup = on(last_backup, last_verification);
+            assert_eq!(
+                answered(backup, Some(HERE)),
+                (CannotTell, expected),
+                "{name}"
+            );
+        }
+    }
+
+    #[test]
     fn a_setup_that_cannot_be_named_is_never_called_working() {
         use BackupState::*;
         for (last_backup, expected) in [
-            (worked(HERE), CannotTell),
-            (json!({"status": "ok", "time": 100}), CannotTell),
+            (worked(HERE), PartUnreadable),
+            (json!({"status": "ok", "time": 100}), PartUnreadable),
             (failed("auth_failed", HERE), CannotTell),
             (failed("timeout", HERE), TryFailedSomewhere),
             (json!({}), NeverRan),
@@ -512,14 +609,13 @@ mod tests {
                 "{reason}"
             );
         }
-        for reason in VERIFICATION_INTEGRITY_REASONS {
-            let config = merge_backup_config(&Map::from_iter([(
-                "backup".to_owned(),
-                on(worked(HERE), check(reason)),
-            )]));
-            let answer = backup_answer(&config, Some(HERE));
-            assert_eq!(answer.state, BackupState::CheckFailed, "{reason}");
-            assert_eq!(answer.check, WeeklyCheck::Failed(reason));
+        for reason in crate::VERIFICATION_INTEGRITY_REASONS {
+            let backup = on(worked(HERE), check(reason));
+            assert_eq!(
+                state_of(backup, Some(HERE)),
+                BackupState::CheckFailed,
+                "{reason}"
+            );
         }
     }
 }

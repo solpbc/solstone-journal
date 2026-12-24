@@ -1,0 +1,16 @@
+{
+  "description": "Result of a backup spot-check that got no answer, with no readable time, as a label.",
+  "context": "Journal window. Result of a backup spot-check that got no answer, with no readable time, as a label. The check started and stopped before it could say whether the backup is good, so nothing is known to be wrong.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "860dee0aa887210539ab855ec5c1d5a8e5b3b4a1936223601d38c4b39f7a1336",
+  "max_length": 160,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

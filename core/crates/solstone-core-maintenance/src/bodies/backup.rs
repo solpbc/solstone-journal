@@ -50,7 +50,7 @@ pub(crate) fn backup_run_result(copy: Output<'_>, result: BackupResult) -> CliRu
         // this device's binding was replaced by a newer one. Local settings
         // are already cleared by the time this line prints (engine.rs), so
         // the schedule stops asking a question with a known answer.
-        "cleared_superseded" => copy.message("journal.cli.maintenance.backup.superseded", []),
+        "cleared_superseded" => copy.message("journal.cli.maintenance.backup.taken.over", []),
         _ => {
             let reason = result.error_reason.as_deref().unwrap_or("None");
             if let Some(detail) = result.detail.as_deref() {
@@ -438,7 +438,9 @@ mod tests {
                 if id != "backup:verify" {
                     outputs.push_back(output(0, b""));
                 }
-                outputs.push_back(output(code, b""));
+                let mut failed = output(code, b"");
+                failed.stderr = b"Fatal: what the tool said".to_vec();
+                outputs.push_back(failed);
                 let runner = FixtureRunner(RefCell::new(outputs));
                 let result = run(
                     id,
@@ -449,6 +451,10 @@ mod tests {
                 assert_eq!(result.exit_code, 1, "{id}: {}", result.stdout);
                 assert!(result.stdout.contains("error reason="));
                 assert!(runner.0.borrow().is_empty());
+                // Kept for the owner to open, not printed to a log every hour.
+                assert!(!format!("{}{}", result.stdout, result.stderr).contains("Fatal"));
+                let config = std::fs::read_to_string(journal.path().join("config/journal.json"));
+                assert!(config.unwrap().contains("Fatal: what the tool said"));
             }
         }
     }
@@ -509,12 +515,13 @@ mod tests {
                 error_reason: Some("binding_superseded".into()),
                 unreadable: None,
                 detail: None,
+                error_text: None,
             },
         );
         assert_eq!(
             result.stdout,
-            "backup: claimed by another device; local settings were cleared. run \
-             `solstone journal backup enable` to set up a new backup here.\n"
+            "backup: another copy of your journal took over encrypted backup, so it's off here. \
+             get help before you set up backup again: https://support.solstone.app/\n"
         );
         assert_eq!(
             result.exit_code, 0,

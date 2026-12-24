@@ -1252,8 +1252,6 @@ journal.window.backup.verification.parts.checked.all = ఈ వారం మీ �
 
 journal.window.backup.visible.text.checking.backup.status = బ్యాకప్ స్థితిని తనిఖీ చేస్తోంది…
 
-journal.window.backup.visible.text.couldn.t.load.backup.settings.reload = బ్యాకప్ సెట్టింగ్‌లు లోడ్ కాలేదు. మళ్ళీ ప్రయత్నించడానికి ఈ పేజీని మళ్ళీ లోడ్ చేయండి.
-
 journal.window.backup.visible.text.loading.backup.settings = బ్యాకప్ సెట్టింగ్‌లు లోడ్ అవుతున్నాయి…
 
 journal.window.backup.visible.text.need.a.one.time.portable.zip = కొనసాగుతున్న బ్యాకప్‌కు బదులు ఒకసారి తీసుకునే తరలించగల ZIP కావాలా?

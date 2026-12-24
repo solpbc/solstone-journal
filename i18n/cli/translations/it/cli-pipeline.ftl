@@ -488,7 +488,6 @@ journal.cli.backup.run.failure.bucket.not.found = Backup non riuscito: le tue cr
 
 journal.cli.backup.run.failure.failed = Backup non riuscito: non è stato dato alcun motivo.
 
-journal.cli.backup.run.failure.hosted.entitlement.inactive = Backup non riuscito: { $company } non gestisce il backup per te.
 
 journal.cli.backup.run.failure.journal.path.unresolved = Backup non riuscito: non è stato possibile trovare il tuo diario.
 

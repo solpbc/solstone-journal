@@ -264,6 +264,8 @@ m6a6f75726e616c2e636c692e6261636b75702e70617573652e636f6d706c657465 = backup in 
 
 m6a6f75726e616c2e636c692e6261636b75702e70617573652e6f6666 = il backup è disattivato, quindi non c'è niente da mettere in pausa.
 
+m6a6f75726e616c2e636c692e6261636b75702e706175736564 = backup is paused, so nothing ran. run `{ "solstone journal backup resume" }` to start it again.
+
 m6a6f75726e616c2e636c692e6261636b75702e7061796c6f61642e6261636b656e64 = Manca il backend.
 
 m6a6f75726e616c2e636c692e6261636b75702e7061796c6f61642e63726564656e7469616c = Manca la credenziale: { $key }.
@@ -288,7 +290,7 @@ m6a6f75726e616c2e636c692e6261636b75702e7072756e652e64657461696c2e6661696c7572652
 
 m6a6f75726e616c2e636c692e6261636b75702e7072756e652e6661696c7572652e616363657373 = Sfoltimento non riuscito: la destinazione ha rifiutato il permesso per questa scrittura.
 
-m6a6f75726e616c2e636c692e6261636b75702e7072756e652e6661696c7572652e617574682e6661696c6564 = Sfoltimento non riuscito: la destinazione ha rifiutato le credenziali.
+m6a6f75726e616c2e636c692e6261636b75702e7072756e652e6661696c7572652e617574682e6661696c6564 = Prune failed: the backup key couldn't open the destination.
 
 m6a6f75726e616c2e636c692e6261636b75702e7072756e652e6661696c7572652e62696e64696e672e696e76616c6964 = Sfoltimento non riuscito: le impostazioni di backup del tuo diario non sono più valide.
 
@@ -550,11 +552,11 @@ m6a6f75726e616c2e636c692e6261636b75702e72756e2e636f6d706c657465 = Backup complet
 
 m6a6f75726e616c2e636c692e6261636b75702e72756e2e6661696c7572652e616363657373 = Backup non riuscito: la destinazione ha rifiutato il permesso per questa scrittura.
 
-m6a6f75726e616c2e636c692e6261636b75702e72756e2e6661696c7572652e617574682e6661696c6564 = Backup non riuscito: la destinazione ha rifiutato le credenziali.
+m6a6f75726e616c2e636c692e6261636b75702e72756e2e6661696c7572652e617574682e6661696c6564 = Backup failed: the backup key couldn't open the destination.
 
-m6a6f75726e616c2e636c692e6261636b75702e72756e2e6661696c7572652e62696e64696e672e696e76616c6964 = Backup non riuscito: le impostazioni di backup del tuo diario non sono più valide.
+m6a6f75726e616c2e636c692e6261636b75702e72756e2e6661696c7572652e62696e64696e672e696e76616c6964 = Backup failed: this computer's link to encrypted backup was refused.
 
-m6a6f75726e616c2e636c692e6261636b75702e72756e2e6661696c7572652e62696e64696e672e73757065727365646564 = Backup non riuscito: le impostazioni di backup più recenti hanno sostituito queste.
+m6a6f75726e616c2e636c692e6261636b75702e72756e2e6661696c7572652e62696e64696e672e73757065727365646564 = Backup failed: another copy of your journal took over encrypted backup.
 
 m6a6f75726e616c2e636c692e6261636b75702e72756e2e6661696c7572652e62726f6b65722e6572726f72 = Backup non riuscito: il servizio di backup gestito da { "sol pbc" } non ha potuto completare la richiesta.
 
@@ -562,19 +564,19 @@ m6a6f75726e616c2e636c692e6261636b75702e72756e2e6661696c7572652e62726f6b65722e756
 
 m6a6f75726e616c2e636c692e6261636b75702e72756e2e6661696c7572652e6275636b65742e6e6f742e666f756e64 = Backup non riuscito: le tue credenziali non consentono di aprire il bucket indicato nel repository.
 
-m6a6f75726e616c2e636c692e6261636b75702e72756e2e6661696c7572652e6661696c6564 = Backup non riuscito: non è stato dato alcun motivo.
-
-m6a6f75726e616c2e636c692e6261636b75702e72756e2e6661696c7572652e686f737465642e656e7469746c656d656e742e696e616374697665 = Backup non riuscito: { "sol pbc" } non gestisce il backup per te.
+m6a6f75726e616c2e636c692e6261636b75702e72756e2e6661696c7572652e6661696c6564 = Backup failed: the backup tool stopped with an error.
 
 m6a6f75726e616c2e636c692e6261636b75702e72756e2e6661696c7572652e6a6f75726e616c2e706174682e756e7265736f6c766564 = Backup non riuscito: non è stato possibile trovare il tuo diario.
 
 m6a6f75726e616c2e636c692e6261636b75702e72756e2e6661696c7572652e6c6f636b6564 = Backup non riuscito: il backup alla destinazione è bloccato, di solito da un'esecuzione ancora in corso o da una che è stata interrotta.
 
+m6a6f75726e616c2e636c692e6261636b75702e72756e2e6661696c7572652e6e6f742e7475726e65642e6f6e2e696e2e706f7274616c = Backup failed: encrypted backup isn't turned on in the services portal.
+
 m6a6f75726e616c2e636c692e6261636b75702e72756e2e6661696c7572652e72636c6f6e652e756e617661696c61626c65 = Backup non riuscito: il programma { "rclone" } non è disponibile.
 
 m6a6f75726e616c2e636c692e6261636b75702e72756e2e6661696c7572652e7265706f2e657869737473 = Backup non riuscito: c'è già un backup lì.
 
-m6a6f75726e616c2e636c692e6261636b75702e72756e2e6661696c7572652e7265706f2e6d697373696e67 = Backup non riuscito: non c'è ancora un backup alla destinazione.
+m6a6f75726e616c2e636c692e6261636b75702e72756e2e6661696c7572652e7265706f2e6d697373696e67 = Backup failed: your backup destination couldn't be found.
 
 m6a6f75726e616c2e636c692e6261636b75702e72756e2e6661696c7572652e7265706f7369746f72792e756e737570706f72746564 = Backup non riuscito: nelle impostazioni di backup, il repository non ha il prefisso del backend corrispondente ({ "s3:" } o { "b2:" }).
 
@@ -616,9 +618,23 @@ m6a6f75726e616c2e636c692e6261636b75702e72756e2e7061727469616c2e756e636f6e6669726
 
 m6a6f75726e616c2e636c692e6261636b75702e72756e2e736b6970706564 = Backup saltato (non attivo o non configurato).
 
+m6a6f75726e616c2e636c692e6261636b75702e72756e2e74616b656e2e6f766572 = Backup failed: another copy of your journal took over encrypted backup, so it's off here.
+
 m6a6f75726e616c2e636c692e6261636b75702e736b69707065642e7475726e696e672e6f6666 = il tuo backup si sta disattivando e viene eliminato, quindi questa operazione non è stata eseguita.
 
+m6a6f75726e616c2e636c692e6261636b75702e737465702e636865636b2e73746f72616765 = if your storage or its credentials changed, choose "change destination" in your journal. for anything else, get help.
+
+m6a6f75726e616c2e636c692e6261636b75702e737465702e66696e642e73746f72616765 = check that your bucket and folder are still there. if they moved, choose "change destination" in your journal. if they're gone, get help before you set up a new one.
+
+m6a6f75726e616c2e636c692e6261636b75702e737465702e69662e746869732e7374617973 = if this stays, get help.
+
+m6a6f75726e616c2e636c692e6261636b75702e737465702e6c696e6b2e616761696e = in your journal, choose "set up backup" to link it again. if sol pbc no longer holds your old copy, this starts a new one. if the link is refused again, get help.
+
 m6a6f75726e616c2e636c692e6261636b75702e737465702e737570706f7274 = get help: { "https://support.solstone.app/" }
+
+m6a6f75726e616c2e636c692e6261636b75702e737465702e7472792e62792e68616e64 = run `{ "solstone journal backup run" }` to try again. if this happens again, get help.
+
+m6a6f75726e616c2e636c692e6261636b75702e737465702e7475726e2e6f6e2e696e2e706f7274616c2e7468656e2e747279 = turn it on there, then choose "back up now" in your journal. 30 days after encrypted backup stopped, sol pbc deletes the backup it holds.
 
 m6a6f75726e616c2e636c692e6261636b75702e74656172646f776e2e6261636b75702e6f6e6c792e68656c64 = il tuo backup tiene l'unica copia di alcuni dei tuoi contenuti multimediali, quindi non è stata fatta nessuna modifica al backup. ripristina prima tutto dalla pagina del backup, poi riprova.
 
@@ -2144,9 +2160,21 @@ m6a6f75726e616c2e636c692e646f63746f722e6261636b75702e617474656d70742e756e6b6e6f7
 
 m6a6f75726e616c2e636c692e646f63746f722e6261636b75702e617474656d70742e756e6b6e6f776e_v6661696c6564 = backup attivo; ultimo tentativo registrato: non riuscito il { $date }; causa sconosciuta; { $history }; { $association }
 
-m6a6f75726e616c2e636c692e646f63746f722e6261636b75702e646174652e756e6b6e6f776e = data sconosciuta
+m6a6f75726e616c2e636c692e646f63746f722e6261636b75702e636865636b2e6661696c6564_v64616d616765 = backup on; latest recorded spot-check: failed at { $date }; found damage
 
-m6a6f75726e616c2e636c692e646f63746f722e6261636b75702e64657461696c73 = per i dettagli, apri backup o stato nel tuo diario
+m6a6f75726e616c2e636c692e646f63746f722e6261636b75702e636865636b2e6661696c6564_v72656675736564 = backup on; latest recorded spot-check: failed at { $date }; backup key refused
+
+m6a6f75726e616c2e636c692e646f63746f722e6261636b75702e636865636b2e6661696c6564_v6d697373696e67 = backup on; latest recorded spot-check: failed at { $date }; no backup at the destination
+
+m6a6f75726e616c2e636c692e646f63746f722e6261636b75702e636865636b2e6661696c6564_v756e7265636f72646564 = backup on; latest recorded spot-check: failed at { $date }
+
+m6a6f75726e616c2e636c692e646f63746f722e6261636b75702e636865636b2e6661696c65642e656c73657768657265_v64616d616765 = backup on; latest recorded spot-check: failed at { $date }; found damage; superseded setup, which may have held the only copy of offloaded media
+
+m6a6f75726e616c2e636c692e646f63746f722e6261636b75702e636865636b2e6661696c65642e656c73657768657265_v72656675736564 = backup on; latest recorded spot-check: failed at { $date }; backup key refused; superseded setup, which may have held the only copy of offloaded media
+
+m6a6f75726e616c2e636c692e646f63746f722e6261636b75702e636865636b2e6661696c65642e656c73657768657265_v6d697373696e67 = backup on; latest recorded spot-check: failed at { $date }; no backup at the destination; superseded setup, which may have held the only copy of offloaded media
+
+m6a6f75726e616c2e636c692e646f63746f722e6261636b75702e646174652e756e6b6e6f776e = data sconosciuta
 
 m6a6f75726e616c2e636c692e646f63746f722e6261636b75702e686973746f72792e696e636f6d706c6574652e6461746564 = { $i18nCategory ->
     [one] ultima copia riuscita (storica): istantanea { $snapshot } il { $date }, età { $seconds } secondo; copia incompleta, alcuni file non sono stati copiati; copertura e verifica attuali sconosciute
@@ -2170,6 +2198,8 @@ m6a6f75726e616c2e636c692e646f63746f722e6261636b75702e696e76616c69642e686973746f7
 
 m6a6f75726e616c2e636c692e646f63746f722e6261636b75702e7061757365642e686973746f7279 = backup in pausa per tua scelta dal { $date }; { $history }
 
+m6a6f75726e616c2e636c692e646f63746f722e6261636b75702e7365652e737461747573 = run `{ "solstone journal backup status" }` for the error
+
 m6a6f75726e616c2e636c692e646f63746f722e6261636b75702e736e617073686f742e756e6b6e6f776e = sconosciuta
 
 m6a6f75726e616c2e636c692e646f63746f722e6261636b75702e7374617475732e696e76616c69642e7061757365 = stato del backup non disponibile: impostazione di pausa non valida
@@ -2181,6 +2211,8 @@ m6a6f75726e616c2e636c692e646f63746f722e6261636b75702e7374617475732e696e76616c696
 m6a6f75726e616c2e636c692e646f63746f722e6261636b75702e7374617475732e6e6f2e617474656d7074 = backup attivo; nessun tentativo registrato
 
 m6a6f75726e616c2e636c692e646f63746f722e6261636b75702e7374617475732e6f6666 = backup disattivato
+
+m6a6f75726e616c2e636c692e646f63746f722e6261636b75702e7374617475732e74616b656e2e6f766572 = backup off; another copy of your journal took over encrypted backup
 
 m6a6f75726e616c2e636c692e646f63746f722e6261636b75702e7374617475732e756e617661696c61626c652e6a6f75726e616c = stato del backup non disponibile: diario illeggibile
 
@@ -8520,7 +8552,7 @@ m6a6f75726e616c2e636c692e6d61696e74656e616e63652e6261636b75702e7072756e652e736b6
 
 m6a6f75726e616c2e636c692e6d61696e74656e616e63652e6261636b75702e736b6970706564 = backup: saltato
 
-m6a6f75726e616c2e636c692e6d61696e74656e616e63652e6261636b75702e73757065727365646564 = backup: rivendicato da un altro dispositivo; le impostazioni locali sono state cancellate. esegui `{ "solstone journal backup enable" }` per configurare un nuovo backup qui.
+m6a6f75726e616c2e636c692e6d61696e74656e616e63652e6261636b75702e74616b656e2e6f766572 = backup: another copy of your journal took over encrypted backup, so it's off here. get help before you set up backup again: { "https://support.solstone.app/" }
 
 m6a6f75726e616c2e636c692e6d61696e74656e616e63652e6261636b75702e756e617661696c61626c65 = i servizi di manutenzione del backup non sono disponibili.
 

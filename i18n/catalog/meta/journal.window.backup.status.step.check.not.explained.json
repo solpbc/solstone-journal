@@ -1,0 +1,16 @@
+{
+  "description": "What an owner can do about a backup problem.",
+  "context": "Journal window, status and backup views. What the owner can do, shown right after a sentence that says what went wrong. An older version saved that a spot-check failed and not why, so damage isn't proven.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "a810a8a8dc4896942c37907b6d71aca6c473390b59283fc5dad2bff6d238c43d",
+  "max_length": 430,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

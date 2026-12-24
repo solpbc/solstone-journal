@@ -2925,8 +2925,6 @@ journal.window.backup.verification.passed = tidak ditemukan masalah pada data ya
 
 journal.window.backup.visible.text.checking.backup.status = memeriksa status pencadangan…
 
-journal.window.backup.visible.text.couldn.t.load.backup.settings.reload = tidak dapat memuat pengaturan cadangan. muat ulang halaman ini untuk mencoba lagi.
-
 journal.window.backup.visible.text.loading.backup.settings = memuat pengaturan cadangan…
 
 journal.window.backup.visible.text.need.a.one.time.portable.zip = perlu ZIP portabel sekali pakai sebagai ganti pencadangan berkelanjutan?

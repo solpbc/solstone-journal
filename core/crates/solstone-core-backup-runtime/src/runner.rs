@@ -22,6 +22,8 @@ use solstone_core_distribution::windows_payload::{WINDOWS_RCLONE_WORKER, WINDOWS
 use std::sync::Arc;
 use thiserror::Error;
 
+use crate::tool_message::tool_message;
+
 /// Execution authority captured by resolution and retained for each operation.
 #[derive(Clone, Copy, Debug)]
 pub enum ResticInvocation<'a> {
@@ -594,6 +596,8 @@ pub struct ResticResult {
     pub stderr: String,
     pub json: Option<Value>,
     pub argv: Vec<String>,
+    /// What it said went wrong, fit to keep. Only when it didn't exit 0.
+    pub error_text: Option<String>,
 }
 impl fmt::Debug for ResticResult {
     fn fmt(&self, formatter: &mut fmt::Formatter<'_>) -> fmt::Result {
@@ -743,7 +747,11 @@ pub(crate) fn run_restic_with_stdin<'invocation>(
     }
     .map_err(RunnerError::Process)?;
     let stdout = scrub(&String::from_utf8_lossy(&output.stdout), &secrets);
-    let stderr = scrub(&String::from_utf8_lossy(&output.stderr), &secrets);
+    let said = String::from_utf8_lossy(&output.stderr);
+    let error_text = (output.returncode != 0)
+        .then(|| tool_message(&said, &secrets, repository))
+        .flatten();
+    let stderr = scrub(&said, &secrets);
     let parsed = if json && output.returncode != 124 {
         parse_json(&stdout)
     } else {
@@ -755,6 +763,7 @@ pub(crate) fn run_restic_with_stdin<'invocation>(
         stderr,
         json: parsed,
         argv,
+        error_text,
     })
 }
 
@@ -850,12 +859,12 @@ pub fn guard_argv(argv: &[String], secrets: &[String]) -> Result<(), RunnerError
 }
 
 fn scrub(value: &str, secrets: &[String]) -> String {
-    secrets
-        .iter()
-        .filter(|secret| !secret.is_empty())
-        .fold(value.to_owned(), |text, secret| {
-            text.replace(secret, "[redacted]")
-        })
+    // One can start with another, so the longest goes first.
+    let mut secrets: Vec<_> = secrets.iter().filter(|secret| !secret.is_empty()).collect();
+    secrets.sort_unstable_by_key(|secret| std::cmp::Reverse(secret.len()));
+    secrets.into_iter().fold(value.to_owned(), |text, secret| {
+        text.replace(secret, "[redacted]")
+    })
 }
 fn parse_json(text: &str) -> Option<Value> {
     if text.trim().is_empty() {
@@ -1116,6 +1125,7 @@ mod tests {
             stderr: "RESULT_STDERR_SECRET".into(),
             json: None,
             argv: vec!["snapshots".into()],
+            error_text: Some("RESULT_ERROR_TEXT_SECRET".into()),
         };
 
         let rendered = format!("{request:?}\n{output:?}\n{restic_result:?}");
@@ -1126,6 +1136,7 @@ mod tests {
             "ERROR_SECRET",
             "RESULT_STDOUT_SECRET",
             "RESULT_STDERR_SECRET",
+            "RESULT_ERROR_TEXT_SECRET",
         ] {
             assert!(!rendered.contains(secret));
         }

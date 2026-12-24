@@ -280,8 +280,6 @@ journal.cli.doctor.backup.attempt.unknown = { $outcome ->
 
 journal.cli.doctor.backup.date.unknown = 未知日期
 
-journal.cli.doctor.backup.details = 在你的 journal 里打开备份或状态以查看详细信息
-
 journal.cli.doctor.backup.history.incomplete.dated = { $quantity ->
    *[other] 上一次成功的副本（历史记录）：快照 { $snapshot }（{ $date }），距今时间：{ $seconds } 秒；副本不完整，有些文件没有复制；当前覆盖范围和校验结果未知
 }

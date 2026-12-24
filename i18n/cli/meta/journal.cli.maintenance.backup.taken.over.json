@@ -1,0 +1,23 @@
+{
+  "description": "Journal maintenance command: another copy of the journal took over the backup.",
+  "context": "One line in the hourly backup's log. $support_link is a web address. Match journal.window.backup.status.window.explanation.another.copy.of.your.journal.took.",
+  "bundles": [
+    "journal-cli"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "a1f53b51228354f3a9d5869bf4589c0c5245275ba1aa7dfca6b2686b3c7f704a",
+  "max_length": 282,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-cli"
+  ],
+  "protected_slots": [
+    {
+      "name": "support_link",
+      "kind": "url",
+      "value": "https://support.solstone.app/"
+    }
+  ]
+}

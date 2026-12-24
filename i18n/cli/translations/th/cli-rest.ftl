@@ -1124,7 +1124,6 @@ journal.cli.maintenance.backup.prune.skipped = ตัดข้อมูลสำ
 
 journal.cli.maintenance.backup.skipped = สำรองข้อมูล: ข้าม
 
-journal.cli.maintenance.backup.superseded = สำรองข้อมูล: อุปกรณ์อื่นรับช่วงแล้ว ล้างการตั้งค่าบนเครื่องนี้แล้ว เรียกใช้ `{ $enable }` เพื่อตั้งค่าการสำรองข้อมูลใหม่ที่นี่
 
 journal.cli.maintenance.backup.unavailable = บริการบำรุงรักษาข้อมูลสำรองไม่พร้อมใช้งาน
 

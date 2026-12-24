@@ -1173,8 +1173,6 @@ journal.window.backup.verification.parts.checked.all = 本周已检查你的全�
 
 journal.window.backup.visible.text.checking.backup.status = 正在检查备份状态…
 
-journal.window.backup.visible.text.couldn.t.load.backup.settings.reload = 未能加载备份设置。重新加载此页面以重试。
-
 journal.window.backup.visible.text.loading.backup.settings = 正在加载备份设置…
 
 journal.window.backup.visible.text.need.a.one.time.portable.zip = 需要一次性便携 ZIP，而不是持续备份？

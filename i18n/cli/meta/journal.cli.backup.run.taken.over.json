@@ -1,0 +1,16 @@
+{
+  "description": "What `backup run` prints when another copy of the journal took over the backup and turned it off here.",
+  "context": "Journal command line. Match journal.cli.maintenance.backup.taken.over. The same without its last words is journal.cli.backup.run.failure.binding.superseded.",
+  "bundles": [
+    "journal-cli"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "60005d9030b50f0917c8a9c27096e29b2a9077f0cad8b1aac14daccfe1a0bc40",
+  "max_length": 190,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-cli"
+  ]
+}

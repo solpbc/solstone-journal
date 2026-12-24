@@ -264,6 +264,8 @@ m6a6f75726e616c2e636c692e6261636b75702e70617573652e636f6d706c657465 = बैक�
 
 m6a6f75726e616c2e636c692e6261636b75702e70617573652e6f6666 = बैकअप बंद है, इसलिए रोकने के लिए कुछ नहीं है।
 
+m6a6f75726e616c2e636c692e6261636b75702e706175736564 = backup is paused, so nothing ran. run `{ "solstone journal backup resume" }` to start it again.
+
 m6a6f75726e616c2e636c692e6261636b75702e7061796c6f61642e6261636b656e64 = स्टोरेज का प्रकार मौजूद नहीं है।
 
 m6a6f75726e616c2e636c692e6261636b75702e7061796c6f61642e63726564656e7469616c = क्रेडेंशियल मौजूद नहीं है: { $key }।
@@ -288,7 +290,7 @@ m6a6f75726e616c2e636c692e6261636b75702e7072756e652e64657461696c2e6661696c7572652
 
 m6a6f75726e616c2e636c692e6261636b75702e7072756e652e6661696c7572652e616363657373 = पुराने बैकअप नहीं हट सके। गंतव्य ने इस बदलाव को लिखने की अनुमति नहीं दी।
 
-m6a6f75726e616c2e636c692e6261636b75702e7072756e652e6661696c7572652e617574682e6661696c6564 = पुराने बैकअप नहीं हट सके। गंतव्य ने क्रेडेंशियल स्वीकार नहीं किए।
+m6a6f75726e616c2e636c692e6261636b75702e7072756e652e6661696c7572652e617574682e6661696c6564 = Prune failed: the backup key couldn't open the destination.
 
 m6a6f75726e616c2e636c692e6261636b75702e7072756e652e6661696c7572652e62696e64696e672e696e76616c6964 = पुराने बैकअप नहीं हट सके। आपके जर्नल की बैकअप सेटिंग अब मान्य नहीं हैं।
 
@@ -550,11 +552,11 @@ m6a6f75726e616c2e636c692e6261636b75702e72756e2e636f6d706c657465 = बैकअ�
 
 m6a6f75726e616c2e636c692e6261636b75702e72756e2e6661696c7572652e616363657373 = बैकअप विफल रहा। गंतव्य ने इस बदलाव को लिखने की अनुमति नहीं दी।
 
-m6a6f75726e616c2e636c692e6261636b75702e72756e2e6661696c7572652e617574682e6661696c6564 = बैकअप विफल रहा। गंतव्य ने क्रेडेंशियल स्वीकार नहीं किए।
+m6a6f75726e616c2e636c692e6261636b75702e72756e2e6661696c7572652e617574682e6661696c6564 = Backup failed: the backup key couldn't open the destination.
 
-m6a6f75726e616c2e636c692e6261636b75702e72756e2e6661696c7572652e62696e64696e672e696e76616c6964 = बैकअप विफल रहा। आपके जर्नल की बैकअप सेटिंग अब मान्य नहीं हैं।
+m6a6f75726e616c2e636c692e6261636b75702e72756e2e6661696c7572652e62696e64696e672e696e76616c6964 = Backup failed: this computer's link to encrypted backup was refused.
 
-m6a6f75726e616c2e636c692e6261636b75702e72756e2e6661696c7572652e62696e64696e672e73757065727365646564 = बैकअप विफल रहा। इन सेटिंग की जगह नई बैकअप सेटिंग लागू हैं।
+m6a6f75726e616c2e636c692e6261636b75702e72756e2e6661696c7572652e62696e64696e672e73757065727365646564 = Backup failed: another copy of your journal took over encrypted backup.
 
 m6a6f75726e616c2e636c692e6261636b75702e72756e2e6661696c7572652e62726f6b65722e6572726f72 = बैकअप विफल रहा। { "sol pbc" } के संचालन वाली बैकअप सेवा अनुरोध पूरा नहीं कर सकी।
 
@@ -562,19 +564,19 @@ m6a6f75726e616c2e636c692e6261636b75702e72756e2e6661696c7572652e62726f6b65722e756
 
 m6a6f75726e616c2e636c692e6261636b75702e72756e2e6661696c7572652e6275636b65742e6e6f742e666f756e64 = बैकअप विफल रहा। आपके क्रेडेंशियल से रिपॉज़िटरी में दिए नाम वाला बकेट नहीं खुल सका।
 
-m6a6f75726e616c2e636c692e6261636b75702e72756e2e6661696c7572652e6661696c6564 = बैकअप विफल रहा। कारण नहीं बताया गया।
-
-m6a6f75726e616c2e636c692e6261636b75702e72756e2e6661696c7572652e686f737465642e656e7469746c656d656e742e696e616374697665 = बैकअप विफल रहा। { "sol pbc" } आपके लिए बैकअप नहीं चला रहा है।
+m6a6f75726e616c2e636c692e6261636b75702e72756e2e6661696c7572652e6661696c6564 = Backup failed: the backup tool stopped with an error.
 
 m6a6f75726e616c2e636c692e6261636b75702e72756e2e6661696c7572652e6a6f75726e616c2e706174682e756e7265736f6c766564 = बैकअप विफल रहा। आपका जर्नल नहीं मिला।
 
 m6a6f75726e616c2e636c692e6261636b75702e72756e2e6661696c7572652e6c6f636b6564 = बैकअप विफल रहा। गंतव्य पर बैकअप लॉक है। आम तौर पर ऐसा तब होता है जब कोई काम अभी चल रहा हो या बीच में रुक गया हो।
 
+m6a6f75726e616c2e636c692e6261636b75702e72756e2e6661696c7572652e6e6f742e7475726e65642e6f6e2e696e2e706f7274616c = Backup failed: encrypted backup isn't turned on in the services portal.
+
 m6a6f75726e616c2e636c692e6261636b75702e72756e2e6661696c7572652e72636c6f6e652e756e617661696c61626c65 = बैकअप विफल रहा। { "rclone" } प्रोग्राम उपलब्ध नहीं है।
 
 m6a6f75726e616c2e636c692e6261636b75702e72756e2e6661696c7572652e7265706f2e657869737473 = बैकअप विफल रहा। वहाँ पहले से बैकअप है।
 
-m6a6f75726e616c2e636c692e6261636b75702e72756e2e6661696c7572652e7265706f2e6d697373696e67 = बैकअप विफल रहा। गंतव्य पर अभी कोई बैकअप नहीं है।
+m6a6f75726e616c2e636c692e6261636b75702e72756e2e6661696c7572652e7265706f2e6d697373696e67 = Backup failed: your backup destination couldn't be found.
 
 m6a6f75726e616c2e636c692e6261636b75702e72756e2e6661696c7572652e7265706f7369746f72792e756e737570706f72746564 = बैकअप विफल रहा। आपकी बैकअप सेटिंग की रिपॉज़िटरी अपने स्टोरेज प्रकार के अनुसार { "s3:" } या { "b2:" } से शुरू नहीं होती।
 
@@ -612,9 +614,23 @@ m6a6f75726e616c2e636c692e6261636b75702e72756e2e7061727469616c2e756e636f6e6669726
 
 m6a6f75726e616c2e636c692e6261636b75702e72756e2e736b6970706564 = बैकअप नहीं चला (बंद है या सेट अप नहीं है)।
 
+m6a6f75726e616c2e636c692e6261636b75702e72756e2e74616b656e2e6f766572 = Backup failed: another copy of your journal took over encrypted backup, so it's off here.
+
 m6a6f75726e616c2e636c692e6261636b75702e736b69707065642e7475726e696e672e6f6666 = आपका बैकअप बंद किया और मिटाया जा रहा है, इसलिए यह नहीं चला।
 
+m6a6f75726e616c2e636c692e6261636b75702e737465702e636865636b2e73746f72616765 = if your storage or its credentials changed, choose "change destination" in your journal. for anything else, get help.
+
+m6a6f75726e616c2e636c692e6261636b75702e737465702e66696e642e73746f72616765 = check that your bucket and folder are still there. if they moved, choose "change destination" in your journal. if they're gone, get help before you set up a new one.
+
+m6a6f75726e616c2e636c692e6261636b75702e737465702e69662e746869732e7374617973 = if this stays, get help.
+
+m6a6f75726e616c2e636c692e6261636b75702e737465702e6c696e6b2e616761696e = in your journal, choose "set up backup" to link it again. if sol pbc no longer holds your old copy, this starts a new one. if the link is refused again, get help.
+
 m6a6f75726e616c2e636c692e6261636b75702e737465702e737570706f7274 = get help: { "https://support.solstone.app/" }
+
+m6a6f75726e616c2e636c692e6261636b75702e737465702e7472792e62792e68616e64 = run `{ "solstone journal backup run" }` to try again. if this happens again, get help.
+
+m6a6f75726e616c2e636c692e6261636b75702e737465702e7475726e2e6f6e2e696e2e706f7274616c2e7468656e2e747279 = turn it on there, then choose "back up now" in your journal. 30 days after encrypted backup stopped, sol pbc deletes the backup it holds.
 
 m6a6f75726e616c2e636c692e6261636b75702e74656172646f776e2e6261636b75702e6f6e6c792e68656c64 = आपके कुछ मीडिया की एकमात्र कॉपी आपके बैकअप में है, इसलिए बैकअप में कोई बदलाव नहीं हुआ। पहले बैकअप पेज से सब कुछ रीस्टोर करें, फिर कोशिश करें।
 
@@ -2071,9 +2087,21 @@ m6a6f75726e616c2e636c692e646f63746f722e6261636b75702e617474656d70742e756e6b6e6f7
 
 m6a6f75726e616c2e636c692e646f63746f722e6261636b75702e617474656d70742e756e6b6e6f776e_v6661696c6564 = बैकअप चालू है। आखिरी दर्ज कोशिश: { $date } पर विफल रही। कारण का पता नहीं है। { $history }। { $association }
 
-m6a6f75726e616c2e636c692e646f63746f722e6261636b75702e646174652e756e6b6e6f776e = तारीख मालूम नहीं
+m6a6f75726e616c2e636c692e646f63746f722e6261636b75702e636865636b2e6661696c6564_v64616d616765 = backup on; latest recorded spot-check: failed at { $date }; found damage
 
-m6a6f75726e616c2e636c692e646f63746f722e6261636b75702e64657461696c73 = विवरण के लिए अपने जर्नल में बैकअप या स्थिति खोलें।
+m6a6f75726e616c2e636c692e646f63746f722e6261636b75702e636865636b2e6661696c6564_v72656675736564 = backup on; latest recorded spot-check: failed at { $date }; backup key refused
+
+m6a6f75726e616c2e636c692e646f63746f722e6261636b75702e636865636b2e6661696c6564_v6d697373696e67 = backup on; latest recorded spot-check: failed at { $date }; no backup at the destination
+
+m6a6f75726e616c2e636c692e646f63746f722e6261636b75702e636865636b2e6661696c6564_v756e7265636f72646564 = backup on; latest recorded spot-check: failed at { $date }
+
+m6a6f75726e616c2e636c692e646f63746f722e6261636b75702e636865636b2e6661696c65642e656c73657768657265_v64616d616765 = backup on; latest recorded spot-check: failed at { $date }; found damage; superseded setup, which may have held the only copy of offloaded media
+
+m6a6f75726e616c2e636c692e646f63746f722e6261636b75702e636865636b2e6661696c65642e656c73657768657265_v72656675736564 = backup on; latest recorded spot-check: failed at { $date }; backup key refused; superseded setup, which may have held the only copy of offloaded media
+
+m6a6f75726e616c2e636c692e646f63746f722e6261636b75702e636865636b2e6661696c65642e656c73657768657265_v6d697373696e67 = backup on; latest recorded spot-check: failed at { $date }; no backup at the destination; superseded setup, which may have held the only copy of offloaded media
+
+m6a6f75726e616c2e636c692e646f63746f722e6261636b75702e646174652e756e6b6e6f776e = तारीख मालूम नहीं
 
 m6a6f75726e616c2e636c692e646f63746f722e6261636b75702e686973746f72792e696e636f6d706c6574652e6461746564 = { $i18nCategory ->
     [one] पिछली सफल कॉपी (पुराना रिकॉर्ड): { $date } का स्नैपशॉट { $snapshot }, { $seconds } सेकंड पहले। कॉपी अधूरी थी, कुछ फ़ाइलें कॉपी नहीं हुईं। अभी क्या शामिल है और उसकी पुष्टि हुई या नहीं, पता नहीं है।
@@ -2095,6 +2123,8 @@ m6a6f75726e616c2e636c692e646f63746f722e6261636b75702e696e76616c69642e686973746f7
 
 m6a6f75726e616c2e636c692e646f63746f722e6261636b75702e7061757365642e686973746f7279 = आपने { $date } से बैकअप रोक रखा है। { $history }
 
+m6a6f75726e616c2e636c692e646f63746f722e6261636b75702e7365652e737461747573 = run `{ "solstone journal backup status" }` for the error
+
 m6a6f75726e616c2e636c692e646f63746f722e6261636b75702e736e617073686f742e756e6b6e6f776e = मालूम नहीं
 
 m6a6f75726e616c2e636c692e646f63746f722e6261636b75702e7374617475732e696e76616c69642e7061757365 = बैकअप की स्थिति उपलब्ध नहीं: रोकने की सेटिंग अमान्य है
@@ -2106,6 +2136,8 @@ m6a6f75726e616c2e636c692e646f63746f722e6261636b75702e7374617475732e696e76616c696
 m6a6f75726e616c2e636c692e646f63746f722e6261636b75702e7374617475732e6e6f2e617474656d7074 = बैकअप चालू है। कोई कोशिश दर्ज नहीं है।
 
 m6a6f75726e616c2e636c692e646f63746f722e6261636b75702e7374617475732e6f6666 = बैकअप बंद है
+
+m6a6f75726e616c2e636c692e646f63746f722e6261636b75702e7374617475732e74616b656e2e6f766572 = backup off; another copy of your journal took over encrypted backup
 
 m6a6f75726e616c2e636c692e646f63746f722e6261636b75702e7374617475732e756e617661696c61626c652e6a6f75726e616c = बैकअप की स्थिति उपलब्ध नहीं: जर्नल नहीं पढ़ा जा सका
 
@@ -8301,7 +8333,7 @@ m6a6f75726e616c2e636c692e6d61696e74656e616e63652e6261636b75702e7072756e652e736b6
 
 m6a6f75726e616c2e636c692e6d61696e74656e616e63652e6261636b75702e736b6970706564 = बैकअप: छोड़ा गया
 
-m6a6f75726e616c2e636c692e6d61696e74656e616e63652e6261636b75702e73757065727365646564 = बैकअप: किसी दूसरे डिवाइस ने इसे अपने लिए ले लिया। स्थानीय सेटिंग साफ़ कर दी गईं। यहाँ नया बैकअप सेट अप करने के लिए `{ "solstone journal backup enable" }` चलाएँ।
+m6a6f75726e616c2e636c692e6d61696e74656e616e63652e6261636b75702e74616b656e2e6f766572 = backup: another copy of your journal took over encrypted backup, so it's off here. get help before you set up backup again: { "https://support.solstone.app/" }
 
 m6a6f75726e616c2e636c692e6d61696e74656e616e63652e6261636b75702e756e617661696c61626c65 = बैकअप रखरखाव की सेवाएँ उपलब्ध नहीं हैं।
 

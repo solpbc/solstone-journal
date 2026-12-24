@@ -1,0 +1,16 @@
+{
+  "description": "What an owner can do about a backup problem.",
+  "context": "Journal window, status and backup views. What the owner can do, shown right after a sentence that says what went wrong. The backup isn't at the owner's own storage any more. The quoted words are a button on the backup view, so use that button's own translation (journal.window.backup.copy.action.labels.change.destination).",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "b6671286b4551711209d8baac6968270b5781fb4ae810e5d64e5d2dc98cc8d16",
+  "max_length": 258,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

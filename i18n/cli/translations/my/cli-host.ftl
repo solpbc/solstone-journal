@@ -272,8 +272,6 @@ journal.cli.doctor.backup.attempt.unknown = { $outcome ->
 
 journal.cli.doctor.backup.date.unknown = ရက်စွဲ မသိရပါ
 
-journal.cli.doctor.backup.details = အသေးစိတ်အတွက် ဂျာနယ်တွင် အရန်သိမ်းခြင်း သို့မဟုတ် အခြေအနေကို ဖွင့်ပါ။
-
 journal.cli.doctor.backup.history.incomplete.dated = { $quantity ->
    *[other] နောက်ဆုံး အောင်မြင်စွာ ကူးထားသည့် မိတ္တူ (ယခင်မှတ်တမ်း)။ { $date } တွင် snapshot { $snapshot }၊ { $seconds } စက္ကန့် ကြာခဲ့ပြီ။ မိတ္တူ မပြည့်စုံပါ၊ ဖိုင်အချို့ မကူးခဲ့ပါ။ ယခု မည်မျှ ပါဝင်ပြီး အတည်ပြုထားသည်ကို မသိရပါ။
 }

@@ -23,7 +23,7 @@ use solstone_core_backup_runtime::{
     DestinationEditRefusal, EditConfirmations, HttpTransport, LOOK_LIMIT, NativeJournalMaintenance,
     NativeRestoreRecorder, OwnKeys, OwnSetupRefusal, PruneResult, ResticKeyError, RestoreDraft,
     RestoreOutcome, RestoreRecorder, RotationResult, SystemToolRunner, ToolRunner,
-    UnreadableSources, UreqHttpTransport, destination_usable, edit_destination,
+    UnreadableSources, UreqHttpTransport, backup_paused, destination_usable, edit_destination,
     init_own_repository, own_repository, prepare, publish_restore_outcome,
     resolve_operational_tools, resolve_restic_member, resolve_tools, rotate_recovery_key,
     run_prune, validate_destination,
@@ -44,6 +44,7 @@ use error_copy::{backup_error, tool_error};
 mod hosted_restore;
 mod owned_restore;
 mod owned_teardown;
+mod way_out;
 pub use owned_restore::OwnedRestoreCliOutcome;
 pub use owned_teardown::OwnedTeardownCliRun;
 
@@ -264,7 +265,8 @@ fn run_rendered_cli(args: &[String], journal: &Path) -> CliRun {
             if is_bare_backup_run(args)
                 && let Ok(capability) = prepare(journal, &clock)
             {
-                return backup_run_result(capability.record_tool_error(&clock, error));
+                let result = capability.record_tool_error(&clock, error);
+                return finished_run(journal, None, result);
             }
             return format_resolution_error(args, journal, &clock, &recorder, &error);
         }
@@ -463,7 +465,7 @@ impl Clock for ProductionClock {
     }
 }
 
-fn annotate_last_backup(view: &mut Map<String, Value>, executable: Option<&Path>) {
+fn annotate_last_backup(view: &mut Map<String, Value>) {
     let Some(last_backup) = view.get_mut("last_backup").and_then(Value::as_object_mut) else {
         return;
     };
@@ -478,71 +480,6 @@ fn annotate_last_backup(view: &mut Map<String, Value>, executable: Option<&Path>
         "detail_line".into(),
         Value::String(format!("detail={detail_str}")),
     );
-
-    let guidance_opt: Option<String> = match detail_str.as_str() {
-        solstone_core_installed_payload::code::RESTART_TO_FINISH_UPDATE => {
-            if let Some(exe) = executable {
-                #[cfg(not(windows))]
-                {
-                    use solstone_core_installed_payload::{
-                        COMPILED_VERSION, InstalledPackage, compiled_target,
-                        host_executable_platform, locate_installed_package,
-                    };
-                    let platform = host_executable_platform();
-                    match locate_installed_package(exe, platform) {
-                        Ok(root) => match InstalledPackage::admit(&root, COMPILED_VERSION, compiled_target()) {
-                            Err(refusal) if refusal.code == solstone_core_installed_payload::code::RESTART_TO_FINISH_UPDATE => {
-                                Some(solstone_core_installed_payload::guidance::RESTART_UPDATE.to_owned())
-                            }
-                            _ => None,
-                        },
-                        Err(refusal) if refusal.code == solstone_core_installed_payload::code::RESTART_TO_FINISH_UPDATE => {
-                            Some(solstone_core_installed_payload::guidance::RESTART_UPDATE.to_owned())
-                        }
-                        _ => None,
-                    }
-                }
-                #[cfg(windows)]
-                {
-                    let _ = exe;
-                    None
-                }
-            } else {
-                None
-            }
-        }
-        solstone_core_installed_payload::code::MANIFEST_MISSING => {
-            Some(solstone_core_installed_payload::guidance::MANIFEST_MISSING.to_owned())
-        }
-        solstone_core_installed_payload::code::MANIFEST_INVALID => {
-            Some(solstone_core_installed_payload::guidance::MANIFEST_INVALID.to_owned())
-        }
-        solstone_core_installed_payload::code::UNSUPPORTED_LOCATION => {
-            Some(solstone_core_installed_payload::guidance::UNSUPPORTED_LOCATION.to_owned())
-        }
-        solstone_core_installed_payload::code::WRONG_PRODUCT => {
-            Some(solstone_core_installed_payload::guidance::WRONG_PRODUCT.to_owned())
-        }
-        solstone_core_installed_payload::code::WRONG_TARGET => {
-            Some(solstone_core_installed_payload::guidance::WRONG_TARGET.to_owned())
-        }
-        solstone_core_installed_payload::code::MEMBER_CHANGED
-        | solstone_core_installed_payload::code::MEMBER_MISSING
-        | solstone_core_installed_payload::code::UNEXPECTED_FILE => {
-            Some(solstone_core_installed_payload::guidance::PACKAGE_MISMATCH.to_owned())
-        }
-        solstone_core_installed_payload::code::MEMBER_UNREADABLE => {
-            Some(solstone_core_installed_payload::guidance::MEMBER_UNREADABLE.to_owned())
-        }
-        solstone_core_installed_payload::code::UNSAFE_PATH => {
-            Some(solstone_core_installed_payload::guidance::UNSAFE_PATH.to_owned())
-        }
-        other => Some(other.to_owned()),
-    };
-
-    if let Some(guidance) = guidance_opt {
-        last_backup.insert("guidance".into(), Value::String(guidance));
-    }
 }
 
 fn run_cli_with(
@@ -564,8 +501,11 @@ fn run_cli_with(
     };
     match command.as_str() {
         "status" if no_positionals(rest) => {
-            render_json(status_view(journal).map_err(backup_error).map(|mut view| {
-                annotate_last_backup(&mut view, Some(executable));
+            let read = status_view(journal)
+                .and_then(|view| Ok((view, way_out::for_status(journal, executable)?)));
+            let mut run = render_json(read.map_err(backup_error).map(|(mut view, next)| {
+                annotate_last_backup(&mut view);
+                view.insert("next".into(), next);
                 // The configured `schedule` is a default nothing runs; report what the
                 // scheduler will actually do, as the owner's server status does.
                 view.insert(
@@ -573,7 +513,11 @@ fn run_cli_with(
                     solstone_core_backup_runtime::effective_backup_schedule(journal),
                 );
                 Value::Object(view)
-            }))
+            }));
+            if run.exit_code != 0 {
+                run.stderr += &way_out::unread();
+            }
+            run
         }
         "destination" => destination_command(rest, journal, services, executable),
         "recovery-key" => recovery_key_command(rest, journal, services),
@@ -1716,7 +1660,7 @@ fn run_admitted_backup(
     executable: &Path,
     placeholder: BackupServices<'_>,
 ) -> CliRun {
-    match prepare(journal, clock) {
+    let result = match prepare(journal, clock) {
         Ok(capability) => match resolve_tools(&capability, runner, executable) {
             Ok(tools) => {
                 let services = BackupServices {
@@ -1724,12 +1668,24 @@ fn run_admitted_backup(
                     rclone_path: tools.rclone_path.as_deref(),
                     ..placeholder
                 };
-                backup_run_result(capability.execute(&services))
+                capability.execute(&services)
             }
-            Err(tool_error) => backup_run_result(capability.record_tool_error(clock, tool_error)),
+            Err(tool_error) => capability.record_tool_error(clock, tool_error),
         },
-        Err(result) => backup_run_result(result),
+        Err(result) => result,
+    };
+    finished_run(journal, Some(executable), result)
+}
+
+fn finished_run(journal: &Path, executable: Option<&Path>, result: BackupResult) -> CliRun {
+    let way_out = way_out::after_run(journal, executable, &result);
+    let mut run = backup_run_result(result);
+    if run.exit_code == 0 {
+        run.stdout += &way_out;
+    } else {
+        run.stderr += &way_out;
     }
+    run
 }
 
 fn backup_run_result(result: BackupResult) -> CliRun {
@@ -1756,6 +1712,7 @@ fn backup_run_result(result: BackupResult) -> CliRun {
             "{}\n",
             match result.detail.as_deref() {
                 Some(TURNING_OFF) => copy::text("journal.cli.backup.skipped.turning.off"),
+                Some("paused") => copy::text("journal.cli.backup.paused"),
                 _ => copy::text("journal.cli.backup.run.skipped"),
             }
         )),
@@ -1770,6 +1727,7 @@ fn backup_run_result(result: BackupResult) -> CliRun {
             result.snapshot_id.as_deref(),
             result.unreadable.as_ref(),
         )),
+        ("cleared_superseded", _) => runtime_error(copy::text("journal.cli.backup.run.taken.over")),
         (_, reason) => runtime_error(backup_failure(
             reason.unwrap_or("failed"),
             BackupFailure::Run,
@@ -1854,7 +1812,7 @@ fn backup_failure(reason: &str, context: BackupFailure) -> String {
             "journal.cli.backup.rotation.failure.broker.error",
         ],
         "hosted_entitlement_inactive" => [
-            "journal.cli.backup.run.failure.hosted.entitlement.inactive",
+            "journal.cli.backup.run.failure.not.turned.on.in.portal",
             "journal.cli.backup.prune.failure.hosted.entitlement.inactive",
             "journal.cli.backup.rotation.failure.hosted.entitlement.inactive",
         ],
@@ -2164,10 +2122,11 @@ fn incomplete_backup_message(
 }
 
 fn backup_prune(journal: &Path, services: &BackupServices<'_>) -> CliRun {
-    backup_prune_result(run_prune(journal, services))
+    let result = run_prune(journal, services);
+    backup_prune_result(result, backup_paused(journal))
 }
 
-fn backup_prune_result(result: PruneResult) -> CliRun {
+fn backup_prune_result(result: PruneResult, paused: bool) -> CliRun {
     match result.status.as_str() {
         "ok" => success(format!(
             "{}\n",
@@ -2183,6 +2142,7 @@ fn backup_prune_result(result: PruneResult) -> CliRun {
                     copy::text("journal.cli.backup.prune.damaged"),
                     copy::text("journal.cli.backup.step.support")
                 ),
+                _ if paused => copy::text("journal.cli.backup.paused"),
                 _ => copy::text("journal.cli.backup.prune.skipped"),
             }
         )),
@@ -2849,6 +2809,7 @@ mod tests {
             error_reason: None,
             unreadable: None,
             detail: None,
+            error_text: None,
         });
         assert_eq!(ok.stdout, "Backup complete (snapshot snapshot-1).\n");
         let skipped = backup_run_result(BackupResult {
@@ -2857,6 +2818,7 @@ mod tests {
             error_reason: None,
             unreadable: None,
             detail: None,
+            error_text: None,
         });
         assert_eq!(
             skipped.stdout,
@@ -2868,6 +2830,7 @@ mod tests {
             error_reason: None,
             unreadable: None,
             detail: Some(TURNING_OFF.into()),
+            error_text: None,
         });
         let turning_off_text = copy::text("journal.cli.backup.skipped.turning.off");
         assert_eq!(turning_off.stdout, format!("{turning_off_text}\n"));
@@ -2878,6 +2841,7 @@ mod tests {
             error_reason: Some("timeout".into()),
             unreadable: None,
             detail: None,
+            error_text: None,
         });
         assert_eq!(
             error.stderr,
@@ -2996,6 +2960,7 @@ mod tests {
                 first_reason: Some("open /journal/b.txt: permission denied".into()),
             }),
             detail: None,
+            error_text: None,
         });
         assert_eq!(
             partial.stdout,
@@ -3019,6 +2984,7 @@ mod tests {
                 first_reason: None,
             }),
             detail: None,
+            error_text: None,
         });
         assert!(
             single
@@ -3036,6 +3002,7 @@ mod tests {
             error_reason: Some("incomplete".into()),
             unreadable: None,
             detail: None,
+            error_text: None,
         });
         assert_eq!(
             without_id.stderr,
@@ -3046,41 +3013,48 @@ mod tests {
 
     #[test]
     fn prune_result_branches_use_owner_output() {
-        let ok = backup_prune_result(PruneResult {
+        let result = |result| backup_prune_result(result, false);
+        let ok = result(PruneResult {
             status: "ok".into(),
             error_reason: None,
+            error_text: None,
         });
         assert_eq!(ok.stdout, "Retention prune complete.\n");
-        let skipped = backup_prune_result(PruneResult {
+        let skipped = result(PruneResult {
             status: "skipped".into(),
             error_reason: None,
+            error_text: None,
         });
         assert_eq!(
             skipped.stdout,
             "Prune skipped (not enabled or not configured).\n"
         );
-        let turning_off = backup_prune_result(PruneResult {
+        let turning_off = result(PruneResult {
             status: "skipped".into(),
             error_reason: Some(TURNING_OFF.into()),
+            error_text: None,
         });
         let turning_off_text = copy::text("journal.cli.backup.skipped.turning.off");
         assert_eq!(turning_off.stdout, format!("{turning_off_text}\n"));
-        let waits = |reason: &str| {
+        let waits = |reason: Option<&str>| {
             let skipped = PruneResult {
                 status: "skipped".into(),
-                error_reason: Some(reason.into()),
+                error_reason: reason.map(str::to_owned),
+                error_text: None,
             };
-            let run = backup_prune_result(skipped);
+            let run = backup_prune_result(skipped, true);
             assert_eq!((run.exit_code, run.stderr.as_str()), (0, ""));
             run.stdout
         };
         let said = |name: &str| copy::text(&format!("journal.cli.backup.{name}")) + "\n";
-        assert_eq!(waits(CHECKING), said("prune.busy"));
+        assert_eq!(waits(None), said("paused"));
+        assert_eq!(waits(Some(CHECKING)), said("prune.busy"));
         let damaged = said("prune.damaged") + &said("step.support");
-        assert_eq!(waits(DAMAGED), damaged);
-        let error = backup_prune_result(PruneResult {
+        assert_eq!(waits(Some(DAMAGED)), damaged);
+        let error = result(PruneResult {
             status: "error".into(),
             error_reason: Some("locked".into()),
+            error_text: None,
         });
         assert_eq!(
             error.stderr,
@@ -4332,6 +4306,9 @@ mod tests {
 #[cfg(test)]
 mod resolution_tests {
     use super::*;
+
+    /// Under a failure that left nothing on record.
+    const ONLY_HELP: &str = "get help with this one.\nget help: https://support.solstone.app/\n";
     use serde_json::{Value, json};
     use solstone_core_backup::{
         record_backup_result, record_verification_result, set_mode, set_offload,
@@ -4645,7 +4622,7 @@ mod resolution_tests {
     }
 
     #[cfg(any(unix, feature = "full-tests"))]
-    fn byo_journal() -> tempfile::TempDir {
+    pub(super) fn byo_journal() -> tempfile::TempDir {
         byo_journal_configured("s3:bucket/prefix", "s3", "access", "secret")
     }
 
@@ -4756,7 +4733,9 @@ mod resolution_tests {
         assert_eq!(output.stdout, "");
         assert_eq!(
             output.stderr,
-            "Error: Backup failed: the restic backup program isn't available.\n"
+            format!(
+                "Error: Backup failed: the restic backup program isn't available.\n{ONLY_HELP}"
+            )
         );
         assert_eq!(output.exit_code, 1);
     }
@@ -4767,7 +4746,7 @@ mod resolution_tests {
         assert_eq!(output.stdout, "");
         assert_eq!(
             output.stderr,
-            "Error: Backup failed: the rclone program isn't available.\n"
+            format!("Error: Backup failed: the rclone program isn't available.\n{ONLY_HELP}")
         );
         assert_eq!(output.exit_code, 1);
     }
@@ -5530,7 +5509,7 @@ mod resolution_tests {
         assert_eq!(output.stdout, "");
         assert_eq!(
             output.stderr,
-            "Error: Backup failed: couldn't find your journal.\n"
+            format!("Error: Backup failed: couldn't find your journal.\n{ONLY_HELP}")
         );
         assert_eq!(output.exit_code, 1);
         assert!(runner.programs.borrow().is_empty());
@@ -5585,7 +5564,9 @@ mod resolution_tests {
         assert_eq!(output.stdout, "");
         assert_eq!(
             output.stderr,
-            "Error: Backup failed: the backup service sol pbc runs couldn't complete the request.\n"
+            format!(
+                "Error: Backup failed: the backup service sol pbc runs couldn't complete the request.\n{ONLY_HELP}"
+            )
         );
         assert_eq!(output.exit_code, 1);
         assert!(runner.programs.borrow().is_empty());
@@ -5627,7 +5608,7 @@ mod resolution_tests {
         );
         assert_eq!(
             unresolved.stderr,
-            "Error: Backup failed: couldn't find your journal.\n"
+            format!("Error: Backup failed: couldn't find your journal.\n{ONLY_HELP}")
         );
         assert_eq!(unresolved.exit_code, 1);
         assert!(runner.programs.borrow().is_empty());
@@ -5649,7 +5630,9 @@ mod resolution_tests {
         );
         assert_eq!(
             config_error.stderr,
-            "Error: Backup failed: the backup service sol pbc runs couldn't complete the request.\n"
+            format!(
+                "Error: Backup failed: the backup service sol pbc runs couldn't complete the request.\n{ONLY_HELP}"
+            )
         );
         assert_eq!(config_error.exit_code, 1);
         assert!(runner.programs.borrow().is_empty());
@@ -5999,88 +5982,6 @@ mod resolution_tests {
         assert!(runner.programs.borrow().is_empty());
     }
 
-    // This fixture admits a Unix bin/lib payload; Windows requires verified native workers.
-    #[cfg(unix)]
-    #[test]
-    fn annotate_last_backup_restart_and_absent_detail() {
-        use solstone_core_installed_payload::{
-            INSTALLED_PAYLOAD_MANIFEST, PRODUCT, code, compiled_target, guidance,
-            render_installed_payload,
-        };
-
-        // 1. Fixture with manifest version 999.0.0
-        let package_newer = tempfile::tempdir().unwrap();
-        let exe_newer = package_newer.path().join("bin/solstone");
-        write_file(package_newer.path(), "bin/solstone", b"launcher");
-        write_file(
-            package_newer.path(),
-            "lib/solstone-restic/restic",
-            b"restic",
-        );
-        write_file(
-            package_newer.path(),
-            "lib/solstone-rclone/rclone",
-            b"rclone",
-        );
-        let manifest_newer = render_installed_payload(
-            package_newer.path(),
-            PRODUCT,
-            "999.0.0",
-            compiled_target(),
-            "fixture-commit",
-        )
-        .unwrap();
-        write_file(
-            package_newer.path(),
-            INSTALLED_PAYLOAD_MANIFEST,
-            &manifest_newer,
-        );
-
-        let mut view1 = serde_json::Map::new();
-        let mut last_backup1 = serde_json::Map::new();
-        last_backup1.insert(
-            "detail".into(),
-            Value::String(code::RESTART_TO_FINISH_UPDATE.into()),
-        );
-        view1.insert("last_backup".into(), Value::Object(last_backup1));
-
-        annotate_last_backup(&mut view1, Some(&exe_newer));
-        assert_eq!(
-            view1["last_backup"]["detail_line"].as_str(),
-            Some("detail=restart-to-finish-update")
-        );
-        assert_eq!(
-            view1["last_backup"]["guidance"].as_str(),
-            Some(guidance::RESTART_UPDATE)
-        );
-
-        // 2. View with no detail key
-        let mut view2 = serde_json::Map::new();
-        view2.insert("last_backup".into(), Value::Object(serde_json::Map::new()));
-        annotate_last_backup(&mut view2, Some(&exe_newer));
-        assert!(view2["last_backup"].get("detail_line").is_none());
-        assert!(view2["last_backup"].get("guidance").is_none());
-
-        // 3. Stored restart detail, but executable admit succeeds (COMPILED_VERSION)
-        let package_ok = tempfile::tempdir().unwrap();
-        let exe_ok = build_fixture_tree(package_ok.path(), b"restic", b"rclone");
-
-        let mut view3 = serde_json::Map::new();
-        let mut last_backup3 = serde_json::Map::new();
-        last_backup3.insert(
-            "detail".into(),
-            Value::String(code::RESTART_TO_FINISH_UPDATE.into()),
-        );
-        view3.insert("last_backup".into(), Value::Object(last_backup3));
-
-        annotate_last_backup(&mut view3, Some(&exe_ok));
-        assert_eq!(
-            view3["last_backup"]["detail_line"].as_str(),
-            Some("detail=restart-to-finish-update")
-        );
-        assert!(view3["last_backup"].get("guidance").is_none());
-    }
-
     #[cfg(unix)]
     struct PlantedFallbacks {
         _home: tempfile::TempDir,
@@ -6308,7 +6209,7 @@ mod resolution_tests {
             Some(code::MEMBER_CHANGED)
         );
         assert_eq!(
-            status_json["last_backup"]["guidance"].as_str(),
+            status_json["next"]["step"].as_str(),
             Some(guidance::PACKAGE_MISMATCH)
         );
         assert_eq!(
@@ -6361,7 +6262,7 @@ mod resolution_tests {
 
         // `status` stdout is one JSON document:
         // last_backup.detail_line == "detail=restart-to-finish-update",
-        // last_backup.guidance == guidance::RESTART_UPDATE,
+        // next.step == guidance::RESTART_UPDATE,
         // error_reason == "restic_unavailable"
         let status1 = run_cli_with_deps(
             &args(&["status"]),
@@ -6377,7 +6278,7 @@ mod resolution_tests {
             Some("detail=restart-to-finish-update")
         );
         assert_eq!(
-            doc1["last_backup"]["guidance"].as_str(),
+            doc1["next"]["step"].as_str(),
             Some(guidance::RESTART_UPDATE)
         );
         assert_eq!(
@@ -6396,7 +6297,7 @@ mod resolution_tests {
         .unwrap();
         write_file(pkg.path(), INSTALLED_PAYLOAD_MANIFEST, &manifest_ok);
 
-        // `status` again: detail_line is unchanged, guidance key is absent, stored detail is restart-to-finish-update
+        // `status` again: detail_line and stored detail are unchanged, and the step is to try again
         let status2 = run_cli_with_deps(
             &args(&["status"]),
             journal.path(),
@@ -6410,13 +6311,18 @@ mod resolution_tests {
             doc2["last_backup"]["detail_line"].as_str(),
             Some("detail=restart-to-finish-update")
         );
-        assert!(doc2["last_backup"].get("guidance").is_none());
+        assert_eq!(
+            doc2["next"]["step"].as_str(),
+            Some(
+                "run `solstone journal backup run` to try again. if this happens again, get help."
+            )
+        );
         assert_eq!(
             doc2["last_backup"]["detail"].as_str(),
             Some(code::RESTART_TO_FINISH_UPDATE)
         );
 
-        // Assert a last_backup object with only time, snapshot_id, status, error_reason (no detail) renders without detail_line or guidance
+        // Assert a last_backup object with only time, snapshot_id, status, error_reason (no detail) renders without detail_line
         let journal_bare = byo_journal();
         record_backup_result(
             journal_bare.path(),
@@ -6438,6 +6344,5 @@ mod resolution_tests {
         assert_eq!(status_bare.exit_code, 0);
         let doc_bare: Value = serde_json::from_str(&status_bare.stdout).unwrap();
         assert!(doc_bare["last_backup"].get("detail_line").is_none());
-        assert!(doc_bare["last_backup"].get("guidance").is_none());
     }
 }

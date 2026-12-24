@@ -1173,8 +1173,6 @@ journal.window.backup.verification.parts.checked.all = ตรวจสอบข�
 
 journal.window.backup.visible.text.checking.backup.status = กำลังตรวจสอบสถานะการสำรองข้อมูล…
 
-journal.window.backup.visible.text.couldn.t.load.backup.settings.reload = โหลดการตั้งค่าข้อมูลสำรองไม่ได้ โหลดหน้านี้ใหม่เพื่อลองอีกครั้ง
-
 journal.window.backup.visible.text.loading.backup.settings = กำลังโหลดการตั้งค่าข้อมูลสำรอง…
 
 journal.window.backup.visible.text.need.a.one.time.portable.zip = ต้องการไฟล์ ZIP แบบพกพาครั้งเดียวแทนการสำรองข้อมูลต่อเนื่องไหม?

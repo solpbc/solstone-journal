@@ -371,20 +371,6 @@
     },
     "error_intro": window.JournalI18n.render('journal.window.backup.copy.error.intro')
   };
-  const STATUS_SELECTION_TABLE = {
-    "null|null": { "backup": { "copy_key": "status.last_backup.never_run", "duration_source": null }, "verification": { "copy_key": "management.status_labels.not_yet", "duration_source": null } },
-    "null|ok": { "backup": { "copy_key": "status.last_backup.never_run", "duration_source": null }, "verification": { "copy_key": "management.status_labels.not_yet", "duration_source": null } },
-    "null|skipped": { "backup": { "copy_key": "status.last_backup.never_run", "duration_source": null }, "verification": { "copy_key": "management.status_labels.not_yet", "duration_source": null } },
-    "null|error": { "backup": { "copy_key": "status.last_backup.never_run", "duration_source": null }, "verification": { "copy_key": "management.status_labels.not_yet", "duration_source": null } },
-    "ok|null": { "backup": { "message_family": "journal.window.backup.age.elapsed", "duration_source": "last_backup.time" }, "verification": { "copy_key": "management.status_labels.not_yet", "duration_source": null } },
-    "ok|ok": { "backup": { "message_family": "journal.window.backup.age.elapsed", "duration_source": "last_backup.time" }, "verification": { "message_family": "journal.window.backup.age.elapsed", "duration_source": "last_verification.time" } },
-    "ok|skipped": { "backup": { "message_family": "journal.window.backup.age.elapsed", "duration_source": "last_backup.time" }, "verification": { "message_family": "journal.window.backup.age.check.skipped", "duration_source": "last_verification.time" } },
-    "ok|error": { "backup": { "message_family": "journal.window.backup.age.elapsed", "duration_source": "last_backup.time" }, "verification": { "message_family": "journal.window.backup.age.check.failed", "duration_source": "last_verification.time" } },
-    "error|null": { "backup": { "message_family": "journal.window.backup.age.backup.failed", "duration_source": "last_backup.time" }, "verification": { "copy_key": "management.status_labels.not_yet", "duration_source": null } },
-    "error|ok": { "backup": { "message_family": "journal.window.backup.age.backup.failed", "duration_source": "last_backup.time" }, "verification": { "message_family": "journal.window.backup.age.elapsed", "duration_source": "last_verification.time" } },
-    "error|skipped": { "backup": { "message_family": "journal.window.backup.age.backup.failed", "duration_source": "last_backup.time" }, "verification": { "message_family": "journal.window.backup.age.check.skipped", "duration_source": "last_verification.time" } },
-    "error|error": { "backup": { "message_family": "journal.window.backup.age.backup.failed", "duration_source": "last_backup.time" }, "verification": { "message_family": "journal.window.backup.age.check.failed", "duration_source": "last_verification.time" } }
-  };
   const copy = BACKUP_COPY;
 
   function backupCount(name, value, display = String(value)) {
@@ -396,6 +382,8 @@
   const MAX_OFFLOAD_DAY_ROWS = 21;
   let state = {};
   let backupStatusCurrent = false;
+  // What the last status read came back with, 0 when nothing answered.
+  let backupStatusCame = 0;
   let offloadState = { status: 'loading', payload: null };
   const preparationPath = '/api/journal/maintenance/backup:offload';
   let preparation = { loaded: false, request: null, busy: false, error: false };
@@ -704,13 +692,8 @@
   }
 
   function renderHostedLocation() {
-    // An adopted backup can still have its former account's binding on disk,
-    // so hide the setup button only once operated backup is bound and working.
     const hosted = state.hosted || {};
-    const operatedHealthy = state.mode === 'operated'
-      && Boolean(hosted.bound)
-      && state.last_backup?.status === 'ok';
-    setElementHidden('[data-hosted-reconnect]', state.mode !== 'operated' || operatedHealthy);
+    setElementHidden('[data-hosted-reconnect]', !state.offer_hosted_reconnect);
     const section = root.querySelector('[data-hosted-location-section]');
     if (!section) return;
     const operated = state.mode === 'operated' && hosted.bound;
@@ -839,23 +822,19 @@
     return path.split('.').reduce((value, key) => value && value[key], source);
   }
 
-  function stateValue(path) {
-    return path.split('.').reduce((value, key) => value && value[key], state);
-  }
+  const lastBackupMessages = {
+    ok: 'journal.window.backup.age.elapsed',
+    error: 'journal.window.backup.age.backup.failed',
+  };
 
-  function selectStatusCopy(lastBackupStatus, lastVerificationStatus) {
-    return STATUS_SELECTION_TABLE[`${lastBackupStatus ?? 'null'}|${lastVerificationStatus ?? 'null'}`];
-  }
-
-  function statusSelectionDisplay(selection) {
-    if (!selection.duration_source) {
-      return { text: resolveCopyPath(copy, selection.copy_key) || '', title: '' };
-    }
-    const value = stateValue(selection.duration_source);
-    if (!validTimestamp(value)) return timestampDisplay(value);
-    const title = formatTime(value);
-    const text = timestampRelativeLabel(value, selection.message_family)
-      || window.JournalI18n.render(`${selection.message_family}.clock`, [['recorded_at', title]]);
+  function lastBackupDisplay({ status, time }) {
+    if (status == null) return { text: resolveCopyPath(copy, 'status.last_backup.never_run') || '', title: '' };
+    const message = Object.hasOwn(lastBackupMessages, status) && lastBackupMessages[status];
+    if (!message) return { text: statusLabels.backup_attempt_unknown || '', title: '' };
+    if (!validTimestamp(time)) return timestampDisplay(time);
+    const title = formatTime(time);
+    const text = timestampRelativeLabel(time, message)
+      || window.JournalI18n.render(`${message}.clock`, [['recorded_at', title]]);
     return { text, title };
   }
 
@@ -1011,7 +990,9 @@
     return reasonFromOffloadMap(offloadRestoreLabels, 'offload.restore_reason_labels', reason);
   }
 
-  function workingVerificationReasonLabel(reason) {
+  function workingVerificationReasonLabel(reason, result) {
+    // An older version saved any failed check as damage.
+    if (result.proven === false) return offloadStallReasonLabel('verification_failed');
     if (reason === 'integrity_failed' || reason === 'read_data_mismatch') {
       return offloadCopy.verification_integrity_failed || '';
     }
@@ -1030,9 +1011,9 @@
     const status = hasResult ? (knownStatus ? result.status : 'unknown') : 'missing';
     element.setAttribute('data-result-status', status);
     const display = hasResult ? timestampDisplay(result.time) : { text: statusLabels.not_yet || '', title: '' };
-    const reason = hasResult && result.status !== 'ok' && result.reason ? reasonLabel(result.reason) : '';
+    const reason = hasResult && result.status !== 'ok' && result.reason ? reasonLabel(result.reason, result) : '';
     setTextWithTitle(selector, {
-      text: hasResult ? [labels[status] || labels.unknown || '', display.text, reason].filter(Boolean).join(' · ') : display.text,
+      text: hasResult ? [(result.finished === false ? labels.stalled : labels[status]) || labels.unknown || '', display.text, reason].filter(Boolean).join(' · ') : display.text,
       title: display.title,
     });
     const history = root.querySelector(historySelector);
@@ -1755,6 +1736,17 @@
     setText('[data-operation-error]', hasGuidance || operation.reason_code ? errorLabel : '');
   }
 
+  // With nothing else wrong, an action that failed has the way out under its own line.
+  function placeWayOut() {
+    const summary = root.querySelector('[data-backup-summary]');
+    const block = root.querySelector('[data-backup-way-out]');
+    const banner = root.querySelector('[data-operation-banner]');
+    if (!summary || !block) return;
+    const action = backupStatusCurrent && !state.next && window.BackupStatus.failedOperation(state);
+    const line = action && banner && !banner.hidden ? banner : summary;
+    if (line.nextElementSibling !== block) line.insertAdjacentElement('afterend', block);
+  }
+
   function renderCleanup() {
     const banner = root.querySelector('[data-cleanup-banner]');
     const button = root.querySelector('[data-action="finish-cleanup"]');
@@ -1775,7 +1767,7 @@
   }
 
   function renderStatus() {
-    const summary = window.BackupStatus.renderSummary(root.querySelector('[data-backup-summary]'), backupStatusCurrent ? state : null);
+    const summary = window.BackupStatus.renderSummary(root.querySelector('[data-backup-summary]'), backupStatusCurrent ? state : null, backupStatusCame);
     const schedule = root.querySelector('[data-backup-schedule-note]');
     if (schedule) {
       schedule.textContent = backupStatusCurrent ? window.BackupStatus.scheduleNote(state) : '';
@@ -1787,11 +1779,9 @@
     );
     const lastBackup = state.last_backup || {};
     const lastVerification = state.last_verification || {};
-    const selection = selectStatusCopy(lastBackup.status, lastVerification.status);
     const nodes = ensureBackupStatusNodes();
     if (nodes.backup) {
-      const display = selection ? statusSelectionDisplay(selection.backup)
-        : { text: statusLabels.backup_attempt_unknown || '', title: '' };
+      const display = lastBackupDisplay(lastBackup);
       nodes.backup.textContent = display.text;
       if (display.title) {
         nodes.backup.title = display.title;
@@ -1817,7 +1807,9 @@
       && (lastBackup.error_reason ?? null) === (success.error_reason ?? null)
       && (lastBackup.snapshot_id ?? null) === (success.snapshot_id ?? null));
     const attempt = root.querySelector('[data-backup-attempt]');
-    if (attempt) attempt.hidden = latestIsSuccess;
+    // Under an earlier setup, the summary already says what this failure is.
+    if (attempt) attempt.hidden = latestIsSuccess
+      || (state.answer === 'earlier_setup' && lastBackup.status === 'error');
     // The summary already says when this copy finished. The tile stays for
     // anything the summary doesn't say about it.
     setElementHidden('[data-backup-success]', latestIsSuccess && Boolean(summary.saysFinished)
@@ -1873,6 +1865,7 @@
       && !(state.operation?.kind === 'rotate' && operationActive(state.operation));
     showMessage('[data-key-waiting]', keyWaits ? actionLabels.confirm_rotated_key : '');
     renderOperation();
+    placeWayOut();
     renderCleanup();
     renderHostedLocation();
     renderByoLocation();
@@ -2141,7 +2134,9 @@
       do {
         statusReadAgain = false;
         try {
+          backupStatusCame = 0;
           payload = await readSavedStatus();
+          backupStatusCame = 200;
           if (!workspaceCurrent()) return null;
           if (payload?.success !== true) throw new Error('backup status unavailable');
           backupStatusCurrent = Boolean(window.BackupStatus.select(payload).snapshot);
@@ -2153,10 +2148,12 @@
         } catch (error) {
           if (!workspaceCurrent()) return null;
           failure = error;
+          backupStatusCame ||= Number(error?.status) || 0;
           // What is drawn stays through a read that got no answer.
           if (initialStatusShown && window.readOutcome(error) === 'transient') continue;
           backupStatusCurrent = false;
-          window.BackupStatus.renderSummary(root.querySelector('[data-backup-summary]'), null);
+          window.BackupStatus.renderSummary(root.querySelector('[data-backup-summary]'), null, backupStatusCame);
+          placeWayOut();
           setElementHidden('[data-backup-schedule-note]', true);
           setElementHidden('[data-last-successful-backup-setup]', true);
           setElementHidden('[data-backup-success]', false);
@@ -3392,8 +3389,8 @@
         window.logError(err, { context: 'backup initial status failed' });
       }
       if (workspaceCurrent()) {
-        const loading = root.querySelector('[data-backup-loading]');
-        loading.textContent = window.JournalI18n.render('journal.window.backup.visible.text.couldn.t.load.backup.settings.reload');
+        // The summary says so, with what to do about it.
+        root.querySelector('[data-backup-loading]').hidden = true;
         reportBackupReady('error');
       }
       return;

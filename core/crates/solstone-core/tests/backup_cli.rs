@@ -212,7 +212,10 @@ fn status_reports_scalar_destination_as_a_clean_runtime_error() {
     assert_eq!(result.status.code(), Some(1));
     assert!(result.stdout.is_empty());
     let stderr = String::from_utf8(result.stderr).unwrap();
-    assert_eq!(stderr, "Error: backup destination must be a JSON object\n");
+    assert_eq!(
+        stderr,
+        "Error: backup destination must be a JSON object\nif this stays, get help.\nget help: https://support.solstone.app/\n"
+    );
     assert!(!stderr.contains("panicked"));
     assert_eq!(fs::read(&config).unwrap(), before);
     assert_eq!(fs::metadata(&config).unwrap().modified().unwrap(), modified);

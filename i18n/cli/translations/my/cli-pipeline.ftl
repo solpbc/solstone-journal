@@ -432,7 +432,6 @@ journal.cli.backup.run.failure.bucket.not.found = အရန်သိမ်း၍
 
 journal.cli.backup.run.failure.failed = အရန်သိမ်း၍ မရပါ: အကြောင်းရင်း မဖော်ပြထားပါ။
 
-journal.cli.backup.run.failure.hosted.entitlement.inactive = အရန်သိမ်း၍ မရပါ: { $company } က အရန်သိမ်းပေးနေခြင်း မရှိပါ။
 
 journal.cli.backup.run.failure.journal.path.unresolved = အရန်သိမ်း၍ မရပါ: ဂျာနယ်ကို ရှာမတွေ့ပါ။
 

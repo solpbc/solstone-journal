@@ -2112,8 +2112,6 @@ journal.window.backup.status.window.explanation.your.backup.destination.couldn.t
 
 journal.window.backup.visible.text.checking.backup.status = revisando el estado de la copia de seguridad…
 
-journal.window.backup.visible.text.couldn.t.load.backup.settings.reload = no se pudo cargar la configuración de la copia de seguridad. recarga esta página para volver a intentarlo.
-
 journal.window.backup.visible.text.loading.backup.settings = cargando la configuración de la copia de seguridad…
 
 journal.window.backup.visible.text.older.files.moved.off.this.computer = los archivos más antiguos se movieron fuera de la computadora de tu diario. tu copia de seguridad completa también incluye los archivos que siguen ahí.

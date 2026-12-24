@@ -1,0 +1,21 @@
+{
+  "description": "Body when offloaded media exists and the journal can't confirm the backup.",
+  "context": "journal-window. Body when offloaded media exists and the journal can't confirm the backup. The backup check found damage, a refused key or no backup, another copy of the journal took the backup over, or the backup settings can't be read. It doesn't say the backup is broken: the journal can't confirm that it works. \"them\" is the offloaded recordings.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [
+    {
+      "name": "size",
+      "type": "string"
+    }
+  ],
+  "format_intent": "text",
+  "source_revision": "aab8e167e4978e4e55316c11085a44e10ee9d45c230082dcbc1b1108d3d57f21",
+  "max_length": 480,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

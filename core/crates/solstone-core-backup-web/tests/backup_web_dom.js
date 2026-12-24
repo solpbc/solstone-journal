@@ -6,6 +6,7 @@ const fs = require('fs');
 const path = require('path');
 const vm = require('vm');
 const { loadWindowCatalog, journalContext } = require('../../solstone-core-convey-shell/tests/journal_catalog_dom.js');
+const { served, standings } = require('./served_status.js');
 
 const crateDir = process.argv[2];
 assert.ok(crateDir, 'crate directory argument is required');
@@ -147,9 +148,15 @@ class Element {
 
   append(...children) { children.forEach((child) => this.appendChild(child)); }
 
+  get nextElementSibling() {
+    const siblings = this.parentElement?.children || [];
+    return siblings[siblings.indexOf(this) + 1] || null;
+  }
+
   insertAdjacentElement(position, element) {
     const parent = this.parentElement;
     if (!parent) throw new Error('insertAdjacentElement needs a parent');
+    element.remove();
     const index = parent.children.indexOf(this);
     if (index < 0) throw new Error('insertAdjacentElement needs an attached node');
     if (position === 'afterend') parent.children.splice(index + 1, 0, element);
@@ -286,8 +293,8 @@ function response(body, statusCode = 200) {
     status: statusCode,
     statusText: '',
     headers: new Headers({ 'Content-Type': 'application/json' }),
-    text() { return Promise.resolve(JSON.stringify(body)); },
-    json() { return Promise.resolve(body); },
+    text() { return Promise.resolve(JSON.stringify(served(body))); },
+    json() { return Promise.resolve(served(body)); },
   };
 }
 
@@ -460,18 +467,27 @@ function messageName(id, args = []) {
 }
 
 // What this page says of each status another crate's test recorded.
-async function pageAnswers(statuses) {
+async function pageAnswers(recordings) {
   const answers = [];
-  for (const recorded of statuses) {
-    const harness = createHarness({ ids: true, statusQueue: [recorded] });
+  for (const { status: recorded, offload } of recordings) {
+    const harness = createHarness({ ids: true, respond({ url }) {
+      const body = { '/app/backup/status': recorded, '/app/backup/offload/status': offload }[url];
+      return body && response(body);
+    } });
     await settle(32);
     const summary = harness.root.querySelector('[data-backup-summary]');
     const text = (selector) => harness.document.querySelector(selector).textContent;
     answers.push({
       summary: summary.textContent,
       tone: summary.dataset.tone,
-      last_backup: [text('[data-last-backup]'), text('[data-last-backup-reason]')].filter(Boolean).join(' '),
+      last_backup: harness.document.querySelector('[data-backup-attempt]').hidden ? ''
+        : [text('[data-last-backup]'), text('[data-last-backup-reason]')].filter(Boolean).join(' '),
+      step: harness.root.querySelector('[data-backup-way-out] p')?.textContent.split('status.step.')[1] ?? '',
       last_check: text('[data-last-verification]'),
+      health_last_check: harness.window.BackupStatus.resultText(recorded.last_verification, true),
+      // The result and its reason. The date between them depends on the clock.
+      offload_last_check: harness.offloadProof.hidden ? ''
+        : harness.lastVerify.textContent.split(' \u00b7 ').filter((_, index) => index !== 1).join(' '),
       reconnect: !harness.management.querySelector('[data-hosted-reconnect]').hidden,
     });
   }
@@ -484,6 +500,7 @@ function createHarness(options = {}) {
   const summary = document.createElement('p');
   summary.setAttribute('data-backup-summary', '');
   elements.root.appendChild(summary);
+  add(elements.root, 'div', { 'data-backup-way-out': '', hidden: '' });
   const calls = [];
   const timers = [];
   let nextTimer = 1;
@@ -1028,9 +1045,9 @@ asyncCase('an initial status failure never reveals assumed settings', async () =
   } });
   await settle();
   assert.ok(harness.root.querySelectorAll('[data-backup-panel]').every((panel) => panel.hidden));
-  const loading = harness.root.querySelector('[data-backup-loading]');
-  assert.ok(!loading.hidden);
-  assert.ok(loading.textContent.includes("couldn't load backup settings"));
+  assert.ok(harness.root.querySelector('[data-backup-loading]').hidden);
+  assert.strictEqual(harness.root.querySelector('[data-backup-summary]').dataset.tone, 'unavailable');
+  assert.ok(harness.root.querySelector('[data-backup-way-out] .backup-way-out-help'));
 });
 
 asyncCase('pending cleanup survives a status failure and exposes recovery after reload', async () => {
@@ -2378,7 +2395,7 @@ asyncCase('reconnect recovers a missed result and preserves incomplete success h
   assert.strictEqual(harness.runSuccessTime.title, new Date(1760000000 * 1000).toLocaleString());
   assert.strictEqual(harness.root.querySelector('[data-last-successful-backup-reason]').hidden, false);
   const summary = harness.root.querySelector('[data-backup-summary]');
-  const expected = harness.window.BackupStatus.select(current);
+  const expected = harness.window.BackupStatus.select(served(current));
   assert.strictEqual(summary.dataset.tone, expected.tone);
 });
 
@@ -2390,7 +2407,7 @@ asyncCase('reconnect can recover after the initial status request has already fa
     return undefined;
   } });
   await ready(harness);
-  assert.strictEqual(harness.root.querySelector('[data-backup-loading]').hidden, false);
+  assert.strictEqual(harness.root.querySelector('[data-backup-summary]').dataset.tone, 'unavailable');
   fail = false;
   harness.connection(false);
   harness.connection(true);
@@ -2427,24 +2444,24 @@ asyncCase('detached workspaces dispose subscriptions and ignore an in-flight res
 testCase('a restore from setup or a retried restore reads as a restore, never as unavailable', () => {
   const harness = createHarness();
   const backedUp = { ...status(), enabled: true, last_backup: { status: 'ok', time: 1770000600 } };
-  const done = harness.window.BackupStatus.select({
+  const done = harness.window.BackupStatus.select(served({
     ...backedUp, operation: { kind: 'restore_recovery', phase: 'done', reason_code: null },
-  });
+  }));
   assert.notStrictEqual(done.tone, 'unavailable', done.text);
-  assert.strictEqual(done.text, harness.window.BackupStatus.select(backedUp).text);
-  const failed = harness.window.BackupStatus.select({
+  assert.strictEqual(done.text, harness.window.BackupStatus.select(served(backedUp)).text);
+  const failed = harness.window.BackupStatus.select(served({
     ...backedUp, operation: { kind: 'restore_recovery', phase: 'error', reason_code: 'restore_failed' },
-  });
+  }));
   assert.strictEqual(failed.tone, 'attention');
   assert.ok(failed.text.includes("restore: couldn't finish."), failed.text);
 });
 
 testCase('a paused backup reads as the owner\'s choice, never as failing', () => {
   const harness = createHarness();
-  const view = harness.window.BackupStatus.select({
+  const view = harness.window.BackupStatus.select(served({
     ...status(), enabled: true, paused_at: 1770000000,
     last_backup: { status: 'error', error_reason: 'timeout', time: 1769990000 },
-  });
+  }));
   assert.strictEqual(view.tone, 'neutral');
   assert.ok(view.text.startsWith('you paused backup on '), view.text);
 });
@@ -2641,7 +2658,8 @@ asyncCase('an edit asks about a backup already there and sends what was asked ab
 asyncCase('a question is not reported as a backup that failed', async () => {
   const harness = createHarness();
   await ready(harness);
-  const { select, renderFacts } = harness.window.BackupStatus;
+  const { renderFacts } = harness.window.BackupStatus;
+  const select = (snapshot) => harness.window.BackupStatus.select(served(snapshot));
   const quiet = select(setUp());
   const asking = select(setUp(askingOperation()));
   assert.deepStrictEqual([asking.text, asking.tone], [quiet.text, quiet.tone]);
@@ -2649,7 +2667,7 @@ asyncCase('a question is not reported as a backup that failed', async () => {
   assert.strictEqual(failed.tone, 'attention');
   const facts = (snapshot) => {
     const element = harness.root.ownerDocument.createElement('div');
-    renderFacts(element, snapshot);
+    renderFacts(element, served(snapshot));
     return allText(element);
   };
   assert.strictEqual(facts(setUp(askingOperation())), facts(setUp()));
@@ -2839,7 +2857,7 @@ asyncCase('a backend pick with no late blur keeps focus, leaves no wait behind a
 asyncCase('a restored hosted journal can open a signed setup from management', async () => {
   for (const bound of [true, false]) {
     let consentRequests = 0;
-    const snapshot = { ...status(null, { bound }), enabled: true, mode: 'operated', recovery_key_confirmed: true };
+    const snapshot = { ...status(null, { bound }), enabled: true, mode: 'operated', recovery_key_confirmed: true, offer_hosted_reconnect: true };
     const harness = createHarness({
       statusQueue: [snapshot],
       respond(call) {
@@ -5295,6 +5313,138 @@ for (const [name, { from, path, next, make, start, says }] of [
     assert.ok(says(h) && !busy(h));
   });
 }
+
+const wayOut = (harness) => harness.root.querySelector('[data-backup-way-out]');
+const failedTry = (extra = {}) => ({ ...status(), enabled: true, answer: 'try_failed', next: { reason: 'timeout', step: 'wait', guidance: null },
+  last_backup: { status: 'error', time: nowSeconds() - 60, error_reason: 'timeout', error_text: 'said by the tool', ...extra } });
+const badCheck = (extra = {}) => ({ status: 'error', time: nowSeconds() - 120, reason: 'integrity_failed', error_text: 'found by the check', ...extra });
+// Each element of the block, by what it is, and what it says.
+const blockParts = (block) => (block.hidden ? [] : block.children.map((child) => child.tagName === 'DETAILS'
+  ? child.children.slice(1).map((line) => `${line.tagName} ${line.textContent}`)
+  : child.children.length ? child.children.map((action) => action.tagName) : child.textContent));
+
+asyncCase('the way out gives the reason and the step, then help, then the error', async () => {
+  const harness = createHarness({ ids: true, statusQueue: [failedTry()] });
+  await ready(harness);
+  assert.deepStrictEqual(blockParts(wayOut(harness)), [
+    'status.window.explanation.it.ran.out.of.time status.step.wait', ['A'],
+    ['P status.fact.latest.attempt: timeout', 'PRE said by the tool'],
+  ]);
+  const said = wayOut(harness).querySelector('pre');
+  assert.deepStrictEqual([said.getAttribute('dir'), said.getAttribute('lang')], ['ltr', 'en']);
+  assert.ok(!wayOut(harness).querySelector('details').open);
+});
+
+asyncCase('the way out is there only when something is wrong, and the error whenever something failed', async () => {
+  const last = (failed) => failed.map((line) => line.replace(/^\w+ /, ''));
+  const read = async (payload) => {
+    const harness = createHarness({ ids: true, statusQueue: [payload] });
+    await ready(harness);
+    return blockParts(wayOut(harness));
+  };
+  assert.deepStrictEqual(await read(finishedBackup(600)), []);
+  assert.deepStrictEqual(await read({ ...status(), enabled: true, answer: 'never_ran', next: null }), []);
+  for (const answer of ['paused', 'off', 'earlier_setup']) {
+    const [details, ...rest] = await read({ ...failedTry(), answer, next: null, enabled: answer !== 'off' });
+    assert.deepStrictEqual([last(details), rest], [['status.fact.latest.attempt: timeout', 'said by the tool'], []], answer);
+  }
+  // Damage gives the step, and both errors are there.
+  assert.deepStrictEqual(await read({ ...failedTry(), answer: 'check_failed', last_verification: badCheck(),
+    next: { reason: null, step: 'leave_damaged', guidance: null } }), ['status.step.leave.damaged', ['A'], [
+    'P status.fact.latest.attempt: timeout', 'PRE said by the tool', 'P status.fact.last.check: integrity_failed', 'PRE found by the check']]);
+  // An older version called any failed check damage.
+  assert.deepStrictEqual((await read({ ...finishedBackup(600), answer: 'check_failed',
+    last_verification: badCheck({ proven: false, error_text: undefined }),
+    next: { reason: null, step: 'check_not_explained', guidance: null } })).at(-1), ['P status.fact.last.check', 'P status.no.message']);
+  // Our own words are all there is to say.
+  assert.deepStrictEqual((await read({ ...failedTry({ error_reason: 'hosted_entitlement_inactive', error_text: undefined }),
+    answer: 'needs_owner', next: { reason: 'hosted_entitlement_inactive', step: 'turn_on_in_portal', guidance: null } })).at(-1),
+  ['P status.fact.latest.attempt: hosted_entitlement_inactive']);
+  // A partial copy is the latest attempt and the last copy, and is said once.
+  const partial = { status: 'ok', time: nowSeconds() - 60, snapshot_id: 'copy-a', error_reason: 'incomplete', error_text: 'one file' };
+  assert.deepStrictEqual((await read({ ...status(), enabled: true, answer: 'partly_copied', last_backup: { ...partial, last_success: partial },
+    next: { reason: 'incomplete', step: 'wait', guidance: null } })).at(-1), ['P status.fact.latest.attempt: incomplete', 'PRE one file']);
+  // A tool that is missing has its own sentence.
+  assert.strictEqual((await read({ ...failedTry(), next: { reason: 'restic_unavailable', step: null, guidance: 'reinstall it' } }))[0],
+    'status.window.explanation.encrypted.backup.can.t.run.on reinstall it');
+});
+
+asyncCase('the same result leaves the way out in place, and a new one keeps the details open', async () => {
+  const again = failedTry();
+  const harness = createHarness({ realtime: true, statusQueue: [again, again, failedTry({ error_text: 'said later' })] });
+  await ready(harness);
+  const drawn = [...wayOut(harness).children];
+  drawn.at(-1).open = true;
+  drawn.at(-1).querySelector('summary').focus();
+  const read = async () => { harness.connection(false); harness.connection(true); await settle(32); };
+  await read();
+  assert.ok(wayOut(harness).children.every((child, index) => child === drawn[index]));
+  await read();
+  const details = wayOut(harness).querySelector('details');
+  assert.ok(details !== drawn.at(-1) && details.open && details.querySelector('pre').textContent === 'said later');
+  assert.strictEqual(harness.document.activeElement, details.querySelector('summary'));
+});
+
+asyncCase('get help opens the report with the error the summary is about, or the support site', async () => {
+  const markup = '<img src=x onerror=evil()>';
+  const harness = createHarness({ statusQueue: [failedTry({ error_text: markup })] });
+  const reports = [];
+  harness.window.convey = { reportError: (context) => reports.push(context) };
+  await ready(harness);
+  assert.strictEqual(wayOut(harness).querySelector('pre').textContent, markup);
+  assert.strictEqual(wayOut(harness).querySelectorAll('img').length, 0);
+  const help = wayOut(harness).querySelector('.backup-way-out-help');
+  assert.strictEqual(help.tagName, 'BUTTON');
+  click(help);
+  assert.deepStrictEqual(reports.map(({ app, apiError }) => [app, apiError.reasonCode, apiError.message]), [['backup', 'timeout', markup]]);
+
+  const unsent = createHarness({ statusQueue: [failedTry()] });
+  unsent.window.convey = harness.window.convey;
+  unsent.window.CONVEY_SETTINGS = { reportingEnabled: false };
+  await ready(unsent);
+  const link = wayOut(unsent).querySelector('.backup-way-out-help');
+  assert.deepStrictEqual([link.tagName, link.href], ['A', 'https://support.solstone.app/']);
+});
+
+asyncCase('an action that failed has the way out under its own line, unless a backup is in trouble too', async () => {
+  const action = { kind: 'rotate', phase: 'error', reason_code: 'failed', standing: 'trouble' };
+  const place = async (payload) => {
+    const harness = createHarness({ statusQueue: [payload] });
+    await ready(harness);
+    const siblings = harness.root.children;
+    return siblings[siblings.indexOf(wayOut(harness)) - 1];
+  };
+  assert.ok((await place({ ...finishedBackup(600), next: null, operation: action })).hasAttribute('data-operation-banner'));
+  assert.ok((await place({ ...failedTry(), operation: action })).hasAttribute('data-backup-summary'));
+});
+
+asyncCase('a status that cannot be read says how it failed and never what came back', async () => {
+  const garbled = (code) => ({ ...response({}, code), text: () => Promise.resolve('SECRET at /made-up/journal.json') });
+  for (const [answer, says] of [
+    [() => Promise.reject(new TypeError('refused')), 'no answer'],
+    [() => garbled(500), 'HTTP 500'],
+    [() => garbled(200), 'HTTP 200, not a backup status'],
+    [() => response({ success: true, enabled: true }), 'HTTP 200, not a backup status'],
+  ]) {
+    const harness = createHarness({ respond: (call) => (call.url === '/app/backup/status' ? answer() : undefined) });
+    const reports = [];
+    harness.window.convey = { reportError: (context) => reports.push(context) };
+    await ready(harness);
+    assert.strictEqual(wayOut(harness).querySelector('pre').textContent, `/app/backup/status: ${says}`);
+    click(wayOut(harness).querySelector('.backup-way-out-help'));
+    assert.strictEqual(reports[0].apiError.message, `/app/backup/status: ${says}`);
+    assert.ok(!allText(wayOut(harness)).includes('SECRET') && !JSON.stringify(reports).includes('SECRET'));
+  }
+});
+
+testCase('every operation the journal can send is one the summary knows', () => {
+  const { select } = createHarness().window.BackupStatus;
+  for (const { phase, reason_code, standing, tone } of standings) {
+    const operation = { kind: 'restore', phase, reason_code, standing };
+    const view = select(served({ ...status(), enabled: true, last_backup: { status: 'ok', time: 1770000600 }, operation }));
+    assert.strictEqual(view.tone, tone, `${phase} ${reason_code}`);
+  }
+});
 
 async function runAsyncCases() {
   for (const runCase of asyncCases) await runCase();

@@ -1124,7 +1124,6 @@ journal.cli.maintenance.backup.prune.skipped = 备份清理：已跳过
 
 journal.cli.maintenance.backup.skipped = 备份：已跳过
 
-journal.cli.maintenance.backup.superseded = 备份：已被另一台设备接管；本机设置已清除。运行 `{ $enable }` 以在这里建立新的备份。
 
 journal.cli.maintenance.backup.unavailable = 备份维护服务不可用。
 

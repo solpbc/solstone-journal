@@ -14,7 +14,8 @@ use std::time::Duration;
 
 use serde_json::{Map, Value, json};
 use solstone_core_backup::{
-    BackupState, LatestTry, TrySetup, backup_answer, current_backup_setup, get_backup_config,
+    BackupAnswer, BackupState, LatestTry, SetupInUse, TrySetup, backup_answer, get_backup_config,
+    read_setup_in_use,
 };
 use solstone_core_callosum::CallosumOneShotSender;
 
@@ -47,7 +48,10 @@ fn recorded(journal: &Path) -> Vec<Notice> {
     let Ok(config) = get_backup_config(journal) else {
         return Vec::new();
     };
-    assess(&config, current_backup_setup(journal, &config).as_deref())
+    assess(
+        &config,
+        read_setup_in_use(journal, &config).fingerprint.as_deref(),
+    )
 }
 
 /// What [`observe`] would send now, for a test with no bus to read it from.
@@ -64,12 +68,22 @@ pub(crate) fn observe_attempt(journal: &Path, prior: Option<&str>, attempted: Op
     let Ok(config) = get_backup_config(journal) else {
         return;
     };
-    let current = current_backup_setup(journal, &config);
+    let current = read_setup_in_use(journal, &config).fingerprint;
     let mut notices = assess(&config, current.as_deref());
     notices.extend(replaced(&config, current.as_deref(), prior, attempted));
     for notice in notices {
         send(journal, &notice);
     }
+}
+
+/// Nothing said here rests on the weekly check, so it needs neither the check's
+/// storage nor the time.
+fn answer<'a>(config: &'a Map<String, Value>, current: Option<&str>) -> BackupAnswer<'a> {
+    let in_use = SetupInUse {
+        fingerprint: current.map(str::to_owned),
+        storage: None,
+    };
+    backup_answer(config, &in_use, 0)
 }
 
 fn assess(config: &Map<String, Value>, current: Option<&str>) -> Vec<Notice> {
@@ -78,7 +92,7 @@ fn assess(config: &Map<String, Value>, current: Option<&str>) -> Vec<Notice> {
         return Vec::new();
     };
     let setup = current.to_owned();
-    let answer = backup_answer(config, Some(current));
+    let answer = answer(config, Some(current));
     // A pause, or backup turned off, is the owner's choice: it ends a notice
     // quietly and never raises one.
     if matches!(
@@ -123,7 +137,7 @@ fn replaced(
     attempted: Option<&str>,
 ) -> Vec<Notice> {
     let worked = (current.is_some() && attempted == current)
-        .then(|| working_message_id(backup_answer(config, current).latest))
+        .then(|| working_message_id(answer(config, current).latest))
         .flatten();
     let mut notices = Vec::new();
     for setup in [prior, attempted].into_iter().flatten() {
@@ -247,7 +261,7 @@ mod tests {
     }
 
     fn current(journal: &Path) -> Option<String> {
-        current_backup_setup(journal, &get_backup_config(journal).unwrap())
+        read_setup_in_use(journal, &get_backup_config(journal).unwrap()).fingerprint
     }
 
     fn attempt(journal: &Path, status: &str, time: i64, reason: Option<&str>, setup: Option<&str>) {
@@ -627,6 +641,7 @@ mod bus_tests {
             error_reason: reason.map(str::to_owned),
             unreadable: None,
             detail: None,
+            error_text: None,
         }
     }
 

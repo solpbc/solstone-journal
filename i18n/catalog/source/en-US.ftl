@@ -1232,6 +1232,14 @@ journal.window.backup.status.check.result.date.unknown.sentence = { $outcome ->
        *[could-not-run] couldn't run, date isn't known.
     }
 
+journal.window.backup.status.check.unfinished.date.known = couldn't finish, { $recorded_at }
+
+journal.window.backup.status.check.unfinished.date.unknown = couldn't finish, date isn't known
+
+journal.window.backup.status.check.unfinished.weekly.date.known = couldn't finish, { $recorded_at }. your journal checks again every week.
+
+journal.window.backup.status.check.unfinished.weekly.date.unknown = couldn't finish, date isn't known. your journal checks again every week.
+
 journal.window.backup.status.last.attempt.completed.date = your last backup finished { $completed_at }.
 
 journal.window.backup.status.last.attempt.completed.next.due = { $state ->
@@ -8929,7 +8937,45 @@ journal.window.backup.status.fact.on = on
 
 journal.window.backup.status.fact.operation = operation
 
+journal.window.backup.status.no.message = no error message was saved with this one.
+
 journal.window.backup.status.outcome.unknown = isn't known
+
+journal.window.backup.status.step.check.cannot.finish = the check hasn't been able to finish. that doesn't mean your backup is damaged, but get help with this one.
+
+journal.window.backup.status.step.check.computer.online = check that your journal's computer is online. if it is, get help.
+
+journal.window.backup.status.step.check.not.explained = an older version of your journal didn't save why this check failed, so it doesn't say whether your backup is damaged. if the next weekly check passes, this warning goes away. if it's still here after that, get help.
+
+journal.window.backup.status.step.check.storage = if your storage or its credentials changed, choose "change destination" in backup. for anything else, get help.
+
+journal.window.backup.status.step.find.storage = check that your bucket and folder are still there. if they moved, choose "change destination" in backup. if they're gone, get help before you set up a new one.
+
+journal.window.backup.status.step.get.help = get help with this one.
+
+journal.window.backup.status.step.key.is.kept = your journal keeps this key itself. it isn't your recovery key, so there's nothing for you to check or replace. get help with this one.
+
+journal.window.backup.status.step.leave.damaged = the check found damage in the backup copy. get help with this one, and leave the backup as it is until then: don't turn it off or change its destination. for a separate copy of what's still in your journal, export it.
+
+journal.window.backup.status.step.leave.replaced.storage = this check was of the storage you used before. some older originals may be only there, so leave it as it is and get help with this one.
+
+journal.window.backup.status.step.link.again = in backup, choose "set up backup" to link it again. if sol pbc no longer holds your old copy, this starts a new one. if the link is refused again, get help.
+
+journal.window.backup.status.step.moved.computer = if you moved your journal to another computer, there's nothing to do here. if you want to back up from this one, or you don't know of another copy, get help before you set up backup again.
+
+journal.window.backup.status.step.reload = reload this page to try again. if this stays, get help.
+
+journal.window.backup.status.step.restart.computer = restart your journal's computer. if this stays, get help.
+
+journal.window.backup.status.step.stay.online = keep your journal online until a backup finishes. if it still runs out of time, get help.
+
+journal.window.backup.status.step.try.by.hand = choose "back up now" in backup to try again. if this happens again, get help.
+
+journal.window.backup.status.step.turn.on.in.portal = turn it on there and backup picks up again on its own. 30 days after encrypted backup stopped, sol pbc deletes the backup it holds.
+
+journal.window.backup.status.step.turn.on.in.portal.then.try = turn it on there, then choose "back up now" in backup. 30 days after encrypted backup stopped, sol pbc deletes the backup it holds.
+
+journal.window.backup.status.step.wait = your journal tries again on its own. if this stays, get help.
 
 journal.window.backup.status.visible.text.technical.details = technical details
 
@@ -8945,7 +8991,7 @@ journal.window.backup.status.window.explanation.encrypted.backup.can.t.run.on = 
 
 journal.window.backup.status.window.explanation.encrypted.backup.couldn.t.be.reached = encrypted backup couldn't be reached.
 
-journal.window.backup.status.window.explanation.encrypted.backup.didn.t.return.usable = encrypted backup didn't return usable settings.
+journal.window.backup.status.window.explanation.encrypted.backup.didn.t.return.usable = your journal couldn't get the settings it needs to back up.
 
 journal.window.backup.status.window.explanation.encrypted.backup.isn.t.turned.on = encrypted backup isn't turned on in the services portal.
 
@@ -8957,7 +9003,7 @@ journal.window.backup.status.window.explanation.some.of.your.journal.couldn.t = 
 
 journal.window.backup.status.window.explanation.the.backup.key.couldn.t.open = the backup key couldn't open the destination.
 
-journal.window.backup.status.window.explanation.the.backup.lock.was.already.held = the backup lock was already held.
+journal.window.backup.status.window.explanation.the.backup.lock.was.already.held = your backup was locked by another backup task, or by one that was cut short.
 
 journal.window.backup.status.window.explanation.the.backup.tool.stopped.for.a = the backup tool stopped for a reason it didn't give.
 
@@ -8984,8 +9030,6 @@ journal.window.backup.status.window.explanation.you.paused.backup.the.date.isn =
 journal.window.backup.status.window.explanation.your.backup.destination.couldn.t.be = your backup destination couldn't be found.
 
 journal.window.backup.visible.text.checking.backup.status = checking backup status…
-
-journal.window.backup.visible.text.couldn.t.load.backup.settings.reload = couldn't load backup settings. reload this page to try again.
 
 journal.window.backup.visible.text.loading.backup.settings = loading backup settings…
 
@@ -28135,6 +28179,10 @@ journal.window.export.offload.paused.body = { $size } of offloaded recordings ar
 journal.window.export.offload.unreachable.title = { $days } of older recordings live only in your unreachable backup
 
 journal.window.export.offload.unreachable.body = { $size } of offloaded recordings aren't in this journal and won't be in this ZIP. because your backup isn't reachable right now, check backup before retiring this journal.
+
+journal.window.export.offload.unconfirmed.title = couldn't confirm that { $days } of older recordings can be restored
+
+journal.window.export.offload.unconfirmed.body = { $size } of offloaded recordings aren't in this journal and won't be in this ZIP. your journal can't confirm that your backup can restore them. before retiring this journal, open backup and try restoring them.
 
 journal.window.export.offload.degraded.title = couldn't read the full offload record
 

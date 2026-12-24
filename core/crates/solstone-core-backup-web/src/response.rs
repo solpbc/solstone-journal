@@ -154,6 +154,7 @@ pub(crate) fn payload(status: StatusCode, value: Value) -> Response {
         "/destination_status/message",
         "/destination_status/guidance",
         "/operation/guidance",
+        "/next/guidance",
     ]
     .into_iter()
     .filter_map(|path| Some((path, result_message(value.pointer(path)?.as_str()?)?)))

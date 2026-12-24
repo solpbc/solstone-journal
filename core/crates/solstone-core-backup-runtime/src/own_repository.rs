@@ -166,6 +166,7 @@ fn answered(call: Result<ResticResult, RunnerError>) -> Result<ResticResult, Bac
         stderr: String::new(),
         json: None,
         argv: vec![],
+        error_text: None,
     })
 }
 

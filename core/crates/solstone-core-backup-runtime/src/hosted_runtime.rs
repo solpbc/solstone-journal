@@ -263,8 +263,17 @@ impl HostedCredsReason {
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub struct HostedCredsUnavailable {
     pub reason: HostedCredsReason,
+    /// What the service did, in our words. Never its reply, address or headers.
+    pub error_text: Option<String>,
 }
 impl HostedCredsUnavailable {
+    /// The settings here can't be read, so the service was never asked.
+    const fn unread_settings() -> Self {
+        Self {
+            reason: HostedCredsReason::BrokerError,
+            error_text: None,
+        }
+    }
     pub const fn reason_code(&self) -> &'static str {
         self.reason.code()
     }
@@ -285,8 +294,15 @@ pub fn fetch_hosted_credentials(
     let request = hosted_credentials_request(binding, scope, version);
     let response = transport
         .execute(&request)
-        .map_err(|_| HostedCredsUnavailable {
+        .map_err(|error| HostedCredsUnavailable {
             reason: HostedCredsReason::BrokerUnreachable,
+            error_text: Some(
+                match error {
+                    HttpError::Timeout => "timed out",
+                    HttpError::Unreachable | HttpError::Other => "no complete answer",
+                }
+                .to_owned(),
+            ),
         })?;
     decode_hosted_credentials(&response)
 }
@@ -321,29 +337,26 @@ pub(crate) fn decode_hosted_credentials(
     response: &HttpResponse,
 ) -> Result<HostedCredentials, HostedCredsUnavailable> {
     let payload = serde_json::from_slice::<Value>(&response.body).ok();
+    let refused = |reason, what: &str| HostedCredsUnavailable {
+        reason,
+        error_text: Some(format!("HTTP {}{what}", response.status)),
+    };
     if response.status == 402 || needs_subscription(payload.as_ref()) {
-        return Err(HostedCredsUnavailable {
-            reason: HostedCredsReason::EntitlementInactive,
-        });
+        return Err(refused(HostedCredsReason::EntitlementInactive, ""));
     }
     if response.status == 401 {
-        return Err(HostedCredsUnavailable {
-            reason: if is_binding_superseded(payload.as_ref()) {
-                HostedCredsReason::BindingSuperseded
-            } else {
-                HostedCredsReason::BindingInvalid
-            },
-        });
+        let reason = if is_binding_superseded(payload.as_ref()) {
+            HostedCredsReason::BindingSuperseded
+        } else {
+            HostedCredsReason::BindingInvalid
+        };
+        return Err(refused(reason, ""));
     }
     if !(200..300).contains(&response.status) {
-        return Err(HostedCredsUnavailable {
-            reason: HostedCredsReason::BrokerError,
-        });
+        return Err(refused(HostedCredsReason::BrokerError, ""));
     }
     let Some(Value::Object(payload)) = payload else {
-        return Err(HostedCredsUnavailable {
-            reason: HostedCredsReason::BrokerError,
-        });
+        return Err(refused(HostedCredsReason::BrokerError, ", not JSON"));
     };
     let field = |key: &str| {
         payload
@@ -351,9 +364,7 @@ pub(crate) fn decode_hosted_credentials(
             .and_then(Value::as_str)
             .filter(|value| !value.trim().is_empty())
             .map(str::to_owned)
-            .ok_or(HostedCredsUnavailable {
-                reason: HostedCredsReason::BrokerError,
-            })
+            .ok_or_else(|| refused(HostedCredsReason::BrokerError, &format!(", no {key}")))
     };
     Ok(HostedCredentials {
         reconnected_repository: payload.get("reconnected_repository") == Some(&Value::Bool(true)),
@@ -510,9 +521,8 @@ pub enum RuntimeResolution {
 /// What the settings say to run with. Nothing is fetched, so a caller knows
 /// which storage it is for even when that can't be reached.
 pub fn resolve_runtime(journal: &Path) -> Result<RuntimeResolution, HostedCredsUnavailable> {
-    let config = get_backup_config(journal).map_err(|_| HostedCredsUnavailable {
-        reason: HostedCredsReason::BrokerError,
-    })?;
+    let config =
+        get_backup_config(journal).map_err(|_| HostedCredsUnavailable::unread_settings())?;
     // A paused backup resolves no runtime, so verification, prune and archive
     // writes skip without reaching the destination.
     if config.get("enabled") != Some(&Value::Bool(true))
@@ -520,9 +530,7 @@ pub fn resolve_runtime(journal: &Path) -> Result<RuntimeResolution, HostedCredsU
     {
         return Ok(RuntimeResolution::Skip);
     }
-    let Some(keys) = get_keys(journal).map_err(|_| HostedCredsUnavailable {
-        reason: HostedCredsReason::BrokerError,
-    })?
+    let Some(keys) = get_keys(journal).map_err(|_| HostedCredsUnavailable::unread_settings())?
     else {
         return Ok(RuntimeResolution::Skip);
     };
@@ -532,9 +540,8 @@ pub fn resolve_runtime(journal: &Path) -> Result<RuntimeResolution, HostedCredsU
         };
         return Ok(RuntimeResolution::Operated { binding });
     }
-    let Some(destination) = get_destination(journal).map_err(|_| HostedCredsUnavailable {
-        reason: HostedCredsReason::BrokerError,
-    })?
+    let Some(destination) =
+        get_destination(journal).map_err(|_| HostedCredsUnavailable::unread_settings())?
     else {
         return Ok(RuntimeResolution::Skip);
     };
@@ -781,6 +788,36 @@ mod tests {
         let error = fetch_hosted_credentials(&transport, &binding(), "backup", "1").unwrap_err();
         assert_eq!(error.reason_code(), "broker_error");
         assert!(!error.to_string().contains("TOKEN"));
+    }
+
+    #[test]
+    fn a_refusal_says_what_the_service_did_and_nothing_it_sent() {
+        let answer = |status, body: &str| {
+            Ok(HttpResponse {
+                status,
+                headers: vec![("x-request".into(), "HEADER_SECRET".into())],
+                body: body.as_bytes().to_vec(),
+            })
+        };
+        let without = |field: &str| {
+            let mut whole: Value = serde_json::from_slice(&credentials_response().body).unwrap();
+            whole.as_object_mut().unwrap().remove(field);
+            answer(200, &whole.to_string())
+        };
+        for (response, said) in [
+            (Err(HttpError::Timeout), "timed out"),
+            (Err(HttpError::Unreachable), "no complete answer"),
+            (Err(HttpError::Other), "no complete answer"),
+            (answer(402, "BODY_SECRET"), "HTTP 402"),
+            (answer(401, r#"{"error":"BODY_SECRET"}"#), "HTTP 401"),
+            (answer(503, "BODY_SECRET at https://broker"), "HTTP 503"),
+            (answer(200, "BODY_SECRET"), "HTTP 200, not JSON"),
+            (without("session_token"), "HTTP 200, no session_token"),
+        ] {
+            let error = fetch_hosted_credentials(&Fixture(response), &binding(), "backup", "1")
+                .unwrap_err();
+            assert_eq!(error.error_text.as_deref(), Some(said));
+        }
     }
 
     struct CountingTransport {

@@ -1,0 +1,21 @@
+{
+  "description": "Result of a backup spot-check that got no answer, with a known time, when another one runs every week.",
+  "context": "Journal window, status view, beside the label for the last spot-check. The check stopped before it could say whether the backup is good, so nothing is known to be wrong. $recorded_at is a date and time.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [
+    {
+      "name": "recorded_at",
+      "type": "string"
+    }
+  ],
+  "format_intent": "text",
+  "source_revision": "6d2c29b85826bc443c60b121210b5b0444ca72f6c4019bf45d15bc3a5b84d025",
+  "max_length": 128,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

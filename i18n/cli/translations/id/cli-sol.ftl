@@ -512,7 +512,6 @@ journal.cli.backup.run.failure.bucket.not.found = Pencadangan gagal: kredensial 
 
 journal.cli.backup.run.failure.failed = Pencadangan gagal: tidak ada alasan yang diberikan.
 
-journal.cli.backup.run.failure.hosted.entitlement.inactive = Pencadangan gagal: { $company } tidak menjalankan pencadangan untuk Anda.
 
 journal.cli.backup.run.failure.journal.path.unresolved = Pencadangan gagal: tidak dapat menemukan jurnal Anda.
 

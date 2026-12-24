@@ -488,7 +488,6 @@ journal.cli.backup.run.failure.bucket.not.found = Sicherung fehlgeschlagen: dein
 
 journal.cli.backup.run.failure.failed = Sicherung ist nicht gelungen: es wurde kein Grund genannt.
 
-journal.cli.backup.run.failure.hosted.entitlement.inactive = Sicherung ist nicht gelungen: { $company } betreibt keine Sicherung für dich.
 
 journal.cli.backup.run.failure.journal.path.unresolved = Sicherung ist nicht gelungen: dein Journal konnte nicht gefunden werden.
 

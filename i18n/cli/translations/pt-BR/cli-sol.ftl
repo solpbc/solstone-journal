@@ -488,7 +488,6 @@ journal.cli.backup.run.failure.bucket.not.found = Falha no backup: suas credenci
 
 journal.cli.backup.run.failure.failed = Falha no backup: nenhum motivo foi informado.
 
-journal.cli.backup.run.failure.hosted.entitlement.inactive = Falha no backup: { $company } não está operando o backup para você.
 
 journal.cli.backup.run.failure.journal.path.unresolved = Falha no backup: não foi possível encontrar seu diário.
 

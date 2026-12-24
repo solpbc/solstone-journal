@@ -49,6 +49,38 @@ pub struct Operation {
     pub portal_url: Option<String>,
 }
 
+/// What an operation means to the owner, on Home and in the status summary.
+#[derive(Clone, Copy, Debug, Serialize, PartialEq, Eq)]
+#[serde(rename_all = "snake_case")]
+pub(crate) enum Standing {
+    Running,
+    /// Something it left running still has to stop.
+    Stuck,
+    Trouble,
+    Subscription,
+    /// It stopped to ask the owner something. Nothing went wrong.
+    Question,
+    /// The owner's own cancel.
+    Cancelled,
+    Done,
+}
+
+impl Operation {
+    pub(crate) fn standing(&self) -> Standing {
+        match (self.phase.as_str(), self.reason_code.as_deref()) {
+            ("done", _) => Standing::Done,
+            ("cleanup_pending", _) => Standing::Stuck,
+            ("needs_subscription", _) => Standing::Subscription,
+            ("choose_backup", _) | ("error", Some("existing_backup" | "backup_unaccounted")) => {
+                Standing::Question
+            }
+            ("error", Some("cancelled")) => Standing::Cancelled,
+            ("error" | "degraded" | "refused", _) => Standing::Trouble,
+            _ => Standing::Running,
+        }
+    }
+}
+
 pub struct Slot {
     pub view: Operation,
     // Hosted wait capability; never serialized (the nonce only appears inside portal_url).

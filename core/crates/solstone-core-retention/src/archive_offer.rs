@@ -1384,6 +1384,7 @@ mod tests {
                 "ok",
                 json!(1_791_590_401),
                 serde_json::Value::Null,
+                None,
             )
             .unwrap();
             solstone_core_backup::record_verification_result(

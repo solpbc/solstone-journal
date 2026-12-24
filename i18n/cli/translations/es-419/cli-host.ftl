@@ -830,8 +830,6 @@ journal.cli.doctor.backup.attempt.unknown = { $outcome ->
 
 journal.cli.doctor.backup.date.unknown = fecha desconocida
 
-journal.cli.doctor.backup.details = para ver los detalles, abre la copia de seguridad o el estado en tu diario
-
 journal.cli.doctor.backup.history.incomplete.dated = { $quantity ->
     [one] última copia exitosa (histórica): instantánea { $snapshot } el { $date }, antigüedad { $seconds } segundo; copia incompleta, algunos archivos no se copiaron; se desconocen la cobertura y la verificación actuales
     [many] última copia exitosa (histórica): instantánea { $snapshot } el { $date }, antigüedad { $seconds } segundos; copia incompleta, algunos archivos no se copiaron; se desconocen la cobertura y la verificación actuales

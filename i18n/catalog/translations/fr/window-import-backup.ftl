@@ -1237,8 +1237,6 @@ journal.window.backup.verification.parts.checked.all = toute ta sauvegarde a ét
 
 journal.window.backup.visible.text.checking.backup.status = vérification de l’état de la sauvegarde en cours…
 
-journal.window.backup.visible.text.couldn.t.load.backup.settings.reload = impossible de charger les paramètres de sauvegarde. recharge la page pour réessayer.
-
 journal.window.backup.visible.text.loading.backup.settings = chargement des paramètres de sauvegarde…
 
 journal.window.backup.visible.text.need.a.one.time.portable.zip = besoin d’un ZIP portable ponctuel au lieu d’une sauvegarde continue ?

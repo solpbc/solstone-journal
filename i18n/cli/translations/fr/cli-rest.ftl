@@ -1124,7 +1124,6 @@ journal.cli.maintenance.backup.prune.skipped = élagage de la sauvegarde : igno
 
 journal.cli.maintenance.backup.skipped = sauvegarde : ignorée
 
-journal.cli.maintenance.backup.superseded = sauvegarde : reprise par un autre appareil ; les paramètres locaux ont été effacés. exécute `{ $enable }` pour configurer une nouvelle sauvegarde ici.
 
 journal.cli.maintenance.backup.unavailable = les services de maintenance de la sauvegarde sont indisponibles.
 

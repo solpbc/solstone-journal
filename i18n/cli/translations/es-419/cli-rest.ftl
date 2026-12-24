@@ -2478,7 +2478,6 @@ journal.cli.maintenance.backup.prune.skipped = depuración de la copia de seguri
 
 journal.cli.maintenance.backup.skipped = copia de seguridad: omitida
 
-journal.cli.maintenance.backup.superseded = copia de seguridad: la reclamó otro dispositivo; se borró la configuración local. ejecuta `{ $enable }` para configurar una nueva aquí.
 
 journal.cli.maintenance.backup.unavailable = no hay servicios de mantenimiento de la copia de seguridad disponibles.
 

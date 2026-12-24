@@ -319,8 +319,6 @@ journal.cli.doctor.backup.attempt.unknown = { $outcome ->
 
 journal.cli.doctor.backup.date.unknown = तारीख मालूम नहीं
 
-journal.cli.doctor.backup.details = विवरण के लिए अपने जर्नल में बैकअप या स्थिति खोलें।
-
 journal.cli.doctor.backup.history.incomplete.dated = { $quantity ->
         [one] पिछली सफल कॉपी (पुराना रिकॉर्ड): { $date } का स्नैपशॉट { $snapshot }, { $seconds } सेकंड पहले। कॉपी अधूरी थी, कुछ फ़ाइलें कॉपी नहीं हुईं। अभी क्या शामिल है और उसकी पुष्टि हुई या नहीं, पता नहीं है।
        *[other] पिछली सफल कॉपी (पुराना रिकॉर्ड): { $date } का स्नैपशॉट { $snapshot }, { $seconds } सेकंड पहले। कॉपी अधूरी थी, कुछ फ़ाइलें कॉपी नहीं हुईं। अभी क्या शामिल है और उसकी पुष्टि हुई या नहीं, पता नहीं है।

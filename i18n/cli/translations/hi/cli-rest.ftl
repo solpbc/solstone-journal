@@ -1124,7 +1124,6 @@ journal.cli.maintenance.backup.prune.skipped = बैकअप की छँट�
 
 journal.cli.maintenance.backup.skipped = बैकअप: छोड़ा गया
 
-journal.cli.maintenance.backup.superseded = बैकअप: किसी दूसरे डिवाइस ने इसे अपने लिए ले लिया। स्थानीय सेटिंग साफ़ कर दी गईं। यहाँ नया बैकअप सेट अप करने के लिए `{ $enable }` चलाएँ।
 
 journal.cli.maintenance.backup.unavailable = बैकअप रखरखाव की सेवाएँ उपलब्ध नहीं हैं।
 

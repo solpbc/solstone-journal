@@ -1102,7 +1102,6 @@ journal.cli.maintenance.backup.prune.error.detail = အရန်မိတ္တ�
 
 journal.cli.maintenance.backup.prune.paused = အရန်မိတ္တူ အဟောင်းရှင်းခြင်း: ကျော်ထားသည်။ အရန်သိမ်းမှုကို ဆိုင်းထား၍ ဘာမျှ မလုပ်ခဲ့ပါ။ ပြန်စရန် `{ $resume }` ကို သုံးပါ။
 
-journal.cli.maintenance.backup.superseded = အရန်သိမ်းခြင်း: အခြားစက်က ရယူသွားသဖြင့် စက်တွင်း ဆက်တင်များ ရှင်းလိုက်သည်။ ဤစက်တွင် အရန်သိမ်းမှုအသစ် စီစဉ်ရန် `{ $enable }` ကို သုံးပါ။
 
 journal.cli.maintenance.backup.unavailable = အရန်သိမ်း ထိန်းသိမ်းမှု ဝန်ဆောင်မှုများ သုံး၍မရပါ။
 

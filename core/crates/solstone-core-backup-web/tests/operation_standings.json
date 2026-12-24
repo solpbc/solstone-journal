@@ -1,0 +1,20 @@
+[
+  {"phase": "setting_up", "reason_code": null, "standing": "running", "home": "quiet", "tone": "neutral"},
+  {"phase": "restoring", "reason_code": null, "standing": "running", "home": "quiet", "tone": "neutral"},
+  {"phase": "rotating", "reason_code": null, "standing": "running", "home": "quiet", "tone": "neutral"},
+  {"phase": "tearing_down", "reason_code": null, "standing": "running", "home": "quiet", "tone": "neutral"},
+  {"phase": "cancelling", "reason_code": null, "standing": "running", "home": "quiet", "tone": "neutral"},
+  {"phase": "cancelling", "reason_code": "cancelled", "standing": "running", "home": "quiet", "tone": "neutral"},
+  {"phase": "cleanup_pending", "reason_code": null, "standing": "stuck", "home": "cleanup_pending", "tone": "attention"},
+  {"phase": "cleanup_pending", "reason_code": "failed", "standing": "stuck", "home": "cleanup_pending", "tone": "attention"},
+  {"phase": "needs_subscription", "reason_code": null, "standing": "subscription", "home": "needs_subscription", "tone": "neutral"},
+  {"phase": "choose_backup", "reason_code": null, "standing": "question", "home": "quiet", "tone": "unavailable"},
+  {"phase": "error", "reason_code": "existing_backup", "standing": "question", "home": "quiet", "tone": "neutral"},
+  {"phase": "error", "reason_code": "backup_unaccounted", "standing": "question", "home": "quiet", "tone": "neutral"},
+  {"phase": "error", "reason_code": "cancelled", "standing": "cancelled", "home": "quiet", "tone": "neutral"},
+  {"phase": "error", "reason_code": "failed", "standing": "trouble", "home": "failed", "tone": "attention"},
+  {"phase": "error", "reason_code": null, "standing": "trouble", "home": "error", "tone": "attention"},
+  {"phase": "degraded", "reason_code": null, "standing": "trouble", "home": "degraded", "tone": "attention"},
+  {"phase": "refused", "reason_code": "offload_record_unavailable", "standing": "trouble", "home": "offload_record_unavailable", "tone": "attention"},
+  {"phase": "done", "reason_code": null, "standing": "done", "home": "quiet", "tone": "neutral"}
+]

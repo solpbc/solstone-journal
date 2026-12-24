@@ -488,7 +488,6 @@ journal.cli.backup.run.failure.bucket.not.found = Échec de la sauvegarde : tes
 
 journal.cli.backup.run.failure.failed = Échec de la sauvegarde : aucune raison indiquée.
 
-journal.cli.backup.run.failure.hosted.entitlement.inactive = Échec de la sauvegarde : { $company } n’exploite pas de sauvegarde pour toi.
 
 journal.cli.backup.run.failure.journal.path.unresolved = Échec de la sauvegarde : impossible de trouver ton journal.
 

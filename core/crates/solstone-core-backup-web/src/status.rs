@@ -5,21 +5,24 @@ use serde_json::{Map, Value, json};
 use std::path::Path;
 
 use solstone_core_backup::{
-    HostedBinding, PERSISTENT_BACKUP_REASONS, backup_setup_fingerprint, load_hosted_binding,
+    BackupState, ERROR_TEXT, HostedBinding, LatestTry, WeeklyCheck, backup_answer, check_shown,
+    load_hosted_binding, read_setup_in_use, setup_in_use,
 };
+use solstone_core_backup_runtime::{next_step::next_step, schedule::scheduled};
 use solstone_core_offload::status::build_checked_offload_status;
 
 use crate::{
     config,
     measurement::{self, SharedMeasurementCache},
-    operation::{Operation, SharedOperationSlot},
+    operation::{Operation, SharedOperationSlot, Standing},
 };
 
-fn operation_value(root: &Path, operation: Option<&Operation>) -> Value {
+pub(crate) fn operation_value(root: &Path, operation: Option<&Operation>) -> Value {
     let Some(operation) = operation else {
         return Value::Null;
     };
     let mut value = serde_json::to_value(operation).expect("operation is serializable");
+    value["standing"] = json!(operation.standing());
     if let Some(Value::String(url)) = value.get_mut("portal_url") {
         *url = solstone_core_journal_config::portal_url_for_journal(url, root);
     }
@@ -90,7 +93,17 @@ pub(crate) fn status_with_operation(
 ) -> Result<Value, ()> {
     let backup = config::backup(root)?;
     let binding = load_hosted_binding(root);
-    let current_setup = backup_setup_fingerprint(&backup, binding.as_ref());
+    let in_use = setup_in_use(&backup, binding.as_ref());
+    let answer = backup_answer(&backup, &in_use, jiff::Timestamp::now().as_second());
+    let scheduled = scheduled(root);
+    let executable = std::env::current_exe().ok();
+    let next = next_step(&backup, &answer, scheduled, executable.as_deref());
+    let hosted = hosted_view(binding.as_ref(), operation);
+    // An adopted backup can still have its former account's link on disk, so
+    // the offer goes only once hosted backup is linked and working.
+    let offer_hosted_reconnect = backup["mode"] == "operated"
+        && !(hosted["bound"] == true
+            && matches!(answer.latest, LatestTry::Worked | LatestTry::Partial));
     let attempt = &backup["last_backup"];
     // An explicit null is unknown. Older journals used the successful
     // attempt itself as the history record.
@@ -100,13 +113,18 @@ pub(crate) fn status_with_operation(
             .as_str()
             .is_some_and(|id| !id.is_empty())
     {
-        result_matches_setup(last_success, current_setup.as_deref())
+        result_matches_setup(last_success, in_use.fingerprint.as_deref())
     } else {
         None
     };
     let destination = backup.get("destination").and_then(Value::as_object);
     let pending_val = backup.get("pending_key_revocation");
     let revocation_unresolved = pending_val.is_some();
+    // No page shows what the tool said about cleanup.
+    let mut last_prune = backup.get("last_prune").cloned().unwrap_or(Value::Null);
+    if let Some(cleanup) = last_prune.as_object_mut() {
+        cleanup.remove(ERROR_TEXT);
+    }
     let revocation_pending = pending_val
         .and_then(solstone_core_backup::PendingKeyRevocation::parse)
         .is_some();
@@ -115,85 +133,54 @@ pub(crate) fn status_with_operation(
         "destination": {"repository": destination.and_then(|d| d.get("repository")).cloned().unwrap_or(Value::Null), "backend": destination.and_then(|d| d.get("backend")).cloned().unwrap_or(Value::Null), "credentials_set": destination.and_then(|d| d.get("credentials")).is_some_and(|value| value.as_object().is_some_and(|value| !value.is_empty()))},
         "daily_key_set": backup.get("daily_key").is_some_and(|value| !value.is_null()), "recovery_key_set": backup.get("recovery_key").is_some_and(|value| !value.is_null()), "recovery_key_confirmed": backup.get("confirmed_recovery_key").and_then(Value::as_bool).unwrap_or(false),
         "recovery_key_revocation_pending": revocation_pending, "recovery_key_revocation_unresolved": revocation_unresolved,
-        "retention": backup.get("retention").cloned().unwrap_or(Value::Null), "offload": backup.get("offload").cloned().unwrap_or(Value::Null), "schedule": schedule(root),
-        "last_backup": attempt, "last_backup_current_setup": result_matches_setup(attempt, current_setup.as_deref()), "last_success_current_setup": success_matches_setup,
-        "last_prune": backup.get("last_prune").cloned().unwrap_or(Value::Null), "last_offload": backup.get("last_offload").cloned().unwrap_or(Value::Null), "last_verification": solstone_core_backup::check_shown(&backup), "last_restore": backup.get("last_restore").cloned().unwrap_or(Value::Null), "hosted": hosted_view(binding.as_ref(), operation), "operation": operation_value(root, operation)
+        "retention": backup.get("retention").cloned().unwrap_or(Value::Null), "offload": backup.get("offload").cloned().unwrap_or(Value::Null), "schedule": schedule(root), "checks_scheduled": scheduled.checks,
+        "answer": answer.summary, "next": next, "last_backup": attempt, "last_success_current_setup": success_matches_setup,
+        "last_prune": last_prune, "last_offload": backup.get("last_offload").cloned().unwrap_or(Value::Null), "last_verification": check_shown(&backup, in_use.storage.as_deref()), "last_restore": backup.get("last_restore").cloned().unwrap_or(Value::Null), "hosted": hosted, "offer_hosted_reconnect": offer_hosted_reconnect, "operation": operation_value(root, operation)
     })))
 }
 
-/// Home's small read-only observation. Historical or routine failures are quiet;
-/// inability to associate a qualified result is unavailable, never recovery.
+/// Home's small read-only observation: what backup is doing now, then what is
+/// recorded. Historical and routine failures are quiet. A lasting failure that
+/// can't be tied to a setup is unavailable, never recovery.
 pub fn home_backup_observation(deps: &crate::BackupWebDeps) -> Value {
-    let Ok(status) = status(&deps.journal_root, &deps.operations) else {
-        return json!({"available": false});
+    let quiet = json!({"available": true, "issue": false});
+    let unavailable = json!({"available": false});
+    let issue = |reason: &str| json!({"available": true, "issue": true, "reason": reason});
+    // Operation first, then persisted state: see `status`.
+    let operation = crate::operation::current(&deps.operations);
+    let Ok(backup) = config::backup(&deps.journal_root) else {
+        return unavailable;
     };
-    let Some(enabled) = status["enabled"].as_bool() else {
-        return json!({"available": false});
-    };
-    if let Some(op) = status["operation"].as_object()
-        && let Some(phase) = op.get("phase").and_then(Value::as_str)
-    {
-        if phase == "cleanup_pending" {
-            return json!({"available": true, "issue": true, "reason": "cleanup_pending"});
+    if !backup["enabled"].is_boolean() {
+        return unavailable;
+    }
+    let standing = operation.as_ref().map(|operation| {
+        let reason = operation.reason_code.as_deref().unwrap_or(&operation.phase);
+        (operation.standing(), reason)
+    });
+    match standing {
+        Some((Standing::Stuck, _)) => return issue("cleanup_pending"),
+        Some((Standing::Trouble | Standing::Subscription, reason)) => return issue(reason),
+        _ => {}
+    }
+    let in_use = read_setup_in_use(&deps.journal_root, &backup);
+    let answer = backup_answer(&backup, &in_use, jiff::Timestamp::now().as_second());
+    let running = matches!(standing, Some((Standing::Running, _)));
+    match (answer.state, answer.latest) {
+        (BackupState::TakenOver, _) => issue("cleared_superseded"),
+        (BackupState::Off | BackupState::Paused, _) => quiet,
+        _ if running => quiet,
+        (BackupState::CannotTell, _) => unavailable,
+        (
+            BackupState::NeedsOwner | BackupState::FailingForAWhile,
+            LatestTry::Failed { reason, .. },
+        ) => issue(reason.unwrap_or("failed")),
+        (BackupState::CheckFailed, _) => issue("verification_failed"),
+        _ if answer.check == (WeeklyCheck::Unfinished { overdue: true }) => {
+            issue("verification_failed")
         }
-        let reason_code = op.get("reason_code").and_then(Value::as_str);
-        if matches!(
-            phase,
-            "error" | "degraded" | "refused" | "needs_subscription"
-        ) && !(phase == "error"
-            // Neither the owner's own cancel nor a question for them is a fault.
-            && matches!(
-                reason_code,
-                Some("cancelled" | "existing_backup" | "backup_unaccounted")
-            ))
-        {
-            return json!({
-                "available": true,
-                "issue": true,
-                "reason": reason_code.unwrap_or(phase),
-            });
-        }
+        _ => quiet,
     }
-    if !enabled && status["last_backup"]["status"].as_str() == Some("cleared_superseded") {
-        return json!({"available": true, "issue": true, "reason": "cleared_superseded"});
-    }
-    // A pause is the owner's choice, never an issue.
-    if !enabled
-        || status["paused_at"].is_i64()
-        || status["operation"].as_object().is_some_and(|op| {
-            op.get("phase")
-                .and_then(Value::as_str)
-                .is_none_or(|phase| !crate::operation::is_terminal(phase))
-        })
-    {
-        return json!({"available": true, "issue": false});
-    }
-    if !status["last_backup"].is_object() {
-        return json!({"available": false});
-    }
-    match &status["last_backup"]["status"] {
-        Value::Null => {}
-        Value::String(state) if matches!(state.as_str(), "error" | "ok" | "cleared_superseded") => {
-        }
-        _ => return json!({"available": false}),
-    }
-    if status["last_backup"]["status"] == "error"
-        && let Some(reason) = status["last_backup"]["error_reason"].as_str()
-        && PERSISTENT_BACKUP_REASONS.contains(&reason)
-        && status["last_backup"].get("setup_fingerprint").is_some()
-    {
-        match status["last_backup_current_setup"].as_bool() {
-            Some(true) => return json!({"available": true, "issue": true, "reason": reason}),
-            Some(false) => {}
-            None => return json!({"available": false}),
-        }
-    }
-    if status["last_verification"].is_object()
-        && status["last_verification"]["status"].as_str() == Some("error")
-    {
-        return json!({"available": true, "issue": true, "reason": "verification_failed"});
-    }
-    json!({"available": true, "issue": false})
 }
 
 pub fn offload(
@@ -261,7 +248,7 @@ mod tests {
         generate_and_store_keys(root.path()).unwrap();
         set_enabled(root.path(), true).unwrap();
         let config = solstone_core_backup::get_backup_config(root.path()).unwrap();
-        let fingerprint = backup_setup_fingerprint(&config, None).unwrap();
+        let fingerprint = solstone_core_backup::backup_setup_fingerprint(&config, None).unwrap();
         record_backup_result(
             root.path(),
             "error",
@@ -349,7 +336,7 @@ mod tests {
         assert_eq!(read(), json!({"enabled": false, "every": null}));
     }
 
-    use super::{backup_setup_fingerprint, home_backup_observation, hosted_view};
+    use super::{home_backup_observation, hosted_view};
     use crate::{operation::Operation, test_support::hosted_binding};
     use serde_json::{Map, Value, json};
     use solstone_core_backup::save_hosted_binding;
@@ -660,8 +647,8 @@ mod tests {
 
         set_enabled(root.path(), true).unwrap();
         let config = solstone_core_backup::get_backup_config(root.path()).unwrap();
-        let fingerprint = backup_setup_fingerprint(&config, None).unwrap();
-        for reason in super::PERSISTENT_BACKUP_REASONS {
+        let fingerprint = solstone_core_backup::backup_setup_fingerprint(&config, None).unwrap();
+        for reason in solstone_core_backup::PERSISTENT_BACKUP_REASONS {
             record_backup_result(
                 root.path(),
                 "error",
@@ -724,6 +711,90 @@ mod tests {
             home_backup_observation(&deps),
             json!({"available": true, "issue": false})
         );
+    }
+
+    /// What each operation means to the owner. The page suites read this file too,
+    /// so a standing they don't know fails there.
+    #[test]
+    fn every_operation_means_the_same_on_home_and_to_the_pages() {
+        let rows: Vec<Value> =
+            serde_json::from_str(include_str!("../tests/operation_standings.json")).unwrap();
+        let root = tempfile::tempdir().unwrap();
+        let deps = crate::BackupWebDeps::new(root.path().into());
+        let _ = crate::operation::begin(&deps.operations, "restore", None, None, None).unwrap();
+        for row in rows {
+            {
+                let mut lock = deps.operations.lock().unwrap();
+                let view = &mut lock.current.as_mut().unwrap().view;
+                view.phase = row["phase"].as_str().unwrap().into();
+                view.reason_code = row["reason_code"].as_str().map(str::to_owned);
+            }
+            let sent = super::status(root.path(), &deps.operations).unwrap();
+            assert_eq!(sent["operation"]["standing"], row["standing"], "{row}");
+            let home = home_backup_observation(&deps);
+            assert_eq!(home["available"], true, "{row}");
+            let said = home.get("reason").cloned().unwrap_or(json!("quiet"));
+            assert_eq!(said, row["home"], "{row}");
+        }
+    }
+
+    #[test]
+    fn home_says_another_copy_took_over_while_it_is_set_up_again() {
+        let root = tempfile::tempdir().unwrap();
+        crate::config::mutate(root.path(), |backup| {
+            backup.insert(
+                "last_backup".into(),
+                json!({"status": "cleared_superseded", "time": 100}),
+            );
+            (true, ())
+        })
+        .unwrap();
+        let deps = crate::BackupWebDeps::new(root.path().into());
+        let _ =
+            crate::operation::begin(&deps.operations, "enable_hosted", None, None, None).unwrap();
+        assert_eq!(
+            home_backup_observation(&deps)["reason"],
+            "cleared_superseded"
+        );
+    }
+
+    #[test]
+    fn a_result_home_cannot_read_comes_before_an_overdue_check() {
+        let root = tempfile::tempdir().unwrap();
+        crate::config::mutate(root.path(), |backup| {
+            backup.insert("enabled".into(), json!(true));
+            backup.insert("last_backup".into(), json!({"status": "later"}));
+            backup.insert(
+                "last_verification".into(),
+                json!({"status": "error", "reason": "timeout", "time": 100}),
+            );
+            (true, ())
+        })
+        .unwrap();
+        let deps = crate::BackupWebDeps::new(root.path().into());
+        assert_eq!(home_backup_observation(&deps), json!({"available": false}));
+        crate::config::mutate(root.path(), |backup| {
+            backup.insert("last_backup".into(), json!({"status": "ok", "time": 100}));
+            (true, ())
+        })
+        .unwrap();
+        assert_eq!(home_backup_observation(&deps)["issue"], true);
+    }
+
+    #[test]
+    fn a_page_gets_no_message_it_does_not_show() {
+        let root = tempfile::tempdir().unwrap();
+        solstone_core_backup::record_prune_result(
+            root.path(),
+            "error",
+            json!(100),
+            json!("failed"),
+            Some("said by the tool"),
+        )
+        .unwrap();
+        let sent = super::status(root.path(), &crate::operation::new_slot()).unwrap();
+        assert_eq!(sent["last_prune"]["time"], 100);
+        assert!(!sent.to_string().contains("said by the tool"));
     }
 
     #[test]

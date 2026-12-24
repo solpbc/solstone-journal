@@ -694,6 +694,16 @@ async function main() {
     focusIs(p, 'make-report', 'closed');
   });
 
+  await test('a review whose versions cannot be read still opens, with the error', async () => {
+    const p = makePage();
+    p.run('fetch = async () => ({ ok: false, status: 500 })');
+    const modal = await p.openReport({ app: 'backup', apiError: { reasonCode: 'timeout', message: 'said by the tool' } });
+    assert.ok(modal.querySelector('#report-error-recent').value === 'said by the tool', 'the error is there');
+    assert.ok(modal.querySelector('.report-error-review dd').textContent === '\u2014', 'its versions are left open');
+    const sent = new URL(modal.querySelector('.report-error-actions a').href);
+    assert.ok(sent.origin === 'https://support.solstone.app' && sent.hash.includes('recent=said+by+the+tool'), sent.hash);
+  });
+
   await test('the review closed when what opened it is gone puts focus on <main>', async () => {
     const p = makePage();
     p.el('make-report').focus();

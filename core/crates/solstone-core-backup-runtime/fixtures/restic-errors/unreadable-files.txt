@@ -1,0 +1,3 @@
+{"message_type":"error","error":{"message":"/made-up/src/b \"q\" \u0026.txt: open src/b \"q\" \u0026.txt: permission denied"},"during":"archival","item":"/made-up/src/b \"q\" \u0026.txt"}
+{"message_type":"error","error":{"message":"/made-up/src/c\u001b[31mred.txt: open src/c\u001b[31mred.txt: permission denied"},"during":"archival","item":"/made-up/src/c\u001b[31mred.txt"}
+{"message_type":"exit_error","code":3,"message":"Warning: at least one source file could not be read"}

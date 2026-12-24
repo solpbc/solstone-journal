@@ -1,0 +1,16 @@
+{
+  "description": "What an owner can do about a backup problem.",
+  "context": "Journal window, status and backup views. What the owner can do, shown right after a sentence that says what went wrong. The backup service sol pbc runs refused this computer. The quoted words are a button on the backup view, so use that button's own translation (journal.window.backup.copy.destination.modes.hosted.cta, without its arrow).",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "5e9c3696c60482f0138cb1c136942d657e35eff38e5108ab27cf2e294568c4e1",
+  "max_length": 254,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

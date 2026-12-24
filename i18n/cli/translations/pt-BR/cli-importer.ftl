@@ -316,8 +316,6 @@ journal.cli.doctor.backup.attempt.unknown = { $outcome ->
 
 journal.cli.doctor.backup.date.unknown = data desconhecida
 
-journal.cli.doctor.backup.details = abra a página de backup ou de estado no seu diário para ver detalhes
-
 journal.cli.doctor.backup.history.incomplete.dated = { $quantity ->
     [one] última cópia bem-sucedida (histórico): instantâneo { $snapshot } em { $date }, idade de { $seconds } segundo; cópia incompleta, alguns arquivos não foram copiados; cobertura e verificação atuais desconhecidas
     [many] última cópia bem-sucedida (histórico): instantâneo { $snapshot } em { $date }, idade de { $seconds } de segundos; cópia incompleta, alguns arquivos não foram copiados; cobertura e verificação atuais desconhecidas
@@ -2430,7 +2428,6 @@ journal.cli.maintenance.backup.prune.skipped = backup prune: pulado
 
 journal.cli.maintenance.backup.skipped = backup: pulado
 
-journal.cli.maintenance.backup.superseded = backup: reivindicado por outro dispositivo; as configurações locais foram limpas. execute `{ $enable }` para configurar um novo backup aqui.
 
 journal.cli.maintenance.backup.unavailable = os serviços de manutenção do backup estão indisponíveis.
 

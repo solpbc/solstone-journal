@@ -1124,7 +1124,6 @@ journal.cli.maintenance.backup.prune.skipped = Ausdünnen der Sicherung: übersp
 
 journal.cli.maintenance.backup.skipped = Sicherung: übersprungen
 
-journal.cli.maintenance.backup.superseded = Sicherung: von einem anderen Gerät beansprucht; lokale Einstellungen wurden entfernt. führe `{ $enable }` aus, um hier eine neue Sicherung einzurichten.
 
 journal.cli.maintenance.backup.unavailable = die Wartungsdienste der Sicherung sind nicht verfügbar.
 

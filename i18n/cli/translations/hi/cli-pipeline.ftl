@@ -488,7 +488,6 @@ journal.cli.backup.run.failure.bucket.not.found = बैकअप विफल �
 
 journal.cli.backup.run.failure.failed = बैकअप विफल रहा। कारण नहीं बताया गया।
 
-journal.cli.backup.run.failure.hosted.entitlement.inactive = बैकअप विफल रहा। { $company } आपके लिए बैकअप नहीं चला रहा है।
 
 journal.cli.backup.run.failure.journal.path.unresolved = बैकअप विफल रहा। आपका जर्नल नहीं मिला।
 

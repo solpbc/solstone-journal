@@ -1124,7 +1124,6 @@ journal.cli.maintenance.backup.prune.skipped = pulizia backup: saltata
 
 journal.cli.maintenance.backup.skipped = backup: saltato
 
-journal.cli.maintenance.backup.superseded = backup: rivendicato da un altro dispositivo; le impostazioni locali sono state cancellate. esegui `{ $enable }` per configurare un nuovo backup qui.
 
 journal.cli.maintenance.backup.unavailable = i servizi di manutenzione del backup non sono disponibili.
 

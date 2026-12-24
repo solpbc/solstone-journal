@@ -272,8 +272,6 @@ journal.cli.doctor.backup.attempt.unknown = { $outcome ->
 
 journal.cli.doctor.backup.date.unknown = ไม่ทราบวันที่
 
-journal.cli.doctor.backup.details = เปิดการสำรองข้อมูลหรือสถานะใน journal ของคุณเพื่อดูรายละเอียด
-
 journal.cli.doctor.backup.history.incomplete.dated = { $quantity ->
    *[other] คัดลอกสำเร็จล่าสุด (ประวัติ): สแนปช็อต { $snapshot } เมื่อ { $date } ผ่านมา { $seconds } วินาที; คัดลอกไม่ครบ ไม่ได้คัดลอกบางไฟล์; ไม่ทราบความครอบคลุมและผลการตรวจยืนยันปัจจุบัน
 }

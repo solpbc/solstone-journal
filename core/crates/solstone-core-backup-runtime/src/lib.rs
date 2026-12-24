@@ -36,6 +36,7 @@ pub mod hosted_runtime;
 pub mod ios_callable;
 #[cfg(any(target_os = "ios", test))]
 mod ios_linked_command;
+pub mod next_step;
 mod own_repository;
 pub mod owner_notice;
 pub mod recovery_verifier;
@@ -51,6 +52,7 @@ pub mod schedule;
 pub mod storage_use;
 pub mod teardown;
 pub mod teardown_admission;
+mod tool_message;
 pub use archive_support::check_archive_creator_support;
 pub use engine::{backup_enabled, backup_paused};
 pub use schedule::effective_backup_schedule;

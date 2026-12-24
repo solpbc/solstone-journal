@@ -1,0 +1,4 @@
+Stat(<config/>) returned error, retrying after 532.283069ms: Stat: Get "http://127.0.0.1:9/bucket/?location=": dial tcp 127.0.0.1:9: connect: connection refused
+Stat(<config/>) returned error, retrying after 1.22636374s: Stat: Get "http://127.0.0.1:9/bucket/?location=": dial tcp 127.0.0.1:9: connect: connection refused
+Stat(<config/>) returned error, retrying after 4.086669075s: Stat: Get "http://127.0.0.1:9/bucket/?location=": dial tcp 127.0.0.1:9: connect: connection refused
+Stat(<config/>) returned error, retrying after 11.166365961s: Stat: Get "http://127.0.0.1:9/bucket/?location=": dial tcp 127.0.0.1:9: connect: connection refused

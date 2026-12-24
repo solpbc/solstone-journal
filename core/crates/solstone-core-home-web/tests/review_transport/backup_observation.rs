@@ -334,7 +334,7 @@ async fn admitted_copy_to_home_http_to_production_javascript() {
     save_hosted_binding(root.path(), &binding).unwrap();
     execute(prepare(root.path(), &Fixed).unwrap(), 12, None);
     let status = backup_status(root.path()).await;
-    assert_eq!(status["last_backup_current_setup"], true);
+    assert_eq!(status["answer"], "needs_owner");
     assert_eq!(status["last_success_current_setup"], false);
     let operated = read(&deps).await;
     assert_eq!(operated["backup"]["issue"], true);

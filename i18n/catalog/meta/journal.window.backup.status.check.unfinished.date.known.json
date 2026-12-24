@@ -1,0 +1,21 @@
+{
+  "description": "Result of a backup spot-check that got no answer, with a known time, as a label.",
+  "context": "Journal window. Result of a backup spot-check that got no answer, with a known time, as a label. The check started and stopped before it could say whether the backup is good, so nothing is known to be wrong.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [
+    {
+      "name": "recorded_at",
+      "type": "string"
+    }
+  ],
+  "format_intent": "text",
+  "source_revision": "45ceb241c52ca65f6abf1182fe3baf54aab2fa73aa036a96e678fbcf1026bbb1",
+  "max_length": 160,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

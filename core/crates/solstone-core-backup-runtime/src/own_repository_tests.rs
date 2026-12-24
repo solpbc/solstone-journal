@@ -311,6 +311,7 @@ fn a_catalog_is_empty_only_when_it_was_read() {
         stderr: String::new(),
         json,
         argv: vec![],
+        error_text: None,
     };
     for (returncode, json, any) in [
         (0, Some(json!([])), Some(false)),

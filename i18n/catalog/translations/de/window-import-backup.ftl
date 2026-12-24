@@ -1208,8 +1208,6 @@ journal.window.backup.verification.parts.checked.all = diese Woche deine ganze S
 
 journal.window.backup.visible.text.checking.backup.status = Status der Sicherung wird geprüft…
 
-journal.window.backup.visible.text.couldn.t.load.backup.settings.reload = die Sicherungseinstellungen konnten nicht geladen werden. lade diese Seite neu, um es noch einmal zu versuchen.
-
 journal.window.backup.visible.text.loading.backup.settings = Sicherungseinstellungen werden geladen…
 
 journal.window.backup.visible.text.need.a.one.time.portable.zip = brauchst du ein einmaliges, übertragbares ZIP statt regelmäßiger Sicherungen?

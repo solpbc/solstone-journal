@@ -12,6 +12,7 @@ const SHELL: &[u8] = include_bytes!("../../solstone-core-convey-shell/assets/sta
 const JS: &[u8] = include_bytes!("../assets/backup.js");
 const STATUS_JS: &[u8] = include_bytes!("../assets/backup-status.js");
 const CSS: &[u8] = include_bytes!("../assets/backup.css");
+const STATUS_CSS: &[u8] = include_bytes!("../assets/backup-status.css");
 
 fn bytes(status: StatusCode, bytes: &'static [u8], content_type: &'static str) -> Response {
     Response::builder()
@@ -34,6 +35,7 @@ pub async fn static_asset(axum::extract::Path(name): axum::extract::Path<String>
         "backup.js" => bytes(StatusCode::OK, JS, "text/javascript; charset=utf-8"),
         "backup-status.js" => bytes(StatusCode::OK, STATUS_JS, "text/javascript; charset=utf-8"),
         "backup.css" => bytes(StatusCode::OK, CSS, "text/css; charset=utf-8"),
+        "backup-status.css" => bytes(StatusCode::OK, STATUS_CSS, "text/css; charset=utf-8"),
         _ => background().await,
     }
 }

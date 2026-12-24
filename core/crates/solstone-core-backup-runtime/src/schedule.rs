@@ -6,6 +6,7 @@
 use std::path::Path;
 
 use serde_json::{Value, json};
+use solstone_core_backup::Scheduled;
 
 /// The effective backup cadence, read from the scheduler.
 ///
@@ -23,6 +24,22 @@ pub fn effective_backup_schedule(journal: &Path) -> Value {
             json!({"enabled": false, "every": null})
         }
         _ => Value::Null,
+    }
+}
+
+/// Which backup jobs run by themselves. Backups and the weekly check are turned
+/// off apart from each other.
+pub fn scheduled(journal: &Path) -> Scheduled {
+    let runs = |job| {
+        solstone_core_system::schedule::read_enabled_schedule_entry(
+            &journal.join("config/schedules.json"),
+            job,
+        )
+        .is_ok_and(|(entry, _)| entry.is_some())
+    };
+    Scheduled {
+        backups: runs("maintenance:backup:run"),
+        checks: runs("maintenance:backup:verify"),
     }
 }
 

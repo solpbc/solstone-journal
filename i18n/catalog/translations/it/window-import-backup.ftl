@@ -1186,8 +1186,6 @@ journal.window.backup.verification.parts.checked.all = controllato tutto il tuo 
 
 journal.window.backup.visible.text.checking.backup.status = controllo dello stato del backup in corso…
 
-journal.window.backup.visible.text.couldn.t.load.backup.settings.reload = non è stato possibile caricare le impostazioni del backup. ricarica la pagina e riprova.
-
 journal.window.backup.visible.text.loading.backup.settings = caricamento delle impostazioni del backup…
 
 journal.window.backup.visible.text.older.files.moved.off.this.computer = i file più vecchi sono stati spostati dal computer del tuo diario. il tuo backup completo include anche i file ancora lì.

@@ -92,6 +92,8 @@ journal.cli.doctor.backup.status.unconfigured = backup not configured
 
 journal.cli.doctor.backup.status.off = backup off
 
+journal.cli.doctor.backup.status.taken.over = backup off; another copy of your journal took over encrypted backup
+
 journal.cli.doctor.backup.status.no.attempt = backup on; no recorded attempt
 
 journal.cli.doctor.backup.status.invalid.settings = backup status unavailable: invalid backup settings
@@ -830,9 +832,22 @@ journal.cli.doctor.backup.attempt.unknown = { $outcome ->
    *[failed] backup on; latest recorded attempt: failed at { $date }; cause unknown; { $history }; { $association }
 }
 
+journal.cli.doctor.backup.check.failed = { $found ->
+    [damage] backup on; latest recorded spot-check: failed at { $date }; found damage
+    [refused] backup on; latest recorded spot-check: failed at { $date }; backup key refused
+    [missing] backup on; latest recorded spot-check: failed at { $date }; no backup at the destination
+   *[unrecorded] backup on; latest recorded spot-check: failed at { $date }
+}
+
+journal.cli.doctor.backup.check.failed.elsewhere = { $found ->
+    [damage] backup on; latest recorded spot-check: failed at { $date }; found damage; superseded setup, which may have held the only copy of offloaded media
+    [refused] backup on; latest recorded spot-check: failed at { $date }; backup key refused; superseded setup, which may have held the only copy of offloaded media
+   *[missing] backup on; latest recorded spot-check: failed at { $date }; no backup at the destination; superseded setup, which may have held the only copy of offloaded media
+}
+
 journal.cli.doctor.backup.date.unknown = unknown date
 
-journal.cli.doctor.backup.details = open backup or status in your journal for details
+journal.cli.doctor.backup.see.status = run `{ $command_status }` for the error
 
 journal.cli.doctor.backup.history.incomplete.dated = { $quantity ->
     [one] last successful copy (historical): snapshot { $snapshot } at { $date }, age { $seconds } second; incomplete copy, some files were not copied; present coverage and verification unknown
@@ -1946,6 +1961,8 @@ journal.cli.backup.pause.complete = backup paused. run `{ $command_resume }` to 
 
 journal.cli.backup.pause.off = backup is off, so there's nothing to pause.
 
+journal.cli.backup.paused = backup is paused, so nothing ran. run `{ $resume }` to start it again.
+
 journal.cli.backup.payload.backend = Missing backend.
 
 journal.cli.backup.payload.credential = Missing credential: { $key }.
@@ -1958,7 +1975,11 @@ journal.cli.backup.payload.repository = Missing repository.
 
 journal.cli.backup.payload.unsupported = Unsupported backend.
 
+journal.cli.backup.prune.busy = a backup check or another cleanup is running, so this didn't run. try again later.
+
 journal.cli.backup.prune.complete = Retention prune complete.
+
+journal.cli.backup.prune.damaged = a check found damage in your backup, so cleanup is on hold. get help with this one, and leave the backup as it is until then: don't turn it off or change its destination.
 
 journal.cli.backup.prune.detail.failure.rclone.unavailable = Prune failed: the { $rclone_program } program isn't available. { $detail_field }{ $detail }
 
@@ -1966,7 +1987,7 @@ journal.cli.backup.prune.detail.failure.restic.unavailable = Prune failed: the {
 
 journal.cli.backup.prune.failure.access = Prune failed: the destination refused permission for this write.
 
-journal.cli.backup.prune.failure.auth.failed = Prune failed: the destination rejected the credentials.
+journal.cli.backup.prune.failure.auth.failed = Prune failed: the backup key couldn't open the destination.
 
 journal.cli.backup.prune.failure.binding.invalid = Prune failed: your journal's backup settings are no longer valid.
 
@@ -2172,11 +2193,11 @@ journal.cli.backup.run.complete = Backup complete (snapshot { $snapshot }).
 
 journal.cli.backup.run.failure.access = Backup failed: the destination refused permission for this write.
 
-journal.cli.backup.run.failure.auth.failed = Backup failed: the destination rejected the credentials.
+journal.cli.backup.run.failure.auth.failed = Backup failed: the backup key couldn't open the destination.
 
-journal.cli.backup.run.failure.binding.invalid = Backup failed: your journal's backup settings are no longer valid.
+journal.cli.backup.run.failure.binding.invalid = Backup failed: this computer's link to encrypted backup was refused.
 
-journal.cli.backup.run.failure.binding.superseded = Backup failed: newer backup settings replaced these.
+journal.cli.backup.run.failure.binding.superseded = Backup failed: another copy of your journal took over encrypted backup.
 
 journal.cli.backup.run.failure.broker.error = Backup failed: the backup service { $company } runs couldn't complete the request.
 
@@ -2184,9 +2205,9 @@ journal.cli.backup.run.failure.broker.unreachable = Backup failed: the backup se
 
 journal.cli.backup.run.failure.bucket.not.found = Backup failed: your credentials can't open the bucket the repository names.
 
-journal.cli.backup.run.failure.failed = Backup failed: no reason was given.
+journal.cli.backup.run.failure.failed = Backup failed: the backup tool stopped with an error.
 
-journal.cli.backup.run.failure.hosted.entitlement.inactive = Backup failed: { $company } isn't running backup for you.
+journal.cli.backup.run.failure.not.turned.on.in.portal = Backup failed: encrypted backup isn't turned on in the services portal.
 
 journal.cli.backup.run.failure.journal.path.unresolved = Backup failed: couldn't find your journal.
 
@@ -2196,7 +2217,7 @@ journal.cli.backup.run.failure.rclone.unavailable = Backup failed: the { $rclone
 
 journal.cli.backup.run.failure.repo.exists = Backup failed: there's already a backup there.
 
-journal.cli.backup.run.failure.repo.missing = Backup failed: there's no backup at the destination yet.
+journal.cli.backup.run.failure.repo.missing = Backup failed: your backup destination couldn't be found.
 
 journal.cli.backup.run.failure.repository.unsupported = Backup failed: the repository in your backup settings doesn't start with { $s3_backend } or { $b2_backend } to match its backend.
 
@@ -2232,7 +2253,23 @@ journal.cli.backup.run.partial.unconfirmed.count.reason = { $quantity ->
 
 journal.cli.backup.run.partial.unconfirmed.unmeasured = Backup partial. some files couldn't be read, so they aren't in it, and the snapshot couldn't be confirmed. Run `{ $command_run }` again once that's fixed.
 
+journal.cli.backup.run.taken.over = Backup failed: another copy of your journal took over encrypted backup, so it's off here.
+
 journal.cli.backup.run.skipped = Backup skipped (not enabled or not configured).
+
+journal.cli.backup.step.check.storage = if your storage or its credentials changed, choose "change destination" in your journal. for anything else, get help.
+
+journal.cli.backup.step.find.storage = check that your bucket and folder are still there. if they moved, choose "change destination" in your journal. if they're gone, get help before you set up a new one.
+
+journal.cli.backup.step.if.this.stays = if this stays, get help.
+
+journal.cli.backup.step.link.again = in your journal, choose "set up backup" to link it again. if sol pbc no longer holds your old copy, this starts a new one. if the link is refused again, get help.
+
+journal.cli.backup.step.support = get help: { $support_link }
+
+journal.cli.backup.step.try.by.hand = run `{ $command_run }` to try again. if this happens again, get help.
+
+journal.cli.backup.step.turn.on.in.portal.then.try = turn it on there, then choose "back up now" in your journal. 30 days after encrypted backup stopped, sol pbc deletes the backup it holds.
 
 journal.cli.backup.skipped.turning.off = your backup is being turned off and deleted, so this didn't run.
 
@@ -11653,9 +11690,11 @@ journal.cli.maintenance.backup.prune.paused = backup prune: skipped. backup is p
 
 journal.cli.maintenance.backup.prune.skipped = backup prune: skipped
 
+journal.cli.maintenance.backup.prune.skipped.reason = backup prune: skipped { $reason_field }{ $reason }
+
 journal.cli.maintenance.backup.skipped = backup: skipped
 
-journal.cli.maintenance.backup.superseded = backup: claimed by another device; local settings were cleared. run `{ $enable }` to set up a new backup here.
+journal.cli.maintenance.backup.taken.over = backup: another copy of your journal took over encrypted backup, so it's off here. get help before you set up backup again: { $support_link }
 
 journal.cli.maintenance.backup.unavailable = backup maintenance services are unavailable.
 
@@ -14256,11 +14295,3 @@ journal.cli.host.parser.mcp.permission.set.preset.nonempty = { $command }: error
 journal.cli.host.parser.mcp.permission.set.preset.repeated = { $command }: error: { $flag } may only be given once
 
 journal.cli.client.error.port.closed = local access through this port is closed. use the account that runs your journal, check that the right journal is selected and try again without { $variable }.
-
-journal.cli.backup.prune.busy = a backup check or another cleanup is running, so this didn't run. try again later.
-
-journal.cli.backup.prune.damaged = a check found damage in your backup, so cleanup is on hold. get help with this one, and leave the backup as it is until then: don't turn it off or change its destination.
-
-journal.cli.backup.step.support = get help: { $support_link }
-
-journal.cli.maintenance.backup.prune.skipped.reason = backup prune: skipped { $reason_field }{ $reason }

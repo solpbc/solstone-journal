@@ -721,6 +721,10 @@ pub const FAILED_ATTEMPTS: &str = "failed_attempts";
 /// failed attempts was made.
 pub const FAILING_SINCE: &str = "failing_since";
 
+/// What the backup tool or service said, beside our code for it. Only on a
+/// result that went wrong and only when something was said.
+pub const ERROR_TEXT: &str = "error_text";
+
 pub fn record_backup_result(
     journal: &Path,
     status: &str,
@@ -729,6 +733,30 @@ pub fn record_backup_result(
     error_reason: Value,
     detail: Option<&str>,
     setup_fingerprint: Option<&str>,
+) -> Result<(), BackupError> {
+    record_backup_attempt(
+        journal,
+        status,
+        time,
+        snapshot_id,
+        error_reason,
+        detail,
+        setup_fingerprint,
+        None,
+    )
+}
+
+/// [`record_backup_result`] with what the tool said.
+#[allow(clippy::too_many_arguments)]
+pub fn record_backup_attempt(
+    journal: &Path,
+    status: &str,
+    time: Value,
+    snapshot_id: Value,
+    error_reason: Value,
+    detail: Option<&str>,
+    setup_fingerprint: Option<&str>,
+    error_text: Option<&str>,
 ) -> Result<(), BackupError> {
     let mut map = Map::from_iter([
         ("time".into(), time),
@@ -777,17 +805,25 @@ pub fn record_backup_result(
         let last_success = if status == "ok" {
             Value::Object(map.clone())
         } else {
-            backup
-                .get("last_backup")
-                .and_then(|prior| {
-                    prior.get("last_success").or_else(|| {
-                        (prior.get("status").and_then(Value::as_str) == Some("ok")).then_some(prior)
-                    })
-                })
+            let prior = backup.get("last_backup");
+            let worked =
+                prior.filter(|prior| prior.get("status").and_then(Value::as_str) == Some("ok"));
+            let mut last = prior
+                .and_then(|prior| prior.get("last_success").or(worked))
                 .cloned()
-                .unwrap_or(Value::Null)
+                .unwrap_or(Value::Null);
+            // What it said was kept once, on the result this one replaces.
+            if let Some(last) = last.as_object_mut()
+                && let Some(said) = worked.and_then(|worked| worked.get(ERROR_TEXT))
+            {
+                last.insert(ERROR_TEXT.into(), said.clone());
+            }
+            last
         };
         map.insert("last_success".into(), last_success);
+        if let Some(said) = error_text {
+            map.insert(ERROR_TEXT.into(), said.into());
+        }
         set_value(backup, "last_backup", Value::Object(map))
     })
 }
@@ -797,16 +833,17 @@ pub fn record_prune_result(
     status: &str,
     time: Value,
     error_reason: Value,
+    error_text: Option<&str>,
 ) -> Result<(), BackupError> {
-    record(
-        journal,
-        "last_prune",
-        Map::from_iter([
-            ("time".into(), time),
-            ("status".into(), Value::String(status.into())),
-            ("error_reason".into(), error_reason),
-        ]),
-    )
+    let mut result = Map::from_iter([
+        ("time".into(), time),
+        ("status".into(), Value::String(status.into())),
+        ("error_reason".into(), error_reason),
+    ]);
+    if let Some(said) = error_text {
+        result.insert(ERROR_TEXT.into(), said.into());
+    }
+    record(journal, "last_prune", result)
 }
 
 /// Whether a backup is set up here. Turning it off clears all of these.
@@ -971,6 +1008,7 @@ pub fn record_verification_result(
         reason,
         checked_subset,
         storage,
+        error_text: None,
     };
     record_checks(journal, vec![check])
 }
@@ -1462,6 +1500,48 @@ mod tests {
         assert_eq!(fs::read(config_path(journal.path())).unwrap(), before);
     }
     #[test]
+    fn what_the_tool_said_is_kept_once_for_each_try() {
+        let journal = journal();
+        write_config(journal.path(), json!({"backup":{}}));
+        // Each try, then what is kept with it and with the last one that worked.
+        for (status, said, latest, last_success) in [
+            ("error", Some("refused"), Some("refused"), None),
+            // Partly copied: it worked, and something was said.
+            ("ok", Some("one file"), Some("one file"), None),
+            (
+                "error",
+                Some("no route"),
+                Some("no route"),
+                Some("one file"),
+            ),
+            ("error", None, None, Some("one file")),
+            ("ok", None, None, None),
+            ("error", Some("refused"), Some("refused"), None),
+        ] {
+            record_backup_attempt(
+                journal.path(),
+                status,
+                json!(5),
+                Value::Null,
+                Value::Null,
+                None,
+                None,
+                said,
+            )
+            .unwrap();
+            let record = &get_backup_config(journal.path()).unwrap()["last_backup"];
+            assert_eq!(record[ERROR_TEXT].as_str(), latest, "{status} {said:?}");
+            let worked = &record["last_success"][ERROR_TEXT];
+            assert_eq!(worked.as_str(), last_success, "{status} {said:?}");
+        }
+        for said in [Some("no space"), None] {
+            record_prune_result(journal.path(), "error", json!(6), Value::Null, said).unwrap();
+            let config = get_backup_config(journal.path()).unwrap();
+            assert_eq!(config["last_prune"][ERROR_TEXT].as_str(), said);
+        }
+    }
+
+    #[test]
     fn record_backup_and_prune_accept_arbitrary_status_strings() {
         let journal = journal();
         write_config(journal.path(), json!({"backup":{}}));
@@ -1475,7 +1555,7 @@ mod tests {
             None,
         )
         .unwrap();
-        record_prune_result(journal.path(), "anything", json!(6), Value::Null).unwrap();
+        record_prune_result(journal.path(), "anything", json!(6), Value::Null, None).unwrap();
         let config = get_backup_config(journal.path()).unwrap();
         assert_eq!(config["last_backup"]["status"], "anything");
         assert!(
@@ -1822,7 +1902,10 @@ mod tests {
                 None,
             )
             .unwrap();
-            get_backup_config(journal.path()).unwrap()["last_verification"].clone()
+            let mut found = get_backup_config(journal.path()).unwrap()["last_verification"].clone();
+            // Kept beside the result, never in its place.
+            found.as_object_mut().unwrap().remove("unfinished");
+            found
         };
         record("ok", 1, Value::Null);
         for (at, stops) in ["repo_missing", "auth_failed", "integrity_failed"]

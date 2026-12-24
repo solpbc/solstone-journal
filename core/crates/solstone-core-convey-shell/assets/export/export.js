@@ -227,12 +227,26 @@
       : t('journal.window.export.drive.label.journal');
   }
 
+  // The words for the backup that holds the offloaded days. A state this page
+  // doesn't know gets none, rather than words that call the backup fine.
+  function offloadForm(backupState) {
+    const form = { healthy: 'healthy', not_configured: 'healthy', paused: 'paused',
+      unreachable: 'unreachable', unconfirmed: 'unconfirmed' }[backupState];
+    if (!form) return null;
+    const calm = form === 'healthy';
+    return {
+      tone: calm ? 'is-calm' : 'is-warn',
+      titleId: `journal.window.export.offload.${form}.title`,
+      bodyId: `journal.window.export.offload.${form}.body`,
+      linkId: calm ? 'journal.window.export.offload.healthy.link' : 'journal.window.export.open.backup',
+      noticeName: `offload-${form}`,
+    };
+  }
+
   function renderOffloadNotice(doc, estimate) {
     const breakdown = estimate && estimate.breakdown;
     if (!breakdown || !breakdown.already_offloaded) return null;
     const off = breakdown.already_offloaded;
-    const backupState = (estimate.backup && estimate.backup.state) || 'not_configured';
-
     if (off.degraded) {
       const band = el(doc, 'div', 'export-band is-warn');
       band.setAttribute('data-export-notice', 'offload-degraded');
@@ -250,32 +264,15 @@
 
     const daysLabel = formatDays(off.days);
     const sizeLabel = formatBytes(off.bytes);
-    let tone = 'is-calm';
-    let titleId = 'journal.window.export.offload.healthy.title';
-    let bodyId = 'journal.window.export.offload.healthy.body';
-    let linkId = 'journal.window.export.offload.healthy.link';
-    let noticeName = 'offload-healthy';
+    const form = offloadForm(estimate.backup && estimate.backup.state);
+    if (!form) return null;
 
-    if (backupState === 'paused') {
-      tone = 'is-warn';
-      titleId = 'journal.window.export.offload.paused.title';
-      bodyId = 'journal.window.export.offload.paused.body';
-      linkId = 'journal.window.export.open.backup';
-      noticeName = 'offload-paused';
-    } else if (backupState === 'unreachable') {
-      tone = 'is-warn';
-      titleId = 'journal.window.export.offload.unreachable.title';
-      bodyId = 'journal.window.export.offload.unreachable.body';
-      linkId = 'journal.window.export.open.backup';
-      noticeName = 'offload-unreachable';
-    }
-
-    const band = el(doc, 'div', `export-band ${tone}`);
-    band.setAttribute('data-export-notice', noticeName);
-    band.appendChild(el(doc, 'span', 'export-band-title', t(titleId, [['days', daysLabel]])));
-    band.appendChild(el(doc, 'p', null, t(bodyId, [['size', sizeLabel]])));
+    const band = el(doc, 'div', `export-band ${form.tone}`);
+    band.setAttribute('data-export-notice', form.noticeName);
+    band.appendChild(el(doc, 'span', 'export-band-title', t(form.titleId, [['days', daysLabel]])));
+    band.appendChild(el(doc, 'p', null, t(form.bodyId, [['size', sizeLabel]])));
     const actions = el(doc, 'div', 'export-band-actions');
-    const link = el(doc, 'a', 'export-inline-link', t(linkId));
+    const link = el(doc, 'a', 'export-inline-link', t(form.linkId));
     link.setAttribute('href', '/app/backup/');
     actions.appendChild(link);
     band.appendChild(actions);
@@ -1136,14 +1133,10 @@
             if (ready.offload_degraded) {
               body.appendChild(el(doc, 'p', null, t('journal.window.export.offload.degraded.body')));
             } else if (ready.offloaded_days > 0) {
-              body.appendChild(
-                el(
-                  doc,
-                  'p',
-                  null,
-                  t('journal.window.export.offload.healthy.body', [['size', formatBytes(ready.offloaded_bytes || 0)]])
-                )
-              );
+              const form = offloadForm(ready.backup_state);
+              if (form) {
+                body.appendChild(el(doc, 'p', null, t(form.bodyId, [['size', formatBytes(ready.offloaded_bytes || 0)]])));
+              }
             }
             body.appendChild(el(doc, 'p', null, t('journal.window.export.breakdown.always.excluded')));
             const copyBtn = createButton(doc, {

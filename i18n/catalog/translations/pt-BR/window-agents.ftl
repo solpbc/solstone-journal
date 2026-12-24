@@ -2925,8 +2925,6 @@ journal.window.backup.verification.passed = nenhum problema encontrado nos dados
 
 journal.window.backup.visible.text.checking.backup.status = verificando o estado do backup…
 
-journal.window.backup.visible.text.couldn.t.load.backup.settings.reload = não foi possível carregar as configurações do backup. recarregue esta página para tentar de novo.
-
 journal.window.backup.visible.text.loading.backup.settings = carregando as configurações do backup…
 
 journal.window.backup.visible.text.need.a.one.time.portable.zip = precisa de um ZIP portátil único em vez de um backup contínuo?

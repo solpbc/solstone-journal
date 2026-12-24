@@ -488,7 +488,6 @@ journal.cli.backup.run.failure.bucket.not.found = สำรองข้อมู
 
 journal.cli.backup.run.failure.failed = สำรองข้อมูลไม่สำเร็จ: ไม่มีการระบุสาเหตุ
 
-journal.cli.backup.run.failure.hosted.entitlement.inactive = สำรองข้อมูลไม่สำเร็จ: { $company } ไม่ได้ดูแลการสำรองข้อมูลให้คุณ
 
 journal.cli.backup.run.failure.journal.path.unresolved = สำรองข้อมูลไม่สำเร็จ: ไม่พบ journal ของคุณ
 

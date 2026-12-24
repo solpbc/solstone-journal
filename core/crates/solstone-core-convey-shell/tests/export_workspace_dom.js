@@ -279,7 +279,7 @@ function sampleEstimate(overrides) {
     light_required_bytes: 19673741824,
     full_fits: true,
     light_fits: true,
-    backup: { state: 'healthy', enabled: true, paused_at: null },
+    backup: { state: 'healthy' },
     journal_host_os: 'macos',
     cli_command_full: 'solstone journal archive export --out /Volumes/MyDrive/solstone-journal.zip',
   }, overrides || {});
@@ -403,27 +403,50 @@ async function run(name, fn) {
     }
   });
 
-  // 2. Offload disclosures: healthy, paused, unreachable, degraded
+  // 2. What Export says of the offloaded days, before and after the copy is made
   await run('offload disclosures', async () => {
-    for (const [backupState, off, expectedNotice, expectedSnippet] of [
-      ['healthy', { days: 42, files: 100, bytes: 118400000000, degraded: false }, 'offload-healthy', 'restore days from backup first'],
-      ['paused', { days: 42, files: 100, bytes: 118400000000, degraded: false }, 'offload-paused', 'paused backup'],
-      ['unreachable', { days: 42, files: 100, bytes: 118400000000, degraded: false }, 'offload-unreachable', 'unreachable backup'],
-      ['healthy', { days: 0, files: 0, bytes: 0, degraded: true }, 'offload-degraded', "couldn't read the full offload record"],
+    const off = { days: 42, files: 100, bytes: 118400000000, degraded: false };
+    for (const [backupState, form] of [
+      ['healthy', 'healthy'],
+      ['not_configured', 'healthy'],
+      ['paused', 'paused'],
+      ['unreachable', 'unreachable'],
+      ['unconfirmed', 'unconfirmed'],
+      // One this page doesn't know, and a copy made before it was sent.
+      ['something_new', null],
+      [undefined, null],
     ]) {
       const est = sampleEstimate({
-        backup: { state: backupState, enabled: true, paused_at: backupState === 'paused' ? 1 : null },
+        backup: { state: backupState },
         breakdown: Object.assign({}, sampleEstimate().breakdown, { already_offloaded: off }),
       });
-      const h = createHarness({
-        fetch: (url) => url.includes('/estimate') ? jsonResp(200, est) : jsonResp(200, { status: 'idle', other_requester_busy: false, active_job: null, ready: null }),
-      });
-      await flush();
-      const notice = h.root.querySelector(`[data-export-notice="${expectedNotice}"]`);
-      assert.ok(notice, `missing ${expectedNotice}`);
-      assert.ok(notice.textContent.includes(expectedSnippet), notice.textContent);
-      h.dispose();
+      const ready = { export_id: 'exp_off', mode: 'full', filename: 'x.zip', size_bytes: 1000, sha256: 'ab', etag: '"ab"',
+        created_at: '2026-11-26T17:14:00Z', contents_changed_since: false, days_count: 1, files_count: 1,
+        offloaded_days: off.days, offloaded_bytes: off.bytes, backup_state: backupState,
+        download_path: '/d', legacy_download_path: '/l' };
+      for (const status of ['idle', 'ready']) {
+        const h = createHarness({
+          fetch: (url) => url.includes('/estimate') ? jsonResp(200, est)
+            : jsonResp(200, { status, other_requester_busy: false, active_job: null, ready: status === 'ready' ? ready : null }),
+        });
+        const messageIn = trackMessages(h);
+        await flush();
+        const said = h.root.querySelectorAll('p').map(messageIn).filter((message) => message?.id.startsWith('offload.'));
+        assert.deepStrictEqual(said.map((message) => message.id), form ? [`offload.${form}.body`] : [], `${backupState}, ${status}`);
+        if (status === 'idle') {
+          assert.strictEqual(Boolean(h.root.querySelector(`[data-export-notice="offload-${form}"]`)), Boolean(form), backupState);
+        }
+        h.dispose();
+      }
     }
+    const h = createHarness({
+      fetch: (url) => url.includes('/estimate')
+        ? jsonResp(200, sampleEstimate({ breakdown: Object.assign({}, sampleEstimate().breakdown, { already_offloaded: { days: 0, files: 0, bytes: 0, degraded: true } }) }))
+        : jsonResp(200, { status: 'idle', other_requester_busy: false, active_job: null, ready: null }),
+    });
+    await flush();
+    assert.ok(h.root.querySelector('[data-export-notice="offload-degraded"]'));
+    h.dispose();
   });
 
   // 3. Disk space preflight: tight (macOS admin terminal vs Linux terminal) & switch-to-light + both-tight

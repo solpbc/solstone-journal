@@ -752,8 +752,6 @@ journal.cli.doctor.backup.attempt.unknown = { $outcome ->
 
 journal.cli.doctor.backup.date.unknown = తేదీ తెలియదు
 
-journal.cli.doctor.backup.details = వివరాల కోసం మీ జర్నల్‌లో బ్యాకప్ లేదా స్థితి పేజీని తెరవండి
-
 journal.cli.doctor.backup.history.incomplete.dated = { $quantity ->
     [one] చివరి విజయవంతమైన కాపీ (చారిత్రక): స్నాప్‌షాట్ { $snapshot } { $date } వద్ద, వయసు { $seconds } సెకను; అసంపూర్ణ కాపీ, కొన్ని ఫైల్‌లు కాపీ కాలేదు; ప్రస్తుత కవరేజ్ మరియు ధృవీకరణ తెలియదు
    *[other] చివరి విజయవంతమైన కాపీ (చారిత్రక): స్నాప్‌షాట్ { $snapshot } { $date } వద్ద, వయసు { $seconds } సెకన్లు; అసంపూర్ణ కాపీ, కొన్ని ఫైల్‌లు కాపీ కాలేదు; ప్రస్తుత కవరేజ్ మరియు ధృవీకరణ తెలియదు

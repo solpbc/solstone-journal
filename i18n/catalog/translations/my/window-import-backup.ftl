@@ -1173,8 +1173,6 @@ journal.window.backup.verification.parts.checked.all = ယခုအပတ်တ�
 
 journal.window.backup.visible.text.checking.backup.status = အရန်သိမ်းမှု အခြေအနေကို စစ်နေသည်…
 
-journal.window.backup.visible.text.couldn.t.load.backup.settings.reload = အရန်သိမ်း ဆက်တင်များကို ဖွင့်မရပါ။ စာမျက်နှာကို ပြန်ဖွင့်ပြီး ထပ်စမ်းပါ။
-
 journal.window.backup.visible.text.loading.backup.settings = အရန်သိမ်း ဆက်တင်များ ဖွင့်နေသည်…
 
 journal.window.backup.visible.text.need.a.one.time.portable.zip = ဆက်တိုက် အရန်သိမ်းမည့်အစား တစ်ကြိမ်သုံး သယ်ယူနိုင်သည့် ZIP ဖိုင် လိုပါသလား။

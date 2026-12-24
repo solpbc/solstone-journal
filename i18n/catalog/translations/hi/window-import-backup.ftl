@@ -1208,8 +1208,6 @@ journal.window.backup.verification.parts.checked.all = इस हफ़्ते
 
 journal.window.backup.visible.text.checking.backup.status = बैकअप की स्थिति की जाँच जारी है…
 
-journal.window.backup.visible.text.couldn.t.load.backup.settings.reload = बैकअप की सेटिंग्स लोड नहीं हो सकीं। फिर कोशिश करने के लिए पेज दोबारा लोड करें।
-
 journal.window.backup.visible.text.loading.backup.settings = बैकअप की सेटिंग्स लोड हो रही हैं…
 
 journal.window.backup.visible.text.need.a.one.time.portable.zip = लगातार बैकअप की जगह एक बार इस्तेमाल करने के लिए पोर्टेबल ZIP चाहिए?

@@ -2478,7 +2478,6 @@ journal.cli.maintenance.backup.prune.skipped = బ్యాకప్ ప్ర�
 
 journal.cli.maintenance.backup.skipped = బ్యాకప్: దాటవేయబడింది
 
-journal.cli.maintenance.backup.superseded = బ్యాకప్‌ను మరో పరికరం క్లెయిమ్ చేసింది. ఈ పరికరంలోని సెట్టింగ్‌లు తీసివేశారు. ఇక్కడ కొత్త బ్యాకప్ సెటప్ చేయడానికి `{ $enable }` రన్ చేయండి.
 
 journal.cli.maintenance.backup.unavailable = బ్యాకప్ మెయింటెనెన్స్ సేవలు అందుబాటులో లేవు.
 

@@ -64,6 +64,16 @@
     return lines.join('\n').slice(0, RECENT_CHARACTER_LIMIT);
   }
 
+  // Without its versions a report is still worth sending.
+  async function versions() {
+    try {
+      return await fixedContext();
+    } catch (error) {
+      window.logError?.(error, { context: 'local support report context' });
+      return { version: '', os: '', osVersion: '', about: '' };
+    }
+  }
+
   async function fixedContext() {
     const response = await fetch('/app/support/api/context', {
       headers: { Accept: 'application/json' },
@@ -105,7 +115,7 @@
 
   async function openModal(context) {
     removeModal();
-    const platform = await fixedContext();
+    const platform = await versions();
     const location = currentAppAndRoute(context);
     const fields = {
       ...platform,
@@ -136,7 +146,7 @@
     const review = document.createElement('dl');
     review.className = 'report-error-review';
     review.append(
-      row(window.JournalI18n.render('journal.window.shared.report.error.status.text.your.versions'), fields.about || window.JournalI18n.render('journal.window.shared.report.error.journal.version', [['version', String(fields.version)]])),
+      row(window.JournalI18n.render('journal.window.shared.report.error.status.text.your.versions'), fields.about || (fields.version && window.JournalI18n.render('journal.window.shared.report.error.journal.version', [['version', fields.version]]))),
       row(window.CONVEY_COPY.REPORT_APP_LABEL, fields.app),
       row(window.CONVEY_COPY.REPORT_ROUTE_LABEL, fields.route)
     );

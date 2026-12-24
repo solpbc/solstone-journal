@@ -390,7 +390,6 @@ journal.cli.backup.run.failure.bucket.not.found = బ్యాకప్ వి�
 
 journal.cli.backup.run.failure.failed = బ్యాకప్ విఫలమైంది: కారణం ఏదీ ఇవ్వలేదు.
 
-journal.cli.backup.run.failure.hosted.entitlement.inactive = బ్యాకప్ విఫలమైంది: { $company } మీ కోసం బ్యాకప్ నడపడం లేదు.
 
 journal.cli.backup.run.failure.journal.path.unresolved = బ్యాకప్ విఫలమైంది: మీ జర్నల్‌ను కనుగొనలేకపోయింది.
 
