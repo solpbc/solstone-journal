@@ -4592,3 +4592,51 @@ journal.window.thinking.runs.updated.days.reason = มีการเพิ่�
 journal.window.thinking.runs.updated.days.year = { $quantity ->
    *[other] { $year } · { $count } วัน
     }
+
+journal.window.agents.activity.tally.deleted = { $quantity ->
+   *[other] ลบต้นฉบับแล้ว { $number_start }{ $count }{ $number_end }
+    }
+
+journal.window.agents.activity.tally.empty = { $quantity ->
+   *[other] ไม่พบข้อมูลที่ตรงกัน { $number_start }{ $count }{ $number_end }
+    }
+
+journal.window.agents.activity.tally.error = { $quantity ->
+   *[other] ดำเนินการไม่เสร็จ { $number_start }{ $count }{ $number_end }
+    }
+
+journal.window.agents.activity.tally.refused = { $quantity ->
+   *[other] ถูกปฏิเสธ { $number_start }{ $count }{ $number_end }
+    }
+
+journal.window.agents.activity.tally.replayed = { $quantity ->
+   *[other] เก็บไว้แล้ว { $number_start }{ $count }{ $number_end }
+    }
+
+journal.window.agents.activity.tally.served = { $quantity ->
+   *[other] ส่งข้อมูลแล้ว { $number_start }{ $count }{ $number_end }
+    }
+
+journal.window.agents.activity.tally.stored = { $quantity ->
+   *[other] บันทึกแล้ว { $number_start }{ $count }{ $number_end }
+    }
+
+journal.window.agents.activity.tally.uncertain = { $quantity ->
+   *[other] ไม่ทราบผล { $number_start }{ $count }{ $number_end }
+    }
+
+journal.window.agents.connection.replay.disconnected.route = { $route ->
+    [local] journal ของคุณยกเลิกการเชื่อมต่อ { $agent_name } บนคอมพิวเตอร์ของ journal แล้ว เพราะโทเค็นที่ใช้เชื่อมต่ออยู่ถูกนำไปใช้ซ้ำ เชื่อมต่อใหม่อีกครั้งด้วยรหัสจับคู่ใหม่
+    [lan] journal ของคุณยกเลิกการเชื่อมต่อ { $agent_name } บนเครือข่ายของคุณแล้ว เพราะโทเค็นที่ใช้เชื่อมต่ออยู่ถูกนำไปใช้ซ้ำ เชื่อมต่อใหม่อีกครั้งด้วยรหัสจับคู่ใหม่
+    [relay] journal ของคุณยกเลิกการเชื่อมต่อ { $agent_name } บน solstone.me แล้ว เพราะโทเค็นที่ใช้เชื่อมต่ออยู่ถูกนำไปใช้ซ้ำ เชื่อมต่อใหม่อีกครั้งด้วยรหัสจับคู่ใหม่
+    [byo] journal ของคุณยกเลิกการเชื่อมต่อ { $agent_name } บนโดเมนของคุณเองแล้ว เพราะโทเค็นที่ใช้เชื่อมต่ออยู่ถูกนำไปใช้ซ้ำ เชื่อมต่อใหม่อีกครั้งด้วยรหัสจับคู่ใหม่
+   *[other] journal ของคุณยกเลิกการเชื่อมต่อ { $agent_name } แล้ว เพราะโทเค็นที่ใช้เชื่อมต่ออยู่ถูกนำไปใช้ซ้ำ เชื่อมต่อใหม่อีกครั้งด้วยรหัสจับคู่ใหม่
+    }
+
+journal.window.agents.memory.receipt.erase.when = { $when ->
+    [today] จะลบถาวรวันนี้หากคุณไม่กู้คืน
+    [tomorrow] จะลบถาวรพรุ่งนี้หากคุณไม่กู้คืน
+   *[date] จะลบถาวรวันที่ { $erase_day } หากคุณไม่กู้คืน
+    }
+
+journal.window.thinking.lane.switch.local.from.endpoint = การประมวลผลจะทำงานบนคอมพิวเตอร์ของ journal ของคุณโดยตรง เอนด์พอยต์ของคุณจะยังบันทึกไว้ สลับกลับได้ทุกเมื่อ

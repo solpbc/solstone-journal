@@ -3126,3 +3126,17 @@ journal.cli.schedule.weekly.friday = శుక్రవారం { $time }
 journal.cli.schedule.weekly.saturday = శనివారం { $time }
 
 journal.cli.schedule.weekly.sunday = ఆదివారం { $time }
+
+journal.cli.maintenance.backup.prune.skipped.reason = బ్యాకప్ ప్రూన్: దాటవేసింది { $reason_field }{ $reason }
+
+journal.cli.maintenance.backup.taken.over = బ్యాకప్: మీ జర్నల్ మరో కాపీ ఎన్‌క్రిప్ట్ చేసిన బ్యాకప్‌ను చేపట్టింది, కాబట్టి ఇక్కడ ఆఫ్‌లో ఉంది. మళ్ళీ బ్యాకప్ సెటప్ చేసే ముందు సహాయం పొందండి: { $support_link }
+
+journal.cli.offload.stopped.binding.invalid = బయటికి తరలించడం ఆగింది: మీ జర్నల్ బ్యాకప్ సెట్టింగ్‌లు ఇక చెల్లవు.
+
+journal.cli.offload.stopped.binding.superseded = బయటికి తరలించడం ఆగింది: కొత్త బ్యాకప్ సెట్టింగ్‌లు వీటిని భర్తీ చేశాయి.
+
+journal.cli.offload.stopped.broker.error = బయటికి తరలించడం ఆగింది: { $company } నడిపే బ్యాకప్ సేవ అభ్యర్థనను పూర్తి చేయలేకపోయింది.
+
+journal.cli.offload.stopped.broker.unreachable = బయటికి తరలించడం ఆగింది: { $company } నడిపే బ్యాకప్ సేవతో కనెక్ట్ కాలేకపోయింది.
+
+journal.cli.offload.stopped.hosted.entitlement.inactive = బయటికి తరలించడం ఆగింది: { $company } మీకు బ్యాకప్ నడపడం లేదు.

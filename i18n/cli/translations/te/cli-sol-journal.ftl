@@ -1918,13 +1918,13 @@ journal.cli.journal.indexer.query.unreadable = జర్నల్ ఇండె�
 
 journal.cli.journal.indexer.receipt.absent = చివరి స్కాన్: నమోదు కాలేదు
 
-journal.cli.journal.indexer.receipt.full.finished = చివరి స్కాన్: { $time } ms వద్ద పూర్తి, ఇండెక్స్ అయినవి { $indexed }, తీసివేసినవి { $removed }, విఫలమైనవి { $failed }
+journal.cli.journal.indexer.receipt.full.finished = చివరి స్కాన్: { $time } వద్ద పూర్తి, ఇండెక్స్ అయినవి { $indexed }, తీసివేసినవి { $removed }, విఫలమైనవి { $failed }
 
-journal.cli.journal.indexer.receipt.full.stopped = చివరి స్కాన్: పూర్తి స్కాన్ ఆగింది ({ $time } ms): { $error }
+journal.cli.journal.indexer.receipt.full.stopped = చివరి స్కాన్: పూర్తి స్కాన్ ({ $time }) ఆగింది: { $error }
 
-journal.cli.journal.indexer.receipt.light.finished = చివరి స్కాన్: { $time } ms వద్ద తేలిక, ఇండెక్స్ అయినవి { $indexed }, తీసివేసినవి { $removed }, విఫలమైనవి { $failed }
+journal.cli.journal.indexer.receipt.light.finished = చివరి స్కాన్: { $time } వద్ద తేలికపాటిది, ఇండెక్స్ అయినవి { $indexed }, తీసివేసినవి { $removed }, విఫలమైనవి { $failed }
 
-journal.cli.journal.indexer.receipt.light.stopped = చివరి స్కాన్: తేలికపాటి స్కాన్ ఆగింది ({ $time } ms): { $error }
+journal.cli.journal.indexer.receipt.light.stopped = చివరి స్కాన్: తేలికపాటి స్కాన్ ({ $time }) ఆగింది: { $error }
 
 journal.cli.journal.indexer.rel.absolute = చెల్లని { $rel } పాత్: { $rel } జర్నల్‌కు సాపేక్ష పాత్ అయి ఉండాలి
 
@@ -1976,7 +1976,7 @@ journal.cli.journal.indexer.speaker.missing = { $composite_id } కోసం మ
 
 journal.cli.journal.indexer.speaker.unresolved = { $composite_id } కోసం మాట్లాడిన వారి ఎడ్జ్ ట్రాన్స్క్రిప్ట్ పరిష్కారం కాలేదు
 
-journal.cli.journal.indexer.status.check = చివరి సెర్చ్ తనిఖీ: { $time } ms వద్ద, ఇండెక్స్ అయినవి { $indexed }, తీసివేసినవి { $removed }
+journal.cli.journal.indexer.status.check = చివరి సెర్చ్ తనిఖీ: { $time } వద్ద, ఇండెక్స్ అయినవి { $indexed }, తీసివేసినవి { $removed }
 
 journal.cli.journal.indexer.status.check.absent = చివరి సెర్చ్ తనిఖీ: నమోదు కాలేదు
 

@@ -8175,3 +8175,109 @@ journal.window.settings.vision.category.ignored = ce type d’écran est ignoré
 journal.window.settings.vision.category.instruction = instruction pour le type { $label }
 
 journal.window.settings.vision.category.level = importance du type { $label }
+
+journal.window.network.device.sources.recent = audio, écran et localisation n’affichent que les envois récents.
+
+journal.window.settings.facet.receipt.erase.when = { $when ->
+    [today] s’efface aujourd’hui sauf si tu la récupères.
+    [tomorrow] s’efface demain sauf si tu la récupères.
+   *[date] s’efface le { $erase_day } sauf si tu la récupères.
+    }
+
+journal.window.settings.garmin.runs.receipt.moved.erases.when = { $when ->
+    [today] cette synchronisation { $garmin } a été mise à la corbeille. elle s’effacera aujourd’hui sauf si tu la récupères.
+    [tomorrow] cette synchronisation { $garmin } a été mise à la corbeille. elle s’effacera demain sauf si tu la récupères.
+   *[date] cette synchronisation { $garmin } a été mise à la corbeille. elle s’effacera le { $erase_day } sauf si tu la récupères.
+    }
+
+journal.window.settings.removal.history.event.trashed.by.update = placé dans la corbeille par une mise à jour
+
+journal.window.settings.removal.history.group.merged.zip.count = { $quantity ->
+    [one] { $count } ZIP issu d’une fusion de journaux
+    [many] { $count } de ZIP issus de fusions de journaux
+   *[other] { $count } ZIP issus de fusions de journaux
+    }
+
+journal.window.settings.removal.kind.merged.zip = ZIP issu d’une fusion de journaux
+
+journal.window.settings.trash.erase.when = { $when ->
+    [today] s’efface aujourd’hui
+    [tomorrow] s’efface demain
+   *[date] s’efface le { $erase_day }
+    }
+
+journal.window.settings.trash.kind.label.merged.zip = ZIP issu d’une fusion de journaux
+
+journal.window.sources.bluesky.confirm.action.item.count = { $quantity ->
+    [one] ajouter le compte et importer { $count } élément
+    [many] ajouter le compte et importer { $count } d’éléments
+   *[other] ajouter le compte et importer { $count } éléments
+    }
+
+journal.window.sources.bluesky.confirm.est.segment.count = { $quantity ->
+    [one] { $count } segment
+    [many] { $count } de segments
+   *[other] { $count } segments
+    }
+
+journal.window.sources.bluesky.confirm.est.thought.count = { $quantity ->
+    [one] { $count } réflexion
+    [many] { $count } de réflexions
+   *[other] { $count } réflexions
+    }
+
+journal.window.sources.bluesky.fact.removed.count = { $quantity ->
+    [one] { $count } élément (ne reviendra pas lors d’une synchronisation ultérieure)
+    [many] { $count } d’éléments (ne reviendront pas lors d’une synchronisation ultérieure)
+   *[other] { $count } éléments (ne reviendront pas lors d’une synchronisation ultérieure)
+    }
+
+journal.window.sources.bluesky.prog.of.count = { $quantity ->
+    [one] réception de { $fetched } sur { $target } élément
+    [many] réception de { $fetched } sur { $target } d’éléments
+   *[other] réception de { $fetched } sur { $target } éléments
+    }
+
+journal.window.sources.bluesky.row.steady.account = { $quantity ->
+    [one] { $account } · { $count } élément dans ton journal · dernière vérification { $when }
+    [many] { $account } · { $count } d’éléments dans ton journal · dernière vérification { $when }
+   *[other] { $account } · { $count } éléments dans ton journal · dernière vérification { $when }
+    }
+
+journal.window.sources.bluesky.row.steady.accounts = { $quantity ->
+    [one] { $accounts } comptes · { $count } élément dans ton journal · dernière vérification { $when }
+    [many] { $accounts } comptes · { $count } d’éléments dans ton journal · dernière vérification { $when }
+   *[other] { $accounts } comptes · { $count } éléments dans ton journal · dernière vérification { $when }
+    }
+
+journal.window.sources.bluesky.row.syncing.count = { $quantity ->
+    [one] { $account } : réception de { $count } élément jusqu’ici.
+    [many] { $account } : réception de { $count } d’éléments jusqu’ici.
+   *[other] { $account } : réception de { $count } éléments jusqu’ici.
+    }
+
+journal.window.sources.bluesky.row.syncing.of.count = { $quantity ->
+    [one] { $account } : réception de { $done } sur { $total } élément.
+    [many] { $account } : réception de { $done } sur { $total } d’éléments.
+   *[other] { $account } : réception de { $done } sur { $total } éléments.
+    }
+
+journal.window.sources.bluesky.state.media.missing.count = { $quantity ->
+    [one] { $count } fichier multimédia n’a pas pu être récupéré auprès de l’hôte du compte. sa publication reste dans ton journal.
+    [many] { $count } de fichiers multimédias n’ont pas pu être récupérés auprès de l’hôte du compte. leurs publications restent dans ton journal.
+   *[other] { $count } fichiers multimédias n’ont pas pu être récupérés auprès de l’hôte du compte. leurs publications restent dans ton journal.
+    }
+
+journal.window.sources.bluesky.state.media.pending.count = { $quantity ->
+    [one] { $count } fichier multimédia est encore en cours de réception ou de traitement.
+    [many] { $count } de fichiers multimédias sont encore en cours de réception ou de traitement.
+   *[other] { $count } fichiers multimédias sont encore en cours de réception ou de traitement.
+    }
+
+journal.window.sources.bluesky.state.unreadable.count = { $quantity ->
+    [one] { $count } élément n’a pas pu être lu et a été ignoré.
+    [many] { $count } d’éléments n’ont pas pu être lus et ont été ignorés.
+   *[other] { $count } éléments n’ont pas pu être lus et ont été ignorés.
+    }
+
+journal.window.sources.email.connect.guide.step1.sentence = { $link_start }ouvre les mots de passe d’application Google{ $link_end } et connecte-toi à ton compte Google.

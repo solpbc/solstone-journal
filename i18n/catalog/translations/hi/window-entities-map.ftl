@@ -5217,3 +5217,99 @@ journal.window.map.place.recorded.range.today = { $first } से आज तक
 journal.window.map.visible.text.a.night.counts = किसी जगह पर जाना या ठहरना जब { $from } और { $to } के बीच कम से कम दो घंटे चलता है, तब उसे एक रात गिना जाता है।
 
 journal.window.map.visible.text.one.stop.one.row = जब आपके एक से ज़्यादा डिवाइस एक ही पड़ाव पर थे, तो वह एक ही पंक्ति में दिखता है। उस समय वहाँ ली गई रीडिंग उसी में गिनी जाती हैं।
+
+journal.window.entities.delete.erases.when = { $when ->
+    [today] वापस न लाने पर यह आज पूरी तरह मिट जाएगी।
+    [tomorrow] वापस न लाने पर यह आने वाले कल पूरी तरह मिट जाएगी।
+   *[date] वापस न लाने पर यह { $erase_day } को पूरी तरह मिट जाएगी।
+    }
+
+journal.window.entities.delete.they.erase.when = { $when ->
+    [today] वापस न लाने पर ये आज पूरी तरह मिट जाएँगी।
+    [tomorrow] वापस न लाने पर ये आने वाले कल पूरी तरह मिट जाएँगी।
+   *[date] वापस न लाने पर ये { $erase_day } को पूरी तरह मिट जाएँगी।
+    }
+
+journal.window.entities.faces.self.chosen.alt = आपकी प्रोफ़ाइल फ़ोटो
+
+journal.window.entities.faces.self.confirmed.lede = आपने इसे अपनी प्रोफ़ाइल फ़ोटो चुना।
+
+journal.window.entities.faces.self.dismissed.lede = आपने अपने लिए कोई प्रोफ़ाइल फ़ोटो नहीं चुनी। अगर ऐसी दूसरी प्रोफ़ाइल फ़ोटो मिलें जो शायद आपकी हों, तो वे यहाँ दिख सकती हैं।
+
+journal.window.entities.faces.self.done.chosen = आपकी प्रोफ़ाइल फ़ोटो सहेजी गई।
+
+journal.window.entities.faces.self.done.dismissed = आपके लिए कोई प्रोफ़ाइल फ़ोटो नहीं सहेजी गई।
+
+journal.window.entities.faces.self.done.rejected = ठीक है, यह आप नहीं हैं।
+
+journal.window.entities.faces.self.facet.hint = अपनी प्रोफ़ाइल फ़ोटो चुनें
+
+journal.window.entities.faces.self.meeting.alt = { $day } की मीटिंग से मिली प्रोफ़ाइल फ़ोटो, शायद आपकी
+
+journal.window.entities.faces.self.not.them = यह मैं नहीं
+
+journal.window.entities.faces.self.photo.alt = { $day } की फ़ोटो से मिली प्रोफ़ाइल फ़ोटो, शायद आपकी
+
+journal.window.entities.faces.self.possible.lede = आपकी मीटिंग की ये प्रोफ़ाइल फ़ोटो शायद आपकी हैं। आपके चुने बिना किसी का इस्तेमाल नहीं होगा।
+
+journal.window.entities.faces.self.possible.lede.photos = आपकी मीटिंग या फ़ोटो से मिली ये प्रोफ़ाइल फ़ोटो शायद आपकी हैं। आपके चुने बिना किसी का इस्तेमाल नहीं होगा।
+
+journal.window.entities.faces.self.possible.lede.photos.only = आपकी फ़ोटो से मिली ये प्रोफ़ाइल फ़ोटो शायद आपकी हैं। आपके चुने बिना किसी का इस्तेमाल नहीं होगा।
+
+journal.window.entities.faces.self.possible.title = अपनी प्रोफ़ाइल फ़ोटो चुनें
+
+journal.window.entities.faces.self.source.anchored = आपके नाम के बगल में
+
+journal.window.entities.faces.self.source.box = आपकी वीडियो टाइल में
+
+journal.window.entities.faces.self.suggested.title = क्या फ़ोटो में आप हैं?
+
+journal.window.facets.activities.place.device.then = { $device_name }: उस समय { $place }
+
+journal.window.facets.experiences.hide.activities.link = { $quantity ->
+    [one] गतिविधि देखें
+   *[other] गतिविधियाँ देखें
+    }
+
+journal.window.facets.experiences.hide.activities.none = यह अनुभव छिपा है।
+
+journal.window.facets.experiences.hide.activities.shown = { $quantity ->
+    [one] यह अनुभव छिपा है। इसमें मौजूद { $count } गतिविधि अभी भी खोज में और जुड़े हुए एजेंटों को दिखती है। उसे भी छिपाया जा सकता है।
+   *[other] यह अनुभव छिपा है। इसमें मौजूद { $count } गतिविधियाँ अभी भी खोज में और जुड़े हुए एजेंटों को दिखती हैं। उन्हें भी छिपाया जा सकता है।
+    }
+
+journal.window.facets.experiences.people.row.counts.both = { $sent_quantity ->
+    [one] साझा किए: { $sent } · उनसे मिले: { $got_quantity ->
+        [one] { $got }
+       *[other] { $got }
+    }
+   *[other] साझा किए: { $sent } · उनसे मिले: { $got_quantity ->
+        [one] { $got }
+       *[other] { $got }
+    }
+    }
+
+journal.window.facets.experiences.people.row.counts.members = { $people_quantity ->
+    [one] { $people } व्यक्ति · साझा किए: { $sent_quantity ->
+        [one] { $sent }
+       *[other] { $sent }
+    }
+   *[other] { $people } लोग · साझा किए: { $sent_quantity ->
+        [one] { $sent }
+       *[other] { $sent }
+    }
+    }
+
+journal.window.facets.experiences.story.none = यहाँ कोई कहानी नहीं है।
+
+journal.window.facets.experiences.story.waiting = आपके जर्नल ने यह कहानी अभी तक नहीं लिखी है।
+
+journal.window.map.month.choice.trip.dates = यात्रा ({ $date }) पर
+
+journal.window.map.month.live.zoomed.in = ज़ूम इन किया गया
+
+journal.window.map.month.live.zoomed.out = ज़ूम आउट किया गया
+
+journal.window.map.time.since.day = { $start } से
+
+journal.window.map.time.until.day = { $end } तक

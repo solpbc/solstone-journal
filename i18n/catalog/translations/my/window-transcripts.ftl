@@ -817,7 +817,7 @@ journal.window.health.schedule.names.maintenance.backup.prune.backup.cleanup = �
 
 journal.window.health.schedule.names.maintenance.backup.run.backup = အရန်သိမ်းမှု
 
-journal.window.health.schedule.names.maintenance.backup.verify.backup.check = အရန်မိတ္တူ စစ်ဆေးခြင်း
+journal.window.health.schedule.names.maintenance.backup.verify.backup.check = အရန်မိတ္တူ နမူနာရွေးစစ်ခြင်း
 
 journal.window.health.schedule.names.maintenance.health.mark.raw.original.media.review = မူရင်း မီဒီယာ ပြန်စစ်ခြင်း
 
@@ -4742,3 +4742,155 @@ journal.window.transcripts.social.row.like.author = { $author } ၏ ပို့
 journal.window.transcripts.social.row.repost = ပို့စ်တစ်ခုကို ပြန်မျှဝေခဲ့သည်
 
 journal.window.transcripts.social.row.repost.author = { $author } ၏ ပို့စ်တစ်ခုကို ပြန်မျှဝေခဲ့သည်
+
+journal.window.health.device.capture.offline.adding = { $device } က သင့်ဂျာနယ်ထဲသို့ ထည့်နေသည်။
+
+journal.window.health.device.capture.offline.last.added = { $device } က သင့်ဂျာနယ်ထဲသို့ နောက်ဆုံး ထည့်ခဲ့သည်မှာ { $age } ဖြစ်သည်။
+
+journal.window.health.disclosure.label.review.items.on.hold = သီးသန့်ထားသည့် အရာများ ပြန်စစ်
+
+journal.window.health.history.left.excluded = ထည့်သွင်းမှုများ၊ သီးသန့်ထားသည့် အရာများနှင့် ပြီးခဲ့သည့် အပတ်တို့ကို ထည့်မရေတွက်ပါ။
+
+journal.window.health.history.left.outputs = { $quantity ->
+    *[other] နေ့စဉ် ရလဒ် { $count } ခု ကျန်သည်
+    }
+
+journal.window.health.history.left.segments = { $quantity ->
+    *[other] အပိုင်း { $count } ပိုင်း ကျန်သည်
+    }
+
+journal.window.health.history.summary.current = { $through_day } အထိ ရက်များ: { $metrics }။
+
+journal.window.health.history.summary.stale = နောက်ဆုံး စစ်ဆေးချိန်တွင် { $through_day } အထိ ရက်များ: { $metrics }။
+
+journal.window.health.integrity.facets.activities = { $quantity ->
+    *[other] လုပ်ဆောင်ချက် { $count } ခု
+    }
+
+journal.window.health.integrity.facets.leftover.body = { $quantity ->
+    *[other] လုပ်ဆောင်ချက်တစ်ခုကို သင့်ကဏ္ဍတစ်ခုအောက်တွင် မထည့်နိုင်ခဲ့ချိန်က သင့်ဂျာနယ်သည် ဤဖိုင်တွဲများကို ဖန်တီးခဲ့သည်။ ယင်းတို့ကို မူလအတိုင်း ထားနိုင်သည်။ တစ်ခုကို အမှိုက်ပုံးသို့ ရွှေ့ပါက ၎င်းထဲရှိ အရာအားလုံးလည်း ပါသွားမည်ဖြစ်ပြီး အပြီးဖျက်မည့် ရက်စွဲမတိုင်မီ ပြန်လည်ရယူနိုင်သည်။
+    }
+
+journal.window.health.integrity.facets.leftover.confirm.body = ဤလုပ်ဆောင်မှုက "{ $facet }" ဖိုင်တွဲနှင့် ၎င်းထဲရှိ အရာအားလုံးကို အမှိုက်ပုံးသို့ ရွှေ့မည်။ သင့်နေ့စဉ် အသံမှ ကူးထားသည့်စာများနှင့် မူရင်းဖိုင်များ မပျက်မစီး ဆက်ရှိမည်ဖြစ်ပြီး အပြီးဖျက်မည့် ရက်စွဲမတိုင်မီ ထိုဖိုင်တွဲကို ပြန်လည်ရယူနိုင်သည်။
+
+journal.window.health.integrity.facets.leftover.move.all = { $quantity ->
+    *[other] လုပ်ဆောင်ချက် { $count } ခုလုံး
+    }
+
+journal.window.health.integrity.facets.leftover.move.changed = "{ $facet }" ကို ပြောင်းလဲထား သို့မဟုတ် ရပ်နားထားသဖြင့် မည်သည့်အရာမျှ မရွှေ့ခဲ့ပါ။ ကဏ္ဍတစ်ခုကို ပြန်ရွေးပါ။
+
+journal.window.health.integrity.facets.leftover.move.confirm.action = "{ $facet }" သို့ ရွှေ့
+
+journal.window.health.integrity.facets.leftover.move.confirm.body = ဖိုင်တွဲနှင့် ၎င်းထဲရှိ အခြားဖိုင်များသည် လက်ရှိနေရာတွင်သာ ဆက်ရှိမည်။ "{ $facet }" ကို ဖတ်ခွင့်ရှိသည့် မည်သည့်အေးဂျင့်မဆို ထိုနေရာသို့ ရွှေ့လိုက်သည့်အရာများကို ဖတ်နိုင်မည်။ သင့်အသံမှ ကူးထားသည့်စာများအတွက် အေးဂျင့်များသည် ဝင်ရောက်အသုံးပြုခွင့် အသစ် မရရှိပါ။ ဤလုပ်ဆောင်ချက်များကို နောက်ပိုင်းတွင် အခြားကဏ္ဍသို့ ပြောင်းရွှေ့နိုင်မည် မဟုတ်ပါ။
+
+journal.window.health.integrity.facets.leftover.move.confirm.cancel = မူလအတိုင်း ထား
+
+journal.window.health.integrity.facets.leftover.move.confirm.title = { $quantity ->
+    *[other] လုပ်ဆောင်ချက် { $count } ခုကို "{ $facet }" သို့ ရွှေ့မည်လား။
+    }
+
+journal.window.health.integrity.facets.leftover.move.conflicts = { $quantity ->
+    *[other] အများအားဖြင့် "{ $facet }" တွင် အချိန်တူ အမျိုးအစားတူ လုပ်ဆောင်ချက် ရှိနှင့်ပြီးဖြစ်သောကြောင့် လုပ်ဆောင်ချက် { $count } ခုသည် ဖိုင်တွဲထဲတွင် ဆက်ကျန်နေသည်။ ယင်းတို့ကို ထိုနေရာတွင် ထားနိုင်သည်။
+    }
+
+journal.window.health.integrity.facets.leftover.move.done = { $quantity ->
+    *[other] လုပ်ဆောင်ချက် { $count } ခုကို "{ $facet }" သို့ ရွှေ့ပြီး။ ဖိုင်တွဲနှင့် ၎င်းထဲရှိ အခြားဖိုင်များသည် ဤနေရာတွင် ဆက်ရှိနေသည်။
+    }
+
+journal.window.health.integrity.facets.leftover.move.facet.choose = ကဏ္ဍ ရွေး
+
+journal.window.health.integrity.facets.leftover.move.facet.label = ရွှေ့မည့် နေရာ
+
+journal.window.health.integrity.facets.leftover.move.facet.missing = ကဏ္ဍတစ်ခုကို ဦးစွာ ရွေးပါ။
+
+journal.window.health.integrity.facets.leftover.move.facet.none = သင့်ကဏ္ဍများထဲမှ မည်သည့်ကဏ္ဍမျှ လုပ်ဆောင်ချက်များ မလက်ခံနိုင်ပါ။ ဆက်တင်များတွင် တစ်ခု ထည့်ပါ သို့မဟုတ် ပြန်ဖွင့်ပါ။
+
+journal.window.health.integrity.facets.leftover.move.gone = နောက်ဆုံး စစ်ဆေးပြီးနောက် ဤဖိုင်တွဲ ပြောင်းလဲသွားသည်။ ယခု ၎င်းထဲတွင် မည်သည့်အရာ ရှိသည်ကို သိရန် ပြန်စစ်ပါ။
+
+journal.window.health.integrity.facets.leftover.move.hidden = { $day } · ဖျောက်ထားသည်
+
+journal.window.health.integrity.facets.leftover.move.load.failed = ဤဖိုင်တွဲထဲရှိ လုပ်ဆောင်ချက်များကို စာရင်းပြ၍ မရပါ။ ထပ်စမ်းပါ၊ ဆက်လက် ဖြစ်ပွားနေပါက အကူအညီ ရယူပါ။
+
+journal.window.health.integrity.facets.leftover.move.none.chosen = လုပ်ဆောင်ချက် အနည်းဆုံး တစ်ခုကို ဦးစွာ ရွေးပါ။
+
+journal.window.health.integrity.facets.leftover.move.none.left = ဤဖိုင်တွဲထဲတွင် လုပ်ဆောင်ချက် မကျန်တော့ပါ။
+
+journal.window.health.integrity.facets.leftover.move.open = လုပ်ဆောင်ချက်များကို ကဏ္ဍသို့ ရွှေ့
+
+journal.window.health.integrity.facets.leftover.move.submit = လုပ်ဆောင်ချက်များ ရွှေ့
+
+journal.window.health.integrity.facets.leftover.move.unfinished = ရွှေ့မှုကို အပြီးမသတ်နိုင်ခဲ့သဖြင့် လုပ်ဆောင်ချက်အချို့သည် နေရာနှစ်ခုလုံးတွင် ရှိနေနိုင်သည်။ ကျန်ရှိသည်များကို "{ $facet }" သို့ ထပ်ရွှေ့ပါ။ ဆက်လက် ဖြစ်ပွားနေပါက အကူအညီ ရယူပါ။
+
+journal.window.health.integrity.facets.leftover.move.unread = { $quantity ->
+    *[other] ဤဖိုင်တွဲထဲရှိ { $count } ရက်တွင် ပျက်စီးနေသည့် အချက်အလက် ရှိသဖြင့် ထိုရက်များမှ လုပ်ဆောင်ချက်များကို ရွှေ့၍မရပါ။
+    }
+
+journal.window.health.integrity.facets.leftover.name = "{ $folder }" ဖိုင်တွဲ
+
+journal.window.health.integrity.facets.leftover.title = { $quantity ->
+    *[other] သင့်ဂျာနယ်တွင် ကျန်နေသည့် ဖိုင်တွဲ { $count } ခု ရှိသည်
+    }
+
+journal.window.health.search.checked.elapsed = { $quantity ->
+    *[other] နောက်ဆုံး စစ်ဆေးခဲ့သည်မှာ { $count } နာရီ ကြာပြီ
+    }
+
+journal.window.health.search.checked.recent = နောက်ဆုံး စစ်ဆေးခဲ့သည်မှာ တစ်နာရီ မပြည့်သေးပါ
+
+journal.window.health.search.checked.removed = { $quantity ->
+    *[other] ရှာဖွေမှုမှ { $count } ခု ဖယ်ရှားပြီး
+    }
+
+journal.window.health.search.checked.updated = { $quantity ->
+    *[other] ရှာဖွေမှုတွင် { $count } ခု အပ်ဒိတ်လုပ်ပြီး
+    }
+
+journal.window.health.work.hold.files.aside = { $quantity ->
+    *[other] { $days_quantity ->
+        *[other] { $days } ရက်အတွင်းမှ ဖိုင် { $count } ဖိုင်ကို စီမံလုပ်ဆောင်မရနိုင်ဘဲ ထပ်စမ်းသော်လည်း အကျိုးရှိမည် မဟုတ်ပါ။
+    }
+    }
+
+journal.window.health.work.hold.summary.aside = { $quantity ->
+    *[other] သင့်ဂျာနယ်တစ်ဝှမ်းတွင် အရာ { $total } ခု သီးသန့်ထားသည်။
+    }
+
+journal.window.health.work.hold.summary.retryable = { $total_quantity ->
+    *[other] သင့်ဂျာနယ်တစ်ဝှမ်းတွင် အရာ { $total } ခု သီးသန့်ထားသည် · { $retryable } ခုကို ထပ်စမ်းနိုင်သည်။
+    }
+
+journal.window.speakers.who.voice.changed = ဤအသံကို ဖွင့်ပြီးနောက် အသံစာရင်း ပြောင်းလဲသွားသည်။ "အမည်မတပ်ရသေးသည့် အသံများ" အောက်တွင် ပြန်စစ်ပါ။
+
+journal.window.transcripts.browse.absent = ဤနေ့တွင် ဤရင်းမြစ်မှ မည်သည့်အရာမျှ မရှိပါ
+
+journal.window.transcripts.stretch.receipt.erase.when = { $when ->
+    [today] ပြန်လည်ရယူခြင်း မပြုပါက ယင်းကို ယနေ့ အပြီးဖျက်မည်။
+    [tomorrow] ပြန်လည်ရယူခြင်း မပြုပါက ယင်းကို မနက်ဖြန် အပြီးဖျက်မည်။
+   *[date] ပြန်လည်ရယူခြင်း မပြုပါက ယင်းကို { $erase_day } တွင် အပြီးဖျက်မည်။
+    }
+
+journal.window.transcripts.stretch.removed.erase.when = { $when ->
+    [today] ပြန်လည်ရယူခြင်း မပြုပါက ယင်းကို ယနေ့ အပြီးဖျက်မည်။
+    [tomorrow] ပြန်လည်ရယူခြင်း မပြုပါက ယင်းကို မနက်ဖြန် အပြီးဖျက်မည်။
+   *[date] ပြန်လည်ရယူခြင်း မပြုပါက ယင်းကို { $erase_day } တွင် အပြီးဖျက်မည်။
+    }
+
+journal.window.transcripts.stretch.removed.range.and.when = { $when ->
+    [today] ယင်းသည် { $date_range } မှ အရာအားလုံးနှင့်အတူ ဖယ်ရှားခံထားရပြီး အားလုံးနှင့်အတူသာ ပြန်ရမည်။ ပြန်လည်ရယူခြင်း မပြုပါက ယနေ့ အပြီးဖျက်မည်။
+    [tomorrow] ယင်းသည် { $date_range } မှ အရာအားလုံးနှင့်အတူ ဖယ်ရှားခံထားရပြီး အားလုံးနှင့်အတူသာ ပြန်ရမည်။ ပြန်လည်ရယူခြင်း မပြုပါက မနက်ဖြန် အပြီးဖျက်မည်။
+   *[date] ယင်းသည် { $date_range } မှ အရာအားလုံးနှင့်အတူ ဖယ်ရှားခံထားရပြီး အားလုံးနှင့်အတူသာ ပြန်ရမည်။ ပြန်လည်ရယူခြင်း မပြုပါက { $erase_day } တွင် အပြီးဖျက်မည်။
+    }
+
+journal.window.transcripts.terminal.empty = ဤတာမီနယ် ထည့်သွင်းချက်တွင် စာသား မပါပါ။
+
+journal.window.transcripts.trash.receipt.segment.erase.when = { $when ->
+    [today] ပြန်လည်ရယူခြင်း မပြုပါက ယနေ့ အပြီးဖျက်မည်။
+    [tomorrow] ပြန်လည်ရယူခြင်း မပြုပါက မနက်ဖြန် အပြီးဖျက်မည်။
+   *[date] ပြန်လည်ရယူခြင်း မပြုပါက { $erase_day } တွင် အပြီးဖျက်မည်။
+    }
+
+journal.window.transcripts.trash.receipt.segments.erase.when = { $when ->
+    [today] ပြန်လည်ရယူခြင်း မပြုပါက ယင်းတို့ကို ယနေ့ အပြီးဖျက်မည်။
+    [tomorrow] ပြန်လည်ရယူခြင်း မပြုပါက ယင်းတို့ကို မနက်ဖြန် အပြီးဖျက်မည်။
+   *[date] ပြန်လည်ရယူခြင်း မပြုပါက ယင်းတို့ကို { $erase_day } တွင် အပြီးဖျက်မည်။
+    }

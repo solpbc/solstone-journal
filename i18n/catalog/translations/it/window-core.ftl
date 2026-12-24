@@ -5395,7 +5395,7 @@ journal.setup.recovery.secret.hide = nascondi segreto
 journal.setup.recovery.secret.show = mostra segreto
 journal.setup.recovery.stop = interrompi ripristino
 journal.setup.recovery.stop.unread = non è stato possibile leggere l'esito dell'arresto. controlla stato del ripristino.
-journal.setup.recovery.unavailable = non è stato possibile leggere il registro del ripristino. il tuo diario non è pronto per l'uso.
+journal.setup.recovery.unavailable = il registro del ripristino non può essere usato, quindi il tuo diario non è pronto. chiedi aiuto e fino ad allora lascia il backup com'è: potrebbe contenere l'unica copia del tuo diario.
 journal.setup.recovery.unfinished = il ripristino non è terminato. inserisci la tua chiave di ripristino per continuare.
 journal.setup.restore.application.key.id = ID della chiave di applicazione
 journal.setup.restore.back = avvia invece un nuovo diario
@@ -5588,3 +5588,33 @@ journal.window.shared.list.next = { $items }, { $next }
 journal.window.tiles.lede.browser = i riquadri si aprono nell'app di solstone. qui puoi aggiungerli, fissarli e rimuoverli.
 
 journal.window.year.thread.group.seen.once = visti una volta
+
+journal.setup.restore.reason.configuration.unconfirmed = il tuo diario è stato ripristinato, ma non è stato possibile confermare le impostazioni di backup. apri il tuo diario e controlla che il backup cifrato sia attivo.
+
+journal.window.body.workout.trash.recovers.until.when = { $when ->
+    [today] viene cancellato oggi, a meno che tu non lo recuperi.
+    [tomorrow] viene cancellato domani, a meno che tu non lo recuperi.
+   *[date] viene cancellato { $erase_day }, a meno che tu non lo recuperi.
+    }
+
+journal.window.shared.day.grid.range.first = l'intervallo inizia { $start_day }. scegli l'ultimo giorno.
+
+journal.window.shared.day.grid.range.last = chiude l'intervallo da { $start_day }
+
+journal.window.shared.day.grid.range.shown = visualizzazione da { $first_day } a { $last_day }
+
+journal.window.shared.diagnostic.console.context = contesto
+
+journal.window.shared.diagnostic.console.reference = riferimento
+
+journal.window.shared.diagnostic.console.time = ora
+
+journal.window.shared.gate.drawer.not.measured = n/d
+
+journal.window.shared.gate.drawer.seconds = { $seconds } s
+
+journal.window.shared.gate.drawer.statements = frasi
+
+journal.window.shared.status.pane.visible.text.update.status.unknown = stato dell'aggiornamento non disponibile
+
+journal.window.shell.connection.details = dettagli della connessione

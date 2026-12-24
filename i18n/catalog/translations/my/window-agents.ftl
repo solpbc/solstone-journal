@@ -4454,7 +4454,7 @@ journal.window.stats.reprocess.saved = တောင်းဆိုချက်�
 journal.window.stats.reprocess.unconfirmed = ထိုတောင်းဆိုချက်ကို အတည်မပြုနိုင်ခဲ့ပါ။ ထပ်စမ်းပါ။
 journal.window.stats.tokens.rollup.peak = {
     $quantity ->
-    *[other] အများဆုံး : တိုကင် { $count } ခု
+    *[other] အများဆုံး: တိုကင် { $count } ခု
 }
 
 journal.window.agents.activity.asked.nothing = ရှာဖွေစကားလုံး သို့မဟုတ် ရက်စွဲ မပါပါ။
@@ -4594,3 +4594,51 @@ journal.window.thinking.runs.updated.days.reason = ဤရက်များ၏ �
 journal.window.thinking.runs.updated.days.year = { $quantity ->
    *[other] { $year } · { $count } ရက်
     }
+
+journal.window.agents.activity.tally.deleted = { $quantity ->
+    *[other] မူရင်း ဖျက်ပြီး { $number_start }{ $count }{ $number_end } ခု
+    }
+
+journal.window.agents.activity.tally.empty = { $quantity ->
+    *[other] ကိုက်ညီမှု မရှိ { $number_start }{ $count }{ $number_end } ခု
+    }
+
+journal.window.agents.activity.tally.error = { $quantity ->
+    *[other] အပြီးမသတ်နိုင် { $number_start }{ $count }{ $number_end } ခု
+    }
+
+journal.window.agents.activity.tally.refused = { $quantity ->
+    *[other] ငြင်းပယ်ခဲ့ { $number_start }{ $count }{ $number_end } ခု
+    }
+
+journal.window.agents.activity.tally.replayed = { $quantity ->
+    *[other] သိမ်းထားပြီးသား { $number_start }{ $count }{ $number_end } ခု
+    }
+
+journal.window.agents.activity.tally.served = { $quantity ->
+    *[other] ပေးပို့ဖြေဆိုပြီး { $number_start }{ $count }{ $number_end } ခု
+    }
+
+journal.window.agents.activity.tally.stored = { $quantity ->
+    *[other] သိမ်းပြီး { $number_start }{ $count }{ $number_end } ခု
+    }
+
+journal.window.agents.activity.tally.uncertain = { $quantity ->
+    *[other] အဆုံးသတ် မသိရ { $number_start }{ $count }{ $number_end } ခု
+    }
+
+journal.window.agents.connection.replay.disconnected.route = { $route ->
+    [local] ချိတ်ဆက်ထားရန် သုံးသည့် တိုကင်ကို နှစ်ကြိမ် သုံးထားသဖြင့် သင့်ဂျာနယ်၏ ကွန်ပျူတာပေါ်ရှိ { $agent_name } ကို သင့်ဂျာနယ်က ချိတ်ဆက်မှု ဖြတ်လိုက်သည်။ တွဲချိတ်ကုဒ် အသစ်ဖြင့် ပြန်ချိတ်ဆက်ပါ။
+    [lan] ချိတ်ဆက်ထားရန် သုံးသည့် တိုကင်ကို နှစ်ကြိမ် သုံးထားသဖြင့် သင့်ကွန်ရက်ပေါ်ရှိ { $agent_name } ကို သင့်ဂျာနယ်က ချိတ်ဆက်မှု ဖြတ်လိုက်သည်။ တွဲချိတ်ကုဒ် အသစ်ဖြင့် ပြန်ချိတ်ဆက်ပါ။
+    [relay] ချိတ်ဆက်ထားရန် သုံးသည့် တိုကင်ကို နှစ်ကြိမ် သုံးထားသဖြင့် solstone.me ပေါ်ရှိ { $agent_name } ကို သင့်ဂျာနယ်က ချိတ်ဆက်မှု ဖြတ်လိုက်သည်။ တွဲချိတ်ကုဒ် အသစ်ဖြင့် ပြန်ချိတ်ဆက်ပါ။
+    [byo] ချိတ်ဆက်ထားရန် သုံးသည့် တိုကင်ကို နှစ်ကြိမ် သုံးထားသဖြင့် သင့်ကိုယ်ပိုင် ဒိုမိန်းပေါ်ရှိ { $agent_name } ကို သင့်ဂျာနယ်က ချိတ်ဆက်မှု ဖြတ်လိုက်သည်။ တွဲချိတ်ကုဒ် အသစ်ဖြင့် ပြန်ချိတ်ဆက်ပါ။
+   *[other] ချိတ်ဆက်ထားရန် သုံးသည့် တိုကင်ကို နှစ်ကြိမ် သုံးထားသဖြင့် { $agent_name } ကို သင့်ဂျာနယ်က ချိတ်ဆက်မှု ဖြတ်လိုက်သည်။ တွဲချိတ်ကုဒ် အသစ်ဖြင့် ပြန်ချိတ်ဆက်ပါ။
+    }
+
+journal.window.agents.memory.receipt.erase.when = { $when ->
+    [today] ပြန်လည်ရယူခြင်း မပြုပါက ယနေ့ အပြီးဖျက်မည်။
+    [tomorrow] ပြန်လည်ရယူခြင်း မပြုပါက မနက်ဖြန် အပြီးဖျက်မည်။
+   *[date] ပြန်လည်ရယူခြင်း မပြုပါက { $erase_day } တွင် အပြီးဖျက်မည်။
+    }
+
+journal.window.thinking.lane.switch.local.from.endpoint = စီမံလုပ်ဆောင်မှုသည် သင့်ဂျာနယ်၏ ကွန်ပျူတာပေါ်တွင် တိုက်ရိုက် လည်ပတ်မည်။ သင့်ချိတ်ဆက်ရာလိပ်စာကို ဆက်သိမ်းထားမည်။ အချိန်မရွေး ပြန်ပြောင်းနိုင်သည်။

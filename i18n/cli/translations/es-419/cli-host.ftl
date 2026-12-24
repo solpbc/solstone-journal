@@ -891,15 +891,15 @@ journal.cli.doctor.durability.clean.outstanding = { $quantity ->
 }
 
 journal.cli.doctor.durability.closed = { $quantity ->
-    [one] la generación { $generation } la cerró el inicio que pasó a ser la generación { $successor } (unix { $time }): { $total } admisión, ya finalizadas: { $exited }, detenidas por el diario: { $retired }, nunca admitidas: { $never }
-    [many] la generación { $generation } la cerró el inicio que pasó a ser la generación { $successor } (unix { $time }): { $total } admisiones, ya finalizadas: { $exited }, detenidas por el diario: { $retired }, nunca admitidas: { $never }
-   *[other] la generación { $generation } la cerró el inicio que pasó a ser la generación { $successor } (unix { $time }): { $total } admisiones, ya finalizadas: { $exited }, detenidas por el diario: { $retired }, nunca admitidas: { $never }
+    [one] la generación { $generation } la cerró el inicio que pasó a ser la generación { $successor } ({ $time }): { $total } admisión, ya finalizadas: { $exited }, detenidas por el diario: { $retired }, nunca admitidas: { $never }
+    [many] la generación { $generation } la cerró el inicio que pasó a ser la generación { $successor } ({ $time }): { $total } de admisiones, ya finalizadas: { $exited }, detenidas por el diario: { $retired }, nunca admitidas: { $never }
+    *[other] la generación { $generation } la cerró el inicio que pasó a ser la generación { $successor } ({ $time }): { $total } admisiones, ya finalizadas: { $exited }, detenidas por el diario: { $retired }, nunca admitidas: { $never }
 }
 
 journal.cli.doctor.durability.closed.restarted = { $quantity ->
-    [one] la generación { $generation } la cerró el inicio que pasó a ser la generación { $successor } (unix { $time }): { $total } admisión, ya finalizadas: { $exited }, detenidas por el diario: { $retired }, nunca admitidas: { $never }; la computadora se había reiniciado desde entonces
-    [many] la generación { $generation } la cerró el inicio que pasó a ser la generación { $successor } (unix { $time }): { $total } admisiones, ya finalizadas: { $exited }, detenidas por el diario: { $retired }, nunca admitidas: { $never }; la computadora se había reiniciado desde entonces
-   *[other] la generación { $generation } la cerró el inicio que pasó a ser la generación { $successor } (unix { $time }): { $total } admisiones, ya finalizadas: { $exited }, detenidas por el diario: { $retired }, nunca admitidas: { $never }; la computadora se había reiniciado desde entonces
+    [one] la generación { $generation } la cerró el inicio que pasó a ser la generación { $successor } ({ $time }): { $total } admisión, ya finalizadas: { $exited }, detenidas por el diario: { $retired }, nunca admitidas: { $never }; la computadora se había reiniciado desde entonces
+    [many] la generación { $generation } la cerró el inicio que pasó a ser la generación { $successor } ({ $time }): { $total } de admisiones, ya finalizadas: { $exited }, detenidas por el diario: { $retired }, nunca admitidas: { $never }; la computadora se había reiniciado desde entonces
+    *[other] la generación { $generation } la cerró el inicio que pasó a ser la generación { $successor } ({ $time }): { $total } admisiones, ya finalizadas: { $exited }, detenidas por el diario: { $retired }, nunca admitidas: { $never }; la computadora se había reiniciado desde entonces
 }
 
 journal.cli.doctor.durability.heading.aside = archivos internos apartados ({ $count }):
@@ -3655,3 +3655,22 @@ journal.cli.host.service.refused.unit.state = `{ $command }` no se ejecutó: la 
 journal.cli.host.service.unchecked.file = `{ $command }` no pudo revisar el archivo de servicio en { $path }: { $cause }
 
 journal.cli.host.service.unchecked.registration = `{ $command }` no pudo revisar el registro del servicio: { $cause }
+
+journal.cli.doctor.backup.check.failed = { $found ->
+    [damage] copia de seguridad activada; última revisión por muestreo registrada: falló ({ $date }); se encontró daño
+    [refused] copia de seguridad activada; última revisión por muestreo registrada: falló ({ $date }); se rechazó la clave de la copia de seguridad
+    [missing] copia de seguridad activada; última revisión por muestreo registrada: falló ({ $date }); no hay copia de seguridad en el destino
+   *[unrecorded] copia de seguridad activada; última revisión por muestreo registrada: falló ({ $date })
+}
+
+journal.cli.doctor.backup.check.failed.elsewhere = { $found ->
+    [damage] copia de seguridad activada; última revisión por muestreo registrada: falló ({ $date }); se encontró daño; configuración anterior reemplazada, que pudo haber guardado la única copia del contenido multimedia trasladado
+    [refused] copia de seguridad activada; última revisión por muestreo registrada: falló ({ $date }); se rechazó la clave de la copia de seguridad; configuración anterior reemplazada, que pudo haber guardado la única copia del contenido multimedia trasladado
+   *[missing] copia de seguridad activada; última revisión por muestreo registrada: falló ({ $date }); no hay copia de seguridad en el destino; configuración anterior reemplazada, que pudo haber guardado la única copia del contenido multimedia trasladado
+}
+
+journal.cli.doctor.backup.see.status = ejecuta `{ $command_status }` para ver el error
+
+journal.cli.doctor.backup.status.taken.over = copia de seguridad desactivada; otra copia de tu diario se hizo cargo de la copia de seguridad cifrada
+
+journal.cli.host.install.models.parakeet.ready.parakeet.cpp.check.failed.record = falló la revisión de { $literal_1 }: falta el registro de instalación del modelo de voz, no se puede leer o no coincide con el archivo en { $path }. ejecuta `{ $install_command }` para repararlo.

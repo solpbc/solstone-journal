@@ -3264,3 +3264,17 @@ journal.cli.top.waiting.services = (in attesa dei servizi)
 journal.cli.top.waiting.status = (in attesa dello stato)
 
 journal.cli.top.waiting.think = (in attesa del ragionamento)
+
+journal.cli.maintenance.backup.prune.skipped.reason = pulizia backup: saltata { $reason_field }{ $reason }
+
+journal.cli.maintenance.backup.taken.over = backup: un'altra copia del diario ha preso in carico il backup cifrato, quindi qui è disattivato. chiedi aiuto prima di configurare di nuovo il backup: { $support_link }
+
+journal.cli.offload.stopped.binding.invalid = trasferimento fermato: le impostazioni di backup del diario non sono più valide.
+
+journal.cli.offload.stopped.binding.superseded = trasferimento fermato: impostazioni di backup più recenti hanno sostituito queste.
+
+journal.cli.offload.stopped.broker.error = trasferimento fermato: il servizio di backup di { $company } non ha potuto completare la richiesta.
+
+journal.cli.offload.stopped.broker.unreachable = trasferimento fermato: non è stato possibile connettersi al servizio di backup di { $company }.
+
+journal.cli.offload.stopped.hosted.entitlement.inactive = trasferimento fermato: { $company } non gestisce il backup per te.

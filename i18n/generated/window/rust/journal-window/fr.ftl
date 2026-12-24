@@ -14783,9 +14783,9 @@ m6a6f75726e616c2e77696e646f772e696d706f72742e6461796c696f2e726f772e74696d65 = im
 m6a6f75726e616c2e77696e646f772e696d706f72742e6461796c696f2e73656c656374696f6e = l’un de tes choix d’importation n’est plus disponible. vérifie tes choix et réessaie.
 
 m6a6f75726e616c2e77696e646f772e696d706f72742e6461796c696f2e736b6970706564 = { $i18nCategory ->
-    [one] { NUMBER($count, useGrouping: 0) } entrée exclue.
-    [many] { NUMBER($count, useGrouping: 0) } d’entrées exclues.
-   *[other] { NUMBER($count, useGrouping: 0) } entrées exclues.
+    [one] { NUMBER($count, useGrouping: 0) } entrée laissée de côté.
+    [many] { NUMBER($count, useGrouping: 0) } d’entrées laissées de côté.
+   *[other] { NUMBER($count, useGrouping: 0) } entrées laissées de côté.
 }
 
 m6a6f75726e616c2e77696e646f772e696d706f72742e6461796c696f2e7374616c65 = cet aperçu ne correspond plus à ton journal. vérifie à nouveau l’importation.
@@ -14955,9 +14955,9 @@ m6a6f75726e616c2e77696e646f772e696d706f72742e64657461696c2e6d657267652e696d706f7
 }
 
 m6a6f75726e616c2e77696e646f772e696d706f72742e64657461696c2e6d657267652e6c696e6b732e6c6566742e6f7574 = { $i18nCategory ->
-    [one] { $count } lien d’entité exclu
-    [many] { $count } de liens d’entité exclus
-   *[other] { $count } liens d’entité exclus
+    [one] { $count } lien d’entité laissé de côté
+    [many] { $count } de liens d’entité laissés de côté
+   *[other] { $count } liens d’entité laissés de côté
 }
 
 m6a6f75726e616c2e77696e646f772e696d706f72742e64657461696c2e6d657267652e6f776e65722e636f6c6c6973696f6e = ce journal appartient à { $journal_owner } et le journal importé appartient à { $archive_owner } d’après ses données. la propriété de ce journal ne change pas. l’autre personne a été ajoutée comme entité ordinaire.
@@ -15108,7 +15108,7 @@ m6a6f75726e616c2e77696e646f772e696d706f72742e67756964652e6170706c652e6865616c746
 
 m6a6f75726e616c2e77696e646f772e696d706f72742e67756964652e6170706c652e6865616c74682e6c696e653131 = avant d’importer
 
-m6a6f75726e616c2e77696e646f772e696d706f72742e67756964652e6170706c652e6865616c74682e6c696e653133 = cette importation lit les entraînements, le sommeil, les minutes de pleine conscience, la fréquence cardiaque et les autres mesures, les totaux par jour comme les pas et la distance, et les entrées comme l’alimentation et les symptômes. le reste est exclu et le résumé nomme les types ignorés. les données importées restent dans le dossier de ton journal et suivent ses copies. ta sauvegarde chiffrée les inclut si tu l’utilises. l’export n’est pas conservé.
+m6a6f75726e616c2e77696e646f772e696d706f72742e67756964652e6170706c652e6865616c74682e6c696e653133 = cette importation lit les entraînements, le sommeil, les minutes de pleine conscience, la fréquence cardiaque et les autres mesures, les totaux par jour comme les pas et la distance, et les entrées comme l’alimentation et les symptômes. le reste est laissé de côté et le résumé nomme les types ignorés. les données importées restent dans le dossier de ton journal et suivent ses copies. ta sauvegarde chiffrée les inclut si tu l’utilises. l’export n’est pas conservé.
 
 m6a6f75726e616c2e77696e646f772e696d706f72742e67756964652e6170706c652e6865616c74682e6c696e653135 = réimporter le même export rétablit seulement ce que tu as supprimé, et un export plus récent ajoute aussi les nouveautés. une journée que tu as masquée dans la vue corps reste masquée.
 
@@ -15136,7 +15136,7 @@ m6a6f75726e616c2e77696e646f772e696d706f72742e67756964652e6170706c652e6a6f75726e6
 
 m6a6f75726e616c2e77696e646f772e696d706f72742e67756964652e6170706c652e6a6f75726e616c2e6c696e6537 = avant d’importer
 
-m6a6f75726e616c2e77696e646f772e696d706f72742e67756964652e6170706c652e6a6f75726e616c2e6c696e6539 = cette importation lit tes entrées, questions, humeurs, lieux, cartes d’entraînement, photos et enregistrements vocaux. les enregistrements vocaux sont transcrits en arrière-plan. pour inclure les photos HEIC, importe le dossier via l’app solstone sur ton iphone, ipad ou mac, qui les convertit en JPEG avant qu’elles entrent dans ton journal. téléverser directement un .zip ignore les photos HEIC et indique combien ont été exclues.
+m6a6f75726e616c2e77696e646f772e696d706f72742e67756964652e6170706c652e6a6f75726e616c2e6c696e6539 = cette importation lit tes entrées, questions, humeurs, lieux, cartes d’entraînement, photos et enregistrements vocaux. les enregistrements vocaux sont transcrits en arrière-plan. pour inclure les photos HEIC, importe le dossier via l’app solstone sur ton iphone, ipad ou mac, qui les convertit en JPEG avant qu’elles entrent dans ton journal. téléverser directement un .zip ignore les photos HEIC et indique combien ont été laissées de côté.
 
 m6a6f75726e616c2e77696e646f772e696d706f72742e67756964652e636861746770742e6c696e6531 = exporte ton historique { "ChatGPT" }
 
@@ -15371,9 +15371,9 @@ m6a6f75726e616c2e77696e646f772e696d706f72742e68616e646f66662e73656e64696e67 = en
 m6a6f75726e616c2e77696e646f772e696d706f72742e68616e646f66662e77616974696e67 = en attente d’envoi de { $name }
 
 m6a6f75726e616c2e77696e646f772e696d706f72742e686973746f72792e617263686976652e6c6566742e6f7574 = { $i18nCategory ->
-    [one] { $count } élément de l’archive exclu
-    [many] { $count } d’éléments de l’archive exclus
-   *[other] { $count } éléments de l’archive exclus
+    [one] { $count } élément de l’archive laissé de côté
+    [many] { $count } d’éléments de l’archive laissés de côté
+   *[other] { $count } éléments de l’archive laissés de côté
 }
 
 m6a6f75726e616c2e77696e646f772e696d706f72742e686973746f72792e617263686976652e70726f63657373696e67 = { $i18nCategory ->
@@ -15751,9 +15751,9 @@ m6a6f75726e616c2e77696e646f772e696d706f72742e707265766965772e6170706c652e6461696
 }
 
 m6a6f75726e616c2e77696e646f772e696d706f72742e707265766965772e6170706c652e6c6566742e6f7574 = { $i18nCategory ->
-    [one] { $count } autre type exclu, indiqué dans le résumé
-    [many] { $count } d’autres types exclus, indiqués dans le résumé
-   *[other] { $count } autres types exclus, indiqués dans le résumé
+    [one] { $count } autre type laissé de côté, indiqué dans le résumé
+    [many] { $count } d’autres types laissés de côté, indiqués dans le résumé
+   *[other] { $count } autres types laissés de côté, indiqués dans le résumé
 }
 
 m6a6f75726e616c2e77696e646f772e696d706f72742e707265766965772e6170706c652e6c6f67676564 = { $i18nCategory ->
@@ -15829,9 +15829,9 @@ m6a6f75726e616c2e77696e646f772e696d706f72742e707265766965772e617263686976652e646
 }
 
 m6a6f75726e616c2e77696e646f772e696d706f72742e707265766965772e617263686976652e6c6566742e6f7574 = { $i18nCategory ->
-    [one] { $count } exclu
-    [many] { $count } exclus
-   *[other] { $count } exclus
+    [one] { $count } laissé de côté
+    [many] { $count } laissés de côté
+   *[other] { $count } laissés de côté
 }
 
 m6a6f75726e616c2e77696e646f772e696d706f72742e707265766965772e617263686976652e7265636f7264696e672e6279746573 = { $i18nCategory ->
@@ -15869,9 +15869,9 @@ m6a6f75726e616c2e77696e646f772e696d706f72742e707265766965772e776f726b6f7574732e6
 }
 
 m6a6f75726e616c2e77696e646f772e696d706f72742e70726f67726573732e617263686976652e6c6566742e6f7574 = { $i18nCategory ->
-    [one] { $count } exclu
-    [many] { $count } exclus
-   *[other] { $count } exclus
+    [one] { $count } laissé de côté
+    [many] { $count } laissés de côté
+   *[other] { $count } laissés de côté
 }
 
 m6a6f75726e616c2e77696e646f772e696d706f72742e70726f67726573732e617263686976652e70726f636573736564 = { $i18nCategory ->
@@ -16193,9 +16193,9 @@ m6a6f75726e616c2e77696e646f772e696d706f72742e72656d6f76616c2e77616974696e672e6f6
 m6a6f75726e616c2e77696e646f772e696d706f72742e726573706f6e73652e6170706c652e696e73756666696369656e742e7370616365 = il faut environ{ " " }{ $need }{ " " }de libre, et ce disque a{ " " }{ $free }{ " " }de libre, selon le système. libère environ{ " " }{ $difference }, puis lance l’importation.
 
 m6a6f75726e616c2e77696e646f772e696d706f72742e726573706f6e73652e6170706c652e6a6f75726e616c2e686569632e736b6970706564 = { $i18nCategory ->
-    [one] { $count } photo HEIC a été exclue. importe le dossier via l’app solstone sur ton iphone, ipad ou mac pour inclure les photos HEIC.
-    [many] { $count } de photos HEIC ont été exclues. importe le dossier via l’app solstone sur ton iphone, ipad ou mac pour inclure les photos HEIC.
-   *[other] { $count } photos HEIC ont été exclues. importe le dossier via l’app solstone sur ton iphone, ipad ou mac pour inclure les photos HEIC.
+    [one] { $count } photo HEIC a été laissée de côté. importe le dossier via l’app solstone sur ton iphone, ipad ou mac pour inclure les photos HEIC.
+    [many] { $count } de photos HEIC ont été laissées de côté. importe le dossier via l’app solstone sur ton iphone, ipad ou mac pour inclure les photos HEIC.
+   *[other] { $count } photos HEIC ont été laissées de côté. importe le dossier via l’app solstone sur ton iphone, ipad ou mac pour inclure les photos HEIC.
 }
 
 m6a6f75726e616c2e77696e646f772e696d706f72742e726573706f6e73652e6572726f722e612e72657175697265642e6669656c642e69732e6d697373696e67 = il manque un champ obligatoire.
@@ -16321,9 +16321,9 @@ m6a6f75726e616c2e77696e646f772e696d706f72742e726573706f6e73652e657665726e6f74652
 }
 
 m6a6f75726e616c2e77696e646f772e696d706f72742e726573706f6e73652e657665726e6f74652e66696e6973682e64617465642e61667465722e746f646179 = { $i18nCategory ->
-    [one] { $count } note datée après aujourd’hui a été exclue.
-    [many] { $count } de notes datées après aujourd’hui ont été exclues.
-   *[other] { $count } notes datées après aujourd’hui ont été exclues.
+    [one] { $count } note datée après aujourd’hui a été laissée de côté.
+    [many] { $count } de notes datées après aujourd’hui ont été laissées de côté.
+   *[other] { $count } notes datées après aujourd’hui ont été laissées de côté.
 }
 
 m6a6f75726e616c2e77696e646f772e696d706f72742e726573706f6e73652e657665726e6f74652e66696e6973682e656e6465642e6561726c79 = { $i18nCategory ->
@@ -16333,9 +16333,9 @@ m6a6f75726e616c2e77696e646f772e696d706f72742e726573706f6e73652e657665726e6f74652
 }
 
 m6a6f75726e616c2e77696e646f772e696d706f72742e726573706f6e73652e657665726e6f74652e66696e6973682e6e6f2e64617465 = { $i18nCategory ->
-    [one] { $count } note sans date a été exclue.
-    [many] { $count } de notes sans date ont été exclues.
-   *[other] { $count } notes sans date ont été exclues.
+    [one] { $count } note sans date a été laissée de côté.
+    [many] { $count } de notes sans date ont été laissées de côté.
+   *[other] { $count } notes sans date ont été laissées de côté.
 }
 
 m6a6f75726e616c2e77696e646f772e696d706f72742e726573706f6e73652e657665726e6f74652e6e6f7465626f6f6b = les notes qui portent ce nom restent ensemble.
@@ -16343,9 +16343,9 @@ m6a6f75726e616c2e77696e646f772e696d706f72742e726573706f6e73652e657665726e6f74652
 m6a6f75726e616c2e77696e646f772e696d706f72742e726573706f6e73652e657665726e6f74652e707265766965772e6461746564 = { $notes }, de { $first } à { $last }. { $attachments }.
 
 m6a6f75726e616c2e77696e646f772e696d706f72742e726573706f6e73652e657665726e6f74652e707265766965772e656e63727970746564 = { $i18nCategory ->
-    [one] { $count } note contient une partie chiffrée qui sera exclue.
-    [many] { $count } de notes contiennent une partie chiffrée qui sera exclue.
-   *[other] { $count } notes contiennent une partie chiffrée qui sera exclue.
+    [one] { $count } note contient une partie chiffrée qui sera laissée de côté.
+    [many] { $count } de notes contiennent une partie chiffrée qui sera laissée de côté.
+   *[other] { $count } notes contiennent une partie chiffrée qui sera laissée de côté.
 }
 
 m6a6f75726e616c2e77696e646f772e696d706f72742e726573706f6e73652e657665726e6f74652e707265766965772e756e6461746564 = { $notes }. { $attachments }.
@@ -16884,7 +16884,7 @@ m6a6f75726e616c2e77696e646f772e696d706f72742e74616b656f757470686f746f732e6c65667
 
 m6a6f75726e616c2e77696e646f772e696d706f72742e74616b656f757470686f746f732e6c6566746f75742e627573796d6f6d656e7473 = prises de vue en trop dans les moments chargés
 
-m6a6f75726e616c2e77696e646f772e696d706f72742e74616b656f757470686f746f732e6c6566746f75742e666f6f746572 = aucun contenu photo n’est conservé pour ce qui est exclu. ton exportation reste intacte.
+m6a6f75726e616c2e77696e646f772e696d706f72742e74616b656f757470686f746f732e6c6566746f75742e666f6f746572 = aucun contenu photo n’est conservé pour ce qui est laissé de côté. ton exportation reste intacte.
 
 m6a6f75726e616c2e77696e646f772e696d706f72742e74616b656f757470686f746f732e6c6566746f75742e6c6f63616c64757073 = copies en double dans cette exportation
 
@@ -16892,9 +16892,9 @@ m6a6f75726e616c2e77696e646f772e696d706f72742e74616b656f757470686f746f732e6c65667
 
 m6a6f75726e616c2e77696e646f772e696d706f72742e74616b656f757470686f746f732e6c6566746f75742e6e65617264757073 = quasi-doublons
 
-m6a6f75726e616c2e77696e646f772e696d706f72742e74616b656f757470686f746f732e6c6566746f75742e6e6f697365 = autres photos exclues
+m6a6f75726e616c2e77696e646f772e696d706f72742e74616b656f757470686f746f732e6c6566746f75742e6e6f697365 = autres photos laissées de côté
 
-m6a6f75726e616c2e77696e646f772e696d706f72742e74616b656f757470686f746f732e6c6566746f75742e6f74686572 = autres éléments exclus
+m6a6f75726e616c2e77696e646f772e696d706f72742e74616b656f757470686f746f732e6c6566746f75742e6f74686572 = autres éléments laissés de côté
 
 m6a6f75726e616c2e77696e646f772e696d706f72742e74616b656f757470686f746f732e6c6566746f75742e6f75747369646572616e6765 = hors de la plage de dates choisie
 
@@ -16907,9 +16907,9 @@ m6a6f75726e616c2e77696e646f772e696d706f72742e74616b656f757470686f746f732e6c65667
 m6a6f75726e616c2e77696e646f772e696d706f72742e74616b656f757470686f746f732e6c6566746f75742e7368617265646e6f7465 = photos que tu n’as pas ajoutées aux favoris et qui sont partagées ou proviennent d’un partenaire
 
 m6a6f75726e616c2e77696e646f772e696d706f72742e74616b656f757470686f746f732e6c6566746f75742e74726967676572 = { $i18nCategory ->
-    [one] { $display } élément exclu
-    [many] { $display } d’éléments exclus
-   *[other] { $display } éléments exclus
+    [one] { $display } élément laissé de côté
+    [many] { $display } d’éléments laissés de côté
+   *[other] { $display } éléments laissés de côté
 }
 
 m6a6f75726e616c2e77696e646f772e696d706f72742e74616b656f757470686f746f732e6c6566746f75742e756e6365727461696e = origine ou détails incertains
@@ -16949,9 +16949,9 @@ m6a6f75726e616c2e77696e646f772e696d706f72742e74616b656f757470686f746f732e72616e6
 m6a6f75726e616c2e77696e646f772e696d706f72742e74616b656f757470686f746f732e72616e67652e74686972747964617973 = les 30 derniers jours
 
 m6a6f75726e616c2e77696e646f772e696d706f72742e74616b656f757470686f746f732e72656361702e6c6566746f7574 = { $i18nCategory ->
-    [one] { $display } photo choisie avait déjà été exclue dans ton journal et l’est restée.
-    [many] { $display } de photos choisies avaient déjà été exclues dans ton journal et le sont restées.
-   *[other] { $display } photos choisies avaient déjà été exclues dans ton journal et le sont restées.
+    [one] { $display } photo choisie avait déjà été laissée de côté dans ton journal et l’est restée.
+    [many] { $display } de photos choisies avaient déjà été laissées de côté dans ton journal et le sont restées.
+   *[other] { $display } photos choisies avaient déjà été laissées de côté dans ton journal et le sont restées.
 }
 
 m6a6f75726e616c2e77696e646f772e696d706f72742e74616b656f757470686f746f732e72656361702e6d617463686564 = { $i18nCategory ->
@@ -17216,7 +17216,7 @@ m6a6f75726e616c2e77696e646f772e696d706f72742e76697369626c652e746578742e737461747
 
 m6a6f75726e616c2e77696e646f772e696d706f72742e76697369626c652e746578742e7374696c6c2e776f726b696e67 = toujours en cours…
 
-m6a6f75726e616c2e77696e646f772e696d706f72742e76697369626c652e746578742e7468652e7a69702e696e636c756465732e796f75722e73657474696e67732e616e64 = le ZIP inclut tes paramètres et identifiants. les logs de traitement, les index et caches reconstructibles, les verrous et les fichiers temporaires sont exclus. la fusion garde les paramètres et connexions du journal qui reçoit.
+m6a6f75726e616c2e77696e646f772e696d706f72742e76697369626c652e746578742e7468652e7a69702e696e636c756465732e796f75722e73657474696e67732e616e64 = le ZIP inclut tes paramètres et identifiants. les logs de traitement, les index et caches reconstructibles, les verrous et les fichiers temporaires sont laissés de côté. la fusion garde les paramètres et connexions du journal qui reçoit.
 
 m6a6f75726e616c2e77696e646f772e696d706f72742e76697369626c652e746578742e746869732e696d706f72742e636f756c642e6e6f742e62652e636f6e6669726d6564 = impossible de confirmer cette importation. vérifie tes importations avant de la choisir à nouveau.
 

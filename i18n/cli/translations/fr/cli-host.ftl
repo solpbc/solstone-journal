@@ -611,15 +611,15 @@ journal.cli.doctor.durability.clean.outstanding = { $quantity ->
 }
 
 journal.cli.doctor.durability.closed = { $quantity ->
-    [one] génération { $generation } clôturée par le démarrage de la génération { $successor } (unix { $time }) : { $total } admission, déjà terminées : { $exited }, arrêtées par le journal : { $retired }, jamais admises : { $never }
-    [many] génération { $generation } clôturée par le démarrage de la génération { $successor } (unix { $time }) : { $total } d’admissions, déjà terminées : { $exited }, arrêtées par le journal : { $retired }, jamais admises : { $never }
-   *[other] génération { $generation } clôturée par le démarrage de la génération { $successor } (unix { $time }) : { $total } admissions, déjà terminées : { $exited }, arrêtées par le journal : { $retired }, jamais admises : { $never }
+    [one] génération { $generation } clôturée par le démarrage de la génération { $successor } ({ $time }) : { $total } admission, déjà terminées : { $exited }, arrêtées par le journal : { $retired }, jamais admises : { $never }
+    [many] génération { $generation } clôturée par le démarrage de la génération { $successor } ({ $time }) : { $total } d’admissions, déjà terminées : { $exited }, arrêtées par le journal : { $retired }, jamais admises : { $never }
+   *[other] génération { $generation } clôturée par le démarrage de la génération { $successor } ({ $time }) : { $total } admissions, déjà terminées : { $exited }, arrêtées par le journal : { $retired }, jamais admises : { $never }
 }
 
 journal.cli.doctor.durability.closed.restarted = { $quantity ->
-    [one] génération { $generation } clôturée par le démarrage de la génération { $successor } (unix { $time }) : { $total } admission, déjà terminées : { $exited }, arrêtées par le journal : { $retired }, jamais admises : { $never } ; l’ordinateur avait redémarré depuis
-    [many] génération { $generation } clôturée par le démarrage de la génération { $successor } (unix { $time }) : { $total } d’admissions, déjà terminées : { $exited }, arrêtées par le journal : { $retired }, jamais admises : { $never } ; l’ordinateur avait redémarré depuis
-   *[other] génération { $generation } clôturée par le démarrage de la génération { $successor } (unix { $time }) : { $total } admissions, déjà terminées : { $exited }, arrêtées par le journal : { $retired }, jamais admises : { $never } ; l’ordinateur avait redémarré depuis
+    [one] génération { $generation } clôturée par le démarrage de la génération { $successor } ({ $time }) : { $total } admission, déjà terminées : { $exited }, arrêtées par le journal : { $retired }, jamais admises : { $never } ; l’ordinateur avait redémarré depuis
+    [many] génération { $generation } clôturée par le démarrage de la génération { $successor } ({ $time }) : { $total } d’admissions, déjà terminées : { $exited }, arrêtées par le journal : { $retired }, jamais admises : { $never } ; l’ordinateur avait redémarré depuis
+   *[other] génération { $generation } clôturée par le démarrage de la génération { $successor } ({ $time }) : { $total } admissions, déjà terminées : { $exited }, arrêtées par le journal : { $retired }, jamais admises : { $never } ; l’ordinateur avait redémarré depuis
 }
 
 journal.cli.doctor.durability.heading.aside = fichiers internes mis de côté ({ $count }) :
@@ -3655,3 +3655,22 @@ journal.cli.host.service.refused.unit.state = `{ $command }` n’a pas abouti :
 journal.cli.host.service.unchecked.file = `{ $command }` n’a pas pu vérifier le fichier de service à { $path } : { $cause }
 
 journal.cli.host.service.unchecked.registration = `{ $command }` n’a pas pu vérifier l’enregistrement du service : { $cause }
+
+journal.cli.doctor.backup.check.failed = { $found ->
+    [damage] sauvegarde activée ; dernière vérification ponctuelle consignée : échec le { $date } ; dommage détecté
+    [refused] sauvegarde activée ; dernière vérification ponctuelle consignée : échec le { $date } ; clé de sauvegarde refusée
+    [missing] sauvegarde activée ; dernière vérification ponctuelle consignée : échec le { $date } ; aucune sauvegarde à la destination
+   *[unrecorded] sauvegarde activée ; dernière vérification ponctuelle consignée : échec le { $date }
+}
+
+journal.cli.doctor.backup.check.failed.elsewhere = { $found ->
+    [damage] sauvegarde activée ; dernière vérification ponctuelle consignée : échec le { $date } ; dommage détecté ; configuration remplacée qui contenait peut-être la seule copie de médias déplacés pour libérer de l’espace
+    [refused] sauvegarde activée ; dernière vérification ponctuelle consignée : échec le { $date } ; clé de sauvegarde refusée ; configuration remplacée qui contenait peut-être la seule copie de médias déplacés pour libérer de l’espace
+   *[missing] sauvegarde activée ; dernière vérification ponctuelle consignée : échec le { $date } ; aucune sauvegarde à la destination ; configuration remplacée qui contenait peut-être la seule copie de médias déplacés pour libérer de l’espace
+}
+
+journal.cli.doctor.backup.see.status = exécute `{ $command_status }` pour voir l’erreur
+
+journal.cli.doctor.backup.status.taken.over = sauvegarde désactivée ; une autre copie de ton journal a pris en charge la sauvegarde chiffrée
+
+journal.cli.host.install.models.parakeet.ready.parakeet.cpp.check.failed.record = échec de la vérification { $literal_1 } : le reçu d’installation du modèle vocal est manquant, illisible ou ne correspond pas au fichier { $path }. exécute `{ $install_command }` pour le réparer.

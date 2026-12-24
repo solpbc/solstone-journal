@@ -214,7 +214,7 @@ journal.cli.backup.prune.detail.failure.restic.unavailable = 清理失败：{ $r
 
 journal.cli.backup.prune.failure.access = 清理失败：目的地拒绝了此次写入
 
-journal.cli.backup.prune.failure.auth.failed = 清理失败：目的地拒绝了凭据
+journal.cli.backup.prune.failure.auth.failed = 清理失败：备份密钥无法打开目的地。
 
 journal.cli.backup.prune.failure.binding.invalid = 清理失败：你的 journal 的备份设置已不再有效
 
@@ -470,11 +470,11 @@ journal.cli.backup.run.complete = 备份已完成（数据快照 { $snapshot }�
 
 journal.cli.backup.run.failure.access = 备份失败：目的地拒绝了此次写入
 
-journal.cli.backup.run.failure.auth.failed = 备份失败：目的地拒绝了凭据
+journal.cli.backup.run.failure.auth.failed = 备份失败：备份密钥无法打开目的地。
 
-journal.cli.backup.run.failure.binding.invalid = 备份失败：你的 journal 的备份设置已不再有效
+journal.cli.backup.run.failure.binding.invalid = 备份失败：这台电脑与加密备份的连接被拒绝。
 
-journal.cli.backup.run.failure.binding.superseded = 备份失败：较新的备份设置已替换这些设置
+journal.cli.backup.run.failure.binding.superseded = 备份失败：你的 journal 的另一个副本接管了加密备份。
 
 journal.cli.backup.run.failure.broker.error = 备份失败：{ $company } 运营的备份服务无法完成该请求
 
@@ -493,7 +493,7 @@ journal.cli.backup.run.failure.rclone.unavailable = 备份失败：{ $rclone_pro
 
 journal.cli.backup.run.failure.repo.exists = 备份失败：那里已经有备份
 
-journal.cli.backup.run.failure.repo.missing = 备份失败：目的地还没有备份
+journal.cli.backup.run.failure.repo.missing = 备份失败：找不到你的备份目的地。
 
 journal.cli.backup.run.failure.repository.unsupported = 备份失败：你的备份设置中的备份库不以 { $s3_backend } 或 { $b2_backend } 开头，无法匹配其存储类型
 
@@ -3613,3 +3613,113 @@ journal.cli.client.error.port.closed = 此端口的本地访问已关闭。使�
 journal.cli.backup.restore.begun.backup.not.found = 恢复失败：先前的恢复中途停止了，而它正在复制的备份不在你输入的存储位置。如果第一次输入了存储详细信息，输入相同的详细信息；如果没有输入，运行 `solstone journal recovery retry`。或者新建一个 journal，并在首次设置时选择恢复。
 
 journal.cli.backup.skipped.turning.off = 你的备份正在关闭并删除，因此未运行此操作。
+
+journal.cli.backup.destination.refused.setup.cut.short = 那里之前的设置中途中断，无法完成。改用存储桶里的空文件夹。没有保存任何内容。
+
+journal.cli.backup.enable.refused.auth.failed = 目的地拒绝了凭据。没有开启任何内容。
+
+journal.cli.backup.enable.refused.bucket.not.found = 这些凭据无法按该名称打开存储桶。检查备份库中的存储桶名称。没有开启任何内容。
+
+journal.cli.backup.enable.refused.locked = 那里的备份正忙。稍后重试。没有开启任何内容。
+
+journal.cli.backup.enable.refused.other = 无法打开目的地。检查备份库和凭据，然后重试。没有开启任何内容。
+
+journal.cli.backup.enable.refused.repository.key.refused = 那里已经有备份，你的恢复密钥无法打开它。选择另一个目的地。没有开启任何内容。
+
+journal.cli.backup.enable.refused.setup.cut.short = 那里之前的设置中途中断，无法完成。改用存储桶里的空文件夹。没有开启任何内容。
+
+journal.cli.backup.enable.refused.timeout = 目的地没有及时响应。检查备份库和凭据，然后重试。没有开启任何内容。
+
+journal.cli.backup.existing.enable = 备份仍处于关闭状态。要使用那份备份，运行 { $command_enable } { $use_existing_backup_flag }。
+
+journal.cli.backup.existing.lead = 你的 journal 在那里已有一份备份。如果使用它，新副本会添加到其中的现有副本里。如果另一台电脑上的 journal 副本也备份到那里，两台电脑会共享同一份备份：在任意一台上关闭并删除备份，都会把两台的备份一并删除。
+
+journal.cli.backup.existing.switch = 没有保存任何内容。要使用那份备份，带上 { $confirm_new_repository_flag } { $use_existing_backup_flag } 再运行一次。
+
+journal.cli.backup.offload.restore.reason.file.unreadable = { $quantity ->
+   *[other] { $count } 个录制文件无法从你的备份读取
+}
+
+journal.cli.backup.offload.restore.step.unreadable = 再次运行相同的恢复命令。如果仍未能全部恢复，获取帮助。在全部恢复前，让备份保持原样：不要关闭它或更改目的地。它可能留着未恢复内容的唯一副本。
+
+journal.cli.backup.paused = 备份已暂停，因此什么都没有运行。运行 `{ $resume }` 即可重新开始。
+
+journal.cli.backup.prune.busy = 正在运行备份检查或其他清理，因此本次未运行。稍后重试。
+
+journal.cli.backup.prune.damaged = 检查发现你的备份已损坏，因此清理已暂留。针对此问题获取帮助，并在此之前让备份保持原样：不要关闭它或更改目的地。
+
+journal.cli.backup.run.failure.not.turned.on.in.portal = 备份失败：加密备份未在服务门户中打开。
+
+journal.cli.backup.run.taken.over = 备份失败：你的 journal 的另一个副本接管了加密备份，因此这里已关闭。
+
+journal.cli.backup.step.check.storage = 如果你的存储或凭据已更改，在你的 journal 中选择“更改目的地”。其他情况获取帮助。
+
+journal.cli.backup.step.find.storage = 检查你的存储桶和文件夹是否还在。如果已移动，在你的 journal 中选择“更改目的地”。如果已消失，先获取帮助，再设置新的备份。
+
+journal.cli.backup.step.if.this.stays = 如果问题仍在，获取帮助。
+
+journal.cli.backup.step.link.again = 在你的 journal 中选择“设置备份”以重新连接。如果 sol pbc 不再留着你的旧副本，这会开始新的备份。如果连接再次被拒绝，获取帮助。
+
+journal.cli.backup.step.support = 获取帮助：{ $support_link }
+
+journal.cli.backup.step.try.by.hand = 运行 `{ $command_run }` 重试。如果再次出现，获取帮助。
+
+journal.cli.backup.step.turn.on.in.portal.then.try = 在那里打开它，然后在你的 journal 中选择“立即备份”。加密备份停止 30 天后，sol pbc 会删除它保存的备份。
+
+journal.cli.backup.teardown.question.command = 要关闭备份并一并删除以上全部内容，运行：{ $command }
+
+journal.cli.importer.audio.archive.complete.run = { $operation ->
+    [new] 新的音频存档运行：{ $run_id }
+    [resume] 已继续音频存档运行：{ $run_id }
+   *[unchanged] 音频存档运行，没有剩余内容需要保存：{ $run_id }
+}
+
+journal.cli.importer.audio.archive.left.out.count = { $reason }：{ $count }
+
+journal.cli.importer.audio.archive.left.out.reason = { $reason ->
+    [source_rejected] 无法使用该文件
+    [unreadable] 无法读取该文件
+    [unsupported] 已损坏，或不是本导入可用的文件类型
+    [changed] 首次读取后文件已更改
+    [bad_duration] 录音为空
+    [unsettled_time] 开始时间未知
+    [nonexistent_local_time] 开始时间被时钟调整跳过
+    [conflicting_evidence] 开始时间不一致
+    [interval_conflict] 与另一段录音重叠
+    [held_by_existing_run] 已在另一次运行中
+    [duplicate_member] 同一段录音已在本次运行中
+    [published_tile] 该时间点已有保存的内容
+   *[other] 其他原因
+}
+
+journal.cli.importer.audio.archive.members.included = 已纳入
+
+journal.cli.importer.audio.archive.members.row = { $name }（{ $bytes } 字节，{ $duration } 毫秒）：{ $state }
+
+journal.cli.transcribe.claim.lock.entry.wrong.kind = { $kind ->
+    [directory] 持久锁条目必须是普通文件，但它是目录：{ $path }
+    [symlink] 持久锁条目必须是普通文件，但它是符号链接：{ $path }
+    [fifo] 持久锁条目必须是普通文件，但它是命名管道：{ $path }
+    [socket] 持久锁条目必须是普通文件，但它是套接字：{ $path }
+    [reparse_point] 持久锁条目必须是普通文件，但它是 reparse point：{ $path }
+   *[other] 持久锁条目不是普通文件：{ $path }
+}
+
+journal.cli.transcribe.claim.lock.parent.wrong.kind = { $kind ->
+    [regular_file] 持久锁父目录必须是目录，但它是普通文件：{ $path }
+    [symlink] 持久锁父目录必须是目录，但它是符号链接：{ $path }
+    [fifo] 持久锁父目录必须是目录，但它是命名管道：{ $path }
+    [socket] 持久锁父目录必须是目录，但它是套接字：{ $path }
+    [reparse_point] 持久锁父目录必须是目录，但它是 reparse point：{ $path }
+   *[other] 持久锁父目录不是目录：{ $path }
+}
+
+journal.cli.transcribe.sound.helper.exit.code = ced 辅助程序已退出，退出码 { $code }：{ $stderr }
+
+journal.cli.transcribe.sound.helper.exit.stopped = ced 辅助程序在完成前被停止：{ $stderr }
+
+journal.cli.transcribe.sound.helper.timeout.seconds = ced 辅助程序未在 { $seconds } 秒内退出
+
+journal.cli.transcribe.sound.probe.helper.exit.code = ced 探测辅助程序已退出，退出码 { $code }：{ $stderr }
+
+journal.cli.transcribe.sound.probe.helper.exit.stopped = ced 探测辅助程序在完成前被停止：{ $stderr }

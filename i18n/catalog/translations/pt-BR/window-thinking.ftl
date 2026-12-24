@@ -3831,3 +3831,7 @@ journal.window.thinking.runs.group.running.model = { $runs_quantity ->
 journal.window.thinking.runs.status.completed = concluída
 
 journal.window.thinking.runs.status.running = em execução
+
+journal.window.speakers.who.voice.changed = a lista de vozes mudou desde que você abriu esta voz. procure-a em "vozes sem nome".
+
+journal.window.thinking.lane.switch.local.from.endpoint = o processamento vai rodar direto no computador do seu diário. seu endpoint continua salvo. você pode voltar quando quiser.

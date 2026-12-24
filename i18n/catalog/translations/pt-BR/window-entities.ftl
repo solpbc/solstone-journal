@@ -2320,9 +2320,9 @@ journal.window.entities.tooltip.last.mentioned.full.day = última menção: { $d
 journal.window.entities.tooltip.last.mentioned.short.day = última menção { $day }
 
 journal.window.entities.tooltip.mention.days = { $mentions_quantity ->
-        [one] { $mentions } menção: dias com detecção nos últimos 30 dias
-        [many] { $mentions } de menções: dias com detecção nos últimos 30 dias
-       *[other] { $mentions } menções: dias com detecção nos últimos 30 dias
+    [one] com detecção em { $mentions } dia nos últimos 30 dias
+    [many] com detecção em { $mentions } de dias nos últimos 30 dias
+   *[other] com detecção em { $mentions } dias nos últimos 30 dias
     }
 
 journal.window.entities.tooltip.this.entity.is.hidden = esta entidade está oculta
@@ -4272,3 +4272,51 @@ journal.window.time.duration.week.count = { $quantity ->
         [many] { $count } de semanas
        *[other] { $count } semanas
     }
+
+journal.window.entities.delete.erases.when = { $when ->
+    [today] será apagada hoje a menos que você a recupere.
+    [tomorrow] será apagada amanhã a menos que você a recupere.
+   *[date] será apagada em { $erase_day } a menos que você a recupere.
+    }
+
+journal.window.entities.delete.they.erase.when = { $when ->
+    [today] serão apagadas hoje a menos que você as recupere.
+    [tomorrow] serão apagadas amanhã a menos que você as recupere.
+   *[date] serão apagadas em { $erase_day } a menos que você as recupere.
+    }
+
+journal.window.entities.faces.self.chosen.alt = sua foto de perfil
+
+journal.window.entities.faces.self.confirmed.lede = você escolheu esta como sua foto de perfil.
+
+journal.window.entities.faces.self.dismissed.lede = você escolheu não ter foto de perfil. se surgirem outras fotos de perfil que possam ser você, elas podem aparecer aqui.
+
+journal.window.entities.faces.self.done.chosen = sua foto de perfil foi salva.
+
+journal.window.entities.faces.self.done.dismissed = nenhuma foto de perfil salva para você.
+
+journal.window.entities.faces.self.done.rejected = ok, essa não é você.
+
+journal.window.entities.faces.self.facet.hint = escolher sua foto de perfil
+
+journal.window.entities.faces.self.meeting.alt = uma foto de perfil de uma reunião em { $day } que pode ser você
+
+journal.window.entities.faces.self.not.them = não sou eu
+
+journal.window.entities.faces.self.photo.alt = uma foto de perfil de uma foto em { $day } que pode ser você
+
+journal.window.entities.faces.self.possible.lede = estas fotos de perfil das suas reuniões podem ser você. nenhuma é usada até você escolher uma.
+
+journal.window.entities.faces.self.possible.lede.photos = estas fotos de perfil das suas reuniões ou fotos podem ser você. nenhuma é usada até você escolher uma.
+
+journal.window.entities.faces.self.possible.lede.photos.only = estas fotos de perfil das suas fotos podem ser você. nenhuma é usada até você escolher uma.
+
+journal.window.entities.faces.self.possible.title = escolha sua foto de perfil
+
+journal.window.entities.faces.self.source.anchored = ao lado do seu nome
+
+journal.window.entities.faces.self.source.box = no seu tile de vídeo
+
+journal.window.entities.faces.self.suggested.title = é você?
+
+journal.window.network.device.sources.recent = áudio, tela e localização mostram só os envios recentes.

@@ -4775,7 +4775,7 @@ journal.setup.recovery.secret.hide = 隐藏密钥
 journal.setup.recovery.secret.show = 显示密钥
 journal.setup.recovery.stop = 停止恢复
 journal.setup.recovery.stop.unread = 无法读取停止结果。检查恢复状态。
-journal.setup.recovery.unavailable = 无法读取恢复记录。你的 journal 还没准备好使用。
+journal.setup.recovery.unavailable = 无法使用恢复记录，因此你的 journal 还没准备好。获取帮助，并在此之前让备份保持原样：它可能留着你的 journal 的唯一副本。
 journal.setup.recovery.unfinished = 恢复尚未完成。输入你的恢复密钥以继续。
 journal.setup.restore.application.key.id = 应用密钥 ID
 journal.setup.restore.back = 改为新建 journal
@@ -4944,3 +4944,33 @@ journal.window.items.screenshot.untitled = 截图
 journal.window.shared.list.next = { $items }、{ $next }
 
 journal.window.year.thread.group.seen.once = 仅出现一次
+
+journal.setup.restore.reason.configuration.unconfirmed = 你的 journal 已恢复，但无法确认备份设置。打开你的 journal，检查加密备份是否已开启。
+
+journal.window.body.workout.trash.recovers.until.when = { $when ->
+    [today] 除非你恢复，否则今天抹掉。
+    [tomorrow] 除非你恢复，否则明天抹掉。
+   *[date] 除非你恢复，否则将于 { $erase_day } 抹掉。
+    }
+
+journal.window.shared.day.grid.range.first = 范围自 { $start_day } 开始。选择最后一天。
+
+journal.window.shared.day.grid.range.last = 结束自 { $start_day } 开始的范围
+
+journal.window.shared.day.grid.range.shown = 显示 { $first_day } 至 { $last_day }
+
+journal.window.shared.diagnostic.console.context = 上下文
+
+journal.window.shared.diagnostic.console.reference = 参考码
+
+journal.window.shared.diagnostic.console.time = 时间
+
+journal.window.shared.gate.drawer.not.measured = 暂无
+
+journal.window.shared.gate.drawer.seconds = { $seconds } 秒
+
+journal.window.shared.gate.drawer.statements = 发言
+
+journal.window.shared.status.pane.visible.text.update.status.unknown = 无法确认是否有更新
+
+journal.window.shell.connection.details = 连接详细信息

@@ -3126,3 +3126,17 @@ journal.cli.top.waiting.services = (wartet auf Dienste)
 journal.cli.top.waiting.status = (wartet auf den Status)
 
 journal.cli.top.waiting.think = (wartet auf Denken)
+
+journal.cli.maintenance.backup.prune.skipped.reason = Ausdünnen der Sicherung: übersprungen { $reason_field }{ $reason }
+
+journal.cli.maintenance.backup.taken.over = Sicherung: eine andere Kopie deines Journals hat die verschlüsselte Sicherung übernommen, daher ist sie hier aus. hol dir Hilfe, bevor du die Sicherung erneut einrichtest: { $support_link }
+
+journal.cli.offload.stopped.binding.invalid = Auslagerung gestoppt: die Sicherungseinstellungen deines Journals sind nicht mehr gültig.
+
+journal.cli.offload.stopped.binding.superseded = Auslagerung gestoppt: neuere Sicherungseinstellungen haben diese ersetzt.
+
+journal.cli.offload.stopped.broker.error = Auslagerung gestoppt: der von { $company } betriebene Sicherungsdienst konnte die Anfrage nicht abschließen.
+
+journal.cli.offload.stopped.broker.unreachable = Auslagerung gestoppt: der von { $company } betriebene Sicherungsdienst war nicht erreichbar.
+
+journal.cli.offload.stopped.hosted.entitlement.inactive = Auslagerung gestoppt: { $company } führt keine Sicherung für dich aus.

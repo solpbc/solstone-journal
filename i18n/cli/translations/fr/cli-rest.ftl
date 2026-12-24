@@ -3264,3 +3264,17 @@ journal.cli.top.waiting.services = (en attente des services)
 journal.cli.top.waiting.status = (en attente de l’état)
 
 journal.cli.top.waiting.think = (en attente de la réflexion)
+
+journal.cli.maintenance.backup.prune.skipped.reason = purge de la sauvegarde : ignorée { $reason_field }{ $reason }
+
+journal.cli.maintenance.backup.taken.over = sauvegarde : une autre copie de ton journal a pris en charge la sauvegarde chiffrée, elle est donc désactivée ici. demande de l’aide avant de reconfigurer la sauvegarde : { $support_link }
+
+journal.cli.offload.stopped.binding.invalid = libération d’espace interrompue : les paramètres de sauvegarde de ton journal ne sont plus valides.
+
+journal.cli.offload.stopped.binding.superseded = libération d’espace interrompue : des paramètres de sauvegarde plus récents ont remplacé ceux-ci.
+
+journal.cli.offload.stopped.broker.error = libération d’espace interrompue : le service de sauvegarde exploité par { $company } n’a pas pu traiter la demande.
+
+journal.cli.offload.stopped.broker.unreachable = libération d’espace interrompue : impossible de joindre le service de sauvegarde exploité par { $company }.
+
+journal.cli.offload.stopped.hosted.entitlement.inactive = libération d’espace interrompue : { $company } n’exploite pas de sauvegarde pour toi.

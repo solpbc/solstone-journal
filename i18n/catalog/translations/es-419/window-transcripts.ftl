@@ -981,7 +981,7 @@ journal.window.health.schedule.names.maintenance.backup.prune.backup.cleanup = l
 
 journal.window.health.schedule.names.maintenance.backup.run.backup = copia de seguridad
 
-journal.window.health.schedule.names.maintenance.backup.verify.backup.check = revisión de la copia de seguridad
+journal.window.health.schedule.names.maintenance.backup.verify.backup.check = revisión por muestreo de la copia de seguridad
 
 journal.window.health.schedule.names.maintenance.health.mark.raw.original.media.review = revisión de contenido multimedia original
 
@@ -5772,3 +5772,193 @@ journal.window.transcripts.social.row.like.author = te gustó una publicación d
 journal.window.transcripts.social.row.repost = republicaste una publicación
 
 journal.window.transcripts.social.row.repost.author = republicaste una publicación de { $author }
+
+journal.window.health.device.capture.offline.adding = { $device } está agregando datos a tu diario.
+
+journal.window.health.device.capture.offline.last.added = { $device } agregó datos a tu diario por última vez { $age }.
+
+journal.window.health.disclosure.label.review.items.on.hold = revisar elementos apartados
+
+journal.window.health.history.left.excluded = no se cuentan las importaciones, los elementos apartados ni la última semana.
+
+journal.window.health.history.left.outputs = { $quantity ->
+    [one] falta { $count } resultado diario
+    [many] faltan { $count } de resultados diarios
+    *[other] faltan { $count } resultados diarios
+    }
+
+journal.window.health.history.left.segments = { $quantity ->
+    [one] falta { $count } segmento
+    [many] faltan { $count } de segmentos
+    *[other] faltan { $count } segmentos
+    }
+
+journal.window.health.history.summary.current = días hasta { $through_day }: { $metrics }.
+
+journal.window.health.history.summary.stale = en la última revisión, días hasta { $through_day }: { $metrics }.
+
+journal.window.health.integrity.facets.activities = { $quantity ->
+    [one] { $count } actividad
+    [many] { $count } de actividades
+    *[other] { $count } actividades
+    }
+
+journal.window.health.integrity.facets.leftover.body = { $quantity ->
+    [one] tu diario creó esta carpeta cuando no pudo archivar una actividad en una de tus facetas. puedes dejarla como está. si la mueves a la papelera también se mueve todo lo que contiene, y puedes recuperarla ahí hasta su fecha de borrado.
+    [many] tu diario creó estas carpetas cuando no pudo archivar una actividad en una de tus facetas. puedes dejarlas como están. si mueves una a la papelera también se mueve todo lo que contiene, y puedes recuperarla ahí hasta su fecha de borrado.
+   *[other] tu diario creó estas carpetas cuando no pudo archivar una actividad en una de tus facetas. puedes dejarlas como están. si mueves una a la papelera también se mueve todo lo que contiene, y puedes recuperarla ahí hasta su fecha de borrado.
+    }
+
+journal.window.health.integrity.facets.leftover.confirm.body = esto mueve la carpeta "{ $facet }" y todo lo que contiene a la papelera. tus transcripciones diarias y archivos originales quedan intactos, y puedes recuperar la carpeta hasta su fecha de borrado.
+
+journal.window.health.integrity.facets.leftover.move.all = { $quantity ->
+    [one] la actividad ({ $count })
+    [many] todas: { $count } de actividades
+    *[other] todas: { $count } actividades
+    }
+
+journal.window.health.integrity.facets.leftover.move.changed = "{ $facet }" se cambió o se silenció, así que no se movió nada. vuelve a elegir una faceta.
+
+journal.window.health.integrity.facets.leftover.move.confirm.action = mover a "{ $facet }"
+
+journal.window.health.integrity.facets.leftover.move.confirm.body = la carpeta y sus demás archivos se quedan donde están. cualquier agente con permiso para leer "{ $facet }" podrá leer lo que muevas ahí. los agentes no obtienen ningún acceso nuevo a tus transcripciones. no podrás mover estas actividades a otra faceta después.
+
+journal.window.health.integrity.facets.leftover.move.confirm.cancel = dejar como está
+
+journal.window.health.integrity.facets.leftover.move.confirm.title = { $quantity ->
+    [one] ¿mover { $count } actividad a "{ $facet }"?
+    [many] ¿mover { $count } de actividades a "{ $facet }"?
+    *[other] ¿mover { $count } actividades a "{ $facet }"?
+    }
+
+journal.window.health.integrity.facets.leftover.move.conflicts = { $quantity ->
+    [one] { $count } actividad se quedó en la carpeta, normalmente porque "{ $facet }" ya tiene una del mismo tipo y de la misma hora. puedes dejarla ahí.
+    [many] { $count } de actividades se quedaron en la carpeta, normalmente porque "{ $facet }" ya tiene actividades del mismo tipo y de las mismas horas. puedes dejarlas ahí.
+    *[other] { $count } actividades se quedaron en la carpeta, normalmente porque "{ $facet }" ya tiene actividades del mismo tipo y de las mismas horas. puedes dejarlas ahí.
+    }
+
+journal.window.health.integrity.facets.leftover.move.done = { $quantity ->
+    [one] se movió { $count } actividad a "{ $facet }". la carpeta y sus demás archivos siguen aquí.
+    [many] se movieron { $count } de actividades a "{ $facet }". la carpeta y sus demás archivos siguen aquí.
+    *[other] se movieron { $count } actividades a "{ $facet }". la carpeta y sus demás archivos siguen aquí.
+    }
+
+journal.window.health.integrity.facets.leftover.move.facet.choose = elegir una faceta
+
+journal.window.health.integrity.facets.leftover.move.facet.label = mover a
+
+journal.window.health.integrity.facets.leftover.move.facet.missing = primero elige una faceta.
+
+journal.window.health.integrity.facets.leftover.move.facet.none = ninguna de tus facetas puede recibir actividades. agrega o reactiva una en configuración.
+
+journal.window.health.integrity.facets.leftover.move.gone = esta carpeta cambió después de la última revisión. revisa de nuevo para ver qué hay ahora.
+
+journal.window.health.integrity.facets.leftover.move.hidden = { $day } · oculta
+
+journal.window.health.integrity.facets.leftover.move.load.failed = no se pudieron mostrar las actividades de esta carpeta. vuelve a intentarlo y, si sigue pasando, busca ayuda.
+
+journal.window.health.integrity.facets.leftover.move.none.chosen = primero elige al menos una actividad.
+
+journal.window.health.integrity.facets.leftover.move.none.left = no quedan actividades en esta carpeta.
+
+journal.window.health.integrity.facets.leftover.move.open = mover actividades a una faceta
+
+journal.window.health.integrity.facets.leftover.move.submit = mover actividades
+
+journal.window.health.integrity.facets.leftover.move.unfinished = no se pudo terminar de moverlas y algunas actividades podrían estar en ambos lugares. mueve de nuevo lo que falte a "{ $facet }". si sigue pasando, busca ayuda.
+
+journal.window.health.integrity.facets.leftover.move.unread = { $quantity ->
+    [one] { $count } día en esta carpeta tiene un registro dañado, así que no se pueden mover sus actividades.
+    [many] { $count } de días en esta carpeta tienen un registro dañado, así que no se pueden mover sus actividades.
+    *[other] { $count } días en esta carpeta tienen un registro dañado, así que no se pueden mover sus actividades.
+    }
+
+journal.window.health.integrity.facets.leftover.name = carpeta "{ $folder }"
+
+journal.window.health.integrity.facets.leftover.title = { $quantity ->
+    [one] tu diario tiene { $count } carpeta sobrante
+    [many] tu diario tiene { $count } de carpetas sobrantes
+    *[other] tu diario tiene { $count } carpetas sobrantes
+    }
+
+journal.window.health.search.checked.elapsed = { $quantity ->
+    [one] última revisión hace { $count } hora
+    [many] última revisión hace { $count } de horas
+    *[other] última revisión hace { $count } horas
+    }
+
+journal.window.health.search.checked.recent = última revisión hace menos de una hora
+
+journal.window.health.search.checked.removed = { $quantity ->
+    [one] { $count } entrada quitada de la búsqueda
+    [many] { $count } de entradas quitadas de la búsqueda
+    *[other] { $count } entradas quitadas de la búsqueda
+    }
+
+journal.window.health.search.checked.updated = { $quantity ->
+    [one] { $count } entrada actualizada en la búsqueda
+    [many] { $count } de entradas actualizadas en la búsqueda
+    *[other] { $count } entradas actualizadas en la búsqueda
+    }
+
+journal.window.health.work.hold.files.aside = { $quantity ->
+    [one] no se puede procesar { $count } archivo, y volver a intentarlo no ayudará.
+    [many] { $days_quantity ->
+        [one] no se pueden procesar { $count } de archivos de { $days } día, y volver a intentarlo no ayudará.
+        [many] no se pueden procesar { $count } de archivos a lo largo de { $days } de días, y volver a intentarlo no ayudará.
+       *[other] no se pueden procesar { $count } de archivos a lo largo de { $days } días, y volver a intentarlo no ayudará.
+    }
+   *[other] { $days_quantity ->
+        [one] no se pueden procesar { $count } archivos de { $days } día, y volver a intentarlo no ayudará.
+        [many] no se pueden procesar { $count } archivos a lo largo de { $days } de días, y volver a intentarlo no ayudará.
+       *[other] no se pueden procesar { $count } archivos a lo largo de { $days } días, y volver a intentarlo no ayudará.
+    }
+    }
+
+journal.window.health.work.hold.summary.aside = { $quantity ->
+    [one] { $total } elemento apartado en tu diario.
+    [many] { $total } de elementos apartados en tu diario.
+    *[other] { $total } elementos apartados en tu diario.
+    }
+
+journal.window.health.work.hold.summary.retryable = { $total_quantity ->
+    [one] { $total } elemento apartado en tu diario · puedes reintentar { $retryable }.
+    [many] { $total } de elementos apartados en tu diario · puedes reintentar { $retryable }.
+    *[other] { $total } elementos apartados en tu diario · puedes reintentar { $retryable }.
+    }
+
+journal.window.speakers.who.voice.changed = la lista de voces cambió desde que abriste esta voz. búscala en "voces sin nombre".
+
+journal.window.transcripts.browse.absent = no hay nada de esta fuente en este día
+
+journal.window.transcripts.stretch.receipt.erase.when = { $when ->
+    [today] se borra hoy a menos que lo recuperes.
+    [tomorrow] se borra mañana a menos que lo recuperes.
+   *[date] se borra el { $erase_day } a menos que lo recuperes.
+    }
+
+journal.window.transcripts.stretch.removed.erase.when = { $when ->
+    [today] se borra hoy a menos que lo recuperes.
+    [tomorrow] se borra mañana a menos que lo recuperes.
+   *[date] se borra el { $erase_day } a menos que lo recuperes.
+    }
+
+journal.window.transcripts.stretch.removed.range.and.when = { $when ->
+    [today] se movió con todo lo de { $date_range } y solo vuelve junto con todo eso. se borra hoy a menos que lo recuperes.
+    [tomorrow] se movió con todo lo de { $date_range } y solo vuelve junto con todo eso. se borra mañana a menos que lo recuperes.
+   *[date] se movió con todo lo de { $date_range } y solo vuelve junto con todo eso. se borra el { $erase_day } a menos que lo recuperes.
+    }
+
+journal.window.transcripts.terminal.empty = esta entrada de terminal no tiene texto.
+
+journal.window.transcripts.trash.receipt.segment.erase.when = { $when ->
+    [today] se borra hoy a menos que lo recuperes.
+    [tomorrow] se borra mañana a menos que lo recuperes.
+   *[date] se borra el { $erase_day } a menos que lo recuperes.
+    }
+
+journal.window.transcripts.trash.receipt.segments.erase.when = { $when ->
+    [today] se borran hoy a menos que los recuperes.
+    [tomorrow] se borran mañana a menos que los recuperes.
+   *[date] se borran el { $erase_day } a menos que los recuperes.
+    }

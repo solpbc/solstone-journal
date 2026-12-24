@@ -4592,3 +4592,51 @@ journal.window.thinking.runs.updated.days.reason = 这些天在上次每日思�
 journal.window.thinking.runs.updated.days.year = { $quantity ->
    *[other] { $year } · { $count } 天
     }
+
+journal.window.agents.activity.tally.deleted = { $quantity ->
+   *[other] { $number_start }{ $count }{ $number_end } 项原始文件已删除
+    }
+
+journal.window.agents.activity.tally.empty = { $quantity ->
+   *[other] { $number_start }{ $count }{ $number_end } 项未匹配
+    }
+
+journal.window.agents.activity.tally.error = { $quantity ->
+   *[other] { $number_start }{ $count }{ $number_end } 项未能完成
+    }
+
+journal.window.agents.activity.tally.refused = { $quantity ->
+   *[other] { $number_start }{ $count }{ $number_end } 项被拒绝
+    }
+
+journal.window.agents.activity.tally.replayed = { $quantity ->
+   *[other] { $number_start }{ $count }{ $number_end } 项已存有
+    }
+
+journal.window.agents.activity.tally.served = { $quantity ->
+   *[other] { $number_start }{ $count }{ $number_end } 项已提供
+    }
+
+journal.window.agents.activity.tally.stored = { $quantity ->
+   *[other] { $number_start }{ $count }{ $number_end } 项已保存
+    }
+
+journal.window.agents.activity.tally.uncertain = { $quantity ->
+   *[other] { $number_start }{ $count }{ $number_end } 项结果未知
+    }
+
+journal.window.agents.connection.replay.disconnected.route = { $route ->
+    [local] 你的 journal 已断开位于你 journal 所在电脑上的 { $agent_name }，因为它用来保持连接的令牌被使用了两次。使用新的配对码重新连接。
+    [lan] 你的 journal 已断开位于你网络上的 { $agent_name }，因为它用来保持连接的令牌被使用了两次。使用新的配对码重新连接。
+    [relay] 你的 journal 已断开位于 solstone.me 上的 { $agent_name }，因为它用来保持连接的令牌被使用了两次。使用新的配对码重新连接。
+    [byo] 你的 journal 已断开位于你自有域名上的 { $agent_name }，因为它用来保持连接的令牌被使用了两次。使用新的配对码重新连接。
+   *[other] 你的 journal 已断开 { $agent_name }，因为它用来保持连接的令牌被使用了两次。使用新的配对码重新连接。
+    }
+
+journal.window.agents.memory.receipt.erase.when = { $when ->
+    [today] 除非你恢复，否则今天抹掉。
+    [tomorrow] 除非你恢复，否则明天抹掉。
+   *[date] 除非你恢复，否则将于 { $erase_day } 抹掉。
+    }
+
+journal.window.thinking.lane.switch.local.from.endpoint = 处理将直接在你的 journal 所在电脑上运行。你的端点会保留，随时可以切回。

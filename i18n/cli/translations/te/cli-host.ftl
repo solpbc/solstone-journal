@@ -810,13 +810,13 @@ journal.cli.doctor.durability.clean.outstanding = { $quantity ->
 }
 
 journal.cli.doctor.durability.closed = { $quantity ->
-    [one] జనరేషన్ { $generation } ను, జనరేషన్ { $successor } అయిన స్టార్ట్ మూసివేసింది (unix { $time }): { $total } అంగీకారం, { $exited } ఇప్పటికే ఎగ్జిట్ అయింది, { $retired } జర్నల్ ఆపింది, { $never } ఎప్పుడూ అంగీకరించబడలేదు
-   *[other] జనరేషన్ { $generation } ను, జనరేషన్ { $successor } అయిన స్టార్ట్ మూసివేసింది (unix { $time }): { $total } అంగీకారాలు, { $exited } ఇప్పటికే ఎగ్జిట్ అయింది, { $retired } జర్నల్ ఆపింది, { $never } ఎప్పుడూ అంగీకరించబడలేదు
+    [one] జనరేషన్ { $generation } దశను, జనరేషన్ { $successor } అయిన స్టార్ట్ మూసివేసింది ({ $time }): { $total } అంగీకారం, ఇప్పటికే ఎగ్జిట్ అయినవి { $exited }, జర్నల్ ఆపినవి { $retired }, ఎప్పుడూ అంగీకరించనివి { $never }
+   *[other] జనరేషన్ { $generation } దశను, జనరేషన్ { $successor } అయిన స్టార్ట్ మూసివేసింది ({ $time }): { $total } అంగీకారాలు, ఇప్పటికే ఎగ్జిట్ అయినవి { $exited }, జర్నల్ ఆపినవి { $retired }, ఎప్పుడూ అంగీకరించనివి { $never }
 }
 
 journal.cli.doctor.durability.closed.restarted = { $quantity ->
-    [one] జనరేషన్ { $generation } ను, జనరేషన్ { $successor } అయిన స్టార్ట్ మూసివేసింది (unix { $time }): { $total } అంగీకారం, { $exited } ఇప్పటికే ఎగ్జిట్ అయింది, { $retired } జర్నల్ ఆపింది, { $never } ఎప్పుడూ అంగీకరించబడలేదు; అప్పటి నుండి కంప్యూటర్ రీస్టార్ట్ అయింది
-   *[other] జనరేషన్ { $generation } ను, జనరేషన్ { $successor } అయిన స్టార్ట్ మూసివేసింది (unix { $time }): { $total } అంగీకారాలు, { $exited } ఇప్పటికే ఎగ్జిట్ అయింది, { $retired } జర్నల్ ఆపింది, { $never } ఎప్పుడూ అంగీకరించబడలేదు; అప్పటి నుండి కంప్యూటర్ రీస్టార్ట్ అయింది
+    [one] జనరేషన్ { $generation } దశను, జనరేషన్ { $successor } అయిన స్టార్ట్ మూసివేసింది ({ $time }): { $total } అంగీకారం, ఇప్పటికే ఎగ్జిట్ అయినవి { $exited }, జర్నల్ ఆపినవి { $retired }, ఎప్పుడూ అంగీకరించనివి { $never }; అప్పటి నుండి కంప్యూటర్ రీస్టార్ట్ అయింది
+   *[other] జనరేషన్ { $generation } దశను, జనరేషన్ { $successor } అయిన స్టార్ట్ మూసివేసింది ({ $time }): { $total } అంగీకారాలు, ఇప్పటికే ఎగ్జిట్ అయినవి { $exited }, జర్నల్ ఆపినవి { $retired }, ఎప్పుడూ అంగీకరించనివి { $never }; అప్పటి నుండి కంప్యూటర్ రీస్టార్ట్ అయింది
 }
 
 journal.cli.doctor.durability.heading.aside = పక్కన పెట్టిన అంతర్గత ఫైల్‌లు ({ $count }):
@@ -3506,3 +3506,22 @@ journal.cli.host.service.refused.unit.state = `{ $command }` అమలు కా
 journal.cli.host.service.unchecked.file = `{ $command }` కమాండ్ { $path } వద్ద ఉన్న సర్వీస్ ఫైల్‌ను తనిఖీ చేయలేకపోయింది: { $cause }
 
 journal.cli.host.service.unchecked.registration = `{ $command }` కమాండ్ సర్వీస్ రిజిస్ట్రేషన్‌ను తనిఖీ చేయలేకపోయింది: { $cause }
+
+journal.cli.doctor.backup.check.failed = { $found ->
+    [damage] బ్యాకప్ ఆన్‌లో ఉంది; చివరి నమోదు అయిన నమూనా తనిఖీ: { $date } వద్ద విఫలమైంది; పాడైనది తేలింది
+    [refused] బ్యాకప్ ఆన్‌లో ఉంది; చివరి నమోదు అయిన నమూనా తనిఖీ: { $date } వద్ద విఫలమైంది; బ్యాకప్ కీ తిరస్కరణకు గురైంది
+    [missing] బ్యాకప్ ఆన్‌లో ఉంది; చివరి నమోదు అయిన నమూనా తనిఖీ: { $date } వద్ద విఫలమైంది; గమ్యంలో బ్యాకప్ లేదు
+   *[unrecorded] బ్యాకప్ ఆన్‌లో ఉంది; చివరి నమోదు అయిన నమూనా తనిఖీ: { $date } వద్ద విఫలమైంది
+}
+
+journal.cli.doctor.backup.check.failed.elsewhere = { $found ->
+    [damage] బ్యాకప్ ఆన్‌లో ఉంది; చివరి నమోదు అయిన నమూనా తనిఖీ: { $date } వద్ద విఫలమైంది; పాడైనది తేలింది; భర్తీ చేసిన సెటప్, బయటికి తరలించిన మీడియా ఏకైక కాపీ అక్కడ ఉండవచ్చు
+    [refused] బ్యాకప్ ఆన్‌లో ఉంది; చివరి నమోదు అయిన నమూనా తనిఖీ: { $date } వద్ద విఫలమైంది; బ్యాకప్ కీ తిరస్కరణకు గురైంది; భర్తీ చేసిన సెటప్, బయటికి తరలించిన మీడియా ఏకైక కాపీ అక్కడ ఉండవచ్చు
+   *[missing] బ్యాకప్ ఆన్‌లో ఉంది; చివరి నమోదు అయిన నమూనా తనిఖీ: { $date } వద్ద విఫలమైంది; గమ్యంలో బ్యాకప్ లేదు; భర్తీ చేసిన సెటప్, బయటికి తరలించిన మీడియా ఏకైక కాపీ అక్కడ ఉండవచ్చు
+}
+
+journal.cli.doctor.backup.see.status = లోపం కోసం `{ $command_status }` రన్ చేయండి
+
+journal.cli.doctor.backup.status.taken.over = బ్యాకప్ ఆఫ్‌లో ఉంది; మీ జర్నల్ మరో కాపీ ఎన్‌క్రిప్ట్ చేసిన బ్యాకప్‌ను చేపట్టింది
+
+journal.cli.host.install.models.parakeet.ready.parakeet.cpp.check.failed.record = { $literal_1 } తనిఖీ విఫలమైంది: మాట మోడల్ ఇన్‌స్టాలేషన్ నమోదు లేదు, చదవలేకపోయింది లేదా { $path } ఫైల్‌తో సరిపోలడం లేదు. బాగుచేయడానికి `{ $install_command }` రన్ చేయండి.

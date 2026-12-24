@@ -3778,3 +3778,47 @@ journal.window.map.place.recorded.range = { $first } a { $last }
 journal.window.map.place.recorded.range.today = { $first } a hoje
 
 journal.window.map.visible.text.a.night.counts = uma noite conta quando uma visita ou estadia em um lugar cobre pelo menos duas horas entre { $from } e { $to }.
+
+journal.window.map.month.choice.trip.dates = na viagem ({ $date })
+
+journal.window.map.month.live.zoomed.in = zoom aproximado
+
+journal.window.map.month.live.zoomed.out = zoom afastado
+
+journal.window.map.time.since.day = desde { $start }
+
+journal.window.map.time.until.day = até { $end }
+
+journal.window.transcripts.browse.absent = nada desta fonte neste dia
+
+journal.window.transcripts.stretch.receipt.erase.when = { $when ->
+    [today] será apagado hoje a menos que você o recupere.
+    [tomorrow] será apagado amanhã a menos que você o recupere.
+   *[date] será apagado em { $erase_day } a menos que você o recupere.
+    }
+
+journal.window.transcripts.stretch.removed.erase.when = { $when ->
+    [today] ele será apagado hoje a menos que você o recupere.
+    [tomorrow] ele será apagado amanhã a menos que você o recupere.
+   *[date] ele será apagado em { $erase_day } a menos que você o recupere.
+    }
+
+journal.window.transcripts.stretch.removed.range.and.when = { $when ->
+    [today] ele foi junto com tudo de { $date_range }, e só volta junto com tudo isso. ele será apagado hoje a menos que você o recupere.
+    [tomorrow] ele foi junto com tudo de { $date_range }, e só volta junto com tudo isso. ele será apagado amanhã a menos que você o recupere.
+   *[date] ele foi junto com tudo de { $date_range }, e só volta junto com tudo isso. ele será apagado em { $erase_day } a menos que você o recupere.
+    }
+
+journal.window.transcripts.terminal.empty = esta entrada de terminal não tem texto.
+
+journal.window.transcripts.trash.receipt.segment.erase.when = { $when ->
+    [today] será apagado hoje a menos que você o recupere.
+    [tomorrow] será apagado amanhã a menos que você o recupere.
+   *[date] será apagado em { $erase_day } a menos que você o recupere.
+    }
+
+journal.window.transcripts.trash.receipt.segments.erase.when = { $when ->
+    [today] serão apagados hoje a menos que você os recupere.
+    [tomorrow] serão apagados amanhã a menos que você os recupere.
+   *[date] serão apagados em { $erase_day } a menos que você os recupere.
+    }

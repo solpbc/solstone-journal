@@ -3157,3 +3157,17 @@ journal.cli.top.waiting.services = (सेवाओं की प्रतीक
 journal.cli.top.waiting.status = (स्थिति की प्रतीक्षा)
 
 journal.cli.top.waiting.think = (विश्लेषण की प्रतीक्षा)
+
+journal.cli.maintenance.backup.prune.skipped.reason = बैकअप सफ़ाई: छोड़ा गया { $reason_field }{ $reason }
+
+journal.cli.maintenance.backup.taken.over = बैकअप: आपके जर्नल की दूसरी कॉपी ने एन्क्रिप्टेड बैकअप संभाल लिया, इसलिए यह यहाँ बंद है। फिर से बैकअप सेट अप करने से पहले मदद लें: { $support_link }
+
+journal.cli.offload.stopped.binding.invalid = मीडिया दूसरी जगह ले जाना रुका: आपके जर्नल की बैकअप सेटिंग्स अब मान्य नहीं हैं।
+
+journal.cli.offload.stopped.binding.superseded = मीडिया दूसरी जगह ले जाना रुका: इनकी जगह नई बैकअप सेटिंग्स लागू हैं।
+
+journal.cli.offload.stopped.broker.error = मीडिया दूसरी जगह ले जाना रुका: { $company } की बैकअप सेवा अनुरोध पूरा नहीं कर सकी।
+
+journal.cli.offload.stopped.broker.unreachable = मीडिया दूसरी जगह ले जाना रुका: { $company } की बैकअप सेवा तक नहीं पहुँचा जा सका।
+
+journal.cli.offload.stopped.hosted.entitlement.inactive = मीडिया दूसरी जगह ले जाना रुका: { $company } आपका बैकअप नहीं चला रहा।

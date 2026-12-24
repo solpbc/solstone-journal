@@ -927,7 +927,7 @@ journal.window.health.schedule.names.maintenance.backup.prune.backup.cleanup = �
 
 journal.window.health.schedule.names.maintenance.backup.run.backup = బ్యాకప్
 
-journal.window.health.schedule.names.maintenance.backup.verify.backup.check = బ్యాకప్ పరిశీలన
+journal.window.health.schedule.names.maintenance.backup.verify.backup.check = బ్యాకప్ నమూనా తనిఖీ
 
 journal.window.health.schedule.names.maintenance.health.mark.raw.original.media.review = అసలు మీడియా సమీక్ష
 
@@ -5193,3 +5193,172 @@ journal.window.transcripts.social.row.like.author = { $author } రాసిన 
 journal.window.transcripts.social.row.repost = మీరు ఒక పోస్ట్‌ను రీపోస్ట్ చేశారు
 
 journal.window.transcripts.social.row.repost.author = { $author } రాసిన పోస్ట్‌ను మీరు రీపోస్ట్ చేశారు
+
+journal.window.health.device.capture.offline.adding = { $device } మీ జర్నల్‌కు డేటా చేర్చుతోంది.
+
+journal.window.health.device.capture.offline.last.added = { $device } { $age } మీ జర్నల్‌కు డేటా చేర్చింది.
+
+journal.window.health.disclosure.label.review.items.on.hold = పక్కన పెట్టిన అంశాలను సమీక్షించండి
+
+journal.window.health.history.left.excluded = దిగుమతులు, పక్కన పెట్టిన అంశాలు, గత వారం లెక్కించరు.
+
+journal.window.health.history.left.outputs = { $quantity ->
+        [one] { $count } రోజువారీ అవుట్‌పుట్ మిగిలి ఉంది
+       *[other] { $count } రోజువారీ అవుట్‌పుట్‌లు మిగిలి ఉన్నాయి
+    }
+
+journal.window.health.history.left.segments = { $quantity ->
+        [one] { $count } సెగ్మెంట్ మిగిలి ఉంది
+       *[other] { $count } సెగ్మెంట్‌లు మిగిలి ఉన్నాయి
+    }
+
+journal.window.health.history.summary.current = { $through_day } వరకు ఉన్న రోజులు: { $metrics }.
+
+journal.window.health.history.summary.stale = చివరిసారి తనిఖీ చేసినప్పుడు, { $through_day } వరకు ఉన్న రోజులు: { $metrics }.
+
+journal.window.health.integrity.facets.activities = { $quantity ->
+        [one] { $count } కార్యకలాపం
+       *[other] { $count } కార్యకలాపాలు
+    }
+
+journal.window.health.integrity.facets.leftover.body = { $quantity ->
+        [one] ఒక కార్యకలాపాన్ని మీ ఫాసెట్‌లలో ఏ ఒక్కదాని కిందనైనా ఉంచలేకపోయినప్పుడు మీ జర్నల్ దీన్ని చేసింది. మీరు దీన్ని అలాగే వదిలేయవచ్చు. ట్రాష్‌కు తరలిస్తే ఇందులోని అన్నీ కూడా వెళతాయి; దాని తుడిచివేత తేదీ వరకు అక్కడి నుండి రీస్టోర్ చేయవచ్చు.
+       *[other] ఒక కార్యకలాపాన్ని మీ ఫాసెట్‌లలో ఏ ఒక్కదాని కిందనైనా ఉంచలేకపోయినప్పుడు మీ జర్నల్ వీటిని చేసింది. మీరు వీటిని అలాగే వదిలేయవచ్చు. ఒకదాన్ని ట్రాష్‌కు తరలిస్తే అందులోని అన్నీ కూడా వెళతాయి; దాని తుడిచివేత తేదీ వరకు అక్కడి నుండి రీస్టోర్ చేయవచ్చు.
+    }
+
+journal.window.health.integrity.facets.leftover.confirm.body = ఇది "{ $facet }" ఫోల్డర్‌ను, అందులోని అన్నింటినీ ట్రాష్‌కు తరలిస్తుంది. మీ రోజువారీ ట్రాన్స్క్రిప్ట్‌లు, అసలు ఫైళ్లు అలాగే ఉంటాయి; తుడిచివేత తేదీ వరకు ఫోల్డర్‌ను రీస్టోర్ చేయవచ్చు.
+
+journal.window.health.integrity.facets.leftover.move.all = { $quantity ->
+        [one] మొత్తం { $count } కార్యకలాపం
+       *[other] మొత్తం { $count } కార్యకలాపాలు
+    }
+
+journal.window.health.integrity.facets.leftover.move.changed = "{ $facet }" మారింది లేదా మ్యూట్ అయి ఉంది, కాబట్టి ఏదీ తరలలేదు. మళ్ళీ ఫాసెట్‌ను ఎంచుకోండి.
+
+journal.window.health.integrity.facets.leftover.move.confirm.action = "{ $facet }" కు తరలించండి
+
+journal.window.health.integrity.facets.leftover.move.confirm.body = ఆ ఫోల్డర్, దాని ఇతర ఫైళ్లు అక్కడే ఉంటాయి. "{ $facet }" చదవడానికి అనుమతి ఉన్న ఏ ఏజెంట్ అయినా మీరు అక్కడికి తరలించే వాటిని చదవగలదు. మీ ట్రాన్స్క్రిప్ట్‌లకు ఏజెంట్‌లకు కొత్త యాక్సెస్ ఏదీ రాదు. తర్వాత ఈ కార్యకలాపాలను మరో ఫాసెట్‌కు తరలించలేరు.
+
+journal.window.health.integrity.facets.leftover.move.confirm.cancel = అలాగే ఉంచండి
+
+journal.window.health.integrity.facets.leftover.move.confirm.title = { $quantity ->
+        [one] { $count } కార్యకలాపాన్ని "{ $facet }" కు తరలించాలా?
+       *[other] { $count } కార్యకలాపాలను "{ $facet }" కు తరలించాలా?
+    }
+
+journal.window.health.integrity.facets.leftover.move.conflicts = { $quantity ->
+        [one] { $count } కార్యకలాపం ఫోల్డర్‌లోనే ఉంది; సాధారణంగా అదే సమయానికి సంబంధించి అదే రకంది "{ $facet }" లో ఇప్పటికే ఉండటమే కారణం. మీరు దాన్ని అక్కడే ఉంచవచ్చు.
+       *[other] { $count } కార్యకలాపాలు ఫోల్డర్‌లోనే ఉన్నాయి; సాధారణంగా అవే సమయాలకు సంబంధించి అదే రకంవి "{ $facet }" లో ఇప్పటికే ఉండటమే కారణం. మీరు వాటిని అక్కడే ఉంచవచ్చు.
+    }
+
+journal.window.health.integrity.facets.leftover.move.done = { $quantity ->
+        [one] { $count } కార్యకలాపం "{ $facet }" కు తరలింది. ఫోల్డర్, దాని ఇతర ఫైళ్లు ఇంకా ఇక్కడే ఉన్నాయి.
+       *[other] { $count } కార్యకలాపాలు "{ $facet }" కు తరలాయి. ఫోల్డర్, దాని ఇతర ఫైళ్లు ఇంకా ఇక్కడే ఉన్నాయి.
+    }
+
+journal.window.health.integrity.facets.leftover.move.facet.choose = ఫాసెట్ ఎంచుకోండి
+
+journal.window.health.integrity.facets.leftover.move.facet.label = ఇక్కడికి తరలించండి
+
+journal.window.health.integrity.facets.leftover.move.facet.missing = ముందు ఫాసెట్‌ను ఎంచుకోండి.
+
+journal.window.health.integrity.facets.leftover.move.facet.none = మీ ఫాసెట్‌లలో ఏవీ కార్యకలాపాలను స్వీకరించలేవు. సెట్టింగ్‌లలో ఒకదాన్ని చేర్చండి లేదా మ్యూట్ తీసివేయండి.
+
+journal.window.health.integrity.facets.leftover.move.gone = చివరి తనిఖీ తర్వాత ఈ ఫోల్డర్ మారింది. ఇప్పుడు అందులో ఏముందో చూడటానికి మళ్ళీ తనిఖీ చేయండి.
+
+journal.window.health.integrity.facets.leftover.move.hidden = { $day } · దాచి ఉంది
+
+journal.window.health.integrity.facets.leftover.move.load.failed = ఈ ఫోల్డర్‌లోని కార్యకలాపాలను జాబితా చేయలేకపోయింది. మళ్ళీ ప్రయత్నించండి; ఇదే కొనసాగితే సహాయం పొందండి.
+
+journal.window.health.integrity.facets.leftover.move.none.chosen = ముందు కనీసం ఒక కార్యకలాపాన్ని ఎంచుకోండి.
+
+journal.window.health.integrity.facets.leftover.move.none.left = ఈ ఫోల్డర్‌లో కార్యకలాపాలేవీ మిగలలేదు.
+
+journal.window.health.integrity.facets.leftover.move.open = కార్యకలాపాలను ఫాసెట్‌కు తరలించండి
+
+journal.window.health.integrity.facets.leftover.move.submit = కార్యకలాపాలను తరలించండి
+
+journal.window.health.integrity.facets.leftover.move.unfinished = తరలింపు పూర్తి కాలేదు, కొన్ని కార్యకలాపాలు రెండు చోట్లా ఉండవచ్చు. మిగిలిన వాటిని మళ్ళీ "{ $facet }" కు తరలించండి. ఇదే కొనసాగితే సహాయం పొందండి.
+
+journal.window.health.integrity.facets.leftover.move.unread = { $quantity ->
+        [one] ఈ ఫోల్డర్‌లోని { $count } రోజులో పాడైన నమోదు ఉంది, కాబట్టి దాని కార్యకలాపాలను తరలించలేము.
+       *[other] ఈ ఫోల్డర్‌లోని { $count } రోజులలో పాడైన నమోదు ఉంది, కాబట్టి వాటి కార్యకలాపాలను తరలించలేము.
+    }
+
+journal.window.health.integrity.facets.leftover.name = "{ $folder }" ఫోల్డర్
+
+journal.window.health.integrity.facets.leftover.title = { $quantity ->
+        [one] మీ జర్నల్‌లో { $count } మిగిలిపోయిన ఫోల్డర్ ఉంది
+       *[other] మీ జర్నల్‌లో { $count } మిగిలిపోయిన ఫోల్డర్‌లు ఉన్నాయి
+    }
+
+journal.window.health.search.checked.elapsed = { $quantity ->
+        [one] చివరిసారి { $count } గంట క్రితం తనిఖీ చేసింది
+       *[other] చివరిసారి { $count } గంటల క్రితం తనిఖీ చేసింది
+    }
+
+journal.window.health.search.checked.recent = చివరిసారి గంటలోపే తనిఖీ చేసింది
+
+journal.window.health.search.checked.removed = { $quantity ->
+        [one] సెర్చ్ నుండి { $count } తీసివేసింది
+       *[other] సెర్చ్ నుండి { $count } తీసివేసింది
+    }
+
+journal.window.health.search.checked.updated = { $quantity ->
+        [one] సెర్చ్‌లో { $count } అప్‌డేట్ అయింది
+       *[other] సెర్చ్‌లో { $count } అప్‌డేట్ అయ్యాయి
+    }
+
+journal.window.health.work.hold.files.aside = { $quantity ->
+        [one] { $count } ఫైల్‌ను ప్రాసెస్ చేయడం సాధ్యం కాదు, మళ్ళీ ప్రయత్నించినా ప్రయోజనం లేదు.
+       *[other] { $days_quantity ->
+            [one] { $days } రోజు నుండి { $count } ఫైళ్లను ప్రాసెస్ చేయడం సాధ్యం కాదు, మళ్ళీ ప్రయత్నించినా ప్రయోజనం లేదు.
+           *[other] { $days } రోజుల్లో { $count } ఫైళ్లను ప్రాసెస్ చేయడం సాధ్యం కాదు, మళ్ళీ ప్రయత్నించినా ప్రయోజనం లేదు.
+        }
+    }
+
+journal.window.health.work.hold.summary.aside = { $quantity ->
+        [one] మీ జర్నల్‌లో { $total } అంశాన్ని పక్కన పెట్టారు.
+       *[other] మీ జర్నల్‌లో { $total } అంశాలను పక్కన పెట్టారు.
+    }
+
+journal.window.health.work.hold.summary.retryable = { $total_quantity ->
+        [one] మీ జర్నల్‌లో { $total } అంశాన్ని పక్కన పెట్టారు · { $retryable } మళ్ళీ ప్రయత్నించవచ్చు.
+       *[other] మీ జర్నల్‌లో { $total } అంశాలను పక్కన పెట్టారు · { $retryable } మళ్ళీ ప్రయత్నించవచ్చు.
+    }
+
+journal.window.speakers.who.voice.changed = ఈ గొంతును తెరిచిన తర్వాత గొంతుల జాబితా మారింది. దీన్ని "పేరు లేని గొంతులు" కింద సరిచూడండి.
+
+journal.window.transcripts.browse.absent = ఈ రోజు ఈ మూలం నుండి ఏదీ లేదు
+
+journal.window.transcripts.stretch.receipt.erase.when = { $when ->
+        [today] మీరు దీన్ని రీస్టోర్ చేయకపోతే ఈ రోజు తుడిచివేస్తారు.
+        [tomorrow] మీరు దీన్ని రీస్టోర్ చేయకపోతే రేపు తుడిచివేస్తారు.
+       *[date] మీరు దీన్ని రీస్టోర్ చేయకపోతే { $erase_day } నాడు తుడిచివేస్తారు.
+    }
+
+journal.window.transcripts.stretch.removed.erase.when = { $when ->
+        [today] మీరు దీన్ని రీస్టోర్ చేయకపోతే ఈ రోజు తుడిచివేస్తారు.
+        [tomorrow] మీరు దీన్ని రీస్టోర్ చేయకపోతే రేపు తుడిచివేస్తారు.
+       *[date] మీరు దీన్ని రీస్టోర్ చేయకపోతే { $erase_day } నాడు తుడిచివేస్తారు.
+    }
+
+journal.window.transcripts.stretch.removed.range.and.when = { $when ->
+        [today] ఇది { $date_range } లోని అన్నింటితో కలిపి వెళ్ళింది, వాటన్నింటితో కలిపి మాత్రమే తిరిగి వస్తుంది. మీరు దీన్ని రీస్టోర్ చేయకపోతే ఈ రోజు తుడిచివేస్తారు.
+        [tomorrow] ఇది { $date_range } లోని అన్నింటితో కలిపి వెళ్ళింది, వాటన్నింటితో కలిపి మాత్రమే తిరిగి వస్తుంది. మీరు దీన్ని రీస్టోర్ చేయకపోతే రేపు తుడిచివేస్తారు.
+       *[date] ఇది { $date_range } లోని అన్నింటితో కలిపి వెళ్ళింది, వాటన్నింటితో కలిపి మాత్రమే తిరిగి వస్తుంది. మీరు దీన్ని రీస్టోర్ చేయకపోతే { $erase_day } నాడు తుడిచివేస్తారు.
+    }
+
+journal.window.transcripts.terminal.empty = ఈ టర్మినల్ ఎంట్రీలో వచనం ఏదీ లేదు.
+
+journal.window.transcripts.trash.receipt.segment.erase.when = { $when ->
+        [today] మీరు దీన్ని రీస్టోర్ చేయకపోతే ఈ రోజు తుడిచివేస్తారు.
+        [tomorrow] మీరు దీన్ని రీస్టోర్ చేయకపోతే రేపు తుడిచివేస్తారు.
+       *[date] మీరు దీన్ని రీస్టోర్ చేయకపోతే { $erase_day } నాడు తుడిచివేస్తారు.
+    }
+
+journal.window.transcripts.trash.receipt.segments.erase.when = { $when ->
+        [today] మీరు వీటిని రీస్టోర్ చేయకపోతే ఈ రోజు తుడిచివేస్తారు.
+        [tomorrow] మీరు వీటిని రీస్టోర్ చేయకపోతే రేపు తుడిచివేస్తారు.
+       *[date] మీరు వీటిని రీస్టోర్ చేయకపోతే { $erase_day } నాడు తుడిచివేస్తారు.
+    }

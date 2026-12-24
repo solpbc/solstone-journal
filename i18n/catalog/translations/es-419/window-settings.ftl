@@ -8695,3 +8695,109 @@ journal.window.settings.vision.category.ignored = este tipo de pantalla se ignor
 journal.window.settings.vision.category.instruction = instrucción para { $label }
 
 journal.window.settings.vision.category.level = importancia de { $label }
+
+journal.window.network.device.sources.recent = audio, pantalla y ubicación muestran solo las subidas recientes.
+
+journal.window.settings.facet.receipt.erase.when = { $when ->
+    [today] se borra hoy a menos que la recuperes.
+    [tomorrow] se borra mañana a menos que la recuperes.
+   *[date] se borra el { $erase_day } a menos que la recuperes.
+    }
+
+journal.window.settings.garmin.runs.receipt.moved.erases.when = { $when ->
+    [today] se movió esa sincronización de { $garmin } a la papelera. se borra hoy a menos que la recuperes.
+    [tomorrow] se movió esa sincronización de { $garmin } a la papelera. se borra mañana a menos que la recuperes.
+   *[date] se movió esa sincronización de { $garmin } a la papelera. se borra el { $erase_day } a menos que la recuperes.
+    }
+
+journal.window.settings.removal.history.event.trashed.by.update = movido a la papelera por una actualización
+
+journal.window.settings.removal.history.group.merged.zip.count = { $quantity ->
+    [one] { $count } ZIP de una fusión del diario
+    [many] { $count } de ZIP de fusiones del diario
+    *[other] { $count } ZIP de fusiones del diario
+    }
+
+journal.window.settings.removal.kind.merged.zip = ZIP de una fusión del diario
+
+journal.window.settings.trash.erase.when = { $when ->
+    [today] se borra hoy
+    [tomorrow] se borra mañana
+   *[date] se borra el { $erase_day }
+    }
+
+journal.window.settings.trash.kind.label.merged.zip = ZIP de una fusión del diario
+
+journal.window.sources.bluesky.confirm.action.item.count = { $quantity ->
+    [one] agregar cuenta y traer { $count } elemento
+    [many] agregar cuenta y traer { $count } de elementos
+    *[other] agregar cuenta y traer { $count } elementos
+    }
+
+journal.window.sources.bluesky.confirm.est.segment.count = { $quantity ->
+    [one] { $count } segmento
+    [many] { $count } de segmentos
+    *[other] { $count } segmentos
+    }
+
+journal.window.sources.bluesky.confirm.est.thought.count = { $quantity ->
+    [one] { $count } razonamiento
+    [many] { $count } de razonamientos
+    *[other] { $count } razonamientos
+    }
+
+journal.window.sources.bluesky.fact.removed.count = { $quantity ->
+    [one] { $count } elemento (no volverá en una sincronización posterior)
+    [many] { $count } de elementos (no volverán en una sincronización posterior)
+    *[other] { $count } elementos (no volverán en una sincronización posterior)
+    }
+
+journal.window.sources.bluesky.prog.of.count = { $quantity ->
+    [one] trayendo { $fetched } de { $target } elemento
+    [many] trayendo { $fetched } de { $target } de elementos
+    *[other] trayendo { $fetched } de { $target } elementos
+    }
+
+journal.window.sources.bluesky.row.steady.account = { $quantity ->
+    [one] { $account } · { $count } elemento en tu diario · última revisión: { $when }
+    [many] { $account } · { $count } de elementos en tu diario · última revisión: { $when }
+    *[other] { $account } · { $count } elementos en tu diario · última revisión: { $when }
+    }
+
+journal.window.sources.bluesky.row.steady.accounts = { $quantity ->
+    [one] { $accounts } cuentas · { $count } elemento en tu diario · última revisión: { $when }
+    [many] { $accounts } cuentas · { $count } de elementos en tu diario · última revisión: { $when }
+    *[other] { $accounts } cuentas · { $count } elementos en tu diario · última revisión: { $when }
+    }
+
+journal.window.sources.bluesky.row.syncing.count = { $quantity ->
+    [one] { $account }: trayendo { $count } elemento hasta ahora.
+    [many] { $account }: trayendo { $count } de elementos hasta ahora.
+    *[other] { $account }: trayendo { $count } elementos hasta ahora.
+    }
+
+journal.window.sources.bluesky.row.syncing.of.count = { $quantity ->
+    [one] { $account }: trayendo { $done } de { $total } elemento.
+    [many] { $account }: trayendo { $done } de { $total } de elementos.
+    *[other] { $account }: trayendo { $done } de { $total } elementos.
+    }
+
+journal.window.sources.bluesky.state.media.missing.count = { $quantity ->
+    [one] no se pudo obtener { $count } adjunto multimedia del servidor de la cuenta. su publicación sigue en tu diario.
+    [many] no se pudieron obtener { $count } de adjuntos multimedia del servidor de la cuenta. sus publicaciones siguen en tu diario.
+    *[other] no se pudieron obtener { $count } adjuntos multimedia del servidor de la cuenta. sus publicaciones siguen en tu diario.
+    }
+
+journal.window.sources.bluesky.state.media.pending.count = { $quantity ->
+    [one] { $count } adjunto multimedia todavía está llegando o procesándose.
+    [many] { $count } de adjuntos multimedia todavía están llegando o procesándose.
+    *[other] { $count } adjuntos multimedia todavía están llegando o procesándose.
+    }
+
+journal.window.sources.bluesky.state.unreadable.count = { $quantity ->
+    [one] no se pudo leer { $count } registro y se omitió.
+    [many] no se pudieron leer { $count } de registros y se omitieron.
+    *[other] no se pudieron leer { $count } registros y se omitieron.
+    }
+
+journal.window.sources.email.connect.guide.step1.sentence = { $link_start }abre las contraseñas de aplicación de Google{ $link_end } e inicia sesión en tu cuenta de Google.

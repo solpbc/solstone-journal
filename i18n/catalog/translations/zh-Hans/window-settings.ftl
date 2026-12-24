@@ -7615,3 +7615,83 @@ journal.window.settings.vision.category.ignored = 已忽略这种屏幕，因此
 journal.window.settings.vision.category.instruction = { $label } 的说明
 
 journal.window.settings.vision.category.level = { $label } 的重要程度
+
+journal.window.network.device.sources.recent = 音频、屏幕和位置只显示最近的上传。
+
+journal.window.settings.facet.receipt.erase.when = { $when ->
+    [today] 除非你恢复，否则今天抹掉。
+    [tomorrow] 除非你恢复，否则明天抹掉。
+   *[date] 除非你恢复，否则将于 { $erase_day } 抹掉。
+    }
+
+journal.window.settings.garmin.runs.receipt.moved.erases.when = { $when ->
+    [today] 已将该次 { $garmin } 同步运行移到回收站。除非你恢复，否则今天抹掉。
+    [tomorrow] 已将该次 { $garmin } 同步运行移到回收站。除非你恢复，否则明天抹掉。
+   *[date] 已将该次 { $garmin } 同步运行移到回收站。除非你恢复，否则将于 { $erase_day } 抹掉。
+    }
+
+journal.window.settings.removal.history.event.trashed.by.update = 由更新移到回收站
+
+journal.window.settings.removal.history.group.merged.zip.count = { $quantity ->
+   *[other] { $count } 个来自 journal 合并的 ZIP 文件
+    }
+
+journal.window.settings.removal.kind.merged.zip = 来自 journal 合并的 ZIP 文件
+
+journal.window.settings.trash.erase.when = { $when ->
+    [today] 今天抹掉
+    [tomorrow] 明天抹掉
+   *[date] { $erase_day } 抹掉
+    }
+
+journal.window.settings.trash.kind.label.merged.zip = 来自 journal 合并的 ZIP 文件
+
+journal.window.sources.bluesky.confirm.action.item.count = { $quantity ->
+   *[other] 添加账户并迁入 { $count } 项内容
+    }
+
+journal.window.sources.bluesky.confirm.est.segment.count = { $quantity ->
+   *[other] { $count } 段
+    }
+
+journal.window.sources.bluesky.confirm.est.thought.count = { $quantity ->
+   *[other] { $count } 次思考
+    }
+
+journal.window.sources.bluesky.fact.removed.count = { $quantity ->
+   *[other] { $count } 项（后续同步不会再回来）
+    }
+
+journal.window.sources.bluesky.prog.of.count = { $quantity ->
+   *[other] 正在迁入 { $fetched } / { $target } 项
+    }
+
+journal.window.sources.bluesky.row.steady.account = { $quantity ->
+   *[other] { $account } · journal 中有 { $count } 项 · 上次检查：{ $when }
+    }
+
+journal.window.sources.bluesky.row.steady.accounts = { $quantity ->
+   *[other] { $accounts } 个账户 · journal 中有 { $count } 项 · 上次检查：{ $when }
+    }
+
+journal.window.sources.bluesky.row.syncing.count = { $quantity ->
+   *[other] { $account }：目前已迁入 { $count } 项。
+    }
+
+journal.window.sources.bluesky.row.syncing.of.count = { $quantity ->
+   *[other] { $account }：正在迁入 { $done } / { $total } 项。
+    }
+
+journal.window.sources.bluesky.state.media.missing.count = { $quantity ->
+   *[other] 有 { $count } 个媒体附件无法从托管账户的服务器获取。对应帖子仍留在你的 journal 里。
+    }
+
+journal.window.sources.bluesky.state.media.pending.count = { $quantity ->
+   *[other] 有 { $count } 个媒体附件仍在送达或处理中。
+    }
+
+journal.window.sources.bluesky.state.unreadable.count = { $quantity ->
+   *[other] 有 { $count } 条记录无法读取，已跳过。
+    }
+
+journal.window.sources.email.connect.guide.step1.sentence = { $link_start }打开 Google 应用专用密码页面{ $link_end }，登录你的 Google 账户。

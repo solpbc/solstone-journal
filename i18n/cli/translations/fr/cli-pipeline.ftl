@@ -214,7 +214,7 @@ journal.cli.backup.prune.detail.failure.restic.unavailable = Échec de la purge�
 
 journal.cli.backup.prune.failure.access = Échec de la purge : la destination a refusé l’autorisation d’écriture.
 
-journal.cli.backup.prune.failure.auth.failed = Échec de la purge : la destination a refusé les identifiants.
+journal.cli.backup.prune.failure.auth.failed = Échec de la purge : la clé de sauvegarde n’a pas pu ouvrir la destination.
 
 journal.cli.backup.prune.failure.binding.invalid = Échec de la purge : les paramètres de sauvegarde de ton journal ne sont plus valides.
 
@@ -470,11 +470,11 @@ journal.cli.backup.run.complete = Sauvegarde terminée (instantané { $snapshot 
 
 journal.cli.backup.run.failure.access = Échec de la sauvegarde : la destination a refusé l’autorisation d’écriture.
 
-journal.cli.backup.run.failure.auth.failed = Échec de la sauvegarde : la destination a refusé les identifiants.
+journal.cli.backup.run.failure.auth.failed = Échec de la sauvegarde : la clé de sauvegarde n’a pas pu ouvrir la destination.
 
-journal.cli.backup.run.failure.binding.invalid = Échec de la sauvegarde : les paramètres de sauvegarde de ton journal ne sont plus valides.
+journal.cli.backup.run.failure.binding.invalid = Échec de la sauvegarde : le lien de cet ordinateur vers la sauvegarde chiffrée a été refusé.
 
-journal.cli.backup.run.failure.binding.superseded = Échec de la sauvegarde : des paramètres de sauvegarde plus récents ont remplacé ceux-ci.
+journal.cli.backup.run.failure.binding.superseded = Échec de la sauvegarde : une autre copie de ton journal a pris en charge la sauvegarde chiffrée.
 
 journal.cli.backup.run.failure.broker.error = Échec de la sauvegarde : le service de sauvegarde exploité par { $company } n’a pas pu traiter la demande.
 
@@ -493,7 +493,7 @@ journal.cli.backup.run.failure.rclone.unavailable = Échec de la sauvegarde : l
 
 journal.cli.backup.run.failure.repo.exists = Échec de la sauvegarde : il y a déjà une sauvegarde à cette destination.
 
-journal.cli.backup.run.failure.repo.missing = Échec de la sauvegarde : il n’y a pas encore de sauvegarde à cette destination.
+journal.cli.backup.run.failure.repo.missing = Échec de la sauvegarde : ta destination de sauvegarde est introuvable.
 
 journal.cli.backup.run.failure.repository.unsupported = Échec de la sauvegarde : le dépôt dans tes paramètres de sauvegarde ne commence ni par { $s3_backend } ni par { $b2_backend } comme l’exige son type de stockage.
 
@@ -3794,3 +3794,115 @@ journal.cli.client.error.port.closed = l’accès local par ce port est fermé. 
 journal.cli.backup.restore.begun.backup.not.found = échec de la restauration : une restauration précédente s’est arrêtée en cours de route, et la sauvegarde qu’elle copiait ne se trouve pas dans le stockage que tu as saisi. si tu as saisi des détails de stockage la première fois, saisis les mêmes. sinon, exécute `solstone journal recovery retry`. ou crée un nouveau journal et choisis la restauration pendant la configuration.
 
 journal.cli.backup.skipped.turning.off = ta sauvegarde est en cours de désactivation et de suppression, cette opération n’a donc pas été exécutée.
+
+journal.cli.backup.destination.refused.setup.cut.short = une configuration précédente y a été interrompue et ne peut pas être terminée. utilise un dossier vide dans ton compartiment. rien n’a été enregistré.
+
+journal.cli.backup.enable.refused.auth.failed = la destination a refusé les identifiants. rien n’a été activé.
+
+journal.cli.backup.enable.refused.bucket.not.found = ces identifiants ne permettent pas d’ouvrir un compartiment de ce nom. vérifie son nom dans le dépôt. rien n’a été activé.
+
+journal.cli.backup.enable.refused.locked = la sauvegarde à cette destination est occupée. réessaie dans un instant. rien n’a été activé.
+
+journal.cli.backup.enable.refused.other = impossible d’ouvrir la destination. vérifie le dépôt et les identifiants, puis réessaie. rien n’a été activé.
+
+journal.cli.backup.enable.refused.repository.key.refused = il y a déjà une sauvegarde à cet endroit que ta clé de récupération ne peut pas ouvrir. choisis une autre destination. rien n’a été activé.
+
+journal.cli.backup.enable.refused.setup.cut.short = une configuration précédente y a été interrompue et ne peut pas être terminée. utilise un dossier vide dans ton compartiment. rien n’a été activé.
+
+journal.cli.backup.enable.refused.timeout = la destination n’a pas répondu à temps. vérifie le dépôt et les identifiants, puis réessaie. rien n’a été activé.
+
+journal.cli.backup.existing.enable = la sauvegarde est toujours désactivée. pour utiliser cette sauvegarde, exécute { $command_enable } { $use_existing_backup_flag }.
+
+journal.cli.backup.existing.lead = ton journal a déjà une sauvegarde à cet endroit. si tu l’utilises, les nouvelles copies s’ajoutent à celles qui s’y trouvent. si un autre ordinateur y sauvegarde aussi ton journal, les deux partagent une seule sauvegarde : la désactiver et la supprimer sur l’un la supprime pour les deux.
+
+journal.cli.backup.existing.switch = rien n’a été enregistré. pour utiliser cette sauvegarde, relance la commande avec { $confirm_new_repository_flag } { $use_existing_backup_flag }.
+
+journal.cli.backup.offload.restore.reason.file.unreadable = { $quantity ->
+    [one] { $count } fichier n’a pas pu être lu depuis ta sauvegarde
+    [many] { $count } de fichiers n’ont pas pu être lus depuis ta sauvegarde
+   *[other] { $count } fichiers n’ont pas pu être lus depuis ta sauvegarde
+}
+
+journal.cli.backup.offload.restore.step.unreadable = relance la même restauration. si tout ne revient pas, demande de l’aide. tant que tout n’est pas revenu, laisse ta sauvegarde telle quelle : ne la désactive pas et ne change pas sa destination. elle contient peut-être la seule copie de ce qui n’est pas revenu.
+
+journal.cli.backup.paused = la sauvegarde est en pause, rien n’a donc été exécuté. exécute `{ $resume }` pour la relancer.
+
+journal.cli.backup.prune.busy = une vérification ou un autre nettoyage de la sauvegarde est en cours, cette opération n’a donc pas été exécutée. réessaie plus tard.
+
+journal.cli.backup.prune.damaged = une vérification a détecté un dommage dans ta sauvegarde, le nettoyage est donc suspendu. demande de l’aide pour celle-ci et laisse la sauvegarde telle quelle d’ici là : ne la désactive pas et ne change pas sa destination.
+
+journal.cli.backup.run.failure.not.turned.on.in.portal = Échec de la sauvegarde : la sauvegarde chiffrée n’est pas activée dans le portail des services.
+
+journal.cli.backup.run.taken.over = Échec de la sauvegarde : une autre copie de ton journal a pris en charge la sauvegarde chiffrée, elle est donc désactivée ici.
+
+journal.cli.backup.step.check.storage = si ton stockage ou ses identifiants ont changé, choisis "changer de destination" dans ton journal. pour tout autre cas, demande de l’aide.
+
+journal.cli.backup.step.find.storage = vérifie que ton compartiment et ton dossier existent toujours. s’ils ont été déplacés, choisis "changer de destination" dans ton journal. s’ils ont disparu, demande de l’aide avant de configurer une nouvelle sauvegarde.
+
+journal.cli.backup.step.if.this.stays = si cela persiste, demande de l’aide.
+
+journal.cli.backup.step.link.again = dans ton journal, choisis "configurer la sauvegarde" pour la lier à nouveau. si sol pbc ne détient plus ton ancienne copie, cela en démarre une nouvelle. si la liaison est encore refusée, demande de l’aide.
+
+journal.cli.backup.step.support = obtenir de l’aide : { $support_link }
+
+journal.cli.backup.step.try.by.hand = exécute `{ $command_run }` pour réessayer. si cela se reproduit, demande de l’aide.
+
+journal.cli.backup.step.turn.on.in.portal.then.try = active-la là-bas, puis choisis "sauvegarder maintenant" dans ton journal. 30 jours après l’arrêt de la sauvegarde chiffrée, sol pbc supprime la sauvegarde qu’il détient.
+
+journal.cli.backup.teardown.question.command = pour désactiver ta sauvegarde et supprimer tout ceci également, exécute : { $command }
+
+journal.cli.importer.audio.archive.complete.run = { $operation ->
+    [new] nouvelle exécution d’archive audio : { $run_id }
+    [resume] exécution d’archive audio reprise : { $run_id }
+   *[unchanged] exécution d’archive audio, rien de plus à enregistrer : { $run_id }
+}
+
+journal.cli.importer.audio.archive.left.out.count = { $reason } : { $count }
+
+journal.cli.importer.audio.archive.left.out.reason = { $reason ->
+    [source_rejected] fichier inutilisable
+    [unreadable] fichier illisible
+    [unsupported] endommagé ou format non pris en charge par cette importation
+    [changed] fichier modifié après sa première lecture
+    [bad_duration] enregistrement vide
+    [unsettled_time] heure de début inconnue
+    [nonexistent_local_time] heure de début sautée par un changement d’heure
+    [conflicting_evidence] heures de début contradictoires
+    [interval_conflict] chevauche un autre enregistrement
+    [held_by_existing_run] déjà dans une autre exécution
+    [duplicate_member] même enregistrement déjà dans cette exécution
+    [published_tile] un élément est déjà enregistré pour ce moment
+   *[other] autre raison
+}
+
+journal.cli.importer.audio.archive.members.included = inclus
+
+journal.cli.importer.audio.archive.members.row = { $name } ({ $bytes } octets, { $duration } ms) : { $state }
+
+journal.cli.transcribe.claim.lock.entry.wrong.kind = { $kind ->
+    [directory] l’entrée de verrou persistant doit être un fichier ordinaire, mais c’est un répertoire : { $path }
+    [symlink] l’entrée de verrou persistant doit être un fichier ordinaire, mais c’est un lien symbolique : { $path }
+    [fifo] l’entrée de verrou persistant doit être un fichier ordinaire, mais c’est un tube nommé : { $path }
+    [socket] l’entrée de verrou persistant doit être un fichier ordinaire, mais c’est un socket : { $path }
+    [reparse_point] l’entrée de verrou persistant doit être un fichier ordinaire, mais c’est un point d’analyse : { $path }
+   *[other] l’entrée de verrou persistant n’est pas un fichier ordinaire : { $path }
+}
+
+journal.cli.transcribe.claim.lock.parent.wrong.kind = { $kind ->
+    [regular_file] le parent du verrou persistant doit être un répertoire, mais c’est un fichier ordinaire : { $path }
+    [symlink] le parent du verrou persistant doit être un répertoire, mais c’est un lien symbolique : { $path }
+    [fifo] le parent du verrou persistant doit être un répertoire, mais c’est un tube nommé : { $path }
+    [socket] le parent du verrou persistant doit être un répertoire, mais c’est un socket : { $path }
+    [reparse_point] le parent du verrou persistant doit être un répertoire, mais c’est un point d’analyse : { $path }
+   *[other] le parent du verrou persistant n’est pas un répertoire : { $path }
+}
+
+journal.cli.transcribe.sound.helper.exit.code = le programme auxiliaire ced s’est arrêté avec le code { $code } : { $stderr }
+
+journal.cli.transcribe.sound.helper.exit.stopped = le programme auxiliaire ced a été arrêté avant de terminer : { $stderr }
+
+journal.cli.transcribe.sound.helper.timeout.seconds = le programme auxiliaire ced ne s’est pas arrêté dans le délai de { $seconds } secondes
+
+journal.cli.transcribe.sound.probe.helper.exit.code = le programme auxiliaire de sonde ced s’est arrêté avec le code { $code } : { $stderr }
+
+journal.cli.transcribe.sound.probe.helper.exit.stopped = le programme auxiliaire de sonde ced a été arrêté avant de terminer : { $stderr }

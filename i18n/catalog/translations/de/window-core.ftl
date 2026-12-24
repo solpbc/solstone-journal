@@ -4903,7 +4903,7 @@ journal.setup.recovery.secret.hide = Geheimschlüssel verbergen
 journal.setup.recovery.secret.show = Geheimschlüssel anzeigen
 journal.setup.recovery.stop = Wiederherstellung stoppen
 journal.setup.recovery.stop.unread = das Stoppergebnis war nicht lesbar. prüfe den Wiederherstellungsstatus.
-journal.setup.recovery.unavailable = der Wiederherstellungsdatensatz ist nicht lesbar. dein Journal ist nicht einsatzbereit.
+journal.setup.recovery.unavailable = der Wiederherstellungsdatensatz ist nicht nutzbar, daher ist dein Journal nicht bereit. hol dir Hilfe und lass deine Sicherung bis dahin unverändert: sie enthält möglicherweise die einzige Kopie deines Journals.
 journal.setup.recovery.unfinished = die Wiederherstellung ist noch nicht fertig. gib zum Fortfahren deinen Wiederherstellungsschlüssel ein.
 journal.setup.restore.application.key.id = Anwendungsschlüssel-ID
 journal.setup.restore.back = stattdessen neues Journal starten
@@ -5083,3 +5083,33 @@ journal.window.items.screenshot.untitled = Bildschirmfoto
 journal.window.shared.list.next = { $items }, { $next }
 
 journal.window.year.thread.group.seen.once = einmal gesehen
+
+journal.setup.restore.reason.configuration.unconfirmed = dein Journal wurde wiederhergestellt, aber seine Sicherungseinstellungen konnten nicht bestätigt werden. öffne dein Journal und prüfe, ob die verschlüsselte Sicherung an ist.
+
+journal.window.body.workout.trash.recovers.until.when = { $when ->
+    [today] wird heute endgültig gelöscht, wenn du es nicht wiederherstellst.
+    [tomorrow] wird morgen endgültig gelöscht, wenn du es nicht wiederherstellst.
+   *[date] wird am { $erase_day } endgültig gelöscht, wenn du es nicht wiederherstellst.
+    }
+
+journal.window.shared.day.grid.range.first = Zeitraum beginnt am { $start_day }. wähle den letzten Tag.
+
+journal.window.shared.day.grid.range.last = beendet den Zeitraum ab { $start_day }
+
+journal.window.shared.day.grid.range.shown = zeigt { $first_day } bis { $last_day }
+
+journal.window.shared.diagnostic.console.context = Kontext
+
+journal.window.shared.diagnostic.console.reference = Referenz
+
+journal.window.shared.diagnostic.console.time = Zeit
+
+journal.window.shared.gate.drawer.not.measured = k. A.
+
+journal.window.shared.gate.drawer.seconds = { $seconds } s
+
+journal.window.shared.gate.drawer.statements = Äußerungen
+
+journal.window.shared.status.pane.visible.text.update.status.unknown = unklar, ob es eine Aktualisierung gibt
+
+journal.window.shell.connection.details = Verbindungsdetails

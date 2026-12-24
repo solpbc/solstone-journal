@@ -214,7 +214,7 @@ journal.cli.backup.prune.detail.failure.restic.unavailable = Ausdünnen ist nich
 
 journal.cli.backup.prune.failure.access = Ausdünnen ist nicht gelungen: das Ziel hat die Berechtigung für diesen Schreibvorgang verweigert.
 
-journal.cli.backup.prune.failure.auth.failed = Ausdünnen ist nicht gelungen: das Ziel hat die Zugangsdaten abgelehnt.
+journal.cli.backup.prune.failure.auth.failed = Ausdünnen fehlgeschlagen: der Sicherungsschlüssel konnte das Ziel nicht öffnen.
 
 journal.cli.backup.prune.failure.binding.invalid = Ausdünnen ist nicht gelungen: die Sicherungseinstellungen deines Journals sind nicht mehr gültig.
 
@@ -470,11 +470,11 @@ journal.cli.backup.run.complete = Sicherung abgeschlossen (Abbild { $snapshot })
 
 journal.cli.backup.run.failure.access = Sicherung ist nicht gelungen: das Ziel hat die Berechtigung für diesen Schreibvorgang verweigert.
 
-journal.cli.backup.run.failure.auth.failed = Sicherung ist nicht gelungen: das Ziel hat die Zugangsdaten abgelehnt.
+journal.cli.backup.run.failure.auth.failed = Sicherung fehlgeschlagen: der Sicherungsschlüssel konnte das Ziel nicht öffnen.
 
-journal.cli.backup.run.failure.binding.invalid = Sicherung ist nicht gelungen: die Sicherungseinstellungen deines Journals sind nicht mehr gültig.
+journal.cli.backup.run.failure.binding.invalid = Sicherung fehlgeschlagen: die Verknüpfung dieses Computers mit der verschlüsselten Sicherung wurde abgelehnt.
 
-journal.cli.backup.run.failure.binding.superseded = Sicherung ist nicht gelungen: neuere Sicherungseinstellungen haben diese ersetzt.
+journal.cli.backup.run.failure.binding.superseded = Sicherung fehlgeschlagen: eine andere Kopie deines Journals hat die verschlüsselte Sicherung übernommen.
 
 journal.cli.backup.run.failure.broker.error = Sicherung ist nicht gelungen: der Sicherungsdienst, den { $company } betreibt, konnte die Anfrage nicht abschließen.
 
@@ -493,7 +493,7 @@ journal.cli.backup.run.failure.rclone.unavailable = Sicherung ist nicht gelungen
 
 journal.cli.backup.run.failure.repo.exists = Sicherung ist nicht gelungen: es gibt dort bereits eine Sicherung.
 
-journal.cli.backup.run.failure.repo.missing = Sicherung ist nicht gelungen: es gibt am Ziel noch keine Sicherung.
+journal.cli.backup.run.failure.repo.missing = Sicherung fehlgeschlagen: dein Sicherungsziel konnte nicht gefunden werden.
 
 journal.cli.backup.run.failure.repository.unsupported = Sicherung fehlgeschlagen: das Repository in deinen Sicherungseinstellungen beginnt nicht mit dem passenden Speichertyp-Präfix ({ $s3_backend } oder { $b2_backend }).
 
@@ -3699,3 +3699,114 @@ journal.cli.client.error.port.closed = der lokale Zugriff über diesen Port ist 
 journal.cli.backup.restore.begun.backup.not.found = Wiederherstellung fehlgeschlagen: eine frühere Wiederherstellung hat unterwegs gestoppt, und die Sicherung, die sie kopiert hat, ist nicht an dem eingegebenen Speicherort. falls du beim ersten Mal Speicherdetails eingegeben hast, gib dieselben ein. falls nicht, führe `solstone journal recovery retry` aus. oder starte ein neues Journal und wähle bei der Ersteinrichtung Wiederherstellen.
 
 journal.cli.backup.skipped.turning.off = deine Sicherung wird gerade ausgeschaltet und gelöscht, daher lief dies nicht.
+
+journal.cli.backup.destination.refused.setup.cut.short = eine frühere Einrichtung dort wurde abgebrochen und lässt sich nicht abschließen. nutze einen leeren Ordner in deinem Bucket. nichts wurde gespeichert.
+
+journal.cli.backup.enable.refused.auth.failed = das Ziel hat die Zugangsdaten abgelehnt. nichts wurde eingeschaltet.
+
+journal.cli.backup.enable.refused.bucket.not.found = diese Zugangsdaten können keinen Bucket mit diesem Namen öffnen. prüfe den Bucket-Namen im Repository. nichts wurde eingeschaltet.
+
+journal.cli.backup.enable.refused.locked = die Sicherung dort ist beschäftigt. versuch es gleich noch einmal. nichts wurde eingeschaltet.
+
+journal.cli.backup.enable.refused.other = das Ziel konnte nicht geöffnet werden. prüfe das Repository und die Zugangsdaten, dann versuch es noch einmal. nichts wurde eingeschaltet.
+
+journal.cli.backup.enable.refused.repository.key.refused = es gibt dort bereits eine Sicherung, die dein Wiederherstellungsschlüssel nicht öffnen kann. wähle ein anderes Ziel. nichts wurde eingeschaltet.
+
+journal.cli.backup.enable.refused.setup.cut.short = eine frühere Einrichtung dort wurde abgebrochen und lässt sich nicht abschließen. nutze einen leeren Ordner in deinem Bucket. nichts wurde eingeschaltet.
+
+journal.cli.backup.enable.refused.timeout = das Ziel hat nicht rechtzeitig geantwortet. prüfe das Repository und die Zugangsdaten, dann versuch es noch einmal. nichts wurde eingeschaltet.
+
+journal.cli.backup.existing.enable = die Sicherung ist noch aus. um diese Sicherung zu nutzen, führe { $command_enable } { $use_existing_backup_flag } aus.
+
+journal.cli.backup.existing.lead = dein Journal hat dort schon eine Sicherung. wenn du sie nutzt, kommen neue Kopien zu den vorhandenen hinzu. sichert eine Kopie deines Journals auf einem anderen Computer ebenfalls dorthin, teilen sich beide eine Sicherung: schaltest du sie auf einem aus und löschst sie, ist sie für beide weg.
+
+journal.cli.backup.existing.switch = nichts wurde gespeichert. um diese Sicherung zu nutzen, führe den Befehl erneut mit { $confirm_new_repository_flag } { $use_existing_backup_flag } aus.
+
+journal.cli.backup.offload.restore.reason.file.unreadable = { $quantity ->
+    [one] { $count } Datei konnte nicht aus deiner Sicherung gelesen werden
+   *[other] { $count } Dateien konnten nicht aus deiner Sicherung gelesen werden
+}
+
+journal.cli.backup.offload.restore.step.unreadable = führe dieselbe Wiederherstellung erneut aus. bringt das nicht alles zurück, hol dir Hilfe. lass deine Sicherung unverändert, bis alles zurück ist: schalte sie nicht aus und ändere ihr Ziel nicht. sie enthält möglicherweise die einzige Kopie dessen, was nicht zurückkam.
+
+journal.cli.backup.paused = die Sicherung ist pausiert, also ist nichts gelaufen. führe `{ $resume }` aus, um sie wieder zu starten.
+
+journal.cli.backup.prune.busy = eine Sicherungsprüfung oder ein anderes Aufräumen läuft gerade, daher lief dies nicht. versuch es später noch einmal.
+
+journal.cli.backup.prune.damaged = eine Prüfung fand Schäden in deiner Sicherung, daher ist das Aufräumen pausiert. hol dir dazu Hilfe und lass die Sicherung bis dahin unverändert: schalte sie nicht aus und ändere ihr Ziel nicht.
+
+journal.cli.backup.run.failure.not.turned.on.in.portal = Sicherung fehlgeschlagen: die verschlüsselte Sicherung ist im Diensteportal nicht eingeschaltet.
+
+journal.cli.backup.run.taken.over = Sicherung fehlgeschlagen: eine andere Kopie deines Journals hat die verschlüsselte Sicherung übernommen, daher ist sie hier aus.
+
+journal.cli.backup.step.check.storage = falls sich dein Speicher oder seine Zugangsdaten geändert haben, wähle in deinem Journal "Ziel ändern". bei allem anderen hol dir Hilfe.
+
+journal.cli.backup.step.find.storage = prüfe, ob Bucket und Ordner noch da sind. falls sie verschoben wurden, wähle in deinem Journal "Ziel ändern". falls sie weg sind, hol dir Hilfe, bevor du ein neues Ziel einrichtest.
+
+journal.cli.backup.step.if.this.stays = bleibt das so, hol dir Hilfe.
+
+journal.cli.backup.step.link.again = wähle in deinem Journal "Sicherung einrichten", um sie erneut zu verknüpfen. hält sol pbc deine alte Kopie nicht mehr, startet dies eine neue. wird die Verknüpfung wieder abgelehnt, hol dir Hilfe.
+
+journal.cli.backup.step.support = Hilfe: { $support_link }
+
+journal.cli.backup.step.try.by.hand = führe `{ $command_run }` aus, um es erneut zu versuchen. passiert das wieder, hol dir Hilfe.
+
+journal.cli.backup.step.turn.on.in.portal.then.try = schalte sie dort ein und wähle dann in deinem Journal "jetzt eine Sicherung anlegen". 30 Tage nach Ende der verschlüsselten Sicherung löscht sol pbc die Sicherung, die es hält.
+
+journal.cli.backup.teardown.question.command = um deine Sicherung auszuschalten und all das ebenfalls zu löschen, führe aus: { $command }
+
+journal.cli.importer.audio.archive.complete.run = { $operation ->
+    [new] neuer Audio-Archiv-Lauf: { $run_id }
+    [resume] Audio-Archiv-Lauf fortgesetzt: { $run_id }
+   *[unchanged] Audio-Archiv-Lauf, nichts mehr zu speichern: { $run_id }
+}
+
+journal.cli.importer.audio.archive.left.out.count = { $reason }: { $count }
+
+journal.cli.importer.audio.archive.left.out.reason = { $reason ->
+    [source_rejected] die Datei konnte nicht verwendet werden
+    [unreadable] die Datei konnte nicht gelesen werden
+    [unsupported] beschädigt oder kein von diesem Import unterstützter Dateityp
+    [changed] die Datei hat sich nach dem ersten Lesen geändert
+    [bad_duration] die Aufnahme ist leer
+    [unsettled_time] die Startzeit ist nicht bekannt
+    [nonexistent_local_time] die Startzeit wurde durch eine Zeitumstellung übersprungen
+    [conflicting_evidence] die Startzeiten stimmen nicht überein
+    [interval_conflict] überschneidet sich mit einer anderen Aufnahme
+    [held_by_existing_run] bereits in einem anderen Lauf
+    [duplicate_member] dieselbe Aufnahme ist bereits in diesem Lauf
+    [published_tile] für diese Zeit ist bereits etwas gespeichert
+   *[other] ein anderer Grund
+}
+
+journal.cli.importer.audio.archive.members.included = enthalten
+
+journal.cli.importer.audio.archive.members.row = { $name } ({ $bytes } Bytes, { $duration } ms): { $state }
+
+journal.cli.transcribe.claim.lock.entry.wrong.kind = { $kind ->
+    [directory] dauerhafter Sperreintrag muss eine reguläre Datei sein, ist aber ein Verzeichnis: { $path }
+    [symlink] dauerhafter Sperreintrag muss eine reguläre Datei sein, ist aber ein symbolischer Link: { $path }
+    [fifo] dauerhafter Sperreintrag muss eine reguläre Datei sein, ist aber eine benannte Pipe: { $path }
+    [socket] dauerhafter Sperreintrag muss eine reguläre Datei sein, ist aber ein Socket: { $path }
+    [reparse_point] dauerhafter Sperreintrag muss eine reguläre Datei sein, ist aber ein Analysepunkt: { $path }
+   *[other] dauerhafter Sperreintrag ist keine reguläre Datei: { $path }
+}
+
+journal.cli.transcribe.claim.lock.parent.wrong.kind = { $kind ->
+    [regular_file] übergeordnetes Verzeichnis einer dauerhaften Sperre muss ein Verzeichnis sein, ist aber eine reguläre Datei: { $path }
+    [symlink] übergeordnetes Verzeichnis einer dauerhaften Sperre muss ein Verzeichnis sein, ist aber ein symbolischer Link: { $path }
+    [fifo] übergeordnetes Verzeichnis einer dauerhaften Sperre muss ein Verzeichnis sein, ist aber eine benannte Pipe: { $path }
+    [socket] übergeordnetes Verzeichnis einer dauerhaften Sperre muss ein Verzeichnis sein, ist aber ein Socket: { $path }
+    [reparse_point] übergeordnetes Verzeichnis einer dauerhaften Sperre muss ein Verzeichnis sein, ist aber ein Analysepunkt: { $path }
+   *[other] übergeordnetes Verzeichnis einer dauerhaften Sperre ist kein Verzeichnis: { $path }
+}
+
+journal.cli.transcribe.sound.helper.exit.code = ced-Helfer wurde mit Code { $code } beendet: { $stderr }
+
+journal.cli.transcribe.sound.helper.exit.stopped = ced-Helfer wurde gestoppt, bevor er fertig war: { $stderr }
+
+journal.cli.transcribe.sound.helper.timeout.seconds = ced-Helfer wurde nicht innerhalb von { $seconds } Sekunden beendet
+
+journal.cli.transcribe.sound.probe.helper.exit.code = ced-Prüfhelfer wurde mit Code { $code } beendet: { $stderr }
+
+journal.cli.transcribe.sound.probe.helper.exit.stopped = ced-Prüfhelfer wurde gestoppt, bevor er fertig war: { $stderr }

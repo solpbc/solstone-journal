@@ -4675,3 +4675,33 @@ journal.window.settings.vision.category.ignored = este tipo de tela é ignorado,
 journal.window.settings.vision.category.instruction = instrução para { $label }
 
 journal.window.settings.vision.category.level = importância de { $label }
+
+journal.window.settings.facet.receipt.erase.when = { $when ->
+    [today] será apagada hoje a menos que você a recupere.
+    [tomorrow] será apagada amanhã a menos que você a recupere.
+   *[date] será apagada em { $erase_day } a menos que você a recupere.
+    }
+
+journal.window.settings.garmin.runs.receipt.moved.erases.when = { $when ->
+    [today] moveu essa execução de sincronização do { $garmin } para a lixeira. ela será apagada hoje a menos que você a recupere.
+    [tomorrow] moveu essa execução de sincronização do { $garmin } para a lixeira. ela será apagada amanhã a menos que você a recupere.
+   *[date] moveu essa execução de sincronização do { $garmin } para a lixeira. ela será apagada em { $erase_day } a menos que você a recupere.
+    }
+
+journal.window.settings.removal.history.event.trashed.by.update = movimentação para a lixeira por uma atualização
+
+journal.window.settings.removal.history.group.merged.zip.count = { $quantity ->
+    [one] { $count } ZIP de uma mesclagem de diários
+    [many] { $count } de ZIPs de mesclagens de diários
+   *[other] { $count } ZIPs de mesclagens de diários
+    }
+
+journal.window.settings.removal.kind.merged.zip = ZIP de uma mesclagem de diários
+
+journal.window.settings.trash.erase.when = { $when ->
+    [today] apagamento hoje
+    [tomorrow] apagamento amanhã
+   *[date] apagamento em { $erase_day }
+    }
+
+journal.window.settings.trash.kind.label.merged.zip = ZIP de uma mesclagem de diários

@@ -8690,3 +8690,109 @@ journal.window.settings.vision.category.ignored = questo tipo di schermo è igno
 journal.window.settings.vision.category.instruction = istruzione per { $label }
 
 journal.window.settings.vision.category.level = importanza: { $label }
+
+journal.window.network.device.sources.recent = audio, schermo e posizione mostrano solo i caricamenti recenti.
+
+journal.window.settings.facet.receipt.erase.when = { $when ->
+    [today] viene cancellata oggi, a meno che tu non la recuperi.
+    [tomorrow] viene cancellata domani, a meno che tu non la recuperi.
+   *[date] viene cancellata { $erase_day }, a meno che tu non la recuperi.
+    }
+
+journal.window.settings.garmin.runs.receipt.moved.erases.when = { $when ->
+    [today] l'esecuzione di sincronizzazione { $garmin } è stata spostata nel cestino. verrà cancellata oggi, a meno che tu non la recuperi.
+    [tomorrow] l'esecuzione di sincronizzazione { $garmin } è stata spostata nel cestino. verrà cancellata domani, a meno che tu non la recuperi.
+   *[date] l'esecuzione di sincronizzazione { $garmin } è stata spostata nel cestino. verrà cancellata { $erase_day }, a meno che tu non la recuperi.
+    }
+
+journal.window.settings.removal.history.event.trashed.by.update = spostato nel cestino da un aggiornamento
+
+journal.window.settings.removal.history.group.merged.zip.count = { $quantity ->
+    [one] { $count } ZIP da un'unione di diari
+    [many] { $count } di ZIP da unioni di diari
+   *[other] { $count } ZIP da unioni di diari
+    }
+
+journal.window.settings.removal.kind.merged.zip = ZIP da un'unione di diari
+
+journal.window.settings.trash.erase.when = { $when ->
+    [today] cancellazione oggi
+    [tomorrow] cancellazione domani
+   *[date] cancellazione { $erase_day }
+    }
+
+journal.window.settings.trash.kind.label.merged.zip = ZIP da un'unione di diari
+
+journal.window.sources.bluesky.confirm.action.item.count = { $quantity ->
+    [one] aggiungi l'account e importa { $count } elemento
+    [many] aggiungi l'account e importa { $count } di elementi
+   *[other] aggiungi l'account e importa { $count } elementi
+    }
+
+journal.window.sources.bluesky.confirm.est.segment.count = { $quantity ->
+    [one] { $count } segmento
+    [many] { $count } di segmenti
+   *[other] { $count } segmenti
+    }
+
+journal.window.sources.bluesky.confirm.est.thought.count = { $quantity ->
+    [one] { $count } ragionamento
+    [many] { $count } di ragionamenti
+   *[other] { $count } ragionamenti
+    }
+
+journal.window.sources.bluesky.fact.removed.count = { $quantity ->
+    [one] { $count } elemento (non tornerà con una sincronizzazione successiva)
+    [many] { $count } di elementi (non torneranno con una sincronizzazione successiva)
+   *[other] { $count } elementi (non torneranno con una sincronizzazione successiva)
+    }
+
+journal.window.sources.bluesky.prog.of.count = { $quantity ->
+    [one] importazione di { $fetched } su { $target } elemento
+    [many] importazione di { $fetched } su { $target } di elementi
+   *[other] importazione di { $fetched } su { $target } elementi
+    }
+
+journal.window.sources.bluesky.row.steady.account = { $quantity ->
+    [one] { $account } · { $count } elemento nel tuo diario · ultimo controllo { $when }
+    [many] { $account } · { $count } di elementi nel tuo diario · ultimo controllo { $when }
+   *[other] { $account } · { $count } elementi nel tuo diario · ultimo controllo { $when }
+    }
+
+journal.window.sources.bluesky.row.steady.accounts = { $quantity ->
+    [one] { $accounts } account · { $count } elemento nel tuo diario · ultimo controllo { $when }
+    [many] { $accounts } account · { $count } di elementi nel tuo diario · ultimo controllo { $when }
+   *[other] { $accounts } account · { $count } elementi nel tuo diario · ultimo controllo { $when }
+    }
+
+journal.window.sources.bluesky.row.syncing.count = { $quantity ->
+    [one] { $account }: importazione di { $count } elemento finora.
+    [many] { $account }: importazione di { $count } di elementi finora.
+   *[other] { $account }: importazione di { $count } elementi finora.
+    }
+
+journal.window.sources.bluesky.row.syncing.of.count = { $quantity ->
+    [one] { $account }: importazione di { $done } su { $total } elemento.
+    [many] { $account }: importazione di { $done } su { $total } di elementi.
+   *[other] { $account }: importazione di { $done } su { $total } elementi.
+    }
+
+journal.window.sources.bluesky.state.media.missing.count = { $quantity ->
+    [one] non è stato possibile recuperare { $count } allegato multimediale dall'host dell'account. il relativo post resta nel tuo diario.
+    [many] non è stato possibile recuperare { $count } di allegati multimediali dall'host dell'account. i relativi post restano nel tuo diario.
+   *[other] non è stato possibile recuperare { $count } allegati multimediali dall'host dell'account. i relativi post restano nel tuo diario.
+    }
+
+journal.window.sources.bluesky.state.media.pending.count = { $quantity ->
+    [one] { $count } allegato multimediale è ancora in arrivo o in elaborazione.
+    [many] { $count } di allegati multimediali sono ancora in arrivo o in elaborazione.
+   *[other] { $count } allegati multimediali sono ancora in arrivo o in elaborazione.
+    }
+
+journal.window.sources.bluesky.state.unreadable.count = { $quantity ->
+    [one] non è stato possibile leggere { $count } voce, quindi è stata saltata.
+    [many] non è stato possibile leggere { $count } di voci, quindi sono state saltate.
+   *[other] non è stato possibile leggere { $count } voci, quindi sono state saltate.
+    }
+
+journal.window.sources.email.connect.guide.step1.sentence = { $link_start }apri Password per le app di Google{ $link_end } e accedi al tuo account Google.

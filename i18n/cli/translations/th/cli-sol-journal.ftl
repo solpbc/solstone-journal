@@ -1314,13 +1314,13 @@ journal.cli.journal.indexer.query.unreadable = อ่านดัชนีขอ
 
 journal.cli.journal.indexer.receipt.absent = การสแกนล่าสุด: ไม่มีบันทึก
 
-journal.cli.journal.indexer.receipt.full.finished = การสแกนล่าสุด: สแกนทั้งหมดที่ { $time } ms ทำดัชนี { $indexed } นำออก { $removed } ไม่สำเร็จ { $failed }
+journal.cli.journal.indexer.receipt.full.finished = การสแกนล่าสุด: สแกนทั้งหมดเมื่อ { $time } ทำดัชนี { $indexed } นำออก { $removed } ไม่สำเร็จ { $failed }
 
-journal.cli.journal.indexer.receipt.full.stopped = การสแกนล่าสุด: หยุดสแกนทั้งหมดที่ { $time } ms: { $error }
+journal.cli.journal.indexer.receipt.full.stopped = การสแกนล่าสุด: สแกนทั้งหมดเมื่อ { $time } หยุด: { $error }
 
-journal.cli.journal.indexer.receipt.light.finished = การสแกนล่าสุด: สแกนแบบเบาที่ { $time } ms ทำดัชนี { $indexed } นำออก { $removed } ไม่สำเร็จ { $failed }
+journal.cli.journal.indexer.receipt.light.finished = การสแกนล่าสุด: สแกนแบบเบาเมื่อ { $time } ทำดัชนี { $indexed } นำออก { $removed } ไม่สำเร็จ { $failed }
 
-journal.cli.journal.indexer.receipt.light.stopped = การสแกนล่าสุด: หยุดสแกนแบบเบาที่ { $time } ms: { $error }
+journal.cli.journal.indexer.receipt.light.stopped = การสแกนล่าสุด: สแกนแบบเบาเมื่อ { $time } หยุด: { $error }
 
 journal.cli.journal.indexer.rel.absolute = { $rel } ต้องเป็นพาธ { $rel } ที่อ้างอิงจาก journal
 
@@ -1368,7 +1368,7 @@ journal.cli.journal.indexer.speaker.missing = ไม่พบข้อควา�
 
 journal.cli.journal.indexer.speaker.unresolved = ยังระบุข้อความถอดเสียงของเส้นเชื่อมผู้พูดสำหรับ { $composite_id } ไม่ได้
 
-journal.cli.journal.indexer.status.check = การตรวจการค้นหาล่าสุด: ที่ { $time } ms ทำดัชนี { $indexed } นำออก { $removed }
+journal.cli.journal.indexer.status.check = การตรวจการค้นหาล่าสุด: เมื่อ { $time } ทำดัชนี { $indexed } นำออก { $removed }
 
 journal.cli.journal.indexer.status.check.absent = การตรวจการค้นหาล่าสุด: ไม่มีบันทึก
 

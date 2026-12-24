@@ -8480,3 +8480,96 @@ journal.window.settings.vision.category.ignored = diese Art von Bildschirm wird 
 journal.window.settings.vision.category.instruction = Anweisung für { $label }
 
 journal.window.settings.vision.category.level = Wichtigkeit: { $label }
+
+journal.window.network.device.sources.recent = Audio, Bildschirm und Ort zeigen nur aktuelle Uploads.
+
+journal.window.settings.facet.receipt.erase.when = { $when ->
+    [today] wird heute endgültig gelöscht, wenn du sie nicht wiederherstellst.
+    [tomorrow] wird morgen endgültig gelöscht, wenn du sie nicht wiederherstellst.
+   *[date] wird am { $erase_day } endgültig gelöscht, wenn du sie nicht wiederherstellst.
+    }
+
+journal.window.settings.garmin.runs.receipt.moved.erases.when = { $when ->
+    [today] dieser Abgleich mit { $garmin } wurde in den Papierkorb verschoben. er wird heute endgültig gelöscht, wenn du ihn nicht wiederherstellst.
+    [tomorrow] dieser Abgleich mit { $garmin } wurde in den Papierkorb verschoben. er wird morgen endgültig gelöscht, wenn du ihn nicht wiederherstellst.
+   *[date] dieser Abgleich mit { $garmin } wurde in den Papierkorb verschoben. er wird am { $erase_day } endgültig gelöscht, wenn du ihn nicht wiederherstellst.
+    }
+
+journal.window.settings.removal.history.event.trashed.by.update = durch eine Aktualisierung in den Papierkorb gelegt
+
+journal.window.settings.removal.history.group.merged.zip.count = { $quantity ->
+    [one] { $count } ZIP aus einer Journal-Zusammenführung
+   *[other] { $count } ZIPs aus Journal-Zusammenführungen
+    }
+
+journal.window.settings.removal.kind.merged.zip = ZIP aus einer Journal-Zusammenführung
+
+journal.window.settings.trash.erase.when = { $when ->
+    [today] wird heute endgültig gelöscht
+    [tomorrow] wird morgen endgültig gelöscht
+   *[date] wird am { $erase_day } endgültig gelöscht
+    }
+
+journal.window.settings.trash.kind.label.merged.zip = ZIP aus einer Journal-Zusammenführung
+
+journal.window.sources.bluesky.confirm.action.item.count = { $quantity ->
+    [one] Konto hinzufügen und { $count } Element übernehmen
+   *[other] Konto hinzufügen und { $count } Elemente übernehmen
+    }
+
+journal.window.sources.bluesky.confirm.est.segment.count = { $quantity ->
+    [one] { $count } Segment
+   *[other] { $count } Segmente
+    }
+
+journal.window.sources.bluesky.confirm.est.thought.count = { $quantity ->
+    [one] { $count } Gedanke
+   *[other] { $count } Gedanken
+    }
+
+journal.window.sources.bluesky.fact.removed.count = { $quantity ->
+    [one] { $count } Element (kommt bei einem späteren Abgleich nicht zurück)
+   *[other] { $count } Elemente (kommen bei einem späteren Abgleich nicht zurück)
+    }
+
+journal.window.sources.bluesky.prog.of.count = { $quantity ->
+    [one] wird übernommen: { $fetched } von { $target } Element
+   *[other] wird übernommen: { $fetched } von { $target } Elementen
+    }
+
+journal.window.sources.bluesky.row.steady.account = { $quantity ->
+    [one] { $account } · { $count } Element in deinem Journal · zuletzt geprüft: { $when }
+   *[other] { $account } · { $count } Elemente in deinem Journal · zuletzt geprüft: { $when }
+    }
+
+journal.window.sources.bluesky.row.steady.accounts = { $quantity ->
+    [one] { $accounts } Konten · { $count } Element in deinem Journal · zuletzt geprüft: { $when }
+   *[other] { $accounts } Konten · { $count } Elemente in deinem Journal · zuletzt geprüft: { $when }
+    }
+
+journal.window.sources.bluesky.row.syncing.count = { $quantity ->
+    [one] { $account }: { $count } Element wird bisher übernommen.
+   *[other] { $account }: { $count } Elemente werden bisher übernommen.
+    }
+
+journal.window.sources.bluesky.row.syncing.of.count = { $quantity ->
+    [one] { $account }: wird übernommen ({ $done } von { $total } Element).
+   *[other] { $account }: wird übernommen ({ $done } von { $total } Elementen).
+    }
+
+journal.window.sources.bluesky.state.media.missing.count = { $quantity ->
+    [one] { $count } Medienanhang konnte nicht vom Host des Kontos abgerufen werden. der Beitrag bleibt in deinem Journal.
+   *[other] { $count } Medienanhänge konnten nicht vom Host des Kontos abgerufen werden. die Beiträge bleiben in deinem Journal.
+    }
+
+journal.window.sources.bluesky.state.media.pending.count = { $quantity ->
+    [one] { $count } Medienanhang kommt noch an oder wird noch verarbeitet.
+   *[other] { $count } Medienanhänge kommen noch an oder werden noch verarbeitet.
+    }
+
+journal.window.sources.bluesky.state.unreadable.count = { $quantity ->
+    [one] { $count } Datensatz konnte nicht gelesen werden und wurde übersprungen.
+   *[other] { $count } Datensätze konnten nicht gelesen werden und wurden übersprungen.
+    }
+
+journal.window.sources.email.connect.guide.step1.sentence = { $link_start }öffne Google-App-Passwörter{ $link_end } und melde dich in deinem Google-Konto an.

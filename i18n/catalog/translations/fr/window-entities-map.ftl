@@ -5649,3 +5649,115 @@ journal.window.map.place.recorded.range.today = depuis { $first }
 journal.window.map.visible.text.a.night.counts = une nuit compte lorsqu’une visite ou un séjour en un lieu couvre au moins deux heures entre { $from } et { $to }.
 
 journal.window.map.visible.text.one.stop.one.row = quand plusieurs de tes appareils se trouvaient au même arrêt, cela compte pour une seule ligne. les mesures prises à cet endroit à ce moment-là y sont rattachées.
+
+journal.window.entities.delete.erases.when = { $when ->
+    [today] s’efface aujourd’hui sauf si tu la récupères.
+    [tomorrow] s’efface demain sauf si tu la récupères.
+   *[date] s’efface le { $erase_day } sauf si tu la récupères.
+    }
+
+journal.window.entities.delete.they.erase.when = { $when ->
+    [today] elles s’effacent aujourd’hui sauf si tu les récupères.
+    [tomorrow] elles s’effacent demain sauf si tu les récupères.
+   *[date] elles s’effacent le { $erase_day } sauf si tu les récupères.
+    }
+
+journal.window.entities.faces.self.chosen.alt = ta photo de profil
+
+journal.window.entities.faces.self.confirmed.lede = tu as choisi cette image comme photo de profil.
+
+journal.window.entities.faces.self.dismissed.lede = tu n’as choisi aucune photo de profil pour toi. si d’autres photos de profil qui pourraient te montrer apparaissent, elles s’afficheront peut-être ici.
+
+journal.window.entities.faces.self.done.chosen = ta photo de profil est enregistrée.
+
+journal.window.entities.faces.self.done.dismissed = aucune photo de profil enregistrée pour toi.
+
+journal.window.entities.faces.self.done.rejected = d’accord, ce n’est pas toi.
+
+journal.window.entities.faces.self.facet.hint = choisir ta photo de profil
+
+journal.window.entities.faces.self.meeting.alt = photo de profil issue d’une réunion du { $day } qui pourrait te montrer
+
+journal.window.entities.faces.self.not.them = ce n’est pas moi
+
+journal.window.entities.faces.self.photo.alt = photo de profil issue d’une photo du { $day } qui pourrait te montrer
+
+journal.window.entities.faces.self.possible.lede = ces photos de profil tirées de tes réunions pourraient te montrer. aucune n’est utilisée tant que tu n’en choisis pas une.
+
+journal.window.entities.faces.self.possible.lede.photos = ces photos de profil tirées de tes réunions ou de tes photos pourraient te montrer. aucune n’est utilisée tant que tu n’en choisis pas une.
+
+journal.window.entities.faces.self.possible.lede.photos.only = ces photos de profil tirées de tes photos pourraient te montrer. aucune n’est utilisée tant que tu n’en choisis pas une.
+
+journal.window.entities.faces.self.possible.title = choisir ta photo de profil
+
+journal.window.entities.faces.self.source.anchored = à côté de ton nom
+
+journal.window.entities.faces.self.source.box = dans ta tuile vidéo
+
+journal.window.entities.faces.self.suggested.title = est-ce que c’est toi ?
+
+journal.window.facets.activities.place.device.then = { $device_name } était { $place } à ce moment-là
+
+journal.window.facets.experiences.hide.activities.link = { $quantity ->
+    [one] voir l’activité
+    [many] voir les activités
+   *[other] voir les activités
+    }
+
+journal.window.facets.experiences.hide.activities.none = cette expérience est masquée.
+
+journal.window.facets.experiences.hide.activities.shown = { $quantity ->
+    [one] cette expérience est masquée. { $count } activité y apparaît encore dans la recherche et pour les agents connectés. tu peux la masquer aussi.
+    [many] cette expérience est masquée. { $count } d’activités y apparaissent encore dans la recherche et pour les agents connectés. tu peux les masquer aussi.
+   *[other] cette expérience est masquée. { $count } activités y apparaissent encore dans la recherche et pour les agents connectés. tu peux les masquer aussi.
+    }
+
+journal.window.facets.experiences.people.row.counts.both = { $sent_quantity ->
+    [one] { $sent } partagée · { $got_quantity ->
+        [one] { $got } reçue de sa part
+        [many] { $got } reçues de sa part
+       *[other] { $got } reçues de sa part
+    }
+    [many] { $sent } partagées · { $got_quantity ->
+        [one] { $got } reçue de sa part
+        [many] { $got } reçues de sa part
+       *[other] { $got } reçues de sa part
+    }
+   *[other] { $sent } partagées · { $got_quantity ->
+        [one] { $got } reçue de sa part
+        [many] { $got } reçues de sa part
+       *[other] { $got } reçues de sa part
+    }
+    }
+
+journal.window.facets.experiences.people.row.counts.members = { $people_quantity ->
+    [one] { $people } personne · { $sent_quantity ->
+        [one] { $sent } partagée
+        [many] { $sent } partagées
+       *[other] { $sent } partagées
+    }
+    [many] { $people } de personnes · { $sent_quantity ->
+        [one] { $sent } partagée
+        [many] { $sent } partagées
+       *[other] { $sent } partagées
+    }
+   *[other] { $people } personnes · { $sent_quantity ->
+        [one] { $sent } partagée
+        [many] { $sent } partagées
+       *[other] { $sent } partagées
+    }
+    }
+
+journal.window.facets.experiences.story.none = il n’y a pas de récit ici.
+
+journal.window.facets.experiences.story.waiting = ton journal n’a pas encore écrit ce récit.
+
+journal.window.map.month.choice.trip.dates = lors du voyage ({ $date })
+
+journal.window.map.month.live.zoomed.in = zoom avant effectué
+
+journal.window.map.month.live.zoomed.out = zoom arrière effectué
+
+journal.window.map.time.since.day = à partir du { $start }
+
+journal.window.map.time.until.day = jusqu’au { $end }

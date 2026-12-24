@@ -4112,3 +4112,67 @@ journal.window.thinking.runs.updated.days.year = { $quantity ->
         [many] { $year } · { $count } de días
        *[other] { $year } · { $count } días
     }
+
+journal.window.agents.activity.tally.deleted = { $quantity ->
+    [one] { $number_start }{ $count }{ $number_end } original eliminado
+    [many] { $number_start }{ $count }{ $number_end } de originales eliminados
+    *[other] { $number_start }{ $count }{ $number_end } originales eliminados
+    }
+
+journal.window.agents.activity.tally.empty = { $quantity ->
+    [one] { $number_start }{ $count }{ $number_end } sin coincidencias
+    [many] { $number_start }{ $count }{ $number_end } sin coincidencias
+    *[other] { $number_start }{ $count }{ $number_end } sin coincidencias
+    }
+
+journal.window.agents.activity.tally.error = { $quantity ->
+    [one] { $number_start }{ $count }{ $number_end } no se pudo completar
+    [many] { $number_start }{ $count }{ $number_end } no se pudieron completar
+    *[other] { $number_start }{ $count }{ $number_end } no se pudieron completar
+    }
+
+journal.window.agents.activity.tally.refused = { $quantity ->
+    [one] { $number_start }{ $count }{ $number_end } rechazada
+    [many] { $number_start }{ $count }{ $number_end } rechazadas
+    *[other] { $number_start }{ $count }{ $number_end } rechazadas
+    }
+
+journal.window.agents.activity.tally.replayed = { $quantity ->
+    [one] { $number_start }{ $count }{ $number_end } ya guardada
+    [many] { $number_start }{ $count }{ $number_end } ya guardadas
+    *[other] { $number_start }{ $count }{ $number_end } ya guardadas
+    }
+
+journal.window.agents.activity.tally.served = { $quantity ->
+    [one] { $number_start }{ $count }{ $number_end } atendida
+    [many] { $number_start }{ $count }{ $number_end } atendidas
+    *[other] { $number_start }{ $count }{ $number_end } atendidas
+    }
+
+journal.window.agents.activity.tally.stored = { $quantity ->
+    [one] { $number_start }{ $count }{ $number_end } guardada
+    [many] { $number_start }{ $count }{ $number_end } guardadas
+    *[other] { $number_start }{ $count }{ $number_end } guardadas
+    }
+
+journal.window.agents.activity.tally.uncertain = { $quantity ->
+    [one] { $number_start }{ $count }{ $number_end } resultado desconocido
+    [many] { $number_start }{ $count }{ $number_end } de resultados desconocidos
+    *[other] { $number_start }{ $count }{ $number_end } resultados desconocidos
+    }
+
+journal.window.agents.connection.replay.disconnected.route = { $route ->
+    [local] tu diario desconectó a { $agent_name } en la computadora de tu diario porque el token que usa para seguir conectado se usó dos veces. vuelve a conectarlo con un código de vinculación nuevo.
+    [lan] tu diario desconectó a { $agent_name } en tu red porque el token que usa para seguir conectado se usó dos veces. vuelve a conectarlo con un código de vinculación nuevo.
+    [relay] tu diario desconectó a { $agent_name } en solstone.me porque el token que usa para seguir conectado se usó dos veces. vuelve a conectarlo con un código de vinculación nuevo.
+    [byo] tu diario desconectó a { $agent_name } en tu propio dominio porque el token que usa para seguir conectado se usó dos veces. vuelve a conectarlo con un código de vinculación nuevo.
+   *[other] tu diario desconectó a { $agent_name } porque el token que usa para seguir conectado se usó dos veces. vuelve a conectarlo con un código de vinculación nuevo.
+    }
+
+journal.window.agents.memory.receipt.erase.when = { $when ->
+    [today] se borra hoy a menos que lo recuperes.
+    [tomorrow] se borra mañana a menos que lo recuperes.
+   *[date] se borra el { $erase_day } a menos que lo recuperes.
+    }
+
+journal.window.thinking.lane.switch.local.from.endpoint = el procesamiento se ejecutará directamente en la computadora de tu diario. tu endpoint queda guardado. puedes volver a cambiar cuando quieras.

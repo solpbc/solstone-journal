@@ -214,7 +214,7 @@ journal.cli.backup.prune.detail.failure.restic.unavailable = Sfoltimento non riu
 
 journal.cli.backup.prune.failure.access = Sfoltimento non riuscito: la destinazione ha rifiutato il permesso per questa scrittura.
 
-journal.cli.backup.prune.failure.auth.failed = Sfoltimento non riuscito: la destinazione ha rifiutato le credenziali.
+journal.cli.backup.prune.failure.auth.failed = Sfoltimento non riuscito: la chiave di backup non ha potuto aprire la destinazione.
 
 journal.cli.backup.prune.failure.binding.invalid = Sfoltimento non riuscito: le impostazioni di backup del tuo diario non sono più valide.
 
@@ -470,11 +470,11 @@ journal.cli.backup.run.complete = Backup completato (istantanea { $snapshot }).
 
 journal.cli.backup.run.failure.access = Backup non riuscito: la destinazione ha rifiutato il permesso per questa scrittura.
 
-journal.cli.backup.run.failure.auth.failed = Backup non riuscito: la destinazione ha rifiutato le credenziali.
+journal.cli.backup.run.failure.auth.failed = Backup non riuscito: la chiave di backup non ha potuto aprire la destinazione.
 
-journal.cli.backup.run.failure.binding.invalid = Backup non riuscito: le impostazioni di backup del tuo diario non sono più valide.
+journal.cli.backup.run.failure.binding.invalid = Backup non riuscito: il collegamento di questo computer al backup cifrato è stato rifiutato.
 
-journal.cli.backup.run.failure.binding.superseded = Backup non riuscito: le impostazioni di backup più recenti hanno sostituito queste.
+journal.cli.backup.run.failure.binding.superseded = Backup non riuscito: un'altra copia del diario ha preso in carico il backup cifrato.
 
 journal.cli.backup.run.failure.broker.error = Backup non riuscito: il servizio di backup gestito da { $company } non ha potuto completare la richiesta.
 
@@ -493,7 +493,7 @@ journal.cli.backup.run.failure.rclone.unavailable = Backup non riuscito: il prog
 
 journal.cli.backup.run.failure.repo.exists = Backup non riuscito: c'è già un backup lì.
 
-journal.cli.backup.run.failure.repo.missing = Backup non riuscito: non c'è ancora un backup alla destinazione.
+journal.cli.backup.run.failure.repo.missing = Backup non riuscito: non è stato possibile trovare la destinazione del backup.
 
 journal.cli.backup.run.failure.repository.unsupported = Backup non riuscito: nelle impostazioni di backup, il repository non ha il prefisso del backend corrispondente ({ $s3_backend } o { $b2_backend }).
 
@@ -3794,3 +3794,115 @@ journal.cli.client.error.port.closed = l'accesso locale tramite questa porta è 
 journal.cli.backup.restore.begun.backup.not.found = ripristino non riuscito: un ripristino precedente si è fermato a metà e il backup che stava copiando non si trova nell'archiviazione che hai inserito. se avevi inserito i dettagli di archiviazione la prima volta, inserisci gli stessi. altrimenti esegui `solstone journal recovery retry`. oppure avvia un nuovo diario e scegli il ripristino durante la configurazione iniziale.
 
 journal.cli.backup.skipped.turning.off = il tuo backup si sta disattivando e viene eliminato, quindi questa operazione non è stata eseguita.
+
+journal.cli.backup.destination.refused.setup.cut.short = una configurazione precedente lì è stata interrotta e non può essere completata. usa una cartella vuota nel tuo bucket. non è stato salvato nulla.
+
+journal.cli.backup.enable.refused.auth.failed = la destinazione ha rifiutato le credenziali. non è stato attivato nulla.
+
+journal.cli.backup.enable.refused.bucket.not.found = queste credenziali non aprono un bucket con quel nome. controlla il nome del bucket nel repository. non è stato attivato nulla.
+
+journal.cli.backup.enable.refused.locked = il backup lì è occupato. riprova tra poco. non è stato attivato nulla.
+
+journal.cli.backup.enable.refused.other = non è stato possibile aprire la destinazione. controlla repository e credenziali, poi riprova. non è stato attivato nulla.
+
+journal.cli.backup.enable.refused.repository.key.refused = lì c'è già un backup che la chiave di ripristino non può aprire. scegli un'altra destinazione. non è stato attivato nulla.
+
+journal.cli.backup.enable.refused.setup.cut.short = una configurazione precedente lì è stata interrotta e non può essere completata. usa una cartella vuota nel tuo bucket. non è stato attivato nulla.
+
+journal.cli.backup.enable.refused.timeout = la destinazione non ha risposto in tempo. controlla repository e credenziali, poi riprova. non è stato attivato nulla.
+
+journal.cli.backup.existing.enable = il backup è ancora disattivato. per usare quel backup, esegui { $command_enable } { $use_existing_backup_flag }.
+
+journal.cli.backup.existing.lead = il tuo diario ha già un backup lì. se lo usi, le nuove copie vengono aggiunte a quelle già presenti. se un'altra copia del diario su un altro computer esegue il backup lì, entrambi condividono un solo backup: disattivarlo ed eliminarlo su uno lo elimina per entrambi.
+
+journal.cli.backup.existing.switch = non è stato salvato nulla. per usare quel backup, esegui di nuovo con { $confirm_new_repository_flag } { $use_existing_backup_flag }.
+
+journal.cli.backup.offload.restore.reason.file.unreadable = { $quantity ->
+    [one] non è stato possibile leggere { $count } file dal backup
+    [many] non è stato possibile leggere { $count } di file dal backup
+   *[other] non è stato possibile leggere { $count } file dal backup
+}
+
+journal.cli.backup.offload.restore.step.unreadable = esegui di nuovo lo stesso ripristino. se non riporta tutto indietro, chiedi aiuto. finché non è tornato tutto, lascia il backup com'è: non disattivarlo e non cambiare la destinazione. potrebbe contenere l'unica copia di ciò che non è tornato.
+
+journal.cli.backup.paused = il backup è in pausa, quindi non è stato eseguito nulla. esegui `{ $resume }` per avviarlo di nuovo.
+
+journal.cli.backup.prune.busy = è in corso un controllo del backup o un'altra pulizia, quindi questa non è stata eseguita. riprova più tardi.
+
+journal.cli.backup.prune.damaged = un controllo ha trovato danni nel backup, quindi la pulizia è sospesa. chiedi aiuto per questo e fino ad allora lascia il backup com'è: non disattivarlo e non cambiare la destinazione.
+
+journal.cli.backup.run.failure.not.turned.on.in.portal = Backup non riuscito: il backup cifrato non è attivo nel portale dei servizi.
+
+journal.cli.backup.run.taken.over = Backup non riuscito: un'altra copia del diario ha preso in carico il backup cifrato, quindi qui è disattivato.
+
+journal.cli.backup.step.check.storage = se il tuo spazio di archiviazione o le sue credenziali sono cambiati, scegli "cambia la destinazione" nel diario. per il resto, chiedi aiuto.
+
+journal.cli.backup.step.find.storage = controlla che il bucket e la cartella siano ancora lì. se sono stati spostati, scegli "cambia la destinazione" nel diario. se non ci sono più, chiedi aiuto prima di configurarne uno nuovo.
+
+journal.cli.backup.step.if.this.stays = se resta così, chiedi aiuto.
+
+journal.cli.backup.step.link.again = nel diario, scegli "configura il backup" per collegarlo di nuovo. se sol pbc non conserva più la tua vecchia copia, questo ne avvia una nuova. se il collegamento viene rifiutato di nuovo, chiedi aiuto.
+
+journal.cli.backup.step.support = chiedi aiuto: { $support_link }
+
+journal.cli.backup.step.try.by.hand = esegui `{ $command_run }` per riprovare. se succede di nuovo, chiedi aiuto.
+
+journal.cli.backup.step.turn.on.in.portal.then.try = attivalo lì, poi scegli "fai il backup ora" nel diario. 30 giorni dopo l'interruzione del backup cifrato, sol pbc elimina il backup che conserva.
+
+journal.cli.backup.teardown.question.command = per disattivare il backup ed eliminare anche tutto questo, esegui: { $command }
+
+journal.cli.importer.audio.archive.complete.run = { $operation ->
+    [new] nuova esecuzione dell'archivio audio: { $run_id }
+    [resume] esecuzione dell'archivio audio ripresa: { $run_id }
+   *[unchanged] esecuzione dell'archivio audio, nulla da salvare: { $run_id }
+}
+
+journal.cli.importer.audio.archive.left.out.count = { $reason }: { $count }
+
+journal.cli.importer.audio.archive.left.out.reason = { $reason ->
+    [source_rejected] non è stato possibile usare il file
+    [unreadable] non è stato possibile leggere il file
+    [unsupported] danneggiato, o di un tipo non supportato da questa importazione
+    [changed] il file è cambiato dopo la prima lettura
+    [bad_duration] la registrazione è vuota
+    [unsettled_time] l'ora di inizio non è nota
+    [nonexistent_local_time] ora di inizio saltata per cambio dell'ora
+    [conflicting_evidence] le ore di inizio non coincidono
+    [interval_conflict] si sovrappone a un'altra registrazione
+    [held_by_existing_run] già presente in un'altra esecuzione
+    [duplicate_member] stessa registrazione già presente in questa esecuzione
+    [published_tile] c'è già qualcosa di salvato per quel momento
+   *[other] altro motivo
+}
+
+journal.cli.importer.audio.archive.members.included = inclusa
+
+journal.cli.importer.audio.archive.members.row = { $name } ({ $bytes } byte, { $duration } ms): { $state }
+
+journal.cli.transcribe.claim.lock.entry.wrong.kind = { $kind ->
+    [directory] la voce del blocco persistente deve essere un file normale, ma è una directory: { $path }
+    [symlink] la voce del blocco persistente deve essere un file normale, ma è un collegamento simbolico: { $path }
+    [fifo] la voce del blocco persistente deve essere un file normale, ma è una pipe con nome: { $path }
+    [socket] la voce del blocco persistente deve essere un file normale, ma è un socket: { $path }
+    [reparse_point] la voce del blocco persistente deve essere un file normale, ma è un reparse point: { $path }
+   *[other] la voce del blocco persistente non è un file normale: { $path }
+}
+
+journal.cli.transcribe.claim.lock.parent.wrong.kind = { $kind ->
+    [regular_file] la directory superiore del blocco persistente deve essere una directory, ma è un file normale: { $path }
+    [symlink] la directory superiore del blocco persistente deve essere una directory, ma è un collegamento simbolico: { $path }
+    [fifo] la directory superiore del blocco persistente deve essere una directory, ma è una pipe con nome: { $path }
+    [socket] la directory superiore del blocco persistente deve essere una directory, ma è un socket: { $path }
+    [reparse_point] la directory superiore del blocco persistente deve essere una directory, ma è un reparse point: { $path }
+   *[other] la directory superiore del blocco persistente non è una directory: { $path }
+}
+
+journal.cli.transcribe.sound.helper.exit.code = l'ausiliario ced è terminato con codice { $code }: { $stderr }
+
+journal.cli.transcribe.sound.helper.exit.stopped = l'ausiliario ced è stato interrotto prima del completamento: { $stderr }
+
+journal.cli.transcribe.sound.helper.timeout.seconds = l'ausiliario ced non è terminato entro { $seconds } secondi
+
+journal.cli.transcribe.sound.probe.helper.exit.code = l'ausiliario di sonda ced è terminato con codice { $code }: { $stderr }
+
+journal.cli.transcribe.sound.probe.helper.exit.stopped = l'ausiliario di sonda ced è stato interrotto prima del completamento: { $stderr }

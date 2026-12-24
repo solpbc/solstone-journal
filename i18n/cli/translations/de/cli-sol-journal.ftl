@@ -1351,13 +1351,13 @@ journal.cli.journal.indexer.query.unreadable = Journal-Index ist nicht lesbar ({
 
 journal.cli.journal.indexer.receipt.absent = letzter Scan: nicht erfasst
 
-journal.cli.journal.indexer.receipt.full.finished = letzter Scan: Vollscan ({ $time } ms), indexiert { $indexed }, entfernt { $removed }, fehlgeschlagen { $failed }
+journal.cli.journal.indexer.receipt.full.finished = letzter Scan: Vollscan ({ $time }), indexiert { $indexed }, entfernt { $removed }, fehlgeschlagen { $failed }
 
-journal.cli.journal.indexer.receipt.full.stopped = letzter Scan: Vollscan abgebrochen ({ $time } ms): { $error }
+journal.cli.journal.indexer.receipt.full.stopped = letzter Scan: Vollscan abgebrochen ({ $time }): { $error }
 
-journal.cli.journal.indexer.receipt.light.finished = letzter Scan: leichter Scan ({ $time } ms), indexiert { $indexed }, entfernt { $removed }, fehlgeschlagen { $failed }
+journal.cli.journal.indexer.receipt.light.finished = letzter Scan: leichter Scan ({ $time }), indexiert { $indexed }, entfernt { $removed }, fehlgeschlagen { $failed }
 
-journal.cli.journal.indexer.receipt.light.stopped = letzter Scan: leichter Scan abgebrochen ({ $time } ms): { $error }
+journal.cli.journal.indexer.receipt.light.stopped = letzter Scan: leichter Scan abgebrochen ({ $time }): { $error }
 
 journal.cli.journal.indexer.rel.absolute = ungültiger { $rel }-Pfad: { $rel } muss relativ zum Journal sein
 
@@ -1409,7 +1409,7 @@ journal.cli.journal.indexer.speaker.missing = Transkript der Sprecherkante fehlt
 
 journal.cli.journal.indexer.speaker.unresolved = Transkript der Sprecherkante unaufgelöst für { $composite_id }
 
-journal.cli.journal.indexer.status.check = letzte Suchprüfung: um { $time } ms, indexiert { $indexed }, entfernt { $removed }
+journal.cli.journal.indexer.status.check = letzte Suchprüfung: { $time }, indexiert { $indexed }, entfernt { $removed }
 
 journal.cli.journal.indexer.status.check.absent = letzte Suchprüfung: nicht erfasst
 

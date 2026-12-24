@@ -7903,3 +7903,96 @@ journal.window.settings.vision.category.ignored = इस तरह की स्
 journal.window.settings.vision.category.instruction = { $label } के लिए निर्देश
 
 journal.window.settings.vision.category.level = { $label } कितना मायने रखता है
+
+journal.window.network.device.sources.recent = ऑडियो, स्क्रीन और स्थान में सिर्फ़ हाल के अपलोड दिखते हैं।
+
+journal.window.settings.facet.receipt.erase.when = { $when ->
+    [today] वापस न लाने पर यह आज पूरी तरह मिट जाएगा।
+    [tomorrow] वापस न लाने पर यह आने वाले कल पूरी तरह मिट जाएगा।
+   *[date] वापस न लाने पर यह { $erase_day } को पूरी तरह मिट जाएगा।
+    }
+
+journal.window.settings.garmin.runs.receipt.moved.erases.when = { $when ->
+    [today] वह { $garmin } सिंक रन ट्रैश में भेज दिया गया। वापस न लाने पर यह आज पूरी तरह मिट जाएगा।
+    [tomorrow] वह { $garmin } सिंक रन ट्रैश में भेज दिया गया। वापस न लाने पर यह आने वाले कल पूरी तरह मिट जाएगा।
+   *[date] वह { $garmin } सिंक रन ट्रैश में भेज दिया गया। वापस न लाने पर यह { $erase_day } को पूरी तरह मिट जाएगा।
+    }
+
+journal.window.settings.removal.history.event.trashed.by.update = अपडेट के कारण ट्रैश में भेजा गया
+
+journal.window.settings.removal.history.group.merged.zip.count = { $quantity ->
+    [one] जर्नल मिलाने से बनी { $count } ZIP
+   *[other] जर्नल मिलाने से बनी { $count } ZIP
+    }
+
+journal.window.settings.removal.kind.merged.zip = जर्नल मिलाने से बनी ZIP
+
+journal.window.settings.trash.erase.when = { $when ->
+    [today] आज मिटेगा
+    [tomorrow] आने वाले कल मिटेगा
+   *[date] { $erase_day } को मिटेगा
+    }
+
+journal.window.settings.trash.kind.label.merged.zip = जर्नल मिलाने से बनी ZIP
+
+journal.window.sources.bluesky.confirm.action.item.count = { $quantity ->
+    [one] खाता जोड़ें और { $count } आइटम लाएँ
+   *[other] खाता जोड़ें और { $count } आइटम लाएँ
+    }
+
+journal.window.sources.bluesky.confirm.est.segment.count = { $quantity ->
+    [one] { $count } खंड
+   *[other] { $count } खंड
+    }
+
+journal.window.sources.bluesky.confirm.est.thought.count = { $quantity ->
+    [one] { $count } विश्लेषण चरण
+   *[other] { $count } विश्लेषण चरण
+    }
+
+journal.window.sources.bluesky.fact.removed.count = { $quantity ->
+    [one] { $count } आइटम (आगे के सिंक में वापस नहीं आएगा)
+   *[other] { $count } आइटम (आगे के सिंक में वापस नहीं आएँगे)
+    }
+
+journal.window.sources.bluesky.prog.of.count = { $quantity ->
+    [one] { $target } में से { $fetched } आइटम लाया जा रहा है
+   *[other] { $target } में से { $fetched } आइटम लाए जा रहे हैं
+    }
+
+journal.window.sources.bluesky.row.steady.account = { $quantity ->
+    [one] { $account } · आपके जर्नल में { $count } आइटम · पिछली जाँच: { $when }
+   *[other] { $account } · आपके जर्नल में { $count } आइटम · पिछली जाँच: { $when }
+    }
+
+journal.window.sources.bluesky.row.steady.accounts = { $quantity ->
+    [one] { $accounts } खाते · आपके जर्नल में { $count } आइटम · पिछली जाँच: { $when }
+   *[other] { $accounts } खाते · आपके जर्नल में { $count } आइटम · पिछली जाँच: { $when }
+    }
+
+journal.window.sources.bluesky.row.syncing.count = { $quantity ->
+    [one] { $account }: अब तक { $count } आइटम लाया जा रहा है।
+   *[other] { $account }: अब तक { $count } आइटम लाए जा रहे हैं।
+    }
+
+journal.window.sources.bluesky.row.syncing.of.count = { $quantity ->
+    [one] { $account }: { $total } में से { $done } आइटम लाया जा रहा है।
+   *[other] { $account }: { $total } में से { $done } आइटम लाए जा रहे हैं।
+    }
+
+journal.window.sources.bluesky.state.media.missing.count = { $quantity ->
+    [one] खाता होस्ट से { $count } मीडिया अटैचमेंट नहीं लाया जा सका। उसकी पोस्ट आपके जर्नल में रहती है।
+   *[other] खाता होस्ट से { $count } मीडिया अटैचमेंट नहीं लाए जा सके। उनकी पोस्ट आपके जर्नल में रहती हैं।
+    }
+
+journal.window.sources.bluesky.state.media.pending.count = { $quantity ->
+    [one] { $count } मीडिया अटैचमेंट अभी आ रहा है या प्रोसेस हो रहा है।
+   *[other] { $count } मीडिया अटैचमेंट अभी आ रहे हैं या प्रोसेस हो रहे हैं।
+    }
+
+journal.window.sources.bluesky.state.unreadable.count = { $quantity ->
+    [one] { $count } रिकॉर्ड पढ़ा नहीं जा सका और छोड़ दिया गया।
+   *[other] { $count } रिकॉर्ड पढ़े नहीं जा सके और छोड़ दिए गए।
+    }
+
+journal.window.sources.email.connect.guide.step1.sentence = { $link_start }Google ऐप पासवर्ड खोलें{ $link_end } और अपने Google खाते में साइन इन करें।

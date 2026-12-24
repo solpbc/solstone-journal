@@ -4601,7 +4601,7 @@ journal.setup.recovery.secret.hide = လျှို့ဝှက်ကီး ဖ
 journal.setup.recovery.secret.show = လျှို့ဝှက်ကီး ပြ
 journal.setup.recovery.stop = ပြန်ယူမှု ရပ်
 journal.setup.recovery.stop.unread = ရပ်တန့်မှု ရလဒ်ကို ဖတ်မရပါ။ ပြန်ယူမှု အခြေအနေ စစ်ဆေးပါ။
-journal.setup.recovery.unavailable = ပြန်ယူမှု မှတ်တမ်းကို ဖတ်မရပါ။ သင့်ဂျာနယ် အသုံးပြုရန် အဆင်သင့် မဖြစ်သေးပါ။
+journal.setup.recovery.unavailable = ပြန်ယူမှု အချက်အလက်ကို သုံးမရပါ၊ ထို့ကြောင့် သင့်ဂျာနယ် အဆင်သင့် မဖြစ်သေးပါ။ အကူအညီ ရယူပါ၊ ထိုအချိန်အထိ သင့်အရန်မိတ္တူကို မူလအတိုင်း ထားပါ: ၎င်းတွင် သင့်ဂျာနယ်၏ တစ်ခုတည်းသော မိတ္တူ ရှိနေနိုင်သည်။
 journal.setup.recovery.unfinished = ပြန်ယူမှု မပြီးသေးပါ။ ဆက်လုပ်ရန် ပြန်ရယူကီးကို ထည့်ပါ။
 journal.setup.restore.application.key.id = အက်ပ်ကီး ID
 journal.setup.restore.back = ယင်းအစား ဂျာနယ်အသစ် စတင်
@@ -4770,3 +4770,33 @@ journal.window.items.screenshot.untitled = မျက်နှာပြင်ပ�
 journal.window.shared.list.next = { $items }၊ { $next }
 
 journal.window.year.thread.group.seen.once = တစ်ကြိမ်သာ တွေ့ရှိ
+
+journal.setup.restore.reason.configuration.unconfirmed = သင့်ဂျာနယ်ကို ပြန်ယူပြီးဖြစ်သော်လည်း အရန်သိမ်း ဆက်တင်များကို အတည်မပြုနိုင်ပါ။ သင့်ဂျာနယ်ကို ဖွင့်ပြီး ကုဒ်ဝှက်ထားသည့် အရန်မိတ္တူ ဖွင့်ထားခြင်း ရှိမရှိ စစ်ဆေးပါ။
+
+journal.window.body.workout.trash.recovers.until.when = { $when ->
+    [today] ပြန်လည်ရယူခြင်း မပြုပါက ယနေ့ အပြီးဖျက်မည်။
+    [tomorrow] ပြန်လည်ရယူခြင်း မပြုပါက မနက်ဖြန် အပြီးဖျက်မည်။
+   *[date] ပြန်လည်ရယူခြင်း မပြုပါက { $erase_day } တွင် အပြီးဖျက်မည်။
+    }
+
+journal.window.shared.day.grid.range.first = အပိုင်းအခြားသည် { $start_day } မှ စတင်သည်။ နောက်ဆုံးရက်ကို ရွေးပါ။
+
+journal.window.shared.day.grid.range.last = { $start_day } မှ အပိုင်းအခြားကို အဆုံးသတ်သည်
+
+journal.window.shared.day.grid.range.shown = { $first_day } မှ { $last_day } အထိ ပြသနေသည်
+
+journal.window.shared.diagnostic.console.context = ဆက်စပ်အကြောင်းအရာ
+
+journal.window.shared.diagnostic.console.reference = ရည်ညွှန်းကုဒ်
+
+journal.window.shared.diagnostic.console.time = အချိန်
+
+journal.window.shared.gate.drawer.not.measured = မရှိသေးပါ
+
+journal.window.shared.gate.drawer.seconds = { $seconds } စက္ကန့်
+
+journal.window.shared.gate.drawer.statements = ပြောဆိုချက်များ
+
+journal.window.shared.status.pane.visible.text.update.status.unknown = အပ်ဒိတ် ရှိမရှိ မသိနိုင်ပါ
+
+journal.window.shell.connection.details = ချိတ်ဆက်မှု အသေးစိတ်

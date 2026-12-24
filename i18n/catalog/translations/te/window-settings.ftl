@@ -8493,3 +8493,96 @@ journal.window.settings.vision.category.ignored = ఈ రకం స్క్ర�
 journal.window.settings.vision.category.instruction = { $label } కోసం సూచన
 
 journal.window.settings.vision.category.level = { $label } ఎంత ముఖ్యం
+
+journal.window.network.device.sources.recent = ఆడియో, స్క్రీన్, లొకేషన్ ఇటీవలి అప్‌లోడ్‌లను మాత్రమే చూపిస్తాయి.
+
+journal.window.settings.facet.receipt.erase.when = { $when ->
+        [today] మీరు దీన్ని రీస్టోర్ చేయకపోతే ఈ రోజు తుడిచివేస్తారు.
+        [tomorrow] మీరు దీన్ని రీస్టోర్ చేయకపోతే రేపు తుడిచివేస్తారు.
+       *[date] మీరు దీన్ని రీస్టోర్ చేయకపోతే { $erase_day } నాడు తుడిచివేస్తారు.
+    }
+
+journal.window.settings.garmin.runs.receipt.moved.erases.when = { $when ->
+        [today] ఆ { $garmin } సింక్ రన్‌ను ట్రాష్‌కు తరలించారు. మీరు దీన్ని రీస్టోర్ చేయకపోతే ఈ రోజు తుడిచివేస్తారు.
+        [tomorrow] ఆ { $garmin } సింక్ రన్‌ను ట్రాష్‌కు తరలించారు. మీరు దీన్ని రీస్టోర్ చేయకపోతే రేపు తుడిచివేస్తారు.
+       *[date] ఆ { $garmin } సింక్ రన్‌ను ట్రాష్‌కు తరలించారు. మీరు దీన్ని రీస్టోర్ చేయకపోతే { $erase_day } నాడు తుడిచివేస్తారు.
+    }
+
+journal.window.settings.removal.history.event.trashed.by.update = అప్‌డేట్ వల్ల ట్రాష్‌కు తరలింది
+
+journal.window.settings.removal.history.group.merged.zip.count = { $quantity ->
+        [one] జర్నల్ జత నుండి { $count } ZIP ఫైల్
+       *[other] జర్నల్ జతల నుండి { $count } ZIP ఫైళ్లు
+    }
+
+journal.window.settings.removal.kind.merged.zip = జర్నల్ జత నుండి ZIP ఫైల్
+
+journal.window.settings.trash.erase.when = { $when ->
+        [today] ఈ రోజు తుడిచివేస్తారు
+        [tomorrow] రేపు తుడిచివేస్తారు
+       *[date] { $erase_day } నాడు తుడిచివేస్తారు
+    }
+
+journal.window.settings.trash.kind.label.merged.zip = జర్నల్ జత నుండి ZIP ఫైల్
+
+journal.window.sources.bluesky.confirm.action.item.count = { $quantity ->
+        [one] ఖాతా చేర్చి { $count } అంశాన్ని తీసుకురండి
+       *[other] ఖాతా చేర్చి { $count } అంశాలను తీసుకురండి
+    }
+
+journal.window.sources.bluesky.confirm.est.segment.count = { $quantity ->
+        [one] { $count } సెగ్మెంట్
+       *[other] { $count } సెగ్మెంట్‌లు
+    }
+
+journal.window.sources.bluesky.confirm.est.thought.count = { $quantity ->
+        [one] { $count } ఆలోచన
+       *[other] { $count } ఆలోచనలు
+    }
+
+journal.window.sources.bluesky.fact.removed.count = { $quantity ->
+        [one] { $count } అంశం (తర్వాత సింక్ చేసినప్పుడు తిరిగి రాదు)
+       *[other] { $count } అంశాలు (తర్వాత సింక్ చేసినప్పుడు తిరిగి రావు)
+    }
+
+journal.window.sources.bluesky.prog.of.count = { $quantity ->
+        [one] { $target } అంశంలో { $fetched } తీసుకువస్తోంది
+       *[other] { $target } అంశాలలో { $fetched } తీసుకువస్తోంది
+    }
+
+journal.window.sources.bluesky.row.steady.account = { $quantity ->
+        [one] { $account } · మీ జర్నల్‌లో { $count } అంశం · చివరిసారి తనిఖీ చేసింది { $when }
+       *[other] { $account } · మీ జర్నల్‌లో { $count } అంశాలు · చివరిసారి తనిఖీ చేసింది { $when }
+    }
+
+journal.window.sources.bluesky.row.steady.accounts = { $quantity ->
+        [one] { $accounts } ఖాతాలు · మీ జర్నల్‌లో { $count } అంశం · చివరిసారి తనిఖీ చేసింది { $when }
+       *[other] { $accounts } ఖాతాలు · మీ జర్నల్‌లో { $count } అంశాలు · చివరిసారి తనిఖీ చేసింది { $when }
+    }
+
+journal.window.sources.bluesky.row.syncing.count = { $quantity ->
+        [one] { $account }: ఇప్పటివరకు { $count } అంశం తీసుకువస్తోంది.
+       *[other] { $account }: ఇప్పటివరకు { $count } అంశాలు తీసుకువస్తోంది.
+    }
+
+journal.window.sources.bluesky.row.syncing.of.count = { $quantity ->
+        [one] { $account }: { $total } అంశంలో { $done } తీసుకువస్తోంది.
+       *[other] { $account }: { $total } అంశాలలో { $done } తీసుకువస్తోంది.
+    }
+
+journal.window.sources.bluesky.state.media.missing.count = { $quantity ->
+        [one] ఖాతా హోస్ట్ నుండి { $count } మీడియా అటాచ్‌మెంట్‌ను తీసుకురాలేకపోయింది. దాని పోస్ట్ మీ జర్నల్‌లోనే ఉంటుంది.
+       *[other] ఖాతా హోస్ట్ నుండి { $count } మీడియా అటాచ్‌మెంట్‌లను తీసుకురాలేకపోయింది. వాటి పోస్ట్‌లు మీ జర్నల్‌లోనే ఉంటాయి.
+    }
+
+journal.window.sources.bluesky.state.media.pending.count = { $quantity ->
+        [one] { $count } మీడియా అటాచ్‌మెంట్ ఇంకా వస్తోంది లేదా ప్రాసెస్ అవుతోంది.
+       *[other] { $count } మీడియా అటాచ్‌మెంట్‌లు ఇంకా వస్తున్నాయి లేదా ప్రాసెస్ అవుతున్నాయి.
+    }
+
+journal.window.sources.bluesky.state.unreadable.count = { $quantity ->
+        [one] { $count } నమోదును చదవలేకపోయింది, దాన్ని దాటవేసింది.
+       *[other] { $count } నమోదులను చదవలేకపోయింది, వాటిని దాటవేసింది.
+    }
+
+journal.window.sources.email.connect.guide.step1.sentence = { $link_start }Google app passwords తెరిచి{ $link_end }, మీ Google ఖాతాలో సైన్ ఇన్ చేయండి.

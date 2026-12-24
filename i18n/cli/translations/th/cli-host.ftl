@@ -487,11 +487,11 @@ journal.cli.doctor.durability.clean.outstanding = { $quantity ->
 }
 
 journal.cli.doctor.durability.closed = { $quantity ->
-   *[other] รอบที่เริ่มเป็นรุ่น { $successor } (unix { $time }) ปิดรุ่น { $generation } แล้ว: รายการรับเข้า { $total } รายการ ออกจากการทำงานแล้ว { $exited } รายการ journal หยุด { $retired } รายการ ไม่เคยได้รับอนุญาต { $never } รายการ
+   *[other] การเริ่มทำงานรุ่น { $successor } ({ $time }) ปิดรุ่น { $generation } แล้ว: รับเข้า { $total } รายการ ออกไปแล้ว { $exited } รายการ journal หยุด { $retired } รายการ ไม่เคยได้รับอนุญาต { $never } รายการ
 }
 
 journal.cli.doctor.durability.closed.restarted = { $quantity ->
-   *[other] รอบที่เริ่มเป็นรุ่น { $successor } (unix { $time }) ปิดรุ่น { $generation } แล้ว: รายการรับเข้า { $total } รายการ ออกจากการทำงานแล้ว { $exited } รายการ journal หยุด { $retired } รายการ ไม่เคยได้รับอนุญาต { $never } รายการ; คอมพิวเตอร์เริ่มทำงานใหม่แล้วหลังจากนั้น
+   *[other] การเริ่มทำงานรุ่น { $successor } ({ $time }) ปิดรุ่น { $generation } แล้ว: รับเข้า { $total } รายการ ออกไปแล้ว { $exited } รายการ journal หยุด { $retired } รายการ ไม่เคยได้รับอนุญาต { $never } รายการ คอมพิวเตอร์เริ่มทำงานใหม่หลังจากนั้น
 }
 
 journal.cli.doctor.durability.heading.aside = ไฟล์ภายในที่แยกเก็บไว้ ({ $count }):
@@ -1752,7 +1752,7 @@ journal.cli.host.mcp.connect.help = usage: { $syntax }{ $line_break }{ $line_bre
 
 journal.cli.host.mcp.connect.local.config.error = { $term } ภายในเครื่อง: { $url } (อ่านการกำหนดค่า journal ไม่ได้)
 
-journal.cli.host.mcp.connect.local.disabled = { $term } ภายในเครื่อง: { $url } (ปิดอยู่ในมุมมองเอเจนต์)
+journal.cli.host.mcp.connect.local.disabled = { $term } ภายในเครื่อง: { $url } (ปิดอยู่ในหน้าเอเจนต์)
 
 journal.cli.host.mcp.connect.local.listening = { $term } ภายในเครื่อง: { $url } (รอรับการเชื่อมต่อ)
 
@@ -1764,13 +1764,13 @@ journal.cli.host.mcp.connect.local.unreachable = { $term } ภายในเค
 
 journal.cli.host.mcp.connect.not.compiled = บิลด์นี้ไม่มี { $cmd }
 
-journal.cli.host.mcp.connect.pairing.closed = ช่วงเวลาที่จับคู่ได้: ปิดอยู่ เปิดมุมมองเอเจนต์ของ journal ของคุณเพื่อรับรหัสจับคู่:
+journal.cli.host.mcp.connect.pairing.closed = ช่วงเวลาที่จับคู่ได้: ปิดอยู่ เปิดหน้าเอเจนต์ของ journal ของคุณเพื่อรับรหัสจับคู่:
 
-journal.cli.host.mcp.connect.pairing.locked = ช่วงเวลาที่จับคู่ได้: ล็อกอยู่หลังจากพยายามหลายครั้งเกินไป เปิดมุมมองเอเจนต์ของ journal ของคุณเพื่อรับรหัสจับคู่ใหม่:
+journal.cli.host.mcp.connect.pairing.locked = ช่วงเวลาที่จับคู่ได้: ล็อกอยู่หลังจากพยายามหลายครั้งเกินไป เปิดหน้าเอเจนต์ของ journal ของคุณเพื่อรับรหัสจับคู่ใหม่:
 
 journal.cli.host.mcp.connect.pairing.open = ช่วงเวลาที่จับคู่ได้: เปิดอยู่ (หมดอายุเมื่อ { $expires_at })
 
-journal.cli.host.mcp.connect.pairing.other.door = ช่วงเวลาที่จับคู่ได้: รหัสจับคู่ปัจจุบันใช้สำหรับช่องทางเชื่อมต่ออื่น เปิดมุมมองเอเจนต์ของ journal ของคุณเพื่อรับรหัสจับคู่สำหรับภายในเครื่อง:
+journal.cli.host.mcp.connect.pairing.other.door = ช่วงเวลาที่จับคู่ได้: รหัสจับคู่ปัจจุบันใช้สำหรับช่องทางเชื่อมต่ออื่น เปิดหน้าเอเจนต์ของ journal ของคุณเพื่อรับรหัสจับคู่สำหรับภายในเครื่อง:
 
 journal.cli.host.mcp.connect.pairing.unavailable = ช่วงเวลาที่จับคู่ได้: ไม่มีข้อมูล (อ่านที่เก็บ { $oauth_term } ไม่ได้)
 
@@ -3407,3 +3407,22 @@ journal.cli.host.service.refused.unit.state = `{ $command }` ไม่สำเ�
 journal.cli.host.service.unchecked.file = `{ $command }` ตรวจสอบไฟล์บริการที่ { $path } ไม่ได้: { $cause }
 
 journal.cli.host.service.unchecked.registration = `{ $command }` ตรวจสอบการลงทะเบียนบริการไม่ได้: { $cause }
+
+journal.cli.doctor.backup.check.failed = { $found ->
+    [damage] เปิดการสำรองข้อมูลอยู่ สุ่มตรวจล่าสุด: ไม่สำเร็จเมื่อ { $date } พบความเสียหาย
+    [refused] เปิดการสำรองข้อมูลอยู่ สุ่มตรวจล่าสุด: ไม่สำเร็จเมื่อ { $date } ปลายทางปฏิเสธคีย์สำรองข้อมูล
+    [missing] เปิดการสำรองข้อมูลอยู่ สุ่มตรวจล่าสุด: ไม่สำเร็จเมื่อ { $date } ไม่พบข้อมูลสำรองที่ปลายทาง
+   *[unrecorded] เปิดการสำรองข้อมูลอยู่ สุ่มตรวจล่าสุด: ไม่สำเร็จเมื่อ { $date }
+}
+
+journal.cli.doctor.backup.check.failed.elsewhere = { $found ->
+    [damage] เปิดการสำรองข้อมูลอยู่ สุ่มตรวจล่าสุด: ไม่สำเร็จเมื่อ { $date } พบความเสียหาย (การตั้งค่าเดิมซึ่งอาจเก็บสำเนาเดียวของสื่อที่ย้ายออกจากเครื่อง)
+    [refused] เปิดการสำรองข้อมูลอยู่ สุ่มตรวจล่าสุด: ไม่สำเร็จเมื่อ { $date } ปลายทางปฏิเสธคีย์สำรองข้อมูล (การตั้งค่าเดิมซึ่งอาจเก็บสำเนาเดียวของสื่อที่ย้ายออกจากเครื่อง)
+   *[missing] เปิดการสำรองข้อมูลอยู่ สุ่มตรวจล่าสุด: ไม่สำเร็จเมื่อ { $date } ไม่พบข้อมูลสำรองที่ปลายทาง (การตั้งค่าเดิมซึ่งอาจเก็บสำเนาเดียวของสื่อที่ย้ายออกจากเครื่อง)
+}
+
+journal.cli.doctor.backup.see.status = รัน `{ $command_status }` เพื่อดูข้อผิดพลาด
+
+journal.cli.doctor.backup.status.taken.over = ปิดการสำรองข้อมูลอยู่ journal ของคุณอีกชุดรับหน้าที่ดูแลข้อมูลสำรองที่เข้ารหัสแล้ว
+
+journal.cli.host.install.models.parakeet.ready.parakeet.cpp.check.failed.record = ตรวจสอบ { $literal_1 } ไม่สำเร็จ: หลักฐานการติดตั้งของโมเดลเสียงพูดหายไป อ่านไม่ได้ หรือไม่ตรงกับไฟล์ที่ { $path } รัน `{ $install_command }` เพื่อซ่อมแซม

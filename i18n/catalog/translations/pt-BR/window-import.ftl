@@ -1486,7 +1486,7 @@ journal.window.import.detail.merge.links.left.out =
 
 journal.window.import.detail.merge.owner.collision = este diário é de { $journal_owner }, e o diário importado marca { $archive_owner } como titular. a titularidade deste diário não mudou; a outra pessoa entrou como uma entidade comum.
 
-journal.window.import.detail.merge.owner.collision.staged = este diário é de { $journal_owner }, e o diário importado marca { $archive_owner } como titular. a titularidade deste diário não mudou; a outra pessoa foi selecionada para mesclar e não foi adicionada.
+journal.window.import.detail.merge.owner.collision.staged = este diário pertence a { $journal_owner }, e o diário importado marca { $archive_owner } como titular. a titularidade deste diário não mudou; os detalhes da outra pessoa ficaram retidos e não foram adicionados.
 
 journal.window.import.detail.merge.skipped =
     { $quantity ->
@@ -1495,18 +1495,16 @@ journal.window.import.detail.merge.skipped =
        *[other] { $count } ignorados
     }
 
-journal.window.import.detail.merge.staged =
-    { $quantity ->
-        [one] { $count } selecionada para mesclar
-        [many] { $count } selecionadas para mesclar
-       *[other] { $count } selecionadas para mesclar
+journal.window.import.detail.merge.staged = { $quantity ->
+    [one] { $count } retida, não adicionada
+    [many] { $count } retidas, não adicionadas
+   *[other] { $count } retidas, não adicionadas
     }
 
-journal.window.import.detail.merge.staged.omitted =
-    { $quantity ->
-        [one] mais { $count } selecionada para mesclar
-        [many] mais { $count } selecionadas para mesclar
-       *[other] mais { $count } selecionadas para mesclar
+journal.window.import.detail.merge.staged.omitted = { $quantity ->
+    [one] mais { $count } retida
+    [many] mais { $count } retidas
+   *[other] mais { $count } retidas
     }
 
 journal.window.import.detail.outcome.next.check.before.reimport = antes de importar este arquivo de novo, confira no seu diário se já há algo dele lá.
@@ -3372,7 +3370,7 @@ journal.window.import.strings.source.source = fonte
 
 journal.window.import.strings.stage.stage = etapa
 
-journal.window.import.strings.staged.entities.staged.entities = entidades selecionadas para mesclar
+journal.window.import.strings.staged.entities.staged.entities = entidades retidas, não adicionadas
 
 journal.window.import.strings.staging.staging = preparação
 
@@ -4288,4 +4286,22 @@ journal.window.notifications.unread.count = { $count ->
     [one] { $count } não lida
     [many] { $count } não lidas
    *[other] { $count } não lidas
+    }
+
+journal.window.body.workout.trash.recovers.until.when = { $when ->
+    [today] será apagado hoje a menos que você o recupere.
+    [tomorrow] será apagado amanhã a menos que você o recupere.
+   *[date] será apagado em { $erase_day } a menos que você o recupere.
+    }
+
+journal.window.import.removal.receipt.erase.when.many = { $when ->
+    [today] serão apagadas hoje a menos que você as recupere.
+    [tomorrow] serão apagadas amanhã a menos que você as recupere.
+   *[date] serão apagadas em { $erase_day } a menos que você as recupere.
+    }
+
+journal.window.import.removal.receipt.erase.when.one = { $when ->
+    [today] será apagada hoje a menos que você a recupere.
+    [tomorrow] será apagada amanhã a menos que você a recupere.
+   *[date] será apagada em { $erase_day } a menos que você a recupere.
     }

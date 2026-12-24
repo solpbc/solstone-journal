@@ -4696,3 +4696,59 @@ journal.window.thinking.runs.updated.days.year = { $quantity ->
     [one] { $year } · { $count } दिन
    *[other] { $year } · { $count } दिन
     }
+
+journal.window.agents.activity.tally.deleted = { $quantity ->
+    [one] मूल प्रति मिटा दी गई: { $number_start }{ $count }{ $number_end }
+   *[other] मूल प्रतियाँ मिटा दी गईं: { $number_start }{ $count }{ $number_end }
+    }
+
+journal.window.agents.activity.tally.empty = { $quantity ->
+    [one] कुछ भी मेल नहीं खाता: { $number_start }{ $count }{ $number_end }
+   *[other] कुछ भी मेल नहीं खाता: { $number_start }{ $count }{ $number_end }
+    }
+
+journal.window.agents.activity.tally.error = { $quantity ->
+    [one] पूरा नहीं हो सका: { $number_start }{ $count }{ $number_end }
+   *[other] पूरा नहीं हो सका: { $number_start }{ $count }{ $number_end }
+    }
+
+journal.window.agents.activity.tally.refused = { $quantity ->
+    [one] अस्वीकृत: { $number_start }{ $count }{ $number_end }
+   *[other] अस्वीकृत: { $number_start }{ $count }{ $number_end }
+    }
+
+journal.window.agents.activity.tally.replayed = { $quantity ->
+    [one] पहले से सहेजा है: { $number_start }{ $count }{ $number_end }
+   *[other] पहले से सहेजा है: { $number_start }{ $count }{ $number_end }
+    }
+
+journal.window.agents.activity.tally.served = { $quantity ->
+    [one] दिया गया: { $number_start }{ $count }{ $number_end }
+   *[other] दिया गया: { $number_start }{ $count }{ $number_end }
+    }
+
+journal.window.agents.activity.tally.stored = { $quantity ->
+    [one] सहेजा गया: { $number_start }{ $count }{ $number_end }
+   *[other] सहेजा गया: { $number_start }{ $count }{ $number_end }
+    }
+
+journal.window.agents.activity.tally.uncertain = { $quantity ->
+    [one] कैसे खत्म हुआ, पता नहीं: { $number_start }{ $count }{ $number_end }
+   *[other] कैसे खत्म हुआ, पता नहीं: { $number_start }{ $count }{ $number_end }
+    }
+
+journal.window.agents.connection.replay.disconnected.route = { $route ->
+    [local] आपके जर्नल ने इस कंप्यूटर पर { $agent_name } का कनेक्शन तोड़ दिया क्योंकि कनेक्ट रहने के लिए इस्तेमाल किया जाने वाला उसका टोकन दो बार इस्तेमाल हुआ। नए जोड़ी बनाने के कोड से इसे फिर कनेक्ट करें।
+    [lan] आपके जर्नल ने आपके नेटवर्क पर { $agent_name } का कनेक्शन तोड़ दिया क्योंकि कनेक्ट रहने के लिए इस्तेमाल किया जाने वाला उसका टोकन दो बार इस्तेमाल हुआ। नए जोड़ी बनाने के कोड से इसे फिर कनेक्ट करें।
+    [relay] आपके जर्नल ने solstone.me पर { $agent_name } का कनेक्शन तोड़ दिया क्योंकि कनेक्ट रहने के लिए इस्तेमाल किया जाने वाला उसका टोकन दो बार इस्तेमाल हुआ। नए जोड़ी बनाने के कोड से इसे फिर कनेक्ट करें।
+    [byo] आपके जर्नल ने आपके अपने डोमेन पर { $agent_name } का कनेक्शन तोड़ दिया क्योंकि कनेक्ट रहने के लिए इस्तेमाल किया जाने वाला उसका टोकन दो बार इस्तेमाल हुआ। नए जोड़ी बनाने के कोड से इसे फिर कनेक्ट करें।
+   *[other] आपके जर्नल ने { $agent_name } का कनेक्शन तोड़ दिया क्योंकि कनेक्ट रहने के लिए इस्तेमाल किया जाने वाला उसका टोकन दो बार इस्तेमाल हुआ। नए जोड़ी बनाने के कोड से इसे फिर कनेक्ट करें।
+    }
+
+journal.window.agents.memory.receipt.erase.when = { $when ->
+    [today] वापस न लाने पर यह आज पूरी तरह मिट जाएगी।
+    [tomorrow] वापस न लाने पर यह आने वाले कल पूरी तरह मिट जाएगी।
+   *[date] वापस न लाने पर यह { $erase_day } को पूरी तरह मिट जाएगी।
+    }
+
+journal.window.thinking.lane.switch.local.from.endpoint = प्रोसेसिंग सीधे आपके जर्नल के कंप्यूटर पर होगी। आपका एंडपॉइंट सहेजा रहेगा। कभी भी वापस जा सकते हैं।

@@ -50,7 +50,7 @@ journal.setup.recovery.stop = parar restauração
 
 journal.setup.recovery.stop.unread = não foi possível ler o resultado da parada. verifique o estado da restauração.
 
-journal.setup.recovery.unavailable = não foi possível ler o que ficou registrado sobre a restauração. seu diário não está pronto para uso.
+journal.setup.recovery.unavailable = não é possível usar o registro da restauração, então seu diário não está pronto. procure ajuda e deixe seu backup como está até lá: ele pode guardar a única cópia do seu diário.
 
 journal.setup.recovery.unfinished = a restauração não terminou. digite sua chave de recuperação para continuar.
 
@@ -3627,3 +3627,79 @@ journal.window.year.year.invalid.detail = Ano inválido, esperado YYYY
 journal.setup.recovery.unfinished.storage = a restauração não terminou. digite sua chave de recuperação e as duas credenciais de armazenamento para continuar.
 
 journal.window.year.thread.group.seen.once = visto uma vez
+
+journal.window.facets.activities.place.device.then = { $device_name } estava { $place } naquele momento
+
+journal.window.facets.experiences.hide.activities.link = { $quantity ->
+    [one] ver a atividade
+    [many] ver as atividades
+   *[other] ver as atividades
+    }
+
+journal.window.facets.experiences.hide.activities.none = esta vivência está oculta.
+
+journal.window.facets.experiences.hide.activities.shown = { $quantity ->
+    [one] esta vivência está oculta. { $count } atividade nela ainda aparece na busca e para agentes conectados. você também pode ocultá-la.
+    [many] esta vivência está oculta. { $count } de atividades nela ainda aparecem na busca e para agentes conectados. você também pode ocultá-las.
+   *[other] esta vivência está oculta. { $count } atividades nela ainda aparecem na busca e para agentes conectados. você também pode ocultá-las.
+    }
+
+journal.window.facets.experiences.people.row.counts.both = { $sent_quantity ->
+    [one] { $sent } compartilhada · { $got_quantity ->
+        [one] { $got } dessa pessoa
+        [many] { $got } dessa pessoa
+       *[other] { $got } dessa pessoa
+    }
+    [many] { $sent } compartilhadas · { $got_quantity ->
+        [one] { $got } dessa pessoa
+        [many] { $got } dessa pessoa
+       *[other] { $got } dessa pessoa
+    }
+   *[other] { $sent } compartilhadas · { $got_quantity ->
+        [one] { $got } dessa pessoa
+        [many] { $got } dessa pessoa
+       *[other] { $got } dessa pessoa
+    }
+    }
+
+journal.window.facets.experiences.people.row.counts.members = { $people_quantity ->
+    [one] { $people } pessoa · { $sent_quantity ->
+        [one] { $sent } compartilhada
+        [many] { $sent } compartilhadas
+       *[other] { $sent } compartilhadas
+    }
+    [many] { $people } de pessoas · { $sent_quantity ->
+        [one] { $sent } compartilhada
+        [many] { $sent } compartilhadas
+       *[other] { $sent } compartilhadas
+    }
+   *[other] { $people } pessoas · { $sent_quantity ->
+        [one] { $sent } compartilhada
+        [many] { $sent } compartilhadas
+       *[other] { $sent } compartilhadas
+    }
+    }
+
+journal.window.facets.experiences.story.none = não há relato aqui.
+
+journal.window.facets.experiences.story.waiting = seu diário ainda não escreveu este relato.
+
+journal.window.shared.day.grid.range.first = o intervalo começa em { $start_day }. escolha o último dia.
+
+journal.window.shared.day.grid.range.last = termina o intervalo iniciado em { $start_day }
+
+journal.window.shared.day.grid.range.shown = mostrando de { $first_day } a { $last_day }
+
+journal.window.shared.diagnostic.console.context = contexto
+
+journal.window.shared.diagnostic.console.reference = referência
+
+journal.window.shared.diagnostic.console.time = horário
+
+journal.window.shared.gate.drawer.not.measured = n/d
+
+journal.window.shared.gate.drawer.seconds = { $seconds } s
+
+journal.window.shared.gate.drawer.statements = falas
+
+journal.window.shared.status.pane.visible.text.update.status.unknown = não dá para saber se há atualização

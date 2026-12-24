@@ -4851,3 +4851,87 @@ journal.window.map.place.recorded.range.today = { $first }至今
 journal.window.map.visible.text.a.night.counts = 在某地点的经过或停留在 { $from } 至 { $to } 之间至少覆盖 2 小时，即计为 1 晚。
 
 journal.window.map.visible.text.one.stop.one.row = 如果你的多台设备同时位于同一个停留点，会合并为一行显示。当时在那里记录的读数会归入这一行。
+
+journal.window.entities.delete.erases.when = { $when ->
+    [today] 除非你恢复，否则今天抹掉。
+    [tomorrow] 除非你恢复，否则明天抹掉。
+   *[date] 除非你恢复，否则将于 { $erase_day } 抹掉。
+    }
+
+journal.window.entities.delete.they.erase.when = { $when ->
+    [today] 除非你恢复，否则它们将在今天抹掉。
+    [tomorrow] 除非你恢复，否则它们将在明天抹掉。
+   *[date] 除非你恢复，否则它们将于 { $erase_day } 抹掉。
+    }
+
+journal.window.entities.faces.self.chosen.alt = 你的头像
+
+journal.window.entities.faces.self.confirmed.lede = 你选择了这张作为头像。
+
+journal.window.entities.faces.self.dismissed.lede = 你选择不为自己设置头像。如果以后发现其他可能是你的头像，这里可能会显示。
+
+journal.window.entities.faces.self.done.chosen = 你的头像已保存。
+
+journal.window.entities.faces.self.done.dismissed = 未为你保存头像。
+
+journal.window.entities.faces.self.done.rejected = 好，这张不是你。
+
+journal.window.entities.faces.self.facet.hint = 选择你的头像
+
+journal.window.entities.faces.self.meeting.alt = 来自 { $day } 的会议中可能是你的一张头像
+
+journal.window.entities.faces.self.not.them = 不是我
+
+journal.window.entities.faces.self.photo.alt = 来自 { $day } 的照片中可能是你的一张头像
+
+journal.window.entities.faces.self.possible.lede = 这些来自你的会议的头像可能是你。在你选定一个之前，都不会使用。
+
+journal.window.entities.faces.self.possible.lede.photos = 这些来自你的会议或照片的头像可能是你。在你选定一个之前，都不会使用。
+
+journal.window.entities.faces.self.possible.lede.photos.only = 这些来自你的照片的头像可能是你。在你选定一个之前，都不会使用。
+
+journal.window.entities.faces.self.possible.title = 选择你的头像
+
+journal.window.entities.faces.self.source.anchored = 在你的姓名旁
+
+journal.window.entities.faces.self.source.box = 在你的视频窗格中
+
+journal.window.entities.faces.self.suggested.title = 这是你吗？
+
+journal.window.facets.activities.place.device.then = { $device_name } 当时位于 { $place }
+
+journal.window.facets.experiences.hide.activities.link = { $quantity ->
+   *[other] 查看活动
+    }
+
+journal.window.facets.experiences.hide.activities.none = 这段经历已隐藏。
+
+journal.window.facets.experiences.hide.activities.shown = { $quantity ->
+   *[other] 这段经历已隐藏。其中仍有 { $count } 项活动会显示在搜索中，并对已连接的智能体可见。你也可以隐藏它们。
+    }
+
+journal.window.facets.experiences.people.row.counts.both = { $sent_quantity ->
+   *[other] 已分享 { $sent } 段 · 来自对方 { $got_quantity ->
+       *[other] { $got } 段
+    }
+    }
+
+journal.window.facets.experiences.people.row.counts.members = { $people_quantity ->
+   *[other] { $people } 人 · 已分享 { $sent_quantity ->
+       *[other] { $sent } 段
+    }
+    }
+
+journal.window.facets.experiences.story.none = 这里没有故事。
+
+journal.window.facets.experiences.story.waiting = 你的 journal 还没写出这个故事。
+
+journal.window.map.month.choice.trip.dates = 在 { $date } 的行程中
+
+journal.window.map.month.live.zoomed.in = 已放大
+
+journal.window.map.month.live.zoomed.out = 已缩小
+
+journal.window.map.time.since.day = 从 { $start } 开始
+
+journal.window.map.time.until.day = 直到 { $end }

@@ -434,9 +434,9 @@ journal.cli.doctor.config.dir.readable.home.missing = o diretório pessoal não 
 
 journal.cli.doctor.config.dir.readable.home.unusable = não é possível ler e gravar no diretório pessoal: { $path }
 
-journal.cli.doctor.config.dir.readable.owner.unavailable = não foi possível localizar a base do usuário: { $error }
+journal.cli.doctor.config.dir.readable.owner.unavailable = não foi possível encontrar seu diretório pessoal: { $error }
 
-journal.cli.doctor.config.dir.readable.owner.windows = a base do usuário do Windows só pode ser lida no Windows
+journal.cli.doctor.config.dir.readable.owner.windows = um diretório pessoal do Windows só pode ser lido no Windows
 
 journal.cli.doctor.config.restore = repare { $config_file } ou restaure-o a partir de um backup
 
@@ -545,18 +545,18 @@ journal.cli.doctor.durability.clean.outstanding = { $quantity ->
 }
 
 journal.cli.doctor.durability.closed = { $quantity ->
-    [one] a geração { $generation } foi encerrada pela inicialização que se tornou a geração { $successor } (unix { $time }): { $total } admissão, já encerrados: { $exited }, parados pelo diário: { $retired }, nunca admitidos: { $never }
-    [many] a geração { $generation } foi encerrada pela inicialização que se tornou a geração { $successor } (unix { $time }): { $total } de admissões, já encerrados: { $exited }, parados pelo diário: { $retired }, nunca admitidos: { $never }
-   *[other] a geração { $generation } foi encerrada pela inicialização que se tornou a geração { $successor } (unix { $time }): { $total } admissões, já encerrados: { $exited }, parados pelo diário: { $retired }, nunca admitidos: { $never }
+    [one] a geração { $generation } foi encerrada pela inicialização que se tornou a geração { $successor } ({ $time }): { $total } admissão, já encerrados: { $exited }, parados pelo diário: { $retired }, nunca admitidos: { $never }
+    [many] a geração { $generation } foi encerrada pela inicialização que se tornou a geração { $successor } ({ $time }): { $total } de admissões, já encerrados: { $exited }, parados pelo diário: { $retired }, nunca admitidos: { $never }
+   *[other] a geração { $generation } foi encerrada pela inicialização que se tornou a geração { $successor } ({ $time }): { $total } admissões, já encerrados: { $exited }, parados pelo diário: { $retired }, nunca admitidos: { $never }
 }
 
 journal.cli.doctor.durability.closed.restarted = { $quantity ->
-    [one] a geração { $generation } foi encerrada pela inicialização que se tornou a geração { $successor } (unix { $time }): { $total } admissão, já encerrados: { $exited }, parados pelo diário: { $retired }, nunca admitidos: { $never }; o computador foi reiniciado desde então
-    [many] a geração { $generation } foi encerrada pela inicialização que se tornou a geração { $successor } (unix { $time }): { $total } de admissões, já encerrados: { $exited }, parados pelo diário: { $retired }, nunca admitidos: { $never }; o computador foi reiniciado desde então
-   *[other] a geração { $generation } foi encerrada pela inicialização que se tornou a geração { $successor } (unix { $time }): { $total } admissões, já encerrados: { $exited }, parados pelo diário: { $retired }, nunca admitidos: { $never }; o computador foi reiniciado desde então
+    [one] a geração { $generation } foi encerrada pela inicialização que se tornou a geração { $successor } ({ $time }): { $total } admissão, já encerrados: { $exited }, parados pelo diário: { $retired }, nunca admitidos: { $never }; o computador foi reiniciado desde então
+    [many] a geração { $generation } foi encerrada pela inicialização que se tornou a geração { $successor } ({ $time }): { $total } de admissões, já encerrados: { $exited }, parados pelo diário: { $retired }, nunca admitidos: { $never }; o computador foi reiniciado desde então
+   *[other] a geração { $generation } foi encerrada pela inicialização que se tornou a geração { $successor } ({ $time }): { $total } admissões, já encerrados: { $exited }, parados pelo diário: { $retired }, nunca admitidos: { $never }; o computador foi reiniciado desde então
 }
 
-journal.cli.doctor.durability.heading.aside = registros de controle separados ({ $count }):
+journal.cli.doctor.durability.heading.aside = arquivos internos separados ({ $count }):
 
 journal.cli.doctor.durability.heading.closed = execuções encerradas por uma inicialização posterior ({ $count }):
 
@@ -1136,7 +1136,7 @@ journal.cli.doctor.sync.reason.oversized = o arquivo comum tem { $size } bytes; 
 
 journal.cli.doctor.sync.reason.read = não foi possível ler o arquivo observado
 
-journal.cli.doctor.sync.size = a entrada do diretório plano passa do limite de leitura observada: { $path } é { $kind }, { $size } bytes passam de { $limit }
+journal.cli.doctor.sync.size = grande demais para verificar: { $path } ({ $kind }) tem { $size } bytes, acima do limite de { $limit }
 
 journal.cli.doctor.sync.symlink = um item dentro do diretório plano é um link simbólico: { $path }
 
@@ -1380,11 +1380,11 @@ journal.cli.importer.blog.originals = manter cópias da mídia anexada
 
 journal.cli.importer.blog.orphans = respostas sem uma publicação correspondente nesta exportação: { $value }
 
-journal.cli.importer.blog.other = outro site de diários
+journal.cli.importer.blog.other = outro site de blogs
 
 journal.cli.importer.blog.partial = continuar sem os itens listados acima?
 
-journal.cli.importer.blog.platform = de onde veio este diário?
+journal.cli.importer.blog.platform = de onde veio este blog?
 
 journal.cli.importer.blog.reply = resposta
 
@@ -2467,9 +2467,9 @@ journal.cli.maintenance.description.speakers.backfill.labels = nomear os falante
 
 journal.cli.maintenance.description.speakers.backfill.pool = pôr em dia a lista de vozes com o áudio já transcrito e depois procurar a sua voz.
 
-journal.cli.maintenance.description.speakers.candidate.pair.suggestions = Encontrar pares densos de possíveis falantes para Sugestões.
+journal.cli.maintenance.description.speakers.candidate.pair.suggestions = Encontrar pares de vozes que podem ser a mesma pessoa, para a página de sugestões.
 
-journal.cli.maintenance.description.speakers.consolidate.pool = Consolidar possíveis falantes densos.
+journal.cli.maintenance.description.speakers.consolidate.pool = Mesclar vozes sem nome que parecem ser da mesma pessoa.
 
 journal.cli.maintenance.description.speakers.discover.voices = Atualizar o cache de descoberta de vozes recorrentes.
 
@@ -4158,3 +4158,52 @@ journal.cli.think.validation.work.intent = { $work_intent_flag } exige uma solic
 journal.cli.think.wait.cortex = falha na espera pelo cortex: { $error }
 
 journal.cli.think.wait.failed = falha na espera: { $error }
+
+journal.cli.doctor.backup.check.failed = { $found ->
+    [damage] backup ativado; última verificação por amostra registrada: falha em { $date }; danos encontrados
+    [refused] backup ativado; última verificação por amostra registrada: falha em { $date }; chave do backup recusada
+    [missing] backup ativado; última verificação por amostra registrada: falha em { $date }; nenhum backup no destino
+   *[unrecorded] backup ativado; última verificação por amostra registrada: falha em { $date }
+}
+
+journal.cli.doctor.backup.check.failed.elsewhere = { $found ->
+    [damage] backup ativado; última verificação por amostra registrada: falha em { $date }; danos encontrados; configuração substituída, que pode ter guardado a única cópia de mídia liberada
+    [refused] backup ativado; última verificação por amostra registrada: falha em { $date }; chave do backup recusada; configuração substituída, que pode ter guardado a única cópia de mídia liberada
+   *[missing] backup ativado; última verificação por amostra registrada: falha em { $date }; nenhum backup no destino; configuração substituída, que pode ter guardado a única cópia de mídia liberada
+}
+
+journal.cli.doctor.backup.see.status = execute `{ $command_status }` para ver o erro
+
+journal.cli.doctor.backup.status.taken.over = backup desativado; outra cópia do seu diário assumiu o backup criptografado
+
+journal.cli.importer.audio.archive.complete.run = { $operation ->
+    [new] nova execução do acervo de áudio: { $run_id }
+    [resume] execução do acervo de áudio retomada: { $run_id }
+   *[unchanged] execução do acervo de áudio, nada mais para salvar: { $run_id }
+}
+
+journal.cli.importer.audio.archive.left.out.count = { $reason }: { $count }
+
+journal.cli.importer.audio.archive.left.out.reason = { $reason ->
+    [source_rejected] não foi possível usar o arquivo
+    [unreadable] não foi possível ler o arquivo
+    [unsupported] danificado, ou não é um tipo de arquivo que esta importação aceita
+    [changed] o arquivo mudou depois da primeira leitura
+    [bad_duration] a gravação está vazia
+    [unsettled_time] o horário de início não é conhecido
+    [nonexistent_local_time] o horário de início foi pulado por uma mudança de horário
+    [conflicting_evidence] os horários de início não coincidem
+    [interval_conflict] se sobrepõe a outra gravação
+    [held_by_existing_run] já está em outra execução
+    [duplicate_member] a mesma gravação já está nesta execução
+    [published_tile] já há algo salvo para esse horário
+   *[other] outro motivo
+}
+
+journal.cli.importer.audio.archive.members.included = incluída
+
+journal.cli.importer.audio.archive.members.row = { $name } ({ $bytes } bytes, { $duration } ms): { $state }
+
+journal.cli.maintenance.backup.prune.skipped.reason = backup prune: pulado { $reason_field }{ $reason }
+
+journal.cli.maintenance.backup.taken.over = backup: outra cópia do seu diário assumiu o backup criptografado, então ele está desativado aqui. procure ajuda antes de configurar o backup de novo: { $support_link }

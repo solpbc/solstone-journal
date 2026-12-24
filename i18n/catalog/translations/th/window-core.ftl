@@ -4598,7 +4598,7 @@ journal.setup.recovery.secret.hide = ซ่อนคีย์ลับ
 journal.setup.recovery.secret.show = แสดงคีย์ลับ
 journal.setup.recovery.stop = หยุดการกู้คืน
 journal.setup.recovery.stop.unread = อ่านผลลัพธ์การหยุดไม่ได้ ตรวจสอบสถานะการกู้คืน
-journal.setup.recovery.unavailable = อ่านข้อมูลการกู้คืนไม่ได้ journal ของคุณยังไม่พร้อมใช้งาน
+journal.setup.recovery.unavailable = ใช้บันทึกการกู้คืนไม่ได้ journal ของคุณจึงยังไม่พร้อม ขอความช่วยเหลือ และคงข้อมูลสำรองไว้ตามเดิมจนกว่าจะแก้ไขเสร็จ เพราะอาจเป็นสำเนาเดียวของ journal ของคุณ
 journal.setup.recovery.unfinished = การกู้คืนยังไม่เสร็จ ป้อนคีย์กู้คืนของคุณเพื่อทำต่อ
 journal.setup.restore.application.key.id = รหัสคีย์แอปพลิเคชัน
 journal.setup.restore.back = เริ่ม journal ใหม่แทน
@@ -4767,3 +4767,33 @@ journal.window.items.screenshot.untitled = ภาพหน้าจอ
 journal.window.shared.list.next = { $items } { $next }
 
 journal.window.year.thread.group.seen.once = พบครั้งเดียว
+
+journal.setup.restore.reason.configuration.unconfirmed = กู้คืน journal ของคุณแล้ว แต่ยืนยันการตั้งค่าข้อมูลสำรองไม่ได้ เปิด journal และตรวจสอบว่าข้อมูลสำรองที่เข้ารหัสเปิดอยู่
+
+journal.window.body.workout.trash.recovers.until.when = { $when ->
+    [today] จะลบถาวรวันนี้หากคุณไม่กู้คืน
+    [tomorrow] จะลบถาวรพรุ่งนี้หากคุณไม่กู้คืน
+   *[date] จะลบถาวรวันที่ { $erase_day } หากคุณไม่กู้คืน
+    }
+
+journal.window.shared.day.grid.range.first = เริ่มช่วงวันที่ { $start_day } เลือกวันสุดท้าย
+
+journal.window.shared.day.grid.range.last = สิ้นสุดช่วงจากวันที่ { $start_day }
+
+journal.window.shared.day.grid.range.shown = แสดงตั้งแต่ { $first_day } ถึง { $last_day }
+
+journal.window.shared.diagnostic.console.context = บริบท
+
+journal.window.shared.diagnostic.console.reference = รหัสอ้างอิง
+
+journal.window.shared.diagnostic.console.time = เวลา
+
+journal.window.shared.gate.drawer.not.measured = ไม่มีข้อมูล
+
+journal.window.shared.gate.drawer.seconds = { $seconds } วิ
+
+journal.window.shared.gate.drawer.statements = ข้อความย่อย
+
+journal.window.shared.status.pane.visible.text.update.status.unknown = ยังไม่ทราบว่ามีอัปเดตหรือไม่
+
+journal.window.shell.connection.details = รายละเอียดการเชื่อมต่อ

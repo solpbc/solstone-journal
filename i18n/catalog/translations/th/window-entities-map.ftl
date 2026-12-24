@@ -4851,3 +4851,87 @@ journal.window.map.place.recorded.range.today = { $first } ถึงวันน
 journal.window.map.visible.text.a.night.counts = นับเป็น 1 คืนเมื่อการแวะหรือจุดที่แวะพักที่สถานที่หนึ่งครอบคลุมเวลาอย่างน้อย 2 ชั่วโมงระหว่าง { $from } ถึง { $to }
 
 journal.window.map.visible.text.one.stop.one.row = หากมีอุปกรณ์ของคุณมากกว่า 1 เครื่องอยู่ที่จุดแวะเดียวกัน จะนับรวมเป็นแถวเดียว โดยรวมค่าที่วัดได้ในเวลานั้นไว้ด้วย
+
+journal.window.entities.delete.erases.when = { $when ->
+    [today] จะลบถาวรวันนี้หากคุณไม่กู้คืน
+    [tomorrow] จะลบถาวรพรุ่งนี้หากคุณไม่กู้คืน
+   *[date] จะลบถาวรวันที่ { $erase_day } หากคุณไม่กู้คืน
+    }
+
+journal.window.entities.delete.they.erase.when = { $when ->
+    [today] รายการเหล่านี้จะลบถาวรวันนี้หากคุณไม่กู้คืน
+    [tomorrow] รายการเหล่านี้จะลบถาวรพรุ่งนี้หากคุณไม่กู้คืน
+   *[date] รายการเหล่านี้จะลบถาวรวันที่ { $erase_day } หากคุณไม่กู้คืน
+    }
+
+journal.window.entities.faces.self.chosen.alt = รูปโปรไฟล์ของคุณ
+
+journal.window.entities.faces.self.confirmed.lede = คุณเลือกรูปนี้เป็นรูปโปรไฟล์ของคุณ
+
+journal.window.entities.faces.self.dismissed.lede = คุณเลือกไม่ใช้รูปโปรไฟล์ให้ตัวเอง หากพบรูปโปรไฟล์อื่นที่อาจเป็นคุณ รูปนั้นอาจปรากฏที่นี่
+
+journal.window.entities.faces.self.done.chosen = บันทึกรูปโปรไฟล์ของคุณแล้ว
+
+journal.window.entities.faces.self.done.dismissed = ไม่ได้บันทึกรูปโปรไฟล์ให้คุณ
+
+journal.window.entities.faces.self.done.rejected = ตกลง รูปนั้นไม่ใช่คุณ
+
+journal.window.entities.faces.self.facet.hint = เลือกรูปโปรไฟล์ของคุณ
+
+journal.window.entities.faces.self.meeting.alt = รูปโปรไฟล์จากการประชุมเมื่อ { $day } ที่อาจเป็นคุณ
+
+journal.window.entities.faces.self.not.them = ไม่ใช่ฉัน
+
+journal.window.entities.faces.self.photo.alt = รูปโปรไฟล์จากรูปภาพเมื่อ { $day } ที่อาจเป็นคุณ
+
+journal.window.entities.faces.self.possible.lede = รูปโปรไฟล์เหล่านี้จากการประชุมของคุณอาจเป็นคุณ จะยังไม่ใช้รูปใดจนกว่าคุณจะเลือก
+
+journal.window.entities.faces.self.possible.lede.photos = รูปโปรไฟล์เหล่านี้จากการประชุมหรือรูปภาพของคุณอาจเป็นคุณ จะยังไม่ใช้รูปใดจนกว่าคุณจะเลือก
+
+journal.window.entities.faces.self.possible.lede.photos.only = รูปโปรไฟล์เหล่านี้จากรูปภาพของคุณอาจเป็นคุณ จะยังไม่ใช้รูปใดจนกว่าคุณจะเลือก
+
+journal.window.entities.faces.self.possible.title = เลือกรูปโปรไฟล์ของคุณ
+
+journal.window.entities.faces.self.source.anchored = ข้างชื่อของคุณ
+
+journal.window.entities.faces.self.source.box = ในไทล์วิดีโอของคุณ
+
+journal.window.entities.faces.self.suggested.title = นี่ใช่คุณไหม?
+
+journal.window.facets.activities.place.device.then = ตอนนั้น { $device_name } อยู่ { $place }
+
+journal.window.facets.experiences.hide.activities.link = { $quantity ->
+   *[other] ดูกิจกรรม
+    }
+
+journal.window.facets.experiences.hide.activities.none = ซ่อนประสบการณ์นี้แล้ว
+
+journal.window.facets.experiences.hide.activities.shown = { $quantity ->
+   *[other] ซ่อนประสบการณ์นี้แล้ว แต่กิจกรรม { $count } รายการข้างในยังแสดงในการค้นหาและต่อเอเจนต์ที่เชื่อมต่ออยู่ คุณซ่อนรายการเหล่านั้นได้เช่นกัน
+    }
+
+journal.window.facets.experiences.people.row.counts.both = { $sent_quantity ->
+    *[other] แชร์ { $sent } รายการ · { $got_quantity ->
+        *[other] จากอีกฝ่าย { $got } รายการ
+    }
+}
+
+journal.window.facets.experiences.people.row.counts.members = { $people_quantity ->
+    *[other] { $people } คน · { $sent_quantity ->
+        *[other] แชร์ { $sent } รายการ
+    }
+}
+
+journal.window.facets.experiences.story.none = ยังไม่มีเรื่องราวที่นี่
+
+journal.window.facets.experiences.story.waiting = journal ของคุณยังไม่ได้เขียนเรื่องราวนี้
+
+journal.window.map.month.choice.trip.dates = ในทริป ({ $date })
+
+journal.window.map.month.live.zoomed.in = ซูมเข้าแล้ว
+
+journal.window.map.month.live.zoomed.out = ซูมออกแล้ว
+
+journal.window.map.time.since.day = ตั้งแต่ { $start }
+
+journal.window.map.time.until.day = จนถึง { $end }

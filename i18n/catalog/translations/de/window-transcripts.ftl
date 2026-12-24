@@ -927,7 +927,7 @@ journal.window.health.schedule.names.maintenance.backup.prune.backup.cleanup = A
 
 journal.window.health.schedule.names.maintenance.backup.run.backup = Sicherung
 
-journal.window.health.schedule.names.maintenance.backup.verify.backup.check = Sicherungsprüfung
+journal.window.health.schedule.names.maintenance.backup.verify.backup.check = Sicherungsstichprobe
 
 journal.window.health.schedule.names.maintenance.health.mark.raw.original.media.review = Prüfung der Originalmedien
 
@@ -5195,3 +5195,172 @@ journal.window.transcripts.social.row.like.author = du hast einen Beitrag von { 
 journal.window.transcripts.social.row.repost = du hast einen Beitrag repostet
 
 journal.window.transcripts.social.row.repost.author = du hast einen Beitrag von { $author } repostet
+
+journal.window.health.device.capture.offline.adding = { $device } fügt deinem Journal Daten hinzu.
+
+journal.window.health.device.capture.offline.last.added = { $device } hat deinem Journal { $age } Daten hinzugefügt.
+
+journal.window.health.disclosure.label.review.items.on.hold = zurückgestellte Elemente prüfen
+
+journal.window.health.history.left.excluded = Importe, zurückgestellte Elemente und die letzte Woche werden nicht gezählt.
+
+journal.window.health.history.left.outputs = { $quantity ->
+    [one] { $count } Tagesausgabe übrig
+   *[other] { $count } Tagesausgaben übrig
+    }
+
+journal.window.health.history.left.segments = { $quantity ->
+    [one] { $count } Segment übrig
+   *[other] { $count } Segmente übrig
+    }
+
+journal.window.health.history.summary.current = Tage bis { $through_day }: { $metrics }.
+
+journal.window.health.history.summary.stale = bei der letzten Prüfung, Tage bis { $through_day }: { $metrics }.
+
+journal.window.health.integrity.facets.activities = { $quantity ->
+    [one] { $count } Aktivität
+   *[other] { $count } Aktivitäten
+    }
+
+journal.window.health.integrity.facets.leftover.body = { $quantity ->
+    [one] dein Journal hat ihn angelegt, als es eine Aktivität keiner deiner Facetten zuordnen konnte. du kannst ihn so lassen. beim Verschieben in den Papierkorb wird auch alles darin mitverschoben; dort kannst du ihn bis zum Löschdatum wiederherstellen.
+   *[other] dein Journal hat sie angelegt, als es eine Aktivität keiner deiner Facetten zuordnen konnte. du kannst sie so lassen. beim Verschieben eines Ordners in den Papierkorb wird auch alles darin mitverschoben; dort kannst du ihn bis zum Löschdatum wiederherstellen.
+    }
+
+journal.window.health.integrity.facets.leftover.confirm.body = dadurch werden der Ordner "{ $facet }" und alles darin in den Papierkorb verschoben. deine täglichen Transkripte und Originaldateien bleiben unversehrt, und du kannst den Ordner bis zu seinem Löschdatum wiederherstellen.
+
+journal.window.health.integrity.facets.leftover.move.all = { $quantity ->
+    [one] alle ({ $count } Aktivität)
+   *[other] alle { $count } Aktivitäten
+    }
+
+journal.window.health.integrity.facets.leftover.move.changed = "{ $facet }" wurde geändert oder stummgeschaltet, daher wurde nichts verschoben. wähle erneut eine Facette.
+
+journal.window.health.integrity.facets.leftover.move.confirm.action = in "{ $facet }" verschieben
+
+journal.window.health.integrity.facets.leftover.move.confirm.body = der Ordner und seine übrigen Dateien bleiben, wo sie sind. jeder Agent, der "{ $facet }" lesen darf, kann auch lesen, was du dorthin verschiebst. Agenten erhalten keinen neuen Zugriff auf deine Transkripte. später kannst du diese Aktivitäten nicht in eine andere Facette verschieben.
+
+journal.window.health.integrity.facets.leftover.move.confirm.cancel = so lassen
+
+journal.window.health.integrity.facets.leftover.move.confirm.title = { $quantity ->
+    [one] { $count } Aktivität in "{ $facet }" verschieben?
+   *[other] { $count } Aktivitäten in "{ $facet }" verschieben?
+    }
+
+journal.window.health.integrity.facets.leftover.move.conflicts = { $quantity ->
+    [one] { $count } Aktivität blieb im Ordner, meist weil "{ $facet }" schon eine derselben Art aus derselben Zeit hat. du kannst sie dort lassen.
+   *[other] { $count } Aktivitäten blieben im Ordner, meist weil "{ $facet }" schon Aktivitäten derselben Art aus denselben Zeiten hat. du kannst sie dort lassen.
+    }
+
+journal.window.health.integrity.facets.leftover.move.done = { $quantity ->
+    [one] { $count } Aktivität in "{ $facet }" verschoben. der Ordner und seine übrigen Dateien sind noch da.
+   *[other] { $count } Aktivitäten in "{ $facet }" verschoben. der Ordner und seine übrigen Dateien sind noch da.
+    }
+
+journal.window.health.integrity.facets.leftover.move.facet.choose = Facette wählen
+
+journal.window.health.integrity.facets.leftover.move.facet.label = verschieben in
+
+journal.window.health.integrity.facets.leftover.move.facet.missing = wähle zuerst eine Facette.
+
+journal.window.health.integrity.facets.leftover.move.facet.none = keine deiner Facetten kann Aktivitäten annehmen. füge in den Einstellungen eine hinzu oder hebe die Stummschaltung auf.
+
+journal.window.health.integrity.facets.leftover.move.gone = dieser Ordner hat sich nach der letzten Prüfung geändert. prüfe erneut, was jetzt darin liegt.
+
+journal.window.health.integrity.facets.leftover.move.hidden = { $day } · ausgeblendet
+
+journal.window.health.integrity.facets.leftover.move.load.failed = die Aktivitäten in diesem Ordner konnten nicht aufgelistet werden. versuch es noch einmal; bleibt das so, hol dir Hilfe.
+
+journal.window.health.integrity.facets.leftover.move.none.chosen = wähle zuerst mindestens eine Aktivität.
+
+journal.window.health.integrity.facets.leftover.move.none.left = in diesem Ordner sind keine Aktivitäten mehr übrig.
+
+journal.window.health.integrity.facets.leftover.move.open = Aktivitäten in Facette verschieben
+
+journal.window.health.integrity.facets.leftover.move.submit = Aktivitäten verschieben
+
+journal.window.health.integrity.facets.leftover.move.unfinished = das Verschieben konnte nicht abgeschlossen werden, und einige Aktivitäten liegen möglicherweise an beiden Orten. verschiebe den Rest erneut in "{ $facet }". bleibt das so, hol dir Hilfe.
+
+journal.window.health.integrity.facets.leftover.move.unread = { $quantity ->
+    [one] { $count } Tag in diesem Ordner hat einen beschädigten Datensatz; seine Aktivitäten können nicht verschoben werden.
+   *[other] { $count } Tage in diesem Ordner haben einen beschädigten Datensatz; ihre Aktivitäten können nicht verschoben werden.
+    }
+
+journal.window.health.integrity.facets.leftover.name = Ordner "{ $folder }"
+
+journal.window.health.integrity.facets.leftover.title = { $quantity ->
+    [one] dein Journal hat { $count } übrig gebliebenen Ordner
+   *[other] dein Journal hat { $count } übrig gebliebene Ordner
+    }
+
+journal.window.health.search.checked.elapsed = { $quantity ->
+    [one] zuletzt geprüft vor { $count } Stunde
+   *[other] zuletzt geprüft vor { $count } Stunden
+    }
+
+journal.window.health.search.checked.recent = zuletzt geprüft vor weniger als einer Stunde
+
+journal.window.health.search.checked.removed = { $quantity ->
+    [one] { $count } aus der Suche entfernt
+   *[other] { $count } aus der Suche entfernt
+    }
+
+journal.window.health.search.checked.updated = { $quantity ->
+    [one] { $count } in der Suche aktualisiert
+   *[other] { $count } in der Suche aktualisiert
+    }
+
+journal.window.health.work.hold.files.aside = { $quantity ->
+    [one] { $count } Datei lässt sich nicht verarbeiten, und ein weiterer Versuch hilft nicht.
+   *[other] { $days_quantity ->
+        [one] { $count } Dateien von { $days } Tag lassen sich nicht verarbeiten, und ein weiterer Versuch hilft nicht.
+       *[other] { $count } Dateien aus { $days } Tagen lassen sich nicht verarbeiten, und ein weiterer Versuch hilft nicht.
+    }
+    }
+
+journal.window.health.work.hold.summary.aside = { $quantity ->
+    [one] { $total } zurückgestelltes Element in deinem ganzen Journal.
+   *[other] { $total } zurückgestellte Elemente in deinem ganzen Journal.
+    }
+
+journal.window.health.work.hold.summary.retryable = { $total_quantity ->
+    [one] { $total } zurückgestelltes Element in deinem ganzen Journal · erneut versuchbar: { $retryable }.
+   *[other] { $total } zurückgestellte Elemente in deinem ganzen Journal · erneut versuchbar: { $retryable }.
+    }
+
+journal.window.speakers.who.voice.changed = die Liste der Stimmen hat sich geändert, seit du diese Stimme geöffnet hast. schau unter "unbenannte Stimmen" nach.
+
+journal.window.transcripts.browse.absent = nichts von dieser Quelle an diesem Tag
+
+journal.window.transcripts.stretch.receipt.erase.when = { $when ->
+    [today] es wird heute endgültig gelöscht, wenn du es nicht wiederherstellst.
+    [tomorrow] es wird morgen endgültig gelöscht, wenn du es nicht wiederherstellst.
+   *[date] es wird am { $erase_day } endgültig gelöscht, wenn du es nicht wiederherstellst.
+    }
+
+journal.window.transcripts.stretch.removed.erase.when = { $when ->
+    [today] es wird heute endgültig gelöscht, wenn du es nicht wiederherstellst.
+    [tomorrow] es wird morgen endgültig gelöscht, wenn du es nicht wiederherstellst.
+   *[date] es wird am { $erase_day } endgültig gelöscht, wenn du es nicht wiederherstellst.
+    }
+
+journal.window.transcripts.stretch.removed.range.and.when = { $when ->
+    [today] es wurde zusammen mit allem aus { $date_range } verschoben und kommt nur mit allem zusammen zurück. es wird heute endgültig gelöscht, wenn du es nicht wiederherstellst.
+    [tomorrow] es wurde zusammen mit allem aus { $date_range } verschoben und kommt nur mit allem zusammen zurück. es wird morgen endgültig gelöscht, wenn du es nicht wiederherstellst.
+   *[date] es wurde zusammen mit allem aus { $date_range } verschoben und kommt nur mit allem zusammen zurück. es wird am { $erase_day } endgültig gelöscht, wenn du es nicht wiederherstellst.
+    }
+
+journal.window.transcripts.terminal.empty = dieser Terminal-Eintrag hat keinen Text.
+
+journal.window.transcripts.trash.receipt.segment.erase.when = { $when ->
+    [today] wird heute endgültig gelöscht, wenn du es nicht wiederherstellst.
+    [tomorrow] wird morgen endgültig gelöscht, wenn du es nicht wiederherstellst.
+   *[date] wird am { $erase_day } endgültig gelöscht, wenn du es nicht wiederherstellst.
+    }
+
+journal.window.transcripts.trash.receipt.segments.erase.when = { $when ->
+    [today] sie werden heute endgültig gelöscht, wenn du sie nicht wiederherstellst.
+    [tomorrow] sie werden morgen endgültig gelöscht, wenn du sie nicht wiederherstellst.
+   *[date] sie werden am { $erase_day } endgültig gelöscht, wenn du sie nicht wiederherstellst.
+    }

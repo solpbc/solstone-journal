@@ -237,7 +237,7 @@ journal.window.export.files.formatted =
        *[other] { $count } arquivos
     }
 
-journal.window.export.measuring.initial = medindo seu diário…
+journal.window.export.measuring.initial = contando seu diário. se for grande, pode levar um tempo.
 
 journal.window.export.mode.full.label = cópia completa
 
@@ -1534,7 +1534,7 @@ journal.window.health.schedule.names.maintenance.backup.prune.backup.cleanup = l
 
 journal.window.health.schedule.names.maintenance.backup.run.backup = backup
 
-journal.window.health.schedule.names.maintenance.backup.verify.backup.check = verificação do backup
+journal.window.health.schedule.names.maintenance.backup.verify.backup.check = verificação por amostra do backup
 
 journal.window.health.schedule.names.maintenance.health.mark.raw.original.media.review = revisão de mídia original
 
@@ -1554,7 +1554,7 @@ journal.window.health.schedule.names.maintenance.speakers.discover.voices.voice.
 
 journal.window.health.schedule.names.maintenance.speakers.name.variants.speaker.name.suggestions = sugestões de nomes de quem falou
 
-journal.window.health.schedule.names.maintenance.trash.erase.trash.erase = apagamento da lixeira
+journal.window.health.schedule.names.maintenance.trash.erase.trash.erase = apagamento da lixeira expirada
 
 journal.window.health.schedule.next.duration = em { $duration }
 
@@ -4564,3 +4564,167 @@ journal.window.view.year.source = contado a partir do que seu diário guarda
 journal.window.home.week.days.no.memory = sem lembrança aqui de { $days }.
 
 journal.window.home.week.days.nothing.shared = nada no seu diário de { $days }.
+
+journal.window.export.offload.unconfirmed.body = { $size } de gravações retiradas para liberar espaço não estão neste diário e não vão estar neste ZIP. seu diário não consegue confirmar que seu backup consegue restaurá-las. antes de aposentar este diário, abra o backup e tente restaurá-las.
+
+journal.window.export.offload.unconfirmed.title = não foi possível confirmar se { $days } de gravações mais antigas podem ser restauradas
+
+journal.window.export.ready.meta.dated = { $mode } · { $size } · preparada em { $day } às { $time }
+
+journal.window.export.sized.counting.again = contagem em { $measured_at } · { $days } · { $files }. contando de novo agora.
+
+journal.window.export.sized.on.date = contagem em { $measured_at } · { $days } · { $files }
+
+journal.window.health.device.capture.offline.adding = { $device } está adicionando ao seu diário.
+
+journal.window.health.device.capture.offline.last.added = { $device } adicionou ao seu diário pela última vez { $age }.
+
+journal.window.health.disclosure.label.review.items.on.hold = revisar itens separados
+
+journal.window.health.history.left.excluded = importações, itens separados e a última semana não entram na conta.
+
+journal.window.health.history.left.outputs = { $quantity ->
+    [one] falta { $count } saída diária
+    [many] faltam { $count } de saídas diárias
+   *[other] faltam { $count } saídas diárias
+    }
+
+journal.window.health.history.left.segments = { $quantity ->
+    [one] falta { $count } segmento
+    [many] faltam { $count } de segmentos
+   *[other] faltam { $count } segmentos
+    }
+
+journal.window.health.history.summary.current = dias até { $through_day }: { $metrics }.
+
+journal.window.health.history.summary.stale = na última verificação, dias até { $through_day }: { $metrics }.
+
+journal.window.health.integrity.facets.activities = { $quantity ->
+    [one] { $count } atividade
+    [many] { $count } de atividades
+   *[other] { $count } atividades
+    }
+
+journal.window.health.integrity.facets.leftover.body = { $quantity ->
+    [one] seu diário criou esta pasta quando não conseguiu classificar uma atividade em uma das suas facetas. você pode deixá-la como está. movê-la para a lixeira leva junto tudo o que há nela, e você pode recuperá-la lá até a data em que será apagada.
+    [many] seu diário criou estas pastas quando não conseguiu classificar uma atividade em uma das suas facetas. você pode deixá-las como estão. mover uma para a lixeira leva junto tudo o que há nela, e você pode recuperá-la lá até a data em que será apagada.
+   *[other] seu diário criou estas pastas quando não conseguiu classificar uma atividade em uma das suas facetas. você pode deixá-las como estão. mover uma para a lixeira leva junto tudo o que há nela, e você pode recuperá-la lá até a data em que será apagada.
+    }
+
+journal.window.health.integrity.facets.leftover.confirm.body = isto move a pasta "{ $facet }" e tudo o que há nela para a lixeira. suas transcrições diárias e arquivos originais permanecem intactos, e você pode recuperar a pasta até a data em que será apagada.
+
+journal.window.health.integrity.facets.leftover.move.all = { $quantity ->
+    [one] todas ({ $count } atividade)
+    [many] todas ({ $count } de atividades)
+   *[other] todas ({ $count } atividades)
+    }
+
+journal.window.health.integrity.facets.leftover.move.changed = "{ $facet }" foi alterada ou colocada em pausa, então nada foi movido. escolha uma faceta de novo.
+
+journal.window.health.integrity.facets.leftover.move.confirm.action = mover para "{ $facet }"
+
+journal.window.health.integrity.facets.leftover.move.confirm.body = a pasta e os outros arquivos dela ficam onde estão. qualquer agente com permissão para ler "{ $facet }" vai poder ler o que você mover para lá. os agentes não ganham nenhum acesso novo às suas transcrições. não é possível mover estas atividades para outra faceta depois.
+
+journal.window.health.integrity.facets.leftover.move.confirm.cancel = deixar como está
+
+journal.window.health.integrity.facets.leftover.move.confirm.title = { $quantity ->
+    [one] mover { $count } atividade para "{ $facet }"?
+    [many] mover { $count } de atividades para "{ $facet }"?
+   *[other] mover { $count } atividades para "{ $facet }"?
+    }
+
+journal.window.health.integrity.facets.leftover.move.conflicts = { $quantity ->
+    [one] { $count } atividade ficou na pasta, normalmente porque "{ $facet }" já tem uma do mesmo tipo no mesmo horário. você pode deixá-la lá.
+    [many] { $count } de atividades ficaram na pasta, normalmente porque "{ $facet }" já tem atividades do mesmo tipo nos mesmos horários. você pode deixá-las lá.
+   *[other] { $count } atividades ficaram na pasta, normalmente porque "{ $facet }" já tem atividades do mesmo tipo nos mesmos horários. você pode deixá-las lá.
+    }
+
+journal.window.health.integrity.facets.leftover.move.done = { $quantity ->
+    [one] { $count } atividade movida para "{ $facet }". a pasta e os outros arquivos dela continuam aqui.
+    [many] { $count } de atividades movidas para "{ $facet }". a pasta e os outros arquivos dela continuam aqui.
+   *[other] { $count } atividades movidas para "{ $facet }". a pasta e os outros arquivos dela continuam aqui.
+    }
+
+journal.window.health.integrity.facets.leftover.move.facet.choose = escolher uma faceta
+
+journal.window.health.integrity.facets.leftover.move.facet.label = mover para
+
+journal.window.health.integrity.facets.leftover.move.facet.missing = escolha uma faceta primeiro.
+
+journal.window.health.integrity.facets.leftover.move.facet.none = nenhuma das suas facetas pode receber atividades. adicione ou reative uma nas configurações.
+
+journal.window.health.integrity.facets.leftover.move.gone = esta pasta mudou depois da última verificação. verifique de novo para ver o que há nela agora.
+
+journal.window.health.integrity.facets.leftover.move.hidden = { $day } · oculta
+
+journal.window.health.integrity.facets.leftover.move.load.failed = não foi possível listar as atividades nesta pasta. tente novamente e, se continuar acontecendo, procure ajuda.
+
+journal.window.health.integrity.facets.leftover.move.none.chosen = escolha pelo menos uma atividade primeiro.
+
+journal.window.health.integrity.facets.leftover.move.none.left = não restam atividades nesta pasta.
+
+journal.window.health.integrity.facets.leftover.move.open = mover atividades para uma faceta
+
+journal.window.health.integrity.facets.leftover.move.submit = mover atividades
+
+journal.window.health.integrity.facets.leftover.move.unfinished = não foi possível concluir a movimentação, e algumas atividades podem estar nos dois lugares. mova o que restou para "{ $facet }" de novo. se continuar acontecendo, procure ajuda.
+
+journal.window.health.integrity.facets.leftover.move.unread = { $quantity ->
+    [one] { $count } dia nesta pasta tem um registro danificado, então as atividades dele não podem ser movidas.
+    [many] { $count } de dias nesta pasta têm um registro danificado, então as atividades deles não podem ser movidas.
+   *[other] { $count } dias nesta pasta têm um registro danificado, então as atividades deles não podem ser movidas.
+    }
+
+journal.window.health.integrity.facets.leftover.name = pasta "{ $folder }"
+
+journal.window.health.integrity.facets.leftover.title = { $quantity ->
+    [one] seu diário tem { $count } pasta que sobrou
+    [many] seu diário tem { $count } de pastas que sobraram
+   *[other] seu diário tem { $count } pastas que sobraram
+    }
+
+journal.window.health.search.checked.elapsed = { $quantity ->
+    [one] última verificação há { $count } hora
+    [many] última verificação há { $count } de horas
+   *[other] última verificação há { $count } horas
+    }
+
+journal.window.health.search.checked.recent = última verificação há menos de uma hora
+
+journal.window.health.search.checked.removed = { $quantity ->
+    [one] { $count } removido da busca
+    [many] { $count } removidos da busca
+   *[other] { $count } removidos da busca
+    }
+
+journal.window.health.search.checked.updated = { $quantity ->
+    [one] { $count } atualizado na busca
+    [many] { $count } atualizados na busca
+   *[other] { $count } atualizados na busca
+    }
+
+journal.window.health.work.hold.files.aside = { $quantity ->
+    [one] { $count } arquivo não pode ser processado, e tentar novamente não vai ajudar.
+    [many] { $days_quantity ->
+        [one] { $count } de arquivos de { $days } dia não podem ser processados, e tentar novamente não vai ajudar.
+        [many] { $count } de arquivos ao longo de { $days } de dias não podem ser processados, e tentar novamente não vai ajudar.
+       *[other] { $count } de arquivos ao longo de { $days } dias não podem ser processados, e tentar novamente não vai ajudar.
+    }
+   *[other] { $days_quantity ->
+        [one] { $count } arquivos de { $days } dia não podem ser processados, e tentar novamente não vai ajudar.
+        [many] { $count } arquivos ao longo de { $days } de dias não podem ser processados, e tentar novamente não vai ajudar.
+       *[other] { $count } arquivos ao longo de { $days } dias não podem ser processados, e tentar novamente não vai ajudar.
+    }
+    }
+
+journal.window.health.work.hold.summary.aside = { $quantity ->
+    [one] { $total } item separado no seu diário.
+    [many] { $total } de itens separados no seu diário.
+   *[other] { $total } itens separados no seu diário.
+    }
+
+journal.window.health.work.hold.summary.retryable = { $total_quantity ->
+    [one] { $total } item separado no seu diário · { $retryable } pode ter uma nova tentativa.
+    [many] { $total } de itens separados no seu diário · { $retryable } podem ter uma nova tentativa.
+   *[other] { $total } itens separados no seu diário · { $retryable } podem ter uma nova tentativa.
+    }
