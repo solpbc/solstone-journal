@@ -172,6 +172,8 @@ class Element {
     this._innerHTML = '';
   }
 
+  get childNodes() { return this.children; }
+
   get id() {
     return this.getAttribute('id') || '';
   }
