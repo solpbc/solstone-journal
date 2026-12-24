@@ -263,6 +263,7 @@
       this.requestSignature = '';
       this.requestId = '';
       this.mainState = this.emptyMainState();
+      this.end = new Promise((resolve) => { this.ending = resolve; });
       this.buildShell();
     }
 
@@ -293,6 +294,7 @@
     }
 
     destroy() {
+      this.ending();
       this.close({ restoreFocus: false });
       this.backdrop.remove();
       // The lists it told have gone with it.
@@ -940,8 +942,9 @@
       };
       const draw = async (result) => {
         // Opened again and still loading, the sheet shows the change as out once
-        // it has loaded, and is then told how it ended.
-        if (out && openSheet && !openSheet.presence) await openSheet.loading;
+        // it has loaded, and is then told how it ended. What it reads has no end
+        // once its page has gone.
+        if (out && openSheet && !openSheet.presence) await Promise.race([openSheet.loading, openSheet.end]);
         const found = result.state === 'saved' ? result.value || record?.(read) || {} : await other?.();
         free();
         const sheet = at() || this;
@@ -1038,7 +1041,9 @@
         // The voice can be another person's by a name sent before this one.
         other: async () => {
           const before = Array.from(names).filter(([id]) => id !== requestId);
-          const saved = before.length ? await check().catch(() => null) : null;
+          // Read also when speakers has gone meanwhile, so the voice is let go.
+          const saved = before.length
+            ? await window.SolWrites.page().read(OPERATIONS_URL, { fresh: true, scope: 'shell' }).catch(() => null) : null;
           return before.map(([id, name]) => {
             const result = made(saved, id);
             return result && { ...result, entity_name: result.entity_name || result.target_entity_name || name };

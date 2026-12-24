@@ -2138,6 +2138,53 @@ module.exports = async function speakersWritesCases(manifestDir) {
     });
   }
 
+  for (const reading of ['the sheet, opened again, is still loading', 'an earlier name is looked up']) {
+    await test(`a name refused, and speakers left while ${reading}: told, and on the return the voice can be named`, async () => {
+      const p = await open('/app/speakers/');
+      const refused = () => { p.j.next = { commit: false, reply: refusal(400, 'invalid_request_value') }; };
+      await openVoice(p, 'c1');
+      await pickPerson(p);
+      let read = /\/presence$/;
+      if (reading === 'an earlier name is looked up') {
+        read = /\/identify\/operations$/;
+        refused();
+        p.q('.spk-who-confirm').click();
+        await settle();
+        p.q('.spk-who-preview-return').click();
+        await pickFound(p);
+        p.holds.push((call) => read.test(call.url));
+        refused();
+        p.q('.spk-who-confirm').click();
+      } else {
+        p.holds.push((call) => call.method === 'POST' || read.test(call.url));
+        p.q('.spk-who-confirm').click();
+        await settle();
+        await closeSheet(p);
+        await openVoice(p, 'c1');
+        p.writes()[0].answer({ error: 'no: conflict', reason_code: 'invalid_request_value' }, 400);
+      }
+      await settle();
+      assert.ok(p.calls.some((call) => read.test(call.url) && !call.settled), 'the read is out');
+      const told = p.notices.length;
+      p.leave();
+      await settle();
+      p.holds.length = 0;
+      p.j.next = null;
+      p.calls.filter((call) => !call.settled).forEach((call) => call.answer(p.j.answers(call.url)));
+      await settle();
+      assert.strictEqual(p.notices.length, told + 1, JSON.stringify(p.notices));
+      p.window.history.pushState({ solRoute: { id: 'again', owner: 'router' } }, '', '/app/speakers/');
+      p.place();
+      await p.mount();
+      await openVoice(p, 'c1');
+      await pickPerson(p);
+      assert.deepStrictEqual([p.q('.spk-who-confirm').disabled, p.q('.spk-who-preview-return').disabled], [false, false]);
+      p.q('.spk-who-confirm').click();
+      await settle();
+      assert.deepStrictEqual(named(p), ['c1 is near-c1']);
+    });
+  }
+
   await test('a name that fails with the sheet opened again: said there, and another can be picked', async () => {
     const p = await open('/app/speakers/');
     await openVoice(p, 'c1');
@@ -2389,6 +2436,62 @@ module.exports = async function speakersWritesCases(manifestDir) {
       assert.ok(sheet(p).innerHTML === drawn);
       assert.deepStrictEqual(p.notices.map((notice) => [notice.title, notice.message, notice.action]), [[unconfirmed(p), title, `/app/speakers/${DAY}`]]);
     }
+  });
+
+  await test('two names tried for a voice, and the second refused on another day: speakers left while the first is looked up, it is told once', async () => {
+    for (const leaves of [false, true]) {
+      const p = await open(`/app/speakers/${DAY}`);
+      p.q('.spk-who-trigger').click();
+      await settle();
+      await pickPerson(p);
+      p.j.next = { commit: false, reply: refusal(400, 'invalid_request_value') };
+      p.q('.spk-who-confirm').click();
+      await settle();
+      p.j.next = null;
+      p.q('.spk-who-preview-return').click();
+      await pickFound(p);
+      p.holds.push((call) => call.method === 'POST');
+      p.q('.spk-who-confirm').click();
+      await settle();
+      p.window.solRouter.navigate(`/app/speakers/${TODAY}`);
+      await settle();
+      for (let i = 0; i < 4; i += 1) await pass(p, 100);
+      p.holds[0] = (call) => /\/identify\/operations$/.test(call.url);
+      p.writes()[1].answer({ error: 'no: conflict', reason_code: 'invalid_request_value' }, 400);
+      await settle();
+      const looks = p.calls.filter((call) => /\/identify\/operations$/.test(call.url) && !call.settled);
+      assert.strictEqual(looks.length, 1, 'the first is being looked up');
+      p.holds.length = 0;
+      if (leaves) p.leave();
+      looks[0].answer(p.j.answers(looks[0].url));
+      await settle();
+      assert.strictEqual(p.notices.length, 1, `${leaves ? 'left' : 'stayed'}: ${JSON.stringify(p.notices)}`);
+    }
+  });
+
+  await test('a name with no answer, and a step to another day while its sheet, opened again, is still loading: a notice says so until a return shows it was made', async () => {
+    const p = await open(`/app/speakers/${DAY}`);
+    p.q('.spk-who-trigger').click();
+    await settle();
+    await pickPerson(p);
+    p.j.next = { late: true, reply: () => undefined };
+    p.q('.spk-who-confirm').click();
+    await settle();
+    p.j.next = null;
+    await closeSheet(p);
+    p.holds.push((call) => call.url.endsWith('/presence'));
+    p.q('.spk-who-trigger').click();
+    await settle();
+    p.writes()[0].fail(noAnswer());
+    await settle();
+    p.window.solRouter.navigate(`/app/speakers/${TODAY}`);
+    await settle();
+    for (let i = 0; i < 4; i += 1) await pass(p, 100);
+    p.holds.length = 0;
+    assert.deepStrictEqual(p.notices.map((notice) => notice.title), [unconfirmed(p)]);
+    p.j.late.shift()();
+    await locked(p);
+    assert.deepStrictEqual(p.notices.map((notice) => notice.title), []);
   });
 
   await test('"not a person", made with its reply lost, and pressed again: it doesn\'t send the owner to a list the voice has left', async () => {
