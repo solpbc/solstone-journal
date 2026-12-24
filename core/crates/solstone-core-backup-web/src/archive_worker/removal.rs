@@ -255,6 +255,16 @@ pub fn start(
     })
 }
 
+/// Stands in for `start`, which only takes a reviewed selection.
+#[cfg(all(test, windows, feature = "full-tests"))]
+pub(crate) fn own_as_approval(slot: &SharedOperationSlot, begin: &OwnedArchiveBegin) {
+    slot.lock().unwrap().archive.approval = ApprovalCustody {
+        generation: Some(begin.generation()),
+        ticket: Some(ArchiveTicket(Arc::clone(&begin.ticket.0))),
+        ..Default::default()
+    };
+}
+
 fn current_matches(state: &OperationState, ticket: &ArchiveTicket) -> bool {
     state.archive.matches(ticket)
         && state.archive.approval.generation == Some(ticket.generation())

@@ -663,12 +663,6 @@ fn let_go(state: &mut operation::OperationState, returned: &RejectedArchiveRetur
     true
 }
 
-/// Stands in for `removal::start`, which only takes a reviewed selection.
-#[cfg(all(test, windows, feature = "full-tests"))]
-pub(crate) fn own_as_approval(slot: &SharedOperationSlot, generation: u64) {
-    slot.lock().unwrap().archive.approval.generation = Some(generation);
-}
-
 /// A released return owns nothing, so it is never retained. Its own reservation
 /// ends; a still-current view takes its refused or failed terminal.
 fn discharge_released(state: &mut operation::OperationState, returned: &RejectedArchiveReturn) {
