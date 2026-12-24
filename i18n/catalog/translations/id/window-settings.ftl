@@ -2228,7 +2228,7 @@ journal.window.settings.removal.history.action.finish.stopped = { $presentation 
 }
 
 journal.window.settings.removal.history.action.mailbox.delete = { $quantity ->
-    *[other] dikeluarkan karena dihapus di kotak masuk email Anda
+    *[other] dikeluarkan karena dihapus di kotak surat Anda
 }
 
 journal.window.settings.removal.history.action.originals.release = { $presentation ->

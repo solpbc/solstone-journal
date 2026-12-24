@@ -865,7 +865,7 @@ journal.window.health.integrity.facets.files = { $quantity ->
 }
 
 journal.window.health.integrity.facets.leftover.body = { $quantity ->
-   *[other] jurnal Anda membuat folder ini saat tidak dapat mengelompokkan aktivitas di salah satu faset Anda. Anda dapat membiarkan folder ini apa adanya. memindahkan folder tersebut ke tong sampah turut memindahkan semua isinya, dan Anda dapat memulihkan folder tersebut di sana sampai tanggal penghapusan permanennya.
+   *[other] jurnal Anda membuat folder ini saat tidak dapat mengelompokkan aktivitas ke dalam salah satu faset Anda. Anda dapat membiarkan folder ini apa adanya. memindahkan folder tersebut ke tong sampah turut memindahkan semua isinya, dan Anda dapat memulihkan folder tersebut di sana sampai tanggal penghapusan permanennya.
 }
 
 journal.window.health.integrity.facets.leftover.confirm.body = tindakan ini memindahkan folder "{ $facet }" dan semua isinya ke tong sampah. transkrip harian dan file asli Anda tetap utuh, dan Anda dapat memulihkan folder tersebut sampai tanggal penghapusan permanennya.
@@ -880,7 +880,7 @@ journal.window.health.integrity.facets.leftover.move.confirm.action = pindahkan 
 
 journal.window.health.integrity.facets.leftover.move.confirm.body = folder dan file lainnya tetap di tempatnya. agen mana pun yang diizinkan membaca "{ $facet }" akan dapat membaca apa yang Anda pindahkan ke sana. agen tidak mendapatkan akses baru ke transkrip Anda. Anda tidak dapat memindahkan aktivitas ini ke faset lain nantinya.
 
-journal.window.health.integrity.facets.leftover.move.confirm.cancel = biarkan apa adanya
+journal.window.health.integrity.facets.leftover.move.confirm.cancel = biarkan seperti semula
 
 journal.window.health.integrity.facets.leftover.move.confirm.title = { $quantity ->
    *[other] pindahkan { $count } aktivitas ke "{ $facet }"?

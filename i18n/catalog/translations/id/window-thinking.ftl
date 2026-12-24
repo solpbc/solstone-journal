@@ -1310,7 +1310,7 @@ journal.window.speakers.who.undo.partial.count = { $restored_quantity ->
         } tidak berubah. coba lagi.
     }
 
-journal.window.speakers.who.voice.changed = daftar suara berubah sejak Anda membuka suara ini. periksa di bagian "suara tanpa nama".
+journal.window.speakers.who.voice.changed = daftar suara berubah sejak Anda membuka suara ini. periksa apakah suara itu ada di bagian "suara tanpa nama".
 
 journal.window.speakers.window.explanation.couldn.t.load.known.voices = tidak dapat memuat suara yang dikenal
 

@@ -3296,7 +3296,7 @@ journal.cli.transcribe.sound.helper.spawn = helper ced tidak dapat dimulai: { $d
 
 journal.cli.transcribe.sound.helper.timeout.seconds = helper ced tidak keluar dalam { $seconds } detik
 
-journal.cli.transcribe.sound.helper.unresolved = helper ced belum terselesaikan: { $detail }
+journal.cli.transcribe.sound.helper.unresolved = helper ced tidak dapat di-resolve: { $detail }
 
 journal.cli.transcribe.sound.helper.windows = CED memerlukan pemanggil host Windows
 

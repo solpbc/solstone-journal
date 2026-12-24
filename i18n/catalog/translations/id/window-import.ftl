@@ -72,7 +72,7 @@ journal.setup.refusal.this.journal.is.still.being.restored.and.isn.t.ready.to.us
 
 journal.setup.refusal.this.journal.isn.t.ready.to.use = jurnal ini belum siap digunakan.
 
-journal.setup.refusal.unknown.action = tindakan tidak diketahui
+journal.setup.refusal.unknown.action = tindakan tidak dikenal
 
 journal.setup.refusal.unknown.thinking.choice = pilihan pemikiran tidak diketahui
 

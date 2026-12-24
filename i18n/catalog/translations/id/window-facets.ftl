@@ -1951,7 +1951,7 @@ journal.window.facets.experiences.hide.activities.link = { $quantity ->
 journal.window.facets.experiences.hide.activities.none = pengalaman ini disembunyikan.
 
 journal.window.facets.experiences.hide.activities.shown = { $quantity ->
-   *[other] pengalaman ini disembunyikan. { $count } aktivitas di dalamnya masih tampil di pencarian dan untuk agen terhubung. Anda juga dapat menyembunyikannya.
+   *[other] pengalaman ini disembunyikan. { $count } aktivitas di dalamnya masih tampil di pencarian dan untuk agen yang terhubung. Anda juga dapat menyembunyikannya.
 }
 
 journal.window.facets.experiences.hide.error = tidak dapat menyembunyikan pengalaman ini. tidak ada yang berubah.
@@ -2918,7 +2918,7 @@ journal.window.shared.move.opening.view = membuka tampilan { $view }…
 
 journal.window.shared.move.reload.action = buka
 
-journal.window.shared.move.reload.question = jurnal Anda diperbarui, jadi membuka tampilan ini memuat ulang halaman. apa pun di sini yang belum disimpan akan hilang. tetap buka?
+journal.window.shared.move.reload.question = jurnal Anda diperbarui, jadi membuka tampilan ini akan memuat ulang halaman. apa pun di sini yang belum disimpan akan hilang. tetap buka?
 
 journal.window.shared.question.visible.text.cancel = batal
 

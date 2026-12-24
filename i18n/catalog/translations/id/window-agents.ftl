@@ -2566,9 +2566,9 @@ journal.window.backup.response.detail.missing.request.body = isi permintaan tida
 
 journal.window.backup.response.hosted.restore.handoff.refusal.detail.a.hosted.restore.handoff.is.already = Transfer pemulihan yang di-host sudah dalam penyiapan.
 
-journal.window.backup.response.hosted.restore.handoff.refusal.detail.that.hosted.restore.handoff.capability.has = Kemampuan transfer pemulihan yang di-host itu sudah kedaluwarsa.
+journal.window.backup.response.hosted.restore.handoff.refusal.detail.that.hosted.restore.handoff.capability.has = Token transfer pemulihan yang di-host itu sudah kedaluwarsa.
 
-journal.window.backup.response.hosted.restore.handoff.refusal.detail.that.hosted.restore.handoff.capability.is = Kemampuan transfer pemulihan yang di-host itu tidak valid.
+journal.window.backup.response.hosted.restore.handoff.refusal.detail.that.hosted.restore.handoff.capability.is = Token transfer pemulihan yang di-host itu tidak valid.
 
 journal.window.backup.response.hosted.restore.handoff.refusal.detail.that.hosted.restore.handoff.is.not = Transfer pemulihan yang di-host itu belum siap untuk langkah ini.
 
