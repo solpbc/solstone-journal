@@ -67,7 +67,9 @@
 //   unconfirmed  none of these; it may be saved, now or later. If its answer
 //                still comes while the view is there, `late` is called with it
 //   dropped      a newer act took over, or the view went: draw nothing. What
-//                becomes of it after that reaches the owner as a notice
+//                becomes of it after that reaches the owner as a notice. `gone` says
+//                the view went, or access ended, and `unsent` that this one
+//                hadn't left: a run of several then stops, and says what it left
 //
 // A lock covers the view and leaves it there, with whatever waits for an answer.
 // Nothing is told behind it. At the unlock, before the view's own return, every
@@ -165,8 +167,8 @@
 
   // Ends what is open on a page that goes, or that nobody may hear from again.
   function drop(page) {
-    Array.from(page.acts.values()).forEach((act) => act.end({ state: 'dropped' }));
-    page.owed.splice(0).forEach(({ finish }) => finish({ state: 'dropped' }));
+    Array.from(page.acts.values()).forEach((act) => act.end({ state: 'dropped', gone: true }));
+    page.owed.splice(0).forEach(({ finish, sent }) => finish({ state: 'dropped', gone: true, unsent: !sent }));
   }
 
   // Closes what is open on a page that stays. Each act still gets its answer,
@@ -249,7 +251,7 @@
   }) {
     if (intent === undefined) throw new TypeError(`no intent for ${subject}`);
     if (!repeatable && !kind) throw new TypeError(`no kind for ${subject}`);
-    if (ctx.disposed) return Promise.resolve({ state: 'dropped' });
+    if (ctx.disposed) return Promise.resolve({ state: 'dropped', gone: true, unsent: true });
     const page = pageOf(ctx);
     // A press from just before the lock, which got here behind it.
     if (locked) return new Promise((finish) => page.owed.push({ finish, sent: null }));

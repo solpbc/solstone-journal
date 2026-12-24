@@ -2044,6 +2044,30 @@ module.exports = async function entitiesWritesCases(manifestDir) {
     });
   }
 
+  await test('a note\'s words saved, more typed and saved while the page is being read again: that press is held until the read ends, and nothing else goes before it', async () => {
+    const p = await open(...NOTE_AT['in two facets'].slice(0, 1), CHANGES['moving a note'].prepare);
+    const call = await saveWords(p);
+    typeWords(p, 'more words');
+    p.holds.push((one) => one.method === 'GET');
+    await answered(p, call);
+    const known = p.writes().length;
+    assert.strictEqual(noteRow(p).querySelector('.btn-primary').disabled, true);
+    noteRow(p).querySelector('.btn-primary').onclick();
+    await settle();
+    assert.deepStrictEqual([p.writes().length, typedOn(p)], [known, 'more words']);
+    p.holds.length = 0;
+    for (let i = 0; i < 3; i += 1) {
+      p.calls.filter((one) => one.method === 'GET' && !one.settled).forEach((one) => one.answer(p.j.answers(one.url, {})));
+      await pass(p, 1000);
+    }
+    const second = await pressed(p, () => noteRow(p).querySelector('.btn-primary').click());
+    noteRow(p).querySelector('[data-note-action="hide"]').click();
+    await settle();
+    second.answer({ error: 'Entity request refused', reason_code: 'missing_required_field', detail: 'no: missing_required_field' }, 400);
+    await settle();
+    assert.deepStrictEqual([typedOn(p), p.writes().filter((one) => one.url.endsWith('/hide')).length], ['more words', 0]);
+  });
+
   // `at` makes the first press's change, whose reply was lost, at one point of the
   // second press, which keeps the note in the other facet.
   const keepIn = (p, facet) => {
@@ -2062,6 +2086,18 @@ module.exports = async function entitiesWritesCases(manifestDir) {
     p.j.next = null;
     assert.strictEqual(keepPanel(p).querySelector('.error-message').textContent, unconfirmed(p));
   };
+  await test('while a note is being kept in one facet no words can be typed for it, since its row goes', async () => {
+    const p = await open(...NOTE_AT['in two facets']);
+    noteDo(p, 'keep');
+    const call = await pressed(p, () => keepIn(p, 'work'));
+    keepPanel(p).querySelectorAll('button').at(-1).click();
+    const edit = () => noteRow(p).querySelector('[data-note-action="edit"]');
+    assert.strictEqual(edit().disabled, true);
+    await answered(p, call);
+    for (let i = 0; i < 3; i += 1) await pass(p, 1000);
+    assert.deepStrictEqual([shownIn(p), edit().disabled], [['work'], false]);
+  });
+
   for (const [when, at] of Object.entries({
     'before the second press': (p, land) => land(),
     'between its read and its request': (p, land) => {
@@ -2653,6 +2689,44 @@ module.exports = async function entitiesWritesCases(manifestDir) {
     assert.deepStrictEqual(facetsNow(p), ['work', '', '']);
     assert.strictEqual(p.notices.filter((one) => one.title === p.window.JournalI18n.render('journal.window.entities.facet.detach.set.done', [['total_quantity', p.window.JournalI18n.cardinalQuantity(2)], ['total', '2'], ['facet_name', 'work']])).length, 1);
   });
+
+  const RUNS = {
+    'moving three to a facet': ['Person p2 and Person p3', async () => {
+      const [p, out] = await threeOut('POST');
+      p.byId('facet-pick-move').click();
+      await moveTo(p, 'home');
+      return [p, out];
+    }],
+    'keeping three out of a facet': ['Person p2 and Person p3', async () => {
+      const [p, out] = await threeOut('DELETE');
+      p.byId('facet-pick-detach').click();
+      p.byId('confirmDetachBtn').click();
+      await settle();
+      return [p, out];
+    }],
+    'new words for a note in two facets': [newWords, async () => {
+      const p = await open('/app/entities/#p1', folded('home', 'work'));
+      return [p, [await saveWords(p)]];
+    }],
+  };
+  for (const [name, [item, start]] of Object.entries(RUNS)) {
+    await test(`${name}, and the view left while the first is out: what never went is told, by name`, async () => {
+      const [p, out] = await start();
+      p.leave();
+      p.holds.length = 0;
+      await answered(p, out[0]);
+      for (let i = 0; i < 6; i += 1) await pass(p, 1000);
+      assert.deepStrictEqual([p.writes().length, p.notices.map((one) => [one.title, one.message])], [1, [[notSent(p), item]]]);
+    });
+
+    await test(`${name}, and access ends while the first is out: nothing more goes`, async () => {
+      const [p] = await start();
+      p.window.SolWrites.dropAll();
+      p.holds.length = 0;
+      for (let i = 0; i < 6; i += 1) await pass(p, 1000);
+      assert.deepStrictEqual([p.writes().length, p.notices.length], [1, 0]);
+    });
+  }
 
   await test('deleting several whose answer is lost: sent once, the list says which are left, and nothing says they are still there', async () => {
     const p = await open('/app/entities/', withList);
