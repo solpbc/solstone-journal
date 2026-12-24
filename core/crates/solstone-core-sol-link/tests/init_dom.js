@@ -3702,6 +3702,34 @@ async function runTests(manifestDir, setupCopy) {
       else assert.strictEqual(text, restoreFailedText);
     }
 
+    // Storage that isn't the owner's has no credentials or bucket of theirs to check.
+    for (const code of ['credentials_refused', 'access', 'bucket_not_found']) {
+      const texts = [];
+      for (const lane of ['byo', 'operated']) {
+        const env = createRealHeadRestoreEnv(async (url, _opts, resp) => {
+          if (url === '/init/api/restore/hosted/prepare') return resp(200, { capability: 'cap-1' }, url);
+          if (url === '/init/api/restore/hosted/key') return resp(200, { portal_url: 'https://services.solstone.app/enable/backup?n=1' }, url);
+          if (url.startsWith('/init/api/restore/hosted/a')) return resp(200, { ok: true }, url);
+          if (url === '/init/api/restore/status') return resp(200, { operation: { kind: 'restore_hosted', phase: 'choose_backup' } }, url);
+          if (url === '/init/api/restore/hosted/backups') return resp(200, { backups: sampleBackups() }, url);
+          if (url === '/init/api/restore/find') return resp(200, { backups: sampleBackups() }, url);
+          if (url === '/init/api/restore/hosted/choose' || url === '/init/api/restore/start') return resp(500, { reason_code: code }, url);
+          return resp(200, readyState(), url);
+        });
+        const words = `stub-own-storage-${code}`;
+        const kept = stubCopy.restore.reasons[code];
+        stubCopy.restore.reasons[code] = words;
+        if (lane === 'operated') await bootHostedPicker(env);
+        else await bootByoPicker(env);
+        env.doc.getElementById('restore-start').click();
+        await env.flush();
+        texts.push(env.doc.getElementById('restore-error').textContent === words);
+        if (kept === undefined) delete stubCopy.restore.reasons[code];
+        else stubCopy.restore.reasons[code] = kept;
+      }
+      assert.deepStrictEqual(texts, [true, false], code);
+    }
+
     // 3. Hosted pre-start non-repickable refusals hide #restore-choose, show #restore-find,
     //    increment /init/api/state by +1, and never display restore_failed copy.
     for (const code of [

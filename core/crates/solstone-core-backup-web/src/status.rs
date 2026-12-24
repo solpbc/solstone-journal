@@ -5,7 +5,7 @@ use serde_json::{Map, Value, json};
 use std::path::Path;
 
 use solstone_core_backup::{
-    BackupState, ERROR_TEXT, HostedBinding, LatestTry, WeeklyCheck, backup_answer, check_shown,
+    BackupState, HostedBinding, LatestTry, WeeklyCheck, backup_answer, check_shown,
     load_hosted_binding, read_setup_in_use, setup_in_use,
 };
 use solstone_core_backup_runtime::{next_step::next_step, schedule::scheduled};
@@ -54,7 +54,7 @@ fn hosted_view(binding: Option<&HostedBinding>, operation: Option<&Operation>) -
 // while its terminal phase is still reported. The read waits out a brief holder:
 // a route that just started a worker or poll thread is racing that thread for the
 // slot, and losing the race must not turn its answer into an error.
-pub fn status(root: &Path, operations: &SharedOperationSlot) -> Result<Value, ()> {
+pub fn status(root: &Path, operations: &SharedOperationSlot) -> Result<Value, String> {
     let operation = crate::operation::current(operations);
     status_with_operation(root, operation.as_ref())
 }
@@ -90,7 +90,7 @@ fn schedule(root: &Path) -> Value {
 pub(crate) fn status_with_operation(
     root: &Path,
     operation: Option<&Operation>,
-) -> Result<Value, ()> {
+) -> Result<Value, String> {
     let backup = config::backup(root)?;
     let binding = load_hosted_binding(root);
     let in_use = setup_in_use(&backup, binding.as_ref());
@@ -120,11 +120,6 @@ pub(crate) fn status_with_operation(
     let destination = backup.get("destination").and_then(Value::as_object);
     let pending_val = backup.get("pending_key_revocation");
     let revocation_unresolved = pending_val.is_some();
-    // No page shows what the tool said about cleanup.
-    let mut last_prune = backup.get("last_prune").cloned().unwrap_or(Value::Null);
-    if let Some(cleanup) = last_prune.as_object_mut() {
-        cleanup.remove(ERROR_TEXT);
-    }
     let revocation_pending = pending_val
         .and_then(solstone_core_backup::PendingKeyRevocation::parse)
         .is_some();
@@ -135,7 +130,7 @@ pub(crate) fn status_with_operation(
         "recovery_key_revocation_pending": revocation_pending, "recovery_key_revocation_unresolved": revocation_unresolved,
         "retention": backup.get("retention").cloned().unwrap_or(Value::Null), "offload": backup.get("offload").cloned().unwrap_or(Value::Null), "schedule": schedule(root), "checks_scheduled": scheduled.checks,
         "answer": answer.summary, "next": next, "last_backup": attempt, "last_success_current_setup": success_matches_setup,
-        "last_prune": last_prune, "last_offload": backup.get("last_offload").cloned().unwrap_or(Value::Null), "last_verification": check_shown(&backup, in_use.storage.as_deref()), "last_restore": backup.get("last_restore").cloned().unwrap_or(Value::Null), "hosted": hosted, "offer_hosted_reconnect": offer_hosted_reconnect, "operation": operation_value(root, operation)
+        "last_prune": backup.get("last_prune").cloned().unwrap_or(Value::Null), "last_offload": backup.get("last_offload").cloned().unwrap_or(Value::Null), "last_verification": check_shown(&backup, in_use.storage.as_deref()), "last_restore": backup.get("last_restore").cloned().unwrap_or(Value::Null), "hosted": hosted, "offer_hosted_reconnect": offer_hosted_reconnect, "operation": operation_value(root, operation)
     })))
 }
 
@@ -783,7 +778,7 @@ mod tests {
     }
 
     #[test]
-    fn a_page_gets_no_message_it_does_not_show() {
+    fn a_failed_cleanup_reaches_the_page_with_what_the_tool_said() {
         let root = tempfile::tempdir().unwrap();
         solstone_core_backup::record_prune_result(
             root.path(),
@@ -795,7 +790,7 @@ mod tests {
         .unwrap();
         let sent = super::status(root.path(), &crate::operation::new_slot()).unwrap();
         assert_eq!(sent["last_prune"]["time"], 100);
-        assert!(!sent.to_string().contains("said by the tool"));
+        assert_eq!(sent["last_prune"]["error_text"], "said by the tool");
     }
 
     #[test]

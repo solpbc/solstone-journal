@@ -1,0 +1,16 @@
+{
+  "description": "Shown when a recovery key change is refused because the journal has a personal data server.",
+  "context": "Journal window, backup page. \"get help\" is a link under it.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "06e63041f04f10942408a8332bb24db25720f1ad685d1f11281db0634e0c4787",
+  "max_length": 136,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

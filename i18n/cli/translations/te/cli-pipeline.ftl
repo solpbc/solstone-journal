@@ -186,8 +186,6 @@ journal.cli.backup.prune.failure.bucket.not.found = ప్రూన్ విఫ
 
 journal.cli.backup.prune.failure.failed = ప్రూన్ విఫలమైంది: కారణం ఏదీ ఇవ్వలేదు.
 
-journal.cli.backup.prune.failure.hosted.entitlement.inactive = ప్రూన్ విఫలమైంది: { $company } మీ కోసం బ్యాకప్ నడపడం లేదు.
-
 journal.cli.backup.prune.failure.journal.path.unresolved = ప్రూన్ విఫలమైంది: మీ జర్నల్‌ను కనుగొనలేకపోయింది.
 
 journal.cli.backup.prune.failure.locked = ప్రూన్ విఫలమైంది: గమ్యంలోని బ్యాకప్ లాక్ అయి ఉంది, సాధారణంగా ఇంకా నడుస్తున్న రన్ వల్ల లేదా అంతరాయం కలిగిన రన్ వల్ల.
@@ -345,8 +343,6 @@ journal.cli.backup.rotation.failure.broker.unreachable = రొటేషన్ �
 journal.cli.backup.rotation.failure.bucket.not.found = రొటేషన్ విఫలమైంది: మీ క్రెడెన్షియల్స్ రిపోజిటరీ పేర్కొన్న bucket‌ను తెరవలేవు.
 
 journal.cli.backup.rotation.failure.failed = రొటేషన్ విఫలమైంది: కారణం ఏదీ ఇవ్వలేదు.
-
-journal.cli.backup.rotation.failure.hosted.entitlement.inactive = రొటేషన్ విఫలమైంది: { $company } మీ కోసం బ్యాకప్ నడపడం లేదు.
 
 journal.cli.backup.rotation.failure.journal.path.unresolved = రొటేషన్ విఫలమైంది: మీ జర్నల్‌ను కనుగొనలేకపోయింది.
 

@@ -52,6 +52,7 @@ pub mod owned_dns;
 #[cfg(target_os = "macos")]
 mod parent_watch;
 mod rotation_binding;
+mod settings_error;
 mod state;
 mod step;
 pub mod teardown_configuration;
@@ -71,7 +72,7 @@ pub use defaults::backup_defaults;
 pub use destination::{assemble_backend_env, repository_names_backend};
 pub use exit_reason::reason_for_returncode;
 pub use hosted::{
-    delete_hosted_binding, delete_hosted_binding_if, load_hosted_binding,
+    delete_hosted_binding, delete_hosted_binding_if, hosted_binding_read_path, load_hosted_binding,
     load_hosted_binding_at_root, save_hosted_binding,
 };
 pub use keys::{
@@ -80,6 +81,7 @@ pub use keys::{
 };
 pub use merge::{DamagedSetting, damaged_backup_setting, merge_backup_config};
 pub use rotation_binding::{RotationBindingExclusion, hold_rotation_binding_at_root};
+pub use settings_error::settings_error;
 pub use state::{
     ERROR_TEXT, EarlierOffload, FAILED_ATTEMPTS, FAILING_SINCE, PendingExecution,
     PendingKeyRevocation, backup_paused_at, backup_set_up, backup_setup_fingerprint,

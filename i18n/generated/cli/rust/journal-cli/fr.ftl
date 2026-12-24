@@ -104,7 +104,11 @@ m6a6f75726e616c2e636c692e6261636b75702e64657374696e6174696f6e2e6261636b656e642e7
 
 m6a6f75726e616c2e636c692e6261636b75702e64657374696e6174696f6e2e686f73746564 = { "sol pbc" } exploite le stockage de ta sauvegarde. tu ne peux donc pas changer la destination ici. gère ce stockage dans le portail des services.
 
+m6a6f75726e616c2e636c692e6261636b75702e64657374696e6174696f6e2e726566757365642e616363657373 = your storage refused access. check the bucket name, and that these credentials can read, write and delete there. nothing was saved.
+
 m6a6f75726e616c2e636c692e6261636b75702e64657374696e6174696f6e2e726566757365642e617574682e6661696c6564 = la destination a refusé les identifiants. rien n’a été enregistré.
+
+m6a6f75726e616c2e636c692e6261636b75702e64657374696e6174696f6e2e726566757365642e6261636b75702e6b65792e72656675736564 = your storage accepted these credentials, but your journal's own key couldn't open the backup there, so nothing was saved. get help with this one.
 
 m6a6f75726e616c2e636c692e6261636b75702e64657374696e6174696f6e2e726566757365642e6275636b65742e6e6f742e666f756e64 = ces identifiants ne permettent pas d’ouvrir un compartiment de ce nom. vérifie son nom dans le dépôt. rien n’a été enregistré.
 
@@ -135,6 +139,8 @@ m6a6f75726e616c2e636c692e6261636b75702e656e61626c652e636f6e6669726d2e6b6579 = Ta
 m6a6f75726e616c2e636c692e6261636b75702e656e61626c652e64657374696e6174696f6e2e7265717569726564 = Définis d’abord une destination : { "solstone journal backup destination set" }
 
 m6a6f75726e616c2e636c692e6261636b75702e656e61626c652e6b65792e6d69736d61746368 = Clé de récupération différente de celle attendue.
+
+m6a6f75726e616c2e636c692e6261636b75702e656e61626c652e726566757365642e616363657373 = your storage refused access. check the bucket name, and that these credentials can read, write and delete there. nothing was turned on.
 
 m6a6f75726e616c2e636c692e6261636b75702e656e61626c652e726566757365642e617574682e6661696c6564 = the destination rejected the credentials. nothing was turned on.
 
@@ -299,9 +305,9 @@ m6a6f75726e616c2e636c692e6261636b75702e7072756e652e6661696c7572652e616363657373 
 
 m6a6f75726e616c2e636c692e6261636b75702e7072756e652e6661696c7572652e617574682e6661696c6564 = Prune failed: the backup key couldn't open the destination.
 
-m6a6f75726e616c2e636c692e6261636b75702e7072756e652e6661696c7572652e62696e64696e672e696e76616c6964 = Échec de la purge : les paramètres de sauvegarde de ton journal ne sont plus valides.
+m6a6f75726e616c2e636c692e6261636b75702e7072756e652e6661696c7572652e62696e64696e672e696e76616c6964 = Prune failed: this computer's link to encrypted backup was refused.
 
-m6a6f75726e616c2e636c692e6261636b75702e7072756e652e6661696c7572652e62696e64696e672e73757065727365646564 = Échec de la purge : des paramètres de sauvegarde plus récents ont remplacé ceux-ci.
+m6a6f75726e616c2e636c692e6261636b75702e7072756e652e6661696c7572652e62696e64696e672e73757065727365646564 = Prune failed: another copy of your journal took over encrypted backup.
 
 m6a6f75726e616c2e636c692e6261636b75702e7072756e652e6661696c7572652e62726f6b65722e6572726f72 = Échec de la purge : le service de sauvegarde exploité par { "sol pbc" } n’a pas pu traiter la demande.
 
@@ -309,19 +315,19 @@ m6a6f75726e616c2e636c692e6261636b75702e7072756e652e6661696c7572652e62726f6b65722
 
 m6a6f75726e616c2e636c692e6261636b75702e7072756e652e6661696c7572652e6275636b65742e6e6f742e666f756e64 = Échec de la purge : tes identifiants ne permettent pas d’ouvrir le compartiment nommé dans le dépôt.
 
-m6a6f75726e616c2e636c692e6261636b75702e7072756e652e6661696c7572652e6661696c6564 = Échec de la purge : aucune raison indiquée.
-
-m6a6f75726e616c2e636c692e6261636b75702e7072756e652e6661696c7572652e686f737465642e656e7469746c656d656e742e696e616374697665 = Échec de la purge : { "sol pbc" } n’exploite pas de sauvegarde pour toi.
+m6a6f75726e616c2e636c692e6261636b75702e7072756e652e6661696c7572652e6661696c6564 = Prune failed: it stopped with an error.
 
 m6a6f75726e616c2e636c692e6261636b75702e7072756e652e6661696c7572652e6a6f75726e616c2e706174682e756e7265736f6c766564 = Échec de la purge : impossible de trouver ton journal.
 
 m6a6f75726e616c2e636c692e6261636b75702e7072756e652e6661696c7572652e6c6f636b6564 = Échec de la purge : la sauvegarde à cette destination est verrouillée, généralement par une opération en cours ou interrompue.
 
+m6a6f75726e616c2e636c692e6261636b75702e7072756e652e6661696c7572652e6e6f742e7475726e65642e6f6e2e696e2e706f7274616c = Prune failed: encrypted backup isn't turned on in the services portal.
+
 m6a6f75726e616c2e636c692e6261636b75702e7072756e652e6661696c7572652e72636c6f6e652e756e617661696c61626c65 = Échec de la purge : le programme { "rclone" } est indisponible.
 
 m6a6f75726e616c2e636c692e6261636b75702e7072756e652e6661696c7572652e7265706f2e657869737473 = Échec de la purge : il y a déjà une sauvegarde à cette destination.
 
-m6a6f75726e616c2e636c692e6261636b75702e7072756e652e6661696c7572652e7265706f2e6d697373696e67 = Échec de la purge : il n’y a pas encore de sauvegarde à cette destination.
+m6a6f75726e616c2e636c692e6261636b75702e7072756e652e6661696c7572652e7265706f2e6d697373696e67 = Prune failed: your backup destination couldn't be found.
 
 m6a6f75726e616c2e636c692e6261636b75702e7072756e652e6661696c7572652e7265706f7369746f72792e756e737570706f72746564 = Échec de la purge : le dépôt dans tes paramètres de sauvegarde ne commence ni par { "s3:" } ni par { "b2:" } comme l’exige son type de stockage.
 
@@ -353,7 +359,15 @@ m6a6f75726e616c2e636c692e6261636b75702e726573746f72652e64656772616465642e7265737
 
 m6a6f75726e616c2e636c692e6261636b75702e726573746f72652e6661696c65642e636f756e74657273 = échec de la restauration : { $counters }.
 
+m6a6f75726e616c2e636c692e6261636b75702e726573746f72652e6661696c7572652e616363657373 = restore failed: the destination refused access with these credentials; { $counters }.
+
+m6a6f75726e616c2e636c692e6261636b75702e726573746f72652e6661696c7572652e617574682e6661696c6564 = restore failed: the recovery key entered doesn't open this backup; { $counters }.
+
 m6a6f75726e616c2e636c692e6261636b75702e726573746f72652e6661696c7572652e626f64792e72656275696c642e6661696c6564 = échec de la restauration : impossible de reconstruire ton journal à partir des fichiers restaurés ; { $counters }.
+
+m6a6f75726e616c2e636c692e6261636b75702e726573746f72652e6661696c7572652e6275636b65742e6e6f742e666f756e64 = restore failed: these credentials can't open the bucket the repository names; { $counters }.
+
+m6a6f75726e616c2e636c692e6261636b75702e726573746f72652e6661696c7572652e63726564656e7469616c732e72656675736564 = restore failed: the destination rejected the credentials; { $counters }.
 
 m6a6f75726e616c2e636c692e6261636b75702e726573746f72652e6661696c7572652e64657374696e6174696f6e2e61646d697373696f6e2e6661696c6564 = échec de la restauration : impossible de joindre la destination de sauvegarde ; { $counters }.
 
@@ -377,9 +391,13 @@ m6a6f75726e616c2e636c692e6261636b75702e726573746f72652e6661696c7572652e6a6f75726
 
 m6a6f75726e616c2e636c692e6261636b75702e726573746f72652e6661696c7572652e6a6f75726e616c2e736e617073686f742e6e6f742e666f756e64 = échec de la restauration : aucune sauvegarde de ton journal trouvée ; { $counters }.
 
+m6a6f75726e616c2e636c692e6261636b75702e726573746f72652e6661696c7572652e6c6f636b6564 = restore failed: the backup at the destination is busy; { $counters }.
+
 m6a6f75726e616c2e636c692e6261636b75702e726573746f72652e6661696c7572652e7265636f766572792e636f6e6669726d6174696f6e2e7075626c6973682e6661696c6564 = échec de la restauration : impossible d’enregistrer la confirmation de récupération ; { $counters }.
 
 m6a6f75726e616c2e636c692e6261636b75702e726573746f72652e6661696c7572652e7265636f766572792e6b65792e7075626c6973682e6661696c6564 = échec de la restauration : impossible d’enregistrer la clé de récupération ; { $counters }.
+
+m6a6f75726e616c2e636c692e6261636b75702e726573746f72652e6661696c7572652e7265706f2e6d697373696e67 = restore failed: there's no backup at the destination; { $counters }.
 
 m6a6f75726e616c2e636c692e6261636b75702e726573746f72652e6661696c7572652e7265737469632e756e617661696c61626c65 = échec de la restauration : le programme de sauvegarde { "restic" } est indisponible ; { $counters }.
 
@@ -398,6 +416,8 @@ m6a6f75726e616c2e636c692e6261636b75702e726573746f72652e6661696c7572652e736e61707
 m6a6f75726e616c2e636c692e6261636b75702e726573746f72652e6661696c7572652e736e617073686f742e6c6973742e696f2e6661696c6564 = échec de la restauration : impossible de lire la liste des sauvegardes ; { $counters }.
 
 m6a6f75726e616c2e636c692e6261636b75702e726573746f72652e6661696c7572652e736e617073686f742e73656c656374696f6e2e616d626967756f7573 = échec de la restauration : plusieurs sauvegardes correspondaient et aucune n’a pu être choisie automatiquement ; { $counters }.
+
+m6a6f75726e616c2e636c692e6261636b75702e726573746f72652e6661696c7572652e74696d656f7574 = restore failed: it ran too long and stopped; { $counters }.
 
 m6a6f75726e616c2e636c692e6261636b75702e726573746f72652e6661696c7572652e756e6b6e6f776e2e636f6465 = échec de la restauration : arrêt sans raison indiquée ({ $code }) ; { $counters }.
 
@@ -515,11 +535,13 @@ m6a6f75726e616c2e636c692e6261636b75702e726f746174696f6e2e6661696c6564 = Échec d
 
 m6a6f75726e616c2e636c692e6261636b75702e726f746174696f6e2e6661696c7572652e616363657373 = Échec du remplacement de la clé : la destination a refusé l’autorisation d’écriture.
 
-m6a6f75726e616c2e636c692e6261636b75702e726f746174696f6e2e6661696c7572652e617574682e6661696c6564 = Échec du remplacement de la clé : la destination a refusé les identifiants.
+m6a6f75726e616c2e636c692e6261636b75702e726f746174696f6e2e6661696c7572652e617574682e6661696c6564 = Rotation failed: the backup key couldn't open the destination.
 
-m6a6f75726e616c2e636c692e6261636b75702e726f746174696f6e2e6661696c7572652e62696e64696e672e696e76616c6964 = Échec du remplacement de la clé : les paramètres de sauvegarde de ton journal ne sont plus valides.
+m6a6f75726e616c2e636c692e6261636b75702e726f746174696f6e2e6661696c7572652e6261636b75702e73657475702e6368616e676564 = your backup's setup changed before the change to a new recovery key finished, so replacing the key again can't finish it. run `{ "solstone journal backup recovery-key show" }` and save the new key, and keep the old one too. then get help.
 
-m6a6f75726e616c2e636c692e6261636b75702e726f746174696f6e2e6661696c7572652e62696e64696e672e73757065727365646564 = Échec du remplacement de la clé : des paramètres de sauvegarde plus récents ont remplacé ceux-ci.
+m6a6f75726e616c2e636c692e6261636b75702e726f746174696f6e2e6661696c7572652e62696e64696e672e696e76616c6964 = Rotation failed: this computer's link to encrypted backup was refused.
+
+m6a6f75726e616c2e636c692e6261636b75702e726f746174696f6e2e6661696c7572652e62696e64696e672e73757065727365646564 = Rotation failed: another copy of your journal took over encrypted backup.
 
 m6a6f75726e616c2e636c692e6261636b75702e726f746174696f6e2e6661696c7572652e62726f6b65722e6572726f72 = Échec du remplacement de la clé : le service de sauvegarde exploité par { "sol pbc" } n’a pas pu traiter la demande.
 
@@ -527,19 +549,27 @@ m6a6f75726e616c2e636c692e6261636b75702e726f746174696f6e2e6661696c7572652e62726f6
 
 m6a6f75726e616c2e636c692e6261636b75702e726f746174696f6e2e6661696c7572652e6275636b65742e6e6f742e666f756e64 = Échec du remplacement de la clé : tes identifiants ne permettent pas d’ouvrir le compartiment nommé dans le dépôt.
 
-m6a6f75726e616c2e636c692e6261636b75702e726f746174696f6e2e6661696c7572652e6661696c6564 = Échec du remplacement de la clé : aucune raison indiquée.
+m6a6f75726e616c2e636c692e6261636b75702e726f746174696f6e2e6661696c7572652e63726564656e7469616c732e72656675736564 = Rotation failed: the destination rejected the credentials.
 
-m6a6f75726e616c2e636c692e6261636b75702e726f746174696f6e2e6661696c7572652e686f737465642e656e7469746c656d656e742e696e616374697665 = Échec du remplacement de la clé : { "sol pbc" } n’exploite pas de sauvegarde pour toi.
+m6a6f75726e616c2e636c692e6261636b75702e726f746174696f6e2e6661696c7572652e6661696c6564 = Rotation failed: it stopped with an error.
+
+m6a6f75726e616c2e636c692e6261636b75702e726f746174696f6e2e6661696c7572652e6a6f75726e616c2e62757379 = another change to your journal is still running. try again shortly.
 
 m6a6f75726e616c2e636c692e6261636b75702e726f746174696f6e2e6661696c7572652e6a6f75726e616c2e706174682e756e7265736f6c766564 = Échec du remplacement de la clé : impossible de trouver ton journal.
 
 m6a6f75726e616c2e636c692e6261636b75702e726f746174696f6e2e6661696c7572652e6c6f636b6564 = Échec du remplacement de la clé : la sauvegarde à cette destination est verrouillée, généralement par une opération en cours ou interrompue.
 
+m6a6f75726e616c2e636c692e6261636b75702e726f746174696f6e2e6661696c7572652e6e6f742e7475726e65642e6f6e2e696e2e706f7274616c = Rotation failed: encrypted backup isn't turned on in the services portal.
+
+m6a6f75726e616c2e636c692e6261636b75702e726f746174696f6e2e6661696c7572652e7064732e7265636f766572792e626f756e64 = your recovery key can't be replaced, because your journal's personal data server depends on it.
+
 m6a6f75726e616c2e636c692e6261636b75702e726f746174696f6e2e6661696c7572652e72636c6f6e652e756e617661696c61626c65 = Échec du remplacement de la clé : le programme { "rclone" } est indisponible.
+
+m6a6f75726e616c2e636c692e6261636b75702e726f746174696f6e2e6661696c7572652e7265636f766572792e6b65792e72656675736564 = the recovery key your journal has doesn't open this backup, so the key can't be replaced here. get help with this one.
 
 m6a6f75726e616c2e636c692e6261636b75702e726f746174696f6e2e6661696c7572652e7265706f2e657869737473 = Échec du remplacement de la clé : il y a déjà une sauvegarde à cette destination.
 
-m6a6f75726e616c2e636c692e6261636b75702e726f746174696f6e2e6661696c7572652e7265706f2e6d697373696e67 = Échec du remplacement de la clé : il n’y a pas encore de sauvegarde à cette destination.
+m6a6f75726e616c2e636c692e6261636b75702e726f746174696f6e2e6661696c7572652e7265706f2e6d697373696e67 = Rotation failed: your backup destination couldn't be found.
 
 m6a6f75726e616c2e636c692e6261636b75702e726f746174696f6e2e6661696c7572652e7265706f7369746f72792e756e737570706f72746564 = Échec du remplacement de la clé : le dépôt dans tes paramètres de sauvegarde ne commence ni par { "s3:" } ni par { "b2:" } comme l’exige son type de stockage.
 
@@ -552,6 +582,12 @@ m6a6f75726e616c2e636c692e6261636b75702e726f746174696f6e2e6661696c7572652e756e6b6
 m6a6f75726e616c2e636c692e6261636b75702e726f746174696f6e2e6661696c7572652e756e726561636861626c65 = Échec du remplacement de la clé : impossible de joindre la destination.
 
 m6a6f75726e616c2e636c692e6261636b75702e726f746174696f6e2e6b6579 = Nouvelle clé de récupération (note-la) :{ "\u000a" }{ $key_grid }
+
+m6a6f75726e616c2e636c692e6261636b75702e726f746174696f6e2e6b6579732e6368616e67696e67 = the change to a new recovery key didn't finish. run `{ "solstone journal backup recovery-key show" }` and save the new key, and keep the old one too. replace the key again to finish with the same new key. if that doesn't work, get help.
+
+m6a6f75726e616c2e636c692e6261636b75702e726f746174696f6e2e6b6579732e7265706c61636564 = run `{ "solstone journal backup recovery-key show" }` and save the key it shows. it's the one that opens your backup now.
+
+m6a6f75726e616c2e636c692e6261636b75702e726f746174696f6e2e6b6579732e756e6368616e676564 = your recovery key wasn't replaced. keep the one you saved.
 
 m6a6f75726e616c2e636c692e6261636b75702e726f746174696f6e2e736b6970706564 = Remplacement de la clé de récupération ignoré (sauvegarde non configurée).
 
@@ -571,7 +607,7 @@ m6a6f75726e616c2e636c692e6261636b75702e72756e2e6661696c7572652e62726f6b65722e756
 
 m6a6f75726e616c2e636c692e6261636b75702e72756e2e6661696c7572652e6275636b65742e6e6f742e666f756e64 = Échec de la sauvegarde : tes identifiants ne permettent pas d’ouvrir le compartiment nommé par le dépôt.
 
-m6a6f75726e616c2e636c692e6261636b75702e72756e2e6661696c7572652e6661696c6564 = Backup failed: the backup tool stopped with an error.
+m6a6f75726e616c2e636c692e6261636b75702e72756e2e6661696c7572652e6661696c6564 = Backup failed: it stopped with an error.
 
 m6a6f75726e616c2e636c692e6261636b75702e72756e2e6661696c7572652e6a6f75726e616c2e706174682e756e7265736f6c766564 = Échec de la sauvegarde : impossible de trouver ton journal.
 
@@ -642,6 +678,8 @@ m6a6f75726e616c2e636c692e6261636b75702e737465702e737570706f7274 = get help: { "h
 m6a6f75726e616c2e636c692e6261636b75702e737465702e7472792e62792e68616e64 = run `{ "solstone journal backup run" }` to try again. if this happens again, get help.
 
 m6a6f75726e616c2e636c692e6261636b75702e737465702e7475726e2e6f6e2e696e2e706f7274616c2e7468656e2e747279 = turn it on there, then choose "back up now" in your journal. 30 days after encrypted backup stopped, sol pbc deletes the backup it holds.
+
+m6a6f75726e616c2e636c692e6261636b75702e74656172646f776e2e616c72656164792e6f6666 = backup is already off, so there's nothing to turn off.
 
 m6a6f75726e616c2e636c692e6261636b75702e74656172646f776e2e6261636b75702e6f6e6c792e68656c64 = ta sauvegarde contient la seule copie de certains de tes médias. aucun changement n’a donc été apporté à la sauvegarde. restaure tout depuis la page de sauvegarde, puis réessaie.
 

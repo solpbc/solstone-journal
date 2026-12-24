@@ -463,7 +463,7 @@ pub(crate) fn response(
     {
         let mut state = match deps.operations.lock() {
             Ok(state) => state,
-            Err(_) => return Some(crate::internal_error()),
+            Err(_) => return Some(crate::internal_error("the state of a restore wasn't read")),
         };
         let pending = &state.archive.restore;
         if expected.is_none() && pending.unused.is_empty() {
@@ -471,19 +471,19 @@ pub(crate) fn response(
         }
         let ticket = match &pending.ticket {
             Some(ticket) => ticket,
-            None => return Some(crate::internal_error()),
+            None => return Some(crate::internal_error("the state of a restore wasn't read")),
         };
         let Some(current) = state.current.as_ref().filter(|current| {
             current.generation == ticket.generation()
                 && expected.is_none_or(|id| id == current.generation)
                 && current.view.kind == "offload_restore"
         }) else {
-            return Some(crate::internal_error());
+            return Some(crate::internal_error("the state of a restore wasn't read"));
         };
         if !Arc::ptr_eq(&ticket.0.clock, &deps.clock)
             || ticket.0.root.revalidate_canonical_binding().is_err()
         {
-            return Some(crate::internal_error());
+            return Some(crate::internal_error("the state of a restore wasn't read"));
         }
         let mut view = current.view.clone();
         let discharge = !pending.unused.is_empty()
@@ -503,7 +503,7 @@ pub(crate) fn response(
                 || !state.archive.retained.is_empty()
                 || !Arc::ptr_eq(&pending.unused[0].input.begin.ticket.0, &ticket.0)
             {
-                return Some(crate::internal_error());
+                return Some(crate::internal_error("the state of a restore wasn't read"));
             }
             let unused = &pending.unused[0];
             view.phase = "refused".into();
@@ -532,7 +532,7 @@ pub(crate) fn response(
                 }
                 Some(response)
             }
-            _ => Some(crate::internal_error()),
+            _ => Some(crate::internal_error("the state of a restore wasn't read")),
         }
     }
 }

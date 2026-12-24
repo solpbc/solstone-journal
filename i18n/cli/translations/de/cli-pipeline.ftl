@@ -228,8 +228,6 @@ journal.cli.backup.prune.failure.bucket.not.found = Ausdünnen ist nicht gelunge
 
 journal.cli.backup.prune.failure.failed = Ausdünnen ist nicht gelungen: es wurde kein Grund genannt.
 
-journal.cli.backup.prune.failure.hosted.entitlement.inactive = Ausdünnen ist nicht gelungen: { $company } betreibt keine Sicherung für dich.
-
 journal.cli.backup.prune.failure.journal.path.unresolved = Ausdünnen ist nicht gelungen: dein Journal konnte nicht gefunden werden.
 
 journal.cli.backup.prune.failure.locked = Ausdünnen ist nicht gelungen: die Sicherung am Ziel ist gesperrt, meist durch einen Lauf, der noch läuft, oder einen, der unterbrochen wurde.
@@ -443,8 +441,6 @@ journal.cli.backup.rotation.failure.broker.unreachable = Auswechslung ist nicht 
 journal.cli.backup.rotation.failure.bucket.not.found = Auswechslung fehlgeschlagen: deine Zugangsdaten öffnen den im Repository angegebenen Bucket nicht.
 
 journal.cli.backup.rotation.failure.failed = Auswechslung ist nicht gelungen: es wurde kein Grund genannt.
-
-journal.cli.backup.rotation.failure.hosted.entitlement.inactive = Auswechslung ist nicht gelungen: { $company } betreibt keine Sicherung für dich.
 
 journal.cli.backup.rotation.failure.journal.path.unresolved = Auswechslung ist nicht gelungen: dein Journal konnte nicht gefunden werden.
 

@@ -1,0 +1,16 @@
+{
+  "description": "Result of checking a backup destination: the storage refuses access.",
+  "context": "Journal window, backup page. The credentials exist, but may not do this in that bucket.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "87ca0d4ff2432e060ae13f8fa8cfa7a97a237745a844d1309fb5b2c7fde066c0",
+  "max_length": 48,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

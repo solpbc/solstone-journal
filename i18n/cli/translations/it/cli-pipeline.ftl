@@ -228,8 +228,6 @@ journal.cli.backup.prune.failure.bucket.not.found = Sfoltimento non riuscito: le
 
 journal.cli.backup.prune.failure.failed = Sfoltimento non riuscito: non è stato dato alcun motivo.
 
-journal.cli.backup.prune.failure.hosted.entitlement.inactive = Sfoltimento non riuscito: { $company } non gestisce il backup per te.
-
 journal.cli.backup.prune.failure.journal.path.unresolved = Sfoltimento non riuscito: non è stato possibile trovare il tuo diario.
 
 journal.cli.backup.prune.failure.locked = Sfoltimento non riuscito: il backup alla destinazione è bloccato, di solito da un'esecuzione ancora in corso o da una che è stata interrotta.
@@ -443,8 +441,6 @@ journal.cli.backup.rotation.failure.broker.unreachable = Rotazione non riuscita:
 journal.cli.backup.rotation.failure.bucket.not.found = Rotazione non riuscita: le tue credenziali non consentono di aprire il bucket indicato nel repository.
 
 journal.cli.backup.rotation.failure.failed = Rotazione non riuscita: non è stato dato alcun motivo.
-
-journal.cli.backup.rotation.failure.hosted.entitlement.inactive = Rotazione non riuscita: { $company } non gestisce il backup per te.
 
 journal.cli.backup.rotation.failure.journal.path.unresolved = Rotazione non riuscita: non è stato possibile trovare il tuo diario.
 

@@ -116,6 +116,7 @@ const KNOWN_RESULT_IDS: &[&str] = &[
     "journal.window.backup.response.destination.result.message.repository.is.locked.try.again.shortly",
     "journal.window.backup.response.destination.result.message.could.not.reach.the.backup.destination",
     "journal.window.backup.response.destination.result.message.the.destination.rejected.the.credentials",
+    "journal.window.backup.response.destination.result.message.the.destination.refused.access",
     "journal.window.backup.response.destination.result.message.a.backup.there.doesn.t.open",
     "journal.window.backup.response.destination.result.message.your.journal.already.has.a.backup",
     "journal.window.backup.response.destination.result.message.saved.without.being.checked",
@@ -181,6 +182,18 @@ pub fn error(
     detail: impl Into<Wording>,
 ) -> Response {
     error_with_guidance(status, message, reason_code, detail, None)
+}
+
+/// A refusal with what the owner can open: what the backup tool said, already
+/// through its cleaner, or which step of the journal's own failed.
+pub(crate) fn error_said(
+    status: StatusCode,
+    message: impl Into<Wording>,
+    reason_code: &str,
+    detail: impl Into<Wording>,
+    error_text: Option<String>,
+) -> Response {
+    refuse(status, message, reason_code, detail, None, error_text)
 }
 
 pub fn error_with_guidance(

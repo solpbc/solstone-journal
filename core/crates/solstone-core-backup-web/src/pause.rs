@@ -43,8 +43,9 @@ async fn change(deps: BackupWebDeps, pause: bool) -> axum::response::Response {
         Ok(guard) => guard,
         Err(response) => return response,
     };
-    let Ok(backup) = config::backup(&deps.journal_root) else {
-        return internal_error();
+    let backup = match config::backup(&deps.journal_root) {
+        Ok(backup) => backup,
+        Err(error) => return internal_error(error),
     };
     if backup.get("enabled") != Some(&Value::Bool(true)) {
         return response::error(
@@ -59,8 +60,11 @@ async fn change(deps: BackupWebDeps, pause: bool) -> axum::response::Response {
         );
     }
     let paused_at = pause.then(|| deps.clock.now_unix());
-    if solstone_core_backup::set_backup_paused(&deps.journal_root, paused_at).is_err() {
-        return internal_error();
+    if let Err(error) = config::saved(solstone_core_backup::set_backup_paused(
+        &deps.journal_root,
+        paused_at,
+    )) {
+        return internal_error(error);
     }
     if pause {
         // A pause ends a backup failure notice without a word.

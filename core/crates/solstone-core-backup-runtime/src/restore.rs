@@ -25,7 +25,8 @@ use crate::restore_catalog::{
 use crate::restore_sweep;
 #[cfg(not(target_os = "ios"))]
 mod settings;
-use crate::runner::{ResticResult, reason_for_returncode, run_restic, select_summary};
+use crate::destination::failure_reason;
+use crate::runner::{ResticResult, run_restic, select_summary};
 use solstone_core_journal_io::whole_journal_restore::without_journal_path;
 
 pub const RESTORE_LIST_TIMEOUT_SECONDS: u64 = 5 * 60;
@@ -120,7 +121,7 @@ impl RestoreStop {
     /// restic ended with an error of its own.
     fn said(output: &ResticResult, otherwise: &'static str) -> Self {
         Self {
-            reason: recognized_returncode_reason(output.returncode).unwrap_or(otherwise),
+            reason: tool_refusal(output).unwrap_or(otherwise),
             error_text: output.error_text.clone(),
         }
     }
@@ -423,9 +424,14 @@ fn restic_mapped(
     })
 }
 
-fn recognized_returncode_reason(returncode: i32) -> Option<&'static str> {
-    match returncode {
-        3 | 10 | 11 | 12 | 124 => Some(reason_for_returncode(returncode)),
+/// Why restic stopped, where its exit or what storage told it says so.
+fn tool_refusal(output: &ResticResult) -> Option<&'static str> {
+    match output.returncode {
+        3 | 10 | 11 | 12 | 124 => Some(failure_reason(output.returncode, &output.stderr)),
+        1 => match failure_reason(1, &output.stderr) {
+            "failed" => None,
+            refused => Some(refused),
+        },
         _ => None,
     }
 }
@@ -4064,7 +4070,7 @@ mod tests {
                     restore_during_setup(journal, &with, &Recorder::new(), destination(), &key);
                 assert_eq!(second.reason_code.as_deref(), refused);
                 let change = crate::rotation::rotate_recovery_key(journal, &with);
-                assert_eq!(change.reason_code.as_deref(), Some("pds_recovery_bound"));
+                assert_eq!(change.reason_code.as_deref(), Some("journal_busy"));
                 assert!(restore_sweep::server_lock(journal).is_err());
                 assert!(idle.calls.borrow().is_empty());
             };

@@ -528,6 +528,7 @@ enum BackupAdmissionTerminal {
     Error {
         record_journal: PathBuf,
         reason: &'static str,
+        error_text: String,
     },
 }
 
@@ -1065,12 +1066,14 @@ fn prepare_backup_run(journal: &Path) -> Result<AdmittedCapability, BackupAdmiss
         StorageUseRefusal::Unavailable => BackupAdmissionTerminal::Error {
             record_journal: resolved_journal.clone(),
             reason: "failed",
+            error_text: "the lock that keeps two backup jobs apart wasn't taken".into(),
         },
     })?;
     let config =
-        get_backup_config(&resolved_journal).map_err(|_| BackupAdmissionTerminal::Error {
+        get_backup_config(&resolved_journal).map_err(|error| BackupAdmissionTerminal::Error {
             record_journal: resolved_journal.clone(),
-            reason: "broker_error",
+            reason: "failed",
+            error_text: solstone_core_backup::settings_error(&error),
         })?;
     if config.get("enabled") != Some(&Value::Bool(true)) {
         return Err(BackupAdmissionTerminal::Skip);
@@ -1081,7 +1084,8 @@ fn prepare_backup_run(journal: &Path) -> Result<AdmittedCapability, BackupAdmiss
     let Some(keys) =
         keys_from_backup_config(&config).map_err(|_| BackupAdmissionTerminal::Error {
             record_journal: resolved_journal.clone(),
-            reason: "broker_error",
+            reason: "failed",
+            error_text: "the backup's keys in the settings file aren't usable".into(),
         })?
     else {
         return Err(BackupAdmissionTerminal::Skip);
@@ -1458,14 +1462,19 @@ pub fn backup_paused(journal: &Path) -> bool {
 }
 
 /// Persist a backup-run failure that happened before `run_backup` was invoked.
-pub fn record_backup_error(journal: &Path, clock: &dyn Clock, reason: &str) -> BackupResult {
+pub fn record_backup_error(
+    journal: &Path,
+    clock: &dyn Clock,
+    reason: &str,
+    error_text: Option<String>,
+) -> BackupResult {
     let result = BackupResult {
         status: "error".into(),
         snapshot_id: None,
         error_reason: Some(reason.to_owned()),
         unreadable: None,
         detail: None,
-        error_text: None,
+        error_text,
     };
     record_backup(journal, clock, &result, None);
     result
@@ -1537,7 +1546,13 @@ pub fn prepare(journal: &Path, clock: &dyn Clock) -> Result<AdmittedCapability, 
         Err(BackupAdmissionTerminal::Error {
             record_journal,
             reason,
-        }) => Err(record_backup_error(&record_journal, clock, reason)),
+            error_text,
+        }) => Err(record_backup_error(
+            &record_journal,
+            clock,
+            reason,
+            Some(error_text),
+        )),
     }
 }
 
@@ -1642,7 +1657,10 @@ impl AdmittedCapability {
                     error_reason: Some("failed".into()),
                     unreadable: None,
                     detail: Some(error.to_string()),
-                    error_text: None,
+                    error_text: Some(format!(
+                        "the list of what a backup leaves out wasn't made: {}",
+                        error.kind()
+                    )),
                 };
                 record_backup(
                     &resolved_journal,
@@ -1662,7 +1680,10 @@ impl AdmittedCapability {
                 error_reason: Some("failed".into()),
                 unreadable: None,
                 detail: None,
-                error_text: None,
+                error_text: Some(
+                    "the settings file didn't hold this backup's recovery key when it was read again"
+                        .into(),
+                ),
             };
         }
         let runtime = match mode {
@@ -5064,7 +5085,7 @@ mod tests {
     }
 
     #[test]
-    fn corrupt_or_unreadable_config_returns_broker_error_without_runner() {
+    fn corrupt_or_unreadable_config_says_so_without_runner() {
         let journal = tempfile::tempdir().expect("test journal creates");
         let config = journal.path().join("config/journal.json");
         fs::create_dir_all(config.parent().expect("config parent")).expect("config parent creates");
@@ -5077,7 +5098,11 @@ mod tests {
         let result = prepare_error(prepare(journal.path(), &clock));
 
         assert_eq!(result.status, "error");
-        assert_eq!(result.error_reason.as_deref(), Some("broker_error"));
+        assert_eq!(result.error_reason.as_deref(), Some("failed"));
+        assert_eq!(
+            result.error_text.as_deref(),
+            Some("the settings file isn't valid")
+        );
         assert_one_resolution_attempt();
         assert_eq!(fs::read(&config).expect("config rereads"), before_bytes);
         let after_metadata = fs::metadata(&config).expect("metadata rereads");
@@ -5093,12 +5118,17 @@ mod tests {
         reset_backup_path_resolution_attempts();
         let result = prepare_error(prepare(unreadable.path(), &clock));
         assert_eq!(result.status, "error");
-        assert_eq!(result.error_reason.as_deref(), Some("broker_error"));
+        assert_eq!(result.error_reason.as_deref(), Some("failed"));
+        let said = result.error_text.expect("what went wrong");
+        assert!(
+            said.starts_with("the settings file wasn't read: "),
+            "{said}"
+        );
         assert_one_resolution_attempt();
     }
 
     #[test]
-    fn malformed_keys_return_broker_error_and_record_at_the_resolved_journal() {
+    fn malformed_keys_say_so_and_record_at_the_resolved_journal() {
         let cases = [
             (
                 "daily_type",
@@ -5135,16 +5165,17 @@ mod tests {
             let result = prepare_error(prepare(journal.path(), &clock));
 
             assert_eq!(result.status, "error", "{name}");
+            assert_eq!(result.error_reason.as_deref(), Some("failed"), "{name}");
             assert_eq!(
-                result.error_reason.as_deref(),
-                Some("broker_error"),
+                result.error_text.as_deref(),
+                Some("the backup's keys in the settings file aren't usable"),
                 "{name}"
             );
             assert_one_resolution_attempt();
             assert_eq!(
                 solstone_core_backup::get_backup_config(journal.path()).expect("state reads")["last_backup"]
                     ["error_reason"],
-                "broker_error",
+                "failed",
                 "{name}"
             );
         }

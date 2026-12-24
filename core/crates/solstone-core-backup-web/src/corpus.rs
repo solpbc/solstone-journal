@@ -1782,6 +1782,28 @@ async fn engine_routes_return_running_while_restic_is_held() {
 }
 
 #[cfg(feature = "full-tests")]
+// This fixture admits a Unix bin/lib payload; Windows requires verified native workers.
+#[cfg(unix)]
+#[tokio::test]
+async fn a_key_change_that_failed_reaches_the_page_with_the_error_and_which_key_is_left() {
+    let root = crate::test_support::root("healthy");
+    let refused = ToolOutput {
+        returncode: 1,
+        stdout: vec![],
+        stderr: b"Fatal: unable to open config file: Stat: Access Denied\n".to_vec(),
+    };
+    let runner = Arc::new(ScriptRunner::with_outputs(vec![refused]));
+    let (deps, _restic) = prepared(root.path().to_path_buf(), runner);
+    let (status, _) = post_json(&deps, "/app/backup/recovery-key/rotate", None).await;
+    assert_eq!(status, 200);
+    let ended = wait_terminal(&deps).await;
+    assert_eq!(ended["operation"]["reason_code"], "access");
+    assert_eq!(ended["operation"]["detail"], "recovery_key_unchanged");
+    let said = ended["operation"]["error_text"].as_str().unwrap();
+    assert!(said.contains("Access Denied"), "{said}");
+}
+
+#[cfg(feature = "full-tests")]
 #[tokio::test]
 async fn engine_route_missing_package_reports_terminal_before_hold_start() {
     let root = crate::test_support::root("healthy");
@@ -2521,6 +2543,43 @@ async fn pause_refuses_destination_work_and_resume_restores_the_same_settings() 
     assert!(runner.calls.lock().unwrap().is_empty());
 }
 
+// A request the settings file stops says which part of it failed, never what the
+// file holds.
+#[tokio::test]
+async fn unusable_settings_are_named_without_what_they_hold() {
+    let (keys, destination) = ("/app/backup/keys/generate", "/app/backup/destination");
+    for (settings, said, paths) in [
+        (
+            &br#"{"backup": {"recovery_key": "MADEUPSECRET""#[..],
+            "the settings file isn't valid",
+            &[keys, destination][..],
+        ),
+        // Making keys never reads this one.
+        (
+            &br#"{"backup": {"enabled": "MADEUPSECRET", "paused_at": "MADEUPSECRET"}}"#[..],
+            "a backup setting isn't valid: ",
+            &[destination],
+        ),
+    ] {
+        let root = tempfile::tempdir().unwrap();
+        fs::create_dir_all(root.path().join("config")).unwrap();
+        fs::write(root.path().join("config/journal.json"), settings).unwrap();
+        let runner = Arc::new(ScriptRunner::with_outputs(vec![]));
+        let (deps, _restic) = prepared(root.path().to_path_buf(), runner.clone());
+        for path in paths {
+            let sent = json!({"repository":"s3:s3.example.invalid/bucket","backend":"s3",
+                "credentials":{"access_key_id":"id","secret_access_key":"MADEUPSECRET"}});
+            let (status, body) = post_json(&deps, path, Some(sent)).await;
+            assert_eq!(status, 500, "{path}: {body}");
+            assert_eq!(body["reason_code"], "internal_error", "{path}: {body}");
+            let text = body["error_text"].as_str().expect("which part failed");
+            assert!(text.starts_with(said), "{path}: {text}");
+            assert!(!body.to_string().contains("MADEUPSECRET"), "{path}: {body}");
+        }
+        assert!(runner.calls.lock().unwrap().is_empty());
+    }
+}
+
 // With backup on, a destination save is an edit, checked before it saves.
 #[cfg(unix)]
 #[tokio::test]
@@ -2553,7 +2612,12 @@ async fn an_edit_with_backup_on_saves_only_a_usable_destination() {
         "credentials":{"access_key_id":"NEWKEY","secret_access_key":"new-secret"}});
     let (status, body) = post_json(&deps, "/app/backup/destination", Some(rotated.clone())).await;
     assert_eq!(status, 400);
-    assert_eq!(body["reason_code"], "auth_failed");
+    let own_key = if cfg!(target_os = "ios") {
+        "auth_failed"
+    } else {
+        "backup_key_refused"
+    };
+    assert_eq!(body["reason_code"], own_key);
     assert!(saved() == current);
 
     // ...and ones that open the same backup are, with nothing else changed.
@@ -2903,6 +2967,42 @@ fn reconnecting_an_existing_repository_never_initializes_or_reinstates_keys() {
                 .iter()
                 .all(|(_, argv)| argv.windows(2).any(|pair| pair == ["cat", "config"]))
         );
+    }
+}
+
+#[cfg(all(unix, feature = "full-tests"))]
+#[test]
+fn turning_on_hosted_backup_keeps_what_the_storage_said() {
+    // A new one is refused at its first look, a reconnected one at its check.
+    for again in [false, true] {
+        let root = crate::test_support::root("healthy");
+        disable_backup(root.path());
+        let restic = tempfile::tempdir().unwrap();
+        crate::test_support::write_ready_restic(restic.path());
+        let mut credentials = credentials_response();
+        let mut body: Value = serde_json::from_slice(&credentials.body).unwrap();
+        body["reconnected_repository"] = json!(again);
+        credentials.body = serde_json::to_vec(&body).unwrap();
+        let refused = ToolOutput {
+            returncode: 1,
+            stdout: vec![],
+            stderr: b"Fatal: unable to open config file: Stat: Access Denied\n".to_vec(),
+        };
+        let deps = engine_deps(
+            root.path().to_owned(),
+            Arc::new(ScriptRunner::with_outputs(vec![refused.clone(), refused])),
+            Arc::new(HttpScript::with_responses(vec![Ok(credentials)])),
+            Some(restic.path().to_owned()),
+        );
+        let ended = crate::consume_hosted(
+            &deps,
+            "enable_hosted".into(),
+            crate::test_support::hosted_binding(),
+            None,
+        );
+        assert_eq!(ended.reason_code.as_deref(), Some("access"), "{again}");
+        let said = ended.error_text.unwrap();
+        assert!(said.contains("Access Denied"), "{again}: {said}");
     }
 }
 

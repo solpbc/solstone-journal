@@ -1212,9 +1212,33 @@
       "selector": null
     },
     {
+      "id": "journal.cli.backup.destination.refused.access",
+      "resource": "m6a6f75726e616c2e636c692e6261636b75702e64657374696e6174696f6e2e726566757365642e616363657373",
+      "namespace": "journal.cli.backup.destination.refused",
+      "owner": "journal",
+      "tombstone": false,
+      "replacement": null,
+      "format_intent": "text",
+      "arguments": [],
+      "protected_slots": [],
+      "selector": null
+    },
+    {
       "id": "journal.cli.backup.destination.refused.auth.failed",
       "resource": "m6a6f75726e616c2e636c692e6261636b75702e64657374696e6174696f6e2e726566757365642e617574682e6661696c6564",
       "namespace": "journal.cli.backup.destination.refused.auth",
+      "owner": "journal",
+      "tombstone": false,
+      "replacement": null,
+      "format_intent": "text",
+      "arguments": [],
+      "protected_slots": [],
+      "selector": null
+    },
+    {
+      "id": "journal.cli.backup.destination.refused.backup.key.refused",
+      "resource": "m6a6f75726e616c2e636c692e6261636b75702e64657374696e6174696f6e2e726566757365642e6261636b75702e6b65792e72656675736564",
+      "namespace": "journal.cli.backup.destination.refused.backup.key",
       "owner": "journal",
       "tombstone": false,
       "replacement": null,
@@ -1448,6 +1472,18 @@
       "id": "journal.cli.backup.enable.key.mismatch",
       "resource": "m6a6f75726e616c2e636c692e6261636b75702e656e61626c652e6b65792e6d69736d61746368",
       "namespace": "journal.cli.backup.enable.key",
+      "owner": "journal",
+      "tombstone": false,
+      "replacement": null,
+      "format_intent": "text",
+      "arguments": [],
+      "protected_slots": [],
+      "selector": null
+    },
+    {
+      "id": "journal.cli.backup.enable.refused.access",
+      "resource": "m6a6f75726e616c2e636c692e6261636b75702e656e61626c652e726566757365642e616363657373",
+      "namespace": "journal.cli.backup.enable.refused",
       "owner": "journal",
       "tombstone": false,
       "replacement": null,
@@ -2805,6 +2841,18 @@
       "selector": null
     },
     {
+      "id": "journal.cli.backup.prune.failure.not.turned.on.in.portal",
+      "resource": "m6a6f75726e616c2e636c692e6261636b75702e7072756e652e6661696c7572652e6e6f742e7475726e65642e6f6e2e696e2e706f7274616c",
+      "namespace": "journal.cli.backup.prune.failure.not.turned.on.in",
+      "owner": "journal",
+      "tombstone": false,
+      "replacement": null,
+      "format_intent": "text",
+      "arguments": [],
+      "protected_slots": [],
+      "selector": null
+    },
+    {
       "id": "journal.cli.backup.prune.failure.rclone.unavailable",
       "resource": "m6a6f75726e616c2e636c692e6261636b75702e7072756e652e6661696c7572652e72636c6f6e652e756e617661696c61626c65",
       "namespace": "journal.cli.backup.prune.failure.rclone",
@@ -3177,9 +3225,89 @@
       "selector": null
     },
     {
+      "id": "journal.cli.backup.restore.failure.access",
+      "resource": "m6a6f75726e616c2e636c692e6261636b75702e726573746f72652e6661696c7572652e616363657373",
+      "namespace": "journal.cli.backup.restore.failure",
+      "owner": "journal",
+      "tombstone": false,
+      "replacement": null,
+      "format_intent": "text",
+      "arguments": [
+        {
+          "name": "counters",
+          "type": "string",
+          "numeric_style": null,
+          "min": null,
+          "max": null
+        }
+      ],
+      "protected_slots": [],
+      "selector": null
+    },
+    {
+      "id": "journal.cli.backup.restore.failure.auth.failed",
+      "resource": "m6a6f75726e616c2e636c692e6261636b75702e726573746f72652e6661696c7572652e617574682e6661696c6564",
+      "namespace": "journal.cli.backup.restore.failure.auth",
+      "owner": "journal",
+      "tombstone": false,
+      "replacement": null,
+      "format_intent": "text",
+      "arguments": [
+        {
+          "name": "counters",
+          "type": "string",
+          "numeric_style": null,
+          "min": null,
+          "max": null
+        }
+      ],
+      "protected_slots": [],
+      "selector": null
+    },
+    {
       "id": "journal.cli.backup.restore.failure.body.rebuild.failed",
       "resource": "m6a6f75726e616c2e636c692e6261636b75702e726573746f72652e6661696c7572652e626f64792e72656275696c642e6661696c6564",
       "namespace": "journal.cli.backup.restore.failure.body.rebuild",
+      "owner": "journal",
+      "tombstone": false,
+      "replacement": null,
+      "format_intent": "text",
+      "arguments": [
+        {
+          "name": "counters",
+          "type": "string",
+          "numeric_style": null,
+          "min": null,
+          "max": null
+        }
+      ],
+      "protected_slots": [],
+      "selector": null
+    },
+    {
+      "id": "journal.cli.backup.restore.failure.bucket.not.found",
+      "resource": "m6a6f75726e616c2e636c692e6261636b75702e726573746f72652e6661696c7572652e6275636b65742e6e6f742e666f756e64",
+      "namespace": "journal.cli.backup.restore.failure.bucket.not",
+      "owner": "journal",
+      "tombstone": false,
+      "replacement": null,
+      "format_intent": "text",
+      "arguments": [
+        {
+          "name": "counters",
+          "type": "string",
+          "numeric_style": null,
+          "min": null,
+          "max": null
+        }
+      ],
+      "protected_slots": [],
+      "selector": null
+    },
+    {
+      "id": "journal.cli.backup.restore.failure.credentials.refused",
+      "resource": "m6a6f75726e616c2e636c692e6261636b75702e726573746f72652e6661696c7572652e63726564656e7469616c732e72656675736564",
+      "namespace": "journal.cli.backup.restore.failure.credentials",
       "owner": "journal",
       "tombstone": false,
       "replacement": null,
@@ -3417,6 +3545,26 @@
       "selector": null
     },
     {
+      "id": "journal.cli.backup.restore.failure.locked",
+      "resource": "m6a6f75726e616c2e636c692e6261636b75702e726573746f72652e6661696c7572652e6c6f636b6564",
+      "namespace": "journal.cli.backup.restore.failure",
+      "owner": "journal",
+      "tombstone": false,
+      "replacement": null,
+      "format_intent": "text",
+      "arguments": [
+        {
+          "name": "counters",
+          "type": "string",
+          "numeric_style": null,
+          "min": null,
+          "max": null
+        }
+      ],
+      "protected_slots": [],
+      "selector": null
+    },
+    {
       "id": "journal.cli.backup.restore.failure.recovery.confirmation.publish.failed",
       "resource": "m6a6f75726e616c2e636c692e6261636b75702e726573746f72652e6661696c7572652e7265636f766572792e636f6e6669726d6174696f6e2e7075626c6973682e6661696c6564",
       "namespace": "journal.cli.backup.restore.failure.recovery.confirmation.publish",
@@ -3440,6 +3588,26 @@
       "id": "journal.cli.backup.restore.failure.recovery.key.publish.failed",
       "resource": "m6a6f75726e616c2e636c692e6261636b75702e726573746f72652e6661696c7572652e7265636f766572792e6b65792e7075626c6973682e6661696c6564",
       "namespace": "journal.cli.backup.restore.failure.recovery.key.publish",
+      "owner": "journal",
+      "tombstone": false,
+      "replacement": null,
+      "format_intent": "text",
+      "arguments": [
+        {
+          "name": "counters",
+          "type": "string",
+          "numeric_style": null,
+          "min": null,
+          "max": null
+        }
+      ],
+      "protected_slots": [],
+      "selector": null
+    },
+    {
+      "id": "journal.cli.backup.restore.failure.repo.missing",
+      "resource": "m6a6f75726e616c2e636c692e6261636b75702e726573746f72652e6661696c7572652e7265706f2e6d697373696e67",
+      "namespace": "journal.cli.backup.restore.failure.repo",
       "owner": "journal",
       "tombstone": false,
       "replacement": null,
@@ -3626,6 +3794,26 @@
       "id": "journal.cli.backup.restore.failure.snapshot.selection.ambiguous",
       "resource": "m6a6f75726e616c2e636c692e6261636b75702e726573746f72652e6661696c7572652e736e617073686f742e73656c656374696f6e2e616d626967756f7573",
       "namespace": "journal.cli.backup.restore.failure.snapshot.selection",
+      "owner": "journal",
+      "tombstone": false,
+      "replacement": null,
+      "format_intent": "text",
+      "arguments": [
+        {
+          "name": "counters",
+          "type": "string",
+          "numeric_style": null,
+          "min": null,
+          "max": null
+        }
+      ],
+      "protected_slots": [],
+      "selector": null
+    },
+    {
+      "id": "journal.cli.backup.restore.failure.timeout",
+      "resource": "m6a6f75726e616c2e636c692e6261636b75702e726573746f72652e6661696c7572652e74696d656f7574",
+      "namespace": "journal.cli.backup.restore.failure",
       "owner": "journal",
       "tombstone": false,
       "replacement": null,
@@ -4585,6 +4773,24 @@
       "selector": null
     },
     {
+      "id": "journal.cli.backup.rotation.failure.backup.setup.changed",
+      "resource": "m6a6f75726e616c2e636c692e6261636b75702e726f746174696f6e2e6661696c7572652e6261636b75702e73657475702e6368616e676564",
+      "namespace": "journal.cli.backup.rotation.failure.backup.setup",
+      "owner": "journal",
+      "tombstone": false,
+      "replacement": null,
+      "format_intent": "text",
+      "arguments": [],
+      "protected_slots": [
+        {
+          "name": "command_show",
+          "kind": "command",
+          "value": "solstone journal backup recovery-key show"
+        }
+      ],
+      "selector": null
+    },
+    {
       "id": "journal.cli.backup.rotation.failure.binding.invalid",
       "resource": "m6a6f75726e616c2e636c692e6261636b75702e726f746174696f6e2e6661696c7572652e62696e64696e672e696e76616c6964",
       "namespace": "journal.cli.backup.rotation.failure.binding",
@@ -4657,6 +4863,18 @@
       "selector": null
     },
     {
+      "id": "journal.cli.backup.rotation.failure.credentials.refused",
+      "resource": "m6a6f75726e616c2e636c692e6261636b75702e726f746174696f6e2e6661696c7572652e63726564656e7469616c732e72656675736564",
+      "namespace": "journal.cli.backup.rotation.failure.credentials",
+      "owner": "journal",
+      "tombstone": false,
+      "replacement": null,
+      "format_intent": "text",
+      "arguments": [],
+      "protected_slots": [],
+      "selector": null
+    },
+    {
       "id": "journal.cli.backup.rotation.failure.failed",
       "resource": "m6a6f75726e616c2e636c692e6261636b75702e726f746174696f6e2e6661696c7572652e6661696c6564",
       "namespace": "journal.cli.backup.rotation.failure",
@@ -4687,6 +4905,18 @@
       "selector": null
     },
     {
+      "id": "journal.cli.backup.rotation.failure.journal.busy",
+      "resource": "m6a6f75726e616c2e636c692e6261636b75702e726f746174696f6e2e6661696c7572652e6a6f75726e616c2e62757379",
+      "namespace": "journal.cli.backup.rotation.failure.journal",
+      "owner": "journal",
+      "tombstone": false,
+      "replacement": null,
+      "format_intent": "text",
+      "arguments": [],
+      "protected_slots": [],
+      "selector": null
+    },
+    {
       "id": "journal.cli.backup.rotation.failure.journal.path.unresolved",
       "resource": "m6a6f75726e616c2e636c692e6261636b75702e726f746174696f6e2e6661696c7572652e6a6f75726e616c2e706174682e756e7265736f6c766564",
       "namespace": "journal.cli.backup.rotation.failure.journal.path",
@@ -4711,6 +4941,30 @@
       "selector": null
     },
     {
+      "id": "journal.cli.backup.rotation.failure.not.turned.on.in.portal",
+      "resource": "m6a6f75726e616c2e636c692e6261636b75702e726f746174696f6e2e6661696c7572652e6e6f742e7475726e65642e6f6e2e696e2e706f7274616c",
+      "namespace": "journal.cli.backup.rotation.failure.not.turned.on.in",
+      "owner": "journal",
+      "tombstone": false,
+      "replacement": null,
+      "format_intent": "text",
+      "arguments": [],
+      "protected_slots": [],
+      "selector": null
+    },
+    {
+      "id": "journal.cli.backup.rotation.failure.pds.recovery.bound",
+      "resource": "m6a6f75726e616c2e636c692e6261636b75702e726f746174696f6e2e6661696c7572652e7064732e7265636f766572792e626f756e64",
+      "namespace": "journal.cli.backup.rotation.failure.pds.recovery",
+      "owner": "journal",
+      "tombstone": false,
+      "replacement": null,
+      "format_intent": "text",
+      "arguments": [],
+      "protected_slots": [],
+      "selector": null
+    },
+    {
       "id": "journal.cli.backup.rotation.failure.rclone.unavailable",
       "resource": "m6a6f75726e616c2e636c692e6261636b75702e726f746174696f6e2e6661696c7572652e72636c6f6e652e756e617661696c61626c65",
       "namespace": "journal.cli.backup.rotation.failure.rclone",
@@ -4726,6 +4980,18 @@
           "value": "rclone"
         }
       ],
+      "selector": null
+    },
+    {
+      "id": "journal.cli.backup.rotation.failure.recovery.key.refused",
+      "resource": "m6a6f75726e616c2e636c692e6261636b75702e726f746174696f6e2e6661696c7572652e7265636f766572792e6b65792e72656675736564",
+      "namespace": "journal.cli.backup.rotation.failure.recovery.key",
+      "owner": "journal",
+      "tombstone": false,
+      "replacement": null,
+      "format_intent": "text",
+      "arguments": [],
+      "protected_slots": [],
       "selector": null
     },
     {
@@ -4861,6 +5127,54 @@
           "value": "\n"
         }
       ],
+      "selector": null
+    },
+    {
+      "id": "journal.cli.backup.rotation.keys.changing",
+      "resource": "m6a6f75726e616c2e636c692e6261636b75702e726f746174696f6e2e6b6579732e6368616e67696e67",
+      "namespace": "journal.cli.backup.rotation.keys",
+      "owner": "journal",
+      "tombstone": false,
+      "replacement": null,
+      "format_intent": "text",
+      "arguments": [],
+      "protected_slots": [
+        {
+          "name": "command_show",
+          "kind": "command",
+          "value": "solstone journal backup recovery-key show"
+        }
+      ],
+      "selector": null
+    },
+    {
+      "id": "journal.cli.backup.rotation.keys.replaced",
+      "resource": "m6a6f75726e616c2e636c692e6261636b75702e726f746174696f6e2e6b6579732e7265706c61636564",
+      "namespace": "journal.cli.backup.rotation.keys",
+      "owner": "journal",
+      "tombstone": false,
+      "replacement": null,
+      "format_intent": "text",
+      "arguments": [],
+      "protected_slots": [
+        {
+          "name": "command_show",
+          "kind": "command",
+          "value": "solstone journal backup recovery-key show"
+        }
+      ],
+      "selector": null
+    },
+    {
+      "id": "journal.cli.backup.rotation.keys.unchanged",
+      "resource": "m6a6f75726e616c2e636c692e6261636b75702e726f746174696f6e2e6b6579732e756e6368616e676564",
+      "namespace": "journal.cli.backup.rotation.keys",
+      "owner": "journal",
+      "tombstone": false,
+      "replacement": null,
+      "format_intent": "text",
+      "arguments": [],
+      "protected_slots": [],
       "selector": null
     },
     {
@@ -5532,6 +5846,18 @@
       "id": "journal.cli.backup.step.turn.on.in.portal.then.try",
       "resource": "m6a6f75726e616c2e636c692e6261636b75702e737465702e7475726e2e6f6e2e696e2e706f7274616c2e7468656e2e747279",
       "namespace": "journal.cli.backup.step.turn.on.in.portal.then",
+      "owner": "journal",
+      "tombstone": false,
+      "replacement": null,
+      "format_intent": "text",
+      "arguments": [],
+      "protected_slots": [],
+      "selector": null
+    },
+    {
+      "id": "journal.cli.backup.teardown.already.off",
+      "resource": "m6a6f75726e616c2e636c692e6261636b75702e74656172646f776e2e616c72656164792e6f6666",
+      "namespace": "journal.cli.backup.teardown.already",
       "owner": "journal",
       "tombstone": false,
       "replacement": null,

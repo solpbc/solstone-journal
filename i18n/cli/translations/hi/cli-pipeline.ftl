@@ -228,8 +228,6 @@ journal.cli.backup.prune.failure.bucket.not.found = पुराने बैक
 
 journal.cli.backup.prune.failure.failed = पुराने बैकअप नहीं हट सके। कारण नहीं बताया गया।
 
-journal.cli.backup.prune.failure.hosted.entitlement.inactive = पुराने बैकअप नहीं हट सके। { $company } आपके लिए बैकअप नहीं चला रहा है।
-
 journal.cli.backup.prune.failure.journal.path.unresolved = पुराने बैकअप नहीं हट सके। आपका जर्नल नहीं मिला।
 
 journal.cli.backup.prune.failure.locked = पुराने बैकअप नहीं हट सके। गंतव्य पर बैकअप लॉक है। आम तौर पर ऐसा तब होता है जब कोई काम अभी चल रहा हो या बीच में रुक गया हो।
@@ -443,8 +441,6 @@ journal.cli.backup.rotation.failure.broker.unreachable = कुंजी बद�
 journal.cli.backup.rotation.failure.bucket.not.found = कुंजी बदली नहीं जा सकी। आपके क्रेडेंशियल से रिपॉज़िटरी में दिए नाम वाला बकेट नहीं खुल सका।
 
 journal.cli.backup.rotation.failure.failed = कुंजी बदली नहीं जा सकी। कारण नहीं बताया गया।
-
-journal.cli.backup.rotation.failure.hosted.entitlement.inactive = कुंजी बदली नहीं जा सकी। { $company } आपके लिए बैकअप नहीं चला रहा है।
 
 journal.cli.backup.rotation.failure.journal.path.unresolved = कुंजी बदली नहीं जा सकी। आपका जर्नल नहीं मिला।
 

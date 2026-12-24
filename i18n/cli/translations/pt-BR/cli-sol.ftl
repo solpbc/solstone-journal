@@ -228,8 +228,6 @@ journal.cli.backup.prune.failure.bucket.not.found = Falha ao excluir instantâne
 
 journal.cli.backup.prune.failure.failed = Falha ao excluir instantâneos antigos: nenhum motivo foi informado.
 
-journal.cli.backup.prune.failure.hosted.entitlement.inactive = Falha ao excluir instantâneos antigos: { $company } não está operando o backup para você.
-
 journal.cli.backup.prune.failure.journal.path.unresolved = Falha ao excluir instantâneos antigos: não foi possível encontrar seu diário.
 
 journal.cli.backup.prune.failure.locked = Falha ao excluir instantâneos antigos: o backup no destino está bloqueado, normalmente por uma execução que ainda está em andamento ou que foi interrompida.
@@ -443,8 +441,6 @@ journal.cli.backup.rotation.failure.broker.unreachable = Falha na rotação da c
 journal.cli.backup.rotation.failure.bucket.not.found = Falha na rotação da chave: suas credenciais não conseguem abrir o bucket indicado pelo repositório.
 
 journal.cli.backup.rotation.failure.failed = Falha na rotação da chave: nenhum motivo foi informado.
-
-journal.cli.backup.rotation.failure.hosted.entitlement.inactive = Falha na rotação da chave: { $company } não está operando o backup para você.
 
 journal.cli.backup.rotation.failure.journal.path.unresolved = Falha na rotação da chave: não foi possível encontrar seu diário.
 

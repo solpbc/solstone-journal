@@ -1,0 +1,16 @@
+{
+  "description": "Shown after the reason a recovery key change failed, when it had already started.",
+  "context": "Journal window, backup page. A change of the recovery key that did not finish. Either key may be the one that opens the backup, so the owner has to keep both. \"view recovery key\" is a button on the page.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "613910efe03192cc02cb15709ed41423aeb7361795d9f9268e4f6d7af6b3bb49",
+  "max_length": 290,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

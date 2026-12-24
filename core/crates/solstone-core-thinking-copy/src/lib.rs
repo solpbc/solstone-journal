@@ -1960,6 +1960,18 @@ const SETUP_RESTORE_REASONS: &[(&str, &str)] = &[
         "journal.window.backup.copy.operation.reason.labels.auth.failed",
     ),
     (
+        "credentials_refused",
+        "journal.window.backup.copy.destination.reason.labels.credentials.refused",
+    ),
+    (
+        "access",
+        "journal.window.backup.copy.destination.reason.labels.access",
+    ),
+    (
+        "bucket_not_found",
+        "journal.window.backup.copy.destination.reason.labels.bucket.not.found",
+    ),
+    (
         "repo_missing",
         "journal.window.backup.copy.operation.reason.labels.repo.missing",
     ),

@@ -1,0 +1,16 @@
+{
+  "description": "Printed when a recovery key change could not start because something else is changing the journal.",
+  "context": "A change of the recovery key that did not finish.",
+  "bundles": [
+    "journal-cli"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "71f01398a419d314f4710de2731ba3da1281b68c625244702cfd295e866ab1f8",
+  "max_length": 98,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-cli"
+  ]
+}

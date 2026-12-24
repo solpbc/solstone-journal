@@ -12,12 +12,26 @@ use std::time::Duration;
 use solstone_core_backup::archive_admission::ArchiveCancellation;
 use solstone_core_backup::{BackupError, Destination, assemble_backend_env};
 
-use crate::destination::{DestinationStatus, validate_destination};
-use crate::runner::{PassedHandle, RunnerError, ToolRunner, run_restic, run_restic_with_stdin};
+use crate::destination::{DestinationStatus, failure_reason, validate_destination};
+use crate::runner::{
+    PassedHandle, ResticResult, RunnerError, ToolRunner, run_restic, run_restic_with_stdin,
+};
 
-#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+#[derive(Clone, Debug, PartialEq, Eq)]
 pub struct ResticKeyError {
     pub returncode: i32,
+    pub reason_code: &'static str,
+    /// What restic said, already through its cleaner.
+    pub error_text: Option<String>,
+}
+impl ResticKeyError {
+    pub(crate) fn said(result: &ResticResult) -> Self {
+        Self {
+            returncode: result.returncode,
+            reason_code: failure_reason(result.returncode, &result.stderr),
+            error_text: result.error_text.clone(),
+        }
+    }
 }
 impl fmt::Display for ResticKeyError {
     fn fmt(&self, formatter: &mut fmt::Formatter<'_>) -> fmt::Result {
@@ -53,16 +67,59 @@ pub enum RepoError {
     HalfMade,
     /// What a later look at the repository found instead of a key that opens it.
     Unusable(DestinationStatus),
+    /// restic didn't run, or not to its end: the kind of error.
+    NotRun(String),
     Failed,
+}
+impl RepoError {
+    /// Without a tool's text that holds any part of `key`. Its cleaner only knows
+    /// the keys the tool was run with, and a new one goes in another way.
+    fn without_key(self, key: &str) -> Self {
+        let key: Vec<char> = key.chars().filter(char::is_ascii_alphanumeric).collect();
+        match self {
+            Self::Key(error)
+                if error.error_text.as_deref().is_some_and(|text| {
+                    let text: String = text.chars().filter(char::is_ascii_alphanumeric).collect();
+                    key.windows(8)
+                        .any(|part| text.contains(&part.iter().collect::<String>()))
+                }) =>
+            {
+                Self::Key(ResticKeyError {
+                    error_text: None,
+                    ..error
+                })
+            }
+            other => other,
+        }
+    }
+
+    /// What went wrong underneath, fit to show the owner.
+    pub fn error_text(&self) -> Option<&str> {
+        match self {
+            Self::Key(error) => error.error_text.as_deref(),
+            Self::Unusable(found) => found.error_text.as_deref(),
+            Self::NotRun(kind) => Some(kind),
+            _ => None,
+        }
+    }
+}
+fn not_run(error: RunnerError) -> RepoError {
+    error
+        .kind_text()
+        .map_or(RepoError::Failed, RepoError::NotRun)
 }
 /// A write that didn't end by itself. One stopped at its limit says so, as restic's
 /// own exit code for it does.
 fn write_failed(error: RunnerError) -> RepoError {
     match error {
         RunnerError::Process(error) if error.kind() == std::io::ErrorKind::TimedOut => {
-            RepoError::Key(ResticKeyError { returncode: 124 })
+            RepoError::Key(ResticKeyError {
+                returncode: 124,
+                reason_code: "timeout",
+                error_text: None,
+            })
         }
-        _ => RepoError::Failed,
+        error => not_run(error),
     }
 }
 impl From<BackupError> for RepoError {
@@ -161,7 +218,7 @@ pub(crate) fn create_repository(
         {
             return Err(RepoError::HalfMade);
         }
-        returncode => return Err(RepoError::Key(ResticKeyError { returncode })),
+        _ => return Err(RepoError::Key(ResticKeyError::said(&made))),
     }
     add_key_from(runner, destination, daily_key, recovery_key, restic_path)
 }
@@ -289,6 +346,7 @@ fn add_key<'invocation>(
             &[reader.as_fd()],
             None,
         )
+        .map_err(|error| error.without_key(new_password))
     }
     #[cfg(windows)]
     {
@@ -304,6 +362,7 @@ fn add_key<'invocation>(
             &[],
             Some(stdin_bytes),
         )
+        .map_err(|error| error.without_key(new_password))
     }
     #[cfg(not(any(unix, windows)))]
     {
@@ -402,13 +461,11 @@ pub(crate) fn remove_rotation_key<'invocation>(
         None,
         Some(cancellation),
     )
-    .map_err(|_| RepoError::Failed)?;
+    .map_err(not_run)?;
     if result.returncode == 0 {
         Ok(())
     } else {
-        Err(RepoError::Key(ResticKeyError {
-            returncode: result.returncode,
-        }))
+        Err(RepoError::Key(ResticKeyError::said(&result)))
     }
 }
 
@@ -460,11 +517,9 @@ fn strict_key_list<'invocation>(
         timeout,
         &[],
     )
-    .map_err(|_| RepoError::Failed)?;
+    .map_err(not_run)?;
     if result.returncode != 0 {
-        return Err(RepoError::Key(ResticKeyError {
-            returncode: result.returncode,
-        }));
+        return Err(RepoError::Key(ResticKeyError::said(&result)));
     }
     // Diagnostic scrubbing must never become authority for key identity or
     // absence. Rotating credentials can otherwise change the apparent IDs.
@@ -691,11 +746,9 @@ fn list_keys<'invocation>(
         timeout,
         &[],
     )
-    .map_err(|_| RepoError::Failed)?;
+    .map_err(not_run)?;
     if result.returncode != 0 {
-        return Err(RepoError::Key(ResticKeyError {
-            returncode: result.returncode,
-        }));
+        return Err(RepoError::Key(ResticKeyError::said(&result)));
     }
     result
         .json
@@ -786,9 +839,7 @@ fn run_in<'invocation>(
     if result.returncode == 0 {
         Ok(())
     } else {
-        Err(RepoError::Key(ResticKeyError {
-            returncode: result.returncode,
-        }))
+        Err(RepoError::Key(ResticKeyError::said(&result)))
     }
 }
 
@@ -1226,7 +1277,7 @@ mod tests {
         fake.add_returncode = 1;
         assert!(matches!(
             neutralize(&fake),
-            Err(RepoError::Key(ResticKeyError { returncode: 1 }))
+            Err(RepoError::Key(ResticKeyError { returncode: 1, .. }))
         ));
         assert_eq!(fake.keys.borrow().len(), 2);
         assert!(fake.log.borrow().is_empty());
@@ -1442,7 +1493,7 @@ mod tests {
         remove_key(&runner, &destination, "password", "original", path, None).unwrap();
         assert!(matches!(
             remove_key(&runner, &destination, "password", "original", path, None),
-            Err(RepoError::Key(ResticKeyError { returncode: 12 }))
+            Err(RepoError::Key(ResticKeyError { returncode: 12, .. }))
         ));
         assert_eq!(
             *runner.commands.borrow(),

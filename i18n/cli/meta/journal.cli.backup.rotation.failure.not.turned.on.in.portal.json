@@ -1,0 +1,16 @@
+{
+  "description": "Printed when a backup key change fails because encrypted backup is off in the services portal.",
+  "context": "The services portal is the owner's account page on the web. Match `backup run`'s own sentence.",
+  "bundles": [
+    "journal-cli"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "a6e8064e08d000b57c8c4257b9f13b7ed00e88b15bec0046dc05ea1f91294651",
+  "max_length": 106,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-cli"
+  ]
+}

@@ -363,6 +363,7 @@ function fixture(document) {
   const rotateGate = add(management, 'div', { 'data-rotate-gate': '', hidden: '' });
   const rotateConfirm = add(rotateGate, 'button', { 'data-action': 'rotate-key-confirm' });
   const rotateCancel = add(rotateGate, 'button', { 'data-action': 'rotate-key-cancel' });
+  add(management, 'p', { 'data-last-prune': '' });
   const retention = add(management, 'form', { 'data-retention-form': '' });
   const saveRetention = add(retention, 'button', { type: 'submit' });
   const offload = add(management, 'section', { 'data-offload-section': '' });
@@ -4977,7 +4978,7 @@ asyncCase('a run the journal can\'t start gives its reason, and goes again witho
   const h = await openBackup(journal);
   journal.refusal = [503, { error: 'in the journal\'s words', reason_code: 'backup_unavailable' }];
   await h.press('backup-now');
-  assert.strictEqual(h.note(), messageOf(h, 'journal.window.backup.copy.operation.reason.labels.backup.unavailable'));
+  assert.strictEqual(h.note(), 'in the journal\'s words');
   journal.refusal = null;
   await h.press('backup-now');
   assert.deepStrictEqual([h.note(), h.window.SolQuestion.asked, journal.sent('backup-now')], ['', 0, 2]);
@@ -5551,6 +5552,184 @@ asyncCase('a status that cannot be read says how it failed and never what came b
     assert.strictEqual(reports[0].apiError.message, `/app/backup/status: ${says}`);
     assert.ok(!allText(wayOut(harness)).includes('SECRET') && !JSON.stringify(reports).includes('SECRET'));
   }
+});
+
+// The help and details under a line that says what went wrong, or null.
+const refusalUnder = (line) => {
+  const block = line?.nextElementSibling;
+  return block?.hasAttribute('data-refusal') ? blockParts(block) : null;
+};
+
+asyncCase('storage that refused its credentials has help and the error under the form, until it works', async () => {
+  const answers = [
+    [200, { ...setUp(), destination_status: { saved: false, reason_code: 'credentials_refused', error_text: 'said by storage' } }],
+    [400, { reason_code: 'repository_unsupported', error: 'the server\'s sentence' }],
+    [400, { reason_code: 'access', error_text: 'Access Denied' }],
+    [200, { ...setUp(), destination_status: { saved: true, reason_code: 'repo_missing' } }],
+  ];
+  const harness = createHarness({ ids: true, respond(call) {
+    if (call.url === '/app/backup/status') return response(setUp());
+    if (call.url !== '/app/backup/destination') return undefined;
+    const [code, body] = answers.shift();
+    return response(body, code);
+  } });
+  await ready(harness);
+  const line = harness.root.querySelector('[data-destination-status]');
+  const seen = [];
+  for (const place of ['one', 'two', 'three', 'four']) {
+    typeDestination(harness, `s3:host/bucket/${place}`);
+    await submit(harness.destinationForm);
+    seen.push([line.textContent.replace('copy.destination.', ''), refusalUnder(line)?.at(-1) ?? null]);
+  }
+  assert.deepStrictEqual(seen, [
+    ['edit.refusals.auth.failed', ['PRE said by storage']],
+    ['copy.operation.reason.labels.repository.unsupported', null],
+    ['reason.labels.access', ['PRE Access Denied']],
+    ['reason.labels.repo.missing', null],
+  ]);
+  assert.strictEqual(harness.root.querySelectorAll('[data-refusal]').length, 0);
+});
+
+asyncCase('a key change that failed says which key the owner needs', async () => {
+  const words = async (reason, changing, { left = 'recovery_key_unchanged', confirmed = true, mode = 'byo' } = {}) => {
+    const harness = createHarness({ ids: true, statusQueue: [{ ...finishedBackup(600), next: null, mode, recovery_key_revocation_unresolved: changing,
+      recovery_key_confirmed: confirmed,
+      operation: { kind: 'rotate', phase: 'error', reason_code: reason, detail: left, standing: 'trouble', error_text: 'the step that failed' } }] });
+    await ready(harness);
+    assert.ok(JSON.stringify(blockParts(wayOut(harness))).includes('PRE the step that failed'));
+    return harness.root.querySelector('[data-operation-error]').textContent
+      .replaceAll('copy.management.rotate.failed.', '').replaceAll('copy.operation.reason.labels.', '');
+  };
+  assert.strictEqual(await words('failed', false), 'unchanged');
+  assert.strictEqual(await words('failed', true), 'changing');
+  assert.strictEqual(await words('timeout', false), 'timeout unchanged');
+  assert.strictEqual(await words('timeout', true), 'timeout changing');
+  // The old key is out of the backup, or the change was finished in the terminal
+  // since. Nobody may be told to keep the old one.
+  for (const left of ['recovery_key_replaced', 'recovery_key_changing', 'recovery_key_unchanged']) {
+    assert.strictEqual(await words('failed', false, { left, confirmed: false }), 'replaced', left);
+  }
+  for (const left of ['recovery_key_replaced', 'recovery_key_changing', null]) {
+    assert.strictEqual(await words('timeout', false, { left }), 'timeout', left);
+    assert.strictEqual(await words('failed', false, { left }), 'copy.error.intro', left);
+  }
+  // The saved key is the one that was refused, so nobody is told to keep it.
+  assert.strictEqual(await words('recovery_key_refused', false), 'recovery.key.refused');
+  assert.strictEqual(await words('recovery_key_refused', false, { confirmed: false }), 'recovery.key.refused');
+  assert.strictEqual(await words('recovery_key_refused', true), 'recovery.key.refused changing');
+  assert.strictEqual(await words('auth_failed', false),
+    'status.window.explanation.the.backup.key.couldn.t.open status.step.key.is.kept unchanged');
+  assert.strictEqual(await words('journal_busy', true), 'journal.busy');
+  assert.strictEqual(await words('pds_recovery_bound', false), 'pds.recovery.bound');
+  // Trying again can't finish this one, so the page doesn't say to.
+  assert.strictEqual(await words('backup_setup_changed', true), 'backup.setup.changed');
+  // There are no credentials or bucket to check where the storage isn't the owner's.
+  for (const reason of ['credentials_refused', 'access', 'bucket_not_found']) {
+    assert.strictEqual(await words(reason, false, { mode: 'operated' }), 'unchanged', reason);
+    assert.notStrictEqual(await words(reason, false), 'unchanged', reason);
+  }
+});
+
+asyncCase('the block goes with its line, and a failure that is all in its line has none', async () => {
+  let refused = true;
+  const saved = () => ({ ...finishedBackup(600), next: null, retention: { daily: refused ? 14 : 7 } });
+  const harness = createHarness({ ids: true, respond(call) {
+    if (call.url === '/app/backup/status') return response(saved());
+    if (!call.url.endsWith('/retention')) return undefined;
+    return refused ? response({ reason_code: 'internal_error', error: 'x', error_text: 'the settings weren\'t saved' }, 500) : response(saved());
+  } });
+  const input = add(harness.retention, 'input', { 'data-retention-field': 'daily' });
+  const line = add(harness.retention, 'p', { 'data-retention-status': '' });
+  await ready(harness);
+  input.value = '7';
+  await submit(harness.retention); await settle(32);
+  assert.deepStrictEqual(refusalUnder(line)?.at(-1), ['PRE the settings weren\'t saved']);
+  refused = false;
+  await submit(harness.retention); await settle(32);
+  assert.strictEqual(refusalUnder(line), null, line.textContent);
+
+  const keys = await keyHarness();
+  click(keys.root.querySelector('[data-action="copy-key"]'));
+  await settle();
+  const said = keys.root.querySelector('[data-recovery-error]');
+  assert.ok(said.textContent && !said.hidden);
+  assert.strictEqual(refusalUnder(said), null);
+  keys.detach();
+});
+
+asyncCase('the error under a failed cleanup stays open while its time moves on', async () => {
+  let ago = 60;
+  const harness = createHarness({ ids: true, realtime: true, respond(call) {
+    return call.url === '/app/backup/status' ? response({ ...finishedBackup(600), next: null,
+      last_prune: { time: nowSeconds() - ago, status: 'error', error_reason: 'timeout', error_text: 'said by the tool' } }) : undefined;
+  } });
+  await ready(harness);
+  const line = harness.root.querySelector('[data-last-prune]');
+  const before = line.textContent;
+  line.nextElementSibling.querySelector('details').open = true;
+  ago = 7200;
+  harness.connection(false); harness.connection(true); await settle(32);
+  assert.notStrictEqual(line.textContent, before);
+  assert.ok(line.nextElementSibling.querySelector('details').open);
+});
+
+asyncCase('every reason a backup action can end with has words, and only a restore blames the recovery key', async () => {
+  const codes = ['access', 'auth_failed', 'backup_setup_changed', 'backup_unavailable', 'binding_invalid', 'binding_superseded', 'broker_error',
+    'broker_unreachable', 'bucket_not_found', 'credentials_refused', 'destination_changed', 'failed', 'hosted_entitlement_inactive',
+    'journal_busy', 'locked', 'pds_recovery_bound', 'rclone_unavailable', 'recovery_key_refused', 'repo_missing',
+    'repository_key_refused', 'repository_unsupported', 'restic_unavailable', 'setup_cut_short', 'timeout', 'unreachable'];
+  const plain = 'copy.error.intro';
+  for (const kind of ['enable', 'rotate', 'restore']) {
+    for (const reason_code of codes) {
+      const harness = createHarness({ ids: true, statusQueue: [{ ...finishedBackup(600), next: null,
+        recovery_key_revocation_unresolved: false, recovery_key_confirmed: true, operation: { kind, phase: 'error', reason_code, detail: 'recovery_key_unchanged', standing: 'trouble' } }] });
+      await ready(harness);
+      const words = harness.root.querySelector('[data-operation-error]').textContent;
+      assert.ok(words && words !== plain, `${kind} ${reason_code}: ${words}`);
+      if (reason_code === 'auth_failed') assert.strictEqual(words.includes('operation.reason.labels.auth.failed'), kind === 'restore', words);
+    }
+  }
+});
+
+asyncCase('a refused button has help and the error under its line, and keeps them open while the page reads', async () => {
+  let refused = true;
+  const harness = createHarness({ ids: true, realtime: true, respond(call) {
+    if (call.url === '/app/backup/status') return response({ ...finishedBackup(600), next: null });
+    if (!call.url.endsWith('/pause')) return undefined;
+    return refused ? response({ reason_code: 'internal_error', error: 'the server\'s sentence', error_text: 'the settings file wasn\'t saved: permission denied' }, 500)
+      : response({ ...finishedBackup(600), next: null, paused_at: nowSeconds() });
+  } });
+  await ready(harness);
+  const press = async () => { click(harness.root.querySelector('[data-action="pause"]')); await settle(32); };
+  await press();
+  const line = () => harness.root.querySelector('[data-action-error]');
+  // A 500 doesn't say what was saved, so the sentence stays the careful one.
+  assert.strictEqual(line().textContent, 'journal.window.shared.write.unconfirmed');
+  assert.deepStrictEqual(refusalUnder(line()).at(-1), ['PRE the settings file wasn\'t saved: permission denied']);
+  line().nextElementSibling.querySelector('details').open = true;
+  harness.connection(false); harness.connection(true); await settle(32);
+  assert.ok(line().nextElementSibling.querySelector('details').open);
+  refused = false;
+  await press();
+  assert.strictEqual(harness.root.querySelectorAll('[data-refusal]').length, 0);
+});
+
+asyncCase('a cleanup that failed says it didn\'t finish and why, and one that worked only when', async () => {
+  const read = async (last_prune) => {
+    const harness = createHarness({ ids: true, statusQueue: [{ ...finishedBackup(600), next: null, last_prune }] });
+    await ready(harness);
+    const line = harness.root.querySelector('[data-last-prune]');
+    return [line.textContent.startsWith('copy.management.status.labels.last.prune.failed'), refusalUnder(line)?.at(-1) ?? null];
+  };
+  const time = nowSeconds() - 60;
+  assert.deepStrictEqual(await read({ time, status: 'ok', error_reason: null }), [false, null]);
+  assert.deepStrictEqual(await read(null), [false, null]);
+  assert.deepStrictEqual(await read({ time, status: 'error', error_reason: 'timeout', error_text: 'said by the tool' }), [true, ['PRE said by the tool']]);
+  assert.deepStrictEqual(await read({ time, status: 'error', error_reason: 'failed' }), [true, ['P status.no.message']]);
+  const unpaid = createHarness({ ids: true, statusQueue: [{ ...finishedBackup(600), next: null,
+    last_prune: { time, status: 'error', error_reason: 'hosted_entitlement_inactive' } }] });
+  await ready(unpaid);
+  assert.match(unpaid.root.querySelector('[data-last-prune]').textContent, /labels\.hosted\.entitlement\.inactive$/);
 });
 
 testCase('every operation the journal can send is one the summary knows', () => {

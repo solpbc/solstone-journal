@@ -8322,6 +8322,10 @@ journal.window.backup.copy.destination.edit.partial.credentials = enter both, or
 
 journal.window.backup.copy.destination.edit.refusals.auth.failed = the destination rejected the credentials, so nothing was saved. check them and try again.
 
+journal.window.backup.copy.destination.edit.refusals.backup.key.refused = your storage accepted these credentials, but your journal's own key couldn't open the backup there, so nothing was saved. get help with this one.
+
+journal.window.backup.copy.destination.edit.refusals.access = your storage refused access, so nothing was saved. check the bucket name, and that these credentials can read, write and delete there.
+
 journal.window.backup.copy.destination.edit.refusals.bucket.not.found = these credentials can't open a bucket by that name, so nothing was saved. check the bucket name in the repository.
 
 journal.window.backup.copy.destination.edit.refusals.destination.unchanged = that's already your destination.
@@ -8370,7 +8374,11 @@ journal.window.backup.copy.destination.object.lock.summary = bucket setup notes
 
 journal.window.backup.copy.destination.object.lock.warning = don't enable Compliance-mode Object Lock on the bucket. it conflicts with backup pruning and lock cleanup. if you need immutability, use Governance mode.
 
-journal.window.backup.copy.destination.reason.labels.auth.failed = the destination rejected the key or credentials. check the recovery key and destination details.
+journal.window.backup.copy.destination.reason.labels.auth.failed = the destination rejected the key or credentials. check the destination details and try again.
+
+journal.window.backup.copy.destination.reason.labels.access = your storage refused access. check the bucket name, and that these credentials can read, write and delete there.
+
+journal.window.backup.copy.destination.reason.labels.credentials.refused = the destination rejected the credentials. check them and try again.
 
 journal.window.backup.copy.destination.reason.labels.bucket.not.found = these credentials can't open a bucket by that name. check that the repository uses the bucket's name, not your storage key's name. if the bucket doesn't exist yet, make it with your storage provider first.
 
@@ -8388,7 +8396,7 @@ journal.window.backup.copy.destination.repository.hint = the restic repository f
 
 journal.window.backup.copy.educate.stakes = restoring takes two things: your recovery key, and either your storage details or a sign-in to the services portal. if you lose your recovery key, no one can restore your backup. not even { $slot1 }.
 
-journal.window.backup.copy.error.intro = start with the recovery key. if it still fails, check the destination details.
+journal.window.backup.copy.error.intro = that couldn't be finished. try again, and if it happens again, get help.
 
 journal.window.backup.copy.hosted.location.detail.summary = exact storage location
 
@@ -8471,6 +8479,8 @@ journal.window.backup.copy.management.status.labels.enabled = on
 journal.window.backup.copy.management.status.labels.last.backup = latest backup attempt
 
 journal.window.backup.copy.management.status.labels.last.prune = last cleanup
+
+journal.window.backup.copy.management.status.labels.last.prune.failed = didn't finish
 
 journal.window.backup.copy.management.status.labels.last.successful.backup = last successful backup
 
@@ -8686,7 +8696,7 @@ journal.window.backup.copy.operation.reason.labels.backup.only.held = your backu
 
 journal.window.backup.copy.operation.reason.labels.backup.only.unplaced = your backup holds the only copy of some older media that can't be matched to a recording on this computer, so it can't be restored and no backup changes were made. if your journal was moved or copied, bring back its missing days, then try again.
 
-journal.window.backup.copy.operation.reason.labels.backup.operation.failed = that backup action couldn't be finished. check the recovery key and destination, then try again.
+journal.window.backup.copy.operation.reason.labels.backup.operation.failed = that couldn't be finished. try again, and if it happens again, get help.
 
 journal.window.backup.copy.operation.reason.labels.backup.paused = backup is paused. resume it, then try again.
 
@@ -8704,11 +8714,27 @@ journal.window.backup.copy.operation.reason.labels.broker.unreachable = encrypte
 
 journal.window.backup.copy.operation.reason.labels.cleanup.pending = couldn't confirm that the backup task has stopped. other backup actions are waiting.
 
+journal.window.backup.copy.operation.reason.labels.destination.changed = your backup's settings changed while this was running, so it stopped. try again.
+
 journal.window.backup.copy.operation.reason.labels.destination.unsupported = your backup's settings are incomplete, so your journal can't reach it, and no backup changes were made.
 
 journal.window.backup.copy.operation.reason.labels.expired = the approval took too long. try again.
 
-journal.window.backup.copy.operation.reason.labels.failed = the backup action couldn't be finished. check the recovery key and destination, then try again.
+journal.window.backup.copy.operation.reason.labels.failed = that couldn't be finished. try again, and if it happens again, get help.
+
+journal.window.backup.copy.management.rotate.failed.changing = the change to a new recovery key didn't finish. choose "view recovery key" and save the new key, and keep the old one too. replace the key again to finish with the same new key. if that doesn't work, get help.
+
+journal.window.backup.copy.management.rotate.failed.replaced = choose "view recovery key" and save the key it shows. it's the one that opens your backup now.
+
+journal.window.backup.copy.management.rotate.failed.unchanged = your recovery key wasn't replaced. keep the one you saved.
+
+journal.window.backup.copy.operation.reason.labels.pds.recovery.bound = your recovery key can't be replaced, because your journal's personal data server depends on it.
+
+journal.window.backup.copy.operation.reason.labels.backup.setup.changed = your backup's setup changed before the change to a new recovery key finished, so replacing the key again can't finish it. choose "view recovery key" and save the new key, and keep the old one too. then get help.
+
+journal.window.backup.copy.operation.reason.labels.journal.busy = another change to your journal is still running. try again shortly.
+
+journal.window.backup.copy.operation.reason.labels.recovery.key.refused = the recovery key your journal has doesn't open this backup, so the key can't be replaced here. get help with this one.
 
 journal.window.backup.copy.operation.reason.labels.hosted.entitlement.inactive = turn on encrypted backup in the services portal, then try again.
 
@@ -8818,7 +8844,7 @@ journal.window.backup.copy.status.last.backup.never.run = no completed backup re
 
 journal.window.backup.link.label.backup.details.in.health = backup details in health →
 
-journal.window.backup.response.backup.refusal.a.backup.can.t.start.because = a backup can't start because your journal's background service isn't running. start it, then try again.
+journal.window.backup.response.backup.refusal.a.backup.can.t.start.because = a backup can't start because your journal's background service isn't running. restart your journal's computer, then try again. if this stays, get help.
 
 journal.window.backup.response.backup.refusal.a.backup.couldn.t.be.set = a backup couldn't be set up there. nothing was saved.
 
@@ -8889,6 +8915,8 @@ journal.window.backup.response.destination.result.message.repository.is.locked.t
 journal.window.backup.response.destination.result.message.repository.password.was.rejected = repository password was rejected
 
 journal.window.backup.response.destination.result.message.the.destination.rejected.the.credentials = the destination rejected the credentials
+
+journal.window.backup.response.destination.result.message.the.destination.refused.access = the destination refused access
 
 journal.window.backup.response.destination.result.message.these.credentials.can.t.open.a = these credentials can't open a bucket by that name
 
@@ -9024,7 +9052,7 @@ journal.window.backup.status.window.explanation.the.backup.lock.was.already.held
 
 journal.window.backup.status.window.explanation.the.backup.tool.stopped.for.a = the backup tool stopped for a reason it didn't give.
 
-journal.window.backup.status.window.explanation.the.backup.tool.stopped.with.an = the backup tool stopped with an error.
+journal.window.backup.status.window.explanation.the.backup.tool.stopped.with.an = it stopped with an error.
 
 journal.window.backup.status.window.explanation.the.last.recorded.backup.spot.check = the last recorded backup spot-check failed.
 

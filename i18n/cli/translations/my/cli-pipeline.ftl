@@ -228,8 +228,6 @@ journal.cli.backup.prune.failure.bucket.not.found = လိုတာချန်�
 
 journal.cli.backup.prune.failure.failed = လိုတာချန်ပြီး ဖြတ်ထုတ်၍ မရပါ: အကြောင်းရင်း မဖော်ပြထားပါ။
 
-journal.cli.backup.prune.failure.hosted.entitlement.inactive = လိုတာချန်ပြီး ဖြတ်ထုတ်၍ မရပါ: { $company } က အရန်သိမ်းပေးနေခြင်း မရှိပါ။
-
 journal.cli.backup.prune.failure.journal.path.unresolved = လိုတာချန်ပြီး ဖြတ်ထုတ်၍ မရပါ: ဂျာနယ်ကို ရှာမတွေ့ပါ။
 
 journal.cli.backup.prune.failure.locked = လိုတာချန်ပြီး ဖြတ်ထုတ်၍ မရပါ: သိမ်းရာနေရာရှိ အရန်မိတ္တူကို သော့ခတ်ထားသည်။ လုပ်ငန်းတစ်ခု လည်ပတ်နေဆဲ သို့မဟုတ် ပြတ်တောက်ခဲ့ခြင်းကြောင့် ဖြစ်တတ်သည်။
@@ -387,8 +385,6 @@ journal.cli.backup.rotation.failure.broker.unreachable = ကီးအသစ်�
 journal.cli.backup.rotation.failure.bucket.not.found = ကီးအသစ်ပြောင်း၍ မရပါ: အရန်သိမ်းရာတွင် သတ်မှတ်ထားသည့် ဘတ်ကတ်ကို အထောက်အထားများဖြင့် ဖွင့်၍မရပါ။
 
 journal.cli.backup.rotation.failure.failed = ကီးအသစ်ပြောင်း၍ မရပါ: အကြောင်းရင်း မဖော်ပြထားပါ။
-
-journal.cli.backup.rotation.failure.hosted.entitlement.inactive = ကီးအသစ်ပြောင်း၍ မရပါ: { $company } က အရန်သိမ်းပေးနေခြင်း မရှိပါ။
 
 journal.cli.backup.rotation.failure.journal.path.unresolved = ကီးအသစ်ပြောင်း၍ မရပါ: ဂျာနယ်ကို ရှာမတွေ့ပါ။
 

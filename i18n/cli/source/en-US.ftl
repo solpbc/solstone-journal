@@ -2,6 +2,8 @@ journal.cli.backup.destination.refused.setup.cut.short = an earlier setup there 
 
 journal.cli.backup.enable.refused.auth.failed = the destination rejected the credentials. nothing was turned on.
 
+journal.cli.backup.enable.refused.access = your storage refused access. check the bucket name, and that these credentials can read, write and delete there. nothing was turned on.
+
 journal.cli.backup.enable.refused.bucket.not.found = these credentials can't open a bucket by that name. check the bucket name in the repository. nothing was turned on.
 
 journal.cli.backup.enable.refused.locked = the backup there is busy. try again shortly. nothing was turned on.
@@ -1831,6 +1833,10 @@ journal.cli.backup.destination.hosted = { $company } runs your backup storage, s
 
 journal.cli.backup.destination.refused.auth.failed = the destination rejected the credentials. nothing was saved.
 
+journal.cli.backup.destination.refused.backup.key.refused = your storage accepted these credentials, but your journal's own key couldn't open the backup there, so nothing was saved. get help with this one.
+
+journal.cli.backup.destination.refused.access = your storage refused access. check the bucket name, and that these credentials can read, write and delete there. nothing was saved.
+
 journal.cli.backup.destination.refused.bucket.not.found = these credentials can't open a bucket by that name. check the bucket name in the repository. nothing was saved.
 
 journal.cli.backup.destination.refused.locked = the backup there is busy. try again shortly. nothing was saved.
@@ -1996,9 +2002,9 @@ journal.cli.backup.prune.failure.access = Prune failed: the destination refused 
 
 journal.cli.backup.prune.failure.auth.failed = Prune failed: the backup key couldn't open the destination.
 
-journal.cli.backup.prune.failure.binding.invalid = Prune failed: your journal's backup settings are no longer valid.
+journal.cli.backup.prune.failure.binding.invalid = Prune failed: this computer's link to encrypted backup was refused.
 
-journal.cli.backup.prune.failure.binding.superseded = Prune failed: newer backup settings replaced these.
+journal.cli.backup.prune.failure.binding.superseded = Prune failed: another copy of your journal took over encrypted backup.
 
 journal.cli.backup.prune.failure.broker.error = Prune failed: the backup service { $company } runs couldn't complete the request.
 
@@ -2006,9 +2012,9 @@ journal.cli.backup.prune.failure.broker.unreachable = Prune failed: the backup s
 
 journal.cli.backup.prune.failure.bucket.not.found = Prune failed: your credentials can't open the bucket the repository names.
 
-journal.cli.backup.prune.failure.failed = Prune failed: no reason was given.
+journal.cli.backup.prune.failure.failed = Prune failed: it stopped with an error.
 
-journal.cli.backup.prune.failure.hosted.entitlement.inactive = Prune failed: { $company } isn't running backup for you.
+journal.cli.backup.prune.failure.not.turned.on.in.portal = Prune failed: encrypted backup isn't turned on in the services portal.
 
 journal.cli.backup.prune.failure.journal.path.unresolved = Prune failed: couldn't find your journal.
 
@@ -2018,7 +2024,7 @@ journal.cli.backup.prune.failure.rclone.unavailable = Prune failed: the { $rclon
 
 journal.cli.backup.prune.failure.repo.exists = Prune failed: there's already a backup there.
 
-journal.cli.backup.prune.failure.repo.missing = Prune failed: there's no backup at the destination yet.
+journal.cli.backup.prune.failure.repo.missing = Prune failed: your backup destination couldn't be found.
 
 journal.cli.backup.prune.failure.repository.unsupported = Prune failed: the repository in your backup settings doesn't start with { $s3_backend } or { $b2_backend } to match its backend.
 
@@ -2098,6 +2104,20 @@ journal.cli.backup.restore.failure.snapshot.selection.ambiguous = restore failed
 
 journal.cli.backup.restore.failure.unknown.code = restore failed: stopped without a reason ({ $code }); { $counters }.
 
+journal.cli.backup.restore.failure.locked = restore failed: the backup at the destination is busy; { $counters }.
+
+journal.cli.backup.restore.failure.timeout = restore failed: it ran too long and stopped; { $counters }.
+
+journal.cli.backup.restore.failure.repo.missing = restore failed: there's no backup at the destination; { $counters }.
+
+journal.cli.backup.restore.failure.bucket.not.found = restore failed: these credentials can't open the bucket the repository names; { $counters }.
+
+journal.cli.backup.restore.failure.access = restore failed: the destination refused access with these credentials; { $counters }.
+
+journal.cli.backup.restore.failure.credentials.refused = restore failed: the destination rejected the credentials; { $counters }.
+
+journal.cli.backup.restore.failure.auth.failed = restore failed: the recovery key entered doesn't open this backup; { $counters }.
+
 journal.cli.backup.restore.recording.failure.body.rebuild.failed = Recording the result also failed: your journal couldn't be rebuilt from the restored files.
 
 journal.cli.backup.restore.recording.failure.destination.admission.failed = Recording the result also failed: the backup destination couldn't be reached.
@@ -2156,11 +2176,13 @@ journal.cli.backup.rotation.failed = Rotation failed: failed.
 
 journal.cli.backup.rotation.failure.access = Rotation failed: the destination refused permission for this write.
 
-journal.cli.backup.rotation.failure.auth.failed = Rotation failed: the destination rejected the credentials.
+journal.cli.backup.rotation.failure.auth.failed = Rotation failed: the backup key couldn't open the destination.
 
-journal.cli.backup.rotation.failure.binding.invalid = Rotation failed: your journal's backup settings are no longer valid.
+journal.cli.backup.rotation.failure.credentials.refused = Rotation failed: the destination rejected the credentials.
 
-journal.cli.backup.rotation.failure.binding.superseded = Rotation failed: newer backup settings replaced these.
+journal.cli.backup.rotation.failure.binding.invalid = Rotation failed: this computer's link to encrypted backup was refused.
+
+journal.cli.backup.rotation.failure.binding.superseded = Rotation failed: another copy of your journal took over encrypted backup.
 
 journal.cli.backup.rotation.failure.broker.error = Rotation failed: the backup service { $company } runs couldn't complete the request.
 
@@ -2168,19 +2190,25 @@ journal.cli.backup.rotation.failure.broker.unreachable = Rotation failed: the ba
 
 journal.cli.backup.rotation.failure.bucket.not.found = Rotation failed: your credentials can't open the bucket the repository names.
 
-journal.cli.backup.rotation.failure.failed = Rotation failed: no reason was given.
+journal.cli.backup.rotation.failure.failed = Rotation failed: it stopped with an error.
 
-journal.cli.backup.rotation.failure.hosted.entitlement.inactive = Rotation failed: { $company } isn't running backup for you.
+journal.cli.backup.rotation.failure.not.turned.on.in.portal = Rotation failed: encrypted backup isn't turned on in the services portal.
 
 journal.cli.backup.rotation.failure.journal.path.unresolved = Rotation failed: couldn't find your journal.
 
+journal.cli.backup.rotation.failure.journal.busy = another change to your journal is still running. try again shortly.
+
 journal.cli.backup.rotation.failure.locked = Rotation failed: the backup at the destination is locked, usually by a run that's still going or one that was interrupted.
+
+journal.cli.backup.rotation.failure.pds.recovery.bound = your recovery key can't be replaced, because your journal's personal data server depends on it.
+
+journal.cli.backup.rotation.failure.recovery.key.refused = the recovery key your journal has doesn't open this backup, so the key can't be replaced here. get help with this one.
 
 journal.cli.backup.rotation.failure.rclone.unavailable = Rotation failed: the { $rclone_program } program isn't available.
 
 journal.cli.backup.rotation.failure.repo.exists = Rotation failed: there's already a backup there.
 
-journal.cli.backup.rotation.failure.repo.missing = Rotation failed: there's no backup at the destination yet.
+journal.cli.backup.rotation.failure.repo.missing = Rotation failed: your backup destination couldn't be found.
 
 journal.cli.backup.rotation.failure.repository.unsupported = Rotation failed: the repository in your backup settings doesn't start with { $s3_backend } or { $b2_backend } to match its backend.
 
@@ -2193,6 +2221,14 @@ journal.cli.backup.rotation.failure.unknown.code = Rotation failed: stopped with
 journal.cli.backup.rotation.failure.unreachable = Rotation failed: the destination couldn't be reached.
 
 journal.cli.backup.rotation.key = New recovery key (write it down):{ $line_break }{ $key_grid }
+
+journal.cli.backup.rotation.keys.changing = the change to a new recovery key didn't finish. run `{ $command_show }` and save the new key, and keep the old one too. replace the key again to finish with the same new key. if that doesn't work, get help.
+
+journal.cli.backup.rotation.keys.replaced = run `{ $command_show }` and save the key it shows. it's the one that opens your backup now.
+
+journal.cli.backup.rotation.failure.backup.setup.changed = your backup's setup changed before the change to a new recovery key finished, so replacing the key again can't finish it. run `{ $command_show }` and save the new key, and keep the old one too. then get help.
+
+journal.cli.backup.rotation.keys.unchanged = your recovery key wasn't replaced. keep the one you saved.
 
 journal.cli.backup.rotation.skipped = Recovery key rotation skipped (backup not configured).
 
@@ -2212,7 +2248,7 @@ journal.cli.backup.run.failure.broker.unreachable = Backup failed: the backup se
 
 journal.cli.backup.run.failure.bucket.not.found = Backup failed: your credentials can't open the bucket the repository names.
 
-journal.cli.backup.run.failure.failed = Backup failed: the backup tool stopped with an error.
+journal.cli.backup.run.failure.failed = Backup failed: it stopped with an error.
 
 journal.cli.backup.run.failure.not.turned.on.in.portal = Backup failed: encrypted backup isn't turned on in the services portal.
 
@@ -2283,6 +2319,8 @@ journal.cli.backup.skipped.turning.off = your backup is being turned off and del
 journal.cli.backup.teardown.backup.only.held = your backup holds the only copy of some of your media, so no backup changes were made. restore everything from the backup page first, then try again.
 
 journal.cli.backup.teardown.confirm = Refusing to tear down backup without { $yes_flag }. This forgets all snapshots.
+
+journal.cli.backup.teardown.already.off = backup is already off, so there's nothing to turn off.
 
 journal.cli.backup.teardown.not.started = turning off and deleting your backup couldn't start. no backup changes were made.
 

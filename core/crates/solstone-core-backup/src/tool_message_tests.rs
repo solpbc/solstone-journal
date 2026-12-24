@@ -256,3 +256,21 @@ fn saying_nothing_is_no_message() {
         assert_eq!(tool_message(silent, &secrets(), OWN), None, "{silent:?}");
     }
 }
+
+/// Measured from `restic key remove` where the storage refuses a delete.
+#[test]
+fn where_the_tool_was_in_its_own_code_is_left_out() {
+    let said = "Remove(<key/344c1b5c14>) failed: client.RemoveObject: Access Denied\n\
+        Access Denied\nclient.RemoveObject\n\
+        github.com/restic/restic/internal/backend/s3.(*Backend).Remove\n\
+        \t/restic/internal/backend/s3/s3.go:392\n\
+        runtime.goexit\n\t/usr/local/go/src/runtime/asm_amd64.s:1700\n\
+        Fatal: Access Denied\n";
+    assert_eq!(
+        tool_message(said, &[], "s3:storage.example/bucket").as_deref(),
+        Some(
+            "Remove(<key/344c1b5c14>) failed: client.RemoveObject: Access Denied\n\
+             Access Denied\nclient.RemoveObject\nFatal: Access Denied"
+        )
+    );
+}

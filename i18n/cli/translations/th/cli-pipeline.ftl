@@ -228,8 +228,6 @@ journal.cli.backup.prune.failure.bucket.not.found = ตัดส่วนเก�
 
 journal.cli.backup.prune.failure.failed = ตัดส่วนเกินของข้อมูลสำรองออกไม่สำเร็จ: ไม่มีการระบุสาเหตุ
 
-journal.cli.backup.prune.failure.hosted.entitlement.inactive = ตัดส่วนเกินของข้อมูลสำรองออกไม่สำเร็จ: { $company } ไม่ได้ดูแลการสำรองข้อมูลให้คุณ
-
 journal.cli.backup.prune.failure.journal.path.unresolved = ตัดส่วนเกินของข้อมูลสำรองออกไม่สำเร็จ: ไม่พบ journal ของคุณ
 
 journal.cli.backup.prune.failure.locked = ตัดส่วนเกินของข้อมูลสำรองออกไม่สำเร็จ: ข้อมูลสำรองที่ปลายทางถูกล็อก มักเกิดจากงานที่ยังทำอยู่หรือถูกขัดจังหวะ
@@ -443,8 +441,6 @@ journal.cli.backup.rotation.failure.broker.unreachable = เปลี่ยน�
 journal.cli.backup.rotation.failure.bucket.not.found = เปลี่ยนคีย์กู้คืนไม่สำเร็จ: ข้อมูลยืนยันตัวตนของคุณใช้เปิดบักเก็ตที่ระบุในคลังข้อมูลสำรองไม่ได้
 
 journal.cli.backup.rotation.failure.failed = เปลี่ยนคีย์กู้คืนไม่สำเร็จ: ไม่มีการระบุสาเหตุ
-
-journal.cli.backup.rotation.failure.hosted.entitlement.inactive = เปลี่ยนคีย์กู้คืนไม่สำเร็จ: { $company } ไม่ได้ดูแลการสำรองข้อมูลให้คุณ
 
 journal.cli.backup.rotation.failure.journal.path.unresolved = เปลี่ยนคีย์กู้คืนไม่สำเร็จ: ไม่พบ journal ของคุณ
 

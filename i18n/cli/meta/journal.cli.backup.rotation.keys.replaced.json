@@ -1,0 +1,23 @@
+{
+  "description": "Printed under the reason a recovery key change failed, when the new key is already the one that opens the backup and only a last step couldn't be confirmed.",
+  "context": "Printed under the reason a recovery key change failed, when the new key is already the one that opens the backup and only a last step couldn't be confirmed.",
+  "bundles": [
+    "journal-cli"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "c8c53b81de1867db0b0c59434b3ec1abaa6fdc3445f530afea36794224198d35",
+  "max_length": 145,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-cli"
+  ],
+  "protected_slots": [
+    {
+      "name": "command_show",
+      "kind": "command",
+      "value": "solstone journal backup recovery-key show"
+    }
+  ]
+}

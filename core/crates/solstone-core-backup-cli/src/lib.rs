@@ -20,9 +20,9 @@ use solstone_core_backup_runtime::restore::{
 use solstone_core_backup_runtime::storage_use::{CHECKING, DAMAGED, TURNING_OFF};
 use solstone_core_backup_runtime::{
     BackupResult, BackupServices, Clock, ClosedToolError, DestinationChange,
-    DestinationEditRefusal, EditConfirmations, HttpTransport, LOOK_LIMIT, NativeJournalMaintenance,
-    NativeRestoreRecorder, OwnKeys, OwnSetupRefusal, PruneResult, ResticKeyError, RestoreDraft,
-    RestoreOutcome, RestoreRecorder, RotationResult, SystemToolRunner, ToolRunner,
+    DestinationEditRefusal, EditConfirmations, HttpTransport, KeysLeft, LOOK_LIMIT,
+    NativeJournalMaintenance, NativeRestoreRecorder, OwnKeys, OwnSetupRefusal, PruneResult,
+    RestoreDraft, RestoreOutcome, RestoreRecorder, RotationResult, SystemToolRunner, ToolRunner,
     UnreadableSources, UreqHttpTransport, backup_paused, destination_usable, edit_destination,
     init_own_repository, own_repository, prepare, publish_restore_outcome,
     resolve_operational_tools, resolve_restic_member, resolve_tools, rotate_recovery_key,
@@ -102,6 +102,10 @@ pub fn run_cli(args: &[String], journal: &Path) -> CliOutcome {
             dry_run,
         )));
     }
+    if asks_to_turn_off(args) && already_off(journal) {
+        let line = copy::text("journal.cli.backup.teardown.already.off");
+        return CliOutcome::Rendered(success(format!("{line}\n")));
+    }
     if let Some(answer) = owned_teardown_options(args) {
         let run = owned_teardown::run(journal, answer.as_deref());
         return CliOutcome::Teardown(Box::new(run));
@@ -117,6 +121,28 @@ pub fn run_cli(args: &[String], journal: &Path) -> CliOutcome {
         return CliOutcome::Rendered(hosted_restore::run(args));
     }
     CliOutcome::Rendered(run_rendered_cli(args, journal))
+}
+
+/// Nothing to turn off: backup is off and nothing of one is left. A turn-off that
+/// stopped partway leaves its storage or its link, and goes on from there.
+fn already_off(journal: &Path) -> bool {
+    // Settings that were never written say off too, and so does a wrong folder.
+    if !journal.is_dir() {
+        return false;
+    }
+    let Ok(backup) = get_backup_config(journal) else {
+        return false;
+    };
+    let saved = |path: std::path::PathBuf| !matches!(path.try_exists(), Ok(false));
+    backup.get("enabled") == Some(&Value::Bool(false))
+        && backup.get("destination").is_none_or(|saved| {
+            saved.get("repository").is_none_or(Value::is_null)
+                && saved.get("credentials").is_none_or(|kept| {
+                    kept.is_null() || kept.as_object().is_some_and(Map::is_empty)
+                })
+        })
+        && !saved(solstone_core_backup::hosted_binding_read_path(journal))
+        && !saved(solstone_core_backup::teardown_recovery_path(journal))
 }
 
 /// A well-formed `offload restore` on a platform where the owned restore runs.
@@ -157,6 +183,16 @@ fn owned_restore_options(args: &[String]) -> Option<(Option<String>, bool)> {
         (false, Some(day)) if valid_day(&day) => Some((Some(day), json_output)),
         _ => None,
     }
+}
+
+/// A well-formed `off`, confirmed or not.
+fn asks_to_turn_off(args: &[String]) -> bool {
+    let args = normalize_global_flags(args);
+    let Some(options) = args.strip_prefix(&["off".into()]) else {
+        return false;
+    };
+    let (flags, positionals) = split_terminator(options);
+    !has_help(&args) && positionals.is_empty() && off_options(flags).is_some()
 }
 
 /// A confirmed `off`, with the code of the question it also answers. The code
@@ -380,6 +416,8 @@ fn format_resolution_error(
             reason_code: Some(reason),
             recovery_key: None,
             recovery_key_display: None,
+            error_text: Some(detail.to_owned()),
+            keys: KeysLeft::untouched(journal),
         }),
         Some("offload") => match args.get(1).map(String::as_str) {
             Some("restore") => offload_restore_result(
@@ -814,51 +852,40 @@ fn enable_with(
 
 fn init_error(refusal: OwnSetupRefusal) -> CliRun {
     use solstone_core_backup_runtime::repo::RepoError;
+    let text = |id| runtime_error(copy::text(id));
+    let said = refusal.error_text().map(str::to_owned);
+    let explained = |id| runtime_error(with_help(copy::text(id), said.as_deref()));
     match refusal.reason_code() {
+        // The words are the whole cause, and the step is in them.
         "existing_backup" => return runtime_error(existing_backup_for_enable()),
-        "bucket_not_found" => {
-            return runtime_error(copy::text(
-                "journal.cli.backup.enable.refused.bucket.not.found",
-            ));
-        }
         "repository_key_refused" => {
-            return runtime_error(copy::text(
-                "journal.cli.backup.enable.refused.repository.key.refused",
-            ));
+            return text("journal.cli.backup.enable.refused.repository.key.refused");
         }
-        "locked" => return runtime_error(copy::text("journal.cli.backup.enable.refused.locked")),
-        "timeout" => return runtime_error(copy::text("journal.cli.backup.enable.refused.timeout")),
-        "setup_cut_short" => {
-            return runtime_error(copy::text(
-                "journal.cli.backup.enable.refused.setup.cut.short",
-            ));
+        "setup_cut_short" => return text("journal.cli.backup.enable.refused.setup.cut.short"),
+        "bucket_not_found" => {
+            return explained("journal.cli.backup.enable.refused.bucket.not.found");
         }
+        "locked" => return explained("journal.cli.backup.enable.refused.locked"),
+        "timeout" => return explained("journal.cli.backup.enable.refused.timeout"),
+        "credentials_refused" => return explained("journal.cli.backup.enable.refused.auth.failed"),
+        "access" => return explained("journal.cli.backup.enable.refused.access"),
         _ => {}
     }
-    let error = match refusal {
-        OwnSetupRefusal::Found(status) | OwnSetupRefusal::Failed(RepoError::Unusable(status)) => {
-            return runtime_error(copy::text(
-                // With a repository seen, it's the key that was refused.
-                if status.reason_code == "auth_failed" && !status.repo_exists {
-                    "journal.cli.backup.enable.refused.auth.failed"
-                } else {
-                    "journal.cli.backup.enable.refused.other"
-                },
-            ));
+    match refusal {
+        OwnSetupRefusal::Found(_) | OwnSetupRefusal::Failed(RepoError::Unusable(_)) => {
+            explained("journal.cli.backup.enable.refused.other")
         }
-        OwnSetupRefusal::Failed(error) => error,
-    };
-    match error {
-        RepoError::Key(ResticKeyError { returncode }) => runtime_error(copy::display(
-            "journal.cli.backup.init.code",
-            [("returncode", &returncode)],
+        OwnSetupRefusal::Failed(RepoError::Key(error)) => runtime_error(with_help(
+            copy::display(
+                "journal.cli.backup.init.code",
+                [("returncode", &error.returncode)],
+            ),
+            error.error_text.as_deref(),
         )),
-        RepoError::Backup(error) => runtime_error(backup_error(error)),
-        RepoError::HalfMade | RepoError::Unusable(_) | RepoError::Failed => {
-            runtime_error(copy::text("journal.cli.backup.init.failed"))
-        }
+        OwnSetupRefusal::Failed(RepoError::Backup(error)) => runtime_error(backup_error(error)),
         #[cfg(target_os = "ios")]
-        RepoError::Callable(_) => runtime_error(copy::text("journal.cli.backup.init.retained")),
+        OwnSetupRefusal::Failed(RepoError::Callable(_)) => text("journal.cli.backup.init.retained"),
+        OwnSetupRefusal::Failed(_) => explained("journal.cli.backup.init.failed"),
     }
 }
 
@@ -989,6 +1016,8 @@ fn destination_set_with(
         "repo_exists": status.repo_exists,
         "reason_code": status.reason_code,
         "message": message,
+        // An empty place reads as an error to the tool, and is what was wanted.
+        "error_text": status.error_text.filter(|_| !saved),
     })));
     if !saved {
         output.exit_code = 1;
@@ -1037,15 +1066,31 @@ fn destination_edit(
             runtime_error(new_repository_warning(journal, config))
         }
         Err(DestinationEditRefusal::Unusable(status)) => {
-            runtime_error(destination_reason_text(status.reason_code))
+            let line = destination_reason_text(status.reason_code);
+            // The words are the whole cause, and the step is in them.
+            runtime_error(match status.reason_code {
+                "repository_key_refused" | "existing_backup" => line,
+                _ => with_help(line, status.error_text.as_deref()),
+            })
         }
-        Err(DestinationEditRefusal::SetupFailed("setup_cut_short")) => runtime_error(copy::text(
+        Err(DestinationEditRefusal::SetupFailed {
+            reason: "setup_cut_short",
+            ..
+        }) => runtime_error(copy::text(
             "journal.cli.backup.destination.refused.setup.cut.short",
         )),
-        Err(DestinationEditRefusal::SetupFailed(reason)) => runtime_error(copy::display(
-            "journal.cli.backup.destination.setup.failed",
-            [("reason", &reason)],
-        )),
+        Err(DestinationEditRefusal::SetupFailed { reason, error_text }) => {
+            let line = match reason {
+                "credentials_refused" | "access" | "bucket_not_found" | "locked" | "timeout" => {
+                    destination_reason_text(reason)
+                }
+                _ => copy::display(
+                    "journal.cli.backup.destination.setup.failed",
+                    [("reason", &reason)],
+                ),
+            };
+            runtime_error(with_help(line, error_text.as_deref()))
+        }
         Err(DestinationEditRefusal::Unchanged) => runtime_error(window::text(
             copy::cli_locale(),
             "journal.window.backup.copy.destination.edit.refusals.destination.unchanged",
@@ -1061,7 +1106,11 @@ fn hosted_destination_message() -> String {
 
 fn destination_reason_text(reason: &str) -> String {
     match reason {
-        "auth_failed" => copy::text("journal.cli.backup.destination.refused.auth.failed"),
+        "credentials_refused" => copy::text("journal.cli.backup.destination.refused.auth.failed"),
+        "access" => copy::text("journal.cli.backup.destination.refused.access"),
+        "backup_key_refused" => {
+            copy::text("journal.cli.backup.destination.refused.backup.key.refused")
+        }
         "bucket_not_found" => copy::text("journal.cli.backup.destination.refused.bucket.not.found"),
         "repository_key_refused" => {
             copy::text("journal.cli.backup.destination.refused.repository.key.refused")
@@ -1814,6 +1863,7 @@ fn backup_run_result(result: BackupResult) -> CliRun {
             result.unreadable.as_ref(),
         )),
         ("cleared_superseded", _) => runtime_error(copy::text("journal.cli.backup.run.taken.over")),
+        // `way_out::after_run` adds the error, the step and where to get help.
         (_, reason) => runtime_error(backup_failure(
             reason.unwrap_or("failed"),
             BackupFailure::Run,
@@ -1829,6 +1879,26 @@ enum BackupFailure {
 }
 
 fn backup_failure(reason: &str, context: BackupFailure) -> String {
+    if matches!(context, BackupFailure::Rotate) {
+        // Only a key change ends with these.
+        let own = match reason {
+            "credentials_refused" => {
+                Some("journal.cli.backup.rotation.failure.credentials.refused")
+            }
+            "recovery_key_refused" => {
+                Some("journal.cli.backup.rotation.failure.recovery.key.refused")
+            }
+            "journal_busy" => Some("journal.cli.backup.rotation.failure.journal.busy"),
+            "backup_setup_changed" => {
+                Some("journal.cli.backup.rotation.failure.backup.setup.changed")
+            }
+            "pds_recovery_bound" => Some("journal.cli.backup.rotation.failure.pds.recovery.bound"),
+            _ => None,
+        };
+        if let Some(id) = own {
+            return copy::text(id);
+        }
+    }
     let mut args = Vec::new();
     let code;
     let ids = match reason {
@@ -1899,8 +1969,8 @@ fn backup_failure(reason: &str, context: BackupFailure) -> String {
         ],
         "hosted_entitlement_inactive" => [
             "journal.cli.backup.run.failure.not.turned.on.in.portal",
-            "journal.cli.backup.prune.failure.hosted.entitlement.inactive",
-            "journal.cli.backup.rotation.failure.hosted.entitlement.inactive",
+            "journal.cli.backup.prune.failure.not.turned.on.in.portal",
+            "journal.cli.backup.rotation.failure.not.turned.on.in.portal",
         ],
         "binding_invalid" => [
             "journal.cli.backup.run.failure.binding.invalid",
@@ -1946,6 +2016,14 @@ fn restore_failure(reason: &str, context: RestoreFailure, counters: &str) -> Str
     let mut args = Vec::new();
     let code;
     let ids = match reason {
+        // Only the restore itself ends with these: what restic or storage said.
+        "auth_failed" => ["journal.cli.backup.restore.failure.auth.failed"; 2],
+        "credentials_refused" => ["journal.cli.backup.restore.failure.credentials.refused"; 2],
+        "access" => ["journal.cli.backup.restore.failure.access"; 2],
+        "bucket_not_found" => ["journal.cli.backup.restore.failure.bucket.not.found"; 2],
+        "repo_missing" => ["journal.cli.backup.restore.failure.repo.missing"; 2],
+        "timeout" => ["journal.cli.backup.restore.failure.timeout"; 2],
+        "locked" => ["journal.cli.backup.restore.failure.locked"; 2],
         "invalid_key" => [
             "journal.cli.backup.restore.failure.invalid.key",
             "journal.cli.backup.restore.recording.failure.invalid.key",
@@ -2233,15 +2311,38 @@ fn backup_prune_result(result: PruneResult, paused: bool) -> CliRun {
                 _ => copy::text("journal.cli.backup.prune.skipped"),
             }
         )),
-        _ => runtime_error(backup_failure(
-            result.error_reason.as_deref().unwrap_or("failed"),
-            BackupFailure::Prune,
+        _ => runtime_error(with_help(
+            backup_failure(
+                result.error_reason.as_deref().unwrap_or("failed"),
+                BackupFailure::Prune,
+            ),
+            [
+                result.error_text,
+                Some(copy::text("journal.cli.backup.step.if.this.stays")),
+            ]
+            .into_iter()
+            .flatten()
+            .reduce(|said, step| format!("{said}\n{step}"))
+            .as_deref(),
         )),
     }
 }
 
 fn recovery_key_rotate(journal: &Path, services: &BackupServices<'_>) -> CliRun {
     recovery_key_rotate_result(rotate_recovery_key(journal, services))
+}
+
+/// What to do with the keys after a change that didn't finish.
+fn keys_after_rotation(keys: Option<KeysLeft>, reason: &str) -> Option<String> {
+    let id = match (reason, keys?) {
+        // Its own line says what to do with both keys.
+        ("backup_setup_changed", _) => return None,
+        (_, KeysLeft::Changing) => "journal.cli.backup.rotation.keys.changing",
+        (_, KeysLeft::Replaced) => "journal.cli.backup.rotation.keys.replaced",
+        ("recovery_key_refused", KeysLeft::Unchanged) => return None,
+        (_, KeysLeft::Unchanged) => "journal.cli.backup.rotation.keys.unchanged",
+    };
+    Some(copy::text(id))
 }
 
 fn recovery_key_rotate_result(result: RotationResult) -> CliRun {
@@ -2257,10 +2358,21 @@ fn recovery_key_rotate_result(result: RotationResult) -> CliRun {
             "{}\n",
             copy::text("journal.cli.backup.rotation.skipped")
         )),
-        _ => runtime_error(backup_failure(
-            result.reason_code.as_deref().unwrap_or("failed"),
-            BackupFailure::Rotate,
-        )),
+        _ => {
+            let reason = result.reason_code.as_deref().unwrap_or("failed");
+            let line = backup_failure(reason, BackupFailure::Rotate);
+            // Nothing went wrong in these two, so there's no error to show.
+            match reason {
+                "journal_busy" => return runtime_error(line),
+                "pds_recovery_bound" => return runtime_error(with_help(line, None)),
+                _ => {}
+            }
+            let line = match keys_after_rotation(result.keys, reason) {
+                Some(keys) => format!("{line}\n{keys}"),
+                None => line,
+            };
+            runtime_error(with_help(line, result.error_text.as_deref()))
+        }
     }
 }
 
@@ -2410,6 +2522,16 @@ fn success(stdout: String) -> CliRun {
         exit_code: 0,
     }
 }
+/// A failure line, what went wrong underneath, and where to get help.
+fn with_help(line: String, error_text: Option<&str>) -> String {
+    let help = copy::text("journal.cli.backup.step.support");
+    [Some(line.as_str()), error_text, Some(help.as_str())]
+        .into_iter()
+        .flatten()
+        .collect::<Vec<_>>()
+        .join("\n")
+}
+
 fn runtime_error(message: String) -> CliRun {
     // Native backup intentionally normalizes Python's inconsistent error prefix.
     CliRun {
@@ -2502,7 +2624,7 @@ mod tests {
     use solstone_core_backup_runtime::repo::RepoError;
     use solstone_core_backup_runtime::{
         HttpRequest, HttpResponse, HttpTransport, JournalMaintenance, JournalMaintenanceError,
-        ToolOutput, ToolRequest, ToolRunner,
+        ResticKeyError, ToolOutput, ToolRequest, ToolRunner,
     };
 
     fn run_cli_with(args: &[String], journal: &Path, services: &BackupServices<'_>) -> CliRun {
@@ -2932,9 +3054,12 @@ mod tests {
             detail: None,
             error_text: None,
         });
-        assert_eq!(
-            error.stderr,
-            "Error: Backup failed: it ran too long and stopped.\n"
+        assert!(
+            error
+                .stderr
+                .starts_with("Error: Backup failed: it ran too long and stopped.\n"),
+            "{}",
+            error.stderr
         );
     }
 
@@ -2963,7 +3088,20 @@ mod tests {
             "failed",
             "unknown",
         ];
+        for reason in [
+            "credentials_refused",
+            "recovery_key_refused",
+            "journal_busy",
+            "pds_recovery_bound",
+            "backup_setup_changed",
+        ] {
+            let rendered = backup_failure(reason, BackupFailure::Rotate);
+            assert!(!rendered.contains(reason), "{rendered}");
+        }
         for reason in EVERY_REASON {
+            for command in [BackupFailure::Prune, BackupFailure::Rotate] {
+                assert!(!backup_failure(reason, command).contains("solstone doesn't know"));
+            }
             let rendered = backup_failure(reason, BackupFailure::Run);
             // ⚠ Not a substring check: "access" and "failed" are ordinary
             // English words and a sentence is allowed to contain them. The
@@ -3146,10 +3284,17 @@ mod tests {
             error_reason: Some("locked".into()),
             error_text: None,
         });
-        assert_eq!(
-            error.stderr,
-            "Error: Prune failed: the backup at the destination is locked, usually by a run that's still going or one that was interrupted.\n"
+        let locked = copy::text("journal.cli.backup.prune.failure.locked");
+        assert!(error.stderr.contains(&locked), "{}", error.stderr);
+        assert!(
+            error
+                .stderr
+                .contains(&copy::text("journal.cli.backup.step.support")),
+            "{}",
+            error.stderr
         );
+        let step = copy::text("journal.cli.backup.step.if.this.stays");
+        assert!(error.stderr.contains(&step), "{}", error.stderr);
     }
 
     #[test]
@@ -3161,6 +3306,8 @@ mod tests {
             reason_code: None,
             recovery_key: Some("test-key".into()),
             recovery_key_display: Some(display.into()),
+            error_text: None,
+            keys: None,
         });
         let rows = ok.stdout.lines().skip(1).collect::<Vec<_>>();
         assert_eq!(rows.len(), 4);
@@ -3170,21 +3317,58 @@ mod tests {
             reason_code: None,
             recovery_key: None,
             recovery_key_display: None,
+            error_text: None,
+            keys: None,
         });
         assert_eq!(
             skipped.stdout,
             "Recovery key rotation skipped (backup not configured).\n"
         );
-        let error = recovery_key_rotate_result(RotationResult {
-            status: "error".into(),
-            reason_code: Some("auth_failed".into()),
-            recovery_key: None,
-            recovery_key_display: None,
-        });
-        assert_eq!(
-            error.stderr,
-            "Error: Rotation failed: the destination rejected the credentials.\n"
+        let left = |keys: Option<KeysLeft>, reason: &str, text: Option<&str>| {
+            let run = recovery_key_rotate_result(RotationResult {
+                status: "error".into(),
+                reason_code: Some(reason.into()),
+                recovery_key: None,
+                recovery_key_display: None,
+                error_text: text.map(str::to_owned),
+                keys,
+            });
+            assert_eq!((run.exit_code, run.stdout.as_str()), (1, ""));
+            run.stderr
+        };
+        let failed = |reason: &str, text: Option<&str>| left(None, reason, text);
+        let said = |name: &str| copy::text(&format!("journal.cli.backup.{name}"));
+        // Only a change that left the old key alone tells the owner to keep it.
+        for (keys, line) in [
+            (KeysLeft::Unchanged, "rotation.keys.unchanged"),
+            (KeysLeft::Changing, "rotation.keys.changing"),
+            (KeysLeft::Replaced, "rotation.keys.replaced"),
+        ] {
+            let told = left(Some(keys), "failed", None);
+            for one in ["unchanged", "changing", "replaced"] {
+                let one = format!("rotation.keys.{one}");
+                assert_eq!(told.contains(&said(&one)), one == line, "{told}");
+            }
+        }
+        assert!(
+            !left(Some(KeysLeft::Unchanged), "recovery_key_refused", None)
+                .contains(&said("rotation.keys.unchanged"))
         );
+        // What the tool said comes under the reason, then support.
+        let refused = failed("credentials_refused", Some("Stat: made up"));
+        assert!(refused.contains(&said("rotation.failure.credentials.refused")));
+        assert!(refused.contains("Stat: made up"), "{refused}");
+        assert!(refused.contains(&said("step.support")), "{refused}");
+        // This journal's own key is told apart from the storage's credentials.
+        let own = failed("auth_failed", None);
+        assert!(own.contains(&said("rotation.failure.auth.failed")));
+        assert_ne!(
+            said("rotation.failure.auth.failed"),
+            said("rotation.failure.credentials.refused")
+        );
+        // Trying again is all another change still running needs.
+        let busy = failed("journal_busy", None);
+        assert!(!busy.contains(&said("step.support")), "{busy}");
     }
 
     #[test]
@@ -3670,6 +3854,114 @@ mod tests {
         }
     }
 
+    #[test]
+    fn a_refused_destination_stays_one_answer_with_what_the_storage_said() {
+        struct Refuses;
+        impl ToolRunner for Refuses {
+            fn run(&self, _: &ToolRequest<'_>) -> io::Result<ToolOutput> {
+                Ok(ToolOutput {
+                    returncode: 1,
+                    stdout: vec![],
+                    stderr:
+                        b"Fatal: unable to open config file: Stat: Access Denied (made-up-secret)\n"
+                            .to_vec(),
+                })
+            }
+        }
+        let journal = tempfile::tempdir().unwrap();
+        let (http, clock, maintenance) = (UnusedHttp, FixedClock, UnusedMaintenance);
+        let services = services_with_runner(&Refuses, &http, &clock, &maintenance);
+        let output = destination_set_from_payload(
+            journal.path(),
+            &services,
+            &payload(
+                json!({"repository":"s3:s3.example.invalid/bucket","backend":"s3",
+                "credentials":{"access_key_id":"made-up-id","secret_access_key":"made-up-secret"}}),
+            ),
+            || Ok(PathBuf::from("/fixture/bin/restic")),
+        );
+        assert_eq!(output.exit_code, 1);
+        assert_eq!(output.stderr, "");
+        let answer: Value = serde_json::from_str(&output.stdout).unwrap();
+        assert_eq!(answer["reason_code"], "access");
+        assert_eq!(answer["saved"], false);
+        let said = answer["error_text"].as_str().unwrap();
+        assert!(said.contains("Access Denied"), "{said}");
+        assert!(!output.stdout.contains("made-up-secret"));
+    }
+
+    #[test]
+    fn credentials_that_can_read_but_not_write_get_the_sentence_about_them() {
+        /// Finds nothing there, then isn't let in to set a backup up.
+        struct ReadsOnly;
+        impl ToolRunner for ReadsOnly {
+            fn run(&self, request: &ToolRequest<'_>) -> io::Result<ToolOutput> {
+                let writes = request.argv.iter().any(|arg| arg == "init");
+                Ok(ToolOutput {
+                    returncode: if writes { 1 } else { 10 },
+                    stdout: vec![],
+                    stderr: if writes {
+                        b"Fatal: create repository failed: Access Denied\n".to_vec()
+                    } else {
+                        vec![]
+                    },
+                })
+            }
+        }
+        let journal = journal_with_own_storage_on();
+        let (http, clock, maintenance) = (UnusedHttp, FixedClock, UnusedMaintenance);
+        let services = services_with_runner(&ReadsOnly, &http, &clock, &maintenance);
+        let wanted = destination_from_payload(&payload(json!({"repository":"s3:host/bucket/new",
+            "backend":"s3","credentials":{"access_key_id":"NEW","secret_access_key":"NEW-SECRET"}})))
+        .unwrap();
+        let run = destination_edit(
+            journal.path(),
+            &services,
+            &wanted,
+            &get_backup_config(journal.path()).unwrap(),
+            EditConfirmations {
+                new_repository: true,
+                ..EditConfirmations::default()
+            },
+            || Ok(PathBuf::from("/fixture/bin/restic")),
+        );
+        assert_eq!(run.exit_code, 1);
+        assert!(
+            run.stderr.contains(&destination_reason_text("access")),
+            "{}",
+            run.stderr
+        );
+        assert!(run.stderr.contains("Access Denied"), "{}", run.stderr);
+        assert_eq!(
+            get_destination(journal.path()).unwrap().unwrap().repository,
+            "s3:host/bucket/old"
+        );
+    }
+
+    #[test]
+    fn turning_off_says_when_backup_is_already_off_and_goes_on_with_a_half_finished_one() {
+        let journal = tempfile::tempdir().unwrap();
+        let line = copy::text("journal.cli.backup.teardown.already.off");
+        for off in [&["off"][..], &["off", "--yes"]] {
+            let off: Vec<_> = off.iter().map(|&word| word.to_owned()).collect();
+            let CliOutcome::Rendered(run) = run_cli(&off, journal.path()) else {
+                panic!("nothing to turn off")
+            };
+            assert_eq!((run.stdout, run.exit_code), (format!("{line}\n"), 0));
+        }
+
+        // What a turn-off that stopped partway leaves behind.
+        let note = solstone_core_backup::teardown_recovery_path(journal.path());
+        fs::create_dir_all(note.parent().unwrap()).unwrap();
+        fs::write(&note, b"{}").unwrap();
+        assert!(!already_off(journal.path()));
+        let storage = tempfile::tempdir().unwrap();
+        set_test_destination(storage.path());
+        assert!(!already_off(storage.path()));
+        // A folder that isn't there says nothing about a backup.
+        assert!(!already_off(&journal.path().join("elsewhere")));
+    }
+
     /// Turns backup on, with storage of its own, while a destination is checked.
     struct TurnsOn<'a>(&'a Path);
 
@@ -3719,19 +4011,29 @@ mod tests {
             repo_exists,
             reason_code,
             message_id: "",
+            error_text: None,
         };
-        let key = |returncode| RepoError::Key(ResticKeyError { returncode });
+        let key = |returncode, reason_code| {
+            RepoError::Key(ResticKeyError {
+                returncode,
+                reason_code,
+                error_text: Some("Stat: made up".into()),
+            })
+        };
         let id = "journal.cli.backup.enable.refused.";
         for (error, words) in [
-            (key(124), "timeout"),
-            (key(11), "locked"),
+            (key(124, "timeout"), "timeout"),
+            (key(11, "locked"), "locked"),
+            (key(124, "credentials_refused"), "auth.failed"),
+            (key(1, "access"), "access"),
             (RepoError::Unusable(found("timeout", false)), "timeout"),
             (RepoError::Unusable(found("locked", true)), "locked"),
             (RepoError::Unusable(found("auth_failed", true)), "other"),
             (
-                RepoError::Unusable(found("auth_failed", false)),
+                RepoError::Unusable(found("credentials_refused", false)),
                 "auth.failed",
             ),
+            (RepoError::Unusable(found("access", false)), "access"),
             (RepoError::Unusable(found("unreachable", false)), "other"),
             (RepoError::HalfMade, "setup.cut.short"),
         ] {
@@ -3972,11 +4274,11 @@ mod tests {
         );
         assert_eq!(
             trimmed.stderr,
-            "Error: restore failed: stopped without a reason (timeout); files_expected=unknown, files_restored=unknown, bytes_expected=unknown, bytes_restored=unknown.\nget help: https://support.solstone.app/\n"
+            "Error: restore failed: it ran too long and stopped; files_expected=unknown, files_restored=unknown, bytes_expected=unknown, bytes_restored=unknown.\nget help: https://support.solstone.app/\n"
         );
         assert_eq!(
             restore_result(outcome("error", Some("timeout"), Some(42)), false).stderr,
-            "Error: restore failed: stopped without a reason (timeout); files_expected=42, files_restored=42, bytes_expected=42, bytes_restored=42.\nget help: https://support.solstone.app/\n"
+            "Error: restore failed: it ran too long and stopped; files_expected=42, files_restored=42, bytes_expected=42, bytes_restored=42.\nget help: https://support.solstone.app/\n"
         );
         assert_eq!(
             restore_result(
@@ -4385,13 +4687,15 @@ mod tests {
                 |_, _, _, _| {
                     Err(OwnSetupRefusal::Failed(RepoError::Key(ResticKeyError {
                         returncode: 12,
+                        reason_code: "auth_failed",
+                        error_text: None,
                     })))
                 },
             );
             assert_eq!(
                 output.stderr,
                 if init_failure {
-                    "Error: Repository initialization failed (code=12).\n"
+                    "Error: Repository initialization failed (code=12).\nget help: https://support.solstone.app/\n"
                 } else {
                     "Error: tool unavailable\n"
                 }
@@ -5696,7 +6000,7 @@ mod resolution_tests {
         assert_eq!(
             output.stderr,
             format!(
-                "Error: Backup failed: the backup service sol pbc runs couldn't complete the request.\n{ONLY_HELP}"
+                "Error: Backup failed: it stopped with an error.\nthe settings file isn't valid\n{ONLY_HELP}"
             )
         );
         assert_eq!(output.exit_code, 1);
@@ -5762,7 +6066,7 @@ mod resolution_tests {
         assert_eq!(
             config_error.stderr,
             format!(
-                "Error: Backup failed: the backup service sol pbc runs couldn't complete the request.\n{ONLY_HELP}"
+                "Error: Backup failed: it stopped with an error.\nthe settings file isn't valid\n{ONLY_HELP}"
             )
         );
         assert_eq!(config_error.exit_code, 1);

@@ -228,8 +228,6 @@ journal.cli.backup.prune.failure.bucket.not.found = Échec de la purge : tes id
 
 journal.cli.backup.prune.failure.failed = Échec de la purge : aucune raison indiquée.
 
-journal.cli.backup.prune.failure.hosted.entitlement.inactive = Échec de la purge : { $company } n’exploite pas de sauvegarde pour toi.
-
 journal.cli.backup.prune.failure.journal.path.unresolved = Échec de la purge : impossible de trouver ton journal.
 
 journal.cli.backup.prune.failure.locked = Échec de la purge : la sauvegarde à cette destination est verrouillée, généralement par une opération en cours ou interrompue.
@@ -443,8 +441,6 @@ journal.cli.backup.rotation.failure.broker.unreachable = Échec du remplacement 
 journal.cli.backup.rotation.failure.bucket.not.found = Échec du remplacement de la clé : tes identifiants ne permettent pas d’ouvrir le compartiment nommé dans le dépôt.
 
 journal.cli.backup.rotation.failure.failed = Échec du remplacement de la clé : aucune raison indiquée.
-
-journal.cli.backup.rotation.failure.hosted.entitlement.inactive = Échec du remplacement de la clé : { $company } n’exploite pas de sauvegarde pour toi.
 
 journal.cli.backup.rotation.failure.journal.path.unresolved = Échec du remplacement de la clé : impossible de trouver ton journal.
 

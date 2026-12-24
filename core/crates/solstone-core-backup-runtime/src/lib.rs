@@ -115,7 +115,7 @@ pub use resolve::{
     resolve_restic_member, resolve_tools,
 };
 pub use restore::{RestoreDraft, RestoreOutcome, publish_restore_outcome};
-pub use rotation::{RotationResult, rotate_recovery_key};
+pub use rotation::{KeysLeft, RotationResult, rotate_recovery_key};
 #[cfg(all(unix, feature = "test-hooks"))]
 pub use rotation::{arm_rotation_parent_sync_fault, rotation_parent_sync_fault_observation};
 pub use runner::{

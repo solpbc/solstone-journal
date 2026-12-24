@@ -1,0 +1,16 @@
+{
+  "description": "Shown when a changed backup destination refuses access.",
+  "context": "Journal window, backup page. The credentials exist, but may not do this in that bucket, or the bucket is somebody else's.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "99ae33d8c40bdf9dbf45b047ac91b3093e86e6115a52dfed06b478f2b06cc5b2",
+  "max_length": 188,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

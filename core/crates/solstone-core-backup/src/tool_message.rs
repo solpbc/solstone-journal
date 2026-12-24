@@ -20,7 +20,7 @@ pub fn tool_message(stderr: &str, secrets: &[String], repository: &str) -> Optio
     }
     // Shortened last: half a secret would match nothing.
     let text = without_queries(&without_secrets(&messages(stderr), secrets)?)?;
-    let text = last_retry_only(&text);
+    let text = without_frames(&last_retry_only(&text))?;
     let text: String = text
         .chars()
         .map(|c| if c.is_control() && c != '\n' { ' ' } else { c })
@@ -117,6 +117,19 @@ fn last_retry_only(text: &str) -> String {
         .enumerate()
         .filter(|(at, line)| Some(*at) == last || !line.contains(RETRY));
     kept.map(|(_, line)| *line).collect::<Vec<_>>().join("\n")
+}
+
+/// The tool prints where in its own code it was: a function, and under it a file
+/// and line. That says nothing about the cause, and pushes it out of view.
+fn without_frames(text: &str) -> Option<String> {
+    let place = Regex::new(r"^\s+/\S+\.(?:go|s):[0-9]+$").ok()?;
+    let lines: Vec<&str> = text.lines().collect();
+    let at_place = |at: usize| lines.get(at).is_some_and(|line| place.is_match(line));
+    let kept = (0..lines.len()).filter(|&at| {
+        let names_function = !lines[at].contains(char::is_whitespace) && at_place(at + 1);
+        !at_place(at) && !names_function
+    });
+    Some(kept.map(|at| lines[at]).collect::<Vec<_>>().join("\n"))
 }
 
 /// `text` cut in the middle to what the report box holds.

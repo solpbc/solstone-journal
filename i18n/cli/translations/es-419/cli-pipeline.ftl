@@ -184,8 +184,6 @@ journal.cli.backup.prune.failure.bucket.not.found = Falló la limpieza: tus cred
 
 journal.cli.backup.prune.failure.failed = Falló la limpieza: no se dio un motivo.
 
-journal.cli.backup.prune.failure.hosted.entitlement.inactive = Falló la limpieza: { $company } no está operando la copia de seguridad para ti.
-
 journal.cli.backup.prune.failure.journal.path.unresolved = Falló la limpieza: no se pudo encontrar tu diario.
 
 journal.cli.backup.prune.failure.locked = Falló la limpieza: la copia de seguridad en el destino está bloqueada, normalmente por una ejecución que sigue en curso o por una que se interrumpió.
@@ -343,8 +341,6 @@ journal.cli.backup.rotation.failure.broker.unreachable = La rotación falló: no
 journal.cli.backup.rotation.failure.bucket.not.found = La rotación falló: tus credenciales no permiten abrir el bucket indicado en el repositorio.
 
 journal.cli.backup.rotation.failure.failed = La rotación falló: no se dio un motivo.
-
-journal.cli.backup.rotation.failure.hosted.entitlement.inactive = La rotación falló: { $company } no opera tu copia de seguridad.
 
 journal.cli.backup.rotation.failure.journal.path.unresolved = La rotación falló: no se pudo encontrar tu diario.
 

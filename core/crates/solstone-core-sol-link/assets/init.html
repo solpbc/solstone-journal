@@ -1681,8 +1681,15 @@
       }
     }
 
+    // Their sentences ask the owner to check credentials and a bucket, which
+    // storage that isn't theirs doesn't have.
+    const OWN_STORAGE_REASONS = new Set(['credentials_refused', 'access', 'bucket_not_found']);
+
     // "stopped partway" is only true once a restore has started.
     function restoreReason(reason, started, allowPickerCopy = !recoveryShown) {
+      if (restoreLane === 'operated' && OWN_STORAGE_REASONS.has(reason)) {
+        return started ? restoreReasonCopy('restore_failed') : restoreCopy('generic');
+      }
       if (allowPickerCopy && Object.prototype.hasOwnProperty.call(RESTORE_PICKER_CATALOG_REASONS, reason)) {
         const rendered = renderWindowCopy(RESTORE_PICKER_CATALOG_REASONS[reason]);
         if (rendered) return rendered;

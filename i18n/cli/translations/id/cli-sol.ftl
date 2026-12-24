@@ -250,8 +250,6 @@ journal.cli.backup.prune.failure.bucket.not.found = Pemangkasan gagal: kredensia
 
 journal.cli.backup.prune.failure.failed = Pemangkasan gagal: tidak ada alasan yang diberikan.
 
-journal.cli.backup.prune.failure.hosted.entitlement.inactive = Pemangkasan gagal: { $company } tidak menjalankan pencadangan untuk Anda.
-
 journal.cli.backup.prune.failure.journal.path.unresolved = Pemangkasan gagal: tidak dapat menemukan jurnal Anda.
 
 journal.cli.backup.prune.failure.locked = Pemangkasan gagal: cadangan di tujuan sedang terkunci, biasanya oleh proses yang masih berlangsung atau yang terputus.
@@ -467,8 +465,6 @@ journal.cli.backup.rotation.failure.broker.unreachable = Rotasi kunci gagal: lay
 journal.cli.backup.rotation.failure.bucket.not.found = Rotasi kunci gagal: kredensial Anda tidak dapat membuka bucket yang disebutkan repositori.
 
 journal.cli.backup.rotation.failure.failed = Rotasi kunci gagal: tidak ada alasan yang diberikan.
-
-journal.cli.backup.rotation.failure.hosted.entitlement.inactive = Rotasi kunci gagal: { $company } tidak menjalankan pencadangan untuk Anda.
 
 journal.cli.backup.rotation.failure.journal.path.unresolved = Rotasi kunci gagal: tidak dapat menemukan jurnal Anda.
 

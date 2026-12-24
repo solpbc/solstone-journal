@@ -31,7 +31,7 @@ impl EnableSnapshot {
         let read =
             read_journal_config_in_directory(&directory, MAX_BOUND_CONFIG_BYTES).map_err(|_| ())?;
         let sha256 = read.sha256.ok_or(())?;
-        let backup = config::backup_from_map(&read.config.ok_or(())?)?;
+        let backup = config::backup_from_map(&read.config.ok_or(())?).map_err(|_| ())?;
         Ok(Self {
             root,
             directory,

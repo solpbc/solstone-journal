@@ -54,6 +54,8 @@
         "repo_exists": window.JournalI18n.render('journal.window.backup.copy.destination.reason.labels.repo.exists'),
         "repo_missing": window.JournalI18n.render('journal.window.backup.copy.destination.reason.labels.repo.missing'),
         "auth_failed": window.JournalI18n.render('journal.window.backup.copy.destination.reason.labels.auth.failed'),
+        "credentials_refused": window.JournalI18n.render('journal.window.backup.copy.destination.reason.labels.credentials.refused'),
+        "access": window.JournalI18n.render('journal.window.backup.copy.destination.reason.labels.access'),
         "locked": window.JournalI18n.render('journal.window.backup.copy.destination.reason.labels.locked'),
         "timeout": window.JournalI18n.render('journal.window.backup.copy.destination.reason.labels.timeout'),
         "unreachable": window.JournalI18n.render('journal.window.backup.copy.destination.reason.labels.unreachable'),
@@ -89,6 +91,9 @@
         "confirm_action": window.JournalI18n.render('journal.window.backup.copy.destination.edit.confirm.action'),
         "refusals": {
           "auth_failed": window.JournalI18n.render('journal.window.backup.copy.destination.edit.refusals.auth.failed'),
+          "credentials_refused": window.JournalI18n.render('journal.window.backup.copy.destination.edit.refusals.auth.failed'),
+          "access": window.JournalI18n.render('journal.window.backup.copy.destination.edit.refusals.access'),
+          "backup_key_refused": window.JournalI18n.render('journal.window.backup.copy.destination.edit.refusals.backup.key.refused'),
           "bucket_not_found": window.JournalI18n.render('journal.window.backup.copy.destination.edit.refusals.bucket.not.found'),
           "repository_key_refused": window.JournalI18n.render('journal.window.backup.copy.destination.edit.refusals.repository.key.refused'),
           "unreachable": window.JournalI18n.render('journal.window.backup.copy.destination.edit.refusals.unreachable'),
@@ -157,6 +162,7 @@
         "backup_history_details": window.JournalI18n.render('journal.window.backup.history.details'),
         "backup_history_note": window.JournalI18n.render('journal.window.backup.copy.management.status.labels.backup.history.note'),
         "last_prune": window.JournalI18n.render('journal.window.backup.copy.management.status.labels.last.prune'),
+        "last_prune_failed": window.JournalI18n.render('journal.window.backup.copy.management.status.labels.last.prune.failed'),
         "last_verification": window.JournalI18n.render('journal.window.backup.copy.management.status.labels.last.verification'),
         "not_available": window.JournalI18n.render('journal.window.backup.copy.management.status.labels.not.available'),
         "not_yet": window.JournalI18n.render('journal.window.backup.copy.management.status.labels.not.yet'),
@@ -306,6 +312,13 @@
       "backup_paused": window.JournalI18n.render('journal.window.backup.copy.operation.reason.labels.backup.paused'),
       "cleanup_pending": window.JournalI18n.render('journal.window.backup.copy.operation.reason.labels.cleanup.pending'),
       "backup_busy": window.JournalI18n.render('journal.window.backup.copy.operation.reason.labels.backup.busy'),
+      "destination_changed": window.JournalI18n.render('journal.window.backup.copy.operation.reason.labels.destination.changed'),
+      "recovery_key_refused": window.JournalI18n.render('journal.window.backup.copy.operation.reason.labels.recovery.key.refused'),
+      "journal_busy": window.JournalI18n.render('journal.window.backup.copy.operation.reason.labels.journal.busy'),
+      "backup_setup_changed": window.JournalI18n.render('journal.window.backup.copy.operation.reason.labels.backup.setup.changed'),
+      "pds_recovery_bound": window.JournalI18n.render('journal.window.backup.copy.operation.reason.labels.pds.recovery.bound'),
+      "snapshot_catalog_invalid": window.JournalI18n.render('journal.window.backup.copy.operation.reason.labels.snapshot.catalog.invalid'),
+      "snapshot_selection_ambiguous": window.JournalI18n.render('journal.window.backup.copy.operation.reason.labels.snapshot.selection.ambiguous'),
       "backup_changed": window.JournalI18n.render('journal.window.backup.copy.operation.reason.labels.backup.changed'),
       "backup_unread": window.JournalI18n.render('journal.window.backup.copy.operation.reason.labels.backup.unread'),
       "backup_running": window.JournalI18n.render('journal.window.backup.copy.operation.reason.labels.backup.running'),
@@ -658,12 +671,87 @@
     return phaseLabels[phase] || (phase ? window.JournalI18n.render('journal.window.stats.day.state.unknown') : '');
   }
 
-  function knownReasonLabel(reason) {
-    return operationLabels[reason] || destinationLabels[reason] || '';
+  // The page's own words for a code, then the ones its status has for it.
+  function knownReasonLabel(reason, restoring = false) {
+    if (!reason) return '';
+    // Only a restore asks for a key. Anything else used the one the journal keeps.
+    if (reason === 'auth_failed' && !restoring) {
+      return [BackupStatus.errorReasons.auth_failed,
+        window.JournalI18n.render('journal.window.backup.status.step.key.is.kept')].join(' ');
+    }
+    return operationLabels[reason] || destinationLabels[reason] || BackupStatus.errorReasons[reason] || '';
   }
 
-  function reasonLabel(reason) {
-    return knownReasonLabel(reason) || copy.error_intro || '';
+  // The words are the whole cause here, and the step is in them. Everything else
+  // gets a way to help, and the error itself.
+  const plainReasons = new Set(['missing_required_field', 'invalid_config_value', 'invalid_request_value',
+    'invalid_operation_for_state', 'repository_unsupported', 'recovery_key_mismatch', 'invalid_key', 'cancelled',
+    'expired', 'restore_prepare_expired', 'backup_not_confirmed', 'backup_paused', 'backup_busy', 'backup_running',
+    'journal_busy', 'backup_only_held', 'hosted_entitlement_inactive', 'existing_backup', 'destination_unchanged',
+    'destination_changed', 'repository_key_refused', 'setup_cut_short']);
+
+  const refusals = new WeakMap();
+
+  // Under the line that says what went wrong, and gone with it. `heading` is for a
+  // line whose text changes by itself, as one with a relative time does.
+  function drawRefusal(line, error, heading = line.textContent) {
+    const failed = error?.unsettled ? error.failed : error;
+    const code = failed?.reason_code;
+    const plain = !failed || failed.dropped || failed.plain || plainReasons.has(code);
+    const found = plain ? null : { code, message: failed.error_text };
+    const says = JSON.stringify([found, heading]);
+    const drawn = refusals.get(line);
+    // The page reads its status every few seconds. A new drawing would close the
+    // details and drop any selected text.
+    if (drawn?.says === says) return;
+    drawn?.block.remove();
+    refusals.delete(line);
+    if (!found) return;
+    const block = document.createElement('div');
+    block.className = 'backup-way-out';
+    block.setAttribute('data-refusal', '');
+    block.append(BackupStatus.helpAction(found, heading), BackupStatus.errorDetails([found]));
+    line.insertAdjacentElement('afterend', block);
+    refusals.set(line, { block, says });
+  }
+
+  // Which key the owner needs. The settings answer first: the change may have been
+  // finished in the terminal since. "keep the one you saved" needs both the try
+  // itself to say it left the key alone, and an owner who has confirmed that key.
+  function keysLeft(reason, left) {
+    if (state.recovery_key_revocation_unresolved === true) return 'changing';
+    if (reason === 'recovery_key_refused' || typeof state.recovery_key_confirmed !== 'boolean') return null;
+    if (!state.recovery_key_confirmed) return 'replaced';
+    return left === 'recovery_key_unchanged' ? 'unchanged' : null;
+  }
+
+  function rotationWords(reason, left) {
+    const own = ['journal_busy', 'pds_recovery_bound', 'backup_setup_changed'].includes(reason);
+    const theirs = state.mode === 'operated' && hostedStorageReasons.has(reason);
+    const why = reason === 'failed' || theirs ? '' : knownReasonLabel(reason);
+    const keys = own ? null : keysLeft(reason, left);
+    return [why, keys && window.JournalI18n.render(`journal.window.backup.copy.management.rotate.failed.${keys}`)]
+      .filter(Boolean).join(' ') || copy.error_intro || '';
+  }
+
+  // The owner has no credentials or bucket to check for storage that isn't theirs.
+  const hostedStorageReasons = new Set(['credentials_refused', 'access', 'bucket_not_found']);
+
+  function operationWords({ kind, reason_code: reason, detail }) {
+    if (kind === 'offload_restore') return offloadRestoreReasonLabel(reason);
+    if (kind === 'rotate') return rotationWords(reason, detail);
+    const restoring = kind.startsWith('restore');
+    // Moving media ends with this code too, and nothing was restored there.
+    if (restoring && reason === 'configuration_unconfirmed') {
+      return window.JournalI18n.render('journal.window.backup.copy.operation.reason.labels.restored.unconfirmed');
+    }
+    if (kind.endsWith('_hosted') && hostedStorageReasons.has(reason)) return copy.error_intro || '';
+    // Turning on is refused by the destination, which may be what rejected the credentials.
+    return (kind === 'enable' && destinationLabels[reason]) || reasonLabel(reason, restoring);
+  }
+
+  function reasonLabel(reason, restoring = false) {
+    return knownReasonLabel(reason, restoring) || copy.error_intro || '';
   }
 
   function backupErrorReasonLine(errorReason) {
@@ -1782,19 +1870,9 @@
     // The press opens it too, but its reply can be lost and its window blocked.
     setElementHidden('[data-action="open-portal"]', !operation.portal_url || !operationActive(operation));
     const hasGuidance = typeof operation.guidance === 'string' && operation.guidance.length > 0;
-    let errorLabel = '';
-    if (hasGuidance) errorLabel = operation.guidance;
-    else if (passedOver) errorLabel = `${restoreReasonText(report)} ${unreadableText('step')}`;
-    else if (operation.reason_code) {
-      errorLabel = operation.kind === 'offload_restore'
-        ? offloadRestoreReasonLabel(operation.reason_code)
-        // Turning on is refused by the destination, which may be what rejected the credentials.
-        : (operation.kind === 'enable' && destinationLabels[operation.reason_code])
-          // Moving media ends with this code too, and nothing was restored there.
-          || (operation.kind.startsWith('restore') && operation.reason_code === 'configuration_unconfirmed'
-            && window.JournalI18n.render('journal.window.backup.copy.operation.reason.labels.restored.unconfirmed'))
-          || reasonLabel(operation.reason_code);
-    }
+    const errorLabel = hasGuidance ? operation.guidance
+      : passedOver ? `${restoreReasonText(report)} ${unreadableText('step')}`
+      : operation.reason_code ? operationWords(operation) : '';
     setText('[data-operation-error]', errorLabel);
   }
 
@@ -1916,7 +1994,20 @@
       nodes.subset.textContent = line;
       nodes.subset.hidden = !line;
     }
-    setTextWithTitle('[data-last-prune]', timestampDisplay(state.last_prune && state.last_prune.time));
+    const cleanup = state.last_prune || {};
+    const cleaned = timestampDisplay(cleanup.time);
+    const cleanupFailed = cleanup.status === 'error';
+    // These have a step of their own and no error under them, so the line says it.
+    const cleanupStep = cleanupFailed && plainReasons.has(cleanup.error_reason) ? knownReasonLabel(cleanup.error_reason) : '';
+    setTextWithTitle('[data-last-prune]', !cleanupFailed ? cleaned : {
+      text: [statusLabels.last_prune_failed, validTimestamp(cleanup.time) && cleaned.text, cleanupStep].filter(Boolean).join(' · '),
+      title: cleaned.title,
+    });
+    const cleanupLine = root.querySelector('[data-last-prune]');
+    if (cleanupLine) {
+      drawRefusal(cleanupLine, cleanupFailed && { reason_code: cleanup.error_reason, error_text: cleanup.error_text },
+        statusLabels.last_prune_failed);
+    }
     const retention = state.retention || {};
     for (const input of root.querySelectorAll('[data-retention-field]')) {
       const key = input.getAttribute('data-retention-field');
@@ -1987,8 +2078,9 @@
   function unsaved({ state, error }) {
     if (state === 'dropped') return { dropped: true };
     const unsettled = window.SolWrites.unsettledText(state);
-    if (unsettled) return { error: unsettled, unsettled: state };
     const refusal = error?.payload || {};
+    // The journal can have said what failed and still not know what was saved.
+    if (unsettled) return { error: unsettled, unsettled: state, failed: refusal.error_text ? refusal : null };
     return { ...refusal, error: refusal.error || error?.serverMessage
       || window.JournalI18n.render('journal.window.shared.api.window.explanation.couldn.t.finish.that.request') };
   }
@@ -2403,17 +2495,25 @@
   function showMessage(selector, value) {
     const element = root.querySelector(selector);
     if (!element) return;
+    // Another line isn't what the block under the old one is about.
+    if (element.textContent !== (value || '')) drawRefusal(element, null);
     element.textContent = value || '';
     element.hidden = !value;
   }
 
   // `err` is null once what it told of turned out to be done.
   function errorText(err) {
-    return err === null ? '' : knownReasonLabel(err && err.reason_code) || (err && err.error) || copy.error_intro || '';
+    if (err === null) return '';
+    // The journal's own sentence says what isn't running.
+    const label = err?.reason_code === 'backup_unavailable' ? '' : knownReasonLabel(err?.reason_code);
+    return label || err?.error || copy.error_intro || '';
   }
 
   function showError(selector, err) {
-    if (!err?.dropped) showMessage(selector, errorText(err));
+    if (err?.dropped) return;
+    showMessage(selector, errorText(err));
+    const line = root.querySelector(selector);
+    if (line) drawRefusal(line, err);
   }
 
   // Beside the control that was pressed, where nothing else says what became
@@ -2423,6 +2523,7 @@
 
   function showActionNote(button, err) {
     if (err?.dropped) return;
+    if (actionNote) drawRefusal(actionNote, null);
     actionNote?.remove();
     actionNote = null;
     const text = errorText(err);
@@ -2434,6 +2535,7 @@
     actionNote.setAttribute('role', 'alert');
     actionNote.textContent = text;
     (button.closest('.backup-panel-actions') || button).insertAdjacentElement('afterend', actionNote);
+    drawRefusal(actionNote, err);
   }
 
   function shownPanel() {
@@ -2547,7 +2649,7 @@
       if (!navigator.clipboard) throw new Error('clipboard unavailable');
       await navigator.clipboard.writeText(currentRecoveryDisplay);
     } catch (_) {
-      throw { error: copy.key.copy_failed };
+      throw { error: copy.key.copy_failed, plain: true };
     }
   }
 
@@ -2558,7 +2660,7 @@
       try {
         await navigator.share({ files: [file] });
       } catch (error) {
-        if (error.name !== 'AbortError') throw { error: copy.key.save_failed };
+        if (error.name !== 'AbortError') throw { error: copy.key.save_failed, plain: true };
       }
       return;
     }
@@ -2785,7 +2887,7 @@
       const saved = status.saved !== false;
       if (saved) keep();
       applyPayload(payload);
-      if (!saved) destinationMessage(editRefusal({ reason_code: status.reason_code, error: status.message }), 'refused');
+      if (!saved) destinationMessage(editRefusal({ reason_code: status.reason_code, error: status.message }), 'refused', status);
       // Something else is typed by now: the line below names what was saved.
       else if (typed() !== destinationSaved) destinationMessage('', null);
       else if (status.reason_code === 'existing_backup') destinationMessage(existingCopy.saved, null);
@@ -2870,18 +2972,20 @@
       await turnOn({ use_existing_backup: repository }, tell);
     } catch (err) {
       if (err?.reason_code !== 'destination_changed') throw err;
-      destinationMessage(err.error, 'refused');
+      destinationMessage(err.error, 'refused', err);
       await refreshStatus();
     }
   }
 
-  function destinationMessage(text, tone) {
+  // `error` is what the line is about, where something went wrong.
+  function destinationMessage(text, tone, error = null) {
     const element = root.querySelector('[data-destination-status]');
     if (!element) return;
     element.textContent = text || '';
     element.hidden = !text;
     if (tone) element.setAttribute('data-tone', tone);
     else element.removeAttribute('data-tone');
+    drawRefusal(element, text ? error : null);
   }
 
   function syncKeepHint() {
@@ -3012,7 +3116,7 @@
         if (!err.dropped) notice('triangle-alert', editRefusal(err));
       } else if (err.dropped) destinationMessage('', null);
       else if (err.reason_code === 'existing_backup') openExistingGate(edit.repository, edit);
-      else destinationMessage(editRefusal(err), 'refused');
+      else destinationMessage(editRefusal(err), 'refused', err);
     };
     hideSwitchGate();
     hideExistingGate();
@@ -3102,7 +3206,7 @@
     } else if (action.startsWith('offload-')) {
       showMessage('[data-offload-config-status]', err === null ? limits.held() && offloadMessages.saved : offloadActionError(err));
     } else if (['enable-backup', 'existing-confirm'].includes(action)) {
-      destinationMessage(errorText(err), 'refused');
+      destinationMessage(errorText(err), 'refused', err);
     } else {
       // The gate that confirms a key change is closed by then.
       const pressed = action.startsWith('rotate-') ? root.querySelector('[data-action="rotate-key"]') : button;
@@ -3319,7 +3423,7 @@
       destinationForm.addEventListener('submit', async function (event) {
         event.preventDefault();
         if (cleanupRequired()) return;
-        const tell = (err) => destinationMessage(err?.dropped ? '' : errorText(err), null);
+        const tell = (err) => destinationMessage(err?.dropped ? '' : errorText(err), null, err);
         await once('destination', null, async function () {
           if (destinationEditing) {
             await submitDestinationEdit(destinationForm, false);

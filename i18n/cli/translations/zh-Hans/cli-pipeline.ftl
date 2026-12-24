@@ -228,8 +228,6 @@ journal.cli.backup.prune.failure.bucket.not.found = 清理失败：你的凭据�
 
 journal.cli.backup.prune.failure.failed = 清理失败：未给出原因
 
-journal.cli.backup.prune.failure.hosted.entitlement.inactive = 清理失败：{ $company } 没有为你运营备份服务
-
 journal.cli.backup.prune.failure.journal.path.unresolved = 清理失败：无法找到你的 journal
 
 journal.cli.backup.prune.failure.locked = 清理失败：目的地的备份已锁定，通常是因为有一次运行仍在进行，或有一次运行已中断
@@ -443,8 +441,6 @@ journal.cli.backup.rotation.failure.broker.unreachable = 轮换失败：无法�
 journal.cli.backup.rotation.failure.bucket.not.found = 轮换失败：你的凭据无法打开备份库所指定的存储桶
 
 journal.cli.backup.rotation.failure.failed = 轮换失败：未给出原因
-
-journal.cli.backup.rotation.failure.hosted.entitlement.inactive = 轮换失败：{ $company } 没有为你运营备份服务
 
 journal.cli.backup.rotation.failure.journal.path.unresolved = 轮换失败：无法找到你的 journal
 
