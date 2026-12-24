@@ -36,6 +36,7 @@ pub use glow::reap_staging;
 pub mod known_sources;
 mod listing;
 mod model;
+mod note_changes;
 mod obsidian;
 mod obsidian_display;
 mod photos;

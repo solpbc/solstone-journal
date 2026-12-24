@@ -260,6 +260,124 @@ fn a_note_removed_and_written_again_in_one_upload_is_an_edit() {
 }
 
 #[test]
+fn lines_are_taken_in_time_order_whatever_order_the_file_has() {
+    let journal = tempfile::tempdir().unwrap();
+    apply(
+        journal.path(),
+        "a",
+        vec![
+            changed("a.md", "09:00:01", "newer\n"),
+            changed("a.md", "09:00:00", "older\n"),
+        ],
+    );
+    let held = read_note(journal.path(), "Notes", "a.md").unwrap().unwrap();
+    assert_eq!(held.text, "newer\n");
+    // The device was last seen at the latest time any line was observed.
+    let vault = read_vault(journal.path(), "Notes").unwrap();
+    assert_eq!(vault.devices["a"], "2026-11-08T09:00:01-07:00");
+}
+
+#[test]
+fn two_vaults_holding_the_same_path_are_two_notes() {
+    let journal = tempfile::tempdir().unwrap();
+    let within = |vault: &str, change: NoteChange| NoteChange {
+        vault: vault.to_owned(),
+        ..change
+    };
+    apply(
+        journal.path(),
+        "a",
+        vec![
+            within("Work", changed("a.md", "09:00:00", "plan\n")),
+            within("Home", changed("a.md", "09:00:00", "garden\n")),
+            within("Work", changed("n.md", "09:00:00", "See [[a]].\n")),
+        ],
+    );
+    // At one moment and one path, the upload's own order decides.
+    let memory = apply(
+        journal.path(),
+        "a",
+        vec![
+            within("Work", changed("a.md", "10:00:00", "plan\nship it\n")),
+            within("Home", changed("a.md", "10:00:00", "garden\nwater it\n")),
+        ],
+    )
+    .unwrap();
+    assert_eq!(memory.matches("edited").count(), 2, "{memory}");
+    assert!(
+        !memory.contains("plan") && !memory.contains("garden"),
+        "{memory}"
+    );
+    assert!(
+        memory.find("ship it").unwrap() < memory.find("water it").unwrap(),
+        "{memory}"
+    );
+    for (vault, text) in [("Work", "plan\nship it\n"), ("Home", "garden\nwater it\n")] {
+        let held = read_note(journal.path(), vault, "a.md").unwrap().unwrap();
+        assert_eq!(held.text, text);
+    }
+
+    // A rename in one says nothing about a link in the other.
+    let moved = renamed("a.md", "b.md", "11:00:00", "garden\nwater it\n");
+    let memory = apply(
+        journal.path(),
+        "a",
+        vec![
+            within("Home", moved),
+            within("Work", changed("n.md", "11:00:01", "See [[b]].\n")),
+        ],
+    )
+    .unwrap();
+    assert!(memory.contains("renamed from a.md"), "{memory}");
+    assert!(memory.contains("edited"), "{memory}");
+    let renames = |vault: &str| read_vault(journal.path(), vault).unwrap().renames.len();
+    assert_eq!((renames("Home"), renames("Work")), (1, 0));
+}
+
+#[test]
+fn a_rename_from_a_path_the_journal_never_had_is_measured_against_the_note_there() {
+    let journal = tempfile::tempdir().unwrap();
+    apply(
+        journal.path(),
+        "a",
+        vec![changed("b.md", "09:00:00", "one\n")],
+    );
+    let memory = apply(
+        journal.path(),
+        "a",
+        vec![
+            changed("b.md", "10:00:00", "one\ntwo\n"),
+            renamed("unknown.md", "b.md", "10:00:01", "one\ntwo\nthree\n"),
+        ],
+    )
+    .unwrap();
+    assert_eq!(memory.matches("## b\n").count(), 2, "{memory}");
+    assert_eq!(memory.matches("two").count(), 1, "{memory}");
+    assert_eq!(memory.matches("three").count(), 1, "{memory}");
+    let held = read_vault(journal.path(), "Notes").unwrap();
+    assert!(held.renames.is_empty());
+}
+
+#[test]
+fn a_note_the_journal_cannot_read_stops_the_upload() {
+    let journal = tempfile::tempdir().unwrap();
+    apply(
+        journal.path(),
+        "a",
+        vec![changed("a.md", "09:00:00", "text\n")],
+    );
+    let file = note_file(journal.path(), "Notes", "a.md");
+    std::fs::write(&file, b"{").unwrap();
+    let error = prepare(
+        journal.path(),
+        vec![changed("a.md", "10:00:00", "newer text\n")],
+    )
+    .err()
+    .unwrap();
+    assert!(error.starts_with(&file.display().to_string()), "{error}");
+}
+
+#[test]
 fn a_second_device_reporting_what_the_journal_has_changes_nothing() {
     let journal = tempfile::tempdir().unwrap();
     apply(

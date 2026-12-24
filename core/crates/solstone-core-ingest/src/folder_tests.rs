@@ -1908,6 +1908,248 @@ async fn a_folder_note_removed_and_written_again_in_one_upload_is_an_edit() {
     assert!(!memory.contains("removed"), "{memory}");
 }
 
+/// One line of a note folder's upload: its clock time, what happened, and the
+/// bytes that came with it, if any.
+struct NoteLine {
+    row: Value,
+    bytes: Option<Vec<u8>>,
+}
+
+fn note_event(day: &str, clock: &str, event: &str, path: &str, bytes: Option<&[u8]>) -> NoteLine {
+    let at = format!("2026-11-{day}T{clock}Z");
+    let mut row = json!({"v":1,"event":event,"path":path,"at":at,"observed_at":at,
+        "kind_hint":"notes"});
+    if let Some(bytes) = bytes {
+        row["content_hash"] = json!(sha256(bytes));
+    }
+    let bytes = bytes.map(<[u8]>::to_vec);
+    NoteLine { row, bytes }
+}
+
+fn wrote(day: &str, clock: &str, path: &str, text: &str) -> NoteLine {
+    note_event(day, clock, "changed", path, Some(text.as_bytes()))
+}
+
+fn moved(day: &str, clock: &str, from: &str, to: &str, text: &str) -> NoteLine {
+    let mut line = note_event(day, clock, "renamed", to, Some(text.as_bytes()));
+    line.row["previous_path"] = json!(from);
+    line
+}
+
+fn gone(day: &str, clock: &str, path: &str) -> NoteLine {
+    note_event(day, clock, "removed", path, None)
+}
+
+fn as_document(mut line: NoteLine) -> NoteLine {
+    line.row["kind_hint"] = json!("documents");
+    line
+}
+
+/// One watched folder of notes, and what each window's upload leaves behind.
+struct NoteFolder {
+    dir: tempfile::TempDir,
+    app: Router,
+}
+
+impl NoteFolder {
+    fn new() -> Self {
+        let dir = journal();
+        let app = test_app(dir.path(), Arc::default(), FakePdfReader::ok("unused"));
+        Self { dir, app }
+    }
+
+    async fn send(&self, window: (&str, &str), lines: Vec<NoteLine>) -> (StatusCode, Value) {
+        let (mut rows, mut parts) = (Vec::new(), Vec::new());
+        for (index, NoteLine { mut row, bytes }) in lines.into_iter().enumerate() {
+            if let Some(bytes) = bytes {
+                let part = format!("c_{index}.md");
+                row["part"] = json!(part);
+                parts.push((part, bytes));
+            }
+            rows.push(row);
+        }
+        let parts: Vec<_> = parts.iter().map(|(n, b)| (n.as_str(), &b[..])).collect();
+        let meta = json!({"v":1,"id":"notes","name":"notes","kinds":["notes","documents"]});
+        post_folder(&self.app, window.0, window.1, meta, &rows, &parts).await
+    }
+
+    fn read(&self, window: (&str, &str), file: &str) -> Option<String> {
+        let day = self.dir.path().join("chronicle").join(window.0);
+        fs::read_to_string(find_segment_dir(&day, window.1).join(file)).ok()
+    }
+
+    /// The window's note text, or `None` when it has only the activity.
+    fn memory(&self, window: (&str, &str)) -> Option<String> {
+        assert!(self.read(window, "talents/folder_activity.json").is_some());
+        self.read(window, "note_transcript.md")
+    }
+
+    fn saved(&self, path: &str) -> std::path::PathBuf {
+        let note = solstone_core_import::folder_erasure::note_relative_path("notes", path);
+        self.dir.path().join(note)
+    }
+}
+
+#[tokio::test]
+async fn a_folder_rename_explains_the_link_edits_of_the_next_day_only() {
+    let folder = NoteFolder::new();
+    let seed = vec![
+        wrote("24", "09:00:00", "Alex.md", "Alex.\n"),
+        wrote("24", "09:00:00", "n.md", "See [[Alex]].\n"),
+        wrote("24", "09:00:00", "o.md", "Ask [[Alex]].\n"),
+    ];
+    folder.send(("20261124", "090000_300"), seed).await;
+    let rename = ("20261124", "100000_300");
+    let line = moved("24", "10:00:00", "Alex.md", "Al.md", "Alex.\n");
+    folder.send(rename, vec![line]).await;
+    let memory = folder.memory(rename).unwrap();
+    assert!(memory.contains("renamed from Alex.md"), "{memory}");
+    assert!(!folder.saved("Alex.md").exists());
+
+    // The last moment that counts.
+    let near = ("20261125", "100000_300");
+    let line = wrote("25", "10:00:00", "n.md", "See [[Al]].\n");
+    let (_, body) = folder.send(near, vec![line]).await;
+    assert_eq!(body["status"], "ok", "{body}");
+    assert_eq!(folder.memory(near), None);
+    let held = fs::read_to_string(folder.saved("n.md")).unwrap();
+    assert!(held.contains("[[Al]]"), "{held}");
+
+    let far = ("20261126", "110000_300");
+    let line = wrote("26", "11:00:00", "o.md", "Ask [[Al]].\n");
+    folder.send(far, vec![line]).await;
+    let memory = folder.memory(far).unwrap();
+    assert!(memory.contains("edited"), "{memory}");
+}
+
+#[tokio::test]
+async fn a_folder_rename_from_an_unknown_path_joins_the_change_already_in_the_upload() {
+    let folder = NoteFolder::new();
+    let seed = vec![wrote("24", "09:00:00", "b.md", "one\n")];
+    folder.send(("20261124", "090000_300"), seed).await;
+    let window = ("20261124", "100000_300");
+    let lines = vec![
+        wrote("24", "10:00:00", "b.md", "one\ntwo\n"),
+        moved("24", "10:00:01", "unknown.md", "b.md", "one\ntwo\nthree\n"),
+    ];
+    folder.send(window, lines).await;
+    let memory = folder.memory(window).unwrap();
+    assert_eq!(memory.matches("## b\n").count(), 1, "{memory}");
+    assert!(memory.contains("two\nthree"), "{memory}");
+    // Nothing the journal held was renamed, so there is no rename to remember.
+    let state = folder
+        .saved("b.md")
+        .ancestors()
+        .nth(3)
+        .unwrap()
+        .join("folder.json");
+    let state: Value = serde_json::from_slice(&fs::read(state).unwrap()).unwrap();
+    assert_eq!(state["renames"], json!([]));
+}
+
+#[tokio::test]
+async fn a_folder_note_the_journal_already_has_adds_nothing_and_a_removal_is_always_an_event() {
+    let folder = NoteFolder::new();
+    let seed = vec![wrote("24", "10:00:00", "a.md", "newer\n")];
+    folder.send(("20261124", "100000_300"), seed).await;
+    for (segment, line) in [
+        ("110000_300", wrote("24", "11:00:00", "a.md", "newer\n")),
+        ("090000_300", wrote("24", "09:00:00", "a.md", "older\n")),
+    ] {
+        let (status, body) = folder.send(("20261124", segment), vec![line]).await;
+        assert_eq!(status, StatusCode::OK, "{body}");
+        assert_eq!(body["status"], "duplicate", "{body}");
+    }
+    let unknown = ("20261124", "120000_300");
+    folder
+        .send(unknown, vec![gone("24", "12:00:00", "never.md")])
+        .await;
+    assert_eq!(folder.memory(unknown), None);
+    let known = ("20261124", "130000_300");
+    folder
+        .send(known, vec![gone("24", "13:00:00", "a.md")])
+        .await;
+    let memory = folder.memory(known).unwrap();
+    assert!(memory.contains("no longer in the folder"), "{memory}");
+    assert!(!folder.saved("a.md").exists());
+}
+
+#[tokio::test]
+async fn a_folder_note_that_was_a_document_for_a_while_starts_over() {
+    let folder = NoteFolder::new();
+    let seed = vec![wrote("24", "09:00:00", "a.md", "one\n")];
+    folder.send(("20261124", "090000_300"), seed).await;
+    // Within one upload it is still one edit, from the text held before.
+    let window = ("20261124", "100000_300");
+    let lines = vec![
+        wrote("24", "10:00:00", "a.md", "one\ntwo\n"),
+        as_document(wrote("24", "10:00:01", "a.md", "one\nfour\n")),
+        wrote("24", "10:00:02", "a.md", "one\nthree\n"),
+    ];
+    folder.send(window, lines).await;
+    assert!(folder.read(window, "document_transcript.md").is_some());
+    let memory = folder.memory(window).unwrap();
+    assert_eq!(memory.matches("## a\n").count(), 1, "{memory}");
+    assert!(memory.contains("edited\n\nthree"), "{memory}");
+
+    let window = ("20261124", "110000_300");
+    let line = as_document(wrote("24", "11:00:00", "a.md", "one\nfive\n"));
+    folder.send(window, vec![line]).await;
+    assert_eq!(folder.memory(window), None);
+    let window = ("20261124", "120000_300");
+    let line = wrote("24", "12:00:00", "a.md", "one\nsix\n");
+    folder.send(window, vec![line]).await;
+    let memory = folder.memory(window).unwrap();
+    assert!(memory.contains("one\nsix"), "{memory}");
+    assert!(!memory.contains("edited"), "{memory}");
+}
+
+#[tokio::test]
+async fn a_folder_note_saved_in_another_encoding_keeps_its_files_hash() {
+    let folder = NoteFolder::new();
+    let words = "the creek was high\n";
+    let wide: Vec<u8> = [0xFF, 0xFE]
+        .into_iter()
+        .chain(words.encode_utf16().flat_map(u16::to_le_bytes))
+        .collect();
+    let again = ("20261124", "100000_300");
+    for (window, clock, bytes) in [
+        (("20261124", "090000_300"), "09:00:00", words.as_bytes()),
+        (again, "10:00:00", &wide),
+    ] {
+        let line = note_event("24", clock, "changed", "a.md", Some(bytes));
+        let (_, body) = folder.send(window, vec![line]).await;
+        assert_eq!(body["status"], "ok", "{body}");
+        // Erasing the note finds its saved text by this hash.
+        let held: Value = serde_json::from_slice(&fs::read(folder.saved("a.md")).unwrap()).unwrap();
+        assert_eq!(held["content_hash"], sha256(bytes));
+        assert_eq!(held["text"], words);
+    }
+    assert_eq!(folder.memory(again), None);
+}
+
+#[tokio::test]
+async fn a_folder_note_the_journal_cannot_read_is_tried_again_later() {
+    let folder = NoteFolder::new();
+    let seed = vec![wrote("24", "09:00:00", "a.md", "one\n")];
+    folder.send(("20261124", "090000_300"), seed).await;
+    let saved = fs::read(folder.saved("a.md")).unwrap();
+    fs::write(folder.saved("a.md"), b"{").unwrap();
+    let window = ("20261124", "100000_300");
+    let edit = || wrote("24", "10:00:00", "a.md", "one\ntwo\n");
+    for line in [edit(), gone("24", "10:00:00", "a.md")] {
+        let (status, body) = folder.send(window, vec![line]).await;
+        assert_eq!(status, StatusCode::SERVICE_UNAVAILABLE, "{body}");
+        assert_eq!(body["reason_code"], "journal_read_failed", "{body}");
+    }
+    assert_eq!(fs::read(folder.saved("a.md")).unwrap(), b"{");
+    // Readable again, the same upload is an edit.
+    fs::write(folder.saved("a.md"), saved).unwrap();
+    folder.send(window, vec![edit()]).await;
+    let memory = folder.memory(window).unwrap();
+    assert!(memory.contains("edited\n\ntwo"), "{memory}");
+}
+
 #[tokio::test]
 async fn folder_note_baseline_write_failure_can_be_retried_without_losing_the_next_diff() {
     let dir = journal();

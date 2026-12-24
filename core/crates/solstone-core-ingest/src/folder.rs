@@ -21,7 +21,7 @@
 //! - `notes/<path_hash[..2]>/<path_hash>.json`: per-note latest text for
 //!   first-sight + net-change diffing (same model as Obsidian).
 
-use std::collections::{BTreeMap, BTreeSet, HashMap};
+use std::collections::{BTreeMap, BTreeSet};
 use std::io::{self, Cursor};
 use std::path::{Path, PathBuf};
 use std::time::Duration;
@@ -49,17 +49,14 @@ use solstone_core_format::folder::{
     merge_folder_activity_with_screen_text, names_folder_file, validate_folder_file,
     validate_folder_meta,
 };
-use solstone_core_format::obsidian::{
-    KnownRename, NOTE_TRANSCRIPT_FILE, NoteEntry, names_obsidian_file, only_link_rewrites,
-    render_edit_document, render_transcript_document,
-};
+use solstone_core_format::obsidian::{NOTE_TRANSCRIPT_FILE, names_obsidian_file};
 use solstone_core_format::photo_collection::{
     DigestEvidence, DigestTrust, IdentityResolutionState, MetadataAck, OriginalDigest,
     OriginalDigestTrust, PhotoCollectionRef, PhotoSegmentCoordinate, RenditionIdentity,
     RenditionKind,
 };
 use solstone_core_format::screenshots::{SCREENSHOT_STEM, names_screenshot_file};
-use solstone_core_format::stored_markdown::{Document, Message};
+use solstone_core_format::stored_markdown::Message;
 use solstone_core_import::folder_erasure::{ErasedVersions, details_key};
 use solstone_core_import::triage::{self, Kind as TriageKind};
 use solstone_core_import_sources::document::{
@@ -84,6 +81,7 @@ use solstone_core_segment::{
 use solstone_core_time::{Precision, zoned_rfc3339};
 
 use crate::model::{IncomingFile, ReasonCode};
+use crate::note_changes::{NoteChanges, NoteState, Renamed, StoredRename, remember_renames};
 use crate::router::{
     IngestCompletion, IngestState, activity_timestamp, outcome_error, refusal, today,
 };
@@ -92,7 +90,6 @@ use crate::stream_identity::bind_ingest_stream;
 use crate::validation::{validate_access, validate_protocol};
 
 const STATE_DIR: &str = "config/folders";
-const RENAME_MEMORY_MS: i64 = 24 * 60 * 60 * 1_000;
 const PDF_WORKER_TIMEOUT: Duration = Duration::from_secs(30);
 const MAX_ESTIMATE_ITEMS: usize = 50_000;
 const PRIVATE: AtomicWriteOptions = AtomicWriteOptions { mode: Some(0o600) };
@@ -201,21 +198,6 @@ pub(crate) struct RefusedFile {
     pub(crate) part: Option<String>,
     pub(crate) reason_code: String,
     pub(crate) detail: String,
-}
-
-#[derive(Clone, Debug, Deserialize, Serialize)]
-struct NoteState {
-    path: String,
-    text: String,
-    content_hash: String,
-    changed_at_ms: i64,
-}
-
-#[derive(Clone, Debug, Deserialize, Serialize)]
-struct StoredRename {
-    from: String,
-    to: String,
-    at_ms: i64,
 }
 
 /// Persisted folder metadata at `config/folders/<hash32>/folder.json`.
@@ -542,18 +524,6 @@ fn resolve_declared_facet(journal: &Path, requested: Option<&str>) -> io::Result
         .then(|| slug.to_owned()))
 }
 
-/// Note slot used by the per-folder Obsidian-style note diff engine.
-struct NoteSlot {
-    start_path: String,
-    path: String,
-    base: Option<String>,
-    renamed_from: Option<String>,
-    deleted: bool,
-    vanished: bool,
-    text: String,
-    at_ms: i64,
-}
-
 struct PendingDocument {
     markdown: String,
 }
@@ -663,11 +633,9 @@ pub(crate) fn write_folder(
     }
     let upload_key = format!("{:x}", upload_digest.finalize());
 
-    let mut note_overlay: HashMap<String, Option<NoteState>> = HashMap::new();
-    let mut note_read: HashMap<String, Option<NoteState>> = HashMap::new();
-    let mut note_slots: Vec<NoteSlot> = Vec::new();
-    let mut note_slot_at: HashMap<String, usize> = HashMap::new();
-    let mut new_renames: Vec<StoredRename> = Vec::new();
+    let mut note_changes = NoteChanges::new(|folder, path| {
+        read_json_optional::<NoteState>(&note_file(&state.journal_root, folder, path))
+    });
 
     let mut pending_docs: Vec<PendingDocument> = Vec::new();
     let mut pending_transcripts: Vec<PendingTranscript> = Vec::new();
@@ -736,16 +704,7 @@ pub(crate) fn write_folder(
             // Activity-only event (unsupported file, deleted before send,
             // rename, remove, or kind turned off).
             if line.event == FolderEventKind::Removed
-                && let Err(error) = apply_note_removed(
-                    &state.journal_root,
-                    folder_id,
-                    &line.path,
-                    line.at_ms(),
-                    &mut note_overlay,
-                    &mut note_read,
-                    &mut note_slots,
-                    &mut note_slot_at,
-                )
+                && let Err(error) = note_changes.removed(folder_id, &line.path, line.at_ms())
             {
                 log::warn!("folder note state unreadable: {error}");
                 return retryable(
@@ -800,18 +759,22 @@ pub(crate) fn write_folder(
                     });
                     continue;
                 };
-                let applied = apply_note_change(
-                    &state.journal_root,
-                    folder_id,
-                    line,
-                    decoded.into_owned(),
-                    actual_hash.clone(),
-                    &mut note_overlay,
-                    &mut note_read,
-                    &mut note_slots,
-                    &mut note_slot_at,
-                    &mut new_renames,
-                );
+                let note = NoteState {
+                    path: line.path.clone(),
+                    text: decoded.into_owned(),
+                    content_hash: actual_hash.clone(),
+                    changed_at_ms: line.at_ms(),
+                };
+                // Only a rename has a previous path. From one the journal never
+                // had, the note is simply written.
+                let applied = match &line.previous_path {
+                    Some(previous) => match note_changes.renamed(folder_id, previous, note) {
+                        Ok(Renamed::Applied(changed)) => Ok(changed),
+                        Ok(Renamed::NotHeld(note)) => note_changes.written(folder_id, note),
+                        Err(error) => Err(error),
+                    },
+                    None => note_changes.written(folder_id, note),
+                };
                 match applied {
                     Ok(true) => {
                         pending_received.insert(ev_key.clone());
@@ -978,7 +941,7 @@ pub(crate) fn write_folder(
                 };
                 // If this path was previously tracked as a note and crossed the
                 // document threshold, retire its note diff baseline.
-                note_overlay.insert(line.path.clone(), None);
+                note_changes.forget(folder_id, &line.path);
                 pending_docs.push(PendingDocument { markdown: rendered });
                 pending_received.insert(ev_key.clone());
                 pending_received.insert(rev_key);
@@ -1237,19 +1200,8 @@ pub(crate) fn write_folder(
     }
 
     // Build note transcript document (if any net note changes exist).
-    let mut all_renames = folder_state.renames.clone();
-    all_renames.extend(new_renames.iter().cloned());
-    let mut note_entries: Vec<(i64, NoteEntry<Document>)> = Vec::new();
-    for slot in &note_slots {
-        let near = renames_near(&all_renames, slot.at_ms);
-        if let Some(entry) = note_entry_for(slot, &near) {
-            note_entries.push((slot.at_ms, entry));
-        }
-    }
-    note_entries.sort_by(|a, b| a.0.cmp(&b.0).then_with(|| a.1.path.cmp(&b.1.path)));
-    let note_entries: Vec<NoteEntry<Document>> = note_entries.into_iter().map(|(_, e)| e).collect();
     let note_document =
-        (!note_entries.is_empty()).then(|| render_transcript_document(&note_entries));
+        note_changes.transcript(|_| &folder_state.renames, &Message::NoteRemovedFromFolder);
 
     let has_content = note_document.is_some()
         || !pending_docs.is_empty()
@@ -1888,7 +1840,7 @@ pub(crate) fn write_folder(
         segment: segment.clone(),
         received_at: now_rfc3339.clone(),
     };
-    for (path, note_state) in &note_overlay {
+    for ((_, path), note_state) in &note_changes.notes {
         let target = note_file(&state.journal_root, folder_id, path);
         let res = match note_state {
             Some(ns) => write_json_private(&target, ns),
@@ -1934,12 +1886,8 @@ pub(crate) fn write_folder(
     folder_state.event_count = folder_state
         .event_count
         .saturating_add(new_activity_events.len() as u64);
-    folder_state.renames.extend(new_renames);
-    if let Some(latest) = folder_state.renames.iter().map(|r| r.at_ms).max() {
-        folder_state
-            .renames
-            .retain(|r| latest - r.at_ms <= RENAME_MEMORY_MS);
-    }
+    let renames = note_changes.renames.remove(folder_id).unwrap_or_default();
+    remember_renames(&mut folder_state.renames, renames);
     if let Err(error) = write_json_private(&folder_state_path, &folder_state) {
         log::warn!("folder state not saved: {error}");
         return failed(ReasonCode::JournalWriteFailed, "cannot save folder state");
@@ -2235,207 +2183,6 @@ fn render_extracted_document_markdown(
     out.push_str(doc.markdown.trim_end());
     out.push('\n');
     out
-}
-
-fn load_note(
-    journal: &Path,
-    folder_id: &str,
-    overlay: &HashMap<String, Option<NoteState>>,
-    read: &mut HashMap<String, Option<NoteState>>,
-    path: &str,
-) -> io::Result<Option<NoteState>> {
-    if let Some(held) = overlay.get(path) {
-        return Ok(held.clone());
-    }
-    if let Some(held) = read.get(path) {
-        return Ok(held.clone());
-    }
-    let held = read_json_optional::<NoteState>(&note_file(journal, folder_id, path))?;
-    read.insert(path.to_owned(), held.clone());
-    Ok(held)
-}
-
-#[allow(clippy::too_many_arguments)]
-fn apply_note_removed(
-    journal: &Path,
-    folder_id: &str,
-    path: &str,
-    at_ms: i64,
-    overlay: &mut HashMap<String, Option<NoteState>>,
-    read: &mut HashMap<String, Option<NoteState>>,
-    slots: &mut Vec<NoteSlot>,
-    slot_at: &mut HashMap<String, usize>,
-) -> io::Result<()> {
-    if let Some(index) = slot_at.remove(path) {
-        overlay.insert(path.to_owned(), None);
-        let slot = &mut slots[index];
-        slot.deleted = true;
-        slot.vanished = slot.base.is_none();
-        return Ok(());
-    }
-    let Some(current) = load_note(journal, folder_id, overlay, read, path)? else {
-        return Ok(());
-    };
-    slot_at.insert(path.to_owned(), slots.len());
-    slots.push(NoteSlot {
-        start_path: path.to_owned(),
-        path: path.to_owned(),
-        base: Some(current.text),
-        renamed_from: None,
-        deleted: true,
-        vanished: false,
-        text: String::new(),
-        at_ms,
-    });
-    overlay.insert(path.to_owned(), None);
-    Ok(())
-}
-
-#[allow(clippy::too_many_arguments)]
-fn apply_note_change(
-    journal: &Path,
-    folder_id: &str,
-    line: &FolderActivityLine,
-    text: String,
-    hash: String,
-    overlay: &mut HashMap<String, Option<NoteState>>,
-    read: &mut HashMap<String, Option<NoteState>>,
-    slots: &mut Vec<NoteSlot>,
-    slot_at: &mut HashMap<String, usize>,
-    new_renames: &mut Vec<StoredRename>,
-) -> io::Result<bool> {
-    let at_ms = line.at_ms();
-    let new_state = NoteState {
-        path: line.path.clone(),
-        text: text.clone(),
-        content_hash: hash.clone(),
-        changed_at_ms: at_ms,
-    };
-    if line.event == FolderEventKind::Renamed
-        && let Some(prev) = line.previous_path.as_deref()
-    {
-        if let Some(index) = slot_at.remove(prev) {
-            let slot = &mut slots[index];
-            slot.path = line.path.clone();
-            if slot.base.is_some() {
-                slot.renamed_from.get_or_insert_with(|| prev.to_owned());
-            }
-            slot.text = text;
-            slot.deleted = false;
-            slot_at.insert(line.path.clone(), index);
-            overlay.insert(prev.to_owned(), None);
-            overlay.insert(line.path.clone(), Some(new_state));
-            new_renames.push(StoredRename {
-                from: prev.to_owned(),
-                to: line.path.clone(),
-                at_ms,
-            });
-            return Ok(true);
-        }
-        if let Some(held) = load_note(journal, folder_id, overlay, read, prev)? {
-            if at_ms < held.changed_at_ms {
-                return Ok(false);
-            }
-            slot_at.insert(line.path.clone(), slots.len());
-            slots.push(NoteSlot {
-                start_path: prev.to_owned(),
-                path: line.path.clone(),
-                base: Some(held.text),
-                renamed_from: Some(prev.to_owned()),
-                deleted: false,
-                vanished: false,
-                text,
-                at_ms,
-            });
-            overlay.insert(prev.to_owned(), None);
-            overlay.insert(line.path.clone(), Some(new_state));
-            new_renames.push(StoredRename {
-                from: prev.to_owned(),
-                to: line.path.clone(),
-                at_ms,
-            });
-            return Ok(true);
-        }
-    }
-
-    if let Some(&index) = slot_at.get(&line.path) {
-        slots[index].text = text;
-        // Removed and written again within one upload.
-        slots[index].deleted = false;
-        overlay.insert(line.path.clone(), Some(new_state));
-        return Ok(true);
-    }
-    let current = load_note(journal, folder_id, overlay, read, &line.path)?;
-    match &current {
-        Some(held) if held.content_hash == hash => return Ok(false),
-        Some(held) if at_ms < held.changed_at_ms => return Ok(false),
-        _ => {}
-    }
-    slot_at.insert(line.path.clone(), slots.len());
-    slots.push(NoteSlot {
-        start_path: line.path.clone(),
-        path: line.path.clone(),
-        base: current.map(|held| held.text),
-        renamed_from: None,
-        deleted: false,
-        vanished: false,
-        text,
-        at_ms,
-    });
-    overlay.insert(line.path.clone(), Some(new_state));
-    Ok(true)
-}
-
-fn renames_near(renames: &[StoredRename], at_ms: i64) -> Vec<KnownRename> {
-    renames
-        .iter()
-        .filter(|rename| (at_ms - rename.at_ms).abs() <= RENAME_MEMORY_MS)
-        .map(|rename| KnownRename {
-            from: rename.from.clone(),
-            to: rename.to.clone(),
-        })
-        .collect()
-}
-
-fn note_entry_for(slot: &NoteSlot, renames: &[KnownRename]) -> Option<NoteEntry<Document>> {
-    if slot.deleted {
-        if slot.vanished {
-            return None;
-        }
-        return Some(NoteEntry {
-            path: slot.start_path.clone(),
-            status: Some(note_status(Message::NoteRemovedFromFolder)),
-            body: Document::default(),
-        });
-    }
-    let Some(base) = &slot.base else {
-        return (!slot.text.trim().is_empty()).then(|| NoteEntry {
-            path: slot.path.clone(),
-            status: None,
-            body: Document::plain(slot.text.clone()),
-        });
-    };
-    if let Some(from) = &slot.renamed_from {
-        return Some(NoteEntry {
-            path: slot.path.clone(),
-            status: Some(note_status(Message::NoteRenamed { path: from.clone() })),
-            body: render_edit_document(base, &slot.text).unwrap_or_default(),
-        });
-    }
-    if only_link_rewrites(base, &slot.text, renames) {
-        return None;
-    }
-    render_edit_document(base, &slot.text).map(|body| NoteEntry {
-        path: slot.path.clone(),
-        status: Some(note_status(Message::NoteEdited)),
-        body,
-    })
-}
-
-fn note_status(message: Message) -> Document {
-    let mut document = Document::default();
-    document.push_message(message);
-    document
 }
 
 /// Published supported-file list for `GET /app/devices/ingest/folder/supported`.
