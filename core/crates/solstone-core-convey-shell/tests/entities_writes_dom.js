@@ -215,7 +215,7 @@ function entityJournal(env) {
       note(facet, id).content = body.content;
       return { success: true };
     }],
-    [/^POST \/app\/entities\/api\/(work|home)\/entity\/[^/]+\/observations\/(\d+)\/(hide|unhide|move)$/, (body, facet, id, verb) => {
+    [/^POST \/app\/entities\/api\/(work|home|garden)\/entity\/[^/]+\/observations\/(\d+)\/(hide|unhide|move)$/, (body, facet, id, verb) => {
       j.commits.push(`${verb} ${facet} ${id}`);
       const one = note(facet, id);
       if (verb === 'move') Object.assign(one, { facet: body.to_facet, id: 80 });
@@ -273,10 +273,9 @@ module.exports = async function entitiesWritesCases(manifestDir) {
   const env = pageEnv(manifestDir);
   const { copy } = env;
 
-  async function open(address, prepare = () => {}) {
-    const j = entityJournal(env);
+  async function open(address, prepare = () => {}, { journal: j = entityJournal(env), storage } = {}) {
     prepare(j);
-    const p = await boot(env, address, { answers: j.answers });
+    const p = await boot(env, address, { answers: j.answers, storage });
     // The page's time moves with the case's clock.
     p.context.Date = class extends Date { static now() { return 1_800_000_000_000 + p.clock.now(); } };
     return Object.assign(p, { j });
@@ -2058,26 +2057,133 @@ module.exports = async function entitiesWritesCases(manifestDir) {
     const call = await pressed(p, () => keepIn(p, 'home'));
     noteDo(p, 'keep');
     const read = [];
-    p.holds.push((one) => one.method === 'GET' && one.url.includes('/observations?') && one.url.includes('facet=') && read.push([one, p.j.answers(one.url, { method: 'GET' })]));
+    p.holds.push((one) => one.method === 'GET' && one.url.includes('/observations?') && one.url.includes('facet=work') && read.push([one, p.j.answers(one.url, { method: 'GET' })]));
     keepIn(p, 'work');
     await settle();
     p.holds.length = 0;
-    assert.strictEqual(read.length, 2);
+    assert.strictEqual(read.length, 1);
     await answered(p, call);
     read.forEach(([one, answer]) => one.answer(answer));
     await settle();
     assert.deepStrictEqual([shownIn(p), hides(p)], [['home'], ['work']]);
   });
 
-  await test('keeping a note in one facet, hidden there meanwhile: nothing goes, and the row shows what is left', async () => {
-    const p = await open('/app/entities/#p1', folded('home', 'work', 'garden'));
-    noteDo(p, 'keep');
-    p.j.notes[0].hidden = true;
-    keepIn(p, 'home');
+  for (const [at, facet] of ['home', 'work'].entries()) {
+    await test(`keeping a note in one facet, hidden there meanwhile (${facet}): nothing goes, and the row shows what is left`, async () => {
+      const p = await open('/app/entities/#p1', folded('home', 'work', 'garden'));
+      noteDo(p, 'keep');
+      p.j.notes[at].hidden = true;
+      keepIn(p, facet);
+      await settle();
+      assert.deepStrictEqual([shownIn(p).length, hides(p), Boolean(keepPanel(p)), lastNotice(p)], [2, [], false, notSent(p)]);
+      assert.strictEqual(noteRow(p).dataset.foldedCopies, '2');
+    });
+  }
+
+  const saysKept = (p) => p.notices.some((notice) => notice.title.startsWith('kept in'));
+  const undoLast = async (p) => {
+    await p.notices.at(-1).buttons[0].onClick();
     await settle();
-    assert.deepStrictEqual([shownIn(p), hides(p), Boolean(keepPanel(p)), lastNotice(p)], [['work', 'garden'], [], false, notSent(p)]);
-    assert.strictEqual(noteRow(p).dataset.foldedCopies, '2');
+  };
+  await test('keeping a note in one of three facets: one press, one request for each of the others, and its undo', async () => {
+    const p = await open('/app/entities/#p1', folded('home', 'work', 'garden'));
+    keepIn(p, 'work');
+    await settle();
+    assert.deepStrictEqual([shownIn(p), hides(p), p.notices.map((one) => one.title)], [['work'], ['home', 'garden'], ['kept in work; hidden from home and garden.']]);
+    await undoLast(p);
+    assert.deepStrictEqual([shownIn(p), p.j.sent.length], [['home', 'work', 'garden'], 4]);
   });
+
+  for (const [first, second] of [['home', 'work'], ['work', 'home']]) {
+    for (const keep of [first, second]) {
+      await test(`hiding a note in ${first} and ${second}, and keeping it in ${keep} pressed while the second is out: never told as kept`, async () => {
+        const p = await open('/app/entities/#p1', folded(first, second));
+        p.holds.push((call) => call.url.includes(`/api/${second}/`) && call.url.endsWith('/hide'));
+        noteDo(p, 'hide');
+        await settle();
+        const out = p.writes().at(-1);
+        keepIn(p, keep);
+        await settle();
+        p.holds.length = 0;
+        await answered(p, out);
+        for (let i = 0; i < 3; i += 1) await pass(p, 1000);
+        assert.deepStrictEqual([shownIn(p), hides(p), saysKept(p)], [[], [first, second], false]);
+      });
+    }
+
+    await test(`keeping a note in ${first}, lost, pressed again and saved, undone, then in ${second}: the lost one can still land, so nothing goes`, async () => {
+      const p = await open('/app/entities/#p1', folded('home', 'work'));
+      await lostKeep(p, first);
+      keepIn(p, first);
+      await settle();
+      assert.deepStrictEqual([shownIn(p), saysKept(p)], [[first], true]);
+      await undoLast(p);
+      assert.strictEqual(shownIn(p).length, 2);
+      p.notices.length = 0;
+      keepIn(p, second);
+      await settle();
+      p.j.late.pop()();
+      for (let i = 0; i < 3; i += 1) await pass(p, 1000);
+      assert.deepStrictEqual([shownIn(p), hides(p), saysKept(p)], [[first], [second, second], false]);
+    });
+
+    await test(`keeping a note in ${first}, lost, and after a reload in ${second}, with a yes to the question: nothing goes`, async () => {
+      const storage = new Map();
+      const p = await open('/app/entities/#p1', folded('home', 'work'), { storage });
+      await lostKeep(p, first);
+      const q = await open('/app/entities/#p1', undefined, { journal: p.j, storage });
+      for (let i = 0; i < 2; i += 1) {
+        keepIn(q, second);
+        await settle();
+        assert.ok(asking(q));
+        await answer(q);
+        assert.strictEqual(keepPanel(q).querySelector('.error-message').textContent, unconfirmed(q));
+      }
+      p.j.late.pop()();
+      for (let i = 0; i < 3; i += 1) await pass(q, 1000);
+      assert.deepStrictEqual([shownIn(q), hides(q), saysKept(q)], [[first], [second], false]);
+      // Hiding it as a whole goes as before.
+      noteDo(q, 'hide');
+      await settle();
+      for (let i = 0; i < 2 && asking(q); i += 1) await answer(q);
+      assert.deepStrictEqual(shownIn(q), []);
+    });
+  }
+
+  await test('keeping a note in one of three facets, lost, then in another: what went is told with its undo, and one copy stays', async () => {
+    const p = await open('/app/entities/#p1', folded('home', 'work', 'garden'));
+    await lostKeep(p, 'home');
+    keepIn(p, 'garden');
+    await settle();
+    assert.ok(asking(p));
+    await answer(p);
+    p.j.late.pop()();
+    assert.deepStrictEqual([shownIn(p), hides(p), p.notices.map((one) => one.title)], [['garden'], ['work', 'home'], ['note hidden from home.', unconfirmed(p)]]);
+    await p.notices[0].buttons[0].onClick();
+    await settle();
+    assert.deepStrictEqual(shownIn(p), ['home', 'garden']);
+  });
+
+  // Another tab or device hides the kept copy after the last read before the
+  // request: the page can't stop that, and says only what it hid.
+  for (const [how, meanwhile] of Object.entries({
+    'hidden there by another tab meanwhile': (p) => { p.j.notes[0].hidden = true; },
+    'and no read answers after it': (p) => { p.j.get[`${ONE}/p1/observations`] = noAnswer; },
+  })) {
+    await test(`keeping a note in one facet, ${how}: told as hidden, not as kept, with its undo`, async () => {
+      const p = await open('/app/entities/#p1', folded('home', 'garden', 'work'));
+      p.j.notes[1].hidden = true;
+      const call = await pressed(p, () => keepIn(p, 'home'));
+      meanwhile(p);
+      await answered(p, call);
+      for (let i = 0; i < 8; i += 1) await pass(p, 10000);
+      assert.deepStrictEqual([hides(p), p.notices.map((one) => one.title), Boolean(keepPanel(p))], [['work'], ['note hidden from work.'], false]);
+      p.j.get = {};
+      p.j.sent.length = 0;
+      await undoLast(p);
+      assert.deepStrictEqual(p.j.sent.map((line) => line.split('/')[4] + line.split('/').at(-1)), ['workunhide']);
+    });
+  }
 
   await test('keeping a note in one facet, one of the others hidden meanwhile: only the one that shows is hidden', async () => {
     const p = await open('/app/entities/#p1', folded('home', 'garden', 'work'));

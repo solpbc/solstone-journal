@@ -4027,8 +4027,9 @@ body.presentation-mode .entity-desc { color: var(--ink-soft); }
   // and the answer is then the second one's: busy with the first, not found or
   // there already. So those are never in `refused`. `already` are other refusals
   // that can mean it was made; then the saved state decides. `before` reads what
-  // is there first, and `shown` is given that too. `going` gets the request.
-  async function settleEntitiesChange(ctx, { url, method = 'POST', payload, refused = [], already = [], from, before, first, going, shown, late, ...what }) {
+  // is there first, and `shown` is given that too. `going` gets the request, and
+  // `basis` is what else a press goes by: one with another is another change.
+  async function settleEntitiesChange(ctx, { url, method = 'POST', payload, basis = null, refused = [], already = [], from, before, first, going, shown, late, ...what }) {
     const { subject } = what;
     const key = `${ctx.view}\u0000${subject}`;
     const doubt = entityDoubts.get(key);
@@ -4039,7 +4040,7 @@ body.presentation-mode .entity-desc { color: var(--ink-soft); }
     const seen = before ? (read) => was !== undefined && shown(read, was) : shown;
     const result = await window.SolWrites.settle(ctx, {
       ...what,
-      intent: JSON.stringify([method, url, payload ?? null]),
+      intent: JSON.stringify([method, url, payload ?? null, basis]),
       first: before ? async () => { was = await before(entitiesFirst); } : first,
       send: () => {
         sent = true;
@@ -4048,7 +4049,7 @@ body.presentation-mode .entity-desc { color: var(--ink-soft); }
           noAuthRedirect: true,
           ...(payload === undefined ? {} : { headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(payload) }),
         });
-        if (going) going(request);
+        going?.(request);
         return request;
       },
       shown: seen,
@@ -4172,18 +4173,33 @@ body.presentation-mode .entity-desc { color: var(--ink-soft); }
     }
   }
 
-  // When a hide of a note's copy was last open, by its subject. One without an
-  // answer can land at any time, so it stays open until something shows it.
+  // The hides of a note's copy that this page sent, and how many of them had an
+  // answer of their own, by the copy's subject. One without can land at any time,
+  // whatever a read, an undo or a later hide says.
   const noteHides = new Map();
+  const noteSubject = (entityId, { facet, id }) => `note:${facet}:${entityId}:${id}`;
+  function noteHidesOf(subject) {
+    if (!noteHides.has(subject)) noteHides.set(subject, { sent: 0, answered: 0 });
+    return noteHides.get(subject);
+  }
+
+  // Reads whether a note's copy shows: 'shown', 'hidden', or 'open' while a hide
+  // of it from this page can still land. What another tab or another device sends
+  // can land right after the read, and nothing here knows of it.
+  async function readNoteCopy(entityId, copy) {
+    const hides = noteHidesOf(noteSubject(entityId, copy));
+    const { answered } = hides;
+    const notes = await readEntitiesNotes(entitiesFirst, entityId, copy.facet);
+    if (notes.get(copy.id)?.hidden !== false) return 'hidden';
+    return hides.sent > answered ? 'open' : 'shown';
+  }
 
   // Changes a note of an entity's in one facet: its words, or whether it's hidden.
   // `keep` is the copy that stays in place of this one, so this one is hidden only
-  // while that one shows and nothing sent before can still hide it.
+  // if a read right before shows that one, and nothing open here can hide it.
   function changeEntityNote(ctx, entityId, note, { content, hide, keep }, late) {
-    const subjectOf = ({ facet, id }) => `note:${facet}:${entityId}:${id}`;
-    const subject = subjectOf(note);
+    const subject = noteSubject(entityId, note);
     const refused = ['missing_required_field'];
-    const landed = () => { if (noteHides.has(subject)) noteHides.set(subject, Date.now()); };
     const url = `/app/entities/api/${encodeURIComponent(note.facet)}/entity/${encodeURIComponent(entityId)}/observations/${encodeURIComponent(note.id)}`;
     return settleEntitiesChange(ctx, {
       ...(content === undefined ? { url: `${url}/${hide ? 'hide' : 'unhide'}` } : { url, method: 'PATCH', payload: { content } }),
@@ -4191,47 +4207,65 @@ body.presentation-mode .entity-desc { color: var(--ink-soft); }
       subject,
       repeatable: true,
       refused,
-      first: keep && (async (end) => {
-        const began = Date.now();
-        const [kept, now] = await Promise.all([keep, note].map(async ({ facet, id }) => (await readEntitiesNotes(entitiesFirst, entityId, facet)).get(id)));
-        if (kept?.hidden !== false) end({ state: 'not_sent', outdated: true });
-        else if (now?.hidden !== false) end({ state: 'saved', earlier: true });
-        else if (noteHides.get(subjectOf(keep)) >= began) end({ state: 'unconfirmed' });
+      basis: keep && noteSubject(entityId, keep),
+      first: keep && (async (end, { asked } = {}) => {
+        const now = await readNoteCopy(entityId, note);
+        const kept = await readNoteCopy(entityId, keep);
+        if (kept === 'hidden') end({ state: 'not_sent', stale: true });
+        // Asked, the owner was told of an open change that may be a hide of it.
+        else if (kept === 'open' || asked) end({ state: 'unconfirmed' });
+        else if (now === 'hidden') end({ state: 'saved', earlier: true, hidden: true });
       }),
-      going: hide && ((request) => {
-        const before = noteHides.get(subject);
-        noteHides.set(subject, Infinity);
-        request.then(landed, (error) => {
-          if (window.writeOutcome(error, { refused }) !== 'unknown') noteHides.set(subject, before ?? 0);
-        });
-      }),
+      going: hide ? (request) => {
+        const hides = noteHidesOf(subject);
+        const answered = () => { hides.answered += 1; };
+        hides.sent += 1;
+        request.then(answered, (error) => { if (window.writeOutcome(error, { refused }) !== 'unknown') answered(); });
+      } : null,
       check: () => readEntitiesNotes(ctx, entityId, note.facet),
       shown: (notes) => {
         const now = notes.get(note.id);
-        const made = Boolean(now) && (content === undefined ? now.hidden === hide : now.content === content);
-        if (made && content === undefined) landed();
-        return made;
+        return Boolean(now) && (content === undefined ? now.hidden === hide : now.content === content);
       },
       late,
     });
   }
 
   // One press for every copy of a note goes one copy at a time, and stops at
-  // the first that isn't saved. `done` are those that are. Saved late, a copy
-  // leaves the ones after it unsent.
+  // the first that isn't saved. `done` are those that are, and `made` those of
+  // them that weren't like that before. Saved late, a copy leaves the ones after
+  // it unsent.
   async function changeNoteCopies(copies, change, late) {
     const done = [];
+    const made = [];
     const still = window.solContinuity.visit();
     for (const copy of copies) {
-      if (!still()) return { state: 'not_sent', done };
+      if (!still()) return { state: 'not_sent', done, made };
       const result = await change(copy, (ending) => {
-        if (ending.state === 'saved') done.push(copy);
-        late({ ...ending, state: ending.state === 'saved' && done.length < copies.length ? 'not_sent' : ending.state, done });
+        if (ending.state === 'saved') {
+          done.push(copy);
+          made.push(copy);
+        }
+        late({ ...ending, state: ending.state === 'saved' && done.length < copies.length ? 'not_sent' : ending.state, done, made });
       });
-      if (result.state !== 'saved') return { ...result, done };
+      if (result.state !== 'saved') return { ...result, done, made };
       done.push(copy);
+      if (!result.hidden) made.push(copy);
     }
-    return { state: 'saved', done };
+    return { state: 'saved', done, made };
+  }
+
+  // Hides the other copies of a note. `kept` says that a read after the last hide
+  // still shows the one to be kept, which another tab or another device can hide
+  // as soon as that is read. Nothing is put back here: that is the owner's undo.
+  async function keepNoteCopy(ctx, entityId, keep, others, late) {
+    const proven = async (result) => {
+      if (result.state !== 'saved') return result;
+      const kept = await readNoteCopy(entityId, keep).catch(() => '') === 'shown';
+      return kept || result.made.length ? { ...result, kept } : { ...result, state: 'unconfirmed', stale: true };
+    };
+    const change = (copy, ending) => changeEntityNote(ctx, entityId, copy, { hide: true, keep }, ending);
+    return proven(await changeNoteCopies(others, change, async (ending) => late(await proven(ending))));
   }
 
   function detectedNameKey(name) {
@@ -5575,12 +5609,11 @@ function renderObservationItem(obs, { facet = false, curatable = false, entity =
     const notifyMutated = async (info) => {
       if (typeof onMutated === 'function') await onMutated(info);
     };
-    const setHidden = (list, change, late) => changeNoteCopies(list, (copy, ending) => changeEntityNote(ctx, entity.id, copy, change, ending), late);
     // What a press did to only some of the copies, or found changed, is read
     // again; the notice says the rest isn't done.
-    const failedCopies = (button, errBox) => (text, { done, outdated }) => {
+    const failedCopies = (button, errBox) => (text, { done, stale }) => {
       button.disabled = false;
-      if (done?.length || outdated) {
+      if (done?.length || stale) {
         notifyMutated({ kind: 'part', row });
         return false;
       }
@@ -5713,30 +5746,36 @@ function renderObservationItem(obs, { facet = false, curatable = false, entity =
           // is, also in a panel opened again since.
           const close = () => { if (editorSlot.querySelector('.note-move-panel')) editorSlot.replaceChildren(); };
           const failed = failedCopies(submitBtn, errBox);
-          await followChange((late) => setHidden(otherCopies, { hide: true, keep: keepCopy }, late), {
+          // Its undo is for what this press hid.
+          const told = ({ kept, made }) => window.AppServices?.notifications?.show({
+            app: 'entities',
+            icon: 'eye-off',
+            title: kept ? window.JournalI18n.render('journal.window.entities.curation.notes.keep.toast', [
+              ['keep_facet', String(keepTitle)],
+              ['other_facets', String(otherTitles)],
+            ]) : window.JournalI18n.render('journal.window.entities.curation.notes.hide.toast.multi', [
+              ['facets', formatFacetTitleList(made.map((c) => c.facet_title || c.facet))],
+            ]),
+            dismissible: true,
+            autoDismiss: 8000,
+            buttons: made.length ? [{
+              label: window.JournalI18n.render('journal.window.entities.curation.notes.hide.undo'),
+              dismiss: true,
+              onClick: () => restoreCopies(made),
+            }] : [],
+          });
+          await followChange((late) => keepNoteCopy(ctx, entity.id, keepCopy, otherCopies, late), {
             item: row.content,
             fallback: window.JournalI18n.render('journal.window.entities.curation.notes.error.hide'),
             done: () => {
               close();
               return notifyMutated({ kind: 'keep', row, keepFacet: keepSlug });
             },
-            told: () => window.AppServices?.notifications?.show({
-              app: 'entities',
-              icon: 'eye-off',
-              title: window.JournalI18n.render('journal.window.entities.curation.notes.keep.toast', [
-                ['keep_facet', String(keepTitle)],
-                ['other_facets', String(otherTitles)],
-              ]),
-              dismissible: true,
-              autoDismiss: 8000,
-              buttons: [{
-                label: window.JournalI18n.render('journal.window.entities.curation.notes.hide.undo'),
-                dismiss: true,
-                onClick: () => restoreCopies(otherCopies),
-              }],
-            }),
+            told,
             failed: (text, result) => {
-              if (result.done?.length || result.outdated) close();
+              if (result.done?.length || result.stale) close();
+              // What it hid before it had to stop.
+              if (result.state !== 'refused' && result.made?.length) told(result);
               return failed(text, result);
             },
           });
@@ -5839,7 +5878,7 @@ function renderObservationItem(obs, { facet = false, curatable = false, entity =
     hideBtn.textContent = window.JournalI18n.render('journal.window.entities.curation.notes.menu.hide');
     hideBtn.onclick = async () => {
       hideBtn.disabled = true;
-      await followChange((late) => setHidden(copies, { hide: true }, late), {
+      await followChange((late) => changeNoteCopies(copies, (copy, ending) => changeEntityNote(ctx, entity.id, copy, { hide: true }, ending), late), {
         item: row.content,
         fallback: window.JournalI18n.render('journal.window.entities.curation.notes.error.hide'),
         done: () => notifyMutated({ kind: 'hide', row }),
