@@ -152,6 +152,7 @@ function sourceShell(manifestDir, { context, window: win, document: doc, answer,
     notices,
     questions,
     timers,
+    unsettled: (state) => win.SolWrites.unsettledText(state),
     // What the owner says to the next questions.
     say(value) { reply = value; },
     link(up) {
@@ -211,7 +212,8 @@ function sourceShell(manifestDir, { context, window: win, document: doc, answer,
 // with the page `h` and its journal `j`, `unsure(h)` is whether the page says
 // that a change couldn't be confirmed, and `status` the address of what it
 // shows. The journal's `fate` is 'held' for a change it makes and answers at
-// `answer()`, and 'slow' for one it makes only then. In `idle`, `move(j)` is
+// `answer()`, and 'slow' for one it makes only then, or never gets, with
+// `turnAway()`. In `idle`, `move(j)` is
 // something new at the journal while nothing is out, and `shows(h)` whether the
 // page has it. `ask(h)` opens a change's dialog, and `fill(h)` leaves its draft.
 sourceShell.lockCases = async function lockCases(test, changes, { open, unsure, status, idle }) {
@@ -326,7 +328,7 @@ sourceShell.lockCases = async function lockCases(test, changes, { open, unsure, 
       h.shell.dispose();
     });
 
-    await test(`${name}: locked while it is out, and never made: the next press asks first, and works`, async () => {
+    await test(`${name}: locked while it is out, and still out at the next press: that asks first, and goes once the journal never got the first`, async () => {
       const { h, j } = await open(change);
       j.fate = 'slow';
       await change.press(h);
@@ -335,14 +337,41 @@ sourceShell.lockCases = async function lockCases(test, changes, { open, unsure, 
       j.fate = null;
       h.shell.say(true);
       await change.press(h);
-      assert.strictEqual(h.shell.questions.length, 1);
-      assert.deepStrictEqual([j.sent.length, j.made], [2, 1]);
+      assert.deepStrictEqual([h.shell.questions.length, j.sent.length, j.made], [1, 1, 0], 'nothing passes the one that is out');
+      j.turnAway();
+      await h.shell.flush();
+      assert.deepStrictEqual([h.shell.questions.length, j.sent.length, j.made], [1, 2, 1]);
       assert.ok(change.made(h, j));
       assert.ok(!unsure(h));
+      h.shell.dispose();
+    });
+
+    await test(`${name}: locked while it is out, and out for good: the next press sends nothing and says so, and one after it has ended works`, async () => {
+      const { h, j } = await open(change);
+      j.fate = 'slow';
+      await change.press(h);
+      await h.shell.lock();
+      await h.shell.unlock();
+      j.fate = null;
+      h.shell.say(true);
+      await change.press(h);
+      await h.shell.wait(31000);
+      assert.deepStrictEqual([j.sent.length, j.made], [1, 0], 'nothing goes');
+      assert.ok(h.root.textContent.includes(h.shell.unsettled('not_sent')), h.root.textContent.slice(0, 400));
+      if (change.kept) assert.ok(change.kept(h), 'the work stays');
+      assert.strictEqual(waiting(h), 0, 'every control works');
+      j.turnAway();
+      await h.shell.flush();
+      assert.deepStrictEqual([j.sent.length, j.made], [1, 0], 'nor by itself');
+      await change.press(h);
+      assert.deepStrictEqual([h.shell.questions.length, j.sent.length, j.made], [1, 2, 1]);
+      assert.ok(change.made(h, j));
       h.shell.dispose();
     });
   }
 };
 
 sourceShell.LOST = LOST;
+// By the phone's own proxy, so it never reached the journal.
+sourceShell.TURNED_AWAY = { status: 403, headers: { 'X-SPL-Loopback-Refused': '1' } };
 module.exports = sourceShell;

@@ -3097,6 +3097,7 @@ module.exports = async function importContractCases(crateDir) {
     };
     return j;
   }
+  const refuseFirst = (p) => p.writes().find((call) => !call.settled).answer({ error: 'the journal said no', reason_code: 'the_reason' }, 400);
   const said = (p) => p.errors.filter((e) => e.context === 'showError').map((e) => e.error.message);
   const unsettled = (p, state = 'unconfirmed') => p.window.SolWrites.unsettledText(state);
   async function confirmDelete(p, id) {
@@ -4765,7 +4766,7 @@ module.exports = async function importContractCases(crateDir) {
     assert.strictEqual(p.window.location.pathname, '/app/import/');
   });
 
-  await testLocked('a small file whose save a lock cut off, and the one behind it, wait for the next drop, each as an item of its own', async () => {
+  for (const ends of ['refused', 'out for good']) await testLocked(`a small file whose save a lock cut off, ${ends}, and the one behind it, wait for the next drop, each as an item of its own`, async () => {
     const j = keeping((key) => key.endsWith('/save'));
     const p = await boot(env, '/app/import/', { answers: j.answer });
     const drop = async () => {
@@ -4783,6 +4784,21 @@ module.exports = async function importContractCases(crateDir) {
     j.mode = 'ok';
     p.window.SolQuestion.yes = true;
     await drop();
+    assert.strictEqual(items().length, 1, 'nothing passes the one that is out');
+    if (ends === 'out for good') {
+      for (let i = 0; i < 4; i += 1) { p.clock.advance(31000); await settle(); }
+      assert.strictEqual(items().length, 1, 'nothing goes');
+      assert.ok(p.main.textContent.includes(unsettled(p, 'not_sent')), p.main.textContent.slice(0, 600));
+    }
+    refuseFirst(p);
+    await settle();
+    await settle();
+    if (ends === 'out for good') {
+      assert.strictEqual(items().length, 1, 'nor by itself');
+      await drop();
+      await settle();
+    }
+    assert.strictEqual(items().length, 3);
     assert.strictEqual(new Set(items()).size, 3);
   });
 
@@ -4890,7 +4906,16 @@ module.exports = async function importContractCases(crateDir) {
     assert.strictEqual(p.q('[data-review-context]').value, 'two');
     j.mode = 'ok';
     await type('two');
+    assert.strictEqual(j.sent.length, 1, 'nothing passes the one that is out');
+    p.clock.advance(31000);
+    await settle();
+    assert.deepStrictEqual([j.sent.length, ownError(p), p.q('[data-review-context]').value], [1, unsettled(p, 'not_sent'), 'two']);
+    await type('two');
+    assert.strictEqual(j.sent.length, 1);
+    refuseFirst(p);
+    await settle();
     assert.strictEqual(j.rows.get(SAVED).import_json.setting, 'two');
+    assert.strictEqual(j.sent.length, 2);
   });
 
   await testLocked('after a lock, a press on a save or a start that went through sends nothing again', async () => {

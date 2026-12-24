@@ -156,6 +156,7 @@ module.exports = async function atmosphereCases(crateDir) {
       note: () => view().querySelector('[role=status]')?.textContent || '',
       free: () => view().querySelectorAll('button').every((node) => !node.disabled),
       unsure: () => p.window.SolWrites.unsettledText('unconfirmed'),
+      unsent: () => p.window.SolWrites.unsettledText('not_sent'),
       type(name, value) { const node = field(name); assert.ok(node, `the ${name} field is there`); node.value = value; p.doc.dispatch(node, { type: 'input' }); },
       tick() { view().querySelectorAll('input').filter((node) => node.type === 'checkbox').forEach((node) => { node.checked = true; }); },
       async press(key, args, ms = 0) {
@@ -1036,10 +1037,11 @@ module.exports = async function atmosphereCases(crateDir) {
             return true;
           };
           if (how !== 'the journal is busy') t.p.holds.unshift(cut);
-          await t.press('backup.restore.cta', {}, 12000);
+          await t.press('backup.restore.cta', {}, locked ? 32000 : 12000);
           assert.ok(t.alert() !== '' && t.free(), 'the press has ended');
-          if (how === 'the journal is busy') assert.ok(t.sent === 2 && t.alert().startsWith(t.say('wait')), `busy (${t.sent}, ${t.alert()})`);
-          else t.p.holds.splice(t.p.holds.indexOf(cut), 1);
+          if (locked) assert.ok(t.sent === 1 && t.alert().startsWith(t.unsent()), `not sent past the one at work (${t.sent}, ${t.alert()})`);
+          else if (how === 'the journal is busy') assert.ok(t.sent === 2 && t.alert().startsWith(t.say('wait')), `busy (${t.sent}, ${t.alert()})`);
+          if (how !== 'the journal is busy') t.p.holds.splice(t.p.holds.indexOf(cut), 1);
           t.p.doc.activeElement.blur();
           land();
           await run(t.p, 35000, 1000);

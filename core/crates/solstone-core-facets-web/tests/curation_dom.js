@@ -255,7 +255,9 @@ async function settle(rounds = 60) {
 }
 
 const clone = (value) => JSON.parse(JSON.stringify(value));
-const jsonReply = (status, body) => new Response(JSON.stringify(body), { status, headers: { 'Content-Type': 'application/json' } });
+const jsonReply = (status, body, headers = {}) => new Response(JSON.stringify(body), { status, headers: { 'Content-Type': 'application/json', ...headers } });
+// By the phone's own proxy, so it never reached the journal.
+const TURNED_AWAY = [403, {}, { 'X-SPL-Loopback-Refused': '1' }];
 // The status arrives and the body behind it doesn't.
 const cutReply = () => new Response(new ReadableStream({ start(c) { c.error(new TypeError('network error')); } }), { status: 200 });
 const noAnswer = () => { throw new TypeError('Failed to fetch'); };
@@ -1425,14 +1427,38 @@ for (const [name, choice] of Object.entries(EVERY_CHOICE)) {
     assert.strictEqual(root.journal.sent.length, 1);
   });
 
-  asyncTest(`${name}, a lock while it is out, never made: the next press asks first, and then goes`, async () => {
+  // Its first request is still out at the next press, which the owner says yes to.
+  const pressedAgain = async () => {
     const root = await openFor(choice);
-    root.journal.mode = 'late';
+    root.journal.mode = 'late-refuse';
+    root.journal.refusal = TURNED_AWAY;
     await press(root, choice.button(root));
     await root.lock();
     await root.unlock();
     root.journal.mode = null;
     root.question.yes = true;
+    await press(root, choice.button(root));
+    assert.deepStrictEqual([root.question.asked, root.journal.sent.length, root.journal.commits], [1, 1, 0], 'nothing passes the one that is out');
+    return root;
+  };
+
+  asyncTest(`${name}, a lock while it is out, then turned away: the next press asks first, and goes once that is known`, async () => {
+    const root = await pressedAgain();
+    root.journal.late.splice(0).forEach((answer) => answer());
+    await settle();
+    assert.ok(choice.made(root));
+    assert.deepStrictEqual([root.question.asked, root.journal.sent.length, root.journal.commits], [1, 2, 1]);
+  });
+
+  asyncTest(`${name}, a lock while it is out, and out for good: the next press sends nothing and says so, and one after it has ended works`, async () => {
+    const root = await pressedAgain();
+    await root.limitsPass();
+    assert.deepStrictEqual([root.journal.sent.length, root.journal.commits], [1, 0], 'nothing goes');
+    assert.deepStrictEqual(notes(root), [root.unsettled('not_sent')]);
+    assert.ok(live(root), 'nothing is left off');
+    root.journal.late.splice(0).forEach((answer) => answer());
+    await settle();
+    assert.strictEqual(root.journal.sent.length, 1, 'nor by itself');
     await press(root, choice.button(root));
     assert.ok(choice.made(root));
     assert.deepStrictEqual([root.question.asked, root.journal.sent.length, root.journal.commits], [1, 2, 1]);

@@ -3950,6 +3950,19 @@ module.exports = async function agentsContractCases(manifestDir) {
       await settle();
       if (p.q('.convey-question')) answerQuestion(p);
       await pass(p, 1000);
+      if (how === 'a read after a lock') {
+        assert.ok(j.changes.length === sent, `${how}: its reply is still out, and nothing passes it`);
+        await pass(p, 31000);
+        assert.ok(j.changes.length === sent && standing(p).includes(unsettled(p, 'not_sent')), `${how}: nothing goes (${standing(p)})`);
+        assert.ok(!ticked(p, 'places') && !ticked(p, 'transcripts') && ticked(p, 'notes'), `${how}: the last picks stay`);
+        j.changes[0].answer({});
+        await pass(p, 1000);
+        assert.ok(j.changes.length === sent, `${how}: nor by itself`);
+        p.press(p.q('[data-save-permission]'));
+        await settle();
+        if (p.q('.convey-question')) answerQuestion(p);
+        await pass(p, 1000);
+      }
       assert.ok(j.changes.length === sent + 1 && !given().includes('places') && !given().includes('transcripts'), `${how}: saved, they are what the agent has (${given()})`);
       assert.ok(listed(p, 'oauth:g1'), `${how}: and that leads home`);
     }

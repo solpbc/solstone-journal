@@ -1356,25 +1356,46 @@ for (const [name, press] of Object.entries(TILE_CHANGES)) {
     env.leave();
   });
 
-  test(`${name}, a lock while it is out, never made: the next press works${name === 'pin' ? '' : ' and asks first'}`, async () => {
-    const { env, journal } = await tilePage();
-    let asked = 0;
-    env.win.SolQuestion = { ask: async () => { asked += 1; return true; } };
-    journal.mode = 'held';
-    press(env);
-    await flush();
-    lock(env);
-    unlock(env);
-    await flush(); await flush();
-    journal.mode = 'commit-500';
-    const submit = env.modalRoot.querySelector('[data-action="submit-add"]');
-    if (submit) submit.click();
-    else press(env);
-    await flush(); await flush();
-    assert.strictEqual(asked, 1);
-    assert.strictEqual(journal.commits.length, 1);
-    env.leave();
-  });
+  for (const ends of ['refused', 'out for good']) {
+    test(`${name}, a lock while it is out, ${ends}: the next press asks first and doesn't pass it, ${ends === 'refused' ? 'and goes once that is known' : 'and says that nothing was sent'}`, async () => {
+      const { env, journal, said } = await tilePage();
+      let asked = 0;
+      env.win.SolQuestion = { ask: async () => { asked += 1; return true; } };
+      const waits = [];
+      const setTimeoutNow = env.win.setTimeout;
+      env.win.setTimeout = (fn, ms, ...args) => (ms === 30000 ? waits.push(fn) : setTimeoutNow(fn, ms, ...args));
+      const again = async () => {
+        const submit = env.modalRoot.querySelector('[data-action="submit-add"]');
+        if (submit) submit.click();
+        else press(env);
+        await flush(); await flush();
+      };
+      journal.mode = 'held-refused';
+      press(env);
+      await flush();
+      lock(env);
+      unlock(env);
+      await flush(); await flush();
+      journal.mode = 'commit-500';
+      await again();
+      assert.deepStrictEqual([asked, journal.sent.length, journal.commits.length], [1, 1, 0], 'nothing passes the one that is out');
+      if (ends === 'out for good') {
+        waits.splice(0).forEach((fn) => fn());
+        await flush(); await flush();
+        assert.deepStrictEqual([journal.sent.length, journal.commits.length], [1, 0], 'nothing goes');
+        assert(said().includes(env.win.SolWrites.unsettledText('not_sent')), said());
+        assert.strictEqual(env.root.querySelectorAll('[disabled]').length, 0);
+      }
+      journal.late.splice(0).forEach((answer) => answer());
+      await flush(); await flush();
+      if (ends === 'out for good') {
+        assert.strictEqual(journal.sent.length, 1, 'nor by itself');
+        await again();
+      }
+      assert.deepStrictEqual([asked, journal.sent.length, journal.commits.length], [1, 2, 1]);
+      env.leave();
+    });
+  }
 
   test(`${name}, back in sight while it is out: the library is read once it has been answered`, async () => {
     const { env, journal } = await tilePage();

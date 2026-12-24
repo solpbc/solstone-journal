@@ -4258,7 +4258,7 @@ module.exports = async function emailSourceDomCases(manifestDir) {
         if (fate.made) act();
         return fate;
       }
-      if (fate === 'slow') return new Promise((resolve) => { j.answer = () => resolve({ status: 200, body: act() }); });
+      if (fate === 'slow') return new Promise((resolve) => { j.answer = () => resolve({ status: 200, body: act() }); j.turnAway = () => resolve(sourceShell.TURNED_AWAY); });
       const out = act();
       if (fate === 'held') return new Promise((resolve) => { j.answer = () => resolve({ status: 200, body: out }); });
       if (fate === '500') return { status: 500, body: { error: 'x', code: 'storage' } };
@@ -5899,7 +5899,10 @@ module.exports = async function emailSourceDomCases(manifestDir) {
     both.j.fate = null;
     both.h.shell.say(true);
     await act(both.h, 'gmail-connect');
-    assert.strictEqual(both.h.shell.questions.length, 1);
+    assert.deepStrictEqual([both.h.shell.questions.length, both.j.sent.length], [1, 1], 'not past the one that is out');
+    both.j.turnAway();
+    await both.h.shell.flush();
+    assert.deepStrictEqual([both.h.shell.questions.length, both.j.sent.length], [1, 2]);
     await act(both.h, 'oauth-cancel');
     await press(both.h, '[data-provider="microsoft"]');
     await act(both.h, 'microsoft-connect');

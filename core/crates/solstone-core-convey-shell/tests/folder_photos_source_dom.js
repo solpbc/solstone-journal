@@ -1406,7 +1406,7 @@ module.exports = async function folderPhotosSourceCases(manifestDir) {
           return LOST;
         }
         if (fate && typeof fate === 'object') return fate;
-        if (fate === 'slow') return new Promise((resolve) => { j.answer = () => resolve({ status: 200, body: make(body) }); });
+        if (fate === 'slow') return new Promise((resolve) => { j.answer = () => resolve({ status: 200, body: make(body) }); j.turnAway = () => resolve(sourceShell.TURNED_AWAY); });
         const out = make(body);
         if (fate === 'held') return new Promise((resolve) => { j.answer = () => resolve({ status: 200, body: out }); });
         if (fate === '500') return { status: 500, body: { error: 'x', reason_code: 'folders_write_failed' } };

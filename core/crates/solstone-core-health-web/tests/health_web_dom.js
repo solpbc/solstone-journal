@@ -7397,7 +7397,11 @@ async function lockedAtFirst(at, holds, press) {
   page.answers[retry] = 500;
   await press(page);
   assert.strictEqual(page.count(retry), 1);
-  page.answers[retry] = at === 'request' ? NO_ANSWER : TOOK.retry;
+  let refuse = null;
+  const outForNow = new Promise((resolve) => {
+    refuse = () => resolve(new Response(JSON.stringify({ status: 'error', error: 'no', reason_code: 'invalid_day' }), { status: 400 }));
+  });
+  page.answers[retry] = at === 'request' ? outForNow : TOOK.retry;
   let asked = 0;
   page.context.window.SolQuestion.ask = ({ signal }) => new Promise((resolve) => {
     asked += 1;
@@ -7416,6 +7420,16 @@ async function lockedAtFirst(at, holds, press) {
   page.again = async () => {
     page.answers[retry] = TOOK.retry;
     page.context.window.SolQuestion.ask = async () => true;
+    if (at === 'request') {
+      await press(page);
+      assert.strictEqual(page.count(retry), sent, 'nothing passes the one that is out');
+      // Half a minute for the one in doubt, and for the one after it.
+      await page.stay(61000);
+      assert.ok(page.doc.querySelectorAll('button').every(button => button.getAttribute('aria-busy') !== 'true'), 'nothing is left off');
+      assert.strictEqual(page.count(retry), sent, 'nothing goes');
+      refuse();
+      await settled();
+    }
     await press(page);
     assert.strictEqual(page.count(retry), sent + 2, at);
   };

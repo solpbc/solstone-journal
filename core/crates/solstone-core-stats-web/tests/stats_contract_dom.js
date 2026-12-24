@@ -1216,8 +1216,47 @@ module.exports = async function statsContractCases(crateDir) {
     assert.ok(p.writes().length === 1 && pick().getAttribute('aria-disabled') === 'true', 'its late answer changes nothing');
     answerQuestion(p);
     await settle();
-    assert.ok(p.writes().length === 2, 'the next press works');
+    assert.ok(p.writes().length === 1, 'it was taken after all, so no second one goes');
+    assert.ok(pick().getAttribute('aria-busy') === null && pick().getAttribute('aria-disabled') === null, 'it can be pressed');
+    assert.ok(said() === p.window.SolWrites.unsettledText('unconfirmed'), said());
   });
+
+  for (const ends of ['refused', 'out for good']) {
+    await test(`a lock while a request is out, ${ends}: a second one the owner says yes to ${ends === 'refused' ? 'goes once that is known' : "isn't sent, says so, and one after it has ended goes"}`, async () => {
+      const p = await boot(env);
+      p.holds.push(isWrite);
+      const pick = () => p.q('[data-backlog-day="20261110"][data-backlog-flavor="process-now"]');
+      const said = () => p.q('[data-backlog-status="20261110"]').textContent;
+      p.press(pick());
+      await settle();
+      p.lock();
+      await settle();
+      p.unlock();
+      await settle();
+      p.press(pick());
+      await settle();
+      answerQuestion(p);
+      await settle();
+      assert.ok(p.writes().length === 1, 'nothing passes the one that is out');
+      if (ends === 'out for good') {
+        p.clock.advance(31000);
+        await settle();
+        assert.ok(p.writes().length === 1 && said() === p.window.SolWrites.unsettledText('not_sent'), said());
+        assert.ok(pick().getAttribute('aria-busy') === null && pick().getAttribute('aria-disabled') === null, 'it can be pressed');
+      }
+      p.writes()[0].answer({ error: 'no', reason_code: 'reprocess_past_only' }, 400);
+      await settle();
+      if (ends === 'out for good') {
+        assert.ok(p.writes().length === 1, 'nothing goes by itself');
+        p.press(pick());
+        await settle();
+      }
+      assert.ok(p.writes().length === 2, 'and it goes');
+      p.writes()[1].answer({ status: 'queued' });
+      await settle();
+      assert.ok(pick().getAttribute('aria-disabled') === 'true', 'queued');
+    });
+  }
 
   await test('a request in doubt that was taken after all: the next press says so and starts nothing, and the one after asks first', async () => {
     const p = await boot(env);

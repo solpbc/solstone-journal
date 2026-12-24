@@ -905,7 +905,7 @@ module.exports = async function blueskySourceCases(manifestDir) {
         return LOST;
       }
       if (fate && typeof fate === 'object') return fate;
-      if (fate === 'slow') return new Promise((resolve) => { j.answer = () => resolve({ body: make(url, method, body) }); });
+      if (fate === 'slow') return new Promise((resolve) => { j.answer = () => resolve({ body: make(url, method, body) }); j.turnAway = () => resolve(sourceShell.TURNED_AWAY); });
       const answer = make(url, method, body);
       if (fate === 'held') return new Promise((resolve) => { j.answer = () => resolve({ body: answer }); });
       // For a check that answer says that none was started.
