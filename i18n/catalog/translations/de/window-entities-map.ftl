@@ -918,10 +918,6 @@ journal.window.entities.entity.delete.copy.voice.unknown.what.your.journal.keeps
 
 journal.window.entities.entity.delete.copy.voice.what.your.journal.keeps.about.its = was dein Journal über ihre Stimme behält
 
-journal.window.entities.examples.first.and.second = z. B. { $first_name } und { $second_name }
-
-journal.window.entities.examples.names = z. B. { $names }
-
 journal.window.entities.faces.chosen.alt = Profilbild von { $entity_name }
 
 journal.window.entities.faces.confirmed.lede = du hast dieses Profilbild für { $entity_name } gewählt.
@@ -1988,8 +1984,6 @@ journal.window.entities.visible.text.only.in.facets.you.muted = nur in Facetten,
 journal.window.entities.visible.text.pairs.that.might.be.the.same = Paare, die dieselbe Person oder Sache meinen könnten. die Zusammenführung ist endgültig.
 
 journal.window.entities.visible.text.people.places.and.things.you.re = Personen, Orte und Dinge, die du pflegst
-
-journal.window.entities.visible.text.review = prüfen
 
 journal.window.entities.visible.text.review.the.group = Gruppe prüfen
 

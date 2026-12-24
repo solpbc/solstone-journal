@@ -29,6 +29,9 @@ Format adapted from [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 - on the settings view, the facets you use now come before the muted ones, and "add a facet" is at the top of the list. on a phone, each facet's description takes two lines at most.
 - on the settings view, "log retention" is now called "erase older logs automatically". the switch does the same as before.
 - the filter on the more view now finds views by more everyday words, such as "wifi", "password" and "language".
+- on the entities view, the arrows that turn the page are now under the list as well as above it.
+- on the entities view, the two cards above the list, about names that look like an ID and possible duplicates, are gone. they appeared a few seconds late and pushed the list down. both are still in the links beside the list, as "look like an ID" and "possible duplicates".
+- on the search view, only the whole words you searched for are now highlighted. before, searching for "art" also highlighted part of "start". if your word has four or more letters and an entry has only longer words that begin with it, their beginnings are highlighted.
 
 ### Fixed
 
@@ -97,6 +100,10 @@ Format adapted from [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 - some lines said "this device" or "this computer" when they meant the computer your journal is on, which was wrong if you read them on your phone. now they say "your journal's computer".
 - on a phone, the message that a view is opening covered the bar at the bottom. now it shows above it.
 - on a phone, "apply" and "no icon (dot only)" could be out of sight below the icons when you picked a facet's icon. now they stay at the bottom of the window.
+- on the items view, filtering a large journal by words could take many seconds for each word you tried. now it's much faster after the first word you try, until your journal restarts. the list also dims as soon as you type, so you can tell it doesn't match your new words yet.
+- on the imports view, a long file name could push the other columns off the side of the table. now it wraps, and every column fits.
+- on the entities view, a facet you'd muted still had a dot in the list. now it doesn't, the same as on the entity's own page.
+- on the entities view, the year could be cut off when something was last mentioned in an earlier year. now it fits.
 
 ## [2.0.120] - 2026-12-24
 

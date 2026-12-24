@@ -1770,10 +1770,6 @@ journal.window.entities.detected.unhide.failed = couldn't unhide { $entity_name 
 
 journal.window.entities.edit.type.leave.person.warning = changing away from person turns off automatic speaker matching and face matching for profile pics for this entry. saved samples stay in your journal if you switch back.
 
-journal.window.entities.examples.first.and.second = e.g. { $first_name } and { $second_name }
-
-journal.window.entities.examples.names = e.g. { $names }
-
 journal.window.entities.faces.chosen.alt = { $entity_name }'s profile pic
 
 journal.window.entities.faces.confirmed.lede = you chose this profile pic for { $entity_name }.
@@ -10394,8 +10390,6 @@ journal.window.entities.visible.text.pairs.that.might.be.the.same = pairs that m
 
 journal.window.entities.visible.text.people.places.and.things.you.re = people, places, and things you're tending
 
-journal.window.entities.visible.text.review = review
-
 journal.window.entities.visible.text.review.the.group = review the group
 
 journal.window.entities.visible.text.save = save
@@ -13150,8 +13144,6 @@ journal.window.search.entry.stored.record = the stored record
 journal.window.search.heading = search your journal
 
 journal.window.search.hit.names = names
-
-journal.window.search.intro = find words and phrases in your journal, then read the matched entry.
 
 journal.window.search.link.agents = open in agents
 

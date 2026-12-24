@@ -1004,10 +1004,6 @@ journal.window.entities.entity.delete.copy.voice.unknown.what.your.journal.keeps
 
 journal.window.entities.entity.delete.copy.voice.what.your.journal.keeps.about.its = ce que ton journal garde de sa voix
 
-journal.window.entities.examples.first.and.second = par exemple { $first_name } et { $second_name }
-
-journal.window.entities.examples.names = par exemple { $names }
-
 journal.window.entities.faces.chosen.alt = photo de profil de { $entity_name }
 
 journal.window.entities.faces.confirmed.lede = tu as choisi cette photo de profil pour { $entity_name }.
@@ -2251,8 +2247,6 @@ journal.window.entities.visible.text.only.in.facets.you.muted = uniquement dans 
 journal.window.entities.visible.text.pairs.that.might.be.the.same = paires qui pourraient désigner la même personne ou chose. une fusion est irréversible.
 
 journal.window.entities.visible.text.people.places.and.things.you.re = personnes, lieux et choses dont tu t’occupes
-
-journal.window.entities.visible.text.review = vérifier
 
 journal.window.entities.visible.text.review.the.group = vérifier le groupe
 

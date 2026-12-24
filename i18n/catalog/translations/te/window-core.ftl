@@ -3353,8 +3353,6 @@ journal.window.search.heading = మీ జర్నల్‌లో వెతక�
 
 journal.window.search.hit.names = పేర్లు
 
-journal.window.search.intro = మీ జర్నల్‌లో పదాలు, పదబంధాలు వెతకండి. తర్వాత దొరికిన ఎంట్రీని చదవండి.
-
 journal.window.search.link.agents = ఏజెంట్‌లలో తెరవండి
 
 journal.window.search.link.day = ఆ రోజు తెరవండి →

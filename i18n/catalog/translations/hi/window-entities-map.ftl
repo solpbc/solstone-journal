@@ -918,10 +918,6 @@ journal.window.entities.entity.delete.copy.voice.unknown.what.your.journal.keeps
 
 journal.window.entities.entity.delete.copy.voice.what.your.journal.keeps.about.its = इसकी आवाज़ के बारे में आपके जर्नल में जो है
 
-journal.window.entities.examples.first.and.second = जैसे { $first_name } और { $second_name }
-
-journal.window.entities.examples.names = जैसे { $names }
-
 journal.window.entities.faces.chosen.alt = { $entity_name } की प्रोफ़ाइल फ़ोटो
 
 journal.window.entities.faces.confirmed.lede = आपने { $entity_name } के लिए यह प्रोफ़ाइल फ़ोटो चुनी।
@@ -1984,8 +1980,6 @@ journal.window.entities.visible.text.only.in.facets.you.muted = सिर्फ�
 journal.window.entities.visible.text.pairs.that.might.be.the.same = ऐसी जोड़ियाँ जो शायद एक ही व्यक्ति या चीज़ की हैं। मिलाने के बाद बदलाव वापस नहीं लिया जा सकता।
 
 journal.window.entities.visible.text.people.places.and.things.you.re = वे लोग, जगहें और चीज़ें जिन्हें आप सँभाल रहे हैं
-
-journal.window.entities.visible.text.review = समीक्षा करें
 
 journal.window.entities.visible.text.review.the.group = समूह की समीक्षा करें
 

@@ -840,10 +840,6 @@ journal.window.entities.entity.delete.copy.voice.unknown.what.your.journal.keeps
 
 journal.window.entities.entity.delete.copy.voice.what.your.journal.keeps.about.its = ဂျာနယ်တွင် ၎င်း၏အသံအကြောင်း သိမ်းထားသမျှ
 
-journal.window.entities.examples.first.and.second = ဥပမာ { $first_name } နှင့် { $second_name }
-
-journal.window.entities.examples.names = ဥပမာ { $names }
-
 journal.window.entities.faces.chosen.alt = { $entity_name } ၏ ပရိုဖိုင်ပုံ
 
 journal.window.entities.faces.confirmed.lede = { $entity_name } အတွက် ဤပရိုဖိုင်ပုံကို ရွေးထားသည်။
@@ -1771,8 +1767,6 @@ journal.window.entities.visible.text.only.in.facets.you.muted = ရပ်နာ�
 journal.window.entities.visible.text.pairs.that.might.be.the.same = လူ သို့မဟုတ် အရာတစ်ခုတည်း ဖြစ်နိုင်သည့် အတွဲများ။ ပေါင်းစည်းမှုကို ပြန်ရုပ်သိမ်းမရပါ။
 
 journal.window.entities.visible.text.people.places.and.things.you.re = ဂရုစိုက် စီစဉ်ထားသည့် လူများ၊ နေရာများနှင့် အရာများ
-
-journal.window.entities.visible.text.review = ပြန်စစ်
 
 journal.window.entities.visible.text.review.the.group = အုပ်စုကို ပြန်စစ်
 

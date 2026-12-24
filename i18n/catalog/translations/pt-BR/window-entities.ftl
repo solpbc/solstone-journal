@@ -1267,10 +1267,6 @@ journal.window.entities.entity.delete.copy.voice.unknown.what.your.journal.keeps
 
 journal.window.entities.entity.delete.copy.voice.what.your.journal.keeps.about.its = o que o seu diário guarda sobre a voz dela
 
-journal.window.entities.examples.first.and.second = ex.: { $first_name } e { $second_name }
-
-journal.window.entities.examples.names = ex.: { $names }
-
 journal.window.entities.faces.chosen.alt = foto de perfil de { $entity_name }
 
 journal.window.entities.faces.confirmed.lede = você escolheu esta foto de perfil para { $entity_name }.
@@ -2548,8 +2544,6 @@ journal.window.entities.visible.text.only.in.facets.you.muted = só em facetas q
 journal.window.entities.visible.text.pairs.that.might.be.the.same = pares que podem ser a mesma pessoa ou coisa. uma mesclagem não pode ser desfeita.
 
 journal.window.entities.visible.text.people.places.and.things.you.re = pessoas, lugares e coisas de que você cuida
-
-journal.window.entities.visible.text.review = revisar
 
 journal.window.entities.visible.text.review.the.group = revisar o grupo
 

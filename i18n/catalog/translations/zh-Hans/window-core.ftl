@@ -3249,8 +3249,6 @@ journal.window.search.heading = 搜索你的 journal
 
 journal.window.search.hit.names = 名称
 
-journal.window.search.intro = 在你的 journal 里查找词和短语，然后阅读匹配的条目。
-
 journal.window.search.link.agents = 在智能体中打开
 
 journal.window.search.link.day = 打开那一天 →

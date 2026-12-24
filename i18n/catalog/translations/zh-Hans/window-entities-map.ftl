@@ -840,10 +840,6 @@ journal.window.entities.entity.delete.copy.voice.unknown.what.your.journal.keeps
 
 journal.window.entities.entity.delete.copy.voice.what.your.journal.keeps.about.its = 你的 journal 留着的关于它声音的内容
 
-journal.window.entities.examples.first.and.second = 例如 { $first_name } 和 { $second_name }
-
-journal.window.entities.examples.names = 例如 { $names }
-
 journal.window.entities.faces.chosen.alt = { $entity_name } 的头像
 
 journal.window.entities.faces.confirmed.lede = 你为 { $entity_name } 选择了这张头像。
@@ -1769,8 +1765,6 @@ journal.window.entities.visible.text.only.in.facets.you.muted = 只在你已静�
 journal.window.entities.visible.text.pairs.that.might.be.the.same = 下面每对都可能是同一个人或同一件事物。合并无法撤销。
 
 journal.window.entities.visible.text.people.places.and.things.you.re = 你在照管的人、地点和事物
-
-journal.window.entities.visible.text.review = 检查
 
 journal.window.entities.visible.text.review.the.group = 检查这一组
 

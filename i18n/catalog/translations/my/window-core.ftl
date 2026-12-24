@@ -3114,8 +3114,6 @@ journal.window.search.heading = ဂျာနယ်ထဲတွင် ရှာ
 
 journal.window.search.hit.names = အမည်များ
 
-journal.window.search.intro = ဂျာနယ်ထဲက စကားလုံးနှင့် စကားစုများကို ရှာပါ။ ပြီးလျှင် ကိုက်ညီသည့် ထည့်သွင်းချက်ကို ဖတ်ပါ။
-
 journal.window.search.link.agents = အေးဂျင့်များတွင် ဖွင့်
 
 journal.window.search.link.day = ထိုရက်ကို ဖွင့် →

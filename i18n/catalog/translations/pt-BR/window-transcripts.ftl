@@ -1533,8 +1533,6 @@ journal.window.search.heading = buscar no seu diário
 
 journal.window.search.hit.names = nomes
 
-journal.window.search.intro = encontre palavras e frases no seu diário e depois leia a entrada encontrada.
-
 journal.window.search.link.agents = abrir em agentes
 
 journal.window.search.link.day = abrir esse dia →

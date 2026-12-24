@@ -1453,8 +1453,6 @@ journal.window.search.heading = cari di jurnal Anda
 
 journal.window.search.hit.names = nama
 
-journal.window.search.intro = temukan kata dan frasa di jurnal Anda, lalu baca entri yang cocok.
-
 journal.window.search.link.agents = buka di agen
 
 journal.window.search.link.day = buka tanggal itu →

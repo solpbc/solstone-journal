@@ -918,10 +918,6 @@ journal.window.entities.entity.delete.copy.voice.unknown.what.your.journal.keeps
 
 journal.window.entities.entity.delete.copy.voice.what.your.journal.keeps.about.its = దాని గొంతు గురించి మీ జర్నల్ ఉంచిన సమాచారం
 
-journal.window.entities.examples.first.and.second = ఉదా. { $first_name } మరియు { $second_name }
-
-journal.window.entities.examples.names = ఉదా. { $names }
-
 journal.window.entities.faces.chosen.alt = { $entity_name } ప్రొఫైల్ చిత్రం
 
 journal.window.entities.faces.confirmed.lede = మీరు { $entity_name } కోసం ఈ ప్రొఫైల్ చిత్రం ఎంచుకున్నారు.
@@ -1988,8 +1984,6 @@ journal.window.entities.visible.text.only.in.facets.you.muted = మీరు మ
 journal.window.entities.visible.text.pairs.that.might.be.the.same = ఒకే వ్యక్తి లేదా వస్తువును సూచించే జంటలు కావచ్చు. జతను అన్‌డూ చేయలేం.
 
 journal.window.entities.visible.text.people.places.and.things.you.re = మీరు చూసుకుంటున్న వ్యక్తులు, ప్రదేశాలు, వస్తువులు
-
-journal.window.entities.visible.text.review = సమీక్షించండి
 
 journal.window.entities.visible.text.review.the.group = సమూహాన్ని సమీక్షించండి
 

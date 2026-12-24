@@ -2924,8 +2924,6 @@ journal.window.search.heading = cerca nel tuo diario
 
 journal.window.search.hit.names = nomi
 
-journal.window.search.intro = trova parole e frasi nel tuo diario, poi leggi l'elemento corrispondente.
-
 journal.window.search.link.agents = apri negli agenti
 
 journal.window.search.link.day = apri quel giorno →

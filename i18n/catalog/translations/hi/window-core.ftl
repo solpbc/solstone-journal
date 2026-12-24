@@ -3321,8 +3321,6 @@ journal.window.search.heading = अपने जर्नल में खोज
 
 journal.window.search.hit.names = नाम
 
-journal.window.search.intro = अपने जर्नल में शब्द और वाक्यांश खोजें। फिर मिली हुई प्रविष्टि पढ़ें।
-
 journal.window.search.link.agents = एजेंट में खोलें
 
 journal.window.search.link.day = वह दिन खोलें →

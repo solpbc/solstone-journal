@@ -3350,8 +3350,6 @@ journal.window.search.heading = rechercher dans ton journal
 
 journal.window.search.hit.names = noms
 
-journal.window.search.intro = trouve des mots et des expressions dans ton journal, puis lis l’entrée trouvée.
-
 journal.window.search.link.agents = ouvrir dans les agents
 
 journal.window.search.link.day = ouvrir ce jour →

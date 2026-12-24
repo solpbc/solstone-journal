@@ -862,10 +862,6 @@ journal.window.entities.entity.delete.copy.voice.unknown.what.your.journal.keeps
 
 journal.window.entities.entity.delete.copy.voice.what.your.journal.keeps.about.its = ciò che il tuo diario tiene sulla sua voce
 
-journal.window.entities.examples.first.and.second = ad es. { $first_name } e { $second_name }
-
-journal.window.entities.examples.names = ad es. { $names }
-
 journal.window.entities.faces.chosen.alt = foto del profilo di { $entity_name }
 
 journal.window.entities.faces.confirmed.lede = hai scelto questa foto del profilo per { $entity_name }.
@@ -2053,8 +2049,6 @@ journal.window.entities.visible.text.only.in.facets.you.muted = solo nelle facce
 journal.window.entities.visible.text.pairs.that.might.be.the.same = coppie che potrebbero essere la stessa persona o la stessa cosa. un'unione non si può annullare.
 
 journal.window.entities.visible.text.people.places.and.things.you.re = persone, luoghi e cose di cui ti occupi
-
-journal.window.entities.visible.text.review = rivedi
 
 journal.window.entities.visible.text.review.the.group = rivedi il gruppo
 

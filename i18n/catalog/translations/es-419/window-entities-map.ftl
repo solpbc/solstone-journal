@@ -446,10 +446,6 @@ journal.window.entities.detected.unhide.failed = no se pudo dejar de ocultar { $
 
 journal.window.entities.edit.type.leave.person.warning = si cambias el tipo "persona" por otro, se desactivan para esta entrada la identificación automática de hablantes y la coincidencia de rostros para fotos de perfil. las muestras guardadas se quedan en tu diario por si vuelves al tipo anterior.
 
-journal.window.entities.examples.first.and.second = p. ej. { $first_name } y { $second_name }
-
-journal.window.entities.examples.names = p. ej. { $names }
-
 journal.window.entities.faces.chosen.alt = foto de perfil de { $entity_name }
 
 journal.window.entities.faces.confirmed.lede = elegiste esta foto de perfil para { $entity_name }.
@@ -3277,8 +3273,6 @@ journal.window.entities.visible.text.nothing.here = aquí no hay nada.
 journal.window.entities.visible.text.pairs.that.might.be.the.same = pares que podrían ser la misma persona o cosa. la fusión no se puede deshacer.
 
 journal.window.entities.visible.text.people.places.and.things.you.re = personas, lugares y cosas que cuidas
-
-journal.window.entities.visible.text.review = revisar
 
 journal.window.entities.visible.text.review.the.group = revisar el grupo
 

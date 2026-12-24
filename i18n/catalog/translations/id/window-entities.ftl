@@ -1087,10 +1087,6 @@ journal.window.entities.entity.delete.copy.voice.unknown.what.your.journal.keeps
 
 journal.window.entities.entity.delete.copy.voice.what.your.journal.keeps.about.its = yang disimpan jurnal Anda tentang suaranya
 
-journal.window.entities.examples.first.and.second = mis. { $first_name } dan { $second_name }
-
-journal.window.entities.examples.names = mis. { $names }
-
 journal.window.entities.faces.chosen.alt = foto profil { $entity_name }
 
 journal.window.entities.faces.confirmed.lede = Anda memilih foto profil ini untuk { $entity_name }.
@@ -2080,8 +2076,6 @@ journal.window.entities.visible.text.only.in.facets.you.muted = hanya di faset y
 journal.window.entities.visible.text.pairs.that.might.be.the.same = pasangan yang mungkin orang atau hal yang sama. penggabungan tidak dapat diurungkan.
 
 journal.window.entities.visible.text.people.places.and.things.you.re = orang, tempat, dan hal yang Anda rawat
-
-journal.window.entities.visible.text.review = tinjau
 
 journal.window.entities.visible.text.review.the.group = tinjau kelompok
 

@@ -3349,8 +3349,6 @@ journal.window.search.heading = dein Journal durchsuchen
 
 journal.window.search.hit.names = Namen
 
-journal.window.search.intro = finde Wörter und Ausdrücke in deinem Journal, dann lies den passenden Eintrag.
-
 journal.window.search.link.agents = in Agenten öffnen
 
 journal.window.search.link.day = diesen Tag öffnen →

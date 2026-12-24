@@ -840,10 +840,6 @@ journal.window.entities.entity.delete.copy.voice.unknown.what.your.journal.keeps
 
 journal.window.entities.entity.delete.copy.voice.what.your.journal.keeps.about.its = ข้อมูลเสียงที่ journal ของคุณเก็บไว้
 
-journal.window.entities.examples.first.and.second = เช่น { $first_name } และ { $second_name }
-
-journal.window.entities.examples.names = เช่น { $names }
-
 journal.window.entities.faces.chosen.alt = รูปโปรไฟล์ของ { $entity_name }
 
 journal.window.entities.faces.confirmed.lede = คุณเลือกรูปโปรไฟล์นี้ให้ { $entity_name }
@@ -1769,8 +1765,6 @@ journal.window.entities.visible.text.only.in.facets.you.muted = อยู่เ�
 journal.window.entities.visible.text.pairs.that.might.be.the.same = คู่ที่อาจเป็นบุคคลหรือสิ่งเดียวกัน เมื่อรวมแล้วจะเลิกทำไม่ได้
 
 journal.window.entities.visible.text.people.places.and.things.you.re = ผู้คน สถานที่ และสิ่งที่คุณดูแล
-
-journal.window.entities.visible.text.review = ตรวจทาน
 
 journal.window.entities.visible.text.review.the.group = ตรวจทานกลุ่ม
 

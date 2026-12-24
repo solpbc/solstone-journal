@@ -3111,8 +3111,6 @@ journal.window.search.heading = ค้นหาใน journal ของคุณ
 
 journal.window.search.hit.names = ชื่อ
 
-journal.window.search.intro = ค้นหาคำและวลีใน journal ของคุณ แล้วอ่านรายการที่พบ
-
 journal.window.search.link.agents = เปิดในหน้าเอเจนต์
 
 journal.window.search.link.day = เปิดวันนั้น →
