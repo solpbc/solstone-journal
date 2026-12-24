@@ -2839,6 +2839,7 @@ module.exports = async function agentsContractCases(manifestDir) {
     },
   };
 
+  const waits = (el) => el?.getAttribute('aria-disabled') === 'true';
   const stuck = (p) => p.main.querySelectorAll('[aria-busy="true"], [aria-disabled="true"]').length;
   async function pressed(change, ending) {
     const { p, j } = await keepingPage(change.start);
@@ -3838,6 +3839,84 @@ module.exports = async function agentsContractCases(manifestDir) {
     await pass(p, 1);
   };
 
+  // Work of more than one request, with the reads in it held up. `over`: the
+  // lock has come and gone by the time they are answered.
+  const lockedAmid = async (p, j, url, over) => {
+    await cover(p);
+    if (over) await uncover(p);
+    p.holds.length = 0;
+    const held = p.calls.filter((call) => call.method === 'GET' && call.url === url && !call.settled);
+    assert.ok(held.length > 0, 'a read is out');
+    held.forEach((call) => call.answer(j.answers(call.url, {}, call)));
+    await pass(p, 1000);
+    if (!over) await uncover(p);
+    await pass(p, 5000);
+  };
+  const yes = async (p) => { await settle(); if (p.q('.convey-question')) answerQuestion(p); await pass(p, 1000); };
+
+  await test('a code still being prepared at a lock is never asked for, and the button asks for one afterwards', async () => {
+    const PAIRING = '/app/agents/api/pairing';
+    // With one open already, only the button asks for another.
+    const code = { expires_at: '2026-11-14T12:10:00Z', generation: 4, locked: false, door: 'local' };
+    for (const [how, start, press] of [['an agent picked', {}, '[data-agent="codex"]'], ['a new code', { code }, '[data-action="new-code"]']]) {
+      for (const over of [false, true]) {
+        const said = `${how}, ${over ? 'over' : 'locked'}`;
+        const { p, j } = start.code ? await connecting('ok', start) : await keepingPage();
+        if (!start.code) p.press(p.q('[data-action="connect"]'));
+        await settle();
+        p.holds.push((call) => call.method === 'GET' && call.url === PAIRING);
+        p.press(p.q(press));
+        await settle();
+        await lockedAmid(p, j, PAIRING, over);
+        assert.ok(j.changes.length === 0, `${said}: nothing goes (${j.changes.length} sent)`);
+        assert.ok(told(p).join() === unsettled(p, 'not_sent') && !minting(p), `${said}: and the page says so (${told(p)})`);
+        p.press(p.q('[data-action="new-code"]'));
+        await yes(p);
+        assert.ok(j.changes.length === 1 && codeShown(p) === `CODE000${j.generation}`, `${said}: the next press makes one (${codeShown(p)})`);
+      }
+    }
+  });
+
+  await test('an address saved before a lock is not registered by itself after it', async () => {
+    const STATE = '/app/agents/api/state';
+    for (const over of [false, true]) {
+      const said = over ? 'over' : 'locked';
+      const { p, j } = await keepingPage({ byo: { hostname: null, enabled: false } });
+      await LANE('byo')(p);
+      if (p.q('[data-action="byo-setup"]')) { act('byo-setup')(p); await settle(); }
+      p.byId('byo-hostname').value = 'jurnal.example.test';
+      p.holds.push((call) => call.method === 'GET' && call.url === STATE);
+      act('byo-save')(p);
+      await settle();
+      assert.ok(j.changes.length === 1 && j.byo.hostname === 'jurnal.example.test', `${said}: the address is saved`);
+      await lockedAmid(p, j, STATE, over);
+      assert.ok(j.changes.length === 1 && told(p).join() === unsettled(p, 'not_sent'), `${said}: nothing follows, and the page says so (${j.changes.length} sent, ${told(p)})`);
+      const register = p.q('[data-action="byo-register"]');
+      assert.ok(Boolean(register) && !waits(register), `${said}: the address is there, to be registered`);
+      p.press(register);
+      await yes(p);
+      assert.ok(j.changes.length === 2 && Boolean(j.byo.account_uri), `${said}: which the next press does (${j.changes.length} sent)`);
+    }
+  });
+
+  await test('a registration looked at before it is replaced is left alone by a lock', async () => {
+    const STATE = '/app/agents/api/state';
+    const change = CHANGES['the certificate registration replaced'];
+    for (const over of [false, true]) {
+      const said = over ? 'over' : 'locked';
+      const { p, j } = await keepingPage(change.start);
+      await change.before(p);
+      p.holds.push((call) => call.method === 'GET' && call.url === STATE);
+      change.act(p);
+      await settle();
+      await lockedAmid(p, j, STATE, over);
+      assert.ok(j.changes.length === 0 && told(p).join() === unsettled(p, 'not_sent'), `${said}: nothing goes, and the page says so (${j.changes.length} sent, ${told(p)})`);
+      change.act(p);
+      await yes(p);
+      assert.ok(j.changes.length === 1 && change.done(p), `${said}: the next press replaces it (${j.changes.length} sent)`);
+    }
+  });
+
   // The rest of a page the owner is still working on is theirs.
   const HOWS = {
     'a late reply': { ending: 'held', wait: 65000, then: async (p, j) => j.changes[0].answer(j.make(j.changes[0])) },
@@ -4341,7 +4420,6 @@ module.exports = async function agentsContractCases(manifestDir) {
   });
 
 
-  const waits = (el) => el?.getAttribute('aria-disabled') === 'true';
   const deleter = (p, memory) => p.q(`[data-memory-delete="${place(memory)}"]`);
 
   await test('a memory on its way out holds its own control, and not the dialog of the next one', async () => {

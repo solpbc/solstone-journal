@@ -3681,6 +3681,62 @@ module.exports = async function networkContractCases(manifestDir, copy) {
     }
   });
 
+  await test('a link to pair a device opens nothing once the page has been locked', async () => {
+    for (const over of [false, true]) {
+      const said = over ? 'over' : 'locked';
+      const j = keeping();
+      const p = makePage(env, '/app/network/?pair=phone', { answers: j.answers });
+      p.holds.push((call) => call.url === '/app/network/api/state');
+      p.loadScript();
+      p.place();
+      await p.mount();
+      await settle();
+      await lock(p);
+      if (over) await unlock(p);
+      p.holds.length = 0;
+      p.calls.filter((call) => call.url === '/app/network/api/state' && !call.settled).forEach((call) => call.answer(j.answers(call.url, {}, call)));
+      await pass(p, 1000);
+      if (!over) await unlock(p);
+      await pass(p, 5000);
+      assert.ok(p.writes().length === 0 && p.byId('link-pairing-dialog').hidden, `${said}: no code is asked for (${p.writes().length} sent)`);
+      p.press(p.q('[data-pairing-action="open"]'));
+      await settle();
+      assert.ok(p.byId('link-pairing-link-value').textContent === material().pair_link, `${said}: the button makes one`);
+    }
+  });
+
+  await test('what was to follow a request that was out at a lock never goes', async () => {
+    const icon = (name) => ({ name, rot: 0, svg: '<path d="M0 0"/>', color: { name: 'red', hex: '#aa0000' } });
+    const mark = { icon1: icon('kite'), icon2: icon('anchor'), words: ['one', 'two'] };
+    const marked = (call, commit) => { const body = commit(); call.answer(body.window ? { ...body, mark } : body); };
+    const closed = (call) => call.answer({ reason_code: 'local_network_closed', error: 'closed' }, 409);
+    const FOLLOWS = {
+      'the network opened, then a code': [{ open: false, ending: closed }, ({ open }) => open(), '[data-pairing-action="local-network-open"]'],
+      'a link closed, then another': [{ keyed: true, ending: marked }, async ({ p, open }) => { await open(); p.press(p.q('[data-pairing-action="updated"]')); await settle(); }, '[data-pairing-action="older"]'],
+    };
+    for (const [name, [start, before, press]] of Object.entries(FOLLOWS)) {
+      for (const over of [false, true]) {
+        const said = `${name}, ${over ? 'over' : 'locked'}`;
+        const at = await openCode(start);
+        const { p, j } = at;
+        await before(at);
+        let make;
+        j.ending = (call, commit) => { make = () => call.answer(commit()); };
+        p.press(p.q(press));
+        await settle();
+        const sent = j.changes.length;
+        j.ending = 'ok';
+        await lock(p);
+        if (over) await unlock(p);
+        make();
+        await pass(p, 1000);
+        if (!over) await unlock(p);
+        await pass(p, 5000);
+        assert.ok(j.changes.length === sent, `${said}: ${j.changes.length - sent} more sent (${j.changes.slice(sent).map((call) => `${call.url} ${call.body}`)})`);
+      }
+    }
+  });
+
   await test('a control stays busy while the press that took it over is out', async () => {
     const refusing = (reason) => (call) => { if (call.url.endsWith('/pair-start')) call.answer({ reason_code: reason, error: 'journal says no' }, 503); };
     const busy = (el) => el.getAttribute('aria-disabled') === 'true';
