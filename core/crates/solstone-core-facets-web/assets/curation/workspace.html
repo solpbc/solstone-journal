@@ -1,23 +1,8 @@
 <style>
 .curation-shell {
-  max-width: 980px;
-  margin: 16px auto;
-  padding: 1.5em;
   display: flex;
   flex-direction: column;
   gap: 1em;
-  background: var(--panel);
-  border: 1px solid var(--hairline);
-  border-radius: var(--radius);
-}
-
-.curation-header {
-  margin: 0;
-  color: var(--ink);
-  font-family: var(--font-display);
-  font-weight: var(--weight-display);
-  font-size: 1.6em;
-  line-height: 1.2;
 }
 
 .curation-empty {
@@ -296,10 +281,6 @@
 }
 
 @media (max-width: 640px) {
-  .curation-shell {
-    padding: 0.75em;
-  }
-
   .curation-group-items {
     padding: 0 10px 12px;
     gap: 12px;
@@ -360,10 +341,10 @@
 .sg-receipt{display:flex;align-items:center;gap:.8em;flex-wrap:wrap;border:1px solid var(--hairline);border-radius:8px;background:var(--cream-bright);padding:.6em 1em}.sg-receipt p{margin:0;flex:1;min-width:12em;line-height:1.45}.sg-receipt .curation-item-error{flex-basis:100%}.sg-updating{color:var(--ink-faint)}
 .sg-stale{border-left:3px solid var(--warn)}.sg-stale-lead{margin:.8em 0 0;line-height:1.5}.sg-chip{font-size:.75em;font-weight:600;border-radius:999px;padding:1px 8px;background:var(--warn-wash);color:var(--ink);margin-left:.4em;vertical-align:.12em}
 .sg-earlier{border-top:1px solid var(--hairline);padding-top:.4em}.sg-earlier>summary{cursor:pointer;color:var(--ink-soft);font-weight:600;min-height:44px;display:flex;align-items:center}.sg-earlier ul{list-style:none;margin:0;padding:0}.sg-earlier li{display:flex;gap:.8em;align-items:baseline;flex-wrap:wrap;padding:.55em 0;border-top:1px solid var(--hairline);line-height:1.4}.sg-earlier li:first-child{border-top:0}.sg-earlier .what{flex:1;min-width:14em}.sg-earlier .meta{color:var(--ink-faint);font-size:.88em}.sg-earlier a{color:var(--orange-text-aa);text-underline-offset:2px;display:inline-flex;align-items:center;min-height:44px}
-@media (max-width:640px){.curation-shell{margin:8px;padding:14px 12px}.curation-group>summary{padding:14px 12px}.curation-group-items{padding:0 0 8px;gap:0}.curation-group-items .curation-item{border:0;border-top:1px solid var(--hairline);border-radius:0;padding:14px 12px}.curation-group-lead{padding:0 12px 14px}.curation-speaker-pair-samples ul{padding-left:0;list-style:none}.curation-listen-btn{width:auto}.sg-grid{grid-template-columns:1fr;gap:.15em}.sg-grid dd{margin-bottom:.6em}.sg-lines{grid-template-columns:auto minmax(0,1fr)}.sg-lines .who,.sg-lines .said{grid-column:2}.sg-open{margin-left:0;justify-content:center}}
+@media (max-width:640px){.curation-group>summary{padding:14px 12px}.curation-group-items{padding:0 0 8px;gap:0}.curation-group-items .curation-item{border:0;border-top:1px solid var(--hairline);border-radius:0;padding:14px 12px}.curation-group-lead{padding:0 12px 14px}.curation-speaker-pair-samples ul{padding-left:0;list-style:none}.curation-listen-btn{width:auto}.sg-grid{grid-template-columns:1fr;gap:.15em}.sg-grid dd{margin-bottom:.6em}.sg-lines{grid-template-columns:auto minmax(0,1fr)}.sg-lines .who,.sg-lines .said{grid-column:2}.sg-open{margin-left:0;justify-content:center}}
 </style>
 
-<section class="curation-shell" data-curation-root>
+<section class="page-frame curation-shell" data-curation-root>
 </section>
 
 <script src="/app/curation/static/curation_evidence.js"></script>
@@ -935,7 +916,7 @@ window.CUR_COPY = CUR_COPY;
     const empty = !agentGroup && !facetRows.length && !ambiguityGroups.length && !speakerItems.length && !speakerCandidatePairItems.length && !setAsideItems.length && !receipts.length;
     window.Drawer.preserveOpen(root, () => {
       root.innerHTML = `
-        <h1 class="curation-header">${escapeHtml(CUR_COPY.CUR_HEADING)}</h1>
+        <h1 class="page-title">${escapeHtml(CUR_COPY.CUR_HEADING)}</h1>
         ${empty ? `<p class="curation-empty">${escapeHtml(CUR_COPY.CUR_EMPTY_STATE)}</p>` : ''}
         <p data-review-total></p>
         <div class="curation-outcomes" data-curation-outcomes></div>
