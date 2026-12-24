@@ -60,6 +60,11 @@ pub const ALL_MAIL_NAME: &str = "[Gmail]/All Mail";
 
 const LIST_PAGE: u32 = 100;
 const EXPIRY_SKEW_MS: i64 = 60_000;
+/// Reply limit for one message. Raw mail arrives as base64, so this is 54 MiB of it.
+const MESSAGE_MAX_BYTES: usize = 72 * 1024 * 1024;
+const RAW_MESSAGE_TIMEOUT: Duration = Duration::from_secs(120);
+/// Raw mail kept between reads of the same message's parts.
+const RAW_CACHE_MAX_BYTES: usize = 64 * 1024 * 1024;
 
 /// Desktop OAuth client. The id is a build input. The secret is sent only when present.
 #[derive(Clone)]
@@ -761,6 +766,16 @@ fn gmail_get(path_and_query: &str, access_token: &str) -> HttpRequest {
         .with_header("Accept", "application/json")
 }
 
+/// A read of one message, with the same limits before and after a token renewal.
+fn message_get(path_and_query: &str, access_token: &str) -> HttpRequest {
+    let request = gmail_get(path_and_query, access_token).with_max_body_bytes(MESSAGE_MAX_BYTES);
+    if path_and_query.ends_with("?format=raw") {
+        request.with_timeout(RAW_MESSAGE_TIMEOUT)
+    } else {
+        request
+    }
+}
+
 /// Verify mailbox access before installing a candidate. Do not populate
 /// the previous account's UID map or fetch any message content.
 pub fn verify_mailbox(
@@ -817,6 +832,7 @@ fn send_with_backoff(
     mut wait: impl FnMut(Duration),
 ) -> Result<HttpResponse> {
     let verb = classify_request(request.method.as_str(), &request.url)?;
+    let one_message = reads_bodies(verb);
     let mut delays = [1_u64, 2].into_iter();
     loop {
         let result = http.send(&request);
@@ -826,10 +842,8 @@ fn send_with_backoff(
                 matches!(resp.status, 408 | 429 | 500..=599)
                     || (resp.status == 403 && is_gmail_rate_limit_403(&resp.body))
             }
-            Err(err) => matches!(
-                err,
-                SsrfFetchError::Connect | SsrfFetchError::Resolve | SsrfFetchError::Deadline
-            ),
+            Err(SsrfFetchError::Deadline) => !one_message,
+            Err(err) => matches!(err, SsrfFetchError::Connect | SsrfFetchError::Resolve),
         };
         if retry && let Some(delay) = delays.next() {
             let requested = result
@@ -843,7 +857,13 @@ fn send_with_backoff(
                 continue;
             }
         }
-        return result.map_err(|e| EmailError::Unreachable(e.to_string()));
+        return result.map_err(|e| match e {
+            SsrfFetchError::BodyCap if one_message => EmailError::MessageTooLarge,
+            SsrfFetchError::Deadline | SsrfFetchError::MalformedResponse if one_message => {
+                EmailError::MessageIncomplete
+            }
+            e => EmailError::Unreachable(e.to_string()),
+        });
     }
 }
 
@@ -1034,8 +1054,39 @@ struct ListedId {
     uid: u32,
 }
 
-struct CachedMessage {
-    raw: Vec<u8>,
+/// Raw messages already read, emptied when the next one would not fit.
+#[derive(Default)]
+struct RawCache {
+    messages: HashMap<String, Arc<Vec<u8>>>,
+    bytes: usize,
+}
+
+impl RawCache {
+    fn keep(&mut self, hex_id: &str, raw: Vec<u8>, max_bytes: usize) -> Arc<Vec<u8>> {
+        if self.bytes.saturating_add(raw.len()) > max_bytes {
+            *self = Self::default();
+        }
+        self.bytes += raw.len();
+        let raw = Arc::new(raw);
+        self.messages.insert(hex_id.to_owned(), raw.clone());
+        raw
+    }
+}
+
+/// Why this run can't read a message that is still in the mailbox.
+#[derive(Clone, Copy)]
+enum LeftOut {
+    TooLarge,
+    Incomplete,
+}
+
+impl From<LeftOut> for EmailError {
+    fn from(why: LeftOut) -> Self {
+        match why {
+            LeftOut::TooLarge => Self::MessageTooLarge,
+            LeftOut::Incomplete => Self::MessageIncomplete,
+        }
+    }
 }
 
 /// Labels, dates, size and MIME structure of one message: no body data.
@@ -1059,6 +1110,12 @@ fn label_ids_of(body: &Value) -> Vec<String> {
         .unwrap_or_default()
 }
 
+fn left_the_mailbox(labels: &[String]) -> bool {
+    labels
+        .iter()
+        .any(|label| matches!(label.as_str(), "TRASH" | "SPAM" | "DRAFT"))
+}
+
 /// Gmail API mailbox reader. `H` is the HTTP client. `S` is the token store.
 pub struct GmailApiSource<H: OAuthHttpClient, S: GmailTokenStore> {
     http: H,
@@ -1073,7 +1130,8 @@ pub struct GmailApiSource<H: OAuthHttpClient, S: GmailTokenStore> {
     map: UidMap,
     listed: Vec<ListedId>,
     listing_complete: bool,
-    cache: HashMap<String, CachedMessage>,
+    cache: RawCache,
+    left_out: HashMap<String, LeftOut>,
 }
 
 impl<H: OAuthHttpClient, S: GmailTokenStore> std::fmt::Debug for GmailApiSource<H, S> {
@@ -1111,7 +1169,8 @@ impl<H: OAuthHttpClient, S: GmailTokenStore> GmailApiSource<H, S> {
             map: UidMap::load(root),
             listed: Vec::new(),
             listing_complete: false,
-            cache: HashMap::new(),
+            cache: RawCache::default(),
+            left_out: HashMap::new(),
         })
     }
 
@@ -1164,14 +1223,18 @@ impl<H: OAuthHttpClient, S: GmailTokenStore> GmailApiSource<H, S> {
         Ok(())
     }
 
-    fn api_get(&mut self, path_and_query: &str) -> Result<HttpResponse> {
+    fn api_get(
+        &mut self,
+        path_and_query: &str,
+        build: fn(&str, &str) -> HttpRequest,
+    ) -> Result<HttpResponse> {
         self.ensure_token()?;
-        let request = gmail_get(path_and_query, &self.access_token);
+        let request = build(path_and_query, &self.access_token);
         let response = send_retryable(&self.http, &mut self.audit, request)?;
         if response.status == 401 {
             self.expires_at_ms = Some(0);
             self.ensure_token()?;
-            let request = gmail_get(path_and_query, &self.access_token);
+            let request = build(path_and_query, &self.access_token);
             return send_retryable(&self.http, &mut self.audit, request);
         }
         Ok(response)
@@ -1191,7 +1254,7 @@ impl<H: OAuthHttpClient, S: GmailTokenStore> GmailApiSource<H, S> {
                 path.push_str("&pageToken=");
                 path.push_str(&solstone_core_oauth::percent_encode(token));
             }
-            let response = self.api_get(&path)?;
+            let response = self.api_get(&path, gmail_get)?;
             if response.status != 200 {
                 return Err(classify_gmail_http_error(
                     response.status,
@@ -1233,7 +1296,8 @@ impl<H: OAuthHttpClient, S: GmailTokenStore> GmailApiSource<H, S> {
     fn refresh_all_mail(&mut self) -> Result<MailboxInfo> {
         let ids = self.list_ids("-in:trash -in:spam")?;
         self.listed.clear();
-        self.cache.clear();
+        self.cache = RawCache::default();
+        self.left_out.clear();
         for (hex_id, _thread_hex) in ids {
             let uid = self.map.assign(&hex_id)?;
             self.listed.push(ListedId { hex_id, uid });
@@ -1255,7 +1319,7 @@ impl<H: OAuthHttpClient, S: GmailTokenStore> GmailApiSource<H, S> {
             "/gmail/v1/users/me/messages/{}?{query}",
             solstone_core_oauth::percent_encode(hex_id)
         );
-        let response = self.api_get(&path)?;
+        let response = self.api_get(&path, message_get)?;
         if response.status == 404 {
             return Ok(None);
         }
@@ -1273,25 +1337,45 @@ impl<H: OAuthHttpClient, S: GmailTokenStore> GmailApiSource<H, S> {
     }
 
     /// The whole message, bodies included. Sync reads this for chosen messages only.
-    fn fetch_message(&mut self, hex_id: &str) -> Result<Option<CachedMessage>> {
-        if let Some(hit) = self.cache.get(hex_id) {
-            return Ok(Some(hit.clone()));
+    fn fetch_message(&mut self, hex_id: &str) -> Result<Option<Arc<Vec<u8>>>> {
+        if let Some(raw) = self.cache.messages.get(hex_id) {
+            return Ok(Some(raw.clone()));
         }
-        let Some(body) = self.get_message(hex_id, "format=raw")? else {
-            return Ok(None);
+        if let Some(why) = self.left_out.get(hex_id) {
+            return Err((*why).into());
+        }
+        let body = match self.get_message(hex_id, "format=raw") {
+            Ok(Some(body)) => body,
+            Ok(None) => return Ok(None),
+            Err(EmailError::MessageTooLarge) => {
+                return Err(self.leave_out(hex_id, LeftOut::TooLarge));
+            }
+            // A small read of the same message tells trouble with it from a lost link.
+            Err(EmailError::MessageIncomplete) => {
+                return match self.fetch_labels(hex_id)? {
+                    Some(labels) if !left_the_mailbox(&labels) => {
+                        Err(self.leave_out(hex_id, LeftOut::Incomplete))
+                    }
+                    _ => Ok(None),
+                };
+            }
+            Err(err) => return Err(err),
         };
-        if label_ids_of(&body)
-            .iter()
-            .any(|label| matches!(label.as_str(), "TRASH" | "SPAM" | "DRAFT"))
-        {
+        if left_the_mailbox(&label_ids_of(&body)) {
             return Ok(None);
         }
         let raw_b64 = body.get("raw").and_then(Value::as_str).unwrap_or("");
         let raw = base64url_decode(raw_b64)
             .ok_or_else(|| EmailError::Protocol("gmail message raw was not base64".into()))?;
-        let cached = CachedMessage { raw };
-        self.cache.insert(hex_id.to_owned(), cached.clone());
-        Ok(Some(cached))
+        Ok(Some(self.cache.keep(hex_id, raw, RAW_CACHE_MAX_BYTES)))
+    }
+
+    /// Remember a message this run can't read, so nothing else in it asks again.
+    fn leave_out(&mut self, hex_id: &str, why: LeftOut) -> EmailError {
+        let err = EmailError::from(why);
+        log::warn!("email sync: {err}; leaving it for a later check");
+        self.left_out.insert(hex_id.to_owned(), why);
+        err
     }
 
     /// Header fields and MIME structure, without any part's body data.
@@ -1336,14 +1420,6 @@ impl<H: OAuthHttpClient, S: GmailTokenStore> GmailApiSource<H, S> {
             return Ok(None);
         };
         Ok(Some(header_from_structure(mailbox, uid, hex_id, &message)))
-    }
-}
-
-impl Clone for CachedMessage {
-    fn clone(&self) -> Self {
-        Self {
-            raw: self.raw.clone(),
-        }
     }
 }
 
@@ -1599,37 +1675,47 @@ impl<H: OAuthHttpClient + 'static, S: GmailTokenStore + 'static> ImapSource
                 out.push(None);
                 continue;
             };
-            let Some(message) = self.fetch_message(&hex_id)? else {
-                out.push(None);
-                continue;
+            if store::is_cancel_requested(&self.root) {
+                return Err(EmailError::Cancelled);
+            }
+            let raw = match self.fetch_message(&hex_id) {
+                Ok(Some(raw)) => raw,
+                Ok(None) | Err(EmailError::MessageTooLarge | EmailError::MessageIncomplete) => {
+                    out.push(None);
+                    continue;
+                }
+                Err(err) => return Err(err),
             };
             let text = MessageParser::default()
-                .parse(&message.raw)
+                .parse(raw.as_slice())
                 .and_then(|parsed| headers::leaf_text(&parsed, &part.path));
             out.push(text);
         }
         Ok(out)
     }
 
+    fn left_out(&self, header: &Header) -> bool {
+        header
+            .gm_msgid
+            .as_deref()
+            .and_then(msgid_hex)
+            .is_some_and(|hex_id| self.left_out.contains_key(&hex_id))
+    }
+
     fn fetch_attachment(
         &mut self,
         header: &Header,
         part: &Part,
-        max_encoded: usize,
+        _max_encoded: usize,
         max_decoded: usize,
     ) -> Result<Option<Vec<u8>>> {
         let Some(hex_id) = header.gm_msgid.as_deref().and_then(msgid_hex) else {
             return Ok(None);
         };
-        let Some(message) = self.fetch_message(&hex_id)? else {
+        let Some(raw) = self.fetch_message(&hex_id)? else {
             return Ok(None);
         };
-        if message.raw.len() > max_encoded && max_encoded > 0 && message.raw.len() > max_decoded {
-            return Err(EmailError::InvalidInput(
-                "attachment is larger than the allowed size".into(),
-            ));
-        }
-        let Some(parsed) = MessageParser::default().parse(&message.raw) else {
+        let Some(parsed) = MessageParser::default().parse(raw.as_slice()) else {
             return Ok(None);
         };
         let Some(bytes) = part_bytes(&parsed, &part.path) else {
@@ -1790,8 +1876,25 @@ pub(crate) struct GmailFixture {
     pub place: &'static str,
 }
 
+/// Trouble the scripted server gives, by message id.
+#[cfg(test)]
+#[derive(Default)]
+struct ScriptedTrouble {
+    /// Raw replies of this many bytes.
+    raw_bytes: HashMap<String, usize>,
+    /// Raw replies that never arrive whole, and how they fail.
+    broken: HashMap<String, SsrfFetchError>,
+    /// Statuses to answer raw reads with first.
+    raw_statuses: Vec<u16>,
+    /// Only raw reads get through, and none of them finish.
+    offline: bool,
+}
+
 #[cfg(test)]
 pub(crate) struct ScriptedHttp {
+    trouble: Arc<Mutex<ScriptedTrouble>>,
+    /// Limits each raw read was sent with.
+    raw_limits: Arc<Mutex<Vec<(usize, Duration)>>>,
     fixtures: Vec<GmailFixture>,
     urls: Arc<Mutex<Vec<String>>>,
     token_bodies: Arc<Mutex<Vec<String>>>,
@@ -1804,7 +1907,22 @@ pub(crate) struct ScriptedHttp {
 
 #[cfg(test)]
 impl OAuthHttpClient for ScriptedHttp {
+    /// Holds every reply to the size limit the request asked for.
     fn send(
+        &self,
+        request: &HttpRequest,
+    ) -> std::result::Result<HttpResponse, solstone_core_oauth::ssrf::SsrfFetchError> {
+        let reply = self.answer(request)?;
+        if reply.body.len() > request.max_body_bytes {
+            return Err(SsrfFetchError::BodyCap);
+        }
+        Ok(reply)
+    }
+}
+
+#[cfg(test)]
+impl ScriptedHttp {
+    fn answer(
         &self,
         request: &HttpRequest,
     ) -> std::result::Result<HttpResponse, solstone_core_oauth::ssrf::SsrfFetchError> {
@@ -1869,6 +1987,36 @@ impl OAuthHttpClient for ScriptedHttp {
                     headers: Vec::new(),
                     body: br#"{"error":"body read before the choice"}"#.to_vec(),
                 });
+            }
+            let mut trouble = self.trouble.lock().unwrap_or_else(|e| e.into_inner());
+            if trouble.offline {
+                return Err(if reads_bodies(verb) {
+                    SsrfFetchError::Deadline
+                } else {
+                    SsrfFetchError::Connect
+                });
+            }
+            if reads_bodies(verb) {
+                self.raw_limits
+                    .lock()
+                    .unwrap_or_else(|e| e.into_inner())
+                    .push((request.max_body_bytes, request.timeout));
+                if !trouble.raw_statuses.is_empty() {
+                    return Ok(HttpResponse {
+                        status: trouble.raw_statuses.remove(0),
+                        ..json_response(json!({}))
+                    });
+                }
+                if let Some(err) = trouble.broken.get(hex_id) {
+                    return Err(*err);
+                }
+                if trouble
+                    .raw_bytes
+                    .get(hex_id)
+                    .is_some_and(|bytes| *bytes > request.max_body_bytes)
+                {
+                    return Err(SsrfFetchError::BodyCap);
+                }
             }
             return Ok(match verb {
                 "GET messages.structure" => structure_response(&self.fixtures, hex_id),
@@ -2030,6 +2178,8 @@ pub(crate) fn open_fixture(
     fixtures: Vec<GmailFixture>,
 ) -> Result<GmailApiSource<ScriptedHttp, MemoryGmailTokenStore>> {
     let http = ScriptedHttp {
+        trouble: Arc::default(),
+        raw_limits: Arc::default(),
         fixtures,
         urls: Arc::new(Mutex::new(Vec::new())),
         token_bodies: Arc::new(Mutex::new(Vec::new())),
@@ -2252,6 +2402,8 @@ mod tests {
         assert!(matches!(store.load(), Err(EmailError::GmailSignInNeeded)));
         let err = GmailApiSource::new(
             ScriptedHttp {
+                trouble: Arc::default(),
+                raw_limits: Arc::default(),
                 fixtures: Vec::new(),
                 urls: Arc::default(),
                 token_bodies: Arc::default(),
@@ -2273,6 +2425,8 @@ mod tests {
         let empty = tempfile::tempdir().unwrap();
         let err = GmailApiSource::new(
             ScriptedHttp {
+                trouble: Arc::default(),
+                raw_limits: Arc::default(),
                 fixtures: Vec::new(),
                 urls: Arc::default(),
                 token_bodies: Arc::default(),
@@ -2399,6 +2553,8 @@ mod tests {
         assert!(matches!(reader.list_mailboxes(), Err(EmailError::Busy)));
         assert!(reader.http.urls.lock().unwrap().is_empty());
     }
+
+    mod sizes;
 
     struct GoogleSteps(Mutex<std::collections::VecDeque<(&'static str, u16, Value)>>);
 
@@ -2754,7 +2910,10 @@ mod tests {
         let mut found = false;
         for (hex, _) in ids.iter().take(20) {
             let got = source
-                .api_get(&format!("/gmail/v1/users/me/messages/{hex}?format=raw"))
+                .api_get(
+                    &format!("/gmail/v1/users/me/messages/{hex}?format=raw"),
+                    message_get,
+                )
                 .expect("message get");
             if got.status != 200 {
                 continue;

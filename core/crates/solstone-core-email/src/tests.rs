@@ -3082,6 +3082,7 @@ fn attachment_choice_enriches_existing_exchanges_and_retries_one_occurrence() {
             &[],
             None,
             &mut seen,
+            &Default::default(),
         )
         .unwrap();
         assert!(
@@ -3165,6 +3166,7 @@ fn attachment_choice_enriches_existing_exchanges_and_retries_one_occurrence() {
         &[],
         None,
         &mut attempted,
+        &Default::default(),
     )
     .unwrap();
     assert_eq!(
@@ -6146,6 +6148,7 @@ fn scope_e_fetch_outcomes_manual_retry_shared_host_tombstone_and_phase1_upgrade(
             &[],
             None,
             &mut seen,
+            &Default::default(),
         )
         .unwrap();
         assert!(

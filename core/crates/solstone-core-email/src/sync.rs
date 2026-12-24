@@ -91,6 +91,10 @@ pub struct SyncReport {
     pub landed_segments: usize,
     pub skipped_already_landed: usize,
     pub missing_in_mailbox: usize,
+    /// Exchanges left for a later sync because a message in them is too large or
+    /// didn't arrive whole.
+    #[serde(default)]
+    pub left_out_in_mailbox: usize,
     #[serde(default)]
     pub deleted_in_mailbox: usize,
     #[serde(default)]
@@ -1036,9 +1040,11 @@ fn run_header_scan_inner(
                 Err(err) => {
                     if let Some(reason) = err.attention_reason() {
                         let _ = record_attention(root, reason);
-                    } else if initial_scan {
+                    } else if initial_scan || matches!(err, EmailError::Cancelled) {
                         state.scan_paused = true;
-                        state.phase = "scan_paused".to_owned();
+                        if initial_scan {
+                            state.phase = "scan_paused".to_owned();
+                        }
                         state.scan_checked = cache.count()?;
                         let _ = store::write_state(root, &state);
                     }
@@ -1489,6 +1495,7 @@ fn run_sync_locked(
             landed_segments: 0,
             skipped_already_landed: 0,
             missing_in_mailbox: 0,
+            left_out_in_mailbox: 0,
             deleted_in_mailbox: 0,
             stripped_parents_in_mailbox: 0,
             wire: source.wire_audit(),
@@ -1551,9 +1558,11 @@ fn run_sync_locked(
     let mut total_landed = 0usize;
     let mut total_segments = 0usize;
     let mut missing_in_mailbox = 0usize;
+    let mut left_out_in_mailbox = 0usize;
     let mut remaining_budget = opts.max_messages;
-    let mut attempted_missing: HashSet<String> = HashSet::new();
+    let mut attempted_keys: HashSet<String> = HashSet::new();
     let mut attempted_requests: HashSet<String> = HashSet::new();
+    let mut deferred_files: HashSet<String> = HashSet::new();
     let mut owner_plain_samples: Vec<String> = Vec::new();
     let mut all_created_segments: Vec<CreatedEmailSegment> = Vec::new();
 
@@ -1574,7 +1583,7 @@ fn run_sync_locked(
             .filter(|d| {
                 current_choice.includes_decision(d)
                     && !landed_keys.contains(&d.key)
-                    && !attempted_missing.contains(&d.key)
+                    && !attempted_keys.contains(&d.key)
             })
             .cloned()
             .collect();
@@ -1605,6 +1614,7 @@ fn run_sync_locked(
                 &landed,
                 on_batch,
                 &mut attempted_requests,
+                &deferred_files,
             );
             if let Err(err) = enrich_res {
                 if err.attention_reason().is_none() {
@@ -1728,6 +1738,7 @@ fn run_sync_locked(
                 let had_requested_text = body_choice.plain.is_some() || body_choice.html.is_some();
                 fb.missing_from_server =
                     had_requested_text && fb.plain.is_none() && fb.html.is_none();
+                fb.left_out = fb.missing_from_server && source.left_out(h);
                 out.insert(h.key.clone(), fb);
             }
             out
@@ -1767,7 +1778,7 @@ fn run_sync_locked(
                             let _ = record_attention(root, reason);
                             return Err(err);
                         }
-                        if err.is_transient() {
+                        if err.is_transient() || matches!(err, EmailError::Cancelled) {
                             let mut state = store::read_state(root)?;
                             state.fetching_active = false;
                             state.phase = "steady".to_owned();
@@ -1808,17 +1819,25 @@ fn run_sync_locked(
         for d in batch {
             let Some(&owner_hdr) = by_key.get(d.key.as_str()) else {
                 missing_in_mailbox += 1;
-                attempted_missing.insert(d.key.clone());
+                attempted_keys.insert(d.key.clone());
                 continue;
             };
             let Some(owner_body) = bodies.get(&d.key) else {
                 missing_in_mailbox += 1;
-                attempted_missing.insert(d.key.clone());
+                attempted_keys.insert(d.key.clone());
                 continue;
             };
+            // A landed exchange is never read again, so a reply waits for the
+            // message it answers instead of landing without it.
+            let answered = d.parent.parent_key.as_deref().and_then(|pk| bodies.get(pk));
+            if owner_body.left_out || answered.is_some_and(|b| b.left_out) {
+                left_out_in_mailbox += 1;
+                attempted_keys.insert(d.key.clone());
+                continue;
+            }
             if owner_body.missing_from_server {
                 missing_in_mailbox += 1;
-                attempted_missing.insert(d.key.clone());
+                attempted_keys.insert(d.key.clone());
                 continue;
             }
 
@@ -2061,6 +2080,7 @@ fn run_sync_locked(
                 &newly_landed_slice,
                 &prefetched_html,
                 &mut batch_created_segments,
+                &mut deferred_files,
             ) {
                 if err.attention_reason().is_none()
                     && let Ok(mut state) = store::read_state(root)
@@ -2076,6 +2096,13 @@ fn run_sync_locked(
             landing::publish(root, &active_run_id, &batch_created_segments, on_batch)?;
             all_created_segments.extend(batch_created_segments);
         }
+    }
+
+    if left_out_in_mailbox > 0 {
+        log::warn!(
+            "email sync: left {left_out_in_mailbox} exchange(s) for a later check because a \
+             message in them is too large or didn't arrive whole"
+        );
     }
 
     // Re-read state AFTER `enrich()` so `file_history_done` / `file_history_total`
@@ -2097,6 +2124,7 @@ fn run_sync_locked(
         landed_segments: total_segments,
         skipped_already_landed,
         missing_in_mailbox,
+        left_out_in_mailbox,
         deleted_in_mailbox: reconcile_outcome.deleted_sent_messages,
         stripped_parents_in_mailbox: reconcile_outcome.stripped_parents,
         wire: source.wire_audit(),
@@ -2351,6 +2379,7 @@ struct FetchedBody {
     html: Option<String>,
     flowed: Option<bool>,
     missing_from_server: bool,
+    left_out: bool,
 }
 
 fn evidence_text(b: &FetchedBody) -> String {
@@ -2697,6 +2726,7 @@ fn skipped_report(state: &SourceState) -> SyncReport {
         landed_segments: 0,
         skipped_already_landed: 0,
         missing_in_mailbox: 0,
+        left_out_in_mailbox: 0,
         deleted_in_mailbox: 0,
         stripped_parents_in_mailbox: 0,
         wire: WireAudit::default(),
@@ -2896,6 +2926,7 @@ pub fn sync_live_email_with_hooks(
                     landed_segments: 0,
                     skipped_already_landed: 0,
                     missing_in_mailbox: 0,
+                    left_out_in_mailbox: 0,
                     deleted_in_mailbox: 0,
                     stripped_parents_in_mailbox: 0,
                     wire: scan.wire,

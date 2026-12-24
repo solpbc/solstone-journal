@@ -44,7 +44,10 @@ use crate::cache::HeaderCache;
 use crate::error::{EmailError, Result};
 use crate::folders::FolderRole;
 use crate::headers;
-use crate::imap::{ImapSource, MailboxInfo, RemoteMessageStatus, TrackedMessage, WireAudit};
+use crate::imap::{
+    DEFAULT_RECONNECT_BACKOFF, DEFAULT_RECONNECT_RETRIES, ImapSource, MailboxInfo,
+    RemoteMessageStatus, TrackedMessage, WireAudit,
+};
 use crate::model::{Header, Location, Part};
 use crate::sign_in::{MICROSOFT_SIGN_IN_REL, MICROSOFT_SIGN_IN_RENEWAL_REL};
 use crate::store::{self, ImapConnectionConfig};
@@ -68,6 +71,8 @@ pub const MICROSOFT_BODY_MAX_BYTES: usize = 16 * 1024 * 1024;
 const EXPIRY_SKEW_MS: i64 = 60_000;
 const REFRESH_LOCK_TIMEOUT: Duration = Duration::from_secs(45);
 const MAX_THROTTLE_RETRIES: usize = 3;
+/// Checks in a row that may go unanswered before a deletion pass stops asking.
+const MAX_UNANSWERED_CHECKS: usize = 3;
 const MAX_RETRY_AFTER_SECS: u64 = 30;
 const LIST_PAGE_SIZE: u32 = 999;
 
@@ -441,7 +446,7 @@ impl MicrosoftTokenStore for MemoryMicrosoftTokenStore {
     }
 }
 
-/// Injectable sleeper for bounded HTTP 429/503 retries (deterministic zero-sleep in tests).
+/// Injectable sleeper for bounded request retries (deterministic zero-sleep in tests).
 pub trait RetrySleeper: Send + Sync {
     fn sleep(&self, dur: Duration);
 }
@@ -1542,49 +1547,96 @@ impl<H: OAuthHttpClient, S: MicrosoftTokenStore> MicrosoftGraphSource<H, S> {
         immutable_id: bool,
         max_body_bytes: usize,
     ) -> std::result::Result<HttpResponse, MicrosoftWireError> {
-        let mut refreshed_on_401 = false;
-        let mut throttle_attempts = 0usize;
+        self.graph_request(url, during_scan, immutable_id, max_body_bytes, true)
+    }
+
+    /// Send one read. Slowdowns and link faults each have their own retries,
+    /// and nothing above this repeats a Graph request.
+    fn graph_request(
+        &mut self,
+        url: &str,
+        during_scan: bool,
+        immutable_id: bool,
+        max_body_bytes: usize,
+        retry: bool,
+    ) -> std::result::Result<HttpResponse, MicrosoftWireError> {
+        let (mut renew, mut renewed) = (false, false);
+        let (mut slowdowns, mut link_faults) = (0usize, 0usize);
         loop {
-            let token = self
-                .ensure_token(false)
-                .map_err(MicrosoftWireError::Email)?;
-            let mut req = HttpRequest::get(url)
-                .with_header("Authorization", format!("Bearer {token}"))
-                .with_max_body_bytes(max_body_bytes);
-            if immutable_id {
-                req = req.with_header("Prefer", r#"IdType="ImmutableId""#);
-            }
-            let resp = send_allowed_raw(&self.http, &mut self.audit, req, during_scan)?;
-
-            if resp.status == 401 {
-                if refreshed_on_401 {
-                    return Err(MicrosoftWireError::Email(
-                        EmailError::MicrosoftSignInStopped,
-                    ));
+            let token = self.ensure_token(renew).map_err(MicrosoftWireError::Email);
+            let sent = token.and_then(|token| {
+                // Only a renewal that worked makes the next 401 final.
+                renewed |= std::mem::take(&mut renew);
+                let mut req = HttpRequest::get(url)
+                    .with_header("Authorization", format!("Bearer {token}"))
+                    .with_max_body_bytes(max_body_bytes);
+                if immutable_id {
+                    req = req.with_header("Prefer", r#"IdType="ImmutableId""#);
                 }
-                refreshed_on_401 = true;
-                self.ensure_token(true).map_err(MicrosoftWireError::Email)?;
-                continue;
-            }
-
-            if resp.status == 429 || resp.status == 503 {
-                if throttle_attempts < MAX_THROTTLE_RETRIES {
-                    let wait_secs = parse_retry_after(&resp)
-                        .unwrap_or_else(|| 1u64 << throttle_attempts)
-                        .clamp(1, MAX_RETRY_AFTER_SECS);
-                    throttle_attempts += 1;
-                    self.sleeper.sleep(Duration::from_secs(wait_secs));
-                    continue;
-                }
-                return Err(MicrosoftWireError::Email(if resp.status == 429 {
-                    EmailError::RateLimited("Microsoft Graph throttled request".into())
-                } else {
-                    EmailError::Unreachable("Microsoft Graph temporarily unavailable (503)".into())
-                }));
-            }
-
-            return Ok(resp);
+                send_allowed_raw(&self.http, &mut self.audit, req, during_scan)
+            });
+            let slowdown = match &sent {
+                Ok(resp) => match resp.status {
+                    401 if renewed => {
+                        return Err(MicrosoftWireError::Email(
+                            EmailError::MicrosoftSignInStopped,
+                        ));
+                    }
+                    401 => {
+                        renew = true;
+                        continue;
+                    }
+                    429 | 503 => true,
+                    408 | 500..=599 => false,
+                    _ => return sent,
+                },
+                Err(MicrosoftWireError::Email(EmailError::RateLimited(_))) => true,
+                Err(
+                    MicrosoftWireError::Network(_)
+                    | MicrosoftWireError::Email(
+                        EmailError::Unreachable(_) | EmailError::SignInStoreUnavailable,
+                    ),
+                ) => false,
+                Err(_) => return sent,
+            };
+            let wait = if slowdown && slowdowns < MAX_THROTTLE_RETRIES {
+                slowdowns += 1;
+                let secs = sent
+                    .as_ref()
+                    .ok()
+                    .and_then(parse_retry_after)
+                    .unwrap_or(1 << (slowdowns - 1));
+                Some(Duration::from_secs(secs.clamp(1, MAX_RETRY_AFTER_SECS)))
+            } else if !slowdown && link_faults < DEFAULT_RECONNECT_RETRIES {
+                link_faults += 1;
+                Some(DEFAULT_RECONNECT_BACKOFF * u32::try_from(link_faults).unwrap_or(1))
+            } else {
+                None
+            };
+            let Some(wait) = wait.filter(|_| retry) else {
+                return match sent {
+                    Ok(resp) if resp.status == 429 => Err(MicrosoftWireError::Email(
+                        EmailError::RateLimited("Microsoft Graph throttled request".into()),
+                    )),
+                    Ok(resp) if resp.status == 503 => {
+                        Err(MicrosoftWireError::Email(EmailError::Unreachable(
+                            "Microsoft Graph temporarily unavailable (503)".into(),
+                        )))
+                    }
+                    sent => sent,
+                };
+            };
+            self.stop_if_cancelled()?;
+            self.sleeper.sleep(wait);
+            self.stop_if_cancelled()?;
         }
+    }
+
+    fn stop_if_cancelled(&self) -> std::result::Result<(), MicrosoftWireError> {
+        if store::is_cancel_requested(&self.root) {
+            return Err(MicrosoftWireError::Email(EmailError::Cancelled));
+        }
+        Ok(())
     }
 
     fn fetch_folder_id(&mut self, role: &str, required: bool) -> Result<Option<String>> {
@@ -2034,6 +2086,10 @@ impl<H: OAuthHttpClient, S: MicrosoftTokenStore> MicrosoftGraphSource<H, S> {
 }
 
 impl<H: OAuthHttpClient, S: MicrosoftTokenStore> ImapSource for MicrosoftGraphSource<H, S> {
+    fn retries_requests(&self) -> bool {
+        true
+    }
+
     fn list_mailboxes(&mut self) -> Result<Vec<MailboxInfo>> {
         self.refresh_active_listing()?;
         Ok(vec![self.current_mailbox_info()])
@@ -2250,6 +2306,10 @@ impl<H: OAuthHttpClient, S: MicrosoftTokenStore> ImapSource for MicrosoftGraphSo
         }
 
         let mut out = HashMap::with_capacity(tracked.len());
+        // The first check to run out of retries is the last to have any, and
+        // a few in a row without an answer end the asking.
+        let mut retry = true;
+        let mut unanswered = 0usize;
         for item in tracked {
             let Some(immutable_id) = item
                 .email_id
@@ -2271,11 +2331,22 @@ impl<H: OAuthHttpClient, S: MicrosoftTokenStore> ImapSource for MicrosoftGraphSo
             }
 
             // Missing from the active listing: verify exact state (recovery folder vs 404).
+            if unanswered >= MAX_UNANSWERED_CHECKS {
+                out.insert(item.key.clone(), RemoteMessageStatus::Unknown);
+                continue;
+            }
             let url = format!(
                 "{GRAPH_ORIGIN}/v1.0/me/messages/{}?$select=id,parentFolderId",
                 percent_encode(immutable_id),
             );
-            let status = match self.graph_get(&url, false, true, MICROSOFT_TOKEN_MAX_BYTES) {
+            let reply = self.graph_request(&url, false, true, MICROSOFT_TOKEN_MAX_BYTES, retry);
+            if matches!(&reply, Ok(resp) if !matches!(resp.status, 408 | 500..=599)) {
+                unanswered = 0;
+            } else {
+                unanswered += 1;
+                retry = false;
+            }
+            let status = match reply {
                 Ok(resp) if resp.status == 200 => {
                     match serde_json::from_slice::<Value>(&resp.body) {
                         Ok(val) => {
@@ -2295,11 +2366,24 @@ impl<H: OAuthHttpClient, S: MicrosoftTokenStore> ImapSource for MicrosoftGraphSo
                 Ok(resp) if resp.status == 404 => RemoteMessageStatus::PermanentlyDeleted,
                 Ok(resp) if resp.status == 403 => return Err(EmailError::MicrosoftSignInStopped),
                 Err(MicrosoftWireError::Email(
-                    err @ (EmailError::MicrosoftSignInStopped | EmailError::MicrosoftSignInNeeded),
+                    err @ (EmailError::MicrosoftSignInStopped
+                    | EmailError::MicrosoftSignInNeeded
+                    | EmailError::Cancelled),
                 )) => return Err(err),
                 Ok(_) | Err(_) => RemoteMessageStatus::Unknown,
             };
             out.insert(item.key.clone(), status);
+        }
+        // Mail that all vanishes at once is held for a day before any of it is
+        // removed. One message we couldn't place must not make that look partial.
+        let found = |s: &RemoteMessageStatus| {
+            matches!(
+                s,
+                RemoteMessageStatus::Live | RemoteMessageStatus::InProviderTrash
+            )
+        };
+        if out.values().any(|s| *s == RemoteMessageStatus::Unknown) && !out.values().any(found) {
+            out.clear();
         }
         Ok(out)
     }
@@ -2712,8 +2796,25 @@ mod tests {
         }
     }
 
+    #[derive(Clone, Copy)]
+    enum Fault {
+        Status(u16),
+        /// A 429 with this `Retry-After`.
+        SlowDown(&'static str),
+        Drop,
+    }
+
+    /// Answers the next `left` requests whose URL holds `path` and ends with `tail`.
+    struct ScriptedFault {
+        path: &'static str,
+        tail: &'static str,
+        left: usize,
+        fault: Fault,
+    }
+
     #[derive(Default)]
     struct MockGraphState {
+        faults: Vec<ScriptedFault>,
         account: String,
         folders: HashMap<String, String>,
         messages: Vec<MockGraphMessage>,
@@ -2784,6 +2885,22 @@ mod tests {
                 url: request.url.clone(),
                 max_body_bytes: request.max_body_bytes,
             });
+
+            if let Some(hit) = st.faults.iter_mut().find(|f| {
+                f.left > 0 && request.url.contains(f.path) && request.url.ends_with(f.tail)
+            }) {
+                hit.left -= 1;
+                let (status, headers) = match hit.fault {
+                    Fault::Drop => return Err(SsrfFetchError::Connect),
+                    Fault::Status(status) => (status, Vec::new()),
+                    Fault::SlowDown(after) => (429, vec![("retry-after".into(), after.into())]),
+                };
+                return Ok(HttpResponse {
+                    status,
+                    headers,
+                    body: b"{}".to_vec(),
+                });
+            }
 
             if request.url == TOKEN_URL {
                 if !st.next_token_responses.is_empty() {
@@ -3011,11 +3128,16 @@ mod tests {
     #[derive(Clone, Default)]
     struct RecordingSleeper {
         sleeps: Arc<Mutex<Vec<Duration>>>,
+        /// The owner cancels work on this journal during every wait.
+        cancels: Option<PathBuf>,
     }
 
     impl RetrySleeper for RecordingSleeper {
         fn sleep(&self, dur: Duration) {
             self.sleeps.lock().unwrap().push(dur);
+            if let Some(root) = &self.cancels {
+                store::request_cancel(root).unwrap();
+            }
         }
     }
 
@@ -3054,6 +3176,8 @@ mod tests {
         )
         .unwrap()
     }
+
+    mod retries;
 
     #[test]
     fn offer_gate_requires_both_client_id_and_offered_switch() {

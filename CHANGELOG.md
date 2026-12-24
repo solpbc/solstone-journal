@@ -68,6 +68,7 @@ Format adapted from [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 - if a message moved during a download, your journal could save only part of an attachment. a temporary error from your mail server could also cause your journal to skip a message.
 - if you removed a message from your mailbox, a file attached to it could stay in your journal. choosing retry for a picture attached to an email sometimes did nothing.
 - your journal could miss part of an Outlook reply. a message you'd already moved to Deleted Items could still end up in your journal.
+- when Outlook asked your journal to slow down, your journal could keep asking for minutes before giving up. now it stops sooner, and what's left still comes in at the next check.
 - if a facet merge stops partway through, the facet you were merging into now stays in your journal.
 - a photo you uploaded could disappear from your journal if you also had it in a folder you stopped syncing. your journal could also skip a photo after getting a damaged copy from a folder.
 - after an interruption, your journal could skip photos from a folder or use an old date to decide which photos to bring in from Apple Photos.

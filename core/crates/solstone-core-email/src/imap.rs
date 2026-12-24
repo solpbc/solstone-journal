@@ -620,6 +620,12 @@ pub trait ImapSource {
 
     fn fetch_texts(&mut self, reqs: &[(&Header, &Part)]) -> Result<Vec<Option<String>>>;
 
+    /// Whether [`Self::fetch_texts`] left this message out because it is too large
+    /// or didn't arrive whole. It is still in the mailbox, so a later sync asks again.
+    fn left_out(&self, _header: &Header) -> bool {
+        false
+    }
+
     /// Fetch one selected leaf from the message's mailbox (or alternate copies).
     /// `Ok(None)` means the message is gone or its durable identity no longer matches.
     fn fetch_attachment(
@@ -897,6 +903,16 @@ where
                 )
             });
         self.call_with_reconnect(pin, |src| src.fetch_texts(reqs))
+    }
+
+    fn retries_requests(&self) -> bool {
+        self.inner
+            .as_ref()
+            .is_some_and(|src| src.retries_requests())
+    }
+
+    fn left_out(&self, header: &Header) -> bool {
+        self.inner.as_ref().is_some_and(|src| src.left_out(header))
     }
 
     fn fetch_attachment(

@@ -337,6 +337,9 @@ impl Worker<'_> {
                     if err.is_transient() {
                         return Ok(true);
                     }
+                    if matches!(err, EmailError::Cancelled) {
+                        return Err(err);
+                    }
                     return Ok(false);
                 }
             }
@@ -417,10 +420,14 @@ impl Worker<'_> {
                     && (allowed || self.requested.contains(&id))
                     && prev.and_then(|v| v.get("inline_context")).is_none()
             });
+        let mut left_out = false;
         let fetched_html = if needs_context {
             match choose_body(&h.tree).html {
                 Some(part) => match self.source.fetch_texts(&[(&h, &part)]) {
-                    Ok(mut v) => v.pop().flatten(),
+                    Ok(mut v) => {
+                        left_out = self.source.left_out(&h);
+                        v.pop().flatten()
+                    }
                     Err(err) => {
                         if let Some(reason) = err.attention_reason() {
                             let _ = crate::sync::record_attention(self.root, reason);
@@ -428,6 +435,9 @@ impl Worker<'_> {
                         }
                         if err.is_transient() {
                             return Ok(true);
+                        }
+                        if matches!(err, EmailError::Cancelled) {
+                            return Err(err);
                         }
                         None
                     }
@@ -447,6 +457,11 @@ impl Worker<'_> {
         let mut had_transient = false;
         for mut c in final_list {
             let id = occurrence_id(self.account, &h, &c);
+            // Its message can't be read now. That settles only a file the owner asked for.
+            if left_out && !self.requested.contains(&id) {
+                had_transient = true;
+                continue;
+            }
             let previous = known_by_id
                 .get(id.as_str())
                 .copied()
@@ -541,7 +556,8 @@ type SegmentRecordGroups<'a> =
 
 /// Fetch and land selected attachments for freshly created segments right BEFORE
 /// `on_batch` publishes them, so normal exchanges arrive with `conversation_transcript.jsonl`
-/// and `att_<id>.<ext>` together and are thought once.
+/// and `att_<id>.<ext>` together and are thought once. Adds to `deferred` the exchanges
+/// whose files a reader with its own retries could not get.
 #[allow(clippy::too_many_arguments)]
 pub(crate) fn land_new_segments(
     root: &Path,
@@ -552,6 +568,7 @@ pub(crate) fn land_new_segments(
     batch_landed: &[LandedRecord],
     prefetched_html: &HashMap<String, String>,
     created_segments: &mut Vec<CreatedEmailSegment>,
+    deferred: &mut HashSet<String>,
 ) -> Result<()> {
     if choice.attachments == AttachmentScope::Names || batch_landed.is_empty() {
         return Ok(());
@@ -646,6 +663,8 @@ pub(crate) fn land_new_segments(
             }
             if !had_transient {
                 checked_keys.push((d.key.as_str(), d.parent.parent_key.as_deref()));
+            } else if worker.source.retries_requests() {
+                deferred.insert(d.key.clone());
             }
         }
         if phase1_dirty {
@@ -729,6 +748,7 @@ pub(crate) fn enrich(
     landed: &[LandedRecord],
     on_batch: Option<BatchPublishHook<'_>>,
     attempted_requests: &mut HashSet<String>,
+    deferred: &HashSet<String>,
 ) -> Result<()> {
     let storage_key = identity.storage_key();
     let db = open_db(root)?;
@@ -774,6 +794,11 @@ pub(crate) fn enrich(
             if checked.contains(&rec.key) {
                 done += 1;
                 history_done += usize::from(historical);
+                continue;
+            }
+            // Its retries ran out earlier in this sync, so the next one asks again,
+            // unless the owner has asked for a file since.
+            if deferred.contains(&rec.key) && requested.is_empty() {
                 continue;
             }
             groups

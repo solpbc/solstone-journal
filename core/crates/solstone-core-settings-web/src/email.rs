@@ -2122,7 +2122,10 @@ fn map_email_error(err: &EmailError) -> Response {
         EmailError::Busy | EmailError::SignInHeldByJournal => StatusCode::CONFLICT,
         EmailError::SignInStoreUnavailable => StatusCode::SERVICE_UNAVAILABLE,
         EmailError::RateLimited(_) => StatusCode::TOO_MANY_REQUESTS,
-        EmailError::Unreachable(_) | EmailError::Protocol(_) => StatusCode::SERVICE_UNAVAILABLE,
+        EmailError::Unreachable(_)
+        | EmailError::Protocol(_)
+        | EmailError::MessageTooLarge
+        | EmailError::MessageIncomplete => StatusCode::SERVICE_UNAVAILABLE,
         EmailError::Cancelled => StatusCode::OK,
         EmailError::ReadOnlyGuard(_) | EmailError::Sqlite(_) | EmailError::Storage(_) => {
             StatusCode::INTERNAL_SERVER_ERROR
@@ -4077,6 +4080,89 @@ mod tests {
                 store::read_account(root).unwrap().unwrap().account,
                 "two@example.test"
             );
+        }
+    }
+
+    #[tokio::test]
+    async fn a_check_while_outlook_is_busy_asks_for_the_list_four_times() {
+        use solstone_core_email::microsoft::{
+            MemoryMicrosoftTokenStore, MicrosoftGraphSource, RetrySleeper, StoredMicrosoftTokens,
+        };
+        use std::sync::atomic::AtomicUsize;
+
+        struct NoWait;
+        impl RetrySleeper for NoWait {
+            fn sleep(&self, _: Duration) {}
+        }
+        #[derive(Clone, Default)]
+        struct BusyOutlook {
+            lists: Arc<AtomicUsize>,
+            busy: Arc<AtomicBool>,
+        }
+        impl OAuthHttpClient for BusyOutlook {
+            fn send(&self, request: &HttpRequest) -> Result<HttpResponse, SsrfFetchError> {
+                let (status, body) = if request.url.contains("/mailFolders/") {
+                    (200, json!({"id": request.url}))
+                } else {
+                    assert!(request.url.contains("/me/messages?"), "{}", request.url);
+                    self.lists.fetch_add(1, Ordering::SeqCst);
+                    let busy = self.busy.load(Ordering::SeqCst);
+                    (if busy { 503 } else { 200 }, json!({"value": []}))
+                };
+                Ok(HttpResponse {
+                    status,
+                    headers: Vec::new(),
+                    body: body.to_string().into_bytes(),
+                })
+            }
+        }
+
+        let tmp = crate::test_support::established_root();
+        let root = tmp.path().to_path_buf();
+        let http = BusyOutlook::default();
+        let (reader_http, reader_root) = (http.clone(), root.clone());
+        let opened = Arc::new(AtomicUsize::new(0));
+        let opens = Arc::clone(&opened);
+        let opener: ImapOpener = Arc::new(move |_| {
+            opens.fetch_add(1, Ordering::SeqCst);
+            Ok(Box::new(MicrosoftGraphSource::with_dependencies(
+                reader_http.clone(),
+                MemoryMicrosoftTokenStore::new(Some(StoredMicrosoftTokens {
+                    access_token: "access".into(),
+                    refresh_token: Some("refresh".into()),
+                    expires_at_ms: Some(Timestamp::now().as_millisecond() + 3_600_000),
+                    account: "maya@outlook.com".into(),
+                    subject: "subject".into(),
+                })),
+                &reader_root,
+                "maya@outlook.com",
+                "subject",
+                MicrosoftClient {
+                    id: "client".into(),
+                },
+                Arc::new(JwksCache::new()),
+                Arc::new(NoWait),
+            )?))
+        });
+        let cfg = ImapConnectionConfig::microsoft_graph("maya@outlook.com", "subject").unwrap();
+        let mut source = opener(&cfg).unwrap();
+        sync::connect_and_verify_config(&root, &cfg, source.as_mut(), Timestamp::now()).unwrap();
+        let svc = EmailService::with_opener(root.clone(), opener);
+        http.busy.store(true, Ordering::SeqCst);
+
+        for scan_only in [true, false] {
+            for preopened in [true, false] {
+                let ready = preopened.then(|| {
+                    let connection = MailboxConnection::current(&root).unwrap();
+                    ((svc.opener)(&cfg).unwrap(), connection)
+                });
+                http.lists.store(0, Ordering::SeqCst);
+                opened.store(0, Ordering::SeqCst);
+                assert!(spawn_mailbox_work(&svc, ready, scan_only).unwrap());
+                wait_until_idle(&svc).await;
+                assert_eq!(http.lists.load(Ordering::SeqCst), 4);
+                assert_eq!(opened.load(Ordering::SeqCst), usize::from(!preopened));
+            }
         }
     }
 
