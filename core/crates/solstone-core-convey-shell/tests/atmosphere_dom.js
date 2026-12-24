@@ -1419,6 +1419,61 @@ module.exports = async function atmosphereCases(crateDir) {
     }
   }
 
+  // Steps that lead to another request by themselves. `out` is the one that is
+  // out when the page is locked, and `next` counts what its answer would lead to.
+  const step = (action) => (call) => (call.body || '').includes(`"action":"${action}"`);
+  const steps = {
+    'an address nobody may have yet, then the approval': {
+      state: none, more: { change: 'enable', address: { reason_code: 'invalid_token' } }, to: (t) => t.press('entry.new.cta'), press: ['reach.sme.cta'],
+      out: step('address'), answer: (call) => call.answer({ reason_code: 'invalid_token' }, 409), next: (call) => call.url === ENABLE && call.method === 'POST',
+      kept: (t) => t.titled('reach.title'), says: true, again: (t) => t.press('reach.sme.cta'),
+    },
+    'an approval that is given, then the address': {
+      state: none, more: { change: 'enable', address: { reason_code: 'invalid_token' } }, to: (t) => t.press('entry.new.cta'), press: ['reach.sme.cta'],
+      then: async (t) => { t.j.operation = { phase: 'enabled' }; t.j.address = { host: HOST }; await run(t.p, 3000); },
+      out: (call) => call.url.startsWith(ENABLE) && call.method === 'GET', answer: (call) => call.answer({ operation: { phase: 'enabled' } }), next: step('address'),
+      kept: (t) => t.titled('reach.title'), again: async (t) => { await t.press(t.has('reach.sme.cta') ? 'reach.sme.cta' : 'reach.sme_ready.cta'); assert.ok(t.titled('handle.title'), 'the next step'); },
+    },
+    'a look at the recovery key, then the plan': {
+      state: () => Object.assign(none(), { confirmed: false }), more: {}, press: ['refresh'],
+      to: async (t) => { await t.press('entry.existing.cta'); await t.press('existing.move.cta'); await t.press('reach.sme.cta'); await t.press('existing.move.cta'); assert.ok(t.titled('reckey.step.title'), 'the key comes first'); t.j.state.confirmed = true; },
+      out: (call) => call.url.startsWith(STATE), answer: (call, t) => call.answer(clone(t.j.state)), next: step('preview'),
+      kept: (t) => t.titled('reckey.step.title'), says: true,
+      // The one beside the reason only reads the state.
+      again: async (t) => { await t.press('refresh'); assert.strictEqual(t.alert(), ''); await t.press('refresh'); },
+    },
+  };
+  for (const [name, one] of Object.entries(steps)) {
+    for (const when of ['no lock', 'behind the lock', 'after the unlock']) {
+      await test(`${name}: ${when === 'no lock' ? 'both go with one press' : `with the first answered ${when}, the second takes another press`}`, async () => {
+        const t = await open(one.state(), clone(one.more));
+        await one.to(t);
+        const went = () => t.p.calls.filter(one.next).length;
+        if (one.then) await t.press(...one.press);
+        const before = went();
+        const held = [];
+        t.p.holds.unshift((call) => {
+          const first = held.length === 0 && one.out(call);
+          if (first) held.push(call);
+          return first;
+        });
+        await (one.then ? one.then(t) : t.press(...one.press));
+        assert.ok(held.length === 1 && went() === before, `the first is out (${held.length}, ${went()})`);
+        if (when !== 'no lock') t.p.lock();
+        if (when !== 'after the unlock') one.answer(held[0], t);
+        await run(t.p, 1000, 50);
+        if (when !== 'no lock') await unlock(t);
+        if (when === 'after the unlock') one.answer(held[0], t);
+        await run(t.p, 6000, 500);
+        if (when === 'no lock') { assert.strictEqual(went(), before + 1); return; }
+        assert.ok(went() === before && t.free() && one.kept(t), `nothing more goes (${went()}, ${t.view().textContent.slice(0, 200)})`);
+        assert.ok(one.says ? t.alert().startsWith(t.p.window.SolWrites.unsettledText('not_sent')) : t.alert() === '', t.alert());
+        await one.again(t);
+        assert.strictEqual(went(), before + 1);
+      });
+    }
+  }
+
   await test('a backup under way at a lock is unconfirmed after it, and never made twice without a yes', async () => {
     const t = await open(live(), { change: 'snapshot', mode: 'held' });
     await t.press(...backUp);
