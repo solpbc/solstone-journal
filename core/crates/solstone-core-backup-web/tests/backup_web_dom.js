@@ -4426,46 +4426,120 @@ for (const group of CHOICES) {
         assert.ok(pressed);
       });
 
-      asyncCase(`${second} waits while ${first} is out, which is told as ever`, async () => {
+      asyncCase(`${second}, pressed while ${first} is out, is made once that is answered`, async () => {
         const { journal, h } = await openChoices(group, first);
         journal.mode = 'held';
         await h.choose(first);
         assert.strictEqual(journal.sent(group.paths[first]), 1);
         h.button(second).disabled = false;
-        await h.press(second);
+        await h.choose(second);
         assert.strictEqual(journal.sent(group.paths[second]), 0);
         journal.mode = 'ok';
         journal.answer();
         await settle(40);
-        if (group.paths.resume) assert.strictEqual(h.pausedSection.hidden, first !== 'pause');
-        else assert.strictEqual(line('[data-offload-config-status]')(h), messageOf(h, SAVED));
-        if (!h.offers(second)) return;
-        await h.choose(second);
         assert.strictEqual(journal.sent(group.paths[second]), 1);
+        assert.ok(group.holds[second](journal.saved));
+        if (group.paths.resume) assert.strictEqual(h.pausedSection.hidden, second !== 'pause');
+        else assert.strictEqual(line('[data-offload-config-status]')(h), messageOf(h, SAVED));
+        assert.ok(!busy(h) && h.note() === '');
       });
     }
   }
 }
 
-asyncCase('a second day waits until the first one asked for is answered, and what is said of that one stays', async () => {
+asyncCase('a number changed and saved again while the first save is out is the one that is kept', async () => {
+  const { journal, h, says } = await openLocked(LOCKED['how long copies stay']);
+  journal.mode = 'held';
+  await submit(h.retention);
+  await submit(h.retention);
+  h.daily.value = '30';
+  await submit(h.retention);
+  assert.deepStrictEqual(journal.posts.map(([, body]) => body.daily), ['14']);
+  const first = journal.answer;
+  first();
+  await settle(40);
+  assert.deepStrictEqual(journal.posts.map(([, body]) => body.daily), ['14', '30']);
+  assert.ok(says() === '' && busy(h), 'the second is still out');
+  journal.answer();
+  await settle(40);
+  assert.strictEqual(journal.saved.retention.daily, 30);
+  assert.ok(h.daily.value === '30' && says() && !busy(h));
+});
+
+for (const [name, selector, sent, next] of [
+  ['how long copies stay', '[data-retention-field]', '14', '30'],
+  ['media limits', '[data-offload-budget-input]', '64', '80'],
+]) {
+  asyncCase(`${name}: saved is said only while the field holds what was`, async () => {
+    for (const when of ['before the answer', 'before a late answer', 'after it']) {
+      const { journal, h, press, says } = await openLocked(LOCKED[name]);
+      const field = h.root.querySelector(selector);
+      const type = () => { field.value = next; field.dispatchEvent(event('input', { bubbles: true })); };
+      // Drawn as saved, and then typed.
+      h.emit({ event: 'stopped', service: 'backup', routine: 'backup:run' });
+      await settle(40);
+      field.value = sent;
+      const before = journal.saved;
+      journal.mode = when === 'after it' ? 'ok' : 'held';
+      await press(h);
+      const made = journal.saved;
+      if (when === 'before a late answer') {
+        journal.saved = before;
+        h.advance(61000);
+        await settle(40);
+        assert.strictEqual(says(), messageOf(h, UNCONFIRMED));
+      }
+      if (when === 'after it') assert.ok(says());
+      type();
+      journal.saved = made;
+      if (when !== 'after it') journal.answer();
+      await settle(40);
+      assert.strictEqual(says(), '', when);
+      assert.strictEqual(field.value, next);
+    }
+  });
+}
+
+asyncCase('a second day asked for while the first is out goes after it, and says it was turned down', async () => {
   const journal = backupJournal(on(), (url, body, it) => { it.saved = on({ operation: running('offload_restore', 'restoring') }); });
   const media = journal.media;
   journal.media = () => ({ ...media(), days: ['20260101', '20260102'].map((day) => ({ day, backup_only_bytes: 5e9, backup_only_segments: 2 })) });
   const h = await openBackup(journal);
   add(h.offloadForm, 'p', { 'data-offload-restore-status': '' });
   const [one, two] = h.root.querySelectorAll('[data-action="offload-restore-day"]');
+  const said = line('[data-offload-restore-status]');
   journal.mode = 'held';
   click(one);
+  click(one);
   await settle();
-  const said = line('[data-offload-restore-status]')(h);
-  assert.ok(said);
   click(two);
   await settle();
-  assert.strictEqual(line('[data-offload-restore-status]')(h), said);
+  const expects = said(h);
+  assert.ok(expects);
+  journal.refusal = [400, { error: 'x', reason_code: 'backup_busy' }];
   journal.answer();
   await settle(40);
-  assert.ok(shows('restoring')(h));
-  assert.deepStrictEqual(journal.posts.map(([, body]) => body.day), [one.getAttribute('data-offload-day-value')]);
+  assert.deepStrictEqual(journal.posts.map(([, body]) => body.day), [one, two].map((day) => day.getAttribute('data-offload-day-value')));
+  assert.ok(said(h) && said(h) !== expects);
+  assert.ok(shows('restoring')(h) && !busy(h), 'the first is shown as it runs');
+  assert.deepStrictEqual(h.notices, []);
+});
+
+asyncCase('a day that another one overtook before it was sent is said not to have been sent', async () => {
+  const journal = backupJournal(on(), (url, body, it) => { it.saved = on({ operation: running('offload_restore', 'restoring') }); });
+  const media = journal.media;
+  journal.media = () => ({ ...media(), days: ['20260101', '20260102'].map((day) => ({ day, backup_only_bytes: 5e9, backup_only_segments: 2 })) });
+  const h = await openBackup(journal);
+  add(h.offloadForm, 'p', { 'data-offload-restore-status': '' });
+  const [one, two] = h.root.querySelectorAll('[data-action="offload-restore-day"]');
+  click(one);
+  click(two);
+  const expects = line('[data-offload-restore-status]')(h);
+  await settle(40);
+  assert.deepStrictEqual(journal.posts.map(([, body]) => body.day), [two.getAttribute('data-offload-day-value')]);
+  assert.deepStrictEqual(h.notices, [messageOf(h, NOT_SENT)]);
+  assert.strictEqual(line('[data-offload-restore-status]')(h), expects);
+  assert.ok(shows('restoring')(h) && !busy(h));
 });
 
 asyncCase('a destination that landed after all is saved when it is pressed again', async () => {
