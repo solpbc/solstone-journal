@@ -1,6 +1,6 @@
 {
   "description": "Question identifying the recorded name that needs clarification.",
-  "context": "Journal window. Question identifying the recorded name that needs clarification.",
+  "context": "Journal window, Suggestions view, names to clarify. Each possible match is a button below it. \"which one\" is one of those matches, which can be people or things.",
   "bundles": [
     "journal-window"
   ],

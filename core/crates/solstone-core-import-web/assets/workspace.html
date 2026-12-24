@@ -4439,7 +4439,7 @@ function importSourceName(sourceType, display) {
 }
 
 function importDeleteItem(imp) {
-  return { id: imp.timestamp, kind: imp.source_type || '', source: importSourceName(imp.source_type, imp.source_display), waiting: Number(imp.waiting) || 0, neverStarted: imp.status === 'pending' };
+  return { id: imp.timestamp, kind: imp.source_type || '', source: importSourceName(imp.source_type, imp.source_display), waiting: Number(imp.waiting) || 0, neverStarted: imp.status === 'pending', at: (imp.imported_at || imp.created_at) * 1000 };
 }
 
 // What one import's dialog lists, from its preview: nothing yet while it loads,
@@ -4527,9 +4527,11 @@ function importMetaLine(item) {
   return meta;
 }
 
+// The day it came in, as its row in the history has it. An import's id can be the
+// day of what is in it.
 function importDayLine(item) {
   const copy = item.neverStarted ? IMPORT_DELETE_COPY.metaNeverStarted : IMPORT_DELETE_COPY.meta;
-  return importCopyText(copy, { day: importDeleteDay(item.id) });
+  return importCopyText(copy, { day: importDeleteDay(importEraseDate(item.at) || item.id) });
 }
 
 // One import: its source and day, what moves, what stays, and on the first
@@ -9166,6 +9168,7 @@ ctx.on(importMain, 'click', event => {
       kind: sourceType,
       source: importSourceName(sourceType, display),
       neverStarted: deleteBtn.getAttribute('data-import-delete-status') === 'pending',
+      at: Number(deleteBtn.getAttribute('data-import-delete-at')) * 1000,
     });
     return;
   }

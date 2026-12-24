@@ -1,6 +1,6 @@
 {
-  "description": "Curation response copy in the journal's facets.curation view.",
-  "context": "Journal window, facets.curation view. Curation response copy.",
+  "description": "The line under the page title when no suggestion waits.",
+  "context": "Journal window, Suggestions view.",
   "bundles": [
     "journal-window"
   ],

@@ -1,6 +1,6 @@
 {
   "description": "Question over several names, each with a checkbox, and several possible matches as buttons.",
-  "context": "Journal window, Suggestions view, names to clarify. The names are listed below it, and the matches after them.",
+  "context": "Journal window, Suggestions view, names to clarify. The names are listed below it, and the matches after them as buttons. \"which one\" is one of those matches, which can be people or things.",
   "bundles": [
     "journal-window"
   ],

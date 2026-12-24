@@ -1,0 +1,16 @@
+{
+  "description": "Label of the closed fold with the days and facets one name was seen in.",
+  "context": "Journal window, Suggestions view, names to clarify. \"this name\" is the one the question is about, not the match it asks about.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "7a3c12d0762b0cccfee1612a154c37bca804a86a94949462c11063a198e74b99",
+  "max_length": 60,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

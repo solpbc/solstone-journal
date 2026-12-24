@@ -265226,6 +265226,13 @@
       "locales": []
     },
     {
+      "id": "journal.window.facets.curation.ambiguity.origins.one",
+      "source": "7a3c12d0762b0cccfee1612a154c37bca804a86a94949462c11063a198e74b99",
+      "contract": "8a5ccf516e1ddd1e6845a51578bf3090e7732eef71f84117434e952b20202586",
+      "protected": "af5570f5a1810b7af78caf4bc70a660f0df51e42baf91d4de5b2328de0e83dfc",
+      "locales": []
+    },
+    {
       "id": "journal.window.facets.curation.ambiguity.question",
       "source": "7966c82d77b999a2b42b7b23fe2642aee460959870e84f6a3ca3cdf7f372c848",
       "contract": "ed9ccc9073e0fb0c659ae8581423ff5ee46e69063f9c460e6bbaec40940a9625",
@@ -265463,7 +265470,7 @@
     },
     {
       "id": "journal.window.facets.curation.ambiguity.unticked",
-      "source": "6a94c7b6124dcd8bf0306db419de753597cafbef7ee349c74027ae477dbf39eb",
+      "source": "ed64d57c55b8a6b58c2811116463bbf5c6290967ec918f0b20573680cf5c5c15",
       "contract": "8a5ccf516e1ddd1e6845a51578bf3090e7732eef71f84117434e952b20202586",
       "protected": "af5570f5a1810b7af78caf4bc70a660f0df51e42baf91d4de5b2328de0e83dfc",
       "locales": []

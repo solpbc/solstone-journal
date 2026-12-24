@@ -69287,6 +69287,18 @@
       "selector": null
     },
     {
+      "id": "journal.window.facets.curation.ambiguity.origins.one",
+      "resource": "m6a6f75726e616c2e77696e646f772e6661636574732e6375726174696f6e2e616d626967756974792e6f726967696e732e6f6e65",
+      "namespace": "journal.window.facets.curation.ambiguity.origins",
+      "owner": "journal",
+      "tombstone": false,
+      "replacement": null,
+      "format_intent": "text",
+      "arguments": [],
+      "protected_slots": [],
+      "selector": null
+    },
+    {
       "id": "journal.window.facets.curation.ambiguity.question",
       "resource": "m6a6f75726e616c2e77696e646f772e6661636574732e6375726174696f6e2e616d626967756974792e7175657374696f6e",
       "namespace": "journal.window.facets.curation.ambiguity",

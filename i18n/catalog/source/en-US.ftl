@@ -2437,11 +2437,13 @@ journal.window.facets.curation.ambiguity.no = no
 
 journal.window.facets.curation.ambiguity.origins = where they came up
 
+journal.window.facets.curation.ambiguity.origins.one = where this name came up
+
 journal.window.facets.curation.ambiguity.same = is "{ $ambiguous_name }" the same as { $candidate_name }?
 
 journal.window.facets.curation.ambiguity.same.person = is "{ $ambiguous_name }" the same person as { $candidate_name }?
 
-journal.window.facets.curation.ambiguity.unticked = names you don't tick stay here for later.
+journal.window.facets.curation.ambiguity.unticked = if you tick some, the rest stay here for later.
 
 journal.window.facets.curation.ambiguity.which.names = which of these are { $candidate_name }?
 

@@ -876,7 +876,7 @@ details_label: window.JournalI18n.render('journal.window.import.detail.details.l
 
   function renderImportDelete(data) {
     if (!importDeletable(data)) return '';
-    return `<section class="import-delete"><button type="button" class="import-secondary-btn" data-import-delete="${escapeHtml(data.timestamp)}" data-import-delete-source="${escapeHtml(importSourceType(data))}" data-import-delete-display="${escapeHtml(data?.source_display || '')}" data-import-delete-status="${escapeHtml(data?.status || '')}">${escapeHtml(strings.delete_import)}</button></section>`;
+    return `<section class="import-delete"><button type="button" class="import-secondary-btn" data-import-delete="${escapeHtml(data.timestamp)}" data-import-delete-source="${escapeHtml(importSourceType(data))}" data-import-delete-display="${escapeHtml(data?.source_display || '')}" data-import-delete-status="${escapeHtml(data?.status || '')}" data-import-delete-at="${numberValue(data?.imported_at) ?? ''}">${escapeHtml(strings.delete_import)}</button></section>`;
   }
 
   // The delete button is pressed through import's own mount, which opens its dialog.

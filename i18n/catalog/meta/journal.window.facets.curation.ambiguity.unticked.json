@@ -1,12 +1,12 @@
 {
-  "description": "Says that a name left unticked is not answered.",
+  "description": "Says that a name left unticked is not answered, once some are ticked.",
   "context": "Journal window, Suggestions view, names to clarify. Under the list of names with checkboxes.",
   "bundles": [
     "journal-window"
   ],
   "arguments": [],
   "format_intent": "text",
-  "source_revision": "6a94c7b6124dcd8bf0306db419de753597cafbef7ee349c74027ae477dbf39eb",
+  "source_revision": "ed64d57c55b8a6b58c2811116463bbf5c6290967ec918f0b20573680cf5c5c15",
   "max_length": 200,
   "risk": "routine",
   "auto_merge": true,

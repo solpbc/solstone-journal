@@ -5218,6 +5218,9 @@ async function runNeverStartedDeleteDialog() {
     assert.deepStrictEqual(text(mixed, 'import-delete-stays'), [C[step].staysBodyMany], 'only the one that started has effects');
     const [first, second] = mixed[0].children.map((li) => String(li.textContent));
     assert.ok(first.includes(added) && !second.includes(C.metaNeverStarted({ day: 'd:20261103' })));
+    // A recording's id is the day it was made, which isn't the day it came in.
+    const [late] = h.api.importSetBody(step, [{ ...never, at: Date.parse('2026-12-24T12:00:00Z') }, finished])[0].children.map((li) => String(li.textContent));
+    assert.ok(late.includes(C.metaNeverStarted({ day: 'd:20261224' })), late);
   }
 
   // The list row carries it: one chosen row opens the same dialog.

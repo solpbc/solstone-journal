@@ -704,7 +704,7 @@ window.CUR_COPY = CUR_COPY;
         <div class="curation-actions${only && !several ? ' curation-actions--even' : ''}" role="group" aria-labelledby="${escapeHtml(questionId)}">
           ${choices}
         </div>
-        ${cameUp ? `<details class="curation-origin-details"><summary>${window.JournalI18n.renderHtml('journal.window.facets.curation.ambiguity.origins')}</summary>${cameUp}</details>` : ''}
+        ${cameUp ? `<details class="curation-origin-details"><summary>${window.JournalI18n.renderHtml(several ? 'journal.window.facets.curation.ambiguity.origins' : 'journal.window.facets.curation.ambiguity.origins.one')}</summary>${cameUp}</details>` : ''}
       </article>
     `;
   }
@@ -870,7 +870,7 @@ window.CUR_COPY = CUR_COPY;
       group.querySelector('[data-group-count]').textContent = count > 0 && count <= CURATION_PAGE_SIZE ? `(${formatGroupCount(count)})` : '';
     };
     const agentsWaiting = window.CurationAgentSuggestions ? window.CurationAgentSuggestions.pendingCount() : 0;
-    let waiting = agentsWaiting || 0;
+    let waiting = 0;
     root.querySelectorAll('[data-review-group]').forEach((group) => {
       const key = group.dataset.reviewGroup;
       if (key === 'set_aside') return;
@@ -880,7 +880,7 @@ window.CUR_COPY = CUR_COPY;
     });
     const lead = root.querySelector('[data-review-lead]');
     if (waiting) lead.textContent = window.JournalI18n.render('journal.window.facets.curation.review.lead');
-    else lead.textContent = agentsWaiting === null ? '' : CUR_COPY.CUR_EMPTY_STATE;
+    else lead.textContent = agentsWaiting === 0 ? CUR_COPY.CUR_EMPTY_STATE : '';
   }
 
   function renderState(payload, preserveOutcomes = false) {

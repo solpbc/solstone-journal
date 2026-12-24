@@ -47,12 +47,12 @@ Format adapted from [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 - `solstone journal mcp permission list` and `show` now say whether a connection is paused or active, including one paused because it went unused for 30 days. before, they printed "evaluation: hold" or "evaluation: enforce".
 - in the terminal, `solstone call profile` now uses the label `gone_quiet_days` for how many days you've been out of touch with someone. before, it was `gone_quiet_since`, which reads like a date. `--json` still says `gone_quiet_since`.
 - on the items view, closing a photo, a screenshot or a file now returns you to it in the list, with everything you'd loaded still there, and so does going back. before, close could leave you at the top, and going back left the view.
-- on the items view, titles take up to two lines, and a photo or screenshot says where it's from only when the list mixes sources. the text found in a screenshot is in a section you can open, called "text in this screenshot".
+- on the items view, a photo or screenshot now shows up to two lines of its title, and says where it's from only when the list mixes sources. the text found in a screenshot is in a section you can open, called "text in this screenshot".
 - on the tiles view, the message after you press a button now shows at the bottom of the window, wherever you've scrolled. before, it appeared above your tiles and pushed them down.
-- on the suggestions view, a name to clarify is now a yes or no question, or a list you tick, and the days it came up are in a section you can open.
-- on the suggestions view, each group now shows its 20 strongest suggestions first, with "show more" for the rest. the total is gone, because nothing breaks if you never answer them.
-- on the suggestions view, a suggested facet now leaves the list after 60 days with nothing new behind it, and returns if it comes up again. each moment behind a suggestion shows the title of its activity.
-- on the imports view on a phone, each app is now one row, and a line at the top shows how many imports you have and takes you to them.
+- on the suggestions view, a name with one possible match is now a yes or no question, and several names are a list you tick. the days they came up are in a section you can open.
+- on the suggestions view, each group of your journal's own suggestions now shows its 20 strongest first, with "show more" for the rest. the total at the top of the view is gone. nothing breaks if you never answer them.
+- on the suggestions view, a suggested facet now leaves the list after 60 days with nothing new behind it, and returns if it comes up again. each moment behind it now shows the title of its activity, when there is one.
+- on the imports view on a phone, each app or export is now one row, and a line at the top shows how many imports you have and takes you to them.
 - on the imports view, opening an import now starts with its file and how much came in. the rest is under "details".
 
 ### Fixed
@@ -217,7 +217,7 @@ Format adapted from [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 - if your journal was cut off while restoring or deleting a recording, for example because the power went out, you could no longer turn off and delete your backup until another restore, delete or offload had run. now a journal on a computer first clears what was left behind.
 - on the originals view, if you chose "keep for now" for an original you had just deleted in another window, your journal said it stays and that nothing was deleted. now it says the original isn't on the list anymore.
 - a screenshot could be titled with bits of the phone's status bar or a button, such as "ll". it's now titled with the first full phrase on the screen, or "screenshot" when there isn't one.
-- on the imports view, imports from older versions no longer show a warning that something might be wrong with them.
+- on the imports view, finished imports from older versions no longer show a warning that something might be wrong with them.
 - on the imports view, you can now delete an import that never started. before, there was no way to remove it.
 
 ## [2.0.119] - 2026-12-23

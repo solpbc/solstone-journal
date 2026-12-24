@@ -1,6 +1,6 @@
 {
   "description": "Label of the closed fold with the days and facets the names were seen in.",
-  "context": "Journal window, Suggestions view, names to clarify. \"they\" is the names the question is about.",
+  "context": "Journal window, Suggestions view, names to clarify. On a card that asks about several names; \"they\" is those names.",
   "bundles": [
     "journal-window"
   ],

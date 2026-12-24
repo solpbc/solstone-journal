@@ -1,6 +1,6 @@
 {
   "description": "One line under the page title while suggestions wait.",
-  "context": "Journal window, Suggestions view. Above the list of groups. It leaves out suggestions a connected agent made, which come newest first.",
+  "context": "Journal window, Suggestions view. Above the list of groups. \"them\" is the suggestions. It is about the journal's own suggestions, not those a connected agent made.",
   "bundles": [
     "journal-window"
   ],
