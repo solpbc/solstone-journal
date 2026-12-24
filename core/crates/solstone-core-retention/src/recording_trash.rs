@@ -141,8 +141,9 @@ impl Kind for Recordings<'_> {
     fn present(&self, journal: &Path, path: &str) -> bool {
         if path.starts_with("config/evernote-imports/")
             || path.starts_with("config/apple-notes-imports/")
-            || path.starts_with("config/apple-journal-imports/")
-            || path.starts_with("config/daylio-imports/entries/")
+            || ENTRY_STORES
+                .iter()
+                .any(|(_, store)| path.starts_with(&format!("config/{store}/entries/")))
         {
             return journal.join(path).is_file();
         }
@@ -348,27 +349,20 @@ pub fn apple_notes_companions(journal: &Path, paths: &[String]) -> Result<Vec<St
     Ok(found)
 }
 
+/// Each stream whose entries keep a record of their own, and its store's folder.
+const ENTRY_STORES: [(&str, &str); 3] = [
+    ("import.apple_journal", "apple-journal-imports"),
+    ("import.day_one", "day-one-imports"),
+    ("import.daylio", "daylio-imports"),
+];
+
 /// Entry identity records move with their journal segments.
 /// Record paths come from the private store, never from fields inside JSON.
 pub fn apple_journal_companions(journal: &Path, paths: &[String]) -> Result<Vec<String>, String> {
-    let mut files = entry_journal_companions(
-        journal,
-        paths,
-        "import.apple_journal",
-        "apple-journal-imports",
-    )?;
-    files.extend(entry_journal_companions(
-        journal,
-        paths,
-        "import.day_one",
-        "day-one-imports",
-    )?);
-    files.extend(entry_journal_companions(
-        journal,
-        paths,
-        "import.daylio",
-        "daylio-imports",
-    )?);
+    let mut files = Vec::new();
+    for (stream, store) in ENTRY_STORES {
+        files.extend(entry_journal_companions(journal, paths, stream, store)?);
+    }
     Ok(files)
 }
 

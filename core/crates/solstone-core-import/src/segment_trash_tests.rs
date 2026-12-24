@@ -163,6 +163,50 @@ fn a_segment_that_isnt_the_last_leaves_the_upload_and_names_it() {
 }
 
 #[test]
+fn an_imported_entrys_record_goes_and_comes_back_with_its_segment_alone() {
+    for (source, store) in [
+        ("apple_journal", "apple-journal-imports"),
+        ("day_one", "day-one-imports"),
+        ("daylio", "daylio-imports"),
+    ] {
+        let first = format!("chronicle/20260801/import.{source}/090000_300");
+        let last = format!("chronicle/20260801/import.{source}/090500_300");
+        let entry = |name: &str| format!("config/{store}/entries/{name}.json");
+        let root = journal(&[]);
+        let root = root.path();
+        import(root, ID, source, &[&first, &last]);
+        for (name, segment) in [("one", "090000_300"), ("two", "090500_300")] {
+            let record = json!({"day": "20260801", "segment": segment, "import_id": ID});
+            write(root, &entry(name), record.to_string().as_bytes());
+        }
+        let there = |name: &str| root.join(entry(name)).is_file();
+        let one = fs::read(root.join(entry("one"))).unwrap();
+
+        let (item, took) = delete(root, &first);
+        assert_eq!(took, None, "{source}");
+        assert!(!there("one") && there("two"), "{source}");
+        recover(root, &item.id).unwrap();
+        assert_eq!(fs::read(root.join(entry("one"))).unwrap(), one, "{source}");
+        assert!(root.join(&first).join("audio.flac").is_file());
+        let (item, _) = delete(root, &first);
+        erase(root, &item.id);
+        assert!(!there("one") && there("two"), "{source}");
+        assert!(solstone_core_trash::list(root).unwrap().is_empty());
+        if source == "daylio" {
+            // A whole Daylio import comes back through a hook its importer registers.
+            continue;
+        }
+
+        // The last one takes the import whole, and its record too.
+        let (item, took) = delete(root, &last);
+        assert_eq!(took.as_deref(), Some(ID), "{source}");
+        assert!(!there("two"), "{source}");
+        recover(root, &item.id).unwrap();
+        assert!(there("two") && root.join(&last).join("audio.flac").is_file());
+    }
+}
+
+#[test]
 fn the_last_segment_takes_the_upload_after_the_first_was_erased() {
     let root = journal(&[FIRST, LAST]);
     let (first, _) = delete(root.path(), FIRST);
