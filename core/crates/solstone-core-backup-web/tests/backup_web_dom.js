@@ -4387,7 +4387,7 @@ const CHOICES = [
 async function openChoices({ from, make }, first) {
   const journal = backupJournal(from(first), make);
   const h = await openBackup(journal);
-  add(h.offloadForm, 'button', { 'data-action': 'offload-disable' });
+  add(h.offloadForm, 'button', { 'data-action': 'offload-disable', 'data-offload-disable': '' });
   add(h.offloadForm, 'p', { 'data-offload-config-status': '' });
   // Turning on saves the limits first where there are any.
   h.choose = async (action) => {
@@ -4445,6 +4445,89 @@ for (const group of CHOICES) {
       });
     }
   }
+}
+
+// Turning media off isn't offered until the journal says it is on, and the other
+// way round. So the second is pressed after a lock when the first was made and
+// its reply is still out, or when another device made the same change.
+for (const [first, second] of [['offload-enable', 'offload-disable'], ['offload-disable', 'offload-enable']]) {
+  const group = CHOICES[1];
+  for (const [by, ends] of [['this one', 'answered'], ['this one', 'out for good'], ['another device', 'landing late'], ['another device', 'refused'], ['another device', 'out for good']]) {
+    asyncCase(`${first}, still out over a lock and made by ${by}, then ${second}: not past it, and ${ends}`, async () => {
+      const { journal, h } = await openChoices(group, first);
+      const make = () => group.make(`/${group.paths[first]}`, null, journal);
+      const before = journal.saved;
+      journal.mode = 'held';
+      await h.choose(first);
+      await h.lock();
+      if (by === 'another device') { journal.saved = before; make(); }
+      journal.mode = 'ok';
+      await h.unlock();
+      assert.ok(h.offers(second), 'the page shows the journal');
+      h.window.SolQuestion.yes = true;
+      await h.choose(second);
+      assert.strictEqual(journal.sent(group.paths[second]), 0, 'not past the one that is out');
+      if (ends === 'out for good') {
+        h.advance(31000);
+        await settle(40);
+        assert.strictEqual(journal.sent(group.paths[second]), 0);
+        assert.strictEqual(line('[data-offload-config-status]')(h), h.window.SolWrites.unsettledText('not_sent'));
+        assert.ok(!busy(h) && h.offers(second), 'it can be pressed');
+      }
+      if (ends === 'refused') turnDown(journal);
+      else {
+        if (by === 'another device') make();
+        journal.answer();
+      }
+      await settle(40);
+      if (ends === 'out for good') {
+        assert.strictEqual(journal.sent(group.paths[second]), 0, 'nothing goes by itself');
+        await h.choose(second);
+      }
+      assert.strictEqual(journal.sent(group.paths[second]), 1);
+      assert.ok(group.holds[second](journal.saved), 'the newer one is what the journal has');
+      assert.ok(!busy(h) && !h.offers(second) && h.offers(first), 'and what the page shows');
+    });
+  }
+
+  asyncCase(`${first}, denied after a lock, then ${second}: not sent, and the page doesn't say it is made`, async () => {
+    const { journal, h } = await openChoices(group, first);
+    const before = journal.saved;
+    journal.mode = 'held';
+    await h.choose(first);
+    await h.lock();
+    journal.saved = before;
+    group.make(`/${group.paths[first]}`, null, journal);
+    journal.mode = 'ok';
+    await h.unlock();
+    h.window.SolQuestion.yes = true;
+    await h.choose(second);
+    journal.reject({ error: 'this device was removed', reason_code: 'pl_revoked' }, 403);
+    await settle(40);
+    h.advance(31000);
+    await settle(40);
+    assert.strictEqual(journal.sent(group.paths[second]), 0);
+    assert.ok(group.holds[first](journal.saved));
+    assert.notStrictEqual(line('[data-offload-config-status]')(h), messageOf(h, SAVED));
+  });
+
+  asyncCase(`${first}, still out as another journal answers at this address, then ${second}: that one is asked at once`, async () => {
+    const { journal, h } = await openChoices(group, first);
+    journal.mode = 'held';
+    await h.choose(first);
+    await h.lock();
+    group.make(`/${group.paths[first]}`, null, journal);
+    journal.mode = 'ok';
+    h.window.SolWrites.otherJournal();
+    await h.unlock();
+    await h.choose(second);
+    assert.strictEqual(journal.sent(group.paths[second]), 1);
+    assert.ok(group.holds[second](journal.saved) && h.offers(first));
+    const shown = line('[data-offload-config-status]')(h);
+    journal.answer();
+    await settle(40);
+    assert.ok(h.offers(first) && line('[data-offload-config-status]')(h) === shown, 'the other journal\'s answer tells nothing here');
+  });
 }
 
 // The later of two choices goes after the first, and doesn't stand for it.

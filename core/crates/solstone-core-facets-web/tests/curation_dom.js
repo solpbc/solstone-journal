@@ -353,6 +353,15 @@ function journalOf(payload, cards) {
         ...Object.fromEntries(Object.values(LISTS).map((name) => [name, (state[name] || []).slice(0, limit)])),
       });
     },
+    // The journal's own no: a name answered since stays as it was answered.
+    answerNow(url, body) {
+      const [, one] = /ambiguities\/([^/]+)\/dismiss$/.exec(url) || [];
+      const ids = one ? [decodeURIComponent(one)] : url.endsWith('/group-resolve') ? body.member_ids : [];
+      if (!ids.every((id) => kept.ambiguities.find((row) => row.ambiguity_id === id).status === 'open')) {
+        return [400, { error: 'that name is answered', reason_code: 'invalid_request_value' }];
+      }
+      return [200, journal.commit(url, body)];
+    },
     commit(url, body) {
       const [pattern, change] = commits.find(([one]) => one.test(url)) || [];
       assert.ok(pattern, url);
@@ -379,10 +388,11 @@ function journalOf(payload, cards) {
       if (mode === 'refuse') return jsonReply(...journal.refusal);
       if (mode === 'revoked') return jsonReply(403, { error: 'access ended', reason_code: 'pl_revoked' });
       if (mode === 'none') return noAnswer();
-      if (mode === 'late') return new Promise((resolve) => { journal.late.push(() => resolve(jsonReply(200, journal.commit(url, body)))); });
+      if (mode === 'late') return new Promise((resolve) => { journal.late.push(() => resolve(jsonReply(...journal.answerNow(url, body)))); });
       if (mode === 'late-refuse') return new Promise((resolve) => { journal.late.push(() => resolve(jsonReply(...journal.refusal))); });
       if (mode === 'busy') return jsonReply(409, { error: 'the first copy is still in it', reason_code: 'entity_busy' });
-      const reply = journal.commit(url, body);
+      const [status, reply] = journal.answerNow(url, body);
+      if (status !== 200) return jsonReply(status, reply);
       if (mode === 'held') return new Promise((resolve) => { journal.late.push(() => resolve(jsonReply(200, reply))); });
       if (mode === 'twice') return jsonReply(404, { error: 'the second copy finds it gone', reason_code: 'not_found' });
       if (mode === 'commit-500') return jsonReply(500, { error: 'it failed after' });
@@ -1331,6 +1341,91 @@ for (const [first, next] of ABOUT_ONE.flatMap(([a, b]) => [[a, b], [b, a]])) {
     await press(root, act(root, 'facet-restore'));
     await press(root, EVERY_CHOICE[next].button(root));
     assert.ok(EVERY_CHOICE[next].made(root) && root.journal.kept.facets[0].status === 'accepted', 'undone, it can be made');
+  });
+}
+
+// The two answers to one thing, the first still out over a lock as the second
+// is pressed: nothing passes it, and the page says what became of the second.
+for (const [first, next] of ABOUT_ONE.flatMap(([a, b]) => [[a, b], [b, a]])) {
+  const pressedNext = async (mode, refusal) => {
+    const root = await openFor({ first: async (page) => { await EVERY_CHOICE[first].first?.(page); await EVERY_CHOICE[next].first?.(page); } });
+    if (refusal) root.journal.refusal = refusal;
+    root.journal.mode = mode;
+    await press(root, EVERY_CHOICE[first].button(root));
+    await root.lock();
+    await root.unlock();
+    root.journal.mode = null;
+    await press(root, EVERY_CHOICE[next].button(root));
+    assert.deepStrictEqual([root.question.asked, root.journal.sent.length], [0, 1], 'not past the one that is out');
+    root.end = async () => {
+      root.journal.late.splice(0).forEach((answer) => answer());
+      await settle();
+      await settle();
+    };
+    return root;
+  };
+
+  asyncTest(`${first}, landing late after a lock, then ${next}: that goes second, and what the journal does with it is told`, async () => {
+    const root = await pressedNext('late');
+    await root.end();
+    assert.strictEqual(root.journal.sent.length, 2);
+    // Only a name still open can be answered, and a facet made only of a
+    // suggestion that is. The others take the newer answer.
+    const names = root.journal.kept.ambiguities[0].status;
+    if (first === 'a name chosen' || next === 'a name chosen') {
+      assert.strictEqual(names, first === 'a name chosen' ? 'resolved' : 'dismissed');
+      assert.deepStrictEqual(notes(root), [root.page.JournalI18n.render(EVERY_CHOICE[next].reason)]);
+    } else if (next === 'a facet created') {
+      assert.strictEqual(root.journal.kept.facets[0].status, 'dismissed');
+      assert.deepStrictEqual(notes(root), ['candidate is dismissed']);
+    } else {
+      assert.ok(EVERY_CHOICE[next].made(root), 'made');
+      assert.deepStrictEqual(notes(root), []);
+    }
+    await root.lock();
+    await root.unlock();
+    assert.deepStrictEqual([root.journal.sent.length, notes(root)], [2, []], 'the next return shows the journal');
+  });
+
+  asyncTest(`${first}, turned away after a lock, then ${next}: that is made`, async () => {
+    const root = await pressedNext('late-refuse', TURNED_AWAY);
+    await root.end();
+    assert.strictEqual(root.journal.sent.length, 2);
+    assert.ok(EVERY_CHOICE[next].made(root));
+    assert.deepStrictEqual(notes(root), []);
+  });
+
+  asyncTest(`${first}, out for good after a lock, then ${next}: that isn't sent and says so, and works once the first has ended`, async () => {
+    const root = await pressedNext('late-refuse', TURNED_AWAY);
+    await root.limitsPass();
+    assert.deepStrictEqual([root.journal.sent.length, notes(root)], [1, [root.unsettled('not_sent')]]);
+    assert.ok(live(root), 'nothing is left off');
+    await root.end();
+    assert.strictEqual(root.journal.sent.length, 1, 'nothing goes by itself');
+    await press(root, EVERY_CHOICE[next].button(root));
+    assert.deepStrictEqual([root.question.asked, root.journal.sent.length], [0, 2]);
+    assert.ok(EVERY_CHOICE[next].made(root));
+  });
+
+  asyncTest(`${first}, denied after a lock, then ${next}: that isn't sent`, async () => {
+    const root = await pressedNext('late-refuse', [403, { error: 'access ended', reason_code: 'pl_revoked' }]);
+    await root.end();
+    await root.limitsPass();
+    assert.deepStrictEqual([root.journal.sent.length, root.journal.commits], [1, 0]);
+  });
+
+  asyncTest(`${first}, still out as another journal answers at this address, then ${next}: that one is asked at once`, async () => {
+    const root = await openFor({ first: async (page) => { await EVERY_CHOICE[first].first?.(page); await EVERY_CHOICE[next].first?.(page); } });
+    root.journal.refusal = TURNED_AWAY;
+    root.journal.mode = 'late-refuse';
+    await press(root, EVERY_CHOICE[first].button(root));
+    await root.lock();
+    root.page.SolWrites.otherJournal();
+    await root.unlock();
+    root.journal.mode = null;
+    await press(root, EVERY_CHOICE[next].button(root));
+    assert.deepStrictEqual([root.question.asked, root.journal.sent.length], [0, 2]);
+    assert.ok(EVERY_CHOICE[next].made(root));
   });
 }
 
