@@ -5691,7 +5691,10 @@ function renderObservationItem(obs, { facet = false, curatable = false, entity =
           if (!keepSlug || otherCopies.length === 0) return;
           submitBtn.disabled = true;
           errBox.hidden = true;
-          const close = closesSaved(editorSlot, [select], submitBtn, () => editorSlot.replaceChildren(), errBox);
+          // With any copy hidden, the choice it offers is no longer the one there
+          // is: another facet kept from here would hide the note in all of them.
+          const close = () => { if (editorSlot.contains(panel)) editorSlot.replaceChildren(); };
+          const failed = failedCopies(submitBtn, errBox);
           await followChange((late) => setHidden(otherCopies, true, late), {
             item: row.content,
             fallback: window.JournalI18n.render('journal.window.entities.curation.notes.error.hide'),
@@ -5714,7 +5717,10 @@ function renderObservationItem(obs, { facet = false, curatable = false, entity =
                 onClick: () => restoreCopies(otherCopies),
               }],
             }),
-            failed: failedCopies(submitBtn, errBox),
+            failed: (text, result) => {
+              if (result.done?.length) close();
+              return failed(text, result);
+            },
           });
         };
         actions.append(submitBtn, cancelBtn);
@@ -8515,6 +8521,12 @@ function renderJournalDetailView(entity, { initialFilterFacet = 'all', before = 
   if (!isBlocked) {
     const attachedNames = new Set(facets.map((f) => f.name));
     const unattachedActiveFacets = activeRoster.filter((f) => !attachedNames.has(f.name));
+    // Open on a facet the entity still isn't in, it stays as it is.
+    const kept = adding && unattachedActiveFacets.some((f) => f.name === adding.facet);
+    if (!kept) {
+      addSlot.hidden = true;
+      addSlot.replaceChildren();
+    }
     if (unattachedActiveFacets.length > 0) {
       const addBar = document.createElement('div');
       addBar.className = 'facet-add-bar';
@@ -8530,12 +8542,6 @@ function renderJournalDetailView(entity, { initialFilterFacet = 'all', before = 
 
       const composer = addSlot;
       composer.className = 'facet-add-composer';
-      // Open on a facet the entity still isn't in, it stays as it is.
-      const kept = adding && unattachedActiveFacets.some((f) => f.name === adding.facet);
-      if (!kept) {
-        composer.hidden = true;
-        composer.replaceChildren();
-      }
 
       const composerRow = document.createElement('div');
       composerRow.className = 'facet-add-composer-row';
@@ -8580,8 +8586,10 @@ function renderJournalDetailView(entity, { initialFilterFacet = 'all', before = 
           item: entity.name,
           fallback: window.JournalI18n.render('journal.window.entities.response.detail.entity.update.failed'),
           done: ({ value }) => {
+            submitBtn.disabled = false;
+            errBox.hidden = true;
             // Only the journal's own answer says that these words went with it.
-            if (value && contextInput.value.trim() === description) composer.hidden = true;
+            if (value && select.value === targetFacet && contextInput.value.trim() === description) composer.hidden = true;
             reloadCurrentJournalEntity();
           },
           failed: failIn(errBox, submitBtn),
@@ -10312,12 +10320,16 @@ function exitEntityPick() {
 // Once a press on what was picked has its answer: that is let go, but for those
 // `left` to try again. What the owner has picked since stays.
 function endPicked(pick, items, left, notes) {
+  // One the owner has let go of meanwhile isn't picked again.
+  const again = left.filter(({ id }) => pick.items.has(id));
   items.forEach(({ id }) => {
     pick.items.delete(id);
     pick.notes.delete(id);
   });
-  left.forEach(item => pick.items.set(item.id, item));
-  notes.forEach((note, id) => pick.notes.set(id, note));
+  again.forEach(item => {
+    pick.items.set(item.id, item);
+    if (notes.has(item.id)) pick.notes.set(item.id, notes.get(item.id));
+  });
   pick.on = pick.items.size > 0;
 }
 

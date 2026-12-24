@@ -1853,6 +1853,95 @@ module.exports = async function entitiesWritesCases(manifestDir) {
     assert.strictEqual(ONLY(p, '[data-facet-name="home"] .facet-rel-inline-edit textarea', facetsBox(p))?.value, 'neighbour and friend');
   });
 
+  const composer = (p) => ONLY(p, '.facet-add-composer', facetsBox(p));
+  const threeFacets = (j) => { j.get['/app/settings/api/facets'] = () => ({ facets: ['work', 'home', 'garden'].map((name) => ({ name, title: name, color: '#2f6fdd' })) }); };
+  for (const [how, ends] of Object.entries(LATER)) {
+    for (const words of ['neighbour', 'grows beans']) {
+      await test(`adding an entity to a facet, ${how}, and another facet picked meanwhile with "${words}": the composer stays, and adds it there too`, async () => {
+        const p = await open('/app/entities/?tab=facets#p1', threeFacets);
+        facetDo(p, 'add-toggle');
+        composer(p).querySelector('select').value = 'home';
+        composer(p).querySelector('input').value = 'neighbour';
+        const call = await pressed(p, () => facetDo(p, 'add-submit'));
+        composer(p).querySelector('select').value = 'garden';
+        composer(p).querySelector('input').value = words;
+        await ends(p, call);
+        assert.deepStrictEqual([composer(p).checkVisibility(), composer(p).querySelector('select').value, composer(p).querySelector('input').value], [true, 'garden', words]);
+        p.j.next = null;
+        p.j.writes.unshift([/^POST \/app\/entities\/api\/garden$/, (body) => { p.j.commits.push(`garden ${body.description}`); return { success: true }; }]);
+        facetDo(p, 'add-submit');
+        await settle();
+        assert.deepStrictEqual(p.j.commits, ['attach Person p1 home', `garden ${words}`]);
+      });
+    }
+  }
+
+  await test('an entity added to the last facet there was: the editor its words went on in doesn\'t open again with them', async () => {
+    const editor = (p) => ONLY(p, '[data-facet-name="home"] .facet-rel-inline-edit', facetsBox(p));
+    const typedSince = async () => {
+      const p = await open('/app/entities/?tab=facets#p1');
+      const call = await pressed(p, () => CHANGES['adding an entity to a facet'].press(p));
+      composer(p).querySelector('input').value = 'neighbour, met at the fair';
+      await answered(p, call);
+      return p;
+    };
+    const p = await typedSince();
+    editor(p).querySelectorAll('button').at(-1).click();
+    await locked(p);
+    assert.strictEqual(editor(p), null, 'cancelled');
+
+    const save = async (q) => {
+      editor(q).querySelector('textarea').value = 'colleague';
+      editor(q).querySelector('.btn-primary').click();
+      await settle();
+      assert.deepStrictEqual([facetNamed(q, 'p1', 'home').description, editor(q)], ['colleague', null]);
+    };
+    await save(await typedSince());
+
+    const q = await open('/app/entities/?tab=facets#p1');
+    q.j.next = { reply: noAnswer };
+    CHANGES['adding an entity to a facet'].press(q);
+    await settle();
+    q.j.next = null;
+    ONLY(q, '[data-facet-name="home"] [data-facet-action="context"]', facetsBox(q)).click();
+    await save(q);
+    await locked(q);
+    assert.strictEqual(editor(q), null, 'nothing typed late');
+  });
+
+  // The journal's own fold: the first copy that shows names the row.
+  const folded = (...facets) => (j) => {
+    j.notes = facets.map((facet, i) => ({ id: i + 1, facet, entity: 'p1', content: 'runs planning' }));
+    j.entities.get('p1').facets = facets.map((facet) => j.facetOf(facet));
+    j.get[`${ONE}/p1/observations`] = () => {
+      const all = j.notes.map((one) => ({ ...one, facet_title: one.facet, facet_color: '#2f6fdd', source_day: '20261101', edited: false }));
+      const live = all.filter((one) => !one.hidden);
+      const items = live.slice(0, 1).map((one) => ({ ...one, copies: live.map(({ id, facet, facet_title }) => ({ id, facet, facet_title })) }));
+      return { total: items.length, all_count: items.length, offset: 0, limit: 200, has_more: false, items, hidden_items: all.filter((one) => one.hidden), hidden_count: all.length - live.length };
+    };
+  };
+  const keepPanel = (p) => noteRow(p)?.querySelector('.note-move-panel');
+  const shownIn = (p) => p.j.notes.filter((one) => !one.hidden).map((one) => one.facet);
+  await test('keeping a note in one facet, and another picked meanwhile: the panel closes, and the note stays there', async () => {
+    const p = await open('/app/entities/#p1', folded('home', 'work'));
+    noteDo(p, 'keep');
+    const call = await pressed(p, () => keepPanel(p).querySelector('.btn-primary').click());
+    keepPanel(p).querySelector('select').value = 'work';
+    await answered(p, call);
+    assert.strictEqual(keepPanel(p), null);
+    assert.deepStrictEqual([shownIn(p), Boolean(noteRow(p))], [['home'], true]);
+  });
+
+  await test('keeping a note in one facet, made for only some of the others: the panel closes, as its choice is out of date', async () => {
+    const p = await open('/app/entities/#p1', folded('home', 'work', 'garden'));
+    p.j.writes.unshift([/^POST \/app\/entities\/api\/garden\/entity\/[^/]+\/observations\/\d+\/hide$/, refusal(400, 'missing_required_field')]);
+    noteDo(p, 'keep');
+    keepPanel(p).querySelector('.btn-primary').click();
+    await settle();
+    assert.strictEqual(keepPanel(p), null);
+    assert.deepStrictEqual([shownIn(p), lastNotice(p)], [['home', 'garden'], 'no: missing_required_field']);
+  });
+
   await test('attaching on a facet\'s page: what is typed while it is out goes on as the description', async () => {
     const p = await open('/app/entities/?facet=home#p1');
     p.byId('attach-description').value = 'neighbour';
@@ -1919,6 +2008,16 @@ module.exports = async function entitiesWritesCases(manifestDir) {
       call.answer(...no);
       await settle();
       assert.deepStrictEqual(ticked(p), [true, count > 1, true]);
+    });
+
+    await test(`${name}, not made, and the owner has let them go and ticked another before the answer: only that one is ticked`, async () => {
+      const [p, call] = await started();
+      p.byId(select.replace('select-btn', 'pick-done-some')).click();
+      p.byId(select).click();
+      tick(p, boxes(p)[2]);
+      call.answer(...no);
+      await settle();
+      assert.deepStrictEqual(ticked(p), [false, false, true]);
     });
   }
 
