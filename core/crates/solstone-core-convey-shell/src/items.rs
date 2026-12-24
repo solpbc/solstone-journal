@@ -2909,6 +2909,13 @@ enum BarWord {
     Word,
 }
 
+/// Whether a word is what signal bars or dots read as: "ll", "Il", "ooo", "oo•o".
+fn signal_bars(word: &str) -> bool {
+    let bars = word.chars().count() <= 3 && word.chars().all(|c| matches!(c, 'l' | 'i'));
+    let mut dots = word.chars().filter(|c| c.is_alphanumeric()).peekable();
+    bars || (dots.peek().is_some() && dots.all(|c| c == 'o'))
+}
+
 fn bar_word(raw: &str, locale: &str) -> BarWord {
     const WEEKDAYS: [&str; 7] = [
         "sunday",
@@ -2960,7 +2967,7 @@ fn bar_word(raw: &str, locale: &str) -> BarWord {
     if digits(&word, 1..=3) {
         return BarWord::Number;
     }
-    if word.is_empty() || (word.len() == 1 && word.is_ascii()) {
+    if word.is_empty() || (word.len() == 1 && word.is_ascii()) || signal_bars(&word) {
         return BarWord::Mark;
     }
     let network = ["5g", "4g", "3g", "lte"].iter().any(|name| {
@@ -2996,22 +3003,51 @@ struct StatusBar {
     named: bool,
 }
 
+/// Each word of a line, as the status bar would have it. "am" and "pm" straight
+/// after a clock belong to it.
+fn bar_words(line: &str, locale: &str) -> Vec<BarWord> {
+    let mut words: Vec<BarWord> = Vec::new();
+    for raw in line.split_whitespace() {
+        let after_clock = words.last() == Some(&BarWord::Clock);
+        words.push(match raw.to_lowercase().as_str() {
+            "am" | "pm" if after_clock => BarWord::Mark,
+            _ => bar_word(raw, locale),
+        });
+    }
+    words
+}
+
+const MOST_NAME_WORDS: usize = 3;
+
 impl StatusBar {
+    /// How many of a screen's first lines are a status bar read in pieces: the
+    /// carrier beside its signal, on a line of its own above the clock.
+    fn carrier_lines(first: &[&str], locale: &str) -> usize {
+        let lines: Vec<Vec<BarWord>> = first.iter().map(|line| bar_words(line, locale)).collect();
+        let Some(clock) = lines
+            .iter()
+            .position(|words| words.contains(&BarWord::Clock))
+        else {
+            return 0;
+        };
+        let carrier = |words: &Vec<BarWord>| {
+            let names = words.iter().filter(|w| **w == BarWord::Word).count();
+            let signal = words
+                .iter()
+                .any(|w| matches!(w, BarWord::Number | BarWord::Signal | BarWord::Mark));
+            names == 0 || (names <= MOST_NAME_WORDS && signal)
+        };
+        let bar = !lines[clock].contains(&BarWord::Word) && lines[..clock].iter().all(carrier);
+        if bar { clock } else { 0 }
+    }
+
     /// Whether `line` is more of the status bar. A line with nothing but
     /// clocks, dates, signals and marks is. A line that also has a name is only
     /// when it holds the first clock, with a weekday and month straight after it
     /// or a signal beside it. So a schedule or a chat that opens with a time
     /// keeps its words.
     fn takes(&mut self, line: &str, locale: &str) -> bool {
-        const MOST_NAME_WORDS: usize = 3;
-        let mut words: Vec<BarWord> = Vec::new();
-        for raw in line.split_whitespace() {
-            let after_clock = words.last() == Some(&BarWord::Clock);
-            words.push(match raw.to_lowercase().as_str() {
-                "am" | "pm" if after_clock => BarWord::Mark,
-                _ => bar_word(raw, locale),
-            });
-        }
+        let words = bar_words(line, locale);
         let count = |kind: BarWord| words.iter().filter(|word| **word == kind).count();
         let has = |kind: BarWord| count(kind) > 0;
         let names = count(BarWord::Word);
@@ -3059,24 +3095,39 @@ impl StatusBar {
     }
 }
 
-/// A screenshot's text from the first line that says something, for its title
-/// and preview. The opened item still shows all of it.
+/// What a line of a screen's text says, without its markdown. `None` for one that
+/// only frames the text.
+fn screen_words(line: &str) -> Option<String> {
+    let trimmed = line.trim();
+    if trimmed.is_empty() || trimmed == "---" || is_screen_ocr_timed_heading(trimmed) {
+        return None;
+    }
+    let text = trimmed.trim_start_matches(['#', '>', '-', '*']).trim();
+    if text.is_empty() || is_synthetic_photo_heading(text) {
+        return None;
+    }
+    let words = unescape_ascii_markdown_punct(text).trim().to_owned();
+    (!words.is_empty()).then_some(words)
+}
+
+/// A screenshot's text from under its status bar, for its title and preview. The
+/// opened item still shows all of it.
 fn screen_text_below_status_bar(markdown: &str, locale: &str) -> String {
     let text = clean_screen_text_for_preview(markdown, locale);
+    let first: Vec<String> = text.lines().filter_map(screen_words).take(3).collect();
+    let first: Vec<&str> = first.iter().map(String::as_str).collect();
+    let mut carrier = StatusBar::carrier_lines(&first, locale);
     let mut bar = StatusBar::default();
     let mut above = true;
     let kept: Vec<&str> = text
         .lines()
         .filter(|line| {
-            let trimmed = line.trim();
-            if !above || trimmed.is_empty() || is_screen_ocr_timed_heading(trimmed) {
+            let Some(words) = above.then(|| screen_words(line)).flatten() else {
                 return true;
-            }
-            let words = unescape_ascii_markdown_punct(
-                trimmed.trim_start_matches(['#', '>', '-', '*']).trim(),
-            );
-            if words.is_empty() || is_synthetic_photo_heading(&words) {
-                return true;
+            };
+            if carrier > 0 {
+                carrier -= 1;
+                return false;
             }
             above = bar.takes(&words, locale);
             !above
@@ -3085,24 +3136,35 @@ fn screen_text_below_status_bar(markdown: &str, locale: &str) -> String {
     kept.join("\n")
 }
 
+/// Whether a line says enough to tell one screen from the next. A button, a
+/// badge or a scrap of an icon is one or two short bits, and doesn't.
+fn is_phrase(line: &str, locale: &str) -> bool {
+    const FEWEST_LETTERS: usize = 10;
+    // One of these says about as much as three letters do.
+    let weight = |c: char| if c >= '\u{2E80}' { 3 } else { 1 };
+    line.split_whitespace()
+        .filter(|raw| !raw.contains(|c: char| c.is_ascii_digit()))
+        .filter(|raw| {
+            matches!(
+                bar_word(raw, locale),
+                BarWord::Word | BarWord::Weekday | BarWord::Month
+            )
+        })
+        .flat_map(str::chars)
+        .filter(|c| c.is_alphabetic())
+        .map(weight)
+        .sum::<usize>()
+        >= FEWEST_LETTERS
+}
+
+/// The first line under the status bar that is a phrase. `None` when the screen
+/// has none, and it is then called by its kind and time.
 fn screenshot_title_from_caption(markdown: &str, locale: &str) -> Option<String> {
-    let cleaned = screen_text_below_status_bar(markdown, locale);
-    for line in cleaned.lines() {
-        let trimmed = line.trim();
-        if trimmed.is_empty() || trimmed == "---" || is_screen_ocr_timed_heading(trimmed) {
-            continue;
-        }
-        let text = trimmed.trim_start_matches(['#', '>', '-', '*']).trim();
-        if text.is_empty() || is_synthetic_photo_heading(text) {
-            continue;
-        }
-        let unescaped = unescape_ascii_markdown_punct(text);
-        if unescaped.trim().is_empty() || is_unavailable_caption_line(&unescaped) {
-            continue;
-        }
-        return Some(truncate_word_boundary(&unescaped, 68, 24));
-    }
-    None
+    screen_text_below_status_bar(markdown, locale)
+        .lines()
+        .filter_map(screen_words)
+        .find(|words| !is_unavailable_caption_line(words) && is_phrase(words, locale))
+        .map(|words| truncate_word_boundary(&words, 68, 24))
 }
 
 fn first_heading_or_line(markdown: &str) -> Option<String> {
@@ -6575,6 +6637,10 @@ mod tests {
             &["Fernwood LTE 9:41 AM 80%"],
             &["9:18", "5G 64", "◀ Mailbox"],
             &["9:18", "Sunday, December 20"],
+            &["10:41 Tue Dec 15 Mapleapp", "ll 5Gº51"],
+            &["9:18", ".ll 5G", "64"],
+            &["•oo•o Fernwood", "7:45 AM", "1 75%"],
+            &["-114 Fernwood LTE", "12:43 PM", "1X44%"],
         ] {
             let with_words = [bar, &["Juniper Street", "Open until late"]].concat();
             assert_eq!(
@@ -6599,9 +6665,6 @@ mod tests {
             "Sun Dec 20 10:00 Choir",
             "11:37 Thu, Dec 17 - it's ready",
             "8:15 Fri Dec 18 the river path floods after heavy rain",
-            "May",
-            "Wi-Fi",
-            "Sunday",
             "World Clock",
         ] {
             let caption = format!("## 0:00 — other\n- {line}\n- Second line\n");
@@ -6616,6 +6679,49 @@ mod tests {
                 Some(line)
             );
         }
+    }
+
+    #[test]
+    fn screenshot_titles_pass_over_short_bits_for_a_phrase() {
+        let title = |lines: &[&str]| {
+            let text: String = lines.iter().map(|line| format!("- {line}\n")).collect();
+            screenshot_title_from_caption(&format!("## 0:00 — other\n{text}"), "en-US")
+        };
+        let bits = [
+            "Done",
+            "ll",
+            "Wi-Fi",
+            "May",
+            "Sunday",
+            "Fernwood",
+            "◀ Back",
+            "2:15 left",
+            "3 × 4 = 12",
+            "[\"4.17ft\",\"7.76ft\",\"9.54ft\",\"6.18ft\",\"0.05ft\"]",
+        ];
+        for bit in bits {
+            assert_eq!(
+                title(&[bit, "Open until late", "Juniper Street"]).as_deref(),
+                Some("Open until late"),
+                "{bit:?}"
+            );
+            assert_eq!(title(&[bit]), None, "{bit:?}");
+        }
+        assert_eq!(title(&bits), None);
+        // Four of these say what ten letters do.
+        assert_eq!(
+            title(&["完成", "周末天气预报"]).as_deref(),
+            Some("周末天气预报")
+        );
+    }
+
+    #[test]
+    fn a_name_above_a_time_is_the_screens_own() {
+        let caption = "## 0:00 — other\n- Rosalind Okafor\n- 6:37 AM\n- See you there\n";
+        assert_eq!(
+            screenshot_title_from_caption(caption, "en-US").as_deref(),
+            Some("Rosalind Okafor")
+        );
     }
 
     #[test]
