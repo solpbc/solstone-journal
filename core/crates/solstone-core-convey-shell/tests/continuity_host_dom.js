@@ -95,7 +95,7 @@ function element(document, id) {
 const FULL = ['journal-web-host.js', 'dashboard-lock.js', 'websocket.js', 'continuity.js', 'api.js'];
 const BEFORE_PIN = FULL.slice(0, 2);
 
-function makePage({ policyAnswers = true, start = null, scripts = FULL, pin = false, grant = false, types, frame = false, reply = () => null } = {}) {
+function makePage({ policyAnswers = true, start = null, scripts = FULL, pin = false, timeout = 300, grant = false, types, frame = false, reply = () => null } = {}) {
   const clock = makeClock();
   const calls = [];
   const sent = [];
@@ -104,7 +104,7 @@ function makePage({ policyAnswers = true, start = null, scripts = FULL, pin = fa
   const assigned = [];
   const stored = new Map();
   const policy = pin
-    ? { enabled: true, journal_id: 'one', revision: 'r1', timeout_seconds: 300 }
+    ? { enabled: true, journal_id: 'one', revision: 'r1', timeout_seconds: timeout }
     : { enabled: false, revision: 'off' };
   const fetch = (input, init = {}) => new Promise((resolve, reject) => {
     const url = new URL(String(input), ORIGIN);
@@ -1087,6 +1087,92 @@ test('refusals: the journal\'s own refusal ends the page at once, whatever the a
       }
     }
   }
+});
+
+// A lock nobody has told the page of yet. The PIN's time can run out while the
+// page is hidden, and be known only once it is back and has read the policy.
+const DEVICE_LOCK = ['dashboardLock.policy', 'dashboardLock.openSettings', 'dashboardLock.lock'];
+const SAVE = '/app/x/api/save';
+async function outcomeOf(page) {
+  const before = page.of(SAVE, 'POST').length;
+  const change = settledState(page.window.apiJson(SAVE, { method: 'POST', body: '{}' }));
+  await flush();
+  const went = page.of(SAVE, 'POST').length - before;
+  page.of(SAVE, 'POST').filter((call) => !call.settled).forEach((call) => call.respond(200));
+  return went ? 'sent' : page.window.writeOutcome(change.error);
+}
+const hide = (page, hidden) => {
+  page.document.hidden = hidden;
+  page.document.dispatchEvent({ type: 'visibilitychange' });
+};
+
+test('locks: once the PIN\'s time has run out no change goes, hidden or back, before the policy is read', async () => {
+  for (const timeout of [60, 0]) {
+    for (const app of [false, true]) {
+      const name = `${timeout} s, ${app ? 'app' : 'browser'}`;
+      const page = makePage({ pin: true, timeout, grant: true, ...(app ? { start: state(1, 'visible') } : {}) });
+      await page.clock.advance(0);
+      const away = (hidden, step) => (app ? page.says(state(step, hidden ? 'hidden' : 'visible')) : hide(page, hidden));
+      const still = page.window.solContinuity.visit();
+      assert.strictEqual(await outcomeOf(page), 'sent', name);
+      away(true, 2);
+      if (!app) assert.strictEqual(await outcomeOf(page), 'sent', `${name}: what a view saves as it is hidden`);
+      assert.strictEqual(still(), true, name);
+      await page.clock.advance(600000);
+      page.policyAnswers = false;
+      assert.strictEqual(still(), false, `${name}: work that goes on asks for itself`);
+      if (!app) assert.strictEqual(await outcomeOf(page), 'not_sent', `${name}, hidden`);
+      away(false, 3);
+      await flush();
+      assert.strictEqual(await outcomeOf(page), 'not_sent', `${name}, back`);
+      assert.deepStrictEqual([still(), page.window.solDashboardLock.covered], [false, true], name);
+      page.of('/api/dashboard-lock').filter((call) => !call.settled).forEach((call) => call.respond(200, JSON.stringify(page.policy)));
+      await flush();
+      assert.deepStrictEqual([await outcomeOf(page), still()], ['not_sent', false], name);
+    }
+  }
+});
+
+test('locks: a page that is back in time sends as before', async () => {
+  const page = makePage({ pin: true, grant: true });
+  await page.clock.advance(0);
+  const still = page.window.solContinuity.visit();
+  hide(page, true);
+  await page.clock.advance(60000);
+  assert.strictEqual(await outcomeOf(page), 'sent', 'the PIN still has four minutes');
+  page.policyAnswers = false;
+  hide(page, false);
+  await flush();
+  assert.deepStrictEqual([await outcomeOf(page), still()], ['sent', true]);
+});
+
+test('locks: a device\'s lock counts while the page is hidden, and until the app says it is open', async () => {
+  const pin = makePage({ pin: true, grant: true, types: DEVICE_LOCK });
+  await pin.clock.advance(0);
+  const lock = pin.window.solDashboardLock;
+  lock.deviceState({ version: 1, supported: true, enabled: false, unlocked: false });
+  const visit = pin.window.solContinuity.visit();
+  hide(pin, true);
+  lock.deviceScreenLocked();
+  assert.deepStrictEqual([await outcomeOf(pin), visit()], ['not_sent', false], 'the PIN is asked for after a screen lock');
+
+  const page = makePage({ types: DEVICE_LOCK });
+  await page.clock.advance(0);
+  const say = (unlocked) => page.window.solDashboardLock.deviceState({ version: 1, supported: true, enabled: true, unlocked });
+  say(true);
+  await flush();
+  const still = page.window.solContinuity.visit();
+  assert.strictEqual(await outcomeOf(page), 'sent');
+  hide(page, true);
+  await page.clock.advance(5000);
+  hide(page, false);
+  await flush();
+  assert.strictEqual(await outcomeOf(page), 'not_sent', 'the app hasn\'t said');
+  const behind = page.window.solContinuity.visit();
+  say(true);
+  await flush();
+  assert.deepStrictEqual([await outcomeOf(page), still(), behind(), page.window.solContinuity.visit()()], ['sent', false, false, true],
+    'work from before the lock, or begun behind it, doesn\'t go on after it');
 });
 
 test('refusals: a change alone asks the app, and never reloads what was typed', async () => {

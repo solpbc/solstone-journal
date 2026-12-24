@@ -220,7 +220,7 @@
       pages.delete(ctx);
       // A lost change outlives the view, and must not keep it.
       unsettled.forEach((sent) => { if (sent.page === page) sent.page = sent.late = null; });
-      unsent.forEach((act) => notice(unsettledText('not_sent'), act.where));
+      unsent.forEach((act) => { if (!act.unasked) notice(unsettledText('not_sent'), act.where); });
     });
     return page;
   }
@@ -263,10 +263,12 @@
     let doubted = null; // the same change, sent earlier, that this press asks about
     let asked = null; // the change whose reply this act is waiting for
     let insisted = false; // the owner said to go on although an earlier change is in doubt
+    let vouch = null; // lets go of that doubt, once this change goes
     const ended = window.SolStore.createAbort();
     const timers = new Set();
     const act = {
       intent,
+      unasked,
       where: window.location.pathname,
       held: false, // it hasn't been sent, and nobody has been asked about it
       result: new Promise((resolve) => { finish = resolve; })
@@ -370,6 +372,7 @@
     const say = (title) => { if (!unasked) notice(title, act.where); };
 
     function dispatch(loose, known) {
+      vouch?.();
       const sent = {
         view: ctx.view === 'page' ? String(act.where).split('/')[2] || 'home' : ctx.view,
         mark, intent, shown, repeatable, unasked, loose, page, late,
@@ -513,11 +516,12 @@
       if (last && await landed(last) && same) act.end({ state: 'saved', earlier: true });
       // The owner has answered for it.
       if (!open) return false;
-      unsettled.delete(key);
-      if (!last && repeatable && kind) {
-        carried.delete(mark);
-        sealed.forEach((sent) => { if (sent.mark === mark) sealed.delete(sent); });
-      } else if (!last) vouched.add(voucher);
+      vouch = () => {
+        if (!last && repeatable && kind) {
+          carried.delete(mark);
+          sealed.forEach((sent) => { if (sent.mark === mark) sealed.delete(sent); });
+        } else if (!last) vouched.add(voucher);
+      };
       return true;
     }
 
@@ -562,7 +566,7 @@
           act.end({ state: 'not_sent' });
           return;
         }
-        change = dispatch(Boolean(now && last.intent === intent && (last.lostAt !== null || last.loose)), known);
+        change = dispatch(Boolean(now && !insisted && last.intent === intent && (last.lostAt !== null || last.loose)), known);
       }
       act.held = false;
       limit(onScreenMs() + limitMs);

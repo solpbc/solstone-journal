@@ -105,8 +105,9 @@
     //     const still = solContinuity.visit();
     //     for (const item of items) { if (!still()) break; await change(item); }
     visit() {
-      const at = locks;
-      return () => at === locks;
+      const needed = () => window.solDashboardLock?.pinNeeded === true;
+      const at = needed() ? -1 : locks;
+      return () => !needed() && at === locks;
     },
 
     // Something that starts while the page may ask has just read what it
