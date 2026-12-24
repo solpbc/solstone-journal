@@ -1126,7 +1126,13 @@ journal.cli.importer.error.unknown.source = ไม่รู้จักแหล
 
 journal.cli.importer.error.zone.changed.preview = เขตเวลาเปลี่ยนหลังดูตัวอย่าง ให้ดูตัวอย่างอีกครั้งก่อนนำเข้า
 
-journal.cli.importer.facebook.added = โพสต์ ความคิดเห็น และงานกิจกรรมที่เพิ่มแล้ว: { $value }
+journal.cli.importer.facebook.added = รายการที่เพิ่มแล้ว: { $value }
+
+journal.cli.importer.facebook.album = รูปภาพที่เพิ่มลงใน Facebook
+
+journal.cli.importer.facebook.albumpicturesadded = รูปภาพที่มีเฉพาะในอัลบั้มของคุณและรวมไว้ใน journal แล้ว โดยแต่ละรูปจะแสดงตามวันที่เพิ่มลงใน Facebook: { $value }
+
+journal.cli.importer.facebook.albumpicturesleft = รูปภาพในอัลบั้มของคุณที่ไม่ได้นำเข้าเพราะ journal ของคุณระบุไม่ได้ว่ารูปใดอยู่ในโพสต์ของคุณด้วย: { $value }
 
 journal.cli.importer.facebook.already = นำเข้าไว้ก่อนแล้ว: { $value }
 
@@ -1180,6 +1186,8 @@ journal.cli.importer.facebook.hosted = คุณเป็นผู้จัด�
 
 journal.cli.importer.facebook.html = ไฟล์ส่งออกนี้อยู่ในรูปแบบ HTML ส่งออกข้อมูลของคุณอีกครั้งแล้วเลือก JSON เป็นรูปแบบ
 
+journal.cli.importer.facebook.inalbum = อัลบั้ม: { $value }
+
 journal.cli.importer.facebook.media = รูปภาพ วิดีโอ และไฟล์เสียงที่ไม่ได้นำเข้า: { $value }
 
 journal.cli.importer.facebook.mediaonly = ZIP นี้มีแค่รูปภาพและวิดีโอ ในหน้านำเข้า ให้เริ่มจาก ZIP ที่มีโพสต์หรือแชทของคุณ แล้วเพิ่มไฟล์นี้เข้าไปก่อนเริ่มการนำเข้า
@@ -1206,7 +1214,7 @@ journal.cli.importer.facebook.otherpeople = โพสต์ที่คนอื
 
 journal.cli.importer.facebook.partial = ดำเนินการต่อโดยไม่รวมไฟล์ที่อ่านไม่ได้
 
-journal.cli.importer.facebook.picturechoice = รูปภาพในโพสต์ของคุณ
+journal.cli.importer.facebook.picturechoice = รูปภาพในโพสต์และอัลบั้มของคุณ
 
 journal.cli.importer.facebook.picturechoicechats = รูปภาพในไฟล์ส่งออกนี้
 
@@ -1218,7 +1226,7 @@ journal.cli.importer.facebook.pictureselsewhere = รูปภาพที่ห
 
 journal.cli.importer.facebook.picturesheld = รูปภาพที่ไม่ได้เพิ่มเพราะเคยนำเข้าโพสต์แล้ว: { $value }
 
-journal.cli.importer.facebook.picturesinchats = นำเข้าสำเนาขนาดเล็กของรูปภาพในโพสต์ของคุณและในแชทที่คุณนำเข้า
+journal.cli.importer.facebook.picturesinchats = นำเข้าสำเนาขนาดเล็กของรูปภาพในโพสต์และอัลบั้มของคุณ และในแชทที่คุณนำเข้า
 
 journal.cli.importer.facebook.picturesmissing = รูปภาพที่ไม่ได้นำเข้าเพราะหาไม่พบ: { $value }
 
@@ -1226,7 +1234,7 @@ journal.cli.importer.facebook.picturesnone = ไม่ต้องนำเข�
 
 journal.cli.importer.facebook.picturesnoroom = คอมพิวเตอร์ที่เก็บเจอร์นัลของคุณมีพื้นที่ว่างไม่พอสำหรับรูปภาพเหล่านี้ เพิ่มพื้นที่ว่างหรือเลือกไม่นำเข้ารูปภาพ
 
-journal.cli.importer.facebook.picturesonposts = นำเข้าสำเนาขนาดเล็กของรูปภาพในโพสต์ของคุณ
+journal.cli.importer.facebook.picturesonposts = นำเข้าสำเนาขนาดเล็กของรูปภาพในโพสต์และอัลบั้มของคุณ
 
 journal.cli.importer.facebook.picturesover = รูปภาพที่ไม่ได้นำเข้าเพราะโพสต์ในช่วงห้านาทีนำเข้าได้เพียง 20 รูป: { $value }
 

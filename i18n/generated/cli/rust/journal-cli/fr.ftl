@@ -5586,7 +5586,13 @@ m6a6f75726e616c2e636c692e696d706f727465722e6572726f722e756e6b6e6f776e2e736f75726
 
 m6a6f75726e616c2e636c692e696d706f727465722e6572726f722e7a6f6e652e6368616e6765642e70726576696577 = le fuseau horaire a changé depuis l’aperçu. affiche un nouvel aperçu avant d’importer
 
-m6a6f75726e616c2e636c692e696d706f727465722e66616365626f6f6b2e6164646564 = publications, commentaires et évènements ajoutés : { $value }
+m6a6f75726e616c2e636c692e696d706f727465722e66616365626f6f6b2e6164646564 = éléments ajoutés : { $value }
+
+m6a6f75726e616c2e636c692e696d706f727465722e66616365626f6f6b2e616c62756d = photos ajoutées à Facebook
+
+m6a6f75726e616c2e636c692e696d706f727465722e66616365626f6f6b2e616c62756d70696374757265736164646564 = photos incluses qui sont uniquement dans tes albums, chacune classée à la date de son ajout à Facebook : { $value }
+
+m6a6f75726e616c2e636c692e696d706f727465722e66616365626f6f6b2e616c62756d70696374757265736c656674 = photos de tes albums ignorées, car ton journal n’a pas pu déterminer lesquelles sont aussi dans tes publications : { $value }
 
 m6a6f75726e616c2e636c692e696d706f727465722e66616365626f6f6b2e616c7265616479 = déjà importés auparavant : { $value }
 
@@ -5640,6 +5646,8 @@ m6a6f75726e616c2e636c692e696d706f727465722e66616365626f6f6b2e686f73746564 = tu a
 
 m6a6f75726e616c2e636c692e696d706f727465722e66616365626f6f6b2e68746d6c = cet export est au format HTML. exporte à nouveau tes informations et choisis le format JSON.
 
+m6a6f75726e616c2e636c692e696d706f727465722e66616365626f6f6b2e696e616c62756d = album : { $value }
+
 m6a6f75726e616c2e636c692e696d706f727465722e66616365626f6f6b2e6d65646961 = photos, vidéos et fichiers audio, non importés : { $value }
 
 m6a6f75726e616c2e636c692e696d706f727465722e66616365626f6f6b2e6d656469616f6e6c79 = ce ZIP ne contient que des photos et des vidéos. dans la vue d’importation, commence par le ZIP qui contient tes publications ou tes discussions, puis ajoute le ZIP de photos et de vidéos avant de lancer l’importation.
@@ -5666,7 +5674,7 @@ m6a6f75726e616c2e636c692e696d706f727465722e66616365626f6f6b2e6f7468657270656f706
 
 m6a6f75726e616c2e636c692e696d706f727465722e66616365626f6f6b2e7061727469616c = continuer sans les fichiers qui n’ont pas pu être lus
 
-m6a6f75726e616c2e636c692e696d706f727465722e66616365626f6f6b2e7069637475726563686f696365 = photos de tes publications
+m6a6f75726e616c2e636c692e696d706f727465722e66616365626f6f6b2e7069637475726563686f696365 = photos de tes publications et de tes albums
 
 m6a6f75726e616c2e636c692e696d706f727465722e66616365626f6f6b2e7069637475726563686f6963656368617473 = photos de cet export
 
@@ -5678,7 +5686,7 @@ m6a6f75726e616c2e636c692e696d706f727465722e66616365626f6f6b2e7069637475726573656
 
 m6a6f75726e616c2e636c692e696d706f727465722e66616365626f6f6b2e706963747572657368656c64 = photos non ajoutées, car leurs publications ont déjà été importées : { $value }
 
-m6a6f75726e616c2e636c692e696d706f727465722e66616365626f6f6b2e7069637475726573696e6368617473 = importer de petites copies des photos de tes publications et des discussions que tu importes
+m6a6f75726e616c2e636c692e696d706f727465722e66616365626f6f6b2e7069637475726573696e6368617473 = importer de petites copies des photos de tes publications, de tes albums et des discussions que tu importes
 
 m6a6f75726e616c2e636c692e696d706f727465722e66616365626f6f6b2e70696374757265736d697373696e67 = photos ignorées, car elles n’ont pas été trouvées : { $value }
 
@@ -5686,7 +5694,7 @@ m6a6f75726e616c2e636c692e696d706f727465722e66616365626f6f6b2e70696374757265736e6
 
 m6a6f75726e616c2e636c692e696d706f727465722e66616365626f6f6b2e70696374757265736e6f726f6f6d = l’ordinateur de ton journal n’a pas assez d’espace libre pour ces photos. libère de l’espace ou n’importe pas les photos.
 
-m6a6f75726e616c2e636c692e696d706f727465722e66616365626f6f6b2e70696374757265736f6e706f737473 = importer de petites copies des photos de tes publications
+m6a6f75726e616c2e636c692e696d706f727465722e66616365626f6f6b2e70696374757265736f6e706f737473 = importer de petites copies des photos de tes publications et de tes albums
 
 m6a6f75726e616c2e636c692e696d706f727465722e66616365626f6f6b2e70696374757265736f766572 = photos ignorées, car cinq minutes de publications sont limitées à 20 photos : { $value }
 

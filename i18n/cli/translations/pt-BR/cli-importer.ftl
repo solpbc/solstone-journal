@@ -1668,7 +1668,13 @@ journal.cli.importer.error.unknown.source = fonte de importação desconhecida: 
 
 journal.cli.importer.error.zone.changed.preview = o fuso horário mudou depois da prévia; veja a prévia novamente antes de importar
 
-journal.cli.importer.facebook.added = publicações, comentários e eventos adicionados: { $value }
+journal.cli.importer.facebook.added = itens adicionados: { $value }
+
+journal.cli.importer.facebook.album = imagens adicionadas ao Facebook
+
+journal.cli.importer.facebook.albumpicturesadded = imagens incluídas que estão só nos seus álbuns, cada uma registrada no seu diário com a data em que foi adicionada ao Facebook: { $value }
+
+journal.cli.importer.facebook.albumpicturesleft = imagens dos seus álbuns deixadas de fora porque seu diário não conseguiu identificar quais também estão nas suas publicações: { $value }
 
 journal.cli.importer.facebook.already = já importados antes: { $value }
 
@@ -1722,6 +1728,8 @@ journal.cli.importer.facebook.hosted = você organizou este evento
 
 journal.cli.importer.facebook.html = esta exportação está em formato HTML. exporte suas informações novamente e escolha JSON como formato.
 
+journal.cli.importer.facebook.inalbum = álbum: { $value }
+
 journal.cli.importer.facebook.media = imagens, vídeos e arquivos de som, não importados: { $value }
 
 journal.cli.importer.facebook.mediaonly = este ZIP só tem imagens e vídeos. na tela de importações, comece pelo ZIP que tem suas publicações ou conversas e adicione este antes de iniciar a importação.
@@ -1748,7 +1756,7 @@ journal.cli.importer.facebook.otherpeople = publicações que outras pessoas esc
 
 journal.cli.importer.facebook.partial = continuar sem os arquivos que não puderam ser lidos
 
-journal.cli.importer.facebook.picturechoice = imagens nas suas publicações
+journal.cli.importer.facebook.picturechoice = imagens nas suas publicações e nos seus álbuns
 
 journal.cli.importer.facebook.picturechoicechats = imagens nesta exportação
 
@@ -1760,7 +1768,7 @@ journal.cli.importer.facebook.pictureselsewhere = imagens que não foram encontr
 
 journal.cli.importer.facebook.picturesheld = imagens não adicionadas porque as publicações delas já tinham sido importadas: { $value }
 
-journal.cli.importer.facebook.picturesinchats = importar cópias pequenas das que estão nas suas publicações e nas conversas que você importar
+journal.cli.importer.facebook.picturesinchats = importar cópias pequenas das que estão nas suas publicações, nos seus álbuns e nas conversas que você importar
 
 journal.cli.importer.facebook.picturesmissing = imagens deixadas de fora porque não foram encontradas: { $value }
 
@@ -1768,7 +1776,7 @@ journal.cli.importer.facebook.picturesnone = deixar de fora
 
 journal.cli.importer.facebook.picturesnoroom = não há espaço livre suficiente no computador em que seu diário roda para estas imagens. libere espaço ou deixe as imagens de fora.
 
-journal.cli.importer.facebook.picturesonposts = importar cópias pequenas das que estão nas suas publicações
+journal.cli.importer.facebook.picturesonposts = importar cópias pequenas das que estão nas suas publicações e nos seus álbuns
 
 journal.cli.importer.facebook.picturesover = imagens deixadas de fora porque só 20 podem entrar a cada cinco minutos de publicações: { $value }
 

@@ -4,7 +4,7 @@
 //! Turns the export's several record shapes into one, and merges the copies it
 //! keeps of a single event in more than one file.
 
-use std::collections::BTreeMap;
+use std::collections::{BTreeMap, BTreeSet};
 use std::io;
 
 use serde::{Deserialize, Serialize};
@@ -31,6 +31,7 @@ pub(super) enum Shape {
     EventResponses,
     HostedEvent,
     Friend,
+    Album,
 }
 
 /// Part of a record's identity, so a variant must never be renamed.
@@ -49,6 +50,8 @@ pub enum Surface {
     Reaction,
     Friend,
     GroupJoin,
+    /// Pictures that nothing else in the export names.
+    Album,
 }
 
 impl Surface {
@@ -78,7 +81,7 @@ pub struct Record {
     /// The sentence Facebook wrote about it, in the export's language.
     #[serde(default, skip_serializing_if = "String::is_empty")]
     pub sentence: String,
-    /// An event, friend, group or life event's name.
+    /// An event, friend, group, life event or album's name.
     #[serde(default, skip_serializing_if = "String::is_empty")]
     pub name: String,
     #[serde(default, skip_serializing_if = "String::is_empty")]
@@ -157,6 +160,9 @@ pub struct Contents {
     pub unrecognized: usize,
     pub other_people: usize,
     pub trash: usize,
+    /// Pictures an album lists when not every file that could name them was
+    /// read. They may be on a post, so they are left out.
+    pub unsure: Vec<String>,
 }
 
 /// Facebook writes each byte of UTF-8 text as its own character. Undo that only
@@ -256,10 +262,26 @@ fn place_spot(latitude: Option<f64>, longitude: Option<f64>, address: &str) -> O
         })
 }
 
-fn push_media(record: &mut Record, media: &Value) {
-    let uri = repair(media["uri"].as_str().unwrap_or_default())
+fn uri(media: &Value) -> String {
+    repair(media["uri"].as_str().unwrap_or_default())
         .trim()
-        .to_owned();
+        .to_owned()
+}
+
+/// Every file named anywhere in a value.
+fn uris(value: &Value, out: &mut BTreeSet<String>) {
+    match value {
+        Value::Array(rows) => rows.iter().for_each(|row| uris(row, out)),
+        Value::Object(map) => {
+            out.insert(uri(value));
+            map.values().for_each(|value| uris(value, out));
+        }
+        _ => {}
+    }
+}
+
+fn push_media(record: &mut Record, media: &Value) {
+    let uri = uri(media);
     if uri.is_empty() {
         record.unnamed += 1;
     } else {
@@ -538,6 +560,17 @@ fn event(row: &Value, hosted: bool) -> Option<Record> {
     Some(record)
 }
 
+/// One picture in a list of them. When it was added is the only date most have.
+fn listed(album: &Value, row: &Value) -> Option<Record> {
+    let mut record = Record::new(Surface::Album, usable(row["creation_timestamp"].as_i64())?);
+    record.name = text(&album["name"]);
+    record.description = text(&album["description"]);
+    record.words = text(&row["description"]);
+    record.pictures = 1;
+    push_media(&mut record, row);
+    Some(record)
+}
+
 fn is_record(row: &Value) -> bool {
     row.as_object().is_some_and(|map| {
         ["timestamp", "label_values", "start_timestamp"]
@@ -574,6 +607,9 @@ pub fn read(export: &mut Export) -> io::Result<Contents> {
     let mut check_ins = Vec::new();
     let mut reels = Vec::new();
     let mut events: BTreeMap<(i64, String), Record> = BTreeMap::new();
+    // Whether or not the row that names a file could be used.
+    let mut claimed = BTreeSet::new();
+    let has_posts = export.files.iter().any(|file| file.shape == Shape::Post);
     // The same reactions are written to a plain file and to numbered ones.
     let mut reactions: [BTreeMap<i64, Vec<Record>>; 2] = Default::default();
 
@@ -582,6 +618,7 @@ pub fn read(export: &mut Export) -> io::Result<Contents> {
             out.unreadable.push(file.path);
             continue;
         };
+        uris(&value, &mut claimed);
         if file.shape == Shape::EventResponses {
             let responses = value
                 .get("event_responses_v2")
@@ -622,7 +659,7 @@ pub fn read(export: &mut Export) -> io::Result<Contents> {
                 Shape::GroupJoin => named(Surface::GroupJoin, row),
                 Shape::Friend => named(Surface::Friend, row),
                 Shape::HostedEvent => event(row, true),
-                Shape::EventResponses => None,
+                Shape::EventResponses | Shape::Album => None,
             };
             let Some(record) = record else {
                 out.undated += 1;
@@ -673,6 +710,37 @@ pub fn read(export: &mut Export) -> io::Result<Contents> {
         }
     }
     out.records.extend(numbered.into_values().flatten());
+
+    // An album lists the pictures on posts too, and those come in with the post.
+    let sure = has_posts && out.unreadable.is_empty();
+    for file in std::mem::take(&mut export.albums) {
+        let Ok(album) = export.json(&file) else {
+            out.unreadable.push(file.path);
+            continue;
+        };
+        let Some(rows) = ["photos", "other_photos_v2"]
+            .iter()
+            .find_map(|key| album[*key].as_array())
+        else {
+            out.unrecognized += 1;
+            continue;
+        };
+        for row in rows {
+            let uri = uri(row);
+            if uri.is_empty() {
+                out.unrecognized += 1;
+                continue;
+            }
+            if super::pictures::is_video(&uri) || !claimed.insert(uri.clone()) {
+                continue;
+            }
+            match listed(&album, row) {
+                _ if !sure => out.unsure.push(uri),
+                Some(record) => out.records.push(record),
+                None => out.undated += 1,
+            }
+        }
+    }
     out.records
         .sort_by_key(|record| (record.at, record.surface));
     Ok(out)

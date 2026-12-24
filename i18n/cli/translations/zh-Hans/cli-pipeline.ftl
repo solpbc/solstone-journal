@@ -1126,7 +1126,13 @@ journal.cli.importer.error.unknown.source = 未知的导入器来源：{ $source
 
 journal.cli.importer.error.zone.changed.preview = 时区在预览后已改变；导入前再预览一次
 
-journal.cli.importer.facebook.added = 已添加的帖子、评论和活动：{ $value }
+journal.cli.importer.facebook.added = 已添加的项：{ $value }
+
+journal.cli.importer.facebook.album = 添加到 Facebook 的照片
+
+journal.cli.importer.facebook.albumpicturesadded = 仅出现在你的相册中且已导入的照片（每张都按添加到 Facebook 的日期归档）：{ $value }
+
+journal.cli.importer.facebook.albumpicturesleft = 因你的 journal 无法判断哪些也在你的帖子中而略过的相册照片：{ $value }
 
 journal.cli.importer.facebook.already = 之前已导入：{ $value }
 
@@ -1180,6 +1186,8 @@ journal.cli.importer.facebook.hosted = 你主办了这个活动
 
 journal.cli.importer.facebook.html = 这份导出是 HTML 格式。重新导出你的信息，并选择 JSON 作为格式。
 
+journal.cli.importer.facebook.inalbum = 相册：{ $value }
+
 journal.cli.importer.facebook.media = 未导入的照片、视频和音频文件：{ $value }
 
 journal.cli.importer.facebook.mediaonly = 这个 ZIP 里只有照片和视频。在导入视图中，先选择包含你的帖子或聊天记录的 ZIP，开始导入前再把这个 ZIP 添加进去。
@@ -1206,7 +1214,7 @@ journal.cli.importer.facebook.otherpeople = 其他人在你的时间线上发布
 
 journal.cli.importer.facebook.partial = 不包含无法读取的文件而继续
 
-journal.cli.importer.facebook.picturechoice = 你帖子中的照片
+journal.cli.importer.facebook.picturechoice = 你帖子和相册中的照片
 
 journal.cli.importer.facebook.picturechoicechats = 这份导出中的照片
 
@@ -1218,7 +1226,7 @@ journal.cli.importer.facebook.pictureselsewhere = 未找到的照片（可能在
 
 journal.cli.importer.facebook.picturesheld = 因帖子以前已导入而未添加的照片：{ $value }
 
-journal.cli.importer.facebook.picturesinchats = 导入你帖子中以及所导入聊天中照片的小尺寸副本
+journal.cli.importer.facebook.picturesinchats = 从你的帖子、相册以及你导入的聊天中导入照片的小尺寸副本
 
 journal.cli.importer.facebook.picturesmissing = 因未找到而略过的照片：{ $value }
 
@@ -1226,7 +1234,7 @@ journal.cli.importer.facebook.picturesnone = 不导入
 
 journal.cli.importer.facebook.picturesnoroom = 运行你的 journal 的电脑没有足够的可用空间来存放这些照片。腾出一些空间，或不导入照片。
 
-journal.cli.importer.facebook.picturesonposts = 导入你帖子中照片的小尺寸副本
+journal.cli.importer.facebook.picturesonposts = 导入你帖子和相册中照片的小尺寸副本
 
 journal.cli.importer.facebook.picturesover = 因任意五分钟内的帖子最多只能导入 20 张而略过的照片：{ $value }
 

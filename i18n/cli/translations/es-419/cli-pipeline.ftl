@@ -526,7 +526,13 @@ journal.cli.backup.offload.media.byte.overflow = desbordamiento del total de byt
 
 journal.cli.backup.offload.media.file.overflow = desbordamiento del total de archivos multimedia
 
-journal.cli.importer.facebook.added = publicaciones, comentarios y eventos agregados: { $value }
+journal.cli.importer.facebook.added = elementos agregados: { $value }
+
+journal.cli.importer.facebook.album = fotos agregadas a Facebook
+
+journal.cli.importer.facebook.albumpicturesadded = fotos incluidas que están solo en tus álbumes, cada una registrada en tu diario con la fecha en que se agregó a Facebook: { $value }
+
+journal.cli.importer.facebook.albumpicturesleft = fotos de tus álbumes omitidas porque tu diario no pudo determinar cuáles están también en tus publicaciones: { $value }
 
 journal.cli.importer.facebook.already = ya se habían traído antes: { $value }
 
@@ -580,6 +586,8 @@ journal.cli.importer.facebook.hosted = organizaste este evento
 
 journal.cli.importer.facebook.html = esta exportación está en formato HTML. exporta tu información de nuevo y elige JSON como formato.
 
+journal.cli.importer.facebook.inalbum = álbum: { $value }
+
 journal.cli.importer.facebook.media = fotos, videos y archivos de audio que no se trajeron: { $value }
 
 journal.cli.importer.facebook.mediaonly = este ZIP solo tiene fotos y videos. en la vista de importaciones, empieza con el ZIP que tiene tus publicaciones o chats y agrégale este antes de iniciar la importación.
@@ -606,7 +614,7 @@ journal.cli.importer.facebook.otherpeople = publicaciones de otras personas en t
 
 journal.cli.importer.facebook.partial = continuar sin los archivos que no se pudieron leer
 
-journal.cli.importer.facebook.picturechoice = fotos de tus publicaciones
+journal.cli.importer.facebook.picturechoice = fotos de tus publicaciones y álbumes
 
 journal.cli.importer.facebook.picturechoicechats = fotos de esta exportación
 
@@ -618,7 +626,7 @@ journal.cli.importer.facebook.pictureselsewhere = fotos que no se encontraron, p
 
 journal.cli.importer.facebook.picturesheld = fotos que no se agregaron porque sus publicaciones ya se habían traído: { $value }
 
-journal.cli.importer.facebook.picturesinchats = traer copias pequeñas de las fotos de tus publicaciones y de los chats que traigas
+journal.cli.importer.facebook.picturesinchats = traer copias pequeñas de las fotos de tus publicaciones, de tus álbumes y de los chats que traigas
 
 journal.cli.importer.facebook.picturesmissing = fotos omitidas porque no se encontraron: { $value }
 
@@ -626,7 +634,7 @@ journal.cli.importer.facebook.picturesnone = dejarlas fuera
 
 journal.cli.importer.facebook.picturesnoroom = no hay espacio suficiente para estas fotos en la computadora donde está tu diario. libera espacio o deja las fotos fuera.
 
-journal.cli.importer.facebook.picturesonposts = traer copias pequeñas de las fotos de tus publicaciones
+journal.cli.importer.facebook.picturesonposts = traer copias pequeñas de las fotos de tus publicaciones y álbumes
 
 journal.cli.importer.facebook.picturesover = fotos omitidas porque solo se pueden traer 20 de cada cinco minutos de publicaciones: { $value }
 

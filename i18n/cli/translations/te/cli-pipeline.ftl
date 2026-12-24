@@ -524,7 +524,13 @@ journal.cli.backup.offload.media.byte.overflow = మీడియా బైట్
 
 journal.cli.backup.offload.media.file.overflow = మీడియా ఫైల్ మొత్తం ఓవర్‌ఫ్లో
 
-journal.cli.importer.facebook.added = చేర్చిన పోస్ట్‌లు, వ్యాఖ్యలు, ఈవెంట్‌లు: { $value }
+journal.cli.importer.facebook.added = చేర్చిన అంశాలు: { $value }
+
+journal.cli.importer.facebook.album = Facebookకు జోడించిన చిత్రాలు
+
+journal.cli.importer.facebook.albumpicturesadded = మీ ఆల్బమ్‌లలో మాత్రమే ఉన్న చిత్రాల్లో మీ జర్నల్‌లో చేర్చినవి (ప్రతి చిత్రం దాన్ని Facebookకు జోడించిన తేదీతో కనిపిస్తుంది): { $value }
+
+journal.cli.importer.facebook.albumpicturesleft = మీ ఆల్బమ్‌ల నుంచి వదిలేసిన చిత్రాలు (వీటిలో ఏవి మీ పోస్ట్‌లలో కూడా ఉన్నాయో మీ జర్నల్ తేల్చలేకపోయింది): { $value }
 
 journal.cli.importer.facebook.already = ఇంతకు ముందే తీసుకువచ్చినవి: { $value }
 
@@ -578,6 +584,8 @@ journal.cli.importer.facebook.hosted = ఈ ఈవెంట్‌ను మీర
 
 journal.cli.importer.facebook.html = ఈ ఎగుమతి HTML ఫార్మాట్‌లో ఉంది. మీ సమాచారాన్ని మళ్ళీ ఎగుమతి చేసి, ఫార్మాట్‌గా JSON ఎంచుకోండి.
 
+journal.cli.importer.facebook.inalbum = ఆల్బమ్: { $value }
+
 journal.cli.importer.facebook.media = తీసుకురాని చిత్రాలు, వీడియోలు, ఆడియో ఫైల్‌లు: { $value }
 
 journal.cli.importer.facebook.mediaonly = ఈ ZIP లో చిత్రాలు, వీడియోలు మాత్రమే ఉన్నాయి. దిగుమతుల వ్యూలో, మీ పోస్ట్‌లు లేదా చాట్‌లు ఉన్న ZIP తో ప్రారంభించండి. దిగుమతిని ప్రారంభించే ముందు దానికి ఈ ZIP ను జోడించండి.
@@ -604,7 +612,7 @@ journal.cli.importer.facebook.otherpeople = మీ టైమ్‌లైన్�
 
 journal.cli.importer.facebook.partial = చదవలేకపోయిన ఫైల్‌లు లేకుండా కొనసాగించండి
 
-journal.cli.importer.facebook.picturechoice = మీ పోస్ట్‌లలోని చిత్రాలు
+journal.cli.importer.facebook.picturechoice = మీ పోస్ట్‌లు, ఆల్బమ్‌లలోని చిత్రాలు
 
 journal.cli.importer.facebook.picturechoicechats = ఈ ఎగుమతిలోని చిత్రాలు
 
@@ -616,7 +624,7 @@ journal.cli.importer.facebook.pictureselsewhere = దొరకని చిత�
 
 journal.cli.importer.facebook.picturesheld = వాటి పోస్ట్‌లను ముందే తీసుకువచ్చినందున చేర్చని చిత్రాలు: { $value }
 
-journal.cli.importer.facebook.picturesinchats = మీ పోస్ట్‌లలో, మీరు తీసుకువచ్చే చాట్‌లలో ఉన్న చిత్రాల చిన్న కాపీలను తీసుకురండి
+journal.cli.importer.facebook.picturesinchats = మీ పోస్ట్‌లు, ఆల్బమ్‌లు, మీరు తీసుకువచ్చే చాట్‌లలో ఉన్న చిత్రాల చిన్న కాపీలను తీసుకురండి
 
 journal.cli.importer.facebook.picturesmissing = దొరకకపోవడంతో వదిలేసిన చిత్రాలు: { $value }
 
@@ -624,7 +632,7 @@ journal.cli.importer.facebook.picturesnone = వాటిని వదిలే�
 
 journal.cli.importer.facebook.picturesnoroom = మీ జర్నల్ ఉన్న కంప్యూటర్‌లో ఈ చిత్రాలకు తగినంత ఖాళీ లేదు. ఖాళీ చేయండి లేదా చిత్రాలను వదిలేయండి.
 
-journal.cli.importer.facebook.picturesonposts = మీ పోస్ట్‌లలోని చిత్రాల చిన్న కాపీలను తీసుకురండి
+journal.cli.importer.facebook.picturesonposts = మీ పోస్ట్‌లు, ఆల్బమ్‌లలోని చిత్రాల చిన్న కాపీలను తీసుకురండి
 
 journal.cli.importer.facebook.picturesover = ఐదు నిమిషాల పోస్ట్‌ల నుండి 20 మాత్రమే తేగలిగినందున వదిలేసిన చిత్రాలు: { $value }
 

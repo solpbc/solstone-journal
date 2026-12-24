@@ -5415,7 +5415,13 @@ m6a6f75726e616c2e636c692e696d706f727465722e6572726f722e756e6b6e6f776e2e736f75726
 
 m6a6f75726e616c2e636c692e696d706f727465722e6572726f722e7a6f6e652e6368616e6765642e70726576696577 = die Zeitzone hat sich nach der Vorschau geändert; zeig die Vorschau erneut an, bevor du importierst
 
-m6a6f75726e616c2e636c692e696d706f727465722e66616365626f6f6b2e6164646564 = hinzugefügte Beiträge, Kommentare und Veranstaltungen: { $value }
+m6a6f75726e616c2e636c692e696d706f727465722e66616365626f6f6b2e6164646564 = hinzugefügte Elemente: { $value }
+
+m6a6f75726e616c2e636c692e696d706f727465722e66616365626f6f6b2e616c62756d = zu Facebook hinzugefügte Bilder
+
+m6a6f75726e616c2e636c692e696d706f727465722e66616365626f6f6b2e616c62756d70696374757265736164646564 = übernommene Bilder, die nur in deinen Alben sind (jedes Bild ist im Journal dem Tag zugeordnet, an dem es zu Facebook hinzugefügt wurde): { $value }
+
+m6a6f75726e616c2e636c692e696d706f727465722e66616365626f6f6b2e616c62756d70696374757265736c656674 = ausgelassene Bilder aus deinen Alben, weil dein Journal nicht feststellen konnte, welche davon auch in deinen Beiträgen sind: { $value }
 
 m6a6f75726e616c2e636c692e696d706f727465722e66616365626f6f6b2e616c7265616479 = bereits früher übernommen: { $value }
 
@@ -5469,6 +5475,8 @@ m6a6f75726e616c2e636c692e696d706f727465722e66616365626f6f6b2e686f73746564 = du h
 
 m6a6f75726e616c2e636c692e696d706f727465722e66616365626f6f6b2e68746d6c = dieser Export ist im HTML-Format. exportiere deine Informationen noch einmal und wähle JSON als Format.
 
+m6a6f75726e616c2e636c692e696d706f727465722e66616365626f6f6b2e696e616c62756d = Album: { $value }
+
 m6a6f75726e616c2e636c692e696d706f727465722e66616365626f6f6b2e6d65646961 = Bilder, Videos und Audiodateien, nicht übernommen: { $value }
 
 m6a6f75726e616c2e636c692e696d706f727465722e66616365626f6f6b2e6d656469616f6e6c79 = dieses ZIP enthält nur Bilder und Videos. beginne in der Ansicht Import mit dem ZIP, das deine Beiträge oder Chats enthält, und füge dann das ZIP mit den Bildern und Videos hinzu, bevor du den Import startest.
@@ -5495,7 +5503,7 @@ m6a6f75726e616c2e636c692e696d706f727465722e66616365626f6f6b2e6f7468657270656f706
 
 m6a6f75726e616c2e636c692e696d706f727465722e66616365626f6f6b2e7061727469616c = ohne die Dateien fortfahren, die nicht gelesen werden konnten
 
-m6a6f75726e616c2e636c692e696d706f727465722e66616365626f6f6b2e7069637475726563686f696365 = Bilder in deinen Beiträgen
+m6a6f75726e616c2e636c692e696d706f727465722e66616365626f6f6b2e7069637475726563686f696365 = Bilder in deinen Beiträgen und Alben
 
 m6a6f75726e616c2e636c692e696d706f727465722e66616365626f6f6b2e7069637475726563686f6963656368617473 = Bilder in diesem Export
 
@@ -5507,7 +5515,7 @@ m6a6f75726e616c2e636c692e696d706f727465722e66616365626f6f6b2e7069637475726573656
 
 m6a6f75726e616c2e636c692e696d706f727465722e66616365626f6f6b2e706963747572657368656c64 = nicht hinzugefügte Bilder, weil ihre Beiträge schon früher übernommen wurden: { $value }
 
-m6a6f75726e616c2e636c692e696d706f727465722e66616365626f6f6b2e7069637475726573696e6368617473 = kleine Kopien der Bilder in deinen Beiträgen und in den Chats übernehmen, die du importierst
+m6a6f75726e616c2e636c692e696d706f727465722e66616365626f6f6b2e7069637475726573696e6368617473 = kleine Kopien der Bilder in deinen Beiträgen, deinen Alben und den Chats übernehmen, die du importierst
 
 m6a6f75726e616c2e636c692e696d706f727465722e66616365626f6f6b2e70696374757265736d697373696e67 = Bilder, die nicht gefunden und deshalb ausgelassen wurden: { $value }
 
@@ -5515,7 +5523,7 @@ m6a6f75726e616c2e636c692e696d706f727465722e66616365626f6f6b2e70696374757265736e6
 
 m6a6f75726e616c2e636c692e696d706f727465722e66616365626f6f6b2e70696374757265736e6f726f6f6d = auf dem Computer mit deinem Journal ist nicht genug Platz für diese Bilder. gib Speicherplatz frei oder lass die Bilder aus.
 
-m6a6f75726e616c2e636c692e696d706f727465722e66616365626f6f6b2e70696374757265736f6e706f737473 = kleine Kopien der Bilder in deinen Beiträgen übernehmen
+m6a6f75726e616c2e636c692e696d706f727465722e66616365626f6f6b2e70696374757265736f6e706f737473 = kleine Kopien der Bilder in deinen Beiträgen und Alben übernehmen
 
 m6a6f75726e616c2e636c692e696d706f727465722e66616365626f6f6b2e70696374757265736f766572 = ausgelassene Bilder, weil aus fünf Minuten Beiträgen nur 20 übernommen werden können: { $value }
 

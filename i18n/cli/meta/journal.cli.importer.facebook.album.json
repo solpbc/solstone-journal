@@ -1,0 +1,16 @@
+{
+  "description": "Facebook export import and review.",
+  "context": "Written above pictures from a Facebook album, beside the time they were added to Facebook. \"Pictures\" is the noun.",
+  "bundles": [
+    "journal-cli"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "18a145350024e91c2a2afe0824d6d5b4a7861ca8418b490b26594835b3374464",
+  "max_length": 140,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-cli"
+  ]
+}

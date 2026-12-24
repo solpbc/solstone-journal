@@ -5586,7 +5586,13 @@ m6a6f75726e616c2e636c692e696d706f727465722e6572726f722e756e6b6e6f776e2e736f75726
 
 m6a6f75726e616c2e636c692e696d706f727465722e6572726f722e7a6f6e652e6368616e6765642e70726576696577 = o fuso horário mudou depois da prévia; veja a prévia novamente antes de importar
 
-m6a6f75726e616c2e636c692e696d706f727465722e66616365626f6f6b2e6164646564 = publicações, comentários e eventos adicionados: { $value }
+m6a6f75726e616c2e636c692e696d706f727465722e66616365626f6f6b2e6164646564 = itens adicionados: { $value }
+
+m6a6f75726e616c2e636c692e696d706f727465722e66616365626f6f6b2e616c62756d = imagens adicionadas ao Facebook
+
+m6a6f75726e616c2e636c692e696d706f727465722e66616365626f6f6b2e616c62756d70696374757265736164646564 = imagens incluídas que estão só nos seus álbuns, cada uma registrada no seu diário com a data em que foi adicionada ao Facebook: { $value }
+
+m6a6f75726e616c2e636c692e696d706f727465722e66616365626f6f6b2e616c62756d70696374757265736c656674 = imagens dos seus álbuns deixadas de fora porque seu diário não conseguiu identificar quais também estão nas suas publicações: { $value }
 
 m6a6f75726e616c2e636c692e696d706f727465722e66616365626f6f6b2e616c7265616479 = já importados antes: { $value }
 
@@ -5640,6 +5646,8 @@ m6a6f75726e616c2e636c692e696d706f727465722e66616365626f6f6b2e686f73746564 = voc�
 
 m6a6f75726e616c2e636c692e696d706f727465722e66616365626f6f6b2e68746d6c = esta exportação está em formato HTML. exporte suas informações novamente e escolha JSON como formato.
 
+m6a6f75726e616c2e636c692e696d706f727465722e66616365626f6f6b2e696e616c62756d = álbum: { $value }
+
 m6a6f75726e616c2e636c692e696d706f727465722e66616365626f6f6b2e6d65646961 = imagens, vídeos e arquivos de som, não importados: { $value }
 
 m6a6f75726e616c2e636c692e696d706f727465722e66616365626f6f6b2e6d656469616f6e6c79 = este ZIP só tem imagens e vídeos. na tela de importações, comece pelo ZIP que tem suas publicações ou conversas e adicione este antes de iniciar a importação.
@@ -5666,7 +5674,7 @@ m6a6f75726e616c2e636c692e696d706f727465722e66616365626f6f6b2e6f7468657270656f706
 
 m6a6f75726e616c2e636c692e696d706f727465722e66616365626f6f6b2e7061727469616c = continuar sem os arquivos que não puderam ser lidos
 
-m6a6f75726e616c2e636c692e696d706f727465722e66616365626f6f6b2e7069637475726563686f696365 = imagens nas suas publicações
+m6a6f75726e616c2e636c692e696d706f727465722e66616365626f6f6b2e7069637475726563686f696365 = imagens nas suas publicações e nos seus álbuns
 
 m6a6f75726e616c2e636c692e696d706f727465722e66616365626f6f6b2e7069637475726563686f6963656368617473 = imagens nesta exportação
 
@@ -5678,7 +5686,7 @@ m6a6f75726e616c2e636c692e696d706f727465722e66616365626f6f6b2e7069637475726573656
 
 m6a6f75726e616c2e636c692e696d706f727465722e66616365626f6f6b2e706963747572657368656c64 = imagens não adicionadas porque as publicações delas já tinham sido importadas: { $value }
 
-m6a6f75726e616c2e636c692e696d706f727465722e66616365626f6f6b2e7069637475726573696e6368617473 = importar cópias pequenas das que estão nas suas publicações e nas conversas que você importar
+m6a6f75726e616c2e636c692e696d706f727465722e66616365626f6f6b2e7069637475726573696e6368617473 = importar cópias pequenas das que estão nas suas publicações, nos seus álbuns e nas conversas que você importar
 
 m6a6f75726e616c2e636c692e696d706f727465722e66616365626f6f6b2e70696374757265736d697373696e67 = imagens deixadas de fora porque não foram encontradas: { $value }
 
@@ -5686,7 +5694,7 @@ m6a6f75726e616c2e636c692e696d706f727465722e66616365626f6f6b2e70696374757265736e6
 
 m6a6f75726e616c2e636c692e696d706f727465722e66616365626f6f6b2e70696374757265736e6f726f6f6d = não há espaço livre suficiente no computador em que seu diário roda para estas imagens. libere espaço ou deixe as imagens de fora.
 
-m6a6f75726e616c2e636c692e696d706f727465722e66616365626f6f6b2e70696374757265736f6e706f737473 = importar cópias pequenas das que estão nas suas publicações
+m6a6f75726e616c2e636c692e696d706f727465722e66616365626f6f6b2e70696374757265736f6e706f737473 = importar cópias pequenas das que estão nas suas publicações e nos seus álbuns
 
 m6a6f75726e616c2e636c692e696d706f727465722e66616365626f6f6b2e70696374757265736f766572 = imagens deixadas de fora porque só 20 podem entrar a cada cinco minutos de publicações: { $value }
 

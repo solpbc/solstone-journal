@@ -17,7 +17,7 @@ use super::records::{Record, Surface};
 use super::{Export, Refusal, invalid, read};
 use crate::chats::{Place, Selection, day, history as chats_held};
 use crate::save::SegmentFile;
-use crate::shared::{WINDOW_SECONDS, window_by_offset};
+use crate::shared::{WINDOW_SECONDS, Window, window_by_offset};
 use crate::takeout::keep_plan;
 use crate::takeout::plan::{ProductPlan, free_segment, live_records};
 
@@ -74,11 +74,15 @@ fn identity(record: &Record) -> Surface {
     }
 }
 
-/// What a record says. Media and ids are left out: both change between exports
-/// of the same post.
+/// What a record says. A post's media and ids are left out: both can change
+/// between exports of the same post.
 fn content(record: &Record) -> io::Result<String> {
     if record.surface == Surface::Event {
         return hash(&record.name);
+    }
+    if record.surface == Surface::Album {
+        // The owner can rename an album or change a caption. It is the same picture.
+        return hash(&record.media.first().and_then(|uri| uri.rsplit('/').next()));
     }
     hash(&(&record.words, record.name.to_lowercase()))
 }
@@ -93,9 +97,13 @@ pub(super) struct Sorted {
 /// Compare one export with what earlier imports hold. In each second of each
 /// surface: the same words are the same record, a leftover pairs with a held
 /// record as an edit of it, and only what remains is new.
+///
+/// `lands` says whether an album's picture could come in. Only one that did was
+/// ever held, so those pair up first.
 pub(super) fn sort_new(
     records: Vec<Record>,
     held: &BTreeMap<(Surface, i64), Vec<String>>,
+    mut lands: impl FnMut(&Record) -> bool,
 ) -> io::Result<Sorted> {
     let mut groups: BTreeMap<(Surface, i64), Vec<Record>> = BTreeMap::new();
     for record in records {
@@ -123,8 +131,12 @@ pub(super) fn sort_new(
         } else {
             before.len().min(left.len())
         };
-        // A reaction's wording follows the export's language, so it has no edits.
-        if key.0.is_small() {
+        if key.0 == Surface::Album && edits > 0 {
+            left.sort_by_cached_key(|record| !lands(record));
+        }
+        // A reaction's wording follows the export's language, and a picture's file
+        // name can change, so they have no edits.
+        if key.0.is_small() || key.0 == Surface::Album {
             out.already += edits;
         } else {
             out.edited += edits;
@@ -162,6 +174,7 @@ fn label(surface: Surface) -> String {
         Surface::Reaction => "reaction",
         Surface::Friend => "friend",
         Surface::GroupJoin => "groupjoin",
+        Surface::Album => "album",
     })
 }
 
@@ -236,11 +249,17 @@ fn passage(record: &Record, zone: &TimeZone, brought: usize) -> io::Result<Strin
         if !record.name.is_empty() {
             lines.push(match record.surface {
                 Surface::GroupComment => detail("group", &record.name),
+                Surface::Album => detail("inalbum", &record.name),
                 _ => record.name.clone(),
             });
         }
     }
-    for text in [&record.words, &record.description] {
+    let mut texts = [&record.words, &record.description];
+    if record.surface == Surface::Album {
+        // What the owner said of the album comes before what they said of each picture.
+        texts.reverse();
+    }
+    for text in texts {
         if !text.is_empty() {
             lines.push(text.clone());
         }
@@ -263,6 +282,45 @@ fn passage(record: &Record, zone: &TimeZone, brought: usize) -> io::Result<Strin
     Ok(lines.join("\n\n"))
 }
 
+/// One segment's entries. The pictures of one album are one entry, except that a
+/// picture with a caption is its own, so the words stay with it.
+fn together(records: Vec<Record>) -> Vec<Record> {
+    let plain = |record: &Record| record.surface == Surface::Album && record.words.is_empty();
+    let mut out: Vec<Record> = Vec::new();
+    for record in records {
+        let album = out.iter_mut().find(|held| {
+            plain(held)
+                && plain(&record)
+                && (&held.name, &held.description) == (&record.name, &record.description)
+        });
+        match album {
+            Some(album) => {
+                album.pictures += record.pictures;
+                album.media.extend(record.media);
+            }
+            None => out.push(record),
+        }
+    }
+    out
+}
+
+fn timed(records: Vec<Record>) -> io::Result<Vec<(Timestamp, Record)>> {
+    records
+        .into_iter()
+        .map(|record| Ok((Timestamp::from_second(record.at).map_err(invalid)?, record)))
+        .collect()
+}
+
+/// A text's first line, cut to fit a title.
+fn short(text: &str) -> String {
+    text.lines()
+        .next()
+        .unwrap_or_default()
+        .chars()
+        .take(80)
+        .collect()
+}
+
 fn item(
     record: &Record,
     text: &str,
@@ -273,17 +331,7 @@ fn item(
     let title = [&record.name, &record.words, &record.sentence]
         .into_iter()
         .find(|text| !text.is_empty())
-        .map_or_else(
-            || label(record.surface),
-            |text| {
-                text.lines()
-                    .next()
-                    .unwrap_or_default()
-                    .chars()
-                    .take(80)
-                    .collect()
-            },
-        );
+        .map_or_else(|| label(record.surface), |text| short(text));
     Ok(json!({
         "id": hash(&(record, segment))?,
         "title": title,
@@ -468,10 +516,21 @@ pub fn plan(
         .flat_map(|chat| chat.messages.iter().chain(&chat.pictured))
         .any(|message| !message.media.is_empty());
     let (chosen, chat_pictures) = picture_choice(&mut posts, selection, pictured, in_chats)?;
-    let in_range: usize = wanted.iter().map(|r| pictures::named(&r.media)).sum();
+    let on_posts = |records: &[Record]| -> usize {
+        records
+            .iter()
+            .filter(|record| record.surface != Surface::Album)
+            .map(|record| pictures::named(&record.media))
+            .sum()
+    };
+    let in_range = on_posts(&wanted);
     // Every one of these files is on a line of its own below, not among the
     // media that was not brought in.
-    let mut told = BTreeSet::new();
+    let mut told: BTreeSet<_> = found
+        .unsure
+        .iter()
+        .filter_map(|uri| export.member(uri).map(|member| member.index))
+        .collect();
     if chosen {
         for uri in wanted.iter().flat_map(|record| &record.media) {
             if pictures::named(std::slice::from_ref(uri)) == 1 {
@@ -479,23 +538,52 @@ pub fn plan(
             }
         }
     }
-    let sorted = sort_new(wanted, &history(journal)?)?;
-    let in_new: usize = sorted.new.iter().map(|r| pictures::named(&r.media)).sum();
+    let sorted = sort_new(wanted, &history(journal)?, |record| {
+        !pictures::usable(&mut export, &record.media).0.is_empty()
+    })?;
+    let in_new = on_posts(&sorted.new);
     let owner = export.owner_name();
     let mut counts = pictures::Counts::default();
+    let mut from_albums = 0;
 
     let mut reserved = BTreeSet::new();
     let (joined, written): (Vec<_>, Vec<_>) = sorted
         .new
         .into_iter()
         .partition(|record| record.surface == Surface::Event);
-    let mut receipts = Vec::new();
-    let timed = written
+    let (listed, written): (Vec<_>, Vec<_>) = written
         .into_iter()
-        .map(|record| Ok((Timestamp::from_second(record.at).map_err(invalid)?, record)))
-        .collect::<io::Result<Vec<_>>>()?;
+        .partition(|record| record.surface == Surface::Album);
+    // A picture is all an album adds. One that can't come in leaves nothing, so
+    // a later import can still bring it.
+    let mut albums = Vec::new();
+    for record in listed.into_iter().filter(|_| chosen) {
+        let (usable, left) = pictures::usable(&mut export, &record.media);
+        counts.add(left);
+        if !usable.is_empty() {
+            albums.push(record);
+        }
+    }
+    let mut windows = window_by_offset(timed(written)?, zone);
+    // Albums have segments of their own, as many as they need, so they never take
+    // a post's places.
+    for window in window_by_offset(timed(albums)?, zone) {
+        let mut items = window.items.into_iter().peekable();
+        while let Some(start) = items.peek().map(|(at, _)| *at) {
+            windows.push(Window {
+                day: window.day.clone(),
+                segment_key: start
+                    .to_zoned_datetime(zone.clone())
+                    .strftime("%H%M%S")
+                    .to_string(),
+                start,
+                items: items.by_ref().take(pictures::MAX_PER_SEGMENT).collect(),
+            });
+        }
+    }
+    let mut receipts = Vec::new();
     let stream = format!("import.{SOURCE}");
-    for window in window_by_offset(timed, zone) {
+    for window in windows {
         let clock = window.segment_key.split('_').next().unwrap_or_default();
         let segment = free_segment(
             journal,
@@ -505,21 +593,39 @@ pub fn plan(
             WINDOW_SECONDS..i64::from(i32::MAX),
             &mut reserved,
         )?;
+        let items: Vec<_> = window.items.into_iter().map(|(_, record)| record).collect();
+        for record in &items {
+            receipts.push(Held {
+                identity: moment(identity(record), record.at)?,
+                surface: identity(record),
+                at: record.at,
+                content: content(record)?,
+                day: window.day.clone(),
+                segment: segment.clone(),
+            });
+        }
         let mut texts = Vec::new();
         let mut records = Vec::new();
         let mut taken = 0;
-        for (post, (_, record)) in window.items.into_iter().enumerate() {
+        for (post, record) in together(items).into_iter().enumerate() {
             let mut brought = 0;
             if chosen && !record.media.is_empty() {
                 let at = local(record.at, zone)?
                     .strftime("%Y-%m-%d %H:%M")
                     .to_string();
-                let name = owner
-                    .iter()
-                    .cloned()
-                    .chain([label(record.surface), at])
-                    .collect::<Vec<_>>()
-                    .join(" · ");
+                let mut name: Vec<_> = owner.iter().cloned().collect();
+                name.push(label(record.surface));
+                if record.surface == Surface::Album {
+                    // Thinking reads each picture apart from its entry.
+                    if !record.name.is_empty() {
+                        name.push(detail("inalbum", &short(&record.name)));
+                    }
+                    if !record.words.is_empty() {
+                        name.push(short(&record.words));
+                    }
+                }
+                name.push(at);
+                let name = name.join(" · ");
                 let slot = pictures::Slot {
                     import_id,
                     stream: &stream,
@@ -533,6 +639,9 @@ pub fn plan(
                 let (added, found) = pictures::choose(&mut export, &record.media, &slot);
                 brought = added.len();
                 taken += brought;
+                if record.surface == Surface::Album {
+                    from_albums += brought;
+                }
                 counts.add(found);
                 posts.pictures.extend(added);
             }
@@ -540,14 +649,6 @@ pub fn plan(
             posts
                 .items
                 .push(item(&record, &text, &window.day, &segment, &stream)?);
-            receipts.push(Held {
-                identity: moment(identity(&record), record.at)?,
-                surface: identity(&record),
-                at: record.at,
-                content: content(&record)?,
-                day: window.day.clone(),
-                segment: segment.clone(),
-            });
             texts.push(text);
             records.push(record);
         }
@@ -668,7 +769,9 @@ pub fn plan(
         ("unrecognized", found.unrecognized),
         ("trash", found.trash),
         ("otherpeople", found.other_people),
-        ("picturesadded", counts.added),
+        ("picturesadded", counts.added - from_albums),
+        ("albumpicturesadded", from_albums),
+        ("albumpicturesleft", found.unsure.len()),
         ("picturesheld", held_pictures),
         ("picturesover", counts.over),
         ("chatpicturesadded", in_chats.found.added),

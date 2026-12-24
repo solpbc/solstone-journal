@@ -1,0 +1,21 @@
+{
+  "description": "Facebook export import and review.",
+  "context": "Written beside pictures brought in from a Facebook album. $value is the album name the owner chose.",
+  "bundles": [
+    "journal-cli"
+  ],
+  "arguments": [
+    {
+      "name": "value",
+      "type": "string"
+    }
+  ],
+  "format_intent": "text",
+  "source_revision": "c839ebb8c419ef39553843c0b63bb11305c1064ccd3f9ae8e3ed218e32b6b4c5",
+  "max_length": 140,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-cli"
+  ]
+}

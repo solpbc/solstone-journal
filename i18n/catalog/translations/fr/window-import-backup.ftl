@@ -2429,7 +2429,7 @@ journal.window.import.guide.facebook.encrypted = les discussions { $slot1 } chif
 
 journal.window.import.guide.facebook.format = choisis le format { $slot1 } et une plage de dates qui couvre toute la période. d’autres réglages sont peut-être déjà sélectionnés.
 
-journal.window.import.guide.facebook.left = ton journal garde de petites copies des photos de tes publications et, si tu veux, de tes discussions. les vidéos, messages vocaux { $slot1 } et photos en taille réelle ne sont pas importés.
+journal.window.import.guide.facebook.left = ton journal garde de petites copies des photos de tes publications et de tes albums et, si tu veux, de tes discussions. les vidéos, messages vocaux { $slot1 } et photos en taille réelle ne sont pas importés.
 
 journal.window.import.guide.facebook.open = sur { $slot1 }, ouvre les paramètres et cherche l’option pour exporter tes informations. choisis de les exporter vers ton appareil.
 

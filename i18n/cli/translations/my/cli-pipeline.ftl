@@ -993,7 +993,13 @@ journal.cli.importer.error.unknown.source = ထည့်သွင်းကိရ
 
 journal.cli.importer.error.zone.changed.preview = အစမ်းကြည့်ပြီးနောက် စံတော်ချိန်ဇုန် ပြောင်းသွားသည်။ မထည့်သွင်းမီ ထပ်မံ အစမ်းကြည့်ပါ
 
-journal.cli.importer.facebook.added = ထည့်သွင်းပြီးသည့် ပို့စ်များ၊ မှတ်ချက်များနှင့် အစီအစဉ်များ: { $value }
+journal.cli.importer.facebook.added = ထည့်သွင်းပြီးသည့် အရာများ: { $value }
+
+journal.cli.importer.facebook.album = Facebook သို့ ထည့်ခဲ့သည့် ပုံများ
+
+journal.cli.importer.facebook.albumpicturesadded = သင့်အယ်လ်ဘမ်များတွင်သာ ရှိပြီး ဤတွင် ပါဝင်သည့် ပုံများ (ပုံတစ်ပုံစီကို Facebook သို့ ထည့်ခဲ့သည့် ရက်စွဲဖြင့် ဂျာနယ်တွင် မှတ်တမ်းတင်ထားသည်): { $value }
+
+journal.cli.importer.facebook.albumpicturesleft = မည်သည့်ပုံများ သင့်ပို့စ်များတွင်လည်း ပါသည်ကို သင့်ဂျာနယ်က မခွဲခြားနိုင်၍ ချန်ထားသည့် သင့်အယ်လ်ဘမ်များရှိ ပုံများ: { $value }
 
 journal.cli.importer.facebook.already = ယခင်က ထည့်သွင်းပြီးသား: { $value }
 
@@ -1047,6 +1053,8 @@ journal.cli.importer.facebook.hosted = ဤအစီအစဉ်ကို သင�
 
 journal.cli.importer.facebook.html = ဤထုတ်ယူဖိုင်သည် HTML ဖော်မတ်ဖြစ်သည်။ အချက်အလက်များကို ထပ်ထုတ်ယူပြီး ဖော်မတ်အဖြစ် JSON ကို ရွေးပါ။
 
+journal.cli.importer.facebook.inalbum = အယ်လ်ဘမ်: { $value }
+
 journal.cli.importer.facebook.media = မထည့်သွင်းထားသည့် ပုံ၊ ဗီဒီယိုနှင့် အသံဖိုင်များ: { $value }
 
 journal.cli.importer.facebook.mediaonly = ဤ ZIP ထဲတွင် ပုံများနှင့် ဗီဒီယိုများသာ ပါသည်။ ထည့်သွင်းမှု စာမျက်နှာတွင် သင့်ပို့စ်များ သို့မဟုတ် ချတ်များ ပါသည့် ZIP ဖြင့် စတင်ပါ။ ထို့နောက် ထည့်သွင်းမှုကို မစတင်မီ ဤ ZIP ကို ထိုထည့်သွင်းမှုတွင် ထပ်ထည့်ပါ။
@@ -1073,7 +1081,7 @@ journal.cli.importer.facebook.otherpeople = သင့် တိုင်မ်�
 
 journal.cli.importer.facebook.partial = ဖတ်၍မရသည့် ဖိုင်များ မပါဘဲ ဆက်လုပ်
 
-journal.cli.importer.facebook.picturechoice = သင့်ပို့စ်များရှိ ပုံများ
+journal.cli.importer.facebook.picturechoice = သင့်ပို့စ်များနှင့် အယ်လ်ဘမ်များရှိ ပုံများ
 
 journal.cli.importer.facebook.picturechoicechats = ဤထုတ်ယူဖိုင်ထဲရှိ ပုံများ
 
@@ -1085,7 +1093,7 @@ journal.cli.importer.facebook.pictureselsewhere = ရှာမတွေ့သည
 
 journal.cli.importer.facebook.picturesheld = ပို့စ်များကို ယခင်က ထည့်သွင်းပြီးဖြစ်၍ မထည့်သည့် ပုံများ: { $value }
 
-journal.cli.importer.facebook.picturesinchats = သင့်ပို့စ်များနှင့် သင်ထည့်သွင်းသည့် ချတ်များရှိ ပုံများ၏ မိတ္တူငယ်များ ထည့်သွင်းပါ
+journal.cli.importer.facebook.picturesinchats = သင့်ပို့စ်များ၊ အယ်လ်ဘမ်များနှင့် သင်ထည့်သွင်းသည့် ချတ်များရှိ ပုံများ၏ မိတ္တူငယ်များ ထည့်သွင်းပါ
 
 journal.cli.importer.facebook.picturesmissing = ရှာမတွေ့၍ ချန်ထားသည့် ပုံများ: { $value }
 
@@ -1093,7 +1101,7 @@ journal.cli.importer.facebook.picturesnone = ချန်ထားပါ
 
 journal.cli.importer.facebook.picturesnoroom = သင့်ဂျာနယ်ရှိသည့် ကွန်ပျူတာတွင် ဤပုံများအတွက် နေရာမလောက်ပါ။ နေရာလွတ်လုပ်ပါ သို့မဟုတ် ပုံများကို ချန်ထားပါ။
 
-journal.cli.importer.facebook.picturesonposts = သင့်ပို့စ်များရှိ ပုံများ၏ မိတ္တူငယ်များ ထည့်သွင်းပါ
+journal.cli.importer.facebook.picturesonposts = သင့်ပို့စ်များနှင့် အယ်လ်ဘမ်များရှိ ပုံများ၏ မိတ္တူငယ်များ ထည့်သွင်းပါ
 
 journal.cli.importer.facebook.picturesover = ငါးမိနစ်စာ ပို့စ်များမှ ပုံ 20 သာ ထည့်နိုင်၍ ချန်ထားသည့် ပုံများ: { $value }
 

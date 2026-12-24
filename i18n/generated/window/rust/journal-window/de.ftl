@@ -14174,7 +14174,7 @@ m6a6f75726e616c2e77696e646f772e696d706f72742e67756964652e66616365626f6f6b2e656e6
 
 m6a6f75726e616c2e77696e646f772e696d706f72742e67756964652e66616365626f6f6b2e666f726d6174 = wähle { "JSON" } als Format und den gesamten Zeitraum als Datumsbereich. vielleicht ist dort etwas anderes eingestellt.
 
-m6a6f75726e616c2e77696e646f772e696d706f72742e67756964652e66616365626f6f6b2e6c656674 = dein Journal behält kleine Kopien der Bilder in deinen Beiträgen und auf Wunsch auch in deinen Chats. dieser Import übernimmt keine Videos, { "Messenger" }-Sprachnachrichten oder Bilder in Originalgröße.
+m6a6f75726e616c2e77696e646f772e696d706f72742e67756964652e66616365626f6f6b2e6c656674 = dein Journal behält kleine Kopien der Bilder in deinen Beiträgen und Alben und auf Wunsch auch in deinen Chats. dieser Import übernimmt keine Videos, { "Messenger" }-Sprachnachrichten oder Bilder in Originalgröße.
 
 m6a6f75726e616c2e77696e646f772e696d706f72742e67756964652e66616365626f6f6b2e6f70656e = öffne auf { "Facebook" } die Einstellungen und such nach der Option, deine Informationen zu exportieren. wähle den Export auf dein Gerät.
 

@@ -1164,7 +1164,13 @@ journal.cli.importer.error.unknown.source = इंपोर्टर का अ�
 
 journal.cli.importer.error.zone.changed.preview = प्रीव्यू के बाद समय क्षेत्र बदल गया है। इंपोर्ट से पहले दोबारा प्रीव्यू देखें।
 
-journal.cli.importer.facebook.added = जोड़ी गई पोस्ट, टिप्पणियाँ और इवेंट: { $value }
+journal.cli.importer.facebook.added = जोड़े गए आइटम: { $value }
+
+journal.cli.importer.facebook.album = Facebook पर जोड़ी गई तस्वीरें
+
+journal.cli.importer.facebook.albumpicturesadded = शामिल की गई तस्वीरें, जो सिर्फ़ आपके एल्बम में हैं (हर तस्वीर उसी तारीख़ के साथ दर्ज की गई जिस दिन उसे Facebook पर जोड़ा गया था): { $value }
+
+journal.cli.importer.facebook.albumpicturesleft = आपके एल्बम की वे तस्वीरें जो छोड़ दी गईं क्योंकि आपका जर्नल पता नहीं लगा सका कि उनमें से कौन-सी आपकी पोस्ट में भी हैं: { $value }
 
 journal.cli.importer.facebook.already = पहले ही लाए जा चुके आइटम: { $value }
 
@@ -1218,6 +1224,8 @@ journal.cli.importer.facebook.hosted = आपने यह इवेंट ह�
 
 journal.cli.importer.facebook.html = यह एक्सपोर्ट HTML फ़ॉर्मैट में है। अपनी जानकारी फिर से एक्सपोर्ट करें और फ़ॉर्मैट में JSON चुनें।
 
+journal.cli.importer.facebook.inalbum = एल्बम: { $value }
+
 journal.cli.importer.facebook.media = तस्वीरें, वीडियो और ऑडियो फ़ाइलें, जो नहीं लाई गईं: { $value }
 
 journal.cli.importer.facebook.mediaonly = इस ZIP में सिर्फ़ तस्वीरें और वीडियो हैं। इंपोर्ट व्यू पर पहले वह ZIP चुनें जिसमें आपकी पोस्ट या चैट हैं। फिर इंपोर्ट शुरू करने से पहले उसमें तस्वीरों और वीडियो वाला यह ZIP जोड़ें।
@@ -1244,7 +1252,7 @@ journal.cli.importer.facebook.otherpeople = आपकी टाइमलाइ�
 
 journal.cli.importer.facebook.partial = जो फ़ाइलें पढ़ी नहीं जा सकीं, उनके बिना आगे बढ़ें
 
-journal.cli.importer.facebook.picturechoice = आपकी पोस्ट की तस्वीरें
+journal.cli.importer.facebook.picturechoice = आपकी पोस्ट और एल्बम की तस्वीरें
 
 journal.cli.importer.facebook.picturechoicechats = इस एक्सपोर्ट की तस्वीरें
 
@@ -1256,7 +1264,7 @@ journal.cli.importer.facebook.pictureselsewhere = ऐसी तस्वीर�
 
 journal.cli.importer.facebook.picturesheld = तस्वीरें, जो नहीं जोड़ी गईं क्योंकि उनकी पोस्ट पहले लाई जा चुकी थीं: { $value }
 
-journal.cli.importer.facebook.picturesinchats = अपनी पोस्ट और लाई जा रही चैट की तस्वीरों की छोटी कॉपी लाएँ
+journal.cli.importer.facebook.picturesinchats = अपनी पोस्ट और एल्बम के साथ-साथ उन चैट से भी तस्वीरों की छोटी कॉपी लाएँ जिन्हें आप इंपोर्ट कर रहे हैं
 
 journal.cli.importer.facebook.picturesmissing = न मिलने की वजह से छोड़ी गई तस्वीरें: { $value }
 
@@ -1264,7 +1272,7 @@ journal.cli.importer.facebook.picturesnone = इन्हें छोड़ द
 
 journal.cli.importer.facebook.picturesnoroom = आपका जर्नल जिस कंप्यूटर पर चलता है, उसमें इन तस्वीरों के लिए जगह कम है। जगह खाली करें या तस्वीरें छोड़ दें।
 
-journal.cli.importer.facebook.picturesonposts = अपनी पोस्ट की तस्वीरों की छोटी कॉपी लाएँ
+journal.cli.importer.facebook.picturesonposts = अपनी पोस्ट और एल्बम की तस्वीरों की छोटी कॉपी लाएँ
 
 journal.cli.importer.facebook.picturesover = छोड़ी गई तस्वीरें, क्योंकि पाँच मिनट की पोस्ट से सिर्फ़ 20 लाई जा सकती हैं: { $value }
 

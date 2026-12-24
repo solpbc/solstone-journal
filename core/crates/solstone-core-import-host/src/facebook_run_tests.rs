@@ -300,6 +300,85 @@ fn pictures_land_with_their_posts_once_and_go_with_the_import() {
     assert_eq!(review(journal, &again, SECOND, &[])["entries"], 2);
 }
 
+fn album_export(path: &Path) {
+    album_export_named(path, "");
+}
+
+/// One picture on a post and in an album, and three only in the album, the first of
+/// them missing from the ZIP.
+fn album_export_named(path: &Path, prefix: &str) {
+    let picture = |name: &str| format!("photos_and_videos/{prefix}{name}.jpg");
+    let listed = |name: &str, at: i64| json!({"uri": picture(name), "creation_timestamp": at});
+    let files = [
+        (
+            "your_facebook_activity/posts/your_posts__check_ins__photos_and_videos_1.json",
+            json!([{"timestamp": T, "data": [{"post": "We took the ferry."}],
+                "attachments": [{"data": [{"media": {"uri": picture("a")}}]}]}]),
+        ),
+        (
+            "your_facebook_activity/posts/album/0.json",
+            json!({"name": "Harbour", "photos":
+                [listed("a", T), listed("gone", T + 86_400),
+                 listed("b", T + 86_400), listed("c", T + 86_400)]}),
+        ),
+    ];
+    let mut zip = zip::ZipWriter::new(fs::File::create(path).unwrap());
+    let stored = zip::write::SimpleFileOptions::default();
+    for (name, value) in files {
+        zip.start_file(name, stored).unwrap();
+        zip.write_all(value.to_string().as_bytes()).unwrap();
+    }
+    for name in ["a", "b", "c"] {
+        zip.start_file(picture(name), stored).unwrap();
+        zip.write_all(PIXEL).unwrap();
+    }
+    zip.finish().unwrap();
+}
+
+#[test]
+fn an_albums_own_pictures_land_once_and_go_with_the_import() {
+    let tmp = tempfile::tempdir().unwrap();
+    let journal = tmp.path();
+    let size = bring_in_export(journal, FIRST, &[], album_export);
+    assert_eq!(size["entries"], 2, "{size}");
+    let found = segments(journal, "import.facebook");
+    let raws: Vec<_> = found.iter().map(|dir| raw_pictures(dir).len()).collect();
+    assert_eq!(raws, [1, 2], "{found:?}");
+    let import = journal.join("imports").join(FIRST);
+    let finish = fs::read_to_string(import.join("finish.txt")).unwrap();
+    assert!(
+        finish.contains("pictures included with your posts: 1")
+            && finish.contains("added to Facebook: 2"),
+        "{finish}"
+    );
+    assert_nothing_holds(journal, "photos_and_videos/");
+
+    let again = journal.join("again.zip");
+    album_export(&again);
+    let size = review(journal, &again, SECOND, &[]);
+    assert_eq!(size["entries"], 0, "{size}");
+    // With every file named differently, the missing one isn't taken for one that
+    // came in, which would bring that one in twice.
+    let renamed = journal.join("renamed.zip");
+    album_export_named(&renamed, "new-");
+    let size = review(journal, &renamed, SECOND, &[]);
+    assert_eq!(size["entries"], 0, "{size}");
+
+    use solstone_core_import::import_trash::Imports;
+    use solstone_core_removals::{Action, Page, Surface};
+    use solstone_core_retention::{NoIndex, made_from::NothingMade};
+    Imports::new(&NoIndex, &NothingMade)
+        .trash(
+            journal,
+            FIRST,
+            Action::ImportDelete,
+            Surface::Web { page: Page::Import },
+        )
+        .unwrap();
+    assert!(found.iter().all(|dir| raw_pictures(dir).is_empty()));
+    assert_eq!(review(journal, &again, SECOND, &[])["entries"], 2);
+}
+
 #[test]
 fn posts_brought_in_without_pictures_do_not_gain_them_later() {
     let tmp = tempfile::tempdir().unwrap();
@@ -351,10 +430,7 @@ fn an_export_lands_once_in_two_streams_and_its_upload_goes() {
     assert!(import.join("takeout-facebook.json").is_file());
     assert!(import.join("takeout-ics.json").is_file());
     let finish = fs::read_to_string(import.join("finish.txt")).unwrap();
-    assert!(
-        finish.starts_with("posts, comments and events added: 5"),
-        "{finish}"
-    );
+    assert!(finish.starts_with("items added: 5"), "{finish}");
     let rows = fs::read_to_string(import.join("content_manifest.jsonl")).unwrap();
     assert!(rows.contains("import.facebook") && rows.contains("import.ics"));
     assert_nothing_holds(journal, "sign-in-cookie");
@@ -568,7 +644,7 @@ fn chats_land_in_a_stream_each_and_only_new_messages_follow() {
     let import = journal.join("imports").join(FIRST);
     let finish = fs::read_to_string(import.join("finish.txt")).unwrap();
     assert!(
-        finish.contains("messages added: 5") && finish.contains("events added: 1"),
+        finish.contains("messages added: 5") && finish.contains("items added: 1"),
         "{finish}"
     );
     for name in [

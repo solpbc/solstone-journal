@@ -1164,7 +1164,13 @@ journal.cli.importer.error.unknown.source = unbekannte Importer-Quelle: { $sourc
 
 journal.cli.importer.error.zone.changed.preview = die Zeitzone hat sich nach der Vorschau geändert; zeig die Vorschau erneut an, bevor du importierst
 
-journal.cli.importer.facebook.added = hinzugefügte Beiträge, Kommentare und Veranstaltungen: { $value }
+journal.cli.importer.facebook.added = hinzugefügte Elemente: { $value }
+
+journal.cli.importer.facebook.album = zu Facebook hinzugefügte Bilder
+
+journal.cli.importer.facebook.albumpicturesadded = übernommene Bilder, die nur in deinen Alben sind (jedes Bild ist im Journal dem Tag zugeordnet, an dem es zu Facebook hinzugefügt wurde): { $value }
+
+journal.cli.importer.facebook.albumpicturesleft = ausgelassene Bilder aus deinen Alben, weil dein Journal nicht feststellen konnte, welche davon auch in deinen Beiträgen sind: { $value }
 
 journal.cli.importer.facebook.already = bereits früher übernommen: { $value }
 
@@ -1218,6 +1224,8 @@ journal.cli.importer.facebook.hosted = du hast diese Veranstaltung organisiert
 
 journal.cli.importer.facebook.html = dieser Export ist im HTML-Format. exportiere deine Informationen noch einmal und wähle JSON als Format.
 
+journal.cli.importer.facebook.inalbum = Album: { $value }
+
 journal.cli.importer.facebook.media = Bilder, Videos und Audiodateien, nicht übernommen: { $value }
 
 journal.cli.importer.facebook.mediaonly = dieses ZIP enthält nur Bilder und Videos. beginne in der Ansicht Import mit dem ZIP, das deine Beiträge oder Chats enthält, und füge dann das ZIP mit den Bildern und Videos hinzu, bevor du den Import startest.
@@ -1244,7 +1252,7 @@ journal.cli.importer.facebook.otherpeople = Beiträge anderer Personen in deiner
 
 journal.cli.importer.facebook.partial = ohne die Dateien fortfahren, die nicht gelesen werden konnten
 
-journal.cli.importer.facebook.picturechoice = Bilder in deinen Beiträgen
+journal.cli.importer.facebook.picturechoice = Bilder in deinen Beiträgen und Alben
 
 journal.cli.importer.facebook.picturechoicechats = Bilder in diesem Export
 
@@ -1256,7 +1264,7 @@ journal.cli.importer.facebook.pictureselsewhere = nicht gefundene Bilder, die in
 
 journal.cli.importer.facebook.picturesheld = nicht hinzugefügte Bilder, weil ihre Beiträge schon früher übernommen wurden: { $value }
 
-journal.cli.importer.facebook.picturesinchats = kleine Kopien der Bilder in deinen Beiträgen und in den Chats übernehmen, die du importierst
+journal.cli.importer.facebook.picturesinchats = kleine Kopien der Bilder in deinen Beiträgen, deinen Alben und den Chats übernehmen, die du importierst
 
 journal.cli.importer.facebook.picturesmissing = Bilder, die nicht gefunden und deshalb ausgelassen wurden: { $value }
 
@@ -1264,7 +1272,7 @@ journal.cli.importer.facebook.picturesnone = auslassen
 
 journal.cli.importer.facebook.picturesnoroom = auf dem Computer mit deinem Journal ist nicht genug Platz für diese Bilder. gib Speicherplatz frei oder lass die Bilder aus.
 
-journal.cli.importer.facebook.picturesonposts = kleine Kopien der Bilder in deinen Beiträgen übernehmen
+journal.cli.importer.facebook.picturesonposts = kleine Kopien der Bilder in deinen Beiträgen und Alben übernehmen
 
 journal.cli.importer.facebook.picturesover = ausgelassene Bilder, weil aus fünf Minuten Beiträgen nur 20 übernommen werden können: { $value }
 

@@ -2366,7 +2366,7 @@ journal.window.import.guide.facebook.encrypted = Ende-zu-Ende-verschlüsselte { 
 
 journal.window.import.guide.facebook.format = wähle { $slot1 } als Format und den gesamten Zeitraum als Datumsbereich. vielleicht ist dort etwas anderes eingestellt.
 
-journal.window.import.guide.facebook.left = dein Journal behält kleine Kopien der Bilder in deinen Beiträgen und auf Wunsch auch in deinen Chats. dieser Import übernimmt keine Videos, { $slot1 }-Sprachnachrichten oder Bilder in Originalgröße.
+journal.window.import.guide.facebook.left = dein Journal behält kleine Kopien der Bilder in deinen Beiträgen und Alben und auf Wunsch auch in deinen Chats. dieser Import übernimmt keine Videos, { $slot1 }-Sprachnachrichten oder Bilder in Originalgröße.
 
 journal.window.import.guide.facebook.open = öffne auf { $slot1 } die Einstellungen und such nach der Option, deine Informationen zu exportieren. wähle den Export auf dein Gerät.
 
