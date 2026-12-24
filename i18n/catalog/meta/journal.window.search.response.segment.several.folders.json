@@ -1,0 +1,32 @@
+{
+  "description": "More than one saved folder has the segment key someone asked for, all in one stream. segment is the key, folders a list of folder paths. path is the option that names one file.",
+  "context": "Journal window, search view. Shown in a terminal or to an agent when a request for a saved output is refused.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [
+    {
+      "name": "segment",
+      "type": "string"
+    },
+    {
+      "name": "folders",
+      "type": "string"
+    }
+  ],
+  "format_intent": "text",
+  "source_revision": "b111d5c1449fd70a973feedb8408d7e93b7b6829b26abb2a793cbb1cb093a5f8",
+  "max_length": 320,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ],
+  "protected_slots": [
+    {
+      "name": "slot1",
+      "kind": "accepted-input",
+      "value": "path"
+    }
+  ]
+}

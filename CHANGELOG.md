@@ -262,6 +262,10 @@ Format adapted from [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 - on the imports view, the number of imports waiting for your review now counts all of them, and the list at the top links to them. before, an older import could be missing from both.
 - on the imports view, an import with no news for ten minutes now stays marked "stalled", with a button to check on it. before, that disappeared at once.
 - in French, German and Spanish, some sentences in your journal that ended in a short date or a time showed two periods at the end. now they show one.
+- in search, a result from a saved Claude Code or Codex session now opens at the message that matched. before, it showed the matched text on the search page, with no link to the session.
+- in search, when you filter Bluesky results, the "showing the top…" line under a day now counts only the results you see.
+- in languages other than English, a daily briefing written from part of your day is now translated in search, with the note that something was left out. before, it stayed in English.
+- `solstone call journal agents` and `solstone call journal read` now find what was written about a segment when you name it with `--segment`. before, they said there was nothing for most segments. if more than one segment matches, they list the folders. choose one with `--stream`, or read a file in one with `solstone call journal read --path`.
 
 ## [2.0.119] - 2026-12-23
 

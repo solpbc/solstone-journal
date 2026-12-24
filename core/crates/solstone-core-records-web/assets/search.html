@@ -175,19 +175,15 @@
    ['shown_count', String(shown)], ['match_count', String(total)],
   ]);
  }
- // A saved conversation's turn: the item and the turn a hit matched.
- function conversationPath(path){
-  const found=/^(?:chronicle\/)?(\d{8})\/([^/]+)\/([^/]+)\/(conversation_transcript\.jsonl|imported_audio\.jsonl)$/.exec(path);
-  return found?{day:found[1],stream:found[2],segment:found[3]}:null;
- }
- // Opens the reader at the matched passage. Without an offset it opens the
- // turn, promising no passage.
+ // Opens the reader at the matched passage. The journal names a turn only while
+ // the saved file still holds the words the hit matched. Without an offset it
+ // opens the turn, promising no passage.
  function passageLink(hit){
-  const where=conversationPath(String(hit.path||''));const message=hit.message;
+  const where=/^(?:chronicle\/)?(\d{8})\/([^/]+)\/([^/]+)\/[^/]+$/.exec(String(hit.path||''));const message=hit.message;
   if(!where||!message||!message.turn_id)return null;
-  const params=new URLSearchParams({stream:where.stream,turn:String(message.turn_id)});
+  const params=new URLSearchParams({stream:where[2],turn:String(message.turn_id)});
   if(Number.isInteger(message.offset)&&message.offset>=0)params.set('at',String(message.offset));
-  return '/app/memories/'+where.day+'?'+params.toString()+'#'+encodeURIComponent(where.segment)+'/transcript';
+  return '/app/memories/'+where[1]+'?'+params.toString()+'#'+encodeURIComponent(where[3])+'/transcript';
  }
  // Who wrote a message and who it went to, as far as the source said.
  function messageMeta(message){
@@ -646,7 +642,7 @@
      const visibleHits=day.results.filter(matchesSocialFilter);
      if(hasSocial&&socialFilter!=='all'&&visibleHits.length===0)continue;
      const section=node('section','search-day');const heading=node('h2');heading.append(dayLink(day.day));section.append(heading);
-     if(day.total>day.showing)section.append(node('p','search-meta',shownResults(day.showing,day.total)));
+     if(day.total>day.showing)section.append(node('p','search-meta',shownResults(visibleHits.length,day.total)));
      const dayHref='/app/memories/'+encodeURIComponent(day.day);
      for(const hit of visibleHits)section.append(renderHit(hit,dayHref));
      if(day.total>day.showing&&!state.exactDay){const a=node('a','search-link',window.JournalI18n.render('journal.window.search.paging.day'));const date=day.day.replace(/(\d{4})(\d{2})(\d{2})/,'$1-$2-$3');a.href=pageUrl(state,{from:date,to:date});section.append(a);}

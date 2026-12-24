@@ -11,6 +11,7 @@ pub mod chunker;
 pub mod content;
 pub mod folder;
 pub mod json;
+pub mod localized_chunks;
 pub mod markdown;
 pub mod matcher;
 pub mod objects;

@@ -2063,11 +2063,16 @@
         },
         {
           "app": "search",
-          "body_sha256": "94e1b0f899fd6d0e94430732c692b1d7d888b78336111d0e7e699df7fcb4e800",
+          "body_sha256": "88484ec307d9009309da702c6443904fb7547ed0f837a21ae170923e08241953",
           "body_sha256_basis": "normalized-json",
           "json": {
             "day": "20260731",
-            "outputs": [],
+            "outputs": [
+              {
+                "bytes": 39,
+                "name": "flow.md"
+              }
+            ],
             "segment": "090000_300"
           },
           "method": "GET",
@@ -2076,11 +2081,11 @@
           "phase": "populated",
           "request_headers": {},
           "response_headers": {
-            "Content-Length": "55",
+            "Content-Length": "84",
             "Content-Type": "application/json"
           },
           "status": 200,
-          "why": "segment-scoped lookup is empty because the reference omits stream"
+          "why": "a segment key finds the one stream that has it"
         },
         {
           "app": "search",
@@ -2145,12 +2150,11 @@
         },
         {
           "app": "search",
-          "body_sha256": "f1b2e5eb94139d45a0bc6bf7785e182c5a0dc09d82f18a66165254f43a70d62a",
+          "body_sha256": "bafb83b0ca00a09c468d842188613b7b7ccc2c6081f84ae2da32c113c5322384",
           "body_sha256_basis": "normalized-json",
           "json": {
-            "detail": "no output of that kind was found for that day",
-            "error": "that file isn't available.",
-            "reason_code": "file_not_found"
+            "content": "# Segment flow\n\nSeeded segment output.\n",
+            "path": "20260731/field/090000_300/talents/flow.md"
           },
           "method": "GET",
           "normalized_fields": [],
@@ -2158,11 +2162,11 @@
           "phase": "populated",
           "request_headers": {},
           "response_headers": {
-            "Content-Length": "105",
+            "Content-Length": "108",
             "Content-Type": "application/json"
           },
-          "status": 404,
-          "why": "segment-scoped lookup is 404 because the reference omits stream"
+          "status": 200,
+          "why": "a segment key finds the one stream that has it"
         },
         {
           "app": "search",

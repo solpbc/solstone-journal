@@ -323,6 +323,29 @@ test('a message hit names its item, who wrote it and to whom, and opens the read
   assert.strictEqual(card.querySelectorAll('button').length, 0, 'a message opens in the reader, not as a stored record');
 });
 
+test('a hit opens the turn the journal names, whichever file holds it', () => {
+  const env = seededSearch();
+  const links = (hit) => env.window.renderHit({
+    day: '20261117', stream: 'lap top', text: 'rename', ts: null, idx: 0, entry_id: 2, ...hit,
+  }, '/app/memories/20261117').querySelectorAll('a').map((a) => a.href);
+  for (const file of ['claude_code_transcript.jsonl', 'codex_transcript.jsonl']) {
+    const path = `chronicle/20261117/lap top/184400_300_a#b/${file}`;
+    const message = { file, turn_id: `${file}#3-a&b`, offset: 0 };
+    const [link] = links({ path, message });
+    const href = new URL(link, 'https://journal.example');
+    assert.strictEqual(href.pathname, '/app/memories/20261117');
+    assert.deepStrictEqual([...href.searchParams], [['stream', 'lap top'], ['turn', message.turn_id], ['at', '0']]);
+    assert.strictEqual(href.hash, '#184400_300_a%23b/transcript');
+    const plain = new URL(links({ path, message: { file, turn_id: 't' } })[0], 'https://journal.example');
+    assert.strictEqual(plain.searchParams.has('at'), false);
+    const attachment = '/app/memories/20261117?stream=x&item=y#z/transcript';
+    assert.deepStrictEqual(links({ path, message, attachment_url: attachment }), [attachment]);
+    for (const unsettled of [{ path }, { path, message: { file } }]) {
+      assert.ok(links(unsettled).every((l) => !l.includes('turn=')), JSON.stringify(unsettled));
+    }
+  }
+});
+
 test('a clock-only message hit reads by date, names recipients, and promises no passage without an offset', () => {
   const env = seededSearch();
   const conversation = { file: 'conversation_transcript.jsonl', day: '20261117', untimed: true, source: 'imported', content_kind: 'messages' };

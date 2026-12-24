@@ -15,6 +15,7 @@ use solstone_core_journal_io::{JournalRoot, read_relative_file_bounded};
 use solstone_core_window_catalog::ENGLISH;
 
 use crate::content::{Family, produce_chunks, produce_chunks_for_locale, resolve_spec};
+use crate::localized_chunks::LocalizedChunks;
 
 const MAX_STRUCTURED_FILE_BYTES: usize = 32 * 1024 * 1024;
 
@@ -56,66 +57,45 @@ pub fn index_stamp(rel: &str, bytes: &[u8]) -> Option<String> {
     indexed_path(rel).then(|| hash(bytes))
 }
 
-/// English and localized chunk pairs verified against a structured source file's digest.
-pub struct IndexedStructured(Vec<(String, String)>);
-
-impl IndexedStructured {
-    /// Return the localized text for chunk `idx` when its indexed English matches
-    /// and the localized rendering differs.
-    #[must_use]
-    pub fn get(&self, idx: i64, english: &str) -> Option<&str> {
-        let (source, shown) = self.0.get(usize::try_from(idx).ok()?)?;
-        (source == english && source != shown).then_some(shown)
+/// Load and verify `rel` under `root` against `stamp`, rendering chunks in `locale`.
+#[must_use]
+pub fn load(root: &Path, rel: &str, stamp: &str, locale: &str) -> Option<LocalizedChunks> {
+    let locale = solstone_core_window_catalog::packaged_locale(Some(locale));
+    if locale == ENGLISH {
+        return None;
     }
-
-    /// Load and verify `rel` under `root` against `stamp`, rendering chunks in `locale`.
-    #[must_use]
-    pub fn load(root: &Path, rel: &str, stamp: &str, locale: &str) -> Option<Self> {
-        let locale = solstone_core_window_catalog::packaged_locale(Some(locale));
-        if locale == ENGLISH {
-            return None;
-        }
-        let family = family(rel)?;
-        let rel_path = Path::new(rel);
-        if rel_path
-            .components()
-            .any(|part| !matches!(part, std::path::Component::Normal(_)))
-        {
-            return None;
-        }
-        let disk_rel = if rel_path
-            .components()
-            .next()?
-            .as_os_str()
-            .to_str()
-            .is_some_and(crate::segment::is_date_key)
-        {
-            Path::new("chronicle").join(rel_path)
-        } else {
-            rel_path.to_owned()
-        };
-        let journal = JournalRoot::open(root).ok()?;
-        let bytes = read_relative_file_bounded(&journal, &disk_rel, MAX_STRUCTURED_FILE_BYTES)
-            .ok()??
-            .bytes;
-        if hash(&bytes) != stamp {
-            return None;
-        }
-        let text = std::str::from_utf8(&bytes).ok()?;
-        let logical_rel = rel.strip_prefix("chronicle/").unwrap_or(rel);
-        let original = produce_chunks(family, logical_rel, text).chunks;
-        let shown = produce_chunks_for_locale(family, logical_rel, text, locale).chunks;
-        if original.len() != shown.len() {
-            return None;
-        }
-        Some(Self(
-            original
-                .into_iter()
-                .zip(shown)
-                .map(|(a, b)| (a.content.trim().to_owned(), b.content.trim().to_owned()))
-                .collect(),
-        ))
+    let family = family(rel)?;
+    let rel_path = Path::new(rel);
+    if rel_path
+        .components()
+        .any(|part| !matches!(part, std::path::Component::Normal(_)))
+    {
+        return None;
     }
+    let disk_rel = if rel_path
+        .components()
+        .next()?
+        .as_os_str()
+        .to_str()
+        .is_some_and(crate::segment::is_date_key)
+    {
+        Path::new("chronicle").join(rel_path)
+    } else {
+        rel_path.to_owned()
+    };
+    let journal = JournalRoot::open(root).ok()?;
+    let bytes = read_relative_file_bounded(&journal, &disk_rel, MAX_STRUCTURED_FILE_BYTES)
+        .ok()??
+        .bytes;
+    if hash(&bytes) != stamp {
+        return None;
+    }
+    let text = std::str::from_utf8(&bytes).ok()?;
+    let logical_rel = rel.strip_prefix("chronicle/").unwrap_or(rel);
+    LocalizedChunks::pair(
+        produce_chunks(family, logical_rel, text).chunks,
+        produce_chunks_for_locale(family, logical_rel, text, locale).chunks,
+    )
 }
 
 #[cfg(test)]
@@ -134,16 +114,16 @@ mod tests {
         assert_eq!(stamp.len(), 64);
 
         // English returns None (no-op projection).
-        assert!(IndexedStructured::load(dir.path(), rel, &stamp, ENGLISH).is_none());
+        assert!(load(dir.path(), rel, &stamp, ENGLISH).is_none());
         // Traversal rejected.
-        assert!(IndexedStructured::load(dir.path(), "../outside.json", &stamp, "en-XA").is_none());
+        assert!(load(dir.path(), "../outside.json", &stamp, "en-XA").is_none());
         // Wrong stamp rejected.
-        assert!(IndexedStructured::load(dir.path(), rel, &"0".repeat(64), "en-XA").is_none());
+        assert!(load(dir.path(), rel, &"0".repeat(64), "en-XA").is_none());
 
         // When packaged with a non-English locale (e.g. private en-XA build), projection succeeds.
         let locale = solstone_core_window_catalog::packaged_locale(Some("en-XA"));
         if locale != ENGLISH {
-            let loaded = IndexedStructured::load(dir.path(), rel, &stamp, locale).unwrap();
+            let loaded = load(dir.path(), rel, &stamp, locale).unwrap();
             let english = produce_chunks(Family::Workout, rel, std::str::from_utf8(bytes).unwrap())
                 .chunks[0]
                 .content

@@ -1,0 +1,41 @@
+{
+  "description": "More than one saved folder has the segment key someone asked for, in different streams. segment is the key, folders a list of folder paths, streams a list of the stream names to choose from. stream and path are options.",
+  "context": "Journal window, search view. Shown in a terminal or to an agent when a request for a saved output is refused.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [
+    {
+      "name": "segment",
+      "type": "string"
+    },
+    {
+      "name": "folders",
+      "type": "string"
+    },
+    {
+      "name": "streams",
+      "type": "string"
+    }
+  ],
+  "format_intent": "text",
+  "source_revision": "197e85acff5c46b74a0be6f0481ecb662314e1a057e0e297f307cd0eb76d7493",
+  "max_length": 320,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ],
+  "protected_slots": [
+    {
+      "name": "slot1",
+      "kind": "accepted-input",
+      "value": "stream"
+    },
+    {
+      "name": "slot2",
+      "kind": "accepted-input",
+      "value": "path"
+    }
+  ]
+}

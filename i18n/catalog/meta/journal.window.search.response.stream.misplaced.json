@@ -1,0 +1,33 @@
+{
+  "description": "The stream option was given without the segment option it narrows, or together with the path option. All three are option names.",
+  "context": "Journal window, search view. Shown in a terminal or to an agent when a request for a saved output is refused.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "93fb9761b5153afbb127c606a456829f90ea256fe77d0537807266f32ec2780f",
+  "max_length": 320,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ],
+  "protected_slots": [
+    {
+      "name": "slot1",
+      "kind": "accepted-input",
+      "value": "stream"
+    },
+    {
+      "name": "slot2",
+      "kind": "accepted-input",
+      "value": "segment"
+    },
+    {
+      "name": "slot3",
+      "kind": "accepted-input",
+      "value": "path"
+    }
+  ]
+}

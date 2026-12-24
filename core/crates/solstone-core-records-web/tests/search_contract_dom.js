@@ -1000,6 +1000,31 @@ module.exports = async function searchContractCases(env) {
     }
   });
 
+  await test('a social filter counts what it leaves on the page, against the same total', async () => {
+    const p = page('/app/search/?q=alpha');
+    await p.mount();
+    const post = (i, item_kind) => ({
+      path: `20260403/import.bluesky.a/14000${i}_0/social_transcript.md`, stream: 'import.bluesky.a',
+      day: '20260403', text: `post ${i}`, entry_id: `s${i}`, idx: i, social_item: { item_kind },
+    });
+    p.searches()[0].answer(answer([{
+      day: '20260403', total: 9, showing: 3, results: [post(0, 'post'), post(1, 'like'), post(2, 'repost')],
+    }]));
+    await settle();
+    const i18n = p.window.JournalI18n;
+    const count = (shown) => i18n.render('journal.window.search.count.results.shown.for.day', [
+      ['match_quantity', i18n.cardinalQuantity(9)], ['shown_quantity', i18n.cardinalQuantity(shown)],
+      ['shown_count', String(shown)], ['match_count', '9'],
+    ]);
+    const more = () => p.q('.search-day').querySelectorAll('a.search-link').at(-1).getAttribute('href');
+    const wholeDay = more();
+    for (const [filter, shown] of [['all', 3], ['writing', 1], ['reactions', 2]]) {
+      p.q(`[data-social-filter=${filter}]`).click();
+      assert.strictEqual(p.q('.search-day').querySelector('p.search-meta').textContent, count(shown), filter);
+      assert.strictEqual(more(), wholeDay, filter);
+    }
+  });
+
   await test('an entry read in flight across a move, or a new search, draws nothing', async () => {
     const p = page('/app/search/?q=alpha');
     await p.mount();

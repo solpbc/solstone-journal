@@ -1,6 +1,6 @@
 # Storage
 
-This document describes the layout of a **journal** directory where all original media, extracts, and insights are stored. Each dated `YYYYMMDD` folder is referred to as a **day**, and within each day material is organized into **segments** (timestamped duration folders). Each segment folder uses the format `HHMMSS_LEN/` where `HHMMSS` is the start time and `LEN` is the duration in seconds. This folder name serves as the **segment key**, uniquely identifying the segment within a given day.
+This document describes the layout of a **journal** directory where all original media, extracts, and insights are stored. Each dated `YYYYMMDD` folder is referred to as a **day**, and within each day material is organized into **segments** (timestamped duration folders). Each segment folder's name starts with its **segment key**, `HHMMSS_LEN`, where `HHMMSS` is the start time and `LEN` is the duration in seconds. The key usually identifies the segment, but two streams can share a key, and so can two folders in one stream, such as `143022_300` and `143022_300_summary`.
 
 ## Top-Level Directory Structure
 

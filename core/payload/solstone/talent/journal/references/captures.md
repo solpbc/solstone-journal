@@ -99,7 +99,7 @@ Once processed, imports are linked into the appropriate day's segment via `impor
 
 ## Day folder contents
 
-Within each day, material is organized into **segments** (timestamped duration folders). The folder name is the **segment key**, which uniquely identifies the segment within the day and follows this format:
+Within each day, material is organized into **segments** (timestamped duration folders). The folder name starts with the **segment key**, which usually identifies the segment (two streams can share a key, and so can two folders in one stream, such as `143022_300` and `143022_300_summary`) and follows this format:
 
 - `HHMMSS_LEN/` – Start time and duration in seconds (e.g., `143022_300/` for a 5-minute segment starting at 14:30:22)
 

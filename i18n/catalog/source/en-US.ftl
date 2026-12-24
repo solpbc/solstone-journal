@@ -13224,6 +13224,12 @@ journal.window.search.response.search.failed = couldn't search your journal righ
 
 journal.window.search.response.segment.invalid = invalid segment key
 
+journal.window.search.response.segment.several.folders = more than one segment matches { $segment }: { $folders }. read a file in one of them by its { $slot1 }.
+
+journal.window.search.response.segment.several.streams = more than one segment matches { $segment }: { $folders }. choose one with { $slot1 } ({ $streams }), or read a file in one of them by its { $slot2 }.
+
+journal.window.search.response.stream.misplaced = { $slot1 } requires { $slot2 } and cannot be combined with { $slot3 }
+
 journal.window.search.status.details = details
 
 journal.window.search.status.entry.failed = couldn't open this entry.{ $slot1 }{ $detail }

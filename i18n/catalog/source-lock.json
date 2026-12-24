@@ -589761,6 +589761,27 @@
       ]
     },
     {
+      "id": "journal.window.search.response.segment.several.folders",
+      "source": "b111d5c1449fd70a973feedb8408d7e93b7b6829b26abb2a793cbb1cb093a5f8",
+      "contract": "8b004d28d64532e41587806be244536327d7da9a6d4aedf8d2159ad7b1d36875",
+      "protected": "973bfcb61cd6deffdab4dbe47c8d857a03470223abec083b7c8c01ddecaa5471",
+      "locales": []
+    },
+    {
+      "id": "journal.window.search.response.segment.several.streams",
+      "source": "197e85acff5c46b74a0be6f0481ecb662314e1a057e0e297f307cd0eb76d7493",
+      "contract": "a2014d35c5d90b6c03713e1a7f8a2b1cb2f617e3d40acc370fd458310fe0b800",
+      "protected": "7f7bc70f9fcfcbf8bb4cf59fd248de47e155dcddc68f19f44910d1d5db169f42",
+      "locales": []
+    },
+    {
+      "id": "journal.window.search.response.stream.misplaced",
+      "source": "93fb9761b5153afbb127c606a456829f90ea256fe77d0537807266f32ec2780f",
+      "contract": "8a5ccf516e1ddd1e6845a51578bf3090e7732eef71f84117434e952b20202586",
+      "protected": "6e544b94f88d7bb9d8cb224fc244db9a10f99eee7f714d62c9ed0b405a29346b",
+      "locales": []
+    },
+    {
       "id": "journal.window.search.status.details",
       "source": "f8af685e4ac251a0ea489721de141cc7a58e3da955668f2b343bf45b0a2321f5",
       "contract": "8a5ccf516e1ddd1e6845a51578bf3090e7732eef71f84117434e952b20202586",

@@ -254,6 +254,7 @@ impl Copy {
     }
 }
 
+use crate::localized_chunks::LocalizedChunks;
 use crate::stored_markdown::{Document, MAX_RECEIPT};
 use serde_json::{Map, Value, json};
 use sha2::{Digest, Sha256};
@@ -485,75 +486,64 @@ pub fn index_stamp(root: &Path, source: &Path, rel: &str, bytes: &[u8]) -> Optio
     }
 }
 
-pub struct IndexedTalent(Vec<(String, String)>);
-impl IndexedTalent {
-    pub fn get(&self, idx: i64, english: &str) -> Option<&str> {
-        let (source, shown) = self.0.get(usize::try_from(idx).ok()?)?;
-        (source == english && source != shown).then_some(shown)
+/// Load `rel` and its receipts when both still match `stamp`, and render its chunks in `locale`.
+pub fn load(root: &Path, rel: &str, stamp: &str, locale: &str) -> Option<LocalizedChunks> {
+    use crate::content::{
+        Family, parse_jsonl_objects, produce_chunks, produce_chunks_by_shape,
+        produce_chunks_by_shape_for_locale, produce_chunks_for_locale,
+    };
+    if locale == solstone_core_window_catalog::ENGLISH {
+        return None;
     }
-    pub fn load(root: &Path, rel: &str, stamp: &str, locale: &str) -> Option<Self> {
-        use crate::content::{
-            Family, parse_jsonl_objects, produce_chunks_by_shape,
-            produce_chunks_by_shape_for_locale,
-        };
-        if locale == solstone_core_window_catalog::ENGLISH {
+    let family = family(rel)?;
+    let relative = Path::new(rel);
+    if relative
+        .components()
+        .any(|p| !matches!(p, std::path::Component::Normal(_)))
+    {
+        return None;
+    }
+    let path = if family == Family::Activity || relative.starts_with("chronicle") {
+        relative.to_owned()
+    } else {
+        Path::new("chronicle").join(relative)
+    };
+    let journal = JournalRoot::open(root).ok()?;
+    let bytes = read_relative_file_bounded(&journal, &path, 32 * 1024 * 1024)
+        .ok()??
+        .bytes;
+    if family == Family::MorningBriefing {
+        if hash(&bytes) != stamp {
             return None;
         }
-        let family = family(rel)?;
-        let relative = Path::new(rel);
-        if relative
-            .components()
-            .any(|p| !matches!(p, std::path::Component::Normal(_)))
-        {
-            return None;
-        }
-        let path = if family == Family::Activity || relative.starts_with("chronicle") {
-            relative.to_owned()
-        } else {
-            Path::new("chronicle").join(relative)
-        };
-        let journal = JournalRoot::open(root).ok()?;
-        let bytes = read_relative_file_bounded(&journal, &path, 32 * 1024 * 1024)
-            .ok()??
-            .bytes;
-        if family == Family::MorningBriefing {
-            return (hash(&bytes) == stamp)
-                .then(|| crate::content::morning_briefing_presentations(&bytes, locale))
-                .flatten()
-                .map(|pair| Self(vec![pair]));
-        }
-        let receipts = match read(root, &root.join(&path)) {
-            Some(receipts) if combined_stamp(&bytes, &receipts) == stamp => Some(receipts),
-            _ if family == Family::Activity && hash(&bytes) == stamp => None,
-            _ => return None,
-        };
-        let mut rows = parse_jsonl_objects(std::str::from_utf8(&bytes).ok()?);
-        let original = produce_chunks_by_shape(family, Some(rel), &rows).chunks;
-        if let Some(receipts) = receipts {
-            for (idx, row) in rows.iter_mut().enumerate() {
-                if family == Family::Activity {
-                    project_story(row, &receipts, locale);
-                } else if let Some(receipt) = receipts.get(idx.to_string()) {
-                    project_pulse(row, receipt, locale);
-                }
+        let text = std::str::from_utf8(&bytes).ok()?;
+        return LocalizedChunks::pair(
+            produce_chunks(family, rel, text).chunks,
+            produce_chunks_for_locale(family, rel, text, locale).chunks,
+        );
+    }
+    let receipts = match read(root, &root.join(&path)) {
+        Some(receipts) if combined_stamp(&bytes, &receipts) == stamp => Some(receipts),
+        _ if family == Family::Activity && hash(&bytes) == stamp => None,
+        _ => return None,
+    };
+    let mut rows = parse_jsonl_objects(std::str::from_utf8(&bytes).ok()?);
+    let original = produce_chunks_by_shape(family, Some(rel), &rows).chunks;
+    if let Some(receipts) = receipts {
+        for (idx, row) in rows.iter_mut().enumerate() {
+            if family == Family::Activity {
+                project_story(row, &receipts, locale);
+            } else if let Some(receipt) = receipts.get(idx.to_string()) {
+                project_pulse(row, receipt, locale);
             }
         }
-        let shown = if family == Family::Activity {
-            produce_chunks_by_shape_for_locale(family, Some(rel), &rows, locale).chunks
-        } else {
-            produce_chunks_by_shape(family, Some(rel), &rows).chunks
-        };
-        if original.len() != shown.len() {
-            return None;
-        }
-        Some(Self(
-            original
-                .into_iter()
-                .zip(shown)
-                .map(|(a, b)| (a.content.trim().to_owned(), b.content.trim().to_owned()))
-                .collect(),
-        ))
     }
+    let shown = if family == Family::Activity {
+        produce_chunks_by_shape_for_locale(family, Some(rel), &rows, locale).chunks
+    } else {
+        produce_chunks_by_shape(family, Some(rel), &rows).chunks
+    };
+    LocalizedChunks::pair(original, shown)
 }
 
 #[cfg(test)]

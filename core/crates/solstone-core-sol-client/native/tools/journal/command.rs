@@ -12,7 +12,11 @@ use crate::transport::{ApiRequest, HttpMethod, QueryParam, TimeoutPolicy};
 
 #[must_use]
 pub fn agents(ctx: CommandContext<'_>) -> CommandOutput {
-    let parsed = match parse_args(ctx.args, &["--day", "-d", "--segment", "-s"], &[]) {
+    let parsed = match parse_args(
+        ctx.args,
+        &["--day", "-d", "--segment", "-s", "--stream"],
+        &[],
+    ) {
         Ok(value) => value,
         Err(error) => return stderr(error),
     };
@@ -23,6 +27,7 @@ pub fn agents(ctx: CommandContext<'_>) -> CommandOutput {
             ("-d", "day"),
             ("--segment", "segment"),
             ("-s", "segment"),
+            ("--stream", "stream"),
         ],
     );
     if !query.iter().any(|item| item.key == "day")
@@ -253,6 +258,7 @@ fn read_output(ctx: CommandContext<'_>) -> CommandOutput {
             "-d",
             "--segment",
             "-s",
+            "--stream",
             "--max",
             "--path",
             "--idx",
@@ -270,6 +276,7 @@ fn read_output(ctx: CommandContext<'_>) -> CommandOutput {
             ("-d", "day"),
             ("--segment", "segment"),
             ("-s", "segment"),
+            ("--stream", "stream"),
             ("--max", "max_bytes"),
             ("--path", "path"),
             ("--idx", "idx"),
@@ -1048,6 +1055,44 @@ mod tests {
             QueryParam::single("limit", "10"),
         ])]);
         let output = run_journal("search", &["--agent", "A", "-a", "B"], &transport);
+        assert_eq!(output.exit, 0, "{}", output.stderr);
+        transport.assert_done();
+    }
+
+    #[test]
+    fn agents_and_read_send_the_stream_with_its_segment() {
+        let named = || {
+            vec![
+                QueryParam::single("day", "20260102"),
+                QueryParam::single("segment", "090000_300"),
+                QueryParam::single("stream", "laptop"),
+            ]
+        };
+        let transport = ScriptedHttpTransport::new(vec![ok_agents_call(named())]);
+        let options = ["-d", "20260102", "-s", "090000_300", "--stream", "laptop"];
+        let output = run_journal("agents", &options, &transport);
+        assert_eq!(output.exit, 0, "{}", output.stderr);
+        transport.assert_done();
+
+        let mut params = named();
+        params.push(QueryParam::single("agent", "flow"));
+        let transport = ScriptedHttpTransport::new(vec![ExpectedHttpCall::Request {
+            expected: ApiRequest {
+                method: HttpMethod::Get,
+                path: "/app/search/api/read".to_owned(),
+                params,
+                json: None,
+                headers: vec![],
+                policy: TimeoutPolicy::Api,
+            },
+            result: Ok(HttpResponse {
+                status: 200,
+                headers: vec![],
+                body: br#"{"content":"flow"}"#.to_vec(),
+                policy: TimeoutPolicy::Api,
+            }),
+        }]);
+        let output = run_journal("read", &[&["flow"][..], &options[..]].concat(), &transport);
         assert_eq!(output.exit, 0, "{}", output.stderr);
         transport.assert_done();
     }

@@ -251,7 +251,7 @@ async fn agents_day_segment_and_invalid_segment_match_the_fixture_contract() {
     .await;
     assert_eq!(
         segment,
-        json!({"day": "20260731", "segment": "090000_300", "outputs": []})
+        json!({"day": "20260731", "segment": "090000_300", "outputs": [{ "name": "flow.md", "bytes": 39 }]})
     );
     let invalid = request(
         &fixture.root,
@@ -263,6 +263,155 @@ async fn agents_day_segment_and_invalid_segment_match_the_fixture_contract() {
         response_json(invalid).await["reason_code"],
         "invalid_request_value"
     );
+}
+
+/// What listing a segment's outputs and reading its `flow` answer.
+async fn segment_answers(root: &Path, query: &str) -> [(StatusCode, Value); 2] {
+    let mut answers = Vec::new();
+    for route in ["agents?", "read?agent=flow&"] {
+        let path = format!("/app/search/api/{route}day=20260731&{query}");
+        let response = request(root, &path).await;
+        answers.push((response.status(), response_json(response).await));
+    }
+    answers.try_into().expect("two answers")
+}
+
+async fn assert_both_refuse(root: &Path, query: &str, status: StatusCode, reason: &str) -> Value {
+    let [listed, read] = segment_answers(root, query).await;
+    for (name, answer) in [("agents", &listed), ("read", &read)] {
+        assert_eq!(answer.0, status, "{name} {query}: {}", answer.1);
+        assert_eq!(answer.1["reason_code"], reason, "{name} {query}");
+    }
+    assert_eq!(listed.1["detail"], read.1["detail"], "{query}");
+    listed.1["detail"].clone()
+}
+
+async fn assert_both_answer(root: &Path, query: &str, content: &str) {
+    let [listed, read] = segment_answers(root, query).await;
+    assert_eq!(
+        listed.1["outputs"],
+        json!([{"name": "flow.md", "bytes": content.len()}]),
+        "{query}"
+    );
+    assert_eq!(read.0, StatusCode::OK, "{query}: {}", read.1);
+    assert_eq!(read.1["content"], content, "{query}");
+}
+
+#[tokio::test]
+async fn a_segment_key_answers_only_when_it_names_one_folder() {
+    let fixture = Fixture::new("segment-outputs");
+    let root = &fixture.root;
+    let day = root.join("chronicle/20260731");
+    let flow = |folder: &str, text: &str| write(&day.join(folder).join("talents/flow.md"), text);
+    flow("field/090000_300", "streamed");
+    flow("100000_300", "direct");
+    flow("phone/110000_300", "phone's");
+    flow("110000_300", "the day's");
+    flow("phone/120000_300", "plain");
+    flow("phone/120000_300_summary", "named");
+    fs::create_dir_all(day.join("field/130000_300")).unwrap();
+
+    assert_both_answer(root, "segment=090000_300", "streamed").await;
+    assert_both_answer(root, "segment=100000_300", "direct").await;
+    assert_both_answer(root, "segment=100000_300&stream=", "direct").await;
+
+    let bad = StatusCode::BAD_REQUEST;
+    let refused = "invalid_request_value";
+    let detail = assert_both_refuse(root, "segment=110000_300", bad, refused).await;
+    for named in [
+        "20260731/110000_300",
+        "20260731/phone/110000_300",
+        "_default",
+    ] {
+        assert!(detail.as_str().unwrap().contains(named), "{detail}");
+    }
+    assert_both_answer(root, "segment=110000_300&stream=phone", "phone's").await;
+    assert_both_answer(root, "segment=110000_300&stream=_default", "the day's").await;
+
+    // One stream holds both, so naming it settles nothing. A path does.
+    for query in ["segment=120000_300", "segment=120000_300&stream=phone"] {
+        let detail = assert_both_refuse(root, query, bad, refused).await;
+        assert!(
+            detail
+                .as_str()
+                .unwrap()
+                .contains("20260731/phone/120000_300_summary"),
+            "{detail}"
+        );
+    }
+    let exact = request(
+        root,
+        "/app/search/api/read?path=20260731/phone/120000_300_summary/talents/flow.md",
+    )
+    .await;
+    assert_eq!(response_json(exact).await["content"], "named");
+
+    for query in [
+        "segment=130000_300",
+        "segment=140000_300",
+        "segment=090000_300&stream=phone",
+        "segment=090000_300&stream=absent",
+    ] {
+        let [listed, read] = segment_answers(root, query).await;
+        assert_eq!(listed.0, StatusCode::OK, "{query}");
+        assert_eq!(listed.1["outputs"], json!([]), "{query}");
+        assert_eq!(read.0, StatusCode::NOT_FOUND, "{query}");
+        assert_eq!(read.1["reason_code"], "file_not_found", "{query}");
+    }
+
+    for query in [
+        "stream=field",
+        "segment=090000_300&stream=..",
+        "segment=090000_300&stream=field/090000_300",
+        "segment=../field",
+    ] {
+        assert_both_refuse(root, query, bad, refused).await;
+    }
+    for query in [
+        "path=20260731/field/090000_300/talents/flow.md&stream=field",
+        "path=20260731/field/090000_300/talents/flow.md&segment=090000_300&stream=field",
+        "path=20260731/field/090000_300/talents/flow.md&idx=0&entry_id=1&stream=field",
+    ] {
+        let response = request(root, &format!("/app/search/api/read?{query}")).await;
+        assert_eq!(response.status(), bad, "{query}");
+    }
+}
+
+#[cfg(unix)]
+#[tokio::test]
+async fn a_segment_key_is_not_settled_by_a_partial_or_outside_search() {
+    use std::os::unix::fs::{PermissionsExt, symlink};
+    let fixture = Fixture::new("segment-outputs-unread");
+    let root = &fixture.root;
+    let day = root.join("chronicle/20260731");
+    write(&day.join("field/090000_300/talents/flow.md"), "streamed");
+    let outside = Fixture::new("segment-outputs-outside");
+    write(&outside.root.join("talents/flow.md"), "not the journal's");
+    symlink(&outside.root, day.join("field/100000_300")).unwrap();
+    assert_both_refuse(
+        root,
+        "segment=100000_300",
+        StatusCode::BAD_REQUEST,
+        "invalid_path",
+    )
+    .await;
+
+    // The folder that can't be read could hold another match.
+    let closed = day.join("phone");
+    fs::create_dir_all(&closed).unwrap();
+    fs::set_permissions(&closed, fs::Permissions::from_mode(0o000)).unwrap();
+    if fs::read_dir(&closed).is_err() {
+        let detail = assert_both_refuse(
+            root,
+            "segment=090000_300",
+            StatusCode::INTERNAL_SERVER_ERROR,
+            "file_read_failed",
+        )
+        .await;
+        assert!(detail.as_str().unwrap().contains("phone"), "{detail}");
+        assert_both_answer(root, "segment=090000_300&stream=field", "streamed").await;
+    }
+    fs::set_permissions(&closed, fs::Permissions::from_mode(0o755)).unwrap();
 }
 
 #[tokio::test]
@@ -839,6 +988,58 @@ async fn owner_search_cites_the_current_message_and_utf8_offset() {
     write(&file, &source.replace("kestrel", "different words"));
     let stale = search().await;
     assert!(stale["days"][0]["results"][0].get("message").is_none());
+}
+
+#[tokio::test]
+async fn owner_search_cites_each_coding_session_beside_a_recording() {
+    let fixture = Fixture::new("coding-passage");
+    let segment = fixture.root.join("chronicle/20260731/laptop/101300_300");
+    let turn = |text: &str| {
+        format!(
+            "{}\n{}\n",
+            json!({"source": "coding"}),
+            json!({"start": "10:13:00", "speaker": "You", "is_owner": true, "text": text}),
+        )
+    };
+    let files = [
+        ("claude_code_transcript.jsonl", "rename the kestrel module"),
+        ("codex_transcript.jsonl", "café: tune the kestrel parser"),
+    ];
+    for (file, text) in files {
+        write(&segment.join(file), &turn(text));
+    }
+    write(
+        &segment.join("audio.jsonl"),
+        "{\"model\":\"test\"}\n{\"start\":\"10:13:05\",\"text\":\"a kestrel outside\"}\n",
+    );
+    solstone_core_indexer_store::scan::scan_journal(&fixture.root, true).unwrap();
+    let found = response_json(
+        request(
+            &fixture.root,
+            "/app/search/api/search?q=kestrel&owner_view=true",
+        )
+        .await,
+    )
+    .await;
+    let cited = found["days"][0]["results"]
+        .as_array()
+        .unwrap()
+        .iter()
+        .map(|hit| {
+            let path = hit["path"].as_str().unwrap();
+            (path.rsplit('/').next().unwrap(), &hit["message"])
+        })
+        .collect::<std::collections::BTreeMap<_, _>>();
+    assert_eq!(cited.len(), 3, "{cited:?}");
+    assert!(cited["audio.jsonl"].is_null(), "{cited:?}");
+    for (file, text) in files {
+        assert_eq!(cited[file]["file"], file);
+        assert_eq!(cited[file]["offset"], text.find("kestrel").unwrap());
+        assert_eq!(
+            cited[file]["turn_id"],
+            solstone_core_format::content::conversation::turn_id(file, 0, text)
+        );
+    }
 }
 
 #[tokio::test]

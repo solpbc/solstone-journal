@@ -38,14 +38,6 @@ pub(super) fn render_for_locale(records: &[JsonObject], locale: &str) -> Produce
     }
 }
 
-pub fn morning_briefing_presentations(bytes: &[u8], locale: &str) -> Option<(String, String)> {
-    let record: JsonObject = serde_json::from_slice(bytes).ok()?;
-    Some((
-        render_briefing(&record, ENGLISH),
-        render_briefing(&record, locale),
-    ))
-}
-
 fn render_briefing(briefing: &JsonObject, locale: &str) -> String {
     let mut lines = Vec::new();
     let preamble = briefing

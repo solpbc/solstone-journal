@@ -17,6 +17,7 @@ use solstone_core_convey_http::coalesce::ResponseLocale;
 use solstone_core_convey_http::envelope::error_envelope;
 use solstone_core_convey_http::window_catalog::{ENGLISH, response_locale, strings, text};
 use solstone_core_format::agent_memory::{Coordinate, SourceKey};
+use solstone_core_format::markdown::plain_text_from_literal;
 use solstone_core_format::stored_markdown::{DisplayUse, IndexedDisplay, is_display_document};
 use solstone_core_indexer_query::{
     IndexAccessError, IndexedCalendarDisplay, IndexedEntry, OwnerBoundary, OwnerIndex,
@@ -693,6 +694,7 @@ fn owner_memory_descriptor(
 struct AgentsQuery {
     day: Option<String>,
     segment: Option<String>,
+    stream: Option<String>,
 }
 
 async fn agents_api(
@@ -707,14 +709,40 @@ async fn agents_api(
             text(locale, "journal.window.search.response.day.format"),
         );
     }
+    let segment = none_if_blank(query.segment);
+    let stream = none_if_blank(query.stream);
+    if stream.is_some() && segment.is_none() {
+        return stream_misplaced(locale);
+    }
     match talent_outputs::list(
         &journal_root,
         &day,
-        none_if_blank(query.segment).as_deref(),
+        segment.as_deref(),
+        stream.as_deref(),
         locale,
     ) {
         Ok(value) => axum::Json(value).into_response(),
-        Err(detail) => invalid_value(locale, detail),
+        Err(refusal) => outputs_refused(locale, refusal),
+    }
+}
+
+/// A stream only narrows a segment. It says nothing about a whole day or a path.
+fn stream_misplaced(locale: &str) -> Response {
+    invalid_value(
+        locale,
+        text(locale, "journal.window.search.response.stream.misplaced"),
+    )
+}
+
+fn outputs_refused(locale: &str, refusal: talent_outputs::Refusal) -> Response {
+    match refusal {
+        talent_outputs::Refusal::Invalid(detail) => invalid_value(locale, detail),
+        talent_outputs::Refusal::Outside(detail) => invalid_path(locale, detail),
+        talent_outputs::Refusal::NotFound => file_not_found(
+            locale,
+            text(locale, "journal.window.search.response.read.agent.absent"),
+        ),
+        talent_outputs::Refusal::Unreadable(detail) => file_read_failed(locale, detail),
     }
 }
 
@@ -838,6 +866,7 @@ struct ReadQuery {
     agent: Option<String>,
     day: Option<String>,
     segment: Option<String>,
+    stream: Option<String>,
     max_bytes: Option<u64>,
 }
 
@@ -851,6 +880,11 @@ async fn read_api(
             locale,
             text(locale, "journal.window.search.response.read.bound"),
         );
+    }
+    let segment = none_if_blank(query.segment.clone());
+    let stream = none_if_blank(query.stream);
+    if stream.is_some() && (segment.is_none() || query.path.is_some()) {
+        return stream_misplaced(locale);
     }
     if query.idx.is_some() || query.entry_id.is_some() {
         if query.agent.is_some() || query.day.is_some() || query.segment.is_some() {
@@ -916,19 +950,12 @@ async fn read_api(
             &journal_root,
             &agent,
             &day,
-            none_if_blank(query.segment).as_deref(),
+            segment.as_deref(),
+            stream.as_deref(),
             locale,
         ) {
             Ok(path) => path,
-            Err(talent_outputs::FindError::Invalid(detail)) => {
-                return invalid_value(locale, detail);
-            }
-            Err(talent_outputs::FindError::NotFound) => {
-                return file_not_found(
-                    locale,
-                    text(locale, "journal.window.search.response.read.agent.absent"),
-                );
-            }
+            Err(refusal) => return outputs_refused(locale, refusal),
         }
     };
     match read_text(&journal_root, &rel) {
@@ -1384,7 +1411,7 @@ fn search_display_text<'a>(path: &str, text: &'a str) -> Cow<'a, str> {
             solstone_core_format::content::screen_text::screen_text_with_clock(text, segment)
         })
         .unwrap_or(Cow::Borrowed(text));
-    Cow::Owned(unescape_display_text(path, &clocked).into_owned())
+    Cow::Owned(plain_text_from_literal(&clocked))
 }
 
 /// An indexed entry as the owner reads it. The page says when beside it, on
@@ -1401,51 +1428,22 @@ fn owner_entry_text(path: &str, text: &str, locale: &str) -> String {
     if is_facet_entity_path(path) {
         return owner_facet_entity_text(text, locale);
     }
-    let timed = is_screen_text_path(path)
-        && screen_text_segment(path)
-            .and_then(|segment| screen_text_clock(segment, 0))
-            .is_some();
-    let text = if timed {
+    if !is_screen_text_path(path) {
+        return text.to_owned();
+    }
+    let timed = screen_text_segment(path)
+        .and_then(|segment| screen_text_clock(segment, 0))
+        .is_some();
+    plain_text_from_literal(&if timed {
         screen_text_without_offsets(text)
     } else {
         Cow::Borrowed(text)
-    };
-    unescape_display_text(path, &text).into_owned()
-}
-
-fn unescape_display_text<'a>(path: &str, text: &'a str) -> Cow<'a, str> {
-    if !solstone_core_format::content::screen_text::is_screen_text_path(path) {
-        return Cow::Borrowed(text);
-    }
-    let mut visible = String::with_capacity(text.len());
-    let mut remaining = text;
-    while !remaining.is_empty() {
-        if let Some(rest) = remaining.strip_prefix('\\')
-            && let Some(ch) = rest.chars().next().filter(char::is_ascii_punctuation)
-        {
-            visible.push(ch);
-            remaining = &rest[ch.len_utf8()..];
-            continue;
-        }
-        if let Some((entity, ch)) = [("&amp;", '&'), ("&lt;", '<'), ("&gt;", '>')]
-            .into_iter()
-            .find(|(entity, _)| remaining.starts_with(entity))
-        {
-            visible.push(ch);
-            remaining = &remaining[entity.len()..];
-            continue;
-        }
-        let ch = remaining.chars().next().expect("nonempty text");
-        visible.push(ch);
-        remaining = &remaining[ch.len_utf8()..];
-    }
-    Cow::Owned(visible)
+    })
 }
 
 enum OwnerDisplay {
     Document(IndexedDisplay),
-    Talent(solstone_core_format::talent_display::IndexedTalent),
-    Structured(solstone_core_format::structured_display::IndexedStructured),
+    Chunks(solstone_core_format::localized_chunks::LocalizedChunks),
     Calendar(IndexedCalendarDisplay),
 }
 
@@ -1465,13 +1463,10 @@ impl OwnerDisplay {
         indices: impl Iterator<Item = i64>,
     ) -> Option<Self> {
         if solstone_core_format::talent_display::indexed_path(path) {
-            solstone_core_format::talent_display::IndexedTalent::load(root, path, stamp, locale)
-                .map(Self::Talent)
+            solstone_core_format::talent_display::load(root, path, stamp, locale).map(Self::Chunks)
         } else if solstone_core_format::structured_display::indexed_path(path) {
-            solstone_core_format::structured_display::IndexedStructured::load(
-                root, path, stamp, locale,
-            )
-            .map(Self::Structured)
+            solstone_core_format::structured_display::load(root, path, stamp, locale)
+                .map(Self::Chunks)
         } else if Self::calendar(path) {
             IndexedCalendarDisplay::load(root, path, stamp, locale, indices).map(Self::Calendar)
         } else {
@@ -1481,8 +1476,7 @@ impl OwnerDisplay {
 
     fn get(&self, idx: i64, english: &str) -> Option<&str> {
         match self {
-            Self::Talent(display) => display.get(idx, english),
-            Self::Structured(display) => display.get(idx, english),
+            Self::Chunks(display) => display.get(idx, english),
             Self::Calendar(display) => display.get(idx, english),
             Self::Document(display) => display.get(idx, english),
         }
@@ -1975,6 +1969,8 @@ mod highlight_phrase_tests {
             r#"![cover](https://example.test/a.png) <img src="x"> & 日本語"#,
             r#"C:\notes\draft.md &lt;tag&gt; &amp; &#33; \*literal*"#,
             "- list\n# heading\n> quote\n```\ntrailing \\",
+            // Entities on the screen itself are its words, whichever the decoder knows.
+            "&grave;ls&grave; &bsol; &#126;/notes",
         ] {
             let mut stored = String::new();
             append_screen_text_line(&mut stored, text);
@@ -2003,6 +1999,7 @@ mod highlight_phrase_tests {
             "entity_search:example",
         ] {
             assert_eq!(search_display_text(path, text), text);
+            assert_eq!(owner_entry_text(path, text, ENGLISH), text);
         }
         // Imported descriptions have already crossed the Markdown chunker.
         let text = "tomatoes, & <img>";
@@ -2434,6 +2431,68 @@ mod facet_reader_tests {
             json(search(true)).await["days"][0]["results"][0]["text"],
             json(search(false)).await["days"][0]["results"][0]["text"]
         );
+    }
+
+    #[tokio::test]
+    async fn a_briefing_from_clipped_input_is_translated_with_its_notice() {
+        use solstone_core_format::stored_markdown::Message;
+        let locale = solstone_core_convey_http::window_catalog::packaged_locale(Some("fr"));
+        assert_ne!(locale, ENGLISH, "every build carries French");
+        let tmp = tempfile::tempdir().unwrap();
+        let root = tmp.path();
+        let path = root.join("chronicle/20260202/talents/morning_briefing.json");
+        std::fs::create_dir_all(path.parent().unwrap()).unwrap();
+        let briefing = |line: &str| {
+            json!({"yesterday": [line], "needs_attention": [],
+                "partial_input": {"dropped_entries": 3}})
+            .to_string()
+        };
+        std::fs::write(&path, briefing("Shipped the kestrel.")).unwrap();
+        solstone_core_indexer_store::scan::scan_journal(root, true).unwrap();
+        async fn body(response: Response) -> Value {
+            assert_eq!(response.status(), StatusCode::OK);
+            let bytes = axum::body::to_bytes(response.into_body(), 1 << 20)
+                .await
+                .unwrap();
+            serde_json::from_slice(&bytes).unwrap()
+        }
+        let found = body(search_response_in(
+            root.to_owned(),
+            SearchQuery {
+                q: Some("kestrel".into()),
+                owner_view: true,
+                ..Default::default()
+            },
+            locale,
+        ))
+        .await;
+        let hit = &found["days"][0]["results"][0];
+        let entry = || async {
+            let query = EntryQuery {
+                path: hit["path"].as_str().unwrap().into(),
+                idx: hit["idx"].as_i64().unwrap(),
+                entry_id: hit["entry_id"].as_i64().unwrap(),
+            };
+            let entry = body(entry_api(root.into(), Query(query), locale).await).await;
+            entry["content"].as_str().unwrap().to_owned()
+        };
+        let heading = |locale| text(locale, "journal.window.briefing.section.yesterday");
+        let notice = |locale| Message::PartialInput.render(locale);
+        let shown = entry().await;
+        assert!(shown.contains(&heading(locale)), "{shown}");
+        assert!(shown.contains(&notice(locale)), "{shown}");
+        assert!(shown.contains("Shipped the kestrel."), "{shown}");
+        assert!(!shown.contains(&heading(ENGLISH)), "{shown}");
+        assert!(
+            hit["text"].as_str().unwrap().contains(&heading(locale)),
+            "{hit}"
+        );
+        // The file no longer holds what was indexed: the indexed English stands.
+        std::fs::write(&path, briefing("Shipped the heron.")).unwrap();
+        let stale = entry().await;
+        assert!(stale.contains(&heading(ENGLISH)), "{stale}");
+        assert!(stale.contains(&notice(ENGLISH)), "{stale}");
+        assert!(stale.contains("Shipped the kestrel."), "{stale}");
     }
 
     #[tokio::test]

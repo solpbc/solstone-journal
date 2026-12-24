@@ -2,7 +2,7 @@
 
 Use these commands to explore journal content from the terminal.
 
-**Environment defaults**: When `SOL_DAY` is set, commands that take a DAY argument will use it automatically. Same for `SOL_SEGMENT` and `SOL_FACET`.
+These commands don't read `SOL_DAY`, `SOL_SEGMENT` or `SOL_FACET`. Pass the day, segment and facet you mean.
 
 Common pattern:
 
@@ -55,18 +55,17 @@ solstone call journal search "weekly sync" --time-bucket morning --json
 ## facet show
 
 ```bash
-solstone call journal facet show [NAME]
+solstone call journal facet show <name>
 ```
 
 Show a comprehensive facet summary.
 
-- `NAME`: facet name (default: `SOL_FACET` env).
+- `name`: facet name.
 
 Example:
 
 ```bash
 solstone call journal facet show work
-solstone call journal facet show         # uses SOL_FACET
 ```
 
 ## facet create
@@ -209,21 +208,25 @@ List available facets.
 ## agents
 
 ```bash
-solstone call journal agents [DAY] [-s SEGMENT]
+solstone call journal agents [DAY] [-s SEGMENT] [--stream STREAM]
 ```
 
 List available agent outputs for a day.
 
-- `DAY`: day in `YYYYMMDD` (default: `SOL_DAY` env).
-- `-s, --segment`: optional segment key (default: `SOL_SEGMENT` env).
+- `DAY`: day in `YYYYMMDD` (default: today).
+- `-s, --segment`: optional segment key.
+- `--stream`: stream name (the folder between the day and the segment), for when more than one has that segment key. Needs `--segment`. `_default` means the segments directly under the day.
 
 Without `--segment`, lists daily agent outputs and per-segment outputs. With `--segment`, lists only that segment's outputs.
+
+If more than one segment has the key, the command refuses and names their folders, and `--stream` chooses one. If one stream has several folders with that key, read a file inside the folder you want with `solstone call journal read --path`.
 
 Example:
 
 ```bash
 solstone call journal agents 20260115
-solstone call journal agents -s 091500_300
+solstone call journal agents 20260115 -s 091500_300
+solstone call journal agents 20260115 -s 091500_300 --stream laptop
 ```
 
 ## read
@@ -243,24 +246,26 @@ again to obtain a current reference. An entry over the limit is refused.
 For a whole file or talent output:
 
 ```bash
-solstone call journal read [AGENT] [-d DAY] [-s SEGMENT] [--path PATH] [--max BYTES]
+solstone call journal read [AGENT] [-d DAY] [-s SEGMENT] [--stream STREAM] [--path PATH] [--max BYTES]
 ```
 
 Read full content of an agent output or a journal-relative file path.
 
 - `AGENT`: agent name, e.g. `briefing`, `activity`, `screen` (positional argument).
-- `-d, --day`: day in `YYYYMMDD` (default: `SOL_DAY` env).
-- `-s, --segment`: optional segment key (default: `SOL_SEGMENT` env).
+- `-d, --day`: day in `YYYYMMDD` (default: today).
+- `-s, --segment`: optional segment key.
+- `--stream`: stream name, for when more than one has that segment key. Needs `--segment`. `_default` means the segments directly under the day.
 - `--path`: journal-relative file path. For a search result, also pass `--idx` and `--entry-id` as shown above.
 - `--max`: output limit, fixed at `16384` bytes. Other values are refused.
 
-Without `--segment`, reads from the daily agents directory. With `--segment`, reads from that segment's agents directory. With `--path`, pass only the path and do not combine it with `AGENT`, `--day`, or `--segment`.
+Without `--segment`, reads from the daily agents directory. With `--segment`, reads from that segment's agents directory. With `--path`, pass only the path and do not combine it with `AGENT`, `--day`, `--segment`, or `--stream`.
 
 Examples:
 
 ```bash
 solstone call journal read briefing -d 20260115
 solstone call journal read briefing
-solstone call journal read activity -s 091500_300
+solstone call journal read activity -d 20260115 -s 091500_300
 solstone call journal read --path 20260115/talents/briefing.md
+solstone call journal read --path 20260115/laptop/091500_300_summary/talents/activity.md
 ```
