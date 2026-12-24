@@ -255,6 +255,9 @@ fn a_refused_approval_deletes_nothing_and_says_what_it_said() {
     }
 }
 
+/// Restic's own refusals end the run, and nothing is brought back. After a
+/// plain failure the storage still answers, so it was one file's, and the other
+/// comes back.
 #[test]
 fn a_file_refused_while_it_is_brought_back_says_what_it_said() {
     for command in READS_A_FILE_BACK {
@@ -268,9 +271,23 @@ fn a_file_refused_while_it_is_brought_back_says_what_it_said() {
                 code,
             );
             let report = offloading.bring_back();
-            assert_eq!(report.reason.as_deref(), Some("restore_held"));
-            assert_eq!((report.files_restored, offloading.on_disk()), (0, 0));
-            said.push(report);
+            let one_file = code == 1;
+            let back = usize::from(one_file);
+            assert_eq!(
+                (report.files_restored, offloading.on_disk()),
+                (back as u64, back),
+                "{command} {code}"
+            );
+            let reason = if one_file {
+                "file_unreadable"
+            } else {
+                "restore_held"
+            };
+            assert_eq!(report.reason.as_deref(), Some(reason), "{command} {code}");
+            assert_eq!(report.status, "degraded", "{command} {code}");
+            if !one_file {
+                said.push(report);
+            }
         }
         said.dedup();
         assert_eq!(said.len(), 1, "{command}: {said:?}");

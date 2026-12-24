@@ -540,6 +540,36 @@ fn stopped_lifetime_releases_actual_unused_restore_without_status_response() {
 }
 
 #[test]
+fn what_the_tool_said_reaches_the_page_and_the_last_restore() {
+    let said = Some("audio.flac: no answer".to_owned());
+    let result = RestoreResult {
+        status: "degraded".into(),
+        reason: Some("file_unreadable".into()),
+        scope: "all".into(),
+        day: None,
+        segments_selected: 2,
+        segments_restored: 1,
+        files_expected: 2,
+        files_restored: 1,
+        bytes_expected: 2,
+        bytes_restored: 1,
+        reason_detail: None,
+        files_unreadable: 1,
+        error_text: said.clone(),
+        details: Vec::new(),
+    };
+    let (mut terminal, mut ended) = (Terminal::phase("error", None), None);
+    let report = crate::restore_report::summary(&result);
+    project(&mut terminal, &mut ended, &result, report);
+    assert_eq!(
+        (terminal.phase.as_str(), &terminal.error_text),
+        ("degraded", &said)
+    );
+    assert_eq!(terminal.report.unwrap()["files_unreadable"], 1);
+    assert_eq!(ended.unwrap(), result);
+}
+
+#[test]
 fn public_restore_preselection_uses_complete_unique_bound_catalog() {
     let (journal, deps, _, _) = local_restore();
     let root = Arc::new(JournalRoot::open(journal.path()).unwrap());

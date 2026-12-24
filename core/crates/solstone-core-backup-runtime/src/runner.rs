@@ -22,8 +22,6 @@ use solstone_core_distribution::windows_payload::{WINDOWS_RCLONE_WORKER, WINDOWS
 use std::sync::Arc;
 use thiserror::Error;
 
-use crate::tool_message::tool_message;
-
 /// Execution authority captured by resolution and retained for each operation.
 #[derive(Clone, Copy, Debug)]
 pub enum ResticInvocation<'a> {
@@ -749,7 +747,7 @@ pub(crate) fn run_restic_with_stdin<'invocation>(
     let stdout = scrub(&String::from_utf8_lossy(&output.stdout), &secrets);
     let said = String::from_utf8_lossy(&output.stderr);
     let error_text = (output.returncode != 0)
-        .then(|| tool_message(&said, &secrets, repository))
+        .then(|| solstone_core_backup::tool_message(&said, &secrets, repository))
         .flatten();
     let stderr = scrub(&said, &secrets);
     let parsed = if json && output.returncode != 124 {

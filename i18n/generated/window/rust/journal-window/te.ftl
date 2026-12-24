@@ -3349,6 +3349,17 @@ m6a6f75726e616c2e77696e646f772e6261636b75702e6f66666c6f61642e726573746f72652e656
    *[other] రీస్టోర్ చేసిన ఫైల్‌లు: { $files } · ఈ కంప్యూటర్‌కు చేరిన మొత్తం: { $size }
 }
 
+m6a6f75726e616c2e77696e646f772e6261636b75702e6f66666c6f61642e726573746f72652e756e7265616461626c652e66696c65 = couldn't be read from your backup
+
+m6a6f75726e616c2e77696e646f772e6261636b75702e6f66666c6f61642e726573746f72652e756e7265616461626c652e66696c6573 = { $i18nCategory ->
+    [one] { $files } file couldn't be read from your backup.
+   *[other] { $files } files couldn't be read from your backup.
+}
+
+m6a6f75726e616c2e77696e646f772e6261636b75702e6f66666c6f61642e726573746f72652e756e7265616461626c652e68656164696e67 = couldn't restore everything
+
+m6a6f75726e616c2e77696e646f772e6261636b75702e6f66666c6f61642e726573746f72652e756e7265616461626c652e73746570 = choose "restore this day" to try again. if that doesn't bring everything back, get help. until everything is back, leave your backup as it is: don't turn it off or change its destination. it may hold the only copy of what didn't come back.
+
 m6a6f75726e616c2e77696e646f772e6261636b75702e726573706f6e73652e6261636b75702e7265667573616c2e612e6261636b75702e63616e2e742e73746172742e62656361757365 = మీ జర్నల్ బ్యాక్‌గ్రౌండ్ సేవ నడవడం లేదు, కాబట్టి బ్యాకప్ స్టార్ట్ కాలేదు. దాన్ని స్టార్ట్ చేసి మళ్ళీ ప్రయత్నించండి.
 
 m6a6f75726e616c2e77696e646f772e6261636b75702e726573706f6e73652e6261636b75702e7265667573616c2e612e6261636b75702e636f756c646e2e742e62652e736574 = అక్కడ బ్యాకప్ సెటప్ కాలేదు. ఏమీ సేవ్ కాలేదు.

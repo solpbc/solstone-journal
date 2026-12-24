@@ -394,6 +394,8 @@ fn format_resolution_error(
                     bytes_expected: 0,
                     bytes_restored: 0,
                     reason_detail: Some(detail.to_owned()),
+                    files_unreadable: 0,
+                    error_text: None,
                     details: vec![],
                 },
                 false,
@@ -1606,7 +1608,7 @@ fn offload_restore_result(result: OffloadRestoreResult, json_output: bool) -> Cl
             result
                 .reason
                 .as_deref()
-                .map(offload_restore_failure_reason)
+                .map(|reason| offload_restore_failure_reason(reason, result.files_unreadable))
                 .unwrap_or_else(|| "None".to_owned()),
             result
                 .reason_detail
@@ -1619,10 +1621,53 @@ fn offload_restore_result(result: OffloadRestoreResult, json_output: bool) -> Cl
             heading = copy::text("journal.cli.backup.offload.restore.heading")
         ))
     };
+    if !json_output {
+        for line in what_a_restore_adds(&result) {
+            output.stdout.push_str(&line);
+            output.stdout.push('\n');
+        }
+    }
     if matches!(result.status.as_str(), "refused" | "degraded" | "error") {
         output.exit_code = 1;
     }
     output
+}
+
+/// How many files it couldn't read, unless its reason said so already. Then what
+/// the backup tool said, and what to do.
+fn what_a_restore_adds(result: &OffloadRestoreResult) -> Vec<String> {
+    let count = result.files_unreadable;
+    let said_so = matches!(
+        result.reason.as_deref(),
+        Some("file_unreadable" | "legacy_read_failed" | "legacy_verification_failed")
+    );
+    let mut lines = Vec::new();
+    if count > 0 && !said_so {
+        lines.push(files_unreadable(count));
+    }
+    lines.extend(result.error_text.clone());
+    if count > 0 {
+        lines.push(copy::text(
+            "journal.cli.backup.offload.restore.step.unreadable",
+        ));
+    }
+    if !lines.is_empty() {
+        lines.push(copy::text("journal.cli.backup.step.support"));
+    }
+    lines
+}
+
+fn files_unreadable(count: u64) -> String {
+    copy::render(
+        "journal.cli.backup.offload.restore.reason.file.unreadable",
+        &[
+            (
+                "quantity",
+                copy::Value::Cardinal(i64::try_from(count).unwrap_or(i64::MAX)),
+            ),
+            ("count", copy::Value::String(&count.to_string())),
+        ],
+    )
 }
 
 fn offload_restore_json(result: &OffloadRestoreResult) -> Value {
@@ -1638,6 +1683,8 @@ fn offload_restore_json(result: &OffloadRestoreResult) -> Value {
         "bytes_expected": result.bytes_expected,
         "bytes_restored": result.bytes_restored,
         "reason_detail": result.reason_detail,
+        "files_unreadable": result.files_unreadable,
+        "error_text": result.error_text,
         "details": result.details.iter().map(|detail| json!({
             "status": detail.status,
             "reason": detail.reason,
@@ -1980,7 +2027,7 @@ fn restore_failure(reason: &str, context: RestoreFailure, counters: &str) -> Str
 /// `failed`) because they trace back to the same restic return codes
 /// (`reason_for_returncode`) — routing through either of those maps blind
 /// would still miss codes unique to this operation, so each has its own arm.
-fn offload_restore_failure_reason(reason: &str) -> String {
+fn offload_restore_failure_reason(reason: &str, unreadable: u64) -> String {
     match reason {
         "archive_unbound" => {
             copy::text("journal.cli.backup.offload.restore.reason.archive.unbound")
@@ -1996,6 +2043,7 @@ fn offload_restore_failure_reason(reason: &str) -> String {
             copy::text("journal.cli.backup.offload.restore.reason.destination.admission.failed")
         }
         "failed" => copy::text("journal.cli.backup.offload.restore.reason.failed"),
+        "file_unreadable" => files_unreadable(unreadable),
         "insufficient_free_space" => {
             copy::text("journal.cli.backup.offload.restore.reason.insufficient.free.space")
         }
@@ -2517,6 +2565,8 @@ mod tests {
             bytes_expected: 50,
             bytes_restored: 40,
             reason_detail: None,
+            files_unreadable: 0,
+            error_text: None,
             details: vec![],
         }
     }
@@ -2895,6 +2945,7 @@ mod tests {
             "backup_not_ready",
             "destination_admission_failed",
             "failed",
+            "file_unreadable",
             "insufficient_free_space",
             "ledger_degraded",
             "legacy_read_failed",
@@ -2920,11 +2971,11 @@ mod tests {
             solstone_core_offload::restore::OFFLOAD_RESTORE_REASONS
         );
         for reason in EVERY_REASON {
-            let rendered = offload_restore_failure_reason(reason);
+            let rendered = offload_restore_failure_reason(reason, 1);
             assert_ne!(rendered, *reason, "{reason} reaches the owner verbatim");
         }
         // ⛔ An unmapped code still reaches support rather than being swallowed.
-        let unmapped = offload_restore_failure_reason("some_new_code");
+        let unmapped = offload_restore_failure_reason("some_new_code", 0);
         assert!(unmapped.contains("some_new_code"), "{unmapped}");
     }
 
@@ -3369,6 +3420,33 @@ mod tests {
         assert_eq!(value["reason"], "restore_held");
         assert_eq!(value["reason_detail"], cause);
         assert_eq!(value["bytes_restored"], 40);
+        assert_eq!(value["error_text"], Value::Null);
+        // Each file it couldn't read is named, with what the tool said.
+        let said = "20260101/_default/110000_001/a.webm: no answer";
+        let step = copy::text("journal.cli.backup.offload.restore.step.unreadable");
+        let support = copy::text("journal.cli.backup.step.support");
+        let six = "6 files couldn't be read from your backup";
+        let mut some = offload_result("degraded", Some("file_unreadable"));
+        some.error_text = Some(said.into());
+        for (reason, unreadable, adds) in [
+            ("file_unreadable", 6, vec![said, &step, &support]),
+            ("restore_held", 6, vec![six, said, &step, &support]),
+            ("legacy_review_held", 6, vec![six, said, &step, &support]),
+            ("legacy_read_failed", 6, vec![said, &step, &support]),
+            ("restore_held", 0, vec![said, &support]),
+        ] {
+            some.reason = Some(reason.into());
+            some.files_unreadable = unreadable;
+            let plain = offload_restore_result(some.clone(), false);
+            let mut lines = plain.stdout.lines();
+            let first = lines.next().unwrap();
+            assert_eq!(first.contains(six), reason == "file_unreadable", "{first}");
+            assert_eq!(lines.collect::<Vec<_>>(), adds, "{reason}");
+            let json = offload_restore_result(some.clone(), true);
+            let value: Value = serde_json::from_str(&json.stdout).unwrap();
+            assert_eq!(value["error_text"], said);
+            assert_eq!(value["files_unreadable"], unreadable);
+        }
     }
 
     #[test]

@@ -332,6 +332,14 @@ impl StagingFailure {
         }
     }
 
+    /// Reading this file failed, nothing of that is left, and it isn't
+    /// something that would stop every other file too.
+    pub(crate) fn only_this_file(&self) -> bool {
+        self.removed()
+            && matches!(&self.evidence, StagingEvidence::Readback { failure, .. }
+                if failure.only_this_file())
+    }
+
     pub(crate) fn facts(&self) -> StagingFacts<'_> {
         StagingFacts {
             hold: format!("{:?}", self.hold),

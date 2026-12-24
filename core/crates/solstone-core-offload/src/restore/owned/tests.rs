@@ -33,6 +33,8 @@ fn records(segment: &SegmentCatalog) -> Vec<FileRecord> {
             reason: Some("restore_held"),
             files: 0,
             bytes: 0,
+            passed_over: false,
+            said: None,
             owner: FileOwner::None,
         })
         .collect()
@@ -99,8 +101,51 @@ fn unattempted_tail_and_already_present_do_not_earn_bytes() {
     assert_eq!(report.reason.as_deref(), Some("restore_held"));
 }
 
+#[test]
+fn what_was_said_names_twenty_files_counts_the_rest_and_stays_short() {
+    let mut segment = selected();
+    segment.active = vec![segment.active[0].clone(); 23];
+    let mut files = records(&segment);
+    for file in &mut files {
+        file.said = Some("no answer".into());
+    }
+    let text = what_was_said(&files).unwrap();
+    let lines: Vec<&str> = text.lines().collect();
+    assert_eq!(lines.len(), 21);
+    assert!(
+        lines[..20]
+            .iter()
+            .all(|line| line.ends_with("a.flac: no answer"))
+    );
+    assert_eq!(lines[20], "(+3)");
+    // As long as what an owner can send, with both ends kept.
+    for file in &mut files {
+        file.said = Some("no answer".repeat(200));
+    }
+    let long = what_was_said(&files).unwrap();
+    assert!(long.chars().count() <= 4_000);
+    assert!(long.starts_with(&lines[0][..40]) && long.ends_with("(+3)"));
+}
+
+/// The way the backup tool opens a file: nobody may delete it meanwhile.
+pub(crate) fn read_like_a_backup(file: &std::path::Path) -> Vec<u8> {
+    let mut open = std::fs::OpenOptions::new();
+    #[cfg(windows)]
+    {
+        use std::os::windows::fs::OpenOptionsExt as _;
+        // FILE_SHARE_READ and FILE_SHARE_WRITE.
+        open.share_mode(1 | 2);
+    }
+    let mut bytes = Vec::new();
+    let mut file = open.read(true).open(file).unwrap();
+    std::io::Read::read_to_end(&mut file, &mut bytes).unwrap();
+    bytes
+}
+
+/// `back` is what the outcomes published.
 pub(crate) fn check_actual_accounting(
     outcomes: Vec<DetachedTransaction>,
+    back: &[std::path::PathBuf],
     expected_files: u64,
     expected_bytes: u64,
     held: bool,
@@ -117,6 +162,9 @@ pub(crate) fn check_actual_accounting(
         stopped = file.accept(outcome);
     }
     assert_eq!(stopped, held);
+    for file in back {
+        read_like_a_backup(file);
+    }
     let mut report = refused_selection("all", None, vec![segment]).unwrap();
     if held {
         report.reason_detail = Some("earlier discovery failure".into());

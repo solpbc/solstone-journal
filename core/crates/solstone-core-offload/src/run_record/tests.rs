@@ -134,6 +134,8 @@ fn brought_back(status: &str, scope: &str) -> RestoreResult {
         bytes_expected: 0,
         bytes_restored: 0,
         reason_detail: None,
+        files_unreadable: 0,
+        error_text: None,
         details: Vec::new(),
     }
 }
@@ -386,6 +388,8 @@ fn bringing_recordings_back_is_recorded_unless_there_was_nothing_to_bring() {
         files_restored: 2,
         bytes_expected: 30,
         bytes_restored: 20,
+        files_unreadable: 1,
+        error_text: Some("20260101/_default/110000_001/a.webm: no answer".into()),
         ..brought_back("degraded", "day")
     };
     record_bring_back(journal.path(), NOW, &some, true);
@@ -400,8 +404,24 @@ fn bringing_recordings_back_is_recorded_unless_there_was_nothing_to_bring() {
         ("segments_restored", json!(1)),
         ("files_restored", json!(2)),
         ("bytes_restored", json!(20)),
+        ("files_unreadable", json!(1)),
+        (
+            "error_text",
+            json!("20260101/_default/110000_001/a.webm: no answer"),
+        ),
     ] {
         assert_eq!(last[key], value, "{key}");
+    }
+    // One that read everything leaves nothing of the one before it.
+    let all = RestoreResult {
+        segments_selected: 1,
+        ..brought_back("ok", "all")
+    };
+    record_bring_back(journal.path(), NOW + 1, &all, true);
+    let last = get_backup_config(journal.path()).unwrap()["last_restore"].clone();
+    assert_eq!(last["status"], "ok");
+    for key in ["error_text", "files_unreadable"] {
+        assert!(last.get(key).is_none(), "{last}");
     }
 }
 

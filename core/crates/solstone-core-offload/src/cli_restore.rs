@@ -178,6 +178,8 @@ fn base(status: &str, reason: &str, day: Option<&str>) -> RestoreResult {
         bytes_expected: 0,
         bytes_restored: 0,
         reason_detail: None,
+        files_unreadable: 0,
+        error_text: None,
         details: vec![],
     }
 }

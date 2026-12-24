@@ -3276,6 +3276,8 @@ mod tests {
             json!(7),
             json!(99),
             json!(99),
+            0,
+            None,
         )
         .expect("prior result");
         let runner = Script::new(vec![]);

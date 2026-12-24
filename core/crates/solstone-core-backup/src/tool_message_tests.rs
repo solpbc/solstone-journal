@@ -24,7 +24,8 @@ fn said(stderr: &str) -> String {
 }
 
 fn fixture(name: &str) -> String {
-    let fixtures = Path::new(env!("CARGO_MANIFEST_DIR")).join("fixtures");
+    let fixtures =
+        Path::new(env!("CARGO_MANIFEST_DIR")).join("../solstone-core-backup-runtime/fixtures");
     fs::read_to_string(fixtures.join(name)).unwrap()
 }
 

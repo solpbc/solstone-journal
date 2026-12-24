@@ -14,7 +14,7 @@ const RETRY: &str = " returned error, retrying after ";
 
 /// The message in what the tool wrote to stderr, without any of `secrets`.
 /// `None` when it said nothing, or when `repository` could hold a key itself.
-pub(crate) fn tool_message(stderr: &str, secrets: &[String], repository: &str) -> Option<String> {
+pub fn tool_message(stderr: &str, secrets: &[String], repository: &str) -> Option<String> {
     if !plain_address(repository) {
         return None;
     }
@@ -119,7 +119,8 @@ fn last_retry_only(text: &str) -> String {
     kept.map(|(_, line)| *line).collect::<Vec<_>>().join("\n")
 }
 
-fn shortened(text: &str) -> String {
+/// `text` cut in the middle to what the report box holds.
+pub fn shortened(text: &str) -> String {
     let characters: Vec<char> = text.chars().collect();
     if characters.len() <= LONGEST {
         return text.to_owned();

@@ -7038,6 +7038,13 @@
       ]
     },
     {
+      "id": "journal.cli.backup.offload.restore.reason.file.unreadable",
+      "source": "228ac11708c070051c38b5892172950ebd4c22f477a2277aa3429d2808ba8e4b",
+      "contract": "2af6f19db876cf36cedf0ae79d90ffc9f45ee06246f391e88f7fbb0807a436fe",
+      "protected": "af5570f5a1810b7af78caf4bc70a660f0df51e42baf91d4de5b2328de0e83dfc",
+      "locales": []
+    },
+    {
       "id": "journal.cli.backup.offload.restore.reason.insufficient.free.space",
       "source": "c4440c91bc3ae5d1ca81a6bdae6062c0bb558e62fe692fa015b322503bb79e55",
       "contract": "8a5ccf516e1ddd1e6845a51578bf3090e7732eef71f84117434e952b20202586",
@@ -8516,6 +8523,13 @@
           "protected": "af5570f5a1810b7af78caf4bc70a660f0df51e42baf91d4de5b2328de0e83dfc"
         }
       ]
+    },
+    {
+      "id": "journal.cli.backup.offload.restore.step.unreadable",
+      "source": "1e55dea9a549d6dda2b639b4a09931140b2971285b108f0d9ff56308df2d41da",
+      "contract": "8a5ccf516e1ddd1e6845a51578bf3090e7732eef71f84117434e952b20202586",
+      "protected": "af5570f5a1810b7af78caf4bc70a660f0df51e42baf91d4de5b2328de0e83dfc",
+      "locales": []
     },
     {
       "id": "journal.cli.backup.offload.restore.unfinished",

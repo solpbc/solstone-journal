@@ -544,13 +544,18 @@ fn packaged_combined_restore_entry() {
             // Nothing is published and no provenance is recorded for a refused manifest.
             assert_eq!((bindings, recorded), (0, 0));
             assert_eq!(report.files_restored, 0);
+            // The file that didn't match holds back the two before it.
             let expected = if input.mode == "combined_tombstone" {
-                "destination_admission_failed"
+                ["destination_admission_failed"; 3]
             } else {
-                "legacy_verification_failed"
+                [
+                    "legacy_review_held",
+                    "legacy_review_held",
+                    "legacy_verification_failed",
+                ]
             };
-            assert!(files.iter().all(|(_, disposition, reason)| {
-                *disposition == RestoreDisposition::Unattempted && *reason == Some(expected)
+            assert!(files.iter().zip(expected).all(|(file, expected)| {
+                file.1 == RestoreDisposition::Unattempted && file.2 == Some(expected)
             }));
             assert_eq!(listing(&segment), before);
             // A refused manifest leaves no scratch copy and does not hold the read.

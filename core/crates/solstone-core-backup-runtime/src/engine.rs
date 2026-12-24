@@ -110,6 +110,8 @@ impl RestoreRecorder for NativeRestoreRecorder {
             files_restored,
             bytes_expected,
             bytes_restored,
+            0,
+            None,
         )
     }
 }

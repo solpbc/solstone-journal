@@ -206,6 +206,11 @@ m6a6f75726e616c2e636c692e6261636b75702e6f66666c6f61642e726573746f72652e726561736
 
 m6a6f75726e616c2e636c692e6261636b75702e6f66666c6f61642e726573746f72652e726561736f6e2e6661696c6564 = a tentativa de restauração falhou por um motivo não especificado
 
+m6a6f75726e616c2e636c692e6261636b75702e6f66666c6f61642e726573746f72652e726561736f6e2e66696c652e756e7265616461626c65 = { $i18nCategory ->
+    [one] { $count } file couldn't be read from your backup
+   *[other] { $count } files couldn't be read from your backup
+}
+
 m6a6f75726e616c2e636c692e6261636b75702e6f66666c6f61642e726573746f72652e726561736f6e2e696e73756666696369656e742e667265652e7370616365 = não há espaço livre suficiente neste computador para trazer os arquivos de volta
 
 m6a6f75726e616c2e636c692e6261636b75702e6f66666c6f61642e726573746f72652e726561736f6e2e6c65646765722e6465677261646564 = o registro do que foi removido para liberar espaço está danificado e não pode ser usado para restaurar
@@ -245,6 +250,8 @@ m6a6f75726e616c2e636c692e6261636b75702e6f66666c6f61642e726573746f72652e726561736
 m6a6f75726e616c2e636c692e6261636b75702e6f66666c6f61642e726573746f72652e726561736f6e2e756e6b6e6f776e2e636f6465 = parou sem informar o motivo ({ $code })
 
 m6a6f75726e616c2e636c692e6261636b75702e6f66666c6f61642e726573746f72652e726561736f6e2e766572696669636174696f6e2e6661696c6564 = um arquivo restaurado não correspondeu ao que deveria ser, então pode estar danificado
+
+m6a6f75726e616c2e636c692e6261636b75702e6f66666c6f61642e726573746f72652e737465702e756e7265616461626c65 = run the same restore again. if that doesn't bring everything back, get help. until everything is back, leave your backup as it is: don't turn it off or change its destination. it may hold the only copy of what didn't come back.
 
 m6a6f75726e616c2e636c692e6261636b75702e6f66666c6f61642e726573746f72652e756e66696e6973686564 = a restauração não terminou sem problemas, então tente novamente mais tarde.
 

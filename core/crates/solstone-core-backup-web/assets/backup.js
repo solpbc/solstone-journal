@@ -1030,11 +1030,52 @@
     if (!result || !result.status) return { text: statusLabels.not_yet || '', title: '' };
     const display = timestampDisplay(result.time);
     const parts = [display.text];
-    if (result.status !== 'ok') {
-      const reason = offloadRestoreReasonLabel(result.reason);
-      if (reason) parts.push(reason);
-    }
+    if (result.files_unreadable > 0) parts.push(restoreEffectText(result), restoreReasonText(result));
+    else if (result.status !== 'ok') parts.push(offloadRestoreReasonLabel(result.reason));
     return { text: parts.filter(Boolean).join(' · '), title: display.title };
+  }
+
+  function unreadableText(name, params) {
+    return window.JournalI18n.render(`journal.window.backup.offload.restore.unreadable.${name}`, params);
+  }
+
+  // What a bring-back that passed over files says: what stopped it, if anything
+  // did, then how many it couldn't read. Older uploads have words of their own.
+  const OWN_WORDS = ['legacy_read_failed', 'legacy_verification_failed'];
+  function restoreReasonText(result) {
+    const count = result.files_unreadable;
+    return [
+      result.reason !== 'file_unreadable' && offloadRestoreReasonLabel(result.reason),
+      !OWN_WORDS.includes(result.reason) && unreadableText('files', backupCount('files', count,
+        count.toLocaleString(window.JournalI18n.formatLocale))),
+    ].filter(Boolean).join(' ');
+  }
+
+  // What a bring-back couldn't read, under its result, for as long as that is the
+  // last one and the page doesn't show it at the top. The page reads this every
+  // few seconds, so it's drawn again only when it has changed: a new drawing
+  // closes the details.
+  let drawnRestoreWhy = '';
+  function renderRestoreWhy(result) {
+    const block = root.querySelector('[data-offload-last-restore-why]');
+    if (!block) return;
+    const { reason: code, error_text: message, files_unreadable: count } = result || {};
+    const above = state.operation;
+    const shown = above?.kind === 'offload_restore' && (above.error_text || '') === (message || '');
+    const why = (message || count > 0) && !shown ? JSON.stringify([result.time, code, count, message]) : '';
+    if (why === drawnRestoreWhy) return;
+    drawnRestoreWhy = why;
+    block.hidden = !why;
+    if (!why) return block.replaceChildren();
+    const step = document.createElement('p');
+    step.textContent = count > 0 ? unreadableText('step') : '';
+    step.hidden = !step.textContent;
+    block.replaceChildren(
+      step,
+      BackupStatus.helpAction({ code, message },
+        count > 0 ? unreadableText('heading') : offloadRestoreReasonLabel(code)),
+      BackupStatus.errorDetails([{ label: code, message }]),
+    );
   }
 
   function offloadRestoreExpectation(bytes) {
@@ -1551,6 +1592,7 @@
     );
     renderWorkingProof('[data-offload-last-verify]', '[data-offload-verify-history]', payload.last_verification, workingVerificationReasonLabel);
     setTextWithTitle('[data-offload-last-restore]', formatRestoreResultDisplay(payload.last_restore));
+    renderRestoreWhy(payload.last_restore);
 
     // Historical summaries do not describe the current owning operation.
     const stallElement = root.querySelector('[data-offload-stall-reason]');
@@ -1707,7 +1749,8 @@
           .filter((part) => typeof part === 'string' && part.length > 0).join('/');
         const held = file.evidence && typeof file.evidence === 'object'
           && !Array.isArray(file.evidence) && file.evidence.hold != null;
-        row.textContent = [location || unavailable,
+        row.textContent = ['file_unreadable', ...OWN_WORDS].includes(file.reason)
+          ? [location || unavailable, unreadableText('file')].join(' · ') : [location || unavailable,
           known ? dispositions[file.disposition] : unavailable,
           restoreEffectText(file), held ? labels.held : ''].filter(Boolean).join(' · ');
       }
@@ -1730,20 +1773,25 @@
       return;
     }
     banner.hidden = false;
-    setText('[data-operation-phase]', labelForPhase(operation.phase));
+    const report = operation.kind === 'offload_restore' && operation.report;
+    const passedOver = !operationActive(operation) && report?.files_unreadable > 0;
+    setText('[data-operation-phase]', passedOver ? unreadableText('heading') : labelForPhase(operation.phase));
     const spinner = banner.querySelector('.backup-spinner');
     if (spinner) spinner.hidden = !operationActive(operation);
     // The press opens it too, but its reply can be lost and its window blocked.
     setElementHidden('[data-action="open-portal"]', !operation.portal_url || !operationActive(operation));
-    const defaultErrorLabel =
-      operation.kind === 'offload_restore'
+    const hasGuidance = typeof operation.guidance === 'string' && operation.guidance.length > 0;
+    let errorLabel = '';
+    if (hasGuidance) errorLabel = operation.guidance;
+    else if (passedOver) errorLabel = `${restoreReasonText(report)} ${unreadableText('step')}`;
+    else if (operation.reason_code) {
+      errorLabel = operation.kind === 'offload_restore'
         ? offloadRestoreReasonLabel(operation.reason_code)
         // Turning on is refused by the destination, which may be what rejected the credentials.
         : (operation.kind === 'enable' && destinationLabels[operation.reason_code])
           || reasonLabel(operation.reason_code);
-    const hasGuidance = typeof operation.guidance === 'string' && operation.guidance.length > 0;
-    const errorLabel = hasGuidance ? operation.guidance : defaultErrorLabel;
-    setText('[data-operation-error]', hasGuidance || operation.reason_code ? errorLabel : '');
+    }
+    setText('[data-operation-error]', errorLabel);
   }
 
   // With nothing else wrong, an action that failed has the way out under its own line.

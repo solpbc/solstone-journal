@@ -1,0 +1,16 @@
+{
+  "description": "Heading of a restore from the backup that could not read some files.",
+  "context": "Journal window, backup view. Heading above how many files it could not read. Some files may have come back, or none.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "9995f44623597510f1cd4488d2d4a34c69a54260ed603b655f5efe1482a3f904",
+  "max_length": 60,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

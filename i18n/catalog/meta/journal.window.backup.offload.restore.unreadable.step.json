@@ -1,0 +1,16 @@
+{
+  "description": "What an owner can do when a restore could not read some files from the backup.",
+  "context": "Journal window, backup view. Right after how many files could not be read. \"restore this day\" is the label of a button on the same view, so use the same words as journal.window.backup.copy.offload.actions.restore.day. Leaving out or softening the warning can cost someone their only copy.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "f5ce43d5e41c48d3ad49ddf9105c47dc2dab16765cdbba6da0b025a20e5c0f37",
+  "max_length": 478,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

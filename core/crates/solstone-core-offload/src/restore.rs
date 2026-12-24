@@ -20,12 +20,13 @@ use solstone_core_retention::archive_catalog::{SegmentCatalog, read_complete_cat
 pub const RESTORE_RESERVE_BYTES: u64 = 1_000_000_000;
 pub const OFFLOAD_RESTORE_TIMEOUT_SECONDS: u64 = 6 * 60 * 60;
 pub const OFFLOAD_RESTORE_STATUSES: [&str; 5] = ["ok", "no_op", "refused", "degraded", "error"];
-pub const OFFLOAD_RESTORE_REASONS: [&str; 24] = [
+pub const OFFLOAD_RESTORE_REASONS: [&str; 25] = [
     "archive_unbound",
     "auth_failed",
     "backup_not_ready",
     "destination_admission_failed",
     "failed",
+    "file_unreadable",
     "insufficient_free_space",
     "ledger_degraded",
     "legacy_read_failed",
@@ -75,6 +76,11 @@ pub struct RestoreResult {
     /// Actual admission, transaction or settlement causes. The reason token
     /// and independent effect counters retain their original meanings.
     pub reason_detail: Option<String>,
+    /// How many files couldn't be read from the backup and were passed over.
+    pub files_unreadable: u64,
+    /// Which files couldn't be read and what the backup tool said, without any
+    /// key: what an owner can open and send.
+    pub error_text: Option<String>,
     pub details: Vec<RestoreSegmentResult>,
 }
 fn base(status: &str, reason: Option<&str>, scope: &str, day: Option<&str>) -> RestoreResult {
@@ -90,6 +96,8 @@ fn base(status: &str, reason: Option<&str>, scope: &str, day: Option<&str>) -> R
         bytes_expected: 0,
         bytes_restored: 0,
         reason_detail: None,
+        files_unreadable: 0,
+        error_text: None,
         details: vec![],
     }
 }

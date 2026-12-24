@@ -1045,6 +1045,8 @@ pub fn record_restore_result(
     files_restored: Value,
     bytes_expected: Value,
     bytes_restored: Value,
+    files_unreadable: u64,
+    error_text: Option<&str>,
 ) -> Result<(), BackupError> {
     if !RESTORE_STATUSES.contains(&status) {
         return Err(BackupError::InvalidRestoreStatus);
@@ -1066,23 +1068,26 @@ pub fn record_restore_result(
     {
         return Err(BackupError::InvalidRestoreCounters);
     }
-    record(
-        journal,
-        "last_restore",
-        Map::from_iter([
-            ("time".into(), time),
-            ("status".into(), Value::String(status.into())),
-            ("reason".into(), reason),
-            ("scope".into(), Value::String(scope.into())),
-            ("day".into(), day),
-            ("segments_selected".into(), segments_selected),
-            ("segments_restored".into(), segments_restored),
-            ("files_expected".into(), files_expected),
-            ("files_restored".into(), files_restored),
-            ("bytes_expected".into(), bytes_expected),
-            ("bytes_restored".into(), bytes_restored),
-        ]),
-    )
+    let mut result = Map::from_iter([
+        ("time".into(), time),
+        ("status".into(), Value::String(status.into())),
+        ("reason".into(), reason),
+        ("scope".into(), Value::String(scope.into())),
+        ("day".into(), day),
+        ("segments_selected".into(), segments_selected),
+        ("segments_restored".into(), segments_restored),
+        ("files_expected".into(), files_expected),
+        ("files_restored".into(), files_restored),
+        ("bytes_expected".into(), bytes_expected),
+        ("bytes_restored".into(), bytes_restored),
+    ]);
+    if files_unreadable > 0 {
+        result.insert("files_unreadable".into(), files_unreadable.into());
+    }
+    if let Some(said) = error_text {
+        result.insert(ERROR_TEXT.into(), said.into());
+    }
+    record(journal, "last_restore", result)
 }
 
 pub fn status_view(journal: &Path) -> Result<Map<String, Value>, BackupError> {
@@ -1366,6 +1371,8 @@ mod tests {
             counters[3].clone(),
             counters[4].clone(),
             counters[5].clone(),
+            0,
+            None,
         )
     }
 
@@ -1953,6 +1960,8 @@ mod tests {
                 json!(0),
                 json!(0),
                 json!(0),
+                0,
+                None,
             )
         });
         assert_rejection_preserves_config(&journal, || {
@@ -1969,6 +1978,8 @@ mod tests {
                 json!(0),
                 json!(0),
                 json!(0),
+                0,
+                None,
             )
         });
     }
@@ -2005,6 +2016,8 @@ mod tests {
             Value::Null,
             Value::Null,
             Value::Null,
+            0,
+            None,
         )
         .unwrap();
         let restored = &get_backup_config(journal.path()).unwrap()["last_restore"];
@@ -2026,6 +2039,8 @@ mod tests {
                 Value::Null,
                 Value::Null,
                 Value::Null,
+                0,
+                None,
             )
         });
     }

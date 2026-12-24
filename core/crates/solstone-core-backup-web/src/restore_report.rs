@@ -78,7 +78,7 @@ pub(crate) fn summary(result: &RestoreResult) -> Value {
         "segments_selected":result.segments_selected, "segments_restored":result.segments_restored,
         "files_expected":result.files_expected, "files_restored":result.files_restored,
         "bytes_expected":result.bytes_expected, "bytes_restored":result.bytes_restored,
-        "reason_detail":result.reason_detail,
+        "files_unreadable":result.files_unreadable, "reason_detail":result.reason_detail,
         "details":result.details.iter().map(|detail| json!({
             "status":detail.status, "reason":detail.reason, "day":detail.day, "stream":detail.stream,
             "segment":detail.segment, "snapshot_id":detail.snapshot_id,

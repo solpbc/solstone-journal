@@ -172,6 +172,8 @@ Format adapted from [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 - with confidential processing, the thinking view could still say the service was ready even when your journal's last check of it was out of date. now it says your journal needs to re-check the service. and when your journal couldn't verify the service for a new reason, it could keep showing the old one, and now shows the latest. either way, your journal verifies the service before it sends anything.
 - on some linux computers, Fedora included, installing or updating your journal could stop with "journal version mismatch" if `LC_ALL` in your terminal named a language the computer doesn't have installed. now it finishes.
 - if you paused imports and older history, photos you took today could wait with the older ones when your journal's computer wasn't set to your home time zone. your journal now goes by your home time zone to tell which photos are older. photos from earlier days stay paused.
+- if one offloaded recording couldn't be read from your backup, restoring your older originals stopped there, and everything after it stayed in your backup, however often you tried. now, when you restore again, your journal goes on with the rest. it says how many files it couldn't read and what to do, and on the backup view, "technical details" names them and shows the backup tool's own error.
+- on windows, a backup made while you were restoring older originals couldn't include the ones that were already back. now it does.
 - if a restore brought some older originals back and then couldn't read one that 2.0.41 or earlier had offloaded, your journal couldn't delete, restore or offload anything until it restarted. now it can.
 
 ## [2.0.119] - 2026-12-23

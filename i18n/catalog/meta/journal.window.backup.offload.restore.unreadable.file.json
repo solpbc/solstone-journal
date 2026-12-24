@@ -1,0 +1,16 @@
+{
+  "description": "One recording file that a restore from the backup could not read.",
+  "context": "Journal window, backup view. In the list of files a restore handled, right after the name of the file, instead of its result.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "8eff2215e04ea77c10cedf6ebdc88f5a77ce46195548cd93a7a666174217d2c1",
+  "max_length": 66,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

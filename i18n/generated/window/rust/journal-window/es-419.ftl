@@ -3408,6 +3408,17 @@ m6a6f75726e616c2e77696e646f772e6261636b75702e6f66666c6f61642e726573746f72652e656
    *[other] archivos restaurados: { $files } · espacio agregado a esta computadora: { $size }
 }
 
+m6a6f75726e616c2e77696e646f772e6261636b75702e6f66666c6f61642e726573746f72652e756e7265616461626c652e66696c65 = couldn't be read from your backup
+
+m6a6f75726e616c2e77696e646f772e6261636b75702e6f66666c6f61642e726573746f72652e756e7265616461626c652e66696c6573 = { $i18nCategory ->
+    [one] { $files } file couldn't be read from your backup.
+   *[other] { $files } files couldn't be read from your backup.
+}
+
+m6a6f75726e616c2e77696e646f772e6261636b75702e6f66666c6f61642e726573746f72652e756e7265616461626c652e68656164696e67 = couldn't restore everything
+
+m6a6f75726e616c2e77696e646f772e6261636b75702e6f66666c6f61642e726573746f72652e756e7265616461626c652e73746570 = choose "restore this day" to try again. if that doesn't bring everything back, get help. until everything is back, leave your backup as it is: don't turn it off or change its destination. it may hold the only copy of what didn't come back.
+
 m6a6f75726e616c2e77696e646f772e6261636b75702e726573706f6e73652e6261636b75702e7265667573616c2e612e6261636b75702e63616e2e742e73746172742e62656361757365 = una copia de seguridad no puede empezar porque el servicio en segundo plano de tu diario no se está ejecutando. inícialo y luego vuelve a intentarlo.
 
 m6a6f75726e616c2e77696e646f772e6261636b75702e726573706f6e73652e6261636b75702e7265667573616c2e612e6261636b75702e636f756c646e2e742e62652e736574 = no se pudo configurar una copia de seguridad ahí. no se guardó nada.

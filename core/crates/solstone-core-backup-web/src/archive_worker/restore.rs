@@ -818,6 +818,7 @@ fn project(
         _ => "error",
     };
     *terminal = Terminal::phase(phase, result.reason.clone());
+    terminal.error_text.clone_from(&result.error_text);
     terminal.report = Some(report);
 }
 

@@ -65,6 +65,7 @@ struct SettledFile {
     reason: Option<&'static str>,
     files: u64,
     bytes: u64,
+    said: Option<String>,
     transaction: Option<Box<SettledTransaction>>,
 }
 
@@ -86,6 +87,7 @@ fn file_facts(file: &FileRecord) -> RestoreFileFacts<'_> {
         reason: file.reason,
         files_restored: file.files,
         bytes_restored: file.bytes,
+        said: file.said.as_deref(),
         evidence: match &file.owner {
             FileOwner::None => FileEvidence::NotAttempted,
             FileOwner::Staging(failure) => FileEvidence::Staging(failure.facts()),
@@ -248,6 +250,7 @@ impl SettledRestoreReport {
             reason: file.reason,
             files_restored: file.files,
             bytes_restored: file.bytes,
+            said: file.said.as_deref(),
             evidence: file
                 .transaction
                 .as_ref()
@@ -304,6 +307,8 @@ fn settled_files(files: Vec<FileRecord>) -> Vec<SettledFile> {
                 reason,
                 files,
                 bytes,
+                passed_over: _,
+                said,
                 owner,
             } = file;
             let transaction = match owner {
@@ -323,6 +328,7 @@ fn settled_files(files: Vec<FileRecord>) -> Vec<SettledFile> {
                 reason,
                 files,
                 bytes,
+                said,
                 transaction,
             }
         })

@@ -2018,6 +2018,38 @@
       "selector": null
     },
     {
+      "id": "journal.cli.backup.offload.restore.reason.file.unreadable",
+      "resource": "m6a6f75726e616c2e636c692e6261636b75702e6f66666c6f61642e726573746f72652e726561736f6e2e66696c652e756e7265616461626c65",
+      "namespace": "journal.cli.backup.offload.restore.reason.file",
+      "owner": "journal",
+      "tombstone": false,
+      "replacement": null,
+      "format_intent": "cardinal",
+      "arguments": [
+        {
+          "name": "quantity",
+          "type": "cardinal",
+          "numeric_style": "ungrouped",
+          "min": null,
+          "max": null
+        },
+        {
+          "name": "count",
+          "type": "string",
+          "numeric_style": null,
+          "min": null,
+          "max": null
+        }
+      ],
+      "protected_slots": [],
+      "selector": {
+        "name": "quantity",
+        "type": "cardinal",
+        "enum_values": [],
+        "enum_default": null
+      }
+    },
+    {
       "id": "journal.cli.backup.offload.restore.reason.insufficient.free.space",
       "resource": "m6a6f75726e616c2e636c692e6261636b75702e6f66666c6f61642e726573746f72652e726561736f6e2e696e73756666696369656e742e667265652e7370616365",
       "namespace": "journal.cli.backup.offload.restore.reason.insufficient.free",
@@ -2269,6 +2301,18 @@
       "id": "journal.cli.backup.offload.restore.reason.verification.failed",
       "resource": "m6a6f75726e616c2e636c692e6261636b75702e6f66666c6f61642e726573746f72652e726561736f6e2e766572696669636174696f6e2e6661696c6564",
       "namespace": "journal.cli.backup.offload.restore.reason.verification",
+      "owner": "journal",
+      "tombstone": false,
+      "replacement": null,
+      "format_intent": "text",
+      "arguments": [],
+      "protected_slots": [],
+      "selector": null
+    },
+    {
+      "id": "journal.cli.backup.offload.restore.step.unreadable",
+      "resource": "m6a6f75726e616c2e636c692e6261636b75702e6f66666c6f61642e726573746f72652e737465702e756e7265616461626c65",
+      "namespace": "journal.cli.backup.offload.restore.step",
       "owner": "journal",
       "tombstone": false,
       "replacement": null,

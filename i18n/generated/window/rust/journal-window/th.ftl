@@ -3290,6 +3290,17 @@ m6a6f75726e616c2e77696e646f772e6261636b75702e6f66666c6f61642e726573746f72652e656
    *[other] ไฟล์ที่กู้คืนแล้ว: { $files } · เพิ่มลงในเครื่องนี้: { $size }
 }
 
+m6a6f75726e616c2e77696e646f772e6261636b75702e6f66666c6f61642e726573746f72652e756e7265616461626c652e66696c65 = couldn't be read from your backup
+
+m6a6f75726e616c2e77696e646f772e6261636b75702e6f66666c6f61642e726573746f72652e756e7265616461626c652e66696c6573 = { $i18nCategory ->
+    [one] { $files } file couldn't be read from your backup.
+   *[other] { $files } files couldn't be read from your backup.
+}
+
+m6a6f75726e616c2e77696e646f772e6261636b75702e6f66666c6f61642e726573746f72652e756e7265616461626c652e68656164696e67 = couldn't restore everything
+
+m6a6f75726e616c2e77696e646f772e6261636b75702e6f66666c6f61642e726573746f72652e756e7265616461626c652e73746570 = choose "restore this day" to try again. if that doesn't bring everything back, get help. until everything is back, leave your backup as it is: don't turn it off or change its destination. it may hold the only copy of what didn't come back.
+
 m6a6f75726e616c2e77696e646f772e6261636b75702e726573706f6e73652e6261636b75702e7265667573616c2e612e6261636b75702e63616e2e742e73746172742e62656361757365 = เริ่มสำรองข้อมูลไม่ได้เพราะบริการเบื้องหลังของ journal ไม่ทำงาน เริ่มบริการแล้วลองอีกครั้ง
 
 m6a6f75726e616c2e77696e646f772e6261636b75702e726573706f6e73652e6261636b75702e7265667573616c2e612e6261636b75702e636f756c646e2e742e62652e736574 = ตั้งค่าข้อมูลสำรองที่นั่นไม่ได้ ไม่ได้บันทึกอะไร

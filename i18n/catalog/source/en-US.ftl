@@ -1043,6 +1043,17 @@ journal.window.backup.offload.restore.effects = { $files_quantity ->
        *[other] files restored: { $files } · added to this computer: { $size }
     }
 
+journal.window.backup.offload.restore.unreadable.file = couldn't be read from your backup
+
+journal.window.backup.offload.restore.unreadable.files = { $files_quantity ->
+        [one] { $files } file couldn't be read from your backup.
+       *[other] { $files } files couldn't be read from your backup.
+    }
+
+journal.window.backup.offload.restore.unreadable.heading = couldn't restore everything
+
+journal.window.backup.offload.restore.unreadable.step = choose "restore this day" to try again. if that doesn't bring everything back, get help. until everything is back, leave your backup as it is: don't turn it off or change its destination. it may hold the only copy of what didn't come back.
+
 journal.window.backup.response.backup.refusal.your.destination.changed.since = your backup destination has changed since you were asked, so nothing was turned on or saved.
 
 journal.window.backup.response.destination.result.message.saved.without.being.checked = saved, but not checked: the backup program didn't start

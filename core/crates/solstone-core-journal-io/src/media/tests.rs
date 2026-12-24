@@ -1111,6 +1111,33 @@ mod windows_native {
         assert!(matches!(error.raw_os_error(), Some(5 | 32)), "{error:?}");
     }
 
+    /// A long run lets go of each file as it goes, so a backup can read it.
+    #[test]
+    fn a_published_file_opens_for_others_once_it_is_let_go() {
+        let f = Fixture::new();
+        // The way the backup tool opens it: nobody may delete it meanwhile.
+        let read = || {
+            let mut bytes = Vec::new();
+            OpenOptions::new()
+                .read(true)
+                .share_mode(FILE_SHARE_READ | FILE_SHARE_WRITE)
+                .open(f.live("audio.flac"))?
+                .read_to_end(&mut bytes)?;
+            Ok::<_, io::Error>(bytes)
+        };
+        let mut prepared = f.prepared();
+        // Nothing to let go of yet, and it can still be published.
+        prepared.let_go();
+        let identity = prepared.identity();
+        let r = prepared.publish(&f.destination, OsStr::new("audio.flac"));
+        assert_eq!(r.effect, PublicationEffect::Published);
+        assert_shared(read().unwrap_err());
+        prepared.let_go();
+        assert_eq!(read().unwrap(), b"source media");
+        assert_eq!(prepared.identity(), identity);
+        assert_eq!(prepared.cleanup(), Cleanup::Complete);
+    }
+
     #[test]
     fn local_publication_confirms_full_identity_and_distinct_already_present() {
         let f = Fixture::new();

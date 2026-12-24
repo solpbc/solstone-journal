@@ -2377,6 +2377,8 @@ mod offload_report_tests {
                 bytes_expected: bytes + 100,
                 bytes_restored: bytes,
                 reason_detail: Some("segment identity changed".into()),
+                files_unreadable: 0,
+                error_text: None,
                 details: vec![first.clone(), later.clone()],
             };
             let encoded = serde_json::to_string(&restore_report::summary(&result)).unwrap();

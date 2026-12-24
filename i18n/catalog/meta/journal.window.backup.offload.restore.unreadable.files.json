@@ -1,0 +1,30 @@
+{
+  "description": "How many recording files a restore could not read from the backup.",
+  "context": "Journal window, backup view. After a restore that brought other files back and went on without these. It can stand after a sentence that says why the restore stopped.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [
+    {
+      "name": "files_quantity",
+      "type": "cardinal",
+      "numeric_style": "ungrouped"
+    },
+    {
+      "name": "files",
+      "type": "string"
+    }
+  ],
+  "format_intent": "cardinal",
+  "source_revision": "d26bf129b2fe7564edceea16780cd69110ce7d1953d2dff73c166f31348c28d7",
+  "max_length": 102,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ],
+  "selector": {
+    "name": "files_quantity",
+    "type": "cardinal"
+  }
+}

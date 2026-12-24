@@ -151,6 +151,8 @@ pub struct RestoreFileFacts<'a> {
     pub reason: Option<&'a str>,
     pub files_restored: u64,
     pub bytes_restored: u64,
+    /// What the backup tool said about a file it couldn't read.
+    pub said: Option<&'a str>,
     pub evidence: FileEvidence<'a>,
 }
 
@@ -171,10 +173,41 @@ struct FileRecord {
     reason: Option<&'static str>,
     files: u64,
     bytes: u64,
+    /// It couldn't be read from the backup, and the run went on without it.
+    passed_over: bool,
+    said: Option<String>,
     owner: FileOwner,
 }
 
 impl FileRecord {
+    /// Its copy in the backup couldn't be read. An older upload has reasons of
+    /// its own for that, and one more for a file that was only held back by it.
+    fn unreadable(&self) -> bool {
+        matches!(
+            self.reason,
+            Some("file_unreadable" | "legacy_read_failed" | "legacy_verification_failed")
+        )
+    }
+
+    /// Whether the run may go on after this failed read. Only when the failure
+    /// is about this file alone and the storage still answers as this backup.
+    fn pass_over(&mut self, failure: Box<StagingFailure>, operation: &OwnedReadOperation) -> bool {
+        self.said = operation.last_words();
+        self.passed_over = failure.only_this_file() && operation.backup_answers();
+        if self.passed_over && self.said.is_none() {
+            let readback = failure.facts().readback;
+            self.said = readback.map(|failure| failure.to_string());
+        }
+        self.reason = Some(if self.passed_over {
+            "file_unreadable"
+        } else {
+            "restore_held"
+        });
+        self.disposition = failure.disposition();
+        self.owner = FileOwner::Staging(failure);
+        self.passed_over
+    }
+
     fn accept(&mut self, outcome: DetachedTransaction) -> bool {
         let effects = outcome.effects();
         self.files = effects.files;
@@ -219,6 +252,7 @@ impl OwnedRestoreRunOutcome {
             reason: file.reason,
             files_restored: file.files,
             bytes_restored: file.bytes,
+            said: file.said.as_deref(),
             evidence: match &file.owner {
                 FileOwner::None => FileEvidence::NotAttempted,
                 FileOwner::Staging(failure) => FileEvidence::Staging(failure.facts()),
@@ -381,6 +415,8 @@ fn select(
                 reason: None,
                 files: 0,
                 bytes: 0,
+                passed_over: false,
+                said: None,
                 owner: FileOwner::None,
             });
         }
@@ -444,17 +480,56 @@ fn destination<'a>(
     Ok(selected)
 }
 
+/// As many as fit in what an owner sends.
+const NAMED_FILES: usize = 20;
+
+/// The files that couldn't be read, each with what the backup tool said.
+fn what_was_said(files: &[FileRecord]) -> Option<String> {
+    let mut lines = files.iter().filter_map(|file| {
+        let said = file.said.as_deref()?;
+        let name = &file.witness.file.name;
+        Some(format!(
+            "{}/{}/{}/{name}: {said}",
+            file.day, file.stream, file.segment
+        ))
+    });
+    let mut text: Vec<String> = lines.by_ref().take(NAMED_FILES).collect();
+    let more = lines.count();
+    if more > 0 {
+        text.push(format!("(+{more})"));
+    }
+    (!text.is_empty()).then(|| solstone_core_backup::shortened(&text.join("\n")))
+}
+
+/// Keep the reason that says more about what a run went on without. A count of
+/// files takes in an older upload too, and that one takes in what it held back.
+fn went_without(kept: &mut Option<String>, reason: &str) {
+    let says = |reason: &str| match reason {
+        "file_unreadable" => 2,
+        "legacy_review_held" => 0,
+        _ => 1,
+    };
+    if kept.as_deref().is_none_or(|kept| says(reason) > says(kept)) {
+        *kept = Some(reason.into());
+    }
+}
+
 fn summarize(report: &mut RestoreResult, files: &[FileRecord]) {
+    report.error_text = what_was_said(files);
+    report.files_unreadable = files.iter().filter(|file| file.unreadable()).count() as u64;
     report.files_restored = 0;
     report.bytes_restored = 0;
     report.segments_restored = 0;
     let mut complete = true;
     let mut attempted = false;
+    // What stopped the run says more than a file it went on without.
+    let mut without = None;
     report.reason = None;
     // Selection retains catalog order, grouping file records by detail.
     let mut remaining = files.iter().peekable();
     for (index, detail) in report.details.iter_mut().enumerate() {
         let mut detail_complete = true;
+        let mut passed_over = None;
         detail.files_restored = 0;
         detail.bytes_restored = 0;
         detail.reason = None;
@@ -473,10 +548,11 @@ fn summarize(report: &mut RestoreResult, files: &[FileRecord]) {
                 );
             detail_complete &= done;
             attempted |= !matches!(file.owner, FileOwner::None);
-            if detail.reason.is_none() && !done {
-                detail.reason = Some(file.reason.unwrap_or("restore_held").into());
-            }
-            if !done {
+            let reason = file.reason.unwrap_or("restore_held");
+            if !done && file.passed_over {
+                went_without(&mut passed_over, reason);
+            } else if !done {
+                detail.reason.get_or_insert_with(|| reason.into());
                 let hold = match &file.owner {
                     FileOwner::Staging(failure) => Some(failure.facts().hold),
                     FileOwner::Transaction(outcome) => outcome.facts().hold,
@@ -484,6 +560,8 @@ fn summarize(report: &mut RestoreResult, files: &[FileRecord]) {
                 };
                 if let Some(hold) = hold {
                     match &mut report.reason_detail {
+                        // A run with older uploads is summed up twice.
+                        Some(existing) if existing.contains(&hold) => {}
                         Some(existing) => {
                             existing.push_str("; ");
                             existing.push_str(&hold);
@@ -510,6 +588,15 @@ fn summarize(report: &mut RestoreResult, files: &[FileRecord]) {
         if report.reason.is_none() {
             report.reason = detail.reason.clone();
         }
+        if let Some(reason) = &passed_over {
+            went_without(&mut without, reason);
+        }
+        if detail.reason.is_none() {
+            detail.reason = passed_over;
+        }
+    }
+    if report.reason.is_none() {
+        report.reason = without;
     }
     report.status = if complete {
         if files.is_empty() { "no_op" } else { "ok" }
@@ -578,12 +665,7 @@ fn execute(
             file.witness.clone(),
             required_capacity,
         ) {
-            Err(failure) => {
-                file.reason = Some("restore_held");
-                file.disposition = failure.disposition();
-                file.owner = FileOwner::Staging(failure);
-                stopped = true;
-            }
+            Err(failure) => stopped = !file.pass_over(failure, &operation),
             Ok(staged) => {
                 let outcome = staged
                     .commit(time, options())

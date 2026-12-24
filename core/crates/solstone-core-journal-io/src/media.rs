@@ -232,7 +232,7 @@ fn stream(
         }
         size = checked_length(size, count as u64)?;
         if maximum.is_some_and(|maximum| size > maximum) {
-            return Err(invalid("media exceeds expected size"));
+            return Err(differs("media exceeds expected size"));
         }
         writer.write_all(&buffer[..count])?;
         hash.update(&buffer[..count]);
@@ -381,6 +381,14 @@ pub struct MediaObservation {
 pub struct OwnedMediaFailure<T> {
     pub error: io::Error,
     pub owned: T,
+}
+
+impl<T> OwnedMediaFailure<T> {
+    /// The content was read, and isn't what was expected.
+    pub fn differs(&self) -> bool {
+        let source = self.error.get_ref();
+        source.is_some_and(|source| source.is::<MediaDiffers>())
+    }
 }
 
 impl<T> std::fmt::Debug for OwnedMediaFailure<T> {
@@ -776,7 +784,7 @@ impl OwnedMediaTarget {
             step(MediaPrimitive::PreparationRead)?;
             let digest = stream(file, &mut io::sink(), Some(expected.size))?;
             if digest != *expected {
-                return Err(invalid("media size or SHA256 mismatch"));
+                return Err(differs("media size or SHA256 mismatch"));
             }
             if before != platform::stamp(file)? {
                 return Err(changed());
@@ -1003,6 +1011,15 @@ impl PreparedMedia {
         self.target.stage.cleanup()
     }
 
+    /// Close the file once it's published. Only Windows and Android still hold
+    /// it open then, and on Windows no other program can open it while they do.
+    pub fn let_go(&mut self) {
+        let stage = &mut self.target.stage;
+        if stage.published {
+            stage.leaf = None;
+        }
+    }
+
     /// Create-only publication. Any postmutation failure preserves Published;
     /// receipts keep effect, confirmation, durability and cleanup independent.
     pub fn publish(&mut self, destination: &MediaDirectory, name: &OsStr) -> PublicationReceipt {
@@ -1200,6 +1217,20 @@ impl std::fmt::Display for MediaChanged {
 
 impl std::error::Error for MediaChanged {}
 
+#[derive(Debug)]
+struct MediaDiffers(&'static str);
+
+impl std::fmt::Display for MediaDiffers {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        f.write_str(self.0)
+    }
+}
+
+impl std::error::Error for MediaDiffers {}
+
+fn differs(message: &'static str) -> io::Error {
+    io::Error::new(io::ErrorKind::InvalidData, MediaDiffers(message))
+}
 fn invalid(message: &'static str) -> io::Error {
     io::Error::new(io::ErrorKind::InvalidData, message)
 }

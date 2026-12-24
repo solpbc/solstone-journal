@@ -906,6 +906,10 @@ impl TransactionOutcome<'_> {
                     .map_err(Hold::Repair)?;
                 self.persist()?;
             }
+            // A backup can read it by the time the record says it's back.
+            if let Some(media) = &mut self.owner.media {
+                media.let_go();
+            }
             self.record_event(commit, time)?;
         }
         let decision = self.inspect()?;

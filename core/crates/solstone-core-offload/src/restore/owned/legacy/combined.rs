@@ -23,7 +23,8 @@ fn held(file: &FileRecord) -> bool {
     match &file.owner {
         FileOwner::None => false,
         FileOwner::Transaction(transaction) => !transaction.completed(),
-        FileOwner::Staging(_) | FileOwner::Review(_) => true,
+        FileOwner::Staging(_) => !file.passed_over,
+        FileOwner::Review(_) => true,
     }
 }
 
@@ -103,6 +104,7 @@ fn merge(files: &mut Vec<FileRecord>, group: &[usize], restored: Vec<FileRecord>
         file.reason = record.reason;
         file.files = record.files;
         file.bytes = record.bytes;
+        file.said = record.said;
         file.owner = record.owner;
     }
     files.extend(restored);
@@ -181,10 +183,37 @@ pub(in crate::restore::owned) fn continue_with_legacy(
         report
             .reason_detail
             .get_or_insert_with(|| refusal.reason.to_owned());
-        for index in &group {
-            files[*index].reason = Some(owner_reason(refusal.reason));
+        // As for a newer upload: on to the next one only when this may be about
+        // this one alone and the storage still answers.
+        let words = operation.last_words();
+        let left_over = probe_owner.is_some() || binding_write.is_some();
+        let passed_over = !left_over && refusal.only_this_upload && operation.backup_answers();
+        stopped = left_over || refusal.readback.is_some() && !passed_over;
+        let said = words.or_else(|| Some(refusal.readback.filter(|_| passed_over)?.to_string()));
+        // An upload is read whole, so one file of it holds back the others.
+        let failed = |file: &FileRecord| {
+            let name = refusal.file.as_ref();
+            name.is_none_or(|name| *name == file.witness.file.name)
+        };
+        // One that came back before has no row of its own, so the first has it.
+        let elsewhere = !group.iter().any(|index| failed(&files[*index]));
+        for (place, index) in group.iter().enumerate() {
+            let file = &mut files[*index];
+            let failed = failed(file) || elsewhere && place == 0;
+            file.passed_over = passed_over;
+            file.reason = Some(match refusal.readback {
+                Some(_) if !passed_over => "restore_held",
+                Some(_) if !failed => "legacy_review_held",
+                _ => owner_reason(refusal.reason),
+            });
+            if failed {
+                file.said.clone_from(&said);
+            }
         }
-        if probe_owner.is_some() || binding_write.is_some() {
+        if let (true, Some(name), Some(said)) = (elsewhere, &refusal.file, said) {
+            files[group[0]].said = Some(format!("{name}: {said}"));
+        }
+        if left_over {
             files[group[0]].owner = FileOwner::Review(Box::new(ReviewRemnant {
                 refusal,
                 probes,
@@ -193,7 +222,6 @@ pub(in crate::restore::owned) fn continue_with_legacy(
                 _candidate: candidate,
                 _destination: destination,
             }));
-            stopped = true;
         }
     }
     summarize(&mut report, &files);
@@ -225,6 +253,8 @@ mod tests {
             reason: None,
             files: 0,
             bytes: 0,
+            passed_over: false,
+            said: None,
             owner: FileOwner::None,
         }
     }

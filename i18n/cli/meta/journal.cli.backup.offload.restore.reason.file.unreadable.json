@@ -1,0 +1,30 @@
+{
+  "description": "How many recording files a restore could not read from the backup, in the terminal.",
+  "context": "Journal command line, after a restore that went on without these files. It stands inside a line of results or on a line of its own, so it has no full stop.",
+  "bundles": [
+    "journal-cli"
+  ],
+  "arguments": [
+    {
+      "name": "quantity",
+      "type": "cardinal",
+      "numeric_style": "ungrouped"
+    },
+    {
+      "name": "count",
+      "type": "string"
+    }
+  ],
+  "format_intent": "cardinal",
+  "source_revision": "228ac11708c070051c38b5892172950ebd4c22f477a2277aa3429d2808ba8e4b",
+  "max_length": 100,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-cli"
+  ],
+  "selector": {
+    "name": "quantity",
+    "type": "cardinal"
+  }
+}

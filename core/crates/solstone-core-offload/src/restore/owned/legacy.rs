@@ -36,17 +36,25 @@ struct LegacyRestoreSelection {
 struct LegacyRestoreRefusal {
     reason: &'static str,
     readback: Option<ReadbackError>,
+    /// That may be about this upload alone.
+    only_this_upload: bool,
+    /// The file of it that was being read.
+    file: Option<String>,
 }
 fn refuse(reason: &'static str) -> LegacyRestoreRefusal {
     LegacyRestoreRefusal {
         reason,
         readback: None,
+        only_this_upload: false,
+        file: None,
     }
 }
 fn read_refusal(error: ReadbackError) -> LegacyRestoreRefusal {
     LegacyRestoreRefusal {
         reason: "legacy_read_refused",
         readback: Some(error),
+        only_this_upload: error.only_what_was_asked(),
+        file: None,
     }
 }
 
@@ -329,6 +337,8 @@ impl LegacyRestoreReview {
                 reason: None,
                 files: 0,
                 bytes: 0,
+                passed_over: false,
+                said: None,
                 owner: FileOwner::None,
             })
             .collect();
@@ -378,8 +388,10 @@ impl LegacyRestoreReview {
                 self.required_capacity,
                 binding.clone(),
             ) {
+                // The same bytes were read a moment ago, so it isn't the upload.
                 Err(failure) => {
                     file.reason = Some("restore_held");
+                    file.said = self.operation.last_words();
                     file.disposition = failure.disposition();
                     file.owner = FileOwner::Staging(failure);
                     stopped = true;

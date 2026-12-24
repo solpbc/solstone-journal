@@ -392,6 +392,8 @@ function fixture(document) {
   const offloadProof = add(offload, 'div', { 'data-offload-proof': '', hidden: '' });
   const lastOffload = add(offloadProof, 'p', { 'data-offload-last-run': '' });
   const lastVerify = add(offloadProof, 'p', { 'data-offload-last-verify': '' });
+  add(offloadProof, 'p', { 'data-offload-last-restore': '' });
+  add(offloadProof, 'div', { 'data-offload-last-restore-why': '', hidden: '' });
   const runHistory = add(offloadProof, 'p', { 'data-offload-run-history': '', hidden: '' });
   const runSuccessTime = add(runHistory, 'span', { 'data-offload-success-time': '' });
   const verifyHistory = add(offloadProof, 'p', { 'data-offload-verify-history': '', hidden: '' });
@@ -5398,6 +5400,88 @@ asyncCase('the same result leaves the way out in place, and a new one keeps the 
   const details = wayOut(harness).querySelector('details');
   assert.ok(details !== drawn.at(-1) && details.open && details.querySelector('pre').textContent === 'said later');
   assert.strictEqual(harness.document.activeElement, details.querySelector('summary'));
+});
+
+asyncCase('a bring-back that passed over files says how many and what to do, while it is shown and after a restart', async () => {
+  const said = '20260101/_default/110000_001/audio.flac: Fatal: unable to load the data\n(+3)';
+  const six = "6 files couldn't be read from your backup.";
+  const catalog = createHarness();
+  const english = (id) => messageOf(catalog, id);
+  const step = english('journal.window.backup.offload.restore.unreadable.step');
+  const held = english('journal.window.backup.copy.offload.restore.reason.labels.restore.held');
+  const older = english('journal.window.backup.copy.offload.restore.reason.labels.legacy.read.failed');
+  const shown = (block) => [...block.querySelector('details').children].slice(1).map((line) => line.textContent);
+  const file = (name, reason) => ({ day: '20260101', stream: '_default', segment: '110000_001', name, reason,
+    disposition: 'unattempted', files_restored: 0, bytes_restored: 0, evidence: { hold: {} } });
+  const report = (reason, count) => ({ reason, files_unreadable: count, files_restored: 5, bytes_restored: 2000000,
+    files: [file('a.flac', 'file_unreadable'), file('b.flac', 'restore_held')] });
+  const bringBack = (reason, count) => ({ kind: 'offload_restore', phase: 'degraded', standing: 'trouble',
+    reason_code: reason, error_text: said, report: report(reason, count) });
+  const at = async (operation, last) => {
+    const harness = createHarness({ respond(call) {
+      if (call.url === '/app/backup/status') return response({ ...finishedBackup(600), next: null, operation });
+      if (call.url === '/app/backup/offload/status') return response({ success: true, offload: { enabled: true }, days: [], last_restore: last });
+    } });
+    const errors = [];
+    harness.window.logError = (error) => errors.push(error);
+    await ready(harness);
+    assert.deepStrictEqual(errors, []);
+    return harness.root;
+  };
+
+  for (const [reason, count, heading, line] of [
+    ['file_unreadable', 6, "couldn't restore everything", `${six} ${step}`],
+    ['restore_held', 6, "couldn't restore everything", `${held} ${six} ${step}`],
+    ['legacy_read_failed', 6, "couldn't restore everything", `${older} ${step}`],
+    ['restore_held', 0, 'restored, but not verified', held],
+  ]) {
+    const root = await at(bringBack(reason, count), null);
+    assert.deepStrictEqual([root.querySelector('[data-operation-phase]').textContent, root.querySelector('[data-operation-error]').textContent], [heading, line]);
+    const way = root.querySelector('[data-backup-way-out]');
+    assert.strictEqual(shown(way).at(-1), said);
+    assert.ok(way.querySelector('.backup-way-out-help'));
+    const rows = [...root.querySelector('[data-operation-restore-files]').children].map((row) => row.textContent);
+    assert.strictEqual(rows[0], "20260101/_default/110000_001/a.flac · couldn't be read from your backup");
+    assert.ok(rows[1].includes('files restored: 0'));
+  }
+  const again = await at({ ...bringBack(null, 6), phase: 'restoring', standing: 'running' }, null);
+  assert.ok(!again.querySelector('[data-operation-error]').textContent.includes(step), 'still at it');
+
+  let last = { status: 'degraded', time: 1770000000, reason: 'file_unreadable', error_text: said,
+    files_unreadable: 6, files_restored: 5, bytes_restored: 2000000 };
+  const line = (root) => root.querySelector('[data-offload-last-restore]').textContent;
+  const why = (root) => root.querySelector('[data-offload-last-restore-why]');
+  // Said once while the page still shows it at the top, and the next one isn't it.
+  const top = await at(bringBack('file_unreadable', 6), last);
+  assert.ok(line(top).endsWith(`files restored: 5 · added to this computer: 2 MB · ${six}`), line(top));
+  assert.ok(why(top).hidden && why(top).children.length === 0);
+  assert.ok(!why(await at({ ...bringBack('file_unreadable', 6), error_text: 'another one' }, last)).hidden);
+
+  const payload = { ...finishedBackup(600), next: null };
+  const later = createHarness({ realtime: true, respond(call) {
+    if (call.url === '/app/backup/status') return response(payload);
+    if (call.url === '/app/backup/offload/status') return response({ success: true, offload: { enabled: true }, days: [], last_restore: last });
+  } });
+  await ready(later);
+  const block = why(later.root);
+  const details = block.querySelector('details');
+  assert.ok(!block.hidden && !details.open);
+  assert.strictEqual(block.children[0].textContent, step);
+  assert.ok(block.children[1].classList.contains('backup-way-out-help'));
+  assert.strictEqual(block.children[2], details);
+  assert.deepStrictEqual(shown(block), ['file_unreadable', said]);
+  const read = async () => { later.emit({ event: 'stopped', service: 'backup', routine: 'backup:offload' }); await settle(32); };
+  await read();
+  assert.strictEqual(block.querySelector('details'), details, 'the same result is not drawn again');
+  last = { ...last, error_text: null };
+  await read();
+  assert.ok(!block.hidden && block.children[0].textContent === step, 'the step stands without a message');
+  last = { ...last, reason: 'restore_held', error_text: said, files_unreadable: undefined };
+  await read();
+  assert.ok(line(later.root).endsWith(held) && block.children[0].hidden, 'nothing was passed over');
+  last = { status: 'ok', time: 1770000600, reason: null };
+  await read();
+  assert.ok(block.hidden && block.children.length === 0);
 });
 
 asyncCase('get help opens the report with the error the summary is about, or the support site', async () => {

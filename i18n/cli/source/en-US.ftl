@@ -1905,6 +1905,11 @@ journal.cli.backup.offload.restore.reason.destination.admission.failed = the bac
 
 journal.cli.backup.offload.restore.reason.failed = the restore attempt failed for an unspecified reason
 
+journal.cli.backup.offload.restore.reason.file.unreadable = { $quantity ->
+    [one] { $count } file couldn't be read from your backup
+   *[other] { $count } files couldn't be read from your backup
+}
+
 journal.cli.backup.offload.restore.reason.insufficient.free.space = there isn't enough free space on this computer to bring the files back
 
 journal.cli.backup.offload.restore.reason.ledger.degraded = the record of what was offloaded is damaged and can't be used to restore
@@ -1944,6 +1949,8 @@ journal.cli.backup.offload.restore.reason.timeout = it ran too long and stopped
 journal.cli.backup.offload.restore.reason.unknown.code = stopped without a reason ({ $code })
 
 journal.cli.backup.offload.restore.reason.verification.failed = a restored file didn't match what it should have been, so it may be damaged
+
+journal.cli.backup.offload.restore.step.unreadable = run the same restore again. if that doesn't bring everything back, get help. until everything is back, leave your backup as it is: don't turn it off or change its destination. it may hold the only copy of what didn't come back.
 
 journal.cli.backup.offload.restore.unfinished = the restore didn't finish cleanly, so try again later.
 

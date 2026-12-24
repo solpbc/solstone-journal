@@ -76,6 +76,7 @@ fn file<'a>(
         witness,
         disposition,
         reason: Some("restore_held"),
+        said: None,
         files_restored: u64::from(bytes_restored > 0),
         bytes_restored,
         evidence,

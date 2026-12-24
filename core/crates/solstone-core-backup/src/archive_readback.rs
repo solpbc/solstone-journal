@@ -415,6 +415,20 @@ impl ReadbackError {
         }
     }
 
+    /// Whether this may be about the one file or snapshot that was asked for.
+    /// Anything else would stop the next one too.
+    pub fn only_what_was_asked(&self) -> bool {
+        matches!(
+            self,
+            Self::InvalidSelection
+                | Self::RepositoryIdentityChanged
+                | Self::SnapshotNodeUnavailable
+                | Self::IncompleteDiscovery
+                | Self::IncompleteDiscoveryAt(_)
+                | Self::ToolFailed
+        )
+    }
+
     /// Why a command that ended with `returncode` failed. Only a code an owner
     /// can act on is told apart.
     #[cfg(any(windows, all(unix, not(target_os = "ios"))))]
@@ -532,6 +546,8 @@ struct DirectExecution {
     #[cfg(any(unix, windows))]
     completed: [u64; 4],
     failure: Option<ReadbackError>,
+    /// What the tool wrote when its last command failed, without any key.
+    said: Option<String>,
 }
 #[cfg(any(unix, windows))]
 enum DirectInvocation {
@@ -1118,6 +1134,23 @@ impl OwnedReadOperation {
     ) -> Result<PreparedMedia, ReadbackFailure> {
         self.read.read_exact(file, target)
     }
+    /// What the backup tool said when the last file or listing asked for failed,
+    /// without any key. Said once, so it's never taken for the next one's.
+    pub fn last_words(&self) -> Option<String> {
+        self.read.execution.borrow_mut().said.take()
+    }
+    /// Whether the storage still answers as this backup, asked right now. Fails
+    /// too once the read's time is up or it was cancelled.
+    pub fn backup_answers(&self) -> bool {
+        #[cfg(any(unix, windows))]
+        {
+            self.read.check_repository().is_ok()
+        }
+        #[cfg(not(any(unix, windows)))]
+        {
+            false
+        }
+    }
     pub fn into_owned_hold(self) -> OwnedDirectReadHold {
         self.read.into_owned_hold()
     }
@@ -1201,6 +1234,7 @@ enum OwnedReadback {
 pub struct ReadbackFailure {
     carrier: Arc<RootActivityCarrier>,
     reason: ReadbackError,
+    differs: bool,
     writer: WriterState,
     owned: Box<OwnedReadback>,
 }
@@ -1225,6 +1259,14 @@ impl ReadbackFailure {
     }
     pub fn reason(&self) -> ReadbackError {
         self.reason
+    }
+    /// The file was read, and isn't what its record says.
+    pub fn differs(&self) -> bool {
+        self.differs
+    }
+    /// Whether this may be about this file alone.
+    pub fn only_this_file(&self) -> bool {
+        self.differs || self.reason.only_what_was_asked()
     }
 
     /// Unknown writer lifetime never grants cleanup, including on Drop.
@@ -1254,6 +1296,7 @@ impl ReadbackFailure {
         Self {
             carrier,
             reason,
+            differs: false,
             writer,
             owned: Box::new(OwnedReadback::Target(target)),
         }
@@ -1802,6 +1845,7 @@ impl ReadOperation {
                 .map_err(|(reason, _)| reason)?;
             self.revalidate_local()?;
             if !output.successful() {
+                self.keep_words(&output.output().stderr);
                 return Err(ReadbackError::from_exit(output.output().returncode));
             }
             Ok(output.into())
@@ -1851,6 +1895,7 @@ impl ReadOperation {
         }
         self.revalidate_local()?;
         if !output.successful() {
+            self.keep_words(&output.stderr);
             return Err(ReadbackError::from_exit(output.returncode));
         }
         Ok(output)
@@ -2094,6 +2139,25 @@ impl ReadOperation {
             .inspect_err(|failure| self.execution.borrow_mut().fail(failure.reason))
     }
 
+    #[cfg(any(windows, all(unix, not(target_os = "ios"))))]
+    fn keep_words(&self, stderr: &[u8]) {
+        let repository = std::ffi::OsStr::new("RESTIC_REPOSITORY");
+        // Everything else in this environment is a key.
+        let secrets: Option<Vec<String>> = self
+            .env
+            .iter()
+            .filter(|(name, _)| name.as_os_str() != repository)
+            .map(|(_, value)| value.to_str().map(str::to_owned))
+            .collect();
+        let address = self
+            .env
+            .get(repository)
+            .and_then(|address| address.to_str());
+        self.execution.borrow_mut().said = secrets.zip(address).and_then(|(secrets, address)| {
+            crate::tool_message(&String::from_utf8_lossy(stderr), &secrets, address)
+        });
+    }
+
     fn read_exact_inner(
         &mut self,
         file: &ExactArchiveFile,
@@ -2197,6 +2261,7 @@ impl ReadOperation {
                 writer = WriterState::QualifiedCompletion;
                 self.operation.budget().remaining(self.operation.clock())?;
                 if !completed.successful() {
+                    self.keep_words(&completed.stderr);
                     return Err(ReadbackError::from_exit(completed.returncode));
                 }
                 self.check_repository()?;
@@ -2222,17 +2287,23 @@ impl ReadOperation {
                 target
                     .prepare_after_successful_helper(&expected)
                     .map_err(|failure| {
-                        ReadbackFailure::target(
-                            ReadbackError::NativeFailure,
-                            writer.clone(),
-                            failure.owned,
-                            Arc::clone(self.carrier()),
-                        )
+                        // The tool was content. This is what's wrong with it.
+                        self.execution.borrow_mut().said = Some(failure.error.to_string());
+                        ReadbackFailure {
+                            differs: failure.differs(),
+                            ..ReadbackFailure::target(
+                                ReadbackError::NativeFailure,
+                                writer.clone(),
+                                failure.owned,
+                                Arc::clone(self.carrier()),
+                            )
+                        }
                     })?;
             if let Err(reason) = self.revalidate_local() {
                 return Err(ReadbackFailure {
                     carrier: Arc::clone(self.carrier()),
                     reason,
+                    differs: false,
                     writer,
                     owned: Box::new(OwnedReadback::Prepared(prepared)),
                 });
@@ -2379,6 +2450,7 @@ impl ReadOperation {
                     writer = WriterState::QualifiedCompletion;
                     self.operation.budget().remaining(self.operation.clock())?;
                     if !completed.successful() {
+                        self.keep_words(&completed.output().stderr);
                         return Err(ReadbackError::from_exit(completed.output().returncode));
                     }
                     self.check_repository()?;
@@ -2405,17 +2477,23 @@ impl ReadOperation {
                 target
                     .prepare_after_successful_helper(&expected)
                     .map_err(|failure| {
-                        ReadbackFailure::target(
-                            ReadbackError::NativeFailure,
-                            writer.clone(),
-                            failure.owned,
-                            Arc::clone(self.carrier()),
-                        )
+                        // The tool was content. This is what's wrong with it.
+                        self.execution.borrow_mut().said = Some(failure.error.to_string());
+                        ReadbackFailure {
+                            differs: failure.differs(),
+                            ..ReadbackFailure::target(
+                                ReadbackError::NativeFailure,
+                                writer.clone(),
+                                failure.owned,
+                                Arc::clone(self.carrier()),
+                            )
+                        }
                     })?;
             if let Err(reason) = self.revalidate_local() {
                 return Err(ReadbackFailure {
                     carrier: Arc::clone(self.carrier()),
                     reason,
+                    differs: false,
                     writer,
                     owned: Box::new(OwnedReadback::Prepared(prepared)),
                 });

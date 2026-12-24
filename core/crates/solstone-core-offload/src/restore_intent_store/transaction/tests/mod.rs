@@ -5,6 +5,7 @@
 
 use super::retirement::NativeRetirement;
 use super::*;
+use crate::restore::owned::tests::read_like_a_backup;
 use sha2::{Digest, Sha256};
 use solstone_core_journal_io::activity::ActivityLease;
 use solstone_core_journal_io::media::{
@@ -284,6 +285,28 @@ fn actual_publish_records_intent_marker_and_exact_event() {
         assert_eq!(result.marker_ancestor_sync.len(), 3);
         assert!(result.marker_ancestor_sync.iter().all(Result::is_ok));
     }
+}
+
+#[test]
+fn a_backup_can_read_a_file_by_the_time_the_record_says_it_is_back() {
+    let f = Fixture::new(true);
+    let allowed = Cell::new(true);
+    let staged = f.staged(&allowed);
+    let (ledger, raw) = (f.ledger(), f.raw());
+    let result = with_hook(
+        Point::BeforeRestoredCas,
+        move || {
+            let record = fs::read_to_string(ledger).unwrap();
+            assert_eq!(record.lines().count(), 2, "{record}");
+            assert_eq!(read_like_a_backup(&raw), b"abc");
+        },
+        || {
+            let result = staged.commit(2, options());
+            assert!(HOOK.with(|slot| slot.borrow().is_none()), "it never ran");
+            result
+        },
+    );
+    assert_eq!(result.effects.files, 1);
 }
 
 #[test]
@@ -1371,6 +1394,7 @@ fn two_files_under_original_carrier(conflict: bool) {
     assert!(first.facts().preparation.as_ref().unwrap().confirmed);
     crate::restore::owned::tests::check_actual_accounting(
         vec![first, second],
+        &[f.raw(), f.raw().with_file_name("b.flac")],
         expected_files,
         expected_bytes,
         false,
@@ -1397,7 +1421,7 @@ fn detached_hold_keeps_store_exclusion_and_published_bytes() {
     );
     let refused = RestoreIntentStore::create(activity).err().unwrap();
     assert_eq!(refused.problem, StoreProblem::Busy);
-    crate::restore::owned::tests::check_actual_accounting(vec![outcome], 1, 3, true, false);
+    crate::restore::owned::tests::check_actual_accounting(vec![outcome], &[], 1, 3, true, false);
 }
 
 #[test]

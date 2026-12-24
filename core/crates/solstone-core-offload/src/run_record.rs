@@ -279,6 +279,8 @@ pub fn record_bring_back(journal: &Path, now: i64, result: &RestoreResult, finis
         json!(result.files_restored),
         json!(result.bytes_expected),
         json!(result.bytes_restored),
+        result.files_unreadable,
+        result.error_text.as_deref(),
     ) {
         log::warn!("offload: bringing recordings back wasn't recorded: {error}");
     }
