@@ -3697,10 +3697,136 @@ module.exports = async function importContractCases(crateDir) {
     const rows = p.qa('.import-drop-card').map((row) => row.textContent);
     assert.deepStrictEqual(rows.map((row) => row.includes(unsettled(p, 'not_sent'))), [true, true, true]);
     assert.ok(['one.md', 'two.md', 'three.md'].every((name, index) => rows[index].includes(name)), rows.join());
-    // Dropped again, the first goes on as the item it was.
-    await up.press(['one.md']);
-    await up.pass();
-    assert.deepStrictEqual([up.up.creates, up.up.puts, up.up.commits, up.up.staged], [1, 2, 1, 1]);
+  });
+
+  // A journal that keeps what it is sent, by item and by upload, and stages the
+  // same content once. The files a case drops differ in nothing but content.
+  async function dropping(chunk) {
+    const { randomBytes, createHash } = require('crypto');
+    const j = keeping();
+    const got = { uploads: [], staged: [], sent: 0, mode: 'ok' };
+    const stage = (item, bytes) => {
+      const known = got.staged.find((one) => one.bytes.equals(bytes)) || { item, bytes, id: `2026120${got.staged.length + 1}_080000` };
+      if (!got.staged.includes(known)) got.staged.push(known);
+      j.rows.set(known.id, { status: 'pending', import_json: { client_item_id: known.item, file_path: `/journal/imports/${known.id}`, source_timestamp: known.id, original_filename: 'notes.md' } });
+      return { status: 'staged', path: `/journal/imports/${known.id}`, timestamp: known.id, source_timestamp: known.id, client_item_id: known.item };
+    };
+    const at = (one) => ({ upload_id: one.id, next_offset: one.bytes.length, total_bytes: one.total, chunk_bytes: chunk });
+    Object.assign(j.answers, {
+      'GET /app/import/api/sources': { ...sourcesAnswer(), resumable: { threshold_bytes: 64 * 1024, chunk_bytes: chunk, max_file_bytes: 1024 ** 3 } },
+      'POST /app/import/api/uploads': (_u, opts) => {
+        const { client_item_id: item, total_bytes: total } = JSON.parse(opts.body);
+        let one = got.uploads.find((upload) => upload.item === item);
+        if (!one) got.uploads.push(one = { id: `up-${got.uploads.length + 1}`, item, total, bytes: Buffer.alloc(0) });
+        return at(one);
+      },
+      'POST /app/import/api/save': (_u, opts) => {
+        got.sent += 1;
+        const [item, { content }] = [opts.body.get('client_item_id'), opts.body.get('file')];
+        const known = got.staged.find((one) => one.item === item);
+        if (known && !known.bytes.equals(content)) return new Answered(409, { error: 'x', kind: 'client_item_conflict' });
+        const reply = stage(item, content);
+        return got.mode === 'reply-lost' ? LOST : reply;
+      },
+    });
+    for (const id of ['up-1', 'up-2', 'up-3']) {
+      const find = () => got.uploads.find((one) => one.id === id);
+      Object.assign(j.answers, {
+        [`GET /app/import/api/uploads/${id}`]: () => at(find()),
+        [`PUT /app/import/api/uploads/${id}`]: (u, opts) => {
+          const one = find();
+          if (got.mode === 'one-piece' && one.bytes.length) return new Answered(500, { error: 'x', reason_code: 'internal_error' });
+          if (Number(u.searchParams.get('offset')) !== one.bytes.length) return new Answered(409, { error: 'offset', reason_code: 'offset_mismatch', next_offset: one.bytes.length });
+          one.bytes = Buffer.concat([one.bytes, Buffer.from(opts.body)]);
+          return at(one);
+        },
+        [`POST /app/import/api/uploads/${id}/commit`]: (_u, opts) => {
+          const one = find();
+          if (JSON.parse(opts.body).sha256 !== createHash('sha256').update(one.bytes).digest('hex')) return new Answered(422, { error: 'x', reason_code: 'checksum_mismatch' });
+          return stage(one.item, one.bytes);
+        },
+      });
+    }
+    const localStore = new Map();
+    // What a lost reply was about can't be seen yet when it is looked for.
+    const p = await boot(env, '/app/import/', { localStore, answers: (url, opts) => (
+      got.mode === 'reply-lost' && url.includes('client_item_id=') ? listAnswer([]) : j.answer(url, opts)) });
+    p.window.SolQuestion.yes = true;
+    const file = (size) => {
+      const content = randomBytes(size);
+      return { name: 'notes.md', size, type: 'text/markdown', lastModified: 1767225600000, content,
+        slice: (from = 0, to = size) => ({ size: to - from, arrayBuffer: async () => new Uint8Array(content.subarray(from, to)).buffer }) };
+    };
+    const pass = async () => { for (let i = 0; i < 24; i += 1) { await settle(); p.clock.advance(10000); } await settle(); };
+    const drop = async (...files) => {
+      const input = p.byId('universalFileInput');
+      input.files = files;
+      p.doc.dispatch(input, { type: 'change' });
+      await settle();
+    };
+    const holds = (...files) => assert.deepStrictEqual(got.staged.map(({ bytes }) => files.findIndex((one) => one.content.equals(bytes))), files.map((_one, index) => index), 'each is staged once, as it was');
+    return { p, got, localStore, file, drop, pass, holds };
+  }
+
+  await test('a large file dropped after another of the same name, size and time stopped at its first piece is staged as itself', async () => {
+    const { got, localStore, file, drop, pass, holds } = await dropping(96 * 1024);
+    const [one, other] = [file(100 * 1024), file(100 * 1024)];
+    got.mode = 'one-piece';
+    await drop(one);
+    await pass();
+    assert.deepStrictEqual([got.uploads[0].bytes.length, got.staged.length], [96 * 1024, 0]);
+    got.mode = 'ok';
+    const place = () => [...localStore].filter(([key]) => key.endsWith(got.uploads[0].item)).map(([, value]) => value);
+    const kept = place();
+    assert.strictEqual(kept.length, 1);
+    await drop(other);
+    await pass();
+    holds(other);
+    await drop(one);
+    await pass();
+    holds(other, one);
+    assert.deepStrictEqual([got.uploads[0].bytes.length, place()], [96 * 1024, kept], 'the place of the first is left as it was');
+  });
+
+  await testLocked('a large file dropped after another of the same name, size and time was stopped by a lock is staged as itself', async () => {
+    const { p, got, file, drop, pass, holds } = await dropping(96 * 1024);
+    const [one, other] = [file(100 * 1024), file(100 * 1024)];
+    p.holds.push(isPiece);
+    await drop(one);
+    await lockedOver({ p }, isPiece);
+    await pass();
+    await p.unlock();
+    await pass();
+    assert.deepStrictEqual([got.uploads[0].bytes.length, got.staged.length], [100 * 1024, 0]);
+    await drop(other);
+    await pass();
+    holds(other);
+    await drop(one);
+    await pass();
+    await drop(one);
+    await pass();
+    holds(other, one);
+  });
+
+  await test('small files of the same name, size and time are each staged as themselves after a lost reply, and the same one once', async () => {
+    for (const together of [false, true]) {
+      const { p, got, file, drop, pass, holds } = await dropping(96 * 1024);
+      const [one, other] = [file(64), file(64)];
+      got.mode = 'reply-lost';
+      await drop(one);
+      await pass();
+      assert.ok(p.qa('.import-drop-card--error').length === 1 && got.sent === 1);
+      got.mode = 'ok';
+      if (together) await drop(one, other);
+      else {
+        await drop(other);
+        await pass();
+        await drop(one);
+      }
+      await pass();
+      assert.strictEqual(got.sent, 3);
+      holds(one, other);
+    }
   });
 
   await test('rows brought by "load more", and what is selected among them, outlive the next read of the list', async () => {
@@ -4639,7 +4765,7 @@ module.exports = async function importContractCases(crateDir) {
     assert.strictEqual(p.window.location.pathname, '/app/import/');
   });
 
-  await testLocked('a small file dropped again after a lock is staged once, and the one behind it waits for that drop', async () => {
+  await testLocked('a small file whose save a lock cut off, and the one behind it, wait for the next drop, each as an item of its own', async () => {
     const j = keeping((key) => key.endsWith('/save'));
     const p = await boot(env, '/app/import/', { answers: j.answer });
     const drop = async () => {
@@ -4657,8 +4783,7 @@ module.exports = async function importContractCases(crateDir) {
     j.mode = 'ok';
     p.window.SolQuestion.yes = true;
     await drop();
-    const [first, again, other] = items();
-    assert.ok(first && first === again && other && other !== first, 'the same item, and then the other');
+    assert.strictEqual(new Set(items()).size, 3);
   });
 
   for (const [name, only, first, again, isLook] of [
