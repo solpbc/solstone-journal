@@ -3991,7 +3991,10 @@ body.presentation-mode .entity-desc { color: var(--ink-soft); }
   // comparing with it. Without that nothing is sent. The owner may leave
   // meanwhile, and the change they pressed still goes.
   const entitiesFirst = {
-    read: (url) => window.apiJson(url, { scope: 'shell' }).catch((cause) => {
+    read: (url) => window.apiJson(url, { scope: 'shell', cache: 'no-store' }).then((now) => {
+      if (window.solDashboardLock?.covered === true) throw new Error('locked');
+      return now;
+    }).catch((cause) => {
       throw Object.assign(new window.ApiError({
         status: 0, statusText: '', serverMessage: window.SolWrites.unsettledText('not_sent'), url, cause, timestamp: Date.now(),
       }), { unsent: true });
@@ -4061,12 +4064,13 @@ body.presentation-mode .entity-desc { color: var(--ink-soft); }
       late: late && ((ending) => { entityDoubts.delete(key); late(told(ending)); }),
     }));
     // Unsent, it leaves the one before it as open as it was.
-    if (sent && result.state === 'unconfirmed') {
+    const went = sent && !result.error?.unsent;
+    if (went && result.state === 'unconfirmed') {
       const open = { view: ctx.view, subject, from, seen, check: what.check, late, since: entityPageReads };
       entityDoubts.set(key, open);
       // A view that has gone reads and draws nothing any more.
       ctx.onDispose(() => { open.check = open.late = null; });
-    } else if (!sent && doubt && result.state !== 'saved') entityDoubts.set(key, doubt);
+    } else if (!went && doubt && result.state !== 'saved') entityDoubts.set(key, doubt);
     if (result.state !== 'refused' || !already.some((code) => code === result.error.status || code === result.error.reasonCode)) return result;
     try {
       if (shown(await what.check())) return { state: 'saved', earlier: true };
@@ -4580,6 +4584,21 @@ body.presentation-mode .entity-desc { color: var(--ink-soft); }
       box.hidden = false;
       button.disabled = false;
       return true;
+    };
+  }
+
+  // Made at the press, for once that is saved: closes the editor, unless another
+  // is open in its place by then, or the owner has changed what they sent.
+  function closesSaved(slot, fields, button, close, box) {
+    const sent = fields.map((field) => field.value);
+    return () => {
+      if (!slot.contains(fields[0])) return;
+      if (fields.every((field, index) => field.value === sent[index])) {
+        close();
+        return;
+      }
+      button.disabled = false;
+      if (box) box.hidden = true;
     };
   }
 
@@ -5541,13 +5560,12 @@ function renderObservationItem(obs, { facet = false, curatable = false, entity =
     // What a press did to only some of the copies is read again; the notice
     // says the rest isn't done.
     const failedCopies = (button, errBox) => (text, { done }) => {
+      button.disabled = false;
       if (done?.length) {
         notifyMutated({ kind: 'part', row });
         return false;
       }
-      if (errBox) return failIn(errBox, button)(text);
-      button.disabled = false;
-      return false;
+      return errBox ? failIn(errBox, button)(text) : false;
     };
     const restoreCopies = (list) => changeFromNotice(
       (page, late) => changeNoteCopies(list, (copy, ending) => changeEntityNote(page, entity.id, copy, { hide: false }, ending), late), {
@@ -5594,11 +5612,12 @@ function renderObservationItem(obs, { facet = false, curatable = false, entity =
         if (!nextText) return;
         saveBtn.disabled = true;
         errBox.hidden = true;
+        const close = closesSaved(editorSlot, [textarea], saveBtn, () => editorSlot.replaceChildren(), errBox);
         await followChange((late) => changeNoteCopies(copies, (copy, ending) => changeEntityNote(ctx, entity.id, copy, { content: nextText }, ending), late), {
           item: nextText,
           fallback: window.JournalI18n.render('journal.window.entities.curation.notes.error.save'),
           done: () => {
-            editorSlot.replaceChildren();
+            close();
             return notifyMutated({ kind: 'edit', row });
           },
           failed: failedCopies(saveBtn, errBox),
@@ -5671,11 +5690,12 @@ function renderObservationItem(obs, { facet = false, curatable = false, entity =
           if (!keepSlug || otherCopies.length === 0) return;
           submitBtn.disabled = true;
           errBox.hidden = true;
+          const close = closesSaved(editorSlot, [select], submitBtn, () => editorSlot.replaceChildren(), errBox);
           await followChange((late) => setHidden(otherCopies, true, late), {
             item: row.content,
             fallback: window.JournalI18n.render('journal.window.entities.curation.notes.error.hide'),
             done: () => {
-              editorSlot.replaceChildren();
+              close();
               return notifyMutated({ kind: 'keep', row, keepFacet: keepSlug });
             },
             told: () => window.AppServices?.notifications?.show({
@@ -5754,6 +5774,7 @@ function renderObservationItem(obs, { facet = false, curatable = false, entity =
             if (!toFacet) return;
             submitBtn.disabled = true;
             errBox.hidden = true;
+            const close = closesSaved(editorSlot, [select], submitBtn, () => editorSlot.replaceChildren(), errBox);
             await followChange((late) => settleChange({
               url: `/app/entities/api/${encodeURIComponent(row.facet)}/entity/${encodeURIComponent(entity.id)}/observations/${encodeURIComponent(row.id)}/move`,
               payload: { to_facet: toFacet },
@@ -5772,7 +5793,7 @@ function renderObservationItem(obs, { facet = false, curatable = false, entity =
               item: row.content,
               fallback: window.JournalI18n.render('journal.window.entities.curation.notes.error.move'),
               done: () => {
-                editorSlot.replaceChildren();
+                close();
                 return notifyMutated({ kind: 'move', row, toFacet });
               },
               failed: failIn(errBox, submitBtn),
@@ -6075,20 +6096,23 @@ function setupJournalNoteComposer(entity) {
     cancelBtn.type = 'button';
     cancelBtn.className = 'btn btn-secondary btn-sm';
     cancelBtn.textContent = window.JournalI18n.render('journal.window.entities.curation.notes.edit.cancel');
-    cancelBtn.onclick = () => {
+    const shut = () => {
       composer.hidden = true;
       composer.replaceChildren();
     };
+    cancelBtn.onclick = shut;
     saveBtn.onclick = async () => {
       const text = textarea.value.trim();
       const chosenFacet = select.value;
       if (!text || !chosenFacet) return;
       saveBtn.disabled = true;
       errBox.hidden = true;
+      const close = closesSaved(composer, [textarea, select], saveBtn, shut, errBox);
       await followChange((late) => settleChange({
         url: `/app/entities/api/${encodeURIComponent(chosenFacet)}/observe`,
         payload: { name: entity.name, content: text },
-        subject: `note-add:${chosenFacet}:${entity.id}`,
+        // Another note is another change: neither waits for the other.
+        subject: `note-add:${chosenFacet}:${entity.id}:${text}`,
         kind: 'note',
         refused: ['missing_required_field', 'invalid_request_value', 'entity_merged', 'entity_record_damaged'],
         from: `${entityNotesUrl(entity.id)} ${chosenFacet}`,
@@ -6101,8 +6125,7 @@ function setupJournalNoteComposer(entity) {
         item: text,
         fallback: window.JournalI18n.render('journal.window.entities.curation.notes.error.save'),
         done: () => {
-          composer.hidden = true;
-          composer.replaceChildren();
+          close();
           reloadCurrentJournalEntity();
         },
         failed: failIn(errBox, saveBtn),
@@ -7734,12 +7757,20 @@ function syncEditTypeLeavePersonWarning() {
   }
 }
 
+// The save button as the form comes with it. Every record has the same one.
+function resetJournalEditSave(button = document.getElementById('journal-detail-save-btn')) {
+  button.classList.remove('saved');
+  button.textContent = window.JournalI18n.render('journal.window.entities.visible.text.save.changes');
+  button.disabled = false;
+}
+
 // G2-B01: save, block and delete all act on a record. Until the read lands
 // there is no record, so they stay closed and `note` is the labelled state
 // standing in for the form.
 function setJournalEditLoading(note, typeLabel) {
   const fields = document.getElementById('journal-detail-edit-fields');
   if (fields) fields.disabled = true;
+  resetJournalEditSave();
   ['journal-detail-block-btn', 'journal-detail-delete-btn'].forEach(id => {
     const button = document.getElementById(id);
     if (!button) return;
@@ -8168,6 +8199,13 @@ function renderJournalDetailView(entity, { initialFilterFacet = 'all', before = 
     }
   }
   const facetsContainer = document.getElementById('journal-detail-facets');
+  const addSlot = journalEditorSlot('facet-add');
+  const adding = !addSlot.hidden && addSlot.querySelector('select') ? {
+    facet: addSlot.querySelector('select').value,
+    text: addSlot.querySelector('input').value.trim(),
+    focused: addSlot.contains(document.activeElement),
+    goesOn: null,
+  } : null;
   facetsContainer.replaceChildren();
 
   const activeRoster = (typeof facetRoster !== 'undefined' ? facetRoster : []).filter((f) => f && !f.muted);
@@ -8278,18 +8316,13 @@ function renderJournalDetailView(entity, { initialFilterFacet = 'all', before = 
             ? 'journal.window.entities.curation.facets.edit.context'
             : 'journal.window.entities.curation.facets.add.context'
         );
-        contextBtn.onclick = (e) => {
-          e.stopPropagation();
-          if (inlineSlot.childNodes.length > 0) {
-            inlineSlot.replaceChildren();
-            return;
-          }
+        const openContext = (text) => {
           const editBox = document.createElement('div');
           editBox.className = 'facet-rel-inline-edit';
           editBox.onclick = (ev) => ev.stopPropagation();
           const textarea = document.createElement('textarea');
           textarea.rows = 2;
-          textarea.value = facet.description || '';
+          textarea.value = text;
           textarea.placeholder = entityWindowText('journal.window.entities.curation.facets.context.placeholder', {
             entity_name: entity.name || '',
           });
@@ -8311,11 +8344,12 @@ function renderJournalDetailView(entity, { initialFilterFacet = 'all', before = 
             saveBtn.disabled = true;
             errBox.hidden = true;
             const description = textarea.value.trim();
+            const close = closesSaved(inlineSlot, [textarea], saveBtn, () => inlineSlot.replaceChildren(), errBox);
             await followChange((late) => changeEntityDescription(entity, facet.name, description, late), {
               item: description || entity.name,
               fallback: window.JournalI18n.render('journal.window.entities.response.detail.entity.update.failed'),
               done: () => {
-                inlineSlot.replaceChildren();
+                close();
                 reloadCurrentJournalEntity();
               },
               failed: failIn(errBox, saveBtn),
@@ -8324,8 +8358,18 @@ function renderJournalDetailView(entity, { initialFilterFacet = 'all', before = 
           btnRow.append(saveBtn, cancelBtn);
           editBox.append(textarea, errBox, btnRow);
           inlineSlot.appendChild(editBox);
-          textarea.focus();
+          return textarea;
         };
+        contextBtn.onclick = (e) => {
+          e.stopPropagation();
+          if (inlineSlot.childNodes.length > 0) inlineSlot.replaceChildren();
+          else openContext(facet.description || '').focus();
+        };
+        // In the facet by now, it can't be added again: what the owner is still
+        // writing about it goes on here.
+        if (adding?.facet === facet.name && adding.text && adding.text !== (facet.description || '') && !inlineSlot.childNodes.length) {
+          adding.goesOn = openContext(adding.text);
+        }
         actionsBar.appendChild(contextBtn);
 
         const otherDestinations = activeRoster.filter((f) => f.name !== facet.name);
@@ -8427,6 +8471,7 @@ function renderJournalDetailView(entity, { initialFilterFacet = 'all', before = 
       list.appendChild(row);
     });
     facetsContainer.appendChild(list);
+    if (adding?.focused) adding.goesOn?.focus();
   }
 
   if (!isBlocked) {
@@ -8445,11 +8490,10 @@ function renderJournalDetailView(entity, { initialFilterFacet = 'all', before = 
       toggleRow.appendChild(addToggleBtn);
       addBar.appendChild(toggleRow);
 
-      const composer = journalEditorSlot('facet-add');
+      const composer = addSlot;
       composer.className = 'facet-add-composer';
-      const adding = composer.querySelector('select');
       // Open on a facet the entity still isn't in, it stays as it is.
-      const kept = !composer.hidden && adding && unattachedActiveFacets.some((f) => f.name === adding.value);
+      const kept = adding && unattachedActiveFacets.some((f) => f.name === adding.facet);
       if (!kept) {
         composer.hidden = true;
         composer.replaceChildren();
@@ -8493,11 +8537,13 @@ function renderJournalDetailView(entity, { initialFilterFacet = 'all', before = 
         if (!targetFacet) return;
         submitBtn.disabled = true;
         errBox.hidden = true;
-        await followChange((late) => changeEntityLink(ctx, entity, targetFacet, true, { description: contextInput.value.trim(), late }), {
+        const description = contextInput.value.trim();
+        await followChange((late) => changeEntityLink(ctx, entity, targetFacet, true, { description, late }), {
           item: entity.name,
           fallback: window.JournalI18n.render('journal.window.entities.response.detail.entity.update.failed'),
-          done: () => {
-            composer.hidden = true;
+          done: ({ value }) => {
+            // Only the journal's own answer says that these words went with it.
+            if (value && contextInput.value.trim() === description) composer.hidden = true;
             reloadCurrentJournalEntity();
           },
           failed: failIn(errBox, submitBtn),
@@ -9183,6 +9229,8 @@ function renderJournalEntityMergePreview(sourceId, targetId, targetName, preview
   swap.textContent = window.JournalI18n.render('journal.window.entities.trust.merge.swap.direction', [['source_name', sourceName]]);
   swap.onclick = () => swapJournalEntityMergeDirection(targetId, sourceId, sourceName, targetName, swap);
   actions.appendChild(swap);
+  mergePreview = { pair: mergePair(sourceId, targetId), buttons: [commit, swap] };
+  holdMergeButtons();
   panel.appendChild(actions);
   panel.hidden = false;
 }
@@ -9248,19 +9296,27 @@ async function swapJournalEntityMergeDirection(nextSourceId, nextTargetId, nextT
 // No answer proves that nothing was merged: the journal can fail, or say it
 // found no such entity, after the merge was made. The source being gone and a
 // merge naming it that still stands in the target's history does.
-function mergeProof(sourceId, targetId, made = () => {}) {
+function mergeProof(sourceId, targetId) {
+  const made = (read) => (read[sourceId] ? null : read[targetId]?.items?.find((event) => event.kind === 'merge'
+    && event.operation?.source_id === sourceId && event.merge_state === 'open')) || null;
   return {
+    made,
     check: async () => {
       const [source, target] = await Promise.all([sourceId, targetId].map((id) => readUnlessGone(`${journalEntityUrl(id)}/history`)));
       return { [sourceId]: source, [targetId]: target };
     },
-    shown: (read) => {
-      const merge = !read[sourceId] && read[targetId]?.items?.find((event) => event.kind === 'merge'
-        && event.operation?.source_id === sourceId && event.merge_state === 'open');
-      if (merge) made(merge);
-      return Boolean(merge);
-    },
+    shown: (read) => Boolean(made(read)),
   };
+}
+
+// While a merge of two is out, no other one of the same two can start, in
+// either direction: it would be about someone who may be gone.
+const mergesOut = new Set();
+const mergePair = (...ids) => ids.sort().join(':');
+let mergePreview = { pair: '', buttons: [] };
+
+function holdMergeButtons() {
+  mergePreview.buttons.forEach((button) => { button.disabled = mergesOut.has(mergePreview.pair); });
 }
 
 async function commitJournalEntityMerge(sourceId, targetId, targetName, button, sourceNameOverride = '', bothHaveProfilePic = false) {
@@ -9276,22 +9332,29 @@ async function commitJournalEntityMerge(sourceId, targetId, targetName, button, 
   const cancelLabel = window.JournalI18n.render('journal.window.entities.trust.merge.cancel');
   if (!(await window.SolQuestion.ask({ message: prompt, action: actionLabel, cancelLabel, signal: ctx.signal, opener: button })) || ctx.disposed || (currentDetailEntity?.id !== sourceId && currentDetailEntity?.id !== targetId)) return;
   button.disabled = true;
-  let merged = null;
-  const { check, shown } = mergeProof(sourceId, targetId, (event) => { merged = event; });
+  const pair = mergePair(sourceId, targetId);
+  const proof = mergeProof(sourceId, targetId);
+  let read = null;
+  mergesOut.add(pair);
+  holdMergeButtons();
   await followChange((late) => settleChange({
     url: '/app/entities/api/merge',
     payload: {source_slug: sourceId, target_slug: targetId, commit: true},
-    subject: `merge:${[sourceId, targetId].sort().join(':')}`,
+    subject: `merge:${pair}`,
     kind: 'merge',
-    check,
-    shown,
+    check: async () => {
+      read = await proof.check();
+      return read;
+    },
+    shown: proof.shown,
     limitMs: 300000,
     late,
   }), {
     item: sourceName,
     fallback: ENT_COPY.ENT_TRUST_ACTION_FAILED,
     done: async (result) => {
-      const report = result.value || merged?.operation;
+      // Sent by an earlier press, only what was read tells of it.
+      const report = result.value || proof.made(result.read || read)?.operation;
       pendingJournalMergeDone = report?.merge_id ? report : null;
       if (ownEntry('push', `${ENTITIES_PATH}${location.search}#${targetId}`)) {
         handleHashChange();
@@ -9303,6 +9366,9 @@ async function commitJournalEntityMerge(sourceId, targetId, targetName, button, 
       button.disabled = false;
       showInlineError('journal-detail-trust-error', text);
     },
+  }).finally(() => {
+    mergesOut.delete(pair);
+    holdMergeButtons();
   });
 }
 
@@ -9379,11 +9445,6 @@ document.getElementById('journal-detail-edit-form').addEventListener('submit', f
   saveBtn.disabled = true;
   saveBtn.textContent = window.JournalI18n.render('journal.window.entities.visible.text.saving');
 
-  const saveLabel = () => {
-    saveBtn.classList.remove('saved');
-    saveBtn.textContent = window.JournalI18n.render('journal.window.entities.visible.text.save.changes');
-    saveBtn.disabled = false;
-  };
   followChange((late) => settleChange({
     url: `/app/entities/api/journal/entity/${encodeURIComponent(entityId)}`,
     method: 'PUT',
@@ -9409,12 +9470,12 @@ document.getElementById('journal-detail-edit-form').addEventListener('submit', f
       errorEl.style.display = 'none';
       saveBtn.textContent = window.JournalI18n.render('journal.window.entities.visible.text.saved');
       saveBtn.classList.add('saved');
-      setTimeout(saveLabel, 1500);
+      setTimeout(() => { if (saveBtn.classList.contains('saved')) resetJournalEditSave(saveBtn); }, 1500);
     },
     failed: (text) => {
       errorEl.textContent = text;
       errorEl.style.display = 'block';
-      saveLabel();
+      resetJournalEditSave();
     },
   });
 });
@@ -9750,9 +9811,6 @@ function renderEntityDeleteStep(step) {
   }
 }
 
-// What the owner chose in the erase step, read as they confirm.
-let entityEraseBackups = { chosen: false, clause: '' };
-
 function wireEntityDeleteDialog(nodes) {
   if (nodes.modal.dataset.wired) return;
   nodes.modal.dataset.wired = 'true';
@@ -9780,10 +9838,11 @@ function wireEntityDeleteDialog(nodes) {
     const opener = entityDialog.returnFocus;
     closeEntityDeleteDialog(false);
     const body = entityDialogNodes().body;
-    entityEraseBackups = erase && window.BackupErase
+    // What the owner chose in the erase step, for this press and its receipt.
+    const backups = erase && window.BackupErase
       ? { chosen: window.BackupErase.chosenIn(body), clause: window.BackupErase.receiptIn(body, spec.count || 1) }
       : { chosen: false, clause: '' };
-    holdFocus(true, holdReturn(() => spec.act(erase)), () => opener);
+    holdFocus(true, holdReturn(() => spec.act(erase, backups)), () => opener);
   };
   nodes.confirm.addEventListener('click', () => act(false));
   nodes.eraseConfirm.addEventListener('click', () => act(true));
@@ -9798,7 +9857,7 @@ function wireEntityDeleteDialog(nodes) {
   });
 }
 
-// spec: { title(step), body(step), act(erase) }. Focus lands on the reversible act.
+// spec: { title(step), body(step), act(erase, backups) }. Focus lands on the reversible act.
 function openEntityDeleteDialog(spec) {
   const nodes = entityDialogNodes();
   if (!nodes.modal) return;
@@ -9882,7 +9941,7 @@ function entityOpenTrashButton() {
 // Moves one entity to the trash, or erases it now. Only the reasons the
 // journal gives before it moves anything mean that nothing changed; no answer,
 // or a failure, means it may have.
-async function deleteOneEntity(item, erase, late) {
+async function deleteOneEntity(item, erase, backups, late) {
   const outcome = ({ state, value, error }) => {
     if (state === 'refused') return { kind: 'refused', reason: entityReason(error.payload?.reason) };
     if (state === 'denied') return { kind: 'refused' };
@@ -9897,7 +9956,7 @@ async function deleteOneEntity(item, erase, late) {
   return outcome(await settleEntitiesChange(ctx, {
     url: `/app/entities/api/journal/entity/${encodeURIComponent(item.id)}`,
     method: 'DELETE',
-    payload: erase ? { erase: true, backups: entityEraseBackups.chosen } : undefined,
+    payload: erase ? { erase: true, backups: backups.chosen } : undefined,
     from: journalEntityUrl(item.id),
     subject: `delete:${item.id}`,
     kind: erase ? 'erase' : 'delete',
@@ -9917,7 +9976,7 @@ function entityRefusedReceipt(reason, erase) {
   entityReceipt({ title: fallback.title, message });
 }
 
-function showEntityOneReceipt(outcome, erase, reload) {
+function showEntityOneReceipt(outcome, erase, backups) {
   const R = ENTITY_DELETE_COPY.receipt;
   switch (outcome.kind) {
     case 'dropped':
@@ -9929,7 +9988,7 @@ function showEntityOneReceipt(outcome, erase, reload) {
       ], { settled: true, message: entityEraseDate(outcome.eraseAt) ? undefined : '' });
       return;
     case 'erased':
-      entityReceipt(R.erased, {}, [], entityEraseBackups.clause ? { settled: true, message: entityEraseBackups.clause } : { settled: true });
+      entityReceipt(R.erased, {}, [], backups.clause ? { settled: true, message: backups.clause } : { settled: true });
       return;
     case 'eraseFailed':
       entityReceipt(R.eraseFailed, {}, [entityOpenTrashButton()]);
@@ -10089,7 +10148,7 @@ async function reloadEntityList() {
 // From the detail pane: after a move or an erase the page goes back to the
 // list, which reloads and shows the receipt.
 function deleteEntityFromPane(item) {
-  const spec = entityOneSpec(item, async erase => {
+  const spec = entityOneSpec(item, async (erase, backups) => {
     const { hash } = window.location;
     let unsaid = null;
     const draw = async outcome => {
@@ -10102,9 +10161,9 @@ function deleteEntityFromPane(item) {
           await reloadEntityList();
         } else await refreshEntitiesAfterMutation({ behind: true });
       }
-      unsaid = showEntityOneReceipt(outcome, erase, reloadEntityList);
+      unsaid = showEntityOneReceipt(outcome, erase, backups);
     };
-    await draw(await deleteOneEntity(item, erase, draw));
+    await draw(await deleteOneEntity(item, erase, backups, draw));
   });
   if (typeof currentDetailEntity !== 'undefined' && currentDetailEntity && currentDetailEntity.id === item.id && currentDetailEntity.blocked !== true && currentDetailEntity.is_principal !== true && typeof blockJournalEntity === 'function') {
     spec.onHideInstead = () => blockJournalEntity();
@@ -10212,6 +10271,18 @@ function exitEntityPick() {
   if (button) button.focus();
 }
 
+// Once a press on what was picked has its answer: that is let go, but for those
+// `left` to try again. What the owner has picked since stays.
+function endPicked(pick, items, left, notes) {
+  items.forEach(({ id }) => {
+    pick.items.delete(id);
+    pick.notes.delete(id);
+  });
+  left.forEach(item => pick.items.set(item.id, item));
+  notes.forEach((note, id) => pick.notes.set(id, note));
+  pick.on = pick.items.size > 0;
+}
+
 // Changing the folder clears what's picked; a folder with its own ticks ends select mode.
 function clearEntityPick(endMode) {
   entityPick.items.clear();
@@ -10251,13 +10322,13 @@ function deleteChosenEntities() {
     .map(entry => entry.item);
   if (!chosen.length) return;
   if (chosen.length === 1) {
-    openEntityDeleteDialog(entityOneSpec(chosen[0], erase => deleteOneFromEntityList(chosen[0], erase)));
+    openEntityDeleteDialog(entityOneSpec(chosen[0], (erase, backups) => deleteOneFromEntityList(chosen[0], erase, backups)));
     return;
   }
-  openEntityDeleteDialog({ ...entitySetSpec(chosen, erase => deleteSetFromEntityList(chosen, erase)), count: chosen.length });
+  openEntityDeleteDialog({ ...entitySetSpec(chosen, (erase, backups) => deleteSetFromEntityList(chosen, erase, backups)), count: chosen.length });
 }
 
-async function deleteOneFromEntityList(item, erase) {
+async function deleteOneFromEntityList(item, erase, backups) {
   let unsaid = null;
   const draw = async outcome => {
     if (unsaid) window.AppServices.notifications.dismiss(unsaid);
@@ -10265,21 +10336,22 @@ async function deleteOneFromEntityList(item, erase) {
       entityPick.notes.set(item.id, entityNoteKey(outcome.reason, erase));
       paintEntityPick();
     } else {
-      if (outcome.gone || !['noAnswer', 'dropped'].includes(outcome.kind)) clearEntityPick(true);
+      if (outcome.gone || !['noAnswer', 'dropped'].includes(outcome.kind)) endPicked(entityPick, [item], [], new Map());
       await reloadEntityList();
     }
-    unsaid = showEntityOneReceipt(outcome, erase, reloadEntityList);
+    unsaid = showEntityOneReceipt(outcome, erase, backups);
   };
-  await draw(await deleteOneEntity(item, erase, draw));
+  await draw(await deleteOneEntity(item, erase, backups, draw));
 }
 
-async function deleteSetFromEntityList(items, erase) {
+async function deleteSetFromEntityList(items, erase, backups) {
+  const { folder } = entityPick;
   const ids = items.map(item => item.id);
   const shownBefore = new Set(entityPageItems().map(entity => entity.id));
   // Without an answer, the list read again says which of them are left.
   const { state, value: answer = null } = await settleEntitiesChange(ctx, {
     url: '/app/entities/api/journal/delete',
-    payload: erase ? { ids, erase: true, backups: entityEraseBackups.chosen } : { ids },
+    payload: erase ? { ids, erase: true, backups: backups.chosen } : { ids },
     subject: `delete-set:${ids.slice().sort().join(',')}`,
     kind: erase ? 'erase' : 'delete',
     limitMs: 300000,
@@ -10290,19 +10362,18 @@ async function deleteSetFromEntityList(items, erase) {
   const listed = reloaded ? new Set((reloaded.items || []).map(entity => entity.id)) : null;
   const stillThere = listed ? id => listed.has(id) || !shownBefore.has(id) : null;
   const outcome = entitySetOutcome(erase, ids, answer, stillThere);
-  const byId = new Map(items.map(item => [item.id, item]));
-  entityPick.on = outcome.keep.length > 0;
-  entityPick.items = new Map(outcome.keep.map(([id]) => [id, byId.get(id)]));
-  entityPick.notes = new Map(outcome.keep.filter(([, note]) => note));
+  // Another folder's rows aren't these.
+  const keep = entityPick.folder === folder ? new Map(outcome.keep) : new Map();
+  endPicked(entityPick, items, items.filter(item => keep.has(item.id)), new Map([...keep].filter(([, note]) => note)));
   renderJournalEntities();
   const buttons = outcome.buttons.map(name => (name === 'recover'
     ? { label: ENTITY_DELETE_COPY.buttons.recover, onClick: entitiesRecoverClick(outcome.moved.map(entry => entry.trashId), ENTITY_DELETE_COPY) }
     : entityOpenTrashButton()));
-  const allErased = erase && outcome.settled && entityEraseBackups.clause;
+  const allErased = erase && outcome.settled && backups.clause;
   entityReceipt(outcome.receipt, outcome.fill, buttons, {
     settled: outcome.settled,
     icon: outcome.settled ? 'trash-2' : 'triangle-alert',
-    message: allErased ? entityEraseBackups.clause : outcome.message,
+    message: allErased ? backups.clause : outcome.message,
   });
 }
 // ========== END ENTITY DELETE ==========
@@ -10482,9 +10553,8 @@ async function detachFacetSet(items) {
     result = ending.state === 'saved' && done < items.length ? { state: 'not_sent' } : ending;
     if (!told) return;
     if (facetPick.facet === facet) {
-      if (ending.state === 'saved') facetPick.items.delete(entity.id);
-      facetPick.on = facetPick.items.size > 0;
-      facetPick.notes = failedFacetNotes(facetPick.items.values(), result, couldnt);
+      const left = items.slice(done).filter((one) => facetPick.items.has(one.id));
+      endPicked(facetPick, [entity], left, failedFacetNotes(left, result, couldnt));
     }
     await refreshEntitiesAfterMutation({ behind: true });
     window.AppServices.notifications.dismiss(unsaid);
@@ -10500,9 +10570,7 @@ async function detachFacetSet(items) {
   told = true;
   if (currentFacet === facet) {
     const failed = items.slice(done);
-    facetPick.on = failed.length > 0;
-    facetPick.items = new Map(failed.map(entity => [entity.id, entity]));
-    facetPick.notes = failedFacetNotes(failed, result, couldnt);
+    endPicked(facetPick, items, failed, failedFacetNotes(failed, result, couldnt));
   }
   await refreshEntitiesAfterMutation({ behind: currentFacet !== facet });
   unsaid = tell();
@@ -10726,9 +10794,8 @@ async function executeFacetMove(state, toFacet) {
     result = ending.state === 'saved' && done < items.length ? { state: 'not_sent' } : ending;
     if (!told) return;
     if (fromSelectBar && facetPick.facet === fromFacet) {
-      if (ending.state === 'saved') facetPick.items.delete(item.id);
-      facetPick.on = facetPick.items.size > 0;
-      facetPick.notes = failedFacetNotes(facetPick.items.values(), result, couldnt);
+      const left = items.slice(done).filter((one) => facetPick.items.has(one.id));
+      endPicked(facetPick, [item], left, failedFacetNotes(left, result, couldnt));
     }
     if (!ending.drawn) await reload();
     window.AppServices.notifications.dismiss(unsaid);
@@ -10764,9 +10831,7 @@ async function executeFacetMove(state, toFacet) {
   await askAfterRest(result);
   if (fromSelectBar && currentFacet === fromFacet) {
     const failed = items.slice(done);
-    facetPick.on = failed.length > 0;
-    facetPick.items = new Map(failed.map(entity => [entity.id, entity]));
-    facetPick.notes = failedFacetNotes(failed, result, couldnt);
+    endPicked(facetPick, items, failed, failedFacetNotes(failed, result, couldnt));
   }
   await reload();
   told = true;
@@ -10922,11 +10987,12 @@ function renderDetailView(entity, observations, detailData, { again = false } = 
     attachDescInput.oninput = null;
 
     // Handle attach
-    attachBtn.onclick = () => attachEntityToFacet(entity, attachDescInput.value.trim());
+    attachBtn.onclick = () => attachEntityToFacet(entity, attachDescInput);
   } else {
     // Show detach section, hide attach section
     detachSection.style.display = 'block';
     attachSection.style.display = 'none';
+    detachBtn.disabled = false;
 
     if (isDetached) {
       detachBtn.textContent = window.JournalI18n.render('journal.window.entities.button.detail.reattach');
@@ -11018,7 +11084,7 @@ function renderDescriptionSection(entity) {
   container.appendChild(descSpan);
 }
 
-function startDescriptionEdit(entity) {
+function startDescriptionEdit(entity, text = entity.description || '') {
   const container = document.getElementById('detail-description-container');
   container.innerHTML = '';
 
@@ -11027,7 +11093,7 @@ function startDescriptionEdit(entity) {
 
   const textarea = document.createElement('textarea');
   textarea.className = 'entity-desc-input';
-  textarea.value = entity.description || '';
+  textarea.value = text;
   textarea.placeholder = window.JournalI18n.render('journal.window.entities.field.placeholder.enter.description');
 
   const btnContainer = document.createElement('div');
@@ -11055,7 +11121,7 @@ function startDescriptionEdit(entity) {
   textarea.focus();
 
   // Event handlers
-  saveBtn.onclick = () => saveDescription(entity, textarea.value.trim(), saveBtn);
+  saveBtn.onclick = () => saveDescription(entity, textarea, saveBtn);
   cancelBtn.onclick = () => renderDescriptionSection(currentDetailEntity);
 
   textarea.onkeydown = (e) => {
@@ -11081,7 +11147,10 @@ function changeEntityDescription(entity, facet, description, late) {
   });
 }
 
-function saveDescription(entity, newDescription, button) {
+function saveDescription(entity, field, button) {
+  const newDescription = field.value.trim();
+  const box = document.getElementById('detail-description-container');
+  const close = closesSaved(box, [field], button, () => renderDescriptionSection(currentDetailEntity));
   button.disabled = true;
   return followChange((late) => changeEntityDescription(entity, currentFacet, newDescription, late), {
     item: newDescription || entity.name,
@@ -11089,7 +11158,8 @@ function saveDescription(entity, newDescription, button) {
     done: () => {
       currentDetailEntity.description = newDescription;
       hideInlineError('description-save-error');
-      renderDescriptionSection(currentDetailEntity);
+      if (box.querySelector('textarea')) close();
+      else renderDescriptionSection(currentDetailEntity);
     },
     failed: (text) => {
       button.disabled = false;
@@ -11176,8 +11246,9 @@ function reattachEntity(entity, button) {
     done: () => {
       hideInlineError('detach-action-error');
       button.disabled = false;
-      // Reload to get fresh observations
-      showDetailView(entity.id);
+      // Reload to get fresh observations, under a description being written
+      if (document.getElementById('detail-description-container').querySelector('textarea')) reloadFacetEntity();
+      else showDetailView(entity.id);
       refreshEntitiesAfterMutation({ behind: true });
     },
     failed: (text) => {
@@ -11187,7 +11258,9 @@ function reattachEntity(entity, button) {
   });
 }
 
-function attachEntityToFacet(entity, description) {
+function attachEntityToFacet(entity, field) {
+  const facet = currentFacet;
+  const description = field.value.trim();
   const attachBtn = document.getElementById('attach-entity-btn');
   const attachError = document.getElementById('attach-error');
 
@@ -11195,13 +11268,19 @@ function attachEntityToFacet(entity, description) {
   attachBtn.textContent = window.JournalI18n.render('journal.window.entities.visible.text.attaching');
   attachError.style.display = 'none';
 
-  return followChange((late) => changeEntityLink(ctx, entity, currentFacet, true, { description, late }), {
+  return followChange((late) => changeEntityLink(ctx, entity, facet, true, { description, late }), {
     item: entity.name,
     fallback: window.JournalI18n.render('journal.window.entities.window.state.text.failed.to.attach.variant2'),
-    done: () => {
+    done: async () => {
+      const typed = field.value.trim();
       // Reload detail view - entity is now attached
-      showDetailView(entity.id);
+      const shown = showDetailView(entity.id);
       refreshEntitiesAfterMutation({ behind: true });
+      await shown;
+      // What the owner wrote and the entity doesn't have goes on in the
+      // description's own editor.
+      const here = location.hash.slice(1) === entity.id && currentFacet === facet && currentDetailEntity?.id === entity.id;
+      if (here && typed && typed !== currentDetailEntity.description) startDescriptionEdit(currentDetailEntity, typed);
     },
     failed: (text) => {
       attachError.textContent = text;

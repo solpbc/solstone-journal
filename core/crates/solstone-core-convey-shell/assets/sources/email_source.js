@@ -1147,7 +1147,6 @@
       before: null, // the mailbox as it was when it began
       handed: '', // the attempt that was last handed an address
       done: '', // the one whose mailbox was last drawn
-      unsure: '', // one that may have an address already
       taken: '', // one that the journal calls expired, and that may be why
       looks: 0, // how often to look again for the mailbox of that one
       aside: false, // whether the screen has no place of its own for it
@@ -1272,7 +1271,6 @@
     // journal can have heard about from the provider as well.
     async function finishStep(attemptId, callbackUrl, { heard = false, refusedLater } = {}) {
       const seq = state.oauthSeq;
-      const again = signIn.unsure === attemptId;
       signIn.handed = attemptId;
       const res = await sendStep({
         refusedLater,
@@ -1283,15 +1281,12 @@
         intent: 'address ' + typed,
         // These also answer for an address the journal has already.
         refused: (error) => reasonGiven(error)
-          && !['signed_in', 'busy', ...(heard || again ? ['expired'] : [])].includes(codeOf(error.payload)),
+          && !['signed_in', 'busy', ...(heard ? ['expired'] : [])].includes(codeOf(error.payload)),
         check: () => readAttempt(attemptId),
         shown: (attempt) => ['signed_in', 'completed'].includes(attempt.state),
         limitMs: SIGN_IN_LIMIT_MS,
       });
-      if (res && res.body && res.body.unsure) {
-        signIn.unsure = attemptId;
-        if (res.body.expired) Object.assign(signIn, { taken: attemptId, looks: 30 });
-      }
+      if (res && res.body && res.body.unsure && res.body.expired) Object.assign(signIn, { taken: attemptId, looks: 30 });
       // The owner called it off or began another meanwhile, and it can be made
       // all the same.
       if (res && seq !== state.oauthSeq && signIn.done !== attemptId && (res.ok || res.body.unsure)) {
@@ -1375,14 +1370,13 @@
       const wanted = payload.email.toLowerCase();
       const connected = (snap) => snap.connected === true && snap.state !== 'needs_attention' && isPasswordAuth(snap)
         && isImapProvider(snap.provider) === imapMode && String(snap.account || '').toLowerCase() === wanted;
-      const had = Boolean(state.status) && connected(state.status);
       return passwordStep({
         subject: 'email mailbox',
         kind: 'email-connect',
         url: CONNECT_API,
         body: payload,
         intent: JSON.stringify({ ...payload, [secret]: typed }),
-        shown: (snap) => connected(snap) && !had,
+        shown: connected,
         refusedLater,
         later() {
           state.passwordInput = '';
@@ -1725,10 +1719,9 @@
       state.oauthBusy = true;
       state.oauthError = '';
       paint();
-      const current = () => !ended() && seq === state.oauthSeq && state.oauthAttemptId === attemptId;
       const res = await finishStep(attemptId, rawUrl, {
         heard: true,
-        refusedLater(answer) { if (current()) pasteFailed(answer, repaint); },
+        refusedLater: (answer) => pasteFailed(answer, repaint),
       });
       if (ended() || !res || seq !== state.oauthSeq) return;
       const finishedSnap = res.body && (res.body.snapshot || res.body.status);
@@ -1736,7 +1729,8 @@
         finishSignIn(finishedSnap);
         return;
       }
-      if (current()) pasteFailed(res);
+      // The attempt can have ended meanwhile, and its reason is told.
+      if (state.oauthAttemptId === attemptId) pasteFailed(res);
     }
 
     function pasteFailed(res, draw = paint) {

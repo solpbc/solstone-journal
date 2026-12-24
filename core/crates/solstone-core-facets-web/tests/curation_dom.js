@@ -1534,6 +1534,22 @@ asyncTest("\"show more\" of the agents' suggestions says when it couldn't", asyn
   assert.strictEqual(more.disabled, false);
 });
 
+asyncTest('an answer that failed gives the keyboard back to its suggestion, unless the owner has gone on to another', async () => {
+  for (const moved of [false, true]) {
+    const root = await renderWorkspace(populatedState, { cards: [ACCOUNT] });
+    root.journal.mode = 'late-refuse';
+    root.journal.refusal = [400, { error: 'invalid_body', reason_code: 'invalid_body' }];
+    const accept = act(cardOf(root, 's1'), 'agent-accept');
+    accept.focus();
+    await press(root, accept);
+    const other = root.querySelector('[data-action="speaker-pair-dismiss"]');
+    if (moved) other.focus();
+    root.journal.late.splice(0).forEach((answer) => answer());
+    await settle();
+    assert.ok(root.page.document.activeElement === (moved ? other : accept), `moved: ${moved}`);
+  }
+});
+
 asyncTest('answering a suggestion hands the keyboard to the next one', async () => {
   const [first, second] = populatedState.speaker_candidate_pair_items.concat({
     ...populatedState.speaker_candidate_pair_items[0], key: 'next-pair',

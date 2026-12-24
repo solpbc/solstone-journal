@@ -219,6 +219,9 @@
   // has ended.
   const readings = new Map();
   const HOLDS_MS = 180000;
+  // A time of this page's own clock that is ahead of it is from before the clock
+  // was set back. How long ago that was isn't known, so it is old.
+  const isOld = (at, ms, now = Date.now()) => !(now >= at && now - at < ms);
   let turns = 0;
   const askNow = () => ({ turn: turns += 1, at: Date.now() });
   function readingOf(name) {
@@ -227,7 +230,7 @@
   }
   function reading(name) {
     const { value, at, doubted } = readingOf(name);
-    return value && doubted && Date.now() - at >= HOLDS_MS ? null : value;
+    return value && doubted && isOld(at, HOLDS_MS) ? null : value;
   }
 
   // `draw` shows what a read answered or, given null, that it isn't known.
@@ -237,6 +240,8 @@
   function drawReadings() {
     readings.forEach((last, name) => {
       const value = reading(name);
+      // Once too old it stays so, wherever the clock is set to next.
+      if (value === null) last.value = null;
       if (value === last.drawn) return;
       last.drawn = value;
       try {
@@ -260,7 +265,7 @@
   }
   function answered(name, value, asked = askNow()) {
     if (!inTurn(name, asked)) return false;
-    Object.assign(readingOf(name), { value, at: asked.at, doubted: false, error: null });
+    Object.assign(readingOf(name), { value, at: asked.at, doubted: isOld(asked.at, HOLDS_MS), error: null });
     drawReadings();
     return true;
   }
@@ -455,13 +460,14 @@
     const section = backupSection;
     if (!section?.isConnected || document.hidden || backupReadPending) return;
     backupReadPending = true;
+    const asked = askNow();
     const controller = new AbortController();
     const timeout = setTimeout(() => controller.abort(), 10000);
     try {
       const payload = await getJson('/app/backup/status', { signal: controller.signal });
       if (payload?.success !== true) throw new Error('invalid backup status');
       // A read started on a removed workspace cannot repaint its replacement.
-      if (section.isConnected) answered('backup', payload);
+      if (section.isConnected) answered('backup', payload, asked);
     } catch (error) {
       logHealthError(error, 'backup status fetch failed');
       if (section.isConnected) missed('backup', controller.signal.aborted ? null : error);
@@ -801,6 +807,7 @@
     }, 10000);
 
     try {
+      const asked = askNow();
       const payload = await getJson('/app/health/api/speech-setup', { signal: controller.signal });
       if (settled || attempt !== speechAttempt) return;
       if (!card.isConnected) return;
@@ -812,7 +819,7 @@
       settled = true;
       clearTimeout(timeout);
       speechReadPending = false;
-      answered('speech-setup', payload);
+      answered('speech-setup', payload, asked);
     } catch (error) {
       if (settled || attempt !== speechAttempt) return;
       settled = true;
@@ -1273,6 +1280,7 @@
     }, 10000);
 
     try {
+      const asked = askNow();
       const payload = await getJson('/app/health/api/speech-packs', { signal: controller.signal });
       if (settled || attempt !== speechPacksAttempt) return;
       if (!card.isConnected) return;
@@ -1282,7 +1290,7 @@
       settled = true;
       clearTimeout(timeout);
       speechPacksReadPending = false;
-      answered('speech-packs', payload);
+      answered('speech-packs', payload, asked);
     } catch (error) {
       if (settled || attempt !== speechPacksAttempt) return;
       settled = true;
@@ -1602,6 +1610,7 @@
     }, 10000);
 
     try {
+      const asked = askNow();
       const payload = await getJson('/app/health/api/ocr-packs', { signal: controller.signal });
       if (settled || attempt !== ocrPackAttempt) return;
       if (!card.isConnected) return;
@@ -1611,7 +1620,7 @@
       settled = true;
       clearTimeout(timeout);
       ocrPackReadPending = false;
-      answered('ocr-packs', payload);
+      answered('ocr-packs', payload, asked);
     } catch (error) {
       if (settled || attempt !== ocrPackAttempt) return;
       settled = true;
@@ -1640,9 +1649,11 @@
     loadSpeechSetup();
     loadSpeechPacks();
     loadOcrPackHealth();
-    // These two are read once, and again only while the last answer is in doubt.
-    if (readingOf('brain').doubted) loadHealthInfo();
-    if (readingOf('state').doubted) loadHealthState();
+    // These two are renewed well before their last answer is too old to show, so
+    // that a slow one has the time to come.
+    const due = ({ doubted, at }) => doubted || isOld(at, 75000);
+    if (due(readingOf('brain'))) loadHealthInfo();
+    if (due(readingOf('state'))) loadHealthState();
   }
 
   function clearHealthStateError() {
@@ -1697,12 +1708,17 @@
     link.href = '#processingHolds';
     link.addEventListener('click', goToWaitingWork);
     if (pending === 1 && stuckCount === 0) {
-      line.textContent = '';
       link.textContent = window.JournalI18n.render('journal.window.health.backlog.catching.up.day', [['day', String(label.replace(/^(Today|Yesterday|Tomorrow)$/, (word) => word.toLowerCase()))]]);
-      line.appendChild(link);
+      drawLinkLine(line, link, link);
       return;
     }
-    line.replaceChildren(...window.JournalI18n.renderMarkup('journal.window.health.backlog.verdict.with.waiting.link', [['verdict', data.verdict || '']], {elements: { waiting_link: link }}));
+    drawLinkLine(line, link, ...window.JournalI18n.renderMarkup('journal.window.health.backlog.verdict.with.waiting.link', [['verdict', data.verdict || '']], {elements: { waiting_link: link }}));
+  }
+
+  // A line that says the same again keeps its link, and with it focus.
+  function drawLinkLine(line, link, ...parts) {
+    const text = parts.map(part => part.textContent ?? part).join('');
+    if (line.querySelector('a')?.href !== link.href || line.textContent !== text) line.replaceChildren(...parts);
   }
 
   function goToWaitingWork(event) {
@@ -1760,7 +1776,7 @@
           // The failed activity runs are in Thinking, not on the day's timeline.
           link.href = `/app/thinking/#runs/${encodeURIComponent(oldestDay)}`;
           link.textContent = text;
-          unfinishedLine.replaceChildren(link);
+          drawLinkLine(unfinishedLine, link, link);
           unfinishedLine.hidden = false;
         } else {
           unfinishedLine.hidden = true;
@@ -1820,12 +1836,10 @@
         notes.push(window.JournalI18n.render('journal.window.health.backlog.search.edges.failed'));
       }
       if (notes.length > 0) {
-        searchNote.replaceChildren();
-        searchNote.appendChild(document.createTextNode(notes.join(' ') + ' '));
         const link = document.createElement('a');
         link.href = '#integrity';
         link.textContent = `${window.JournalI18n.render('journal.window.health.backlog.search.review.integrity')} →`;
-        searchNote.appendChild(link);
+        drawLinkLine(searchNote, link, document.createTextNode(notes.join(' ') + ' '), link);
         searchNote.hidden = false;
       } else {
         searchNote.hidden = true;
@@ -1841,9 +1855,10 @@
 
   function renderAgentErrorsState(agentErrors) {
     const data = agentErrors || {};
+    const again = state.agentErrorsLoaded && state.agentErrorsOk === (data.ok !== false);
     state.agentErrorsOk = data.ok !== false;
     state.agentErrorsLoaded = true;
-    seedAgentErrors(Array.isArray(data.items) ? data.items : []);
+    seedAgentErrors(Array.isArray(data.items) ? data.items : [], again);
     if (elements.glanceErrorsValue) {
       // G3-202: a missing count is not zero. The glance may never paint a
       // confident '0 errors' before the real number lands.
@@ -3215,17 +3230,32 @@
       '',
       'record-all-older-missing',
       async (btn) => {
-        const ok = await askIntegrityConfirm({
-          title: renderCount('journal.window.health.integrity.older.missing.bulk.confirm.title', count),
-          body: window.JournalI18n.render(
-            count === 1
-              ? 'journal.window.health.integrity.older.missing.one.confirm.body'
-              : 'journal.window.health.integrity.older.missing.bulk.confirm.body',
-          ),
-          action: window.JournalI18n.render('journal.window.health.integrity.finding.missing.original.confirm.action'),
-          opener: btn,
-        });
-        if (!ok) return;
+        // The journal records all that its list holds by then. So the question
+        // names that list, and is asked again if it isn't the same any more.
+        const listed = () => (state.integrity?.older_missing_originals || []).map(entry => entry.path);
+        let named;
+        do {
+          named = listed();
+          if (!named.length) return;
+          const ok = await askIntegrityConfirm({
+            title: renderCount('journal.window.health.integrity.older.missing.bulk.confirm.title', named.length),
+            body: window.JournalI18n.render(
+              named.length === 1
+                ? 'journal.window.health.integrity.older.missing.one.confirm.body'
+                : 'journal.window.health.integrity.older.missing.bulk.confirm.body',
+            ),
+            action: window.JournalI18n.render('journal.window.health.integrity.finding.missing.original.confirm.action'),
+            opener: btn,
+          });
+          if (!ok) return;
+          unshare();
+          try {
+            await readState();
+          } catch (error) {
+            showIntegrityResult(null, window.JournalI18n.render('journal.window.health.integrity.action.failed'), true);
+            return;
+          }
+        } while (String(listed()) !== String(named));
         await postIntegrityJson(
           '/app/health/api/integrity/record-missing',
           { older_missing_originals: true },
@@ -4198,6 +4228,7 @@
   // owner, so this page keeps the answers to its own that were saved, or are
   // still `open`.
   const retries = new Map();
+  const pressedRows = new Set();
 
   // What a press on several still has to ask for: not those saved. With all of
   // them saved, the press asks for the work `anew`.
@@ -4318,22 +4349,24 @@
     const inventory = state.work?.inventory;
     const workStale = inventory && !(Date.now() >= inventory.as_of_ms
         && Date.now() - Math.max(inventory.as_of_ms, inventory.next_pass_ms ?? inventory.as_of_ms) < 180000);
-    if (workStale || state.work?.error) {
+    if (state.heldWorkCurrent && queuedWorkHolds(state.heldWorkSnapshot).length) return { key: 'HEALTH_GLANCE_WORK_HELD', vars: {}, action };
+    const unlisted = workStale || state.work?.error;
+    const failingDays = reading('state') ? state.legacyHolds?.length || 0 : 0;
+    if (!failingDays && unlisted) {
       return { key: 'HEALTH_GLANCE_WORK_UNAVAILABLE', vars: {}, action };
     }
-    if (!state.heldWorkCurrent) {
-      const grace = state.queuedWorkAuthoritySeen !== true && typeof state.loadedAt === 'number' && Date.now() - state.loadedAt < 15000;
+    if (!failingDays && !state.heldWorkCurrent) {
+      const grace = state.queuedWorkAuthoritySeen !== true && typeof state.loadedAt === 'number' && !isOld(state.loadedAt, 15000);
       return grace ? null : { key: 'HEALTH_GLANCE_WORK_UNAVAILABLE', vars: {}, action };
     }
-    if (queuedWorkHolds(state.heldWorkSnapshot).length) return { key: 'HEALTH_GLANCE_WORK_HELD', vars: {}, action };
     // An old count says nothing about now.
-    const retryable = reading('state') ? setAsideHolds().filter(failedHold).length : 0;
+    const retryable = unlisted ? failingDays : reading('state') ? setAsideHolds().filter(failedHold).length : 0;
     return retryable ? {
       key: 'HEALTH_GLANCE_WORK_RETRY',
       vars: { count: retryable },
       // A note under the line, as today leaves it out of its own. Today does
       // warn about a day that keeps failing, so with one of those this leads.
-      calm: !state.legacyHolds?.length,
+      calm: !failingDays,
       action: { href: '#processingHolds', label: window.JournalI18n.render('journal.window.health.label.view.set.aside') },
     } : null;
   }
@@ -4439,10 +4472,23 @@
     }
     const visible = [...heldWorkPageRows(section, 'work', work), ...heldWorkPageRows(section, 'files', files)];
     const keys = new Set(visible.map(hold => hold.key));
-    for (const row of Array.from(section.querySelectorAll('.held-work-row'))) {
-      if (!keys.has(row.dataset.key)) row.remove();
+    const unitsOf = hold => (hold.items || [hold]).map(item => item.unit).filter(Boolean);
+    // The key goes by what is set aside now. A row with any of the same steps, or
+    // the same day's, is still that row, and a pressed one also while the list
+    // shows another page: focus, and what became of the press, stay with it.
+    const isRowOf = hold => (row) => (unitsOf(hold).length ? unitsOf(hold).some(unit => row.heldUnits.includes(unit))
+      : Boolean(hold.day) && !unretryableHold(hold) && row.heldDay === hold.day);
+    pressedRows.forEach((row) => { if (!holds.some(hold => isRowOf(hold)(row))) pressedRows.delete(row); });
+    const known = Array.from(new Set([...section.querySelectorAll('.held-work-row'), ...pressedRows]));
+    const existingRows = new Map(known.filter(row => keys.has(row.dataset.key)).map(row => [row.dataset.key, row]));
+    const spare = known.filter(row => !keys.has(row.dataset.key));
+    for (const hold of visible.filter(item => !existingRows.has(item.key))) {
+      const at = spare.findIndex(isRowOf(hold));
+      if (at < 0) continue;
+      spare[at].dataset.key = hold.key;
+      existingRows.set(hold.key, spare.splice(at, 1)[0]);
     }
-    const existingRows = new Map(Array.from(section.querySelectorAll('.held-work-row')).map(row => [row.dataset.key, row]));
+    spare.forEach(row => row.remove());
     const drawn = new Map([[rows, 0], [fileRows, 0]]);
     for (const hold of visible) {
       let row = existingRows.get(hold.key);
@@ -4489,7 +4535,8 @@
         line = window.JournalI18n.render(id, [['scope', scope], ['count', String(hold.count)],
           ['quantity', window.JournalI18n.cardinalQuantity(hold.count)]]);
       }
-      row.heldUnits = (hold.items || [hold]).map(item => item.unit).filter(Boolean);
+      row.heldUnits = unitsOf(hold);
+      row.heldDay = row.heldUnits.length || unretryableHold(hold) ? null : hold.day;
       row.querySelector('p').textContent = line;
       row.querySelector('pre').textContent = JSON.stringify(hold.evidence, null, 2);
       const retry = row.querySelector('button');
@@ -4552,6 +4599,7 @@
           if (window.SolFocus.isBusy(retry)) return;
           const feedback = row.querySelector('[data-retry-feedback]');
           window.SolFocus.setBusy(retry, true);
+          pressedRows.add(row);
           feedback.textContent = window.JournalI18n.render('journal.window.health.visible.text.checking.this.work');
           try {
             const endpoint = hold.unit || !hold.day ? '/app/health/api/retry-work' : '/app/health/api/reprocess';
@@ -4726,7 +4774,9 @@
       return { key: 'HEALTH_GLANCE_SERVICES_UNREACHABLE', vars: {} };
     }
 
-    if (state.storagePrivacy && !state.storagePrivacy.private && !state.storagePrivacy.consented) {
+    // What the state said is said here only while it holds; its cards date it.
+    const saved = reading('state');
+    if (saved && state.storagePrivacy && !state.storagePrivacy.private && !state.storagePrivacy.consented) {
       return { key: 'HEALTH_GLANCE_STORAGE_PRIVACY', vars: { message: state.storagePrivacy.message },
         action: { href: '#storagePrivacy', label: window.JournalI18n.render('journal.window.health.label.review.folder.privacy') } };
     }
@@ -4755,12 +4805,8 @@
     }
 
     const brain = reading('brain');
-    if (brain && ['blocked', 'unhealthy', 'unknown'].includes(brain.state)) {
-      return {
-        key: 'HEALTH_GLANCE_BRAIN_ATTENTION',
-        vars: { headline: brain.headline || '' },
-      };
-    }
+    const brainVerdict = { key: 'HEALTH_GLANCE_BRAIN_ATTENTION', vars: { headline: brain?.headline || '' } };
+    if (brain && ['blocked', 'unhealthy'].includes(brain.state)) return brainVerdict;
 
     // Device delivery is part of the verdict, not only of the rows below it.
     const deviceVerdict = selectDeviceVerdict();
@@ -4768,12 +4814,12 @@
     if (deviceVerdict && !deviceUnassessed) return deviceVerdict;
 
     const workVerdict = heldWorkVerdict();
-    const searchFailing = reading('state') && state.searchIndex?.state === 'failing';
+    const searchFailing = saved && state.searchIndex?.state === 'failing';
     if (workVerdict?.key === 'HEALTH_GLANCE_WORK_HELD' && !searchFailing) return workVerdict;
 
     const clients = Array.from(state.clients.values());
     // A device isn't silent while it's the page that hears nothing.
-    if (!deviceUnassessed && !unheard('observe', state) && clients.length > 0 && clients.every(client => (now - client.lastSeen) >= STALE_MS)) {
+    if (!deviceUnassessed && !unheard('observe', state) && clients.length > 0 && clients.every(client => isOld(client.lastSeen, STALE_MS, now))) {
       return {
         key: 'HEALTH_GLANCE_CLIENT_SILENT',
         action: GLANCE_DEVICES_ACTION,
@@ -4787,14 +4833,17 @@
       };
     }
 
-    const integrityVerdict = selectIntegrityGlance(state);
+    const integrityVerdict = saved ? selectIntegrityGlance(state) : null;
     if (integrityVerdict?.key === 'HEALTH_GLANCE_INTEGRITY_ATTENTION') return integrityVerdict;
 
     const backupVerdict = state.backupView.tone !== 'neutral'
       ? { key: 'HEALTH_GLANCE_BACKUP', vars: { headline: state.backupView.text },
         action: { href: '#backup', label: window.JournalI18n.render('journal.window.health.label.view.backup.details') } } : null;
     if (state.backupView.tone === 'attention') return backupVerdict;
+    if (workVerdict?.key === 'HEALTH_GLANCE_WORK_RETRY' && !workVerdict.calm) return workVerdict;
+    if (integrityVerdict?.key === 'HEALTH_GLANCE_INTEGRITY_INCOMPLETE') return integrityVerdict;
 
+    // What is known to be wrong is all above. From here on, what isn't known.
     if (deviceVerdict) return deviceVerdict;
     if (workVerdict && !workVerdict.calm) return workVerdict;
     if (integrityVerdict) return integrityVerdict;
@@ -4803,8 +4852,6 @@
         action: { href: '#backup', label: window.JournalI18n.render('journal.window.health.label.view.backup.details') } };
     }
 
-    // Nor does the page say that all is well while something isn't known.
-    const saved = reading('state');
     if (saved === null) return { key: 'HEALTH_GLANCE_WORK_UNAVAILABLE', vars: {} };
     // An answer can also say that it doesn't know. A new journal's answers do,
     // until its first pass, and that is no problem.
@@ -4816,10 +4863,15 @@
     }
     // Nothing tells the page how a check of thinking ended, so it reads as one
     // for as long as a read may stay out.
-    if (brain === null || (brain?.state === 'checking' && now - checkingSince >= 30000)) return { key: 'HEALTH_GLANCE_BRAIN_UNAVAILABLE', vars: {} };
+    if (brain === null || (brain?.state === 'checking' && isOld(checkingSince, 30000, now))) return { key: 'HEALTH_GLANCE_BRAIN_UNAVAILABLE', vars: {} };
+    if (brain?.state === 'unknown') return brainVerdict;
+    // Thinking reports all the time, also when nothing runs. Not heard for as
+    // long, it is unavailable, as the vitals say.
+    if (state.cortexAwaitedSince && isOld(state.cortexAwaitedSince, 30000, now)) return { key: 'HEALTH_GLANCE_BRAIN_UNAVAILABLE', vars: {} };
 
     // A part that hasn't answered yet is no answer, good or bad.
-    if (!state.heldWorkCurrent || ['brain', 'state', 'devices', 'backup'].some(name => reading(name) === undefined) || brain.state === 'checking') {
+    if (!state.heldWorkCurrent || ['brain', 'state', 'devices', 'backup'].some(name => reading(name) === undefined)
+      || brain.state === 'checking' || state.cortexAwaitedSince) {
       return { key: 'HEALTH_GLANCE_CHECKING', vars: {} };
     }
 
@@ -5960,7 +6012,7 @@
 
   // Update observe mode badge
   function updateObserveMode(displayedClient = null) {
-    if (!displayedClient && !Array.from(state.clients.values()).some(client => Date.now() - client.lastSeen < STALE_MS)) {
+    if (!displayedClient && !Array.from(state.clients.values()).some(client => !isOld(client.lastSeen, STALE_MS))) {
       elements.observeModeBadge.className = 'health-badge idle';
       elements.observeModeLabel.textContent = observeQuietState().badge;
       return;
@@ -5989,7 +6041,7 @@
   function updateObserve() {
     const now = Date.now();
     const freshClients = new Map(Array.from(state.clients.entries())
-      .filter(([, client]) => now - client.lastSeen < STALE_MS));
+      .filter(([, client]) => !isOld(client.lastSeen, STALE_MS, now)));
     if (unheard('observe')) {
       // What the devices last reported stays, and says it isn't current.
       document.querySelector('.observe-card').dataset.unavailable = 'true';
@@ -6199,7 +6251,7 @@
       const card = document.createElement('div');
       card.className = 'client-host-card';
 
-      const anyActive = !lost && streams.some(({ data }) => (now - data.lastSeen) < STALE_MS);
+      const anyActive = !lost && streams.some(({ data }) => !isOld(data.lastSeen, STALE_MS, now));
       if (anyActive) card.classList.add('active');
       if (!anyActive) card.classList.add('stale');
 
@@ -6238,7 +6290,7 @@
         const row = document.createElement('div');
         row.className = 'client-stream-row';
 
-        const stale = lost || (now - data.lastSeen) >= STALE_MS;
+        const stale = lost || isOld(data.lastSeen, STALE_MS, now);
         if (stale) row.classList.add('stale');
 
         const qualEl = document.createElement('div');
@@ -7174,6 +7226,8 @@
         if (typeof updateCortexGrid === 'function') updateCortexGrid();
       }
 
+      state.cortexAwaitedSince = state.cortexSeen ? null : state.cortexAwaitedSince ?? Date.now();
+
       // Update tasks
       state.tasks = msg.tasks || [];
 
@@ -7197,6 +7251,7 @@
     if (msg.event === 'status') {
       // Update agent count for vitals
       state.cortexSeen = true;
+      state.cortexAwaitedSince = null;
       state.cortexStatusAt = Date.now();
       state.agentCount = msg.running_uses || 0;
 
@@ -7556,10 +7611,13 @@
 	    const talent = hashParams.get('talent') || '';
 	    runRecentErrorsFocus(day, talent);
 	  }
-		  function seedAgentErrors(seed) {
-		    const entries = (Array.isArray(seed) ? seed : []).filter(entry => !dismissedErrors.has(entry?.id));
+		  // Drawing the list drops focus from it, so one listed already is left as it is.
+		  function seedAgentErrors(seed, again = false) {
+		    const listed = entry => entry?.id && state.recentErrors.some(item => item.id === entry.id
+		      && JSON.stringify({ ...item, ...entry }) === JSON.stringify(item));
+		    const entries = (Array.isArray(seed) ? seed : []).filter(entry => !dismissedErrors.has(entry?.id) && !listed(entry));
 		    entries.forEach(entry => appendRecentError(entry));
-		    if (entries.length === 0) updateErrorSummary();
+		    if (entries.length === 0 && !again) updateErrorSummary();
 		    updateStatusSummary();
 		  }
 
@@ -7581,6 +7639,7 @@
     state.connected = false;
     state.supervisorSeen = false;
     state.cortexSeen = false;
+    state.cortexAwaitedSince = null;
     state.supervisorStatusAt = null;
     state.cortexStatusAt = null;
     state.lastEventTs = null;
@@ -7702,7 +7761,7 @@
 
     changed = false;
     state.imports.forEach((imp, id) => {
-      if ((imp.lastSeen || 0) < cutoff) {
+      if (isOld(imp.lastSeen || 0, 5 * 60 * 1000)) {
         state.imports.delete(id);
         changed = true;
       }
@@ -7712,13 +7771,13 @@
 
   function updateConnectionHealth() {
     // A busy event bus cannot keep an old supervisor or cortex snapshot fresh.
-    const now = Date.now();
-    if (state.unheardSince && now - state.unheardSince >= STALE_MS) dropUnheard();
-    if (state.supervisorStatusAt && now - state.supervisorStatusAt >= 30000) {
+    if (state.unheardSince && isOld(state.unheardSince, STALE_MS)) dropUnheard();
+    if (state.supervisorStatusAt && isOld(state.supervisorStatusAt, 30000)) {
       invalidateRealtime();
       return;
     }
-    if (state.cortexStatusAt && now - state.cortexStatusAt >= 30000) {
+    if (state.cortexStatusAt && isOld(state.cortexStatusAt, 30000)) {
+      state.cortexAwaitedSince = state.cortexStatusAt;
       state.cortexStatusAt = null;
       state.cortexSeen = false;
       state.agents.clear();
@@ -7726,7 +7785,7 @@
       updateCortexGrid();
     }
     const el = elements.connectionIndicator;
-    if (!state.lastEventTs) {
+    if (!state.lastEventTs || state.lastEventTs > Date.now()) {
       el.textContent = window.JournalI18n.render('journal.window.health.visible.text.waiting.for.live.updates');
       el.className = 'connection-indicator';
       elements.logsConnectionNote.textContent = window.JournalI18n.render('journal.window.health.visible.text.log.updates.may.be.delayed');

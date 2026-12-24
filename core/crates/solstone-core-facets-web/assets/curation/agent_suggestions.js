@@ -748,7 +748,8 @@
           place(staleCardHtml(stale));
         } else {
           if (waiting.isConnected) waiting.replaceWith(node);
-          if (held) held.focus({preventScroll: true});
+          // Unless the owner has gone on to something else.
+          if (held && [null, document.body].includes(document.activeElement)) held.focus({preventScroll: true});
           if (result.state === 'unconfirmed') showError(node, S.acceptUnconfirmed);
           else if (result.state !== 'dropped') showError(node, global.SolWrites.unsettledText(result.state) || S.acceptFailed);
           if (answeredElsewhere(result)) tools.reload();

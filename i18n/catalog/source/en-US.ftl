@@ -14675,6 +14675,8 @@ journal.window.speakers.who.undo.partial.count = { $restored_quantity ->
     } stayed as they are. try again.
     }
 
+journal.window.speakers.who.voice.changed = the list of voices has changed since you opened this voice. check for it under "unnamed voices".
+
 journal.window.speakers.window.explanation.couldn.t.load.known.voices = couldn't load known voices
 
 journal.window.speakers.window.explanation.couldn.t.load.more.segments = couldn't load more segments

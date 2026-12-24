@@ -857104,6 +857104,13 @@
       ]
     },
     {
+      "id": "journal.window.speakers.who.voice.changed",
+      "source": "35f9ab076933b80566a40ad271885e672f3bfe8cb196ac33be31ece45da3712d",
+      "contract": "8a5ccf516e1ddd1e6845a51578bf3090e7732eef71f84117434e952b20202586",
+      "protected": "af5570f5a1810b7af78caf4bc70a660f0df51e42baf91d4de5b2328de0e83dfc",
+      "locales": []
+    },
+    {
       "id": "journal.window.speakers.window.explanation.couldn.t.load.known.voices",
       "source": "d6f387b3cba44e1e473b6e374e725463c33d713968c3495cee3e48ff6d7159ad",
       "contract": "8a5ccf516e1ddd1e6845a51578bf3090e7732eef71f84117434e952b20202586",

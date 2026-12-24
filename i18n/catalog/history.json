@@ -225872,6 +225872,18 @@
       }
     },
     {
+      "id": "journal.window.speakers.who.voice.changed",
+      "resource": "m6a6f75726e616c2e77696e646f772e737065616b6572732e77686f2e766f6963652e6368616e676564",
+      "namespace": "journal.window.speakers.who.voice",
+      "owner": "journal",
+      "tombstone": false,
+      "replacement": null,
+      "format_intent": "text",
+      "arguments": [],
+      "protected_slots": [],
+      "selector": null
+    },
+    {
       "id": "journal.window.speakers.window.explanation.couldn.t.analyze.voice.patterns.value1",
       "resource": "m6a6f75726e616c2e77696e646f772e737065616b6572732e77696e646f772e6578706c616e6174696f6e2e636f756c646e2e742e616e616c797a652e766f6963652e7061747465726e732e76616c756531",
       "namespace": "journal.window.speakers.window.explanation.couldn.t.analyze.voice.patterns",

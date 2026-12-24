@@ -1965,6 +1965,7 @@ module.exports = async function photosSourceDomCases(manifestDir) {
     assert.strictEqual(status(h), 'paused');
     await reply({ ...j.snap, state: 'on', substate: 'bringing_in', choice: { range: '1y', range_start_at: null, can_widen: true } });
     assert.strictEqual(status(h), 'paused');
+    assert.ok(CHANGES.widen.kept(h), 'it isn’t so, and the choice is still open');
     j.fate = 'gone';
     await CHANGES.resume.press(h);
     assert.ok(says(h, UNSURE));
@@ -1990,11 +1991,39 @@ module.exports = async function photosSourceDomCases(manifestDir) {
     assert.ok(first.h.root.querySelector('[data-action="widen-confirm"]'), 'it stays open');
     first.h.dispose();
 
+    // And back to what was chosen, as the reply's own read says.
+    const back = await inDoubt('choose');
+    const chosen = { ...back.j.snap, ...STEADY, choice: { range: '6m', range_start_at: null, can_widen: true } };
+    back.j.snap = { ...chosen, choice: { ...chosen.choice, range: '1y' } };
+    await back.h.shell.show(false);
+    await back.h.shell.show(true);
+    await press(back.h, '[data-action="open-widen"]');
+    back.j.snap = chosen;
+    await back.reply(chosen);
+    assert.ok(!says(back.h, UNSURE));
+    assert.ok(back.h.root.querySelector('[data-action="widen-confirm"]'), 'it stays open');
+    back.h.dispose();
+
     const moved = await inDoubt('trash');
     moved.j.photos = moved.j.photos.filter((one) => one.segment === 'b');
     await moved.reply({ moved: 2, failed: 0, trash_ids: [] });
     assert.ok(CHANGES.trash.made(moved.h) && !says(moved.h, UNSURE));
     moved.h.dispose();
+
+    // The line is about the newest move, and so are the words.
+    const next = await inDoubt('trash');
+    ['20261120/photos/a', '20261118/photos/c', '20261119/photos/b'].forEach((key) => pick(next.h, key));
+    await press(next.h, '[data-action="picker-trash"]');
+    await press(next.h, '[data-modal-confirm]');
+    next.j.fate = 'gone';
+    await CHANGES.pause.press(next.h);
+    assert.ok(says(next.h, UNSURE));
+    next.j.photos = [];
+    await next.reply({ moved: 2, failed: 0, trash_ids: [] });
+    const line = (quantity) => next.h.i18n.render('journal.window.sources.photos.trash.receipt', [['quantity', quantity], ['count', String(quantity)]]);
+    assert.ok(next.h.root.textContent.includes(line(1)) && !next.h.root.textContent.includes(line(2)));
+    assert.ok(says(next.h, UNSURE), 'the newer one is still in doubt');
+    next.h.dispose();
   });
 
   return cases;

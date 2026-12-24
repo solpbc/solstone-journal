@@ -38,11 +38,22 @@ const CANDIDATE = {
   samples: [{ artifact_eligible: true, audio_url: '/owner/0.flac', text: 'a sample', day: DAY, stream: 'mic', stream_layout: 'named', segment_key: '080000_300', source: 'audio', sentence_id: 3, audio_sha256: 'aa', offset_s: 0 }],
 };
 
+// A voice in the journal's list. `who` is whose lines it holds: a look gives the
+// numbers anew, and a line stays with its voice.
+const cluster = (id, who = id) => ({
+  cluster_id: id, size: 3, segment_count: 3,
+  samples: ['080000_300', '090000_300', '100000_300'].map((segment_key, i) => ({
+    day: DAY, stream_layout: 'named', stream: who, segment_key, source: 'audio', sentence_id: i + 1, text: `voice ${who}`, audio_url: `/line/${who}/${i}.flac`,
+  })),
+});
+const whose = (one) => one.samples[0].stream;
+// What a look itself answers: the lines nearest the voice, also of one recording.
+const lookAnswer = (clusters) => clusters.map((one) => ({ ...one, samples: one.samples.map(({ text, audio_url, ...line }, i) => (i ? { ...line, segment_key: '080000_300', sentence_id: 20 + i } : line)) }));
+
 // The journal: `next` decides the reply to the next changes. `commit: false`
 // makes no change, and `late` keeps the change for the case to make.
 function voiceJournal(env) {
   const base = contractJournal(env.copy);
-  const cluster = (id) => ({ cluster_id: id, size: 3, segment_count: 2, samples: [{ text: `voice ${id}`, audio_url: `${API}/discovery/sample/${id}/0.flac` }] });
   const j = {
     clusters: [cluster('c1'), cluster('c2')],
     operations: [],
@@ -58,11 +69,14 @@ function voiceJournal(env) {
     if (body.resolve_only) return { status: 'no_match', candidates: [] };
     const replay = j.operations.find((op) => op.request_id === body.request_id);
     if (replay) return replay.result;
+    const voice = j.clusters.find((c) => c.cluster_id === body.cluster_id);
+    if (!voice) return refusal(500, 'speaker_command_failed')();
+    if (j.operations.some((op) => op.status === 'committed' && whose(op.cluster) === whose(voice))) return refusal(409, 'speaker_identify_conflict')();
     const operation_id = `op${j.operations.length + 1}`;
-    const result = { status: 'identified', operation_id, entity_id: body.entity_id || 'new', entity_name: body.name || 'Grace Ito' };
+    const result = { status: 'identified', operation_id, entity_id: body.entity_id || 'new', entity_name: body.name || (/^near-/.test(body.entity_id) ? `Near ${body.entity_id.slice(5)}` : 'Grace Ito') };
     j.commits.push(`name ${body.cluster_id}`);
-    j.operations.push({ operation_id, request_id: body.request_id, status: 'committed', result, undo_report: null, cluster: j.clusters.find((c) => c.cluster_id === body.cluster_id) });
-    j.clusters = j.clusters.filter((c) => c.cluster_id !== body.cluster_id);
+    j.operations.push({ operation_id, request_id: body.request_id, status: 'committed', result, undo_report: null, cluster: voice });
+    if (!j.listsNamed) j.clusters = j.clusters.filter((c) => c !== voice);
     return result;
   };
   j.post[`${API}/discovery/identify/undo`] = (body) => {
@@ -146,7 +160,7 @@ function voiceJournal(env) {
   j.post[`${API}/discovery/scan`] = () => {
     j.commits.push('scan');
     j.clusters = [...(j.found || []), ...j.clusters];
-    return { status: 'ok', clusters: j.clusters };
+    return { status: 'ok', clusters: lookAnswer(j.clusters) };
   };
 
   j.get[`${API}/discovery/cache`] = () => ({ status: 'ok', clusters: j.clusters });
@@ -164,7 +178,12 @@ function voiceJournal(env) {
       const read = /\/api\/review\/([^/]+)\/[^/]+\/([^/]+)\//.exec(path);
       if (read) return j.review(read[1], read[2]);
       if (/\/api\/speakers\/\d{8}\//.test(path)) return j.speakers();
-      if (presence) return { facts: { conversation_count: 2, statement_count: 5 }, candidates: { co_presence: [{ entity_id: `near-${presence[1]}`, name: `Near ${presence[1]}`, screen_conversations: 1 }] } };
+      if (presence) {
+        const voice = j.clusters.find((c) => c.cluster_id === presence[1]);
+        if (!voice) return refusal(404, 'speaker_cluster_not_found')();
+        const who = whose(voice);
+        return { evidence_complete: true, facts: { conversation_count: 2, statement_count: 5, samples: voice.samples }, candidates: { co_presence: [{ entity_id: `near-${who}`, name: `Near ${who}`, screen_conversations: 1 }] } };
+      }
       return base(url, opts);
     }
     const body = opts.body ? JSON.parse(opts.body) : {};
@@ -440,7 +459,7 @@ module.exports = async function speakersWritesCases(manifestDir) {
     assert.ok(card(p, 'c1'), 'the voice stays in the list');
   });
 
-  await test('naming that takes minutes keeps its question open, and a name typed meanwhile stays', async () => {
+  await test('naming that takes minutes keeps its question open, and a name typed while a change is out stays', async () => {
     const p = await open('/app/speakers/');
     await openVoice(p, 'c1');
     await pickPerson(p);
@@ -449,12 +468,19 @@ module.exports = async function speakersWritesCases(manifestDir) {
     await settle();
     await pass(p, 120000);
     assert.ok(!sheet(p).textContent.includes(unconfirmed(p)), 'two minutes is not a failure');
+    p.writes()[0].fail(noAnswer());
+    await settle();
+    assert.ok(sheet(p).textContent.includes(unconfirmed(p)));
+    p.holds.length = 0;
     p.q('.spk-who-preview-return').click();
+    p.holds.push((call) => call.method === 'POST');
+    p.q('.spk-who-exit-not-person').click();
+    await settle();
     const input = p.q('.spk-who-search-input');
     input.value = 'Anna';
     p.doc.dispatch(input, { type: 'input' });
     input.focus();
-    p.writes()[0].fail(noAnswer());
+    p.writes()[1].fail(noAnswer());
     await settle();
     assert.ok(sheet(p).textContent.includes(unconfirmed(p)));
     assert.ok(p.q('.spk-who-search-input') === input, 'the field is not drawn again');
@@ -493,8 +519,7 @@ module.exports = async function speakersWritesCases(manifestDir) {
         const p = await open(address);
         if (address === '/app/speakers/') await openVoice(p, 'c1');
         else { p.byId('spkDiscoveryBanner').querySelector('.spk-who-trigger').click(); await settle(); }
-        p.j.clusters = p.j.clusters.filter((c) => c.cluster_id !== 'c1');
-        p.j.next = { commit: false, reply };
+        p.j.next = { commit: false, reply: () => { p.j.clusters = p.j.clusters.filter((c) => c.cluster_id !== 'c1'); return reply(); } };
         p.q('.spk-who-exit-not-now').click();
         await settle();
         assert.ok(!p.q('.spk-who-dismissed'));
@@ -832,7 +857,8 @@ module.exports = async function speakersWritesCases(manifestDir) {
       p.byId('spkOwnerTeachMine').click();
       await settle();
       const text = p.q('.spk-owner-teach-text').textContent;
-      p.byId('spkOwnerTeachPause').click();
+      // The button itself is off by now; this stands for any other way out.
+      p.doc.dispatch(p.byId('spkOwnerTeachPause'), { type: 'click' });
       p.byId('spkOwnerHelp').click();
       await settle();
       const shown = teachCard(p).textContent;
@@ -1132,9 +1158,10 @@ module.exports = async function speakersWritesCases(manifestDir) {
     }
   });
 
-  async function openSamples() {
+  async function openSamples(samples = ['s1', 's2'], prepare = () => {}) {
     const j = voiceJournal(env);
-    j.samples = ['s1', 's2'];
+    j.samples = samples;
+    prepare(j);
     const p = await open('/app/speakers/', j);
     p.q('[data-spk-listen]').click();
     await settle();
@@ -1146,6 +1173,106 @@ module.exports = async function speakersWritesCases(manifestDir) {
     p.q('[data-spk-confirm-remove]').click();
     await settle();
   }
+
+  // The question about one sample is confirmed, and the owner does something else.
+  const MOVES_ON = {
+    'the next sample': (p) => p.q('[data-spk-step][data-dir="1"]').click(),
+    'the next sample asked about': (p) => { p.q('[data-spk-step][data-dir="1"]').click(); p.q('[data-spk-ask-remove]').click(); },
+    'the voice closed': (p) => p.q('[data-spk-listen]').click(),
+    'the voice closed and opened again': (p) => { p.q('[data-spk-listen]').click(); p.q('[data-spk-listen]').click(); },
+    'the voice filtered away': (p) => { p.byId('spkKnownFilter').value = 'zz'; p.doc.dispatch(p.byId('spkKnownFilter'), { type: 'input' }); },
+  };
+  for (const [how, move] of Object.entries(MOVES_ON)) {
+    await test(`removing a voice sample, not answered, and ${how} by then: a notice names the voice`, async () => {
+      const p = await openSamples();
+      p.holds.push((call) => call.method === 'POST');
+      await removeSample(p);
+      move(p);
+      p.holds.length = 0;
+      p.writes().at(-1).answer({ error: 'x' }, 500);
+      await settle();
+      assert.deepStrictEqual(p.notices.map((notice) => [notice.title, notice.message]), [[unconfirmed(p), 'Ada']]);
+      assert.ok(!p.byId('spkKnownVoices').textContent.includes(unconfirmed(p)));
+    });
+  }
+
+  await test('removing a voice sample the journal still has after it answered, and the owner at the next one by then: a notice says so', async () => {
+    const p = await openSamples();
+    p.holds.push((call) => call.method === 'POST');
+    await removeSample(p);
+    MOVES_ON['the next sample'](p);
+    p.holds.length = 0;
+    p.writes().at(-1).answer({ removed: 0 });
+    await settle();
+    assert.deepStrictEqual(p.notices.map((notice) => [notice.title, notice.message]), [[say(p, 'journal.window.entities.copy.voice.changed'), 'Ada']]);
+  });
+
+  await test('removing a voice sample, not answered: told under its question, and in no notice', async () => {
+    const p = await openSamples();
+    p.j.next = { commit: false, reply: noAnswer };
+    await removeSample(p);
+    assert.ok(p.byId('spkKnownVoices').textContent.includes(unconfirmed(p)));
+    assert.strictEqual(p.notices.length, 0);
+  });
+
+  await test('removing a voice sample, and the owner at the next one by then: that one stays, with its question and the right count', async () => {
+    const p = await openSamples(['s1', 's2', 's3']);
+    p.holds.push((call) => call.method === 'POST');
+    await removeSample(p);
+    p.q('[data-spk-step][data-dir="1"]').click();
+    p.q('[data-spk-play]').click();
+    p.q('[data-spk-ask-remove]').click();
+    p.holds.length = 0;
+    const call = p.writes().at(-1);
+    call.answer(p.j.answers(call.url, { method: 'POST', body: JSON.stringify(call.body) }));
+    await settle();
+    const text = () => p.byId('spkKnownVoices').textContent;
+    const at = (current, total) => say(p, 'journal.window.speakers.known.sample.counter', [['current', String(current)], ['total', String(total)]]);
+    assert.ok(text().includes('said s2') && text().includes(at(1, 2)), text());
+    assert.strictEqual(p.q('[data-spk-confirm-remove]')?.disabled, false);
+    assert.strictEqual(p.sounds.at(-1).paused, false);
+    p.q('[data-spk-confirm-remove]').click();
+    await settle();
+    assert.deepStrictEqual(p.j.samples, ['s3']);
+    assert.ok(text().includes('said s3') && text().includes(at(1, 1)), text());
+  });
+
+  await test('removing the last sample of a voice, and another voice open by then: that one stays open', async () => {
+    const p = await openSamples(['s1'], (j) => {
+      const known = j.get[`${API}/speakers/known`];
+      j.get[`${API}/speakers/known`] = () => ({ speakers: [...known().speakers, { entity_id: 'bo', name: 'Bo', embedding_count: 1, segment_count: 1 }] });
+      j.get['/app/entities/api/journal/entity/bo/voice-samples'] = () => ({ items: [{ key: 'b1', text: 'said b1', audio_url: '/b/1', offset_s: 0, end_s: 2 }], total: 1, cursor: null });
+    });
+    p.holds.push((call) => call.method === 'POST');
+    await removeSample(p);
+    p.q('[data-spk-listen="bo"]').click();
+    await settle();
+    p.holds.length = 0;
+    const call = p.writes().at(-1);
+    call.answer(p.j.answers(call.url, { method: 'POST', body: JSON.stringify(call.body) }));
+    await settle();
+    assert.deepStrictEqual(p.j.samples, []);
+    assert.strictEqual(p.q('[data-spk-listen="bo"]').getAttribute('aria-expanded'), 'true');
+    assert.ok(p.byId('spkKnownVoices').textContent.includes('said b1'));
+  });
+
+  await test('what the view needs before it is opened: the state too, but for a step from one day to another', async () => {
+    const DAYS = [`/app/speakers/${DAY}`, '/app/speakers/20261111'];
+    for (const [from, to, state] of [['/app/speakers/', DAYS[0], true], [DAYS[0], '/app/speakers/', true], [DAYS[0], DAYS[1], false], [DAYS[0], `${DAYS[1]}?speaker=ada`, true]]) {
+      const j = voiceJournal(env);
+      const p = makePage(env, from, { answers: j.answers });
+      const { register } = p.window.SolViews;
+      let view;
+      p.window.SolViews.register = (name, definition) => { view = definition; return register(name, definition); };
+      p.place();
+      p.loadScripts();
+      await p.mount();
+      await settle();
+      const named = [];
+      await view.needs(p.window.SolViews.routeOf(new URL(to, ORIGIN)), async (url) => { named.push(url); return j.answers(url); });
+      assert.strictEqual(named.some((url) => url.startsWith(`${API}/state`)), state, `${from} to ${to}`);
+    }
+  });
 
   await test('removing a voice sample, answered or lost: it is gone, with one request', async () => {
     for (const [how, reply] of Object.entries({ answered: null, ...LOST })) {
@@ -1615,7 +1742,7 @@ module.exports = async function speakersWritesCases(manifestDir) {
     const people = `${API}/discovery/cluster/c1/presence`;
     const facts = p.j.answers(people);
     readOnce(await locked(p, () => {
-      p.j.get[people] = () => ({ ...facts, facts: { conversation_count: 7 } });
+      p.j.get[people] = () => ({ ...facts, facts: { ...facts.facts, conversation_count: 7 } });
     }), [...LISTS.overview, people]);
     assert.ok(p.q('.spk-who-search-input') === input && p.doc.activeElement === input);
     assert.strictEqual(input.value, 'Gra');
@@ -1630,7 +1757,7 @@ module.exports = async function speakersWritesCases(manifestDir) {
     const q = await open('/app/speakers/');
     await openVoice(q, 'c1');
     q.q('.spk-who-exit-not-now').focus();
-    await locked(q, () => { q.j.get[people] = () => ({ facts: { conversation_count: 7 }, candidates: { co_presence: [{ entity_id: 'cy', name: 'Cy' }] } }); });
+    await locked(q, () => { q.j.get[people] = () => ({ facts: { ...facts.facts, conversation_count: 7 }, candidates: { co_presence: [{ entity_id: 'cy', name: 'Cy' }] } }); });
     assert.strictEqual(q.q('.spk-who-person-action').textContent, 'Cy');
     assert.ok(q.doc.activeElement === q.q('.spk-who-exit-not-now'), 'the focus stays on its button');
     fail(q, people);
@@ -1640,6 +1767,401 @@ module.exports = async function speakersWritesCases(manifestDir) {
     await closeSheet(q);
     assert.strictEqual(q.q('.spk-who-backdrop').hidden, true);
   });
+
+  // ---- the voice on screen, and its number
+
+  const changed = (p) => say(p, 'journal.window.speakers.who.voice.changed');
+  // The journal has looked again: 'c1' is another voice's number, and the voice
+  // that had it is 'c2'.
+  const renumber = (j) => { j.clusters = [cluster('c1', 'yara'), cluster('c2', 'c1')]; };
+  const named = (p) => p.j.operations.filter((op) => op.status === 'committed').map((op) => `${whose(op.cluster)} is ${op.result.entity_id}`);
+  const typeName = async (p, text) => {
+    const input = p.q('.spk-who-search-input');
+    input.value = text;
+    p.doc.dispatch(input, { type: 'input' });
+    await pass(p, 150);
+  };
+  const pickFound = async (p) => {
+    await typeName(p, 'Gra');
+    p.q('.spk-who-search-results .spk-who-person-action').click();
+    await settle();
+  };
+  const answer = async (p, call) => {
+    call.answer(p.j.answers(call.url, { method: 'POST', body: JSON.stringify(call.body) }));
+    await settle();
+  };
+  const look = async (p) => {
+    p.byId('spkDiscoveryScan').click();
+    await settle();
+  };
+  const LOOKS = {
+    'a look the page doesn\'t hear of': async (p) => { renumber(p.j); },
+    'a look asked for on the page': async (p) => {
+      const found = p.j.post[`${API}/discovery/scan`];
+      p.j.post[`${API}/discovery/scan`] = () => { renumber(p.j); return found(); };
+      await look(p);
+      assert.ok(sheet(p).textContent.includes(changed(p)), 'said as soon as the page knows');
+    },
+    'a look behind a lock': async (p) => {
+      await locked(p, () => renumber(p.j));
+      assert.ok(sheet(p).textContent.includes(changed(p)), 'said as soon as the page knows');
+    },
+  };
+  for (const [how, meanwhile] of Object.entries(LOOKS)) {
+    for (const [what, ready, press] of [
+      ['a name', pickPerson, '.spk-who-confirm'],
+      ['"not a person", with a name typed', (p) => typeName(p, 'Gra'), '.spk-who-exit-not-person'],
+      ['"not now"', () => {}, '.spk-who-exit-not-now'],
+    ]) {
+      await test(`${what} for a voice whose number is another's since ${how}: nothing is sent, and the sheet says so`, async () => {
+        const p = await open('/app/speakers/');
+        await openVoice(p, 'c1');
+        await ready(p);
+        await meanwhile(p);
+        p.j.sent.length = 0;
+        p.q(press).click();
+        await settle();
+        assert.deepStrictEqual([p.j.sent, named(p)], [[], []]);
+        assert.ok(sheet(p).textContent.includes(changed(p)), sheet(p).textContent);
+        assert.ok(!sheet(p).textContent.includes(notSent(p)));
+        assert.strictEqual(p.q(press).disabled, false);
+        if (what.includes('typed')) assert.strictEqual(p.q('.spk-who-search-input').value, 'Gra');
+        // The list behind it is the new one, and its voice can be named there.
+        await closeSheet(p);
+        await openVoice(p, 'c2');
+        await pickPerson(p);
+        p.q('.spk-who-confirm').click();
+        await settle();
+        assert.deepStrictEqual(named(p), ['c1 is near-c1']);
+      });
+    }
+  }
+
+  await test('a look that leaves the open voice its number: nothing is said, and the name goes', async () => {
+    const p = await open('/app/speakers/');
+    await openVoice(p, 'c1');
+    await pickPerson(p);
+    p.j.found = [cluster('c9')];
+    await look(p);
+    assert.ok(card(p, 'c9') && !p.q('.spk-who-status'));
+    p.q('.spk-who-confirm').click();
+    await settle();
+    assert.deepStrictEqual(named(p), ['c1 is near-c1']);
+    assert.ok(!card(p, 'c1') && card(p, 'c2'), 'its card goes');
+  });
+
+  await test('a voice whose number is another\'s by the time its card is pressed: nothing of the other is shown, and the list is read again', async () => {
+    const p = await open(`/app/speakers/${DAY}`);
+    const banner = p.byId('spkDiscoveryBanner');
+    renumber(p.j);
+    banner.querySelector('.spk-who-trigger').click();
+    await settle();
+    assert.ok(sheet(p).textContent.includes(changed(p)), sheet(p).textContent);
+    assert.ok(!sheet(p).textContent.includes('yara') && !p.q('.spk-who-person-action'));
+    assert.ok(banner.textContent.includes('voice yara'));
+  });
+
+  await test('a voice with no lines left to tell it by isn\'t taken for one that has some, and can be named', async () => {
+    for (const anew of [true, false]) {
+      const j = voiceJournal(env);
+      j.clusters[0] = { ...cluster('c1', 'mute'), samples: [] };
+      j.get[`${API}/discovery/cluster/c1/presence`] = () => ({ evidence_complete: true, facts: { conversation_count: 1, statement_count: 5, samples: [] }, candidates: { co_presence: [{ entity_id: 'grace', name: 'Grace Ito' }] } });
+      j.post[`${API}/discovery/identify`] = () => ({ status: 'identified', operation_id: 'op1', entity_name: 'Grace Ito' });
+      const p = await open('/app/speakers/', j);
+      await openVoice(p, 'c1');
+      await pickPerson(p);
+      if (anew) renumber(p.j);
+      p.q('.spk-who-confirm').click();
+      await settle();
+      assert.strictEqual(p.j.sent.length, anew ? 0 : 1);
+      assert.strictEqual(Boolean(p.q('.spk-who-undo')), !anew);
+      assert.ok(Boolean(card(p, 'c1')) === anew && card(p, 'c2'));
+    }
+  });
+
+  await test('an undo after the numbers are new: the other voice is not shown as the one that is back', async () => {
+    const p = await open('/app/speakers/');
+    await openVoice(p, 'c1');
+    await SHEET['undoing a name'].ready(p);
+    const undo = p.j.post[`${API}/discovery/identify/undo`];
+    p.j.post[`${API}/discovery/identify/undo`] = (body) => { const report = undo(body); renumber(p.j); return report; };
+    p.q('.spk-who-undo').click();
+    await settle();
+    assert.ok(sheet(p).textContent.includes(env.copy.SPK_UNDO_DONE), sheet(p).textContent);
+    assert.ok(sheet(p).textContent.includes(changed(p)));
+    assert.ok(!p.q('.spk-who-person-action') && !p.q('.spk-who-retry'));
+  });
+
+  for (const [address, cards] of [
+    ['/app/speakers/', (p) => ['c1', 'c2'].filter((id) => card(p, id))],
+    [`/app/speakers/${DAY}`, (p) => p.byId('spkDiscoveryBanner').querySelectorAll('.spk-discovery-cluster').map((one) => one.dataset.clusterId)],
+  ]) {
+    for (const press of ['name', 'dismiss']) {
+      await test(`${address}: the reply to a ${press} that comes once the numbers are new takes that voice's card, not the one with its number`, async () => {
+        const p = await open(address);
+        p.q('.spk-who-trigger').click();
+        await settle();
+        if (press === 'name') await pickPerson(p);
+        p.holds.push((call) => call.method === 'POST');
+        p.q(press === 'name' ? '.spk-who-confirm' : '.spk-who-exit-not-now').click();
+        await settle();
+        const call = p.writes()[0];
+        const reply = p.j.answers(call.url, { method: 'POST', body: JSON.stringify(call.body) });
+        renumber(p.j);
+        p.holds.length = 0;
+        // A press on another card finds the new numbers, and the list is read again.
+        await closeSheet(p);
+        p.doc.querySelectorAll('.spk-who-trigger')[1].click();
+        await settle();
+        await closeSheet(p);
+        assert.deepStrictEqual(cards(p), ['c1', 'c2']);
+        call.answer(reply);
+        await settle();
+        assert.deepStrictEqual(cards(p), ['c1']);
+      });
+    }
+  }
+
+  await test('the list can\'t be read right before a name goes: it isn\'t sent, says so, and the next press sends it', async () => {
+    const p = await open('/app/speakers/');
+    await openVoice(p, 'c1');
+    await pickPerson(p);
+    const back = fail(p, `${API}/discovery/cache`);
+    p.q('.spk-who-confirm').click();
+    await wait(p);
+    assert.ok(sheet(p).textContent.includes(notSent(p)), sheet(p).textContent);
+    assert.deepStrictEqual(p.j.sent, []);
+    back();
+    p.q('.spk-who-confirm').click();
+    await settle();
+    assert.deepStrictEqual([p.asked.length, named(p)], [0, ['c1 is near-c1']]);
+  });
+
+  await test('a name nobody could speak for, pressed again while the list can\'t be read: it is still told once a return shows it', async () => {
+    const p = await open('/app/speakers/');
+    await openVoice(p, 'c1');
+    await pickPerson(p);
+    p.j.next = { late: true, reply: noAnswer };
+    p.q('.spk-who-confirm').click();
+    await settle();
+    p.j.next = null;
+    const back = fail(p, `${API}/discovery/cache`);
+    p.q('.spk-who-confirm').click();
+    await wait(p);
+    assert.strictEqual(p.j.sent.length, 1);
+    back();
+    p.j.late.shift()();
+    p.link(false);
+    p.link(true);
+    for (let i = 0; i < 3; i += 1) await pass(p);
+    assert.ok(p.q('.spk-who-undo'), sheet(p).textContent);
+  });
+
+  await test('a list read again tells of a new number too, when the open voice itself can\'t be read', async () => {
+    const p = await open('/app/speakers/');
+    await openVoice(p, 'c1');
+    fail(p, `${API}/discovery/cluster/c1/presence`);
+    await locked(p, () => renumber(p.j));
+    assert.ok(sheet(p).textContent.includes(changed(p)), sheet(p).textContent);
+  });
+
+  await test('a name for a voice whose number is another\'s, and the sheet closed before that is known: a notice says so, and what it was about', async () => {
+    const p = await open('/app/speakers/');
+    await openVoice(p, 'c1');
+    await pickPerson(p);
+    const title = p.q('.spk-who-title').textContent;
+    p.holds.push((call) => call.url === `${API}/discovery/cache`);
+    p.q('.spk-who-confirm').click();
+    await settle();
+    p.holds.length = 0;
+    await closeSheet(p);
+    renumber(p.j);
+    const list = p.reads(`${API}/discovery/cache`).at(-1);
+    list.answer(p.j.answers(list.url));
+    await settle();
+    assert.deepStrictEqual([p.j.sent, p.notices.map((notice) => [notice.title, notice.message])], [[], [[changed(p), title]]]);
+  });
+
+  await test('a voice that was named and is still listed, opened again and another picked: the first name\'s receipt, with undo', async () => {
+    const p = await open('/app/speakers/');
+    p.j.listsNamed = true;
+    await openVoice(p, 'c1');
+    await pickPerson(p);
+    p.q('.spk-who-confirm').click();
+    await settle();
+    assert.ok(p.q('.spk-who-undo'));
+    await closeSheet(p);
+    p.link(false);
+    p.link(true);
+    for (let i = 0; i < 3; i += 1) await pass(p);
+    await openVoice(p, 'c1');
+    await pickFound(p);
+    p.q('.spk-who-confirm').click();
+    await settle();
+    assert.deepStrictEqual(named(p), ['c1 is near-c1']);
+    assert.ok(p.q('.spk-who-undo') && sheet(p).textContent.includes('Near c1'), sheet(p).textContent);
+  });
+
+  await test('the list read before a name is answered behind a lock: nothing is sent there', async () => {
+    const p = await open('/app/speakers/');
+    await openVoice(p, 'c1');
+    await pickPerson(p);
+    p.holds.push((call) => call.url === `${API}/discovery/cache`);
+    p.q('.spk-who-confirm').click();
+    await settle();
+    const list = p.reads(`${API}/discovery/cache`).at(-1);
+    p.holds.length = 0;
+    await locked(p, () => list.answer(p.j.answers(list.url)));
+    assert.deepStrictEqual([p.j.sent, p.writes().length], [[], 0]);
+  });
+
+  // ---- one change of a voice at a time
+
+  await test('while a name is out no other can start for that voice: not by "back", nor by closing the sheet and opening it again', async () => {
+    const p = await open('/app/speakers/');
+    await openVoice(p, 'c1');
+    await pickPerson(p);
+    p.holds.push((call) => call.method === 'POST');
+    p.q('.spk-who-confirm').click();
+    await settle();
+    assert.ok(p.q('.spk-who-confirm').disabled && p.q('.spk-who-preview-return').disabled);
+    p.q('.spk-who-preview-return').click();
+    assert.ok(p.q('.spk-who-confirm'), 'back stays where it is');
+    const title = p.q('.spk-who-title').textContent;
+    await closeSheet(p);
+    await openVoice(p, 'c1');
+    assert.strictEqual(p.q('.spk-who-title').textContent, title, 'the name that is out is shown');
+    assert.ok(p.q('.spk-who-confirm').disabled && p.q('.spk-who-preview-return').disabled);
+    assert.ok(sheet(p).contains(p.doc.activeElement));
+    p.q('.spk-who-confirm').click();
+    await settle();
+    assert.strictEqual(p.writes().length, 1);
+    await answer(p, p.writes()[0]);
+    assert.ok(p.q('.spk-who-undo'), 'its receipt, with undo');
+    assert.ok(sheet(p).textContent.includes('Near c1') && !card(p, 'c1'));
+  });
+
+  await test('a name that fails with the sheet opened again: said there, and another can be picked', async () => {
+    const p = await open('/app/speakers/');
+    await openVoice(p, 'c1');
+    await pickPerson(p);
+    p.holds.push((call) => call.method === 'POST');
+    p.q('.spk-who-confirm').click();
+    await settle();
+    await closeSheet(p);
+    await openVoice(p, 'c1');
+    const first = p.writes()[0];
+    first.answer({ error: 'no: conflict', reason_code: 'invalid_request_value' }, 400);
+    await settle();
+    assert.ok(sheet(p).textContent.includes('no: conflict'), sheet(p).textContent);
+    assert.strictEqual(p.notices.length, 0);
+    p.holds.length = 0;
+    // The same press again is the same request.
+    p.q('.spk-who-confirm').click();
+    await settle();
+    assert.strictEqual(JSON.stringify(p.writes()[1].body), JSON.stringify(first.body));
+    assert.deepStrictEqual(named(p), ['c1 is near-c1']);
+
+    const q = await open('/app/speakers/');
+    await openVoice(q, 'c1');
+    await pickPerson(q);
+    q.j.next = { commit: false, reply: refusal(400, 'invalid_request_value') };
+    q.q('.spk-who-confirm').click();
+    await settle();
+    q.j.next = null;
+    q.q('.spk-who-preview-return').click();
+    await pickFound(q);
+    q.q('.spk-who-confirm').click();
+    await settle();
+    assert.deepStrictEqual(named(q), ['c1 is grace']);
+  });
+
+  await test('while "not a person" is out, neither "not now" nor a name can start for that voice, also after closing the sheet', async () => {
+    const p = await open('/app/speakers/');
+    await openVoice(p, 'c1');
+    p.holds.push((call) => call.method === 'POST');
+    p.q('.spk-who-exit-not-person').click();
+    await settle();
+    for (let i = 0; i < 2; i += 1) {
+      p.q('.spk-who-exit-not-now').click();
+      await pickPerson(p);
+      assert.ok(p.q('.spk-who-confirm').disabled);
+      p.q('.spk-who-confirm').click();
+      await settle();
+      assert.strictEqual(p.writes().length, 1);
+      if (!i) { await closeSheet(p); await openVoice(p, 'c1'); }
+    }
+    // Another voice is free.
+    await closeSheet(p);
+    await openVoice(p, 'c2');
+    assert.strictEqual(p.q('.spk-who-exit-not-now').disabled, false);
+    await closeSheet(p);
+    await openVoice(p, 'c1');
+    await answer(p, p.writes()[0]);
+    assert.ok(p.q('.spk-who-dismissed') && !card(p, 'c1'));
+  });
+
+  await test('a name made with the sheet closed, on a voice that stays listed, and another picked later: the first one\'s receipt', async () => {
+    const p = await open('/app/speakers/');
+    p.j.listsNamed = true;
+    await openVoice(p, 'c1');
+    await pickPerson(p);
+    p.holds.push((call) => call.method === 'POST');
+    p.q('.spk-who-confirm').click();
+    await settle();
+    p.holds.length = 0;
+    await closeSheet(p);
+    await answer(p, p.writes()[0]);
+    assert.ok(!card(p, 'c1'));
+    await locked(p);
+    await openVoice(p, 'c1');
+    await pickFound(p);
+    p.yes = true;
+    p.q('.spk-who-confirm').click();
+    await settle();
+    assert.deepStrictEqual(named(p), ['c1 is near-c1']);
+    assert.ok(p.q('.spk-who-undo'), sheet(p).textContent);
+  });
+
+  // The first name was made after all, seen before the second is sent or only
+  // once it is refused. The journal's list can keep a voice that has a name.
+  for (const [how, lands] of [['before the next one is pressed', false], ['while the next one is on its way', true]]) {
+    for (const listsNamed of [false, true]) {
+      await test(`a name nobody could speak for, made ${how}, and another picked (${listsNamed ? 'the voice stays listed' : 'the voice leaves the list'}): the first one's receipt with undo, and the other isn't made`, async () => {
+        const p = await open('/app/speakers/');
+        p.j.listsNamed = listsNamed;
+        p.yes = true;
+        await openVoice(p, 'c1');
+        await pickPerson(p);
+        const first = p.q('.spk-who-title').textContent;
+        p.j.next = { late: true, reply: noAnswer };
+        p.q('.spk-who-confirm').click();
+        await settle();
+        assert.ok(sheet(p).textContent.includes(unconfirmed(p)));
+        p.j.next = null;
+        p.q('.spk-who-preview-return').click();
+        await pickFound(p);
+        if (!lands) p.j.late.shift()();
+        else p.holds.push((call) => call.url === `${API}/discovery/cache`);
+        p.q('.spk-who-confirm').click();
+        await settle();
+        if (lands) {
+          p.holds.length = 0;
+          const list = p.reads(`${API}/discovery/cache`).at(-1);
+          p.j.late.shift()();
+          list.answer(p.j.answers(list.url));
+          await settle();
+        }
+        assert.deepStrictEqual(named(p), ['c1 is near-c1']);
+        assert.ok(p.q('.spk-who-undo'), sheet(p).textContent);
+        assert.ok(!sheet(p).textContent.includes(unconfirmed(p)) && first);
+        assert.ok(!card(p, 'c1') && card(p, 'c2'));
+        p.q('.spk-who-undo').click();
+        await settle();
+        assert.deepStrictEqual(p.j.commits, ['name c1', 'undo op1']);
+      });
+    }
+  }
 
   await test('a lock over the overview: an open question about a sample or the voice stays, with the sound and the focus', async () => {
     const p = await openSamples();

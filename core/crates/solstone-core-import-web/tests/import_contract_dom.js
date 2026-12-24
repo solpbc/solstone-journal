@@ -4211,6 +4211,29 @@ module.exports = async function importContractCases(crateDir) {
     assert.ok(pending(), 'a start still waits for the one that is out');
   });
 
+  await test('a choice about originals that fails once its dialog is closed is told on the page', async () => {
+    for (const closed of [false, true]) {
+      const j = keeping((key) => key.startsWith('PUT'));
+      const p = await boot(env, '/app/import/', { answers: j.answer });
+      j.answers['POST /app/import/api/save'] = (_url, opts) => {
+        staged(j);
+        return { path: '/journal/imports/x', timestamp: SAVED, source_timestamp: SAVED, client_item_id: opts.body.get('client_item_id'), source: 'chatgpt', metadata: { source_hint: 'chatgpt' } };
+      };
+      await validateQuick(p, true);
+      j.mode = 'held';
+      const box = p.q('#quickOriginals input');
+      box.checked = true;
+      p.doc.dispatch(box, { type: 'change' });
+      await settle();
+      if (closed) p.press(p.byId('detectModal'));
+      await settle();
+      p.held().find((one) => one.method !== 'GET').answer({ error: 'the journal said no' }, 400);
+      await settle();
+      assert.ok(p.q('#quickOriginals [role="status"]').textContent && !box.checked);
+      assert.strictEqual(said(p).length, closed ? 1 : 0);
+    }
+  });
+
   await test('settings after a source nobody could confirm go out, whether that one landed or not', async () => {
     for (const landed of [false, true]) {
       const j = keeping((key) => key.endsWith('/meta'));
@@ -4247,6 +4270,27 @@ module.exports = async function importContractCases(crateDir) {
     await validateQuick(p, true);
     assert.strictEqual(j.sent.length, 1);
     assert.ok(p.calls.some((call) => call.url === '/api/shell'), 'access is looked at');
+    assert.deepStrictEqual(said(p), ['no'], "in the journal's words");
+  });
+
+  await test('an import found running already leaves an owner who has gone back where they are', async () => {
+    for (const [press, leave] of [
+      [guidedNote, async (p) => { p.window.history.back(); await settle(); }],
+      [quick, async (p) => { p.press(p.byId('detectModal')); await settle(); }],
+    ]) for (const left of [false, true]) {
+      const j = keeping((key) => key.endsWith('/meta'));
+      const p = await boot(env, '/app/import/', { answers: j.answer });
+      j.mode = 'held';
+      await press(p);
+      const call = p.held().find((one) => one.method !== 'GET');
+      j.rows.get(SAVED).status = 'running';
+      if (left) await leave(p);
+      const { hash } = p.window.location;
+      call.answer({ error: 'x', reason_code: 'the_reason' }, 400);
+      await settle();
+      assert.strictEqual(p.window.location.hash, left ? hash : `#progress/${SAVED}`);
+      assert.ok(p.q(`tr[data-import-id="${SAVED}"]`) && said(p).length === 0);
+    }
   });
 
   await test('what is chosen while a delete is out stays chosen when it is answered', async () => {
@@ -4314,6 +4358,43 @@ module.exports = async function importContractCases(crateDir) {
     p.streams.filter((stream) => !stream.stopped).forEach((stream) => stream.fn({ event: 'completed', import_id: SAVED }));
     await settle();
     assert.strictEqual(shown() - before, 1);
+  });
+
+  await test('a delete that a return found, brought back since, goes again without a question', async () => {
+    const j = keeping((key) => key.startsWith('DELETE'));
+    const p = await boot(env, '/app/import/', { answers: j.answer });
+    j.mode = 'held';
+    await confirmDelete(p, DONE);
+    p.held().find((one) => one.method !== 'GET').fail();
+    await settle();
+    assert.ok(p.q(`tr[data-import-id="${DONE}"]`), 'nobody knows yet');
+    j.land();
+    await p.away();
+    assert.ok(gone(DONE)(p));
+    j.mode = 'ok';
+    p.notices.at(-1).buttons[0].onClick();
+    await settle();
+    assert.ok(p.q(`tr[data-import-id="${DONE}"]`));
+    await confirmDelete(p, DONE);
+    assert.ok(gone(DONE)(p));
+    assert.strictEqual(p.window.SolQuestion.asked, 0);
+  });
+
+  await test("an import's own page reads nothing while it is hidden, and once when it is back", async () => {
+    const j = keeping();
+    j.rows.set(SAVED, { ...stagedText(), status: 'running' });
+    const p = await boot(env, `/app/import/${SAVED}`, { answers: j.answer });
+    const reads = () => p.calls.filter(isDetail(SAVED)).length;
+    const before = reads();
+    p.hide(true);
+    await settle();
+    j.rows.get(SAVED).status = 'success';
+    p.streams.filter((stream) => !stream.stopped).forEach((stream) => stream.fn({ event: 'completed', import_id: SAVED }));
+    await settle();
+    assert.strictEqual(reads(), before);
+    p.hide(false);
+    await settle();
+    assert.strictEqual(reads(), before + 1);
   });
 
   await test("a set's receipt counts nothing by a list that couldn't be read on the return", async () => {

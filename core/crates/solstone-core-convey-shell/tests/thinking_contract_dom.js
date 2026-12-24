@@ -1700,7 +1700,7 @@ module.exports = async function thinkingContractCases(crateDir) {
     assert.ok(p.doc.activeElement === cancel, `focus stays on cancel (${focusOn(p)})`);
   });
 
-  await test('a redraw keeps an endpoint the owner is typing, until the journal\'s saved one changes', async () => {
+  await test('a redraw keeps an endpoint the owner is typing, and a field nobody has touched shows a new saved value', async () => {
     const turning = confidentialTurningOn(env.answers('byo_endpoint'));
     const p = await boot(env, '/app/thinking/#byo-setup', { phase: 'byo_endpoint', overrides: { 'GET /app/thinking/api/providers': () => turning } });
     p.press(p.byId('byoModeEndpoint'));
@@ -1717,7 +1717,12 @@ module.exports = async function thinkingContractCases(crateDir) {
     assert.ok(p.doc.activeElement === url && url.selectionStart === 3 && url.selectionEnd === 5, 'focus and caret stay');
     turning.local_override = Object.assign({}, turning.local_override, { endpoint_url: 'http://saved.example/v1', served_model_id: 'saved-model' });
     await run(p, 3000);
-    assert.ok(url.value === 'http://saved.example/v1' && model.value === 'saved-model', `a new saved endpoint shows (${url.value} · ${model.value})`);
+    assert.ok(url.value === 'http://127.0.0.1:9' && model.value === 'half-typ', `also when another one is saved (${url.value} · ${model.value})`);
+    url.value = 'http://saved.example/v1';
+    model.value = 'saved-model';
+    turning.local_override = Object.assign({}, turning.local_override, { endpoint_url: 'http://next.example', served_model_id: 'next-model' });
+    await run(p, 3000);
+    assert.ok(url.value === 'http://next.example' && model.value === 'next-model', `a field that holds the saved one goes with it (${url.value} · ${model.value})`);
   });
 
   // ---- presses keep focus where the owner is
@@ -3909,9 +3914,9 @@ module.exports = async function thinkingContractCases(crateDir) {
       first.copy = Object.assign({}, first.copy, { byo_setup: Object.assign({}, first.copy?.byo_setup, { chatgpt: spoken }) });
       return first;
     };
-    const t = { mode: 'ok', sent: 0, commits: 0, asked: 0, yes: null };
+    const t = { mode: 'ok', sent: 0, commits: 0, asked: 0, yes: null, bodies: [] };
     const p = await boot(env, `/app/thinking/${change.address}`, { phase: change.phase, storage: change.storage, overrides });
-    p.window.SolQuestion = { ask: async () => { t.asked += 1; return t.yes; } };
+    p.window.SolQuestion = { ask: async () => { t.asked += 1; t.meanwhile?.(); return t.yes; } };
     t.settled = [];
     const { settled } = p.window.SolWrites;
     p.window.SolWrites.settled = (view, subject) => { t.settled.push(subject); settled(view, subject); };
@@ -3923,6 +3928,7 @@ module.exports = async function thinkingContractCases(crateDir) {
       if (call.method !== method || call.url.split('?')[0] !== url) return false;
       t.sent += 1;
       const body = call.body ? JSON.parse(call.body) : {};
+      t.bodies.push(call.body || '');
       Promise.resolve().then(() => {
         if (t.mode === 'ok' || t.mode.startsWith('commit')) commit(body);
         if (t.mode === 'ok') call.answer(change.reply(j));
@@ -4084,6 +4090,7 @@ module.exports = async function thinkingContractCases(crateDir) {
 
   const unconfirmed = (p) => p.window.SolWrites.unsettledText('unconfirmed');
   const unsent = (p) => p.window.SolWrites.unsettledText('not_sent');
+  const endpointSaved = (p) => p.window.JournalI18n.render('journal.window.thinking.window.state.text.endpoint.saved');
   const endedTurnOn = () => { const next = clone(confOff); next.active_lane.confidential_operation = { phase: 'repair_needed' }; return next; };
   const already = {
     'turn on confidential processing': ['a turn-on that ended elsewhere since the page was drawn', (j) => { j.providers = endedTurnOn(); }],
@@ -4471,32 +4478,287 @@ module.exports = async function thinkingContractCases(crateDir) {
     assert.ok(!shows(off, 'confidentialDisableConfirm'), 'which can be closed');
   });
 
-  // ---- a request the browser sent twice
+  // ---- one change after another of the same thing
+
+  // The first one's reply is lost. The second is asked for on the same page,
+  // and goes once a read shows the first or the owner has said so.
+  const typedKey = async (p) => { if (shows(p, 'byoDifferentKey')) await pressFrom(p, 'byoDifferentKey', 500); p.byId('byoKeyInput').value = 'sk-next'; await pressFrom(p, 'byoSaveKey', 3000); };
+  const clearedKey = async (p) => { await pressFrom(p, 'byoClearKey', 200); await pressFrom(p, 'byoClearKeyConfirmBtn', 3000); };
+  const typedEndpoint = async (p) => {
+    p.byId('localEndpointUrl').value = 'http://127.0.0.1:9';
+    p.byId('localEndpointModel').value = 'lab';
+    p.byId('localEndpointCredential').value = 'secret';
+    await pressFrom(p, 'localEndpointSave', 3000);
+  };
+  const clearedEndpoint = async (p) => { if (!shows(p, 'localEndpointClearConfirmBtn')) await pressFrom(p, 'localEndpointClear', 200); await pressFrom(p, 'localEndpointClearConfirmBtn', 3000); };
+  for (const [first, second, press] of [
+    ['save an endpoint', 'clear an endpoint', clearedEndpoint], ['clear an endpoint', 'save an endpoint', typedEndpoint],
+    ['clear a key', 'save a key', typedKey], ['replace a key', 'clear a key', clearedKey],
+  ]) {
+    for (const landed of [true, false]) {
+      await test(`${first}, unconfirmed${landed ? ' and made after all' : ''}, and then ${second}: the second goes once, and is the one that shows`, async () => {
+        const one = changes[first] || Object.assign({}, changes['clear a key'], {
+          commit: changes['save a key'].commit,
+          gets: { ...changes['save a key'].gets, ...changes['clear a key'].gets },
+          before: async (p) => { await pressFrom(p, p.q('[data-byo-provider="openai"]'), 500); await pressFrom(p, 'byoDifferentKey', 500); },
+          press: typedKey,
+        });
+        const { p, t, j } = await lossy(Object.assign({}, one, { gets: { ...changes[second].gets, ...one.gets } }));
+        t.mode = 'late';
+        await t.press();
+        assert.ok(t.sent === 1 && one.line(p).includes(unconfirmed(p)), `the first is unconfirmed (${one.line(p)})`);
+        if (landed) t.land();
+        const [method, url] = changes[second].write.split(' ');
+        let sent = 0;
+        p.holds.unshift((call) => {
+          if (call.method !== method || call.url.split('?')[0] !== url) return false;
+          sent += 1;
+          changes[second].commit(j, JSON.parse(call.body || '{}'));
+          Promise.resolve().then(() => call.answer(changes[second].reply(j)));
+          return true;
+        });
+        t.yes = true;
+        await press(p);
+        // A key that took another's place can't be told from it.
+        const proven = landed && first !== 'replace a key';
+        assert.ok(sent === 1 && t.sent === 1 && t.asked === (proven ? 0 : 1), `sent once, asked only when the first can't be seen (sent ${sent}, asked ${t.asked})`);
+        const kept = JSON.stringify(j.keys || j.providers.local_override);
+        assert.ok(!changes[second].line(p).includes(unconfirmed(p)) && !changes[second].line(p).includes(unsent(p)), `it is told as done (${changes[second].line(p)})`);
+        assert.ok(kept === JSON.stringify(j.keys || j.providers.local_override) && !p.storageMap.has('solstone.openWrites'), 'and nothing stays open');
+      });
+    }
+  }
+
+  for (const [name, change] of Object.entries(changes).filter(([, one]) => one.asks)) {
+    await test(`${name}: one that lands while the owner is asked about it isn't sent again, and shows as done`, async () => {
+      const { p, t } = await lossy(change);
+      t.mode = 'late';
+      await t.press();
+      assert.ok(change.line(p).includes(unconfirmed(p)), 'unconfirmed first');
+      Object.assign(t, { mode: 'ok', yes: true, meanwhile: () => t.land() });
+      await t.press();
+      assert.ok(t.asked === 1 && t.sent === 1 && t.commits === 1, `asked ${t.asked}, sent ${t.sent}`);
+      assert.ok((change.seen || change.done)(p) || change.done(p), `it shows (${change.line(p)})`);
+      assert.ok(!change.line(p).includes(unconfirmed(p)) && t.free(), change.line(p));
+    });
+  }
+
+  await test('a second choice that is turned down, after a first that was saved meanwhile, leaves the first one showing', async () => {
+    const { p, t, j } = await lossy(changes['let a model think']);
+    j.providers.byo_thinking_budget = 0;
+    t.mode = 'held';
+    await t.press(500);
+    const picks = p.qa('input[name="byoThinkingBudget"]');
+    const other = picks[picks.length - 1];
+    const answerFirst = t.answer;
+    p.byId('byoThinkingBudget').hidden = false;
+    other.checked = true;
+    p.doc.dispatch(other, { type: 'change' });
+    await run(p, 500);
+    assert.ok(t.sent === 1, 'the second waits for the first');
+    answerFirst();
+    await run(p, 500);
+    assert.ok(t.sent === 2, 'and then goes');
+    t.refuse();
+    await run(p, 3000);
+    const saved = j.providers.byo_thinking_budget;
+    assert.ok(saved > 0 && p.byId('byoThinkingToggle').checked, `the first is what is saved, and shows (${saved})`);
+    assert.strictEqual(picks.filter((el) => el.checked).map((el) => Number(el.value)).join(), String(saved));
+    assert.ok(changes['let a model think'].line(p).includes(settingRefused.body.error), 'beside why the second one isn\'t');
+  });
+
+  // ---- what the owner has gone on to while a change is out
+
+  const reads = (p) => ['byoKeyInput', 'byoModelInput', 'localEndpointUrl', 'localEndpointModel', 'localEndpointCredential'].map((id) => p.byId(id).value);
+  for (const [name, panel, typed] of [
+    ['save a key', 'byoPastePanel', { byoKeyInput: 'sk-next' }], ['clear a key', 'byoPastePanel', { byoKeyInput: 'sk-next' }],
+    ['use a model', 'byoModelPanel', { byoModelInput: 'gpt-next' }],
+    ['save an endpoint', 'byoEndpointPanel', { localEndpointUrl: 'http://127.0.0.1:10', localEndpointModel: 'next', localEndpointCredential: 'next secret' }],
+    ['clear an endpoint', 'byoEndpointPanel', { localEndpointUrl: 'http://127.0.0.1:10', localEndpointModel: 'next' }],
+  ]) {
+    await test(`${name}: what the owner types while it is out stays, and so does its form`, async () => {
+      const { p, t } = await lossy(changes[name]);
+      t.mode = 'held';
+      await t.press(500);
+      assert.strictEqual(t.sent, 1);
+      Object.entries(typed).forEach(([id, value]) => typeInto(p, id, value));
+      p.byId(Object.keys(typed)[0]).focus();
+      const before = JSON.stringify(reads(p));
+      t.answer();
+      await run(p, 5000);
+      assert.strictEqual(JSON.stringify(reads(p)), before);
+      assert.ok(shows(p, panel) && shows(p, Object.keys(typed)[0]), `its form stays (${shownSections(p).join()})`);
+      assert.ok(t.free() && !changes[name].line(p).includes(unconfirmed(p)), `and nothing is stuck (${changes[name].line(p)})`);
+    });
+
+    await test(`${name}: an owner who went on to another step is left there, with what was typed`, async () => {
+      const { p, t } = await lossy(changes[name]);
+      t.mode = 'held';
+      await t.press(500);
+      const next = p.q('[data-byo-provider="anthropic"]');
+      await pressFrom(p, 'byoBackLink', 300);
+      // Back from the endpoint is the page with the lanes.
+      const lanesNow = shownSections(p).includes('main');
+      assert.strictEqual(lanesNow, /endpoint/.test(name));
+      if (!lanesNow) {
+        await pressFrom(p, next, 500);
+        typeInto(p, 'byoKeyInput', 'sk-other');
+        assert.ok(p.byId('byoSaveKey').getAttribute('aria-busy') === null, 'where nothing is busy');
+      }
+      const now = () => [shownSections(p).join(), shows(p, 'byoPastePanel'), p.byId('byoKeyInput').value, lanesNow || p.byId('byoProvider').value].join();
+      const before = now();
+      t.answer();
+      await run(p, 5000);
+      assert.strictEqual(now(), before);
+      if (lanesNow) return;
+      const saves = () => p.calls.filter((call) => call.url === at('keys/check')).length;
+      const asked = saves();
+      await pressFrom(p, 'byoSaveKey', 500);
+      assert.ok(saves() === asked + 1, 'and the key typed there can be saved');
+    });
+  }
+
+  // ---- an endpoint saved after all, while the owner is typing the next one
+
+  for (const [what, provider, says] of [
+    ['in use', { provider: 'local', model: 'lab' }, (p) => endpointSaved(p)],
+    ['not in use', { provider: 'openai', model: 'gpt-lab' }, (p) => `${endpointSaved(p)}\n${unsent(p)}`],
+  ]) {
+    await test(`an endpoint that was saved after all, and is ${what}, is told above what the owner types next`, async () => {
+      const save = changes['save an endpoint'];
+      const { p, t, j } = await lossy(Object.assign({}, save, { journal: () => {
+        const own = save.journal();
+        own.providers.active = provider;
+        own.providers.active_lane = Object.assign({}, own.providers.active_lane, { lane: 'byo' });
+        return own;
+      } }));
+      t.mode = 'held';
+      t.timed();
+      await t.press(70000);
+      assert.ok(save.line(p).includes(unconfirmed(p)), 'unconfirmed first');
+      const next = { localEndpointUrl: 'http://127.0.0.1:10', localEndpointModel: 'next', localEndpointCredential: 'next secret' };
+      Object.entries(next).forEach(([id, value]) => { p.byId(id).value = value; });
+      p.byId('localEndpointUrl').focus();
+      const puts = () => p.calls.filter((call) => call.method === 'PUT').length;
+      const before = puts();
+      t.answer();
+      await run(p, 5000);
+      assert.strictEqual(save.line(p), says(p));
+      assert.strictEqual(JSON.stringify(Object.keys(next).map((id) => p.byId(id).value)), JSON.stringify(Object.values(next)));
+      assert.ok(p.doc.activeElement.id === 'localEndpointUrl' && puts() === before && j.providers.active.provider === provider.provider, 'and nothing else is changed');
+    });
+  }
+
+  // What each card says of itself.
+  const pill = (p, lane) => p.byId(`${lane}LanePill`).textContent;
+  const lanes = (p) => ['confidential', 'local', 'byo'].map((lane) => pill(p, lane)).join();
+
+  // ---- a read that was out before a change
+
+  // What was asked before the change and is answered after it says nothing
+  // about it. `was` is the journal as that read has it.
+  const localBefore = Object.assign({}, changes['use a model'], {
+    journal: () => {
+      const j = changes['use a model'].journal();
+      Object.assign(j.providers, { active: { provider: 'local', model: 'bundled' }, active_lane: Object.assign({}, j.providers.active_lane, { lane: 'local' }) });
+      return j;
+    },
+  });
+  for (const [name, address, key, change = changes[name]] of [
+    ['turn on local', 'providers', 'providers'], ['turn off confidential processing', 'providers', 'providers'], ['use a model', 'providers', 'providers'],
+    ['use a model instead of local', 'providers', 'providers', localBefore], ['save an endpoint', 'providers', 'providers'],
+    ['save a key', 'keys', 'keys'], ['clear a key', 'keys', 'keys'], ['save the schedule', 'schedule', 'schedule'], ['sign out', 'chatgpt/status', 'status'],
+  ]) {
+    await test(`${name}: a read from before it that is answered after it is never drawn`, async () => {
+      const { p, t, j } = await lossy(change);
+      const was = clone(j[key]);
+      const isRead = (call) => call.method === 'GET' && call.url.split('?')[0] === at(address);
+      p.holds.unshift(isRead);
+      p.hide(true);
+      await run(p, 1000);
+      p.hide(false);
+      await run(p, 300, 50);
+      p.holds.splice(p.holds.indexOf(isRead), 1);
+      const out = p.calls.filter((call) => isRead(call) && !call.settled);
+      assert.ok(out.length > 0, 'one is out');
+      await t.press();
+      assert.ok(t.sent === 1 && change.done(p), `it is done (${change.line(p)})`);
+      const drawn = [shownSections(p).join(), lanes(p), ...p.qa('input').map((el) => el.value)].join();
+      out.forEach((call) => call.answer(was));
+      await run(p, 1500);
+      assert.ok(change.done(p), `and still is (${change.line(p)})`);
+      assert.strictEqual([shownSections(p).join(), lanes(p), ...p.qa('input').map((el) => el.value)].join(), drawn);
+      await run(p, 60000, 1000);
+      assert.ok(change.done(p) && t.sent === 1, 'also a minute later');
+    });
+  }
+
+  // ---- what a change is told from the next by
+
+  const everything = (p, secret) => {
+    const { settle: real } = p.window.SolWrites;
+    const kept = [];
+    p.window.SolWrites.settle = (view, act) => { kept.push(JSON.stringify({ ...act, view: null })); return real(view, act); };
+    return () => kept.filter((one) => one.includes(secret));
+  };
+  for (const [name, secret, change = changes[name]] of [
+    ['save a key', 'sk-'], ['save an endpoint', 'secret'], ['finish signing in', 'code='],
+  ]) {
+    await test(`${name}: the secret in it isn't kept to tell it from the next, and the same press is still the same`, async () => {
+      const { p, t } = await lossy(change);
+      const kept = everything(p, secret);
+      const { settle: watched } = p.window.SolWrites;
+      const intents = [];
+      p.window.SolWrites.settle = (view, act) => { intents.push(act.intent); return watched(view, act); };
+      t.mode = 'never';
+      await t.press();
+      await t.press();
+      assert.ok(t.bodies.every((body) => body.includes(secret)), 'it goes to the journal');
+      assert.deepStrictEqual(kept(), []);
+      assert.ok(intents.length > 1 && intents[0] === intents[1], 'the same again is the same');
+      assert.ok(![...p.storageMap.values()].some((value) => String(value).includes(secret)), 'nor is it stored');
+    });
+  }
+
+  // ---- a busy journal, which says so before it changes anything
+
+  await test('turn on confidential processing: a journal that says it is set up already and shows it, shows it as done', async () => {
+    const change = changes['turn on confidential processing'];
+    const { p, t } = await lossy(change);
+    t.mode = 'twice';
+    t.code = 'invalid_operation_for_state';
+    await t.press();
+    assert.ok(change.done(p) && t.sent === 1 && t.free(), `it shows as done, sent once, and free (${change.line(p)})`);
+  });
 
   const busyWith = { 'start local setup': 'install_busy', 'turn on confidential processing': 'service_busy', 'sign out': 'busy', 'start over with ChatGPT': 'busy' };
-  const twice = Object.entries(changes).filter(([one, { refusal }]) => refusal && !replyOnly.includes(one) && shownAt(null, one)).map(([one]) => [one, busyWith[one] || 'config_busy']);
-  for (const [name, code] of [...twice, ['start over with ChatGPT', 'busy'], ['turn on confidential processing', 'invalid_operation_for_state']]) {
-    await test(`${name}: a journal that says ${code} and has made it all the same shows it as done`, async () => {
-      const change = changes[name];
-      const { p, t } = await lossy(change);
-      t.mode = 'twice';
-      t.code = code;
-      await t.press();
-      assert.ok(change.done(p), `it shows as done (${change.line(p)})`);
-      assert.ok(t.sent === 1 && t.free(), 'sent once, and free');
-    });
-    if (!/busy$/.test(code)) continue;
-    await test(`${name}: a journal that says ${code} and hasn't made it may still do, and that is what is told`, async () => {
+  const canBeBusy = Object.entries(changes).filter(([one, { refusal }]) => refusal && shownAt(null, one)).map(([one]) => one);
+  for (const [name, code] of [...canBeBusy, 'start over with ChatGPT', 'turn on confidential processing'].filter((one, i, all) => all.indexOf(one) === i)
+    .map((one) => [one, busyWith[one] || 'config_busy']).concat([['turn on confidential processing', 'config_busy']])) {
+    await test(`${name}: a journal that says ${code} hasn't begun, and that is all that is told`, async () => {
       const change = changes[name];
       const { p, t } = await lossy(change);
       t.mode = 'busy';
       t.code = code;
       await t.press();
-      // Setup has words of its own for it.
-      const says = code === 'install_busy' ? p.window.JournalI18n.render('journal.window.thinking.window.explanation.local.setup.is.already.running.check') : unconfirmed(p);
-      assert.ok(change.line(p).includes(says) && t.sent === 1 && t.free(), `nobody knows (${change.line(p)})`);
+      const says = code === 'install_busy' ? p.window.JournalI18n.render('journal.window.thinking.window.explanation.local.setup.is.already.running.check') : '';
+      assert.ok(change.line(p) !== '' && change.line(p).includes(says) && !change.line(p).includes(unconfirmed(p)), `only the reason (${change.line(p)})`);
+      assert.ok(t.sent === 1 && t.free(), 'sent once, and free');
+      t.mode = 'ok';
+      await t.press();
+      assert.ok(t.sent === 2 && t.asked === 0 && change.done(p), `the next press goes, and asks nothing (sent ${t.sent}, asked ${t.asked}, ${change.line(p)})`);
     });
   }
+
+  // A turn-on that still runs is stopped before the journal finds itself busy.
+  await test('turn off confidential processing: a busy journal may have stopped a turn-on, so it isn\'t told that nothing was done', async () => {
+    const change = changes['turn off confidential processing'];
+    const { p, t } = await lossy(change);
+    t.mode = 'busy';
+    t.code = 'config_busy';
+    await t.press();
+    assert.ok(change.line(p).includes(unconfirmed(p)) && t.sent === 1 && t.free(), change.line(p));
+  });
 
   // Every read from here on gets no answer, until `back`.
   function deaf(p, test = (call) => call.method === 'GET') {
@@ -4511,8 +4773,6 @@ module.exports = async function thinkingContractCases(crateDir) {
 
   // What says a change is saved without the reads after it.
   // What the page says thinks now: the cards, the line above them and the receipt.
-  const pill = (p, lane) => p.byId(`${lane}LanePill`).textContent;
-  const lanes = (p) => ['confidential', 'local', 'byo'].map((lane) => pill(p, lane)).join();
   const says = (p, key, args = []) => p.window.JournalI18n.render(`journal.window.thinking.${key}`, args);
   const offReceipt = (p) => (shows(p, 'confidentialOffReceipt') ? p.byId('confidentialOffReceiptText').textContent : '');
   const nobodyKnows = (p, word = 'copy.checking') => {
@@ -4595,6 +4855,19 @@ module.exports = async function thinkingContractCases(crateDir) {
       back(p);
       await run(p, 5000, 500);
       assert.ok(p.reads(at('providers')).length > asked && pill(p, 'byo') === says(p, 'status.active'), `then it is (${lanes(p)})`);
+    });
+  }
+
+  for (const [before, now, receipt, lane] of [
+    ['local', 'openai', (p) => says(p, 'confidential.off.receipt.key', [['provider', 'OpenAI']]), 'byo'],
+    ['openai', 'local', (p) => says(p, 'confidential.off.receipt.local')],
+  ]) {
+    await test(`a turn-off says what thinks now (${now}), not what was to (${before})`, async () => {
+      const off = turnOff(before, now);
+      const { p, t } = await lossy(Object.assign({}, off, { commit: (j) => { off.commit(j); if (now === 'local') j.providers.local_override = {}; } }));
+      await t.press();
+      assert.strictEqual(offReceipt(p), receipt(p));
+      if (lane) assert.strictEqual(pill(p, lane), says(p, 'status.active'));
     });
   }
 

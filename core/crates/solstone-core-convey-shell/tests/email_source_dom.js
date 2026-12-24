@@ -5348,8 +5348,10 @@ module.exports = async function emailSourceDomCases(manifestDir) {
       await h.shell.tick();
       assert.ok(isWaiting(h));
       j.fate = null;
-      await paste(h);
+      await act(h, 'oauth-paste-submit');
       assert.deepStrictEqual([j.sent, h.shell.questions.length], [['start', 'finish'], 1]);
+      await paste(h);
+      assert.deepStrictEqual([j.sent, h.shell.questions.length], [['start', 'finish'], 2]);
       h.shell.say(true);
       await paste(h);
       assert.deepStrictEqual(j.sent, ['start', 'finish', 'finish']);
@@ -5914,6 +5916,30 @@ module.exports = async function emailSourceDomCases(manifestDir) {
     assert.strictEqual(pill(off.h), 'on');
     off.h.handle.dispose();
 
+    const lost = await waiting();
+    let drop = null;
+    lost.j.fate = new Promise((resolve) => { drop = resolve; });
+    await paste(lost.h);
+    lost.j.fate = null;
+    await act(lost.h, 'oauth-cancel');
+    lost.j.snap = { ...STEADY, auth_mode: 'gmail_api', gmail_sign_in_offered: true };
+    drop(LOST);
+    await settle();
+    assert.strictEqual(pill(lost.h), 'on');
+    lost.h.handle.dispose();
+
+    // Seen to be made before its reply, there is nothing more to look up.
+    const seen = await waiting();
+    seen.j.fate = 'held';
+    await paste(seen.h);
+    await seen.h.shell.tick();
+    assert.strictEqual(pill(seen.h), 'on');
+    const before = reads(seen.h);
+    seen.j.answer();
+    await settle();
+    assert.strictEqual(reads(seen.h), before);
+    seen.h.handle.dispose();
+
     const { h, j } = await waiting(MICROSOFT);
     let answer = null;
     j.fate = new Promise((resolve) => { answer = resolve; });
@@ -6011,6 +6037,18 @@ module.exports = async function emailSourceDomCases(manifestDir) {
     await other.h.shell.tick();
     assert.strictEqual(pill(other.h), 'on');
     other.h.handle.dispose();
+
+    for (const [state, told] of [['failed', true], ['expired', false]]) {
+      const over = await pasting();
+      over.j.fate = 'gone';
+      await act(over.h, 'oauth-cancel');
+      over.j.attempt = { ...over.j.attempt, state, ...(told ? { reason: 'denied', error_code: 'denied' } : {}) };
+      await over.h.shell.tick();
+      assert.ok(!isWaiting(over.h) && works(over.h), state);
+      assert.strictEqual(says(over.h, 'journal.window.sources.email.gmail.error.denied'), told, state);
+      assert.strictEqual(over.h.root.querySelectorAll('.ss-notice.err').length, told ? 1 : 0, state);
+      over.h.handle.dispose();
+    }
   });
 
   await test('sign-in, finish: a reason told meanwhile isn’t replaced by a doubt', async () => {
@@ -6072,9 +6110,12 @@ module.exports = async function emailSourceDomCases(manifestDir) {
     const wrong = { error: 'x', code: 'auth_failed' };
     for (const [name, snap] of [['connect'], ['recoverPassword', REJECTED]]) {
       const { h, reply } = await inDoubt(name, snap);
+      h.doc.activeElement = h.doc.body;
       await reply(wrong, 400);
       assert.ok(says(h, 'journal.window.sources.email.error.auth') && !says(h, UNSURE), name);
       assert.ok(MADE[name].kept(h) && works(h), name);
+      const field = h.root.querySelector('#email-app-password') || h.root.querySelector('#email-new-password');
+      assert.ok(h.doc.activeElement !== field, 'the owner can be somewhere else by now');
       h.handle.dispose();
     }
 
@@ -6215,6 +6256,20 @@ module.exports = async function emailSourceDomCases(manifestDir) {
     h.handle.dispose();
   });
 
+  await test('another password than the one in doubt goes, also when that one was taken', async () => {
+    const { h, j } = await open(NONE);
+    j.fate = 'late';
+    await MADE.connect.press(h);
+    assert.ok(says(h, UNSURE));
+    h.root.querySelector('#email-app-password').input('newer pass word');
+    j.land();
+    j.fate = null;
+    await act(h, 'connect');
+    assert.deepStrictEqual([j.sent, h.shell.questions.length], [['connect', 'connect'], 0]);
+    assert.strictEqual(j.bodies[1].app_password, 'newer pass word');
+    h.handle.dispose();
+  });
+
   await test('a late reply to a connect whose mailbox is gone again leaves what the owner typed', async () => {
     const { h, reply } = await inDoubt('connect');
     await reply({ success: true, status: STEADY });
@@ -6275,6 +6330,11 @@ module.exports = async function emailSourceDomCases(manifestDir) {
         j.attempt = { ...j.attempt, state: 'failed', reason: 'denied', error_code: 'denied' };
         await h.shell.tick();
         assert.ok(says(h, 'journal.window.sources.email.gmail.error.denied') && !isWaiting(h) && pill(h) === 'off');
+        // The next one is told of in its own place alone.
+        j.fate = { status: 409, body: { error: 'x', code: 'busy' } };
+        await act(h, 'reconnect');
+        await signIn(h);
+        assert.strictEqual(h.root.querySelectorAll('.ss-notice.err').length, 1);
       } else {
         await act(h, 'oauth-cancel');
         assert.ok(!isWaiting(h) && pill(h) === 'off' && works(h));

@@ -1,0 +1,16 @@
+{
+  "description": "Shown in the open \"who is this voice\" sheet when the voice it was opened for is no longer the one under that place in the list, because the journal looked for voices again. Nothing the owner presses there is sent any more. The voice may be further on in the list, or may have been named already, so this doesn't promise that it is still there. \"unnamed voices\" is the name of the list; use the same words as journal.window.speakers.copy.overview.new.voices.header.",
+  "context": "Journal window, speakers view. A line in the sheet, above its buttons, or in a notice.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "35f9ab076933b80566a40ad271885e672f3bfe8cb196ac33be31ece45da3712d",
+  "max_length": 260,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

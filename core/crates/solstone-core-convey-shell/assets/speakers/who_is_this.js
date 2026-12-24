@@ -35,6 +35,7 @@
   const DISMISS_NOT_PERSON = 'not_a_person';
   const DISMISS_QUIET = 'quiet';
   const OPERATIONS_URL = '/app/speakers/api/discovery/identify/operations';
+  const LIST_URL = '/app/speakers/api/discovery/cache';
   // What the journal answers before it changes anything. A name or an undo it
   // calls recoverable or in need of repair is partly made, so neither is here,
   // nor is a busy lock, which it tells only by the words of an error. A voice or
@@ -144,6 +145,32 @@
     };
   }
 
+  // A voice's number is only good until the journal next looks for voices. What
+  // tells it is its own lines: a line is in one voice at a time.
+  function linesOf(samples) {
+    return (Array.isArray(samples) ? samples : []).map((one) => JSON.stringify([
+      one.day, one.stream_layout, one.stream, one.segment_key, one.source, one.sentence_id,
+    ]));
+  }
+
+  // Whether every line the owner was shown is still in what a read shows.
+  function sameVoice({ lines }, samples) {
+    const now = linesOf(samples);
+    return lines.length ? lines.every((line) => now.includes(line)) : !now.length;
+  }
+
+  // The voice's card in a list. A look's own answer can show other lines of a
+  // voice than a read does, but both begin with the same one.
+  function isVoice({ clusterId, lines }, cluster) {
+    const now = linesOf(cluster.samples);
+    return lines.length ? now.includes(lines[0]) : !now.length && String(cluster.cluster_id) === clusterId;
+  }
+
+  // By voice, also for a sheet made since: the change that is out, one at a time,
+  // and the names sent for it.
+  const changing = new Map();
+  const sentNames = new Map();
+
   function jsonPost(payload) {
     return {
       method: 'POST',
@@ -178,8 +205,10 @@
       // The page's side of a change: `read` sends it and reads what is saved,
       // `settle` says what became of it, `notSavedText` puts an ending that
       // isn't saved in words, and `notify` tells one the sheet can't show.
-      // `began` hears of each read of what the sheet shows.
+      // `began` hears of each read of what the sheet shows, and `first` reads what
+      // is there right before a change.
       this.read = this.options.read;
+      this.first = this.options.first;
       this.settle = this.options.settle;
       this.began = this.options.began;
       this.notSavedText = this.options.notSavedText;
@@ -222,6 +251,7 @@
       this.visit = 0;
       this.cluster = null;
       this.clusterId = null;
+      this.lines = [];
       this.trigger = null;
       this.presence = null;
       this.presenceSeq = 0;
@@ -273,6 +303,7 @@
       const options = args || {};
       this.cluster = options.cluster || {};
       this.clusterId = String(options.clusterId ?? this.cluster.cluster_id ?? '').trim();
+      this.lines = linesOf(this.cluster.samples);
       this.trigger = options.trigger || null;
       this.mainState = this.emptyMainState();
       this.presence = null;
@@ -324,6 +355,43 @@
       return () => this.opened && visit === this.visit;
     }
 
+    voice() {
+      const { clusterId, cluster, lines } = this;
+      return { clusterId, cluster, lines, key: lines.join(' ') || clusterId };
+    }
+
+    // The same for a change that belongs to the voice: the owner can have closed
+    // the sheet and opened that voice again.
+    hereFor({ key }) {
+      const here = this.here();
+      return () => here() || Boolean(this.opened && this.presence && this.voice().key === key);
+    }
+
+    // While a change of the voice is out, no other one can start.
+    renderChanging() {
+      const out = changing.has(this.voice().key);
+      this.dialog.querySelectorAll('.spk-who-confirm, .spk-who-preview-return, .spk-who-exit-not-person, .spk-who-exit-not-now')
+        .forEach((button) => { button.disabled = out; });
+    }
+
+    changedText() {
+      return window.JournalI18n.render('journal.window.speakers.who.voice.changed');
+    }
+
+    // Says that the voice's number is another voice's by now, under what is typed
+    // here. What the sheet says already stays, as does what is done.
+    tellChanged() {
+      const open = ['main', 'preview', 'near', 'keep'].some((state) => this.dialog.classList.contains(`spk-who-${state}-state`));
+      if (open && !this.dialog.querySelector('.spk-who-status')) this.renderStatus(this.changedText());
+    }
+
+    // The page has read its list of voices again.
+    listed(clusters) {
+      if (!this.opened || !this.presence) return;
+      const now = clusters.find((cluster) => String(cluster.cluster_id) === this.clusterId);
+      if (now && !sameVoice(this, now.samples)) this.tellChanged();
+    }
+
     renderLoading() {
       clear(this.dialog);
       const title = textEl(this.doc, 'h2', 'spk-who-title', copyText(this.copy, COPY.SHEET_TITLE));
@@ -336,9 +404,9 @@
     // in it. A voice named or dismissed here stays as it was told.
     again() {
       if (!this.opened) return undefined;
-      const main = this.dialog.classList.contains('spk-who-main-state');
-      if (main && this.mainState.searchError) this.runSearch(this.mainState.query);
-      return main || !this.presence ? this.loadPresence({ again: true }) : undefined;
+      const is = (state) => this.dialog.classList.contains(`spk-who-${state}-state`);
+      if (is('main') && this.mainState.searchError) this.runSearch(this.mainState.query);
+      return this.presence && (is('receipt') || is('dismissed')) ? undefined : this.loadPresence({ again: true });
     }
 
     async loadPresence(options) {
@@ -361,9 +429,28 @@
           this.renderLoadError(() => this.loadPresence());
           return null;
         }
+        const samples = payload?.facts?.samples;
+        const lines = linesOf(samples);
+        if (drawn ? !sameVoice({ lines: linesOf(drawn.facts?.samples) }, samples) : lines.length && this.lines.length && !this.lines.includes(lines[0])) {
+          if (drawn) this.tellChanged();
+          else {
+            this.renderLoadError(null, this.changedText());
+            this.onDoubt();
+          }
+          return payload;
+        }
         this.presence = payload || {};
-        if (!drawn) this.renderMain();
-        else if (JSON.stringify(drawn) !== JSON.stringify(this.presence)) this.redrawMain();
+        if (!drawn) {
+          if (lines.length) this.lines = lines;
+          const out = changing.get(this.voice().key);
+          if (out?.target) {
+            // Closed while its name was out, and opened again.
+            this.requestSignature = targetSignature(out.target);
+            this.requestId = out.requestId;
+            this.previewTarget = out.target;
+            this.renderPreview();
+          } else this.renderMain();
+        } else if (JSON.stringify(drawn) !== JSON.stringify(this.presence)) this.redrawMain();
         return this.presence;
       } catch (error) {
         this.logError(error, { context: 'speakers-who-is-this:presence' });
@@ -409,7 +496,7 @@
       const target = selector === '.spk-who-dialog'
         ? this.dialog
         : this.dialog.querySelector(selector);
-      if (target && typeof target.focus === 'function') {
+      if (target && !target.disabled && typeof target.focus === 'function') {
         target.focus();
       } else {
         this.dialog.focus();
@@ -453,6 +540,7 @@
       if (this.body && this.mainState.scrollTop) {
         this.body.scrollTop = this.mainState.scrollTop;
       }
+      this.renderChanging();
       if (!coPresence.length && !mentions.length) {
         this.focusInitial('search');
       } else {
@@ -689,6 +777,7 @@
       append(actions, buttonEl(this.doc, 'spk-overview-btn spk-overview-btn-primary spk-who-confirm', window.JournalI18n.render('journal.window.speakers.who.identify.confirm.first.name', [['first_name', firstName(target.name)]]), () => this.commitPreview()));
       append(actions, buttonEl(this.doc, 'spk-overview-btn spk-who-preview-return', copyText(this.copy, COPY.PREVIEW_BACK), () => this.renderMain()));
       append(body, actions);
+      this.renderChanging();
       this.focusInitial('preview');
     }
 
@@ -810,44 +899,76 @@
     // `done` gets the reply, or that record when the reply was lost, whatever
     // the sheet shows by then: its last argument tells whether that is still
     // this voice. Any other ending is told where it was pressed, or in a notice
-    // that names `item`.
-    async change(pressed, item, { url, payload, check, record, done, declined, ...what }) {
-      const here = this.here();
-      const held = { clusterId: this.clusterId, cluster: this.cluster };
-      const buttons = Array.from(this.dialog.querySelectorAll(pressed));
+    // that names `item`. `out` is there for a change of the voice's number: one at
+    // a time, and none once the number is another voice's. `other` finds an
+    // earlier one that was made after all, and tells it instead.
+    async change(pressed, item, { url, payload, check, record, done, declined, refused, out, other, ...what }) {
+      const held = this.voice();
+      if (out && changing.has(held.key)) return undefined;
+      const here = out ? this.hereFor(held) : this.here();
+      const buttons = () => Array.from(this.dialog.querySelectorAll(pressed));
       let read = null;
       const look = async () => {
         read = await check();
         return read;
       };
       const failed = (result) => {
-        const text = this.notSavedText(result);
-        if (here()) this.renderStatus(text, buttons[0]);
+        const text = result.error?.voiceChanged ? this.changedText() : this.notSavedText(result);
+        if (here()) this.renderStatus(text, buttons()[0]);
         else this.notify(text, item);
       };
+      const free = () => {
+        if (out && changing.get(held.key) === out) changing.delete(held.key);
+        if (!here()) return;
+        if (out) this.renderChanging();
+        else buttons().forEach((button) => { button.disabled = false; });
+      };
       const draw = async (result) => {
-        buttons.forEach((button) => { button.disabled = false; });
-        if (here() && this.doc.activeElement === this.dialog) buttons[0]?.focus();
-        if (result.state === 'saved') return done(result.value || record(read), { held, here, failed });
+        const found = result.state === 'saved' ? result.value || record?.(read) || {} : await other?.();
+        free();
+        if (here() && this.doc.activeElement === this.dialog) buttons()[0]?.focus();
+        if (found) return done(found, { held, here, failed });
         if (here() && declined?.(result)) return undefined;
         this.onDoubt();
         this.logError(result.error, { context: 'speakers-who-is-this:change' });
-        if (!here()) return false;
+        if (!here() && !result.error?.voiceChanged) return false;
         return failed(result);
       };
       this.renderStatus('');
-      buttons.forEach((button) => { button.disabled = true; });
+      if (out) {
+        changing.set(held.key, out);
+        this.renderChanging();
+      } else buttons().forEach((button) => { button.disabled = true; });
       // A disabled button holds no focus, and the sheet's keys need it inside.
       this.dialog.focus();
-      return this.settle({
-        ...what,
-        intent: JSON.stringify(payload),
-        // The journal takes the same one twice as once.
-        repeatable: true,
-        send: () => this.read(url, { ...jsonPost(payload), noAuthRedirect: true }),
-        ...(check ? { check: look, shown: (saved) => Boolean(record(saved)) } : {}),
-        draw,
-      }, item);
+      try {
+        return await this.settle({
+          ...what,
+          intent: JSON.stringify(payload),
+          // The journal takes the same one twice as once.
+          repeatable: true,
+          refused: ({ unsent, reasonCode }) => unsent === true || refused.includes(reasonCode),
+          send: async () => {
+            if (out) await this.stillListed(held);
+            return this.read(url, { ...jsonPost(payload), noAuthRedirect: true });
+          },
+          ...(check ? { check: look, shown: (saved) => Boolean(record(saved)) } : {}),
+          draw,
+        }, item);
+      } finally {
+        free();
+      }
+    }
+
+    // The last look before a change goes: the journal knows the voice by its
+    // number only, so nothing is sent once that is another voice's.
+    async stillListed(held) {
+      const list = await this.first(LIST_URL);
+      const now = Array.isArray(list?.clusters) ? list.clusters.find((cluster) => String(cluster.cluster_id) === held.clusterId) : null;
+      if (now && sameVoice(held, now.samples)) return;
+      throw Object.assign(new window.ApiError({
+        status: 0, statusText: '', serverMessage: this.changedText(), url: LIST_URL, timestamp: Date.now(),
+      }), { unsent: true, voiceChanged: true });
     }
 
     // Added to what the sheet shows, which isn't drawn again: the owner can be
@@ -877,14 +998,29 @@
         payload.create_new = true;
         payload.reviewed_near_match_entity_ids = target.reviewed_near_match_entity_ids || [];
       }
+      const { key } = this.voice();
+      const check = () => this.read(OPERATIONS_URL, { fresh: true });
+      const made = (saved, id) => saved?.operations?.find((one) => one.request_id === id && one.status === 'committed')?.result;
+      const names = sentNames.get(key) || new Map();
+      sentNames.set(key, names.set(requestId, target.name));
       await this.change('.spk-who-confirm', window.JournalI18n.render('journal.window.speakers.who.identify.preview.heading', [['person_name', target.name]]), {
-        subject: `name:${this.clusterId}`,
+        subject: `name:${key}`,
         limitMs: NAME_LIMIT_MS,
         url: '/app/speakers/api/discovery/identify',
         payload,
         refused: NAME_REFUSALS,
-        check: () => this.read(OPERATIONS_URL, { fresh: true }),
-        record: (saved) => saved?.operations?.find((one) => one.request_id === requestId && one.status === 'committed')?.result,
+        out: { target, requestId },
+        check,
+        record: (saved) => made(saved, requestId),
+        // The voice can be another person's by a name sent before this one.
+        other: async () => {
+          const before = Array.from(names).filter(([id]) => id !== requestId);
+          const saved = before.length ? await check().catch(() => null) : null;
+          return before.map(([id, name]) => {
+            const result = made(saved, id);
+            return result && { ...result, entity_name: result.entity_name || result.target_entity_name || name };
+          }).find(Boolean);
+        },
         declined: ({ error }) => {
           if (!this.shouldRefreshReviewedSet(error, target)) return false;
           this.logError(error, { context: 'speakers-who-is-this:stale-reviewed-set' });
@@ -987,12 +1123,13 @@
     }
 
     async dismissCluster(disposition) {
-      const { clusterId } = this;
+      const { clusterId, key } = this.voice();
       await this.change('.spk-who-exit-not-person, .spk-who-exit-not-now', copyText(this.copy, disposition === DISMISS_NOT_PERSON ? COPY.EXIT_NOT_PERSON : COPY.EXIT_NOT_NOW), {
-        subject: `dismiss:${clusterId}`,
+        subject: `dismiss:${key}`,
         url: '/app/speakers/api/discovery/dismiss',
         payload: { cluster_id: clusterId, disposition },
         refused: REQUEST_REFUSALS,
+        out: {},
         // Only the reply can say so: a voice also leaves the list when it is
         // named, and when the journal looks for voices again.
         done: (result, { held, here }) => {
@@ -1009,12 +1146,12 @@
       this.focusInitial('dismissed');
     }
 
-    renderLoadError(retry) {
+    renderLoadError(retry, text = copyText(this.copy, COPY.LOAD_ERROR)) {
       const body = this.renderFrame('spk-who-load-error-state');
       // What was done before this read still stands.
       if (this.notice) append(body, textEl(this.doc, 'p', 'spk-status spk-status-info spk-who-notice', this.notice));
-      append(body, textEl(this.doc, 'p', 'spk-status spk-status-error', copyText(this.copy, COPY.LOAD_ERROR)));
-      append(body, buttonEl(this.doc, 'spk-overview-btn spk-who-retry', copyText(this.copy, COPY.ACTION_RETRY), retry));
+      append(body, textEl(this.doc, 'p', 'spk-status spk-status-error', text));
+      if (retry) append(body, buttonEl(this.doc, 'spk-overview-btn spk-who-retry', copyText(this.copy, COPY.ACTION_RETRY), retry));
       this.focusInitial('error');
     }
 
@@ -1054,6 +1191,7 @@
 
   const SpeakersWhoIsThis = {
     init,
+    isVoice,
     summarizeUndoReport,
   };
   global.SpeakersWhoIsThis = SpeakersWhoIsThis;

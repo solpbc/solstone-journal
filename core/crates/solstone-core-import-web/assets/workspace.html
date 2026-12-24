@@ -3648,7 +3648,8 @@ async function showImportOriginals(host, source) {
       checkbox.checked = result.state === 'saved' ? next : !next;
       const fallback = window.JournalI18n.render('journal.window.import.visible.text.couldn.t.save.this.choice.try');
       status.textContent = result.state === 'saved' ? '' : window.SolWrites.unsettledText(result.state) || fallback;
-      if (status.textContent && !checkbox.isConnected) window.showError?.(status.textContent);
+      const isGone = !checkbox.isConnected || host.closest('#detectModal')?.style.display === 'none';
+      if (status.textContent && isGone) window.showError?.(status.textContent);
     };
     ended(await importChange(`originals:${source}`, endpoint, importJson('PUT', { source, keep: next }), {
       repeatable: true,

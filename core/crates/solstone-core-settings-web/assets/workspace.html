@@ -4859,14 +4859,14 @@ function settingsFetch(input, init) {
 // change goes, since the owner may have had a question to answer. It can give
 // the ending instead of the change. `anew` is for what makes something new each
 // time: when an earlier press turns out to have been made, this one still goes.
+// `body` is a function where what it holds may be kept nowhere: it's asked once,
+// as the change goes, and the change then has an `intent` of its own.
 async function settingsChange(url, { method = 'PUT', body, keepalive = false, on = ctx, first, anew = false, request, late, ...change }) {
   const options = { method, noAuthRedirect: true, ...request };
   if (keepalive) options.keepalive = true;
-  if (body !== undefined) {
-    options.headers = { 'Content-Type': 'application/json' };
-    options.body = JSON.stringify(body);
-  }
+  if (body !== undefined) options.headers = { 'Content-Type': 'application/json' };
   const where = `${window.location.pathname}${window.location.hash}`;
+  const section = document.getElementById(`section-${currentSettingsSection}`);
   const { subject, check, shown, refused = [] } = change;
   const seen = async () => Boolean(check) && shown(await check()) === true;
   // The browser can send a change twice by itself, and then the answer is the
@@ -4886,14 +4886,14 @@ async function settingsChange(url, { method = 'PUT', body, keepalive = false, on
   const tell = async result => {
     unsure.delete(subject);
     takeNotices(notices);
-    return late(await told(result));
+    return late({ ...await told(result), section });
   };
   const settle = async () => {
     // How it ends as long as nothing has been sent.
     let unsent = null;
     let over = false;
     const result = await window.SolWrites.settle(on, {
-      intent: `${method} ${url} ${options.body || ''}`,
+      intent: `${method} ${url} ${typeof body === 'object' ? JSON.stringify(body) : ''}`,
       send: async () => {
         if (first) {
           unsent = { state: 'not_sent' };
@@ -4910,7 +4910,8 @@ async function settingsChange(url, { method = 'PUT', body, keepalive = false, on
           if (on.disposed || over || (window.solContinuity.resting() && window.solDashboardLock?.covered)) unsent ||= { state: 'not_sent' };
           if (unsent) throw new window.ApiError({ status: 0, reasonCode: 'never_left', serverMessage: '', url });
         }
-        return on.read(url, options);
+        const sent = typeof body === 'function' ? body() : body;
+        return on.read(url, { ...options, ...(sent && { body: JSON.stringify(sent) }) });
       },
       ...change,
       // Of what was read since the page came back, only what a look reads
@@ -4928,11 +4929,13 @@ async function settingsChange(url, { method = 'PUT', body, keepalive = false, on
   const answered = changeOut(subject);
   let result = await settle();
   if (anew && result.earlier && !on.disposed) result = { ...await settle(), earlier: true };
+  // A change nothing can vouch for is looked up later, without what was sent.
+  body = null;
   answered();
   // What an earlier press had to say stands only as long as this one never went.
   if (!['dropped', 'not_sent'].includes(result.state)) takeNotices(notices);
   if (result.state === 'unconfirmed' && check) lookAgain(on, subject, seen, tell);
-  return { ...result, notices };
+  return { ...result, notices, section };
 }
 
 // The changes that are out, how many were made so far, and the ones nothing
@@ -4982,6 +4985,7 @@ function settingsSame(kept, sent) {
 // A change that wasn't saved, in a notice: why not, or that nothing can vouch
 // for it either way.
 function tellUnsaved(result, title = window.JournalI18n.render('journal.window.settings.settings.feedback.save.failed'), about = {}) {
+  if (!about.message && tellIfLeft(result.section, settingsUnsaved(result), result)) return;
   const unsettled = window.SolWrites.unsettledText(result.state);
   if (unsettled || about.message) {
     const id = window.AppServices?.notifications?.show({
@@ -5011,11 +5015,24 @@ async function changeConfig(section, data, { on = ctx, extra = {}, holds, ...cha
   return { ...result, config: result.value?.config || read };
 }
 
+// What a line in a section says of a change that wasn't saved is told in a
+// notice too once the owner has left that section.
+function tellIfLeft(line, message, result) {
+  const section = line?.closest('.settings-section');
+  if (!message || !section || section.classList.contains('active')) return false;
+  result.notices?.push(window.AppServices?.notifications?.show({
+    app: 'settings', icon: 'triangle-alert', title: message, message: section.querySelector('h2').textContent, dismissible: true,
+    action: `${SETTINGS_PATH}#${section.id.slice('section-'.length)}`,
+  }));
+  return true;
+}
+
 // The line under a control that says its save went wrong.
-function showSaveError(host, message) {
+function showSaveError(host, message, result = null) {
   host?.querySelector('[data-control-save-error]')?.remove();
   if (host && message) {
     host.insertAdjacentHTML('beforeend', `<span class="control-save-error" role="alert" data-control-save-error>${escapeHtml(message)}</span>`);
+    if (result) tellIfLeft(host, message, result);
   }
 }
 
@@ -5315,7 +5332,8 @@ function shownNow() {
   }
   return {
     notices: [noticeSettings.load], about: [loadAbout], profile: [loadConfig], transcription: [loadConfig, loadOwnerVoiceStatus],
-    vision: [loadVision], storage: [loadStorage], trash: [loadTrash, loadRemovalHistory],
+    // The faces switch is there too, and comes with the config.
+    vision: [loadVision, loadConfig], storage: [loadStorage], trash: [loadTrash, loadRemovalHistory],
     facets: [facetsSubtabState === 'clues' ? loadFacetsCluesOverview : loadFacetsList],
     lock: [readPinAgain], localaccess: [loadLocalAccess],
   }[currentSettingsSection] || [];
@@ -5771,6 +5789,7 @@ function bindNoticeSettings() {
     const draw = async result => {
       if (result.state === 'dropped' || ctx.disposed) return;
       pauseSaid = result.state === 'saved' ? '' : settingsUnsaved(result);
+      tellIfLeft(document.getElementById('notice-devices'), pauseSaid, result);
       await load();
     };
     await draw(await settingsChange(PAIRED_ALERTS_URL, {
@@ -6211,8 +6230,10 @@ function setupFacetCreateModal() {
         return;
       }
       const facet = result.value?.facet || read?.made.name;
-      if (here) modal._closeAccessible();
-      if (here && facet) settingsGo(`/app/settings/facets/${encodeURIComponent(facet)}`);
+      // Another one may be typed in it by now.
+      const same = here && name.value.trim() === title && (desc ? desc.value.trim() : '') === description;
+      if (same) modal._closeAccessible();
+      if (same && facet) settingsGo(`/app/settings/facets/${encodeURIComponent(facet)}`);
       else loadFacetsList();
     };
     draw(await settingsChange('/app/settings/api/facet', {
@@ -6758,7 +6779,7 @@ function fieldSaved(save, result) {
     // Typed text stays.
     if (!typed && untouched) choose(el.__lastKnownValue);
     const errorHost = host || prepareFieldErrorHost(el);
-    if (errorHost) showSaveError(errorHost, settingsUnsaved(result));
+    if (errorHost) showSaveError(errorHost, settingsUnsaved(result), result);
     else tellUnsaved(result);
     return;
   }
@@ -8774,6 +8795,8 @@ async function putIntoFacetClues(slug, triggerBtn, name, done, change) {
   if (triggerBtn && window.SolFocus.isBusy(triggerBtn)) return;
   if (triggerBtn) window.SolFocus.setBusy(triggerBtn, true);
   const visit = facetSending;
+  const typed = () => document.getElementById('facetCluesAddInput')?.value;
+  const sent = typed();
   const draw = async result => {
     if (triggerBtn) window.SolFocus.setBusy(triggerBtn, false);
     if (result.state === 'dropped') return;
@@ -8783,7 +8806,8 @@ async function putIntoFacetClues(slug, triggerBtn, name, done, change) {
       return;
     }
     if (!here) return;
-    facetCluesAddOpen = false;
+    // Another name may be typed there by now.
+    if (typed() === sent) facetCluesAddOpen = false;
     facetCluesBanner = { text: done };
     // The change is made whatever becomes of this read.
     await fetchFacetCluesRoster().catch(() => unread.add(readCluesAgain));
@@ -9122,10 +9146,14 @@ function openFacetCluesKeepOutModal(fromFacet, items, triggerEl) {
   modal._openAccessible(triggerEl);
 }
 
+// One run is sent after another, so each change about the same name is told.
+let facetCluesTurn = Promise.resolve();
+
 async function runFacetCluesAction(kind, fromFacet, fromTitle, toFacet, items) {
   const beforeRoster = facetCluesRoster;
   const beforeTop20 = new Map((beforeRoster?.facets || []).map(f => [f.name, new Set((f.listed || []).map(e => e.entity_id))]));
   const visit = facetSending;
+  const made = [];
   const failed = [];
   // Why the journal wouldn't, each reason once.
   const reasons = new Set();
@@ -9133,6 +9161,10 @@ async function runFacetCluesAction(kind, fromFacet, fromTitle, toFacet, items) {
   let stopped = null;
   const address = `/app/settings/facets/${encodeURIComponent(fromFacet)}#clues`;
   const wentOut = result => kind === 'keep_out' && result?.error?.reasonCode === 'entity_not_found';
+  const turn = facetCluesTurn;
+  let next;
+  facetCluesTurn = new Promise(resolve => { next = resolve; });
+  await turn;
 
   for (const item of items) {
     const late = async result => {
@@ -9146,6 +9178,7 @@ async function runFacetCluesAction(kind, fromFacet, fromTitle, toFacet, items) {
       await fetchFacetCluesRoster().catch(() => unread.add(readCluesAgain));
       if (visit === facetSending) renderFacetCluesDetail();
     };
+    if (ctx.disposed) stopped ||= { state: 'not_sent' };
     const result = stopped ? null : kind === 'move'
       ? await moveBetweenFacets(item, fromFacet, toFacet, late)
       : await settingsChange(`/app/entities/api/${encodeURIComponent(fromFacet)}/entity/${encodeURIComponent(item.entity_id)}`, {
@@ -9157,14 +9190,18 @@ async function runFacetCluesAction(kind, fromFacet, fromTitle, toFacet, items) {
         shown: roster => Boolean(findFacetInCluesRoster(roster, fromFacet)) && !cluesHold(roster, fromFacet, item),
         late,
       });
-    if (result?.state === 'dropped') return;
-    if (result?.state === 'saved' || wentOut(result)) continue;
+    if (result?.state === 'dropped') continue;
+    if (result?.state === 'saved' || wentOut(result)) {
+      made.push(item);
+      continue;
+    }
     failed.push(item);
     // A refusal is about its own item; anything else would meet the next too.
     if (result?.state === 'refused') reasons.add(settingsUnsaved(result));
     else if (result) stopped = result;
   }
-  if (visit !== facetSending) {
+  next();
+  if (ctx.disposed || visit !== facetSending) {
     if (failed.length) {
       tellUnsaved(stopped || { state: 'refused' }, undefined, {
         message: failed.map(item => item.name).join(', '), action: address,
@@ -9173,15 +9210,11 @@ async function runFacetCluesAction(kind, fromFacet, fromTitle, toFacet, items) {
     return;
   }
 
-  const made = items.filter(item => !failed.includes(item));
   const done = made.length;
-  if (failed.length > 0) {
-    facetCluesPickOn = true;
-    facetCluesPicked = new Map(failed.map(item => [item.entity_id, item]));
-  } else {
-    facetCluesPickOn = false;
-    facetCluesPicked.clear();
-  }
+  // What was picked meanwhile stays picked.
+  items.forEach(item => facetCluesPicked.delete(item.entity_id));
+  failed.forEach(item => facetCluesPicked.set(item.entity_id, item));
+  facetCluesPickOn = facetCluesPicked.size > 0;
 
   let afterRoster = null;
   try {
@@ -9546,7 +9579,7 @@ async function deleteOneFacet(slug, erase, late) {
     }
     if (result.state === 'not_sent') return { kind: 'notSent' };
     if (result.state !== 'saved') return { kind: result.state === 'dropped' ? 'dropped' : 'noAnswer', notices: result.notices };
-    if (!result.value) return erase ? { kind: 'erased' } : { kind: 'moved', slug, trashId: read.item.id, eraseAt: read.item.erase_at };
+    if (!result.value) return erase ? { kind: 'erased', clause } : { kind: 'moved', slug, trashId: read.item.id, eraseAt: read.item.erase_at };
     if (data.erased === true) return { kind: 'erased', clause };
     if (data.erase_failed === true) return { kind: 'eraseFailed' };
     return { kind: 'moved', slug, trashId: data.trash && data.trash.id, eraseAt: data.trash && data.trash.erase_at };
@@ -9872,7 +9905,7 @@ async function saveTranscribeProcessing(value) {
     // A reply that names another choice saved something else.
     const other = result.state === 'saved' && !settingsHolds(result.config?.transcribe, data);
     if (result.state === 'saved' && !other) showFieldStatus(select, 'saved');
-    else showSaveError(prepareFieldErrorHost(select), other ? window.JournalI18n.render('journal.window.settings.settings.feedback.couldn.t.confirm.the.change.the') : settingsUnsaved(result));
+    else showSaveError(prepareFieldErrorHost(select), other ? window.JournalI18n.render('journal.window.settings.settings.feedback.couldn.t.confirm.the.change.the') : settingsUnsaved(result), result);
   };
   draw(await changeConfig('transcribe', data, { kind: 'transcribe.backend', late: result => draw({ ...result, config: result.value?.config }) }));
 }
@@ -10555,6 +10588,7 @@ function renderSpeechLanguageField(speechLanguage) {
                 : 'journal.window.settings.spoken.language.saved'
             );
           receipt.hidden = false;
+          if (!saved) tellIfLeft(receipt, receipt.textContent, result);
         }
         if (saved) await loadTranscribeBackends({ quiet: true });
         else if (result.error) window.logError(result.error, { context: 'settings: save spoken language failed' });
@@ -10568,15 +10602,22 @@ function renderSpeechLanguageField(speechLanguage) {
   renderSpeechReadinessCard(speechLanguage);
 }
 
-function focusPackRowControl(tag, role) {
+function packRowControl(tag, role) {
   const panel = document.getElementById('transcribeSpeechPacks');
-  if (!panel) return;
-  const row = [...panel.querySelectorAll('.speech-pack-row')].find(r => r.dataset.packTag === tag);
-  if (!row) return;
-  const target = row.querySelector(`[data-role="${role}"]`) || row.querySelector(`[data-pack-action="${role}"]`);
+  const row = panel && [...panel.querySelectorAll('.speech-pack-row')].find(r => r.dataset.packTag === tag);
+  return row && (row.querySelector(`[data-role="${role}"]`) || row.querySelector(`[data-pack-action="${role}"]`));
+}
+
+function focusPackRowControl(tag, role) {
+  const target = packRowControl(tag, role);
   if (target && !target.hidden && typeof target.focus === 'function') {
     target.focus();
   }
+}
+
+// Whether an ending may take the focus: it's still in `place`, or nowhere.
+function endingHolds(place) {
+  return window.SolFocus.focusLost(settingsPage) || Boolean(place?.contains(settingsPage.activeElement));
 }
 
 function mapSpeechPackErrorReceipt(status, reasonCode, autonym) {
@@ -10643,6 +10684,7 @@ async function runSpeechPackAction({ action, pack, allowMetered = false, binding
 
   const draw = async result => {
     if (result.state === 'dropped') return;
+    const held = endingHolds(packRowControl(tag, 'pack-status')?.closest('.speech-pack-row'));
 
     if (result.state === 'saved') {
       const now = packIn(read);
@@ -10762,7 +10804,7 @@ async function runSpeechPackAction({ action, pack, allowMetered = false, binding
       } else {
         await loadTranscribeBackends({ quiet: true });
       }
-      focusPackRowControl(tag, 'pack-status');
+      settingsLand(held, [packRowControl(tag, 'pack-status')]);
       return;
     }
 
@@ -10781,7 +10823,8 @@ async function runSpeechPackAction({ action, pack, allowMetered = false, binding
       : settingsUnsaved(result, window.JournalI18n.render('journal.window.settings.speech.packs.error.unavailable'));
     packRowReceipts.set(tag, errMsg);
     renderSpeechPacksSection(latestSpeechPacks);
-    focusPackRowControl(tag, 'pack-status');
+    settingsLand(held, [packRowControl(tag, 'pack-status')]);
+    tellIfLeft(document.getElementById('transcribeSpeechPacks'), errMsg, result);
     if (result.error) window.logError(result.error, { context: `settings: speech pack ${action} failed` });
   };
 
@@ -11491,11 +11534,12 @@ function renderSpeechPacksSection(speechPacks) {
       window.SolFocus.setBusy(checkbox, false);
       if (result.state === 'dropped') return;
       if (result.config) configData = result.config;
+      const held = endingHolds(checkbox);
       if (result.state !== 'saved') {
         speechPacksPolicyReceipt = settingsUnsaved(result, window.JournalI18n.render('journal.window.settings.speech.packs.error.save.failed'));
         renderSpeechPacksSection(latestSpeechPacks);
-        const nextPolicyStatus = document.getElementById('speechPacksPolicyReceipt');
-        if (nextPolicyStatus && !nextPolicyStatus.hidden) nextPolicyStatus.focus();
+        settingsLand(held, [document.getElementById('speechPacksPolicyReceipt')]);
+        tellIfLeft(document.getElementById('transcribeSpeechPacks'), speechPacksPolicyReceipt, result);
         if (result.error) window.logError(result.error, { context: 'settings: save speech packs auto_download failed' });
         return;
       }
@@ -11540,8 +11584,7 @@ function renderSpeechPacksSection(speechPacks) {
         );
       }
       renderSpeechPacksSection(latestSpeechPacks);
-      const nextPolicyStatus = document.getElementById('speechPacksPolicyReceipt');
-      if (nextPolicyStatus && !nextPolicyStatus.hidden) nextPolicyStatus.focus();
+      settingsLand(held, [document.getElementById('speechPacksPolicyReceipt')]);
     };
     await draw(await changeConfig('transcribe', { speech_packs: { auto_download: nextAuto } }, {
       // On is what a journal that says nothing does.
@@ -11788,6 +11831,8 @@ async function handleOcrPackAction(btn, action, opts = {}) {
     ocrPackActionInFlight = false;
     window.SolFocus.setBusy(btn, false);
     if (result.state === 'dropped') return;
+    const strip = document.getElementById('ocrPackStatus');
+    const held = endingHolds(strip);
     // Without a reply, what the journal holds stands in for it.
     const body = result.value || read;
 
@@ -11795,6 +11840,7 @@ async function handleOcrPackAction(btn, action, opts = {}) {
       ocrPackRemoveConfirmOpen = false;
       ocrPackReceipt = result.state === 'refused' ? mapOcrPackErrorMessage(result.error, autonym)
         : settingsUnsaved(result, window.JournalI18n.render('journal.window.settings.ocr.packs.error.unavailable'));
+      tellIfLeft(strip, ocrPackReceipt, result);
     } else if (action === 'download' || action === 'retry') {
       ocrPackRemoveConfirmOpen = false;
       ocrPackAutoStartPollTicks = 0;
@@ -11835,7 +11881,7 @@ async function handleOcrPackAction(btn, action, opts = {}) {
     }
 
     await loadOcrPackStatus({ quiet: true, preserveReceipt: true });
-    focusOcrPackReceipt();
+    settingsLand(held, [strip.querySelector('[data-role="ocr-pack-status"]')]);
   };
 
   await draw(await settingsChange(endpoint, {
@@ -11860,13 +11906,6 @@ const OCR_PACK_REFUSED = {
   cancel: [400, 'read_only', 'stale_operation'],
   'confirm-remove': [400, 'read_only'],
 };
-
-function focusOcrPackReceipt() {
-  const statusEl = document.querySelector('#ocrPackStatus [data-role="ocr-pack-status"]');
-  if (statusEl && !statusEl.hidden) {
-    try { statusEl.focus(); } catch (_) {}
-  }
-}
 
 function buildOcrPackNoticesFold(tag, apiTag, bindingId, autonym) {
   const details = document.createElement('details');
@@ -12497,7 +12536,7 @@ async function saveChoice(control, section, data, { saved = () => {}, undo = () 
       return;
     }
     undo();
-    showSaveError(errorHost, settingsUnsaved(result));
+    showSaveError(errorHost, settingsUnsaved(result), result);
     if (result.error) window.logError(result.error, { context: `settings: save ${control.id} failed` });
   };
   draw(await changeConfig(section, data, {
@@ -12598,7 +12637,7 @@ async function saveOwnerVoice(value) {
     renderOwnerVoice();
     if (result.state === 'dropped') return;
     if (result.state === 'saved') showFieldStatus(toggle, 'saved');
-    else showSaveError(prepareFieldErrorHost(toggle), settingsUnsaved(result, window.JournalI18n.render('journal.window.settings.save.not.saved')));
+    else showSaveError(prepareFieldErrorHost(toggle), settingsUnsaved(result, window.JournalI18n.render('journal.window.settings.save.not.saved')), result);
   };
   draw(await changeConfig('transcribe', { owner_voice_only: value }, {
     extra: value ? { owner_voice_consent: true } : {},
@@ -12754,7 +12793,7 @@ async function saveFacesSetting(value) {
     renderFacesSetting();
     if (result.state === 'dropped') return;
     if (result.state === 'saved') showFieldStatus(toggle, 'saved');
-    else showSaveError(prepareFieldErrorHost(toggle), settingsUnsaved(result, window.JournalI18n.render('journal.window.settings.save.not.saved')));
+    else showSaveError(prepareFieldErrorHost(toggle), settingsUnsaved(result, window.JournalI18n.render('journal.window.settings.save.not.saved')), result);
   };
   draw(await changeConfig('faces', { enabled: value }, {
     holds: config => (config?.faces?.enabled !== false) === value,
@@ -12782,6 +12821,7 @@ async function clearFaceData() {
     facesSetting.clearing = false;
     if (result.state !== 'dropped') facesSetting.result = clearedFaces(result);
     renderFacesSetting();
+    if (facesSetting.result && result.state !== 'saved') tellIfLeft(document.getElementById('facesClearResult'), facesSetting.result.text, result);
   };
   draw(await settingsChange('/app/entities/api/journal/faces/clear', {
     method: 'POST',
@@ -13095,7 +13135,7 @@ async function saveMaxExtractions() {
   const draw = result => {
     if (result.state === 'dropped') return;
     if (result.state !== 'saved') {
-      showSaveError(errorHost, settingsUnsaved(result));
+      showSaveError(errorHost, settingsUnsaved(result), result);
       return;
     }
     if (Number(input.value) === value) setMaxExtractionsInput(value);
@@ -13181,7 +13221,7 @@ function setupRedactListeners() {
         changeRedactRules(rules => rules.map((kept, i) => (i === rules.indexOf(rule) ? newValue : kept)), rule, () => {
           // What was typed goes back in the row, open, to be sent again.
           const row = Array.from(document.querySelectorAll('.redact-item')).find(item => item.querySelector('.redact-text').textContent === rule);
-          if (!row || redactEditing()) return;
+          if (!row || row.querySelector('.redact-input').style.display === 'block') return;
           row.querySelector('.redact-text').style.display = 'none';
           row.querySelector('.redact-input').style.display = 'block';
           row.querySelector('.redact-input').value = newValue;
@@ -13789,7 +13829,10 @@ document.getElementById('saveCustomActivityBtn').addEventListener('click', async
   if (opened === customActivityOpened) window.SolFocus.setBusy(save, false);
   if (!saved) return;
   const modal = document.getElementById('customActivityModal');
-  if (opened === customActivityOpened && modal.style.display === 'block') modal._closeAccessible();
+  // Another one may be typed in it by now.
+  const same = [['Name', name], ['Desc', description], ['Instructions', instructions]]
+    .every(([field, sent]) => document.getElementById(`customActivity${field}`).value.trim() === sent);
+  if (same && opened === customActivityOpened && modal.style.display === 'block') modal._closeAccessible();
   await loadActivities(slug);
 });
 
@@ -13855,7 +13898,7 @@ async function saveEmptyAudioConfig() {
     if (result.state === 'dropped') return;
     if (!emptyAudio.known) settingsLand(held, [document.getElementById('emptyAudioStatus')]);
     else if (saved) showFieldStatus(el, 'saved');
-    else showSaveError(errorHost, settingsUnsaved(result));
+    else showSaveError(errorHost, settingsUnsaved(result), result);
     void measureStorage();
   };
   draw(await settingsChange(STORAGE_URL, {
@@ -14319,7 +14362,7 @@ function saveStorage(id, data, { wait = 0, draw, undo = null, holds = kept => se
         return;
       }
       undo?.();
-      showSaveError(prepareFieldErrorHost(el), settingsUnsaved(result));
+      showSaveError(prepareFieldErrorHost(el), settingsUnsaved(result), result);
     },
   };
   queueSave(save, wait);
@@ -14416,7 +14459,7 @@ async function saveMaintenanceTime() {
       return;
     }
     if (result.state === 'refused') field.value = field.defaultValue;
-    showSaveError(errorHost, settingsUnsaved(result));
+    showSaveError(errorHost, settingsUnsaved(result), result);
     if (result.error) window.logError(result.error, { context: 'settings: save maintenance time' });
   };
   draw(await settingsChange('/app/settings/api/storage/maintenance-time', {
@@ -14815,7 +14858,8 @@ async function runLogCleanupExecute() {
     late: draw,
   });
   window.SolFocus.setBusy(btn, false);
-  btn.disabled = false;
+  // Other days, or the dialog opened again, have to be listed first.
+  btn.disabled = shown !== logCleanupShown;
   btn.textContent = window.JournalI18n.render('journal.window.settings.button.label.delete.logs');
   draw(change);
 }
@@ -14951,6 +14995,8 @@ let pinEditMode = null;
 let pinGeneration = 0;
 let pinSaving = false;
 let pinLocks = 0;
+// Lets go of the PINs of a change that hasn't gone yet.
+let forgetPins = () => {};
 // Stands for what is typed in the form, which nothing else may keep.
 let pinDraft = 0;
 
@@ -15075,13 +15121,15 @@ async function saveDashboardPin(mode) {
   pinNode('Cancel').disabled = true;
   pinNode('Delay').disabled = true;
   const url = '/api/dashboard-lock/' + mode;
+  const forget = forgetPins = () => {
+    delete data.pin;
+    delete data.current_pin;
+  };
   const locks = pinLocks;
   let read = null;
   let elsewhere = false;
   const draw = async result => {
-    // Neither PIN is kept for a look at the policy later.
-    delete data.pin;
-    delete data.current_pin;
+    forget();
     // Settings going leaves the lock's own deadline to end this.
     if (result.state !== 'dropped') write.finish();
     if (ctx.disposed) return;
@@ -15131,7 +15179,7 @@ async function saveDashboardPin(mode) {
   };
   const first = async () => {
     const { revision } = await readNow(PIN_URL);
-    if (write.signal.aborted) return { state: 'not_sent' };
+    if (write.signal.aborted || locks !== pinLocks) return { state: 'not_sent' };
     return revision === data.revision ? null : { state: 'refused', error: { status: 409 } };
   };
   // Only the policy with the revision it was made from is changed, so the same
@@ -15147,7 +15195,12 @@ async function saveDashboardPin(mode) {
       return [400, 409, 429].includes(error.status) || error.reasonCode === 'wrong_pin';
     },
     method: 'POST',
-    body: data,
+    // Neither PIN is kept once it has gone.
+    body: () => {
+      const sent = { ...data };
+      forget();
+      return sent;
+    },
     request: { credentials: 'same-origin', cache: 'no-store', signal: write.signal },
     check: async () => (read = await readFresh(PIN_URL, { cache: 'no-store' })),
     // Changed elsewhere since this page read it: that isn't this change.
@@ -15183,6 +15236,7 @@ pinNode('Delay').addEventListener('change', () => {
 });
 ctx.on(window, 'sol-dashboard-locked', () => {
   pinLocks++;
+  forgetPins();
   leaveDashboardPin();
 });
 ctx.on(window, 'sol-dashboard-unlocked', () => {
@@ -15343,6 +15397,7 @@ async function saveLocalAccess(open, button = null) {
     else if (!saved) said.textContent = settingsUnsaved(result, window.JournalI18n.render('journal.window.settings.visible.text.your.choice.could.not.be.saved'));
     else if (open) said.textContent = window.JournalI18n.render('journal.window.settings.visible.text.local.access.is.open');
     else said.textContent = window.JournalI18n.render('journal.window.settings.visible.text.local.access.is.closed');
+    if (!saved) tellIfLeft(said, said.textContent, result);
     landLocalAccess(held);
   };
   draw(await settingsChange(LOCAL_ACCESS_ROUTE, {
@@ -16606,7 +16661,8 @@ async function runTrashAct(act, chosen, choice = null, opener = null) {
       markTrashActing(opener, false);
       return;
     }
-    let answer = change.value || null;
+    // Where only the history says so, it says it of every one of them.
+    let answer = change.value || (change.state === 'saved' ? { done: ids, failed: [] } : null);
     // Something else is being done by now: its line isn't this one's to take.
     if (late && trashActing) {
       if (change.state !== 'saved') tellUnsaved(change);
@@ -16625,7 +16681,7 @@ async function runTrashAct(act, chosen, choice = null, opener = null) {
     // What nothing can vouch for stays picked.
     const unsettled = window.SolWrites.unsettledText(change.state);
     trashStale = true;
-    if (!unsettled && !late) trashSelected.clear();
+    if (!unsettled && !late) ids.forEach(id => trashSelected.delete(id));
     // Each refused row says why, beside it, once the list reloads.
     trashNotes.clear();
     (answer && Array.isArray(answer.failed) ? answer.failed : []).forEach(entry => {
@@ -16645,6 +16701,7 @@ async function runTrashAct(act, chosen, choice = null, opener = null) {
     const clause = done.length && window.BackupErase ? window.BackupErase.receipt(choice, done.length) : '';
     line.textContent = unsettled || (change.state === 'denied' && settingsUnsaved(change)) || [trashResultLine(act, chosen, answer, listed), clause].filter(Boolean).join(' ');
     line.hidden = !line.textContent;
+    if (unsettled || !done.length) tellIfLeft(line, line.textContent, change);
     settingsLand(held, trashLandings(act, chosen, order, loaded));
     loadRemovalHistory();
   };

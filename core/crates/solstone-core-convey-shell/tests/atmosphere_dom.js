@@ -119,7 +119,6 @@ module.exports = async function atmosphereCases(crateDir) {
       t.bodies.push(body);
       const now = t.mode;
       const made = () => { t.commits += 1; return name === 'verify' && (t.partly || now === 'commit, then an error') ? j.actions.reach() : act(); };
-      if (now === 'twice') { Promise.resolve().then(() => { made(); reply({ reason_code: 'busy' }); }); return true; }
       if (now === 'held') { t.made = () => { t.value = made(); }; t.reply = () => reply(t.value); t.answer = () => reply(made()); t.refuse = () => reply({ reason_code: 'host_required' }); t.fail = () => call.fail(new TypeError('Failed to fetch')); return true; }
       Promise.resolve().then(() => {
         const value = now === 'ok' || now.startsWith('commit') ? made() : null;
@@ -128,7 +127,10 @@ module.exports = async function atmosphereCases(crateDir) {
         else if (now === 'commit, then a 500') call.answer({ error: 'boom', reason_code: 'action_failed' }, 500);
         else if (now === 'commit, then an error') call.answer({ success: false, reason_code: t.code || 'action_failed' }, 409);
         else if (now === 'commit, then half a reply') call.cut();
-        else if (now === 'refused') call.answer({ success: false, reason_code: 'busy', ...refusal }, 409);
+        else if (now === 'refused') {
+          t.partway?.();
+          call.answer({ success: false, reason_code: name === 'enable' ? 'service_busy' : 'busy', ...refusal }, name === 'enable' ? 503 : 409);
+        }
         else if (now === 'revoked') call.answer({ error: 'this device was removed.', reason_code: 'pl_revoked' }, 403);
         else call.fail(new TypeError('Failed to fetch'));
       });
@@ -309,13 +311,12 @@ module.exports = async function atmosphereCases(crateDir) {
       const typed = () => t.view().querySelectorAll('input').map((node) => [node.name, node.value, node.checked]);
       const before = JSON.stringify(typed());
       await t.press(...one.press);
-      assert.ok(t.alert().startsWith(t.unsure()) && t.alert().includes(t.say('wait')), `nobody knows, and the journal's reason, not "${t.alert()}"`);
+      assert.ok(t.alert().startsWith(t.say('wait')) && !t.alert().includes(t.unsure()), `only the journal's reason, not "${t.alert()}"`);
       assert.strictEqual(JSON.stringify(typed()), before);
       assert.ok(t.free(), 'every control can be used');
       t.mode = 'ok';
-      t.yes = true;
       await t.press(...one.press);
-      assert.ok(t.sent === 2 && t.asked === (one.change === 'confirm' || one.asks ? 1 : 0) && one.done(t), `the same press works, and asks first where it can't be made twice (sent ${t.sent}, asked ${t.asked}, ${t.alert()})`);
+      assert.ok(t.sent === 2 && t.asked === 0 && one.done(t), `the same press works, and asks nothing (sent ${t.sent}, asked ${t.asked}, ${t.alert()})`);
     });
 
     await test(`${name}: a refusal gives the journal's reason, leaves the page as it was, and asks nothing the next time`, async () => {
@@ -404,6 +405,33 @@ module.exports = async function atmosphereCases(crateDir) {
     Date.now = () => base + t.p.clock.now();
     try { await fn(); } finally { Date.now = real; }
   }
+
+  for (const [name, one] of Object.entries(changes)) {
+    await test(`${name}: made, an error for a reply, and no read of the state, is unconfirmed and never told as failed`, async () => {
+      let gone = false;
+      const t = await open(one.state(), { change: one.change, mode: 'commit, then a 500', ...clone(one.more || {}), before: (p) => p.holds.unshift((call) => {
+        const action = call.body ? JSON.parse(call.body).action : '';
+        const sent = call.method !== 'GET' && (action === one.change || call.url === ENABLE);
+        if (gone && !sent) Promise.resolve().then(() => call.fail(new TypeError('Failed to fetch')));
+        const cut = gone && !sent;
+        gone ||= sent;
+        return cut;
+      }) });
+      await one.to?.(t);
+      await timed(t, async () => {
+        await t.press(...one.press);
+        await run(t.p, 310000, 5000);
+      });
+      assert.ok(t.commits === 1 && t.sent === 1 && t.free(), 'made once, and free');
+      assert.ok(t.alert().startsWith(t.unsure()) && !t.shows('failed'), `nobody knows (${t.alert()})`);
+    });
+  }
+
+  await test('a journal that can\'t tell whether the server runs isn\'t told as a failure, nor as offline', async () => {
+    const t = await open(live({ running: null }));
+    assert.ok(t.shows('wait') && !t.shows('failed') && !t.shows('stopped') && !t.shows('running'), t.view().textContent.slice(0, 300));
+    assert.ok(t.has('stop.button') && !t.has('start.button'), 'it can still be stopped');
+  });
 
   // ---- the backup, which no read lists
 
@@ -550,12 +578,12 @@ module.exports = async function atmosphereCases(crateDir) {
     });
   }
 
-  for (const mode of ['commit, then no answer', 'commit, then half a reply', 'twice']) {
+  for (const mode of ['commit, then no answer', 'commit, then half a reply']) {
     await test(`a check that got as far as the server, and no answer about the account, isn't told as passed (${mode})`, async () => {
       const t = await open(live(), { change: 'verify', mode });
       t.partly = true;
       await t.press('verify');
-      assert.ok(changes['check the server'].done(t) === (mode !== 'twice'), 'it was reached, and that shows once the check isn\'t running any more');
+      assert.ok(changes['check the server'].done(t), 'it was reached, and that shows');
       assert.ok(t.alert().startsWith(t.unsure()) && t.free(), `the rest can't be confirmed (${t.alert()})`);
       t.j.state.verified = { at: t.j.state.checked, did: DID, handle: HOST };
       t.p.doc.activeElement.blur();
@@ -586,10 +614,57 @@ module.exports = async function atmosphereCases(crateDir) {
     assert.ok(t.shows('detach.receipt') && t.alert() === '', `only the retired page (${t.alert()})`);
   });
 
+  // A reason that came before anything was made is a refusal. It is the only
+  // thing told, and it leaves no question for the next press.
+  for (const [name, code, key = 'failed'] of [
+    ['create an account', 'stale', 'expired'], ['create an account', 'action_failed'], ['move an account in', 'stale', 'expired'],
+    ['change the handle', 'stale', 'expired'], ['change the handle', 'services_unreachable'], ['restore a backup', 'action_failed'],
+    ['restore a backup', 'confirm_journal_recovery_key', 'verify.key'], ['ask for a review', 'rate_limited', 'wait'],
+    ['check the server', 'action_failed'], ['give up a name', 'stale', 'expired'], ['retire the server', 'stop_pds_first'],
+    ['start the server', 'stale', 'expired'], ['stop the server', 'stale', 'expired'],
+  ]) {
+    const one = changes[name];
+    const refused = async () => {
+      const t = await open(one.state(), { change: one.change, mode: 'refused', refusal: { reason_code: code }, ...clone(one.more || {}) });
+      await one.to?.(t);
+      return t;
+    };
+    await test(`${name}: a reason given before anything was made (${code}) is told, and nothing else`, async () => {
+      const t = await refused();
+      // The journal can fail to say whether the server runs. That isn't a change.
+      if (one.state !== none) t.partway = () => { t.j.state.running = null; };
+      await t.press(...one.press);
+      assert.ok(t.alert().startsWith(t.say(key)) && !t.alert().includes(t.unsure()), `only the reason (${t.alert()})`);
+      assert.ok(t.sent === 1 && t.commits === 0 && t.free() && !t.p.storageMap.has('solstone.openWrites'), 'sent once, free, and nothing stays open');
+      assert.ok(t.p.window.document.querySelectorAll('[role=alert]').length === 1, 'told once');
+    });
+  }
+  for (const [name, code, gone] of [
+    ['start the server', 'stale', (t) => { t.j.state.running = true; t.j.state.paused = false; }],
+    ['give up a name', 'stale', (t) => { t.j.rows = []; }],
+    ['ask for an approval', 'service_busy', (t) => { t.j.operation = { phase: 'waiting', portal_url: PORTAL }; }],
+  ]) {
+    await test(`${name}: a refusal (${code}) of what is there all the same shows it as done`, async () => {
+      const one = changes[name];
+      const t = await open(one.state(), { change: one.change, mode: 'refused', refusal: { reason_code: code }, ...clone(one.more || {}) });
+      await one.to?.(t);
+      t.partway = () => gone(t);
+      await t.press(...one.press);
+      assert.ok(one.done(t) && !t.alert().includes(t.unsure()), `it is there (${t.alert()}, ${t.view().textContent.slice(0, 200)})`);
+    });
+  }
+  await test('a reason the journal gave once it had saved a part doesn\'t say that nothing was done', async () => {
+    const t = await open(live(), { change: 'confirm', mode: 'refused', refusal: { reason_code: 'stale' } });
+    await toChange(t);
+    t.partway = () => { Object.assign(t.j.state, { pending: true, plan: { ...t.j.state.plan, kind: 'domain', handle: 'lab.example.com' } }); };
+    await t.press('change_handle.cta.apply', { new_handle: 'lab.example.com' });
+    assert.ok(t.alert().startsWith(t.unsure()) && t.alert().includes(t.say('expired')), t.alert());
+  });
+
   await test('an account that was made in part shows the server, and what is left', async () => {
     const t = await open(none(), { change: 'confirm', mode: 'refused', refusal: { reason_code: 'start_pending' } });
     await toConfirm(t);
-    t.j.state = live({ identity: null, running: false });
+    t.partway = () => { t.j.state = live({ identity: null, running: false }); };
     await t.press('confirm.cta.create_default');
     assert.ok(t.has('start.button') && t.alert().startsWith(t.unsure()) && t.alert().includes(t.say('wait')), `the server's page (${t.alert()})`);
   });
@@ -597,7 +672,7 @@ module.exports = async function atmosphereCases(crateDir) {
   await test('a password that was wrong, once the server is there, doesn\'t cost the email address', async () => {
     const t = await open(none(), { change: 'confirm', mode: 'refused', refusal: { reason_code: 'action_failed' } });
     await toConfirm(t);
-    t.j.state = live({ identity: null });
+    t.partway = () => { t.j.state = live({ identity: null }); };
     await t.press('confirm.cta.create_default');
     assert.ok(t.alert().startsWith(t.unsure()), t.alert());
     await t.press('entry.new.cta');
@@ -609,7 +684,7 @@ module.exports = async function atmosphereCases(crateDir) {
     const t = await open(none(), { change: 'confirm', mode: 'refused', refusal: { reason_code: 'stale' } });
     await toConfirm(t);
     await t.press('confirm.cta.create_default');
-    assert.ok(t.alert().startsWith(t.unsure()) && t.alert().includes(t.say('expired')), t.alert());
+    assert.ok(t.alert().startsWith(t.say('expired')) && !t.alert().includes(t.unsure()), t.alert());
     assert.strictEqual(t.field('email')?.value, 'lab@example.com');
     t.mode = 'ok';
     await t.press('existing.move.cta');
@@ -956,6 +1031,35 @@ module.exports = async function atmosphereCases(crateDir) {
     });
   });
 
+  await test('a reason from before anything was made that comes after it was given up on takes the place of "couldn\'t confirm"', async () => {
+    const t = await open(none(), { change: 'restore', mode: 'held' });
+    await toRestore(t);
+    await timed(t, async () => {
+      await t.press('backup.restore.cta');
+      await run(t.p, 310000, 5000);
+      assert.ok(t.alert().startsWith(t.unsure()), 'unconfirmed first');
+      t.p.calls.filter((call) => (call.body || '').includes('"restore"')).forEach((call) => call.answer({ success: false, reason_code: 'confirm_journal_recovery_key' }, 409));
+      await run(t.p, 1000);
+      assert.ok(t.alert().startsWith(t.say('verify.key')) && t.free(), t.alert());
+      assert.strictEqual(t.field('file').value, 'server-1.snapshot');
+      t.mode = 'ok';
+      await t.press('backup.restore.cta');
+      assert.ok(t.sent === 2 && t.asked === 0 && t.has('stop.button'), `and nothing is asked (${t.asked})`);
+    });
+  });
+
+  await test('an owner who leaves while the journal is asked what an error left is told that nobody knows', async () => {
+    const t = await open(live(), { change: 'pause', mode: 'held' });
+    await t.press('stop.button');
+    await t.press('stop.confirm.commit');
+    t.p.holds.unshift((call) => call.url.startsWith(STATE));
+    t.p.calls.filter((call) => (call.body || '').includes('"pause"')).forEach((call) => call.answer({ success: false, reason_code: 'stale' }, 409));
+    await run(t.p, 500);
+    t.p.leave();
+    await run(t.p, 500);
+    assert.deepStrictEqual(t.p.notices.map((notice) => notice.title), [t.unsure()]);
+  });
+
   for (const [name, seen] of [
     ['ask for an approval', changes['ask for an approval'].done],
     ['ask for a review', changes['ask for a review'].done],
@@ -990,6 +1094,52 @@ module.exports = async function atmosphereCases(crateDir) {
       assert.ok(t.titled('reach.title') && t.field('host').value === 'server.example.com' && t.alert() === '', `${t.alert()}`);
     });
   });
+
+  // How a change ended takes the place of "couldn't confirm" above what the
+  // owner is typing, and leads to the page it would have been drawn on.
+  for (const [name, field, outcome] of [
+    ['create an account', 'email', (t) => t.say('running')], ['move an account in', 'domain', (t) => t.say('running')],
+    ['restore a backup', 'file', (t) => t.say('running')], ['change the handle', 'domain', () => '@lab.example.com'],
+    ['ask for an approval', 'host', (t) => t.say('reach.sme.waiting.title')], ['ask for a review', 'reason', () => 'T-1'],
+  ]) {
+    for (const how of ['a read shows it', 'it is seen after a lock', 'its reply comes']) {
+      await test(`${name}: made after all while the owner is typing there (${how}) is told above that`, async () => {
+        const one = changes[name];
+        const t = await open(one.state(), { change: one.change, mode: how === 'its reply comes' ? 'held' : 'late', ...clone(one.more || {}) });
+        await one.to(t);
+        await timed(t, async () => {
+          await t.press(...one.press);
+          if (how === 'its reply comes') await run(t.p, 310000, 5000);
+          assert.ok(t.alert().startsWith(t.unsure()), `unconfirmed first (${t.alert()})`);
+          t.type(field, 'typed');
+          t.field(field).focus();
+          const title = t.view().querySelector('h1').textContent;
+          if (how === 'its reply comes') t.answer();
+          else t.land();
+          if (how === 'it is seen after a lock') { t.p.lock(); await run(t.p, 1000); t.p.unlock(); }
+          await run(t.p, 45000, 1000);
+          assert.ok(t.view().querySelector('h1').textContent === title && t.field(field).value === 'typed', 'the step stays, with what was typed');
+          assert.ok(t.alert() === '' && t.note().includes(outcome(t)), `the outcome is told (${t.alert()}, ${t.note()})`);
+          assert.ok(t.free() && t.sent === 1, 'sent once, and free');
+          await t.press('refresh');
+          assert.ok(one.done(t), `and leads to it (${t.view().textContent.slice(0, 200)})`);
+        });
+      });
+    }
+  }
+
+  for (const [name, one] of Object.entries(changes).filter(([, each]) => each.asks)) {
+    await test(`${name}: one that lands while the owner is asked about it isn't sent again, and shows as done`, async () => {
+      const t = await open(one.state(), { change: one.change, mode: 'late', ...clone(one.more || {}) });
+      await one.to(t);
+      await t.press(...one.press);
+      assert.ok(t.alert().startsWith(t.unsure()), 'unconfirmed first');
+      Object.assign(t, { mode: 'ok', yes: true, meanwhile: () => t.land() });
+      await t.press(...one.press);
+      assert.ok(t.asked === 1 && t.sent === 1 && t.commits === 1, `asked ${t.asked}, sent ${t.sent}`);
+      assert.ok(one.done(t) && t.alert() === '' && t.free(), `it shows (${t.alert()})`);
+    });
+  }
 
   // ---- a press that never went
 
@@ -1161,11 +1311,6 @@ module.exports = async function atmosphereCases(crateDir) {
       assert.ok(t.sent === 1 && t.p.notices.length === 0, 'sent once');
     });
 
-    await test(`${name}: a busy journal that has made it all the same shows it as done`, async () => {
-      const t = await start('twice');
-      await t.press(...one.press);
-      assert.ok(t.sent === 1 && one.done(t) && t.alert() === '' && t.free(), `done, sent once (${t.alert()})`);
-    });
   }
 
   for (const name of lost) {

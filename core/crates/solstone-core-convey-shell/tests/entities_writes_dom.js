@@ -389,8 +389,45 @@ module.exports = async function entitiesWritesCases(manifestDir) {
     p.j.late.pop()();
     await merge(p);
     assert.strictEqual(p.location.hash, '#p1');
+    assert.strictEqual(p.byId('journal-detail-merge-panel').textContent, copy.ENT_TRUST_MERGE_DONE, 'and it is said to be done');
     assert.strictEqual(p.j.sent.length, 1);
     assert.deepStrictEqual(p.j.commits, ['merge p3 p1']);
+  });
+
+  await test('a merge that lands while the owner is asked about sending it again: said to be done, with one request', async () => {
+    const p = await open('/app/entities/#p3');
+    await readyToMerge(p);
+    p.j.next = { late: true, reply: noAnswer };
+    await merge(p);
+    await merge(p);
+    assert.ok(asking(p));
+    p.j.late.pop()();
+    await answer(p);
+    assert.strictEqual(p.location.hash, '#p1');
+    assert.strictEqual(p.byId('journal-detail-merge-panel').textContent, copy.ENT_TRUST_MERGE_DONE);
+    assert.strictEqual(p.j.sent.length, 1);
+  });
+
+  await test('while a merge is out the same two can\'t be merged the other way round, also from a preview made since', async () => {
+    const buttons = (p) => p.byId('journal-detail-merge-preview').querySelectorAll('button').map((button) => button.disabled);
+    for (const landed of [true, false]) {
+      const p = await open('/app/entities/#p3');
+      await readyToMerge(p);
+      assert.deepStrictEqual(buttons(p), [false, false]);
+      p.holds.push((call) => call.body?.commit === true);
+      await merge(p);
+      assert.deepStrictEqual(buttons(p), [true, true]);
+      await readyToMerge(p);
+      assert.deepStrictEqual(buttons(p), [true, true], 'the new preview waits too');
+      p.holds.length = 0;
+      const commit = p.calls.find((call) => call.body?.commit === true);
+      if (landed) commit.answer(p.j.answers(commit.url, { method: 'POST', body: JSON.stringify(commit.body) }));
+      else commit.answer({ error: 'x' }, 500);
+      await settle();
+      if (landed) assert.deepStrictEqual([p.location.hash, p.byId('journal-detail-merge-panel').textContent], ['#p1', copy.ENT_TRUST_MERGE_DONE]);
+      else assert.deepStrictEqual([trustError(p), buttons(p)], [unconfirmed(p), [false, false]]);
+      assert.strictEqual(p.writes().filter((call) => call.body?.commit).length, 1);
+    }
   });
 
   await test('a merge that takes minutes stays open until it is answered', async () => {
@@ -816,6 +853,29 @@ module.exports = async function entitiesWritesCases(manifestDir) {
     },
   };
 
+  // What an entity's or a list's page lets the owner press and fill in.
+  const VIEWS = ['journal-entity-detail-view', 'entity-detail-view', 'journal-entities-view'];
+  const controls = (p) => VIEWS.filter((id) => p.visible(id)).flatMap((id) => p.byId(id).querySelectorAll('button, input, select, textarea, fieldset'))
+    .map((node) => [node.id || node.className, node.disabled === true, node.tagName === 'BUTTON' ? node.textContent.trim() : ''].join(' '));
+  const goTo = async (p, address) => {
+    p.window.history.pushState(p.window.history.state, '', address);
+    p.window.fire({ type: 'popstate' });
+    await settle();
+  };
+  // Answers a request that was held back, as the journal does.
+  const answered = async (p, call) => {
+    call.answer(p.j.answers(call.url, { method: call.method, body: call.body ? JSON.stringify(call.body) : undefined }));
+    await settle();
+  };
+  // Presses something, and holds back its answer.
+  const pressed = async (p, press) => {
+    p.holds.push((call) => call.method !== 'GET');
+    await press();
+    await settle();
+    p.holds.length = 0;
+    return p.writes().at(-1);
+  };
+
   for (const [name, change] of Object.entries(CHANGES)) {
     const start = async (next) => {
       const p = await open(change.at, change.prepare);
@@ -891,14 +951,73 @@ module.exports = async function entitiesWritesCases(manifestDir) {
         p.window.history.pushState(p.window.history.state, '', change.next || p.location.pathname + p.location.search + (hash === '#p2' ? '#p3' : '#p2'));
         p.window.fire({ type: 'popstate' });
         await settle();
-        const text = () => ['journal-entity-detail-view', 'entity-detail-view', 'journal-entities-view'].map((id) => (p.visible(id) ? p.byId(id).textContent : ''));
+        const text = () => VIEWS.map((id) => (p.visible(id) ? p.byId(id).textContent : ''));
         const drawn = text();
+        const fresh = controls(await open(p.location.pathname + p.location.search + p.location.hash, change.prepare));
+        assert.deepStrictEqual(controls(p), fresh, 'the page has its own controls, none of them waiting');
         sent.answer({ error: 'Entity request refused' }, 500);
         await settle();
         assert.deepStrictEqual([p.notices.at(-1).title, p.notices.at(-1).message], [unconfirmed(p), change.item]);
         assert.deepStrictEqual(text(), drawn);
+        assert.deepStrictEqual(controls(p), fresh);
       });
     }
+  }
+
+  // The read a change makes right before it goes.
+  const firstRead = async (p, press) => {
+    const known = p.calls.length;
+    p.holds.push((call) => call.method === 'GET');
+    await press();
+    await settle();
+    p.holds.length = 0;
+    return p.calls.slice(known).find((call) => !call.settled);
+  };
+  for (const [name, told] of [
+    ['adding a note', (p) => CHANGES['adding a note'].saved(p)],
+    ['moving an entity to another facet', (p) => p.notices.filter((notice) => notice.icon === 'arrow-right').length === 1],
+  ]) {
+    await test(`${name}: the read before it is answered behind a lock, and nothing is sent there`, async () => {
+      const p = await open(CHANGES[name].at, CHANGES[name].prepare);
+      const first = await firstRead(p, () => CHANGES[name].press(p));
+      p.lock();
+      await settle();
+      await answered(p, first);
+      assert.deepStrictEqual([p.j.sent, p.writes().length], [[], 0]);
+      p.unlock();
+      for (let i = 0; i < 3; i += 1) await pass(p);
+      assert.deepStrictEqual([p.j.sent, p.writes().length], [[], 0]);
+    });
+
+    await test(`${name}, nobody could speak for it, and sent again it doesn't get that far: it is still told once a return shows it`, async () => {
+      const p = await open(CHANGES[name].at, CHANGES[name].prepare);
+      p.j.next = { late: true, reply: noAnswer };
+      await CHANGES[name].press(p);
+      await settle();
+      assert.strictEqual(CHANGES[name].failed(p), unconfirmed(p));
+      p.j.next = null;
+      await CHANGES[name].press(p);
+      await settle();
+      assert.ok(asking(p));
+      // The first look asks whether it was made after all, the next is for this one.
+      p.holds.push((call) => call.method === 'GET');
+      await answer(p);
+      const known = p.calls.length;
+      for (const call of p.calls.filter((one) => !one.settled)) await answered(p, call);
+      const next = p.calls.slice(known);
+      assert.ok(next.length > 0);
+      p.holds.length = 0;
+      next.forEach((call) => {
+        p.j.get[new URL(call.url, 'http://j').pathname] = noAnswer;
+        call.fail(noAnswer());
+      });
+      for (let i = 0; i < 20 && CHANGES[name].failed(p) !== notSent(p); i += 1) await pass(p, 1000);
+      assert.deepStrictEqual([CHANGES[name].failed(p), p.j.sent.length], [notSent(p), 1]);
+      p.j.late.shift()();
+      await linkBack(p);
+      assert.strictEqual(told(p), true);
+      assert.strictEqual(p.j.sent.length, 1);
+    });
   }
 
   // What another window or the journal itself did meanwhile looks like the
@@ -1220,7 +1339,7 @@ module.exports = async function entitiesWritesCases(manifestDir) {
   };
   const listed = (p) => p.byId('journal-entity-cards-content').querySelectorAll('.journal-row');
   // The first of several, and the rest still picked and not sent.
-  const firstOnly = (p) => picks(p).filter((box) => box.checked).length === 2 && p.byId('entities-list-view').textContent.includes(notSent(p)) && p.notices.length === 1;
+  const firstOnly = (p) => picks(p).filter((box) => box.checked).length === 2 && p.byId('facet-pick-count').textContent === p.window.JournalI18n.render('journal.window.entities.delete.selected.selected', [['selected_quantity', p.window.JournalI18n.cardinalQuantity(2)], ['selected', '2']]) && p.byId('entities-list-view').textContent.includes(notSent(p)) && p.notices.length === 1;
 
   for (const [name, { at, prepare, press, commits, there, doubt = doubted }] of Object.entries({
     'choosing a photo': {
@@ -1466,6 +1585,348 @@ module.exports = async function entitiesWritesCases(manifestDir) {
     p.writes().at(-1).answer({ error: 'Entity request refused' }, 500);
     await settle();
     assert.deepStrictEqual([p.notices.at(-1).title, p.notices.at(-1).message], [unconfirmed(p), 'met in spring']);
+  });
+
+  // ---- what the owner does while a change is out
+
+  const BUTTON = (p) => { const b = p.byId('journal-detail-save-btn'); return [b.textContent, b.disabled, b.classList.contains('saved')]; };
+  for (const [how, reply] of Object.entries({
+    saved: null,
+    'not answered': [{ error: 'x' }, 500],
+    refused: [{ error: 'no', reason_code: 'invalid_entity_type' }, 400],
+  })) {
+    await test(`renaming an entity, ${how}, while others are open: each has a save button that works`, async () => {
+      const p = await open('/app/entities/#p1');
+      const idle = BUTTON(p);
+      const put = await pressed(p, () => CHANGES['renaming an entity'].press(p));
+      assert.strictEqual(p.byId('journal-detail-save-btn').disabled, true);
+      await goTo(p, '/app/entities/#p2');
+      assert.deepStrictEqual(BUTTON(p), idle);
+      if (reply) put.answer(...reply);
+      else await answered(p, put);
+      await settle();
+      for (const id of ['p2', 'p3', 'p1']) {
+        await goTo(p, `/app/entities/#${id}`);
+        assert.deepStrictEqual(BUTTON(p), idle);
+        p.byId('journal-detail-edit-name').value = `Another ${id}`;
+        submit(p, 'journal-detail-edit-form');
+        await settle();
+        if (asking(p)) await answer(p);
+        assert.strictEqual(p.j.entities.get(id).name, `Another ${id}`);
+        assert.strictEqual(p.byId('journal-detail-name').textContent, `Another ${id}`);
+      }
+    });
+  }
+
+  await test('a record that was just saved, and the next one\'s save still out: its button goes on saying so', async () => {
+    const p = await open('/app/entities/#p1');
+    CHANGES['renaming an entity'].press(p);
+    await settle();
+    assert.strictEqual(p.byId('journal-detail-save-btn').classList.contains('saved'), true);
+    await goTo(p, '/app/entities/#p2');
+    await pressed(p, () => CHANGES['renaming an entity'].press(p));
+    const saving = BUTTON(p);
+    assert.strictEqual(saving[1], true);
+    await pass(p, 2000);
+    assert.deepStrictEqual(BUTTON(p), saving);
+  });
+
+  // The five places where words are written and sent, and what the journal has of them.
+  const note = (id) => (p) => p.j.notes.find((one) => one.id === id)?.content;
+  const EDITORS = {
+    'a new note': {
+      at: '/app/entities/#p1',
+      box: (p) => p.byId('journal-notes-composer'), open: (p) => p.byId('journal-add-note-btn').click(),
+      has: (p) => p.j.notes.at(-1)?.content, both: true,
+    },
+    'a note\'s words': {
+      at: '/app/entities/#p1', prepare: withNote,
+      box: (p) => noteRow(p), open: (p) => noteDo(p, 'edit'), has: note(1),
+    },
+    'a facet\'s context': {
+      at: '/app/entities/#p1',
+      box: (p) => facetsBox(p), open: (p) => facetDo(p, 'context'), has: (p) => facetNamed(p, 'p1', 'work').description,
+      words: '.facet-rel-inline-edit textarea', save: '.facet-rel-inline-edit .btn-primary',
+    },
+    'a description on a facet\'s page': {
+      at: '/app/entities/?facet=work#p1',
+      box: (p) => p.byId('detail-description-container'), open: (p) => p.byId('detail-description-container').querySelector('.entity-desc-display').click(),
+      has: (p) => facetNamed(p, 'p1', 'work').description,
+    },
+  };
+  const LATER = {
+    answered: (p, call) => answered(p, call),
+    'its answer lost': async (p, call) => {
+      p.j.answers(call.url, { method: call.method, body: JSON.stringify(call.body) });
+      call.fail(noAnswer());
+      await settle();
+    },
+    'answered after nobody could tell': async (p, call) => {
+      const says = () => p.notices.some((notice) => notice.title === unconfirmed(p))
+        || p.doc.body.querySelectorAll('.error-message').some((line) => line.textContent === unconfirmed(p) && !line.hidden && line.style.display !== 'none');
+      for (let i = 0; i < 14 && !says(); i += 1) await pass(p, 5000);
+      assert.ok(says());
+      await answered(p, call);
+      assert.ok(!says(), 'and it no longer says so');
+    },
+  };
+  for (const [name, editor] of Object.entries(EDITORS)) {
+    const words = (p) => ONLY(p, editor.words || 'textarea', editor.box(p));
+    const save = (p) => ONLY(p, editor.save || '.btn-primary', editor.box(p));
+    const begin = async () => {
+      const p = await open(editor.at, editor.prepare);
+      editor.open(p);
+      words(p).value = 'the first words';
+      return [p, await pressed(p, () => save(p).click())];
+    };
+    for (const [how, ends] of Object.entries(LATER)) {
+      await test(`${name}, ${how}: what is typed while it is out stays, and can be saved too`, async () => {
+        const [p, call] = await begin();
+        words(p).value = 'the first words, and more';
+        await ends(p, call);
+        assert.strictEqual(editor.has(p), 'the first words');
+        assert.strictEqual(words(p)?.value, 'the first words, and more');
+        assert.strictEqual(save(p).disabled, false);
+        save(p).click();
+        await settle();
+        assert.strictEqual(editor.has(p), 'the first words, and more');
+        assert.ok(!words(p)?.checkVisibility());
+        assert.strictEqual(p.notices.length, 0);
+      });
+
+      await test(`${name}, ${how}: another begun in its place stays`, async () => {
+        const [p, call] = await begin();
+        editor.box(p).querySelectorAll('button').find((button) => button.textContent === p.window.JournalI18n.render('journal.window.entities.visible.text.cancel')).click();
+        assert.ok(!words(p)?.checkVisibility());
+        editor.open(p);
+        words(p).value = 'something else';
+        await ends(p, call);
+        assert.strictEqual(editor.has(p), 'the first words');
+        assert.strictEqual(words(p)?.value, 'something else');
+        assert.strictEqual(save(p).disabled, false);
+        save(p).click();
+        await settle();
+        assert.strictEqual(editor.has(p), 'something else');
+        if (editor.both) assert.deepStrictEqual(p.j.notes.map((one) => one.content), ['the first words', 'something else']);
+      });
+    }
+  }
+
+  await test('a description whose editor was closed while its save is out: shown once it is saved', async () => {
+    const p = await open('/app/entities/?facet=work#p1');
+    const box = p.byId('detail-description-container');
+    const call = await pressed(p, () => CHANGES['a description on a facet\'s page'].press(p));
+    box.querySelectorAll('button').at(-1).click();
+    assert.ok(!box.querySelector('textarea'));
+    await answered(p, call);
+    assert.strictEqual(box.textContent, 'lead');
+  });
+
+  await test('two notes, the second sent while the first is out: both go, and each says how it ended', async () => {
+    const p = await open('/app/entities/#p1');
+    const box = p.byId('journal-notes-composer');
+    const write = (text) => {
+      p.byId('journal-add-note-btn').click();
+      box.querySelector('textarea').value = text;
+      box.querySelector('.btn-primary').click();
+    };
+    const first = await pressed(p, () => write('the first'));
+    p.byId('journal-add-note-btn').click();
+    write('the second');
+    await settle();
+    assert.deepStrictEqual([p.j.notes.map((one) => one.content), box.hidden], [['the second'], true]);
+    first.answer({ error: 'Entity request refused', reason_code: 'invalid_request_value', detail: 'too long' }, 400);
+    await settle();
+    assert.deepStrictEqual(p.notices.map((notice) => [notice.title, notice.message]), [['too long', 'the first']]);
+  });
+
+  // Once it is in the facet it can't be added again, so the words go on where
+  // they can still be saved.
+  for (const [how, ends] of Object.entries(LATER)) {
+    await test(`adding an entity to a facet, ${how}: what is typed while it is out goes on as the facet's context`, async () => {
+      const p = await open('/app/entities/?tab=facets#p1');
+      const { press } = CHANGES['adding an entity to a facet'];
+      const call = await pressed(p, () => press(p));
+      const input = ONLY(p, '.facet-add-composer input', facetsBox(p));
+      input.focus();
+      input.value = 'neighbour, met at the fair';
+      await ends(p, call);
+      assert.ok(!ONLY(p, '.facet-add-composer', facetsBox(p))?.checkVisibility());
+      const field = ONLY(p, '[data-facet-name="home"] .facet-rel-inline-edit textarea', facetsBox(p));
+      assert.strictEqual(field?.value, 'neighbour, met at the fair');
+      assert.strictEqual(p.doc.activeElement === field, true);
+      assert.strictEqual(facetNamed(p, 'p1', 'home').description, 'neighbour');
+      ONLY(p, '[data-facet-name="home"] .facet-rel-inline-edit .btn-primary', facetsBox(p)).click();
+      await settle();
+      assert.strictEqual(facetNamed(p, 'p1', 'home').description, 'neighbour, met at the fair');
+      assert.ok(!ONLY(p, '.facet-rel-inline-edit', facetsBox(p)));
+    });
+  }
+
+  await test('an entity added to a facet, and nothing more typed: the composer closes and no editor opens', async () => {
+    for (const reply of [null, { reply: noAnswer }]) {
+      const p = await open('/app/entities/#p1');
+      p.j.next = reply;
+      CHANGES['adding an entity to a facet'].press(p);
+      await settle();
+      assert.ok(!ONLY(p, '.facet-add-composer', facetsBox(p))?.checkVisibility());
+      assert.ok(!ONLY(p, '.facet-rel-inline-edit', facetsBox(p)));
+    }
+  });
+
+  await test('an entity added to a facet after all, and the words changed since nobody could tell: they aren\'t taken for saved', async () => {
+    const p = await open('/app/entities/#p1');
+    p.j.next = { late: true, reply: noAnswer };
+    CHANGES['adding an entity to a facet'].press(p);
+    await settle();
+    assert.strictEqual(CHANGES['adding an entity to a facet'].failed(p), unconfirmed(p));
+    p.j.late.pop()();
+    p.j.next = { commit: false, reply: refusal(409, 'entity_already_exists') };
+    ONLY(p, '.facet-add-composer input', facetsBox(p)).value = 'neighbour and friend';
+    facetDo(p, 'add-submit');
+    await settle();
+    assert.strictEqual(facetNamed(p, 'p1', 'home').description, 'neighbour');
+    assert.strictEqual(ONLY(p, '[data-facet-name="home"] .facet-rel-inline-edit textarea', facetsBox(p))?.value, 'neighbour and friend');
+  });
+
+  await test('attaching on a facet\'s page: what is typed while it is out goes on as the description', async () => {
+    const p = await open('/app/entities/?facet=home#p1');
+    p.byId('attach-description').value = 'neighbour';
+    const call = await pressed(p, () => p.byId('attach-entity-btn').click());
+    p.byId('attach-description').value = 'neighbour, met at the fair';
+    await answered(p, call);
+    const box = p.byId('detail-description-container');
+    assert.strictEqual(box.querySelector('textarea')?.value, 'neighbour, met at the fair');
+    box.querySelector('.btn-primary').click();
+    await settle();
+    assert.strictEqual(facetNamed(p, 'p1', 'home').description, 'neighbour, met at the fair');
+    assert.ok(!box.querySelector('textarea'));
+
+    const q = await open('/app/entities/?facet=home#p1');
+    q.byId('attach-description').value = 'neighbour';
+    q.byId('attach-entity-btn').click();
+    await settle();
+    assert.deepStrictEqual([q.byId('detail-description-container').textContent, Boolean(q.byId('detail-description-container').querySelector('textarea'))], ['neighbour', false]);
+  });
+
+  // ---- what the owner ticks while a change of others is out
+
+  const tick = (p, box, on = true) => { box.checked = on; p.doc.dispatch(box, { type: 'change' }); };
+  const TICKED = {
+    'deleting one from the list': {
+      at: '/app/entities/', count: 1, prepare: withList, boxes: (p) => listed(p).map((row) => row.querySelector('input')), select: 'journal-select-btn',
+      press: async (p) => { p.byId('journal-pick-delete').click(); await settle(); p.byId('entityDeleteModalConfirm').click(); },
+    },
+    'deleting several from the list': {
+      at: '/app/entities/', count: 2, prepare: withList, boxes: (p) => listed(p).map((row) => row.querySelector('input')), select: 'journal-select-btn',
+      press: async (p) => { p.byId('journal-pick-delete').click(); await settle(); p.byId('entityDeleteModalConfirm').click(); },
+      // The journal's own answer for a set that stays.
+      no: [{ done: [], failed: ['p1', 'p2'].map((id) => ({ id, reason: 'busy' })) }, 200],
+    },
+    'detaching several from a facet': {
+      at: '/app/entities/?facet=work', count: 2, boxes: (p) => picks(p).filter((box) => box.classList.contains('entity-card-pick')), select: 'facet-select-btn',
+      press: async (p) => { p.byId('facet-pick-detach').click(); p.byId('confirmDetachBtn').click(); },
+    },
+    'moving several to another facet': {
+      at: '/app/entities/?facet=work', count: 2, boxes: (p) => picks(p).filter((box) => box.classList.contains('entity-card-pick')), select: 'facet-select-btn',
+      press: async (p) => { p.byId('facet-pick-move').click(); p.byId('facetMoveModalConfirm').click(); },
+    },
+  };
+  for (const [name, { at, prepare, boxes, select, press, count, no = [{ error: 'x' }, 500] }] of Object.entries(TICKED)) {
+    const started = async () => {
+      const p = await open(at, prepare);
+      p.byId(select).click();
+      for (let i = 0; i < count; i += 1) tick(p, boxes(p)[i]);
+      const call = await pressed(p, () => press(p));
+      tick(p, boxes(p)[2]);
+      return [p, call];
+    };
+    const ticked = (p) => boxes(p).map((box) => Boolean(box?.checked));
+
+    await test(`${name}, and another one ticked before the answer: that one stays ticked, the others are let go`, async () => {
+      const [p, call] = await started();
+      await answered(p, call);
+      assert.deepStrictEqual(ticked(p), [...Array(boxes(p).length - 1).fill(false), true]);
+      assert.strictEqual(p.byId(select).hidden, true, 'the owner is still picking');
+    });
+
+    await test(`${name}, not made, and another one ticked before the answer: all are ticked`, async () => {
+      const [p, call] = await started();
+      call.answer(...no);
+      await settle();
+      assert.deepStrictEqual(ticked(p), [true, count > 1, true]);
+    });
+  }
+
+  await test('several that couldn\'t be deleted aren\'t picked in another folder the owner has opened since', async () => {
+    const { at, prepare, boxes, press, no } = TICKED['deleting several from the list'];
+    const p = await open(at, prepare);
+    p.byId('journal-select-btn').click();
+    [0, 1].forEach((i) => tick(p, boxes(p)[i]));
+    const call = await pressed(p, () => press(p));
+    await goTo(p, '/app/entities/?folder=hidden');
+    call.answer(...no);
+    await settle();
+    assert.deepStrictEqual([p.location.search, p.byId('journal-pick-bar').hidden], ['?folder=hidden', true]);
+  });
+
+  await test('two erased one after the other, one also from the backups: each receipt has its own choice', async () => {
+    for (const first of [true, false]) {
+      const p = await open('/app/entities/#p1');
+      let chosen = first;
+      p.window.BackupErase = { attach() {}, detach() {}, chosenIn: () => chosen, receiptIn: () => (chosen ? 'and the backups' : '') };
+      const erase = (id) => pressed(p, async () => {
+        await goTo(p, `/app/entities/#${id}`);
+        await openDelete(p);
+        p.byId('entityDeleteModalErase').click();
+        p.byId('entityDeleteModalEraseConfirm').click();
+      });
+      const one = await erase('p1');
+      chosen = !first;
+      const two = await erase('p2');
+      assert.deepStrictEqual([one.body.backups, two.body.backups], [first, !first]);
+      for (const [call, backups] of [[one, first], [two, !first]]) {
+        await answered(p, call);
+        assert.strictEqual(p.notices.at(-1).message, backups ? 'and the backups' : undefined);
+      }
+    }
+  });
+
+  await test('attaching an entity again while its description is being written: that stays', async () => {
+    const p = await open(CHANGES['attaching an entity again'].at, CHANGES['attaching an entity again'].prepare);
+    const box = p.byId('detail-description-container');
+    box.querySelector('.entity-desc-display').click();
+    box.querySelector('textarea').value = 'half a line';
+    p.byId('detail-detach-btn').click();
+    await settle();
+    assert.strictEqual(CHANGES['attaching an entity again'].saved(p), true);
+    assert.strictEqual(box.querySelector('textarea')?.value, 'half a line');
+    assert.ok(!p.byId('entity-detail-view').classList.contains('detached'));
+  });
+
+  await test('a note in two facets, its new words saved in one: the save button works again', async () => {
+    const p = await open('/app/entities/#p1', (j) => {
+      const copies = [{ id: 1, facet: 'work', content: 'runs planning' }, { id: 2, facet: 'home', content: 'runs planning' }];
+      j.notes = [{ ...copies[0], entity: 'p1', copies }, { ...copies[1], entity: 'p1' }];
+    });
+    noteDo(p, 'edit');
+    noteRow(p).querySelector('textarea').value = 'runs reviews';
+    p.holds.push((call) => call.method === 'PATCH' && /\/home\//.test(call.url));
+    noteRow(p).querySelector('.btn-primary').click();
+    await settle();
+    p.writes().at(-1).answer({ error: 'x' }, 500);
+    await settle();
+    assert.deepStrictEqual(p.j.notes.map((one) => one.content), ['runs reviews', 'runs planning']);
+    assert.strictEqual(noteRow(p).querySelector('textarea')?.value, 'runs reviews');
+    assert.strictEqual(noteRow(p).querySelector('.btn-primary').disabled, false);
+  });
+
+  await test('words for a facet the entity was added to in another window go on as its context', async () => {
+    const p = await open('/app/entities/#p1');
+    facetDo(p, 'add-toggle');
+    ONLY(p, '.facet-add-composer input', facetsBox(p)).value = 'half a reason';
+    await locked(p, () => facets(p, 'p1', p.j.facetOf('work'), p.j.facetOf('home')));
+    assert.strictEqual(ONLY(p, '[data-facet-name="home"] .facet-rel-inline-edit textarea', facetsBox(p))?.value, 'half a reason');
   });
 
   await test('a change the page may no longer make is told in the page\'s words, not the server\'s', async () => {

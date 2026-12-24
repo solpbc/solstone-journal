@@ -2171,11 +2171,13 @@ function postJson(payload) {
 }
 
 // What is there right before a change goes out, for one that is told by
-// comparing with it. Without that nothing is sent. The owner may leave
-// meanwhile, and the change they pressed still goes.
+// comparing with it. Without that nothing is sent, nor behind a lock. The owner
+// may leave meanwhile, and the change they pressed still goes.
 async function readFirst(url) {
   try {
-    return await window.apiJson(url, { scope: 'shell' });
+    const now = await window.apiJson(url, { scope: 'shell', cache: 'no-store' });
+    if (window.solDashboardLock?.covered === true) throw new Error('locked');
+    return now;
   } catch (cause) {
     throw Object.assign(new window.ApiError({
       status: 0, statusText: '', serverMessage: window.SolWrites.unsettledText('not_sent'), url, cause, timestamp: Date.now(),
@@ -2437,12 +2439,13 @@ function openRun(ctx, arrival) {
           send: () => { sent = true; return change.send(); },
           late: (ending) => { openDoubts.delete(subject); tell(ending); },
         });
-        if (sent && result.state === 'unconfirmed') {
+        const went = sent && !result.error?.unsent;
+        if (went && result.state === 'unconfirmed') {
           const open = { from, seen, check: change.check, shown: change.shown, late: tell, since: turn };
           openDoubts.set(subject, open);
           // A view that has gone reads and draws nothing any more.
           ctx.onDispose(() => { open.check = open.late = null; });
-        } else if (!sent && before && result.state !== 'saved') {
+        } else if (!went && before && result.state !== 'saved') {
           // Unsent, it leaves the one before it as open as it was.
           openDoubts.set(subject, before);
         }
@@ -2870,8 +2873,8 @@ function runDay(ctx, page) {
     ownerBanner.appendChild(panel);
   }
 
-  function removeDiscoveryCluster(clusterId) {
-    dayDiscoveryClusters = dayDiscoveryClusters.filter((cluster) => String(cluster.cluster_id) !== String(clusterId));
+  function removeDiscoveryCluster(voice) {
+    dayDiscoveryClusters = dayDiscoveryClusters.filter((cluster) => !window.SpeakersWhoIsThis.isVoice(voice, cluster));
     renderDayDiscoveryBanner();
   }
 
@@ -2901,6 +2904,7 @@ function runDay(ctx, page) {
       context: page.context,
       apiJson,
       read: ctx.read,
+      first: readFirst,
       settle: ctx.settle,
       began: ctx.began,
       notSavedText,
@@ -2911,16 +2915,14 @@ function runDay(ctx, page) {
         beginOwnerTeachHandoff();
         navigateToOwnerHelp();
       },
-      onIdentified: ({ clusterId }) => {
-        removeDiscoveryCluster(clusterId);
+      onIdentified: (voice) => {
+        removeDiscoveryCluster(voice);
         loadSegments();
         if (selectedSegment && selectedSource) {
           loadReview(selectedSegment, selectedSource);
         }
       },
-      onDismissed: ({ clusterId }) => {
-        removeDiscoveryCluster(clusterId);
-      },
+      onDismissed: removeDiscoveryCluster,
       onDoubt: () => { if (!ctx.due('discovery')) checkDiscovery(); },
       onFullyRestoredUndo: async () => {
         await refreshWhoIsThisDayContext();
@@ -4116,6 +4118,7 @@ function runDay(ctx, page) {
     return apiJson('/app/speakers/api/discovery/cache', { cache: 'no-store' })
       .then(data => {
         if (requestSeq !== dayDiscoveryRequestSeq) return false;
+        whoIsThisSheet?.listed(discoveryClusters(data));
         if (options?.again && dayDiscoveryRead && !dayDiscoveryNotice && data?.status === dayDiscoveryStatus
           && JSON.stringify(discoveryClusters(data)) === JSON.stringify(dayDiscoveryClusters)) return true;
         renderDiscoveryPayload(data);
@@ -6486,53 +6489,64 @@ function runOverview(ctx, page) {
   }
 
   async function removeKnownSample(speaker, sample) {
-    const entry = knownListenState.cache.get(speaker.entity_id);
+    const { entity_id: id } = speaker;
+    const name = speaker.name || window.JournalI18n.render('journal.window.speakers.status.text.no.name.yet');
+    const fallback = window.JournalI18n.render('journal.window.entities.copy.voice.error');
+    const entry = knownListenState.cache.get(id);
     if (!entry || entry.removing) return;
     entry.removing = true;
     entry.error = null;
     if (lastKnownData) renderKnown(lastKnownData);
-    const url = `/app/entities/api/journal/entity/${encodeURIComponent(speaker.entity_id)}/voice-samples`;
+    const url = `/app/entities/api/journal/entity/${encodeURIComponent(id)}/voice-samples`;
+    const here = () => knownListenState.expandedId === id && knownListenState.cache.get(id) === entry;
     const draw = async (result) => {
       // The browser can send it twice, and the second finds it removed.
       const changed = result.value && !result.value.removed && await hasKnownSample(url, sample.key).catch(() => true);
       if (result.state !== 'saved' || changed) {
         entry.removing = false;
-        entry.error = result.state === 'saved'
+        const text = result.state === 'saved'
           ? window.JournalI18n.render('journal.window.entities.copy.voice.changed')
-          : notSavedText(result, window.JournalI18n.render('journal.window.entities.copy.voice.error'));
+          : notSavedText(result, fallback);
+        const asked = here() && entry.confirmKey === sample.key && Array.from(knownContainer.querySelectorAll('[data-spk-confirm-remove]')).some((button) => button.dataset.spkConfirmRemove === id);
+        if (asked) entry.error = text;
         if (lastKnownData) renderKnown(lastKnownData);
-        return;
+        if (!asked && result.state === 'saved') notifyNotSaved(text, name, window.location.pathname);
+        return asked;
       }
-      stopKnownSamplePlayback();
+      // The owner can be at another of the samples, or at another voice's.
+      const shown = entry.items[Math.min(entry.index, entry.items.length - 1)]?.key;
+      if (here() && shown === sample.key) stopKnownSamplePlayback();
       entry.removing = false;
-      entry.confirmKey = null;
+      if (entry.confirmKey === sample.key) entry.confirmKey = null;
       entry.items = entry.items.filter((item) => item.key !== sample.key);
       entry.total = Math.max(0, entry.total - 1);
-      if (entry.index >= entry.items.length) entry.index = Math.max(0, entry.items.length - 1);
+      const at = entry.items.findIndex((item) => item.key === shown);
+      if (at >= 0) entry.index = at;
+      else if (entry.index >= entry.items.length) entry.index = Math.max(0, entry.items.length - 1);
       // Removing even one sample can leave a voice without a match.
       loadKnown();
       entry.status = window.JournalI18n.render('journal.window.entities.voice.removed.done');
-      if (entry.total === 0) {
-        knownListenState.expandedId = null;
-        knownListenState.cache.delete(speaker.entity_id);
-        return;
-      }
-      if (entry.items.length === 0 && entry.total > 0) {
-        loadKnownSamplesFor(speaker.entity_id);
+      if (entry.items.length === 0) {
+        if (here() && entry.total > 0) loadKnownSamplesFor(id);
+        else {
+          if (here()) knownListenState.expandedId = null;
+          if (knownListenState.cache.get(id) === entry) knownListenState.cache.delete(id);
+        }
         return;
       }
       if (lastKnownData) renderKnown(lastKnownData);
     };
     await ctx.settle({
-      subject: `voice-sample:${speaker.entity_id}:${sample.key}`,
+      subject: `voice-sample:${id}:${sample.key}`,
       intent: 'remove',
       kind: 'remove',
       send: () => ctx.read(`${url}/remove`, postJson({ key: sample.key })),
       refused: ['invalid_request'],
       check: () => hasKnownSample(url, sample.key),
       shown: (has) => !has,
+      fallback,
       draw,
-    }, speaker.name || window.JournalI18n.render('journal.window.speakers.status.text.no.name.yet'));
+    }, name);
   }
 
   function renderKnownInlineDrawer(speaker) {
@@ -6869,9 +6883,10 @@ function runOverview(ctx, page) {
     notice.textContent = COPY.SPK_THIS_IS_ME_GUIDANCE || '';
   }
 
-  function removeOverviewDiscoveryCluster(clusterId) {
-    const card = discoveryContainer.querySelector(`[data-cluster-id="${clusterId}"]`);
-    if (card) card.remove();
+  function removeOverviewDiscoveryCluster(voice) {
+    discoveryClustersById.forEach((cluster, id) => {
+      if (window.SpeakersWhoIsThis.isVoice(voice, cluster)) discoveryContainer.querySelector(`[data-cluster-id="${id}"]`)?.remove();
+    });
     discoveryDrawn = '';
     if (!discoveryContainer.querySelector('.spk-discovery-card')) {
       discoveryContainer.innerHTML = `<p class="spk-overview-muted">${escapeHtml(DISCOVERY_EMPTY)}</p>`;
@@ -6897,6 +6912,7 @@ function runOverview(ctx, page) {
       context: page.context,
       apiJson,
       read: ctx.read,
+      first: readFirst,
       settle: ctx.settle,
       began: ctx.began,
       notSavedText,
@@ -6907,14 +6923,12 @@ function runOverview(ctx, page) {
         renderOverviewThisIsMeGuidance();
         focusOverviewYourVoiceSection();
       },
-      onIdentified: ({ clusterId }) => {
-        removeOverviewDiscoveryCluster(clusterId);
+      onIdentified: (voice) => {
+        removeOverviewDiscoveryCluster(voice);
         loadKnown();
         loadQuality();
       },
-      onDismissed: ({ clusterId }) => {
-        removeOverviewDiscoveryCluster(clusterId);
-      },
+      onDismissed: removeOverviewDiscoveryCluster,
       onDoubt: () => { if (!ctx.due('discovery')) loadDiscovery(); },
       onClosed: () => {
         clearOverviewHandoff();
@@ -7093,6 +7107,7 @@ function runOverview(ctx, page) {
     return apiJson('/app/speakers/api/discovery/cache', { cache: 'no-store' })
       .then((data) => {
         if (requestSeq !== overviewDiscoveryRequestSeq) return false;
+        whoIsThisSheet?.listed(discoveryClusters(data));
         overviewDiscoveryState = data;
         overviewDiscoverySettled = true;
         if (overviewDiscoveryNotice?.retryAction === 'load') overviewDiscoveryNotice = null;
@@ -7190,6 +7205,8 @@ function runOverview(ctx, page) {
             Array.from(discoveryClustersById.values()),
           ),
         });
+        // Every voice can have a new number, the open one too.
+        whoIsThisSheet?.again();
       },
     }, DISCOVERY_SCAN_LABEL);
   }
@@ -7463,7 +7480,7 @@ function mountSpeakers(ctx) {
       const url = stateUrl(page.context);
       const state = page.state = ctx.read(url, { fresh: true });
       stateHeld = '';
-      state.then(() => { if (page.state === state && !ctx.disposed) stateHeld = url; }, () => {});
+      state.then(() => { if (page.state === state && isDay && !ctx.disposed) stateHeld = url; }, () => {});
       return state;
     },
   };
@@ -7510,12 +7527,12 @@ function mountSpeakers(ctx) {
 }
 
 // The overview's cards each say how their own read goes, so they wait for none
-// of them. A day is its list of recordings. A step to another day keeps the state
-// the view on the page has.
+// of them. A day is its list of recordings. Only a step from a day to another is
+// made in place, and keeps the state the view on the page has.
 async function speakersNeeds(route, read) {
   const context = speakersContext(route);
   await Promise.all([
-    stateUrl(context) !== stateHeld && read(stateUrl(context)),
+    !(context.isDay && stateUrl(context) === stateHeld) && read(stateUrl(context)),
     context.isDay && read(segmentsUrl(context, SEGMENT_PAGE, 0)),
   ]);
 }

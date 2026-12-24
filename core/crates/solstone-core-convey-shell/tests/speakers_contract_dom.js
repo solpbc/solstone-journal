@@ -303,7 +303,7 @@ class Element extends Target {
     else this.after(...nodes);
   }
   focus() {
-    if (!this.isConnected || !this.checkVisibility()) return;
+    if (this.disabled || !this.isConnected || !this.checkVisibility()) return;
     // The shell's modal layer: outside an open dialog the page is inert,
     // its ancestors excepted, until the layer reconciles.
     const dialog = this.ownerDocument.inertDialog;
@@ -313,6 +313,7 @@ class Element extends Target {
   blur() { if (this.ownerDocument.activeElement === this) this.ownerDocument.activeElement = this.ownerDocument.body; }
   // A click with the browser's default: a link nobody prevented loads.
   click(init = {}) {
+    if (this.disabled) return undefined;
     const event = this.ownerDocument.dispatch(this, Object.assign({ type: 'click', button: 0 }, init));
     if (!event.defaultPrevented) {
       const link = this.closest('a[href]');

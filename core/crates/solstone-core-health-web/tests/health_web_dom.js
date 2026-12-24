@@ -1127,6 +1127,7 @@ function createHeldWorkEnvironment() {
   const { doc, context, state } = env;
   vm.runInContext("answered('devices', [])", context);
   state.heldWorkCurrent = false;
+  state.cortexSeen = true;
   const section = doc.createElement('section');
   section.id = 'processingHolds';
   for (const attr of ['summary', 'notice', 'support']) {
@@ -1290,6 +1291,7 @@ test('failed or expired status retains dated hold evidence and only a snapshot c
   assert.strictEqual(env.doc.activeElement, details.querySelector('summary'));
   env.receive({ event: 'held', service: 'daily', reasons: ['root_live'] });
   assert.strictEqual(env.state.heldWorkCurrent, false);
+  env.state.cortexSeen = true;
   env.receive({ queues: { daily: 1 } }); // omitted optional fields are a supported clearance
   assert.strictEqual(env.section.hidden, true);
   assert.strictEqual(env.doc.querySelectorAll('.held-work-row').length, 0);
@@ -2162,8 +2164,9 @@ function createSpeechEnvironment(applicable = true) {
   };
 }
 
-test('refreshStatusReads records fetch of /app/health/api/speech-setup and does not fetch /app/health/api/state', async () => {
+test('refreshStatusReads records fetch of /app/health/api/speech-setup and does not fetch a state just read', async () => {
   const env = createSpeechEnvironment();
+  readWell(env.context);
   const fetchedUrls = [];
   env.context.getJson = async (url) => {
     fetchedUrls.push(url);
@@ -5456,6 +5459,9 @@ const pageScripts = [
 // With the page's own state and reads, which only its script can reach.
 const pageScript = new vm.Script(loadHealthSource().replace(/\}\)\(\);\s*$/, 'window.pageState = state; window.pageReading = reading; window.pageGlance = () => { const chosen = selectGlanceSentence(state, Date.now()); return [chosen?.key, chosen?.action ? ` ${chosen.action.label} →` : formatGlanceSentence(chosen)]; };\n})();'), { filename: 'health.js' });
 
+// What thinking reports every few seconds while it runs nothing.
+const IDLE_THINKING = { event: 'status', running_uses: 0, uses: [] };
+
 const PAGE_READS = {
   '/app/health/api/info': { hostname: 'local', local_tcp_programs: true, host_capabilities: { desktop_capture: true },
     brain: { state: 'ready', headline: 'thinking is ready' } },
@@ -5640,7 +5646,9 @@ test('a link lost for a moment keeps what live updates drew, and none of it read
 
   await page.link(true);
   page.say('supervisor', { event: 'status', services: [{ name: 'cortex' }, { name: 'observe' }], queues: {} });
-  assert.strictEqual(page.glance(), 'HEALTH_GLANCE_OK', 'old runs and imports are not counted as work now');
+  assert.strictEqual(page.glance(), 'HEALTH_GLANCE_CHECKING', 'until thinking reports, too');
+  page.say('cortex', IDLE_THINKING);
+  assert.strictEqual(page.glance(), 'HEALTH_GLANCE_OK', 'old imports are not counted as work now');
   sayRunning(page);
   await settled();
   assert.deepStrictEqual(liveCards(page), allCards);
@@ -5685,6 +5693,7 @@ test('an old crash or an old check-in is not reported as one now', async () => {
 test('a lost link never leaves the page saying all is well', async () => {
   const page = await openHealth({ [BACKUP_READ]: okBackup() });
   page.say('supervisor', { event: 'status', services: [{ name: 'cortex' }], queues: {} });
+  page.say('cortex', IDLE_THINKING);
   await settled();
   assert.strictEqual(page.glance(), 'HEALTH_GLANCE_OK');
   await page.link(false);
@@ -6225,12 +6234,14 @@ test('one missed read of the devices keeps the device line and the verdict', asy
   const active = { cid: 'phone', display_label: 'phone', capture_state: 'active', failing: false, source_delivery: null };
   const page = await openHealth({ [BACKUP_READ]: okBackup(), '/app/network/api/clients': { clients: [active] } });
   page.say('supervisor', { event: 'status', services: [{ name: 'cortex' }], queues: {} });
+  page.say('cortex', IDLE_THINKING);
   const strip = page.el('#registeredClientsStrip').textContent;
   assert.strictEqual(page.glance(), 'HEALTH_GLANCE_OK');
   const keepAlive = async (ms) => {
     for (let left = ms; left > 0; left -= 5000) {
       await page.advance(5000);
       page.say('supervisor', { event: 'status', services: [{ name: 'cortex' }], queues: {} });
+      page.say('cortex', IDLE_THINKING);
     }
   };
   page.answers['/app/network/api/clients'] = 503;
@@ -6265,6 +6276,7 @@ test('one run or import heard again says nothing of the others', async () => {
   assert.ok(card('#importerGrid', 'rt-1').includes(unavailable), 'nor the old import');
   assert.ok(!card('#importerGrid', 'rt-2').includes(unavailable));
   page.say('importer', { event: 'completed', import_id: 'import-2' });
+  page.say('cortex', IDLE_THINKING);
   assert.strictEqual(page.glance(), 'HEALTH_GLANCE_OK', 'nor is it counted as work now');
   page.say('cortex', { event: 'status', running_uses: 1, uses: [{ use_id: 'use-2', name: 'other', provider: 'local', elapsed_seconds: 1 }] });
   assert.strictEqual(liveCards(page).runs, 1);
@@ -6298,7 +6310,7 @@ async function openWell(reads = {}) {
   const page = await openHealth({ [BACKUP_READ]: okBackup(), ...reads });
   page.report = () => {
     page.say('supervisor', { event: 'status', services: [{ name: 'cortex' }], crashed: [], queues: {} });
-    page.say('cortex', { event: 'status', running_uses: 0, uses: [] });
+    page.say('cortex', IDLE_THINKING);
   };
   page.stay = async (ms) => {
     for (let left = ms; left > 0; left -= 10000) {
@@ -6355,7 +6367,7 @@ test('a thinking problem is said by headline and card until its reading ends, an
   }
 });
 
-test('a read missed on a page open for longer than three minutes ends what it showed, in card and headline', async () => {
+test('a missed read ends what the one before it showed after three minutes, in card and headline, and an error at once', async () => {
   for (const missing of [503, 500, NO_ANSWER]) {
     const thinking = await openWell();
     await thinking.stay(185000);
@@ -6363,12 +6375,16 @@ test('a read missed on a page open for longer than three minutes ends what it sh
     thinking.answers[INFO_READ] = missing;
     await thinking.back();
     await thinking.stay(10000);
+    if (missing !== 500) {
+      assert.deepStrictEqual([thinking.glance(), thinkingUnknown(thinking)], ['HEALTH_GLANCE_OK', false]);
+      await thinking.stay(180000);
+    }
     assert.deepStrictEqual([thinking.glance(), thinkingUnknown(thinking)], ['HEALTH_GLANCE_BRAIN_UNAVAILABLE', true]);
     const page = await openWell();
     await page.stay(185000);
     page.answers[STATE_READ] = missing;
     await page.back();
-    await page.stay(10000);
+    await page.stay(missing === 500 ? 10000 : 190000);
     assert.deepStrictEqual([page.glance(), thinkingUnknown(page)], ['HEALTH_GLANCE_WORK_UNAVAILABLE', false]);
     assert.strictEqual(page.el('#integrity').dataset.verdict, 'unavailable');
     assert.strictEqual(page.el('[data-health-state-error]').hidden, false);
@@ -6391,7 +6407,7 @@ test('while thinking or the state is unknown the page asks again each minute, an
   assert.deepStrictEqual([page.glance(), thinkingUnknown(page), page.el('[data-health-state-error]').hidden], ['HEALTH_GLANCE_OK', false, true]);
   const reads = [INFO_READ, STATE_READ].map(page.count);
   await page.stay(130000);
-  assert.deepStrictEqual([INFO_READ, STATE_READ].map(page.count), reads, 'an answer ends that');
+  assert.deepStrictEqual([INFO_READ, STATE_READ].map(page.count), reads.map(count => count + 1), 'an answer is only renewed');
 });
 
 test('what the last receipt found stays listed when the state is unknown, with its actions', async () => {
@@ -6399,7 +6415,7 @@ test('what the last receipt found stays listed when the state is unknown, with i
   const button = page.el('[data-integrity-action="trash-original"]');
   page.answers[STATE_READ] = 500;
   await page.back();
-  assert.deepStrictEqual([page.el('#integrity').dataset.verdict, page.glance()], ['needs_attention', 'HEALTH_GLANCE_INTEGRITY_ATTENTION']);
+  assert.deepStrictEqual([page.el('#integrity').dataset.verdict, page.glance()], ['needs_attention', 'HEALTH_GLANCE_WORK_UNAVAILABLE'], 'the card dates it, and the headline can not');
   assert.ok(page.el('[data-integrity-action="trash-original"]') === button);
 });
 
@@ -6911,6 +6927,7 @@ async function openWaiting(routes = Object.keys(GLANCE_READS)) {
   };
   page.report = async () => {
     page.say('supervisor', { event: 'status', services: [{ name: 'cortex' }], crashed: [], queues: {} });
+    page.say('cortex', IDLE_THINKING);
     await settled();
   };
   return page;
@@ -7077,7 +7094,9 @@ test('an old count of work to try again is neither a note nor the headline', asy
       if (extra.backlog && way.startsWith('one read')) continue;
       const page = await openAside(extra);
       await lose(page);
-      assert.deepStrictEqual([...headline(page), noteOf(page)], ['HEALTH_GLANCE_WORK_UNAVAILABLE', true, null], way);
+      // A day that keeps failing is known from the state, not from the live status.
+      const known = extra.backlog && way === 'the live status is lost';
+      assert.deepStrictEqual([...headline(page), noteOf(page)], [known ? 'HEALTH_GLANCE_WORK_RETRY' : 'HEALTH_GLANCE_WORK_UNAVAILABLE', true, null], way);
     }
   }
 });
@@ -7463,4 +7482,294 @@ test('a late receipt older than the one held says nothing of the disk either', a
   reply({ status: 'ok', integrity: { ...PAGE_READS[STATE_READ].integrity, checked_at_ms: 2000, journal_disk: disk(false) } });
   await settled();
   assert.deepStrictEqual(headline(page), ['HEALTH_GLANCE_INTEGRITY_ATTENTION', true]);
+});
+
+// ========== What a page that stays open says ==========
+
+// The page's clock moved by `off.ms`, as when the computer's own is set.
+function movedClock(page) {
+  const off = { ms: 0 };
+  const { now } = page.context.Date;
+  page.context.Date.now = () => now() + off.ms;
+  return off;
+}
+
+test('a page left open on a good link hears of new trouble within minutes', async () => {
+  const page = await openWell();
+  await page.stay(600000);
+  assert.deepStrictEqual(headline(page), ['HEALTH_GLANCE_OK', false]);
+  page.answers[STATE_READ] = integrityWith({ state: 'needs_attention', findings: [emptyOriginal()] });
+  await page.stay(150000);
+  assert.deepStrictEqual(headline(page), ['HEALTH_GLANCE_INTEGRITY_ATTENTION', true]);
+  page.answers[INFO_READ] = blockedBrain();
+  await page.stay(150000);
+  assert.deepStrictEqual(headline(page), ['HEALTH_GLANCE_BRAIN_ATTENTION', true]);
+});
+
+test('a work list that is out of date is read again', async () => {
+  const listed = (page) => workWith({ inventory: { ...PAGE_READS[STATE_READ].work.inventory, as_of_ms: vm.runInContext('Date.now()', page.context),
+    next_pass_ms: vm.runInContext('Date.now()', page.context) + 300000 } });
+  const page = await openWell();
+  page.answers[STATE_READ] = stateWith(listed(page));
+  await page.back();
+  await page.stay(500000);
+  assert.deepStrictEqual(headline(page), ['HEALTH_GLANCE_WORK_UNAVAILABLE', true]);
+  page.answers[STATE_READ] = stateWith(listed(page));
+  await page.stay(150000);
+  assert.deepStrictEqual(headline(page), ['HEALTH_GLANCE_OK', false]);
+});
+
+test('renewing the state never calls it unknown while the answer takes its time', async () => {
+  const page = await openWell();
+  for (const route of [STATE_READ, INFO_READ]) {
+    page.answers[route] = () => new Promise(resolve => { page.context.setTimeout(() => resolve(PAGE_READS[route]), 25000); });
+  }
+  const asked = page.count(STATE_READ);
+  for (let at = 0; at < 600000; at += 10000) {
+    await page.stay(10000);
+    assert.deepStrictEqual(headline(page), ['HEALTH_GLANCE_OK', false], `${at / 1000} s`);
+  }
+  assert.ok(page.count(STATE_READ) > asked + 2);
+});
+
+test('renewing a state that says the same leaves every control, focus and what a press left to say as they were', async () => {
+  const search = { state: 'failing', text: 'search needs attention', index: { retained_prune_guarded: true, edges_failed: true, last_finished_check_at_ms: 1800000000000 } };
+  const agents = { ok: true, count: 1, label: 'errors today', items: [{ id: 'use-9', type: 'agent', name: 'flow', error: 'failed', ts: 1800000000000 }] };
+  const states = {
+    'days behind': { ...heldWork(unitHold('u1'), unitHold('u2', '20261121'), { day: '20261119', reason: 'corrupt_input', count: 1 }),
+      ...backlogWith({ oldest_pending_day: '20261120', pending_days: 2, unfinished_activities: { activities: 2, day_count: 1, oldest_day: '20261119' } }),
+      search_index: search, agent_errors: agents, storage_privacy: privacyState(false),
+      integrity: { ...PAGE_READS[STATE_READ].integrity, state: 'needs_attention', findings: [emptyOriginal(), oldFacet, damagedLines], ...olderMissing('090000_60') } },
+    'one day behind': { ...olderWork(), ...backlogWith({ oldest_pending_day: '20261120', pending_days: 1 }) },
+  };
+  for (const [name, saved] of Object.entries(states)) {
+    const again = () => JSON.parse(JSON.stringify(saved));
+    const page = await openWell({ [STATE_READ]: again });
+    page.answers['/app/health/api/retry-work'] = 500;
+    if (name === 'days behind') await press(page, '.held-work-row button');
+    if (name === 'days behind') await press(page, '[data-held-retry-all-open]');
+    // The headline is drawn with each live status, and the devices each minute.
+    const drawn = () => ['a', 'button', 'summary', 'input', 'select'].flatMap(tag => page.doc.querySelectorAll(tag)).filter(control => !control.closest('#registeredClientsStrip') && !control.closest('#healthGlance'));
+    const controls = drawn();
+    const said = shownText(page, '[data-retry-feedback]');
+    const link = page.el('.backlog-verdict-day');
+    link.focus();
+    const asked = page.count(STATE_READ);
+    await page.stay(130000);
+    assert.ok(page.count(STATE_READ) > asked);
+    const shown = new Set(drawn());
+    assert.deepStrictEqual(controls.filter(control => !shown.has(control)).map(control => `${control.className} ${control.textContent}`), [], name);
+    assert.ok(page.doc.activeElement === link, name);
+    assert.strictEqual(shownText(page, '[data-retry-feedback]'), said);
+    assert.strictEqual(page.el('[data-held-retry-all-confirm]').hidden, name !== 'days behind', 'an open question stays');
+  }
+});
+
+test('a clock set back makes what was read before it old, not new', async () => {
+  for (const back of [600000, 3600000]) {
+    const page = await openWell();
+    page.answers[INFO_READ] = page.answers[STATE_READ] = 503;
+    await page.back();
+    assert.deepStrictEqual(headline(page), ['HEALTH_GLANCE_OK', false]);
+    const off = movedClock(page);
+    off.ms = -back;
+    await page.stay(10000);
+    assert.deepStrictEqual([...headline(page), thinkingUnknown(page)], ['HEALTH_GLANCE_WORK_UNAVAILABLE', true, true], `${back}`);
+    // Nor is it new again once the clock is right.
+    off.ms = 0;
+    await page.stay(10000);
+    assert.deepStrictEqual([...headline(page), thinkingUnknown(page)], ['HEALTH_GLANCE_WORK_UNAVAILABLE', true, true], `${back}`);
+  }
+});
+
+test('a clock set back never keeps an old live status, or a device that stopped reporting', async () => {
+  const page = await openWell();
+  movedClock(page).ms = -3600000;
+  // Other events go on, and nothing says how the services are.
+  for (let i = 0; i < 4; i += 1) {
+    page.say('logs', { event: 'line', line: 'x', stream: 'stdout', name: 'cortex' });
+    page.clock.advance(5000);
+    await settled();
+  }
+  assert.deepStrictEqual(headline(page), ['HEALTH_GLANCE_WORK_UNAVAILABLE', true]);
+
+  const devices = await openWell();
+  devices.say('observe', { event: 'status', stream: 'desk', mode: 'screencast', audio: { threshold_hits: 7 } });
+  assert.deepStrictEqual(headline(devices), ['HEALTH_GLANCE_OK', false]);
+  movedClock(devices).ms = -3600000;
+  await devices.stay(10000);
+  assert.deepStrictEqual(headline(devices), ['HEALTH_GLANCE_CLIENT_SILENT', false]);
+});
+
+test('an answer that slept with the device is as old as its asking', async () => {
+  let old;
+  const page = await openHealth({ [BACKUP_READ]: okBackup(), [STATE_READ]: new Promise(resolve => { old = resolve; }) });
+  const off = movedClock(page);
+  const report = async () => {
+    page.say('supervisor', { event: 'status', services: [{ name: 'cortex' }], crashed: [], queues: {} });
+    page.say('cortex', IDLE_THINKING);
+    await settled();
+  };
+  await report();
+  await page.show(false);
+  page.answers[STATE_READ] = 503;
+  // No timer runs meanwhile.
+  off.ms = 7200000;
+  old(stateWith({}));
+  await page.show(true);
+  await report();
+  assert.deepStrictEqual(headline(page), ['HEALTH_GLANCE_WORK_UNAVAILABLE', true]);
+  page.answers[STATE_READ] = PAGE_READS[STATE_READ];
+  page.clock.advance(60000);
+  await report();
+  assert.deepStrictEqual(headline(page), ['HEALTH_GLANCE_OK', false], 'one asked for since is new');
+});
+
+test('what the state said leads the headline only while it holds', async () => {
+  for (const extra of [integrityWith({ state: 'needs_attention', findings: [emptyOriginal()] }), stateWith({ storage_privacy: privacyState(false) }),
+    { ...PAGE_READS[STATE_READ], journal_disk: { low: true } }]) {
+    const page = await openWell({ [STATE_READ]: extra });
+    const [first] = headline(page);
+    assert.ok(['HEALTH_GLANCE_INTEGRITY_ATTENTION', 'HEALTH_GLANCE_STORAGE_PRIVACY'].includes(first), first);
+    await page.link(false);
+    assert.strictEqual(page.glance(), first);
+    page.clock.advance(3600000);
+    await settled();
+    assert.strictEqual(page.glance(), 'HEALTH_GLANCE_DEVICES_UNAVAILABLE');
+  }
+});
+
+test('thinking that stopped reporting is no part of the good line', async () => {
+  const page = await openHealth({ [BACKUP_READ]: okBackup() });
+  const services = async (ms) => {
+    for (let left = ms; left >= 0; left -= 5000) {
+      page.say('supervisor', { event: 'status', services: [{ name: 'cortex' }], crashed: [], queues: {} });
+      if (left) page.clock.advance(5000);
+      await settled();
+    }
+  };
+  await services(25000);
+  assert.deepStrictEqual(headline(page), ['HEALTH_GLANCE_CHECKING', false]);
+  await services(10000);
+  assert.deepStrictEqual(headline(page), ['HEALTH_GLANCE_BRAIN_UNAVAILABLE', true]);
+  page.say('cortex', IDLE_THINKING);
+  assert.deepStrictEqual(headline(page), ['HEALTH_GLANCE_OK', false]);
+  await services(25000);
+  assert.deepStrictEqual(headline(page), ['HEALTH_GLANCE_OK', false]);
+  await services(10000);
+  assert.deepStrictEqual(headline(page), ['HEALTH_GLANCE_BRAIN_UNAVAILABLE', true], 'as the vitals say');
+});
+
+test('a problem that is known leads every part that is not', async () => {
+  const wrong = {
+    'a search problem': [stateWith({ search_index: { state: 'failing', text: 'search needs attention' } }), 'HEALTH_GLANCE_BRAIN_ATTENTION'],
+    'an urgent finding': [integrityWith({ state: 'needs_attention', findings: [emptyOriginal()] }), 'HEALTH_GLANCE_INTEGRITY_ATTENTION'],
+    'an unfinished check': [integrityWith({ state: 'incomplete', incomplete: true, days_checked: 1, days_total: 5 }), 'HEALTH_GLANCE_INTEGRITY_INCOMPLETE'],
+    'a day that keeps failing': [stateWith(failingDay()), 'HEALTH_GLANCE_WORK_RETRY'],
+  };
+  const unsure = { ...PAGE_READS[INFO_READ], brain: { state: 'unknown', headline: 'thinking status unavailable' } };
+  const unknown = {
+    'the devices': (page) => { page.answers[DEVICES_READ] = 500; },
+    'the backup': (page) => { page.answers[BACKUP_READ] = 500; },
+    thinking: (page) => { page.answers[INFO_READ] = 500; },
+    'thinking, by its own word': (page) => { page.answers[INFO_READ] = unsure; },
+    'the live status': (page) => { page.report = () => page.say('supervisor', { event: 'status-error' }); },
+    'the work list': (page) => { page.answers[STATE_READ] = { ...page.answers[STATE_READ], work: { ...PAGE_READS[STATE_READ].work, inventory: { ...PAGE_READS[STATE_READ].work.inventory, next_pass_ms: 1 } } }; page.clock.advance(200000); },
+    'the days behind': (page) => { page.answers[STATE_READ] = { ...page.answers[STATE_READ], backlog: { ...page.answers[STATE_READ].backlog, freshness: { state: 'stale' } } }; },
+  };
+  for (const [problem, [state, key]] of Object.entries(wrong)) {
+    const page = await openWell({ [STATE_READ]: state });
+    const said = () => [...headline(page), page.el('#healthGlanceSentence').textContent];
+    const known = said();
+    assert.deepStrictEqual(known.slice(0, 2), [key, true]);
+    // One after the other, until nothing else is known.
+    for (const [part, lose] of Object.entries(unknown)) {
+      lose(page);
+      await page.back();
+      assert.deepStrictEqual(said(), known, `${problem}, without ${part}`);
+    }
+  }
+  // Said by itself, what isn't known still leads.
+  const page = await openWell({ [INFO_READ]: unsure });
+  assert.deepStrictEqual([...headline(page), page.el('#healthGlanceSentence').textContent], ['HEALTH_GLANCE_BRAIN_ATTENTION', true, unsure.brain.headline]);
+});
+
+// ========== A row stays the row of its steps ==========
+
+test('a request that ends after its row has changed is told on the row that has its step now', async () => {
+  const page = await openWell({ [STATE_READ]: heldWork(unitHold('u1'), unitHold('u2')) });
+  const answers = [TOOK.retry, new Promise(resolve => { page.second = resolve; })];
+  page.answers['/app/health/api/retry-work'] = () => answers.shift();
+  const button = page.el('.held-work-row button');
+  button.focus();
+  await press(page, '.held-work-row button');
+  // The first has run by the time the page looks again.
+  page.answers[STATE_READ] = heldWork(unitHold('u2'));
+  await page.back();
+  assert.strictEqual(page.el('.held-work-row').dataset.key, 'unit:u2');
+  assert.ok(page.doc.activeElement === button, 'and focus stays');
+  page.second(500);
+  await settled();
+  assert.ok(heldSaid(page).endsWith(word(page, 'journal.window.shared.write.unconfirmed')), heldSaid(page));
+});
+
+test('a day tried again keeps what became of it when something else holds the day', async () => {
+  const change = UNREADABLE['one day processed again'];
+  const page = await openChange(change);
+  let end;
+  page.answers[change.route] = () => new Promise(resolve => { end = resolve; });
+  await change.press(page);
+  page.answers[STATE_READ] = heldWork({ day: '20261120', reason: 'segment_prerequisites', count: 1 }, { day: '20261120', reason: 'corrupt_input', count: 1 });
+  await page.back();
+  end(500);
+  await settled();
+  const said = page.doc.querySelectorAll('.held-work-row').map(row => [row.dataset.key.split(':').at(-1), row.querySelector('[data-retry-feedback]').textContent !== '']);
+  assert.deepStrictEqual(said, [['segment_prerequisites', true], ['corrupt_input', false]]);
+});
+
+test('a request that ends while its row is on another page of the list is told when the row is back', async () => {
+  const many = Array.from({ length: 31 }, (_, i) => unitHold(`u${i}`, String(20261101 + i)));
+  const page = await openWell({ [STATE_READ]: heldWork(...many) });
+  let end;
+  page.answers['/app/health/api/retry-work'] = () => new Promise(resolve => { end = resolve; });
+  await press(page, '.held-work-row button');
+  await press(page, '[data-held-list="work"] [data-held-next]');
+  assert.strictEqual(page.doc.querySelectorAll('.held-work-row').length, 1);
+  await press(page, '[data-held-list="work"] [data-held-previous]');
+  await press(page, '.held-work-row button');
+  assert.strictEqual(page.count('/app/health/api/retry-work'), 1, 'it is still busy when its page is back');
+  await press(page, '[data-held-list="work"] [data-held-next]');
+  end(500);
+  await settled();
+  await press(page, '[data-held-list="work"] [data-held-previous]');
+  assert.strictEqual(heldSaid(page), word(page, 'journal.window.shared.write.unconfirmed'));
+});
+
+test('recording every older missing original records the list the question named, and no other', async () => {
+  const change = UNREADABLE['recording every older missing original'];
+  const page = await openChange(change);
+  page.answers[change.route] = change.reply;
+  const asked = [];
+  const lists = [['090000_60', '100000_60', '110000_60'], null];
+  page.context.window.SolQuestion.ask = async ({ message }) => {
+    asked.push(message);
+    // The journal's list grows while the first question is open.
+    const next = lists.shift();
+    if (next) page.answers[STATE_READ] = integrityWith({ checked_at_ms: 1500, ...olderMissing(...next) });
+    return true;
+  };
+  await change.press(page);
+  const title = (count) => page.context.window.JournalI18n.render('journal.window.health.integrity.older.missing.bulk.confirm.title',
+    [['count', String(count)], ['quantity', page.context.window.JournalI18n.cardinalQuantity(count)]]);
+  assert.deepStrictEqual(asked.map(message => message.split('\n')[0]), [title(2), title(3)]);
+  assert.strictEqual(page.count(change.route), 1);
+});
+
+test('recording every older missing original sends nothing when its list can\'t be read again', async () => {
+  const change = UNREADABLE['recording every older missing original'];
+  const page = await openChange(change);
+  page.answers[STATE_READ] = 500;
+  await change.press(page);
+  assert.deepStrictEqual([page.count(change.route), change.said(page)], [0, word(page, 'journal.window.health.integrity.action.failed')]);
+  assert.ok(page.free());
 });
