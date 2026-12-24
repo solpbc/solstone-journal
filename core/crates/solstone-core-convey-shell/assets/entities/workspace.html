@@ -4027,8 +4027,8 @@ body.presentation-mode .entity-desc { color: var(--ink-soft); }
   // and the answer is then the second one's: busy with the first, not found or
   // there already. So those are never in `refused`. `already` are other refusals
   // that can mean it was made; then the saved state decides. `before` reads what
-  // is there first, and `shown` is given that too.
-  async function settleEntitiesChange(ctx, { url, method = 'POST', payload, refused = [], already = [], from, before, shown, late, ...what }) {
+  // is there first, and `shown` is given that too. `going` gets the request.
+  async function settleEntitiesChange(ctx, { url, method = 'POST', payload, refused = [], already = [], from, before, first, going, shown, late, ...what }) {
     const { subject } = what;
     const key = `${ctx.view}\u0000${subject}`;
     const doubt = entityDoubts.get(key);
@@ -4040,14 +4040,16 @@ body.presentation-mode .entity-desc { color: var(--ink-soft); }
     const result = await window.SolWrites.settle(ctx, {
       ...what,
       intent: JSON.stringify([method, url, payload ?? null]),
-      first: before && (async () => { was = await before(entitiesFirst); }),
+      first: before ? async () => { was = await before(entitiesFirst); } : first,
       send: () => {
         sent = true;
-        return ctx.read(url, {
+        const request = ctx.read(url, {
           method,
           noAuthRedirect: true,
           ...(payload === undefined ? {} : { headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(payload) }),
         });
+        if (going) going(request);
+        return request;
       },
       shown: seen,
       refused: (error) => [error.status, error.reasonCode, error.payload?.reason].some((code) => refusals.includes(code)),
@@ -4170,19 +4172,45 @@ body.presentation-mode .entity-desc { color: var(--ink-soft); }
     }
   }
 
+  // When a hide of a note's copy was last open, by its subject. One without an
+  // answer can land at any time, so it stays open until something shows it.
+  const noteHides = new Map();
+
   // Changes a note of an entity's in one facet: its words, or whether it's hidden.
-  function changeEntityNote(ctx, entityId, note, { content, hide }, late) {
+  // `keep` is the copy that stays in place of this one, so this one is hidden only
+  // while that one shows and nothing sent before can still hide it.
+  function changeEntityNote(ctx, entityId, note, { content, hide, keep }, late) {
+    const subjectOf = ({ facet, id }) => `note:${facet}:${entityId}:${id}`;
+    const subject = subjectOf(note);
+    const refused = ['missing_required_field'];
+    const landed = () => { if (noteHides.has(subject)) noteHides.set(subject, Date.now()); };
     const url = `/app/entities/api/${encodeURIComponent(note.facet)}/entity/${encodeURIComponent(entityId)}/observations/${encodeURIComponent(note.id)}`;
     return settleEntitiesChange(ctx, {
       ...(content === undefined ? { url: `${url}/${hide ? 'hide' : 'unhide'}` } : { url, method: 'PATCH', payload: { content } }),
       from: `${entityNotesUrl(entityId)} ${note.facet}`,
-      subject: `note:${note.facet}:${entityId}:${note.id}`,
+      subject,
       repeatable: true,
-      refused: ['missing_required_field'],
+      refused,
+      first: keep && (async (end) => {
+        const began = Date.now();
+        const [kept, now] = await Promise.all([keep, note].map(async ({ facet, id }) => (await readEntitiesNotes(entitiesFirst, entityId, facet)).get(id)));
+        if (kept?.hidden !== false) end({ state: 'not_sent', outdated: true });
+        else if (now?.hidden !== false) end({ state: 'saved', earlier: true });
+        else if (noteHides.get(subjectOf(keep)) >= began) end({ state: 'unconfirmed' });
+      }),
+      going: hide && ((request) => {
+        const before = noteHides.get(subject);
+        noteHides.set(subject, Infinity);
+        request.then(landed, (error) => {
+          if (window.writeOutcome(error, { refused }) !== 'unknown') noteHides.set(subject, before ?? 0);
+        });
+      }),
       check: () => readEntitiesNotes(ctx, entityId, note.facet),
       shown: (notes) => {
         const now = notes.get(note.id);
-        return Boolean(now) && (content === undefined ? now.hidden === hide : now.content === content);
+        const made = Boolean(now) && (content === undefined ? now.hidden === hide : now.content === content);
+        if (made && content === undefined) landed();
+        return made;
       },
       late,
     });
@@ -5547,12 +5575,12 @@ function renderObservationItem(obs, { facet = false, curatable = false, entity =
     const notifyMutated = async (info) => {
       if (typeof onMutated === 'function') await onMutated(info);
     };
-    const setHidden = (list, hide, late) => changeNoteCopies(list, (copy, ending) => changeEntityNote(ctx, entity.id, copy, { hide }, ending), late);
-    // What a press did to only some of the copies is read again; the notice
-    // says the rest isn't done.
-    const failedCopies = (button, errBox) => (text, { done }) => {
+    const setHidden = (list, change, late) => changeNoteCopies(list, (copy, ending) => changeEntityNote(ctx, entity.id, copy, change, ending), late);
+    // What a press did to only some of the copies, or found changed, is read
+    // again; the notice says the rest isn't done.
+    const failedCopies = (button, errBox) => (text, { done, outdated }) => {
       button.disabled = false;
-      if (done?.length) {
+      if (done?.length || outdated) {
         notifyMutated({ kind: 'part', row });
         return false;
       }
@@ -5662,7 +5690,7 @@ function renderObservationItem(obs, { facet = false, curatable = false, entity =
           const keepTitle = keepCopy.facet_title || keepCopy.facet;
           const otherCopies = copies.filter((c) => c.facet !== keepSlug);
           const otherTitles = formatFacetTitleList(otherCopies.map((c) => c.facet_title || c.facet));
-          return { keepSlug, keepTitle, otherCopies, otherTitles };
+          return { keepSlug, keepCopy, keepTitle, otherCopies, otherTitles };
         };
         const syncKeepCopy = () => {
           const { keepTitle, otherTitles } = describeKeep();
@@ -5677,15 +5705,15 @@ function renderObservationItem(obs, { facet = false, curatable = false, entity =
         select.onchange = syncKeepCopy;
         syncKeepCopy();
         submitBtn.onclick = async () => {
-          const { keepSlug, keepTitle, otherCopies, otherTitles } = describeKeep();
+          const { keepSlug, keepCopy, keepTitle, otherCopies, otherTitles } = describeKeep();
           if (!keepSlug || otherCopies.length === 0) return;
           submitBtn.disabled = true;
           errBox.hidden = true;
           // With any copy hidden, the choice it offers is no longer the one there
-          // is: another facet kept from here would hide the note in all of them.
-          const close = () => { if (editorSlot.contains(panel)) editorSlot.replaceChildren(); };
+          // is, also in a panel opened again since.
+          const close = () => { if (editorSlot.querySelector('.note-move-panel')) editorSlot.replaceChildren(); };
           const failed = failedCopies(submitBtn, errBox);
-          await followChange((late) => setHidden(otherCopies, true, late), {
+          await followChange((late) => setHidden(otherCopies, { hide: true, keep: keepCopy }, late), {
             item: row.content,
             fallback: window.JournalI18n.render('journal.window.entities.curation.notes.error.hide'),
             done: () => {
@@ -5708,7 +5736,7 @@ function renderObservationItem(obs, { facet = false, curatable = false, entity =
               }],
             }),
             failed: (text, result) => {
-              if (result.done?.length) close();
+              if (result.done?.length || result.outdated) close();
               return failed(text, result);
             },
           });
@@ -5811,7 +5839,7 @@ function renderObservationItem(obs, { facet = false, curatable = false, entity =
     hideBtn.textContent = window.JournalI18n.render('journal.window.entities.curation.notes.menu.hide');
     hideBtn.onclick = async () => {
       hideBtn.disabled = true;
-      await followChange((late) => setHidden(copies, true, late), {
+      await followChange((late) => setHidden(copies, { hide: true }, late), {
         item: row.content,
         fallback: window.JournalI18n.render('journal.window.entities.curation.notes.error.hide'),
         done: () => notifyMutated({ kind: 'hide', row }),
