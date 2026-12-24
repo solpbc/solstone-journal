@@ -13,7 +13,7 @@ use solstone_core_time::{LocalResult, from_local};
 use super::{
     Choice, ChoiceError, Diary, DiaryRow, FileError, FoldSide, Ledger, Limit, MAX_PLAN_BYTES,
     Occurrence, Plan, PlanRequest, PlannedFile, REVIEW_PAGE_LEN, ReviewKind, ReviewPage, ReviewRow,
-    ReviewSample, STREAM,
+    ReviewSample, STREAM, StoredOccurrence,
 };
 use crate::daylio::read::truncate_sample;
 use crate::shared::window_by_offset;
@@ -833,14 +833,37 @@ pub fn plan(diary: &Diary, request: &PlanRequest<'_>) -> Result<Plan, FileError>
     })
 }
 
+/// The order a recording's notes are written in.
+fn written_order(a: &Occurrence, b: &Occurrence) -> std::cmp::Ordering {
+    a.source_civil_date
+        .cmp(&b.source_civil_date)
+        .then_with(|| a.source_civil_minute.cmp(&b.source_civil_minute))
+        .then_with(|| a.fingerprint.cmp(&b.fingerprint))
+        .then_with(|| a.ordinal.cmp(&b.ordinal))
+}
+
 fn sort_occurrences(occs: &mut [&Occurrence]) {
-    occs.sort_by(|a, b| {
-        a.source_civil_date
-            .cmp(&b.source_civil_date)
-            .then_with(|| a.source_civil_minute.cmp(&b.source_civil_minute))
-            .then_with(|| a.fingerprint.cmp(&b.fingerprint))
-            .then_with(|| a.ordinal.cmp(&b.ordinal))
-    });
+    occs.sort_by(|a, b| written_order(a, b));
+}
+
+fn note_path(occ: &Occurrence) -> String {
+    let title_stem = occ.title.replace(['\r', '\n'], " ");
+    let trimmed_stem = title_stem.trim();
+    if trimmed_stem.is_empty() {
+        format!(
+            "{} {}.md",
+            occ.source_civil_date,
+            occ.source_civil_minute.replace(':', "")
+        )
+    } else {
+        // A title-only heading drops the clock. Several titled notes can
+        // share one window, so the original clock stays on the heading.
+        format!(
+            "{} · {}.md",
+            literal_markup(trimmed_stem),
+            occ.display_clock.trim()
+        )
+    }
 }
 
 fn render_segment_notes(
@@ -849,24 +872,6 @@ fn render_segment_notes(
 ) -> (String, usize, Option<Vec<u8>>) {
     let mut note_entries = Vec::new();
     for occ in sorted_occs {
-        let title_stem = occ.title.replace(['\r', '\n'], " ");
-        let trimmed_stem = title_stem.trim();
-        let path = if trimmed_stem.is_empty() {
-            format!(
-                "{} {}.md",
-                occ.source_civil_date,
-                occ.source_civil_minute.replace(':', "")
-            )
-        } else {
-            // A title-only heading drops the clock. Several titled notes can
-            // share one window, so the original clock stays on the heading.
-            format!(
-                "{} · {}.md",
-                literal_markup(trimmed_stem),
-                occ.display_clock.trim()
-            )
-        };
-
         let body_doc = render_occurrence_body(occ);
 
         let status = if !occ.edit_lineage.is_empty() {
@@ -886,7 +891,7 @@ fn render_segment_notes(
         };
 
         note_entries.push(NoteEntry {
-            path,
+            path: note_path(occ),
             status,
             body: body_doc,
         });
@@ -925,6 +930,66 @@ pub fn render_placed(occurrences: &[Occurrence]) -> Vec<PlannedFile> {
     files
 }
 
+/// The import each note in one recording belongs to, from that recording's
+/// records.
+///
+/// `notes` are the recording's notes as written, each from its heading to its
+/// last line. Notes from several imports can share a recording. When they do,
+/// every note has to be the one its record renders. `None` is a note whose
+/// import the records don't show.
+pub fn note_imports<'a>(notes: &[&str], records: &'a [StoredOccurrence]) -> Vec<Option<&'a str>> {
+    let unknown = vec![None; notes.len()];
+    let Some(first) = records.first() else {
+        return unknown;
+    };
+    if notes.len() > records.len() {
+        return unknown;
+    }
+    if records.iter().all(|r| r.import_id == first.import_id) {
+        return vec![Some(first.import_id.as_str()); notes.len()];
+    }
+    let mut records: Vec<&StoredOccurrence> = records.iter().collect();
+    records.sort_by(|a, b| written_order(&a.occurrence, &b.occurrence));
+    let all_match = notes.len() == records.len()
+        && notes
+            .iter()
+            .zip(&records)
+            .all(|(note, record)| is_note_of(note, &record.occurrence));
+    if !all_match {
+        return unknown;
+    }
+    records
+        .iter()
+        .map(|record| Some(record.import_id.as_str()))
+        .collect()
+}
+
+fn is_note_of(note: &str, occ: &Occurrence) -> bool {
+    let written = |body: Document| {
+        let entry = NoteEntry {
+            path: note_path(occ),
+            status: None,
+            body,
+        };
+        let text = render_transcript_document(&[entry]).into_text();
+        text.lines().collect::<Vec<_>>().join("\n")
+    };
+    let whole = written(render_occurrence_body(occ));
+    if note == whole {
+        return true;
+    }
+    // Until it's next written, an edited note says what changed between its
+    // heading and its words.
+    let heading = written(Document::default());
+    !occ.edit_lineage.is_empty()
+        && whole.strip_prefix(&heading).is_some_and(|words| {
+            note.strip_prefix(&heading)
+                .is_some_and(|rest| rest.ends_with(words))
+        })
+}
+
+/// [`note_imports`] compares stored notes with this, so changing what it writes
+/// leaves the notes several imports already share without an import.
 fn render_occurrence_body(occ: &Occurrence) -> Document {
     let mut doc = Document::default();
     if !occ.mood.is_empty() {

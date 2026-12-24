@@ -307,6 +307,7 @@ solstone-core-records-web.workspace = true
 solstone-core-speaker-id.workspace = true
 solstone-core-speaker-resolve.workspace = true
 solstone-core-settings-web.workspace = true
+solstone-core-import-sources.workspace = true
 solstone-core-import-web.workspace = true
 solstone-core-photos-library.workspace = true
 solstone-core-tiles = { workspace = true, optional = true }
@@ -370,6 +371,7 @@ regex.workspace = true
 solstone-core-callosum = { workspace = true, features = ["test-hooks"] }
 solstone-core-cortex.workspace = true
 solstone-core-generate.workspace = true
+solstone-core-import.workspace = true
 solstone-core-indexer-store = { workspace = true, features = ["test-fixtures"] }
 axum = { workspace = true, features = ["tokio", "http1"] }
 jsonschema.workspace = true

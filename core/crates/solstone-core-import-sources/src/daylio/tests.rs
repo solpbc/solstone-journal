@@ -7,7 +7,7 @@ use solstone_core_time::zone;
 
 use super::{
     Choice, Column, FileError, FoldSide, Ledger, Limit, MAX_FIELD_BYTES, PlanRequest, RowFailure,
-    detects, plan, read_diary, review_page,
+    StoredOccurrence, detects, note_imports, plan, read_diary, review_page,
 };
 
 const SECRET_PHRASE: &str = "ZXQ-DIARY-PHRASE";
@@ -1282,4 +1282,77 @@ full_date,date,weekday,time,mood,activities,note_title,note
     assert_eq!(recs.len(), 1);
     let rec = recs.iter().next().unwrap();
     assert_eq!(rec.day, "20261006");
+}
+
+#[test]
+fn a_shared_recordings_notes_have_to_match_their_records() {
+    let utc = zone("UTC").unwrap();
+    let csv = "full_date,date,weekday,time,mood,activities,note_title,note\n\
+               2026-01-01,Jan 1,Thu,10:00,good,work,Garden,Picked herbs\n\
+               2026-01-01,Jan 1,Thu,10:00,rad,play,Kitchen,Made soup\n";
+    let planned = plan(
+        &read_diary(csv.as_bytes()).unwrap(),
+        &PlanRequest {
+            source_zone: &utc,
+            source_zone_name: "UTC",
+            journal_zone: &utc,
+            journal_zone_name: "UTC",
+            date_range: None,
+            records: None,
+            omit: BTreeSet::new(),
+            fold_choices: BTreeMap::new(),
+            choices: Vec::new(),
+            ledger: &Ledger::default(),
+        },
+    )
+    .unwrap();
+    let mut records: Vec<StoredOccurrence> = planned
+        .next_ledger
+        .occurrences
+        .into_iter()
+        .map(|occurrence| StoredOccurrence {
+            day: occurrence.journal_day.clone(),
+            segment: occurrence.segment_key.clone(),
+            import_id: occurrence.title.clone(),
+            occurrence,
+        })
+        .collect();
+    let written = planned.files[0].contents.trim_end();
+    let second = written.rfind("\n\n## ").unwrap();
+    let notes = [&written[..second], &written[second + 2..]];
+    let owners: Vec<_> = notes
+        .iter()
+        .map(|note| {
+            Some(if note.contains("Garden") {
+                "Garden"
+            } else {
+                "Kitchen"
+            })
+        })
+        .collect();
+
+    assert_eq!(note_imports(&notes, &records), owners);
+    records.reverse();
+    assert_eq!(note_imports(&notes, &records), owners);
+
+    // Order alone, or a missing note or record, doesn't say whose a note is.
+    let changed = notes[0].replace("Picked", "Dried").replace("Made", "Ate");
+    assert_eq!(note_imports(&[&changed, notes[1]], &records), [None, None]);
+    assert_eq!(note_imports(&notes[..1], &records), [None]);
+    assert_eq!(note_imports(&notes, &records[..1]), [None, None]);
+    assert_eq!(note_imports(&notes, &[]), [None, None]);
+    // Nor does an edited note's heading alone.
+    for record in &mut records {
+        record.occurrence.edit_lineage = vec!["earlier".to_owned()];
+    }
+    assert_eq!(note_imports(&notes, &records), owners);
+    assert_eq!(note_imports(&[&changed, notes[1]], &records), [None, None]);
+
+    for record in &mut records {
+        record.import_id = "one".to_owned();
+    }
+    assert_eq!(
+        note_imports(&[&changed, notes[1]], &records),
+        [Some("one"), Some("one")]
+    );
 }

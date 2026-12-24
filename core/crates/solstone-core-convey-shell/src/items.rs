@@ -41,6 +41,7 @@ use solstone_core_format::obsidian::{
     NOTE_TRANSCRIPT_FILE, OBSIDIAN_SOURCE, is_obsidian_stream_name,
 };
 use solstone_core_format::segment::{is_date_key, segment_key};
+use solstone_core_import_sources::daylio::{self, StoredOccurrence};
 use solstone_core_ingest::folder::{FolderState, list_synced_folders};
 use solstone_core_journal_io::paths::{
     DEFAULT_STREAM, PathOrDay, StreamLocation, read_day_segments,
@@ -83,6 +84,7 @@ struct ConfigStamp {
     streams: Vec<(String, Option<SystemTime>)>,
     folders: Vec<(String, Option<SystemTime>)>,
     imports: Vec<(String, Option<SystemTime>)>,
+    daylio_records: Option<SystemTime>,
 }
 
 #[derive(Clone, Debug, PartialEq, Eq)]
@@ -548,6 +550,7 @@ struct ScanContext {
     folder_id_by_source: HashMap<String, String>,
     imports_by_id: BTreeMap<String, ImportInfo>,
     import_by_segment: HashMap<(String, String, String), String>,
+    daylio: Arc<DaylioRecords>,
     degraded: bool,
 }
 
@@ -641,6 +644,7 @@ impl ScanContext {
 
         let mut imports_by_id = BTreeMap::new();
         let mut import_by_segment = HashMap::new();
+        let mut daylio = Arc::default();
         if include_imports {
             load_imports(
                 root,
@@ -650,6 +654,8 @@ impl ScanContext {
                 &mut import_by_segment,
                 &mut degraded,
             );
+            daylio = daylio_records(root);
+            degraded |= daylio.degraded;
         }
 
         Self {
@@ -658,8 +664,38 @@ impl ScanContext {
             folder_id_by_source,
             imports_by_id,
             import_by_segment,
+            daylio,
             degraded,
         }
+    }
+
+    /// The import each of a Daylio recording's notes belongs to. A journal
+    /// merged from another can hold the notes without their records.
+    fn daylio_note_imports(&self, day: &str, seg_key: &str, notes: &[&str]) -> Vec<Option<String>> {
+        let segment = (day.to_owned(), seg_key.to_owned());
+        if let Some(records) = self.daylio.by_segment.get(&segment) {
+            return daylio::note_imports(notes, records)
+                .into_iter()
+                .map(|id| {
+                    id.filter(|id| self.imports_by_id.contains_key(*id))
+                        .map(str::to_owned)
+                })
+                .collect();
+        }
+        let listed = if self.daylio.degraded {
+            None
+        } else {
+            let coord = (segment.0, daylio::STREAM.to_owned(), segment.1);
+            self.import_by_segment.get(&coord).cloned()
+        };
+        vec![listed; notes.len()]
+    }
+
+    fn import_label(&self, import_id: Option<&str>, stream: &str, locale: &str) -> String {
+        import_id
+            .and_then(|id| self.imports_by_id.get(id))
+            .map(|info| info.label.clone())
+            .unwrap_or_else(|| friendly_import_stream_label(stream, locale))
     }
 
     fn bound_source(&self, stream: &str) -> Option<&str> {
@@ -952,6 +988,80 @@ fn read_import_receipt(dir: &Path) -> ImportReceipt {
     }
 }
 
+const DAYLIO_RECORDS_DIR: &str = "config/daylio-imports/entries";
+/// One Daylio note's record. A note is at most a 1 MiB row.
+const MAX_DAYLIO_RECORD_BYTES: usize = 8 * 1024 * 1024;
+
+/// Daylio's own record of each note, by the day and segment that holds it.
+#[derive(Default)]
+struct DaylioRecords {
+    by_segment: HashMap<(String, String), Vec<StoredOccurrence>>,
+    degraded: bool,
+}
+
+type DaylioRecordsCache = HashMap<PathBuf, (SystemTime, Arc<DaylioRecords>)>;
+
+/// Read again only when the folder changes. An import, a delete and a recovery
+/// each move files in or out of it.
+static DAYLIO_RECORDS: LazyLock<Mutex<DaylioRecordsCache>> = LazyLock::new(Default::default);
+
+fn daylio_records(root: &Path) -> Arc<DaylioRecords> {
+    let dir = root.join(DAYLIO_RECORDS_DIR);
+    let stamp = dir_mtime(&dir);
+    if let Ok(cache) = DAYLIO_RECORDS.lock()
+        && let Some((held, records)) = cache.get(&dir)
+        && Some(*held) == stamp
+    {
+        return Arc::clone(records);
+    }
+    let records = Arc::new(read_daylio_records(&dir));
+    if let Ok(mut cache) = DAYLIO_RECORDS.lock() {
+        match stamp {
+            // A record that could not be read is tried again next time.
+            Some(stamp) if !records.degraded => {
+                cache.insert(dir, (stamp, Arc::clone(&records)));
+            }
+            _ => {
+                cache.remove(&dir);
+            }
+        }
+    }
+    records
+}
+
+fn read_daylio_records(dir: &Path) -> DaylioRecords {
+    let mut records = DaylioRecords::default();
+    let entries = match fs::read_dir(dir) {
+        Ok(entries) => entries,
+        Err(error) => {
+            records.degraded = error.kind() != std::io::ErrorKind::NotFound;
+            return records;
+        }
+    };
+    for entry in entries {
+        let Ok(entry) = entry else {
+            records.degraded = true;
+            continue;
+        };
+        let path = entry.path();
+        if path.extension().and_then(|ext| ext.to_str()) != Some("json") {
+            continue;
+        }
+        match read_bounded_string(&path, MAX_DAYLIO_RECORD_BYTES)
+            .ok()
+            .and_then(|(raw, _)| serde_json::from_str::<StoredOccurrence>(&raw).ok())
+        {
+            Some(record) => records
+                .by_segment
+                .entry((record.day.clone(), record.segment.clone()))
+                .or_default()
+                .push(record),
+            None => records.degraded = true,
+        }
+    }
+    records
+}
+
 fn load_imports(
     root: &Path,
     locale: &str,
@@ -969,6 +1079,7 @@ fn load_imports(
         return;
     };
     let mut seen = HashSet::new();
+    let mut shared_daylio = Vec::new();
     for entry in entries {
         let Ok(entry) = entry else {
             *degraded = true;
@@ -1006,7 +1117,10 @@ fn load_imports(
             if coord.1 == solstone_core_segment::PHOTOS_SOURCE {
                 continue;
             }
-            import_by_segment.insert(coord.clone(), ts.clone());
+            let other = import_by_segment.insert(coord.clone(), ts.clone());
+            if other.is_some() && coord.1 == daylio::STREAM {
+                shared_daylio.push(coord.clone());
+            }
         }
         imports_by_id.insert(
             ts.clone(),
@@ -1018,6 +1132,12 @@ fn load_imports(
                 has_filename,
             },
         );
+    }
+
+    // Two Daylio imports can list one recording, and neither says whose each
+    // note is.
+    for coord in shared_daylio {
+        import_by_segment.remove(&coord);
     }
 
     if let Ok(mut cache) = IMPORT_RECEIPTS.lock() {
@@ -1355,6 +1475,7 @@ fn compute_config_stamp(root: &Path) -> ConfigStamp {
         streams: dir_child_mtimes(&root.join("streams")),
         folders: dir_child_mtimes(&root.join("config/folders")),
         imports: dir_child_mtimes(&root.join("imports")),
+        daylio_records: dir_mtime(&root.join(DAYLIO_RECORDS_DIR)),
     }
 }
 
@@ -4207,12 +4328,13 @@ fn extract_import_segment_items(
         return Vec::new();
     };
     let coord = (day.to_owned(), stream.to_owned(), seg_key.to_owned());
-    let import_id = ctx.import_by_segment.get(&coord).cloned();
-    let import_label = import_id
-        .as_deref()
-        .and_then(|id| ctx.imports_by_id.get(id))
-        .map(|info| info.label.clone())
-        .unwrap_or_else(|| friendly_import_stream_label(stream, locale));
+    let import_id = if stream == daylio::STREAM {
+        // For a recording whose notes can't be read.
+        ctx.daylio_note_imports(day, seg_key, &[""]).remove(0)
+    } else {
+        ctx.import_by_segment.get(&coord).cloned()
+    };
+    let import_label = ctx.import_label(import_id.as_deref(), stream, locale);
     let facet = row_facet(facets, root, seg_dir, None, detail);
     let time = segment_time_hm(seg_key);
 
@@ -4274,14 +4396,22 @@ fn extract_import_segment_items(
             if is_regular_file(&note_path)
                 && let Ok((raw, _)) = read_bounded_string(&note_path, MAX_SCAN_FILE_BYTES)
             {
-                return split_import_notes(&raw, stream)
+                let notes = split_import_notes(&raw, stream);
+                let import_ids = if stream == daylio::STREAM {
+                    let texts: Vec<&str> = notes.iter().map(|n| n.markdown.as_str()).collect();
+                    ctx.daylio_note_imports(day, seg_key, &texts)
+                } else {
+                    vec![import_id; notes.len()]
+                };
+                return notes
                     .into_iter()
                     .map(|note| match sub {
                         "obsidian" => note.with_own_title(),
                         _ => note,
                     })
+                    .zip(import_ids)
                     .enumerate()
-                    .map(|(idx, note)| {
+                    .map(|(idx, (note, import_id))| {
                         let id = ItemId {
                             day: day.to_owned(),
                             stream: stream.to_owned(),
@@ -4296,8 +4426,8 @@ fn extract_import_segment_items(
                             title: note.title,
                             filename: note.source_path,
                             source_kind: "import",
-                            source_id: import_id.clone(),
-                            source_label: import_label.clone(),
+                            source_label: ctx.import_label(import_id.as_deref(), stream, locale),
+                            source_id: import_id,
                             day: day.to_owned(),
                             time: time.clone(),
                             sort_key: segment_sort_key(day, seg_key, None),
@@ -5835,6 +5965,364 @@ mod tests {
                     .ends_with(body)
             );
         }
+    }
+
+    const GARDEN_IMPORT: &str = "20261201_180000";
+    const KITCHEN_IMPORT: &str = "20261201_190000";
+    const LATER_IMPORT: &str = "20261201_200000";
+
+    /// Plan a one-note diary against what the journal holds, then write what an
+    /// import leaves: notes, records and its own list of recordings.
+    fn import_daylio(root: &Path, id: &str, zone: &str, row: &str, choices: Vec<daylio::Choice>) {
+        let entries = root.join(DAYLIO_RECORDS_DIR);
+        fs::create_dir_all(&entries).unwrap();
+        let held = read_daylio_records(&entries);
+        assert!(!held.degraded);
+        let held: Vec<StoredOccurrence> = held.by_segment.into_values().flatten().collect();
+        let ledger = daylio::Ledger {
+            version: 1,
+            occurrences: held.iter().map(|r| r.occurrence.clone()).collect(),
+        };
+        let csv = format!("full_date,date,weekday,time,mood,activities,note_title,note\n{row}\n");
+        let source_zone = jiff::tz::TimeZone::get(zone).unwrap();
+        let plan = daylio::plan(
+            &daylio::read_diary(csv.as_bytes()).unwrap(),
+            &daylio::PlanRequest {
+                source_zone: &source_zone,
+                source_zone_name: zone,
+                journal_zone: &jiff::tz::TimeZone::UTC,
+                journal_zone_name: "UTC",
+                date_range: None,
+                records: None,
+                omit: BTreeSet::new(),
+                fold_choices: BTreeMap::new(),
+                choices,
+                ledger: &ledger,
+            },
+        )
+        .unwrap();
+        assert!(plan.blockers.is_empty(), "{:?}", plan.blockers);
+        assert!(!plan.files.is_empty());
+
+        let mut segments = Vec::new();
+        for file in &plan.files {
+            let dir = root
+                .join("chronicle")
+                .join(&file.day)
+                .join(daylio::STREAM)
+                .join(&file.segment);
+            if file.contents.is_empty() {
+                fs::remove_dir_all(&dir).unwrap();
+                continue;
+            }
+            fs::create_dir_all(&dir).unwrap();
+            fs::write(dir.join(NOTE_TRANSCRIPT_FILE), &file.contents).unwrap();
+            segments.push(json!({"day": file.day, "stream": daylio::STREAM, "key": file.segment}));
+        }
+        fs::remove_dir_all(&entries).unwrap();
+        fs::create_dir_all(&entries).unwrap();
+        for occurrence in plan.next_ledger.occurrences {
+            let import_id = held
+                .iter()
+                .find(|r| r.occurrence.id == occurrence.id)
+                .map_or(id, |r| r.import_id.as_str())
+                .to_owned();
+            let name = daylio::occurrence_file_stem(&occurrence.id).unwrap() + ".json";
+            let record = StoredOccurrence {
+                day: occurrence.journal_day.clone(),
+                segment: occurrence.segment_key.clone(),
+                import_id,
+                occurrence,
+            };
+            fs::write(entries.join(name), serde_json::to_vec(&record).unwrap()).unwrap();
+        }
+
+        let import = root.join("imports").join(id);
+        fs::create_dir_all(&import).unwrap();
+        fs::write(
+            import.join("import.json"),
+            json!({"import_id": id, "source": "daylio", "original_filename": format!("{id}.csv")})
+                .to_string(),
+        )
+        .unwrap();
+        fs::write(
+            import.join("manifest.json"),
+            json!({"source_type": "daylio", "entry_count": 1}).to_string(),
+        )
+        .unwrap();
+        fs::write(
+            import.join("content_manifest.jsonl"),
+            json!({"segments": segments}).to_string(),
+        )
+        .unwrap();
+    }
+
+    fn import_garden_and_kitchen(root: &Path) {
+        fs::create_dir_all(root.join("config")).unwrap();
+        fs::write(
+            root.join("config/journal.json"),
+            r#"{"identity":{"timezone":"UTC"}}"#,
+        )
+        .unwrap();
+        import_daylio(
+            root,
+            GARDEN_IMPORT,
+            "UTC",
+            "2026-12-01,December 1,Tuesday,11:00,good,,Garden,Picked herbs.",
+            vec![],
+        );
+        import_daylio(
+            root,
+            KITCHEN_IMPORT,
+            "UTC",
+            "2026-12-01,December 1,Tuesday,11:00,rad,cooking,Kitchen,\"Made soup.\r\n\r\nShared it.\"",
+            vec![daylio::Choice::AddDistinct { incoming: 1 }],
+        );
+    }
+
+    fn daylio_items(root: &Path) -> Router {
+        router_with_clock(
+            root.to_path_buf(),
+            Some("2026-12-02T12:00:00Z".parse().unwrap()),
+        )
+    }
+
+    async fn ask(app: &Router, uri: &str) -> Value {
+        let request = Request::get(uri).body(Body::empty()).unwrap();
+        let response = app.clone().oneshot(request).await.unwrap();
+        assert_eq!(response.status(), StatusCode::OK, "{uri}");
+        let bytes = to_bytes(response.into_body(), usize::MAX).await.unwrap();
+        serde_json::from_slice(&bytes).unwrap()
+    }
+
+    /// Cache the past day the way the count does. Every folder is dated back
+    /// first, so a later change shows whatever the clock's resolution.
+    async fn warm(root: &Path, app: &Router, notes: usize) {
+        fn date_back(dir: &Path) {
+            for entry in fs::read_dir(dir).unwrap() {
+                let path = entry.unwrap().path();
+                if is_real_dir(&path) {
+                    date_back(&path);
+                }
+            }
+            let at = filetime::FileTime::from_unix_time(1_764_590_400, 0);
+            filetime::set_file_mtime(dir, at).unwrap();
+        }
+        for top in ["chronicle", "config", "imports"] {
+            date_back(&root.join(top));
+        }
+        let counted = ask(app, "/app/items/api/list?limit=0").await;
+        assert_eq!(counted["counts"]["notes"], notes);
+    }
+
+    /// Each import that lists notes, with the notes' titles. Counts, labels and
+    /// the opened notes have to agree with it.
+    async fn notes_by_import(app: &Router) -> BTreeMap<String, Vec<String>> {
+        let all = ask(app, "/app/items/api/list?kind=notes").await;
+        let mut found = BTreeMap::new();
+        for scope in all["scopes"]["imports"].as_array().unwrap() {
+            let id = scope["id"].as_str().unwrap();
+            let uri = format!("/app/items/api/list?kind=notes&scope=import:{id}");
+            let listed = ask(app, &uri).await;
+            let rows = listed["items"].as_array().unwrap();
+            assert_eq!(scope["count"], rows.len());
+            assert_eq!(listed["counts"]["notes"], rows.len());
+            let mut titles = Vec::new();
+            for row in rows {
+                let item = percent_encode_query_value(row["id"].as_str().unwrap());
+                let opened = ask(app, &format!("/app/items/api/item?id={item}")).await;
+                for note in [row, &opened] {
+                    assert_eq!(note["source_id"], id);
+                    assert_eq!(note["source_label"], format!("{id}.csv"));
+                }
+                let title = row["title"].as_str().unwrap();
+                assert!(opened["markdown"].as_str().unwrap().contains(title));
+                titles.push(title.to_owned());
+            }
+            found.insert(id.to_owned(), titles);
+        }
+        found
+    }
+
+    fn owned(pairs: &[(&str, &str)]) -> BTreeMap<String, Vec<String>> {
+        pairs
+            .iter()
+            .map(|(id, title)| ((*id).to_owned(), vec![(*title).to_owned()]))
+            .collect()
+    }
+
+    #[tokio::test]
+    async fn daylio_notes_in_one_recording_stay_with_their_own_imports() {
+        let tmp = tempfile::tempdir().unwrap();
+        let root = tmp.path();
+        import_garden_and_kitchen(root);
+        let app = daylio_items(root);
+        let both = owned(&[
+            (GARDEN_IMPORT, "Garden · 11:00"),
+            (KITCHEN_IMPORT, "Kitchen · 11:00"),
+        ]);
+        warm(root, &app, 2).await;
+        assert_eq!(notes_by_import(&app).await, both);
+
+        // A later import edits the first import's note.
+        let garden = read_daylio_records(&root.join(DAYLIO_RECORDS_DIR))
+            .by_segment
+            .into_values()
+            .flatten()
+            .find(|r| r.import_id == GARDEN_IMPORT)
+            .unwrap();
+        import_daylio(
+            root,
+            LATER_IMPORT,
+            "UTC",
+            "2026-12-01,December 1,Tuesday,11:00,good,,Garden,Picked herbs and beans.",
+            vec![daylio::Choice::RecordEdit {
+                incoming: 1,
+                target: garden.occurrence.id,
+            }],
+        );
+        let note = root.join("chronicle/20261201/import.daylio/110000_300/note_transcript.md");
+        let edited = fs::read_to_string(&note).unwrap();
+        assert!(edited.matches("beans").count() > 1, "{edited}");
+        assert_eq!(notes_by_import(&app).await, both);
+
+        warm(root, &app, 2).await;
+        let deleted = solstone_core_import_web::routes(root.to_path_buf())
+            .oneshot(
+                Request::delete(format!("/app/import/api/imports/{GARDEN_IMPORT}"))
+                    .header("content-type", "application/json")
+                    .body(Body::from("{}"))
+                    .unwrap(),
+            )
+            .await
+            .unwrap();
+        assert_eq!(deleted.status(), StatusCode::OK);
+        let deleted = to_bytes(deleted.into_body(), usize::MAX).await.unwrap();
+        let deleted: Value = serde_json::from_slice(&deleted).unwrap();
+        assert_eq!(
+            notes_by_import(&app).await,
+            owned(&[(KITCHEN_IMPORT, "Kitchen · 11:00")])
+        );
+
+        warm(root, &app, 1).await;
+        solstone_core_import::trash_kinds::with_kinds(root, |kinds| {
+            solstone_core_trash::attach(
+                root,
+                kinds,
+                deleted["trash"]["id"].as_str().unwrap(),
+                solstone_core_removals::Action::Recover,
+                solstone_core_removals::Surface::Web {
+                    page: solstone_core_removals::Page::Import,
+                },
+            )
+        })
+        .unwrap();
+        assert_eq!(notes_by_import(&app).await, both);
+    }
+
+    #[tokio::test]
+    async fn a_moved_daylio_note_stays_with_the_import_that_brought_it() {
+        let tmp = tempfile::tempdir().unwrap();
+        let root = tmp.path();
+        let row = "2026-12-01,December 1,Tuesday,11:00,good,,Garden,Picked herbs.";
+        import_daylio(root, GARDEN_IMPORT, "UTC", row, vec![]);
+        let held = read_daylio_records(&root.join(DAYLIO_RECORDS_DIR));
+        let occurrence = held.by_segment.into_values().flatten().next().unwrap();
+        let app = daylio_items(root);
+        warm(root, &app, 1).await;
+        import_daylio(
+            root,
+            LATER_IMPORT,
+            "Asia/Tokyo",
+            row,
+            vec![daylio::Choice::Replace {
+                occurrence: occurrence.occurrence.id,
+            }],
+        );
+        let stream = root.join("chronicle/20261201/import.daylio");
+        assert!(stream.join("020000_300").is_dir());
+        assert!(!stream.join("110000_300").exists());
+        assert_eq!(
+            notes_by_import(&app).await,
+            owned(&[(GARDEN_IMPORT, "Garden · 11:00")])
+        );
+    }
+
+    #[tokio::test]
+    async fn a_daylio_note_without_a_record_is_not_given_to_a_guessed_import() {
+        let tmp = tempfile::tempdir().unwrap();
+        let root = tmp.path();
+        import_garden_and_kitchen(root);
+        let app = daylio_items(root);
+        warm(root, &app, 2).await;
+
+        fs::remove_dir_all(root.join(DAYLIO_RECORDS_DIR)).unwrap();
+        assert!(notes_by_import(&app).await.is_empty());
+        let list = ask(&app, "/app/items/api/list?kind=notes").await;
+        assert_eq!(list["degraded"], false);
+        for row in list["items"].as_array().unwrap() {
+            assert_eq!(row["source_id"], Value::Null);
+            assert_eq!(row["source_label"], "Daylio");
+        }
+
+        // One import alone lists this recording.
+        let alone = tempfile::tempdir().unwrap();
+        let root = alone.path();
+        let row = "2026-12-01,December 1,Tuesday,11:00,good,,Garden,Picked herbs.";
+        import_daylio(root, GARDEN_IMPORT, "UTC", row, vec![]);
+        fs::remove_dir_all(root.join(DAYLIO_RECORDS_DIR)).unwrap();
+        assert_eq!(
+            notes_by_import(&daylio_items(root)).await,
+            owned(&[(GARDEN_IMPORT, "Garden · 11:00")])
+        );
+    }
+
+    #[tokio::test]
+    async fn a_damaged_daylio_record_is_reported_and_read_again() {
+        let tmp = tempfile::tempdir().unwrap();
+        let root = tmp.path();
+        import_garden_and_kitchen(root);
+        let app = daylio_items(root);
+        let both = notes_by_import(&app).await;
+        assert_eq!(both.len(), 2);
+        warm(root, &app, 2).await;
+
+        let entries = root.join(DAYLIO_RECORDS_DIR);
+        let path = fs::read_dir(&entries)
+            .unwrap()
+            .next()
+            .unwrap()
+            .unwrap()
+            .path();
+        let record = fs::read(&path).unwrap();
+        // Replaced the way the importer replaces a file.
+        fs::remove_file(&path).unwrap();
+        fs::write(&path, "{").unwrap();
+        let list = ask(&app, "/app/items/api/list?kind=notes").await;
+        assert_eq!(list["degraded"], true);
+        assert_eq!(list["counts"]["notes"], 2);
+        assert!(notes_by_import(&app).await.is_empty());
+
+        // Repaired in place, which leaves the folder's own time alone.
+        fs::write(&path, record).unwrap();
+        let list = ask(&app, "/app/items/api/list?kind=notes").await;
+        assert_eq!(list["degraded"], false);
+        assert_eq!(notes_by_import(&app).await, both);
+
+        // With no record left to read, the one import that lists the recording
+        // could still be the wrong one.
+        let alone = tempfile::tempdir().unwrap();
+        let root = alone.path();
+        let row = "2026-12-01,December 1,Tuesday,11:00,good,,Garden,Picked herbs.";
+        import_daylio(root, GARDEN_IMPORT, "UTC", row, vec![]);
+        for entry in fs::read_dir(root.join(DAYLIO_RECORDS_DIR)).unwrap() {
+            fs::write(entry.unwrap().path(), "{").unwrap();
+        }
+        let app = daylio_items(root);
+        let list = ask(&app, "/app/items/api/list?kind=notes").await;
+        assert_eq!(list["degraded"], true);
+        assert_eq!(list["counts"]["notes"], 1);
+        assert!(notes_by_import(&app).await.is_empty());
     }
 
     #[test]

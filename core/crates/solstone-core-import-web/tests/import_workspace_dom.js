@@ -5625,6 +5625,25 @@ function runLeadsCardBrowseByKindLinkRules() {
     'failed import does not render browse-by-kind link'
   );
 
+  const takeout = { source_type: 'google_takeout', original_filename: 'takeout.zip' };
+  for (const [importJson, linked] of [
+    [takeout, true],
+    [{ ...takeout, photo_run: 'run', photo_selection: 'selection', selected: 3 }, false],
+  ]) {
+    const done = ImportDetail.renderDetail({
+      timestamp: '20261201_140700',
+      status: 'success',
+      source_type: 'google_takeout',
+      imported_json: { source_type: 'google_takeout', entries_written: 3 },
+      import_json: importJson,
+    });
+    assert.equal(
+      done.includes('href="/app/items/?scope=import:20261201_140700"'),
+      linked,
+      'only photos chosen from a Takeout render no browse-by-kind link'
+    );
+  }
+
   const doneHealth = ImportDetail.renderDetail({
     timestamp: '20261201_141000',
     status: 'success',

@@ -62,7 +62,7 @@ pub mod read;
 #[cfg(test)]
 mod tests;
 
-pub use plan::{plan, render_placed};
+pub use plan::{note_imports, plan, render_placed};
 pub use read::{detects, read_diary};
 
 pub const STREAM: &str = "import.daylio";

@@ -599,6 +599,8 @@ details_label: window.JournalI18n.render('journal.window.import.detail.details.l
   function canBrowseImportByKind(data, importedJson, importJson, derived) {
     if (!derived || derived.code !== 'success') return false;
     if (!hasValue(data?.timestamp)) return false;
+    // Photos chosen from a Takeout go to the photo library, not to an import.
+    if (hasValue(importJson?.photo_run)) return false;
     const rawType = String(
       data?.source_type || importedJson?.source_type || importedJson?.importer
       || importJson?.source_type || importJson?.source || ''
