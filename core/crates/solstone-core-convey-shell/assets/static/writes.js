@@ -462,7 +462,7 @@
         await Promise.all(out.map((sent) => sent.over));
         act.unsent = null;
       }
-      if (out.some((sent) => sent.answered === 'unknown')) act.end({ state: 'not_sent' });
+      if (out.some((sent) => ['unknown', 'denied'].includes(sent.answered))) act.end({ state: 'not_sent' });
       else if (!repeatable && out.some((sent) => sent.answered === 'saved')) act.end({ state: 'unconfirmed' });
     }
 

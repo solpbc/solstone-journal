@@ -113,6 +113,7 @@ function makeJournal() {
     if (String(init.method || 'GET').toUpperCase() === 'GET') {
       if (String(url).includes('/api/shell')) {
         journal.accessReads += 1;
+        if (journal.accessHeld) return;
         resolve(json(200, {}));
         return;
       }
@@ -2147,6 +2148,24 @@ test('one from before two locks is waited for too, and so is each of several', a
   await ends('ok');
   assert.deepStrictEqual([again.state, page.journal.commits], ['saved', ['old one', 'another', 'newest']]);
 });
+
+for (const press of ['press', 'add']) {
+  for (const status of ['401', '403']) {
+    test(`one from before a lock that isn't allowed any more, ${status}: the next ${press} isn't sent while access is looked up`, async () => {
+      for (const answered of ['after the yes', 'while the question is up']) {
+        const { page, ends, is } = await overtaking({ press, ask: answered === 'after the yes' });
+        page.journal.accessHeld = true;
+        await ends(status);
+        if (answered !== 'after the yes') page.sayYes();
+        await flush();
+        is('not_sent', 1, [], answered);
+        assert.strictEqual(page.journal.accessReads, 1, 'access is looked up');
+        await page.clock.advance(120000);
+        is('not_sent', 1, [], answered);
+      }
+    });
+  }
+}
 
 test('once it has gone behind the first, the time it waited for that is over', async () => {
   const { page, next, ends } = await overtaking();
