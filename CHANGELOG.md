@@ -62,6 +62,7 @@ Format adapted from [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ### Fixed
 
+- security fix: if a line in your body data was damaged, an agent with the body permission could get everything on that line, including things you hadn't let it see: a workout's exact coordinates, cycle and pregnancy details, or part of a night or workout from a day you'd hidden. your journal can't tell whether that happened. now agents don't get damaged lines at all. the lines stay in your journal.
 - in French, Italian and Spanish, some lines about the trash said voice data you'd cleared had been erased, when you could still recover it. they now say it was removed.
 - if you added two rules quickly on the settings view, under "what to leave out of screen descriptions", one of them could go missing. in 2.0.120, the second could run into the first in the box and stay unsaved, or be saved with it as one rule. your journal may not have left out what you meant it to. now each rule is saved by itself. if you've ever added rules one right after another, check your list for any that are missing or ran together.
 - on the settings view, pronouns that aren't in the list were cleared if you went into the pronouns field and out again. now they stay unless you change them.
@@ -109,6 +110,8 @@ Format adapted from [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 - when you imported an audio recording, your journal could summarize it in English even if it was set to write in another language. those summaries now follow that setting more reliably.
 - on the entities view, a facet with no entities in it yet now shows the names your journal found there lately, so you can star the ones you want. before, it said there was nothing there. you can also add a name yourself from that page.
 - in rare cases, editing a person on the entities view could change someone else's details instead, or not save. now the edit goes to the person you opened, and if your journal can't be sure who that is, nothing is saved.
+- a recording you deleted could come back as a moment behind a connection on the entities view, if your journal was still working on it when you deleted it. now it stays out.
+- if your journal couldn't tell which facet a screen belonged to, because a facet's settings couldn't be read or two facets had the same id, search could miss what was new or changed. now search keeps up. those screens still stay out of connected agents' reach until the facet is fixed.
 - on the memories view, the side rail no longer covers part of the date picker.
 - some dates didn't fit their sentence, such as "you paused backup on today" or "your Garmin Personal API key expires on tomorrow". those lines now give the date.
 - on the memories view, a photo from today that you have open no longer closes each time something new comes into your journal. what's new appears when you close the photo.
