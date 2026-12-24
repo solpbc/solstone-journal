@@ -13241,6 +13241,67 @@ fn get_activity_sources_staged_marker_is_unavailable() {
 }
 
 #[test]
+fn unfiled_activity_changes_visibility_without_granting_segment_access() {
+    let journal = base_activity_journal();
+    allow_legacy_markdown(&journal);
+    let day = "20260308";
+    for (segment, facet, body) in [
+        ("090000_300", "__", "withheldneedle\n"),
+        ("090500_300", "alpha", "permittedneedle\n"),
+    ] {
+        write_segment_transcript(journal.path(), day, "default", segment, facet, body);
+    }
+    write_activity_line(
+        journal.path(),
+        "__",
+        day,
+        "act_filed",
+        "Filed Title",
+        100,
+        None,
+        Some(&["090000_300", "090500_300"]),
+        None,
+        None,
+        Some("default"),
+        None,
+        None,
+    );
+    let allow = |id: &str| {
+        PermissionStore::open(journal.path())
+            .set_permission(
+                CONNECTION,
+                ReadPermission {
+                    categories: vec!["facets".into(), "transcripts".into(), "messages".into()],
+                    scope: ReadScope::Facets {
+                        ids: vec![id.into()],
+                    },
+                },
+            )
+            .unwrap();
+    };
+    let list = || probe(&journal, "list_activities", json!({"day":day})).unwrap();
+    allow(FACET_A);
+    assert_eq!(list()["activities"], json!([]));
+    solstone_core_facets::move_unfiled_activities(journal.path(), "__", "alpha", FACET_A).unwrap();
+    let activity = &list()["activities"][0];
+    assert_eq!(activity["title"], "Filed Title");
+    let arg = json!({"reference":activity["reference"]});
+    let sources = probe(&journal, "get_activity_sources", arg.clone()).unwrap();
+    assert!(sources.to_string().contains("permittedneedle"));
+    assert!(!sources.to_string().contains("withheldneedle"));
+    assert_stream_link_words(
+        &journal,
+        activity["reference"].as_str().unwrap(),
+        "default",
+        "permittedneedle",
+        "withheldneedle",
+    );
+    allow(FACET_B);
+    assert_eq!(list()["activities"], json!([]));
+    assert!(probe(&journal, "get_activity_sources", arg).is_err());
+}
+
+#[test]
 fn get_activity_sources_cross_facet_permissions() {
     let journal = base_activity_journal();
     allow_legacy_markdown(&journal);
