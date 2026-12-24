@@ -2264,6 +2264,53 @@ fn ac15_ac16_exam_bound_is_unquantified_when_live_drops_cannot_fill_the_page() {
         out.empty_note.as_deref(),
         Some(crate::dispatch::SEARCH_EMPTY_INCOMPLETE)
     );
+    // A browse sees every one of those rows: with none it can resume from, it
+    // hands out no cursor either.
+    let browse = probe(
+        &journal,
+        "search",
+        json!({"query": "", "day_from": "20260901", "day_to": "20260930", "limit": 1}),
+    )
+    .unwrap();
+    assert_eq!(browse["returned"], 0, "{browse}");
+    assert!(browse["next_cursor"].is_null(), "{browse}");
+    assert_eq!(browse["coverage"]["live_examination_complete"], false);
+    // One result per day, with a readable day ahead of those rows: the second
+    // page only replays that day, so it can't hand out the same place again.
+    let newer = "20260915";
+    let newer_path = format!("{newer}/{STREAM}/{SEGMENT}/talents/audio.md");
+    write_segment_transcript(
+        journal.path(),
+        newer,
+        STREAM,
+        SEGMENT,
+        "alpha",
+        "a later day",
+    );
+    fs::write(
+        journal.path().join("chronicle").join(&newer_path),
+        "a later day",
+    )
+    .unwrap();
+    plant_chunk(
+        journal.path(),
+        &newer_path,
+        newer,
+        STREAM,
+        0,
+        "a later day",
+        "transcripts",
+        "segment_assigned",
+        &[FACET_A],
+    );
+    let mut args = json!({"query": "", "dedup": "day", "day_from": "20260901", "day_to": "20260930", "limit": 1});
+    let page = probe(&journal, "search", args.clone()).unwrap();
+    assert_eq!(page["results"][0]["date"], newer, "{page}");
+    args["cursor"] = page["next_cursor"].clone();
+    let page = probe(&journal, "search", args).unwrap();
+    assert_eq!(page["returned"], 0, "{page}");
+    assert!(page["next_cursor"].is_null(), "{page}");
+    assert_eq!(page["coverage"]["live_examination_complete"], false);
     let serialized = result.to_string();
     for forbidden in ["count", "percent", "range", "remaining", "dropped"] {
         assert!(
@@ -22849,6 +22896,160 @@ fn places_browse_keeps_the_examination_boundary_and_resumes_on_the_older_day() {
     assert!(first["next_cursor"].is_null());
 }
 
+/// A day whose only recording is one spoken line, which a search can return.
+fn write_spoken_day(root: &Path, day: &str) {
+    let dir = root.join("chronicle").join(day).join("desk/090000_300");
+    fs::create_dir_all(dir.join("talents")).unwrap();
+    fs::write(dir.join("talents/facets.json"), r#"[{"facet":"alpha"}]"#).unwrap();
+    let line = json!({"sentence_id": 1, "speaker": 1, "start": "09:00:10", "text": "a quiet morning at home"});
+    fs::write(
+        dir.join("audio.jsonl"),
+        format!("{{\"raw\":\"audio.flac\"}}\n{line}\n"),
+    )
+    .unwrap();
+}
+
+/// Every page of a search, following each `next_cursor` as given: the dates it
+/// returned, and the last page.
+fn page_to_end(journal: &tempfile::TempDir, mut args: Value) -> (Vec<String>, Value) {
+    let mut dates = Vec::new();
+    for _ in 0..50 {
+        let page = probe(journal, "search", args.clone())
+            .unwrap_or_else(|error| panic!("refused after {} results: {error:?}", dates.len()));
+        dates.extend(
+            page["results"]
+                .as_array()
+                .unwrap()
+                .iter()
+                .map(|row| row["date"].as_str().unwrap().to_owned()),
+        );
+        if page["next_cursor"].is_null() {
+            return (dates, page);
+        }
+        args["cursor"] = page["next_cursor"].clone();
+    }
+    panic!("still paging after {} results", dates.len());
+}
+
+#[test]
+fn a_day_browse_pages_to_the_oldest_day_through_busy_days() {
+    let journal = fixture();
+    let root = journal.path();
+    // Each batch of rows holds one day, so a page runs out of budget on rows of
+    // days it already answered, and the range holds more rows than a replay
+    // from its start would read.
+    let per_day = 100;
+    let day_count = crate::dispatch::MAX_SEARCH_SUMMARY_EXAMINED_ROWS / per_day + 20;
+    let first = jiff::civil::date(2025, 1, 1);
+    let mut days: Vec<String> = (0..day_count)
+        .map(|offset| {
+            first
+                .checked_add(jiff::Span::new().days(offset as i64))
+                .unwrap()
+                .strftime("%Y%m%d")
+                .to_string()
+        })
+        .collect();
+    let activities = root.join("facets/alpha/activities");
+    fs::create_dir_all(&activities).unwrap();
+    for day in &days {
+        let lines: String = (0..per_day)
+            .map(|i| {
+                format!(
+                    "{}\n",
+                    json!({"id": format!("a_{i}"), "title": format!("Session {i}"), "activity": "writing", "created_at": i})
+                )
+            })
+            .collect();
+        fs::write(activities.join(format!("{day}.jsonl")), lines).unwrap();
+    }
+    solstone_core_indexer_store::scan::scan_journal(root, true).unwrap();
+    PermissionStore::open(root)
+        .set_permission(
+            CONNECTION,
+            ReadPermission {
+                categories: vec!["facets".into()],
+                scope: ReadScope::WholeJournal,
+            },
+        )
+        .unwrap();
+
+    let (dates, last) = page_to_end(
+        &journal,
+        json!({"query": "", "dedup": "day", "limit": 20, "day_from": days[0], "day_to": days[day_count - 1]}),
+    );
+    days.reverse();
+    assert_eq!(dates, days);
+    assert_eq!(last["coverage"]["live_examination_complete"], true);
+}
+
+#[test]
+fn a_day_browse_named_in_words_stays_in_its_dates_on_every_page() {
+    let journal = fixture();
+    let root = journal.path();
+    let this_month = jiff::Timestamp::now()
+        .to_zoned_datetime(solstone_core_journal_config::owner_zone(root))
+        .date()
+        .first_of_month();
+    let last_month = this_month.yesterday().unwrap();
+    let before = last_month.first_of_month().yesterday().unwrap();
+    let expected: Vec<String> = [
+        last_month,
+        last_month.yesterday().unwrap(),
+        last_month.first_of_month(),
+    ]
+    .map(|day| day.strftime("%Y%m%d").to_string())
+    .into();
+    let before = before.strftime("%Y%m%d").to_string();
+    for day in expected.iter().chain([&before]) {
+        write_spoken_day(root, day);
+    }
+    solstone_core_indexer_store::scan::scan_journal(root, true).unwrap();
+    PermissionStore::open(root)
+        .set_permission(
+            CONNECTION,
+            ReadPermission {
+                categories: vec!["transcripts".into()],
+                scope: ReadScope::WholeJournal,
+            },
+        )
+        .unwrap();
+    let (dates, _) = page_to_end(
+        &journal,
+        json!({"query": "last month", "dedup": "day", "limit": 1}),
+    );
+    assert_eq!(dates, expected);
+}
+
+#[test]
+fn a_day_browse_that_ends_a_page_on_a_place_document_moves_to_the_next_day() {
+    let journal = fixture();
+    let root = journal.path();
+    for day in ["20260309", "20260307"] {
+        write_spoken_day(root, day);
+        fs::write(
+            root.join("chronicle").join(day).join("location.md"),
+            "At the library\n\nAt the market\n",
+        )
+        .unwrap();
+    }
+    solstone_core_indexer_store::scan::scan_journal(root, true).unwrap();
+    PermissionStore::open(root)
+        .set_permission(
+            CONNECTION,
+            ReadPermission {
+                categories: vec!["places".into(), "transcripts".into()],
+                scope: ReadScope::WholeJournal,
+            },
+        )
+        .unwrap();
+    let args = json!({"query": "", "dedup": "day", "limit": 1, "day_from": "20260307", "day_to": "20260309"});
+    let first = probe(&journal, "search", args.clone()).unwrap();
+    assert_eq!(first["results"][0]["content_kind"], "places", "{first}");
+    let (dates, _) = page_to_end(&journal, args);
+    assert_eq!(dates, ["20260309", "20260307"]);
+}
+
 /// A journal where one older activity names Alice and `newer` visible
 /// activities on later days name only Bob.
 fn person_behind_newer_activities(newer: usize) -> tempfile::TempDir {
@@ -30869,6 +31070,41 @@ fn search_non_summary_truncation_metadata_lookahead_and_privacy() {
         assert_eq!(partial_omit["has_more"], false);
         assert_eq!(partial_omit["coverage"]["live_examination_complete"], false);
         assert_eq!(partial_omit["truncated"], true);
+
+        // 4e. Row 1,000 is a segment since moved to a facet this connection
+        // can't read: the cursor still resolves and reaches row 1,001.
+        let index = solstone_core_indexer_store::db::open_index(root).unwrap();
+        index
+            .execute(
+                "DELETE FROM chunks WHERE path = ?1 AND idx = 0",
+                params![act_path],
+            )
+            .unwrap();
+        drop(index);
+        let moved = root.join("chronicle/20260310/desk/090000_300/talents");
+        fs::create_dir_all(&moved).unwrap();
+        fs::write(moved.join("facets.json"), "[{\"facet\":\"beta\"}]").unwrap();
+        fs::write(moved.join("audio.md"), "captest moved\n").unwrap();
+        plant_chunk(
+            root,
+            "20260310/desk/090000_300/talents/audio.md",
+            "20260310",
+            "desk",
+            0,
+            "captest moved",
+            "transcripts",
+            "segment_assigned",
+            &[FACET_A],
+        );
+        let mut args =
+            json!({"query": "", "day_from": "20260301", "day_to": "20260331", "limit": 5});
+        let before_moved = probe(&journal, "search", args.clone()).unwrap();
+        assert_eq!(before_moved["returned"], 1);
+        args["cursor"] = before_moved["next_cursor"].clone();
+        let past_moved = probe(&journal, "search", args).unwrap();
+        assert_eq!(past_moved["returned"], 1, "{past_moved}");
+        assert_eq!(past_moved["results"][0]["date"], "20260309");
+        assert!(past_moved["next_cursor"].is_null());
     }
 
     // Part 5: Full-page post-SQL live-drop privacy invariant across all 6 trailing drop shapes.

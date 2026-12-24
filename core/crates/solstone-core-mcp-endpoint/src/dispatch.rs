@@ -2694,7 +2694,10 @@ fn search(
     let mut seen_days: BTreeSet<String> = BTreeSet::new();
     let mut replay_anchor = if day_dedup { start_after.clone() } else { None };
     let mut replayed = 0_usize;
+    // In day mode the replay decides which days are answered, and skipping a
+    // served location document there would leave its day open.
     let mut seen_location_paths: BTreeSet<String> = resolved_cursor
+        .filter(|_| !day_dedup)
         .and_then(|(_, path)| path)
         .into_iter()
         .collect();
@@ -2713,8 +2716,16 @@ fn search(
         ));
     }
     let incoming_cursor_day = start_after.as_ref().map(|a| a.day.clone());
-    if replay_anchor.is_some() {
-        start_after = None;
+    if let Some(anchor) = &replay_anchor {
+        // Newest first, every row after the cursor is on its day or an older
+        // one, so the replay starts at the top of that day. By relevance any
+        // earlier rank can be on any day. The date range stays as it is: a
+        // range written in the query gives way to one set here.
+        start_after = anchor.score_bits.is_none().then(|| ConnectionStartAfter {
+            path: char::MAX.to_string(),
+            idx: i64::MAX,
+            ..anchor.clone()
+        });
     }
     let mut locations = BTreeMap::new();
     let mut location_documents = BTreeMap::new();
@@ -2966,19 +2977,6 @@ fn search(
                 idx: hit.metadata.idx,
                 score_bits: hit_score_bits,
             });
-            if !probing_more {
-                anchor = Some(SearchAnchor {
-                    day: hit.metadata.day.clone(),
-                    stream: hit.metadata.stream.clone(),
-                    path: hit.metadata.path.clone(),
-                    idx: hit.metadata.idx,
-                    row_id: hit.row_id,
-                    score_bits: hit_score_bits,
-                    content_fingerprint: digest(&hit.text),
-                    activity_proof: None,
-                    omit_cursor: false,
-                });
-            }
             let dedup_day = (day_dedup && solstone_core_journal_io::is_day_key(&hit.metadata.day))
                 .then(|| hit.metadata.day.clone());
             if dedup_day
@@ -2988,6 +2986,25 @@ fn search(
             {
                 continue;
             }
+            // Where the next page resumes. `resolve_search_cursor` checks the
+            // row again, so one skipped above, which has no activity proof, or
+            // one whose live classification is refused below never becomes it.
+            let anchors = !probing_more && !replaying;
+            let previous_anchor = if anchors {
+                anchor.replace(SearchAnchor {
+                    day: hit.metadata.day.clone(),
+                    stream: hit.metadata.stream.clone(),
+                    path: hit.metadata.path.clone(),
+                    idx: hit.metadata.idx,
+                    row_id: hit.row_id,
+                    score_bits: hit_score_bits,
+                    content_fingerprint: digest(&hit.text),
+                    activity_proof: None,
+                    omit_cursor: false,
+                })
+            } else {
+                None
+            };
             if location_file_day(&hit.metadata.path).is_some()
                 && seen_location_paths.contains(&hit.metadata.path)
             {
@@ -3033,6 +3050,9 @@ fn search(
                 }
             }) else {
                 live_dropped |= !probing_more;
+                if anchors {
+                    anchor = previous_anchor;
+                }
                 continue;
             };
             let (served_text, activity_proof, hidden, record, record_identity) =

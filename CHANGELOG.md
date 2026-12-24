@@ -125,6 +125,7 @@ Format adapted from [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 - on the body view, the note that Apple Health, Oura and Garmin need a journal on a computer now shows only when your journal isn't on one.
 - in rare cases, something you'd edited or deleted could still come up in search by its old words. this could happen if you'd imported a calendar again after one of its events was cancelled. now the old words leave search when you edit or delete something. to clear old words from before this update, run `solstone journal indexer --reset --rescan-full`. it builds search again from your journal.
 - search now finds words in Chinese, Thai and Burmese text written without spaces between words.
+- when a connected agent looked back over a long stretch of a large journal, asking for one result per day with no search words, the search could stop before it reached the older months, and the same day could come back twice. now it reaches the oldest day, with each day once.
 - in a large journal, after you removed a lot, search could take hours to catch up, and daily thinking could take about an hour longer. now search catches up much sooner.
 
 - once you've left, a stay over several nights now shows on every day it covers in search, beside your activities and to connected agents that can see your places. before, the first day had you arriving and never leaving, and the days between had nothing.
