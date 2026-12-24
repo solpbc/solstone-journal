@@ -4437,6 +4437,27 @@ module.exports = async function importContractCases(crateDir) {
     }
   });
 
+  await test('the button of a guide opened again while its start is out works once that start has ended', async () => {
+    for (const refused of [false, true]) {
+      const { j, p, call } = await openChange(CHANGES['a start from the guide']);
+      p.window.history.back();
+      await settle();
+      await pressOn('[data-import-source="chatgpt"]')(p);
+      const input = p.byId('guidedFileInput');
+      input.files = [{ name: 'other.zip', size: 11 }];
+      p.doc.dispatch(input, { type: 'change' });
+      await settle();
+      const button = p.byId('guidedStartBtn');
+      call.answer(refused ? { error: 'the journal said no', reason_code: 'the_reason' } : j.land(), refused ? 400 : 200);
+      await settle();
+      assert.ok(p.byId('guidedStartBtn') === button && !p.window.SolFocus.isBusy(button));
+      const sent = p.writes().length;
+      p.press(button);
+      await settle();
+      assert.ok(p.writes().length > sent, 'a press is taken');
+    }
+  });
+
   await testLocked('a lock over the list: one read, what was selected stays, and the next delete works', async () => {
     const j = keeping();
     const p = await boot(env, '/app/import/', { answers: j.answer });

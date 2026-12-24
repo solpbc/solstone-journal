@@ -8345,7 +8345,8 @@ async function startGuidedImport(source, options) {
     }
   } finally {
     importInFlight.guided = false;
-    restoreImportButton('guided', startButton);
+    // A guide opened meanwhile has a button of its own, held for this one.
+    restoreImportButton('guided', document.getElementById('guidedStartBtn') || startButton);
     if (preparedPreview) startButton.focus();
   }
 }
