@@ -6290,6 +6290,29 @@ module.exports = async function emailSourceDomCases(manifestDir) {
     }
   });
 
+  await test('another password, typed after leaving while the first is out, goes as well', async () => {
+    for (const [name, field, button] of [
+      ['connect', '#email-app-password', 'connect'], ['recoverPassword', '#email-new-password', 'save-password'],
+    ]) {
+      const { h, j } = await open(MADE[name].snap);
+      j.fate = 'slow';
+      await MADE[name].press(h);
+      h.handle.dispose();
+      h.shell.mount('email', h.root, () => {});
+      await settle();
+      if (name === 'connect') h.root.querySelector('#email-address').input('Maya@example.com');
+      h.root.querySelector(field).input('newer pass word');
+      j.fate = null;
+      await act(h, button);
+      j.answer();
+      await settle();
+      assert.strictEqual(j.sent.length, 2, name);
+      assert.strictEqual(Object.values(j.bodies[1]).includes('newer pass word'), true, name);
+      assert.ok(MADE[name].made(h) && !says(h, UNSURE), name);
+      h.handle.dispose();
+    }
+  });
+
   await test('a reason for a sign-in the page isn’t about any more is told with its mailbox, and the page stays as it is', async () => {
     const wrong = { status: 400, body: { error: 'x', code: 'auth_failed' } };
     const toGmail = async (h) => {

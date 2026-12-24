@@ -647,6 +647,11 @@
     return response.json().catch(() => null);
   }
 
+  // How often the owner has typed in a field for a secret. It tells a change
+  // from the next, so that no secret is kept to compare with. A change outlives
+  // its visit to the page, so the count does too.
+  let typed = 0;
+
   function mount(ctx, root, frame) {
     const doc = global.document;
     let disposed = false;
@@ -1152,10 +1157,6 @@
       aside: false, // whether the screen has no place of its own for it
     };
     const unsureText = () => global.SolWrites.unsettledText('unconfirmed');
-
-    // How often the owner has typed in a field for a secret. It tells a change
-    // from the next, so that no secret is kept to compare with.
-    let typed = 0;
 
     // A page that is only hidden is covered too, and its sign-in goes on. A lock
     // is what asks for the PIN.
