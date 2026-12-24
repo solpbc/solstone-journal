@@ -13,6 +13,9 @@ Format adapted from [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ### Changed
 
+- when the connection to your journal drops, you can now keep reading the view you have open, unless you've set a PIN. before, a "reconnecting to your journal" box covered it within seconds, even if you were only reading. now the box comes up only when you press something that needs your journal, and you can cancel it.
+- opening another view or another day now usually leaves the one you're on in place until the next one is ready. if it can't be opened, you usually stay where you were and can try again.
+- if a change you made didn't reach your journal, the view now says so. if your journal can't confirm a change went through, the view says that too, and asks first if making it again could do it twice. before, a change could be called failed when it had already been made.
 - on the entities view, once a glow with the front camera has taught your journal your face, you can pick your own profile pic from photos matched after that even without video meetings. profile pic prompts on your own page now address you directly instead of using your name.
 - on the today view, "how this was written" now opens the run that wrote the paragraph, starting with what it read. older paragraphs still open the list of runs.
 - on the thinking view, opening a run now shows just that run, with a link to all runs for that day.
@@ -42,6 +45,7 @@ Format adapted from [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ### Fixed
 
+- after your journal is updated to a new version, opening another view could reload the page and lose what you'd typed. now you're usually asked first.
 - if you imported two different photos taken in the same second, erasing the first import could undo your choice of activity for the second photo. a damaged photo record could also keep you from erasing a recording.
 - if a sync stopped partway through, your journal could show a message twice or leave you without a way to move that batch to the trash.
 - if a message moved during a download, your journal could save only part of an attachment. a temporary error from your mail server could also cause your journal to skip a message.
@@ -107,7 +111,7 @@ Format adapted from [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 - on the stats view, the activity heatmap now counts time once when activities or devices overlap. the time shown for each facet on the today view does the same.
 - on the stats view, all 30 days of token activity now fit on a wide screen. where they don't fit, the dates follow as you scroll.
 - on the map view, a stay over several nights now shows on every day it covers, with the same arrival, departure and place, and counts as one stay.
-- on the map view, month, week and places now show their heading and tabs right away, so you can move on while one loads. threads on the year view does the same.
+- when you reload the map view's month, week or places, or open one from a bookmark, its heading and tabs now show right away, so you can move on while the rest loads. threads on the year view does the same.
 - on the more view, a pin that couldn't be saved now says so on its own card.
 - on the activities view, on a phone or tablet, or in a narrow window, the edit form and the steps after "that's not right" now scroll to the end and have side margins. before, when you were fixing who said something, some of the people to choose from and the "back" button could be cut off.
 - on the speakers view, a segment that runs past midnight now shows its real end and length, and its later lines play from the right place. voice samples from after midnight do too.
