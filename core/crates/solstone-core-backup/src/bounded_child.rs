@@ -103,6 +103,18 @@ impl ChildFailure {
     }
 }
 
+#[cfg(any(test, feature = "test-support"))]
+thread_local! {
+    static LOSE_NEXT_CHILD: std::cell::Cell<bool> = const { std::cell::Cell::new(false) };
+}
+
+/// The next run on this thread fails without knowing how its child ended, as
+/// one does whose child couldn't be stopped. It is reaped all the same.
+#[cfg(any(test, feature = "test-support"))]
+pub fn lose_next_child() {
+    LOSE_NEXT_CHILD.set(true);
+}
+
 pub fn run(request: &Request<'_>) -> io::Result<Output> {
     run_owned(request, None, None)
         .map(CompletedChild::into_output)
@@ -778,6 +790,10 @@ fn execute_tracked(
         session.stop_readers();
     }
     let (status, stdout, stderr) = complete_session(&mut session, None)?;
+    #[cfg(any(test, feature = "test-support"))]
+    if LOSE_NEXT_CHILD.replace(false) {
+        return Err(io::Error::other("how the child ended is not known"));
+    }
     // A restic that joined the creator entry's group while that group was being
     // stopped outlives its reaped leader; the group id stays its own until it exits.
     #[cfg(target_os = "macos")]

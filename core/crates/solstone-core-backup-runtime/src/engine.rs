@@ -2524,6 +2524,16 @@ impl OwnedArchiveAdmissionFailure {
             ClosedArchiveAdmissionOwner::Retired(retirement) => Some(retirement.owned_clock()),
         }
     }
+    /// Nothing of this admission is running and it wrote no archive.
+    pub fn quiescent(&self) -> bool {
+        match &self.inner.owned {
+            ClosedArchiveAdmissionOwner::Prepared(_) | ClosedArchiveAdmissionOwner::Retired(_) => {
+                true
+            }
+            ClosedArchiveAdmissionOwner::Readback(readback) => readback.quiescent(),
+        }
+    }
+
     /// End a refused admission that leaves nothing running or written. Its
     /// broker request already returned; a read whose children are not all
     /// known reaped still holds.

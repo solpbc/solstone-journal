@@ -301,6 +301,30 @@ impl ArchivePayload {
         }
     }
 
+    /// Whether an approval that ended uncertain may let go: no thread or child
+    /// of it is running, so nothing it owns can still change the journal. A
+    /// restart leaves no more than dropping it does, and the next job clears or
+    /// refuses what it finds. An unwound actor proves nothing, so it holds.
+    fn approval_at_rest(&self) -> bool {
+        match self {
+            Self::ProofHeld { proof, .. } => proof.quiescent(),
+            Self::ReadHeld { read, .. } => read.quiescent(),
+            Self::AdmissionFailure(failure) => failure.quiescent(),
+            // Only a read whose every child was reaped reaches a finish; what
+            // is left is the local carrier.
+            Self::ProofFinished { runtime, .. }
+            | Self::Unknown {
+                runtime,
+                report: None,
+            } => runtime.state() == DirectReadFinishState::Held,
+            // Neither ever starts a child. A local one hands back no custody
+            // to look at its lock by.
+            Self::OrdinaryHeld(held) => held.revalidate_activity().is_ok(),
+            Self::UnusedRetirement(_) => true,
+            _ => false,
+        }
+    }
+
     fn matches(
         &self,
         reservation: &Reservation,
@@ -589,6 +613,8 @@ pub fn handoff(
         // this same admission mutex excludes a successor.
         drop(returned);
         state.archive.reservation = None;
+    } else if let_go(&mut state, &returned) {
+        drop(returned);
     } else {
         let current = state.current.as_mut().expect("checked current");
         current.worker_active = false;
@@ -598,6 +624,49 @@ pub fn handoff(
         state.archive.retained.push(*returned);
     }
     Ok(())
+}
+
+/// End an approval's own uncertain return once nothing of it runs. Its answer
+/// stays what it was. The caller drops the return, and the journal with it,
+/// under this same mutex. One whose lock isn't the one it took still holds.
+fn let_go(state: &mut operation::OperationState, returned: &RejectedArchiveReturn) -> bool {
+    if state.archive.approval.generation != Some(returned.generation())
+        || !state.archive.matches(&returned.ticket)
+        || returned
+            .custody
+            .as_ref()
+            .is_some_and(|custody| custody.revalidate().is_err())
+        || !returned.payload.approval_at_rest()
+    {
+        return false;
+    }
+    let Some(current) = state
+        .current
+        .as_mut()
+        .filter(|current| current.generation == returned.generation())
+    else {
+        return false;
+    };
+    current.worker_active = false;
+    let mut terminal = returned.terminal.clone();
+    // Everything may have been removed, but how it ended isn't certain.
+    if terminal.phase == "done" {
+        terminal.phase = "degraded".into();
+        terminal.reason_code = Some("failed".into());
+    }
+    operation::apply_terminal(current, terminal);
+    state
+        .archive
+        .approval
+        .let_go(removal::state_of(&returned.payload));
+    state.archive.reservation = None;
+    true
+}
+
+/// Stands in for `removal::start`, which only takes a reviewed selection.
+#[cfg(all(test, windows, feature = "full-tests"))]
+pub(crate) fn own_as_approval(slot: &SharedOperationSlot, generation: u64) {
+    slot.lock().unwrap().archive.approval.generation = Some(generation);
 }
 
 /// A released return owns nothing, so it is never retained. Its own reservation
@@ -635,6 +704,9 @@ pub(crate) fn observe_retained(state: &mut operation::OperationState) {
                     continue;
                 }
                 Err(payload) => returned.payload = payload,
+            }
+            if let_go(state, &returned) {
+                continue;
             }
         }
         state.archive.retained.push(returned);
@@ -680,6 +752,8 @@ pub(crate) fn settle_closed(slot: &SharedOperationSlot) {
         };
         if released && state.archive.matches(&returned.ticket) {
             discharge_released(&mut state, &returned);
+        } else if let_go(&mut state, &returned) {
+            drop(returned);
         } else {
             state.archive.retained.push(returned);
         }

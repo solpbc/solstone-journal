@@ -179,6 +179,12 @@ impl OwnedArchiveApproval {
     pub(crate) fn expected_marks(&self) -> &[Mark] {
         &self.expected
     }
+    pub(crate) fn quiescent(&self) -> bool {
+        match &self.read {
+            ClosedApprovalRead::Read(read) => read.quiescent(),
+            ClosedApprovalRead::Held(read) => read.quiescent(),
+        }
+    }
     pub(crate) fn readback_error(&self) -> Option<ReadbackError> {
         match &self.read {
             ClosedApprovalRead::Read(_) => None,

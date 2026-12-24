@@ -10,7 +10,9 @@ use solstone_core_backup::archive_admission::Clock;
 use solstone_core_backup_runtime::DirectReadFinishState;
 use solstone_core_journal_io::JournalRoot;
 use solstone_core_journal_io::activity::{ActivityAdmissionError, ActivityLease, TeardownLease};
-use solstone_core_journal_io::media::{MediaDirectory, RemovalEffect};
+use solstone_core_journal_io::media::{
+    MediaDirectory, MediaPrimitive, RemovalEffect, run_with_nth_media_hook,
+};
 use solstone_core_journal_io::paths::SegmentLayout;
 use solstone_core_retention::archive_catalog::{codec, read_complete_catalog};
 use solstone_core_retention::archive_proof::{
@@ -18,9 +20,7 @@ use solstone_core_retention::archive_proof::{
 };
 use solstone_core_retention::content::{ClosedHandlerSet, JournalMedia};
 use solstone_core_retention::marks::{Mark, MarkId, MarkState, Proposal, Register, RemovalClass};
-use solstone_core_retention::remove_marked::{
-    OwnedReviewedArchiveRun, ReviewedArchiveFinishRefusal,
-};
+use solstone_core_retention::remove_marked::OwnedReviewedArchiveRun;
 use solstone_core_retention::review_context::{
     check_review_context, load_at_root, read_review_context,
 };
@@ -47,12 +47,25 @@ enum Cut {
 }
 thread_local! { static CONTROL: Cell<Option<Cut>> = const { Cell::new(None) }; }
 
+type Opened = Box<dyn FnOnce(&SharedOperationSlot) + Send>;
+
 #[derive(Default)]
 pub(super) struct DispatchControl {
     pause: Option<(std::sync::mpsc::Sender<()>, std::sync::mpsc::Receiver<()>)>,
     resolver_panic: bool,
     cut: Option<Cut>,
+    /// Stands in for the installed restic.
+    restic: Option<PathBuf>,
+    fault: Option<Fault>,
+    /// Runs in the worker once the backup is open and before anything's read.
+    opened: Option<Opened>,
 }
+/// Runs in the worker the `nth` time it reaches the primitive.
+type Fault = (
+    MediaPrimitive,
+    usize,
+    Box<dyn FnOnce() -> std::io::Result<()> + Send>,
+);
 thread_local! {
     static DISPATCH: std::cell::RefCell<DispatchControl> = std::cell::RefCell::new(DispatchControl::default());
     static RESPONSE_PANIC: Cell<bool> = const { Cell::new(false) };
@@ -60,9 +73,17 @@ thread_local! {
 pub(super) fn take_dispatch() -> DispatchControl {
     DISPATCH.with(|control| std::mem::take(&mut *control.borrow_mut()))
 }
-pub(super) fn install_dispatch(control: DispatchControl) {
+pub(super) fn dispatched(mut control: DispatchControl, run: impl FnOnce()) {
     CONTROL.set(control.cut);
+    let fault = control.fault.take();
     DISPATCH.with(|current| *current.borrow_mut() = control);
+    match fault {
+        Some((primitive, nth, fault)) => {
+            let ((), happened) = run_with_nth_media_hook(primitive, nth, fault, run);
+            assert!(happened, "{primitive:?} was not reached {nth} times");
+        }
+        None => run(),
+    }
 }
 pub(super) fn before_pending() {
     let pause = DISPATCH.with(|control| control.borrow_mut().pause.take());
@@ -71,10 +92,15 @@ pub(super) fn before_pending() {
         resume.recv().unwrap();
     }
 }
-pub(super) fn before_resolver() {
-    if DISPATCH.with(|control| control.borrow().resolver_panic) {
-        panic!("resolver unwind after original pending input was taken");
-    }
+pub(super) fn before_resolver() -> Option<PathBuf> {
+    DISPATCH.with(|control| {
+        let mut control = control.borrow_mut();
+        assert!(
+            !control.resolver_panic,
+            "resolver unwind after original pending input was taken"
+        );
+        control.restic.take()
+    })
 }
 pub(super) fn before_response() {
     if RESPONSE_PANIC.replace(false) {
@@ -219,7 +245,7 @@ fn approval_pending_inputs_preserve_original_budget_custody_and_exact_response()
                 *control.borrow_mut() = DispatchControl {
                     pause: Some((entered_tx, resume_rx)),
                     resolver_panic: cut == "resolver",
-                    cut: None,
+                    ..Default::default()
                 }
             });
         }
@@ -465,6 +491,12 @@ fn cancel(slot: &SharedOperationSlot) {
         .unwrap()
         .cancel();
 }
+pub(super) fn before_actor(slot: &SharedOperationSlot) {
+    let opened = DISPATCH.with(|control| control.borrow_mut().opened.take());
+    if let Some(opened) = opened {
+        opened(slot);
+    }
+}
 pub(super) fn before_finish(slot: &SharedOperationSlot) {
     if CONTROL.get() == Some(Cut::CancelBeforeFinish) {
         cancel(slot);
@@ -513,6 +545,11 @@ impl Clock for LiveClock {
 }
 
 fn seed(input: &Input, root: &Arc<JournalRoot>) -> (Mark, PathBuf) {
+    seed_files(input, root, &["audio.flac"])
+}
+
+/// One recording with an original by each name, all with the same bytes.
+fn seed_files(input: &Input, root: &Arc<JournalRoot>, names: &[&str]) -> (Mark, PathBuf) {
     let target = solstone_core_retention::Target {
         day: "20261009".into(),
         stream: "_default".into(),
@@ -523,14 +560,12 @@ fn seed(input: &Input, root: &Arc<JournalRoot>) -> (Mark, PathBuf) {
     let segment = input.journal.join(&relative);
     fs::create_dir_all(&segment).unwrap();
     fs::create_dir_all(input.journal.join("chronicle/20261009/health")).unwrap();
-    fs::write(
-        segment.join("audio.flac"),
-        fs::read(&input.archive_path).unwrap(),
-    )
-    .unwrap();
-    fs::write(segment.join("audio.jsonl"), format!(
+    for name in names {
+        fs::write(segment.join(name), fs::read(&input.archive_path).unwrap()).unwrap();
+        fs::write(segment.join(name).with_extension("jsonl"), format!(
         "{{\"_solstone_processing\":{{\"schema\":\"solstone.processing.v1\",\"state\":\"analyzed\",\"reason_code\":\"ok\",\"handler\":\"transcribe\",\"input_size\":{},\"attempted_at\":\"2026-10-09T12:00:00Z\"}}}}\n{{\"start\":0,\"text\":\"synthetic transcript\"}}\n",input.bytes
-    )).unwrap();
+        )).unwrap();
+    }
     let directory =
         MediaDirectory::open(Arc::clone(root), std::path::Path::new(&relative)).unwrap();
     let scan = solstone_core_retention::scan::scan_segment_bound(
@@ -540,21 +575,50 @@ fn seed(input: &Input, root: &Arc<JournalRoot>) -> (Mark, PathBuf) {
         65_536,
     )
     .unwrap();
-    let file = &scan.files()[0];
-    let processing = AcceptedProcessingObservation::capture(
-        &ClosedHandlerSet,
-        &target,
-        &file.name,
-        file.size,
-        &file.sidecar,
-    )
-    .unwrap();
-    let observed = directory
-        .observe_file(std::ffi::OsStr::new("audio.flac"))
-        .unwrap()
+    let witnessed = |name: &&str| {
+        let file = scan
+            .files()
+            .iter()
+            .find(|file| file.name.as_str() == *name)
+            .unwrap();
+        let processing = AcceptedProcessingObservation::capture(
+            &ClosedHandlerSet,
+            &target,
+            &file.name,
+            file.size,
+            &file.sidecar,
+        )
         .unwrap();
-    assert_eq!(observed.digest.size, input.bytes);
-    assert_eq!(observed.digest.sha256, input.sha256);
+        let observed = directory
+            .observe_file(std::ffi::OsStr::new(name))
+            .unwrap()
+            .unwrap();
+        assert_eq!(observed.digest.size, input.bytes);
+        assert_eq!(observed.digest.sha256, input.sha256);
+        ArchiveFileProof {
+            witness_id: if *name == "audio.flac" {
+                "synthetic-worker-witness".into()
+            } else {
+                format!("synthetic-worker-witness-{name}")
+            },
+            name: (*name).into(),
+            bytes: input.bytes,
+            sha256: input.sha256.clone(),
+            // Pending-admission fixtures read a native local source above;
+            // their synthetic archive locator uses the backup's path syntax.
+            archive_path: if cfg!(windows) {
+                format!("/synthetic/{name}")
+            } else if *name == "audio.flac" {
+                input.archive_path.clone()
+            } else {
+                PathBuf::from(&input.archive_path)
+                    .with_file_name(name)
+                    .to_string_lossy()
+                    .into_owned()
+            },
+            processing,
+        }
+    };
     let proof = OffloadProof {
         journal_id: root.identity().observation_id(),
         manifest_id: "synthetic-worker-manifest".into(),
@@ -562,20 +626,7 @@ fn seed(input: &Input, root: &Arc<JournalRoot>) -> (Mark, PathBuf) {
         layout: SegmentLayout::Direct,
         repository_id: input.repository_id.clone(),
         snapshot_id: input.snapshot_id.clone(),
-        files: vec![ArchiveFileProof {
-            witness_id: "synthetic-worker-witness".into(),
-            name: "audio.flac".into(),
-            bytes: input.bytes,
-            sha256: input.sha256.clone(),
-            // Pending-admission fixtures read a native local source above;
-            // their synthetic archive locator uses the backup's path syntax.
-            archive_path: if cfg!(windows) {
-                "/synthetic/audio.flac".into()
-            } else {
-                input.archive_path.clone()
-            },
-            processing,
-        }],
+        files: names.iter().map(witnessed).collect(),
     };
     let event = codec::Event::ArchiveV2 {
         schema_version: 2,
@@ -596,7 +647,10 @@ fn seed(input: &Input, root: &Arc<JournalRoot>) -> (Mark, PathBuf) {
     let mut bytes = serde_json::to_vec(&event).unwrap();
     bytes.push(b'\n');
     fs::write(ledger.join("20261009.jsonl"), bytes).unwrap();
-    let names = vec!["audio.flac".into()];
+    let names = names
+        .iter()
+        .map(|name| (*name).to_owned())
+        .collect::<Vec<_>>();
     let mark = Mark {
         id: MarkId::derive(RemovalClass::OffloadRawRelease, &target, &names),
         target,
@@ -604,7 +658,7 @@ fn seed(input: &Input, root: &Arc<JournalRoot>) -> (Mark, PathBuf) {
         marked_at: "2026-10-09T12:00:00Z".into(),
         proposal: Proposal {
             names,
-            bytes: input.bytes,
+            bytes: proof.bytes().unwrap(),
             reason: "synthetic control".into(),
         },
         state: MarkState::Marked,
@@ -721,6 +775,22 @@ fn packaged_owned_approval_entrance() {
         assert!(operation::begin(&deps.operations, "enable", None, None, None).is_ok());
         assert!(status(&deps.operations, started.generation()).is_err());
         result["successor_admitted"] = json!(true);
+    } else if input.mode == Cut::CancelBeforeFinish {
+        // Its end isn't confirmed, but nothing of it runs any more.
+        let observed = observed.unwrap();
+        assert!(observed.worker_settled && observed.let_go);
+        assert_eq!(observed.state, ApprovalState::Held);
+        assert_eq!(observed.actor_phase.as_deref(), Some("degraded"));
+        positive(observed.report.as_ref().unwrap());
+        assert_eq!(
+            observed.report.as_ref().unwrap()["runtime"]["state"],
+            "held"
+        );
+        result["status"] = serde_json::to_value(observed).unwrap();
+        assert_eq!(running(&deps.operations), None);
+        assert!(!operation::is_busy(&deps.operations));
+        assert!(ActivityLease::try_acquire(Arc::clone(&root)).is_ok());
+        assert!(operation::begin(&deps.operations, "enable", None, None, None).is_ok());
     } else {
         let state = deps.operations.lock().unwrap();
         let returned = &state.archive.retained[0];
@@ -732,27 +802,17 @@ fn packaged_owned_approval_entrance() {
         assert_eq!(returned.terminal().phase, "done");
         positive(returned.terminal().report.as_ref().unwrap());
         result["original_report"] = returned.terminal().report.clone().unwrap();
-        if input.mode == Cut::Stale {
-            assert_eq!(runtime.state(), DirectReadFinishState::Completed);
-            assert_eq!(
-                returned.reason(),
-                Some(super::super::ArchiveHandoffRefusal::Stale)
-            );
-            assert!(matches!(observed, Err(ApprovalStatusRefusal::Stale)));
-            assert_eq!(
-                state.current.as_ref().unwrap().view.report,
-                Some(json!({"replacement":true}))
-            );
-            result["stale_refused"] = json!(true);
-        } else {
-            let observed = observed.unwrap();
-            assert_eq!(runtime.state(), DirectReadFinishState::Held);
-            assert_eq!(observed.state, ApprovalState::Held);
-            assert_eq!(observed.actor_phase.as_deref(), Some("done"));
-            assert!(observed.worker_settled);
-            assert_eq!(observed.report, returned.terminal().report);
-            result["status"] = serde_json::to_value(observed).unwrap();
-        }
+        assert_eq!(runtime.state(), DirectReadFinishState::Completed);
+        assert_eq!(
+            returned.reason(),
+            Some(super::super::ArchiveHandoffRefusal::Stale)
+        );
+        assert!(matches!(observed, Err(ApprovalStatusRefusal::Stale)));
+        assert_eq!(
+            state.current.as_ref().unwrap().view.report,
+            Some(json!({"replacement":true}))
+        );
+        result["stale_refused"] = json!(true);
         drop(state);
         assert!(operation::is_busy(&deps.operations));
         assert!(operation::begin(&deps.operations, "enable", None, None, None).is_err());
@@ -1015,11 +1075,24 @@ fn packaged_owned_removal_worker() {
     let guard = slot.lock().unwrap();
     let current = guard.current.as_ref().unwrap();
     let mut result = json!({"mode":format!("{mode:?}"),"view":current.view,"preparation_hook":preparation_hook,"admission_hook":admission_hook,"finish_hook":finish_hook});
-    if mode == Cut::Complete {
+    if matches!(mode, Cut::Complete | Cut::Unproven) {
         assert!(guard.archive.retained.is_empty() && guard.archive.reservation.is_none());
-        assert_eq!(current.view.phase, "done");
         let report = current.view.report.as_ref().unwrap();
-        positive(report);
+        if mode == Cut::Complete {
+            assert_eq!(current.view.phase, "done");
+            positive(report);
+        } else {
+            // Every file was kept, each for a known reason, so it's over.
+            assert_eq!(current.view.phase, "degraded");
+            assert_eq!(report["attempts"], json!([]));
+            assert_eq!(report["mutation"]["publication"], "unchanged");
+            assert_eq!(report["settlement"]["state"], "settled");
+            assert!(segment.join("audio.flac").exists());
+            assert_eq!(
+                load_at_root(&root).unwrap().marks.get(&mark.id),
+                Some(&mark)
+            );
+        }
         assert_eq!(report["archive_reads"][0]["state"], "confirmed");
         assert_eq!(report["runtime"]["state"], "completed");
         assert_eq!(report["runtime"]["retirement"]["effect"], "removed");
@@ -1044,6 +1117,20 @@ fn packaged_owned_removal_worker() {
             Terminal::error("cancelled"),
         );
         result["next_installed_admission"] = json!(true);
+    } else if matches!(
+        mode,
+        Cut::CancelBeforeActor | Cut::PreparationRefusal | Cut::AdmissionRefusal
+    ) {
+        // Refused before anything was read, so it ended and let go.
+        assert!(guard.archive.retained.is_empty());
+        drop(guard);
+        assert!(!operation::is_busy(&slot));
+        assert!(ActivityLease::try_acquire(Arc::clone(&root)).is_ok());
+        assert!(segment.join("audio.flac").exists());
+        assert_eq!(
+            load_at_root(&root).unwrap().marks.get(&mark.id),
+            Some(&mark)
+        );
     } else {
         assert_eq!(guard.archive.retained.len(), 1);
         let retained = &guard.archive.retained[0];
@@ -1069,42 +1156,6 @@ fn packaged_owned_removal_worker() {
         assert_eq!(custody.revalidate().is_err(), mode == Cut::LateLockLoss);
         let facts = retained.terminal().report.as_ref();
         match retained.payload() {
-            ArchivePayload::ReadHeld { read, outside } => {
-                assert_eq!(mode, Cut::CancelBeforeActor);
-                assert!(Arc::ptr_eq(read.carrier(), outside.carrier()));
-                assert!(Arc::ptr_eq(outside.journal_root(), &root));
-                assert!(Arc::ptr_eq(outside.owned_clock(), &clock));
-                assert!(facts.is_none());
-                assert!(segment.join("audio.flac").exists());
-                assert_eq!(
-                    load_at_root(&root).unwrap().marks.get(&mark.id),
-                    Some(&mark)
-                );
-            }
-            ArchivePayload::ProofHeld { proof, outside } => {
-                assert_eq!(mode, Cut::Unproven);
-                assert!(Arc::ptr_eq(proof.archive_carrier(), outside.carrier()));
-                assert!(Arc::ptr_eq(outside.journal_root(), &root));
-                assert!(Arc::ptr_eq(outside.owned_clock(), &clock));
-                assert!(matches!(
-                    proof.finish_refusal(),
-                    Some(ReviewedArchiveFinishRefusal::IncompleteSelection)
-                ));
-                assert!(proof.refusal().is_none());
-                assert!(proof.attempts().is_empty());
-                assert_eq!(proof.selected_marks(), std::slice::from_ref(&mark));
-                assert!(segment.join("audio.flac").exists());
-                assert_eq!(
-                    load_at_root(&root).unwrap().marks.get(&mark.id),
-                    Some(&mark)
-                );
-                let report = facts.unwrap();
-                assert_eq!(report["finish_refusal"]["kind"], "incomplete_selection");
-                assert_eq!(report["attempts"], json!([]));
-                assert_eq!(report["mutation"]["publication"], "unchanged");
-                assert_eq!(report["settlement"]["state"], "held");
-                assert_eq!(proof.archive_reads().count(), 1);
-            }
             ArchivePayload::ProofFinished { report, runtime } => {
                 assert!(matches!(
                     mode,
@@ -1146,24 +1197,6 @@ fn packaged_owned_removal_worker() {
                 assert!(Arc::ptr_eq(runtime.owned_clock(), &clock));
                 assert_eq!(facts.unwrap()["settlement"]["state"], "unknown");
             }
-            ArchivePayload::PreparationFailure(failure) => {
-                assert_eq!(mode, Cut::PreparationRefusal);
-                assert!(failure.carrier().is_some());
-                assert!(Arc::ptr_eq(failure.journal_root(), &root));
-                assert!(Arc::ptr_eq(failure.owned_clock(), &clock));
-                assert_eq!(facts.unwrap()["preparation"]["state"], "refused");
-            }
-            ArchivePayload::AdmissionFailure(failure) => {
-                assert_eq!(mode, Cut::AdmissionRefusal);
-                assert!(failure.effects().broker_requested);
-                assert!(
-                    !failure.effects().write_repository_requested
-                        && !failure.effects().read_repository_requested
-                );
-                assert!(failure.carrier().is_some());
-                assert!(Arc::ptr_eq(failure.owned_clock().unwrap(), &clock));
-                assert_eq!(facts.unwrap()["admission"]["broker_requested"], true);
-            }
             ArchivePayload::EarlyUnknown => {
                 assert!(matches!(mode, Cut::PreparationPanic | Cut::AdmissionPanic));
                 assert_eq!(preparation_hook, mode == Cut::PreparationPanic);
@@ -1195,13 +1228,7 @@ fn packaged_owned_removal_worker() {
         }
         result["terminal"] = json!({"phase":retained.terminal().phase,"reason_code":retained.terminal().reason_code,"report":retained.terminal().report});
         result["held"] = json!(true);
-        if matches!(
-            mode,
-            Cut::PreparationRefusal
-                | Cut::AdmissionRefusal
-                | Cut::PreparationPanic
-                | Cut::AdmissionPanic
-        ) {
+        if matches!(mode, Cut::PreparationPanic | Cut::AdmissionPanic) {
             assert!(segment.join("audio.flac").exists());
             assert_eq!(
                 load_at_root(&root).unwrap().marks.get(&mark.id),
@@ -1476,65 +1503,83 @@ fn policy_only_known_unremoved_files_settle_and_free_the_slot() {
 }
 
 #[test]
-fn policy_only_uncertain_remnant_stays_in_the_slot_and_status_reports_it() {
-    let (journal, root, marks) = policy_fixture(&["audio.flac"], false);
-    let segment = journal.path().join("chronicle/20261009/120000_60_policy");
-    // The deletion succeeds but its event record cannot be written.
-    fs::create_dir(segment.join("events.jsonl")).unwrap();
-    let (deps, started) = policy_start(&journal, &root, &marks);
-    let started = started.unwrap();
-    let observed = status(&deps.operations, started.generation()).unwrap();
-    assert!(observed.worker_settled);
-    assert_eq!(observed.state, ApprovalState::Held, "{observed:?}");
-    // It still keeps the slot, so a page that opens now has to know.
-    assert_eq!(
-        running(&deps.operations).as_deref(),
-        Some(started.generation())
-    );
-    assert_eq!(observed.actor_phase.as_deref(), Some("degraded"));
-    assert_eq!(observed.reason_code.as_deref(), Some("failed"));
-    assert_eq!(
-        observed.report.as_ref().unwrap()["settlement"]["state"],
-        "held"
-    );
-    assert!(!segment.join("audio.flac").exists());
-    // The held result keeps the journal: the trash's item waits, still
-    // holding the original, for the sweep once the hold is let go.
-    let waiting = solstone_core_trash::stopped(journal.path()).unwrap();
-    assert_eq!(waiting.len(), 1, "{waiting:?}");
-    assert_eq!(waiting[0].state, solstone_core_trash::State::Detaching);
-    assert!(
-        journal
-            .path()
-            .join(solstone_core_trash::TRASH_DIR)
-            .join(&waiting[0].id)
-            .join("files/chronicle/20261009/120000_60_policy/audio.flac")
-            .is_file()
-    );
-    {
-        let state = deps.operations.lock().unwrap();
-        let returned = state.archive_returns().next().unwrap();
-        let ArchivePayload::OrdinaryHeld(held) = returned.payload() else {
-            panic!("the whole local owner stays in the slot");
-        };
-        assert_eq!(held.removal().selected_marks(), marks.as_slice());
-        assert!(held.removal().carrier_preparation().is_some());
+fn policy_only_uncertain_remnant_lets_go_and_status_reports_it() {
+    use solstone_core_retention::original_trash::Originals;
+    // Its event can't be written, or its working folder may still be there.
+    for recorded in [false, true] {
+        let (journal, root, marks) = policy_fixture(&["audio.flac"], false);
+        let segment = journal.path().join("chronicle/20261009/120000_60_policy");
+        if recorded {
+            DISPATCH.with(|control| {
+                control.borrow_mut().fault = Some((
+                    MediaPrimitive::CarrierRetirementConfirmation,
+                    1,
+                    Box::new(|| Err(std::io::Error::other("not confirmed"))),
+                ));
+            });
+        } else {
+            fs::create_dir(segment.join("events.jsonl")).unwrap();
+        }
+        let (deps, started) = policy_start(&journal, &root, &marks);
+        let started = started.unwrap();
+        let observed = status(&deps.operations, started.generation()).unwrap();
+        assert!(observed.worker_settled);
+        assert_eq!(observed.state, ApprovalState::Held, "{observed:?}");
+        assert!(observed.let_go);
+        assert_eq!(observed.actor_phase.as_deref(), Some("degraded"));
+        assert_eq!(observed.reason_code.as_deref(), Some("failed"));
+        assert_eq!(
+            observed.report.as_ref().unwrap()["settlement"]["state"],
+            "held"
+        );
+        assert!(!segment.join("audio.flac").exists());
+        // Nothing of it runs, so the journal is free.
+        assert_eq!(running(&deps.operations), None);
+        assert!(!operation::is_busy(&deps.operations));
+        assert!(ActivityLease::try_acquire(Arc::clone(&root)).is_ok());
+        // The trash finishes its item right away. Only one it can't record
+        // either waits, still holding the original, for a later look.
+        let waiting = solstone_core_trash::stopped(journal.path()).unwrap();
+        assert_eq!(waiting.len(), usize::from(!recorded), "{waiting:?}");
+        if !recorded {
+            fs::remove_dir(segment.join("events.jsonl")).unwrap();
+            let _swept = solstone_core_trash::sweep(
+                journal.path(),
+                &[&Originals],
+                Offset::UTC
+                    .to_timestamp(jiff::civil::date(2026, 10, 11).at(13, 0, 0, 0))
+                    .unwrap(),
+            );
+        }
+        assert!(
+            solstone_core_trash::stopped(journal.path())
+                .unwrap()
+                .is_empty()
+        );
+        let items = solstone_core_trash::list(journal.path()).unwrap();
+        assert_eq!(items.len(), 1, "{items:?}");
+        assert!(
+            journal
+                .path()
+                .join(solstone_core_trash::TRASH_DIR)
+                .join(&items[0].id)
+                .join("files/chronicle/20261009/120000_60_policy/audio.flac")
+                .is_file()
+        );
+        // Reading the answer changes nothing about it.
+        assert!(
+            response(&deps.operations, started.generation())
+                .unwrap()
+                .status()
+                .is_success()
+        );
+        let again = status(&deps.operations, started.generation()).unwrap();
+        assert_eq!(
+            (again.state, again.report),
+            (observed.state, observed.report)
+        );
+        assert!(operation::begin(&deps.operations, "enable", None, None, None).is_ok());
     }
-    // Reading the status never releases the retained hold.
-    assert!(
-        response(&deps.operations, started.generation())
-            .unwrap()
-            .status()
-            .is_success()
-    );
-    assert_eq!(
-        status(&deps.operations, started.generation())
-            .unwrap()
-            .state,
-        ApprovalState::Held
-    );
-    let clock = Arc::clone(&deps.clock);
-    blocked(&deps.operations, &root, &clock);
 }
 
 /// A segment something else holds can't go to the trash now, so the approval
@@ -1596,3 +1641,6 @@ fn unbound_offload_row_refuses_before_start() {
         before
     );
 }
+
+#[cfg(any(target_os = "linux", target_os = "macos"))]
+mod let_go;

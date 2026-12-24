@@ -498,6 +498,8 @@ impl ReviewedFileRemoval {
 
 struct ReviewedExecution {
     outcome: Outcome,
+    /// The selected originals that were already gone, by their journal path.
+    already_gone: Vec<String>,
     refusal: Option<ReviewedRemovalRefusal>,
     carrier: Option<solstone_core_journal_io::media::RootActivityCarrier>,
     carrier_failure: Option<solstone_core_journal_io::media::ActivityCarrierPreparationFailure>,
@@ -522,6 +524,7 @@ impl ReviewedExecution {
                 targets: Vec::new(),
                 halted: None,
             },
+            already_gone: Vec::new(),
             refusal: None,
             carrier: None,
             carrier_failure: None,
@@ -1667,6 +1670,7 @@ fn execute_reviewed_mode(
                     continue;
                 }
                 if !group.scan.files().iter().any(|f| f.name.as_str() == name) {
+                    execution.already_gone.push(reviewed_relative(mark, name));
                     row.not_removed
                         .push(reviewed_not_removed(mark, name, NO_LONGER_PRESENT, None));
                     continue;

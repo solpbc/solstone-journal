@@ -805,7 +805,10 @@ mod owned_finish_qualification {
         let before_payloads = payloads(&input.journal)?;
         match run.finish() {
             OwnedReviewedArchiveFinish::Settled(settled) => {
-                assert_eq!(input.case, "owned_finish_complete");
+                assert!(input.case == "owned_finish_complete" || unproven);
+                if unproven {
+                    unchanged(&input, &fixture, &original)?;
+                }
                 let (settled_read, report) = settled.into_parts();
                 assert!(Arc::ptr_eq(settled_read.carrier(), outside.carrier()));
                 assert!(Arc::ptr_eq(settled_read.owned_clock(), &clock));
@@ -871,7 +874,7 @@ mod owned_finish_qualification {
                 )?;
             }
             OwnedReviewedArchiveFinish::Held(held) => {
-                assert_ne!(input.case, "owned_finish_complete");
+                assert!(late || failed);
                 if late {
                     let Some(ReviewedArchiveFinishRefusal::Obligations(entries)) =
                         held.finish_refusal()
@@ -920,7 +923,7 @@ mod owned_finish_qualification {
                     TeardownLease::try_acquire(root.clone()),
                     Err(ActivityAdmissionError::Busy)
                 ));
-                if failed || unproven {
+                if failed {
                     unchanged(&input, &fixture, &original)?;
                 } else {
                     assert!(fixture.raw.iter().all(|p| !p.exists()));

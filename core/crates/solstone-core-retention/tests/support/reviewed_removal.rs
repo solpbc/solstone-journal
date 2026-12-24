@@ -174,6 +174,7 @@ impl Fixture {
                 targets: Vec::new(),
                 halted: None,
             },
+            already_gone: Vec::new(),
             refusal: None,
             carrier: None,
             carrier_failure: None,

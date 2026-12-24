@@ -756,6 +756,37 @@ impl OwnedDirectReadHold {
         self._execution.said.as_deref()
     }
 
+    /// Every child this read launched was reaped and it wrote no archive.
+    /// This only observes; it ends and releases nothing.
+    pub fn quiescent(&self) -> bool {
+        #[cfg(any(
+            all(
+                target_os = "linux",
+                any(target_arch = "x86_64", target_arch = "aarch64")
+            ),
+            target_os = "macos",
+            target_os = "android",
+            target_os = "ios",
+            windows
+        ))]
+        {
+            self._execution.quiescent()
+        }
+        #[cfg(not(any(
+            all(
+                target_os = "linux",
+                any(target_arch = "x86_64", target_arch = "aarch64")
+            ),
+            target_os = "macos",
+            target_os = "android",
+            target_os = "ios",
+            windows
+        )))]
+        {
+            false
+        }
+    }
+
     /// End a refused read once every child it launched was reaped and the
     /// pinned tool is unchanged. The caller must already have removed every
     /// stage it created. This releases the activity, never the carrier.
@@ -905,6 +936,10 @@ impl OwnedHeldDirectRead {
     pub fn owned_clock(&self) -> &Arc<dyn Clock + Send + Sync> {
         self.read.owned_clock()
     }
+    /// As [`OwnedDirectReadHold::quiescent`].
+    pub fn quiescent(&self) -> bool {
+        self.read.quiescent()
+    }
     pub fn release_refused(self) -> Result<RefusedDirectRead, Box<Self>> {
         let Self { reason, read } = self;
         (*read)
@@ -966,6 +1001,17 @@ impl OwnedReadbackAdmissionError {
             ClosedAdmissionOwner::Admitted(read) => read.owned_clock(),
         }
     }
+    /// Nothing of this admission is running and it wrote no archive.
+    pub fn quiescent(&self) -> bool {
+        match &self.owned {
+            ClosedAdmissionOwner::Input(input) => input
+                ._predecessor
+                .as_ref()
+                .is_none_or(ArchivePredecessorCustody::unwritten),
+            ClosedAdmissionOwner::Admitted(read) => read.quiescent(),
+        }
+    }
+
     /// End a refused admission that leaves nothing running: unlaunched input,
     /// or an admitted read whose every child was reaped. One that may have
     /// written an archive always holds.

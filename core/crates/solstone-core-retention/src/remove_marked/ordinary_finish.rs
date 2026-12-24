@@ -33,12 +33,24 @@ impl OwnedReviewedRemoval {
     pub fn retirement(&self) -> Option<&ActivityCarrierRetirementReceipt> {
         self.retirement.as_ref()
     }
+    /// Whether the lock it ran under is still the one it took. This only
+    /// observes; it ends and releases nothing.
+    pub fn revalidate_activity(&self) -> std::io::Result<()> {
+        let execution = &self.removal.execution;
+        let activity = match (&execution.carrier, &execution.carrier_failure) {
+            (Some(carrier), _) => carrier.activity(),
+            (None, Some(failure)) => failure.activity(),
+            (None, None) => return Ok(()),
+        };
+        activity.revalidate().map_err(std::io::Error::other)
+    }
 }
 
 /// Actual completed local facts, without retained native or activity handles.
 #[must_use]
 pub struct ReviewedRemovalReport {
     outcome: Outcome,
+    already_gone: Vec<String>,
     selected: Vec<Mark>,
     attempts: Vec<ReviewedRemovalFileReport>,
     mutation: Option<
@@ -54,6 +66,10 @@ pub struct ReviewedRemovalReport {
 impl ReviewedRemovalReport {
     pub fn outcome(&self) -> &Outcome {
         &self.outcome
+    }
+    /// The selected originals that were gone before the run reached them.
+    pub fn already_gone(&self) -> &[String] {
+        &self.already_gone
     }
     pub fn selected_marks(&self) -> &[Mark] {
         &self.selected
@@ -165,6 +181,7 @@ impl ReviewedRemoval {
             .collect();
         ReviewedRemovalFinish::Settled(Box::new(ReviewedRemovalReport {
             outcome: self.execution.outcome,
+            already_gone: self.execution.already_gone,
             selected,
             attempts,
             mutation: self.execution.mutation,
@@ -180,7 +197,7 @@ impl ReviewedRemoval {
 /// by the current policy or refused before staging is known and untouched,
 /// so it does not hold the run.
 #[cfg(any(unix, windows))]
-fn known_selected_files(execution: &ReviewedExecution) -> bool {
+pub(super) fn known_selected_files(execution: &ReviewedExecution) -> bool {
     use crate::mark_mutation::BoundMutationOutcome;
     use solstone_core_journal_io::media::{Cleanup, Confirmation, OriginalName, RemovalEffect};
     let remnant = execution.carrier_failure.is_some()

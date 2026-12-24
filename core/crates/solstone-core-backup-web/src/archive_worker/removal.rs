@@ -72,6 +72,8 @@ struct UnusedApproval {
 pub(super) struct ApprovalCustody {
     pub(super) generation: Option<u64>,
     pub(super) accepted_completion: bool,
+    /// How it ended, when it ended uncertain and let go of the journal.
+    let_go: Option<ApprovalState>,
     ticket: Option<ArchiveTicket>,
     discharged_refusal: Option<String>,
     input: Option<ApprovalInput>,
@@ -115,6 +117,12 @@ impl ApprovalCustody {
                 .clone()
                 .unwrap_or_else(|| "failed".into()),
         );
+    }
+
+    /// Record an approval that ended uncertain with nothing of it running.
+    pub(super) fn let_go(&mut self, ended: ApprovalState) {
+        self.refused_selection = None;
+        self.let_go = Some(ended);
     }
 }
 
@@ -219,13 +227,14 @@ pub fn start(
     // Keep the input in this same mutex through thread creation. The spawned
     // closure cannot take it until its real JoinHandle is installed here.
     match operation::spawn_thread(move || {
+        let run = || run_pending(&slot, &ticket);
         #[cfg(all(
             test,
             feature = "full-tests",
             any(target_os = "linux", target_os = "macos", target_os = "windows")
         ))]
-        tests::install_dispatch(control);
-        run_pending(&slot, &ticket);
+        let run = || tests::dispatched(control, run);
+        run();
     }) {
         Ok(worker) => state.archive.approval.worker = Some(worker),
         Err(_) => {
@@ -341,7 +350,9 @@ fn run_pending(slot: &SharedOperationSlot, ticket: &ArchiveTicket) {
             feature = "full-tests",
             any(target_os = "linux", target_os = "macos", target_os = "windows")
         ))]
-        tests::before_resolver();
+        if let Some(restic) = tests::before_resolver() {
+            return Ok(Some(restic.into()));
+        }
         super::resolve_read_invocation(&input.begin.ticket.0.root, &input.executable)
             .map(Some)
             .map_err(UnusedRefusal::Tools)
@@ -409,7 +420,7 @@ fn run_pending(slot: &SharedOperationSlot, ticket: &ArchiveTicket) {
     }
 }
 
-#[derive(Debug, Serialize, PartialEq, Eq)]
+#[derive(Clone, Copy, Debug, Serialize, PartialEq, Eq)]
 #[serde(rename_all = "snake_case")]
 pub enum ApprovalState {
     Running,
@@ -425,6 +436,8 @@ pub struct ApprovalStatus {
     pub state: ApprovalState,
     pub worker_settled: bool,
     pub cancellation_requested: bool,
+    /// The journal is free again, though it ended uncertain.
+    pub let_go: bool,
     pub actor_phase: Option<String>,
     pub reason_code: Option<String>,
     pub report: Option<Value>,
@@ -454,6 +467,23 @@ fn unused_reason(refusal: &UnusedRefusal) -> String {
     }
 }
 
+/// What a return that never completed says about its approval.
+pub(super) fn state_of(payload: &ArchivePayload) -> ApprovalState {
+    match payload {
+        ArchivePayload::EarlyUnknown
+        | ArchivePayload::ProofFinishUnknown { .. }
+        | ArchivePayload::ProofUnknown { .. }
+        | ArchivePayload::OrdinaryUnknown
+        | ArchivePayload::Unknown { .. } => ApprovalState::Unknown,
+        ArchivePayload::ProofFinished { runtime, .. }
+            if runtime.state() == solstone_core_backup_runtime::DirectReadFinishState::Unknown =>
+        {
+            ApprovalState::Unknown
+        }
+        _ => ApprovalState::Held,
+    }
+}
+
 fn snapshot(
     state: &OperationState,
     generation: u64,
@@ -469,6 +499,7 @@ fn snapshot(
         .ok_or(ApprovalStatusRefusal::Stale)?;
     let approval = &state.archive.approval;
     if !approval.accepted_completion
+        && approval.let_go.is_none()
         && approval.discharged_refusal.is_none()
         && !approval
             .ticket
@@ -485,6 +516,7 @@ fn snapshot(
             .archive_cancellation
             .as_ref()
             .is_some_and(|flag| flag.is_cancelled()),
+        let_go: approval.let_go.is_some(),
         actor_phase: None,
         reason_code: None,
         report: None,
@@ -515,28 +547,20 @@ fn snapshot(
         if !current_matches(state, &returned.ticket) {
             return Err(ApprovalStatusRefusal::Stale);
         }
-        result.state = match &returned.payload {
-            ArchivePayload::EarlyUnknown
-            | ArchivePayload::ProofFinishUnknown { .. }
-            | ArchivePayload::ProofUnknown { .. }
-            | ArchivePayload::OrdinaryUnknown
-            | ArchivePayload::Unknown { .. } => ApprovalState::Unknown,
-            ArchivePayload::ProofFinished { runtime, .. }
-                if runtime.state()
-                    == solstone_core_backup_runtime::DirectReadFinishState::Unknown =>
-            {
-                ApprovalState::Unknown
-            }
-            _ => ApprovalState::Held,
-        };
+        result.state = state_of(&returned.payload);
         result.actor_phase = Some(returned.terminal.phase.clone());
         result.reason_code = returned.terminal.reason_code.clone();
         result.report = returned.terminal.report.clone();
-    } else if approval.accepted_completion {
-        // This marker is installed only by handoff after genuine Runtime
-        // completion, original custody identity and fresh binding succeed.
+    } else if let Some(ended) = approval
+        .accepted_completion
+        .then_some(ApprovalState::Completed)
+        .or(approval.let_go)
+    {
+        // Completion is installed only by handoff after genuine Runtime
+        // completion, original custody identity and fresh binding succeed. An
+        // approval that let go keeps its uncertain answer.
         result.state = if result.worker_settled {
-            ApprovalState::Completed
+            ended
         } else {
             ApprovalState::Running
         };
@@ -563,31 +587,39 @@ pub fn status(
     snapshot(&state, generation)
 }
 
-/// The approval that isn't over, whoever started it: at work, ended held or
-/// unknown, or refused with nobody told yet. All of them keep the slot, and
-/// only reading its status lets go of the last, so a page has to know of it.
-/// It grants nothing: `start` decides for itself.
+/// The approval that isn't over, whoever started it: at work, ended with
+/// something of it that may still run, or refused with nobody told yet. All of
+/// them keep the slot, and only reading its status lets go of the last, so a
+/// page has to know of it. One that let go is over, however it ended. It grants
+/// nothing: `start` decides for itself.
 #[must_use]
 pub fn running(slot: &SharedOperationSlot) -> Option<String> {
-    let state = slot.lock().ok()?;
+    #[cfg_attr(not(windows), allow(unused_mut))]
+    let mut state = slot.lock().ok()?;
+    #[cfg(windows)]
+    super::observe_retained(&mut state);
     let approval = &state.archive.approval;
     let status = snapshot(&state, approval.generation?).ok()?;
     let over = status.worker_settled
         && !approval.is_busy()
-        && matches!(
-            status.state,
-            ApprovalState::Completed | ApprovalState::Refused
-        );
+        && (status.let_go
+            || matches!(
+                status.state,
+                ApprovalState::Completed | ApprovalState::Refused
+            ));
     (!over).then_some(status.generation)
 }
 
 /// Serialize under the same mutex before discharging a genuine unused input.
-/// Admitted Held/Unknown and rejected returns are never released here.
+/// Reading never makes an admitted Held/Unknown or a rejected return let go;
+/// on Windows it asks first whether a stopping helper has gone since.
 pub fn response(slot: &SharedOperationSlot, id: &str) -> Result<Response, ApprovalStatusRefusal> {
     let generation = generation(id)?;
     let mut state = slot
         .lock()
         .map_err(|_| ApprovalStatusRefusal::Unavailable)?;
+    #[cfg(windows)]
+    super::observe_retained(&mut state);
     locked_response(&mut state, generation)
 }
 
@@ -682,6 +714,12 @@ pub fn remove(
         read,
         outside,
     } = worker;
+    #[cfg(all(
+        test,
+        feature = "full-tests",
+        any(target_os = "linux", target_os = "macos", target_os = "windows")
+    ))]
+    tests::before_actor(slot);
     if let Err(reason) = entry(slot, &ticket, &read, &outside) {
         return_owned(
             slot,
@@ -909,8 +947,8 @@ fn remove_local(
         ArchivePayload::OrdinaryUnknown
     });
     // Handing the result back releases the journal; only then can the trash
-    // settle what the door released. A held result keeps the journal, and its
-    // items wait for the sweep.
+    // settle what the door released. Where the journal stays held, the items
+    // wait for the sweep.
     return_owned(slot, ticket, None, payload, terminal);
     let _settled = original_trash::keep_after(&journal, linked);
 }

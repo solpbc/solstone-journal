@@ -238,7 +238,17 @@ impl solstone_core_backup::archive_readback::WindowsArchiveExecutor for ArchiveQ
     }
 }
 
-fn archive_query_cleanup_releases_original_page_owner() {
+/// An archive job of the page whose first question to the backup tool was
+/// refused, with the helper that asked it still stopping.
+struct RefusedQuery {
+    directory: tempfile::TempDir,
+    deps: BackupWebDeps,
+    generation: u64,
+    carrier: std::sync::Weak<solstone_core_journal_io::media::RootActivityCarrier>,
+    fault: FaultGuard,
+}
+
+fn refused_query(kind: &str) -> RefusedQuery {
     use crate::archive_worker::{self, ArchivePayload};
     use solstone_core_backup::archive_activity::OwnedArchivePreparationInput;
     use solstone_core_backup_runtime::OwnedArchiveAdmissionFailure;
@@ -250,13 +260,14 @@ fn archive_query_cleanup_releases_original_page_owner() {
         directory.path().to_path_buf(),
         crate::measurement::new(directory.path()),
     );
-    let begin = archive_worker::begin_owned(
-        &deps.operations,
-        "offload_restore",
-        root.clone(),
-        deps.clock.clone(),
-    )
-    .unwrap();
+    let begin =
+        archive_worker::begin_owned(&deps.operations, kind, root.clone(), deps.clock.clone())
+            .unwrap();
+    let generation = begin.generation();
+    #[cfg(feature = "full-tests")]
+    if kind == "offload_approve" {
+        archive_worker::own_as_approval(&deps.operations, generation);
+    }
     let (ticket, root, budget, clock) = begin.into_parts();
     assert!(archive_worker::start_owned_worker(
         &deps.operations,
@@ -293,6 +304,26 @@ fn archive_query_cleanup_releases_original_page_owner() {
         ),
         operation::Terminal::error("cancelled"),
     );
+    RefusedQuery {
+        directory,
+        deps,
+        generation,
+        carrier,
+        fault,
+    }
+}
+
+fn archive_query_cleanup_releases_original_page_owner() {
+    use crate::archive_worker;
+    use solstone_core_journal_io::JournalRoot;
+
+    let RefusedQuery {
+        directory,
+        deps,
+        generation: _,
+        carrier,
+        fault,
+    } = refused_query("offload_restore");
     assert!(operation::is_busy(&deps.operations));
     assert_eq!(deps.operations.lock().unwrap().archive_returns().count(), 1);
     assert!(
@@ -866,6 +897,45 @@ async fn backup_native_cleanup_ownership() {
     drop(fault);
     restore_engines_preserve_configuration_while_writer_cleanup_is_pending();
     archive_query_cleanup_releases_original_page_owner();
+    #[cfg(feature = "full-tests")]
+    an_uncertain_approval_lets_go_once_its_helper_has_stopped();
+}
+
+/// While its helper may still run it keeps the journal. After that it's looked
+/// at again, and lets go also when its own folder can't be confirmed gone.
+#[cfg(feature = "full-tests")]
+fn an_uncertain_approval_lets_go_once_its_helper_has_stopped() {
+    use crate::archive_worker::removal;
+    use solstone_core_journal_io::JournalRoot;
+    use solstone_core_journal_io::activity::ActivityLease;
+    use solstone_core_journal_io::media::{MediaPrimitive, run_with_media_hook};
+
+    let query = refused_query("offload_approve");
+    let slot = &query.deps.operations;
+    let id = query.generation.to_string();
+    let root = Arc::new(JournalRoot::open(query.directory.path()).unwrap());
+    assert_eq!(removal::running(slot), Some(id.clone()));
+    assert!(!removal::status(slot, &id).unwrap().let_go);
+    assert!(ActivityLease::try_acquire(Arc::clone(&root)).is_err());
+
+    query.fault.0.release();
+    assert!(matches!(
+        retry_bounded_helper_admission_until(Instant::now() + WAIT),
+        HelperAdmissionStatus::Ready
+    ));
+    let ((), happened) = run_with_media_hook(
+        MediaPrimitive::CarrierRetirementConfirmation,
+        || Err(io::Error::other("not confirmed")),
+        || wait_for_phase(&query.deps, "error"),
+    );
+    assert!(happened);
+    let ended = removal::status(slot, &id).unwrap();
+    assert_eq!(ended.state, removal::ApprovalState::Held);
+    assert!(ended.let_go);
+    assert_eq!(removal::running(slot), None);
+    assert!(!operation::is_busy(slot));
+    assert!(ActivityLease::try_acquire(root).is_ok());
+    println!("BACKUP_CLEANUP_APPROVAL_LETS_GO_PASS");
 }
 
 #[cfg(feature = "full-tests")]

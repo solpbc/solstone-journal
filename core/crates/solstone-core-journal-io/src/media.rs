@@ -115,7 +115,7 @@ pub enum MediaPrimitive {
 }
 
 #[cfg(any(test, feature = "test-hooks"))]
-type Hook = (MediaPrimitive, Box<dyn FnOnce() -> io::Result<()>>);
+type Hook = (MediaPrimitive, usize, Box<dyn FnOnce() -> io::Result<()>>);
 #[cfg(any(test, feature = "test-hooks"))]
 thread_local! {
     static HOOK: std::cell::RefCell<Option<Hook>> = const { std::cell::RefCell::new(None) };
@@ -127,9 +127,20 @@ pub fn run_with_media_hook<T>(
     hook: impl FnOnce() -> io::Result<()> + 'static,
     operation: impl FnOnce() -> T,
 ) -> (T, bool) {
+    run_with_nth_media_hook(primitive, 1, hook, operation)
+}
+
+/// The same, the `nth` time `primitive` is reached, counting from 1.
+#[cfg(any(test, feature = "test-hooks"))]
+pub fn run_with_nth_media_hook<T>(
+    primitive: MediaPrimitive,
+    nth: usize,
+    hook: impl FnOnce() -> io::Result<()> + 'static,
+    operation: impl FnOnce() -> T,
+) -> (T, bool) {
     HOOK.with(|slot| {
         assert!(slot.borrow().is_none());
-        *slot.borrow_mut() = Some((primitive, Box::new(hook)));
+        *slot.borrow_mut() = Some((primitive, nth, Box::new(hook)));
     });
     struct Guard;
     impl Drop for Guard {
@@ -150,14 +161,14 @@ fn step(primitive: MediaPrimitive) -> io::Result<()> {
     {
         let callback = HOOK.with(|slot| {
             let mut slot = slot.borrow_mut();
-            if slot
-                .as_ref()
-                .is_some_and(|(candidate, _)| *candidate == primitive)
-            {
-                slot.take().map(|(_, callback)| callback)
-            } else {
-                None
+            let (_, nth, _) = slot
+                .as_mut()
+                .filter(|(candidate, ..)| *candidate == primitive)?;
+            *nth = nth.saturating_sub(1);
+            if *nth > 0 {
+                return None;
             }
+            slot.take().map(|(.., callback)| callback)
         });
         if let Some(callback) = callback {
             return callback();

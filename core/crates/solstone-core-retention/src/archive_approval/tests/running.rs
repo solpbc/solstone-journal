@@ -915,6 +915,15 @@ fn a_file_whose_record_goes_mid_removal_stays_and_keeps_its_mark() {
         BTreeMap::from([(left.id.clone(), left.clone())])
     );
     assert_eq!(left.proposal.bytes, second.bytes);
+    // What became of each file is known, so the approval is over.
+    let OwnedReviewedArchiveFinish::Settled(settled) = run.finish() else {
+        panic!("a known end is held")
+    };
+    assert!(matches!(
+        settled.report().refusal(),
+        Some(ReviewedRemovalRefusal::Changed)
+    ));
+    assert_eq!(settled.report().archive_reads().len(), 2);
 }
 
 #[test]
@@ -988,6 +997,17 @@ fn keeps_every_original_when_processing_is(changed: &str) {
     assert!(run.attempts().is_empty());
     assert!(run.mutation().is_none());
     running.assert_untouched(&before);
+    // It touched nothing, so it ends as a refusal, never as a success.
+    let OwnedReviewedArchiveFinish::Held(held) = run.finish() else {
+        panic!("a refusal that touched nothing settled")
+    };
+    let (_read, report) = held
+        .release_refused()
+        .unwrap_or_else(|_| panic!("a refusal that touched nothing is kept"));
+    assert!(matches!(
+        report.refusal(),
+        Some(ReviewedRemovalRefusal::Changed)
+    ));
 }
 
 #[test]
