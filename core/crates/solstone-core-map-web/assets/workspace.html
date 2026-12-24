@@ -7,10 +7,6 @@
 <script src="/static/date-nav.js"></script>
 <link rel="stylesheet" href="/static/vendor/leaflet/leaflet.css">
 <style>
-.map-shell {
-  max-width: 1200px;
-}
-
 .map-shell[data-map-empty] .map-day-head,
 .map-shell[data-map-page] .map-day-head,
 .map-shell[data-map-empty] [data-date-nav],
@@ -26,12 +22,8 @@
   gap: var(--space-2) var(--space-3);
 }
 
-.map-day-head .map-title {
+.map-page-head .page-title {
   margin: 0;
-  padding: 0;
-  border: 0;
-  border-radius: 0;
-  background: transparent;
 }
 
 .map-day-head [data-date-nav] {
@@ -46,10 +38,6 @@
 }
 
 .map-page-head {
-  background: var(--panel);
-  border: 1px solid var(--hairline);
-  border-radius: 12px;
-  padding: 14px 18px;
   margin: 0 0 var(--space-4);
   display: flex;
   flex-direction: column;
@@ -131,13 +119,6 @@
   color: var(--ink);
   font-size: 0.9rem;
   font-weight: 700;
-}
-
-.map-page-title {
-  margin: 0 0 var(--space-2);
-  font-family: var(--font-display);
-  font-weight: var(--weight-display);
-  color: var(--ink);
 }
 
 .map-week-day {
@@ -286,21 +267,6 @@
   color: var(--danger);
   font-weight: 600;
 }
-
-.map-title {
-  display: inline-block;
-  margin: 0 0 var(--space-3);
-  padding: 8px 14px;
-  border-radius: 12px;
-  background: var(--panel);
-  border: 1px solid var(--hairline);
-  font-family: var(--font-display);
-  font-weight: var(--weight-display);
-  font-size: clamp(1.8rem, 3vw, 2.35rem);
-  line-height: 1.2;
-  color: var(--ink);
-}
-.map-title:empty { display: none; }
 
 .map-card {
   overflow-wrap: anywhere;
@@ -691,7 +657,6 @@
 }
 .map-month-head { margin-bottom: var(--space-4); }
 .map-month-kicker { margin-bottom: 2px; color: var(--ink-soft); font-size: 13.5px; }
-.map-month-title { margin: 0; font-family: var(--font-display); font-weight: var(--weight-display); font-size: clamp(26px, 3.4vw, 36px); line-height: 1.15; letter-spacing: -.015em; color: var(--ink); }
 .map-month-lede { margin-top: 6px; color: var(--ink-soft); max-width: 62ch; }
 .map-month-layout { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--space-4); align-items: start; }
 .map-month-side { display: grid; gap: var(--space-4); min-width: 0; }
@@ -814,10 +779,10 @@ button.map-month-row:hover { background: var(--cream); }
 .map-month-area .n { font-size: 13.5px; color: var(--ink-soft-paper); white-space: nowrap; }
 </style>
 
-<div class="workspace-content map-shell" id="map-shell">
+<div class="page-frame page-frame--wide map-shell" id="map-shell">
   <header class="map-page-head map-day-head">
     <div class="map-day-head-top">
-      <h1 class="map-title">{{journal.window.view.map.label}}</h1>
+      <h1 class="page-title">{{journal.window.view.map.label}}</h1>
       <div data-date-nav></div>
     </div>
     <div id="map-day-nav"></div>
@@ -2134,7 +2099,7 @@ button.map-month-row:hover { background: var(--cream); }
     shell?.removeAttribute("data-map-empty");
     shell.setAttribute("data-map-page", "");
     const navMarkup = nav || mapTabsNav(opts.active || "", opts);
-    const titleMarkup = title ? `<h1 class="map-page-title">${escapeHtml(title)}</h1>` : "";
+    const titleMarkup = title ? `<h1 class="page-title">${escapeHtml(title)}</h1>` : "";
     const subMarkup = opts.subtitle ? `<p class="map-muted">${escapeHtml(opts.subtitle)}</p>` : "";
     const stepMarkup = opts.stepNav ? `<nav class="map-page-step" aria-label="${escapeHtml(opts.stepLabel || '')}">${opts.stepNav}</nav>` : "";
     const head = `<header class="map-page-head">${titleMarkup}${subMarkup}${navMarkup}${stepMarkup}</header>`;
