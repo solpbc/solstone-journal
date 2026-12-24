@@ -2179,10 +2179,10 @@ test('once it has gone behind the first, the time it waited for that is over', a
   assert.deepStrictEqual([next.state, page.journal.commits], ['saved', ['old one', 'newer']]);
 });
 
-test('one from before a lock is waited for also when another kind to the same subject was lost since', async () => {
+test('one from before a lock is waited for also when another kind of change was lost since', async () => {
   const page = await makePage();
   page.journal.next = 'hold';
-  page.press('on, old', { kind: 'on' });
+  page.press('on, old', { subject: 'two', kind: 'on' });
   await flush();
   page.lock();
   page.unlock();
@@ -2220,6 +2220,183 @@ test('a change that ends while it waits is let go of, though the one before it n
     assert.strictEqual(kept.deref(), undefined, ends);
     assert.strictEqual(page.journal.waiting.length, 1, 'the first is still out');
   }
+});
+
+for (const [how, state, commits] of [
+  ['ok', 'saved', ['on', 'off']],
+  ['refuse', 'saved', ['off']],
+  ['no-answer', 'not_sent', []],
+  ['401', 'not_sent', []],
+  [null, 'not_sent', []],
+]) {
+  test(`off after a lock, with on still on its way, ${how ? `answered ${how}` : 'which never ends'}: it waits, and isn't asked about`, async () => {
+    for (const repeatable of [true, false]) {
+      const page = await makePage();
+      page.journal.next = 'hold';
+      page.press('on', { kind: 'on', repeatable });
+      await flush();
+      page.lock();
+      page.unlock();
+      await flush();
+      page.journal.next = 'ok';
+      const off = page.press('off', { kind: 'off', repeatable });
+      await page.clock.advance(20000);
+      assert.deepStrictEqual([off.state, page.questions.length, page.journal.writes, page.journal.commits], [null, 0, 1, []]);
+      if (how) page.journal.waiting.splice(0).forEach((end) => end(how));
+      else await page.clock.advance(11000);
+      await flush();
+      assert.deepStrictEqual([off.state, page.questions.length, page.journal.commits], [state, 0, commits]);
+      page.journal.waiting.splice(0).forEach((end) => end('ok'));
+      await page.clock.advance(120000);
+      assert.strictEqual(page.journal.writes, state === 'saved' ? 2 : 1, 'nothing goes later by itself');
+      // The next press goes, once the first is over.
+      if (state === 'saved') continue;
+      const again = page.press('off', { kind: 'off', repeatable });
+      await flush();
+      assert.deepStrictEqual([again.state, page.journal.commits.at(-1)], ['saved', 'off']);
+    }
+  });
+}
+
+for (const [what, stop, state] of [
+  ['another lock', async (page) => { page.lock(); await flush(); page.unlock(); }, 'not_sent'],
+  ['leaving', (page) => page.leave(), 'dropped'],
+  ['a lost link', (page) => page.setLink(false), 'not_sent'],
+  ['the end of access', (page) => page.window.SolWrites.dropAll(), 'dropped'],
+  ['another journal at this address', (page) => page.window.SolWrites.otherJournal(), 'not_sent'],
+]) {
+  test(`${what} ends off while it waits for on, and nothing goes when that lands`, async () => {
+    const page = await makePage();
+    page.journal.next = 'hold';
+    page.press('on', { kind: 'on' });
+    await flush();
+    page.lock();
+    page.unlock();
+    await flush();
+    page.journal.next = 'ok';
+    const off = page.press('off', { kind: 'off' });
+    await flush();
+    assert.strictEqual(off.state, null);
+    await stop(page);
+    await flush();
+    assert.strictEqual(off.state, state);
+    if (what === 'a lost link') page.setLink(true);
+    page.journal.waiting.splice(0).forEach((end) => end('ok'));
+    await page.clock.advance(120000);
+    assert.deepStrictEqual([page.journal.writes, page.journal.commits], [1, ['on']]);
+  });
+}
+
+test('off that ended while it waited for on is not asked about afterwards', async () => {
+  const page = await makePage();
+  page.journal.next = 'no-answer';
+  page.press('off', { subject: 'two', kind: 'off' });
+  await page.clock.advance(40000);
+  page.journal.next = 'hold';
+  page.press('on', { kind: 'on' });
+  await flush();
+  page.lock();
+  page.unlock();
+  await flush();
+  page.journal.next = 'ok';
+  page.answers.push(true);
+  const off = page.press('off', { kind: 'off' });
+  await page.clock.advance(31000);
+  assert.deepStrictEqual([off.state, page.questions.length], ['not_sent', 0]);
+  page.journal.waiting.splice(0).forEach((end) => end('ok'));
+  await page.clock.advance(120000);
+  assert.deepStrictEqual([page.questions.length, page.journal.commits], [0, ['on']]);
+});
+
+test('a change that ended while it waited reads no saved state for one lost before it', async () => {
+  const stops = [(page) => page.lock(), (page) => page.setLink(false), (page) => page.clock.advance(31000)];
+  for (const stop of stops) {
+    const page = await makePage();
+    page.journal.next = 'hold';
+    page.press('on, old', { subject: 'two', kind: 'on' });
+    await flush();
+    page.lock();
+    page.unlock();
+    await flush();
+    page.journal.next = 'no-answer';
+    page.press('off', { kind: 'off' });
+    await page.clock.advance(40000);
+    page.journal.next = 'ok';
+    page.answers.push(true);
+    const next = page.press('on, newer', { kind: 'on' });
+    await flush();
+    const reads = page.journal.reads;
+    await stop(page);
+    await flush();
+    assert.deepStrictEqual([page.journal.writes, page.journal.reads], [2, reads]);
+    // Behind a lock nobody is told yet.
+    assert.strictEqual(next.state, stop === stops[0] ? null : 'not_sent');
+  }
+});
+
+test('off waits for an old on, and the newer on for off, so the newest is what stays', async () => {
+  const page = await makePage();
+  page.journal.next = 'hold';
+  page.press('on, old', { kind: 'on' });
+  await flush();
+  page.lock();
+  page.unlock();
+  await flush();
+  page.journal.next = 'commit-no-answer';
+  const off = page.press('off', { kind: 'off' });
+  await page.clock.advance(10000);
+  assert.deepStrictEqual([off.state, page.journal.writes], [null, 1]);
+  page.journal.waiting.splice(0).forEach((end) => end('ok'));
+  await page.clock.advance(40000);
+  assert.deepStrictEqual(page.journal.commits, ['on, old', 'off']);
+  page.journal.next = 'ok';
+  page.answers.push(true);
+  const newer = page.press('on, newer', { kind: 'on' });
+  await flush();
+  assert.deepStrictEqual([newer.state, page.journal.commits.at(-1)], ['saved', 'on, newer']);
+});
+
+test('a change whose link or page went with the yes is let go of, and reads nothing more', async () => {
+  for (const ends of ['a link lost while the question is up', 'a lock with the yes', 'a lock in the wait']) {
+    const { page } = await overtaking({ ask: false });
+    const during = ends === 'a lock in the wait';
+    let answer;
+    page.answers.push(during ? true : new Promise((give) => { answer = give; }));
+    const kept = (() => {
+      const send = () => page.ctx.read('/api/thing', { method: 'PUT', body: '{"value":"newest"}' });
+      page.press('newest', { send });
+      return new WeakRef(send);
+    })();
+    await flush();
+    if (ends === 'a link lost while the question is up') page.setLink(false);
+    answer?.(true);
+    if (ends !== 'a link lost while the question is up') page.lock();
+    await flush();
+    const reads = page.journal.reads;
+    await collected();
+    assert.strictEqual(kept.deref(), undefined, ends);
+    page.journal.waiting.splice(0).forEach((end) => end('ok'));
+    await page.clock.advance(120000);
+    assert.deepStrictEqual([page.journal.writes, page.journal.reads], [1, reads], ends);
+  }
+});
+
+test('nothing of the subject is stored over a lock, and the next page knows no number of it', async () => {
+  const stored = [];
+  for (const subject of ['the first words', 'other words']) {
+    const page = await makePage();
+    page.journal.next = 'hold';
+    page.press('on', { subject, kind: 'on' });
+    await flush();
+    page.lock();
+    stored.push(JSON.stringify([...page.storage]));
+    page.unlock();
+    await flush();
+    stored.push(JSON.stringify([...page.storage]));
+  }
+  // The view and the kind are the same, so what is stored is too.
+  assert.deepStrictEqual(stored.slice(0, 2), stored.slice(2));
+  assert.ok(stored.every((one) => !/words/.test(one)));
 });
 
 test('one of another kind may still be on its way', async () => {

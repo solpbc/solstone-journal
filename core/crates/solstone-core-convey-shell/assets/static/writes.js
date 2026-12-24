@@ -38,6 +38,8 @@
 // If the one from before the lock is still on its way, a yes waits for it to end.
 // Where that one was made and this one can be made twice, this one isn't sent and
 // is `unconfirmed`: nobody knows any more whether it was the same.
+// Another kind of change to the same subject waits for one on its way without a
+// question. Once that is lost it no longer waits, and isn't asked about.
 //
 // `first` is for what has to be known before the change can go, such as what was
 // there before. It only reads, and `send` is given what it answers with. Until
@@ -113,6 +115,11 @@
   //   asking   the acts waiting for its reply
   const unsettled = new Map();
   const keyOf = (ctx, subject) => `${ctx.view}\u0000${subject}`;
+  // What a lock leaves of a subject while its change is on its way: a number of
+  // this page's own, for whether the next change has to wait. It proves nothing
+  // else, is never stored, and goes when the change has ended.
+  const salt = Math.random();
+  const aboutOf = (key) => markOf(salt, key);
 
   function stored() {
     try {
@@ -400,6 +407,7 @@
       })().then((answer) => {
         if (answer.state === 'denied') checkAccess();
         sent.answered = answer.state;
+        sent.about = null;
         if (sealed.has(sent)) {
           if (locked) behind.add(sent);
           else {
@@ -440,7 +448,7 @@
       const unsent = () => act.end({ state: 'not_sent' });
       act.unsent = unsent;
       if (window.appEvents.linkLost()) unsent();
-      later(() => { if (act.unsent === unsent) unsent(); }, answerMs);
+      if (open) later(() => { if (act.unsent === unsent) unsent(); }, answerMs);
     }
 
     // True once the older change has been answered.
@@ -454,13 +462,13 @@
       return open;
     }
 
-    // Those from before a lock that were still on their way when the owner was
-    // asked. What they were is gone, so this one only goes once they have ended,
-    // and what can be made twice only if none of them was made.
+    // Waits for changes from before a lock to end. What they were is gone: where
+    // one may still land, or wasn't allowed, this one isn't sent.
     async function sealedOver(out) {
       if (out.some((sent) => !sent.answered)) {
         act.held = true;
         waitUnsent();
+        if (!open) return;
         // One that has ended itself doesn't hang on them any longer.
         await Promise.race([
           Promise.all(out.map((sent) => sent.over)),
@@ -469,7 +477,6 @@
         act.unsent = null;
       }
       if (out.some((sent) => ['unknown', 'denied'].includes(sent.answered))) act.end({ state: 'not_sent' });
-      else if (!repeatable && out.some((sent) => sent.answered === 'saved')) act.end({ state: 'unconfirmed' });
     }
 
     // True when the saved state shows that the last change was made.
@@ -535,7 +542,7 @@
         act.end({ state: 'not_sent' });
         return false;
       }
-      const out = Array.from(sealed).filter((sent) => sent.mark === mark && !sent.answered);
+      const out = onItsWaySealed((sent) => sent.mark === mark);
       act.held = false;
       if (!(await acknowledged())) {
         held(last);
@@ -543,6 +550,9 @@
       }
       insisted = true;
       await sealedOver(out);
+      if (!open) return false;
+      // What can be made twice goes only if none of them was made.
+      if (!repeatable && out.some((sent) => sent.answered === 'saved')) act.end({ state: 'unconfirmed' });
       // It may have landed while the question was open.
       if (last && await landed(last) && same) act.end({ state: 'saved', earlier: true });
       // The owner has answered for it.
@@ -557,6 +567,7 @@
     }
 
     const onItsWay = (sent) => sent && sent.lostAt === null && !sent.done;
+    const onItsWaySealed = (which) => Array.from(sealed).filter((sent) => !sent.answered && which(sent));
 
     // What `first` answers with. The act may have ended by then.
     async function readFirst() {
@@ -578,6 +589,14 @@
       let last = unsettled.get(key);
       if (onItsWay(last) && last.intent !== intent) {
         if (!(await turn(last))) return;
+        last = unsettled.get(key);
+      }
+      // Another kind of change to the same thing goes first, as it does without a
+      // lock. One of this kind is asked about.
+      const others = onItsWaySealed((sent) => sent.about === aboutOf(key) && sent.mark !== mark);
+      if (others.length) {
+        await sealedOver(others);
+        if (!open) return;
         last = unsettled.get(key);
       }
       if (onItsWay(last)) {
@@ -687,8 +706,9 @@
     lock() {
       locked = true;
       pages.forEach(close);
-      unsettled.forEach((sent) => {
+      unsettled.forEach((sent, key) => {
         sealed.add(sent);
+        sent.about = aboutOf(key);
         sent.intent = sent.shown = sent.page = sent.late = sent.answer = sent.done = null;
       });
       unsettled.clear();
