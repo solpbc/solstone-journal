@@ -172,7 +172,15 @@ class Element extends Target {
   }
   get style() { if (!this._style) this._style = makeStyle(this); return this._style; }
   get value() { return this._value ?? this.getAttribute('value') ?? ''; }
-  set value(v) { this._value = String(v ?? ''); this._caret = null; }
+  // As a browser holds it: a text box has its own line ends, and the list of
+  // pronouns only what it offers.
+  set value(v) {
+    let value = String(v ?? '');
+    if (this.tagName === 'TEXTAREA') value = value.replace(/\r\n?/g, '\n');
+    if (this.id === 'field-pronouns' && !this.querySelectorAll('option').some((option) => option.getAttribute('value') === value)) value = '';
+    this._value = value;
+    this._caret = null;
+  }
   get defaultValue() { return this.getAttribute('value') ?? ''; }
   get selectionStart() { return this._caret ? this._caret[0] : this.value.length; }
   get selectionEnd() { return this._caret ? this._caret[1] : this.value.length; }
@@ -5363,6 +5371,54 @@ module.exports = async function settingsContractCases(crateDir) {
     p.leave();
   });
 
+  await test('a kind of screen changed on another device and not drawn here: what the owner leaves as it was stays the journal\'s', async () => {
+    const wrote = { importance: 'low', extraction: 'words from\r\nthe phone' };
+    const opened = async () => {
+      const { answers, saved } = visionJournal();
+      const p = await boot(env, '/app/settings/#vision', { answers });
+      saved.categories = { ...saved.categories, social: { ...wrote } };
+      // Another kind's choice is saved, and its answer has the phone's words too.
+      const others = p.qa('.vision-kind-level').find((el) => el !== kindRow(p, 'social').querySelector('.vision-kind-level'));
+      pick(p, others, 'ignore');
+      await settle();
+      const row = kindRow(p, 'social');
+      const [level, text] = ['.vision-kind-level', '.vision-kind-text'].map((part) => row.querySelector(part));
+      assert.deepStrictEqual([level.value, text.value], ['normal', 'read each new thread'], 'still drawn as it was');
+      const leave = async () => { p.doc.dispatch(text, { type: 'blur', bubbles: false }); await settle(); };
+      const before = kindSends(p).length;
+      return { p, saved, level, text, leave, sends: () => kindSends(p).slice(before) };
+    };
+    let it = await opened();
+    await it.leave();
+    it.text.value = 'read each new threadx';
+    it.text.value = 'read each new thread';
+    it.p.key(it.text, 'Enter');
+    await settle();
+    assert.deepStrictEqual([it.sends(), it.saved.categories.social], [[], wrote], 'entered and left');
+    it.p.leave();
+    it = await opened();
+    it.text.value = 'typed here';
+    await it.leave();
+    assert.deepStrictEqual(it.saved.categories.social, { importance: 'low', extraction: 'typed here' }, 'the level stays the phone\'s');
+    await it.leave();
+    assert.strictEqual(it.sends().length, 1);
+    it.p.leave();
+    it = await opened();
+    pick(it.p, it.level, 'high');
+    await settle();
+    assert.deepStrictEqual(it.saved.categories.social, { importance: 'high', extraction: wrote.extraction }, 'the words stay the phone\'s');
+    assert.strictEqual(it.text.value, 'words from\nthe phone');
+    await it.leave();
+    assert.strictEqual(it.sends().length, 1, 'shown with other line ends, it is no edit');
+    // Two in a row, the second made while the first is on its way.
+    pick(it.p, it.level, 'low');
+    pick(it.p, it.level, 'high');
+    await settle();
+    await settle();
+    assert.strictEqual(it.saved.categories.social.importance, 'high', 'the last choice counts');
+    it.p.leave();
+  });
+
   await test("a kind of screen's instruction opens from its row, is saved once, survives a refusal, and goes back to the default with the focus kept in the row", async () => {
     const { answers, saved } = visionJournal();
     const p = await boot(env, '/app/settings/#vision', { answers });
@@ -7515,6 +7571,42 @@ module.exports = async function settingsContractCases(crateDir) {
     await settle();
     assert.deepStrictEqual(sent(p).slice(before + 2), [JSON.stringify({ timezone: zone })]);
     p.leave();
+  });
+
+  await test("a field that can't hold what another client wrote: entered and left it sends nothing, and an edit is saved", async () => {
+    const THEIRS = { subject: 'ey', object: 'em', possessive: 'eir', reflexive: 'emself' };
+    const BIO = 'first line\r\nsecond line';
+    const passed = async (p) => {
+      for (const id of ['field-pronouns', 'field-bio']) {
+        const el = p.byId(id);
+        el.focus();
+        p.doc.dispatch(el, { type: 'focus', bubbles: false });
+        p.doc.dispatch(el, { type: 'blur', bubbles: false });
+        await waited(p);
+        await settle();
+      }
+    };
+    const sent = (p) => p.journal.sent.map((call) => JSON.parse(call.body).data);
+    for (const how of ['there on opening', 'come with a return']) {
+      const p = await keptPage('/app/settings/#profile', (kept) => { if (how === 'there on opening') Object.assign(kept.config.identity, { pronouns: THEIRS, bio: BIO }); });
+      if (how !== 'there on opening') {
+        p.journal.kept.config.identity = { ...p.journal.kept.config.identity, pronouns: THEIRS, bio: BIO };
+        await lock(p);
+        await unlock(p);
+        await readsOver(p);
+      }
+      assert.deepStrictEqual([p.byId('field-pronouns').value, p.byId('field-bio').value], ['', 'first line\nsecond line'], how);
+      await passed(p);
+      assert.deepStrictEqual([sent(p), p.journal.kept.config.identity.pronouns, p.journal.kept.config.identity.bio], [[], THEIRS, BIO], how);
+      picked(p, p.byId('field-pronouns'), 'they/them/their/themselves');
+      await waited(p);
+      await settle();
+      typed(p, 'field-bio', 'first line\nanother');
+      await waited(p);
+      await settle();
+      assert.deepStrictEqual(sent(p), [{ pronouns: { subject: 'they', object: 'them', possessive: 'their', reflexive: 'themselves' } }, { bio: 'first line\nanother' }], how);
+      p.leave();
+    }
   });
 
   await test('a text half typed stays through a lock, also when another device changed the field, and is saved on leaving it', async () => {

@@ -6474,7 +6474,12 @@ function setSavedValue(id, value) {
   const el = document.getElementById(id);
   if (!el) return;
   const before = el.__lastKnownValue ?? (el.tagName === 'SELECT' ? el.value : '');
-  if (el.value === before) el.value = value;
+  // What it shows then, not what it was given: a list may not have the value,
+  // and a text box turns line ends into its own.
+  if (el.value === before) {
+    el.value = value;
+    value = el.value;
+  }
   el.__lastKnownValue = value;
 }
 
@@ -13037,7 +13042,11 @@ function drawVisionCategory(row, { keepText = false } = {}) {
   const ignored = saved.level === 'ignore';
   row.dataset.importance = saved.level;
   row.querySelector('.vision-kind-level').value = saved.level;
-  if (!keepText) row.querySelector('.vision-kind-text').value = saved.text;
+  if (!keepText) {
+    const text = row.querySelector('.vision-kind-text');
+    text.value = saved.text;
+    row.dataset.drawnText = text.value.trim();
+  }
   row.querySelector('.vision-kind-edit').hidden = ignored;
   row.querySelector('.vision-kind-ignored').hidden = !ignored;
   const reset = row.querySelector('.vision-kind-reset');
@@ -13057,8 +13066,12 @@ function bindVisionCategory(row) {
   });
   level.addEventListener('change', () => saveVisionCategory(row));
   const saveText = () => {
-    const sent = row.dataset.sentText ?? visionCategorySaved(row.dataset.category).text;
-    if (text.value.trim() !== sent) saveVisionCategory(row, { edited: true });
+    const words = text.value.trim();
+    // Left as it was drawn, or as it is being saved, it's no edit, whatever the
+    // journal has by now.
+    if (words === (row.dataset.sentText ?? row.dataset.drawnText)) return;
+    if (row.dataset.sentText === undefined && words === visionCategorySaved(row.dataset.category).text) return;
+    saveVisionCategory(row, { edited: true });
   };
   text.addEventListener('blur', saveText);
   text.addEventListener('keydown', (e) => {
@@ -13079,13 +13092,19 @@ let visionCategoryWrites = Promise.resolve();
 function saveVisionCategory(row, { edited = false, reset = false } = {}) {
   const name = row.dataset.category;
   const text = row.querySelector('.vision-kind-text');
-  const { defaultLevel, defaultText } = visionCategorySaved(name);
+  const saved = visionCategorySaved(name);
+  const { defaultLevel, defaultText } = saved;
   let choice = null;
   if (!reset) {
     choice = {};
     // Only what differs from the default is saved.
-    const level = row.querySelector('.vision-kind-level').value;
-    const words = text.value.trim();
+    let level = row.querySelector('.vision-kind-level').value;
+    let words = text.value.trim();
+    // The half the owner left as it was drawn is the journal's.
+    if (row.dataset.sentText === undefined) {
+      if (level === row.dataset.importance) level = saved.level;
+      if (words === row.dataset.drawnText) words = saved.text;
+    }
     if (level !== defaultLevel) choice.importance = level;
     if (words && words !== defaultText) choice.extraction = words;
     if (!choice.importance && !choice.extraction) choice = null;
