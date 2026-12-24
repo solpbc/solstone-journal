@@ -4347,7 +4347,8 @@ mod tests {
         fs::write(deleted.join("stream.json"), b"{}").unwrap();
         fs::write(deleted.join("talents/sense.json"), b"{}").unwrap();
 
-        assert!(APP_REGISTRY.iter().any(|app| app.name == "transcripts"));
+        assert!(!APP_REGISTRY.iter().any(|app| app.name == "transcripts"));
+        assert!(APP_REGISTRY.iter().any(|app| app.name == "memories"));
         let app = router(root.clone());
         let reprocess = app
             .clone()
@@ -4383,10 +4384,10 @@ mod tests {
             ("/app/memories/", StatusCode::OK),
             ("/app/memories/workspace", StatusCode::OK),
             ("/app/memories/20260731", StatusCode::OK),
-            ("/app/transcripts/", StatusCode::OK),
+            ("/app/transcripts/", StatusCode::TEMPORARY_REDIRECT),
             ("/app/transcripts/api/open-day", StatusCode::OK),
             ("/app/transcripts/workspace", StatusCode::OK),
-            ("/app/transcripts/20260731", StatusCode::OK),
+            ("/app/transcripts/20260731", StatusCode::TEMPORARY_REDIRECT),
             ("/app/transcripts/api/index", StatusCode::OK),
             ("/app/transcripts/api/stats/202607", StatusCode::OK),
             ("/app/transcripts/api/ranges/20260731", StatusCode::OK),

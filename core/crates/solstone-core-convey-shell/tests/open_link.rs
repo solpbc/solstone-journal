@@ -162,16 +162,16 @@ async fn each_kind_of_place_opens_its_own_page() {
     let root = journal.path();
     assert_eq!(
         opens_to(root, &recording("desk", "100000_300"), "").await,
-        format!("/app/transcripts/{DAY}?stream=desk#100000_300")
+        format!("/app/memories/{DAY}?stream=desk#100000_300")
     );
     // A segment key is unique only within a stream: the link names which.
     assert_eq!(
         opens_to(root, &recording("phone", "100000_300"), "").await,
-        format!("/app/transcripts/{DAY}?stream=phone#100000_300")
+        format!("/app/memories/{DAY}?stream=phone#100000_300")
     );
     assert_eq!(
         opens_to(root, &recording("_default", "110000_300"), "").await,
-        format!("/app/transcripts/{DAY}?stream=_default#110000_300")
+        format!("/app/memories/{DAY}?stream=_default#110000_300")
     );
     assert_eq!(
         opens_to(root, &activity("work", "meeting_100000_300"), "").await,
@@ -199,7 +199,7 @@ async fn a_day_opens_on_its_activities_or_else_its_recordings() {
     segment(root, "20260902", Some("desk"), "090000_300");
     assert_eq!(
         opens_to(root, &day("20260902"), "").await,
-        "/app/transcripts/20260902"
+        "/app/memories/20260902"
     );
     is_absent(root, &day("20260903")).await;
     is_absent(root, &day("20260931")).await;
@@ -219,7 +219,7 @@ async fn a_moment_inside_the_recording_cues_it_and_any_other_is_dropped() {
     let journal = journal();
     let root = journal.path();
     let place = recording("desk", "100000_300");
-    let plain = format!("/app/transcripts/{DAY}?stream=desk#100000_300");
+    let plain = format!("/app/memories/{DAY}?stream=desk#100000_300");
     for (moment, cue) in [
         ("~100000", Some("100000")),
         ("~100212", Some("100212")),
@@ -506,7 +506,7 @@ async fn the_shell_router_serves_it_with_a_relative_redirect() {
     assert_eq!(status, StatusCode::FOUND);
     assert_eq!(
         location.as_deref(),
-        Some(format!("/app/transcripts/{DAY}?stream=desk#100000_300/transcript/100212").as_str())
+        Some(format!("/app/memories/{DAY}?stream=desk#100000_300/transcript/100212").as_str())
     );
     let (status, body, _) = get(router(root.to_path_buf()), "/app/open/not-a-link").await;
     assert_eq!(status, StatusCode::NOT_FOUND);
@@ -918,12 +918,12 @@ async fn journal_links_from_fixture_tools_open_their_places() {
                     segment,
                 } => assert_eq!(
                     location,
-                    format!("/app/transcripts/{day}?stream={stream}#{segment}")
+                    format!("/app/memories/{day}?stream={stream}#{segment}")
                 ),
                 Place::Person { id } => assert_eq!(location, format!("/app/entities/#{id}")),
                 Place::Day { day } => assert!(
                     location == format!("/app/activities/{day}")
-                        || location == format!("/app/transcripts/{day}")
+                        || location == format!("/app/memories/{day}")
                 ),
             }
             println!("journal-link-proof {tool}: {} {location}", status.as_u16());
@@ -1063,7 +1063,7 @@ async fn calendar_links_from_search_and_fetch_open_quiet_and_future_days() {
             if hit["calendar"]["version"] == "latest" {
                 assert_eq!(location.as_deref(), Some("/app/activities/20261027"));
             } else {
-                assert_eq!(location.as_deref(), Some("/app/transcripts/20261019"));
+                assert_eq!(location.as_deref(), Some("/app/memories/20261019"));
             }
 
             // Single fetch carries the same link and resolves identically.

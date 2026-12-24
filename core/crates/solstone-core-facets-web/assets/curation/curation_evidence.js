@@ -52,7 +52,7 @@
     const when = [day && global.JournalFormat.day(day), segment && global.JournalFormat.segmentTimeOfDay(segment)]
       .filter(Boolean).join(META_SEPARATOR);
     const name = escapeHtml(title || when);
-    const href = `/app/transcripts/${encodeURIComponent(day)}#${encodeURIComponent(segment)}`;
+    const href = `/app/memories/${encodeURIComponent(day)}#${encodeURIComponent(segment)}`;
     return '<li class="drawer-evidence-row">' +
       (day && segment
         ? `<a class="drawer-evidence-title" href="${escapeHtml(href)}">${name}</a>`

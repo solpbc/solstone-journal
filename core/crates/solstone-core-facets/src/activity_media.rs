@@ -397,7 +397,7 @@ fn build_serve_url(r: &VisualStillKey) -> String {
 
 fn build_transcript_href(r: &VisualStillKey) -> String {
     format!(
-        "/app/transcripts/{}?stream={}#{}",
+        "/app/memories/{}?stream={}#{}",
         encode_uri_component(&r.day),
         encode_uri_component(&r.stream),
         encode_uri_component(&r.segment),

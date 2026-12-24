@@ -80,7 +80,7 @@ impl SourceRef {
     /// Where the owner opens this segment, and can delete it.
     pub fn transcripts_url(&self) -> String {
         format!(
-            "/app/transcripts/{}?stream={}#{}",
+            "/app/memories/{}?stream={}#{}",
             self.day,
             percent_encode(&self.stream),
             percent_encode(&self.segment)
@@ -1530,7 +1530,7 @@ pub(crate) mod tests {
         assert_eq!(sources[1].lines, vec![1]);
         assert_eq!(
             sources[0].transcripts_url(),
-            "/app/transcripts/20261001?stream=phone_mobile-segment#140000_300"
+            "/app/memories/20261001?stream=phone_mobile-segment#140000_300"
         );
         let Entry::Readings { area, .. } = &day.entries[1] else {
             panic!("expected readings");

@@ -1147,7 +1147,7 @@
       let links = '<a href="/app/sources/">' + window.JournalI18n.renderHtml('journal.window.view.sources.label') + '</a>';
       links += '<a href="/app/network/">' + window.JournalI18n.renderHtml('journal.window.view.network.label') + '</a>';
       if (Number(pulse?.segment_count || 0) > 0) {
-        links += '<a href="/app/transcripts/">' + window.JournalI18n.renderHtml('journal.window.home.status.transcripts.today') + '</a>';
+        links += '<a href="/app/memories/">' + window.JournalI18n.renderHtml('journal.window.home.status.transcripts.today') + '</a>';
       }
       return '<div class="pulse-device-utilities">' + links + '</div>';
     }

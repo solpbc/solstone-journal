@@ -18,7 +18,7 @@ use solstone_core_journal_config_write::{JournalConfigMutation, mutate_journal_c
 use solstone_core_journal_io::LockOptions;
 
 use crate::JournalRoot;
-use crate::pinned::{is_pinnable, known_view, mark_offer_seen, toggle};
+use crate::pinned::{current_view, is_pinnable, known_view, mark_offer_seen, toggle};
 
 /// A pin request is one view name and a boolean.
 const MAX_BODY_BYTES: usize = 4096;
@@ -59,7 +59,7 @@ pub(crate) async fn put_pins(
             window_catalog::text(locale, "journal.window.shell.error.view.must.be.a.string"),
         );
     };
-    let view = view.to_owned();
+    let view = current_view(view).to_owned();
     let Some(pinned) = request.get("pinned").and_then(Value::as_bool) else {
         return refuse(
             locale,
@@ -325,7 +325,7 @@ mod tests {
         assert_eq!(status, StatusCode::OK);
         assert_eq!(
             json_body(&body)["pinned"],
-            json!(["transcripts", "entities", "activities", "curation"])
+            json!(["memories", "entities", "activities", "curation"])
         );
         assert_eq!(json_body(&body)["pin_offers_seen"], json!([]));
 
@@ -337,14 +337,14 @@ mod tests {
         assert_eq!(status, StatusCode::OK);
         assert_eq!(
             response["pinned"],
-            json!(["transcripts", "entities", "activities", "curation", "map"])
+            json!(["memories", "entities", "activities", "curation", "map"])
         );
 
         let (status, _, body) = call(app.clone(), "GET", "/api/shell", None, b"").await;
         assert_eq!(status, StatusCode::OK);
         assert_eq!(
             json_body(&body)["pinned"],
-            json!(["transcripts", "entities", "activities", "curation", "map"])
+            json!(["memories", "entities", "activities", "curation", "map"])
         );
 
         let (status, response, _) =
@@ -352,14 +352,29 @@ mod tests {
         assert_eq!(status, StatusCode::OK);
         assert_eq!(
             response["pinned"],
-            json!(["transcripts", "entities", "activities", "curation"])
+            json!(["memories", "entities", "activities", "curation"])
         );
         let (status, _, body) = call(app, "GET", "/api/shell", None, b"").await;
         assert_eq!(
             json_body(&body)["pinned"],
-            json!(["transcripts", "entities", "activities", "curation"])
+            json!(["memories", "entities", "activities", "curation"])
         );
         assert_eq!(status, StatusCode::OK);
+    }
+
+    #[tokio::test]
+    async fn a_page_opened_before_transcripts_went_changes_the_memories_pin() {
+        let original = br#"{"setup":{"completed_at":1767225600},"convey":{"pinned_views":["transcripts","map"]}}"#;
+        let journal = Journal::new(original);
+        let app = router(journal.path().to_path_buf());
+        let (_, _, body) = call(app.clone(), "GET", "/api/shell", None, b"").await;
+        assert_eq!(json_body(&body)["pinned"], json!(["memories", "map"]));
+        assert_eq!(journal.bytes(), original);
+        let (status, response, _) =
+            put(app, &json!({"view": "transcripts", "pinned": false})).await;
+        assert_eq!(status, StatusCode::OK);
+        assert_eq!(response["pinned"], json!(["map"]));
+        assert_eq!(pinned_of(&journal.config()), json!(["map"]));
     }
 
     #[tokio::test]
@@ -411,19 +426,19 @@ mod tests {
         assert_eq!(status, StatusCode::OK);
         assert_eq!(
             json_body(&body)["pinned"],
-            json!(["transcripts", "entities", "activities", "curation"])
+            json!(["memories", "entities", "activities", "curation"])
         );
         let before = journal.bytes();
         let (status, response, _) = put(app.clone(), &json!({"view": "map", "pinned": true})).await;
         assert_eq!(status, StatusCode::OK);
         assert_eq!(
             response["pinned"],
-            json!(["transcripts", "entities", "activities", "curation", "map"])
+            json!(["memories", "entities", "activities", "curation", "map"])
         );
         assert_ne!(journal.bytes(), before);
         assert_eq!(
             pinned_of(&journal.config()),
-            json!(["transcripts", "entities", "activities", "curation", "map"])
+            json!(["memories", "entities", "activities", "curation", "map"])
         );
         assert_eq!(journal.config()["convey"]["secret"], "s");
         let (status, _, body) = call(app, "GET", "/api/shell", None, b"").await;
@@ -434,7 +449,7 @@ mod tests {
     #[tokio::test]
     async fn pinning_view_with_explicit_empty_list_stores_only_new_view() {
         let journal =
-            Journal::new(br#"{"setup":{"completed_at":1767225600},"convey":{"pinned_views":[]}}"#);
+            Journal::new(br#"{"setup":{"completed_at":1767225600},"convey":{"pinned_views":[],"pins_hold_memories":true}}"#);
         let app = router(journal.path().to_path_buf());
         let (status, _, body) = call(app.clone(), "GET", "/api/shell", None, b"").await;
         assert_eq!(status, StatusCode::OK);
@@ -448,7 +463,7 @@ mod tests {
     #[tokio::test]
     async fn unpinning_from_dirty_list_normalizes_to_clean_empty_and_noop_pin_preserves_bytes() {
         let journal = Journal::new(
-            br#"{"setup":{"completed_at":1767225600},"convey":{"pinned_views":["entities","entities","news"]}}"#,
+            br#"{"setup":{"completed_at":1767225600},"convey":{"pinned_views":["entities","entities","news"],"pins_hold_memories":true}}"#,
         );
         let app = router(journal.path().to_path_buf());
         let before = journal.bytes();
@@ -471,7 +486,7 @@ mod tests {
     #[tokio::test]
     async fn all_thirteen_views_can_be_pinned_without_cap_in_pin_order() {
         let journal =
-            Journal::new(br#"{"setup":{"completed_at":1767225600},"convey":{"pinned_views":[]}}"#);
+            Journal::new(br#"{"setup":{"completed_at":1767225600},"convey":{"pinned_views":[],"pins_hold_memories":true}}"#);
         let app = router(journal.path().to_path_buf());
         let names = [
             "activities",
@@ -486,7 +501,7 @@ mod tests {
             "stats",
             "support",
             "thinking",
-            "transcripts",
+            "memories",
         ];
         let mut expected = Vec::new();
         for name in names {
@@ -541,7 +556,7 @@ mod tests {
         assert_eq!(status, StatusCode::OK);
         assert_eq!(
             json_body(&get_body)["pinned"],
-            json!(["transcripts", "entities", "activities", "curation"])
+            json!(["memories", "entities", "activities", "curation"])
         );
         assert_eq!(blocked.bytes(), blocked_before);
         let (status, response, _) = put(blocked_app, &json!({"view": "map", "pinned": true})).await;
@@ -551,19 +566,22 @@ mod tests {
 
         let (status, response, _) = put(app, &json!({"view": "map", "pinned": true})).await;
         assert_eq!(status, StatusCode::OK);
-        assert_eq!(response["pinned"], json!(["search", "map"]));
+        assert_eq!(response["pinned"], json!(["search", "memories", "map"]));
         let saved = journal.config();
         assert_eq!(saved["convey"]["secret"], "s");
         assert_eq!(saved["convey"]["password_hash"], "p");
         assert_eq!(saved["convey"]["bind"], "127.0.0.1:5015");
-        assert_eq!(saved["convey"]["pinned_views"], json!(["search", "map"]));
+        assert_eq!(
+            saved["convey"]["pinned_views"],
+            json!(["search", "memories", "map"])
+        );
         assert_eq!(saved["setup"]["completed_at"], 1767225600_u64);
 
         let noop = journal.bytes();
         let app = router(journal.path().to_path_buf());
         let (status, response, _) = put(app, &json!({"view": "map", "pinned": true})).await;
         assert_eq!(status, StatusCode::OK);
-        assert_eq!(response["pinned"], json!(["search", "map"]));
+        assert_eq!(response["pinned"], json!(["search", "memories", "map"]));
         assert_eq!(journal.bytes(), noop);
     }
 
@@ -654,31 +672,31 @@ mod tests {
         let cases: &[(&str, Value)] = &[
             (
                 r#"{"setup":{"completed_at":1767225600}}"#,
-                json!(["transcripts", "entities", "activities", "curation"]),
+                json!(["memories", "entities", "activities", "curation"]),
             ),
             (
-                r#"{"setup":{"completed_at":1767225600},"convey":{"pinned_views":[]}}"#,
+                r#"{"setup":{"completed_at":1767225600},"convey":{"pinned_views":[],"pins_hold_memories":true}}"#,
                 json!([]),
             ),
             (
-                r#"{"setup":{"completed_at":1767225600},"convey":{"pinned_views":["news"]}}"#,
+                r#"{"setup":{"completed_at":1767225600},"convey":{"pinned_views":["news"],"pins_hold_memories":true}}"#,
                 json!([]),
             ),
             (
-                r#"{"setup":{"completed_at":1767225600},"convey":{"pinned_views":["news","entities","home","entities","search"]}}"#,
+                r#"{"setup":{"completed_at":1767225600},"convey":{"pinned_views":["news","entities","home","entities","search"],"pins_hold_memories":true}}"#,
                 json!(["entities", "search"]),
             ),
             (
                 r#"{"setup":{"completed_at":1767225600},"convey":{"pinned_views":"oops"}}"#,
-                json!(["transcripts", "entities", "activities", "curation"]),
+                json!(["memories", "entities", "activities", "curation"]),
             ),
             (
                 r#"{"setup":{"completed_at":1767225600},"convey":{"pinned_views":[1]}}"#,
-                json!(["transcripts", "entities", "activities", "curation"]),
+                json!(["memories", "entities", "activities", "curation"]),
             ),
             (
                 r#"{"setup":{"completed_at":1767225600},"convey":"nope"}"#,
-                json!(["transcripts", "entities", "activities", "curation"]),
+                json!(["memories", "entities", "activities", "curation"]),
             ),
         ];
         let root = tempfile::TempDir::new_in("/var/tmp").unwrap();
@@ -711,7 +729,7 @@ mod tests {
             std::collections::BTreeSet::from([
                 "activities",
                 "experiences",
-                "transcripts",
+                "memories",
                 "map",
                 "body",
                 "items",

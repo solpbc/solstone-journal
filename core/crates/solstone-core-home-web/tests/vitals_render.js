@@ -277,7 +277,7 @@ async function issueReadCases() {
   assert(emptyRegistryHtml.includes('data-home-device-strip="empty"'), emptyRegistryHtml);
   assert(emptyRegistryHtml.includes('href="/app/network/#devices"'), emptyRegistryHtml);
   assert(emptyRegistryHtml.includes('href="/app/sources/"'), emptyRegistryHtml);
-  assert(!emptyRegistryHtml.includes('href="/app/transcripts/"'), emptyRegistryHtml);
+  assert(!emptyRegistryHtml.includes('href="/app/memories/"'), emptyRegistryHtml);
 
   const pairedHtml = renderVitalsHtml({
     ...ordinary,
@@ -301,7 +301,7 @@ async function issueReadCases() {
   assert(pairedHtml.includes('data-device-chip="failing"'), pairedHtml);
   assert(pairedHtml.includes('href="/app/health/#registeredClientsCard"'), pairedHtml);
   assert(pairedHtml.includes('href="/app/sources/"'), pairedHtml);
-  assert(pairedHtml.includes('href="/app/transcripts/"'), pairedHtml);
+  assert(pairedHtml.includes('href="/app/memories/"'), pairedHtml);
   assert(
     pairedHtml.indexOf('Watch') < pairedHtml.indexOf('MacBook')
       && pairedHtml.indexOf('MacBook') < pairedHtml.indexOf('iPhone'),

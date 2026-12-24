@@ -2295,7 +2295,7 @@ function runAudioContentItemsLinkToTranscriptsInsteadOfExpanding() {
   const audioMatch = html.match(/<a class="import-content-item import-content-item-link"[^>]*>[\s\S]*?<\/a>/);
   assert.ok(audioMatch, 'the audio item renders as a real anchor');
   assert.ok(
-    audioMatch[0].includes('href="/app/transcripts/20260910?stream=import.audio#090000_300"'),
+    audioMatch[0].includes('href="/app/memories/20260910?stream=import.audio#090000_300"'),
     `audio item deep-links to its own day/stream/segment: ${audioMatch[0]}`
   );
   assert.ok(audioMatch[0].includes('09:00:00'), 'segment time is shown via JournalFormat.segmentTime');
@@ -3398,7 +3398,7 @@ function runDetailDropsFactsThatDoNotApply() {
   };
   const successHtml = ImportDetail.renderDetail(cleanSuccess);
   assert.ok(aboveDetails(successHtml).includes('href="#content"'), 'a completed import can lead to its imported content');
-  assert.ok(aboveDetails(successHtml).includes('href="/app/transcripts/20260706"'), 'and to its day');
+  assert.ok(aboveDetails(successHtml).includes('href="/app/memories/20260706"'), 'and to its day');
   assert.ok(!successHtml.includes('no turn times found'), 'an import not marked untimed says nothing about times');
   const untimedHtml = ImportDetail.renderDetail({ ...cleanSuccess, untimed_transcript: true });
   assert.ok(

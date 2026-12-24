@@ -1148,9 +1148,9 @@ mod tests {
                 matches!(
                     case["path"].as_str(),
                     Some(
-                        "/app/transcripts/"
-                            | "/app/transcripts/20260731"
-                            | "/app/transcripts/notaday"
+                        "/app/memories/"
+                            | "/app/memories/20260731"
+                            | "/app/memories/notaday"
                             | "/app/transcripts/api/index"
                             | "/app/transcripts/api/ranges/20260731"
                             | "/app/transcripts/api/segments/20260731"
@@ -1182,9 +1182,9 @@ mod tests {
         let before = snapshot(root.path());
         let app = app(root.path());
         for path in [
-            "/app/transcripts/",
-            "/app/transcripts/20260731",
-            "/app/transcripts/notaday",
+            "/app/memories/",
+            "/app/memories/20260731",
+            "/app/memories/notaday",
             "/app/transcripts/api/index",
             "/app/transcripts/api/ranges/20260731",
             "/app/transcripts/api/segments/20260731",
@@ -1216,9 +1216,9 @@ mod tests {
                         || matches!(
                             case["path"].as_str(),
                             Some(
-                                "/app/transcripts/"
-                                    | "/app/transcripts/20260731"
-                                    | "/app/transcripts/notaday"
+                                "/app/memories/"
+                                    | "/app/memories/20260731"
+                                    | "/app/memories/notaday"
                                     | "/app/transcripts/api/index"
                                     | "/app/transcripts/api/ranges/20260731"
                                     | "/app/transcripts/api/segments/20260731"
@@ -1483,9 +1483,9 @@ mod tests {
                 matches!(
                     case["path"].as_str(),
                     Some(
-                        "/app/transcripts/"
-                            | "/app/transcripts/20260731"
-                            | "/app/transcripts/notaday"
+                        "/app/memories/"
+                            | "/app/memories/20260731"
+                            | "/app/memories/notaday"
                             | "/app/transcripts/api/stats/nope"
                     )
                 )
@@ -1496,7 +1496,7 @@ mod tests {
             assert_eq!(status.as_u16(), case["status"].as_u64().unwrap() as u16);
             if matches!(
                 case["path"].as_str(),
-                Some("/app/transcripts/" | "/app/transcripts/20260731")
+                Some("/app/memories/" | "/app/memories/20260731")
             ) && status == StatusCode::OK
             {
                 // The shared navigation shell is current; the capture predates it.
@@ -1606,7 +1606,7 @@ mod tests {
             )
             .await;
             assert_eq!(status.as_u16(), case["status"].as_u64().unwrap() as u16);
-            if case["path"] == "/app/transcripts/20260731" && status == StatusCode::OK {
+            if case["path"] == "/app/memories/20260731" && status == StatusCode::OK {
                 // The shared navigation shell is current; the capture predates it.
                 let shell = solstone_core_convey_shell::assets::served_from_source(include_bytes!(
                     "../../solstone-core-convey-shell/assets/static/shell.html"
@@ -2405,14 +2405,14 @@ mod tests {
     async fn shell_routes_and_partial_conversion_match_the_contract() {
         let root = root();
         let app = app(root.path());
-        let (status, headers, _) = response(app.clone(), "/app/transcripts/workspace").await;
+        let (status, headers, _) = response(app.clone(), "/app/memories/workspace").await;
         assert_eq!(status, StatusCode::OK);
         assert_eq!(headers[header::CONTENT_TYPE], "text/html; charset=utf-8");
         assert_eq!(
-            response(app.clone(), "/app/transcripts/20260731").await.0,
+            response(app.clone(), "/app/memories/20260731").await.0,
             StatusCode::OK
         );
-        let (status, _, body) = response(app.clone(), "/app/transcripts/notaday").await;
+        let (status, _, body) = response(app.clone(), "/app/memories/notaday").await;
         assert_eq!(status, StatusCode::NOT_FOUND);
         assert_eq!(
             serde_json::from_slice::<Value>(&body).unwrap(),
@@ -2483,9 +2483,55 @@ mod tests {
     }
 
     #[tokio::test]
+    async fn the_old_pages_lead_to_the_same_place_in_memories() {
+        let root = root();
+        let writable = app(root.path());
+        let read_only = solstone_core_convey_shell::read_only_router(
+            root.path().to_path_buf(),
+            Some("2026-08-01T12:00:00Z".parse().unwrap()),
+            vec![],
+        );
+        let host = BTreeMap::from([("host".to_owned(), "localhost".to_owned())]);
+        let get = |app: axum::Router, path: &'static str| {
+            let host = host.clone();
+            async move { request(app, Method::GET, path, &host).await }
+        };
+        for app in [writable, read_only] {
+            for (from, to) in [
+                ("/app/transcripts/", "/app/memories/"),
+                (
+                    "/app/transcripts/?show=messages",
+                    "/app/memories/?show=messages",
+                ),
+                ("/app/transcripts/20260731", "/app/memories/20260731"),
+                (
+                    "/app/transcripts/20260731?stream=field&item=a%20b",
+                    "/app/memories/20260731?stream=field&item=a%20b",
+                ),
+                ("/app/transcripts", "/app/memories/"),
+            ] {
+                let (status, headers, _) = get(app.clone(), from).await;
+                assert_eq!(status, StatusCode::TEMPORARY_REDIRECT, "{from}");
+                assert_eq!(headers[header::LOCATION], to, "{from}");
+            }
+            for path in ["/app/transcripts/notaday", "/app/memories/notaday"] {
+                assert_eq!(get(app.clone(), path).await.0, StatusCode::NOT_FOUND);
+            }
+            for path in [
+                "/app/memories/workspace",
+                "/app/transcripts/workspace",
+                "/app/transcripts/static/transcripts.js",
+                "/app/transcripts/api/index",
+            ] {
+                assert_eq!(get(app.clone(), path).await.0, StatusCode::OK, "{path}");
+            }
+        }
+    }
+
+    #[tokio::test]
     async fn the_root_opens_the_page_without_walking_the_journal() {
         let root = root();
-        let (status, headers, _) = response(app(root.path()), "/app/transcripts/").await;
+        let (status, headers, _) = response(app(root.path()), "/app/memories/").await;
         assert_eq!(status, StatusCode::OK);
         assert!(headers.get(header::LOCATION).is_none());
     }

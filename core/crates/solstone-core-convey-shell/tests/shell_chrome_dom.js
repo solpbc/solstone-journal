@@ -469,7 +469,7 @@ function shellFixture(options = {}) {
   const shell = JSON.parse(JSON.stringify(generatedShell));
   shell.pinned = Object.prototype.hasOwnProperty.call(options, 'pinned')
     ? options.pinned.slice()
-    : ['transcripts', 'entities', 'activities', 'curation'];
+    : ['memories', 'entities', 'activities', 'curation'];
   shell.pin_offers_seen = Object.prototype.hasOwnProperty.call(options, 'pinOffersSeen')
     ? options.pinOffersSeen.slice()
     : [];
@@ -821,7 +821,7 @@ testCase('rail groups views by job and dock renders four slots without status bo
   const defaultRail = defaults.document.querySelector('#app-rail');
   assert.deepStrictEqual(
     namedApps(defaultRail.querySelector('[data-rail-group="keeps"]')),
-    ['home', 'transcripts', 'activities']
+    ['home', 'memories', 'activities']
   );
   assert.deepStrictEqual(
     namedApps(defaultRail.querySelector('[data-rail-group="shape"]')),
@@ -833,7 +833,7 @@ testCase('rail groups views by job and dock renders four slots without status bo
   );
   assert.deepStrictEqual(
     namedApps(defaults.document.querySelector('#app-dock')),
-    ['home', 'transcripts', 'entities', 'more']
+    ['home', 'memories', 'entities', 'more']
   );
 
   const pinned = createHarness({ pinned: ['map', 'search', 'thinking'] });
@@ -941,7 +941,7 @@ asyncCase('more page groups every served view except more', async () => {
 
   const groupNames = (group) => root.querySelectorAll('[data-focus="' + group + '"] .more-card')
     .map((card) => card.getAttribute('data-app-name'));
-  assert.deepStrictEqual(groupNames('keeps'), ['home', 'experiences', 'activities', 'transcripts', 'memories', 'items', 'map', 'body', 'year', 'search']);
+  assert.deepStrictEqual(groupNames('keeps'), ['home', 'experiences', 'activities', 'memories', 'items', 'map', 'body', 'year', 'search']);
   assert.strictEqual(root.querySelector('[data-pin-view="memories"]').getAttribute('aria-pressed'), 'false');
   assert.deepStrictEqual(groupNames('shape'), ['entities', 'speakers', 'curation']);
   assert.deepStrictEqual(groupNames('runs'), ['thinking', 'health', 'network', 'sources', 'agents', 'backup', 'import', 'export', 'stats', 'settings', 'support', 'notifications']);
@@ -1104,7 +1104,7 @@ asyncCase('state lines skip a rejection, a hang, and an unexpected shape', async
   };
   const root = await paintMore(harness, { timeout: 40 });
   const stateOf = (name) => root.querySelector('.more-card[data-app-name="' + name + '"] .more-state');
-  for (const name of ['activities', 'transcripts', 'map']) {
+  for (const name of ['activities', 'memories', 'map']) {
     assert.strictEqual(stateOf(name).hidden, true, name);
     assert.strictEqual(stateOf(name).textContent, '', name);
   }
@@ -1749,8 +1749,8 @@ asyncCase('a served app this bundle has no definition for reloads the page once'
 asyncCase('an undated route takes the address its first read names before the view mounts', async () => {
   const harness = createHarness({
     boot: true,
-    pathname: '/app/transcripts/',
-    fetchResponses: { ...bootFetches(), '/app/transcripts/workspace': { status: 200, body: '<div></div>' } },
+    pathname: '/app/memories/',
+    fetchResponses: { ...bootFetches(), '/app/memories/workspace': { status: 200, body: '<div></div>' } },
   });
   const replaced = [];
   harness.window.history = {
@@ -1758,7 +1758,7 @@ asyncCase('an undated route takes the address its first read names before the vi
     replaceState(_state, _title, url) { replaced.push(url); harness.window.location.pathname = url; },
   };
   harness.window.__SOL_ENTRY_TABLE__ = {
-    views: { transcripts: { openDay: { route: '/app/transcripts/', url: '/app/transcripts/api/open-day' } } },
+    views: { memories: { openDay: { route: '/app/memories/', url: '/app/transcripts/api/open-day' } } },
   };
   const mountedAt = [];
   const stub = harness.window.apiJson;
@@ -1767,8 +1767,8 @@ asyncCase('an undated route takes the address its first read names before the vi
   );
   harness.window.mountWorkspaceFragment = async () => { mountedAt.push(harness.window.location.pathname); };
   await harness.boot();
-  assert.deepStrictEqual(replaced, ['/app/transcripts/20260801']);
-  assert.deepStrictEqual(mountedAt, ['/app/transcripts/20260801'], 'the view runs with the day in its path');
+  assert.deepStrictEqual(replaced, ['/app/memories/20260801']);
+  assert.deepStrictEqual(mountedAt, ['/app/memories/20260801'], 'the view runs with the day in its path');
 });
 
 asyncCase('a message missing on the first view: try again asks for every view\'s messages, and keeps asking for them', async () => {
@@ -1831,12 +1831,12 @@ asyncCase('a page that fails before it has a view tells the app so, whichever co
 asyncCase('an open-day read that fails ends in the shell error state, not a mount', async () => {
   const harness = createHarness({
     boot: true,
-    pathname: '/app/transcripts/',
+    pathname: '/app/memories/',
     fetchResponses: bootFetches(),
   });
   harness.window.history = { state: null, replaceState() { throw new Error('no address change'); } };
   harness.window.__SOL_ENTRY_TABLE__ = {
-    views: { transcripts: { openDay: { route: '/app/transcripts/', url: '/app/transcripts/api/open-day' } } },
+    views: { memories: { openDay: { route: '/app/memories/', url: '/app/transcripts/api/open-day' } } },
   };
   let mounted = 0;
   const stub = harness.window.apiJson;
@@ -1898,7 +1898,7 @@ asyncCase('more boots with its own title', async () => {
 });
 
 testCase('badges survive markCurrent and updatePinnedViews and clear cleanly', () => {
-  const harness = createHarness({ pinned: ['transcripts', 'curation'] });
+  const harness = createHarness({ pinned: ['memories', 'curation'] });
   harness.window.solShellData = harness.shell;
   renderChrome(harness, 'home');
 
@@ -1911,12 +1911,12 @@ testCase('badges survive markCurrent and updatePinnedViews and clear cleanly', (
   assert.ok(harness.document.querySelector('#app-rail [data-chrome-badge="curation"]'));
   assert.ok(harness.document.querySelector('#app-rail [data-chrome-badge="import"]'));
 
-  harness.chrome.markCurrent('transcripts');
+  harness.chrome.markCurrent('memories');
   assert.strictEqual(harness.chrome.getBadge('home').count, 2);
   assert.ok(harness.document.querySelector('#app-rail [data-chrome-badge="home"]'));
   assert.ok(harness.document.querySelector('#app-rail [data-chrome-badge="curation"]'));
 
-  harness.chrome.updatePinnedViews(harness.shell, ['transcripts', 'curation', 'map']);
+  harness.chrome.updatePinnedViews(harness.shell, ['memories', 'curation', 'map']);
   assert.ok(harness.document.querySelector('#app-rail [data-chrome-badge="curation"]'));
   assert.ok(harness.document.querySelector('#app-dock [data-chrome-badge="curation"]'));
 
@@ -1933,7 +1933,7 @@ testCase('badges survive markCurrent and updatePinnedViews and clear cleanly', (
 const LINKED = { onLink: () => () => {}, linkLost: () => false };
 
 asyncCase('mountPinOffer pins in place with undo and dismisses permanently', async () => {
-  const harness = createHarness({ pinned: ['transcripts'], pinOffersSeen: [] });
+  const harness = createHarness({ pinned: ['memories'], pinOffersSeen: [] });
   harness.window.appEvents = LINKED;
   harness.window.solShellData = harness.shell;
   renderChrome(harness, 'body');
@@ -1942,7 +1942,7 @@ asyncCase('mountPinOffer pins in place with undo and dismisses permanently', asy
     const payload = options && options.body ? JSON.parse(options.body) : null;
     calls.push({ url, payload });
     if (url === '/api/shell/pins') {
-      const next = payload.pinned ? ['transcripts', payload.view] : ['transcripts'];
+      const next = payload.pinned ? ['memories', payload.view] : ['memories'];
       return Promise.resolve({ pinned: next });
     }
     if (url === '/api/shell/pin-offers') {
@@ -1985,7 +1985,7 @@ asyncCase('mountPinOffer pins in place with undo and dismisses permanently', asy
   assert.strictEqual(harness.chrome.mountPinOffer(mapHost, { view: 'map', message: mapMsg }), false);
 
   // Pre-hydration deferral mounts once whenShellReady fires and skips detached nodes
-  const deferredHarness = createHarness({ pinned: ['transcripts'], pinOffersSeen: [] });
+  const deferredHarness = createHarness({ pinned: ['memories'], pinOffersSeen: [] });
   let readyCallback = null;
   deferredHarness.window.whenShellReady = (cb) => { readyCallback = cb; };
   const connectedHost = addStaticElement(deferredHarness.document, 'div', { id: 'deferred-host', hidden: '' });
@@ -2010,17 +2010,17 @@ asyncCase('mountPinOffer pins in place with undo and dismisses permanently', asy
 asyncCase('mountPinOffer reads back a pin, its undo and a dismissal whose reply was lost', async () => {
   const unconfirmed = (harness) => harness.window.SolWrites.unsettledText('unconfirmed');
   for (const lands of [true, false]) {
-    const harness = createHarness({ pinned: ['transcripts'], pinOffersSeen: [] });
+    const harness = createHarness({ pinned: ['memories'], pinOffersSeen: [] });
     harness.window.appEvents = LINKED;
     harness.window.solShellData = harness.shell;
     renderChrome(harness, 'body');
-    const held = { pinned: ['transcripts'], pin_offers_seen: [] };
+    const held = { pinned: ['memories'], pin_offers_seen: [] };
     const sent = [];
     harness.window.apiJson = (url, options) => {
       if (url === '/api/shell') return Promise.resolve(structuredClone(held));
       const body = JSON.parse(options.body);
       sent.push([url, body]);
-      if (lands && url === '/api/shell/pins') held.pinned = body.pinned ? ['transcripts', body.view] : ['transcripts'];
+      if (lands && url === '/api/shell/pins') held.pinned = body.pinned ? ['memories', body.view] : ['memories'];
       if (lands && url === '/api/shell/pin-offers') held.pin_offers_seen = [body.view];
       return Promise.reject(new TypeError('The reply was lost'));
     };

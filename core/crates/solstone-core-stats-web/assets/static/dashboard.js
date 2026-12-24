@@ -760,7 +760,7 @@
   }
 
   function dayHref(day) {
-    return `/app/transcripts/${encodeURIComponent(day.day)}`;
+    return `/app/memories/${encodeURIComponent(day.day)}`;
   }
 
   function backlogRow(day, C, bl, options = {}) {
@@ -915,7 +915,7 @@
         ]);
         const link = el('a', {
           className: 'backlog-verdict-day',
-          href: `/app/transcripts/${encodeURIComponent(oldestDay)}`
+          href: `/app/memories/${encodeURIComponent(oldestDay)}`
         }, [text]);
         heroChildren.push(el('p', {className: 'backlog-hero-line backlog-unfinished-line'}, [link]));
       }

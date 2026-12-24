@@ -630,7 +630,7 @@
       else if (a.recent) {
         p.appendChild(make('h3', null, t('recent')));
         for (const item of a.recent) {
-          const href = '/app/transcripts/' + encodeURIComponent(item.day) + '?stream='
+          const href = '/app/memories/' + encodeURIComponent(item.day) + '?stream='
             + encodeURIComponent(item.stream) + '#' + encodeURIComponent(item.segment);
           p.appendChild(frame.link(doc, 'ss-inline-link', format(item.at) + ' · ' + item.text, href));
         }

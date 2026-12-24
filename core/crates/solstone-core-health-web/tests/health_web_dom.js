@@ -3677,7 +3677,7 @@ test('processing holds hide try again for unretryable corrupt_input and no_audio
   const retryableRow = rowEls.find(r => r.dataset.key === 'unit:u3');
   assert.strictEqual(corruptRow.querySelector('button').hidden, true, 'try again hidden for corrupt_input');
   assert.strictEqual(corruptRow.querySelector('[data-hold-guidance]').hidden, false);
-  assert.ok(corruptRow.querySelector('[data-hold-guidance] a[href="/app/transcripts/20261120?stream=default#100000_60"]'), 'links to the item itself');
+  assert.ok(corruptRow.querySelector('[data-hold-guidance] a[href="/app/memories/20261120?stream=default#100000_60"]'), 'links to the item itself');
   assert.strictEqual(noAudioRow.querySelector('button').hidden, true, 'try again hidden for no_audio_stream');
   assert.strictEqual(noAudioRow.querySelector('[data-hold-guidance]').hidden, true, 'no dead link when day absent');
   assert.strictEqual(noAudioRow.querySelector('[data-hold-guidance] a'), null);
@@ -3989,7 +3989,7 @@ test('an unreadable day opens at its first recording, and back returns to its ro
   heldPart(env, 'files').next.onclick();
   const row = env.doc.querySelectorAll('.held-work-row')[2];
   const link = row.querySelector('[data-hold-guidance] a');
-  assert.strictEqual(link.getAttribute('href'), `/app/transcripts/${holds[32].day}?stream=desk#101500_60`);
+  assert.strictEqual(link.getAttribute('href'), `/app/memories/${holds[32].day}?stream=desk#101500_60`);
   env.click(link);
   assert.strictEqual(saved.solRoute.id, 'entry-1', 'the entry keeps what the router put there');
 
@@ -4248,7 +4248,7 @@ test('speech packs byte parity, progress honesty, non-tick aria-live, latched fa
   assert.ok(!prog1.hasAttribute('aria-live'), 'progress never carries aria-live');
   const links1 = host.querySelectorAll('a').map((a) => a.getAttribute('href'));
   assert.ok(links1.includes('/app/settings/#transcription'), 'links to transcription settings');
-  assert.ok(links1.includes('/app/transcripts/'), 'links to transcripts when waiting_count > 0');
+  assert.ok(links1.includes('/app/memories/'), 'links to transcripts when waiting_count > 0');
 
   // Track writes to #speechPacksLive: byte tick must emit 0 writes; discrete transition emits 1.
   let liveWrites = 0;

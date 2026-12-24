@@ -141,7 +141,7 @@ async function main(directory, completePath, copyRuntime, localeList) {
 
   // A page: the engine with core in English and its own language, the copy
   // runtime, and a journal that answers for the parts.
-  const views = ['transcripts', 'settings'];
+  const views = ['memories', 'settings'];
   const address = (locale, part) => `/static/0123456789abcdef/messages/${locale}/${part}.json`;
   function page(locale) {
     const tags = [...new Set([ENGLISH, locale])];
@@ -228,16 +228,16 @@ async function main(directory, completePath, copyRuntime, localeList) {
   ]) {
     await check(`${name}, then the part`, async () => {
       const { i18n, answers, own, unanswered } = page('de');
-      const missing = address('de', 'transcripts');
+      const missing = address('de', 'memories');
       answers.set(missing, async () => ({ status, headers, body: '<html>' }));
-      const error = await i18n.ready('transcripts').then(() => null, (failure) => failure);
+      const error = await i18n.ready('memories').then(() => null, (failure) => failure);
       assert.strictEqual(error.reason, expected);
       assert.strictEqual(unanswered.includes(error), expected === 'unreachable');
       assert.strictEqual(error.status, status === 200 ? undefined : status);
-      assert.strictEqual(i18n.has('transcripts'), false);
+      assert.strictEqual(i18n.has('memories'), false);
       answers.delete(missing);
-      await i18n.ready('transcripts');
-      assert.strictEqual(typeof i18n.render(own('transcripts')), 'string');
+      await i18n.ready('memories');
+      assert.strictEqual(typeof i18n.render(own('memories')), 'string');
     });
   }
 
@@ -283,14 +283,14 @@ async function main(directory, completePath, copyRuntime, localeList) {
 
   await check('English that arrived alone is never drawn for German', async () => {
     const { i18n, answers, own } = page('de');
-    answers.set(address('de', 'transcripts'), async () => ({ status: 404 }));
-    assert.strictEqual(await reason(i18n.ready('transcripts')), 'stale');
-    assert.throws(() => i18n.render(own('transcripts')), /Message not found/);
+    answers.set(address('de', 'memories'), async () => ({ status: 404 }));
+    assert.strictEqual(await reason(i18n.ready('memories')), 'stale');
+    assert.throws(() => i18n.render(own('memories')), /Message not found/);
   });
 
   await check('a message no part here has is told once and loads nothing by itself', async () => {
     const { i18n, asked, tags, own, logged } = page('de');
-    await i18n.ready('transcripts');
+    await i18n.ready('memories');
     const before = asked.length;
     for (let i = 0; i < 3; i += 1) {
       assert.throws(() => i18n.render(own('settings')), { name: 'MissingMessageError', message: /Unknown message/ });
@@ -299,20 +299,20 @@ async function main(directory, completePath, copyRuntime, localeList) {
     assert.deepStrictEqual(logged, [`Unknown message: ${own('settings')}`]);
     assert.strictEqual(asked.length, before);
     // The view's own parts are all it waits for, as before the miss.
-    assert.strictEqual(i18n.has('transcripts'), true);
-    await i18n.ready('transcripts');
+    assert.strictEqual(i18n.has('memories'), true);
+    await i18n.ready('memories');
     assert.strictEqual(asked.length, before);
     assert.strictEqual(asked.length, tags.length);
   });
 
   await check('asking for every part says so when one can\'t be had', async () => {
     const { i18n, asked, answers, table, own } = page('de');
-    await i18n.ready('transcripts');
+    await i18n.ready('memories');
     answers.set(address('de', 'settings'), async () => { throw new TypeError('Load failed'); });
-    assert.strictEqual(await reason(i18n.ready('transcripts', { all: true })), 'unreachable');
+    assert.strictEqual(await reason(i18n.ready('memories', { all: true })), 'unreachable');
     assert.throws(() => i18n.render(own('settings')), /Message not found/);
     answers.delete(address('de', 'settings'));
-    await i18n.ready('transcripts', { all: true });
+    await i18n.ready('memories', { all: true });
     assert.strictEqual(typeof i18n.render(own('settings')), 'string');
     const every = Object.values(table.views).flatMap((row) => row.messages).concat(table.restMessages);
     assert.deepStrictEqual([...new Set(asked)].sort(), [...every].sort());

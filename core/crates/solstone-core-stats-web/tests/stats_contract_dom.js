@@ -1084,7 +1084,7 @@ module.exports = async function statsContractCases(crateDir) {
     assert.ok(p.reads('/app/stats/api/usage?day=20261112').length === 1, 'the day control steps back');
     // a backlog day's link is the router's (a contract view's address)
     const link = p.q('a.backlog-row-link');
-    assert.ok(link.getAttribute('href') === '/app/transcripts/20261110');
+    assert.ok(link.getAttribute('href') === '/app/memories/20261110');
     assert.ok(p.errors.length === 0 && p.loads.length === 0, 'no error, no page load');
   });
 
@@ -1107,7 +1107,7 @@ module.exports = async function statsContractCases(crateDir) {
     assert.ok(p.window.history.state.solRoute.id === id, 'the id is intact');
     // Leaving: the router's pop. The card reads nothing for it.
     const usage = p.reads('/app/stats/api/usage').length;
-    p.window.history.pushState({ solRoute: { id: 'x', owner: 'router' } }, '', '/app/transcripts/20261110');
+    p.window.history.pushState({ solRoute: { id: 'x', owner: 'router' } }, '', '/app/memories/20261110');
     p.window.fire({ type: 'popstate', state: p.window.history.state });
     await settle();
     assert.ok(p.reads('/app/stats/api/usage').length === usage, 'no read for another view\'s address');

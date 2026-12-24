@@ -957,7 +957,7 @@
           if (item.caption) {
             meta.appendChild(frame.text(doc, 'span', 'ph-pick-caption', item.caption));
           }
-          const dayHref = '/app/transcripts/' + encodeURIComponent(item.day)
+          const dayHref = '/app/memories/' + encodeURIComponent(item.day)
             + '?stream=photos#' + encodeURIComponent(item.segment) + '/image';
           meta.appendChild(frame.link(doc, 'ss-inline-link ph-pick-day-link', t('journal.window.sources.photos.picker.open.day'), dayHref));
           tile.appendChild(meta);

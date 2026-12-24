@@ -418,7 +418,7 @@ fn search_response_with_index_in(
                     if let (Some(day), Some(stream), Some(key)) = (parts.next(), parts.next(), parts.next())
                         && solstone_core_format::content::segment_items::thinking_waits_for_attachments(stream)
                     {
-                        hit_obj["attachment_url"] = json!(format!("/app/transcripts/{day}?stream={stream}&item={id}#{key}/transcript"));
+                        hit_obj["attachment_url"] = json!(format!("/app/memories/{day}?stream={stream}&item={id}#{key}/transcript"));
                     }
                 }
                 if let Some((item, message)) = conversation_hits.remove(&hit.row_id) {
@@ -587,7 +587,7 @@ fn glow_hit(hit: &mut Value, path: &str, line: &str, query: &str, locale: &str) 
     hit["at_ms"] = json!(offset.parse::<u64>().ok()?);
     hit["segment"] = json!(key);
     hit["stream"] = json!(stream);
-    hit["glow_url"] = json!(format!("/app/transcripts/{day}?stream={stream}#{key}"));
+    hit["glow_url"] = json!(format!("/app/memories/{day}?stream={stream}#{key}"));
     hit["text"] = json!(excerpt_html(content, None, query).0);
     hit["record"] = Value::Null;
     hit.as_object_mut()?.remove("minute");
@@ -618,7 +618,7 @@ fn glow_search_owner_hit() {
     );
     assert_eq!(
         hit["glow_url"],
-        "/app/transcripts/20261212?stream=phone_glow#235958_7"
+        "/app/memories/20261212?stream=phone_glow#235958_7"
     );
     assert_eq!(hit["modality"], "typed");
     assert_eq!(hit["time"], "00:00:02");
@@ -643,7 +643,7 @@ fn glow_search_owner_hit() {
     assert_eq!(tapped_hit["modality"], "tapped");
     assert_eq!(
         tapped_hit["glow_url"],
-        "/app/transcripts/20261212?stream=phone_watch_glow#235958_1"
+        "/app/memories/20261212?stream=phone_watch_glow#235958_1"
     );
     let tapped_text = tapped_hit["text"].as_str().unwrap();
     assert!(!tapped_text.contains("owner tapped from watch") && tapped_text.contains("Maya"));

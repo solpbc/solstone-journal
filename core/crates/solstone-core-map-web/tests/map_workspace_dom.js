@@ -729,18 +729,18 @@ const day = {
   entries: [
     { kind: 'visit', device: 0, area: { label: 'near Denver, Colorado' }, arrival: time('18:14', '20261001'),
       departure: time('07:44'), point: [39.75, -105.0, 40],
-      segments: [{ url: '/app/transcripts/20261002?stream=s#074500_300', segment: '074500_300' }] },
+      segments: [{ url: '/app/memories/20261002?stream=s#074500_300', segment: '074500_300' }] },
     { kind: 'readings', device: 0, area: { label: 'near <b>Golden</b>, Colorado' }, precision: 'precise',
       first: time('09:00'), last: time('09:05'), count: 2, points: [[39.75, -105.22, 10], [39.76, -105.22, 10]],
       segments: [
-        { url: '/app/transcripts/20261002?stream=s#090000_300', segment: '090000_300' },
-        { url: '/app/transcripts/20261002?stream=s#090500_300', segment: '090500_300' },
+        { url: '/app/memories/20261002?stream=s#090000_300', segment: '090000_300' },
+        { url: '/app/memories/20261002?stream=s#090500_300', segment: '090500_300' },
       ] },
     { kind: 'visit', device: 0, area: { label: 'near Denver, Colorado' }, arrival: null, departure: null,
       point: [39.74, -104.99, 40],
-      segments: [{ url: '/app/transcripts/20261002?stream=s#180000_300', segment: '180000_300' }] },
+      segments: [{ url: '/app/memories/20261002?stream=s#180000_300', segment: '180000_300' }] },
     { kind: 'unreadable', device: 0, at: time('11:00'), lines: 1, whole_file: false,
-      segments: [{ url: '/app/transcripts/20261002?stream=s#110000_300', segment: '110000_300' }] },
+      segments: [{ url: '/app/memories/20261002?stream=s#110000_300', segment: '110000_300' }] },
   ],
   map: {
     bounds: [-105.3, 39.7, -104.9, 39.8],
@@ -788,7 +788,7 @@ function readingsAt(clock, count = 1, last = clock) {
   const segment = `${clock.replace(':', '')}00_300`;
   return { kind: 'readings', device: 0, area: { label: 'near Denver, Colorado' }, precision: 'precise',
     first: at(clock), last: at(last), count, points: [[39.75, -105.0, 10]],
-    segments: [{ url: `/app/transcripts/20261002?stream=s#${segment}`, segment }] };
+    segments: [{ url: `/app/memories/20261002?stream=s#${segment}`, segment }] };
 }
 
 function clockAt(minutes) {
@@ -1070,11 +1070,11 @@ const named = {
         at: { name: 'Union Station', layer: 'building', class: 'train_station', inside: 'Wynkoop Plaza', outline: [[[39.75, -105.0], [39.76, -105.0], [39.76, -104.99]]] },
         near: [{ name: 'Pigtrain <Coffee>', category: 'coffee shop', distance_m: 31 }] },
       arrival: time('08:58'), departure: time('12:06'), point: [39.7527, -105.0003, 40],
-      segments: [{ url: '/app/transcripts/20261002?stream=s#085500_300', segment: '085500_300' }] },
+      segments: [{ url: '/app/memories/20261002?stream=s#085500_300', segment: '085500_300' }] },
     { kind: 'visit', device: 0, area: { label: 'near Denver, Colorado', town: 'Denver', town_km: 2.1 },
       place: { margin_m: 25, at: null, near: [{ name: 'Blue Bottle', category: 'coffee shop', distance_m: 12 }, { name: 'Tattered Cover', category: '', distance_m: 20 }] },
       arrival: time('13:00'), departure: null, point: [39.75, -104.99, 10],
-      segments: [{ url: '/app/transcripts/20261002?stream=s#130000_300', segment: '130000_300' }] },
+      segments: [{ url: '/app/memories/20261002?stream=s#130000_300', segment: '130000_300' }] },
   ],
   accuracy: { offered: { version: 'v1', size_bytes: 1.4e9, files: ['venues.slpk', 'containment.slpk'] },
     installed: { version: 'v1', size_bytes: 1.4e9, venues: true, containment: true }, current: true,
@@ -1206,15 +1206,15 @@ const stayDay = {
       area: { label: 'near Denver, Colorado', town: 'Denver', town_km: 2 },
       place: { margin_m: 30, at: null, near: [{ name: 'Pigtrain Coffee', category: 'coffee shop', distance_m: 12 }] },
       place_ref: { id: '0123456789ab', owner_name: 'the reading room', hidden: false },
-      segments: [{ url: '/app/transcripts/20261002?stream=s#083000_300', segment: '083000_300' }] },
+      segments: [{ url: '/app/memories/20261002?stream=s#083000_300', segment: '083000_300' }] },
     { kind: 'visit', device: 0, area: { label: 'near Denver, Colorado' }, arrival: time('18:00'), departure: null,
       point: [39.74, -104.99, 20], place_ref: { id: 'abcdef012345', owner_name: null, hidden: true }, on_map: false,
-      segments: [{ url: '/app/transcripts/20261002?stream=s#180000_300', segment: '180000_300' }] },
+      segments: [{ url: '/app/memories/20261002?stream=s#180000_300', segment: '180000_300' }] },
     { kind: 'readings', device: 0, area: { label: 'near Denver, Colorado' }, precision: 'approximate',
       first: time('19:00'), last: time('19:30'), count: 3,
       points: [[39.74, -104.99, 900], [39.741, -104.99, 900], [39.80, -104.95, 900]],
       map_points: [[39.80, -104.95, 900]],
-      segments: [{ url: '/app/transcripts/20261002?stream=s#190000_300', segment: '190000_300' }] },
+      segments: [{ url: '/app/memories/20261002?stream=s#190000_300', segment: '190000_300' }] },
   ],
 };
 

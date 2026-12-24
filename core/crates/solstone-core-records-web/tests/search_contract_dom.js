@@ -617,7 +617,7 @@ module.exports = async function searchContractCases(env) {
   await test('while a back to another view waits, search is still the page and draws its answer', async () => {
     const p = page('/app/search/?q=alpha');
     await p.mount();
-    p.leave('/app/transcripts/20260403');
+    p.leave('/app/memories/20260403');
     p.searches()[0].answer(ALPHA);
     await settle();
     assert.strictEqual(p.q('.search-results').querySelectorAll('section').length, 2);
@@ -856,7 +856,7 @@ module.exports = async function searchContractCases(env) {
     await settle();
     assert.ok(p.q('.search-results').textContent.includes('4.75'));
     const results=p.q('.search-results');
-    assert.ok(results.querySelectorAll('a').some(a=>a.href.endsWith('/app/transcripts/20260403?stream=lunchmoney.123#120000_300/transcript')));
+    assert.ok(results.querySelectorAll('a').some(a=>a.href.endsWith('/app/memories/20260403?stream=lunchmoney.123#120000_300/transcript')));
     assert.strictEqual(results.querySelectorAll('.search-source').length,1,'only the recording can expand in place');
     p.q('[name=q]').value = 'beta';
     p.submit();
@@ -994,7 +994,7 @@ module.exports = async function searchContractCases(env) {
     ] }]));
     await settle();
     const hrefs = p.q('.search-results').querySelectorAll('a.search-link').map((a) => a.getAttribute('href'));
-    assert.deepStrictEqual(hrefs, ['/app/transcripts/20260403?stream=ja1r#090000_300', '/app/map/20260403', '/app/home/week/20260403']);
+    assert.deepStrictEqual(hrefs, ['/app/memories/20260403?stream=ja1r#090000_300', '/app/map/20260403', '/app/home/week/20260403']);
     for (const a of p.q('.search-results').querySelectorAll('a')) {
       assert.strictEqual(a.click().defaultPrevented, false, `${a.getAttribute('href')} is left to the router`);
     }
@@ -1028,7 +1028,7 @@ module.exports = async function searchContractCases(env) {
     q.doc.dispatch(q.q('.search-results').querySelector('button'), { type: 'click', button: 0 });
     const read = q.calls.find((c) => c.url.startsWith('/app/search/api/entry?'));
     const pre = q.q('.search-results').querySelector('.search-source');
-    q.leave('/app/transcripts/20260403');
+    q.leave('/app/memories/20260403');
     q.replaceView();
     assert.strictEqual(read.aborted, true, 'aborted with the view');
     read.answer({ content: 'LATE' });
@@ -1132,7 +1132,7 @@ module.exports = async function searchContractCases(env) {
     p.searches()[0].answer(ALPHA);
     await settle();
     // A result's transcripts day, as the router moves: its entry, then the swap.
-    p.leave('/app/transcripts/20260403');
+    p.leave('/app/memories/20260403');
     p.replaceView();
     const main = p.main;
     // Back: the router's pop, and search mounted again into fresh markup.
@@ -1208,7 +1208,7 @@ module.exports = async function searchContractCases(env) {
     await p.mount();
     p.searches()[0].answer(ALPHA);
     await settle();
-    p.leave('/app/transcripts/20260403');
+    p.leave('/app/memories/20260403');
     p.window.history.back();
     await settle();
     p.window.history.forward();

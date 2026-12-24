@@ -1170,7 +1170,7 @@ async function rowLines(source) {
   assert.deepStrictEqual(lines.map(match => match[1]), says.map(item => item.says), 'a row without a line it knows leaves it out');
   assert.strictEqual(new Set(lines.map(match => match[2])).size, says.length, 'no two of them read the same');
   assert(lines[0][2].includes('we land at &lt;b&gt;noon&lt;/b&gt;'), 'the words are text, never markup');
-  assert.strictEqual(card.innerHTML.split('href="/app/transcripts/20260101?stream=kitchen%20mic#100000_300"').length - 1, removals.length, 'every row opens its own moment');
+  assert.strictEqual(card.innerHTML.split('href="/app/memories/20260101?stream=kitchen%20mic#100000_300"').length - 1, removals.length, 'every row opens its own moment');
 }
 
 // Every answer draws the list again. The owner going through it by keyboard
@@ -1657,7 +1657,7 @@ async function groupRuns(source) {
     if (name === 'another recording') assert(text.includes('moved 3 originals to the trash.'), 'only this batch\'s own files are counted');
     if (name === 'another page\'s deletion') assert(text.includes('moved 2 originals to the trash.') && !text.includes('deleted '), 'only the first batch is counted');
     if (name === 'a trash that couldn\'t be read') assert(!text.includes('deleted 2') && /2 originals were deleted or moved to the trash/.test(text), 'never called deleted on a guess');
-    if (['no report', 'stopped before the first', 'stale', 'another page\'s deletion'].includes(name)) assert(!text.includes('href="/app/transcripts/'), `${name}: no recording is blamed`);
+    if (['no report', 'stopped before the first', 'stale', 'another page\'s deletion'].includes(name)) assert(!text.includes('href="/app/memories/'), `${name}: no recording is blamed`);
     if (name === 'stopped before the first') assert(text.includes('could &lt;not&gt; confirm'), 'with the reason given');
   }
   // Marked again since the owner answered: same id, not the same question.

@@ -249,7 +249,7 @@
     const card = copy.receipt[kind];
     const settled = kind === 'moved' || kind === 'recovered' || kind === 'erased';
     const notice = {
-      app: 'transcripts',
+      app: 'memories',
       icon: settled ? (kind === 'recovered' ? 'undo-2' : 'trash-2') : 'triangle-alert',
       title: renderTranscriptCopy(card.title, fill),
       dismissible: true,
@@ -262,7 +262,7 @@
 
   function awaySetReceipt(copy, card, fill = {}, buttons = [], options = {}) {
     const notice = {
-      app: 'transcripts',
+      app: 'memories',
       icon: options.icon || (options.settled ? 'trash-2' : 'triangle-alert'),
       title: renderTranscriptCopy(card.title, fill),
       dismissible: true,
@@ -463,10 +463,10 @@
       if (stillOn(segDay) && isOpenSegment(seg) && (state === 'saved' || !control || control.isConnected)) return true;
       if (state !== 'saved') {
         window.AppServices.notifications.show({
-          app: 'transcripts',
+          app: 'memories',
           icon: 'triangle-alert',
           title: window.SolWrites.unsettledText(state) || refused,
-          action: `/app/transcripts/${segDay}?stream=${encodeURIComponent(seg.stream)}#${seg.key}`,
+          action: `/app/memories/${segDay}?stream=${encodeURIComponent(seg.stream)}#${seg.key}`,
           dismissible: true,
         });
       }
@@ -12189,7 +12189,7 @@
       const copy = STRETCH_COPY.receipt[kind];
       const settled = kind === 'moved' || kind === 'recovered' || kind === 'erased';
       const notice = {
-        app: 'transcripts',
+        app: 'memories',
         icon: settled ? (kind === 'recovered' ? 'undo-2' : 'trash-2') : 'triangle-alert',
         title: renderTranscriptCopy(copy.title, fill),
         dismissible: true,
@@ -12409,7 +12409,7 @@
       const copy = TRASH_COPY.receipt[kind];
       const settled = kind === 'moved' || kind === 'recovered' || kind === 'erased';
       const notice = {
-        app: 'transcripts',
+        app: 'memories',
         icon: settled ? (kind === 'recovered' ? 'undo-2' : 'trash-2') : 'triangle-alert',
         title: renderTranscriptCopy(copy.title, fill),
         dismissible: true,
@@ -12846,7 +12846,7 @@
 
     function setTrashReceipt(copy, fill = {}, buttons = [], options = {}) {
       const notice = {
-        app: 'transcripts',
+        app: 'memories',
         icon: options.icon || (options.settled ? 'trash-2' : 'triangle-alert'),
         title: renderTranscriptCopy(copy.title, fill),
         dismissible: true,

@@ -479,7 +479,7 @@ details_label: window.JournalI18n.render('journal.window.import.detail.details.l
 
   function createdFileHref(path) {
     const match = String(path ?? '').match(/(?:^|\/)chronicle\/(\d{8})\//);
-    return match ? `/app/transcripts/${encodeURIComponent(match[1])}` : null;
+    return match ? `/app/memories/${encodeURIComponent(match[1])}` : null;
   }
 
   // A fact that does not apply to this import is dropped, not dashed: a clean
@@ -637,7 +637,7 @@ details_label: window.JournalI18n.render('journal.window.import.detail.details.l
     const day = resolveDay(data);
     if (day && (finished || derived.code === 'unrecorded')) {
       links.push(`<a href="#content">${window.JournalI18n.renderHtml('journal.window.import.link.label.view.imported.content')}</a>`);
-      links.push(`<a href="/app/transcripts/${escapeHtml(encodeURIComponent(day))}">${escapeHtml(strings.view_day)}</a>`);
+      links.push(`<a href="/app/memories/${escapeHtml(encodeURIComponent(day))}">${escapeHtml(strings.view_day)}</a>`);
     }
     if (canBrowseImportByKind(data, importedJson, importJson, derived)) {
       links.push(`<a href="/app/items/?scope=import:${escapeHtml(encodeURIComponent(String(data.timestamp)))}">${window.JournalI18n.renderHtml('journal.window.import.link.label.browse.by.kind')}</a>`);

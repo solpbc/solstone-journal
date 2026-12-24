@@ -162,7 +162,7 @@
   };
 
   function recordingHref(row) {
-    return '/app/transcripts/' + encodeURIComponent(row.day ?? '') + '?stream=' + encodeURIComponent(row.stream ?? '')
+    return '/app/memories/' + encodeURIComponent(row.day ?? '') + '?stream=' + encodeURIComponent(row.stream ?? '')
       + '#' + encodeURIComponent(row.dir ?? '');
   }
 

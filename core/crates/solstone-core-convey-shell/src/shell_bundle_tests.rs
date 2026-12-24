@@ -607,7 +607,7 @@ async fn every_form_of_the_dashboard_document_says_it_can_be_prepared() {
         "/",
         "/app/home/",
         "/app/settings/",
-        "/app/transcripts/20260101",
+        "/app/memories/20260101",
     ] {
         for (locale, _) in assets::PROTECTED_SHELL_PAGES {
             let (status, headers, _) = get(&app, path, &[("x-solstone-locale", *locale)]).await;

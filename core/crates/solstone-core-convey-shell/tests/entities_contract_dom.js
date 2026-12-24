@@ -1460,7 +1460,7 @@ module.exports = async function entitiesContractCases(manifestDir) {
 
   // ---- where a moment, a connection and the list's order lead
 
-  await test('a facet page\'s moment opens the day it came up in transcripts', async () => {
+  await test('a facet page\'s moment opens the day it came up in memories', async () => {
     const serve = journal(copy);
     const answers = (url, opts) => {
       const u = new URL(url, ORIGIN);
@@ -1472,7 +1472,7 @@ module.exports = async function entitiesContractCases(manifestDir) {
     const p = await boot(env, '/app/entities/?facet=work#w1', { answers });
     const day = p.byId('detail-observations').querySelector('.observation-meta a');
     assert.ok(day, 'the moment\'s day is a link');
-    assert.strictEqual(day.getAttribute('href'), '/app/transcripts/20261101');
+    assert.strictEqual(day.getAttribute('href'), '/app/memories/20261101');
   });
 
   await test('the all-facets page shows moments from every facet, each with its facet, a page at a time', async () => {
@@ -1497,7 +1497,7 @@ module.exports = async function entitiesContractCases(manifestDir) {
     assert.strictEqual(facet.getAttribute('data-facet'), 'home', 'each moment names its facet');
     assert.ok(facet.textContent.includes('Home'), 'by the facet\'s title');
     assert.strictEqual(items()[1].querySelector('.observation-facet').getAttribute('data-facet'), 'work');
-    assert.strictEqual(items()[0].querySelector('.observation-meta a').getAttribute('href'), '/app/transcripts/20261101', 'its day opens in transcripts');
+    assert.strictEqual(items()[0].querySelector('.observation-meta a').getAttribute('href'), '/app/memories/20261101', 'its day opens in memories');
     box.querySelector('.entity-observation-show-all').click();
     await settle();
     assert.strictEqual(p.reads('/app/entities/api/journal/entity/p3/observations?offset=50').length, 1, 'the next page is asked for after the first');
@@ -1612,9 +1612,9 @@ module.exports = async function entitiesContractCases(manifestDir) {
     await settle();
     const days = p.byId('journal-detail-connections').querySelectorAll('a.entity-conn-evidence-date').map((a) => a.getAttribute('href'));
     assert.deepStrictEqual(days, [
-      '/app/transcripts/20261101?stream=talk#082000_720',
-      '/app/transcripts/20261031?stream=_default#090000_300',
-      '/app/transcripts/20261030',
+      '/app/memories/20261101?stream=talk#082000_720',
+      '/app/memories/20261031?stream=_default#090000_300',
+      '/app/memories/20261030',
     ]);
   });
 
@@ -2127,7 +2127,7 @@ module.exports = async function entitiesContractCases(manifestDir) {
     assert.strictEqual(diffPairs.length, 3, 'different-day wraps each copy in provenance pair');
     assert.deepStrictEqual(
       diffMeta.querySelectorAll('a').map((a) => a.getAttribute('href')),
-      ['/app/transcripts/20261012', '/app/transcripts/20260604', '/app/transcripts/20260501']
+      ['/app/memories/20261012', '/app/memories/20260604', '/app/memories/20260501']
     );
 
     const mixedMeta = items()[2].querySelector('.observation-meta');

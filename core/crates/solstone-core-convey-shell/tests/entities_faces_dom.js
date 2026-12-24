@@ -299,7 +299,7 @@ module.exports = async function facesCases(manifestDir) {
     check(m.section.dataset.facesState === 'possible' && reads === 2, 'and try again reads it again');
   }
 
-  // A face's day opens the meeting it came from: its day in transcripts, at
+  // A face's day opens the meeting it came from: its day in memories, at
   // its recording when the face names one on that day, else the day alone.
   {
     const named = face(1, {key: {day: '20261103', stream: 'desk', stream_layout: 'named', segment_key: '090001_300', frame_id: 1, face_idx: 0}});
@@ -311,9 +311,9 @@ module.exports = async function facesCases(manifestDir) {
     await settle();
     const days = m.section.all((node) => node.tagName === 'A' && node.className === 'entity-face-day');
     check(days.length === 3, 'every face with a day links it');
-    check(days[0].href === '/app/transcripts/20261103?stream=desk#090001_300', 'a face from a named stream opens its recording');
-    check(days[1].href === '/app/transcripts/20261103?stream=_default#090002_300', 'a face recorded into the day itself opens its recording');
-    check(days[2].href === '/app/transcripts/20261103', 'a face that names no recording opens its day');
+    check(days[0].href === '/app/memories/20261103?stream=desk#090001_300', 'a face from a named stream opens its recording');
+    check(days[1].href === '/app/memories/20261103?stream=_default#090002_300', 'a face recorded into the day itself opens its recording');
+    check(days[2].href === '/app/memories/20261103', 'a face that names no recording opens its day');
     check(days.every((node) => node.textContent && !node.textContent.includes('20261103')), 'the link names its day as a date');
   }
 

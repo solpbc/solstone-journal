@@ -2,7 +2,7 @@
 // Copyright (c) 2026 sol pbc
 
 // Zero-browser en-XA pseudo-locale DOM & runtime sweep for the Convey web
-// dashboard (shell chrome, copy tables, all 27 APP_REGISTRY views, agents,
+// dashboard (shell chrome, copy tables, all 26 APP_REGISTRY views, agents,
 // and /init) plus non-default Fluent select branches and dynamic JS probes.
 
 import fs from 'node:fs';
@@ -223,7 +223,7 @@ const regEnd = regSection.indexOf('];');
 for (const m of regSection.slice(0, regEnd).matchAll(/view\(\s*\n\s*"([a-z0-9-]+)"/g)) {
   appNames.push(m[1]);
 }
-if (!appNames.includes('home') || appNames.length < 27) {
+if (!appNames.includes('home') || appNames.length < 26) {
   throw new Error(`unexpected APP_REGISTRY parse: ${appNames.length} (${appNames.join(', ')})`);
 }
 const allViews = [...appNames, 'agents'];
@@ -335,7 +335,7 @@ for (const rel of [
   walkCopyTable(name, JSON.parse(fs.readFileSync(path.join(ROOT, rel), 'utf8')));
 }
 
-// B. All 27 APP_REGISTRY views + agents + /init workspace templates.
+// B. All 26 APP_REGISTRY views + agents + /init workspace templates.
 let viewsComplete = true;
 for (const view of allViews) {
   const rel = VIEW_TEMPLATES[view];
@@ -640,7 +640,7 @@ const report = {
     window_bundle: windowBundleOk,
     select_branches: selectBranchesOk,
     arg_token_roundtrip: argTokenRoundtripOk,
-    views_complete: viewsComplete && views.size >= 29,
+    views_complete: viewsComplete && views.size >= 28,
   },
   unhandled_rejections: unhandledRejections,
   entries,

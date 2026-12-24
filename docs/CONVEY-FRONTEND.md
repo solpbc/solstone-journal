@@ -114,7 +114,7 @@ names the journal is serving.
 
 ```html
 <!-- first-read: /app/home/ -> /app/home/api/pulse /app/home/api/briefing -->
-<!-- first-read: /app/transcripts/{day} -> /app/transcripts/api/day/{day} -->
+<!-- first-read: /app/memories/{day} -> /app/transcripts/api/browser/day/{day} -->
 ```
 
 The route is a whole path; `{day}` (eight digits) is its only variable. Declare
@@ -123,7 +123,7 @@ never a date the path doesn't carry: the page doesn't work out dates. A query
 string or a hash on the address starts no reads, so the view asks for itself.
 `<!-- open-day: ROUTE -> URL -->` names a read that picks the day of an undated
 route; the shell moves to that address before the view mounts, so the view only
-ever sees a day in its path (transcripts' root).
+ever sees a day in its path (Memories' root).
 
 **Early reads are taken by exact address, once.** `boundedRequest` and the
 `fetch` wrapper in `api.js` take a read the head started instead of asking
@@ -142,8 +142,8 @@ memory, and reads stay `no-store`.
 `<!-- view-contract -->`, and its script only registers:
 
 ```js
-window.SolViews.register('transcripts', {
-  needs: (route, read) => read(`/app/transcripts/api/day/${route.day}`),
+window.SolViews.register('memories', {
+  needs: (route, read) => read(`/app/transcripts/api/browser/day/${route.day}`),
   mount(ctx) {
     // draw into the fragment's markup, read, subscribe
     return { update(params) { /* a new day in place */ }, dispose() {} };
@@ -154,7 +154,7 @@ window.SolViews.register('transcripts', {
 `mount(ctx)` returns its dispose function, or `{ dispose, update }` when the
 view takes a change of parameters in place. A view's scripts run once in the
 life of the page (they only register); the view starts each time it is
-mounted. Home (with its week and originals pages), transcripts, more, body,
+mounted. Home (with its week and originals pages), memories, more, body,
 activities, the map, search, entities, speakers, sources, support, network, agents, stats, thinking, import, year and settings (its sections and a facet's page) are on the contract; every other view is not, and keeps its full page loads.
 A view with two modes at two addresses (speakers' overview and its day)
 offers `update` only from the mode that takes a day, so a move between the
@@ -316,7 +316,7 @@ The shell's per-request part, `no-store`, read on every page:
 - `clock` is the journal's zone, its label, and the journal's day key `today`
   (for clients with no zone table of their own, like the `solstone` CLI).
 - `pinned` is the resolved `convey.pinned_views` list (defaulting to
-  `transcripts`, `entities`, `activities`, and `curation`).
+  `memories`, `entities`, `activities`, and `curation`).
 - `pin_offers_seen` is the `convey.pin_offers_seen` list of views whose
   one-time pin offer has already been accepted or dismissed.
 

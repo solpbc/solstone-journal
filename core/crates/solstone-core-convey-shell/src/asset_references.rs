@@ -88,6 +88,10 @@ const KEPT_UNREFERENCED: &[(&str, &str)] = &[
     ),
     ("/static/shell.html", "served by every view route"),
     (
+        "/app/transcripts/workspace",
+        "a page open since before Memories took this address asks for it",
+    ),
+    (
         "/static/icons/LICENSE",
         "the icon set's license, which ships beside it",
     ),

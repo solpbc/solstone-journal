@@ -1079,7 +1079,7 @@ mod tests {
         assert_eq!(listed["experiences"].as_array().unwrap().len(), 1);
         assert_eq!(
             listed["experiences"][0]["hydrated"]["activities"][0]["segment_evidence"][0]["transcript_url"],
-            "/app/transcripts/20260304?stream=watch#180000_600"
+            "/app/memories/20260304?stream=watch#180000_600"
         );
         assert!(listed["experiences"][0]["available_media"].is_array());
 

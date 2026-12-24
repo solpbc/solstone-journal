@@ -442,8 +442,14 @@ fn every_file_that_names_a_message_belongs_to_the_shell_or_a_view() {
         // The server fills these in for the reader's language as it sends them.
         .filter(|path| !path.starts_with("/app/import/api/guide/"))
         .collect();
-    // Setup loads the complete catalog itself.
-    assert_eq!(missed, ["/init"], "files no part covers");
+    // Setup loads the complete catalog itself. A page open since before
+    // Memories took the transcripts address reads that markup only to see that
+    // the journal is another build, and draws none of it.
+    assert_eq!(
+        missed,
+        ["/app/transcripts/workspace", "/init"],
+        "files no part covers"
+    );
 }
 
 /// The build reads a view's files, and a reader gets what the server sends.

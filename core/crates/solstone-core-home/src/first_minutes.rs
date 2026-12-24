@@ -96,7 +96,7 @@ fn encode_path_component(val: &str) -> String {
 
 fn transcripts_href(day: &str, stream: &str, key: &str) -> String {
     format!(
-        "/app/transcripts/{}?stream={}#{}",
+        "/app/memories/{}?stream={}#{}",
         encode_path_component(day),
         encode_path_component(stream),
         encode_path_component(key),
@@ -1304,7 +1304,7 @@ mod tests {
         );
         assert_eq!(
             out["first_segment"]["href"],
-            "/app/transcripts/20260929?stream=stream%2Fone#090000_300"
+            "/app/memories/20260929?stream=stream%2Fone#090000_300"
         );
         assert_eq!(out["first_segment"]["thinking"], "read");
 
@@ -1528,7 +1528,7 @@ mod tests {
         assert_eq!(out_open["devices"][0]["name"], "Pocket");
         assert_eq!(
             out_open["first_segment"]["href"],
-            "/app/transcripts/20261010?stream=phone#120000_300"
+            "/app/memories/20261010?stream=phone#120000_300"
         );
         if ctx_open.zone().iana_name() == Some("UTC") {
             assert_eq!(
@@ -1757,7 +1757,7 @@ mod tests {
         assert_eq!(out_no_progress["first_segment"]["thinking"], "none");
         assert_eq!(
             out_no_progress["first_segment"]["href"],
-            "/app/transcripts/20261010?stream=phone#120000_300"
+            "/app/memories/20261010?stream=phone#120000_300"
         );
 
         // Not fully sensed segment -> thinking: "none"
@@ -2008,7 +2008,7 @@ mod tests {
         assert_eq!(out["proof"]["start_at"], "2026-10-10T11:00:00+00:00");
         assert_eq!(
             out["proof"]["href"],
-            "/app/transcripts/20261010?stream=stream1#110000_300"
+            "/app/memories/20261010?stream=stream1#110000_300"
         );
         assert_eq!(*reader_called_keys.borrow(), vec!["110000_300".to_string()]);
 
@@ -2021,7 +2021,7 @@ mod tests {
         let out = project_first_minutes(&input);
         assert_eq!(
             out["proof"]["href"],
-            "/app/transcripts/20261010?stream=stream%2Fone#110000_300"
+            "/app/memories/20261010?stream=stream%2Fone#110000_300"
         );
 
         // 9. fresh boundary
@@ -2138,7 +2138,7 @@ mod tests {
         assert!(!*oldest_passed_b.borrow());
         assert_eq!(
             out_b["proof"]["href"],
-            format!("/app/transcripts/{target_day}?stream=stream1#120000_300")
+            format!("/app/memories/{target_day}?stream=stream1#120000_300")
         );
 
         // Case C: A newer non-analyzed segment (pending or empty) is not passed to the reader
@@ -2384,7 +2384,7 @@ mod tests {
         assert_eq!(out["proof"]["text"], "paired words");
         assert_eq!(
             out["proof"]["href"],
-            "/app/transcripts/20261010?stream=paired_stream#120000_300"
+            "/app/memories/20261010?stream=paired_stream#120000_300"
         );
     }
 
@@ -2433,7 +2433,7 @@ mod tests {
         assert_eq!(out["proof"]["text"], "spoken words");
         assert_eq!(
             out["proof"]["href"],
-            "/app/transcripts/20261010?stream=phone_glow#110000_60"
+            "/app/memories/20261010?stream=phone_glow#110000_60"
         );
         assert_eq!(out["checks"]["heard"], true);
 
@@ -2581,7 +2581,7 @@ mod tests {
             let out = read_first_minutes_with(&ctx, false, no_setup_progress);
             assert_eq!(
                 out["first_segment"]["href"],
-                format!("/app/transcripts/{DAY}?stream={STREAM}#{KEY}")
+                format!("/app/memories/{DAY}?stream={STREAM}#{KEY}")
             );
             assert_eq!(out["proof"]["state"], "heard");
             assert_eq!(out["proof"]["text"], "SPOKEN_SENTINEL_9f3");

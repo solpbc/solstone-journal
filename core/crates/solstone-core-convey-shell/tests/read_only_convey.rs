@@ -392,7 +392,7 @@ async fn read_only_convey_zero_writes_startup_refusals_locks_and_live_tcp() {
     for path in [
         "/",
         "/api/shell",
-        "/app/transcripts/",
+        "/app/memories/",
         "/app/items/api/list",
         "/app/import/api/sources",
         "/app/sources/photos",

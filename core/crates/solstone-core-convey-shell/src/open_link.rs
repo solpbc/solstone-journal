@@ -242,13 +242,13 @@ fn resolve_day(journal: &Path, day: &str) -> Result<Landing, String> {
         Ok(true) => Ok(redirect(format!("/app/activities/{day}"))),
         Ok(false) => {
             if journal.join("chronicle").join(day).is_dir() {
-                return Ok(redirect(format!("/app/transcripts/{day}")));
+                return Ok(redirect(format!("/app/memories/{day}")));
             }
             Ok(Landing::Absent)
         }
         Err(error) => {
             if journal.join("chronicle").join(day).is_dir() {
-                return Ok(redirect(format!("/app/transcripts/{day}")));
+                return Ok(redirect(format!("/app/memories/{day}")));
             }
             Err(error)
         }
@@ -272,7 +272,7 @@ fn resolve_recording(
         return Ok(Landing::Absent);
     }
     let mut location = format!(
-        "/app/transcripts/{}?stream={}#{}",
+        "/app/memories/{}?stream={}#{}",
         encode_path_component(day),
         encode_path_component(stream),
         encode_path_component(segment)

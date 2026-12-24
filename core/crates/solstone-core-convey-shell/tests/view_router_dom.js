@@ -404,12 +404,12 @@ const ENTRY_TABLE = {
       reads: [{ route: '/app/home/', urls: ['/app/home/api/pulse'] }],
       contract: true,
     },
-    transcripts: {
-      fragment: '/app/transcripts/workspace',
+    memories: {
+      fragment: '/app/memories/workspace',
       scripts: [{ src: '/t/transcripts.js' }],
       styles: ['/t/date-nav.css'],
-      reads: [{ route: '/app/transcripts/{day}', urls: ['/app/transcripts/api/day/{day}'] }],
-      openDay: { route: '/app/transcripts/', url: '/app/transcripts/api/open-day' },
+      reads: [{ route: '/app/memories/{day}', urls: ['/app/transcripts/api/day/{day}'] }],
+      openDay: { route: '/app/memories/', url: '/app/transcripts/api/open-day' },
       contract: true,
     },
     more: {
@@ -752,14 +752,14 @@ const FRAGMENTS = {
     + '<a href="/app/speakers/20260102#owner-teach">teach</a></div>'
     + '<script>' + SPEAKERS_CODE + '</script>',
   '/app/home/workspace': '<div class="home"><h2>your day</h2><div id="home-root"></div></div><script src="/h/home.js"></script>',
-  '/app/transcripts/workspace': '<link rel="stylesheet" href="/t/date-nav.css"><div class="tr"><h2 data-day-heading>day</h2><div id="tr-root"></div></div><script src="/t/transcripts.js"></script>',
-  '/app/more/workspace': '<div class="more"><div id="more-root"></div><a href="/app/transcripts/">transcripts</a><a href="/app/home/">home</a><a href="/app/body/">body</a><a href="/app/activities/">activities</a><a href="/app/map/">map</a><a href="/app/settings/">settings</a></div><script src="/m/more.js"></script>',
+  '/app/memories/workspace': '<link rel="stylesheet" href="/t/date-nav.css"><div class="tr"><h2 data-day-heading>day</h2><div id="tr-root"></div></div><script src="/t/transcripts.js"></script>',
+  '/app/more/workspace': '<div class="more"><div id="more-root"></div><a href="/app/memories/">memories</a><a href="/app/home/">home</a><a href="/app/body/">body</a><a href="/app/activities/">activities</a><a href="/app/map/">map</a><a href="/app/settings/">settings</a></div><script src="/m/more.js"></script>',
   '/app/body/workspace': '<link rel="stylesheet" href="/static/date-nav.css"><div class="body-shell"><h1 class="body-title">body</h1><div id="body-root"></div><a class="body-day-cell" href="/app/body/20260102">day</a></div><script src="/b/body.js"></script>',
   '/app/activities/workspace': '<div class="activities"><h1>activities</h1><div id="activities-root"></div><a href="/app/activities/20260103">day</a></div><script src="/a/activities.js"></script>',
   '/app/map/workspace': '<div class="map"><h1>map</h1><div id="map-root"></div><a href="/app/map/20261003">day</a><a href="/app/map/week/20261005">week</a><a href="/app/map/month/202610">month</a><a href="/app/map/places">places</a><a href="/app/map/place/0123456789ab">place</a></div><script src="/a/map.js"></script>',
   '/app/search/workspace': '<section id="journal-search"><h1>search your journal</h1><div id="search-root"></div>'
     + '<a href="/app/search/?q=alpha">alpha</a><a href="/app/search/?q=alpha&offset=20">older</a>'
-    + '<a href="/app/transcripts/20260102?stream=ja1r#090000_300">segment</a><a href="/app/map/20261003">place</a>'
+    + '<a href="/app/memories/20260102?stream=ja1r#090000_300">segment</a><a href="/app/map/20261003">place</a>'
     + '<a href="/app/home/week/20260102">week</a><a href="/app/entities/#ada">entity</a></section>'
     + '<script>' + SEARCH_CODE + '</script>',
   '/app/entities/workspace': '<section style="display: none"><h2>nothing in this facet yet</h2></section><div id="entities-root"></div>'
@@ -805,10 +805,10 @@ const VIEW_CODE = {
     window.__labels = window.JournalI18n.render(window.__labelId);
     window.__labelRuns = (window.__labelRuns || 0) + 1;`,
   '/t/transcripts.js': `
-    window.SolViews.register('transcripts', {
+    window.SolViews.register('memories', {
       needs: (route, read) => read('/app/transcripts/api/day/' + route.day),
       mount(ctx) {
-        const views = window.__views.transcripts;
+        const views = window.__views.memories;
         views.mounts += 1;
         let day = ctx.route.day;
         ctx.on(document, 'keydown', () => {});
@@ -1143,7 +1143,7 @@ function makePage({ pathname = '/app/home/', transitions = false, hosted = false
   document.querySelector = (selector) => document.root.querySelector(selector);
   document.querySelectorAll = (selector) => document.root.querySelectorAll(selector);
   document.body.innerHTML =
-    '<nav id="app-rail"><a href="/app/home/" data-app-name="home">home</a><a href="/app/transcripts/" data-app-name="transcripts">transcripts</a>' +
+    '<nav id="app-rail"><a href="/app/home/" data-app-name="home">home</a><a href="/app/memories/" data-app-name="memories">memories</a>' +
     '<a href="/app/body/" data-app-name="body">body</a><a href="/app/activities/" data-app-name="activities">activities</a><a href="/app/map/" data-app-name="map">map</a><a href="/app/more/" data-app-name="more">more</a><a href="/app/entities/" data-app-name="entities">entities</a><a href="/app/speakers/" data-app-name="speakers">speakers</a><a href="/app/sources/" data-app-name="sources">sources</a><a href="/app/network/" data-app-name="network">network</a><a href="/app/agents/" data-app-name="agents">agents</a><a href="/app/support/" data-app-name="support">support</a><a href="/app/settings/" data-app-name="settings">settings</a><a href="/app/health/" data-app-name="health">health</a><a href="/app/search/" data-app-name="search">search</a>' +
     '<div id="status-instrument"></div></nav><nav id="app-dock"><a href="/app/body/" data-app-name="body">body</a><a href="/app/activities/" data-app-name="activities">activities</a><a href="/app/map/" data-app-name="map">map</a><a href="/app/more/" data-app-name="more">more</a><a href="/app/home/" data-app-name="home">home</a></nav>' +
     '<div id="view-announcer" role="status" aria-live="polite"></div>' +
@@ -1232,7 +1232,7 @@ function makePage({ pathname = '/app/home/', transitions = false, hosted = false
     CustomEvent: class { constructor(type, init) { this.type = type; this.detail = init?.detail; } },
     __views: {
       home: { mounts: 0, disposes: 0, draws: [], throwAfterAdding: false },
-      transcripts: { mounts: 0, disposes: 0, updates: [], draws: [], pops: 0 },
+      memories: { mounts: 0, disposes: 0, updates: [], draws: [], pops: 0 },
       more: { mounts: 0, disposes: 0 },
       body: { mounts: 0, disposes: 0, updates: [], draws: [] },
       activities: { mounts: 0, disposes: 0, updates: [], draws: [], pops: 0 },
@@ -1248,7 +1248,7 @@ function makePage({ pathname = '/app/home/', transitions = false, hosted = false
     __scriptErrors: [],
     __consoleErrors: [],
     solShellData: {
-      apps: ['home', 'transcripts', 'more', 'body', 'activities', 'map', 'search', 'entities', 'speakers', 'sources', 'support', 'network', 'agents', 'settings', 'health'].map((name) => ({
+      apps: ['home', 'memories', 'more', 'body', 'activities', 'map', 'search', 'entities', 'speakers', 'sources', 'support', 'network', 'agents', 'settings', 'health'].map((name) => ({
         name, label: name, workspace_url: `/app/${name}/workspace`,
       })),
     },
@@ -1472,20 +1472,20 @@ asyncCase('contract: a mount that throws part-way takes back what it added, and 
   assert.strictEqual(footprint(page).bodyClass, 'home-open');
 });
 
-asyncCase('contract: a transcripts day step is an update, not a remount', async () => {
-  const page = makePage({ pathname: '/app/transcripts/20260101' });
+asyncCase('contract: a memories day step is an update, not a remount', async () => {
+  const page = makePage({ pathname: '/app/memories/20260101' });
   page.answerAll();
   answerDays(page);
-  await page.boot('transcripts');
-  assert.deepStrictEqual(page.window.__views.transcripts.draws, ['20260101']);
-  assert.strictEqual(page.window.solRouter.navigate('/app/transcripts/20260102'), true);
+  await page.boot('memories');
+  assert.deepStrictEqual(page.window.__views.memories.draws, ['20260101']);
+  assert.strictEqual(page.window.solRouter.navigate('/app/memories/20260102'), true);
   await page.clock.advance(400);
-  const views = page.window.__views.transcripts;
+  const views = page.window.__views.memories;
   assert.strictEqual(views.mounts, 1, 'mounted once');
   assert.deepStrictEqual(views.updates, ['20260102']);
   assert.deepStrictEqual(views.draws, ['20260101', '20260102']);
-  assert.strictEqual(page.location.pathname, '/app/transcripts/20260102');
-  assert.strictEqual(page.server.of('/app/transcripts/workspace').length, 1, 'the fragment is not asked for again');
+  assert.strictEqual(page.location.pathname, '/app/memories/20260102');
+  assert.strictEqual(page.server.of('/app/memories/workspace').length, 1, 'the fragment is not asked for again');
 });
 
 // ---- the router
@@ -1499,11 +1499,11 @@ asyncCase('router: a link between pilot views swaps <main> and keeps the rail, s
   const rail = page.document.getElementById('app-rail');
   const status = page.document.getElementById('status-instrument');
   const events = page.window.appEvents;
-  const event = page.click('/app/transcripts/');
+  const event = page.click('/app/memories/');
   assert.ok(event.defaultPrevented, 'the router took the click');
   await page.clock.advance(400);
-  assert.ok(page.view('transcripts'));
-  assert.strictEqual(page.location.pathname, '/app/transcripts/20260102', 'the undated root takes its day');
+  assert.ok(page.view('memories'));
+  assert.strictEqual(page.location.pathname, '/app/memories/20260102', 'the undated root takes its day');
   assert.ok(page.main().querySelector('.tr'), 'the new view is in <main>');
   assert.ok(!page.main().querySelector('.home'), 'the old one is gone');
   assert.strictEqual(page.document.getElementById('app-rail'), rail, 'the rail stays');
@@ -1515,10 +1515,10 @@ asyncCase('router: a link between pilot views swaps <main> and keeps the rail, s
 });
 
 asyncCase('router: a view that names what it shows keeps its title, and gives it up when it goes', async () => {
-  const page = makePage({ pathname: '/app/transcripts/20260101' });
+  const page = makePage({ pathname: '/app/memories/20260101' });
   page.answerAll();
   answerDays(page);
-  await page.boot('transcripts');
+  await page.boot('memories');
   const plain = (view) => page.window.JournalI18n.render('journal.window.chrome.view.status.document.title', [['view', view], ['fallback_label', view]]);
   const goTo = async (path) => {
     page.window.solRouter.navigate(path);
@@ -1551,7 +1551,7 @@ asyncCase('router: to or from another view is a page load, health included', asy
   await other.loads('/app/home/');
 });
 
-asyncCase('router: home, more and transcripts stay in the page, and settings does not', async () => {
+asyncCase('router: home, more and memories stay in the page, and settings does not', async () => {
   const page = makePage();
   page.answerAll();
   answerDays(page);
@@ -1573,10 +1573,10 @@ asyncCase('router: home, more and transcripts stay in the page, and settings doe
   assert.deepStrictEqual(page.record.reloads, []);
 
   // more's own card, not the rail.
-  page.main().querySelector('a[href="/app/transcripts/"]').click();
+  page.main().querySelector('a[href="/app/memories/"]').click();
   await page.clock.advance(400);
-  assert.ok(page.view('transcripts'));
-  assert.strictEqual(page.location.pathname, '/app/transcripts/20260101');
+  assert.ok(page.view('memories'));
+  assert.strictEqual(page.location.pathname, '/app/memories/20260101');
   assert.strictEqual(page.window.__views.more.disposes, 1);
   page.window.scrollY = 80;
 
@@ -1593,7 +1593,7 @@ asyncCase('router: home, more and transcripts stay in the page, and settings doe
   assert.ok(page.view('more'));
   await page.history.forward();
   await page.clock.advance(400);
-  assert.ok(page.view('transcripts'));
+  assert.ok(page.view('memories'));
   assert.strictEqual(page.window.scrollY, 80);
 
   // The dock, still in this page.
@@ -1677,7 +1677,7 @@ asyncCase('router: a day step on another dated view stays a page load', async ()
   await pilot.loads('/app/settings/20260102', () => pilot.window.solRouter.navigate('/app/settings/20260102'));
 });
 
-asyncCase('router: body stays in the page with home, transcripts and more, and a day change is an update', async () => {
+asyncCase('router: body stays in the page with home, memories and more, and a day change is an update', async () => {
   const page = makePage();
   page.answerAll();
   answerDays(page);
@@ -1729,10 +1729,10 @@ asyncCase('router: body stays in the page with home, transcripts and more, and a
   assert.strictEqual(page.location.pathname, '/app/body/');
   assert.deepStrictEqual(page.record.assigned, []);
 
-  page.click('/app/transcripts/');
+  page.click('/app/memories/');
   await page.clock.advance(400);
-  assert.ok(page.view('transcripts'));
-  assert.strictEqual(page.location.pathname, '/app/transcripts/20260102');
+  assert.ok(page.view('memories'));
+  assert.strictEqual(page.location.pathname, '/app/memories/20260102');
   page.click('/app/body/');
   await page.clock.advance(400);
   assert.ok(page.view('body'));
@@ -1795,7 +1795,7 @@ asyncCase('router: back and forward restore body and where the page was', async 
   assert.deepStrictEqual(page.record.assigned, []);
 });
 
-asyncCase('router: activities stays in the page with home, transcripts, more and body, and a day change is an update', async () => {
+asyncCase('router: activities stays in the page with home, memories, more and body, and a day change is an update', async () => {
   const page = makePage();
   page.answerAll();
   answerDays(page);
@@ -1846,10 +1846,10 @@ asyncCase('router: activities stays in the page with home, transcripts, more and
   assert.strictEqual(page.location.pathname, '/app/activities/20260102');
   assert.deepStrictEqual(page.record.assigned, []);
 
-  page.click('/app/transcripts/');
+  page.click('/app/memories/');
   await page.clock.advance(400);
-  assert.ok(page.view('transcripts'));
-  assert.strictEqual(page.location.pathname, '/app/transcripts/20260102');
+  assert.ok(page.view('memories'));
+  assert.strictEqual(page.location.pathname, '/app/memories/20260102');
   page.click('/app/activities/');
   await page.clock.advance(400);
   assert.ok(page.view('activities'));
@@ -1967,7 +1967,7 @@ asyncCase('router: a view cannot write another view\'s address', async () => {
   const href = page.location.href;
   const length = page.history.length;
   page.window.solRouter.viewEntry('replace', '/app/home/');
-  page.window.solRouter.viewEntry('push', '/app/transcripts/20260102');
+  page.window.solRouter.viewEntry('push', '/app/memories/20260102');
   assert.strictEqual(page.window.solRouter.held().mountedPath, held.mountedPath);
   assert.strictEqual(page.window.solRouter.held().entryId, held.entryId);
   assert.strictEqual(page.location.href, href, 'a foreign address is not written');
@@ -2003,7 +2003,7 @@ asyncCase('router: a dock link with an activity open adds one entry, and back re
   assert.strictEqual(page.window.__activitySelected(), 'standup', 'back lands on the open activity');
 });
 
-asyncCase('router: map stays in the page with home, transcripts, more, body and activities, and a day change is an update', async () => {
+asyncCase('router: map stays in the page with home, memories, more, body and activities, and a day change is an update', async () => {
   const page = makePage();
   page.answerAll();
   answerDays(page);
@@ -2053,7 +2053,7 @@ asyncCase('router: map stays in the page with home, transcripts, more, body and 
   assert.strictEqual(page.location.pathname, '/app/map/20261005');
   assert.deepStrictEqual(page.record.assigned, []);
 
-  for (const href of ['/app/transcripts/', '/app/more/', '/app/home/', '/app/body/', '/app/activities/']) {
+  for (const href of ['/app/memories/', '/app/more/', '/app/home/', '/app/body/', '/app/activities/']) {
     page.click(href);
     await page.clock.advance(400);
     assert.ok(!page.view('map'), href + ' opens in the page');
@@ -2194,7 +2194,7 @@ asyncCase('router: search stays in the page with every contract view, and its ow
   await page.boot('home');
   const views = page.window.__views.search;
 
-  for (const name of ['home', 'transcripts', 'more', 'body', 'activities', 'map']) {
+  for (const name of ['home', 'memories', 'more', 'body', 'activities', 'map']) {
     page.click('/app/search/');
     await page.clock.advance(400);
     assert.ok(page.view('search'), `to search from ${name === 'home' ? 'home' : 'the last view'}`);
@@ -2259,7 +2259,7 @@ asyncCase('router: search stays in the page with every contract view, and its ow
   assert.deepStrictEqual(page.window.__scriptErrors, []);
 });
 
-asyncCase('router: a result\'s transcripts segment, then back, draws the answer search held, with its scroll', async () => {
+asyncCase('router: a result\'s memories segment, then back, draws the answer search held, with its scroll', async () => {
   const page = makePage();
   page.answerAll();
   answerDays(page);
@@ -2273,11 +2273,11 @@ asyncCase('router: a result\'s transcripts segment, then back, draws the answer 
   assert.strictEqual(page.server.of('/app/search/api/search?q=alpha').length, 1);
   page.window.scrollY = 300;
 
-  page.click('/app/transcripts/20260102?stream=ja1r#090000_300');
+  page.click('/app/memories/20260102?stream=ja1r#090000_300');
   await page.clock.advance(400);
-  assert.ok(page.view('transcripts'));
-  assert.strictEqual(page.location.pathname + page.location.search + page.location.hash, '/app/transcripts/20260102?stream=ja1r#090000_300',
-    'the segment address reaches transcripts whole');
+  assert.ok(page.view('memories'));
+  assert.strictEqual(page.location.pathname + page.location.search + page.location.hash, '/app/memories/20260102?stream=ja1r#090000_300',
+    'the segment address reaches memories whole');
   assert.deepStrictEqual(page.record.assigned, []);
 
   page.history.back();
@@ -2293,7 +2293,7 @@ asyncCase('router: a result\'s transcripts segment, then back, draws the answer 
   // Forward again, then a forward arrival at the same address: a new entry, which reads.
   page.history.forward();
   await page.clock.advance(400);
-  assert.ok(page.view('transcripts'));
+  assert.ok(page.view('memories'));
   page.window.solRouter.navigate('/app/search/?q=alpha');
   await page.clock.advance(400);
   assert.strictEqual(page.server.of('/app/search/api/search?q=alpha').length, 2, 'a forward arrival reads');
@@ -2335,9 +2335,9 @@ asyncCase('router: back and forward between pilot entries restore view and scrol
   await page.boot('home');
   page.window.scrollY = 300;
   page.server.answers.set('/app/transcripts/api/open-day', page.server.json({ day: '20260101' }));
-  page.click('/app/transcripts/');
+  page.click('/app/memories/');
   await page.clock.advance(400);
-  assert.ok(page.view('transcripts'));
+  assert.ok(page.view('memories'));
   assert.strictEqual(page.window.scrollY, 0, 'a new view starts at the top');
   page.window.scrollY = 120;
   await page.history.back();
@@ -2346,7 +2346,7 @@ asyncCase('router: back and forward between pilot entries restore view and scrol
   assert.strictEqual(page.window.scrollY, 300, 'home is where it was left');
   await page.history.forward();
   await page.clock.advance(400);
-  assert.ok(page.view('transcripts'));
+  assert.ok(page.view('memories'));
   assert.strictEqual(page.window.scrollY, 120);
   assert.deepStrictEqual(page.record.assigned, []);
 });
@@ -2357,30 +2357,30 @@ asyncCase('router: back across a segment entry and a day update lands each step,
   answerDays(page);
   page.server.answers.set('/app/transcripts/api/open-day', page.server.json({ day: '20260101' }));
   await page.boot('home');
-  page.click('/app/transcripts/');
+  page.click('/app/memories/');
   await page.clock.advance(400);
-  const views = page.window.__views.transcripts;
-  assert.strictEqual(page.location.pathname, '/app/transcripts/20260101');
-  page.window.solRouter.navigate('/app/transcripts/20260102');
+  const views = page.window.__views.memories;
+  assert.strictEqual(page.location.pathname, '/app/memories/20260101');
+  page.window.solRouter.navigate('/app/memories/20260102');
   await page.clock.advance(400);
   page.window.__openSegment('120000_300');
   assert.strictEqual(page.location.search + page.location.hash, '?stream=a#120000_300/transcript');
-  // back: the segment entry is the view's own; transcripts restores it.
+  // back: the segment entry is the view's own; memories restores it.
   await page.history.back();
   await page.clock.advance(400);
-  assert.strictEqual(page.location.pathname, '/app/transcripts/20260102');
+  assert.strictEqual(page.location.pathname, '/app/memories/20260102');
   assert.strictEqual(views.pops, 1, 'the view got its own entry');
   assert.strictEqual(views.mounts, 1, 'no remount for a segment entry');
   // back: day A, another path, the router's: an update.
   await page.history.back();
   await page.clock.advance(400);
-  assert.strictEqual(page.location.pathname, '/app/transcripts/20260101');
+  assert.strictEqual(page.location.pathname, '/app/memories/20260101');
   assert.deepStrictEqual(views.updates, ['20260102', '20260101']);
   assert.strictEqual(views.mounts, 1);
   // back: home.
   await page.history.back();
   await page.clock.advance(400);
-  assert.ok(page.view('home'), 'back from transcripts reaches home');
+  assert.ok(page.view('home'), 'back from memories reaches home');
   assert.strictEqual(page.window.__views.home.mounts, 2);
   // back once more leaves the page for the entry before it.
   await page.history.back();
@@ -2393,26 +2393,26 @@ asyncCase('router: a page that learned a new build loads the destination as a ne
   page.answerAll();
   await page.boot('home');
   page.setBuildChanged(true);
-  await page.loads('/app/transcripts/');
+  await page.loads('/app/memories/');
   assert.ok(page.view('home'), 'no new code mounted into this page');
   assert.ok(page.writes.includes('solstone.serverBuildReloadAt'));
   // A view this page's code doesn't know is a page load too.
   const unknown = makePage();
   unknown.answerAll();
   await unknown.boot('home');
-  unknown.window.solShellData.apps = unknown.window.solShellData.apps.filter((app) => app.name !== 'transcripts');
-  await unknown.loads('/app/transcripts/');
+  unknown.window.solShellData.apps = unknown.window.solShellData.apps.filter((app) => app.name !== 'memories');
+  await unknown.loads('/app/memories/');
 });
 
 asyncCase('router: a page that learned a new build loads another day of its view as a new page too', async () => {
   const dated = async () => {
-    const page = makePage({ pathname: '/app/transcripts/20260101' });
+    const page = makePage({ pathname: '/app/memories/20260101' });
     page.answerAll();
     answerDays(page);
-    await page.boot('transcripts');
+    await page.boot('memories');
     return page;
   };
-  for (const [open, next] of [[dated, '/app/transcripts/20260102'], [stagedPage, '/app/body/20260103']]) {
+  for (const [open, next] of [[dated, '/app/memories/20260102'], [stagedPage, '/app/body/20260103']]) {
     const page = await open();
     const here = page.location.pathname;
     page.setBuildChanged(true);
@@ -2433,26 +2433,26 @@ asyncCase('router: a fragment naming code from another build loads the whole pag
   const page = makePage();
   page.answerAll();
   page.server.answers.set('/app/transcripts/api/open-day', page.server.json({ day: '20260101' }));
-  page.server.answers.set('/app/transcripts/workspace', page.server.html('<div class="tr"><h2>day</h2></div><script src="/app/transcripts/static/0123456789abcdef/transcripts.js"></script>'));
+  page.server.answers.set('/app/memories/workspace', page.server.html('<div class="tr"><h2>day</h2></div><script src="/app/memories/static/0123456789abcdef/memories.js"></script>'));
   await page.boot('home');
-  page.click('/app/transcripts/');
+  page.click('/app/memories/');
   await page.clock.advance(400);
-  assert.deepStrictEqual(page.record.assigned, ['/app/transcripts/20260101'], 'one whole page load of the destination');
+  assert.deepStrictEqual(page.record.assigned, ['/app/memories/20260101'], 'one whole page load of the destination');
   assert.ok(page.view('home'), 'and home is on the page until then');
-  assert.strictEqual(page.window.__views.transcripts.mounts, 0, 'the other build\'s code never ran');
+  assert.strictEqual(page.window.__views.memories.mounts, 0, 'the other build\'s code never ran');
   assert.ok(page.writes.includes('solstone.serverBuildReloadAt'));
 });
 
 // ---- a view's messages, with the parts the shell serves
 
 // A page in German with Today open. Transcripts draws one of its own messages.
-async function openInGerman(heading = messageOf('de', 'transcripts').id) {
+async function openInGerman(heading = messageOf('de', 'memories').id) {
   const page = makePage({ partsIn: 'de' });
   page.answerAll();
   answerDays(page);
   serveParts(page, 'de');
   page.server.answers.set('/app/transcripts/api/open-day', page.server.json({ day: '20260101' }));
-  page.server.answers.set('/app/transcripts/workspace', page.server.html(
+  page.server.answers.set('/app/memories/workspace', page.server.html(
     `<div class="tr"><h2>{{${heading}}}</h2><p data-day-heading></p><div id="tr-root"></div></div><script src="/t/transcripts.js"></script>`));
   await page.boot('home');
   return page;
@@ -2479,14 +2479,14 @@ const stayed = (page) => {
 
 asyncCase('messages: a move loads the view\'s own parts, once', async () => {
   const page = await openInGerman();
-  const { text } = messageOf('de', 'transcripts');
+  const { text } = messageOf('de', 'memories');
   assert.deepStrictEqual(partsAsked(page), [], 'Today asks for none');
-  for (const href of ['/app/transcripts/', '/app/home/', '/app/transcripts/']) {
+  for (const href of ['/app/memories/', '/app/home/', '/app/memories/']) {
     page.click(href);
     await page.clock.advance(1000);
   }
   assert.strictEqual(headingOf(page), text);
-  assert.deepStrictEqual(partsAsked(page).sort(), [partAddress('de', 'transcripts'), partAddress('en-US', 'transcripts')]);
+  assert.deepStrictEqual(partsAsked(page).sort(), [partAddress('de', 'memories'), partAddress('en-US', 'memories')]);
   stayed(page);
 });
 
@@ -2504,19 +2504,19 @@ for (const [name, answer] of [
     const kept = () => {
       stayed(page);
       assert.ok(page.main().children.includes(draft) && draft.value === 'half a thought');
-      assert.strictEqual(page.window.__views.transcripts.mounts, 0, 'nothing was drawn without its text');
+      assert.strictEqual(page.window.__views.memories.mounts, 0, 'nothing was drawn without its text');
     };
-    page.server.answers.set(partAddress('de', 'transcripts'), answer);
-    page.click('/app/transcripts/');
+    page.server.answers.set(partAddress('de', 'memories'), answer);
+    page.click('/app/memories/');
     await page.clock.advance(10000);
     kept();
     await pressRetry(page);
     kept();
     // The same build has it again.
-    servePart(page, 'de', 'transcripts');
+    servePart(page, 'de', 'memories');
     await pressRetry(page);
-    assert.strictEqual(headingOf(page), messageOf('de', 'transcripts').text);
-    assert.strictEqual(page.window.__views.transcripts.mounts, 1);
+    assert.strictEqual(headingOf(page), messageOf('de', 'memories').text);
+    assert.strictEqual(page.window.__views.memories.mounts, 1);
     assert.deepStrictEqual(asked, [], 'a move inside the page asks nothing');
     stayed(page);
   });
@@ -2526,8 +2526,8 @@ asyncCase('messages: a part that is gone with its build: once the stream names t
   const page = await openInGerman();
   const draft = typeInto(page, 'half a thought');
   const asked = answering(page, false, true);
-  page.server.answers.set(partAddress('de', 'transcripts'), (call) => call.respond(404));
-  page.click('/app/transcripts/');
+  page.server.answers.set(partAddress('de', 'memories'), (call) => call.respond(404));
+  page.click('/app/memories/');
   await page.clock.advance(10000);
   assert.strictEqual(asked.length, 0, 'a missing file alone says nothing of another build');
   page.setBuildChanged(true);
@@ -2535,19 +2535,19 @@ asyncCase('messages: a part that is gone with its build: once the stream names t
   assert.strictEqual(asked.length, 1);
   stayed(page);
   assert.ok(page.main().children.includes(draft) && draft.value === 'half a thought');
-  page.click('/app/transcripts/');
+  page.click('/app/memories/');
   await page.clock.advance(10000);
   assert.strictEqual(asked.length, 2);
   assert.strictEqual(page.record.assigned.length, 1);
-  assert.ok(page.record.assigned[0].startsWith('/app/transcripts/'));
-  assert.strictEqual(page.window.__views.transcripts.mounts, 0);
+  assert.ok(page.record.assigned[0].startsWith('/app/memories/'));
+  assert.strictEqual(page.window.__views.memories.mounts, 0);
 });
 
 for (const status of [401, 403]) {
   asyncCase(`messages: a ${status} from the journal leaves for the front door, and isn't taken for a refusal by the phone app`, async () => {
     const page = await openInGerman();
-    page.server.answers.set(partAddress('de', 'transcripts'), (call) => call.respond(status));
-    page.click('/app/transcripts/');
+    page.server.answers.set(partAddress('de', 'memories'), (call) => call.respond(status));
+    page.click('/app/memories/');
     await page.clock.advance(10000);
     assert.deepStrictEqual(page.record.assigned, ['/']);
     assert.deepStrictEqual(page.record.reloads, []);
@@ -2555,23 +2555,23 @@ for (const status of [401, 403]) {
     const asked = partsAsked(page).length;
     await page.clock.advance(60000);
     assert.strictEqual(partsAsked(page).length, asked, 'nothing is asked for again');
-    assert.strictEqual(partsAsked(page).filter((url) => url === partAddress('de', 'transcripts')).length, 1);
+    assert.strictEqual(partsAsked(page).filter((url) => url === partAddress('de', 'memories')).length, 1);
   });
 }
 
 asyncCase('messages: a missing message loads nothing by itself; try again asks for every part and says when one is out of reach', async () => {
   const other = messageOf('de', 'settings');
   const page = await openInGerman(other.id);
-  page.click('/app/transcripts/');
+  page.click('/app/memories/');
   await page.clock.advance(20000);
-  const own = [partAddress('de', 'transcripts'), partAddress('en-US', 'transcripts')];
+  const own = [partAddress('de', 'memories'), partAddress('en-US', 'memories')];
   assert.deepStrictEqual(partsAsked(page).sort(), own, 'only the view\'s own parts were asked for');
   stayed(page);
   // The part that has it can't be reached: that is a failure, not another build.
   page.server.answers.set(partAddress('de', 'settings'), (call) => call.failTransport());
   await pressRetry(page);
   await pressRetry(page);
-  assert.strictEqual(page.window.__views.transcripts.mounts, 0);
+  assert.strictEqual(page.window.__views.memories.mounts, 0);
   stayed(page);
   servePart(page, 'de', 'settings');
   await pressRetry(page);
@@ -2583,22 +2583,22 @@ asyncCase('messages: a message missing as a view\'s own script runs: try again r
   const other = messageOf('de', 'settings');
   const page = await openInGerman();
   page.window.__labelId = other.id;
-  page.server.answers.set('/app/transcripts/workspace', page.server.html(
+  page.server.answers.set('/app/memories/workspace', page.server.html(
     '<div class="tr"><p data-day-heading></p><div id="tr-root"></div></div><script src="/t/labels.js"></script><script src="/t/transcripts.js"></script>'));
-  page.click('/app/transcripts/');
+  page.click('/app/memories/');
   await page.clock.advance(10000);
-  assert.strictEqual(page.window.__views.transcripts.mounts, 0, 'the view waits for its labels');
+  assert.strictEqual(page.window.__views.memories.mounts, 0, 'the view waits for its labels');
   assert.strictEqual(page.window.__labelRuns, undefined);
   assert.strictEqual(partsAsked(page).length, 2, 'only the view\'s own parts were asked for');
   await pressRetry(page);
   assert.strictEqual(page.window.__labels, other.text);
-  assert.strictEqual(page.window.__views.transcripts.mounts, 1);
+  assert.strictEqual(page.window.__views.memories.mounts, 1);
   // The script is kept from here on, as any view's is.
   page.click('/app/home/');
   await page.clock.advance(1000);
-  page.click('/app/transcripts/');
+  page.click('/app/memories/');
   await page.clock.advance(1000);
-  assert.strictEqual(page.window.__views.transcripts.mounts, 2);
+  assert.strictEqual(page.window.__views.memories.mounts, 2);
   assert.strictEqual(page.window.__labelRuns, 1);
   stayed(page);
 });
@@ -2607,21 +2607,21 @@ asyncCase('messages: a message missing as an inline script runs: try again runs 
   const other = messageOf('de', 'settings');
   const page = await openInGerman();
   page.window.__labelId = other.id;
-  page.server.answers.set('/app/transcripts/workspace', page.server.html(
+  page.server.answers.set('/app/memories/workspace', page.server.html(
     `<div class="tr"><p data-day-heading></p><div id="tr-root"></div></div><script>${VIEW_CODE['/t/labels.js']}</script><script src="/t/transcripts.js"></script>`));
-  page.click('/app/transcripts/');
+  page.click('/app/memories/');
   await page.clock.advance(10000);
-  assert.strictEqual(page.window.__views.transcripts.mounts, 0, 'the view waits for its labels');
+  assert.strictEqual(page.window.__views.memories.mounts, 0, 'the view waits for its labels');
   await pressRetry(page);
   assert.strictEqual(page.window.__labels, other.text);
   assert.strictEqual(page.window.__labelRuns, 1);
-  assert.strictEqual(page.window.__views.transcripts.mounts, 1);
+  assert.strictEqual(page.window.__views.memories.mounts, 1);
   stayed(page);
 });
 
 asyncCase('messages: a message no part has never reloads the page, however often it is tried', async () => {
-  const page = await openInGerman('journal.window.transcripts.only.in.a.newer.build');
-  page.click('/app/transcripts/');
+  const page = await openInGerman('journal.window.memories.only.in.a.newer.build');
+  page.click('/app/memories/');
   await page.clock.advance(10000);
   await pressRetry(page);
   const asked = partsAsked(page).length;
@@ -2639,18 +2639,18 @@ asyncCase('messages: getting a view ready leaves the open view and its draft alo
   // The view's own half-minute timer ends during the test.
   const held = () => ({ ...footprint(page), timers: null });
   const before = held();
-  const html = `<h2>{{${messageOf('de', 'transcripts').id}}}</h2>`;
+  const html = `<h2>{{${messageOf('de', 'memories').id}}}</h2>`;
   for (const [answer, reason] of [
     [(call) => call.failTransport(), 'unreachable'], [(call) => call.respond(404), 'stale'],
     [(call) => call.respond(403), 'denied'], [(call) => call.respond(403, '', { 'X-SPL-Loopback-Refused': '1' }), 'refused'],
   ]) {
-    page.server.answers.set(partAddress('de', 'transcripts'), answer);
-    const failed = page.window.prepareWorkspace('transcripts', html).then(() => null, (error) => error);
+    page.server.answers.set(partAddress('de', 'memories'), answer);
+    const failed = page.window.prepareWorkspace('memories', html).then(() => null, (error) => error);
     await page.clock.advance(10000);
     assert.strictEqual((await failed)?.reason, reason);
   }
-  servePart(page, 'de', 'transcripts');
-  assert.strictEqual(await page.window.prepareWorkspace('transcripts', html), `<h2>${messageOf('de', 'transcripts').text}</h2>`);
+  servePart(page, 'de', 'memories');
+  assert.strictEqual(await page.window.prepareWorkspace('memories', html), `<h2>${messageOf('de', 'memories').text}</h2>`);
   assert.strictEqual(page.window.SolViews.current(), open);
   assert.strictEqual(page.window.__views.home.disposes, 0);
   assert.ok(page.main().children.includes(field) && field.value === 'half a thought');
@@ -2663,15 +2663,15 @@ asyncCase('messages: a page with no view on it yet reloads once for another buil
     (call) => call.respond(404),
     (call) => call.respond(403, '', { 'X-SPL-Loopback-Refused': '1' }),
   ]) {
-    const page = makePage({ partsIn: 'de', pathname: '/app/transcripts/20260101' });
+    const page = makePage({ partsIn: 'de', pathname: '/app/memories/20260101' });
     page.answerAll();
     answerDays(page);
     serveParts(page, 'de');
-    page.server.answers.set(partAddress('de', 'transcripts'), answer);
-    await page.boot('transcripts');
-    assert.deepStrictEqual(page.record.reloads, ['/app/transcripts/20260101']);
+    page.server.answers.set(partAddress('de', 'memories'), answer);
+    await page.boot('memories');
+    assert.deepStrictEqual(page.record.reloads, ['/app/memories/20260101']);
     // The page that loads next meets the same answer.
-    await page.window.mountWorkspaceFragment('/app/transcripts/workspace', { appName: 'transcripts' }).catch(() => {});
+    await page.window.mountWorkspaceFragment('/app/memories/workspace', { appName: 'memories' }).catch(() => {});
     await flush();
     assert.strictEqual(page.record.reloads.length, 1);
     assert.ok(page.main().querySelector('.surface-state-retry'));
@@ -2681,19 +2681,19 @@ asyncCase('messages: a page with no view on it yet reloads once for another buil
 // With such an app a refusal is a lost link: a load would be refused as well.
 asyncCase('a view or its text refused by the proxy of an app that restores access never reloads the page', async () => {
   const refuse = (call) => call.respond(403, '', { 'X-SPL-Loopback-Refused': '1' });
-  for (const [name, path] of [['text', partAddress('de', 'transcripts')], ['view', '/app/transcripts/workspace']]) {
+  for (const [name, path] of [['text', partAddress('de', 'memories')], ['view', '/app/memories/workspace']]) {
     const page = await openInGerman();
     const draft = typeInto(page, 'half a thought');
     page.window.solDashboardHost = { onScreen: true, preparing: false, restoresAccess: true, sending: () => 0, restoreAccess: async () => false, describeView() {} };
     page.server.answers.set(path, refuse);
-    page.click('/app/transcripts/');
+    page.click('/app/memories/');
     await page.clock.advance(10000);
     assert.ok(page.server.of(path).length > 0, `${name}: it was asked for`);
     assert.deepStrictEqual(page.record.reloads, [], name);
     assert.ok(page.main().children.includes(draft) && draft.value === 'half a thought', name);
     stayed(page);
     if (name === 'text') {
-      const failed = page.window.prepareWorkspace('transcripts', `<h2>{{${messageOf('de', 'transcripts').id}}}</h2>`).then(() => null, (error) => error);
+      const failed = page.window.prepareWorkspace('memories', `<h2>{{${messageOf('de', 'memories').id}}}</h2>`).then(() => null, (error) => error);
       await page.clock.advance(10000);
       assert.strictEqual((await failed)?.reason, 'unreachable');
     }
@@ -2878,7 +2878,7 @@ asyncCase('history: a view that is gone writes no address', async () => {
   page.answerAll();
   await page.boot('home');
   const { ctx } = page.window.SolViews.current();
-  page.window.solRouter.navigate('/app/transcripts/20260102');
+  page.window.solRouter.navigate('/app/memories/20260102');
   await page.clock.advance(1000);
   page.window.solRouter.navigate('/app/home/');
   await page.clock.advance(1000);
@@ -3001,7 +3001,7 @@ asyncCase('router: a quick second move ends the first one\'s reads, and the seco
   // The first pulse answers at once; later ones wait for the test.
   page.server.answers.set('/app/home/api/pulse', (call) => { if (firstPulse().length === 1) page.server.json({ n: 1 })(call); });
   await page.boot('home');
-  page.click('/app/transcripts/');
+  page.click('/app/memories/');
   await flush();
   const dayRead = () => page.server.of('/app/transcripts/api/day/20260101');
   page.click('/app/home/');
@@ -3010,7 +3010,7 @@ asyncCase('router: a quick second move ends the first one\'s reads, and the seco
   assert.ok(transcriptsEarly.length > 0, 'the first move started its reads');
   assert.ok(transcriptsEarly.every((call) => call.aborted), 'the first move\'s reads were aborted');
   page.server.answers.set('/app/transcripts/api/open-day', page.server.json({ day: '20260101' }));
-  assert.strictEqual(page.window.__views.transcripts.mounts, 0, 'transcripts never mounted');
+  assert.strictEqual(page.window.__views.memories.mounts, 0, 'memories never mounted');
   const pulses = page.server.pending('/app/home/api/pulse');
   assert.strictEqual(pulses.length, 1, 'one pulse read for the second move');
   pulses[0].respond(200, JSON.stringify({ n: 2 }), { 'content-type': 'application/json' });
@@ -3033,7 +3033,7 @@ asyncCase('speakers: to and from every other contract view in the page; its arri
   answerSearch(page);
   page.server.answers.set('/app/transcripts/api/open-day', page.server.json({ day: '20260101' }));
   await page.boot('home');
-  const others = ['/app/home/', '/app/transcripts/', '/app/more/', '/app/body/', '/app/activities/', '/app/map/', '/app/search/', '/app/entities/'];
+  const others = ['/app/home/', '/app/memories/', '/app/more/', '/app/body/', '/app/activities/', '/app/map/', '/app/search/', '/app/entities/'];
   for (const href of others) {
     page.click('/app/speakers/');
     await page.clock.advance(400);
@@ -3146,7 +3146,7 @@ asyncCase('entities: to and from every other contract view in the page, its arri
   answerSearch(page);
   page.server.answers.set('/app/transcripts/api/open-day', page.server.json({ day: '20260101' }));
   await page.boot('home');
-  const others = ['/app/home/', '/app/transcripts/', '/app/more/', '/app/body/', '/app/activities/', '/app/map/', '/app/search/'];
+  const others = ['/app/home/', '/app/memories/', '/app/more/', '/app/body/', '/app/activities/', '/app/map/', '/app/search/'];
   for (const href of others) {
     page.click('/app/entities/');
     await page.clock.advance(400);
@@ -3170,7 +3170,7 @@ asyncCase('entities: home\'s links without the slash open the entity or the list
   answerDays(page);
   page.server.answers.set('/app/transcripts/api/open-day', page.server.json({ day: '20260101' }));
   page.server.answers.set('/app/home/workspace', page.server.html('<div class="home"><h2>your day</h2><div id="home-root"></div><a href="/app/entities#ada">ada</a><a href="/app/entities">all connections</a></div><script src="/h/home.js"></script>'));
-  await page.boot('transcripts');
+  await page.boot('memories');
   page.click('/app/home/');
   await page.clock.advance(400);
   page.click('/app/entities#ada');
@@ -3287,9 +3287,9 @@ asyncCase('store: moving between views writes nothing to web storage', async () 
   page.server.answers.set('/app/transcripts/api/open-day', page.server.json({ day: '20260101' }));
   await page.boot('home');
   for (let i = 0; i < 3; i += 1) {
-    page.click('/app/transcripts/');
+    page.click('/app/memories/');
     await page.clock.advance(400);
-    page.window.solRouter.navigate('/app/transcripts/20260102');
+    page.window.solRouter.navigate('/app/memories/20260102');
     await page.clock.advance(400);
     page.click('/app/home/');
     await page.clock.advance(400);
@@ -3298,11 +3298,11 @@ asyncCase('store: moving between views writes nothing to web storage', async () 
 });
 
 asyncCase('store: a view whose first read failed reads again on the stream\'s connect, once per connect', async () => {
-  const page = makePage({ pathname: '/app/transcripts/20260101' });
+  const page = makePage({ pathname: '/app/memories/20260101' });
   page.answerAll();
   let down = true;
   page.server.answers.set('/app/transcripts/api/day/20260101', (call) => (down ? call.respond(500, '{}', { 'content-type': 'application/json' }) : dayAnswer('20260101')(call)));
-  await page.boot('transcripts');
+  await page.boot('memories');
   await page.clock.advance(5000);
   assert.strictEqual(page.window.SolViews.current().state, 'error');
   const reads = () => page.server.of('/app/transcripts/api/day/20260101').length;
@@ -3320,14 +3320,14 @@ asyncCase('store: a view whose first read failed reads again on the stream\'s co
   await page.clock.advance(5000);
   assert.strictEqual(reads(), first + 2, 'the next connect reads again');
   assert.strictEqual(page.window.SolViews.current().state, 'content');
-  assert.deepStrictEqual(page.window.__views.transcripts.draws, ['20260101']);
+  assert.deepStrictEqual(page.window.__views.memories.draws, ['20260101']);
   // A day step whose read fails leaves the day that is there, and a connect
   // has nothing to put right.
   page.server.answers.set('/app/transcripts/api/day/20260102', (call) => call.respond(500, '{}', { 'content-type': 'application/json' }));
-  page.window.solRouter.navigate('/app/transcripts/20260102');
+  page.window.solRouter.navigate('/app/memories/20260102');
   await page.clock.advance(5000);
   assert.strictEqual(page.window.SolViews.current().state, 'content');
-  assert.strictEqual(page.location.pathname, '/app/transcripts/20260101');
+  assert.strictEqual(page.location.pathname, '/app/memories/20260101');
   assert.strictEqual(page.notice().getAttribute('data-kind'), 'failed');
   const stepped = page.server.of('/app/transcripts/api/day/20260102').length;
   page.server.answers.set('/app/transcripts/api/day/20260102', dayAnswer('20260102'));
@@ -3337,8 +3337,8 @@ asyncCase('store: a view whose first read failed reads again on the stream\'s co
   assert.strictEqual(page.server.of('/app/transcripts/api/day/20260102').length, stepped);
   page.pressNotice('try again');
   await page.clock.advance(400);
-  assert.strictEqual(page.location.pathname, '/app/transcripts/20260102');
-  assert.strictEqual(page.window.__views.transcripts.draws.at(-1), '20260102');
+  assert.strictEqual(page.location.pathname, '/app/memories/20260102');
+  assert.strictEqual(page.window.__views.memories.draws.at(-1), '20260102');
   assert.strictEqual(page.notice(), null);
 });
 
@@ -3355,7 +3355,7 @@ asyncCase('return: a view hears one return, and stops hearing when it goes', asy
   page.setLinkLost(false);
   await page.clock.advance(100);
   assert.strictEqual(heard, 1);
-  page.window.solRouter.navigate('/app/transcripts/20260102');
+  page.window.solRouter.navigate('/app/memories/20260102');
   await page.clock.advance(1000);
   page.setLinkLost(true);
   page.setLinkLost(false);
@@ -3364,13 +3364,13 @@ asyncCase('return: a view hears one return, and stops hearing when it goes', asy
 });
 
 asyncCase('return: a view that failed is mounted again once, and one that recovered is left alone', async () => {
-  const page = makePage({ pathname: '/app/transcripts/20260101' });
+  const page = makePage({ pathname: '/app/memories/20260101' });
   page.answerAll();
   let down = true;
   page.server.answers.set('/app/transcripts/api/day/20260101', (call) => (down ? call.respond(500, '{}', { 'content-type': 'application/json' }) : dayAnswer('20260101')(call)));
-  await page.boot('transcripts');
+  await page.boot('memories');
   await page.clock.advance(5000);
-  const views = page.window.__views.transcripts;
+  const views = page.window.__views.memories;
   assert.strictEqual(page.window.SolViews.current().state, 'error');
   let heard = 0;
   page.window.SolViews.current().ctx.onReturn(() => { heard += 1; });
@@ -3400,16 +3400,16 @@ asyncCase('accessibility: focus moves to the new view\'s heading and the view is
   answerDays(page);
   page.server.answers.set('/app/transcripts/api/open-day', page.server.json({ day: '20260101' }));
   await page.boot('home');
-  page.click('/app/transcripts/');
+  page.click('/app/memories/');
   await page.clock.advance(400);
   const heading = page.main().querySelector('h2');
   assert.strictEqual(page.document.activeElement, heading, 'focus is on the heading');
   assert.strictEqual(heading.getAttribute('tabindex'), '-1');
-  assert.strictEqual(page.document.getElementById('view-announcer').textContent, 'transcripts');
+  assert.strictEqual(page.document.getElementById('view-announcer').textContent, 'memories');
   // A day step keeps focus where it was.
   const step = page.link('/app/home/');
   step.focus();
-  page.window.solRouter.navigate('/app/transcripts/20260102');
+  page.window.solRouter.navigate('/app/memories/20260102');
   await page.clock.advance(400);
   assert.strictEqual(page.document.activeElement, step);
 });
@@ -3420,7 +3420,7 @@ asyncCase('accessibility: a view with no heading drawn yet takes focus on the wo
   answerDays(page);
   page.server.answers.set('/app/transcripts/api/open-day', page.server.json({ day: '20260101' }));
   page.server.answers.set('/app/home/workspace', page.server.html('<div class="home"><div id="home-root"></div></div><script src="/h/home.js"></script>'));
-  await page.boot('transcripts');
+  await page.boot('memories');
   page.main().removeAttribute('tabindex');
   page.click('/app/home/');
   await page.clock.advance(400);
@@ -3437,7 +3437,7 @@ async function arriveAtHiddenHeading() {
   answerDays(page);
   page.server.answers.set('/app/transcripts/api/open-day', page.server.json({ day: '20260101' }));
   page.server.answers.set('/app/home/workspace', page.server.html('<section style="display: none"><h2 id="empty-heading">nothing here</h2></section><div class="home"><div id="home-root"></div></div><script src="/h/home.js"></script>'));
-  await page.boot('transcripts');
+  await page.boot('memories');
   page.click('/app/home/');
   await page.clock.advance(400);
   return page;
@@ -3482,7 +3482,7 @@ asyncCase('accessibility: a heading the view draws itself is passed over for the
   page.server.answers.set('/app/transcripts/api/open-day', page.server.json({ day: '20260101' }));
   page.server.answers.set('/app/home/workspace', page.server.html('<div class="home"><div id="home-root"></div></div><script src="/h/home.js"></script>'));
   page.window.__views.home.drawHeading = true;
-  await page.boot('transcripts');
+  await page.boot('memories');
   page.click('/app/home/');
   await page.clock.advance(400);
   assert.ok(page.main().querySelector('h2'), 'the view drew a heading');
@@ -3493,9 +3493,9 @@ asyncCase('accessibility: a heading the view draws itself is passed over for the
 });
 
 asyncCase('accessibility: a first view still loading at ten seconds is announced as still working, once', async () => {
-  const page = makePage({ pathname: '/app/transcripts/20260101' });
+  const page = makePage({ pathname: '/app/memories/20260101' });
   page.answerAll();
-  await page.boot('transcripts');
+  await page.boot('memories');
   const announcer = page.document.getElementById('view-announcer');
   await page.clock.advance(9500);
   assert.strictEqual(announcer.textContent, '');
@@ -3510,13 +3510,13 @@ asyncCase('accessibility: a first view still loading at ten seconds is announced
   await page.clock.advance(15000);
   assert.strictEqual(announcer.textContent, 'home');
   // A move that is slow says where it is going instead, over the view that stays.
-  page.window.solRouter.navigate('/app/transcripts/20260102');
+  page.window.solRouter.navigate('/app/memories/20260102');
   page.server.answers.set('/app/transcripts/api/day/20260102', () => {});
   await page.clock.advance(1900);
   assert.strictEqual(page.notice(), null);
   await page.clock.advance(200);
   assert.strictEqual(page.notice().querySelector('p').getAttribute('role'), 'status');
-  assert.strictEqual(page.notice().querySelector('p').textContent, 'opening the transcripts view…');
+  assert.strictEqual(page.notice().querySelector('p').textContent, 'opening the memories view…');
   await page.clock.advance(15000);
   assert.strictEqual(announcer.textContent, 'home');
   page.pressNotice('cancel');
@@ -3528,14 +3528,14 @@ asyncCase('accessibility: a first view still loading at ten seconds is announced
 
 const DAY = '/app/transcripts/api/day/20260102';
 
-// Home on the page, with a move to transcripts whose day waits for the test.
+// Home on the page, with a move to memories whose day waits for the test.
 async function heldMove() {
   const page = makePage();
   page.answerAll();
   answerDays(page);
   page.server.answers.set(DAY, null);
   await page.boot('home');
-  page.window.solRouter.navigate('/app/transcripts/20260102');
+  page.window.solRouter.navigate('/app/memories/20260102');
   await page.clock.advance(400);
   return page;
 }
@@ -3544,7 +3544,7 @@ function assertHomeStands(page, why) {
   assert.ok(page.view('home'), why);
   assert.strictEqual(page.location.pathname, '/app/home/', why);
   assert.strictEqual(page.window.__views.home.disposes, 0, why);
-  assert.strictEqual(page.window.__views.transcripts.mounts, 0, why);
+  assert.strictEqual(page.window.__views.memories.mounts, 0, why);
   assert.deepStrictEqual([page.record.assigned, page.record.reloads], [[], []], why);
 }
 
@@ -3588,9 +3588,9 @@ asyncCase('move: what the view needs is asked for once, and the view draws from 
   assertHomeStands(page);
   page.server.answers.set(DAY, dayAnswer('20260102'));
   await page.clock.advance(400);
-  assert.ok(page.view('transcripts'));
-  assert.strictEqual(page.location.pathname, '/app/transcripts/20260102');
-  assert.deepStrictEqual(page.window.__views.transcripts.draws, ['20260102']);
+  assert.ok(page.view('memories'));
+  assert.strictEqual(page.location.pathname, '/app/memories/20260102');
+  assert.deepStrictEqual(page.window.__views.memories.draws, ['20260102']);
   assert.strictEqual(page.server.of(DAY).length, 1);
 });
 
@@ -3607,7 +3607,7 @@ asyncCase('move: a link lost while it waits holds it, and its return asks for ev
   page.server.answers.set(DAY, dayAnswer('20260102'));
   page.setLinkLost(false);
   await page.clock.advance(400);
-  assert.ok(page.view('transcripts'));
+  assert.ok(page.view('memories'));
   assert.strictEqual(page.server.of(DAY).length, 2);
   assert.strictEqual(page.wanted.size, 0);
 });
@@ -3625,7 +3625,7 @@ asyncCase('move: a read without an answer asks about the link first, and holds o
     page.server.answers.set(DAY, dayAnswer('20260102'));
     page.setLinkLost(false);
     await page.clock.advance(400);
-    assert.ok(page.view('transcripts'));
+    assert.ok(page.view('memories'));
   }
   for (const end of [(call) => call.failTransport(), (call) => call.respond(503, 'no')]) {
     const page = await heldMove();
@@ -3636,7 +3636,7 @@ asyncCase('move: a read without an answer asks about the link first, and holds o
     assert.ok(page.linkChecks > 0);
     assert.strictEqual(page.notice().getAttribute('data-kind'), 'failed');
     assert.strictEqual(page.notice().querySelector('p').getAttribute('role'), 'alert');
-    assert.strictEqual(page.notice().querySelector('p').textContent, 'couldn\'t open the transcripts view');
+    assert.strictEqual(page.notice().querySelector('p').textContent, 'couldn\'t open the memories view');
     page.window.solRouter.navigate('/app/more/');
     assert.strictEqual(page.notice(), null, 'the next press takes it away');
   }
@@ -3668,7 +3668,7 @@ asyncCase('move: a newer one takes over, and the older one\'s late answer is nob
   page.server.answers.set(DAY, dayAnswer('20260102'));
   await page.clock.advance(400);
   assert.ok(page.view('body'));
-  assert.strictEqual(page.window.__views.transcripts.mounts, 0);
+  assert.strictEqual(page.window.__views.memories.mounts, 0);
 });
 
 asyncCase('move: a real lock ends it, and the page\'s own cover does not', async () => {
@@ -3676,7 +3676,7 @@ asyncCase('move: a real lock ends it, and the page\'s own cover does not', async
   covered.window.dispatchEvent({ type: 'sol-dashboard-locked' });
   covered.server.answers.set(DAY, dayAnswer('20260102'));
   await covered.clock.advance(400);
-  assert.ok(covered.view('transcripts'));
+  assert.ok(covered.view('memories'));
 
   assert.strictEqual(covered.record.locks, 0);
 
@@ -3720,7 +3720,7 @@ asyncCase('move: what a lock leaves of a notice: that a change wasn\'t saved, an
   assert.strictEqual(page.notice()?.getAttribute('data-kind'), 'unsaved', 'going without a word would look as if it had been saved');
   page.pressNotice('close');
   page.server.answers.set(DAY, (call) => call.respond(500, '{}', { 'content-type': 'application/json' }));
-  page.window.solRouter.navigate('/app/transcripts/20260102');
+  page.window.solRouter.navigate('/app/memories/20260102');
   await page.clock.advance(3000);
   assert.strictEqual(page.notice().getAttribute('data-kind'), 'failed');
   page.window.dispatchEvent({ type: 'sol-dashboard-pin-needed' });
@@ -3749,24 +3749,24 @@ asyncCase('move: a lock policy that can\'t be read waits, and a page that is loc
   await page.boot('home');
   let answer = 'unread';
   page.window.solDashboardLock = { covered: false, beforeNavigation: async () => answer };
-  page.window.solRouter.navigate('/app/transcripts/20260102');
+  page.window.solRouter.navigate('/app/memories/20260102');
   await page.clock.advance(12000);
   assertHomeStands(page);
   assert.strictEqual(page.server.of(DAY).length, 0, 'nothing is read before the lock is known');
   answer = 'open';
   await page.clock.advance(6000);
-  assert.ok(page.view('transcripts'));
+  assert.ok(page.view('memories'));
   answer = 'locked';
   page.window.solRouter.navigate('/app/body/');
   await page.clock.advance(400);
   assert.deepStrictEqual(page.record.assigned, ['/app/body/']);
-  assert.ok(page.view('transcripts'));
+  assert.ok(page.view('memories'));
 });
 
 asyncCase('move: a page load asks whether the journal is there at that moment, and waits for it', async () => {
   for (const [href, before] of [
     ['/app/settings/', () => {}],
-    ['/app/transcripts/20260102', (page) => page.setBuildChanged(true)]
+    ['/app/memories/20260102', (page) => page.setBuildChanged(true)]
   ]) {
     const page = makePage();
     page.answerAll();
@@ -3835,7 +3835,7 @@ asyncCase('move: a view from another build that says nothing of its needs opens 
     assertHomeStands(page, 'its declared read holds it');
     page.server.answers.set(DAY, dayAnswer('20260102'));
     await page.clock.advance(400);
-    assert.ok(page.view('transcripts'));
+    assert.ok(page.view('memories'));
     assert.strictEqual(page.server.of(DAY).length, 1);
   } finally {
     VIEW_CODE['/t/transcripts.js'] = code;
@@ -3843,7 +3843,7 @@ asyncCase('move: a view from another build that says nothing of its needs opens 
 });
 
 // Behind the page a tab was opened with is another site, or nothing.
-async function firstMove(target = '/app/transcripts/20260102') {
+async function firstMove(target = '/app/memories/20260102') {
   const page = makePage();
   page.answerAll();
   answerDays(page);
@@ -3866,9 +3866,9 @@ asyncCase('move: a back while the first page\'s move is out gives the move up, a
   await page.clock.advance(20000);
   assertHomeStands(page, 'a late answer moves nothing');
   // The next move works as the first would have, and one back returns from it.
-  page.window.solRouter.navigate('/app/transcripts/20260102');
+  page.window.solRouter.navigate('/app/memories/20260102');
   await page.clock.advance(400);
-  assert.ok(page.view('transcripts'));
+  assert.ok(page.view('memories'));
   assert.strictEqual(page.history.length, 3);
   await page.history.back();
   await page.clock.advance(400);
@@ -3980,7 +3980,7 @@ asyncCase('move: a back off an entry the browser made for a hash is that step, a
   page.answerAll();
   answerDays(page);
   await page.boot('home');
-  page.window.solRouter.navigate('/app/transcripts/20260102');
+  page.window.solRouter.navigate('/app/memories/20260102');
   await page.clock.advance(1000);
   page.window.solRouter.navigate('/app/home/');
   await page.clock.advance(1000);
@@ -3989,7 +3989,7 @@ asyncCase('move: a back off an entry the browser made for a hash is that step, a
   page.window.dispatchEvent({ type: 'popstate', state: null });
   page.window.SolViews.current().ctx.history.replace('/app/home/#part');
   page.server.answers.set(DAY, null);
-  page.window.solRouter.navigate('/app/transcripts/20260102');
+  page.window.solRouter.navigate('/app/memories/20260102');
   await page.clock.advance(400);
   assert.ok(page.window.solMoves.current());
   await page.history.back();
@@ -3997,7 +3997,7 @@ asyncCase('move: a back off an entry the browser made for a hash is that step, a
   assert.strictEqual(page.window.solMoves.current(), null);
   assert.strictEqual(page.location.hash || '', '');
   assert.deepStrictEqual(page.history.entries.slice(1).map((entry) => new URL(entry.url).pathname + new URL(entry.url).hash),
-    ['/app/home/', '/app/transcripts/20260102', '/app/home/', '/app/home/#part']);
+    ['/app/home/', '/app/memories/20260102', '/app/home/', '/app/home/#part']);
 });
 
 asyncCase('move: what the first page does with its own address while its move is out still steps back in order', async () => {
@@ -4009,14 +4009,14 @@ asyncCase('move: what the first page does with its own address while its move is
   await page.clock.advance(400);
   assert.strictEqual(page.location.search, '?a=1', 'the address is the one on the page');
   assert.strictEqual(page.window.solMoves.current(), null);
-  page.window.solRouter.navigate('/app/transcripts/20260102');
+  page.window.solRouter.navigate('/app/memories/20260102');
   await page.clock.advance(400);
   viewEntry('push', '/app/home/?a=2');
   page.server.answers.set(DAY, dayAnswer('20260102'));
   await page.clock.advance(20000);
-  assert.ok(page.view('transcripts'));
+  assert.ok(page.view('memories'));
   assert.deepStrictEqual(page.history.entries.slice(1).map((entry) => [entry.url.replace('http://localhost', ''), entry.state.solRoute.at]).map(([url, at]) => `${at} ${new URL(url, 'http://x').pathname}${new URL(url, 'http://x').search}`),
-    ['0 /app/home/?a=1', '1 /app/home/?a=2', '2 /app/transcripts/20260102']);
+    ['0 /app/home/?a=1', '1 /app/home/?a=2', '2 /app/memories/20260102']);
 });
 
 asyncCase('move: an address the first page replaces while its move is out keeps the spare step spare', async () => {
@@ -4024,7 +4024,7 @@ asyncCase('move: an address the first page replaces while its move is out keeps 
   page.window.solRouter.viewEntry('replace', '/app/home/?a=1');
   page.server.answers.set(DAY, dayAnswer('20260102'));
   await page.clock.advance(20000);
-  assert.ok(page.view('transcripts'));
+  assert.ok(page.view('memories'));
   assert.strictEqual(page.history.length, 3);
   await page.history.back();
   await page.clock.advance(400);
@@ -4045,7 +4045,7 @@ asyncCase('move: a back whose view can\'t be read stays, with its address, and t
   page.answerAll();
   answerDays(page);
   await page.boot('home');
-  page.window.solRouter.navigate('/app/transcripts/20260102');
+  page.window.solRouter.navigate('/app/memories/20260102');
   await page.clock.advance(400);
   page.click('/app/body/');
   await page.clock.advance(400);
@@ -4059,8 +4059,8 @@ asyncCase('move: a back whose view can\'t be read stays, with its address, and t
   page.server.answers.set(DAY, dayAnswer('20260102'));
   page.pressNotice('try again');
   await page.clock.advance(400);
-  assert.ok(page.view('transcripts'));
-  assert.strictEqual(page.location.pathname, '/app/transcripts/20260102');
+  assert.ok(page.view('memories'));
+  assert.strictEqual(page.location.pathname, '/app/memories/20260102');
   assert.strictEqual(page.history.entries.length, entries, 'the same step again, not a new entry');
   assert.strictEqual(page.history.index(), entries - 2);
 });
@@ -4369,7 +4369,7 @@ asyncCase('new day: a day the address names, a view of no day, and anything in h
     },
     'a move of the owner\'s': (page) => {
       page.server.answers.set(DAY, null);
-      page.window.solRouter.navigate('/app/transcripts/20260102');
+      page.window.solRouter.navigate('/app/memories/20260102');
     }
   };
   for (const [what, hold] of Object.entries(inHand)) {
@@ -4515,15 +4515,15 @@ asyncCase('change: a move pressed over a change that just failed to go stays put
   page.setLinkLost(true);
   await page.window.apiJson('/app/x/api/save', { method: 'POST', body: '{}' }).catch(() => {});
   page.server.answers.set(DAY, dayAnswer('20260102'));
-  page.window.solRouter.navigate('/app/transcripts/20260102');
+  page.window.solRouter.navigate('/app/memories/20260102');
   await page.clock.advance(3000);
   page.setLinkLost(false);
   await page.clock.advance(400);
   assertHomeStands(page, 'the edit is still on the screen');
   // Pressed again, it goes.
-  page.window.solRouter.navigate('/app/transcripts/20260102');
+  page.window.solRouter.navigate('/app/memories/20260102');
   await page.clock.advance(400);
-  assert.ok(page.view('transcripts'));
+  assert.ok(page.view('memories'));
 });
 
 // ---- transitions and prefetch
@@ -4534,7 +4534,7 @@ asyncCase('transition: the swap waits for what the next view needs, and runs onc
   page.server.answers.set('/app/transcripts/api/open-day', page.server.json({ day: '20260101' }));
   page.server.answers.set('/app/transcripts/api/day/20260101', () => {});
   await page.boot('home');
-  page.click('/app/transcripts/');
+  page.click('/app/memories/');
   await page.clock.advance(5000);
   assert.ok(page.main().querySelector('.home'), 'the old view stays while the read is out');
   assert.strictEqual(page.record.transitions, 0);
@@ -4542,7 +4542,7 @@ asyncCase('transition: the swap waits for what the next view needs, and runs onc
   await page.clock.advance(50);
   assert.ok(page.main().querySelector('.tr'));
   assert.strictEqual(page.record.transitions, 1);
-  assert.deepStrictEqual(page.window.__views.transcripts.draws, ['20260101']);
+  assert.deepStrictEqual(page.window.__views.memories.draws, ['20260101']);
 });
 
 asyncCase('prefetch: pressing or hovering on a rail entry fetches its code, never its data', async () => {
@@ -4552,13 +4552,13 @@ asyncCase('prefetch: pressing or hovering on a rail entry fetches its code, neve
   page.server.answers.set('/t/date-nav.css', (call) => call.respond(200, ''));
   await page.boot('home');
   const before = page.server.calls.length;
-  const rail = page.link('/app/transcripts/');
+  const rail = page.link('/app/memories/');
   page.document.dispatchEvent({ type: 'pointerover', target: rail });
   await page.clock.advance(50);
   assert.strictEqual(page.server.calls.length, before, 'a pass over the rail asks for nothing');
   await page.clock.advance(100);
   const asked = page.server.calls.slice(before).map((call) => call.url);
-  assert.deepStrictEqual(asked.sort(), ['/app/transcripts/workspace', '/t/date-nav.css', '/t/transcripts.js']);
+  assert.deepStrictEqual(asked.sort(), ['/app/memories/workspace', '/t/date-nav.css', '/t/transcripts.js']);
   page.document.dispatchEvent({ type: 'pointerdown', target: rail });
   await page.clock.advance(150);
   assert.strictEqual(page.server.calls.length, before + 3, 'once per view');
@@ -4575,14 +4575,14 @@ asyncCase('prefetch: a page that has learned of a new build fetches nothing ahea
   await page.boot('home');
   page.setBuildChanged(true);
   const before = page.server.calls.length;
-  const rail = page.link('/app/transcripts/');
+  const rail = page.link('/app/memories/');
   page.document.dispatchEvent({ type: 'pointerover', target: rail });
   page.document.dispatchEvent({ type: 'pointerdown', target: rail });
   await page.clock.advance(300);
   assert.ok(page.server.calls.length === before, `nothing is asked ahead by the old build's names (${page.server.calls.slice(before).map((c) => c.url)})`);
-  page.click('/app/transcripts/');
+  page.click('/app/memories/');
   await page.clock.advance(50);
-  assert.deepStrictEqual(page.record.assigned, ['/app/transcripts/'], 'the press loads the page from the new build');
+  assert.deepStrictEqual(page.record.assigned, ['/app/memories/'], 'the press loads the page from the new build');
 });
 
 // ---- a first arrival, a superseded move and what the store keeps
@@ -4640,18 +4640,18 @@ asyncCase('first arrival: a press then a click reads the fragment once, and the 
   page.answerAll();
   answerDays(page);
   page.server.answers.set('/app/transcripts/api/open-day', page.server.json({ day: '20260101' }));
-  const fragment = heldFragment(page, '/app/transcripts/workspace');
+  const fragment = heldFragment(page, '/app/memories/workspace');
   await page.boot('home');
   const seen = recordMounts(page);
-  page.document.dispatchEvent({ type: 'pointerdown', target: page.link('/app/transcripts/') });
-  page.click('/app/transcripts/');
+  page.document.dispatchEvent({ type: 'pointerdown', target: page.link('/app/memories/') });
+  page.click('/app/memories/');
   await page.clock.advance(100);
   assert.strictEqual(fragment.calls.length, 1, 'the move waits on the press\'s read rather than asking again');
   fragment.release();
   await page.clock.advance(400);
-  assert.ok(page.view('transcripts'));
-  assert.strictEqual(page.server.of('/app/transcripts/workspace').length, 1, 'one fragment read for the arrival');
-  assert.deepStrictEqual(seen, [['transcripts', '/app/transcripts/20260101']]);
+  assert.ok(page.view('memories'));
+  assert.strictEqual(page.server.of('/app/memories/workspace').length, 1, 'one fragment read for the arrival');
+  assert.deepStrictEqual(seen, [['memories', '/app/memories/20260101']]);
   assert.deepStrictEqual(Array.from(page.window.solRouter.held().records), ['text', 'text'], 'no read or promise is kept once it has answered');
 });
 
@@ -4669,23 +4669,23 @@ asyncCase('first arrival: a move with nothing fetched ahead fetches the view\'s 
     answerDays(page);
     answerCode(page);
     page.server.answers.set('/app/transcripts/api/open-day', page.server.json({ day: '20260101' }));
-    const fragment = heldFragment(page, '/app/transcripts/workspace');
+    const fragment = heldFragment(page, '/app/memories/workspace');
     await page.boot('home');
-    page.click('/app/transcripts/');
+    page.click('/app/memories/');
     await page.clock.advance(50);
     assert.ok(fragment.calls.length === 1, 'the fragment is asked for');
     assert.ok(page.server.of('/app/transcripts/api/day/20260101').length === 1, 'the first read starts at the move');
     assert.deepStrictEqual(code(page).sort(), ['/t/date-nav.css', '/t/transcripts.js'], 'the code starts with them');
     fragment.release();
     await page.clock.advance(400);
-    assert.ok(page.view('transcripts'), 'the view mounts');
-    assert.ok(page.server.of('/app/transcripts/workspace').length === 1, 'one fragment read');
+    assert.ok(page.view('memories'), 'the view mounts');
+    assert.ok(page.server.of('/app/memories/workspace').length === 1, 'one fragment read');
     // A later arrival: the fragment is kept and the code was fetched; nothing is asked again.
     page.click('/app/home/');
     await page.clock.advance(400);
-    page.click('/app/transcripts/');
+    page.click('/app/memories/');
     await page.clock.advance(400);
-    assert.ok(page.view('transcripts'), 'back on transcripts');
+    assert.ok(page.view('memories'), 'back on memories');
     assert.ok(code(page).length === 2, `a later arrival fetches no code (${code(page).join(', ')})`);
   }
   // A press first: its fetch took the fragment and the code; the move adds none.
@@ -4695,15 +4695,15 @@ asyncCase('first arrival: a move with nothing fetched ahead fetches the view\'s 
     answerDays(page);
     answerCode(page);
     page.server.answers.set('/app/transcripts/api/open-day', page.server.json({ day: '20260101' }));
-    const fragment = heldFragment(page, '/app/transcripts/workspace');
+    const fragment = heldFragment(page, '/app/memories/workspace');
     await page.boot('home');
-    page.document.dispatchEvent({ type: 'pointerdown', target: page.link('/app/transcripts/') });
-    page.click('/app/transcripts/');
+    page.document.dispatchEvent({ type: 'pointerdown', target: page.link('/app/memories/') });
+    page.click('/app/memories/');
     await page.clock.advance(50);
     assert.ok(code(page).length === 2, `each file once (${code(page).join(', ')})`);
     fragment.release();
     await page.clock.advance(400);
-    assert.ok(page.view('transcripts'), 'the view mounts');
+    assert.ok(page.view('memories'), 'the view mounts');
   }
   // A move superseded before its fragment answers runs none of the code it
   // fetched, and a second one fetches nothing more.
@@ -4713,18 +4713,18 @@ asyncCase('first arrival: a move with nothing fetched ahead fetches the view\'s 
     answerDays(page);
     answerCode(page);
     page.server.answers.set('/app/transcripts/api/open-day', page.server.json({ day: '20260101' }));
-    const fragment = heldFragment(page, '/app/transcripts/workspace');
+    const fragment = heldFragment(page, '/app/memories/workspace');
     await page.boot('home');
-    page.click('/app/transcripts/');
+    page.click('/app/memories/');
     await page.clock.advance(50);
     page.click('/app/more/');
     await page.clock.advance(400);
     fragment.release();
     await page.clock.advance(400);
     assert.ok(page.view('more'), 'the newer move\'s view is on the page');
-    assert.ok(!page.window.SolViews.registered('transcripts'), 'the superseded view\'s script never ran');
-    const second = heldFragment(page, '/app/transcripts/workspace');
-    page.click('/app/transcripts/');
+    assert.ok(!page.window.SolViews.registered('memories'), 'the superseded view\'s script never ran');
+    const second = heldFragment(page, '/app/memories/workspace');
+    page.click('/app/memories/');
     await page.clock.advance(50);
     page.click('/app/home/');
     await page.clock.advance(400);
@@ -4741,9 +4741,9 @@ asyncCase('first arrival: a move with nothing fetched ahead fetches the view\'s 
     page.server.answers.set('/t/transcripts.js', (call) => call.respond(503, 'no'));
     page.server.answers.set('/t/date-nav.css', (call) => call.respond(200, ''));
     page.server.answers.set('/app/transcripts/api/open-day', page.server.json({ day: '20260101' }));
-    const fragment = heldFragment(page, '/app/transcripts/workspace');
+    const fragment = heldFragment(page, '/app/memories/workspace');
     await page.boot('home');
-    page.click('/app/transcripts/');
+    page.click('/app/memories/');
     await page.clock.advance(50);
     page.click('/app/home/');
     await page.clock.advance(400);
@@ -4751,13 +4751,13 @@ asyncCase('first arrival: a move with nothing fetched ahead fetches the view\'s 
     await page.clock.advance(400);
     assert.ok(page.server.of('/t/transcripts.js').length === 1, 'fetched once, and it failed');
     page.server.answers.set('/t/transcripts.js', (call) => call.respond(200, ''));
-    const again = heldFragment(page, '/app/transcripts/workspace');
-    page.click('/app/transcripts/');
+    const again = heldFragment(page, '/app/memories/workspace');
+    page.click('/app/memories/');
     await page.clock.advance(50);
     assert.ok(page.server.of('/t/transcripts.js').length === 2, 'a failed address is fetched again');
     again.release();
     await page.clock.advance(400);
-    assert.ok(page.view('transcripts'), 'the view mounts');
+    assert.ok(page.view('memories'), 'the view mounts');
   }
 });
 
@@ -4767,10 +4767,10 @@ asyncCase('first arrival: a press whose read fails, or never answers usefully, s
     page.answerAll();
     answerDays(page);
     page.server.answers.set('/app/transcripts/api/open-day', page.server.json({ day: '20260101' }));
-    const fragment = heldFragment(page, '/app/transcripts/workspace');
+    const fragment = heldFragment(page, '/app/memories/workspace');
     await page.boot('home');
-    page.document.dispatchEvent({ type: 'pointerdown', target: page.link('/app/transcripts/') });
-    page.click('/app/transcripts/');
+    page.document.dispatchEvent({ type: 'pointerdown', target: page.link('/app/memories/') });
+    page.click('/app/memories/');
     await page.clock.advance(100);
     if (failure === 'status') fragment.fail(0, 500);
     else if (failure === 'transport') fragment.calls[0].failTransport();
@@ -4779,8 +4779,8 @@ asyncCase('first arrival: a press whose read fails, or never answers usefully, s
     assert.strictEqual(fragment.calls.length, 2, `${failure}: the move asks for the fragment itself`);
     fragment.release(1);
     await page.clock.advance(400);
-    assert.ok(page.view('transcripts'), `${failure}: mounted`);
-    assert.strictEqual(page.window.__views.transcripts.mounts, 1);
+    assert.ok(page.view('memories'), `${failure}: mounted`);
+    assert.strictEqual(page.window.__views.memories.mounts, 1);
     assert.deepStrictEqual(Array.from(page.window.solRouter.held().records), ['text', 'text'], `${failure}: the failed read left nothing`);
   }
 });
@@ -4793,14 +4793,14 @@ asyncCase('first arrival: a press on one view and a click on another reads the c
   const body = heldFragment(page, '/app/body/workspace');
   await page.boot('home');
   page.document.dispatchEvent({ type: 'pointerdown', target: page.link('/app/body/') });
-  page.click('/app/transcripts/');
+  page.click('/app/memories/');
   await page.clock.advance(400);
-  assert.ok(page.view('transcripts'));
-  assert.strictEqual(page.server.of('/app/transcripts/workspace').length, 1);
+  assert.ok(page.view('memories'));
+  assert.strictEqual(page.server.of('/app/memories/workspace').length, 1);
   // The press's read answers late, and is not kept.
   body.release();
   await page.clock.advance(100);
-  assert.strictEqual(page.window.solRouter.held().fragments, 2, 'home and transcripts only');
+  assert.strictEqual(page.window.solRouter.held().fragments, 2, 'home and memories only');
   assert.strictEqual(page.window.__views.body.mounts, 0);
 });
 
@@ -4809,24 +4809,24 @@ asyncCase('first arrival: a press\'s read failing late never takes away a fragme
   page.answerAll();
   answerDays(page);
   page.server.answers.set('/app/transcripts/api/open-day', page.server.json({ day: '20260101' }));
-  const fragment = heldFragment(page, '/app/transcripts/workspace');
+  const fragment = heldFragment(page, '/app/memories/workspace');
   await page.boot('home');
   // Pressed, then another view opened, so the press's record is dropped.
-  page.document.dispatchEvent({ type: 'pointerdown', target: page.link('/app/transcripts/') });
+  page.document.dispatchEvent({ type: 'pointerdown', target: page.link('/app/memories/') });
   page.click('/app/more/');
   await page.clock.advance(400);
-  page.click('/app/transcripts/');
+  page.click('/app/memories/');
   await page.clock.advance(100);
   fragment.release(1);
   await page.clock.advance(400);
-  assert.ok(page.view('transcripts'));
+  assert.ok(page.view('memories'));
   fragment.fail(0, 500);
   await page.clock.advance(100);
   page.click('/app/home/');
   await page.clock.advance(400);
-  page.click('/app/transcripts/');
+  page.click('/app/memories/');
   await page.clock.advance(400);
-  assert.ok(page.view('transcripts'));
+  assert.ok(page.view('memories'));
   assert.strictEqual(fragment.calls.length, 2, 'the kept fragment is used again, not asked for');
 });
 
@@ -4838,7 +4838,7 @@ asyncCase('superseded: with view transitions, a move placed after a newer one ch
   await page.boot('home');
   const frames = heldTransitions(page);
   const seen = recordMounts(page);
-  page.click('/app/transcripts/');
+  page.click('/app/memories/');
   await page.clock.advance(400);
   assert.strictEqual(frames.waiting(), 1, 'the swap is checked and waits for its frame');
   assert.ok(page.view('home'));
@@ -4849,7 +4849,7 @@ asyncCase('superseded: with view transitions, a move placed after a newer one ch
   await page.clock.advance(400);
   assert.ok(page.view('body'));
   assert.strictEqual(page.location.pathname, '/app/body/');
-  assert.strictEqual(page.window.__views.transcripts.mounts, 0, 'the superseded view never mounts');
+  assert.strictEqual(page.window.__views.memories.mounts, 0, 'the superseded view never mounts');
   assert.strictEqual(page.window.__views.home.disposes, 1, 'home goes once, for the newer view');
   assert.ok(page.record.skipped >= 1);
   assert.deepStrictEqual(seen, [['body', '/app/body/']]);
@@ -4862,10 +4862,10 @@ asyncCase('superseded: a view prepared for a move that ended disposes, inserts a
   answerDays(page);
   await page.boot('home');
   const seen = recordMounts(page);
-  const app = page.window.solShellData.apps.find((candidate) => candidate.name === 'transcripts');
+  const app = page.window.solShellData.apps.find((candidate) => candidate.name === 'memories');
   const controller = new page.window.AbortController();
   const prepared = page.window.prepareView(app, {
-    html: FRAGMENTS['/app/transcripts/workspace'], path: '/app/transcripts/20260101', signal: controller.signal
+    html: FRAGMENTS['/app/memories/workspace'], path: '/app/memories/20260101', signal: controller.signal
   });
   controller.abort();
   await page.clock.advance(400);
@@ -4876,7 +4876,7 @@ asyncCase('superseded: a view prepared for a move that ended disposes, inserts a
   assert.deepStrictEqual(seen, []);
 });
 
-asyncCase('superseded: a day step made while transcripts reads its open day keeps its own address', async () => {
+asyncCase('superseded: a day step made while memories reads its open day keeps its own address', async () => {
   // A newer move that mounts nothing (a day step taken in place) leaves the
   // older move's open-day read running; its answer must not write over the
   // step's address.
@@ -4889,24 +4889,24 @@ asyncCase('superseded: a day step made while transcripts reads its open day keep
     if (openDays.length === 1) dayAnswer('20260101')(call);
   });
   await page.boot('home');
-  page.click('/app/transcripts/');
+  page.click('/app/memories/');
   await page.clock.advance(400);
-  assert.strictEqual(page.location.pathname, '/app/transcripts/20260101');
+  assert.strictEqual(page.location.pathname, '/app/memories/20260101');
   const seen = recordMounts(page);
-  page.click('/app/transcripts/');
+  page.click('/app/memories/');
   await page.clock.advance(50);
   assert.strictEqual(openDays.length, 2, 'the undated address reads its day again');
-  page.window.solRouter.navigate('/app/transcripts/20260103');
+  page.window.solRouter.navigate('/app/memories/20260103');
   await page.clock.advance(50);
   if (!openDays[1].settled) dayAnswer('20260102')(openDays[1]);
   await page.clock.advance(400);
-  assert.strictEqual(page.location.pathname, '/app/transcripts/20260103', 'the late day is not written over the step');
-  assert.deepStrictEqual(Array.from(page.window.__views.transcripts.updates).slice(-1), ['20260103']);
-  assert.ok(!page.history.entries.some((entry) => entry.url.includes('/app/transcripts/20260102')), 'no entry took the late day');
+  assert.strictEqual(page.location.pathname, '/app/memories/20260103', 'the late day is not written over the step');
+  assert.deepStrictEqual(Array.from(page.window.__views.memories.updates).slice(-1), ['20260103']);
+  assert.ok(!page.history.entries.some((entry) => entry.url.includes('/app/memories/20260102')), 'no entry took the late day');
   assert.deepStrictEqual(seen, []);
 });
 
-asyncCase('superseded: a back press while transcripts reads its day gives that move up, and search is as it was', async () => {
+asyncCase('superseded: a back press while memories reads its day gives that move up, and search is as it was', async () => {
   const page = makePage();
   page.answerAll();
   answerDays(page);
@@ -4918,7 +4918,7 @@ asyncCase('superseded: a back press while transcripts reads its day gives that m
   await page.clock.advance(400);
   const seen = recordMounts(page);
   const views = page.window.__views.search;
-  page.click('/app/transcripts/');
+  page.click('/app/memories/');
   await page.clock.advance(50);
   assert.strictEqual(page.location.pathname, '/app/search/', 'search is still the page');
   // It goes on working, so an entry of its own is written.
@@ -4931,9 +4931,9 @@ asyncCase('superseded: a back press while transcripts reads its day gives that m
   if (!openDay.settled) dayAnswer('20260101')(openDay);
   await page.clock.advance(400);
   assert.ok(page.view('search'));
-  assert.strictEqual(page.window.__views.transcripts.mounts, 0);
+  assert.strictEqual(page.window.__views.memories.mounts, 0);
   assert.strictEqual(views.disposes, 0);
-  assert.ok(!page.history.entries.some((entry) => entry.url.includes('/app/transcripts/')));
+  assert.ok(!page.history.entries.some((entry) => entry.url.includes('/app/memories/')));
   assert.deepStrictEqual(seen, []);
   // The next back is the view's own again.
   await page.history.back();
@@ -4955,22 +4955,22 @@ asyncCase('superseded: across quick moves, back presses and open-day reads, ever
   const seen = recordMounts(page);
   const answerOpenDays = () => openDays.filter((call) => !call.settled).forEach((call) => dayAnswer('20260101')(call));
   const steps = [
-    () => page.click('/app/transcripts/'),
+    () => page.click('/app/memories/'),
     () => page.click('/app/body/'),
     () => frames.frame(),
     () => page.click('/app/search/'),
     () => frames.frame(),
-    () => page.click('/app/transcripts/'),
+    () => page.click('/app/memories/'),
     () => page.history.back(),
     answerOpenDays,
     () => frames.frame(),
     () => page.click('/app/more/'),
     () => frames.frame(),
-    () => page.click('/app/transcripts/'),
+    () => page.click('/app/memories/'),
     answerOpenDays,
     () => page.history.back(),
     () => frames.frame(),
-    () => page.click('/app/transcripts/'),
+    () => page.click('/app/memories/'),
     answerOpenDays,
     () => frames.frame(),
     () => page.history.back(),
@@ -4997,7 +4997,7 @@ asyncCase('superseded: across quick moves, back presses and open-day reads, ever
 asyncCase('failed move: an answer that can\'t be used leaves the view, its address and its work, says so, and try again starts over', async () => {
   const open = '/app/transcripts/api/open-day';
   const day = '/app/transcripts/api/day/20260101';
-  const fragment = '/app/transcripts/workspace';
+  const fragment = '/app/memories/workspace';
   const json = { 'content-type': 'application/json' };
   const broken = {
     'the day to open can\'t be read': [open, (call) => call.respond(500, 'no')],
@@ -5022,13 +5022,13 @@ asyncCase('failed move: an answer that can\'t be used leaves the view, its addre
     const entries = page.history.entries.length;
     const right = page.server.answers.get(address);
     page.server.answers.set(address, answer);
-    page.click('/app/transcripts/');
+    page.click('/app/memories/');
     await page.clock.advance(15000);
     assert.ok(page.view('search'), why);
     assert.strictEqual(search.disposes, 0, why);
     assert.strictEqual(page.location.pathname + page.location.search, '/app/search/?q=alpha', why);
     assert.strictEqual(page.history.entries.length, entries, why);
-    assert.strictEqual(page.window.__views.transcripts.mounts, 0, why);
+    assert.strictEqual(page.window.__views.memories.mounts, 0, why);
     assert.deepStrictEqual([page.record.assigned, page.record.reloads], [[], []], why);
     assert.strictEqual(page.notice().getAttribute('data-kind'), 'failed', why);
     // A connect has nothing to put right: the view that is there is fine.
@@ -5040,9 +5040,9 @@ asyncCase('failed move: an answer that can\'t be used leaves the view, its addre
     page.pressNotice('try again');
     assert.strictEqual(page.notice(), null, why);
     await page.clock.advance(400);
-    assert.ok(page.view('transcripts'), why);
-    assert.strictEqual(page.location.pathname, '/app/transcripts/20260101', why);
-    assert.deepStrictEqual(page.window.__views.transcripts.draws, ['20260101'], why);
+    assert.ok(page.view('memories'), why);
+    assert.strictEqual(page.location.pathname, '/app/memories/20260101', why);
+    assert.deepStrictEqual(page.window.__views.memories.draws, ['20260101'], why);
     assert.strictEqual(search.disposes, 1, why);
   }
 });
@@ -5145,11 +5145,11 @@ asyncCase('scripts: a view script that has loaded keeps no listener, so it keeps
   answerDays(page);
   page.server.answers.set('/app/transcripts/api/open-day', page.server.json({ day: '20260101' }));
   await page.boot('home');
-  page.click('/app/transcripts/');
+  page.click('/app/memories/');
   await page.clock.advance(400);
-  assert.ok(page.view('transcripts'));
+  assert.ok(page.view('memories'));
   const scripts = page.document.head.children.filter((node) => node.tagName === 'SCRIPT' && node.hasAttribute('src'));
-  assert.ok(scripts.length >= 2, 'home\'s and transcripts\' code stay in the head');
+  assert.ok(scripts.length >= 2, 'home\'s and memories\' code stay in the head');
   for (const node of scripts) {
     assert.strictEqual(node.listenerCount(), 0, `${node.getAttribute('src')} keeps no listener`);
   }
@@ -5168,7 +5168,7 @@ asyncCase('scripts: a view\'s file that arrives broken, cut short or empty is as
     draft.value = 'half a thought';
     VIEW_CODE['/t/transcripts.js'] = broken;
     try {
-      page.window.solRouter.navigate('/app/transcripts/20260101');
+      page.window.solRouter.navigate('/app/memories/20260101');
       await page.clock.advance(3000);
       assert.strictEqual(page.notice().getAttribute('data-kind'), 'failed');
       assert.strictEqual(askedAgain(), 0);
@@ -5184,14 +5184,14 @@ asyncCase('scripts: a view\'s file that arrives broken, cut short or empty is as
     } finally {
       VIEW_CODE['/t/transcripts.js'] = code;
     }
-    assert.ok(page.view('transcripts'), 'mended, it opens');
+    assert.ok(page.view('memories'), 'mended, it opens');
     assert.strictEqual(askedAgain(), 2);
     assert.strictEqual(draft.value, 'half a thought');
     assert.deepStrictEqual([page.record.assigned, page.record.reloads], [[], []]);
     // From here on it is kept, as any view's is.
     page.click('/app/home/');
     await page.clock.advance(1000);
-    page.window.solRouter.navigate('/app/transcripts/20260101');
+    page.window.solRouter.navigate('/app/memories/20260101');
     await page.clock.advance(1000);
     assert.strictEqual(askedAgain(), 2);
   }
@@ -5238,9 +5238,9 @@ asyncCase('leaks: a hundred switches and fifty day steps leave the page as the f
   page.server.answers.set('/app/transcripts/api/open-day', page.server.json({ day: '20260101' }));
   await page.boot('home');
   const cycle = async () => {
-    page.click('/app/transcripts/');
+    page.click('/app/memories/');
     await page.clock.advance(400);
-    page.window.solRouter.navigate('/app/transcripts/20260102');
+    page.window.solRouter.navigate('/app/memories/20260102');
     await page.clock.advance(400);
     page.click('/app/home/');
     await page.clock.advance(400);
@@ -5319,14 +5319,14 @@ asyncCase('press: a tap animates its move, and the transition runs to its end', 
   answerOpenDay(page);
   await page.boot('home');
   const phases = phasedTransitions(page);
-  tap(page, '/app/transcripts/');
+  tap(page, '/app/memories/');
   await page.clock.advance(400);
   assert.strictEqual(page.record.transitions, 1, 'one transition for the tap');
   phases.frame();
   await page.clock.advance(400);
   phases.finish();
   await page.clock.advance(400);
-  assert.ok(page.view('transcripts'));
+  assert.ok(page.view('memories'));
   assert.strictEqual(page.record.skipped, 0, 'nothing cut it short');
   assertViewFocus(page, 'after the tap');
 });
@@ -5340,14 +5340,14 @@ asyncCase('press: a press during the transition ends it, so the tap reaches its 
   const phases = phasedTransitions(page);
   const root = page.document.documentElement;
   // In the callback's frame: the browser sends the press to the root.
-  tap(page, '/app/transcripts/');
+  tap(page, '/app/memories/');
   await page.clock.advance(400);
   assert.strictEqual(phases.running(), 1);
   assert.ok(page.view('home'), 'the move waits for its frame');
   pointer(page, 'pointerdown', root);
   assert.strictEqual(page.record.skipped, 1, 'the press ends the transition');
   await page.clock.advance(400);
-  assert.ok(page.view('transcripts'), 'the view is placed at once');
+  assert.ok(page.view('memories'), 'the view is placed at once');
   pointer(page, 'pointerup', root);
   // In the animation, after the move has focused the view: the press ends
   // it, and the tap's click reaches the link it was on.
@@ -5383,11 +5383,11 @@ asyncCase('press: a move made while a press is down doesn\'t animate, and a pres
   await page.boot('home');
   const phases = phasedTransitions(page);
   // A finger already down on the dock when the move swaps.
-  page.click('/app/transcripts/');
+  page.click('/app/memories/');
   pointer(page, 'pointerdown', page.link('/app/map/'));
   await page.clock.advance(400);
   assert.strictEqual(page.record.transitions, 0, 'no transition while the press is down');
-  assert.ok(page.view('transcripts'));
+  assert.ok(page.view('memories'));
   pointer(page, 'pointerup', page.link('/app/map/'));
   tap(page, '/app/home/', 2);
   await page.clock.advance(400);
@@ -5397,7 +5397,7 @@ asyncCase('press: a move made while a press is down doesn\'t animate, and a pres
   // A press that became a scroll ends with a cancel.
   pointer(page, 'pointerdown', page.main(), 3);
   pointer(page, 'pointercancel', page.main(), 3);
-  tap(page, '/app/transcripts/', 4);
+  tap(page, '/app/memories/', 4);
   await page.clock.advance(400);
   assert.strictEqual(page.record.transitions, 2, 'a cancelled press is over');
   phases.finish();
@@ -5425,7 +5425,7 @@ asyncCase('press: a scroll put down during the transition ends it and changes no
   answerOpenDay(page);
   await page.boot('home');
   const phases = phasedTransitions(page);
-  tap(page, '/app/transcripts/');
+  tap(page, '/app/memories/');
   await page.clock.advance(400);
   phases.frame();
   await page.clock.advance(50);
@@ -5434,8 +5434,8 @@ asyncCase('press: a scroll put down during the transition ends it and changes no
   assert.strictEqual(page.record.skipped, 1);
   assert.ok(!down.defaultPrevented, 'the press itself is left alone, so the page scrolls');
   await page.clock.advance(400);
-  assert.ok(page.view('transcripts'));
-  assert.strictEqual(page.location.pathname, '/app/transcripts/20260101');
+  assert.ok(page.view('memories'));
+  assert.strictEqual(page.location.pathname, '/app/memories/20260101');
   assertViewFocus(page, 'after the scroll press');
   assert.deepStrictEqual(page.window.__scriptErrors, []);
   assert.deepStrictEqual(page.window.__consoleErrors, []);
@@ -5449,7 +5449,7 @@ asyncCase('press: a mousedown on the root during a transition, or for a press th
   await page.boot('home');
   const phases = phasedTransitions(page);
   const root = page.document.documentElement;
-  tap(page, '/app/transcripts/');
+  tap(page, '/app/memories/');
   await page.clock.advance(400);
   phases.frame();
   await page.clock.advance(400);
@@ -5487,7 +5487,7 @@ function bootAllViews(page) {
   page.server.answers.set('/app/transcripts/api/open-day', page.server.json({ day: '20260101' }));
 }
 
-const CONTRACT_HREFS = ['/app/home/', '/app/transcripts/', '/app/more/', '/app/body/', '/app/activities/', '/app/map/', '/app/search/', '/app/entities/', '/app/speakers/'];
+const CONTRACT_HREFS = ['/app/home/', '/app/memories/', '/app/more/', '/app/body/', '/app/activities/', '/app/map/', '/app/search/', '/app/entities/', '/app/speakers/'];
 
 asyncCase('sources: to and from every other contract view in the page, its declared reads started at the move and taken once, its arrival focus on the workspace', async () => {
   const page = makePage();

@@ -50,7 +50,7 @@ module.exports = async function (manifestDir) {
   check(!box.hidden && box.textContent.includes('day<20230105>'), 'the day they connected is shown');
   check(box.textContent.includes('Editor') && box.textContent.includes('Fen & Co') && box.textContent.includes('day<20261203>'), 'what was listed carries its own date');
   const link = box.all((n) => n.tagName === 'A')[0];
-  check(link.href === '/app/transcripts/20230105?stream=import.linkedin#120000_299', 'the line opens where it came from');
+  check(link.href === '/app/memories/20230105?stream=import.linkedin#120000_299', 'the line opens where it came from');
 
   const asked = calls.length;
   for (const entity of [null, { id: 'x', type: 'Project' }, { ...theo, is_principal: true }, { ...theo, blocked: true }]) await load(entity);

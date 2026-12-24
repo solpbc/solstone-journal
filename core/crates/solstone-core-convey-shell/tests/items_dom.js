@@ -110,7 +110,7 @@ const SAMPLE_LIST = {
       snippet: 'North loop overview.',
       media_url: null,
       audio_url: null,
-      day_href: '/app/transcripts/20261201?stream=laptop_dl#140000_300/transcript',
+      day_href: '/app/memories/20261201?stream=laptop_dl#140000_300/transcript',
     },
     {
       id: '20261201|laptop_dl|140000_300|doc:1',
@@ -132,7 +132,7 @@ const SAMPLE_LIST = {
       snippet: 'Totals.',
       media_url: null,
       audio_url: null,
-      day_href: '/app/transcripts/20261201?stream=laptop_dl#140000_300/transcript',
+      day_href: '/app/memories/20261201?stream=laptop_dl#140000_300/transcript',
     },
   ],
 };
@@ -154,7 +154,7 @@ const SAMPLE_DETAIL = {
   format_label: 'PDF',
   pages: 2,
   size_bytes: 2048,
-  day_href: '/app/transcripts/20261201?stream=laptop_dl#140000_300/transcript',
+  day_href: '/app/memories/20261201?stream=laptop_dl#140000_300/transcript',
   markdown: '# Trail Map\n\n## Page 1\n\nOverview.\n\n## Page 2\n\nDetails.\n',
   turns: [],
   audio_url: null,
@@ -396,7 +396,7 @@ test('photos gallery renders tiles and inline inspector with AI caption label an
     day: '20261201',
     time: '14:04',
     media_url: '/app/transcripts/api/serve_file/20261201/laptop_dl/140000_300/photo_aabbccddeeff.jpg',
-    day_href: '/app/transcripts/20261201?stream=laptop_dl#140000_300/image',
+    day_href: '/app/memories/20261201?stream=laptop_dl#140000_300/image',
   };
   const { root } = draw({
     state: items.stateFromSearch('?kind=photos'),
