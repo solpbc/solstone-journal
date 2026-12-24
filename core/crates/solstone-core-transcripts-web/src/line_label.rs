@@ -120,8 +120,9 @@ fn target(
             }
         }
     } else {
-        root.join("chronicle")
-            .join(crate::segment_media::segment_rel(&day, &stream, &key))
+        // Never joined from a `/` string: Windows refuses to open such a folder
+        // to write the line's speaker label.
+        solstone_core_segment::stream_segment_dir(root, &day, &stream, &key)
     };
     let line = OwnerLine {
         segment_dir,
