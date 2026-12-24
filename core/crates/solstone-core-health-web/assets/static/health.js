@@ -2473,10 +2473,23 @@
     return el;
   }
 
+  // What wasn't done, or can't be confirmed, by the finding it is about. A newer
+  // receipt draws the rows again, and one that lists the finding still says so.
+  const integrityUndone = new Map();
+  const findingKey = ({ kind = 'missing_original', path, facet, search_reason: reason }) => JSON.stringify([kind, path ?? facet ?? reason]);
+  function hostFinding(host, finding) {
+    host.finding = findingKey(finding);
+    if (integrityUndone.has(host.finding)) integrityHostStatus(host, integrityUndone.get(host.finding), true);
+  }
+
   // A result shows where the button was pressed. When the fix took that row
   // off the page, it shows at the top of the section instead.
   function showIntegrityResult(host, message, isError = false) {
-    if (host && host.isConnected) integrityHostStatus(host, message, isError);
+    const row = !host || host.isConnected ? host
+      : Array.from(document.querySelectorAll('[data-integrity-host]')).find(other => other.finding && other.finding === host.finding);
+    if (isError && row?.finding) integrityUndone.set(row.finding, message);
+    else integrityUndone.delete(host?.finding);
+    if (row) integrityHostStatus(row, message, isError);
     else setIntegrityStatus(message, isError);
   }
 
@@ -2574,7 +2587,10 @@
         section?.querySelector(`#integrityActions [data-integrity-action="${triggerBtn.dataset.integrityAction}"]`), section,
       ]);
       if (done) {
-        if (onDone) onDone.show(held);
+        if (onDone) {
+          integrityUndone.delete(host?.finding);
+          onDone.show(held);
+        }
         // The line at the top is the last press's.
         else if (doneMessage || press === integrityPresses) showIntegrityResult(host, doneMessage);
         return;
@@ -3070,6 +3086,7 @@
     if (bodyEl.textContent) row.appendChild(bodyEl);
     if (actionsEl.children.length > 0) row.appendChild(actionsEl);
     appendIntegrityDetails(row, detailLines);
+    hostFinding(row, finding);
     return row;
   }
 
@@ -3200,12 +3217,14 @@
       },
     ));
     row.appendChild(actions);
+    hostFinding(row, finding);
     return row;
   }
 
   function renderIntegrityOlderMissing(olderList) {
     const host = document.getElementById('integrityOlderMissing');
     if (!host) return;
+    const wasOpen = Boolean(host.querySelector('details')?.open);
     host.replaceChildren();
     if (!Array.isArray(olderList) || olderList.length === 0) {
       host.hidden = true;
@@ -3219,6 +3238,7 @@
 
     const details = document.createElement('details');
     details.className = 'integrity-older-details';
+    details.open = wasOpen;
     const summary = document.createElement('summary');
     summary.textContent = window.JournalI18n.render('journal.window.health.integrity.older.missing.trigger');
     details.appendChild(summary);
@@ -3320,6 +3340,7 @@
         },
       ));
       li.appendChild(rowActions);
+      hostFinding(li, entry);
       list.appendChild(li);
     }
     details.appendChild(list);
@@ -3624,6 +3645,12 @@
       }
       scopeNote.textContent = noteText;
       scopeNote.hidden = !noteText;
+    }
+
+    // A finding that left the list and is found again is a new one.
+    if (!same && !norm.receiptUnavailable) {
+      const listed = new Set([...norm.findings, ...norm.olderMissing].map(findingKey));
+      integrityUndone.forEach((_, finding) => { if (!listed.has(finding)) integrityUndone.delete(finding); });
     }
 
     if (findingsHost && !same) {
@@ -4285,17 +4312,24 @@
   // What a request for a hold without a step is kept by.
   const wholeOf = hold => hold.day || hold.key;
 
+  // The one row that says what became of a request without a step: the one it
+  // was made on, or else the first of the same day, or else that of its steps.
+  function tellsWhole(hold, holds) {
+    const row = retries.get(wholeOf(hold))?.row;
+    const same = holds.filter(other => !unretryableHold(other) && wholeOf(other) === wholeOf(hold));
+    return hold === (same.find(other => other.key === row) || same.find(other => !unitsOf(other).length) || same[0]);
+  }
+
   // A row's line, for the steps it has now. Of one nobody asked for it only says
-  // that it isn't among those saved. Without a step, it is the row that was
-  // pressed that tells, or else the first of the same day.
+  // that it isn't among those saved, and a day that was is no word on a step.
   function retriedLine(hold, holds) {
     const units = unitsOf(hold);
-    if (units.length > 1) return units.some(unit => retries.has(unit)) ? retriedText(units) : '';
-    if (units.length) return retries.get(units[0])?.quiet ? '' : retries.get(units[0])?.message || '';
+    const answers = units.map(unit => retries.get(unit)).filter(Boolean);
+    const steps = units.length > 1 && answers.length ? retriedText(units)
+      : answers.length && !answers[0].quiet ? answers[0].message : '';
     const whole = retries.get(wholeOf(hold));
-    if (!whole || unretryableHold(hold)) return '';
-    const own = holds.filter(other => !unitsOf(other).length && !unretryableHold(other) && wholeOf(other) === wholeOf(hold));
-    return (own.find(other => other.key === whole.row) || own[0]) === hold ? whole.message : '';
+    if (!whole || !tellsWhole(hold, holds) || (units.length && whole.saved) || steps.includes(whole.message)) return steps;
+    return [steps, whole.message].filter(Boolean).join(' ');
   }
 
   // Leaving for an item keeps the open list and its row on this history entry,
@@ -4490,14 +4524,15 @@
     // The key goes by what is set aside now. A row with any of the same steps, or
     // the same day's, is still that row, and a pressed one also while the list
     // shows another page: focus, and the press while it is out, stay with it.
-    const isRowOf = hold => (row) => (unitsOf(hold).length ? unitsOf(hold).some(unit => row.heldUnits.includes(unit))
-      : Boolean(hold.day) && !unretryableHold(hold) && row.heldDay === hold.day);
+    const isRowOf = hold => (row) => unitsOf(hold).some(unit => row.heldUnits.includes(unit))
+      || (Boolean(hold.day) && !unretryableHold(hold) && row.heldDay === hold.day);
     pressedRows.forEach((row) => { if (!holds.some(hold => isRowOf(hold)(row))) pressedRows.delete(row); });
     const known = Array.from(new Set([...section.querySelectorAll('.held-work-row'), ...pressedRows]));
     const existingRows = new Map(known.filter(row => keys.has(row.dataset.key)).map(row => [row.dataset.key, row]));
     const spare = known.filter(row => !keys.has(row.dataset.key));
-    for (const hold of visible.filter(item => !existingRows.has(item.key))) {
-      const at = spare.findIndex(isRowOf(hold));
+    // The day's own rows choose first.
+    for (const hold of visible.filter(item => !existingRows.has(item.key)).sort((a, b) => !unitsOf(b).length - !unitsOf(a).length)) {
+      const at = spare.findIndex(row => !holds.some(other => other.key === row.dataset.key) && isRowOf(hold)(row));
       if (at < 0) continue;
       spare[at].dataset.key = hold.key;
       existingRows.set(hold.key, spare.splice(at, 1)[0]);
@@ -4623,6 +4658,8 @@
             const units = hold.items ? hold.items.map(item => item.unit) : [hold.unit];
             const left = retriesLeft(units);
             if (left.anew) units.forEach(unit => retries.delete(unit));
+            // What the row said of the whole day has been read.
+            if (hold.unit && tellsWhole(hold, holds)) retries.delete(hold.day);
             for (const unit of left.units) {
               const wasOpen = retries.get(unit)?.open;
               const body = unit ? { unit } : hold.day ? { day: hold.day, flavor: 'process-now' } : { safety: true };

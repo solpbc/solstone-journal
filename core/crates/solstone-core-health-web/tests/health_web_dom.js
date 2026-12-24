@@ -7763,6 +7763,91 @@ test('a day tried again keeps what became of it when something else holds the da
   assert.deepStrictEqual(said, [['segment_prerequisites', true], ['corrupt_input', false]]);
 });
 
+test('a day whose request was lost still says so when a step of it is listed', async () => {
+  const day = '20260104';
+  const listed = (...holds) => ({ ...heldWork(...holds), ...failingDay() });
+  const reprocess = '/app/health/api/reprocess';
+  for (const lost of ['before the step is listed', 'after it']) {
+    const page = await openWell({ [STATE_READ]: listed() });
+    let end;
+    page.answers[reprocess] = () => new Promise(resolve => { end = resolve; });
+    page.answers['/app/health/api/retry-work'] = TOOK.retry;
+    const button = page.el('.held-work-row button');
+    button.focus();
+    await press(page, '.held-work-row button');
+    if (lost.startsWith('before')) {
+      end(500);
+      await settled();
+    }
+    page.answers[STATE_READ] = listed(unitHold('u1', day));
+    await page.back();
+    assert.deepStrictEqual(page.doc.querySelectorAll('.held-work-row').map(row => row.dataset.key), ['unit:u1'], lost);
+    assert.ok(page.doc.activeElement === button, `${lost}: focus stays`);
+    end(500);
+    await settled();
+    assert.strictEqual(heldSaid(page), word(page, 'journal.window.shared.write.unconfirmed'), lost);
+    // The next press is for the step, and says what became of that.
+    await press(page, '.held-work-row button');
+    assert.deepStrictEqual([page.count('/app/health/api/retry-work'), heldSaid(page)], [1, TOOK.retry.message], lost);
+  }
+
+  // A day that was saved is no word on a step nobody asked for.
+  const page = await openWell({ [STATE_READ]: listed() });
+  page.answers[reprocess] = TOOK.day;
+  await press(page, '.held-work-row button');
+  assert.notStrictEqual(heldSaid(page), '');
+  page.answers[STATE_READ] = listed(unitHold('u1', day));
+  await page.back();
+  assert.strictEqual(heldSaid(page), '');
+});
+
+test('a finding that is still listed keeps what a press on it left to say, whatever else a newer receipt brings', async () => {
+  const older = olderMissing('090000_60', '100000_60').older_missing_originals;
+  const another = missingFinding({ segment: '110000_60', path: 'chronicle/20261120/desktop/110000_60/audio.flac' });
+  const receipt = (at, findings, older_missing_originals = older) => integrityWith({ state: 'needs_attention', checked_at_ms: at, findings, older_missing_originals });
+  const kinds = {
+    'an empty original': [emptyOriginal(), 'trash-original', 'integrity/trash-original'],
+    'an unlisted facet': [oldFacet, 'facet-discard', 'integrity/facets/discard'],
+    'an older missing original': [null, 'record-older-missing-one', 'integrity/record-missing'],
+  };
+  for (const [name, [finding, action, route]] of Object.entries(kinds)) {
+    const found = finding ? [finding] : [];
+    const page = await openWell({ [STATE_READ]: receipt(1000, found) });
+    page.context.window.SolQuestion.ask = async () => true;
+    page.answers['/app/settings/api/facets'] = { facets: [] };
+    page.answers['/app/settings/api/trash'] = { items: [], stopped: [] };
+    page.answers[`/app/health/api/${route}`] = 500;
+    page.el('#integrityOlderMissing details').open = true;
+    await pressAction(action)(page);
+    const unconfirmed = word(page, 'journal.window.shared.write.unconfirmed');
+    // For each row that says something, whether it is the one pressed.
+    const said = () => page.doc.querySelectorAll('[data-integrity-host]').filter(row => row.querySelector('[data-integrity-result]')?.textContent)
+      .map(row => Boolean(row.querySelector(`[data-integrity-action="${action}"]`)));
+    assert.deepStrictEqual([said(), integritySaid(page)], [[true], unconfirmed], name);
+
+    // Nobody touches the page.
+    page.answers[STATE_READ] = receipt(2000, [...found, another]);
+    await page.stay(200000);
+    assert.ok(page.el('[data-integrity-action="record-missing"]'), name);
+    assert.deepStrictEqual([said(), integritySaid(page)], [[true], unconfirmed], name);
+    assert.ok(page.el('#integrityOlderMissing details').open, `${name}: the open list stays open`);
+
+    // Another row's action is done.
+    page.answers['/app/health/api/integrity/record-missing'] = { status: 'ok', integrity: receipt(3000, found).integrity };
+    page.answers[STATE_READ] = receipt(3000, found);
+    await pressAction('record-missing')(page);
+    assert.deepStrictEqual([said(), shownText(page, '[data-integrity-result]')], [[true], unconfirmed], name);
+
+    // Gone, and then found again, it is a new finding.
+    page.answers[STATE_READ] = receipt(4000, [], []);
+    await page.back();
+    page.answers[STATE_READ] = receipt(5000, found);
+    await page.back();
+    assert.ok(page.el(`[data-integrity-action="${action}"]`), name);
+    assert.strictEqual(shownText(page, '[data-integrity-result]'), '', name);
+  }
+});
+
 test('a request that ends while its row is on another page of the list is told when the row is back', async () => {
   const many = Array.from({ length: 31 }, (_, i) => unitHold(`u${i}`, String(20261101 + i)));
   const page = await openWell({ [STATE_READ]: heldWork(...many) });
