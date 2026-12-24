@@ -1250,6 +1250,70 @@ module.exports = async function entitiesWritesCases(manifestDir) {
     assert.strictEqual(q.byId('attach-description').value, 'half a reason');
   });
 
+  // Both pages of an entity, with something half written on each.
+  const HALF = {
+    'an entity\'s page': {
+      at: '/app/entities/#p1', url: `${ONE}/p1`, view: 'journal-entity-detail-view', name: 'journal-detail-name',
+      write(p) {
+        p.byId('journal-tab-manage').click();
+        p.byId('journal-detail-edit-name').value = 'Half a name';
+        p.byId('journal-add-note-btn').click();
+        p.byId('journal-notes-composer').querySelector('textarea').value = 'half a note';
+        noteDo(p, 'edit');
+        noteRow(p).querySelector('textarea').value = 'half an edit';
+      },
+      written: (p) => [p.byId('journal-detail-edit-name').value, p.byId('journal-notes-composer').querySelector('textarea')?.value, noteRow(p)?.querySelector('textarea')?.value],
+    },
+    'a facet\'s page of an entity': {
+      at: '/app/entities/?facet=work#p1', url: `${API}/work/entity/p1`, view: 'entity-detail-view', name: 'detail-name',
+      write(p) {
+        p.byId('detail-description-container').querySelector('.entity-desc-display').click();
+        p.byId('detail-description-container').querySelector('textarea').value = 'half a line';
+      },
+      written: (p) => [p.byId('detail-description-container').querySelector('textarea')?.value],
+    },
+  };
+  for (const [name, { at, url, view, name: heading, write, written }] of Object.entries(HALF)) {
+    for (const [how, reply] of Object.entries({
+      'a 500': refusal(500, 'entity_operation_failed'),
+      'the entity gone': refusal(404, 'entity_not_found'),
+    })) {
+      await test(`${name}, read on return with ${how}: the page and what is half written stay, also when it is tried again`, async () => {
+        const p = await open(at, withNote);
+        write(p);
+        const typed = written(p);
+        assert.ok(typed.every(Boolean), typed.join());
+        const retry = () => p.byId(view).querySelector('.surface-state-retry');
+        const stays = (when) => {
+          assert.deepStrictEqual(written(p), typed, when);
+          assert.deepStrictEqual([p.visible(heading), p.byId(heading).textContent], [true, 'Person p1'], when);
+        };
+        p.j.get[url] = reply;
+        await locked(p);
+        stays('after the return');
+        assert.ok(retry()?.checkVisibility(), 'it says so, and can be tried again');
+        retry().focus();
+        retry().click();
+        await settle();
+        stays('tried again, and no');
+        assert.ok(p.doc.activeElement === retry() && retry().checkVisibility(), 'it still says so');
+        p.j.get = {};
+        p.j.entities.get('p1').name = 'Person one';
+        retry().click();
+        await settle();
+        assert.deepStrictEqual(written(p), typed, 'tried again, and read');
+        assert.deepStrictEqual([retry(), p.byId(heading).textContent, p.doc.activeElement.id], [null, 'Person one', heading]);
+      });
+    }
+
+    await test(`${name}, access refused on return: the page goes at once`, async () => {
+      const p = await open(at, withNote);
+      p.j.get[url] = () => json(403, {});
+      await locked(p);
+      assert.ok(p.loads.length > 0 && p.loads.every((to) => to === `${ORIGIN}/`), p.loads.join());
+    });
+  }
+
   await test('a lock over an entity\'s page: the list behind it is current too, before the owner goes back to it', async () => {
     for (const [at, view, list] of [['/app/entities/#p1', 'journal-entity-detail-view', 'journal-entity-cards-content'], ['/app/entities/?facet=work#p1', 'entity-detail-view', 'all-entities-tbody']]) {
       const p = await open(at, withList);

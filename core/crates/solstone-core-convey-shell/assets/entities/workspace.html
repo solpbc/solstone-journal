@@ -3756,6 +3756,7 @@ body.presentation-mode .entity-desc { color: var(--ink-soft); }
         <a class="entity-detail-back" href="#" data-entities-action="list">{{journal.window.entities.link.label.back.to.entities}}</a>
         <a class="entity-detail-allfacets" href="#" data-entities-action="all-facets">{{journal.window.entities.link.label.edit}} <span id="detail-allfacets-name"></span> {{journal.window.entities.link.label.in.all.facets}}</a>
       </div>
+      <div id="detail-error-slot" hidden></div>
       <div class="entity-detail-title">
         <h2 class="entity-detail-name" id="detail-name"></h2>
         <span class="entity-detail-type" id="detail-type"></span>
@@ -5972,13 +5973,41 @@ function keepingField(draw) {
 
 let journalReload = 0;
 
+// Says over an entity's page that it couldn't be read again. The page stays
+// under it with what is typed there, also when the entity is gone, and so it
+// does when it is read once more.
+function sayDetailNotRead(slotId, error, again) {
+  console.error('Error reading entity details again:', error);
+  const slot = document.getElementById(slotId);
+  const focused = slot.contains(document.activeElement);
+  slot.hidden = false;
+  slot.innerHTML = window.SurfaceState.error({
+    heading: window.JournalI18n.render('journal.window.entities.heading.this.entity.couldn.t.be.loaded'),
+    desc: '',
+    serverMessage: entityErrorMessage(error),
+    detail: error,
+    retry: true,
+  });
+  const retry = slot.querySelector('.surface-state-retry');
+  retry.onclick = again;
+  if (focused) retry.focus({ preventScroll: true });
+}
+
+function clearDetailNotRead(slotId) {
+  const slot = document.getElementById(slotId);
+  if (slot.contains(document.activeElement)) placeEntityFocus(restoredFocusTarget());
+  slot.hidden = true;
+  slot.replaceChildren();
+}
+
 // After a change on the entity's page, or on a return. The page stays as it is
 // until its record has been read, and what is open, typed or playing on it
 // stays. A read that got no answer changes nothing: the next return asks again.
-async function reloadCurrentJournalEntity() {
+// `again` is the owner's own try after a return whose read failed.
+async function reloadCurrentJournalEntity({ again = false } = {}) {
   const id = currentDetailEntity?.id;
   if (!id || currentFacet || readDraws) return;
-  const returned = pageReadBegins();
+  const returned = pageReadBegins() || again;
   if (!returned) refreshEntitiesAfterMutation({ behind: true });
   journalReload += 1;
   const reload = journalReload;
@@ -5990,7 +6019,10 @@ async function reloadCurrentJournalEntity() {
   } catch (error) {
     if (!current()) return;
     if (error?.reasonCode === 'entity_not_found') entitiesShowed(journalEntityUrl(id), null);
-    if (window.readOutcome(error) !== 'transient' && location.hash.slice(1) === id) renderJournalDetailFailed(id, error);
+    const outcome = window.readOutcome(error);
+    if (outcome === 'transient' || location.hash.slice(1) !== id) return;
+    if (outcome === 'denied') renderJournalDetailFailed(id, error);
+    else sayDetailNotRead('journal-detail-error-slot', error, () => reloadCurrentJournalEntity({ again: returned }));
     return;
   }
   if (!current()) return;
@@ -5999,6 +6031,7 @@ async function reloadCurrentJournalEntity() {
   adoptJournalDetail(data);
   // What it showed can have taken the owner on, as hiding does.
   if (location.hash.slice(1) !== id) return;
+  clearDetailNotRead('journal-detail-error-slot');
   // On a return the open tab is read again too, and each other when it opens.
   if (returned) journalDetailTabState.loaded = {};
   const drawn = holdFocus(false, keepingField(() => renderJournalDetailView(currentDetailEntity, {
@@ -6024,10 +6057,14 @@ async function reloadFacetEntity() {
   try {
     data = await apiJson(facetEntityUrl(facet, id));
   } catch (error) {
-    if (detailObservationTokenCurrent(token) && window.readOutcome(error) !== 'transient') renderFacetDetailFailed(id, error);
+    const outcome = window.readOutcome(error);
+    if (!detailObservationTokenCurrent(token) || outcome === 'transient' || currentFacet !== facet || location.hash.slice(1) !== id) return;
+    if (outcome === 'denied') renderFacetDetailFailed(id, error);
+    else sayDetailNotRead('detail-error-slot', error, () => reloadFacetEntity());
     return;
   }
   if (!detailObservationTokenCurrent(token) || currentFacet !== facet || location.hash.slice(1) !== id) return;
+  clearDetailNotRead('detail-error-slot');
   currentDetailEntity = data.entity;
   const drawn = holdFocus(false, keepingField(() => renderDetailView(data.entity, data.observations, data, { again: true })), () => document.getElementById('detail-name'));
   scopeMetadataDirty = true;
@@ -7631,6 +7668,7 @@ function showFacetDetailView(entityId) {
   const openToken = beginDetailObservationOpen();
   // Show loading state
   currentDetailEntity = null;
+  clearDetailNotRead('detail-error-slot');
   loadLinkedinConnection(null, 'detail-linkedin');
   document.getElementById('detail-name').textContent = window.JournalI18n.render('journal.window.entities.visible.text.loading');
   document.getElementById('detail-allfacets-name').textContent = window.JournalI18n.render('journal.window.entities.visible.text.loading');
