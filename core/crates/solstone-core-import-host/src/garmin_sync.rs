@@ -430,7 +430,9 @@ fn run_locked(
     )?;
 
     let mut collected: Vec<ReadRow> = Vec::new();
-    let progress_backfill;
+    // What stopped a walk back through history partway: what it had read by
+    // then is saved, and the next run goes on from there.
+    let mut stopped: Option<Error> = None;
 
     if let Some((from, to)) = request.range {
         if from > to || to > today {
@@ -449,8 +451,6 @@ fn run_locked(
             )?;
             collected.extend(chunk_rows);
         }
-        coverage.save(journal)?;
-        progress_backfill = coverage.backfill_state();
     } else {
         // Phase 1: trailing 7-day convergence (always runs first so today's sleep,
         // workouts, naps, and daily totals stay current).
@@ -470,7 +470,6 @@ fn run_locked(
         if coverage.backfill_reached.is_none() {
             coverage.backfill_reached = Some(iso_date(trailing_from));
         }
-        coverage.save(journal)?;
 
         // Phase 2: progressive newest-first 31-day backfill down to HISTORY_FLOOR.
         let floor = history_floor();
@@ -487,7 +486,7 @@ fn run_locked(
                     break;
                 }
                 let chunk_start = clamp_floor(sub_days(cursor_end, CHUNK_DAYS - 1));
-                let chunk_rows = fetch_chunk(
+                let chunk_rows = match fetch_chunk(
                     &mut session,
                     chunk_start,
                     cursor_end,
@@ -496,7 +495,14 @@ fn run_locked(
                     &fetched,
                     false,
                     false,
-                )?;
+                ) {
+                    Ok(rows) => rows,
+                    Err(Error::Stopped) => return Err(Error::Stopped),
+                    Err(error) => {
+                        stopped = Some(error);
+                        break;
+                    }
+                };
                 if chunk_rows.is_empty() {
                     coverage.consecutive_empty_chunks =
                         coverage.consecutive_empty_chunks.saturating_add(1);
@@ -508,7 +514,6 @@ fn run_locked(
                 if chunk_start <= floor || coverage.consecutive_empty_chunks >= EMPTY_CHUNKS_STOP {
                     coverage.backfill_complete = true;
                 }
-                coverage.save(journal)?;
                 update_backfill_progress_only(journal, coverage.backfill_state());
                 if coverage.backfill_complete {
                     break;
@@ -516,10 +521,9 @@ fn run_locked(
                 cursor_end = sub_days(chunk_start, 1);
             }
         }
-        progress_backfill = coverage.backfill_state();
     }
 
-    persist_run(
+    let outcome = persist_run(
         journal,
         zone,
         now,
@@ -529,8 +533,12 @@ fn run_locked(
         comes_back,
         &collected,
         &mut fetched,
-        progress_backfill,
-    )
+        coverage.backfill_state(),
+    )?;
+    // Only once the rows are in the journal: a day marked as read is not asked
+    // for again.
+    coverage.save(journal)?;
+    stopped.map_or(Ok(outcome), Err)
 }
 
 #[expect(
@@ -2001,6 +2009,75 @@ mod tests {
         let paused = sync_garmin(root, req_paused).unwrap();
         assert!(paused.paused_for_key);
         assert_eq!(paused.import_id, None);
+    }
+
+    #[test]
+    fn history_read_before_a_failure_is_kept_and_the_next_run_goes_on_from_there() {
+        let dir = tempfile::tempdir().unwrap();
+        let root = dir.path();
+        seed_journal(root, "GCDC_history");
+        let fixed_now = Timestamp::from_second(1_795_540_800).unwrap(); // 2026-11-24T17:20:00Z
+        let clock = || fixed_now;
+        let sleep_fn = |_: Duration| {};
+        let failing = std::rc::Rc::new(std::cell::Cell::new(true));
+        let fails = failing.clone();
+        let first_reads = std::rc::Rc::new(std::cell::Cell::new(0));
+        let reads = first_reads.clone();
+        let mut http = MockHttp {
+            token_responses: VecDeque::new(),
+            token_calls: 0,
+            get_calls: Vec::new(),
+            // One weight in each 31 days: 2026-10-18 to 11-17, then the 31
+            // before, whose first read fails.
+            responder: Box::new(move |path, _query| {
+                let weighed = |day: &str, key: i64, at: i64| {
+                    ok_json(json!({"dailyWeightSummaries": [{
+                        "summaryDate": day,
+                        "allWeightMetrics": [{
+                            "samplePk": key, "timestampGMT": at, "weight": 74276.7
+                        }]
+                    }]}))
+                };
+                match path {
+                    "/weight-service/weight/range/2026-10-18/2026-11-17" => {
+                        reads.set(reads.get() + 1);
+                        weighed("2026-11-10", 1, 1_794_333_600_000)
+                    }
+                    "/weight-service/weight/range/2026-09-17/2026-10-17" => {
+                        if fails.get() {
+                            return status_resp(503);
+                        }
+                        weighed("2026-10-10", 2, 1_791_655_200_000)
+                    }
+                    _ => status_resp(204),
+                }
+            }),
+        };
+        let mut run = |timestamp: &str| {
+            let mut request = GarminSyncRequest::new(timestamp, None, &mut http);
+            request.clock = Some(&clock);
+            request.sleep_fn = Some(&sleep_fn);
+            sync_garmin(root, request)
+        };
+        let weights = || {
+            ["20261110", "20261010"].map(|day| {
+                stored_windows_of_day(root, &GARMIN, day)
+                    .unwrap()
+                    .iter()
+                    .filter_map(|window| stored_rows(root, &GARMIN, window).ok().flatten())
+                    .map(|(_, rows)| rows.len())
+                    .sum::<usize>()
+            })
+        };
+
+        assert_eq!(run("20261124_102000"), Err(Error::Unavailable));
+        assert_eq!(weights(), [1, 0]);
+        assert_eq!(garmin::read_state(root).unwrap().consecutive_failures, 1);
+
+        failing.set(false);
+        assert!(run("20261124_112000").unwrap().backfill.complete);
+        assert_eq!(weights(), [1, 1]);
+        assert_eq!(first_reads.get(), 1);
     }
 
     #[test]
