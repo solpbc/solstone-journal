@@ -2222,6 +2222,93 @@ module.exports = async function speakersWritesCases(manifestDir) {
     says(p, second, 'Near c1');
   });
 
+  // A step to another day, whose sheet is its own, with the same voice open there.
+  const openNextDay = async (p) => {
+    p.window.solRouter.navigate(`/app/speakers/${TODAY}`);
+    await settle();
+    for (let i = 0; i < 4; i += 1) await pass(p, 100);
+    assert.strictEqual(p.location.pathname, `/app/speakers/${TODAY}`);
+    p.q('.spk-who-trigger').click();
+    await settle();
+  };
+  const usable = (p) => !sheet(p).querySelectorAll('button').some((button) => button.disabled);
+  for (const [what, ready, press, done] of [
+    ['a name', pickPerson, '.spk-who-confirm', (p) => p.q('.spk-who-undo') && sheet(p).textContent.includes('Near c1')],
+    ['"not a person"', () => {}, '.spk-who-exit-not-person', (p) => p.q('.spk-who-dismissed')],
+  ]) {
+    await test(`${what} that is out over a step to another day: the sheet opened there says how it ended, and its buttons work`, async () => {
+      for (const saved of [true, false]) {
+        const p = await open(`/app/speakers/${DAY}`);
+        p.q('.spk-who-trigger').click();
+        await settle();
+        await ready(p);
+        p.holds.push((call) => call.method === 'POST');
+        p.q(press).click();
+        await settle();
+        await openNextDay(p);
+        assert.ok(p.q(press).disabled, 'it is still out');
+        p.holds.length = 0;
+        const call = p.writes()[0];
+        if (saved) await answer(p, call);
+        else {
+          call.answer({ error: 'x' }, 500);
+          await settle();
+        }
+        assert.ok(usable(p), sheet(p).innerHTML);
+        assert.strictEqual(p.notices.length, 0);
+        const cards = p.byId('spkDiscoveryBanner').querySelectorAll('.spk-discovery-cluster').map((one) => one.dataset.clusterId);
+        assert.deepStrictEqual(cards, saved ? ['c2'] : ['c1', 'c2']);
+        if (!saved) {
+          assert.ok(sheet(p).textContent.includes(unconfirmed(p)), sheet(p).textContent);
+          p.q(press).click();
+          await settle();
+          assert.strictEqual(JSON.stringify(p.writes()[1].body), JSON.stringify(call.body), 'the same press is the same request');
+        }
+        assert.ok(done(p), sheet(p).textContent);
+        assert.strictEqual(p.j.commits.length, 1);
+      }
+    });
+  }
+
+  await test('a name that is out over a step to another day, with no sheet or another voice\'s open there: only a notice, once, and that sheet stays', async () => {
+    for (const other of [false, true]) {
+      const p = await open(`/app/speakers/${DAY}`);
+      p.q('.spk-who-trigger').click();
+      await settle();
+      await pickPerson(p);
+      const title = p.q('.spk-who-title').textContent;
+      p.holds.push((call) => call.method === 'POST');
+      p.q('.spk-who-confirm').click();
+      await settle();
+      await openNextDay(p);
+      await closeSheet(p);
+      if (other) {
+        p.doc.querySelectorAll('.spk-who-trigger')[1].click();
+        await settle();
+      }
+      const drawn = sheet(p).innerHTML;
+      p.writes()[0].answer({ error: 'x' }, 500);
+      await settle();
+      assert.ok(sheet(p).innerHTML === drawn);
+      assert.deepStrictEqual(p.notices.map((notice) => [notice.title, notice.message, notice.action]), [[unconfirmed(p), title, `/app/speakers/${DAY}`]]);
+    }
+  });
+
+  await test('"not a person", made with its reply lost, and pressed again: it doesn\'t send the owner to a list the voice has left', async () => {
+    const p = await open('/app/speakers/');
+    await openVoice(p, 'c1');
+    p.j.next = { reply: refusal(500, 'speaker_command_failed') };
+    p.q('.spk-who-exit-not-person').click();
+    await settle();
+    assert.ok(sheet(p).textContent.includes(unconfirmed(p)));
+    p.j.next = null;
+    p.q('.spk-who-exit-not-person').click();
+    await settle();
+    assert.ok(sheet(p).textContent.includes(say(p, 'journal.window.speakers.discovery.voice.not.found')), sheet(p).textContent);
+    assert.ok(!sheet(p).textContent.includes(changed(p)) && usable(p));
+    assert.strictEqual(p.j.sent.length, 1);
+  });
+
   await test('a lock over the overview: an open question about a sample or the voice stays, with the sound and the focus', async () => {
     const p = await openSamples();
     p.q('[data-spk-play]').click();
