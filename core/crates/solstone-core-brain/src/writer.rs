@@ -6663,7 +6663,7 @@ mod tests {
         );
 
         // Closed HTTP categories survive the real writer and record reader,
-        // while the owner-facing reason and register behavior stay unchanged.
+        // while the recorded reason and register behavior stay unchanged.
         for raw in [
             "proof_http_failed",
             "proof_http_timeout",
@@ -6680,7 +6680,14 @@ mod tests {
                 record["evidence"]["lane_prerequisites"]["diagnostic"],
                 json!({"verification_reason": raw})
             );
-            assert_eq!(text, unnamed);
+            // A proof that never arrived in time is worded as a service the
+            // journal couldn't reach. The recorded reason doesn't change.
+            let expected = if raw == "proof_http_timeout" {
+                crate::brain_reason_text(Some("attestation_not_verified"))
+            } else {
+                unnamed.clone()
+            };
+            assert_eq!(text, expected, "{raw}");
             let mut unknown = record.clone();
             unknown["evidence"]["lane_prerequisites"]["diagnostic"]["verification_reason"] =
                 json!("proof_http_unknown");

@@ -119,6 +119,7 @@ Format adapted from [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 - in the terminal, bringing in a folder of recordings now says in words why any were left out, and says nothing when none were.
 - during setup, if you were restoring from encrypted backup, operated by sol pbc, and chose "start a new journal instead" right after you approved the restore, your newest backup could be restored anyway. now nothing is restored unless you choose a backup.
 - with confidential processing, a connection that kept stalling could hold up your journal's thinking and speech transcription for a long time. now your journal stops waiting for it after about two minutes and goes on with other work. speech it couldn't transcribe is tried again later.
+- with confidential processing, if the service took too long to answer your journal's check, your journal said the service didn't pass verification. now it says it couldn't reach the service to verify it. either way, nothing is sent.
 - on some linux computers, Fedora included, installing or updating your journal could stop with "journal version mismatch" if `LC_ALL` in your terminal named a language the computer doesn't have installed. now it finishes.
 
 ## [2.0.119] - 2026-12-23
