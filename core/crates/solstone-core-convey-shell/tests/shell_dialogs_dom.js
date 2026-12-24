@@ -556,6 +556,7 @@ function liveStream(p) {
     error(closed) { this.readyState = closed ? 2 : 0; this.onerror?.({ type: 'error' }); }
   }
   const baseFetch = p.win.fetch;
+  p.win.isGatewayFailure = (response) => [502, 503, 504].includes(response?.status);
   p.win.fetch = (url, opts) => {
     if (String(url) === '/api/system/about') {
       return new Promise((resolve, reject) => {

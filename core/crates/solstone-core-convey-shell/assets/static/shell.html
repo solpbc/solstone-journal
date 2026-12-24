@@ -68,31 +68,45 @@
           return response.status > 0 && response.status < 500 && !response.headers.has('X-SPL-Loopback-Refused');
         });
       };
-      window.solLoadPageAgain = function (event) {
-        var button = event.currentTarget;
+      // The code can still come while the journal is asked, and the page be in
+      // use by the time it answers. `came` says so. A button that is gone by then
+      // has nothing left to load.
+      function loadAgain(button, came) {
+        if (leaving || came()) return;
         button.disabled = true;
         window.solPageAnswers().then(function (answers) {
+          button.disabled = false;
+          if (leaving || came() || !button.isConnected) return;
           if (answers) {
+            leaving = true;
+            button.disabled = true;
             window.location.reload();
             return;
           }
-          button.disabled = false;
-          button.addEventListener('click', window.solLoadPageAgain, { once: true });
+          onPress(button, came);
           button.focus();
         });
+      }
+      function onPress(button, came) {
+        button.addEventListener('click', function () { loadAgain(button, came); }, { once: true });
+      }
+      window.solLoadPageAgain = function (event) {
+        loadAgain(event.currentTarget, function () { return false; });
       };
+      function started() { return !!window.solDashboardLock; }
       function framed(button) {
         var frame = document.createElement('div');
         frame.className = 'surface-state-action';
         frame.appendChild(button);
         return frame;
       }
-      function offer(stalled) {
+      function offer(came, stalled) {
         var button;
-        if (!window.solDashboardLock && document.documentElement.hasAttribute('data-dashboard-covered')) {
+        if (leaving || came()) return;
+        if (!started() && document.documentElement.hasAttribute('data-dashboard-covered')) {
           document.getElementById('dashboard-lock-offline').hidden = false;
           button = document.getElementById('dashboard-lock-retry');
-        } else if (stalled === true) {
+        } else if (stalled) {
           button = document.createElement('button');
           button.className = 'surface-state-retry';
           button.textContent = document.getElementById('main-content').getAttribute('data-boot-error-retry');
@@ -122,7 +136,7 @@
           // The rest of the page needs the missing code, and maybe the styles.
           document.body.replaceChildren(main);
         }
-        button.addEventListener('click', window.solLoadPageAgain, { once: true });
+        onPress(button, came);
       }
       window.addEventListener('error', function (event) {
         var file = event.target;
@@ -131,10 +145,11 @@
         if (!code && !style) return;
         answer(file.src || file.href, 3000).then(function (response) {
           var there = response.status === 404 || response.status === 200;
-          if (leaving || (there && (code || untouched()) && reloadOnce()) || !code) return;
+          if (leaving || (code && started()) || (there && (code || untouched()) && reloadOnce()) || !code) return;
+          function offerNow() { offer(started); }
           // Not DOMContentLoaded: that waits for the other files too.
-          if (document.readyState === 'loading') document.addEventListener('readystatechange', offer, { once: true });
-          else offer();
+          if (document.readyState === 'loading') document.addEventListener('readystatechange', offerNow, { once: true });
+          else offerNow();
         });
       }, true);
       // After a PIN the lock asks this for the files it loads itself.
@@ -150,18 +165,18 @@
           // be parsed further. There is nothing to press, so it loads again by itself.
           var style = document.querySelector('link[rel=stylesheet]');
           if (shown() && (!style || style.sheet)) {
-            offer(true);
+            offer(came, true);
             return;
           }
           window.solPageAnswers().then(function (answers) {
             if (leaving || came() || (answers && !document.hidden && reloadOnce())) return;
-            if (shown()) offer(true);
+            if (shown()) offer(came, true);
           });
         }
         function wait() { setTimeout(look, 10000); }
         wait();
       };
-      window.solWatchCode(function () { return !!window.solDashboardLock; });
+      window.solWatchCode(started);
     })();
   </script>
   <script>
