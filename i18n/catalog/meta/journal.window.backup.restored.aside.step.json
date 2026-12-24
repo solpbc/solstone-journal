@@ -1,0 +1,26 @@
+{
+  "description": "What to do about files a restore kept apart.",
+  "context": "Journal window, backup view, and the journal command line. After a whole journal was restored from a backup, for as long as it is true. Last sentence after journal.window.backup.restored.aside.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [
+    {
+      "name": "files_quantity",
+      "type": "cardinal",
+      "numeric_style": "ungrouped"
+    }
+  ],
+  "format_intent": "cardinal",
+  "source_revision": "248ae21d75fe7a0ca03e7ae00580dc8dd5b890e4c36c102a032e6768d3fd8c7d",
+  "max_length": 217,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ],
+  "selector": {
+    "name": "files_quantity",
+    "type": "cardinal"
+  }
+}

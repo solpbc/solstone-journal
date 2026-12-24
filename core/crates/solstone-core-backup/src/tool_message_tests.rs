@@ -274,3 +274,20 @@ fn where_the_tool_was_in_its_own_code_is_left_out() {
         )
     );
 }
+
+#[test]
+fn an_error_that_could_name_a_file_is_not_shown() {
+    let kept = "another job holds the lock";
+    assert_eq!(without_a_path(kept).as_deref(), Some(kept));
+    let failing = std::io::Error::from_raw_os_error(5).to_string();
+    assert_eq!(without_a_path(&failing).as_ref(), Some(&failing));
+    let named = format!("health/offload/a.flac: {failing}");
+    assert_eq!(without_a_path(named), Some(failing));
+    for named in [
+        "/home/someone/journal: denied",
+        r"C:\journal: denied",
+        "chronicle/20260101",
+    ] {
+        assert_eq!(without_a_path(named), None, "{named}");
+    }
+}

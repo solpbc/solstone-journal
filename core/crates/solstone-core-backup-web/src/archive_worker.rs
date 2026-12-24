@@ -24,7 +24,7 @@ use solstone_core_backup::archive_activity::{
 use solstone_core_backup::archive_admission::{ArchiveBudget, ArchiveCancellation, Clock};
 use solstone_core_backup::archive_readback::{OwnedDirectReadHold, OwnedReadOperation};
 use solstone_core_backup_runtime::{
-    DirectReadFinishOwner, DirectReadFinishState, OwnedArchiveAdmissionFailure,
+    ArchiveError, DirectReadFinishOwner, DirectReadFinishState, OwnedArchiveAdmissionFailure,
     OwnedDirectReadFinish, UreqHttpTransport, admit_prepared_archive_owned_current_read_installed,
     admit_prepared_archive_owned_read_installed,
 };
@@ -841,7 +841,6 @@ pub struct PreparedArchiveWorker {
     outside: DirectReadFinishOwner,
 }
 
-/// Consume one original admission; every refusal is parked before returning.
 pub(super) fn preparation_refused_report(
     failure: &solstone_core_backup::archive_activity::OwnedArchivePreparationFailure,
 ) -> serde_json::Value {
@@ -856,22 +855,38 @@ pub(super) fn preparation_refused_report(
     json!({"preparation": preparation})
 }
 
+fn preparation_refused(
+    terminal: &mut Terminal,
+    failure: &solstone_core_backup::archive_activity::OwnedArchivePreparationFailure,
+    unopened: fn(&ArchiveError) -> &'static str,
+) {
+    // It never got to the backup. Another job here has the journal, and that
+    // passes by itself.
+    if failure.reason() == solstone_core_backup::archive_admission::AdmissionError::ActivityBusy {
+        terminal.reason_code = Some(unopened(&ArchiveError::ActivityBusy).into());
+    }
+    terminal.error_text = Some(failure.words());
+    terminal.report = Some(preparation_refused_report(failure));
+}
+
+/// Consume one original admission; every refusal is parked before returning.
 pub fn prepare_read<'a>(
     slot: &SharedOperationSlot,
     begin: OwnedArchiveBegin,
     repository_id: String,
     restic: impl Into<solstone_core_backup_runtime::ResticInvocation<'a>>,
 ) -> Option<PreparedArchiveWorker> {
-    prepare_read_in(slot, begin, Some(repository_id), restic)
+    prepare_read_in(slot, begin, Some(repository_id), restic, |_| "failed")
 }
 
 /// Without an expected identity, the read binds to the configured repository
-/// as observed at admission.
+/// as observed at admission. `unopened` names why the backup couldn't be opened.
 pub(crate) fn prepare_read_in<'a>(
     slot: &SharedOperationSlot,
     begin: OwnedArchiveBegin,
     repository_id: Option<String>,
     restic: impl Into<solstone_core_backup_runtime::ResticInvocation<'a>>,
+    unopened: fn(&ArchiveError) -> &'static str,
 ) -> Option<PreparedArchiveWorker> {
     let restic = restic.into();
     if !start_owned_worker(slot, &begin.ticket) {
@@ -889,12 +904,14 @@ pub(crate) fn prepare_read_in<'a>(
     // A removal or restore interrupted by a crash would refuse this admission.
     // An unqualified phone container refuses before any archive work.
     if let Ok(activity) = ActivityLease::try_acquire(Arc::clone(&begin.ticket.0.root))
-        && let Err(_error) = recover_interrupted_removals(&activity)
+        && let Err(error) = recover_interrupted_removals(&activity)
             .and_then(|_| recover_abandoned_restores(&activity).map(|_| ()))
     {
         let mut terminal = Terminal::error("failed");
+        terminal.error_text = solstone_core_backup::without_a_path(&error);
         terminal.report = Some(json!({
-            "preparation": {"state": "refused", "reason": "recovery_unavailable"}
+            "preparation": {"state": "refused", "reason": "recovery_unavailable",
+                "detail": error.to_string()}
         }));
         let ticket = ArchiveTicket(Arc::clone(&begin.ticket.0));
         return_owned(
@@ -911,7 +928,7 @@ pub(crate) fn prepare_read_in<'a>(
         Ok(pair) => pair,
         Err(failure) => {
             let mut terminal = Terminal::error("failed");
-            terminal.report = Some(preparation_refused_report(&failure));
+            preparation_refused(&mut terminal, &failure, unopened);
             return_owned(
                 slot,
                 ticket,
@@ -926,7 +943,7 @@ pub(crate) fn prepare_read_in<'a>(
     let mut phase = "preparation";
     let admitted = catch_unwind(AssertUnwindSafe(|| {
         let prepared = input.prepare().map_err(|failure| {
-            terminal.report = Some(preparation_refused_report(&failure));
+            preparation_refused(&mut terminal, &failure, unopened);
             ArchivePayload::PreparationFailure(Box::new(failure))
         })?;
         phase = "admission";
@@ -946,6 +963,10 @@ pub(crate) fn prepare_read_in<'a>(
             ),
         }
         .map_err(|failure| {
+            let error = failure.error();
+            terminal.reason_code = Some(unopened(&error).into());
+            let said = failure.last_words().map(str::to_owned);
+            terminal.error_text = said.or_else(|| Some(error.to_string()));
             terminal.report = Some(
                 json!({"admission":{"state":"refused","reason":failure.error().to_string(),
                     "broker_requested":failure.effects().broker_requested,

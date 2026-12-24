@@ -17,7 +17,6 @@ use solstone_core_backup::archive_activity::{
 use solstone_core_backup::archive_admission::{
     AdmissionError, ArchiveBudget, ArchiveCancellation, Clock,
 };
-use solstone_core_backup::archive_readback::ReadbackError;
 use solstone_core_backup_runtime::{
     ArchiveError, ClosedToolError, DirectReadFinishOwner, DirectReadFinishState,
     OwnedArchiveAdmissionFailure, OwnedDirectReadFinish, UreqHttpTransport,
@@ -25,7 +24,7 @@ use solstone_core_backup_runtime::{
     admit_prepared_archive_owned_read_installed, resolve_restic_member,
 };
 use solstone_core_journal_io::JournalRoot;
-use solstone_core_journal_io::activity::ActivityLease;
+use solstone_core_journal_io::activity::{ActivityAdmissionError, ActivityLease};
 use solstone_core_journal_io::activity_obligations::{
     IntentRead, NativeObligation, observe_obligations,
 };
@@ -45,7 +44,7 @@ use crate::restore::owned::{
     OwnedRestoreFinishHold, RestoreFinishRefusal, SettledRestoreReport, restore_owned_all,
     restore_owned_day,
 };
-use crate::restore::{OFFLOAD_RESTORE_REASONS, RestoreResult, selected_repository};
+use crate::restore::{OFFLOAD_RESTORE_REASONS, RestoreResult, selected_repository, why_unopened};
 
 /// How far the owning restore got, independent of the restore's own status.
 #[derive(Clone, Copy, Debug, Eq, PartialEq)]
@@ -198,19 +197,6 @@ fn with_settlement_detail(
 
 fn admission_code(error: AdmissionError) -> &'static str {
     error.code()
-}
-
-fn archive_reason(error: &ArchiveError) -> &'static str {
-    match error {
-        ArchiveError::NotConfigured => "backup_not_ready",
-        ArchiveError::ToolUnavailable => "restic_unavailable",
-        ArchiveError::ToolFailed { reason }
-        | ArchiveError::Readback(ReadbackError::ToolRefused { reason }) => OFFLOAD_RESTORE_REASONS
-            .into_iter()
-            .find(|known| known == reason)
-            .unwrap_or("destination_admission_failed"),
-        _ => "destination_admission_failed",
-    }
 }
 
 fn tool_reason(error: &ClosedToolError) -> &'static str {
@@ -406,10 +392,12 @@ fn run_captured_root(
         let activity = match ActivityLease::try_acquire(Arc::clone(&root)) {
             Ok(activity) => activity,
             Err(error) => {
-                return not_started(with_detail(
-                    base("refused", "restore_held", day),
-                    error.to_string(),
-                ));
+                // Another job here has the journal, and that passes by itself.
+                let reason = match error {
+                    ActivityAdmissionError::Busy => why_unopened(&ArchiveError::ActivityBusy),
+                    ActivityAdmissionError::Unavailable(_) => "restore_held",
+                };
+                return not_started(with_detail(base("refused", reason, day), error.to_string()));
             }
         };
         let cleared = catch_unwind(AssertUnwindSafe(|| clear_leftovers(activity, &checkpoint)));
@@ -483,7 +471,11 @@ fn run_read(
                 }
                 None => admission_code(failure.reason()).into(),
             };
-            let result = with_detail(base("refused", "restore_held", day), detail);
+            let reason = match failure.reason() {
+                AdmissionError::ActivityBusy => why_unopened(&ArchiveError::ActivityBusy),
+                _ => "restore_held",
+            };
+            let result = with_detail(base("refused", reason, day), detail);
             OwnedRestoreCliRun::new(
                 Custody::PreparationFailure {
                     _failure: Box::new(failure),
@@ -558,10 +550,11 @@ fn run_read(
     let installed = match admitted {
         Ok(Ok(installed)) => installed,
         Ok(Err(failure)) => {
-            let result = with_detail(
-                base("refused", archive_reason(&failure.error()), day),
-                failure.error().to_string(),
-            );
+            let detail = failure.error().to_string();
+            let mut result = base("refused", why_unopened(&failure.error()), day);
+            result.error_text = failure.last_words().map(str::to_owned);
+            result.error_text.get_or_insert_with(|| detail.clone());
+            let result = with_detail(result, detail);
             return OwnedRestoreCliRun::new(
                 Custody::AdmissionFailure {
                     _failure: Box::new(failure),

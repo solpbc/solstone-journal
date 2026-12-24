@@ -39,6 +39,8 @@ use crate::restore_intent::{
 const RECORD: &str = "health/offload";
 /// The ZIP a journal was merged from. Recordings from it stay without it.
 const MERGED_ZIP: &str = "journal_archive_zip";
+/// It may have been removed before it came back, or since.
+const UNDATED: &str = "nothing says when it was removed";
 
 /// What a restore knows of the backup it copied from.
 pub struct CopiedBackup {
@@ -48,22 +50,60 @@ pub struct CopiedBackup {
     pub listed: BTreeSet<String>,
 }
 
-/// Whether [`list_again`] would have anything to look into. Reads only.
+/// What [`list_again`] found.
+#[derive(Clone, Debug, Default, Eq, PartialEq)]
+pub struct ListedAgain {
+    /// Copies the record lists again.
+    pub listed: usize,
+    /// Files that may be missing, for their owner to be told of.
+    pub untold: Vec<Untold>,
+}
+
+/// Files of one day that aren't here, where nothing says whether their owner let
+/// go of them. Their names stay out: what is said of them outlives an erase.
+#[derive(Clone, Debug, Eq, PartialEq)]
+pub struct Untold {
+    pub day: String,
+    /// `None` when its record can't be read whole, so there may be any number.
+    pub files: Option<usize>,
+    pub why: &'static str,
+}
+
+/// Why a copy isn't offered again.
+#[derive(Clone, Copy)]
+enum LeftOut {
+    /// Its owner let go of it, or it is no copy to miss.
+    Known(&'static str),
+    /// Something that would have told can't be read, or doesn't say.
+    Untold(&'static str),
+}
+
+impl LeftOut {
+    fn why(self) -> &'static str {
+        match self {
+            Self::Known(why) | Self::Untold(why) => why,
+        }
+    }
+}
+
+/// Whether [`list_again`] would have anything to look into, or to say. Reads only.
 pub fn some_may_be_missing(root: &Arc<JournalRoot>) -> bool {
-    whole_days(root.canonical_path()).is_ok_and(|record| !here(root, &record).missing().is_empty())
+    whole_days(root.canonical_path()).map_or(true, |(record, unread)| {
+        !unread.is_empty() || !here(root, &record).missing().is_empty()
+    })
 }
 
 /// List each copy that was brought back while the backup ran, and is nowhere
-/// now, as in the backup again, and say how many. Call with a freshly acquired
-/// lease, once the journal's recordings are in place.
-pub fn list_again(activity: &Arc<ActivityLease>, backup: &CopiedBackup) -> io::Result<usize> {
+/// now, as in the backup again. Say how many, and which can't be told. Call with
+/// a freshly acquired lease, once the journal's recordings are in place.
+pub fn list_again(activity: &Arc<ActivityLease>, backup: &CopiedBackup) -> io::Result<ListedAgain> {
     let root = activity.journal_root();
     if !exclusive_local_activity(activity)? {
         return Err(io::Error::other(
             "this storage can be written from elsewhere",
         ));
     }
-    let record = whole_days(root.canonical_path())?;
+    let (record, unread) = whole_days(root.canonical_path())?;
     let files = here(root, &record);
     let look = Look {
         journal: root.canonical_path(),
@@ -74,16 +114,27 @@ pub fn list_again(activity: &Arc<ActivityLease>, backup: &CopiedBackup) -> io::R
         removals: OnceCell::new(),
     };
     let mut again = BTreeMap::<_, BTreeMap<_, Vec<_>>>::new();
+    // Two versions of a file are one file to miss.
+    let mut untold = BTreeMap::<_, BTreeSet<_>>::new();
     for copy in files.missing() {
         let (day, stream, segment, name, ..) = copy.content();
         let Some(former) = former(&copy) else {
             continue;
         };
         match look.left_out(&copy, former) {
-            Some(why) => log::info!(
-                "restore: {day}/{stream}/{segment}/{name} was brought back and isn't here, \
-                 and isn't offered again: {why}"
-            ),
+            Some(left_out) => {
+                log::info!(
+                    "restore: {day}/{stream}/{segment}/{name} was brought back and isn't here, \
+                     and isn't offered again: {}",
+                    left_out.why()
+                );
+                if let LeftOut::Untold(why) = left_out {
+                    untold
+                        .entry((day, why))
+                        .or_default()
+                        .insert((stream, segment, name));
+                }
+            }
             None => again
                 .entry(day)
                 .or_default()
@@ -93,7 +144,22 @@ pub fn list_again(activity: &Arc<ActivityLease>, backup: &CopiedBackup) -> io::R
         }
     }
     activity.revalidate().map_err(io::Error::other)?;
-    let mut listed = 0_usize;
+    let mut found = ListedAgain {
+        listed: 0,
+        untold: untold
+            .into_iter()
+            .map(|((day, why), files)| Untold {
+                day: day.to_owned(),
+                files: Some(files.len()),
+                why,
+            })
+            .chain(unread.into_iter().map(|day| Untold {
+                day,
+                files: None,
+                why: "the offload record of its day can't be read whole",
+            }))
+            .collect(),
+    };
     for (day, uploads) in &again {
         let copies = uploads.values().map(Vec::len).sum::<usize>();
         let added = withdraw_offers(root, uploads.values().flatten())
@@ -103,20 +169,28 @@ pub fn list_again(activity: &Arc<ActivityLease>, backup: &CopiedBackup) -> io::R
                 log::info!(
                     "restore: {day}: {copies} brought back while the backup ran, in the backup only"
                 );
-                listed = listed.saturating_add(copies);
+                found.listed = found.listed.saturating_add(copies);
             }
-            Err(error) => log::warn!("restore: {day}'s offload record wasn't changed: {error}"),
+            Err(error) => {
+                log::warn!("restore: {day}'s offload record wasn't changed: {error}");
+                found.untold.push(Untold {
+                    day: (*day).to_owned(),
+                    files: Some(copies),
+                    why: "the offload record of its day couldn't be changed",
+                });
+            }
         }
     }
-    Ok(listed)
+    Ok(found)
 }
 
-/// The days whose record can be read whole. Each has its own file, so one that
-/// can't be read stops only itself.
-fn whole_days(journal: &Path) -> io::Result<JournalCatalog> {
+/// The days whose record can be read whole, and the others. Each has its own
+/// file, so one that can't be read stops only itself.
+fn whole_days(journal: &Path) -> io::Result<(JournalCatalog, Vec<String>)> {
     let mut record = JournalCatalog::default();
+    let mut unread = Vec::new();
     let files = match fs::read_dir(journal.join(RECORD)) {
-        Err(error) if error.kind() == io::ErrorKind::NotFound => return Ok(record),
+        Err(error) if error.kind() == io::ErrorKind::NotFound => return Ok((record, unread)),
         files => files?,
     };
     for file in files {
@@ -128,10 +202,14 @@ fn whole_days(journal: &Path) -> io::Result<JournalCatalog> {
         };
         match fs::read(file.path()).map(|bytes| fold_lines(day, &bytes)) {
             Ok(day) if !day.degraded() => record.days.push(day),
-            _ => log::warn!("restore: {day}'s offload record can't be read whole"),
+            _ => {
+                log::warn!("restore: {day}'s offload record can't be read whole");
+                unread.push(day.to_owned());
+            }
         }
     }
-    Ok(record)
+    unread.sort();
+    Ok((record, unread))
 }
 
 /// The record beside the recordings that are here now.
@@ -198,15 +276,30 @@ struct Look<'l, 'a> {
 
 impl<'a> Look<'_, 'a> {
     /// Why a copy that isn't here can't be offered again, if anything says so.
-    fn left_out(&self, copy: &Line<'a>, former: &FormerCopy) -> Option<&'static str> {
-        let file = &copy.witness.file;
+    /// What says its owner let go of it counts before what can't be told.
+    fn left_out(&self, copy: &Line<'a>, former: &FormerCopy) -> Option<LeftOut> {
         // One that was here before the backup began would be in it. The record
         // only says when a run began, and that can be long before its files came.
         if seconds(former.left) < self.backup.began
             && self.last_runs.get(copy.segment.day.as_str()) != Some(&former.left)
         {
-            return Some("it came back before the backup began");
+            return Some(LeftOut::Known("it came back before the backup began"));
         }
+        if !is_newest(copy) {
+            return Some(LeftOut::Known("a later upload took its place"));
+        }
+        let upload = self.unsure_of_its_upload(copy, former);
+        let place = self.at_its_place(copy, former);
+        match (place, upload) {
+            (Some(LeftOut::Known(why)), _) => Some(LeftOut::Known(why)),
+            (_, Some(why)) => Some(LeftOut::Untold(why)),
+            (place, None) => place,
+        }
+    }
+
+    /// Why its upload, or the record of it, may not be this file.
+    fn unsure_of_its_upload(&self, copy: &Line<'a>, former: &FormerCopy) -> Option<&'static str> {
+        let file = &copy.witness.file;
         if !self.listed(&copy.witness.snapshot_id) {
             return Some("the storage no longer lists its upload");
         }
@@ -214,43 +307,53 @@ impl<'a> Look<'_, 'a> {
         if lost_a_line(self.journal, &copy.segment.day) {
             return Some("the record of its day lost a line");
         }
-        if !is_newest(copy) {
-            return Some("a later upload took its place");
-        }
-        if copy.segment.former.iter().any(|other| {
-            same_file(&other.witness, copy.witness)
-                && other.witness.file.sha256 != file.sha256
-                && other.left >= former.left
-        }) {
-            return Some("the record doesn't say which version came last");
-        }
+        copy.segment
+            .former
+            .iter()
+            .any(|other| {
+                same_file(&other.witness, copy.witness)
+                    && other.witness.file.sha256 != file.sha256
+                    && other.left >= former.left
+            })
+            .then_some("the record doesn't say which version came last")
+    }
+
+    /// What its recording, the trash and the deletion record say of it.
+    fn at_its_place(&self, copy: &Line<'a>, former: &FormerCopy) -> Option<LeftOut> {
+        use LeftOut::{Known, Untold};
+        let file = &copy.witness.file;
         let Some(folder) = self.files.recording(copy) else {
-            return Some("its recording can't be told");
+            return Some(Untold("its recording can't be told"));
         };
-        if !matches!(recording(&folder), Recording::Live) {
-            return Some("its recording isn't here");
+        match recording(&folder) {
+            Recording::Live => {}
+            Recording::Gone => return Some(Known("its recording isn't here")),
+            Recording::Unclear => return Some(Untold("its recording can't be read")),
         }
         // Bringing back never replaces a file, so a copy listed over one could
         // never leave the list.
         if fs::symlink_metadata(folder.join(&file.name))
             .map_or_else(|error| error.kind() != io::ErrorKind::NotFound, |_| true)
         {
-            return Some("something else has its name");
+            return Some(Untold("something else has its name"));
         }
         let Some(notes) = whole_original_deletions(&folder) else {
-            return Some("its recording's notes can't be read");
+            return Some(Untold("its recording's notes can't be read"));
         };
-        if notes.get(&file.name).is_some_and(|note| {
-            note.class != RawReleaseClass::Offload
-                && note
-                    .at_ms
-                    .is_none_or(|at| at / 1000 >= seconds(former.left))
-        }) {
-            return Some("it was removed");
+        if let Some(note) = notes.get(&file.name)
+            && note.class != RawReleaseClass::Offload
+        {
+            match note.at_ms {
+                None => return Some(Untold(UNDATED)),
+                Some(at) if at / 1000 >= seconds(former.left) => {
+                    return Some(Known("it was removed"));
+                }
+                Some(_) => {}
+            }
         }
         let (Ok(place), Some(name)) = (folder.strip_prefix(self.journal), folder.file_name())
         else {
-            return Some("its recording can't be told");
+            return Some(Untold("its recording can't be told"));
         };
         let name = name.to_string_lossy();
         self.let_go(copy, &slashed(&place.join(&file.name)), &name, former)
@@ -264,17 +367,17 @@ impl<'a> Look<'_, 'a> {
         place: &str,
         folder: &str,
         former: &FormerCopy,
-    ) -> Option<&'static str> {
+    ) -> Option<LeftOut> {
         let trash = self.trash.get_or_init(|| {
             claimed_paths(self.journal, "")
                 .map_err(|error| log::warn!("restore: the trash: {error}"))
                 .ok()
         });
         let Some(trash) = trash else {
-            return Some("the trash can't be read");
+            return Some(LeftOut::Untold("the trash can't be read"));
         };
         if trash.iter().any(|held| within(place, held)) {
-            return Some("the trash has it");
+            return Some(LeftOut::Known("the trash has it"));
         }
         let removals = self.removals.get_or_init(|| {
             history(self.journal, usize::MAX)
@@ -284,9 +387,10 @@ impl<'a> Look<'_, 'a> {
                 .map(|record| record.entries)
         });
         let Some(removals) = removals else {
-            return Some("the deletion record can't be read");
+            return Some(LeftOut::Untold("the deletion record can't be read"));
         };
-        let let_go = removals.iter().any(|entry| {
+        let mut found = None;
+        for entry in removals {
             // An import's entry doesn't name its recordings, and this may be one.
             let import = matches!(&entry.unit, Unit::Import { source, .. } if source != MERGED_ZIP);
             // One erased from the backups isn't in this upload, unless the
@@ -294,17 +398,27 @@ impl<'a> Look<'_, 'a> {
             let since = if erased_from_backups(entry) && !import {
                 former.uploaded
             } else if entry.event == Removal::Recovered || replaced_by_a_recover(entry) {
-                return false;
+                continue;
             } else {
                 former.left
             };
-            (import || names(&entry.unit, copy, folder))
-                && entry
-                    .at
-                    .parse::<jiff::Timestamp>()
-                    .map_or(true, |at| at.as_second() >= seconds(since))
-        });
-        let_go.then_some("it was removed")
+            let at = entry.at.parse::<jiff::Timestamp>().ok();
+            if at.is_some_and(|at| at.as_second() < seconds(since)) {
+                continue;
+            }
+            if names(&entry.unit, copy, folder) {
+                if at.is_some() {
+                    return Some(LeftOut::Known("it was removed"));
+                }
+                found = Some(LeftOut::Untold(UNDATED));
+            }
+            if import {
+                found = Some(LeftOut::Untold(
+                    "an import was removed, and it may be from it",
+                ));
+            }
+        }
+        found
     }
 
     /// Whether the storage still has an upload as it was made. An erase that took

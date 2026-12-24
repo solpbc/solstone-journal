@@ -9,7 +9,7 @@
 //! Already-set-up journals are refused non-zero without starting a restore.
 
 use std::io::{self, BufRead, IsTerminal, Read, Write};
-use std::path::PathBuf;
+use std::path::{Path, PathBuf};
 use std::time::Duration;
 
 use serde_json::{Map, Value, json};
@@ -54,7 +54,7 @@ pub(crate) fn is_hosted_restore_invocation(args: &[String]) -> bool {
 /// Streams the `services.solstone.app` approval URL (and optional QR) directly and flushes
 /// before polling so interactive and SSH owners see it immediately without duplication in
 /// the returned `CliRun`.
-pub(crate) fn run(args: &[String]) -> CliRun {
+pub(crate) fn run(args: &[String], journal: &Path) -> CliRun {
     let normalized = super::normalize_global_flags(args);
     let rest = normalized.get(1..).unwrap_or(&[]);
     let locale = if rest.iter().any(|arg| arg == "--json") {
@@ -73,7 +73,10 @@ pub(crate) fn run(args: &[String]) -> CliRun {
         };
     }
     let options = match parse_options(rest, locale) {
-        Ok(options) => options,
+        Ok(options) => HostedRestoreOptions {
+            journal: Some(journal.to_owned()),
+            ..options
+        },
         Err(run) => return run,
     };
     let port = match resolve_convey_port(locale) {
@@ -131,6 +134,8 @@ impl PollClock for SystemPollClock {
 
 #[derive(Debug, Clone, PartialEq, Eq)]
 struct HostedRestoreOptions {
+    /// The journal that is restored, to say what the restore left in it.
+    journal: Option<PathBuf>,
     key_source: SecretSource,
     snapshot_id: Option<String>,
     subtree: Option<String>,
@@ -260,6 +265,7 @@ fn parse_options(args: &[String], locale: &str) -> Result<HostedRestoreOptions, 
     };
 
     Ok(HostedRestoreOptions {
+        journal: None,
         key_source,
         snapshot_id,
         subtree,
@@ -269,6 +275,14 @@ fn parse_options(args: &[String], locale: &str) -> Result<HostedRestoreOptions, 
         qr_ascii,
         json,
     })
+}
+
+/// The journal came back: say too what the restore left for its owner to settle.
+fn with_what_is_left(mut run: CliRun, journal: &Option<PathBuf>) -> CliRun {
+    if let Some(journal) = journal {
+        run.stdout += &super::way_out::left_by_a_restore(journal);
+    }
+    run
 }
 
 fn next_non_empty(
@@ -559,15 +573,12 @@ where
                         "portal_url": portal_url,
                     }));
                 }
-                return ok_text(render_for(
-                    locale,
-                    "journal.cli.backup.restore.hosted.done",
-                    &[],
-                ));
+                let done = render_for(locale, "journal.cli.backup.restore.hosted.done", &[]);
+                return with_what_is_left(ok_text(done), &options.journal);
             }
             "choose_backup" => break,
             "degraded" => {
-                return operation_failure_run(
+                let run = operation_failure_run(
                     locale,
                     options.json,
                     "degraded",
@@ -575,6 +586,10 @@ where
                     operation,
                     &secrets,
                 );
+                if options.json {
+                    return run;
+                }
+                return with_what_is_left(run, &options.journal);
             }
             "needs_subscription" => {
                 return operation_failure_run(
@@ -694,11 +709,12 @@ where
             "portal_url": portal_url,
         }));
     }
-    ok_text(display_for(
+    let done = display_for(
         locale,
         "journal.cli.backup.restore.hosted.done.snapshot",
         [("snapshot", &chosen.id)],
-    ))
+    );
+    with_what_is_left(ok_text(done), &options.journal)
 }
 
 fn classify_init_state(
@@ -1632,8 +1648,19 @@ mod tests {
         stdin_text: &str,
         tty: bool,
     ) -> (CliRun, Vec<Trace>) {
+        run_in(None, argv, transport, stdin_text, tty)
+    }
+
+    fn run_in(
+        journal: Option<PathBuf>,
+        argv: &[&str],
+        transport: &ScriptedHttpTransport,
+        stdin_text: &str,
+        tty: bool,
+    ) -> (CliRun, Vec<Trace>) {
         let owned: Vec<String> = argv.iter().map(|s| (*s).to_owned()).collect();
-        let options = parse_options(&owned, ENGLISH).expect("valid options");
+        let mut options = parse_options(&owned, ENGLISH).expect("valid options");
+        options.journal = journal;
         let trace = Rc::new(RefCell::new(Vec::new()));
         let mut stdin = Cursor::new(stdin_text.as_bytes());
         let mut out = TracingWriter {
@@ -1782,7 +1809,9 @@ mod tests {
                 json!({"accepted": true}),
             ),
         ]);
-        let (run, trace) = run_with(
+        let (journal, place) = with_one_aside();
+        let (run, trace) = run_in(
+            Some(journal.path().to_owned()),
             &["--hosted", "--poll-interval", "1"],
             &transport,
             "2\n",
@@ -1790,6 +1819,7 @@ mod tests {
         );
         assert_eq!(run.exit_code, 0, "stderr={}", run.stderr);
         assert!(run.stdout.contains("snap-old"), "{}", run.stdout);
+        assert!(run.stdout.contains(&place), "{}", run.stdout);
         assert!(
             !run.stdout.contains(PORTAL_URL),
             "must not duplicate flushed portal_url"
@@ -1950,6 +1980,30 @@ mod tests {
         assert_eq!(run.exit_code, 1);
         assert!(!run.stdout.contains(PORTAL_URL));
         transport.assert_done();
+    }
+
+    /// A journal whose restore set one file aside, and where it is.
+    fn with_one_aside() -> (tempfile::TempDir, String) {
+        let journal = tempfile::tempdir().unwrap();
+        let id = "0123456789abcdef".repeat(2);
+        let place = format!("health/offload/20260101.laptop.tmp-offload-{id}.wedged-1770000000-1");
+        std::fs::create_dir_all(journal.path().join(&place)).unwrap();
+        std::fs::write(journal.path().join(&place).join("audio.flac"), b"raw").unwrap();
+        (journal, place)
+    }
+
+    #[test]
+    fn a_journal_that_came_back_says_which_files_the_restore_set_aside() {
+        let (journal, place) = with_one_aside();
+        let done = || ok_text("done".to_owned());
+        let told = with_what_is_left(done(), &Some(journal.path().to_owned()));
+        assert!(told.stdout.starts_with("done\n"));
+        assert!(
+            told.stdout.contains(&format!("{place}/audio.flac")),
+            "{}",
+            told.stdout
+        );
+        assert!(with_what_is_left(done(), &None) == done());
     }
 
     #[test]

@@ -18,6 +18,7 @@ use solstone_core_journal_config_write::{
 use solstone_core_journal_io::JournalRoot;
 
 use crate::check::{Check, record_after};
+use crate::shortened;
 use crate::{
     BackupError, BackupKeys, Destination, HostedBinding, OFFLOAD_STATUSES, RESTORE_SCOPES,
     RESTORE_STATUSES, VERIFICATION_STATUSES, backup_defaults, format_recovery_key_display,
@@ -724,6 +725,7 @@ pub const FAILING_SINCE: &str = "failing_since";
 /// What the backup tool or service said, beside our code for it. Only on a
 /// result that went wrong and only when something was said.
 pub const ERROR_TEXT: &str = "error_text";
+const UNTOLD: &str = "files_untold";
 
 pub fn record_backup_result(
     journal: &Path,
@@ -1089,7 +1091,41 @@ pub fn record_restore_result(
     if let Some(said) = error_text {
         result.insert(ERROR_TEXT.into(), said.into());
     }
-    record(journal, "last_restore", result)
+    mutate_backup_section(journal, |backup| {
+        // Bringing files back answers nothing the last whole restore left open.
+        let open = backup.get("last_restore").and_then(|last| last.get(UNTOLD));
+        if let Some(open) = open.filter(|_| scope != "journal") {
+            result.insert(UNTOLD.into(), open.clone());
+        }
+        set_value(backup, "last_restore", Value::Object(result))
+    })
+}
+
+/// Files a whole restore couldn't tell about: they aren't here, and nothing says
+/// whether their owner let go of them.
+#[derive(Clone, Debug, Default, Eq, PartialEq)]
+pub struct FilesUntold {
+    /// 0 when it couldn't look for any, or not everywhere.
+    pub files: u64,
+    /// For each day why, without any name: this outlives an erase.
+    pub why: String,
+}
+
+/// Record what the whole restore that was just recorded couldn't tell. It stays
+/// until the next one, or until backup is turned off.
+pub fn record_files_untold(journal: &Path, untold: &FilesUntold) -> Result<(), BackupError> {
+    mutate_backup_section(journal, |backup| {
+        let last = backup.get("last_restore").and_then(Value::as_object);
+        let Some(mut last) = last.cloned() else {
+            return Ok((false, ()));
+        };
+        let time = last.get("time").cloned().unwrap_or(Value::Null);
+        let untold = serde_json::json!({
+            "time": time, "files": untold.files, ERROR_TEXT: shortened(&untold.why),
+        });
+        last.insert(UNTOLD.into(), untold);
+        set_value(backup, "last_restore", Value::Object(last))
+    })
 }
 
 pub fn status_view(journal: &Path) -> Result<Map<String, Value>, BackupError> {

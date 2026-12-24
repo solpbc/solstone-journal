@@ -1,0 +1,26 @@
+{
+  "description": "A further copy of files a restore kept apart may be in the backup.",
+  "context": "Journal window, backup view, and the journal command line. After a whole journal was restored from a backup, for as long as it is true. Between journal.window.backup.restored.aside and its step, while a backup is set up.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [
+    {
+      "name": "files_quantity",
+      "type": "cardinal",
+      "numeric_style": "ungrouped"
+    }
+  ],
+  "format_intent": "cardinal",
+  "source_revision": "a55fa6ae22f9a74610c55d96b4775b0fd4d0c405ef80275b701a9dade77dd8ec",
+  "max_length": 236,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ],
+  "selector": {
+    "name": "files_quantity",
+    "type": "cardinal"
+  }
+}

@@ -1,0 +1,16 @@
+{
+  "description": "What to do when a different file was already in the place of one that was coming back.",
+  "context": "Journal window, backup view, and the journal command line. Right after why bringing recordings back from the backup stopped. Leaving out or softening the warning can cost someone their only copy.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "77fffe284bb0b75d98e320432c5d63ec61e5aebdbb4adb0e7cadf04321c77153",
+  "max_length": 161,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

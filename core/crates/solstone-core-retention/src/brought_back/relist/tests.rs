@@ -14,6 +14,9 @@ use crate::archive_proof::{OffloadOffer, OffloadProof};
 use crate::marks::{Mark, MarkId, MarkState, Proposal, Register, RemovalClass};
 use crate::receipt::Target;
 
+type Reading<'a> = &'a dyn Fn(&Journal);
+type Change<'a> = &'a dyn Fn(&mut Journal);
+
 const DAY: &str = "20261009";
 const MARKS: &str = "health/retention-marks.json";
 const NEXT_DAY: &str = "20261010";
@@ -201,6 +204,10 @@ impl Journal {
     }
 
     fn list_again(&self) -> io::Result<usize> {
+        self.look_again().map(|found| found.listed)
+    }
+
+    fn look_again(&self) -> io::Result<ListedAgain> {
         let activity = ActivityLease::try_acquire(Arc::clone(&self.root)).unwrap();
         list_again(&activity, &self.backup)
     }
@@ -408,13 +415,20 @@ fn a_day_that_cant_be_read_whole_stops_only_itself() {
         record.extend(b"{\"event_kind\":\"offload\"}\n");
         journal.write(&format!("{RECORD}/{DAY}.jsonl"), &record);
     };
-    let changes: [&dyn Fn(&Journal); 3] = [&cut, &unfinished, &unreadable];
-    for change in changes {
+    let changes: [(Reading, Option<usize>); 3] =
+        [(&cut, Some(1)), (&unfinished, None), (&unreadable, None)];
+    for (change, files) in changes {
         let journal = Journal::overtaken(false);
         next(&journal);
         change(&journal);
         let before = journal.recorded(DAY);
-        assert_eq!(journal.list_again().unwrap(), 1);
+        assert!(some_may_be_missing(&journal.root));
+        let found = journal.look_again().unwrap();
+        assert_eq!(found.listed, 1);
+        let [untold] = &found.untold[..] else {
+            panic!("{:?}", found.untold);
+        };
+        assert_eq!((&*untold.day, untold.files), (DAY, files));
         assert_eq!(journal.recorded(DAY), before);
         assert_eq!(journal.listed(NEXT_DAY), [AUDIO.0]);
     }
@@ -811,4 +825,100 @@ fn a_record_that_cant_be_written_stays_as_it_was() {
     fs::set_permissions(&folder, fs::Permissions::from_mode(0o700)).unwrap();
     assert_eq!(listed.unwrap(), 0);
     assert_eq!(journal.recorded(DAY), before);
+}
+
+/// What nothing decides is counted, by day and without a name. What its owner
+/// let go of isn't, whatever else can't be read.
+#[test]
+fn only_what_cant_be_told_is_said_to_be_untold() {
+    let left = |change: &dyn Fn(&mut Journal)| {
+        let mut journal = Journal::overtaken(false);
+        change(&mut journal);
+        let found = journal.look_again().unwrap();
+        assert_eq!(found.listed, 0);
+        for untold in &found.untold {
+            assert_eq!(untold.day, DAY);
+            assert!(!untold.why.contains(AUDIO.0));
+        }
+        found
+            .untold
+            .iter()
+            .map(|untold| untold.files.unwrap())
+            .sum::<usize>()
+    };
+    let file = format!("{FOLDER}/{}", AUDIO.0);
+    let forgotten = |journal: &mut Journal| journal.backup.listed.clear();
+    let garbled = |journal: &mut Journal| {
+        journal.write(
+            &format!("{RECORD_DIR}/20261009T000000Z-00000001-0000.json"),
+            b"{",
+        );
+    };
+    let untold: [(&str, Change); 8] = [
+        ("its notes don't say when", &|journal| {
+            journal.note("original_deleted", "owner_raw_release", None);
+        }),
+        ("the storage forgot its upload", &forgotten),
+        ("a line was cut", &|journal| {
+            journal.write(&format!("{RECORD}/{DAY}.wedged-1792000000-cut.txt"), b"{");
+        }),
+        ("another file has its name", &|journal| {
+            journal.write(&file, b"another")
+        }),
+        ("its notes can't be read", &|journal| {
+            journal.write(&format!("{FOLDER}/events.jsonl/file"), b"");
+        }),
+        ("the trash can't be read", &|journal| {
+            journal.write(&format!("{TRASH_DIR}/item/item.json"), b"{");
+        }),
+        ("the deletion record can't be read", &garbled),
+        ("an import was removed", &|journal| {
+            let import = import_unit("audio");
+            journal.removal(Removal::Erased, Action::SegmentDelete, import, BACK + 5);
+        }),
+    ];
+    for (case, change) in untold {
+        assert_eq!(left(change), 1, "{case}");
+    }
+    let known: [(&str, Change); 6] = [
+        ("its recording is gone", &|journal| {
+            fs::remove_dir_all(journal.path(FOLDER)).unwrap();
+        }),
+        ("the trash has it", &|journal| {
+            journal.trash("trashed", &file)
+        }),
+        ("its notes say so", &|journal| {
+            journal.note(
+                "original_deleted",
+                "owner_raw_release",
+                Some((BACK + 5) * 1000),
+            );
+        }),
+        ("the deletion record says so", &|journal| {
+            journal.removal(
+                Removal::Erased,
+                Action::SegmentDelete,
+                original_unit(AUDIO.0),
+                BACK + 5,
+            );
+        }),
+        ("it was here before the backup", &|journal| {
+            journal.backup.began = seconds(BACK + 1);
+            journal.written(DAY, BACK);
+        }),
+        ("the storage forgot it too", &|journal| {
+            forgotten(journal);
+            journal.trash("trashed", &file);
+        }),
+    ];
+    for (case, change) in known {
+        assert_eq!(left(change), 0, "{case}");
+    }
+    assert!(
+        Journal::overtaken(false)
+            .look_again()
+            .unwrap()
+            .untold
+            .is_empty()
+    );
 }

@@ -275,7 +275,9 @@
         "archive_unbound": window.JournalI18n.render('journal.window.backup.copy.offload.restore.reason.labels.archive.unbound'),
         "auth_failed": window.JournalI18n.render('journal.window.backup.copy.offload.restore.reason.labels.auth.failed'),
         "backup_not_ready": window.JournalI18n.render('journal.window.backup.copy.offload.restore.reason.labels.backup.not.ready'),
+        "destination_admission_failed": window.JournalI18n.render('journal.window.backup.copy.offload.restore.reason.labels.destination.admission.failed'),
         "failed": window.JournalI18n.render('journal.window.backup.copy.offload.restore.reason.labels.failed'),
+        "hosted_entitlement_inactive": window.JournalI18n.render('journal.window.backup.copy.offload.restore.reason.labels.hosted.entitlement.inactive'),
         "insufficient_free_space": window.JournalI18n.render('journal.window.backup.copy.offload.restore.reason.labels.insufficient.free.space'),
         "ledger_degraded": window.JournalI18n.render('journal.window.backup.copy.offload.restore.reason.labels.ledger.degraded'),
         "legacy_read_failed": window.JournalI18n.render('journal.window.backup.copy.offload.restore.reason.labels.legacy.read.failed'),
@@ -288,6 +290,7 @@
         "restore_conflict": window.JournalI18n.render('journal.window.backup.copy.offload.restore.reason.labels.restore.conflict'),
         "restore_held": window.JournalI18n.render('journal.window.backup.copy.offload.restore.reason.labels.restore.held'),
         "restore_not_published": window.JournalI18n.render('journal.window.backup.copy.offload.restore.reason.labels.restore.not.published'),
+        "segment_identity": window.JournalI18n.render('journal.window.backup.copy.offload.restore.reason.labels.segment.identity'),
         "segment_missing": window.JournalI18n.render('journal.window.backup.copy.offload.restore.reason.labels.segment.missing'),
         "timeout": window.JournalI18n.render('journal.window.backup.copy.offload.restore.reason.labels.timeout'),
         "verification_failed": window.JournalI18n.render('journal.window.backup.copy.offload.restore.reason.labels.verification.failed')
@@ -677,7 +680,9 @@
       return [BackupStatus.errorReasons.auth_failed,
         window.JournalI18n.render('journal.window.backup.status.step.key.is.kept')].join(' ');
     }
-    return operationLabels[reason] || destinationLabels[reason] || BackupStatus.errorReasons[reason] || '';
+    const known = [operationLabels, destinationLabels, BackupStatus.errorReasons]
+      .find(labels => Object.prototype.hasOwnProperty.call(labels, reason) && labels[reason]);
+    return known ? known[reason] : '';
   }
 
   // The words are the whole cause here, and the step is in them. Everything else
@@ -1069,14 +1074,6 @@
     return state.enabled === true && state.recovery_key_confirmed === true;
   }
 
-  function reasonFromOffloadMap(labels, path, reason) {
-    if (!reason) return '';
-    const label = typeof reason === 'string' && Object.prototype.hasOwnProperty.call(labels, reason)
-      ? labels[reason] : '';
-    if (!label) logMissingCopy(`${path}.${reason}`);
-    return label || offloadCopy.reason_unavailable || '';
-  }
-
   function offloadStallReasonLabel(reason) {
     if (!reason) return '';
     return Object.prototype.hasOwnProperty.call(offloadStallLabels, reason)
@@ -1084,7 +1081,17 @@
   }
 
   function offloadRestoreReasonLabel(reason) {
-    return reasonFromOffloadMap(offloadRestoreLabels, 'offload.restore_reason_labels', reason);
+    if (!reason) return '';
+    const label = Object.prototype.hasOwnProperty.call(offloadRestoreLabels, reason) ? offloadRestoreLabels[reason]
+      : knownReasonLabel(reason);
+    if (!label) logMissingCopy(`offload.restore_reason_labels.${reason}`);
+    return label || offloadRestoreLabels.failed || '';
+  }
+
+  // A restore of the whole journal is on the same row, with codes of its own.
+  function lastRestoreLabel({ scope, reason }) {
+    return scope === 'journal' ? knownReasonLabel(reason, true) || offloadCopy.reason_unavailable || ''
+      : offloadRestoreReasonLabel(reason);
   }
 
   function workingVerificationReasonLabel(reason, result) {
@@ -1155,7 +1162,7 @@
     const display = timestampDisplay(result.time);
     const parts = [display.text];
     if (result.files_unreadable > 0) parts.push(restoreEffectText(result), restoreReasonText(result));
-    else if (result.status !== 'ok') parts.push(offloadRestoreReasonLabel(result.reason));
+    else if (result.status !== 'ok') parts.push(lastRestoreLabel(result));
     return { text: parts.filter(Boolean).join(' · '), title: display.title };
   }
 
@@ -1175,29 +1182,49 @@
     ].filter(Boolean).join(' ');
   }
 
-  // What a bring-back couldn't read, under its result, for as long as that is the
-  // last one and the page doesn't show it at the top. The page reads this every
-  // few seconds, so it's drawn again only when it has changed: a new drawing
-  // closes the details.
+  // What to do about a bring-back, by what stopped it. The words for these say
+  // what it waits for, or all there is to know.
+  const RESTORE_PLAIN = ['locked', 'nothing_to_restore', 'restore_not_published'];
+  // Trying again can't change these, and the backup may hold the only copy.
+  const RESTORE_KEEP = ['archive_unbound', 'auth_failed', 'ledger_degraded', 'legacy_read_failed',
+    'legacy_review_held', 'legacy_verification_failed', 'missing_file_after_restore', 'repo_missing', 'segment_identity',
+    'segment_missing', 'verification_failed'];
+  const RESTORE_STEPS = { __proto__: null, backup_not_ready: 'help', rclone_unavailable: 'help', restic_unavailable: 'help',
+    destination_admission_failed: 'online', hosted_entitlement_inactive: 'portal', restore_conflict: 'conflict', timeout: 'online' };
+  function restoreStep({ scope, reason, files_unreadable: count }) {
+    // Nothing about bringing media back again fits a restore of the whole journal.
+    if (scope === 'journal') return window.JournalI18n.render('journal.window.backup.status.step.get.help');
+    if (count > 0) return unreadableText('step');
+    if (!reason || RESTORE_PLAIN.includes(reason)) return '';
+    const step = RESTORE_KEEP.includes(reason) ? 'keep' : RESTORE_STEPS[reason] || 'again';
+    return window.JournalI18n.render(step === 'help' ? 'journal.window.backup.status.step.get.help'
+      : `journal.window.backup.offload.restore.step.${step}`);
+  }
+
+  // Under the last bring-back that couldn't finish, for as long as it is the last
+  // one and the page doesn't show it at the top. The page reads this every few
+  // seconds, so it's drawn again only when it has changed: a new drawing closes
+  // the details.
   let drawnRestoreWhy = '';
   function renderRestoreWhy(result) {
     const block = root.querySelector('[data-offload-last-restore-why]');
     if (!block) return;
-    const { reason: code, error_text: message, files_unreadable: count } = result || {};
+    const { reason: code, error_text: message, files_unreadable: count, status } = result || {};
     const above = state.operation;
     const shown = above?.kind === 'offload_restore' && (above.error_text || '') === (message || '');
-    const why = (message || count > 0) && !shown ? JSON.stringify([result.time, code, count, message]) : '';
+    const says = status && status !== 'ok' ? restoreStep(result) : '';
+    const why = (message || says) && !shown ? JSON.stringify([result.time, code, count, message]) : '';
     if (why === drawnRestoreWhy) return;
     drawnRestoreWhy = why;
     block.hidden = !why;
     if (!why) return block.replaceChildren();
     const step = document.createElement('p');
-    step.textContent = count > 0 ? unreadableText('step') : '';
+    step.textContent = says;
     step.hidden = !step.textContent;
     block.replaceChildren(
       step,
       BackupStatus.helpAction({ code, message },
-        count > 0 ? unreadableText('heading') : offloadRestoreReasonLabel(code)),
+        count > 0 ? unreadableText('heading') : lastRestoreLabel(result)),
       BackupStatus.errorDetails([{ label: code, message }]),
     );
   }
@@ -1205,6 +1232,85 @@
   function offloadRestoreExpectation(bytes) {
     if (typeof bytes !== 'number' || !Number.isFinite(bytes) || bytes < 0) return '';
     return window.JournalI18n.render('journal.window.backup.offload.restore.capacity.expectation', [['restore_size', formatBytes(bytes)]]);
+  }
+
+  // What a restore of the whole journal left for its owner to settle: files it
+  // set aside, and files that didn't come back with nothing to say why. Hidden
+  // on this device once the owner has seen it, until something about it changes.
+  const RESTORED_SEEN_KEY = 'solstone.backup.restored_seen';
+  let restoredSeen = null;
+  // A link to these files shows them, hidden here or not.
+  if (window.location?.hash !== '#restored') {
+    try { restoredSeen = window.localStorage?.getItem(RESTORED_SEEN_KEY); } catch (_) {}
+  }
+  // What was hidden, without the paths in it: they can name a person or a place,
+  // and this browser may not be on the journal's computer.
+  function digestOf(text) {
+    let [one, two] = [0x811c9dc5, 0x9e3779b1];
+    for (let at = 0; at < text.length; at += 1) {
+      one = Math.imul(one ^ text.charCodeAt(at), 0x01000193);
+      two = Math.imul(two ^ text.charCodeAt(at), 0x85ebca6b) ^ (two >>> 15);
+    }
+    return [one, two].map(half => (half >>> 0).toString(16)).join('-');
+  }
+  let drawnRestored = '';
+  function restoredText(name, count) {
+    const counted = count === undefined ? undefined
+      : backupCount('files', count, count.toLocaleString(window.JournalI18n.formatLocale));
+    // The sentences after the first don't say the number again.
+    return window.JournalI18n.render(`journal.window.backup.restored.${name}`,
+      name.includes('.') ? counted?.filter(([slot]) => slot === 'files_quantity') : counted);
+  }
+
+  function renderRestored() {
+    const block = root.querySelector('[data-backup-restored]');
+    if (!block) return;
+    const { count = 0, files = [] } = state.set_aside || {};
+    const untold = state.last_restore?.files_untold;
+    const left = count > 0 || untold ? JSON.stringify([count, files, untold]) : '';
+    const stored = managedMode();
+    const seen = left && digestOf(left);
+    const shown = left && seen !== restoredSeen ? `${stored} ${left}` : '';
+    if (shown === drawnRestored) return;
+    drawnRestored = shown;
+    block.hidden = !shown;
+    if (!shown) return block.replaceChildren();
+    const says = [];
+    const found = [];
+    if (count > 0) {
+      says.push([restoredText('aside', count), stored && restoredText('aside.stored', count), restoredText('aside.step', count)]
+        .filter(Boolean).join(' '));
+      found.push({ code: 'files_set_aside', message: files.join('\n') });
+    }
+    if (untold) {
+      says.push(untold.files > 0 ? restoredText('untold', untold.files) : restoredText('untold.unknown'));
+      found.push({ code: 'files_untold', message: untold.error_text });
+    }
+    const lines = says.map(text => {
+      const line = document.createElement('p');
+      line.textContent = text;
+      return line;
+    });
+    const hide = document.createElement('button');
+    hide.type = 'button';
+    hide.className = 'backup-way-out-help';
+    hide.setAttribute('data-restored-hide', '');
+    hide.textContent = restoredText('hide');
+    hide.addEventListener('click', () => {
+      restoredSeen = seen;
+      try { window.localStorage?.setItem(RESTORED_SEEN_KEY, seen); } catch (_) {}
+      renderRestored();
+      root.querySelector('[data-backup-summary]')?.focus?.();
+    });
+    const actions = document.createElement('div');
+    actions.className = 'backup-way-out-actions';
+    // Which files stays here: a path can name a person or a place.
+    actions.append(BackupStatus.helpAction({
+      code: found.map(item => item.code).join(','),
+      message: [count > 0 && `set aside: ${count}`, untold && `not back: ${untold.files || 'unknown'}`].filter(Boolean).join('; '),
+    }, lines[0].textContent), hide);
+    block.replaceChildren(...lines, actions,
+      BackupStatus.errorDetails(found.map(item => ({ ...item, label: item.code, code: undefined }))));
   }
 
   let teardownBlocked = false;
@@ -1902,7 +2008,9 @@
     banner.hidden = false;
     const report = operation.kind === 'offload_restore' && operation.report;
     const passedOver = !operationActive(operation) && report?.files_unreadable > 0;
-    setText('[data-operation-phase]', passedOver ? unreadableText('heading') : labelForPhase(operation.phase));
+    // Its files are checked one by one, so it never came back unchecked.
+    const partly = passedOver || (operation.kind === 'offload_restore' && operation.phase === 'degraded');
+    setText('[data-operation-phase]', partly ? unreadableText('heading') : labelForPhase(operation.phase));
     const spinner = banner.querySelector('.backup-spinner');
     if (spinner) spinner.hidden = !operationActive(operation);
     // The press opens it too, but its reply can be lost and its window blocked.
@@ -1910,7 +2018,9 @@
     const hasGuidance = typeof operation.guidance === 'string' && operation.guidance.length > 0;
     const errorLabel = hasGuidance ? operation.guidance
       : passedOver ? `${restoreReasonText(report)} ${unreadableText('step')}`
-      : operation.reason_code ? operationWords(operation) : '';
+      : !operation.reason_code ? ''
+      : operation.kind !== 'offload_restore' ? operationWords(operation)
+      : [operationWords(operation), restoreStep({ reason: operation.reason_code })].filter(Boolean).join(' ');
     setText('[data-operation-error]', errorLabel);
   }
 
@@ -2056,6 +2166,7 @@
       && !(state.operation?.kind === 'rotate' && operationActive(state.operation));
     showMessage('[data-key-waiting]', keyWaits ? actionLabels.confirm_rotated_key : '');
     renderOperation();
+    renderRestored();
     placeWayOut();
     renderCleanup();
     renderHostedLocation();

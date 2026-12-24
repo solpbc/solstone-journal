@@ -12,6 +12,20 @@ const FIRST: usize = 2_000;
 const LAST: usize = 1_990;
 const RETRY: &str = " returned error, retrying after ";
 
+/// An error of the journal's own, to show the owner and send with a report. Of
+/// one that could name a file only what the system called it is left, if it did:
+/// a path can tell of a person or a place.
+pub fn without_a_path(error: impl ToString) -> Option<String> {
+    let text = error.to_string();
+    // The system's own words for a disk that fails have a slash in them.
+    if !text.replace("Input/output", "").contains(['/', '\\']) {
+        return Some(text);
+    }
+    let (_, code) = text.rsplit_once("(os error ")?;
+    let code = code.split_once(')')?.0.parse().ok()?;
+    Some(std::io::Error::from_raw_os_error(code).to_string())
+}
+
 /// The message in what the tool wrote to stderr, without any of `secrets`.
 /// `None` when it said nothing, or when `repository` could hold a key itself.
 pub fn tool_message(stderr: &str, secrets: &[String], repository: &str) -> Option<String> {

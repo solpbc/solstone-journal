@@ -4022,6 +4022,7 @@ label[for="retentionDontRetain"] { min-height: 44px; cursor: pointer; }
         <div class="log-entries" id="trashList"><div class="log-empty">{{journal.window.settings.visible.text.loading}}</div></div>
         <div class="trash-backups-line" id="trashBackupsLine" role="status" hidden></div>
         <div class="backup-way-out trash-backups-way-out" id="trashBackupsWayOut" hidden></div>
+        <div class="backup-way-out trash-backups-way-out" id="trashLeft" hidden></div>
       </div>
 
       <div class="settings-field trash-setting" id="trashSettingField">
@@ -16357,6 +16358,7 @@ function renderTrash(payload) {
     input.disabled = false;
   }
   renderTrashBackups(payload.backups);
+  renderTrashLeft(payload);
   return true;
 }
 
@@ -16418,6 +16420,29 @@ function renderTrashBackupsWayOut(line, backups) {
     window.BackupStatus.helpAction({ code: error.code, message: error.message || heading }, heading),
     window.BackupStatus.errorDetails([error]),
   );
+}
+
+// What an erase can't reach: files a restore set aside, which the backup page
+// lists, and things whose own record can't be read.
+function renderTrashLeft({ set_aside: aside = 0, unread: unreadable = 0 }) {
+  const block = document.getElementById('trashLeft');
+  const drawn = JSON.stringify([aside, unreadable]);
+  if (block.__drawn === drawn) return;
+  block.__drawn = drawn;
+  block.hidden = !(aside || unreadable);
+  block.replaceChildren();
+  if (aside) {
+    const line = removalEl('p', '', `${trashCountMessage('journal.window.settings.trash.aside.count', 'count', aside)} `);
+    const link = removalEl('a', 'trash-backups-link', window.JournalI18n.render('journal.window.settings.trash.aside.link'));
+    link.href = '/app/backup/#restored';
+    line.append(link);
+    block.append(line);
+  }
+  if (unreadable) {
+    const said = trashCountMessage('journal.window.settings.trash.unread.count', 'count', unreadable);
+    block.append(removalEl('p', '', said),
+      window.BackupStatus.helpAction({ code: 'trash_unreadable', message: said }, said));
+  }
 }
 
 function trashCountMessage(id, name, count) {

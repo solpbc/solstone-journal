@@ -291,6 +291,15 @@ impl SetupHost for ConveySetupHost {
                     .ok()
             })
     }
+
+    /// What a restore couldn't settle is on the backup page, so that comes first.
+    fn opens_on(&self, journal_root: &Path) -> &'static str {
+        if solstone_core_backup_web::restore_left_open(journal_root) {
+            "/app/backup/"
+        } else {
+            "/app/home"
+        }
+    }
 }
 
 #[allow(dead_code)]
@@ -580,6 +589,20 @@ mod tests {
     use solstone_core_convey_http::identity::AccessBasis;
     use tempfile::TempDir;
     use tower::ServiceExt;
+
+    #[test]
+    fn setup_hands_over_to_what_a_restore_left_open() {
+        let root = TempDir::new().unwrap();
+        let opened = solstone_core_journal_io::JournalRoot::open(root.path()).unwrap();
+        let deps = solstone_core_backup_web::BackupWebDeps::with_root(Arc::new(opened)).unwrap();
+        let host = ConveySetupHost::new(deps);
+        assert_eq!(host.opens_on(root.path()), "/app/home");
+        let id = "0123456789abcdef".repeat(2);
+        let aside = format!("health/offload/tmp-offload-{id}.wedged-1770000000-1");
+        std::fs::create_dir_all(root.path().join(&aside)).unwrap();
+        std::fs::write(root.path().join(&aside).join("audio.flac"), b"raw").unwrap();
+        assert_eq!(host.opens_on(root.path()), "/app/backup/");
+    }
 
     #[tokio::test]
     async fn home_and_init_share_the_same_packaged_speech_proof() {

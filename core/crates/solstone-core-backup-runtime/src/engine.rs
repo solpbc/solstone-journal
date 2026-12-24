@@ -13,10 +13,11 @@ use std::time::{Duration, Instant};
 
 use serde_json::{Map, Value, json};
 use solstone_core_backup::{
-    BackupKeys, Check, Destination, HostedBinding, VERIFICATION_INTEGRITY_REASONS,
+    BackupKeys, Check, Destination, FilesUntold, HostedBinding, VERIFICATION_INTEGRITY_REASONS,
     assemble_backend_env, clear_backup_config, delete_hosted_binding, format_recovery_key_display,
     get_backup_config, hosted_storage, own_storage, part_to_read_again, read_setup_in_use,
-    record_backup_attempt, record_checks, record_prune_result, record_restore_result,
+    record_backup_attempt, record_checks, record_files_untold, record_prune_result,
+    record_restore_result,
 };
 use solstone_core_journal_io::{JournalRoot, media::ArchiveSource};
 
@@ -77,6 +78,15 @@ pub trait RestoreRecorder {
         bytes_expected: Value,
         bytes_restored: Value,
     ) -> Result<(), solstone_core_backup::BackupError>;
+
+    /// What that restore couldn't tell, beside its result.
+    fn record_untold(
+        &self,
+        journal: &Path,
+        untold: &FilesUntold,
+    ) -> Result<(), solstone_core_backup::BackupError> {
+        record_files_untold(journal, untold)
+    }
 }
 
 /// Production restore-attempt writer. Backup remains the sole state owner.

@@ -1,0 +1,16 @@
+{
+  "description": "Link to the backup view, after the files a restore kept apart.",
+  "context": "Journal window, settings view, a standing line above the list of what is in the trash.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "e4a831fc51ef720270aa772f19c4320eb7cd4adf00bf2256d90e63c8977664ec",
+  "max_length": 36,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

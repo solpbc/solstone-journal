@@ -132,6 +132,11 @@ pub trait SetupHost: Send + Sync {
     fn recovery_in_progress(&self, _journal_root: &Path) -> Option<bool> {
         None
     }
+
+    /// The page setup hands over to.
+    fn opens_on(&self, _journal_root: &Path) -> &'static str {
+        "/app/home"
+    }
 }
 
 /// Why continuing a restore didn't go through: its reason code or words, what
@@ -826,7 +831,7 @@ async fn build_setup_state(
 
     let done = completed;
 
-    let redirect = "/app/home";
+    let redirect = state.host.opens_on(&state.journal_root);
 
     let copy = solstone_core_thinking_copy::localized_setup_copy(&catalog_facts, locale);
     let retention_mode = nested_string(config, "retention", "raw_media");
@@ -2294,7 +2299,7 @@ async fn init_finalize(
         .into_response();
     }
 
-    let redirect = "/app/home".to_owned();
+    let redirect = state.host.opens_on(&state.journal_root).to_owned();
 
     Json(FinalizeResponse {
         success: true,

@@ -1,0 +1,16 @@
+{
+  "description": "What to do about files a restore kept apart.",
+  "context": "Output of \"solstone journal doctor\", what to do about the files listed under journal.cli.doctor.durability.heading.restored.",
+  "bundles": [
+    "journal-cli"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "14102fa3fcb2312ea56b52547e59e1e1bac8878903e1c8dc4502ea90afee1036",
+  "max_length": 128,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-cli"
+  ]
+}

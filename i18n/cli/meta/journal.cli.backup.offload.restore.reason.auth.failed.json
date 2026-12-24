@@ -1,0 +1,16 @@
+{
+  "description": "Why bringing recordings back stopped: the key could not open the backup.",
+  "context": "Journal command line, inside a line of results, so it has no full stop.",
+  "bundles": [
+    "journal-cli"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "c8ea53942d23897a73e29556d64ffc589522c2d15b02d4915647062dac574816",
+  "max_length": 81,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-cli"
+  ]
+}

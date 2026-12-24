@@ -11,8 +11,9 @@ use std::time::Duration;
 
 use serde_json::{Map, Value, json};
 use solstone_core_backup::{
-    Destination, HostedBinding, assemble_backend_env, get_backup_config, load_hosted_binding,
-    parse_recovery_key, save_hosted_binding, set_destination, set_recovery_key_confirmed,
+    Destination, FilesUntold, HostedBinding, assemble_backend_env, get_backup_config,
+    load_hosted_binding, parse_recovery_key, save_hosted_binding, set_destination,
+    set_recovery_key_confirmed,
 };
 
 use crate::check_verdict::proves_damage;
@@ -91,6 +92,7 @@ pub struct RestoreDraft {
     pub bytes_restored: Option<u64>,
     /// What the backup tool said, already through its cleaner.
     pub error_text: Option<String>,
+    pub untold: Option<FilesUntold>,
 }
 
 impl RestoreDraft {
@@ -144,6 +146,7 @@ pub struct RestoreOutcome {
     pub bytes_expected: Option<u64>,
     pub bytes_restored: Option<u64>,
     pub error_text: Option<String>,
+    pub untold: Option<FilesUntold>,
     /// A linked first attempt drained the journal but rejected settings
     /// before any copy. Resume the unchanged host without committing restore.
     pub resume_unchanged: bool,
@@ -171,6 +174,11 @@ pub fn publish_restore_outcome(
         option_number_value(draft.bytes_expected),
         option_number_value(draft.bytes_restored),
     );
+    if let (Ok(()), Some(untold)) = (&record_result, &draft.untold)
+        && let Err(error) = recorder.record_untold(journal, untold)
+    {
+        log::warn!("restore: what it couldn't tell wasn't recorded: {error}");
+    }
     let recording_failure = record_result
         .err()
         .map(|_| RESTORE_REASON_RESTORE_RECORD_FAILED.to_owned());
@@ -193,6 +201,7 @@ pub fn publish_restore_outcome(
         bytes_expected: draft.bytes_expected,
         bytes_restored: draft.bytes_restored,
         error_text: draft.error_text,
+        untold: draft.untold,
         resume_unchanged: false,
         _sealed: (),
     }
@@ -232,6 +241,7 @@ impl RestoreCounters {
             bytes_expected: self.bytes_expected,
             bytes_restored: self.bytes_restored,
             error_text: None,
+            untold: None,
         }
     }
 }
@@ -262,6 +272,7 @@ fn unrecorded_outcome(draft: RestoreDraft) -> RestoreOutcome {
         bytes_expected: draft.bytes_expected,
         bytes_restored: draft.bytes_restored,
         error_text: draft.error_text,
+        untold: draft.untold,
         resume_unchanged: false,
         _sealed: (),
     }
@@ -2234,9 +2245,12 @@ fn restore_journal_with(
         listed: listed_ids(snapshots.json.as_ref()),
     };
     #[cfg(not(target_os = "ios"))]
-    if admitted.settle_leftovers(&repository, &backup).is_err() {
-        return admission_failed(true);
-    }
+    let untold = match admitted.settle_leftovers(&repository, &backup) {
+        Ok(untold) => untold,
+        Err(_) => return admission_failed(true),
+    };
+    #[cfg(target_os = "ios")]
+    let untold = None;
     if admitted.revalidate_for_target().is_err() {
         return admission_failed(true);
     }
@@ -2360,7 +2374,10 @@ fn restore_journal_with(
             journal,
             services.clock,
             recorder,
-            counters.into_draft(status, reason_code, true, resumable),
+            RestoreDraft {
+                untold,
+                ..counters.into_draft(status, reason_code, true, resumable)
+            },
         ),
     )
 }
@@ -3432,6 +3449,7 @@ mod tests {
                 bytes_expected: Some(9),
                 bytes_restored: Some(8),
                 error_text: None,
+                untold: None,
             },
         );
 
@@ -3446,6 +3464,40 @@ mod tests {
             Some(RESTORE_REASON_RESTORE_RECORD_FAILED)
         );
         assert_eq!(outcome.bytes_restored, Some(8));
+    }
+
+    #[test]
+    fn what_a_restore_could_not_tell_is_kept_with_its_result() {
+        let journal = tempfile::tempdir().expect("journal");
+        let untold = |files| {
+            Some(FilesUntold {
+                files,
+                why: "20260101: 3 (no record says)".into(),
+            })
+        };
+        for (untold, kept) in [(untold(3), json!(3)), (None, Value::Null)] {
+            let outcome = publish_restore_outcome(
+                journal.path(),
+                &TestClock,
+                &NativeRestoreRecorder,
+                RestoreDraft {
+                    status: "ok".into(),
+                    reason_code: None,
+                    integrity_ok: true,
+                    resumable: false,
+                    files_expected: Some(3),
+                    files_restored: Some(3),
+                    bytes_expected: Some(9),
+                    bytes_restored: Some(9),
+                    error_text: None,
+                    untold: untold.clone(),
+                },
+            );
+            assert_eq!((&*outcome.status, outcome.untold), ("ok", untold));
+            let backup = solstone_core_backup::get_backup_config(journal.path()).expect("config");
+            // The next restore's result takes its place.
+            assert_eq!(backup["last_restore"]["files_untold"]["files"], kept);
+        }
     }
 
     #[test]
@@ -3466,6 +3518,7 @@ mod tests {
                 bytes_expected: Some(9),
                 bytes_restored: Some(9),
                 error_text: None,
+                untold: None,
             },
         );
 
@@ -3943,6 +3996,7 @@ mod tests {
                     bytes_expected: Some(9),
                     bytes_restored: Some(9),
                     error_text: None,
+                    untold: None,
                 }),
             );
             assert_eq!(outcome.status == "ok", case == 0, "case={case} {outcome:?}");

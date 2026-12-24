@@ -539,6 +539,57 @@ fn stopped_lifetime_releases_actual_unused_restore_without_status_response() {
     );
 }
 
+#[cfg(any(target_os = "linux", target_os = "macos"))]
+#[test]
+fn a_backup_that_cannot_be_opened_says_why_and_what_the_tool_said() {
+    use solstone_core_backup::archive_readback::scripted::ScriptedRestic;
+    for (code, reason) in [(1, "destination_admission_failed"), (12, "auth_failed")] {
+        let (_journal, deps, clock, _) = local_restore();
+        let folder = tempfile::tempdir().unwrap();
+        let restic = ScriptedRestic::place(folder.path()).unwrap();
+        let shell = format!("echo 'Fatal: no answer' >&2; exit {code}");
+        restic.during("cat", 1, &shell).unwrap();
+        let root = deps.retained_root().unwrap();
+        let begin =
+            crate::archive_worker::begin_owned(&deps.operations, "offload_restore", root, clock)
+                .unwrap();
+        let ready = prepare_read_in(
+            &deps.operations,
+            begin,
+            None,
+            restic.program(),
+            why_unopened,
+        );
+        assert!(ready.is_none());
+        let state = deps.operations.lock().unwrap();
+        let view = &state.current.as_ref().unwrap().view;
+        assert_eq!(view.phase, "error");
+        assert_eq!(view.reason_code.as_deref(), Some(reason));
+        assert_eq!(view.error_text.as_deref(), Some("Fatal: no answer"));
+    }
+}
+
+#[test]
+fn a_journal_another_job_has_is_busy_and_nothing_to_restart_for() {
+    let (_journal, deps, clock, _) = local_restore();
+    let root = deps.retained_root().unwrap();
+    let begin = crate::archive_worker::begin_owned(
+        &deps.operations,
+        "offload_restore",
+        Arc::clone(&root),
+        clock,
+    )
+    .unwrap();
+    let _job = solstone_core_journal_io::activity::ActivityLease::try_acquire(root).unwrap();
+    let program = std::path::Path::new("/nonexistent/restic");
+    let ready = prepare_read_in(&deps.operations, begin, None, program, why_unopened);
+    assert!(ready.is_none());
+    let state = deps.operations.lock().unwrap();
+    let view = &state.current.as_ref().unwrap().view;
+    assert_eq!(view.reason_code.as_deref(), Some("locked"));
+    assert!(view.error_text.is_some());
+}
+
 #[test]
 fn what_the_tool_said_reaches_the_page_and_the_last_restore() {
     let said = Some("audio.flac: no answer".to_owned());

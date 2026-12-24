@@ -22,7 +22,7 @@ use solstone_core_retention::mark_mutation::{
     BoundMutationOutcome, BoundMutationRefusal, RestoredMarkRefusal,
 };
 
-use super::{RestoreResult, base, refused_selection};
+use super::{RestoreResult, base, refused_by_read, refused_selection};
 use crate::restore_intent_store::transaction::{
     DetachedTransaction, StagedRestore, StagingFailure,
 };
@@ -175,6 +175,8 @@ struct FileRecord {
     bytes: u64,
     /// It couldn't be read from the backup, and the run went on without it.
     passed_over: bool,
+    /// The run stopped at it, so nothing after it was tried.
+    stopped: bool,
     said: Option<String>,
     owner: FileOwner,
 }
@@ -193,16 +195,20 @@ impl FileRecord {
     /// is about this file alone and the storage still answers as this backup.
     fn pass_over(&mut self, failure: Box<StagingFailure>, operation: &OwnedReadOperation) -> bool {
         self.said = operation.last_words();
-        self.passed_over = failure.only_this_file() && operation.backup_answers();
-        if self.passed_over && self.said.is_none() {
-            let readback = failure.facts().readback;
-            self.said = readback.map(|failure| failure.to_string());
-        }
-        self.reason = Some(if self.passed_over {
-            "file_unreadable"
-        } else {
-            "restore_held"
+        let answers = failure.only_this_file().then(|| operation.check_backup());
+        self.passed_over = answers == Some(Ok(()));
+        self.reason = Some(match answers {
+            Some(Ok(())) => "file_unreadable",
+            // It's the backup that doesn't answer, not this file.
+            Some(Err(error)) => {
+                self.said = operation.last_words().or(self.said.take());
+                refused_by_read(&error).unwrap_or("restore_held")
+            }
+            None => failure.stopped_by(),
         });
+        if self.said.is_none() {
+            self.said = failure.said();
+        }
         self.disposition = failure.disposition();
         self.owner = FileOwner::Staging(failure);
         self.passed_over
@@ -416,6 +422,7 @@ fn select(
                 files: 0,
                 bytes: 0,
                 passed_over: false,
+                stopped: false,
                 said: None,
                 owner: FileOwner::None,
             });
@@ -522,7 +529,9 @@ fn summarize(report: &mut RestoreResult, files: &[FileRecord]) {
     report.segments_restored = 0;
     let mut complete = true;
     let mut attempted = false;
-    // What stopped the run says more than a file it went on without.
+    // What stopped the run says more than a file it never tried, or one it went
+    // on without.
+    let mut stopped_by = None;
     let mut without = None;
     report.reason = None;
     // Selection retains catalog order, grouping file records by detail.
@@ -552,7 +561,12 @@ fn summarize(report: &mut RestoreResult, files: &[FileRecord]) {
             if !done && file.passed_over {
                 went_without(&mut passed_over, reason);
             } else if !done {
-                detail.reason.get_or_insert_with(|| reason.into());
+                if file.stopped || detail.reason.is_none() {
+                    detail.reason = Some(reason.into());
+                }
+                if file.stopped {
+                    stopped_by = Some(reason);
+                }
                 let hold = match &file.owner {
                     FileOwner::Staging(failure) => Some(failure.facts().hold),
                     FileOwner::Transaction(outcome) => outcome.facts().hold,
@@ -595,7 +609,9 @@ fn summarize(report: &mut RestoreResult, files: &[FileRecord]) {
             detail.reason = passed_over;
         }
     }
-    if report.reason.is_none() {
+    if let Some(reason) = stopped_by {
+        report.reason = Some(reason.into());
+    } else if report.reason.is_none() {
         report.reason = without;
     }
     report.status = if complete {
@@ -655,7 +671,7 @@ fn execute(
             Ok(destination) => destination,
             Err(error) => {
                 report.reason_detail.get_or_insert(error.detail);
-                file.reason = Some("destination_admission_failed");
+                file.reason = Some("segment_identity");
                 continue;
             }
         };
@@ -674,6 +690,7 @@ fn execute(
                 stopped = file.accept(outcome);
             }
         }
+        file.stopped = stopped;
     }
     summarize(&mut report, &files);
     OwnedRestoreRunOutcome {

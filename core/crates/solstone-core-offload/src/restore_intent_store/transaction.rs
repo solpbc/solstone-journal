@@ -45,7 +45,9 @@ use solstone_core_retention::restore_intent::{
 /// What a hold carries is read through `Debug`, by the facts reports.
 #[derive(Debug)]
 pub(super) enum Hold {
-    Admission(#[allow(dead_code)] String),
+    Admission(String),
+    /// Less is free on this computer than the files need.
+    Space,
     Repair(#[allow(dead_code)] RepairHold),
     Obligations,
     Store(#[allow(dead_code)] StoreProblem),
@@ -1277,7 +1279,7 @@ pub(crate) use owned::{DetachedTransaction, SettledTransaction, SettlementFailur
 fn capacity_allows(available: std::io::Result<u64>, required: u64) -> Result<(), Hold> {
     match available {
         Ok(bytes) if required > 0 && bytes >= required => Ok(()),
-        Ok(_) => Err(Hold::Admission("insufficient stage capacity".into())),
+        Ok(_) => Err(Hold::Space),
         Err(error) => Err(Hold::Admission(error.to_string())),
     }
 }

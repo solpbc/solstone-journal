@@ -267,6 +267,14 @@ impl OwnedArchivePreparationFailure {
     pub fn preparation(&self) -> Option<&ActivityPreparationFailure> {
         self.preparation.as_ref()
     }
+    /// What stopped it before it got to the backup, to show the owner.
+    pub fn words(&self) -> String {
+        let reason = self.reason;
+        match self.preparation_detail().and_then(crate::without_a_path) {
+            Some(detail) => format!("{reason}: {detail}"),
+            None => reason.to_string(),
+        }
+    }
     /// Underlying local preparation error when refusal came from activity
     /// preparation rather than budget, cancellation, or configuration checks.
     pub fn preparation_detail(&self) -> Option<String> {

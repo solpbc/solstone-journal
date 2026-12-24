@@ -29,11 +29,11 @@ use std::sync::Arc;
 
 use serde_json::{Value, json};
 use solstone_core_backup::archive_readback::{OwnedSettledDirectRead, RefusedDirectRead};
-use solstone_core_offload::restore::RestoreResult;
 use solstone_core_offload::restore::owned::{
     self, OwnedRestoreFinishHold, OwnedRestoreRunOutcome, RestoreFinishRefusal,
     SettledRestoreReport,
 };
+use solstone_core_offload::restore::{RestoreResult, why_unopened};
 use solstone_core_offload::run_record::record_bring_back;
 
 use super::{ArchivePayload, PreparedArchiveWorker, entry, return_owned, runtime_facts};
@@ -429,7 +429,9 @@ fn run_pending(slot: &SharedOperationSlot, ticket: &ArchiveTicket) {
         time,
         ..
     } = input;
-    if let Some(worker) = prepare_read_in(slot, begin, repository, restic.invocation()) {
+    if let Some(worker) =
+        prepare_read_in(slot, begin, repository, restic.invocation(), why_unopened)
+    {
         match selection {
             Some(selection) => day(slot, worker, &selection, time),
             None => all(slot, worker, time),

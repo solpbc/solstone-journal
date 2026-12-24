@@ -6,6 +6,8 @@ use std::path::Path;
 #[cfg(all(unix, not(target_os = "ios")))]
 use std::path::PathBuf;
 
+#[cfg(not(target_os = "ios"))]
+use solstone_core_backup::FilesUntold;
 use solstone_core_journal_io::JournalRoot;
 #[cfg(not(target_os = "ios"))]
 use solstone_core_journal_io::activity::ActivityLease;
@@ -19,6 +21,39 @@ use std::{
 #[derive(Debug)]
 pub enum DestinationAdmissionError {
     Failed,
+}
+
+/// How many files that aren't here it couldn't tell about, and for each day why.
+#[cfg(not(target_os = "ios"))]
+fn files_untold(
+    listed: Result<solstone_core_retention::brought_back::ListedAgain, String>,
+) -> Option<FilesUntold> {
+    let untold = match listed {
+        Ok(found) => found.untold,
+        Err(error) => {
+            log::warn!("restore: files brought back and not here weren't looked at: {error}");
+            return Some(FilesUntold {
+                files: 0,
+                why: error,
+            });
+        }
+    };
+    let why: Vec<_> = untold
+        .iter()
+        .map(|untold| match untold.files {
+            Some(files) => format!("{}: {files} ({})", untold.day, untold.why),
+            None => format!("{}: {}", untold.day, untold.why),
+        })
+        .collect();
+    (!untold.is_empty()).then(|| FilesUntold {
+        // A sum without one of them would say too few, so then it's unknown.
+        files: untold
+            .iter()
+            .map(|untold| untold.files.map(|files| files as u64))
+            .sum::<Option<u64>>()
+            .unwrap_or(0),
+        why: why.join("\n"),
+    })
 }
 
 impl fmt::Display for DestinationAdmissionError {
@@ -207,13 +242,14 @@ impl AdmittedDestination {
             .ok_or(DestinationAdmissionError::Failed)
     }
 
-    /// Settle what the copy brought along, once, and refuse any from then on.
+    /// Settle what the copy brought along, once, and refuse any from then on. Say
+    /// which files that aren't here it couldn't tell about.
     #[cfg(not(target_os = "ios"))]
     pub(crate) fn settle_leftovers(
         &self,
         repository: &dyn Fn() -> Option<String>,
         backup: &solstone_core_retention::brought_back::CopiedBackup,
-    ) -> Result<(), DestinationAdmissionError> {
+    ) -> Result<Option<FilesUntold>, DestinationAdmissionError> {
         use solstone_core_retention::{brought_back, restore_intent};
         #[cfg(any(target_os = "linux", target_os = "android", windows))]
         let root = &self.root;
@@ -221,6 +257,7 @@ impl AdmittedDestination {
         let root = &self.retained_root;
         // Asked before the lock, which a restore holds only on some systems and
         // storage. Most backups carry nothing.
+        let mut untold = None;
         let leftovers = !no_leftovers(root)?;
         if leftovers || brought_back::some_may_be_missing(root) {
             #[cfg(any(target_os = "linux", target_os = "android"))]
@@ -249,13 +286,11 @@ impl AdmittedDestination {
                 .and_then(|activity| {
                     brought_back::list_again(&activity, backup).map_err(|error| error.to_string())
                 });
-            if let Err(error) = listed {
-                log::warn!("restore: files brought back and not here weren't looked at: {error}");
-            }
+            untold = files_untold(listed);
         }
         #[cfg(any(target_os = "linux", target_os = "android"))]
         self.leftovers_expected.store(false, Ordering::Relaxed);
-        Ok(())
+        Ok(untold)
     }
 
     pub(crate) fn callback_target(&self) -> &Path {
@@ -300,4 +335,28 @@ fn no_leftovers(root: &Arc<JournalRoot>) -> Result<bool, DestinationAdmissionErr
     solstone_core_retention::restore_intent::leftovers_here(root)
         .map(|found| found.is_empty())
         .map_err(|_| DestinationAdmissionError::Failed)
+}
+
+#[cfg(all(test, not(target_os = "ios")))]
+mod tests {
+    use super::*;
+    use solstone_core_retention::brought_back::{ListedAgain, Untold};
+
+    #[test]
+    fn files_nobody_could_count_are_never_said_to_be_a_number() {
+        let day = |files| Untold {
+            day: "20260101".into(),
+            files,
+            why: "no record says",
+        };
+        let said = |untold| files_untold(Ok(ListedAgain { listed: 1, untold }));
+        assert_eq!(said(vec![]), None);
+        let counted = said(vec![day(Some(2)), day(Some(3))]).unwrap();
+        assert_eq!(counted.files, 5);
+        assert_eq!(counted.why.lines().count(), 2);
+        assert_eq!(said(vec![day(Some(2)), day(None)]).unwrap().files, 0);
+        // It couldn't look at all.
+        let never = files_untold(Err("no list".into())).unwrap();
+        assert_eq!((never.files, &*never.why), (0, "no list"));
+    }
 }

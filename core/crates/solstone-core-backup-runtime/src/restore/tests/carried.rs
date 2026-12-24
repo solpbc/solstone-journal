@@ -298,6 +298,38 @@ fn an_original_put_back_outlasts_the_sweep() {
     assert_eq!(leftovers(journal.path()), 0);
 }
 
+#[test]
+fn a_file_nothing_explains_can_be_found_by_its_owner() {
+    use solstone_core_retention::restore_intent::set_aside_here;
+    let journal = tempfile::tempdir().unwrap();
+    let odd = folder("chronicle/20261009/camera/", "e");
+    let restic = Carrying::new(&[
+        (&format!("{odd}/mystery.flac"), b"like no other"),
+        (&format!("{RECORDING}/b.flac"), b"second"),
+    ]);
+    let outcome = restic.restore(journal.path());
+    assert_eq!(outcome.status, "ok", "{outcome:?}");
+    assert_eq!(outcome.untold, None);
+    let aside = set_aside_here(journal.path()).unwrap();
+    assert_eq!(aside.len(), 1, "{aside:?}");
+    assert!(aside[0].ends_with("/mystery.flac"));
+    assert_eq!(
+        fs::read(journal.path().join(&aside[0])).unwrap(),
+        b"like no other"
+    );
+}
+
+#[test]
+fn a_day_whose_record_is_damaged_is_told_with_the_restore() {
+    let journal = tempfile::tempdir().unwrap();
+    let restic = Carrying::new(&[("health/offload/20261009.jsonl", b"{damaged\n")]);
+    let outcome = restic.restore(journal.path());
+    assert_eq!(outcome.status, "ok", "{outcome:?}");
+    let untold = outcome.untold.expect("something to say");
+    assert_eq!(untold.files, 0);
+    assert!(untold.why.contains("20261009"), "{untold:?}");
+}
+
 /// When they can't be settled the restore still refuses, and the owner can
 /// still leave it for a new journal.
 #[test]

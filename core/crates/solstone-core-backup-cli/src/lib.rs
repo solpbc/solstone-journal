@@ -30,6 +30,7 @@ use solstone_core_backup_runtime::{
 };
 use solstone_core_cli_copy as copy;
 use solstone_core_offload::cli_run::{OwnedOffloadCliRun, run_cli_offload};
+use solstone_core_offload::restore::restore_step;
 use solstone_core_offload::{
     RestoreResult as OffloadRestoreResult, restore_all_offload, restore_offload_day,
 };
@@ -118,7 +119,7 @@ pub fn run_cli(args: &[String], journal: &Path) -> CliOutcome {
         )));
     }
     if hosted_restore::is_hosted_restore_invocation(args) {
-        return CliOutcome::Rendered(hosted_restore::run(args));
+        return CliOutcome::Rendered(hosted_restore::run(args, journal));
     }
     CliOutcome::Rendered(run_rendered_cli(args, journal))
 }
@@ -406,6 +407,7 @@ fn format_resolution_error(
                         bytes_expected: None,
                         bytes_restored: None,
                         error_text: Some(detail.to_owned()),
+                        untold: None,
                     },
                 ),
                 json_output,
@@ -1304,19 +1306,26 @@ fn restore_command(
         Ok(payload) => payload,
         Err(message) => return runtime_error(message),
     };
-    restore_from_payload(
+    let mut came_back = false;
+    let mut run = restore_from_payload(
         &payload,
         |destination, recovery_key| {
-            solstone_core_backup_runtime::restore::restore_during_setup(
+            let result = solstone_core_backup_runtime::restore::restore_during_setup(
                 journal,
                 services,
                 recorder,
                 destination,
                 recovery_key,
-            )
+            );
+            came_back = matches!(result.status.as_str(), "ok" | "degraded");
+            result
         },
         json_output,
-    )
+    );
+    if came_back && !json_output {
+        run.stdout += &way_out::left_by_a_restore(journal);
+    }
+    run
 }
 
 #[cfg(not(target_os = "ios"))]
@@ -1725,8 +1734,9 @@ fn offload_restore_result(result: OffloadRestoreResult, json_output: bool) -> Cl
 /// the backup tool said, and what to do.
 fn what_a_restore_adds(result: &OffloadRestoreResult) -> Vec<String> {
     let count = result.files_unreadable;
+    let reason = result.reason.as_deref();
     let said_so = matches!(
-        result.reason.as_deref(),
+        reason,
         Some("file_unreadable" | "legacy_read_failed" | "legacy_verification_failed")
     );
     let mut lines = Vec::new();
@@ -1738,6 +1748,8 @@ fn what_a_restore_adds(result: &OffloadRestoreResult) -> Vec<String> {
         lines.push(copy::text(
             "journal.cli.backup.offload.restore.step.unreadable",
         ));
+    } else if let Some(step) = reason.and_then(restore_step) {
+        lines.push(way_out::restore_step_text(step));
     }
     if !lines.is_empty() {
         lines.push(copy::text("journal.cli.backup.step.support"));
@@ -2149,10 +2161,7 @@ fn offload_restore_failure_reason(reason: &str, unreadable: u64) -> String {
         "archive_unbound" => {
             copy::text("journal.cli.backup.offload.restore.reason.archive.unbound")
         }
-        "auth_failed" => window::text(
-            copy::cli_locale(),
-            "journal.window.backup.response.destination.result.message.the.destination.rejected.the.credentials",
-        ),
+        "auth_failed" => copy::text("journal.cli.backup.offload.restore.reason.auth.failed"),
         "backup_not_ready" => {
             copy::text("journal.cli.backup.offload.restore.reason.backup.not.ready")
         }
@@ -2161,6 +2170,9 @@ fn offload_restore_failure_reason(reason: &str, unreadable: u64) -> String {
         }
         "failed" => copy::text("journal.cli.backup.offload.restore.reason.failed"),
         "file_unreadable" => files_unreadable(unreadable),
+        "hosted_entitlement_inactive" => {
+            copy::text("journal.cli.backup.offload.restore.reason.hosted.entitlement.inactive")
+        }
         "insufficient_free_space" => {
             copy::text("journal.cli.backup.offload.restore.reason.insufficient.free.space")
         }
@@ -3123,6 +3135,7 @@ mod tests {
             "destination_admission_failed",
             "failed",
             "file_unreadable",
+            "hosted_entitlement_inactive",
             "insufficient_free_space",
             "ledger_degraded",
             "legacy_read_failed",
@@ -3163,7 +3176,7 @@ mod tests {
         assert_eq!(rendered.exit_code, 1);
         assert!(
             rendered.stdout.contains(
-                "reason=the journal location these files belong to no longer exists on this computer"
+                "reason=the recording some files belong to isn't in your journal anymore, so those weren't restored"
             ),
             "{}",
             rendered.stdout
@@ -3648,6 +3661,8 @@ mod tests {
         let said = "20260101/_default/110000_001/a.webm: no answer";
         let step = copy::text("journal.cli.backup.offload.restore.step.unreadable");
         let support = copy::text("journal.cli.backup.step.support");
+        let again = way_out::restore_step_text(solstone_core_offload::restore::RestoreStep::Again);
+        let keep = way_out::restore_step_text(solstone_core_offload::restore::RestoreStep::Keep);
         let six = "6 files couldn't be read from your backup";
         let mut some = offload_result("degraded", Some("file_unreadable"));
         some.error_text = Some(said.into());
@@ -3656,7 +3671,10 @@ mod tests {
             ("restore_held", 6, vec![six, said, &step, &support]),
             ("legacy_review_held", 6, vec![six, said, &step, &support]),
             ("legacy_read_failed", 6, vec![said, &step, &support]),
-            ("restore_held", 0, vec![said, &support]),
+            ("restore_held", 0, vec![said, &again, &support]),
+            ("auth_failed", 0, vec![said, &keep, &support]),
+            ("insufficient_free_space", 0, vec![said, &again, &support]),
+            ("locked", 0, vec![said, &support]),
         ] {
             some.reason = Some(reason.into());
             some.files_unreadable = unreadable;
@@ -4256,6 +4274,7 @@ mod tests {
                     bytes_expected: counters,
                     bytes_restored: counters,
                     error_text: None,
+                    untold: None,
                 },
             )
         };

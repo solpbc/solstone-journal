@@ -63,7 +63,7 @@ mod response;
 mod restore_prepare;
 pub mod restore_report;
 mod status;
-pub use status::home_backup_observation;
+pub use status::{home_backup_observation, restore_left_open};
 mod teardown_report;
 mod validation;
 

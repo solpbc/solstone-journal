@@ -1,0 +1,16 @@
+{
+  "description": "What to do when the backup took too long to answer. \"your journal's computer\" is the one the journal runs on, which may not be the one the owner is reading on.",
+  "context": "Journal window, backup view, and the journal command line. Right after why bringing recordings back from the backup stopped. Leaving out or softening the warning can cost someone their only copy.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "e6265e94122b5fcc10e9205553ba6cdac9216ce7f78030bc6c712ed20fc271f4",
+  "max_length": 211,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

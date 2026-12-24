@@ -507,6 +507,7 @@ function createHarness(options = {}) {
   summary.setAttribute('data-backup-summary', '');
   elements.root.appendChild(summary);
   add(elements.root, 'div', { 'data-backup-way-out': '', hidden: '' });
+  add(elements.root, 'div', { 'data-backup-restored': '', hidden: '' });
   const calls = [];
   const timers = [];
   let nextTimer = 1;
@@ -534,6 +535,7 @@ function createHarness(options = {}) {
   const location = {
     origin: 'http://127.0.0.1:8080',
     pathname: '/app/backup/',
+    hash: options.hash || '',
     assigned: null,
     get href() { return this.origin + this.pathname; },
     set href(val) { this.assigned = val; },
@@ -550,6 +552,7 @@ function createHarness(options = {}) {
     URL,
     location,
     navigator,
+    localStorage: options.localStorage,
     top: null,
     open() {
       return {
@@ -1243,7 +1246,7 @@ asyncCase('held summary-only restore reports keep zero and explain actual refusa
     assert.ok(summary.textContent.includes('0 GB'));
     assert.strictEqual(rows.children.length, 0);
     const explanation = harness.root.querySelector('[data-operation-error]').textContent;
-    assert.ok(explanation.length > 0 && !explanation.includes(reason));
+    assert.ok(explanation.length > 0 && !explanation.includes(reason), `${reason}: ${explanation}`);
     explanations.push(explanation);
     assert.strictEqual(missingCopy.length, reason === 'archive_unbound' || reason === 'restore_held' ? 0 : 1);
     assert.ok(harness.banner.querySelector('.backup-spinner').hidden);
@@ -5423,6 +5426,7 @@ asyncCase('a bring-back that passed over files says how many and what to do, whi
   const step = english('journal.window.backup.offload.restore.unreadable.step');
   const held = english('journal.window.backup.copy.offload.restore.reason.labels.restore.held');
   const older = english('journal.window.backup.copy.offload.restore.reason.labels.legacy.read.failed');
+  const again = english('journal.window.backup.offload.restore.step.again');
   const shown = (block) => [...block.querySelector('details').children].slice(1).map((line) => line.textContent);
   const file = (name, reason) => ({ day: '20260101', stream: '_default', segment: '110000_001', name, reason,
     disposition: 'unattempted', files_restored: 0, bytes_restored: 0, evidence: { hold: {} } });
@@ -5446,7 +5450,7 @@ asyncCase('a bring-back that passed over files says how many and what to do, whi
     ['file_unreadable', 6, "couldn't restore everything", `${six} ${step}`],
     ['restore_held', 6, "couldn't restore everything", `${held} ${six} ${step}`],
     ['legacy_read_failed', 6, "couldn't restore everything", `${older} ${step}`],
-    ['restore_held', 0, 'restored, but not verified', held],
+    ['restore_held', 0, "couldn't restore everything", `${held} ${again}`],
   ]) {
     const root = await at(bringBack(reason, count), null);
     assert.deepStrictEqual([root.querySelector('[data-operation-phase]').textContent, root.querySelector('[data-operation-error]').textContent], [heading, line]);
@@ -5457,8 +5461,8 @@ asyncCase('a bring-back that passed over files says how many and what to do, whi
     assert.strictEqual(rows[0], "20260101/_default/110000_001/a.flac · couldn't be read from your backup");
     assert.ok(rows[1].includes('files restored: 0'));
   }
-  const again = await at({ ...bringBack(null, 6), phase: 'restoring', standing: 'running' }, null);
-  assert.ok(!again.querySelector('[data-operation-error]').textContent.includes(step), 'still at it');
+  const running = await at({ ...bringBack(null, 6), phase: 'restoring', standing: 'running' }, null);
+  assert.ok(!running.querySelector('[data-operation-error]').textContent.includes(step), 'still at it');
 
   let last = { status: 'degraded', time: 1770000000, reason: 'file_unreadable', error_text: said,
     files_unreadable: 6, files_restored: 5, bytes_restored: 2000000 };
@@ -5491,10 +5495,126 @@ asyncCase('a bring-back that passed over files says how many and what to do, whi
   assert.ok(!block.hidden && block.children[0].textContent === step, 'the step stands without a message');
   last = { ...last, reason: 'restore_held', error_text: said, files_unreadable: undefined };
   await read();
-  assert.ok(line(later.root).endsWith(held) && block.children[0].hidden, 'nothing was passed over');
+  assert.ok(line(later.root).endsWith(held) && block.children[0].textContent === again, 'nothing was passed over');
+  last = { ...last, reason: 'nothing_to_restore', status: 'no_op', error_text: null };
+  await read();
+  assert.ok(block.hidden, 'nothing went wrong');
   last = { status: 'ok', time: 1770000600, reason: null };
   await read();
   assert.ok(block.hidden && block.children.length === 0);
+});
+
+asyncCase('each reason a restore of media stops for has words, and a step that fits it', async () => {
+  const labels = 'journal.window.backup.copy.offload.restore.reason.labels.';
+  const steps = {
+    again: ['failed', 'file_unreadable', 'insufficient_free_space', 'restore_held', 'stream_marker_failed', 'something_new'],
+    conflict: ['restore_conflict'],
+    keep: ['archive_unbound', 'auth_failed', 'ledger_degraded', 'legacy_read_failed', 'legacy_review_held',
+      'legacy_verification_failed', 'missing_file_after_restore', 'repo_missing', 'segment_identity', 'segment_missing', 'verification_failed'],
+    online: ['destination_admission_failed', 'timeout'],
+    help: ['backup_not_ready', 'rclone_unavailable', 'restic_unavailable'],
+    none: ['locked', 'restore_not_published'],
+    portal: ['hosted_entitlement_inactive'],
+  };
+  for (const [step, reasons] of Object.entries(steps)) {
+    for (const reason of reasons) {
+      const said = `what the tool said about ${reason}`;
+      const harness = createHarness({ respond(call) {
+        if (call.url === '/app/backup/status') return response({ ...finishedBackup(600), next: null });
+        if (call.url === '/app/backup/offload/status') return response({ success: true, offload: { enabled: true }, days: [],
+          last_restore: { status: 'error', time: 1770000000, reason, error_text: said, files_restored: 0, bytes_restored: 0 } });
+      } });
+      await ready(harness);
+      const line = harness.root.querySelector('[data-offload-last-restore]').textContent;
+      const block = harness.root.querySelector('[data-offload-last-restore-why]');
+      const label = ['something_new', 'stream_marker_failed'].includes(reason) ? 'failed' : reason.replaceAll('_', '.');
+      if (!['file_unreadable', 'rclone_unavailable', 'restic_unavailable'].includes(reason)) {
+        assert.ok(line.endsWith(messageOf(harness, labels + label)), `${reason}: ${line}`);
+      }
+      assert.ok(!line.includes(reason), 'a code is never what the owner reads');
+      const wanted = { none: '', help: messageOf(harness, 'journal.window.backup.status.step.get.help') }[step]
+        ?? messageOf(harness, `journal.window.backup.offload.restore.step.${step}`);
+      assert.strictEqual(block.children[0].textContent, wanted, reason);
+      assert.strictEqual(block.children[0].hidden, wanted === '');
+      assert.strictEqual(block.querySelector('pre').textContent, said);
+    }
+  }
+});
+
+asyncCase('a restore of the whole journal never gets the words of bringing media back', async () => {
+  const at = async (last) => {
+    const harness = createHarness({ respond(call) {
+      if (call.url === '/app/backup/status') return response({ ...finishedBackup(600), next: null });
+      if (call.url === '/app/backup/offload/status') return response({ success: true, offload: { enabled: true }, days: [],
+        last_restore: { scope: 'journal', time: 1770000000, ...last } });
+    } });
+    await ready(harness);
+    return [harness, harness.root.querySelector('[data-offload-last-restore]').textContent,
+      harness.root.querySelector('[data-offload-last-restore-why]')];
+  };
+  // These end after the journal came back. Media can have the same code for another thing.
+  for (const reason of ['notice_history_not_rebound', 'restore_summary_missing', 'failed', 'insufficient_free_space']) {
+    const [harness, line, block] = await at({ status: 'degraded', reason });
+    const media = ['failed', 'insufficient.free.space'].map((name) => messageOf(harness, `journal.window.backup.copy.offload.restore.reason.labels.${name}`));
+    assert.ok(!media.some((words) => line.includes(words)), `${reason}: ${line}`);
+    assert.strictEqual(block.children[0].textContent, messageOf(harness, 'journal.window.backup.status.step.get.help'));
+    assert.ok(allText(block).includes(reason), 'the details have the code');
+  }
+  const [, , fine] = await at({ status: 'ok', reason: null });
+  assert.ok(fine.hidden);
+});
+
+asyncCase('what a restore of the journal left open is told until it changes or the owner hides it', async () => {
+  const paths = ['health/offload/20260101__default__110000_001.tmp-offload-0a.wedged-1/audio.flac', 'health/offload/b/two.webm'];
+  const why = '20260101: 3 (no record says)';
+  let payload = { ...finishedBackup(600), next: null, set_aside: { count: 2, files: paths },
+    last_restore: { status: 'ok', files_untold: { time: 1770000000, files: 3, error_text: why } } };
+  const kept = new Map();
+  const localStorage = { getItem: (key) => kept.get(key) ?? null, setItem: (key, value) => kept.set(key, String(value)) };
+  const reports = [];
+  const at = async (hash = '') => {
+    const harness = createHarness({ realtime: true, hash, respond(call) {
+      if (call.url === '/app/backup/status') return response(payload);
+    }, localStorage });
+    harness.window.convey = { reportError: (context) => reports.push(context) };
+    await ready(harness);
+    return harness;
+  };
+  const harness = await at();
+  const block = harness.root.querySelector('[data-backup-restored]');
+  const said = (name, count) => harness.window.JournalI18n.render(`journal.window.backup.restored.${name}`,
+    [['files_quantity', harness.window.JournalI18n.cardinalQuantity(count)], ['files', String(count)]].slice(0, name.includes('.') ? 1 : 2));
+  const lines = () => block.children.filter((child) => child.tagName === 'P').map((child) => child.textContent);
+  assert.ok(!block.hidden);
+  assert.deepStrictEqual(lines(), [`${said('aside', 2)} ${said('aside.stored', 2)} ${said('aside.step', 2)}`, said('untold', 3)]);
+  assert.deepStrictEqual([...block.querySelectorAll('pre')].map((pre) => pre.textContent), [paths.join('\n'), why]);
+  click(block.querySelector('.backup-way-out-help'));
+  assert.strictEqual(reports.length, 1);
+  assert.ok(!paths.some((name) => JSON.stringify(reports).includes(name)), 'no path leaves with the report');
+
+  const details = block.querySelector('details');
+  const read = async () => { harness.connection(false); harness.connection(true); await settle(32); };
+  await read();
+  assert.strictEqual(block.querySelector('details'), details, 'the same news is not drawn again');
+  const hide = () => click(block.querySelector('[data-restored-hide]'));
+  hide();
+  assert.ok(block.hidden && block.children.length === 0);
+  assert.ok(!paths.some((name) => [...kept.values()].join().includes(name)), 'no path stays in the browser');
+  await read();
+  assert.ok(block.hidden, 'hidden stays hidden');
+  assert.ok((await at()).root.querySelector('[data-backup-restored]').hidden, 'and after the page is opened again');
+  assert.ok(!(await at('#restored')).root.querySelector('[data-backup-restored]').hidden, 'a link to them shows them');
+
+  payload = { ...payload, set_aside: { count: 0, files: [] },
+    last_restore: { status: 'ok', files_untold: { time: 1770000900, files: 0, error_text: 'no list' } } };
+  await read();
+  assert.deepStrictEqual(lines(), [messageOf(harness, 'journal.window.backup.restored.untold.unknown')], 'a later restore is news again');
+  payload = { ...payload, set_aside: { count: 1, files: [paths[0]] }, last_restore: { status: 'ok' }, enabled: false, mode: null, last_backup: {}, answer: undefined };
+  await read();
+  assert.deepStrictEqual(lines(), [`${said('aside', 1)} ${said('aside.step', 1)}`], 'without a backup there is no storage to name');
+  payload = { ...payload, set_aside: null };
+  await read();
+  assert.ok(block.hidden);
 });
 
 asyncCase('get help opens the report with the error the summary is about, or the support site', async () => {

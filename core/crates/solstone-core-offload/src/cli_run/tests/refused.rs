@@ -294,17 +294,21 @@ fn a_file_refused_while_it_is_brought_back_says_what_it_said() {
                 (back as u64, back),
                 "{command} {code}"
             );
-            let reason = if one_file {
-                "file_unreadable"
-            } else {
-                "restore_held"
+            let reason = match code {
+                1 => "file_unreadable",
+                10 => "repo_missing",
+                11 => "locked",
+                12 => "auth_failed",
+                _ => "timeout",
             };
             assert_eq!(report.reason.as_deref(), Some(reason), "{command} {code}");
             assert_eq!(report.status, "degraded", "{command} {code}");
+            assert!(report.error_text.is_some(), "{command} {code}");
             if !one_file {
-                said.push(report);
+                said.push((report.details.len(), report.reason_detail));
             }
         }
+        // Which one it was changes neither how much was told nor the cause.
         said.dedup();
         assert_eq!(said.len(), 1, "{command}: {said:?}");
     }

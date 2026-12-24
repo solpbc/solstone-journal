@@ -1,0 +1,30 @@
+{
+  "description": "Files a restore kept apart because they match no recording.",
+  "context": "Journal window, backup view, and the journal command line. After a whole journal was restored from a backup, for as long as it is true. The files are on this computer, outside the journal's recordings.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [
+    {
+      "name": "files_quantity",
+      "type": "cardinal",
+      "numeric_style": "ungrouped"
+    },
+    {
+      "name": "files",
+      "type": "string"
+    }
+  ],
+  "format_intent": "cardinal",
+  "source_revision": "8f4109e38817cd70396323867e859917b5fef25254dd97eb60f143732bb504f8",
+  "max_length": 617,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ],
+  "selector": {
+    "name": "files_quantity",
+    "type": "cardinal"
+  }
+}

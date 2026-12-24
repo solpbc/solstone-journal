@@ -34,6 +34,7 @@ fn records(segment: &SegmentCatalog) -> Vec<FileRecord> {
             files: 0,
             bytes: 0,
             passed_over: false,
+            stopped: false,
             said: None,
             owner: FileOwner::None,
         })
@@ -348,7 +349,7 @@ fn what_a_restore_lists_again_counts_and_can_be_brought_back() {
             began: 2,
             listed: [snapshot.clone()].into(),
         };
-        assert_eq!(list_again(&activity, &backup).unwrap(), 1);
+        assert_eq!(list_again(&activity, &backup).unwrap().listed, 1);
         drop(activity);
 
         let after = crate::ledger::earlier_offload(journal.path()).unwrap();

@@ -126,7 +126,8 @@ fn unused_native_retirement_fault_retains_actual_custody_across_closed_drains() 
                                 &worker_slot,
                                 begin,
                                 None,
-                                Path::new("/must-not-open/restic")
+                                Path::new("/must-not-open/restic"),
+                                |_| "failed",
                             )
                             .is_none()
                         );

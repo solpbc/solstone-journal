@@ -35,7 +35,7 @@ mod relist;
     target_os = "windows",
     target_os = "android"
 ))]
-pub use relist::{CopiedBackup, list_again, some_may_be_missing};
+pub use relist::{CopiedBackup, ListedAgain, Untold, list_again, some_may_be_missing};
 
 /// Every segment of one day, refusing unrepresentable or duplicate identities.
 pub fn discover(root: &Arc<JournalRoot>, day: &str) -> Result<Vec<Segment>, String> {

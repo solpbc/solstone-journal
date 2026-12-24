@@ -1,0 +1,16 @@
+{
+  "description": "Follows the reason that encrypted backup is not turned on in the services portal, on the Backup page and in the terminal. \"there\" is the services portal.",
+  "context": "Follows the reason that encrypted backup is not turned on in the services portal, on the Backup page and in the terminal. \"there\" is the services portal.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "7f0023dc2b403dbc5376138793c16ff6aeb9ed30815fedd13acb1675a3e6c1fc",
+  "max_length": 176,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

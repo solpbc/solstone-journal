@@ -7424,7 +7424,7 @@
     },
     {
       "id": "journal.cli.backup.offload.restore.reason.archive.unbound",
-      "source": "d9771c85b89065484291b894c21c3af65845e16bfcc94cc8b6853f926812a708",
+      "source": "cf8e3cdbfb1c13fc49f83691f512f5cd07d46e2808c76db6e71d7e319fff42c0",
       "contract": "8a5ccf516e1ddd1e6845a51578bf3090e7732eef71f84117434e952b20202586",
       "protected": "af5570f5a1810b7af78caf4bc70a660f0df51e42baf91d4de5b2328de0e83dfc",
       "locales": [
@@ -7495,6 +7495,13 @@
           "protected": "af5570f5a1810b7af78caf4bc70a660f0df51e42baf91d4de5b2328de0e83dfc"
         }
       ]
+    },
+    {
+      "id": "journal.cli.backup.offload.restore.reason.auth.failed",
+      "source": "c8ea53942d23897a73e29556d64ffc589522c2d15b02d4915647062dac574816",
+      "contract": "8a5ccf516e1ddd1e6845a51578bf3090e7732eef71f84117434e952b20202586",
+      "protected": "af5570f5a1810b7af78caf4bc70a660f0df51e42baf91d4de5b2328de0e83dfc",
+      "locales": []
     },
     {
       "id": "journal.cli.backup.offload.restore.reason.backup.not.ready",
@@ -7572,7 +7579,7 @@
     },
     {
       "id": "journal.cli.backup.offload.restore.reason.destination.admission.failed",
-      "source": "34f97d64101e203c0a2070f834c8ffac4de4fe0c1b9b5efa564fe46f10bd33cf",
+      "source": "9f9bf00c57b6d2e5c76fe6bd9ad400c0c81bf505c40e99513a0568cd42fb3ca3",
       "contract": "8a5ccf516e1ddd1e6845a51578bf3090e7732eef71f84117434e952b20202586",
       "protected": "af5570f5a1810b7af78caf4bc70a660f0df51e42baf91d4de5b2328de0e83dfc",
       "locales": [
@@ -7646,7 +7653,7 @@
     },
     {
       "id": "journal.cli.backup.offload.restore.reason.failed",
-      "source": "33f5b84a143ea878be107fb7d090c264a3d630c255d154d1605270a5716a5815",
+      "source": "b75661372349f6097c2b0fce9936cf9d360d34511550a4c3a06bb967c2ec5e8f",
       "contract": "8a5ccf516e1ddd1e6845a51578bf3090e7732eef71f84117434e952b20202586",
       "protected": "af5570f5a1810b7af78caf4bc70a660f0df51e42baf91d4de5b2328de0e83dfc",
       "locales": [
@@ -7787,6 +7794,13 @@
       ]
     },
     {
+      "id": "journal.cli.backup.offload.restore.reason.hosted.entitlement.inactive",
+      "source": "84d805d0c5d6d424c10670738f83d2097dc92751184275e0fdd34c65bce937bd",
+      "contract": "8a5ccf516e1ddd1e6845a51578bf3090e7732eef71f84117434e952b20202586",
+      "protected": "af5570f5a1810b7af78caf4bc70a660f0df51e42baf91d4de5b2328de0e83dfc",
+      "locales": []
+    },
+    {
       "id": "journal.cli.backup.offload.restore.reason.insufficient.free.space",
       "source": "c4440c91bc3ae5d1ca81a6bdae6062c0bb558e62fe692fa015b322503bb79e55",
       "contract": "8a5ccf516e1ddd1e6845a51578bf3090e7732eef71f84117434e952b20202586",
@@ -7862,7 +7876,7 @@
     },
     {
       "id": "journal.cli.backup.offload.restore.reason.ledger.degraded",
-      "source": "a52e4c4cbf593a1851c7156a31f567f3c008a6dd24cc58688a568d6ceea551bc",
+      "source": "f38fd951655f35e2c646c5919505865fe46398a0b5d8a770a44699a641572595",
       "contract": "8a5ccf516e1ddd1e6845a51578bf3090e7732eef71f84117434e952b20202586",
       "protected": "af5570f5a1810b7af78caf4bc70a660f0df51e42baf91d4de5b2328de0e83dfc",
       "locales": [
@@ -8158,7 +8172,7 @@
     },
     {
       "id": "journal.cli.backup.offload.restore.reason.locked",
-      "source": "cbe2627bd670efb51dc1d243253aa931bfe8864c2878f59c9b5f1c5460a8665f",
+      "source": "30af5d58188dbee2b2dbe8769ce39bd7cb0152c21dd7ec63899c583a99cba48c",
       "contract": "8a5ccf516e1ddd1e6845a51578bf3090e7732eef71f84117434e952b20202586",
       "protected": "af5570f5a1810b7af78caf4bc70a660f0df51e42baf91d4de5b2328de0e83dfc",
       "locales": [
@@ -8454,7 +8468,7 @@
     },
     {
       "id": "journal.cli.backup.offload.restore.reason.repo.missing",
-      "source": "4f0a4c57d01c1df0e7dcc0b36f653fe49813e8a4b948023603aa778ae684b714",
+      "source": "1a2aaff3cbe25e559a749393a4f2c36938988f7780c061fa8475b38259720f74",
       "contract": "8a5ccf516e1ddd1e6845a51578bf3090e7732eef71f84117434e952b20202586",
       "protected": "af5570f5a1810b7af78caf4bc70a660f0df51e42baf91d4de5b2328de0e83dfc",
       "locales": [
@@ -8676,7 +8690,7 @@
     },
     {
       "id": "journal.cli.backup.offload.restore.reason.restore.held",
-      "source": "3cf78f06d36355a29e8689b6f85d23d9af055da4fde5bd6a5f3d0df3579f07ca",
+      "source": "cc9af39b8db61d94c2e36565477a97693b4fbd37ce3a5713575904012077ace3",
       "contract": "8a5ccf516e1ddd1e6845a51578bf3090e7732eef71f84117434e952b20202586",
       "protected": "af5570f5a1810b7af78caf4bc70a660f0df51e42baf91d4de5b2328de0e83dfc",
       "locales": [
@@ -8824,7 +8838,7 @@
     },
     {
       "id": "journal.cli.backup.offload.restore.reason.segment.identity",
-      "source": "bdd799098b2c5900ff477b5e1627a316de6fd5886eb2c88747e7307023d8933f",
+      "source": "0b030ca7315d414c7cc5fea97cade58d4dd0a7932792574b38efa59835389243",
       "contract": "8a5ccf516e1ddd1e6845a51578bf3090e7732eef71f84117434e952b20202586",
       "protected": "af5570f5a1810b7af78caf4bc70a660f0df51e42baf91d4de5b2328de0e83dfc",
       "locales": [
@@ -8898,7 +8912,7 @@
     },
     {
       "id": "journal.cli.backup.offload.restore.reason.segment.missing",
-      "source": "d9d8c1cc955726d9295f6a970b9276c431396ef73c21bcd6e3eab91377f917e7",
+      "source": "05d482c317fb15f3ee7c010c0841d3176865951b0128a27499a40e3fb57054ae",
       "contract": "8a5ccf516e1ddd1e6845a51578bf3090e7732eef71f84117434e952b20202586",
       "protected": "af5570f5a1810b7af78caf4bc70a660f0df51e42baf91d4de5b2328de0e83dfc",
       "locales": [
@@ -9046,7 +9060,7 @@
     },
     {
       "id": "journal.cli.backup.offload.restore.reason.timeout",
-      "source": "6b7e9c35c287d6d2ccc5258b26f5a8f1902e0613427d9750ef513f76f2708168",
+      "source": "4156aa3244e60c4d0c21af3df82e9dbead04cccd3174488d8e3756a32d9f3340",
       "contract": "8a5ccf516e1ddd1e6845a51578bf3090e7732eef71f84117434e952b20202586",
       "protected": "af5570f5a1810b7af78caf4bc70a660f0df51e42baf91d4de5b2328de0e83dfc",
       "locales": [
@@ -78118,6 +78132,13 @@
       ]
     },
     {
+      "id": "journal.cli.doctor.durability.action.restored",
+      "source": "14102fa3fcb2312ea56b52547e59e1e1bac8878903e1c8dc4502ea90afee1036",
+      "contract": "8a5ccf516e1ddd1e6845a51578bf3090e7732eef71f84117434e952b20202586",
+      "protected": "af5570f5a1810b7af78caf4bc70a660f0df51e42baf91d4de5b2328de0e83dfc",
+      "locales": []
+    },
+    {
       "id": "journal.cli.doctor.durability.action.unreadable",
       "source": "3fa4d79ecca508550bf9ffa6c30926ebe52877b882d799618b76697b19e2dd60",
       "contract": "8a5ccf516e1ddd1e6845a51578bf3090e7732eef71f84117434e952b20202586",
@@ -78856,6 +78877,13 @@
           "protected": "af5570f5a1810b7af78caf4bc70a660f0df51e42baf91d4de5b2328de0e83dfc"
         }
       ]
+    },
+    {
+      "id": "journal.cli.doctor.durability.heading.restored",
+      "source": "58821527ddcfeb6c902977b558d4514d7cdfde56e4f3549a636163585def3942",
+      "contract": "19e7d110b0675a598f9a9e24dfeb3bbb9e32c316ba52b9871ff2708989a5ef3e",
+      "protected": "af5570f5a1810b7af78caf4bc70a660f0df51e42baf91d4de5b2328de0e83dfc",
+      "locales": []
     },
     {
       "id": "journal.cli.doctor.durability.heading.unreadable",

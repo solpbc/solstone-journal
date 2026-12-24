@@ -2989,17 +2989,21 @@ m6a6f75726e616c2e77696e646f772e6261636b75702e636f70792e6f66666c6f61642e707265706
 
 m6a6f75726e616c2e77696e646f772e6261636b75702e636f70792e6f66666c6f61642e726561736f6e2e756e617661696c61626c65 = కారణం ఇక్కడ అందుబాటులో లేదు.
 
-m6a6f75726e616c2e77696e646f772e6261636b75702e636f70792e6f66666c6f61642e726573746f72652e726561736f6e2e6c6162656c732e617263686976652e756e626f756e64 = ఈ ఫైల్‌లు ఏ బ్యాకప్ రిపోజిటరీలో ఉన్నాయో బ్యాకప్ నమోదు చెప్పదు.
+m6a6f75726e616c2e77696e646f772e6261636b75702e636f70792e6f66666c6f61642e726573746f72652e726561736f6e2e6c6162656c732e617263686976652e756e626f756e64 = your journal can't tell which backup some files are in, so those weren't restored.
 
-m6a6f75726e616c2e77696e646f772e6261636b75702e636f70792e6f66666c6f61642e726573746f72652e726561736f6e2e6c6162656c732e617574682e6661696c6564 = ఎన్‌క్రిప్ట్ చేసిన బ్యాకప్ రికవరీ కీని లేదా క్రెడెన్షియల్స్‌ను తిరస్కరించింది.
+m6a6f75726e616c2e77696e646f772e6261636b75702e636f70792e6f66666c6f61642e726573746f72652e726561736f6e2e6c6162656c732e617574682e6661696c6564 = the key your journal uses couldn't open your backup.
 
-m6a6f75726e616c2e77696e646f772e6261636b75702e636f70792e6f66666c6f61642e726573746f72652e726561736f6e2e6c6162656c732e6261636b75702e6e6f742e7265616479 = ఎన్‌క్రిప్ట్ చేసిన బ్యాకప్ మీడియా రీస్టోర్ చేయడానికి సిద్ధంగా లేదు.
+m6a6f75726e616c2e77696e646f772e6261636b75702e636f70792e6f66666c6f61642e726573746f72652e726561736f6e2e6c6162656c732e6261636b75702e6e6f742e7265616479 = your backup isn't set up, so nothing can be restored from it.
 
-m6a6f75726e616c2e77696e646f772e6261636b75702e636f70792e6f66666c6f61642e726573746f72652e726561736f6e2e6c6162656c732e6661696c6564 = మీడియా రీస్టోర్ పూర్తి కాలేదు.
+m6a6f75726e616c2e77696e646f772e6261636b75702e636f70792e6f66666c6f61642e726573746f72652e726561736f6e2e6c6162656c732e64657374696e6174696f6e2e61646d697373696f6e2e6661696c6564 = your journal couldn't open your backup.
+
+m6a6f75726e616c2e77696e646f772e6261636b75702e636f70792e6f66666c6f61642e726573746f72652e726561736f6e2e6c6162656c732e6661696c6564 = media restore stopped before it finished.
+
+m6a6f75726e616c2e77696e646f772e6261636b75702e636f70792e6f66666c6f61642e726573746f72652e726561736f6e2e6c6162656c732e686f737465642e656e7469746c656d656e742e696e616374697665 = encrypted backup isn't turned on in the services portal, so media restore stopped.
 
 m6a6f75726e616c2e77696e646f772e6261636b75702e636f70792e6f66666c6f61642e726573746f72652e726561736f6e2e6c6162656c732e696e73756666696369656e742e667265652e7370616365 = మీడియా రీస్టోర్ చేయడానికి ముందు ఈ కంప్యూటర్‌కు ఇంకా ఖాళీ చోటు కావాలి.
 
-m6a6f75726e616c2e77696e646f772e6261636b75702e636f70792e6f66666c6f61642e726573746f72652e726561736f6e2e6c6162656c732e6c65646765722e6465677261646564 = మీ బ్యాకప్‌లో ఏముందో చెప్పే నమోదులో కొంత చదవలేకపోయింది, కాబట్టి రీస్టోర్ పూర్తి అవుతుందని నమ్మలేం. తర్వాతి బ్యాకప్ నడిచిన తర్వాత మళ్ళీ ప్రయత్నించండి.
+m6a6f75726e616c2e77696e646f772e6261636b75702e636f70792e6f66666c6f61642e726573746f72652e726561736f6e2e6c6162656c732e6c65646765722e6465677261646564 = some of the record of what's in your backup couldn't be read, so your journal can't tell what to restore.
 
 m6a6f75726e616c2e77696e646f772e6261636b75702e636f70792e6f66666c6f61642e726573746f72652e726561736f6e2e6c6162656c732e6c65676163792e726561642e6661696c6564 = మీ జర్నల్ ముందటి వెర్షన్ బయటికి తరలించిన మీడియా బ్యాకప్ కాపీని చదవలేకపోయింది, కాబట్టి అది రీస్టోర్ కాలేదు.
 
@@ -3007,23 +3011,25 @@ m6a6f75726e616c2e77696e646f772e6261636b75702e636f70792e6f66666c6f61642e726573746
 
 m6a6f75726e616c2e77696e646f772e6261636b75702e636f70792e6f66666c6f61642e726573746f72652e726561736f6e2e6c6162656c732e6c65676163792e766572696669636174696f6e2e6661696c6564 = మీ జర్నల్ ముందటి వెర్షన్ బయటికి తరలించిన మీడియా బ్యాకప్ కాపీ దాని నమోదుతో సరిపోలలేదు, కాబట్టి అది రీస్టోర్ కాలేదు.
 
-m6a6f75726e616c2e77696e646f772e6261636b75702e636f70792e6f66666c6f61642e726573746f72652e726561736f6e2e6c6162656c732e6c6f636b6564 = మీడియా రీస్టోర్, బ్యాకప్ నిర్వహణ పూర్తి కావడానికి వేచి ఉంది.
+m6a6f75726e616c2e77696e646f772e6261636b75702e636f70792e6f66666c6f61642e726573746f72652e726561736f6e2e6c6162656c732e6c6f636b6564 = your journal or your backup was busy, so media restore stopped. try again in a few minutes, and if this happens again, get help.
 
 m6a6f75726e616c2e77696e646f772e6261636b75702e636f70792e6f66666c6f61642e726573746f72652e726561736f6e2e6c6162656c732e6d697373696e672e66696c652e61667465722e726573746f7265 = మీడియా రీస్టోర్ పూర్తయింది, కానీ ఒక ఫైల్ ఇంకా లేదు.
 
 m6a6f75726e616c2e77696e646f772e6261636b75702e636f70792e6f66666c6f61642e726573746f72652e726561736f6e2e6c6162656c732e6e6f7468696e672e746f2e726573746f7265 = ఆ రోజుకు రీస్టోర్ చేయడానికి ఏమీ లేదు.
 
-m6a6f75726e616c2e77696e646f772e6261636b75702e636f70792e6f66666c6f61642e726573746f72652e726561736f6e2e6c6162656c732e7265706f2e6d697373696e67 = ఎన్‌క్రిప్ట్ చేసిన బ్యాకప్ రిపోజిటరీని కనుగొనలేకపోయింది.
+m6a6f75726e616c2e77696e646f772e6261636b75702e636f70792e6f66666c6f61642e726573746f72652e726561736f6e2e6c6162656c732e7265706f2e6d697373696e67 = your journal couldn't find your backup at its destination.
 
 m6a6f75726e616c2e77696e646f772e6261636b75702e636f70792e6f66666c6f61642e726573746f72652e726561736f6e2e6c6162656c732e726573746f72652e636f6e666c696374 = ఈ మీడియాలో కొంత చెందే చోట మరో ఫైల్ ఇప్పటికే ఉంది, కాబట్టి అక్కడున్న ఫైల్ ఉంచబడింది, బ్యాకప్ కాపీ రీస్టోర్ కాలేదు.
 
-m6a6f75726e616c2e77696e646f772e6261636b75702e636f70792e6f66666c6f61642e726573746f72652e726561736f6e2e6c6162656c732e726573746f72652e68656c64 = బయటికి తరలించిన ఫైళ్లను రీస్టోర్ చేయడం తాత్కాలికంగా అందుబాటులో లేదు.
+m6a6f75726e616c2e77696e646f772e6261636b75702e636f70792e6f66666c6f61642e726573746f72652e726561736f6e2e6c6162656c732e726573746f72652e68656c64 = your journal couldn't go ahead with media restore.
 
 m6a6f75726e616c2e77696e646f772e6261636b75702e636f70792e6f66666c6f61642e726573746f72652e726561736f6e2e6c6162656c732e726573746f72652e6e6f742e7075626c6973686564 = ఈసారి కొంత మీడియాను మీ జర్నల్‌లో తిరిగి పెట్టలేకపోయింది, దాని చోట ఏమీ పెట్టలేదు, కాబట్టి తర్వాత మళ్ళీ ప్రయత్నించండి.
 
-m6a6f75726e616c2e77696e646f772e6261636b75702e636f70792e6f66666c6f61642e726573746f72652e726561736f6e2e6c6162656c732e7365676d656e742e6d697373696e67 = ఆ రోజు ఇకపై లోకల్‌గా అందుబాటులో లేదు.
+m6a6f75726e616c2e77696e646f772e6261636b75702e636f70792e6f66666c6f61642e726573746f72652e726561736f6e2e6c6162656c732e7365676d656e742e6964656e74697479 = your journal couldn't match some files to one of its recordings, so those weren't restored.
 
-m6a6f75726e616c2e77696e646f772e6261636b75702e636f70792e6f66666c6f61642e726573746f72652e726561736f6e2e6c6162656c732e74696d656f7574 = మీడియా రీస్టోర్ ఎక్కువ సేపు పట్టింది. తర్వాత మళ్ళీ ప్రయత్నించండి.
+m6a6f75726e616c2e77696e646f772e6261636b75702e636f70792e6f66666c6f61642e726573746f72652e726561736f6e2e6c6162656c732e7365676d656e742e6d697373696e67 = the recording some files belong to isn't in your journal anymore, so those weren't restored.
+
+m6a6f75726e616c2e77696e646f772e6261636b75702e636f70792e6f66666c6f61642e726573746f72652e726561736f6e2e6c6162656c732e74696d656f7574 = your backup took too long to answer, so media restore stopped.
 
 m6a6f75726e616c2e77696e646f772e6261636b75702e636f70792e6f66666c6f61642e726573746f72652e726561736f6e2e6c6162656c732e766572696669636174696f6e2e6661696c6564 = రీస్టోర్ అయిన మీడియా బ్యాకప్ చెక్‌సమ్‌తో సరిపోలలేదు.
 
@@ -3313,6 +3319,16 @@ m6a6f75726e616c2e77696e646f772e6261636b75702e6f66666c6f61642e726573746f72652e656
    *[other] రీస్టోర్ చేసిన ఫైల్‌లు: { $files } · ఈ కంప్యూటర్‌కు చేరిన మొత్తం: { $size }
 }
 
+m6a6f75726e616c2e77696e646f772e6261636b75702e6f66666c6f61642e726573746f72652e737465702e616761696e = nothing was removed from your backup. restart your journal, then try again. if this happens again, get help.
+
+m6a6f75726e616c2e77696e646f772e6261636b75702e6f66666c6f61642e726573746f72652e737465702e636f6e666c696374 = if the file in your journal isn't the one you want, get help. until then, leave your backup as it is.
+
+m6a6f75726e616c2e77696e646f772e6261636b75702e6f66666c6f61642e726573746f72652e737465702e6b656570 = get help with this one. until then, leave your backup as it is: don't turn it off or change its destination. it may hold the only copy of what didn't come back.
+
+m6a6f75726e616c2e77696e646f772e6261636b75702e6f66666c6f61642e726573746f72652e737465702e6f6e6c696e65 = nothing was removed from your backup. check that your journal's computer is online, then try again. if this happens again, get help.
+
+m6a6f75726e616c2e77696e646f772e6261636b75702e6f66666c6f61642e726573746f72652e737465702e706f7274616c = turn it on there, then try again. 30 days after encrypted backup stopped, sol pbc deletes the backup it holds.
+
 m6a6f75726e616c2e77696e646f772e6261636b75702e6f66666c6f61642e726573746f72652e756e7265616461626c652e66696c65 = మీ బ్యాకప్ నుండి చదవలేకపోయింది
 
 m6a6f75726e616c2e77696e646f772e6261636b75702e6f66666c6f61642e726573746f72652e756e7265616461626c652e66696c6573 = { $i18nCategory ->
@@ -3455,6 +3471,30 @@ m6a6f75726e616c2e77696e646f772e6261636b75702e726573706f6e73652e746f6f6c2e756e737
 m6a6f75726e616c2e77696e646f772e6261636b75702e726573706f6e73652e746f6f6c2e77726f6e672e70726f64756374 = ఇక్కడ ఇన్‌స్టాల్ అయినది జర్నల్ కాదు; మీ జర్నల్ మళ్ళీ ఇన్‌స్టాల్ చేయండి.
 
 m6a6f75726e616c2e77696e646f772e6261636b75702e726573706f6e73652e746f6f6c2e77726f6e672e746172676574 = మీ జర్నల్ మరో రకం కంప్యూటర్ కోసం తయారైంది; ఈ కంప్యూటర్ వెర్షన్ మళ్ళీ ఇన్‌స్టాల్ చేయండి.
+
+m6a6f75726e616c2e77696e646f772e6261636b75702e726573746f7265642e6173696465 = { $i18nCategory ->
+    [one] restoring your journal set aside { $files } file it couldn't match to a recording. it may be a recording you want back, or a copy of something you've erased since.
+   *[other] restoring your journal set aside { $files } files it couldn't match to a recording. they may be recordings you want back, or copies of something you've erased since.
+}
+
+m6a6f75726e616c2e77696e646f772e6261636b75702e726573746f7265642e61736964652e73746570 = { $i18nCategory ->
+    [one] get help to put it back or remove it.
+   *[other] get help to put them back or remove them.
+}
+
+m6a6f75726e616c2e77696e646f772e6261636b75702e726573746f7265642e61736964652e73746f726564 = { $i18nCategory ->
+    [one] your backup's storage may still hold it too.
+   *[other] your backup's storage may still hold them too.
+}
+
+m6a6f75726e616c2e77696e646f772e6261636b75702e726573746f7265642e68696465 = hide this
+
+m6a6f75726e616c2e77696e646f772e6261636b75702e726573746f7265642e756e746f6c64 = { $i18nCategory ->
+    [one] when your journal was restored, { $files } file didn't come back, and your journal can't tell whether it was removed on purpose. get help to look for it, and keep your backup's storage until you have: it may still be there.
+   *[other] when your journal was restored, { $files } files didn't come back, and your journal can't tell whether they were removed on purpose. get help to look for them, and keep your backup's storage until you have: they may still be there.
+}
+
+m6a6f75726e616c2e77696e646f772e6261636b75702e726573746f7265642e756e746f6c642e756e6b6e6f776e = when your journal was restored, it couldn't check whether any files are missing. get help to look for any, and keep your backup's storage until you have: they may still be there.
 
 m6a6f75726e616c2e77696e646f772e6261636b75702e7374617475732e61637469766974792e6163746976652e6c6162656c_v7365747570 = బ్యాకప్ సెటప్: జరుగుతోంది
 
@@ -23639,6 +23679,13 @@ m6a6f75726e616c2e77696e646f772e73657474696e67732e7472616e7363726962652e72756e746
 
 m6a6f75726e616c2e77696e646f772e73657474696e67732e7472616e7363726962652e72756e74696d652e77696e646f77732e706172616b6565742e637070 = { "Windows" } { "parakeet.cpp" }
 
+m6a6f75726e616c2e77696e646f772e73657474696e67732e74726173682e61736964652e636f756e74 = { $i18nCategory ->
+    [one] restoring your journal set aside { $count } file it can't match to a recording, and it could be a copy of something you've erased.
+   *[other] restoring your journal set aside { $count } files it can't match to a recording, and any of them could be a copy of something you've erased.
+}
+
+m6a6f75726e616c2e77696e646f772e73657474696e67732e74726173682e61736964652e6c696e6b = open backup to see more
+
 m6a6f75726e616c2e77696e646f772e73657474696e67732e74726173682e6261636b75702e64656c6574652e72656675736564 = your storage said no. if the storage key your journal uses can't delete files, give it that permission.
 
 m6a6f75726e616c2e77696e646f772e73657474696e67732e74726173682e6261636b75702e6661696c65642e636f756e74 = { $i18nCategory ->
@@ -24042,6 +24089,11 @@ m6a6f75726e616c2e77696e646f772e73657474696e67732e74726173682e726f772e73747265746
 m6a6f75726e616c2e77696e646f772e73657474696e67732e74726173682e73656c656374696f6e2e636f756e74 = { $i18nCategory ->
     [one] { $selected } ఎంచుకున్నది
    *[other] { $selected } ఎంచుకున్నవి
+}
+
+m6a6f75726e616c2e77696e646f772e73657474696e67732e74726173682e756e726561642e636f756e74 = { $i18nCategory ->
+    [one] { $count } thing in the trash can't be read, so your journal can't recover it and won't erase it. get help with it.
+   *[other] { $count } things in the trash can't be read, so your journal can't recover them and won't erase them. get help with them.
 }
 
 m6a6f75726e616c2e77696e646f772e73657474696e67732e76616c69646174696f6e2e696e76616c6964 = చెల్లదు

@@ -16,6 +16,7 @@ use crate::context::CheckContext;
 use crate::vocabulary::{Check, ReportForm, RunnerResult, Status, make_result, truncate};
 
 use solstone_core_journal_io::durability::SET_ASIDE_MARKER;
+use solstone_core_journal_io::media::REMOVAL_RECORD_LEAF;
 
 /// The doctor names at most this many items per kind; the rest are counted.
 const NAMED_LIMIT: usize = 8;
@@ -60,6 +61,29 @@ fn relative(journal: &Path, path: &Path) -> String {
             .join("/"),
         Err(_) => path.display().to_string(),
     }
+}
+
+/// Whether a restore set this folder aside: it holds files your journal couldn't
+/// match to a recording, and one of them may be the only copy of one. The record
+/// of a removal is none of them.
+fn from_a_restore(journal: &Path, path: &str) -> bool {
+    fn has_a_file(folder: &Path) -> std::io::Result<bool> {
+        for entry in fs::read_dir(folder)? {
+            let entry = entry?;
+            if entry.file_type()?.is_dir() {
+                if has_a_file(&entry.path())? {
+                    return Ok(true);
+                }
+            } else if entry.file_name() != REMOVAL_RECORD_LEAF {
+                return Ok(true);
+            }
+        }
+        Ok(false)
+    }
+    path.strip_prefix("health/offload/")
+        .is_some_and(|name| name.contains("tmp-offload-"))
+        // One that can't be looked into may hold some.
+        && has_a_file(&journal.join(path)).unwrap_or(true)
 }
 
 /// Collect set-aside names by traversing directories dynamically.
@@ -429,13 +453,24 @@ pub fn run(context: &CheckContext, check: Check) -> RunnerResult {
         ));
         heals.extend(report.canonical_unresolved);
     }
-    if !report.set_aside.is_empty() {
+    let (restored, internal): (Vec<String>, Vec<String>) = report
+        .set_aside
+        .iter()
+        .cloned()
+        .partition(|path| from_a_restore(&context.journal_path, path));
+    if !restored.is_empty() {
+        sections.push(named(
+            "journal.cli.doctor.durability.heading.restored",
+            &restored,
+        ));
+    }
+    if !internal.is_empty() {
         sections.push(named(
             "journal.cli.doctor.durability.heading.aside",
-            &report.set_aside,
+            &internal,
         ));
-        heals.extend(report.set_aside.clone());
     }
+    heals.extend(report.set_aside.clone());
     if !report.unreadable.is_empty() {
         sections.push(named(
             "journal.cli.doctor.durability.heading.unreadable",
@@ -457,6 +492,8 @@ pub fn run(context: &CheckContext, check: Check) -> RunnerResult {
     };
     let action = if !report.refusals.is_empty() {
         copy::text("journal.cli.doctor.durability.action.refused")
+    } else if report.unreadable.is_empty() && !restored.is_empty() {
+        copy::text("journal.cli.doctor.durability.action.restored")
     } else if report.unreadable.is_empty() {
         copy::text("journal.cli.doctor.durability.action.recovered")
     } else {
@@ -558,6 +595,43 @@ mod tests {
             severity: crate::vocabulary::Severity::Advisory,
             platforms: &[],
         }
+    }
+
+    /// The owner's own files, so "no action is needed" would be untrue.
+    #[test]
+    fn files_a_restore_set_aside_have_their_own_heading_and_a_way_out() {
+        let journal = TempDir::new().expect("journal");
+        let health = journal.path().join("health");
+        let id = "0123456789abcdef".repeat(2);
+        let place = format!("offload/20260101.laptop.tmp-offload-{id}.wedged-1770000000-1");
+        fs::create_dir_all(health.join(&place)).unwrap();
+        fs::write(health.join(&place).join("audio.flac"), b"raw").unwrap();
+        fs::write(health.join("catchup-state.wedged-1700000000.json"), b"x").unwrap();
+        // Nothing of the owner's is in this one.
+        let empty = "offload/20260102.laptop.tmp-offload-0a.wedged-1770000000-1";
+        fs::create_dir_all(health.join(empty)).unwrap();
+        fs::write(health.join(empty).join(REMOVAL_RECORD_LEAF), b"{}").unwrap();
+        let context = test_context(journal.path().to_path_buf());
+        let result = run(&context, test_check()).expect("run");
+        let restored = copy::display(
+            "journal.cli.doctor.durability.heading.restored",
+            [("count", &1)],
+        );
+        let internal = copy::display(
+            "journal.cli.doctor.durability.heading.aside",
+            [("count", &2)],
+        );
+        let (first, second) = result.detail.split_once(&internal).unwrap();
+        assert!(
+            first.contains(&restored) && first.contains(&place),
+            "{first}"
+        );
+        assert!(second.contains("catchup-state") && second.contains(empty));
+        assert!(!second.contains(&place) && !first.contains(empty));
+        assert_eq!(
+            result.fix.as_deref(),
+            Some(copy::text("journal.cli.doctor.durability.action.restored").as_str())
+        );
     }
 
     #[test]

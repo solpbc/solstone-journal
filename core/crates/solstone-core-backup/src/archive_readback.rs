@@ -1173,16 +1173,17 @@ impl OwnedReadOperation {
     pub fn last_words(&self) -> Option<String> {
         self.read.execution.borrow_mut().said.take()
     }
-    /// Whether the storage still answers as this backup, asked right now. Fails
-    /// too once the read's time is up or it was cancelled.
-    pub fn backup_answers(&self) -> bool {
+    /// Whether the storage still answers as this backup, asked right now, and
+    /// what it says if it doesn't. Fails too once the read's time is up or it
+    /// was cancelled.
+    pub fn check_backup(&self) -> Result<(), ReadbackError> {
         #[cfg(any(unix, windows))]
         {
-            self.read.check_repository().is_ok()
+            self.read.check_repository()
         }
         #[cfg(not(any(unix, windows)))]
         {
-            false
+            Err(ReadbackError::Unsupported)
         }
     }
     pub fn into_owned_hold(self) -> OwnedDirectReadHold {

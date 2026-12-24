@@ -979,6 +979,16 @@ journal.window.backup.offload.restore.effects = { $files_quantity ->
        *[other] files restored: { $files } · added to this computer: { $size }
     }
 
+journal.window.backup.offload.restore.step.again = nothing was removed from your backup. restart your journal, then try again. if this happens again, get help.
+
+journal.window.backup.offload.restore.step.conflict = if the file in your journal isn't the one you want, get help. until then, leave your backup as it is.
+
+journal.window.backup.offload.restore.step.keep = get help with this one. until then, leave your backup as it is: don't turn it off or change its destination. it may hold the only copy of what didn't come back.
+
+journal.window.backup.offload.restore.step.online = nothing was removed from your backup. check that your journal's computer is online, then try again. if this happens again, get help.
+
+journal.window.backup.offload.restore.step.portal = turn it on there, then try again. 30 days after encrypted backup stopped, sol pbc deletes the backup it holds.
+
 journal.window.backup.offload.restore.unreadable.file = couldn't be read from your backup
 
 journal.window.backup.offload.restore.unreadable.files = { $files_quantity ->
@@ -6792,6 +6802,11 @@ journal.window.settings.trash.selection.count = { $quantity ->
        *[other] { $selected } selected
     }
 
+journal.window.settings.trash.unread.count = { $quantity ->
+        [one] { $count } thing in the trash can't be read, so your journal can't recover it and won't erase it. get help with it.
+       *[other] { $count } things in the trash can't be read, so your journal can't recover them and won't erase them. get help with them.
+    }
+
 journal.window.settings.visible.text.emoji = emoji
 
 journal.window.settings.facet.description.automatic = your journal suggests this description based on activities in this facet.
@@ -8520,17 +8535,19 @@ journal.window.backup.copy.offload.prepare.hint = prepare encrypted copies for r
 
 journal.window.backup.copy.offload.reason.unavailable = the reason isn't available here.
 
-journal.window.backup.copy.offload.restore.reason.labels.archive.unbound = the backup record doesn't say which backup repository these files are in.
+journal.window.backup.copy.offload.restore.reason.labels.archive.unbound = your journal can't tell which backup some files are in, so those weren't restored.
 
-journal.window.backup.copy.offload.restore.reason.labels.auth.failed = encrypted backup rejected the recovery key or credentials.
+journal.window.backup.copy.offload.restore.reason.labels.auth.failed = the key your journal uses couldn't open your backup.
 
-journal.window.backup.copy.offload.restore.reason.labels.backup.not.ready = encrypted backup is not ready to restore media.
+journal.window.backup.copy.offload.restore.reason.labels.backup.not.ready = your backup isn't set up, so nothing can be restored from it.
 
-journal.window.backup.copy.offload.restore.reason.labels.failed = media restore could not finish.
+journal.window.backup.copy.offload.restore.reason.labels.destination.admission.failed = your journal couldn't open your backup.
+
+journal.window.backup.copy.offload.restore.reason.labels.failed = media restore stopped before it finished.
 
 journal.window.backup.copy.offload.restore.reason.labels.insufficient.free.space = this computer needs more free space before restoring media.
 
-journal.window.backup.copy.offload.restore.reason.labels.ledger.degraded = some of the record of what's in your backup couldn't be read, so a restore can't be trusted to be complete. try again after the next backup runs.
+journal.window.backup.copy.offload.restore.reason.labels.ledger.degraded = some of the record of what's in your backup couldn't be read, so your journal can't tell what to restore.
 
 journal.window.backup.copy.offload.restore.reason.labels.legacy.read.failed = the backup copy of media offloaded by an earlier version of your journal couldn't be read, so it wasn't restored.
 
@@ -8538,23 +8555,27 @@ journal.window.backup.copy.offload.restore.reason.labels.legacy.review.held = me
 
 journal.window.backup.copy.offload.restore.reason.labels.legacy.verification.failed = the backup copy of media offloaded by an earlier version of your journal didn't match its record, so it wasn't restored.
 
-journal.window.backup.copy.offload.restore.reason.labels.locked = media restore is waiting for backup maintenance to finish.
+journal.window.backup.copy.offload.restore.reason.labels.locked = your journal or your backup was busy, so media restore stopped. try again in a few minutes, and if this happens again, get help.
 
 journal.window.backup.copy.offload.restore.reason.labels.missing.file.after.restore = media restore finished, but a file was still missing.
 
 journal.window.backup.copy.offload.restore.reason.labels.nothing.to.restore = nothing to restore for that day.
 
-journal.window.backup.copy.offload.restore.reason.labels.repo.missing = encrypted backup could not find the repository.
+journal.window.backup.copy.offload.restore.reason.labels.repo.missing = your journal couldn't find your backup at its destination.
 
 journal.window.backup.copy.offload.restore.reason.labels.restore.conflict = a different file is already where some of this media belongs, so the file already there was kept and the backup copy wasn't restored.
 
-journal.window.backup.copy.offload.restore.reason.labels.restore.held = restoring offloaded files is temporarily unavailable.
+journal.window.backup.copy.offload.restore.reason.labels.restore.held = your journal couldn't go ahead with media restore.
 
 journal.window.backup.copy.offload.restore.reason.labels.restore.not.published = some media couldn't be put back in your journal this time and nothing was put in its place, so try again later.
 
-journal.window.backup.copy.offload.restore.reason.labels.segment.missing = that day is no longer available locally.
+journal.window.backup.copy.offload.restore.reason.labels.segment.identity = your journal couldn't match some files to one of its recordings, so those weren't restored.
 
-journal.window.backup.copy.offload.restore.reason.labels.timeout = media restore took too long. try again later.
+journal.window.backup.copy.offload.restore.reason.labels.segment.missing = the recording some files belong to isn't in your journal anymore, so those weren't restored.
+
+journal.window.backup.copy.offload.restore.reason.labels.timeout = your backup took too long to answer, so media restore stopped.
+
+journal.window.backup.copy.offload.restore.reason.labels.hosted.entitlement.inactive = encrypted backup isn't turned on in the services portal, so media restore stopped.
 
 journal.window.backup.copy.offload.restore.reason.labels.verification.failed = restored media did not match the backup checksum.
 
@@ -8903,6 +8924,30 @@ journal.window.backup.response.tool.unsupported.location = this copy of the jour
 journal.window.backup.response.tool.wrong.product = what's installed here isn't the journal; reinstall your journal.
 
 journal.window.backup.response.tool.wrong.target = your journal was built for a different kind of computer; reinstall the version for this one.
+
+journal.window.backup.restored.aside = { $files_quantity ->
+        [one] restoring your journal set aside { $files } file it couldn't match to a recording. it may be a recording you want back, or a copy of something you've erased since.
+       *[other] restoring your journal set aside { $files } files it couldn't match to a recording. they may be recordings you want back, or copies of something you've erased since.
+    }
+
+journal.window.backup.restored.aside.step = { $files_quantity ->
+        [one] get help to put it back or remove it.
+       *[other] get help to put them back or remove them.
+    }
+
+journal.window.backup.restored.aside.stored = { $files_quantity ->
+        [one] your backup's storage may still hold it too.
+       *[other] your backup's storage may still hold them too.
+    }
+
+journal.window.backup.restored.hide = hide this
+
+journal.window.backup.restored.untold = { $files_quantity ->
+        [one] when your journal was restored, { $files } file didn't come back, and your journal can't tell whether it was removed on purpose. get help to look for it, and keep your backup's storage until you have: it may still be there.
+       *[other] when your journal was restored, { $files } files didn't come back, and your journal can't tell whether they were removed on purpose. get help to look for them, and keep your backup's storage until you have: they may still be there.
+    }
+
+journal.window.backup.restored.untold.unknown = when your journal was restored, it couldn't check whether any files are missing. get help to look for any, and keep your backup's storage until you have: they may still be there.
 
 journal.window.backup.status.backup.off = backup is off.
 
@@ -18896,6 +18941,13 @@ journal.window.settings.transcribe.runtime.on.device.parakeet.tdt = on-device { 
 journal.window.settings.transcribe.runtime.unsupported = unsupported
 
 journal.window.settings.transcribe.runtime.windows.parakeet.cpp = { $slot1 } { $slot2 }
+
+journal.window.settings.trash.aside.count = { $quantity ->
+        [one] restoring your journal set aside { $count } file it can't match to a recording, and it could be a copy of something you've erased.
+       *[other] restoring your journal set aside { $count } files it can't match to a recording, and any of them could be a copy of something you've erased.
+    }
+
+journal.window.settings.trash.aside.link = open backup to see more
 
 journal.window.settings.transcribe.languages.body = transcription works in English and 24 other European languages. we're working on full support for more, including Chinese, Hindi, Thai, Telugu and Burmese. until then, transcripts of speech in other languages won't be readable.
 

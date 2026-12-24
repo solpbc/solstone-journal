@@ -308,6 +308,7 @@ fn settled_files(files: Vec<FileRecord>) -> Vec<SettledFile> {
                 files,
                 bytes,
                 passed_over: _,
+                stopped: _,
                 said,
                 owner,
             } = file;

@@ -54,7 +54,6 @@ pub use carried::{CarriedLeftover, CarriedOutcome, leftovers_here, settle_carrie
 ))]
 pub(crate) use carried::{erased_from_backups, lost_a_line, replaced_by_a_recover};
 mod kept;
-pub use kept::erase_set_aside;
 #[cfg(any(
     target_os = "linux",
     target_os = "macos",
@@ -62,6 +61,7 @@ pub use kept::erase_set_aside;
     target_os = "android"
 ))]
 pub(crate) use kept::{Recording, recording, within};
+pub use kept::{erase_set_aside, set_aside_here};
 
 const INTENT_VERSION: u32 = 1;
 

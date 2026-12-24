@@ -1,0 +1,16 @@
+{
+  "description": "What to do when trying again cannot help.",
+  "context": "Journal window, backup view, and the journal command line. Right after why bringing recordings back from the backup stopped. Leaving out or softening the warning can cost someone their only copy.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "9975900326fa7bc54859bb86856eeb932047ab06052755bcf37e95259be9da2d",
+  "max_length": 256,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

@@ -259,7 +259,7 @@ async fn status_shape_preserves_backup_phase_discrimination() {
         assert_eq!(status, 200);
         assert_eq!(
             body.as_object().expect("object").len(),
-            25 + usize::from(cfg!(windows))
+            26 + usize::from(cfg!(windows))
         );
         assert_eq!(body["recovery_key_revocation_pending"], false);
         assert_eq!(body["recovery_key_revocation_unresolved"], false);

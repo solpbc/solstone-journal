@@ -35,7 +35,7 @@ class El {
   contains(node) { return node === this || this.children.some((child) => child.contains && child.contains(node)); }
   all(cls) { const out = []; for (const child of this.children) { if (child.className === cls) out.push(child); if (child.all) out.push(...child.all(cls)); } return out; }
 }
-const ids = ['section-trash', 'trashBar', 'trashBarIdle', 'trashBarSome', 'trashCount', 'trashSelectAll', 'trashSelectAllLabel', 'trashEmptyBtn', 'trashRecoverBtn', 'trashEraseBtn', 'trashResult', 'trashList', 'trashEraseAfterDays', 'trashHeading', 'trashConfirmHeading', 'trashConfirmBody', 'trashConfirmCancel', 'trashConfirmErase', 'trashConfirmModal', 'trashConfirmChoice', 'trashBackupsField', 'trashBackupsLine', 'trashBackupsWayOut', 'trashBackupsSetting', 'trashBackupsNote', 'trashBackupsSettingLabel', 'trashBackupsMoreSummary', 'trashBackupsMoreList'];
+const ids = ['section-trash', 'trashBar', 'trashBarIdle', 'trashBarSome', 'trashCount', 'trashSelectAll', 'trashSelectAllLabel', 'trashEmptyBtn', 'trashRecoverBtn', 'trashEraseBtn', 'trashResult', 'trashList', 'trashEraseAfterDays', 'trashHeading', 'trashConfirmHeading', 'trashConfirmBody', 'trashConfirmCancel', 'trashConfirmErase', 'trashConfirmModal', 'trashConfirmChoice', 'trashBackupsField', 'trashBackupsLine', 'trashBackupsWayOut', 'trashLeft', 'trashBackupsSetting', 'trashBackupsNote', 'trashBackupsSettingLabel', 'trashBackupsMoreSummary', 'trashBackupsMoreList'];
 const TRASH_OPENER_IDS = ['trashRecoverBtn', 'trashEraseBtn', 'trashEmptyBtn'];
 const byId = Object.fromEntries(ids.map((id) => { const el = new El('div'); el.id = id; return [id, el]; }));
 const modal = byId.trashConfirmModal;
@@ -119,7 +119,7 @@ const reads = ['leftTrash', 'drawnAlready'].map((name) => {
   assert.ok(at > 0, `${name} is sliced`);
   return html.slice(at, html.indexOf('\n}\n', at) + 3);
 }).join('');
-vm.runInContext(`${sourceNames}\n${land}\n${reads}\n${html.slice(start, end)};this.api={trashLandings,TRASH_COPY,renderTrash,loadTrash,trashEraseDate,trashResultLine,trashConfirmCopy,setupTrash,saveTrashDays,renderTrashBackups,trashSelected,trashKindMessage,trashRowNote,REMOVAL_SOURCE,removalImportedLabel,TRASH_KIND_LABEL};`, sandbox);
+vm.runInContext(`${sourceNames}\n${land}\n${reads}\n${html.slice(start, end)};this.api={trashLandings,TRASH_COPY,renderTrash,loadTrash,trashEraseDate,trashResultLine,trashConfirmCopy,setupTrash,saveTrashDays,renderTrashBackups,renderTrashLeft,trashSelected,trashKindMessage,trashRowNote,REMOVAL_SOURCE,removalImportedLabel,TRASH_KIND_LABEL};`, sandbox);
 const { api } = sandbox;
 const C = api.TRASH_COPY;
 const counted = (id, name, n) => window.JournalI18n.renderEnglish(
@@ -864,6 +864,22 @@ for (const lang of ['de', 'en']) {
   // What went wrong opens under the line, with help. What waits its turn, and
   // what the storage keeps by its own rules, has nothing to open.
   cases += 1;
+  // What an erase can't reach is said for as long as it's there.
+  {
+    const block = byId.trashLeft;
+    const show = (left) => { api.renderTrashLeft(left); return block.hidden ? null : block.children; };
+    assert.strictEqual(show({}), null);
+    assert.strictEqual(show({ set_aside: 0, unread: 0 }), null);
+    const [aside, ...more] = show({ set_aside: 2, unread: 0 });
+    assert.ok(aside.textContent.includes('2') && more.length === 0);
+    assert.strictEqual(aside.children.at(-1).href, '/app/backup/#restored');
+    assert.strictEqual(show({ set_aside: 2, unread: 0 })[0], aside, 'the same news is not drawn again');
+    const [unread, help] = show({ set_aside: 0, unread: 1 });
+    assert.strictEqual(help.heading, unread.textContent);
+    assert.strictEqual(help.help.code, 'trash_unreadable');
+    assert.strictEqual(show({ set_aside: 1, unread: 3 }).length, 3);
+    assert.strictEqual(show({}), null);
+  }
   {
     const B = C.backups;
     const line = byId.trashBackupsLine;

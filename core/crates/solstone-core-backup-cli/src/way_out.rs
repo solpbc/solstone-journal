@@ -13,6 +13,8 @@ use solstone_core_backup_runtime::BackupResult;
 use solstone_core_backup_runtime::next_step::{NextStep, next_step, next_step_after_try};
 use solstone_core_backup_runtime::schedule::scheduled;
 use solstone_core_cli_copy as copy;
+use solstone_core_offload::restore::RestoreStep;
+use solstone_core_retention::restore_intent::set_aside_here;
 use solstone_core_window_catalog as window;
 
 use super::error_copy::tool_guidance;
@@ -70,6 +72,62 @@ pub(super) fn after_run(
         .flatten()
         .map(|line| line + "\n")
         .collect()
+}
+
+/// What to do about a bring-back that stopped, in the page's words.
+pub(super) fn restore_step_text(step: RestoreStep) -> String {
+    let name = match step {
+        RestoreStep::Again => "offload.restore.step.again",
+        RestoreStep::Conflict => "offload.restore.step.conflict",
+        RestoreStep::GetHelp => "status.step.get.help",
+        RestoreStep::Keep => "offload.restore.step.keep",
+        RestoreStep::Online => "offload.restore.step.online",
+        RestoreStep::Portal => "offload.restore.step.portal",
+    };
+    window::text(copy::cli_locale(), &format!("journal.window.backup.{name}"))
+}
+
+/// What a restore of the whole journal left for its owner to settle, as the
+/// backup page says it: files it set aside, and files that didn't come back with
+/// nothing to say why.
+pub(super) fn left_by_a_restore(journal: &Path) -> String {
+    let files = |name: &str, count: usize| {
+        let quantity = window::Value::Cardinal(i64::try_from(count).unwrap_or(i64::MAX));
+        let shown = count.to_string();
+        let mut arguments = vec![("files_quantity", quantity)];
+        // The sentences after the first don't say the number again.
+        if !name.contains('.') {
+            arguments.push(("files", window::Value::String(&shown)));
+        }
+        let id = format!("journal.window.backup.restored.{name}");
+        window::render(copy::cli_locale(), &id, &arguments)
+    };
+    let mut lines = Vec::new();
+    // Where it can't look, `journal doctor` names the folder.
+    let aside = set_aside_here(journal).unwrap_or_default();
+    if !aside.is_empty() {
+        let said = ["aside", "aside.stored", "aside.step"].map(|name| files(name, aside.len()));
+        lines.push(said.join(" "));
+        lines.extend(aside);
+    }
+    let backup = get_backup_config(journal).unwrap_or_default();
+    let untold = backup
+        .get("last_restore")
+        .map_or(&Value::Null, |last| &last["files_untold"]);
+    if untold.is_object() {
+        lines.push(match untold["files"].as_u64() {
+            Some(count @ 1..) => files("untold", usize::try_from(count).unwrap_or(usize::MAX)),
+            _ => window::text(
+                copy::cli_locale(),
+                "journal.window.backup.restored.untold.unknown",
+            ),
+        });
+        lines.extend(untold["error_text"].as_str().map(str::to_owned));
+    }
+    if !lines.is_empty() {
+        lines.push(copy::text("journal.cli.backup.step.support"));
+    }
+    lines.into_iter().map(|line| line + "\n").collect()
 }
 
 fn answer<'a>(journal: &Path, config: &'a serde_json::Map<String, Value>) -> BackupAnswer<'a> {
@@ -183,6 +241,53 @@ mod tests {
 
     fn saved(reason: &str) -> Value {
         json!({"status": "error", "error_reason": reason, "time": 100})
+    }
+
+    #[test]
+    fn a_restore_ends_with_what_it_left_for_its_owner() {
+        let journal = tempfile::tempdir().unwrap();
+        assert_eq!(left_by_a_restore(journal.path()), "");
+        let place = "health/offload/20260101.laptop.110000_001.tmp-offload-0123456789abcdef0123456789abcdef.wedged-1-1";
+        std::fs::create_dir_all(journal.path().join(place)).unwrap();
+        std::fs::write(journal.path().join(place).join("audio.flac"), b"raw").unwrap();
+        let left = left_by_a_restore(journal.path());
+        let lines: Vec<_> = left.lines().collect();
+        assert_eq!(lines.len(), 3, "{left}");
+        assert_eq!(lines[1], format!("{place}/audio.flac"));
+        assert_eq!(format!("{}\n", lines[2]), HELP);
+
+        let ended = |scope: &str| {
+            solstone_core_backup::record_restore_result(
+                journal.path(),
+                "ok",
+                json!(1),
+                Value::Null,
+                scope,
+                Value::Null,
+                json!(0),
+                json!(0),
+                Value::Null,
+                Value::Null,
+                Value::Null,
+                Value::Null,
+                0,
+                None,
+            )
+            .unwrap();
+        };
+        ended("journal");
+        let untold = solstone_core_backup::FilesUntold {
+            files: 0,
+            why: "20260101: no list".into(),
+        };
+        solstone_core_backup::record_files_untold(journal.path(), &untold).unwrap();
+        // Bringing files back doesn't answer it. The next whole restore does.
+        ended("all");
+        let both = left_by_a_restore(journal.path());
+        assert_eq!(both.lines().count(), 5, "{both}");
+        assert!(both.contains("20260101: no list"));
+        ended("journal");
+        assert_eq!(left_by_a_restore(journal.path()), left);
     }
 
     #[test]

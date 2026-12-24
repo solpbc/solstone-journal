@@ -319,15 +319,15 @@ fn a_file_whose_content_changed_is_passed_over() {
 fn what_stops_every_file_stops_the_run() {
     // The storage is gone, then what the tool names: no backup there, a lock,
     // a refused key, out of time. The storage answers right after those.
-    for (stops, new, old) in [
-        "touch \"$here/fail-cat\"; exit 1",
-        "exit 10",
-        "exit 11",
-        "exit 12",
-        "exit 124",
+    for (stops, why, new, old) in [
+        ("touch \"$here/fail-cat\"; exit 1", "restore_held"),
+        ("exit 10", "repo_missing"),
+        ("exit 11", "locked"),
+        ("exit 12", "auth_failed"),
+        ("exit 124", "timeout"),
     ]
     .into_iter()
-    .flat_map(|stops| [(stops, 4, 0), (stops, 0, 4)])
+    .flat_map(|(stops, why)| [(stops, why, 4, 0), (stops, why, 0, 4)])
     {
         for passed_over_first in [false, true] {
             let backup = OnlyInBackup::new(new, old);
@@ -348,11 +348,26 @@ fn what_stops_every_file_stops_the_run() {
                 format!("{stops}, {old} old, first passed over {passed_over_first}: {told:?}");
             assert_eq!(backup.here(), [first + 1], "{case}");
             assert_eq!(backup.archive.restic.ran("dump"), stopped_at, "{case}");
-            assert_eq!(told.reason, "restore_held", "{case}");
+            assert_eq!(told.reason, why, "{case}");
             assert_eq!(told.unreadable, first as u64, "{case}");
-            assert_eq!(told.reasons()[first + 1..], ["restore_held"; 3][first..]);
+            // The one it stopped at says why. Those after it were never tried.
+            let mut after = ["restore_held"; 3];
+            after[first] = why;
+            assert_eq!(told.reasons()[first + 1..], after[first..], "{case}");
         }
     }
+}
+
+#[test]
+fn a_run_says_what_stopped_it_and_not_that_an_earlier_day_was_never_tried() {
+    let backup = OnlyInBackup::new(2, 0);
+    // Older uploads come after the newer ones, whatever day they are from.
+    backup.old_upload(0, &["audio.flac"]);
+    backup.archive.restic.during("dump", 1, "exit 124").unwrap();
+    let told = backup.bring_back_some();
+    assert_eq!(told.reasons(), ["restore_held", "timeout", "restore_held"]);
+    assert_eq!(told.reason, "timeout", "{told:?}");
+    assert_eq!(told.segments, ["restore_held", "timeout", "restore_held"]);
 }
 
 #[test]

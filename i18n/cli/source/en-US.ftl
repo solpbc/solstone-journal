@@ -877,6 +877,8 @@ journal.cli.doctor.durability.action.recovered = no action is needed: recovered 
 
 journal.cli.doctor.durability.action.refused = the journal will not start until this clears; each line above says whether it clears after the computer restarts or needs help
 
+journal.cli.doctor.durability.action.restored = get help to put back or remove the files a restore couldn't match to a recording
+
 journal.cli.doctor.durability.action.unreadable = check the paths under 'could not inspect'; any recovered records stay beside the originals and are listed here
 
 journal.cli.doctor.durability.admission.helper = { $finding ->
@@ -923,6 +925,8 @@ journal.cli.doctor.durability.heading.aside = internal files set aside ({ $count
 journal.cli.doctor.durability.heading.closed = runs closed by a later start ({ $count }):
 
 journal.cli.doctor.durability.heading.refused = starts refused ({ $count }):
+
+journal.cli.doctor.durability.heading.restored = files a restore couldn't match to a recording ({ $count }):
 
 journal.cli.doctor.durability.heading.unreadable = could not inspect ({ $count }):
 
@@ -1903,13 +1907,15 @@ journal.cli.backup.offload.restore.day.required = Provide a day or { $all_flag }
 
 journal.cli.backup.offload.restore.heading = backup offload restore:
 
-journal.cli.backup.offload.restore.reason.archive.unbound = the backup record doesn't say which backup repository these files are in
+journal.cli.backup.offload.restore.reason.archive.unbound = your journal can't tell which backup some files are in, so those weren't restored
+
+journal.cli.backup.offload.restore.reason.auth.failed = the key your journal uses couldn't open your backup
 
 journal.cli.backup.offload.restore.reason.backup.not.ready = your backup isn't set up, so the offloaded files can't be fetched back
 
-journal.cli.backup.offload.restore.reason.destination.admission.failed = the backup destination couldn't be reached
+journal.cli.backup.offload.restore.reason.destination.admission.failed = your journal couldn't open your backup
 
-journal.cli.backup.offload.restore.reason.failed = the restore attempt failed for an unspecified reason
+journal.cli.backup.offload.restore.reason.failed = the restore stopped before it finished
 
 journal.cli.backup.offload.restore.reason.file.unreadable = { $quantity ->
     [one] { $count } file couldn't be read from your backup
@@ -1918,7 +1924,7 @@ journal.cli.backup.offload.restore.reason.file.unreadable = { $quantity ->
 
 journal.cli.backup.offload.restore.reason.insufficient.free.space = there isn't enough free space on this computer to bring the files back
 
-journal.cli.backup.offload.restore.reason.ledger.degraded = the record of what was offloaded is damaged and can't be used to restore
+journal.cli.backup.offload.restore.reason.ledger.degraded = some of the record of what's in your backup couldn't be read, so your journal can't tell what to restore
 
 journal.cli.backup.offload.restore.reason.legacy.read.failed = the backup copy of media offloaded by an earlier version of your journal couldn't be read, so it wasn't restored
 
@@ -1926,7 +1932,9 @@ journal.cli.backup.offload.restore.reason.legacy.review.held = media offloaded b
 
 journal.cli.backup.offload.restore.reason.legacy.verification.failed = the backup copy of media offloaded by an earlier version of your journal didn't match its record, so it wasn't restored
 
-journal.cli.backup.offload.restore.reason.locked = the backup at the destination is locked, usually by a run that's still going or one that was interrupted
+journal.cli.backup.offload.restore.reason.locked = your journal or your backup was busy, so the restore stopped. try again in a few minutes, and if this happens again, get help
+
+journal.cli.backup.offload.restore.reason.hosted.entitlement.inactive = encrypted backup isn't turned on in the services portal, so the restore stopped
 
 journal.cli.backup.offload.restore.reason.missing.file.after.restore = a file that should have come back with the restore is missing
 
@@ -1934,23 +1942,23 @@ journal.cli.backup.offload.restore.reason.nothing.to.restore = there was nothing
 
 journal.cli.backup.offload.restore.reason.rclone.unavailable = the { $rclone_program } program isn't available
 
-journal.cli.backup.offload.restore.reason.repo.missing = there's no backup at the destination yet
+journal.cli.backup.offload.restore.reason.repo.missing = your journal couldn't find your backup at its destination
 
 journal.cli.backup.offload.restore.reason.restic.unavailable = the { $restic_program } backup program isn't available
 
 journal.cli.backup.offload.restore.reason.restore.conflict = a different file is already where at least one of these files belongs, so the file already there was kept and the backup copy wasn't restored
 
-journal.cli.backup.offload.restore.reason.restore.held = restoring offloaded files is temporarily unavailable
+journal.cli.backup.offload.restore.reason.restore.held = your journal couldn't go ahead with the restore
 
 journal.cli.backup.offload.restore.reason.restore.not.published = at least one file couldn't be put back in your journal this time and nothing was put in its place, so try again later
 
-journal.cli.backup.offload.restore.reason.segment.identity = one of your journal's recordings couldn't be verified against its own identity record
+journal.cli.backup.offload.restore.reason.segment.identity = your journal couldn't match some files to one of its recordings, so those weren't restored
 
-journal.cli.backup.offload.restore.reason.segment.missing = the journal location these files belong to no longer exists on this computer
+journal.cli.backup.offload.restore.reason.segment.missing = the recording some files belong to isn't in your journal anymore, so those weren't restored
 
 journal.cli.backup.offload.restore.reason.stream.marker.failed = the files were restored, but updating the journal's records afterward failed
 
-journal.cli.backup.offload.restore.reason.timeout = it ran too long and stopped
+journal.cli.backup.offload.restore.reason.timeout = your backup took too long to answer, so the restore stopped
 
 journal.cli.backup.offload.restore.reason.unknown.code = stopped without a reason ({ $code })
 

@@ -17,6 +17,34 @@ use crate::{
     operation::{Operation, SharedOperationSlot, Standing},
 };
 
+/// How many of the files a restore set aside the page names.
+const SET_ASIDE_NAMED: usize = 50;
+
+/// What the last whole restore set aside, while it's still here.
+fn set_aside(root: &Path) -> Value {
+    match solstone_core_retention::restore_intent::set_aside_here(root) {
+        Ok(files) => json!({
+            "count": files.len(),
+            "files": files.iter().take(SET_ASIDE_NAMED).collect::<Vec<_>>(),
+        }),
+        Err(error) => {
+            log::warn!("what a restore set aside: {error}");
+            Value::Null
+        }
+    }
+}
+
+/// Whether a restore of the whole journal left something its owner has to know:
+/// files it set aside, or files that didn't come back with nothing to say why.
+pub fn restore_left_open(root: &Path) -> bool {
+    let untold = solstone_core_backup::get_backup_config(root)
+        .is_ok_and(|backup| backup["last_restore"]["files_untold"].is_object());
+    untold
+        || set_aside(root)["count"]
+            .as_u64()
+            .is_some_and(|count| count > 0)
+}
+
 pub(crate) fn operation_value(root: &Path, operation: Option<&Operation>) -> Value {
     let Some(operation) = operation else {
         return Value::Null;
@@ -130,7 +158,7 @@ pub(crate) fn status_with_operation(
         "recovery_key_revocation_pending": revocation_pending, "recovery_key_revocation_unresolved": revocation_unresolved,
         "retention": backup.get("retention").cloned().unwrap_or(Value::Null), "offload": backup.get("offload").cloned().unwrap_or(Value::Null), "schedule": schedule(root), "checks_scheduled": scheduled.checks,
         "answer": answer.summary, "next": next, "last_backup": attempt, "last_success_current_setup": success_matches_setup,
-        "last_prune": backup.get("last_prune").cloned().unwrap_or(Value::Null), "last_offload": backup.get("last_offload").cloned().unwrap_or(Value::Null), "last_verification": check_shown(&backup, in_use.storage.as_deref()), "last_restore": backup.get("last_restore").cloned().unwrap_or(Value::Null), "hosted": hosted, "offer_hosted_reconnect": offer_hosted_reconnect, "operation": operation_value(root, operation)
+        "last_prune": backup.get("last_prune").cloned().unwrap_or(Value::Null), "last_offload": backup.get("last_offload").cloned().unwrap_or(Value::Null), "last_verification": check_shown(&backup, in_use.storage.as_deref()), "last_restore": backup.get("last_restore").cloned().unwrap_or(Value::Null), "set_aside": set_aside(root), "hosted": hosted, "offer_hosted_reconnect": offer_hosted_reconnect, "operation": operation_value(root, operation)
     })))
 }
 
@@ -224,6 +252,28 @@ fn with_cleanup_admission(value: Value) -> Value {
 
 #[cfg(test)]
 mod tests {
+    #[test]
+    fn what_a_restore_set_aside_is_counted_and_opens_the_backup_page() {
+        let root = tempfile::tempdir().unwrap();
+        assert_eq!(super::set_aside(root.path())["count"], 0);
+        assert!(!super::restore_left_open(root.path()));
+        let id = "0123456789abcdef".repeat(2);
+        let place = format!("health/offload/20260101.laptop.tmp-offload-{id}.wedged-1770000000-1");
+        let folder = root.path().join(&place);
+        std::fs::create_dir_all(&folder).unwrap();
+        for n in 0..super::SET_ASIDE_NAMED + 1 {
+            std::fs::write(folder.join(format!("{n:03}.flac")), b"raw").unwrap();
+        }
+        let aside = super::set_aside(root.path());
+        assert_eq!(aside["count"], super::SET_ASIDE_NAMED + 1);
+        assert_eq!(
+            aside["files"].as_array().unwrap().len(),
+            super::SET_ASIDE_NAMED
+        );
+        assert_eq!(aside["files"][0], format!("{place}/000.flac"));
+        assert!(super::restore_left_open(root.path()));
+    }
+
     #[test]
     fn home_issue_suppresses_active_operation_but_returns_after_each_terminal_phase() {
         use solstone_core_backup::{

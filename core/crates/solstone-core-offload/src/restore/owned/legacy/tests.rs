@@ -546,7 +546,7 @@ fn packaged_combined_restore_entry() {
             assert_eq!(report.files_restored, 0);
             // The file that didn't match holds back the two before it.
             let expected = if input.mode == "combined_tombstone" {
-                ["destination_admission_failed"; 3]
+                ["segment_identity"; 3]
             } else {
                 [
                     "legacy_review_held",

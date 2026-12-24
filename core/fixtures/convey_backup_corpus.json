@@ -168,7 +168,11 @@
             "step": "try_by_hand",
             "guidance": null
           },
-          "checks_scheduled": false
+          "checks_scheduled": false,
+          "set_aside": {
+            "count": 0,
+            "files": []
+          }
         },
         "method": "GET",
         "path": "/app/backup/status",
@@ -619,7 +623,11 @@
           },
           "success": true,
           "next": null,
-          "checks_scheduled": false
+          "checks_scheduled": false,
+          "set_aside": {
+            "count": 0,
+            "files": []
+          }
         },
         "method": "GET",
         "path": "/app/backup/status",
@@ -915,7 +923,11 @@
           },
           "success": true,
           "next": null,
-          "checks_scheduled": false
+          "checks_scheduled": false,
+          "set_aside": {
+            "count": 0,
+            "files": []
+          }
         },
         "method": "GET",
         "path": "/app/backup/status",
@@ -1211,7 +1223,11 @@
           },
           "success": true,
           "next": null,
-          "checks_scheduled": false
+          "checks_scheduled": false,
+          "set_aside": {
+            "count": 0,
+            "files": []
+          }
         },
         "method": "GET",
         "path": "/app/backup/status",

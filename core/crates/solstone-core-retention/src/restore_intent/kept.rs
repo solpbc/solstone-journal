@@ -64,6 +64,42 @@ pub fn erase_set_aside(journal: &Path, item: &Item) -> Result<(), String> {
     Ok(())
 }
 
+/// The files a restore set aside that are still here, as paths in the journal.
+/// Each may be a recording nobody else has, or a copy of one its owner erased
+/// since and [`erase_set_aside`] couldn't tell. A folder that can't be looked
+/// into is named itself, since something is in it.
+pub fn set_aside_here(journal: &Path) -> io::Result<Vec<String>> {
+    let folders = match fs::read_dir(journal.join(OFFLOAD)) {
+        Err(error) if error.kind() == io::ErrorKind::NotFound => return Ok(Vec::new()),
+        folders => folders?,
+    };
+    let mut here = Vec::new();
+    for folder in folders {
+        let folder = folder?;
+        let name = folder.file_name();
+        let Some(name) = name.to_str().filter(|name| place_of(name).is_some()) else {
+            continue;
+        };
+        if folder.file_type().is_ok_and(|kind| !kind.is_dir()) {
+            continue;
+        }
+        let place = format!("{OFFLOAD}/{name}");
+        match files_in(&folder.path()) {
+            Ok(files) => here.extend(
+                files
+                    .into_iter()
+                    .filter(|file| file != REMOVAL_RECORD_LEAF)
+                    .map(|file| format!("{place}/{file}")),
+            ),
+            // Gone since the folder was listed: an erase takes one whole.
+            Err(error) if error.kind() == io::ErrorKind::NotFound => {}
+            Err(_) => here.push(place),
+        }
+    }
+    here.sort();
+    Ok(here)
+}
+
 /// Where in the journal a set-aside folder was, from the name
 /// `carried::kept_as` gave it: its day's folder and maybe a stream's, or
 /// `None` for the journal's root. Nothing for any other name.
@@ -261,4 +297,54 @@ pub(super) fn modified_ms(path: &Path) -> Option<i64> {
         .duration_since(UNIX_EPOCH)
         .ok()?;
     i64::try_from(since.as_millis()).ok()
+}
+
+#[cfg(test)]
+#[allow(clippy::unwrap_used, clippy::indexing_slicing)]
+mod tests {
+    use super::*;
+
+    const STAMP: &str = "1770000000-1";
+
+    fn folder(journal: &Path, place: &str, files: &[&str]) -> String {
+        let id = "0123456789abcdef".repeat(2);
+        let name = format!("{OFFLOAD}/{place}tmp-offload-{id}{SET_ASIDE_MARKER}{STAMP}");
+        fs::create_dir_all(journal.join(&name)).unwrap();
+        for file in files {
+            fs::write(journal.join(&name).join(file), file).unwrap();
+        }
+        name
+    }
+
+    #[test]
+    fn a_restore_left_the_files_it_set_aside_and_nothing_else() {
+        let journal = tempfile::tempdir().unwrap();
+        let journal = journal.path();
+        assert_eq!(set_aside_here(journal).unwrap(), Vec::<String>::new());
+        let original = folder(
+            journal,
+            "20260101.laptop.",
+            &[REMOVAL_ORIGINAL_LEAF, REMOVAL_RECORD_LEAF],
+        );
+        let copy = folder(journal, "", &["audio.flac"]);
+        folder(journal, "20260102.", &[]);
+        // A line cut from the record, a restore's own record, and a folder an
+        // operator moved.
+        let offload = journal.join(OFFLOAD);
+        for name in ["20260101", "restore-intents.0123"] {
+            let cut = format!("{name}{SET_ASIDE_MARKER}{STAMP}-cut.txt");
+            fs::write(offload.join(cut), "line").unwrap();
+        }
+        fs::create_dir(offload.join(format!("parent-loss{SET_ASIDE_MARKER}{STAMP}"))).unwrap();
+        assert_eq!(
+            set_aside_here(journal).unwrap(),
+            [
+                format!("{original}/{REMOVAL_ORIGINAL_LEAF}"),
+                format!("{copy}/audio.flac"),
+            ]
+        );
+        // One that holds more than files can't be told, and it isn't nothing.
+        fs::create_dir(journal.join(&copy).join("more")).unwrap();
+        assert!(set_aside_here(journal).unwrap().contains(&copy));
+    }
 }

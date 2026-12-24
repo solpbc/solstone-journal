@@ -793,7 +793,10 @@ fn ordinary_cli_refuses_busy_activity_and_pending_whole_restore() {
         }
         let _release = Release(f.temp.path().to_owned(), pending);
         let run = run_cli_restore(f.temp.path(), Arc::new(FixedClock), None);
-        assert_eq!(run.result().reason.as_deref(), Some("restore_held"));
+        // A job passes by itself; the other needs its restore finished.
+        let reason = if pending { "restore_held" } else { "locked" };
+        assert_eq!(run.result().reason.as_deref(), Some(reason));
+        assert!(run.result().reason_detail.is_some());
         assert_eq!(run.settlement(), CliRestoreSettlement::NotStarted);
         assert_eq!(fs::read(path).unwrap(), original);
         assert_eq!(fs::read(f.raw()).unwrap(), b"abc");
@@ -844,7 +847,7 @@ fn busy_activity_lease_refuses_cli_restore_as_activity_busy_not_identity_changed
             .unwrap();
     let run = run_cli_restore(f.temp.path(), Arc::new(FixedClock), None);
     assert_eq!(run.result().status, "refused");
-    assert_eq!(run.result().reason.as_deref(), Some("restore_held"));
+    assert_eq!(run.result().reason.as_deref(), Some("locked"));
     assert_eq!(run.settlement(), CliRestoreSettlement::NotStarted);
     let detail = run.result().reason_detail.as_deref().unwrap_or("");
     assert!(

@@ -338,6 +338,7 @@ impl LegacyRestoreReview {
                 files: 0,
                 bytes: 0,
                 passed_over: false,
+                stopped: false,
                 said: None,
                 owner: FileOwner::None,
             })
@@ -390,8 +391,8 @@ impl LegacyRestoreReview {
             ) {
                 // The same bytes were read a moment ago, so it isn't the upload.
                 Err(failure) => {
-                    file.reason = Some("restore_held");
-                    file.said = self.operation.last_words();
+                    file.reason = Some(failure.stopped_by());
+                    file.said = self.operation.last_words().or_else(|| failure.said());
                     file.disposition = failure.disposition();
                     file.owner = FileOwner::Staging(failure);
                     stopped = true;

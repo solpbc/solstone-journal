@@ -201,3 +201,47 @@ fn the_page_has_words_for_every_reason_a_run_stops_with() {
         assert!(labels.contains(&format!("\"{reason}\": ")), "{reason}");
     }
 }
+
+/// The page and the terminal choose a step by the same rule.
+#[test]
+fn the_page_has_the_step_for_every_reason_a_bring_back_stops_with() {
+    use solstone_core_offload::restore::{OFFLOAD_RESTORE_REASONS, RestoreStep, restore_step};
+    let page = include_str!("../../assets/backup.js");
+    let table = |name: &str, end: &str| {
+        let after = page.split(&format!("const {name} = ")).nth(1).unwrap();
+        after.split(end).next().unwrap()
+    };
+    let plain = table("RESTORE_PLAIN", "];");
+    let keep = table("RESTORE_KEEP", "];");
+    let steps = table("RESTORE_STEPS", "};").split([',', '{']);
+    let steps: Vec<_> = steps.map(str::trim).collect();
+    for reason in OFFLOAD_RESTORE_REASONS {
+        let step = restore_step(reason);
+        let quoted = format!("'{reason}'");
+        assert_eq!(plain.contains(&quoted), step.is_none(), "{reason}");
+        assert_eq!(
+            keep.contains(&quoted),
+            step == Some(RestoreStep::Keep),
+            "{reason}"
+        );
+        let named = match step {
+            Some(RestoreStep::Conflict) => Some("conflict"),
+            Some(RestoreStep::GetHelp) => Some("help"),
+            Some(RestoreStep::Online) => Some("online"),
+            Some(RestoreStep::Portal) => Some("portal"),
+            _ => None,
+        };
+        let entry = named.map(|name| format!("{reason}: '{name}'"));
+        assert_eq!(
+            steps
+                .iter()
+                .any(|step| step.starts_with(&format!("{reason}: "))),
+            entry.is_some(),
+            "{reason}"
+        );
+        assert!(
+            entry.is_none_or(|entry| steps.contains(&&*entry)),
+            "{reason}"
+        );
+    }
+}
