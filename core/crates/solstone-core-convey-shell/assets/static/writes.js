@@ -36,6 +36,8 @@
 // change still open. Afterwards the first press of each change of that kind
 // asks: once for each setting, and for a setting with its own kind just once.
 // If the one from before the lock is still on its way, a yes waits for it to end.
+// Where that one was made and this one can be made twice, this one isn't sent and
+// is `unconfirmed`: nobody knows any more whether it was the same.
 //
 // `first` is for what has to be known before the change can go, such as what was
 // there before. It only reads, and `send` is given what it answers with. Until
@@ -428,7 +430,7 @@
         }
         return answer;
       });
-      sent.over = sent.answer.then(() => {});
+      sent.over = sent.answer.then(() => {}, () => {});
       return sent;
     }
 
@@ -459,7 +461,11 @@
       if (out.some((sent) => !sent.answered)) {
         act.held = true;
         waitUnsent();
-        await Promise.all(out.map((sent) => sent.over));
+        // One that has ended itself doesn't hang on them any longer.
+        await Promise.race([
+          Promise.all(out.map((sent) => sent.over)),
+          new Promise((stop) => ended.signal.addEventListener('abort', stop))
+        ]);
         act.unsent = null;
       }
       if (out.some((sent) => ['unknown', 'denied'].includes(sent.answered))) act.end({ state: 'not_sent' });
@@ -529,7 +535,7 @@
         act.end({ state: 'not_sent' });
         return false;
       }
-      const out = last ? [] : Array.from(sealed).filter((sent) => sent.mark === mark && !sent.answered);
+      const out = Array.from(sealed).filter((sent) => sent.mark === mark && !sent.answered);
       act.held = false;
       if (!(await acknowledged())) {
         held(last);

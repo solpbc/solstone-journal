@@ -2179,6 +2179,49 @@ test('once it has gone behind the first, the time it waited for that is over', a
   assert.deepStrictEqual([next.state, page.journal.commits], ['saved', ['old one', 'newer']]);
 });
 
+test('one from before a lock is waited for also when another kind to the same subject was lost since', async () => {
+  const page = await makePage();
+  page.journal.next = 'hold';
+  page.press('on, old', { kind: 'on' });
+  await flush();
+  page.lock();
+  page.unlock();
+  await flush();
+  page.journal.next = 'no-answer';
+  page.press('off', { kind: 'off' });
+  await page.clock.advance(40000);
+  page.journal.next = 'ok';
+  page.answers.push(true);
+  const next = page.press('on, newer', { kind: 'on' });
+  await flush();
+  assert.deepStrictEqual([next.state, page.journal.writes, page.journal.commits], [null, 2, []]);
+  page.journal.waiting.splice(0).forEach((end) => end('ok'));
+  await flush();
+  assert.deepStrictEqual([next.state, page.journal.commits], ['saved', ['on, old', 'on, newer']]);
+});
+
+test('a change that ends while it waits is let go of, though the one before it never ends', async () => {
+  for (const ends of ['a lock', 'half a minute', 'a lost link']) {
+    const { page } = await overtaking({ ask: false });
+    page.answers.push(true);
+    // Another text, so that the first press here ends and only this one waits.
+    const kept = (() => {
+      const send = () => page.ctx.read('/api/thing', { method: 'PUT', body: '{"value":"newest"}' });
+      page.press('newest', { send });
+      return new WeakRef(send);
+    })();
+    await flush();
+    assert.strictEqual(page.journal.writes, 1);
+    if (ends === 'a lock') page.lock();
+    else if (ends === 'a lost link') page.setLink(false);
+    else await page.clock.advance(31000);
+    await flush();
+    await collected();
+    assert.strictEqual(kept.deref(), undefined, ends);
+    assert.strictEqual(page.journal.waiting.length, 1, 'the first is still out');
+  }
+});
+
 test('one of another kind may still be on its way', async () => {
   const page = await makePage();
   page.journal.next = 'hold';
