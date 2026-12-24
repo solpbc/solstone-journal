@@ -1,0 +1,16 @@
+{
+  "description": "Words an owner might type into the filter on the more view to find this view. They are never shown.",
+  "context": "Journal window, more view. Search words for one view, separated by commas. Give the everyday words people type in your language, as many as are natural, rather than one for each English word. Keep product names, and keep the commas.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "f153bae1323c9b1d7792d42056913f35fb39d9a83610af4e5e748b168c13f6aa",
+  "max_length": 400,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

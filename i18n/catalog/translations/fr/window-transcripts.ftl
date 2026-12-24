@@ -5446,12 +5446,6 @@ journal.window.health.integrity.facets.files = { $quantity ->
    *[other] { $count } fichiers
     }
 
-journal.window.health.integrity.facets.more = { $quantity ->
-    [one] afficher { $count } de plus
-    [many] afficher { $count } de plus
-   *[other] afficher { $count } de plus
-    }
-
 journal.window.health.integrity.facets.newest = le plus récent : { $day }
 
 journal.window.health.integrity.facets.title = { $quantity ->

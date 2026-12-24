@@ -5037,11 +5037,6 @@ journal.window.health.integrity.facets.files = { $quantity ->
    *[other] { $count } ఫైల్‌లు
     }
 
-journal.window.health.integrity.facets.more = { $quantity ->
-    [one] మరో { $count } చూపండి
-   *[other] మరో { $count } చూపండి
-    }
-
 journal.window.health.integrity.facets.newest = తాజాది: { $day }
 
 journal.window.health.integrity.facets.title = { $quantity ->

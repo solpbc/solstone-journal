@@ -751,6 +751,7 @@ async function testCase(name, fn) {
     h.context.fetch = async () => { throw new Error('connection interrupted'); };
     h.window.apiJson = async (url, opts) => {
       if (opts?.method === 'PUT') throw new Error('connection interrupted');
+      if (url.includes('transcribe')) return { backends: [], parakeet_embedded: true };
       return { transcribe: { backend: 'parakeet', confidential_audio: false } };
     };
     await run(h, `parakeetEmbedded = true; populateFields({identity: {timezone: 'UTC'}, transcribe: {}}); saveTranscribeProcessing('local')`);
@@ -797,6 +798,49 @@ async function testCase(name, fn) {
       await run(h, `readTranscribeProcessing(${JSON.stringify({ transcribe })}); renderTranscribeProcessing()`);
       assert.strictEqual(select.value, expected, JSON.stringify(transcribe));
     }
+  });
+
+  await testCase('on a computer with confidential processing, speech has the one choice thinking has', async () => {
+    const h = createHarness();
+    const select = h.document.getElementById('field-transcribe-processing');
+    const hidden = (id) => Boolean(h.document.getElementById(id).hidden);
+    const shown = () => [hidden('transcribeProcessingField'), select.value, hidden('transcribeBackendField'), hidden('transcribeEngineSettings') && hidden('transcribeResourceInfo')];
+    const read = (transcribe) => run(h, `populateFields({identity: {timezone: 'UTC'}, transcribe: ${JSON.stringify(transcribe)}})`);
+
+    // Without the service there is nothing to choose but the engine.
+    await read({ backend: 'parakeet', confidential_audio: true });
+    assert.deepStrictEqual([hidden('transcribeProcessingField'), hidden('transcribeBackendField')], [true, false]);
+
+    await run(h, 'confidentialSpeech = true');
+    await read({ backend: 'parakeet', confidential_audio: true });
+    assert.deepStrictEqual(shown(), [false, 'confidential', true, true], 'an engine here has no say in speech that leaves');
+    await read({ backend: 'parakeet-cpp', confidential_audio: false });
+    assert.deepStrictEqual(shown(), [false, 'local', false, false]);
+    // With nothing chosen it goes to the service, as the transcriber has it.
+    await read({ backend: 'parakeet' });
+    assert.deepStrictEqual(shown(), [false, 'confidential', true, true]);
+
+    assert.strictEqual(hidden('transcribeProcessingSetup'), true, 'it is set up already');
+
+    const writes = [];
+    let reads = 0;
+    h.context.fetch = async (_url, options) => {
+      if (!options?.body) {
+        reads += 1;
+        return response({ backends: [], confidential_speech: true });
+      }
+      const { data } = JSON.parse(options.body);
+      writes.push(data);
+      return response({ success: true, config: { transcribe: { backend: 'parakeet', ...data } } });
+    };
+    for (const choice of ['confidential', 'local']) {
+      select.value = choice;
+      select.dispatchEvent(event('change', { bubbles: true }));
+      await settle();
+      assert.strictEqual(select.value, choice);
+    }
+    assert.deepStrictEqual(writes, [{ confidential_audio: true }, { confidential_audio: false }]);
+    assert.strictEqual(reads, 2, 'what else the section says about speech is read again');
   });
 
   await testCase('facet log dates keep local days after UTC midnight', async () => {
@@ -848,6 +892,11 @@ async function testCase(name, fn) {
       assert.strictEqual(Boolean(row.querySelector('.facet-list-muted')), config.muted);
       assert.ok(row.querySelector('.facet-list-chevron'));
     }
+    const list = harness.document.getElementById('facetsList');
+    const muted = rows.map((row) => Boolean(row.querySelector('.facet-list-muted')));
+    assert.deepStrictEqual(muted, muted.slice().sort((a, b) => a - b), 'the muted ones come last');
+    assert.ok(muted.includes(true) && muted.includes(false));
+    assert.strictEqual(list.children[0].classList.contains('facets-list-action'), true, 'adding one comes first');
     harness.facets.clear();
     await run(harness, 'loadFacetsList()');
     const empty = harness.document.querySelector('#facetsList .facets-list-empty');

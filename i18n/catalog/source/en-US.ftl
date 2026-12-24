@@ -157,9 +157,9 @@ journal.window.agents.connection.again.action = connect { $agent_name } again
 
 journal.window.agents.connection.again.instructions = set { $agent_name } up again, or moved it to another device? connect it again from here and it stays this agent, with its memories and what it may see. the one connected now stops working once the new one connects.
 
-journal.window.agents.connection.agents.on.this.device.and.through = agents on this device, and through solstone.me, keep working.
+journal.window.agents.connection.agents.on.this.device.and.through = agents on your journal's computer, and through solstone.me, keep working.
 
-journal.window.agents.connection.agents.on.this.device.keep.working = agents on this device keep working.
+journal.window.agents.connection.agents.on.this.device.keep.working = agents on your journal's computer keep working.
 
 journal.window.agents.connection.agents.through.solstone.me.keep.working = agents through solstone.me keep working.
 
@@ -260,16 +260,16 @@ journal.window.agents.local.address.taken = on, but something else has the addre
 
 journal.window.agents.local.addresses.one.taken = on, but something else has one of your journal's addresses
 
-journal.window.agents.local.taken.address.warning = something else on this device is using { $address }. an agent that uses that address reaches whatever is there, not your journal. that may be a journal under another login on this device, or a program pretending to be your journal. until this clears, don't enter a pairing code on a page opened through { $address }, and close any that is open.
+journal.window.agents.local.taken.address.warning = something else on your journal's computer is using { $address }. an agent that uses that address reaches whatever is there, not your journal. that may be a journal under another login on that computer, or a program pretending to be your journal. until this clears, don't enter a pairing code on a page opened through { $address }, and close any that is open.
 
 journal.window.agents.local.taken.addresses.warning = { $quantity ->
-        [one] something else on this device is using this address. an agent that uses one reaches whatever is there, not your journal. that may be a journal under another login on this device, or a program pretending to be your journal. until this clears, don't enter a pairing code on a page opened through { $addresses }. if one is open, close it.
-       *[other] something else on this device is using these addresses. an agent that uses one reaches whatever is there, not your journal. that may be a journal under another login on this device, or a program pretending to be your journal. until this clears, don't enter a pairing code on a page opened through { $addresses }. if one is open, close it.
+        [one] something else on your journal's computer is using this address. an agent that uses one reaches whatever is there, not your journal. that may be a journal under another login on that computer, or a program pretending to be your journal. until this clears, don't enter a pairing code on a page opened through { $addresses }. if one is open, close it.
+       *[other] something else on your journal's computer is using these addresses. an agent that uses one reaches whatever is there, not your journal. that may be a journal under another login on that computer, or a program pretending to be your journal. until this clears, don't enter a pairing code on a page opened through { $addresses }. if one is open, close it.
     }
 
 journal.window.agents.me.off.confirm.action = turn off solstone.me
 
-journal.window.agents.me.off.confirm.body = any agents on this device, your wifi or VPN, or your own domain keep working. agents reaching your journal through solstone.me stop connecting, and your journal stays untouched. turning this off here changes nothing in the services portal.
+journal.window.agents.me.off.confirm.body = any agents on your journal's computer, your wifi or VPN, or your own domain keep working. agents reaching your journal through solstone.me stop connecting, and your journal stays untouched. turning this off here changes nothing in the services portal.
 
 journal.window.agents.me.off.receipt = solstone.me is off. your address and agent pairings are kept.
 
@@ -331,7 +331,7 @@ journal.window.agents.move.byo.relay.agents.count = { $quantity ->
        *[other] you also have solstone.me on. { $agents } agents connect through it: { $agent_names }.
     }
 
-journal.window.agents.network.certificate.agent.variables = when starting Claude Code, set { $claude_variable } to that file. for Codex CLI, set { $codex_variable } to it. keep TLS verification on. use these settings only for the agent that needs this address: it will trust any certificate your journal's CA signs. these settings do not make your browser trust the CA. if this device's network address changes, use its new address; the same CA signs its new certificate.
+journal.window.agents.network.certificate.agent.variables = when starting Claude Code, set { $claude_variable } to that file. for Codex CLI, set { $codex_variable } to it. keep TLS verification on. use these settings only for the agent that needs this address: it will trust any certificate your journal's CA signs. these settings do not make your browser trust the CA. if the network address of your journal's computer changes, use the new one; the same CA signs its new certificate.
 
 journal.window.agents.pair.again.check.agent = enter the code on that page, check it names { $agent_name }, and connect.
 
@@ -975,8 +975,8 @@ journal.window.backup.offload.restore.capacity.expectation = restoring { $restor
 journal.window.backup.offload.restore.day.accessible.name = restore this day: { $day }
 
 journal.window.backup.offload.restore.effects = { $files_quantity ->
-        [one] files restored: { $files } · added to this computer: { $size }
-       *[other] files restored: { $files } · added to this computer: { $size }
+        [one] files restored: { $files } · added to your journal's computer: { $size }
+       *[other] files restored: { $files } · added to your journal's computer: { $size }
     }
 
 journal.window.backup.offload.restore.step.again = nothing was removed from your backup. try again, and if this happens again, get help.
@@ -7474,7 +7474,7 @@ journal.window.agents.byo.dns.copy.unchecked.not.checked.yet = not checked yet
 
 journal.window.agents.byo.outside.copy.outside.not.ready.your.journal.doesn.t.have.its = your journal doesn't have its certificate yet.
 
-journal.window.agents.byo.outside.copy.outside.ok.your.address.reaches.your.journal.through = your address reaches your journal through your server. this check runs from this device, so if an agent still can't connect, check your server's firewall.
+journal.window.agents.byo.outside.copy.outside.ok.your.address.reaches.your.journal.through = your address reaches your journal through your server. this check runs from your journal's computer, so if an agent still can't connect, check your server's firewall.
 
 journal.window.agents.byo.outside.copy.outside.unreachable.your.address.doesn.t.reach.your = your address doesn't reach your journal yet. check that port 443 is open on your server and in your provider's firewall.
 
@@ -7690,7 +7690,7 @@ journal.window.agents.section.heading.paused = paused
 
 journal.window.agents.section.heading.suggestions = suggestions
 
-journal.window.agents.section.heading.turn.off.agents.on.this.device = turn off agents on this device?
+journal.window.agents.section.heading.turn.off.agents.on.this.device = turn off agents on your journal's computer?
 
 journal.window.agents.section.heading.turn.off.agents.on.your.network = turn off agents on your network?
 
@@ -7770,9 +7770,9 @@ journal.window.agents.status.text.on.but.solstone.me.didn.t = on, but solstone.m
 
 journal.window.agents.status.text.on.but.something.else.has.the = on, but something else has the address
 
-journal.window.agents.status.text.on.but.this.device.isn.t = on, but this device isn't on a network your journal can use
+journal.window.agents.status.text.on.but.this.device.isn.t = on, but your journal's computer isn't on a network your journal can use
 
-journal.window.agents.status.text.on.but.your.journal.can.t = on, but your journal can't read this device's addresses
+journal.window.agents.status.text.on.but.your.journal.can.t = on, but your journal can't read its computer's addresses
 
 journal.window.agents.status.text.on.but.your.journal.couldn.t = on, but your journal couldn't open its addresses
 
@@ -7876,9 +7876,9 @@ journal.window.agents.visible.text.agents.on.other.devices.on.your = agents on o
 
 journal.window.agents.visible.text.agents.on.the.same.device.as = agents on the same device as your journal
 
-journal.window.agents.visible.text.agents.on.this.device.can.t = agents on this device can't reach your journal. the ones you connected are kept, with what each may see, for when you turn this back on.
+journal.window.agents.visible.text.agents.on.this.device.can.t = agents on your journal's computer can't reach your journal. the ones you connected are kept, with what each may see, for when you turn this back on.
 
-journal.window.agents.visible.text.agents.on.this.device.stop.reaching = agents on this device stop reaching your journal within a few seconds.
+journal.window.agents.visible.text.agents.on.this.device.stop.reaching = agents on your journal's computer stop reaching your journal within a few seconds.
 
 journal.window.agents.visible.text.agents.on.your.network = agents on your network
 
@@ -7890,7 +7890,7 @@ journal.window.agents.visible.text.an.agent.anywhere.through.solstone.me = an ag
 
 journal.window.agents.visible.text.an.agent.on.another.device.on = an agent on another device on your wifi or VPN · use the address on the same network as that device
 
-journal.window.agents.visible.text.an.agent.that.uses.it.reaches = an agent that uses it reaches whatever is there, not your journal. that may be a journal under another login on this device, or a program pretending to be your journal.
+journal.window.agents.visible.text.an.agent.that.uses.it.reaches = an agent that uses it reaches whatever is there, not your journal. that may be a journal under another login on your journal's computer, or a program pretending to be your journal.
 
 journal.window.agents.visible.text.and = and
 
@@ -7924,7 +7924,7 @@ journal.window.agents.visible.text.from.the.device.running.your.journal = from t
 
 journal.window.agents.visible.text.how.your.agents.reach.your.journal = how your agents reach your journal
 
-journal.window.agents.visible.text.if.another.device.can.t.reach = if another device can't reach them, check whether this device's firewall is blocking incoming connections.
+journal.window.agents.visible.text.if.another.device.can.t.reach = if another device can't reach them, check whether the firewall on your journal's computer is blocking incoming connections.
 
 journal.window.agents.visible.text.if.the.device.running.your.journal = if the device running your journal can run OpenSSH alongside it, forward TCP port 443 from a public server you control to this address, keeping the encrypted bytes intact.
 
@@ -7998,21 +7998,21 @@ journal.window.agents.visible.text.the.open.code.no.longer.works = the open code
 
 journal.window.agents.visible.text.the.part.of.your.journal.that = the part of your journal that serves agents isn't running, so these addresses are closed.
 
-journal.window.agents.visible.text.the.part.of.your.journal.that.variant2 = the part of your journal that serves agents isn't running, so agents on this device can't reach it.
+journal.window.agents.visible.text.the.part.of.your.journal.that.variant2 = the part of your journal that serves agents isn't running, so agents on your journal's computer can't reach it.
 
 journal.window.agents.visible.text.the.relay.sol.pbc.runs.sees = the relay { $slot1 } runs sees the network addresses on each end, when they connect, and how much passes. a published rule for your address lets only your journal get its certificate, not the relay. whoever controls the solstone.me name (today, { $slot2 } and Cloudflare) could change that rule, get a certificate of its own and read what your agents read. { $slot3 } doesn't. a new certificate would normally show in public certificate logs. a credential seen that way would let someone reach your journal until you disconnect the agent; a key you created, until you revoke it.
 
 journal.window.agents.visible.text.the.server.s.openssh.must.let = the server's OpenSSH must let this forward listen publicly on port 443: set GatewayPorts to yes, and use a login that may listen on that port.
 
-journal.window.agents.visible.text.these.addresses.can.change.when.this = these addresses can change when this device joins a network again. if one does, give your agent the new one. you may need to connect it again with a new pairing code.
+journal.window.agents.visible.text.these.addresses.can.change.when.this = these addresses can change when your journal's computer joins a network again. if one does, give your agent the new one. you may need to connect it again with a new pairing code.
 
 journal.window.agents.visible.text.this.address.goes.into.public.certificate = this address goes into public certificate logs for good.
 
 journal.window.agents.visible.text.this.code.is.no.longer.open = this code is no longer open. if you entered it, finish on your journal's page in your browser.
 
-journal.window.agents.visible.text.this.device.has.no.local.network = this device has no local network or VPN address your journal can use right now. your journal uses local network and VPN addresses only, not public ones or a cable plugged straight between two devices. it opens its addresses on its own when this device joins a network it can use.
+journal.window.agents.visible.text.this.device.has.no.local.network = your journal's computer has no local network or VPN address your journal can use right now. your journal uses local network and VPN addresses only, not public ones or a cable plugged straight between two devices. it opens its addresses on its own when that computer joins a network it can use.
 
-journal.window.agents.visible.text.this.device.isn.t.reaching.solstone = this device isn't reaching solstone.me right now, so agents can't reach your journal through it. your journal keeps trying on its own.
+journal.window.agents.visible.text.this.device.isn.t.reaching.solstone = your journal's computer isn't reaching solstone.me right now, so agents can't reach your journal through it. your journal keeps trying on its own.
 
 journal.window.agents.visible.text.this.isn.t.available.in.this = this isn't available in this version of your journal yet.
 
@@ -8026,7 +8026,7 @@ journal.window.agents.visible.text.two.records.at.your.dns.host = two records at
 
 journal.window.agents.visible.text.until.it.can.these.addresses.stay = until it can, these addresses stay closed. your connected agents and what each may see don't change.
 
-journal.window.agents.visible.text.until.it.can.this.stays.as = until it can, this stays as it was, and right now agents on this device can't reach your journal. your connected agents and what each may see don't change.
+journal.window.agents.visible.text.until.it.can.this.stays.as = until it can, this stays as it was, and right now agents on your journal's computer can't reach your journal. your connected agents and what each may see don't change.
 
 journal.window.agents.visible.text.until.this.clears.don.t.enter = until this clears, don't enter a pairing code on a page opened through this address, and close any that is open.
 
@@ -8054,7 +8054,7 @@ journal.window.agents.visible.text.your.browser.shows.it.in.the = your browser s
 
 journal.window.agents.visible.text.your.journal.can.t.read.or = your journal can't read or make the certificate for these addresses, so it hasn't opened them. it keeps trying on its own.
 
-journal.window.agents.visible.text.your.journal.can.t.read.this = your journal can't read this device's network addresses right now, so it hasn't opened any. it keeps trying on its own.
+journal.window.agents.visible.text.your.journal.can.t.read.this = your journal can't read its computer's network addresses right now, so it hasn't opened any. it keeps trying on its own.
 
 journal.window.agents.visible.text.your.journal.couldn.t.open.its = your journal couldn't open its addresses on your network. it keeps trying on its own.
 
@@ -8080,7 +8080,7 @@ journal.window.agents.visible.text.your.journal.s.certificate.for.these = your j
 
 journal.window.agents.visible.text.your.journal.s.settings.file.has = your journal's settings file has a value for this that it doesn't understand, so it keeps this off. turning this on replaces that value.
 
-journal.window.agents.visible.text.your.journal.s.settings.file.has.variant2 = your journal's settings file has a value for this that it doesn't understand, so it keeps agents on this device out. turning this on replaces that value.
+journal.window.agents.visible.text.your.journal.s.settings.file.has.variant2 = your journal's settings file has a value for this that it doesn't understand, so agents on your journal's computer are kept out. turning this on replaces that value.
 
 journal.window.agents.visible.text.your.server = your server
 
@@ -8130,9 +8130,9 @@ journal.window.agents.window.explanation.connecting.to.the.relay = connecting to
 
 journal.window.agents.window.explanation.delete.the.a.record.at.your = delete the A record at your DNS host first, then the CAA record, or both together. don't leave the A record pointing at a server you no longer have.
 
-journal.window.agents.window.explanation.getting.a.certificate.for.it.its = getting a certificate for it (less than a minute). its key never leaves this device.
+journal.window.agents.window.explanation.getting.a.certificate.for.it.its = getting a certificate for it (less than a minute). its key never leaves your journal's computer.
 
-journal.window.agents.window.explanation.getting.the.certificate.its.key.never = getting the certificate. its key never leaves this device.
+journal.window.agents.window.explanation.getting.the.certificate.its.key.never = getting the certificate. its key never leaves your journal's computer.
 
 journal.window.agents.window.explanation.getting.your.journal.its.address = getting your journal its address
 
@@ -8164,9 +8164,9 @@ journal.window.agents.window.explanation.sol.pbc.is.never.in.the = { $slot1 } is
 
 journal.window.agents.window.explanation.something.else.is.using.it = something else is using it
 
-journal.window.agents.window.explanation.something.else.on.this.device.is = something else on this device is using your journal's address for agents.
+journal.window.agents.window.explanation.something.else.on.this.device.is = something else on your journal's computer is using your journal's address for agents.
 
-journal.window.agents.window.explanation.something.else.on.this.device.is.variant2 = something else on this device is using one of your journal's addresses for agents on your network.
+journal.window.agents.window.explanation.something.else.on.this.device.is.variant2 = something else on your journal's computer is using one of your journal's addresses for agents on your network.
 
 journal.window.agents.window.explanation.the.device.running.your.journal = the device running your journal
 
@@ -8182,7 +8182,7 @@ journal.window.agents.window.explanation.this.isn.t.available.on.windows = this 
 
 journal.window.agents.window.explanation.this.memory.couldn.t.be.read = this memory couldn't be read.
 
-journal.window.agents.window.explanation.turn.off.agents.on.this.device = turn off agents on this device
+journal.window.agents.window.explanation.turn.off.agents.on.this.device = turn off agents on your journal's computer
 
 journal.window.agents.window.explanation.use.this.address.only.for.an = use this address only for an agent on the device running your journal. for an agent on another device, turn on agents on your network and use a network address.
 
@@ -8584,7 +8584,7 @@ journal.window.backup.copy.offload.restore.reason.labels.destination.admission.f
 
 journal.window.backup.copy.offload.restore.reason.labels.failed = media restore stopped before it finished.
 
-journal.window.backup.copy.offload.restore.reason.labels.insufficient.free.space = this computer needs more free space before restoring media.
+journal.window.backup.copy.offload.restore.reason.labels.insufficient.free.space = your journal's computer needs more free space before restoring media.
 
 journal.window.backup.copy.offload.restore.reason.labels.ledger.degraded = some of the record of what's in your backup couldn't be read, so your journal can't tell what to restore.
 
@@ -8618,7 +8618,7 @@ journal.window.backup.copy.offload.restore.reason.labels.hosted.entitlement.inac
 
 journal.window.backup.copy.offload.restore.reason.labels.verification.failed = restored media did not match the backup checksum.
 
-journal.window.backup.copy.offload.restore.report.dispositions.already.present = already on this computer
+journal.window.backup.copy.offload.restore.report.dispositions.already.present = already in your journal
 
 journal.window.backup.copy.offload.restore.report.dispositions.conflict = existing file kept
 
@@ -8676,7 +8676,7 @@ journal.window.backup.copy.offload.title = media offload
 
 journal.window.backup.copy.offload.unavailable.lead = can't read offload status right now.
 
-journal.window.backup.copy.offload.unsupported = media offload isn't available on this device.
+journal.window.backup.copy.offload.unsupported = media offload isn't available for this journal.
 
 journal.window.backup.copy.offload.verification.integrity.failed = the backup copy failed its integrity check and may be damaged.
 
@@ -8690,7 +8690,7 @@ journal.window.backup.copy.operation.reason.labels.backup.not.confirmed = confir
 
 journal.window.backup.copy.operation.reason.labels.backup.only.held = your backup holds the only copy of some of your media, so no backup changes were made. restore everything first, then try again.
 
-journal.window.backup.copy.operation.reason.labels.backup.only.unplaced = your backup holds the only copy of some older media that can't be matched to a recording on this computer, so it can't be restored and no backup changes were made. if your journal was moved or copied, bring back its missing days, then try again.
+journal.window.backup.copy.operation.reason.labels.backup.only.unplaced = your backup holds the only copy of some older media that can't be matched to a recording in your journal, so it can't be restored and no backup changes were made. if your journal was moved or copied, bring back its missing days, then try again.
 
 journal.window.backup.copy.operation.reason.labels.backup.operation.failed = that couldn't be finished. try again, and if it happens again, get help.
 
@@ -8736,9 +8736,9 @@ journal.window.backup.copy.operation.reason.labels.hosted.entitlement.inactive =
 
 journal.window.backup.copy.operation.reason.labels.incomplete = the backup action didn't finish. you can try again.
 
-journal.window.backup.copy.operation.reason.labels.integrity.failed = your journal was restored to this computer, but the backup copy failed its integrity check and may be damaged.
+journal.window.backup.copy.operation.reason.labels.integrity.failed = your journal was restored, but the backup copy failed its integrity check and may be damaged.
 
-journal.window.backup.copy.operation.reason.labels.integrity.unverified = your journal was restored to this computer, but the check afterward couldn't confirm the backup is intact.
+journal.window.backup.copy.operation.reason.labels.integrity.unverified = your journal was restored, but the check afterward couldn't confirm the backup is intact.
 
 journal.window.backup.copy.operation.reason.labels.invalid.config.value = use non-negative whole numbers, then save again.
 
@@ -8838,7 +8838,7 @@ journal.window.backup.copy.restore.hosted.status.retryable = something went wron
 
 journal.window.backup.copy.service.name = encrypted backup
 
-journal.window.backup.copy.status.last.backup.never.run = no completed backup recorded on this computer
+journal.window.backup.copy.status.last.backup.never.run = no completed backup recorded on your journal's computer
 
 journal.window.backup.link.label.backup.details.in.health = backup details in health →
 
@@ -8864,7 +8864,7 @@ journal.window.backup.response.backup.refusal.detail.hosted.backup.has.no.destin
 
 journal.window.backup.response.backup.refusal.detail.invalid.region = invalid region
 
-journal.window.backup.response.backup.refusal.detail.media.offload.is.not.available.on = media offload is not available on this device
+journal.window.backup.response.backup.refusal.detail.media.offload.is.not.available.on = media offload isn't available for this journal
 
 journal.window.backup.response.backup.refusal.detail.no.recovery.key.yet = no recovery key yet
 
@@ -9052,9 +9052,9 @@ journal.window.backup.status.window.explanation.backup.is.on.the.latest.attempt 
 
 journal.window.backup.status.window.explanation.backup.status.is.unavailable.right.now = backup status is unavailable right now.
 
-journal.window.backup.status.window.explanation.encrypted.backup.can.t.reach.storage = encrypted backup can't reach storage from this computer.
+journal.window.backup.status.window.explanation.encrypted.backup.can.t.reach.storage = encrypted backup can't reach storage from your journal's computer.
 
-journal.window.backup.status.window.explanation.encrypted.backup.can.t.run.on = encrypted backup can't run on this computer.
+journal.window.backup.status.window.explanation.encrypted.backup.can.t.run.on = encrypted backup can't run on your journal's computer.
 
 journal.window.backup.status.window.explanation.encrypted.backup.couldn.t.be.reached = encrypted backup couldn't be reached.
 
@@ -9088,9 +9088,9 @@ journal.window.backup.status.window.explanation.the.repository.in.your.backup.se
 
 journal.window.backup.status.window.explanation.these.are.recorded.results.they.don = this is what your journal recorded, not a new check of your backup.
 
-journal.window.backup.status.window.explanation.this.computer.can.t.set.up = this computer can't set up or restore encrypted backup.
+journal.window.backup.status.window.explanation.this.computer.can.t.set.up = your journal's computer can't set up or restore encrypted backup.
 
-journal.window.backup.status.window.explanation.this.computer.s.link.to.encrypted = this computer's link to encrypted backup was refused.
+journal.window.backup.status.window.explanation.this.computer.s.link.to.encrypted = your journal's link to encrypted backup was refused.
 
 journal.window.backup.status.window.explanation.you.paused.backup.the.date.isn = you paused backup. the date isn't known.
 
@@ -11605,19 +11605,19 @@ journal.window.health.status.working = working…
 
 journal.window.health.storage.privacy.accept = keep it on this drive
 
-journal.window.health.storage.privacy.accepted = you chose to keep your journal on this drive, where other accounts on this computer may be able to read it.
+journal.window.health.storage.privacy.accepted = you chose to keep your journal on this drive, where other accounts on your journal's computer may be able to read it.
 
 journal.window.health.storage.privacy.changed = your journal's storage changed. please reload this page before choosing.
 
 journal.window.health.storage.privacy.heading = journal folder privacy
 
-journal.window.health.storage.privacy.private = your journal's folder is private to your account on this computer.
+journal.window.health.storage.privacy.private = your journal's folder is private to your account on its computer.
 
 journal.window.health.storage.privacy.save.failed = your choice could not be saved. please try again.
 
 journal.window.health.storage.privacy.unavailable = your journal's folder privacy could not be checked.
 
-journal.window.health.storage.privacy.warning = other accounts on this computer may be able to read your journal. its folder could not be made private on this drive. you can keep it on this drive or move it to a drive that keeps folders private.
+journal.window.health.storage.privacy.warning = other accounts on your journal's computer may be able to read your journal. its folder could not be made private on this drive. you can keep it on this drive or move it to a drive that keeps folders private.
 
 journal.window.health.talent.names.entities.detection.entity.detection = entity detection
 
@@ -16326,7 +16326,7 @@ journal.window.thinking.thinking.response.error.or.detail.local.status.can.t.be.
 
 journal.window.thinking.thinking.response.error.or.detail.local.status.changed.check.again = local status changed; check again
 
-journal.window.thinking.thinking.response.error.or.detail.local.thinking.can.t.start.on = local thinking can't start on this device.
+journal.window.thinking.thinking.response.error.or.detail.local.thinking.can.t.start.on = local thinking can't start on your journal's computer.
 
 journal.window.thinking.thinking.response.error.or.detail.model.must.be.a.non.empty = model must be a non-empty string.
 
@@ -17154,11 +17154,15 @@ journal.window.view.activities.date.other = activities
 
 journal.window.view.activities.description = what you did each day, sorted by facet
 
+journal.window.view.activities.keywords = day, calendar, facets, did, meetings
+
 journal.window.view.activities.label = activities
 
 journal.window.view.activities.source = written up by your journal from what you shared
 
 journal.window.view.agents.description = connect an agent to read and search your journal, within what you choose
+
+journal.window.view.agents.keywords = claude, chatgpt, mcp, connect, solstone.me, ai, assistant, access, privacy
 
 journal.window.view.agents.label = agents
 
@@ -17166,11 +17170,15 @@ journal.window.view.agents.source = agents you connect
 
 journal.window.view.atmosphere.description = make your journal your Atmosphere personal data server, or connect an existing account.
 
+journal.window.view.atmosphere.keywords = Bluesky, PDS, AT Protocol, handle, solstone.me, Spaces
+
 journal.window.view.atmosphere.label = Atmosphere
 
 journal.window.view.atmosphere.source = your journal and public Atmosphere directories
 
 journal.window.view.backup.description = an encrypted copy of your journal that only you can read
+
+journal.window.view.backup.keywords = restore, key, encrypted, copy, recovery, cloud
 
 journal.window.view.backup.label = backup
 
@@ -17189,17 +17197,23 @@ journal.window.view.body.date.other = readings
 
 journal.window.view.body.description = sleep, workouts and heart readings
 
+journal.window.view.body.keywords = health, sleep, workout, strava, oura, apple, heart, steps, weight, fitness
+
 journal.window.view.body.label = body
 
 journal.window.view.body.source = from your connected sources and imports
 
 journal.window.view.curation.description = changes your journal suggests, for you to accept or skip
 
+journal.window.view.curation.keywords = curation, review, suggestions, duplicates, merge
+
 journal.window.view.curation.label = suggestions
 
 journal.window.view.curation.source = suggested by your journal as it works
 
 journal.window.view.entities.description = the people, companies, projects and tools your journal keeps, to edit, merge or hide
+
+journal.window.view.entities.keywords = people, names, companies, projects, tools, contacts
 
 journal.window.view.entities.label = entities
 
@@ -17209,15 +17223,21 @@ journal.window.view.health.description = whether your journal is keeping up: pro
 
 journal.window.view.health.label = health
 
+journal.window.view.health.keywords = status, health, errors, processing, working, problem, broken, slow, update, version
+
 journal.window.view.health.source = your journal's own checks
 
 journal.window.view.home.description = today and yesterday, written up, and anything your journal needs from you
+
+journal.window.view.home.keywords = today, home, yesterday, briefing, week
 
 journal.window.view.home.label = today
 
 journal.window.view.home.source = written by your journal from everything in it
 
 journal.window.view.import.description = bring in chats, calendars, notes, audio and workouts
+
+journal.window.view.import.keywords = upload, chatgpt, claude, gemini, calendar, notes, strava, file, add
 
 journal.window.view.import.label = import
 
@@ -17236,6 +17256,8 @@ journal.window.view.map.date.other = records
 
 journal.window.view.map.description = where you were, day by day, and the places you name
 
+journal.window.view.map.keywords = location, places, where, gps, travel, trips
+
 journal.window.view.map.label = map
 
 journal.window.view.map.source = from the solstone app on your phone, once location is on there
@@ -17244,11 +17266,15 @@ journal.window.view.more.label = more
 
 journal.window.view.network.description = pair a phone or computer, and how your devices reach your journal
 
+journal.window.view.network.keywords = devices, pair, phone, computer, private, link, qr, wifi, wi-fi, internet, connection, tablet
+
 journal.window.view.network.label = network
 
 journal.window.view.network.source = your devices
 
 journal.window.view.search.description = find words and phrases anywhere in your journal
+
+journal.window.view.search.keywords = find, look
 
 journal.window.view.search.label = search
 
@@ -17256,9 +17282,13 @@ journal.window.view.search.source = everything your journal keeps
 
 journal.window.view.settings.description = your profile, keys, transcription, storage and facets
 
+journal.window.view.settings.keywords = profile, facets, keys, storage, retention, transcription, password, sign in, language, time zone, privacy, delete, trash, logs
+
 journal.window.view.settings.label = settings
 
 journal.window.view.sources.description = when your devices last added something to your journal.
+
+journal.window.view.sources.keywords = sources, devices, audio, screen, added, microphone, camera, email, browser, phone, privacy
 
 journal.window.view.sources.label = sources
 
@@ -17277,11 +17307,15 @@ journal.window.view.speakers.date.other = segments
 
 journal.window.view.speakers.description = the voices in your audio: teach yours, name others, fix who said what
 
+journal.window.view.speakers.keywords = voice, voices, who, said, speaker
+
 journal.window.view.speakers.label = speakers
 
 journal.window.view.speakers.source = voices in the audio you shared
 
 journal.window.view.stats.description = how much your journal holds, and how much processing it has done
+
+journal.window.view.stats.keywords = usage, tokens, disk, hours, numbers, storage
 
 journal.window.view.stats.label = stats
 
@@ -17289,9 +17323,13 @@ journal.window.view.stats.source = your journal's own counts
 
 journal.window.view.support.description = make a report, or track one you made
 
+journal.window.view.support.keywords = help, report, bug, problem, contact, question
+
 journal.window.view.support.label = support
 
 journal.window.view.thinking.description = where the thinking happens, and every run
+
+journal.window.view.thinking.keywords = model, ai, processing, local, claude, gemini, gpt, runs, chatgpt, api key, privacy
 
 journal.window.view.thinking.label = thinking
 
@@ -17315,6 +17353,8 @@ journal.window.view.transcripts.label = transcripts
 journal.window.view.transcripts.source = from your mic and screen through the solstone app, and from imports
 
 journal.window.view.year.description = a whole year at once: each day, and each place and name by week
+
+journal.window.view.year.keywords = years, calendar, places, people, names, weeks
 
 journal.window.view.year.label = year
 
@@ -18347,7 +18387,7 @@ journal.window.settings.field.label.keep.originals = keep originals
 
 journal.window.settings.field.label.leave.out.other.voices = leave out other voices
 
-journal.window.settings.field.label.log.retention = log retention
+journal.window.settings.field.label.log.retention = erase older logs automatically
 
 journal.window.settings.field.label.lucide.icon = lucide icon
 
@@ -19218,7 +19258,7 @@ journal.window.settings.visible.text.local.access.is.open = local access is open
 
 journal.window.settings.visible.text.local.speech.uses.parakeet = local speech uses { $slot1 }.
 
-journal.window.settings.visible.text.log.retention.is.off.operational.logs = log retention is off. operational logs are kept indefinitely.
+journal.window.settings.visible.text.log.retention.is.off.operational.logs = your journal is keeping all of its logs. to erase older ones, turn on "erase older logs automatically" first.
 
 journal.window.settings.visible.text.make.an.encrypted.copy.only.you = make an encrypted copy only you can read
 
@@ -22082,7 +22122,7 @@ journal.window.agents.service.address.not.ready = your { $slot1 } address isn't 
 
 journal.window.agents.service.address.refused = { $slot1 } couldn't make sense of this journal's request. updating your journal may help. your journal keeps trying on its own.
 
-journal.window.agents.service.bootstrap.failed = your journal couldn't set up its { $slot1 } address from what it keeps on this computer. this usually needs a fix, not more time. your journal's log names the step that failed: run { $slot2 }.
+journal.window.agents.service.bootstrap.failed = your journal couldn't set up its { $slot1 } address from what it keeps on its computer. this usually needs a fix, not more time. your journal's log names the step that failed: run { $slot2 }.
 
 journal.window.agents.service.certificate.wait = the certificate authority's current allowance is used up. your journal is in line and will try again on its own. no action needed; you'll see it here when it's ready.
 
@@ -22094,7 +22134,7 @@ journal.window.agents.service.offline = your journal is offline right now. your 
 
 journal.window.agents.service.retrying = the journal keeps trying on its own
 
-journal.window.agents.service.services.unavailable = this computer could not reach { $slot1 }; it will try again when the service restarts
+journal.window.agents.service.services.unavailable = your journal's computer couldn't reach { $slot1 }; it will try again when the service restarts
 
 journal.window.agents.service.subscription = { $slot1 } isn't on yet. your journal keeps trying on its own. finish turning it on in the services portal.
 
@@ -25350,14 +25390,18 @@ journal.window.health.integrity.facets.activities = { $quantity ->
 
 journal.window.health.integrity.facets.newest = newest { $day }
 
-journal.window.health.integrity.facets.more = { $quantity ->
-        [one] show { $count } more
-       *[other] show { $count } more
+journal.window.health.integrity.facets.fold = { $quantity ->
+        [one] { $count } leftover facet folder
+       *[other] { $count } leftover facet folders
     }
 
+journal.window.health.integrity.facets.like = named like your facet "{ $facet }"
+
+journal.window.health.integrity.facets.like.muted = named like your muted facet "{ $facet }"
+
 journal.window.health.integrity.facets.leftover.title = { $quantity ->
-        [one] your journal has { $count } leftover folder
-       *[other] your journal has { $count } leftover folders
+        [one] { $count } folder your journal made
+       *[other] { $count } folders your journal made
     }
 
 journal.window.health.integrity.facets.leftover.body = { $quantity ->
@@ -25370,6 +25414,8 @@ journal.window.health.integrity.facets.leftover.name = folder "{ $folder }"
 journal.window.health.integrity.facets.leftover.confirm.body = this moves the "{ $facet }" folder and everything in it to the trash. your daily transcripts and original files stay intact, and you can recover the folder until its erase date.
 
 journal.window.health.integrity.facets.leftover.move.open = move activities to a facet
+
+journal.window.health.integrity.facets.leftover.move.like = move activities to "{ $facet }"
 
 journal.window.health.integrity.facets.leftover.move.unread = { $quantity ->
         [one] { $count } day in this folder has a damaged record, so its activities can't be moved.
@@ -26642,6 +26688,8 @@ journal.window.view.experiences.date.count = { $quantity ->
 
 journal.window.view.experiences.description = notable episodes and moments grouped from your activities
 
+journal.window.view.experiences.keywords = episodes, stories, highlights, moments, days, activities
+
 journal.window.view.experiences.label = experiences
 
 journal.window.view.experiences.source = grouped by your journal from your activities, or started by you
@@ -27643,7 +27691,7 @@ journal.window.sources.email.discover.hint.gmx.webde = turn on POP3 and IMAP acc
 
 journal.window.sources.email.discover.hint.mail.com = IMAP access on mail.com requires paid mail.com access with POP3 and IMAP turned on in settings.
 
-journal.window.sources.email.discover.hint.proton.bridge = Proton Mail connects locally through Proton Mail Bridge on this computer (127.0.0.1:1143 with STARTTLS), which requires paid Proton Mail. paste the Bridge IMAP password below and trust its local certificate. free Proton accounts can export messages with Proton Mail Export Tool.
+journal.window.sources.email.discover.hint.proton.bridge = Proton Mail connects through Proton Mail Bridge on your journal's computer (127.0.0.1:1143 with STARTTLS), which requires paid Proton Mail. paste the Bridge IMAP password below and trust its local certificate. free Proton accounts can export messages with Proton Mail Export Tool.
 
 journal.window.sources.email.discover.hint.yandex = turn on both IMAP options in Yandex Mail settings, then create an app password. Yandex can take 2 to 3 hours before a new app password works.
 
@@ -28135,6 +28183,8 @@ journal.window.sources.photos.scan.note.rescan = hidden photos are never read. y
 journal.window.sources.photos.scan.paused.empty = scan paused. reopen the solstone app on { $device } to scan your library again.
 
 journal.window.sources.photos.scan.paused.empty.nodevice = scan paused. reopen the solstone app to scan your library again.
+
+journal.window.view.export.keywords = export, zip, download, move, portable, copy
 
 journal.window.view.export.label = export
 
@@ -29558,6 +29608,8 @@ journal.window.settings.pin.zero = right away
 
 journal.window.dashboard.lock.demo = to publish this dashboard, prepare a separate journal copy without a PIN.
 
+journal.window.view.items.keywords = documents, notes, pdf, photos, screenshots, transcripts, folders, imports, files, images
+
 journal.window.view.items.label = items
 
 journal.window.view.items.description = documents, notes, transcripts, photos and screenshots across your journal
@@ -30375,6 +30427,8 @@ journal.window.tiles.err.sessionlimit = too many tiles are open on your journal.
 journal.window.tiles.err.payloadtoolarge = that message is too large for a tile view.
 
 journal.window.tiles.err.wasmhint = this tile appears to use WebAssembly, which isn't supported in the tile view.
+
+journal.window.view.tiles.keywords = tiles, web tiles, views, apps, dasl
 
 journal.window.view.tiles.label = tiles
 
@@ -32658,6 +32712,8 @@ journal.window.settings.section.heading.storage = storage
 journal.window.settings.storage.warning.media.gb = raw media is { $current } GB (threshold: { $threshold } GB). you can adjust your retention settings, or choose "list originals to review" to see what original media is ready for removal.
 
 # notice history
+journal.window.view.notifications.keywords = notices, alerts, history
+
 journal.window.view.notifications.label = notifications
 journal.window.view.notifications.description = read weekly reflections, access notices, and warnings saved in your journal.
 journal.window.view.notifications.source = from your journal, including when alerts are off
@@ -33300,6 +33356,8 @@ journal.window.transcripts.browse.body = body
 journal.window.transcripts.browse.none = no entries
 
 journal.window.transcripts.browse.prompt = choose an entry to read it here.
+
+journal.window.view.memories.keywords = transcripts, day, timeline, photos, conversations, places, audio, screen, recording, said, heard, listen
 
 journal.window.view.memories.label = memories
 

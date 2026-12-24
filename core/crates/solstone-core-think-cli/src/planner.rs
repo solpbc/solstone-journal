@@ -12,6 +12,7 @@ use std::sync::{
 };
 use std::time::{Duration, Instant, SystemTime};
 
+use crate::retry::SetAsideRecording;
 use solstone_core_import::thinking::{Coordinate, ImportThinking};
 use solstone_core_journal_config::work_priority::{WorkBand, WorkPriority};
 use solstone_core_system::{
@@ -1163,6 +1164,16 @@ fn talent_retries(
         let Some(record) = work_retry::read(journal, &id)?.filter(|record| record.held) else {
             continue;
         };
+        match crate::retry::set_aside_recording(journal, &record.unit) {
+            SetAsideRecording::Kept => {}
+            // There is nothing to try until the owner recovers it.
+            SetAsideRecording::Deleted => continue,
+            // Nothing is left to try, and nothing the owner could do about it.
+            SetAsideRecording::Gone => {
+                work_retry::release_gone_checked(journal, &record.unit, checkpoint)?;
+                continue;
+            }
+        }
         let current = match &record.unit {
             Unit::Activity { .. } => crate::activity_held_input(journal, &record.unit),
             _ => work_retry::input::current(journal, &record.unit).map(Some),
@@ -7342,6 +7353,79 @@ mod tests {
         .unwrap();
         reconcile(root.path(), &queue, &AtomicBool::new(false)).unwrap();
         assert!(queue.contains_reference(&format!("supervisor-retry-talent-19990101-{id}")));
+    }
+
+    /// A set-aside step outlives its recording's folder, as when a stream was
+    /// renamed. There is nothing left to try again, so it is dropped, and the
+    /// day it was on still counts as read.
+    #[test]
+    fn a_set_aside_step_whose_recording_is_gone_is_dropped() {
+        let root = fixture("local");
+        let day = "19990101";
+        let directory =
+            failing_talent(root.path(), "screen", 30, "provider_request_rejected", true);
+        thought_without_receipt(root.path(), day, &["130000_600"]);
+        let queue = queue(root.path());
+        reconcile(root.path(), &queue, &AtomicBool::new(false)).unwrap();
+        let id = held_unit("screen").id().unwrap();
+        let held = || work_retry::read(root.path(), &id).unwrap().unwrap().held;
+        assert!(held());
+        let unreadable = |report: &WorkInventory| report.unreadable.clone();
+        let retries = |report: &mut WorkInventory| {
+            talent_retries(
+                root.path(),
+                day,
+                None,
+                &[],
+                None,
+                &[],
+                WorkPolicy::read(root.path()).unwrap(),
+                crate::owner_asks::DayAsk::default(),
+                &mut 0,
+                &mut BTreeMap::new(),
+                report,
+                &|| Ok(()),
+            )
+            .unwrap()
+        };
+
+        // What can't be read stays set aside, and is reported: its input, its
+        // folder, or the folder every recording is in.
+        let away = root.path().join("away");
+        let sense = directory.join("talents/sense.json");
+        let chronicle = root.path().join("chronicle");
+        for path in [&sense, &directory, &chronicle] {
+            std::fs::rename(path, &away).unwrap();
+            if path == &directory {
+                std::fs::write(path, "not a folder").unwrap();
+            }
+            let mut report = WorkInventory::default();
+            retries(&mut report);
+            assert_eq!(unreadable(&report).len(), 1, "{}", path.display());
+            assert!(held(), "{}", path.display());
+            if path == &directory {
+                std::fs::remove_file(path).unwrap();
+            }
+            std::fs::rename(&away, path).unwrap();
+        }
+
+        // One in the trash waits, and is there again once it's recovered.
+        std::fs::write(directory.join("tombstone.json"), "{}").unwrap();
+        let mut report = WorkInventory::default();
+        assert!(retries(&mut report).is_empty());
+        assert!(unreadable(&report).is_empty() && report.holds.is_empty());
+        assert!(held());
+        std::fs::remove_file(directory.join("tombstone.json")).unwrap();
+        let mut report = WorkInventory::default();
+        retries(&mut report);
+        assert_eq!(report.holds.len(), 1);
+
+        std::fs::remove_dir_all(&directory).unwrap();
+        let mut report = WorkInventory::default();
+        assert!(retries(&mut report).is_empty());
+        assert!(unreadable(&report).is_empty(), "{:?}", report.unreadable);
+        assert!(report.holds.is_empty());
+        assert!(!held());
     }
 
     /// Four failures before replacement and one after are not a pattern on

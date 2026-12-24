@@ -26,7 +26,6 @@ use std::thread;
 use serde_json::{Map, Value, json};
 use solstone_core_brain::{CanonicalInput, canonical_json, fingerprint_sha256};
 use solstone_core_journal_config::read_journal_config;
-use solstone_core_local::endpoint::{LocalEndpointResolution, resolve_local_endpoint};
 #[cfg(windows)]
 use solstone_core_local::install::parakeet_readiness::verified_windows_parakeet_package;
 #[cfg(not(windows))]
@@ -307,7 +306,9 @@ fn observe_parakeet_truth_in(
         backend: configured_backend,
         local_backend: local_stt_backend(&config.platform, &config.machine).map(ToOwned::to_owned),
         floor_bytes: platform_floor_bytes(&config.platform, &config.machine),
-        confidential_lane_active: confidential_channel_plausible(&journal_config),
+        confidential_lane_active: crate::stt_backend_choice::confidential_speech_configured(
+            &journal_config,
+        ),
         confidential_audio_enabled: confidential_audio_enabled(&transcribe),
     };
     let latch =
@@ -895,20 +896,6 @@ fn platform_floor_bytes(platform: &str, machine: &str) -> Option<u64> {
 
 fn local_stt_backend(platform: &str, machine: &str) -> Option<&'static str> {
     stt_host_policy(platform, machine).local_backend
-}
-
-fn confidential_channel_plausible(config: &Map<String, Value>) -> bool {
-    let confidential = config
-        .get("services")
-        .and_then(Value::as_object)
-        .and_then(|services| services.get("confidential"))
-        .is_some_and(Value::is_object);
-    confidential
-        && matches!(
-            resolve_local_endpoint(config),
-            LocalEndpointResolution::Byo(endpoint)
-                if endpoint.is_confidential && endpoint.credential.is_some()
-        )
 }
 
 fn confidential_audio_enabled(transcribe: &Map<String, Value>) -> bool {

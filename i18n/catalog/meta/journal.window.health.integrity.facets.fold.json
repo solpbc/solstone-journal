@@ -1,6 +1,6 @@
 {
-  "description": "Status view. Opens the rest of the facets that settings do not list.",
-  "context": "Journal window. Status view. Opens the rest of the facets that settings do not list.",
+  "description": "The one line that opens the list of those folders. count is how many there are.",
+  "context": "Journal window, status view, folders that settings does not list as facets. The one line that opens the list of those folders. count is how many there are.",
   "bundles": [
     "journal-window"
   ],
@@ -16,8 +16,8 @@
     }
   ],
   "format_intent": "cardinal",
-  "source_revision": "595bac2d61b237755de354c3a5978dca0dd193c82102d6a40b8d7ce1064c538e",
-  "max_length": 1000,
+  "source_revision": "a62930cb6b03ef6a8a5524641ff9f2a7a1058483df15052e9d713ef66c537e95",
+  "max_length": 60,
   "risk": "routine",
   "auto_merge": true,
   "surfaces": [

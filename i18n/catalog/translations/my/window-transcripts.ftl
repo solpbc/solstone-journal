@@ -4623,10 +4623,6 @@ journal.window.health.integrity.facets.files = { $quantity ->
    *[other] ဖိုင် { $count } ဖိုင်
     }
 
-journal.window.health.integrity.facets.more = { $quantity ->
-   *[other] နောက်ထပ် { $count } ခု ပြ
-    }
-
 journal.window.health.integrity.facets.newest = အသစ်ဆုံး { $day }
 
 journal.window.health.integrity.facets.title = { $quantity ->

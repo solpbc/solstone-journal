@@ -197,9 +197,16 @@ pub struct IntegrityFinding {
     pub file_count: Option<usize>,
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub newest_day: Option<String>,
-    /// How many activities one of [`LEFTOVER_FACET_FOLDERS`] holds.
+    /// How many activities a folder holds that they can be moved out of: one
+    /// of [`LEFTOVER_FACET_FOLDERS`], or one named like a facet of the owner's.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub activity_count: Option<usize>,
+    /// The title of the facet an unlisted folder is named like, and whether
+    /// that facet is muted, so that nothing can be moved to it now.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub like_facet: Option<String>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub like_facet_muted: Option<bool>,
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub heal_count: Option<usize>,
     #[serde(default, skip_serializing_if = "Option::is_none")]
@@ -245,6 +252,8 @@ impl IntegrityFinding {
             file_count: None,
             newest_day: None,
             activity_count: None,
+            like_facet: None,
+            like_facet_muted: None,
             heal_count: None,
             logs: None,
             free_bytes: None,
@@ -969,6 +978,7 @@ fn check_facet_folders(journal: &Path, findings: &mut Vec<IntegrityFinding>) {
     let Ok(dirs) = list_facet_directories(journal) else {
         return;
     };
+    let declared = solstone_core_facets::NamedFacets::read(journal, &dirs);
     for name in dirs {
         if !solstone_core_facets::facet_trash::facet_name(&name) {
             continue;
@@ -986,8 +996,13 @@ fn check_facet_folders(journal: &Path, findings: &mut Vec<IntegrityFinding>) {
                 let (files, newest_day) = facet_folder_holds(&journal.join("facets").join(&name));
                 finding.file_count = files;
                 finding.newest_day = newest_day;
-                if LEFTOVER_FACET_FOLDERS.contains(&name.as_str()) {
+                let like = declared.like(&name);
+                if like.is_some() || LEFTOVER_FACET_FOLDERS.contains(&name.as_str()) {
                     finding.activity_count = facet_folder_activities(journal, &name);
+                }
+                if let Some(like) = like {
+                    finding.like_facet = like.title.clone();
+                    finding.like_facet_muted = Some(like.muted);
                 }
                 finding.path = Some(format!("facets/{name}"));
                 finding.facet = Some(name);
@@ -1793,6 +1808,46 @@ mod tests {
         for name in owned {
             assert_eq!(count(name), None, "{name}");
         }
+    }
+
+    #[test]
+    fn a_folder_named_like_a_facet_says_which_one() {
+        let dir = tempfile::tempdir().unwrap();
+        let write = |path: &str, text: &str| {
+            let path = dir.path().join("facets").join(path);
+            fs::create_dir_all(path.parent().unwrap()).unwrap();
+            fs::write(path, text).unwrap();
+        };
+        let id = "123e4567-e89b-42d3-a456-426614174000";
+        for (name, title, muted) in [("solpbc", "The company", false), ("quiet", "Quiet", true)] {
+            write(
+                &format!("{name}/facet.json"),
+                &serde_json::json!({"id": id, "title": title, "muted": muted}).to_string(),
+            );
+        }
+        let row = r#"{"id": "reading_090000_300", "activity": "reading"}"#;
+        for name in ["Sol pbc", "quiet_", "elsewhere"] {
+            write(&format!("{name}/activities/20261118.jsonl"), row);
+        }
+        let receipt = full_scan(dir.path());
+        let like = |name: &str| {
+            let finding = receipt
+                .findings
+                .iter()
+                .find(|f| f.kind == "undeclared_facet" && f.facet.as_deref() == Some(name))
+                .unwrap_or_else(|| panic!("{name} is listed"));
+            (
+                finding.like_facet.clone(),
+                finding.like_facet_muted,
+                finding.activity_count,
+            )
+        };
+        assert_eq!(
+            like("Sol pbc"),
+            (Some("The company".into()), Some(false), Some(1))
+        );
+        assert_eq!(like("quiet_"), (Some("Quiet".into()), Some(true), Some(1)));
+        assert_eq!(like("elsewhere"), (None, None, None));
     }
 
     /// A count that missed a folder would understate what moving the facet to

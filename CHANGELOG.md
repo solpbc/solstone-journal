@@ -25,11 +25,16 @@ Format adapted from [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 - on the suggestions view, a suggested facet now leaves the list after 60 days with nothing new behind it, and returns if it comes up again. each moment behind it now shows the title of its activity, when there is one.
 - on the imports view on a phone, each app or export is now one row, and a line at the top shows how many imports you have and takes you to them.
 - on the imports view, opening an import now starts with its file and how much came in. the rest is under "details".
+- on the status view, facet folders that aren't in your settings are now behind one line you can open. if a folder is named like a facet you use, apart from capitals, spaces or punctuation, you can move its activities there.
+- on the settings view, the facets you use now come before the muted ones, and "add a facet" is at the top of the list. on a phone, each facet's description takes two lines at most.
+- on the settings view, "log retention" is now called "erase older logs automatically". the switch does the same as before.
+- the filter on the more view now finds views by more everyday words, such as "wifi", "password" and "language".
 
 ### Fixed
 
 - security fix: if a line in your body data was damaged, an agent with the body permission could get everything on that line, including things you hadn't let it see: a workout's exact coordinates, cycle and pregnancy details, or part of a night or workout from a day you'd hidden. your journal can't tell whether that happened. now agents don't get damaged lines at all. the lines stay in your journal.
 - security fix: two facets in your journal could have the same id, for example if you'd copied a facet's folder by hand. an agent you'd let see only one of them could then also get things from the other, such as its people and activities. that agent's activity on the agents view may show whether it did. now it gets nothing from either until their ids are different.
+- if you'd picked a speech engine on the settings view and used confidential processing, the thinking view said your audio was transcribed on the service. it was transcribed on your journal's computer. now both views show where your audio is transcribed, and you can change it on either one. where it's transcribed stays the same unless you change it.
 - when you erased an import, an entity, or something on the transcripts view, the "also remove it from your backups" box could go back to your usual setting while the details were still loading. what you erased could then stay in your backups when you wanted it removed, or be removed when you wanted it kept. now the box stays as you set it.
 - you couldn't delete one segment from a Day One import unless it was the only one. now you can delete, recover or erase it on its own.
 - some characters were missing from imported Evernote notes, such as `&`, `<`, `>`, and some apostrophes, accented letters and spaces, so words could run together. imports now keep them. to correct the text of notes already in your journal, export the notebook from Evernote again and import the new file. notes you deleted or erased come back with it. your journal adds the corrected words to each note as an edit. if only the title is wrong, it isn't corrected.
@@ -88,6 +93,10 @@ Format adapted from [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 - in languages other than English, a daily briefing written from part of your day is now translated in search, with the note that something was left out. before, it stayed in English.
 - `solstone call journal agents` and `solstone call journal read` now find what was written about a segment when you name it with `--segment`. before, they said there was nothing for most segments. if more than one segment matches, they list the folders. choose one with `--stream`, or read a file in one with `solstone call journal read --path`.
 - in 2.0.120, if your journal got thousands of photos from your iphone or ipad before you updated it to 2.0.104, the sources view could say "couldn't load status" for your photos. your journal could also keep its computer busy, and new photos could be slow to arrive. this is fixed.
+- on the status view, a single day your journal couldn't read could replace the line that says how everything is. now that day is named under it. that could happen when work was set aside for a recording that's no longer in your journal. that work is now dropped.
+- some lines said "this device" or "this computer" when they meant the computer your journal is on, which was wrong if you read them on your phone. now they say "your journal's computer".
+- on a phone, the message that a view is opening covered the bar at the bottom. now it shows above it.
+- on a phone, "apply" and "no icon (dot only)" could be out of sight below the icons when you picked a facet's icon. now they stay at the bottom of the window.
 
 ## [2.0.120] - 2026-12-24
 

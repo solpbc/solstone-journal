@@ -5152,11 +5152,6 @@ journal.window.health.integrity.facets.files = { $quantity ->
    *[other] { $count } फ़ाइलें
     }
 
-journal.window.health.integrity.facets.more = { $quantity ->
-    [one] { $count } और दिखाएँ
-   *[other] { $count } और दिखाएँ
-    }
-
 journal.window.health.integrity.facets.newest = सबसे नया: { $day }
 
 journal.window.health.integrity.facets.title = { $quantity ->

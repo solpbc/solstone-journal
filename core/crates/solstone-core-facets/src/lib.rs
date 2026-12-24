@@ -76,8 +76,8 @@ pub use speculative_facets::{
     aggregate_speculative_facets_with_backfill, aggregate_speculative_facets_with_backfill_until,
 };
 pub use store::{
-    ChosenActivities, FilingDay, FilingError, FilingFacet, UnfiledActivities, UnfiledActivity,
-    move_unfiled_activities, unfiled_activities,
+    ChosenActivities, FilingDay, FilingError, FilingFacet, NamedFacet, NamedFacets,
+    UnfiledActivities, UnfiledActivity, move_unfiled_activities, unfiled_activities,
 };
 
 pub use store::description;

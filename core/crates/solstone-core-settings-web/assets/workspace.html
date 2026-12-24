@@ -680,7 +680,7 @@ input:checked + .slider:before {
   font: inherit;
   font-size: 0.9em;
   font-weight: 500;
-  min-height: 38px;
+  min-height: 44px;
   padding: 0 1em;
   border: 0;
   background: var(--cream-bright);
@@ -780,6 +780,7 @@ input:checked + .slider:before {
 
 .icon-emoji-paste-input {
   width: 9.5em;
+  min-height: 44px;
   padding: 0.35em 0.55em;
   border: 1.5px solid var(--hairline-2);
   border-radius: 6px;
@@ -812,13 +813,25 @@ input:checked + .slider:before {
   color: var(--danger);
 }
 
+/* Stays in view while the rest of a tall picker scrolls under it. */
 .icon-picker-actions {
+  position: sticky;
+  bottom: 0;
   display: flex;
   gap: 0.75em;
+  margin: 0 -2em -2em;
+  padding: 0.85em 2em calc(0.85em + env(safe-area-inset-bottom, 0px));
+  border-top: 1px solid var(--hairline);
+  border-radius: 0 0 12px 12px;
+  background: var(--paper);
 }
 
 .icon-picker-actions .save-color-btn {
   flex: 1;
+}
+
+.icon-picker-actions button {
+  min-height: 44px;
 }
 
 .icon-clear-btn {
@@ -927,6 +940,8 @@ input:checked + .slider:before {
   top: 0;
   width: 100%;
   height: 100%;
+  overflow-y: auto;
+  overscroll-behavior: contain;
   background: color-mix(in srgb, var(--surface-dark) 50%, transparent);
 }
 
@@ -2245,9 +2260,19 @@ button:focus:not(:focus-visible) {
   min-width: 0;
 }
 
+.facet-list-name {
+  align-items: center;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.15rem 0.5rem;
+  min-width: 0;
+}
+
 .facet-list-title {
   font-weight: 600;
   color: var(--ink);
+  min-width: 0;
+  overflow-wrap: anywhere;
 }
 
 .facet-list-desc {
@@ -2261,6 +2286,10 @@ button:focus:not(:focus-visible) {
 
 @media (max-width: 480px) {
   .facet-list-desc {
+    -webkit-box-orient: vertical;
+    display: -webkit-box;
+    -webkit-line-clamp: 2;
+    line-clamp: 2;
     white-space: normal;
   }
 }
@@ -3640,7 +3669,7 @@ label[for="retentionDontRetain"] { min-height: 44px; cursor: pointer; }
           <option value="confidential">{{journal.window.settings.option.label.confidential.processing}}</option>
         </select>
         <small id="transcribeProcessingHelp" aria-live="polite">{{journal.window.settings.visible.text.local.speech.uses.parakeet}}</small>
-        <p class="form-help">{{journal.window.settings.visible.text.confidential.processing.needs}} <a href="/app/thinking/#confidential-setup">{{journal.window.settings.link.label.confidential.setup}}</a>.</p>
+        <p class="form-help" id="transcribeProcessingSetup">{{journal.window.settings.visible.text.confidential.processing.needs}} <a href="/app/thinking/#confidential-setup">{{journal.window.settings.link.label.confidential.setup}}</a>.</p>
       </div>
 
       <div class="settings-field" id="transcribeBackendField">
@@ -3651,6 +3680,7 @@ label[for="retentionDontRetain"] { min-height: 44px; cursor: pointer; }
         <small id="transcribeBackendHelp">{{journal.window.settings.visible.text.speech.to.text.engine.to.use}}</small>
       </div>
 
+      <div id="transcribeEngineSettings">
       <div id="transcribeResourceNotice" class="provider-key-warning" style="display:none">
         <span>&#9888;</span>
         <span id="transcribeResourceNoticeText"></span>
@@ -3707,6 +3737,7 @@ label[for="retentionDontRetain"] { min-height: 44px; cursor: pointer; }
           {{journal.window.settings.visible.text.parakeet.cpp.can.t.run.on}}
         </p>
       </fieldset>
+      </div>
       <p class="settings-field-note" id="parakeetEmbeddedNote" style="display:none">
         {{journal.window.settings.visible.text.parakeet.tdt.runs.on.this.device}}
       </p>
@@ -6027,7 +6058,11 @@ function renderFacetsList(facets) {
   const enabledCount = facets.filter(f => f && !f.muted).length;
   updateFacetsSubtabsVisibility(enabledCount);
 
-  facets.forEach(facet => {
+  container.appendChild(facetCreateAction(window.JournalI18n.render('journal.window.settings.settings.feedback.add.a.facet.variant2')));
+
+  // The ones in use first, each group in the order it came.
+  const ordered = [...facets.filter(facet => !facet.muted), ...facets.filter(facet => facet.muted)];
+  ordered.forEach(facet => {
     const row = document.createElement('a');
     row.className = 'facet-list-row';
     row.href = `/app/settings/facets/${encodeURIComponent(facet.name)}`;
@@ -6050,7 +6085,16 @@ function renderFacetsList(facets) {
     const title = document.createElement('span');
     title.className = 'facet-list-title';
     title.textContent = facet.title || facet.name;
-    textCol.appendChild(title);
+    const name = document.createElement('span');
+    name.className = 'facet-list-name';
+    name.appendChild(title);
+    if (facet.muted) {
+      const muted = document.createElement('span');
+      muted.className = 'facet-list-muted';
+      muted.textContent = window.JournalI18n.render('journal.window.settings.visible.text.muted');
+      name.appendChild(muted);
+    }
+    textCol.appendChild(name);
 
     const descText = String(facet.description || '').trim();
     if (descText) {
@@ -6069,12 +6113,6 @@ function renderFacetsList(facets) {
 
     const end = document.createElement('span');
     end.className = 'facet-list-row-end';
-    if (facet.muted) {
-      const muted = document.createElement('span');
-      muted.className = 'facet-list-muted';
-      muted.textContent = window.JournalI18n.render('journal.window.settings.visible.text.muted');
-      end.appendChild(muted);
-    }
     const chevron = document.createElement('span');
     chevron.className = 'facet-list-chevron';
     chevron.setAttribute('aria-hidden', 'true');
@@ -6083,8 +6121,6 @@ function renderFacetsList(facets) {
     row.appendChild(end);
     container.appendChild(row);
   });
-
-  container.appendChild(facetCreateAction(window.JournalI18n.render('journal.window.settings.settings.feedback.add.a.facet.variant2')));
 }
 
 let facetCreateColor = FACET_COLORS[0];
@@ -9854,7 +9890,9 @@ let parakeetUsesCpp = false;
 let parakeetCppUnavailable = false;
 let parakeetCppBundled = false;
 let parakeetEmbedded = false;
-const transcribeProcessing = { known: false, busy: false, choice: 'default', localBackend: 'parakeet' };
+// Confidential processing is set up, so speech can go there or stay here.
+let confidentialSpeech = false;
+const transcribeProcessing = { known: false, busy: false, choice: 'default', localBackend: 'parakeet', sent: false };
 let storageLoadedOnce = false;
 
 function readTranscribeProcessing(config) {
@@ -9871,24 +9909,36 @@ function readTranscribeProcessing(config) {
   } else {
     transcribeProcessing.choice = backend === 'confidential' ? 'confidential' : 'default';
   }
+  // On a computer the journal has already weighed the engine against it.
+  transcribeProcessing.sent = audioEnabled;
   transcribeProcessing.known = true;
 }
 
+const processingOffered = () => parakeetEmbedded || confidentialSpeech;
+const processingChoice = () => (parakeetEmbedded || !confidentialSpeech ? transcribeProcessing.choice : transcribeProcessing.sent ? 'confidential' : 'local');
+
 function renderTranscribeProcessing() {
-  document.getElementById('transcribeProcessingField').hidden = !parakeetEmbedded;
-  document.getElementById('transcribeBackendField').hidden = parakeetEmbedded;
+  const offered = processingOffered();
+  // An engine here only matters to speech that stays here.
+  const sent = !parakeetEmbedded && confidentialSpeech && transcribeProcessing.known && transcribeProcessing.sent;
+  document.getElementById('transcribeProcessingField').hidden = !offered;
+  document.getElementById('transcribeBackendField').hidden = parakeetEmbedded || sent;
+  document.getElementById('transcribeEngineSettings').hidden = sent;
+  document.getElementById('transcribeResourceInfo').hidden = sent;
+  // A computer offers the choice only once that is set up.
+  document.getElementById('transcribeProcessingSetup').hidden = !parakeetEmbedded;
   const select = document.getElementById('field-transcribe-processing');
   // Busy while its save is out, so it keeps focus; off only when it isn't
   // offered or the stored choice can't be read.
   const held = settingsHeld(select);
-  select.disabled = !parakeetEmbedded || !transcribeProcessing.known;
+  select.disabled = !offered || !transcribeProcessing.known;
   window.SolFocus.setBusy(select, transcribeProcessing.busy && !select.disabled);
-  select.value = transcribeProcessing.known && !transcribeProcessing.busy ? transcribeProcessing.choice : '';
+  select.value = transcribeProcessing.known && !transcribeProcessing.busy ? processingChoice() : '';
   if (select.disabled) settingsLand(held, [document.getElementById('transcribeProcessingHelp')]);
 }
 
 async function saveTranscribeProcessing(value) {
-  if (!parakeetEmbedded || !transcribeProcessing.known || transcribeProcessing.busy
+  if (!processingOffered() || !transcribeProcessing.known || transcribeProcessing.busy
       || !['local', 'confidential'].includes(value)) {
     renderTranscribeProcessing();
     return;
@@ -9897,14 +9947,21 @@ async function saveTranscribeProcessing(value) {
   const backend = value === 'confidential' ? 'confidential' : transcribeProcessing.localBackend;
   transcribeProcessing.busy = true;
   renderTranscribeProcessing();
-  const data = { backend, confidential_audio: value === 'confidential' };
+  const sent = value === 'confidential';
+  // A computer has one switch for this, the same one thinking has.
+  const data = parakeetEmbedded ? { backend, confidential_audio: sent } : { confidential_audio: sent };
   const draw = result => {
     transcribeProcessing.busy = false;
     if (result.config) {
       configData = result.config;
       readTranscribeProcessing(configData);
+      const engine = configData.transcribe?.backend || 'parakeet';
+      setValue('field-transcribe-backend', engine);
+      switchTranscribeBackend(engine, configData);
     }
     renderTranscribeProcessing();
+    // The rest of the section says where speech goes too.
+    if (result.config) loadTranscribeBackends({ quiet: true });
     if (result.state === 'dropped') return;
     // A reply that names another choice saved something else.
     const other = result.state === 'saved' && !settingsHolds(result.config?.transcribe, data);
@@ -12431,6 +12488,7 @@ async function loadTranscribeBackends(options = {}) {
     parakeetCppUnavailable = Boolean(data.parakeet_cpp_unavailable);
     parakeetCppBundled = Boolean(data.parakeet_cpp_bundled);
     parakeetEmbedded = Boolean(data.parakeet_embedded);
+    confidentialSpeech = Boolean(data.confidential_speech);
     renderTranscribeProcessing();
     transcribeResource = data.resource || null;
     if (!quiet) setLoadState('transcriptionLoadState');

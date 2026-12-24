@@ -987,10 +987,6 @@ body.has-managed-dialog .workspace {
     left: var(--chrome-gap);
   }
 
-  .move-notice {
-    bottom: calc(var(--app-dock-height) + var(--app-dock-safe-bottom) + var(--chrome-gap));
-  }
-
   /* No side rail exists below 700px; rail-pin offers do nothing on phone. */
   .pin-offer {
     display: none;
@@ -1108,6 +1104,12 @@ body.has-managed-dialog .workspace {
   background: var(--paper);
   color: var(--ink);
   box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
+}
+/* The phone dock sits under it. This follows the rule above, or that one wins. */
+@media (max-width: 700px) {
+  .move-notice {
+    bottom: calc(var(--app-dock-height) + var(--app-dock-safe-bottom) + var(--chrome-gap));
+  }
 }
 .move-notice-text {
   flex: 1 1 14ch;

@@ -939,6 +939,23 @@ struct ConfigMutationValues {
     previous_identity_emails: Vec<String>,
 }
 
+/// Asking for the service gives up a local engine picked before: that engine
+/// would keep the audio here and leave the owner's choice without effect.
+fn give_up_local_engine(
+    transcribe: &mut Map<String, Value>,
+    asked: &Map<String, Value>,
+) -> Option<Value> {
+    let local = matches!(
+        transcribe.get("backend").and_then(Value::as_str),
+        Some("parakeet" | "parakeet-cpp")
+    );
+    (local
+        && asked.get("confidential_audio") == Some(&Value::Bool(true))
+        && !asked.contains_key("backend"))
+    .then(|| transcribe.remove("backend"))
+    .flatten()
+}
+
 #[allow(clippy::too_many_arguments)]
 fn apply_settings_config_mutation(
     config: &mut Map<String, Value>,
@@ -980,6 +997,7 @@ fn apply_settings_config_mutation(
                         obj.insert(key.to_owned(), value.clone());
                     }
                 }
+                give_up_local_engine(obj, data_for_write);
             }
         }
         let active_lane = solstone_core_system::speech_routing::active_speech_lane_from_config(
@@ -1197,6 +1215,10 @@ fn apply_settings_config_mutation(
             }
         }
         if section_for_write == "transcribe" {
+            if let Some(old) = give_up_local_engine(target, data_for_write) {
+                changed_fields.insert("backend".to_owned(), json!({"old": old, "new": null}));
+                changed = true;
+            }
             for backend in ["parakeet", "parakeet-cpp"] {
                 if let Some(nested) = data_for_write.get(backend).and_then(Value::as_object) {
                     let inner = target
@@ -1511,6 +1533,16 @@ fn project_transcribe_on(
             Value::Bool(values.get("confidential_audio").map(truthy).unwrap_or(true)),
         );
     }
+    // A local engine the owner picked keeps audio here, whatever the flag says.
+    // Mobile pages read that from the engine itself.
+    if !embedded_speech_on(os, arch)
+        && matches!(
+            values.get("backend").and_then(Value::as_str),
+            Some("parakeet" | "parakeet-cpp")
+        )
+    {
+        projected.insert("confidential_audio".to_owned(), Value::Bool(false));
+    }
     Value::Object(projected)
 }
 
@@ -1672,6 +1704,75 @@ mod tests {
                 }
             }
         }
+    }
+
+    /// One choice, whichever view it is made on: the service while the owner
+    /// asks for it, and this computer once they pick an engine on it.
+    #[tokio::test]
+    async fn where_speech_is_processed_is_one_choice() {
+        let root = crate::test_support::phase_root("established");
+        let path = root.path().join("config/journal.json");
+        let store = |transcribe: serde_json::Value| {
+            let mut config: serde_json::Value =
+                serde_json::from_slice(&std::fs::read(&path).unwrap()).unwrap();
+            config["transcribe"] = transcribe;
+            std::fs::write(&path, config.to_string()).unwrap();
+        };
+        // What the page reads, which leaves out a flag that isn't stored.
+        let shown = |config: &serde_json::Value| {
+            super::project_public_config(config.as_object().unwrap().clone()).unwrap()["transcribe"]
+                .get("confidential_audio")
+                .cloned()
+                .unwrap_or(json!(true))
+        };
+        for engine in ["parakeet", "parakeet-cpp"] {
+            assert_eq!(shown(&json!({"transcribe": {"backend": engine}})), false);
+        }
+        assert_eq!(shown(&json!({"transcribe": {}})), true);
+        let save = |data: serde_json::Value| {
+            let root = root.path().to_path_buf();
+            let path = path.clone();
+            async move {
+                let response = super::update_with_packaged_and_speech(
+                    solstone_core_convey_http::window_catalog::ENGLISH,
+                    root,
+                    solstone_core_journal_config_write::LockOptions::default(),
+                    axum::body::Bytes::from(
+                        json!({"section": "transcribe", "data": data}).to_string(),
+                    ),
+                    &["en-US"],
+                    solstone_core_journal_config::speech_language::ReleaseCatalog::default(),
+                    solstone_core_system::speech_routing::HostedSpeechCapabilities::production_default(),
+                    "linux",
+                    "x86_64",
+                )
+                .await;
+                assert_eq!(response.status(), axum::http::StatusCode::OK);
+                let stored: serde_json::Value =
+                    serde_json::from_slice(&std::fs::read(&path).unwrap()).unwrap();
+                let sent = shown(&stored);
+                (stored["transcribe"].clone(), sent)
+            }
+        };
+        store(json!({"backend": "parakeet-cpp", "confidential_audio": true}));
+        // Saving something else leaves the choice as it is.
+        let (stored, sent) = save(json!({"preserve_all": true})).await;
+        assert_eq!(stored["backend"], "parakeet-cpp");
+        assert_eq!(sent, false);
+        let (stored, sent) = save(json!({"confidential_audio": true})).await;
+        assert!(stored.get("backend").is_none(), "{stored}");
+        assert_eq!(sent, true);
+        let (stored, sent) = save(json!({"confidential_audio": false})).await;
+        assert_eq!(stored["confidential_audio"], false);
+        assert_eq!(sent, false);
+        save(json!({"confidential_audio": true})).await;
+        let (stored, sent) = save(json!({"backend": "parakeet"})).await;
+        assert_eq!(stored["backend"], "parakeet");
+        assert_eq!(sent, false);
+        // A page that names both means the engine it names.
+        let (stored, _) =
+            save(json!({"backend": "parakeet-cpp", "confidential_audio": true})).await;
+        assert_eq!(stored["backend"], "parakeet-cpp");
     }
 
     #[tokio::test]

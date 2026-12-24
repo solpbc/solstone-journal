@@ -1,0 +1,21 @@
+{
+  "description": "The same, when that facet is muted, so nothing can be moved to it.",
+  "context": "Journal window, status view, folders that settings does not list as facets. The same, when that facet is muted, so nothing can be moved to it.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [
+    {
+      "name": "facet",
+      "type": "string"
+    }
+  ],
+  "format_intent": "text",
+  "source_revision": "2522c397c92660f55bd0baa78c713d08060789351fa8302e904d35579468de4b",
+  "max_length": 80,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

@@ -296,7 +296,7 @@ mod tests {
         assert_eq!(state.relay_leg, "waiting");
         assert_eq!(state.next_attempt_at, Some(next_attempt));
         let detail = state.detail.as_deref().unwrap_or_default();
-        assert!(!detail.contains("this computer could not reach services.solstone.app; it will try again when the service restarts"));
+        assert!(!detail.contains("your journal's computer couldn't reach services.solstone.app; it will try again when the service restarts"));
         assert!(!detail.contains("couldn't reach services.solstone.app"));
 
         // With address (renewal/reconnect 402)
@@ -315,7 +315,7 @@ mod tests {
         assert_eq!(state.relay_leg, "waiting");
         assert_eq!(state.next_attempt_at, Some(next_attempt));
         let detail = state.detail.as_deref().unwrap_or_default();
-        assert!(!detail.contains("this computer could not reach services.solstone.app; it will try again when the service restarts"));
+        assert!(!detail.contains("your journal's computer couldn't reach services.solstone.app; it will try again when the service restarts"));
         assert!(!detail.contains("couldn't reach services.solstone.app"));
     }
 }

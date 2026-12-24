@@ -2008,9 +2008,6 @@ fn active_lane_on(
     if stt_host_policy(os, arch).runtime_kind == Some(SttRuntimeKind::MobileEmbeddedCpp) {
         let backend = configured_stt_backend(config).ok().flatten();
         active_lane["speech_backend"] = json!(backend);
-        active_lane["confidential_audio"] = json!(
-            confidential_audio(config) && !matches!(backend, Some("parakeet" | "parakeet-cpp"))
-        );
     }
     active_lane
 }
@@ -2256,7 +2253,7 @@ mod tests {
     }
 
     #[test]
-    fn desktop_active_lane_keeps_its_existing_audio_flag_projection() {
+    fn desktop_active_lane_says_audio_stays_when_a_local_engine_is_chosen() {
         for (os, arch) in [
             ("linux", "x86_64"),
             ("linux", "aarch64"),
@@ -2265,6 +2262,27 @@ mod tests {
             ("android", "x86_64"),
             ("ios", "x86_64"),
         ] {
+            for (transcribe, sent) in [
+                (json!({}), true),
+                (json!({"confidential_audio":true}), true),
+                (json!({"confidential_audio":false}), false),
+                (json!({"backend":"parakeet"}), false),
+                (
+                    json!({"backend":"parakeet","confidential_audio":true}),
+                    false,
+                ),
+            ] {
+                let config = json!({"transcribe":transcribe});
+                let lane = super::active_lane_on(
+                    config.as_object().unwrap(),
+                    false,
+                    Value::Null,
+                    &json!({"state":"off"}),
+                    os,
+                    arch,
+                );
+                assert_eq!(lane["confidential_audio"], sent, "{os}/{arch}: {config}");
+            }
             let config = json!({"transcribe":{"backend":"parakeet-cpp","confidential_audio":true}});
             assert_eq!(
                 super::active_lane_on(
@@ -2279,7 +2297,7 @@ mod tests {
                     "lane":"none",
                     "confidential_enabled":false,
                     "confidential_provenance_configured":false,
-                    "confidential_audio":true,
+                    "confidential_audio":false,
                     "confidential_operation":null,
                     "confidential_attestation":{"state":"off"},
                 }),

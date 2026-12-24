@@ -928,10 +928,6 @@ journal.window.health.integrity.facets.leftover.title = { $quantity ->
    *[other] jurnal Anda memiliki { $count } folder sisa
 }
 
-journal.window.health.integrity.facets.more = { $quantity ->
-   *[other] tampilkan { $count } lagi
-}
-
 journal.window.health.integrity.facets.newest = terbaru { $day }
 
 journal.window.health.integrity.facets.title = { $quantity ->

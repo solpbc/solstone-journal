@@ -810,7 +810,7 @@ m6a6f75726e616c2e77696e646f772e6167656e74732e62796f2e6f66662e73636f70652e6e6f746
 
 m6a6f75726e616c2e77696e646f772e6167656e74732e62796f2e6f7574736964652e636f70792e6f7574736964652e6e6f742e72656164792e796f75722e6a6f75726e616c2e646f65736e2e742e686176652e697473 = il tuo diario non ha ancora il suo certificato.
 
-m6a6f75726e616c2e77696e646f772e6167656e74732e62796f2e6f7574736964652e636f70792e6f7574736964652e6f6b2e796f75722e616464726573732e726561636865732e796f75722e6a6f75726e616c2e7468726f756768 = il tuo indirizzo si connette al tuo diario attraverso il tuo server. questo controllo parte da questo dispositivo, quindi se un agente non riesce ancora a connettersi, controlla il firewall del tuo server.
+m6a6f75726e616c2e77696e646f772e6167656e74732e62796f2e6f7574736964652e636f70792e6f7574736964652e6f6b2e796f75722e616464726573732e726561636865732e796f75722e6a6f75726e616c2e7468726f756768 = your address reaches your journal through your server. this check runs from your journal's computer, so if an agent still can't connect, check your server's firewall.
 
 m6a6f75726e616c2e77696e646f772e6167656e74732e62796f2e6f7574736964652e636f70792e6f7574736964652e756e726561636861626c652e796f75722e616464726573732e646f65736e2e742e72656163682e796f7572 = il tuo indirizzo non si connette ancora al tuo diario. controlla che la porta 443 sia aperta sul tuo server e nel firewall del tuo fornitore.
 
@@ -914,9 +914,9 @@ m6a6f75726e616c2e77696e646f772e6167656e74732e636f6e6e656374696f6e2e616761696e2e6
 
 m6a6f75726e616c2e77696e646f772e6167656e74732e636f6e6e656374696f6e2e616761696e2e696e737472756374696f6e73 = hai configurato di nuovo { $agent_name } o l'hai spostato su un altro dispositivo? connettilo di nuovo qui per mantenere lo stesso agente, con i suoi ricordi e ciò che può vedere. quello attualmente connesso smette di funzionare quando si connette quello nuovo.
 
-m6a6f75726e616c2e77696e646f772e6167656e74732e636f6e6e656374696f6e2e6167656e74732e6f6e2e746869732e6465766963652e616e642e7468726f756768 = gli agenti su questo dispositivo e quelli connessi tramite solstone.me continuano a funzionare.
+m6a6f75726e616c2e77696e646f772e6167656e74732e636f6e6e656374696f6e2e6167656e74732e6f6e2e746869732e6465766963652e616e642e7468726f756768 = agents on your journal's computer, and through solstone.me, keep working.
 
-m6a6f75726e616c2e77696e646f772e6167656e74732e636f6e6e656374696f6e2e6167656e74732e6f6e2e746869732e6465766963652e6b6565702e776f726b696e67 = gli agenti su questo dispositivo continuano a funzionare.
+m6a6f75726e616c2e77696e646f772e6167656e74732e636f6e6e656374696f6e2e6167656e74732e6f6e2e746869732e6465766963652e6b6565702e776f726b696e67 = agents on your journal's computer keep working.
 
 m6a6f75726e616c2e77696e646f772e6167656e74732e636f6e6e656374696f6e2e6167656e74732e7468726f7567682e736f6c73746f6e652e6d652e6b6565702e776f726b696e67 = gli agenti che passano da solstone.me continuano a funzionare.
 
@@ -1124,17 +1124,16 @@ m6a6f75726e616c2e77696e646f772e6167656e74732e6c6f63616c2e616464726573732e74616b6
 
 m6a6f75726e616c2e77696e646f772e6167656e74732e6c6f63616c2e6164647265737365732e6f6e652e74616b656e = attivo, ma uno degli indirizzi del tuo diario è già in uso
 
-m6a6f75726e616c2e77696e646f772e6167656e74732e6c6f63616c2e74616b656e2e616464726573732e7761726e696e67 = qualcos'altro su questo dispositivo sta usando { $address }. un agente che usa quell'indirizzo si connette a ciò che c'è lì, non al tuo diario. potrebbe essere un diario di un altro account su questo dispositivo, oppure un programma che si spaccia per il tuo diario. finché non si risolve, non inserire un codice di abbinamento su una pagina aperta tramite { $address }, e chiudi quelle aperte.
+m6a6f75726e616c2e77696e646f772e6167656e74732e6c6f63616c2e74616b656e2e616464726573732e7761726e696e67 = something else on your journal's computer is using { $address }. an agent that uses that address reaches whatever is there, not your journal. that may be a journal under another login on that computer, or a program pretending to be your journal. until this clears, don't enter a pairing code on a page opened through { $address }, and close any that is open.
 
 m6a6f75726e616c2e77696e646f772e6167656e74732e6c6f63616c2e74616b656e2e6164647265737365732e7761726e696e67 = { $i18nCategory ->
-    [one] qualcos'altro su questo dispositivo sta usando questo indirizzo. un agente che usa quell'indirizzo si connette a ciò che risponde lì, non al tuo diario. potrebbe essere un diario di un altro account su questo dispositivo, oppure un programma che si spaccia per il tuo diario. finché non si risolve, non inserire un codice di abbinamento su una pagina aperta tramite { $addresses }. se una è aperta, chiudila.
-    [many] qualcos'altro su questo dispositivo sta usando questi indirizzi. un agente che ne usa uno si connette a ciò che risponde lì, non al tuo diario. potrebbe essere un diario di un altro account su questo dispositivo, oppure un programma che si spaccia per il tuo diario. finché non si risolve, non inserire un codice di abbinamento su una pagina aperta tramite { $addresses }. se una è aperta, chiudila.
-   *[other] qualcos'altro su questo dispositivo sta usando questi indirizzi. un agente che ne usa uno si connette a ciò che risponde lì, non al tuo diario. potrebbe essere un diario di un altro account su questo dispositivo, oppure un programma che si spaccia per il tuo diario. finché non si risolve, non inserire un codice di abbinamento su una pagina aperta tramite { $addresses }. se una è aperta, chiudila.
+    [one] something else on your journal's computer is using this address. an agent that uses one reaches whatever is there, not your journal. that may be a journal under another login on that computer, or a program pretending to be your journal. until this clears, don't enter a pairing code on a page opened through { $addresses }. if one is open, close it.
+   *[other] something else on your journal's computer is using these addresses. an agent that uses one reaches whatever is there, not your journal. that may be a journal under another login on that computer, or a program pretending to be your journal. until this clears, don't enter a pairing code on a page opened through { $addresses }. if one is open, close it.
 }
 
 m6a6f75726e616c2e77696e646f772e6167656e74732e6d652e6f66662e636f6e6669726d2e616374696f6e = disattiva solstone.me
 
-m6a6f75726e616c2e77696e646f772e6167656e74732e6d652e6f66662e636f6e6669726d2e626f6479 = gli agenti su questo dispositivo, sulla tua rete wifi o VPN o sul tuo dominio continuano a funzionare. quelli che si connettono al diario tramite solstone.me non potranno più farlo, e il diario resta intatto. disattivare questa opzione qui non cambia nulla nel portale dei servizi.
+m6a6f75726e616c2e77696e646f772e6167656e74732e6d652e6f66662e636f6e6669726d2e626f6479 = any agents on your journal's computer, your wifi or VPN, or your own domain keep working. agents reaching your journal through solstone.me stop connecting, and your journal stays untouched. turning this off here changes nothing in the services portal.
 
 m6a6f75726e616c2e77696e646f772e6167656e74732e6d652e6f66662e72656365697074 = solstone.me è disattivato. il tuo indirizzo e gli abbinamenti degli agenti vengono conservati.
 
@@ -1230,7 +1229,7 @@ m6a6f75726e616c2e77696e646f772e6167656e74732e6d6f76652e62796f2e72656c61792e61676
 
 m6a6f75726e616c2e77696e646f772e6167656e74732e6e616d652e74696c65732e72756e = Tiles (tiles.run)
 
-m6a6f75726e616c2e77696e646f772e6167656e74732e6e6574776f726b2e63657274696669636174652e6167656e742e7661726961626c6573 = quando avvii Claude Code, imposta { $claude_variable } su quel file. per Codex CLI, imposta { $codex_variable } su di esso. tieni attiva la verifica TLS. usa queste impostazioni solo per l'agente che ha bisogno di questo indirizzo: si fiderà di qualsiasi certificato che la CA del tuo diario firma. queste impostazioni non fanno sì che il tuo browser si fidi della CA. se l'indirizzo di rete di questo dispositivo cambia, usa il suo nuovo indirizzo; la stessa CA firma il suo nuovo certificato.
+m6a6f75726e616c2e77696e646f772e6167656e74732e6e6574776f726b2e63657274696669636174652e6167656e742e7661726961626c6573 = when starting Claude Code, set { $claude_variable } to that file. for Codex CLI, set { $codex_variable } to it. keep TLS verification on. use these settings only for the agent that needs this address: it will trust any certificate your journal's CA signs. these settings do not make your browser trust the CA. if the network address of your journal's computer changes, use the new one; the same CA signs its new certificate.
 
 m6a6f75726e616c2e77696e646f772e6167656e74732e6e6f746963652e636f6e6e65637465642e626f6479 = se l'hai connesso tu, non c'è niente da fare. se no, disconnettilo nella vista degli agenti.
 
@@ -1484,7 +1483,7 @@ m6a6f75726e616c2e77696e646f772e6167656e74732e73656374696f6e2e68656164696e672e706
 
 m6a6f75726e616c2e77696e646f772e6167656e74732e73656374696f6e2e68656164696e672e73756767657374696f6e73 = suggerimenti
 
-m6a6f75726e616c2e77696e646f772e6167656e74732e73656374696f6e2e68656164696e672e7475726e2e6f66662e6167656e74732e6f6e2e746869732e646576696365 = vuoi disattivare gli agenti su questo dispositivo?
+m6a6f75726e616c2e77696e646f772e6167656e74732e73656374696f6e2e68656164696e672e7475726e2e6f66662e6167656e74732e6f6e2e746869732e646576696365 = turn off agents on your journal's computer?
 
 m6a6f75726e616c2e77696e646f772e6167656e74732e73656374696f6e2e68656164696e672e7475726e2e6f66662e6167656e74732e6f6e2e796f75722e6e6574776f726b = vuoi disattivare gli agenti sulla tua rete?
 
@@ -1508,7 +1507,7 @@ m6a6f75726e616c2e77696e646f772e6167656e74732e736572766963652e616464726573732e6e6
 
 m6a6f75726e616c2e77696e646f772e6167656e74732e736572766963652e616464726573732e72656675736564 = { "solstone.me" } non ha potuto interpretare la richiesta di questo diario. aggiornare il tuo diario può aiutare. il tuo diario continua a riprovare da solo.
 
-m6a6f75726e616c2e77696e646f772e6167656e74732e736572766963652e626f6f7473747261702e6661696c6564 = non è stato possibile configurare l'indirizzo { "solstone.me" } del tuo diario a partire da ciò che conserva su questo computer. di solito serve una correzione, non più tempo. il registro del tuo diario nomina il passo che non è riuscito: esegui { "solstone journal health logs" }.
+m6a6f75726e616c2e77696e646f772e6167656e74732e736572766963652e626f6f7473747261702e6661696c6564 = your journal couldn't set up its { "solstone.me" } address from what it keeps on its computer. this usually needs a fix, not more time. your journal's log names the step that failed: run { "solstone journal health logs" }.
 
 m6a6f75726e616c2e77696e646f772e6167656e74732e736572766963652e63657274696669636174652e77616974 = la quota attuale dell'autorità di certificazione è esaurita. il tuo diario è in coda e riproverà da solo. nessuna azione necessaria; lo vedrai qui quando è pronto.
 
@@ -1520,7 +1519,7 @@ m6a6f75726e616c2e77696e646f772e6167656e74732e736572766963652e6f66666c696e65 = il
 
 m6a6f75726e616c2e77696e646f772e6167656e74732e736572766963652e7265747279696e67 = il diario continua a provare da solo
 
-m6a6f75726e616c2e77696e646f772e6167656e74732e736572766963652e73657276696365732e756e617661696c61626c65 = non è stato possibile connettersi a { "services.solstone.app" } da questo computer; riproverà quando il servizio si riavvia
+m6a6f75726e616c2e77696e646f772e6167656e74732e736572766963652e73657276696365732e756e617661696c61626c65 = your journal's computer couldn't reach { "services.solstone.app" }; it will try again when the service restarts
 
 m6a6f75726e616c2e77696e646f772e6167656e74732e736572766963652e737562736372697074696f6e = { "solstone.me" } non è ancora attivo. il tuo diario continua a provare da solo. finisci di attivarlo nel portale dei servizi.
 
@@ -1606,9 +1605,9 @@ m6a6f75726e616c2e77696e646f772e6167656e74732e7374617475732e746578742e6f6e2e62757
 
 m6a6f75726e616c2e77696e646f772e6167656e74732e7374617475732e746578742e6f6e2e6275742e736f6d657468696e672e656c73652e6861732e746865 = attivo, ma l'indirizzo è già in uso
 
-m6a6f75726e616c2e77696e646f772e6167656e74732e7374617475732e746578742e6f6e2e6275742e746869732e6465766963652e69736e2e74 = attivo, ma questo dispositivo non è su una rete che il tuo diario può usare
+m6a6f75726e616c2e77696e646f772e6167656e74732e7374617475732e746578742e6f6e2e6275742e746869732e6465766963652e69736e2e74 = on, but your journal's computer isn't on a network your journal can use
 
-m6a6f75726e616c2e77696e646f772e6167656e74732e7374617475732e746578742e6f6e2e6275742e796f75722e6a6f75726e616c2e63616e2e74 = attivo, ma il tuo diario non può leggere gli indirizzi di questo dispositivo
+m6a6f75726e616c2e77696e646f772e6167656e74732e7374617475732e746578742e6f6e2e6275742e796f75722e6a6f75726e616c2e63616e2e74 = on, but your journal can't read its computer's addresses
 
 m6a6f75726e616c2e77696e646f772e6167656e74732e7374617475732e746578742e6f6e2e6275742e796f75722e6a6f75726e616c2e636f756c646e2e74 = attivo, ma non è stato possibile aprire gli indirizzi del tuo diario
 
@@ -1750,9 +1749,9 @@ m6a6f75726e616c2e77696e646f772e6167656e74732e76697369626c652e746578742e6167656e7
 
 m6a6f75726e616c2e77696e646f772e6167656e74732e76697369626c652e746578742e6167656e74732e6f6e2e7468652e73616d652e6465766963652e6173 = agenti sullo stesso dispositivo del tuo diario
 
-m6a6f75726e616c2e77696e646f772e6167656e74732e76697369626c652e746578742e6167656e74732e6f6e2e746869732e6465766963652e63616e2e74 = gli agenti su questo dispositivo non possono connettersi al tuo diario. quelli che hai connesso sono conservati, con ciò che ciascuno può vedere, per quando lo riattivi.
+m6a6f75726e616c2e77696e646f772e6167656e74732e76697369626c652e746578742e6167656e74732e6f6e2e746869732e6465766963652e63616e2e74 = agents on your journal's computer can't reach your journal. the ones you connected are kept, with what each may see, for when you turn this back on.
 
-m6a6f75726e616c2e77696e646f772e6167656e74732e76697369626c652e746578742e6167656e74732e6f6e2e746869732e6465766963652e73746f702e7265616368696e67 = gli agenti su questo dispositivo smettono di connettersi al tuo diario entro pochi secondi.
+m6a6f75726e616c2e77696e646f772e6167656e74732e76697369626c652e746578742e6167656e74732e6f6e2e746869732e6465766963652e73746f702e7265616368696e67 = agents on your journal's computer stop reaching your journal within a few seconds.
 
 m6a6f75726e616c2e77696e646f772e6167656e74732e76697369626c652e746578742e6167656e74732e6f6e2e796f75722e6e6574776f726b = agenti sulla tua rete
 
@@ -1764,7 +1763,7 @@ m6a6f75726e616c2e77696e646f772e6167656e74732e76697369626c652e746578742e616e2e616
 
 m6a6f75726e616c2e77696e646f772e6167656e74732e76697369626c652e746578742e616e2e6167656e742e6f6e2e616e6f746865722e6465766963652e6f6e = un agente su un altro dispositivo sulla tua wifi o VPN · usa l'indirizzo sulla stessa rete di quel dispositivo
 
-m6a6f75726e616c2e77696e646f772e6167656e74732e76697369626c652e746578742e616e2e6167656e742e746861742e757365732e69742e72656163686573 = un agente che lo usa si connette a qualunque cosa ci sia, non al tuo diario. può essere un diario sotto un altro account su questo dispositivo, o un programma che finge di essere il tuo diario.
+m6a6f75726e616c2e77696e646f772e6167656e74732e76697369626c652e746578742e616e2e6167656e742e746861742e757365732e69742e72656163686573 = an agent that uses it reaches whatever is there, not your journal. that may be a journal under another login on your journal's computer, or a program pretending to be your journal.
 
 m6a6f75726e616c2e77696e646f772e6167656e74732e76697369626c652e746578742e616e64 = e
 
@@ -1798,7 +1797,7 @@ m6a6f75726e616c2e77696e646f772e6167656e74732e76697369626c652e746578742e66726f6d2
 
 m6a6f75726e616c2e77696e646f772e6167656e74732e76697369626c652e746578742e686f772e796f75722e6167656e74732e72656163682e796f75722e6a6f75726e616c = come i tuoi agenti si connettono al tuo diario
 
-m6a6f75726e616c2e77696e646f772e6167656e74732e76697369626c652e746578742e69662e616e6f746865722e6465766963652e63616e2e742e7265616368 = se un altro dispositivo non può connettersi a essi, controlla se il firewall di questo dispositivo blocca le connessioni in entrata.
+m6a6f75726e616c2e77696e646f772e6167656e74732e76697369626c652e746578742e69662e616e6f746865722e6465766963652e63616e2e742e7265616368 = if another device can't reach them, check whether the firewall on your journal's computer is blocking incoming connections.
 
 m6a6f75726e616c2e77696e646f772e6167656e74732e76697369626c652e746578742e69662e7468652e6465766963652e72756e6e696e672e796f75722e6a6f75726e616c = se il dispositivo su cui gira il tuo diario può eseguire OpenSSH insieme a esso, inoltra la porta TCP 443 da un server pubblico che controlli a questo indirizzo, lasciando intatti i byte cifrati.
 
@@ -1872,21 +1871,21 @@ m6a6f75726e616c2e77696e646f772e6167656e74732e76697369626c652e746578742e7468652e6
 
 m6a6f75726e616c2e77696e646f772e6167656e74732e76697369626c652e746578742e7468652e706172742e6f662e796f75722e6a6f75726e616c2e74686174 = la parte del tuo diario che serve gli agenti non è in esecuzione, quindi questi indirizzi sono chiusi.
 
-m6a6f75726e616c2e77696e646f772e6167656e74732e76697369626c652e746578742e7468652e706172742e6f662e796f75722e6a6f75726e616c2e746861742e76617269616e7432 = la parte del tuo diario che serve gli agenti non è in esecuzione, quindi gli agenti su questo dispositivo non possono connettersi a esso.
+m6a6f75726e616c2e77696e646f772e6167656e74732e76697369626c652e746578742e7468652e706172742e6f662e796f75722e6a6f75726e616c2e746861742e76617269616e7432 = the part of your journal that serves agents isn't running, so agents on your journal's computer can't reach it.
 
 m6a6f75726e616c2e77696e646f772e6167656e74732e76697369626c652e746578742e7468652e72656c61792e736f6c2e7062632e72756e732e73656573 = il relay che { "sol pbc" } esegue vede gli indirizzi di rete a ogni estremità, quando si connettono, e quanto passa. una regola pubblicata per il tuo indirizzo permette solo al tuo diario di ottenere il suo certificato, non al relay. chi controlla il nome solstone.me (oggi, { "sol pbc" } e Cloudflare) potrebbe cambiare quella regola, ottenere un certificato proprio e leggere ciò che leggono i tuoi agenti. { "sol pbc" } non lo fa. un nuovo certificato di norma comparirebbe nei registri pubblici dei certificati. una credenziale vista così permetterebbe a qualcuno di connettersi al tuo diario finché non disconnetti l'agente; una chiave che hai creato, finché non la revochi.
 
 m6a6f75726e616c2e77696e646f772e6167656e74732e76697369626c652e746578742e7468652e7365727665722e732e6f70656e7373682e6d7573742e6c6574 = l'OpenSSH del server deve mettere questo inoltro in ascolto pubblico sulla porta 443: imposta GatewayPorts su yes e usa un login che possa farlo su quella porta.
 
-m6a6f75726e616c2e77696e646f772e6167656e74732e76697369626c652e746578742e74686573652e6164647265737365732e63616e2e6368616e67652e7768656e2e74686973 = questi indirizzi possono cambiare quando questo dispositivo rientra in una rete. se uno cambia, dai al tuo agente quello nuovo. potresti doverlo riconnettere con un nuovo codice di abbinamento.
+m6a6f75726e616c2e77696e646f772e6167656e74732e76697369626c652e746578742e74686573652e6164647265737365732e63616e2e6368616e67652e7768656e2e74686973 = these addresses can change when your journal's computer joins a network again. if one does, give your agent the new one. you may need to connect it again with a new pairing code.
 
 m6a6f75726e616c2e77696e646f772e6167656e74732e76697369626c652e746578742e746869732e616464726573732e676f65732e696e746f2e7075626c69632e6365727469666963617465 = questo indirizzo rimane per sempre nei registri pubblici dei certificati.
 
 m6a6f75726e616c2e77696e646f772e6167656e74732e76697369626c652e746578742e746869732e636f64652e69732e6e6f2e6c6f6e6765722e6f70656e = questo codice non è più attivo. se l'hai inserito, completa la procedura sulla pagina del tuo diario nel tuo browser.
 
-m6a6f75726e616c2e77696e646f772e6167656e74732e76697369626c652e746578742e746869732e6465766963652e6861732e6e6f2e6c6f63616c2e6e6574776f726b = questo dispositivo ora non ha un indirizzo di rete locale o VPN usabile dal tuo diario. il tuo diario usa solo indirizzi di rete locale e VPN, non quelli pubblici né un cavo collegato direttamente tra due dispositivi. apre i suoi indirizzi da solo quando questo dispositivo entra in una rete che può usare.
+m6a6f75726e616c2e77696e646f772e6167656e74732e76697369626c652e746578742e746869732e6465766963652e6861732e6e6f2e6c6f63616c2e6e6574776f726b = your journal's computer has no local network or VPN address your journal can use right now. your journal uses local network and VPN addresses only, not public ones or a cable plugged straight between two devices. it opens its addresses on its own when that computer joins a network it can use.
 
-m6a6f75726e616c2e77696e646f772e6167656e74732e76697369626c652e746578742e746869732e6465766963652e69736e2e742e7265616368696e672e736f6c73746f6e65 = questo dispositivo ora non raggiunge solstone.me. gli agenti non possono connettersi al tuo diario da lì. il tuo diario continua a riprovare da solo.
+m6a6f75726e616c2e77696e646f772e6167656e74732e76697369626c652e746578742e746869732e6465766963652e69736e2e742e7265616368696e672e736f6c73746f6e65 = your journal's computer isn't reaching solstone.me right now, so agents can't reach your journal through it. your journal keeps trying on its own.
 
 m6a6f75726e616c2e77696e646f772e6167656e74732e76697369626c652e746578742e746869732e69736e2e742e617661696c61626c652e696e2e74686973 = questo non è ancora disponibile in questa versione del tuo diario.
 
@@ -1900,7 +1899,7 @@ m6a6f75726e616c2e77696e646f772e6167656e74732e76697369626c652e746578742e74776f2e7
 
 m6a6f75726e616c2e77696e646f772e6167656e74732e76697369626c652e746578742e756e74696c2e69742e63616e2e74686573652e6164647265737365732e73746179 = finché non può, questi indirizzi restano chiusi. i tuoi agenti connessi e ciò che ciascuno può vedere non cambiano.
 
-m6a6f75726e616c2e77696e646f772e6167656e74732e76697369626c652e746578742e756e74696c2e69742e63616e2e746869732e73746179732e6173 = finché non può, questo resta com'era e ora gli agenti su questo dispositivo non possono connettersi al tuo diario. i tuoi agenti connessi e ciò che ciascuno può vedere non cambiano.
+m6a6f75726e616c2e77696e646f772e6167656e74732e76697369626c652e746578742e756e74696c2e69742e63616e2e746869732e73746179732e6173 = until it can, this stays as it was, and right now agents on your journal's computer can't reach your journal. your connected agents and what each may see don't change.
 
 m6a6f75726e616c2e77696e646f772e6167656e74732e76697369626c652e746578742e756e74696c2e746869732e636c656172732e646f6e2e742e656e746572 = finché questo non si risolve, non inserire un codice di abbinamento su una pagina aperta tramite questo indirizzo, e chiudi quelle aperte.
 
@@ -1928,7 +1927,7 @@ m6a6f75726e616c2e77696e646f772e6167656e74732e76697369626c652e746578742e796f75722
 
 m6a6f75726e616c2e77696e646f772e6167656e74732e76697369626c652e746578742e796f75722e6a6f75726e616c2e63616e2e742e726561642e6f72 = il tuo diario non può leggere o creare il certificato per questi indirizzi, quindi non li ha aperti. continua a provare da solo.
 
-m6a6f75726e616c2e77696e646f772e6167656e74732e76697369626c652e746578742e796f75722e6a6f75726e616c2e63616e2e742e726561642e74686973 = il tuo diario al momento non riesce a leggere gli indirizzi di rete del dispositivo, quindi non ne ha aperto nessuno. continua a riprovare da solo.
+m6a6f75726e616c2e77696e646f772e6167656e74732e76697369626c652e746578742e796f75722e6a6f75726e616c2e63616e2e742e726561642e74686973 = your journal can't read its computer's network addresses right now, so it hasn't opened any. it keeps trying on its own.
 
 m6a6f75726e616c2e77696e646f772e6167656e74732e76697369626c652e746578742e796f75722e6a6f75726e616c2e636f756c646e2e742e6f70656e2e697473 = non è stato possibile aprire gli indirizzi del tuo diario sulla tua rete. il tuo diario continua a provare da solo.
 
@@ -1954,7 +1953,7 @@ m6a6f75726e616c2e77696e646f772e6167656e74732e76697369626c652e746578742e796f75722
 
 m6a6f75726e616c2e77696e646f772e6167656e74732e76697369626c652e746578742e796f75722e6a6f75726e616c2e732e73657474696e67732e66696c652e686173 = il file delle impostazioni del tuo diario ha un valore per questo che non capisce, quindi lo tiene disattivato. attivarlo sostituisce quel valore.
 
-m6a6f75726e616c2e77696e646f772e6167656e74732e76697369626c652e746578742e796f75722e6a6f75726e616c2e732e73657474696e67732e66696c652e6861732e76617269616e7432 = il file delle impostazioni del tuo diario ha un valore per questo che non capisce, quindi tiene fuori gli agenti su questo dispositivo. attivarlo sostituisce quel valore.
+m6a6f75726e616c2e77696e646f772e6167656e74732e76697369626c652e746578742e796f75722e6a6f75726e616c2e732e73657474696e67732e66696c652e6861732e76617269616e7432 = your journal's settings file has a value for this that it doesn't understand, so agents on your journal's computer are kept out. turning this on replaces that value.
 
 m6a6f75726e616c2e77696e646f772e6167656e74732e76697369626c652e746578742e796f75722e736572766572 = il tuo server
 
@@ -2004,9 +2003,9 @@ m6a6f75726e616c2e77696e646f772e6167656e74732e77696e646f772e6578706c616e6174696f6
 
 m6a6f75726e616c2e77696e646f772e6167656e74732e77696e646f772e6578706c616e6174696f6e2e64656c6574652e7468652e612e7265636f72642e61742e796f7572 = elimina presso il tuo host DNS prima il record A e poi il record CAA, oppure eliminali insieme. il record A non deve puntare a un server che non hai più.
 
-m6a6f75726e616c2e77696e646f772e6167656e74732e77696e646f772e6578706c616e6174696f6e2e67657474696e672e612e63657274696669636174652e666f722e69742e697473 = richiesta del certificato in corso (meno di un minuto). la sua chiave non lascia mai questo dispositivo.
+m6a6f75726e616c2e77696e646f772e6167656e74732e77696e646f772e6578706c616e6174696f6e2e67657474696e672e612e63657274696669636174652e666f722e69742e697473 = getting a certificate for it (less than a minute). its key never leaves your journal's computer.
 
-m6a6f75726e616c2e77696e646f772e6167656e74732e77696e646f772e6578706c616e6174696f6e2e67657474696e672e7468652e63657274696669636174652e6974732e6b65792e6e65766572 = ottenimento del certificato. la sua chiave non lascia mai questo dispositivo.
+m6a6f75726e616c2e77696e646f772e6167656e74732e77696e646f772e6578706c616e6174696f6e2e67657474696e672e7468652e63657274696669636174652e6974732e6b65792e6e65766572 = getting the certificate. its key never leaves your journal's computer.
 
 m6a6f75726e616c2e77696e646f772e6167656e74732e77696e646f772e6578706c616e6174696f6e2e67657474696e672e796f75722e6a6f75726e616c2e6974732e61646472657373 = il tuo diario sta ottenendo il suo indirizzo
 
@@ -2038,9 +2037,9 @@ m6a6f75726e616c2e77696e646f772e6167656e74732e77696e646f772e6578706c616e6174696f6
 
 m6a6f75726e616c2e77696e646f772e6167656e74732e77696e646f772e6578706c616e6174696f6e2e736f6d657468696e672e656c73652e69732e7573696e672e6974 = qualcos'altro lo sta usando
 
-m6a6f75726e616c2e77696e646f772e6167656e74732e77696e646f772e6578706c616e6174696f6e2e736f6d657468696e672e656c73652e6f6e2e746869732e6465766963652e6973 = qualcos'altro su questo dispositivo sta usando l'indirizzo del tuo diario per gli agenti.
+m6a6f75726e616c2e77696e646f772e6167656e74732e77696e646f772e6578706c616e6174696f6e2e736f6d657468696e672e656c73652e6f6e2e746869732e6465766963652e6973 = something else on your journal's computer is using your journal's address for agents.
 
-m6a6f75726e616c2e77696e646f772e6167656e74732e77696e646f772e6578706c616e6174696f6e2e736f6d657468696e672e656c73652e6f6e2e746869732e6465766963652e69732e76617269616e7432 = qualcos'altro su questo dispositivo sta usando uno degli indirizzi del tuo diario per gli agenti sulla tua rete.
+m6a6f75726e616c2e77696e646f772e6167656e74732e77696e646f772e6578706c616e6174696f6e2e736f6d657468696e672e656c73652e6f6e2e746869732e6465766963652e69732e76617269616e7432 = something else on your journal's computer is using one of your journal's addresses for agents on your network.
 
 m6a6f75726e616c2e77696e646f772e6167656e74732e77696e646f772e6578706c616e6174696f6e2e7468652e6465766963652e72756e6e696e672e796f75722e6a6f75726e616c = il dispositivo che esegue il tuo diario
 
@@ -2056,7 +2055,7 @@ m6a6f75726e616c2e77696e646f772e6167656e74732e77696e646f772e6578706c616e6174696f6
 
 m6a6f75726e616c2e77696e646f772e6167656e74732e77696e646f772e6578706c616e6174696f6e2e746869732e6d656d6f72792e636f756c646e2e742e62652e72656164 = non è stato possibile leggere questo ricordo.
 
-m6a6f75726e616c2e77696e646f772e6167656e74732e77696e646f772e6578706c616e6174696f6e2e7475726e2e6f66662e6167656e74732e6f6e2e746869732e646576696365 = disattiva gli agenti su questo dispositivo
+m6a6f75726e616c2e77696e646f772e6167656e74732e77696e646f772e6578706c616e6174696f6e2e7475726e2e6f66662e6167656e74732e6f6e2e746869732e646576696365 = turn off agents on your journal's computer
 
 m6a6f75726e616c2e77696e646f772e6167656e74732e77696e646f772e6578706c616e6174696f6e2e7573652e746869732e616464726573732e6f6e6c792e666f722e616e = usa questo indirizzo solo per un agente sul dispositivo che esegue il tuo diario. per un agente su un altro dispositivo, attiva gli agenti sulla tua rete e usa un indirizzo di rete.
 
@@ -3052,7 +3051,7 @@ m6a6f75726e616c2e77696e646f772e6261636b75702e636f70792e6f66666c6f61642e726573746
 
 m6a6f75726e616c2e77696e646f772e6261636b75702e636f70792e6f66666c6f61642e726573746f72652e726561736f6e2e6c6162656c732e686f737465642e656e7469746c656d656e742e696e616374697665 = encrypted backup isn't turned on in the services portal, so media restore stopped.
 
-m6a6f75726e616c2e77696e646f772e6261636b75702e636f70792e6f66666c6f61642e726573746f72652e726561736f6e2e6c6162656c732e696e73756666696369656e742e667265652e7370616365 = questo computer ha bisogno di più spazio libero prima di ripristinare i contenuti multimediali.
+m6a6f75726e616c2e77696e646f772e6261636b75702e636f70792e6f66666c6f61642e726573746f72652e726561736f6e2e6c6162656c732e696e73756666696369656e742e667265652e7370616365 = your journal's computer needs more free space before restoring media.
 
 m6a6f75726e616c2e77696e646f772e6261636b75702e636f70792e6f66666c6f61642e726573746f72652e726561736f6e2e6c6162656c732e6c65646765722e6465677261646564 = some of the record of what's in your backup couldn't be read, so your journal can't tell what to restore.
 
@@ -3084,7 +3083,7 @@ m6a6f75726e616c2e77696e646f772e6261636b75702e636f70792e6f66666c6f61642e726573746
 
 m6a6f75726e616c2e77696e646f772e6261636b75702e636f70792e6f66666c6f61642e726573746f72652e726561736f6e2e6c6162656c732e766572696669636174696f6e2e6661696c6564 = i contenuti multimediali ripristinati non corrispondevano alla somma di controllo del backup.
 
-m6a6f75726e616c2e77696e646f772e6261636b75702e636f70792e6f66666c6f61642e726573746f72652e7265706f72742e646973706f736974696f6e732e616c72656164792e70726573656e74 = già su questo computer
+m6a6f75726e616c2e77696e646f772e6261636b75702e636f70792e6f66666c6f61642e726573746f72652e7265706f72742e646973706f736974696f6e732e616c72656164792e70726573656e74 = already in your journal
 
 m6a6f75726e616c2e77696e646f772e6261636b75702e636f70792e6f66666c6f61642e726573746f72652e7265706f72742e646973706f736974696f6e732e636f6e666c696374 = file esistente conservato
 
@@ -3140,7 +3139,7 @@ m6a6f75726e616c2e77696e646f772e6261636b75702e636f70792e6f66666c6f61642e7469746c6
 
 m6a6f75726e616c2e77696e646f772e6261636b75702e636f70792e6f66666c6f61642e756e617661696c61626c652e6c656164 = non è possibile leggere lo stato del trasferimento ora.
 
-m6a6f75726e616c2e77696e646f772e6261636b75702e636f70792e6f66666c6f61642e756e737570706f72746564 = il trasferimento dei contenuti multimediali non è disponibile su questo dispositivo.
+m6a6f75726e616c2e77696e646f772e6261636b75702e636f70792e6f66666c6f61642e756e737570706f72746564 = media offload isn't available for this journal.
 
 m6a6f75726e616c2e77696e646f772e6261636b75702e636f70792e6f66666c6f61642e766572696669636174696f6e2e696e746567726974792e6661696c6564 = la copia di backup non ha superato il controllo di integrità e potrebbe essere danneggiata.
 
@@ -3154,7 +3153,7 @@ m6a6f75726e616c2e77696e646f772e6261636b75702e636f70792e6f7065726174696f6e2e72656
 
 m6a6f75726e616c2e77696e646f772e6261636b75702e636f70792e6f7065726174696f6e2e726561736f6e2e6c6162656c732e6261636b75702e6f6e6c792e68656c64 = il tuo backup tiene l'unica copia di alcuni dei tuoi contenuti multimediali, quindi il backup non è stato modificato. ripristina prima tutto, poi riprova.
 
-m6a6f75726e616c2e77696e646f772e6261636b75702e636f70792e6f7065726174696f6e2e726561736f6e2e6c6162656c732e6261636b75702e6f6e6c792e756e706c61636564 = il tuo backup tiene l'unica copia di alcuni contenuti multimediali più vecchi che non corrispondono a una registrazione su questo computer, quindi non si possono ripristinare e il backup non è stato modificato. se il tuo diario è stato spostato o copiato, riporta i giorni mancanti, poi riprova.
+m6a6f75726e616c2e77696e646f772e6261636b75702e636f70792e6f7065726174696f6e2e726561736f6e2e6c6162656c732e6261636b75702e6f6e6c792e756e706c61636564 = your backup holds the only copy of some older media that can't be matched to a recording in your journal, so it can't be restored and no backup changes were made. if your journal was moved or copied, bring back its missing days, then try again.
 
 m6a6f75726e616c2e77696e646f772e6261636b75702e636f70792e6f7065726174696f6e2e726561736f6e2e6c6162656c732e6261636b75702e6f7065726174696f6e2e6661696c6564 = that couldn't be finished. try again, and if it happens again, get help.
 
@@ -3188,9 +3187,9 @@ m6a6f75726e616c2e77696e646f772e6261636b75702e636f70792e6f7065726174696f6e2e72656
 
 m6a6f75726e616c2e77696e646f772e6261636b75702e636f70792e6f7065726174696f6e2e726561736f6e2e6c6162656c732e696e636f6d706c657465 = l'azione di backup non è finita. puoi riprovare.
 
-m6a6f75726e616c2e77696e646f772e6261636b75702e636f70792e6f7065726174696f6e2e726561736f6e2e6c6162656c732e696e746567726974792e6661696c6564 = il tuo diario è stato ripristinato su questo computer, ma la copia di backup non ha superato il controllo di integrità e potrebbe essere danneggiata.
+m6a6f75726e616c2e77696e646f772e6261636b75702e636f70792e6f7065726174696f6e2e726561736f6e2e6c6162656c732e696e746567726974792e6661696c6564 = your journal was restored, but the backup copy failed its integrity check and may be damaged.
 
-m6a6f75726e616c2e77696e646f772e6261636b75702e636f70792e6f7065726174696f6e2e726561736f6e2e6c6162656c732e696e746567726974792e756e7665726966696564 = il tuo diario è stato ripristinato su questo computer, ma il controllo successivo non ha potuto confermare che il backup sia integro.
+m6a6f75726e616c2e77696e646f772e6261636b75702e636f70792e6f7065726174696f6e2e726561736f6e2e6c6162656c732e696e746567726974792e756e7665726966696564 = your journal was restored, but the check afterward couldn't confirm the backup is intact.
 
 m6a6f75726e616c2e77696e646f772e6261636b75702e636f70792e6f7065726174696f6e2e726561736f6e2e6c6162656c732e696e76616c69642e636f6e6669672e76616c7565 = usa numeri interi non negativi, poi salva di nuovo.
 
@@ -3296,7 +3295,7 @@ m6a6f75726e616c2e77696e646f772e6261636b75702e636f70792e726573746f72652e686f73746
 
 m6a6f75726e616c2e77696e646f772e6261636b75702e636f70792e736572766963652e6e616d65 = backup cifrato
 
-m6a6f75726e616c2e77696e646f772e6261636b75702e636f70792e7374617475732e6c6173742e6261636b75702e6e657665722e72756e = nessun backup completato registrato su questo computer
+m6a6f75726e616c2e77696e646f772e6261636b75702e636f70792e7374617475732e6c6173742e6261636b75702e6e657665722e72756e = no completed backup recorded on your journal's computer
 
 m6a6f75726e616c2e77696e646f772e6261636b75702e64657461696c2e62696e2e6469726563746f7279 = l'eseguibile attuale non è in una cartella { "bin" }
 
@@ -3369,9 +3368,8 @@ m6a6f75726e616c2e77696e646f772e6261636b75702e6f66666c6f61642e726573746f72652e636
 m6a6f75726e616c2e77696e646f772e6261636b75702e6f66666c6f61642e726573746f72652e6461792e61636365737369626c652e6e616d65 = ripristina questo giorno: { $day }
 
 m6a6f75726e616c2e77696e646f772e6261636b75702e6f66666c6f61642e726573746f72652e65666665637473 = { $i18nCategory ->
-    [one] file ripristinato: { $files } · dati aggiunti a questo computer: { $size }
-    [many] file ripristinati: { $files } · dati aggiunti a questo computer: { $size }
-   *[other] file ripristinati: { $files } · dati aggiunti a questo computer: { $size }
+    [one] files restored: { $files } · added to your journal's computer: { $size }
+   *[other] files restored: { $files } · added to your journal's computer: { $size }
 }
 
 m6a6f75726e616c2e77696e646f772e6261636b75702e6f66666c6f61642e726573746f72652e737465702e616761696e = nothing was removed from your backup. try again, and if this happens again, get help.
@@ -3426,7 +3424,7 @@ m6a6f75726e616c2e77696e646f772e6261636b75702e726573706f6e73652e6261636b75702e726
 
 m6a6f75726e616c2e77696e646f772e6261636b75702e726573706f6e73652e6261636b75702e7265667573616c2e64657461696c2e696e76616c69642e726567696f6e = regione non valida
 
-m6a6f75726e616c2e77696e646f772e6261636b75702e726573706f6e73652e6261636b75702e7265667573616c2e64657461696c2e6d656469612e6f66666c6f61642e69732e6e6f742e617661696c61626c652e6f6e = il trasferimento dei contenuti multimediali non è disponibile su questo dispositivo
+m6a6f75726e616c2e77696e646f772e6261636b75702e726573706f6e73652e6261636b75702e7265667573616c2e64657461696c2e6d656469612e6f66666c6f61642e69732e6e6f742e617661696c61626c652e6f6e = media offload isn't available for this journal
 
 m6a6f75726e616c2e77696e646f772e6261636b75702e726573706f6e73652e6261636b75702e7265667573616c2e64657461696c2e6e6f2e7265636f766572792e6b65792e796574 = non c'è ancora una chiave di ripristino
 
@@ -3894,9 +3892,9 @@ m6a6f75726e616c2e77696e646f772e6261636b75702e7374617475732e77696e646f772e6578706
 
 m6a6f75726e616c2e77696e646f772e6261636b75702e7374617475732e77696e646f772e6578706c616e6174696f6e2e6261636b75702e7374617475732e69732e756e617661696c61626c652e72696768742e6e6f77 = lo stato del backup non è disponibile adesso.
 
-m6a6f75726e616c2e77696e646f772e6261636b75702e7374617475732e77696e646f772e6578706c616e6174696f6e2e656e637279707465642e6261636b75702e63616e2e742e72656163682e73746f72616765 = il backup cifrato non può connettersi allo spazio di archiviazione da questo computer.
+m6a6f75726e616c2e77696e646f772e6261636b75702e7374617475732e77696e646f772e6578706c616e6174696f6e2e656e637279707465642e6261636b75702e63616e2e742e72656163682e73746f72616765 = encrypted backup can't reach storage from your journal's computer.
 
-m6a6f75726e616c2e77696e646f772e6261636b75702e7374617475732e77696e646f772e6578706c616e6174696f6e2e656e637279707465642e6261636b75702e63616e2e742e72756e2e6f6e = il backup cifrato non si può eseguire su questo computer.
+m6a6f75726e616c2e77696e646f772e6261636b75702e7374617475732e77696e646f772e6578706c616e6174696f6e2e656e637279707465642e6261636b75702e63616e2e742e72756e2e6f6e = encrypted backup can't run on your journal's computer.
 
 m6a6f75726e616c2e77696e646f772e6261636b75702e7374617475732e77696e646f772e6578706c616e6174696f6e2e656e637279707465642e6261636b75702e636f756c646e2e742e62652e72656163686564 = non è stato possibile connettersi al backup cifrato.
 
@@ -3930,9 +3928,9 @@ m6a6f75726e616c2e77696e646f772e6261636b75702e7374617475732e77696e646f772e6578706
 
 m6a6f75726e616c2e77696e646f772e6261636b75702e7374617475732e77696e646f772e6578706c616e6174696f6e2e74686573652e6172652e7265636f726465642e726573756c74732e746865792e646f6e = questo è ciò che il tuo diario ha registrato, non un nuovo controllo del backup.
 
-m6a6f75726e616c2e77696e646f772e6261636b75702e7374617475732e77696e646f772e6578706c616e6174696f6e2e746869732e636f6d70757465722e63616e2e742e7365742e7570 = questo computer non può configurare o ripristinare il backup cifrato.
+m6a6f75726e616c2e77696e646f772e6261636b75702e7374617475732e77696e646f772e6578706c616e6174696f6e2e746869732e636f6d70757465722e63616e2e742e7365742e7570 = your journal's computer can't set up or restore encrypted backup.
 
-m6a6f75726e616c2e77696e646f772e6261636b75702e7374617475732e77696e646f772e6578706c616e6174696f6e2e746869732e636f6d70757465722e732e6c696e6b2e746f2e656e63727970746564 = il collegamento di questo computer al backup cifrato è stato rifiutato.
+m6a6f75726e616c2e77696e646f772e6261636b75702e7374617475732e77696e646f772e6578706c616e6174696f6e2e746869732e636f6d70757465722e732e6c696e6b2e746f2e656e63727970746564 = your journal's link to encrypted backup was refused.
 
 m6a6f75726e616c2e77696e646f772e6261636b75702e7374617475732e77696e646f772e6578706c616e6174696f6e2e796f752e7061757365642e6261636b75702e7468652e646174652e69736e = hai messo in pausa il backup. la data non è nota.
 
@@ -11024,6 +11022,11 @@ m6a6f75726e616c2e77696e646f772e6865616c74682e696e746567726974792e6661636574732e6
    *[other] { $count } file
 }
 
+m6a6f75726e616c2e77696e646f772e6865616c74682e696e746567726974792e6661636574732e666f6c64 = { $i18nCategory ->
+    [one] { $count } leftover facet folder
+   *[other] { $count } leftover facet folders
+}
+
 m6a6f75726e616c2e77696e646f772e6865616c74682e696e746567726974792e6661636574732e6c6566746f7665722e626f6479 = { $i18nCategory ->
     [one] il tuo diario l'ha creata quando non ha potuto archiviare un'attività in una delle tue faccette. puoi lasciarla com'è. spostarla nel cestino sposta anche tutto ciò che contiene, e puoi recuperarla lì fino alla data di cancellazione.
     [many] il tuo diario le ha create quando non ha potuto archiviare un'attività in una delle tue faccette. puoi lasciarle come sono. spostarne una nel cestino sposta anche tutto ciò che contiene, e puoi recuperarla lì fino alla data di cancellazione.
@@ -11076,6 +11079,8 @@ m6a6f75726e616c2e77696e646f772e6865616c74682e696e746567726974792e6661636574732e6
 
 m6a6f75726e616c2e77696e646f772e6865616c74682e696e746567726974792e6661636574732e6c6566746f7665722e6d6f76652e68696464656e = { $day } · nascosta
 
+m6a6f75726e616c2e77696e646f772e6865616c74682e696e746567726974792e6661636574732e6c6566746f7665722e6d6f76652e6c696b65 = move activities to "{ $facet }"
+
 m6a6f75726e616c2e77696e646f772e6865616c74682e696e746567726974792e6661636574732e6c6566746f7665722e6d6f76652e6c6f61642e6661696c6564 = non è stato possibile elencare le attività in questa cartella. riprova e, se continua a succedere, chiedi aiuto.
 
 m6a6f75726e616c2e77696e646f772e6865616c74682e696e746567726974792e6661636574732e6c6566746f7665722e6d6f76652e6e6f6e652e63686f73656e = scegli prima almeno un'attività.
@@ -11097,16 +11102,13 @@ m6a6f75726e616c2e77696e646f772e6865616c74682e696e746567726974792e6661636574732e6
 m6a6f75726e616c2e77696e646f772e6865616c74682e696e746567726974792e6661636574732e6c6566746f7665722e6e616d65 = cartella "{ $folder }"
 
 m6a6f75726e616c2e77696e646f772e6865616c74682e696e746567726974792e6661636574732e6c6566746f7665722e7469746c65 = { $i18nCategory ->
-    [one] il tuo diario ha { $count } cartella residua
-    [many] il tuo diario ha { $count } di cartelle residue
-   *[other] il tuo diario ha { $count } cartelle residue
+    [one] { $count } folder your journal made
+   *[other] { $count } folders your journal made
 }
 
-m6a6f75726e616c2e77696e646f772e6865616c74682e696e746567726974792e6661636574732e6d6f7265 = { $i18nCategory ->
-    [one] mostra { $count } altra
-    [many] mostra altre { $count }
-   *[other] mostra altre { $count }
-}
+m6a6f75726e616c2e77696e646f772e6865616c74682e696e746567726974792e6661636574732e6c696b65 = named like your facet "{ $facet }"
+
+m6a6f75726e616c2e77696e646f772e6865616c74682e696e746567726974792e6661636574732e6c696b652e6d75746564 = named like your muted facet "{ $facet }"
 
 m6a6f75726e616c2e77696e646f772e6865616c74682e696e746567726974792e6661636574732e6e6577657374 = più recente { $day }
 
@@ -12004,19 +12006,19 @@ m6a6f75726e616c2e77696e646f772e6865616c74682e7374617475732e776f726b696e67 = lavo
 
 m6a6f75726e616c2e77696e646f772e6865616c74682e73746f726167652e707269766163792e616363657074 = tienilo su questo disco
 
-m6a6f75726e616c2e77696e646f772e6865616c74682e73746f726167652e707269766163792e6163636570746564 = hai scelto di tenere il tuo diario su questo disco, dove altri account su questo computer potrebbero leggerlo.
+m6a6f75726e616c2e77696e646f772e6865616c74682e73746f726167652e707269766163792e6163636570746564 = you chose to keep your journal on this drive, where other accounts on your journal's computer may be able to read it.
 
 m6a6f75726e616c2e77696e646f772e6865616c74682e73746f726167652e707269766163792e6368616e676564 = l'archiviazione del tuo diario è cambiata. per favore ricarica questa pagina prima di scegliere.
 
 m6a6f75726e616c2e77696e646f772e6865616c74682e73746f726167652e707269766163792e68656164696e67 = privacy della cartella del diario
 
-m6a6f75726e616c2e77696e646f772e6865616c74682e73746f726167652e707269766163792e70726976617465 = su questo computer solo il tuo account può accedere alla cartella del tuo diario.
+m6a6f75726e616c2e77696e646f772e6865616c74682e73746f726167652e707269766163792e70726976617465 = your journal's folder is private to your account on its computer.
 
 m6a6f75726e616c2e77696e646f772e6865616c74682e73746f726167652e707269766163792e736176652e6661696c6564 = non è stato possibile salvare la tua scelta. per favore riprova.
 
 m6a6f75726e616c2e77696e646f772e6865616c74682e73746f726167652e707269766163792e756e617661696c61626c65 = non è stato possibile controllare la privacy della cartella del tuo diario.
 
-m6a6f75726e616c2e77696e646f772e6865616c74682e73746f726167652e707269766163792e7761726e696e67 = altri account su questo computer potrebbero leggere il tuo diario. non è stato possibile rendere privata la sua cartella su questo disco. puoi tenerlo su questo disco o spostarlo su un disco che tiene private le cartelle.
+m6a6f75726e616c2e77696e646f772e6865616c74682e73746f726167652e707269766163792e7761726e696e67 = other accounts on your journal's computer may be able to read your journal. its folder could not be made private on this drive. you can keep it on this drive or move it to a drive that keeps folders private.
 
 m6a6f75726e616c2e77696e646f772e6865616c74682e74616c656e742e6e616d65732e656e7469746965732e646574656374696f6e2e656e746974792e646574656374696f6e = rilevamento delle entità
 
@@ -21587,7 +21589,7 @@ m6a6f75726e616c2e77696e646f772e73657474696e67732e6669656c642e6c6162656c2e6b65657
 
 m6a6f75726e616c2e77696e646f772e73657474696e67732e6669656c642e6c6162656c2e6c656176652e6f75742e6f746865722e766f69636573 = lascia fuori le altre voci
 
-m6a6f75726e616c2e77696e646f772e73657474696e67732e6669656c642e6c6162656c2e6c6f672e726574656e74696f6e = conservazione dei registri
+m6a6f75726e616c2e77696e646f772e73657474696e67732e6669656c642e6c6162656c2e6c6f672e726574656e74696f6e = erase older logs automatically
 
 m6a6f75726e616c2e77696e646f772e73657474696e67732e6669656c642e6c6162656c2e6c75636964652e69636f6e = icona lucide
 
@@ -25729,7 +25731,7 @@ m6a6f75726e616c2e77696e646f772e73657474696e67732e76697369626c652e746578742e6c6f6
 
 m6a6f75726e616c2e77696e646f772e73657474696e67732e76697369626c652e746578742e6c6f63616c2e7370656563682e757365732e706172616b656574 = il riconoscimento vocale locale usa { "Parakeet" }.
 
-m6a6f75726e616c2e77696e646f772e73657474696e67732e76697369626c652e746578742e6c6f672e726574656e74696f6e2e69732e6f66662e6f7065726174696f6e616c2e6c6f6773 = conservazione dei registri disattivata. i registri operativi restano a tempo indeterminato.
+m6a6f75726e616c2e77696e646f772e73657474696e67732e76697369626c652e746578742e6c6f672e726574656e74696f6e2e69732e6f66662e6f7065726174696f6e616c2e6c6f6773 = your journal is keeping all of its logs. to erase older ones, turn on "erase older logs automatically" first.
 
 m6a6f75726e616c2e77696e646f772e73657474696e67732e76697369626c652e746578742e6d616b652e616e2e656e637279707465642e636f70792e6f6e6c792e796f75 = crea una copia cifrata che solo tu puoi leggere
 
@@ -27691,7 +27693,7 @@ m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e646973636f7665722e686
 
 m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e646973636f7665722e68696e742e7065722e646576696365 = crea una password IMAP per il dispositivo nelle impostazioni di sicurezza del fornitore, poi incollala qui sotto.
 
-m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e646973636f7665722e68696e742e70726f746f6e2e627269646765 = Proton Mail si connette in locale tramite Proton Mail Bridge su questo computer (127.0.0.1:1143 con STARTTLS), che richiede Proton Mail a pagamento. incolla qui sotto la password IMAP di Bridge e considera attendibile il suo certificato locale. gli account Proton gratuiti possono esportare i messaggi con Proton Mail Export Tool.
+m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e646973636f7665722e68696e742e70726f746f6e2e627269646765 = Proton Mail connects through Proton Mail Bridge on your journal's computer (127.0.0.1:1143 with STARTTLS), which requires paid Proton Mail. paste the Bridge IMAP password below and trust its local certificate. free Proton accounts can export messages with Proton Mail Export Tool.
 
 m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e646973636f7665722e68696e742e746974616e = se l'accesso viene rifiutato, attiva le app di posta di terze parti nelle impostazioni della webmail Titan.
 
@@ -34209,7 +34211,7 @@ m6a6f75726e616c2e77696e646f772e7468696e6b696e672e7468696e6b696e672e726573706f6e7
 
 m6a6f75726e616c2e77696e646f772e7468696e6b696e672e7468696e6b696e672e726573706f6e73652e6572726f722e6f722e64657461696c2e6c6f63616c2e7374617475732e6368616e6765642e636865636b2e616761696e = lo stato locale è cambiato; controlla di nuovo
 
-m6a6f75726e616c2e77696e646f772e7468696e6b696e672e7468696e6b696e672e726573706f6e73652e6572726f722e6f722e64657461696c2e6c6f63616c2e7468696e6b696e672e63616e2e742e73746172742e6f6e = il ragionamento in locale non può avviarsi su questo dispositivo.
+m6a6f75726e616c2e77696e646f772e7468696e6b696e672e7468696e6b696e672e726573706f6e73652e6572726f722e6f722e64657461696c2e6c6f63616c2e7468696e6b696e672e63616e2e742e73746172742e6f6e = local thinking can't start on your journal's computer.
 
 m6a6f75726e616c2e77696e646f772e7468696e6b696e672e7468696e6b696e672e726573706f6e73652e6572726f722e6f722e64657461696c2e6d6f64656c2e6d7573742e62652e612e6e6f6e2e656d707479 = model deve essere una stringa non vuota.
 
@@ -36949,11 +36951,15 @@ m6a6f75726e616c2e77696e646f772e766965772e616374697669746965732e646174652e6f74686
 
 m6a6f75726e616c2e77696e646f772e766965772e616374697669746965732e6465736372697074696f6e = cosa hai fatto ogni giorno, per faccetta
 
+m6a6f75726e616c2e77696e646f772e766965772e616374697669746965732e6b6579776f726473 = day, calendar, facets, did, meetings
+
 m6a6f75726e616c2e77696e646f772e766965772e616374697669746965732e6c6162656c = attività
 
 m6a6f75726e616c2e77696e646f772e766965772e616374697669746965732e736f75726365 = redatto dal tuo diario a partire da ciò che hai condiviso
 
 m6a6f75726e616c2e77696e646f772e766965772e6167656e74732e6465736372697074696f6e = connetti un agente per consentirgli di leggere e cercare nel tuo diario entro i limiti che scegli
+
+m6a6f75726e616c2e77696e646f772e766965772e6167656e74732e6b6579776f726473 = claude, chatgpt, mcp, connect, solstone.me, ai, assistant, access, privacy
 
 m6a6f75726e616c2e77696e646f772e766965772e6167656e74732e6c6162656c = agenti
 
@@ -36961,11 +36967,15 @@ m6a6f75726e616c2e77696e646f772e766965772e6167656e74732e736f75726365 = agenti che
 
 m6a6f75726e616c2e77696e646f772e766965772e61746d6f7370686572652e6465736372697074696f6e = fai del tuo diario il tuo server di dati personali Atmosphere, oppure connetti un account esistente.
 
+m6a6f75726e616c2e77696e646f772e766965772e61746d6f7370686572652e6b6579776f726473 = Bluesky, PDS, AT Protocol, handle, solstone.me, Spaces
+
 m6a6f75726e616c2e77696e646f772e766965772e61746d6f7370686572652e6c6162656c = Atmosphere
 
 m6a6f75726e616c2e77696e646f772e766965772e61746d6f7370686572652e736f75726365 = il tuo diario e le directory pubbliche di Atmosphere
 
 m6a6f75726e616c2e77696e646f772e766965772e6261636b75702e6465736372697074696f6e = un backup cifrato del tuo diario che solo tu puoi leggere
+
+m6a6f75726e616c2e77696e646f772e766965772e6261636b75702e6b6579776f726473 = restore, key, encrypted, copy, recovery, cloud
 
 m6a6f75726e616c2e77696e646f772e766965772e6261636b75702e6c6162656c = backup
 
@@ -36985,17 +36995,23 @@ m6a6f75726e616c2e77696e646f772e766965772e626f64792e646174652e6f74686572 = misura
 
 m6a6f75726e616c2e77696e646f772e766965772e626f64792e6465736372697074696f6e = sonno, allenamenti e misurazioni cardiache
 
+m6a6f75726e616c2e77696e646f772e766965772e626f64792e6b6579776f726473 = health, sleep, workout, strava, oura, apple, heart, steps, weight, fitness
+
 m6a6f75726e616c2e77696e646f772e766965772e626f64792e6c6162656c = corpo
 
 m6a6f75726e616c2e77696e646f772e766965772e626f64792e736f75726365 = dalle tue fonti connesse e dalle importazioni
 
 m6a6f75726e616c2e77696e646f772e766965772e6375726174696f6e2e6465736372697074696f6e = modifiche che il tuo diario suggerisce, da accettare o saltare
 
+m6a6f75726e616c2e77696e646f772e766965772e6375726174696f6e2e6b6579776f726473 = curation, review, suggestions, duplicates, merge
+
 m6a6f75726e616c2e77696e646f772e766965772e6375726174696f6e2e6c6162656c = suggerimenti
 
 m6a6f75726e616c2e77696e646f772e766965772e6375726174696f6e2e736f75726365 = suggeriti dal tuo diario mentre lavora
 
 m6a6f75726e616c2e77696e646f772e766965772e656e7469746965732e6465736372697074696f6e = le persone, le aziende, i progetti e gli strumenti che il tuo diario tiene, da modificare, unire o nascondere
+
+m6a6f75726e616c2e77696e646f772e766965772e656e7469746965732e6b6579776f726473 = people, names, companies, projects, tools, contacts
 
 m6a6f75726e616c2e77696e646f772e766965772e656e7469746965732e6c6162656c = entità
 
@@ -37009,11 +37025,15 @@ m6a6f75726e616c2e77696e646f772e766965772e657870657269656e6365732e646174652e636f7
 
 m6a6f75726e616c2e77696e646f772e766965772e657870657269656e6365732e6465736372697074696f6e = episodi e momenti significativi raggruppati a partire dalle tue attività
 
+m6a6f75726e616c2e77696e646f772e766965772e657870657269656e6365732e6b6579776f726473 = episodes, stories, highlights, moments, days, activities
+
 m6a6f75726e616c2e77696e646f772e766965772e657870657269656e6365732e6c6162656c = esperienze
 
 m6a6f75726e616c2e77696e646f772e766965772e657870657269656e6365732e736f75726365 = raggruppate dal tuo diario a partire dalle tue attività, o avviate da te
 
 m6a6f75726e616c2e77696e646f772e766965772e6578706f72742e6465736372697074696f6e = prepara uno ZIP portatile del tuo diario da conservare o spostare su un altro computer
+
+m6a6f75726e616c2e77696e646f772e766965772e6578706f72742e6b6579776f726473 = export, zip, download, move, portable, copy
 
 m6a6f75726e616c2e77696e646f772e766965772e6578706f72742e6c6162656c = esportazione
 
@@ -37021,11 +37041,15 @@ m6a6f75726e616c2e77696e646f772e766965772e6578706f72742e736f75726365 = tutto quel
 
 m6a6f75726e616c2e77696e646f772e766965772e6865616c74682e6465736372697074696f6e = se il tuo diario sta al passo: elaborazione, dispositivi, errori
 
+m6a6f75726e616c2e77696e646f772e766965772e6865616c74682e6b6579776f726473 = status, health, errors, processing, working, problem, broken, slow, update, version
+
 m6a6f75726e616c2e77696e646f772e766965772e6865616c74682e6c6162656c = stato
 
 m6a6f75726e616c2e77696e646f772e766965772e6865616c74682e736f75726365 = i controlli del tuo diario
 
 m6a6f75726e616c2e77696e646f772e766965772e686f6d652e6465736372697074696f6e = il resoconto di oggi e ieri e tutto ciò che il tuo diario ti chiede
+
+m6a6f75726e616c2e77696e646f772e766965772e686f6d652e6b6579776f726473 = today, home, yesterday, briefing, week
 
 m6a6f75726e616c2e77696e646f772e766965772e686f6d652e6c6162656c = oggi
 
@@ -37033,11 +37057,15 @@ m6a6f75726e616c2e77696e646f772e766965772e686f6d652e736f75726365 = scritto dal tu
 
 m6a6f75726e616c2e77696e646f772e766965772e696d706f72742e6465736372697074696f6e = importa chat, calendari, note, audio e allenamenti
 
+m6a6f75726e616c2e77696e646f772e766965772e696d706f72742e6b6579776f726473 = upload, chatgpt, claude, gemini, calendar, notes, strava, file, add
+
 m6a6f75726e616c2e77696e646f772e766965772e696d706f72742e6c6162656c = importazione
 
 m6a6f75726e616c2e77696e646f772e766965772e696d706f72742e736f75726365 = file che importi
 
 m6a6f75726e616c2e77696e646f772e766965772e6974656d732e6465736372697074696f6e = documenti, note, trascrizioni, foto e screenshot in tutto il diario
+
+m6a6f75726e616c2e77696e646f772e766965772e6974656d732e6b6579776f726473 = documents, notes, pdf, photos, screenshots, transcripts, folders, imports, files, images
 
 m6a6f75726e616c2e77696e646f772e766965772e6974656d732e6c6162656c = elementi
 
@@ -37057,6 +37085,8 @@ m6a6f75726e616c2e77696e646f772e766965772e6d61702e646174652e6f74686572 = voci
 
 m6a6f75726e616c2e77696e646f772e766965772e6d61702e6465736372697074696f6e = dove ti trovavi giorno per giorno e i luoghi a cui dai un nome
 
+m6a6f75726e616c2e77696e646f772e766965772e6d61702e6b6579776f726473 = location, places, where, gps, travel, trips
+
 m6a6f75726e616c2e77696e646f772e766965772e6d61702e6c6162656c = mappa
 
 m6a6f75726e616c2e77696e646f772e766965772e6d61702e736f75726365 = dall'app di solstone sul tuo telefono, dopo che attivi la posizione
@@ -37064,6 +37094,8 @@ m6a6f75726e616c2e77696e646f772e766965772e6d61702e736f75726365 = dall'app di sols
 m6a6f75726e616c2e77696e646f772e766965772e6d656d6f726965732e646174652e686f6c6473 = has entries
 
 m6a6f75726e616c2e77696e646f772e766965772e6d656d6f726965732e6465736372697074696f6e = foto, conversazioni e luoghi di un giorno nel tuo diario
+
+m6a6f75726e616c2e77696e646f772e766965772e6d656d6f726965732e6b6579776f726473 = transcripts, day, timeline, photos, conversations, places, audio, screen, recording, said, heard, listen
 
 m6a6f75726e616c2e77696e646f772e766965772e6d656d6f726965732e6c6162656c = ricordi
 
@@ -37073,11 +37105,15 @@ m6a6f75726e616c2e77696e646f772e766965772e6d6f72652e6c6162656c = altro
 
 m6a6f75726e616c2e77696e646f772e766965772e6e6574776f726b2e6465736372697074696f6e = abbina telefono o computer e vedi come i dispositivi si connettono al tuo diario
 
+m6a6f75726e616c2e77696e646f772e766965772e6e6574776f726b2e6b6579776f726473 = devices, pair, phone, computer, private, link, qr, wifi, wi-fi, internet, connection, tablet
+
 m6a6f75726e616c2e77696e646f772e766965772e6e6574776f726b2e6c6162656c = rete
 
 m6a6f75726e616c2e77696e646f772e766965772e6e6574776f726b2e736f75726365 = i tuoi dispositivi
 
 m6a6f75726e616c2e77696e646f772e766965772e6e6f74696669636174696f6e732e6465736372697074696f6e = leggi riflessioni settimanali, notifiche di accesso e avvisi salvati nel tuo diario.
+
+m6a6f75726e616c2e77696e646f772e766965772e6e6f74696669636174696f6e732e6b6579776f726473 = notices, alerts, history
 
 m6a6f75726e616c2e77696e646f772e766965772e6e6f74696669636174696f6e732e6c6162656c = notifiche
 
@@ -37085,15 +37121,21 @@ m6a6f75726e616c2e77696e646f772e766965772e6e6f74696669636174696f6e732e736f7572636
 
 m6a6f75726e616c2e77696e646f772e766965772e7365617263682e6465736372697074696f6e = trova parole e frasi ovunque nel tuo diario
 
+m6a6f75726e616c2e77696e646f772e766965772e7365617263682e6b6579776f726473 = find, look
+
 m6a6f75726e616c2e77696e646f772e766965772e7365617263682e6c6162656c = ricerca
 
 m6a6f75726e616c2e77696e646f772e766965772e7365617263682e736f75726365 = tutto ciò che il tuo diario tiene
 
 m6a6f75726e616c2e77696e646f772e766965772e73657474696e67732e6465736372697074696f6e = profilo, chiavi, trascrizione, spazio di archiviazione e faccette
 
+m6a6f75726e616c2e77696e646f772e766965772e73657474696e67732e6b6579776f726473 = profile, facets, keys, storage, retention, transcription, password, sign in, language, time zone, privacy, delete, trash, logs
+
 m6a6f75726e616c2e77696e646f772e766965772e73657474696e67732e6c6162656c = impostazioni
 
 m6a6f75726e616c2e77696e646f772e766965772e736f75726365732e6465736372697074696f6e = quando i tuoi dispositivi hanno aggiunto qualcosa al tuo diario l'ultima volta.
+
+m6a6f75726e616c2e77696e646f772e766965772e736f75726365732e6b6579776f726473 = sources, devices, audio, screen, added, microphone, camera, email, browser, phone, privacy
 
 m6a6f75726e616c2e77696e646f772e766965772e736f75726365732e6c6162656c = fonti
 
@@ -37113,11 +37155,15 @@ m6a6f75726e616c2e77696e646f772e766965772e737065616b6572732e646174652e6f74686572 
 
 m6a6f75726e616c2e77696e646f772e766965772e737065616b6572732e6465736372697074696f6e = le voci nel tuo audio: insegna la tua, nomina le altre, correggi chi ha detto cosa
 
+m6a6f75726e616c2e77696e646f772e766965772e737065616b6572732e6b6579776f726473 = voice, voices, who, said, speaker
+
 m6a6f75726e616c2e77696e646f772e766965772e737065616b6572732e6c6162656c = parlanti
 
 m6a6f75726e616c2e77696e646f772e766965772e737065616b6572732e736f75726365 = voci nell'audio che hai condiviso
 
 m6a6f75726e616c2e77696e646f772e766965772e73746174732e6465736372697074696f6e = quanto tiene il tuo diario e quanto ha elaborato
+
+m6a6f75726e616c2e77696e646f772e766965772e73746174732e6b6579776f726473 = usage, tokens, disk, hours, numbers, storage
 
 m6a6f75726e616c2e77696e646f772e766965772e73746174732e6c6162656c = statistiche
 
@@ -37127,15 +37173,21 @@ m6a6f75726e616c2e77696e646f772e766965772e7374617475732e6c6162656c = stato
 
 m6a6f75726e616c2e77696e646f772e766965772e737570706f72742e6465736372697074696f6e = crea una segnalazione o consulta lo stato di una già inviata
 
+m6a6f75726e616c2e77696e646f772e766965772e737570706f72742e6b6579776f726473 = help, report, bug, problem, contact, question
+
 m6a6f75726e616c2e77696e646f772e766965772e737570706f72742e6c6162656c = supporto
 
 m6a6f75726e616c2e77696e646f772e766965772e7468696e6b696e672e6465736372697074696f6e = dove avviene il ragionamento e le singole esecuzioni
+
+m6a6f75726e616c2e77696e646f772e766965772e7468696e6b696e672e6b6579776f726473 = model, ai, processing, local, claude, gemini, gpt, runs, chatgpt, api key, privacy
 
 m6a6f75726e616c2e77696e646f772e766965772e7468696e6b696e672e6c6162656c = ragionamento
 
 m6a6f75726e616c2e77696e646f772e766965772e7468696e6b696e672e736f75726365 = sul computer del tuo diario, con l'elaborazione confidenziale gestita da { "sol pbc" } o con il tuo modello
 
 m6a6f75726e616c2e77696e646f772e766965772e74696c65732e6465736372697074696f6e = vedi, aggiungi e gestisci i riquadri nel tuo diario
+
+m6a6f75726e616c2e77696e646f772e766965772e74696c65732e6b6579776f726473 = tiles, web tiles, views, apps, dasl
 
 m6a6f75726e616c2e77696e646f772e766965772e74696c65732e6c6162656c = riquadri
 
@@ -37160,6 +37212,8 @@ m6a6f75726e616c2e77696e646f772e766965772e7472616e736372697074732e6c6162656c = tr
 m6a6f75726e616c2e77696e646f772e766965772e7472616e736372697074732e736f75726365 = dal tuo microfono e dallo schermo tramite l'app di solstone, e dalle importazioni
 
 m6a6f75726e616c2e77696e646f772e766965772e796561722e6465736372697074696f6e = un anno a colpo d'occhio: ogni giorno, e luoghi e nomi per settimana
+
+m6a6f75726e616c2e77696e646f772e766965772e796561722e6b6579776f726473 = years, calendar, places, people, names, weeks
 
 m6a6f75726e616c2e77696e646f772e766965772e796561722e6c6162656c = anno
 

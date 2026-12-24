@@ -215,7 +215,12 @@ pub struct ApplicableTranscriptionVerification {
     pub observed_at: Option<String>,
 }
 
+/// Whether audio goes to the service while confidential processing is on. A
+/// local engine the owner picked keeps it here, whatever the flag says.
 pub fn confidential_audio_enabled(config: &Map<String, Value>) -> bool {
+    if solstone_core_system::stt_backend_choice::local_stt_engine_chosen(config) {
+        return false;
+    }
     let Some(transcribe) = config.get("transcribe").and_then(Value::as_object) else {
         return true;
     };

@@ -15,8 +15,8 @@ use super::activities::read_activity_file;
 
 mod filing;
 pub use filing::{
-    ChosenActivities, FilingDay, FilingError, FilingFacet, UnfiledActivities, UnfiledActivity,
-    move_unfiled_activities, unfiled_activities,
+    ChosenActivities, FilingDay, FilingError, FilingFacet, NamedFacet, NamedFacets,
+    UnfiledActivities, UnfiledActivity, move_unfiled_activities, unfiled_activities,
 };
 
 pub type ActivityRecord = Map<String, Value>;

@@ -1388,6 +1388,15 @@ pub fn dismiss_stale_transient_checked(
     )
 }
 
+/// Stop setting aside a step whose recording is gone from the journal.
+pub fn release_gone_checked(
+    journal: &Path,
+    unit: &Unit,
+    checkpoint: &dyn Fn() -> Result<(), String>,
+) -> Result<(), String> {
+    reconcile_accepted_checked(journal, unit, checkpoint)
+}
+
 /// Release an uncommitted retry attempt when work deferred before publishing
 /// any output (for example a missing speech prerequisite, post-attestation
 /// capability mismatch, or superseded mid-flight language correction).

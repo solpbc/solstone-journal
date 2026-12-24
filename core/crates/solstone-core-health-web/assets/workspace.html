@@ -1706,7 +1706,7 @@ h2.card-title {
 #schedulesValue code {display:block;font-size:12px;color: var(--ink-soft-paper)}
 #brainHealthStatus summary {cursor:pointer;min-height:46px;padding:10px 0}
 #processingHolds summary {cursor:pointer;min-height:46px;padding:10px 0}
-#processingHolds pre {white-space:pre-wrap;overflow-wrap:anywhere;font-size:0.8rem}
+#processingHolds pre, #workProgress pre {white-space:pre-wrap;overflow-wrap:anywhere;font-size:0.8rem}
 #processingHolds .held-work-row {display:flex;flex-wrap:wrap;align-items:center;gap:0 0.9rem;padding:0.2rem 0}
 #processingHolds .held-work-row > p {margin:0}
 #processingHolds .held-work-row > p:empty {display:none}
@@ -1920,6 +1920,42 @@ h2.card-title {
   align-items: center;
   gap: 0.6rem 1.25rem;
   margin-top: 0.6rem;
+}
+/* One line until it's opened, however many folders there are. */
+.integrity-facets {
+  padding-block: 0;
+}
+.integrity-facets > summary {
+  min-height: 44px;
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  cursor: pointer;
+  font-size: 0.9rem;
+  font-weight: 600;
+  color: var(--ink);
+  list-style: none;
+}
+.integrity-facets > summary::-webkit-details-marker {
+  display: none;
+}
+.integrity-facets > summary::before {
+  content: "";
+  width: 0.45rem;
+  height: 0.45rem;
+  flex: none;
+  border: solid var(--ink-soft);
+  border-width: 0 1.5px 1.5px 0;
+  transform: rotate(-45deg);
+}
+.integrity-facets[open] > summary::before {
+  transform: rotate(45deg);
+}
+.integrity-facet-group {
+  padding-bottom: 0.8rem;
+}
+.integrity-facet-group > .integrity-finding-body:first-child {
+  margin-top: 0;
 }
 .integrity-facet-list {
   margin-top: 0.6rem;
@@ -2263,6 +2299,7 @@ h2.card-title {
     <div class="glance-lines">
       <p class="glance-sentence" id="healthGlanceSentence" aria-live="polite">{{journal.window.health.glance.glance.checking.checking.where.your.journal.stands}}</p>
       <p class="glance-note" id="healthGlanceNote" hidden><span></span> <a class="glance-action" href="#processingHolds">{{journal.window.health.label.view.set.aside}} →</a></p>
+      <p class="glance-note" id="healthGlanceUnread" hidden><span></span> <a class="glance-action" href="#workProgress">{{journal.window.health.label.view.queued.work}} →</a></p>
     </div>
     <div class="glance-metrics" aria-label="{{journal.window.health.accessible.name.status.summary.metrics}}">
       <a class="glance-metric glance-metric-errors" href="#focus=recent-errors" id="glanceErrors">

@@ -896,12 +896,7 @@ fn observe_thinking_pressure_at(
 ) -> Value {
     let active_lane = derive_active_brain_lane(config).lane;
     let confidential_audio_active = active_lane.as_deref() == Some("spp")
-        && config
-            .get("transcribe")
-            .and_then(Value::as_object)
-            .and_then(|t| t.get("confidential_audio"))
-            .and_then(Value::as_bool)
-            != Some(false);
+        && solstone_core_thinking::brain::confidential_audio_enabled(config);
 
     // Priority 1: Local speech-to-text free-memory hold (#412), unless stale
     // (>24h) or confidential audio offload is already active.

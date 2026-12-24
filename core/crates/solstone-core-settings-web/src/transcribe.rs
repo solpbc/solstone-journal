@@ -8,7 +8,9 @@ use solstone_core_convey_http::window_catalog::{resolve_table, strings, text};
 use axum::response::Response;
 use serde_json::json;
 use solstone_core_sense::memory::{MemoryProbe, SystemMemoryProbe};
-use solstone_core_system::stt_backend_choice::{SttRuntimeKind, stt_host_policy};
+use solstone_core_system::stt_backend_choice::{
+    SttRuntimeKind, confidential_speech_configured, stt_host_policy,
+};
 
 use crate::{config, http::json_response, speech_packs::SpeechPacksService};
 
@@ -76,6 +78,10 @@ pub(crate) fn get_payload_with_speech(
     });
     if parakeet_embedded(os, arch) {
         response["parakeet_embedded"] = json!(true);
+    }
+    // With confidential processing set up, speech can go there or stay here.
+    if confidential_speech_configured(&config_value) {
+        response["confidential_speech"] = json!(true);
     }
     // A mac cannot host the parakeet.cpp server, so the page stops offering that
     // backend there. On Windows the server and model come with the journal and

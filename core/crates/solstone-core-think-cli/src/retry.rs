@@ -15,6 +15,37 @@ pub(crate) enum TransientSegmentState {
     Unreadable(String),
 }
 
+/// What became of the recording a set-aside step was for.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub(crate) enum SetAsideRecording {
+    /// It is there, or whether it is can't be told.
+    Kept,
+    /// The owner deleted it, and may recover it.
+    Deleted,
+    /// Its folder isn't in the journal, and nothing says it was deleted.
+    Gone,
+}
+
+pub(crate) fn set_aside_recording(journal: &Path, unit: &Unit) -> SetAsideRecording {
+    use solstone_core_segment::OwnerDeletionState::{Deleted, Live, Staged};
+    if !matches!(unit, Unit::Segment { .. }) || !journal.join("chronicle").is_dir() {
+        return SetAsideRecording::Kept;
+    }
+    let Ok(folder) = unit.segment_directory(journal) else {
+        return SetAsideRecording::Kept;
+    };
+    match solstone_core_segment::owner_deletion_state(&folder) {
+        Ok(Deleted | Staged) => SetAsideRecording::Deleted,
+        Ok(Live)
+            if std::fs::symlink_metadata(&folder)
+                .is_err_and(|error| error.kind() == std::io::ErrorKind::NotFound) =>
+        {
+            SetAsideRecording::Gone
+        }
+        _ => SetAsideRecording::Kept,
+    }
+}
+
 /// Shared 3-state inspection for pending transient segment retries across
 /// discovery, preflight (`still_owed`), `retry::run`, and `retry_talent`.
 ///

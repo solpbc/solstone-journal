@@ -4613,10 +4613,6 @@ journal.window.health.integrity.facets.files = { $quantity ->
    *[other] { $count } 个文件
     }
 
-journal.window.health.integrity.facets.more = { $quantity ->
-   *[other] 再显示 { $count } 个
-    }
-
 journal.window.health.integrity.facets.newest = 最新：{ $day }
 
 journal.window.health.integrity.facets.title = { $quantity ->

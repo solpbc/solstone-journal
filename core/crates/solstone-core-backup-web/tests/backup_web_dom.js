@@ -5470,7 +5470,10 @@ asyncCase('a bring-back that passed over files says how many and what to do, whi
   const why = (root) => root.querySelector('[data-offload-last-restore-why]');
   // Said once while the page still shows it at the top, and the next one isn't it.
   const top = await at(bringBack('file_unreadable', 6), last);
-  assert.ok(line(top).endsWith(`files restored: 5 · added to this computer: 2 MB · ${six}`), line(top));
+  const { render, cardinalQuantity } = createHarness().window.JournalI18n;
+  const effects = render('journal.window.backup.offload.restore.effects',
+    [['files', '5'], ['files_quantity', cardinalQuantity(5)], ['size', '2 MB']]);
+  assert.ok(line(top).endsWith(`${effects} · ${six}`), line(top));
   assert.ok(why(top).hidden && why(top).children.length === 0);
   assert.ok(!why(await at({ ...bringBack('file_unreadable', 6), error_text: 'another one' }, last)).hidden);
 

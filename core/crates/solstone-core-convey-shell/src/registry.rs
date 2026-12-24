@@ -15,7 +15,8 @@ pub struct AppDefinition {
     pub focus: Option<Focus>,
     pub description_message: &'static str,
     pub source_message: &'static str,
-    pub keywords: &'static [&'static str],
+    /// What an owner might type to find the view, separated by commas.
+    pub keywords_message: &'static str,
     pub rail_group: Option<RailGroup>,
     pub rail_rank: u8,
     pub date_nav: Option<DateNav>,
@@ -56,7 +57,7 @@ const fn view(
     focus: Option<Focus>,
     description_message: &'static str,
     source_message: &'static str,
-    keywords: &'static [&'static str],
+    keywords_message: &'static str,
     rail_group: Option<RailGroup>,
     rail_rank: u8,
     date_nav: Option<DateNav>,
@@ -70,7 +71,7 @@ const fn view(
         focus,
         description_message,
         source_message,
-        keywords,
+        keywords_message,
         rail_group,
         rail_rank,
         date_nav,
@@ -112,7 +113,7 @@ pub static AGENTS_APP: AppDefinition = view(
     focus(FocusGroup::Runs, 4),
     "journal.window.view.agents.description",
     "journal.window.view.agents.source",
-    &["claude", "chatgpt", "mcp", "connect", "solstone.me"],
+    "journal.window.view.agents.keywords",
     Some(RailGroup::Management),
     2,
     None,
@@ -129,14 +130,7 @@ pub static APP_REGISTRY: &[AppDefinition] = &[
         focus(FocusGroup::Runs, 11),
         "journal.window.view.atmosphere.description",
         "journal.window.view.atmosphere.source",
-        &[
-            "Bluesky",
-            "PDS",
-            "AT Protocol",
-            "handle",
-            "solstone.me",
-            "Spaces",
-        ],
+        "journal.window.view.atmosphere.keywords",
         None,
         0,
         None,
@@ -150,7 +144,7 @@ pub static APP_REGISTRY: &[AppDefinition] = &[
         focus(FocusGroup::Keeps, 2),
         "journal.window.view.activities.description",
         "journal.window.view.activities.source",
-        &["day", "calendar", "facets", "did"],
+        "journal.window.view.activities.keywords",
         None,
         0,
         Some(DateNav {
@@ -172,7 +166,7 @@ pub static APP_REGISTRY: &[AppDefinition] = &[
         focus(FocusGroup::Runs, 5),
         "journal.window.view.backup.description",
         "journal.window.view.backup.source",
-        &["restore", "key", "encrypted", "copy"],
+        "journal.window.view.backup.keywords",
         None,
         0,
         None,
@@ -186,9 +180,7 @@ pub static APP_REGISTRY: &[AppDefinition] = &[
         focus(FocusGroup::Keeps, 6),
         "journal.window.view.body.description",
         "journal.window.view.body.source",
-        &[
-            "health", "sleep", "workout", "strava", "oura", "apple", "heart",
-        ],
+        "journal.window.view.body.keywords",
         None,
         0,
         Some(content_date_nav(
@@ -206,7 +198,7 @@ pub static APP_REGISTRY: &[AppDefinition] = &[
         focus(FocusGroup::Shape, 2),
         "journal.window.view.curation.description",
         "journal.window.view.curation.source",
-        &["curation", "review", "suggestions", "duplicates"],
+        "journal.window.view.curation.keywords",
         None,
         0,
         None,
@@ -220,14 +212,7 @@ pub static APP_REGISTRY: &[AppDefinition] = &[
         focus(FocusGroup::Shape, 0),
         "journal.window.view.entities.description",
         "journal.window.view.entities.source",
-        &[
-            "people",
-            "names",
-            "companies",
-            "projects",
-            "tools",
-            "contacts",
-        ],
+        "journal.window.view.entities.keywords",
         None,
         0,
         None,
@@ -241,14 +226,7 @@ pub static APP_REGISTRY: &[AppDefinition] = &[
         focus(FocusGroup::Keeps, 1),
         "journal.window.view.experiences.description",
         "journal.window.view.experiences.source",
-        &[
-            "episodes",
-            "stories",
-            "highlights",
-            "moments",
-            "days",
-            "activities",
-        ],
+        "journal.window.view.experiences.keywords",
         None,
         0,
         None,
@@ -262,7 +240,7 @@ pub static APP_REGISTRY: &[AppDefinition] = &[
         focus(FocusGroup::Runs, 7),
         "journal.window.view.export.description",
         "journal.window.view.export.source",
-        &["export", "zip", "download", "move", "portable", "copy"],
+        "journal.window.view.export.keywords",
         None,
         0,
         None,
@@ -276,14 +254,7 @@ pub static APP_REGISTRY: &[AppDefinition] = &[
         focus(FocusGroup::Runs, 1),
         "journal.window.view.health.description",
         "journal.window.view.health.source",
-        &[
-            "status",
-            "health",
-            "errors",
-            "processing",
-            "working",
-            "problem",
-        ],
+        "journal.window.view.health.keywords",
         None,
         0,
         None,
@@ -297,7 +268,7 @@ pub static APP_REGISTRY: &[AppDefinition] = &[
         focus(FocusGroup::Keeps, 0),
         "journal.window.view.home.description",
         "journal.window.view.home.source",
-        &["today", "home", "yesterday", "briefing", "week"],
+        "journal.window.view.home.keywords",
         None,
         0,
         None,
@@ -311,9 +282,7 @@ pub static APP_REGISTRY: &[AppDefinition] = &[
         focus(FocusGroup::Runs, 6),
         "journal.window.view.import.description",
         "journal.window.view.import.source",
-        &[
-            "upload", "chatgpt", "claude", "gemini", "calendar", "notes", "strava", "file",
-        ],
+        "journal.window.view.import.keywords",
         Some(RailGroup::Management),
         1,
         None,
@@ -327,16 +296,7 @@ pub static APP_REGISTRY: &[AppDefinition] = &[
         focus(FocusGroup::Keeps, 4),
         "journal.window.view.items.description",
         "journal.window.view.items.source",
-        &[
-            "documents",
-            "notes",
-            "pdf",
-            "photos",
-            "screenshots",
-            "transcripts",
-            "folders",
-            "imports",
-        ],
+        "journal.window.view.items.keywords",
         None,
         0,
         None,
@@ -350,7 +310,7 @@ pub static APP_REGISTRY: &[AppDefinition] = &[
         focus(FocusGroup::Keeps, 5),
         "journal.window.view.map.description",
         "journal.window.view.map.source",
-        &["location", "places", "where", "gps"],
+        "journal.window.view.map.keywords",
         None,
         0,
         Some(content_date_nav(
@@ -368,20 +328,7 @@ pub static APP_REGISTRY: &[AppDefinition] = &[
         focus(FocusGroup::Keeps, 3),
         "journal.window.view.memories.description",
         "journal.window.view.memories.source",
-        &[
-            "transcripts",
-            "day",
-            "timeline",
-            "photos",
-            "conversations",
-            "places",
-            "audio",
-            "screen",
-            "recording",
-            "said",
-            "heard",
-            "listen",
-        ],
+        "journal.window.view.memories.keywords",
         None,
         0,
         Some(content_date_nav(
@@ -399,7 +346,7 @@ pub static APP_REGISTRY: &[AppDefinition] = &[
         None,
         "",
         "",
-        &[],
+        "",
         None,
         0,
         None,
@@ -413,9 +360,7 @@ pub static APP_REGISTRY: &[AppDefinition] = &[
         focus(FocusGroup::Runs, 2),
         "journal.window.view.network.description",
         "journal.window.view.network.source",
-        &[
-            "devices", "pair", "phone", "computer", "private", "link", "qr",
-        ],
+        "journal.window.view.network.keywords",
         Some(RailGroup::Management),
         3,
         None,
@@ -429,7 +374,7 @@ pub static APP_REGISTRY: &[AppDefinition] = &[
         focus(FocusGroup::Keeps, 8),
         "journal.window.view.search.description",
         "journal.window.view.search.source",
-        &["find", "look"],
+        "journal.window.view.search.keywords",
         None,
         0,
         None,
@@ -443,14 +388,7 @@ pub static APP_REGISTRY: &[AppDefinition] = &[
         focus(FocusGroup::Runs, 9),
         "journal.window.view.settings.description",
         "",
-        &[
-            "profile",
-            "facets",
-            "keys",
-            "storage",
-            "retention",
-            "transcription",
-        ],
+        "journal.window.view.settings.keywords",
         Some(RailGroup::Management),
         4,
         None,
@@ -464,7 +402,7 @@ pub static APP_REGISTRY: &[AppDefinition] = &[
         focus(FocusGroup::Runs, 3),
         "journal.window.view.sources.description",
         "journal.window.view.sources.source",
-        &["sources", "devices", "audio", "screen", "added"],
+        "journal.window.view.sources.keywords",
         Some(RailGroup::Management),
         0,
         None,
@@ -478,7 +416,7 @@ pub static APP_REGISTRY: &[AppDefinition] = &[
         focus(FocusGroup::Shape, 1),
         "journal.window.view.speakers.description",
         "journal.window.view.speakers.source",
-        &["voice", "voices", "who", "said", "speaker"],
+        "journal.window.view.speakers.keywords",
         None,
         0,
         Some(content_date_nav(
@@ -496,7 +434,7 @@ pub static APP_REGISTRY: &[AppDefinition] = &[
         focus(FocusGroup::Runs, 8),
         "journal.window.view.stats.description",
         "journal.window.view.stats.source",
-        &["usage", "tokens", "disk", "hours", "numbers"],
+        "journal.window.view.stats.keywords",
         None,
         0,
         None,
@@ -510,7 +448,7 @@ pub static APP_REGISTRY: &[AppDefinition] = &[
         focus(FocusGroup::Runs, 10),
         "journal.window.view.support.description",
         "",
-        &["help", "report", "bug", "problem"],
+        "journal.window.view.support.keywords",
         None,
         0,
         None,
@@ -524,16 +462,7 @@ pub static APP_REGISTRY: &[AppDefinition] = &[
         focus(FocusGroup::Runs, 0),
         "journal.window.view.thinking.description",
         "journal.window.view.thinking.source",
-        &[
-            "model",
-            "ai",
-            "processing",
-            "local",
-            "claude",
-            "gemini",
-            "gpt",
-            "runs",
-        ],
+        "journal.window.view.thinking.keywords",
         None,
         0,
         None,
@@ -548,7 +477,7 @@ pub static APP_REGISTRY: &[AppDefinition] = &[
         focus(FocusGroup::Keeps, 9),
         "journal.window.view.tiles.description",
         "journal.window.view.tiles.source",
-        &["tiles", "web tiles", "views", "apps", "dasl"],
+        "journal.window.view.tiles.keywords",
         None,
         0,
         None,
@@ -562,7 +491,7 @@ pub static APP_REGISTRY: &[AppDefinition] = &[
         focus(FocusGroup::Keeps, 7),
         "journal.window.view.year.description",
         "journal.window.view.year.source",
-        &["years", "calendar", "places", "people", "names", "weeks"],
+        "journal.window.view.year.keywords",
         None,
         0,
         None,
@@ -584,7 +513,7 @@ pub static APP_REGISTRY: &[AppDefinition] = &[
         ),
         "journal.window.view.notifications.description",
         "journal.window.view.notifications.source",
-        &["notices", "alerts", "history"],
+        "journal.window.view.notifications.keywords",
         None,
         0,
         None,
@@ -607,7 +536,7 @@ pub struct ShellApp {
     pub focus: Option<Focus>,
     pub icon: &'static str,
     pub icon_svg: Option<String>,
-    pub keywords: &'static [&'static str],
+    pub keywords: Vec<String>,
     pub label: String,
     pub name: &'static str,
     pub pinnable: bool,
@@ -678,6 +607,22 @@ pub(crate) fn shell_payload_using(include_agents: bool, copy: fn(&str) -> String
             copy(id)
         }
     };
+    // The English words stay beside the translated ones: "wifi" is typed in
+    // every language, and a new word works before it has been translated.
+    let keywords = |id: &str| {
+        let mut words: Vec<String> = Vec::new();
+        if id.is_empty() {
+            return words;
+        }
+        for list in [copy(id), crate::english_window_message(id)] {
+            for word in list.split([',', '،', '、', '，']).map(str::trim) {
+                if !word.is_empty() && !words.iter().any(|known| known == word) {
+                    words.push(word.to_owned());
+                }
+            }
+        }
+        words
+    };
     let icons: HashMap<String, String> =
         serde_json::from_str(include_str!("../assets/static/icons/lucide.json"))
             .expect("embedded lucide icon catalogue parses");
@@ -701,7 +646,7 @@ pub(crate) fn shell_payload_using(include_agents: bool, copy: fn(&str) -> String
                 focus: app.focus,
                 icon: app.icon,
                 icon_svg: icons.get(app.lucide_icon).cloned(),
-                keywords: app.keywords,
+                keywords: keywords(app.keywords_message),
                 label: display(app.label_message),
                 name: app.name,
                 pinnable: app.pinnable,
@@ -836,6 +781,43 @@ mod tests {
             payload.apps.iter().filter(|app| app.name == "more").count(),
             1
         );
+    }
+
+    #[test]
+    fn everyday_words_find_their_view_in_any_language() {
+        let found = |payload: &super::ShellPayload, word: &str| -> Vec<&str> {
+            payload
+                .apps
+                .iter()
+                .filter(|app| app.keywords.iter().any(|keyword| keyword == word))
+                .map(|app| app.name)
+                .collect()
+        };
+        // A language whose words are its own: the English ones still work.
+        let other = |id: &str| {
+            if id == "journal.window.view.network.keywords" {
+                "dispositivos, red".to_owned()
+            } else {
+                crate::english_window_message(id)
+            }
+        };
+        for payload in [
+            shell_payload_with_agents(true),
+            super::shell_payload_using(true, other),
+        ] {
+            for (word, view) in [
+                ("wifi", "network"),
+                ("password", "settings"),
+                ("language", "settings"),
+                ("privacy", "settings"),
+                ("delete", "settings"),
+                ("microphone", "sources"),
+            ] {
+                assert!(found(&payload, word).contains(&view), "{word}");
+            }
+        }
+        let payload = super::shell_payload_using(true, other);
+        assert_eq!(found(&payload, "red"), ["network"]);
     }
 
     #[test]

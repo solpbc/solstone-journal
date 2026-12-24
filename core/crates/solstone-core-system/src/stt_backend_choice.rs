@@ -93,6 +93,32 @@ pub fn configured_stt_backend(
         .ok_or(InvalidSttBackend)
 }
 
+/// Whether the owner picked an engine on this machine. That keeps audio here
+/// whatever `transcribe.confidential_audio` says, as
+/// [`resolve_stt_backend_choice`] does.
+pub fn local_stt_engine_chosen(config: &serde_json::Map<String, serde_json::Value>) -> bool {
+    matches!(
+        configured_stt_backend(config),
+        Ok(Some("parakeet" | "parakeet-cpp"))
+    )
+}
+
+/// Whether confidential processing is set up, so speech can go to it.
+pub fn confidential_speech_configured(config: &serde_json::Map<String, serde_json::Value>) -> bool {
+    use solstone_core_local::endpoint::{LocalEndpointResolution, resolve_local_endpoint};
+
+    config
+        .get("services")
+        .and_then(serde_json::Value::as_object)
+        .and_then(|services| services.get("confidential"))
+        .is_some_and(serde_json::Value::is_object)
+        && matches!(
+            resolve_local_endpoint(config),
+            LocalEndpointResolution::Byo(endpoint)
+                if endpoint.is_confidential && endpoint.credential.is_some()
+        )
+}
+
 /// Mirrors Python's `resolve_stt_backend_choice` field-for-field and
 /// branch-for-branch. No config, environment, or machine state is read here
 /// -- every input is a parameter, exactly like the Python original's own

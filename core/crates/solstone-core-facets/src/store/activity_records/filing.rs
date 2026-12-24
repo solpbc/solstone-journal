@@ -37,7 +37,7 @@ pub enum FilingDay {
     },
 }
 
-/// What a placeholder folder holds, and the facets a move from it would take.
+/// What a folder no facet speaks for holds, and the facets a move from it would take.
 #[derive(Debug, serde::Serialize)]
 pub struct UnfiledActivities {
     pub activities: Vec<UnfiledActivity>,
@@ -67,6 +67,105 @@ fn placeholder(name: &str) -> bool {
     matches!(name, "__" | "__RUNTIME_FACETS__")
 }
 
+/// A name without its case, spaces and punctuation. Accents, tone marks and
+/// other signs stay: in many languages they make it a different word.
+fn bare_name(name: &str) -> String {
+    let dropped = |c: char| {
+        c.is_whitespace()
+            || (c.is_ascii_punctuation() && !"#$+<=>^`|~".contains(c))
+            || matches!(
+                c,
+                '\u{ab}' | '\u{b7}' | '\u{bb}' | '\u{2010}'..='\u{2027}' | '\u{2030}'..='\u{205e}'
+                    | '\u{3001}'..='\u{3003}' | '\u{3008}'..='\u{3011}' | '\u{30fb}'
+                    | '！' | '（' | '）' | '，' | '－' | '．' | '／' | '：' | '；' | '？'
+            )
+    };
+    caseless::default_case_fold_str(&name.replace(dropped, ""))
+}
+
+/// A facet the owner has, as an undeclared folder's name is compared with it.
+#[derive(Debug, PartialEq, Eq)]
+pub struct NamedFacet {
+    pub name: String,
+    /// None when the declaration can't be read, so no one knows it.
+    pub title: Option<String>,
+    pub muted: bool,
+    /// Whether its declaration is whole, muted or not.
+    sound: bool,
+}
+
+/// The facets the owner has, and the folders that once were one.
+pub struct NamedFacets {
+    facets: Vec<NamedFacet>,
+    /// None when the record of them can't be read.
+    retired: Option<BTreeMap<String, crate::RetiredFacet>>,
+}
+
+impl NamedFacets {
+    /// Every facet among the folders in `names`, damaged ones too.
+    pub fn read(root: &Path, names: &[String]) -> Self {
+        let retired = crate::read_retired_facets(root).entries_for_write().ok();
+        Self::with(root, names, retired)
+    }
+
+    fn with(
+        root: &Path,
+        names: &[String],
+        retired: Option<BTreeMap<String, crate::RetiredFacet>>,
+    ) -> Self {
+        use crate::DestinationObservation::{Absent, InvalidId, LegacyWithoutId, Ready};
+        let facets = names
+            .iter()
+            .filter(|name| !placeholder(name))
+            .filter(|name| {
+                !matches!(
+                    inspect_contained_child_file(&root.join("facets"), name, "facet.json"),
+                    ContainedChildFile::Absent
+                )
+            })
+            .filter_map(|name| {
+                let (known, sound, muted) = match crate::observe_facet_destination(root, name) {
+                    Ok(Absent) => return None,
+                    Ok(Ready { muted, .. }) => (true, true, muted),
+                    Ok(LegacyWithoutId { muted } | InvalidId { muted }) => (true, false, muted),
+                    Ok(_) | Err(_) => (false, false, false),
+                };
+                Some(NamedFacet {
+                    name: name.clone(),
+                    title: known.then(|| facet_title(root, name)),
+                    muted,
+                    sound,
+                })
+            })
+            .collect();
+        Self { facets, retired }
+    }
+
+    /// The one facet whose folder or title differs from `folder` only by case,
+    /// spaces or punctuation. None when there are several, or might be: which
+    /// one the folder belongs to is then the owner's to say.
+    pub fn like(&self, folder: &str) -> Option<&NamedFacet> {
+        let bare = bare_name(folder);
+        let retired = self.retired.as_ref()?;
+        if placeholder(folder) || bare.is_empty() || retired.contains_key(folder) {
+            return None;
+        }
+        if self.facets.iter().any(|facet| facet.title.is_none()) {
+            return None;
+        }
+        let mut like = self.facets.iter().filter(|facet| {
+            facet.name != folder
+                && [Some(&facet.name), facet.title.as_ref()]
+                    .into_iter()
+                    .flatten()
+                    .any(|name| bare_name(name) == bare)
+        });
+        like.next()
+            .filter(|_| like.next().is_none())
+            .filter(|facet| facet.sound && !retired.get(&facet.name).is_some_and(|e| e.redirects()))
+    }
+}
+
 /// The facet folders there are, and what became of the ones that went.
 fn filing_folders(
     root: &Path,
@@ -81,20 +180,47 @@ fn filing_folders(
     Ok((names, retired))
 }
 
-/// A placeholder folder no declaration or retirement speaks for.
-fn is_filing_source(
-    facets: &Path,
+/// Which facets the activities of a folder can go to.
+enum FiledUnder {
+    /// A placeholder's activities can be about anything.
+    Any,
+    /// A look-alike's belong to the facet it is named like.
+    Only(String),
+}
+
+impl FiledUnder {
+    fn takes(&self, name: &str) -> bool {
+        match self {
+            Self::Any => true,
+            Self::Only(only) => only == name,
+        }
+    }
+}
+
+/// Where the activities of `source` can go, when no declaration or retirement
+/// speaks for it and it is a placeholder or named like a facet the owner has.
+fn filed_under(
+    root: &Path,
     names: &[String],
     source: &str,
     retired: &BTreeMap<String, crate::RetiredFacet>,
-) -> bool {
-    placeholder(source)
-        && names.iter().any(|n| n == source)
-        && matches!(
-            inspect_contained_child_file(facets, source, "facet.json"),
+) -> Option<FiledUnder> {
+    if !crate::facet_trash::facet_name(source)
+        || !names.iter().any(|n| n == source)
+        || !matches!(
+            inspect_contained_child_file(&root.join("facets"), source, "facet.json"),
             ContainedChildFile::Absent
         )
-        && !retired.contains_key(source)
+        || retired.contains_key(source)
+    {
+        return None;
+    }
+    if placeholder(source) {
+        return Some(FiledUnder::Any);
+    }
+    NamedFacets::with(root, names, Some(retired.clone()))
+        .like(source)
+        .map(|like| FiledUnder::Only(like.name.clone()))
 }
 
 /// The stable id of a facet that can take activities: declared, not muted, and
@@ -148,7 +274,7 @@ fn from_root(root: &Path, detail: impl std::fmt::Display) -> String {
         })
 }
 
-/// File the chosen activities of a placeholder folder. Every other row stays. The caller has
+/// File the chosen activities of a folder no facet speaks for. Every other row stays. The caller has
 /// confirmed the destination's ordinary sharing rules with the owner.
 /// No facet retirement or segment reclassification takes place.
 pub fn move_unfiled_activities(
@@ -159,7 +285,7 @@ pub fn move_unfiled_activities(
     chosen: &ChosenActivities,
 ) -> Result<BTreeMap<String, FilingDay>, FilingError> {
     use FilingError::{InvalidDestination, InvalidSource, Unavailable};
-    if !placeholder(source) {
+    if !crate::facet_trash::facet_name(source) {
         return Err(InvalidSource);
     }
     if !crate::facet_trash::facet_name(destination) || placeholder(destination) {
@@ -168,8 +294,9 @@ pub fn move_unfiled_activities(
     let _trust = crate::hold_facet_trust_lock(root).map_err(|_| Unavailable)?;
     let facets = root.join("facets");
     let (names, retired) = filing_folders(root)?;
-    if !is_filing_source(&facets, &names, source, &retired) {
-        return Err(InvalidSource);
+    let under = filed_under(root, &names, source, &retired).ok_or(InvalidSource)?;
+    if !under.takes(destination) {
+        return Err(InvalidDestination);
     }
     if filing_destination(root, &names, destination, &retired).as_deref() != Some(destination_id) {
         return Err(InvalidDestination);
@@ -198,7 +325,7 @@ pub fn move_unfiled_activities(
         .collect())
 }
 
-/// The days in a placeholder folder. Its other files, such as a facet's own
+/// The days in such a folder. Its other files, such as a facet's own
 /// `activities.jsonl`, are none of the move's business.
 fn filing_days(facets: &Path, source: &str) -> Result<Vec<String>, FilingError> {
     use FilingError::{InvalidSource, Unavailable};
@@ -229,14 +356,9 @@ fn filing_days(facets: &Path, source: &str) -> Result<Vec<String>, FilingError> 
 /// What [`move_unfiled_activities`] would find in `source`, and where it could
 /// put it. Reads only, and takes no lock: the move checks everything again.
 pub fn unfiled_activities(root: &Path, source: &str) -> Result<UnfiledActivities, FilingError> {
-    if !placeholder(source) {
-        return Err(FilingError::InvalidSource);
-    }
     let facets = root.join("facets");
     let (names, retired) = filing_folders(root)?;
-    if !is_filing_source(&facets, &names, source, &retired) {
-        return Err(FilingError::InvalidSource);
-    }
+    let under = filed_under(root, &names, source, &retired).ok_or(FilingError::InvalidSource)?;
     let mut days = filing_days(&facets, source)?;
     days.sort_unstable_by(|a, b| b.cmp(a));
     let mut activities = Vec::new();
@@ -254,6 +376,7 @@ pub fn unfiled_activities(root: &Path, source: &str) -> Result<UnfiledActivities
     }
     let mut facets: Vec<_> = names
         .iter()
+        .filter(|name| under.takes(name))
         .filter_map(|name| {
             Some(FilingFacet {
                 id: filing_destination(root, &names, name, &retired)?,
@@ -707,6 +830,129 @@ mod unfiled_tests {
                 unfiled_activities(root, other),
                 Err(FilingError::InvalidSource)
             ));
+        }
+    }
+
+    #[test]
+    fn a_folder_named_like_one_facet_moves_there_and_nowhere_else() {
+        let temp = journal();
+        let root = temp.path();
+        let id = |n: usize| ID.replace("614174000", &format!("61417400{n}"));
+        let declare = |name: &str, declaration: Value| {
+            fs::create_dir_all(root.join("facets").join(name)).unwrap();
+            fs::write(
+                root.join("facets").join(name).join("facet.json"),
+                declaration.to_string(),
+            )
+            .unwrap();
+        };
+        declare("solpbc", json!({"id":id(1),"title":"The company"}));
+        declare("quiet", json!({"id":id(2),"title":"Quiet","muted":true}));
+        declare("art", json!({"id":id(3),"title":"Art & craft"}));
+        declare("artcraft", json!({"id":id(4),"title":"Another"}));
+        let hold = |name: &str| {
+            let dir = root.join("facets").join(name).join("activities");
+            fs::create_dir_all(&dir).unwrap();
+            fs::write(dir.join(format!("{DAY}.jsonl")), "{\"id\":\"new\"}\n").unwrap();
+        };
+        for name in [
+            "Sol pbc",
+            "sol_pbc",
+            "quiet,",
+            "Art-Craft",
+            "work_",
+            "elsewhere",
+        ] {
+            hold(name);
+        }
+        let names = crate::list_facet_directories(root).unwrap();
+        let facets = NamedFacets::read(root, &names);
+        let like = |folder: &str| facets.like(folder).map(|l| (l.name.clone(), l.muted));
+        assert_eq!(like("Sol pbc"), Some(("solpbc".into(), false)));
+        assert_eq!(like("sol_pbc"), Some(("solpbc".into(), false)));
+        assert_eq!(like("work_"), Some(("work".into(), false)));
+        assert_eq!(like("quiet,"), Some(("quiet".into(), true)));
+        assert_eq!(like("Art-Craft"), None, "two facets are named like it");
+        for folder in ["elsewhere", "__", "__RUNTIME_FACETS__"] {
+            assert_eq!(like(folder), None, "{folder}");
+        }
+
+        let offered = |folder: &str| -> Vec<String> {
+            let found = unfiled_activities(root, folder).unwrap();
+            assert_eq!(found.activities.len(), 1, "{folder}");
+            found.facets.into_iter().map(|f| f.name).collect()
+        };
+        assert_eq!(offered("Sol pbc"), ["solpbc"]);
+        assert!(offered("quiet,").is_empty(), "a muted facet takes none");
+        assert!(matches!(
+            unfiled_activities(root, "elsewhere"),
+            Err(FilingError::InvalidSource)
+        ));
+        assert!(matches!(
+            move_unfiled_activities(root, "Sol pbc", "work", ID, &every()),
+            Err(FilingError::InvalidDestination)
+        ));
+        let done = move_unfiled_activities(root, "Sol pbc", "solpbc", &id(1), &every()).unwrap();
+        assert_eq!(
+            done[DAY],
+            FilingDay::Filed {
+                moved: 1,
+                conflicts: 0
+            }
+        );
+        let moved = root.join(format!("facets/solpbc/activities/{DAY}.jsonl"));
+        assert_eq!(read_day_lines(&moved).unwrap().rows.len(), 1);
+
+        // A second facet named like it counts even when nothing can be moved
+        // to it, and one that can't be read could be named anything.
+        for declaration in ["{\"title\":\"SOL PBC\"}", "not json"] {
+            fs::create_dir_all(root.join("facets/other")).unwrap();
+            fs::write(root.join("facets/other/facet.json"), declaration).unwrap();
+            let facets = NamedFacets::read(root, &names_now(root));
+            assert_eq!(facets.like("sol_pbc"), None, "{declaration}");
+            assert!(matches!(
+                move_unfiled_activities(root, "sol_pbc", "solpbc", &id(1), &every()),
+                Err(FilingError::InvalidSource)
+            ));
+        }
+        fs::remove_dir_all(root.join("facets/other")).unwrap();
+        let facets = NamedFacets::read(root, &names_now(root));
+        assert!(facets.like("sol_pbc").is_some());
+
+        // Nor does a folder that once was a facet of its own.
+        crate::record_retired_facet(root, "sol_pbc", crate::RetiredFacet::deleted(None, None))
+            .unwrap();
+        assert_eq!(
+            NamedFacets::read(root, &names_now(root)).like("sol_pbc"),
+            None
+        );
+    }
+
+    fn names_now(root: &Path) -> Vec<String> {
+        crate::list_facet_directories(root).unwrap()
+    }
+
+    #[test]
+    fn only_case_spaces_and_punctuation_are_overlooked_in_a_name() {
+        for (one, other) in [
+            ("sol pbc", "Sol_PBC"),
+            ("Art & craft", "art-craft"),
+            ("«Straße»", "STRASSE"),
+            ("家・庭", "家庭"),
+            ("工作，生活", "工作 生活"),
+        ] {
+            assert_eq!(bare_name(one), bare_name(other), "{one}");
+        }
+        for (one, other) in [
+            ("ข้าว", "ขาว"),
+            ("कल", "काल"),
+            ("क्या", "कया"),
+            ("été", "ete"),
+            ("C++", "C"),
+            ("C#", "C"),
+            ("🏠", ""),
+        ] {
+            assert_ne!(bare_name(one), bare_name(other), "{one}");
         }
     }
 

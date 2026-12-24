@@ -1,0 +1,21 @@
+{
+  "description": "Beside a folder whose name differs from one of the owner's facets only by capitals, spaces or punctuation. facet is that facet's name.",
+  "context": "Journal window, status view, folders that settings does not list as facets. Beside a folder whose name differs from one of the owner's facets only by capitals, spaces or punctuation. facet is that facet's name.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [
+    {
+      "name": "facet",
+      "type": "string"
+    }
+  ],
+  "format_intent": "text",
+  "source_revision": "8209d3dd2314040bb7fac2831eb012be46cb05d353cb4fd6d73393fd51edbbd5",
+  "max_length": 80,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

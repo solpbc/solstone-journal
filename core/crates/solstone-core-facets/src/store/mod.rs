@@ -49,8 +49,8 @@ pub use activity_media::{
     restore_activity_media_link, scrub_erased_media_coords,
 };
 pub use activity_records::{
-    ChosenActivities, FilingDay, FilingError, FilingFacet, UnfiledActivities, UnfiledActivity,
-    move_unfiled_activities, unfiled_activities,
+    ChosenActivities, FilingDay, FilingError, FilingFacet, NamedFacet, NamedFacets,
+    UnfiledActivities, UnfiledActivity, move_unfiled_activities, unfiled_activities,
 };
 
 pub use activity_records::{

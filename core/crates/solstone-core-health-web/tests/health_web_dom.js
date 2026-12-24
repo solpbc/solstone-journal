@@ -3148,7 +3148,7 @@ test('integrity card renders all 7 verdict states and synthesizes live low disk 
   assert.strictEqual(env.findings.querySelector('[data-facet="garden"] .integrity-facet-name')?.textContent, 'garden');
   assert.strictEqual(env.findings.querySelector('.integrity-maintenance-more'), null);
 
-  // 8. a long list of unlisted facets shares one card, folds past five, and stays open across refreshes
+  // 8. unlisted facets share one closed line, however many, and it stays open across refreshes
   const manyMaintenance = Array.from({ length: 7 }, (_, i) => ({
     tier: 2,
     kind: 'undeclared_facet',
@@ -3156,15 +3156,16 @@ test('integrity card renders all 7 verdict states and synthesizes live low disk 
     path: `facets/folder${i + 1}`,
   }));
   render({ state: 'maintenance', checked_at_ms: 1778760000000, days_checked: 5, days_total: 5, days_unreadable: 0, incomplete: false, findings: manyMaintenance, older_missing_originals: [] });
-  const more = env.findings.querySelector('.integrity-maintenance-more');
-  assert.ok(more, 'extra maintenance findings collapse into details');
-  assert.strictEqual(more.open, false);
-  assert.strictEqual(more.querySelectorAll('.integrity-facet-row').length, 2);
-  assert.strictEqual(env.findings.querySelectorAll('.integrity-facet-row').length, 7);
+  const fold = env.findings.querySelector('.integrity-facets');
+  const { render: say, cardinalQuantity } = env.context.window.JournalI18n;
+  assert.strictEqual(fold.open, false);
+  assert.strictEqual(fold.querySelector('summary').textContent,
+    say('journal.window.health.integrity.facets.fold', [['count', '7'], ['quantity', cardinalQuantity(7)]]));
+  assert.strictEqual(fold.querySelectorAll('.integrity-facet-row').length, 7);
   assert.strictEqual(env.findings.querySelectorAll('.integrity-finding').length, 1);
-  more.open = true;
+  fold.open = true;
   render({ state: 'maintenance', checked_at_ms: 1778760000000, days_checked: 5, days_total: 5, days_unreadable: 0, incomplete: false, findings: manyMaintenance, older_missing_originals: [] });
-  assert.strictEqual(env.findings.querySelector('.integrity-maintenance-more')?.open, true);
+  assert.strictEqual(env.findings.querySelector('.integrity-facets').open, true);
 });
 
 test('integrity findings wire recovery actions, confirm dialogs, non-chronicle import safety, backup gating, and older_missing_originals', async () => {
@@ -3327,6 +3328,10 @@ test('an unlisted facet says what it holds, and add or trash answers on its own 
   assert.strictEqual(row('garden').querySelector('button'), null);
   assert.ok(row('attic').querySelector('button'), 'the others still offer both actions');
   assert.ok(!top.textContent);
+  env.setNextResponse({ status: 200, ok: true, body: { status: 'ok', integrity: snapshot(), facets: [], items: [] } });
+  await press('attic', 'facet-add');
+  assert.strictEqual(result('attic').dataset.tone, 'info');
+  assert.strictEqual(env.findings.querySelector('.integrity-facets'), null, 'with none left there is no line that counts them');
   // A later check that finds the folder again offers both actions again.
   env.context.r = { ...snapshot(garden, facet('attic')), checked_at_ms: 1778760000001 };
   vm.runInContext('renderIntegrityCard(r, null);', env.context);
@@ -3379,10 +3384,10 @@ test('the two folders the journal made for unfiled activities say so, by exact n
 // A leftover folder on the page, with a journal behind it that lists what the
 // folder holds and takes one move. `reply` is what the move is answered with,
 // `after` the receipt that later reads of the state find.
-function leftoverEnvironment({ facets, activities, unread = 0, count = activities.length, folder = '__' } = {}) {
+function leftoverEnvironment({ facets, activities, unread = 0, count = activities.length, folder = '__', like = {} } = {}) {
   const env = createIntegrityEnvironment();
   const receipt = (left, at) => ({ state: 'maintenance', checked_at_ms: at, days_checked: 1, days_total: 1, days_unreadable: 0, incomplete: false, older_missing_originals: [],
-    findings: [{ tier: 2, kind: 'undeclared_facet', facet: folder, path: `facets/${folder}`, file_count: 9, activity_count: left }] });
+    findings: [{ tier: 2, kind: 'undeclared_facet', facet: folder, path: `facets/${folder}`, file_count: 9, activity_count: left, ...like }] });
   const journal = { receipt, sent: [], reads: 0, unfiled: null, reply: null, after: receipt(count, 1000) };
   env.context.fetch = async (url, init = {}) => {
     if (init.method === 'POST') {
@@ -3400,7 +3405,7 @@ function leftoverEnvironment({ facets, activities, unread = 0, count = activitie
   vm.runInContext('drawIntegrity();', env.context);
   const { render, cardinalQuantity } = env.context.window.JournalI18n;
   const wait = () => new Promise(resolve => setTimeout(resolve, 20));
-  const row = () => env.findings.querySelector(`[data-facet="${folder}"]`);
+  const row = () => env.findings.querySelectorAll('.integrity-facet-row').find(item => item.dataset.facet === folder);
   const click = async (selector) => {
     row().querySelector(selector).dispatchEvent(domEvent('click'));
     await wait();
@@ -3528,6 +3533,36 @@ test('only a leftover folder that holds activities offers to move them, and one 
   assert.ok(unread.row().textContent.includes(unread.text('load.failed')));
   assert.ok(unread.row().querySelector('details').textContent.includes('unavailable'), 'the actual error can be opened');
   assert.strictEqual(unread.row().querySelector('select'), null);
+});
+
+test('a folder named like a facet moves its activities there, and says why it cannot when that facet is muted', async () => {
+  const said = (env, key) => env.context.window.JournalI18n.render(`journal.window.health.integrity.facets.${key}`, [['facet', WORK.title]]);
+  const like = { like_facet: WORK.title, like_facet_muted: false };
+  const env = leftoverEnvironment({ facets: [WORK], activities: LEFT_ACTIVITIES.slice(0, 2), folder: 'Work, play', like });
+  const holds = () => env.row().querySelector('.integrity-facet-holds').textContent;
+  assert.ok(holds().startsWith(said(env, 'like')));
+  const toggle = env.row().querySelector('[data-leftover-open]');
+  assert.strictEqual(toggle.textContent, env.text('like', ['facet', WORK.title]));
+  assert.ok(!/\s/.test(toggle.getAttribute('aria-controls')), 'an id takes no spaces');
+  assert.ok(env.row().querySelector('[data-integrity-action="facet-add"]'), 'the owner may still have meant a facet of its own');
+  await env.open();
+  assert.strictEqual(env.row().querySelector('select').value, 'work', 'where they go is known');
+  env.tick(0);
+  env.journal.reply = okReply({ status: 'ok', days: { 20261120: { status: 'filed', moved: 2, conflicts: 0 } }, refresh_failed: false, integrity: env.journal.receipt(0, 2000) });
+  await env.submit();
+  await env.wait();
+  assert.strictEqual(env.journal.sent[0].body.source, 'Work, play');
+  assert.strictEqual(env.journal.sent[0].body.destination, 'work');
+  assert.deepStrictEqual(env.said(), [env.counted('done', 2, ['facet', WORK.title])], 'the emptied folder still says what was moved');
+  assert.strictEqual(env.row().querySelector('[data-leftover-open]'), null);
+
+  const [none, unknown] = [0, null].map(count => leftoverEnvironment({ facets: [WORK], activities: [], count, folder: 'Work, play', like }));
+  assert.strictEqual(none.row().querySelector('[data-leftover-open]'), null, 'nothing to move');
+  assert.ok(unknown.row().querySelector('[data-leftover-open]'), 'a day it could not count may still hold some');
+
+  const muted = leftoverEnvironment({ facets: [], activities: LEFT_ACTIVITIES, folder: 'Work, play', like: { ...like, like_facet_muted: true } });
+  assert.strictEqual(muted.row().querySelector('[data-leftover-open]'), null);
+  assert.ok(muted.row().querySelector('.integrity-facet-holds').textContent.startsWith(said(muted, 'like.muted')));
 });
 
 test('a move of leftover activities says what became of every part of it', async () => {
@@ -7493,15 +7528,28 @@ test('how a check of thinking ended is read within thirty seconds, with nobody a
   assert.deepStrictEqual(headline(long), good);
 });
 
-test('days or set-aside work the journal could not read never end in the good line, and an unfinished pass may', async () => {
+test('a few unread days are named under the line, and work that cannot be told apart takes it', async () => {
   const { inventory } = PAGE_READS[STATE_READ].work;
   const unread = { ...inventory, complete: false, days_inspected: 3, days_total: 5 };
-  for (const [work, expected] of [
-    [{ inventory: { ...unread, unreadable: ['20260101: no', '20260102: no'] } }, ['HEALTH_GLANCE_WORK_UNAVAILABLE', true]],
-    [{ retry_errors: ['no'] }, ['HEALTH_GLANCE_WORK_UNAVAILABLE', true]],
+  const unknown = ['HEALTH_GLANCE_WORK_UNAVAILABLE', true];
+  const days = (...errors) => ({ inventory: { ...unread, unreadable: errors } });
+  for (const [work, expected, named] of [
+    // The rest of the page still says how it is, and the days are named.
+    [days('20260102: no', '20260101: no', '20260101: nor this'), ['HEALTH_GLANCE_OK', false], ['20260101', '20260102']],
+    // Every day it looked at, or a thing that has no day: how the work stands isn't known.
+    [days('20260101: no', '20260102: no', '20260103: no'), unknown],
+    [days('20260101: no', 'an id: no'), unknown],
+    [{ retry_errors: ['no'] }, unknown],
     [{ inventory: unread }, ['HEALTH_GLANCE_OK', false]],
   ]) {
-    assert.deepStrictEqual(headline(await openWell({ [STATE_READ]: stateWith(workWith(work)) })), expected, JSON.stringify(work));
+    const page = await openWell({ [STATE_READ]: stateWith(workWith(work)) });
+    assert.deepStrictEqual(headline(page), expected, JSON.stringify(work));
+    const note = page.el('#healthGlanceUnread');
+    assert.strictEqual(note.hidden, !named, JSON.stringify(work));
+    if (!named) continue;
+    const { render, list, dateInSentence } = page.context.window.JournalI18n;
+    const shown = named.map(day => dateInSentence(page.context.window.JournalFormat.day(day)));
+    assert.strictEqual(note.querySelector('span').textContent, render('journal.window.health.work.unchecked.days', [['days', list(shown)]]));
   }
   // What is known to be wrong still leads.
   const text = 'search needs attention';

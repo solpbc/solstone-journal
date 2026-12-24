@@ -296,6 +296,50 @@ pub fn active_speech_lane_from_config(
     }
 }
 
+/// Where speech in a language the standard engine covers is transcribed. The lane above has no
+/// say in that: the transcriber chooses, and confidential processing that is set up gets the audio
+/// unless an engine here is chosen or the owner turned it off.
+fn standard_speech_lane(
+    config: Option<&Map<String, Value>>,
+    os: &str,
+    arch: &str,
+) -> ActiveSpeechLane {
+    use crate::stt_backend_choice as choice;
+
+    let transcribe = config
+        .and_then(|c| c.get("transcribe"))
+        .and_then(Value::as_object);
+    let explicit_backend = transcribe
+        .and_then(|t| t.get("backend"))
+        .and_then(Value::as_str)
+        .map(str::trim)
+        .filter(|s| !s.is_empty());
+    let host = choice::stt_host_policy(os, arch);
+    // A phone holds speech for the service even while its credential is missing.
+    let service = if host.runtime_kind == Some(choice::SttRuntimeKind::MobileEmbeddedCpp) {
+        solstone_core_local::endpoint::confidential_provisioned
+    } else {
+        choice::confidential_speech_configured
+    };
+    let chosen = choice::resolve_stt_backend_choice(
+        explicit_backend,
+        None,
+        None,
+        host.local_backend,
+        config.is_some_and(service),
+        transcribe
+            .and_then(|t| t.get("confidential_audio"))
+            .is_none_or(|value| value.as_bool().unwrap_or(false)),
+    );
+    if chosen == "confidential" {
+        ActiveSpeechLane::Confidential
+    } else if host.local_backend.is_some() || Some(chosen.as_str()) == explicit_backend {
+        ActiveSpeechLane::Local
+    } else {
+        ActiveSpeechLane::Disabled
+    }
+}
+
 /// Typed wait classification returned when a recording cannot run yet.
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub struct SpeechWait {
@@ -922,6 +966,11 @@ pub fn read_settings_speech_projections(
     } else {
         "follow"
     };
+    let spoken_lane = if resolved.is_baseline() {
+        standard_speech_lane(config, os, arch)
+    } else {
+        active_lane
+    };
 
     let (
         effective_tag,
@@ -940,18 +989,18 @@ pub fn read_settings_speech_projections(
         ResolvedSpeechLanguage::Known { tag, autonym, .. } => {
             let hosted_admits = hosted_admits_catalog_tag(catalog, hosted_caps, tag);
             let avail = catalog
-                .evaluate(tag, os, arch, active_lane, hosted_admits)
+                .evaluate(tag, os, arch, spoken_lane, hosted_admits)
                 .expect("known canonical tag exists in ReleaseCatalog");
             let snapshot = if avail.offer_state == OfferState::Baseline {
                 HostPackSnapshot {
-                    state: if avail.target_eligible || active_lane == ActiveSpeechLane::Confidential
+                    state: if avail.target_eligible || spoken_lane == ActiveSpeechLane::Confidential
                     {
                         HostPackReadinessState::Ready
                     } else {
                         HostPackReadinessState::TargetUnsupported
                     },
                     usable_generation: (avail.target_eligible
-                        || active_lane == ActiveSpeechLane::Confidential)
+                        || spoken_lane == ActiveSpeechLane::Confidential)
                         .then(|| InstalledPackGeneration {
                             generation_id: "baseline".to_owned(),
                             family_id: "parakeet-v3".to_owned(),
@@ -987,7 +1036,7 @@ pub fn read_settings_speech_projections(
                     HostPackSnapshot::dark_unsupported(avail.model_bytes),
                 )
             };
-            let state = effective_pack_state(&avail, active_lane, &snapshot);
+            let state = effective_pack_state(&avail, spoken_lane, &snapshot);
             (
                 (*tag).to_owned(),
                 Some((*autonym).to_owned()),
@@ -1180,7 +1229,7 @@ pub fn read_settings_speech_projections(
         "effective_tag": effective_tag,
         "effective_autonym": effective_autonym,
         "effective_source": resolved.origin().as_str(),
-        "active_lane": active_lane.as_str(),
+        "active_lane": spoken_lane.as_str(),
         "target_eligible": target_eligible,
         "offer_state": offer_state.as_str(),
         "route_tier": route_tier.as_str(),
@@ -3136,6 +3185,83 @@ mod tests {
             wait_re,
             SpeechRouteDecision::Wait(ref w) if w.state == HostPackReadinessState::HostedUnavailable
         ));
+    }
+
+    #[test]
+    fn settings_show_the_lane_the_transcriber_uses_and_leave_added_languages_alone() {
+        let catalog = ReleaseCatalog::with_telugu_local_pilot(PilotAdmission::Enrolled);
+        let root = tempfile::tempdir().unwrap();
+        let record = json!({"services": {"confidential": {"device": "d1"}}});
+        let mut service = record.clone();
+        service["providers"] = json!({"local": {
+            "endpoint_url": "https://service.example",
+            "served_model_id": "service-model",
+            "credential": "synthetic",
+        }});
+        let shown = |config: &Value, transcribe: Value, (os, arch): (&str, &str)| {
+            let mut config = config.clone();
+            config["transcribe"] = transcribe;
+            let spoken = read_settings_speech_projections(
+                root.path(),
+                config.as_object(),
+                &catalog,
+                &DarkHostSpeechReadiness,
+                &HostedSpeechCapabilities::production_default(),
+                os,
+                arch,
+            )
+            .speech_language
+            .unwrap();
+            if spoken["route_tier"] == "baseline" {
+                assert_eq!(spoken["readiness"]["state"], "ready");
+            }
+            spoken["active_lane"].as_str().unwrap().to_owned()
+        };
+        let linux = ("linux", "x86_64");
+        for (config, transcribe, host, lane) in [
+            (&service, json!({}), linux, "confidential"),
+            (&service, json!({}), ("freebsd", "x86_64"), "confidential"),
+            (
+                &service,
+                json!({"backend": "confidential"}),
+                linux,
+                "confidential",
+            ),
+            (
+                &service,
+                json!({"confidential_audio": false}),
+                linux,
+                "local",
+            ),
+            (&service, json!({"backend": "parakeet"}), linux, "local"),
+            (
+                &service,
+                json!({"backend": "confidential", "confidential_audio": false}),
+                linux,
+                "local",
+            ),
+            (&record, json!({}), linux, "local"),
+            (&record, json!({}), ("ios", "arm64"), "confidential"),
+            (&json!({}), json!({}), linux, "local"),
+        ] {
+            let mut french = transcribe.clone();
+            french["language"] = json!("fr");
+            assert_eq!(
+                shown(config, french, host),
+                lane,
+                "{config} {transcribe} {host:?}"
+            );
+        }
+        // An added language stays here until the owner turns the service on for audio.
+        for (transcribe, lane) in [
+            (json!({"language": "te"}), "local"),
+            (
+                json!({"language": "te", "confidential_audio": true}),
+                "confidential",
+            ),
+        ] {
+            assert_eq!(shown(&service, transcribe, linux), lane);
+        }
     }
 
     #[test]

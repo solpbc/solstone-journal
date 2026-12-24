@@ -4613,10 +4613,6 @@ journal.window.health.integrity.facets.files = { $quantity ->
    *[other] { $count } ไฟล์
     }
 
-journal.window.health.integrity.facets.more = { $quantity ->
-   *[other] แสดงเพิ่มอีก { $count } รายการ
-    }
-
 journal.window.health.integrity.facets.newest = ล่าสุด { $day }
 
 journal.window.health.integrity.facets.title = { $quantity ->

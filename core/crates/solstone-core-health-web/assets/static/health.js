@@ -142,6 +142,7 @@
     healthGlance: document.getElementById('healthGlance'),
     healthGlanceSentence: document.getElementById('healthGlanceSentence'),
     healthGlanceNote: document.getElementById('healthGlanceNote'),
+    healthGlanceUnread: document.getElementById('healthGlanceUnread'),
     glanceErrorsValue: document.getElementById('glanceErrorsValue'),
     glanceErrorsLabel: document.getElementById('glanceErrorsLabel'),
     serviceDots: document.getElementById('serviceDots'),
@@ -1929,9 +1930,7 @@
     if (!inventory) {
       reach.textContent = window.JournalI18n.render('journal.window.health.visible.text.the.journal.has.not.finished.checking');
     } else {
-      const fmtDay = (day) => (typeof day === 'string' && /^\d{8}$/.test(day) && typeof window.JournalFormat?.day === 'function')
-        ? window.JournalI18n.dateInSentence(window.JournalFormat.day(day))
-        : day;
+      const fmtDay = sentenceDay;
       const range = inventory.oldest_day
         ? `${fmtDay(inventory.oldest_day)}–${fmtDay(inventory.newest_day)}`
         : window.JournalI18n.render('journal.window.health.status.no.recorded.days');
@@ -2200,11 +2199,22 @@
       || (Number(backfill.email_exchanges_done) || 0) < (Number(backfill.email_exchanges_total) || 0);
   }
 
+  const sentenceDay = (day) => (typeof day === 'string' && /^\d{8}$/.test(day) && typeof window.JournalFormat?.day === 'function')
+    ? window.JournalI18n.dateInSentence(window.JournalFormat.day(day))
+    : day;
+
   // The days the last pass couldn't check, by date. Each error starts with its
   // day, and one day can have several; the errors stay under inspection details.
   function uncheckedDayKeys(errors) {
     const days = [...new Set(errors.map(error => /^(\d{8})\b/.exec(String(error))?.[1]))];
     return days.includes(undefined) ? [] : days.sort();
+  }
+
+  // The days of a pass that couldn't be read, when each can be named and others
+  // could. Without both, how the work stands isn't known.
+  function unreadDays(inventory) {
+    const days = uncheckedDayKeys(inventory?.unreadable || []);
+    return days.length < Number(inventory?.days_inspected || 0) ? days : [];
   }
 
   function uncheckedDays(errors, formatDay) {
@@ -3102,44 +3112,58 @@
   // however close, may be a facet the owner made.
   const LEFTOVER_FACETS = new Set(['__', '__RUNTIME_FACETS__']);
 
-  // Facet folders that settings doesn't list. The explanation is the same for
-  // every one, so it's said once, and each row says what its folder holds.
-  function renderUndeclaredFacets(findings, moreOpen, leftover = false) {
-    const card = document.createElement('article');
-    card.className = 'integrity-finding integrity-finding--maintenance';
-    card.dataset.findingKind = 'undeclared_facet';
-    const waiting = findings.filter(finding => !state.integrityFacetResults?.has(String(finding.facet || ''))).length;
+  const facetsWaiting = findings => findings.filter(finding => !state.integrityFacetResults?.has(String(finding.facet || ''))).length;
+  // A folder named like one facet of the owner's can have its activities moved
+  // there, unless that facet is muted.
+  const canMoveToLike = finding => Boolean(finding.like_facet) && !finding.like_facet_muted && finding.activity_count !== 0;
+
+  // Facet folders that settings doesn't list, behind one closed line. The rows
+  // that can be put right with a move come first.
+  function renderUndeclaredFacets(unlisted, leftovers, open) {
+    // Once each is seen to there is nothing to count, only what was done.
+    const waiting = facetsWaiting([...unlisted, ...leftovers]);
+    const fold = document.createElement(waiting ? 'details' : 'div');
+    fold.className = 'integrity-finding integrity-finding--maintenance';
+    if (waiting) {
+      fold.classList.add('integrity-facets');
+      fold.open = open;
+      const summary = document.createElement('summary');
+      summary.textContent = renderCount('journal.window.health.integrity.facets.fold', waiting);
+      fold.appendChild(summary);
+    }
+    const both = unlisted.length > 0 && leftovers.length > 0;
+    if (unlisted.length) fold.appendChild(renderFacetGroup([...unlisted.filter(canMoveToLike), ...unlisted.filter(finding => !canMoveToLike(finding))], both));
+    if (leftovers.length) fold.appendChild(renderFacetGroup(leftovers, both, true));
+    return fold;
+  }
+
+  // The explanation is the same for every folder of a group, so it's said once,
+  // and each row says what its folder holds.
+  function renderFacetGroup(findings, titled, leftover = false) {
+    const group = document.createElement('section');
+    group.className = 'integrity-facet-group';
+    group.dataset.findingKind = 'undeclared_facet';
+    const waiting = facetsWaiting(findings);
     if (waiting > 0) {
-      const head = document.createElement('div');
-      head.className = 'integrity-finding-head';
-      const title = document.createElement('span');
-      title.textContent = renderCount(leftover ? 'journal.window.health.integrity.facets.leftover.title' : 'journal.window.health.integrity.facets.title', waiting);
-      head.appendChild(title);
+      if (titled) {
+        const head = document.createElement('div');
+        head.className = 'integrity-finding-head';
+        const title = document.createElement('span');
+        title.textContent = renderCount(leftover ? 'journal.window.health.integrity.facets.leftover.title' : 'journal.window.health.integrity.facets.title', waiting);
+        head.appendChild(title);
+        group.appendChild(head);
+      }
       const body = document.createElement('p');
       body.className = 'integrity-finding-body';
       body.textContent = leftover ? window.JournalI18n.render('journal.window.health.integrity.facets.leftover.body', [['quantity', window.JournalI18n.cardinalQuantity(waiting)]])
         : window.JournalI18n.render('journal.window.health.integrity.facets.body');
-      card.append(head, body);
+      group.appendChild(body);
     }
     const list = document.createElement('div');
     list.className = 'integrity-facet-list';
-    const SHOWN = 5;
-    for (const finding of findings.slice(0, SHOWN)) list.appendChild(renderUndeclaredFacetRow(finding));
-    card.appendChild(list);
-    const rest = findings.slice(SHOWN);
-    if (rest.length) {
-      const more = document.createElement('details');
-      more.className = 'integrity-maintenance-more';
-      more.open = moreOpen;
-      const summary = document.createElement('summary');
-      summary.textContent = renderCount('journal.window.health.integrity.facets.more', rest.length);
-      const restList = document.createElement('div');
-      restList.className = 'integrity-facet-list';
-      for (const finding of rest) restList.appendChild(renderUndeclaredFacetRow(finding));
-      more.append(summary, restList);
-      card.appendChild(more);
-    }
-    return card;
+    for (const finding of findings) list.appendChild(renderUndeclaredFacetRow(finding));
+    group.appendChild(list);
+    return group;
   }
 
   function renderUndeclaredFacetRow(finding) {
@@ -3155,10 +3179,14 @@
     const holds = document.createElement('span');
     holds.className = 'integrity-facet-holds';
     const parts = [];
-    if (leftover && Number.isFinite(finding.activity_count)) parts.push(renderCount('journal.window.health.integrity.facets.activities', finding.activity_count));
+    if ((leftover || canMoveToLike(finding)) && Number.isFinite(finding.activity_count)) parts.push(renderCount('journal.window.health.integrity.facets.activities', finding.activity_count));
     if (Number.isFinite(finding.file_count)) parts.push(renderCount('journal.window.health.integrity.facets.files', finding.file_count));
     const newest = formatIntegrityDay(finding.newest_day);
     if (newest) parts.push(window.JournalI18n.render('journal.window.health.integrity.facets.newest', [['day', newest]]));
+    if (finding.like_facet) {
+      parts.unshift(window.JournalI18n.render(finding.like_facet_muted ? 'journal.window.health.integrity.facets.like.muted'
+        : 'journal.window.health.integrity.facets.like', [['facet', String(finding.like_facet)]]));
+    }
     holds.textContent = parts.join(' · ');
     row.append(name, holds);
     const done = state.integrityFacetResults?.get(facet);
@@ -3190,7 +3218,7 @@
         },
       },
     );
-    if (leftover) drawLeftoverMove(row, actions, finding);
+    if (leftover || canMoveToLike(finding) || leftoverMoves.get(facet)?.result) drawLeftoverMove(row, actions, finding);
     // Adding a leftover folder would make a facet with its name.
     if (!leftover) actions.appendChild(makeIntegrityButton(
       window.JournalI18n.render('journal.window.health.integrity.finding.undeclared.facet.action.add'),
@@ -3230,7 +3258,7 @@
     return row;
   }
 
-  // Moving a leftover folder's activities to a facet. What is kept here outlives
+  // Moving such a folder's activities to a facet. What is kept here outlives
   // the row, which every newer receipt draws again: whether its panel is open,
   // what the folder holds, what is chosen, and what the last move did.
   const leftoverMoves = new Map();
@@ -3287,12 +3315,13 @@
     if (finding.activity_count === 0) return;
     const panel = document.createElement('div');
     panel.className = 'integrity-facet-move';
-    panel.id = `integrity-move-${folder}`;
+    // An id takes no spaces, and a folder's name can have them.
+    panel.id = `integrity-move-${encodeURIComponent(folder)}`;
     const toggle = document.createElement('button');
     toggle.type = 'button';
     toggle.className = 'integrity-btn';
     toggle.dataset.leftoverOpen = '';
-    toggle.textContent = leftoverText('open');
+    toggle.textContent = finding.like_facet ? leftoverText('like', ['facet', String(finding.like_facet)]) : leftoverText('open');
     toggle.setAttribute('aria-controls', panel.id);
     const show = () => {
       toggle.setAttribute('aria-expanded', String(move.open));
@@ -3415,7 +3444,7 @@
     form.className = 'integrity-move-form';
     const label = document.createElement('label');
     const select = document.createElement('select');
-    select.id = `integrity-move-facet-${folder}`;
+    select.id = `integrity-move-facet-${encodeURIComponent(folder)}`;
     label.setAttribute('for', select.id);
     label.textContent = leftoverText('facet.label');
     // Which facet is the owner's to say, unless there is only one.
@@ -3429,7 +3458,7 @@
     if (!options.some(({ name }) => name === move.facet)) move.facet = options[0].name;
     select.value = move.facet;
     const missing = leftoverParagraph('', 'error');
-    missing.id = `integrity-move-missing-${folder}`;
+    missing.id = `integrity-move-missing-${encodeURIComponent(folder)}`;
     missing.setAttribute('role', 'alert');
     missing.hidden = true;
     const ask = (key) => {
@@ -3979,6 +4008,7 @@
 
     if (findingsHost && !same) {
       const prevMoreOpen = Boolean(findingsHost.querySelector('.integrity-maintenance-more')?.open);
+      const facetsOpen = Boolean(findingsHost.querySelector('.integrity-facets')?.open);
       findingsHost.replaceChildren();
       const urgentFindings = [];
       const maintenanceFindings = [];
@@ -4030,8 +4060,7 @@
       }
       const leftovers = undeclared.filter(finding => LEFTOVER_FACETS.has(finding.facet));
       const unlisted = undeclared.filter(finding => !LEFTOVER_FACETS.has(finding.facet));
-      if (unlisted.length > 0) findingsHost.appendChild(renderUndeclaredFacets(unlisted, prevMoreOpen));
-      if (leftovers.length > 0) findingsHost.appendChild(renderUndeclaredFacets(leftovers, false, true));
+      if (undeclared.length > 0) findingsHost.appendChild(renderUndeclaredFacets(unlisted, leftovers, facetsOpen));
       findingsHost.hidden = findingsHost.children.length === 0;
     }
 
@@ -5295,9 +5324,11 @@
         action: { href: '#backup', label: window.JournalI18n.render('journal.window.health.label.view.backup.details') } };
     }
 
-    // So is work of a day, or set aside, that the journal couldn't read. A pass
-    // that only isn't finished is no such thing.
-    if (saved === null || saved?.work?.inventory?.unreadable?.length || saved?.work?.retry_errors?.length) {
+    // So is work of a day, or set aside, that the journal couldn't read. A few
+    // days that can be named are a note under the line instead. A pass that only
+    // isn't finished is no such thing.
+    if (saved === null || (saved?.work?.inventory?.unreadable?.length && !unreadDays(saved.work.inventory).length)
+      || saved?.work?.retry_errors?.length) {
       return { key: 'HEALTH_GLANCE_WORK_UNAVAILABLE', vars: {} };
     }
     // An answer can also say that it doesn't know. A new journal's answers do,
@@ -5406,6 +5437,14 @@
     if (!note.hidden) note.querySelector('span').textContent = formatGlanceSentence(workVerdict);
   }
 
+  function renderGlanceUnread() {
+    const note = elements.healthGlanceUnread;
+    if (!note) return;
+    const inventory = reading('state')?.work?.inventory;
+    note.hidden = !unreadDays(inventory).length;
+    if (!note.hidden) note.querySelector('span').textContent = uncheckedDays(inventory.unreadable, sentenceDay);
+  }
+
   function updateStatusSummary() {
     drawReadings();
     renderHeldWork();
@@ -5413,6 +5452,7 @@
     const selection = selectGlanceSentence(state, now);
     renderGlanceVerdict(selection);
     renderGlanceNote(heldWorkVerdict());
+    renderGlanceUnread();
 
     const today = todayKey();
     if (!state.agentErrorsOk || !state.agentErrorsLoaded) {

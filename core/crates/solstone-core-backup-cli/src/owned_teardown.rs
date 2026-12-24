@@ -294,7 +294,7 @@ mod tests {
     #[cfg(all(feature = "full-tests", any(target_os = "linux", target_os = "macos")))]
     const BACKUP_ONLY_HELD: &str = "your backup holds the only copy of some of your media, so no backup changes were made. restore everything from the backup page first, then try again.";
     #[cfg(all(feature = "full-tests", any(target_os = "linux", target_os = "macos")))]
-    const BACKUP_ONLY_UNPLACED: &str = "your backup holds the only copy of some older media that can't be matched to a recording on this computer, so it can't be restored and no backup changes were made. if your journal was moved or copied, bring back its missing days, then try again.";
+    const BACKUP_ONLY_UNPLACED: &str = "your backup holds the only copy of some older media that can't be matched to a recording in your journal, so it can't be restored and no backup changes were made. if your journal was moved or copied, bring back its missing days, then try again.";
     #[cfg(all(feature = "full-tests", any(target_os = "linux", target_os = "macos")))]
     const OFFLOAD_RECORD_UNAVAILABLE: &str = "the record of what media offload moved into your backup is missing or can't be read, so no backup changes were made. if your journal was moved or copied, bring back its health folder, then try again.";
     use crate::{CliOutcome, classify_tool_resolution, owned_teardown_options, run_cli};

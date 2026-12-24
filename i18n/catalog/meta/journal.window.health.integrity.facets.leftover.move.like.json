@@ -1,0 +1,21 @@
+{
+  "description": "Button that opens the list of activities to move out of such a folder. facet is the name of the facet they go to.",
+  "context": "Journal window, status view, folders that settings does not list as facets. Button that opens the list of activities to move out of such a folder. facet is the name of the facet they go to.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [
+    {
+      "name": "facet",
+      "type": "string"
+    }
+  ],
+  "format_intent": "text",
+  "source_revision": "4ee1380d587b1e7f4865fba3cd1a99569d1daf182f254a6fddadf6fa8b5621ab",
+  "max_length": 80,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}
