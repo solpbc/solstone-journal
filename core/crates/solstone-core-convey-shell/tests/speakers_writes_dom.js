@@ -756,6 +756,27 @@ module.exports = async function speakersWritesCases(manifestDir) {
     assert.ok(p.byId('spkOwnerHelp'));
   });
 
+  await test('looking for the owner\'s voice, asked for behind a lock: nothing goes, nothing is said, and it goes on return', async () => {
+    const p = await open(`/app/speakers/${DAY}`, Object.assign(voiceJournal(env), { voice: NOT_READY }));
+    const status = (call) => call.method === 'GET' && call.url.startsWith(`${API}/owner/status`);
+    const held = () => p.calls.filter((call) => status(call) && !call.settled);
+    p.holds.push(status);
+    p.lock();
+    p.unlock();
+    await settle();
+    p.lock();
+    p.j.voice = { status: 'needs_detection', manual_tags_count: 3 };
+    held()[0].answer(p.j.voice);
+    await settle();
+    p.unlock();
+    await settle();
+    assert.deepStrictEqual([p.j.sent.length, voiceHost(p).textContent.includes(notSent(p)), p.notices.length], [0, false, 0]);
+    p.holds.length = 0;
+    held().forEach((call) => call.answer(p.j.voice));
+    await settle();
+    assert.deepStrictEqual(p.j.commits, ['voice detect']);
+  });
+
   // ---- "that's me" on a statement
 
   const teachCard = (p) => p.q('.spk-owner-teach-card');

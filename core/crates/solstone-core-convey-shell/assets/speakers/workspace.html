@@ -3110,7 +3110,9 @@ function runDay(ctx, page) {
     return ctx.readSince(result, 'owner') ? undefined : checkOwnerStatus();
   }
 
-  // The journal looks for the owner's voice when a read says it hasn't yet.
+  // The journal looks for the owner's voice when a read says it hasn't yet. The
+  // owner pressed nothing, so nothing is asked, and one that didn't go says
+  // nothing: the next read that says so looks again.
   async function detectOwnerVoice() {
     ownerDetectionInFlight = true;
     const draw = (result) => {
@@ -3120,6 +3122,7 @@ function runDay(ctx, page) {
         ownerStatusAfter(result);
         return;
       }
+      if (result.state === 'not_sent') return;
       const text = notSavedText(result);
       showOwnerNote(window.SolWrites.unsettledText(result.state)
         ? text
@@ -3131,6 +3134,7 @@ function runDay(ctx, page) {
       intent: 'detect',
       kind: 'detect',
       repeatable: true,
+      unasked: true,
       send: () => ctx.read('/app/speakers/api/owner/detect', postJson()),
       refused: ['speaker_owner_identity_invalid'],
       check: () => ctx.read(OWNER_STATUS_URL, { fresh: true }),
