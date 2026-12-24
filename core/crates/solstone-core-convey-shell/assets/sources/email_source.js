@@ -651,8 +651,8 @@
   // from the next, so that no secret is kept to compare with. A change outlives
   // its visit to the page, so the count does too.
   let typed = 0;
-  // The passwords sent without an answer so far, each by its count. They can still
-  // land, also in a later visit.
+  // The passwords sent without an answer so far, each by what went with it and its
+  // count, never by itself. They can still land, also in a later visit.
   const openPasswords = new Set();
 
   function mount(ctx, root, frame) {
@@ -1357,19 +1357,21 @@
 
     // `inUse` tells whether a mailbox is signed in to with such a password. No read
     // tells which one it is, so one that takes another's place is known only by its
-    // reply, and so is one that goes while another is open. An earlier one can have
-    // landed since the press.
+    // reply. So is one that goes while another is open, or that the owner was asked
+    // about: a reload leaves no more of an earlier one than that question. An
+    // earlier one can also have landed since the press.
     async function passwordStep({ later, refusedLater, inUse, ...step }) {
       const at = typed;
-      const mine = { at };
+      const mine = { sent: `${step.subject} ${step.intent}` };
       let replacing = false;
       const res = await sendStep({
         // These, too, come before a password is saved.
         refused: (error) => notBegun(error)
           || refusedFor(['unreachable', 'protocol', 'sign_in_store_unavailable'])(error),
         limitMs: SIGN_IN_LIMIT_MS,
-        first: async () => {
-          replacing = inUse(state.status) || Array.from(openPasswords).some((one) => one.at !== at);
+        first: async ({ asked }) => {
+          if (asked && !openPasswords.size) openPasswords.add({ sent: '' });
+          replacing = asked || inUse(state.status) || Array.from(openPasswords).some((one) => one.sent !== mine.sent);
           openPasswords.add(mine);
           return state.status;
         },
