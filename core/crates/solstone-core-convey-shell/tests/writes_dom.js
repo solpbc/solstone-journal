@@ -444,20 +444,101 @@ test('a view hears nothing from the live stream while the page rests', async () 
   }
 });
 
-test('the page\'s own changes are kept under the page each was made on', async () => {
+// A setting saved by the page itself, from wherever the owner is.
+function savedByPage(page, value, options = {}) {
+  const { SolWrites, apiJson } = page.window;
+  const seen = { state: null };
+  SolWrites.settle(SolWrites.page(), {
+    subject: 'one', intent: value, repeatable: true, kind: 'setting',
+    send: () => apiJson(ITEM, { method: 'PUT', body: JSON.stringify({ value }), scope: 'shell' }),
+    ...options,
+  }).then((result) => { seen.state = result.state; });
+  return seen;
+}
+
+test('a save by the page waits for the one before it, also when the owner has moved on', async () => {
   const page = await makePage();
-  const marks = [];
-  for (const at of ['/app/sources/', '/app/settings/']) {
-    page.window.location.pathname = at;
-    page.journal.next = 'no-answer';
-    page.window.SolWrites.settle(page.window.SolWrites.page(), {
-      subject: 'one', intent: at, repeatable: true, kind: 'setting',
-      send: () => page.window.apiJson(ITEM, { method: 'PUT', body: '{"value":"x"}', scope: 'shell' }),
-    });
+  page.window.location.pathname = '/app/settings/';
+  page.journal.next = 'hold';
+  const first = savedByPage(page, 'first');
+  await flush();
+  page.window.location.pathname = '/app/home/';
+  page.journal.next = 'ok';
+  const second = savedByPage(page, 'first and more');
+  await flush();
+  assert.deepStrictEqual([page.journal.writes, second.state], [1, null]);
+  page.journal.waiting.shift()('ok');
+  await flush();
+  assert.deepStrictEqual([page.journal.commits, second.state], [['first', 'first and more'], 'saved']);
+  assert.notStrictEqual(first.state, 'not_sent');
+});
+
+test('an open save by the page is asked about after a reload, whichever page used it first', async () => {
+  const page = await makePage();
+  page.window.location.pathname = '/app/sources/';
+  savedByPage(page, 'x', { subject: 'other', kind: 'source' });
+  await flush();
+  page.window.location.pathname = '/app/settings/';
+  page.journal.next = 'no-answer';
+  savedByPage(page, 'lost');
+  await flush();
+  const reloaded = await makePage(page);
+  reloaded.window.location.pathname = '/app/settings/';
+  reloaded.journal.next = 'ok';
+  savedByPage(reloaded, 'new');
+  await flush();
+  assert.deepStrictEqual([reloaded.questions.length, reloaded.journal.writes], [1, 2]);
+});
+
+test('after a lock, a save by the page is told of with the page it was made on', async () => {
+  const page = await makePage();
+  page.window.location.pathname = '/app/sources/';
+  savedByPage(page, 'x', { subject: 'other', kind: 'source' });
+  await flush();
+  page.window.location.pathname = '/app/settings/';
+  page.journal.next = 'hold';
+  savedByPage(page, 'first');
+  await flush();
+  // A newer one takes over, so nobody waits for the first any more.
+  savedByPage(page, 'newer');
+  await flush();
+  page.lock();
+  page.journal.waiting.shift()('no-answer');
+  await flush();
+  page.unlock();
+  await flush();
+  assert.deepStrictEqual(page.notices.map((notice) => notice.action), ['/app/settings/']);
+});
+
+test('a change that went out isn\'t given up when the wait before it would have been over', async () => {
+  for (const wait of ['a read', 'an older change']) {
+    const page = await makePage();
+    let press;
+    if (wait === 'a read') {
+      const held = pressAfterRead(page, 'new');
+      await flush();
+      page.journal.next = 'commit-hold';
+      held.read.answer();
+      ({ press } = held);
+    } else {
+      page.journal.next = 'hold';
+      page.press('old');
+      await flush();
+      press = page.press('new');
+      await flush();
+      page.journal.next = 'commit-hold';
+      page.journal.waiting.shift()('ok');
+    }
     await flush();
-    marks.push(JSON.parse(page.storage.get('solstone.openWrites')));
+    const writes = page.journal.writes;
+    await page.clock.advance(29900);
+    // The saved state doesn't answer either, so only the reply can tell.
+    page.journal.readStatus = 500;
+    await page.clock.advance(10000);
+    assert.notStrictEqual(press.state, 'not_sent', wait);
+    assert.strictEqual(page.journal.writes, writes, wait);
+    assert.strictEqual(page.journal.commits.at(-1), 'new', wait);
   }
-  assert.deepStrictEqual(marks.at(-1), ['page:sources setting', 'page:settings setting']);
 });
 
 test('a change pressed while the link is known lost is never sent, then or later', async () => {

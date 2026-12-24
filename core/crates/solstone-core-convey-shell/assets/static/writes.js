@@ -178,14 +178,13 @@
 
   // What became of a change from before a lock that no control waits for.
   function report(sent) {
-    const view = sent.mark.split(' ')[0].replace('page:', '');
     let state = '';
     if (sent.answered === 'refused' || sent.answered === 'not_sent') state = 'not_sent';
     else if (sent.answered === 'unknown' && !sent.doubted) {
       state = 'unconfirmed';
       sent.doubted = true;
     }
-    notice(unsettledText(state), `/app/${view}/`);
+    notice(unsettledText(state), `/app/${sent.view}/`);
   }
 
   // Lets go of a change from before a lock once it can't land any more, unless
@@ -365,6 +364,7 @@
     // and its view.
     function dispatch(loose, known) {
       const sent = {
+        view: ctx.view === 'page' ? act.where.split('/')[2] || 'home' : ctx.view,
         mark, intent, shown, repeatable, loose, page, late,
         lostAt: null, doubted: false, answered: null, done: null, asking: new Set()
       };
@@ -413,11 +413,18 @@
       return sent;
     }
 
+    // Until the change goes, a lost link or a wait that takes too long ends it.
+    // Whoever waits clears `act.unsent` afterwards, and with it the time limit.
+    function waitUnsent() {
+      const unsent = () => act.end({ state: 'not_sent' });
+      act.unsent = unsent;
+      if (window.appEvents.linkLost()) unsent();
+      later(() => { if (act.unsent === unsent) unsent(); }, answerMs);
+    }
+
     // True once the older change has been answered.
     async function turn(older) {
-      act.unsent = () => act.end({ state: 'not_sent' });
-      if (window.appEvents.linkLost()) act.unsent();
-      later(act.unsent, answerMs);
+      waitUnsent();
       const answer = await wait(older);
       older.asking.delete(act);
       if (answer.state === 'denied') act.end(answer);
@@ -507,9 +514,7 @@
     // What `first` answers with. The act may have ended by then.
     async function readFirst() {
       act.held = true;
-      act.unsent = () => act.end({ state: 'not_sent' });
-      if (window.appEvents.linkLost()) act.unsent();
-      later(act.unsent, answerMs);
+      waitUnsent();
       if (!open) return undefined;
       try {
         return await first((result) => act.end(result));
@@ -580,8 +585,9 @@
   let whole = null;
   function wholePage() {
     whole ||= {
-      // Of the page a change is made on, which isn't always the first one.
-      get view() { return `page:${String(window.location.pathname).split('/')[2] || ''}`; },
+      // One name for the whole document: a change can go, or be asked about, once
+      // the owner has moved on, and still has to find the one before it.
+      view: 'page',
       disposed: false,
       setTimeout: (fn, ms) => window.setTimeout(fn, ms),
       clearTimeout: (id) => window.clearTimeout(id),

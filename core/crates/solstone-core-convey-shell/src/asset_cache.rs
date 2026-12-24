@@ -197,7 +197,7 @@ pub(crate) async fn apply(
                 .iter()
                 .find(|(language, _)| language.eq_ignore_ascii_case(locale))
                 .expect("negotiated language has a lock page");
-            let mut response = document(with_body(parts, Bytes::from_static(page)));
+            let mut response = document(&path, with_body(parts, Bytes::from_static(page)));
             response.headers_mut().remove(ETAG);
             return classed(response, CacheClass::Personal);
         }
@@ -208,13 +208,13 @@ pub(crate) async fn apply(
         return precompressed(record, encoding, classed(response, CacheClass::Hashed));
     }
     if localized && !head && (record.is_none() || path == "/static/shell.html") {
-        match shell_page(response, locale).await {
+        match shell_page(&path, response, locale).await {
             Ok((response, _)) => return classed(response, CacheClass::Personal),
             Err(original) => response = original,
         }
     }
     let Some(record) = record else {
-        return match shell_page(response, window_catalog::ENGLISH).await {
+        return match shell_page(&path, response, window_catalog::ENGLISH).await {
             Ok((response, tag)) => {
                 let response = revalidated(response, tag, validators.as_ref());
                 match assets::record("/static/shell.html") {
@@ -428,6 +428,7 @@ fn classed(mut response: Response, class: CacheClass) -> Response {
 /// routes, is recognised by its exact bytes and served rewritten. Any other
 /// response comes back untouched.
 async fn shell_page(
+    path: &str,
     response: Response,
     locale: &str,
 ) -> Result<(Response, &'static str), Response> {
@@ -448,18 +449,28 @@ async fn shell_page(
         return Err(with_body(parts, bytes));
     }
     if let Some((_, page)) = assets::localized_shell(locale) {
-        return Ok((document(with_body(parts, Bytes::from_static(page))), ""));
+        return Ok((
+            document(path, with_body(parts, Bytes::from_static(page))),
+            "",
+        ));
     }
     Ok((
-        document(with_body(parts, refs::apply_edits(&bytes, record.edits))),
+        document(
+            path,
+            with_body(parts, refs::apply_edits(&bytes, record.edits)),
+        ),
         record.etag,
     ))
 }
 
-fn document(mut response: Response) -> Response {
-    response
-        .headers_mut()
-        .insert(CONTENT_TYPE, HeaderValue::from_static(DOCUMENT_TYPE));
+/// A dashboard document says that it can be prepared out of sight. The same page
+/// under the address of its file isn't one.
+fn document(path: &str, mut response: Response) -> Response {
+    if path != "/static/shell.html" {
+        response
+            .headers_mut()
+            .insert(CONTENT_TYPE, HeaderValue::from_static(DOCUMENT_TYPE));
+    }
     response
 }
 
