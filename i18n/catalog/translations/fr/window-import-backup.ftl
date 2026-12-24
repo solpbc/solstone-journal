@@ -1357,15 +1357,15 @@ journal.window.export.offload.healthy.body = { $size } d’enregistrements dépl
 
 journal.window.export.offload.healthy.link = restaurer d’abord les journées depuis la sauvegarde
 
-journal.window.export.offload.healthy.title = { $days } d’anciens enregistrements existent uniquement dans ta sauvegarde
+journal.window.export.offload.healthy.title = ta sauvegarde contient la seule copie de { $days } d’anciens enregistrements
 
 journal.window.export.offload.paused.body = { $size } d’enregistrements déplacés pour libérer de l’espace sont absents de ce journal et ne seront pas dans ce ZIP. ta sauvegarde est en pause. reprends-la ou vérifie-la avant de mettre ce journal hors service.
 
-journal.window.export.offload.paused.title = { $days } d’anciens enregistrements existent uniquement dans ta sauvegarde en pause
+journal.window.export.offload.paused.title = ta sauvegarde en pause contient la seule copie de { $days } d’anciens enregistrements
 
 journal.window.export.offload.unreachable.body = { $size } d’enregistrements déplacés pour libérer de l’espace sont absents de ce journal et ne seront pas dans ce ZIP. ta sauvegarde est inaccessible pour l’instant. vérifie-la avant de mettre ce journal hors service.
 
-journal.window.export.offload.unreachable.title = { $days } d’anciens enregistrements existent uniquement dans ta sauvegarde inaccessible
+journal.window.export.offload.unreachable.title = ta sauvegarde inaccessible contient la seule copie de { $days } d’anciens enregistrements
 
 journal.window.export.open.backup = ouvrir la sauvegarde
 

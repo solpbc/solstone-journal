@@ -8146,11 +8146,11 @@ m6a6f75726e616c2e77696e646f772e6578706f72742e6f66666c6f61642e6865616c7468792e626
 
 m6a6f75726e616c2e77696e646f772e6578706f72742e6f66666c6f61642e6865616c7468792e6c696e6b = restaurer d’abord les journées depuis la sauvegarde
 
-m6a6f75726e616c2e77696e646f772e6578706f72742e6f66666c6f61642e6865616c7468792e7469746c65 = { $days } d’anciens enregistrements existent uniquement dans ta sauvegarde
+m6a6f75726e616c2e77696e646f772e6578706f72742e6f66666c6f61642e6865616c7468792e7469746c65 = ta sauvegarde contient la seule copie de { $days } d’anciens enregistrements
 
 m6a6f75726e616c2e77696e646f772e6578706f72742e6f66666c6f61642e7061757365642e626f6479 = { $size } d’enregistrements déplacés pour libérer de l’espace sont absents de ce journal et ne seront pas dans ce ZIP. ta sauvegarde est en pause. reprends-la ou vérifie-la avant de mettre ce journal hors service.
 
-m6a6f75726e616c2e77696e646f772e6578706f72742e6f66666c6f61642e7061757365642e7469746c65 = { $days } d’anciens enregistrements existent uniquement dans ta sauvegarde en pause
+m6a6f75726e616c2e77696e646f772e6578706f72742e6f66666c6f61642e7061757365642e7469746c65 = ta sauvegarde en pause contient la seule copie de { $days } d’anciens enregistrements
 
 m6a6f75726e616c2e77696e646f772e6578706f72742e6f66666c6f61642e756e636f6e6669726d65642e626f6479 = { $size } d’enregistrements déplacés pour libérer de l’espace sont absents de ce journal et ne seront pas dans ce ZIP. ton journal ne peut pas confirmer que ta sauvegarde peut les restaurer. avant de mettre ce journal hors service, ouvre la sauvegarde et essaie de les restaurer.
 
@@ -8158,7 +8158,7 @@ m6a6f75726e616c2e77696e646f772e6578706f72742e6f66666c6f61642e756e636f6e6669726d6
 
 m6a6f75726e616c2e77696e646f772e6578706f72742e6f66666c6f61642e756e726561636861626c652e626f6479 = { $size } d’enregistrements déplacés pour libérer de l’espace sont absents de ce journal et ne seront pas dans ce ZIP. ta sauvegarde est inaccessible pour l’instant. vérifie-la avant de mettre ce journal hors service.
 
-m6a6f75726e616c2e77696e646f772e6578706f72742e6f66666c6f61642e756e726561636861626c652e7469746c65 = { $days } d’anciens enregistrements existent uniquement dans ta sauvegarde inaccessible
+m6a6f75726e616c2e77696e646f772e6578706f72742e6f66666c6f61642e756e726561636861626c652e7469746c65 = ta sauvegarde inaccessible contient la seule copie de { $days } d’anciens enregistrements
 
 m6a6f75726e616c2e77696e646f772e6578706f72742e6f70656e2e6261636b7570 = ouvrir la sauvegarde
 
@@ -10604,7 +10604,7 @@ m6a6f75726e616c2e77696e646f772e6865616c74682e6261636b6c6f672e6275636b65742e64657
 
 m6a6f75726e616c2e77696e646f772e6865616c74682e6261636b6c6f672e6275636b65742e68656164696e67 = jours où ton aide est nécessaire
 
-m6a6f75726e616c2e77696e646f772e6865616c74682e6261636b6c6f672e6361746368696e672e75702e646179 = rattrapage en cours pour le { $day } →
+m6a6f75726e616c2e77696e646f772e6865616c74682e6261636b6c6f672e6361746368696e672e75702e646179 = rattrapage en cours ({ $day }) →
 
 m6a6f75726e616c2e77696e646f772e6865616c74682e6261636b6c6f672e636f6e6669726d2e7265646f2e73637261746368 = reprendre toute cette journée à zéro ? les parties déjà terminées seront refaites, ce qui prendra plus de temps.
 
@@ -25442,7 +25442,7 @@ m6a6f75726e616c2e77696e646f772e73657474696e67732e74726173682e7265706c6163652e697
 
 m6a6f75726e616c2e77696e646f772e73657474696e67732e74726173682e7265706c6163652e6b6565702e6e65776572 = garder ce qui est dans ton journal
 
-m6a6f75726e616c2e77696e646f772e73657474696e67732e74726173682e726f772e636c65617265642e646179 = effacé le { $cleared_day }
+m6a6f75726e616c2e77696e646f772e73657474696e67732e74726173682e726f772e636c65617265642e646179 = effacé ({ $cleared_day })
 
 m6a6f75726e616c2e77696e646f772e73657474696e67732e74726173682e726f772e6661636574732e636f756e74 = { $i18nCategory ->
     [one] dans { $facets } facette

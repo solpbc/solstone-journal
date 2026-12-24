@@ -1,6 +1,6 @@
 {
   "description": "Metadata label on a Garmin sync run row showing the day the sync ran.",
-  "context": "Journal window. Metadata label on a Garmin sync run row showing the day the sync ran.",
+  "context": "Journal window. Metadata label on a Garmin sync run row showing the day the sync ran. The day can be \"today\", \"yesterday\", a weekday or a date.",
   "bundles": [
     "journal-window"
   ],

@@ -478,6 +478,19 @@ if (!isReverse) {
     }
   }
 
+  // A sentence that expects a date gets one with its time, however near the day.
+  for (const lang of ['de', 'en']) {
+    const { JournalI18n, JournalFormat } = inLanguage(lang);
+    for (const [at, day, near] of [['2026-10-20T20:00:00Z', '20261020', 'today'], ['2026-10-19T20:00:00Z', '20261019', 'yesterday']]) {
+      const word = JournalI18n.render(`journal.window.date.${near}`);
+      const dated = JournalFormat.datedTimestamp(at);
+      assert.ok(JournalFormat.relativeTimestamp(at).includes(word), `${lang} ${day}`);
+      assert.ok(!dated.includes(word), dated);
+      assert.ok(dated.includes(JournalFormat.dayFull(day)), dated);
+      assert.ok(dated.includes(JournalFormat.time(at)), dated);
+    }
+  }
+
   // The date picker's range has a date at each end, today included.
   for (const lang of ['de', 'en']) {
     const { DateNav } = inLanguage(lang);

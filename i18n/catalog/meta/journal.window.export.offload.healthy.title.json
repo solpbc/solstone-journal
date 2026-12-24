@@ -1,6 +1,6 @@
 {
   "description": "Heading when offloaded media exists and backup is healthy.",
-  "context": "journal-window. Heading when offloaded media exists and backup is healthy.",
+  "context": "journal-window. Heading when offloaded media exists and backup is healthy. The count of days arrives as a phrase, such as \"1 day\" or \"3 days\", so no verb can agree with it.",
   "bundles": [
     "journal-window"
   ],
@@ -11,7 +11,7 @@
     }
   ],
   "format_intent": "text",
-  "source_revision": "b1ab22effdf3d550a73c7e553bc63256729cf92e5cb0564e136bc61c4418e4a6",
+  "source_revision": "67ae5899520b28c77adce84ac2e5a90a638d324252323793408d09fac4ccecd0",
   "max_length": 140,
   "risk": "routine",
   "auto_merge": true,

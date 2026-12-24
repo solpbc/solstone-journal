@@ -1,6 +1,6 @@
 {
   "description": "Heading when offloaded media exists and backup is unreachable.",
-  "context": "journal-window. Heading when offloaded media exists and backup is unreachable.",
+  "context": "journal-window. Heading when offloaded media exists and backup is unreachable. The count of days arrives as a phrase, such as \"1 day\" or \"3 days\", so no verb can agree with it.",
   "bundles": [
     "journal-window"
   ],
@@ -11,7 +11,7 @@
     }
   ],
   "format_intent": "text",
-  "source_revision": "d1fdb4330fa4cfffa9181c1dd2e0b547c065cfe081adaed48d96d092305a0cb9",
+  "source_revision": "e124abd94dc63377fb2bffc5fcbbf4c8928b1b77ffc12a890ce6c9db24f04f34",
   "max_length": 160,
   "risk": "routine",
   "auto_merge": true,

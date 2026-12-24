@@ -1,6 +1,6 @@
 {
   "description": "Work inspection. checked and total are journal day counts, range is a date range, checked_at is a formatted time. checked_quantity is the independently inflected count of checked days.",
-  "context": "Journal window. Work inspection. checked and total are journal day counts, range is a date range, checked_at is a formatted time.",
+  "context": "Journal window. Work inspection. checked and total are journal day counts, range is a date range, checked_at is a formatted time. It can be \"today\", \"yesterday\", a weekday or a date, with a time.",
   "bundles": [
     "journal-window"
   ],

@@ -8146,11 +8146,11 @@ m6a6f75726e616c2e77696e646f772e6578706f72742e6f66666c6f61642e6865616c7468792e626
 
 m6a6f75726e616c2e77696e646f772e6578706f72742e6f66666c6f61642e6865616c7468792e6c696e6b = restaurar días de la copia de seguridad primero
 
-m6a6f75726e616c2e77696e646f772e6578706f72742e6f66666c6f61642e6865616c7468792e7469746c65 = { $days } de grabaciones anteriores se guardan solo en tu copia de seguridad
+m6a6f75726e616c2e77696e646f772e6578706f72742e6f66666c6f61642e6865616c7468792e7469746c65 = tu copia de seguridad guarda la única copia de { $days } de grabaciones anteriores
 
 m6a6f75726e616c2e77696e646f772e6578706f72742e6f66666c6f61642e7061757365642e626f6479 = { $size } de grabaciones trasladadas no están en este diario ni estarán en este ZIP. tu copia de seguridad está en pausa. reanúdala o revísala antes de dejar de usar este diario.
 
-m6a6f75726e616c2e77696e646f772e6578706f72742e6f66666c6f61642e7061757365642e7469746c65 = { $days } de grabaciones anteriores se guardan solo en tu copia de seguridad en pausa
+m6a6f75726e616c2e77696e646f772e6578706f72742e6f66666c6f61642e7061757365642e7469746c65 = tu copia de seguridad en pausa guarda la única copia de { $days } de grabaciones anteriores
 
 m6a6f75726e616c2e77696e646f772e6578706f72742e6f66666c6f61642e756e636f6e6669726d65642e626f6479 = { $size } de grabaciones trasladadas no están en este diario ni estarán en este ZIP. tu diario no puede confirmar que tu copia de seguridad pueda restaurarlas. antes de dejar de usar este diario, abre copia de seguridad e intenta restaurarlas.
 
@@ -8158,7 +8158,7 @@ m6a6f75726e616c2e77696e646f772e6578706f72742e6f66666c6f61642e756e636f6e6669726d6
 
 m6a6f75726e616c2e77696e646f772e6578706f72742e6f66666c6f61642e756e726561636861626c652e626f6479 = { $size } de grabaciones trasladadas no están en este diario ni estarán en este ZIP. no se puede acceder a tu copia de seguridad en este momento. revísala antes de dejar de usar este diario.
 
-m6a6f75726e616c2e77696e646f772e6578706f72742e6f66666c6f61642e756e726561636861626c652e7469746c65 = { $days } de grabaciones anteriores se guardan solo en tu copia de seguridad, que no está accesible
+m6a6f75726e616c2e77696e646f772e6578706f72742e6f66666c6f61642e756e726561636861626c652e7469746c65 = tu copia de seguridad inaccesible guarda la única copia de { $days } de grabaciones anteriores
 
 m6a6f75726e616c2e77696e646f772e6578706f72742e6f70656e2e6261636b7570 = abrir copia de seguridad
 

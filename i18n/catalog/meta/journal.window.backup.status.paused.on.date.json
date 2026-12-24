@@ -1,6 +1,6 @@
 {
   "description": "Backup status with the recorded date of the pause.",
-  "context": "Journal window. Backup status with the recorded date of the pause.",
+  "context": "Journal window. Backup status with the recorded date of the pause. The date is always a whole date with its time, never \"today\".",
   "bundles": [
     "journal-window"
   ],

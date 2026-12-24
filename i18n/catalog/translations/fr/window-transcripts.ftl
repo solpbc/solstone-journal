@@ -152,7 +152,7 @@ journal.window.health.backlog.bucket.description = certains jours sont relancés
 
 journal.window.health.backlog.bucket.heading = jours où ton aide est nécessaire
 
-journal.window.health.backlog.catching.up.day = rattrapage en cours pour le { $day } →
+journal.window.health.backlog.catching.up.day = rattrapage en cours ({ $day }) →
 
 journal.window.health.backlog.confirm.redo.scratch = reprendre toute cette journée à zéro ? les parties déjà terminées seront refaites, ce qui prendra plus de temps.
 

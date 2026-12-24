@@ -4423,17 +4423,17 @@ journal.window.export.breakdown.always.excluded = quedan fuera los registros de 
 
 journal.window.export.breakdown.external.note = en las fuentes donde elegiste no conservar los originales, queda lo que extrajo tu diario junto con las referencias.
 
-journal.window.export.offload.healthy.title = { $days } de grabaciones anteriores se guardan solo en tu copia de seguridad
+journal.window.export.offload.healthy.title = tu copia de seguridad guarda la única copia de { $days } de grabaciones anteriores
 
 journal.window.export.offload.healthy.body = { $size } de grabaciones trasladadas no están en este diario ni estarán en este ZIP. se incluyen la configuración de la copia de seguridad y el registro de traslado, así que un diario restaurado podrá recuperar esos días si tienes tu copia de seguridad y tu clave de recuperación.
 
 journal.window.export.offload.healthy.link = restaurar días de la copia de seguridad primero
 
-journal.window.export.offload.paused.title = { $days } de grabaciones anteriores se guardan solo en tu copia de seguridad en pausa
+journal.window.export.offload.paused.title = tu copia de seguridad en pausa guarda la única copia de { $days } de grabaciones anteriores
 
 journal.window.export.offload.paused.body = { $size } de grabaciones trasladadas no están en este diario ni estarán en este ZIP. tu copia de seguridad está en pausa. reanúdala o revísala antes de dejar de usar este diario.
 
-journal.window.export.offload.unreachable.title = { $days } de grabaciones anteriores se guardan solo en tu copia de seguridad, que no está accesible
+journal.window.export.offload.unreachable.title = tu copia de seguridad inaccesible guarda la única copia de { $days } de grabaciones anteriores
 
 journal.window.export.offload.unreachable.body = { $size } de grabaciones trasladadas no están en este diario ni estarán en este ZIP. no se puede acceder a tu copia de seguridad en este momento. revísala antes de dejar de usar este diario.
 

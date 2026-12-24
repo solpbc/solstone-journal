@@ -698,9 +698,9 @@
         : `<p class="meta">${window.JournalI18n.renderHtml('journal.window.agents.visible.text.it.hasn.t.tried.to.reach')}</p>`;
       return `<section class="card pad section paused-card" data-paused="${esc(connection.paused.by)}"><h2>${window.JournalI18n.renderHtml('journal.window.agents.section.heading.paused')}</h2><p>${why} ${window.JournalI18n.renderHtml('journal.window.agents.visible.text.it.stays.connected.with.its.memories')}</p>${tried}<div class="button-row"><button class="btn primary" data-pause="${esc(connection.kind)}:${esc(connection.id)}" data-paused-to="false">${window.JournalI18n.renderHtml('journal.window.agents.connection.resume.named', [['agent_name', connection.name]])}</button></div></section>`;
     }
-    function formatAgentTimestamp(ts) {
+    function formatAgentTimestamp(ts, form = 'relativeTimestamp') {
       if (!ts) return '';
-      if (window.JournalFormat?.relativeTimestamp) return window.JournalFormat.relativeTimestamp(ts);
+      if (window.JournalFormat?.[form]) return window.JournalFormat[form](ts);
       if (window.JournalClock?.formatInstant) {
         return window.JournalClock.formatInstant(ts);
       }
@@ -1120,7 +1120,7 @@
       })() : '';
       const notices = (state.replay_notices || []).filter(notice => !notice.dismissed).map(notice => `<section class="notice"><p>${window.JournalI18n.renderHtml('journal.window.agents.connection.replay.disconnected.route', [['agent_name', notice.name], ['route', REPLAY_ROUTES[notice.door] || 'other']])}</p><button class="btn sm" data-action="dismiss-replay" data-notice="${esc(notice.id)}">${window.JournalI18n.renderHtml('journal.window.agents.button.label.dismiss')}</button></section>`).join('');
       const replaced = state.sme_account?.replaced;
-      const back = replaced ? `<section class="notice success" data-sme-replaced><p>${window.JournalI18n.renderHtml('journal.window.agents.connection.solstone.me.address.returned', [['address', replaced.address], ['returned_at', formatAgentTimestamp(replaced.replaced_at)]])}</p><button class="btn sm" data-action="dismiss-sme-replaced">${window.JournalI18n.renderHtml('journal.window.agents.button.label.dismiss')}</button></section>` : '';
+      const back = replaced ? `<section class="notice success" data-sme-replaced><p>${window.JournalI18n.renderHtml('journal.window.agents.connection.solstone.me.address.returned', [['address', replaced.address], ['returned_at', formatAgentTimestamp(replaced.replaced_at, 'datedTimestamp')]])}</p><button class="btn sm" data-action="dismiss-sme-replaced">${window.JournalI18n.renderHtml('journal.window.agents.button.label.dismiss')}</button></section>` : '';
       // When the journal can't read what it keeps about its agents, it refuses every agent rather than guess.
       const unreadable = state.agent_state_unreadable ? `<section class="notice error" data-agent-state-unreadable><p>${unreadableSupport()}</p><button class="btn sm" data-action="reload">${window.JournalI18n.renderHtml('journal.window.agents.button.label.try.again')}</button></section>` : '';
       return `<p class="brandlock">${window.JournalI18n.renderHtml('journal.window.agents.visible.text.your.journal.is.always.private.only')}</p><h1 class="page-title" tabindex="-1">${window.JournalI18n.renderHtml('journal.window.agents.page.heading.agents')}</h1><p class="status-line"><span class="sdot ${tone}" aria-hidden="true"></span>${sentence}</p>${unreadable}${back}${notices}${agentsList()}${moveOffNotice}${lanes}`;

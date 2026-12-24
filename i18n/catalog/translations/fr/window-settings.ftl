@@ -3921,7 +3921,7 @@ journal.window.settings.trash.replace.item.title.one = remplacer la copie dans t
 
 journal.window.settings.trash.replace.keep.newer = garder ce qui est dans ton journal
 
-journal.window.settings.trash.row.cleared.day = effacé le { $cleared_day }
+journal.window.settings.trash.row.cleared.day = effacé ({ $cleared_day })
 
 journal.window.settings.trash.row.facets.count = { $quantity ->
         [one] dans { $facets } facette

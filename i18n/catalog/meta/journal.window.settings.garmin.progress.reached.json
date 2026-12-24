@@ -1,6 +1,6 @@
 {
   "description": "Calm status line while ongoing background backfill walks back to earlier Garmin history.",
-  "context": "Journal window. Calm status line while ongoing background backfill walks back to earlier Garmin history.",
+  "context": "Journal window. Calm status line while ongoing background backfill walks back to earlier Garmin history. The day is always a whole date, never \"today\" or \"yesterday\".",
   "bundles": [
     "journal-window"
   ],

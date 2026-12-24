@@ -1,6 +1,6 @@
 {
   "description": "When an opened item was imported into the journal. Shown after the item's own date.",
-  "context": "Journal window, items view. Last part of the small line under an opened item's title. $day is a formatted date, for example 'Sat, May 30'.",
+  "context": "Journal window, items view. Last part of the small line under an opened item's title. $day can be \"today\", \"yesterday\", a weekday or a date.",
   "bundles": [
     "journal-window"
   ],

@@ -1,6 +1,6 @@
 {
   "description": "Link to the only day with catching-up work. day is the displayed date.",
-  "context": "Journal window. Link to the only day with catching-up work. day is the displayed date.",
+  "context": "Journal window. Link to the only day with catching-up work. day is the displayed date. The day can be \"today\", \"yesterday\", a weekday or a date.",
   "bundles": [
     "journal-window"
   ],

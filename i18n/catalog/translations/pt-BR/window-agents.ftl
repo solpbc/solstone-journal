@@ -3257,7 +3257,7 @@ journal.window.items.reader.choose = escolha um item para lê-lo aqui.
 
 journal.window.items.reader.close = fechar
 
-journal.window.items.reader.imported = importado em { $day }
+journal.window.items.reader.imported = importado: { $day }
 
 journal.window.items.reader.jump.to = ir para
 

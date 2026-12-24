@@ -1309,15 +1309,15 @@ journal.window.export.offload.healthy.body = ไฟล์ที่ย้าย�
 
 journal.window.export.offload.healthy.link = กู้คืนวันต่าง ๆ จากข้อมูลสำรองก่อน
 
-journal.window.export.offload.healthy.title = ไฟล์ที่บันทึกไว้ในช่วง { $days } อยู่ในข้อมูลสำรองเท่านั้น
+journal.window.export.offload.healthy.title = ไฟล์เก่าที่บันทึกไว้ในช่วง { $days } อยู่ในข้อมูลสำรองเท่านั้น
 
 journal.window.export.offload.paused.body = ไฟล์ที่ย้ายออกขนาด { $size } ไม่ได้อยู่ใน journal นี้และจะไม่อยู่ในไฟล์ ZIP นี้ ขณะนี้พักการสำรองข้อมูลอยู่ ให้สำรองข้อมูลต่อหรือตรวจสอบข้อมูลสำรองก่อนเลิกใช้ journal นี้
 
-journal.window.export.offload.paused.title = ไฟล์ที่บันทึกไว้ในช่วง { $days } อยู่ในข้อมูลสำรองที่พักไว้เท่านั้น
+journal.window.export.offload.paused.title = ไฟล์เก่าที่บันทึกไว้ในช่วง { $days } อยู่ในข้อมูลสำรองที่พักไว้เท่านั้น
 
 journal.window.export.offload.unreachable.body = ไฟล์ที่ย้ายออกขนาด { $size } ไม่ได้อยู่ใน journal นี้และจะไม่อยู่ในไฟล์ ZIP นี้ ขณะนี้เชื่อมต่อกับข้อมูลสำรองไม่ได้ ให้ตรวจสอบข้อมูลสำรองก่อนเลิกใช้ journal นี้
 
-journal.window.export.offload.unreachable.title = ไฟล์ที่บันทึกไว้ในช่วง { $days } อยู่ในข้อมูลสำรองที่เชื่อมต่อไม่ได้เท่านั้น
+journal.window.export.offload.unreachable.title = ไฟล์เก่าที่บันทึกไว้ในช่วง { $days } อยู่ในข้อมูลสำรองที่เชื่อมต่อไม่ได้เท่านั้น
 
 journal.window.export.open.backup = เปิดหน้าสำรองข้อมูล
 

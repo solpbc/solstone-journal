@@ -28223,17 +28223,17 @@ journal.window.export.breakdown.always.excluded = processing logs, rebuildable s
 
 journal.window.export.breakdown.external.note = sources where you chose not to keep originals contain what your journal extracted along with references.
 
-journal.window.export.offload.healthy.title = { $days } of older recordings live only in your backup
+journal.window.export.offload.healthy.title = your backup holds the only copy of { $days } of older recordings
 
 journal.window.export.offload.healthy.body = { $size } of offloaded recordings aren't in this journal and won't be in this ZIP. your backup settings and offload record are included, so a restored journal can still pull those days back if you have your backup and recovery key.
 
 journal.window.export.offload.healthy.link = restore days from backup first
 
-journal.window.export.offload.paused.title = { $days } of older recordings live only in your paused backup
+journal.window.export.offload.paused.title = your paused backup holds the only copy of { $days } of older recordings
 
 journal.window.export.offload.paused.body = { $size } of offloaded recordings aren't in this journal and won't be in this ZIP. your backup is paused right now, so resume or check backup before retiring this journal.
 
-journal.window.export.offload.unreachable.title = { $days } of older recordings live only in your unreachable backup
+journal.window.export.offload.unreachable.title = your unreachable backup holds the only copy of { $days } of older recordings
 
 journal.window.export.offload.unreachable.body = { $size } of offloaded recordings aren't in this journal and won't be in this ZIP. because your backup isn't reachable right now, check backup before retiring this journal.
 

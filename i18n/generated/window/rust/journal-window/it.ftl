@@ -8146,11 +8146,11 @@ m6a6f75726e616c2e77696e646f772e6578706f72742e6f66666c6f61642e6865616c7468792e626
 
 m6a6f75726e616c2e77696e646f772e6578706f72742e6f66666c6f61642e6865616c7468792e6c696e6b = ripristina prima i giorni dal backup
 
-m6a6f75726e616c2e77696e646f772e6578706f72742e6f66666c6f61642e6865616c7468792e7469746c65 = { $days } di registrazioni meno recenti sono solo nel tuo backup
+m6a6f75726e616c2e77696e646f772e6578706f72742e6f66666c6f61642e6865616c7468792e7469746c65 = il tuo backup tiene l'unica copia di { $days } di registrazioni meno recenti
 
 m6a6f75726e616c2e77696e646f772e6578706f72742e6f66666c6f61642e7061757365642e626f6479 = { $size } di registrazioni trasferite non sono in questo diario e non saranno nello ZIP. il backup è in pausa. riprendilo o controllalo prima di ritirare questo diario.
 
-m6a6f75726e616c2e77696e646f772e6578706f72742e6f66666c6f61642e7061757365642e7469746c65 = { $days } di registrazioni meno recenti sono solo nel tuo backup in pausa
+m6a6f75726e616c2e77696e646f772e6578706f72742e6f66666c6f61642e7061757365642e7469746c65 = il tuo backup in pausa tiene l'unica copia di { $days } di registrazioni meno recenti
 
 m6a6f75726e616c2e77696e646f772e6578706f72742e6f66666c6f61642e756e636f6e6669726d65642e626f6479 = { $size } di registrazioni trasferite non sono in questo diario e non saranno in questo ZIP. il tuo diario non può confermare che il backup possa ripristinarle. prima di dismettere questo diario, apri backup e prova a ripristinarle.
 
@@ -8158,7 +8158,7 @@ m6a6f75726e616c2e77696e646f772e6578706f72742e6f66666c6f61642e756e636f6e6669726d6
 
 m6a6f75726e616c2e77696e646f772e6578706f72742e6f66666c6f61642e756e726561636861626c652e626f6479 = { $size } di registrazioni trasferite non sono in questo diario e non saranno nello ZIP. al momento non è possibile connettersi al backup. controllalo prima di ritirare questo diario.
 
-m6a6f75726e616c2e77696e646f772e6578706f72742e6f66666c6f61642e756e726561636861626c652e7469746c65 = { $days } di registrazioni meno recenti sono solo nel tuo backup non raggiungibile
+m6a6f75726e616c2e77696e646f772e6578706f72742e6f66666c6f61642e756e726561636861626c652e7469746c65 = il tuo backup non raggiungibile tiene l'unica copia di { $days } di registrazioni meno recenti
 
 m6a6f75726e616c2e77696e646f772e6578706f72742e6f70656e2e6261636b7570 = apri backup
 

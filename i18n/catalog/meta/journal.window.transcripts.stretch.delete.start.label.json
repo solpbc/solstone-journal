@@ -1,6 +1,6 @@
 {
   "description": "stretch copy buttonLabel in the journal's transcripts view.",
-  "context": "Journal window. stretch copy buttonLabel in the journal's transcripts view.",
+  "context": "Journal window. stretch copy buttonLabel in the journal's transcripts view. The day can be \"today\", \"yesterday\", a weekday or a date.",
   "bundles": [
     "journal-window"
   ],

@@ -1862,6 +1862,17 @@ test('a check that could not finish says another comes only while one does', asy
   }
 });
 
+test('a backup paused today says so with a date', async () => {
+  const env = createBackupEnvironment();
+  const paused_at = Math.floor(Date.now() / 1000);
+  await env.read({ ...backupSnapshot(successfulBackup), paused_at });
+  const format = env.context.window.JournalFormat;
+  const now = new Date(paused_at * 1000);
+  const key = [now.getFullYear(), now.getMonth() + 1, now.getDate()].map((n) => String(n).padStart(2, '0')).join('');
+  assert.ok(env.summary.textContent.includes(format.dayFull(key)), env.summary.textContent);
+  assert.ok(env.facts.querySelector('dd').textContent.includes(format.relativeTimestamp(paused_at * 1000)));
+});
+
 test('every operation the journal can send is one Health knows', async () => {
   const env = createBackupEnvironment();
   for (const { phase, reason_code, standing, tone } of standings) {

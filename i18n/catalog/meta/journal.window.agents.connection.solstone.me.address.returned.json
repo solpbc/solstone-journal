@@ -1,6 +1,6 @@
 {
   "description": "Agents view. connection solstone me address returned.",
-  "context": "Journal window. Agents view. connection solstone me address returned.",
+  "context": "Journal window. Agents view. connection solstone me address returned. The date is always a whole date with its time, never \"today\".",
   "bundles": [
     "journal-window"
   ],

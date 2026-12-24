@@ -147,6 +147,21 @@ module.exports = async function garminSourceCases(manifestDir) {
     hExp.dispose();
   });
 
+  await test('a key that expires tomorrow is given its date', async () => {
+    const h = harness(manifestDir, (url) => {
+      if (url === GARMIN_FACET) return { status: 200, body: { offer: { state: 'declined', facet: null } } };
+      return { status: 200, body: { ...GARMIN_BASE, connected: true, key_expiring_soon: true, key_expires_on: '2026-12-02' } };
+    }, 'garmin', 'garmin_source.js', { scripts: ['journal_clock.js', 'date_format.js'] });
+    await h.settle();
+    const { JournalFormat, JournalI18n } = h.win;
+    const tomorrow = JournalI18n.dateInSentence(JournalFormat.day('20261202'));
+    assert.strictEqual(tomorrow, h.t('journal.window.date.tomorrow').toLowerCase());
+    const notice = h.root.querySelectorAll('.ss-notice-line').map((el) => el.textContent).find((text) => text.includes('Garmin Connect'));
+    assert.ok(notice.includes(JournalI18n.dateInSentence(JournalFormat.dayFull('20261202'))), notice);
+    assert.ok(!notice.includes(tomorrow), notice);
+    h.dispose();
+  });
+
   await test('first-connect body_facet offer handles 409 refresh and submits clean choice', async () => {
     let offer = { state: 'ask_use_body', facet: 'body' };
     let firstPost = true;

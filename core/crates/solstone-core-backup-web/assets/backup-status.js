@@ -71,12 +71,13 @@
 
   const record = value => value !== null && typeof value === 'object' && !Array.isArray(value);
   const optionalRecord = value => value === null || value === undefined || record(value);
-  const date = time => typeof time === 'number' && Number.isFinite(time) && time > 0
+  const moment = (time, form) => typeof time === 'number' && Number.isFinite(time) && time > 0
     && Number.isFinite(new Date(time * 1000).getTime())
-    ? (window.JournalFormat?.relativeTimestamp
-        ? window.JournalFormat.relativeTimestamp(time * 1000)
+    ? (window.JournalFormat?.[form]
+        ? window.JournalFormat[form](time * 1000)
         : new Date(time * 1000).toLocaleString(window.JournalI18n.formatLocale))
     : null;
+  const date = time => moment(time, 'relativeTimestamp');
 
   // 'checked_subset' is restic's --read-data-subset selector, shaped 'n/m':
   // the run read one of m equal parts of the pack data, and n only says which
@@ -180,7 +181,7 @@
     let args, saysFinished = false, saysNext = false;
     if (snapshot.answer === 'paused') {
       // A pause is the owner's choice: neutral, and never read as failing or stale.
-      const paused = date(snapshot.paused_at);
+      const paused = moment(snapshot.paused_at, 'datedTimestamp');
       tone = 'neutral';
       message = paused ? 'journal.window.backup.status.paused.on.date'
         : 'journal.window.backup.status.window.explanation.you.paused.backup.the.date.isn';

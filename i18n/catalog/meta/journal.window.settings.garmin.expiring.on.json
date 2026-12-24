@@ -1,6 +1,6 @@
 {
   "description": "Calm pre-expiry notice on the Garmin sync card showing the expiration date and link to Garmin Connect.",
-  "context": "Journal window. Calm pre-expiry notice on the Garmin sync card showing the expiration date and link to Garmin Connect.",
+  "context": "Journal window. Calm pre-expiry notice on the Garmin sync card showing the expiration date and link to Garmin Connect. The date is always a whole date, never \"today\" or \"tomorrow\".",
   "bundles": [
     "journal-window"
   ],

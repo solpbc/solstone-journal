@@ -1,6 +1,6 @@
 {
   "description": "Set-aside work notice. checked_at is the formatted time of the last check.",
-  "context": "Journal window. Set-aside work notice. checked_at is the formatted time of the last check.",
+  "context": "Journal window. Set-aside work notice. checked_at is the formatted time of the last check. It can be \"today\", \"yesterday\", a weekday or a date, with a time.",
   "bundles": [
     "journal-window"
   ],

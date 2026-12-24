@@ -800,7 +800,7 @@
           : t('journal.window.settings.garmin.progress.queued');
         body.appendChild(frame.renderNotice(doc, { text: progressText }));
       } else if (backfillingOn) {
-        const reached = dayText(data.backfill.reached_day);
+        const reached = frame.formatDayKey(data.backfill.reached_day, timeZone, { dated: true });
         const progressText = reached
           ? t('journal.window.settings.garmin.progress.reached', [['day', reached]])
           : t('journal.window.settings.garmin.progress.earlier');
@@ -827,7 +827,7 @@
 
       // Calm pre-expiry warning banner
       if (showExpiring) {
-        const expDate = dayText(data.key_expires_on);
+        const expDate = frame.formatDayKey(data.key_expires_on, timeZone, { dated: true });
         const extLink = frame.text(doc, 'a', 'ss-inline-link', 'Garmin Connect', {
           href: GARMIN_TOKEN_URL,
           target: '_blank',

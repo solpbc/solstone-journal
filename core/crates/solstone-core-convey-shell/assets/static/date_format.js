@@ -471,9 +471,8 @@
     return d.toLocaleString(globalThis.window?.JournalI18n?.formatLocale, options);
   }
 
-  // A moment, its day said as every view says a day (today, yesterday, a
-  // weekday within the week, then a date) and then its time.
-  function formatRelativeTimestamp(timestamp) {
+  // A moment: its day, as `dayText` says one, and then its time.
+  function formatMoment(timestamp, dayText) {
     if (timestamp === null || timestamp === undefined || timestamp === '') return window.JournalI18n.render('journal.window.shared.date.format.time.unavailable');
     const d = timestamp instanceof Date ? timestamp : new Date(timestamp);
     if (Number.isNaN(d.getTime())) return window.JournalI18n.render('journal.window.shared.date.format.time.unavailable');
@@ -481,9 +480,21 @@
       ? window.JournalClock.dayKey(d)
       : `${d.getFullYear()}${String(d.getMonth() + 1).padStart(2, '0')}${String(d.getDate()).padStart(2, '0')}`;
     return window.JournalI18n.render('journal.window.shared.date.format.day.time', [
-      ['day', formatDateShort(key)],
+      ['day', dayText(key)],
       ['time', formatTimeOfDay(d)],
     ]);
+  }
+
+  // Its day said as every view says a day: today, yesterday, a weekday within
+  // the week, then a date.
+  function formatRelativeTimestamp(timestamp) {
+    return formatMoment(timestamp, (key) => formatDateShort(key));
+  }
+
+  // Its day always a date, for a sentence that expects one: "on today,
+  // 2:00 PM" doesn't read.
+  function formatDatedTimestamp(timestamp) {
+    return formatMoment(timestamp, (key) => formatDateFull(key));
   }
 
   function formatDuration(seconds) {
@@ -663,6 +674,7 @@
     segmentTimeOfDay: formatSegmentTimeOfDay,
     timestamp: formatTimestamp,
     relativeTimestamp: formatRelativeTimestamp,
+    datedTimestamp: formatDatedTimestamp,
     time: formatTimeOfDay,
     duration: formatDuration,
   };

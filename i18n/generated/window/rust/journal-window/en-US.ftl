@@ -7719,11 +7719,11 @@ m6a6f75726e616c2e77696e646f772e6578706f72742e6f66666c6f61642e6865616c7468792e626
 
 m6a6f75726e616c2e77696e646f772e6578706f72742e6f66666c6f61642e6865616c7468792e6c696e6b = restore days from backup first
 
-m6a6f75726e616c2e77696e646f772e6578706f72742e6f66666c6f61642e6865616c7468792e7469746c65 = { $days } of older recordings live only in your backup
+m6a6f75726e616c2e77696e646f772e6578706f72742e6f66666c6f61642e6865616c7468792e7469746c65 = your backup holds the only copy of { $days } of older recordings
 
 m6a6f75726e616c2e77696e646f772e6578706f72742e6f66666c6f61642e7061757365642e626f6479 = { $size } of offloaded recordings aren't in this journal and won't be in this ZIP. your backup is paused right now, so resume or check backup before retiring this journal.
 
-m6a6f75726e616c2e77696e646f772e6578706f72742e6f66666c6f61642e7061757365642e7469746c65 = { $days } of older recordings live only in your paused backup
+m6a6f75726e616c2e77696e646f772e6578706f72742e6f66666c6f61642e7061757365642e7469746c65 = your paused backup holds the only copy of { $days } of older recordings
 
 m6a6f75726e616c2e77696e646f772e6578706f72742e6f66666c6f61642e756e636f6e6669726d65642e626f6479 = { $size } of offloaded recordings aren't in this journal and won't be in this ZIP. your journal can't confirm that your backup can restore them. before retiring this journal, open backup and try restoring them.
 
@@ -7731,7 +7731,7 @@ m6a6f75726e616c2e77696e646f772e6578706f72742e6f66666c6f61642e756e636f6e6669726d6
 
 m6a6f75726e616c2e77696e646f772e6578706f72742e6f66666c6f61642e756e726561636861626c652e626f6479 = { $size } of offloaded recordings aren't in this journal and won't be in this ZIP. because your backup isn't reachable right now, check backup before retiring this journal.
 
-m6a6f75726e616c2e77696e646f772e6578706f72742e6f66666c6f61642e756e726561636861626c652e7469746c65 = { $days } of older recordings live only in your unreachable backup
+m6a6f75726e616c2e77696e646f772e6578706f72742e6f66666c6f61642e756e726561636861626c652e7469746c65 = your unreachable backup holds the only copy of { $days } of older recordings
 
 m6a6f75726e616c2e77696e646f772e6578706f72742e6f70656e2e6261636b7570 = open backup
 

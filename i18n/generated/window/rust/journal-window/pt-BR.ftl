@@ -12618,7 +12618,7 @@ m6a6f75726e616c2e77696e646f772e6865616c74682e776f726b2e686f6c642e73696c656e742e6
    *[other] { $day }: { $count } arquivos não têm faixa de áudio, então tentar novamente não vai adiantar.
 }
 
-m6a6f75726e616c2e77696e646f772e6865616c74682e776f726b2e686f6c642e7374616c65 = o trabalho separado foi verificado pela última vez em { $checked_at }. verificando o estado dele de novo.
+m6a6f75726e616c2e77696e646f772e6865616c74682e776f726b2e686f6c642e7374616c65 = última verificação do trabalho separado: { $checked_at }. verificando o estado dele de novo.
 
 m6a6f75726e616c2e77696e646f772e6865616c74682e776f726b2e686f6c642e73756d6d6172792e616c6c = { $i18nCategory ->
     [one] { $total } item em espera em todo o seu diário.
@@ -12650,7 +12650,7 @@ m6a6f75726e616c2e77696e646f772e6865616c74682e776f726b2e686f6c642e7461736b732e6c6
    *[other] { $scope }: { $count } tarefas em espera na última verificação.
 }
 
-m6a6f75726e616c2e77696e646f772e6865616c74682e776f726b2e686f6c642e756e617661696c61626c65 = o estado do trabalho na fila está indisponível. último estado conhecido, verificado em { $checked_at }.
+m6a6f75726e616c2e77696e646f772e6865616c74682e776f726b2e686f6c642e756e617661696c61626c65 = o estado do trabalho na fila está indisponível. último estado conhecido (verificação: { $checked_at }).
 
 m6a6f75726e616c2e77696e646f772e6865616c74682e776f726b2e686f6c642e756e7265616461626c652e66696c6573 = { $i18nCategory ->
     [one] { $day }: não foi possível ler { $count } arquivo, e tentar novamente não vai adiantar.
@@ -12705,17 +12705,17 @@ m6a6f75726e616c2e77696e646f772e6865616c74682e776f726b2e696e7370656374696f6e2e737
         [one] { $checked }
         [many] { $checked }
        *[other] { $checked }
-    } de { $total } dia verificado ({ $range }). último progresso conhecido, verificado em { $checked_at }.
+    } de { $total } dia verificado ({ $range }). último progresso conhecido (verificação: { $checked_at }).
     [many] { $i18nCategory-checked_quantity ->
         [one] { $checked }
         [many] { $checked }
        *[other] { $checked }
-    } de { $total } de dias verificados ({ $range }). último progresso conhecido, verificado em { $checked_at }.
+    } de { $total } de dias verificados ({ $range }). último progresso conhecido (verificação: { $checked_at }).
    *[other] { $i18nCategory-checked_quantity ->
         [one] { $checked }
         [many] { $checked }
        *[other] { $checked }
-    } de { $total } dias verificados ({ $range }). último progresso conhecido, verificado em { $checked_at }.
+    } de { $total } dias verificados ({ $range }). último progresso conhecido (verificação: { $checked_at }).
 }
 
 m6a6f75726e616c2e77696e646f772e6865616c74682e776f726b2e696e7370656374696f6e2e756e7265616461626c65 = { $i18nCategory ->
@@ -17367,7 +17367,7 @@ m6a6f75726e616c2e77696e646f772e6974656d732e7265616465722e63686f6f7365 = escolha 
 
 m6a6f75726e616c2e77696e646f772e6974656d732e7265616465722e636c6f7365 = fechar
 
-m6a6f75726e616c2e77696e646f772e6974656d732e7265616465722e696d706f72746564 = importado em { $day }
+m6a6f75726e616c2e77696e646f772e6974656d732e7265616465722e696d706f72746564 = importado: { $day }
 
 m6a6f75726e616c2e77696e646f772e6974656d732e7265616465722e6a756d702e746f = ir para
 
@@ -36447,7 +36447,7 @@ m6a6f75726e616c2e77696e646f772e7472616e736372697074732e737472657463682e636f70792
 
 m6a6f75726e616c2e77696e646f772e7472616e736372697074732e737472657463682e636f70792e746f6f6c6f6e672e63686f6f73652e646179732e6f722e6c657373 = escolha 31 dias ou menos.
 
-m6a6f75726e616c2e77696e646f772e7472616e736372697074732e737472657463682e64656c6574652e73746172742e6c6162656c = excluir um período, começando em { $day }
+m6a6f75726e616c2e77696e646f772e7472616e736372697074732e737472657463682e64656c6574652e73746172742e6c6162656c = excluir um período (início: { $day })
 
 m6a6f75726e616c2e77696e646f772e7472616e736372697074732e737472657463682e726563656970742e65726173652e72616e6765 = apagado do seu diário: { $date_range }
 

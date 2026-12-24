@@ -4207,17 +4207,17 @@ journal.window.export.breakdown.always.excluded = sono esclusi i registri di ela
 
 journal.window.export.breakdown.external.note = le fonti per cui hai scelto di non conservare gli originali contengono ciò che il diario ha estratto, insieme ai riferimenti.
 
-journal.window.export.offload.healthy.title = { $days } di registrazioni meno recenti sono solo nel tuo backup
+journal.window.export.offload.healthy.title = il tuo backup tiene l'unica copia di { $days } di registrazioni meno recenti
 
 journal.window.export.offload.healthy.body = { $size } di registrazioni trasferite non sono in questo diario e non saranno nello ZIP. le impostazioni del backup e il registro dei trasferimenti sono inclusi, quindi un diario ripristinato può ancora recuperare quei giorni se hai il backup e la chiave di ripristino.
 
 journal.window.export.offload.healthy.link = ripristina prima i giorni dal backup
 
-journal.window.export.offload.paused.title = { $days } di registrazioni meno recenti sono solo nel tuo backup in pausa
+journal.window.export.offload.paused.title = il tuo backup in pausa tiene l'unica copia di { $days } di registrazioni meno recenti
 
 journal.window.export.offload.paused.body = { $size } di registrazioni trasferite non sono in questo diario e non saranno nello ZIP. il backup è in pausa. riprendilo o controllalo prima di ritirare questo diario.
 
-journal.window.export.offload.unreachable.title = { $days } di registrazioni meno recenti sono solo nel tuo backup non raggiungibile
+journal.window.export.offload.unreachable.title = il tuo backup non raggiungibile tiene l'unica copia di { $days } di registrazioni meno recenti
 
 journal.window.export.offload.unreachable.body = { $size } di registrazioni trasferite non sono in questo diario e non saranno nello ZIP. al momento non è possibile connettersi al backup. controllalo prima di ritirare questo diario.
 

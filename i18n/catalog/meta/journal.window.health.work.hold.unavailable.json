@@ -1,6 +1,6 @@
 {
   "description": "Queued work was unreadable. checked_at is the formatted time of the last successful check.",
-  "context": "Journal window. Queued work was unreadable. checked_at is the formatted time of the last successful check.",
+  "context": "Journal window. Queued work was unreadable. checked_at is the formatted time of the last successful check. It can be \"today\", \"yesterday\", a weekday or a date, with a time.",
   "bundles": [
     "journal-window"
   ],

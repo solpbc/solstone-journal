@@ -1,6 +1,6 @@
 {
   "description": "Settings window. trash row cleared day.",
-  "context": "Journal window. Settings window. trash row cleared day.",
+  "context": "Journal window. Settings window. trash row cleared day. The day can be \"today\", \"yesterday\", a weekday or a date.",
   "bundles": [
     "journal-window"
   ],

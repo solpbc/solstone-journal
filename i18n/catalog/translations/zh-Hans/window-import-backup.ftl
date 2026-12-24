@@ -1309,15 +1309,15 @@ journal.window.export.offload.healthy.body = 已移出本机的录制文件（{ 
 
 journal.window.export.offload.healthy.link = 先从备份恢复这些天
 
-journal.window.export.offload.healthy.title = { $days } 的较早录制文件只在你的备份里
+journal.window.export.offload.healthy.title = { $days }的较早录制文件只在你的备份里
 
 journal.window.export.offload.paused.body = 已移出本机的录制文件（{ $size }）不在这个 journal 里，也不会在这个 ZIP 里。你的备份目前已暂停，所以在退役这个 journal 之前，先继续或检查备份。
 
-journal.window.export.offload.paused.title = { $days } 的较早录制文件只在你已暂停的备份里
+journal.window.export.offload.paused.title = { $days }的较早录制文件只在你已暂停的备份里
 
 journal.window.export.offload.unreachable.body = 已移出本机的录制文件（{ $size }）不在这个 journal 里，也不会在这个 ZIP 里。因为现在连不上你的备份，在退役这个 journal 之前先检查备份。
 
-journal.window.export.offload.unreachable.title = { $days } 的较早录制文件只在你连不上的备份里
+journal.window.export.offload.unreachable.title = { $days }的较早录制文件只在你连不上的备份里
 
 journal.window.export.open.backup = 打开备份
 

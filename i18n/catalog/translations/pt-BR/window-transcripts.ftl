@@ -3431,7 +3431,7 @@ journal.window.transcripts.stretch.copy.to.to = até
 
 journal.window.transcripts.stretch.copy.toolong.choose.days.or.less = escolha 31 dias ou menos.
 
-journal.window.transcripts.stretch.delete.start.label = excluir um período, começando em { $day }
+journal.window.transcripts.stretch.delete.start.label = excluir um período (início: { $day })
 
 journal.window.transcripts.stretch.receipt.erase.range = apagado do seu diário: { $date_range }
 

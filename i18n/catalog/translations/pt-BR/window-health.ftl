@@ -2504,7 +2504,7 @@ journal.window.health.work.hold.silent.files =
        *[other] { $day }: { $count } arquivos não têm faixa de áudio, então tentar novamente não vai adiantar.
     }
 
-journal.window.health.work.hold.stale = o trabalho separado foi verificado pela última vez em { $checked_at }. verificando o estado dele de novo.
+journal.window.health.work.hold.stale = última verificação do trabalho separado: { $checked_at }. verificando o estado dele de novo.
 
 journal.window.health.work.hold.summary.all =
     { $quantity ->
@@ -2527,7 +2527,7 @@ journal.window.health.work.hold.tasks.last.check =
        *[other] { $scope }: { $count } tarefas em espera na última verificação.
     }
 
-journal.window.health.work.hold.unavailable = o estado do trabalho na fila está indisponível. último estado conhecido, verificado em { $checked_at }.
+journal.window.health.work.hold.unavailable = o estado do trabalho na fila está indisponível. último estado conhecido (verificação: { $checked_at }).
 
 journal.window.health.work.hold.unreadable.files =
     { $quantity ->
@@ -2587,17 +2587,17 @@ journal.window.health.work.inspection.stale =
             [one] { $checked }
             [many] { $checked }
            *[other] { $checked }
-        } de { $total } dia verificado ({ $range }). último progresso conhecido, verificado em { $checked_at }.
+        } de { $total } dia verificado ({ $range }). último progresso conhecido (verificação: { $checked_at }).
         [many] { $checked_quantity ->
             [one] { $checked }
             [many] { $checked }
            *[other] { $checked }
-        } de { $total } de dias verificados ({ $range }). último progresso conhecido, verificado em { $checked_at }.
+        } de { $total } de dias verificados ({ $range }). último progresso conhecido (verificação: { $checked_at }).
        *[other] { $checked_quantity ->
             [one] { $checked }
             [many] { $checked }
            *[other] { $checked }
-        } de { $total } dias verificados ({ $range }). último progresso conhecido, verificado em { $checked_at }.
+        } de { $total } dias verificados ({ $range }). último progresso conhecido (verificação: { $checked_at }).
     }
 
 journal.window.health.work.inspection.unreadable =

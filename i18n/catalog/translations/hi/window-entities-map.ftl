@@ -1162,7 +1162,7 @@ journal.window.entities.link.label.in.all.facets = सभी पहलुओं 
 
 journal.window.entities.list.heading.facet = { $facet_name } में पहचानी गई इकाइयाँ
 
-journal.window.entities.list.last.mentioned.short.day = आखिरी बार { $day } को ज़िक्र हुआ
+journal.window.entities.list.last.mentioned.short.day = आखिरी ज़िक्र: { $day }
 
 journal.window.entities.list.page.range = { $total } में से { $first }–{ $last }
 

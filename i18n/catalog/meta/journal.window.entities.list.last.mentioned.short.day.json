@@ -1,6 +1,6 @@
 {
   "description": "Entities view. list last mentioned short day.",
-  "context": "Journal window. Entities view. list last mentioned short day.",
+  "context": "Journal window. Entities view. list last mentioned short day. The day can be \"today\", \"yesterday\", a weekday or a date.",
   "bundles": [
     "journal-window"
   ],

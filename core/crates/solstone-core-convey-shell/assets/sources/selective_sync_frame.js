@@ -863,7 +863,9 @@
     };
   }
 
-  function formatDayKey(raw, timeZone) {
+  // With `dated`, always a date, for a sentence that expects one: "expires on
+  // tomorrow" doesn't read.
+  function formatDayKey(raw, timeZone, { dated = false } = {}) {
     if (typeof raw !== 'string' || !raw.trim()) return '';
     const trimmed = raw.trim();
     let key = null;
@@ -874,9 +876,10 @@
       if (dashed) key = dashed[1] + dashed[2] + dashed[3];
     }
     if (!key) return '';
-    if (global.JournalFormat && typeof global.JournalFormat.day === 'function') {
+    const dayText = dated ? global.JournalFormat?.dayFull : global.JournalFormat?.day;
+    if (typeof dayText === 'function') {
       try {
-        return global.JournalI18n.dateInSentence(global.JournalFormat.day(key));
+        return global.JournalI18n.dateInSentence(dayText(key));
       } catch (_) {}
     }
     const y = Number(key.slice(0, 4));

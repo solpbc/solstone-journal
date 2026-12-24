@@ -1,6 +1,6 @@
 {
   "description": "Heading when offloaded media exists and backup is paused.",
-  "context": "journal-window. Heading when offloaded media exists and backup is paused.",
+  "context": "journal-window. Heading when offloaded media exists and backup is paused. The count of days arrives as a phrase, such as \"1 day\" or \"3 days\", so no verb can agree with it.",
   "bundles": [
     "journal-window"
   ],
@@ -11,7 +11,7 @@
     }
   ],
   "format_intent": "text",
-  "source_revision": "03f9cb626fc63c940f2f44eeb7df08dcb2fccda131362f77a5b784e801edfa8d",
+  "source_revision": "9a22663cc6f0cfb174fbd7c69801422c3cdb317ca719ad7b7303525c9cd3603c",
   "max_length": 160,
   "risk": "routine",
   "auto_merge": true,

@@ -1297,7 +1297,7 @@ journal.window.settings.garmin.runs.summary =
    *[other] सिंक रन ({ $count })
     }
 
-journal.window.settings.garmin.runs.synced.on = { $day } को सिंक हुआ
+journal.window.settings.garmin.runs.synced.on = सिंक हुआ: { $day }
 
 journal.window.settings.granola.attention.meeting.count =
     { $quantity ->
