@@ -217,9 +217,9 @@
       result.discard();
       const { status } = response;
       throw partError(status === 404 ? 'stale'
-        : window.isLoopbackRefusal?.(response) ? 'refused'
-          : status === 401 || status === 403 ? 'denied'
-            : [502, 503, 504].includes(status) ? 'unreachable' : 'failed', address, { status });
+        : window.isGatewayFailure(response) ? 'unreachable'
+          : window.isLoopbackRefusal(response) ? 'refused'
+            : status === 401 || status === 403 ? 'denied' : 'failed', address, { status });
     }
     try {
       bundle.add(JSON.parse(text));
