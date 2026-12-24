@@ -888,6 +888,8 @@ async function runAddZipWithoutAnAnswer() {
   });
   vm.runInContext('ctx.onReturn = fn => { returnTold = fn; return () => { returnTold = null; }; }; var returnTold = null;', out.context);
   const adding = out.add().then(next => { open = next; });
+  // Reading the file takes as many turns as the computer needs.
+  for (let turn = 0; turn < 20000 && !out.of('commit').length; turn += 1) await new Promise(setImmediate);
   for (let turn = 0; turn < 50; turn += 1) await new Promise(setImmediate);
   assert.deepStrictEqual([out.of('commit').length, out.of('look').length, open], [1, 0, null], 'behind the PIN');
   out.context.window.solDashboardLock.pinNeeded = false;
