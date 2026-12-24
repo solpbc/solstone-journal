@@ -5155,6 +5155,7 @@ function disposeSettings() {
   if (settingsDisposed) return;
   settingsDisposed = true;
   openShares.forEach(again => again());
+  openShares.clear();
   if (settingsListHooks && settingsListHooks.mount === ctx) settingsListHooks = null;
   returned = null;
   // A mount that threw can come here before the state below was declared.
