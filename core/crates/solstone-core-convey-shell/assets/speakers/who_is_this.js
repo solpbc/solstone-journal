@@ -263,7 +263,6 @@
       this.requestSignature = '';
       this.requestId = '';
       this.mainState = this.emptyMainState();
-      this.ended = false;
       this.end = new Promise((resolve) => { this.ending = resolve; });
       this.buildShell();
     }
@@ -295,7 +294,6 @@
     }
 
     destroy() {
-      this.ended = true;
       this.ending();
       this.close({ restoreFocus: false });
       this.backdrop.remove();
@@ -944,13 +942,10 @@
       };
       const draw = async (result) => {
         // Opened again and still loading, the sheet shows the change as out once
-        // it has loaded, and is then told how it ended.
-        const waiting = openSheet || this;
-        const before = waiting.ended;
-        if (out && openSheet && !openSheet.presence) await Promise.race([waiting.loading, waiting.end]);
+        // it has loaded, and is then told how it ended. What it reads has no end
+        // once its page has gone.
+        if (out && openSheet && !openSheet.presence) await Promise.race([openSheet.loading, openSheet.end]);
         const found = result.state === 'saved' ? result.value || record?.(read) || {} : await other?.();
-        // What a sheet reads has no end once its page has gone.
-        const left = waiting.ended && !before;
         free();
         const sheet = at() || this;
         if (here() && this.doc.activeElement === sheet.dialog) buttons()[0]?.focus();
@@ -959,8 +954,7 @@
         if (here() && declined?.(result, sheet)) return undefined;
         sheet.onDoubt();
         this.logError(result.error, { context: 'speakers-who-is-this:change' });
-        // Nobody else tells it once the owner has left meanwhile.
-        if (!here() && !left && !result.error?.voiceChanged) return false;
+        if (!here() && !result.error?.voiceChanged) return false;
         return failed(result);
       };
       this.renderStatus('');
