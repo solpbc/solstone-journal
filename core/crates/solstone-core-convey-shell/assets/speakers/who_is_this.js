@@ -263,6 +263,8 @@
       this.requestSignature = '';
       this.requestId = '';
       this.mainState = this.emptyMainState();
+      this.ended = false;
+      this.end = new Promise((resolve) => { this.ending = resolve; });
       this.buildShell();
     }
 
@@ -293,6 +295,8 @@
     }
 
     destroy() {
+      this.ended = true;
+      this.ending();
       this.close({ restoreFocus: false });
       this.backdrop.remove();
       // The lists it told have gone with it.
@@ -941,8 +945,12 @@
       const draw = async (result) => {
         // Opened again and still loading, the sheet shows the change as out once
         // it has loaded, and is then told how it ended.
-        if (out && openSheet && !openSheet.presence) await openSheet.loading;
+        const waiting = openSheet || this;
+        const before = waiting.ended;
+        if (out && openSheet && !openSheet.presence) await Promise.race([waiting.loading, waiting.end]);
         const found = result.state === 'saved' ? result.value || record?.(read) || {} : await other?.();
+        // What a sheet reads has no end once its page has gone.
+        const left = waiting.ended && !before;
         free();
         const sheet = at() || this;
         if (here() && this.doc.activeElement === sheet.dialog) buttons()[0]?.focus();
@@ -951,7 +959,8 @@
         if (here() && declined?.(result, sheet)) return undefined;
         sheet.onDoubt();
         this.logError(result.error, { context: 'speakers-who-is-this:change' });
-        if (!here() && !result.error?.voiceChanged) return false;
+        // Nobody else tells it once the owner has left meanwhile.
+        if (!here() && !left && !result.error?.voiceChanged) return false;
         return failed(result);
       };
       this.renderStatus('');
@@ -1038,7 +1047,9 @@
         // The voice can be another person's by a name sent before this one.
         other: async () => {
           const before = Array.from(names).filter(([id]) => id !== requestId);
-          const saved = before.length ? await check().catch(() => null) : null;
+          // Read also when speakers has gone meanwhile, so the voice is let go.
+          const saved = before.length
+            ? await window.SolWrites.page().read(OPERATIONS_URL, { fresh: true, scope: 'shell' }).catch(() => null) : null;
           return before.map(([id, name]) => {
             const result = made(saved, id);
             return result && { ...result, entity_name: result.entity_name || result.target_entity_name || name };

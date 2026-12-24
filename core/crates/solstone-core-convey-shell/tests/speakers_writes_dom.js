@@ -2138,6 +2138,53 @@ module.exports = async function speakersWritesCases(manifestDir) {
     });
   }
 
+  for (const reading of ['the sheet, opened again, is still loading', 'an earlier name is looked up']) {
+    await test(`a name refused, and speakers left while ${reading}: told, and on the return the voice can be named`, async () => {
+      const p = await open('/app/speakers/');
+      const refused = () => { p.j.next = { commit: false, reply: refusal(400, 'invalid_request_value') }; };
+      await openVoice(p, 'c1');
+      await pickPerson(p);
+      let read = /\/presence$/;
+      if (reading === 'an earlier name is looked up') {
+        read = /\/identify\/operations$/;
+        refused();
+        p.q('.spk-who-confirm').click();
+        await settle();
+        p.q('.spk-who-preview-return').click();
+        await pickFound(p);
+        p.holds.push((call) => read.test(call.url));
+        refused();
+        p.q('.spk-who-confirm').click();
+      } else {
+        p.holds.push((call) => call.method === 'POST' || read.test(call.url));
+        p.q('.spk-who-confirm').click();
+        await settle();
+        await closeSheet(p);
+        await openVoice(p, 'c1');
+        p.writes()[0].answer({ error: 'no: conflict', reason_code: 'invalid_request_value' }, 400);
+      }
+      await settle();
+      assert.ok(p.calls.some((call) => read.test(call.url) && !call.settled), 'the read is out');
+      const told = p.notices.length;
+      p.leave();
+      await settle();
+      p.holds.length = 0;
+      p.j.next = null;
+      p.calls.filter((call) => !call.settled).forEach((call) => call.answer(p.j.answers(call.url)));
+      await settle();
+      assert.strictEqual(p.notices.length, told + 1, JSON.stringify(p.notices));
+      p.window.history.pushState({ solRoute: { id: 'again', owner: 'router' } }, '', '/app/speakers/');
+      p.place();
+      await p.mount();
+      await openVoice(p, 'c1');
+      await pickPerson(p);
+      assert.deepStrictEqual([p.q('.spk-who-confirm').disabled, p.q('.spk-who-preview-return').disabled], [false, false]);
+      p.q('.spk-who-confirm').click();
+      await settle();
+      assert.deepStrictEqual(named(p), ['c1 is near-c1']);
+    });
+  }
+
   await test('a name that fails with the sheet opened again: said there, and another can be picked', async () => {
     const p = await open('/app/speakers/');
     await openVoice(p, 'c1');
