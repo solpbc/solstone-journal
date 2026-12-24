@@ -1187,9 +1187,7 @@ tr:hover .entity-delete-btn {
   display: inline-flex;
   align-items: center;
   color: var(--ink-soft);
-  /* it sits on the sun arc, so it carries its own container (spec § 8): ink-soft on the
-     bare ground over the sun measures 3.70:1 light and 3.05:1 dark; on --panel it clears AA */
-  background: var(--panel);
+  background: transparent;
   font: inherit;
   font-weight: 600;
   cursor: pointer;
@@ -2143,7 +2141,7 @@ body.presentation-mode .entity-desc { color: var(--ink-soft); }
 .journal-entity-filter{display:flex;gap:10px;align-items:center;margin:12px 0}.journal-entity-filter select,.journal-entity-pages button{font:inherit;min-height:46px;padding:10px 14px;border:1px solid var(--hairline-2);background:var(--paper);border-radius:8px;color:inherit}.journal-entity-pages{display:flex;gap:16px;margin:24px 0}.journal-entity-pages button{cursor:pointer}.journal-entity-pages button:disabled{opacity:.5}.journal-entity-filter{min-width:0}.journal-entity-filter select{flex:1;min-width:0;max-width:100%}.journal-entity-filter select:focus-visible,.journal-entity-pages button:focus-visible{outline:2px solid var(--focus);outline-offset:3px}
 
 /* Journal-wide browse: folders, dense rows, tidy-up groups */
-.journal-browse { display: grid; grid-template-columns: 13rem minmax(0, 1fr); gap: 1.25em; align-items: start; background: var(--panel); border-radius: 14px; padding: 1em; }
+.journal-browse { display: grid; grid-template-columns: 13rem minmax(0, 1fr); gap: 1.25em; align-items: start; }
 .journal-folders { display: flex; flex-direction: column; gap: 2px; position: sticky; top: 0.5em; }
 .journal-folder { display: flex; justify-content: space-between; gap: 0.5em; align-items: baseline; width: 100%; padding: 0.4em 0.6em; border: 0; border-radius: var(--radius-sm, 6px); background: transparent; color: var(--ink); font: inherit; text-align: left; cursor: pointer; }
 .journal-folder:hover { background: var(--cream); }
@@ -2198,9 +2196,9 @@ body.presentation-mode .entity-desc { color: var(--ink-soft); }
 .journal-tidy-link { display: inline-flex; align-items: center; min-height: 44px; padding: 0; border: 0; background: none; color: var(--orange-text-aa); font: inherit; font-size: 0.9em; cursor: pointer; }
 .journal-tidy-pager { display: inline-flex; gap: 0.25em; margin-left: auto; align-items: center; }
 .journal-tidy-actions { display: flex; flex-wrap: wrap; gap: 0.5em; align-items: center; margin-top: 0.5em; }
-.workspace-content .btn,
-.workspace-content .journal-tidy-actions button,
-.workspace-content .journal-folder {
+.entities-page .btn,
+.entities-page .journal-tidy-actions button,
+.entities-page .journal-folder {
   min-height: 44px;
   display: inline-flex;
   align-items: center;
@@ -2259,35 +2257,35 @@ body.presentation-mode .entity-desc { color: var(--ink-soft); }
   .journal-list-pager { margin-left: 0; }
 }
 @media (max-width: 900px), (pointer: coarse) {
-  .workspace-content .btn,
-  .workspace-content .journal-tidy-link,
-  .workspace-content .journal-tidy-actions button,
-  .workspace-content .notes-filter-pill,
-  .workspace-content .entity-hero-facet-chip,
-  .workspace-content .entity-hero-banner-actions button,
-  .workspace-content .entity-obs-menu-btn,
-  .workspace-content .obs-action-btn,
-  .workspace-content .observation-menu-btn,
-  .workspace-content .note-menu-btn,
-  .workspace-content .journal-row-tick,
-  .workspace-content .journal-folder,
-  .workspace-content .journal-tidy-back {
+  .entities-page .btn,
+  .entities-page .journal-tidy-link,
+  .entities-page .journal-tidy-actions button,
+  .entities-page .notes-filter-pill,
+  .entities-page .entity-hero-facet-chip,
+  .entities-page .entity-hero-banner-actions button,
+  .entities-page .entity-obs-menu-btn,
+  .entities-page .obs-action-btn,
+  .entities-page .observation-menu-btn,
+  .entities-page .note-menu-btn,
+  .entities-page .journal-row-tick,
+  .entities-page .journal-folder,
+  .entities-page .journal-tidy-back {
     min-height: 44px;
     display: inline-flex;
     align-items: center;
   }
-  .workspace-content .entity-obs-menu-btn,
-  .workspace-content .obs-action-btn,
-  .workspace-content .observation-menu-btn,
-  .workspace-content .note-menu-btn {
+  .entities-page .entity-obs-menu-btn,
+  .entities-page .obs-action-btn,
+  .entities-page .observation-menu-btn,
+  .entities-page .note-menu-btn {
     min-width: 44px;
     justify-content: center;
   }
-  .workspace-content .journal-row {
+  .entities-page .journal-row {
     min-height: 44px;
     box-sizing: border-box;
   }
-  .workspace-content .journal-row-tick input[type="checkbox"] {
+  .entities-page .journal-row-tick input[type="checkbox"] {
     width: 20px;
     height: 20px;
   }
@@ -2785,11 +2783,7 @@ body.presentation-mode .entity-desc { color: var(--ink-soft); }
 .voice-owner-link { display: inline-flex; align-items: center; min-height: 44px; text-decoration: none; }
 
 /* ── Entity Page OX Redesign (Concept A: Dossier + Tabs) ── */
-.workspace-content.is-journal-detail {
-  max-width: 960px;
-  margin: 0 auto;
-}
-.workspace-content.is-journal-detail > .entities-scope-anchor {
+.entities-page.is-journal-detail > .entities-scope-anchor {
   display: flex;
   justify-content: flex-end;
   margin-bottom: -44px;
@@ -2797,22 +2791,22 @@ body.presentation-mode .entity-desc { color: var(--ink-soft); }
   z-index: 2;
   pointer-events: none;
 }
-.workspace-content.is-journal-detail > .entities-scope-anchor > * {
+.entities-page.is-journal-detail > .entities-scope-anchor > * {
   pointer-events: auto;
 }
-.workspace-content.is-journal-detail .entities-scope-control {
+.entities-page.is-journal-detail .entities-scope-control {
   margin: 0;
 }
-.workspace-content.is-journal-detail .entities-scope-menu {
+.entities-page.is-journal-detail .entities-scope-menu {
   left: auto;
   right: 0;
 }
 @media (max-width: 640px) {
-  .workspace-content.is-journal-detail > .entities-scope-anchor {
+  .entities-page.is-journal-detail > .entities-scope-anchor {
     justify-content: flex-start;
     margin-bottom: 4px;
   }
-  .workspace-content.is-journal-detail .entities-scope-menu {
+  .entities-page.is-journal-detail .entities-scope-menu {
     left: 0;
     right: auto;
   }
@@ -3407,7 +3401,7 @@ body.presentation-mode .entity-desc { color: var(--ink-soft); }
 }
 </style>
 
-<div class="workspace-content">
+<div class="page-frame entities-page">
   <div id="entities-scope-anchor" class="entities-scope-anchor"></div>
   <div id="entities-loading" class="entities-loading">
     <div class="surface-state surface-state--loading" role="status" aria-busy="true">
@@ -7822,7 +7816,7 @@ function hideAllViews() {
   document.getElementById('entities-list-view').style.display = 'none';
   document.getElementById('entity-detail-view').style.display = 'none';
   document.getElementById('facet-entities-empty-view').style.display = 'none';
-  document.querySelector('.workspace-content')?.classList.remove('is-journal-detail');
+  document.querySelector('.entities-page')?.classList.remove('is-journal-detail');
   if (typeof stopVoiceSamplePlayback === 'function') stopVoiceSamplePlayback();
 }
 
@@ -7856,7 +7850,7 @@ function showDetailView(entityId) {
     return showFacetDetailView(entityId);
   } else {
     // Journal-wide detail view
-    document.querySelector('.workspace-content')?.classList.add('is-journal-detail');
+    document.querySelector('.entities-page')?.classList.add('is-journal-detail');
     document.getElementById('journal-entity-detail-view').style.display = 'block';
     return showJournalDetailView(entityId);
   }

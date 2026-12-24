@@ -175,18 +175,6 @@ body.has-managed-dialog .workspace {
 }
 
 /* Standard workspace containers */
-.workspace-content {
-  max-width: 1200px;
-  margin: 0 auto;
-  padding: 1.5rem 2rem 2rem;
-}
-
-.workspace-content-wide {
-  max-width: 1440px;
-  margin: 0 auto;
-  padding: 1.5rem 2rem 2rem;
-}
-
 .workspace-prose {
   max-width: 72ch;
   margin-inline: auto;
@@ -224,14 +212,6 @@ body.has-managed-dialog .workspace {
     width: auto;
     margin: 8px;
     padding: 20px 16px 32px;
-  }
-}
-
-/* Responsive */
-@media (max-width: 768px) {
-  .workspace-content,
-  .workspace-content-wide {
-    padding: 1rem;
   }
 }
 

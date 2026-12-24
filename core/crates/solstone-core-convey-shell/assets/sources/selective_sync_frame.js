@@ -385,7 +385,7 @@
 
     const head = el(doc, 'div', 'ss-detail-head');
     const left = el(doc, 'div', 'ss-detail-head-l');
-    left.appendChild(text(doc, 'h1', null, opts.title));
+    left.appendChild(text(doc, 'h1', 'page-title', opts.title));
     if (opts.subtitle) {
       left.appendChild(text(doc, 'span', 'ss-detail-sub', opts.subtitle));
     }
