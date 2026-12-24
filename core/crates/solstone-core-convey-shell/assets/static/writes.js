@@ -708,7 +708,7 @@
       pages.forEach(close);
       unsettled.forEach((sent, key) => {
         sealed.add(sent);
-        sent.about = aboutOf(key);
+        if (!sent.answered) sent.about = aboutOf(key);
         sent.intent = sent.shown = sent.page = sent.late = sent.answer = sent.done = null;
       });
       unsettled.clear();
