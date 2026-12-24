@@ -12623,19 +12623,11 @@ const tidyState = {
   running: false,
 };
 
-function tidyPostJson(path, payload) {
-  return apiJson(path, {
-    method: 'POST',
-    headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify(payload),
-  });
-}
-
-/// A thrown error with a 4xx status is the server answering "no"; anything
-/// else (a network error, a timeout, a 5xx, an unreadable body) leaves the
-/// outcome unknown.
-function tidyIsRefusal(err) {
-  return Boolean(err && err.status >= 400 && err.status < 500 && err.cause !== 'parse');
+// One batch of a change to many. It goes once, and the next only when it is
+// saved. Pressed again it carries the same operation, or the same pairs, so what
+// it did already isn't done twice.
+function settleTidyBatch(change) {
+  return settleChange({ repeatable: true, limitMs: 300000, ...change });
 }
 
 async function fetchTidyPage(offset) {
@@ -12986,7 +12978,7 @@ function newTidyOperationId() {
 
 function saveTidyOp() {
   const op = tidyState.op;
-  if (!op) {
+  if (!op || op.phase === 'finished') {
     try { window.sessionStorage.removeItem(TIDY_OP_KEY); } catch (_) { /* storage unavailable */ }
     return;
   }
@@ -13024,6 +13016,7 @@ function restoreTidyOp() {
       restored: new Set(stored.undo.restored || []),
       failed: new Set(stored.undo.failed || []),
       skipped: new Set(stored.undo.skipped || []),
+      unsure: true,
     } : null,
     view: null,
   };
@@ -13068,43 +13061,47 @@ async function runBulkHide(fromBatch) {
   renderTidyToast();
   renderJournalEntities();
   const batches = Math.ceil(op.selection.length / TIDY_HIDE_BATCH);
+  const count = (response, b) => {
+    (response.hidden || []).forEach(id => op.hidden.add(id));
+    (response.already_hidden || []).forEach(id => op.other.add(id));
+    (response.missing || []).forEach(id => op.other.add(id));
+    (response.unreadable || []).forEach(entry => op.other.add(entry.id));
+    op.done = Math.min(op.selection.length, (b + 1) * TIDY_HIDE_BATCH);
+  };
   let outcome = 'done';
   for (let b = fromBatch; b < batches; b += 1) {
     if (b > fromBatch) await tidyClock.sleep(TIDY_GAP_MS);
     const ids = op.selection.slice(b * TIDY_HIDE_BATCH, (b + 1) * TIDY_HIDE_BATCH);
-    let response = null;
-    let refusal = null;
-    for (let attempt = 0; attempt < 3; attempt += 1) {
-      if (attempt > 0) await tidyClock.sleep(TIDY_RETRY_MS);
-      try {
-        response = await tidyPostJson('/app/entities/api/journal/block', {operation: op.id, ids});
-        break;
-      } catch (err) {
-        if (tidyIsRefusal(err)) { refusal = err; break; }
-        op.unanswered = true;
-      }
-    }
     op.nextBatch = b;
-    if (response) {
-      (response.hidden || []).forEach(id => op.hidden.add(id));
-      (response.already_hidden || []).forEach(id => op.other.add(id));
-      (response.missing || []).forEach(id => op.other.add(id));
-      (response.unreadable || []).forEach(entry => op.other.add(entry.id));
-      op.done = Math.min(op.selection.length, (b + 1) * TIDY_HIDE_BATCH);
+    const { state, value: response, error } = await settleTidyBatch({
+      url: '/app/entities/api/journal/block',
+      payload: {operation: op.id, ids},
+      subject: `tidy-hide:${op.id}:${b}`,
+      kind: 'tidy-hide',
+      refused: ['missing_required_field', 'invalid_request_value', 'operation_undone', 'principal_entity_protected', 'entity_record_damaged'],
+      late: (ending) => lateTidyAnswer(op, ending, (answer) => {
+        count(answer, b);
+        if (answer.stopped) return;
+        op.nextBatch = b + 1;
+        if (op.nextBatch < batches) return;
+        op.phase = 'done';
+        op.view = 'hide-done';
+      }),
+    });
+    if (state === 'dropped') return;
+    if (state === 'saved') {
+      count(response, b);
       saveTidyOp();
       if (response.stopped) { outcome = 'hide-stopped'; break; }
       renderTidyToast();
       renderJournalEntities();
       continue;
     }
-    if (!refusal) { outcome = 'hide-stopped'; break; }
-    if (op.unanswered) { outcome = 'hide-stopped'; break; }
-    if (b === 0) {
-      op.refusal = refusal;
+    if (state === 'unconfirmed') op.unanswered = true;
+    if (!op.unanswered && b === 0) {
+      op.refusal = error;
       outcome = 'hide-failed';
-      break;
-    }
-    outcome = 'hide-partial';
+    } else outcome = !op.unanswered && state === 'refused' ? 'hide-partial' : 'hide-stopped';
     break;
   }
   tidyState.running = false;
@@ -13121,9 +13118,20 @@ async function runBulkHide(fromBatch) {
     op.view = 'hide-stopped';
   }
   saveTidyOp();
-  if (op.phase === 'finished') { tidyState.op = op; try { window.sessionStorage.removeItem(TIDY_OP_KEY); } catch (_) { /* storage unavailable */ } }
   renderTidyToast();
   await refreshAfterTidyAction();
+}
+
+// The answer to a batch nobody could speak for. It counts, and nothing more is
+// sent: going on with the rest is the owner's press.
+async function lateTidyAnswer(op, ending, count) {
+  if (ctx.disposed || ending.state !== 'saved') return;
+  if (tidyState.op === op && !tidyState.running) {
+    count(ending.value);
+    saveTidyOp();
+    renderTidyToast();
+  }
+  await Promise.allSettled([loadJournalEntities({refresh: true, silent: true}), loadTidyGroups({force: true})]);
 }
 
 async function runTidyUndo() {
@@ -13131,27 +13139,12 @@ async function runTidyUndo() {
   if (!op || tidyState.running) return;
   tidyState.running = true;
   op.phase = 'undoing';
-  if (!op.undo) op.undo = {total: null, restored: new Set(), failed: new Set(), skipped: new Set()};
+  if (!op.undo) op.undo = {total: null, restored: new Set(), failed: new Set(), skipped: new Set(), unsure: false};
   op.view = 'undoing';
   saveTidyOp();
   renderTidyToast();
-  let outcome = 'undo-done';
-  let previousRemaining = null;
-  let first = true;
-  for (;;) {
-    if (!first) await tidyClock.sleep(TIDY_GAP_MS);
-    first = false;
-    let response = null;
-    for (let attempt = 0; attempt < 3; attempt += 1) {
-      if (attempt > 0) await tidyClock.sleep(TIDY_RETRY_MS);
-      try {
-        response = await tidyPostJson('/app/entities/api/journal/unblock', {operation: op.id, limit: TIDY_HIDE_BATCH});
-        break;
-      } catch (err) {
-        if (tidyIsRefusal(err)) break;
-      }
-    }
-    if (!response) { outcome = 'undo-stopped'; break; }
+  // Answers whether it put any back.
+  const count = (response) => {
     const restored = response.restored || [];
     const failed = response.failed || [];
     if (op.undo.total === null) op.undo.total = restored.length + failed.length + (response.remaining || 0);
@@ -13162,6 +13155,42 @@ async function runTidyUndo() {
     });
     failed.forEach(entry => op.undo.failed.add(entry.id));
     (response.skipped || []).forEach(path => op.undo.skipped.add(path));
+    if (op.undo.unsure && !response.remaining && !response.stopped) {
+      // None is left hidden, so the batch without an answer put its own back.
+      op.hidden.forEach(id => { if (!op.undo.failed.has(id)) op.undo.restored.add(id); });
+      op.undo.total = Math.max(op.undo.total, op.undo.restored.size + op.undo.failed.size);
+    }
+    op.undo.unsure = false;
+    return progressed;
+  };
+  const finish = () => {
+    op.view = 'undo-done';
+    op.phase = 'finished';
+  };
+  let outcome = 'undo-done';
+  let previousRemaining = null;
+  let first = true;
+  for (;;) {
+    if (!first) await tidyClock.sleep(TIDY_GAP_MS);
+    first = false;
+    const { state, value: response } = await settleTidyBatch({
+      url: '/app/entities/api/journal/unblock',
+      payload: {operation: op.id, limit: TIDY_HIDE_BATCH},
+      subject: `tidy-undo:${op.id}`,
+      kind: 'tidy-undo',
+      refused: ['missing_required_field', 'invalid_request_value'],
+      late: (ending) => lateTidyAnswer(op, ending, (answer) => {
+        count(answer);
+        if (!answer.stopped && !answer.remaining) finish();
+      }),
+    });
+    if (state === 'dropped') return;
+    if (state !== 'saved') {
+      if (state === 'unconfirmed') op.undo.unsure = true;
+      outcome = 'undo-stopped';
+      break;
+    }
+    const progressed = count(response);
     saveTidyOp();
     renderTidyToast();
     if (response.stopped) { outcome = 'undo-stopped'; break; }
@@ -13170,13 +13199,9 @@ async function runTidyUndo() {
     previousRemaining = response.remaining;
   }
   tidyState.running = false;
-  op.view = outcome;
-  if (outcome === 'undo-done') {
-    op.phase = 'finished';
-    try { window.sessionStorage.removeItem(TIDY_OP_KEY); } catch (_) { /* storage unavailable */ }
-  } else {
-    saveTidyOp();
-  }
+  if (outcome === 'undo-done') finish();
+  else op.view = outcome;
+  saveTidyOp();
   renderTidyToast();
   await refreshAfterTidyAction();
 }
@@ -13246,6 +13271,7 @@ function tidyToastContent(op) {
       return {text, small};
     }
     case 'undo-stopped': {
+      if (op.undo?.unsure) return {text: window.SolWrites.unsettledText('unconfirmed'), actions: ['retry-undo']};
       const restored = op.undo?.restored.size || 0;
       return {
         text: restored > 0
@@ -13694,32 +13720,47 @@ async function keepDuplicatesSeparate() {
   renderDupsPanel();
   const rows = members.flatMap(member => member.rows);
   const kept = new Set();
+  let unsettled = '';
+  let told = false;
+  const count = (data, items) => (data?.results || []).forEach((result, index) => {
+    if (['dismissed', 'already_dismissed'].includes(result.status)) kept.add(items[index]);
+  });
   for (let start = 0; start < rows.length; start += TIDY_HIDE_BATCH) {
     if (start > 0) await tidyClock.sleep(TIDY_GAP_MS);
     const items = rows.slice(start, start + TIDY_HIDE_BATCH);
-    let answered = false;
-    for (let attempt = 0; attempt < 3; attempt += 1) {
-      if (attempt > 0) await tidyClock.sleep(TIDY_RETRY_MS);
-      try {
-        const data = await tidyPostJson('/app/curation/api/entity/dismiss-batch', {items});
-        (data?.results || []).forEach((result, index) => {
-          if (['dismissed', 'already_dismissed'].includes(result.status)) kept.add(items[index]);
-        });
-        answered = true;
-        break;
-      } catch (err) {
-        if (tidyIsRefusal(err)) { answered = true; break; }
-      }
+    const { state, value: data, error } = await settleTidyBatch({
+      url: '/app/curation/api/entity/dismiss-batch',
+      payload: {items},
+      subject: `keep-separate:${JSON.stringify(items)}`,
+      kind: 'keep-separate',
+      refused: ['missing_required_field'],
+      late: async (ending) => {
+        if (ctx.disposed || ending.state !== 'saved') return;
+        count(ending.value, items);
+        unsettled = '';
+        if (told) await finishDuplicateReport(report(), { again: true });
+      },
+    });
+    if (state === 'dropped') return;
+    if (state !== 'saved') {
+      window.logError(error || new Error(state), { context: 'entities: keep separate failed' });
+      unsettled = window.SolWrites.unsettledText(state);
+      break;
     }
-    if (!answered) break;
+    count(data, items);
   }
   tidyState.dupBusy = false;
-  await finishDuplicateReport({
-    kind: 'keep',
-    keys: members.map(member => dupKey(member.pair)),
-    statuses: new Map(members.filter(member => member.rows.every(row => kept.has(row))).map(member => [dupKey(member.pair), 'kept'])),
-    unsettled: '',
-  });
+  told = true;
+  await finishDuplicateReport(report());
+
+  function report() {
+    return {
+      kind: 'keep',
+      keys: members.map(member => dupKey(member.pair)),
+      statuses: new Map(members.filter(member => member.rows.every(row => kept.has(row))).map(member => [dupKey(member.pair), 'kept'])),
+      unsettled,
+    };
+  }
 }
 
 /// Re-read the groups, then report. Only the journal's word for a pair says it

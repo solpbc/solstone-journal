@@ -1302,7 +1302,7 @@ module.exports = async function entitiesWritesCases(manifestDir) {
         retry().click();
         await settle();
         assert.deepStrictEqual(written(p), typed, 'tried again, and read');
-        assert.deepStrictEqual([retry(), p.byId(heading).textContent, p.doc.activeElement.id], [null, 'Person one', heading]);
+        assert.deepStrictEqual([Boolean(retry()), p.byId(heading).textContent, p.doc.activeElement.id], [false, 'Person one', heading]);
       });
     }
 
@@ -1888,13 +1888,13 @@ module.exports = async function entitiesWritesCases(manifestDir) {
     const p = await typedSince();
     editor(p).querySelectorAll('button').at(-1).click();
     await locked(p);
-    assert.strictEqual(editor(p), null, 'cancelled');
+    assert.ok(!editor(p), 'cancelled');
 
     const save = async (q) => {
       editor(q).querySelector('textarea').value = 'colleague';
       editor(q).querySelector('.btn-primary').click();
       await settle();
-      assert.deepStrictEqual([facetNamed(q, 'p1', 'home').description, editor(q)], ['colleague', null]);
+      assert.deepStrictEqual([facetNamed(q, 'p1', 'home').description, Boolean(editor(q))], ['colleague', false]);
     };
     await save(await typedSince());
 
@@ -1906,7 +1906,7 @@ module.exports = async function entitiesWritesCases(manifestDir) {
     ONLY(q, '[data-facet-name="home"] [data-facet-action="context"]', facetsBox(q)).click();
     await save(q);
     await locked(q);
-    assert.strictEqual(editor(q), null, 'nothing typed late');
+    assert.ok(!editor(q), 'nothing typed late');
   });
 
   // The journal's own fold: the first copy that shows names the row.
@@ -1928,7 +1928,7 @@ module.exports = async function entitiesWritesCases(manifestDir) {
     const call = await pressed(p, () => keepPanel(p).querySelector('.btn-primary').click());
     keepPanel(p).querySelector('select').value = 'work';
     await answered(p, call);
-    assert.strictEqual(keepPanel(p), null);
+    assert.ok(!keepPanel(p));
     assert.deepStrictEqual([shownIn(p), Boolean(noteRow(p))], [['home'], true]);
   });
 
@@ -1938,7 +1938,7 @@ module.exports = async function entitiesWritesCases(manifestDir) {
     noteDo(p, 'keep');
     keepPanel(p).querySelector('.btn-primary').click();
     await settle();
-    assert.strictEqual(keepPanel(p), null);
+    assert.ok(!keepPanel(p));
     assert.deepStrictEqual([shownIn(p), lastNotice(p)], [['home', 'garden'], 'no: missing_required_field']);
   });
 
@@ -2322,6 +2322,121 @@ module.exports = async function entitiesWritesCases(manifestDir) {
     const lost = await open('/app/entities/?folder=duplicates', withPairs(pair(1)));
     lost.j.next = { commit: false, reply: () => { lost.j.pairs = []; return noAnswer(); } };
     assert.strictEqual(await pairStatus(lost, 'dup-keep'), unconfirmed(lost));
+  });
+
+  // ---- tidy-up: many in one press, a batch at a time
+
+  const sentTo = (p, path) => p.j.sent.filter((line) => line.startsWith(`POST ${path} `)).map((line) => JSON.parse(line.slice(line.indexOf('{'))));
+  const BLOCK = `${API}/journal/block`;
+  const UNBLOCK = `${API}/journal/unblock`;
+  const KEEP = '/app/curation/api/entity/dismiss-batch';
+  // Names that look like an ID, hidden and put back by operation as the journal does.
+  const withIds = (count) => (j) => {
+    const left = Array.from({ length: count }, (_, i) => `id${i}`);
+    j.hiddenBy = new Map();
+    j.reads.unshift([/^\/app\/entities\/api\/journal\/tidy-up$/, () => ({
+      id_shaped: { count: left.length, actionable: true, members: [...left], items: left.slice(0, 50).map((id) => ({ id, name: id })) }, duplicates: { count: 0, members: [], items: [] }, damage: { count: 0, paths: [] },
+    })]);
+    j.writes.unshift([/^POST \/app\/entities\/api\/journal\/block$/, ({ operation, ids }) => {
+      ids.forEach((id) => { if (left.includes(id)) left.splice(left.indexOf(id), 1); j.hiddenBy.set(id, operation); });
+      return { hidden: ids, already_hidden: [], missing: [], unreadable: [] };
+    }], [/^POST \/app\/entities\/api\/journal\/unblock$/, ({ operation, limit }) => {
+      const mine = [...j.hiddenBy].filter(([, by]) => by === operation).map(([id]) => id);
+      const back = mine.slice(0, limit);
+      back.forEach((id) => { j.hiddenBy.delete(id); left.push(id); });
+      return { restored: back.map((id) => ({ id })), failed: [], skipped: [], remaining: mine.length - back.length };
+    }]);
+  };
+  const toast = (p) => p.byId('journal-tidy-toast');
+  const toastDo = (p, action) => toast(p).querySelector(`[data-action="${action}"]`).click();
+  const toastText = (p) => toast(p).querySelector('.journal-tidy-toast-text').textContent;
+  const TIDY = {
+    'hiding many': {
+      path: BLOCK, open: () => open('/app/entities/?folder=ids', withIds(60)),
+      async press(p) {
+        p.byId('journal-ids-panel').querySelector('[data-action="ids-select-all"]').click();
+        p.byId('journal-ids-panel').querySelector('[data-action="tidy-hide"]').click();
+      },
+      says: toastText, stopped: () => 'hiding stopped partway. undo puts back everything it hid.', again: (p) => toastDo(p, 'retry-hide'),
+      done: (p) => assert.deepStrictEqual([p.j.hiddenBy.size, toastText(p).startsWith('hid 60')], [60, true]), batches: 2,
+    },
+    'putting many back': {
+      path: UNBLOCK,
+      async open() {
+        const p = await open('/app/entities/?folder=ids', withIds(60));
+        await TIDY['hiding many'].press(p);
+        for (let i = 0; i < 3; i += 1) await pass(p, 200);
+        return p;
+      },
+      press: async (p) => toastDo(p, 'undo'),
+      says: toastText, stopped: unconfirmed, again: (p) => toastDo(p, 'retry-undo'),
+      done: (p) => assert.deepStrictEqual([p.j.hiddenBy.size, toastText(p)], [0, 'put back 60 entities.']), batches: 2,
+    },
+    'keeping many separate': {
+      path: KEEP, open: () => open('/app/entities/?folder=duplicates', withPairs(...Array.from({ length: 60 }, (_, i) => pair(i + 1)))),
+      async press(p) {
+        p.byId('journal-dups-panel').querySelectorAll('.journal-dup-row input').forEach((box) => { box.checked = true; p.doc.dispatch(box, { type: 'change' }); });
+        p.byId('journal-dups-panel').querySelector('[data-action="dup-keep"]').click();
+      },
+      says: (p) => p.byId('journal-dups-panel').textContent, stopped: unconfirmed, again(p) { return this.press(p); },
+      done: (p) => assert.deepStrictEqual([p.j.pairs.length, p.byId('journal-dups-panel').textContent.includes(unconfirmed(p))], [0, false]), batches: 2,
+    },
+  };
+  for (const [name, tidy] of Object.entries(TIDY)) {
+    for (const [how, next] of Object.entries({ 'made, and the answer lost': { reply: noAnswer }, 'not made, and no answer': { commit: false, reply: noAnswer }, 'a 500': { commit: false, reply: refusal(500, 'entity_operation_failed') } })) {
+      await test(`${name}, ${how}: sent once, not told as failed, and the owner can go on with it`, async () => {
+        const p = await tidy.open();
+        const sent = () => sentTo(p, tidy.path);
+        p.j.next = next;
+        await tidy.press(p);
+        for (let i = 0; i < 6; i += 1) await pass(p, 2000);
+        assert.strictEqual(sent().length, 1);
+        assert.ok(tidy.says(p).includes(tidy.stopped(p)), tidy.says(p));
+        assert.ok(!/still under hidden|still listed/.test(tidy.says(p)), tidy.says(p));
+        p.j.next = null;
+        await tidy.again(p);
+        for (let i = 0; i < 4; i += 1) await pass(p, 200);
+        assert.ok(!asking(p));
+        tidy.done(p);
+        assert.strictEqual(new Set(sent().map((body) => body.operation)).size, 1, 'one operation');
+      });
+    }
+
+    await test(`${name}, a lock while the first batch is out: nothing more goes, behind it or after it`, async () => {
+      const p = await tidy.open();
+      const call = await pressed(p, () => tidy.press(p));
+      p.lock();
+      call.answer(p.j.answers(call.url, { method: call.method, body: JSON.stringify(call.body) }));
+      const known = p.writes().length;
+      for (let i = 0; i < 6; i += 1) await pass(p, 1000);
+      assert.strictEqual(p.writes().length, known, 'behind the lock');
+      p.unlock();
+      for (let i = 0; i < 6; i += 1) await pass(p, 1000);
+      assert.strictEqual(p.writes().length, known, 'after it');
+      assert.ok(tidy.says(p).includes(tidy.stopped(p)), tidy.says(p));
+    });
+
+    await test(`${name}, answered after nobody could tell: counted, and nothing more goes by itself`, async () => {
+      const p = await tidy.open();
+      const call = await pressed(p, () => tidy.press(p));
+      for (let i = 0; i < 12 && !tidy.says(p).includes(tidy.stopped(p)); i += 1) await pass(p, 60000);
+      assert.ok(tidy.says(p).includes(tidy.stopped(p)), tidy.says(p));
+      const known = p.writes().length;
+      await answered(p, call);
+      for (let i = 0; i < 3; i += 1) await pass(p, 1000);
+      assert.strictEqual(p.writes().length, known);
+      assert.ok(name === 'hiding many' || !tidy.says(p).includes(unconfirmed(p)), tidy.says(p));
+    });
+  }
+
+  await test('hiding a few that the journal says it can\'t, or that never left the page: told as not hidden', async () => {
+    for (const no of [refusal(409, 'principal_entity_protected'), refusal(409, 'entity_record_damaged')]) {
+      const p = await open('/app/entities/?folder=ids', withIds(2));
+      p.j.next = { commit: false, reply: no };
+      await TIDY['hiding many'].press(p);
+      await settle();
+      assert.ok(toastText(p).startsWith('couldn\'t hide them'), toastText(p));
+    }
   });
 
   await test('connections stay when more of them can\'t be read, and are read again on return', async () => {

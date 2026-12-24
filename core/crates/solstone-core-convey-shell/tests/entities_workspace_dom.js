@@ -1902,7 +1902,7 @@ ${firstReadsSource(workspace)}${workspace.slice(tidyStart, tidyEnd)}\nthis.tidyC
     for (let i = 0; i < 40 && (context.tidyState.running || context.tidyState.dupBusy); i += 1) await new Promise(resolve => setImmediate(resolve));
     await new Promise(resolve => setImmediate(resolve));
   };
-  const refusal = {status: 409, reasonCode: 'entity_busy_refusal', serverMessage: 'no'};
+  const refusal = {status: 409, reasonCode: 'entity_record_damaged', serverMessage: 'no'};
 
   {
     let calls = 0;
@@ -1915,8 +1915,11 @@ ${firstReadsSource(workspace)}${workspace.slice(tidyStart, tidyEnd)}\nthis.tidyC
     context.tidyState.captured = ['a', 'b'];
     context.startBulkHide();
     await settle(context);
+    check(calls === 1 && context.tidyState.op.view === 'hide-stopped', 'a batch whose answer is lost is not sent again by itself');
+    context.runBulkHide(context.tidyState.op.nextBatch);
+    await settle(context);
     const ops = new Set(log.requests.filter(r => r.body).map(r => r.body.operation));
-    check(context.tidyState.op.view === 'hide-stopped' && ops.size === 1, 'a lost first attempt then a refusal is stopped partway under the same operation');
+    check(context.tidyState.op.view === 'hide-stopped' && ops.size === 1, 'a lost first attempt, tried again and refused, is stopped partway under the same operation');
   }
 
   {
@@ -1928,11 +1931,8 @@ ${firstReadsSource(workspace)}${workspace.slice(tidyStart, tidyEnd)}\nthis.tidyC
   }
 
   {
-    let calls = 0;
     const {context} = tidyHarness((url, body) => {
       const read = noLoss(url); if (read) return read;
-      calls += 1;
-      if (calls === 1) throw new TypeError('Failed to fetch');
       return {hidden: body.ids.filter(id => id !== 'x' && id !== 'y' && id !== 'z'), already_hidden: ['x', 'y'], missing: ['z'], unreadable: []};
     });
     context.tidyState.captured = ['a', 'b', 'x', 'y', 'z'];
