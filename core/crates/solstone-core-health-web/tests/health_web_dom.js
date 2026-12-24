@@ -6852,7 +6852,7 @@ test('a late answer for one step counts the whole row again', async () => {
   }
 });
 
-test('work that ran and left the list while its row was being sent still counts as saved', async () => {
+test('work that ran and left the list while its row was being sent is not counted, and the rest still is', async () => {
   const env = groupedRetries(['u1', 'u2', 'u3']);
   let answer;
   env.setRespond(async (route, body) => {
@@ -6866,7 +6866,7 @@ test('work that ran and left the list while its row was being sent still counts 
   env.render();
   answer();
   await settled();
-  assert.strictEqual(env.said(), counted(env, 3, 3));
+  assert.strictEqual(env.said(), counted(env, 2, 2));
 
   // The same for one that an earlier press saved.
   const later = groupedRetries(['u1', 'u2', 'u3']);
@@ -6884,7 +6884,7 @@ test('work that ran and left the list while its row was being sent still counts 
   later.render();
   answer();
   await settled();
-  assert.strictEqual(later.said(), counted(later, 3, 3));
+  assert.strictEqual(later.said(), counted(later, 2, 2));
 });
 
 test('work the journal still holds is told in its words, and asking again is the owner\'s to say', async () => {
@@ -7711,6 +7711,41 @@ test('a request that ends after its row has changed is told on the row that has 
   page.second(500);
   await settled();
   assert.ok(heldSaid(page).endsWith(word(page, 'journal.window.shared.write.unconfirmed')), heldSaid(page));
+});
+
+test('a row says of a retry only what the steps it has now were asked for', async () => {
+  const retry = '/app/health/api/retry-work';
+  const open = async (...units) => {
+    const page = await openWell({ [STATE_READ]: heldWork(...units.map(unit => unitHold(unit))) });
+    page.sent = [];
+    page.answers[retry] = ({ body }) => { page.sent.push(JSON.parse(body).unit); return TOOK.retry; };
+    page.list = (...listed) => { page.answers[STATE_READ] = heldWork(...listed.map(unit => unitHold(unit))); };
+    await press(page, '.held-work-row button');
+    return page;
+  };
+
+  // One step becomes two while nobody touches the page.
+  const page = await open('u1');
+  assert.strictEqual(heldSaid(page), TOOK.retry.message);
+  page.list('u1', 'u2');
+  await page.stay(200000);
+  assert.strictEqual(page.doc.querySelectorAll('.held-work-row').length, 1);
+  assert.strictEqual(heldSaid(page), counted(page, 1, 2));
+  await press(page, '.held-work-row button');
+  assert.deepStrictEqual([page.sent, heldSaid(page)], [['u1', 'u2'], counted(page, 2, 2)]);
+  // One of them has run.
+  page.list('u2');
+  await page.back();
+  assert.strictEqual(heldSaid(page), TOOK.retry.message);
+
+  // Two steps are replaced by two others, and one by one other.
+  for (const [before, after] of [[['u1', 'u2'], ['u3', 'u4']], [['u1'], ['u3']]]) {
+    const other = await open(...before);
+    assert.notStrictEqual(heldSaid(other), '');
+    other.list(...after);
+    await other.back();
+    assert.deepStrictEqual([other.sent, heldSaid(other)], [before, '']);
+  }
 });
 
 test('a day tried again keeps what became of it when something else holds the day', async () => {
